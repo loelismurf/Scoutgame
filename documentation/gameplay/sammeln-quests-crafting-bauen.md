@@ -71,10 +71,17 @@ Netzwerk-Anfragen (RPC) – die Prüfungen bleiben gleich.
 | Gebäude drehen (15°) | R | rechte Schultertaste | `build_rotate` |
 | Gebäude platzieren | Linksklick | X / Quadrat | `build_confirm` |
 | Bauen abbrechen | Rechtsklick oder Esc | B / Kreis | `build_cancel` |
+| Eigenes Gebäude abbauen (davor stehen) | X | Steuerkreuz rechts | `dismantle` |
 | Fenster schliessen / Pausenmenü | Esc oder «Schliessen» | – | `release_mouse` |
 
 Solange ein Fenster offen ist, steht die Figur still und die Maus ist frei (Signal `Events.menu_toggled`).
 Im Baumodus rückt die Kamera über die rechte Schulter, damit die Figur die Vorschau nicht verdeckt.
+
+**Abbauen:** Steht die Figur vor einem eigenen Gebäude, zeigt der Hinweis zusätzlich «[X] Abbauen». Das
+Material kommt ganz zurück (`dismantle_refund_ratio` in `rules.tres`, Konzept: Experimentieren wird nicht
+bestraft). Ob man darf, entscheidet der Server mit `scripts/save/permissions.gd`: eigene Gebäude ja, fremde
+nur, wenn der Besitzer sie für alle freigegeben hat (Feld `access` = `all`; ein Menü dafür folgt mit
+Gruppen/Abteilungen), Welt- und Abteilungsbauten nie.
 
 ## Daten – was du ohne Programmieren ändern kannst
 
@@ -90,7 +97,7 @@ Alle Dateien sind Godot-Ressourcen (`.tres`) und lassen sich im Inspektor bearbe
 | `data/npcs/` | Figuren | `display_name`, `greeting`, `color` |
 | `data/safety_hints/` | Sicherheitshinweise (Konzept 6) | `title`, `text`; Rezepte verweisen mit `safety_hint_id`, die Feuerstelle ebenso |
 | `data/quests/<kategorie>/` | Quests | Ziele, Belohnung, `required_quests`, Texte |
-| `data/balancing/rules.tres` | Allgemeine Regeln | `backpack_slots` (30), `max_use_distance` (3.5 m), `max_station_distance`, `max_build_distance` (10 m) |
+| `data/balancing/rules.tres` | Allgemeine Regeln | `backpack_slots` (30), `max_use_distance` (3.5 m), `max_station_distance`, `max_build_distance` (10 m), `dismantle_refund_ratio` (1.0 = alles zurück) |
 | `data/balancing/camera.tres` | Kamera | neu: `build_shoulder_offset` (1.2 m) |
 
 ### Zieltypen für Quests

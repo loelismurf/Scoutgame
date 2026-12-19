@@ -120,6 +120,30 @@ func test_crash_loses_nothing_valuable() -> void:
 	assert_eq(_inventory().count("holz"), 2)
 
 
+func test_dismantled_building_stays_gone_after_crash() -> void:
+	await _start()
+	await _build_bench()
+	assert_eq(_inventory().count("holz"), 0, "Bau hat das Holz verbraucht")
+	var bench: Node3D = _buildings().get_child(0)
+	_player().restore_transform(bench.global_position + Vector3(0, 0.1, 1.2), 0.0)
+	await wait_physics_frames(3)
+	assert_eq(_player().get_dismantle_target(), bench, "Figur steht vor der eigenen Bank")
+	var prompt: Label = _main.get_node("HUD").get_node("%PromptLabel")
+	await wait_process_frames(1)
+	assert_string_contains(prompt.text, "Abbauen", "HUD zeigt den Hinweis")
+	assert_true(Server.request_dismantle(Server.LOCAL_PLAYER_ID, bench).ok, "eigene Bank abbauen")
+	assert_eq(_buildings().get_child_count(), 0)
+	assert_eq(_inventory().count("holz"), 6, "ganzes Material zurück")
+	assert_eq(_inventory().count("bretter"), 2)
+	await wait_process_frames(2)
+	_session().simulate_crash()
+	await _stop()
+
+	await _start()
+	assert_eq(_buildings().get_child_count(), 0, "abgebaute Bank kommt nicht zurück")
+	assert_eq(_inventory().count("holz"), 6)
+
+
 func test_newer_save_version_is_not_overwritten() -> void:
 	DirAccess.make_dir_recursive_absolute(ROOT)
 	var file := FileAccess.open(ROOT.path_join("world.json"), FileAccess.WRITE)

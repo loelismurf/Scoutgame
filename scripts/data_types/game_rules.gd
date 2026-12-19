@@ -17,3 +17,8 @@ extends Resource
 @export_range(0.0, 20.0, 0.1, "suffix:m") var max_station_distance: float = 0.0
 ## So weit entfernt darf man etwas bauen.
 @export_range(0.0, 50.0, 0.1, "suffix:m") var max_build_distance: float = 0.0
+
+@export_group("Bauen")
+## Anteil der Baukosten, den man beim Abbauen zurückbekommt (Konzept 3: 1.0 = alles –
+## Experimentieren wird nicht bestraft).
+@export_range(0.0, 1.0, 0.05) var dismantle_refund_ratio: float = 0.0

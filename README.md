@@ -67,7 +67,7 @@ Engine-Updates werden nur bewusst und mit eigenem Commit durchgeführt.
    andere öffnen oder beitreten. Die Hauptszene direkt (F6 in `scenes/main/main.tscn`) startet allein.
 
 **Steuerung:** WASD gehen · Maus Kamera · Mausrad Zoom · Shift rennen · Leertaste springen · E benutzen ·
-Tab Rucksack · J Tagebuch · B Baumenü (R drehen, Klick bauen, Rechtsklick abbrechen) · Esc schliesst Fenster bzw. öffnet
+Tab Rucksack · J Tagebuch · B Baumenü (R drehen, Klick bauen, Rechtsklick abbrechen) · X eigenes Gebäude abbauen · Esc schliesst Fenster bzw. öffnet
 das Pausenmenü mit der Steuerungsübersicht. Gamepad wird ebenfalls unterstützt. Details: [Sammeln, Quests, Crafting, Bauen](documentation/gameplay/sammeln-quests-crafting-bauen.md).
 
 **Zum Ausprobieren:** Beim Förster Rüegg (Waldrand links) beginnt die erste von drei kleinen Quests.

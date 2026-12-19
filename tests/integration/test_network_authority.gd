@@ -124,3 +124,23 @@ func test_unknown_key_gets_a_new_account() -> void:
 	assert_eq(account["access_key"].length(), 32)
 	var saved: String = FileAccess.get_file_as_string(ROOT + "/accounts.json")
 	assert_false(account["access_key"] in saved, "der Server speichert nur den Hash")
+
+
+func test_guest_may_not_dismantle_others_buildings() -> void:
+	var zone: Node3D = _main.get_node("TestArea/BuildZone")
+	var bench: Node3D = Server.restore_building({
+		"object_id": Uuid.v4(), "building_id": "sitzbank",
+		"owner": Permissions.player_owner(_save.get_local_account_id()),
+		"position": [zone.global_position.x, zone.global_position.y, zone.global_position.z],
+	})
+	assert_not_null(bench)
+	_sync.server_add_player(GUEST, "Dachs", "")
+	await _walk_to(GUEST, Vector3(14, 0.1, 14))
+	var path: NodePath = _main.get_path_to(bench)
+	assert_false(Client.handle_dismantle(GUEST, path, Vector3(14, 0.1, 14)), "Bank des Hosts")
+	assert_true(is_instance_valid(bench) and bench.is_inside_tree(), "Bank steht noch")
+	assert_eq(_guest_count("holz"), 0)
+
+	bench.set_meta(&"access", Permissions.ACCESS_ALL)  # Host gibt die Bank für alle frei
+	assert_true(Client.handle_dismantle(GUEST, path, Vector3(14, 0.1, 14)), "jetzt freigegeben")
+	assert_eq(_guest_count("holz"), 6)

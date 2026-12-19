@@ -2,6 +2,7 @@
 #
 # Der Server meldet allen Clients:
 #   - neue Gebäude (Server.building_spawned)        → _receive_building
+#   - abgebaute Gebäude (Server.building_removed)    → _receive_building_removed
 #   - geleerte Sammelpunkte (gather_point_depleted)  → _receive_depleted
 #   - beim Beitreten den ganzen Stand der Welt       → _receive_snapshot
 # Clients bauen damit nur nach, was der Server entschieden hat – sie entscheiden nichts selbst.
@@ -16,6 +17,7 @@ func _ready() -> void:
 	if not Network.is_online() or not Network.is_server():
 		return
 	Server.building_spawned.connect(_on_building_spawned)
+	Server.building_removed.connect(_on_building_removed)
 	Server.gather_point_depleted.connect(_on_gather_point_depleted)
 	player_sync.player_entered.connect(send_snapshot)
 
@@ -34,6 +36,11 @@ func _on_building_spawned(instance: Node3D, _building: BuildingData) -> void:
 	var data: Dictionary = Server.describe_building(instance)
 	for peer_id: int in player_sync.get_joined_peers():
 		_receive_building.rpc_id(peer_id, data)
+
+
+func _on_building_removed(object_id: String) -> void:
+	for peer_id: int in player_sync.get_joined_peers():
+		_receive_building_removed.rpc_id(peer_id, object_id)
 
 
 func _on_gather_point_depleted(point: GatherPoint) -> void:
@@ -63,6 +70,11 @@ func _receive_building(data: Dictionary) -> void:
 	if instance != null:
 		# Für Effekte (Aufpoppen) wie beim eigenen Bauen.
 		Server.building_spawned.emit(instance, GameData.get_building(String(data["building_id"])))
+
+
+@rpc("authority", "call_remote", "reliable")
+func _receive_building_removed(object_id: String) -> void:
+	Server.forget_building(object_id)
 
 
 @rpc("authority", "call_remote", "reliable")

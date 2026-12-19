@@ -55,6 +55,19 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact") and _controls_enabled and not is_building():
 		_interactor.try_interact()
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("dismantle") and _controls_enabled and not is_building():
+		var building: Node3D = get_dismantle_target()
+		if building != null:
+			Client.dismantle(building)
+			get_viewport().set_input_as_handled()
+
+
+## Gebäude, das die Figur gerade anschaut und abbauen darf (oder null).
+func get_dismantle_target() -> Node3D:
+	if _interactor.current_target == null:
+		return null
+	var building: Node3D = BuildRules.find_building(_interactor.current_target)
+	return building if Client.may_modify(building) else null
 
 
 func _physics_process(delta: float) -> void:

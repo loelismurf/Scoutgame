@@ -23,6 +23,8 @@ signal player_notified(player_id: int, text: String)
 signal quest_completed(player_id: int, quest: QuestData)
 ## Ein Gebäude wurde in die Welt gesetzt (für Anzeige-Effekte; später auch für die Clients).
 signal building_spawned(instance: Node3D, building: BuildingData)
+## Ein Gebäude wurde abgebaut (Objekt-ID) – für Spielstand und Mitspieler.
+signal building_removed(object_id: String)
 ## Ein Sammelpunkt wurde geleert (für Mitspieler: dort ist jetzt auch nichts mehr).
 signal gather_point_depleted(point: GatherPoint)
 
@@ -108,7 +110,8 @@ func describe_building(instance: Node3D) -> Dictionary:
 	return {
 		"object_id": String(instance.get_meta(&"object_id")),
 		"building_id": String(instance.get_meta(&"building_id")),
-		"owner": String(instance.get_meta(&"owner", "world")),
+		"owner": String(instance.get_meta(&"owner", Permissions.OWNER_WORLD)),
+		"access": String(instance.get_meta(&"access", Permissions.ACCESS_OWNER)),
 		"position": [position.x, position.y, position.z],
 		"rotation_y": instance.global_rotation.y,
 	}
@@ -125,13 +128,36 @@ func restore_building(data: Dictionary) -> Node3D:
 	if building == null:
 		push_warning("Server: Unbekannter Bauplan «%s» im Spielstand." % data.get("building_id"))
 		return null
-	for child: Node in container.get_children():
-		if child.get_meta(&"object_id", "") == object_id:
-			return null
+	if find_building(object_id) != null:
+		return null
 	var saved_position: Array = data.get("position", [0, 0, 0])
 	var placement := Transform3D(Basis(Vector3.UP, float(data.get("rotation_y", 0.0))),
 		Vector3(saved_position[0], saved_position[1], saved_position[2]))
-	return _spawn_building(container, building, placement, object_id, String(data.get("owner", "world")))
+	var instance: Node3D = _spawn_building(container, building, placement, object_id,
+		String(data.get("owner", Permissions.OWNER_WORLD)))
+	instance.set_meta(&"access", String(data.get("access", Permissions.ACCESS_OWNER)))
+	return instance
+
+
+## Ein Gebäude ohne Prüfung entfernen (Spielstand, Meldung des Servers). Gibt true zurück, wenn es da war.
+func forget_building(object_id: String) -> bool:
+	var instance: Node3D = find_building(object_id)
+	if instance == null:
+		return false
+	instance.get_parent().remove_child(instance)
+	instance.queue_free()
+	return true
+
+
+## Gebäude mit dieser Objekt-ID (oder null).
+func find_building(object_id: String) -> Node3D:
+	var container: Node3D = get_tree().get_first_node_in_group(BuildRules.CONTAINER_GROUP)
+	if container == null or object_id.is_empty():
+		return null
+	for child: Node in container.get_children():
+		if child.get_meta(&"object_id", "") == object_id:
+			return child as Node3D
+	return null
 
 
 ## Setzt alles zurück (für Tests).
@@ -262,10 +288,35 @@ func request_build(player_id: int, building_id: String, placement: Transform3D) 
 	for cost: ItemAmount in building.costs:
 		state.inventory.remove(cost.item.id, cost.amount)
 	var instance: Node3D = _spawn_building(container, building, placement, Uuid.v4(),
-		"player:%s" % state.account_id)
+		Permissions.player_owner(state.account_id))
 	building_spawned.emit(instance, building)
 	_notify(player_id, "Gebaut: %s" % building.display_name)
 	_process_quest_event(player_id, QuestEvent.new(QuestEvent.BUILDING_BUILT, building.id))
+	return RequestResult.success()
+
+
+## Ein Gebäude abbauen: nur mit Recht (Permissions), Material kommt zurück (dismantle_refund_ratio).
+func request_dismantle(player_id: int, instance: Node3D) -> RequestResult:
+	var state: PlayerState = get_state(player_id)
+	if state == null or instance == null or BuildRules.find_building(instance) != instance:
+		return RequestResult.failure("Das kann man nicht abbauen.")
+	var building: BuildingData = GameData.get_building(String(instance.get_meta(&"building_id", "")))
+	if building == null:
+		return _fail(player_id, "Das kann man nicht abbauen.")
+	if not _is_near(player_id, instance.global_position, GameData.rules.max_build_distance):
+		return _fail(player_id, "Das ist zu weit weg.")
+	var owner_text: String = String(instance.get_meta(&"owner", Permissions.OWNER_WORLD))
+	if not Permissions.can_modify(owner_text, String(instance.get_meta(&"access", "")), state.account_id):
+		return _fail(player_id, Permissions.explain_denial(owner_text))
+	var refund: Array[ItemAmount] = _refund_for(building)
+	if not state.inventory.can_add_all(refund):
+		return _fail(player_id, "Dein Rucksack ist zu voll für das Material.")
+	var object_id: String = String(instance.get_meta(&"object_id"))
+	forget_building(object_id)
+	for entry: ItemAmount in refund:
+		state.inventory.add(entry.item.id, entry.amount)
+	building_removed.emit(object_id)
+	_notify(player_id, "Abgebaut: %s – Material zurück im Rucksack" % building.display_name)
 	return RequestResult.success()
 
 
@@ -320,6 +371,19 @@ func _spawn_building(container: Node3D, building: BuildingData, placement: Trans
 	container.add_child(instance)
 	instance.global_transform = placement
 	return instance
+
+
+# Was man beim Abbauen zurückbekommt (Baukosten × dismantle_refund_ratio, abgerundet).
+func _refund_for(building: BuildingData) -> Array[ItemAmount]:
+	var result: Array[ItemAmount] = []
+	for cost: ItemAmount in building.costs:
+		var amount: int = floori(cost.amount * GameData.rules.dismantle_refund_ratio + 0.001)
+		if amount > 0:
+			var entry := ItemAmount.new()
+			entry.item = cost.item
+			entry.amount = amount
+			result.append(entry)
+	return result
 
 
 func _is_near(player_id: int, position: Vector3, max_distance: float) -> bool:

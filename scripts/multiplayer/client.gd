@@ -107,6 +107,20 @@ func build(building_id: String, placement: Transform3D) -> void:
 			building_id)
 
 
+func dismantle(building: Node3D) -> void:
+	if is_remote():
+		_rpc_dismantle.rpc_id(1, _path_of(building), _own_position())
+	else:
+		_finish(&"dismantle", Server.request_dismantle(Server.LOCAL_PLAYER_ID, building).ok, null)
+
+
+## Darf der eigene Spieler dieses Gebäude ändern? (Nur für die Anzeige – der Server prüft selbst.)
+func may_modify(building: Node3D) -> bool:
+	return building != null and Permissions.can_modify(
+		String(building.get_meta(&"owner", Permissions.OWNER_WORLD)),
+		String(building.get_meta(&"access", Permissions.ACCESS_OWNER)), get_state().account_id)
+
+
 # --------------------------------------------------------------------------------------------
 # Server: Anfragen von Mitspielern annehmen
 # Jede RPC-Funktion holt nur den Absender und ruft die passende handle_…-Funktion auf.
@@ -141,6 +155,21 @@ func _rpc_craft(recipe_id: String, reported_position: Vector3) -> void:
 @rpc("any_peer", "call_remote", "reliable")
 func _rpc_build(building_id: String, placement: Transform3D, reported_position: Vector3) -> void:
 	handle_build(_sender(), building_id, placement, reported_position)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_dismantle(building_path: NodePath, reported_position: Vector3) -> void:
+	handle_dismantle(_sender(), building_path, reported_position)
+
+
+func handle_dismantle(peer_id: int, building_path: NodePath, reported_position: Vector3) -> bool:
+	if not _accept_request(peer_id, reported_position):
+		_answer(peer_id, &"dismantle", false, NodePath())
+		return false
+	var building := resolve(building_path) as Node3D
+	var ok: bool = building != null and Server.request_dismantle(peer_id, building).ok
+	_answer(peer_id, &"dismantle", ok, NodePath())
+	return ok
 
 
 func handle_gather(peer_id: int, point_path: NodePath, reported_position: Vector3) -> bool:
@@ -220,7 +249,7 @@ func resolve(path: NodePath) -> Node:
 func push_state(peer_id: int) -> void:
 	var state: PlayerState = Server.get_state(peer_id)
 	if state != null and peer_id in multiplayer.get_peers():
-		_receive_state.rpc_id(peer_id, state.to_dict())
+		_receive_state.rpc_id(peer_id, state.to_dict(), state.account_id)
 
 
 # Gilt die Anfrage? Nur von bekannten Mitspielern, und die mitgeschickte Position muss plausibel sein.
@@ -285,8 +314,9 @@ func _is_remote_peer(player_id: int) -> bool:
 # --------------------------------------------------------------------------------------------
 
 @rpc("authority", "call_remote", "reliable")
-func _receive_state(data: Dictionary) -> void:
+func _receive_state(data: Dictionary, account_id: String) -> void:
 	var first: bool = _mirror == null
+	get_state().account_id = account_id
 	get_state().load_from_dict(data)
 	if first:
 		print("Client: Zustand vom Server erhalten (%d Quests aktiv)." % get_state().quest_log.get_active_ids().size())

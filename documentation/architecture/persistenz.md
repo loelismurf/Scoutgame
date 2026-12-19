@@ -37,7 +37,8 @@ Jedes gespeicherte Objekt hat ein Feld `owner` und eine Rechte-Einstellung:
 | `world` | Nur Server (Gemeinschaftsprojekte, Story-Zustand der Welt) | Hängebrücke, Dorfbrunnen |
 
 Die Rechteprüfung liegt an **einer** Stelle im Code (`scripts/save/permissions.gd`), damit jede Anfrage
-gleich geprüft wird.
+gleich geprüft wird. Umgesetzt (2026-12-19): `player:<id>` mit Freigabe `owner` (Standard) oder `all`;
+`department:` und `world` dürfen Spieler nie ändern. Erste geprüfte Aktion: Abbauen (`Server.request_dismantle`).
 
 ## 4. Transaktionen (Tausch, Kauf, Spende)
 
@@ -128,13 +129,17 @@ Im Spieltest-Modus bekommt jede Testperson einen eigenen frischen Ordner unter `
 | Was | Wann | Wo |
 |---|---|---|
 | Rucksack, Quests (ganzer Spielerzustand) | sofort nach jeder Änderung, eine Buchung pro Bild | `journal/current.jsonl` |
-| Neu gebaute Gebäude (Objekt-ID, Bauplan, Besitzer `player:<id>`, Position, Drehung) | sofort | Journal |
+| Neu gebaute Gebäude (Objekt-ID, Bauplan, Besitzer `player:<id>`, Freigabe `access`, Position, Drehung) | sofort | Journal (`buildings_added`) |
+| Abgebaute Gebäude (Objekt-ID) | sofort | Journal (`buildings_removed`) |
 | Alles inkl. Position, Blickrichtung, Nachwachszeiten der Sammelpunkte | alle 60 s und beim Beenden | `world.json`, `players/<id>.json` |
 
 Beispiel einer Journal-Zeile:
 `{"tx": "…uuid…", "time": "2026-12-19T09:15:04", "players": {"<spieler-id>": {"inventory": {…}, "quests": {…}}}, "buildings_added": []}`
 
-**Noch nicht umgesetzt** (kommt mit dem Mehrspieler-Teil): Rechteprüfung `permissions.gd`, Abteilungen,
-Tausch, Bauprojekt-Beiträge, Versionsnummern gegen Konflikte. Gespeichert wird im Solo-Spiel nur der
-lokale Spieler; seine UUID steht in `world.json` (`local_player_id`).
+**Mitspieler** (Block B Woche 7): Konten in `accounts.json` (nur SHA-256 des Zugangsschlüssels → Spieler-ID),
+Stand pro Mitspieler in `players/<id>.json`, gespeichert beim Gehen und alle 60 s. Der lokale Spieler
+(Solo/Host) steht in `world.json` (`local_player_id`).
+
+**Noch nicht umgesetzt:** Abteilungen, Tausch, Bauprojekt-Beiträge, Versionsnummern gegen Konflikte,
+Freigabe-Menü für Gebäude.
 

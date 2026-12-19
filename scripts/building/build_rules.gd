@@ -12,6 +12,17 @@ const GROUND_CLEARANCE: float = 0.05
 
 
 ## Gibt "" zurück, wenn gebaut werden darf, sonst den Grund auf Deutsch.
+## Das Gebäude, zu dem ein Node gehört (z. B. die Sitzfläche einer Bank), oder null.
+## Gebäude erkennt man an der Objekt-ID, die der Server beim Bauen vergibt.
+static func find_building(node: Node) -> Node3D:
+	while node != null:
+		if node.has_meta(&"object_id") and node.get_parent() != null \
+				and node.get_parent().is_in_group(CONTAINER_GROUP):
+			return node as Node3D
+		node = node.get_parent()
+	return null
+
+
 static func check_placement(context: Node3D, building: BuildingData, placement: Transform3D) -> String:
 	if not _is_in_build_zone(context.get_tree(), building, placement):
 		return "Hier darf nicht gebaut werden – nur in einer Bauzone."

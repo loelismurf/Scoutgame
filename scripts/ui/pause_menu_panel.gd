@@ -15,6 +15,7 @@ const CONTROLS: Array[Array] = [
 	["Gebäude drehen", [&"build_rotate"]],
 	["Gebäude platzieren", [&"build_confirm"]],
 	["Bauen abbrechen", [&"build_cancel"]],
+	["Eigenes Gebäude abbauen", [&"dismantle"]],
 	["Kamera zoomen", [&"camera_zoom_in", &"camera_zoom_out"]],
 	["Menü / Fenster schliessen", [&"release_mouse"]],
 ]

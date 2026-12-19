@@ -114,6 +114,8 @@ func _update_prompt() -> void:
 	_prompt_label.visible = target != null and _open_panel == null
 	if target != null:
 		_prompt_label.text = "[%s]  %s" % [_interact_key_name, target.prompt_text]
+		if player != null and player.get_dismantle_target() != null:
+			_prompt_label.text += "   ·   [%s]  Abbauen" % InputNames.first_key("dismantle")
 
 
 func _on_message_requested(title: String, text: String) -> void:

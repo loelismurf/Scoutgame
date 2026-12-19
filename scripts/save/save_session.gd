@@ -40,6 +40,7 @@ var _last_transaction_id: String = ""
 # Änderungen, die am Ende des Bildes als EINE Buchung ins Journal gehen.
 var _dirty_players: Dictionary = {}
 var _pending_buildings: Array[Dictionary] = []
+var _pending_removed: Array[String] = []
 var _flush_queued: bool = false
 var _restoring: bool = false
 # Gesperrt, wenn der Stand von einer neueren Spielversion stammt (sonst ginge er verloren).
@@ -60,6 +61,7 @@ func _ready() -> void:
 	Server.inventory_changed.connect(_on_player_changed)
 	Server.quests_changed.connect(_on_player_changed)
 	Server.building_spawned.connect(_on_building_spawned)
+	Server.building_removed.connect(_on_building_removed)
 	_autosave_timer = Timer.new()
 	_autosave_timer.wait_time = maxf(_config.autosave_seconds, 1.0)
 	_autosave_timer.timeout.connect(save_game)
@@ -116,6 +118,9 @@ func load_game() -> void:
 	var buildings: Array = world.get("buildings", []).duplicate()
 	for entry: Dictionary in _entries_after(journal, String(world.get("last_transaction_id", ""))):
 		buildings.append_array(entry.get("buildings_added", []))
+		var removed: Array = entry.get("buildings_removed", [])
+		buildings = buildings.filter(func(building: Variant) -> bool:
+			return not (building is Dictionary and building.get("object_id", "") in removed))
 	if not journal.is_empty():
 		_last_transaction_id = String(journal.back()["tx"])
 	else:
@@ -242,6 +247,13 @@ func _on_building_spawned(instance: Node3D, _building: BuildingData) -> void:
 	_queue_flush()
 
 
+func _on_building_removed(object_id: String) -> void:
+	if _restoring or _store == null:
+		return
+	_pending_removed.append(object_id)
+	_queue_flush()
+
+
 func _queue_flush() -> void:
 	if not _flush_queued:
 		_flush_queued = true
@@ -251,9 +263,11 @@ func _queue_flush() -> void:
 ## Schreibt alle offenen Änderungen als eine Buchung ins Journal.
 func flush_journal() -> void:
 	_flush_queued = false
-	if _store == null or _saving_blocked or (_dirty_players.is_empty() and _pending_buildings.is_empty()):
+	if _store == null or _saving_blocked or (_dirty_players.is_empty() and _pending_buildings.is_empty()
+			and _pending_removed.is_empty()):
 		_dirty_players.clear()
 		_pending_buildings.clear()
+		_pending_removed.clear()
 		return
 	var players: Dictionary = {}
 	for player_id: int in _dirty_players:
@@ -265,11 +279,13 @@ func flush_journal() -> void:
 		"time": Time.get_datetime_string_from_system(true),
 		"players": players,
 		"buildings_added": _pending_buildings.duplicate(),
+		"buildings_removed": _pending_removed.duplicate(),
 	}
 	_store.append_journal(entry)
 	_last_transaction_id = entry["tx"]
 	_dirty_players.clear()
 	_pending_buildings.clear()
+	_pending_removed.clear()
 
 
 # --------------------------------------------------------------------------------------------

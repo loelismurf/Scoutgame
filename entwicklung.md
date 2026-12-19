@@ -89,7 +89,7 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
 - [x] Sicheres Schreiben (Temp-Datei + Umbenennen), Autosave 60 s, tägliche Backups (7 Tage)
 - [x] Absturz-Test `tests/integration/test_save_load.gd`: Rucksack, Quests, Gebäude kommen aus dem Journal
       zurück, nichts doppelt; neuere Spielstand-Version wird nicht überschrieben
-- [ ] Rechteprüfung `scripts/save/permissions.gd` – erst mit Mehrspieler nötig (Woche 7)
+- [x] Rechteprüfung `scripts/save/permissions.gd` – erste Aktion: eigene Gebäude abbauen (X), Material zurück
 - **Fertig, wenn:** Server abschiessen, neu starten → kein Verlust ausser max. 60 s Bewegung ✔ (im Test simuliert)
 
 #### Woche 9: Prüfung und Übergabe (Meilenstein M3)
@@ -156,3 +156,4 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
 | 2026-12-19 | Speichern/Laden (Block B Woche 8, vorgezogen): Journal, Autosave, Backups | GUT 70/70, Rauchtest 11/11 |
 | 2026-12-19 | Block B Woche 6: Network-Autoload, Startmenü, PlayerSync, Bewegungsprüfung, Namensfilter | GUT 77/77, Rauchtest 11/11, Netzwerk-Test (2 Programme) bestanden |
 | 2026-12-19 | Block B Woche 7: Client-Autoload (Anfragen als RPC), WorldSync, Konten/Speichern pro Mitspieler | GUT 85/85, Rauchtest 11/11, Netzwerk-Test mit Probe-Client bestanden |
+| 2026-12-19 | Block B Woche 8 fertig: Rechteprüfung permissions.gd, Abbauen eigener Gebäude (Solo und Netzwerk) | GUT 92/92, Rauchtest 11/11, Netzwerk-Test bestanden |
