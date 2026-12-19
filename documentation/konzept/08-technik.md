@@ -328,7 +328,8 @@ Abstürzen, Wiederherstellung von Bauprojekten, Konflikte) steht in
 Schon jetzt beachten:
 - Eingaben nur über **Input-Map-Aktionen** (nie fest verdrahtete Tasten) → Touch-Steuerung später nachrüstbar.
 - **UI mit Ankern und Containern** und skalierbarer Schrift → funktioniert auf Bildschirmen jeder Grösse.
-- Grafikprofile von Anfang an → Android nutzt «Sehr niedrig/Niedrig» als Basis.
+- Android braucht wegen des detaillierten Looks eine eigene, stark vereinfachte Grafikfassung (Mobile-Renderer,
+  einfachere Modelle und Texturen). Das wird in Phase 5 neu bewertet (E-013).
 - Keine Windows-spezifischen Plugins oder Systemaufrufe.
 - Netzwerkprotokoll ist plattformunabhängig → Crossplay später ohne Neuentwicklung möglich.
 
