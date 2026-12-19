@@ -19,6 +19,7 @@ amount = 1
 script = ExtResource("1_recipe_data")
 id = "brett"
 display_name = "Brett zuschneiden"
+safety_hint_id = "werkzeug"
 station_id = "werkbank"
 ingredients = Array[ExtResource("2_item_amount")]([SubResource("Resource_1")])
 result = SubResource("Resource_2")

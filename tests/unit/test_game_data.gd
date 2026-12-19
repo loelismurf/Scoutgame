@@ -12,7 +12,7 @@ func test_every_item_has_id_and_name() -> void:
 
 func test_ids_are_unique_and_match_file_names() -> void:
 	for dir_path: String in [GameData.ITEMS_DIR, GameData.RECIPES_DIR, GameData.BUILDINGS_DIR,
-			GameData.NPCS_DIR, GameData.QUESTS_DIR, GameData.GATHERING_DIR]:
+			GameData.NPCS_DIR, GameData.QUESTS_DIR, GameData.GATHERING_DIR, GameData.SAFETY_HINTS_DIR]:
 		var seen: Dictionary = {}
 		for path: String in GameData.list_resource_files(dir_path):
 			var id: String = load(path).get("id")
@@ -69,4 +69,15 @@ func test_recipes_and_buildings_are_complete() -> void:
 		assert_gt(building.costs.size(), 0, "%s: hat Baukosten" % building.id)
 	for source: GatherSourceData in GameData.get_all_gather_sources():
 		assert_not_null(source.item, "%s: liefert einen Gegenstand" % source.id)
+
+
+func test_safety_hint_references_exist() -> void:
+	for recipe: RecipeData in GameData.get_all_recipes():
+		if not recipe.safety_hint_id.is_empty():
+			assert_not_null(GameData.get_safety_hint(recipe.safety_hint_id),
+				"%s: Sicherheitshinweis %s existiert" % [recipe.id, recipe.safety_hint_id])
+	var fire_scene: Node = load("res://scenes/buildings/feuerstelle.tscn").instantiate()
+	var fire_hint: String = fire_scene.get("safety_hint_id")
+	fire_scene.free()
+	assert_not_null(GameData.get_safety_hint(fire_hint), "Feuerstelle hat einen gültigen Sicherheitshinweis")
 

@@ -12,6 +12,7 @@ const BUILDINGS_DIR: String = "res://data/buildings/"
 const NPCS_DIR: String = "res://data/npcs/"
 const QUESTS_DIR: String = "res://data/quests/"
 const GATHERING_DIR: String = "res://data/gathering/"
+const SAFETY_HINTS_DIR: String = "res://data/safety_hints/"
 const RULES_PATH: String = "res://data/balancing/rules.tres"
 
 ## Allgemeine Regeln (Rucksackgrösse, Reichweiten).
@@ -24,6 +25,7 @@ var _buildings: Dictionary = {}
 var _npcs: Dictionary = {}
 var _quests: Dictionary = {}
 var _gather_sources: Dictionary = {}
+var _safety_hints: Dictionary = {}
 
 
 func _ready() -> void:
@@ -39,6 +41,7 @@ func reload() -> void:
 	_npcs = _load_by_id(NPCS_DIR)
 	_quests = _load_by_id(QUESTS_DIR)
 	_gather_sources = _load_by_id(GATHERING_DIR)
+	_safety_hints = _load_by_id(SAFETY_HINTS_DIR)
 
 
 func get_item(id: String) -> ItemData:
@@ -59,6 +62,10 @@ func get_npc(id: String) -> NpcData:
 
 func get_quest(id: String) -> QuestData:
 	return _quests.get(id) as QuestData
+
+
+func get_safety_hint(id: String) -> SafetyHintData:
+	return _safety_hints.get(id) as SafetyHintData
 
 
 func get_all_items() -> Array:

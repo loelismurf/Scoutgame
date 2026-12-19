@@ -4,6 +4,9 @@
 class_name QuestLocation
 extends Area3D
 
+## Alle Quest-Orte sind in dieser Gruppe (z. B. für Quest-Markierungen).
+const GROUP: StringName = &"quest_locations"
+
 ## Muss zur location_id im Quest-Ziel passen.
 @export var location_id: String = ""
 
@@ -12,6 +15,7 @@ func _ready() -> void:
 	collision_layer = 0
 	collision_mask = 2  # Ebene 2 «player»
 	monitorable = false
+	add_to_group(GROUP)
 	body_entered.connect(_on_body_entered)
 
 

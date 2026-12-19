@@ -25,6 +25,7 @@ amount = 1
 script = ExtResource("1_recipe_data")
 id = "wanderstock"
 display_name = "Wanderstock machen"
+safety_hint_id = "werkzeug"
 station_id = "werkbank"
 ingredients = Array[ExtResource("2_item_amount")]([SubResource("Resource_1"), SubResource("Resource_2")])
 result = SubResource("Resource_3")

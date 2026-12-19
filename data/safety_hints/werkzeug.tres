@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="SafetyHintData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/safety_hint_data.gd" id="1_hint"]
+
+[resource]
+script = ExtResource("1_hint")
+id = "werkzeug"
+title = "Sicherheit: Messer und Säge"
+text = "Schnitzen und Sägen im echten Leben nur, wenn erfahrene Leitende dabei sind – und immer vom Körper weg arbeiten."

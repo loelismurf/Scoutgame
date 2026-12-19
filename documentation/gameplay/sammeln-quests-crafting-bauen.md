@@ -48,6 +48,9 @@ Netzwerk-Anfragen (RPC) – die Prüfungen bleiben gleich.
 | `scripts/building/build_placer.gd` | Bauvorschau (grün/rot), Drehen, Bestätigen |
 | `scripts/ui/*_panel.gd` | Fenster: Rucksack, Dialog, Werkbank, Baumenü (alle erben von `MenuPanel`) |
 | `scripts/ui/quest_tracker.gd`, `notification_feed.gd` | Quest-Anzeige oben links, Meldungen rechts |
+| `scripts/ui/journal_panel.gd` | Tagebuch (J): laufende Quests mit erledigten Schritten, abgeschlossene Quests |
+| `scripts/quests/quest_markers.gd` | Markierungen in der Welt: «!» neue Quest, «▼» mit Entfernung über dem aktuellen Ziel |
+| `scripts/ui/safety_hints.gd` | Sicherheitshinweise beim ersten Feuer / ersten Schnitzen oder Sägen |
 | `tests/unit/test_inventory.gd`, `test_quest_log.gd`, `test_game_data.gd` | Unit-Tests |
 | `tests/integration/test_quest_playthrough.gd` | Spielt alle drei Quests im echten Testgelände durch |
 | `tests/visual_tour.tscn` | Bildertour: speichert Bildschirmfotos aller Fenster (braucht Grafik) |
@@ -58,6 +61,7 @@ Netzwerk-Anfragen (RPC) – die Prüfungen bleiben gleich.
 | Aktion | Tastatur/Maus | Gamepad | Eingabebelegung |
 |---|---|---|---|
 | Rucksack öffnen/schliessen | Tab oder I | Y / Dreieck | `toggle_inventory` |
+| Tagebuch öffnen/schliessen | J | Steuerkreuz links | `toggle_journal` |
 | Baumenü öffnen/schliessen | B | Back/Select | `toggle_build_menu` |
 | Gebäude drehen (15°) | R | rechte Schultertaste | `build_rotate` |
 | Gebäude platzieren | Linksklick | X / Quadrat | `build_confirm` |
@@ -79,6 +83,7 @@ Alle Dateien sind Godot-Ressourcen (`.tres`) und lassen sich im Inspektor bearbe
 | `data/recipes/` | Werkbank-Rezepte | `ingredients`, `result`, `station_id` |
 | `data/buildings/` | Baupläne | `costs`, `scene`, `footprint` (Grösse der Grundfläche für die Platzprüfung) |
 | `data/npcs/` | Figuren | `display_name`, `greeting`, `color` |
+| `data/safety_hints/` | Sicherheitshinweise (Konzept 6) | `title`, `text`; Rezepte verweisen mit `safety_hint_id`, die Feuerstelle ebenso |
 | `data/quests/<kategorie>/` | Quests | Ziele, Belohnung, `required_quests`, Texte |
 | `data/balancing/rules.tres` | Allgemeine Regeln | `backpack_slots` (30), `max_use_distance` (3.5 m), `max_station_distance`, `max_build_distance` (10 m) |
 | `data/balancing/camera.tres` | Kamera | neu: `build_shoulder_offset` (1.2 m) |
@@ -97,6 +102,22 @@ Alle Dateien sind Godot-Ressourcen (`.tres`) und lassen sich im Inspektor bearbe
 
 Designregeln aus dem Konzept (Kapitel 6), geprüft durch `test_game_data.gd`: jede Quest hat mindestens
 zwei verschiedene Zieltypen und höchstens ein Sammelziel.
+
+### Orientierung: Markierungen und Tagebuch
+
+- **«!» (gelb)** über einer Figur: Sie hat eine Quest, die du jetzt annehmen kannst.
+- **«▼» (blau)** über dem Ziel des aktuellen Schritts – Figur, Objekt, Ort, Werkbank oder Bauzone. Ab 8 m
+  Entfernung steht die Distanz darüber; das Zeichen ist auch durch Hindernisse sichtbar.
+  Sammelziele haben keine Markierung (die Beschreibung sagt, wo man suchen soll).
+- Form und Farbe unterscheiden sich, damit auch farbenblinde Spielerinnen und Spieler sie auseinanderhalten.
+- Einstellbar im Inspektor des Nodes `QuestMarkers` (`scenes/main/main.tscn`): `marker_height`, `show_distance_from`.
+
+### Sicherheitshinweise
+
+Konzept 6 verlangt beim ersten Mal einen kurzen, freundlichen Hinweis, wo eine Tätigkeit im echten Leben
+gefährlich sein kann. Umgesetzt: Feuer anzünden (`feuer`), Schnitzen und Sägen an der Werkbank
+(`werkzeug`). Jeder Hinweis erscheint einmal pro Spielsitzung; gespeichert wird das mit den Einstellungen
+(Block B). Neuer Hinweis: Datei in `data/safety_hints/` anlegen und die ID beim Rezept bzw. Objekt eintragen.
 
 ### Die drei Test-Quests
 

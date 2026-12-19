@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="3_hud"]
 [ext_resource type="Script" path="res://scripts/debug/playtest_session.gd" id="4_playtest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_markers.gd" id="5_markers"]
 
 [node name="Main" type="Node3D"]
 
@@ -15,6 +16,10 @@ position = Vector3(0, 0.1, 8)
 [node name="HUD" parent="." node_paths=PackedStringArray("player", "interactor") instance=ExtResource("3_hud")]
 player = NodePath("../Player")
 interactor = NodePath("../Player/Interactor")
+
+[node name="QuestMarkers" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("5_markers")
+player = NodePath("../Player")
 
 [node name="PlaytestSession" type="Node" parent="." node_paths=PackedStringArray("player")]
 script = ExtResource("4_playtest")

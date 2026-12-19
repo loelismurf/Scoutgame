@@ -16,6 +16,8 @@ signal interacted(user: Node3D)
 
 ## Physik-Ebene 3 «interactable» als Bitwert (Ebene 1 = 1, Ebene 2 = 2, Ebene 3 = 4).
 const INTERACTABLE_LAYER: int = 4
+## Alle benutzbaren Objekte sind in dieser Gruppe (z. B. für Quest-Markierungen).
+const GROUP: StringName = &"interactables"
 
 ## Text im Hinweis, z. B. «Tafel lesen». Die Taste wird automatisch davor gesetzt.
 @export var prompt_text: String = "Benutzen"
@@ -32,6 +34,7 @@ func _ready() -> void:
 	collision_mask = 0
 	monitoring = false
 	monitorable = true
+	add_to_group(GROUP)
 
 
 func interact(user: Node3D) -> void:

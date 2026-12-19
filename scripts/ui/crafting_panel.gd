@@ -38,7 +38,7 @@ func _make_recipe_row(recipe: RecipeData, inventory: Inventory) -> Control:
 	var button := Button.new()
 	button.text = "Herstellen"
 	button.disabled = not inventory.has_all(recipe.ingredients)
-	button.pressed.connect(func() -> void: Server.request_craft(Server.LOCAL_PLAYER_ID, recipe.id))
+	button.pressed.connect(_on_craft_pressed.bind(recipe))
 	row.add_child(button)
 	return row
 
@@ -53,3 +53,9 @@ static func make_ingredient_label(amounts: Array[ItemAmount], inventory: Invento
 	if not inventory.has_all(amounts):
 		label.add_theme_color_override("font_color", MISSING_COLOR)
 	return label
+
+
+func _on_craft_pressed(recipe: RecipeData) -> void:
+	if Server.request_craft(Server.LOCAL_PLAYER_ID, recipe.id).ok:
+		SafetyHints.show_once(recipe.safety_hint_id)
+

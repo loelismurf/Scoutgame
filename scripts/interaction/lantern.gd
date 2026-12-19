@@ -13,6 +13,8 @@ extends StaticBody3D
 @export var prompt_when_unlit: String = "Laterne anzünden"
 ## Optional: Kennung für Quest-Ziele «interact» (z. B. «feuerschale_falkennest»).
 @export var quest_interaction_id: String = ""
+## Optional: Sicherheitshinweis beim ersten Anzünden (ID aus data/safety_hints/, z. B. «feuer»).
+@export var safety_hint_id: String = ""
 
 @onready var _light: OmniLight3D = $Light
 @onready var _glow: MeshInstance3D = $Glow
@@ -24,9 +26,11 @@ func _ready() -> void:
 	_apply_state()
 
 
-func _on_interactable_interacted(_user: Node3D) -> void:
+func _on_interactable_interacted(user: Node3D) -> void:
 	is_lit = not is_lit
 	_apply_state()
+	if is_lit and user is Player:
+		SafetyHints.show_once(safety_hint_id)
 
 
 func _apply_state() -> void:

@@ -46,7 +46,7 @@ Legende: `[x]` erledigt · `[ ]` offen · `[~]` teilweise / vorläufig erledigt 
       Benutzen, Herstellen, Bauen
 - [x] NPC-Vorlage (Platzhalter-Figur, Namensschild) mit Dialogfenster; Förster Rüegg und die Eule
 - [x] Drei Quests von Annahme bis Belohnung (Feuerholz → Aussicht → Sitzbank), Datenregeln getestet
-- [x] Quest-Anzeige im HUD (oben links: aktuelles Ziel mit Fortschritt) – Tagebuch-Fenster folgt später
+- [x] Quest-Anzeige im HUD (oben links: aktuelles Ziel mit Fortschritt), Tagebuch-Fenster (J)
 - **Fertig, wenn:** Eine Quest von Annahme bis Belohnung spielbar
 
 #### Woche 4: Crafting und Bauen
@@ -62,6 +62,8 @@ Legende: `[x]` erledigt · `[ ]` offen · `[~]` teilweise / vorläufig erledigt 
 - [x] Testablauf nach Kapitel 10.7 vorbereiten: [Ablauf](documentation/spieltests/README.md),
       [Beobachtungsbogen](documentation/spieltests/vorlage.md), Spieltest-Modus `-- --spieltest`
       (Protokoll mit Zeitstempeln, «!!» nach 2 Min. ohne Ereignis, F9 füllt Sammelpunkte nach)
+- [x] Vor dem Test verbessert: Quest-Markierungen («!» / «▼» mit Entfernung), Tagebuch-Fenster (J),
+      Sicherheitshinweise bei Feuer und Werkzeug (Konzept 6)
 - [ ] Test mit 5 Personen durchführen, Protokoll in `documentation/spieltests/`
 - [ ] Wichtigste Probleme beheben
 - **Fertig, wenn:** 3 von 5 wollen weiterspielen, niemand > 2 Min. ratlos
@@ -142,3 +144,4 @@ Legende: `[x]` erledigt · `[ ]` offen · `[~]` teilweise / vorläufig erledigt 
 | 2026-12-19 | Gegenstände, GameData, Inventar-Logik | GUT 28/28 |
 | 2026-12-19 | Block A Wochen 2–4: Server-Anfragen, Sammeln, Rucksack-UI, Quests/NPC/Dialog, Werkbank, Bauen | GUT 41/41 (inkl. Durchspiel-Test), Rauchtest 11/11 |
 | 2026-12-19 | Spielspass-Test 1 vorbereitet: Ablauf, Bogen, Spieltest-Modus | GUT 45/45, Rauchtest 11/11 |
+| 2026-12-19 | Quest-Markierungen, Tagebuch, Sicherheitshinweise | GUT 46/46, Rauchtest 11/11 |

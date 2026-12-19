@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="SafetyHintData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/safety_hint_data.gd" id="1_hint"]
+
+[resource]
+script = ExtResource("1_hint")
+id = "feuer"
+title = "Sicherheit: Feuer"
+text = "Feuer machen im echten Leben nur zusammen mit erfahrenen Leitenden – an einer erlaubten Feuerstelle, mit Wasser in der Nähe. Am Schluss wird das Feuer ganz gelöscht."

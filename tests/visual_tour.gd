@@ -30,6 +30,7 @@ func _run() -> void:
 	var state: PlayerState = Server.get_state(Server.LOCAL_PLAYER_ID)
 	await _frames(30)
 
+	await _shot_at("Interactables/Rueegg", Vector3(2, 0.1, 6), "00_angebot_rueegg")
 	await _shot_at("Interactables/Eule", Vector3(1.5, 0.1, 4.5), "01_pfadiheim_eule")
 	await _shot_at("GatherPoints/Totholz1", Vector3(0, 0.1, 3.0), "02_totholz_wald")
 
@@ -49,10 +50,21 @@ func _run() -> void:
 	await _save("04_rucksack")
 	_hud.close_panel()
 
+	_hud.open_panel(_main.get_node("HUD/Root/Menus/JournalPanel"))
+	await _save("08_tagebuch")
+	_hud.close_panel()
+
 	await _teleport(_node("Interactables/Werkbank").global_position + Vector3(1.4, 0.1, 2.5))
 	Events.crafting_requested.emit("werkbank", "Werkbank")
 	await _save("05_werkbank")
+	var crafting: CraftingPanel = _main.get_node("HUD/Root/Menus/CraftingPanel")
+	crafting._on_craft_pressed(GameData.get_recipe("zeltpflock"))
+	await _save("10_sicherheitshinweis")
 	_hud.close_panel()
+
+	# Ziel ist jetzt die Eule (Holz bringen): Markierung mit Entfernung von weiter weg.
+	await _teleport(Vector3(-2, 0.1, 10))
+	await _save("09_markierung")
 
 	_hud.open_panel(_main.get_node("HUD/Root/Menus/BuildMenuPanel"))
 	await _save("06_baumenue")
