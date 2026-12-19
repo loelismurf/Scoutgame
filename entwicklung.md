@@ -1,0 +1,131 @@
+# Entwicklungsstand – Checkliste bis zur Alpha
+
+Arbeitsliste zum [Entwicklungsplan](documentation/konzept/09-entwicklungsplan.md). Nach jedem erledigten
+Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar, wo es weitergeht.
+
+**Nächster offener Punkt:** Block A, Woche 2 → `ItemData`-Ressourcenklasse
+
+Legende: `[x]` erledigt · `[ ]` offen · `[~]` teilweise / vorläufig erledigt (Bemerkung dahinter)
+
+---
+
+## Phase 2 – Prototyp
+
+### Block A – Spielspass beweisen
+
+#### Woche 1: Projekt, Spielerfigur, Kamera, Testgelände
+- [x] Godot-Version festlegen (4.8 stable, E-013) und im README eintragen
+- [x] `project.godot` mit Eingabebelegung (Tastatur + Gamepad), Physik-Ebenen, Autoload `Events`
+- [x] Ordnerstruktur nach Technik-Kapitel 9.3 (nur benötigte Ordner)
+- [x] Konfigurationsressourcen `PlayerConfig` / `CameraConfig` mit Werten in `data/balancing/` (E-014)
+- [x] Spielerfigur: Gehen, Rennen, Springen (Kojotenzeit, Sprungpuffer), Drehen, Sturz-Rücksetzung
+- [x] Third-Person-Kamera: Maus/Gamepad, Zoom, SpringArm gegen Wände, Physik-Interpolation
+- [x] Testgelände 120 × 120 m (CSG-Blockout): Weg, Pfadiheim-Klotz, Sprungkisten, Aussichtspunkt mit Rampe
+      und Steilhang, Wäldchen, Himmel/Licht/Nebel
+- [x] Rauchtest ohne Fenster (`tests/smoke_test.tscn`, 11 Prüfungen)
+- [~] GUT einrichten – verschoben auf Woche 2, braucht Rückfrage (externes Addon, E-015)
+
+#### Woche 2: Interaktion, Gegenstände, Inventar, Sammeln
+- [x] Interaktionssystem: `Interactable` + `Interactor` + HUD-Hinweis «[E] …»
+- [x] Beispielobjekte: Infotafel (Meldung im HUD), Laterne (an/aus)
+- [ ] GUT als Test-Framework einrichten (nach Rückfrage), Lizenz in `THIRD_PARTY_LICENSES.md`
+- [ ] `ItemData`-Ressourcenklasse + erste Gegenstände in `data/items/` (Holz, Stein, Seil …)
+- [ ] `GameData`-Autoload: lädt alle Ressourcen aus `data/`, Zugriff per ID
+- [ ] Inventar-Logik nach Anfrage-Muster (`request_add`, `request_remove` → prüfen → Ergebnis), mit Tests
+- [ ] Sammelpunkte in der Welt (Holzstapel, Steine), nachwachsend
+- [ ] Einfache Rucksack-UI (Taste öffnen/schliessen, Gegenstände mit Anzahl)
+- [ ] Datenprüfung: eindeutige IDs in `data/` (Test)
+- **Fertig, wenn:** Holz sammeln und im Rucksack sehen
+
+#### Woche 3: Quests, NPC, Dialog
+- [ ] `QuestData` + Quest-Manager
+- [ ] 5 Zieltypen (je eine Datei in `scripts/quests/objectives/`): Sammeln, Bringen, Sprechen, Ort erreichen, Benutzen
+- [ ] NPC-Vorlage (Platzhalter-Figur, Interactable) mit einfachem Dialogfenster
+- [ ] Erste Quest von Annahme bis Belohnung
+- [ ] Quest-Anzeige im HUD / Tagebuch (einfach)
+- **Fertig, wenn:** Eine Quest von Annahme bis Belohnung spielbar
+
+#### Woche 4: Crafting und Bauen
+- [ ] `RecipeData` + Werkbank (5 Rezepte), Logik nach Anfrage-Muster
+- [ ] `BuildingData` + Bauzone mit Platzierung (Vorschau, gültig/ungültig)
+- [ ] Baubare Objekte: Sitzbank, Feuerstelle (benutzbar)
+- **Fertig, wenn:** Gesammeltes Material wird zu einem benutzbaren Gebäude
+
+#### Woche 5: Spielspass-Test 1 (Meilenstein M2)
+- [ ] Testablauf nach Kapitel 10.7 vorbereiten
+- [ ] Test mit 5 Personen durchführen, Protokoll in `documentation/spieltests/`
+- [ ] Wichtigste Probleme beheben
+- **Fertig, wenn:** 3 von 5 wollen weiterspielen, niemand > 2 Min. ratlos
+
+### Block B – Technische Grundlage
+
+#### Woche 6: Netzwerk
+- [ ] `Network`-Autoload: lokaler Server (Solo) + Clients über ENet
+- [ ] Spieler spawnen/synchronisieren (`MultiplayerSpawner`/`Synchronizer`)
+- **Fertig, wenn:** Zwei Instanzen sehen sich gegenseitig
+
+#### Woche 7: Server-Autorität
+- [ ] Inventar, Sammeln, Quests, Crafting, Bauen als Server-Anfragen (RPC)
+- [ ] Plausibilitätsprüfung Bewegung (Tempo, Teleport)
+- **Fertig, wenn:** Ein manipulierter Client kann sich kein Material geben
+
+#### Woche 8: Speichern/Laden
+- [ ] `SaveManager` nach [Persistenzmodell](documentation/architecture/persistenz.md): IDs, Journal, `save_version`
+- [ ] Sicheres Schreiben (Temp-Datei + Umbenennen), Autosave 60 s, Backups
+- **Fertig, wenn:** Server abschiessen, neu starten → kein Verlust ausser max. 60 s Bewegung
+
+#### Woche 9: Prüfung und Übergabe (Meilenstein M3)
+- [ ] Test auf schwachem PC (Compatibility-Renderer), Fehler beheben
+- [ ] eCamp-Fork lokal starten und API erkunden
+- [ ] Übergabe in `documentation/uebergaben/`, Tag `v0.1-prototyp`
+
+---
+
+## Phase 3 – Vertical Slice
+
+### Block C – Pfadi-Identität
+- [ ] Kunststil & Produktionsstandards: Farbpalette, Bausatz-Teile, Polygon-Budgets (2 Wo.)
+- [ ] Stil-Test auf Referenz-PC – Meilenstein M4
+- [ ] Welt: Lindwil, Fuchsenwald, Pfadiheim, Lagerwiese (ca. 1 × 1 km), Zonen-Streaming, Himmel/Licht (4 Wo.)
+- [ ] Grafikprofile (Sehr niedrig–Ultra) mit Renderer-Wahl
+- [ ] Alltagssysteme: Fähigkeiten, Pfadi-Rang, 20 Abzeichen, Batzen, 2 Jobs, Läden, Gute-Tat-Brett,
+      Energie (Bedürfnis-System E-008), Spielzeit & Wetter (4 Wo.)
+- [ ] Story-Kapitel 1–3 inkl. Story-Instanz, Eule, Pfadiname (2 Wo.)
+- [ ] Minispiele: Knoten (alle 8), Karte & Kompass (1 Wo.)
+- [ ] NPC-Abteilung Falkennest + Lager-Durchstich (7 Schritte aus 10.8) – Meilenstein M5 (2 Wo.)
+- [ ] Texte in Übersetzungsdateien (CSV) auslagern
+
+### Block D – Gemeinschaft
+- [ ] Spielerabteilungen: Gründen, Beitreten, Rollen, Lagerplatz, Materiallager, Inaktivitätsregeln (2 Wo.)
+- [ ] Gemeinsames Bauen: Waldhütte mit Etappen, Mithelfen, Beitragsliste (2 Wo.)
+- [ ] Gruppenquests: Spielgruppen, Koop-Mission Seilbrücke, NPC-Begleiter (2 Wo.)
+- [ ] Chat & Moderation: Kanäle, Wort-/Datenfilter, Spam-Schutz, Schnellchat, Emotes, Melden/Blockieren (2 Wo.)
+- [ ] Lasttest 8–12 Spieler + Spielspass-Test 2 – Meilenstein M6 (1 Wo.)
+- [ ] Tag `v0.2-slice`
+
+---
+
+## Phase 4 – Alpha
+
+### Block E – Erweiterte Lagerplanung
+- [ ] eCamp-Adapter: Fork, `ecamp_client.gd`, `camp_mapper.gd`, API-Vertragstests (2 Wo.)
+- [ ] Planer-Oberfläche & Lagerkalender, «In eCamp öffnen», pseudonyme Konten (3 Wo.)
+- [ ] Rollen, Ämtli, Lagerbudget, Lagervorlagen-Export (2 Wo.)
+- [ ] Abteilungschronik (1 Wo.)
+
+### Ausbau zur Alpha
+- [ ] Server-Betrieb & Moderation komplett (2 Wo.)
+- [ ] Abteilungen komplett: alle Rollen, Kleingruppen, Kalender, Abstimmungen (2 Wo.)
+- [ ] Neue Gebiete: Spiegelsee, Alp Sonnenegg, Schlucht mit Hängebrücke (4 Wo.)
+- [ ] Story-Kapitel 4–5, NPC-Leitungsmission (2 Wo.)
+- [ ] Freizeit & Charakter: Angeln, Bogenschiessen, Fotomodus, Schwimmen/Kanu, Charakter-Editor (2 Wo.)
+- [ ] Qualität & Alpha-Start: Performance, Barrierefreiheit, Feedback-Formular, 20–40 Testpersonen (2 Wo.)
+- [ ] Meilenstein M7, Tag `v0.3-alpha`
+
+---
+
+## Protokoll
+
+| Datum | Erledigt | Commit / Notiz |
+|---|---|---|
+| 2026-12-19 | Block A Woche 1 komplett + Interaktionssystem aus Woche 2 | Rauchtest 11/11 bestanden |

@@ -5,6 +5,11 @@ Pfadi-Thematik, Zielgruppe ab 12 Jahren. Engine Godot 4.x, Sprache GDScript.
 Konzept: `documentation/konzept/` (Einstieg: `00-kurzfassung.md`), Entscheidungen:
 `documentation/architecture/entscheidungen.md`.
 
+## Fortschritt
+- Arbeitsliste: `entwicklung.md` (Checkliste nach Blöcken A–E). Zu Beginn einer Sitzung den Punkt
+  «Nächster offener Punkt» lesen; nach jedem erledigten Schritt dort abhaken, «Nächster offener Punkt»
+  nachführen und eine Zeile im Protokoll ergänzen.
+
 ## Sprache
 - Dokumentation und Code-Kommentare auf Deutsch, **Schweizer Rechtschreibung** (ss statt ß).
 - Code-Bezeichner (Variablen, Funktionen, Dateinamen) auf Englisch, GDScript-Stilrichtlinie, statische Typen.
