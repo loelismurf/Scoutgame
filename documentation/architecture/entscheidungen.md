@@ -180,3 +180,18 @@ Vorlage für neue Einträge:
   Beiträgen (Block D) brauchen zusätzlich Beitrags-Buchungen, damit sich Projekte neu berechnen lassen
   (Persistenzmodell 5).
 
+## E-018: Netzwerk vor dem Spielspass-Test; eigene RPCs statt MultiplayerSpawner/-Synchronizer
+- Datum: 2026-12-19
+- Status: angenommen
+- Kontext: Der Entwickler will das Netzwerk schon vor dem Spielspass-Test beginnen. Technik 9.6 nennt
+  `MultiplayerSpawner`/`MultiplayerSynchronizer` für Spielerpositionen; gleichzeitig soll der Server jede
+  Position prüfen (Woche 7) und die eigene Figur in `main.tscn` (samt Tests, HUD, Speichern) unverändert bleiben.
+- Entscheidung: Ein `PlayerSync`-Node tauscht Kommen/Gehen und Positionen mit wenigen, gut lesbaren RPCs aus.
+  Jedes Programm behält seine eigene Figur (`Player`); andere Spieler sind einfache `RemotePlayer`-Figuren.
+  Der Client meldet seine Position dem Server, der Server prüft sie (`MovementCheck`) und verteilt sie.
+  Ein Startmenü wird zur ersten Szene; die Verbindung startet dort. Ein Client hat keinen eigenen Spielstand.
+- Alternativen: `MultiplayerSpawner` + `MultiplayerSynchronizer` mit Client-Autorität (weniger eigener Code,
+  aber der Server sieht Positionen erst nachträglich, und die Spielerfigur müsste dynamisch gespawnt werden –
+  grosser Umbau von HUD, Tests und Speichern).
+- Folgen: Interest Management (nur Spieler in der Nähe) ist eine Filterzeile in `_broadcast_transforms`.
+  Bis Woche 7 spielt ein Client Sammeln/Quests/Bauen in einer lokalen Probewelt.

@@ -3,8 +3,9 @@
 Arbeitsliste zum [Entwicklungsplan](documentation/konzept/09-entwicklungsplan.md). Nach jedem erledigten
 Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar, wo es weitergeht.
 
-**Nächster offener Punkt:** Block A, Woche 5 → Test mit 5 Personen durchführen (braucht Testpersonen; Ablauf in
-[documentation/spieltests/README.md](documentation/spieltests/README.md)). Block B beginnt erst nach bestandenem Test.
+**Nächster offener Punkt:** Block B, Woche 7 → Inventar, Sammeln, Quests, Crafting, Bauen als Server-Anfragen (RPC),
+damit Clients dieselbe Welt teilen. Parallel offen: Block A, Woche 5 → Test mit 5 Personen (braucht Testpersonen;
+Ablauf in [documentation/spieltests/README.md](documentation/spieltests/README.md)).
 
 Legende: `[x]` erledigt · `[ ]` offen · `[~]` teilweise / vorläufig erledigt (Bemerkung dahinter)
 
@@ -72,13 +73,13 @@ Legende: `[x]` erledigt · `[ ]` offen · `[~]` teilweise / vorläufig erledigt 
 ### Block B – Technische Grundlage
 
 #### Woche 6: Netzwerk
-- [ ] `Network`-Autoload: lokaler Server (Solo) + Clients über ENet
-- [ ] Spieler spawnen/synchronisieren (`MultiplayerSpawner`/`Synchronizer`)
-- **Fertig, wenn:** Zwei Instanzen sehen sich gegenseitig
+- [x] `Network`-Autoload: lokaler Server (Solo) + Clients über ENet; Startmenü (Solo/Host/Beitreten), Kommandozeile
+- [x] Spieler spawnen/synchronisieren – eigene RPCs in `PlayerSync` statt Spawner/Synchronizer (E-018), Namen mit Filter
+- **Fertig, wenn:** Zwei Instanzen sehen sich gegenseitig ✔ (`tests/network/two_instances.ps1`)
 
 #### Woche 7: Server-Autorität
 - [ ] Inventar, Sammeln, Quests, Crafting, Bauen als Server-Anfragen (RPC)
-- [ ] Plausibilitätsprüfung Bewegung (Tempo, Teleport)
+- [x] Plausibilitätsprüfung Bewegung (Tempo, Teleport) – `MovementCheck`, schon in Woche 6 eingebaut
 - **Fertig, wenn:** Ein manipulierter Client kann sich kein Material geben
 
 #### Woche 8: Speichern/Laden
@@ -153,3 +154,4 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
 | 2026-12-19 | Quest-Markierungen, Tagebuch, Sicherheitshinweise | GUT 46/46, Rauchtest 11/11 |
 | 2026-12-19 | Pausenmenü, Sammel-/Bau-Effekte, Quest-Banner | GUT 52/52, Rauchtest 11/11 |
 | 2026-12-19 | Speichern/Laden (Block B Woche 8, vorgezogen): Journal, Autosave, Backups | GUT 70/70, Rauchtest 11/11 |
+| 2026-12-19 | Block B Woche 6: Network-Autoload, Startmenü, PlayerSync, Bewegungsprüfung, Namensfilter | GUT 77/77, Rauchtest 11/11, Netzwerk-Test (2 Programme) bestanden |

@@ -14,6 +14,7 @@ func _ready() -> void:
 	Server.player_notified.connect(func(player_id: int, text: String) -> void:
 		if player_id == Server.LOCAL_PLAYER_ID:
 			show_text(text))
+	Events.system_message.connect(show_text)
 
 
 func show_text(text: String) -> void:

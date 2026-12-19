@@ -1,0 +1,91 @@
+# Netzwerk: zusammen spielen (Stand 2026-12-19, Block B Woche 6)
+
+## Wie startet man ein gemeinsames Spiel?
+
+Beim Start erscheint das **Startmenü** (`scenes/ui/start_menu.tscn`):
+
+| Knopf | Was passiert |
+|---|---|
+| **Allein spielen** | Lokaler Server im selben Programm, niemand kann beitreten (wie bisher) |
+| **Spiel für andere öffnen** | Dieses Programm ist Server **und** spielt mit (Host). Andere treten über die IP-Adresse dieses Rechners bei |
+| **Beitreten** | Mit einem Host verbinden: Adresse (z. B. `192.168.1.20`) und Port eingeben |
+
+- Der **Spielname** wird nur auf diesem Rechner gemerkt (`user://profile.json`). Der Server prüft ihn
+  (`NameFilter`): 3–16 Zeichen, nur Buchstaben, Ziffern, Leerzeichen, `-` und `_`, keine langen
+  Ziffernfolgen (Telefonnummern) und kein `@`. Sonst heisst die Figur «Pfadi 42».
+- **Im Heimnetz:** Die Adresse des Hosts steht unter Windows in `ipconfig` («IPv4-Adresse»). Beim ersten
+  Öffnen fragt die Windows-Firewall – «Private Netzwerke» erlauben.
+- **Über das Internet:** Am Router den UDP-Port (Standard **24680**) zum Host-Rechner weiterleiten.
+
+### Ohne Menü starten (Kommandozeile)
+
+Nach `--` folgen die Optionen des Spiels:
+
+| Option | Bedeutung |
+|---|---|
+| `--solo` | Allein spielen |
+| `--spieltest` | Spieltest-Modus (allein, frischer Spielstand, Protokoll) |
+| `--host[=Port]` | Spiel öffnen und mitspielen |
+| `--server[=Port]` | Nur Server, ohne eigene Figur – geht auch mit `--headless` |
+| `--join=Adresse[:Port]` | Beitreten |
+| `--name=Name` | Spielername |
+| `--save-dir=user://ordner` | Anderer Speicherordner (z. B. für einen zweiten Server) |
+
+Beispiel reiner Server:
+```powershell
+& "D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe" --headless --path . -- --server
+```
+
+## Auf einem Rechner ausprobieren
+
+```powershell
+.\tests\network\two_instances.ps1 -Gui
+```
+öffnet zwei Fenster: links den Host «Fuchs», rechts den Gast «Dachs». Ohne `-Gui` läuft dasselbe ohne
+Fenster und prüft automatisch, ob sich beide sehen (Ausgabe `NETZWERK-TEST BESTANDEN`). Der Host speichert
+dabei in `user://test_saves/net_host`, nie in den echten Spielstand.
+
+## Wie funktioniert es?
+
+| Datei | Aufgabe |
+|---|---|
+| `scripts/multiplayer/network.gd` (Autoload `Network`) | Verbindung (ENet/UDP), Rolle: `SOLO`, `HOST`, `CLIENT`, `DEDICATED` |
+| `scripts/multiplayer/player_sync.gd` (`PlayerSync` in `main.tscn`) | Kommen/Gehen, Namen, Positionen austauschen |
+| `scripts/player/remote_player.gd` + `scenes/player/remote_player.tscn` | Figur eines anderen Spielers (ohne Kamera/Eingabe) |
+| `scripts/multiplayer/movement_check.gd` | Plausibilitätsprüfung der Bewegung |
+| `scripts/multiplayer/name_filter.gd` | Spielernamen prüfen |
+| `scripts/multiplayer/client_profile.gd` | Lokales Profil (Name; später Zugangsschlüssel pro Server) |
+| `scripts/main/main.gd` | Reiner Server: eigene Figur und HUD abschalten |
+
+**Beitreten:** Der Client sendet `_hello(Name)`. Der Server prüft den Namen, gibt dem neuen Spieler einen
+freien Platz im Kreis um den Startpunkt, legt eine `RemotePlayer`-Figur an, antwortet mit `_welcome`
+(wer ist schon da, wo stehst du) und meldet allen anderen `_player_joined`. Vorher schickt der Server einem
+Client nichts – so ist dessen Hauptszene sicher geladen (RPCs brauchen auf beiden Seiten denselben Node).
+
+**Bewegung:** Jeder bewegt die eigene Figur selbst (fühlt sich sofort flüssig an). 15-mal pro Sekunde
+meldet der Client seine Position. Der Server prüft mit `MovementCheck`, ob die Strecke in der Zeit zu
+schaffen war (Renn-Tempo × Reserve + Toleranz; fallen ist immer erlaubt). Unmögliche Sprünge setzt er mit
+`_correct_position` zurück. Ebenso oft schickt der Server allen die Positionen aller Figuren.
+Bei fremden Figuren springt der Körper sofort an die gemeldete Stelle (damit der Server mit der echten
+Position prüft), nur das Aussehen gleitet weich hinterher.
+
+**Verbindung weg:** Der Client kehrt ins Startmenü zurück und zeigt den Grund an.
+
+## Veränderbare Werte (`data/balancing/network.tres`)
+
+| Wert | Standard | Bedeutung |
+|---|---|---|
+| `default_port` | 24680 | UDP-Port für Host und Beitreten |
+| `max_clients` | 11 | So viele dürfen beitreten (plus Host = 12, Konzept: 8–12 pro Welt) |
+| `position_updates_per_second` | 15 | Positionsmeldungen pro Sekunde (Konzept: 10–20) |
+| `remote_smoothing` | 14 | Wie direkt fremde Figuren der Meldung folgen (höher = direkter, weniger weich) |
+| `speed_tolerance_factor` | 1.6 | Erlaubtes Tempo = Renn-Tempo × Faktor |
+| `distance_tolerance` | 2.0 m | Zusätzliche Strecke pro Meldung (Ruckler, Paketverlust) |
+
+## Stand und Grenzen
+
+- **Woche 6 erledigt:** Zwei (bis zwölf) Programme sehen sich gegenseitig, mit Namen.
+- **Noch nicht (Woche 7):** Ein Client sammelt, baut und erledigt Quests noch in einer **eigenen, lokalen
+  Probewelt** – der Server erfährt davon nichts, und gespeichert wird beim Client nichts. Woche 7 macht
+  daraus Server-Anfragen (RPC); dann teilen alle dieselbe Welt (Sammelpunkte, Gebäude).
+- **Interest Management** (Positionen nur an Spieler in der Nähe) folgt, sobald es mehrere Zonen gibt.

@@ -27,3 +27,7 @@ signal crafting_requested(station_id: String, station_name: String)
 ## Die Bauvorschau wurde gestartet (true) oder beendet (false). Die Kamera rückt dann über die Schulter.
 @warning_ignore("unused_signal")
 signal build_mode_changed(is_active: bool)
+
+## Kurze Meldung für alle Spieler an diesem Bildschirm (z. B. «Anna ist dabei.»).
+@warning_ignore("unused_signal")
+signal system_message(text: String)

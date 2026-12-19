@@ -7,8 +7,11 @@
 [ext_resource type="Script" path="res://scripts/quests/quest_markers.gd" id="5_markers"]
 [ext_resource type="Script" path="res://scripts/ui/world_effects.gd" id="6_effects"]
 [ext_resource type="Script" path="res://scripts/save/save_session.gd" id="7_save"]
+[ext_resource type="Script" path="res://scripts/main/main.gd" id="8_main"]
+[ext_resource type="Script" path="res://scripts/multiplayer/player_sync.gd" id="9_player_sync"]
 
 [node name="Main" type="Node3D"]
+script = ExtResource("8_main")
 
 [node name="TestArea" parent="." instance=ExtResource("1_world")]
 
@@ -28,6 +31,10 @@ script = ExtResource("6_effects")
 
 [node name="PlaytestSession" type="Node" parent="." node_paths=PackedStringArray("player")]
 script = ExtResource("4_playtest")
+player = NodePath("../Player")
+
+[node name="PlayerSync" type="Node" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("9_player_sync")
 player = NodePath("../Player")
 
 [node name="SaveSession" type="Node" parent="." node_paths=PackedStringArray("player")]

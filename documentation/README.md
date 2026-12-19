@@ -30,7 +30,7 @@ Die Reihenfolge entspricht dem ursprünglichen Auftrag.
 | `spieltests/` | [Ablauf](spieltests/README.md) und Protokolle der Spielspass-Tests | 2 |
 | `tutorials/` | Anleitungen, z. B. [Git-Grundlagen](tutorials/git-grundlagen.md), [Tests schreiben](tutorials/tests-schreiben.md); später: neue Quest/NPC/Gegenstand/Gebäude erstellen | 1 |
 | `gameplay/` | Detaillierte Beschreibungen umgesetzter Spielsysteme, z. B. [Bewegung, Kamera und Interaktion](gameplay/bewegung-kamera-interaktion.md), [Sammeln, Quests, Crafting, Bauen](gameplay/sammeln-quests-crafting-bauen.md) | 2 |
-| `multiplayer/` | Netzwerkarchitektur, lokales Testen, Server betreiben | 2 |
+| `multiplayer/` | [Netzwerk](multiplayer/netzwerk.md): zusammen spielen, lokal testen, Server betreiben | 2 |
 | `uebergaben/` | Technische Übergabe am Ende jeder Phase | 2 |
 
 ## Regeln für die Dokumentation

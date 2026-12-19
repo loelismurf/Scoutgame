@@ -63,7 +63,8 @@ Engine-Updates werden nur bewusst und mit eigenem Commit durchgeführt.
    git clone <REPOSITORY-URL> Scoutgame
    ```
 3. Godot starten → «Importieren» → die Datei `project.godot` in diesem Ordner auswählen.
-4. Im Editor mit **F5** das Spiel starten.
+4. Im Editor mit **F5** das Spiel starten. Es erscheint das Startmenü: «Allein spielen», ein Spiel für
+   andere öffnen oder beitreten. Die Hauptszene direkt (F6 in `scenes/main/main.tscn`) startet allein.
 
 **Steuerung:** WASD gehen · Maus Kamera · Mausrad Zoom · Shift rennen · Leertaste springen · E benutzen ·
 Tab Rucksack · J Tagebuch · B Baumenü (R drehen, Klick bauen, Rechtsklick abbrechen) · Esc schliesst Fenster bzw. öffnet
@@ -87,8 +88,12 @@ Den Pfad zur Godot-Datei bei Bedarf anpassen. Am Ende muss `ALLE TESTS BESTANDEN
 ```
 Im Editor geht es auch über das Panel «GUT» unten. Anleitung: [Tests schreiben](documentation/tutorials/tests-schreiben.md).
 
-Multiplayer lokal testen: im Godot-Editor unter *Debug → Mehrere Instanzen ausführen* zwei oder mehr Instanzen
-starten. Details folgen in `documentation/multiplayer/`, sobald das Netzwerksystem existiert.
+**Zusammen spielen / Netzwerk testen:** Zwei Fenster auf einem Rechner öffnen (Host und Gast):
+```powershell
+.\tests\network\two_instances.ps1 -Gui
+```
+Ohne `-Gui` prüft das Skript automatisch, ob sich beide sehen. Heimnetz, Internet und reiner Server:
+[Netzwerk](documentation/multiplayer/netzwerk.md).
 
 ## Grundprinzipien des Projekts
 

@@ -13,6 +13,7 @@ extends Node
 
 const DEFAULT_ROOT: String = "user://server_data"
 const CONFIG_PATH: String = "res://data/balancing/save.tres"
+const SAVE_DIR_FLAG: String = "--save-dir="
 
 ## Für Tests: anderer Speicherordner (leer = Standard).
 static var root_override: String = ""
@@ -38,7 +39,10 @@ var _autosave_timer: Timer
 
 
 func _ready() -> void:
-	if not enabled:
+	# Gespeichert wird nur dort, wo entschieden wird. Ein Client hat keinen eigenen Spielstand
+	# (sonst würde er den Solo-Spielstand auf diesem Rechner überschreiben).
+	Network.ensure_started()
+	if not enabled or not Network.is_server():
 		return
 	_config = load(CONFIG_PATH) as SaveConfig
 	assert(_config != null, "SaveSession: %s fehlt." % CONFIG_PATH)
@@ -258,6 +262,10 @@ func _collect_gather_points() -> Dictionary:
 func _choose_root() -> String:
 	if not root_override.is_empty():
 		return root_override
+	# Eigener Ordner, z. B. für einen zweiten Server auf demselben Rechner: «-- --save-dir=user://welt2»
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with(SAVE_DIR_FLAG):
+			return argument.trim_prefix(SAVE_DIR_FLAG)
 	# Im Spieltest-Modus startet jede Testperson mit einem eigenen, frischen Spielstand.
 	if PlaytestSession.COMMAND_LINE_FLAG in OS.get_cmdline_user_args():
 		var stamp: String = Time.get_datetime_string_from_system().replace(":", "-").replace("T", "_")
