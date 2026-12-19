@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CameraConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/camera_config.gd" id="1_config"]
+
+[resource]
+script = ExtResource("1_config")
+distance = 5.0
+min_distance = 2.0
+max_distance = 9.0
+zoom_step = 0.5
+zoom_smoothing = 10.0
+height = 1.5
+start_pitch_deg = -20.0
+min_pitch_deg = -70.0
+max_pitch_deg = 25.0
+mouse_sensitivity = 0.15
+gamepad_sensitivity = 140.0
+follow_smoothing = 15.0

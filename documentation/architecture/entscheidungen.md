@@ -115,3 +115,36 @@ Vorlage für neue Einträge:
 - Status: vorgeschlagen
 - Entscheidung: Wertvolle Änderungen sofort als Journal-Buchung mit Transaktions-ID, regelmässiges Speichern
   alle 60 s, Versionsnummern gegen Konflikte. Details: [persistenz.md](persistenz.md).
+
+## E-013: Godot 4.8, Renderer Forward+, Physik-Interpolation
+- Datum: 2026-12-19
+- Status: angenommen
+- Kontext: E-001 verlangt, die Godot-Version zu Beginn von Phase 2 festzulegen.
+- Entscheidung: Godot **4.8 stable** (Standard-Version). Renderer **Forward+** als Projektstandard; das
+  Grafikprofil «Sehr niedrig/Niedrig» mit Compatibility-Renderer folgt mit den Grafikoptionen.
+  **Physik-Interpolation** ist eingeschaltet, damit die Kamera auch bei hohen Bildraten nicht ruckelt.
+- Alternativen: Compatibility als Standard (sicherer für alte PCs, aber schlechtere Optik beim Entwickeln);
+  ohne Interpolation (einfacher, aber sichtbares Ruckeln auf 144-Hz-Bildschirmen).
+- Folgen: Spielfiguren in `_physics_process` bewegen; wer etwas sofort versetzt (Teleport), ruft
+  `reset_physics_interpolation()` auf. Test auf dem Referenz-PC entscheidet über den Standard-Renderer.
+
+## E-014: Spielwerte als Ressourcen mit neutralen Standardwerten
+- Datum: 2026-12-19
+- Status: angenommen
+- Kontext: Godot speichert in `.tres`-Dateien nur Werte, die vom Skript-Standardwert abweichen. Stünden die
+  echten Werte als Standard im Skript, wären die `.tres`-Dateien fast leer und die Werte doch «im Code».
+- Entscheidung: Konfigurationsklassen (`PlayerConfig`, `CameraConfig` in `scripts/data_types/`) haben
+  neutrale Standardwerte (0). Alle echten Werte stehen in `data/balancing/*.tres`.
+- Folgen: Ein vergessener Eintrag fällt sofort auf (Figur bewegt sich nicht) statt still einen alten Wert
+  zu benutzen. Skripte prüfen mit `assert`, ob eine Konfiguration zugewiesen ist.
+
+## E-015: Blockout mit CSG und Rauchtest ohne Plugin
+- Datum: 2026-12-19
+- Status: vorgeschlagen
+- Kontext: Block A braucht schnell ein begehbares Gelände und einen automatischen Test.
+- Entscheidung: Testgelände aus **CSG-Formen** (eingebaut, automatische Kollision), keine Modelle.
+  Automatischer **Rauchtest** als normale Godot-Szene (`tests/smoke_test.tscn`), die die echte Hauptszene lädt
+  und Tastendrücke simuliert. GUT (siehe Technik-Kapitel 9.9) wird ergänzt, sobald es Spiellogik-Klassen
+  gibt (Inventar, Woche 2) – nach Rückfrage, weil es ein externes Addon ist.
+- Alternativen: Gelände in Blender (langsamer für Blockout); sofort GUT (für reine Bewegungstests unnötig).
+- Folgen: CSG ist nur für Platzhalter gedacht; im Vertical Slice werden Zonen aus Modellen gebaut.

@@ -1,0 +1,162 @@
+# Bewegung, Kamera und Interaktion
+
+Stand: Block A, Woche 1 des [Entwicklungsplans](../konzept/09-entwicklungsplan.md).
+Ziel: «Man bewegt sich flüssig durch ein kleines Gelände.»
+
+## Überblick: Welche Datei macht was?
+
+| Datei | Aufgabe |
+|---|---|
+| `scenes/main/main.tscn` | Startszene: Testgelände + Spielerfigur + HUD |
+| `scenes/player/player.tscn` | Spielerfigur (Klötzchen-Platzhalter), Kamera und Interaktionskugel |
+| `scripts/player/player.gd` | Gehen, Rennen, Springen, Drehen, Rücksetzen nach Sturz |
+| `scripts/player/camera_rig.gd` | Third-Person-Kamera mit Maus/Gamepad, Zoom, Wand-Ausweichen |
+| `scripts/interaction/interactable.gd` | Macht ein Objekt «benutzbar» |
+| `scripts/interaction/interactor.gd` | Wählt das beste benutzbare Objekt in Reichweite |
+| `scripts/interaction/info_sign.gd`, `lantern.gd` | Zwei Beispielobjekte (Infotafel, Laterne) |
+| `scripts/ui/hud.gd` + `scenes/ui/hud.tscn` | Hinweis «[E] Tafel lesen», Meldungsfenster, Steuerungshilfe, FPS |
+| `autoload/events.gd` | Globale Signale (bisher nur `message_requested`) |
+| `scenes/world/zones/test_area.tscn` | Testgelände 120 × 120 m |
+| `tests/smoke_test.gd` | Automatischer Test von allem oben |
+
+## Steuerung
+
+| Aktion | Tastatur/Maus | Gamepad | Name in der Eingabebelegung |
+|---|---|---|---|
+| Gehen | W A S D oder Pfeiltasten | linker Stick | `move_forward`, `move_back`, `move_left`, `move_right` |
+| Rennen | Shift halten | linken Stick drücken | `sprint` |
+| Springen | Leertaste | A / Kreuz | `jump` |
+| Benutzen | E | X / Quadrat | `interact` |
+| Kamera drehen | Maus | rechter Stick | `look_left`, `look_right`, `look_up`, `look_down` |
+| Zoom | Mausrad | Steuerkreuz hoch/runter | `camera_zoom_in`, `camera_zoom_out` |
+| Maus freigeben | Esc (Klick ins Fenster fängt sie wieder) | – | `release_mouse` |
+
+Tasten ändern: *Projekt → Projekteinstellungen → Eingabezuordnung*. Im Code werden nur die Aktionsnamen
+verwendet, nie feste Tasten (wichtig für spätere Touch-Steuerung, siehe Technik-Kapitel 9.8).
+
+## Wie die Bewegung funktioniert
+
+1. Die Eingabe wird als 2D-Vektor gelesen (`Input.get_vector`). Gamepad-Sticks liefern Zwischenwerte,
+   so kann man langsam schleichen.
+2. Die Kamera übersetzt den Vektor in eine Richtung in der Welt: «vorwärts» ist immer dort, wohin die Kamera
+   schaut (`CameraRig.get_move_direction`).
+3. Die Geschwindigkeit nähert sich mit `move_toward` der Zielgeschwindigkeit an – Beschleunigen und
+   Bremsen fühlen sich dadurch weich, aber direkt an.
+4. Nur das Modell (`Visual`) dreht sich in Laufrichtung, nicht der ganze Körper. Die Kollisionskapsel
+   ist rund, die Drehung spielt für die Physik keine Rolle.
+5. **Springen** verzeiht kleine Ungenauigkeiten:
+   - *Kojotenzeit*: Kurz nach dem Verlassen einer Kante darf man noch springen.
+   - *Sprungpuffer*: Wer kurz vor der Landung drückt, springt trotzdem.
+6. Fällt die Figur unter `fall_reset_height`, kommt sie zum Startpunkt zurück.
+
+Steigungen bis 45° sind begehbar (Godot-Standard `floor_max_angle`). Der Hang auf der Südseite des
+Aussichtspunkts ist absichtlich 50° steil, um das zu testen.
+
+## Wie die Kamera funktioniert
+
+```
+CameraRig (folgt der Figur weich, dreht sich links/rechts)
+  └ SpringArm3D (neigt sich hoch/runter, wird vor Wänden kürzer)
+      └ Camera3D
+```
+
+- Der **SpringArm3D** prüft jedes Bild, ob zwischen Figur und Kamera etwas im Weg ist (nur Physik-Ebene 1
+  «world»). Wenn ja, rückt die Kamera näher heran – zum Testen ins Pfadiheim laufen.
+- **Physik-Interpolation** ist eingeschaltet: Die Physik läuft mit 60 Schritten pro Sekunde, die Kamera
+  liest die geglättete Position. So ruckelt nichts, auch auf 144-Hz-Bildschirmen.
+- Beim Einfangen der Maus meldet das System oft einen grossen Sprung; die erste Mausbewegung danach wird
+  deshalb ignoriert.
+
+## Wie Interaktion funktioniert
+
+```
+Spielerfigur                                  Objekt in der Welt (z. B. Infotafel)
+  └ Interactor (Kugel, r = 1,5 m)   findet →    └ Interactable (Area3D, Ebene 3)
+        │                                             │ Signal «interacted»
+        │ Taste E → try_interact()                    ▼
+        └──────────────────────────────────▶   Skript am Objekt (info_sign.gd)
+                                                      │ Events.message_requested
+                                                      ▼
+                                                    HUD zeigt Text
+```
+
+- Der Interactor wählt jedes Physik-Bild das **nächste** Objekt. Objekte **hinter** der Figur zählen doppelt
+  so weit entfernt – was man anschaut, gewinnt.
+- Das HUD liest `current_target` und zeigt «[E] Tafel lesen». Die Taste wird aus der Eingabebelegung gelesen.
+- **Für Block B (Multiplayer) wichtig:** Laterne und Tafel ändern keinen Spielstand und dürfen deshalb direkt
+  reagieren. Objekte, die Inventar, Quests usw. verändern, schicken eine *Anfrage* an die Spiellogik
+  (siehe Technik-Kapitel 9.6).
+
+### Anleitung: Neues benutzbares Objekt erstellen
+
+1. Neue Szene, Wurzel z. B. `StaticBody3D`, Modell und Kollisionsform hinzufügen.
+2. Kind-Node `Area3D` hinzufügen, Skript `scripts/interaction/interactable.gd` zuweisen, Name «Interactable».
+3. Darunter eine `CollisionShape3D` (z. B. Kugel mit 1 m Radius) – so nah muss man herankommen.
+4. Im Inspektor `prompt_text` setzen, z. B. «Truhe öffnen».
+5. Skript an die Wurzel hängen und im Tab *Node → Signale* das Signal `interacted` der Area damit verbinden.
+6. In der Funktion die Aktion programmieren. Vorlage: `scripts/interaction/lantern.gd`.
+
+Physik-Ebene und Einstellungen der Area setzt `interactable.gd` automatisch.
+
+## Veränderbare Werte
+
+### `data/balancing/player.tres` (Spielerfigur)
+
+| Wert | Start | Wirkung |
+|---|---|---|
+| `walk_speed` | 4,0 m/s | Gehgeschwindigkeit |
+| `sprint_speed` | 7,0 m/s | Rennen |
+| `ground_acceleration` | 30 m/s² | Anfahren am Boden (höher = direkter) |
+| `ground_deceleration` | 40 m/s² | Anhalten am Boden |
+| `air_acceleration` | 8 m/s² | Lenken in der Luft |
+| `turn_speed` | 12 | Drehgeschwindigkeit der Figur |
+| `jump_velocity` | 5,0 m/s | ergibt ca. 1,25 m Sprunghöhe |
+| `coyote_time` | 0,12 s | Kojotenzeit |
+| `jump_buffer_time` | 0,12 s | Sprungpuffer |
+| `interaction_radius` | 1,5 m | Reichweite für «Benutzen» |
+| `fall_reset_height` | −20 m | Unter dieser Höhe zurück zum Start |
+
+### `data/balancing/camera.tres` (Kamera)
+
+| Wert | Start | Wirkung |
+|---|---|---|
+| `distance` / `min_distance` / `max_distance` | 5 / 2 / 9 m | Abstand und Zoom-Grenzen |
+| `zoom_step`, `zoom_smoothing` | 0,5 m, 10 | Zoom pro Mausrad-Schritt, Weichheit |
+| `height` | 1,5 m | Blickpunkt über den Füssen |
+| `start_pitch_deg` / `min_pitch_deg` / `max_pitch_deg` | −20° / −70° / 25° | Neigung |
+| `mouse_sensitivity` | 0,15 °/px | Mausempfindlichkeit |
+| `gamepad_sensitivity` | 140 °/s | Stick-Empfindlichkeit |
+| `invert_y` | aus | Hoch/Runter umkehren |
+| `follow_smoothing` | 15 | Wie direkt die Kamera folgt |
+
+Die Skript-Standardwerte in `scripts/data_types/` sind absichtlich 0: Alle echten Werte stehen in den
+`.tres`-Dateien (siehe [E-014](../architecture/entscheidungen.md)).
+
+## Testgelände
+
+| Ort | Position | Zweck |
+|---|---|---|
+| Startpunkt + Willkommenstafel | Mitte, Süden | Erste Interaktion |
+| Sprungkisten (0,6 / 1,2 / 1,8 m) | links vom Start | Sprunghöhe testen |
+| Pfadiheim (Klotz mit Tür und Fenstern) + 2 Laternen | geradeaus, Ende des Wegs | Kamera in engen Räumen, Interaktion |
+| Aussichtspunkt (3 m hoch) mit Rampe (17°) und steilem Hang (50°) | rechts | Steigungen |
+| Wäldchen | Nordwesten | Orientierung, Kamera zwischen Bäumen |
+
+Gebaut wird mit **CSG-Formen** (einfache Klötze mit automatischer Kollision), Bäume sind eine eigene kleine
+Szene (`scenes/world/common/tree_pine.tscn`). Alles ist Platzhalter («Blockout») für Block C.
+
+## Automatischer Test
+
+```powershell
+& "D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe" --headless --path . res://tests/smoke_test.tscn
+```
+
+Prüft 11 Punkte (Boden, Springen, Landen, Laufen, Kamera, Tafel, HUD, Laterne, Sturz-Rücksetzung).
+Am Ende steht `ALLE TESTS BESTANDEN` (Exit-Code 0) oder die Anzahl der Fehler (Exit-Code 1).
+
+## Bekannte Grenzen
+
+- Keine Treppen: `CharacterBody3D` steigt keine Stufen hoch. Treppen werden später als unsichtbare Rampe
+  mit sichtbaren Stufen gebaut.
+- Keine Animationen: Die Figur gleitet. Kommt mit dem Charaktermodell (Block C).
+- Texte (Tafeln, Hinweise) stehen noch direkt in Szenen/Skripten, nicht in Übersetzungsdateien.

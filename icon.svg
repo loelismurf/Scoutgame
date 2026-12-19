@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Eigenes Platzhalter-Icon: Zelt unter Tannen, Abendhimmel. Kein fremdes Logo. -->
+  <rect width="128" height="128" rx="20" fill="#2d4a5a"/>
+  <circle cx="96" cy="32" r="12" fill="#f3c969"/>
+  <polygon points="22,100 36,52 50,100" fill="#2f6b3a"/>
+  <polygon points="88,100 102,58 116,100" fill="#2f6b3a"/>
+  <polygon points="34,104 64,50 94,104" fill="#d98c3f"/>
+  <polygon points="58,104 64,78 70,104" fill="#5a3a22"/>
+  <rect x="8" y="102" width="112" height="14" rx="4" fill="#4f7d3a"/>
+</svg>

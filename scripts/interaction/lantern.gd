@@ -1,0 +1,31 @@
+# Laterne: lässt sich an- und ausschalten. Einfaches Testobjekt für das Interaktionssystem.
+#
+# Der Zustand ist reine Darstellung (kein Spielstand), deshalb wird er hier direkt geändert.
+# Objekte, die den Spielstand ändern (z. B. Holz sammeln), schicken später eine Anfrage an die Spiellogik.
+extends StaticBody3D
+
+## Brennt die Laterne beim Start?
+@export var is_lit: bool = true
+## Hinweistext, wenn die Laterne brennt.
+@export var prompt_when_lit: String = "Laterne löschen"
+## Hinweistext, wenn die Laterne aus ist.
+@export var prompt_when_unlit: String = "Laterne anzünden"
+
+@onready var _light: OmniLight3D = $Light
+@onready var _glow: MeshInstance3D = $Glow
+@onready var _interactable: Interactable = $Interactable
+
+
+func _ready() -> void:
+	_apply_state()
+
+
+func _on_interactable_interacted(_user: Node3D) -> void:
+	is_lit = not is_lit
+	_apply_state()
+
+
+func _apply_state() -> void:
+	_light.visible = is_lit
+	_glow.visible = is_lit
+	_interactable.prompt_text = prompt_when_lit if is_lit else prompt_when_unlit

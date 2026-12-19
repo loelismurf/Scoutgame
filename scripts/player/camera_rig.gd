@@ -1,0 +1,117 @@
+# Third-Person-Kamera: folgt der Figur, wird mit Maus oder rechtem Gamepad-Stick gedreht.
+#
+# Aufbau (siehe scenes/player/player.tscn):
+#   CameraRig (dieses Skript)  – folgt der Figur, dreht sich um die Hochachse (links/rechts)
+#     └ SpringArm3D            – neigt sich (hoch/runter) und verkürzt sich vor Wänden
+#         └ Camera3D           – sitzt am Ende des Arms
+#
+# Der SpringArm3D verhindert, dass die Kamera in Wände oder Hügel taucht: Trifft er etwas,
+# rückt die Kamera näher an die Figur.
+#
+# Alle Zahlenwerte kommen aus data/balancing/camera.tres.
+class_name CameraRig
+extends Node3D
+
+## Werte für Abstand, Winkel und Empfindlichkeit.
+@export var config: CameraConfig
+## Der Node, dem die Kamera folgt (normalerweise die Spielerfigur).
+@export var target: Node3D
+
+@onready var _spring_arm: SpringArm3D = $SpringArm3D
+
+# Drehung um die Hochachse (links/rechts) und Neigung (hoch/runter), beide im Bogenmass.
+var _yaw: float = 0.0
+var _pitch: float = 0.0
+# Gewünschter Kameraabstand; der SpringArm zieht weich dorthin nach.
+var _distance: float = 0.0
+# Direkt nach dem Einfangen der Maus meldet das System oft einen grossen «Sprung».
+# Diese erste Bewegung wird ignoriert, damit die Kamera nicht herumschnellt.
+var _skip_next_mouse_motion: bool = false
+
+
+func _ready() -> void:
+	assert(config != null, "CameraRig: Im Inspektor ist keine CameraConfig zugewiesen.")
+	assert(target != null, "CameraRig: Im Inspektor ist kein Ziel (target) zugewiesen.")
+	# Das Rig bewegt sich selbst und soll sich NICHT mit der Figur mitdrehen.
+	top_level = true
+	# Das Rig wird in _process bewegt, nicht in der Physik – also nicht zusätzlich interpolieren.
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+
+	_yaw = target.global_rotation.y
+	_pitch = deg_to_rad(config.start_pitch_deg)
+	_distance = config.distance
+	_spring_arm.spring_length = _distance
+	global_position = _get_target_point()
+	_apply_rotation()
+	_capture_mouse()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var mouse_captured: bool = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+
+	if event is InputEventMouseMotion and mouse_captured:
+		if _skip_next_mouse_motion:
+			_skip_next_mouse_motion = false
+			return
+		var motion := event as InputEventMouseMotion
+		_rotate_by(motion.relative * deg_to_rad(config.mouse_sensitivity))
+	elif event.is_action_pressed("release_mouse"):
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif event is InputEventMouseButton and event.is_pressed() and not mouse_captured:
+		# Klick ins Spielfenster fängt die Maus wieder ein.
+		_capture_mouse()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("camera_zoom_in"):
+		_change_distance(-config.zoom_step)
+	elif event.is_action_pressed("camera_zoom_out"):
+		_change_distance(config.zoom_step)
+
+
+func _process(delta: float) -> void:
+	var stick: Vector2 = Input.get_vector("look_left", "look_right", "look_up", "look_down")
+	if stick != Vector2.ZERO:
+		_rotate_by(stick * deg_to_rad(config.gamepad_sensitivity) * delta)
+
+	_apply_rotation()
+	_spring_arm.spring_length = lerpf(
+		_spring_arm.spring_length, _distance, _smooth_weight(config.zoom_smoothing, delta))
+	global_position = global_position.lerp(
+		_get_target_point(), _smooth_weight(config.follow_smoothing, delta))
+
+
+## Wandelt die Stick-/Tasten-Eingabe in eine Laufrichtung in der Welt um.
+## «Vorwärts» heisst: in die Richtung, in die die Kamera schaut (ohne Neigung).
+func get_move_direction(input_vector: Vector2) -> Vector3:
+	var yaw_only := Basis(Vector3.UP, _yaw)
+	return yaw_only * Vector3(input_vector.x, 0.0, input_vector.y)
+
+
+func _capture_mouse() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_skip_next_mouse_motion = true
+
+
+func _rotate_by(amount: Vector2) -> void:
+	var pitch_sign: float = -1.0 if config.invert_y else 1.0
+	_yaw -= amount.x
+	_pitch -= amount.y * pitch_sign
+	_pitch = clampf(_pitch, deg_to_rad(config.min_pitch_deg), deg_to_rad(config.max_pitch_deg))
+
+
+func _change_distance(step: float) -> void:
+	_distance = clampf(_distance + step, config.min_distance, config.max_distance)
+
+
+func _apply_rotation() -> void:
+	rotation = Vector3(0.0, _yaw, 0.0)
+	_spring_arm.rotation.x = _pitch
+
+
+func _get_target_point() -> Vector3:
+	# Die interpolierte Position ist auch bei hohen Bildraten ruckelfrei.
+	return target.get_global_transform_interpolated().origin + Vector3.UP * config.height
+
+
+# Gewicht für weiches Nachziehen, unabhängig von der Bildrate.
+func _smooth_weight(speed: float, delta: float) -> float:
+	return 1.0 - exp(-speed * delta)

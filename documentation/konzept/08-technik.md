@@ -49,7 +49,7 @@ trotzdem Godot, vor allem wegen der Entwicklung mit KI-Unterstützung («Vibe Co
 Unitys grösster Vorteil (Open-World-Werkzeuge, Asset Store) ist bei einer mittelgrossen, stilisierten
 Welt weniger wichtig als die bessere Bearbeitbarkeit durch Mensch und KI.
 
-**Version:** Aktuell ist die Godot-4.7-Reihe stabil. Zu Beginn von Phase 2 wird die dann aktuelle stabile
+**Version:** Festgelegt zu Beginn von Phase 2: **Godot 4.8 stable** (siehe E-013). Ursprünglicher Text: Zu Beginn von Phase 2 wird die dann aktuelle stabile
 Version festgelegt und im README eingetragen. Updates nur bewusst (eigener Branch, testen, dann übernehmen).
 
 ## 9.3 Projekt- und Ordnerstruktur

@@ -13,19 +13,21 @@ einer Gemeinschaft werden – alleine oder mit anderen.
 
 | Phase | Inhalt | Status |
 |---|---|---|
-| 1 – Konzept und Planung | Game Design Document, Architektur, Plan | **in Arbeit / zur Prüfung** |
-| 2 – Spielbarer Prototyp | Kleine Welt, Charakter, Quests, Inventar, Crafting | geplant |
+| 1 – Konzept und Planung | Game Design Document, Architektur, Plan | abgeschlossen |
+| 2 – Spielbarer Prototyp | Kleine Welt, Charakter, Quests, Inventar, Crafting | **in Arbeit** – Block A, Woche 1 umgesetzt |
 | 3 – Vertical Slice | Dorf, Wald, Pfadiheim, erste Koop-Mission, Abteilungen | geplant |
 | 4 – Alpha (PC) | Stabiler Multiplayer, Persistenz, Abteilungen, Bauen | geplant |
 | 5 – Ausbau | Feedback, Performance, neue Gebiete, weitere Plattformen | geplant |
 
-Momentan enthält das Repository **nur Dokumentation**. Das Godot-Projekt (`project.godot`) wird zu Beginn
-von Phase 2 angelegt.
+Spielbar ist ein **Testgelände** (120 × 120 m) mit Spielerfigur, Third-Person-Kamera, Springen, Rennen und
+benutzbaren Objekten (Infotafeln, Laternen). Alles ist grober Platzhalter («Blockout»).
+Details: [Bewegung, Kamera und Interaktion](documentation/gameplay/bewegung-kamera-interaktion.md).
 
 ## Wo finde ich was?
 
 | Thema | Datei |
 |---|---|
+| Entwicklungsstand als Checkliste (was ist fertig, was kommt als Nächstes) | [entwicklung.md](entwicklung.md) |
 | Übersicht der gesamten Dokumentation | [documentation/README.md](documentation/README.md) |
 | Gesamtkonzept (Game Design Document) | [documentation/konzept/](documentation/konzept/) |
 | Technische Entscheidungen (Entscheidungslog) | [documentation/architecture/entscheidungen.md](documentation/architecture/entscheidungen.md) |
@@ -47,12 +49,12 @@ von Phase 2 angelegt.
 | Lagerplanung (Server-Dienst, ab Phase 3) | Eigener Fork von [eCamp v3](https://github.com/ecamp/ecamp3) | AGPL-3.0 (Fork muss Open Source bleiben) |
 | eCamp lokal betreiben | Docker (Lizenzbedingungen von Docker Desktop vorher prüfen) | – |
 
-Die genaue Godot-Version wird zu Beginn von Phase 2 festgelegt und hier eingetragen.
+**Festgelegte Godot-Version: 4.8 stable** (Standard-Version, Renderer Forward+). Siehe Entscheidung E-013.
 Engine-Updates werden nur bewusst und mit eigenem Commit durchgeführt.
 
 ## Installation und Start (ab Phase 2)
 
-1. Godot 4.x (Standard-Version) von <https://godotengine.org/download> herunterladen und entpacken.
+1. Godot 4.8 (Standard-Version) von <https://godotengine.org/download> herunterladen und entpacken.
    Godot braucht keine Installation – die `.exe` kann direkt gestartet werden.
 2. Repository klonen oder herunterladen:
    ```powershell
@@ -60,6 +62,15 @@ Engine-Updates werden nur bewusst und mit eigenem Commit durchgeführt.
    ```
 3. Godot starten → «Importieren» → die Datei `project.godot` in diesem Ordner auswählen.
 4. Im Editor mit **F5** das Spiel starten.
+
+**Steuerung:** WASD gehen · Maus Kamera · Mausrad Zoom · Shift rennen · Leertaste springen · E benutzen ·
+Esc gibt die Maus frei (Klick ins Fenster fängt sie wieder). Gamepad wird ebenfalls unterstützt.
+
+**Automatischer Test** (ohne Fenster, im Projektordner):
+```powershell
+& "D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe" --headless --path . res://tests/smoke_test.tscn
+```
+Den Pfad zur Godot-Datei bei Bedarf anpassen. Am Ende muss `ALLE TESTS BESTANDEN` stehen.
 
 Multiplayer lokal testen: im Godot-Editor unter *Debug → Mehrere Instanzen ausführen* zwei oder mehr Instanzen
 starten. Details folgen in `documentation/multiplayer/`, sobald das Netzwerksystem existiert.
