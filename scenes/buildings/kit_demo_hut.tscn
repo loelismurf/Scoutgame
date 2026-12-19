@@ -1,0 +1,80 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_holz/kit_holz_wall_door_2m.tscn" id="1_door"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_holz/kit_holz_wall_window_2m.tscn" id="2_window"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_holz/kit_holz_wall_2m.tscn" id="3_wall2"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_holz/kit_holz_wall_4m.tscn" id="4_wall4"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_holz/kit_holz_corner.tscn" id="5_corner"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_holz/kit_holz_floor_2x2.tscn" id="6_floor"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_holz/kit_holz_gable_4m.tscn" id="7_gable"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_holz/kit_holz_roof_2m.tscn" id="8_roof"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_holz/kit_holz_roof_ridge_2m.tscn" id="9_ridge"]
+
+[node name="KitDemoHut" type="Node3D"]
+editor_description = "Beispielhütte 4 × 4 m nur aus kit_holz-Teilen (Stil-Test M4, Vorlage für die Waldhütte in Block D). Masse: documentation/architecture/produktionsstandards.md, Abschnitt 3."
+
+[node name="FloorFrontLeft" parent="." instance=ExtResource("6_floor")]
+position = Vector3(-1, 0, -1)
+
+[node name="FloorFrontRight" parent="." instance=ExtResource("6_floor")]
+position = Vector3(1, 0, -1)
+
+[node name="FloorBackLeft" parent="." instance=ExtResource("6_floor")]
+position = Vector3(-1, 0, 1)
+
+[node name="FloorBackRight" parent="." instance=ExtResource("6_floor")]
+position = Vector3(1, 0, 1)
+
+[node name="FrontDoor" parent="." instance=ExtResource("1_door")]
+position = Vector3(-1, 0, -2)
+
+[node name="FrontWindow" parent="." instance=ExtResource("2_window")]
+position = Vector3(1, 0, -2)
+
+[node name="BackWindow" parent="." instance=ExtResource("2_window")]
+position = Vector3(-1, 0, 2)
+rotation = Vector3(0, 3.1416, 0)
+
+[node name="BackWall" parent="." instance=ExtResource("3_wall2")]
+position = Vector3(1, 0, 2)
+rotation = Vector3(0, 3.1416, 0)
+
+[node name="SideLeft" parent="." instance=ExtResource("4_wall4")]
+position = Vector3(-2, 0, 0)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="SideRight" parent="." instance=ExtResource("4_wall4")]
+position = Vector3(2, 0, 0)
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="CornerFrontLeft" parent="." instance=ExtResource("5_corner")]
+position = Vector3(-2, 0, -2)
+
+[node name="CornerFrontRight" parent="." instance=ExtResource("5_corner")]
+position = Vector3(2, 0, -2)
+
+[node name="CornerBackLeft" parent="." instance=ExtResource("5_corner")]
+position = Vector3(-2, 0, 2)
+
+[node name="CornerBackRight" parent="." instance=ExtResource("5_corner")]
+position = Vector3(2, 0, 2)
+
+[node name="GableLeft" parent="." instance=ExtResource("7_gable")]
+position = Vector3(-2, 3, 0)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="GableRight" parent="." instance=ExtResource("7_gable")]
+position = Vector3(2, 3, 0)
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="RoofLeft" parent="." instance=ExtResource("8_roof")]
+position = Vector3(-1, 2.7899, 0)
+
+[node name="RoofRight" parent="." instance=ExtResource("8_roof")]
+position = Vector3(1, 2.7899, 0)
+
+[node name="RidgeLeft" parent="." instance=ExtResource("9_ridge")]
+position = Vector3(-1, 4.4625, 0)
+
+[node name="RidgeRight" parent="." instance=ExtResource("9_ridge")]
+position = Vector3(1, 4.4625, 0)

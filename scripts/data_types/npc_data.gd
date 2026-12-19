@@ -8,5 +8,5 @@ extends Resource
 @export var display_name: String = ""
 ## Was die Figur sagt, wenn sie nichts Besonderes zu sagen hat.
 @export_multiline var greeting: String = ""
-## Platzhalterfarbe der Kleidung.
-@export var color: Color = Color.WHITE
+## Farbe der Kleidung: Name eines Farbfeldes der Palette (documentation/architecture/farbpalette.md).
+@export var body_swatch: StringName = &"stoff_grau"

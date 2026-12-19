@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="ArtPalette" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/palette_row.gd" id="1_jmtak"]
+[ext_resource type="Script" path="res://scripts/data_types/art_palette.gd" id="2_5glrb"]
+
+[sub_resource type="Resource" id="Row_00_holz"]
+script = ExtResource("1_jmtak")
+group = "Holz"
+names = Array[StringName]([&"holz_hell", &"holz_mittel", &"holz_dunkel", &"holz_verwittert", &"rinde", &"rundholz_schnitt"])
+colors = Array[Color]([Color(0.68, 0.52, 0.32, 1), Color(0.55, 0.38, 0.24, 1), Color(0.32, 0.22, 0.15, 1), Color(0.5, 0.46, 0.4, 1), Color(0.36, 0.25, 0.17, 1), Color(0.8, 0.66, 0.44, 1)])
+
+[sub_resource type="Resource" id="Row_01_stein"]
+script = ExtResource("1_jmtak")
+group = "Stein und Boden"
+names = Array[StringName]([&"stein_hell", &"stein", &"stein_dunkel", &"kies", &"erde", &"weg", &"sand"])
+colors = Array[Color]([Color(0.66, 0.65, 0.62, 1), Color(0.52, 0.52, 0.5, 1), Color(0.38, 0.38, 0.37, 1), Color(0.62, 0.58, 0.52, 1), Color(0.45, 0.34, 0.24, 1), Color(0.62, 0.52, 0.38, 1), Color(0.82, 0.74, 0.55, 1)])
+
+[sub_resource type="Resource" id="Row_02_gras"]
+script = ExtResource("1_jmtak")
+group = "Gras"
+names = Array[StringName]([&"gras", &"gras_dunkel", &"gras_trocken", &"moos"])
+colors = Array[Color]([Color(0.42, 0.62, 0.3, 1), Color(0.3, 0.48, 0.22, 1), Color(0.62, 0.62, 0.34, 1), Color(0.36, 0.46, 0.2, 1)])
+
+[sub_resource type="Resource" id="Row_03_laub"]
+script = ExtResource("1_jmtak")
+group = "Laub"
+names = Array[StringName]([&"laub_fruehling", &"laub_sommer", &"laub_herbst", &"laub_winter", &"nadeln", &"nessel"])
+colors = Array[Color]([Color(0.4, 0.62, 0.28, 1), Color(0.18, 0.4, 0.22, 1), Color(0.78, 0.45, 0.16, 1), Color(0.42, 0.36, 0.26, 1), Color(0.16, 0.32, 0.2, 1), Color(0.3, 0.5, 0.22, 1)])
+
+[sub_resource type="Resource" id="Row_04_wasser"]
+script = ExtResource("1_jmtak")
+group = "Wasser und Schnee"
+names = Array[StringName]([&"wasser_tief", &"wasser", &"wasser_flach", &"eis", &"schnee"])
+colors = Array[Color]([Color(0.12, 0.3, 0.42, 1), Color(0.2, 0.45, 0.55, 1), Color(0.36, 0.62, 0.66, 1), Color(0.8, 0.9, 0.95, 1), Color(0.94, 0.95, 0.97, 1)])
+
+[sub_resource type="Resource" id="Row_05_dach"]
+script = ExtResource("1_jmtak")
+group = "Dächer"
+names = Array[StringName]([&"ziegel", &"ziegel_dunkel", &"schindel", &"blech", &"stroh"])
+colors = Array[Color]([Color(0.55, 0.22, 0.17, 1), Color(0.42, 0.17, 0.14, 1), Color(0.4, 0.33, 0.28, 1), Color(0.45, 0.48, 0.5, 1), Color(0.78, 0.66, 0.38, 1)])
+
+[sub_resource type="Resource" id="Row_06_stoff"]
+script = ExtResource("1_jmtak")
+group = "Stoffe (Abteilungsfarben)"
+names = Array[StringName]([&"stoff_rot", &"stoff_orange", &"stoff_gelb", &"stoff_gruen", &"stoff_blau", &"stoff_violett", &"stoff_braun", &"stoff_grau", &"stoff_weiss", &"stoff_schwarz", &"hemd_beige", &"halstuch", &"rucksack", &"zeltplane"])
+colors = Array[Color]([Color(0.78, 0.22, 0.18, 1), Color(0.88, 0.5, 0.16, 1), Color(0.92, 0.78, 0.22, 1), Color(0.24, 0.5, 0.28, 1), Color(0.2, 0.36, 0.66, 1), Color(0.46, 0.28, 0.58, 1), Color(0.48, 0.34, 0.22, 1), Color(0.5, 0.5, 0.5, 1), Color(0.92, 0.91, 0.88, 1), Color(0.14, 0.14, 0.15, 1), Color(0.72, 0.62, 0.42, 1), Color(0.8, 0.3, 0.18, 1), Color(0.24, 0.38, 0.27, 1), Color(0.38, 0.44, 0.3, 1)])
+
+[sub_resource type="Resource" id="Row_07_haut"]
+script = ExtResource("1_jmtak")
+group = "Haut"
+names = Array[StringName]([&"haut_1", &"haut_2", &"haut_3", &"haut_4", &"haut_5", &"haut_6"])
+colors = Array[Color]([Color(0.96, 0.8, 0.68, 1), Color(0.87, 0.68, 0.52, 1), Color(0.76, 0.57, 0.42, 1), Color(0.62, 0.44, 0.3, 1), Color(0.46, 0.31, 0.21, 1), Color(0.32, 0.21, 0.14, 1)])
+
+[sub_resource type="Resource" id="Row_08_haare"]
+script = ExtResource("1_jmtak")
+group = "Haare"
+names = Array[StringName]([&"haare_blond", &"haare_hellbraun", &"haare_braun", &"haare_schwarz", &"haare_rot", &"haare_grau"])
+colors = Array[Color]([Color(0.85, 0.72, 0.45, 1), Color(0.58, 0.42, 0.26, 1), Color(0.36, 0.24, 0.15, 1), Color(0.12, 0.1, 0.09, 1), Color(0.66, 0.3, 0.14, 1), Color(0.68, 0.67, 0.65, 1)])
+
+[sub_resource type="Resource" id="Row_09_metall"]
+script = ExtResource("1_jmtak")
+group = "Metall"
+names = Array[StringName]([&"eisen", &"stahl", &"messing", &"kupfer", &"rost"])
+colors = Array[Color]([Color(0.35, 0.35, 0.37, 1), Color(0.62, 0.63, 0.65, 1), Color(0.72, 0.58, 0.3, 1), Color(0.68, 0.4, 0.26, 1), Color(0.5, 0.28, 0.16, 1)])
+
+[sub_resource type="Resource" id="Row_10_natur"]
+script = ExtResource("1_jmtak")
+group = "Natur-Akzente"
+names = Array[StringName]([&"beere", &"blume_gelb", &"blume_weiss", &"blume_blau", &"pilz_rot", &"seil", &"papier"])
+colors = Array[Color]([Color(0.72, 0.12, 0.25, 1), Color(0.95, 0.82, 0.25, 1), Color(0.95, 0.95, 0.92, 1), Color(0.45, 0.55, 0.85, 1), Color(0.8, 0.18, 0.14, 1), Color(0.76, 0.66, 0.46, 1), Color(0.93, 0.9, 0.8, 1)])
+
+[sub_resource type="Resource" id="Row_11_markierung"]
+script = ExtResource("1_jmtak")
+group = "Markierungen"
+names = Array[StringName]([&"markierung_weiss", &"markierung_rot", &"wegweiser_gelb", &"bauzone"])
+colors = Array[Color]([Color(0.95, 0.95, 0.93, 1), Color(0.8, 0.16, 0.14, 1), Color(0.96, 0.78, 0.12, 1), Color(0.82, 0.74, 0.55, 1)])
+
+[resource]
+script = ExtResource("2_5glrb")
+rows = Array[ExtResource("1_jmtak")]([SubResource("Row_00_holz"), SubResource("Row_01_stein"), SubResource("Row_02_gras"), SubResource("Row_03_laub"), SubResource("Row_04_wasser"), SubResource("Row_05_dach"), SubResource("Row_06_stoff"), SubResource("Row_07_haut"), SubResource("Row_08_haare"), SubResource("Row_09_metall"), SubResource("Row_10_natur"), SubResource("Row_11_markierung")])

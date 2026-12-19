@@ -1,7 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Material" path="res://assets/materials/blockout_grass.tres" id="1_grass"]
-[ext_resource type="Material" path="res://assets/materials/blockout_path.tres" id="2_path"]
+[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="palette_mesh"]
 [ext_resource type="PackedScene" path="res://scenes/world/common/tree_pine.tscn" id="3_tree"]
 [ext_resource type="Material" path="res://assets/materials/blockout_wood.tres" id="4_wood"]
 [ext_resource type="Material" path="res://assets/materials/blockout_roof.tres" id="5_roof"]
@@ -15,13 +14,11 @@
 [ext_resource type="PackedScene" path="res://scenes/interactables/workbench.tscn" id="13_workbench"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/feuerstelle.tscn" id="14_fire"]
 [ext_resource type="Script" path="res://scripts/building/build_zone.gd" id="15_build_zone"]
-[ext_resource type="Material" path="res://assets/materials/blockout_build_zone.tres" id="16_zone_mat"]
 [ext_resource type="Script" path="res://scripts/world/quest_location.gd" id="17_quest_location"]
 [ext_resource type="PackedScene" path="res://scenes/world/common/gather_totholz.tscn" id="18_totholz"]
 [ext_resource type="PackedScene" path="res://scenes/world/common/gather_steinhaufen.tscn" id="19_steine"]
 [ext_resource type="PackedScene" path="res://scenes/world/common/gather_brennnesseln.tscn" id="20_nesseln"]
 [ext_resource type="PackedScene" path="res://scenes/world/common/gather_beerenstrauch.tscn" id="21_beeren"]
-[ext_resource type="Material" path="res://assets/materials/blockout_wood_dark.tres" id="22_post"]
 
 [ext_resource type="Script" path="res://scripts/world/renderer_compensation.gd" id="23_renderer"]
 
@@ -45,26 +42,21 @@ fog_density = 0.004
 fog_sky_affect = 0.3
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
-material = ExtResource("1_grass")
 size = Vector2(120, 120)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
 size = Vector3(120, 1, 120)
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_path_main"]
-material = ExtResource("2_path")
 size = Vector2(3, 30)
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_path_hill"]
-material = ExtResource("2_path")
 size = Vector2(10, 2.5)
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_build_zone"]
-material = ExtResource("16_zone_mat")
 size = Vector2(12, 10)
 
 [sub_resource type="BoxMesh" id="BoxMesh_zone_post"]
-material = ExtResource("22_post")
 size = Vector3(0.15, 0.8, 0.15)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_lookout_area"]
@@ -88,6 +80,8 @@ directional_shadow_max_distance = 80.0
 
 [node name="Mesh" type="MeshInstance3D" parent="Ground"]
 mesh = SubResource("PlaneMesh_ground")
+script = ExtResource("palette_mesh")
+swatch = &"gras"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
 position = Vector3(0, -0.5, 0)
@@ -98,11 +92,15 @@ shape = SubResource("BoxShape3D_ground")
 [node name="PathToHome" type="MeshInstance3D" parent="Paths"]
 position = Vector3(0, 0.015, -6)
 mesh = SubResource("PlaneMesh_path_main")
+script = ExtResource("palette_mesh")
+swatch = &"weg"
 
 [node name="PathToHill" type="MeshInstance3D" parent="Paths"]
 position = Vector3(5, 0.012, -8.2)
 rotation_degrees = Vector3(0, 24, 0)
 mesh = SubResource("PlaneMesh_path_hill")
+script = ExtResource("palette_mesh")
+swatch = &"weg"
 
 [node name="Blockout" type="CSGCombiner3D" parent="."]
 use_collision = true
@@ -345,22 +343,32 @@ size = Vector3(12, 6, 10)
 [node name="Ground" type="MeshInstance3D" parent="BuildZone"]
 position = Vector3(0, 0.008, 0)
 mesh = SubResource("PlaneMesh_build_zone")
+script = ExtResource("palette_mesh")
+swatch = &"bauzone"
 
 [node name="Post1" type="MeshInstance3D" parent="BuildZone"]
 position = Vector3(-6, 0.4, -5)
 mesh = SubResource("BoxMesh_zone_post")
+script = ExtResource("palette_mesh")
+swatch = &"holz_dunkel"
 
 [node name="Post2" type="MeshInstance3D" parent="BuildZone"]
 position = Vector3(6, 0.4, -5)
 mesh = SubResource("BoxMesh_zone_post")
+script = ExtResource("palette_mesh")
+swatch = &"holz_dunkel"
 
 [node name="Post3" type="MeshInstance3D" parent="BuildZone"]
 position = Vector3(-6, 0.4, 5)
 mesh = SubResource("BoxMesh_zone_post")
+script = ExtResource("palette_mesh")
+swatch = &"holz_dunkel"
 
 [node name="Post4" type="MeshInstance3D" parent="BuildZone"]
 position = Vector3(6, 0.4, 5)
 mesh = SubResource("BoxMesh_zone_post")
+script = ExtResource("palette_mesh")
+swatch = &"holz_dunkel"
 
 [node name="LookoutLocation" type="Area3D" parent="."]
 position = Vector3(25, 4.5, -10)

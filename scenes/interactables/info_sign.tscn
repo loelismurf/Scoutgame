@@ -1,16 +1,13 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="palette_mesh"]
 [ext_resource type="Script" path="res://scripts/interaction/info_sign.gd" id="1_sign"]
-[ext_resource type="Material" path="res://assets/materials/blockout_wood_dark.tres" id="2_wood_dark"]
-[ext_resource type="Material" path="res://assets/materials/blockout_crate.tres" id="3_board"]
 [ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="4_interactable"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_post"]
-material = ExtResource("2_wood_dark")
 size = Vector3(0.12, 1.4, 0.12)
 
 [sub_resource type="BoxMesh" id="BoxMesh_board"]
-material = ExtResource("3_board")
 size = Vector3(1.3, 0.7, 0.08)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_sign"]
@@ -27,10 +24,14 @@ message = "Hier steht ein Text."
 [node name="Post" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0.7, 0)
 mesh = SubResource("BoxMesh_post")
+script = ExtResource("palette_mesh")
+swatch = &"holz_dunkel"
 
 [node name="Board" type="MeshInstance3D" parent="."]
 position = Vector3(0, 1.35, 0.06)
 mesh = SubResource("BoxMesh_board")
+script = ExtResource("palette_mesh")
+swatch = &"holz_hell"
 
 [node name="TitleLabel" type="Label3D" parent="."]
 position = Vector3(0, 1.35, 0.105)

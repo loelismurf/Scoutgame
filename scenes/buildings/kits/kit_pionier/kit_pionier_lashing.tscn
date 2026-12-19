@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="1_palette"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_1"]
+top_radius = 0.1
+bottom_radius = 0.1
+height = 0.12
+radial_segments = 8
+rings = 0
+
+[node name="KitPionierLashing" type="Node3D"]
+editor_description = "Seilbund (Bund an einer Kreuzung zweier Rundhölzer). Ohne Kollision."
+
+[node name="Rope" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.06, 0)
+mesh = SubResource("CylinderMesh_1")
+script = ExtResource("1_palette")
+swatch = &"seil"
+
+[node name="RopeCross" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.1, 0)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("CylinderMesh_1")
+script = ExtResource("1_palette")
+swatch = &"seil"

@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="palette_mesh"]
 [ext_resource type="Script" path="res://scripts/npc/npc.gd" id="1_npc"]
-[ext_resource type="Material" path="res://assets/materials/player_skin.tres" id="2_skin"]
 [ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="3_interactable"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
@@ -15,7 +15,6 @@ radial_segments = 16
 rings = 4
 
 [sub_resource type="SphereMesh" id="SphereMesh_head"]
-material = ExtResource("2_skin")
 radius = 0.22
 height = 0.44
 radial_segments = 16
@@ -36,10 +35,14 @@ shape = SubResource("CapsuleShape3D_body")
 [node name="Body" type="MeshInstance3D" parent="Visual"]
 position = Vector3(0, 0.72, 0)
 mesh = SubResource("CapsuleMesh_body")
+script = ExtResource("palette_mesh")
+swatch = &"stoff_grau"
 
 [node name="Head" type="MeshInstance3D" parent="Visual"]
 position = Vector3(0, 1.56, 0)
 mesh = SubResource("SphereMesh_head")
+script = ExtResource("palette_mesh")
+swatch = &"haut_2"
 
 [node name="NameLabel" type="Label3D" parent="."]
 position = Vector3(0, 2.1, 0)

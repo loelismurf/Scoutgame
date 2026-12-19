@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="1_palette"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_1"]
+size = Vector3(0.6, 4.8, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2"]
+size = Vector3(0.75, 0.2, 0.75)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(0.6, 5, 0.6)
+
+[node name="KitSteinChimney" type="StaticBody3D"]
+editor_description = "Kamin 0,6 × 0,6 m, 5 m hoch (ragt über den First eines Hauses mit 3 m Wänden)."
+
+[node name="Shaft" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.4, 0)
+mesh = SubResource("BoxMesh_1")
+script = ExtResource("1_palette")
+swatch = &"stein"
+
+[node name="Cap" type="MeshInstance3D" parent="."]
+position = Vector3(0, 4.9, 0)
+mesh = SubResource("BoxMesh_2")
+script = ExtResource("1_palette")
+swatch = &"stein_dunkel"
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 2.5, 0)
+shape = SubResource("BoxShape3D_1")

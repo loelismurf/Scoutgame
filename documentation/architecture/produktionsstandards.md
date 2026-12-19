@@ -3,8 +3,8 @@
 Verbindliche Regeln für 3D-Modelle, Gebäude und Weltobjekte. Sie sorgen dafür, dass Inhalte zusammenpassen,
 auf schwachen PCs laufen und von Mensch und KI nach demselben Muster erstellt werden können.
 
-Stand: Entwurf. Die Zahlen werden im Stil-Test (Meilenstein M4) auf dem Referenz-PC überprüft und dann
-hier fest eingetragen.
+Stand: umgesetzt (Dezember 2026) – Palette, Bausätze und Budget-Prüfung sind im Projekt. Die Zahlen werden im
+Stil-Test (Meilenstein M4) auf dem Referenz-PC überprüft und dann hier fest eingetragen.
 
 ## 1. Masseinheiten und Raster
 
@@ -42,10 +42,33 @@ Gebäude werden aus **Bauteilen** zusammengesetzt, nicht einzeln modelliert. Ein
 | `kit_pionier` | Rundholz 2 m / 4 m, Seilbund, Pflock, Plane | Lagerbauten, Seilbrücken, Lagertor |
 | `kit_zaun` | Zaunelement 2 m, Pfosten, Tor | Weiden, Gärten |
 
-- Bauteile liegen in `assets/models/kits/<bausatz>/` und als Szenen in `scenes/buildings/kits/`.
+- Bauteile sind Szenen in `scenes/buildings/kits/<bausatz>/<bausatz>_<teil>.tscn`. Solange es keine
+  Blender-Modelle gibt, bestehen sie aus einfachen Godot-Formen (`BoxMesh`, `CylinderMesh`, `PrismMesh`) mit
+  `PaletteMesh`. Ein späteres Blender-Modell ersetzt das Teil unter **demselben Namen und Pivot** –
+  Gebäude, die das Teil verwenden, bleiben unverändert.
 - Baubare Gebäude im Spiel bestehen aus denselben Teilen. Bauetappen = Gruppen von Teilen
   (Fundament → Wände → Dach), dadurch entsteht die Etappenanzeige automatisch.
 - Neue Teile nur, wenn ein Gebäude mit vorhandenen Teilen nicht machbar ist.
+
+**Vorhandene Teile (23):**
+
+| Bausatz | Teile | Hinweise |
+|---|---|---|
+| `kit_holz` | `wall_1m`, `wall_2m`, `wall_4m`, `wall_door_2m` (Öffnung 1,2 × 2,2 m), `wall_window_2m`, `corner` (Pfosten 0,3 m), `floor_2x2`, `beam_2m`, `gable_4m`, `roof_2m`, `roof_ridge_2m` | Wände 3 m hoch, 0,2 m stark. Dach 35°, für 4 m tiefe Gebäude |
+| `kit_pionier` | `log_2m`, `log_4m` (liegend entlang X), `lashing` (Seilbund), `stake` (Pflock), `tarp_3x3` | Seilbund, Pflock und Plane ohne Kollision |
+| `kit_zaun` | `post`, `fence_2m`, `gate_2m` | Tor: Pivot an der Angel (links) |
+| `kit_stein` | `wall_2m` (Mauer 1 m hoch), `plinth_2m` (Sockel), `chimney` (5 m), `stairs` (3 Stufen) | Treppe steigt Richtung +Z |
+
+**Zusammensetzen (Raster 2 m, Gebäude 4 m tief):** Wände entlang X stehen auf z = ±2, Seitenwände um 90°
+gedreht auf x = ±2, Eckpfosten auf den vier Ecken. Giebel auf y = 3,0; Dachabschnitte (`roof_2m`) auf
+y = 2,79, Firstabdeckung auf y = 4,46, je alle 2 m entlang X. Beispiel:
+[`scenes/buildings/kit_demo_hut.tscn`](../../scenes/buildings/kit_demo_hut.tscn) (4 × 4 m, Tür, zwei Fenster).
+
+**Neues Teil anlegen:** Szene `kit_<bausatz>_<teil>.tscn` im Ordner des Bausatzes; Wurzel `StaticBody3D`
+(oder `Node3D` ohne Kollision), sichtbare Teile als `MeshInstance3D` mit dem Skript `palette_mesh.gd` und
+einem Feldnamen, einfache `CollisionShape3D`-Boxen. Pivot unten in der Mitte, Vorderseite −Z. Der Test
+`test_art_standards.gd` prüft alles davon; der Schaukasten `tests/art/kit_showcase.tscn` zeigt das Teil
+automatisch an.
 
 ## 4. Material- und Farbpalette
 
@@ -58,7 +81,23 @@ Gebäude werden aus **Bauteilen** zusammengesetzt, nicht einzeln modelliert. Ein
 | Detailtexturen | Ausnahme mit Begründung, max. 512 × 512 px (z. B. Schilder, Wimpel, Logo-Editor) |
 | Beleuchtung | Keine eingebackenen Schatten in Texturen; Licht kommt aus der Engine |
 
-Die Palette wird beim Stil-Test festgelegt und als Bild mit Feldnamen in diesem Ordner dokumentiert.
+**Umsetzung:**
+
+| Teil | Datei |
+|---|---|
+| Farben (Quelle) | `data/art/palette.tres` – eine Zeile pro Gruppe, Feldnamen und Farben als zwei Listen in fester Reihenfolge |
+| Palettenbild | `assets/textures/palette_main.png`, erzeugt mit `godot --headless --path . -s tools/build_palette.gd` (verlustfrei importiert, ohne Mipmaps) |
+| Feldtabelle | [farbpalette.md](farbpalette.md) – Feldnamen, Hex-Farben und UV-Mitte (wird mit dem Bild erzeugt) |
+| Material | `assets/materials/palette.tres` (Shader `palette.gdshader`) – **ein** Material für alle Bausätze und Weltobjekte |
+| In Godot | `PaletteMesh` (`scripts/world/palette_mesh.gd`): Feldname eintragen, z. B. `swatch = &"holz_mittel"` |
+| In Blender | Flächen-UVs in die Feldmitte legen (Tabelle); der Shader nimmt dann die UVs des Modells |
+
+- Neue Farben nur **hinten an eine Zeile anhängen** – bestehende Felder nie verschieben, sonst ändern sich
+  fertige Blender-Modelle. Unbenutzte Felder sind Magenta, damit falsch gelegte UVs sofort auffallen.
+- Sondermaterialien bleiben Ausnahmen: Feuer und Laternenlicht (`blockout_fire`, `blockout_lantern_glow`)
+  leuchten selbst. Der CSG-Rohbau der Testwelt (Pfadiheim, Rampen, Felsen) behält seine Blockout-Materialien,
+  bis die Welt in Block C neu gebaut wird.
+- Figuren: Die Kleidungsfarbe einer Figur ist ein Feldname (`NpcData.body_swatch`).
 
 ## 5. Polygon-Budgets (Dreiecke) und LOD
 
@@ -76,6 +115,11 @@ Die Palette wird beim Stil-Test festgelegt und als Bild mit Feldnamen in diesem 
 
 **LOD-Distanzen (Startwerte):** LOD 0 bis 25 m, LOD 1 bis 80 m, LOD 2 bis Sichtweite des Grafikprofils.
 Umsetzung mit Godot `visibility_range`, Vegetation mit `MultiMeshInstance3D`.
+
+**Prüfung:** Die Budgets für LOD 0 stehen nach Ordner in `data/art/polygon_budgets.tres` (der längste
+passende Pfad gilt). `tests/unit/test_art_standards.gd` zählt die Dreiecke jeder Szene und meldet
+Überschreitungen. Stand Dezember 2026: grösstes Objekt ist die Spielerfigur mit 788 von 4'000 Dreiecken,
+Bausatz-Teile haben 8–96, die Beispielhütte (20 Teile) 440. LOD-Stufen werden erst mit echten Modellen nötig.
 
 ## 6. Kollisionen
 
@@ -115,4 +159,6 @@ Umsetzung mit Godot `visibility_range`, Vegetation mit `MultiMeshInstance3D`.
 5. Interaktionspunkt gesetzt, falls interaktiv (Abschnitt 7)?
 6. Dateiname und Ordner korrekt, Lizenz eingetragen (Abschnitt 8)?
 
-Ein Testskript in `tests/` prüft automatisch Polygonzahlen, Materialanzahl und Dateinamen aller Modelle.
+`tests/unit/test_art_standards.gd` prüft automatisch Dreiecke (alle Modelle), Dateinamen (alle Szenen) und
+für Bausatz-Teile zusätzlich Pivot und Palette. `tests/unit/test_art_palette.gd` prüft, ob Palettenbild und
+Daten zusammenpassen.

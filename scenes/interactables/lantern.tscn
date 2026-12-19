@@ -1,16 +1,14 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="palette_mesh"]
 [ext_resource type="Script" path="res://scripts/interaction/lantern.gd" id="1_lantern"]
-[ext_resource type="Material" path="res://assets/materials/blockout_wood_dark.tres" id="2_wood_dark"]
 [ext_resource type="Material" path="res://assets/materials/blockout_lantern_glow.tres" id="3_glow"]
 [ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="4_interactable"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_post"]
-material = ExtResource("2_wood_dark")
 size = Vector3(0.1, 2.1, 0.1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_housing"]
-material = ExtResource("2_wood_dark")
 size = Vector3(0.34, 0.06, 0.34)
 
 [sub_resource type="BoxMesh" id="BoxMesh_glow"]
@@ -29,14 +27,20 @@ script = ExtResource("1_lantern")
 [node name="Post" type="MeshInstance3D" parent="."]
 position = Vector3(0, 1.05, 0)
 mesh = SubResource("BoxMesh_post")
+script = ExtResource("palette_mesh")
+swatch = &"holz_dunkel"
 
 [node name="Roof" type="MeshInstance3D" parent="."]
 position = Vector3(0, 2.42, 0)
 mesh = SubResource("BoxMesh_housing")
+script = ExtResource("palette_mesh")
+swatch = &"holz_dunkel"
 
 [node name="Base" type="MeshInstance3D" parent="."]
 position = Vector3(0, 2.1, 0)
 mesh = SubResource("BoxMesh_housing")
+script = ExtResource("palette_mesh")
+swatch = &"holz_dunkel"
 
 [node name="Glow" type="MeshInstance3D" parent="."]
 position = Vector3(0, 2.25, 0)

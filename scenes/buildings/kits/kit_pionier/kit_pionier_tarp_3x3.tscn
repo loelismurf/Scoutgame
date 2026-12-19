@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="1_palette"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_1"]
+size = Vector3(3, 0.02, 3)
+
+[node name="KitPionierTarp3x3" type="Node3D"]
+editor_description = "Plane 3 × 3 m (Blache), flach. Ohne Kollision."
+
+[node name="Tarp" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.01, 0)
+mesh = SubResource("BoxMesh_1")
+script = ExtResource("1_palette")
+swatch = &"zeltplane"

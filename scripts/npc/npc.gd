@@ -11,7 +11,7 @@ const GROUP: StringName = &"npcs"
 @export var data: NpcData
 
 @onready var _name_label: Label3D = $NameLabel
-@onready var _body: MeshInstance3D = $Visual/Body
+@onready var _body: PaletteMesh = $Visual/Body
 @onready var _interactable: Interactable = $Interactable
 
 
@@ -21,10 +21,7 @@ func _ready() -> void:
 	_name_label.text = data.display_name
 	_interactable.prompt_text = "Mit %s sprechen" % data.display_name
 	_interactable.interacted.connect(_on_interacted)
-	# Eigene Kopie des Materials, damit jede Figur ihre Farbe bekommt.
-	var material := StandardMaterial3D.new()
-	material.albedo_color = data.color
-	_body.material_override = material
+	_body.swatch = data.body_swatch
 
 
 func _on_interacted(user: Node3D) -> void:

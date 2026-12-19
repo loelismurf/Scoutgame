@@ -7,4 +7,4 @@ script = ExtResource("1_npc_data")
 id = "npc_eule"
 display_name = "Margrit «Eule» Brunner"
 greeting = "Ah, ein neues Gesicht im Falkennest! Wie heisst du schon wieder? Egal – Knoten vergesse ich nie."
-color = Color(0.5, 0.32, 0.45, 1)
+body_swatch = &"stoff_violett"

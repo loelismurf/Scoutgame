@@ -1,20 +1,16 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="palette_mesh"]
 [ext_resource type="Script" path="res://scripts/building/rest_spot.gd" id="1_rest"]
-[ext_resource type="Material" path="res://assets/materials/blockout_wood.tres" id="2_wood"]
-[ext_resource type="Material" path="res://assets/materials/blockout_wood_dark.tres" id="3_wood_dark"]
 [ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="4_interactable"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_seat"]
-material = ExtResource("2_wood")
 size = Vector3(1.7, 0.08, 0.45)
 
 [sub_resource type="BoxMesh" id="BoxMesh_back"]
-material = ExtResource("2_wood")
 size = Vector3(1.7, 0.35, 0.06)
 
 [sub_resource type="BoxMesh" id="BoxMesh_leg"]
-material = ExtResource("3_wood_dark")
 size = Vector3(0.1, 0.45, 0.4)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_bench"]
@@ -30,18 +26,26 @@ title = "Sitzbank"
 [node name="Seat" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0.45, 0)
 mesh = SubResource("BoxMesh_seat")
+script = ExtResource("palette_mesh")
+swatch = &"holz_mittel"
 
 [node name="Back" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0.72, -0.2)
 mesh = SubResource("BoxMesh_back")
+script = ExtResource("palette_mesh")
+swatch = &"holz_mittel"
 
 [node name="LegLeft" type="MeshInstance3D" parent="."]
 position = Vector3(-0.7, 0.22, 0)
 mesh = SubResource("BoxMesh_leg")
+script = ExtResource("palette_mesh")
+swatch = &"holz_dunkel"
 
 [node name="LegRight" type="MeshInstance3D" parent="."]
 position = Vector3(0.7, 0.22, 0)
 mesh = SubResource("BoxMesh_leg")
+script = ExtResource("palette_mesh")
+swatch = &"holz_dunkel"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 position = Vector3(0, 0.45, 0)

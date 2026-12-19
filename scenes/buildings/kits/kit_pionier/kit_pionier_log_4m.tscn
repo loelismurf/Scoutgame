@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="1_palette"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_1"]
+top_radius = 0.08
+bottom_radius = 0.08
+height = 4
+radial_segments = 8
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_2"]
+top_radius = 0.07
+bottom_radius = 0.07
+height = 0.01
+radial_segments = 8
+rings = 0
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(4, 0.16, 0.16)
+
+[node name="KitPionierLog4m" type="StaticBody3D"]
+editor_description = "Rundholz 4 m, Ø 0,16 m, liegend entlang X."
+
+[node name="Log" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.08, 0)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("CylinderMesh_1")
+script = ExtResource("1_palette")
+swatch = &"rinde"
+
+[node name="EndLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-2.005, 0.08, 0)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("CylinderMesh_2")
+script = ExtResource("1_palette")
+swatch = &"rundholz_schnitt"
+
+[node name="EndRight" type="MeshInstance3D" parent="."]
+position = Vector3(2.005, 0.08, 0)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("CylinderMesh_2")
+script = ExtResource("1_palette")
+swatch = &"rundholz_schnitt"
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.08, 0)
+shape = SubResource("BoxShape3D_1")

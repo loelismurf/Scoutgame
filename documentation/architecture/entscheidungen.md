@@ -209,3 +209,21 @@ Vorlage für neue Einträge:
   Portkonflikte mit anderen lokalen Diensten); Docker-Hub-Images (Stand 2023/2025, passen nicht zum Quellcode).
 - Folgen: Kein eCamp-Code im Spiel; die Compose-Datei ist eigene Konfiguration. Details:
   [eCamp-Integration, Abschnitt 10](ecamp-integration.md#10-erkundung-der-api-dezember-2026).
+
+## E-020: Palette über einen Shader mit Feldnummer; Bausatz-Teile vorerst als Godot-Szenen
+- Datum: 2026-12-19
+- Status: angenommen
+- Kontext: Block C verlangt Farbpalette, Bausätze und Polygon-Budgets (Produktionsstandards 3–5). Auf dem
+  Entwicklungs-PC ist kein Blender installiert; die Standards verlangen ein gemeinsames Material und
+  Farben aus einer Palettentextur.
+- Entscheidung: Die Palette ist Datei `data/art/palette.tres`; daraus entsteht das Palettenbild. Ein Shader
+  (`palette.gdshader`) liest die Farbe entweder aus der Feldnummer des Objekts (`instance uniform`, gesetzt von
+  `PaletteMesh`) oder aus den UVs eines Blender-Modells. Bausatz-Teile sind vorerst Godot-Szenen aus einfachen
+  Formen; Blender-Modelle ersetzen sie später unter gleichem Namen und Pivot. Budgets stehen in
+  `data/art/polygon_budgets.tres`, ein GUT-Test prüft sie.
+- Alternativen: Ein `StandardMaterial3D` pro Farbe (einfacher, aber viele Materialien statt einem);
+  Palettentextur mit UVs auch für Godot-Formen (Godot-Grundformen haben feste UVs über die ganze Textur);
+  auf Blender warten (blockiert Welt und Stil-Test).
+- Folgen: Alle bisherigen Objekte (Gebäude, Bäume, Sammelstellen, Figuren) sind umgestellt; 12 Blockout-
+  Materialien sind entfernt. Feldnamen dürfen nicht verschoben werden (nur anhängen). Funktioniert in
+  Forward+ und im Compatibility-Renderer (geprüft).

@@ -94,7 +94,7 @@ Alle Dateien sind Godot-Ressourcen (`.tres`) und lassen sich im Inspektor bearbe
 | `data/gathering/` | Was ein Sammelpunkt gibt | `item`, `amount`, `respawn_seconds` (Standard 300 = 5 Min.) |
 | `data/recipes/` | Werkbank-Rezepte | `ingredients`, `result`, `station_id` |
 | `data/buildings/` | Baupläne | `costs`, `scene`, `footprint` (Grösse der Grundfläche für die Platzprüfung) |
-| `data/npcs/` | Figuren | `display_name`, `greeting`, `color` |
+| `data/npcs/` | Figuren | `display_name`, `greeting`, `body_swatch` (Farbfeld der [Palette](../architecture/farbpalette.md)) |
 | `data/safety_hints/` | Sicherheitshinweise (Konzept 6) | `title`, `text`; Rezepte verweisen mit `safety_hint_id`, die Feuerstelle ebenso |
 | `data/quests/<kategorie>/` | Quests | Ziele, Belohnung, `required_quests`, Texte |
 | `data/balancing/rules.tres` | Allgemeine Regeln | `backpack_slots` (30), `max_use_distance` (3.5 m), `max_station_distance`, `max_build_distance` (10 m), `dismantle_refund_ratio` (1.0 = alles zurück) |

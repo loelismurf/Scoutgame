@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/art/kit_showcase.gd" id="1_showcase"]
+[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="2_palette"]
+[ext_resource type="Script" path="res://scripts/world/renderer_compensation.gd" id="3_renderer"]
+
+[sub_resource type="ProceduralSkyMaterial" id="Sky_material"]
+
+[sub_resource type="Sky" id="Sky_1"]
+sky_material = SubResource("Sky_material")
+
+[sub_resource type="Environment" id="Environment_1"]
+background_mode = 2
+sky = SubResource("Sky_1")
+tonemap_mode = 2
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
+size = Vector2(200, 200)
+
+[node name="KitShowcase" type="Node3D"]
+script = ExtResource("1_showcase")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." node_paths=PackedStringArray("sun")]
+environment = SubResource("Environment_1")
+script = ExtResource("3_renderer")
+sun = NodePath("../Sun")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.8, 2.6, 0)
+shadow_enabled = true
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+position = Vector3(5, -0.01, -10)
+mesh = SubResource("PlaneMesh_ground")
+script = ExtResource("2_palette")
+swatch = &"gras"
+
+[node name="Camera3D" type="Camera3D" parent="."]

@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="1_palette"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_1"]
+size = Vector3(2, 0.1, 0.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2"]
+size = Vector3(0.1, 0.9, 0.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3"]
+size = Vector3(2.05, 0.08, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4"]
+size = Vector3(0.04, 0.15, 0.04)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(2, 1, 0.1)
+
+[node name="KitZaunGate2m" type="StaticBody3D"]
+editor_description = "Gartentor 2 m. Pivot an der Angel (links), damit es sich um den Pivot drehen lässt."
+
+[node name="Frame" type="MeshInstance3D" parent="."]
+position = Vector3(1, 1, 0)
+mesh = SubResource("BoxMesh_1")
+script = ExtResource("1_palette")
+swatch = &"holz_verwittert"
+
+[node name="Bottom" type="MeshInstance3D" parent="."]
+position = Vector3(1, 0.2, 0)
+mesh = SubResource("BoxMesh_1")
+script = ExtResource("1_palette")
+swatch = &"holz_verwittert"
+
+[node name="Hinge" type="MeshInstance3D" parent="."]
+position = Vector3(0.05, 0.6, 0)
+mesh = SubResource("BoxMesh_2")
+script = ExtResource("1_palette")
+swatch = &"holz_verwittert"
+
+[node name="Latch" type="MeshInstance3D" parent="."]
+position = Vector3(1.95, 0.6, 0)
+mesh = SubResource("BoxMesh_2")
+script = ExtResource("1_palette")
+swatch = &"holz_verwittert"
+
+[node name="Brace" type="MeshInstance3D" parent="."]
+position = Vector3(1, 0.6, 0)
+rotation = Vector3(0, 0, 0.3805)
+mesh = SubResource("BoxMesh_3")
+script = ExtResource("1_palette")
+swatch = &"holz_verwittert"
+
+[node name="HingePin" type="MeshInstance3D" parent="."]
+position = Vector3(0.02, 0.075, 0)
+mesh = SubResource("BoxMesh_4")
+script = ExtResource("1_palette")
+swatch = &"eisen"
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(1, 0.6, 0)
+shape = SubResource("BoxShape3D_1")

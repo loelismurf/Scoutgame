@@ -7,4 +7,4 @@ script = ExtResource("1_npc_data")
 id = "npc_rueegg"
 display_name = "Förster Rüegg"
 greeting = "Grüezi! Im Wald nimmt man nur Totholz – die lebenden Bäume brauchen wir noch."
-color = Color(0.25, 0.4, 0.22, 1)
+body_swatch = &"stoff_gruen"

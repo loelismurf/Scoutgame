@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="1_palette"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_1"]
+top_radius = 0.035
+bottom_radius = 0.035
+height = 0.35
+radial_segments = 8
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_2"]
+top_radius = 0.035
+bottom_radius = 0
+height = 0.1
+radial_segments = 8
+rings = 0
+
+[node name="KitPionierStake" type="Node3D"]
+editor_description = "Pflock 0,45 m mit Spitze unten. Ohne Kollision."
+
+[node name="Shaft" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.275, 0)
+mesh = SubResource("CylinderMesh_1")
+script = ExtResource("1_palette")
+swatch = &"holz_hell"
+
+[node name="Tip" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.05, 0)
+mesh = SubResource("CylinderMesh_2")
+script = ExtResource("1_palette")
+swatch = &"holz_hell"
