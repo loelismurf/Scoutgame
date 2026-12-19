@@ -3,7 +3,8 @@
 Arbeitsliste zum [Entwicklungsplan](documentation/konzept/09-entwicklungsplan.md). Nach jedem erledigten
 Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar, wo es weitergeht.
 
-**Nächster offener Punkt:** Block A, Woche 5 → Spielspass-Test vorbereiten (Testablauf nach Kapitel 10.7)
+**Nächster offener Punkt:** Block A, Woche 5 → Test mit 5 Personen durchführen (braucht Testpersonen; Ablauf in
+[documentation/spieltests/README.md](documentation/spieltests/README.md)). Block B beginnt erst nach bestandenem Test.
 
 Legende: `[x]` erledigt · `[ ]` offen · `[~]` teilweise / vorläufig erledigt (Bemerkung dahinter)
 
@@ -58,7 +59,9 @@ Legende: `[x]` erledigt · `[ ]` offen · `[~]` teilweise / vorläufig erledigt 
 - **Fertig, wenn:** Gesammeltes Material wird zu einem benutzbaren Gebäude
 
 #### Woche 5: Spielspass-Test 1 (Meilenstein M2)
-- [ ] Testablauf nach Kapitel 10.7 vorbereiten
+- [x] Testablauf nach Kapitel 10.7 vorbereiten: [Ablauf](documentation/spieltests/README.md),
+      [Beobachtungsbogen](documentation/spieltests/vorlage.md), Spieltest-Modus `-- --spieltest`
+      (Protokoll mit Zeitstempeln, «!!» nach 2 Min. ohne Ereignis, F9 füllt Sammelpunkte nach)
 - [ ] Test mit 5 Personen durchführen, Protokoll in `documentation/spieltests/`
 - [ ] Wichtigste Probleme beheben
 - **Fertig, wenn:** 3 von 5 wollen weiterspielen, niemand > 2 Min. ratlos
@@ -138,3 +141,4 @@ Legende: `[x]` erledigt · `[ ]` offen · `[~]` teilweise / vorläufig erledigt 
 | 2026-12-19 | GUT 9.7.1 eingebunden, erste Unit-Tests | GUT 13/13, Rauchtest 11/11 |
 | 2026-12-19 | Gegenstände, GameData, Inventar-Logik | GUT 28/28 |
 | 2026-12-19 | Block A Wochen 2–4: Server-Anfragen, Sammeln, Rucksack-UI, Quests/NPC/Dialog, Werkbank, Bauen | GUT 41/41 (inkl. Durchspiel-Test), Rauchtest 11/11 |
+| 2026-12-19 | Spielspass-Test 1 vorbereitet: Ablauf, Bogen, Spieltest-Modus | GUT 45/45, Rauchtest 11/11 |
