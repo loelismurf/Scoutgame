@@ -1,0 +1,28 @@
+# Eine Quest (Aufgabe). Dateien in data/quests/<kategorie>/. Siehe Konzept Kapitel 6.
+#
+# Die Ziele werden der Reihe nach erledigt: erst Ziel 1, dann Ziel 2 usw.
+# Neue Quests brauchen keinen Code, solange sie vorhandene Zieltypen benutzen
+# (scripts/quests/objectives/). Regeln (geprüft durch tests/unit/test_game_data.gd):
+# mindestens zwei verschiedene Zieltypen, höchstens ein Sammelziel.
+class_name QuestData
+extends Resource
+
+## Eindeutiger Schlüssel, z. B. «side_feuerholz». Nie ändern.
+@export var id: String = ""
+@export var title: String = ""
+## Kurzbeschreibung im Tagebuch.
+@export_multiline var description: String = ""
+## main, side, scout, daily, community, job, leader
+@export_enum("main", "side", "scout", "daily", "community", "job", "leader") var category: String = "side"
+## ID der Figur, die die Quest vergibt (NpcData.id).
+@export var giver_npc_id: String = ""
+## Was die Figur beim Anbieten sagt.
+@export_multiline var offer_text: String = ""
+## Was beim Abschluss angezeigt wird.
+@export_multiline var completion_text: String = ""
+## Diese Quests müssen vorher abgeschlossen sein (IDs).
+@export var required_quests: Array[String] = []
+## Die Ziele, der Reihe nach.
+@export var objectives: Array[QuestObjective] = []
+## Belohnung beim Abschluss.
+@export var reward_items: Array[ItemAmount] = []

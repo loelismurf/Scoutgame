@@ -1,0 +1,19 @@
+# Allgemeine Spielregeln, die keine eigene Datei rechtfertigen (Rucksackgrösse, Reichweiten).
+# Werte stehen in data/balancing/rules.tres. Standardwerte bewusst 0 (siehe E-014).
+#
+# Benutzt von: scripts/multiplayer/server.gd (prüft damit jede Anfrage)
+class_name GameRules
+extends Resource
+
+@export_group("Rucksack")
+## Anzahl Plätze im Rucksack (Konzept: 30, bessere Rucksäcke später bis 45).
+@export_range(0, 200) var backpack_slots: int = 0
+
+@export_group("Reichweiten (Prüfung durch den Server)")
+## So weit darf eine Figur von einem Objekt entfernt sein, das sie benutzt (Sammeln, Sprechen …).
+## Etwas grösser als der Interaktionsradius, damit kleine Verzögerungen nicht stören.
+@export_range(0.0, 20.0, 0.1, "suffix:m") var max_use_distance: float = 0.0
+## So nah muss eine passende Werkstation sein, um etwas herzustellen.
+@export_range(0.0, 20.0, 0.1, "suffix:m") var max_station_distance: float = 0.0
+## So weit entfernt darf man etwas bauen.
+@export_range(0.0, 50.0, 0.1, "suffix:m") var max_build_distance: float = 0.0
