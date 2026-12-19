@@ -3,7 +3,7 @@
 Arbeitsliste zum [Entwicklungsplan](documentation/konzept/09-entwicklungsplan.md). Nach jedem erledigten
 Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar, wo es weitergeht.
 
-**Nächster offener Punkt:** Block A, Woche 2 → Server-Anfragen + Sammelpunkte
+**Nächster offener Punkt:** Block A, Woche 5 → Spielspass-Test vorbereiten (Testablauf nach Kapitel 10.7)
 
 Legende: `[x]` erledigt · `[ ]` offen · `[~]` teilweise / vorläufig erledigt (Bemerkung dahinter)
 
@@ -33,24 +33,28 @@ Legende: `[x]` erledigt · `[ ]` offen · `[~]` teilweise / vorläufig erledigt 
 - [x] `ItemData`-Ressourcenklasse + 9 Gegenstände in `data/items/` (Holz, Brett, Stein, Fasern, Seil …)
 - [x] `GameData`-Autoload: lädt alle Ressourcen aus `data/`, Zugriff per ID
 - [x] Inventar-Logik (`Inventory`, ganz-oder-gar-nicht), 12 Tests
-- [ ] Server-Anfragen (`Server`-Autoload): Sammeln, Sprechen, Herstellen, Bauen → prüfen → Ergebnis
-- [ ] Sammelpunkte in der Welt (Holzstapel, Steine), nachwachsend
-- [ ] Einfache Rucksack-UI (Taste öffnen/schliessen, Gegenstände mit Anzahl)
+- [x] Server-Anfragen (`Server`-Autoload, E-016): Sammeln, Sprechen, Herstellen, Bauen → prüfen → Ergebnis
+- [x] Sammelpunkte in der Welt (Totholz, Steine, Brennnesseln, Beeren), wachsen nach 5 Min. nach
+- [x] Einfache Rucksack-UI (Tab/I, 30 Plätze mit Anzahl), Meldungen rechts («+2 Holz»)
 - [x] Datenprüfung: eindeutige IDs, Dateiname = ID (`test_game_data.gd`)
 - **Fertig, wenn:** Holz sammeln und im Rucksack sehen
 
 #### Woche 3: Quests, NPC, Dialog
-- [ ] `QuestData` + Quest-Manager
-- [ ] 5 Zieltypen (je eine Datei in `scripts/quests/objectives/`): Sammeln, Bringen, Sprechen, Ort erreichen, Benutzen
-- [ ] NPC-Vorlage (Platzhalter-Figur, Interactable) mit einfachem Dialogfenster
-- [ ] Erste Quest von Annahme bis Belohnung
-- [ ] Quest-Anzeige im HUD / Tagebuch (einfach)
+- [x] `QuestData` + Quest-Tagebuch (`QuestLog` pro Spieler, Vorbedingungen), 6 Tests
+- [x] 7 Zieltypen (je eine Datei in `scripts/quests/objectives/`): Sammeln, Bringen, Sprechen, Ort erreichen,
+      Benutzen, Herstellen, Bauen
+- [x] NPC-Vorlage (Platzhalter-Figur, Namensschild) mit Dialogfenster; Förster Rüegg und die Eule
+- [x] Drei Quests von Annahme bis Belohnung (Feuerholz → Aussicht → Sitzbank), Datenregeln getestet
+- [x] Quest-Anzeige im HUD (oben links: aktuelles Ziel mit Fortschritt) – Tagebuch-Fenster folgt später
 - **Fertig, wenn:** Eine Quest von Annahme bis Belohnung spielbar
 
 #### Woche 4: Crafting und Bauen
-- [ ] `RecipeData` + Werkbank (5 Rezepte), Logik nach Anfrage-Muster
-- [ ] `BuildingData` + Bauzone mit Platzierung (Vorschau, gültig/ungültig)
-- [ ] Baubare Objekte: Sitzbank, Feuerstelle (benutzbar)
+- [x] `RecipeData` + Werkbank (5 Rezepte), Logik nach Anfrage-Muster
+- [~] `BuildingData` + Bauzone mit Platzierung (Vorschau grün/rot, 15°-Drehung, Raster 0,25 m,
+      Schulterkamera) – vereinfacht: sofort fertig, keine Bauetappen/Mithelfen (kommt mit Netzwerk)
+- [x] Baubare Objekte: Sitzbank (hinsetzen), Feuerstelle (anzünden/löschen)
+- [x] Durchspiel-Test `tests/integration/test_quest_playthrough.gd` (alle 3 Quests im echten Gelände);
+      Bildertour `tests/visual_tour.tscn` für Bildschirmfotos
 - **Fertig, wenn:** Gesammeltes Material wird zu einem benutzbaren Gebäude
 
 #### Woche 5: Spielspass-Test 1 (Meilenstein M2)
@@ -132,3 +136,5 @@ Legende: `[x]` erledigt · `[ ]` offen · `[~]` teilweise / vorläufig erledigt 
 |---|---|---|
 | 2026-12-19 | Block A Woche 1 komplett + Interaktionssystem aus Woche 2 | Rauchtest 11/11 bestanden |
 | 2026-12-19 | GUT 9.7.1 eingebunden, erste Unit-Tests | GUT 13/13, Rauchtest 11/11 |
+| 2026-12-19 | Gegenstände, GameData, Inventar-Logik | GUT 28/28 |
+| 2026-12-19 | Block A Wochen 2–4: Server-Anfragen, Sammeln, Rucksack-UI, Quests/NPC/Dialog, Werkbank, Bauen | GUT 41/41 (inkl. Durchspiel-Test), Rauchtest 11/11 |

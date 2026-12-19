@@ -148,3 +148,18 @@ Vorlage für neue Einträge:
   gibt (Inventar, Woche 2) – nach Rückfrage, weil es ein externes Addon ist.
 - Alternativen: Gelände in Blender (langsamer für Blockout); sofort GUT (für reine Bewegungstests unnötig).
 - Folgen: CSG ist nur für Platzhalter gedacht; im Vertical Slice werden Zonen aus Modellen gebaut.
+
+## E-016: `Server`-Autoload als Anfrage-Schicht schon im Solo-Prototyp
+- Datum: 2026-12-19
+- Status: angenommen
+- Kontext: Das Spiel soll server-autoritativ werden (E-002), das Netzwerk kommt aber erst in Block B.
+  Würden Sammelpunkte, Werkbank usw. jetzt direkt den Rucksack ändern, müsste in Woche 7 alles umgebaut werden.
+- Entscheidung: Ein Autoload `Server` (`scripts/multiplayer/server.gd`) hält pro Spieler-ID den Zustand
+  (`PlayerState`: Rucksack, Quest-Tagebuch). Welt-Objekte und Fenster ändern den Spielstand nur über
+  `Server.request_*()`-Funktionen; diese prüfen alles (Abstand, Material, Platz) und geben ein
+  `RequestResult` zurück. Bauregeln liegen in `BuildRules`, damit Vorschau und Server dasselbe prüfen.
+  Quest-Ziele sind zustandslose Ressourcen; der Fortschritt steht im `QuestLog` des Spielers.
+- Alternativen: Direkte Änderungen und späterer Umbau (doppelte Arbeit); sofort Netzwerk (zu früh für Block A).
+- Folgen: In Block B werden die `request_*`-Funktionen zu RPCs; die Prüfungen bleiben. Die Spieler-ID 1 steht
+  im Solo-Spiel für den lokalen Spieler. Gebäude bekommen schon jetzt eine UUID (Persistenz, E-012).
+

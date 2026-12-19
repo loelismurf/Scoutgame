@@ -1,14 +1,18 @@
-# HUD (Anzeige über dem Spiel): Interaktionshinweis, Meldungsfenster, Steuerungshilfe, FPS.
+# HUD (Anzeige über dem Spiel): Hinweise, Meldungen, Quest-Anzeige und die Menüfenster.
 #
 # Das HUD zeigt nur an – es verändert nie selbst Spielzustände (siehe Technik-Kapitel 9.4).
-# - Hinweis «[E] Tafel lesen»: liest jedes Bild das aktuelle Ziel des Interactors.
-# - Meldungsfenster: hört auf Events.message_requested (z. B. von Infotafeln).
+# Aktionen in Fenstern (Quest annehmen, Herstellen …) gehen als Anfrage an den Server.
+#
+# Menüfenster: Es ist immer höchstens eines offen. Beim Öffnen/Schliessen wird
+# Events.menu_toggled gesendet – Figur und Kamera pausieren dann ihre Steuerung.
 class_name Hud
 extends CanvasLayer
 
-## Der Interactor der Spielerfigur (in scenes/main/main.tscn zugewiesen).
+## Die Spielerfigur (in scenes/main/main.tscn zugewiesen).
+@export var player: Player
+## Der Interactor der Spielerfigur (für den Hinweis «[E] …»).
 @export var interactor: Interactor
-## Wie lange eine Meldung sichtbar bleibt.
+## Wie lange eine Meldung (Infotafel) sichtbar bleibt.
 @export_range(1.0, 30.0, 0.5, "suffix:s") var message_duration: float = 8.0
 
 @onready var _prompt_label: Label = %PromptLabel
@@ -17,10 +21,16 @@ extends CanvasLayer
 @onready var _message_text: Label = %MessageText
 @onready var _message_timer: Timer = %MessageTimer
 @onready var _fps_label: Label = %FpsLabel
+@onready var _inventory_panel: InventoryPanel = %InventoryPanel
+@onready var _dialog_panel: DialogPanel = %DialogPanel
+@onready var _crafting_panel: CraftingPanel = %CraftingPanel
+@onready var _build_menu_panel: BuildMenuPanel = %BuildMenuPanel
 
 # Name der Taste für «Benutzen», z. B. «E». Wird aus der Eingabebelegung gelesen,
 # damit der Hinweis auch nach einer Umbelegung stimmt.
 var _interact_key_name: String = ""
+# Das gerade offene Menüfenster oder null.
+var _open_panel: MenuPanel = null
 
 
 func _ready() -> void:
@@ -28,7 +38,12 @@ func _ready() -> void:
 	_prompt_label.hide()
 	_interact_key_name = _find_key_name("interact")
 	Events.message_requested.connect(_on_message_requested)
+	Events.dialog_requested.connect(_on_dialog_requested)
+	Events.crafting_requested.connect(_on_crafting_requested)
 	_message_timer.timeout.connect(_message_panel.hide)
+	_build_menu_panel.building_chosen.connect(_on_building_chosen)
+	for panel: MenuPanel in [_inventory_panel, _dialog_panel, _crafting_panel, _build_menu_panel]:
+		panel.close_requested.connect(close_panel)
 
 
 func _process(_delta: float) -> void:
@@ -36,14 +51,59 @@ func _process(_delta: float) -> void:
 	_fps_label.text = "%d FPS" % Engine.get_frames_per_second()
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("toggle_inventory"):
+		_toggle_panel(_inventory_panel)
+	elif event.is_action_pressed("toggle_build_menu") and not player.is_building():
+		_toggle_panel(_build_menu_panel)
+	elif event.is_action_pressed("release_mouse") and _open_panel != null:
+		close_panel()
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
 ## Ist gerade eine Meldung sichtbar? (wird auch vom automatischen Test benutzt)
 func is_message_visible() -> bool:
 	return _message_panel.visible
 
 
+## Das offene Menüfenster oder null (für Tests).
+func get_open_panel() -> MenuPanel:
+	return _open_panel
+
+
+func open_panel(panel: MenuPanel) -> void:
+	if _open_panel != null and _open_panel != panel:
+		_open_panel.hide()
+	_open_panel = panel
+	panel.refresh()
+	panel.show()
+	Events.menu_toggled.emit(true)
+
+
+func close_panel() -> void:
+	if _open_panel == null:
+		return
+	_open_panel.hide()
+	_open_panel = null
+	Events.menu_toggled.emit(false)
+
+
+func _toggle_panel(panel: MenuPanel) -> void:
+	if _open_panel == panel:
+		close_panel()
+	else:
+		open_panel(panel)
+
+
 func _update_prompt() -> void:
+	if player != null and player.is_building():
+		_prompt_label.visible = true
+		_prompt_label.text = "Klick: bauen  ·  R: drehen  ·  Rechtsklick/Esc: abbrechen"
+		return
 	var target: Interactable = interactor.current_target if interactor != null else null
-	_prompt_label.visible = target != null
+	_prompt_label.visible = target != null and _open_panel == null
 	if target != null:
 		_prompt_label.text = "[%s]  %s" % [_interact_key_name, target.prompt_text]
 
@@ -53,6 +113,21 @@ func _on_message_requested(title: String, text: String) -> void:
 	_message_text.text = text
 	_message_panel.show()
 	_message_timer.start(message_duration)
+
+
+func _on_dialog_requested(talk: TalkResult) -> void:
+	_dialog_panel.show_talk(talk)
+	open_panel(_dialog_panel)
+
+
+func _on_crafting_requested(station_id: String, station_name: String) -> void:
+	_crafting_panel.show_station(station_id, station_name)
+	open_panel(_crafting_panel)
+
+
+func _on_building_chosen(building: BuildingData) -> void:
+	close_panel()
+	(player.get_node("BuildPlacer") as BuildPlacer).start(building)
 
 
 func _find_key_name(action: StringName) -> String:

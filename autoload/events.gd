@@ -10,3 +10,20 @@ extends Node
 ## Ein Objekt in der Welt möchte dem Spieler einen Text zeigen (z. B. eine Infotafel).
 @warning_ignore("unused_signal")
 signal message_requested(title: String, text: String)
+
+## Ein Menüfenster wurde geöffnet (true) oder alle geschlossen (false).
+## Figur und Kamera hören zu und ignorieren dann Bewegung bzw. geben die Maus frei.
+@warning_ignore("unused_signal")
+signal menu_toggled(is_open: bool)
+
+## Eine Figur hat geantwortet – das Dialogfenster soll das zeigen.
+@warning_ignore("unused_signal")
+signal dialog_requested(talk: TalkResult)
+
+## Eine Werkstation wurde benutzt – das Herstellungsfenster soll sich öffnen.
+@warning_ignore("unused_signal")
+signal crafting_requested(station_id: String, station_name: String)
+
+## Die Bauvorschau wurde gestartet (true) oder beendet (false). Die Kamera rückt dann über die Schulter.
+@warning_ignore("unused_signal")
+signal build_mode_changed(is_active: bool)

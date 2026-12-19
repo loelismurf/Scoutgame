@@ -1,4 +1,5 @@
-# Laterne: lässt sich an- und ausschalten. Einfaches Testobjekt für das Interaktionssystem.
+# Laterne: lässt sich an- und ausschalten. Wird auch für Feuerstellen benutzt (andere Texte).
+# Erwartet die Kind-Nodes «Light», «Glow» und «Interactable».
 #
 # Der Zustand ist reine Darstellung (kein Spielstand), deshalb wird er hier direkt geändert.
 # Objekte, die den Spielstand ändern (z. B. Holz sammeln), schicken später eine Anfrage an die Spiellogik.
@@ -10,6 +11,8 @@ extends StaticBody3D
 @export var prompt_when_lit: String = "Laterne löschen"
 ## Hinweistext, wenn die Laterne aus ist.
 @export var prompt_when_unlit: String = "Laterne anzünden"
+## Optional: Kennung für Quest-Ziele «interact» (z. B. «feuerschale_falkennest»).
+@export var quest_interaction_id: String = ""
 
 @onready var _light: OmniLight3D = $Light
 @onready var _glow: MeshInstance3D = $Glow
@@ -17,6 +20,7 @@ extends StaticBody3D
 
 
 func _ready() -> void:
+	_interactable.interaction_id = quest_interaction_id
 	_apply_state()
 
 

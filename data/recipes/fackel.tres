@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/recipe_data.gd" id="1_recipe_data"]
+[ext_resource type="Script" path="res://scripts/data_types/item_amount.gd" id="2_item_amount"]
+[ext_resource type="Resource" path="res://data/items/holz.tres" id="3_holz"]
+[ext_resource type="Resource" path="res://data/items/fasern.tres" id="4_fasern"]
+[ext_resource type="Resource" path="res://data/items/fackel.tres" id="5_fackel"]
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("2_item_amount")
+item = ExtResource("3_holz")
+amount = 1
+
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("2_item_amount")
+item = ExtResource("4_fasern")
+amount = 1
+
+[sub_resource type="Resource" id="Resource_3"]
+script = ExtResource("2_item_amount")
+item = ExtResource("5_fackel")
+amount = 1
+
+[resource]
+script = ExtResource("1_recipe_data")
+id = "fackel"
+display_name = "Fackel binden"
+station_id = "werkbank"
+ingredients = Array[ExtResource("2_item_amount")]([SubResource("Resource_1"), SubResource("Resource_2")])
+result = SubResource("Resource_3")

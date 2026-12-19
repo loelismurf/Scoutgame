@@ -27,3 +27,46 @@ func test_rules_are_set() -> void:
 	assert_gt(GameData.rules.max_use_distance, 0.0)
 	assert_gt(GameData.rules.max_station_distance, 0.0)
 	assert_gt(GameData.rules.max_build_distance, 0.0)
+
+
+func test_quests_follow_design_rules() -> void:
+	# Konzept 6.1: mindestens zwei verschiedene Zieltypen, höchstens ein Sammelziel pro Quest.
+	assert_gt(GameData.get_all_quests().size(), 0, "es gibt Quests")
+	for quest: QuestData in GameData.get_all_quests():
+		var types: Dictionary = {}
+		var collect_count: int = 0
+		for objective: QuestObjective in quest.objectives:
+			types[objective.get_type_name()] = true
+			if objective is CollectObjective:
+				collect_count += 1
+			assert_false(objective.description.is_empty(), "%s: jedes Ziel hat einen Text" % quest.id)
+		assert_gte(types.size(), 2, "%s: mindestens zwei Zieltypen" % quest.id)
+		assert_lte(collect_count, 1, "%s: höchstens ein Sammelziel" % quest.id)
+
+
+func test_quest_references_exist() -> void:
+	for quest: QuestData in GameData.get_all_quests():
+		assert_not_null(GameData.get_npc(quest.giver_npc_id), "%s: Auftraggeber existiert" % quest.id)
+		for required_id: String in quest.required_quests:
+			assert_not_null(GameData.get_quest(required_id), "%s: Vorbedingung %s existiert" % [quest.id, required_id])
+		for objective: QuestObjective in quest.objectives:
+			var npc_id: String = objective.get("npc_id") if "npc_id" in objective else ""
+			if not npc_id.is_empty():
+				assert_not_null(GameData.get_npc(npc_id), "%s: Figur %s existiert" % [quest.id, npc_id])
+		for reward: ItemAmount in quest.reward_items:
+			assert_not_null(reward.item, "%s: Belohnung hat einen Gegenstand" % quest.id)
+
+
+func test_recipes_and_buildings_are_complete() -> void:
+	for recipe: RecipeData in GameData.get_all_recipes():
+		assert_false(recipe.station_id.is_empty(), "%s: Station gesetzt" % recipe.id)
+		assert_gt(recipe.ingredients.size(), 0, "%s: hat Zutaten" % recipe.id)
+		assert_not_null(recipe.result, "%s: hat Ergebnis" % recipe.id)
+		for ingredient: ItemAmount in recipe.ingredients:
+			assert_not_null(ingredient.item, "%s: Zutat hat Gegenstand" % recipe.id)
+	for building: BuildingData in GameData.get_all_buildings():
+		assert_not_null(building.scene, "%s: hat eine Szene" % building.id)
+		assert_gt(building.costs.size(), 0, "%s: hat Baukosten" % building.id)
+	for source: GatherSourceData in GameData.get_all_gather_sources():
+		assert_not_null(source.item, "%s: liefert einen Gegenstand" % source.id)
+

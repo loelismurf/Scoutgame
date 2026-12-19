@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="1_quest_data"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_quest_objective"]
+[ext_resource type="Resource" path="res://data/items/bretter.tres" id="3_bretter"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/craft_objective.gd" id="4_craft_objective"]
+[ext_resource type="Resource" path="res://data/buildings/sitzbank.tres" id="5_sitzbank"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/build_objective.gd" id="6_build_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="7_talk_objective"]
+[ext_resource type="Script" path="res://scripts/data_types/item_amount.gd" id="8_item_amount"]
+[ext_resource type="Resource" path="res://data/items/zeltpflock.tres" id="9_zeltpflock"]
+[ext_resource type="Resource" path="res://data/items/stein.tres" id="10_stein"]
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("4_craft_objective")
+description = "Stelle an der Werkbank 2 Bretter her"
+item = ExtResource("3_bretter")
+amount = 2
+
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("6_build_objective")
+description = "Baue eine Sitzbank in der Bauzone"
+building = ExtResource("5_sitzbank")
+
+[sub_resource type="Resource" id="Resource_3"]
+script = ExtResource("7_talk_objective")
+description = "Zeig der Eule die neue Bank"
+npc_id = "npc_eule"
+
+[sub_resource type="Resource" id="Resource_4"]
+script = ExtResource("8_item_amount")
+item = ExtResource("9_zeltpflock")
+amount = 2
+
+[sub_resource type="Resource" id="Resource_5"]
+script = ExtResource("8_item_amount")
+item = ExtResource("10_stein")
+amount = 4
+
+[resource]
+script = ExtResource("1_quest_data")
+id = "side_sitzbank"
+title = "Eine Bank fürs Falkennest"
+description = "Am Falkennest fehlt ein Platz zum Ausruhen."
+category = "side"
+giver_npc_id = "npc_eule"
+offer_text = "Wer arbeitet, soll sich auch setzen können. Stell an der Werkbank Bretter her und bau in der Bauzone eine Sitzbank."
+completion_text = "Wunderbar! Das Falkennest wird langsam wieder ein Zuhause."
+required_quests = Array[String](["scout_aussicht"])
+objectives = Array[ExtResource("2_quest_objective")]([SubResource("Resource_1"), SubResource("Resource_2"), SubResource("Resource_3")])
+reward_items = Array[ExtResource("8_item_amount")]([SubResource("Resource_4"), SubResource("Resource_5")])

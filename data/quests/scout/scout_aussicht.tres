@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="1_quest_data"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_quest_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/go_to_objective.gd" id="3_go_to_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="4_interact_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="5_talk_objective"]
+[ext_resource type="Script" path="res://scripts/data_types/item_amount.gd" id="6_item_amount"]
+[ext_resource type="Resource" path="res://data/items/seil.tres" id="7_seil"]
+[ext_resource type="Resource" path="res://data/items/fasern.tres" id="8_fasern"]
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("3_go_to_objective")
+description = "Steig auf den Aussichtspunkt"
+location_id = "aussichtspunkt"
+
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("4_interact_objective")
+description = "Lies die Tafel auf dem Aussichtspunkt"
+interaction_id = "aussichtstafel"
+
+[sub_resource type="Resource" id="Resource_3"]
+script = ExtResource("5_talk_objective")
+description = "Erzähl der Eule, was du gesehen hast"
+npc_id = "npc_eule"
+
+[sub_resource type="Resource" id="Resource_4"]
+script = ExtResource("6_item_amount")
+item = ExtResource("7_seil")
+amount = 2
+
+[sub_resource type="Resource" id="Resource_5"]
+script = ExtResource("6_item_amount")
+item = ExtResource("8_fasern")
+amount = 4
+
+[resource]
+script = ExtResource("1_quest_data")
+id = "scout_aussicht"
+title = "Den Überblick behalten"
+description = "Vom Aussichtspunkt aus sieht man das ganze Tal."
+category = "scout"
+giver_npc_id = "npc_eule"
+offer_text = "Ein Pfadi braucht Überblick. Steig auf den Aussichtspunkt und lies die Tafel dort oben. Dann erzähl mir, was du gesehen hast."
+completion_text = "Siehst du? Von oben sieht man, wo es hingeht. Nimm das Seil mit – das brauchst du bald."
+required_quests = Array[String](["side_feuerholz"])
+objectives = Array[ExtResource("2_quest_objective")]([SubResource("Resource_1"), SubResource("Resource_2"), SubResource("Resource_3")])
+reward_items = Array[ExtResource("6_item_amount")]([SubResource("Resource_4"), SubResource("Resource_5")])

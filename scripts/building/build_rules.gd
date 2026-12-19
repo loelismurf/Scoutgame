@@ -1,0 +1,50 @@
+# Regeln «Darf hier gebaut werden?». Benutzt vom Server (verbindliche Prüfung) und von der
+# Bauvorschau (grün/rot) – beide prüfen also genau dasselbe.
+class_name BuildRules
+extends RefCounted
+
+## Gruppe des Nodes, unter den gebaute Objekte gehängt werden.
+const CONTAINER_GROUP: StringName = &"building_container"
+## Physik-Ebenen, die einen Bauplatz blockieren: 1 «world» und 2 «player».
+const BLOCKING_LAYERS: int = 1 | 2
+## Die Prüfbox schwebt so hoch über dem Boden, damit der Boden selbst nicht als Hindernis zählt.
+const GROUND_CLEARANCE: float = 0.05
+
+
+## Gibt "" zurück, wenn gebaut werden darf, sonst den Grund auf Deutsch.
+static func check_placement(context: Node3D, building: BuildingData, placement: Transform3D) -> String:
+	if not _is_in_build_zone(context.get_tree(), building, placement):
+		return "Hier darf nicht gebaut werden – nur in einer Bauzone."
+	if _is_blocked(context.get_world_3d(), building, placement):
+		return "Hier ist kein Platz."
+	return ""
+
+
+# Alle vier Ecken der Grundfläche müssen in derselben Bauzone liegen – sonst ragt das Gebäude hinaus.
+static func _is_in_build_zone(tree: SceneTree, building: BuildingData, placement: Transform3D) -> bool:
+	var half_x: float = building.footprint.x * 0.5
+	var half_z: float = building.footprint.z * 0.5
+	var corners: Array[Vector3] = [
+		placement * Vector3(-half_x, 0.0, -half_z), placement * Vector3(half_x, 0.0, -half_z),
+		placement * Vector3(-half_x, 0.0, half_z), placement * Vector3(half_x, 0.0, half_z),
+	]
+	for zone: BuildZone in tree.get_nodes_in_group(BuildZone.GROUP):
+		var all_inside: bool = true
+		for corner: Vector3 in corners:
+			if not zone.contains_point(corner):
+				all_inside = false
+				break
+		if all_inside:
+			return true
+	return false
+
+
+static func _is_blocked(world: World3D, building: BuildingData, placement: Transform3D) -> bool:
+	var box := BoxShape3D.new()
+	box.size = building.footprint
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = box
+	query.collision_mask = BLOCKING_LAYERS
+	query.transform = placement.translated_local(
+		Vector3(0.0, building.footprint.y * 0.5 + GROUND_CLEARANCE, 0.0))
+	return not world.direct_space_state.intersect_shape(query, 1).is_empty()

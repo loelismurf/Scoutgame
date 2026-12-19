@@ -12,6 +12,8 @@ extends CharacterBody3D
 
 ## Werte für Bewegung, Sprung und Interaktion.
 @export var config: PlayerConfig
+## Kennung beim Server. Im Solo-Spiel immer 1 (Server.LOCAL_PLAYER_ID).
+@export var player_id: int = 1
 
 @onready var _visual: Node3D = $Visual
 @onready var _camera_rig: CameraRig = $CameraRig
@@ -25,16 +27,24 @@ var _respawn_position: Vector3
 var _coyote_timer: float = 0.0
 # Restzeit, in der ein etwas zu früh gedrückter Sprung noch zählt.
 var _jump_buffer_timer: float = 0.0
+# Bei offenem Menü (Rucksack, Dialog …) reagiert die Figur nicht auf Bewegungstasten.
+var _controls_enabled: bool = true
 
 
 func _ready() -> void:
 	assert(config != null, "Player: Im Inspektor ist keine PlayerConfig zugewiesen.")
 	_respawn_position = global_position
 	_interactor.set_radius(config.interaction_radius)
+	Server.register_player(player_id, self)
+	Events.menu_toggled.connect(func(is_open: bool) -> void: _controls_enabled = not is_open)
+
+
+func _exit_tree() -> void:
+	Server.unregister_player(player_id)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("interact"):
+	if event.is_action_pressed("interact") and _controls_enabled and not is_building():
 		_interactor.try_interact()
 		get_viewport().set_input_as_handled()
 
@@ -48,6 +58,12 @@ func _physics_process(delta: float) -> void:
 	_check_fall_reset()
 
 
+## Ist gerade die Bauvorschau aktiv? (Dann ist «Benutzen» gesperrt.)
+func is_building() -> bool:
+	var placer := get_node_or_null("BuildPlacer") as BuildPlacer
+	return placer != null and placer.is_active()
+
+
 ## Blickrichtung der Figur (waagrecht). Godot-Konvention: «vorne» ist -Z.
 func get_facing_direction() -> Vector3:
 	return -_visual.global_basis.z
@@ -59,7 +75,7 @@ func _update_jump_timers(delta: float) -> void:
 	else:
 		_coyote_timer = maxf(_coyote_timer - delta, 0.0)
 
-	if Input.is_action_just_pressed("jump"):
+	if Input.is_action_just_pressed("jump") and _controls_enabled:
 		_jump_buffer_timer = config.jump_buffer_time
 	else:
 		_jump_buffer_timer = maxf(_jump_buffer_timer - delta, 0.0)
@@ -81,9 +97,12 @@ func _try_jump() -> void:
 func _move_horizontally(delta: float) -> void:
 	# Eingabe als 2D-Vektor: x = links/rechts, y = vor/zurück. Gamepad-Sticks liefern Zwischenwerte.
 	var input_vector: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	if not _controls_enabled:
+		input_vector = Vector2.ZERO
 	var direction: Vector3 = _camera_rig.get_move_direction(input_vector)
 
-	var speed: float = config.sprint_speed if Input.is_action_pressed("sprint") else config.walk_speed
+	var sprinting: bool = Input.is_action_pressed("sprint") and _controls_enabled
+	var speed: float = config.sprint_speed if sprinting else config.walk_speed
 	var target_velocity: Vector3 = direction * speed
 
 	var acceleration: float = config.air_acceleration

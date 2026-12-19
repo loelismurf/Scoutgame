@@ -1,0 +1,127 @@
+# Sammeln, Rucksack, Quests, Crafting und Bauen
+
+Stand: Block A, Wochen 2–4 des [Entwicklungsplans](../konzept/09-entwicklungsplan.md).
+Ziel: «Gesammeltes Material wird zu einem benutzbaren Gebäude» – und drei kleine Quests führen durch alles.
+
+## Der Grundgedanke: Anfrage → Prüfung → Ergebnis
+
+Alles, was den Spielstand ändert (Rucksack, Quests, Gebäude), läuft über den **`Server`-Autoload**
+(`scripts/multiplayer/server.gd`, Entscheidung E-016). Ein Objekt in der Welt ändert nie selbst den Rucksack,
+sondern fragt den Server:
+
+```
+Spieler drückt E am Holzstapel
+  → GatherPoint ruft Server.request_gather(player_id, self)
+      → Server prüft: Spieler nah genug? Stapel nicht leer? Platz im Rucksack?
+      → ja: Holz in den Rucksack, Stapel leeren, Quest-Fortschritt prüfen, Meldung «+2 Holz»
+      → nein: Meldung mit dem Grund, z. B. «Kein Platz im Rucksack.»
+```
+
+Im Solo-Spiel läuft der Server im selben Programm. In Block B (Woche 7) werden aus diesen Funktionen
+Netzwerk-Anfragen (RPC) – die Prüfungen bleiben gleich.
+
+| Anfrage | Prüft | Ergebnis |
+|---|---|---|
+| `request_gather` | Abstand, Sammelpunkt voll, Platz im Rucksack | Gegenstände, Sammelpunkt wächst nach |
+| `request_talk` | Abstand zur Figur | Text + angebotene Quests, Quest-Ereignis «gesprochen» |
+| `request_accept_quest` | Auftraggeber in der Nähe, Vorbedingungen erfüllt | Quest aktiv |
+| `request_interact` | Abstand | Quest-Ereignis «benutzt» (Feuerschale, Tafel …) |
+| `request_reach_location` | Spieler steht wirklich im Bereich | Quest-Ereignis «Ort erreicht» |
+| `request_craft` | Werkbank in der Nähe, Zutaten vorhanden, Platz für Ergebnis | Zutaten weg, Ergebnis da |
+| `request_build` | Abstand, Bauzone, Platz frei, Material vorhanden | Material weg, Gebäude steht |
+
+## Überblick: Welche Datei macht was?
+
+| Datei | Aufgabe |
+|---|---|
+| `autoload/game_data.gd` | Lädt alle Daten aus `data/` beim Start; Zugriff per ID, z. B. `GameData.get_item("holz")` |
+| `scripts/inventory/inventory.gd` | Rucksack-Logik: Stapel, Plätze, «ganz oder gar nicht» |
+| `scripts/multiplayer/server.gd` | Alle Anfragen (siehe Tabelle oben), Spielerzustände |
+| `scripts/world/gather_point.gd` | Sammelpunkt (Totholz, Steine, Brennnesseln, Beeren), wächst nach |
+| `scripts/npc/npc.gd` + `scenes/npc/npc.tscn` | Figur mit Namen; Gespräch öffnet das Dialogfenster |
+| `scripts/quests/quest_log.gd` | Quest-Tagebuch eines Spielers: aktive Quests, Schritt, Fortschritt |
+| `scripts/quests/objectives/*.gd` | Je ein Zieltyp pro Datei (Liste unten) |
+| `scripts/world/quest_location.gd` | Unsichtbarer Bereich für das Ziel «Ort erreichen» |
+| `scripts/crafting/crafting_station.gd` | Werkbank; öffnet das Herstellen-Fenster |
+| `scripts/building/build_zone.gd` | Bereich, in dem gebaut werden darf |
+| `scripts/building/build_rules.gd` | «Darf hier gebaut werden?» – gleiche Prüfung für Vorschau und Server |
+| `scripts/building/build_placer.gd` | Bauvorschau (grün/rot), Drehen, Bestätigen |
+| `scripts/ui/*_panel.gd` | Fenster: Rucksack, Dialog, Werkbank, Baumenü (alle erben von `MenuPanel`) |
+| `scripts/ui/quest_tracker.gd`, `notification_feed.gd` | Quest-Anzeige oben links, Meldungen rechts |
+| `tests/unit/test_inventory.gd`, `test_quest_log.gd`, `test_game_data.gd` | Unit-Tests |
+| `tests/integration/test_quest_playthrough.gd` | Spielt alle drei Quests im echten Testgelände durch |
+| `tests/visual_tour.tscn` | Bildertour: speichert Bildschirmfotos aller Fenster (braucht Grafik) |
+
+## Steuerung (neu)
+
+| Aktion | Tastatur/Maus | Gamepad | Eingabebelegung |
+|---|---|---|---|
+| Rucksack öffnen/schliessen | Tab oder I | Y / Dreieck | `toggle_inventory` |
+| Baumenü öffnen/schliessen | B | Back/Select | `toggle_build_menu` |
+| Gebäude drehen (15°) | R | rechte Schultertaste | `build_rotate` |
+| Gebäude platzieren | Linksklick | X / Quadrat | `build_confirm` |
+| Bauen abbrechen | Rechtsklick oder Esc | B / Kreis | `build_cancel` |
+| Fenster schliessen | Esc oder «Schliessen» | – | `release_mouse` |
+
+Solange ein Fenster offen ist, steht die Figur still und die Maus ist frei (Signal `Events.menu_toggled`).
+Im Baumodus rückt die Kamera über die rechte Schulter, damit die Figur die Vorschau nicht verdeckt.
+
+## Daten – was du ohne Programmieren ändern kannst
+
+Alle Dateien sind Godot-Ressourcen (`.tres`) und lassen sich im Inspektor bearbeiten. **Dateiname = ID**
+(wird von `test_game_data.gd` geprüft).
+
+| Ordner | Inhalt | Wichtige Felder |
+|---|---|---|
+| `data/items/` | Gegenstände | `display_name`, `max_stack`, `color` (Platzhalter fürs Symbol), Preise |
+| `data/gathering/` | Was ein Sammelpunkt gibt | `item`, `amount`, `respawn_seconds` (Standard 300 = 5 Min.) |
+| `data/recipes/` | Werkbank-Rezepte | `ingredients`, `result`, `station_id` |
+| `data/buildings/` | Baupläne | `costs`, `scene`, `footprint` (Grösse der Grundfläche für die Platzprüfung) |
+| `data/npcs/` | Figuren | `display_name`, `greeting`, `color` |
+| `data/quests/<kategorie>/` | Quests | Ziele, Belohnung, `required_quests`, Texte |
+| `data/balancing/rules.tres` | Allgemeine Regeln | `backpack_slots` (30), `max_use_distance` (3.5 m), `max_station_distance`, `max_build_distance` (10 m) |
+| `data/balancing/camera.tres` | Kamera | neu: `build_shoulder_offset` (1.2 m) |
+
+### Zieltypen für Quests
+
+| Typ | Datei | Erfüllt, wenn … |
+|---|---|---|
+| Sammeln | `collect_objective.gd` | genug vom Gegenstand im Rucksack ist |
+| Bringen | `deliver_objective.gd` | man mit den Gegenständen mit der Figur spricht (sie werden abgegeben) |
+| Sprechen | `talk_objective.gd` | man mit der Figur spricht |
+| Ort erreichen | `go_to_objective.gd` | man einen `QuestLocation`-Bereich betritt |
+| Benutzen | `interact_objective.gd` | man ein Objekt mit passender `interaction_id` benutzt |
+| Herstellen | `craft_objective.gd` | man genug davon an der Werkbank hergestellt hat |
+| Bauen | `build_objective.gd` | man das Gebäude gebaut hat |
+
+Designregeln aus dem Konzept (Kapitel 6), geprüft durch `test_game_data.gd`: jede Quest hat mindestens
+zwei verschiedene Zieltypen und höchstens ein Sammelziel.
+
+### Die drei Test-Quests
+
+1. **Feuerholz fürs Falkennest** (Förster Rüegg, Waldrand): 5 Totholz sammeln → der Eule bringen →
+   Feuerschale beim Pfadiheim anzünden → Rüegg berichten. Belohnung: 3 Bretter.
+2. **Der Blick vom Aussichtspunkt** (Eule, nach Quest 1): auf das Plateau steigen → Tafel lesen →
+   der Eule erzählen. Belohnung: 2 Seile, 4 Fasern.
+3. **Eine Bank für die Bauzone** (Eule, nach Quest 2): 2 Bretter an der Werkbank herstellen →
+   Sitzbank in der Bauzone bauen → der Eule zeigen. Belohnung: 2 Zeltpflöcke, 4 Steine.
+
+## Wie man etwas Neues hinzufügt
+
+- **Neuer Gegenstand:** Eine Datei in `data/items/` kopieren, umbenennen, `id` = Dateiname setzen.
+- **Neues Rezept:** Datei in `data/recipes/` kopieren; Zutaten und Ergebnis zeigen auf Gegenstände.
+- **Neuer Sammelpunkt:** Datei in `data/gathering/` anlegen und eine der Szenen
+  `scenes/world/common/gather_*.tscn` in die Welt ziehen (oder eine neue mit anderem Aussehen bauen).
+- **Neue Quest:** Eine Quest in `data/quests/` kopieren. Ziele im Inspektor unter `objectives` hinzufügen.
+  Für «Benutzen» bekommt das Objekt in der Welt dieselbe `interaction_id` (bei Tafeln und Laternen/Feuern
+  heisst das Feld `quest_interaction_id`). Danach die GUT-Tests laufen lassen – sie melden fehlende Figuren
+  oder Gegenstände.
+- **Neues Gebäude:** Szene in `scenes/buildings/` bauen (StaticBody3D mit Kollision), dann eine Datei in
+  `data/buildings/` mit `scene`, `costs` und passender `footprint`.
+
+## Bekannte Grenzen (bewusst vereinfacht für Block A)
+
+- Bauen ist sofort fertig: keine Bauetappen, kein «Mithelfen» anderer Spieler (kommt mit dem Netzwerk).
+- Gebaute Objekte und Rucksack werden noch nicht gespeichert (Speichern: Block B, Woche 8).
+- Ist bei einer Quest-Belohnung der Rucksack voll, geht der Rest verloren (mit Meldung). Später: Briefkasten.
+- Symbole der Gegenstände sind Farbflächen; echte Symbole kommen mit dem Kunststil (Block C).

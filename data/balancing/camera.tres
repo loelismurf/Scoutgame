@@ -16,3 +16,4 @@ max_pitch_deg = 25.0
 mouse_sensitivity = 0.15
 gamepad_sensitivity = 140.0
 follow_smoothing = 15.0
+build_shoulder_offset = 1.2

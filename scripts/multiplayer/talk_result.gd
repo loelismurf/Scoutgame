@@ -1,0 +1,11 @@
+# Antwort des Servers, wenn ein Spieler eine Figur anspricht: Was sagt sie, welche Quests bietet sie an?
+# Wird vom Dialogfenster (scripts/ui/dialog_panel.gd) angezeigt.
+class_name TalkResult
+extends RefCounted
+
+var npc_id: String = ""
+var npc_name: String = ""
+## Was die Figur sagt.
+var text: String = ""
+## Quests, die man jetzt annehmen kann.
+var offers: Array[QuestData] = []

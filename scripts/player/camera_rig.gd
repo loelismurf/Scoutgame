@@ -27,6 +27,11 @@ var _distance: float = 0.0
 # Direkt nach dem Einfangen der Maus meldet das System oft einen grossen «Sprung».
 # Diese erste Bewegung wird ignoriert, damit die Kamera nicht herumschnellt.
 var _skip_next_mouse_motion: bool = false
+# Bei offenem Menü braucht man die Maus für Knöpfe – dann dreht sich die Kamera nicht.
+var _menu_open: bool = false
+# Seitliche Verschiebung (Schulterblick im Baumodus); _shoulder zieht weich zu _shoulder_target.
+var _shoulder: float = 0.0
+var _shoulder_target: float = 0.0
 
 
 func _ready() -> void:
@@ -44,9 +49,13 @@ func _ready() -> void:
 	global_position = _get_target_point()
 	_apply_rotation()
 	_capture_mouse()
+	Events.menu_toggled.connect(_on_menu_toggled)
+	Events.build_mode_changed.connect(_on_build_mode_changed)
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _menu_open:
+		return
 	var mouse_captured: bool = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 
 	if event is InputEventMouseMotion and mouse_captured:
@@ -69,12 +78,14 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	var stick: Vector2 = Input.get_vector("look_left", "look_right", "look_up", "look_down")
-	if stick != Vector2.ZERO:
+	if stick != Vector2.ZERO and not _menu_open:
 		_rotate_by(stick * deg_to_rad(config.gamepad_sensitivity) * delta)
 
 	_apply_rotation()
 	_spring_arm.spring_length = lerpf(
 		_spring_arm.spring_length, _distance, _smooth_weight(config.zoom_smoothing, delta))
+	_shoulder = lerpf(_shoulder, _shoulder_target, _smooth_weight(config.zoom_smoothing, delta))
+	_spring_arm.position.x = _shoulder
 	global_position = global_position.lerp(
 		_get_target_point(), _smooth_weight(config.follow_smoothing, delta))
 
@@ -84,6 +95,18 @@ func _process(delta: float) -> void:
 func get_move_direction(input_vector: Vector2) -> Vector3:
 	var yaw_only := Basis(Vector3.UP, _yaw)
 	return yaw_only * Vector3(input_vector.x, 0.0, input_vector.y)
+
+
+func _on_menu_toggled(is_open: bool) -> void:
+	_menu_open = is_open
+	if is_open:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	else:
+		_capture_mouse()
+
+
+func _on_build_mode_changed(is_active: bool) -> void:
+	_shoulder_target = config.build_shoulder_offset if is_active else 0.0
 
 
 func _capture_mouse() -> void:

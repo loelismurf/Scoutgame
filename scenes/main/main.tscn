@@ -11,5 +11,6 @@
 [node name="Player" parent="." instance=ExtResource("2_player")]
 position = Vector3(0, 0.1, 8)
 
-[node name="HUD" parent="." node_paths=PackedStringArray("interactor") instance=ExtResource("3_hud")]
+[node name="HUD" parent="." node_paths=PackedStringArray("player", "interactor") instance=ExtResource("3_hud")]
+player = NodePath("../Player")
 interactor = NodePath("../Player/Interactor")

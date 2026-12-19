@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/balancing/camera.tres" id="4_camera_config"]
 [ext_resource type="Script" path="res://scripts/interaction/interactor.gd" id="5_interactor"]
 [ext_resource type="Material" path="res://assets/materials/player_shirt.tres" id="6_shirt"]
+[ext_resource type="Script" path="res://scripts/building/build_placer.gd" id="10_build_placer"]
 [ext_resource type="Material" path="res://assets/materials/player_skin.tres" id="7_skin"]
 [ext_resource type="Material" path="res://assets/materials/player_backpack.tres" id="8_backpack"]
 [ext_resource type="Material" path="res://assets/materials/player_neckerchief.tres" id="9_neckerchief"]
@@ -99,3 +100,6 @@ margin = 0.05
 current = true
 fov = 70.0
 near = 0.05
+
+[node name="BuildPlacer" type="Node3D" parent="."]
+script = ExtResource("10_build_placer")

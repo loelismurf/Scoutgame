@@ -14,14 +14,16 @@ einer Gemeinschaft werden – alleine oder mit anderen.
 | Phase | Inhalt | Status |
 |---|---|---|
 | 1 – Konzept und Planung | Game Design Document, Architektur, Plan | abgeschlossen |
-| 2 – Spielbarer Prototyp | Kleine Welt, Charakter, Quests, Inventar, Crafting | **in Arbeit** – Block A, Woche 1 umgesetzt |
+| 2 – Spielbarer Prototyp | Kleine Welt, Charakter, Quests, Inventar, Crafting | **in Arbeit** – Block A, Wochen 1–4 umgesetzt |
 | 3 – Vertical Slice | Dorf, Wald, Pfadiheim, erste Koop-Mission, Abteilungen | geplant |
 | 4 – Alpha (PC) | Stabiler Multiplayer, Persistenz, Abteilungen, Bauen | geplant |
 | 5 – Ausbau | Feedback, Performance, neue Gebiete, weitere Plattformen | geplant |
 
-Spielbar ist ein **Testgelände** (120 × 120 m) mit Spielerfigur, Third-Person-Kamera, Springen, Rennen und
-benutzbaren Objekten (Infotafeln, Laternen). Alles ist grober Platzhalter («Blockout»).
-Details: [Bewegung, Kamera und Interaktion](documentation/gameplay/bewegung-kamera-interaktion.md).
+Spielbar ist ein **Testgelände** (120 × 120 m) mit Spielerfigur, Third-Person-Kamera, Springen, Rennen,
+benutzbaren Objekten, Sammelpunkten, Rucksack, zwei Figuren mit drei Quests, Werkbank (5 Rezepte) und einer
+Bauzone (Sitzbank, Feuerstelle). Alles ist grober Platzhalter («Blockout»).
+Details: [Bewegung, Kamera und Interaktion](documentation/gameplay/bewegung-kamera-interaktion.md) ·
+[Sammeln, Quests, Crafting, Bauen](documentation/gameplay/sammeln-quests-crafting-bauen.md).
 
 ## Wo finde ich was?
 
@@ -64,7 +66,10 @@ Engine-Updates werden nur bewusst und mit eigenem Commit durchgeführt.
 4. Im Editor mit **F5** das Spiel starten.
 
 **Steuerung:** WASD gehen · Maus Kamera · Mausrad Zoom · Shift rennen · Leertaste springen · E benutzen ·
-Esc gibt die Maus frei (Klick ins Fenster fängt sie wieder). Gamepad wird ebenfalls unterstützt.
+Tab Rucksack · B Baumenü (R drehen, Klick bauen, Rechtsklick abbrechen) · Esc schliesst Fenster bzw. gibt
+die Maus frei. Gamepad wird ebenfalls unterstützt. Details: [Sammeln, Quests, Crafting, Bauen](documentation/gameplay/sammeln-quests-crafting-bauen.md).
+
+**Zum Ausprobieren:** Beim Förster Rüegg (Waldrand links) beginnt die erste von drei kleinen Quests.
 
 **Automatischer Test** (ohne Fenster, im Projektordner):
 ```powershell
@@ -72,7 +77,7 @@ Esc gibt die Maus frei (Klick ins Fenster fängt sie wieder). Gamepad wird ebenf
 ```
 Den Pfad zur Godot-Datei bei Bedarf anpassen. Am Ende muss `ALLE TESTS BESTANDEN` stehen.
 
-**Unit-Tests mit GUT** (Spiellogik und Datenprüfung, Ordner `tests/unit/`):
+**Unit-Tests mit GUT** (Spiellogik, Datenprüfung und Durchspiel-Test, Ordner `tests/unit/` und `tests/integration/`):
 ```powershell
 & "D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe" --headless --path . -s addons/gut/gut_cmdln.gd
 ```

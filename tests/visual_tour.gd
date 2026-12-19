@@ -1,0 +1,93 @@
+# Bildertour: Stellt die Figur an typische Orte, öffnet die Fenster und speichert Bildschirmfotos.
+# Hilft beim Prüfen von Grafik und Fenstern (und liefert Bilder für die Dokumentation).
+#
+# Start (mit Fenster, nicht headless – es braucht echte Grafik):
+#   & "D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe" --path . res://tests/visual_tour.tscn -- --out=C:/Pfad/zum/Ordner
+# Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
+extends Node
+
+const MAIN_SCENE: PackedScene = preload("res://scenes/main/main.tscn")
+
+var _out_dir: String = "user://tour"
+var _main: Node
+var _player: Player
+var _hud: Hud
+
+
+func _ready() -> void:
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--out="):
+			_out_dir = arg.trim_prefix("--out=")
+	DirAccess.make_dir_recursive_absolute(_out_dir)
+	_run.call_deferred()
+
+
+func _run() -> void:
+	_main = MAIN_SCENE.instantiate()
+	add_child(_main)
+	_player = _main.get_node("Player")
+	_hud = _main.get_node("HUD")
+	var state: PlayerState = Server.get_state(Server.LOCAL_PLAYER_ID)
+	await _frames(30)
+
+	await _shot_at("Interactables/Eule", Vector3(1.5, 0.1, 4.5), "01_pfadiheim_eule")
+	await _shot_at("GatherPoints/Totholz1", Vector3(0, 0.1, 3.0), "02_totholz_wald")
+
+	await _teleport(_node("Interactables/Rueegg").global_position + Vector3(0, 0.1, 1.5))
+	var talk: TalkResult = Server.request_talk(Server.LOCAL_PLAYER_ID, _node("Interactables/Rueegg") as Npc)
+	Events.dialog_requested.emit(talk)
+	await _save("03_dialog_rueegg")
+	Server.request_accept_quest(Server.LOCAL_PLAYER_ID, "side_feuerholz")
+	_hud.close_panel()
+
+	state.inventory.add("holz", 14)
+	state.inventory.add("fasern", 7)
+	state.inventory.add("stein", 12)
+	state.inventory.add("bretter", 3)
+	Server.quests_changed.emit(Server.LOCAL_PLAYER_ID)
+	_hud.open_panel(_main.get_node("HUD/Root/Menus/InventoryPanel"))
+	await _save("04_rucksack")
+	_hud.close_panel()
+
+	await _teleport(_node("Interactables/Werkbank").global_position + Vector3(1.4, 0.1, 2.5))
+	Events.crafting_requested.emit("werkbank", "Werkbank")
+	await _save("05_werkbank")
+	_hud.close_panel()
+
+	_hud.open_panel(_main.get_node("HUD/Root/Menus/BuildMenuPanel"))
+	await _save("06_baumenue")
+	_hud.close_panel()
+
+	await _teleport(_node("BuildZone").global_position + Vector3(0, 0.1, 6))
+	(_player.get_node("BuildPlacer") as BuildPlacer).start(GameData.get_building("feuerstelle"))
+	await _save("07_bauvorschau")
+
+	print("Bilder gespeichert in: ", ProjectSettings.globalize_path(_out_dir))
+	get_tree().quit()
+
+
+func _node(path: String) -> Node3D:
+	return _main.get_node("TestArea/" + path)
+
+
+func _teleport(position: Vector3) -> void:
+	_player.global_position = position
+	_player.velocity = Vector3.ZERO
+	_player.reset_physics_interpolation()
+	await _frames(40)
+
+
+func _shot_at(path: String, offset: Vector3, file_name: String) -> void:
+	await _teleport(_node(path).global_position + offset)
+	await _save(file_name)
+
+
+func _save(file_name: String) -> void:
+	await _frames(10)
+	var image: Image = get_viewport().get_texture().get_image()
+	image.save_png(_out_dir.path_join(file_name + ".png"))
+
+
+func _frames(count: int) -> void:
+	for i: int in count:
+		await get_tree().process_frame

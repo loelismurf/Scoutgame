@@ -1,0 +1,139 @@
+# Durchspiel-Test: Lädt das echte Testgelände und spielt alle drei Quests über die Server-Anfragen
+# durch – genau so, wie es die Spielerfigur und die Fenster tun. Prüft dabei auch, dass der Server
+# unerlaubte Anfragen ablehnt (zu weit weg, Material fehlt, ausserhalb der Bauzone).
+extends GutTest
+
+const MAIN_SCENE: PackedScene = preload("res://scenes/main/main.tscn")
+const PLAYER_ID: int = Server.LOCAL_PLAYER_ID
+
+var _main: Node
+var _player: Player
+
+
+func before_all() -> void:
+	Server.reset()
+	_main = MAIN_SCENE.instantiate()
+	add_child(_main)
+	_player = _main.get_node("Player")
+	await wait_physics_frames(10)
+
+
+func after_all() -> void:
+	remove_child(_main)
+	_main.free()
+	Server.reset()
+
+
+func _inventory() -> Inventory:
+	return Server.get_state(PLAYER_ID).inventory
+
+
+func _quests() -> QuestLog:
+	return Server.get_state(PLAYER_ID).quest_log
+
+
+func _node(path: String) -> Node3D:
+	return _main.get_node("TestArea/" + path)
+
+
+# Figur neben ein Objekt stellen und kurz warten (Physik aktualisiert Bereiche).
+func _go_to(target: Node3D, offset: Vector3 = Vector3(0, 0.1, 1.4)) -> void:
+	_player.global_position = target.global_position + offset
+	_player.velocity = Vector3.ZERO
+	_player.reset_physics_interpolation()
+	await wait_physics_frames(4)
+
+
+func _gather(point_name: String) -> RequestResult:
+	var point := _node("GatherPoints/" + point_name) as GatherPoint
+	await _go_to(point)
+	return Server.request_gather(PLAYER_ID, point)
+
+
+func _talk(npc_name: String) -> TalkResult:
+	var npc := _node("Interactables/" + npc_name) as Npc
+	await _go_to(npc)
+	return Server.request_talk(PLAYER_ID, npc)
+
+
+func test_1_gathering_rules() -> void:
+	var far_point := _node("GatherPoints/Totholz8") as GatherPoint
+	_player.global_position = Vector3(0, 0.1, 8)
+	await wait_physics_frames(2)
+	assert_false(Server.request_gather(PLAYER_ID, far_point).ok, "zu weit weg wird abgelehnt")
+
+	assert_true((await _gather("Totholz1")).ok)
+	assert_eq(_inventory().count("holz"), 2)
+	assert_false((await _gather("Totholz1")).ok, "leerer Sammelpunkt gibt nichts")
+
+
+func test_2_feuerholz_quest() -> void:
+	var talk: TalkResult = await _talk("Rueegg")
+	assert_eq(talk.offers.size(), 1, "Rüegg bietet eine Quest an")
+	assert_true(Server.request_accept_quest(PLAYER_ID, "side_feuerholz").ok)
+
+	await _gather("Totholz2")
+	await _gather("Totholz3")
+	assert_eq(_inventory().count("holz"), 6)
+	assert_eq(_quests().get_step("side_feuerholz"), 1, "Sammelziel erfüllt")
+
+	await _talk("Eule")
+	assert_eq(_quests().get_step("side_feuerholz"), 2, "Holz abgegeben")
+	assert_eq(_inventory().count("holz"), 1)
+
+	var fire: Node3D = _node("Interactables/Feuerschale")
+	await _go_to(fire)
+	(fire.get_node("Interactable") as Interactable).interact(_player)
+	assert_eq(_quests().get_step("side_feuerholz"), 3, "Feuer angezündet")
+
+	talk = await _talk("Rueegg")
+	assert_true(_quests().is_completed("side_feuerholz"))
+	assert_eq(_inventory().count("bretter"), 3, "Belohnung erhalten")
+	assert_string_contains(talk.text, "Gut gemacht")
+
+
+func test_3_aussicht_quest() -> void:
+	var talk: TalkResult = await _talk("Eule")
+	assert_eq(talk.offers.size(), 1)
+	assert_eq(talk.offers[0].id, "scout_aussicht")
+	assert_true(Server.request_accept_quest(PLAYER_ID, "scout_aussicht").ok)
+
+	await _go_to(_node("Interactables/LookoutSign"), Vector3(0, 0.1, 1.4))
+	assert_eq(_quests().get_step("scout_aussicht"), 1, "Aussichtspunkt erreicht")
+	(_node("Interactables/LookoutSign").get_node("Interactable") as Interactable).interact(_player)
+	assert_eq(_quests().get_step("scout_aussicht"), 2, "Tafel gelesen")
+
+	await _talk("Eule")
+	assert_true(_quests().is_completed("scout_aussicht"))
+	assert_eq(_inventory().count("seil"), 2)
+
+
+func test_4_sitzbank_quest() -> void:
+	await _talk("Eule")
+	assert_true(Server.request_accept_quest(PLAYER_ID, "side_sitzbank").ok)
+	for i: int in range(4, 9):
+		await _gather("Totholz%d" % i)
+	assert_eq(_inventory().count("holz"), 11)
+
+	assert_false(Server.request_craft(PLAYER_ID, "brett").ok, "ohne Werkbank in der Nähe abgelehnt")
+	await _go_to(_node("Interactables/Werkbank"), Vector3(1.4, 0.1, 0))
+	assert_true(Server.request_craft(PLAYER_ID, "brett").ok)
+	assert_true(Server.request_craft(PLAYER_ID, "brett").ok)
+	assert_eq(_inventory().count("bretter"), 5)
+	assert_eq(_inventory().count("holz"), 7)
+	assert_eq(_quests().get_step("side_sitzbank"), 1, "2 Bretter hergestellt")
+
+	var zone: Node3D = _node("BuildZone")
+	await _go_to(zone, Vector3(0, 0.1, 3))
+	var outside := Transform3D(Basis(), zone.global_position + Vector3(0, 0, 8))
+	assert_false(Server.request_build(PLAYER_ID, "sitzbank", outside).ok, "ausserhalb der Bauzone abgelehnt")
+	var on_edge := Transform3D(Basis(), zone.global_position + Vector3(0, 0, 4.9))
+	assert_false(Server.request_build(PLAYER_ID, "sitzbank", on_edge).ok, "über den Rand ragend abgelehnt")
+	var inside := Transform3D(Basis(), zone.global_position)
+	assert_true(Server.request_build(PLAYER_ID, "sitzbank", inside).ok)
+	assert_eq(_node("Buildings").get_child_count(), 1, "Sitzbank steht in der Welt")
+	assert_eq(_inventory().count("holz"), 1, "6 Holz verbaut")
+	assert_false(Server.request_build(PLAYER_ID, "sitzbank", inside).ok, "Platz ist besetzt / Material fehlt")
+
+	await _talk("Eule")
+	assert_true(_quests().is_completed("side_sitzbank"))

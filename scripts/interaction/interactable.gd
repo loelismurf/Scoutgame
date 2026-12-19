@@ -21,6 +21,9 @@ const INTERACTABLE_LAYER: int = 4
 @export var prompt_text: String = "Benutzen"
 ## Ausgeschaltete Objekte werden nicht angezeigt und lassen sich nicht benutzen.
 @export var enabled: bool = true
+## Optional: Kennung für Quest-Ziele «interact» (z. B. «feuerschale_falkennest»). Ist sie gesetzt,
+## meldet das Objekt jede Benutzung dem Server, damit passende Quest-Ziele erfüllt werden.
+@export var interaction_id: String = ""
 
 
 func _ready() -> void:
@@ -32,5 +35,9 @@ func _ready() -> void:
 
 
 func interact(user: Node3D) -> void:
-	if enabled:
-		interacted.emit(user)
+	if not enabled:
+		return
+	interacted.emit(user)
+	var player := user as Player
+	if player != null and not interaction_id.is_empty():
+		Server.request_interact(player.player_id, self)

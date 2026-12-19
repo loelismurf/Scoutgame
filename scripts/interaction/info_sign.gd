@@ -9,12 +9,16 @@ extends StaticBody3D
 @export var title: String = ""
 ## Text, der beim Lesen erscheint.
 @export_multiline var message: String = ""
+## Optional: Kennung für Quest-Ziele «interact» (z. B. «aussichtstafel»).
+@export var quest_interaction_id: String = ""
 
 @onready var _title_label: Label3D = $TitleLabel
+@onready var _interactable: Interactable = $Interactable
 
 
 func _ready() -> void:
 	_title_label.text = title
+	_interactable.interaction_id = quest_interaction_id
 
 
 func _on_interactable_interacted(_user: Node3D) -> void:

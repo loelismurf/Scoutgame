@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="1_quest_data"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_quest_objective"]
+[ext_resource type="Resource" path="res://data/items/holz.tres" id="3_holz"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/collect_objective.gd" id="4_collect_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/deliver_objective.gd" id="5_deliver_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="6_interact_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="7_talk_objective"]
+[ext_resource type="Script" path="res://scripts/data_types/item_amount.gd" id="8_item_amount"]
+[ext_resource type="Resource" path="res://data/items/bretter.tres" id="9_bretter"]
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("4_collect_objective")
+description = "Sammle Totholz im Wäldchen"
+item = ExtResource("3_holz")
+amount = 5
+
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("5_deliver_objective")
+description = "Bring das Holz der Eule beim Pfadiheim"
+item = ExtResource("3_holz")
+amount = 5
+npc_id = "npc_eule"
+
+[sub_resource type="Resource" id="Resource_3"]
+script = ExtResource("6_interact_objective")
+description = "Zünde das Feuer in der Feuerschale an"
+interaction_id = "feuerschale_falkennest"
+
+[sub_resource type="Resource" id="Resource_4"]
+script = ExtResource("7_talk_objective")
+description = "Erzähl Förster Rüegg davon"
+npc_id = "npc_rueegg"
+
+[sub_resource type="Resource" id="Resource_5"]
+script = ExtResource("8_item_amount")
+item = ExtResource("9_bretter")
+amount = 3
+
+[resource]
+script = ExtResource("1_quest_data")
+id = "side_feuerholz"
+title = "Feuerholz fürs Falkennest"
+description = "Die Eule braucht Holz für das Feuer im Falkennest."
+category = "side"
+giver_npc_id = "npc_rueegg"
+offer_text = "Die Eule im Falkennest will heute Abend ein Feuer machen, hat aber kein Holz. Sammle Totholz im Wäldchen und bring es ihr – aber nur Totholz, gell!"
+completion_text = "Gut gemacht! Und du hast nur Totholz genommen – so gehört sich das. Hier, ein paar Bretter aus der Sägerei."
+required_quests = Array[String]([])
+objectives = Array[ExtResource("2_quest_objective")]([SubResource("Resource_1"), SubResource("Resource_2"), SubResource("Resource_3"), SubResource("Resource_4")])
+reward_items = Array[ExtResource("8_item_amount")]([SubResource("Resource_5")])

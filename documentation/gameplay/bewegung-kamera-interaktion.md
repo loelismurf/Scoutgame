@@ -15,7 +15,7 @@ Ziel: «Man bewegt sich flüssig durch ein kleines Gelände.»
 | `scripts/interaction/interactor.gd` | Wählt das beste benutzbare Objekt in Reichweite |
 | `scripts/interaction/info_sign.gd`, `lantern.gd` | Zwei Beispielobjekte (Infotafel, Laterne) |
 | `scripts/ui/hud.gd` + `scenes/ui/hud.tscn` | Hinweis «[E] Tafel lesen», Meldungsfenster, Steuerungshilfe, FPS |
-| `autoload/events.gd` | Globale Signale (bisher nur `message_requested`) |
+| `autoload/events.gd` | Globale Signale (Meldungen, Fenster offen/zu, Dialog, Werkbank, Baumodus) |
 | `scenes/world/zones/test_area.tscn` | Testgelände 120 × 120 m |
 | `tests/smoke_test.gd` | Automatischer Rauchtest der ganzen Szene |
 | `tests/unit/test_interaction.gd`, `test_balancing_data.gd` | GUT-Tests: Zielauswahl, Datenprüfung der Werte |
