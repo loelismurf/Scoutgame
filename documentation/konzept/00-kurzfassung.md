@@ -27,11 +27,12 @@
 | 11 | **Persönliche Sammelpunkte** | Keine Konkurrenz um Ressourcen | vorgeschlagen | [8](07-belohnung-fortschritt-ressourcen.md) |
 | 12 | **Godot statt Unity**, obwohl Unity-Kosten kein Hindernis wären | Szenen und Daten als Text → ideal für Vibe Coding und Git | **bestätigt** | [9](08-technik.md) |
 | 13 | **Solo-Spiel = lokaler Server** mit derselben Spiellogik | Multiplayer nicht nachträglich anflanschen | vorgeschlagen | [9](08-technik.md) |
-| 14 | **Mittelgrosse Zonen-Welt** (MVP ca. 2 × 2 km) | Machbar in Godot, gut auf schwachen PCs | vorgeschlagen | [9](08-technik.md) |
-| 15 | **Low-Poly mit Farbpaletten-Textur** als Kunststil, verbindliche [Produktionsstandards](../architecture/produktionsstandards.md) | Schön, schnell herstellbar, sehr performant, einheitlich für Mensch und KI | vorgeschlagen | [9](08-technik.md) |
+| 14 | **Mittelgrosse Zonen-Welt** (MVP ca. 2 × 2 km) | Machbar in Godot, mit Inhalten füllbar | vorgeschlagen | [9](08-technik.md) |
+| 15 | **Detailliert-stilisierter Look** (Richtung Valheim / Breath of the Wild) mit Texturen, Animationen und starkem Licht, verbindliche [Produktionsstandards](../architecture/produktionsstandards.md) | Wirkung durch Licht und Atmosphäre statt Detailmenge, für ein kleines Team erreichbar | **entschieden** | [9](08-technik.md) |
 | 16 | **Journal-basierte Persistenz** mit IDs, Besitzrechten und Transaktionen | Kein Verlust von Gegenständen bei Abstürzen, Bauprojekte rekonstruierbar | vorgeschlagen | [Persistenzmodell](../architecture/persistenz.md) |
 | 17 | **Spielspass-Tests** mit 5 fremden Personen nach Block A und D | Spass lässt sich nicht im Konzept beweisen | vorgeschlagen | [10](09-entwicklungsplan.md) |
 | 18 | **Lager-Durchstich** mit lokaler Vorlage, bevor eCamp angebunden wird | Ein Lager muss funktionieren, bevor die Planung ausgebaut wird | vorgeschlagen | [10](09-entwicklungsplan.md) |
+| 19 | **Ziel-Hardware Mittelklasse-PC**, nur Forward+-Renderer; schwache PCs sind nicht mehr der Fokus | Nötig für den gewünschten Look | **entschieden** | [9](08-technik.md) |
 
 ## Kernzahlen
 

@@ -23,13 +23,14 @@ Stand der Lizenzinformationen: Dezember 2026 (vor einer Veröffentlichung erneut
 1. **Unabhängigkeit und Kosten:** MIT-Lizenz, keine Umsatzgrenzen, keine Lizenzänderungs-Risiken.
    Erfüllt die Anforderung «ohne bestimmte Firma oder KI weiterentwickelbar» am besten.
 2. **Bearbeitbarkeit:** Szenen und Daten sind Textdateien – jede Änderung ist in Git sichtbar und rückgängig machbar.
-3. **Schwache PCs und Android:** Leichtgewichtige Engine, mehrere Renderer, Android-Export eingebaut.
+3. **Grafik und Leistung:** Leichtgewichtige Engine; der Forward+-Renderer bietet globale Beleuchtung,
+   volumetrischen Nebel und eigene Shader für einen detailliert-stilisierten Look (E-013, E-014).
 4. **Multiplayer:** Server-autoritatives Spiel mit eigenem Headless-Server ist mit Bordmitteln möglich –
    ohne kostenpflichtige Dienste.
 5. **Lernbarkeit:** GDScript ist Python-ähnlich, gut lesbar und ideal zum Selberlernen.
 
 **Ehrliche Schwäche:** Godot hat kein fertiges Open-World-Streaming wie Unreal. Das wird bewusst durch eine
-**mittelgrosse, in Zonen aufgeteilte Welt** gelöst (siehe 9.5). Für ein stilisiertes Low-Poly-Spiel mit
+**mittelgrosse, in Zonen aufgeteilte Welt** gelöst (siehe 9.5). Für ein stilisiertes Spiel mit
 einer Welt von einigen Quadratkilometern ist das gut machbar. Eine «Skyrim-grosse» Welt ist nicht das Ziel.
 
 ### Nachtrag: Unity wäre kostenmässig auch möglich – warum trotzdem Godot?
@@ -201,43 +202,47 @@ Ein neuer Zieltyp = neue Datei in `scripts/quests/objectives/`. Der Quest-Manage
 - **Vegetation:** Bäume/Gras als `MultiMeshInstance3D` (tausende Objekte mit wenigen Draw Calls),
   Sichtweiten über `visibility_range` (eingebautes LOD/HLOD).
 
-### Kunststil = Performance-Strategie
-- **Stilisiertes Low-Poly mit Farbpaletten-Textur:** Viele Modelle teilen sich eine kleine Farbverlaufs-Textur
-  (z. B. 256 × 256 px). Wenige Materialien → wenige Draw Calls → schnell auf schwachen PCs, einheitlicher Look.
-- Warme Lichtstimmung über Himmel, Nebel und Farbkorrektur statt teurer Echtzeit-Effekte.
-- Kein Effekt darf für den Look **notwendig** sein: Das Spiel muss auf «Sehr niedrig» noch schön aussehen.
+### Kunststil: detailliert-stilisiert (E-014)
+- **Zielbild:** Richtung Valheim / Breath of the Wild, mit deutlich weniger Details. Stilisierte Formen,
+  gemalt wirkende Texturen, Figuren mit Skelett und Animationen.
+- **Wirkung durch Licht und Atmosphäre:** globale Beleuchtung, volumetrischer Nebel, Himmel und Tageszeit,
+  Gras und Bäume im Wind, Farbkorrektur. Das bringt mehr als zusätzliche Polygone.
+- **Gemeinsame Texturatlanten pro Bausatz** halten die Zahl der Materialien und Draw Calls klein und den
+  Look einheitlich (Details in den [Produktionsstandards](../architecture/produktionsstandards.md)).
+- **Austauschbar:** Platzhalter und Bausatz-Teile behalten Namen und Pivot, damit bessere Modelle ohne
+  Umbau eingesetzt werden können.
 
 ### Grafikprofile
 
-| Profil | Renderer | Schatten | Sichtweite | Vegetation | Effekte | Zielgerät |
-|---|---|---|---|---|---|---|
-| **Sehr niedrig** | Compatibility (OpenGL) | aus (Blob-Schatten) | 150 m | 30 % | keine | Bürolaptop mit integrierter Grafik |
-| **Niedrig** | Compatibility | nur Spieler, niedrig | 250 m | 50 % | minimal | ältere integrierte Grafik |
-| **Mittel** | Forward+ (Vulkan) | 1 Kaskade | 400 m | 75 % | Nebel, Bloom | Einsteiger-Grafikkarte |
-| **Hoch** | Forward+ | 2 Kaskaden | 600 m | 100 % | + SSAO | Mittelklasse |
-| **Ultra** | Forward+ | 3 Kaskaden, weich | 900 m | 100 % + dichter | + volumetrischer Nebel | aktuelle Hardware |
+Alle Profile laufen mit **Forward+ (Vulkan)**; der Compatibility-Renderer wird nicht verwendet (E-013).
 
-Renderer-Wechsel erfordert einen Neustart des Spiels (Godot-Einschränkung) – wird im Menü so angezeigt.
-Zusätzlich: Auflösungs-Skalierung (50–100 %), FPS-Begrenzung, V-Sync.
+| Profil | Schatten | Sichtweite | Vegetation | Effekte | Zielgerät |
+|---|---|---|---|---|---|
+| **Niedrig** | 1 Kaskade, niedrig | 300 m | 50 % | einfacher Nebel, Bloom | Mindestanforderung |
+| **Mittel** | 2 Kaskaden | 500 m | 75 % | + SSAO | Einsteiger-Gaming-PC |
+| **Hoch** | 3 Kaskaden | 700 m | 100 % | + volumetrischer Nebel, SSIL | Mittelklasse (Referenz-PC) |
+| **Ultra** | 4 Kaskaden, weich | 1'000 m | 100 % + dichter | + SDFGI, SSR | aktuelle Hardware |
+
+Zusätzlich: Auflösungs-Skalierung (50–100 %, später FSR), FPS-Begrenzung, V-Sync.
 
 ### Performance-Budgets (Startwerte, werden im Prototyp gemessen)
 
-| Budget | Sehr niedrig / Niedrig | Mittel und höher |
+| Budget | Niedrig | Mittel und höher |
 |---|---|---|
 | Ziel-FPS | stabil 30 | 60+ |
-| Draw Calls sichtbar | < 400 | < 1'200 |
-| Dreiecke sichtbar | < 300'000 | < 1'500'000 |
-| Aktive NPCs mit voller Logik | 10 | 25 |
-| Texturgrösse (Standard) | 512 px | 1'024 px (Ausnahmen begründen) |
-| Arbeitsspeicher | < 2 GB | < 4 GB |
-| Ladezeit Spielstart | < 30 s (HDD) | < 15 s (SSD) |
+| Draw Calls sichtbar | < 1'500 | < 3'000 |
+| Dreiecke sichtbar | < 2'000'000 | < 5'000'000 |
+| Aktive NPCs mit voller Logik | 15 | 25 |
+| Texturgrösse (Standard) | 1'024 px | 2'048 px (Ausnahmen begründen) |
+| Arbeitsspeicher | < 6 GB | < 8 GB |
+| Ladezeit Spielstart | < 20 s (SSD) | < 15 s (SSD) |
 
 **Vorläufige Mindestanforderungen** (müssen durch Tests bestätigt werden): Windows 10/11 64-Bit,
-4-Thread-CPU (ca. 2015 oder neuer), 8 GB RAM, Grafik mit OpenGL 3.3 (z. B. Intel HD 620 oder besser),
-3 GB Speicherplatz. **Empfohlen:** 16 GB RAM, Grafikkarte der Klasse GTX 1050 / RX 560 oder besser.
+6-Kern-CPU (ca. 2018 oder neuer), 16 GB RAM, Vulkan-fähige Grafikkarte der Klasse GTX 1060 6 GB / RX 580,
+10 GB Speicherplatz auf SSD. **Empfohlen (Referenz-PC):** Grafikkarte der Klasse RTX 3060 / RX 6600 oder besser.
 
-**Profiling:** Godot-Profiler und Monitore in jeder Phase; ein **Referenz-Testgerät** (möglichst ein alter
-Laptop) wird ab Phase 2 jede zweite Woche getestet.
+**Profiling:** Godot-Profiler und Monitore in jeder Phase; ein **Referenz-PC der Mittelklasse** wird ab
+Phase 2 jede zweite Woche getestet, ein Gerät nahe der Mindestanforderung vor jedem Meilenstein.
 
 ### NPC-Optimierung
 - NPCs nahe bei Spielern: volle Logik (Navigation, Animation, Reaktionen).

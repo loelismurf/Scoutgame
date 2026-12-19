@@ -19,8 +19,8 @@ Vorlage für neue Einträge:
 
 ## E-001: Godot 4.x mit GDScript als Engine
 - Datum: 2026-12-19
-- Status: angenommen (bestätigt in E-009)
-- Kontext: Kostenlos, offen, schwache PCs, späteres Android, Multiplayer, manuell bearbeitbar.
+- Status: angenommen (bestätigt in E-009; Hardware-Ziel geändert durch E-013, die Engine-Wahl bleibt gültig)
+- Kontext: Kostenlos, offen, schwache PCs (überholt, siehe E-013), späteres Android, Multiplayer, manuell bearbeitbar.
 - Entscheidung: Godot 4.x (Standard-Version), GDScript. Konkrete Version wird zu Beginn von Phase 2 festgelegt.
 - Alternativen: Unity (Lizenzrisiko, Umsatzgrenzen), Unreal (zu schwer für schwache PCs, Binärformate).
 - Folgen: Open-World-Streaming wird selbst gebaut (Zonen). Siehe [Technik-Kapitel](../konzept/08-technik.md).
@@ -115,3 +115,36 @@ Vorlage für neue Einträge:
 - Status: vorgeschlagen
 - Entscheidung: Wertvolle Änderungen sofort als Journal-Buchung mit Transaktions-ID, regelmässiges Speichern
   alle 60 s, Versionsnummern gegen Konflikte. Details: [persistenz.md](persistenz.md).
+
+## E-013: Ziel-Hardware Mittelklasse-PC statt «schwache PCs zuerst»
+- Datum: 2026-12-19
+- Status: angenommen (Entscheid Projektinhaber)
+- Kontext: Das Spiel soll optisch in Richtung Valheim / Breath of the Wild gehen (siehe E-014). Die bisherige
+  Regel «schwache PCs zuerst» hätte Licht, Nebel, Vegetation und Texturen so stark begrenzt, dass dieser Look
+  nicht erreichbar ist.
+- Entscheidung: Ziel ist ein **Gaming-PC der Mittelklasse**. **Forward+ (Vulkan)** ist der einzige Renderer,
+  der Compatibility-Renderer (OpenGL) entfällt. Die Grafikprofile Niedrig–Ultra skalieren innerhalb von
+  Forward+. Effekte wie globale Beleuchtung (SDFGI) und volumetrischer Nebel dürfen zum Look gehören;
+  «Niedrig» muss gut spielbar und stimmig sein, aber nicht gleich schön wie «Ultra».
+- Alternativen: Weiterhin schwache PCs zuerst (Look stark begrenzt); zwei Renderer parallel pflegen
+  (doppelter Aufwand bei Shadern und Tests).
+- Folgen: Neue vorläufige Mindestanforderungen und Budgets im [Technik-Kapitel](../konzept/08-technik.md).
+  Der Referenz-PC ist ein Mittelklasse-PC. Performance-Budgets gelten weiterhin von Anfang an.
+  Ein Android-Port wird deutlich schwieriger und wäre nur als eigene, stark vereinfachte Fassung möglich;
+  er bleibt in Phase 5+ und wird dann neu bewertet.
+
+## E-014: Kunststil detailliert-stilisiert statt Low-Poly mit Farbpalette
+- Datum: 2026-12-19
+- Status: angenommen (Entscheid Projektinhaber)
+- Kontext: Gewünscht ist ein Look in Richtung Valheim / Breath of the Wild, auch wenn das Spiel deutlich weniger
+  Details hat. Ein realistischer Look (GTA, Cyberpunk) ist für ein kleines Team nicht erreichbar.
+- Entscheidung: Stilisierte Formen mit echten, gemalt wirkenden Texturen; Figuren mit Skelett und
+  Animationen (AnimationTree). Die Wirkung entsteht vor allem durch Licht, Atmosphäre (Nebel, Himmel,
+  Tageszeit), Vegetation im Wind und Farbkorrektur, nicht durch Detailmenge. Statt einer Farbpaletten-Textur
+  gibt es pro Bausatz einen gemeinsamen Texturatlas. Bevor die Welt gebaut wird, zeigt ein kleiner
+  Ausschnitt in Zielqualität (Stil-Test M4), ob der Look stimmt.
+- Alternativen: Low-Poly mit Farbpalette (schneller herzustellen, erreicht das Zielbild nicht);
+  realistischer Look (zu viel Inhaltsaufwand).
+- Folgen: Inhalte werden aufwendiger (Risiko 2 steigt). [Produktionsstandards](produktionsstandards.md)
+  Abschnitte 4–5 angepasst. Bausatz-Teile behalten Namen und Pivot, damit Platzhalter jederzeit durch
+  bessere Modelle ersetzt werden können. Die Dauer der Inhaltspakete wird nach dem Stil-Test neu geschätzt.

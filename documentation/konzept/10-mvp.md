@@ -32,7 +32,7 @@ Alles, was diese vier Punkte nicht direkt stützt, gehört **nicht** in die erst
 | **Kommunikation** | Freier Chat (Umgebung, Gruppe, Abteilung, Privatnachrichten eingeschränkt) mit Wort-/Datenfilter und Spam-Schutz, Schnellchat, Emotes |
 | **Sicherheit** | Zielgruppe ab 12, Altersgruppe statt Geburtsdatum, Melden mit Chat-Kontext, Blockieren, Stummschalten, Moderationswerkzeuge, Chatprotokoll 30 Tage, keine Personendaten |
 | **Charakter** | Editor mit Grundauswahl, ca. 40 Kleidungsstücke, Krawatte, Abzeichen am Hemd |
-| **Technik** | Grafikprofile Sehr niedrig–Ultra, Speichern mit Versionierung und Backups, Barrierefreiheits-Grundoptionen |
+| **Technik** | Grafikprofile Niedrig–Ultra (Forward+), Speichern mit Versionierung und Backups, Barrierefreiheits-Grundoptionen |
 | **Sprache** | Deutsch (Texte bereits über Übersetzungsdateien, damit weitere Sprachen später möglich sind) |
 
 ## 11.3 Bewusst NICHT im MVP
@@ -62,5 +62,5 @@ Alles, was diese vier Punkte nicht direkt stützt, gehört **nicht** in die erst
 - Mindestens **die Hälfte** der Tester spielt mehrmals gemeinsam mit anderen.
 - Solo-Tester bewerten die Geschichte als «vollständig» (nicht «man braucht andere»).
 - **Kein Datenverlust** während der Alpha.
-- 30 FPS auf dem Referenz-PC mit «Niedrig».
+- 60 FPS auf dem Referenz-PC (Mittelklasse) mit «Hoch», 30 FPS auf einem PC mit Mindestanforderung mit «Niedrig».
 - Keine Meldungen von Belästigung, die das System nicht abfangen konnte.
