@@ -14,7 +14,7 @@ Ziel: «Man bewegt sich flüssig durch ein kleines Gelände.»
 | `scripts/interaction/interactable.gd` | Macht ein Objekt «benutzbar» |
 | `scripts/interaction/interactor.gd` | Wählt das beste benutzbare Objekt in Reichweite |
 | `scripts/interaction/info_sign.gd`, `lantern.gd` | Zwei Beispielobjekte (Infotafel, Laterne) |
-| `scripts/ui/hud.gd` + `scenes/ui/hud.tscn` | Hinweis «[E] Tafel lesen», Meldungsfenster, Steuerungshilfe, FPS |
+| `scripts/ui/hud.gd` + `scenes/ui/hud.tscn` | Hinweis «[E] Tafel lesen», Meldungsfenster, Steuerungshilfe, FPS, Menüfenster (Esc = Pausenmenü) |
 | `autoload/events.gd` | Globale Signale (Meldungen, Fenster offen/zu, Dialog, Werkbank, Baumodus) |
 | `scenes/world/zones/test_area.tscn` | Testgelände 120 × 120 m |
 | `tests/smoke_test.gd` | Automatischer Rauchtest der ganzen Szene |
@@ -30,7 +30,7 @@ Ziel: «Man bewegt sich flüssig durch ein kleines Gelände.»
 | Benutzen | E | X / Quadrat | `interact` |
 | Kamera drehen | Maus | rechter Stick | `look_left`, `look_right`, `look_up`, `look_down` |
 | Zoom | Mausrad | Steuerkreuz hoch/runter | `camera_zoom_in`, `camera_zoom_out` |
-| Maus freigeben | Esc (Klick ins Fenster fängt sie wieder) | – | `release_mouse` |
+| Pausenmenü (gibt die Maus frei) | Esc | – | `release_mouse` |
 
 Tasten ändern: *Projekt → Projekteinstellungen → Eingabezuordnung*. Im Code werden nur die Aktionsnamen
 verwendet, nie feste Tasten (wichtig für spätere Touch-Steuerung, siehe Technik-Kapitel 9.8).

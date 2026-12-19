@@ -23,6 +23,12 @@ var _deplete_count: int = 0
 @onready var _interactable: Interactable = $Interactable
 
 
+## Farbe des schwebenden Textes «+2 Holz».
+const GAIN_TEXT_COLOR: Color = Color(1.0, 0.95, 0.6)
+
+var _tween: Tween = null
+
+
 func _ready() -> void:
 	assert(source != null, "GatherPoint %s: Keine GatherSourceData zugewiesen." % name)
 	_interactable.prompt_text = source.prompt_text
@@ -54,11 +60,24 @@ func _on_respawn_timer(deplete_number: int) -> void:
 
 func _on_interacted(user: Node3D) -> void:
 	var player := user as Player
-	if player != null:
-		Server.request_gather(player.player_id, self)
+	if player != null and Server.request_gather(player.player_id, self).ok:
+		var text: String = "+%d %s" % [source.amount, source.item.display_name]
+		FloatingText.spawn(self, global_position + Vector3.UP * 1.2, text, GAIN_TEXT_COLOR)
 
 
 func _set_available(value: bool) -> void:
 	_available = value
-	_visual.visible = value
 	_interactable.enabled = value
+	# Kleine Animation: leer → schrumpft weg, nachgewachsen → wächst mit leichtem Überschwingen.
+	if _tween != null:
+		_tween.kill()
+	_tween = create_tween()
+	if value:
+		_visual.visible = true
+		_visual.scale = Vector3.ONE * 0.01
+		_tween.tween_property(_visual, "scale", Vector3.ONE, 0.45) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	else:
+		_tween.tween_property(_visual, "scale", Vector3.ONE * 0.01, 0.25) \
+			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+		_tween.tween_callback(_visual.hide)

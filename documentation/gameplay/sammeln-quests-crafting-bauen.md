@@ -51,6 +51,11 @@ Netzwerk-Anfragen (RPC) – die Prüfungen bleiben gleich.
 | `scripts/ui/journal_panel.gd` | Tagebuch (J): laufende Quests mit erledigten Schritten, abgeschlossene Quests |
 | `scripts/quests/quest_markers.gd` | Markierungen in der Welt: «!» neue Quest, «▼» mit Entfernung über dem aktuellen Ziel |
 | `scripts/ui/safety_hints.gd` | Sicherheitshinweise beim ersten Feuer / ersten Schnitzen oder Sägen |
+| `scripts/ui/pause_menu_panel.gd` | Pausenmenü (Esc): Weiterspielen, Steuerungsübersicht, Beenden |
+| `scripts/ui/quest_banner.gd` | Banner «Aufgabe erledigt!» mit Belohnung |
+| `scripts/ui/world_effects.gd`, `floating_text.gd` | Effekte: Gebäude poppt auf, «+2 Holz» schwebt über dem Sammelpunkt |
+| `scripts/utils/input_names.gd` | Lesbare (deutsche) Tastennamen aus der Eingabebelegung |
+| `tests/integration/test_hud_feedback.gd` | Tests für Pausenmenü, Banner und Effekte |
 | `tests/unit/test_inventory.gd`, `test_quest_log.gd`, `test_game_data.gd` | Unit-Tests |
 | `tests/integration/test_quest_playthrough.gd` | Spielt alle drei Quests im echten Testgelände durch |
 | `tests/visual_tour.tscn` | Bildertour: speichert Bildschirmfotos aller Fenster (braucht Grafik) |
@@ -66,7 +71,7 @@ Netzwerk-Anfragen (RPC) – die Prüfungen bleiben gleich.
 | Gebäude drehen (15°) | R | rechte Schultertaste | `build_rotate` |
 | Gebäude platzieren | Linksklick | X / Quadrat | `build_confirm` |
 | Bauen abbrechen | Rechtsklick oder Esc | B / Kreis | `build_cancel` |
-| Fenster schliessen | Esc oder «Schliessen» | – | `release_mouse` |
+| Fenster schliessen / Pausenmenü | Esc oder «Schliessen» | – | `release_mouse` |
 
 Solange ein Fenster offen ist, steht die Figur still und die Maus ist frei (Signal `Events.menu_toggled`).
 Im Baumodus rückt die Kamera über die rechte Schulter, damit die Figur die Vorschau nicht verdeckt.
@@ -111,6 +116,17 @@ zwei verschiedene Zieltypen und höchstens ein Sammelziel.
   Sammelziele haben keine Markierung (die Beschreibung sagt, wo man suchen soll).
 - Form und Farbe unterscheiden sich, damit auch farbenblinde Spielerinnen und Spieler sie auseinanderhalten.
 - Einstellbar im Inspektor des Nodes `QuestMarkers` (`scenes/main/main.tscn`): `marker_height`, `show_distance_from`.
+
+### Rückmeldung (damit sich Sammeln und Bauen gut anfühlen)
+
+- Sammelpunkt: schrumpft beim Sammeln weg, wächst beim Nachwachsen mit leichtem Überschwingen;
+  darüber schwebt «+2 Holz» auf.
+- Gebäude: poppt beim Bauen von 30 % auf volle Grösse (`WorldEffects` in `scenes/main/main.tscn`:
+  `pop_duration`, `pop_start_scale`).
+- Quest abgeschlossen: Banner oben in der Mitte mit Titel und Belohnung (`QuestBanner` im HUD:
+  `visible_seconds`).
+- Das Pausenmenü (Esc) zeigt die Steuerung – aus der Eingabebelegung gelesen, stimmt also auch nach
+  einer Umbelegung. Die Welt läuft im Hintergrund weiter (wie später im Mehrspieler-Modus).
 
 ### Sicherheitshinweise
 

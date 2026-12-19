@@ -1,0 +1,95 @@
+# Tests für Pausenmenü, Quest-Banner und Anzeige-Effekte in der echten Hauptszene.
+extends GutTest
+
+const MAIN_SCENE: PackedScene = preload("res://scenes/main/main.tscn")
+
+var _main: Node
+var _hud: Hud
+var _player: Player
+
+
+func before_each() -> void:
+	Server.reset()
+	_main = MAIN_SCENE.instantiate()
+	add_child(_main)
+	_hud = _main.get_node("HUD")
+	_player = _main.get_node("Player")
+	await wait_physics_frames(3)
+
+
+func after_each() -> void:
+	remove_child(_main)
+	_main.free()
+	Server.reset()
+
+
+func _press(action: StringName) -> void:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = true
+	Input.parse_input_event(event)
+	await wait_process_frames(2)
+	var release := InputEventAction.new()
+	release.action = action
+	Input.parse_input_event(release)
+	await wait_process_frames(1)
+
+
+func test_escape_opens_and_closes_pause_menu() -> void:
+	await _press(&"release_mouse")
+	assert_true(_hud.get_open_panel() is PauseMenuPanel, "Esc öffnet das Pausenmenü")
+	await _press(&"release_mouse")
+	assert_null(_hud.get_open_panel(), "Esc schliesst es wieder")
+
+
+func test_escape_while_building_cancels_build() -> void:
+	var placer := _player.get_node("BuildPlacer") as BuildPlacer
+	placer.start(GameData.get_building("sitzbank"))
+	await _press(&"release_mouse")
+	assert_false(placer.is_active(), "Bauen abgebrochen")
+	assert_null(_hud.get_open_panel(), "kein Pausenmenü")
+
+
+func test_pause_menu_lists_controls() -> void:
+	var pause: PauseMenuPanel = _hud.get_node("%PauseMenuPanel")
+	pause.refresh()
+	var texts: PackedStringArray = []
+	for label: Node in pause.find_children("*", "Label", true, false):
+		texts.append((label as Label).text)
+	var all_text: String = " ".join(texts)
+	assert_string_contains(all_text, "Tagebuch")
+	assert_string_contains(all_text, "Tab / I")
+	assert_false(all_text.contains("?"), "jede Aktion hat eine Taste")
+
+
+func test_quest_banner_on_completion() -> void:
+	var banner: QuestBanner = _hud.get_node("%QuestBanner")
+	assert_false(banner.is_showing())
+	Server.quest_completed.emit(Server.LOCAL_PLAYER_ID, GameData.get_quest("side_feuerholz"))
+	await wait_seconds(0.5)
+	assert_true(banner.is_showing())
+
+
+func test_building_pops_to_full_size() -> void:
+	var zone: Node3D = _main.get_node("TestArea/BuildZone")
+	_player.global_position = zone.global_position + Vector3(0, 0.1, 3)
+	Server.get_state(Server.LOCAL_PLAYER_ID).inventory.add("holz", 6)
+	Server.get_state(Server.LOCAL_PLAYER_ID).inventory.add("bretter", 2)
+	await wait_physics_frames(2)
+	assert_true(Server.request_build(Server.LOCAL_PLAYER_ID, "sitzbank", zone.global_transform).ok)
+	var bench: Node3D = _main.get_node("TestArea/Buildings").get_child(0)
+	assert_lt(bench.scale.x, 0.9, "startet klein")
+	await wait_seconds(0.7)
+	assert_almost_eq(bench.scale.x, 1.0, 0.01, "endet in voller Grösse")
+
+
+func test_gather_point_shrinks_and_grows() -> void:
+	var point := _main.get_node("TestArea/GatherPoints/Totholz1") as GatherPoint
+	var visual: Node3D = point.get_node("Visual")
+	point.deplete()
+	await wait_seconds(0.4)
+	assert_false(visual.visible, "nach dem Sammeln weg")
+	point.respawn_now()
+	await wait_seconds(0.6)
+	assert_true(visual.visible)
+	assert_almost_eq(visual.scale.x, 1.0, 0.01, "wieder in voller Grösse")

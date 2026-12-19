@@ -26,6 +26,7 @@ extends CanvasLayer
 @onready var _crafting_panel: CraftingPanel = %CraftingPanel
 @onready var _build_menu_panel: BuildMenuPanel = %BuildMenuPanel
 @onready var _journal_panel: JournalPanel = %JournalPanel
+@onready var _pause_menu_panel: PauseMenuPanel = %PauseMenuPanel
 
 # Name der Taste für «Benutzen», z. B. «E». Wird aus der Eingabebelegung gelesen,
 # damit der Hinweis auch nach einer Umbelegung stimmt.
@@ -37,14 +38,14 @@ var _open_panel: MenuPanel = null
 func _ready() -> void:
 	_message_panel.hide()
 	_prompt_label.hide()
-	_interact_key_name = _find_key_name("interact")
+	_interact_key_name = InputNames.first_key("interact")
 	Events.message_requested.connect(_on_message_requested)
 	Events.dialog_requested.connect(_on_dialog_requested)
 	Events.crafting_requested.connect(_on_crafting_requested)
 	_message_timer.timeout.connect(_message_panel.hide)
 	_build_menu_panel.building_chosen.connect(_on_building_chosen)
 	for panel: MenuPanel in [_inventory_panel, _dialog_panel, _crafting_panel, _build_menu_panel,
-			_journal_panel]:
+			_journal_panel, _pause_menu_panel]:
 		panel.close_requested.connect(close_panel)
 
 
@@ -62,6 +63,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_toggle_panel(_build_menu_panel)
 	elif event.is_action_pressed("release_mouse") and _open_panel != null:
 		close_panel()
+	elif event.is_action_pressed("release_mouse") and not player.is_building():
+		# Im Baumodus bricht Esc das Bauen ab (BuildPlacer) – sonst öffnet es das Pausenmenü.
+		open_panel(_pause_menu_panel)
 	else:
 		return
 	get_viewport().set_input_as_handled()
@@ -133,12 +137,3 @@ func _on_building_chosen(building: BuildingData) -> void:
 	close_panel()
 	(player.get_node("BuildPlacer") as BuildPlacer).start(building)
 
-
-func _find_key_name(action: StringName) -> String:
-	for event: InputEvent in InputMap.action_get_events(action):
-		var key_event := event as InputEventKey
-		if key_event == null:
-			continue
-		# Belegt ist die physische Taste (gleiche Position auf QWERTZ, QWERTY, AZERTY).
-		return OS.get_keycode_string(key_event.physical_keycode)
-	return "?"

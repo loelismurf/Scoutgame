@@ -21,6 +21,8 @@ signal quests_changed(player_id: int)
 signal player_notified(player_id: int, text: String)
 ## Ein Spieler hat eine Quest abgeschlossen.
 signal quest_completed(player_id: int, quest: QuestData)
+## Ein Gebäude wurde in die Welt gesetzt (für Anzeige-Effekte; später auch für die Clients).
+signal building_spawned(instance: Node3D, building: BuildingData)
 
 # player_id → PlayerState
 var _states: Dictionary = {}
@@ -231,6 +233,7 @@ func _spawn_building(container: Node3D, building: BuildingData, placement: Trans
 	instance.set_meta(&"building_id", building.id)
 	container.add_child(instance)
 	instance.global_transform = placement
+	building_spawned.emit(instance, building)
 
 
 func _is_near(player_id: int, position: Vector3, max_distance: float) -> bool:

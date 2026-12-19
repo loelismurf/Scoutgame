@@ -1,0 +1,68 @@
+# Pausenmenü (Esc): Weiterspielen, Steuerungsübersicht, Spiel beenden.
+# Die Welt läuft im Hintergrund weiter – wie später im Mehrspieler-Modus, wo man nicht anhalten kann.
+class_name PauseMenuPanel
+extends MenuPanel
+
+## Zeilen der Steuerungsübersicht: Bezeichnung → Aktionen aus der Eingabebelegung.
+const CONTROLS: Array[Array] = [
+	["Gehen", [&"move_forward", &"move_left", &"move_back", &"move_right"]],
+	["Rennen", [&"sprint"]],
+	["Springen", [&"jump"]],
+	["Benutzen / sprechen", [&"interact"]],
+	["Rucksack", [&"toggle_inventory"]],
+	["Tagebuch", [&"toggle_journal"]],
+	["Baumenü", [&"toggle_build_menu"]],
+	["Gebäude drehen", [&"build_rotate"]],
+	["Gebäude platzieren", [&"build_confirm"]],
+	["Bauen abbrechen", [&"build_cancel"]],
+	["Kamera zoomen", [&"camera_zoom_in", &"camera_zoom_out"]],
+	["Menü / Fenster schliessen", [&"release_mouse"]],
+]
+
+
+func _ready() -> void:
+	super()
+	set_title("Pause")
+
+
+func refresh() -> void:
+	clear_content()
+	var resume := Button.new()
+	resume.text = "Weiterspielen"
+	resume.pressed.connect(close_requested.emit)
+	add_content(resume)
+
+	add_content(make_label("Steuerung (Maus und Tastatur, Gamepad geht auch)", 18))
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 24)
+	for row: Array in CONTROLS:
+		grid.add_child(_make_cell(row[0]))
+		grid.add_child(_make_cell(_describe_actions(row[1])))
+	add_content(grid)
+	add_content(make_label("Mit der Maus schaust du dich um. Das Spiel läuft im Hintergrund weiter.", 14))
+
+	var quit := Button.new()
+	quit.text = "Spiel beenden"
+	quit.pressed.connect(get_tree().quit)
+	add_content(quit)
+
+
+# Tabellenzelle ohne Zeilenumbruch (in einem Raster hätte ein Umbruch keine Breite zum Messen).
+func _make_cell(text: String) -> Label:
+	var label: Label = make_label(text, 15)
+	label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	return label
+
+
+func _describe_actions(actions: Array) -> String:
+	if actions.size() == 4:
+		# Gehen: nur die erste Taste jeder Richtung, z. B. «W A S D».
+		var keys: PackedStringArray = []
+		for action: StringName in actions:
+			keys.append(InputNames.first_key(action))
+		return " ".join(keys)
+	var parts: PackedStringArray = []
+	for action: StringName in actions:
+		parts.append(InputNames.describe(action))
+	return " / ".join(parts)

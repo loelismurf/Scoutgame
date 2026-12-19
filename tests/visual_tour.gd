@@ -74,6 +74,14 @@ func _run() -> void:
 	(_player.get_node("BuildPlacer") as BuildPlacer).start(GameData.get_building("feuerstelle"))
 	await _save("07_bauvorschau")
 
+	(_player.get_node("BuildPlacer") as BuildPlacer).cancel()
+	(_hud.get_node("%QuestBanner") as QuestBanner).show_quest(GameData.get_quest("side_feuerholz"))
+	await _save("11_quest_banner")
+
+	_hud.open_panel(_main.get_node("HUD/Root/Menus/PauseMenuPanel"))
+	await _save("12_pausenmenue")
+	_hud.close_panel()
+
 	print("Bilder gespeichert in: ", ProjectSettings.globalize_path(_out_dir))
 	get_tree().quit()
 

@@ -63,7 +63,8 @@ Legende: `[x]` erledigt · `[ ]` offen · `[~]` teilweise / vorläufig erledigt 
       [Beobachtungsbogen](documentation/spieltests/vorlage.md), Spieltest-Modus `-- --spieltest`
       (Protokoll mit Zeitstempeln, «!!» nach 2 Min. ohne Ereignis, F9 füllt Sammelpunkte nach)
 - [x] Vor dem Test verbessert: Quest-Markierungen («!» / «▼» mit Entfernung), Tagebuch-Fenster (J),
-      Sicherheitshinweise bei Feuer und Werkzeug (Konzept 6)
+      Sicherheitshinweise bei Feuer und Werkzeug (Konzept 6), Pausenmenü mit Steuerung (Esc),
+      Rückmeldung beim Sammeln/Bauen, Banner beim Quest-Abschluss
 - [ ] Test mit 5 Personen durchführen, Protokoll in `documentation/spieltests/`
 - [ ] Wichtigste Probleme beheben
 - **Fertig, wenn:** 3 von 5 wollen weiterspielen, niemand > 2 Min. ratlos
@@ -145,3 +146,4 @@ Legende: `[x]` erledigt · `[ ]` offen · `[~]` teilweise / vorläufig erledigt 
 | 2026-12-19 | Block A Wochen 2–4: Server-Anfragen, Sammeln, Rucksack-UI, Quests/NPC/Dialog, Werkbank, Bauen | GUT 41/41 (inkl. Durchspiel-Test), Rauchtest 11/11 |
 | 2026-12-19 | Spielspass-Test 1 vorbereitet: Ablauf, Bogen, Spieltest-Modus | GUT 45/45, Rauchtest 11/11 |
 | 2026-12-19 | Quest-Markierungen, Tagebuch, Sicherheitshinweise | GUT 46/46, Rauchtest 11/11 |
+| 2026-12-19 | Pausenmenü, Sammel-/Bau-Effekte, Quest-Banner | GUT 52/52, Rauchtest 11/11 |
