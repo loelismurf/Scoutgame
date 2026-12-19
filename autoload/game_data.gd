@@ -1,0 +1,126 @@
+# Lädt beim Start alle Spielinhalte aus data/ und bietet Zugriff per ID (siehe Technik-Kapitel 9.4).
+#
+# Beispiel: GameData.get_item("holz") → die ItemData aus data/items/holz.tres
+#
+# Neue Inhalte brauchen keinen Code: Datei in den passenden Ordner legen, fertig.
+# Doppelte IDs werden beim Start als Fehler gemeldet (und von tests/unit/test_game_data.gd geprüft).
+extends Node
+
+const ITEMS_DIR: String = "res://data/items/"
+const RECIPES_DIR: String = "res://data/recipes/"
+const BUILDINGS_DIR: String = "res://data/buildings/"
+const NPCS_DIR: String = "res://data/npcs/"
+const QUESTS_DIR: String = "res://data/quests/"
+const GATHERING_DIR: String = "res://data/gathering/"
+const RULES_PATH: String = "res://data/balancing/rules.tres"
+
+## Allgemeine Regeln (Rucksackgrösse, Reichweiten).
+var rules: GameRules
+
+# Je ein Wörterbuch ID → Ressource.
+var _items: Dictionary = {}
+var _recipes: Dictionary = {}
+var _buildings: Dictionary = {}
+var _npcs: Dictionary = {}
+var _quests: Dictionary = {}
+var _gather_sources: Dictionary = {}
+
+
+func _ready() -> void:
+	reload()
+
+
+## Liest alle Dateien neu ein (wird beim Start automatisch aufgerufen).
+func reload() -> void:
+	rules = load(RULES_PATH) as GameRules
+	_items = _load_by_id(ITEMS_DIR)
+	_recipes = _load_by_id(RECIPES_DIR)
+	_buildings = _load_by_id(BUILDINGS_DIR)
+	_npcs = _load_by_id(NPCS_DIR)
+	_quests = _load_by_id(QUESTS_DIR)
+	_gather_sources = _load_by_id(GATHERING_DIR)
+
+
+func get_item(id: String) -> ItemData:
+	return _items.get(id) as ItemData
+
+
+func get_recipe(id: String) -> RecipeData:
+	return _recipes.get(id) as RecipeData
+
+
+func get_building(id: String) -> BuildingData:
+	return _buildings.get(id) as BuildingData
+
+
+func get_npc(id: String) -> NpcData:
+	return _npcs.get(id) as NpcData
+
+
+func get_quest(id: String) -> QuestData:
+	return _quests.get(id) as QuestData
+
+
+func get_all_items() -> Array:
+	return _items.values()
+
+
+func get_all_recipes() -> Array:
+	return _recipes.values()
+
+
+func get_all_buildings() -> Array:
+	return _buildings.values()
+
+
+func get_all_npcs() -> Array:
+	return _npcs.values()
+
+
+func get_all_quests() -> Array:
+	return _quests.values()
+
+
+func get_all_gather_sources() -> Array:
+	return _gather_sources.values()
+
+
+## Alle Rezepte, die man an dieser Station herstellen kann (sortiert nach Name).
+func get_recipes_for_station(station_id: String) -> Array[RecipeData]:
+	var result: Array[RecipeData] = []
+	for recipe: RecipeData in _recipes.values():
+		if recipe.station_id == station_id:
+			result.append(recipe)
+	result.sort_custom(func(a: RecipeData, b: RecipeData) -> bool: return a.display_name < b.display_name)
+	return result
+
+
+## Alle Ressourcen-Dateien eines Ordners (inkl. Unterordner) laden, nach «id» sortiert ablegen.
+func _load_by_id(dir_path: String) -> Dictionary:
+	var by_id: Dictionary = {}
+	for path: String in list_resource_files(dir_path):
+		var resource: Resource = load(path)
+		var id: String = resource.get("id") if resource != null else ""
+		if id.is_empty():
+			push_error("GameData: %s hat keine id." % path)
+		elif by_id.has(id):
+			push_error("GameData: Doppelte id «%s» in %s." % [id, path])
+		else:
+			by_id[id] = resource
+	return by_id
+
+
+## Pfade aller .tres-Dateien eines Ordners, rekursiv. Öffentlich, damit Tests sie nutzen können.
+static func list_resource_files(dir_path: String) -> Array[String]:
+	var files: Array[String] = []
+	var dir := DirAccess.open(dir_path)
+	if dir == null:
+		return files
+	for sub_dir: String in dir.get_directories():
+		files.append_array(list_resource_files(dir_path.path_join(sub_dir)))
+	for file_name: String in dir.get_files():
+		# Im exportierten Spiel heissen die Dateien «xyz.tres.remap» – das Suffix abschneiden.
+		var clean_name: String = file_name.trim_suffix(".remap")
+		if clean_name.ends_with(".tres"):
+			files.append(dir_path.path_join(clean_name))
+	return files

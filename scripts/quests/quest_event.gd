@@ -1,0 +1,24 @@
+# Ein Ereignis, auf das Quest-Ziele reagieren können, z. B. «Spieler hat mit Rüegg gesprochen».
+# Erzeugt vom Server (scripts/multiplayer/server.gd), ausgewertet von QuestLog und den Zieltypen.
+class_name QuestEvent
+extends RefCounted
+
+const INVENTORY_CHANGED: StringName = &"inventory_changed"
+const NPC_TALKED: StringName = &"npc_talked"
+const LOCATION_REACHED: StringName = &"location_reached"
+const OBJECT_INTERACTED: StringName = &"object_interacted"
+const ITEM_CRAFTED: StringName = &"item_crafted"
+const BUILDING_BUILT: StringName = &"building_built"
+
+## Art des Ereignisses (eine der Konstanten oben).
+var type: StringName
+## Worum es geht: NPC-ID, Orts-ID, Gegenstands-ID …
+var target_id: String
+## Menge, z. B. Anzahl hergestellter Gegenstände.
+var amount: int
+
+
+func _init(event_type: StringName, event_target_id: String = "", event_amount: int = 1) -> void:
+	type = event_type
+	target_id = event_target_id
+	amount = event_amount

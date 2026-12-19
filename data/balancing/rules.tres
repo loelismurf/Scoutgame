@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GameRules" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/game_rules.gd" id="1_rules"]
+
+[resource]
+script = ExtResource("1_rules")
+backpack_slots = 30
+max_use_distance = 3.5
+max_station_distance = 3.5
+max_build_distance = 10.0

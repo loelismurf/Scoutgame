@@ -1,0 +1,35 @@
+# Grundform aller Quest-Ziele. Jeder Zieltyp ist eine eigene Datei in scripts/quests/objectives/
+# und überschreibt nur, was er braucht.
+#
+# Wichtig: Ein Ziel ist reine DATEN (es steckt in der Quest-Datei, die alle Spieler teilen).
+# Der Fortschritt eines Spielers steht deshalb NICHT hier, sondern im QuestLog des Spielers und wird
+# als Zahl («progress») hineingereicht.
+class_name QuestObjective
+extends Resource
+
+## Text im Quest-Tracker, z. B. «Sammle Totholz im Wäldchen».
+@export var description: String = ""
+
+
+## Wie viel Fortschritt nötig ist (meist 1, bei «Sammle 5 Holz» 5).
+func get_required_amount() -> int:
+	return 1
+
+
+## Berechnet den neuen Fortschritt nach einem Ereignis. Standard: nichts ändert sich.
+func update_progress(progress: int, _event: QuestEvent, _inventory: Inventory) -> int:
+	return progress
+
+
+## Wird einmal aufgerufen, wenn das Ziel erfüllt ist (z. B. Gegenstände abgeben).
+func on_completed(_inventory: Inventory) -> void:
+	pass
+
+
+## Kurzname des Zieltyps (für die Datenprüfung «mindestens zwei verschiedene Zieltypen»).
+func get_type_name() -> String:
+	return "base"
+
+
+func is_complete(progress: int) -> bool:
+	return progress >= get_required_amount()

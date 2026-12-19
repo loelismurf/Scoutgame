@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/item_data.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+id = "seil"
+display_name = "Seil"
+description = "Starkes Seil – unverzichtbar für Knoten, Zelte und Bauten."
+color = Color(0.85, 0.75, 0.5, 1)
+category = "material"

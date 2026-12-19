@@ -3,7 +3,7 @@
 Arbeitsliste zum [Entwicklungsplan](documentation/konzept/09-entwicklungsplan.md). Nach jedem erledigten
 Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar, wo es weitergeht.
 
-**Nächster offener Punkt:** Block A, Woche 2 → `ItemData`-Ressourcenklasse
+**Nächster offener Punkt:** Block A, Woche 2 → Server-Anfragen + Sammelpunkte
 
 Legende: `[x]` erledigt · `[ ]` offen · `[~]` teilweise / vorläufig erledigt (Bemerkung dahinter)
 
@@ -30,12 +30,13 @@ Legende: `[x]` erledigt · `[ ]` offen · `[~]` teilweise / vorläufig erledigt 
 - [x] Beispielobjekte: Infotafel (Meldung im HUD), Laterne (an/aus)
 - [x] GUT 9.7.1 als Test-Framework eingebunden, Lizenz eingetragen, erste Tests (13/13): Interaktion,
       Datenprüfung `data/balancing/`
-- [ ] `ItemData`-Ressourcenklasse + erste Gegenstände in `data/items/` (Holz, Stein, Seil …)
-- [ ] `GameData`-Autoload: lädt alle Ressourcen aus `data/`, Zugriff per ID
-- [ ] Inventar-Logik nach Anfrage-Muster (`request_add`, `request_remove` → prüfen → Ergebnis), mit Tests
+- [x] `ItemData`-Ressourcenklasse + 9 Gegenstände in `data/items/` (Holz, Brett, Stein, Fasern, Seil …)
+- [x] `GameData`-Autoload: lädt alle Ressourcen aus `data/`, Zugriff per ID
+- [x] Inventar-Logik (`Inventory`, ganz-oder-gar-nicht), 12 Tests
+- [ ] Server-Anfragen (`Server`-Autoload): Sammeln, Sprechen, Herstellen, Bauen → prüfen → Ergebnis
 - [ ] Sammelpunkte in der Welt (Holzstapel, Steine), nachwachsend
 - [ ] Einfache Rucksack-UI (Taste öffnen/schliessen, Gegenstände mit Anzahl)
-- [ ] Datenprüfung: eindeutige IDs in `data/` (Test)
+- [x] Datenprüfung: eindeutige IDs, Dateiname = ID (`test_game_data.gd`)
 - **Fertig, wenn:** Holz sammeln und im Rucksack sehen
 
 #### Woche 3: Quests, NPC, Dialog
