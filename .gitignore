@@ -1,3 +1,37 @@
+### Godot 4
+# Import-Cache und Editor-Daten (werden beim Öffnen automatisch neu erzeugt)
+.godot/
+.import/
+# Exportierte Builds gehören nicht ins Repository
+/export/
+/builds/
+*.pck
+*.exe
+*.apk
+*.aab
+# Lokale Export-Einstellungen enthalten u. U. Pfade/Passwörter (z. B. Android-Keystore)
+export_credentials.cfg
+*.keystore
+# Mono/C# (nicht verwendet, aber zur Sicherheit)
+.mono/
+data_*/
+mono_crash.*.json
+
+### Lokale Server- und Testdaten
+/server_data/
+/local_saves/
+
+### Editor / IDE
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+*.swp
+*.tmp
+
+### Blender-Backups (die .blend-Dateien selbst werden versioniert)
+*.blend1
+*.blend2
+
 ### Windows
 # Windows thumbnail cache files
 Thumbs.db

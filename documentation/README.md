@@ -1,0 +1,40 @@
+# Dokumentation – Übersicht
+
+Alle Dokumente sind auf Deutsch geschrieben. Technische Begriffe und Code-Bezeichnungen bleiben Englisch.
+
+## Gesamtkonzept (Phase 1)
+
+Das Gesamtkonzept ist in Kapitel aufgeteilt, damit einzelne Teile unabhängig bearbeitet werden können.
+Die Reihenfolge entspricht dem ursprünglichen Auftrag.
+
+| Nr. | Kapitel | Datei |
+|---|---|---|
+| 0 | Kurzfassung und wichtigste Designentscheidungen | [konzept/00-kurzfassung.md](konzept/00-kurzfassung.md) |
+| 1–2 | Spielnamen und Spielerlebnis | [konzept/01-name-und-spielerlebnis.md](konzept/01-name-und-spielerlebnis.md) |
+| 3 | Geschichte und Setting der Spielwelt | [konzept/02-welt-und-geschichte.md](konzept/02-welt-und-geschichte.md) |
+| 4 | Übersicht aller Spielsysteme | [konzept/03-spielsysteme.md](konzept/03-spielsysteme.md) |
+| 5 | Vereins- und Abteilungssystem (inkl. Lager) | [konzept/04-vereinssystem.md](konzept/04-vereinssystem.md) |
+| 6 | Quest-System mit Beispielen | [konzept/05-quest-system.md](konzept/05-quest-system.md) |
+| 7 | Balancing Solo und Multiplayer | [konzept/06-balancing.md](konzept/06-balancing.md) |
+| 8 | Belohnungen, Fortschritt, Ressourcen | [konzept/07-belohnung-fortschritt-ressourcen.md](konzept/07-belohnung-fortschritt-ressourcen.md) |
+| 9 | Technische Empfehlung und Engine | [konzept/08-technik.md](konzept/08-technik.md) |
+| 10 | Entwicklungsplan bis zur PC-Alpha | [konzept/09-entwicklungsplan.md](konzept/09-entwicklungsplan.md) |
+| 11 | Umfang der ersten Version (MVP) | [konzept/10-mvp.md](konzept/10-mvp.md) |
+| 12 | Risiken und Lösungen | [konzept/11-risiken.md](konzept/11-risiken.md) |
+
+## Weitere Ordner
+
+| Ordner | Inhalt | Ab Phase |
+|---|---|---|
+| `architecture/` | Technische Architektur, [Entscheidungslog](architecture/entscheidungen.md), [eCamp-Integration](architecture/ecamp-integration.md) | 1 |
+| `tutorials/` | Anleitungen, z. B. [Git-Grundlagen](tutorials/git-grundlagen.md); später: neue Quest/NPC/Gegenstand/Gebäude erstellen | 1 |
+| `gameplay/` | Detaillierte Beschreibungen umgesetzter Spielsysteme | 2 |
+| `multiplayer/` | Netzwerkarchitektur, lokales Testen, Server betreiben | 2 |
+| `uebergaben/` | Technische Übergabe am Ende jeder Phase | 2 |
+
+## Regeln für die Dokumentation
+
+1. Wer ein Spielsystem ändert, aktualisiert die zugehörige Dokumentation im **gleichen Commit**.
+2. Wichtige technische Entscheidungen kommen ins [Entscheidungslog](architecture/entscheidungen.md).
+3. Konzeptkapitel sind lebende Dokumente: Wird im Test etwas anders entschieden, wird das Kapitel angepasst
+   (nicht nur der Code).
