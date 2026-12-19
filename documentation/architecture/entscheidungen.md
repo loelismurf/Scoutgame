@@ -94,3 +94,24 @@ Vorlage für neue Einträge:
 - Entscheidung: Weiterhin Godot, weil Szenen/Ressourcen als Text vorliegen (ideal für Vibe Coding und Git),
   Tests und Server ohne Editor laufen und das Projekt leicht bleibt. Begründung im
   [Technik-Kapitel](../konzept/08-technik.md).
+
+## E-010: Entwicklungsreihenfolge A–E und neu berechneter Zeitplan
+- Datum: 2026-12-19
+- Status: angenommen (nach externem Review)
+- Kontext: Das Review fand Widersprüche zwischen Phasendauern und Detailplänen.
+- Entscheidung: Arbeitsblöcke A Spielspass → B Technik → C Pfadi-Identität → D Gemeinschaft →
+  E eCamp-Lagerplanung. Zeitplan aus der Summe der Arbeitspakete: 55 Wochen ≈ 13 Monate bis zur Alpha.
+  Spielspass-Tests nach A und D, Lager-Durchstich vor E.
+- Folgen: Spiellogik schon in Block A nach dem Anfrage-Muster schreiben, damit Block B kein Umbau wird.
+
+## E-011: Obergrenze für Sozialboni
+- Datum: 2026-12-19
+- Status: angenommen
+- Entscheidung: Teamwork- und Mentoring-Bonus werden addiert und auf +25 % begrenzt; Mentoring +10 %
+  statt +25 %. Entdeckerbonus gilt für alle gleich und zählt nicht dazu.
+
+## E-012: Journal-basierte Persistenz
+- Datum: 2026-12-19
+- Status: vorgeschlagen
+- Entscheidung: Wertvolle Änderungen sofort als Journal-Buchung mit Transaktions-ID, regelmässiges Speichern
+  alle 60 s, Versionsnummern gegen Konflikte. Details: [persistenz.md](persistenz.md).

@@ -121,11 +121,26 @@ Pädagogisch wertvoll, für Pfadis wiedererkennbar und für Nicht-Pfadis überra
 - **Protokoll:** Alle Lager-Entnahmen, Rollenänderungen und Entfernungen sind für alle Mitglieder sichtbar.
 - **Inaktive Leitung:** Ist die Abteilungsleitung 30 Tage nicht online, können die übrigen Leitungsrollen
   eine neue Leitung wählen. Das ist **keine Strafe**: Die Person verliert nichts Persönliches und kann
-  zurückkehren.
+  zurückkehren. Weitere Fälle stehen in den Regeln für inaktive oder kleine Abteilungen (unten).
 - **Abstimmungen:** Einfache Ja/Nein- oder Auswahl-Abstimmungen mit Frist (z. B. 3 Tage). Wer nicht
   abstimmt, wird nicht gezählt – so blockieren Inaktive nichts.
 - **Anerkennung statt Rang:** Die Leitung hat keine spielerischen Boni. Anerkennung entsteht über
   sichtbare Beiträge (Dankeskarten, Projekt-Ehrentafeln).
+
+### Regeln für inaktive oder kleine Abteilungen
+
+«Aktiv» heisst: in den letzten 30 Tagen mindestens einmal eingeloggt. Alle Fristen stehen in
+`data/balancing/guilds.tres`.
+
+| Situation | Regel |
+|---|---|
+| **Abteilungsleitung 30 Tage inaktiv** | Die aktiven Stufen- und Gruppenleitungen wählen eine neue Abteilungsleitung (Abstimmung, 3 Tage). Die bisherige Leitung wird normales Mitglied und kann jederzeit wieder gewählt werden |
+| **Alle Leitenden 30 Tage inaktiv** | Jedes aktive Mitglied, das seit mind. 14 Tagen dabei ist, kann eine Leitungswahl starten. Alle aktiven Mitglieder stimmen ab; bei Gleichstand entscheidet die längere Mitgliedschaft |
+| **Nur noch ein aktives Mitglied** | Es wird nach 30 Tagen Inaktivität der anderen automatisch Abteilungsleitung. Das Vier-Augen-Prinzip wird ersetzt durch eine **Wartefrist von 24 Stunden** mit erneuter Bestätigung (Abriss, grosse Ausgaben). Auflösen ist erst möglich, wenn die anderen Mitglieder 90 Tage inaktiv sind |
+| **Gründerin/Gründer verschwindet dauerhaft** | Die Gründung gibt nach der Gründung **keine Sonderrechte**. Es gelten die normalen Regeln für inaktive Leitungen. Der Name bleibt in der Chronik als «Gründer/in» erhalten |
+| **Alle Mitglieder 90 Tage inaktiv** | Die Abteilung wird **ruhend**: Sie verschwindet aus dem Verzeichnis, nimmt keine neuen Mitglieder auf, Gebäude und Material bleiben vollständig erhalten. Sobald sich ein Mitglied einloggt, ist sie wieder aktiv. **Nichts wird gelöscht** |
+| **Zwei Mitglieder beantragen gleichzeitig eine Änderung** | Der Server verarbeitet nacheinander; die zweite Anfrage wird abgelehnt, wenn sich die Abteilung inzwischen geändert hat (Versionsnummer, siehe [Persistenzmodell](../architecture/persistenz.md#6-konflikte-bei-gleichzeitigen-änderungen)). Pro Thema gibt es nur eine offene Abstimmung |
+| **Gesperrtes Konto in einer Leitungsrolle** | Rolle wird sofort entzogen; es gelten die Regeln für eine inaktive Leitung |
 
 ## 5.6 Vereinsleben und Aktivitäten
 

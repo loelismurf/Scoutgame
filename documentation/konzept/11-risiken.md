@@ -20,7 +20,7 @@ Bewertung: **W** = Wahrscheinlichkeit, **A** = Auswirkung (hoch / mittel / niedr
 
 | # | Risiko | W | A | Lösung |
 |---|---|---|---|---|
-| 10 | **Multiplayer spät eingebaut** → alles muss umgeschrieben werden | hoch (wenn ignoriert) | hoch | Netzwerk-Spike in Woche 4 des Prototyps; von Anfang an «Anfrage → Server prüft»; Solo = lokaler Server |
+| 10 | **Multiplayer spät eingebaut** → alles muss umgeschrieben werden | hoch (wenn ignoriert) | hoch | Netzwerk in Block B (Woche 6–8), aber schon in Block A alle Logik nach dem Muster «Anfrage → Server prüft»; Solo = lokaler Server |
 | 11 | **Open World in Godot** ohne fertiges Streaming | mittel | mittel | Mittelgrosse Welt, eigene einfache Zonen-Ladelogik, MultiMesh für Vegetation, früher Stil- und Performancetest (Meilenstein M4) |
 | 12 | **Schlechte Performance auf schwachen PCs** | mittel | hoch | Budgets ab Woche 1, Referenz-PC alle zwei Wochen, Compatibility-Renderer als Basis, kein Effekt «notwendig» für den Look |
 | 13 | **Spielstände gehen kaputt** nach Updates | mittel | hoch | `save_version` + Migrationsfunktionen, IDs statt Namen, atomares Schreiben, tägliche Backups, Tests mit alten Spielständen |
@@ -56,7 +56,7 @@ Bewertung: **W** = Wahrscheinlichkeit, **A** = Auswirkung (hoch / mittel / niedr
 
 ## 12.5 Die drei wichtigsten Gegenmassnahmen
 
-1. **Klein anfangen und früh spielen lassen.** Der Prototyp muss nach 3 Monaten von anderen Menschen
+1. **Klein anfangen und früh spielen lassen.** Der erste Spielspass-Test findet nach 5 Wochen statt; der Prototyp muss nach ca. 2 Monaten von anderen Menschen
    gespielt werden können.
 2. **Multiplayer und Sicherheit von Anfang an mitdenken** – beides lässt sich nicht nachträglich «einbauen».
 3. **Inhalte billig machen:** Stil, Bausätze und Datendateien so wählen, dass eine neue Quest in einer Stunde

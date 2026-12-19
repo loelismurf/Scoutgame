@@ -26,7 +26,8 @@ Die Reihenfolge entspricht dem ursprünglichen Auftrag.
 
 | Ordner | Inhalt | Ab Phase |
 |---|---|---|
-| `architecture/` | Technische Architektur, [Entscheidungslog](architecture/entscheidungen.md), [eCamp-Integration](architecture/ecamp-integration.md) | 1 |
+| `architecture/` | [Entscheidungslog](architecture/entscheidungen.md), [eCamp-Integration](architecture/ecamp-integration.md), [Persistenzmodell](architecture/persistenz.md), [Produktionsstandards](architecture/produktionsstandards.md) | 1 |
+| `spieltests/` | Protokolle der Spielspass-Tests | 2 |
 | `tutorials/` | Anleitungen, z. B. [Git-Grundlagen](tutorials/git-grundlagen.md); später: neue Quest/NPC/Gegenstand/Gebäude erstellen | 1 |
 | `gameplay/` | Detaillierte Beschreibungen umgesetzter Spielsysteme | 2 |
 | `multiplayer/` | Netzwerkarchitektur, lokales Testen, Server betreiben | 2 |

@@ -28,7 +28,10 @@
 | 12 | **Godot statt Unity**, obwohl Unity-Kosten kein Hindernis wären | Szenen und Daten als Text → ideal für Vibe Coding und Git | **bestätigt** | [9](08-technik.md) |
 | 13 | **Solo-Spiel = lokaler Server** mit derselben Spiellogik | Multiplayer nicht nachträglich anflanschen | vorgeschlagen | [9](08-technik.md) |
 | 14 | **Mittelgrosse Zonen-Welt** (MVP ca. 2 × 2 km) | Machbar in Godot, gut auf schwachen PCs | vorgeschlagen | [9](08-technik.md) |
-| 15 | **Low-Poly mit Farbpaletten-Textur** als Kunststil | Schön, schnell herstellbar, sehr performant | vorgeschlagen | [9](08-technik.md) |
+| 15 | **Low-Poly mit Farbpaletten-Textur** als Kunststil, verbindliche [Produktionsstandards](../architecture/produktionsstandards.md) | Schön, schnell herstellbar, sehr performant, einheitlich für Mensch und KI | vorgeschlagen | [9](08-technik.md) |
+| 16 | **Journal-basierte Persistenz** mit IDs, Besitzrechten und Transaktionen | Kein Verlust von Gegenständen bei Abstürzen, Bauprojekte rekonstruierbar | vorgeschlagen | [Persistenzmodell](../architecture/persistenz.md) |
+| 17 | **Spielspass-Tests** mit 5 fremden Personen nach Block A und D | Spass lässt sich nicht im Konzept beweisen | vorgeschlagen | [10](09-entwicklungsplan.md) |
+| 18 | **Lager-Durchstich** mit lokaler Vorlage, bevor eCamp angebunden wird | Ein Lager muss funktionieren, bevor die Planung ausgebaut wird | vorgeschlagen | [10](09-entwicklungsplan.md) |
 
 ## Kernzahlen
 
@@ -39,7 +42,9 @@
 | Fähigkeiten | 10, je Stufe 1–10, alle auf 10 nach ca. 100 Std. |
 | Grösste persönliche Baute | ≤ 2,5 Std. Aufwand solo |
 | Welt-Instanz | 8–12 Spieler (Startwert) |
-| Weg zur Alpha | ca. 9–12 Monate bei 10–15 Std./Woche mit Vibe Coding |
+| Weg zur Alpha | 55 Arbeitswochen à 10–15 Std. mit Vibe Coding ≈ 13 Monate, mit Puffer 13–15 Monate |
+| Reihenfolge | A Spielspass → B Technik → C Pfadi-Identität → D Gemeinschaft → E eCamp-Lagerplanung |
+| Boni | Sozialboni (Team + Mentoring) addiert, höchstens +25 % |
 
 ## Entscheidungen und offene Punkte
 

@@ -1,0 +1,107 @@
+# Persistenzmodell: IDs, Besitz, Transaktionen, Abstürze, Konflikte
+
+Ergänzt [Kapitel 9.7 des Technik-Kapitels](../konzept/08-technik.md). Gilt für Solo (lokaler Server) und
+Multiplayer gleich. Umsetzung ab Block B (Phase 2), Woche 8.
+
+## 1. Grundprinzip
+
+- **Nur der Server schreibt.** Clients senden Anfragen, der Server entscheidet, ändert und speichert.
+- **Ein Ablauf zur Zeit:** Der Server verarbeitet Spielanfragen nacheinander im Hauptthread von Godot.
+  Zwei Anfragen können sich deshalb nie «gleichzeitig» im Speicher überschreiben. Konflikte entstehen nur
+  zwischen *veralteten Annahmen* eines Clients und dem aktuellen Stand (siehe Abschnitt 6).
+- **Wichtiges sofort, Unwichtiges regelmässig:** Wertvolle Änderungen (Tausch, Kauf, Bau-Beitrag,
+  Abteilungsänderungen) werden sofort ins **Journal** geschrieben. Positionen und Energie nur beim
+  regelmässigen Speichern (alle 60 s).
+
+## 2. IDs
+
+| Art | Format | Beispiel | Regel |
+|---|---|---|---|
+| **Inhalts-ID** (Gegenstandsart, Quest, Rezept, NPC) | Text, Kleinbuchstaben | `holz`, `side_einkauf_imhof` | Steht in `data/`, wird nie umbenannt. Entfernte Inhalte bleiben als «veraltet» markiert, damit alte Spielstände laden |
+| **Spieler-ID** | UUID v4 | `7f3c…` | Vom Server beim ersten Login erzeugt, nie wiederverwendet |
+| **Objekt-ID** (gebaute Objekte, Baustellen, einzigartige Gegenstände) | UUID v4 | | Vom Server erzeugt, nie vom Client |
+| **Abteilungs-ID**, **Kleingruppen-ID** | UUID v4 | | Name ist änderbar, ID nicht |
+| **Transaktions-ID** | UUID v4 | | Jede Journal-Buchung hat eine; verhindert doppelte Ausführung |
+
+Stapelbare Materialien (Holz, Seil) haben **keine** eigene Objekt-ID – sie sind Zahlen im Inventar
+(`{"holz": 42}`). Nur einzigartige Dinge (ein selbst bemalter Wimpel) bekommen eine Objekt-ID.
+
+## 3. Besitz und Zugriffsrechte
+
+Jedes gespeicherte Objekt hat ein Feld `owner` und eine Rechte-Einstellung:
+
+| Besitzer-Art | Wer darf ändern | Beispiele |
+|---|---|---|
+| `player:<id>` | Besitzer; andere nur nach Freigabe (niemand / Gruppe / Abteilung / alle) | Hütte, Truhe, Rucksack |
+| `department:<id>` | Nach Rollenrechten der Abteilung (siehe Vereinssystem 5.5) | Abteilungsheim, Materiallager, Lagerbauten |
+| `world` | Nur Server (Gemeinschaftsprojekte, Story-Zustand der Welt) | Hängebrücke, Dorfbrunnen |
+
+Die Rechteprüfung liegt an **einer** Stelle im Code (`scripts/save/permissions.gd`), damit jede Anfrage
+gleich geprüft wird.
+
+## 4. Transaktionen (Tausch, Kauf, Spende)
+
+Beispiel **Tausch zwischen zwei Spielern:**
+
+1. A schlägt vor, B ändert oder bestätigt; beide sehen das Angebot. Jede Änderung setzt beide Bestätigungen zurück.
+2. Beide bestätigen → der Server prüft **in einem Schritt**: Haben beide die Gegenstände noch? Platz im
+   Rucksack? Rechte?
+3. Der Server schreibt eine Journal-Buchung mit Transaktions-ID: *«A gibt 10 holz an B, B gibt 1 wimpel_x an A»*.
+4. Erst danach werden beide Inventare im Speicher geändert.
+5. Scheitert eine Prüfung, wird **nichts** verändert und beide erhalten eine verständliche Meldung.
+
+Dasselbe Muster gilt für Kauf, Verkauf, Spenden an die Abteilung und Beiträge zu Bauprojekten:
+**prüfen → Journal → anwenden**. Damit gibt es nie den Zustand «A hat abgegeben, B hat nichts erhalten».
+
+## 5. Abstürze und Wiederherstellung
+
+### Speicherdateien
+
+```
+server_data/
+├── world.json                  Weltzustand, Gemeinschaftsprojekte, Zeit
+├── players/<spieler-id>.json   Inventar, Fortschritt, Position
+├── departments/<id>.json       Abteilung, Rollen, Lager, Kalender
+├── journal/<datum>.jsonl       Fortlaufendes Journal (eine Zeile pro Buchung)
+└── backups/<datum>/            Tägliche Kopien, 7 Tage aufbewahrt
+```
+
+- Jede Datei hat `save_version` und `last_transaction_id`.
+- Schreiben immer **atomar**: erst `datei.json.tmp`, dann umbenennen.
+
+### Ablauf beim Neustart nach einem Absturz
+
+1. Letzten gespeicherten Stand jeder Datei laden.
+2. Journal ab der `last_transaction_id` dieser Datei **erneut anwenden**. Buchungen, die schon enthalten sind,
+   werden anhand der Transaktions-ID übersprungen.
+3. Danach normal speichern und das abgearbeitete Journal archivieren.
+
+**Höchstens verloren gehen:** Bewegung und Energie der letzten 60 Sekunden. Nie Gegenstände, Batzen,
+Tauschgeschäfte oder Bau-Beiträge.
+
+### Gemeinsame Bauprojekte wiederherstellen
+
+- Jeder Beitrag zu einem Bauprojekt ist eine eigene Journal-Buchung
+  (*«Spieler X brachte 20 holz in Etappe 2 von Baustelle Y ein»*).
+- Der Projektzustand (Fortschritt pro Etappe, Beitragsliste, Ehrentafel) lässt sich **jederzeit vollständig
+  aus diesen Buchungen neu berechnen**. Ist `world.json` beschädigt, werden Projekte aus dem Journal und dem
+  letzten Backup rekonstruiert.
+- Ein Testfall prüft genau das: Projekt aus Buchungen neu berechnen = gespeicherter Zustand.
+
+## 6. Konflikte bei gleichzeitigen Änderungen
+
+| Situation | Regel |
+|---|---|
+| Zwei Spieler nehmen das letzte Holz aus dem Materiallager | Wer zuerst beim Server ankommt, bekommt es; der zweite erhält «Nicht mehr vorhanden» |
+| Zwei Spieler setzen Bauteile an dieselbe Stelle | Erste Anfrage gewinnt; zweite wird abgelehnt, Vorschau wird rot |
+| Zwei Leitende ändern gleichzeitig Abteilungseinstellungen oder Rollen | **Versionsnummer:** Jede Abteilung hat `version`. Eine Änderungsanfrage enthält die Version, die der Client gesehen hat. Stimmt sie nicht mehr, wird abgelehnt mit «Die Abteilung wurde inzwischen geändert – bitte prüfen» und der Client lädt neu |
+| Zwei Mitglieder starten gleichzeitig eine Abstimmung zum selben Thema | Pro Thema nur **eine** offene Abstimmung; die zweite Anfrage wird der ersten als Stimme zugeordnet |
+| Zwei Freigaben im Vier-Augen-Prinzip | Die zweite Zustimmung muss von einer **anderen** Person kommen; doppelte Zustimmungen derselben Person zählen einmal |
+| Spieler A verlässt die Abteilung, während B ihm eine Rolle gibt | Versionsnummer greift; Rollenvergabe an Nicht-Mitglieder wird immer abgelehnt |
+
+## 7. Tests (Pflicht)
+
+- Tausch: Abbruch nach Schritt 3 simulieren → nach Neustart ist der Tausch genau einmal ausgeführt.
+- Server während eines Bau-Beitrags beenden → Beitrag ist nach Neustart vorhanden, nicht doppelt.
+- Alte Spielstand-Version laden → Migration läuft, nichts geht verloren.
+- Versionskonflikt in einer Abteilung → zweite Änderung wird sauber abgelehnt.

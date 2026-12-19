@@ -74,7 +74,28 @@ NPC-Inhalte, nur auf anderem Weg.
 
 ### Mentoring statt Elitismus
 - Spieler mit hoher Erfahrung, die mit Anfängern (Pfadi-Rang < 5) zusammenspielen, bekommen
-  **+25 % Mentoring-Bonus** und zählen auf das Abzeichen «Gotte/Götti».
+  **+10 % Mentoring-Bonus** und zählen auf das Abzeichen «Gotte/Götti».
+
+### Kombinationsregel für Boni
+
+| Bonus | Art | Gilt für |
+|---|---|---|
+| Teamwork-Bonus (+10/+15/+20 %) | Sozialbonus | Alle in der Gruppe |
+| Mentoring-Bonus (+10 %) | Sozialbonus | Nur erfahrene Spieler mit Anfängern in der Gruppe |
+| Entdeckerbonus (+50 %) | Erstabschluss | Alle, auch Solo – nur beim allerersten Abschluss |
+| Wiederholungs-Abschwächung (75 % / 50 %) | Abzug | Alle |
+
+Berechnung, immer in dieser Reihenfolge:
+
+```
+XP = Basis-XP × Wiederholungsfaktor × (1 + Entdeckerbonus) × (1 + min(Summe der Sozialboni, 25 %))
+```
+
+- Sozialboni werden **addiert** und auf **höchstens +25 %** begrenzt (`max_social_bonus` in
+  `data/balancing/balancing.tres`). Eine Gruppe aus Gleichgestellten erreicht höchstens +20 %; nur wer
+  zusätzlich Anfänger begleitet, kommt auf +25 %.
+- Der Entdeckerbonus gilt für Solo- und Gruppenspieler gleich und verschiebt deshalb nichts zwischen ihnen.
+- Batzen sind von allen Boni ausgenommen.
 - Anfänger bekommen immer volle Belohnung, auch wenn Erfahrene die Arbeit erledigen (Beitragsuntergrenze
   gilt nur für Gemeinschaftsprojekte).
 - Gruppeninhalte setzen **nie** voraus, dass ein Mitglied eine hohe Fähigkeitsstufe hat.
@@ -93,8 +114,12 @@ NPC-Inhalte, nur auf anderem Weg.
 
 ## 7.5 Anfänger und Fortgeschrittene
 
-**Erste 30 Minuten (Ziel: mindestens 5 Erfolgserlebnisse):** Pfadiname, Krawatte, erstes Abzeichen,
-erstes eigenes Feuer, erster Fähigkeitsaufstieg, erste Sitzbank gebaut, erster Rangaufstieg.
+**Erste 30 Minuten (Ziel: mindestens 5 Erfolgserlebnisse):** Lagerbuch gefunden, Abzeichen «Ankunft»,
+Aussichtspunkt entdeckt, Pfadi-Rang 2 und Orientierung 2, Schnellreise zum Falkennest.
+
+**Erste 75 Minuten:** zusätzlich erstes Werkzeug, Pfadiname und Krawatte, eigenes Feuer, Kapitel 1
+abgeschlossen, erste eigene Sitzbank. Der genaue Ablauf steht im
+[Quest-Kapitel, Abschnitt 6.2](05-quest-system.md#62-a--hauptmissionen).
 
 **Erste 5 Stunden:** Story-Kapitel 1–2, eine eigene kleine Baute, 3–4 Minispiele kennengelernt,
 Abteilung gefunden oder der NPC-Abteilung beigetreten, erstes Wochenendlager.

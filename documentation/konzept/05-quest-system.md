@@ -68,8 +68,23 @@ Beispiel für alle Hauptmissionen (gesamt ca. 60–75 Minuten):
 | **1.5 Die Taufe** | Halstuch zu Eule → Pfadinamen-Zeremonie am Feuer (Name wählen) → erste Krawatte erhalten | 10 Min. | Pfadiname, Belohnung, Charakter |
 | **1.6 Feuer im Kamin** | Holz sammeln (Totholz!) → Feuer sicher entfachen (Minispiel: Feuerstelle vorbereiten, Steine, Wasser bereit) | 10 Min. | **Sicherer Umgang mit Feuer** |
 
-**Erfolgserlebnisse in der ersten Stunde:** Pfadiname, Krawatte, erstes Abzeichen («Ankunft»),
-eigenes Feuer, erster Fähigkeitsaufstieg (Orientierung 2), Schnellreise zum Heim freigeschaltet.
+**Erfolgserlebnisse im zeitlichen Ablauf** (Spielzeit ab Start; Werte sind Schätzungen und werden im
+Spielspass-Test gemessen):
+
+| Zeitpunkt | Erfolgserlebnis | Auslöser |
+|---|---|---|
+| ca. 5 Min. | Lagerbuch gefunden, Tagebuch öffnet sich | Quest 1.1 |
+| ca. 10 Min. | Erstes Abzeichen «Ankunft» | Abschluss 1.1 |
+| ca. 25 Min. | Aussichtspunkt über dem Tal entdeckt (Entdeckungs-Eintrag, kleine XP) | Unterwegs in 1.3 |
+| ca. 30 Min. | Pfadi-Rang 2 und Orientierung Stufe 2 | XP aus 1.1–1.3 inkl. Entdeckerbonus (ca. 180 XP) |
+| ca. 30 Min. | Falkennest gefunden, Schnellreise zum Heim freigeschaltet | Abschluss 1.3 |
+| ca. 40 Min. | Erstes selbst hergestelltes Werkzeug | Quest 1.4 |
+| ca. 50 Min. | Pfadiname und erste Krawatte | Quest 1.5 |
+| ca. 60 Min. | Eigenes Feuer, Abzeichen «Das Lagerbuch» (Kapitel 1 abgeschlossen) | Quest 1.6 |
+| ca. 75 Min. | Erste eigene Baute (Sitzbank vor dem Heim) | Kapitel 2, erste Quest |
+
+Wenn der Test zeigt, dass ein Abschnitt länger dauert, wird die Quest gekürzt oder ein Erfolgserlebnis
+vorgezogen – nicht die Liste geschönt.
 
 ---
 
@@ -77,7 +92,7 @@ eigenes Feuer, erster Fähigkeitsaufstieg (Orientierung 2), Schnellreise zum Hei
 
 | Quest | Ablauf | Zieltypen | Dauer | Profil |
 |---|---|---|---|---|
-| **Einkaufshilfe** (Beispiel 1) | siehe 6.7 | talk, buy, deliver, choice | 7 Min. | kurz |
+| **Einkaufshilfe** (Beispiel 1) | siehe 6.7 | talk, buy, deliver, choice | 7–10 Min. | kurz |
 | **Der Zaun am Pfarrgarten** | Schaden untersuchen → Latten zuschneiden (Werkbank) → Zaun reparieren (Hämmer-Minispiel) | interact, craft, minigame | 8 Min. | kurz |
 | **Wo ist Bläss?** | Hinweise bei Dorfbewohnern sammeln → Pfotenabdrücke deuten → Hund im Fuchsenwald finden → zurückbegleiten | talk, observe, follow | 12 Min. | mittel |
 | **Lieferung zur Alp** | Käse-Bestellung abholen → Wanderweg nach Wahl (kurz und steil / lang und flach) → Lieferung, Bauernfamilie erzählt Sorgen → Folgequest | deliver, go_to, choice | 10 Min. | mittel |
@@ -174,18 +189,27 @@ Grosse Projekte, an denen **alle Spieler eines Servers** zusammenarbeiten.
 ## 6.7 Die fünf Beispiele aus dem Briefing – ausgearbeitet
 
 ### Beispiel 1: Einkaufshilfe
-**Auftraggeberin:** Frau Imhof. **Dauer:** 7 Min. **Profil:** kurz (30 XP).
+**Auftraggeberin:** Frau Imhof. **Geschätzte Dauer:** 7–10 Min. **Profil:** kurz (30 XP).
+
+**Damit die Dauer stimmt (Designregeln):**
+- Die Einkaufsliste wird beim Annehmen so erstellt, dass **alle Artikel lösbar** sind: Sie enthält nur Läden,
+  die noch mindestens 4 Spielstunden (≈ 8 Echtminuten) geöffnet sind. Ist es zu spät oder Sonntag, verschiebt
+  Frau Imhof den Einkauf auf den Hofladen-Automaten oder bietet die Quest gar nicht an.
+- Höchstens 3 Läden, alle im Dorfkern (max. ca. 1 Minute Laufweg zwischen zwei Läden).
+- **Messpunkt:** Liegt die mittlere Dauer im Spielspass-Test über 10 Minuten, wird die Liste gekürzt.
+  Über 12 Minuten wird die Quest auf das Profil «mittel» umgestellt.
 
 1. Frau Imhof gibt eine **handgeschriebene Einkaufsliste** (wird zufällig aus 3–4 Artikeln zusammengestellt:
    Brot, Milch, Äpfel, Kaffee, Blumen …).
-2. Die Artikel gibt es in **verschiedenen Geschäften** (Bäckerei, Dorfladen, Hofladen). Manche Läden haben je
-   nach Wochentag/Uhrzeit geschlossen – der Spieler muss planen (Sonntag: nur der Hofladen-Automat!).
+2. Die Artikel gibt es in **verschiedenen Geschäften** (Bäckerei, Dorfladen, Hofladen). Öffnungszeiten
+   sind auf der Liste vermerkt; die Reihenfolge der Läden kann der Spieler selbst wählen.
 3. **Kleine Entscheidung:** «Kaffee ist ausverkauft» → Alternative wählen (Tee oder morgen wiederkommen).
    Frau Imhof reagiert unterschiedlich und erzählt dabei eine Geschichte aus ihrem Leben.
 4. Abgabe. Das **Geld** bekommt der Spieler vorher von ihr – es gibt keinen Gewinn, aber Ansehen.
 
 **Erweiterungen:**
-- *Herausforderung:* «Die Bäckerei schliesst in 10 Spielminuten!» – optional, wer es schafft, bekommt
+- *Herausforderung:* «Die Bäckerei schliesst in 2 Spielstunden!» (≈ 4 Echtminuten; 1 Spielstunde = 2 Echtminuten)
+  – optional, wer es schafft, bekommt
   einen warmen Zopf.
 - *Gemeinsam:* In einer Gruppe wird die Liste aufgeteilt; jeder sieht, wer was besorgt.
 - *Kleine Geschichte:* Nach 5 Einkäufen erfährt man, dass Frau Imhof früher selbst Pfadi war. Es folgt die

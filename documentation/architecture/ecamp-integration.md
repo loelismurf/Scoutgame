@@ -127,8 +127,11 @@ Lokal braucht es Docker; die Lizenzbedingungen von Docker Desktop vorher prüfen
 
 | Schritt | Phase |
 |---|---|
-| Fork anlegen, lokal starten, API erkunden, Gespräch mit eCamp-Entwicklern | Ende Phase 2 |
-| `ecamp_client.gd` + `camp_mapper.gd`, Camp lesen und Programmblöcke als Lagermissionen spielen | Phase 3 |
-| Spieler-Konten, Planer-Oberfläche im Spiel, Kategorie- und Material-Zuordnung, Vorlagen-Export | Phase 4 |
-| Einmal-Anmeldelink, Budget im Spielserver | Phase 4 |
+| Fork anlegen, lokal starten, API erkunden, Gespräch mit eCamp-Entwicklern | Ende Phase 2 (Block B) |
+| Lager-Durchstich mit lokaler Vorlage im eCamp-kompatiblen Format, **noch ohne eCamp** | Phase 3 (Block C) |
+| `ecamp_client.gd` + `camp_mapper.gd`, API-Vertragstests, ein eCamp-Lager im Spiel spielen | Phase 4 (Block E) |
+| Spieler-Konten, Planer-Oberfläche im Spiel, Kategorie- und Material-Zuordnung, Einmal-Anmeldelink | Phase 4 (Block E) |
+| Ämtli, Budget im Spielserver, Vorlagen-Export, Abteilungschronik | Phase 4 (Block E) |
 | Finanzmodul im Fork / upstream | Ausbau |
+
+Siehe [Entwicklungsplan](../konzept/09-entwicklungsplan.md), Abschnitte 10.6 und 10.8.

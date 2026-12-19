@@ -189,7 +189,8 @@ Ein neuer Zieltyp = neue Datei in `scripts/quests/objectives/`. Der Quest-Manage
 ## 9.5 Offene Welt und Performance
 
 ### Weltaufbau
-- **Grösse:** MVP ca. 1 × 1 km (Dorf, Wald, Heim, Lagerwiese), Alpha ca. 2 × 2 km, später bis ca. 4 × 4 km.
+- **Grösse:** Prototyp ein kleines Testgelände (ca. 200 × 200 m); Vertical Slice ca. 1 × 1 km (Dorf, Wald,
+  Heim, Lagerwiese); **Alpha = MVP ca. 2 × 2 km** (zusätzlich See, Alp, Schlucht); später bis ca. 4 × 4 km.
 - **Zonen:** Die Welt besteht aus Zonen-Szenen (z. B. 256 × 256 m). Nahe Zonen werden im Hintergrund
   nachgeladen (`ResourceLoader.load_threaded_request`), entfernte entladen.
 - **Ferne Landschaft:** Ein sehr einfaches Gesamtgelände-Modell (wenige Polygone) ist immer geladen,
@@ -298,6 +299,10 @@ Mehrere Welten mit gemeinsamer Datenbank sind erst Phase 5.
 Kein kostenpflichtiger Backend-Dienst ist für die Grundfunktionen nötig.
 
 ## 9.7 Speichern und Accounts
+
+Das vollständige Persistenzmodell (IDs, Besitz und Rechte, Transaktionen beim Tauschen, Verhalten bei
+Abstürzen, Wiederherstellung von Bauprojekten, Konflikte) steht in
+[architecture/persistenz.md](../architecture/persistenz.md). Kurzfassung:
 
 - **Format:** JSON-Dateien pro Spieler, Abteilung und Welt (lesbar, leicht zu sichern, offene Formate).
   Jede Datei hat eine `save_version`. Beim Laden älterer Versionen laufen kleine Umwandlungsfunktionen

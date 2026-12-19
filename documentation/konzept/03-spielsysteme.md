@@ -26,7 +26,7 @@ Die Spalte «Version» zeigt, wann das System erstmals spielbar sein soll.
 | 17 | **Gruppen** | Spontane Gruppe (2–6) für gemeinsame Quests | Slice |
 | 18 | **Abteilungen** | Vereinssystem, Rollen, Heim, Projekte, Kalender | Slice (einfach), Alpha |
 | 19 | **Lager** | Lagerplanung, Lagerdurchführung, Lagerbauten | Slice (Lagerplatz), Alpha |
-| 20 | **Minispiele & Freizeit** | Angeln, Knoten, Bogenschiessen, OL, Ballspiele, Musik … | Slice (2–3), Alpha (6+) |
+| 20 | **Minispiele & Freizeit** | Angeln, Knoten, Bogenschiessen, OL, Ballspiele, Musik … | Prototyp (Knoten), Slice (Knoten, Karte/OL, Kochen einfach), Alpha (6+) |
 | 21 | **Kommunikation & Sicherheit** | Freier Chat mit Filtern, Schnellchat, Emotes, Melden, Blockieren, Stummschalten, Moderation | Slice |
 | 22 | **Charakter-Anpassung** | Aussehen, Kleidung, Krawatte, Abzeichen am Hemd | Slice (Basis), Alpha |
 | 23 | **Speichern** | Spielstände, Server-Persistenz, Versionierung | Prototyp (lokal), Alpha (Server) |
@@ -159,8 +159,8 @@ Freizeitaktivitäten sind wichtige Inhalte, keine Beigabe. Sie sollen auch ohne 
 | Aktivität | Mechanik (kurz) | Solo | Gemeinsam | Version |
 |---|---|---|---|---|
 | **Knoten** | Seil-Puzzle: Seilende mit Maus/Stick in der richtigen Reihenfolge führen | ✔ | Wettknoten | Prototyp |
-| **Angeln** | Wurf, Biss abwarten, Spannung halten; Fischarten nach Tageszeit/Wetter | ✔ | nebeneinander | Slice |
-| **Kochen** | Rezept-Rhythmusspiel am Feuer | ✔ | gemeinsames Kochen (je eine Aufgabe) | Slice |
+| **Angeln** | Wurf, Biss abwarten, Spannung halten; Fischarten nach Tageszeit/Wetter | ✔ | nebeneinander | Alpha |
+| **Kochen** | Rezept-Rhythmusspiel am Feuer (einfache Version im Lager-Durchstich) | ✔ | gemeinsames Kochen (je eine Aufgabe) | Slice (einfach), Alpha |
 | **Orientierungslauf** | Posten mit Karte und Kompass finden, Zeit messen, Bestzeiten | ✔ | Staffel | Slice |
 | **Bogenschiessen** | Zielscheibe, Wind, Punkte – nur auf Scheiben | ✔ | Turnier | Alpha |
 | **Schatzsuche** | Rätselhinweise, Koordinaten; Spieler können eigene Schatzsuchen auslegen | ✔ | ✔ | Alpha |
