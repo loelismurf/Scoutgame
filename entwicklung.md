@@ -3,9 +3,9 @@
 Arbeitsliste zum [Entwicklungsplan](documentation/konzept/09-entwicklungsplan.md). Nach jedem erledigten
 Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar, wo es weitergeht.
 
-**Nächster offener Punkt:** Block B, Woche 7 → Inventar, Sammeln, Quests, Crafting, Bauen als Server-Anfragen (RPC),
-damit Clients dieselbe Welt teilen. Parallel offen: Block A, Woche 5 → Test mit 5 Personen (braucht Testpersonen;
-Ablauf in [documentation/spieltests/README.md](documentation/spieltests/README.md)).
+**Nächster offener Punkt:** Block B, Woche 9 → Test auf schwachem PC (Compatibility-Renderer), eCamp-Fork lokal
+starten. Parallel offen: Block A, Woche 5 → Test mit 5 Personen (Ablauf in
+[documentation/spieltests/README.md](documentation/spieltests/README.md)).
 
 Legende: `[x]` erledigt · `[ ]` offen · `[~]` teilweise / vorläufig erledigt (Bemerkung dahinter)
 
