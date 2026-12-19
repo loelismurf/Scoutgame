@@ -1,8 +1,8 @@
 # Sammelpunkt in der Welt (Totholz, Steinhaufen, Brennnesseln …).
 #
 # Was man bekommt und wie schnell es nachwächst, steht in der GatherSourceData (data/gathering/).
-# Beim Benutzen fragt der Punkt den Server (request_gather); nur der Server legt Gegenstände in den
-# Rucksack und ruft danach deplete() auf.
+# Beim Benutzen fragt der Punkt über Client.gather den Server (request_gather); nur der Server legt
+# Gegenstände in den Rucksack und ruft danach deplete() auf. Mitspieler erfahren das über WorldSync.
 #
 # Hinweis Konzept 8.5: Später hat jeder Spieler eigene Sammelpunkt-Zustände. Im Solo-Prototyp gibt es
 # nur einen Zustand pro Punkt.
@@ -35,6 +35,7 @@ func _ready() -> void:
 	assert(source != null, "GatherPoint %s: Keine GatherSourceData zugewiesen." % name)
 	_interactable.prompt_text = source.prompt_text
 	_interactable.interacted.connect(_on_interacted)
+	Client.request_finished.connect(_on_request_finished)
 	add_to_group(GROUP)
 
 
@@ -74,8 +75,13 @@ func _on_respawn_timer(deplete_number: int) -> void:
 
 
 func _on_interacted(user: Node3D) -> void:
-	var player := user as Player
-	if player != null and Server.request_gather(player.player_id, self).ok:
+	if user is Player:
+		Client.gather(self)
+
+
+# Antwort des Servers auf das eigene Sammeln: «+2 Holz» über dem Punkt schweben lassen.
+func _on_request_finished(action: StringName, ok: bool, target: Variant) -> void:
+	if action == &"gather" and ok and target == self:
 		var text: String = "+%d %s" % [source.amount, source.item.display_name]
 		FloatingText.spawn(self, global_position + Vector3.UP * 1.2, text, GAIN_TEXT_COLOR)
 

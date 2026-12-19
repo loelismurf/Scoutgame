@@ -1,0 +1,93 @@
+# Der «Probe-Spieler» (siehe client_probe.gd). Ablauf:
+#   1. warten, bis der Server Rucksack und Welt geschickt hat
+#   2. zum nächsten vollen Brennnessel-Busch «laufen» (in kleinen, plausiblen Schritten)
+#   3. sammeln → Server muss zustimmen, Fasern landen im Rucksack (Kopie vom Server)
+#   4. schummeln: Sammel-Anfrage mit erfundener Position weit weg → Server muss ablehnen
+# Ausgaben mit «PROBE:» prüft two_instances.ps1.
+extends Node
+
+const TIMEOUT_SECONDS: float = 25.0
+## Meter pro Physikbild beim Laufen (~15 m/s – je Positionsmeldung unter der erlaubten Strecke).
+const STEP: float = 0.25
+const CHEAT_POINT: NodePath = ^"TestArea/GatherPoints/Steine1"
+const CHEAT_POSITION := Vector3(19, 0.1, -17)
+
+var _phase: String = "warten"
+var _elapsed: float = 0.0
+var _phase_time: float = 0.0
+var _state_received: bool = false
+var _point: GatherPoint = null
+var _fibers_before: int = 0
+
+
+func _ready() -> void:
+	Client.inventory_changed.connect(func() -> void: _state_received = true)
+	Client.request_finished.connect(_on_request_finished)
+
+
+func _physics_process(delta: float) -> void:
+	_elapsed += delta
+	_phase_time += delta
+	if _elapsed > TIMEOUT_SECONDS:
+		_finish("PROBE: Zeitüberschreitung in Phase «%s»." % _phase, 1)
+		return
+	var player := get_tree().get_first_node_in_group(Player.LOCAL_GROUP) as Player
+	match _phase:
+		"warten":
+			if _state_received and _phase_time > 1.0 and player != null:
+				_point = _find_full_nettle(player.global_position)
+				_fibers_before = Client.get_state().inventory.count("fasern")
+				_set_phase("laufen" if _point != null else "schummeln")
+		"laufen":
+			var goal: Vector3 = _point.global_position \
+				+ (player.global_position - _point.global_position).normalized() * 1.5
+			goal.y = _point.global_position.y + 0.1
+			var next: Vector3 = player.global_position.move_toward(goal, STEP)
+			player.restore_transform(next, player.get_yaw())
+			if next.distance_to(goal) < 0.05 and _phase_time > 0.3:
+				_set_phase("sammeln")
+				Client.gather(_point)
+		"zaehlen":
+			if _phase_time > 0.6:
+				var fibers: int = Client.get_state().inventory.count("fasern")
+				print("PROBE: Ehrlich gesammelt – Fasern %d → %d." % [_fibers_before, fibers])
+				_set_phase("schummeln")
+		"schummeln":
+			_set_phase("schummeln_wartet")
+			Client._rpc_gather.rpc_id(1, CHEAT_POINT, CHEAT_POSITION)
+
+
+func _on_request_finished(action: StringName, ok: bool, _target: Variant) -> void:
+	if action != &"gather":
+		return
+	if _phase == "sammeln":
+		if ok:
+			_set_phase("zaehlen")
+		else:
+			_finish("PROBE: Ehrliches Sammeln wurde abgelehnt.", 1)
+	elif _phase == "schummeln_wartet":
+		if ok:
+			_finish("PROBE: FEHLER – Schummeln wurde angenommen!", 1)
+		else:
+			print("PROBE: Schummeln abgewiesen (Stein: %d)." % Client.get_state().inventory.count("stein"))
+			_finish("PROBE: FERTIG", 0)
+
+
+func _find_full_nettle(from: Vector3) -> GatherPoint:
+	var best: GatherPoint = null
+	for point: GatherPoint in get_tree().get_nodes_in_group(GatherPoint.GROUP):
+		if point.source.id == "brennnesseln" and point.is_available() and (best == null
+				or point.global_position.distance_to(from) < best.global_position.distance_to(from)):
+			best = point
+	return best
+
+
+func _set_phase(phase: String) -> void:
+	_phase = phase
+	_phase_time = 0.0
+
+
+func _finish(text: String, exit_code: int) -> void:
+	print(text)
+	set_physics_process(false)
+	get_tree().quit(exit_code)

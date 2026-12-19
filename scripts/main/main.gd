@@ -2,8 +2,15 @@
 # Ein reiner Server («-- --server») braucht keine eigene Figur und kein HUD – die werden hier abgeschaltet.
 extends Node3D
 
+## Gruppe der Hauptszene: Client und Server benennen Welt-Objekte über ihren Pfad ab hier.
+const GROUP: StringName = &"main_scene"
+
 @onready var _player: Player = $Player
 @onready var _hud: CanvasLayer = $HUD
+
+
+func _enter_tree() -> void:
+	add_to_group(GROUP)
 
 
 func _ready() -> void:

@@ -26,8 +26,8 @@ var _markers: Array[Dictionary] = []
 
 
 func _ready() -> void:
-	Server.quests_changed.connect(_on_changed)
-	Server.inventory_changed.connect(_on_changed)
+	Client.quests_changed.connect(_on_changed)
+	Client.inventory_changed.connect(_on_changed)
 	refresh.call_deferred()  # erst, wenn die ganze Welt bereit ist
 
 
@@ -36,7 +36,7 @@ func refresh() -> void:
 	for marker: Dictionary in _markers:
 		(marker["label"] as Label3D).queue_free()
 	_markers.clear()
-	var state: PlayerState = Server.get_state(Server.LOCAL_PLAYER_ID)
+	var state: PlayerState = Client.get_state()
 	if state == null:
 		return
 
@@ -139,6 +139,5 @@ func _marker_position(target: Node3D) -> Vector3:
 	return target.global_position + Vector3.UP * height
 
 
-func _on_changed(player_id: int) -> void:
-	if player_id == Server.LOCAL_PLAYER_ID:
-		refresh.call_deferred()
+func _on_changed() -> void:
+	refresh.call_deferred()

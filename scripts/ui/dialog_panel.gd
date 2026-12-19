@@ -6,6 +6,11 @@ extends MenuPanel
 var _talk: TalkResult
 
 
+func _ready() -> void:
+	super()
+	Client.request_finished.connect(_on_request_finished)
+
+
 func show_talk(talk: TalkResult) -> void:
 	_talk = talk
 	refresh()
@@ -29,6 +34,10 @@ func refresh() -> void:
 
 
 func _on_accept_pressed(quest_id: String) -> void:
-	var result: RequestResult = Server.request_accept_quest(Server.LOCAL_PLAYER_ID, quest_id)
-	if result.ok:
+	Client.accept_quest(quest_id)
+
+
+# Antwort des Servers: angenommen → Fenster schliessen.
+func _on_request_finished(action: StringName, ok: bool, _target: Variant) -> void:
+	if action == &"accept_quest" and ok and visible:
 		close_requested.emit()

@@ -1,0 +1,126 @@
+# Server-Autorität mit Mitspielern (Block B, Woche 7), ohne echtes Netzwerk:
+# Der Test spielt den Server und ruft die Empfangsfunktionen so auf, wie es eine RPC-Nachricht täte.
+# «Fertig, wenn» aus entwicklung.md: Ein manipulierter Client kann sich kein Material geben.
+extends GutTest
+
+const MAIN_SCENE: PackedScene = preload("res://scenes/main/main.tscn")
+const ROOT: String = "user://test_saves/network_authority"
+const GUEST: int = 77
+
+var _main: Node
+var _sync: PlayerSync
+var _save: SaveSession
+
+
+func before_each() -> void:
+	SaveStore.delete_recursive(ROOT)
+	SaveSession.root_override = ROOT
+	Server.reset()
+	_main = MAIN_SCENE.instantiate()
+	add_child(_main)
+	_sync = _main.get_node("PlayerSync")
+	_save = _main.get_node("SaveSession")
+	await wait_physics_frames(2)
+
+
+func after_each() -> void:
+	remove_child(_main)
+	_main.free()
+	Server.reset()
+
+
+func after_all() -> void:
+	SaveSession.root_override = ""
+	SaveStore.delete_recursive(ROOT)
+
+
+func _guest_count(item_id: String, peer_id: int = GUEST) -> int:
+	return Server.get_state(peer_id).inventory.count(item_id)
+
+
+# Gast läuft ehrlich zu einem Punkt: so lange warten, wie man mit Renn-Tempo bräuchte.
+func _walk_to(peer_id: int, target: Vector3) -> void:
+	await wait_seconds(1.3)
+	assert_true(_sync.accept_position(peer_id, target), "ehrliches Laufen wird angenommen")
+
+
+func test_honest_guest_can_gather() -> void:
+	assert_true(_sync.server_add_player(GUEST, "Dachs", ""))
+	await _walk_to(GUEST, Vector3(-9.5, 0.1, 9.0))  # neben Nesseln5
+	assert_true(Client.handle_gather(GUEST, NodePath("TestArea/GatherPoints/Nesseln5"),
+		Vector3(-9.5, 0.1, 9.0)))
+	assert_gt(_guest_count("fasern"), 0, "Material liegt im Rucksack des Gasts")
+	assert_eq(Client.get_state().inventory.count("fasern"), 0, "nicht im Rucksack des Hosts")
+
+
+func test_teleporting_guest_gets_nothing() -> void:
+	_sync.server_add_player(GUEST, "Dachs", "")
+	var at_stones := Vector3(19, 0.1, -17)  # 30 m vom Startplatz, sofort gemeldet
+	assert_false(Client.handle_gather(GUEST, NodePath("TestArea/GatherPoints/Steine1"), at_stones))
+	assert_eq(_guest_count("stein"), 0)
+	assert_true(Server.get_player_node(GUEST).global_position.distance_to(at_stones) > 10.0,
+		"der Server glaubt die Position nicht")
+
+
+func test_far_away_requests_are_refused() -> void:
+	_sync.server_add_player(GUEST, "Dachs", "")
+	var here: Vector3 = Server.get_player_node(GUEST).global_position
+	assert_false(Client.handle_gather(GUEST, NodePath("TestArea/GatherPoints/Totholz1"), here),
+		"Sammelpunkt zu weit weg")
+	assert_false(Client.handle_accept_quest(GUEST, "side_feuerholz", here),
+		"Quest nur beim Förster")
+
+
+func test_missing_material_is_refused() -> void:
+	_sync.server_add_player(GUEST, "Dachs", "")
+	var here: Vector3 = Server.get_player_node(GUEST).global_position
+	assert_false(Client.handle_craft(GUEST, "brett", here))
+	assert_false(Client.handle_build(GUEST, "sitzbank", Transform3D(Basis(), here + Vector3(0, 0, -2)), here))
+	assert_eq(_guest_count("bretter"), 0, "kein Brett ohne Holz")
+	assert_eq(Server.get_buildings_data().size(), 0, "keine Bank ohne Material")
+
+
+func test_tricky_paths_and_unknown_senders_are_ignored() -> void:
+	_sync.server_add_player(GUEST, "Dachs", "")
+	var here: Vector3 = Server.get_player_node(GUEST).global_position
+	assert_null(Client.resolve(NodePath("../..")), "aus der Hauptszene hinaus geht nicht")
+	assert_null(Client.resolve(NodePath("/root/Server")), "absolute Pfade gehen nicht")
+	assert_false(Client.handle_gather(GUEST, NodePath("Player"), here), "falscher Objekttyp")
+	assert_false(Client.handle_gather(99, NodePath("TestArea/GatherPoints/Nesseln5"), here),
+		"unbekannter Absender")
+	assert_false(Client.handle_gather(1, NodePath("TestArea/GatherPoints/Nesseln5"), here),
+		"niemand gibt sich als Host aus")
+
+
+func test_guest_is_saved_on_leave_and_restored_with_key() -> void:
+	var account: Dictionary = _save.resolve_account("")
+	assert_true(_sync.server_add_player(GUEST, "Dachs", account["access_key"]))
+	await _walk_to(GUEST, Vector3(-9.5, 0.1, 9.0))
+	Client.handle_gather(GUEST, NodePath("TestArea/GatherPoints/Nesseln5"), Vector3(-9.5, 0.1, 9.0))
+	var gathered: int = _guest_count("fasern")
+	assert_gt(gathered, 0)
+
+	_sync.server_remove_player(GUEST)
+	assert_null(Server.get_state(GUEST), "Server vergisst den Gast nach dem Gehen")
+	assert_true(FileAccess.file_exists("%s/players/%s.json" % [ROOT, account["account_id"]]))
+
+	# Mit demselben Schlüssel (neue Verbindungsnummer) ist alles wieder da – auch der Ort.
+	assert_true(_sync.server_add_player(GUEST + 1, "Dachs", account["access_key"]))
+	assert_eq(_guest_count("fasern", GUEST + 1), gathered)
+	assert_eq(Server.get_state(GUEST + 1).account_id, account["account_id"])
+	assert_almost_eq(Server.get_player_node(GUEST + 1).global_position.x, -9.5, 0.01)
+
+
+func test_same_key_twice_is_rejected() -> void:
+	var account: Dictionary = _save.resolve_account("")
+	assert_true(_sync.server_add_player(GUEST, "Dachs", account["access_key"]))
+	assert_false(_sync.server_add_player(GUEST + 1, "Dachs2", account["access_key"]))
+	assert_null(Server.get_state(GUEST + 1))
+
+
+func test_unknown_key_gets_a_new_account() -> void:
+	var account: Dictionary = _save.resolve_account("gibt-es-nicht")
+	assert_ne(account["access_key"], "gibt-es-nicht")
+	assert_eq(account["access_key"].length(), 32)
+	var saved: String = FileAccess.get_file_as_string(ROOT + "/accounts.json")
+	assert_false(account["access_key"] in saved, "der Server speichert nur den Hash")

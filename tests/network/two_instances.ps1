@@ -1,6 +1,7 @@
-﻿# Netzwerk-Test mit zwei Programmen auf diesem Rechner (Block B, Woche 6).
+﻿# Netzwerk-Test mit zwei Programmen auf diesem Rechner (Block B, Wochen 6–7).
 #
-#   .\tests\network\two_instances.ps1          ohne Fenster: prüft, ob sich Host und Client sehen
+#   .\tests\network\two_instances.ps1          ohne Fenster: Host + Probe-Client (tests/network/client_probe.gd)
+#                                              sehen sich, Client sammelt ehrlich, Schummeln wird abgewiesen
 #   .\tests\network\two_instances.ps1 -Gui     zwei Spielfenster zum Ausprobieren (Host «Fuchs», Gast «Dachs»)
 #
 # Der Host speichert in einen eigenen Testordner (user://test_saves/net_host), nie in den echten Spielstand.
@@ -12,7 +13,8 @@ param(
 
 $project = Resolve-Path (Join-Path $PSScriptRoot "..\..")
 $hostArgs = @("--path", $project, "--", "--host=$Port", "--name=Fuchs", "--save-dir=user://test_saves/net_host")
-$clientArgs = @("--path", $project, "--", "--join=127.0.0.1:$Port", "--name=Dachs")
+$clientArgs = @("--path", $project, "--", "--join=127.0.0.1:$Port", "--name=Dachs", "--profile=netztest_gui")
+$probeArgs = @("--path", $project, "res://tests/network/client_probe.tscn", "--", "--join=127.0.0.1:$Port")
 
 if ($Gui) {
 	Start-Process $Godot -ArgumentList (@("--position", "40,60", "--resolution", "900x560") + $hostArgs)
@@ -26,13 +28,13 @@ New-Item -ItemType Directory -Force $temp | Out-Null
 $hostLog = Join-Path $temp "host.txt"
 $clientLog = Join-Path $temp "client.txt"
 $common = @("--headless", "--max-fps", "60")
-$hostProcess = Start-Process $Godot -ArgumentList ($common + @("--quit-after", "480") + $hostArgs) `
+$hostProcess = Start-Process $Godot -ArgumentList ($common + @("--quit-after", "900") + $hostArgs) `
 	-RedirectStandardOutput $hostLog -NoNewWindow -PassThru
 Start-Sleep -Seconds 2
-$clientProcess = Start-Process $Godot -ArgumentList ($common + @("--quit-after", "300") + $clientArgs) `
+$clientProcess = Start-Process $Godot -ArgumentList ($common + $probeArgs) `
 	-RedirectStandardOutput $clientLog -NoNewWindow -PassThru
 $clientProcess.WaitForExit()
-$hostProcess.WaitForExit()
+$hostProcess.WaitForExit()  # Host beendet sich nach ~15 s selbst (und speichert dabei)
 
 $hostText = Get-Content $hostLog -Raw -Encoding UTF8
 $clientText = Get-Content $clientLog -Raw -Encoding UTF8
@@ -40,6 +42,11 @@ $checks = [ordered]@{
 	"Client ist beigetreten"   = $clientText -match "Beigetreten als «Dachs»"
 	"Client sieht den Host"    = $clientText -match "«Dachs» sieht «Fuchs»"
 	"Server sieht den Client"  = $hostText -match "Server sieht «Dachs»"
+	"Rucksack vom Server"      = $clientText -match "Client: Zustand vom Server erhalten"
+	"Welt vom Server"          = $clientText -match "WorldSync: Welt vom Server erhalten"
+	"Ehrlich gesammelt"        = $clientText -match "PROBE: Ehrlich gesammelt – Fasern (\d+) → (?!\1\.)\d+"
+	"Schummeln abgewiesen"     = $clientText -match "PROBE: Schummeln abgewiesen \(Stein: 0\)"
+	"Probe fertig"             = $clientText -match "PROBE: FERTIG"
 	"Server meldet Abschied"   = $hostText -match "Dachs ist gegangen"
 }
 $allOk = $true

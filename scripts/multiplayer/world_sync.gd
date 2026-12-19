@@ -1,0 +1,76 @@
+# Teilt die gemeinsame Welt mit den Mitspielern (Block B, Woche 7). Hängt in scenes/main/main.tscn.
+#
+# Der Server meldet allen Clients:
+#   - neue Gebäude (Server.building_spawned)        → _receive_building
+#   - geleerte Sammelpunkte (gather_point_depleted)  → _receive_depleted
+#   - beim Beitreten den ganzen Stand der Welt       → _receive_snapshot
+# Clients bauen damit nur nach, was der Server entschieden hat – sie entscheiden nichts selbst.
+# Nachwachsen zählt jedes Programm selbst (gleiche Zeit wie auf dem Server).
+class_name WorldSync
+extends Node
+
+@export var player_sync: PlayerSync
+
+
+func _ready() -> void:
+	if not Network.is_online() or not Network.is_server():
+		return
+	Server.building_spawned.connect(_on_building_spawned)
+	Server.gather_point_depleted.connect(_on_gather_point_depleted)
+	player_sync.player_entered.connect(send_snapshot)
+
+
+## Server: dem neuen Mitspieler alles schicken, was sich in der Welt verändert hat.
+func send_snapshot(peer_id: int) -> void:
+	var depleted: Dictionary = {}
+	for point: GatherPoint in get_tree().get_nodes_in_group(GatherPoint.GROUP):
+		var seconds_left: float = point.get_respawn_seconds_left()
+		if seconds_left > 0.0 and owner.is_ancestor_of(point):
+			depleted[owner.get_path_to(point)] = seconds_left
+	_receive_snapshot.rpc_id(peer_id, Server.get_buildings_data(), depleted)
+
+
+func _on_building_spawned(instance: Node3D, _building: BuildingData) -> void:
+	var data: Dictionary = Server.describe_building(instance)
+	for peer_id: int in player_sync.get_joined_peers():
+		_receive_building.rpc_id(peer_id, data)
+
+
+func _on_gather_point_depleted(point: GatherPoint) -> void:
+	var path: NodePath = owner.get_path_to(point)
+	for peer_id: int in player_sync.get_joined_peers():
+		_receive_depleted.rpc_id(peer_id, path, point.source.respawn_seconds)
+
+
+# --------------------------------------------------------------------------------------------
+# Client
+# --------------------------------------------------------------------------------------------
+
+@rpc("authority", "call_remote", "reliable")
+func _receive_snapshot(buildings: Array, depleted: Dictionary) -> void:
+	for data: Variant in buildings:
+		if data is Dictionary:
+			Server.restore_building(data)
+	for path: NodePath in depleted:
+		_deplete(path, float(depleted[path]))
+	print("WorldSync: Welt vom Server erhalten (%d Gebäude, %d leere Sammelpunkte)." %
+		[buildings.size(), depleted.size()])
+
+
+@rpc("authority", "call_remote", "reliable")
+func _receive_building(data: Dictionary) -> void:
+	var instance: Node3D = Server.restore_building(data)
+	if instance != null:
+		# Für Effekte (Aufpoppen) wie beim eigenen Bauen.
+		Server.building_spawned.emit(instance, GameData.get_building(String(data["building_id"])))
+
+
+@rpc("authority", "call_remote", "reliable")
+func _receive_depleted(path: NodePath, seconds: float) -> void:
+	_deplete(path, seconds)
+
+
+func _deplete(path: NodePath, seconds: float) -> void:
+	var point := owner.get_node_or_null(path) as GatherPoint
+	if point != null:
+		point.deplete_for(seconds)

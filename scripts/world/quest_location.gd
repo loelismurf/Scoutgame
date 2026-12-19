@@ -1,5 +1,7 @@
 # Ein Ort für Quest-Ziele «go_to» (z. B. «Erreiche den Aussichtspunkt»).
-# Betritt die Spielerfigur den Bereich, meldet der Ort das dem Server.
+# Betritt eine Spielerfigur den Bereich, meldet der Ort das dem Server. Das prüft der Server selbst:
+# für die eigene Figur (Solo/Host) und für die Figuren der Mitspieler (RemotePlayer). Ein Client
+# meldet nichts – sein Server sieht ihn ja ankommen.
 # Der Bereich wird über die CollisionShape3D darunter festgelegt.
 class_name QuestLocation
 extends Area3D
@@ -20,6 +22,9 @@ func _ready() -> void:
 
 
 func _on_body_entered(body: Node3D) -> void:
-	var player := body as Player
-	if player != null:
-		Server.request_reach_location(player.player_id, self)
+	if not Network.is_server():
+		return
+	if body is Player:
+		Server.request_reach_location((body as Player).player_id, self)
+	elif body is RemotePlayer:
+		Server.request_reach_location((body as RemotePlayer).peer_id, self)

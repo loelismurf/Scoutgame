@@ -1,0 +1,345 @@
+# Die Sicht dieses Programms auf den EIGENEN Spieler – und der einzige Weg, auf dem Fenster und
+# Welt-Objekte Anfragen stellen (Block B, Woche 7). Autoload «Client».
+#
+#   Solo / Host: Anfragen gehen direkt an den Server-Autoload im selben Programm.
+#   Client:      Anfragen gehen als RPC an den Server. Der prüft wie immer (Server.request_…) und
+#                schickt danach den neuen Zustand zurück. Der Client ändert nie selbst etwas.
+#
+# Fenster lesen den eigenen Zustand mit Client.get_state() und hören auf die Signale hier –
+# ob Solo oder Netzwerk, macht für sie keinen Unterschied.
+#
+# Welt-Objekte werden über ihren Pfad in der Hauptszene benannt (z. B. «TestArea/Totholz1»);
+# der Server prüft, ob am Pfad wirklich ein passendes Objekt liegt.
+extends Node
+
+## Rucksack bzw. Quests des eigenen Spielers haben sich geändert.
+signal inventory_changed
+signal quests_changed
+## Kurze Meldung an den eigenen Spieler («+2 Holz», «Dir fehlt Material.»).
+signal notified(text: String)
+## Eigene Quest abgeschlossen.
+signal quest_completed(quest: QuestData)
+## Eine eigene Anfrage ist beantwortet. action: &"gather", &"accept_quest", &"craft", &"build" …
+## target: das betroffene Objekt (Sammelpunkt, Rezept-ID …) oder null.
+signal request_finished(action: StringName, ok: bool, target: Variant)
+
+# Nur als Client: Kopie des eigenen Zustands, wie der Server ihn zuletzt geschickt hat.
+var _mirror: PlayerState = null
+# Nur auf dem Server: Mitspieler, deren Zustand am Ende des Bildes an ihren Client geht.
+var _dirty_peers: Dictionary = {}
+var _push_queued: bool = false
+
+
+func _ready() -> void:
+	Server.inventory_changed.connect(_on_server_state_changed.bind(true))
+	Server.quests_changed.connect(_on_server_state_changed.bind(false))
+	Server.player_notified.connect(_on_server_notified)
+	Server.quest_completed.connect(_on_server_quest_completed)
+	Network.connected_to_server.connect(func() -> void: _mirror = null)
+
+
+# --------------------------------------------------------------------------------------------
+# Eigener Zustand
+# --------------------------------------------------------------------------------------------
+
+## Läuft dieses Programm als Client (Anfragen über das Netz)?
+func is_remote() -> bool:
+	return Network.mode == Network.Mode.CLIENT
+
+
+## Der eigene Spielerzustand (nur lesen). Als Client: die letzte Kopie vom Server.
+func get_state() -> PlayerState:
+	if not is_remote():
+		return Server.get_state(Server.LOCAL_PLAYER_ID)
+	if _mirror == null:
+		_mirror = PlayerState.new(multiplayer.get_unique_id(), GameData.rules.backpack_slots)
+		_mirror.inventory.changed.connect(inventory_changed.emit)
+		_mirror.quest_log.changed.connect(quests_changed.emit)
+	return _mirror
+
+
+# --------------------------------------------------------------------------------------------
+# Anfragen (von Fenstern und Welt-Objekten)
+# --------------------------------------------------------------------------------------------
+
+func gather(point: GatherPoint) -> void:
+	if is_remote():
+		_rpc_gather.rpc_id(1, _path_of(point), _own_position())
+	else:
+		_finish(&"gather", Server.request_gather(Server.LOCAL_PLAYER_ID, point).ok, point)
+
+
+func talk(npc: Npc) -> void:
+	if is_remote():
+		_rpc_talk.rpc_id(1, _path_of(npc), _own_position())
+		return
+	var talk_result: TalkResult = Server.request_talk(Server.LOCAL_PLAYER_ID, npc)
+	if talk_result != null:
+		Events.dialog_requested.emit(talk_result)
+
+
+func accept_quest(quest_id: String) -> void:
+	if is_remote():
+		_rpc_accept_quest.rpc_id(1, quest_id, _own_position())
+	else:
+		_finish(&"accept_quest", Server.request_accept_quest(Server.LOCAL_PLAYER_ID, quest_id).ok, quest_id)
+
+
+func interact(interactable: Interactable) -> void:
+	if is_remote():
+		_rpc_interact.rpc_id(1, _path_of(interactable), _own_position())
+	else:
+		_finish(&"interact", Server.request_interact(Server.LOCAL_PLAYER_ID, interactable).ok, interactable)
+
+
+func craft(recipe_id: String) -> void:
+	if is_remote():
+		_rpc_craft.rpc_id(1, recipe_id, _own_position())
+	else:
+		_finish(&"craft", Server.request_craft(Server.LOCAL_PLAYER_ID, recipe_id).ok, recipe_id)
+
+
+func build(building_id: String, placement: Transform3D) -> void:
+	if is_remote():
+		_rpc_build.rpc_id(1, building_id, placement, _own_position())
+	else:
+		_finish(&"build", Server.request_build(Server.LOCAL_PLAYER_ID, building_id, placement).ok,
+			building_id)
+
+
+# --------------------------------------------------------------------------------------------
+# Server: Anfragen von Mitspielern annehmen
+# Jede RPC-Funktion holt nur den Absender und ruft die passende handle_…-Funktion auf.
+# Die handle_…-Funktionen sind öffentlich, damit Tests sie ohne Netzwerk prüfen können.
+# --------------------------------------------------------------------------------------------
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_gather(point_path: NodePath, reported_position: Vector3) -> void:
+	handle_gather(_sender(), point_path, reported_position)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_talk(npc_path: NodePath, reported_position: Vector3) -> void:
+	handle_talk(_sender(), npc_path, reported_position)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_accept_quest(quest_id: String, reported_position: Vector3) -> void:
+	handle_accept_quest(_sender(), quest_id, reported_position)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_interact(interactable_path: NodePath, reported_position: Vector3) -> void:
+	handle_interact(_sender(), interactable_path, reported_position)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_craft(recipe_id: String, reported_position: Vector3) -> void:
+	handle_craft(_sender(), recipe_id, reported_position)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_build(building_id: String, placement: Transform3D, reported_position: Vector3) -> void:
+	handle_build(_sender(), building_id, placement, reported_position)
+
+
+func handle_gather(peer_id: int, point_path: NodePath, reported_position: Vector3) -> bool:
+	if not _accept_request(peer_id, reported_position):
+		_answer(peer_id, &"gather", false, point_path)
+		return false
+	var point := resolve(point_path) as GatherPoint
+	var ok: bool = point != null and Server.request_gather(peer_id, point).ok
+	_answer(peer_id, &"gather", ok, point_path)
+	return ok
+
+
+func handle_talk(peer_id: int, npc_path: NodePath, reported_position: Vector3) -> bool:
+	if not _accept_request(peer_id, reported_position):
+		return false
+	var npc := resolve(npc_path) as Npc
+	var talk_result: TalkResult = Server.request_talk(peer_id, npc) if npc != null else null
+	if talk_result == null:
+		return false
+	var offer_ids := PackedStringArray()
+	for quest: QuestData in talk_result.offers:
+		offer_ids.append(quest.id)
+	if peer_id in multiplayer.get_peers():
+		_receive_talk.rpc_id(peer_id, talk_result.npc_id, talk_result.npc_name, talk_result.text, offer_ids)
+	return true
+
+
+func handle_accept_quest(peer_id: int, quest_id: String, reported_position: Vector3) -> bool:
+	if not _accept_request(peer_id, reported_position):
+		_answer(peer_id, &"accept_quest", false, NodePath())
+		return false
+	var ok: bool = Server.request_accept_quest(peer_id, quest_id).ok
+	_answer(peer_id, &"accept_quest", ok, NodePath())
+	return ok
+
+
+func handle_interact(peer_id: int, interactable_path: NodePath, reported_position: Vector3) -> bool:
+	if not _accept_request(peer_id, reported_position):
+		_answer(peer_id, &"interact", false, interactable_path)
+		return false
+	var interactable := resolve(interactable_path) as Interactable
+	var ok: bool = interactable != null and not interactable.interaction_id.is_empty() \
+		and Server.request_interact(peer_id, interactable).ok
+	_answer(peer_id, &"interact", ok, interactable_path)
+	return ok
+
+
+func handle_craft(peer_id: int, recipe_id: String, reported_position: Vector3) -> bool:
+	if not _accept_request(peer_id, reported_position):
+		_answer(peer_id, &"craft", false, NodePath())
+		return false
+	var ok: bool = Server.request_craft(peer_id, recipe_id).ok
+	_answer(peer_id, &"craft", ok, NodePath())
+	return ok
+
+
+func handle_build(peer_id: int, building_id: String, placement: Transform3D,
+		reported_position: Vector3) -> bool:
+	if not _accept_request(peer_id, reported_position):
+		_answer(peer_id, &"build", false, NodePath())
+		return false
+	var ok: bool = Server.request_build(peer_id, building_id, placement).ok
+	_answer(peer_id, &"build", ok, NodePath())
+	return ok
+
+
+## Objekt in der Hauptszene zu einem Pfad, den ein Client geschickt hat (oder null).
+## Pfade, die aus der Hauptszene hinausführen, gelten nicht.
+func resolve(path: NodePath) -> Node:
+	var scene_root: Node = _scene_root()
+	if scene_root == null or path.is_empty() or path.is_absolute() or ".." in String(path):
+		return null
+	return scene_root.get_node_or_null(path)
+
+
+## Server: den ganzen Zustand sofort an einen Mitspieler schicken (beim Beitreten).
+func push_state(peer_id: int) -> void:
+	var state: PlayerState = Server.get_state(peer_id)
+	if state != null and peer_id in multiplayer.get_peers():
+		_receive_state.rpc_id(peer_id, state.to_dict())
+
+
+# Gilt die Anfrage? Nur von bekannten Mitspielern, und die mitgeschickte Position muss plausibel sein.
+# Abgelehnte Anfragen bekommen trotzdem eine Antwort (ok = false), damit kein Fenster ewig wartet.
+func _accept_request(peer_id: int, reported_position: Vector3) -> bool:
+	if peer_id <= 1 or Server.get_state(peer_id) == null:
+		return false
+	var sync: PlayerSync = get_tree().get_first_node_in_group(PlayerSync.GROUP)
+	return sync == null or sync.accept_position(peer_id, reported_position)
+
+
+func _answer(peer_id: int, action: StringName, ok: bool, target_path: NodePath) -> void:
+	if peer_id in multiplayer.get_peers():
+		_receive_result.rpc_id(peer_id, action, ok, target_path)
+
+
+func _sender() -> int:
+	return multiplayer.get_remote_sender_id() if multiplayer.is_server() else 0
+
+
+# Server-Signale: eigener Spieler → Signale hier; Mitspieler → am Ende des Bildes an ihren Client.
+func _on_server_state_changed(player_id: int, is_inventory: bool) -> void:
+	if not is_remote() and player_id == Server.LOCAL_PLAYER_ID:
+		if is_inventory:
+			inventory_changed.emit()
+		else:
+			quests_changed.emit()
+	elif _is_remote_peer(player_id):
+		_dirty_peers[player_id] = true
+		if not _push_queued:
+			_push_queued = true
+			_push_dirty_states.call_deferred()
+
+
+func _push_dirty_states() -> void:
+	_push_queued = false
+	for peer_id: int in _dirty_peers:
+		push_state(peer_id)
+	_dirty_peers.clear()
+
+
+func _on_server_notified(player_id: int, text: String) -> void:
+	if not is_remote() and player_id == Server.LOCAL_PLAYER_ID:
+		notified.emit(text)
+	elif _is_remote_peer(player_id) and player_id in multiplayer.get_peers():
+		_receive_notification.rpc_id(player_id, text)
+
+
+func _on_server_quest_completed(player_id: int, quest: QuestData) -> void:
+	if not is_remote() and player_id == Server.LOCAL_PLAYER_ID:
+		quest_completed.emit(quest)
+	elif _is_remote_peer(player_id) and player_id in multiplayer.get_peers():
+		_receive_quest_completed.rpc_id(player_id, quest.id)
+
+
+func _is_remote_peer(player_id: int) -> bool:
+	return Network.is_online() and Network.is_server() and player_id != Server.LOCAL_PLAYER_ID
+
+
+# --------------------------------------------------------------------------------------------
+# Client: Antworten des Servers
+# --------------------------------------------------------------------------------------------
+
+@rpc("authority", "call_remote", "reliable")
+func _receive_state(data: Dictionary) -> void:
+	var first: bool = _mirror == null
+	get_state().load_from_dict(data)
+	if first:
+		print("Client: Zustand vom Server erhalten (%d Quests aktiv)." % get_state().quest_log.get_active_ids().size())
+
+
+@rpc("authority", "call_remote", "reliable")
+func _receive_notification(text: String) -> void:
+	notified.emit(text)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _receive_quest_completed(quest_id: String) -> void:
+	var quest: QuestData = GameData.get_quest(quest_id)
+	if quest != null:
+		quest_completed.emit(quest)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _receive_talk(npc_id: String, npc_name: String, text: String, offer_ids: PackedStringArray) -> void:
+	var talk_result := TalkResult.new()
+	talk_result.npc_id = npc_id
+	talk_result.npc_name = npc_name
+	talk_result.text = text
+	for quest_id: String in offer_ids:
+		var quest: QuestData = GameData.get_quest(quest_id)
+		if quest != null:
+			talk_result.offers.append(quest)
+	Events.dialog_requested.emit(talk_result)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _receive_result(action: StringName, ok: bool, target_path: NodePath) -> void:
+	var target: Variant = resolve(target_path) if not target_path.is_empty() else null
+	_finish(action, ok, target)
+
+
+# --------------------------------------------------------------------------------------------
+# Hilfsfunktionen
+# --------------------------------------------------------------------------------------------
+
+func _finish(action: StringName, ok: bool, target: Variant) -> void:
+	request_finished.emit(action, ok, target)
+
+
+func _scene_root() -> Node:
+	return get_tree().get_first_node_in_group(&"main_scene")  # siehe scripts/main/main.gd
+
+
+func _path_of(node: Node) -> NodePath:
+	var scene_root: Node = _scene_root()
+	return scene_root.get_path_to(node) if scene_root != null else NodePath()
+
+
+func _own_position() -> Vector3:
+	var own_player: Node3D = get_tree().get_first_node_in_group(Player.LOCAL_GROUP)
+	return own_player.global_position if own_player != null else Vector3.ZERO

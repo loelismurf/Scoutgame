@@ -8,12 +8,17 @@
 #   Alle 60 s und beim Beenden → ganzer Stand (inkl. Position, Sammelpunkte), Journal ins Archiv.
 #
 # Höchstens verloren gehen bei einem Absturz: Position und Nachwachszeiten der letzten 60 Sekunden.
+#
+# Mitspieler (Block B, Woche 7): Beim Beitreten bekommt jeder ein Konto (accounts.json: nur der
+# SHA-256-Wert seines Zugangsschlüssels → Spieler-ID). PlayerSync ruft load_player beim Kommen und
+# save_player beim Gehen auf; alle 60 s werden alle Anwesenden gespeichert.
 class_name SaveSession
 extends Node
 
 const DEFAULT_ROOT: String = "user://server_data"
 const CONFIG_PATH: String = "res://data/balancing/save.tres"
 const SAVE_DIR_FLAG: String = "--save-dir="
+const ACCOUNTS_FILE: String = "accounts.json"
 
 ## Für Tests: anderer Speicherordner (leer = Standard).
 static var root_override: String = ""
@@ -26,6 +31,10 @@ static var enabled: bool = true
 var _store: SaveStore = null
 var _config: SaveConfig
 var _local_account_id: String = ""
+# SHA-256(Zugangsschlüssel) → { "account_id", "created" }. Den Schlüssel selbst kennt nur der Client.
+var _accounts: Dictionary = {}
+# Konten, deren Spielstand von einer neueren Version stammt – werden nicht überschrieben.
+var _blocked_accounts: Dictionary = {}
 # Transaktions-ID der letzten Buchung, die im Speicher angewendet ist.
 var _last_transaction_id: String = ""
 # Änderungen, die am Ende des Bildes als EINE Buchung ins Journal gehen.
@@ -96,21 +105,14 @@ func load_game() -> void:
 	if _local_account_id.is_empty():
 		_local_account_id = Uuid.v4()  # erster Start: neue Spieler-ID (vom Server erzeugt)
 
-	var player_file: String = "players/%s.json" % _local_account_id
-	var player_raw: Dictionary = _store.read_json(player_file)
-	if SaveMigrations.is_too_new(player_raw):
+	_accounts = _store.read_json(ACCOUNTS_FILE).get("accounts", {})
+	var player_data: Dictionary = _read_player(_local_account_id)
+	if player_data.get("too_new", false):
 		_block_saving()
 		_restoring = false
 		return
-	var player_data: Dictionary = SaveMigrations.migrate(player_raw)
 
-	# Journal nach dem gespeicherten Stand erneut anwenden (jede Datei ab ihrer eigenen letzten Buchung).
 	var journal: Array[Dictionary] = _store.read_journal()
-	var player_state: Dictionary = player_data.get("state", {})
-	for entry: Dictionary in _entries_after(journal, String(player_data.get("last_transaction_id", ""))):
-		var players: Dictionary = entry.get("players", {})
-		if players.has(_local_account_id):
-			player_state = players[_local_account_id]
 	var buildings: Array = world.get("buildings", []).duplicate()
 	for entry: Dictionary in _entries_after(journal, String(world.get("last_transaction_id", ""))):
 		buildings.append_array(entry.get("buildings_added", []))
@@ -119,18 +121,37 @@ func load_game() -> void:
 	else:
 		_last_transaction_id = String(world.get("last_transaction_id", ""))
 
-	Server.restore_player(Server.LOCAL_PLAYER_ID, _local_account_id, player_state)
+	Server.restore_player(Server.LOCAL_PLAYER_ID, _local_account_id, player_data.get("state", {}))
 	for building: Variant in buildings:
 		if building is Dictionary:
 			Server.restore_building(building)
 	_restore_gather_points(world.get("gather_points", {}))
-	var saved_position: Array = player_data.get("position", [])
-	if player != null and saved_position.size() == 3:
-		player.restore_transform(Vector3(saved_position[0], saved_position[1], saved_position[2]),
-			float(player_data.get("rotation_y", 0.0)))
+	if player != null and player_data.has("position"):
+		player.restore_transform(player_data["position"], player_data["rotation_y"])
 	_restoring = false
 	# Wiederhergestellten Stand gleich speichern und das abgearbeitete Journal archivieren.
 	save_game()
+
+
+# Gespeicherter Stand eines Kontos, Journal danach schon angewendet:
+# { "state": {…}, "position": Vector3, "rotation_y": float } – Position nur, wenn gespeichert.
+# { "too_new": true }, wenn die Datei von einer neueren Spielversion stammt.
+func _read_player(account_id: String) -> Dictionary:
+	var raw: Dictionary = _store.read_json("players/%s.json" % account_id)
+	if SaveMigrations.is_too_new(raw):
+		return {"too_new": true}
+	var data: Dictionary = SaveMigrations.migrate(raw)
+	var state: Dictionary = data.get("state", {})
+	for entry: Dictionary in _entries_after(_store.read_journal(), String(data.get("last_transaction_id", ""))):
+		var players: Dictionary = entry.get("players", {})
+		if players.has(account_id):
+			state = players[account_id]
+	var result: Dictionary = {"state": state}
+	var saved_position: Array = data.get("position", [])
+	if saved_position.size() == 3:
+		result["position"] = Vector3(saved_position[0], saved_position[1], saved_position[2])
+		result["rotation_y"] = float(data.get("rotation_y", 0.0))
+	return result
 
 
 # Buchungen NACH der Buchung «last_tx». Ist sie nicht im Journal, sind alle Buchungen neuer.
@@ -157,6 +178,50 @@ func _block_saving() -> void:
 	Events.message_requested.emit.call_deferred("Spielstand nicht geladen",
 		"Dein Spielstand stammt von einer neueren Version des Spiels. Damit er nicht verloren geht, " +
 		"wird in dieser Version nichts gespeichert.")
+
+
+# --------------------------------------------------------------------------------------------
+# Mitspieler (Server)
+# --------------------------------------------------------------------------------------------
+
+## Zugangsschlüssel → Konto. Unbekannter oder leerer Schlüssel: neues Konto mit neuem Schlüssel.
+## Gibt { "account_id", "access_key" } zurück (der Schlüssel geht an den Client zurück).
+func resolve_account(access_key: String) -> Dictionary:
+	if not access_key.is_empty():
+		var known: Dictionary = _accounts.get(access_key.sha256_text(), {})
+		if not known.is_empty():
+			return {"account_id": String(known["account_id"]), "access_key": access_key}
+	var new_key: String = Crypto.new().generate_random_bytes(16).hex_encode()
+	var account_id: String = Uuid.v4()
+	_accounts[new_key.sha256_text()] = {
+		"account_id": account_id,
+		"created": Time.get_datetime_string_from_system(true),
+	}
+	if _store != null and not _saving_blocked:
+		_store.write_json(ACCOUNTS_FILE, {"save_version": SaveStore.SAVE_VERSION, "accounts": _accounts})
+	return {"account_id": account_id, "access_key": new_key}
+
+
+## Gespeicherten Stand eines Mitspielers in den Server laden (beim Beitreten).
+## Gibt Position und Drehung zurück, falls gespeichert ({ "position", "rotation_y" }).
+func load_player(peer_id: int, account_id: String) -> Dictionary:
+	var saved: Dictionary = _read_player(account_id) if _store != null else {}
+	if saved.get("too_new", false):
+		push_error("SaveSession: Spielstand von %s stammt von einer neueren Version – wird nicht überschrieben." % account_id)
+		_blocked_accounts[account_id] = true
+		saved = {}
+	_restoring = true
+	Server.restore_player(peer_id, account_id, saved.get("state", {}))
+	_restoring = false
+	return saved
+
+
+## Stand eines Spielers sofort ganz speichern (beim Gehen).
+func save_player(player_id: int) -> bool:
+	if _store == null or _saving_blocked:
+		return false
+	flush_journal()
+	return _write_player(player_id, Time.get_datetime_string_from_system(true))
 
 
 # --------------------------------------------------------------------------------------------
@@ -219,21 +284,9 @@ func save_game() -> bool:
 	var now: String = Time.get_datetime_string_from_system(true)
 	_store.make_daily_backup(now.substr(0, 10), _config.backup_days)
 
-	var state: PlayerState = Server.get_state(Server.LOCAL_PLAYER_ID)
 	var ok: bool = true
-	if state != null:
-		var player_data: Dictionary = {
-			"save_version": SaveStore.SAVE_VERSION,
-			"last_transaction_id": _last_transaction_id,
-			"player_id": _local_account_id,
-			"saved_at": now,
-			"state": state.to_dict(),
-		}
-		if player != null and player.is_inside_tree():
-			var position: Vector3 = player.global_position
-			player_data["position"] = [position.x, position.y, position.z]
-			player_data["rotation_y"] = player.get_yaw()
-		ok = _store.write_json("players/%s.json" % _local_account_id, player_data)
+	for player_id: int in Server.get_player_ids():
+		ok = _write_player(player_id, now) and ok
 
 	var world_data: Dictionary = {
 		"save_version": SaveStore.SAVE_VERSION,
@@ -257,6 +310,25 @@ func _collect_gather_points() -> Dictionary:
 		if seconds_left > 0.0 and scene_root.is_ancestor_of(point):
 			result[String(scene_root.get_path_to(point))] = seconds_left
 	return result
+
+
+func _write_player(player_id: int, now: String) -> bool:
+	var state: PlayerState = Server.get_state(player_id)
+	if state == null or state.account_id.is_empty() or _blocked_accounts.has(state.account_id):
+		return true
+	var player_data: Dictionary = {
+		"save_version": SaveStore.SAVE_VERSION,
+		"last_transaction_id": _last_transaction_id,
+		"player_id": state.account_id,
+		"saved_at": now,
+		"state": state.to_dict(),
+	}
+	var player_node: Node3D = Server.get_player_node(player_id)
+	if player_node != null and player_node.is_inside_tree():
+		var position: Vector3 = player_node.global_position
+		player_data["position"] = [position.x, position.y, position.z]
+		player_data["rotation_y"] = float(player_node.call("get_yaw"))
+	return _store.write_json("players/%s.json" % state.account_id, player_data)
 
 
 func _choose_root() -> String:

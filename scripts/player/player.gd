@@ -5,14 +5,17 @@
 # - Die Kamera (CameraRig, Kind-Node) bestimmt, wo «vorne» ist.
 # - Der Interactor (Kind-Node) findet Objekte in Reichweite; diese Datei drückt nur «den Knopf».
 #
-# Multiplayer (Block B): Die Bewegung bleibt Sache des Clients, der Server prüft nur Plausibilität
-# (siehe Technik-Kapitel 9.6). Inventar, Quests usw. laufen dagegen später als Anfrage an den Server.
+# Multiplayer: Die Bewegung bleibt Sache des eigenen Programms, der Server prüft nur Plausibilität
+# (PlayerSync, MovementCheck). Inventar, Quests usw. laufen als Anfrage über den Client-Autoload.
 class_name Player
 extends CharacterBody3D
 
 ## Werte für Bewegung, Sprung und Interaktion.
 @export var config: PlayerConfig
-## Kennung beim Server. Im Solo-Spiel immer 1 (Server.LOCAL_PLAYER_ID).
+## Gruppe der eigenen Figur (genau eine pro Programm).
+const LOCAL_GROUP: StringName = &"local_player"
+
+## Kennung beim Server. Solo und Host: immer 1 (Server.LOCAL_PLAYER_ID).
 @export var player_id: int = 1
 
 @onready var _visual: Node3D = $Visual
@@ -35,12 +38,17 @@ func _ready() -> void:
 	assert(config != null, "Player: Im Inspektor ist keine PlayerConfig zugewiesen.")
 	_respawn_position = global_position
 	_interactor.set_radius(config.interaction_radius)
-	Server.register_player(player_id, self)
+	add_to_group(LOCAL_GROUP)
+	# Als Client entscheidet der entfernte Server – der lokale Server-Autoload bleibt leer.
+	Network.ensure_started()
+	if Network.is_server():
+		Server.register_player(player_id, self)
 	Events.menu_toggled.connect(func(is_open: bool) -> void: _controls_enabled = not is_open)
 
 
 func _exit_tree() -> void:
-	Server.unregister_player(player_id)
+	if Server.get_player_node(player_id) == self:
+		Server.unregister_player(player_id)
 
 
 func _unhandled_input(event: InputEvent) -> void:

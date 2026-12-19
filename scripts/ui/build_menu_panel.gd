@@ -14,7 +14,7 @@ func _ready() -> void:
 
 func refresh() -> void:
 	clear_content()
-	var inventory: Inventory = Server.get_state(Server.LOCAL_PLAYER_ID).inventory
+	var inventory: Inventory = Client.get_state().inventory
 	add_content(make_label("Gebaut werden darf nur in einer Bauzone.", 14))
 	var buildings: Array = GameData.get_all_buildings()
 	buildings.sort_custom(func(a: BuildingData, b: BuildingData) -> bool: return a.display_name < b.display_name)

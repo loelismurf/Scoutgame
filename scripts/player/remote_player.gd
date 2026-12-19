@@ -46,6 +46,11 @@ func set_target(target_position: Vector3, yaw: float) -> void:
 		visible = true
 
 
+## Blickrichtung (für den Spielstand des Mitspielers).
+func get_yaw() -> float:
+	return _target_yaw
+
+
 func has_position() -> bool:
 	return _has_position
 

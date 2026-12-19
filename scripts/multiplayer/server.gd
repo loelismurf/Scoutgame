@@ -23,6 +23,8 @@ signal player_notified(player_id: int, text: String)
 signal quest_completed(player_id: int, quest: QuestData)
 ## Ein Gebäude wurde in die Welt gesetzt (für Anzeige-Effekte; später auch für die Clients).
 signal building_spawned(instance: Node3D, building: BuildingData)
+## Ein Sammelpunkt wurde geleert (für Mitspieler: dort ist jetzt auch nichts mehr).
+signal gather_point_depleted(point: GatherPoint)
 
 # player_id → PlayerState
 var _states: Dictionary = {}
@@ -46,6 +48,25 @@ func register_player(player_id: int, player_node: Node3D) -> void:
 
 func unregister_player(player_id: int) -> void:
 	_player_nodes.erase(player_id)
+
+
+## Spieler ist gegangen: Zustand vergessen (vorher speichern – das macht SaveSession.save_player).
+func remove_player(player_id: int) -> void:
+	_player_nodes.erase(player_id)
+	_states.erase(player_id)
+
+
+## Alle Spieler, deren Zustand der Server gerade kennt.
+func get_player_ids() -> Array[int]:
+	var result: Array[int] = []
+	for player_id: int in _states:
+		result.append(player_id)
+	return result
+
+
+## Figur eines Spielers (eigene Figur oder RemotePlayer) oder null.
+func get_player_node(player_id: int) -> Node3D:
+	return _player_nodes.get(player_id)
 
 
 ## Zustand eines Spielers (nur lesen! Ändern nur über request_…-Funktionen).
@@ -93,24 +114,24 @@ func describe_building(instance: Node3D) -> Dictionary:
 	}
 
 
-## Ein gespeichertes Gebäude wieder aufstellen (ohne Kosten, ohne Effekte). Doppelte IDs werden ignoriert.
-func restore_building(data: Dictionary) -> bool:
+## Ein gespeichertes Gebäude wieder aufstellen (ohne Kosten, ohne Effekte). Gibt das neue Gebäude zurück;
+## null, wenn es schon steht (gleiche Objekt-ID) oder der Bauplan fehlt.
+func restore_building(data: Dictionary) -> Node3D:
 	var container: Node3D = get_tree().get_first_node_in_group(BuildRules.CONTAINER_GROUP)
 	var building: BuildingData = GameData.get_building(String(data.get("building_id", "")))
 	var object_id: String = String(data.get("object_id", ""))
 	if container == null or object_id.is_empty():
-		return false
+		return null
 	if building == null:
 		push_warning("Server: Unbekannter Bauplan «%s» im Spielstand." % data.get("building_id"))
-		return false
+		return null
 	for child: Node in container.get_children():
 		if child.get_meta(&"object_id", "") == object_id:
-			return false
+			return null
 	var saved_position: Array = data.get("position", [0, 0, 0])
 	var placement := Transform3D(Basis(Vector3.UP, float(data.get("rotation_y", 0.0))),
 		Vector3(saved_position[0], saved_position[1], saved_position[2]))
-	_spawn_building(container, building, placement, object_id, String(data.get("owner", "world")))
-	return true
+	return _spawn_building(container, building, placement, object_id, String(data.get("owner", "world")))
 
 
 ## Setzt alles zurück (für Tests).
@@ -136,6 +157,7 @@ func request_gather(player_id: int, point: GatherPoint) -> RequestResult:
 	if not state.inventory.add(source.item.id, source.amount):
 		return _fail(player_id, "Dein Rucksack ist voll.")
 	point.deplete()
+	gather_point_depleted.emit(point)
 	_notify(player_id, "+%d %s" % [source.amount, source.item.display_name])
 	_process_quest_event(player_id, QuestEvent.new(QuestEvent.INVENTORY_CHANGED))
 	return RequestResult.success()

@@ -1,6 +1,6 @@
 # Eine Figur, mit der man sprechen kann. Wer sie ist, steht in einer NpcData (data/npcs/).
 #
-# Ansprechen → Server.request_talk → das Dialogfenster zeigt die Antwort (über Events.dialog_requested).
+# Ansprechen → Client.talk → Server.request_talk → das Dialogfenster zeigt die Antwort (über Events.dialog_requested).
 # Bewegung und Tagesplan kommen in Block C.
 class_name Npc
 extends StaticBody3D
@@ -28,9 +28,5 @@ func _ready() -> void:
 
 
 func _on_interacted(user: Node3D) -> void:
-	var player := user as Player
-	if player == null:
-		return
-	var talk: TalkResult = Server.request_talk(player.player_id, self)
-	if talk != null:
-		Events.dialog_requested.emit(talk)
+	if user is Player:
+		Client.talk(self)

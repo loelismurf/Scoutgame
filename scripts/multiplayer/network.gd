@@ -27,6 +27,10 @@ var config: NetworkConfig
 var mode: Mode = Mode.NONE
 ## Gewünschter Spielername (Startmenü oder «--name=…»). Der Server prüft und kürzt ihn.
 var player_name: String = ""
+## Als Client: «Adresse:Port» des Servers (das Profil merkt sich pro Server einen Zugangsschlüssel).
+var server_address: String = ""
+## Grund, den der Server vor dem Trennen geschickt hat (z. B. «schon verbunden»).
+var disconnect_reason: String = ""
 ## Der letzte Verbindungsfehler als Text (das Startmenü zeigt ihn an).
 var last_error: String = ""
 
@@ -75,6 +79,8 @@ func start_client(address: String, port: int) -> String:
 		return _fail("Verbindung zu %s:%d nicht möglich (%s)." % [address, port, error_string(error)])
 	multiplayer.multiplayer_peer = peer
 	mode = Mode.CLIENT
+	server_address = "%s:%d" % [address, port]
+	disconnect_reason = ""
 	return ""
 
 
@@ -131,5 +137,8 @@ func _on_connection_failed() -> void:
 
 
 func _on_server_disconnected() -> void:
-	_fail("Die Verbindung zum Server wurde getrennt.")
+	var reason: String = disconnect_reason if not disconnect_reason.is_empty() \
+		else "Die Verbindung zum Server wurde getrennt."
+	disconnect_reason = ""
+	_fail(reason)
 	connection_lost.emit(last_error)

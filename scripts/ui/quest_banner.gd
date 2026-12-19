@@ -19,7 +19,7 @@ func _ready() -> void:
 	_title = _make_label(34, Color(1.0, 0.97, 0.9))
 	_rewards = _make_label(18, Color(1.0, 0.97, 0.9))
 	modulate.a = 0.0
-	Server.quest_completed.connect(_on_quest_completed)
+	Client.quest_completed.connect(show_quest)
 
 
 ## Zeigt das Banner für eine Quest (auch für Tests und die Bildertour).
@@ -52,7 +52,3 @@ func _make_label(font_size: int, color: Color) -> Label:
 	add_child(label)
 	return label
 
-
-func _on_quest_completed(player_id: int, quest: QuestData) -> void:
-	if player_id == Server.LOCAL_PLAYER_ID:
-		show_quest(quest)

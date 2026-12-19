@@ -85,7 +85,11 @@ Position prüft), nur das Aussehen gleitet weich hinterher.
 ## Stand und Grenzen
 
 - **Woche 6 erledigt:** Zwei (bis zwölf) Programme sehen sich gegenseitig, mit Namen.
-- **Noch nicht (Woche 7):** Ein Client sammelt, baut und erledigt Quests noch in einer **eigenen, lokalen
-  Probewelt** – der Server erfährt davon nichts, und gespeichert wird beim Client nichts. Woche 7 macht
-  daraus Server-Anfragen (RPC); dann teilen alle dieselbe Welt (Sammelpunkte, Gebäude).
+- **Woche 7 erledigt:** Fenster und Welt-Objekte fragen über den Autoload `Client` (`scripts/multiplayer/client.gd`).
+  Als Client gehen Anfragen per RPC an den Server (mit Position, die `PlayerSync.accept_position` prüft);
+  der Server antwortet mit Ergebnis und neuem Rucksack/Quest-Stand. `WorldSync` verteilt Gebäude und leere
+  Sammelpunkte. Jeder Mitspieler hat ein Konto: Der Server gibt beim ersten Beitreten einen Zugangsschlüssel
+  (im Profil pro Server gespeichert); in `accounts.json` steht nur dessen SHA-256-Wert. Beim Gehen wird
+  der Stand gespeichert. Derselbe Schlüssel zweimal gleichzeitig wird abgewiesen.
+- **Noch offen:** Laternen an/aus wird nicht geteilt; Rechteprüfung (`permissions.gd`).
 - **Interest Management** (Positionen nur an Spieler in der Nähe) folgt, sobald es mehrere Zonen gibt.

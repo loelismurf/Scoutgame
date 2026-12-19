@@ -7,6 +7,7 @@
 #   -- --server[=Port]            nur Server, ohne eigene Figur (geht auch mit --headless)
 #   -- --join=Adresse[:Port]      beitreten, z. B. --join=192.168.1.20
 #   -- --name=Name                Spielername (sonst der zuletzt im Menü eingegebene)
+#   -- --profile=Name             eigenes Profil (z. B. zwei Clients auf einem Rechner)
 class_name StartMenu
 extends Control
 
@@ -20,6 +21,9 @@ var _status_label: Label
 
 
 func _ready() -> void:
+	var profile: String = _argument_value(OS.get_cmdline_user_args(), "--profile")
+	if profile.is_valid_identifier():
+		ClientProfile.path_override = "user://profile_%s.json" % profile
 	Network.player_name = ClientProfile.get_player_name()
 	var problem: String = _start_from_command_line(OS.get_cmdline_user_args())
 	if problem == "":

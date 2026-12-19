@@ -1,6 +1,6 @@
 # Bauvorschau: zeigt ein durchsichtiges Gebäude ein Stück vor der Figur, auf der Blicklinie der Kamera
 # (die Kamera rückt dafür über die Schulter, siehe camera_rig.gd) – grün = hier darf gebaut werden,
-# rot = nicht. Klick schickt die Bau-Anfrage an den Server.
+# rot = nicht. Klick schickt die Bau-Anfrage über Client.build an den Server.
 #
 # Steuerung (Eingabebelegung): build_confirm (Linksklick) bauen · build_rotate (R) um 15° drehen ·
 # build_cancel (Rechtsklick) oder Esc abbrechen.
@@ -26,6 +26,10 @@ var _placement := Transform3D()
 var _valid: bool = false
 var _valid_material: StandardMaterial3D = _make_ghost_material(Color(0.3, 0.9, 0.4, 0.6))
 var _invalid_material: StandardMaterial3D = _make_ghost_material(Color(0.95, 0.25, 0.2, 0.6))
+
+
+func _ready() -> void:
+	Client.request_finished.connect(_on_request_finished)
 
 
 func is_active() -> bool:
@@ -80,9 +84,12 @@ func _unhandled_input(event: InputEvent) -> void:
 func _try_build() -> void:
 	if not _valid:
 		return
-	var player := get_parent() as Player
-	var result: RequestResult = Server.request_build(player.player_id, _building.id, _placement)
-	if result.ok:
+	Client.build(_building.id, _placement)
+
+
+# Antwort des Servers: gebaut → Vorschau beenden. Abgelehnt → Vorschau bleibt (Meldung kommt vom Server).
+func _on_request_finished(action: StringName, ok: bool, _target: Variant) -> void:
+	if action == &"build" and ok and is_active():
 		cancel()
 
 

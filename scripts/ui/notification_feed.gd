@@ -11,9 +11,7 @@ extends VBoxContainer
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	alignment = BoxContainer.ALIGNMENT_END
-	Server.player_notified.connect(func(player_id: int, text: String) -> void:
-		if player_id == Server.LOCAL_PLAYER_ID:
-			show_text(text))
+	Client.notified.connect(show_text)
 	Events.system_message.connect(show_text)
 
 

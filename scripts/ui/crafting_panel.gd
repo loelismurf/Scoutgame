@@ -6,13 +6,15 @@ extends MenuPanel
 const MISSING_COLOR := Color(0.75, 0.15, 0.1)
 
 var _station_id: String = ""
+var _last_recipe: RecipeData = null
 
 
 func _ready() -> void:
 	super()
-	Server.inventory_changed.connect(func(player_id: int) -> void:
-		if player_id == Server.LOCAL_PLAYER_ID and visible:
+	Client.inventory_changed.connect(func() -> void:
+		if visible:
 			refresh())
+	Client.request_finished.connect(_on_request_finished)
 
 
 func show_station(station_id: String, station_name: String) -> void:
@@ -23,7 +25,7 @@ func show_station(station_id: String, station_name: String) -> void:
 
 func refresh() -> void:
 	clear_content()
-	var inventory: Inventory = Server.get_state(Server.LOCAL_PLAYER_ID).inventory
+	var inventory: Inventory = Client.get_state().inventory
 	for recipe: RecipeData in GameData.get_recipes_for_station(_station_id):
 		add_content(_make_recipe_row(recipe, inventory))
 
@@ -56,6 +58,12 @@ static func make_ingredient_label(amounts: Array[ItemAmount], inventory: Invento
 
 
 func _on_craft_pressed(recipe: RecipeData) -> void:
-	if Server.request_craft(Server.LOCAL_PLAYER_ID, recipe.id).ok:
-		SafetyHints.show_once(recipe.safety_hint_id)
+	_last_recipe = recipe
+	Client.craft(recipe.id)
+
+
+# Antwort des Servers (im Solo-Spiel sofort, im Netzwerk etwas später).
+func _on_request_finished(action: StringName, ok: bool, _target: Variant) -> void:
+	if action == &"craft" and ok and _last_recipe != null:
+		SafetyHints.show_once(_last_recipe.safety_hint_id)
 

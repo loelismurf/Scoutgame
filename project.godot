@@ -23,6 +23,7 @@ Events="*res://autoload/events.gd"
 GameData="*res://autoload/game_data.gd"
 Network="*res://scripts/multiplayer/network.gd"
 Server="*res://scripts/multiplayer/server.gd"
+Client="*res://scripts/multiplayer/client.gd"
 
 [display]
 

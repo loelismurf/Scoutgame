@@ -1,9 +1,12 @@
 # Tauscht Spielerfiguren über das Netzwerk aus (Block B, Woche 6). Hängt in scenes/main/main.tscn.
 #
 # Ablauf beim Beitreten:
-#   Client: Verbindung steht → _hello(Name) an den Server
-#   Server: prüft den Namen (NameFilter), legt eine RemotePlayer-Figur an, antwortet mit _welcome
-#           (wer schon da ist) und meldet allen anderen _player_joined.
+#   Client: Verbindung steht → _hello(Name, Zugangsschlüssel) an den Server
+#   Server: Schlüssel → Konto (SaveSession; neu: neues Konto und neuer Schlüssel), Name prüfen
+#           (NameFilter), RemotePlayer-Figur anlegen, gespeicherten Stand laden. Antwort _welcome
+#           (wer schon da ist, wo du stehst, dein Schlüssel), dann Rucksack/Quests (Client) und
+#           Welt (WorldSync). Allen anderen: _player_joined.
+#   Beim Gehen speichert der Server den Stand dieses Spielers und vergisst ihn.
 # Während des Spiels (position_updates_per_second, network.tres):
 #   Client → Server: eigene Position (_submit_transform). Der Server prüft sie mit MovementCheck;
 #                    unmögliche Sprünge setzt er zurück (_correct_position).
@@ -22,18 +25,27 @@ const START_MENU_SCENE: String = "res://scenes/ui/start_menu.tscn"
 const SPAWN_RING_RADIUS: float = 2.5
 const SPAWN_RING_SLOTS: int = 8
 
+## Gruppe, über die Client.gd diesen Node findet.
+const GROUP: StringName = &"player_sync"
+## So lange wartet der Server, bis er einen abgewiesenen Client trennt (damit der Grund ankommt).
+const REJECT_DELAY_SECONDS: float = 0.5
+
 ## Ein Spieler ist dazugekommen oder gegangen (für Anzeigen wie «Wer ist online?»).
 signal roster_changed
+## Nur Server: Ein Mitspieler ist fertig angemeldet (Zustand geladen) – WorldSync schickt ihm die Welt.
+signal player_entered(peer_id: int)
 
 ## Die eigene Figur dieses Programms.
 @export var player: Player
+## Konten und Spielstände der Mitspieler (nur auf dem Server gebraucht).
+@export var save_session: SaveSession
 
 # Alle bekannten Spieler: peer_id → Anzeigename (auch der Host mit 1, falls er mitspielt).
 var _names: Dictionary = {}
 # Figuren der anderen: peer_id → RemotePlayer
 var _avatars: Dictionary = {}
 # Nur auf dem Server: Clients, die _hello geschickt haben → letzte geprüfte Position
-# { peer_id: { "position": Vector3, "yaw": float, "time": float } }
+# { peer_id: { "position": Vector3, "yaw": float, "time": float, "account_id": String } }
 var _joined: Dictionary = {}
 var _welcomed: bool = false
 var _spawn_point: Vector3 = Vector3.ZERO
@@ -42,6 +54,7 @@ var _send_timer: Timer
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	Network.ensure_started()
 	if player != null:
 		_spawn_point = player.global_position
@@ -87,6 +100,44 @@ func get_avatar_count() -> int:
 	return _avatars.size()
 
 
+## Nur Server: alle fertig angemeldeten Mitspieler.
+func get_joined_peers() -> Array[int]:
+	var result: Array[int] = []
+	for peer_id: int in _joined:
+		result.append(peer_id)
+	return result
+
+
+## Nur Server: Position eines Mitspielers übernehmen, wenn sie plausibel ist (MovementCheck).
+## Sonst bleibt die letzte gültige Position, und der Client wird zurückgesetzt. Auch Anfragen
+## (Sammeln, Bauen …) schicken ihre Position mit – so prüft der Server mit dem aktuellen Stand.
+func accept_position(peer_id: int, new_position: Vector3, yaw: float = NAN) -> bool:
+	if not _joined.has(peer_id):
+		return false
+	var entry: Dictionary = _joined[peer_id]
+	var now: float = _now()
+	var plausible: bool = MovementCheck.is_plausible(entry["position"], new_position,
+		now - float(entry["time"]), _max_speed, Network.config)
+	# Nach einem Sturz über den Weltrand setzt sich die Figur selbst an ihren Startplatz zurück.
+	var respawned: bool = new_position.distance_to(_spawn_point) \
+		<= SPAWN_RING_RADIUS + Network.config.distance_tolerance
+	if not plausible and not respawned:
+		if peer_id in multiplayer.get_peers():
+			_correct_position.rpc_id(peer_id, entry["position"])
+		return false
+	entry["position"] = new_position
+	if not is_nan(yaw):
+		entry["yaw"] = yaw
+	entry["time"] = now
+	if not entry.get("seen", false):
+		entry["seen"] = true
+		print("PlayerSync: Server sieht «%s»." % _names.get(peer_id, "?"))
+	var avatar: RemotePlayer = _avatars.get(peer_id)
+	if avatar != null:
+		avatar.set_target(new_position, entry["yaw"])
+	return true
+
+
 # --------------------------------------------------------------------------------------------
 # Senden (Taktgeber)
 # --------------------------------------------------------------------------------------------
@@ -112,7 +163,7 @@ func _broadcast_transforms() -> void:
 
 
 func _send_hello() -> void:
-	_hello.rpc_id(1, Network.player_name)
+	_hello.rpc_id(1, Network.player_name, ClientProfile.get_access_key(Network.server_address))
 
 
 # --------------------------------------------------------------------------------------------
@@ -120,49 +171,81 @@ func _send_hello() -> void:
 # --------------------------------------------------------------------------------------------
 
 @rpc("any_peer", "call_remote", "reliable")
-func _hello(wanted_name: String) -> void:
+func _hello(wanted_name: String, access_key: String) -> void:
 	if not multiplayer.is_server():
 		return
-	var peer_id: int = multiplayer.get_remote_sender_id()
-	if _joined.has(peer_id):
-		return
-	var clean_name: String = NameFilter.clean(wanted_name, peer_id % 1000)
-	var start_position: Vector3 = _next_spawn_position()
-	_joined[peer_id] = {"position": start_position, "yaw": 0.0, "time": _now()}
-	_names[peer_id] = clean_name
-	_spawn_avatar(peer_id, clean_name)
-	_welcome.rpc_id(peer_id, _names, start_position)
-	for other_id: int in _joined:
-		if other_id != peer_id:
-			_player_joined.rpc_id(other_id, peer_id, clean_name)
-	_announce("%s ist dabei." % clean_name)
+	server_add_player(multiplayer.get_remote_sender_id(), wanted_name, access_key)
 
 
 @rpc("any_peer", "call_remote", "unreliable_ordered")
 func _submit_transform(new_position: Vector3, yaw: float) -> void:
-	if not multiplayer.is_server():
-		return
-	var peer_id: int = multiplayer.get_remote_sender_id()
+	if multiplayer.is_server():
+		accept_position(multiplayer.get_remote_sender_id(), new_position, yaw)
+
+
+## Nur Server: einen Mitspieler anmelden (öffentlich, damit Tests es ohne Netzwerk prüfen können).
+## Gibt false zurück, wenn er abgewiesen wurde.
+func server_add_player(peer_id: int, wanted_name: String, access_key: String) -> bool:
+	if _joined.has(peer_id):
+		return false
+	var account: Dictionary = _resolve_account(access_key)
+	var account_id: String = account["account_id"]
+	for entry: Dictionary in _joined.values():
+		if entry["account_id"] == account_id:
+			_reject(peer_id, "Mit diesem Spielstand ist schon jemand verbunden.")
+			return false
+	var clean_name: String = NameFilter.clean(wanted_name, peer_id % 1000)
+	_names[peer_id] = clean_name
+	var avatar: RemotePlayer = _spawn_avatar(peer_id, clean_name)
+	Server.register_player(peer_id, avatar)
+	var saved: Dictionary = save_session.load_player(peer_id, account_id) if save_session != null \
+		else {}
+	if save_session == null:
+		Server.restore_player(peer_id, account_id, {})
+	var start_position: Vector3 = saved.get("position", _next_spawn_position())
+	var start_yaw: float = saved.get("rotation_y", 0.0)
+	_joined[peer_id] = {"position": start_position, "yaw": start_yaw, "time": _now(),
+		"account_id": account_id}
+	avatar.set_target(start_position, start_yaw)
+	if peer_id in multiplayer.get_peers():
+		_welcome.rpc_id(peer_id, _names, start_position, start_yaw, account["access_key"])
+		for other_id: int in _joined:
+			if other_id != peer_id:
+				_player_joined.rpc_id(other_id, peer_id, clean_name)
+	Client.push_state(peer_id)
+	player_entered.emit(peer_id)
+	_announce("%s ist dabei." % clean_name)
+	return true
+
+
+## Nur Server: Mitspieler abmelden – Stand speichern, dann vergessen.
+func server_remove_player(peer_id: int) -> void:
 	if not _joined.has(peer_id):
 		return
-	var entry: Dictionary = _joined[peer_id]
-	var now: float = _now()
-	var plausible: bool = MovementCheck.is_plausible(entry["position"], new_position,
-		now - float(entry["time"]), _max_speed, Network.config)
-	# Nach einem Sturz über den Weltrand setzt sich die Figur selbst an ihren Startplatz zurück.
-	var respawned: bool = new_position.distance_to(_spawn_point) \
-		<= SPAWN_RING_RADIUS + Network.config.distance_tolerance
-	if not plausible and not respawned:
-		_correct_position.rpc_id(peer_id, entry["position"])
+	if save_session != null:
+		save_session.save_player(peer_id)
+	_joined.erase(peer_id)
+	Server.remove_player(peer_id)
+	for other_id: int in _joined:
+		if other_id in multiplayer.get_peers():
+			_player_left.rpc_id(other_id, peer_id)
+	_remove_player(peer_id)
+
+
+func _resolve_account(access_key: String) -> Dictionary:
+	if save_session != null:
+		return save_session.resolve_account(access_key)
+	return {"account_id": Uuid.v4(), "access_key": ""}
+
+
+func _reject(peer_id: int, reason: String) -> void:
+	print("PlayerSync: Abgewiesen (%d): %s" % [peer_id, reason])
+	if not peer_id in multiplayer.get_peers():
 		return
-	entry["position"] = new_position
-	entry["yaw"] = yaw
-	entry["time"] = now
-	var avatar: RemotePlayer = _avatars.get(peer_id)
-	if avatar != null:
-		if not avatar.has_position():
-			print("PlayerSync: Server sieht «%s»." % avatar.display_name)
-		avatar.set_target(new_position, yaw)
+	_rejected.rpc_id(peer_id, reason)
+	await get_tree().create_timer(REJECT_DELAY_SECONDS).timeout
+	if peer_id in multiplayer.get_peers():
+		multiplayer.multiplayer_peer.disconnect_peer(peer_id)
 
 
 # --------------------------------------------------------------------------------------------
@@ -170,10 +253,12 @@ func _submit_transform(new_position: Vector3, yaw: float) -> void:
 # --------------------------------------------------------------------------------------------
 
 @rpc("authority", "call_remote", "reliable")
-func _welcome(names: Dictionary, start_position: Vector3) -> void:
+func _welcome(names: Dictionary, start_position: Vector3, start_yaw: float, access_key: String) -> void:
 	_welcomed = true
+	if not access_key.is_empty():
+		ClientProfile.set_access_key(Network.server_address, access_key)
 	if player != null:
-		player.restore_transform(start_position, player.get_yaw())
+		player.restore_transform(start_position, start_yaw)
 	var own_id: int = multiplayer.get_unique_id()
 	_names = names
 	for peer_id: int in names:
@@ -210,6 +295,11 @@ func _receive_transforms(transforms: Dictionary) -> void:
 
 
 @rpc("authority", "call_remote", "reliable")
+func _rejected(reason: String) -> void:
+	Network.disconnect_reason = reason
+
+
+@rpc("authority", "call_remote", "reliable")
 func _correct_position(valid_position: Vector3) -> void:
 	if player != null:
 		player.restore_transform(valid_position, player.get_yaw())
@@ -220,12 +310,8 @@ func _correct_position(valid_position: Vector3) -> void:
 # --------------------------------------------------------------------------------------------
 
 func _on_peer_disconnected(peer_id: int) -> void:
-	if not Network.is_server() or not _joined.has(peer_id):
-		return
-	_joined.erase(peer_id)
-	for other_id: int in _joined:
-		_player_left.rpc_id(other_id, peer_id)
-	_remove_player(peer_id)
+	if Network.is_server():
+		server_remove_player(peer_id)
 
 
 func _on_connection_lost(_reason: String) -> void:
@@ -233,14 +319,15 @@ func _on_connection_lost(_reason: String) -> void:
 	get_tree().change_scene_to_file.call_deferred(START_MENU_SCENE)
 
 
-func _spawn_avatar(peer_id: int, player_name: String) -> void:
+func _spawn_avatar(peer_id: int, player_name: String) -> RemotePlayer:
 	if _avatars.has(peer_id):
-		return
+		return _avatars[peer_id]
 	var avatar := REMOTE_PLAYER_SCENE.instantiate() as RemotePlayer
 	avatar.setup(peer_id, player_name, Network.config.remote_smoothing)
 	add_child(avatar)
 	_avatars[peer_id] = avatar
 	roster_changed.emit()
+	return avatar
 
 
 func _remove_player(peer_id: int) -> void:

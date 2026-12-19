@@ -9,14 +9,14 @@ const SLOT_SIZE := Vector2(80, 70)
 func _ready() -> void:
 	super()
 	set_title("Rucksack")
-	Server.inventory_changed.connect(func(player_id: int) -> void:
-		if player_id == Server.LOCAL_PLAYER_ID and visible:
+	Client.inventory_changed.connect(func() -> void:
+		if visible:
 			refresh())
 
 
 func refresh() -> void:
 	clear_content()
-	var state: PlayerState = Server.get_state(Server.LOCAL_PLAYER_ID)
+	var state: PlayerState = Client.get_state()
 	if state == null:
 		return
 	var grid := GridContainer.new()

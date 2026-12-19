@@ -78,9 +78,9 @@ Legende: `[x]` erledigt · `[ ]` offen · `[~]` teilweise / vorläufig erledigt 
 - **Fertig, wenn:** Zwei Instanzen sehen sich gegenseitig ✔ (`tests/network/two_instances.ps1`)
 
 #### Woche 7: Server-Autorität
-- [ ] Inventar, Sammeln, Quests, Crafting, Bauen als Server-Anfragen (RPC)
+- [x] Inventar, Sammeln, Quests, Crafting, Bauen als Server-Anfragen (RPC) – `Client`-Autoload, `WorldSync`, Konten mit Zugangsschlüssel
 - [x] Plausibilitätsprüfung Bewegung (Tempo, Teleport) – `MovementCheck`, schon in Woche 6 eingebaut
-- **Fertig, wenn:** Ein manipulierter Client kann sich kein Material geben
+- **Fertig, wenn:** Ein manipulierter Client kann sich kein Material geben ✔ (`test_network_authority.gd`, Probe-Client in `two_instances.ps1`)
 
 #### Woche 8: Speichern/Laden
 Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum vom Testergebnis ab.
@@ -155,3 +155,4 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
 | 2026-12-19 | Pausenmenü, Sammel-/Bau-Effekte, Quest-Banner | GUT 52/52, Rauchtest 11/11 |
 | 2026-12-19 | Speichern/Laden (Block B Woche 8, vorgezogen): Journal, Autosave, Backups | GUT 70/70, Rauchtest 11/11 |
 | 2026-12-19 | Block B Woche 6: Network-Autoload, Startmenü, PlayerSync, Bewegungsprüfung, Namensfilter | GUT 77/77, Rauchtest 11/11, Netzwerk-Test (2 Programme) bestanden |
+| 2026-12-19 | Block B Woche 7: Client-Autoload (Anfragen als RPC), WorldSync, Konten/Speichern pro Mitspieler | GUT 85/85, Rauchtest 11/11, Netzwerk-Test mit Probe-Client bestanden |

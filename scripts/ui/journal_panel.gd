@@ -15,7 +15,7 @@ func _ready() -> void:
 
 func refresh() -> void:
 	clear_content()
-	var quest_log: QuestLog = Server.get_state(Server.LOCAL_PLAYER_ID).quest_log
+	var quest_log: QuestLog = Client.get_state().quest_log
 	var active_ids: Array[String] = quest_log.get_active_ids()
 	if active_ids.is_empty():
 		add_content(make_label("Keine laufenden Aufgaben. Figuren mit einem «!» haben etwas für dich.", 16))

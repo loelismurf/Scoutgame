@@ -6,8 +6,8 @@ extends VBoxContainer
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	Server.quests_changed.connect(_on_changed)
-	Server.inventory_changed.connect(_on_changed)
+	Client.quests_changed.connect(_on_changed)
+	Client.inventory_changed.connect(_on_changed)
 	refresh()
 
 
@@ -15,7 +15,7 @@ func refresh() -> void:
 	for child: Node in get_children():
 		remove_child(child)
 		child.queue_free()
-	var state: PlayerState = Server.get_state(Server.LOCAL_PLAYER_ID)
+	var state: PlayerState = Client.get_state()
 	if state == null:
 		return
 	for quest_id: String in state.quest_log.get_active_ids():
@@ -44,6 +44,5 @@ func _make_label(text: String, font_size: int) -> Label:
 	return label
 
 
-func _on_changed(player_id: int) -> void:
-	if player_id == Server.LOCAL_PLAYER_ID:
-		refresh.call_deferred()
+func _on_changed() -> void:
+	refresh.call_deferred()

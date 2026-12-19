@@ -41,6 +41,5 @@ func interact(user: Node3D) -> void:
 	if not enabled:
 		return
 	interacted.emit(user)
-	var player := user as Player
-	if player != null and not interaction_id.is_empty():
-		Server.request_interact(player.player_id, self)
+	if user is Player and not interaction_id.is_empty():
+		Client.interact(self)
