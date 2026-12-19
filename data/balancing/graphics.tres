@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GraphicsConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/graphics_config.gd" id="1_graphics"]
+
+[resource]
+script = ExtResource("1_graphics")
+compatibility_sun_factor = 0.55
+compatibility_ambient_factor = 0.45
+compatibility_brightness = 0.9
+compatibility_saturation = 0.8

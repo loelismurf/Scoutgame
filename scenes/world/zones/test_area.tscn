@@ -23,6 +23,8 @@
 [ext_resource type="PackedScene" path="res://scenes/world/common/gather_beerenstrauch.tscn" id="21_beeren"]
 [ext_resource type="Material" path="res://assets/materials/blockout_wood_dark.tres" id="22_post"]
 
+[ext_resource type="Script" path="res://scripts/world/renderer_compensation.gd" id="23_renderer"]
+
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
 sky_top_color = Color(0.33, 0.52, 0.8, 1)
 sky_horizon_color = Color(0.78, 0.8, 0.82, 1)
@@ -70,7 +72,9 @@ size = Vector3(11, 3, 11)
 
 [node name="TestArea" type="Node3D"]
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." node_paths=PackedStringArray("sun")]
+script = ExtResource("23_renderer")
+sun = NodePath("../Sun")
 environment = SubResource("Environment_main")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
