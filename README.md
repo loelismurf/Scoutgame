@@ -95,6 +95,12 @@ Im Editor geht es auch über das Panel «GUT» unten. Anleitung: [Tests schreibe
 Ohne `-Gui` prüft das Skript automatisch, ob sich beide sehen. Heimnetz, Internet und reiner Server:
 [Netzwerk](documentation/multiplayer/netzwerk.md).
 
+**eCamp-Verbindung prüfen** (braucht eine lokale eCamp-Instanz mit Docker,
+[Einrichtung](documentation/architecture/ecamp-integration.md#101-lokale-instanz-starten)):
+```powershell
+& "D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe" --headless --path . -s tests/ecamp/ecamp_probe.gd
+```
+
 ## Grundprinzipien des Projekts
 
 - **Vollständig offen bearbeitbar:** Alle Inhalte liegen als normale Dateien vor (GDScript, Godot-Szenen

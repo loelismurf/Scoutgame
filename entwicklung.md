@@ -3,8 +3,8 @@
 Arbeitsliste zum [Entwicklungsplan](documentation/konzept/09-entwicklungsplan.md). Nach jedem erledigten
 Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar, wo es weitergeht.
 
-**Nächster offener Punkt:** Block B, Woche 9 → eCamp-Fork lokal starten (braucht Docker – Rückfrage), Test auf
-echtem schwachem PC ([Ablauf](documentation/spieltests/schwacher-pc.md)). Parallel offen: Block A, Woche 5 → Test mit 5 Personen (Ablauf in
+**Nächster offener Punkt:** Block B, Woche 9 → Test auf echtem schwachem PC
+([Ablauf](documentation/spieltests/schwacher-pc.md)), danach Übergabe mit Tag `v0.1-prototyp`. Parallel offen: Block A, Woche 5 → Test mit 5 Personen (Ablauf in
 [documentation/spieltests/README.md](documentation/spieltests/README.md)).
 
 Legende: `[x]` erledigt · `[ ]` offen · `[~]` teilweise / vorläufig erledigt (Bemerkung dahinter)
@@ -95,7 +95,9 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
 #### Woche 9: Prüfung und Übergabe (Meilenstein M3)
 - [~] Test auf schwachem PC (Compatibility-Renderer), Fehler beheben – auf dem Entwickler-PC geprüft, Überbelichtung
   behoben (`RendererCompensation`, `graphics.tres`); Test auf echtem schwachem PC offen ([Ablauf](documentation/spieltests/schwacher-pc.md))
-- [ ] eCamp-Fork lokal starten und API erkunden
+- [x] eCamp lokal starten und API erkunden – Original-eCamp (noch kein Fork) mit Docker, Anmeldung, Lesen und
+  Schreiben geprüft, Godot-Probe `tests/ecamp/ecamp_probe.gd` ([Ergebnisse](documentation/architecture/ecamp-integration.md#10-erkundung-der-api-dezember-2026));
+  Gespräch mit den eCamp-Entwicklern offen
 - [ ] Übergabe in `documentation/uebergaben/`, Tag `v0.1-prototyp`
 
 ---
@@ -159,3 +161,4 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
 | 2026-12-19 | Block B Woche 7: Client-Autoload (Anfragen als RPC), WorldSync, Konten/Speichern pro Mitspieler | GUT 85/85, Rauchtest 11/11, Netzwerk-Test mit Probe-Client bestanden |
 | 2026-12-19 | Block B Woche 8 fertig: Rechteprüfung permissions.gd, Abbauen eigener Gebäude (Solo und Netzwerk) | GUT 92/92, Rauchtest 11/11, Netzwerk-Test bestanden |
 | 2026-12-19 | Block B Woche 9 (Teil): Compatibility-Renderer geprüft, Überbelichtung ausgeglichen | GUT 92/92, Rauchtest 11/11, Bildertour im Compatibility-Renderer |
+| 2026-12-19 | Block B Woche 9: eCamp lokal (API, Datenbank, Varnish aus Quellcode), API erkundet, Godot-Probe | Probe meldet Anmeldung + 8 Lager gelesen; Schreiben und Rechte (403) mit curl geprüft |

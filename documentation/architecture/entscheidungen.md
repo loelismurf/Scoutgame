@@ -195,3 +195,17 @@ Vorlage für neue Einträge:
   grosser Umbau von HUD, Tests und Speichern).
 - Folgen: Interest Management (nur Spieler in der Nähe) ist eine Filterzeile in `_broadcast_transforms`.
   Bis Woche 7 spielt ein Client Sammeln/Quests/Bauen in einer lokalen Probewelt.
+
+## E-019: eCamp-Adapter spricht per Bearer-Token; lokale Instanz aus dem Quellcode
+- Datum: 2026-12-19
+- Status: angenommen
+- Kontext: Erkundung der eCamp-API (Block B, Woche 9). eCamp liefert das JWT in zwei Cookies; die
+  Docker-Hub-Images sind veraltet; der volle Stack (Frontend, Druck, Mail, Proxy) ist für den Spielserver unnötig.
+- Entscheidung: Der Spielserver setzt die zwei Cookie-Hälften zu einem Token zusammen und sendet es als
+  `Authorization: Bearer`. Für Entwicklung und API-Vertragstests läuft eine minimale lokale Instanz (Datenbank,
+  API, Varnish) aus dem geklonten Quellcode, mit eigenen Container-Namen
+  (`tests/ecamp/docker-compose.scoutgame.yml`).
+- Alternativen: Cookies in Godot verwalten (mehr Code, kein Vorteil); vollen eCamp-Stack starten (mehr Speicher,
+  Portkonflikte mit anderen lokalen Diensten); Docker-Hub-Images (Stand 2023/2025, passen nicht zum Quellcode).
+- Folgen: Kein eCamp-Code im Spiel; die Compose-Datei ist eigene Konfiguration. Details:
+  [eCamp-Integration, Abschnitt 10](ecamp-integration.md#10-erkundung-der-api-dezember-2026).

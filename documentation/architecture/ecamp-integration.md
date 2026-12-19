@@ -30,8 +30,8 @@ ihn über seine API an. Vorteile:
 
 **Technik:** PHP mit Symfony und API Platform, PostgreSQL, Vue.js-Frontend, Betrieb über Docker
 (`docker-compose.yml`, zusätzlich Helm-Ordner für Kubernetes). REST-API mit HAL- und JSON:API-Ausgabe,
-OpenAPI-Dokumentation unter `/api`. Anmeldung per E-Mail/Passwort mit JWT (Cookies), zusätzlich
-OAuth (MiData der PBS, Google).
+OpenAPI-Beschreibung unter `/docs.jsonopenapi`. Anmeldung per E-Mail/Passwort mit JWT (Cookies, auch als
+`Authorization: Bearer` nutzbar), zusätzlich OAuth (MiData der PBS, Google). Details: Abschnitt 10.
 
 **Nicht vorhanden:** Ein Budget- bzw. Finanzmodul wurde im Backend nicht gefunden.
 
@@ -120,7 +120,8 @@ eCamp steht unter der **GNU AGPL v3**. Folgen:
 | Später | Eigener Server oder Container für den Fork |
 
 Der eCamp-Stack (PHP, PostgreSQL, Frontend, Proxy) braucht deutlich mehr Arbeitsspeicher als der
-Godot-Server allein. Das wird beim Lasttest in Phase 3 gemessen und bei der Serverwahl berücksichtigt.
+Godot-Server allein. Gemessen (Dezember 2026, ohne Frontend): API 150 MB, Datenbank 55 MB, Zwischenspeicher
+100 MB – zusammen rund 300 MB im Leerlauf. Das wird beim Lasttest in Phase 3 gemessen und bei der Serverwahl berücksichtigt.
 Lokal braucht es Docker; die Lizenzbedingungen von Docker Desktop vorher prüfen.
 
 ## 9. Umsetzungsreihenfolge
@@ -135,3 +136,99 @@ Lokal braucht es Docker; die Lizenzbedingungen von Docker Desktop vorher prüfen
 | Finanzmodul im Fork / upstream | Ausbau |
 
 Siehe [Entwicklungsplan](../konzept/09-entwicklungsplan.md), Abschnitte 10.6 und 10.8.
+
+## 10. Erkundung der API (Dezember 2026)
+
+Stand: eCamp `devel`, Commit `22dcc7d8a`, lokal mit Docker. Geprüft mit `curl` und mit Godot
+([`tests/ecamp/ecamp_probe.gd`](../../tests/ecamp/ecamp_probe.gd)). Ein Fork ist noch nicht angelegt – erkundet
+wurde das Original; der Fork kommt in Block E.
+
+### 10.1 Lokale Instanz starten
+
+Die Docker-Hub-Images von eCamp sind veraltet (`latest` von 2023). Deshalb wird die API aus dem geklonten
+Quellcode gebaut (rund eine Minute). Für die Erkundung reichen **drei Dienste**: Datenbank, API und der
+Zwischenspeicher Varnish. Frontend, Druckdienst, Mail und Proxy werden nicht gebraucht.
+
+1. eCamp **ausserhalb des Spielordners** klonen: `git clone https://github.com/ecamp/ecamp3.git ecamp3-scoutgame`
+2. [`tests/ecamp/docker-compose.scoutgame.yml`](../../tests/ecamp/docker-compose.scoutgame.yml) in den Klon kopieren.
+   Die Datei vergibt eigene Container-Namen (`sg-ecamp3-…`) und öffnet nur `127.0.0.1:3101`.
+3. `docker compose -f docker-compose.scoutgame.yml -p ecamp3-scoutgame up -d --build`
+4. Einmalig Datenbank füllen und Anmelde-Schlüssel erzeugen (Befehle stehen oben in der Compose-Datei).
+   Die Datenbank bekommt die **Entwicklungsdaten** von eCamp: 5 Testkonten (Passwort `test`) und 7 Lager.
+5. Prüfen: `godot --headless --path . -s tests/ecamp/ecamp_probe.gd` → «ECAMP: … Lager gelesen – FERTIG»
+
+Stolpersteine, die beim Einrichten auftraten:
+
+| Beobachtung | Ursache | Lösung |
+|---|---|---|
+| Anmeldung → HTTP 500 | Datenbank leer; das Produktions-Image migriert nicht selbst | `migrate-database` einmal ausführen |
+| Anmeldung → HTTP 500 (danach) | Keine JWT-Schlüssel in `config/jwt/` | Schlüssel erzeugen; Ordner liegt in einem Volume und bleibt erhalten |
+| Schreiben → HTTP 500 | Die API meldet jede Änderung an Varnish (`http-cache`); ohne Varnish bricht sie ab | Varnish mitstarten (kein Port nach aussen nötig) |
+| Umlaute kaputt (`Malformed UTF-8`) | Konsole von Git Bash, nicht eCamp | JSON-Text als UTF-8 senden (Godot tut das) |
+
+### 10.2 Anmeldung
+
+- `POST /authentication_token` mit `{"identifier": "<E-Mail>", "password": "<Passwort>"}` → **204** ohne Inhalt.
+  Falsches Passwort → **401** `{"code":401,"message":"Invalid credentials."}`.
+- Das JWT kommt **in zwei Cookies**: `<prefix>jwt_hp` (Kopf + Inhalt, für JavaScript lesbar) und
+  `<prefix>jwt_s` (Signatur, HttpOnly), dazu `<prefix>refresh_token`. Lokal ist der Prefix `localhost_`.
+- **Für den Spielserver:** beide Hälften mit einem Punkt verbinden und als `Authorization: Bearer <jwt>`
+  senden – das funktioniert ohne Cookie-Verwaltung (in Godot geprüft).
+- Der Token-Inhalt nennt die eigene Benutzer-IRI (`"user": "/users/<id>"`) und gilt **12 Stunden**.
+  Erneuern: `POST /token/refresh` mit dem Refresh-Token.
+- Ohne Anmeldung → 401. Ausnahmen: Einstieg `/`, `/docs…`, `/content_types`, Registrierung `POST /users`.
+
+### 10.3 Aufbau der API
+
+- **Einstieg `GET /`** (HAL) listet alle Sammlungen mit URI-Vorlagen und Filtern, z. B.
+  `/camps{/id}{?campCollaborator,isPrototype}`, `/schedule_entries{/id}{?period,…,start[after],…}`.
+  Der Adapter soll Adressen hier ablesen, statt sie fest einzubauen.
+- Antwortformate über `Accept`: `application/hal+json` (empfohlen, Verweise unter `_links`, eingebettete
+  Objekte unter `_embedded`), `application/ld+json`, `application/vnd.api+json`.
+- Objekte werden über **IRIs** referenziert (`/camps/6973c230d6b1`), nicht über nackte IDs.
+- **Lagerliste braucht einen Filter:** `GET /camps` ohne Filter → 400. Eigene Lager:
+  `GET /camps?campCollaborator=/users/<id>`; Vorlagen: `GET /camps?isPrototype=true`.
+
+### 10.4 Was ein Lager enthält (gemessen am Testlager «Harry Potter Lager»)
+
+| Sammlung | Anzahl | Wichtige Felder | Verweise |
+|---|---|---|---|
+| `camps` | – | `title`, `shortTitle`, `motto`, `kind`, `isPrototype`, Adresse | `periods`, `categories`, `activities`, `materialLists`, `campCollaborations`, `checklists` |
+| `periods` | 2 | `description`, `start`, `end` (Datum) | `days`, `scheduleEntries`, `materialItems` |
+| `days` | 8 | `number`, `dayOffset`, `start`, `end` | – |
+| `schedule_entries` | 60 | `start`, `end` (ISO, UTC), `dayNumber`, `number` («1.1») | `activity`, `day`, `period` |
+| `categories` | 5 | `short`, `name`, `color`, `numberingStyle` (z. B. LS Lagersport, LA Lageraktivität, ES Essen) | `rootContentNode`, `preferredContentTypes` |
+| `activities` | 39 | `title`, `location` | `category`, `scheduleEntries`, `rootContentNode`, `activityResponsibles`, `progressLabel` |
+| `material_items` | 29 | `article` (Freitext), `quantity`, `unit`, `done` | `materialList`, `period` |
+| `camp_collaborations` | 7 | `role` (`guest`, `member`, `manager`), `status`, `abbreviation` | `user` |
+
+Für die Zuordnung (Abschnitt 4) heisst das: Lagertag = `dayNumber`, Uhrzeit aus `start`/`end`,
+Aktivitätstyp über `category.short`, Material als Freitext – die geplante Spalte `gameItemId` fehlt wie erwartet.
+Die Blockbeschreibung steckt im Inhaltsbaum (`rootContentNode` → `content_nodes`); für Missionen reicht vorerst
+der Titel.
+
+### 10.5 Schreiben (getestet)
+
+| Schritt | Anfrage | Ergebnis |
+|---|---|---|
+| Lager anlegen | `POST /camps` mit `title`, `shortTitle`, `motto` und eingebetteten `periods` | 201; Abschnitt und Ersteller-Rolle `manager` werden mit angelegt |
+| Kategorie anlegen | `POST /categories` mit `camp`, `short`, `name`, `color`, `numberingStyle` | 201 |
+| Programmblock anlegen | `POST /activities` mit `title`, `location`, `category` und eingebetteten `scheduleEntries` (`period`, `start`, `end`) | 201; Nummer «1.1» vergeben. Das Feld `camp` ist **nicht** erlaubt – das Lager ergibt sich aus der Kategorie |
+| Als Gast ändern | `PATCH /camps/<id>` (`application/merge-patch+json`) | 403 – die Rechte prüft eCamp selbst |
+
+Ein neues Lager hat **keine Kategorien**. eCamp kopiert sie normalerweise aus einer Vorlage
+(`campPrototype` beim Anlegen). Für das Spiel heisst das: eine Spiel-Vorlage im Fork mit den Kategorien
+anlegen, die `data/camps/category_mapping.tres` kennt, und neue Lager immer davon ableiten.
+
+### 10.6 Folgerungen für den Adapter (Block E)
+
+1. `ecamp_client.gd` verwendet **Bearer-Token** (aus den zwei Cookies gebaut) statt Cookies. Ein Token pro
+   Spielerkonto, im Spielserver gehalten, nie an Clients geschickt. Vor Ablauf (12 h) erneuern.
+2. Adressen aus dem Einstieg `/` lesen; Filter immer setzen (`campCollaborator`, `camp`, `period`).
+3. Eine **Spiel-Lagervorlage** (Prototyp) mit festen Kategorie-Kürzeln ist Voraussetzung für die Zuordnung.
+4. **Konten:** `POST /users` ist offen, verlangt aber reCAPTCHA und eine Aktivierung per E-Mail
+   (`/users/{id}/activate`). Für pseudonyme Spielerkonten braucht der Fork einen eigenen Weg (vom Spielserver
+   angelegte, sofort aktive Konten) – zusammen mit dem Einmal-Anmeldelink mit den eCamp-Entwicklern besprechen.
+   Noch nicht getestet.
+5. **Budget:** Im Quellcode bestätigt – kein Finanzmodul (`budget` kommt im Backend nirgends vor).
+6. Für **API-Vertragstests** taugt die Probe als Ausgangspunkt: Anmelden, Lager lesen, Felder aus 10.4 prüfen.

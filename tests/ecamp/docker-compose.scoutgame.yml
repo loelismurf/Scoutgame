@@ -1,0 +1,63 @@
+# Scoutgame: minimale lokale eCamp-Instanz zum Erkunden der API (aus dem geklonten Quellcode gebaut).
+# Diese Datei in den Hauptordner eines eCamp-Klons kopieren (ausserhalb des Spielordners), z. B.
+#   git clone https://github.com/ecamp/ecamp3.git ecamp3-scoutgame
+# Start:  docker compose -f docker-compose.scoutgame.yml -p ecamp3-scoutgame up -d --build
+# Stopp:  docker compose -f docker-compose.scoutgame.yml -p ecamp3-scoutgame down
+# Dienste: Datenbank, API, Zwischenspeicher (Varnish). Eigene Container-Namen (sg-…), damit nichts mit anderen eCamp-Containern auf diesem Rechner kollidiert.
+# API nur lokal erreichbar: http://127.0.0.1:3101/
+# Erster Start (einmalig): Datenbank füllen und Anmelde-Schlüssel erzeugen:
+#   docker exec sg-ecamp3-api migrate-database
+#   docker exec sg-ecamp3-api sh -c 'echo "$JWT_PASSPHRASE" | openssl genpkey -out config/jwt/private.pem -pass stdin -aes256 -algorithm rsa -pkeyopt rsa_keygen_bits:4096 && echo "$JWT_PASSPHRASE" | openssl pkey -in config/jwt/private.pem -passin stdin -out config/jwt/public.pem -pubout && chmod 644 config/jwt/*.pem'
+# Testkonto der eCamp-Entwicklungsdaten: test@example.com / test (nur lokal!)
+services:
+  database:
+    image: postgres:18-alpine
+    container_name: 'sg-ecamp3-database'
+    environment:
+      - POSTGRES_DB=ecamp3dev
+      - POSTGRES_PASSWORD=ecamp3
+      - POSTGRES_USER=ecamp3
+    volumes:
+      - sg-db-data:/var/lib/postgresql:rw
+      - ./create-ecamp3-test-database.sh:/docker-entrypoint-initdb.d/create-ecamp3-test-database.sh:ro
+
+  api:
+    # Aus dem geklonten Stand gebaut (Docker-Hub-Images sind veraltet).
+    image: sg-ecamp3-api:devel
+    build:
+      context: ./api
+      target: frankenphp_prod
+    container_name: 'sg-ecamp3-api'
+    depends_on:
+      - database
+    ports:
+      - '127.0.0.1:3101:3001'
+    volumes:
+      - sg-jwt:/app/config/jwt
+    environment:
+      APP_ENV: prod
+      APP_DEBUG: 0
+      DATA_MIGRATIONS_DIR: dev-data
+      DATABASE_URL: "postgresql://ecamp3:ecamp3@database:5432/ecamp3dev?serverVersion=18&charset=utf8"
+      LOG_LEVEL: info
+      ADDITIONAL_TRUSTED_HOSTS: '.*'
+      SERVER_NAME: ':3001'
+      JWT_PASSPHRASE: '6521faf03b5be499f97cf0b40dc495f2'  # Wert aus api/.env (nur lokale Entwicklung)
+    restart: on-failure
+
+  # Zwischenspeicher wie im Original – die API meldet ihm nach jeder Änderung, was veraltet ist.
+  http-cache:
+    image: varnish:9.1.0
+    container_name: 'sg-ecamp3-http-cache'
+    depends_on:
+      - api
+    volumes:
+      - ./api/docker/varnish/vcl/:/etc/varnish/:ro
+    command: -a :8081,HTTP -p http_max_hdr=96
+    environment:
+      - COOKIE_PREFIX=localhost_
+      - VARNISH_HTTP_PORT=8080
+
+volumes:
+  sg-db-data:
+  sg-jwt:
