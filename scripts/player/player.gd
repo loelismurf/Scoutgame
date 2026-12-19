@@ -64,6 +64,20 @@ func is_building() -> bool:
 	return placer != null and placer.is_active()
 
 
+## Drehung der Figur um die Hochachse (für den Spielstand).
+func get_yaw() -> float:
+	return _visual.rotation.y
+
+
+## Figur an eine gespeicherte Stelle setzen (Laden eines Spielstands). Die Kamera springt mit.
+func restore_transform(position: Vector3, yaw: float) -> void:
+	global_position = position
+	velocity = Vector3.ZERO
+	_visual.rotation.y = yaw
+	reset_physics_interpolation()
+	_camera_rig.snap_to_target(yaw)
+
+
 ## Blickrichtung der Figur (waagrecht). Godot-Konvention: «vorne» ist -Z.
 func get_facing_direction() -> Vector3:
 	return -_visual.global_basis.z

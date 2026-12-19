@@ -90,6 +90,13 @@ func _process(delta: float) -> void:
 		_get_target_point(), _smooth_weight(config.follow_smoothing, delta))
 
 
+## Springt sofort hinter die Figur (nach dem Laden eines Spielstands), Blick in Richtung «yaw».
+func snap_to_target(yaw: float) -> void:
+	_yaw = yaw
+	_apply_rotation()
+	global_position = target.global_position + Vector3.UP * config.height
+
+
 ## Wandelt die Stick-/Tasten-Eingabe in eine Laufrichtung in der Welt um.
 ## «Vorwärts» heisst: in die Richtung, in die die Kamera schaut (ohne Neigung).
 func get_move_direction(input_vector: Vector2) -> Vector3:

@@ -82,9 +82,14 @@ Legende: `[x]` erledigt · `[ ]` offen · `[~]` teilweise / vorläufig erledigt 
 - **Fertig, wenn:** Ein manipulierter Client kann sich kein Material geben
 
 #### Woche 8: Speichern/Laden
-- [ ] `SaveManager` nach [Persistenzmodell](documentation/architecture/persistenz.md): IDs, Journal, `save_version`
-- [ ] Sicheres Schreiben (Temp-Datei + Umbenennen), Autosave 60 s, Backups
-- **Fertig, wenn:** Server abschiessen, neu starten → kein Verlust ausser max. 60 s Bewegung
+Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum vom Testergebnis ab.
+- [x] `SaveSession` + `SaveStore` nach [Persistenzmodell](documentation/architecture/persistenz.md): Spieler-UUID,
+      Objekt-IDs mit Besitzer, Journal mit Transaktions-ID, `save_version` + Migrationen
+- [x] Sicheres Schreiben (Temp-Datei + Umbenennen), Autosave 60 s, tägliche Backups (7 Tage)
+- [x] Absturz-Test `tests/integration/test_save_load.gd`: Rucksack, Quests, Gebäude kommen aus dem Journal
+      zurück, nichts doppelt; neuere Spielstand-Version wird nicht überschrieben
+- [ ] Rechteprüfung `scripts/save/permissions.gd` – erst mit Mehrspieler nötig (Woche 7)
+- **Fertig, wenn:** Server abschiessen, neu starten → kein Verlust ausser max. 60 s Bewegung ✔ (im Test simuliert)
 
 #### Woche 9: Prüfung und Übergabe (Meilenstein M3)
 - [ ] Test auf schwachem PC (Compatibility-Renderer), Fehler beheben
@@ -147,3 +152,4 @@ Legende: `[x]` erledigt · `[ ]` offen · `[~]` teilweise / vorläufig erledigt 
 | 2026-12-19 | Spielspass-Test 1 vorbereitet: Ablauf, Bogen, Spieltest-Modus | GUT 45/45, Rauchtest 11/11 |
 | 2026-12-19 | Quest-Markierungen, Tagebuch, Sicherheitshinweise | GUT 46/46, Rauchtest 11/11 |
 | 2026-12-19 | Pausenmenü, Sammel-/Bau-Effekte, Quest-Banner | GUT 52/52, Rauchtest 11/11 |
+| 2026-12-19 | Speichern/Laden (Block B Woche 8, vorgezogen): Journal, Autosave, Backups | GUT 70/70, Rauchtest 11/11 |

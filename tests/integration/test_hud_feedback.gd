@@ -8,6 +8,14 @@ var _hud: Hud
 var _player: Player
 
 
+func before_all() -> void:
+	SaveSession.enabled = false  # hier geht es nicht ums Speichern
+
+
+func after_all() -> void:
+	SaveSession.enabled = true
+
+
 func before_each() -> void:
 	Server.reset()
 	_main = MAIN_SCENE.instantiate()

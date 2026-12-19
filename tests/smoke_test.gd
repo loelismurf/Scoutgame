@@ -16,6 +16,7 @@ var _last_message_title: String = ""
 
 
 func _ready() -> void:
+	SaveSession.enabled = false  # der Rauchtest soll keinen echten Spielstand anlegen
 	_run_all.call_deferred()
 
 

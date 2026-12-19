@@ -124,6 +124,27 @@ func has_all(amounts: Array[ItemAmount]) -> bool:
 	return true
 
 
+## Für den Spielstand: nur IDs und Zahlen, z. B. {"slots": [{"id": "holz", "count": 12}, {}, …]}.
+func to_dict() -> Dictionary:
+	return {"slots": get_slots()}
+
+
+## Stellt den Rucksack aus einem gespeicherten Stand wieder her (ersetzt den bisherigen Inhalt).
+## Unbekannte Gegenstands-IDs bleiben erhalten, damit nichts verloren geht (Persistenzmodell 2).
+func load_from_dict(data: Dictionary) -> void:
+	var saved: Array = data.get("slots", [])
+	var slot_count: int = maxi(_slots.size(), saved.size())
+	_slots.clear()
+	_slots.resize(slot_count)
+	for i: int in slot_count:
+		_slots[i] = {}
+		if i < saved.size() and saved[i] is Dictionary and (saved[i] as Dictionary).has("id"):
+			var slot: Dictionary = saved[i]
+			if int(slot.get("count", 0)) > 0:
+				_slots[i] = {"id": String(slot["id"]), "count": int(slot["count"])}
+	changed.emit()
+
+
 func _max_stack(item_id: String) -> int:
 	var item: ItemData = GameData.get_item(item_id)
 	return item.max_stack if item != null else 0

@@ -105,3 +105,36 @@ Tauschgeschäfte oder Bau-Beiträge.
 - Server während eines Bau-Beitrags beenden → Beitrag ist nach Neustart vorhanden, nicht doppelt.
 - Alte Spielstand-Version laden → Migration läuft, nichts geht verloren.
 - Versionskonflikt in einer Abteilung → zweite Änderung wird sauber abgelehnt.
+
+---
+
+## 8. Umsetzung (Stand 2026-12-19, Block B Woche 8 vorgezogen)
+
+| Datei | Aufgabe |
+|---|---|
+| `scripts/save/save_store.gd` | Dateien: sicheres Schreiben, Journal, Backups – weiss nichts über das Spiel |
+| `scripts/save/save_session.gd` | Was gespeichert wird und wann; Laden mit Journal (Node in `scenes/main/main.tscn`) |
+| `scripts/save/save_migrations.gd` | Alte Spielstände auf die aktuelle `save_version` bringen |
+| `data/balancing/save.tres` | `autosave_seconds` (60), `backup_days` (7) |
+| `tests/unit/test_save_store.gd`, `tests/integration/test_save_load.gd` | Tests inkl. Absturz |
+
+**Speicherort:** `user://server_data/` – unter Windows
+`%APPDATA%\Godot\app_userdata\Scoutgame – Abenteuer im Tannental\server_data\`.
+Im Spieltest-Modus bekommt jede Testperson einen eigenen frischen Ordner unter `server_data_spieltest/`.
+**Neu anfangen:** Spiel schliessen und den Ordner `server_data` löschen (oder umbenennen).
+
+**Was wann gespeichert wird:**
+
+| Was | Wann | Wo |
+|---|---|---|
+| Rucksack, Quests (ganzer Spielerzustand) | sofort nach jeder Änderung, eine Buchung pro Bild | `journal/current.jsonl` |
+| Neu gebaute Gebäude (Objekt-ID, Bauplan, Besitzer `player:<id>`, Position, Drehung) | sofort | Journal |
+| Alles inkl. Position, Blickrichtung, Nachwachszeiten der Sammelpunkte | alle 60 s und beim Beenden | `world.json`, `players/<id>.json` |
+
+Beispiel einer Journal-Zeile:
+`{"tx": "…uuid…", "time": "2026-12-19T09:15:04", "players": {"<spieler-id>": {"inventory": {…}, "quests": {…}}}, "buildings_added": []}`
+
+**Noch nicht umgesetzt** (kommt mit dem Mehrspieler-Teil): Rechteprüfung `permissions.gd`, Abteilungen,
+Tausch, Bauprojekt-Beiträge, Versionsnummern gegen Konflikte. Gespeichert wird im Solo-Spiel nur der
+lokale Spieler; seine UUID steht in `world.json` (`local_player_id`).
+

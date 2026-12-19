@@ -53,6 +53,66 @@ func get_state(player_id: int) -> PlayerState:
 	return _states.get(player_id) as PlayerState
 
 
+# --------------------------------------------------------------------------------------------
+# Speichern und Laden (aufgerufen von SaveSession, scripts/save/save_session.gd)
+# --------------------------------------------------------------------------------------------
+
+## Zustand eines Spielers aus dem Spielstand übernehmen (ohne Prüfungen – es ist der eigene Stand).
+func restore_player(player_id: int, account_id: String, data: Dictionary) -> void:
+	var state: PlayerState = get_state(player_id)
+	if state == null:
+		return
+	state.account_id = account_id
+	if not data.is_empty():
+		state.load_from_dict(data)
+
+
+## Alle gebauten Objekte als speicherbare Daten.
+func get_buildings_data() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var container: Node3D = get_tree().get_first_node_in_group(BuildRules.CONTAINER_GROUP)
+	if container == null:
+		return result
+	for child: Node in container.get_children():
+		var instance := child as Node3D
+		if instance == null or not instance.has_meta(&"object_id"):
+			continue
+		result.append(describe_building(instance))
+	return result
+
+
+## Ein Gebäude als speicherbare Daten (nur IDs und Zahlen).
+func describe_building(instance: Node3D) -> Dictionary:
+	var position: Vector3 = instance.global_position
+	return {
+		"object_id": String(instance.get_meta(&"object_id")),
+		"building_id": String(instance.get_meta(&"building_id")),
+		"owner": String(instance.get_meta(&"owner", "world")),
+		"position": [position.x, position.y, position.z],
+		"rotation_y": instance.global_rotation.y,
+	}
+
+
+## Ein gespeichertes Gebäude wieder aufstellen (ohne Kosten, ohne Effekte). Doppelte IDs werden ignoriert.
+func restore_building(data: Dictionary) -> bool:
+	var container: Node3D = get_tree().get_first_node_in_group(BuildRules.CONTAINER_GROUP)
+	var building: BuildingData = GameData.get_building(String(data.get("building_id", "")))
+	var object_id: String = String(data.get("object_id", ""))
+	if container == null or object_id.is_empty():
+		return false
+	if building == null:
+		push_warning("Server: Unbekannter Bauplan «%s» im Spielstand." % data.get("building_id"))
+		return false
+	for child: Node in container.get_children():
+		if child.get_meta(&"object_id", "") == object_id:
+			return false
+	var saved_position: Array = data.get("position", [0, 0, 0])
+	var placement := Transform3D(Basis(Vector3.UP, float(data.get("rotation_y", 0.0))),
+		Vector3(saved_position[0], saved_position[1], saved_position[2]))
+	_spawn_building(container, building, placement, object_id, String(data.get("owner", "world")))
+	return true
+
+
 ## Setzt alles zurück (für Tests).
 func reset() -> void:
 	_states.clear()
@@ -179,7 +239,9 @@ func request_build(player_id: int, building_id: String, placement: Transform3D) 
 		return _fail(player_id, "Dir fehlt Material.")
 	for cost: ItemAmount in building.costs:
 		state.inventory.remove(cost.item.id, cost.amount)
-	_spawn_building(container, building, placement)
+	var instance: Node3D = _spawn_building(container, building, placement, Uuid.v4(),
+		"player:%s" % state.account_id)
+	building_spawned.emit(instance, building)
 	_notify(player_id, "Gebaut: %s" % building.display_name)
 	_process_quest_event(player_id, QuestEvent.new(QuestEvent.BUILDING_BUILT, building.id))
 	return RequestResult.success()
@@ -224,16 +286,18 @@ func _get_offers(state: PlayerState, npc_id: String) -> Array[QuestData]:
 	return offers
 
 
-func _spawn_building(container: Node3D, building: BuildingData, placement: Transform3D) -> void:
+# Setzt ein Gebäude in die Welt. object_id (UUID) und owner («player:<id>», Persistenzmodell 3)
+# kommen vom Server bzw. beim Laden aus dem Spielstand.
+func _spawn_building(container: Node3D, building: BuildingData, placement: Transform3D,
+		object_id: String, owner_text: String) -> Node3D:
 	var instance: Node3D = building.scene.instantiate()
-	# Objekt-ID vom Server (Persistenzmodell): damit wird das Gebäude später gespeichert.
-	var object_id: String = Uuid.v4()
 	instance.name = "%s_%s" % [building.id, object_id.substr(0, 8)]
 	instance.set_meta(&"object_id", object_id)
 	instance.set_meta(&"building_id", building.id)
+	instance.set_meta(&"owner", owner_text)
 	container.add_child(instance)
 	instance.global_transform = placement
-	building_spawned.emit(instance, building)
+	return instance
 
 
 func _is_near(player_id: int, position: Vector3, max_distance: float) -> bool:

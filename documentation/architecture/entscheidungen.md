@@ -112,7 +112,7 @@ Vorlage für neue Einträge:
 
 ## E-012: Journal-basierte Persistenz
 - Datum: 2026-12-19
-- Status: vorgeschlagen
+- Status: angenommen (umgesetzt, siehe E-017)
 - Entscheidung: Wertvolle Änderungen sofort als Journal-Buchung mit Transaktions-ID, regelmässiges Speichern
   alle 60 s, Versionsnummern gegen Konflikte. Details: [persistenz.md](persistenz.md).
 
@@ -162,4 +162,21 @@ Vorlage für neue Einträge:
 - Alternativen: Direkte Änderungen und späterer Umbau (doppelte Arbeit); sofort Netzwerk (zu früh für Block A).
 - Folgen: In Block B werden die `request_*`-Funktionen zu RPCs; die Prüfungen bleiben. Die Spieler-ID 1 steht
   im Solo-Spiel für den lokalen Spieler. Gebäude bekommen schon jetzt eine UUID (Persistenz, E-012).
+
+## E-017: Speichern vor dem Spielspass-Test; Journal speichert ganze Spielerzustände
+- Datum: 2026-12-19
+- Status: angenommen
+- Kontext: Block B soll erst nach bestandenem Spielspass-Test beginnen. Speichern/Laden (Woche 8) hängt aber
+  kaum davon ab, wie sich Sammeln oder Bauen nach dem Test verändern, und wird in jedem Fall gebraucht.
+- Entscheidung: Speichern/Laden wird vorgezogen (Entscheid des Entwicklers). Eine Journal-Buchung enthält
+  nicht einzelne Rechenschritte («+2 Holz»), sondern den **ganzen neuen Zustand** der betroffenen Spieler
+  (Rucksack + Quests, wenige hundert Bytes) und neu gebaute Gebäude. Mehrere Änderungen im selben Bild
+  ergeben eine Buchung. Beim Laden gilt pro Spieler die letzte Buchung nach dem gespeicherten Stand;
+  Gebäude werden über ihre Objekt-ID ohne Doppelte ergänzt.
+- Alternativen: Buchungen als Einzelschritte (kleiner, aber beim erneuten Anwenden fehleranfällig –
+  jeder Schritt bräuchte eigene Wiederhol-Logik); Speichern erst nach dem Test.
+- Folgen: Das erneute Anwenden ist automatisch «genau einmal» (ein Zustand doppelt angewendet bleibt derselbe).
+  Ein Tausch zwischen zwei Spielern steht später in EINER Buchung mit beiden Zuständen. Bauprojekte mit
+  Beiträgen (Block D) brauchen zusätzlich Beitrags-Buchungen, damit sich Projekte neu berechnen lassen
+  (Persistenzmodell 5).
 

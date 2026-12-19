@@ -18,6 +18,8 @@ const GROUP: StringName = &"gather_points"
 var _available: bool = true
 # Zählt jedes Leeren mit. Ein alter Nachwachs-Timer wirkt nur, wenn seither nichts passiert ist.
 var _deplete_count: int = 0
+# Laufender Nachwachs-Timer (für den Spielstand: wie lange noch?).
+var _respawn_timer: SceneTreeTimer = null
 
 @onready var _visual: Node3D = $Visual
 @onready var _interactable: Interactable = $Interactable
@@ -42,9 +44,22 @@ func is_available() -> bool:
 
 ## Vom Server aufgerufen: Punkt ist leer und wächst nach respawn_seconds nach.
 func deplete() -> void:
+	deplete_for(source.respawn_seconds)
+
+
+## Leer für eine bestimmte Zeit (beim Laden eines Spielstands: die restliche Nachwachszeit).
+func deplete_for(seconds: float) -> void:
 	_set_available(false)
 	_deplete_count += 1
-	get_tree().create_timer(source.respawn_seconds).timeout.connect(_on_respawn_timer.bind(_deplete_count))
+	_respawn_timer = get_tree().create_timer(maxf(seconds, 0.01))
+	_respawn_timer.timeout.connect(_on_respawn_timer.bind(_deplete_count))
+
+
+## Sekunden bis zum Nachwachsen (0, wenn der Punkt voll ist).
+func get_respawn_seconds_left() -> float:
+	if _available or _respawn_timer == null:
+		return 0.0
+	return _respawn_timer.time_left
 
 
 ## Sofort wieder voll (Spieltest-Werkzeug, später evtl. Spielleitung).

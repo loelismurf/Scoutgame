@@ -105,3 +105,31 @@ func _advance(quest_id: String, event: QuestEvent, inventory: Inventory) -> bool
 		# zwei «Sprich mit …»-Ziele erfüllen, ein schon voller Rucksack aber ein Sammelziel schon.
 		current_event = QuestEvent.new(QuestEvent.INVENTORY_CHANGED)
 	return true
+
+
+## Für den Spielstand: {"active": {quest_id: {"step", "progress"}}, "completed": [quest_id, …]}
+func to_dict() -> Dictionary:
+	return {"active": _active.duplicate(true), "completed": _completed.duplicate()}
+
+
+## Stellt das Tagebuch aus einem gespeicherten Stand wieder her. Quests, die es in data/quests/ nicht
+## (mehr) gibt, werden mit einer Warnung übersprungen.
+func load_from_dict(data: Dictionary) -> void:
+	_active.clear()
+	_completed.clear()
+	var active: Dictionary = data.get("active", {})
+	for quest_id: String in active:
+		var quest: QuestData = GameData.get_quest(quest_id)
+		if quest == null:
+			push_warning("QuestLog: Unbekannte Quest «%s» im Spielstand übersprungen." % quest_id)
+			continue
+		var saved: Dictionary = active[quest_id]
+		var step: int = clampi(int(saved.get("step", 0)), 0, maxi(quest.objectives.size() - 1, 0))
+		_active[quest_id] = {"step": step, "progress": int(saved.get("progress", 0))}
+	for quest_id: Variant in data.get("completed", []):
+		if GameData.get_quest(String(quest_id)) != null:
+			_completed.append(String(quest_id))
+		else:
+			push_warning("QuestLog: Unbekannte erledigte Quest «%s» übersprungen." % quest_id)
+	changed.emit()
+

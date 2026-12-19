@@ -1,9 +1,12 @@
 # Alles, was der Server über EINEN Spieler weiss: Rucksack und Quests.
-# Später (Woche 8) wird dieser Zustand gespeichert und geladen.
+# Gespeichert wird dieser Zustand von SaveSession (scripts/save/save_session.gd).
 class_name PlayerState
 extends RefCounted
 
+## Verbindungs-Nummer im laufenden Spiel (Solo: immer 1). Wechselt bei jeder Verbindung.
 var player_id: int
+## Dauerhafte Spieler-ID (UUID v4, Persistenzmodell 2). Unter dieser ID wird gespeichert.
+var account_id: String = ""
 var inventory: Inventory
 var quest_log: QuestLog
 
@@ -12,3 +15,13 @@ func _init(id: int, backpack_slots: int) -> void:
 	player_id = id
 	inventory = Inventory.new(backpack_slots)
 	quest_log = QuestLog.new()
+
+
+## Für den Spielstand und das Journal (ohne Position – die speichert SaveSession separat).
+func to_dict() -> Dictionary:
+	return {"inventory": inventory.to_dict(), "quests": quest_log.to_dict()}
+
+
+func load_from_dict(data: Dictionary) -> void:
+	inventory.load_from_dict(data.get("inventory", {}))
+	quest_log.load_from_dict(data.get("quests", {}))

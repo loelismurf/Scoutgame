@@ -15,6 +15,7 @@ var _hud: Hud
 
 
 func _ready() -> void:
+	SaveSession.enabled = false  # die Bildertour soll keinen echten Spielstand anlegen
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--out="):
 			_out_dir = arg.trim_prefix("--out=")

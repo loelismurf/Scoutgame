@@ -11,6 +11,7 @@ var _player: Player
 
 
 func before_all() -> void:
+	SaveSession.enabled = false  # hier geht es nicht ums Speichern
 	Server.reset()
 	SafetyHints.reset()
 	_main = MAIN_SCENE.instantiate()
@@ -20,6 +21,7 @@ func before_all() -> void:
 
 
 func after_all() -> void:
+	SaveSession.enabled = true
 	remove_child(_main)
 	_main.free()
 	Server.reset()

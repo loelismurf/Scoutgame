@@ -1,0 +1,140 @@
+# Speichern und Laden mit der echten Hauptszene, inklusive Absturz (Persistenzmodell, Abschnitt 7).
+# «Fertig, wenn» aus entwicklung.md: Spiel abschiessen, neu starten → nichts verloren ausser Bewegung.
+extends GutTest
+
+const MAIN_SCENE: PackedScene = preload("res://scenes/main/main.tscn")
+const ROOT: String = "user://test_saves/save_load"
+
+var _main: Node
+
+
+func before_each() -> void:
+	SaveStore.delete_recursive(ROOT)
+	SaveSession.root_override = ROOT
+	Server.reset()
+
+
+func after_each() -> void:
+	if _main != null:
+		await _stop()
+
+
+func after_all() -> void:
+	SaveSession.root_override = ""
+	SaveStore.delete_recursive(ROOT)
+
+
+func _start() -> void:
+	_main = MAIN_SCENE.instantiate()
+	add_child(_main)
+	await wait_physics_frames(3)
+
+
+# Spiel normal beenden (speichert beim Verlassen) und den Server leeren wie bei einem Neustart.
+func _stop() -> void:
+	remove_child(_main)
+	_main.free()
+	_main = null
+	Server.reset()
+
+
+func _session() -> SaveSession:
+	return _main.get_node("SaveSession")
+
+
+func _player() -> Player:
+	return _main.get_node("Player")
+
+
+func _inventory() -> Inventory:
+	return Server.get_state(Server.LOCAL_PLAYER_ID).inventory
+
+
+func _buildings() -> Node:
+	return _main.get_node("TestArea/Buildings")
+
+
+func _gather(point_name: String) -> void:
+	var point := _main.get_node("TestArea/GatherPoints/" + point_name) as GatherPoint
+	_player().restore_transform(point.global_position + Vector3(0, 0.1, 1.4), 0.0)
+	await wait_physics_frames(2)
+	assert_true(Server.request_gather(Server.LOCAL_PLAYER_ID, point).ok)
+
+
+func _build_bench() -> void:
+	var zone: Node3D = _main.get_node("TestArea/BuildZone")
+	_inventory().add("holz", 6)
+	_inventory().add("bretter", 2)
+	_player().restore_transform(zone.global_position + Vector3(0, 0.1, 3), 0.0)
+	await wait_physics_frames(2)
+	assert_true(Server.request_build(Server.LOCAL_PLAYER_ID, "sitzbank", zone.global_transform).ok)
+
+
+func test_new_game_creates_save_files() -> void:
+	await _start()
+	var account: String = _session().get_local_account_id()
+	assert_eq(account.length(), 36, "Spieler-ID ist eine UUID")
+	assert_true(FileAccess.file_exists(ROOT.path_join("world.json")))
+	assert_true(FileAccess.file_exists(ROOT.path_join("players/%s.json" % account)))
+
+
+func test_everything_is_back_after_restart() -> void:
+	await _start()
+	var account: String = _session().get_local_account_id()
+	await _gather("Totholz1")
+	await _build_bench()
+	var bench_id: String = _buildings().get_child(0).get_meta(&"object_id")
+	var rueegg: Node3D = _main.get_node("TestArea/Interactables/Rueegg")
+	_player().restore_transform(rueegg.global_position + Vector3(0, 0.1, 1.5), 1.0)
+	await wait_physics_frames(2)
+	assert_true(Server.request_accept_quest(Server.LOCAL_PLAYER_ID, "side_feuerholz").ok)
+	var position_before: Vector3 = _player().global_position
+	await _stop()
+
+	await _start()
+	assert_eq(_session().get_local_account_id(), account, "gleicher Spieler")
+	assert_eq(_inventory().count("holz"), 2, "Holz ist noch da")
+	assert_true(Server.get_state(Server.LOCAL_PLAYER_ID).quest_log.is_active("side_feuerholz"))
+	assert_eq(_buildings().get_child_count(), 1, "die Bank steht noch")
+	assert_eq(_buildings().get_child(0).get_meta(&"object_id"), bench_id, "mit derselben Objekt-ID")
+	assert_almost_eq(_player().global_position.distance_to(position_before), 0.0, 0.2, "Position")
+	var point := _main.get_node("TestArea/GatherPoints/Totholz1") as GatherPoint
+	assert_false(point.is_available(), "der leere Sammelpunkt ist noch leer")
+
+
+func test_crash_loses_nothing_valuable() -> void:
+	await _start()
+	await _gather("Totholz1")
+	await _build_bench()
+	await wait_process_frames(2)  # Journal-Buchung wird am Ende des Bildes geschrieben
+	_session().simulate_crash()  # ab hier wird nichts mehr gespeichert – wie ein Absturz
+	await _stop()
+
+	await _start()
+	assert_eq(_inventory().count("holz"), 2, "Holz aus dem Journal wiederhergestellt")
+	assert_eq(_buildings().get_child_count(), 1, "Bank aus dem Journal wiederhergestellt")
+	await _stop()
+
+	await _start()
+	assert_eq(_buildings().get_child_count(), 1, "nach erneutem Neustart nicht doppelt")
+	assert_eq(_inventory().count("holz"), 2)
+
+
+func test_newer_save_version_is_not_overwritten() -> void:
+	DirAccess.make_dir_recursive_absolute(ROOT)
+	var file := FileAccess.open(ROOT.path_join("world.json"), FileAccess.WRITE)
+	file.store_string(JSON.stringify({"save_version": SaveStore.SAVE_VERSION + 1, "geheim": "neu"}))
+	file.close()
+	await _start()
+	await _stop()
+	assert_push_error("neueren Spielversion")
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(ROOT.path_join("world.json")))
+	assert_eq(int(data["save_version"]), SaveStore.SAVE_VERSION + 1, "Datei unverändert")
+
+
+func test_second_start_makes_daily_backup() -> void:
+	await _start()
+	await _stop()
+	await _start()
+	var store := SaveStore.new(ROOT)
+	assert_eq(store.list_backups().size(), 1, "eine Sicherung pro Tag")

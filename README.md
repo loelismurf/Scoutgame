@@ -71,6 +71,10 @@ das Pausenmenü mit der Steuerungsübersicht. Gamepad wird ebenfalls unterstütz
 
 **Zum Ausprobieren:** Beim Förster Rüegg (Waldrand links) beginnt die erste von drei kleinen Quests.
 
+**Spielstand:** wird automatisch gespeichert (alle 60 s, beim Beenden und sofort bei jeder Änderung am
+Rucksack, an Quests oder Gebäuden) – in `%APPDATA%\Godot\app_userdata\Scoutgame – Abenteuer im Tannental\server_data\`.
+Neu anfangen: Spiel schliessen, diesen Ordner löschen. Details: [Persistenzmodell](documentation/architecture/persistenz.md#8-umsetzung-stand-2026-12-19-block-b-woche-8-vorgezogen).
+
 **Automatischer Test** (ohne Fenster, im Projektordner):
 ```powershell
 & "D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe" --headless --path . res://tests/smoke_test.tscn

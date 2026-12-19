@@ -34,7 +34,8 @@ Der Spieltest-Modus (`scripts/debug/playtest_session.gd`) schreibt ein Protokoll
 - alle 30 Sekunden die Position der Figur,
 - **«!!»-Zeilen**, wenn 2 Minuten lang nichts passiert ist – genau das Erfolgskriterium «ratlos».
 
-Für jede Person das Spiel neu starten (jede bekommt eine eigene Protokolldatei).
+Für jede Person das Spiel neu starten: Jede bekommt eine eigene Protokolldatei und einen eigenen, frischen
+Spielstand (`server_data_spieltest/`) – der Fortschritt der vorherigen Person ist also nicht dabei.
 Es werden keine persönlichen Daten erfasst; die Datei bleibt auf dem Testrechner.
 
 **Taste für die Spielleitung:** **F9** lässt alle Sammelpunkte sofort nachwachsen (nur im Spieltest-Modus).
