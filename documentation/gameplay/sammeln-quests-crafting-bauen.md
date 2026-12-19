@@ -57,7 +57,7 @@ Netzwerk-Anfragen (RPC) – die Prüfungen bleiben gleich.
 | `scripts/utils/input_names.gd` | Lesbare (deutsche) Tastennamen aus der Eingabebelegung |
 | `tests/integration/test_hud_feedback.gd` | Tests für Pausenmenü, Banner und Effekte |
 | `tests/unit/test_inventory.gd`, `test_quest_log.gd`, `test_game_data.gd` | Unit-Tests |
-| `tests/integration/test_quest_playthrough.gd` | Spielt alle drei Quests im echten Testgelände durch |
+| `tests/integration/test_quest_playthrough.gd` | Spielt alle drei Quests in der echten Spielwelt durch |
 | `tests/visual_tour.tscn` | Bildertour: speichert Bildschirmfotos aller Fenster (braucht Grafik) |
 | `scripts/debug/playtest_session.gd` | Spieltest-Modus (`-- --spieltest`), siehe [Spieltests](../spieltests/README.md) |
 

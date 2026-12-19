@@ -227,3 +227,36 @@ Vorlage für neue Einträge:
 - Folgen: Alle bisherigen Objekte (Gebäude, Bäume, Sammelstellen, Figuren) sind umgestellt; 12 Blockout-
   Materialien sind entfernt. Feldnamen dürfen nicht verschoben werden (nur anhängen). Funktioniert in
   Forward+ und im Compatibility-Renderer (geprüft).
+
+## E-021: Gute Grafik ist Hauptziel, schwache PCs sind Zweitziel; Grafik bleibt austauschbar
+- Datum: 2026-12-19
+- Status: angenommen (ersetzt den Grundsatz «Schwache PCs zuerst» aus README und Technik 9.5)
+- Kontext: Nach dem ersten eigenen Test gefällt dem Entwickler die Platzhalter-Grafik nicht. Er wünscht sich
+  eine Grafik in Richtung aktueller Open-World-Spiele und bessere Animationen («geil aussehen primär, schwache
+  PCs sekundär»). Bessere Grafik darf auch erst am Schluss eingebaut werden, muss aber einbaubar bleiben.
+- Entscheidung: Das Standard-Grafikprofil nutzt Forward+ mit vollen Effekten; «Niedrig»/«Sehr niedrig»
+  (Compatibility) bleiben als spielbare, schlichtere Rückfallebene. Alles Sichtbare wird austauschbar gebaut:
+  Bausatz-Teile (gleicher Name und Pivot), Streu-Objekte der Welt (beliebige Szene oder Modell),
+  Bodenmaterial (WorldData.terrain_material), Paletten-Shader (nimmt UVs echter Modelle). Später nötig:
+  detaillierte Modelle (Blender oder Asset-Pakete), texturierte Materialien, Figuren mit Skelett und
+  Animationen (AnimationTree), stärkere Beleuchtung.
+- Alternativen: weiterhin «schwache PCs zuerst» (hält die Grafik bewusst einfach); sofort auf detaillierte
+  Grafik umstellen (blockiert Spielsysteme, Modelle fehlen noch).
+- Folgen: Performance-Budgets gelten pro Profil; das Ultra-Profil darf teure Effekte nutzen. Externe
+  Asset-Pakete oder Dienste (z. B. Mixamo) brauchen weiterhin eine Rückfrage und einen Lizenzeintrag.
+
+## E-022: Welt aus Daten mit Zonen-Streaming; Spielobjekte immer geladen
+- Datum: 2026-12-19
+- Status: angenommen
+- Kontext: Block C verlangt eine Welt von ca. 1 × 1 km (Lindwil, Fuchsenwald, Pfadiheim, Lagerwiese) mit
+  Zonen-Streaming (Technik 9.4). Es gibt noch keine Blender-Modelle; die Welt soll trotzdem gross, dicht und
+  später grafisch aufwertbar sein (E-021). Netzwerk, Speichern und Quests verlassen sich auf feste Node-Pfade.
+- Entscheidung: Gelände, Wege, Bäche, Seen und Bewuchs werden aus `data/world/tannental.tres` berechnet
+  (Höhenfunktion aus Anstiegen, Hügeln, Rauschen und ebenen Flächen; Streu-Schichten als MultiMesh). Zonen à
+  256 m lädt ein WorldStreamer um alle Spieler herum, Nachbarzonen in Hintergrund-Threads; eine grobe
+  Fernlandschaft ist immer da. Gebäude liegen als Szenen je Zone. Spielobjekte bleiben immer geladen und
+  werden beim Start auf den Boden gesetzt. Hauptknoten heisst jetzt `World` (statt `TestArea`).
+- Alternativen: Heightmap-Plugin (Terrain3D – externe Abhängigkeit, Rückfrage nötig); von Hand modelliertes
+  Gelände in Blender (kein Modellierer im Team, schwer änderbar); alles immer geladen (zu viele Objekte).
+- Folgen: Gleiche Daten ergeben auf Server und Client exakt dieselbe Welt, ohne Übertragung. Werte sind im
+  Inspector änderbar. Kein Überhang-Gelände. Alte Spielstände verlieren nur die Wartezeiten der Sammelstellen.

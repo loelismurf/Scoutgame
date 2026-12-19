@@ -8,7 +8,7 @@
 # Fenster lesen den eigenen Zustand mit Client.get_state() und hören auf die Signale hier –
 # ob Solo oder Netzwerk, macht für sie keinen Unterschied.
 #
-# Welt-Objekte werden über ihren Pfad in der Hauptszene benannt (z. B. «TestArea/Totholz1»);
+# Welt-Objekte werden über ihren Pfad in der Hauptszene benannt (z. B. «World/Totholz1»);
 # der Server prüft, ob am Pfad wirklich ein passendes Objekt liegt.
 extends Node
 

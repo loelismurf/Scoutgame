@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="1_palette"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_1"]
+size = Vector3(4, 0.5, 3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2"]
+size = Vector3(4, 0.02, 0.15)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(4, 0.5, 3)
+
+[node name="KitSteinPlatform4m" type="StaticBody3D"]
+editor_description = "Bahnsteig-Stück 4 m lang, 3 m tief, 0,5 m hoch, mit weisser Sicherheitslinie (Kante −Z… +Z = Gleisseite)."
+
+[node name="Slab" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.25, 0)
+mesh = SubResource("BoxMesh_1")
+script = ExtResource("1_palette")
+swatch = &"stein_hell"
+
+[node name="Line" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.51, 1.1)
+mesh = SubResource("BoxMesh_2")
+script = ExtResource("1_palette")
+swatch = &"markierung_weiss"
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.25, 0)
+shape = SubResource("BoxShape3D_1")

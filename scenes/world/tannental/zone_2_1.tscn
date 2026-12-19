@@ -1,0 +1,179 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="palette_mesh"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_holz/kit_holz_floor_2x2.tscn" id="2_kit_holz_floor_2x2"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_holz/kit_holz_wall_window_2m.tscn" id="3_kit_holz_wall_window_2m"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_holz/kit_holz_wall_2m.tscn" id="4_kit_holz_wall_2m"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_holz/kit_holz_roof_shingle_2m.tscn" id="5_kit_holz_roof_shingle_2m"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_holz/kit_holz_roof_ridge_2m.tscn" id="6_kit_holz_roof_ridge_2m"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_holz/kit_holz_wall_door_2m.tscn" id="7_kit_holz_wall_door_2m"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_holz/kit_holz_wall_4m.tscn" id="8_kit_holz_wall_4m"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_holz/kit_holz_corner.tscn" id="9_kit_holz_corner"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_holz/kit_holz_gable_4m.tscn" id="10_kit_holz_gable_4m"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_stein/kit_stein_chimney.tscn" id="11_kit_stein_chimney"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/bush_round.tscn" id="12_bush_round"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/bush_hazel.tscn" id="13_bush_hazel"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_zaun/kit_zaun_fence_2m.tscn" id="14_kit_zaun_fence_2m"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_zaun/kit_zaun_post.tscn" id="15_kit_zaun_post"]
+
+[node name="Zone_2_1" type="Node3D"]
+editor_description = "Von Hand gesetzte Gebäude und Dekoration der Zone 2/1 (erzeugt mit tools/world/make_world.py – Lage in Metern, Welt-Koordinaten)."
+
+[node name="Pfadiheim" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -24)
+
+[node name="Floor00" parent="Pfadiheim" instance=ExtResource("2_kit_holz_floor_2x2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -1)
+
+[node name="Floor01" parent="Pfadiheim" instance=ExtResource("2_kit_holz_floor_2x2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 1)
+
+[node name="Front0" parent="Pfadiheim" instance=ExtResource("3_kit_holz_wall_window_2m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -2)
+
+[node name="Back0" parent="Pfadiheim" instance=ExtResource("4_kit_holz_wall_2m")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4, 0, 2)
+
+[node name="Roof0" parent="Pfadiheim" instance=ExtResource("5_kit_holz_roof_shingle_2m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 2.7899, 0)
+
+[node name="Ridge0" parent="Pfadiheim" instance=ExtResource("6_kit_holz_roof_ridge_2m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 4.4625, 0)
+
+[node name="Floor10" parent="Pfadiheim" instance=ExtResource("2_kit_holz_floor_2x2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -1)
+
+[node name="Floor11" parent="Pfadiheim" instance=ExtResource("2_kit_holz_floor_2x2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 1)
+
+[node name="Front1" parent="Pfadiheim" instance=ExtResource("4_kit_holz_wall_2m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -2)
+
+[node name="Back1" parent="Pfadiheim" instance=ExtResource("3_kit_holz_wall_window_2m")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2, 0, 2)
+
+[node name="Roof1" parent="Pfadiheim" instance=ExtResource("5_kit_holz_roof_shingle_2m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 2.7899, 0)
+
+[node name="Ridge1" parent="Pfadiheim" instance=ExtResource("6_kit_holz_roof_ridge_2m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 4.4625, 0)
+
+[node name="Floor20" parent="Pfadiheim" instance=ExtResource("2_kit_holz_floor_2x2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
+
+[node name="Floor21" parent="Pfadiheim" instance=ExtResource("2_kit_holz_floor_2x2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1)
+
+[node name="Front2" parent="Pfadiheim" instance=ExtResource("7_kit_holz_wall_door_2m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
+
+[node name="Back2" parent="Pfadiheim" instance=ExtResource("4_kit_holz_wall_2m")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 2)
+
+[node name="Roof2" parent="Pfadiheim" instance=ExtResource("5_kit_holz_roof_shingle_2m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7899, 0)
+
+[node name="Ridge2" parent="Pfadiheim" instance=ExtResource("6_kit_holz_roof_ridge_2m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.4625, 0)
+
+[node name="Floor30" parent="Pfadiheim" instance=ExtResource("2_kit_holz_floor_2x2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -1)
+
+[node name="Floor31" parent="Pfadiheim" instance=ExtResource("2_kit_holz_floor_2x2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 1)
+
+[node name="Front3" parent="Pfadiheim" instance=ExtResource("4_kit_holz_wall_2m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -2)
+
+[node name="Back3" parent="Pfadiheim" instance=ExtResource("3_kit_holz_wall_window_2m")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2, 0, 2)
+
+[node name="Roof3" parent="Pfadiheim" instance=ExtResource("5_kit_holz_roof_shingle_2m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2.7899, 0)
+
+[node name="Ridge3" parent="Pfadiheim" instance=ExtResource("6_kit_holz_roof_ridge_2m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 4.4625, 0)
+
+[node name="Floor40" parent="Pfadiheim" instance=ExtResource("2_kit_holz_floor_2x2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -1)
+
+[node name="Floor41" parent="Pfadiheim" instance=ExtResource("2_kit_holz_floor_2x2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 1)
+
+[node name="Front4" parent="Pfadiheim" instance=ExtResource("3_kit_holz_wall_window_2m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -2)
+
+[node name="Back4" parent="Pfadiheim" instance=ExtResource("4_kit_holz_wall_2m")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4, 0, 2)
+
+[node name="Roof4" parent="Pfadiheim" instance=ExtResource("5_kit_holz_roof_shingle_2m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2.7899, 0)
+
+[node name="Ridge4" parent="Pfadiheim" instance=ExtResource("6_kit_holz_roof_ridge_2m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 4.4625, 0)
+
+[node name="SideLeft" parent="Pfadiheim" instance=ExtResource("8_kit_holz_wall_4m")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5, 0, 0)
+
+[node name="SideRight" parent="Pfadiheim" instance=ExtResource("8_kit_holz_wall_4m")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5, 0, 0)
+
+[node name="Corner00" parent="Pfadiheim" instance=ExtResource("9_kit_holz_corner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -2)
+
+[node name="Corner02" parent="Pfadiheim" instance=ExtResource("9_kit_holz_corner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 2)
+
+[node name="Corner20" parent="Pfadiheim" instance=ExtResource("9_kit_holz_corner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -2)
+
+[node name="Corner22" parent="Pfadiheim" instance=ExtResource("9_kit_holz_corner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 2)
+
+[node name="GableLeft" parent="Pfadiheim" instance=ExtResource("10_kit_holz_gable_4m")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5, 3, 0)
+
+[node name="GableRight" parent="Pfadiheim" instance=ExtResource("10_kit_holz_gable_4m")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5, 3, 0)
+
+[node name="Chimney" parent="Pfadiheim" instance=ExtResource("11_kit_stein_chimney")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8, 0, 0.9)
+
+[node name="Overgrowth0" parent="Pfadiheim" instance=ExtResource("12_bush_round")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 0, -1.5)
+
+[node name="Overgrowth1" parent="Pfadiheim" instance=ExtResource("13_bush_hazel")]
+transform = Transform3D(0.2675, 0, 0.9636, 0, 1, 0, -0.9636, 0, 0.2675, -5.4, 0, 1.6)
+
+[node name="Overgrowth2" parent="Pfadiheim" instance=ExtResource("12_bush_round")]
+transform = Transform3D(-0.8569, 0, 0.5155, 0, 1, 0, -0.5155, 0, -0.8569, 5.8, 0, 1.8)
+
+[node name="Overgrowth3" parent="Pfadiheim" instance=ExtResource("13_bush_hazel")]
+transform = Transform3D(-0.7259, 0, -0.6878, 0, 1, 0, 0.6878, 0, -0.7259, -3.5, 0, 3)
+
+[node name="Overgrowth4" parent="Pfadiheim" instance=ExtResource("12_bush_round")]
+transform = Transform3D(0.4685, 0, -0.8835, 0, 1, 0, 0.8835, 0, 0.4685, 2.5, 0, 3.1)
+
+[node name="Aussichtspunkt" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 7.5, -11)
+
+[node name="Rail0" parent="Aussichtspunkt" instance=ExtResource("14_kit_zaun_fence_2m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -4.2)
+
+[node name="Rail1" parent="Aussichtspunkt" instance=ExtResource("14_kit_zaun_fence_2m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.2)
+
+[node name="Rail2" parent="Aussichtspunkt" instance=ExtResource("14_kit_zaun_fence_2m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -4.2)
+
+[node name="Post0" parent="Aussichtspunkt" instance=ExtResource("15_kit_zaun_post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -4.2)
+
+[node name="Post1" parent="Aussichtspunkt" instance=ExtResource("15_kit_zaun_post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, -4.2)
+
+[node name="Post2" parent="Aussichtspunkt" instance=ExtResource("15_kit_zaun_post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, -4.2)
+
+[node name="Post3" parent="Aussichtspunkt" instance=ExtResource("15_kit_zaun_post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -4.2)

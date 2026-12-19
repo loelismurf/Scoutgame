@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/world/zones/test_area.tscn" id="1_world"]
+[ext_resource type="PackedScene" path="res://scenes/world/tannental.tscn" id="1_world"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="3_hud"]
 [ext_resource type="Script" path="res://scripts/debug/playtest_session.gd" id="4_playtest"]
@@ -14,7 +14,7 @@
 [node name="Main" type="Node3D"]
 script = ExtResource("8_main")
 
-[node name="TestArea" parent="." instance=ExtResource("1_world")]
+[node name="World" parent="." instance=ExtResource("1_world")]
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
 position = Vector3(0, 0.1, 8)

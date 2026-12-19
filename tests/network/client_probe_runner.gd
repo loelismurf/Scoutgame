@@ -9,7 +9,7 @@ extends Node
 const TIMEOUT_SECONDS: float = 25.0
 ## Meter pro Physikbild beim Laufen (~15 m/s – je Positionsmeldung unter der erlaubten Strecke).
 const STEP: float = 0.25
-const CHEAT_POINT: NodePath = ^"TestArea/GatherPoints/Steine1"
+const CHEAT_POINT: NodePath = ^"World/GatherPoints/Steine1"
 const CHEAT_POSITION := Vector3(19, 0.1, -17)
 
 var _phase: String = "warten"

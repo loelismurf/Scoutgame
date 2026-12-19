@@ -28,8 +28,8 @@ func _run_all() -> void:
 	var player := main.get_node("Player") as Player
 	var interactor := player.get_node("Interactor") as Interactor
 	var hud := main.get_node("HUD") as Hud
-	var welcome_sign: Node3D = main.get_node("TestArea/Interactables/WelcomeSign")
-	var lantern: Node3D = main.get_node("TestArea/Interactables/LanternLeft")
+	var welcome_sign: Node3D = main.get_node("World/Interactables/WelcomeSign")
+	var lantern: Node3D = main.get_node("World/Interactables/LanternLeft")
 
 	await _wait_physics_frames(60)
 	_check(player.is_on_floor(), "Figur steht nach dem Start auf dem Boden")

@@ -38,6 +38,11 @@ func _guest_count(item_id: String, peer_id: int = GUEST) -> int:
 	return Server.get_state(peer_id).inventory.count(item_id)
 
 
+# Punkt auf dem Gelände (Füsse 10 cm über dem Boden).
+func _ground(x: float, z: float) -> Vector3:
+	return (_main.get_node("World") as GameWorld).ground_position(Vector3(x, 0.0, z), 0.1)
+
+
 # Gast läuft ehrlich zu einem Punkt: so lange warten, wie man mit Renn-Tempo bräuchte.
 func _walk_to(peer_id: int, target: Vector3) -> void:
 	await wait_seconds(1.3)
@@ -46,17 +51,17 @@ func _walk_to(peer_id: int, target: Vector3) -> void:
 
 func test_honest_guest_can_gather() -> void:
 	assert_true(_sync.server_add_player(GUEST, "Dachs", ""))
-	await _walk_to(GUEST, Vector3(-9.5, 0.1, 9.0))  # neben Nesseln5
-	assert_true(Client.handle_gather(GUEST, NodePath("TestArea/GatherPoints/Nesseln5"),
-		Vector3(-9.5, 0.1, 9.0)))
+	await _walk_to(GUEST, _ground(-9.5, 9.0))  # neben Nesseln5
+	assert_true(Client.handle_gather(GUEST, NodePath("World/GatherPoints/Nesseln5"),
+		_ground(-9.5, 9.0)))
 	assert_gt(_guest_count("fasern"), 0, "Material liegt im Rucksack des Gasts")
 	assert_eq(Client.get_state().inventory.count("fasern"), 0, "nicht im Rucksack des Hosts")
 
 
 func test_teleporting_guest_gets_nothing() -> void:
 	_sync.server_add_player(GUEST, "Dachs", "")
-	var at_stones := Vector3(19, 0.1, -17)  # 30 m vom Startplatz, sofort gemeldet
-	assert_false(Client.handle_gather(GUEST, NodePath("TestArea/GatherPoints/Steine1"), at_stones))
+	var at_stones := _ground(19, -17)  # 30 m vom Startplatz, sofort gemeldet
+	assert_false(Client.handle_gather(GUEST, NodePath("World/GatherPoints/Steine1"), at_stones))
 	assert_eq(_guest_count("stein"), 0)
 	assert_true(Server.get_player_node(GUEST).global_position.distance_to(at_stones) > 10.0,
 		"der Server glaubt die Position nicht")
@@ -65,7 +70,7 @@ func test_teleporting_guest_gets_nothing() -> void:
 func test_far_away_requests_are_refused() -> void:
 	_sync.server_add_player(GUEST, "Dachs", "")
 	var here: Vector3 = Server.get_player_node(GUEST).global_position
-	assert_false(Client.handle_gather(GUEST, NodePath("TestArea/GatherPoints/Totholz1"), here),
+	assert_false(Client.handle_gather(GUEST, NodePath("World/GatherPoints/Totholz1"), here),
 		"Sammelpunkt zu weit weg")
 	assert_false(Client.handle_accept_quest(GUEST, "side_feuerholz", here),
 		"Quest nur beim Förster")
@@ -86,17 +91,17 @@ func test_tricky_paths_and_unknown_senders_are_ignored() -> void:
 	assert_null(Client.resolve(NodePath("../..")), "aus der Hauptszene hinaus geht nicht")
 	assert_null(Client.resolve(NodePath("/root/Server")), "absolute Pfade gehen nicht")
 	assert_false(Client.handle_gather(GUEST, NodePath("Player"), here), "falscher Objekttyp")
-	assert_false(Client.handle_gather(99, NodePath("TestArea/GatherPoints/Nesseln5"), here),
+	assert_false(Client.handle_gather(99, NodePath("World/GatherPoints/Nesseln5"), here),
 		"unbekannter Absender")
-	assert_false(Client.handle_gather(1, NodePath("TestArea/GatherPoints/Nesseln5"), here),
+	assert_false(Client.handle_gather(1, NodePath("World/GatherPoints/Nesseln5"), here),
 		"niemand gibt sich als Host aus")
 
 
 func test_guest_is_saved_on_leave_and_restored_with_key() -> void:
 	var account: Dictionary = _save.resolve_account("")
 	assert_true(_sync.server_add_player(GUEST, "Dachs", account["access_key"]))
-	await _walk_to(GUEST, Vector3(-9.5, 0.1, 9.0))
-	Client.handle_gather(GUEST, NodePath("TestArea/GatherPoints/Nesseln5"), Vector3(-9.5, 0.1, 9.0))
+	await _walk_to(GUEST, _ground(-9.5, 9.0))
+	Client.handle_gather(GUEST, NodePath("World/GatherPoints/Nesseln5"), _ground(-9.5, 9.0))
 	var gathered: int = _guest_count("fasern")
 	assert_gt(gathered, 0)
 
@@ -127,7 +132,7 @@ func test_unknown_key_gets_a_new_account() -> void:
 
 
 func test_guest_may_not_dismantle_others_buildings() -> void:
-	var zone: Node3D = _main.get_node("TestArea/BuildZone")
+	var zone: Node3D = _main.get_node("World/BuildZone")
 	var bench: Node3D = Server.restore_building({
 		"object_id": Uuid.v4(), "building_id": "sitzbank",
 		"owner": Permissions.player_owner(_save.get_local_account_id()),
@@ -135,12 +140,12 @@ func test_guest_may_not_dismantle_others_buildings() -> void:
 	})
 	assert_not_null(bench)
 	_sync.server_add_player(GUEST, "Dachs", "")
-	await _walk_to(GUEST, Vector3(14, 0.1, 14))
+	await _walk_to(GUEST, _ground(14, 14))
 	var path: NodePath = _main.get_path_to(bench)
-	assert_false(Client.handle_dismantle(GUEST, path, Vector3(14, 0.1, 14)), "Bank des Hosts")
+	assert_false(Client.handle_dismantle(GUEST, path, _ground(14, 14)), "Bank des Hosts")
 	assert_true(is_instance_valid(bench) and bench.is_inside_tree(), "Bank steht noch")
 	assert_eq(_guest_count("holz"), 0)
 
 	bench.set_meta(&"access", Permissions.ACCESS_ALL)  # Host gibt die Bank für alle frei
-	assert_true(Client.handle_dismantle(GUEST, path, Vector3(14, 0.1, 14)), "jetzt freigegeben")
+	assert_true(Client.handle_dismantle(GUEST, path, _ground(14, 14)), "jetzt freigegeben")
 	assert_eq(_guest_count("holz"), 6)

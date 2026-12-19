@@ -3,7 +3,7 @@
 Arbeitsliste zum [Entwicklungsplan](documentation/konzept/09-entwicklungsplan.md). Nach jedem erledigten
 Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar, wo es weitergeht.
 
-**Nächster offener Punkt:** Block C → Welt: Lindwil, Fuchsenwald, Pfadiheim, Lagerwiese, Zonen-Streaming, Himmel/Licht.
+**Nächster offener Punkt:** Block C → Grafikprofile (Sehr niedrig–Ultra) mit Renderer-Wahl; Hauptziel gute Grafik (E-021).
 **Am Schluss gesammelt (macht der Entwickler):** Stil-Test M4 auf dem Referenz-PC (Schaukasten `tests/art/kit_showcase.tscn`),
 Test auf echtem schwachem PC ([Ablauf](documentation/spieltests/schwacher-pc.md)),
 Test mit 5 Personen ([Ablauf](documentation/spieltests/README.md)), danach Übergabe mit Tag `v0.1-prototyp`.
@@ -110,7 +110,9 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
   (`data/art/palette.tres`, [Feldtabelle](documentation/architecture/farbpalette.md)), ein Shader-Material, 23 Bausatz-Teile
   als Godot-Szenen, Beispielhütte, Budget-Test; alle Objekte umgestellt (E-020). Blender-Modelle folgen später
 - [ ] Stil-Test auf Referenz-PC – Meilenstein M4 (am Schluss, Schaukasten `tests/art/kit_showcase.tscn`)
-- [ ] Welt: Lindwil, Fuchsenwald, Pfadiheim, Lagerwiese (ca. 1 × 1 km), Zonen-Streaming, Himmel/Licht (4 Wo.)
+- [x] Welt: Lindwil, Fuchsenwald, Pfadiheim, Lagerwiese (ca. 1 × 1 km), Zonen-Streaming, Himmel/Licht (4 Wo.) –
+  Welt «Tannental» aus Daten (`data/world/tannental.tres`), 4 × 4 Zonen, Fernlandschaft, Bach und See, Wald als
+  MultiMesh, Gebäude aus Bausatz-Teilen; Testgelände ersetzt (E-022, [Welt und Zonen](documentation/architecture/welt-und-zonen.md))
 - [ ] Grafikprofile (Sehr niedrig–Ultra) mit Renderer-Wahl
 - [ ] Alltagssysteme: Fähigkeiten, Pfadi-Rang, 20 Abzeichen, Batzen, 2 Jobs, Läden, Gute-Tat-Brett,
       Energie (Bedürfnis-System E-008), Spielzeit & Wetter (4 Wo.)
@@ -166,3 +168,4 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
 | 2026-12-19 | Block B Woche 9 (Teil): Compatibility-Renderer geprüft, Überbelichtung ausgeglichen | GUT 92/92, Rauchtest 11/11, Bildertour im Compatibility-Renderer |
 | 2026-12-19 | Block B Woche 9: eCamp lokal (API, Datenbank, Varnish aus Quellcode), API erkundet, Godot-Probe | Probe meldet Anmeldung + 8 Lager gelesen; Schreiben und Rechte (403) mit curl geprüft |
 | 2026-12-19 | Block C: Farbpalette + Shader, 23 Bausatz-Teile, Beispielhütte, Polygon-Budgets, Umstellung aller Objekte | GUT 103/103, Rauchtest 11/11, Bildertour in Forward+ und Compatibility |
+| 2026-12-19 | Block C: Welt «Tannental» (Gelände aus Daten, Zonen-Streaming, Wald, Lindwil, Bahnhof, Pfadiheim, See), Grundsatz gute Grafik zuerst (E-021) | GUT 118/118, Rauchtest 11/11, Bildertour mit 7 Weltansichten |

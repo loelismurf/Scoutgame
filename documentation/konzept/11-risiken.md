@@ -22,7 +22,7 @@ Bewertung: **W** = Wahrscheinlichkeit, **A** = Auswirkung (hoch / mittel / niedr
 |---|---|---|---|---|
 | 10 | **Multiplayer spät eingebaut** → alles muss umgeschrieben werden | hoch (wenn ignoriert) | hoch | Netzwerk in Block B (Woche 6–8), aber schon in Block A alle Logik nach dem Muster «Anfrage → Server prüft»; Solo = lokaler Server |
 | 11 | **Open World in Godot** ohne fertiges Streaming | mittel | mittel | Mittelgrosse Welt, eigene einfache Zonen-Ladelogik, MultiMesh für Vegetation, früher Stil- und Performancetest (Meilenstein M4) |
-| 12 | **Schlechte Performance auf schwachen PCs** | mittel | hoch | Budgets ab Woche 1, Referenz-PC alle zwei Wochen, Compatibility-Renderer als Basis, kein Effekt «notwendig» für den Look |
+| 12 | **Schlechte Performance auf schwachen PCs** | mittel | hoch | Grafikprofile mit Compatibility-Renderer als Rückfallebene, Referenz-PC-Test; schwache PCs sind seit E-021 Zweitziel – «Niedrig» darf schlichter aussehen |
 | 13 | **Spielstände gehen kaputt** nach Updates | mittel | hoch | `save_version` + Migrationsfunktionen, IDs statt Namen, atomares Schreiben, tägliche Backups, Tests mit alten Spielständen |
 | 14 | **Server-Kosten und -Betrieb** wachsen | niedrig (Alpha) | mittel | Alpha auf eigenem PC oder kleinem VPS; keine kostenpflichtigen Backend-Dienste; Kosten vor jedem Ausbau neu prüfen |
 | 15 | **Schummeln / manipulierte Clients** | mittel | niedrig–mittel | Server-Autorität für alle wichtigen Zustände, Plausibilitätsprüfungen; kein Wettbewerb um knappe Güter reduziert den Anreiz |

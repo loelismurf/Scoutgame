@@ -1,0 +1,539 @@
+[gd_resource type="Resource" script_class="WorldData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/world_data.gd" id="1_world"]
+[ext_resource type="Script" path="res://scripts/data_types/terrain_ramp.gd" id="2_ramp"]
+[ext_resource type="Script" path="res://scripts/data_types/terrain_hill.gd" id="3_hill"]
+[ext_resource type="Script" path="res://scripts/data_types/terrain_pad.gd" id="4_pad"]
+[ext_resource type="Script" path="res://scripts/data_types/terrain_path.gd" id="5_path"]
+[ext_resource type="Script" path="res://scripts/data_types/scatter_layer.gd" id="6_scatter"]
+[ext_resource type="Material" path="res://assets/materials/terrain.tres" id="7_terrain"]
+[ext_resource type="Material" path="res://assets/materials/water.tres" id="8_water"]
+[ext_resource type="PackedScene" path="res://scenes/world/common/tree_pine.tscn" id="s_tree_pine"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/tree_pine_tall.tscn" id="s_tree_pine_tall"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/tree_leaf.tscn" id="s_tree_leaf"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/tree_birch.tscn" id="s_tree_birch"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/bush_round.tscn" id="s_bush_round"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/bush_hazel.tscn" id="s_bush_hazel"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/grass_tuft.tscn" id="s_grass_tuft"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/grass_tuft_dry.tscn" id="s_grass_tuft_dry"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/flowers_meadow.tscn" id="s_flowers_meadow"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/fern.tscn" id="s_fern"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/rock_small.tscn" id="s_rock_small"]
+
+[sub_resource type="FastNoiseLite" id="Noise_ground"]
+seed = 7
+frequency = 0.012
+fractal_octaves = 3
+
+[sub_resource type="Resource" id="Ramp_0"]
+script = ExtResource("2_ramp")
+name = "Anstieg Nord"
+direction = Vector2(0, -1)
+start = 150
+end = 500
+height = 70
+
+[sub_resource type="Resource" id="Ramp_1"]
+script = ExtResource("2_ramp")
+name = "Abfall Sued"
+direction = Vector2(0, 1)
+start = 60
+end = 200
+height = -6
+
+[sub_resource type="Resource" id="Hill_0"]
+script = ExtResource("3_hill")
+name = "Falkenhuegel"
+center = Vector2(33, -13)
+radius = 30
+height = 9
+
+[sub_resource type="Resource" id="Hill_1"]
+script = ExtResource("3_hill")
+name = "Birkensee"
+center = Vector2(210, 95)
+radius = 75
+height = -10
+has_water = true
+water_level = -3.2
+
+[sub_resource type="Resource" id="Hill_2"]
+script = ExtResource("3_hill")
+name = "Fuchsenhubel"
+center = Vector2(-150, -230)
+radius = 80
+height = 22
+
+[sub_resource type="Resource" id="Hill_3"]
+script = ExtResource("3_hill")
+name = "Grauhorn"
+center = Vector2(-260, -430)
+radius = 190
+height = 60
+
+[sub_resource type="Resource" id="Hill_4"]
+script = ExtResource("3_hill")
+name = "Falkenstock"
+center = Vector2(200, -470)
+radius = 220
+height = 75
+
+[sub_resource type="Resource" id="Hill_5"]
+script = ExtResource("3_hill")
+name = "HorizontWest"
+center = Vector2(-900, -200)
+radius = 400
+height = 120
+
+[sub_resource type="Resource" id="Hill_6"]
+script = ExtResource("3_hill")
+name = "HorizontOst"
+center = Vector2(900, -300)
+radius = 420
+height = 140
+
+[sub_resource type="Resource" id="Hill_7"]
+script = ExtResource("3_hill")
+name = "HorizontSuedwest"
+center = Vector2(-850, 500)
+radius = 350
+height = 70
+
+[sub_resource type="Resource" id="Hill_8"]
+script = ExtResource("3_hill")
+name = "HorizontSuedost"
+center = Vector2(850, 450)
+radius = 350
+height = 60
+
+[sub_resource type="Resource" id="Hill_9"]
+script = ExtResource("3_hill")
+name = "HorizontSued"
+center = Vector2(0, 950)
+radius = 400
+height = 50
+
+[sub_resource type="Resource" id="Hill_10"]
+script = ExtResource("3_hill")
+name = "HorizontNordwest"
+center = Vector2(-300, -900)
+radius = 450
+height = 160
+
+[sub_resource type="Resource" id="Hill_11"]
+script = ExtResource("3_hill")
+name = "HorizontNordost"
+center = Vector2(350, -950)
+radius = 450
+height = 180
+
+[sub_resource type="Resource" id="Pad_0"]
+script = ExtResource("4_pad")
+name = "Wegkreuz"
+center = Vector2(0, 6)
+radius = 9
+height = 0
+falloff = 10
+
+[sub_resource type="Resource" id="Pad_1"]
+script = ExtResource("4_pad")
+name = "Pfadiheim"
+center = Vector2(0, -20)
+radius = 13
+height = 0
+falloff = 10
+
+[sub_resource type="Resource" id="Pad_2"]
+script = ExtResource("4_pad")
+name = "Lagerwiese"
+center = Vector2(16, 12)
+radius = 14
+height = 0
+falloff = 12
+
+[sub_resource type="Resource" id="Pad_3"]
+script = ExtResource("4_pad")
+name = "Falkenhuegel"
+center = Vector2(26, -11)
+radius = 6
+height = 7.5
+falloff = 8
+
+[sub_resource type="Resource" id="Pad_4"]
+script = ExtResource("4_pad")
+name = "Dorfplatz"
+center = Vector2(0, 115)
+radius = 22
+height = -2
+falloff = 18
+
+[sub_resource type="Resource" id="Pad_5"]
+script = ExtResource("4_pad")
+name = "Bahnhof"
+center = Vector2(0, 205)
+radius = 16
+height = -6
+falloff = 16
+
+[sub_resource type="Resource" id="Pad_6"]
+script = ExtResource("4_pad")
+name = "Hochsitz"
+center = Vector2(-203, -69)
+radius = 4
+height = 0.5
+falloff = 10
+
+[sub_resource type="Resource" id="Pad_7"]
+script = ExtResource("4_pad")
+name = "Fuchsbau"
+center = Vector2(-260, 40)
+radius = 4
+height = 0
+falloff = 10
+
+[sub_resource type="Resource" id="Pad_8"]
+script = ExtResource("4_pad")
+name = "Haus Laden"
+center = Vector2(-22, 100)
+radius = 6
+height = -2
+falloff = 8
+
+[sub_resource type="Resource" id="Pad_9"]
+script = ExtResource("4_pad")
+name = "Haus Baeckerei"
+center = Vector2(-22, 128)
+radius = 6
+height = -2
+falloff = 8
+
+[sub_resource type="Resource" id="Pad_10"]
+script = ExtResource("4_pad")
+name = "Haus Gemeindehaus"
+center = Vector2(22, 98)
+radius = 8
+height = -2
+falloff = 8
+
+[sub_resource type="Resource" id="Pad_11"]
+script = ExtResource("4_pad")
+name = "Haus HausOst"
+center = Vector2(24, 124)
+radius = 6
+height = -2
+falloff = 8
+
+[sub_resource type="Resource" id="Pad_12"]
+script = ExtResource("4_pad")
+name = "Haus HausNordwest"
+center = Vector2(-24, 82)
+radius = 6
+height = -2
+falloff = 8
+
+[sub_resource type="Resource" id="Pad_13"]
+script = ExtResource("4_pad")
+name = "Haus HausNordost"
+center = Vector2(20, 78)
+radius = 7
+height = -2
+falloff = 8
+
+[sub_resource type="Resource" id="Pad_14"]
+script = ExtResource("4_pad")
+name = "Haus HausWest"
+center = Vector2(-48, 108)
+radius = 5
+height = -2
+falloff = 8
+
+[sub_resource type="Resource" id="Pad_15"]
+script = ExtResource("4_pad")
+name = "Haus HausGasse"
+center = Vector2(46, 98)
+radius = 6
+height = -2
+falloff = 8
+
+[sub_resource type="Resource" id="Pad_16"]
+script = ExtResource("4_pad")
+name = "Haus HausSued"
+center = Vector2(34, 158)
+radius = 6
+height = -2
+falloff = 8
+
+[sub_resource type="Resource" id="Path_0"]
+script = ExtResource("5_path")
+name = "Dorfstrasse"
+points = PackedVector2Array(0, 6, 0, 40, 2, 80, 0, 110, 0, 150, 0, 196)
+width = 4
+swatch = &"kies"
+
+[sub_resource type="Resource" id="Path_1"]
+script = ExtResource("5_path")
+name = "Weg Pfadiheim"
+points = PackedVector2Array(0, 6, 0, -12)
+width = 3
+swatch = &"weg"
+
+[sub_resource type="Resource" id="Path_2"]
+script = ExtResource("5_path")
+name = "Weg Falkenhuegel"
+points = PackedVector2Array(2, -4, 12, -8, 21, -10)
+width = 2.5
+swatch = &"weg"
+
+[sub_resource type="Resource" id="Path_3"]
+script = ExtResource("5_path")
+name = "Weg Lagerwiese"
+points = PackedVector2Array(4, 8, 11, 10)
+width = 2.5
+swatch = &"weg"
+
+[sub_resource type="Resource" id="Path_4"]
+script = ExtResource("5_path")
+name = "Waldweg"
+points = PackedVector2Array(-6, -14, -40, -20, -90, -40, -150, -55, -196, -60, -236, -12, -256, 34)
+width = 2.5
+swatch = &"weg"
+
+[sub_resource type="Resource" id="Path_5"]
+script = ExtResource("5_path")
+name = "Wanderweg Nord"
+points = PackedVector2Array(12, -22, 18, -60, 8, -120, -30, -180, -70, -250, -120, -300)
+width = 2
+swatch = &"weg"
+
+[sub_resource type="Resource" id="Path_6"]
+script = ExtResource("5_path")
+name = "Gasse West"
+points = PackedVector2Array(0, 112, -44, 114)
+width = 3
+swatch = &"kies"
+
+[sub_resource type="Resource" id="Path_7"]
+script = ExtResource("5_path")
+name = "Gasse Ost"
+points = PackedVector2Array(0, 108, 46, 106)
+width = 3
+swatch = &"kies"
+
+[sub_resource type="Resource" id="Path_8"]
+script = ExtResource("5_path")
+name = "Gasse Sued"
+points = PackedVector2Array(0, 132, 30, 150)
+width = 2.5
+swatch = &"kies"
+
+[sub_resource type="Resource" id="Path_9"]
+script = ExtResource("5_path")
+name = "Weg Birkensee"
+points = PackedVector2Array(46, 106, 100, 102, 140, 98)
+width = 2
+swatch = &"weg"
+
+[sub_resource type="Resource" id="Path_10"]
+script = ExtResource("5_path")
+name = "Bahndamm"
+points = PackedVector2Array(-600, 212, 600, 212)
+width = 5
+swatch = &"kies"
+
+[sub_resource type="Resource" id="Path_11"]
+script = ExtResource("5_path")
+name = "Schiene Nord"
+points = PackedVector2Array(-600, 211.25, 600, 211.25)
+width = 0.12
+swatch = &"eisen"
+lift = 0.2
+flattens_ground = false
+
+[sub_resource type="Resource" id="Path_12"]
+script = ExtResource("5_path")
+name = "Schiene Sued"
+points = PackedVector2Array(-600, 212.75, 600, 212.75)
+width = 0.12
+swatch = &"eisen"
+lift = 0.2
+flattens_ground = false
+
+[sub_resource type="Resource" id="Path_13"]
+script = ExtResource("5_path")
+name = "Tannbach"
+points = PackedVector2Array(60, -500, 70, -300, 56, -160, 47, -60, 46, 0, 50, 40, 100, 72, 150, 86, 185, 92)
+width = 3
+swatch = &"wasser"
+is_water = true
+depth = 1.2
+
+[sub_resource type="Resource" id="Scatter_0"]
+script = ExtResource("6_scatter")
+name = "Fuchsenwald"
+scenes = Array[PackedScene]([ExtResource("s_tree_pine"), ExtResource("s_tree_pine_tall"), ExtResource("s_tree_leaf")])
+area = Rect2(-512, -512, 500, 1024)
+spacing = 7
+noise_threshold = -0.35
+min_scale = 0.8
+max_scale = 1.25
+collision_radius = 0.3
+clearance = 3
+max_slope = 40
+seed = 11
+
+[sub_resource type="Resource" id="Scatter_1"]
+script = ExtResource("6_scatter")
+name = "Bergwald"
+scenes = Array[PackedScene]([ExtResource("s_tree_pine_tall"), ExtResource("s_tree_pine")])
+area = Rect2(-12, -512, 524, 330)
+spacing = 9
+noise_threshold = -0.1
+min_scale = 0.8
+max_scale = 1.3
+collision_radius = 0.3
+clearance = 3
+max_slope = 40
+seed = 12
+
+[sub_resource type="Resource" id="Scatter_2"]
+script = ExtResource("6_scatter")
+name = "Feldgehoelze"
+scenes = Array[PackedScene]([ExtResource("s_tree_leaf"), ExtResource("s_tree_birch")])
+area = Rect2(60, -182, 452, 694)
+spacing = 20
+noise_threshold = 0.3
+min_scale = 0.8
+max_scale = 1.2
+collision_radius = 0.3
+clearance = 4
+max_slope = 30
+seed = 13
+
+[sub_resource type="Resource" id="Scatter_3"]
+script = ExtResource("6_scatter")
+name = "Birkenried"
+scenes = Array[PackedScene]([ExtResource("s_tree_birch")])
+area = Rect2(-8, -8, 70, 50)
+spacing = 8
+noise_threshold = 0.05
+min_scale = 0.8
+max_scale = 1.15
+collision_radius = 0.15
+clearance = 2
+max_slope = 30
+seed = 14
+
+[sub_resource type="Resource" id="Scatter_4"]
+script = ExtResource("6_scatter")
+name = "Dorfbaeume"
+scenes = Array[PackedScene]([ExtResource("s_tree_leaf")])
+area = Rect2(-60, 70, 120, 100)
+spacing = 18
+noise_threshold = 0.2
+min_scale = 0.9
+max_scale = 1.3
+collision_radius = 0.3
+clearance = 2
+max_slope = 25
+seed = 15
+
+[sub_resource type="Resource" id="Scatter_5"]
+script = ExtResource("6_scatter")
+name = "Buesche"
+scenes = Array[PackedScene]([ExtResource("s_bush_round"), ExtResource("s_bush_hazel")])
+area = Rect2(-512, -512, 1024, 1024)
+spacing = 11
+noise_threshold = 0
+min_scale = 0.7
+max_scale = 1.3
+collision_radius = 0
+clearance = 2
+max_slope = 35
+follows_vegetation_setting = true
+visibility_distance = 180
+seed = 21
+
+[sub_resource type="Resource" id="Scatter_6"]
+script = ExtResource("6_scatter")
+name = "Gras"
+scenes = Array[PackedScene]([ExtResource("s_grass_tuft"), ExtResource("s_grass_tuft"), ExtResource("s_grass_tuft_dry")])
+area = Rect2(-512, -512, 1024, 1024)
+spacing = 3
+noise_threshold = -0.25
+min_scale = 0.7
+max_scale = 1.4
+collision_radius = 0
+clearance = 0.6
+max_slope = 40
+avoids_pads = false
+follows_vegetation_setting = true
+visibility_distance = 70
+seed = 22
+
+[sub_resource type="Resource" id="Scatter_7"]
+script = ExtResource("6_scatter")
+name = "Blumen"
+scenes = Array[PackedScene]([ExtResource("s_flowers_meadow")])
+area = Rect2(-12, -200, 524, 712)
+spacing = 5
+noise_threshold = 0.2
+min_scale = 0.8
+max_scale = 1.3
+collision_radius = 0
+clearance = 0.8
+max_slope = 25
+avoids_pads = false
+follows_vegetation_setting = true
+visibility_distance = 90
+seed = 23
+
+[sub_resource type="Resource" id="Scatter_8"]
+script = ExtResource("6_scatter")
+name = "Farn"
+scenes = Array[PackedScene]([ExtResource("s_fern")])
+area = Rect2(-512, -512, 500, 1024)
+spacing = 4.5
+noise_threshold = -0.3
+min_scale = 0.7
+max_scale = 1.4
+collision_radius = 0
+clearance = 1
+max_slope = 40
+avoids_pads = false
+follows_vegetation_setting = true
+visibility_distance = 70
+seed = 24
+
+[sub_resource type="Resource" id="Scatter_9"]
+script = ExtResource("6_scatter")
+name = "Feldsteine"
+scenes = Array[PackedScene]([ExtResource("s_rock_small")])
+area = Rect2(-512, -512, 1024, 1024)
+spacing = 26
+noise_threshold = -1
+min_scale = 0.6
+max_scale = 2.2
+collision_radius = 0
+clearance = 2
+max_slope = 60
+visibility_distance = 250
+seed = 25
+
+[resource]
+script = ExtResource("1_world")
+size = 1024
+zone_size = 256
+grid_step = 4.0
+far_grid_step = 32.0
+far_ring_zones = 3
+zone_scene_pattern = "res://scenes/world/tannental/zone_{x}_{z}.tscn"
+noise = SubResource("Noise_ground")
+noise_amplitude = 3.0
+ramps = Array[ExtResource("2_ramp")]([SubResource("Ramp_0"), SubResource("Ramp_1")])
+hills = Array[ExtResource("3_hill")]([SubResource("Hill_0"), SubResource("Hill_1"), SubResource("Hill_2"), SubResource("Hill_3"), SubResource("Hill_4"), SubResource("Hill_5"), SubResource("Hill_6"), SubResource("Hill_7"), SubResource("Hill_8"), SubResource("Hill_9"), SubResource("Hill_10"), SubResource("Hill_11")])
+pads = Array[ExtResource("4_pad")]([SubResource("Pad_0"), SubResource("Pad_1"), SubResource("Pad_2"), SubResource("Pad_3"), SubResource("Pad_4"), SubResource("Pad_5"), SubResource("Pad_6"), SubResource("Pad_7"), SubResource("Pad_8"), SubResource("Pad_9"), SubResource("Pad_10"), SubResource("Pad_11"), SubResource("Pad_12"), SubResource("Pad_13"), SubResource("Pad_14"), SubResource("Pad_15"), SubResource("Pad_16")])
+paths = Array[ExtResource("5_path")]([SubResource("Path_0"), SubResource("Path_1"), SubResource("Path_2"), SubResource("Path_3"), SubResource("Path_4"), SubResource("Path_5"), SubResource("Path_6"), SubResource("Path_7"), SubResource("Path_8"), SubResource("Path_9"), SubResource("Path_10"), SubResource("Path_11"), SubResource("Path_12"), SubResource("Path_13")])
+terrain_material = ExtResource("7_terrain")
+water_material = ExtResource("8_water")
+forest_layer_name = "Fuchsenwald"
+scatter_layers = Array[ExtResource("6_scatter")]([SubResource("Scatter_0"), SubResource("Scatter_1"), SubResource("Scatter_2"), SubResource("Scatter_3"), SubResource("Scatter_4"), SubResource("Scatter_5"), SubResource("Scatter_6"), SubResource("Scatter_7"), SubResource("Scatter_8"), SubResource("Scatter_9")])

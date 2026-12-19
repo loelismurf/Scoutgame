@@ -83,12 +83,21 @@ func _run() -> void:
 	await _save("12_pausenmenue")
 	_hud.close_panel()
 
+	# Orte der Welt (Block C): Figur hinstellen und in eine Richtung schauen lassen.
+	await _view(Vector3(24, 0, -10), Vector3(-0.4, 0, 1), "13_aussicht_falkenhuegel")
+	await _view(Vector3(0, 0, 84), Vector3(0, 0, 1), "14_lindwil")
+	await _view(Vector3(14, 0, 192), Vector3(-0.6, 0, 1), "15_bahnhof")
+	await _view(Vector3(-196, 0, -56), Vector3(-0.5, 0, -1), "16_hochsitz_fuchsenwald")
+	await _view(Vector3(138, 0, 99), Vector3(1, 0, 0), "17_birkensee")
+	await _view(Vector3(12, 0, -100), Vector3(0, 0, -1), "18_wanderweg_berge")
+	await _view(Vector3(-252, 0, 31), Vector3(-0.7, 0, 1), "19_fuchsbau")
+
 	print("Bilder gespeichert in: ", ProjectSettings.globalize_path(_out_dir))
 	get_tree().quit()
 
 
 func _node(path: String) -> Node3D:
-	return _main.get_node("TestArea/" + path)
+	return _main.get_node("World/" + path)
 
 
 func _teleport(position: Vector3) -> void:
@@ -96,6 +105,14 @@ func _teleport(position: Vector3) -> void:
 	_player.velocity = Vector3.ZERO
 	_player.reset_physics_interpolation()
 	await _frames(40)
+
+
+# Figur an einen Ort der Welt stellen (auf den Boden) und in Richtung «look» schauen lassen.
+func _view(position: Vector3, look: Vector3, file_name: String) -> void:
+	var world: GameWorld = _main.get_node("World")
+	_player.restore_transform(world.ground_position(position, 0.1), atan2(-look.x, -look.z))
+	await _frames(40)
+	await _save(file_name)
 
 
 func _shot_at(path: String, offset: Vector3, file_name: String) -> void:

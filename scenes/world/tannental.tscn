@@ -1,0 +1,250 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/game_world.gd" id="1_game_world"]
+[ext_resource type="Script" path="res://scripts/world/terrain/world_streamer.gd" id="2_streamer"]
+[ext_resource type="Resource" path="res://data/world/tannental.tres" id="3_world_data"]
+[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="palette_mesh"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/info_sign.tscn" id="8_sign"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/lantern.tscn" id="9_lantern"]
+[ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="10_npc"]
+[ext_resource type="Resource" path="res://data/npcs/npc_rueegg.tres" id="11_rueegg"]
+[ext_resource type="Resource" path="res://data/npcs/npc_eule.tres" id="12_eule"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/workbench.tscn" id="13_workbench"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/feuerstelle.tscn" id="14_fire"]
+[ext_resource type="Script" path="res://scripts/building/build_zone.gd" id="15_build_zone"]
+[ext_resource type="Script" path="res://scripts/world/quest_location.gd" id="17_quest_location"]
+[ext_resource type="PackedScene" path="res://scenes/world/common/gather_totholz.tscn" id="18_totholz"]
+[ext_resource type="PackedScene" path="res://scenes/world/common/gather_steinhaufen.tscn" id="19_steine"]
+[ext_resource type="PackedScene" path="res://scenes/world/common/gather_brennnesseln.tscn" id="20_nesseln"]
+[ext_resource type="PackedScene" path="res://scenes/world/common/gather_beerenstrauch.tscn" id="21_beeren"]
+[ext_resource type="Script" path="res://scripts/world/renderer_compensation.gd" id="23_renderer"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
+sky_top_color = Color(0.3, 0.5, 0.82, 1)
+sky_horizon_color = Color(0.86, 0.82, 0.74, 1)
+sky_curve = 0.12
+ground_bottom_color = Color(0.24, 0.27, 0.2, 1)
+ground_horizon_color = Color(0.86, 0.82, 0.74, 1)
+sun_angle_max = 20.0
+
+[sub_resource type="Sky" id="Sky_main"]
+sky_material = SubResource("ProceduralSkyMaterial_sky")
+
+[sub_resource type="Environment" id="Environment_main"]
+background_mode = 2
+sky = SubResource("Sky_main")
+ambient_light_source = 3
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.8, 0.8, 0.8, 1)
+fog_density = 0.0018
+fog_aerial_perspective = 0.6
+fog_sky_affect = 0.4
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_build_zone"]
+size = Vector2(12, 10)
+
+[sub_resource type="BoxMesh" id="BoxMesh_zone_post"]
+size = Vector3(0.15, 0.8, 0.15)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lookout_area"]
+size = Vector3(11, 3, 11)
+
+[node name="World" type="Node3D" node_paths=PackedStringArray("streamer")]
+script = ExtResource("1_game_world")
+streamer = NodePath("Landscape")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." node_paths=PackedStringArray("sun")]
+script = ExtResource("23_renderer")
+sun = NodePath("../Sun")
+environment = SubResource("Environment_main")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+position = Vector3(0, 60, 0)
+rotation_degrees = Vector3(-38, 40, 0)
+light_color = Color(1, 0.93, 0.8, 1)
+shadow_enabled = true
+directional_shadow_max_distance = 150.0
+
+[node name="Landscape" type="Node3D" parent="."]
+script = ExtResource("2_streamer")
+world_data = ExtResource("3_world_data")
+
+[node name="Interactables" type="Node3D" parent="."]
+
+[node name="WelcomeSign" parent="Interactables" instance=ExtResource("8_sign") groups=["snap_to_ground"]]
+position = Vector3(0, 0, 3.5)
+title = "Willkommen im Tannental"
+message = "Geradeaus liegt das Pfadiheim Falkennest, rechts der Falkenhügel mit Aussicht und die Lagerwiese Birkenried. Links beginnt der Fuchsenwald. Die Dorfstrasse hinter dir führt nach Lindwil und zum Bahnhof."
+
+[node name="HomeSign" parent="Interactables" instance=ExtResource("8_sign") groups=["snap_to_ground"]]
+position = Vector3(5.2, 0, -16.5)
+title = "Pfadiheim Falkennest"
+message = "Das alte Pfadiheim am Waldrand. Hier treffen sich die Pfadis – drinnen ist es noch etwas leer, und die Büsche wachsen langsam ums Haus."
+
+[node name="LookoutSign" parent="Interactables" instance=ExtResource("8_sign") groups=["snap_to_ground"]]
+position = Vector3(26, 0, -14.6)
+title = "Aussichtspunkt Falkenhügel"
+quest_interaction_id = "aussichtstafel"
+message = "Geschafft! Von hier oben siehst du über das Tannental: im Süden Lindwil mit dem Bahnhof, im Westen den Fuchsenwald, im Osten den Birkensee und im Norden die Berge."
+
+[node name="LanternLeft" parent="Interactables" instance=ExtResource("9_lantern") groups=["snap_to_ground"]]
+position = Vector3(-1.9, 0, -18.3)
+
+[node name="LanternRight" parent="Interactables" instance=ExtResource("9_lantern") groups=["snap_to_ground"]]
+position = Vector3(1.9, 0, -18.3)
+
+[node name="Rueegg" parent="Interactables" instance=ExtResource("10_npc") groups=["snap_to_ground"]]
+position = Vector3(-14, 0, -14)
+rotation_degrees = Vector3(0, -135, 0)
+data = ExtResource("11_rueegg")
+
+[node name="Eule" parent="Interactables" instance=ExtResource("10_npc") groups=["snap_to_ground"]]
+position = Vector3(-3.8, 0, -16.2)
+rotation_degrees = Vector3(0, -20, 0)
+data = ExtResource("12_eule")
+
+[node name="Werkbank" parent="Interactables" instance=ExtResource("13_workbench") groups=["snap_to_ground"]]
+position = Vector3(6.8, 0, -20.5)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="Feuerschale" parent="Interactables" instance=ExtResource("14_fire") groups=["snap_to_ground"]]
+position = Vector3(-7, 0, -13.5)
+quest_interaction_id = "feuerschale_falkennest"
+
+[node name="BuildZoneSign" parent="Interactables" instance=ExtResource("8_sign") groups=["snap_to_ground"]]
+position = Vector3(11.5, 0, 6.2)
+title = "Bauzone"
+message = "Hier darfst du bauen. Öffne mit B das Baumenü, wähle einen Bauplan und klicke an die gewünschte Stelle. Mit R drehst du das Gebäude."
+
+[node name="Buildings" type="Node3D" parent="." groups=["building_container"]]
+
+[node name="BuildZone" type="Node3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(16, 0, 12)
+script = ExtResource("15_build_zone")
+size = Vector3(12, 6, 10)
+
+[node name="Ground" type="MeshInstance3D" parent="BuildZone"]
+position = Vector3(0, 0.008, 0)
+mesh = SubResource("PlaneMesh_build_zone")
+script = ExtResource("palette_mesh")
+swatch = &"bauzone"
+
+[node name="Post1" type="MeshInstance3D" parent="BuildZone"]
+position = Vector3(-6, 0.4, -5)
+mesh = SubResource("BoxMesh_zone_post")
+script = ExtResource("palette_mesh")
+swatch = &"holz_dunkel"
+
+[node name="Post2" type="MeshInstance3D" parent="BuildZone"]
+position = Vector3(6, 0.4, -5)
+mesh = SubResource("BoxMesh_zone_post")
+script = ExtResource("palette_mesh")
+swatch = &"holz_dunkel"
+
+[node name="Post3" type="MeshInstance3D" parent="BuildZone"]
+position = Vector3(-6, 0.4, 5)
+mesh = SubResource("BoxMesh_zone_post")
+script = ExtResource("palette_mesh")
+swatch = &"holz_dunkel"
+
+[node name="Post4" type="MeshInstance3D" parent="BuildZone"]
+position = Vector3(6, 0.4, 5)
+mesh = SubResource("BoxMesh_zone_post")
+script = ExtResource("palette_mesh")
+swatch = &"holz_dunkel"
+
+[node name="LookoutLocation" type="Area3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(26, 0, -11)
+metadata/ground_offset = 1.5
+script = ExtResource("17_quest_location")
+location_id = "aussichtspunkt"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="LookoutLocation"]
+shape = SubResource("BoxShape3D_lookout_area")
+
+[node name="GatherPoints" type="Node3D" parent="."]
+
+[node name="Totholz1" parent="GatherPoints" instance=ExtResource("18_totholz") groups=["snap_to_ground"]]
+position = Vector3(-24, 0, -30)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Totholz2" parent="GatherPoints" instance=ExtResource("18_totholz") groups=["snap_to_ground"]]
+position = Vector3(-28, 0, -26)
+rotation_degrees = Vector3(0, 67, 0)
+
+[node name="Totholz3" parent="GatherPoints" instance=ExtResource("18_totholz") groups=["snap_to_ground"]]
+position = Vector3(-32, 0, -32)
+rotation_degrees = Vector3(0, 134, 0)
+
+[node name="Totholz4" parent="GatherPoints" instance=ExtResource("18_totholz") groups=["snap_to_ground"]]
+position = Vector3(-20, 0, -34)
+rotation_degrees = Vector3(0, 201, 0)
+
+[node name="Totholz5" parent="GatherPoints" instance=ExtResource("18_totholz") groups=["snap_to_ground"]]
+position = Vector3(-36, 0, -28)
+rotation_degrees = Vector3(0, 268, 0)
+
+[node name="Totholz6" parent="GatherPoints" instance=ExtResource("18_totholz") groups=["snap_to_ground"]]
+position = Vector3(-26, 0, -40)
+rotation_degrees = Vector3(0, 335, 0)
+
+[node name="Totholz7" parent="GatherPoints" instance=ExtResource("18_totholz") groups=["snap_to_ground"]]
+position = Vector3(-16, 0, -30)
+rotation_degrees = Vector3(0, 42, 0)
+
+[node name="Totholz8" parent="GatherPoints" instance=ExtResource("18_totholz") groups=["snap_to_ground"]]
+position = Vector3(-30, 0, -20)
+rotation_degrees = Vector3(0, 109, 0)
+
+[node name="Steine1" parent="GatherPoints" instance=ExtResource("19_steine") groups=["snap_to_ground"]]
+position = Vector3(20, 0, -18)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Steine2" parent="GatherPoints" instance=ExtResource("19_steine") groups=["snap_to_ground"]]
+position = Vector3(33, 0, -14)
+rotation_degrees = Vector3(0, 67, 0)
+
+[node name="Steine3" parent="GatherPoints" instance=ExtResource("19_steine") groups=["snap_to_ground"]]
+position = Vector3(32.5, 0, -4)
+rotation_degrees = Vector3(0, 134, 0)
+
+[node name="Steine4" parent="GatherPoints" instance=ExtResource("19_steine") groups=["snap_to_ground"]]
+position = Vector3(18, 0, -2)
+rotation_degrees = Vector3(0, 201, 0)
+
+[node name="Steine5" parent="GatherPoints" instance=ExtResource("19_steine") groups=["snap_to_ground"]]
+position = Vector3(28, 0, -19)
+rotation_degrees = Vector3(0, 268, 0)
+
+[node name="Nesseln1" parent="GatherPoints" instance=ExtResource("20_nesseln") groups=["snap_to_ground"]]
+position = Vector3(-16, 0, 10)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Nesseln2" parent="GatherPoints" instance=ExtResource("20_nesseln") groups=["snap_to_ground"]]
+position = Vector3(-13, 0, 14)
+rotation_degrees = Vector3(0, 67, 0)
+
+[node name="Nesseln3" parent="GatherPoints" instance=ExtResource("20_nesseln") groups=["snap_to_ground"]]
+position = Vector3(-18, 0, 15.5)
+rotation_degrees = Vector3(0, 134, 0)
+
+[node name="Nesseln4" parent="GatherPoints" instance=ExtResource("20_nesseln") groups=["snap_to_ground"]]
+position = Vector3(-22, 0, 8)
+rotation_degrees = Vector3(0, 201, 0)
+
+[node name="Nesseln5" parent="GatherPoints" instance=ExtResource("20_nesseln") groups=["snap_to_ground"]]
+position = Vector3(-11, 0, 9)
+rotation_degrees = Vector3(0, 268, 0)
+
+[node name="Beeren1" parent="GatherPoints" instance=ExtResource("21_beeren") groups=["snap_to_ground"]]
+position = Vector3(-10, 0, -24)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Beeren2" parent="GatherPoints" instance=ExtResource("21_beeren") groups=["snap_to_ground"]]
+position = Vector3(-38, 0, -12)
+rotation_degrees = Vector3(0, 67, 0)
+
+[node name="Beeren3" parent="GatherPoints" instance=ExtResource("21_beeren") groups=["snap_to_ground"]]
+position = Vector3(-8, 0, -34)
+rotation_degrees = Vector3(0, 134, 0)

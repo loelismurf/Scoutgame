@@ -19,10 +19,12 @@ einer Gemeinschaft werden – alleine oder mit anderen.
 | 4 – Alpha (PC) | Stabiler Multiplayer, Persistenz, Abteilungen, Bauen | geplant |
 | 5 – Ausbau | Feedback, Performance, neue Gebiete, weitere Plattformen | geplant |
 
-Spielbar ist ein **Testgelände** (120 × 120 m) mit Spielerfigur, Third-Person-Kamera, Springen, Rennen,
-benutzbaren Objekten, Sammelpunkten, Rucksack, zwei Figuren mit drei Quests, Werkbank (5 Rezepte) und einer
-Bauzone (Sitzbank, Feuerstelle). Alles ist grober Platzhalter («Blockout»).
-Details: [Bewegung, Kamera und Interaktion](documentation/gameplay/bewegung-kamera-interaktion.md) ·
+Spielbar ist die Welt **«Tannental»** (1 × 1 km, Zonen-Streaming): Pfadiheim Falkennest, Fuchsenwald mit
+Hochsitz und Fuchsbau, Lagerwiese mit Bauzone, Dorf Lindwil mit Bahnhof, Birkensee und Berge. Dazu Spielerfigur,
+Third-Person-Kamera, benutzbare Objekte, Sammelpunkte, Rucksack, zwei Figuren mit drei Quests, Werkbank
+(5 Rezepte) und Bauen (Sitzbank, Feuerstelle). Die Grafik ist noch stilisierter Platzhalter (siehe E-021).
+Details: [Welt und Zonen](documentation/architecture/welt-und-zonen.md) ·
+[Bewegung, Kamera und Interaktion](documentation/gameplay/bewegung-kamera-interaktion.md) ·
 [Sammeln, Quests, Crafting, Bauen](documentation/gameplay/sammeln-quests-crafting-bauen.md).
 
 ## Wo finde ich was?
@@ -108,7 +110,8 @@ Ohne `-Gui` prüft das Skript automatisch, ob sich beide sehen. Heimnetz, Intern
 - **Datengetrieben, aber nachvollziehbar:** Spielwerte (Belohnungen, Preise, Kosten) stehen in Datenressourcen
   unter `data/`, die Spiellogik bleibt im Code unter `scripts/`.
 - **Modular:** Jedes Spielsystem hat eigene Ordner, eigene Dateien und eine dokumentierte Schnittstelle.
-- **Schwache PCs zuerst:** Performance-Budgets gelten von Anfang an.
+- **Gute Grafik zuerst, schwache PCs als Zweitziel** ([E-021](documentation/architecture/entscheidungen.md)): Das Spiel
+  soll auf aktuellen PCs richtig gut aussehen; das Grafikprofil «Niedrig» hält es auf schwachen PCs spielbar.
 - **Kein Pay-to-win, kein Login-Zwang, kindgerechte Sicherheit.**
 
 ## Lizenz

@@ -201,11 +201,16 @@ Ein neuer Zieltyp = neue Datei in `scripts/quests/objectives/`. Der Quest-Manage
 - **Vegetation:** Bäume/Gras als `MultiMeshInstance3D` (tausende Objekte mit wenigen Draw Calls),
   Sichtweiten über `visibility_range` (eingebautes LOD/HLOD).
 
-### Kunststil = Performance-Strategie
-- **Stilisiertes Low-Poly mit Farbpaletten-Textur:** Viele Modelle teilen sich eine kleine Farbverlaufs-Textur
-  (z. B. 256 × 256 px). Wenige Materialien → wenige Draw Calls → schnell auf schwachen PCs, einheitlicher Look.
-- Warme Lichtstimmung über Himmel, Nebel und Farbkorrektur statt teurer Echtzeit-Effekte.
-- Kein Effekt darf für den Look **notwendig** sein: Das Spiel muss auf «Sehr niedrig» noch schön aussehen.
+### Kunststil und Grafikqualität (geändert, siehe E-021)
+- **Hauptziel ist ein richtig gutes Aussehen** auf aktuellen PCs (Forward+, volle Effekte: weiche Schatten,
+  Umgebungsverdeckung, globale Beleuchtung, volumetrischer Nebel, dichter Bewuchs). Schwache PCs sind
+  **Zweitziel**: Das Profil «Niedrig»/«Sehr niedrig» (Compatibility-Renderer) muss spielbar bleiben, darf aber
+  deutlich schlichter aussehen.
+- Heute: stilisierte Platzhalter mit Farbpaletten-Textur. Alles ist austauschbar angelegt – Bausatz-Teile,
+  Streu-Objekte (Bäume, Büsche) und das Bodenmaterial lassen sich durch detaillierte, texturierte Modelle
+  ersetzen, ohne Code zu ändern (Produktionsstandards Abschnitt 3, WorldData).
+- Wenige Materialien und MultiMesh für Bewuchs bleiben wichtig – nicht wegen schwacher PCs, sondern damit
+  dichte, detailreiche Welten überhaupt flüssig laufen.
 
 ### Grafikprofile
 

@@ -79,20 +79,20 @@ func test_quest_banner_on_completion() -> void:
 
 
 func test_building_pops_to_full_size() -> void:
-	var zone: Node3D = _main.get_node("TestArea/BuildZone")
+	var zone: Node3D = _main.get_node("World/BuildZone")
 	_player.global_position = zone.global_position + Vector3(0, 0.1, 3)
 	Server.get_state(Server.LOCAL_PLAYER_ID).inventory.add("holz", 6)
 	Server.get_state(Server.LOCAL_PLAYER_ID).inventory.add("bretter", 2)
 	await wait_physics_frames(2)
 	assert_true(Server.request_build(Server.LOCAL_PLAYER_ID, "sitzbank", zone.global_transform).ok)
-	var bench: Node3D = _main.get_node("TestArea/Buildings").get_child(0)
+	var bench: Node3D = _main.get_node("World/Buildings").get_child(0)
 	assert_lt(bench.scale.x, 0.9, "startet klein")
 	await wait_seconds(0.7)
 	assert_almost_eq(bench.scale.x, 1.0, 0.01, "endet in voller Grösse")
 
 
 func test_gather_point_shrinks_and_grows() -> void:
-	var point := _main.get_node("TestArea/GatherPoints/Totholz1") as GatherPoint
+	var point := _main.get_node("World/GatherPoints/Totholz1") as GatherPoint
 	var visual: Node3D = point.get_node("Visual")
 	point.deplete()
 	await wait_seconds(0.4)

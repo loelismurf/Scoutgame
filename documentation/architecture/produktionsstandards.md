@@ -1,7 +1,7 @@
 # Produktionsstandards für Spielinhalte (Baukasten)
 
 Verbindliche Regeln für 3D-Modelle, Gebäude und Weltobjekte. Sie sorgen dafür, dass Inhalte zusammenpassen,
-auf schwachen PCs laufen und von Mensch und KI nach demselben Muster erstellt werden können.
+flüssig laufen und von Mensch und KI nach demselben Muster erstellt werden können.
 
 Stand: umgesetzt (Dezember 2026) – Palette, Bausätze und Budget-Prüfung sind im Projekt. Die Zahlen werden im
 Stil-Test (Meilenstein M4) auf dem Referenz-PC überprüft und dann hier fest eingetragen.
@@ -119,7 +119,8 @@ Umsetzung mit Godot `visibility_range`, Vegetation mit `MultiMeshInstance3D`.
 **Prüfung:** Die Budgets für LOD 0 stehen nach Ordner in `data/art/polygon_budgets.tres` (der längste
 passende Pfad gilt). `tests/unit/test_art_standards.gd` zählt die Dreiecke jeder Szene und meldet
 Überschreitungen. Stand Dezember 2026: grösstes Objekt ist die Spielerfigur mit 788 von 4'000 Dreiecken,
-Bausatz-Teile haben 8–96, die Beispielhütte (20 Teile) 440. LOD-Stufen werden erst mit echten Modellen nötig.
+Bausatz-Teile haben 8–96, die Beispielhütte (20 Teile) 440. Pflanzen der Welt (`scenes/world/nature/`,
+Budget 300, Bäume 1'500) liegen bei 12–200. LOD-Stufen werden erst mit echten Modellen nötig.
 
 ## 6. Kollisionen
 

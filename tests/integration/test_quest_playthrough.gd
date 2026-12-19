@@ -36,7 +36,7 @@ func _quests() -> QuestLog:
 
 
 func _node(path: String) -> Node3D:
-	return _main.get_node("TestArea/" + path)
+	return _main.get_node("World/" + path)
 
 
 # Figur neben ein Objekt stellen und kurz warten (Physik aktualisiert Bereiche).

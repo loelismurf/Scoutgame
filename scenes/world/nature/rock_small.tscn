@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="palette_mesh"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_0"]
+radius = 0.6
+height = 0.8
+radial_segments = 5
+rings = 3
+
+[sub_resource type="SphereMesh" id="SphereMesh_1"]
+radius = 0.3
+height = 0.4
+radial_segments = 5
+rings = 2
+
+[node name="RockSmall" type="Node3D"]
+editor_description = "Feldstein ca. 1 m."
+
+[node name="Rock" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.2873, -0.1113, 0, 0.1809, 0.7922, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("SphereMesh_0")
+script = ExtResource("palette_mesh")
+swatch = &"stein"
+
+[node name="Chip" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.8, 0, 0, 0, 1.2, 0.6, 0.08, 0.3)
+mesh = SubResource("SphereMesh_1")
+script = ExtResource("palette_mesh")
+swatch = &"stein_dunkel"

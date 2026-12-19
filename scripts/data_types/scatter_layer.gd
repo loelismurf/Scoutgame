@@ -1,0 +1,32 @@
+# Eine Streu-Schicht: verteilt viele gleiche Objekte (Bäume, Büsche, Gras, Steine) zufällig, aber immer
+# gleich (fester Startwert) in einem Bereich. Gezeichnet als MultiMesh – tausende Objekte, wenige Draw Calls.
+#
+# Jede Szene darf eine Palette-Szene (PaletteMesh-Formen) oder später ein echtes Modell (.glb/.tscn mit eigenen
+# Materialien) sein – die Schicht übernimmt beides.
+class_name ScatterLayer
+extends Resource
+
+@export var name: String = ""
+## Eine oder mehrere Szenen; pro Platz wird zufällig eine gewählt (z. B. Tannen und Laubbäume gemischt).
+@export var scenes: Array[PackedScene] = []
+## Bereich, in dem gestreut wird (x, z, Breite, Tiefe).
+@export var area: Rect2 = Rect2(-50, -50, 100, 100)
+## Durchschnittlicher Abstand zwischen zwei Objekten. Kleiner = dichter.
+@export_range(0.5, 100.0, 0.1, "suffix:m") var spacing: float = 8.0
+## Unregelmässiger Rand: nur dort streuen, wo das Rauschen über diesem Wert liegt (−1 = überall).
+@export_range(-1.0, 1.0, 0.01) var noise_threshold: float = -1.0
+@export_range(0.1, 5.0, 0.01) var min_scale: float = 0.8
+@export_range(0.1, 5.0, 0.01) var max_scale: float = 1.2
+## Stammradius für die Kollision (0 = man läuft hindurch, z. B. Gras).
+@export_range(0.0, 2.0, 0.01, "suffix:m") var collision_radius: float = 0.0
+## Abstand zu Wegen, Bächen und ebenen Flächen (Orten), der frei bleibt.
+@export_range(0.0, 50.0, 0.5, "suffix:m") var clearance: float = 3.0
+## Hält Abstand zu den ebenen Flächen der Orte (Bäume, Büsche). Aus für Gras und Blumen.
+@export var avoids_pads: bool = true
+## Nicht auf steileren Hängen als diesem Winkel.
+@export_range(0.0, 90.0, 1.0, "suffix:°") var max_slope: float = 35.0
+## Dichte richtet sich nach dem Grafikprofil (Gras, Blumen). Bäume: aus, damit Kollision überall gleich ist.
+@export var follows_vegetation_setting: bool = false
+## Sichtweite in Metern (0 = Sichtweite des Grafikprofils).
+@export_range(0.0, 2000.0, 1.0, "suffix:m") var visibility_distance: float = 0.0
+@export var seed: int = 1

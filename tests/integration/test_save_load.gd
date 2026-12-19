@@ -51,18 +51,18 @@ func _inventory() -> Inventory:
 
 
 func _buildings() -> Node:
-	return _main.get_node("TestArea/Buildings")
+	return _main.get_node("World/Buildings")
 
 
 func _gather(point_name: String) -> void:
-	var point := _main.get_node("TestArea/GatherPoints/" + point_name) as GatherPoint
+	var point := _main.get_node("World/GatherPoints/" + point_name) as GatherPoint
 	_player().restore_transform(point.global_position + Vector3(0, 0.1, 1.4), 0.0)
 	await wait_physics_frames(2)
 	assert_true(Server.request_gather(Server.LOCAL_PLAYER_ID, point).ok)
 
 
 func _build_bench() -> void:
-	var zone: Node3D = _main.get_node("TestArea/BuildZone")
+	var zone: Node3D = _main.get_node("World/BuildZone")
 	_inventory().add("holz", 6)
 	_inventory().add("bretter", 2)
 	_player().restore_transform(zone.global_position + Vector3(0, 0.1, 3), 0.0)
@@ -84,7 +84,7 @@ func test_everything_is_back_after_restart() -> void:
 	await _gather("Totholz1")
 	await _build_bench()
 	var bench_id: String = _buildings().get_child(0).get_meta(&"object_id")
-	var rueegg: Node3D = _main.get_node("TestArea/Interactables/Rueegg")
+	var rueegg: Node3D = _main.get_node("World/Interactables/Rueegg")
 	_player().restore_transform(rueegg.global_position + Vector3(0, 0.1, 1.5), 1.0)
 	await wait_physics_frames(2)
 	assert_true(Server.request_accept_quest(Server.LOCAL_PLAYER_ID, "side_feuerholz").ok)
@@ -98,7 +98,7 @@ func test_everything_is_back_after_restart() -> void:
 	assert_eq(_buildings().get_child_count(), 1, "die Bank steht noch")
 	assert_eq(_buildings().get_child(0).get_meta(&"object_id"), bench_id, "mit derselben Objekt-ID")
 	assert_almost_eq(_player().global_position.distance_to(position_before), 0.0, 0.2, "Position")
-	var point := _main.get_node("TestArea/GatherPoints/Totholz1") as GatherPoint
+	var point := _main.get_node("World/GatherPoints/Totholz1") as GatherPoint
 	assert_false(point.is_available(), "der leere Sammelpunkt ist noch leer")
 
 

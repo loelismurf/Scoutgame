@@ -7,7 +7,7 @@ Ziel: «Man bewegt sich flüssig durch ein kleines Gelände.»
 
 | Datei | Aufgabe |
 |---|---|
-| `scenes/main/main.tscn` | Startszene: Testgelände + Spielerfigur + HUD |
+| `scenes/main/main.tscn` | Startszene: Welt «Tannental» + Spielerfigur + HUD |
 | `scenes/player/player.tscn` | Spielerfigur (Klötzchen-Platzhalter), Kamera und Interaktionskugel |
 | `scripts/player/player.gd` | Gehen, Rennen, Springen, Drehen, Rücksetzen nach Sturz |
 | `scripts/player/camera_rig.gd` | Third-Person-Kamera mit Maus/Gamepad, Zoom, Wand-Ausweichen |
@@ -16,7 +16,7 @@ Ziel: «Man bewegt sich flüssig durch ein kleines Gelände.»
 | `scripts/interaction/info_sign.gd`, `lantern.gd` | Zwei Beispielobjekte (Infotafel, Laterne) |
 | `scripts/ui/hud.gd` + `scenes/ui/hud.tscn` | Hinweis «[E] Tafel lesen», Meldungsfenster, Steuerungshilfe, FPS, Menüfenster (Esc = Pausenmenü) |
 | `autoload/events.gd` | Globale Signale (Meldungen, Fenster offen/zu, Dialog, Werkbank, Baumodus) |
-| `scenes/world/zones/test_area.tscn` | Testgelände 120 × 120 m |
+| `scenes/world/tannental.tscn` | Spielwelt 1 × 1 km ([Welt und Zonen](../architecture/welt-und-zonen.md)) |
 | `tests/smoke_test.gd` | Automatischer Rauchtest der ganzen Szene |
 | `tests/unit/test_interaction.gd`, `test_balancing_data.gd` | GUT-Tests: Zielauswahl, Datenprüfung der Werte |
 
@@ -50,8 +50,9 @@ verwendet, nie feste Tasten (wichtig für spätere Touch-Steuerung, siehe Techni
    - *Sprungpuffer*: Wer kurz vor der Landung drückt, springt trotzdem.
 6. Fällt die Figur unter `fall_reset_height`, kommt sie zum Startpunkt zurück.
 
-Steigungen bis 45° sind begehbar (Godot-Standard `floor_max_angle`). Der Hang auf der Südseite des
-Aussichtspunkts ist absichtlich 50° steil, um das zu testen.
+Steigungen bis 45° sind begehbar (Godot-Standard `floor_max_angle`). Am Rand der Welt hält eine
+unsichtbare Grenze die Figur auf; steckt sie im Boden fest (z. B. nach einem Sprung an einen Ort), holt die
+Welt sie nach oben (`scripts/world/game_world.gd`).
 
 ## Wie die Kamera funktioniert
 
@@ -133,18 +134,11 @@ Physik-Ebene und Einstellungen der Area setzt `interactable.gd` automatisch.
 Die Skript-Standardwerte in `scripts/data_types/` sind absichtlich 0: Alle echten Werte stehen in den
 `.tres`-Dateien (siehe [E-014](../architecture/entscheidungen.md)).
 
-## Testgelände
+## Spielwelt
 
-| Ort | Position | Zweck |
-|---|---|---|
-| Startpunkt + Willkommenstafel | Mitte, Süden | Erste Interaktion |
-| Sprungkisten (0,6 / 1,2 / 1,8 m) | links vom Start | Sprunghöhe testen |
-| Pfadiheim (Klotz mit Tür und Fenstern) + 2 Laternen | geradeaus, Ende des Wegs | Kamera in engen Räumen, Interaktion |
-| Aussichtspunkt (3 m hoch) mit Rampe (17°) und steilem Hang (50°) | rechts | Steigungen |
-| Wäldchen | Nordwesten | Orientierung, Kamera zwischen Bäumen |
-
-Gebaut wird mit **CSG-Formen** (einfache Klötze mit automatischer Kollision), Bäume sind eine eigene kleine
-Szene (`scenes/world/common/tree_pine.tscn`). Alles ist Platzhalter («Blockout») für Block C.
+Das frühere Testgelände (CSG-Klötze, 120 × 120 m) ist in Block C durch die Welt «Tannental» ersetzt worden:
+Startplatz am Wegkreuz, Pfadiheim Falkennest geradeaus, Falkenhügel mit Aussicht rechts, Fuchsenwald links,
+Lindwil im Süden. Karte und Aufbau: [Welt und Zonen](../architecture/welt-und-zonen.md).
 
 ## Automatischer Test
 

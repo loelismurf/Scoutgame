@@ -1,0 +1,79 @@
+# Wurzel einer Spielwelt (z. B. scenes/world/tannental.tscn).
+#
+# Die Welt hat zwei Schichten:
+# - Spielobjekte (Figuren, Schilder, Sammelstellen, Bauzonen, Quest-Orte, Gebäude der Spieler): immer
+#   geladen, feste Namen – Netzwerk, Speichern und Quests finden sie über ihren Pfad.
+# - Landschaft (Boden, Wege, Bäume, Häuser): wird vom WorldStreamer in Zonen geladen und entladen.
+#
+# Spielobjekte in der Gruppe «snap_to_ground» werden beim Start auf den Boden gesetzt; an ihrer Stelle
+# wachsen keine Bäume. Mit der Meta-Angabe «ground_offset» steht ein Objekt höher (z. B. auf einer Plattform).
+class_name GameWorld
+extends Node3D
+
+const GROUP: StringName = &"game_world"
+const SNAP_GROUP: StringName = &"snap_to_ground"
+## So viel Platz bleibt um ein Spielobjekt frei von Bäumen und Büschen.
+const KEEP_CLEAR_RADIUS: float = 3.0
+## Abstand der unsichtbaren Grenze vom Rand der Welt.
+const WORLD_EDGE_MARGIN: float = 2.0
+## Figuren, die tiefer als so im Boden stecken, werden nach oben geholt …
+const STUCK_TOLERANCE: float = 0.3
+## … aber nur bis zu dieser Tiefe; darunter greift die Rücksetzung der Figur (fall_reset_height).
+const UNSTUCK_DEPTH: float = 6.0
+
+@export var streamer: WorldStreamer
+
+
+func _ready() -> void:
+	add_to_group(GROUP)
+	streamer.prepare()
+	var keep_clear: Array[Vector3] = []
+	for node: Node in get_tree().get_nodes_in_group(SNAP_GROUP):
+		if not is_ancestor_of(node):
+			continue
+		var object: Node3D = node as Node3D
+		var lift: float = float(object.get_meta(&"ground_offset", 0.0))
+		object.global_position = streamer.ground_position(object.global_position, lift)
+		keep_clear.append(Vector3(object.global_position.x, object.global_position.z, KEEP_CLEAR_RADIUS))
+	streamer.start(keep_clear)
+
+
+## Punkt auf dem Boden (für Tests, Teleport, Spawn).
+func ground_position(position: Vector3, lift: float = 0.0) -> Vector3:
+	return streamer.ground_position(position, lift)
+
+
+func _physics_process(_delta: float) -> void:
+	for character: Node3D in _characters():
+		_keep_inside(character)
+
+
+## Hält eine Figur in der begehbaren Welt:
+## - am Rand der Welt eine unsichtbare Grenze (dahinter liegt nur die Fernlandschaft ohne Boden),
+## - steckt sie bis UNSTUCK_DEPTH Meter im Boden (Sprung an einen Ort, alter Spielstand), kommt sie nach oben.
+##   Noch tiefer gilt sie als aus der Welt gefallen – dann setzt die Figur sich selbst zurück.
+func _keep_inside(character: Node3D) -> void:
+	var limit: float = streamer.world_data.size * 0.5 - WORLD_EDGE_MARGIN
+	var position: Vector3 = character.global_position
+	position.x = clampf(position.x, -limit, limit)
+	position.z = clampf(position.z, -limit, limit)
+	streamer.ensure_loaded_at(position)  # Boden sofort da – auch nach einem Sprung an einen fernen Ort
+	var ground: float = streamer.height_at(position.x, position.z)
+	if position.y < ground - STUCK_TOLERANCE and position.y > ground - UNSTUCK_DEPTH:
+		position.y = ground + 0.05
+		if character is CharacterBody3D:
+			(character as CharacterBody3D).velocity.y = 0.0
+	if not position.is_equal_approx(character.global_position):
+		character.global_position = position
+
+
+func _characters() -> Array[Node3D]:
+	var result: Array[Node3D] = []
+	for node: Node in get_tree().get_nodes_in_group(Player.LOCAL_GROUP):
+		result.append(node as Node3D)
+	if Network.is_server():
+		for player_id: int in Server.get_player_ids():
+			var node: Node3D = Server.get_player_node(player_id)
+			if node != null and node.is_inside_tree() and not result.has(node):
+				result.append(node)
+	return result
