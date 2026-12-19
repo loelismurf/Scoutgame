@@ -17,7 +17,8 @@ Ziel: «Man bewegt sich flüssig durch ein kleines Gelände.»
 | `scripts/ui/hud.gd` + `scenes/ui/hud.tscn` | Hinweis «[E] Tafel lesen», Meldungsfenster, Steuerungshilfe, FPS |
 | `autoload/events.gd` | Globale Signale (bisher nur `message_requested`) |
 | `scenes/world/zones/test_area.tscn` | Testgelände 120 × 120 m |
-| `tests/smoke_test.gd` | Automatischer Test von allem oben |
+| `tests/smoke_test.gd` | Automatischer Rauchtest der ganzen Szene |
+| `tests/unit/test_interaction.gd`, `test_balancing_data.gd` | GUT-Tests: Zielauswahl, Datenprüfung der Werte |
 
 ## Steuerung
 
@@ -153,6 +154,9 @@ Szene (`scenes/world/common/tree_pine.tscn`). Alles ist Platzhalter («Blockout�
 
 Prüft 11 Punkte (Boden, Springen, Landen, Laufen, Kamera, Tafel, HUD, Laterne, Sturz-Rücksetzung).
 Am Ende steht `ALLE TESTS BESTANDEN` (Exit-Code 0) oder die Anzahl der Fehler (Exit-Code 1).
+
+Zusätzlich prüfen GUT-Tests (`tests/unit/`) die Zielauswahl des Interactors in einer Mini-Welt und ob die
+Werte in `data/balancing/` stimmig sind (z. B. Rennen schneller als Gehen). Start siehe README.
 
 ## Bekannte Grenzen
 

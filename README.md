@@ -72,6 +72,12 @@ Esc gibt die Maus frei (Klick ins Fenster fängt sie wieder). Gamepad wird ebenf
 ```
 Den Pfad zur Godot-Datei bei Bedarf anpassen. Am Ende muss `ALLE TESTS BESTANDEN` stehen.
 
+**Unit-Tests mit GUT** (Spiellogik und Datenprüfung, Ordner `tests/unit/`):
+```powershell
+& "D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe" --headless --path . -s addons/gut/gut_cmdln.gd
+```
+Im Editor geht es auch über das Panel «GUT» unten. Anleitung: [Tests schreiben](documentation/tutorials/tests-schreiben.md).
+
 Multiplayer lokal testen: im Godot-Editor unter *Debug → Mehrere Instanzen ausführen* zwei oder mehr Instanzen
 starten. Details folgen in `documentation/multiplayer/`, sobald das Netzwerksystem existiert.
 

@@ -138,9 +138,9 @@ Vorlage für neue Einträge:
 - Folgen: Ein vergessener Eintrag fällt sofort auf (Figur bewegt sich nicht) statt still einen alten Wert
   zu benutzen. Skripte prüfen mit `assert`, ob eine Konfiguration zugewiesen ist.
 
-## E-015: Blockout mit CSG und Rauchtest ohne Plugin
+## E-015: Blockout mit CSG, Rauchtest und GUT
 - Datum: 2026-12-19
-- Status: vorgeschlagen
+- Status: angenommen (GUT 9.7.1 nach Rückfrage eingebunden)
 - Kontext: Block A braucht schnell ein begehbares Gelände und einen automatischen Test.
 - Entscheidung: Testgelände aus **CSG-Formen** (eingebaut, automatische Kollision), keine Modelle.
   Automatischer **Rauchtest** als normale Godot-Szene (`tests/smoke_test.tscn`), die die echte Hauptszene lädt

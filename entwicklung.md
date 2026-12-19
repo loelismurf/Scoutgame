@@ -23,12 +23,13 @@ Legende: `[x]` erledigt · `[ ]` offen · `[~]` teilweise / vorläufig erledigt 
 - [x] Testgelände 120 × 120 m (CSG-Blockout): Weg, Pfadiheim-Klotz, Sprungkisten, Aussichtspunkt mit Rampe
       und Steilhang, Wäldchen, Himmel/Licht/Nebel
 - [x] Rauchtest ohne Fenster (`tests/smoke_test.tscn`, 11 Prüfungen)
-- [~] GUT einrichten – verschoben auf Woche 2, braucht Rückfrage (externes Addon, E-015)
+- [x] GUT einrichten – in Woche 2 nachgeholt (siehe dort)
 
 #### Woche 2: Interaktion, Gegenstände, Inventar, Sammeln
 - [x] Interaktionssystem: `Interactable` + `Interactor` + HUD-Hinweis «[E] …»
 - [x] Beispielobjekte: Infotafel (Meldung im HUD), Laterne (an/aus)
-- [ ] GUT als Test-Framework einrichten (nach Rückfrage), Lizenz in `THIRD_PARTY_LICENSES.md`
+- [x] GUT 9.7.1 als Test-Framework eingebunden, Lizenz eingetragen, erste Tests (13/13): Interaktion,
+      Datenprüfung `data/balancing/`
 - [ ] `ItemData`-Ressourcenklasse + erste Gegenstände in `data/items/` (Holz, Stein, Seil …)
 - [ ] `GameData`-Autoload: lädt alle Ressourcen aus `data/`, Zugriff per ID
 - [ ] Inventar-Logik nach Anfrage-Muster (`request_add`, `request_remove` → prüfen → Ergebnis), mit Tests
@@ -129,3 +130,4 @@ Legende: `[x]` erledigt · `[ ]` offen · `[~]` teilweise / vorläufig erledigt 
 | Datum | Erledigt | Commit / Notiz |
 |---|---|---|
 | 2026-12-19 | Block A Woche 1 komplett + Interaktionssystem aus Woche 2 | Rauchtest 11/11 bestanden |
+| 2026-12-19 | GUT 9.7.1 eingebunden, erste Unit-Tests | GUT 13/13, Rauchtest 11/11 |
