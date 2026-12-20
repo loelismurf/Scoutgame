@@ -92,6 +92,9 @@ func _run() -> void:
 	_hud.open_panel(_main.get_node("HUD/Root/Menus/PauseMenuPanel"))
 	await _save("12_pausenmenue")
 	_hud.close_panel()
+	_hud.open_panel(_main.get_node("HUD/Root/Menus/GraphicsPanel"))
+	await _save("20_grafik_einstellungen")
+	_hud.close_panel()
 
 	# Orte der Welt (Block C): Figur hinstellen und in eine Richtung schauen lassen.
 	await _view(Vector3(24, 0, -10), Vector3(-0.4, 0, 1), "13_aussicht_falkenhuegel")
