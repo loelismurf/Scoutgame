@@ -82,7 +82,7 @@ Eigene Wirkungen (ausser Tempo) brauchen eine kleine Funktion in `Needs`.
 
 ## 3. Läden
 
-Zwei Läden in Lindwil: **Dorfladen Imhof** (Äpfel, Kekse, Nägel, Seil, Stoff, Farbe; kauft Werkzeuge und
+Zwei Läden in Lindwil: **Dorfladen Imhof** (Äpfel, Kekse, Nägel, Seil, Stoff, Farbe, Kompass, Säge; kauft Werkzeuge und
 Material an) und **Bäckerei Gisler** (Brot, Zopf, Kekse; kauft Essen an). Im Dialog mit der Figur hinter der
 Theke erscheint «Laden ansehen».
 
@@ -101,7 +101,7 @@ Szenen `scenes/interactables/task_*.tscn`). Lohn nach Job-Stufe statt Quest-Batz
 | Job | Chef/in | Ablauf | Öffnungszeit |
 |---|---|---|---|
 | Bäckerei Gisler | Bäcker Gisler | 2 × Teigtisch → Ofen → Brotkorb, abmelden | 5–14 Uhr |
-| Wegpflege | Förster Rüegg | 4 Asthaufen am Waldweg wegräumen, melden | 7–19 Uhr |
+| Wegpflege | Förster Rüegg | 4 Asthaufen am Waldweg wegräumen (braucht eine Säge, 15 Batzen im Dorfladen), melden | 7–19 Uhr |
 
 | Wert | Datei |
 |---|---|

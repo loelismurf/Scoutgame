@@ -23,7 +23,6 @@ func before_all() -> void:
 
 
 func after_all() -> void:
-	(GameData.get_quest(QUEST_ID).objectives[1] as InteractObjective).required_tool = null
 	Server.player_notified.disconnect(_on_player_notified)
 	SaveSession.enabled = true
 	remove_child(_main)
@@ -57,6 +56,12 @@ func _step() -> int:
 	return Server.get_state(PLAYER_ID).quest_log.get_step(QUEST_ID)
 
 
+func _go_to_npc(npc_id: String) -> void:
+	for npc: Npc in get_tree().get_nodes_in_group(Npc.GROUP):
+		if npc.data.id == npc_id:
+			await _go_to(npc)
+
+
 func test_1_without_quest_explains_where_to_get_it() -> void:
 	var text: String = await _press_e_at(1)
 	assert_string_contains(text, "Wegpflege im Fuchsenwald")
@@ -64,29 +69,26 @@ func test_1_without_quest_explains_where_to_get_it() -> void:
 
 
 func test_2_wrong_order_names_the_current_step() -> void:
-	for npc: Npc in get_tree().get_nodes_in_group(Npc.GROUP):
-		if npc.data.id == "npc_rueegg":
-			await _go_to(npc)
+	await _go_to_npc("npc_rueegg")
 	assert_true(Server.request_accept_quest(PLAYER_ID, QUEST_ID).ok)
 	var text: String = await _press_e_at(3)
 	assert_eq(_step(), 0, "Ast 3 zählt noch nicht")
 	assert_eq(text, "Zuerst: Äste beim Waldrand wegräumen")
 
 
-func test_3_right_branch_confirms_and_then_is_done() -> void:
+func test_3_saw_is_needed_and_sold_in_the_village_shop() -> void:
+	assert_eq(Server.get_state(PLAYER_ID).inventory.count("saege"), 0)
+	var text: String = await _press_e_at(1)
+	assert_eq(_step(), 0, "ohne Säge kein Fortschritt")
+	assert_eq(text, "Werkzeug benötigt: Säge")
+	await _go_to_npc("npc_imhof")
+	assert_true(Server.request_buy(PLAYER_ID, "dorfladen", "saege", 1).ok, "Startgeld reicht für die Säge")
+
+
+func test_4_right_branch_confirms_and_then_is_done() -> void:
 	var text: String = await _press_e_at(1)
 	assert_eq(_step(), 1)
 	assert_eq(text, "Erledigt: Äste beim Waldrand wegräumen")
 	text = await _press_e_at(1)
 	assert_eq(text, "Hier hast du schon alles erledigt.")
-
-
-func test_4_missing_tool_is_named() -> void:
-	var objective := GameData.get_quest(QUEST_ID).objectives[1] as InteractObjective
-	objective.required_tool = GameData.get_item("wanderstock")
-	var text: String = await _press_e_at(2)
-	assert_eq(_step(), 1, "ohne Werkzeug kein Fortschritt")
-	assert_eq(text, "Werkzeug benötigt: Wanderstock")
-	Server.get_state(PLAYER_ID).inventory.add("wanderstock", 1)
-	text = await _press_e_at(2)
-	assert_eq(_step(), 2, "mit Werkzeug geht es weiter")
+	assert_eq(Server.get_state(PLAYER_ID).inventory.count("saege"), 1, "die Säge wird nicht verbraucht")
