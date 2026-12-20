@@ -18,8 +18,16 @@ Stand: Block D. Konzept: [Vereinssystem 5.2–5.5](../konzept/04-vereinssystem.m
 - **Lagerplatz:** Abteilungs- oder Stufenleitung wählt ihn am Schild des Platzes. Danach weht dort der Wimpel
   in den Krawattenfarben, und das Schild zeigt den Namen.
 - **Krawatten:** Alle Mitglieder tragen das Halstuch in der ersten Krawattenfarbe der Abteilung.
-- **Protokoll und Chronik:** Beitritte, Rollen, Entnahmen und Entfernungen sieht jedes Mitglied; die Chronik
-  hält Gründung, Lagerplatz und Wahlen fest.
+- **Protokoll und Chronik:** Beitritte, Rollen, Entnahmen und Entfernungen sieht jedes Mitglied. Die
+  **Abteilungschronik** (Block E) schreibt sich selbst, neueste Erinnerung zuerst:
+
+  | Symbol | Eintrag | Wann |
+  |---|---|---|
+  | ★ | Gründung, Lagerplatz | beim Gründen, beim Wählen des Platzes |
+  | ⚑ | neue Abteilungsleitung | nach einer Wahl |
+  | ⛺ | Lager mit Titel, Motto, Lagerleitung | ein Mitglied schliesst ein Lager ab |
+  | ⌂ | fertiger Bau mit allen Helfenden | Bau auf dem Abteilungsplatz oder für die Abteilung freigegeben |
+  | ✦ | Meilenstein | 5, 10, 20, 30 Mitglieder (neue Höchstzahl) · 5., 10., 25., 50. Lager |
 - **Abteilungskasse** (Block E): Der Überschuss aus dem Lagerbudget eines Mitglieds kommt hierher und steht im
   Protokoll ([Lager 6](lager.md#6-ämtli-lagerbudget-und-eigene-vorlagen-block-e-e-037)). Ausgeben kann man sie
   noch nicht (kommt mit dem Vier-Augen-Prinzip).
@@ -47,7 +55,8 @@ Wer nicht abstimmt, wird nicht gezählt. Eine Wahl endet, wenn alle abgestimmt h
 | Welt | `scenes/guilds/guild_plot.tscn`, `department_storage.tscn`, `guild_board.tscn`; Krawatten: `scripts/guilds/neckerchief_painter.gd` |
 | Anfragen vom Client | `Client.guild("found" / "join" / "answer" / "leave" / "remove" / "role" / "settings" / "deposit" / "withdraw" / "plot" / "election" / "vote", […])` |
 | Speichern | `departments/<id>.json` (alle 60 s) und jede Änderung sofort im Journal |
-| Test | `tests/integration/test_guilds.gd` |
+| Chronik-Einträge | `DepartmentRegistry.record_camp` (aus `CampService`), `record_building` (aus `ProjectService`), Meilensteine beim Beitritt |
+| Test | `tests/integration/test_guilds.gd` (Chronik: `test_chronicle_writes_itself`), Bau: `tests/integration/test_projects.gd` |
 
 Clients bekommen ihre eigene Abteilung ganz, von allen anderen nur das Öffentliche (Verzeichnis, Lagerplätze,
 Krawattenfarben der Anwesenden) – kein Protokoll, kein Lager.
@@ -56,7 +65,7 @@ Krawattenfarben der Anwesenden) – kein Protokoll, kein Lager.
 
 | Datei | Was |
 |---|---|
-| `data/balancing/guilds.tres` | Kapitel zum Gründen, max. Mitglieder, Namenslänge, **Lagerplätze**, Tageslimit, Protokolllänge, Fristen (30/90/14/3 Tage) |
+| `data/balancing/guilds.tres` | Kapitel zum Gründen, max. Mitglieder, Namenslänge, **Lagerplätze**, Tageslimit, Protokolllänge, Fristen (30/90/14/3 Tage), Chronik: `chronicle_max_entries`, `member_milestones`, `camp_milestones` |
 | `data/guilds/roles/*.tres` | Rechte jeder Rolle (aufnehmen, entfernen, Rollen vergeben, Platz wählen, Einstellungen, Lager leiten, bauen, unbegrenzt entnehmen) |
 | `data/guilds/logo_parts.tres` | Formen, Muster, Symbole, Farben (Feldnamen der Palette), Textbausteine, Schwerpunkte |
 | `data/moderation/blocked_words.tres` | Gesperrte Wörter und harmlose Ausnahmen (z. B. «marsch») |

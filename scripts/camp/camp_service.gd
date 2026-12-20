@@ -303,6 +303,8 @@ func _finish(player_id: int, template: CampTemplate) -> void:
 		"game_day": clock.day() if clock != null else 0, "activities": titles,
 		"participants": rules.npc_participants.duplicate(), "duties": duty_names, "surplus": balance})
 	_settle_budget(player_id, template, balance)
+	if not state.account_id.is_empty():
+		_server.departments.record_camp(state.account_id, template.title, template.motto)
 	_server.grant_xp(player_id, rules.completion_xp, rules.completion_skills)
 	_server.grant_batzen(player_id, rules.completion_batzen)
 	_server.count_stat(player_id, "camps_done")

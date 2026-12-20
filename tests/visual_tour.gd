@@ -323,6 +323,13 @@ func _tour_guilds(state: PlayerState) -> void:
 	Server.departments.request_choose_plot(Server.LOCAL_PLAYER_ID, "platz_fuchs")
 	guild_panel.show_page(GuildPanel.PAGE_OVERVIEW)
 	await _save("38_abteilung_uebersicht")
+	# Abteilungschronik (Block E): Lager, Bau, Meilenstein – wie sie im Spiel automatisch entstehen.
+	var account: String = Server.get_state(Server.LOCAL_PLAYER_ID).account_id
+	Server.departments.record_camp(account, "Wochenendlager Falkennest", "Die Spur der Expedition")
+	var helpers: Array[String] = [Server.display_name_of(Server.LOCAL_PLAYER_ID), "Luca"]
+	Server.departments.record_building(Server.departments.of_account(account).id, "Waldhütte", helpers)
+	guild_panel.show_page(GuildPanel.PAGE_LOG)
+	await _save("38b_abteilung_chronik")
 	_hud.close_panel()
 	await _view(Vector3(-46, 0, 52), Vector3(-0.5, 0, -1), "39_abteilungswiese")
 	Server.departments.request_leave(Server.LOCAL_PLAYER_ID)

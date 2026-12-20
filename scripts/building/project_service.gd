@@ -165,7 +165,25 @@ func _finish_stage(player_id: int, site: BuildProject, building: BuildingData, p
 			_reward(helper, building, xp)
 		else:
 			project["pending_rewards"][account_id] = xp
+	_record_in_chronicle(site, building, project)
 	_server._process_quest_event(player_id, QuestEvent.new(QuestEvent.BUILDING_BUILT, building.id))
+
+
+# Abteilungschronik (Block E): Bauten auf dem Abteilungsplatz oder für die Abteilung freigegeben.
+func _record_in_chronicle(site: BuildProject, building: BuildingData, project: Dictionary) -> void:
+	var owner_text: String = String(site.get_meta(&"owner", ""))
+	var department: Department = null
+	if owner_text.begins_with(Permissions.OWNER_DEPARTMENT_PREFIX):
+		department = _server.departments.get_department(owner_text.trim_prefix(Permissions.OWNER_DEPARTMENT_PREFIX))
+	elif owner_text.begins_with(Permissions.OWNER_PLAYER_PREFIX) \
+			and String(site.get_meta(&"access", "")) == Permissions.ACCESS_DEPARTMENT:
+		department = _server.departments.of_account(owner_text.trim_prefix(Permissions.OWNER_PLAYER_PREFIX))
+	if department == null:
+		return
+	var names: Array[String] = []
+	for account_id: String in project["contributions"]:
+		names.append(String(project["contributions"][account_id]["name"]))
+	_server.departments.record_building(department.id, building.display_name, names)
 
 
 func _reward(player_id: int, building: BuildingData, xp: int) -> void:

@@ -13,6 +13,9 @@ const PAGE_STORAGE: String = "storage"
 const PAGE_LOG: String = "log"
 const PAGE_SETTINGS: String = "settings"
 const ACTIVE: Color = Color(0.25, 0.5, 0.2)
+## Symbol je Art von Chronik-Eintrag (DepartmentRegistry.CHRONICLE_…)
+const CHRONICLE_SYMBOLS: Dictionary = {DepartmentRegistry.CHRONICLE_CAMP: "⛺", DepartmentRegistry.CHRONICLE_BUILDING: "⌂",
+	DepartmentRegistry.CHRONICLE_MILESTONE: "✦", DepartmentRegistry.CHRONICLE_LEADERSHIP: "⚑"}
 const INACTIVE: Color = Color(0.45, 0.4, 0.35)
 
 var page: String = ""
@@ -364,8 +367,14 @@ func _show_log(department: Department) -> void:
 	var scroll := _scroll(400)
 	var box: VBoxContainer = scroll.get_child(0)
 	box.add_child(make_label("Chronik", 18))
-	for entry: Dictionary in department.chronicle:
-		box.add_child(make_label("★ %s – %s" % [_date(entry), entry.get("text", "")], 14))
+	if department.chronicle.is_empty():
+		box.add_child(make_label("Noch keine Erinnerungen.", 14))
+	# Neueste zuerst; das Symbol zeigt die Art (Lager, Bau, Meilenstein …).
+	var memories: Array = department.chronicle.duplicate()
+	memories.reverse()
+	for entry: Dictionary in memories:
+		var symbol: String = CHRONICLE_SYMBOLS.get(String(entry.get("kind", "")), "★")
+		box.add_child(make_label("%s %s – %s" % [symbol, _date(entry), entry.get("text", "")], 14))
 	box.add_child(HSeparator.new())
 	box.add_child(make_label("Protokoll (für alle Mitglieder sichtbar)", 18))
 	var entries: Array = department.log.duplicate()

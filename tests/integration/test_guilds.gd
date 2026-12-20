@@ -259,6 +259,38 @@ func test_save_round_trip() -> void:
 		"Zahlen aus JSON funktionieren weiter")
 
 
+func test_chronicle_writes_itself() -> void:
+	var cfg: GuildConfig = GameData.guilds
+	var milestones: Array[int] = cfg.member_milestones.duplicate()
+	var camp_milestones: Array[int] = cfg.camp_milestones.duplicate()
+	cfg.member_milestones = [3]
+	cfg.camp_milestones = [2]
+	var department: Department = _found()
+	assert_eq(department.chronicle[0]["kind"], DepartmentRegistry.CHRONICLE_FOUNDING, "Gründung steht drin")
+	Server.departments.request_join(2, department.id)
+	Server.departments.request_join(3, department.id)
+	var kinds: Array = department.chronicle.map(func(entry: Dictionary) -> String: return entry["kind"])
+	assert_has(kinds, DepartmentRegistry.CHRONICLE_MILESTONE, "3 Mitglieder: Meilenstein")
+	Server.departments.request_leave(3)
+	Server.departments.request_join(3, department.id)
+	var milestone_count: int = department.chronicle.filter(func(entry: Dictionary) -> bool:
+		return entry["kind"] == DepartmentRegistry.CHRONICLE_MILESTONE).size()
+	assert_eq(milestone_count, 1, "Austreten und Wiederkommen zählt nicht doppelt")
+	Server.departments.record_camp("acc_2", "Pfingstlager", "Ritter vom Gratspitz")
+	assert_string_contains(String(department.chronicle[-1]["text"]), "Biber", "Lager mit Lagerleitung")
+	Server.departments.record_camp("acc_leader", "Sommerlager", "Die verschollene Expedition")
+	assert_eq(department.chronicle[-1]["kind"], DepartmentRegistry.CHRONICLE_MILESTONE, "2. Lager: Meilenstein")
+	assert_eq(int(department.stats["camps"]), 2)
+	var names: Array[String] = ["Fuchs", "Biber"]
+	Server.departments.record_building(department.id, "Waldhütte", names)
+	assert_eq(department.chronicle[-1]["kind"], DepartmentRegistry.CHRONICLE_BUILDING)
+	var restored: Department = Department.from_dict(JSON.parse_string(JSON.stringify(department.to_dict())))
+	assert_eq(int(restored.stats["camps"]), 2, "Zähler gespeichert")
+	assert_eq(restored.chronicle.size(), department.chronicle.size(), "Chronik gespeichert")
+	cfg.member_milestones = milestones
+	cfg.camp_milestones = camp_milestones
+
+
 func test_panel_pages() -> void:
 	var hud: Node = _main.get_node("HUD")
 	Events.guild_requested.emit("")

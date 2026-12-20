@@ -207,3 +207,10 @@ func test_department_plot_builds_for_the_department() -> void:
 	assert_true(Server.projects.request_donate(HELPER, site, "stein", 1).ok, "Mitglieder helfen ohne extra Freigabe")
 	Server.get_state(SMALL_HELPER).inventory.add("stein", 1)
 	assert_false(Server.projects.request_donate(SMALL_HELPER, site, "stein", 1).ok, "Fremde nicht")
+	for stage_index: int in site.get_building().stages.size():
+		_fill_stage(OWNER, site)
+		_work_stage(HELPER, site)
+	assert_true(site.is_done())
+	var last: Dictionary = department.chronicle[-1]
+	assert_eq(last["kind"], DepartmentRegistry.CHRONICLE_BUILDING, "fertiger Bau steht in der Abteilungschronik")
+	assert_string_contains(String(last["text"]), "Dachs", "mit allen, die geholfen haben")

@@ -21,6 +21,14 @@ extends Resource
 ## Einträge im Protokoll (ältere fallen weg).
 @export var log_max_entries: int = 200
 
+@export_group("Chronik (Block E)")
+## Einträge in der Chronik (ältere fallen weg).
+@export var chronicle_max_entries: int = 300
+## Meilenstein-Eintrag, wenn die Abteilung so viele Mitglieder erreicht.
+@export var member_milestones: Array[int] = [5, 10, 20, 30]
+## Meilenstein-Eintrag beim so-vielten Lager der Abteilung (das erste Lager steht sowieso drin).
+@export var camp_milestones: Array[int] = [5, 10, 25, 50]
+
 @export_group("Inaktivität (Tage, echte Zeit)")
 ## «Aktiv» = in so vielen Tagen mindestens einmal eingeloggt.
 @export var inactive_days: int = 30

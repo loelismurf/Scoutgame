@@ -11,6 +11,13 @@ extends RefCounted
 signal changed(department_id: String)
 
 const STORAGE_GROUP: StringName = &"department_storages"
+## Arten von Chronik-Einträgen (für das Symbol im Abteilungsfenster)
+const CHRONICLE_FOUNDING: String = "gruendung"
+const CHRONICLE_LEADERSHIP: String = "leitung"
+const CHRONICLE_PLOT: String = "lagerplatz"
+const CHRONICLE_CAMP: String = "lager"
+const CHRONICLE_BUILDING: String = "bau"
+const CHRONICLE_MILESTONE: String = "meilenstein"
 
 ## Für Tests: feste «jetzt»-Zeit (Sekunden). −1 = Systemzeit.
 var now_override: int = -1
@@ -164,7 +171,7 @@ func _make_head(department: Department, account_id: String, text: String) -> voi
 		department.members[old_head]["role"] = Department.ROLE_MEMBER  # keine Strafe: normales Mitglied
 	department.members[account_id]["role"] = Department.ROLE_LEADER
 	_log(department, text)
-	department.chronicle.append({"time": now(), "text": text})
+	_chronicle(department, text, CHRONICLE_LEADERSHIP)
 
 
 # --------------------------------------------------------------------------------------------
@@ -198,7 +205,7 @@ func request_found(player_id: int, settings: Dictionary) -> RequestResult:
 		"joined_at": now(), "last_seen": now()}
 	_departments[department.id] = department
 	var text: String = TranslationServer.translate("Gegründet von %s.") % department.founder_name
-	department.chronicle.append({"time": now(), "text": text})
+	_chronicle(department, text, CHRONICLE_FOUNDING)
 	_log(department, text)
 	_server._notify(player_id, TranslationServer.translate("Abteilung «%s» gegründet!") % name)
 	_changed(department)
@@ -260,6 +267,12 @@ func _add_member(department: Department, account_id: String, name: String) -> vo
 		"last_seen": now()}
 	department.join_requests.erase(account_id)
 	_log(department, TranslationServer.translate("%s ist beigetreten.") % name)
+	# Meilenstein: neue Höchstzahl an Mitgliedern (wer austritt und wiederkommt, zählt nicht doppelt)
+	var size: int = department.members.size()
+	if size > int(department.stats.get("members_max", 0)):
+		department.stats["members_max"] = size
+		if size in config().member_milestones:
+			_chronicle(department, TranslationServer.translate("Die Abteilung hat jetzt %d Mitglieder!") % size, CHRONICLE_MILESTONE)
 
 
 ## Austreten: jederzeit möglich. Gespendetes Material bleibt bei der Abteilung.
@@ -430,7 +443,7 @@ func request_choose_plot(player_id: int, plot_id: String) -> RequestResult:
 	department.plot_id = plot_id
 	var text: String = TranslationServer.translate("Lagerplatz gewählt: %s.") % tr_plot(plot_id)
 	_log(department, text)
-	department.chronicle.append({"time": now(), "text": text})
+	_chronicle(department, text, CHRONICLE_PLOT)
 	_changed(department)
 	return RequestResult.success()
 
@@ -446,6 +459,38 @@ func add_cash(department: Department, amount: int, text: String) -> void:
 	department.cash += amount
 	_log(department, text)
 	_changed(department)
+
+
+# --------------------------------------------------------------------------------------------
+# Chronik (Block E): automatische Erinnerungen – Lager, Bauten, Meilensteine
+# --------------------------------------------------------------------------------------------
+
+## Ein Mitglied hat ein Lager abgeschlossen (CampService).
+func record_camp(account_id: String, title: String, motto: String) -> void:
+	var department: Department = of_account(account_id)
+	if department == null:
+		return
+	var number: int = department.count("camps")
+	_chronicle(department, TranslationServer.translate("Lager «%s» (%s) – geleitet von %s.") % [title, motto,
+		department.member_name(account_id)], CHRONICLE_CAMP)
+	if number in config().camp_milestones:
+		_chronicle(department, TranslationServer.translate("Schon das %d. Lager der Abteilung!") % number, CHRONICLE_MILESTONE)
+	_changed(department)
+
+
+## Ein Bau der Abteilung ist fertig (ProjectService): mit allen, die mitgeholfen haben.
+func record_building(department_id: String, building_name: String, helper_names: Array[String]) -> void:
+	var department: Department = get_department(department_id)
+	if department == null:
+		return
+	department.count("buildings")
+	_chronicle(department, TranslationServer.translate("%s fertig gebaut – mit %s.") % [building_name,
+		", ".join(helper_names)], CHRONICLE_BUILDING)
+	_changed(department)
+
+
+func _chronicle(department: Department, text: String, kind: String) -> void:
+	department.add_chronicle(now(), text, kind, config().chronicle_max_entries)
 
 
 func owner_of_plot(plot_id: String) -> Department:

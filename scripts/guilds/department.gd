@@ -33,8 +33,10 @@ var plot_id: String = ""
 var election: Dictionary = {}
 ## Für alle Mitglieder sichtbar: [{time, text}]
 var log: Array = []
-## Erinnerungen: [{time, text}] (Gründung, Lager, Bauten …)
+## Erinnerungen: [{time, text, kind}] (Gründung, Lager, Bauten, Meilensteine …), automatisch geschrieben
 var chronicle: Array = []
+## Zähler für die Chronik: {camps, buildings}
+var stats: Dictionary = {}
 ## Abteilungskasse in Batzen (Block E: Überschuss aus dem Lagerbudget). Ausgeben kommt mit «Abteilungen komplett».
 var cash: int = 0
 var version: int = 0
@@ -86,6 +88,18 @@ func is_dormant(now: int, dormant_days: int) -> bool:
 	return active_members(now, dormant_days).is_empty()
 
 
+## Eintrag in die Chronik (kind: siehe DepartmentRegistry.CHRONICLE_…).
+func add_chronicle(now: int, text: String, kind: String, max_entries: int) -> void:
+	chronicle.append({"time": now, "text": text, "kind": kind})
+	while chronicle.size() > max_entries:
+		chronicle.pop_front()
+
+
+func count(stat: String) -> int:
+	stats[stat] = int(stats.get(stat, 0)) + 1
+	return int(stats[stat])
+
+
 func add_log(now: int, text: String, max_entries: int) -> void:
 	log.append({"time": now, "text": text})
 	while log.size() > max_entries:
@@ -98,7 +112,7 @@ func to_dict() -> Dictionary:
 		"founder_name": founder_name, "members": members.duplicate(true), "join_requests": join_requests.duplicate(true),
 		"storage": storage.duplicate(), "withdrawals": withdrawals.duplicate(true), "plot_id": plot_id,
 		"election": election.duplicate(true), "log": log.duplicate(true), "chronicle": chronicle.duplicate(true),
-		"cash": cash, "version": version}
+		"cash": cash, "stats": stats.duplicate(), "version": version}
 
 
 static func from_dict(data: Dictionary) -> Department:
@@ -122,5 +136,7 @@ static func from_dict(data: Dictionary) -> Department:
 	department.log = data.get("log", [])
 	department.chronicle = data.get("chronicle", [])
 	department.cash = int(data.get("cash", 0))
+	for stat: String in data.get("stats", {}):
+		department.stats[stat] = int(data["stats"][stat])
 	department.version = int(data.get("version", 0))
 	return department
