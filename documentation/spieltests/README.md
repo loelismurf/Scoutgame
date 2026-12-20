@@ -61,3 +61,31 @@ Es werden keine persönlichen Daten erfasst; die Datei bleibt auf dem Testrechne
 - Pro Problem eine Massnahme ableiten und in [entwicklung.md](../../entwicklung.md) unter Woche 5 eintragen.
 - Die Protokolldateien nicht ins Repository einchecken (enthalten nur Spielereignisse, aber sie sind
   Rohdaten); die Zusammenfassung schon.
+
+## Spielspass-Test 2 (Ende Block D, Meilenstein M6)
+
+**Frage:** Macht das gemeinsame Spielen Spass – Gruppe, Seilbrücke, Waldhütte, Abteilung, Chat?
+**Erfolgskriterium (Vorschlag):** Mindestens 4 von 6 Personen wollen weiterspielen; jede Gruppe schafft die
+Seilbrücke ohne Erklärung; im Chat fällt nichts durch die Filter, was nicht durchfallen sollte.
+Vorher muss der [Lasttest](lasttest.md) bestanden sein.
+
+### Vorbereitung
+
+- [ ] 4–6 neue Testpersonen (nicht vom Test 1), gleiche Regeln wie oben (keine Namen, Einverständnis).
+- [ ] Ein Rechner als Server (`-- --host` oder `-- --server`), die anderen treten bei (`-- --join=Adresse`).
+      Alle Startschalter stehen oben in `scripts/ui/start_menu.gd`; ein Beispiel mit zwei Fenstern ist
+      `tests/network/two_instances.ps1 -Gui`. Im Startmenü geht es auch ohne Befehle.
+- [ ] Damit es schneller zu den Gemeinschafts-Inhalten geht, darf der Server einen vorbereiteten Spielstand
+      haben (Kapitel 1 erledigt, ein paar Seile und Holz im Rucksack).
+
+### Ablauf (ca. 60 Minuten)
+
+1. **Begrüssung (5 Min.):** wie oben. Hinweis: Taste K für die Spielgruppe, Enter für den Chat.
+2. **Zu zweit (15 Min.):** Paare bilden, Luca gibt die «Seilbrücke am Tannbach». Notieren: Findet das Paar
+   heraus, wer halten und wer knüpfen muss? Wie wird abgesprochen (Chat, Schnellchat, laut)?
+3. **Alle zusammen (25 Min.):** eine Abteilung gründen, die Waldhütte auf dem Lagerplatz oder am Waldrand
+   gemeinsam bauen. Notieren: Wer übernimmt was? Wird die Beitragsliste angeschaut? Gibt es Streit um Material?
+4. **Solo-Gegenprobe (5 Min.):** Eine Person macht die Seilbrücke allein mit Luca oder Ayla – fühlt es sich
+   fair an?
+5. **Fragen (10 Min.):** Was hat zusammen am meisten Spass gemacht? Wo hat das Zusammenspiel gestockt?
+   Würdest du mit Freunden weiterspielen? Hat dich etwas im Chat gestört?

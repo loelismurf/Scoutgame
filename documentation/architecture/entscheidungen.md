@@ -415,3 +415,18 @@ Vorlage für neue Einträge:
 - Folgen: Vor einem öffentlichen Start: Altersgruppe, Datenschutzerklärung (Protokoll 30 Tage),
   Moderationsfenster.
 
+## E-032: Lasttest mit Bots auf einem Rechner; reiner Server mit einem Platz mehr
+- Datum: 2026-12-20
+- Status: angenommen
+- Kontext: Meilenstein M6 verlangt einen stabilen Lasttest mit 12 Spielern, bevor echte Personen testen.
+- Entscheidung:
+  - Lasttest automatisch: ein reiner Server ohne Fenster mit `--stats` und 8–12 Bots (headless Clients, die
+    laufen, sammeln, chatten und Gruppen bilden), gesteuert von `tests/network/load_test.ps1`.
+  - Bewertet wird die durchschnittliche Rechenzeit pro Bild, sobald alle da sind (Grenze 16 ms = 60 Bilder/s);
+    das Beitreten wird getrennt ausgewiesen.
+  - Ein reiner Server nimmt `max_clients + 1` Verbindungen an – so hat eine Instanz mit oder ohne Host-Figur
+    gleich viele Spieler (12).
+- Alternativen: Lasttest nur mit echten Personen (aufwendig, nicht wiederholbar); Bots im Serverprogramm
+  simulieren (prüft das Netzwerk nicht).
+- Folgen: Der Test lässt sich vor jedem Spieltest wiederholen. Netzwerk-Verzögerung wird nicht nachgestellt.
+

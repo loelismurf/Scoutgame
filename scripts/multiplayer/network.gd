@@ -61,7 +61,8 @@ func start_solo() -> void:
 func start_host(port: int, dedicated: bool = false) -> String:
 	close()
 	var peer := ENetMultiplayerPeer.new()
-	var error: Error = peer.create_server(port, config.max_clients)
+	# Ein reiner Server hat keine eigene Figur: ein Platz mehr, damit die Instanz gleich gross bleibt.
+	var error: Error = peer.create_server(port, config.max_clients + (1 if dedicated else 0))
 	if error != OK:
 		return _fail(tr("Port %d ist nicht verfügbar (%s).") % [port, error_string(error)])
 	multiplayer.multiplayer_peer = peer

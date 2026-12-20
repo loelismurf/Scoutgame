@@ -3,10 +3,12 @@
 Arbeitsliste zum [Entwicklungsplan](documentation/konzept/09-entwicklungsplan.md). Nach jedem erledigten
 Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar, wo es weitergeht.
 
-**Nächster offener Punkt:** Block D → Lasttest 8–12 Spieler (Bots), Meilenstein M6.
+**Nächster offener Punkt:** Block E (Phase 4 – Alpha). Block D ist programmiert; Spielspass-Test 2 und Tag `v0.2-slice` siehe unten.
 **Am Schluss gesammelt (macht der Entwickler):** Stil-Test M4 auf dem Referenz-PC (Schaukasten `tests/art/kit_showcase.tscn`),
 Test auf echtem schwachem PC ([Ablauf](documentation/spieltests/schwacher-pc.md)),
 Test mit 5 Personen ([Ablauf](documentation/spieltests/README.md)), danach Übergabe mit Tag `v0.1-prototyp`.
+Spielspass-Test 2 mit 4–6 neuen Personen ([Ablauf](documentation/spieltests/README.md#spielspass-test-2-ende-block-d-meilenstein-m6)),
+danach Tag `v0.2-slice`.
 
 Legende: `[x]` erledigt · `[ ]` offen · `[~]` teilweise / vorläufig erledigt (Bemerkung dahinter)
 
@@ -134,7 +136,8 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
 - [x] Gemeinsames Bauen: Waldhütte mit Etappen, Mithelfen, Beitragsliste (2 Wo.) → [Gemeinsames Bauen](documentation/gameplay/gemeinsames-bauen.md), E-029
 - [x] Gruppenquests: Spielgruppen, Koop-Mission Seilbrücke, NPC-Begleiter (2 Wo.) → [Gruppenquests](documentation/gameplay/gruppenquests.md), E-030
 - [x] Chat & Moderation: Kanäle, Wort-/Datenfilter, Spam-Schutz, Schnellchat, Emotes, Melden/Blockieren (2 Wo.) → [Chat und Moderation](documentation/gameplay/chat-und-moderation.md), E-031
-- [ ] Lasttest 8–12 Spieler + Spielspass-Test 2 – Meilenstein M6 (1 Wo.)
+- [x] Lasttest 8–12 Spieler – 12 Bots stabil, Server bis 4,6 ms pro Bild → [Lasttest](documentation/spieltests/lasttest.md), E-032
+- [ ] Spielspass-Test 2 – Meilenstein M6 (am Schluss gesammelt, macht der Entwickler)
 - [ ] Tag `v0.2-slice`
 
 ---
@@ -189,3 +192,4 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
 | 2026-12-20 | Block D: Gemeinsames Bauen (Waldhütte in 4 Etappen, Material + Arbeitsschritte, Freigabe nur ich/Abteilung/alle, Beitragsliste, XP nach Beitrag + Bonus ab 5 %, Ehrentafel, Bauparzellen am Waldrand, Bauen auf Abteilungsplätzen) | GUT 189/189, Rauchtest 11/11 |
 | 2026-12-20 | Block D: Gruppenquests (Spielgruppen mit Taste K, geteilte Einzelaktionen und Teamwork-Bonus für Gruppenquests, Luca/Ayla als Begleiter, Koop-Mission Seilbrücke am Tannbach mit Solo-Variante) | GUT 198/198, Rauchtest 11/11 |
 | 2026-12-20 | Block D: Chat & Moderation (Kanäle Umgebung/Gruppe/Abteilung, Wortfilter mit Sternchen, Datenfilter, Spam-Schutz, Schnellchat und Emotes, Sprechblasen, Stumm/Blockieren/Melden, Chatsperre, Protokoll 30 Tage) | GUT 208/208, Rauchtest 11/11 |
+| 2026-12-20 | Block D: Lasttest mit 12 Bots (reiner Server mit --stats, Bots laufen/sammeln/chatten/gruppieren) bestanden – Block D programmiert; Spielspass-Test 2 und Tag v0.2-slice am Schluss | GUT 208/208, Rauchtest 11/11, Lasttest 12/12 |
