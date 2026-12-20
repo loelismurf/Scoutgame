@@ -6,6 +6,8 @@ Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar
 **Nächster offener Punkt:** Welt füllen – gebietseigene Sammelgüter mit Verwendung (Block «Welt füllen»,
 vor dem Ausbau zur Alpha). Block E ist programmiert (E-036, E-037); Block D ist programmiert; Spielspass-Test 2 und Tag
 `v0.2-slice` siehe unten.
+**Grafik:** Auftrag 0 (Blender-Werkzeuge, E-040) erledigt; Auftrag 1 (Stil-Test, 10 Objekte) startet, sobald die
+Bilder in `documentation/grafik/bilder/stiltest/` liegen ([Copilot-Auftrag](documentation/grafik/copilot-auftrag-objekte.md)).
 **Am Schluss gesammelt (macht der Entwickler):** Stil-Test M4 auf dem Referenz-PC (Schaukasten `tests/art/kit_showcase.tscn`),
 Test auf echtem schwachem PC ([Ablauf](documentation/spieltests/schwacher-pc.md)),
 Test mit 5 Personen ([Ablauf](documentation/spieltests/README.md)), danach Übergabe mit Tag `v0.1-prototyp`.
@@ -113,6 +115,10 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
 - [x] Kunststil & Produktionsstandards: Farbpalette, Bausatz-Teile, Polygon-Budgets (2 Wo.) – Palette
   (`data/art/palette.tres`, [Feldtabelle](documentation/architecture/farbpalette.md)), ein Shader-Material, 23 Bausatz-Teile
   als Godot-Szenen, Beispielhütte, Budget-Test; alle Objekte umgestellt (E-020). Blender-Modelle folgen später
+- [x] Grafik-Auftrag 0 – Blender-Werkzeuge: Modellskripte `tools/blender/<bereich>/make_<name>.py`, gemeinsames
+  Export-Skript, Import mit Palettenmaterial, Budgets nach E-034 pro Bereich, Referenzfigur 1,70 m, Schaukasten
+  `tests/art/model_showcase.tscn` (E-040, [Anleitung](documentation/grafik/modelle-erstellen.md)).
+  Weiter mit Auftrag 1 (Stil-Test), sobald die Bilder in `documentation/grafik/bilder/stiltest/` liegen
 - [ ] Stil-Test auf Referenz-PC – Meilenstein M4 (am Schluss, Schaukasten `tests/art/kit_showcase.tscn`)
 - [x] Welt: Lindwil, Fuchsenwald, Pfadiheim, Lagerwiese (ca. 1 × 1 km), Zonen-Streaming, Himmel/Licht (4 Wo.) –
   Welt «Tannental» aus Daten (`data/world/tannental.tres`), 4 × 4 Zonen, Fernlandschaft, Bach und See, Wald als
@@ -172,16 +178,16 @@ Hälfte der Zonen (10 Entdeckungsorte, 18 neue Sammelstellen), Wochentag/Tagesze
 (Markttag, Nachtwanderung, Nebel-OL), und 7 Figuren gehen nach Tagesplan durchs Tal. Offen: gebietseigene
 Sammelgüter und – am wichtigsten – Spielspass-Test 1 mit echten Personen.
 - [x] Sammelstellen in die Welt verteilen (Wald, Bachufer, Seeufer, Hänge) – die Stellen beim Heim bleiben für die Geschichte;
-  18 neue Stellen → [Welt und Zonen](documentation/architecture/welt-und-zonen.md#entdeckungsorte-und-sammelstellen-in-der-ganzen-welt), E-040
+  18 neue Stellen → [Welt und Zonen](documentation/architecture/welt-und-zonen.md#entdeckungsorte-und-sammelstellen-in-der-ganzen-welt), E-041
 - [x] Entdeckungsorte mit Entdeckungs-XP (10 feste Orte mit Landmarke, auch in den leeren Zonen – nicht die Wimpel-Orte
   der endlosen Geschichte), Abzeichen «Entdecker» und «Tannental-Kenner»;
   Landmarken aus Bausatz-Teilen, Banner «Entdeckt!», Bildertour `--nur=entdeckungen`
 - [x] Kompass-Rätsel (3.2/3.3) ohne Zielmarkierung auf der Karte – Peilungsmarke im Kompassband, Hilfe nach 180 s
   → [Minispiele 3](documentation/gameplay/minispiele.md#3-kompass)
 - [x] Quest-Bedingungen Wochentag / Tageszeit / Wetter (Konzept 6.1) – Markttag (Mi), Nachtwanderung (22–6 Uhr),
-  Nebel-Orientierungslauf (Nebel) → [Alltagssysteme 6](documentation/gameplay/alltagssysteme.md#quests-nur-zu-bestimmten-zeiten), E-041
+  Nebel-Orientierungslauf (Nebel) → [Alltagssysteme 6](documentation/gameplay/alltagssysteme.md#quests-nur-zu-bestimmten-zeiten), E-042
 - [x] Einfache Tagespläne für 2–3 NPCs – ausgebaut auf 7 Figuren mit Wochentags- und Regenvarianten, Marktstand
-  am Mittwoch, Figuren auf der Karte → [Alltagssysteme](documentation/gameplay/alltagssysteme.md) Abschnitt 7, E-042
+  am Mittwoch, Figuren auf der Karte → [Alltagssysteme](documentation/gameplay/alltagssysteme.md) Abschnitt 7, E-043
 - [ ] Gebietseigene Sammelgüter mit Verwendung (z. B. Tannzapfen, Pilze nach Regen)
 - [ ] Spielspass-Test 1 nachholen (5 Personen, Kapitel 1–3)
 
@@ -243,8 +249,9 @@ Sammelgüter und – am wichtigsten – Spielspass-Test 1 mit echten Personen.
 | 2026-12-20 | Grafik: Boden mit CC0-Texturen (ambientCG), 8 Bodenschichten, weiche Normalen, Boden-Shader, Wege gehen weich in den Boden über (E-038); Bildertour `--nur=gelaende` | GUT 231/231 (nach Merge mit main), Rauchtest bestanden, Bildertour Hoch und Sehr niedrig geprüft |
 | 2026-12-20 | Endlose Geschichte (E-039): Geschichtenweber (Quests aus der ID, Kartenstapel für Themen/Figuren/Handlungen, Dativformen), 6 Themen, 14 Handlungsbausteine, 6 Ortsarten mit Wimpel, Entdecken durch Hingehen, Ersatzort nach dem Erledigen, Faden im Spielstand; Bildertour `--nur=geschichte` | GUT 248/248, Rauchtest bestanden, Netzwerk-Probe mit `--no-ecamp` wie vor der Änderung |
 | 2026-12-20 | Endlose Geschichte sichtbar: Wimpel auf der Karte (M, «?» vor dem Entdecken, Name danach, Schalter `show_story_sites`), «Erlebte Geschichten» im Tagebuch (J); Orte höchstens 370 m vom Pfadiheim, damit alle auf der Karte liegen | GUT 248/248, Rauchtest bestanden, Bildertour `--nur=geschichte` geprüft |
-| 2026-12-20 | Open-World-Prüfung: Inhalte lagen in 4 von 16 Zonen → neuer Block «Welt füllen». 18 Sammelstellen draussen in der Welt, 10 Entdeckungsorte mit Landmarken (Steinmann, Steg, Gipfelbuch, Storchennest …), Banner «Entdeckt!», Abzeichen «Entdecker»/«Tannental-Kenner» (E-040) | GUT 237/237, Rauchtest bestanden, Bildertour `--nur=entdeckungen` geprüft |
+| 2026-12-20 | Grafik-Auftrag 0: Blender-Werkzeuge (Modellskripte, Export .glb mit Palettenmaterial, Import-Nachbearbeitung, Budgets pro Bereich, Referenzfigur 1,70 m, Modell-Schaukasten Mittag/Abend/Nacht), Anleitung «Modelle mit Blender erstellen» (E-040) | GUT 252/252, Schaukasten-Bilder geprüft |
+| 2026-12-20 | Open-World-Prüfung: Inhalte lagen in 4 von 16 Zonen → neuer Block «Welt füllen». 18 Sammelstellen draussen in der Welt, 10 Entdeckungsorte mit Landmarken (Steinmann, Steg, Gipfelbuch, Storchennest …), Banner «Entdeckt!», Abzeichen «Entdecker»/«Tannental-Kenner» (E-041) | GUT 237/237, Rauchtest bestanden, Bildertour `--nur=entdeckungen` geprüft |
 | 2026-12-20 | Kompass-Rätsel 3.2/3.3 ohne Zielmarkierung: neue Felder `marker_delay_seconds` (jedes Ziel) und `compass_bearing` (Geh-zu-Ziel), orange Peilungsmarke im Kompassband, Markierung als Hilfe nach 180 s; Auftragstext korrigiert (Kompass ist oben, nicht unten) | GUT 238/238, Rauchtest bestanden, Bildertour `--nur=kompass` geprüft |
-| 2026-12-20 | Quests nur zu bestimmten Zeiten (E-041): Felder `only_weekdays`, `only_from_hour`/`only_to_hour`, `only_weathers` in `QuestData`; Figur, Brett, «!» und Server prüfen fürs Annehmen, Hinweis «gibt es nur …»; `HourRange` für Jobs und Quests; neue Quests Markttag (Mi), Nachtwanderung (22–6), Nebel-OL (Nebel); Quest-Orte Fuchsenhubel und Birkensee-Steg | GUT 244/244, Rauchtest bestanden |
-| 2026-12-20 | Tagespläne der Figuren (E-042): `NpcSchedule`/`NpcScheduleEntry` in `data/npc_schedules/`, 26 Treffpunkte `NpcSpot`, Position aus Spieluhr und Wetter berechnet (kein Netzverkehr); 7 Figuren mit Wochentags-/Regenvarianten (Markt Mi, Pfadi-Nachmittag Sa, Volleyball Fr, Förster auf dem Hochsitz), Tätigkeit unter dem Namen, Gruss passt dazu; Marktstand nur mittwochs (`TimedPresence`); Figuren auf der Karte | GUT 252/252, Rauchtest bestanden, Bildertour `--nur=tagesplan` geprüft |
-| 2026-12-20 | Zweig «Welt füllen» mit `main` zusammengeführt (endlose Geschichte E-039 war schon dort): eigene Entscheide neu nummeriert E-039→E-040 (Entdeckungsorte), E-040→E-041 (Quest-Bedingungen), E-041→E-042 (Tagespläne); Karte zeigt Wimpel und Figuren; Übersetzungstabelle neu erzeugt; Doku grenzt feste Entdeckungsorte von Wimpel-Orten ab | GUT 269/269, Rauchtest bestanden, Bildertour `--nur=tagesplan` geprüft |
+| 2026-12-20 | Quests nur zu bestimmten Zeiten (E-042): Felder `only_weekdays`, `only_from_hour`/`only_to_hour`, `only_weathers` in `QuestData`; Figur, Brett, «!» und Server prüfen fürs Annehmen, Hinweis «gibt es nur …»; `HourRange` für Jobs und Quests; neue Quests Markttag (Mi), Nachtwanderung (22–6), Nebel-OL (Nebel); Quest-Orte Fuchsenhubel und Birkensee-Steg | GUT 244/244, Rauchtest bestanden |
+| 2026-12-20 | Tagespläne der Figuren (E-043): `NpcSchedule`/`NpcScheduleEntry` in `data/npc_schedules/`, 26 Treffpunkte `NpcSpot`, Position aus Spieluhr und Wetter berechnet (kein Netzverkehr); 7 Figuren mit Wochentags-/Regenvarianten (Markt Mi, Pfadi-Nachmittag Sa, Volleyball Fr, Förster auf dem Hochsitz), Tätigkeit unter dem Namen, Gruss passt dazu; Marktstand nur mittwochs (`TimedPresence`); Figuren auf der Karte | GUT 252/252, Rauchtest bestanden, Bildertour `--nur=tagesplan` geprüft |
+| 2026-12-20 | Zweig «Welt füllen» mit `main` zusammengeführt (endlose Geschichte und Blender-Werkzeuge waren schon dort): eigene Entscheide neu nummeriert, weil E-039 (endlose Geschichte) und E-040 (Blender-Werkzeuge) schon vergeben waren: E-041 Entdeckungsorte, E-042 Quest-Bedingungen, E-043 Tagespläne; Karte zeigt Wimpel und Figuren; Übersetzungstabelle neu erzeugt; Doku grenzt feste Entdeckungsorte von Wimpel-Orten ab | GUT 273/273, Rauchtest bestanden, Bildertour `--nur=tagesplan` geprüft |

@@ -18,6 +18,9 @@ func test_budget_lookup_uses_longest_prefix() -> void:
 	assert_eq(_budgets.budget_for(KITS_DIR + "kit_holz/kit_holz_wall_2m.tscn"), 300, "Bausatz-Teil")
 	assert_eq(_budgets.budget_for("res://scenes/buildings/sitzbank.tscn"), 6000, "ganzes Gebäude")
 	assert_eq(_budgets.budget_for("res://scenes/ui/hud.tscn"), -1, "Oberfläche hat kein Budget")
+	assert_eq(_budgets.budget_for(MODELS_DIR + "vegetation/tree_birch.glb"), 8000, "Baum aus Blender")
+	assert_eq(_budgets.budget_for(MODELS_DIR + "vegetation/fern.glb"), 1500, "Pflanze aus Blender")
+	assert_eq(_budgets.budget_for(MODELS_DIR + "characters/npc_gisler.glb"), 10000, "NPC aus Blender")
 
 
 func test_all_models_stay_within_triangle_budget() -> void:
@@ -80,13 +83,7 @@ func _assert_pivot(part: Node3D, file: String) -> void:
 
 
 func _model_files() -> PackedStringArray:
-	if not DirAccess.dir_exists_absolute(MODELS_DIR):
-		return PackedStringArray()
-	var result: PackedStringArray = []
-	for file: String in DirAccess.get_files_at(MODELS_DIR):
-		if file.ends_with(".glb"):
-			result.append(MODELS_DIR.path_join(file))
-	return result
+	return ArtStandards.model_files(MODELS_DIR)
 
 
 func _instantiate(path: String) -> Node3D:

@@ -169,7 +169,7 @@ Bildertour: Bilder `26_abendrot_lindwil` bis `29_nebel_fuchsenwald`.
 ### Quests nur zu bestimmten Zeiten
 
 Jede Quest kann in ihrer Datei (Gruppe «Nur zu bestimmten Zeiten» im Inspektor) festlegen, wann man sie
-**annehmen** kann (Konzept 5 «Vorbedingungen», E-041):
+**annehmen** kann (Konzept 5 «Vorbedingungen», E-042):
 
 | Feld | Bedeutung | Beispiel |
 |---|---|---|
@@ -194,7 +194,7 @@ Jede Quest kann in ihrer Datei (Gruppe «Nur zu bestimmten Zeiten» im Inspektor
 Nebel kommt an etwa einem von zwölf Spieltagen (Gewicht in `data/weather/nebel.tres`) – der Nebellauf ist
 bewusst etwas Besonderes.
 
-## 7. Tagespläne der Figuren (Konzept 2 «NPC-Tagesabläufe», E-042)
+## 7. Tagespläne der Figuren (Konzept 2 «NPC-Tagesabläufe», E-043)
 
 Sieben Figuren gehen nach einem Tagesplan durchs Tal. Unter dem Namen steht, was sie gerade tun («backt Brot»,
 «Mittagspause»), und wenn sie nichts Besonderes zu sagen haben, passt der Gruss dazu.

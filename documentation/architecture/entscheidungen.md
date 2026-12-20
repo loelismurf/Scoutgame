@@ -577,7 +577,35 @@ Vorlage für neue Einträge:
   kann eine laufende Episode nach einem Update anders aussehen (Fortschritt bleibt). Tests, die einzelne
   Quests prüfen, schalten die endlose Geschichte mit `Server.endless.enabled = false` aus.
 
-## E-040: Welt füllen vor neuen Gebieten – Entdeckungsorte und verteilte Sammelstellen
+## E-040: Blender-Modelle per Python-Skript, Export als .glb mit gemeinsamem Palettenmaterial
+- Datum: 2026-12-20
+- Status: angenommen
+- Kontext: Die Copilot-Konzeptbilder (Copilot-Auftrag, Abschnitt 9) liegen grösstenteils vor; Blender 5.3.1 ist
+  jetzt auf dem Entwicklungs-PC installiert (`D:\Programme\Blender`). Auftrag 0 verlangt Ordner, ein gemeinsames
+  Export-Skript, Budgets nach E-034, einen Schaukasten und eine Anleitung. Der Entwickler modelliert nicht
+  selbst; Claude Code baut die Modelle.
+- Entscheidung: Jedes Modell entsteht aus einem Python-Skript `tools/blender/<bereich>/make_<name>.py`, das
+  Blender ohne Fenster ausführt (`tools/blender/build_models.py`). Gemeinsame Hilfen in
+  `tools/blender/lib/model_export.py`: metrische Szene, Farbfelder aus `data/art/palette.tres` als UVs, einfache
+  Formen, Kollision über die Godot-Endungen `-colonly`/`-convcolonly`, Export nach
+  `assets/models/<bereich>/<name>.glb` plus Quelle `assets/models/source/<name>.blend` (mit `.gdignore`). Das
+  Material heisst `palette`; beim ersten Export entsteht die `.glb.import` mit dem Nachbearbeitungsskript
+  `tools/import/model_post_import.gd`, das es durch `assets/materials/palette.tres` ersetzt. Vorderseite in
+  Blender +Y (wird in Godot −Z). Bereiche englisch (`vegetation`, `kits`, `buildings`, `places`, `props`,
+  `vehicles`, `items`, `characters`, `animals`, `gathering`, `reference`), Budgets nach E-034 pro Bereich in
+  `data/art/polygon_budgets.tres`. Referenzfigur 1,70 m prüft die Kette im Test; Schaukasten
+  `tests/art/model_showcase.tscn`.
+- Alternativen: Godots eingebauter `.blend`-Import (braucht Blender auf jedem PC, der das Projekt öffnet, und
+  versteckt den Export); von Hand in Blender modellieren (nicht wiederholbar, Masse nicht nachvollziehbar);
+  eigenes Editor-Plugin für den Import (wirkt auf alle Dateien, muss aktiviert sein); Material in Godot pro Datei
+  von Hand zuweisen (vergisst man leicht).
+- Folgen: Modelle sind wiederholbar und über Konstanten im Skript änderbar. Neue `.glb` muss Godot importieren,
+  bevor Tests sie sehen (`build_models.py --import`). Wird die Importdatei gelöscht, legt der nächste Export sie
+  neu an; ein Test meldet ein nicht ersetztes Palettenmaterial. Texturierte Modelle (Zielbild E-034) nutzen ein
+  anderen Materialnamen und werden beim Stil-Test geregelt. Anleitung:
+  [Modelle mit Blender erstellen](../grafik/modelle-erstellen.md).
+
+## E-041: Welt füllen vor neuen Gebieten – Entdeckungsorte und verteilte Sammelstellen
 - Datum: 2026-12-20
 - Status: angenommen
 - Kontext: Die Prüfung der Open World ergab, dass alle Spielinhalte in 4 von 16 Zonen lagen, fast alles
@@ -600,7 +628,7 @@ Vorlage für neue Einträge:
   Entdeckungen noch nicht an. Neue Orte: Datei in `data/discoveries/` + Knoten unter `World/Discoveries`;
   Abzeichen «Tannental-Kenner» auf die neue Anzahl setzen (der Test erinnert daran).
 
-## E-041: Quests nur zu bestimmten Zeiten – Bedingung fürs Annehmen
+## E-042: Quests nur zu bestimmten Zeiten – Bedingung fürs Annehmen
 - Datum: 2026-12-20
 - Status: angenommen
 - Kontext: Wochentage, Tageszeit und Wetter hatten ausser Job-Öffnungszeiten keine Spielwirkung. Das Konzept
@@ -617,7 +645,7 @@ Vorlage für neue Einträge:
   Quests selten – gewollt für Besonderes, nicht für Pflichtinhalte. Zettel mit Bedingung können am Brett einen
   Platz belegen, bis die Bedingung eintritt.
 
-## E-042: Tagespläne der Figuren aus der Spieluhr berechnet
+## E-043: Tagespläne der Figuren aus der Spieluhr berechnet
 - Datum: 2026-12-20
 - Status: angenommen
 - Kontext: Alle Figuren standen immer am selben Fleck. Das Konzept sieht Tagespläne vor (Kapitel 2

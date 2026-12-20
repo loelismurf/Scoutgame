@@ -91,7 +91,7 @@ am Rand (`path_edge_width`) genau der Boden darunter – so geht der Weg weich i
 
 ## Entdeckungsorte und Sammelstellen in der ganzen Welt
 
-Stand «Welt füllen» (E-040). Damit es sich lohnt, die Welt zu erkunden, liegen in der ganzen Welt
+Stand «Welt füllen» (E-041). Damit es sich lohnt, die Welt zu erkunden, liegen in der ganzen Welt
 **Entdeckungsorte** und **Sammelstellen** – nicht nur rund ums Pfadiheim. Der Test
 `tests/integration/test_discoveries.gd` verlangt, dass beide in mindestens 8 der 16 Zonen vorkommen.
 

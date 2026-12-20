@@ -33,6 +33,9 @@ mono_crash.*.json
 *.blend1
 *.blend2
 
+### Python-Zwischendateien (Blender-Skripte in tools/)
+__pycache__/
+
 ### Windows
 # Windows thumbnail cache files
 Thumbs.db

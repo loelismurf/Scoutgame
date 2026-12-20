@@ -56,6 +56,19 @@ static func scene_files(folder: String) -> PackedStringArray:
 	return result
 
 
+## Alle Blender-Modelle (.glb) unter einem Ordner (mit Unterordnern); leer, wenn der Ordner fehlt.
+static func model_files(folder: String) -> PackedStringArray:
+	var result: PackedStringArray = []
+	if not DirAccess.dir_exists_absolute(folder):
+		return result
+	for file: String in DirAccess.get_files_at(folder):
+		if file.ends_with(".glb"):
+			result.append(folder.path_join(file))
+	for sub: String in DirAccess.get_directories_at(folder):
+		result.append_array(model_files(folder.path_join(sub)))
+	return result
+
+
 static func _mesh_instances(root: Node3D) -> Array[MeshInstance3D]:
 	var result: Array[MeshInstance3D] = []
 	var nodes: Array[Node] = root.find_children("*", "MeshInstance3D", true, false)
