@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CampDutyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/camp_duty_data.gd" id="1_duty"]
+
+[resource]
+script = ExtResource("1_duty")
+id = "kueche"
+display_name = "Küche"
+description = "Abwaschen und die Lagerküche sauber halten."
+quest_id = "aemtli_kueche"
+default_assignee = "Ayla"
+npc_message = "%s wäscht nach dem Essen ab."
+order = 1

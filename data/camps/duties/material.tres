@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CampDutyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/camp_duty_data.gd" id="1_duty"]
+
+[resource]
+script = ExtResource("1_duty")
+id = "material"
+display_name = "Material"
+description = "Das Materialzelt in Ordnung halten: zählen, ordnen, flicken."
+quest_id = "aemtli_material"
+default_assignee = ""
+npc_message = "%s räumt das Materialzelt auf."
+order = 3

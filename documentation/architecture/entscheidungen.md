@@ -511,3 +511,26 @@ Vorlage für neue Einträge:
   werden (die API-Vertragstests `tests/ecamp/` zeigen das). Der Spielserver-Rechner braucht Docker und rund
   300 MB Arbeitsspeicher mehr. Ein GitHub-Fork ist für das Spiel vorerst nicht nötig; das Gespräch mit den
   eCamp-Entwicklern (Lizenz, Name) bleibt offen.
+
+## E-037: Ämtli und Lagerbudget im Spielserver, einfach gehalten
+- Datum: 2026-12-20
+- Status: angenommen
+- Kontext: Konzept 5 verlangt Ämtli («Jede Rolle hat eigene kleine Aufgaben im Lager») und ein Lagerbudget,
+  das aufgehen muss (eCamp hat kein Finanzmodul). Lager gehören bisher einem Spieler; mitplanende Spieler
+  kommen erst mit «Abteilungen komplett».
+- Entscheidung:
+  - **Ämtli** sind Daten (`data/camps/duties/`): Küche, Feuer, Material, Sanität. Verteilt wird an sich selbst
+    oder an die NPC-Abteilung Falkennest (höchstens 2 pro Person, selbst mindestens 1 – Werte in
+    `camp_rules.tres`). Eigene Ämtli werden im Lager zu Aufgaben (Quests `aemtli_*`, Posten auf dem Lagerplatz);
+    NPC-Ämtli erscheinen als Meldung. Unerledigte Ämtli fallen am Lagerende weg (keine Strafe).
+  - **Lagerbudget** (`CampBudget`, reine Rechnung): Einnahmen = Lagerbeitrag × Teilnehmende + Zustupf vom Dorf;
+    Ausgaben = Platzmiete × Lagertage + Lebensmittel (Einkaufspreis) + Programm-Material × Blöcke. Das Lager
+    startet nur, wenn es aufgeht. Man zahlt den eigenen Beitrag und bekommt die mitgebrachten Lebensmittel aus
+    der Lagerkasse zurück (wie Spesen). Der Überschuss geht in die **Abteilungskasse** (neu: `Department.cash`,
+    nur Einzahlungen); ein kleiner Überschuss gilt als **faires Budget** und gibt Bonus-XP.
+  - **Lagervorlagen-Export:** Die aktuelle Planung wird als JSON im eCamp-Format im Benutzerordner gespeichert
+    (`user://camp_templates/`, `CampExport`) – lokal wie ein Spielstand, nicht auf dem Spielserver.
+- Alternativen: Ämtli als eCamp-Verantwortliche speichern (eCamp-Konten für NPCs wären nötig, kein Spielgewinn);
+  Budget mit echten Ausgaben aus der Abteilungskasse (braucht Vier-Augen-Prinzip, kommt mit «Abteilungen komplett»).
+- Folgen: Ämtli an andere Spieler und Ausgaben aus der Abteilungskasse folgen in «Abteilungen komplett».
+  Neue Ämtli: Datei in `data/camps/duties/` + Quest + Posten in `scenes/camp/camp_site.tscn`.

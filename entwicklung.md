@@ -3,7 +3,7 @@
 Arbeitsliste zum [Entwicklungsplan](documentation/konzept/09-entwicklungsplan.md). Nach jedem erledigten
 Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar, wo es weitergeht.
 
-**Nächster offener Punkt:** Block E – Rollen, Ämtli, Lagerbudget, Lagervorlagen-Export. Lagerplaner und Kalender stehen (E-036);
+**Nächster offener Punkt:** Block E – Abteilungschronik. Lagerplaner, Kalender, Ämtli und Budget stehen (E-036, E-037);
 Block D ist programmiert; Spielspass-Test 2 und Tag `v0.2-slice` siehe unten.
 **Am Schluss gesammelt (macht der Entwickler):** Stil-Test M4 auf dem Referenz-PC (Schaukasten `tests/art/kit_showcase.tscn`),
 Test auf echtem schwachem PC ([Ablauf](documentation/spieltests/schwacher-pc.md)),
@@ -153,7 +153,9 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
 - [x] Planer-Oberfläche & Lagerkalender, «In eCamp öffnen», pseudonyme Konten (3 Wo.) – Lagerfenster mit Reitern
   Programm / Kalender / Lagerplaner; «In eCamp öffnen» ersetzt durch den Kalender im Spiel (eCamp bleibt hinter
   dem Spielserver); pseudonyme Konten legt die Brücke an → [Lager 5](documentation/gameplay/lager.md#5-lagerfenster-mit-reitern-block-e)
-- [ ] Rollen, Ämtli, Lagerbudget, Lagervorlagen-Export (2 Wo.)
+- [x] Rollen, Ämtli, Lagerbudget, Lagervorlagen-Export (2 Wo.) – Ämtli an sich oder NPCs, eigene Ämtli als
+  Aufgaben im Lager; Budget muss aufgehen, Überschuss in die Abteilungskasse; Export als eigene Vorlage für Solo
+  (E-037) → [Lager 6](documentation/gameplay/lager.md#6-ämtli-lagerbudget-und-eigene-vorlagen-block-e-e-037)
 - [ ] Abteilungschronik (1 Wo.)
 
 ### Ausbau zur Alpha
@@ -201,3 +203,4 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
 | 2026-12-20 | Block D: Lasttest mit 12 Bots (reiner Server mit --stats, Bots laufen/sammeln/chatten/gruppieren) bestanden – Block D programmiert; Spielspass-Test 2 und Tag v0.2-slice am Schluss | GUT 208/208, Rauchtest 11/11, Lasttest 12/12 |
 | 2026-12-20 | Block E: eCamp-Adapter spielerisch (E-036) – Docker-Stack startet mit dem Spielserver, Spiel-Brücke (Konten, Snapshot, Weiterreichen), `ecamp_client.gd`, `camp_mapper.gd`, eCamp-Lager als Vorlagen, Planung speichern | GUT 214/214, Rauchtest 11/11, Vertragstests 5/5 gegen echtes eCamp, Autostart mit `--server` geprüft |
 | 2026-12-20 | Block E: Planer-Oberfläche – Lagerfenster mit Reitern (Programm, Kalender im eCamp-Stil, Lagerplaner), Vorlagen nach Herkunft, Verbindungsanzeige; Bildertour mit Kalender | GUT 214/214, Bildertour 35b/35c geprüft |
+| 2026-12-20 | Block E: Ämtli (Küche, Feuer, Material, Sanität als Aufgaben im Lager), Lagerbudget (Beitrag, Zustupf, Miete, Lebensmittel, faires Budget, Überschuss in die Abteilungskasse), Export als eigene Vorlage für Solo (E-037) | GUT 221/221, Rauchtest bestanden, Bildertour 35d/35e geprüft |

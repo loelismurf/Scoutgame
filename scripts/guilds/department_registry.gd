@@ -435,6 +435,19 @@ func request_choose_plot(player_id: int, plot_id: String) -> RequestResult:
 	return RequestResult.success()
 
 
+# --------------------------------------------------------------------------------------------
+# Abteilungskasse (Block E)
+# --------------------------------------------------------------------------------------------
+
+## Batzen in die Abteilungskasse legen (z. B. Überschuss aus dem Lagerbudget). Steht im Protokoll.
+func add_cash(department: Department, amount: int, text: String) -> void:
+	if department == null or amount <= 0:
+		return
+	department.cash += amount
+	_log(department, text)
+	_changed(department)
+
+
 func owner_of_plot(plot_id: String) -> Department:
 	for department: Department in _departments.values():
 		if department.plot_id == plot_id:

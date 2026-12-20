@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="3_interact_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="4_talk_objective"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("3_interact_objective")
+description = "Wasch das Lagergeschirr ab"
+interaction_id = "camp_abwasch"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("4_talk_objective")
+description = "Sag Ayla, dass die Küche sauber ist"
+npc_id = "npc_ayla"
+
+[resource]
+script = ExtResource("1_quest")
+id = "aemtli_kueche"
+title = "Ämtli Küche"
+description = "Du bist fürs Abwaschen zuständig."
+category = "camp"
+giver_npc_id = ""
+offer_text = "Du bist fürs Abwaschen zuständig."
+completion_text = "Die Lagerküche glänzt. Danke!"
+objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+required_quests = Array[String]([])
+auto_start = false
+repeatable = true
+reward_xp = 25
+reward_skills = Array[String](["kochen", "team"])
+reward_batzen = 0

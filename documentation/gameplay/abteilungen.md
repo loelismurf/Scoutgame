@@ -20,6 +20,9 @@ Stand: Block D. Konzept: [Vereinssystem 5.2–5.5](../konzept/04-vereinssystem.m
 - **Krawatten:** Alle Mitglieder tragen das Halstuch in der ersten Krawattenfarbe der Abteilung.
 - **Protokoll und Chronik:** Beitritte, Rollen, Entnahmen und Entfernungen sieht jedes Mitglied; die Chronik
   hält Gründung, Lagerplatz und Wahlen fest.
+- **Abteilungskasse** (Block E): Der Überschuss aus dem Lagerbudget eines Mitglieds kommt hierher und steht im
+  Protokoll ([Lager 6](lager.md#6-ämtli-lagerbudget-und-eigene-vorlagen-block-e-e-037)). Ausgeben kann man sie
+  noch nicht (kommt mit dem Vier-Augen-Prinzip).
 
 ## Regeln bei Inaktivität («aktiv» = in den letzten 30 Tagen eingeloggt)
 

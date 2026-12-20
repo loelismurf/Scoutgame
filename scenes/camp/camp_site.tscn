@@ -8,6 +8,8 @@
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_waymark.tscn" id="5_waymark"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_signpost.tscn" id="6_signpost"]
 [ext_resource type="Script" path="res://scripts/world/quest_location.gd" id="7_location"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_table.tscn" id="8_table"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_branches.tscn" id="9_branches"]
 
 [sub_resource type="PrismMesh" id="PrismMesh_tent"]
 size = Vector3(2.2, 1.5, 2.1)
@@ -115,6 +117,31 @@ position = Vector3(8, 0, 10)
 interaction_id = "camp_aufraeumen"
 prompt_text = "Aufräumen"
 label_text = "Abfall"
+
+[node name="Abwasch" parent="." instance=ExtResource("8_table")]
+position = Vector3(-12, 0, 8)
+rotation_degrees = Vector3(0, 90, 0)
+interaction_id = "camp_abwasch"
+prompt_text = "Abwaschen"
+label_text = "Abwasch (Ämtli Küche)"
+
+[node name="Feuerholz" parent="." instance=ExtResource("9_branches")]
+position = Vector3(-9, 0, 0.5)
+interaction_id = "camp_feuerholz"
+prompt_text = "Feuerholz bereitlegen"
+label_text = "Feuerholz (Ämtli Feuer)"
+
+[node name="Materialzelt" parent="." instance=ExtResource("3_crate")]
+position = Vector3(1, 0, 12)
+interaction_id = "camp_materialzelt"
+prompt_text = "Material ordnen"
+label_text = "Materialzelt (Ämtli Material)"
+
+[node name="Sanikiste" parent="." instance=ExtResource("3_crate")]
+position = Vector3(5, 0, 5)
+interaction_id = "camp_sanikiste"
+prompt_text = "Sanitätskiste prüfen"
+label_text = "Sanitätskiste (Ämtli Sanität)"
 
 [node name="Posten" parent="." instance=ExtResource("5_waymark") groups=["snap_to_ground"]]
 position = Vector3(-56, 0, -42)

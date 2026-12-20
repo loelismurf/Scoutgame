@@ -4,7 +4,9 @@
 # Alle Anfragen kommen über Server.camps (Client → handle_action → hier). Geplant wird an der
 # Lagerplanungs-Tafel (CampBoard); das Lager selbst findet auf der Lagerwiese statt (CampSite).
 # Block E: Ist der Lagerplaner (eCamp, Server.ecamp) erreichbar, bietet die Tafel auch die eigenen
-# eCamp-Lager an, und die Planung wird beim Lagerstart dort gespeichert.
+# eCamp-Lager an, und die Planung wird beim Lagerstart dort gespeichert. Dazu kommen Ämtli (wer macht Küche,
+# Feuer, Material, Sanität) und das Lagerbudget (CampBudget): Es muss aufgehen, der Überschuss geht am
+# Schluss in die Abteilungskasse.
 class_name CampService
 extends RefCounted
 
@@ -72,6 +74,59 @@ func request_cancel(player_id: int) -> RequestResult:
 	return RequestResult.success()
 
 
+# --- Ämtli und Lagerbudget (Block E) ---------------------------------------------------------
+
+## Ein Ämtli verteilen: assignee = CampState.ME (selbst) oder ein NPC aus camp_rules.npc_participants.
+func request_duty(player_id: int, duty_id: String, assignee: String) -> RequestResult:
+	var state: PlayerState = _state(player_id)
+	var rules: CampRules = GameData.camp_rules
+	if _planning_template(state) == null:
+		return RequestResult.failure("Es wird gerade kein Lager geplant.")
+	if GameData.get_camp_duty(duty_id) == null:
+		return RequestResult.failure("Dieses Ämtli gibt es nicht.")
+	if assignee != CampState.ME and not assignee in rules.npc_participants:
+		return RequestResult.failure("Diese Person ist nicht im Lager.")
+	if not _at_board(player_id):
+		return _server._fail(player_id, "Lager plant man an der Lagerplanungs-Tafel.")
+	if state.camp.duties.get(duty_id, "") != assignee and state.camp.duty_count(assignee) >= rules.max_duties_per_person:
+		return _server._fail(player_id, tr("Mehr als %d Ämtli pro Person sind zu viel.") % rules.max_duties_per_person)
+	state.camp.set_duty(duty_id, assignee)
+	return RequestResult.success()
+
+
+## Lagerbeitrag pro Person festlegen (Grenzen und Schrittweite aus camp_rules).
+func request_contribution(player_id: int, amount: int) -> RequestResult:
+	var state: PlayerState = _state(player_id)
+	if _planning_template(state) == null:
+		return RequestResult.failure("Es wird gerade kein Lager geplant.")
+	if not CampBudget.is_valid_contribution(amount, GameData.camp_rules):
+		return RequestResult.failure("Dieser Lagerbeitrag geht nicht.")
+	if not _at_board(player_id):
+		return _server._fail(player_id, "Lager plant man an der Lagerplanungs-Tafel.")
+	state.camp.set_contribution(amount)
+	return RequestResult.success()
+
+
+## Budget der aktuellen Planung (für Fenster und Start).
+static func current_budget(state: PlayerState) -> Dictionary:
+	return CampBudget.calculate(state.camp.template(), state.camp.program, state.camp.contribution, GameData.camp_rules)
+
+
+## Was am Lagerstart noch fehlt (leer = es kann losgehen): Programm, Ämtli, Budget, Material, Beitrag.
+static func start_problem(state: PlayerState) -> String:
+	var rules: CampRules = GameData.camp_rules
+	var problem: String = state.camp.program_problem(rules)
+	if problem.is_empty():
+		problem = state.camp.duties_problem(rules)
+	if problem.is_empty() and int(current_budget(state)["balance"]) < 0:
+		problem = TranslationServer.translate("Das Lagerbudget geht nicht auf – erhöhe den Lagerbeitrag oder plane günstiger.")
+	if problem.is_empty() and not missing_material(state).is_empty():
+		problem = TranslationServer.translate("Es fehlt noch Material – schau in die Materialliste.")
+	if problem.is_empty() and state.progression.batzen < state.camp.contribution:
+		problem = TranslationServer.translate("Für deinen Lagerbeitrag fehlen dir Batzen.")
+	return problem
+
+
 # --- 3. Material vorbereiten ------------------------------------------------------------------
 
 ## Was fürs geplante Programm fehlt: Gegenstand-ID → fehlende Menge.
@@ -95,11 +150,15 @@ func request_start(player_id: int) -> RequestResult:
 	var template: CampTemplate = _planning_template(state)
 	if template == null or not _at_board(player_id):
 		return RequestResult.failure("Es wird gerade kein Lager geplant.")
-	var problem: String = state.camp.program_problem(GameData.camp_rules)
+	var problem: String = start_problem(state)
 	if not problem.is_empty():
 		return _server._fail(player_id, problem)
-	if not missing_material(state).is_empty():
-		return _server._fail(player_id, "Es fehlt noch Material – schau in die Materialliste.")
+	# Lagerkasse: eigenen Beitrag zahlen, Lebensmittel zurückbekommen (man hat sie selbst eingekauft).
+	var budget: Dictionary = current_budget(state)
+	state.progression.spend_batzen(state.camp.contribution)
+	state.camp.set_budget(budget)
+	if int(budget["food"]) > 0:
+		_server.grant_batzen(player_id, int(budget["food"]))
 	# Lebensmittel gehen in die Lagerküche; Werkzeug und Baumaterial bleiben im Rucksack.
 	var needed: Dictionary = template.material_for(state.camp.program)
 	for item_id: String in needed:
@@ -114,8 +173,20 @@ func request_start(player_id: int) -> RequestResult:
 	_server.player_message.emit(player_id, template.title,
 		tr("Motto: «%s». Das Lager findet auf der %s statt. Erster Programmpunkt: %s.") % [
 			template.motto, template.location, _block_title(template, state.camp.current_block())])
+	_start_duties(player_id)
 	_start_current_block(player_id)
 	return RequestResult.success()
+
+
+# Eigene Ämtli werden Aufgaben im Tagebuch; was NPCs machen, kommt als Meldung.
+func _start_duties(player_id: int) -> void:
+	var state: PlayerState = _state(player_id)
+	for duty: CampDutyData in GameData.get_camp_duties():
+		var assignee: String = String(state.camp.duties.get(duty.id, ""))
+		if assignee == CampState.ME:
+			_accept(player_id, duty.quest_id)
+		elif not assignee.is_empty():
+			_server._notify(player_id, tr(duty.npc_message) % assignee)
 
 
 # --- 5. Aktivität durchführen -----------------------------------------------------------------
@@ -125,6 +196,11 @@ func on_quest_completed(player_id: int, quest: QuestData) -> void:
 	var state: PlayerState = _state(player_id)
 	if state == null or quest.category != "camp" or not state.camp.is_active():
 		return
+	for duty_id: String in state.camp.own_duties():
+		var duty: CampDutyData = GameData.get_camp_duty(duty_id)
+		if duty != null and duty.quest_id == quest.id:
+			state.camp.mark_duty_done(duty_id)
+			return
 	var template: CampTemplate = state.camp.template()
 	if template == null:
 		return
@@ -149,6 +225,11 @@ func resume(player_id: int) -> void:
 	var template: CampTemplate = state.camp.template()
 	if state.camp.phase == CampState.RUNNING and template != null:
 		_start_current_block(player_id)
+		# Eigene Ämtli wieder eintragen, falls sie fehlen (schon erledigte bleiben erledigt).
+		for duty_id: String in state.camp.own_duties():
+			var duty: CampDutyData = GameData.get_camp_duty(duty_id)
+			if duty != null and not duty_id in state.camp.duties_done:
+				_accept(player_id, duty.quest_id)
 	elif state.camp.phase == CampState.TEARDOWN:
 		_accept(player_id, GameData.camp_rules.teardown_quest)
 
@@ -204,10 +285,24 @@ func _finish(player_id: int, template: CampTemplate) -> void:
 	var titles: Array[String] = []
 	for block: Dictionary in state.camp.sorted_program():
 		titles.append(_block_title(template, block))
+	# Nicht erledigte Ämtli fallen weg (keine Strafe) – das Lager ist vorbei.
+	for duty_id: String in state.camp.own_duties():
+		var duty: CampDutyData = GameData.get_camp_duty(duty_id)
+		if duty != null:
+			state.quest_log.drop(duty.quest_id)
+	var balance: int = int(state.camp.budget.get("balance", 0))
+	var duty_names: Array[String] = []
+	for duty: CampDutyData in GameData.get_camp_duties():
+		var assignee: String = String(state.camp.duties.get(duty.id, ""))
+		if not assignee.is_empty():
+			duty_names.append("%s: %s%s" % [tr(duty.display_name),
+				_server.display_name_of(player_id) if assignee == CampState.ME else assignee,
+				" ✓" if duty.id in state.camp.duties_done else ""])
 	var clock: WorldClock = _server.get_tree().get_first_node_in_group(WorldClock.GROUP) as WorldClock
 	state.camp.finish({"template": template.id, "title": template.title, "motto": template.motto,
 		"game_day": clock.day() if clock != null else 0, "activities": titles,
-		"participants": rules.npc_participants.duplicate()})
+		"participants": rules.npc_participants.duplicate(), "duties": duty_names, "surplus": balance})
+	_settle_budget(player_id, template, balance)
 	_server.grant_xp(player_id, rules.completion_xp, rules.completion_skills)
 	_server.grant_batzen(player_id, rules.completion_batzen)
 	_server.count_stat(player_id, "camps_done")
@@ -215,6 +310,23 @@ func _finish(player_id: int, template: CampTemplate) -> void:
 	_server._notify(player_id, tr("Lager abgeschlossen: %s") % template.title)
 	_server.player_message.emit(player_id, "Lager abgeschlossen",
 		tr("Das %s ist vorbei. Es steht jetzt in deiner Lagerchronik (Lagerplanungs-Tafel).") % template.title)
+
+
+# Überschuss in die Abteilungskasse (sonst bleibt er bei der Falkennest); faires Budget gibt einen Bonus.
+func _settle_budget(player_id: int, template: CampTemplate, balance: int) -> void:
+	var rules: CampRules = GameData.camp_rules
+	var state: PlayerState = _state(player_id)
+	var department: Department = _server.departments.of_account(state.account_id) \
+		if not state.account_id.is_empty() else null
+	if balance > 0 and department != null:
+		_server.departments.add_cash(department, balance, TranslationServer.translate(
+			"Überschuss aus dem %s: %d Batzen in die Abteilungskasse.") % [template.title, balance])
+		_server._notify(player_id, tr("%d Batzen Überschuss gehen in die Abteilungskasse.") % balance)
+	elif balance > 0:
+		_server._notify(player_id, tr("%d Batzen Überschuss bleiben in der Kasse der Falkennest.") % balance)
+	if CampBudget.is_fair(balance, rules):
+		_server.grant_xp(player_id, rules.fair_budget_xp, rules.fair_budget_skills)
+		_server._notify(player_id, "Faires Lagerbudget: nicht mehr Beitrag als nötig. Bonus!")
 
 
 # --- Hilfen -----------------------------------------------------------------------------------

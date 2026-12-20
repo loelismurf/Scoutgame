@@ -22,6 +22,7 @@ const STORY_DIR: String = "res://data/story/"
 const KNOTS_DIR: String = "res://data/knots/"
 const CAMP_TEMPLATES_DIR: String = "res://data/camps/templates/"
 const CAMP_TYPES_DIR: String = "res://data/camps/activity_types/"
+const CAMP_DUTIES_DIR: String = "res://data/camps/duties/"
 const CAMP_MAPPING_PATH: String = "res://data/camps/category_mapping.tres"
 const CAMP_RULES_PATH: String = "res://data/camps/camp_rules.tres"
 ## Selbst exportierte Lagervorlagen (Block E) – im Benutzerordner, damit sie offline spielbar sind.
@@ -77,6 +78,7 @@ var _chapters: Array[StoryChapterData] = []
 var _knots: Dictionary = {}
 var _camp_types: Dictionary = {}
 var _camp_templates: Dictionary = {}
+var _camp_duties: Dictionary = {}
 var _roles: Dictionary = {}
 
 
@@ -216,10 +218,24 @@ func get_camp_activity_type(id: String) -> CampActivityType:
 	return _camp_types.get(id) as CampActivityType
 
 
+func get_camp_duty(id: String) -> CampDutyData:
+	return _camp_duties.get(id) as CampDutyData
+
+
+## Alle Ämtli (data/camps/duties/), in der Reihenfolge fürs Lagerfenster.
+func get_camp_duties() -> Array[CampDutyData]:
+	var result: Array[CampDutyData] = []
+	for duty: CampDutyData in _camp_duties.values():
+		result.append(duty)
+	result.sort_custom(func(a: CampDutyData, b: CampDutyData) -> bool: return a.order < b.order)
+	return result
+
+
 # Lagervorlagen (JSON, eCamp-Format) lesen: ausgeliefert (data/camps/templates/) und selbst exportiert
 # (user://camp_templates/). Lager aus eCamp kommen zur Laufzeit über register_camp_template() dazu.
 func _load_camps() -> void:
 	_camp_types = _load_by_id(CAMP_TYPES_DIR)
+	_camp_duties = _load_by_id(CAMP_DUTIES_DIR)
 	_camp_templates.clear()
 	camp_mapping = load(CAMP_MAPPING_PATH) as CampCategoryMapping
 	for dir_path: String in [CAMP_TEMPLATES_DIR, CAMP_EXPORTS_DIR]:

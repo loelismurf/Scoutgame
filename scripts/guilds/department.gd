@@ -35,6 +35,8 @@ var election: Dictionary = {}
 var log: Array = []
 ## Erinnerungen: [{time, text}] (Gründung, Lager, Bauten …)
 var chronicle: Array = []
+## Abteilungskasse in Batzen (Block E: Überschuss aus dem Lagerbudget). Ausgeben kommt mit «Abteilungen komplett».
+var cash: int = 0
 var version: int = 0
 
 
@@ -96,7 +98,7 @@ func to_dict() -> Dictionary:
 		"founder_name": founder_name, "members": members.duplicate(true), "join_requests": join_requests.duplicate(true),
 		"storage": storage.duplicate(), "withdrawals": withdrawals.duplicate(true), "plot_id": plot_id,
 		"election": election.duplicate(true), "log": log.duplicate(true), "chronicle": chronicle.duplicate(true),
-		"version": version}
+		"cash": cash, "version": version}
 
 
 static func from_dict(data: Dictionary) -> Department:
@@ -119,5 +121,6 @@ static func from_dict(data: Dictionary) -> Department:
 	department.election = data.get("election", {})
 	department.log = data.get("log", [])
 	department.chronicle = data.get("chronicle", [])
+	department.cash = int(data.get("cash", 0))
 	department.version = int(data.get("version", 0))
 	return department

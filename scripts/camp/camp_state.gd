@@ -8,6 +8,8 @@ signal changed
 const PLANNING: String = "planning"
 const RUNNING: String = "running"
 const TEARDOWN: String = "teardown"
+## Platzhalter für «man selbst» in der Ämtli-Verteilung (sonst steht dort ein NPC-Name).
+const ME: String = "@ich"
 
 var template_id: String = ""
 var phase: String = ""
@@ -20,6 +22,15 @@ var chronicle: Array[Dictionary] = []
 ## Kopie der Vorlage, wenn sie nicht mit dem Spiel ausgeliefert wird (eCamp, Export) – so läuft ein Lager
 ## auch nach einem Neustart ohne Lagerplaner weiter.
 var template_data: Dictionary = {}
+
+## Ämtli (Block E): Ämtli-ID → wer es macht (ME oder ein NPC-Name aus camp_rules.npc_participants).
+var duties: Dictionary = {}
+## Eigene Ämtli, die in diesem Lager schon erledigt sind.
+var duties_done: Array[String] = []
+## Lagerbeitrag pro Person in Batzen (Lagerbudget).
+var contribution: int = 0
+## Beim Lagerstart festgehaltenes Budget (CampBudget.calculate) – für den Abschluss.
+var budget: Dictionary = {}
 
 ## Lagerplaner (eCamp, Block E): Wo diese Planung gespeichert ist – und zu welcher Vorlage sie gehört.
 var ecamp_camp_id: String = ""
@@ -93,12 +104,61 @@ func program_problem(rules: CampRules) -> String:
 
 
 ## Planung beginnen. Für Vorlagen, die nicht mit dem Spiel kommen, wird eine Kopie mitgespeichert.
+## Ämtli und Lagerbeitrag starten mit den Werten aus data/ (camp_rules, duties).
 func start_planning(template: CampTemplate) -> void:
 	template_id = template.id
 	template_data = template.to_dict() if template.source != CampTemplate.SOURCE_DATA else {}
 	phase = PLANNING
 	program.clear()
 	block_index = 0
+	duties.clear()
+	duties_done.clear()
+	for duty: CampDutyData in GameData.get_camp_duties():
+		duties[duty.id] = ME if duty.default_assignee.is_empty() else duty.default_assignee
+	contribution = GameData.camp_rules.contribution_default
+	budget = {}
+	changed.emit()
+
+
+## Ämtli, die man selbst übernommen hat.
+func own_duties() -> Array[String]:
+	var result: Array[String] = []
+	for duty_id: String in duties:
+		if duties[duty_id] == ME:
+			result.append(duty_id)
+	return result
+
+
+## Wie viele Ämtli eine Person hat.
+func duty_count(assignee: String) -> int:
+	return duties.values().count(assignee)
+
+
+## Was an der Ämtli-Verteilung noch fehlt (leer = gültig).
+func duties_problem(rules: CampRules) -> String:
+	if own_duties().size() < rules.min_own_duties:
+		return tr("Übernimm selbst mindestens %d Ämtli.") % rules.min_own_duties
+	return ""
+
+
+func set_duty(duty_id: String, assignee: String) -> void:
+	duties[duty_id] = assignee
+	changed.emit()
+
+
+func mark_duty_done(duty_id: String) -> void:
+	if not duty_id in duties_done:
+		duties_done.append(duty_id)
+		changed.emit()
+
+
+func set_contribution(amount: int) -> void:
+	contribution = amount
+	changed.emit()
+
+
+func set_budget(result: Dictionary) -> void:
+	budget = result.duplicate(true)
 	changed.emit()
 
 
@@ -160,11 +220,16 @@ func _clear_plan() -> void:
 	phase = ""
 	program.clear()
 	block_index = 0
+	duties.clear()
+	duties_done.clear()
+	contribution = 0
+	budget = {}
 
 
 func to_dict() -> Dictionary:
 	return {"template_id": template_id, "phase": phase, "program": program.duplicate(true),
 		"block_index": block_index, "chronicle": chronicle.duplicate(true), "template_data": template_data.duplicate(true),
+		"duties": duties.duplicate(), "duties_done": duties_done.duplicate(), "contribution": contribution, "budget": budget.duplicate(true),
 		"ecamp": {"camp_id": ecamp_camp_id, "template_id": ecamp_template_id, "online": ecamp_online,
 			"offers": ecamp_offers.duplicate(true)}}
 
@@ -183,6 +248,16 @@ func load_from_dict(data: Dictionary) -> void:
 		if entry is Dictionary:
 			chronicle.append(entry)
 	template_data = data.get("template_data", {}) if data.get("template_data") is Dictionary else {}
+	duties.clear()
+	var saved_duties: Variant = data.get("duties", {})
+	if saved_duties is Dictionary:
+		for duty_id: Variant in saved_duties:
+			duties[String(duty_id)] = String(saved_duties[duty_id])
+	duties_done.clear()
+	for duty_id: Variant in data.get("duties_done", []):
+		duties_done.append(String(duty_id))
+	contribution = int(data.get("contribution", 0))
+	budget = data.get("budget", {}) if data.get("budget") is Dictionary else {}
 	var ecamp: Dictionary = data.get("ecamp", {}) if data.get("ecamp") is Dictionary else {}
 	ecamp_camp_id = String(ecamp.get("camp_id", ""))
 	ecamp_template_id = String(ecamp.get("template_id", ""))

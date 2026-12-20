@@ -69,6 +69,12 @@ func accept(quest: QuestData) -> bool:
 	return true
 
 
+## Laufende Quest ohne Abschluss streichen (z. B. ein Ämtli, wenn das Lager vorbei ist). Keine Strafe.
+func drop(quest_id: String) -> void:
+	if _active.erase(quest_id):
+		changed.emit()
+
+
 ## Verarbeitet ein Ereignis für alle laufenden Quests.
 ## Gibt die IDs der Quests zurück, die dadurch abgeschlossen wurden (der Server verteilt die Belohnung).
 func handle_event(event: QuestEvent, inventory: Inventory) -> Array[String]:

@@ -1,6 +1,6 @@
 # Lagerfenster (Lagerplanungs-Tafel): die Schritte 1–4 des Lager-Durchstichs und der Lagerplaner (Block E).
 #   kein Lager → Vorlagen (Falkennest, eigene Exporte, Lager aus dem Lagerplaner) + Lagerchronik
-#   Planung    → Reiter: Programm (Raster) · Kalender (eCamp-Stil) · Lagerplaner (eCamp speichern)
+#   Planung    → Reiter: Programm (Raster) · Kalender (eCamp-Stil) · Ämtli · Budget · Lagerplaner (eCamp, Export)
 #   Lager läuft → Reiter: Programm mit Häkchen · Kalender
 # Alles geht als Anfrage an den Server (Client.camp); das Fenster zeigt nur den Zustand.
 # eCamp selbst sieht das Fenster nie – nur was der Spielserver in den Lagerzustand schreibt.
@@ -13,8 +13,11 @@ const BAD: Color = Color(0.7, 0.2, 0.15)
 const TAB_PROGRAM: String = "program"
 const TAB_CALENDAR: String = "calendar"
 const TAB_PLANNER: String = "planner"
+const TAB_DUTIES: String = "duties"
+const TAB_BUDGET: String = "budget"
 ## Reiter: ID → Beschriftung (in dieser Reihenfolge)
-const PLANNING_TABS: Dictionary = {TAB_PROGRAM: "Programm", TAB_CALENDAR: "Kalender", TAB_PLANNER: "Lagerplaner"}
+const PLANNING_TABS: Dictionary = {TAB_PROGRAM: "Programm", TAB_CALENDAR: "Kalender", TAB_DUTIES: "Ämtli",
+	TAB_BUDGET: "Budget", TAB_PLANNER: "Lagerplaner"}
 const RUNNING_TABS: Dictionary = {TAB_PROGRAM: "Programm", TAB_CALENDAR: "Kalender"}
 
 ## Die Aktivität, die man gerade in einen Block setzen will.
@@ -125,9 +128,14 @@ func _show_chronicle(state: PlayerState) -> void:
 		add_content(make_label("Noch kein Lager erlebt.", 15))
 		return
 	for entry: Dictionary in state.camp.chronicle:
-		add_content(make_label(tr("⛺ %s – «%s» (Spieltag %d)\nProgramm: %s\nDabei: %s") % [entry.get("title", ""),
+		var text: String = tr("⛺ %s – «%s» (Spieltag %d)\nProgramm: %s\nDabei: %s") % [entry.get("title", ""),
 			entry.get("motto", ""), int(entry.get("game_day", 0)), ", ".join(entry.get("activities", [])),
-			", ".join(entry.get("participants", []))], 15))
+			", ".join(entry.get("participants", []))]
+		if not (entry.get("duties", []) as Array).is_empty():
+			text += "\n" + tr("Ämtli: %s") % ", ".join(entry["duties"])
+		if entry.has("surplus"):
+			text += "\n" + tr("Lagerkasse: %d Batzen Überschuss") % int(entry["surplus"])
+		add_content(make_label(text, 15))
 
 
 # --- Schritte 2–4: Programm, Material, Start --------------------------------------------------
@@ -144,6 +152,10 @@ func _show_planning(state: PlayerState) -> void:
 			var calendar := CampCalendar.new()
 			calendar.show_program(template, state.camp)
 			add_content(calendar)
+		TAB_DUTIES:
+			_show_duties(state)
+		TAB_BUDGET:
+			_show_budget(state)
 		TAB_PLANNER:
 			_show_planner(state, template)
 		_:
@@ -232,11 +244,115 @@ func _show_planner(state: PlayerState, template: CampTemplate) -> void:
 	save.pressed.connect(Client.camp.bind("ecamp", ["save"]))
 	add_content(save)
 
+	add_content(HSeparator.new())
+	add_content(make_label("Als eigene Vorlage speichern", 18))
+	add_content(make_label("Speichert dieses Lager mit deinem Programm auf deinem Computer. Im Solo-Spiel steht es dann unter «Eigene Vorlagen» – auch ohne Server und Lagerplaner.", 14))
+	var export := Button.new()
+	export.text = "Als Vorlage für Solo speichern"
+	export.disabled = state.camp.program.is_empty()
+	export.pressed.connect(export_plan)
+	add_content(export)
+
+
+## Planung als eigene Vorlage speichern (lokal, auch für Tests). Gibt die neue Vorlage zurück.
+func export_plan() -> CampTemplate:
+	var state: PlayerState = Client.get_state()
+	if state == null:
+		return null
+	# Im eigenen Spiel (Solo/Gastgeber) sofort wählbar; als Gast erst im Solo-Spiel.
+	var exported: CampTemplate = CampExport.export_plan(state.camp.template(), state.camp.program, Network.is_server())
+	Events.system_message.emit(tr("Gespeichert als eigene Vorlage «%s».") % exported.title if exported != null
+		else tr("Speichern als Vorlage hat nicht geklappt."))
+	refresh()
+	return exported
+
+
+# Reiter «Ämtli»: wer macht Küche, Feuer, Material, Sanität? Eigene Ämtli werden Aufgaben im Lager.
+func _show_duties(state: PlayerState) -> void:
+	var rules: CampRules = GameData.camp_rules
+	add_content(make_label(tr("Verteile die Ämtli. Was du selbst übernimmst, wird im Lager zu einer Aufgabe im Tagebuch. Höchstens %d Ämtli pro Person.") % rules.max_duties_per_person, 15))
+	var people: Array[String] = [CampState.ME]
+	people.append_array(rules.npc_participants)
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 8)
+	for duty: CampDutyData in GameData.get_camp_duties():
+		grid.add_child(_short_label(duty.display_name))
+		var info := make_label(duty.description, 14)
+		info.custom_minimum_size.x = 430
+		grid.add_child(info)
+		var choice := OptionButton.new()
+		choice.add_theme_font_size_override("font_size", 15)
+		for person: String in people:
+			choice.add_item(tr("Ich") if person == CampState.ME else person)
+		choice.selected = people.find(String(state.camp.duties.get(duty.id, "")))
+		choice.item_selected.connect(func(index: int) -> void: Client.camp("duty", [duty.id, people[index]]))
+		grid.add_child(choice)
+	add_content(grid)
+	var problem: String = state.camp.duties_problem(rules)
+	var label := make_label(problem if not problem.is_empty() else "Ämtli sind verteilt.", 15)
+	label.add_theme_color_override("font_color", BAD if not problem.is_empty() else GOOD)
+	add_content(label)
+
+
+# Reiter «Budget»: Lagerbeitrag einstellen, Einnahmen und Ausgaben, Saldo.
+func _show_budget(state: PlayerState) -> void:
+	var rules: CampRules = GameData.camp_rules
+	var budget: Dictionary = CampService.current_budget(state)
+	add_content(make_label("Das Budget muss aufgehen. Ein kleiner Überschuss ist gut – zu viel Lagerbeitrag ist unfair.", 15))
+	var row := HBoxContainer.new()
+	var title := _short_label(tr("Lagerbeitrag pro Person:"))
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(title)
+	var less := Button.new()
+	less.text = "–"
+	less.disabled = state.camp.contribution - rules.contribution_step < rules.contribution_min
+	less.pressed.connect(Client.camp.bind("contribution", [state.camp.contribution - rules.contribution_step]))
+	row.add_child(less)
+	row.add_child(_short_label(tr("%d Batzen") % state.camp.contribution))
+	var more := Button.new()
+	more.text = "+"
+	more.disabled = state.camp.contribution + rules.contribution_step > rules.contribution_max
+	more.pressed.connect(Client.camp.bind("contribution", [state.camp.contribution + rules.contribution_step]))
+	row.add_child(more)
+	add_content(row)
+
+	var table := GridContainer.new()
+	table.columns = 2
+	table.add_theme_constant_override("h_separation", 40)
+	for section: Array in [["Einnahmen", budget["income"], budget["total_income"]],
+			["Ausgaben", budget["expenses"], budget["total_expenses"]]]:
+		table.add_child(make_label(section[0], 17))
+		table.add_child(_short_label(""))
+		for line: Dictionary in section[1]:
+			table.add_child(_short_label("  " + String(line["label"])))
+			table.add_child(_short_label(tr("%d Batzen") % int(line["amount"])))
+		table.add_child(_short_label("  " + tr("Total")))
+		table.add_child(_short_label(tr("%d Batzen") % int(section[2])))
+	add_content(table)
+
+	var balance: int = int(budget["balance"])
+	var verdict: String
+	if balance < 0:
+		verdict = tr("Es fehlen %d Batzen – erhöhe den Lagerbeitrag oder plane günstiger.") % -balance
+	elif CampBudget.is_fair(balance, rules):
+		verdict = tr("Überschuss %d Batzen – faires Budget!") % balance
+	else:
+		verdict = tr("Überschuss %d Batzen – geht auf, aber der Beitrag könnte tiefer sein.") % balance
+	var result := make_label(verdict, 16)
+	result.add_theme_color_override("font_color", BAD if balance < 0 else GOOD)
+	add_content(result)
+	add_content(make_label(tr("Beim Start zahlst du deinen Beitrag (%d Batzen). Die Lebensmittel bringst du mit – dafür bekommst du %d Batzen aus der Lagerkasse zurück. Der Überschuss geht am Schluss in die Abteilungskasse.") % [state.camp.contribution, int(budget["food"])], 13))
+
 
 func _add_planning_buttons(state: PlayerState, _template: CampTemplate) -> void:
 	add_content(HSeparator.new())
-	var problem: String = state.camp.program_problem(GameData.camp_rules)
-	var missing: Dictionary = CampService.missing_material(state)
+	var problem: String = CampService.start_problem(state)
+	if not problem.is_empty() and _tab != TAB_PROGRAM:
+		var hint := make_label(tr("Vor dem Start: %s") % problem, 14)
+		hint.add_theme_color_override("font_color", BAD)
+		add_content(hint)
 	var buttons := HBoxContainer.new()
 	var suggest := Button.new()
 	suggest.text = "Vorschlag übernehmen"
@@ -244,7 +360,7 @@ func _add_planning_buttons(state: PlayerState, _template: CampTemplate) -> void:
 	buttons.add_child(suggest)
 	var start := Button.new()
 	start.text = "Lager starten"
-	start.disabled = not problem.is_empty() or not missing.is_empty()
+	start.disabled = not problem.is_empty()
 	start.pressed.connect(Client.camp.bind("start", []))
 	buttons.add_child(start)
 	var cancel := Button.new()

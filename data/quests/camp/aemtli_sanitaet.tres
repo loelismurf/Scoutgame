@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="3_interact_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="4_talk_objective"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("3_interact_objective")
+description = "Prüf die Sanitätskiste"
+interaction_id = "camp_sanikiste"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("4_talk_objective")
+description = "Zeig Ayla, wo das Pflaster ist"
+npc_id = "npc_ayla"
+
+[resource]
+script = ExtResource("1_quest")
+id = "aemtli_sanitaet"
+title = "Ämtli Sanität"
+description = "Du kennst die Sanitätskiste und prüfst sie."
+category = "camp"
+giver_npc_id = ""
+offer_text = "Du kennst die Sanitätskiste und prüfst sie."
+completion_text = "Gut vorbereitet – hoffentlich braucht es niemand."
+objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+required_quests = Array[String]([])
+auto_start = false
+repeatable = true
+reward_xp = 25
+reward_skills = Array[String](["erste_hilfe", "team"])
+reward_batzen = 0

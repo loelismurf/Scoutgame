@@ -55,13 +55,15 @@ Aktivitätstyp gilt, steht in der Aktivität (`activityType`) oder in der Zuordn
 
 ## 5. Lagerfenster mit Reitern (Block E)
 
-Während der Planung hat das Lagerfenster drei Reiter, während des Lagers zwei:
+Während der Planung hat das Lagerfenster fünf Reiter, während des Lagers zwei (Programm, Kalender):
 
 | Reiter | Inhalt |
 |---|---|
 | Programm | Raster Lagertag × Block wie bisher, Materialliste; im Lager: Programm mit ✓ (erledigt) und ▶ (jetzt) |
 | Kalender | Eine Spalte pro Lagertag, Blöcke mit Uhrzeit und Kategorie-Kürzel, farbig wie im Lagerplaner (`CampCalendar`) |
-| Lagerplaner | Verbindung zum Lagerplaner (eCamp auf dem Spielserver), «Im Lagerplaner speichern» |
+| Ämtli | Wer macht Küche, Feuer, Material, Sanität (Abschnitt 6) |
+| Budget | Lagerbeitrag einstellen, Einnahmen, Ausgaben, Überschuss (Abschnitt 6) |
+| Lagerplaner | Verbindung zum Lagerplaner (eCamp auf dem Spielserver), «Im Lagerplaner speichern», Export als eigene Vorlage |
 
 Die Vorlagenliste ist nach Herkunft gruppiert: Vorlagen der Abteilung Falkennest, eigene Vorlagen,
 Lager aus dem Lagerplaner. Ein Punkt oben zeigt, ob der Lagerplaner erreichbar ist (● / ○).
@@ -73,5 +75,42 @@ im Spiel zeigt dasselbe Programm. Das Spielkonto in eCamp ist pseudonym (Spielna
 Veränderbar: Uhrzeiten der Blöcke `data/camps/camp_rules.tres` (`slot_hours`), Blockdauer und erster
 Lagertag `data/balancing/ecamp.tres` (`block_duration_hours`, `period_start_date`), Farben je Kategorie
 `data/camps/category_mapping.tres` (`colors`).
+
+## 6. Ämtli, Lagerbudget und eigene Vorlagen (Block E, E-037)
+
+**Ämtli** (Reiter «Ämtli»): Küche, Feuer, Material und Sanität werden verteilt – an sich selbst oder an Luca,
+Ayla und die Eule. Höchstens 2 Ämtli pro Person, selbst mindestens 1. Eigene Ämtli stehen im Lager als
+Aufgabe im Tagebuch:
+
+| Ämtli | Aufgabe im Lager | Posten auf dem Lagerplatz |
+|---|---|---|
+| Küche | Abwaschen, Ayla Bescheid geben | Abwasch neben der Kochstelle |
+| Feuer | Feuerholz bereitlegen, Luca Bescheid geben | Feuerholz |
+| Material | Materialzelt ordnen, Luca melden, was fehlt | Materialzelt |
+| Sanität | Sanitätskiste prüfen, Ayla zeigen, wo das Pflaster ist | Sanitätskiste |
+
+Ämtli der NPCs kommen beim Lagerstart als Meldung. Nicht erledigte Ämtli fallen am Schluss weg (keine
+Strafe); die Lagerchronik zeigt, wer welches Ämtli hatte (✓ = erledigt).
+
+**Lagerbudget** (Reiter «Budget», `CampBudget`): Einnahmen = Lagerbeitrag × Teilnehmende (man selbst + 3 NPCs)
++ Zustupf vom Dorf. Ausgaben = Platzmiete × Lagertage + Lebensmittel (Einkaufspreis) + Programm-Material
+× Blöcke. Das Lager startet nur, wenn das Budget aufgeht. Beim Start zahlt man den eigenen Beitrag und bekommt
+die mitgebrachten Lebensmittel aus der Lagerkasse zurück. Am Schluss geht der Überschuss in die
+Abteilungskasse (ohne Spielerabteilung: bleibt bei der Falkennest). Ist der Überschuss klein (≤ 15 Batzen),
+gibt es den Bonus «Faires Lagerbudget».
+
+Beispiel Wochenendlager Falkennest mit Vorschlag (4 Blöcke), Beitrag 10: Einnahmen 40 + 20 = 60, Ausgaben
+20 + 12 + 8 = 40, Überschuss 20. Mit Beitrag 5 geht es genau auf (fair).
+
+**Eigene Vorlagen** (Reiter «Lagerplaner» → «Als Vorlage für Solo speichern», `CampExport`): Speichert das
+geplante Lager mit dem eigenen Programm als JSON im eCamp-Format unter `user://camp_templates/eigen_….json`.
+Im Solo-Spiel erscheint es an der Tafel unter «Eigene Vorlagen» – so kann man ein Lager aus dem Lagerplaner
+auch offline spielen.
+
+Veränderbar in `data/camps/camp_rules.tres`: `max_duties_per_person`, `min_own_duties`, `contribution_min`,
+`contribution_max`, `contribution_step`, `contribution_default`, `village_subsidy`, `rent_per_day`,
+`program_cost_per_block`, `fair_surplus_max`, `fair_budget_xp`, `fair_budget_skills`. Ämtli:
+`data/camps/duties/*.tres` (Name, Beschreibung, Quest, wer es zuerst hat), Aufgaben `data/quests/camp/aemtli_*.tres`,
+Lebensmittelpreise `buy_price` in `data/items/`.
 
 Hinweis für den Export: JSON-Dateien müssen im Export-Filter enthalten sein (`data/camps/templates/*.json`).

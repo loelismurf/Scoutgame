@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="3_interact_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="4_talk_objective"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("3_interact_objective")
+description = "Ordne das Materialzelt"
+interaction_id = "camp_materialzelt"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("4_talk_objective")
+description = "Melde Luca, was fehlt"
+npc_id = "npc_luca"
+
+[resource]
+script = ExtResource("1_quest")
+id = "aemtli_material"
+title = "Ämtli Material"
+description = "Du hältst das Materialzelt in Ordnung."
+category = "camp"
+giver_npc_id = ""
+offer_text = "Du hältst das Materialzelt in Ordnung."
+completion_text = "Alles an seinem Platz. So findet man es auch im Dunkeln."
+objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+required_quests = Array[String]([])
+auto_start = false
+repeatable = true
+reward_xp = 25
+reward_skills = Array[String](["organisation", "team"])
+reward_batzen = 0

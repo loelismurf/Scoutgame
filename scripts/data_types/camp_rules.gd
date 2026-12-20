@@ -20,3 +20,26 @@ extends Resource
 @export var teardown_quest: String = "camp_abbau"
 ## Wer von der NPC-Abteilung Falkennest im Lager dabei ist (für die Lagerchronik).
 @export var npc_participants: Array[String] = ["Luca", "Ayla", "Eule"]
+
+## --- Ämtli (Block E) ---
+## So viele Ämtli darf eine Person höchstens haben.
+@export var max_duties_per_person: int = 2
+## So viele Ämtli muss man selbst übernehmen (Lagerleitung heisst mit anpacken).
+@export var min_own_duties: int = 1
+
+## --- Lagerbudget (Block E, in Batzen) ---
+## Lagerbeitrag pro Person: kleinster, grösster Wert, Schrittweite, Startwert.
+@export var contribution_min: int = 0
+@export var contribution_max: int = 30
+@export var contribution_step: int = 5
+@export var contribution_default: int = 10
+## Zustupf vom Dorf (fixe Einnahme).
+@export var village_subsidy: int = 20
+## Platzmiete für die Lagerwiese pro Lagertag.
+@export var rent_per_day: int = 10
+## Bastel- und Spielmaterial pro geplantem Programmblock.
+@export var program_cost_per_block: int = 2
+## Faires Budget: Überschuss höchstens so gross → Bonus beim Lagerabschluss.
+@export var fair_surplus_max: int = 15
+@export var fair_budget_xp: int = 20
+@export var fair_budget_skills: Array[String] = ["organisation"]

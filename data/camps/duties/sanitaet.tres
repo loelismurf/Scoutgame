@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CampDutyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/camp_duty_data.gd" id="1_duty"]
+
+[resource]
+script = ExtResource("1_duty")
+id = "sanitaet"
+display_name = "Sanität"
+description = "Die Sanitätskiste prüfen und wissen, wo was ist."
+quest_id = "aemtli_sanitaet"
+default_assignee = "Eule"
+npc_message = "%s hat die Sanitätskiste im Blick."
+order = 4

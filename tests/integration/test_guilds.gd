@@ -241,6 +241,10 @@ func test_save_round_trip() -> void:
 	var department: Department = _found()
 	Server.departments.request_join(2, department.id)
 	department.storage["holz"] = 4
+	Server.departments.add_cash(department, 22, "Überschuss aus dem Lager")
+	Server.departments.add_cash(department, -5, "nie abziehen über diesen Weg")
+	assert_eq(department.cash, 22, "Abteilungskasse: nur Einzahlungen")
+	assert_eq(department.log[-1]["text"], "Überschuss aus dem Lager", "steht im Protokoll")
 	var parsed: Dictionary = JSON.parse_string(JSON.stringify(department.to_dict()))
 	Server.departments.clear()
 	Server.departments.restore(parsed)
@@ -249,6 +253,7 @@ func test_save_round_trip() -> void:
 	assert_eq(loaded.name, "Pfadi Bergfalken")
 	assert_eq(loaded.role_of("acc_leader"), Department.ROLE_LEADER)
 	assert_eq(int(loaded.storage["holz"]), 4)
+	assert_eq(loaded.cash, 22, "Kasse gespeichert")
 	assert_eq(loaded.version, department.version)
 	assert_true(Server.departments.request_set_role(LEADER, loaded.version, "acc_2", "gruppenleitung").ok,
 		"Zahlen aus JSON funktionieren weiter")
