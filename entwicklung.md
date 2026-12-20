@@ -3,7 +3,7 @@
 Arbeitsliste zum [Entwicklungsplan](documentation/konzept/09-entwicklungsplan.md). Nach jedem erledigten
 Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar, wo es weitergeht.
 
-**Nächster offener Punkt:** Block C → Alltagssysteme: Spielzeit & Wetter (Uhr läuft schon, `WorldClock`).
+**Nächster offener Punkt:** Block C → Story-Kapitel 1–3 inkl. Story-Instanz, Eule, Pfadiname.
 **Am Schluss gesammelt (macht der Entwickler):** Stil-Test M4 auf dem Referenz-PC (Schaukasten `tests/art/kit_showcase.tscn`),
 Test auf echtem schwachem PC ([Ablauf](documentation/spieltests/schwacher-pc.md)),
 Test mit 5 Personen ([Ablauf](documentation/spieltests/README.md)), danach Übergabe mit Tag `v0.1-prototyp`.
@@ -116,13 +116,14 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
 - [x] Grafikprofile (Sehr niedrig–Ultra) mit Renderer-Wahl – 5 Profile in `data/graphics/`, Autoload `Graphics`,
   Fenster «Grafik» im Start- und Pausenmenü, Renderer-Wechsel nach Neustart (E-023,
   [Grafikprofile](documentation/architecture/grafikprofile.md))
-- [~] Alltagssysteme: Fähigkeiten, Pfadi-Rang, 20 Abzeichen, Batzen, 2 Jobs, Läden, Gute-Tat-Brett,
+- [x] Alltagssysteme: Fähigkeiten, Pfadi-Rang, 20 Abzeichen, Batzen, 2 Jobs, Läden, Gute-Tat-Brett,
       Energie (Bedürfnis-System E-008), Spielzeit & Wetter (4 Wo.)
   - [x] Fähigkeiten (10), Pfadi-Rang mit Titeln, 20 Abzeichen, Batzen – `Progression`, Pfadi-Pass (P),
     Quest-Belohnungen mit XP/Batzen ([Alltagssysteme](documentation/gameplay/alltagssysteme.md))
   - [x] 2 Jobs (Bäckerei, Wegpflege), 2 Läden, Gute-Tat-Brett (7 gute Taten), Energie – Jobs/gute Taten als
     wiederholbare Quests (E-024), Energie-Anzeige, Essen im Rucksack, Rasten
-  - [ ] Spielzeit & Wetter
+  - [x] Spielzeit & Wetter – `WorldClock` (48-Min.-Tag, Wochentage, gespeichert), 6 Wetterarten aus Daten,
+    `SkyController` (Sonne/Mond, Himmel, Nebel, Regen, Blitze)
 - [ ] Story-Kapitel 1–3 inkl. Story-Instanz, Eule, Pfadiname (2 Wo.)
 - [ ] Minispiele: Knoten (alle 8), Karte & Kompass (1 Wo.)
 - [ ] NPC-Abteilung Falkennest + Lager-Durchstich (7 Schritte aus 10.8) – Meilenstein M5 (2 Wo.)
@@ -179,3 +180,4 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
 | 2026-12-19 | Block C: Grafikprofile Sehr niedrig–Ultra (Forward+ mit SSAO/SSIL/SDFGI/vol. Nebel, Compatibility für schwache PCs), Einstellungsfenster | GUT 128/128, Rauchtest 11/11, Bildertour in Ultra, Hoch und Sehr niedrig |
 | 2026-12-20 | Block C: Fähigkeiten, Pfadi-Rang, 20 Abzeichen, Batzen, Pfadi-Pass (P) | GUT 137/137, Rauchtest 11/11 |
 | 2026-12-20 | Block C: Energie, Rasten/Essen, 2 Läden, 2 Jobs, Gute-Tat-Brett, Spieluhr (Grundlage) | GUT 146/146, Rauchtest 11/11 |
+| 2026-12-20 | Block C: Spielzeit (Tag/Nacht, Wochentage) und Wetter (6 Arten, Regen, Nebel, Gewitter) | GUT 147/147, Rauchtest 11/11, Bildertour mit Abend, Nacht, Regen, Nebel |

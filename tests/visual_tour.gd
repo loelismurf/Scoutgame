@@ -13,6 +13,7 @@ const MAIN_SCENE: PackedScene = preload("res://scenes/main/main.tscn")
 var _out_dir: String = "user://tour"
 var _main: Node
 var _player: Player
+var _clock: WorldClock
 var _hud: Hud
 
 
@@ -39,6 +40,11 @@ func _run() -> void:
 	_player = _main.get_node("Player")
 	_hud = _main.get_node("HUD")
 	var state: PlayerState = Server.get_state(Server.LOCAL_PLAYER_ID)
+	# Gleiche Bilder bei jedem Lauf: Uhr auf Mittag anhalten, sonniges Wetter.
+	_clock = _main.get_node("World/Clock")
+	_clock.paused = true
+	_clock.set_time(2, 12.0)
+	_clock.force_weather("sonnig")
 	await _frames(30)
 
 	await _shot_at("Interactables/Rueegg", Vector3(2, 0.1, 6), "00_angebot_rueegg")
@@ -104,6 +110,37 @@ func _run() -> void:
 	await _view(Vector3(138, 0, 99), Vector3(1, 0, 0), "17_birkensee")
 	await _view(Vector3(12, 0, -100), Vector3(0, 0, -1), "18_wanderweg_berge")
 	await _view(Vector3(-252, 0, 31), Vector3(-0.7, 0, 1), "19_fuchsbau")
+
+	# Alltag (Block C): Bäckerei, Gute-Tat-Brett, Laden, Pfadi-Pass.
+	await _view(Vector3(-8, 0, 131), Vector3(-1, 0, 0.2), "21_baeckerei")
+	await _view(Vector3(9.5, 0, -10.5), Vector3(0, 0, -1), "22_gute_tat_brett")
+	await _teleport(_node("Interactables/DeedBoardHeim").global_position + Vector3(0.6, 0.1, 1.0))
+	Events.dialog_requested.emit(Server.request_use_board(Server.LOCAL_PLAYER_ID,
+		_node("Interactables/DeedBoardHeim") as DeedBoard))
+	await _save("23_brett_dialog")
+	_hud.close_panel()
+	state.progression.add_xp(420, ["natur", "baukunst"] as Array[String])
+	state.progression.add_batzen(85)
+	Server.count_stat(Server.LOCAL_PLAYER_ID, "good_deeds", 3)
+	var shop: ShopPanel = _main.get_node("HUD/Root/Menus/ShopPanel")
+	shop.show_shop("baeckerei")
+	_hud.open_panel(shop)
+	await _save("24_laden")
+	_hud.close_panel()
+	_hud.open_panel(_main.get_node("HUD/Root/Menus/ProfilePanel"))
+	await _save("25_pfadi_pass")
+	_hud.close_panel()
+
+	# Tageszeiten und Wetter (Block C).
+	_clock.set_time(2, 21.6)
+	await _view(Vector3(0, 0, 84), Vector3(0, 0, 1), "26_abendrot_lindwil")
+	_clock.set_time(3, 1.0)
+	await _view(Vector3(0, 0, 0), Vector3(0, 0, -1), "27_nacht_pfadiheim")
+	_clock.set_time(3, 11.0)
+	_clock.force_weather("regen")
+	await _view(Vector3(0, 0, 84), Vector3(0, 0, 1), "28_regen_lindwil")
+	_clock.force_weather("nebel")
+	await _view(Vector3(-40, 0, -20), Vector3(-1, 0, -0.2), "29_nebel_fuchsenwald")
 
 	print("Bilder gespeichert in: ", ProjectSettings.globalize_path(_out_dir))
 	get_tree().quit()

@@ -10,3 +10,4 @@ weekday_names = Array[String](["Montag", "Dienstag", "Mittwoch", "Donnerstag", "
 sunrise_hour = 6.0
 sunset_hour = 22.0
 sync_interval_seconds = 10.0
+weather_seed = 1907

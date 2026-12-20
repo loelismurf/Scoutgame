@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/common/gather_beerenstrauch.tscn" id="21_beeren"]
 [ext_resource type="Script" path="res://scripts/world/renderer_compensation.gd" id="23_renderer"]
 [ext_resource type="Script" path="res://scripts/world/world_clock.gd" id="34_clock"]
+[ext_resource type="Script" path="res://scripts/world/sky_controller.gd" id="35_sky"]
 [ext_resource type="Resource" path="res://data/npcs/npc_imhof.tres" id="24_imhof"]
 [ext_resource type="Resource" path="res://data/npcs/npc_gisler.tres" id="25_gisler"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/deed_board.tscn" id="26_board"]
@@ -81,6 +82,11 @@ directional_shadow_max_distance = 150.0
 
 [node name="Clock" type="Node" parent="."]
 script = ExtResource("34_clock")
+
+[node name="Sky" type="Node" parent="." node_paths=PackedStringArray("world", "clock")]
+script = ExtResource("35_sky")
+world = NodePath("..")
+clock = NodePath("../Clock")
 
 [node name="Landscape" type="Node3D" parent="."]
 script = ExtResource("2_streamer")

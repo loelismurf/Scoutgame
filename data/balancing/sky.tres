@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="SkyConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/sky_config.gd" id="1_sky"]
+
+[resource]
+script = ExtResource("1_sky")
+max_sun_elevation = 58.0
+sunrise_azimuth = 80.0
+sunset_azimuth = 280.0
+sun_color_noon = Color(1, 0.95, 0.86, 1)
+sun_color_low = Color(1, 0.62, 0.36, 1)
+sun_energy_noon = 1.0
+moon_color = Color(0.62, 0.72, 1, 1)
+moon_energy = 0.16
+max_moon_elevation = 40.0
+night_ambient_factor = 0.35
+sky_top_day = Color(0.3, 0.5, 0.82, 1)
+sky_horizon_day = Color(0.86, 0.82, 0.74, 1)
+sky_top_dusk = Color(0.32, 0.34, 0.6, 1)
+sky_horizon_dusk = Color(0.98, 0.6, 0.38, 1)
+sky_top_night = Color(0.03, 0.05, 0.12, 1)
+sky_horizon_night = Color(0.1, 0.13, 0.22, 1)
+sky_cloud_grey = Color(0.58, 0.6, 0.63, 1)
+twilight_hours = 1.5
+rain_drops = 2500

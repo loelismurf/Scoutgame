@@ -1,0 +1,167 @@
+# Tageszeit und Wetter sichtbar machen: Sonnenstand, Licht- und Himmelsfarben, Nebel, Regen, Blitze.
+# Liest Uhrzeit und Wetter aus der WorldClock und Werte aus data/balancing/sky.tres. Reine Darstellung –
+# ändert keinen Spielstand. Hängt als Node «Sky» in der Welt (scenes/world/tannental.tscn).
+class_name SkyController
+extends Node
+
+const CONFIG_PATH: String = "res://data/balancing/sky.tres"
+## So oft pro Sekunde werden Licht und Himmel nachgeführt (öfter sieht man nicht).
+const UPDATES_PER_SECOND: float = 10.0
+
+@export var world: GameWorld
+@export var clock: WorldClock
+
+var config: SkyConfig
+
+var _sun: DirectionalLight3D
+var _environment: Environment
+var _sky_material: ProceduralSkyMaterial
+var _base_sun_energy: float = 1.0
+var _base_ambient_energy: float = 1.0
+var _rain: GPUParticles3D
+var _timer: float = 0.0
+var _flash: float = 0.0
+var _next_flash: float = 6.0
+
+
+func _ready() -> void:
+	config = load(CONFIG_PATH) as SkyConfig
+	_sun = world.sun
+	_environment = world.get_environment()
+	# Sonnen- und Umgebungslicht nach dem Renderer-Ausgleich (RendererCompensation) als Grundwert merken.
+	_base_sun_energy = _sun.light_energy / maxf(config.sun_energy_noon, 0.01)
+	_base_ambient_energy = _environment.ambient_light_energy
+	if _environment.sky != null and _environment.sky.sky_material is ProceduralSkyMaterial:
+		_environment.sky = _environment.sky.duplicate()
+		_sky_material = _environment.sky.sky_material.duplicate() as ProceduralSkyMaterial
+		_environment.sky.sky_material = _sky_material
+	_rain = _create_rain()
+	add_child(_rain)
+	update_now()
+
+
+func _process(delta: float) -> void:
+	_update_lightning(delta)
+	_timer += delta
+	if _timer >= 1.0 / UPDATES_PER_SECOND:
+		_timer = 0.0
+		update_now()
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	if camera != null and _rain.emitting:
+		_rain.global_position = camera.global_position + Vector3(0, 12, 0)
+
+
+## Sofort alles nach Uhrzeit und Wetter einstellen (z. B. nach einem Zeitsprung).
+func update_now() -> void:
+	var hour: float = clock.hour()
+	var weather: WeatherData = clock.weather()
+	var cloudiness: float = weather.cloudiness if weather != null else 0.0
+	var light_factor: float = weather.light_factor if weather != null else 1.0
+	var day_amount: float = _day_amount(hour)  # 1 = voller Tag, 0 = Nacht
+	var dusk_amount: float = _dusk_amount(hour)
+
+	_place_sun(hour, light_factor)
+
+	if _sky_material != null:
+		var top: Color = config.sky_top_night.lerp(config.sky_top_day, day_amount)
+		var horizon: Color = config.sky_horizon_night.lerp(config.sky_horizon_day, day_amount)
+		top = top.lerp(config.sky_top_dusk, dusk_amount)
+		horizon = horizon.lerp(config.sky_horizon_dusk, dusk_amount)
+		var grey: Color = config.sky_cloud_grey * lerpf(0.25, 1.0, day_amount)
+		_sky_material.sky_top_color = top.lerp(grey, cloudiness)
+		_sky_material.sky_horizon_color = horizon.lerp(grey, cloudiness * 0.8)
+		_sky_material.ground_horizon_color = _sky_material.sky_horizon_color
+
+	_environment.ambient_light_energy = _base_ambient_energy \
+		* lerpf(config.night_ambient_factor, 1.0, day_amount) * lerpf(1.0, 0.8, cloudiness)
+	var fog_factor: float = weather.fog_factor if weather != null else 1.0
+	_environment.fog_density = Graphics.current_profile().fog_density * fog_factor
+	_environment.fog_light_color = Color(0.8, 0.8, 0.8).lerp(Color(0.12, 0.14, 0.2), 1.0 - day_amount)
+
+	var rain: float = weather.rain if weather != null else 0.0
+	_rain.emitting = rain > 0.0
+	_rain.amount_ratio = clampf(rain, 0.05, 1.0)
+
+
+# Sonne am Tag, Mond in der Nacht: dieselbe DirectionalLight3D, andere Richtung und Farbe.
+func _place_sun(hour: float, light_factor: float) -> void:
+	var sunrise: float = clock.config.sunrise_hour
+	var sunset: float = clock.config.sunset_hour
+	var elevation: float
+	var progress: float
+	if clock.is_daytime():
+		progress = (hour - sunrise) / (sunset - sunrise)
+		elevation = sin(progress * PI) * config.max_sun_elevation
+		_sun.light_color = config.sun_color_low.lerp(config.sun_color_noon, clampf(elevation / 25.0, 0.0, 1.0))
+		_sun.light_energy = _base_sun_energy * config.sun_energy_noon * light_factor \
+			* clampf(elevation / 8.0, 0.15, 1.0) + _flash
+	else:
+		var night_length: float = 24.0 - (sunset - sunrise)
+		progress = fposmod(hour - sunset, 24.0) / night_length
+		elevation = sin(progress * PI) * config.max_moon_elevation
+		_sun.light_color = config.moon_color
+		_sun.light_energy = config.moon_energy * lerpf(1.0, 0.5, 1.0 - light_factor) + _flash
+	var azimuth: float = lerpf(config.sunrise_azimuth, config.sunset_azimuth, progress)
+	_sun.rotation_degrees = Vector3(-maxf(elevation, 3.0), azimuth, 0.0)
+
+
+# 1 am Tag, 0 in der Nacht, weicher Übergang rund um Auf- und Untergang.
+func _day_amount(hour: float) -> float:
+	var half: float = config.twilight_hours * 0.5
+	var sunrise: float = clock.config.sunrise_hour
+	var sunset: float = clock.config.sunset_hour
+	if hour < sunrise - half or hour > sunset + half:
+		return 0.0
+	if hour < sunrise + half:
+		return smoothstep(sunrise - half, sunrise + half, hour)
+	if hour > sunset - half:
+		return 1.0 - smoothstep(sunset - half, sunset + half, hour)
+	return 1.0
+
+
+# 1 genau bei Auf- und Untergang (Morgen- und Abendrot), sonst 0.
+func _dusk_amount(hour: float) -> float:
+	var half: float = config.twilight_hours
+	var near: float = minf(absf(hour - clock.config.sunrise_hour), absf(hour - clock.config.sunset_hour))
+	return clampf(1.0 - near / half, 0.0, 1.0)
+
+
+func _update_lightning(delta: float) -> void:
+	var weather: WeatherData = clock.weather()
+	_flash = maxf(_flash - delta * 12.0, 0.0)
+	if weather == null or not weather.lightning:
+		return
+	_next_flash -= delta
+	if _next_flash <= 0.0:
+		_next_flash = randf_range(5.0, 18.0)
+		_flash = 2.5
+
+
+# Regen: dünne, gestreckte Striche, die über der Kamera fallen.
+func _create_rain() -> GPUParticles3D:
+	var particles := GPUParticles3D.new()
+	particles.name = "Rain"
+	particles.amount = config.rain_drops
+	particles.lifetime = 1.2
+	particles.emitting = false
+	particles.visibility_aabb = AABB(Vector3(-30, -30, -30), Vector3(60, 45, 60))
+	var process := ParticleProcessMaterial.new()
+	process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	process.emission_box_extents = Vector3(25, 1, 25)
+	process.direction = Vector3(0.08, -1, 0)
+	process.spread = 2.0
+	process.initial_velocity_min = 18.0
+	process.initial_velocity_max = 22.0
+	process.gravity = Vector3(0, -9.8, 0)
+	particles.process_material = process
+	var drop := QuadMesh.new()
+	drop.size = Vector2(0.015, 0.45)
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.albedo_color = Color(0.75, 0.8, 0.9, 0.35)
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	drop.material = material
+	particles.draw_pass_1 = drop
+	return particles

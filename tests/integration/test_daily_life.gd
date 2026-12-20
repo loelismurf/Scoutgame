@@ -137,3 +137,34 @@ func test_5_network_actions_reject_bad_values() -> void:
 		"falsche Anzahl Werte")
 	assert_false(Client.handle_action(PLAYER_ID, &"eat", [42], _player.global_position), "falscher Typ")
 	assert_false(Client.handle_action(PLAYER_ID, &"steal", [], _player.global_position), "unbekannt")
+
+
+func test_6_clock_weather_and_sky() -> void:
+	_clock.set_time(3, 13.5)
+	assert_eq(_clock.weekday_name(), "Donnerstag")
+	assert_true(_clock.describe().begins_with("Donnerstag 13:30"))
+	assert_true(_clock.is_daytime())
+	# Gleicher Tag = gleiches Wetter (Server und Mitspieler rechnen es selbst aus).
+	var weathers: Array[WeatherData] = WeatherTable.all()
+	assert_eq(WeatherTable.for_day(42, 1907, weathers), WeatherTable.for_day(42, 1907, weathers))
+	var seen: Dictionary = {}
+	for day: int in 200:
+		seen[WeatherTable.for_day(day, 1907, weathers).id] = true
+	assert_gte(seen.size(), 5, "über 200 Tage kommt fast jedes Wetter vor")
+
+	var sky: SkyController = _main.get_node("World/Sky")
+	var sun: DirectionalLight3D = _main.get_node("World/Sun")
+	_clock.force_weather("sonnig")
+	sky.update_now()
+	var noon_energy: float = sun.light_energy
+	assert_lt(sun.rotation_degrees.x, -40.0, "Mittags steht die Sonne hoch")
+	_clock.set_time(3, 1.0)
+	sky.update_now()
+	assert_lt(sun.light_energy, noon_energy * 0.5, "nachts nur Mondlicht")
+	_clock.force_weather("regen")
+	sky.update_now()
+	assert_true((sky.get_node("Rain") as GPUParticles3D).emitting, "es regnet")
+	assert_true(Server.request_rain_jump(PLAYER_ID).ok, "Sprung im Regen zählt")
+	_clock.force_weather("sonnig")
+	assert_false(Server.request_rain_jump(PLAYER_ID).ok, "bei Sonne nicht")
+	_clock.forced_weather = null

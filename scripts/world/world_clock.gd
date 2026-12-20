@@ -14,6 +14,8 @@ const MINUTES_PER_DAY: float = 1440.0
 
 ## Die Uhrzeit hat einen neuen Tag erreicht.
 signal day_changed(day: int)
+## Das Wetter hat gewechselt (neuer Tag oder erzwungen).
+signal weather_changed(weather: WeatherData)
 
 var config: TimeConfig
 ## Spielminuten seit Tag 0, 00:00 (Tag 0 ist ein Montag).
@@ -21,13 +23,18 @@ var total_minutes: float = 0.0
 ## Nur für Tests und Bildertour: Uhr anhalten.
 var paused: bool = false
 
+## Nur für Tests und Bildertour: dieses Wetter statt des berechneten.
+var forced_weather: WeatherData = null
+
 var _sync_timer: float = 0.0
+var _weathers: Array[WeatherData] = []
 
 
 func _ready() -> void:
 	add_to_group(GROUP)
 	config = load(CONFIG_PATH) as TimeConfig
 	total_minutes = config.start_hour * 60.0
+	_weathers = WeatherTable.all()
 
 
 func _process(delta: float) -> void:
@@ -37,6 +44,7 @@ func _process(delta: float) -> void:
 	total_minutes += delta * MINUTES_PER_DAY / (config.real_minutes_per_day * 60.0)
 	if day() != day_before:
 		day_changed.emit(day())
+		weather_changed.emit(weather())
 	if Network.is_online() and Network.is_server():
 		_sync_timer += delta
 		if _sync_timer >= config.sync_interval_seconds:
@@ -63,6 +71,22 @@ func weekday_name() -> String:
 	return config.weekday_names[weekday()] if weekday() < config.weekday_names.size() else ""
 
 
+## Wetter des laufenden Spieltags.
+func weather() -> WeatherData:
+	if forced_weather != null:
+		return forced_weather
+	return WeatherTable.for_day(day(), config.weather_seed, _weathers)
+
+
+## Nur für Tests und Bildertour: ein bestimmtes Wetter erzwingen (null = wieder normal).
+func force_weather(weather_id: String) -> void:
+	forced_weather = null
+	for candidate: WeatherData in _weathers:
+		if candidate.id == weather_id:
+			forced_weather = candidate
+	weather_changed.emit(weather())
+
+
 ## Ist gerade Tag (zwischen Sonnenaufgang und -untergang)?
 func is_daytime() -> bool:
 	return hour() >= config.sunrise_hour and hour() < config.sunset_hour
@@ -76,7 +100,9 @@ func set_time(day_number: int, hour_value: float) -> void:
 ## Kurzer Text für die Anzeige, z. B. «Mittwoch 14:05».
 func describe() -> String:
 	var minutes: int = floori(fmod(total_minutes, MINUTES_PER_DAY))
-	return "%s %02d:%02d" % [weekday_name(), minutes / 60, minutes % 60]
+	var text: String = "%s %02d:%02d" % [weekday_name(), minutes / 60, minutes % 60]
+	var current: WeatherData = weather()
+	return text + ("  ·  " + current.display_name if current != null else "")
 
 
 ## Server: Uhrzeit sofort an einen neuen Mitspieler schicken.

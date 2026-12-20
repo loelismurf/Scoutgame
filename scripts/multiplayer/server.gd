@@ -307,6 +307,15 @@ func request_rest(player_id: int, spot: Node3D) -> RequestResult:
 	return RequestResult.success()
 
 
+## Im Regen gesprungen (für das geheime Abzeichen «Im Regen getanzt»). Der Server prüft das Wetter selbst.
+func request_rain_jump(player_id: int) -> RequestResult:
+	var clock: WorldClock = get_tree().get_first_node_in_group(WorldClock.GROUP) as WorldClock
+	if get_state(player_id) == null or clock == null or clock.weather() == null or clock.weather().rain <= 0.0:
+		return RequestResult.failure("Es regnet nicht.")
+	count_stat(player_id, "rain_jumps")
+	return RequestResult.success()
+
+
 ## Etwas aus dem Rucksack essen (ItemData.energy > 0).
 func request_eat(player_id: int, item_id: String) -> RequestResult:
 	var state: PlayerState = get_state(player_id)

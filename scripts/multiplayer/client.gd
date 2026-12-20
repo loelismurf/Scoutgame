@@ -143,6 +143,11 @@ func eat(item_id: String) -> void:
 	_simple_action(&"eat", [item_id])
 
 
+## Die eigene Figur ist im Regen gesprungen (nur melden, wenn es gerade regnet).
+func rain_jump() -> void:
+	_simple_action(&"rain_jump", [])
+
+
 func buy(shop_id: String, item_id: String, amount: int) -> void:
 	_simple_action(&"buy", [shop_id, item_id, amount])
 
@@ -246,6 +251,8 @@ func _run_action(player_id: int, action: StringName, args: Array) -> RequestResu
 			if args.size() != 1 or not args[0] is String:
 				return refused
 			return Server.request_eat(player_id, args[0])
+		&"rain_jump":
+			return Server.request_rain_jump(player_id) if args.is_empty() else refused
 		&"buy", &"sell":
 			if args.size() != 3 or not args[0] is String or not args[1] is String or not args[2] is int:
 				return refused

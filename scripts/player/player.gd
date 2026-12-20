@@ -125,6 +125,7 @@ func _try_jump() -> void:
 	# Gesprungen wird, wenn «Springen» kürzlich gedrückt wurde UND die Figur (fast) am Boden ist.
 	if _jump_buffer_timer > 0.0 and _coyote_timer > 0.0:
 		velocity.y = config.jump_velocity
+		_report_rain_jump()
 		_jump_buffer_timer = 0.0
 		_coyote_timer = 0.0
 
@@ -175,3 +176,10 @@ func _check_fall_reset() -> void:
 func _energy_speed_factor() -> float:
 	var state: PlayerState = Client.get_state()
 	return state.needs.speed_factor() if state != null else 1.0
+
+
+# Springen im Regen zählt für ein geheimes Abzeichen. Gemeldet wird nur bei Regen (spart Anfragen).
+func _report_rain_jump() -> void:
+	var clock: WorldClock = get_tree().get_first_node_in_group(WorldClock.GROUP) as WorldClock
+	if clock != null and clock.weather() != null and clock.weather().rain > 0.0:
+		Client.rain_jump()

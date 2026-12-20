@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="WeatherData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/weather_data.gd" id="1_weather"]
+
+[resource]
+script = ExtResource("1_weather")
+id = "gewitter"
+display_name = "Gewitter"
+weight = 0.5
+fog_factor = 2.2
+light_factor = 0.3
+cloudiness = 1.0
+rain = 1.0
+lightning = true

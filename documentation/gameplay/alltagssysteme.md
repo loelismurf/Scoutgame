@@ -134,3 +134,27 @@ Welt, eine `TaskSpot`-Szene mit passender `interaction_id` in `scenes/world/tann
 
 `tests/integration/test_daily_life.gd` (Energie, Rasten, Essen, Laden, Bäckerei-Schicht, Brett, ungültige
 Netzwerk-Anfragen), `tests/unit/test_daily_rules.gd` (Brett-Regeln, Job-Stufen, Wiederholungs-Abschwächung).
+
+## 6. Spielzeit und Wetter (Konzept 3.3)
+
+- **Uhr:** Node `World/Clock` ([`WorldClock`](../../scripts/world/world_clock.gd)). Ein Spieltag dauert
+  48 Echtminuten (06–22 Uhr Tag = 32 Min., Nacht 16 Min.), eine Woche 7 Spieltage, Tag 0 ist ein Montag.
+  Der Server zählt, schickt die Zeit beim Beitreten und alle 10 s an die Mitspieler. Die Uhrzeit wird mit der
+  Welt gespeichert – ist das Spiel aus, steht die Uhr.
+- **Wetter:** Pro Spieltag eine Wetterart aus `data/weather/` (Sonnig, Leicht bewölkt, Bewölkt, Regen, Nebel,
+  Gewitter), gewichteter Zufall aus Tagesnummer + `weather_seed`. Alle rechnen dasselbe aus – kein Übertragen
+  nötig ([`WeatherTable`](../../scripts/world/weather_table.gd)).
+- **Darstellung:** Node `World/Sky` ([`SkyController`](../../scripts/world/sky_controller.gd)) stellt
+  Sonnenstand, Licht- und Himmelsfarben (Morgen- und Abendrot), Mondlicht, Nebel, Regen und Blitze ein.
+  Nachts bleibt genug Umgebungslicht, um den Weg zu sehen.
+- **Spielwirkung:** Job-Öffnungszeiten hängen an der Uhr; im Regen zählt Springen für das geheime Abzeichen
+  «Im Regen getanzt». Weitere Wetter-Quests (Pilze nach Regen, Nebel-OL) können `WorldClock.weather()` abfragen.
+- Anzeige oben rechts: «Mittwoch 14:05 · Sonnig».
+
+| Wert | Datei |
+|---|---|
+| Länge eines Spieltags, Startzeit, Wochentage, Sonnenauf-/untergang, Wetter-Seed, Abgleich-Intervall | `data/balancing/time.tres` |
+| Häufigkeit und Wirkung jeder Wetterart (Nebel, Licht, Wolken, Regen, Blitze) | `data/weather/*.tres` |
+| Sonnen-, Mond- und Himmelsfarben, Sonnenhöhe, Nachthelligkeit, Anzahl Regentropfen | `data/balancing/sky.tres` |
+
+Bildertour: Bilder `26_abendrot_lindwil` bis `29_nebel_fuchsenwald`.

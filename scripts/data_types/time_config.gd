@@ -12,5 +12,7 @@ extends Resource
 ## Sonnenaufgang und -untergang (Spielstunde) – für Licht und Himmel.
 @export_range(0.0, 24.0, 0.25) var sunrise_hour: float = 0.0
 @export_range(0.0, 24.0, 0.25) var sunset_hour: float = 0.0
+## Startwert für das Wetter-Würfeln (gleicher Wert = gleiche Wetterfolge).
+@export var weather_seed: int = 0
 ## Alle so viele Sekunden schickt der Server die Uhrzeit an die Mitspieler (gegen Abweichungen).
 @export var sync_interval_seconds: float = 0.0
