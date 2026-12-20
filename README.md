@@ -89,6 +89,12 @@ Neu anfangen: Spiel schliessen, diesen Ordner löschen. Details: [Persistenzmode
 ```
 Den Pfad zur Godot-Datei bei Bedarf anpassen. Am Ende muss `ALLE TESTS BESTANDEN` stehen.
 
+**Nach dem Holen neuer Dateien** (Texturen, Modelle, z. B. nach `git pull` oder einem Merge) zuerst einmal
+importieren – sonst melden die Tests «referenced non-existent resource». Das Öffnen im Editor tut dasselbe.
+```powershell
+& "D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe" --headless --path . --import
+```
+
 **Unit-Tests mit GUT** (Spiellogik, Datenprüfung und Durchspiel-Test, Ordner `tests/unit/` und `tests/integration/`):
 ```powershell
 & "D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe" --headless --path . -s addons/gut/gut_cmdln.gd
