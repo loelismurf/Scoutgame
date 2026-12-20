@@ -28,6 +28,7 @@ Die Reihenfolge entspricht dem ursprünglichen Auftrag.
 |---|---|---|
 | `architecture/` | [Entscheidungslog](architecture/entscheidungen.md), [eCamp-Integration](architecture/ecamp-integration.md), [Persistenzmodell](architecture/persistenz.md), [Produktionsstandards](architecture/produktionsstandards.md), [Farbpalette](architecture/farbpalette.md), [Welt und Zonen](architecture/welt-und-zonen.md), [Grafikprofile](architecture/grafikprofile.md) | 1 |
 | `spieltests/` | [Ablauf](spieltests/README.md) und Protokolle der Spielspass-Tests, [Test auf schwachem PC](spieltests/schwacher-pc.md) | 2 |
+| `grafik/` | [Copilot-Auftrag: Bilder für alle Spielobjekte](grafik/copilot-auftrag-objekte.md) – Objektliste, Bild-Prompts für Copilot, Übergabe an Claude Code; Bilder ablegen in `grafik/bilder/` | 2 |
 | `tutorials/` | Anleitungen, z. B. [Git-Grundlagen](tutorials/git-grundlagen.md), [Tests schreiben](tutorials/tests-schreiben.md); später: neue Quest/NPC/Gegenstand/Gebäude erstellen | 1 |
 | `gameplay/` | Detaillierte Beschreibungen umgesetzter Spielsysteme, z. B. [Bewegung, Kamera und Interaktion](gameplay/bewegung-kamera-interaktion.md), [Sammeln, Quests, Crafting, Bauen](gameplay/sammeln-quests-crafting-bauen.md), [Alltagssysteme](gameplay/alltagssysteme.md) | 2 |
 | `multiplayer/` | [Netzwerk](multiplayer/netzwerk.md): zusammen spielen, lokal testen, Server betreiben | 2 |
