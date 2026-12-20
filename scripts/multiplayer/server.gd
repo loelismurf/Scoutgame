@@ -339,12 +339,22 @@ func request_interact(player_id: int, interactable: Interactable) -> RequestResu
 		return RequestResult.failure("Unbekannter Spieler.")
 	if not _is_near(player_id, interactable.global_position, GameData.rules.max_use_distance):
 		return _fail(player_id, "Das ist zu weit weg.")
-	var before: Dictionary = get_state(player_id).quest_log.to_dict()
+	var quest_log: QuestLog = get_state(player_id).quest_log
+	var before: Dictionary = quest_log.to_dict()
+	var due: Dictionary[String, String] = _interact_steps_due(player_id, interactable.interaction_id)
 	_process_quest_event(player_id,
 		QuestEvent.new(QuestEvent.OBJECT_INTERACTED, interactable.interaction_id))
-	share_with_group(player_id, QuestEvent.new(QuestEvent.OBJECT_INTERACTED, interactable.interaction_id))
-	if get_state(player_id).quest_log.to_dict() != before:
+	var group_helped: bool = share_with_group(player_id,
+		QuestEvent.new(QuestEvent.OBJECT_INTERACTED, interactable.interaction_id))
+	if quest_log.to_dict() != before:
 		_spend_energy(player_id, "task")  # ein Arbeitsschritt (Job, gute Tat …) wurde erledigt
+		# Rückmeldung für Zwischenschritte (am Schluss meldet sich «Aufgabe erledigt: …» selbst).
+		for quest_id: String in due:
+			if quest_log.is_active(quest_id):
+				_notify(player_id, tr("Erledigt: %s") % due[quest_id])
+		return RequestResult.success()
+	if interactable.quest_only and not group_helped:
+		return _fail(player_id, _why_interaction_useless(player_id, interactable.interaction_id))
 	return RequestResult.success()
 
 
@@ -724,11 +734,16 @@ func position_for_save(player_id: int) -> Vector3:
 
 ## Gruppenquests: Einzelaktionen (ansprechen, benutzen) zählen auch für Gruppenmitglieder in der Nähe
 ## (Balancing 6) – aber nur für deren Gruppenquests.
-func share_with_group(player_id: int, event: QuestEvent) -> void:
+func share_with_group(player_id: int, event: QuestEvent) -> bool:
+	var anything_changed: bool = false
 	for member: int in groups.nearby_members(player_id):
 		var shared := QuestEvent.new(event.type, event.target_id, event.amount)
 		shared.group_only = true
+		var before: Dictionary = get_state(member).quest_log.to_dict()
 		_process_quest_event(member, shared)
+		if get_state(member).quest_log.to_dict() != before:
+			anything_changed = true
+	return anything_changed
 
 
 ## Die NPC-Begleiter der Welt (oder null, z. B. in Tests ohne Welt).
@@ -937,6 +952,52 @@ func _is_near_station(player_id: int, station_id: String) -> bool:
 				and _is_near(player_id, station.global_position, GameData.rules.max_station_distance):
 			return true
 	return false
+
+
+# Welche laufenden Quests warten gerade auf genau dieses Benutzen? quest_id → Text des Ziels.
+func _interact_steps_due(player_id: int, interaction_id: String) -> Dictionary[String, String]:
+	var state: PlayerState = get_state(player_id)
+	var due: Dictionary[String, String] = {}
+	for quest_id: String in state.quest_log.get_active_ids():
+		var objective := state.quest_log.get_current_objective(quest_id) as InteractObjective
+		if objective != null and objective.interaction_id == interaction_id \
+				and not objective.is_missing_tool(state.inventory):
+			due[quest_id] = objective.description
+	return due
+
+
+# Erklärt, warum das Benutzen einer Arbeitsstelle keine Aufgabe weitergebracht hat.
+# Reihenfolge: Werkzeug fehlt → anderes Ziel ist zuerst dran → schon erledigt → Aufgabe fehlt.
+func _why_interaction_useless(player_id: int, interaction_id: String) -> String:
+	var state: PlayerState = get_state(player_id)
+	var earlier_step: String = ""
+	var already_done: bool = false
+	for quest_id: String in state.quest_log.get_active_ids():
+		var quest: QuestData = GameData.get_quest(quest_id)
+		var step: int = state.quest_log.get_step(quest_id)
+		for index: int in quest.objectives.size():
+			var objective := quest.objectives[index] as InteractObjective
+			if objective == null or objective.interaction_id != interaction_id:
+				continue
+			if index == step and objective.is_missing_tool(state.inventory):
+				return tr("Werkzeug benötigt: %s") % objective.required_tool.display_name
+			if index > step and earlier_step.is_empty():
+				earlier_step = quest.objectives[step].description
+			elif index < step:
+				already_done = true
+	if not earlier_step.is_empty():
+		return tr("Zuerst: %s") % earlier_step
+	if already_done:
+		return tr("Hier hast du schon alles erledigt.")
+	for quest: QuestData in GameData.get_all_quests():
+		for objective: QuestObjective in quest.objectives:
+			if objective is InteractObjective \
+					and (objective as InteractObjective).interaction_id == interaction_id:
+				if quest.giver_npc_id.is_empty():
+					return tr("Dafür brauchst du zuerst die Aufgabe «%s».") % quest.title
+				return tr("Dafür brauchst du zuerst die Aufgabe «%s» von %s.") % [quest.title,
+					_npc_name(quest.giver_npc_id)]
+	return tr("Hier gibt es gerade nichts zu tun.")
 
 
 func _npc_name(npc_id: String) -> String:

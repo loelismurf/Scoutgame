@@ -26,6 +26,9 @@ const GROUP: StringName = &"interactables"
 ## Optional: Kennung für Quest-Ziele «interact» (z. B. «feuerschale_falkennest»). Ist sie gesetzt,
 ## meldet das Objekt jede Benutzung dem Server, damit passende Quest-Ziele erfüllt werden.
 @export var interaction_id: String = ""
+## true = das Objekt ist nur für Aufgaben da (Arbeitsstelle wie Äste oder Teigtisch). Bringt das
+## Benutzen keine Aufgabe weiter, erklärt der Server, warum (falsche Reihenfolge, Werkzeug fehlt …).
+@export var quest_only: bool = false
 
 
 func _ready() -> void:

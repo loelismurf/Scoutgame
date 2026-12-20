@@ -17,6 +17,7 @@ extends StaticBody3D
 func _ready() -> void:
 	_interactable.interaction_id = interaction_id
 	_interactable.prompt_text = prompt_text
+	_interactable.quest_only = true  # Passiert nichts, sagt der Server warum.
 	var label := get_node_or_null("Label") as Label3D
 	if label != null:
 		label.text = label_text

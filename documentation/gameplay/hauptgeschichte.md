@@ -64,6 +64,7 @@ echten oder unpassenden Namen ins Spiel. Der Name steht im Pfadi-Pass (Titelzeil
 |---|---|---|
 | `QuestData.auto_start` | Quest-Datei | Hauptaufgabe beginnt von selbst |
 | `InteractObjective.grant_item` / `grant_amount` | Ziel «interact» | Gegenstand beim Benutzen erhalten (Truhe, Kiste) |
+| `InteractObjective.required_tool` | Ziel «interact» | Werkzeug muss im Rucksack sein; sonst Meldung «Werkzeug benötigt: …» |
 | Ziel `pfadiname` | `scripts/quests/objectives/pfadiname_objective.gd` | Namenswahl |
 | Orts-ID der Instanz | Ziel «go_to» mit `location_id = <instanz_id>` | erfüllt beim Betreten der Instanz |
 
