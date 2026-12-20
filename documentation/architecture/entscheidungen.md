@@ -553,3 +553,26 @@ Vorlage für neue Einträge:
 - Folgen: ca. 18 MB Texturen im Repo. Läuft auch im Compatibility-Renderer (geprüft mit «Sehr niedrig»).
   Bodenschichten haben 4 m Auflösung; schmale Pfade brauchen ein Weg-Band. Austausch und Feinabstimmung
   ohne Code: Material im Inspector, Texturen über das Werkzeug.
+
+## E-039: Endlose Geschichte aus Bausteinen, Quests aus der ID berechnet
+- Datum: 2026-12-20
+- Status: angenommen
+- Kontext: Der Entwickler wünscht, dass die Geschichte nie endet und man in der offenen Welt immer wieder auf
+  neue Orte mit neuen Aufgaben trifft – «nicht alles voll zufällig, aber es soll sich so anfühlen». Die
+  geschriebenen Kapitel (1–3, später bis 7) sind endlich; jede weitere Quest von Hand zu schreiben, reicht nie.
+- Entscheidung: Ein *Geschichtenweber* (`scripts/story/endless/story_weaver.gd`) setzt Quests aus handgeschriebenen
+  Bausteinen zusammen (`data/story/endless/`: Themen, Handlungen, Ortsarten, Namen). Nach dem letzten Kapitel
+  folgen endlos Geschichten zu je 3 Episoden; ab Kapitel 1 liegen immer 3 Entdeckungsorte in der Welt, die man
+  durch Hingehen entdeckt. Eine erfundene Quest ist durch ihre ID (`gen_ep_<startwert>_<nr>`,
+  `gen_ds_<startwert>_<nr>`) vollständig bestimmt: fester Zufall, Bausteine in fester Reihenfolge. Gespeichert
+  werden nur Zahlen (`StoryThread`). Orte werden aus den Geländedaten platziert (flach, baumfrei, nicht im Wasser,
+  nicht bei Häusern). Themen, Figuren und Handlungen werden wie aus einem gemischten Kartenstapel gezogen.
+- Alternativen: Texte mit einem Sprachmodell erzeugen (externer Dienst, Kosten, Inhalte für 12-Jährige schwer
+  prüfbar, Server müsste Texte speichern und verteilen); erfundene Quests als Ganzes im Spielstand speichern
+  (Spielstand wächst endlos, Mitspieler bräuchten eigene Übertragung); feste Ankerpunkte für Orte von Hand
+  setzen (weniger Überraschung, viel Handarbeit).
+- Folgen: Mehrspieler ohne neue RPCs (Mitspieler rechnen selbst), Spielstand bleibt klein. Erfundene Quests
+  stehen nicht in `completed` und zählen keine `quest:<id>`-Statistik. Grammatik: Fundstücke und Ortsnamen
+  beginnen mit «die»/«das», Dativformen kommen vom Weber; ein Test prüft die Texte. Ändern sich Bausteine,
+  kann eine laufende Episode nach einem Update anders aussehen (Fortschritt bleibt). Tests, die einzelne
+  Quests prüfen, schalten die endlose Geschichte mit `Server.endless.enabled = false` aus.

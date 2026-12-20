@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryThemeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/story_theme_data.gd" id="1_theme"]
+
+[resource]
+script = ExtResource("1_theme")
+id = "geheimschrift"
+title_patterns = Array[String](["Die Botschaft in Geheimschrift", "Wer schreibt hier Rätsel?"])
+keepsakes = Array[String](["die Nachricht in Geheimschrift", "die Postkarte ohne Absender"])
+intro_patterns = Array[String](["{giver} gibt dir {fund}: «Lauter Striche und Punkte. Ist das nicht so ein Pfadi-Code?»", "«Die lag heute im Briefkasten», sagt {giver} und reicht dir {fund}. «Kein Absender, nur ein gezeichneter Falke.»"])
+teaser_patterns = Array[String](["Der nächste Teil der Botschaft ist woanders versteckt – die Spur führt weiter.", "Die Schrift wird klarer. Noch ein Hinweis, dann lässt sich alles entziffern."])
+finale_patterns = Array[String](["Die Botschaft ist entschlüsselt: eine Einladung zu einem Lagerfeuer der Ehemaligen. Und du stehst auf der Gästeliste.", "Hinter der Geheimschrift steckte {wanderer} – ein Spiel für alle, die gerne Rätsel lösen. Du hast gewonnen."])
+reward_skills = Array[String](["kreativitaet", "orientierung"])

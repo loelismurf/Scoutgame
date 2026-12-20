@@ -6,7 +6,7 @@
 # Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
 # Mit -- --grafik=ultra (oder hoch, sehr_niedrig …) gilt dieses Grafikprofil; die echten Einstellungen
 # bleiben unberührt (eigene Datei user://tour/settings.cfg).
-# Mit -- --nur=abteilungen (oder bauen, koop, gelaende) nur diesen Teil (schneller beim Prüfen einzelner Fenster).
+# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, geschichte) nur diesen Teil (schneller beim Prüfen einzelner Fenster).
 extends Node
 
 const MAIN_SCENE: PackedScene = preload("res://scenes/main/main.tscn")
@@ -56,6 +56,10 @@ func _run() -> void:
 		return
 	if _only == "bauen":
 		await _tour_projects(state)
+		get_tree().quit()
+		return
+	if _only == "geschichte":
+		await _tour_endless(state)
 		get_tree().quit()
 		return
 	if _only == "koop":
@@ -337,6 +341,48 @@ func _tour_guilds(state: PlayerState) -> void:
 	_hud.close_panel()
 	await _view(Vector3(-46, 0, 52), Vector3(-0.5, 0, -1), "39_abteilungswiese")
 	Server.departments.request_leave(Server.LOCAL_PLAYER_ID)
+
+
+# Endlose Geschichte (E-039): alle Hauptaufgaben erledigt → eine Episode und drei Entdeckungsorte.
+# Jeder Ort einmal von nahem und einmal von weitem (Wimpel).
+func _tour_endless(state: PlayerState) -> void:
+	var all_main: Array[String] = []
+	for chapter: StoryChapterData in GameData.get_story_chapters():
+		all_main.append_array(chapter.quest_ids)
+	state.quest_log.load_from_dict({"completed": all_main})
+	Server.start_story(Server.LOCAL_PLAYER_ID)
+	_hud.close_panel()
+	await _frames(10)
+	await _map_shot("e_karte_geruechte")  # Orte noch unentdeckt: Wimpel mit «?»
+	var sites: StorySites = _node("StorySites") as StorySites
+	var index: int = 0
+	for site: Node in sites.get_children():
+		if not site is Node3D:
+			continue
+		var center: Vector3 = (site as Node3D).global_position
+		index += 1
+		await _view(center + Vector3(6, 0, 6), Vector3(-1, 0, -1), "e%d_ort_nah" % index)
+		await _view(center + Vector3(40, 0, 40), Vector3(-1, 0, -1), "e%d_ort_weit" % index)
+	# Karte und Tagebuch: einen Ort entdecken und eine erlebte Geschichte eintragen (nur fürs Bild).
+	var thread: StoryThread = state.story_thread
+	Server.endless.on_location_reached(Server.LOCAL_PLAYER_ID,
+		StoryWeaver.discovery_id(thread.seed_value, thread.open_discoveries[0]))
+	thread.chronicle.append(GameData.story_weaver.story_title_of(StoryWeaver.episode_id(thread.seed_value, 0)))
+	Server.count_stat(Server.LOCAL_PLAYER_ID, "stories_completed")
+	Server.quests_changed.emit(Server.LOCAL_PLAYER_ID)
+	await _map_shot("e_karte_entdeckt")
+	_hud.open_panel(_main.get_node("HUD/Root/Menus/JournalPanel"))
+	await _save("e_tagebuch")
+	_hud.close_panel()
+
+
+func _map_shot(file_name: String) -> void:
+	var map_panel: MapPanel = _main.get_node("HUD/Root/Menus/MapPanel")
+	_hud.open_panel(map_panel)
+	while not map_panel.is_ready():
+		await _frames(5)
+	await _save(file_name)
+	_hud.close_panel()
 
 
 # Nur Landschaft: Boden, Wege, Hänge und Berge (zum Vergleichen von Boden-Material und Gelände).

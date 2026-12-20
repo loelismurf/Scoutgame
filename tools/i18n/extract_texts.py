@@ -22,7 +22,11 @@ TEXT_FIELDS = ["display_name", "description", "greeting", "title", "offer_text",
                "summary", "text", "message", "prompt_text", "label_text", "closed_text", "placeholder_text",
                "tooltip_text", "level_names", "rank_titles", "unlock_texts", "step_texts", "point_labels",
                "weekday_names", "slot_names", "name_hint", "shapes", "patterns", "focuses",
-               "description_snippets"]
+               "description_snippets",
+               # Endlose Geschichte (data/story/endless/)
+               "title_patterns", "keepsakes", "intro_patterns", "teaser_patterns", "finale_patterns",
+               "offer_patterns", "completion_patterns", "description_patterns", "label_patterns",
+               "wanderer_names", "wanderer_greetings", "reference_phrase"]
 # Muster im Code, deren Text angezeigt wird
 CODE_PATTERNS = [
     r'\btr\(\s*"((?:[^"\\]|\\.)*)"',

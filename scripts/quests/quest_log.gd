@@ -90,7 +90,9 @@ func handle_event(event: QuestEvent, inventory: Inventory) -> Array[String]:
 			anything_changed = true
 	for quest_id: String in finished:
 		_active.erase(quest_id)
-		if not GameData.get_quest(quest_id).repeatable and quest_id not in _completed:
+		var quest: QuestData = GameData.get_quest(quest_id)
+		# Erfundene Quests merkt sich der Faden der Geschichte (StoryThread) – sonst würde die Liste endlos.
+		if not quest.repeatable and not quest.generated and quest_id not in _completed:
 			_completed.append(quest_id)
 	if anything_changed or not finished.is_empty():
 		changed.emit()

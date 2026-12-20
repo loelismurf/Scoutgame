@@ -167,6 +167,10 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
 - [ ] Abteilungen komplett: alle Rollen, Kleingruppen, Kalender, Abstimmungen (2 Wo.)
 - [ ] Neue Gebiete: Spiegelsee, Alp Sonnenegg, Schlucht mit Hängebrücke (4 Wo.)
 - [ ] Story-Kapitel 4–5, NPC-Leitungsmission (2 Wo.)
+- [x] Endlose Geschichte (Wunsch Entwickler): Geschichtenweber erfindet nach dem letzten Kapitel endlos
+  Geschichten in 3 Episoden, ab Kapitel 1 immer 3 Entdeckungsorte mit Wimpel in der Welt und auf der Karte,
+  erlebte Geschichten im Tagebuch (E-039,
+  [Endlose Geschichte](documentation/gameplay/endlose-geschichte.md))
 - [ ] Freizeit & Charakter: Angeln, Bogenschiessen, Fotomodus, Schwimmen/Kanu, Charakter-Editor (2 Wo.)
 - [ ] Qualität & Alpha-Start: Performance, Barrierefreiheit, Feedback-Formular, 20–40 Testpersonen (2 Wo.)
 - [ ] Meilenstein M7, Tag `v0.3-alpha`
@@ -214,3 +218,5 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
 | 2026-12-20 | Fehlerbehebung Job «Wegpflege»: [E] bei Ästen gab keine Rückmeldung. Arbeitsstellen melden jetzt «Erledigt: …» oder warum nichts passiert (Reihenfolge, schon erledigt, Aufgabe fehlt, «Werkzeug benötigt: …»); neues optionales Feld `required_tool` im Ziel «interact» | GUT 227/227 |
 | 2026-12-20 | Neuer Gegenstand Säge (Werkzeug, 15 Batzen im Dorfladen Imhof); Job «Wegpflege» verlangt sie für alle vier Asthaufen | GUT 227/227 (Streaming-Test einzeln geprüft) |
 | 2026-12-20 | Grafik: Boden mit CC0-Texturen (ambientCG), 8 Bodenschichten, weiche Normalen, Boden-Shader, Wege gehen weich in den Boden über (E-038); Bildertour `--nur=gelaende` | GUT 231/231 (nach Merge mit main), Rauchtest bestanden, Bildertour Hoch und Sehr niedrig geprüft |
+| 2026-12-20 | Endlose Geschichte (E-039): Geschichtenweber (Quests aus der ID, Kartenstapel für Themen/Figuren/Handlungen, Dativformen), 6 Themen, 14 Handlungsbausteine, 6 Ortsarten mit Wimpel, Entdecken durch Hingehen, Ersatzort nach dem Erledigen, Faden im Spielstand; Bildertour `--nur=geschichte` | GUT 248/248, Rauchtest bestanden, Netzwerk-Probe mit `--no-ecamp` wie vor der Änderung |
+| 2026-12-20 | Endlose Geschichte sichtbar: Wimpel auf der Karte (M, «?» vor dem Entdecken, Name danach, Schalter `show_story_sites`), «Erlebte Geschichten» im Tagebuch (J); Orte höchstens 370 m vom Pfadiheim, damit alle auf der Karte liegen | GUT 248/248, Rauchtest bestanden, Bildertour `--nur=geschichte` geprüft |

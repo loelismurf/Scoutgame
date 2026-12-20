@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="StoryPlotData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/story_plot_data.gd" id="1_plot"]
+[ext_resource type="Script" path="res://scripts/data_types/story_plot_step.gd" id="2_step"]
+[ext_resource type="Script" path="res://scripts/data_types/item_data.gd" id="9_item_data"]
+
+[sub_resource type="Resource" id="Step_0"]
+script = ExtResource("2_step")
+kind = "go_to_site"
+description_patterns = Array[String](["Geh {zum_ort}, {richtung}"])
+
+[sub_resource type="Resource" id="Step_1"]
+script = ExtResource("2_step")
+kind = "interact_site"
+description_patterns = Array[String](["Öffne, was dort verborgen liegt"])
+
+[sub_resource type="Resource" id="Step_2"]
+script = ExtResource("2_step")
+kind = "talk_wanderer"
+description_patterns = Array[String](["Zeig {wanderer}, was du gefunden hast"])
+
+[sub_resource type="Resource" id="Step_3"]
+script = ExtResource("2_step")
+kind = "talk_giver"
+description_patterns = Array[String](["Bring {giver} die gute Nachricht"])
+
+[resource]
+script = ExtResource("1_plot")
+id = "aufloesung"
+roles = Array[String](["finale"])
+title_patterns = Array[String](["Des Rätsels Lösung", "Am Ziel"])
+offer_patterns = Array[String](["Alle Hinweise zeigen {zum_ort}, {richtung}. Dort muss sich das Rätsel um {fund} lösen."])
+completion_patterns = Array[String](["Geschafft! {giver} kann kaum glauben, was du herausgefunden hast."])
+steps = Array[ExtResource("2_step")]([SubResource("Step_0"), SubResource("Step_1"), SubResource("Step_2"), SubResource("Step_3")])
+site_kinds = Array[String]([])
+reward_skills = Array[String]([])
