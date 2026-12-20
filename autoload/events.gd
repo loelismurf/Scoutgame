@@ -28,6 +28,10 @@ signal crafting_requested(station_id: String, station_name: String)
 @warning_ignore("unused_signal")
 signal knots_requested
 
+## Eine Lagerplanungs-Tafel wurde benutzt – das Lagerfenster soll sich öffnen.
+@warning_ignore("unused_signal")
+signal camp_requested
+
 ## Die Bauvorschau wurde gestartet (true) oder beendet (false). Die Kamera rückt dann über die Schulter.
 @warning_ignore("unused_signal")
 signal build_mode_changed(is_active: bool)

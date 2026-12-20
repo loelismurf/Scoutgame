@@ -65,6 +65,7 @@ func get_state() -> PlayerState:
 		_mirror.progression.changed.connect(progression_changed.emit)
 		_mirror.needs.changed.connect(needs_changed.emit)
 		_mirror.deed_board.changed.connect(needs_changed.emit)
+		_mirror.camp.changed.connect(needs_changed.emit)
 	return _mirror
 
 
@@ -142,6 +143,11 @@ func use_door(door: InstanceDoor) -> void:
 ## Knoten geknüpft: die geführte Reihenfolge an den Server.
 func tie_knot(knot_id: String, sequence: PackedInt32Array) -> void:
 	_simple_action(&"knot", [knot_id, sequence])
+
+
+## Lager planen und starten (Lagerplanungs-Tafel): action = select, block, suggest, start, cancel.
+func camp(action: String, args: Array = []) -> void:
+	_simple_action(&"camp", [action, args])
 
 
 ## Pfadinamen in der Taufe wählen.
@@ -249,6 +255,25 @@ func handle_action(peer_id: int, action: StringName, args: Array, reported_posit
 
 
 # Führt eine kleinere Anfrage aus. Falsche Werte (Typ, Anzahl) → abgelehnt.
+# Lager-Anfragen prüfen (Typen) und an Server.camps weitergeben.
+func _run_camp_action(player_id: int, action: String, args: Array) -> RequestResult:
+	var refused := RequestResult.failure("Ungültige Anfrage.")
+	match action:
+		"select":
+			if args.size() == 1 and args[0] is String:
+				return Server.camps.request_select(player_id, args[0])
+		"block":
+			if args.size() == 3 and args[0] is String and args[1] is int and args[2] is int:
+				return Server.camps.request_set_block(player_id, args[0], args[1], args[2])
+		"suggest":
+			return Server.camps.request_suggest(player_id)
+		"start":
+			return Server.camps.request_start(player_id)
+		"cancel":
+			return Server.camps.request_cancel(player_id)
+	return refused
+
+
 func _run_action(player_id: int, action: StringName, args: Array) -> RequestResult:
 	var refused := RequestResult.failure("Ungültige Anfrage.")
 	match action:
@@ -276,6 +301,10 @@ func _run_action(player_id: int, action: StringName, args: Array) -> RequestResu
 					or (args[1] as PackedInt32Array).size() > 32:
 				return refused
 			return Server.request_tie_knot(player_id, args[0], args[1])
+		&"camp":
+			if args.size() != 2 or not args[0] is String or not args[1] is Array:
+				return refused
+			return _run_camp_action(player_id, args[0], args[1])
 		&"pfadiname":
 			if args.size() != 1 or not args[0] is String:
 				return refused

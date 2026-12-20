@@ -29,7 +29,8 @@ Details: [Welt und Zonen](documentation/architecture/welt-und-zonen.md) ·
 [Sammeln, Quests, Crafting, Bauen](documentation/gameplay/sammeln-quests-crafting-bauen.md) ·
 [Alltagssysteme](documentation/gameplay/alltagssysteme.md),
 [Hauptgeschichte](documentation/gameplay/hauptgeschichte.md),
-[Minispiele](documentation/gameplay/minispiele.md).
+[Minispiele](documentation/gameplay/minispiele.md),
+[Lager](documentation/gameplay/lager.md).
 
 ## Wo finde ich was?
 

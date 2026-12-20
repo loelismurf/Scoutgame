@@ -27,6 +27,10 @@
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_waymark.tscn" id="40_waymark"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_ladder.tscn" id="41_ladder"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/knot_table.tscn" id="42_knot_table"]
+[ext_resource type="PackedScene" path="res://scenes/camp/camp_board.tscn" id="43_camp_board"]
+[ext_resource type="PackedScene" path="res://scenes/camp/camp_site.tscn" id="44_camp_site"]
+[ext_resource type="Resource" path="res://data/npcs/npc_luca.tres" id="45_luca"]
+[ext_resource type="Resource" path="res://data/npcs/npc_ayla.tres" id="46_ayla"]
 [ext_resource type="Resource" path="res://data/npcs/npc_imhof.tres" id="24_imhof"]
 [ext_resource type="Resource" path="res://data/npcs/npc_gisler.tres" id="25_gisler"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/deed_board.tscn" id="26_board"]
@@ -306,6 +310,23 @@ prompt_text = "Wegzeichen ansehen"
 
 [node name="KnotTableHeim" parent="Interactables" instance=ExtResource("42_knot_table") groups=["snap_to_ground"]]
 position = Vector3(-8.5, 0, -19)
+
+[node name="CampBoardHeim" parent="Interactables" instance=ExtResource("43_camp_board") groups=["snap_to_ground"]]
+position = Vector3(13, 0, -15.5)
+rotation_degrees = Vector3(0, -30, 0)
+
+[node name="Luca" parent="Interactables" instance=ExtResource("10_npc") groups=["snap_to_ground"]]
+position = Vector3(5, 0, 12)
+rotation_degrees = Vector3(0, 90, 0)
+data = ExtResource("45_luca")
+
+[node name="Ayla" parent="Interactables" instance=ExtResource("10_npc") groups=["snap_to_ground"]]
+position = Vector3(27, 0, 9)
+rotation_degrees = Vector3(0, -90, 0)
+data = ExtResource("46_ayla")
+
+[node name="CampSite" parent="." instance=ExtResource("44_camp_site") groups=["snap_to_ground"]]
+position = Vector3(16, 0, 12)
 
 [node name="Buildings" type="Node3D" parent="." groups=["building_container"]]
 

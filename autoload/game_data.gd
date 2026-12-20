@@ -20,6 +20,10 @@ const SHOPS_DIR: String = "res://data/shops/"
 const JOBS_DIR: String = "res://data/jobs/"
 const STORY_DIR: String = "res://data/story/"
 const KNOTS_DIR: String = "res://data/knots/"
+const CAMP_TEMPLATES_DIR: String = "res://data/camps/templates/"
+const CAMP_TYPES_DIR: String = "res://data/camps/activity_types/"
+const CAMP_MAPPING_PATH: String = "res://data/camps/category_mapping.tres"
+const CAMP_RULES_PATH: String = "res://data/camps/camp_rules.tres"
 const MAP_PATH: String = "res://data/map/tannental_map.tres"
 const PFADINAMEN_PATH: String = "res://data/story/pfadinamen.tres"
 const RULES_PATH: String = "res://data/balancing/rules.tres"
@@ -32,6 +36,7 @@ var progression: ProgressionConfig
 var good_deeds: GoodDeedConfig
 var pfadinamen: PfadinameList
 var map: MapData
+var camp_rules: CampRules
 
 # Je ein Wörterbuch ID → Ressource.
 var _items: Dictionary = {}
@@ -48,6 +53,8 @@ var _shops: Dictionary = {}
 var _jobs: Dictionary = {}
 var _chapters: Array[StoryChapterData] = []
 var _knots: Dictionary = {}
+var _camp_types: Dictionary = {}
+var _camp_templates: Dictionary = {}
 
 
 func _ready() -> void:
@@ -61,6 +68,7 @@ func reload() -> void:
 	good_deeds = load(GOOD_DEEDS_PATH) as GoodDeedConfig
 	pfadinamen = load(PFADINAMEN_PATH) as PfadinameList
 	map = load(MAP_PATH) as MapData
+	camp_rules = load(CAMP_RULES_PATH) as CampRules
 	_items = _load_by_id(ITEMS_DIR)
 	_recipes = _load_by_id(RECIPES_DIR)
 	_buildings = _load_by_id(BUILDINGS_DIR)
@@ -74,6 +82,7 @@ func reload() -> void:
 	_shops = _load_by_id(SHOPS_DIR)
 	_jobs = _load_by_id(JOBS_DIR)
 	_knots = _load_by_id(KNOTS_DIR)
+	_load_camps()
 	_chapters.clear()
 	for path: String in list_resource_files(STORY_DIR):
 		var chapter := load(path) as StoryChapterData
@@ -141,6 +150,50 @@ func get_chapter_of_quest(quest_id: String) -> StoryChapterData:
 		if quest_id in chapter.quest_ids:
 			return chapter
 	return null
+
+
+func get_camp_template(id: String) -> CampTemplate:
+	return _camp_templates.get(id) as CampTemplate
+
+
+func get_all_camp_templates() -> Array:
+	return _camp_templates.values()
+
+
+func get_camp_activity_type(id: String) -> CampActivityType:
+	return _camp_types.get(id) as CampActivityType
+
+
+# Lagervorlagen (JSON, eCamp-Format) lesen und aus jeder Aktivität eine Mission (Quest der Kategorie
+# «camp») machen. Die Missionen stehen damit wie alle Quests in GameData und im Spielstand.
+func _load_camps() -> void:
+	_camp_types = _load_by_id(CAMP_TYPES_DIR)
+	_camp_templates.clear()
+	var mapping := load(CAMP_MAPPING_PATH) as CampCategoryMapping
+	for file_name: String in DirAccess.get_files_at(CAMP_TEMPLATES_DIR):
+		if not file_name.ends_with(".json"):
+			continue
+		var template: CampTemplate = CampTemplate.load_from_file(CAMP_TEMPLATES_DIR + file_name, mapping)
+		if template == null:
+			continue
+		_camp_templates[template.id] = template
+		for activity: Dictionary in template.activities:
+			var type: CampActivityType = get_camp_activity_type(activity["activity_type"])
+			if type == null:
+				push_error("GameData: Aktivitätstyp «%s» fehlt (%s)." % [activity["activity_type"], file_name])
+				continue
+			var mission := QuestData.new()
+			mission.id = template.mission_id(activity["id"])
+			mission.title = activity["title"]
+			mission.description = "%s · %s" % [template.title, template.categories.get(activity["category"], "")]
+			mission.category = "camp"
+			mission.offer_text = type.description
+			mission.completion_text = "Programmpunkt geschafft!"
+			mission.objectives = type.objectives
+			mission.repeatable = true
+			mission.reward_xp = type.reward_xp
+			mission.reward_skills = type.reward_skills
+			_quests[mission.id] = mission
 
 
 func get_knot(id: String) -> KnotData:

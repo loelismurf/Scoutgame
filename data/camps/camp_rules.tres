@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CampRules" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/camp_rules.gd" id="1_rules"]
+
+[resource]
+script = ExtResource("1_rules")
+slot_names = Array[String](["Morgen", "Nachmittag", "Abend"])
+slot_hours = Array[float]([9.0, 14.0, 19.0])
+min_blocks = 3
+min_days_used = 2
+consumed_categories = Array[String](["food"])
+completion_xp = 150
+completion_batzen = 30
+completion_skills = Array[String](["team", "organisation"])
+teardown_quest = "camp_abbau"
+npc_participants = Array[String](["Luca", "Ayla", "Eule"])

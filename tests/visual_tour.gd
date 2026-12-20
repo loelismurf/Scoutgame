@@ -183,6 +183,19 @@ func _run() -> void:
 	await _save("34_karte")
 	_hud.close_panel()
 
+	# Lager-Durchstich (Block C): Planung an der Tafel, Zelte auf der Lagerwiese.
+	await _teleport(_node("Interactables/CampBoardHeim").global_position + Vector3(0.6, 0.1, 1.2))
+	Server.camps.request_select(Server.LOCAL_PLAYER_ID, "wochenendlager_falkennest")
+	Server.camps.request_suggest(Server.LOCAL_PLAYER_ID)
+	state.inventory.add("brot", 1)
+	state.inventory.add("seil", 2)
+	Events.camp_requested.emit()
+	await _save("35_lagerplanung")
+	_hud.close_panel()
+	state.camp.set_phase(CampState.RUNNING)
+	await _view(Vector3(16, 0, 2), Vector3(0, 0, 1), "36_lager_wiese")
+	state.camp.cancel()
+
 	print("Bilder gespeichert in: ", ProjectSettings.globalize_path(_out_dir))
 	get_tree().quit()
 

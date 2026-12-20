@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="CampActivityType" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/camp_activity_type.gd" id="1_type"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/build_objective.gd" id="3_build_objective"]
+[ext_resource type="Resource" path="res://data/buildings/sitzbank.tres" id="4_sitzbank"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="5_talk_objective"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("3_build_objective")
+description = "Bau eine Sitzbank in der Bauzone"
+building = ExtResource("4_sitzbank")
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("5_talk_objective")
+description = "Zeig Luca die Bank"
+npc_id = "npc_luca"
+
+[resource]
+script = ExtResource("1_type")
+id = "lagerbau"
+display_name = "Lagerbau"
+description = "Der Lagerplatz braucht eine Sitzbank am Feuer. Bau sie in der Bauzone auf der Lagerwiese."
+objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+reward_xp = 70
+reward_skills = Array[String](["baukunst", "handwerk"])

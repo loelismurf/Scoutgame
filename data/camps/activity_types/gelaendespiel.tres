@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="CampActivityType" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/camp_activity_type.gd" id="1_type"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/go_to_objective.gd" id="3_go_to_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="4_interact_objective"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("3_go_to_objective")
+description = "Finde den Posten am Waldrand (Karte!)"
+location_id = "camp_posten_wald"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("4_interact_objective")
+description = "Hol das Zeichen beim Posten"
+interaction_id = "camp_posten"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("4_interact_objective")
+description = "Bring es zur Lagerfahne"
+interaction_id = "camp_fahne"
+
+[resource]
+script = ExtResource("1_type")
+id = "gelaendespiel"
+display_name = "Geländespiel"
+description = "Im Wald ist ein Posten versteckt. Finde ihn und bring die Fahne zurück ins Lager!"
+objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
+reward_xp = 60
+reward_skills = Array[String](["orientierung", "team"])

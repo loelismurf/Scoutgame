@@ -48,7 +48,7 @@ func test_quests_follow_design_rules() -> void:
 func test_quest_references_exist() -> void:
 	for quest: QuestData in GameData.get_all_quests():
 		# Gute Taten hängen am Brett, Hauptaufgaben beginnen von selbst – beide ohne Auftraggeber.
-		if quest.category != "daily" and not quest.auto_start:
+		if quest.category not in ["daily", "camp"] and not quest.auto_start:  # Lager: vom Lagerprogramm
 			assert_not_null(GameData.get_npc(quest.giver_npc_id), "%s: Auftraggeber existiert" % quest.id)
 		for required_id: String in quest.required_quests:
 			assert_not_null(GameData.get_quest(required_id), "%s: Vorbedingung %s existiert" % [quest.id, required_id])

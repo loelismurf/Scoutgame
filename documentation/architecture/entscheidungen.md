@@ -306,3 +306,18 @@ Vorlage für neue Einträge:
 - Folgen: Instanzen nutzen dieselbe Anfrage-Technik wie die Welt (Knotenpfade). Andere Spieler sind in
   der Instanz unsichtbar weit weg. Für Spielgruppen (Block D) kann ein Platz von mehreren geteilt werden.
 
+## E-026: Lager-Durchstich mit eCamp-JSON, Programmblöcke als Missionen
+- Datum: 2026-12-20
+- Status: angenommen
+- Kontext: Konzept 10.8 verlangt ein vollständiges Lager vor der eCamp-Anbindung; das Datenformat soll schon
+  der späteren eCamp-Zuordnung entsprechen.
+- Entscheidung: Lagervorlagen sind JSON-Dateien mit den Feldern eines eCamp-Exports
+  (`periods`, `categories`, `activities`, `scheduleEntries`, `materialItems.gameItemId`). Beim Laden wird
+  jede Aktivität über ihren Aktivitätstyp zu einer Quest der Kategorie «camp». Der Lagerzustand (Planung,
+  laufender Block, Chronik) gehört zum Spielerzustand und ist server-autoritativ. Das Lager zählt in
+  Blöcken, nicht in Echtzeit. Der Lagerplatz ist pro Spieler sichtbar (wie die Story-Instanz).
+- Alternativen: eigenes Missionssystem neben den Quests (doppelte Logik für Tagebuch, Ziele, Markierungen);
+  Lager in Echtzeit (bestraft Abwesenheit, widerspricht den Designregeln).
+- Folgen: In Block E liefert der eCamp-Adapter dieselbe Struktur. Lager von Spielerabteilungen (Block D)
+  brauchen einen gemeinsamen Lagerzustand pro Abteilung statt pro Spieler.
+

@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="3_interact_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="4_talk_objective"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("3_interact_objective")
+description = "Bau die Zelte ab"
+interaction_id = "camp_zelte"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("3_interact_objective")
+description = "Räum den Lagerplatz auf"
+interaction_id = "camp_aufraeumen"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("4_talk_objective")
+description = "Verabschiede dich von Luca"
+npc_id = "npc_luca"
+
+[resource]
+script = ExtResource("1_quest")
+id = "camp_abbau"
+title = "Lager abbauen"
+description = "Zum Schluss gehört der Platz wieder der Natur."
+category = "camp"
+giver_npc_id = ""
+offer_text = "Zelte abbauen, Platz aufräumen – so, dass man nicht merkt, dass hier ein Lager war."
+completion_text = "Sauber! Die Wiese sieht aus, als wäre nie jemand da gewesen."
+objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
+required_quests = Array[String]([])
+auto_start = false
+repeatable = true
+reward_xp = 40
+reward_skills = Array[String](["natur", "team"])
+reward_batzen = 0

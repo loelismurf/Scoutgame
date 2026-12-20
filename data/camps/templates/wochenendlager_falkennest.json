@@ -1,0 +1,125 @@
+{
+  "id": "wochenendlager_falkennest",
+  "title": "Wochenendlager Falkennest",
+  "motto": "Die verschollene Expedition",
+  "location": "Lagerwiese Birkenried",
+  "periods": [
+    {
+      "description": "Wochenende",
+      "days": 2
+    }
+  ],
+  "categories": [
+    {
+      "short": "LS",
+      "name": "Lagersport"
+    },
+    {
+      "short": "LA",
+      "name": "Lageraktivität"
+    },
+    {
+      "short": "LP",
+      "name": "Lagerprogramm"
+    },
+    {
+      "short": "ES",
+      "name": "Essen"
+    }
+  ],
+  "activities": [
+    {
+      "id": "zmittag",
+      "title": "Zmittag über dem Feuer",
+      "category": "ES"
+    },
+    {
+      "id": "gelaendespiel",
+      "title": "Geländespiel: Die Spur der Expedition",
+      "category": "LA",
+      "activityType": "gelaendespiel"
+    },
+    {
+      "id": "lagerbau",
+      "title": "Lagerbau: Sitzbank am Feuer",
+      "category": "LP"
+    },
+    {
+      "id": "knotenkurs",
+      "title": "Knotenkurs mit Luca",
+      "category": "LS"
+    },
+    {
+      "id": "nachtwanderung",
+      "title": "Nachtwanderung zum Falkenhügel",
+      "category": "LA",
+      "activityType": "nachtwanderung"
+    }
+  ],
+  "scheduleEntries": [
+    {
+      "activity": "zmittag",
+      "day": 1,
+      "slot": 1
+    },
+    {
+      "activity": "gelaendespiel",
+      "day": 1,
+      "slot": 2
+    },
+    {
+      "activity": "knotenkurs",
+      "day": 2,
+      "slot": 0
+    },
+    {
+      "activity": "nachtwanderung",
+      "day": 2,
+      "slot": 2
+    }
+  ],
+  "materialItems": [
+    {
+      "activity": "zmittag",
+      "article": "Brot",
+      "quantity": 2,
+      "gameItemId": "brot"
+    },
+    {
+      "activity": "zmittag",
+      "article": "Äpfel",
+      "quantity": 2,
+      "gameItemId": "apfel"
+    },
+    {
+      "activity": "gelaendespiel",
+      "article": "Seil für den Posten",
+      "quantity": 1,
+      "gameItemId": "seil"
+    },
+    {
+      "activity": "lagerbau",
+      "article": "Holz",
+      "quantity": 6,
+      "gameItemId": "holz"
+    },
+    {
+      "activity": "lagerbau",
+      "article": "Bretter",
+      "quantity": 2,
+      "gameItemId": "bretter"
+    },
+    {
+      "activity": "knotenkurs",
+      "article": "Übungsseil",
+      "quantity": 1,
+      "gameItemId": "seil"
+    },
+    {
+      "activity": "nachtwanderung",
+      "article": "Fackel",
+      "quantity": 1,
+      "gameItemId": "fackel"
+    }
+  ]
+}

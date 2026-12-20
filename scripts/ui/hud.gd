@@ -38,6 +38,7 @@ var _interact_key_name: String = ""
 var _open_panel: MenuPanel = null
 var _knot_panel: KnotPanel
 var _map_panel: MapPanel
+var _camp_panel: CampPanel
 
 
 func _ready() -> void:
@@ -107,9 +108,13 @@ func _add_minigame_panels() -> void:
 	_map_panel = MapPanel.new()
 	_map_panel.name = "MapPanel"
 	menus.add_child(_map_panel)
-	for panel: MenuPanel in [_knot_panel, _map_panel]:
+	_camp_panel = CampPanel.new()
+	_camp_panel.name = "CampPanel"
+	menus.add_child(_camp_panel)
+	for panel: MenuPanel in [_knot_panel, _map_panel, _camp_panel]:
 		panel.close_requested.connect(close_panel)
 	Events.knots_requested.connect(open_panel.bind(_knot_panel))
+	Events.camp_requested.connect(open_panel.bind(_camp_panel))
 	var compass := CompassStrip.new()
 	compass.name = "CompassStrip"
 	compass.set_anchors_preset(Control.PRESET_CENTER_TOP)

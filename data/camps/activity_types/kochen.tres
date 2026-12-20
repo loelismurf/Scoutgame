@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="CampActivityType" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/camp_activity_type.gd" id="1_type"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="3_interact_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="4_talk_objective"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("3_interact_objective")
+description = "Koch an der Kochstelle"
+interaction_id = "camp_kochstelle"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("4_talk_objective")
+description = "Ruf Ayla zum Essen"
+npc_id = "npc_ayla"
+
+[resource]
+script = ExtResource("1_type")
+id = "kochen"
+display_name = "Kochen"
+description = "Zmittag für alle! An der Kochstelle wird gekocht – Ayla hilft."
+objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+reward_xp = 50
+reward_skills = Array[String](["kochen", "team"])

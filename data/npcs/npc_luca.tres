@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="NpcData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/npc_data.gd" id="1_npc_data"]
+
+[resource]
+script = ExtResource("1_npc_data")
+id = "npc_luca"
+display_name = "Luca"
+greeting = "Hoi! Ich bin Luca von der Abteilung Falkennest. Wenn du solo unterwegs bist: Du gehörst trotzdem zu uns!"
+body_swatch = &"stoff_gruen"

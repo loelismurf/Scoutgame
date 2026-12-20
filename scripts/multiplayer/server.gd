@@ -40,6 +40,8 @@ signal player_message(player_id: int, title: String, text: String)
 var _states: Dictionary = {}
 # player_id → Spielerfigur in der Welt (für Entfernungsprüfungen)
 var _player_nodes: Dictionary = {}
+## Lager (Lager-Durchstich): scripts/camp/camp_service.gd
+var camps: CampService = CampService.new(self)
 
 
 # --------------------------------------------------------------------------------------------
@@ -56,6 +58,7 @@ func register_player(player_id: int, player_node: Node3D) -> void:
 	state.progression.changed.connect(func() -> void: progression_changed.emit(player_id))
 	state.needs.changed.connect(func() -> void: needs_changed.emit(player_id))
 	state.deed_board.changed.connect(func() -> void: needs_changed.emit(player_id))
+	state.camp.changed.connect(func() -> void: needs_changed.emit(player_id))  # Lager gehört zum Alltag
 	_states[player_id] = state
 	start_story(player_id)
 
@@ -104,6 +107,7 @@ func restore_player(player_id: int, account_id: String, data: Dictionary) -> voi
 	if not data.is_empty():
 		state.load_from_dict(data)
 	start_story(player_id)
+	camps.resume(player_id)
 
 
 ## Alle gebauten Objekte als speicherbare Daten.
@@ -708,6 +712,7 @@ func _process_quest_event(player_id: int, event: QuestEvent) -> Array[QuestData]
 		_notify(player_id, "Aufgabe erledigt: %s" % quest.title)
 		quest_completed.emit(player_id, quest)
 		_check_chapter(player_id, quest)
+		camps.on_quest_completed(player_id, quest)
 	# Belohnungen verändern den Rucksack – das kann Sammelziele anderer Quests erfüllen.
 	if not finished.is_empty():
 		start_story(player_id)

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="CampActivityType" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/camp_activity_type.gd" id="1_type"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/minigame_objective.gd" id="3_minigame_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="4_talk_objective"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("3_minigame_objective")
+description = "Knüpf zwei Knoten an der Knotentafel"
+minigame_id = "knot:*"
+amount = 2
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("4_talk_objective")
+description = "Zeig Luca deine Knoten"
+npc_id = "npc_luca"
+
+[resource]
+script = ExtResource("1_type")
+id = "knotenkurs"
+display_name = "Knotenkurs"
+description = "Luca will zwei Knoten von dir sehen – an der Knotentafel beim Heim."
+objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+reward_xp = 50
+reward_skills = Array[String](["handwerk"])

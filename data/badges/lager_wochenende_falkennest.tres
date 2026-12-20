@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BadgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/badge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "lager_wochenende_falkennest"
+display_name = "Die verschollene Expedition"
+description = "Lagerabzeichen: Wochenendlager Falkennest abgeschlossen."
+category = "lager"
+stat = "camp:wochenendlager_falkennest"
+amount = 1
+secret = false
+order = 21

@@ -3,7 +3,7 @@
 Arbeitsliste zum [Entwicklungsplan](documentation/konzept/09-entwicklungsplan.md). Nach jedem erledigten
 Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar, wo es weitergeht.
 
-**Nächster offener Punkt:** Block C → NPC-Abteilung Falkennest + Lager-Durchstich (7 Schritte aus 10.8) – Meilenstein M5.
+**Nächster offener Punkt:** Block C → Texte in Übersetzungsdateien (CSV).
 **Am Schluss gesammelt (macht der Entwickler):** Stil-Test M4 auf dem Referenz-PC (Schaukasten `tests/art/kit_showcase.tscn`),
 Test auf echtem schwachem PC ([Ablauf](documentation/spieltests/schwacher-pc.md)),
 Test mit 5 Personen ([Ablauf](documentation/spieltests/README.md)), danach Übergabe mit Tag `v0.1-prototyp`.
@@ -126,7 +126,7 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
     `SkyController` (Sonne/Mond, Himmel, Nebel, Regen, Blitze)
 - [x] Story-Kapitel 1–3 inkl. Story-Instanz, Eule, Pfadiname (2 Wo.) → [Hauptgeschichte](documentation/gameplay/hauptgeschichte.md), E-025
 - [x] Minispiele: Knoten (alle 8), Karte & Kompass (1 Wo.) → [Minispiele](documentation/gameplay/minispiele.md)
-- [ ] NPC-Abteilung Falkennest + Lager-Durchstich (7 Schritte aus 10.8) – Meilenstein M5 (2 Wo.)
+- [x] NPC-Abteilung Falkennest + Lager-Durchstich (7 Schritte aus 10.8) – Meilenstein M5 (2 Wo.) → [Lager](documentation/gameplay/lager.md), E-026, Prüfung `tests/integration/test_camp.gd`
 - [ ] Texte in Übersetzungsdateien (CSV) auslagern
 
 ### Block D – Gemeinschaft
@@ -183,3 +183,4 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
 | 2026-12-20 | Block C: Spielzeit (Tag/Nacht, Wochentage) und Wetter (6 Arten, Regen, Nebel, Gewitter) | GUT 147/147, Rauchtest 11/11, Bildertour mit Abend, Nacht, Regen, Nebel |
 | 2026-12-20 | Block C: Hauptgeschichte Kapitel 1–3 (11 Hauptaufgaben), Story-Instanz «verwildertes Falkennest», Tante Vreni, Pfadiname-Taufe, Wegzeichen | GUT 153/153, Rauchtest 11/11, Bildertour mit Instanz und Taufe |
 | 2026-12-20 | Block C: Knoten-Minispiel (8 Knoten, Knotentafel, Knotenkunde), Karte (M) aus dem Gelände, Kompass | GUT 160/160, Rauchtest 11/11, Bildertour mit Knotentafel, Kompass, Karte |
+| 2026-12-20 | Block C: NPC-Abteilung Falkennest (Luca, Ayla), Lager-Durchstich mit eCamp-JSON-Vorlage, Planer, Material, Missionen, Abbau, Chronik – M5 automatisch geprüft | GUT 169/169, Rauchtest 11/11, Bildertour mit Lagerplanung und Zelten |

@@ -1,0 +1,131 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="palette_mesh"]
+[ext_resource type="Script" path="res://scripts/camp/camp_site.gd" id="1_site"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_oven.tscn" id="2_oven"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_crate.tscn" id="3_crate"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_litter.tscn" id="4_litter"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_waymark.tscn" id="5_waymark"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_signpost.tscn" id="6_signpost"]
+[ext_resource type="Script" path="res://scripts/world/quest_location.gd" id="7_location"]
+
+[sub_resource type="PrismMesh" id="PrismMesh_tent"]
+size = Vector3(2.2, 1.5, 2.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_door"]
+size = Vector3(0.6, 0.85, 0.02)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pole"]
+top_radius = 0.05
+bottom_radius = 0.06
+height = 5.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_flag"]
+size = Vector3(1.1, 0.7, 0.02)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_area"]
+size = Vector3(10, 4, 10)
+
+[node name="CampSite" type="Node3D"]
+script = ExtResource("1_site")
+
+[node name="Tents" type="Node3D" parent="."]
+
+[node name="Tent0" type="Node3D" parent="Tents"]
+position = Vector3(-8, 0, 11)
+rotation_degrees = Vector3(0, 20, 0)
+
+[node name="Canvas" type="MeshInstance3D" parent="Tents/Tent0"]
+position = Vector3(0, 0.75, 0)
+mesh = SubResource("PrismMesh_tent")
+script = ExtResource("palette_mesh")
+swatch = &"zeltplane"
+
+[node name="Door" type="MeshInstance3D" parent="Tents/Tent0"]
+position = Vector3(0, 0.45, 1.06)
+mesh = SubResource("BoxMesh_door")
+script = ExtResource("palette_mesh")
+swatch = &"stoff_braun"
+
+[node name="Tent1" type="Node3D" parent="Tents"]
+position = Vector3(-2, 0, 12)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Canvas" type="MeshInstance3D" parent="Tents/Tent1"]
+position = Vector3(0, 0.75, 0)
+mesh = SubResource("PrismMesh_tent")
+script = ExtResource("palette_mesh")
+swatch = &"zeltplane"
+
+[node name="Door" type="MeshInstance3D" parent="Tents/Tent1"]
+position = Vector3(0, 0.45, 1.06)
+mesh = SubResource("BoxMesh_door")
+script = ExtResource("palette_mesh")
+swatch = &"stoff_braun"
+
+[node name="Tent2" type="Node3D" parent="Tents"]
+position = Vector3(4, 0, 11)
+rotation_degrees = Vector3(0, -15, 0)
+
+[node name="Canvas" type="MeshInstance3D" parent="Tents/Tent2"]
+position = Vector3(0, 0.75, 0)
+mesh = SubResource("PrismMesh_tent")
+script = ExtResource("palette_mesh")
+swatch = &"zeltplane"
+
+[node name="Door" type="MeshInstance3D" parent="Tents/Tent2"]
+position = Vector3(0, 0.45, 1.06)
+mesh = SubResource("BoxMesh_door")
+script = ExtResource("palette_mesh")
+swatch = &"stoff_braun"
+
+[node name="FlagPole" type="MeshInstance3D" parent="."]
+position = Vector3(10, 2.5, 2)
+mesh = SubResource("CylinderMesh_pole")
+script = ExtResource("palette_mesh")
+swatch = &"holz_hell"
+
+[node name="Flag" type="MeshInstance3D" parent="FlagPole"]
+position = Vector3(0.58, 2.0, 0)
+mesh = SubResource("BoxMesh_flag")
+script = ExtResource("palette_mesh")
+swatch = &"stoff_rot"
+
+[node name="Fahne" parent="." instance=ExtResource("6_signpost")]
+position = Vector3(10.6, 0, 3)
+interaction_id = "camp_fahne"
+prompt_text = "Zur Lagerfahne bringen"
+label_text = "Lagerfahne"
+
+[node name="Kochstelle" parent="." instance=ExtResource("2_oven")]
+position = Vector3(-12, 0, 4)
+rotation_degrees = Vector3(0, 90, 0)
+interaction_id = "camp_kochstelle"
+prompt_text = "Kochen"
+label_text = "Kochstelle"
+
+[node name="Zelte" parent="." instance=ExtResource("3_crate")]
+position = Vector3(-5, 0, 9)
+interaction_id = "camp_zelte"
+prompt_text = "Zelte abbauen"
+label_text = "Zeltmaterial"
+
+[node name="Aufraeumen" parent="." instance=ExtResource("4_litter")]
+position = Vector3(8, 0, 10)
+interaction_id = "camp_aufraeumen"
+prompt_text = "Aufräumen"
+label_text = "Abfall"
+
+[node name="Posten" parent="." instance=ExtResource("5_waymark") groups=["snap_to_ground"]]
+position = Vector3(-56, 0, -42)
+interaction_id = "camp_posten"
+prompt_text = "Posten-Zeichen holen"
+label_text = "Posten"
+
+[node name="PostenLocation" type="Area3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-56, 0, -42)
+script = ExtResource("7_location")
+location_id = "camp_posten_wald"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PostenLocation"]
+shape = SubResource("BoxShape3D_area")
