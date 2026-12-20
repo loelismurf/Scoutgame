@@ -335,3 +335,24 @@ Vorlage für neue Einträge:
 - Folgen: Ändert sich ein deutscher Text, ist die alte Übersetzung weg (neuer Schlüssel) – das Werkzeug
   zeigt neue und entfernte Texte an. Servermeldungen sind vorerst in der Sprache des Servers.
 
+## E-028: Spielerabteilungen – feste Plätze, Wahl statt Vergabe, Text-/Datenfilter auf dem Server
+- Datum: 2026-12-20
+- Status: angenommen
+- Kontext: Block D braucht Abteilungen mit Rollen, Materiallager, Lagerplatz und Regeln für Inaktivität
+  (Konzept 5.2–5.5), ohne Machtmissbrauch und ohne dass etwas verloren geht.
+- Entscheidung:
+  - Eine Abteilung ist ein Server-Objekt (`DepartmentRegistry`), gespeichert als eigene Datei mit Journal.
+  - Die Abteilungsleitung wird nie vergeben, nur gewählt (oder automatisch, wenn nur noch eine Person aktiv
+    ist). Die Gründung gibt keine Sonderrechte.
+  - Inaktivität löscht nichts: Eine Abteilung ruht nur und wacht beim nächsten Login auf.
+  - Lagerplätze sind vorerst vier feste Plätze auf der Abteilungswiese (je einer Abteilung). Eine eigene
+    Abteilungs-Instanz mit vielen Plätzen folgt, wenn mehr Abteilungen auf einem Server sind.
+  - Logo nur aus Bausteinen; Farben sind Feldnamen der Palette, damit Wimpel und Krawatten zum Grafikstil
+    passen.
+  - Ein gemeinsamer `TextFilter` (Wortliste mit Ausnahmen + Muster für E-Mail, Telefon, Links, Dienste)
+    prüft Namen und Texte auf dem Server; der Chat nutzt ihn ebenfalls.
+- Alternativen: frei platzierbare Grundstücke in der offenen Welt (Streit um Plätze, schwer zu moderieren);
+  Leitung durch Gründer auf Lebenszeit (blockiert Abteilungen, wenn jemand aufhört).
+- Folgen: Bei mehr als vier Abteilungen braucht es die Instanz. Der Wortfilter ist eine einfache Liste und
+  muss gepflegt werden (`data/moderation/blocked_words.tres`).
+

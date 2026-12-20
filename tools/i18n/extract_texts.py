@@ -21,7 +21,8 @@ LANGUAGES = ["de", "en", "fr", "it"]
 TEXT_FIELDS = ["display_name", "description", "greeting", "title", "offer_text", "completion_text", "use_text",
                "summary", "text", "message", "prompt_text", "label_text", "closed_text", "placeholder_text",
                "tooltip_text", "level_names", "rank_titles", "unlock_texts", "step_texts", "point_labels",
-               "weekday_names", "slot_names", "name_hint"]
+               "weekday_names", "slot_names", "name_hint", "shapes", "patterns", "focuses",
+               "description_snippets"]
 # Muster im Code, deren Text angezeigt wird
 CODE_PATTERNS = [
     r'\btr\(\s*"((?:[^"\\]|\\.)*)"',
@@ -39,6 +40,9 @@ CODE_PATTERNS = [
     r'add_item\(\s*"((?:[^"\\]|\\.)*)"',
     r'@export(?:_multiline)? var (?:title|message|prompt_text|label_text|closed_text|text)\s*:\s*String\s*=\s*"((?:[^"\\]|\\.)*)"',
     r'^\s*\[\s*"([^"]+)"\s*,\s*\[&',  # Tabellen wie CONTROLS im Pausenmenü: ["Gehen", [&"move_forward" …]]
+    r'\[\s*PAGE_\w+\s*,\s*"([^"]+)"\s*\]',  # Seiten-Reiter: [PAGE_LOG, "Protokoll"]
+    r'\[\s*"([^"]+)"\s*,\s*(?:true|false)\s*\]',  # Knopf-Tabellen: ["Aufnehmen", true]
+    r'\.text\s*=\s*"[^"]*"\s+if\s+.*\s+else\s+"((?:[^"\\]|\\.)*)"',  # x.text = "A" if … else "B"
 ]
 SKIP_CODE = ["art_palette.gd", "art_standards.gd", "/debug/"]
 
@@ -59,9 +63,10 @@ def from_code():
             for line in handle:
                 if re.search(r"print\(|push_warning|push_error|printerr", line):
                     continue
-                for pattern in CODE_PATTERNS:
+                for index, pattern in enumerate(CODE_PATTERNS):
                     for match in re.finditer(pattern, line):
-                        found.append((unescape(match.group(1)), rel))
+                        # tr("…") ist immer gewollt – auch kurze Wörter wie «offen» (Kennzeichen «!»)
+                        found.append((unescape(match.group(1)), ("!" if index < 2 else "") + rel))
     return found
 
 
@@ -81,6 +86,10 @@ def from_resources():
             continue
         with open(path, encoding="utf-8") as handle:
             content = handle.read()
+        plots = re.search(r'^plots = \{(.*?)\n\}', content, re.MULTILINE | re.DOTALL)
+        if plots:  # Lagerplätze: Anzeigenamen sind die Werte des Wörterbuchs
+            for value in re.findall(r':\s*"((?:[^"\\]|\\.)*)"', plots.group(1)):
+                found.append((unescape(value), rel))
         for match in field_pattern.finditer(content):
             raw = match.group(2)
             if raw.startswith('"') and not raw.rstrip().endswith('"'):
@@ -125,8 +134,9 @@ def is_text(value):
 def main():
     texts = {}
     for value, source in from_code() + from_resources() + from_camp_templates():
-        if is_text(value):
-            texts.setdefault(value, source)
+        forced = source.startswith("!")
+        if forced and value.strip() or is_text(value):
+            texts.setdefault(value, source.lstrip("!"))
     old = {}
     if os.path.exists(CSV_PATH):
         with open(CSV_PATH, encoding="utf-8", newline="") as handle:

@@ -18,6 +18,7 @@ const CONTROLS: Array[Array] = [
 	["Tagebuch", [&"toggle_journal"]],
 	["Pfadi-Pass", [&"toggle_profile"]],
 	["Karte", [&"toggle_map"]],
+	["Abteilung", [&"toggle_guild"]],
 	["Baumenü", [&"toggle_build_menu"]],
 	["Gebäude drehen", [&"build_rotate"]],
 	["Gebäude platzieren", [&"build_confirm"]],

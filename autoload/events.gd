@@ -32,6 +32,10 @@ signal knots_requested
 @warning_ignore("unused_signal")
 signal camp_requested
 
+## Das Abteilungsfenster soll sich öffnen (Tafel, Materiallager). page: "" = Übersicht, "storage" = Lager.
+@warning_ignore("unused_signal")
+signal guild_requested(page: String)
+
 ## Die Bauvorschau wurde gestartet (true) oder beendet (false). Die Kamera rückt dann über die Schulter.
 @warning_ignore("unused_signal")
 signal build_mode_changed(is_active: bool)

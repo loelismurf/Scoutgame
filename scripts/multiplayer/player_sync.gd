@@ -91,6 +91,19 @@ func get_player_names() -> Array[String]:
 	return result
 
 
+## Anzeigename eines Mitspielers (leer, wenn unbekannt).
+func name_of(peer_id: int) -> String:
+	return String(_names.get(peer_id, ""))
+
+
+## Peer-IDs aller Mitspieler-Figuren.
+func get_avatar_ids() -> Array[int]:
+	var result: Array[int] = []
+	for peer_id: int in _avatars:
+		result.append(peer_id)
+	return result
+
+
 ## Die Figur eines anderen Spielers (oder null).
 func get_avatar(peer_id: int) -> RemotePlayer:
 	return _avatars.get(peer_id)

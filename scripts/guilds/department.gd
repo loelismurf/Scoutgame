@@ -1,0 +1,123 @@
+# Eine Spielerabteilung (Konzept 5): Name, Logo, Krawattenfarben, Mitglieder mit Rollen, Materiallager,
+# Lagerplatz, Protokoll und Chronik. Gehört dem Server (DepartmentRegistry); Clients bekommen eine Kopie.
+# Gespeichert als departments/<id>.json (Persistenzmodell). Jede Änderung erhöht «version».
+class_name Department
+extends RefCounted
+
+const ROLE_LEADER: String = "abteilungsleitung"
+const ROLE_MEMBER: String = "mitglied"
+
+var id: String = ""
+var name: String = ""
+var description: String = ""
+## {shape, pattern, symbol, colors: [3 × Farbindex]}
+var logo: Dictionary = {"shape": 0, "pattern": 0, "symbol": 0, "colors": [0, 1, 2]}
+## Krawattenfarben: 2 Farbindizes aus LogoParts.colors
+var tie_colors: Array = [0, 1]
+var focus: String = ""
+## Offen (direkt beitreten) oder auf Anfrage
+var open: bool = true
+var founded_at: int = 0
+var founder_name: String = ""
+## Konto-ID → {name, role, joined_at, last_seen}
+var members: Dictionary = {}
+## Konto-ID → {name, asked_at}
+var join_requests: Dictionary = {}
+## Gegenstand-ID → Menge
+var storage: Dictionary = {}
+## Konto-ID → {day, count} (Entnahmen heute)
+var withdrawals: Dictionary = {}
+## Gewählter Platz auf dem Abteilungsgelände (leer = noch keiner)
+var plot_id: String = ""
+## Laufende Leitungswahl: {started_at, ends_at, voters: [Konto-IDs], votes: {Wähler: Kandidat}} oder leer
+var election: Dictionary = {}
+## Für alle Mitglieder sichtbar: [{time, text}]
+var log: Array = []
+## Erinnerungen: [{time, text}] (Gründung, Lager, Bauten …)
+var chronicle: Array = []
+var version: int = 0
+
+
+func has_member(account_id: String) -> bool:
+	return members.has(account_id)
+
+
+func role_of(account_id: String) -> String:
+	return String(members.get(account_id, {}).get("role", ""))
+
+
+func member_name(account_id: String) -> String:
+	return String(members.get(account_id, {}).get("name", "?"))
+
+
+## Aktiv = in den letzten «days» Tagen eingeloggt.
+func is_active_member(account_id: String, now: int, days: int) -> bool:
+	return has_member(account_id) and now - int(members[account_id].get("last_seen", 0)) <= days * 86400
+
+
+func active_members(now: int, days: int) -> Array[String]:
+	var result: Array[String] = []
+	for account_id: String in members:
+		if is_active_member(account_id, now, days):
+			result.append(account_id)
+	return result
+
+
+func leaders() -> Array[String]:
+	var result: Array[String] = []
+	for account_id: String in members:
+		var role: RoleData = GameData.get_role(role_of(account_id))
+		if role != null and role.is_leader:
+			result.append(account_id)
+	return result
+
+
+func head() -> String:
+	for account_id: String in members:
+		if role_of(account_id) == ROLE_LEADER:
+			return account_id
+	return ""
+
+
+## Ruhend: alle Mitglieder länger als «dormant_days» weg (oder niemand mehr dabei).
+func is_dormant(now: int, dormant_days: int) -> bool:
+	return active_members(now, dormant_days).is_empty()
+
+
+func add_log(now: int, text: String, max_entries: int) -> void:
+	log.append({"time": now, "text": text})
+	while log.size() > max_entries:
+		log.pop_front()
+
+
+func to_dict() -> Dictionary:
+	return {"id": id, "name": name, "description": description, "logo": logo.duplicate(true),
+		"tie_colors": tie_colors.duplicate(), "focus": focus, "open": open, "founded_at": founded_at,
+		"founder_name": founder_name, "members": members.duplicate(true), "join_requests": join_requests.duplicate(true),
+		"storage": storage.duplicate(), "withdrawals": withdrawals.duplicate(true), "plot_id": plot_id,
+		"election": election.duplicate(true), "log": log.duplicate(true), "chronicle": chronicle.duplicate(true),
+		"version": version}
+
+
+static func from_dict(data: Dictionary) -> Department:
+	var department := Department.new()
+	department.id = String(data.get("id", ""))
+	department.name = String(data.get("name", ""))
+	department.description = String(data.get("description", ""))
+	department.logo = data.get("logo", department.logo)
+	department.tie_colors = data.get("tie_colors", department.tie_colors)
+	department.focus = String(data.get("focus", ""))
+	department.open = bool(data.get("open", true))
+	department.founded_at = int(data.get("founded_at", 0))
+	department.founder_name = String(data.get("founder_name", ""))
+	department.members = data.get("members", {})
+	department.join_requests = data.get("join_requests", {})
+	for item_id: String in data.get("storage", {}):
+		department.storage[item_id] = int(data["storage"][item_id])
+	department.withdrawals = data.get("withdrawals", {})
+	department.plot_id = String(data.get("plot_id", ""))
+	department.election = data.get("election", {})
+	department.log = data.get("log", [])
+	department.chronicle = data.get("chronicle", [])
+	department.version = int(data.get("version", 0))
+	return department

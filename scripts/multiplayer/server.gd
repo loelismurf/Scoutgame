@@ -35,6 +35,8 @@ signal building_removed(object_id: String)
 signal gather_point_depleted(point: GatherPoint)
 ## Längerer Text für einen Spieler (Beginn einer Hauptaufgabe, Kapitel-Abschluss): Titel und Text.
 signal player_message(player_id: int, title: String, text: String)
+## Eine Spielerabteilung hat sich geändert (Speichern, Weitergeben an Mitglieder und Verzeichnis)
+signal department_changed(department_id: String)
 
 # player_id → PlayerState
 var _states: Dictionary = {}
@@ -42,6 +44,19 @@ var _states: Dictionary = {}
 var _player_nodes: Dictionary = {}
 ## Lager (Lager-Durchstich): scripts/camp/camp_service.gd
 var camps: CampService = CampService.new(self)
+## Spielerabteilungen (Block D): scripts/guilds/department_registry.gd
+var departments: DepartmentRegistry = DepartmentRegistry.new(self)
+# Regeln der Abteilungen (Wahlen, inaktive Leitung) regelmässig prüfen.
+var _department_timer: Timer
+
+
+func _ready() -> void:
+	departments.changed.connect(department_changed.emit)
+	_department_timer = Timer.new()
+	_department_timer.wait_time = 60.0
+	_department_timer.timeout.connect(departments.tick)
+	add_child(_department_timer)
+	_department_timer.start()
 
 
 # --------------------------------------------------------------------------------------------
@@ -108,6 +123,7 @@ func restore_player(player_id: int, account_id: String, data: Dictionary) -> voi
 		state.load_from_dict(data)
 	start_story(player_id)
 	camps.resume(player_id)
+	departments.touch(account_id)
 
 
 ## Alle gebauten Objekte als speicherbare Daten.
@@ -184,6 +200,20 @@ func find_building(object_id: String) -> Node3D:
 func reset() -> void:
 	_states.clear()
 	_player_nodes.clear()
+	departments.clear()
+
+
+## Anzeigename eines Spielers: Pfadiname, sonst der gewählte Spielername.
+func display_name_of(player_id: int) -> String:
+	var state: PlayerState = get_state(player_id)
+	if state != null and not state.pfadiname.is_empty():
+		return state.pfadiname
+	var sync: PlayerSync = get_tree().get_first_node_in_group(PlayerSync.GROUP) as PlayerSync
+	if sync != null and not sync.name_of(player_id).is_empty():
+		return sync.name_of(player_id)
+	if player_id == LOCAL_PLAYER_ID and not Network.player_name.is_empty():
+		return NameFilter.clean(Network.player_name, player_id)
+	return tr("Pfadi %d") % player_id
 
 
 # --------------------------------------------------------------------------------------------

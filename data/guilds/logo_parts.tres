@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="LogoParts" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/logo_parts.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+shapes = Array[String](["Rund", "Wappen", "Wimpel", "Raute"])
+patterns = Array[String](["Einfarbig", "Geteilt", "Gestreift", "Kreuz"])
+symbols = Array[String](["★", "▲", "◆", "●", "✚", "☼", "♣", "⚑"])
+colors = Array[StringName]([&"stoff_rot", &"stoff_blau", &"stoff_gruen", &"stoff_gelb", &"stoff_weiss", &"stoff_schwarz", &"stoff_orange", &"stoff_violett", &"stoff_grau", &"stoff_braun"])
+description_snippets = Array[String](["Neue Pfadis sind herzlich willkommen!", "Wir bauen gern grosse Lagerbauten.", "Wir lieben Geländespiele.", "Wir kochen gern über dem Feuer.", "Wir planen regelmässig Lager.", "Wir sind oft am Abend unterwegs.", "Wir sind oft am Wochenende unterwegs.", "Bei uns hilft man einander."])
+focuses = Array[String](["Bauen", "Abenteuer", "Lager"])

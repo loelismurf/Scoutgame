@@ -1,0 +1,69 @@
+# Spielerabteilungen
+
+Stand: Block D. Konzept: [Vereinssystem 5.2–5.5](../konzept/04-vereinssystem.md). Entscheidung: E-028.
+
+## Im Spiel
+
+- **Abteilungswiese** westlich der Hauptstrasse (Weg bei z = 44): Abteilungstafel, Materiallager und vier
+  Lagerplätze (Fuchs, Dachs, Reh, Luchs). Das Fenster geht auch überall mit **G** auf.
+- **Gründen** (ab Kapitel 2 der Geschichte): Name, Logo aus Bausteinen (Form, Muster, Symbol, 3 Farben),
+  2 Krawattenfarben, Schwerpunkt, offen/auf Anfrage, kurze Beschreibung aus Textbausteinen oder eigenem
+  Text. Kein Bild-Upload.
+- **Beitreten** über das Verzeichnis: offene Abteilungen direkt, sonst als Anfrage an die Leitung. Jede Person
+  ist in genau einer Abteilung; austreten geht jederzeit, eingelagertes Material bleibt bei der Abteilung.
+- **Rollen:** Abteilungsleitung, Stufenleitung, Gruppenleitung, Materialverantwortung, Mitglied. Rollen geben
+  Werkzeuge, keine Spielvorteile. Die Abteilungsleitung wird gewählt, nicht vergeben.
+- **Materiallager:** einlagern darf jedes Mitglied; entnehmen bis zum Tageslimit, Materialverantwortliche
+  unbegrenzt. Jede Entnahme steht im Protokoll.
+- **Lagerplatz:** Abteilungs- oder Stufenleitung wählt ihn am Schild des Platzes. Danach weht dort der Wimpel
+  in den Krawattenfarben, und das Schild zeigt den Namen.
+- **Krawatten:** Alle Mitglieder tragen das Halstuch in der ersten Krawattenfarbe der Abteilung.
+- **Protokoll und Chronik:** Beitritte, Rollen, Entnahmen und Entfernungen sieht jedes Mitglied; die Chronik
+  hält Gründung, Lagerplatz und Wahlen fest.
+
+## Regeln bei Inaktivität («aktiv» = in den letzten 30 Tagen eingeloggt)
+
+| Situation | Was passiert |
+|---|---|
+| Abteilungsleitung inaktiv | Aktive Stufen-/Gruppenleitungen starten eine Wahl (3 Tage) und stimmen ab. Die bisherige Leitung wird normales Mitglied |
+| Alle Leitenden inaktiv | Jedes aktive Mitglied, das seit 14 Tagen dabei ist, kann die Wahl starten; alle aktiven Mitglieder stimmen ab. Gleichstand: längere Mitgliedschaft |
+| Nur noch ein aktives Mitglied | Es wird automatisch Abteilungsleitung |
+| Alle 90 Tage inaktiv | Die Abteilung **ruht**: nicht im Verzeichnis, keine Beitritte. Gebäude, Material und Lagerplatz bleiben. Sobald sich ein Mitglied einloggt, ist sie wieder aktiv |
+| Zwei Änderungen gleichzeitig | Rollen und Einstellungen tragen die Versionsnummer mit; ist sie veraltet, lehnt der Server ab |
+
+Wer nicht abstimmt, wird nicht gezählt. Eine Wahl endet, wenn alle abgestimmt haben oder die Frist vorbei ist.
+
+## Technik
+
+| Teil | Datei |
+|---|---|
+| Abteilung (Daten, JSON) | `scripts/guilds/department.gd` |
+| Alle Anfragen und Regeln (Server) | `scripts/guilds/department_registry.gd` → `Server.departments` |
+| Text- und Datenfilter | `scripts/moderation/text_filter.gd` (auch für den Chat) |
+| Fenster | `scripts/ui/guild_panel.gd`, Logo: `scripts/ui/logo_view.gd` |
+| Welt | `scenes/guilds/guild_plot.tscn`, `department_storage.tscn`, `guild_board.tscn`; Krawatten: `scripts/guilds/neckerchief_painter.gd` |
+| Anfragen vom Client | `Client.guild("found" / "join" / "answer" / "leave" / "remove" / "role" / "settings" / "deposit" / "withdraw" / "plot" / "election" / "vote", […])` |
+| Speichern | `departments/<id>.json` (alle 60 s) und jede Änderung sofort im Journal |
+| Test | `tests/integration/test_guilds.gd` |
+
+Clients bekommen ihre eigene Abteilung ganz, von allen anderen nur das Öffentliche (Verzeichnis, Lagerplätze,
+Krawattenfarben der Anwesenden) – kein Protokoll, kein Lager.
+
+## Veränderbare Werte (`data/`)
+
+| Datei | Was |
+|---|---|
+| `data/balancing/guilds.tres` | Kapitel zum Gründen, max. Mitglieder, Namenslänge, **Lagerplätze**, Tageslimit, Protokolllänge, Fristen (30/90/14/3 Tage) |
+| `data/guilds/roles/*.tres` | Rechte jeder Rolle (aufnehmen, entfernen, Rollen vergeben, Platz wählen, Einstellungen, Lager leiten, bauen, unbegrenzt entnehmen) |
+| `data/guilds/logo_parts.tres` | Formen, Muster, Symbole, Farben (Feldnamen der Palette), Textbausteine, Schwerpunkte |
+| `data/moderation/blocked_words.tres` | Gesperrte Wörter und harmlose Ausnahmen (z. B. «marsch») |
+
+Ein neuer Lagerplatz: Eintrag in `plots` von `guilds.tres` und ein `GuildPlot` mit derselben `plot_id` in
+`scenes/world/tannental.tscn` (Ordner `Interactables`).
+
+## Noch nicht drin (später)
+
+- Kleingruppen, Abstimmungen über Projekte, Kalender, Abteilungsabzeichen, Partnerschaften, Phasen.
+- Vier-Augen-Prinzip für Abriss und grosse Ausgaben (kommt mit dem gemeinsamen Bauen bzw. der Kasse).
+- Eigene Abteilungs-Instanz mit vielen Plätzen; heute gibt es vier feste Plätze auf der Wiese.
+- Einladungen und Filter im Verzeichnis (aktive Zeiten).

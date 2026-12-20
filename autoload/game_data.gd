@@ -29,6 +29,10 @@ const PFADINAMEN_PATH: String = "res://data/story/pfadinamen.tres"
 const RULES_PATH: String = "res://data/balancing/rules.tres"
 const PROGRESSION_PATH: String = "res://data/balancing/progression.tres"
 const GOOD_DEEDS_PATH: String = "res://data/balancing/good_deeds.tres"
+const GUILDS_PATH: String = "res://data/balancing/guilds.tres"
+const ROLES_DIR: String = "res://data/guilds/roles/"
+const LOGO_PARTS_PATH: String = "res://data/guilds/logo_parts.tres"
+const BLOCKED_WORDS_PATH: String = "res://data/moderation/blocked_words.tres"
 
 ## Allgemeine Regeln (Rucksackgrösse, Reichweiten).
 var rules: GameRules
@@ -37,6 +41,11 @@ var good_deeds: GoodDeedConfig
 var pfadinamen: PfadinameList
 var map: MapData
 var camp_rules: CampRules
+## Spielerabteilungen: Regeln und Fristen, Logo-Bausteine
+var guilds: GuildConfig
+var logo_parts: LogoParts
+## Gesperrte Wörter für Namen und Chat
+var blocked_words: WordList
 
 # Je ein Wörterbuch ID → Ressource.
 var _items: Dictionary = {}
@@ -55,6 +64,7 @@ var _chapters: Array[StoryChapterData] = []
 var _knots: Dictionary = {}
 var _camp_types: Dictionary = {}
 var _camp_templates: Dictionary = {}
+var _roles: Dictionary = {}
 
 
 func _ready() -> void:
@@ -69,6 +79,10 @@ func reload() -> void:
 	pfadinamen = load(PFADINAMEN_PATH) as PfadinameList
 	map = load(MAP_PATH) as MapData
 	camp_rules = load(CAMP_RULES_PATH) as CampRules
+	guilds = load(GUILDS_PATH) as GuildConfig
+	logo_parts = load(LOGO_PARTS_PATH) as LogoParts
+	blocked_words = load(BLOCKED_WORDS_PATH) as WordList
+	_roles = _load_by_id(ROLES_DIR)
 	_items = _load_by_id(ITEMS_DIR)
 	_recipes = _load_by_id(RECIPES_DIR)
 	_buildings = _load_by_id(BUILDINGS_DIR)
@@ -133,6 +147,19 @@ func get_shop(id: String) -> ShopData:
 
 func get_job(id: String) -> JobData:
 	return _jobs.get(id) as JobData
+
+
+func get_role(id: String) -> RoleData:
+	return _roles.get(id) as RoleData
+
+
+## Alle Rollen, Abteilungsleitung zuerst.
+func get_all_roles() -> Array[RoleData]:
+	var result: Array[RoleData] = []
+	for role: RoleData in _roles.values():
+		result.append(role)
+	result.sort_custom(func(a: RoleData, b: RoleData) -> bool: return a.order < b.order)
+	return result
 
 
 func get_all_needs() -> Array:

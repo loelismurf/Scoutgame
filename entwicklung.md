@@ -3,7 +3,7 @@
 Arbeitsliste zum [Entwicklungsplan](documentation/konzept/09-entwicklungsplan.md). Nach jedem erledigten
 Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar, wo es weitergeht.
 
-**Nächster offener Punkt:** Block D → Spielerabteilungen: Gründen, Beitreten, Rollen, Lagerplatz, Materiallager, Inaktivitätsregeln.
+**Nächster offener Punkt:** Block D → Gemeinsames Bauen: Waldhütte mit Etappen, Mithelfen, Beitragsliste.
 **Am Schluss gesammelt (macht der Entwickler):** Stil-Test M4 auf dem Referenz-PC (Schaukasten `tests/art/kit_showcase.tscn`),
 Test auf echtem schwachem PC ([Ablauf](documentation/spieltests/schwacher-pc.md)),
 Test mit 5 Personen ([Ablauf](documentation/spieltests/README.md)), danach Übergabe mit Tag `v0.1-prototyp`.
@@ -130,7 +130,7 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
 - [x] Texte in Übersetzungsdateien (CSV) auslagern → [Übersetzungen](documentation/architecture/uebersetzungen.md), E-027
 
 ### Block D – Gemeinschaft
-- [ ] Spielerabteilungen: Gründen, Beitreten, Rollen, Lagerplatz, Materiallager, Inaktivitätsregeln (2 Wo.)
+- [x] Spielerabteilungen: Gründen, Beitreten, Rollen, Lagerplatz, Materiallager, Inaktivitätsregeln (2 Wo.) → [Abteilungen](documentation/gameplay/abteilungen.md), E-028
 - [ ] Gemeinsames Bauen: Waldhütte mit Etappen, Mithelfen, Beitragsliste (2 Wo.)
 - [ ] Gruppenquests: Spielgruppen, Koop-Mission Seilbrücke, NPC-Begleiter (2 Wo.)
 - [ ] Chat & Moderation: Kanäle, Wort-/Datenfilter, Spam-Schutz, Schnellchat, Emotes, Melden/Blockieren (2 Wo.)
@@ -185,3 +185,4 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
 | 2026-12-20 | Block C: Knoten-Minispiel (8 Knoten, Knotentafel, Knotenkunde), Karte (M) aus dem Gelände, Kompass | GUT 160/160, Rauchtest 11/11, Bildertour mit Knotentafel, Kompass, Karte |
 | 2026-12-20 | Block C: NPC-Abteilung Falkennest (Luca, Ayla), Lager-Durchstich mit eCamp-JSON-Vorlage, Planer, Material, Missionen, Abbau, Chronik – M5 automatisch geprüft | GUT 169/169, Rauchtest 11/11, Bildertour mit Lagerplanung und Zelten |
 | 2026-12-20 | Block C: Texte in localization/texte.csv (Deutsch als Schlüssel, Sammelwerkzeug, Vollständigkeitstest) – Block C fertig | GUT 173/173, Rauchtest 11/11 |
+| 2026-12-20 | Block D: Spielerabteilungen (Gründen mit Logo-Editor, Beitreten, Rollen, Materiallager mit Tageslimit, Lagerplätze auf der Abteilungswiese, Wahlen und Ruhen bei Inaktivität, Krawatten in Abteilungsfarben, Text-/Datenfilter) | GUT 184/184, Rauchtest 11/11 |

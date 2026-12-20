@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="WordList" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/word_list.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+words = Array[String](["arsch", "idiot", "depp", "trottel", "tubel", "schlampe", "hure", "huere", "fotze", "wichser", "missgeburt", "spast", "schwuchtel", "nazi", "hitler", "neger", "fick", "scheiss", "bitch", "fuck", "shit", "vollpfosten", "sauhund", "penner"])
+allowed = Array[String](["marsch", "barsch", "harsch", "churer"])

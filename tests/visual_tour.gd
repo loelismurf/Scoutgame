@@ -6,6 +6,7 @@
 # Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
 # Mit -- --grafik=ultra (oder hoch, sehr_niedrig …) gilt dieses Grafikprofil; die echten Einstellungen
 # bleiben unberührt (eigene Datei user://tour/settings.cfg).
+# Mit -- --nur=abteilungen nur diesen Teil (schneller beim Prüfen einzelner Fenster).
 extends Node
 
 const MAIN_SCENE: PackedScene = preload("res://scenes/main/main.tscn")
@@ -15,6 +16,7 @@ var _main: Node
 var _player: Player
 var _clock: WorldClock
 var _hud: Hud
+var _only: String = ""
 
 
 func _ready() -> void:
@@ -23,6 +25,8 @@ func _ready() -> void:
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--out="):
 			_out_dir = arg.trim_prefix("--out=")
+		elif arg.begins_with("--nur="):
+			_only = arg.trim_prefix("--nur=")
 		elif arg.begins_with("--grafik="):
 			profile_id = arg.trim_prefix("--grafik=")
 	DirAccess.make_dir_recursive_absolute(_out_dir)
@@ -46,6 +50,10 @@ func _run() -> void:
 	_clock.set_time(2, 12.0)
 	_clock.force_weather("sonnig")
 	await _frames(30)
+	if _only == "abteilungen":
+		await _tour_guilds(state)
+		get_tree().quit()
+		return
 
 	await _shot_at("Interactables/Rueegg", Vector3(2, 0.1, 6), "00_angebot_rueegg")
 	await _shot_at("Interactables/Eule", Vector3(1.5, 0.1, 4.5), "01_pfadiheim_eule")
@@ -196,8 +204,31 @@ func _run() -> void:
 	await _view(Vector3(16, 0, 2), Vector3(0, 0, 1), "36_lager_wiese")
 	state.camp.cancel()
 
+	await _tour_guilds(state)
+
 	print("Bilder gespeichert in: ", ProjectSettings.globalize_path(_out_dir))
 	get_tree().quit()
+
+
+# Spielerabteilungen (Block D): Gründen mit Logo-Editor, Übersicht, Abteilungswiese mit Wimpel.
+func _tour_guilds(state: PlayerState) -> void:
+	if state.account_id.is_empty():
+		state.account_id = "tour"
+	Server.raise_stat(Server.LOCAL_PLAYER_ID, "story_chapter", 3)
+	Events.guild_requested.emit(GuildPanel.PAGE_FOUND)
+	await _save("37_abteilung_gruenden")
+	var guild_panel := _hud.get_open_panel() as GuildPanel
+	var settings: Dictionary = guild_panel.draft.duplicate(true)
+	settings["name"] = "Pfadi Bergfalken"
+	settings["description"] = "Wir lieben Geländespiele."
+	settings["tie_colors"] = [0, 4]
+	Server.departments.request_found(Server.LOCAL_PLAYER_ID, settings)
+	Server.departments.request_choose_plot(Server.LOCAL_PLAYER_ID, "platz_fuchs")
+	guild_panel.show_page(GuildPanel.PAGE_OVERVIEW)
+	await _save("38_abteilung_uebersicht")
+	_hud.close_panel()
+	await _view(Vector3(-46, 0, 52), Vector3(-0.5, 0, -1), "39_abteilungswiese")
+	Server.departments.request_leave(Server.LOCAL_PLAYER_ID)
 
 
 func _node(path: String) -> Node3D:

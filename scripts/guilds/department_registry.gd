@@ -1,0 +1,528 @@
+# Alle Spielerabteilungen auf dem Server (Konzept 5.2, 5.5): Gründen, Beitreten, Rollen, Materiallager,
+# Lagerplatz, Wahlen und die Regeln für inaktive oder kleine Abteilungen. Server-autoritativ: Jede
+# Änderung kommt als Anfrage (Client → handle_action → Server.departments.request_*).
+#
+# Zeit: echte Zeit in Sekunden (Unix). «Aktiv» = in den letzten 30 Tagen eingeloggt (guilds.tres).
+# Nichts wird wegen Abwesenheit gelöscht – eine Abteilung ohne aktive Mitglieder ruht nur.
+class_name DepartmentRegistry
+extends RefCounted
+
+## Eine Abteilung hat sich geändert (Speichern und Weitergeben an die Clients).
+signal changed(department_id: String)
+
+const STORAGE_GROUP: StringName = &"department_storages"
+
+## Für Tests: feste «jetzt»-Zeit (Sekunden). −1 = Systemzeit.
+var now_override: int = -1
+
+var _server: Node
+var _departments: Dictionary = {}
+
+
+func _init(server: Node) -> void:
+	_server = server
+
+
+func now() -> int:
+	return now_override if now_override >= 0 else int(Time.get_unix_time_from_system())
+
+
+func config() -> GuildConfig:
+	return GameData.guilds
+
+
+func get_department(department_id: String) -> Department:
+	return _departments.get(department_id) as Department
+
+
+func get_all() -> Array[Department]:
+	var result: Array[Department] = []
+	for department: Department in _departments.values():
+		result.append(department)
+	return result
+
+
+## Die Abteilung eines Kontos (oder null). Jede Person ist in höchstens einer Abteilung.
+func of_account(account_id: String) -> Department:
+	for department: Department in _departments.values():
+		if department.has_member(account_id):
+			return department
+	return null
+
+
+## Verzeichnis: alle nicht ruhenden Abteilungen.
+func directory() -> Array[Department]:
+	var result: Array[Department] = []
+	for department: Department in _departments.values():
+		if not department.is_dormant(now(), config().dormant_days):
+			result.append(department)
+	return result
+
+
+## Was alle sehen dürfen (Verzeichnis, Lagerplätze, Krawatten der anwesenden Spieler) – ohne
+## Protokoll, Lager und Anfragen.
+func public_view() -> Dictionary:
+	var listing: Array[Dictionary] = []
+	for department: Department in directory():
+		listing.append(summary_of(department))
+	var plots: Dictionary = {}
+	for department: Department in _departments.values():
+		if not department.plot_id.is_empty():
+			plots[department.plot_id] = summary_of(department)
+	var ties: Dictionary = {}
+	for player_id: int in _server.get_player_ids():
+		var department: Department = of_account(_account(player_id))
+		if department != null:
+			ties[player_id] = department.tie_colors.duplicate()
+	return {"directory": listing, "plots": plots, "ties": ties}
+
+
+static func summary_of(department: Department) -> Dictionary:
+	return {"id": department.id, "name": department.name, "description": department.description,
+		"logo": department.logo.duplicate(true), "tie_colors": department.tie_colors.duplicate(),
+		"focus": department.focus, "open": department.open, "members": department.members.size(),
+		"plot_id": department.plot_id}
+
+
+func clear() -> void:
+	_departments.clear()
+
+
+## Gespeicherte Abteilungen übernehmen (SaveSession beim Laden).
+func restore(data: Dictionary) -> void:
+	var department: Department = Department.from_dict(data)
+	if not department.id.is_empty():
+		_departments[department.id] = department
+
+
+# --------------------------------------------------------------------------------------------
+# Einloggen und Zeit
+# --------------------------------------------------------------------------------------------
+
+## Ein Konto war eben aktiv (beim Anmelden): «zuletzt gesehen» setzen, ruhende Abteilung wecken.
+func touch(account_id: String) -> void:
+	var department: Department = of_account(account_id)
+	if department == null:
+		return
+	var was_dormant: bool = department.is_dormant(now(), config().dormant_days)
+	department.members[account_id]["last_seen"] = now()
+	if was_dormant:
+		_log(department, TranslationServer.translate("%s ist zurück – die Abteilung ist wieder aktiv.") % department.member_name(account_id))
+	_apply_rules(department)
+	_changed(department)
+
+
+## Regelmässig (Server-Takt): Wahlen auswerten, Regeln für inaktive Leitung anwenden.
+func tick() -> void:
+	for department: Department in _departments.values():
+		if _apply_rules(department):
+			_changed(department)
+
+
+# Gibt true zurück, wenn sich etwas geändert hat.
+func _apply_rules(department: Department) -> bool:
+	var cfg: GuildConfig = config()
+	var changed_something: bool = false
+	if not department.election.is_empty():
+		var votes: Dictionary = department.election.get("votes", {})
+		var voters: Array = department.election.get("voters", [])
+		if now() >= int(department.election.get("ends_at", 0)) or votes.size() >= voters.size():
+			_finish_election(department)
+			changed_something = true
+	var active: Array[String] = department.active_members(now(), cfg.inactive_days)
+	var head: String = department.head()
+	# Nur noch ein aktives Mitglied: Es wird nach der Frist automatisch Abteilungsleitung.
+	if active.size() == 1 and head != active[0] and (head.is_empty()
+			or not department.is_active_member(head, now(), cfg.inactive_days)):
+		_make_head(department, active[0],
+			TranslationServer.translate("%s ist als einziges aktives Mitglied jetzt Abteilungsleitung.") % department.member_name(active[0]))
+		changed_something = true
+	return changed_something
+
+
+func _finish_election(department: Department) -> void:
+	var counts: Dictionary = {}
+	for voter: String in department.election.get("votes", {}):
+		var candidate: String = department.election["votes"][voter]
+		if department.has_member(candidate):
+			counts[candidate] = int(counts.get(candidate, 0)) + 1
+	var winner: String = ""
+	for candidate: String in counts:
+		if winner.is_empty() or counts[candidate] > counts[winner] or counts[candidate] == counts[winner] \
+				and int(department.members[candidate]["joined_at"]) < int(department.members[winner]["joined_at"]):
+			winner = candidate  # bei Gleichstand: längere Mitgliedschaft
+	department.election = {}
+	if winner.is_empty():
+		_log(department, TranslationServer.translate("Die Leitungswahl ist ohne Stimmen zu Ende gegangen."))
+		return
+	_make_head(department, winner, TranslationServer.translate("%s ist zur Abteilungsleitung gewählt.") % department.member_name(winner))
+
+
+func _make_head(department: Department, account_id: String, text: String) -> void:
+	var old_head: String = department.head()
+	if not old_head.is_empty() and old_head != account_id:
+		department.members[old_head]["role"] = Department.ROLE_MEMBER  # keine Strafe: normales Mitglied
+	department.members[account_id]["role"] = Department.ROLE_LEADER
+	_log(department, text)
+	department.chronicle.append({"time": now(), "text": text})
+
+
+# --------------------------------------------------------------------------------------------
+# Gründen und Beitreten
+# --------------------------------------------------------------------------------------------
+
+## settings: {name, description, logo {shape, pattern, symbol, colors}, tie_colors, focus, open}
+func request_found(player_id: int, settings: Dictionary) -> RequestResult:
+	var state: PlayerState = _server.get_state(player_id)
+	if state == null or state.account_id.is_empty():
+		return RequestResult.failure(TranslationServer.translate("Unbekannter Spieler."))
+	if state.progression.get_stat("story_chapter") < config().found_after_chapter:
+		return _fail(player_id, TranslationServer.translate("Eine Abteilung gründen kannst du nach Kapitel %d der Geschichte.") % config().found_after_chapter)
+	if of_account(state.account_id) != null:
+		return _fail(player_id, TranslationServer.translate("Du bist schon in einer Abteilung."))
+	var name: String = String(settings.get("name", "")).strip_edges()
+	var problem: String = TextFilter.name_problem(name, config().name_min_length, config().name_max_length)
+	if problem.is_empty() and is_name_taken(name):
+		problem = TranslationServer.translate("Diesen Namen gibt es schon.")
+	if problem.is_empty():
+		problem = _settings_problem(settings)
+	if not problem.is_empty():
+		return _fail(player_id, problem)
+	var department := Department.new()
+	department.id = Uuid.v4()
+	department.name = name
+	_apply_settings(department, settings)
+	department.founded_at = now()
+	department.founder_name = _server.display_name_of(player_id)
+	department.members[state.account_id] = {"name": department.founder_name, "role": Department.ROLE_LEADER,
+		"joined_at": now(), "last_seen": now()}
+	_departments[department.id] = department
+	var text: String = TranslationServer.translate("Gegründet von %s.") % department.founder_name
+	department.chronicle.append({"time": now(), "text": text})
+	_log(department, text)
+	_server._notify(player_id, TranslationServer.translate("Abteilung «%s» gegründet!") % name)
+	_changed(department)
+	return RequestResult.success()
+
+
+func is_name_taken(name: String) -> bool:
+	for department: Department in _departments.values():
+		if department.name.to_lower() == name.strip_edges().to_lower():
+			return true
+	return false
+
+
+func request_join(player_id: int, department_id: String) -> RequestResult:
+	var state: PlayerState = _server.get_state(player_id)
+	var department: Department = get_department(department_id)
+	if state == null or department == null:
+		return RequestResult.failure(TranslationServer.translate("Diese Abteilung gibt es nicht."))
+	if of_account(state.account_id) != null:
+		return _fail(player_id, TranslationServer.translate("Du bist schon in einer Abteilung. Jede Person ist in genau einer."))
+	if department.is_dormant(now(), config().dormant_days):
+		return _fail(player_id, TranslationServer.translate("Diese Abteilung ruht gerade und nimmt niemanden auf."))
+	if department.members.size() >= config().max_members:
+		return _fail(player_id, TranslationServer.translate("Diese Abteilung ist voll."))
+	var name: String = _server.display_name_of(player_id)
+	if department.open:
+		_add_member(department, state.account_id, name)
+		_server._notify(player_id, TranslationServer.translate("Willkommen in der Abteilung %s!") % department.name)
+	else:
+		department.join_requests[state.account_id] = {"name": name, "asked_at": now()}
+		_log(department, TranslationServer.translate("%s möchte beitreten.") % name)
+		_server._notify(player_id, TranslationServer.translate("Anfrage an %s geschickt.") % department.name)
+	_changed(department)
+	return RequestResult.success()
+
+
+## Beitrittsanfrage annehmen (accept = true) oder ablehnen.
+func request_answer_join(player_id: int, account_id: String, accept: bool) -> RequestResult:
+	var department: Department = _own_department(player_id)
+	if department == null or not _can(player_id, department, "can_accept_members"):
+		return _fail(player_id, TranslationServer.translate("Das darf nur die Leitung."))
+	if not department.join_requests.has(account_id):
+		return RequestResult.failure(TranslationServer.translate("Diese Anfrage gibt es nicht mehr."))
+	var name: String = String(department.join_requests[account_id].get("name", "?"))
+	department.join_requests.erase(account_id)
+	if accept:
+		if of_account(account_id) != null or department.members.size() >= config().max_members:
+			_changed(department)
+			return _fail(player_id, TranslationServer.translate("%s kann nicht mehr aufgenommen werden.") % name)
+		_add_member(department, account_id, name)
+	else:
+		_log(department, TranslationServer.translate("Anfrage von %s abgelehnt.") % name)
+	_changed(department)
+	return RequestResult.success()
+
+
+func _add_member(department: Department, account_id: String, name: String) -> void:
+	department.members[account_id] = {"name": name, "role": Department.ROLE_MEMBER, "joined_at": now(),
+		"last_seen": now()}
+	department.join_requests.erase(account_id)
+	_log(department, TranslationServer.translate("%s ist beigetreten.") % name)
+
+
+## Austreten: jederzeit möglich. Gespendetes Material bleibt bei der Abteilung.
+func request_leave(player_id: int) -> RequestResult:
+	var department: Department = _own_department(player_id)
+	if department == null:
+		return RequestResult.failure(TranslationServer.translate("Du bist in keiner Abteilung."))
+	var account_id: String = _account(player_id)
+	_log(department, TranslationServer.translate("%s ist ausgetreten.") % department.member_name(account_id))
+	department.members.erase(account_id)
+	department.election.get("voters", []).erase(account_id)
+	_apply_rules(department)
+	_changed(department)
+	return RequestResult.success()
+
+
+## Mitglied entfernen: nur die Abteilungsleitung, mit Begründung (im Protokoll für alle sichtbar).
+func request_remove(player_id: int, account_id: String, reason: String) -> RequestResult:
+	var department: Department = _own_department(player_id)
+	if department == null or not _can(player_id, department, "can_remove_members"):
+		return _fail(player_id, TranslationServer.translate("Das darf nur die Abteilungsleitung."))
+	if account_id == _account(player_id) or not department.has_member(account_id):
+		return RequestResult.failure(TranslationServer.translate("Dieses Mitglied kannst du nicht entfernen."))
+	if reason.strip_edges().length() < 5 or not TextFilter.text_problem(reason).is_empty():
+		return _fail(player_id, TranslationServer.translate("Bitte eine freundliche Begründung angeben."))
+	_log(department, TranslationServer.translate("%s wurde entfernt. Begründung: %s") % [department.member_name(account_id), reason.strip_edges()])
+	department.members.erase(account_id)
+	_changed(department)
+	return RequestResult.success()
+
+
+# --------------------------------------------------------------------------------------------
+# Rollen und Einstellungen (mit Versionsnummer gegen gleichzeitige Änderungen)
+# --------------------------------------------------------------------------------------------
+
+func request_set_role(player_id: int, seen_version: int, account_id: String, role_id: String) -> RequestResult:
+	var department: Department = _own_department(player_id)
+	if department == null or not _can(player_id, department, "can_assign_roles"):
+		return _fail(player_id, TranslationServer.translate("Rollen vergibt die Abteilungsleitung."))
+	if seen_version != department.version:
+		return _fail(player_id, TranslationServer.translate("Die Abteilung wurde inzwischen geändert – bitte prüfen."))
+	var role: RoleData = GameData.get_role(role_id)
+	if role == null or not department.has_member(account_id) or account_id == _account(player_id):
+		return RequestResult.failure(TranslationServer.translate("Diese Rolle kann nicht vergeben werden."))
+	if role_id == Department.ROLE_LEADER:
+		return _fail(player_id, TranslationServer.translate("Die Abteilungsleitung wird gewählt, nicht vergeben."))
+	department.members[account_id]["role"] = role_id
+	_log(department, TranslationServer.translate("%s ist jetzt %s.") % [department.member_name(account_id), role.display_name])
+	_changed(department)
+	return RequestResult.success()
+
+
+func request_update_settings(player_id: int, seen_version: int, settings: Dictionary) -> RequestResult:
+	var department: Department = _own_department(player_id)
+	if department == null or not _can(player_id, department, "can_edit_settings"):
+		return _fail(player_id, TranslationServer.translate("Das darf nur die Leitung."))
+	if seen_version != department.version:
+		return _fail(player_id, TranslationServer.translate("Die Abteilung wurde inzwischen geändert – bitte prüfen."))
+	var merged: Dictionary = {"description": department.description, "logo": department.logo,
+		"tie_colors": department.tie_colors, "focus": department.focus, "open": department.open}
+	merged.merge(settings, true)
+	var problem: String = _settings_problem(merged)
+	if not problem.is_empty():
+		return _fail(player_id, problem)
+	_apply_settings(department, merged)
+	_log(department, TranslationServer.translate("%s hat die Einstellungen geändert.") % _server.display_name_of(player_id))
+	_changed(department)
+	return RequestResult.success()
+
+
+func _settings_problem(settings: Dictionary) -> String:
+	var parts: LogoParts = GameData.logo_parts
+	var description: String = String(settings.get("description", ""))
+	if description.length() > config().description_max_length:
+		return TranslationServer.translate("Die Beschreibung ist zu lang.")
+	var problem: String = TextFilter.text_problem(description)
+	if not problem.is_empty():
+		return problem
+	var logo: Variant = settings.get("logo", {})
+	if not logo is Dictionary or not _index_ok(logo.get("shape"), parts.shapes.size()) \
+			or not _index_ok(logo.get("pattern"), parts.patterns.size()) \
+			or not _index_ok(logo.get("symbol"), parts.symbols.size()):
+		return TranslationServer.translate("Das Logo ist unvollständig.")
+	var colors: Variant = logo.get("colors", [])
+	var ties: Variant = settings.get("tie_colors", [])
+	if not colors is Array or colors.size() != 3 or not ties is Array or ties.size() != 2:
+		return TranslationServer.translate("Bitte 3 Logofarben und 2 Krawattenfarben wählen.")
+	for index: Variant in colors + ties:
+		if not _index_ok(index, parts.colors.size()):
+			return TranslationServer.translate("Diese Farbe gibt es nicht.")
+	if not String(settings.get("focus", "")) in parts.focuses:
+		return TranslationServer.translate("Bitte einen Schwerpunkt wählen.")
+	return ""
+
+
+static func _index_ok(value: Variant, size: int) -> bool:
+	return (value is int or value is float) and int(value) >= 0 and int(value) < size
+
+
+func _apply_settings(department: Department, settings: Dictionary) -> void:
+	var logo: Dictionary = settings["logo"]
+	department.description = String(settings.get("description", "")).strip_edges()
+	department.logo = {"shape": int(logo["shape"]), "pattern": int(logo["pattern"]), "symbol": int(logo["symbol"]),
+		"colors": (logo["colors"] as Array).map(func(value: Variant) -> int: return int(value))}
+	department.tie_colors = (settings["tie_colors"] as Array).map(func(value: Variant) -> int: return int(value))
+	department.focus = String(settings["focus"])
+	department.open = bool(settings.get("open", true))
+
+
+# --------------------------------------------------------------------------------------------
+# Materiallager und Lagerplatz
+# --------------------------------------------------------------------------------------------
+
+func request_deposit(player_id: int, item_id: String, amount: int) -> RequestResult:
+	var department: Department = _own_department(player_id)
+	var state: PlayerState = _server.get_state(player_id)
+	if department == null:
+		return RequestResult.failure(TranslationServer.translate("Du bist in keiner Abteilung."))
+	if not _server._is_near_group(player_id, STORAGE_GROUP):
+		return _fail(player_id, TranslationServer.translate("Das Materiallager steht auf dem Abteilungsgelände."))
+	var item: ItemData = GameData.get_item(item_id)
+	if item == null or amount <= 0 or not state.inventory.has(item_id, amount):
+		return _fail(player_id, TranslationServer.translate("So viel hast du nicht dabei."))
+	state.inventory.remove(item_id, amount)
+	department.storage[item_id] = int(department.storage.get(item_id, 0)) + amount
+	_log(department, TranslationServer.translate("%s lagert %d %s ein.") % [_server.display_name_of(player_id), amount, item.display_name])
+	_changed(department)
+	return RequestResult.success()
+
+
+func request_withdraw(player_id: int, item_id: String, amount: int) -> RequestResult:
+	var department: Department = _own_department(player_id)
+	var state: PlayerState = _server.get_state(player_id)
+	if department == null:
+		return RequestResult.failure(TranslationServer.translate("Du bist in keiner Abteilung."))
+	if not _server._is_near_group(player_id, STORAGE_GROUP):
+		return _fail(player_id, TranslationServer.translate("Das Materiallager steht auf dem Abteilungsgelände."))
+	var item: ItemData = GameData.get_item(item_id)
+	if item == null or amount <= 0 or int(department.storage.get(item_id, 0)) < amount:
+		return _fail(player_id, TranslationServer.translate("So viel liegt nicht im Lager."))
+	var account_id: String = _account(player_id)
+	var role: RoleData = GameData.get_role(department.role_of(account_id))
+	var today: int = floori(now() / 86400.0)
+	var taken: Dictionary = department.withdrawals.get(account_id, {})
+	var taken_today: int = int(taken.get("count", 0)) if int(taken.get("day", -1)) == today else 0
+	if (role == null or not role.unlimited_withdraw) and taken_today + amount > config().withdraw_daily_limit:
+		return _fail(player_id, TranslationServer.translate("Heute kannst du noch %d Sachen entnehmen (Tageslimit).") % maxi(config().withdraw_daily_limit - taken_today, 0))
+	if not state.inventory.add(item_id, amount):
+		return _fail(player_id, TranslationServer.translate("Kein Platz im Rucksack."))
+	department.storage[item_id] = int(department.storage[item_id]) - amount
+	if department.storage[item_id] <= 0:
+		department.storage.erase(item_id)
+	department.withdrawals[account_id] = {"day": today, "count": taken_today + amount}
+	_log(department, TranslationServer.translate("%s entnimmt %d %s.") % [_server.display_name_of(player_id), amount, item.display_name])
+	_changed(department)
+	return RequestResult.success()
+
+
+func request_choose_plot(player_id: int, plot_id: String) -> RequestResult:
+	var department: Department = _own_department(player_id)
+	if department == null or not _can(player_id, department, "can_choose_plot"):
+		return _fail(player_id, TranslationServer.translate("Den Lagerplatz wählt die Leitung."))
+	if not config().plots.has(plot_id):
+		return RequestResult.failure(TranslationServer.translate("Diesen Platz gibt es nicht."))
+	var owner: Department = owner_of_plot(plot_id)
+	if owner != null and owner != department:
+		return _fail(player_id, TranslationServer.translate("Dieser Platz gehört schon der Abteilung %s.") % owner.name)
+	department.plot_id = plot_id
+	var text: String = TranslationServer.translate("Lagerplatz gewählt: %s.") % tr_plot(plot_id)
+	_log(department, text)
+	department.chronicle.append({"time": now(), "text": text})
+	_changed(department)
+	return RequestResult.success()
+
+
+func owner_of_plot(plot_id: String) -> Department:
+	for department: Department in _departments.values():
+		if department.plot_id == plot_id:
+			return department
+	return null
+
+
+func tr_plot(plot_id: String) -> String:
+	return TranslationServer.translate(String(config().plots.get(plot_id, plot_id)))
+
+
+# --------------------------------------------------------------------------------------------
+# Leitungswahl
+# --------------------------------------------------------------------------------------------
+
+## Wahl starten, wenn die Abteilungsleitung inaktiv ist (oder fehlt).
+func request_start_election(player_id: int) -> RequestResult:
+	var department: Department = _own_department(player_id)
+	if department == null:
+		return RequestResult.failure(TranslationServer.translate("Du bist in keiner Abteilung."))
+	var cfg: GuildConfig = config()
+	var account_id: String = _account(player_id)
+	var head: String = department.head()
+	if not department.election.is_empty():
+		return _fail(player_id, TranslationServer.translate("Es läuft schon eine Wahl."))
+	if not head.is_empty() and department.is_active_member(head, now(), cfg.inactive_days):
+		return _fail(player_id, TranslationServer.translate("Die Abteilungsleitung ist aktiv – eine Wahl ist nicht nötig."))
+	var active_leaders: Array[String] = department.leaders().filter(func(leader: String) -> bool:
+		return leader != head and department.is_active_member(leader, now(), cfg.inactive_days))
+	var voters: Array[String] = []
+	if not active_leaders.is_empty():
+		if not account_id in active_leaders:
+			return _fail(player_id, TranslationServer.translate("Die Wahl starten die aktiven Leitenden."))
+		voters = active_leaders
+	else:
+		var joined: int = int(department.members[account_id].get("joined_at", now()))
+		if now() - joined < cfg.election_min_membership_days * 86400:
+			return _fail(player_id, TranslationServer.translate("Eine Wahl starten kann, wer seit %d Tagen dabei ist.") % cfg.election_min_membership_days)
+		voters = department.active_members(now(), cfg.inactive_days)
+	department.election = {"started_at": now(), "ends_at": now() + cfg.vote_days * 86400, "voters": voters,
+		"votes": {}}
+	_log(department, TranslationServer.translate("%s hat eine Leitungswahl gestartet (%d Tage).") % [department.member_name(account_id), cfg.vote_days])
+	_changed(department)
+	return RequestResult.success()
+
+
+func request_vote(player_id: int, candidate: String) -> RequestResult:
+	var department: Department = _own_department(player_id)
+	if department == null or department.election.is_empty():
+		return RequestResult.failure(TranslationServer.translate("Es läuft keine Wahl."))
+	var account_id: String = _account(player_id)
+	if not account_id in department.election.get("voters", []):
+		return _fail(player_id, TranslationServer.translate("Bei dieser Wahl stimmen die aktiven Leitenden ab."))
+	if not department.is_active_member(candidate, now(), config().inactive_days):
+		return _fail(player_id, TranslationServer.translate("Wählbar sind aktive Mitglieder."))
+	department.election["votes"][account_id] = candidate
+	_apply_rules(department)
+	_changed(department)
+	return RequestResult.success()
+
+
+# --------------------------------------------------------------------------------------------
+# Hilfen
+# --------------------------------------------------------------------------------------------
+
+func _account(player_id: int) -> String:
+	var state: PlayerState = _server.get_state(player_id)
+	return state.account_id if state != null else ""
+
+
+func _own_department(player_id: int) -> Department:
+	var account_id: String = _account(player_id)
+	return of_account(account_id) if not account_id.is_empty() else null
+
+
+func _can(player_id: int, department: Department, permission: String) -> bool:
+	var role: RoleData = GameData.get_role(department.role_of(_account(player_id)))
+	return role != null and bool(role.get(permission))
+
+
+func _fail(player_id: int, text: String) -> RequestResult:
+	return _server._fail(player_id, text)
+
+
+func _log(department: Department, text: String) -> void:
+	department.add_log(now(), text, config().log_max_entries)
+
+
+func _changed(department: Department) -> void:
+	department.version += 1
+	changed.emit(department.id)

@@ -39,6 +39,7 @@ var _open_panel: MenuPanel = null
 var _knot_panel: KnotPanel
 var _map_panel: MapPanel
 var _camp_panel: CampPanel
+var _guild_panel: GuildPanel
 
 
 func _ready() -> void:
@@ -76,6 +77,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_toggle_panel(_profile_panel)
 	elif event.is_action_pressed("toggle_map"):
 		_toggle_panel(_map_panel)
+	elif event.is_action_pressed("toggle_guild"):
+		_toggle_panel(_guild_panel)
 	elif event.is_action_pressed("toggle_build_menu") and not player.is_building():
 		_toggle_panel(_build_menu_panel)
 	elif event.is_action_pressed("release_mouse") and _open_panel != null:
@@ -111,10 +114,16 @@ func _add_minigame_panels() -> void:
 	_camp_panel = CampPanel.new()
 	_camp_panel.name = "CampPanel"
 	menus.add_child(_camp_panel)
-	for panel: MenuPanel in [_knot_panel, _map_panel, _camp_panel]:
+	_guild_panel = GuildPanel.new()
+	_guild_panel.name = "GuildPanel"
+	menus.add_child(_guild_panel)
+	for panel: MenuPanel in [_knot_panel, _map_panel, _camp_panel, _guild_panel]:
 		panel.close_requested.connect(close_panel)
 	Events.knots_requested.connect(open_panel.bind(_knot_panel))
 	Events.camp_requested.connect(open_panel.bind(_camp_panel))
+	Events.guild_requested.connect(func(page: String) -> void:
+		_guild_panel.page = page
+		open_panel(_guild_panel))
 	var compass := CompassStrip.new()
 	compass.name = "CompassStrip"
 	compass.set_anchors_preset(Control.PRESET_CENTER_TOP)

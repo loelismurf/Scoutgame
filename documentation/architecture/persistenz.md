@@ -140,6 +140,9 @@ Beispiel einer Journal-Zeile:
 Stand pro Mitspieler in `players/<id>.json`, gespeichert beim Gehen und alle 60 s. Der lokale Spieler
 (Solo/Host) steht in `world.json` (`local_player_id`).
 
-**Noch nicht umgesetzt:** Abteilungen, Tausch, Bauprojekt-Beiträge, Versionsnummern gegen Konflikte,
-Freigabe-Menü für Gebäude.
+**Abteilungen** (Block D): `departments/<id>.json` beim vollen Speichern, jede Änderung sofort als
+`departments` in der Journal-Buchung. Beim Laden gilt: Datei, danach alle Buchungen nach `world.json`.
+Rollen und Einstellungen prüfen die Versionsnummer (`version`) gegen gleichzeitige Änderungen.
+
+**Noch nicht umgesetzt:** Tausch, Bauprojekt-Beiträge, Freigabe-Menü für Gebäude.
 

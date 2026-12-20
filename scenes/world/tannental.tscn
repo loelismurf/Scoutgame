@@ -31,6 +31,10 @@
 [ext_resource type="PackedScene" path="res://scenes/camp/camp_site.tscn" id="44_camp_site"]
 [ext_resource type="Resource" path="res://data/npcs/npc_luca.tres" id="45_luca"]
 [ext_resource type="Resource" path="res://data/npcs/npc_ayla.tres" id="46_ayla"]
+[ext_resource type="PackedScene" path="res://scenes/guilds/guild_plot.tscn" id="47_guild_plot"]
+[ext_resource type="PackedScene" path="res://scenes/guilds/department_storage.tscn" id="48_storage"]
+[ext_resource type="PackedScene" path="res://scenes/guilds/guild_board.tscn" id="49_guild_board"]
+[ext_resource type="Script" path="res://scripts/guilds/neckerchief_painter.gd" id="50_painter"]
 [ext_resource type="Resource" path="res://data/npcs/npc_imhof.tres" id="24_imhof"]
 [ext_resource type="Resource" path="res://data/npcs/npc_gisler.tres" id="25_gisler"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/deed_board.tscn" id="26_board"]
@@ -325,6 +329,34 @@ position = Vector3(27, 0, 9)
 rotation_degrees = Vector3(0, -90, 0)
 data = ExtResource("46_ayla")
 
+[node name="GuildBoardWiese" parent="Interactables" instance=ExtResource("49_guild_board") groups=["snap_to_ground"]]
+position = Vector3(-27, 0, 49.5)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="DepartmentStorage" parent="Interactables" instance=ExtResource("48_storage") groups=["snap_to_ground"]]
+position = Vector3(-47, 0, 46)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="PlotFuchs" parent="Interactables" instance=ExtResource("47_guild_plot") groups=["snap_to_ground"]]
+position = Vector3(-57, 0, 35)
+rotation_degrees = Vector3(0, 0, 0)
+plot_id = "platz_fuchs"
+
+[node name="PlotDachs" parent="Interactables" instance=ExtResource("47_guild_plot") groups=["snap_to_ground"]]
+position = Vector3(-36, 0, 35)
+rotation_degrees = Vector3(0, 0, 0)
+plot_id = "platz_dachs"
+
+[node name="PlotReh" parent="Interactables" instance=ExtResource("47_guild_plot") groups=["snap_to_ground"]]
+position = Vector3(-57, 0, 57)
+rotation_degrees = Vector3(0, 180, 0)
+plot_id = "platz_reh"
+
+[node name="PlotLuchs" parent="Interactables" instance=ExtResource("47_guild_plot") groups=["snap_to_ground"]]
+position = Vector3(-36, 0, 57)
+rotation_degrees = Vector3(0, 180, 0)
+plot_id = "platz_luchs"
+
 [node name="CampSite" parent="." instance=ExtResource("44_camp_site") groups=["snap_to_ground"]]
 position = Vector3(16, 0, 12)
 
@@ -497,3 +529,6 @@ location_id = "wegzeichen_3"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Wegzeichen3Location"]
 shape = SubResource("BoxShape3D_story_area")
+
+[node name="NeckerchiefPainter" type="Node" parent="."]
+script = ExtResource("50_painter")

@@ -26,12 +26,18 @@ signal quest_completed(quest: QuestData)
 ## Eine eigene Anfrage ist beantwortet. action: &"gather", &"accept_quest", &"craft", &"build" …
 ## target: das betroffene Objekt (Sammelpunkt, Rezept-ID …) oder null.
 signal request_finished(action: StringName, ok: bool, target: Variant)
+## Eigene Abteilung, Verzeichnis, Lagerplätze oder Krawattenfarben haben sich geändert
+signal department_changed
 
 # Nur als Client: Kopie des eigenen Zustands, wie der Server ihn zuletzt geschickt hat.
 var _mirror: PlayerState = null
 # Nur auf dem Server: Mitspieler, deren Zustand am Ende des Bildes an ihren Client geht.
 var _dirty_peers: Dictionary = {}
 var _push_queued: bool = false
+# Abteilungen als Client: letzte Kopie vom Server (eigene Abteilung ganz, sonst nur das Öffentliche)
+var _department_data: Dictionary = {}
+var _department_public: Dictionary = {}
+var _department_push_queued: bool = false
 
 
 func _ready() -> void:
@@ -42,6 +48,7 @@ func _ready() -> void:
 	Server.player_notified.connect(_on_server_notified)
 	Server.quest_completed.connect(_on_server_quest_completed)
 	Server.player_message.connect(_on_server_message)
+	Server.department_changed.connect(_on_server_department_changed)
 	Network.connected_to_server.connect(func() -> void: _mirror = null)
 
 
@@ -148,6 +155,24 @@ func tie_knot(knot_id: String, sequence: PackedInt32Array) -> void:
 ## Lager planen und starten (Lagerplanungs-Tafel): action = select, block, suggest, start, cancel.
 func camp(action: String, args: Array = []) -> void:
 	_simple_action(&"camp", [action, args])
+
+
+## Abteilungs-Anfragen (scripts/guilds/department_registry.gd), z. B. guild("join", [id]).
+func guild(action: String, args: Array = []) -> void:
+	_simple_action(&"guild", [action, args])
+
+
+## Die eigene Abteilung (oder null). Nur lesen.
+func get_department() -> Department:
+	if not is_remote():
+		var state: PlayerState = get_state()
+		return Server.departments.of_account(state.account_id) if state != null else null
+	return Department.from_dict(_department_data) if not _department_data.is_empty() else null
+
+
+## Öffentliches über alle Abteilungen: {directory: [Kurzinfo], plots: {Platz: Kurzinfo}, ties: {Spieler: Farben}}
+func get_department_public() -> Dictionary:
+	return Server.departments.public_view() if not is_remote() else _department_public
 
 
 ## Pfadinamen in der Taufe wählen.
@@ -274,6 +299,37 @@ func _run_camp_action(player_id: int, action: String, args: Array) -> RequestRes
 	return refused
 
 
+# Abteilungs-Anfragen prüfen (Typen) und an Server.departments weitergeben.
+func _run_guild_action(player_id: int, action: String, args: Array) -> RequestResult:
+	var refused := RequestResult.failure("Ungültige Anfrage.")
+	var registry: DepartmentRegistry = Server.departments
+	var types: Dictionary = {
+		"found": [TYPE_DICTIONARY], "join": [TYPE_STRING], "answer": [TYPE_STRING, TYPE_BOOL], "leave": [],
+		"remove": [TYPE_STRING, TYPE_STRING], "role": [TYPE_INT, TYPE_STRING, TYPE_STRING],
+		"settings": [TYPE_INT, TYPE_DICTIONARY], "deposit": [TYPE_STRING, TYPE_INT],
+		"withdraw": [TYPE_STRING, TYPE_INT], "plot": [TYPE_STRING], "election": [], "vote": [TYPE_STRING],
+	}
+	if not types.has(action) or args.size() != (types[action] as Array).size():
+		return refused
+	for index: int in args.size():
+		if typeof(args[index]) != types[action][index]:
+			return refused
+	match action:
+		"found": return registry.request_found(player_id, args[0])
+		"join": return registry.request_join(player_id, args[0])
+		"answer": return registry.request_answer_join(player_id, args[0], args[1])
+		"leave": return registry.request_leave(player_id)
+		"remove": return registry.request_remove(player_id, args[0], args[1])
+		"role": return registry.request_set_role(player_id, args[0], args[1], args[2])
+		"settings": return registry.request_update_settings(player_id, args[0], args[1])
+		"deposit": return registry.request_deposit(player_id, args[0], args[1])
+		"withdraw": return registry.request_withdraw(player_id, args[0], args[1])
+		"plot": return registry.request_choose_plot(player_id, args[0])
+		"election": return registry.request_start_election(player_id)
+		"vote": return registry.request_vote(player_id, args[0])
+	return refused
+
+
 func _run_action(player_id: int, action: StringName, args: Array) -> RequestResult:
 	var refused := RequestResult.failure("Ungültige Anfrage.")
 	match action:
@@ -305,6 +361,10 @@ func _run_action(player_id: int, action: StringName, args: Array) -> RequestResu
 			if args.size() != 2 or not args[0] is String or not args[1] is Array:
 				return refused
 			return _run_camp_action(player_id, args[0], args[1])
+		&"guild":
+			if args.size() != 2 or not args[0] is String or not args[1] is Array:
+				return refused
+			return _run_guild_action(player_id, args[0], args[1])
 		&"pfadiname":
 			if args.size() != 1 or not args[0] is String:
 				return refused
@@ -415,6 +475,7 @@ func push_state(peer_id: int) -> void:
 	var state: PlayerState = Server.get_state(peer_id)
 	if state != null and peer_id in multiplayer.get_peers():
 		_receive_state.rpc_id(peer_id, state.to_dict(), state.account_id)
+		_queue_department_push()
 
 
 # Gilt die Anfrage? Nur von bekannten Mitspielern, und die mitgeschickte Position muss plausibel sein.
@@ -490,6 +551,31 @@ func _on_server_message(player_id: int, title: String, text: String) -> void:
 		_receive_message.rpc_id(player_id, title, text)
 
 
+func _on_server_department_changed(_department_id: String) -> void:
+	if not is_remote():
+		department_changed.emit()
+	_queue_department_push()
+
+
+func _queue_department_push() -> void:
+	if Network.is_online() and Network.is_server() and not _department_push_queued:
+		_department_push_queued = true
+		_push_departments.call_deferred()
+
+
+# Server: jedem Mitspieler seine Abteilung und das Öffentliche schicken (gesammelt am Ende des Bildes).
+func _push_departments() -> void:
+	_department_push_queued = false
+	var public_view: Dictionary = Server.departments.public_view()
+	for peer_id: int in multiplayer.get_peers():
+		var state: PlayerState = Server.get_state(peer_id)
+		if state == null:
+			continue
+		var department: Department = Server.departments.of_account(state.account_id)
+		_receive_departments.rpc_id(peer_id, department.to_dict() if department != null else {}, public_view)
+	department_changed.emit()  # Krawatten der Mitspieler auch beim Gastgeber neu färben
+
+
 func _is_remote_peer(player_id: int) -> bool:
 	return Network.is_online() and Network.is_server() and player_id != Server.LOCAL_PLAYER_ID
 
@@ -505,6 +591,13 @@ func _receive_state(data: Dictionary, account_id: String) -> void:
 	get_state().load_from_dict(data)
 	if first:
 		print("Client: Zustand vom Server erhalten (%d Quests aktiv)." % get_state().quest_log.get_active_ids().size())
+
+
+@rpc("authority", "call_remote", "reliable")
+func _receive_departments(own: Dictionary, public_view: Dictionary) -> void:
+	_department_data = own
+	_department_public = public_view
+	department_changed.emit()
 
 
 @rpc("authority", "call_remote", "reliable")

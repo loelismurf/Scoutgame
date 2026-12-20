@@ -69,6 +69,17 @@ func read_json(relative: String) -> Dictionary:
 	return {}
 
 
+## Alle JSON-Dateien in einem Unterordner (relative Pfade, z. B. «departments/<id>.json»).
+func list_json(relative_dir: String) -> PackedStringArray:
+	var result := PackedStringArray()
+	if not DirAccess.dir_exists_absolute(path(relative_dir)):
+		return result
+	for file_name: String in DirAccess.get_files_at(path(relative_dir)):
+		if file_name.ends_with(".json"):
+			result.append(relative_dir.path_join(file_name))
+	return result
+
+
 func has_file(relative: String) -> bool:
 	return FileAccess.file_exists(path(relative)) or FileAccess.file_exists(path(relative) + TMP_SUFFIX)
 

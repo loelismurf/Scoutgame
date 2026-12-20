@@ -41,6 +41,7 @@ var _last_transaction_id: String = ""
 var _dirty_players: Dictionary = {}
 var _pending_buildings: Array[Dictionary] = []
 var _pending_removed: Array[String] = []
+var _dirty_departments: Dictionary = {}
 var _flush_queued: bool = false
 var _restoring: bool = false
 # Gesperrt, wenn der Stand von einer neueren Spielversion stammt (sonst ginge er verloren).
@@ -64,6 +65,7 @@ func _ready() -> void:
 	Server.needs_changed.connect(_on_player_changed)
 	Server.building_spawned.connect(_on_building_spawned)
 	Server.building_removed.connect(_on_building_removed)
+	Server.department_changed.connect(_on_department_changed)
 	_autosave_timer = Timer.new()
 	_autosave_timer.wait_time = maxf(_config.autosave_seconds, 1.0)
 	_autosave_timer.timeout.connect(save_game)
@@ -118,7 +120,13 @@ func load_game() -> void:
 
 	var journal: Array[Dictionary] = _store.read_journal()
 	var buildings: Array = world.get("buildings", []).duplicate()
+	var departments: Dictionary = {}
+	for file_path: String in _store.list_json("departments"):
+		var department_data: Dictionary = _store.read_json(file_path)
+		if department_data.has("id"):
+			departments[department_data["id"]] = department_data
 	for entry: Dictionary in _entries_after(journal, String(world.get("last_transaction_id", ""))):
+		departments.merge(entry.get("departments", {}), true)
 		buildings.append_array(entry.get("buildings_added", []))
 		var removed: Array = entry.get("buildings_removed", [])
 		buildings = buildings.filter(func(building: Variant) -> bool:
@@ -128,6 +136,9 @@ func load_game() -> void:
 	else:
 		_last_transaction_id = String(world.get("last_transaction_id", ""))
 
+	Server.departments.clear()
+	for department_data: Dictionary in departments.values():
+		Server.departments.restore(department_data)
 	Server.restore_player(Server.LOCAL_PLAYER_ID, _local_account_id, player_data.get("state", {}))
 	for building: Variant in buildings:
 		if building is Dictionary:
@@ -259,6 +270,13 @@ func _on_building_removed(object_id: String) -> void:
 	_queue_flush()
 
 
+func _on_department_changed(department_id: String) -> void:
+	if _restoring or _store == null:
+		return
+	_dirty_departments[department_id] = true
+	_queue_flush()
+
+
 func _queue_flush() -> void:
 	if not _flush_queued:
 		_flush_queued = true
@@ -269,11 +287,17 @@ func _queue_flush() -> void:
 func flush_journal() -> void:
 	_flush_queued = false
 	if _store == null or _saving_blocked or (_dirty_players.is_empty() and _pending_buildings.is_empty()
-			and _pending_removed.is_empty()):
+			and _pending_removed.is_empty() and _dirty_departments.is_empty()):
 		_dirty_players.clear()
 		_pending_buildings.clear()
 		_pending_removed.clear()
+		_dirty_departments.clear()
 		return
+	var departments: Dictionary = {}
+	for department_id: String in _dirty_departments:
+		var department: Department = Server.departments.get_department(department_id)
+		if department != null:
+			departments[department_id] = department.to_dict()
 	var players: Dictionary = {}
 	for player_id: int in _dirty_players:
 		var state: PlayerState = Server.get_state(player_id)
@@ -285,12 +309,14 @@ func flush_journal() -> void:
 		"players": players,
 		"buildings_added": _pending_buildings.duplicate(),
 		"buildings_removed": _pending_removed.duplicate(),
+		"departments": departments,
 	}
 	_store.append_journal(entry)
 	_last_transaction_id = entry["tx"]
 	_dirty_players.clear()
 	_pending_buildings.clear()
 	_pending_removed.clear()
+	_dirty_departments.clear()
 
 
 # --------------------------------------------------------------------------------------------
@@ -308,6 +334,10 @@ func save_game() -> bool:
 	var ok: bool = true
 	for player_id: int in Server.get_player_ids():
 		ok = _write_player(player_id, now) and ok
+	for department: Department in Server.departments.get_all():
+		var department_data: Dictionary = department.to_dict()
+		department_data["save_version"] = SaveStore.SAVE_VERSION
+		ok = _store.write_json("departments/%s.json" % department.id, department_data) and ok
 
 	var world_data: Dictionary = {
 		"save_version": SaveStore.SAVE_VERSION,
