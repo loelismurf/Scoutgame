@@ -1,10 +1,13 @@
 # Karte (Taste M): Wanderkarte des Tannentals mit Raster (A1 …), Massstab, Nordpfeil, Höhenlinien,
-# Ortsnamen, eigener Position, den Figuren (wo sie gerade sind) und den Zielen laufender Aufgaben. Einstellungen: data/map/tannental_map.tres.
+# Ortsnamen, eigener Position, den Figuren (wo sie gerade sind), den Zielen laufender Aufgaben und den Orten
+# der endlosen Geschichte (Wimpel). Einstellungen: data/map/tannental_map.tres.
 # Das Bild wird beim ersten Öffnen im Hintergrund gezeichnet (MapImage.build).
 class_name MapPanel
 extends MenuPanel
 
 const MAP_SIZE: float = 600.0
+const PENNANT_COLOR: Color = Color(0.85, 0.15, 0.1)
+const INK_COLOR: Color = Color(0.15, 0.12, 0.1)
 
 var _texture_rect: TextureRect
 var _overlay: Control
@@ -96,6 +99,8 @@ func _draw_overlay() -> void:
 			Color(0.15, 0.12, 0.1))
 	if map.show_npcs:
 		_draw_npcs(map, font)
+	if map.show_story_sites:
+		_draw_story_sites(map, font)
 	if map.show_quest_targets:
 		_draw_quest_targets(map, font)
 	_draw_player(map)
@@ -173,6 +178,47 @@ func quest_targets() -> Array[Vector3]:
 			if location.location_id == objective.location_id:
 				targets.append(location.global_position)
 	return targets
+
+
+# Jeder Ort als kleiner Wimpel – wie die Stange, die in der Welt neben dem Ort steht.
+func _draw_story_sites(map: MapData, font: Font) -> void:
+	for mark: Dictionary in story_site_marks():
+		var map_point: Vector2 = MapImage.to_map(map, mark["position"]).clamp(Vector2.ZERO, Vector2.ONE)
+		var foot: Vector2 = map_point * MAP_SIZE
+		var top: Vector2 = foot + Vector2(0, -20)
+		_overlay.draw_line(foot, top, INK_COLOR, 2.0, true)
+		_overlay.draw_colored_polygon(PackedVector2Array([top, top + Vector2(12, 4), top + Vector2(0, 8)]),
+			PENNANT_COLOR)
+		_overlay.draw_circle(foot, 2.5, INK_COLOR)
+		var text: String = mark["label"] if mark["known"] else "?"
+		var size: int = 14 if mark["known"] else 17
+		# Name rechts vom Wimpel – oder links, wenn er sonst über den Kartenrand hinausragt.
+		var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+		var place := top + Vector2(14, 12)
+		if place.x + width > MAP_SIZE:
+			place.x = foot.x - 6 - width
+		_overlay.draw_string_outline(font, place, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 4,
+			Color(1, 1, 1, 0.8))
+		_overlay.draw_string(font, place, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, INK_COLOR)
+
+
+## Orte der endlosen Geschichte, die für den eigenen Spieler in der Welt stehen (für Karte und Tests):
+## je {id, position (Vector3), label (Name des Ortes), known (true = schon entdeckt bzw. Teil einer
+## laufenden Aufgabe; unentdeckte Orte zeigen nur «?», damit das Entdecken spannend bleibt)}.
+func story_site_marks() -> Array[Dictionary]:
+	var marks: Array[Dictionary] = []
+	var state: PlayerState = Client.get_state()
+	var weaver: StoryWeaver = GameData.story_weaver
+	if state == null or weaver == null:
+		return marks
+	for quest_id: String in EndlessStory.open_sites(state):
+		var plan: Dictionary = weaver.describe(quest_id)
+		if plan.is_empty():
+			continue
+		var position: Vector2 = plan["position"]
+		marks.append({"id": quest_id, "position": Vector3(position.x, 0, position.y),
+			"label": String(plan["values"]["Ort"]), "known": state.quest_log.is_active(quest_id)})
+	return marks
 
 
 func _draw_player(map: MapData) -> void:

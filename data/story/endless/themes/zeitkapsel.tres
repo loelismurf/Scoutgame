@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryThemeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/story_theme_data.gd" id="1_theme"]
+
+[resource]
+script = ExtResource("1_theme")
+id = "zeitkapsel"
+title_patterns = Array[String](["Die Zeitkapsel des Falkennests", "Briefe aus einer anderen Zeit"])
+keepsakes = Array[String](["die verrostete Blechdose", "die Liste mit alten Pfadinamen"])
+intro_patterns = Array[String](["{giver} schüttelt {fund}. Es klappert. «Die Eule erzählt, die alte Abteilung habe einmal eine Zeitkapsel vergraben. Vielleicht ist das ein Teil davon?»", "«Rate mal, was beim Aufräumen aufgetaucht ist», sagt {giver} und zeigt dir {fund}. «Da steht: ‹Öffnen, wenn das Falkennest wieder Leben hat.›»"])
+teaser_patterns = Array[String](["In der Kapsel fehlt etwas. Ein Brief verweist auf einen weiteren Ort.", "Einer der alten Pfadinamen taucht immer wieder auf. Wer war das wohl?"])
+finale_patterns = Array[String](["Die Zeitkapsel ist vollständig: Briefe, Fotos und ein Halstuchknoten. Die alte Abteilung grüsst die neue – also dich.", "Ganz unten in der Kapsel liegt ein Zettel: «Wer das liest, gehört jetzt dazu.» {giver} lacht: «Das wussten wir ja schon.»"])
+reward_skills = Array[String](["kreativitaet", "team"])

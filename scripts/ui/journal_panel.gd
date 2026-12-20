@@ -1,5 +1,6 @@
 # Quest-Tagebuch (Taste J): alle laufenden Quests mit Beschreibung, erledigten Schritten und dem
-# aktuellen Ziel; darunter die abgeschlossenen Quests. Künftige Schritte bleiben verborgen (keine Spoiler).
+# aktuellen Ziel; darunter die erlebten Geschichten der endlosen Geschichte und die abgeschlossenen Quests.
+# Künftige Schritte bleiben verborgen (keine Spoiler).
 # Liest nur – ändert nichts am Spielstand.
 class_name JournalPanel
 extends MenuPanel
@@ -21,6 +22,9 @@ func refresh() -> void:
 		add_content(make_label("Keine laufenden Aufgaben. Figuren mit einem «!» haben etwas für dich.", 16))
 	for quest_id: String in active_ids:
 		_add_active_quest(GameData.get_quest(quest_id), quest_log)
+
+	# Vor «Erledigt», weil diese Liste mit der Zeit lang wird.
+	_add_chronicle(Client.get_state())
 
 	var completed_ids: Array[String] = quest_log.get_completed_ids()
 	if not completed_ids.is_empty():
@@ -45,6 +49,22 @@ func _add_active_quest(quest: QuestData, quest_log: QuestLog) -> void:
 			if required > 1:
 				text += tr(" (%d/%d)") % [quest_log.get_progress(quest.id), required]
 			add_content(_colored(make_label(text, 16), CURRENT_COLOR))
+
+
+# Erlebte Geschichten: Die endlose Geschichte hat keine Liste «Erledigt» (ihre Quests sind erfunden und
+# werden nicht einzeln gespeichert). Stattdessen: Zähler und die Titel der letzten Geschichten, neueste zuerst.
+# Wie viele Titel bleiben, steht in data/story/endless/weaver.tres (chronicle_size).
+func _add_chronicle(state: PlayerState) -> void:
+	var chronicle: Array[String] = state.story_thread.chronicle
+	var stories: int = state.progression.get_stat("stories_completed")
+	var places: int = state.progression.get_stat("places_discovered")
+	if chronicle.is_empty() and stories == 0 and places == 0:
+		return
+	add_content(HSeparator.new())
+	add_content(make_label("Erlebte Geschichten", 20))
+	add_content(make_label(tr("Abgeschlossene Geschichten: %d · Entdeckte Orte: %d") % [stories, places], 14))
+	for index: int in range(chronicle.size() - 1, -1, -1):
+		add_content(_colored(make_label("✓  " + chronicle[index], 15), DONE_COLOR))
 
 
 func _colored(label: Label, color: Color) -> Label:

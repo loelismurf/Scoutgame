@@ -69,6 +69,7 @@
 [ext_resource type="Script" path="res://scripts/world/npc_spot.gd" id="npc_spot"]
 [ext_resource type="Script" path="res://scripts/world/timed_presence.gd" id="timed_presence"]
 [ext_resource type="PackedScene" path="res://scenes/world/landmarks/marktstand.tscn" id="lm_marktstand"]
+[ext_resource type="Script" path="res://scripts/story/endless/story_sites.gd" id="90_story_sites"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
 sky_top_color = Color(0.3, 0.5, 0.82, 1)
@@ -385,6 +386,9 @@ plot_id = "platz_luchs"
 position = Vector3(16, 0, 12)
 
 [node name="Buildings" type="Node3D" parent="." groups=["building_container"]]
+
+[node name="StorySites" type="Node3D" parent="."]
+script = ExtResource("90_story_sites")
 
 [node name="BuildZoneWaldrand" type="Node3D" parent="." groups=["snap_to_ground"]]
 position = Vector3(-86, 0, 46)

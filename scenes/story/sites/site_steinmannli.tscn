@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/world/nature/rock_small.tscn" id="1_rock"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/fern.tscn" id="2_fern"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_waymark.tscn" id="3_waymark"]
+
+[node name="SiteSteinmannli" type="Node3D"]
+editor_description = "Ort der endlosen Geschichte (E-039). Kinder «Task» (Arbeitsstelle) und «WandererSpot» nicht umbenennen."
+
+[node name="Base" parent="." instance=ExtResource("1_rock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.6)
+
+[node name="Middle" parent="." instance=ExtResource("1_rock")]
+transform = Transform3D(0.5362, 0, -0.45, 0, 0.7, 0, 0.45, 0, 0.5362, 0.05, 0.55, -0.6)
+
+[node name="Top" parent="." instance=ExtResource("1_rock")]
+transform = Transform3D(0, 0, -0.45, 0, 0.45, 0, 0.45, 0, 0, 0, 0.95, -0.6)
+
+[node name="RockA" parent="." instance=ExtResource("1_rock")]
+transform = Transform3D(0.5638, 0, -0.2052, 0, 0.6, 0, 0.2052, 0, 0.5638, -1.8, 0, 0.4)
+
+[node name="Fern" parent="." instance=ExtResource("2_fern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0, -1.6)
+
+[node name="Task" parent="." instance=ExtResource("3_waymark")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 1.2, 0, 0.6)
+
+[node name="WandererSpot" type="Marker3D" parent="."]
+transform = Transform3D(-0.9397, 0, -0.342, 0, 1, 0, 0.342, 0, -0.9397, -1.4, 0, 1.9)

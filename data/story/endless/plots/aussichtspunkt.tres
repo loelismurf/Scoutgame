@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="StoryPlotData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/story_plot_data.gd" id="1_plot"]
+[ext_resource type="Script" path="res://scripts/data_types/story_plot_step.gd" id="2_step"]
+[ext_resource type="Script" path="res://scripts/data_types/item_data.gd" id="9_item_data"]
+
+[sub_resource type="Resource" id="Step_0"]
+script = ExtResource("2_step")
+kind = "go_to_site"
+description_patterns = Array[String](["Finde {ort}, {richtung}"])
+
+[sub_resource type="Resource" id="Step_1"]
+script = ExtResource("2_step")
+kind = "interact_site"
+description_patterns = Array[String](["Entziffere das Zeichen"])
+
+[sub_resource type="Resource" id="Step_2"]
+script = ExtResource("2_step")
+kind = "talk_giver"
+description_patterns = Array[String](["Erzähl {giver}, wohin das Zeichen zeigt"])
+
+[resource]
+script = ExtResource("1_plot")
+id = "aussichtspunkt"
+roles = Array[String](["middle"])
+title_patterns = Array[String](["Von oben sieht man mehr", "Zeichen am Wegrand"])
+offer_patterns = Array[String](["Ein altes Zeichen {beim_ort}, {richtung}, soll die Richtung zum nächsten Hinweis zeigen."])
+completion_patterns = Array[String](["Das Zeichen ist eindeutig. {giver} wird staunen."])
+steps = Array[ExtResource("2_step")]([SubResource("Step_0"), SubResource("Step_1"), SubResource("Step_2")])
+site_kinds = Array[String](["steinmannli", "wegkreuz"])
+reward_skills = Array[String]([])

@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="StoryPlotData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/story_plot_data.gd" id="1_plot"]
+[ext_resource type="Script" path="res://scripts/data_types/story_plot_step.gd" id="2_step"]
+[ext_resource type="Script" path="res://scripts/data_types/item_data.gd" id="9_item_data"]
+
+[sub_resource type="Resource" id="Step_0"]
+script = ExtResource("2_step")
+kind = "go_to_site"
+description_patterns = Array[String](["Geh {zum_ort}, {richtung}"])
+
+[sub_resource type="Resource" id="Step_1"]
+script = ExtResource("2_step")
+kind = "talk_wanderer"
+description_patterns = Array[String](["Frag {wanderer}, was hier los war"])
+
+[sub_resource type="Resource" id="Step_2"]
+script = ExtResource("2_step")
+kind = "talk_giver"
+description_patterns = Array[String](["Berichte {giver}, was {wanderer} erzählt hat"])
+
+[resource]
+script = ExtResource("1_plot")
+id = "geruecht"
+roles = Array[String](["opening"])
+title_patterns = Array[String](["Man erzählt sich …", "Ein Gerücht im Dorf"])
+offer_patterns = Array[String](["Im Dorf erzählt man sich, dass {wanderer} {beim_ort} etwas gesehen hat. {Ort} liegt {richtung}."])
+completion_patterns = Array[String](["«Das passt zusammen», murmelt {giver}. «Wir sind auf der richtigen Spur.»"])
+steps = Array[ExtResource("2_step")]([SubResource("Step_0"), SubResource("Step_1"), SubResource("Step_2")])
+site_kinds = Array[String]([])
+reward_skills = Array[String]([])

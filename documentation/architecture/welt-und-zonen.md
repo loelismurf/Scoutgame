@@ -91,9 +91,14 @@ am Rand (`path_edge_width`) genau der Boden darunter – so geht der Weg weich i
 
 ## Entdeckungsorte und Sammelstellen in der ganzen Welt
 
-Stand «Welt füllen» (E-039). Damit es sich lohnt, die Welt zu erkunden, liegen in der ganzen Welt
+Stand «Welt füllen» (E-040). Damit es sich lohnt, die Welt zu erkunden, liegen in der ganzen Welt
 **Entdeckungsorte** und **Sammelstellen** – nicht nur rund ums Pfadiheim. Der Test
 `tests/integration/test_discoveries.gd` verlangt, dass beide in mindestens 8 der 16 Zonen vorkommen.
+
+Nicht verwechseln: Diese **festen Entdeckungsorte** (Landmarke, einmalige XP, `data/discoveries/`) sind etwas anderes
+als die **Wimpel-Orte der endlosen Geschichte** (immer wieder neu erfunden, mit Quest –
+[Endlose Geschichte](../gameplay/endlose-geschichte.md), E-039). Beide zählen eigene Werte im Fortschritt
+(`discoveries` bzw. `discoveries_completed`/`places_discovered`).
 
 ### Entdeckungsorte
 

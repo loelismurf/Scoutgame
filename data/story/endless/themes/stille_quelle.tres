@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryThemeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/story_theme_data.gd" id="1_theme"]
+
+[resource]
+script = ExtResource("1_theme")
+id = "stille_quelle"
+title_patterns = Array[String](["Die stille Quelle", "Wasser für das Tal"])
+keepsakes = Array[String](["die alte Wasserkarte des Tals", "die Messlatte mit Wasserständen"])
+intro_patterns = Array[String](["{giver} zeigt auf {fund}: «Früher gab es überall im Tal Quellen. Heute finden wir die Hälfte nicht mehr. Hilfst du mir suchen?»", "«Die Brunnen im Dorf führen weniger Wasser», sagt {giver} und rollt {fund} aus. «Vielleicht ist oben irgendwo etwas verstopft.»"])
+teaser_patterns = Array[String](["Eine Quelle läuft wieder – aber das Wasser kommt noch von weiter oben.", "Das Rätsel ist halb gelöst. Die nächste Quelle wartet."])
+finale_patterns = Array[String](["Die Quellen sprudeln wieder, die Dorfbrunnen laufen. {giver} stellt dir ein Glas frisches Wasser hin: «Auf das Tal!»", "Mit {fund_dativ} und deinen Notizen weiss jetzt das ganze Dorf, wo das Wasser herkommt – und wie man es schützt."])
+reward_skills = Array[String](["natur", "organisation"])

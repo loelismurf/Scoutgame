@@ -14,6 +14,8 @@ var needs: Needs
 var deed_board: GoodDeedBoard
 ## Lager (Planung, laufendes Lager, Lagerchronik).
 var camp: CampState
+## Faden der endlosen Geschichte (Episoden, Entdeckungsorte, Chronik) – scripts/story/endless/.
+var story_thread: StoryThread
 ## Pfadiname aus der Taufe (Kapitel 1), leer bis dahin.
 var pfadiname: String = ""
 ## Stummgeschaltete und blockierte Spieler (Konto-IDs). Blockieren wirkt in beide Richtungen.
@@ -29,13 +31,14 @@ func _init(id: int, backpack_slots: int) -> void:
 	needs = Needs.new()
 	deed_board = GoodDeedBoard.new()
 	camp = CampState.new()
+	story_thread = StoryThread.new()
 
 
 ## Für den Spielstand und das Journal (ohne Position – die speichert SaveSession separat).
 func to_dict() -> Dictionary:
 	return {"inventory": inventory.to_dict(), "quests": quest_log.to_dict(), "progression": progression.to_dict(),
 		"needs": needs.to_dict(), "deed_board": deed_board.to_dict(),
-		"camp": camp.to_dict(), "pfadiname": pfadiname, "muted": muted.duplicate(), "blocked": blocked.duplicate()}
+		"camp": camp.to_dict(), "story_thread": story_thread.to_dict(), "pfadiname": pfadiname, "muted": muted.duplicate(), "blocked": blocked.duplicate()}
 
 
 func load_from_dict(data: Dictionary) -> void:
@@ -46,6 +49,7 @@ func load_from_dict(data: Dictionary) -> void:
 	progression.load_from_dict(data.get("progression", {}))
 	needs.load_from_dict(data.get("needs", {}))
 	deed_board.load_from_dict(data.get("deed_board", {}))
+	story_thread.load_from_dict(data.get("story_thread", {}))
 	pfadiname = String(data.get("pfadiname", ""))
 	muted.assign(data.get("muted", []).map(func(value: Variant) -> String: return String(value)))
 	blocked.assign(data.get("blocked", []).map(func(value: Variant) -> String: return String(value)))

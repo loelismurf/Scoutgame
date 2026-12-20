@@ -19,6 +19,9 @@ const NEEDS_DIR: String = "res://data/needs/"
 const SHOPS_DIR: String = "res://data/shops/"
 const JOBS_DIR: String = "res://data/jobs/"
 const STORY_DIR: String = "res://data/story/"
+## Bausteine der endlosen Geschichte (Geschichtenweber, E-039)
+const ENDLESS_DIR: String = "res://data/story/endless/"
+const WEAVER_PATH: String = "res://data/story/endless/weaver.tres"
 const KNOTS_DIR: String = "res://data/knots/"
 const DISCOVERIES_DIR: String = "res://data/discoveries/"
 const CAMP_TEMPLATES_DIR: String = "res://data/camps/templates/"
@@ -41,6 +44,8 @@ const ROLES_DIR: String = "res://data/guilds/roles/"
 const LOGO_PARTS_PATH: String = "res://data/guilds/logo_parts.tres"
 const BLOCKED_WORDS_PATH: String = "res://data/moderation/blocked_words.tres"
 
+## Erfindet die endlose Geschichte und die Entdeckungsorte (scripts/story/endless/story_weaver.gd).
+var story_weaver: StoryWeaver
 ## Allgemeine Regeln (Rucksackgrösse, Reichweiten).
 var rules: GameRules
 var progression: ProgressionConfig
@@ -124,6 +129,7 @@ func reload() -> void:
 		if chapter != null:
 			_chapters.append(chapter)
 	_chapters.sort_custom(func(a: StoryChapterData, b: StoryChapterData) -> bool: return a.number < b.number)
+	story_weaver = _load_weaver()
 
 
 func get_item(id: String) -> ItemData:
@@ -138,12 +144,28 @@ func get_building(id: String) -> BuildingData:
 	return _buildings.get(id) as BuildingData
 
 
+## Auch wandernde Figuren der endlosen Geschichte («gen_wd_…») – die erfindet der Geschichtenweber.
 func get_npc(id: String) -> NpcData:
-	return _npcs.get(id) as NpcData
+	var npc: NpcData = _npcs.get(id) as NpcData
+	if npc == null and StoryWeaver.is_generated(id) and story_weaver != null:
+		return story_weaver.wanderer_for(id)
+	return npc
 
 
+## Auch erfundene Quests der endlosen Geschichte («gen_…») – die rechnet der Geschichtenweber aus der ID.
 func get_quest(id: String) -> QuestData:
-	return _quests.get(id) as QuestData
+	var quest: QuestData = _quests.get(id) as QuestData
+	if quest == null and StoryWeaver.is_generated(id) and story_weaver != null:
+		return story_weaver.build_quest(id)
+	return quest
+
+
+## Die letzte Hauptaufgabe der Geschichte aus Dateien. Danach erzählt der Geschichtenweber weiter.
+func get_last_story_quest() -> String:
+	for index: int in range(_chapters.size() - 1, -1, -1):
+		if not _chapters[index].quest_ids.is_empty():
+			return _chapters[index].quest_ids[-1]
+	return ""
 
 
 func get_safety_hint(id: String) -> SafetyHintData:
@@ -409,6 +431,28 @@ func _load_by_id(dir_path: String) -> Dictionary:
 
 
 ## Pfade aller .tres-Dateien eines Ordners, rekursiv. Öffentlich, damit Tests sie nutzen können.
+func _load_weaver() -> StoryWeaver:
+	var config := load(WEAVER_PATH) as StoryWeaverConfig
+	if config == null:
+		return null
+	var themes: Array[StoryThemeData] = []
+	var plots: Array[StoryPlotData] = []
+	var sites: Array[StorySiteData] = []
+	for path: String in list_resource_files(ENDLESS_DIR):
+		var resource: Resource = load(path)
+		if resource is StoryThemeData:
+			themes.append(resource)
+		elif resource is StoryPlotData:
+			plots.append(resource)
+		elif resource is StorySiteData:
+			sites.append(resource)
+	# Feste Reihenfolge (nach Dateipfad) – sonst würfelt der Weber auf jedem Rechner anders.
+	themes.sort_custom(func(a: Resource, b: Resource) -> bool: return a.resource_path < b.resource_path)
+	plots.sort_custom(func(a: Resource, b: Resource) -> bool: return a.resource_path < b.resource_path)
+	sites.sort_custom(func(a: Resource, b: Resource) -> bool: return a.resource_path < b.resource_path)
+	return StoryWeaver.new(config, themes, plots, sites)
+
+
 static func list_resource_files(dir_path: String) -> Array[String]:
 	var files: Array[String] = []
 	var dir := DirAccess.open(dir_path)

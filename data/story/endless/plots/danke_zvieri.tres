@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="StoryPlotData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/story_plot_data.gd" id="1_plot"]
+[ext_resource type="Script" path="res://scripts/data_types/story_plot_step.gd" id="2_step"]
+[ext_resource type="Script" path="res://scripts/data_types/item_data.gd" id="9_item_data"]
+[ext_resource type="Resource" path="res://data/items/beeren.tres" id="3_beeren"]
+
+[sub_resource type="Resource" id="Step_0"]
+script = ExtResource("2_step")
+kind = "go_to_site"
+description_patterns = Array[String](["Geh {zum_ort}, {richtung}"])
+
+[sub_resource type="Resource" id="Step_1"]
+script = ExtResource("2_step")
+kind = "bring_wanderer"
+description_patterns = Array[String](["Sammle {menge} {gegenstand} fürs Zvieri"])
+items = Array[ExtResource("9_item_data")]([ExtResource("3_beeren")])
+amount_min = 3
+amount_max = 5
+
+[sub_resource type="Resource" id="Step_2"]
+script = ExtResource("2_step")
+kind = "talk_giver"
+description_patterns = Array[String](["Erzähl {giver} das Ende der Geschichte"])
+
+[resource]
+script = ExtResource("1_plot")
+id = "danke_zvieri"
+roles = Array[String](["finale"])
+title_patterns = Array[String](["Ein Zvieri zum Dank", "Zum Schluss: gemeinsam feiern"])
+offer_patterns = Array[String](["Das Rätsel um {fund} ist fast gelöst. Zum Abschluss lädt {wanderer} zu einem Zvieri {beim_ort} ein – bring etwas mit!"])
+completion_patterns = Array[String](["Beim Zvieri erzählt {wanderer} die ganze Geschichte. Jetzt passt alles zusammen."])
+steps = Array[ExtResource("2_step")]([SubResource("Step_0"), SubResource("Step_1"), SubResource("Step_2")])
+site_kinds = Array[String]([])
+reward_skills = Array[String]([])

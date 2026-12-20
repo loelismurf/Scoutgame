@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="StoryPlotData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/story_plot_data.gd" id="1_plot"]
+[ext_resource type="Script" path="res://scripts/data_types/story_plot_step.gd" id="2_step"]
+[ext_resource type="Script" path="res://scripts/data_types/item_data.gd" id="9_item_data"]
+
+[sub_resource type="Resource" id="Step_0"]
+script = ExtResource("2_step")
+kind = "talk_wanderer"
+description_patterns = Array[String](["Hör {wanderer} zu"])
+
+[sub_resource type="Resource" id="Step_1"]
+script = ExtResource("2_step")
+kind = "interact_site"
+description_patterns = Array[String](["Schau dir an, wovon {wanderer} erzählt"])
+
+[sub_resource type="Resource" id="Step_2"]
+script = ExtResource("2_step")
+kind = "talk_wanderer"
+description_patterns = Array[String](["Erzähl {wanderer}, was du entdeckt hast"])
+
+[resource]
+script = ExtResource("1_plot")
+id = "geschichte_am_ort"
+roles = Array[String](["discovery"])
+title_patterns = Array[String](["Eine Geschichte aus alten Zeiten", "Was dieser Ort erzählt"])
+offer_patterns = Array[String](["{wanderer} sitzt {beim_ort} und erzählt jedem, der zuhört, von früher."])
+completion_patterns = Array[String](["Was für eine Geschichte! Du wirst {ort} nicht so schnell vergessen."])
+steps = Array[ExtResource("2_step")]([SubResource("Step_0"), SubResource("Step_1"), SubResource("Step_2")])
+site_kinds = Array[String]([])
+reward_skills = Array[String](["natur", "kreativitaet"])

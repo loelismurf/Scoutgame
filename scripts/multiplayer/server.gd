@@ -56,6 +56,8 @@ var projects: ProjectService = ProjectService.new(self)
 var groups: GroupService = GroupService.new(self)
 ## Chat und Moderation (Block D): scripts/chat/chat_service.gd
 var chat: ChatService = ChatService.new(self)
+## Endlose Geschichte und Entdeckungsorte (E-039)
+var endless: EndlessStory = EndlessStory.new(self)
 ## Lagerplaner mit eCamp (Block E): scripts/guilds/camp/ecamp_link.gd – startet bei Bedarf die Docker-Dienste
 var ecamp: EcampLink
 # Regeln der Abteilungen (Wahlen, inaktive Leitung) regelmässig prüfen.
@@ -89,6 +91,7 @@ func register_player(player_id: int, player_node: Node3D) -> void:
 	state.needs.changed.connect(func() -> void: needs_changed.emit(player_id))
 	state.deed_board.changed.connect(func() -> void: needs_changed.emit(player_id))
 	state.camp.changed.connect(func() -> void: needs_changed.emit(player_id))  # Lager gehört zum Alltag
+	state.story_thread.changed.connect(func() -> void: quests_changed.emit(player_id))  # neue Orte zeigen
 	_states[player_id] = state
 	start_story(player_id)
 
@@ -569,7 +572,9 @@ func request_reach_location(player_id: int, location: QuestLocation) -> RequestR
 	# Der Server prüft selbst, ob die Figur wirklich im Bereich steht.
 	if not location.overlaps_body(player_node):
 		return RequestResult.failure("Nicht am Ort.")
-	raise_stat(player_id, "location:" + location.location_id, 1)
+	if not StoryWeaver.is_generated(location.location_id):  # erfundene Orte gibt es endlos viele
+		raise_stat(player_id, "location:" + location.location_id, 1)
+	endless.on_location_reached(player_id, location.location_id)
 	_process_quest_event(player_id, QuestEvent.new(QuestEvent.LOCATION_REACHED, location.location_id))
 	return RequestResult.success()
 
@@ -741,6 +746,7 @@ func raise_stat(player_id: int, key: String, value: int) -> void:
 
 
 ## Hauptgeschichte: alle Hauptaufgaben beginnen, deren Vorbedingungen erfüllt sind (auto_start).
+## Danach erzählt der Geschichtenweber endlos weiter (EndlessStory).
 func start_story(player_id: int) -> void:
 	var state: PlayerState = get_state(player_id)
 	if state == null:
@@ -750,6 +756,7 @@ func start_story(player_id: int) -> void:
 			_notify(player_id, tr("Neue Hauptaufgabe: %s") % quest.title)
 			player_message.emit(player_id, quest.title, quest.offer_text)
 			_process_quest_event(player_id, QuestEvent.new(QuestEvent.INVENTORY_CHANGED))
+	endless.continue_for(player_id)
 
 
 ## Figur an einen Ort versetzen (Story-Instanz). Der Server bestimmt; Mitspieler werden mitgeteilt.
@@ -895,6 +902,7 @@ func _process_quest_event(player_id: int, event: QuestEvent) -> Array[QuestData]
 		quest_completed.emit(player_id, quest)
 		_check_chapter(player_id, quest)
 		camps.on_quest_completed(player_id, quest)
+		endless.on_quest_completed(player_id, quest)
 	# Belohnungen verändern den Rucksack – das kann Sammelziele anderer Quests erfüllen.
 	if not finished.is_empty():
 		start_story(player_id)
@@ -937,7 +945,8 @@ func _grant_rewards(player_id: int, quest: QuestData) -> void:
 			xp += roundi(xp * bonus)
 			_notify(player_id, tr("Teamwork-Bonus: +%d %%") % roundi(bonus * 100.0))
 	grant_xp(player_id, xp, quest.reward_skills)
-	count_stat(player_id, "quest:" + quest.id)
+	if not quest.generated:  # erfundene Quests zählt der Faden der Geschichte (StoryThread)
+		count_stat(player_id, "quest:" + quest.id)
 	count_stat(player_id, "quests_completed")
 	for reward: ItemAmount in quest.reward_items:
 		if inventory.add(reward.item.id, reward.amount):

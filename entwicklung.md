@@ -167,16 +167,21 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
 Prüfung der Open World (2026-12-20): Alle Spielinhalte lagen in 4 von 16 Zonen, fast alles höchstens 130 m vom
 Pfadiheim. Wochentage, Wetter und Nacht hatten keine spielerische Wirkung. Bevor neue Gebiete dazukommen, wird die
 bestehende Welt (1 × 1 km) bespielt.
+**Stand 2026-12-20:** 5 von 7 Punkten erledigt und in `main` gemergt. Die Welt hat jetzt Inhalte in mehr als der
+Hälfte der Zonen (10 Entdeckungsorte, 18 neue Sammelstellen), Wochentag/Tageszeit/Wetter wirken auf Quests
+(Markttag, Nachtwanderung, Nebel-OL), und 7 Figuren gehen nach Tagesplan durchs Tal. Offen: gebietseigene
+Sammelgüter und – am wichtigsten – Spielspass-Test 1 mit echten Personen.
 - [x] Sammelstellen in die Welt verteilen (Wald, Bachufer, Seeufer, Hänge) – die Stellen beim Heim bleiben für die Geschichte;
-  18 neue Stellen → [Welt und Zonen](documentation/architecture/welt-und-zonen.md#entdeckungsorte-und-sammelstellen-in-der-ganzen-welt), E-039
-- [x] Entdeckungsorte mit Entdeckungs-XP (10 Orte, auch in den leeren Zonen), Abzeichen «Entdecker» und «Tannental-Kenner»;
+  18 neue Stellen → [Welt und Zonen](documentation/architecture/welt-und-zonen.md#entdeckungsorte-und-sammelstellen-in-der-ganzen-welt), E-040
+- [x] Entdeckungsorte mit Entdeckungs-XP (10 feste Orte mit Landmarke, auch in den leeren Zonen – nicht die Wimpel-Orte
+  der endlosen Geschichte), Abzeichen «Entdecker» und «Tannental-Kenner»;
   Landmarken aus Bausatz-Teilen, Banner «Entdeckt!», Bildertour `--nur=entdeckungen`
 - [x] Kompass-Rätsel (3.2/3.3) ohne Zielmarkierung auf der Karte – Peilungsmarke im Kompassband, Hilfe nach 180 s
   → [Minispiele 3](documentation/gameplay/minispiele.md#3-kompass)
 - [x] Quest-Bedingungen Wochentag / Tageszeit / Wetter (Konzept 6.1) – Markttag (Mi), Nachtwanderung (22–6 Uhr),
-  Nebel-Orientierungslauf (Nebel) → [Alltagssysteme 6](documentation/gameplay/alltagssysteme.md#quests-nur-zu-bestimmten-zeiten), E-040
+  Nebel-Orientierungslauf (Nebel) → [Alltagssysteme 6](documentation/gameplay/alltagssysteme.md#quests-nur-zu-bestimmten-zeiten), E-041
 - [x] Einfache Tagespläne für 2–3 NPCs – ausgebaut auf 7 Figuren mit Wochentags- und Regenvarianten, Marktstand
-  am Mittwoch, Figuren auf der Karte → [Alltagssysteme](documentation/gameplay/alltagssysteme.md) Abschnitt 7, E-041
+  am Mittwoch, Figuren auf der Karte → [Alltagssysteme](documentation/gameplay/alltagssysteme.md) Abschnitt 7, E-042
 - [ ] Gebietseigene Sammelgüter mit Verwendung (z. B. Tannzapfen, Pilze nach Regen)
 - [ ] Spielspass-Test 1 nachholen (5 Personen, Kapitel 1–3)
 
@@ -185,6 +190,10 @@ bestehende Welt (1 × 1 km) bespielt.
 - [ ] Abteilungen komplett: alle Rollen, Kleingruppen, Kalender, Abstimmungen (2 Wo.)
 - [ ] Neue Gebiete: Spiegelsee, Alp Sonnenegg, Schlucht mit Hängebrücke (4 Wo.)
 - [ ] Story-Kapitel 4–5, NPC-Leitungsmission (2 Wo.)
+- [x] Endlose Geschichte (Wunsch Entwickler): Geschichtenweber erfindet nach dem letzten Kapitel endlos
+  Geschichten in 3 Episoden, ab Kapitel 1 immer 3 Entdeckungsorte mit Wimpel in der Welt und auf der Karte,
+  erlebte Geschichten im Tagebuch (E-039,
+  [Endlose Geschichte](documentation/gameplay/endlose-geschichte.md))
 - [ ] Freizeit & Charakter: Angeln, Bogenschiessen, Fotomodus, Schwimmen/Kanu, Charakter-Editor (2 Wo.)
 - [ ] Qualität & Alpha-Start: Performance, Barrierefreiheit, Feedback-Formular, 20–40 Testpersonen (2 Wo.)
 - [ ] Meilenstein M7, Tag `v0.3-alpha`
@@ -232,7 +241,10 @@ bestehende Welt (1 × 1 km) bespielt.
 | 2026-12-20 | Fehlerbehebung Job «Wegpflege»: [E] bei Ästen gab keine Rückmeldung. Arbeitsstellen melden jetzt «Erledigt: …» oder warum nichts passiert (Reihenfolge, schon erledigt, Aufgabe fehlt, «Werkzeug benötigt: …»); neues optionales Feld `required_tool` im Ziel «interact» | GUT 227/227 |
 | 2026-12-20 | Neuer Gegenstand Säge (Werkzeug, 15 Batzen im Dorfladen Imhof); Job «Wegpflege» verlangt sie für alle vier Asthaufen | GUT 227/227 (Streaming-Test einzeln geprüft) |
 | 2026-12-20 | Grafik: Boden mit CC0-Texturen (ambientCG), 8 Bodenschichten, weiche Normalen, Boden-Shader, Wege gehen weich in den Boden über (E-038); Bildertour `--nur=gelaende` | GUT 231/231 (nach Merge mit main), Rauchtest bestanden, Bildertour Hoch und Sehr niedrig geprüft |
-| 2026-12-20 | Open-World-Prüfung: Inhalte lagen in 4 von 16 Zonen → neuer Block «Welt füllen». 18 Sammelstellen draussen in der Welt, 10 Entdeckungsorte mit Landmarken (Steinmann, Steg, Gipfelbuch, Storchennest …), Banner «Entdeckt!», Abzeichen «Entdecker»/«Tannental-Kenner» (E-039) | GUT 237/237, Rauchtest bestanden, Bildertour `--nur=entdeckungen` geprüft |
+| 2026-12-20 | Endlose Geschichte (E-039): Geschichtenweber (Quests aus der ID, Kartenstapel für Themen/Figuren/Handlungen, Dativformen), 6 Themen, 14 Handlungsbausteine, 6 Ortsarten mit Wimpel, Entdecken durch Hingehen, Ersatzort nach dem Erledigen, Faden im Spielstand; Bildertour `--nur=geschichte` | GUT 248/248, Rauchtest bestanden, Netzwerk-Probe mit `--no-ecamp` wie vor der Änderung |
+| 2026-12-20 | Endlose Geschichte sichtbar: Wimpel auf der Karte (M, «?» vor dem Entdecken, Name danach, Schalter `show_story_sites`), «Erlebte Geschichten» im Tagebuch (J); Orte höchstens 370 m vom Pfadiheim, damit alle auf der Karte liegen | GUT 248/248, Rauchtest bestanden, Bildertour `--nur=geschichte` geprüft |
+| 2026-12-20 | Open-World-Prüfung: Inhalte lagen in 4 von 16 Zonen → neuer Block «Welt füllen». 18 Sammelstellen draussen in der Welt, 10 Entdeckungsorte mit Landmarken (Steinmann, Steg, Gipfelbuch, Storchennest …), Banner «Entdeckt!», Abzeichen «Entdecker»/«Tannental-Kenner» (E-040) | GUT 237/237, Rauchtest bestanden, Bildertour `--nur=entdeckungen` geprüft |
 | 2026-12-20 | Kompass-Rätsel 3.2/3.3 ohne Zielmarkierung: neue Felder `marker_delay_seconds` (jedes Ziel) und `compass_bearing` (Geh-zu-Ziel), orange Peilungsmarke im Kompassband, Markierung als Hilfe nach 180 s; Auftragstext korrigiert (Kompass ist oben, nicht unten) | GUT 238/238, Rauchtest bestanden, Bildertour `--nur=kompass` geprüft |
-| 2026-12-20 | Quests nur zu bestimmten Zeiten (E-040): Felder `only_weekdays`, `only_from_hour`/`only_to_hour`, `only_weathers` in `QuestData`; Figur, Brett, «!» und Server prüfen fürs Annehmen, Hinweis «gibt es nur …»; `HourRange` für Jobs und Quests; neue Quests Markttag (Mi), Nachtwanderung (22–6), Nebel-OL (Nebel); Quest-Orte Fuchsenhubel und Birkensee-Steg | GUT 244/244, Rauchtest bestanden |
-| 2026-12-20 | Tagespläne der Figuren (E-041): `NpcSchedule`/`NpcScheduleEntry` in `data/npc_schedules/`, 26 Treffpunkte `NpcSpot`, Position aus Spieluhr und Wetter berechnet (kein Netzverkehr); 7 Figuren mit Wochentags-/Regenvarianten (Markt Mi, Pfadi-Nachmittag Sa, Volleyball Fr, Förster auf dem Hochsitz), Tätigkeit unter dem Namen, Gruss passt dazu; Marktstand nur mittwochs (`TimedPresence`); Figuren auf der Karte | GUT 252/252, Rauchtest bestanden, Bildertour `--nur=tagesplan` geprüft |
+| 2026-12-20 | Quests nur zu bestimmten Zeiten (E-041): Felder `only_weekdays`, `only_from_hour`/`only_to_hour`, `only_weathers` in `QuestData`; Figur, Brett, «!» und Server prüfen fürs Annehmen, Hinweis «gibt es nur …»; `HourRange` für Jobs und Quests; neue Quests Markttag (Mi), Nachtwanderung (22–6), Nebel-OL (Nebel); Quest-Orte Fuchsenhubel und Birkensee-Steg | GUT 244/244, Rauchtest bestanden |
+| 2026-12-20 | Tagespläne der Figuren (E-042): `NpcSchedule`/`NpcScheduleEntry` in `data/npc_schedules/`, 26 Treffpunkte `NpcSpot`, Position aus Spieluhr und Wetter berechnet (kein Netzverkehr); 7 Figuren mit Wochentags-/Regenvarianten (Markt Mi, Pfadi-Nachmittag Sa, Volleyball Fr, Förster auf dem Hochsitz), Tätigkeit unter dem Namen, Gruss passt dazu; Marktstand nur mittwochs (`TimedPresence`); Figuren auf der Karte | GUT 252/252, Rauchtest bestanden, Bildertour `--nur=tagesplan` geprüft |
+| 2026-12-20 | Zweig «Welt füllen» mit `main` zusammengeführt (endlose Geschichte E-039 war schon dort): eigene Entscheide neu nummeriert E-039→E-040 (Entdeckungsorte), E-040→E-041 (Quest-Bedingungen), E-041→E-042 (Tagespläne); Karte zeigt Wimpel und Figuren; Übersetzungstabelle neu erzeugt; Doku grenzt feste Entdeckungsorte von Wimpel-Orten ab | GUT 269/269, Rauchtest bestanden, Bildertour `--nur=tagesplan` geprüft |

@@ -22,8 +22,10 @@ Technik und Bausteine: [Hauptgeschichte](hauptgeschichte.md). Gesamte Geschichte
 | 6 | Der vergessene Pfad | ❌ nicht begonnen, Gebiet «Nebeltal» fehlt | Ausbau |
 | 7 | Das Sternenlager | ❌ nicht begonnen | Ausbau |
 
-Nach Kapitel 3 endet die Geschichte mit «Fortsetzung folgt …». Das ist so gewollt: Laut Entwicklungsplan
-gehören nur Kapitel 1–3 in den Vertical Slice.
+Nach Kapitel 3 endet die Geschichte aus Dateien mit «Fortsetzung folgt …». Danach geht es aber weiter: Der
+Geschichtenweber erzählt endlos neue Geschichten in je 3 Episoden, und ab Kapitel 1 liegen immer 3 neue
+Entdeckungsorte in der Welt ([Endlose Geschichte](endlose-geschichte.md), E-039). Kommen Kapitel 4–7 dazu,
+beginnt die endlose Geschichte automatisch erst nach dem letzten davon.
 
 **Geprüft wurde:**
 

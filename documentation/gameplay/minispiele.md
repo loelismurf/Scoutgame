@@ -36,7 +36,10 @@ Woche, wie bei Jobs) und meldet das Quest-Ereignis `minigame_done` mit `knot:<id
 `MapPanel` zeigt eine Wanderkarte des Tals: Farben wie auf einer Landeskarte (Wiese, Wald, Fels, Schnee,
 Wasser), Schummerung mit Licht von Nordwesten, Höhenlinien (jede fünfte dicker), Wege und Bäche, Raster
 mit Planquadraten (A–H, 1–8), Massstab, Nordpfeil, Ortsnamen, eigene Position (Pfeil in Blickrichtung) und
-die Ziele laufender «Gehe zu»-Aufgaben (rote Kreise, z. B. die Wegzeichen in Kapitel 3).
+die Ziele laufender «Gehe zu»-Aufgaben (rote Kreise, z. B. die Wegzeichen in Kapitel 3). Dazu kommen die
+Orte der endlosen Geschichte als kleine Wimpel: unentdeckte nur mit «?», entdeckte und Orte laufender Episoden
+mit Namen ([Endlose Geschichte](endlose-geschichte.md)). Blaue Punkte mit Namen zeigen, wo die Figuren gerade sind
+(sie gehen nach ihrem [Tagesplan](alltagssysteme.md) umher).
 
 Das Bild wird **aus dem Gelände gezeichnet** (`MapImage.build`, gleiche Daten wie die 3D-Welt), beim
 ersten Öffnen im Hintergrund. Ändert sich das Gelände in `data/world/`, stimmt die Karte automatisch.
@@ -60,7 +63,8 @@ ab dem Moment, in dem das Ziel aktuell wird (nach einem Neustart beginnt sie von
 - Knoten: `data/knots/*.tres` – Punkte, Texte, Reihenfolge (`order`), XP und Fähigkeiten.
   Startdaten einmalig mit `tools/data/make_knot_data.py` erzeugt (nicht erneut laufen lassen).
 - Karte: `data/map/tannental_map.tres` – Ausschnitt, Auflösung, Raster, Höhenlinien-Abstand, Ortsnamen,
-  Quest-Ziele an/aus.
+  Quest-Ziele an/aus (`show_quest_targets`), Wimpel der endlosen Geschichte an/aus (`show_story_sites`),
+  Figuren an/aus (`show_npcs`).
 - Kompass: `data/items/kompass.tres` (Preis), Angebot im Dorfladen `data/shops/dorfladen.tres`.
 - Kompass-Rätsel: in der Quest-Datei beim Ziel `compass_bearing` (Peilung in Grad, −1 = keine) und
   `marker_delay_seconds` (Wartezeit bis zur Hilfe, 0 = sofort markiert), z. B. `data/quests/main/main_3_2.tres`.

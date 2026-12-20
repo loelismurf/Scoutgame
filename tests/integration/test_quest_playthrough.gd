@@ -12,6 +12,7 @@ var _player: Player
 
 func before_all() -> void:
 	SaveSession.enabled = false  # hier geht es nicht ums Speichern
+	Server.endless.enabled = false  # endlose Geschichte ebenfalls nicht (ihr Ziel zählt sonst bei den Markierungen)
 	Server.reset()
 	SafetyHints.reset()
 	_main = MAIN_SCENE.instantiate()
@@ -31,6 +32,7 @@ func _all_story_quests() -> Array:
 
 func after_all() -> void:
 	SaveSession.enabled = true
+	Server.endless.enabled = true
 	remove_child(_main)
 	_main.free()
 	Server.reset()

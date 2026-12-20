@@ -75,6 +75,11 @@ func is_remote() -> bool:
 	return Network.mode == Network.Mode.CLIENT
 
 
+## Hat dieses Programm schon einen eigenen Zustand? (Als Client erst, wenn der Server ihn geschickt hat.)
+func has_state() -> bool:
+	return not is_remote() or _mirror != null
+
+
 ## Der eigene Spielerzustand (nur lesen). Als Client: die letzte Kopie vom Server.
 func get_state() -> PlayerState:
 	if not is_remote():
@@ -87,6 +92,7 @@ func get_state() -> PlayerState:
 		_mirror.needs.changed.connect(needs_changed.emit)
 		_mirror.deed_board.changed.connect(needs_changed.emit)
 		_mirror.camp.changed.connect(needs_changed.emit)
+		_mirror.story_thread.changed.connect(quests_changed.emit)  # neue Entdeckungsorte
 	return _mirror
 
 

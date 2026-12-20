@@ -554,7 +554,30 @@ Vorlage für neue Einträge:
   Bodenschichten haben 4 m Auflösung; schmale Pfade brauchen ein Weg-Band. Austausch und Feinabstimmung
   ohne Code: Material im Inspector, Texturen über das Werkzeug.
 
-## E-039: Welt füllen vor neuen Gebieten – Entdeckungsorte und verteilte Sammelstellen
+## E-039: Endlose Geschichte aus Bausteinen, Quests aus der ID berechnet
+- Datum: 2026-12-20
+- Status: angenommen
+- Kontext: Der Entwickler wünscht, dass die Geschichte nie endet und man in der offenen Welt immer wieder auf
+  neue Orte mit neuen Aufgaben trifft – «nicht alles voll zufällig, aber es soll sich so anfühlen». Die
+  geschriebenen Kapitel (1–3, später bis 7) sind endlich; jede weitere Quest von Hand zu schreiben, reicht nie.
+- Entscheidung: Ein *Geschichtenweber* (`scripts/story/endless/story_weaver.gd`) setzt Quests aus handgeschriebenen
+  Bausteinen zusammen (`data/story/endless/`: Themen, Handlungen, Ortsarten, Namen). Nach dem letzten Kapitel
+  folgen endlos Geschichten zu je 3 Episoden; ab Kapitel 1 liegen immer 3 Entdeckungsorte in der Welt, die man
+  durch Hingehen entdeckt. Eine erfundene Quest ist durch ihre ID (`gen_ep_<startwert>_<nr>`,
+  `gen_ds_<startwert>_<nr>`) vollständig bestimmt: fester Zufall, Bausteine in fester Reihenfolge. Gespeichert
+  werden nur Zahlen (`StoryThread`). Orte werden aus den Geländedaten platziert (flach, baumfrei, nicht im Wasser,
+  nicht bei Häusern). Themen, Figuren und Handlungen werden wie aus einem gemischten Kartenstapel gezogen.
+- Alternativen: Texte mit einem Sprachmodell erzeugen (externer Dienst, Kosten, Inhalte für 12-Jährige schwer
+  prüfbar, Server müsste Texte speichern und verteilen); erfundene Quests als Ganzes im Spielstand speichern
+  (Spielstand wächst endlos, Mitspieler bräuchten eigene Übertragung); feste Ankerpunkte für Orte von Hand
+  setzen (weniger Überraschung, viel Handarbeit).
+- Folgen: Mehrspieler ohne neue RPCs (Mitspieler rechnen selbst), Spielstand bleibt klein. Erfundene Quests
+  stehen nicht in `completed` und zählen keine `quest:<id>`-Statistik. Grammatik: Fundstücke und Ortsnamen
+  beginnen mit «die»/«das», Dativformen kommen vom Weber; ein Test prüft die Texte. Ändern sich Bausteine,
+  kann eine laufende Episode nach einem Update anders aussehen (Fortschritt bleibt). Tests, die einzelne
+  Quests prüfen, schalten die endlose Geschichte mit `Server.endless.enabled = false` aus.
+
+## E-040: Welt füllen vor neuen Gebieten – Entdeckungsorte und verteilte Sammelstellen
 - Datum: 2026-12-20
 - Status: angenommen
 - Kontext: Die Prüfung der Open World ergab, dass alle Spielinhalte in 4 von 16 Zonen lagen, fast alles
@@ -563,7 +586,8 @@ Vorlage für neue Einträge:
   mit kleiner XP (Kapitel 6.2).
 - Entscheidung: Bevor neue Gebiete (Spiegelsee, Alp, Schlucht) entstehen, wird die bestehende Welt bespielt
   (Block «Welt füllen» in `entwicklung.md`). Erster Schritt:
-  - **Entdeckungsorte** als Daten (`data/discoveries/`, `DiscoveryData`) mit einem Bereich in der Welt
+  - **Entdeckungsorte** (feste Orte mit Landmarke – nicht zu verwechseln mit den Wimpel-Orten der endlosen
+    Geschichte, E-039) als Daten (`data/discoveries/`, `DiscoveryData`) mit einem Bereich in der Welt
     (`DiscoverySpot`) und einer Landmarke aus Bausatz-Teilen (`scenes/world/landmarks/`). Erster Besuch: Erfahrung,
     Banner «Entdeckt!», Zähler `discovery:<id>` und `discoveries` – gespeichert im Fortschritt, also ohne neue
     Spielstand-Version. Abzeichen «Entdecker» (3) und «Tannental-Kenner» (alle).
@@ -576,7 +600,7 @@ Vorlage für neue Einträge:
   Entdeckungen noch nicht an. Neue Orte: Datei in `data/discoveries/` + Knoten unter `World/Discoveries`;
   Abzeichen «Tannental-Kenner» auf die neue Anzahl setzen (der Test erinnert daran).
 
-## E-040: Quests nur zu bestimmten Zeiten – Bedingung fürs Annehmen
+## E-041: Quests nur zu bestimmten Zeiten – Bedingung fürs Annehmen
 - Datum: 2026-12-20
 - Status: angenommen
 - Kontext: Wochentage, Tageszeit und Wetter hatten ausser Job-Öffnungszeiten keine Spielwirkung. Das Konzept
@@ -593,7 +617,7 @@ Vorlage für neue Einträge:
   Quests selten – gewollt für Besonderes, nicht für Pflichtinhalte. Zettel mit Bedingung können am Brett einen
   Platz belegen, bis die Bedingung eintritt.
 
-## E-041: Tagespläne der Figuren aus der Spieluhr berechnet
+## E-042: Tagespläne der Figuren aus der Spieluhr berechnet
 - Datum: 2026-12-20
 - Status: angenommen
 - Kontext: Alle Figuren standen immer am selben Fleck. Das Konzept sieht Tagespläne vor (Kapitel 2
