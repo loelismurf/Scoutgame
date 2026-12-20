@@ -39,12 +39,13 @@ func to_dict() -> Dictionary:
 
 
 func load_from_dict(data: Dictionary) -> void:
+	# Lager zuerst: Es macht Vorlagen aus eCamp oder Exporten bekannt, deren Missionen im Tagebuch stehen.
+	camp.load_from_dict(data.get("camp", {}))
 	inventory.load_from_dict(data.get("inventory", {}))
 	quest_log.load_from_dict(data.get("quests", {}))
 	progression.load_from_dict(data.get("progression", {}))
 	needs.load_from_dict(data.get("needs", {}))
 	deed_board.load_from_dict(data.get("deed_board", {}))
-	camp.load_from_dict(data.get("camp", {}))
 	pfadiname = String(data.get("pfadiname", ""))
 	muted.assign(data.get("muted", []).map(func(value: Variant) -> String: return String(value)))
 	blocked.assign(data.get("blocked", []).map(func(value: Variant) -> String: return String(value)))

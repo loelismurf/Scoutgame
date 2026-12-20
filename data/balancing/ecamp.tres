@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EcampConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/ecamp_config.gd" id="1_config"]
+
+[resource]
+script = ExtResource("1_config")
+autostart_solo = false
+autostart_host = true
+autostart_dedicated = true
+stack_dir = "res://server"
+compose_project = "scoutgame"
+stop_on_exit = false
+start_timeout_seconds = 240
+health_interval_seconds = 2.0
+bridge_host = "127.0.0.1"
+request_timeout_seconds = 20.0
+token_refresh_margin_seconds = 600
+period_start_date = "2027-06-05"
+block_duration_hours = 2.0
+material_unit = "Stk."
+default_location = "Lagerwiese Birkenried"
+hide_prototypes = true
+max_offers = 8

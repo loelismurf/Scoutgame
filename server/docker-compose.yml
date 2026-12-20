@@ -1,0 +1,109 @@
+# Scoutgame-Dienste neben dem Godot-Spielserver (Block E, Entscheidung E-036).
+#
+# Der Spielserver startet diesen Stack selbst (scripts/guilds/camp/ecamp_stack.gd), von Hand geht es so:
+#   docker compose -f server/docker-compose.yml -p scoutgame up -d
+#   docker compose -f server/docker-compose.yml -p scoutgame down        (Daten bleiben im Volume)
+#
+# Dienste:
+#   ecamp-db     PostgreSQL für eCamp
+#   ecamp-setup  einmaliger Schritt bei jedem Start: Datenbank migrieren, Anmelde-Schlüssel erzeugen
+#   api          eCamp-API (aus dem eCamp-Klon gebaut, ECAMP_SOURCE in server/.env)
+#   camp-bridge  Spiel-Brücke: der EINZIGE Weg zu eCamp. Nur auf 127.0.0.1 offen und nur mit Schlüssel.
+#
+# Wichtig: eCamp selbst hat keinen Port nach aussen. Spieler (Godot-Clients) erreichen eCamp nie – nur der
+# Spielserver spricht über die Brücke mit eCamp.
+#
+# Einstellungen stehen in server/.env (Vorlage: server/.env.example). Fehlt die Datei, legt der Spielserver
+# sie beim ersten Start mit zufälligen Schlüsseln an.
+
+name: scoutgame
+
+x-ecamp-env: &ecamp-env
+  APP_ENV: prod
+  APP_DEBUG: 0
+  APP_SECRET: ${ECAMP_APP_SECRET:?ECAMP_APP_SECRET fehlt in server/.env}
+  DATABASE_URL: "postgresql://ecamp3:${ECAMP_DB_PASSWORD}@ecamp-db:5432/ecamp3?serverVersion=18&charset=utf8"
+  JWT_PASSPHRASE: ${ECAMP_JWT_PASSPHRASE:?ECAMP_JWT_PASSPHRASE fehlt in server/.env}
+  COOKIE_PREFIX: scoutgame_
+  # Kein Varnish-Zwischenspeicher nötig: eCamp schickt dann keine Lösch-Meldungen an ihn.
+  API_CACHE_ENABLED: "false"
+  ADDITIONAL_TRUSTED_HOSTS: ".*"
+  SERVER_NAME: ":3001"
+  LOG_LEVEL: warn
+  # Kein E-Mail-Versand, keine echten Anmeldedienste (MiData, Google): Konten legt nur die Brücke an.
+  MAILER_DSN: "null://null"
+
+services:
+  ecamp-db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: ecamp3
+      POSTGRES_USER: ecamp3
+      POSTGRES_PASSWORD: ${ECAMP_DB_PASSWORD:?ECAMP_DB_PASSWORD fehlt in server/.env}
+    volumes:
+      - ecamp-db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ecamp3 -d ecamp3"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  ecamp-setup:
+    image: ${ECAMP_IMAGE:-scoutgame-ecamp-api:devel}
+    build:
+      context: ${ECAMP_SOURCE:-../../ecamp3-scoutgame}/api
+      target: frankenphp_prod
+    depends_on:
+      ecamp-db:
+        condition: service_healthy
+    environment: *ecamp-env
+    volumes:
+      - ecamp-jwt:/app/config/jwt
+      - ./ecamp/setup.sh:/scoutgame/setup.sh:ro
+    entrypoint: ["sh", "/scoutgame/setup.sh"]
+    restart: "no"
+
+  api:
+    image: ${ECAMP_IMAGE:-scoutgame-ecamp-api:devel}
+    depends_on:
+      ecamp-setup:
+        condition: service_completed_successfully
+    environment: *ecamp-env
+    volumes:
+      - ecamp-jwt:/app/config/jwt
+    # Absichtlich KEIN «ports:» – eCamp ist nur im internen Netz erreichbar.
+    restart: unless-stopped
+
+  camp-bridge:
+    # Dasselbe Image wie die API: es bringt PHP mit PostgreSQL- und HTTP-Erweiterung schon mit.
+    # Die Brücke selbst ist eigener Code (server/camp-bridge/bridge.php), kein eCamp-Code.
+    image: ${ECAMP_IMAGE:-scoutgame-ecamp-api:devel}
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      BRIDGE_KEY: ${BRIDGE_KEY:?BRIDGE_KEY fehlt in server/.env}
+      ECAMP_API_URL: http://api:3001
+      ECAMP_COOKIE_PREFIX: scoutgame_
+      DB_DSN: "pgsql:host=ecamp-db;port=5432;dbname=ecamp3"
+      DB_USER: ecamp3
+      DB_PASSWORD: ${ECAMP_DB_PASSWORD}
+    volumes:
+      - ./camp-bridge:/bridge:ro
+    # OPcache aus: Das Image ist für die API eingestellt (Code ändert sich nie) – Änderungen an der Brücke
+    # sollen aber ohne Neubau wirken.
+    entrypoint: ["php", "-d", "opcache.enable_cli=0", "-S", "0.0.0.0:8090", "/bridge/bridge.php"]
+    ports:
+      # Nur auf diesem Rechner erreichbar (der Spielserver läuft hier).
+      - "127.0.0.1:${BRIDGE_PORT:-3180}:8090"
+    healthcheck:
+      test: ["CMD-SHELL", "php -r \"exit(@file_get_contents('http://127.0.0.1:8090/ping') === 'pong' ? 0 : 1);\""]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  ecamp-db:
+  ecamp-jwt:

@@ -3,6 +3,8 @@
 #   5. Aktivität durchführen (Block → Mission)   6. Lager abschliessen   7. Fortschritt speichern
 # Alle Anfragen kommen über Server.camps (Client → handle_action → hier). Geplant wird an der
 # Lagerplanungs-Tafel (CampBoard); das Lager selbst findet auf der Lagerwiese statt (CampSite).
+# Block E: Ist der Lagerplaner (eCamp, Server.ecamp) erreichbar, bietet die Tafel auch die eigenen
+# eCamp-Lager an, und die Planung wird beim Lagerstart dort gespeichert.
 class_name CampService
 extends RefCounted
 
@@ -24,11 +26,13 @@ func request_select(player_id: int, template_id: String) -> RequestResult:
 	var template: CampTemplate = GameData.get_camp_template(template_id)
 	if state == null or template == null:
 		return RequestResult.failure("Diese Lagervorlage gibt es nicht.")
+	if template.source == CampTemplate.SOURCE_ECAMP and not state.camp.has_offer(template_id):
+		return RequestResult.failure("Dieses Lager gehört nicht zu deinem Lagerplaner.")
 	if not _at_board(player_id):
 		return _server._fail(player_id, "Lager plant man an der Lagerplanungs-Tafel.")
 	if state.camp.phase == CampState.RUNNING or state.camp.phase == CampState.TEARDOWN:
 		return _server._fail(player_id, "Dein Lager läuft schon.")
-	state.camp.start_planning(template.id)
+	state.camp.start_planning(template)
 	return RequestResult.success()
 
 
@@ -73,7 +77,7 @@ func request_cancel(player_id: int) -> RequestResult:
 ## Was fürs geplante Programm fehlt: Gegenstand-ID → fehlende Menge.
 static func missing_material(state: PlayerState) -> Dictionary:
 	var missing: Dictionary = {}
-	var template: CampTemplate = GameData.get_camp_template(state.camp.template_id)
+	var template: CampTemplate = state.camp.template()
 	if template == null:
 		return missing
 	var needed: Dictionary = template.material_for(state.camp.program)
@@ -104,6 +108,8 @@ func request_start(player_id: int) -> RequestResult:
 			state.inventory.remove(item_id, int(needed[item_id]))
 	state.camp.block_index = 0
 	state.camp.set_phase(CampState.RUNNING)
+	if _server.ecamp.is_ready():
+		_server.ecamp.save_plan(player_id)  # läuft im Hintergrund; das Lager wartet nicht darauf
 	_server._notify(player_id, tr("Das %s beginnt!") % template.title)
 	_server.player_message.emit(player_id, template.title,
 		tr("Motto: «%s». Das Lager findet auf der %s statt. Erster Programmpunkt: %s.") % [
@@ -119,7 +125,7 @@ func on_quest_completed(player_id: int, quest: QuestData) -> void:
 	var state: PlayerState = _state(player_id)
 	if state == null or quest.category != "camp" or not state.camp.is_active():
 		return
-	var template: CampTemplate = GameData.get_camp_template(state.camp.template_id)
+	var template: CampTemplate = state.camp.template()
 	if template == null:
 		return
 	if state.camp.phase == CampState.RUNNING and quest.id == template.mission_id(
@@ -140,7 +146,7 @@ func resume(player_id: int) -> void:
 	var state: PlayerState = _state(player_id)
 	if state == null:
 		return
-	var template: CampTemplate = GameData.get_camp_template(state.camp.template_id)
+	var template: CampTemplate = state.camp.template()
 	if state.camp.phase == CampState.RUNNING and template != null:
 		_start_current_block(player_id)
 	elif state.camp.phase == CampState.TEARDOWN:
@@ -149,7 +155,7 @@ func resume(player_id: int) -> void:
 
 func _start_current_block(player_id: int) -> void:
 	var state: PlayerState = _state(player_id)
-	var template: CampTemplate = GameData.get_camp_template(state.camp.template_id)
+	var template: CampTemplate = state.camp.template()
 	var block: Dictionary = state.camp.current_block()
 	if block.is_empty():
 		return
@@ -164,6 +170,30 @@ func _accept(player_id: int, quest_id: String) -> void:
 	var quest: QuestData = GameData.get_quest(quest_id)
 	if quest != null and not state.quest_log.is_active(quest_id) and state.quest_log.accept(quest):
 		_server._process_quest_event(player_id, QuestEvent.new(QuestEvent.INVENTORY_CHANGED))
+
+
+# --- Lagerplaner (eCamp, Block E) -------------------------------------------------------------
+
+## action = «refresh»: eigene eCamp-Lager an der Tafel anbieten · «save»: Planung im Lagerplaner speichern.
+## Beides läuft im Hintergrund; das Ergebnis kommt über den Lagerzustand bzw. eine Meldung.
+func request_ecamp(player_id: int, action: String) -> RequestResult:
+	var state: PlayerState = _state(player_id)
+	if state == null:
+		return RequestResult.failure("Unbekannter Spieler.")
+	if not _at_board(player_id):
+		return _server._fail(player_id, "Den Lagerplaner gibt es an der Lagerplanungs-Tafel.")
+	match action:
+		"refresh":
+			_server.ecamp.refresh_offers(player_id)
+			return RequestResult.success()
+		"save":
+			if state.camp.template() == null or state.camp.program.is_empty():
+				return _server._fail(player_id, "Plane zuerst ein Programm.")
+			if not _server.ecamp.is_ready():
+				return _server._fail(player_id, "Der Lagerplaner ist gerade nicht erreichbar.")
+			_server.ecamp.save_plan(player_id)
+			return RequestResult.success()
+	return RequestResult.failure("Ungültige Anfrage.")
 
 
 # --- 6. Lager abschliessen --------------------------------------------------------------------
@@ -192,7 +222,7 @@ func _finish(player_id: int, template: CampTemplate) -> void:
 func _planning_template(state: PlayerState) -> CampTemplate:
 	if state == null or state.camp.phase != CampState.PLANNING:
 		return null
-	return GameData.get_camp_template(state.camp.template_id)
+	return state.camp.template()
 
 
 func _at_board(player_id: int) -> bool:

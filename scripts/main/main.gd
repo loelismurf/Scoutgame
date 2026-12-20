@@ -15,6 +15,9 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	Network.ensure_started()
+	# Der Spielserver startet die Docker-Dienste (eCamp + Brücke) selbst – je nach Spielart (E-036).
+	if Network.is_server():
+		Server.ecamp.autostart(Network.mode, OS.get_cmdline_user_args())
 	if Network.has_local_player():
 		return
 	Server.unregister_player(_player.player_id)

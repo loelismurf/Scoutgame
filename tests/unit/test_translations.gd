@@ -53,6 +53,8 @@ func test_data_texts_are_in_the_table() -> void:
 	for skill: SkillData in GameData.get_all_skills():
 		_assert_in_table(skill.display_name, skill.id)
 	for template: CampTemplate in GameData.get_all_camp_templates():
+		if template.source != CampTemplate.SOURCE_DATA:
+			continue  # Lager aus eCamp und eigene Exporte schreiben Spieler – kein fester Text des Spiels
 		_assert_in_table(template.title, template.id)
 		for activity: Dictionary in template.activities:
 			_assert_in_table(activity["title"], template.id)

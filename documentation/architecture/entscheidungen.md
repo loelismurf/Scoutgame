@@ -479,3 +479,35 @@ Vorlage für neue Einträge:
 - Folgen: Neue Shader und Effekte brauchen einen einfachen Weg im Compatibility-Renderer (oder werden dort
   abgeschaltet); der Rauchtest und der Test auf schwachem PC prüfen beide Renderer.
 
+
+## E-036: Lagerplaner spielerisch; Spielserver startet eCamp selbst; Zugang nur über eine Spiel-Brücke
+- Datum: 2026-12-20
+- Status: angenommen (Vorgabe Projektinhaber zu Block E)
+- Kontext: Block E sollte ursprünglich einen eCamp-Fork mit möglichst allen Funktionen anbinden (Planung im
+  Browser, Einmal-Anmeldelink, Fork-Erweiterungen). Vorgabe: eCamp muss nur **spielerisch** im Spiel umgesetzt
+  sein, nicht jede Funktion und Schnittstelle. Der Spielserver soll alle nötigen Docker-Dienste selbst starten,
+  und eCamp darf nur über den Spielserver erreichbar sein – nie direkt vom Spiel (Client).
+- Entscheidung:
+  - **Docker-Stack** `server/docker-compose.yml` (Projekt `scoutgame`): eCamp-Datenbank, Einrichtungsschritt
+    (Migrationen, Anmelde-Schlüssel), eCamp-API und die **Spiel-Brücke** `camp-bridge`. eCamp hat keinen Port
+    nach aussen; nur die Brücke ist offen, und zwar nur auf `127.0.0.1` und nur mit Schlüssel (`server/.env`).
+  - Der **Spielserver startet den Stack** beim Start (`EcampLink.autostart`, `data/balancing/ecamp.tres`):
+    Host und reiner Server ja, Solo nein (Spieler-PCs haben meist kein Docker), Kommandozeile `--ecamp` /
+    `--no-ecamp`. Fehlt `server/.env`, legt er sie mit Zufallsschlüsseln an.
+  - **Schneller Zugang:** Die Brücke (eigener PHP-Code, läuft im eCamp-Image, kein eCamp-Code) liest ein
+    ganzes Lager in einem Aufruf direkt aus der Datenbank (`/camps/<id>/snapshot`) und legt **pseudonyme,
+    sofort aktive Konten** an (`spieler-…@scoutgame.invalid`) – ohne E-Mail, reCAPTCHA oder Fork-Änderung.
+    Geschrieben wird über die eCamp-API (durchgereicht), damit eCamp Regeln und Rechte selbst prüft.
+  - **eCamp bleibt unverändert** (Upstream-Stand aus dem Klon): Was sonst im Fork nötig gewesen wäre
+    (Konten, schnelles Lesen), macht die Brücke. Kein Varnish nötig (`API_CACHE_ENABLED=false`).
+  - **«In eCamp öffnen»** im Browser entfällt; stattdessen zeigt das Spiel die Planung im Lagerkalender
+    im eCamp-Stil. Budget und Ämtli bleiben im Spielserver (eCamp hat kein Finanzmodul).
+  - Ohne eCamp (Solo, kein Docker, Ausfall) läuft alles mit den Lagervorlagen weiter. Ein Lager aus eCamp
+    wird als Kopie im Spielstand mitgespeichert und läuft auch ohne eCamp zu Ende.
+- Alternativen: eCamp-Fork mit eigenen Endpunkten (mehr Merge-Aufwand bei Upstream-Updates, PHP/Symfony-Wissen
+  nötig); Spielserver direkt an PostgreSQL (Godot hat keinen PostgreSQL-Treiber); eCamp-Frontend über einen
+  Proxy freigeben (widerspricht «nur über den Spielserver»).
+- Folgen: Die Brücke liest eCamp-Tabellen direkt – ändert eCamp sein Datenbankschema, muss die Brücke angepasst
+  werden (die API-Vertragstests `tests/ecamp/` zeigen das). Der Spielserver-Rechner braucht Docker und rund
+  300 MB Arbeitsspeicher mehr. Ein GitHub-Fork ist für das Spiel vorerst nicht nötig; das Gespräch mit den
+  eCamp-Entwicklern (Lizenz, Name) bleibt offen.

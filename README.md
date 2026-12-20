@@ -102,10 +102,13 @@ Im Editor geht es auch über das Panel «GUT» unten. Anleitung: [Tests schreibe
 Ohne `-Gui` prüft das Skript automatisch, ob sich beide sehen. Heimnetz, Internet und reiner Server:
 [Netzwerk](documentation/multiplayer/netzwerk.md).
 
-**eCamp-Verbindung prüfen** (braucht eine lokale eCamp-Instanz mit Docker,
-[Einrichtung](documentation/architecture/ecamp-integration.md#101-lokale-instanz-starten)):
+**Lagerplaner (eCamp):** Ein Host oder reiner Server startet eCamp und die Spiel-Brücke selbst mit Docker
+(`server/docker-compose.yml`, Einstellungen `data/balancing/ecamp.tres`). Einmalig eCamp ausserhalb des
+Spielordners klonen und den Pfad als `ECAMP_SOURCE` in `server/.env` eintragen (Vorlage `server/.env.example`).
+Ohne Docker läuft das Spiel mit den Lagervorlagen. Details: [eCamp-Integration](documentation/architecture/ecamp-integration.md#11-umsetzung-block-e-spielerisch-e-036).
+API-Vertragstests (Dienste müssen laufen):
 ```powershell
-& "D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe" --headless --path . -s tests/ecamp/ecamp_probe.gd
+& "D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe" --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests/ecamp/
 ```
 
 ## Grundprinzipien des Projekts

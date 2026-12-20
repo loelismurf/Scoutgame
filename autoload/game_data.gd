@@ -24,6 +24,8 @@ const CAMP_TEMPLATES_DIR: String = "res://data/camps/templates/"
 const CAMP_TYPES_DIR: String = "res://data/camps/activity_types/"
 const CAMP_MAPPING_PATH: String = "res://data/camps/category_mapping.tres"
 const CAMP_RULES_PATH: String = "res://data/camps/camp_rules.tres"
+## Selbst exportierte Lagervorlagen (Block E) – im Benutzerordner, damit sie offline spielbar sind.
+const CAMP_EXPORTS_DIR: String = "user://camp_templates/"
 const MAP_PATH: String = "res://data/map/tannental_map.tres"
 const PFADINAMEN_PATH: String = "res://data/story/pfadinamen.tres"
 const RULES_PATH: String = "res://data/balancing/rules.tres"
@@ -44,6 +46,8 @@ var good_deeds: GoodDeedConfig
 var pfadinamen: PfadinameList
 var map: MapData
 var camp_rules: CampRules
+## Zuordnung eCamp-Kategorie → Aktivitätstyp und Farbe (data/camps/category_mapping.tres)
+var camp_mapping: CampCategoryMapping
 ## Spielerabteilungen: Regeln und Fristen, Logo-Bausteine
 var guilds: GuildConfig
 ## Gemeinsame Bauprojekte: Punkte und Belohnungen
@@ -199,40 +203,66 @@ func get_all_camp_templates() -> Array:
 	return _camp_templates.values()
 
 
+## Vorlagen, die alle wählen dürfen: ausgelieferte und exportierte (ohne Lager anderer aus eCamp).
+func get_offline_camp_templates() -> Array[CampTemplate]:
+	var result: Array[CampTemplate] = []
+	for template: CampTemplate in _camp_templates.values():
+		if template.source != CampTemplate.SOURCE_ECAMP:
+			result.append(template)
+	return result
+
+
 func get_camp_activity_type(id: String) -> CampActivityType:
 	return _camp_types.get(id) as CampActivityType
 
 
-# Lagervorlagen (JSON, eCamp-Format) lesen und aus jeder Aktivität eine Mission (Quest der Kategorie
-# «camp») machen. Die Missionen stehen damit wie alle Quests in GameData und im Spielstand.
+# Lagervorlagen (JSON, eCamp-Format) lesen: ausgeliefert (data/camps/templates/) und selbst exportiert
+# (user://camp_templates/). Lager aus eCamp kommen zur Laufzeit über register_camp_template() dazu.
 func _load_camps() -> void:
 	_camp_types = _load_by_id(CAMP_TYPES_DIR)
 	_camp_templates.clear()
-	var mapping := load(CAMP_MAPPING_PATH) as CampCategoryMapping
-	for file_name: String in DirAccess.get_files_at(CAMP_TEMPLATES_DIR):
-		if not file_name.ends_with(".json"):
+	camp_mapping = load(CAMP_MAPPING_PATH) as CampCategoryMapping
+	for dir_path: String in [CAMP_TEMPLATES_DIR, CAMP_EXPORTS_DIR]:
+		if not DirAccess.dir_exists_absolute(dir_path):
 			continue
-		var template: CampTemplate = CampTemplate.load_from_file(CAMP_TEMPLATES_DIR + file_name, mapping)
-		if template == null:
-			continue
-		_camp_templates[template.id] = template
-		for activity: Dictionary in template.activities:
-			var type: CampActivityType = get_camp_activity_type(activity["activity_type"])
-			if type == null:
-				push_error("GameData: Aktivitätstyp «%s» fehlt (%s)." % [activity["activity_type"], file_name])
+		for file_name: String in DirAccess.get_files_at(dir_path):
+			if not file_name.ends_with(".json"):
 				continue
-			var mission := QuestData.new()
-			mission.id = template.mission_id(activity["id"])
-			mission.title = activity["title"]
-			mission.description = tr("%s · %s") % [template.title, template.categories.get(activity["category"], "")]
-			mission.category = "camp"
-			mission.offer_text = type.description
-			mission.completion_text = "Programmpunkt geschafft!"
-			mission.objectives = type.objectives
-			mission.repeatable = true
-			mission.reward_xp = type.reward_xp
-			mission.reward_skills = type.reward_skills
-			_quests[mission.id] = mission
+			var template: CampTemplate = CampTemplate.load_from_file(dir_path + file_name, camp_mapping)
+			if template == null:
+				continue
+			if dir_path == CAMP_EXPORTS_DIR:
+				template.source = CampTemplate.SOURCE_EXPORT
+			register_camp_template(template)
+
+
+## Eine Lagervorlage bekannt machen und aus jeder Aktivität eine Mission (Quest der Kategorie «camp»)
+## machen. Die Missionen stehen damit wie alle Quests in GameData und im Spielstand.
+## Gibt false zurück, wenn die Vorlage unbrauchbar ist (keine ID, unbekannter Aktivitätstyp).
+func register_camp_template(template: CampTemplate) -> bool:
+	if template == null or template.id.is_empty():
+		return false
+	var ok: bool = true
+	for activity: Dictionary in template.activities:
+		var type: CampActivityType = get_camp_activity_type(activity["activity_type"])
+		if type == null:
+			push_error("GameData: Aktivitätstyp «%s» fehlt (Lager %s)." % [activity["activity_type"], template.id])
+			ok = false
+			continue
+		var mission := QuestData.new()
+		mission.id = template.mission_id(activity["id"])
+		mission.title = activity["title"]
+		mission.description = tr("%s · %s") % [template.title, template.categories.get(activity["category"], "")]
+		mission.category = "camp"
+		mission.offer_text = type.description
+		mission.completion_text = "Programmpunkt geschafft!"
+		mission.objectives = type.objectives
+		mission.repeatable = true
+		mission.reward_xp = type.reward_xp
+		mission.reward_skills = type.reward_skills
+		_quests[mission.id] = mission
+	_camp_templates[template.id] = template
+	return ok
 
 
 func get_knot(id: String) -> KnotData:

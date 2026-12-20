@@ -1,7 +1,11 @@
 # eCamp-Integration: Lagerplanung mit einem eCamp-Fork
 
-Stand: Konzept (Dezember 2026). Grundlage: öffentliches Repository <https://github.com/ecamp/ecamp3>
-(Standard-Branch `devel`).
+Stand: Block E umgesetzt (Dezember 2026), siehe [Abschnitt 11](#11-umsetzung-block-e-spielerisch-e-036) und
+Entscheidung E-036. Grundlage: öffentliches Repository <https://github.com/ecamp/ecamp3> (Standard-Branch `devel`).
+
+> **Wichtig (E-036):** eCamp ist im Spiel **spielerisch** umgesetzt – nicht jede Funktion und Schnittstelle.
+> Der Spielserver startet eCamp selbst (Docker) und spricht nur über die **Spiel-Brücke** damit. Abschnitte 1–9
+> beschreiben das ursprüngliche Konzept; wo Abschnitt 11 abweicht, gilt Abschnitt 11.
 
 ## 1. Idee
 
@@ -35,7 +39,7 @@ OpenAPI-Beschreibung unter `/docs.jsonopenapi`. Anmeldung per E-Mail/Passwort mi
 
 **Nicht vorhanden:** Ein Budget- bzw. Finanzmodul wurde im Backend nicht gefunden.
 
-## 3. Architektur
+## 3. Architektur (ursprüngliches Konzept – umgesetzt ist Abschnitt 11)
 
 ```
 ┌──────────────┐  ENet   ┌──────────────────┐  HTTPS / JSON   ┌───────────────────────────┐
@@ -232,3 +236,89 @@ anlegen, die `data/camps/category_mapping.tres` kennt, und neue Lager immer davo
    Noch nicht getestet.
 5. **Budget:** Im Quellcode bestätigt – kein Finanzmodul (`budget` kommt im Backend nirgends vor).
 6. Für **API-Vertragstests** taugt die Probe als Ausgangspunkt: Anmelden, Lager lesen, Felder aus 10.4 prüfen.
+
+## 11. Umsetzung Block E: spielerisch (E-036)
+
+### 11.1 Aufbau
+
+```
+┌────────────┐ ENet ┌──────────────────────────────┐ HTTP 127.0.0.1:3180 ┌─────────────┐ Docker-Netz ┌──────────────┐
+│ Godot-     │─────►│ Spielserver (Godot)          │  + X-Scoutgame-Key  │ camp-bridge │────────────►│ eCamp-API    │
+│ Client     │      │ CampService → Server.ecamp   │────────────────────►│ (PHP, eigen)│             │ + PostgreSQL │
+│ (Lager-    │      │   EcampStack: docker compose │                     │ schneller   │──── SQL ───►│ (unverändert)│
+│  fenster)  │      │   EcampClient: HTTP          │                     │ Zugang      │             └──────────────┘
+└────────────┘      └──────────────────────────────┘                     └─────────────┘
+```
+
+- **Clients sprechen nie mit eCamp.** Sie schicken Lager-Anfragen an den Spielserver (`Client.camp(…)`),
+  bekommen das Ergebnis über ihren Spielerzustand (`CampState`) zurück.
+- **Der Spielserver startet die Dienste** (`scripts/guilds/camp/ecamp_stack.gd`): `docker compose up -d` in
+  einem eigenen Thread, danach wartet `EcampLink` auf `/health` der Brücke. Einstellungen:
+  `data/balancing/ecamp.tres` (wann starten, Zeitlimits, Datum und Blockdauer für eCamp).
+- **eCamp ist nur im Docker-Netz erreichbar** (kein `ports:`). Die Brücke ist nur auf `127.0.0.1` offen und
+  verlangt den Schlüssel aus `server/.env` (nicht im Repository; fehlt sie, legt der Spielserver sie an).
+
+| Datei | Aufgabe |
+|---|---|
+| `server/docker-compose.yml` | Dienste `ecamp-db`, `ecamp-setup` (Migrationen, JWT-Schlüssel), `api`, `camp-bridge` |
+| `server/camp-bridge/bridge.php` | Spiel-Brücke: Schlüsselprüfung, Konten, Snapshot, Weiterreichen an `/api/…` |
+| `scripts/guilds/camp/ecamp_link.gd` | `Server.ecamp`: Start, Status, «Lager anbieten» und «Planung speichern» |
+| `scripts/guilds/camp/ecamp_stack.gd` | `.env` anlegen/lesen, `docker compose` starten/stoppen |
+| `scripts/guilds/camp/ecamp_client.gd` | HTTP-Aufrufe (Brücke und eCamp-API), Anmeldung pro Spieler zwischenspeichern |
+| `scripts/guilds/camp/camp_mapper.gd` | Umwandlung eCamp ↔ Spiel (reine Funktionen, ohne Netzwerk testbar) |
+
+### 11.2 Endpunkte der Brücke
+
+| Anfrage | Zweck |
+|---|---|
+| `GET /ping` | Gesundheitsprüfung für Docker (ohne Schlüssel) |
+| `GET /health` | Läuft eCamp dahinter? |
+| `POST /accounts/token` `{player, name}` | Pseudonymes Konto zum Spielkonto anlegen (sofort aktiv, `spieler-<hash>@scoutgame.invalid`) und anmelden → `{user, token}` |
+| `GET /camps?user=/users/<id>` | Lager, in denen das Konto mitplant |
+| `GET /camps/<id>/snapshot` | Ganzes Lager in einem Aufruf: Abschnitte, Kategorien, Aktivitäten, Programmblöcke (Minuten ab Abschnittsbeginn), Material (mit Aktivität), Mitplanende |
+| `* /api/<pfad>` | Unverändert an die eCamp-API (Schreiben: Lager, Kategorien, Aktivitäten, Material) |
+
+Die Brücke speichert die Zugangsdaten der pseudonymen Konten im eigenen Schema `scoutgame` der eCamp-Datenbank;
+die eCamp-Tabellen werden nur gelesen – ausser beim Anlegen eines Kontos (`profile`, `user`).
+
+### 11.3 Was im Spiel davon ankommt (spielerisch)
+
+| Spiel | eCamp |
+|---|---|
+| Lagerplanungs-Tafel: «Lager aus dem Lagerplaner» | Lager, in denen das pseudonyme Konto mitplant (Snapshot → Lagervorlage) |
+| «Im Lagerplaner speichern» / automatisch beim Lagerstart | Lager mit einem Abschnitt, Kategorien, Aktivitäten mit Programmblock, Materialbaustein mit Artikeln |
+| Lagertag × Block (Morgen/Nachmittag/Abend) | Programmblock am Tag, Beginn = `camp_rules.slot_hours`, Dauer = `block_duration_hours` |
+| Materialliste (Spiel-Gegenstände) | Materialartikel mit dem Namen des Gegenstands; zurück wird der Name wieder erkannt |
+| Lager aus eCamp läuft | Kopie der Vorlage im Spielstand – läuft auch ohne eCamp zu Ende |
+
+Nicht umgesetzt (bewusst): eCamp im Browser öffnen, Einmal-Anmeldelink, Mitplanende einladen,
+Checklisten, Blockinhalte (Storyboard, Notizen), Druck. Budget und Ämtli gehören dem Spielserver.
+
+### 11.4 Betrieb
+
+```powershell
+# von Hand starten / stoppen (der Spielserver macht das sonst selbst)
+docker compose -f server/docker-compose.yml -p scoutgame up -d
+docker compose -f server/docker-compose.yml -p scoutgame stop
+```
+
+- Vorbereitung einmalig: eCamp **ausserhalb** des Spielordners klonen und in `server/.env` als `ECAMP_SOURCE`
+  eintragen. Fehlt das Image `scoutgame-ecamp-api:devel`, baut Docker es daraus (rund eine Minute).
+- Reiner Server: `Godot --headless --path . -- --server` startet die Dienste mit. Solo mit Lagerplaner:
+  `-- --solo --ecamp`. Abschalten: `--no-ecamp`.
+- Der Erkundungs-Stack aus Abschnitt 10 (`sg-ecamp3-…`) wird nicht mehr gebraucht.
+
+### 11.5 API-Vertragstests
+
+`tests/ecamp/test_ecamp_contract.gd` prüft gegen die laufenden Dienste: Schlüsselpflicht, pseudonymes Konto,
+Lager schreiben und per Snapshot gleich zurücklesen (Tage, Blöcke, Material), Aktualisieren statt doppelt
+anlegen, und den ganzen Weg über `Server.ecamp` (speichern → als Angebot an der Tafel). Laufen die Dienste
+nicht, meldet GUT die Tests als «ausstehend».
+
+```powershell
+& "D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe" --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests/ecamp/
+```
+
+Stolpersteine beim Bau: Das eCamp-Image hat OPcache ohne Zeitstempelprüfung – die Brücke läuft deshalb mit
+`opcache.enable_cli=0`, sonst wirken Änderungen erst nach einem Neustart. Leere Antworten (`204` nach DELETE)
+gibt die Brücke als `200 {}` weiter, weil Godots `HTTPRequest` sie sonst als Verbindungsfehler meldet.

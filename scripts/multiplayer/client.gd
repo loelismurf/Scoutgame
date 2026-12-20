@@ -163,7 +163,8 @@ func tie_knot(knot_id: String, sequence: PackedInt32Array) -> void:
 	_simple_action(&"knot", [knot_id, sequence])
 
 
-## Lager planen und starten (Lagerplanungs-Tafel): action = select, block, suggest, start, cancel.
+## Lager planen und starten (Lagerplanungs-Tafel): action = select, block, suggest, start, cancel,
+## ecamp («refresh» / «save»: Lagerplaner).
 func camp(action: String, args: Array = []) -> void:
 	_simple_action(&"camp", [action, args])
 
@@ -354,6 +355,9 @@ func _run_camp_action(player_id: int, action: String, args: Array) -> RequestRes
 			return Server.camps.request_start(player_id)
 		"cancel":
 			return Server.camps.request_cancel(player_id)
+		"ecamp":
+			if args.size() == 1 and args[0] is String:
+				return Server.camps.request_ecamp(player_id, args[0])
 	return refused
 
 

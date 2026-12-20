@@ -45,3 +45,6 @@ $RECYCLE.BIN/
 
 # Windows shortcuts
 *.lnk
+
+### Spielserver-Dienste (Docker): Geheimnisse nur lokal
+/server/.env

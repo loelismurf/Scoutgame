@@ -54,11 +54,16 @@ var projects: ProjectService = ProjectService.new(self)
 var groups: GroupService = GroupService.new(self)
 ## Chat und Moderation (Block D): scripts/chat/chat_service.gd
 var chat: ChatService = ChatService.new(self)
+## Lagerplaner mit eCamp (Block E): scripts/guilds/camp/ecamp_link.gd – startet bei Bedarf die Docker-Dienste
+var ecamp: EcampLink
 # Regeln der Abteilungen (Wahlen, inaktive Leitung) regelmässig prüfen.
 var _department_timer: Timer
 
 
 func _ready() -> void:
+	ecamp = EcampLink.new()
+	ecamp.name = "Ecamp"
+	add_child(ecamp)
 	departments.changed.connect(department_changed.emit)
 	_department_timer = Timer.new()
 	_department_timer.wait_time = 60.0
