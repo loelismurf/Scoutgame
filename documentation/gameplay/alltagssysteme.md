@@ -97,6 +97,10 @@ Der Server prüft: richtiger Laden, man steht bei der Figur, genug Batzen, Platz
 
 Eine Schicht ist eine wiederholbare Quest mit Arbeitsschritten an **Arbeitsstellen** (`TaskSpot`,
 Szenen `scenes/interactables/task_*.tscn`). Lohn nach Job-Stufe statt Quest-Batzen.
+Passt beim Benutzen gerade kein Ziel, sagt der Server warum («Zuerst: …», «Hier hast du schon alles erledigt.»,
+«Werkzeug benötigt: …», Aufgabe fehlt – Übersicht in [sammeln-quests-crafting-bauen.md](sammeln-quests-crafting-bauen.md));
+gibt ein Ziel einen Gegenstand (`grant_item`, z. B. Lagerbuch aus der Estrich-Kiste), erscheint
+«+1 × …» in den Meldungen.
 
 | Job | Chef/in | Ablauf | Öffnungszeit |
 |---|---|---|---|

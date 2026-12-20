@@ -71,9 +71,17 @@ func test_1_story_starts_by_itself() -> void:
 func test_2_chapter_1_arrival() -> void:
 	await _reach("LindwilDorfplatzLocation")
 	assert_eq(_quests().get_step("main_1_1"), 1, "in Lindwil angekommen")
+	var notices: Array[String] = []
+	var collect := func(_id: int, text: String) -> void: notices.append(text)
+	Server.player_notified.connect(collect)
+	await _use(_node("EstrichKiste"))
+	assert_eq(_state().inventory.count("lagerbuch"), 0, "vor dem Gespräch mit Vreni bleibt die Kiste zu")
+	assert_has(notices, "Zuerst: Begrüsse Tante Vreni", "die Kiste sagt, was vorher dran ist")
 	await _talk("Vreni")
 	assert_true((await _use(_node("EstrichKiste"))).ok)
 	assert_eq(_state().inventory.count("lagerbuch"), 1, "Lagerbuch aus der Kiste")
+	assert_has(notices, "+1 × Altes Lagerbuch", "man sieht, was in der Kiste war")
+	Server.player_notified.disconnect(collect)
 	await _talk("Vreni")
 	assert_true(_quests().is_completed("main_1_1"))
 	assert_true(_quests().is_active("main_1_2"), "die nächste Hauptaufgabe beginnt von selbst")

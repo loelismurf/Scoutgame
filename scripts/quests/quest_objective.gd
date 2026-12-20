@@ -26,6 +26,11 @@ func on_completed(_inventory: Inventory) -> void:
 	pass
 
 
+## Meldung an den Spieler, wenn das Ziel erfüllt ist (z. B. «+1 × Lagerbuch»). Leer = keine Meldung.
+func get_completion_notice() -> String:
+	return ""
+
+
 ## Kurzname des Zieltyps (für die Datenprüfung «mindestens zwei verschiedene Zieltypen»).
 func get_type_name() -> String:
 	return "base"
