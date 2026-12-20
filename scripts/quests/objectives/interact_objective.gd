@@ -20,5 +20,12 @@ func on_completed(inventory: Inventory) -> void:
 		inventory.add(grant_item.id, grant_amount)
 
 
+## Zeigt, was man bekommen hat – sonst landet z. B. das Lagerbuch still im Rucksack.
+func get_completion_notice() -> String:
+	if grant_item == null:
+		return ""
+	return "+" + tr("%d × %s") % [grant_amount, grant_item.display_name]
+
+
 func get_type_name() -> String:
 	return "interact"

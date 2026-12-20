@@ -345,6 +345,10 @@ func request_interact(player_id: int, interactable: Interactable) -> RequestResu
 	share_with_group(player_id, QuestEvent.new(QuestEvent.OBJECT_INTERACTED, interactable.interaction_id))
 	if get_state(player_id).quest_log.to_dict() != before:
 		_spend_energy(player_id, "task")  # ein Arbeitsschritt (Job, gute Tat …) wurde erledigt
+	elif interactable.get_parent() is TaskSpot:
+		# Eine Arbeitsstelle (Kiste, Korb, Teigtisch …) ist nur für Quest-Ziele da. Passt gerade kein
+		# Ziel (zu früh oder schon erledigt), sagen wir das – sonst wirkt sie kaputt.
+		_notify(player_id, "Hier gibt es gerade nichts zu tun.")
 	return RequestResult.success()
 
 
@@ -806,7 +810,12 @@ func _check_badges(player_id: int) -> void:
 func _process_quest_event(player_id: int, event: QuestEvent) -> Array[QuestData]:
 	var state: PlayerState = get_state(player_id)
 	var finished: Array[QuestData] = []
-	for quest_id: String in state.quest_log.handle_event(event, state.inventory):
+	var steps_before: Dictionary = {}
+	for quest_id: String in state.quest_log.get_active_ids():
+		steps_before[quest_id] = state.quest_log.get_step(quest_id)
+	var finished_ids: Array[String] = state.quest_log.handle_event(event, state.inventory)
+	_notify_objective_results(player_id, steps_before)
+	for quest_id: String in finished_ids:
 		var quest: QuestData = GameData.get_quest(quest_id)
 		finished.append(quest)
 		_grant_rewards(player_id, quest)
@@ -819,6 +828,20 @@ func _process_quest_event(player_id: int, event: QuestEvent) -> Array[QuestData]
 		start_story(player_id)
 		finished.append_array(_process_quest_event(player_id, QuestEvent.new(QuestEvent.INVENTORY_CHANGED)))
 	return finished
+
+
+# Meldet, was gerade erfüllte Ziele gebracht haben (z. B. «+1 × Lagerbuch» aus der Estrich-Kiste).
+# steps_before: {quest_id: Ziel-Nummer vor dem Ereignis}.
+func _notify_objective_results(player_id: int, steps_before: Dictionary) -> void:
+	var quest_log: QuestLog = get_state(player_id).quest_log
+	for quest_id: String in steps_before:
+		var quest: QuestData = GameData.get_quest(quest_id)
+		var step_now: int = quest_log.get_step(quest_id) if quest_log.is_active(quest_id) \
+			else quest.objectives.size()
+		for index: int in range(steps_before[quest_id], step_now):
+			var notice: String = quest.objectives[index].get_completion_notice()
+			if not notice.is_empty():
+				_notify(player_id, notice)
 
 
 func _grant_rewards(player_id: int, quest: QuestData) -> void:
