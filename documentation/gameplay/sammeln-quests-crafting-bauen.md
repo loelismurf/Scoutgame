@@ -109,9 +109,25 @@ Alle Dateien sind Godot-Ressourcen (`.tres`) und lassen sich im Inspektor bearbe
 | Bringen | `deliver_objective.gd` | man mit den Gegenständen mit der Figur spricht (sie werden abgegeben) |
 | Sprechen | `talk_objective.gd` | man mit der Figur spricht |
 | Ort erreichen | `go_to_objective.gd` | man einen `QuestLocation`-Bereich betritt |
-| Benutzen | `interact_objective.gd` | man ein Objekt mit passender `interaction_id` benutzt |
+| Benutzen | `interact_objective.gd` | man ein Objekt mit passender `interaction_id` benutzt (optional mit `required_tool` im Rucksack) |
 | Herstellen | `craft_objective.gd` | man genug davon an der Werkbank hergestellt hat |
 | Bauen | `build_objective.gd` | man das Gebäude gebaut hat |
+
+**Rückmeldung beim Benutzen von Arbeitsstellen** (`TaskSpot`, z. B. Äste, Teigtisch, Abfall): Wer [E] drückt,
+sieht immer eine Meldung. Klappt es, steht «Erledigt: <Ziel>» rechts. Klappt es nicht, sagt der Server warum
+(`Server._why_interaction_useless`):
+
+| Meldung | Wann |
+|---|---|
+| «Werkzeug benötigt: <Gegenstand>» | Das Ziel ist dran, aber `required_tool` fehlt im Rucksack |
+| «Zuerst: <aktuelles Ziel>» | Die Stelle gehört zu einem späteren Ziel der laufenden Aufgabe (Reihenfolge!) |
+| «Hier hast du schon alles erledigt.» | Die Stelle ist in der laufenden Aufgabe schon abgehakt |
+| «Dafür brauchst du zuerst die Aufgabe «<Titel>» von <Figur>.» | Keine laufende Aufgabe braucht die Stelle |
+
+Werkzeug verlangen: im Ziel «interact» der Quest-Datei `required_tool` auf einen Gegenstand aus `data/items/`
+setzen (das Werkzeug wird nicht verbraucht). Objekte mit eigener Wirkung (Tafel, Laterne) melden nichts,
+weil dort ja immer etwas passiert – nur Interactables mit `quest_only = true` (setzt `TaskSpot` selbst) erklären sich.
+Test: `tests/integration/test_interaction_feedback.gd`.
 
 Designregeln aus dem Konzept (Kapitel 6), geprüft durch `test_game_data.gd`: jede Quest hat mindestens
 zwei verschiedene Zieltypen und höchstens ein Sammelziel.

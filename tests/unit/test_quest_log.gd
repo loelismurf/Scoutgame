@@ -73,3 +73,15 @@ func test_changed_signal() -> void:
 	watch_signals(_log)
 	_log.accept(_feuerholz)
 	assert_signal_emitted(_log, "changed")
+
+
+func test_interact_objective_needs_tool() -> void:
+	var objective := InteractObjective.new()
+	objective.interaction_id = "ast"
+	objective.required_tool = GameData.get_item("wanderstock")
+	var event: QuestEvent = _event(QuestEvent.OBJECT_INTERACTED, "ast")
+	assert_true(objective.is_missing_tool(_inventory))
+	assert_eq(objective.update_progress(0, event, _inventory), 0, "ohne Werkzeug zählt es nicht")
+	_inventory.add("wanderstock", 1)
+	assert_false(objective.is_missing_tool(_inventory))
+	assert_eq(objective.update_progress(0, event, _inventory), 1, "mit Werkzeug erledigt")

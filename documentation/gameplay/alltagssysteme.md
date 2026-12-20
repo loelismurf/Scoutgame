@@ -82,7 +82,7 @@ Eigene Wirkungen (ausser Tempo) brauchen eine kleine Funktion in `Needs`.
 
 ## 3. Läden
 
-Zwei Läden in Lindwil: **Dorfladen Imhof** (Äpfel, Kekse, Nägel, Seil, Stoff, Farbe; kauft Werkzeuge und
+Zwei Läden in Lindwil: **Dorfladen Imhof** (Äpfel, Kekse, Nägel, Seil, Stoff, Farbe, Kompass, Säge; kauft Werkzeuge und
 Material an) und **Bäckerei Gisler** (Brot, Zopf, Kekse; kauft Essen an). Im Dialog mit der Figur hinter der
 Theke erscheint «Laden ansehen».
 
@@ -97,11 +97,15 @@ Der Server prüft: richtiger Laden, man steht bei der Figur, genug Batzen, Platz
 
 Eine Schicht ist eine wiederholbare Quest mit Arbeitsschritten an **Arbeitsstellen** (`TaskSpot`,
 Szenen `scenes/interactables/task_*.tscn`). Lohn nach Job-Stufe statt Quest-Batzen.
+Passt beim Benutzen gerade kein Ziel, sagt der Server warum («Zuerst: …», «Hier hast du schon alles erledigt.»,
+«Werkzeug benötigt: …», Aufgabe fehlt – Übersicht in [sammeln-quests-crafting-bauen.md](sammeln-quests-crafting-bauen.md));
+gibt ein Ziel einen Gegenstand (`grant_item`, z. B. Lagerbuch aus der Estrich-Kiste), erscheint
+«+1 × …» in den Meldungen.
 
 | Job | Chef/in | Ablauf | Öffnungszeit |
 |---|---|---|---|
 | Bäckerei Gisler | Bäcker Gisler | 2 × Teigtisch → Ofen → Brotkorb, abmelden | 5–14 Uhr |
-| Wegpflege | Förster Rüegg | 4 Asthaufen am Waldweg wegräumen, melden | 7–19 Uhr |
+| Wegpflege | Förster Rüegg | 4 Asthaufen am Waldweg wegräumen (braucht eine Säge, 15 Batzen im Dorfladen), melden | 7–19 Uhr |
 
 | Wert | Datei |
 |---|---|
