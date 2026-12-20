@@ -17,6 +17,10 @@ const LOCAL_PLAYER_ID: int = 1
 signal inventory_changed(player_id: int)
 ## Die Quests eines Spielers haben sich verändert.
 signal quests_changed(player_id: int)
+## Rang, Fähigkeiten, Batzen oder Abzeichen eines Spielers haben sich verändert.
+signal progression_changed(player_id: int)
+## Ein Spieler hat ein Abzeichen verdient (für eine grosse Anzeige).
+signal badge_earned(player_id: int, badge: BadgeData)
 ## Eine kurze Meldung für einen Spieler, z. B. «+2 Holz» oder «Rucksack voll».
 signal player_notified(player_id: int, text: String)
 ## Ein Spieler hat eine Quest abgeschlossen.
@@ -45,6 +49,7 @@ func register_player(player_id: int, player_node: Node3D) -> void:
 	var state := PlayerState.new(player_id, GameData.rules.backpack_slots)
 	state.inventory.changed.connect(func() -> void: inventory_changed.emit(player_id))
 	state.quest_log.changed.connect(func() -> void: quests_changed.emit(player_id))
+	state.progression.changed.connect(func() -> void: progression_changed.emit(player_id))
 	_states[player_id] = state
 
 
@@ -185,6 +190,7 @@ func request_gather(player_id: int, point: GatherPoint) -> RequestResult:
 	point.deplete()
 	gather_point_depleted.emit(point)
 	_notify(player_id, "+%d %s" % [source.amount, source.item.display_name])
+	count_stat(player_id, "gathered", source.amount)
 	_process_quest_event(player_id, QuestEvent.new(QuestEvent.INVENTORY_CHANGED))
 	return RequestResult.success()
 
@@ -246,6 +252,7 @@ func request_reach_location(player_id: int, location: QuestLocation) -> RequestR
 	# Der Server prüft selbst, ob die Figur wirklich im Bereich steht.
 	if not location.overlaps_body(player_node):
 		return RequestResult.failure("Nicht am Ort.")
+	raise_stat(player_id, "location:" + location.location_id, 1)
 	_process_quest_event(player_id, QuestEvent.new(QuestEvent.LOCATION_REACHED, location.location_id))
 	return RequestResult.success()
 
@@ -266,6 +273,7 @@ func request_craft(player_id: int, recipe_id: String) -> RequestResult:
 		state.inventory.remove(ingredient.item.id, ingredient.amount)
 	state.inventory.add(recipe.result.item.id, recipe.result.amount)
 	_notify(player_id, "Hergestellt: %s" % recipe.result.describe())
+	count_stat(player_id, "crafted", recipe.result.amount)
 	_process_quest_event(player_id,
 		QuestEvent.new(QuestEvent.ITEM_CRAFTED, recipe.result.item.id, recipe.result.amount))
 	return RequestResult.success()
@@ -291,6 +299,7 @@ func request_build(player_id: int, building_id: String, placement: Transform3D) 
 		Permissions.player_owner(state.account_id))
 	building_spawned.emit(instance, building)
 	_notify(player_id, "Gebaut: %s" % building.display_name)
+	count_stat(player_id, "built")
 	_process_quest_event(player_id, QuestEvent.new(QuestEvent.BUILDING_BUILT, building.id))
 	return RequestResult.success()
 
@@ -321,6 +330,60 @@ func request_dismantle(player_id: int, instance: Node3D) -> RequestResult:
 
 
 # --------------------------------------------------------------------------------------------
+# Fortschritt (nur vom Server selbst und von Server-Systemen wie Jobs oder Story aufgerufen)
+# --------------------------------------------------------------------------------------------
+
+## Erfahrung gutschreiben (Rang + Fähigkeiten) und Aufstiege melden.
+func grant_xp(player_id: int, amount: int, skill_ids: Array[String] = []) -> void:
+	var state: PlayerState = get_state(player_id)
+	if state == null or amount <= 0:
+		return
+	var result: Dictionary = state.progression.add_xp(amount, skill_ids)
+	_notify(player_id, "+%d Erfahrung" % amount)
+	for new_rank: int in result.ranks:
+		_notify(player_id, "Pfadi-Rang %d erreicht!" % new_rank)
+	for entry: Array in result.skills:
+		var skill: SkillData = GameData.get_skill(entry[0])
+		var skill_name: String = skill.display_name if skill != null else String(entry[0])
+		var unlock: String = skill.unlock_at(entry[1]) if skill != null else ""
+		_notify(player_id, "%s Stufe %d%s" % [skill_name, entry[1], (" – neu: " + unlock) if unlock != "" else ""])
+	_check_badges(player_id)
+
+
+func grant_batzen(player_id: int, amount: int) -> void:
+	var state: PlayerState = get_state(player_id)
+	if state == null or amount <= 0:
+		return
+	state.progression.add_batzen(amount)
+	_notify(player_id, "+%d Batzen" % amount)
+	_check_badges(player_id)
+
+
+## Einen Zähler erhöhen (für Abzeichen), z. B. «good_deeds».
+func count_stat(player_id: int, key: String, amount: int = 1) -> void:
+	var state: PlayerState = get_state(player_id)
+	if state == null:
+		return
+	state.progression.add_stat(key, amount)
+	_check_badges(player_id)
+
+
+## Einen Zähler auf mindestens diesen Wert setzen (z. B. erreichtes Story-Kapitel).
+func raise_stat(player_id: int, key: String, value: int) -> void:
+	var state: PlayerState = get_state(player_id)
+	if state == null:
+		return
+	state.progression.raise_stat(key, value)
+	_check_badges(player_id)
+
+
+func _check_badges(player_id: int) -> void:
+	for badge: BadgeData in get_state(player_id).progression.award_badges(GameData.get_all_badges()):
+		_notify(player_id, "Abzeichen verdient: %s" % badge.display_name)
+		badge_earned.emit(player_id, badge)
+
+
+# --------------------------------------------------------------------------------------------
 # Hilfsfunktionen
 # --------------------------------------------------------------------------------------------
 
@@ -343,6 +406,10 @@ func _process_quest_event(player_id: int, event: QuestEvent) -> Array[QuestData]
 
 func _grant_rewards(player_id: int, quest: QuestData) -> void:
 	var inventory: Inventory = get_state(player_id).inventory
+	grant_batzen(player_id, quest.reward_batzen)
+	grant_xp(player_id, quest.reward_xp, quest.reward_skills)
+	raise_stat(player_id, "quest:" + quest.id, 1)
+	count_stat(player_id, "quests_completed")
 	for reward: ItemAmount in quest.reward_items:
 		if inventory.add(reward.item.id, reward.amount):
 			_notify(player_id, "+%s" % reward.describe())

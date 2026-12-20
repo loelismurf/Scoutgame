@@ -15,6 +15,8 @@ extends Node
 ## Rucksack bzw. Quests des eigenen Spielers haben sich geändert.
 signal inventory_changed
 signal quests_changed
+## Rang, Fähigkeiten, Batzen oder Abzeichen des eigenen Spielers haben sich geändert.
+signal progression_changed
 ## Kurze Meldung an den eigenen Spieler («+2 Holz», «Dir fehlt Material.»).
 signal notified(text: String)
 ## Eigene Quest abgeschlossen.
@@ -33,6 +35,7 @@ var _push_queued: bool = false
 func _ready() -> void:
 	Server.inventory_changed.connect(_on_server_state_changed.bind(true))
 	Server.quests_changed.connect(_on_server_state_changed.bind(false))
+	Server.progression_changed.connect(_on_server_progression_changed)
 	Server.player_notified.connect(_on_server_notified)
 	Server.quest_completed.connect(_on_server_quest_completed)
 	Network.connected_to_server.connect(func() -> void: _mirror = null)
@@ -55,6 +58,7 @@ func get_state() -> PlayerState:
 		_mirror = PlayerState.new(multiplayer.get_unique_id(), GameData.rules.backpack_slots)
 		_mirror.inventory.changed.connect(inventory_changed.emit)
 		_mirror.quest_log.changed.connect(quests_changed.emit)
+		_mirror.progression.changed.connect(progression_changed.emit)
 	return _mirror
 
 
@@ -277,6 +281,16 @@ func _on_server_state_changed(player_id: int, is_inventory: bool) -> void:
 			inventory_changed.emit()
 		else:
 			quests_changed.emit()
+	elif _is_remote_peer(player_id):
+		_dirty_peers[player_id] = true
+		if not _push_queued:
+			_push_queued = true
+			_push_dirty_states.call_deferred()
+
+
+func _on_server_progression_changed(player_id: int) -> void:
+	if not is_remote() and player_id == Server.LOCAL_PLAYER_ID:
+		progression_changed.emit()
 	elif _is_remote_peer(player_id):
 		_dirty_peers[player_id] = true
 		if not _push_queued:

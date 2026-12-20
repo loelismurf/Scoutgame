@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BadgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/badge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "ankunft"
+display_name = "Ankunft"
+description = "Die erste Aufgabe im Tannental erledigt."
+category = "geschichte"
+stat = "quests_completed"
+amount = 1
+secret = false
+order = 0

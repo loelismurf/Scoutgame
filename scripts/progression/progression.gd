@@ -1,0 +1,194 @@
+# Fortschritt eines Spielers: Erfahrung (XP), Pfadi-Rang, Fähigkeiten, Batzen, Zähler und Abzeichen.
+# Teil von PlayerState; geändert wird er nur vom Server. Reine Rechnung – gut testbar.
+#
+# Dieselbe XP zählt zum Rang UND zu den Fähigkeiten der Quest (Konzept 8.2: keine zweite Erfahrungsart).
+class_name Progression
+extends RefCounted
+
+signal changed
+
+var config: ProgressionConfig
+var xp_total: int = 0
+var batzen: int = 0
+## Fähigkeit-ID → XP in dieser Fähigkeit.
+var skill_xp: Dictionary[String, int] = {}
+## Zähler (siehe BadgeData), z. B. «good_deeds» → 3.
+var stats: Dictionary[String, int] = {}
+## IDs der verdienten Abzeichen, in der Reihenfolge des Verdienens.
+var badges: Array[String] = []
+
+
+func _init(progression_config: ProgressionConfig) -> void:
+	config = progression_config
+	batzen = config.start_batzen
+
+
+# --------------------------------------------------------------------------------------------
+# Rang
+# --------------------------------------------------------------------------------------------
+
+## XP, die man in diesem Rang braucht, um aufzusteigen.
+func xp_for_rank(rank_number: int) -> int:
+	return mini(config.rank_xp_base + config.rank_xp_step * (rank_number - 1), config.rank_xp_max)
+
+
+func rank() -> int:
+	return _rank_and_rest().x
+
+
+## (XP im aktuellen Rang, XP bis zum nächsten Rang)
+func rank_progress() -> Vector2i:
+	var result: Vector2i = _rank_and_rest()
+	return Vector2i(result.y, xp_for_rank(result.x))
+
+
+## Titel zum aktuellen Rang (leer unter dem ersten Titel-Rang).
+func title() -> String:
+	if config.rank_title_every <= 0:
+		return ""
+	var index: int = rank() / config.rank_title_every - 1
+	if index < 0 or config.rank_titles.is_empty():
+		return ""
+	return config.rank_titles[mini(index, config.rank_titles.size() - 1)]
+
+
+# --------------------------------------------------------------------------------------------
+# Fähigkeiten
+# --------------------------------------------------------------------------------------------
+
+func xp_for_skill_level(level: int) -> int:
+	return config.skill_xp_base + config.skill_xp_step * level
+
+
+func skill_level(skill_id: String) -> int:
+	return _skill_level_and_rest(skill_xp.get(skill_id, 0)).x
+
+
+## (XP in der aktuellen Stufe, XP bis zur nächsten; auf der Höchststufe (0, 0))
+func skill_progress(skill_id: String) -> Vector2i:
+	var result: Vector2i = _skill_level_and_rest(skill_xp.get(skill_id, 0))
+	if result.x >= config.skill_max_level:
+		return Vector2i.ZERO
+	return Vector2i(result.y, xp_for_skill_level(result.x))
+
+
+# --------------------------------------------------------------------------------------------
+# Ändern (nur der Server)
+# --------------------------------------------------------------------------------------------
+
+## XP gutschreiben, gleichmässig verteilt auf die Fähigkeiten (Rest geht an die erste).
+## Gibt zurück: {"ranks": [neue Ränge], "skills": [[Fähigkeit-ID, neue Stufe], …]}
+func add_xp(amount: int, skill_ids: Array[String]) -> Dictionary:
+	var result: Dictionary = {"ranks": [], "skills": []}
+	if amount <= 0:
+		return result
+	var old_rank: int = rank()
+	xp_total += amount
+	for new_rank: int in range(old_rank + 1, rank() + 1):
+		(result.ranks as Array).append(new_rank)
+	stats["rank"] = rank()
+	if not skill_ids.is_empty():
+		var share: int = amount / skill_ids.size()
+		for index: int in skill_ids.size():
+			var skill_id: String = skill_ids[index]
+			var gained: int = share + (amount - share * skill_ids.size() if index == 0 else 0)
+			var old_level: int = skill_level(skill_id)
+			skill_xp[skill_id] = skill_xp.get(skill_id, 0) + gained
+			var new_level: int = skill_level(skill_id)
+			stats["skill:" + skill_id] = new_level
+			for level: int in range(old_level + 1, new_level + 1):
+				(result.skills as Array).append([skill_id, level])
+	changed.emit()
+	return result
+
+
+func add_batzen(amount: int) -> void:
+	if amount <= 0:
+		return
+	batzen += amount
+	stats["batzen_earned"] = stats.get("batzen_earned", 0) + amount
+	changed.emit()
+
+
+## Bezahlen. false (und nichts abgezogen), wenn das Geld nicht reicht.
+func spend_batzen(amount: int) -> bool:
+	if amount < 0 or amount > batzen:
+		return false
+	batzen -= amount
+	changed.emit()
+	return true
+
+
+func add_stat(key: String, amount: int = 1) -> void:
+	stats[key] = stats.get(key, 0) + amount
+	changed.emit()
+
+
+## Zähler auf mindestens diesen Wert setzen (z. B. erreichtes Story-Kapitel).
+func raise_stat(key: String, value: int) -> void:
+	if value > stats.get(key, 0):
+		stats[key] = value
+		changed.emit()
+
+
+func get_stat(key: String) -> int:
+	return stats.get(key, 0)
+
+
+func has_badge(badge_id: String) -> bool:
+	return badge_id in badges
+
+
+## Prüft alle Abzeichen und vergibt die neu verdienten. Gibt sie zurück (für Meldungen).
+func award_badges(all_badges: Array) -> Array[BadgeData]:
+	var earned: Array[BadgeData] = []
+	for badge: BadgeData in all_badges:
+		if not has_badge(badge.id) and get_stat(badge.stat) >= badge.amount:
+			badges.append(badge.id)
+			earned.append(badge)
+	if not earned.is_empty():
+		changed.emit()
+	return earned
+
+
+# --------------------------------------------------------------------------------------------
+# Speichern
+# --------------------------------------------------------------------------------------------
+
+func to_dict() -> Dictionary:
+	return {"xp": xp_total, "batzen": batzen, "skills": skill_xp.duplicate(), "stats": stats.duplicate(),
+		"badges": badges.duplicate()}
+
+
+func load_from_dict(data: Dictionary) -> void:
+	xp_total = int(data.get("xp", 0))
+	batzen = int(data.get("batzen", config.start_batzen))
+	skill_xp.clear()
+	for key: Variant in data.get("skills", {}):
+		skill_xp[String(key)] = int(data.skills[key])
+	stats.clear()
+	for key: Variant in data.get("stats", {}):
+		stats[String(key)] = int(data.stats[key])
+	badges.clear()
+	for badge_id: Variant in data.get("badges", []):
+		badges.append(String(badge_id))
+	changed.emit()
+
+
+func _rank_and_rest() -> Vector2i:
+	var rank_number: int = 1
+	var rest: int = xp_total
+	while rest >= xp_for_rank(rank_number) and xp_for_rank(rank_number) > 0:
+		rest -= xp_for_rank(rank_number)
+		rank_number += 1
+	return Vector2i(rank_number, rest)
+
+
+# Fähigkeiten beginnen auf Stufe 1 (Konzept 8.2: Stufe 1–10).
+func _skill_level_and_rest(xp: int) -> Vector2i:
+	var level: int = 1
+	var rest: int = xp
+	while level < config.skill_max_level and rest >= xp_for_skill_level(level) and xp_for_skill_level(level) > 0:
+		rest -= xp_for_skill_level(level)
+		level += 1
+	return Vector2i(level, rest)

@@ -1,0 +1,88 @@
+# Pfadi-Pass (Taste P): Pfadi-Rang mit Titel, Batzen, die zehn Fähigkeiten und das Abzeichen-Album.
+# Liest nur den eigenen Zustand (Client.get_state().progression) – ändert nichts.
+class_name ProfilePanel
+extends MenuPanel
+
+const EARNED_COLOR: Color = Color(0.18, 0.13, 0.08)
+const MISSING_COLOR: Color = Color(0.45, 0.42, 0.36)
+## Höhe des Bereichs, der bei vielen Abzeichen scrollt.
+const LIST_HEIGHT: float = 430.0
+
+
+func _ready() -> void:
+	panel_width = 640.0
+	super()
+	set_title("Pfadi-Pass")
+	Client.progression_changed.connect(func() -> void:
+		if visible:
+			refresh())
+
+
+func refresh() -> void:
+	clear_content()
+	var progression: Progression = Client.get_state().progression
+	var rank_progress: Vector2i = progression.rank_progress()
+	var title: String = progression.title()
+	add_content(make_label("Pfadi-Rang %d%s" % [progression.rank(), ("  ·  " + title) if title != "" else ""], 22))
+	var bar := ProgressBar.new()
+	bar.max_value = rank_progress.y
+	bar.value = rank_progress.x
+	bar.show_percentage = false
+	bar.custom_minimum_size = Vector2(0, 10)
+	add_content(bar)
+	add_content(make_label("%d / %d Erfahrung bis zum nächsten Rang  ·  %d Batzen" % [rank_progress.x,
+		rank_progress.y, progression.batzen], 15))
+
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(0, LIST_HEIGHT)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_content(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 6)
+	scroll.add_child(list)
+
+	list.add_child(make_label("Fähigkeiten", 20))
+	var skills := GridContainer.new()
+	skills.columns = 2
+	skills.add_theme_constant_override("h_separation", 24)
+	for skill: SkillData in GameData.get_all_skills():
+		skills.add_child(_cell(skill.display_name, EARNED_COLOR, skill.description))
+		var progress: Vector2i = progression.skill_progress(skill.id)
+		var text: String = "Stufe %d" % progression.skill_level(skill.id)
+		if progress.y > 0:
+			text += "  (%d/%d)" % [progress.x, progress.y]
+		skills.add_child(_cell(text, EARNED_COLOR, _next_unlock(skill, progression.skill_level(skill.id))))
+	list.add_child(skills)
+
+	var all_badges: Array[BadgeData] = GameData.get_all_badges()
+	list.add_child(HSeparator.new())
+	list.add_child(make_label("Abzeichen (%d von %d)" % [progression.badges.size(), all_badges.size()], 20))
+	var album := GridContainer.new()
+	album.columns = 2
+	album.add_theme_constant_override("h_separation", 24)
+	for badge: BadgeData in all_badges:
+		var earned: bool = progression.has_badge(badge.id)
+		if badge.secret and not earned:
+			album.add_child(_cell("☆  ???", MISSING_COLOR, "Ein geheimes Abzeichen."))
+		else:
+			album.add_child(_cell(("★  " if earned else "☆  ") + badge.display_name,
+				EARNED_COLOR if earned else MISSING_COLOR, badge.description))
+	list.add_child(album)
+
+
+# Nächste Freischaltung einer Fähigkeit als Hinweis (Tooltip).
+func _next_unlock(skill: SkillData, level: int) -> String:
+	for index: int in skill.unlock_levels.size():
+		if skill.unlock_levels[index] > level and index < skill.unlock_texts.size():
+			return "Stufe %d: %s" % [skill.unlock_levels[index], skill.unlock_texts[index]]
+	return skill.description
+
+
+func _cell(text: String, color: Color, tooltip: String) -> Label:
+	var label: Label = make_label(text, 15)
+	label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	label.add_theme_color_override("font_color", color)
+	label.tooltip_text = tooltip
+	label.mouse_filter = Control.MOUSE_FILTER_PASS
+	return label

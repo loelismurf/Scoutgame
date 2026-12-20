@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BadgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/badge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "gute_taten_50"
+display_name = "Allzeit bereit"
+description = "50 gute Taten."
+category = "gute_taten"
+stat = "good_deeds"
+amount = 50
+secret = false
+order = 10

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/skill_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "ueberleben"
+display_name = "Überleben in der Natur"
+description = "Wandern, Wetter, Biwak und Feuer."
+order = 7
+unlock_levels = Array[int]([3, 5, 8])
+unlock_texts = Array[String](["Biwak-Schlafplatz", "Wanderlager", "Gratwanderung"])

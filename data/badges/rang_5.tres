@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BadgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/badge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "rang_5"
+display_name = "Wegfinder/in"
+description = "Pfadi-Rang 5 erreicht."
+category = "faehigkeiten"
+stat = "rank"
+amount = 5
+secret = false
+order = 4

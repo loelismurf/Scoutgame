@@ -1,10 +1,12 @@
-# Pausenmenü (Esc): Weiterspielen, Grafik-Einstellungen, Steuerungsübersicht, Spiel beenden.
+# Pausenmenü (Esc): Weiterspielen, Pfadi-Pass, Grafik-Einstellungen, Steuerungsübersicht, Spiel beenden.
 # Die Welt läuft im Hintergrund weiter – wie später im Mehrspieler-Modus, wo man nicht anhalten kann.
 class_name PauseMenuPanel
 extends MenuPanel
 
 ## «Grafik» wurde gedrückt – das HUD öffnet das Grafik-Fenster.
 signal graphics_requested
+## «Pfadi-Pass» wurde gedrückt (auch für Gamepad-Spieler, die keine Taste P haben).
+signal profile_requested
 
 ## Zeilen der Steuerungsübersicht: Bezeichnung → Aktionen aus der Eingabebelegung.
 const CONTROLS: Array[Array] = [
@@ -14,6 +16,7 @@ const CONTROLS: Array[Array] = [
 	["Benutzen / sprechen", [&"interact"]],
 	["Rucksack", [&"toggle_inventory"]],
 	["Tagebuch", [&"toggle_journal"]],
+	["Pfadi-Pass", [&"toggle_profile"]],
 	["Baumenü", [&"toggle_build_menu"]],
 	["Gebäude drehen", [&"build_rotate"]],
 	["Gebäude platzieren", [&"build_confirm"]],
@@ -35,6 +38,10 @@ func refresh() -> void:
 	resume.text = "Weiterspielen"
 	resume.pressed.connect(close_requested.emit)
 	add_content(resume)
+	var profile := Button.new()
+	profile.text = "Pfadi-Pass (Rang, Fähigkeiten, Abzeichen)"
+	profile.pressed.connect(profile_requested.emit)
+	add_content(profile)
 	var graphics := Button.new()
 	graphics.text = "Grafik-Einstellungen"
 	graphics.pressed.connect(graphics_requested.emit)

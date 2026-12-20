@@ -166,3 +166,21 @@ func test_4_sitzbank_quest() -> void:
 
 	await _talk("Eule")
 	assert_true(_quests().is_completed("side_sitzbank"))
+
+
+func test_5_rewards_count_for_progression() -> void:
+	# Drei Quests erledigt: XP, Batzen und Abzeichen kommen vom Server (Konzept 8.2–8.6).
+	var progression: Progression = Server.get_state(PLAYER_ID).progression
+	var expected_xp: int = 0
+	var expected_batzen: int = GameData.progression.start_batzen
+	for quest_id: String in ["side_feuerholz", "scout_aussicht", "side_sitzbank"]:
+		expected_xp += GameData.get_quest(quest_id).reward_xp
+		expected_batzen += GameData.get_quest(quest_id).reward_batzen
+	assert_eq(progression.xp_total, expected_xp)
+	assert_eq(progression.batzen, expected_batzen)
+	assert_eq(progression.get_stat("quests_completed"), 3)
+	assert_eq(progression.get_stat("built"), 1)
+	assert_gt(progression.get_stat("gathered"), 0)
+	assert_true(progression.has_badge("ankunft"), "Abzeichen «Ankunft» für die erste Aufgabe")
+	assert_true(progression.has_badge("aussicht"), "Abzeichen für den Aussichtspunkt")
+	assert_gt(progression.skill_xp.get("handwerk", 0), 0, "Sitzbank zählt zum Handwerk")

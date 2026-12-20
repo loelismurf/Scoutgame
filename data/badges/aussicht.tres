@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BadgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/badge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "aussicht"
+display_name = "Weitblick"
+description = "Den Aussichtspunkt auf dem Falkenhügel erreicht."
+category = "entdeckung"
+stat = "location:aussichtspunkt"
+amount = 1
+secret = false
+order = 11

@@ -50,3 +50,6 @@ completion_text = "Gut gemacht! Und du hast nur Totholz genommen – so gehört 
 required_quests = Array[String]([])
 objectives = Array[ExtResource("2_quest_objective")]([SubResource("Resource_1"), SubResource("Resource_2"), SubResource("Resource_3"), SubResource("Resource_4")])
 reward_items = Array[ExtResource("8_item_amount")]([SubResource("Resource_5")])
+reward_xp = 50
+reward_skills = Array[String](["ueberleben", "team"])
+reward_batzen = 20

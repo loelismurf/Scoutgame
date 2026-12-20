@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BadgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/badge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "baumeister"
+display_name = "Baumeister/in"
+description = "5 Bauten errichtet."
+category = "gemeinschaft"
+stat = "built"
+amount = 5
+secret = false
+order = 14

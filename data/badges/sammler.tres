@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BadgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/badge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "sammler"
+display_name = "Fleissige Hände"
+description = "100 Dinge in der Natur gesammelt."
+category = "entdeckung"
+stat = "gathered"
+amount = 100
+secret = false
+order = 12

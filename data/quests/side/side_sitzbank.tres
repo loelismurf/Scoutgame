@@ -49,3 +49,6 @@ completion_text = "Wunderbar! Das Falkennest wird langsam wieder ein Zuhause."
 required_quests = Array[String](["scout_aussicht"])
 objectives = Array[ExtResource("2_quest_objective")]([SubResource("Resource_1"), SubResource("Resource_2"), SubResource("Resource_3")])
 reward_items = Array[ExtResource("8_item_amount")]([SubResource("Resource_4"), SubResource("Resource_5")])
+reward_xp = 60
+reward_skills = Array[String](["handwerk", "baukunst"])
+reward_batzen = 20

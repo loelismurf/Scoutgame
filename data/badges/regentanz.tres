@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BadgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/badge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "regentanz"
+display_name = "Im Regen getanzt"
+description = "Bei Regen gesprungen – einfach so."
+category = "geheim"
+stat = "rain_jumps"
+amount = 20
+secret = true
+order = 19

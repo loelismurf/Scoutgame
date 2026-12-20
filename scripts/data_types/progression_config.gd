@@ -1,0 +1,23 @@
+# Werte für Pfadi-Rang, Fähigkeiten und Batzen (Konzept 8.2, 8.6). Datei: data/balancing/progression.tres.
+# Standardwerte bewusst 0 (E-014) – die echten Werte stehen in der Datei.
+class_name ProgressionConfig
+extends Resource
+
+@export_group("Pfadi-Rang")
+## XP bis zum nächsten Rang = rank_xp_base + rank_xp_step × (Rang − 1), höchstens rank_xp_max.
+@export var rank_xp_base: int = 0
+@export var rank_xp_step: int = 0
+@export var rank_xp_max: int = 0
+## Alle so viele Ränge gibt es einen Titel (Liste rank_titles: erster Titel ab diesem Rang).
+@export var rank_title_every: int = 0
+@export var rank_titles: Array[String] = []
+
+@export_group("Fähigkeiten")
+## XP bis zur nächsten Stufe = skill_xp_base + skill_xp_step × Stufe.
+@export var skill_xp_base: int = 0
+@export var skill_xp_step: int = 0
+@export var skill_max_level: int = 0
+
+@export_group("Batzen")
+## Batzen eines neuen Spielers.
+@export var start_batzen: int = 0

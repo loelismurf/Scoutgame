@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BadgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/badge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "handwerk_bronze"
+display_name = "Handwerk Bronze"
+description = "Handwerk auf Stufe 4."
+category = "faehigkeiten"
+stat = "skill:handwerk"
+amount = 4
+secret = false
+order = 6

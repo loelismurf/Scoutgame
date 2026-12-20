@@ -26,3 +26,9 @@ extends Resource
 @export var objectives: Array[QuestObjective] = []
 ## Belohnung beim Abschluss.
 @export var reward_items: Array[ItemAmount] = []
+## Erfahrung beim Abschluss (zählt zum Pfadi-Rang und zu reward_skills, Konzept 8.2).
+@export var reward_xp: int = 0
+## 1–3 Fähigkeiten (SkillData.id), auf die sich die XP verteilen.
+@export var reward_skills: Array[String] = []
+## Batzen beim Abschluss (Konzept 8.6: Nebenquest kurz/mittel/gross = 10/20/35).
+@export var reward_batzen: int = 0

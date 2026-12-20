@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BadgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/badge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "knoten_8"
+display_name = "Knotenkönig/in"
+description = "Alle 8 Knoten geknüpft."
+category = "freizeit"
+stat = "knots_learned"
+amount = 8
+secret = false
+order = 16

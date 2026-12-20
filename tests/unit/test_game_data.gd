@@ -12,7 +12,8 @@ func test_every_item_has_id_and_name() -> void:
 
 func test_ids_are_unique_and_match_file_names() -> void:
 	for dir_path: String in [GameData.ITEMS_DIR, GameData.RECIPES_DIR, GameData.BUILDINGS_DIR,
-			GameData.NPCS_DIR, GameData.QUESTS_DIR, GameData.GATHERING_DIR, GameData.SAFETY_HINTS_DIR]:
+			GameData.NPCS_DIR, GameData.QUESTS_DIR, GameData.GATHERING_DIR, GameData.SAFETY_HINTS_DIR,
+			GameData.SKILLS_DIR, GameData.BADGES_DIR]:
 		var seen: Dictionary = {}
 		for path: String in GameData.list_resource_files(dir_path):
 			var id: String = load(path).get("id")
@@ -81,3 +82,19 @@ func test_safety_hint_references_exist() -> void:
 	fire_scene.free()
 	assert_not_null(GameData.get_safety_hint(fire_hint), "Feuerstelle hat einen gültigen Sicherheitshinweis")
 
+
+
+func test_progression_data_is_complete() -> void:
+	# Konzept 8.2: zehn Fähigkeiten; Quests verteilen ihre XP auf 1–3 davon.
+	assert_not_null(GameData.progression)
+	assert_eq(GameData.get_all_skills().size(), 10, "zehn Fähigkeiten")
+	for skill: SkillData in GameData.get_all_skills():
+		assert_eq(skill.unlock_levels.size(), skill.unlock_texts.size(), "%s: Freischaltungen vollständig" % skill.id)
+	for quest: QuestData in GameData.get_all_quests():
+		assert_gt(quest.reward_xp, 0, "%s: gibt Erfahrung" % quest.id)
+		assert_between(quest.reward_skills.size(), 1, 3, "%s: 1–3 Fähigkeiten" % quest.id)
+		for skill_id: String in quest.reward_skills:
+			assert_not_null(GameData.get_skill(skill_id), "%s: Fähigkeit %s existiert" % [quest.id, skill_id])
+	for badge: BadgeData in GameData.get_all_badges():
+		assert_false(badge.stat.is_empty(), "%s: hat einen Zähler" % badge.id)
+		assert_gt(badge.amount, 0, "%s: Ziel grösser als 0" % badge.id)

@@ -13,10 +13,14 @@ const NPCS_DIR: String = "res://data/npcs/"
 const QUESTS_DIR: String = "res://data/quests/"
 const GATHERING_DIR: String = "res://data/gathering/"
 const SAFETY_HINTS_DIR: String = "res://data/safety_hints/"
+const SKILLS_DIR: String = "res://data/skills/"
+const BADGES_DIR: String = "res://data/badges/"
 const RULES_PATH: String = "res://data/balancing/rules.tres"
+const PROGRESSION_PATH: String = "res://data/balancing/progression.tres"
 
 ## Allgemeine Regeln (Rucksackgrösse, Reichweiten).
 var rules: GameRules
+var progression: ProgressionConfig
 
 # Je ein Wörterbuch ID → Ressource.
 var _items: Dictionary = {}
@@ -26,6 +30,8 @@ var _npcs: Dictionary = {}
 var _quests: Dictionary = {}
 var _gather_sources: Dictionary = {}
 var _safety_hints: Dictionary = {}
+var _skills: Dictionary = {}
+var _badges: Dictionary = {}
 
 
 func _ready() -> void:
@@ -35,6 +41,7 @@ func _ready() -> void:
 ## Liest alle Dateien neu ein (wird beim Start automatisch aufgerufen).
 func reload() -> void:
 	rules = load(RULES_PATH) as GameRules
+	progression = load(PROGRESSION_PATH) as ProgressionConfig
 	_items = _load_by_id(ITEMS_DIR)
 	_recipes = _load_by_id(RECIPES_DIR)
 	_buildings = _load_by_id(BUILDINGS_DIR)
@@ -42,6 +49,8 @@ func reload() -> void:
 	_quests = _load_by_id(QUESTS_DIR)
 	_gather_sources = _load_by_id(GATHERING_DIR)
 	_safety_hints = _load_by_id(SAFETY_HINTS_DIR)
+	_skills = _load_by_id(SKILLS_DIR)
+	_badges = _load_by_id(BADGES_DIR)
 
 
 func get_item(id: String) -> ItemData:
@@ -66,6 +75,32 @@ func get_quest(id: String) -> QuestData:
 
 func get_safety_hint(id: String) -> SafetyHintData:
 	return _safety_hints.get(id) as SafetyHintData
+
+
+func get_skill(id: String) -> SkillData:
+	return _skills.get(id) as SkillData
+
+
+func get_badge(id: String) -> BadgeData:
+	return _badges.get(id) as BadgeData
+
+
+## Alle Fähigkeiten in Anzeige-Reihenfolge.
+func get_all_skills() -> Array[SkillData]:
+	var result: Array[SkillData] = []
+	for skill: SkillData in _skills.values():
+		result.append(skill)
+	result.sort_custom(func(a: SkillData, b: SkillData) -> bool: return a.order < b.order)
+	return result
+
+
+## Alle Abzeichen in Anzeige-Reihenfolge.
+func get_all_badges() -> Array[BadgeData]:
+	var result: Array[BadgeData] = []
+	for badge: BadgeData in _badges.values():
+		result.append(badge)
+	result.sort_custom(func(a: BadgeData, b: BadgeData) -> bool: return a.order < b.order)
+	return result
 
 
 func get_all_items() -> Array:

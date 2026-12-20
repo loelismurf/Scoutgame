@@ -1,4 +1,4 @@
-# Alles, was der Server über EINEN Spieler weiss: Rucksack und Quests.
+# Alles, was der Server über EINEN Spieler weiss: Rucksack, Quests und Fortschritt (Rang, Batzen …).
 # Gespeichert wird dieser Zustand von SaveSession (scripts/save/save_session.gd).
 class_name PlayerState
 extends RefCounted
@@ -9,19 +9,22 @@ var player_id: int
 var account_id: String = ""
 var inventory: Inventory
 var quest_log: QuestLog
+var progression: Progression
 
 
 func _init(id: int, backpack_slots: int) -> void:
 	player_id = id
 	inventory = Inventory.new(backpack_slots)
 	quest_log = QuestLog.new()
+	progression = Progression.new(GameData.progression)
 
 
 ## Für den Spielstand und das Journal (ohne Position – die speichert SaveSession separat).
 func to_dict() -> Dictionary:
-	return {"inventory": inventory.to_dict(), "quests": quest_log.to_dict()}
+	return {"inventory": inventory.to_dict(), "quests": quest_log.to_dict(), "progression": progression.to_dict()}
 
 
 func load_from_dict(data: Dictionary) -> void:
 	inventory.load_from_dict(data.get("inventory", {}))
 	quest_log.load_from_dict(data.get("quests", {}))
+	progression.load_from_dict(data.get("progression", {}))

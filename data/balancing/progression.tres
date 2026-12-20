@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ProgressionConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/progression_config.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+rank_xp_base = 100
+rank_xp_step = 75
+rank_xp_max = 2000
+rank_title_every = 5
+rank_titles = Array[String](["Wegfinder/in", "Hüttenwart/in", "Waldläufer/in", "Lagerlegende"])
+skill_xp_base = 60
+skill_xp_step = 40
+skill_max_level = 10
+start_batzen = 20

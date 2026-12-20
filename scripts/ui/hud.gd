@@ -28,6 +28,7 @@ extends CanvasLayer
 @onready var _journal_panel: JournalPanel = %JournalPanel
 @onready var _pause_menu_panel: PauseMenuPanel = %PauseMenuPanel
 @onready var _graphics_panel: GraphicsPanel = %GraphicsPanel
+@onready var _profile_panel: ProfilePanel = %ProfilePanel
 
 # Name der Taste für «Benutzen», z. B. «E». Wird aus der Eingabebelegung gelesen,
 # damit der Hinweis auch nach einer Umbelegung stimmt.
@@ -46,9 +47,10 @@ func _ready() -> void:
 	_message_timer.timeout.connect(_message_panel.hide)
 	_build_menu_panel.building_chosen.connect(_on_building_chosen)
 	for panel: MenuPanel in [_inventory_panel, _dialog_panel, _crafting_panel, _build_menu_panel,
-			_journal_panel, _pause_menu_panel, _graphics_panel]:
+			_journal_panel, _pause_menu_panel, _graphics_panel, _profile_panel]:
 		panel.close_requested.connect(close_panel)
 	_pause_menu_panel.graphics_requested.connect(open_panel.bind(_graphics_panel))
+	_pause_menu_panel.profile_requested.connect(open_panel.bind(_profile_panel))
 
 
 func _process(_delta: float) -> void:
@@ -61,6 +63,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_toggle_panel(_inventory_panel)
 	elif event.is_action_pressed("toggle_journal"):
 		_toggle_panel(_journal_panel)
+	elif event.is_action_pressed("toggle_profile"):
+		_toggle_panel(_profile_panel)
 	elif event.is_action_pressed("toggle_build_menu") and not player.is_building():
 		_toggle_panel(_build_menu_panel)
 	elif event.is_action_pressed("release_mouse") and _open_panel != null:

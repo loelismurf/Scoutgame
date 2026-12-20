@@ -46,3 +46,6 @@ completion_text = "Siehst du? Von oben sieht man, wo es hingeht. Nimm das Seil m
 required_quests = Array[String](["side_feuerholz"])
 objectives = Array[ExtResource("2_quest_objective")]([SubResource("Resource_1"), SubResource("Resource_2"), SubResource("Resource_3")])
 reward_items = Array[ExtResource("6_item_amount")]([SubResource("Resource_4"), SubResource("Resource_5")])
+reward_xp = 60
+reward_skills = Array[String](["orientierung", "natur"])
+reward_batzen = 10

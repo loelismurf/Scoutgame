@@ -67,6 +67,7 @@ Netzwerk-Anfragen (RPC) – die Prüfungen bleiben gleich.
 |---|---|---|---|
 | Rucksack öffnen/schliessen | Tab oder I | Y / Dreieck | `toggle_inventory` |
 | Tagebuch öffnen/schliessen | J | Steuerkreuz links | `toggle_journal` |
+| Pfadi-Pass (Rang, Fähigkeiten, Abzeichen) | P | über das Pausenmenü | `toggle_profile` |
 | Baumenü öffnen/schliessen | B | Back/Select | `toggle_build_menu` |
 | Gebäude drehen (15°) | R | rechte Schultertaste | `build_rotate` |
 | Gebäude platzieren | Linksklick | X / Quadrat | `build_confirm` |
