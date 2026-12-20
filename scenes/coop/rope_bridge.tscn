@@ -1,0 +1,85 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/coop/rope_bridge.gd" id="1_bridge"]
+[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="2_palette"]
+[ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="3_interactable"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_post"]
+top_radius = 0.13
+bottom_radius = 0.15
+height = 1.5
+radial_segments = 10
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_coil"]
+top_radius = 0.28
+bottom_radius = 0.28
+height = 0.18
+radial_segments = 12
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_reach"]
+radius = 1.6
+
+[node name="RopeBridge" type="Node3D"]
+script = ExtResource("1_bridge")
+
+[node name="WestAnchor" type="Node3D" parent="."]
+position = Vector3(-5.5, 0, 0)
+
+[node name="PostLeft" type="MeshInstance3D" parent="WestAnchor"]
+position = Vector3(0, 0.75, -0.65)
+mesh = SubResource("CylinderMesh_post")
+script = ExtResource("2_palette")
+swatch = &"rinde"
+
+[node name="PostRight" type="MeshInstance3D" parent="WestAnchor"]
+position = Vector3(0, 0.75, 0.65)
+mesh = SubResource("CylinderMesh_post")
+script = ExtResource("2_palette")
+swatch = &"rinde"
+
+[node name="RopeCoil" type="MeshInstance3D" parent="WestAnchor"]
+position = Vector3(-0.5, 0.09, 0)
+mesh = SubResource("CylinderMesh_coil")
+script = ExtResource("2_palette")
+swatch = &"seil"
+
+[node name="Interactable" type="Area3D" parent="WestAnchor"]
+position = Vector3(0, 1, 0)
+script = ExtResource("3_interactable")
+prompt_text = "Seilbrücke: Mastwurf knüpfen"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WestAnchor/Interactable"]
+shape = SubResource("SphereShape3D_reach")
+
+[node name="EastAnchor" type="Node3D" parent="."]
+position = Vector3(5.5, 0, 0)
+
+[node name="PostLeft" type="MeshInstance3D" parent="EastAnchor"]
+position = Vector3(0, 0.75, -0.65)
+mesh = SubResource("CylinderMesh_post")
+script = ExtResource("2_palette")
+swatch = &"rinde"
+
+[node name="PostRight" type="MeshInstance3D" parent="EastAnchor"]
+position = Vector3(0, 0.75, 0.65)
+mesh = SubResource("CylinderMesh_post")
+script = ExtResource("2_palette")
+swatch = &"rinde"
+
+[node name="Interactable" type="Area3D" parent="EastAnchor"]
+position = Vector3(0, 1, 0)
+script = ExtResource("3_interactable")
+prompt_text = "Seilbrücke: Seil halten"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EastAnchor/Interactable"]
+shape = SubResource("SphereShape3D_reach")
+
+[node name="Deck" type="StaticBody3D" parent="."]
+
+[node name="Status" type="Label3D" parent="."]
+position = Vector3(0, 2.6, 0)
+billboard = 1
+pixel_size = 0.006
+font_size = 40
+outline_size = 10
+text = "Seilbrücke (Koop)"

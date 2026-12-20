@@ -37,3 +37,9 @@ extends Resource
 @export var reward_skills: Array[String] = []
 ## Batzen beim Abschluss (Konzept 8.6: Nebenquest kurz/mittel/gross = 10/20/35).
 @export var reward_batzen: int = 0
+## Gruppe (Konzept 6.2, Feld «group»): «solo» · «group_optional» (Gruppe möglich) · «group_needed»
+## (zwei Personen nötig – solo mit NPC-Begleiter). Gruppenquests: Einzelaktionen zählen für alle in der
+## Nähe, Teamwork-Bonus auf die XP (data/balancing/groups.tres).
+@export_enum("solo", "group_optional", "group_needed") var group_mode: String = "solo"
+
+const GROUP_SOLO: String = "solo"

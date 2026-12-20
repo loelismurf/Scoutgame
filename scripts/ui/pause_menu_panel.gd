@@ -19,6 +19,7 @@ const CONTROLS: Array[Array] = [
 	["Pfadi-Pass", [&"toggle_profile"]],
 	["Karte", [&"toggle_map"]],
 	["Abteilung", [&"toggle_guild"]],
+	["Spielgruppe", [&"toggle_group"]],
 	["Baumenü", [&"toggle_build_menu"]],
 	["Gebäude drehen", [&"build_rotate"]],
 	["Gebäude platzieren", [&"build_confirm"]],

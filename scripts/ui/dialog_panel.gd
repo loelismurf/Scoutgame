@@ -32,6 +32,21 @@ func refresh() -> void:
 		add_content(button)
 	if _talk.choose_pfadiname:
 		_add_pfadiname_choice()
+	if _talk.companion == "come":
+		var come := Button.new()
+		come.text = tr("%s, kommst du mit?") % _talk.npc_name
+		come.tooltip_text = tr("Begleiter helfen bei Koop-Missionen, wenn du allein spielst.")
+		come.pressed.connect(func() -> void:
+			Client.companion("come", _talk.npc_id)
+			close_requested.emit())
+		add_content(come)
+	elif _talk.companion == "dismiss":
+		var dismiss := Button.new()
+		dismiss.text = "Danke, du kannst zurück."
+		dismiss.pressed.connect(func() -> void:
+			Client.companion("dismiss")
+			close_requested.emit())
+		add_content(dismiss)
 	if not _talk.shop_id.is_empty():
 		var shop_button := Button.new()
 		shop_button.text = "Laden ansehen"

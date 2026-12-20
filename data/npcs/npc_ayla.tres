@@ -8,3 +8,4 @@ id = "npc_ayla"
 display_name = "Ayla"
 greeting = "Ayla, freut mich! Ich koche im Lager – und ich kenne jeden Stern über dem Tannental."
 body_swatch = &"stoff_gelb"
+can_accompany = true

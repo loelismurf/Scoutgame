@@ -19,6 +19,8 @@ var type: StringName
 var target_id: String
 ## Menge, z. B. Anzahl hergestellter Gegenstände.
 var amount: int
+## Von einem Gruppenmitglied geteilt: zählt nur für Gruppenquests (QuestData.group_mode ≠ «solo»).
+var group_only: bool = false
 
 
 func _init(event_type: StringName, event_target_id: String = "", event_amount: int = 1) -> void:

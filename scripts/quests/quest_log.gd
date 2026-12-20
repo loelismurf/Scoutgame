@@ -75,6 +75,8 @@ func handle_event(event: QuestEvent, inventory: Inventory) -> Array[String]:
 	var finished: Array[String] = []
 	var anything_changed: bool = false
 	for quest_id: String in _active.keys():
+		if event.group_only and GameData.get_quest(quest_id).group_mode == QuestData.GROUP_SOLO:
+			continue  # Aktion eines Gruppenmitglieds zählt nur für Gruppenquests
 		var before: Dictionary = _active[quest_id].duplicate()
 		if _advance(quest_id, event, inventory):
 			finished.append(quest_id)

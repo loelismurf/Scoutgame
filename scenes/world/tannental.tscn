@@ -35,6 +35,8 @@
 [ext_resource type="PackedScene" path="res://scenes/guilds/department_storage.tscn" id="48_storage"]
 [ext_resource type="PackedScene" path="res://scenes/guilds/guild_board.tscn" id="49_guild_board"]
 [ext_resource type="Script" path="res://scripts/guilds/neckerchief_painter.gd" id="50_painter"]
+[ext_resource type="PackedScene" path="res://scenes/coop/rope_bridge.tscn" id="51_rope_bridge"]
+[ext_resource type="Script" path="res://scripts/coop/companion_manager.gd" id="52_companions"]
 [ext_resource type="Resource" path="res://data/npcs/npc_imhof.tres" id="24_imhof"]
 [ext_resource type="Resource" path="res://data/npcs/npc_gisler.tres" id="25_gisler"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/deed_board.tscn" id="26_board"]
@@ -567,3 +569,9 @@ shape = SubResource("BoxShape3D_story_area")
 
 [node name="NeckerchiefPainter" type="Node" parent="."]
 script = ExtResource("50_painter")
+
+[node name="RopeBridgeTannbach" parent="." instance=ExtResource("51_rope_bridge")]
+position = Vector3(47.2, 0, 12)
+
+[node name="Companions" type="Node3D" parent="."]
+script = ExtResource("52_companions")

@@ -6,7 +6,7 @@
 # Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
 # Mit -- --grafik=ultra (oder hoch, sehr_niedrig …) gilt dieses Grafikprofil; die echten Einstellungen
 # bleiben unberührt (eigene Datei user://tour/settings.cfg).
-# Mit -- --nur=abteilungen (oder bauen) nur diesen Teil (schneller beim Prüfen einzelner Fenster).
+# Mit -- --nur=abteilungen (oder bauen, koop) nur diesen Teil (schneller beim Prüfen einzelner Fenster).
 extends Node
 
 const MAIN_SCENE: PackedScene = preload("res://scenes/main/main.tscn")
@@ -56,6 +56,10 @@ func _run() -> void:
 		return
 	if _only == "bauen":
 		await _tour_projects(state)
+		get_tree().quit()
+		return
+	if _only == "koop":
+		await _tour_coop(state)
 		get_tree().quit()
 		return
 
@@ -210,6 +214,7 @@ func _run() -> void:
 
 	await _tour_guilds(state)
 	await _tour_projects(state)
+	await _tour_coop(state)
 
 	print("Bilder gespeichert in: ", ProjectSettings.globalize_path(_out_dir))
 	get_tree().quit()
@@ -242,6 +247,34 @@ func _tour_projects(state: PlayerState) -> void:
 		_tour_finish_stage(state, site)
 	await _frames(20)
 	await _save("42_waldhuette_fertig")
+
+
+# Gruppenquests (Block D): Luca als Begleitung, Seilbrücke am Tannbach vorher/nachher, Gruppenfenster.
+func _tour_coop(state: PlayerState) -> void:
+	var bridge: RopeBridge = _node("RopeBridgeTannbach") as RopeBridge
+	var companions: CompanionManager = _node("Companions") as CompanionManager
+	if state.progression.get_stat("knot:mastwurf") == 0:
+		state.progression.add_stat("knot:mastwurf")
+	var luca: Node3D = _node("Interactables/Luca")
+	await _teleport(luca.global_position + Vector3(1.5, 0.2, 0))
+	companions.request_come(Server.LOCAL_PLAYER_ID, "npc_luca")
+	var west: Vector3 = bridge.west_position()
+	_player.restore_transform(west + Vector3(-4, 0.2, 3), atan2(-1.0, 0.4))
+	await _frames(240)  # Luca holt auf
+	await _save("43_seilbruecke_vorher")
+	state.inventory.add("seil", 4)
+	state.inventory.add("holz", 6)
+	await _teleport(west + Vector3(-1.5, 0.2, 0))
+	bridge.request_tie(Server.LOCAL_PLAYER_ID)
+	companions.companion_of(Server.LOCAL_PLAYER_ID).global_position = bridge.east_position()
+	bridge.request_tie(Server.LOCAL_PLAYER_ID)
+	await _frames(30)
+	_player.restore_transform(west + Vector3(-3, 0.2, 7), atan2(-1.0, 0.9))
+	await _frames(40)
+	await _save("44_seilbruecke_gebaut")
+	_hud._toggle_panel(_hud._group_panel)
+	await _save("45_gruppenfenster")
+	_hud.close_panel()
 
 
 func _tour_finish_stage(state: PlayerState, site: BuildProject) -> void:

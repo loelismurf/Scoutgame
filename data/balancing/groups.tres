@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="GroupConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/group_config.gd" id="1_config"]
+
+[resource]
+script = ExtResource("1_config")
+max_size = 6
+invite_radius = 30.0
+share_radius = 30.0
+teamwork_bonus = Array[float]([0.0, 0.1, 0.15, 0.2])
+companion_speed = 3.6
+companion_follow_distance = 2.2
+companion_catch_up_distance = 40.0
+bridge_costs = {
+"holz": 6,
+"seil": 4
+}
+bridge_knot = "mastwurf"
+hold_seconds = 60.0
+bridge_minutes = 20.0

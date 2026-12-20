@@ -10,3 +10,8 @@ extends Resource
 @export_multiline var greeting: String = ""
 ## Farbe der Kleidung: Name eines Farbfeldes der Palette (documentation/architecture/farbpalette.md).
 @export var body_swatch: StringName = &"stoff_grau"
+## Kann als Begleiter mitkommen (Koop-Missionen solo, Konzept Balancing 6) – z. B. Luca und Ayla.
+@export var can_accompany: bool = false
+## Was die Figur sagt, wenn sie mitkommt bzw. zurückgeht.
+@export var accompany_text: String = "Klar, ich komme mit!"
+@export var dismiss_text: String = "Gern geschehen – bis bald!"

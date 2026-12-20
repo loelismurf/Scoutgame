@@ -50,6 +50,8 @@ var camps: CampService = CampService.new(self)
 var departments: DepartmentRegistry = DepartmentRegistry.new(self)
 ## Gemeinsames Bauen (Block D): scripts/building/project_service.gd
 var projects: ProjectService = ProjectService.new(self)
+## Spielgruppen (Block D): scripts/coop/group_service.gd
+var groups: GroupService = GroupService.new(self)
 # Regeln der Abteilungen (Wahlen, inaktive Leitung) regelmässig prüfen.
 var _department_timer: Timer
 
@@ -91,6 +93,10 @@ func remove_player(player_id: int) -> void:
 	var instances: StoryInstances = _instances()
 	if instances != null:
 		instances.close_for(player_id)
+	groups.forget(player_id)
+	var companions: CompanionManager = companion_manager()
+	if companions != null:
+		companions.release(player_id)
 	_player_nodes.erase(player_id)
 	_states.erase(player_id)
 
@@ -210,6 +216,7 @@ func reset() -> void:
 	_states.clear()
 	_player_nodes.clear()
 	departments.clear()
+	groups.clear()
 
 
 ## Anzeigename eines Spielers: Pfadiname, sonst der gewählte Spielername.
@@ -258,6 +265,7 @@ func request_talk(player_id: int, npc: Npc) -> TalkResult:
 	var npc_id: String = npc.data.id
 	var finished: Array[QuestData] = _process_quest_event(player_id,
 		QuestEvent.new(QuestEvent.NPC_TALKED, npc_id))
+	share_with_group(player_id, QuestEvent.new(QuestEvent.NPC_TALKED, npc_id))
 
 	var result := TalkResult.new()
 	result.npc_id = npc_id
@@ -267,6 +275,12 @@ func request_talk(player_id: int, npc: Npc) -> TalkResult:
 	result.choose_pfadiname = naming != null and naming.npc_id == npc_id
 	var shop: ShopData = GameData.get_shop_of_npc(npc_id)
 	result.shop_id = shop.id if shop != null else ""
+	var companions: CompanionManager = companion_manager()
+	if npc.data.can_accompany and companions != null:
+		if companions.owner_of(npc_id) == player_id:
+			result.companion = "dismiss"
+		elif companions.owner_of(npc_id) < 0 and companions.companion_of(player_id) == null:
+			result.companion = "come"
 	if not finished.is_empty():
 		result.text = finished[-1].completion_text
 	elif not result.offers.is_empty():
@@ -317,6 +331,7 @@ func request_interact(player_id: int, interactable: Interactable) -> RequestResu
 	var before: Dictionary = get_state(player_id).quest_log.to_dict()
 	_process_quest_event(player_id,
 		QuestEvent.new(QuestEvent.OBJECT_INTERACTED, interactable.interaction_id))
+	share_with_group(player_id, QuestEvent.new(QuestEvent.OBJECT_INTERACTED, interactable.interaction_id))
 	if get_state(player_id).quest_log.to_dict() != before:
 		_spend_energy(player_id, "task")  # ein Arbeitsschritt (Job, gute Tat …) wurde erledigt
 	return RequestResult.success()
@@ -696,6 +711,20 @@ func position_for_save(player_id: int) -> Vector3:
 	return node.global_position if node != null else Vector3.ZERO
 
 
+## Gruppenquests: Einzelaktionen (ansprechen, benutzen) zählen auch für Gruppenmitglieder in der Nähe
+## (Balancing 6) – aber nur für deren Gruppenquests.
+func share_with_group(player_id: int, event: QuestEvent) -> void:
+	for member: int in groups.nearby_members(player_id):
+		var shared := QuestEvent.new(event.type, event.target_id, event.amount)
+		shared.group_only = true
+		_process_quest_event(member, shared)
+
+
+## Die NPC-Begleiter der Welt (oder null, z. B. in Tests ohne Welt).
+func companion_manager() -> CompanionManager:
+	return get_tree().get_first_node_in_group(CompanionManager.GROUP) as CompanionManager
+
+
 func _instances() -> StoryInstances:
 	return get_tree().get_first_node_in_group(StoryInstances.GROUP) as StoryInstances
 
@@ -796,6 +825,11 @@ func _grant_rewards(player_id: int, quest: QuestData) -> void:
 		count_stat(player_id, "good_deeds")
 	else:
 		grant_batzen(player_id, quest.reward_batzen)
+	if quest.group_mode != QuestData.GROUP_SOLO:
+		var bonus: float = groups.teamwork_bonus(player_id)
+		if bonus > 0.0:
+			xp += roundi(xp * bonus)
+			_notify(player_id, tr("Teamwork-Bonus: +%d %%") % roundi(bonus * 100.0))
 	grant_xp(player_id, xp, quest.reward_skills)
 	count_stat(player_id, "quest:" + quest.id)
 	count_stat(player_id, "quests_completed")
@@ -873,7 +907,8 @@ func _is_near(player_id: int, position: Vector3, max_distance: float) -> bool:
 
 func _is_near_npc(player_id: int, npc_id: String) -> bool:
 	for npc: Npc in get_tree().get_nodes_in_group(Npc.GROUP):
-		if npc.data.id == npc_id and _is_near(player_id, npc.global_position, GameData.rules.max_use_distance):
+		if npc.data.id == npc_id and npc.is_visible_in_tree() \
+				and _is_near(player_id, npc.global_position, GameData.rules.max_use_distance):
 			return true
 	return false
 

@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="4_interact"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="5_talk"]
+[ext_resource type="Script" path="res://scripts/data_types/item_amount.gd" id="8_item_amount"]
+[ext_resource type="Resource" path="res://data/items/zeltpflock.tres" id="9_zeltpflock"]
+
+[sub_resource type="Resource" id="Objective_A"]
+script = ExtResource("4_interact")
+description = "Baut die Seilbrücke über den Tannbach (4 Seile, 6 Holz): eine Person hält das Seil am Ostufer, eine knüpft am Westufer den Mastwurf"
+interaction_id = "seilbruecke"
+
+[sub_resource type="Resource" id="Objective_B"]
+script = ExtResource("5_talk")
+description = "Erzähl Luca, wie es war"
+npc_id = "npc_luca"
+
+[sub_resource type="Resource" id="Reward_0"]
+script = ExtResource("8_item_amount")
+item = ExtResource("9_zeltpflock")
+amount = 2
+
+[resource]
+script = ExtResource("1_quest")
+id = "side_seilbruecke"
+title = "Seilbrücke am Tannbach"
+description = "Luca will mit dir eine Übungs-Seilbrücke über den Tannbach spannen. Dafür braucht es zwei: eine Person hält, eine knüpft."
+category = "side"
+giver_npc_id = "npc_luca"
+offer_text = "Eine Seilbrücke über den Tannbach – das wär's! Allein geht das aber nicht: Eine Person hält das Seil am Ostufer, die andere knüpft am Westufer den Mastwurf. Bring 4 Seile und 6 Holz. Hast du niemanden? Dann komme ich mit!"
+completion_text = "Sie hat gehalten! Siehst du – zusammen geht alles. Und keine Sorge: Wir bauen sie nachher wieder ab, Leave no trace."
+required_quests = Array[String](["side_knotenkunde"])
+objectives = Array[ExtResource("2_objective")]([SubResource("Objective_A"), SubResource("Objective_B")])
+reward_items = Array[ExtResource("8_item_amount")]([SubResource("Reward_0")])
+reward_xp = 80
+reward_skills = Array[String](["team", "baukunst"])
+reward_batzen = 25
+group_mode = "group_needed"

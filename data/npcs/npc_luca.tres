@@ -8,3 +8,4 @@ id = "npc_luca"
 display_name = "Luca"
 greeting = "Hoi! Ich bin Luca von der Abteilung Falkennest. Wenn du solo unterwegs bist: Du gehörst trotzdem zu uns!"
 body_swatch = &"stoff_gruen"
+can_accompany = true

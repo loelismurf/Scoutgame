@@ -374,3 +374,23 @@ Vorlage für neue Einträge:
   Anwesenden beim Fertigstellen (bestraft Abwesenheit, widerspricht den Designregeln).
 - Folgen: Für den Spielspass-Test kann die Stufe in `data/buildings/waldhuette.tres` gesenkt werden.
 
+## E-030: Spielgruppen nur für die Sitzung; Gruppenquests per Feld group_mode; Begleiter ohne Wegfinden
+- Datum: 2026-12-20
+- Status: angenommen
+- Kontext: Gruppenquests, eine Koop-Mission und NPC-Begleiter für Solo-Spielende (Balancing 6), ohne
+  dass Gruppen doppelt profitieren oder Solo-Spielende etwas verpassen.
+- Entscheidung:
+  - Eine Spielgruppe lebt nur auf dem Server und nur für die Sitzung (nicht gespeichert, max. 6). Dauerhaftes
+    Zusammenspielen ist Sache der Abteilungen.
+  - Quests bekommen `group_mode` (solo / group_optional / group_needed). Nur bei Gruppenquests zählen
+    Einzelaktionen für nahe Gruppenmitglieder (`QuestEvent.group_only`), und nur dort gibt es den
+    Teamwork-Bonus (10/15/20 % nach Anwesenden). Sammelmengen bleiben pro Kopf gleich.
+  - Koop-Missionen haben immer eine Solo-Variante mit Luca oder Ayla; die Begleiter sind langsamer
+    (Gehzeit) und geben keinen Teamwork-Bonus.
+  - Begleiter gehen gerade auf ihr Ziel zu und holen bei grossem Abstand auf (Erscheinen hinter der
+    Spielfigur) – kein Navigationsnetz im Vertical Slice.
+  - Die Übungs-Seilbrücke wird nach einer Standzeit wieder abgebaut («Leave no trace») und nicht gespeichert.
+- Alternativen: Gespeicherte Gruppen (Doppelung zu Abteilungen); Teamwork-Bonus für alle Quests
+  (Gruppen profitieren doppelt); NavMesh für Begleiter (Aufwand, später möglich).
+- Folgen: Neue Koop-Missionen brauchen eine Solo-Variante; Begleiter-Wegfinden ist ein späterer Schritt.
+

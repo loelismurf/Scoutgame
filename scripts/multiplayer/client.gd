@@ -28,6 +28,8 @@ signal quest_completed(quest: QuestData)
 signal request_finished(action: StringName, ok: bool, target: Variant)
 ## Eigene Abteilung, Verzeichnis, Lagerplätze oder Krawattenfarben haben sich geändert
 signal department_changed
+## Eigene Spielgruppe oder Einladung hat sich geändert
+signal group_changed
 
 # Nur als Client: Kopie des eigenen Zustands, wie der Server ihn zuletzt geschickt hat.
 var _mirror: PlayerState = null
@@ -38,6 +40,7 @@ var _push_queued: bool = false
 var _department_data: Dictionary = {}
 var _department_public: Dictionary = {}
 var _department_push_queued: bool = false
+var _group_view: Dictionary = {"members": [], "invite": {}}
 
 
 func _ready() -> void:
@@ -49,6 +52,7 @@ func _ready() -> void:
 	Server.quest_completed.connect(_on_server_quest_completed)
 	Server.player_message.connect(_on_server_message)
 	Server.department_changed.connect(_on_server_department_changed)
+	Server.groups.changed.connect(_on_server_group_changed)
 	Network.connected_to_server.connect(func() -> void: _mirror = null)
 
 
@@ -166,6 +170,26 @@ func guild(action: String, args: Array = []) -> void:
 ##   project("donate", site, [item_id, amount]) · project("work", site) · project("access", site, ["all"])
 func project(action: String, site: BuildProject, args: Array = []) -> void:
 	_simple_action(&"project", [action, _path_of(site), args])
+
+
+## Spielgruppe: group("invite", [Spieler-ID]) · group("answer", [true]) · group("leave").
+func group(action: String, args: Array = []) -> void:
+	_simple_action(&"group", [action, args])
+
+
+## NPC-Begleiter: companion("come", npc_id) oder companion("dismiss").
+func companion(action: String, npc_id: String = "") -> void:
+	_simple_action(&"companion", [action, npc_id])
+
+
+## Seilbrücke (Koop-Mission): coop(brücke, "tie") am Westufer, coop(brücke, "hold") am Ostufer.
+func coop(bridge: RopeBridge, action: String) -> void:
+	_simple_action(&"coop", [_path_of(bridge), action])
+
+
+## Eigene Spielgruppe: {members: [{id, name}], invite: {id, name} oder {}}.
+func get_group() -> Dictionary:
+	return Server.groups.view_for(Server.LOCAL_PLAYER_ID) if not is_remote() else _group_view
 
 
 ## Die eigene Abteilung (oder null). Nur lesen.
@@ -371,6 +395,40 @@ func _run_action(player_id: int, action: StringName, args: Array) -> RequestResu
 			if args.size() != 2 or not args[0] is String or not args[1] is Array:
 				return refused
 			return _run_guild_action(player_id, args[0], args[1])
+		&"group":
+			if args.size() != 2 or not args[0] is String or not args[1] is Array:
+				return refused
+			var group_args: Array = args[1]
+			match args[0]:
+				"invite":
+					if group_args.size() == 1 and group_args[0] is int:
+						return Server.groups.request_invite(player_id, group_args[0])
+				"answer":
+					if group_args.size() == 1 and group_args[0] is bool:
+						return Server.groups.request_answer(player_id, group_args[0])
+				"leave":
+					return Server.groups.request_leave(player_id)
+			return refused
+		&"companion":
+			var companions: CompanionManager = Server.companion_manager()
+			if args.size() != 2 or not args[0] is String or not args[1] is String or companions == null:
+				return refused
+			if args[0] == "come":
+				return companions.request_come(player_id, args[1])
+			if args[0] == "dismiss":
+				return companions.request_dismiss(player_id)
+			return refused
+		&"coop":
+			if args.size() != 2 or not args[0] is NodePath or not args[1] is String:
+				return refused
+			var bridge: RopeBridge = resolve(args[0]) as RopeBridge
+			if bridge == null:
+				return refused
+			if args[1] == "tie":
+				return bridge.request_tie(player_id)
+			if args[1] == "hold":
+				return bridge.request_hold(player_id)
+			return refused
 		&"project":
 			if args.size() != 3 or not args[0] is String or not args[1] is NodePath or not args[2] is Array:
 				return refused
@@ -440,7 +498,7 @@ func _send_talk(peer_id: int, talk_result: TalkResult) -> void:
 		offer_ids.append(quest.id)
 	if peer_id in multiplayer.get_peers():
 		_receive_talk.rpc_id(peer_id, talk_result.npc_id, talk_result.npc_name, talk_result.text, offer_ids,
-			talk_result.shop_id, talk_result.choose_pfadiname)
+			talk_result.shop_id, talk_result.choose_pfadiname, talk_result.companion)
 
 
 func handle_accept_quest(peer_id: int, quest_id: String, reported_position: Vector3) -> bool:
@@ -572,6 +630,14 @@ func _on_server_message(player_id: int, title: String, text: String) -> void:
 		_receive_message.rpc_id(player_id, title, text)
 
 
+func _on_server_group_changed(player_ids: Array[int]) -> void:
+	for player_id: int in player_ids:
+		if not is_remote() and player_id == Server.LOCAL_PLAYER_ID:
+			group_changed.emit()
+		elif _is_remote_peer(player_id) and player_id in multiplayer.get_peers():
+			_receive_group.rpc_id(player_id, Server.groups.view_for(player_id))
+
+
 func _on_server_department_changed(_department_id: String) -> void:
 	if not is_remote():
 		department_changed.emit()
@@ -615,6 +681,12 @@ func _receive_state(data: Dictionary, account_id: String) -> void:
 
 
 @rpc("authority", "call_remote", "reliable")
+func _receive_group(view: Dictionary) -> void:
+	_group_view = view
+	group_changed.emit()
+
+
+@rpc("authority", "call_remote", "reliable")
 func _receive_departments(own: Dictionary, public_view: Dictionary) -> void:
 	_department_data = own
 	_department_public = public_view
@@ -640,8 +712,9 @@ func _receive_quest_completed(quest_id: String) -> void:
 
 @rpc("authority", "call_remote", "reliable")
 func _receive_talk(npc_id: String, npc_name: String, text: String, offer_ids: PackedStringArray,
-		shop_id: String, choose_pfadiname: bool) -> void:
+		shop_id: String, choose_pfadiname: bool, companion: String) -> void:
 	var talk_result := TalkResult.new()
+	talk_result.companion = companion
 	talk_result.shop_id = shop_id
 	talk_result.choose_pfadiname = choose_pfadiname
 	talk_result.npc_id = npc_id
