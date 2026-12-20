@@ -5,6 +5,8 @@
 [ext_resource type="Script" path="res://scripts/quests/objectives/build_objective.gd" id="3_build_objective"]
 [ext_resource type="Resource" path="res://data/buildings/feuerstelle.tres" id="4_feuerstelle"]
 [ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="5_talk_objective"]
+[ext_resource type="Script" path="res://scripts/data_types/item_amount.gd" id="6_item_amount"]
+[ext_resource type="Resource" path="res://data/items/kompass.tres" id="7_kompass"]
 
 [sub_resource type="Resource" id="Objective_0"]
 script = ExtResource("3_build_objective")
@@ -16,6 +18,11 @@ script = ExtResource("5_talk_objective")
 description = "Zeig sie der Eule"
 npc_id = "npc_eule"
 
+[sub_resource type="Resource" id="Reward_0"]
+script = ExtResource("6_item_amount")
+item = ExtResource("7_kompass")
+amount = 1
+
 [resource]
 script = ExtResource("1_quest")
 id = "main_2_3"
@@ -24,7 +31,7 @@ description = "Zu einem Pfadiheim gehört eine richtige Feuerstelle."
 category = "main"
 giver_npc_id = ""
 offer_text = "Bau in der Bauzone bei der Lagerwiese eine Feuerstelle aus Steinen. Mit B öffnest du das Baumenü."
-completion_text = "Eine Feuerstelle, ein Dach, Freunde im Dorf – das Falkennest hat wieder ein Zuhause."
+completion_text = "Eine Feuerstelle, ein Dach, Freunde im Dorf – das Falkennest hat wieder ein Zuhause. Hier, nimm meinen alten Kompass – du wirst ihn brauchen."
 objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
 required_quests = Array[String](["main_2_2"])
 auto_start = true
@@ -32,3 +39,4 @@ repeatable = false
 reward_xp = 90
 reward_skills = Array[String](["baukunst"])
 reward_batzen = 25
+reward_items = Array[ExtResource("6_item_amount")]([SubResource("Reward_0")])

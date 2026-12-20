@@ -26,6 +26,7 @@
 [ext_resource type="PackedScene" path="res://scenes/story/falkennest_verwildert.tscn" id="39_verwildert"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_waymark.tscn" id="40_waymark"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_ladder.tscn" id="41_ladder"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/knot_table.tscn" id="42_knot_table"]
 [ext_resource type="Resource" path="res://data/npcs/npc_imhof.tres" id="24_imhof"]
 [ext_resource type="Resource" path="res://data/npcs/npc_gisler.tres" id="25_gisler"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/deed_board.tscn" id="26_board"]
@@ -302,6 +303,9 @@ position = Vector3(-27, 0, -176)
 rotation_degrees = Vector3(0, -30, 0)
 interaction_id = "wegzeichen_3"
 prompt_text = "Wegzeichen ansehen"
+
+[node name="KnotTableHeim" parent="Interactables" instance=ExtResource("42_knot_table") groups=["snap_to_ground"]]
+position = Vector3(-8.5, 0, -19)
 
 [node name="Buildings" type="Node3D" parent="." groups=["building_container"]]
 

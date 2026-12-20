@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/minigame_objective.gd" id="3_minigame_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="4_talk_objective"]
+[ext_resource type="Script" path="res://scripts/data_types/item_amount.gd" id="5_item_amount"]
+[ext_resource type="Resource" path="res://data/items/seil.tres" id="6_seil"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("3_minigame_objective")
+description = "Knüpfe an der Knotentafel einen Samariterknoten"
+minigame_id = "knot:samariterknoten"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("3_minigame_objective")
+description = "Knüpfe einen Achterknoten"
+minigame_id = "knot:achterknoten"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("3_minigame_objective")
+description = "Knüpfe einen Mastwurf"
+minigame_id = "knot:mastwurf"
+
+[sub_resource type="Resource" id="Objective_3"]
+script = ExtResource("4_talk_objective")
+description = "Zeig der Eule deine Knoten"
+npc_id = "npc_eule"
+
+[sub_resource type="Resource" id="Reward_0"]
+script = ExtResource("5_item_amount")
+item = ExtResource("6_seil")
+amount = 2
+
+[resource]
+script = ExtResource("1_quest")
+id = "side_knotenkunde"
+title = "Knotenkunde"
+description = "Die Eule zeigt dir die wichtigsten Pfadi-Knoten."
+category = "side"
+giver_npc_id = "npc_eule"
+offer_text = "Ein Pfadi ohne Knoten ist wie ein Zelt ohne Heringe! An der Knotentafel beim Heim kannst du üben. Fang mit dem Samariterknoten an."
+completion_text = "Samariterknoten, Achterknoten, Mastwurf – damit kannst du schon fast alles bauen. Hier, ein Seil zum Üben."
+objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2"), SubResource("Objective_3")])
+required_quests = Array[String](["main_1_4"])
+auto_start = false
+repeatable = false
+reward_xp = 60
+reward_skills = Array[String](["handwerk"])
+reward_batzen = 10
+reward_items = Array[ExtResource("5_item_amount")]([SubResource("Reward_0")])

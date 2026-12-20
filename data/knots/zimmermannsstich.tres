@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="KnotData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knot_data.gd" id="1_knot"]
+
+[resource]
+script = ExtResource("1_knot")
+id = "zimmermannsstich"
+display_name = "Zimmermannsstich"
+order_index = 6
+use_text = "Baumstämme ziehen, Bünde lösen sich leicht wieder."
+prop = 1
+rope_start = Vector2(0.1, 0.65)
+points = PackedVector2Array(0.62, 0.55, 0.48, 0.66, 0.88, 0.48, 0.45, 0.4, 0.4, 0.52)
+point_labels = Array[String](["um das eigene Seil", "eindrehen", "anziehen", "um den Stamm", "eindrehen"])
+order = PackedInt32Array(3, 0, 1, 4, 2)
+step_texts = Array[String](["Führ das Seil um den Stamm.", "Einmal um das stehende Seil.", "Das Ende dreimal um sich selbst eindrehen.", "Weiter eindrehen …", "Anziehen – je fester man zieht, desto besser hält er."])
+reward_xp = 30
+reward_skills = Array[String](["handwerk", "baukunst"])

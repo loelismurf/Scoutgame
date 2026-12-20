@@ -19,6 +19,8 @@ const NEEDS_DIR: String = "res://data/needs/"
 const SHOPS_DIR: String = "res://data/shops/"
 const JOBS_DIR: String = "res://data/jobs/"
 const STORY_DIR: String = "res://data/story/"
+const KNOTS_DIR: String = "res://data/knots/"
+const MAP_PATH: String = "res://data/map/tannental_map.tres"
 const PFADINAMEN_PATH: String = "res://data/story/pfadinamen.tres"
 const RULES_PATH: String = "res://data/balancing/rules.tres"
 const PROGRESSION_PATH: String = "res://data/balancing/progression.tres"
@@ -29,6 +31,7 @@ var rules: GameRules
 var progression: ProgressionConfig
 var good_deeds: GoodDeedConfig
 var pfadinamen: PfadinameList
+var map: MapData
 
 # Je ein Wörterbuch ID → Ressource.
 var _items: Dictionary = {}
@@ -44,6 +47,7 @@ var _needs: Dictionary = {}
 var _shops: Dictionary = {}
 var _jobs: Dictionary = {}
 var _chapters: Array[StoryChapterData] = []
+var _knots: Dictionary = {}
 
 
 func _ready() -> void:
@@ -56,6 +60,7 @@ func reload() -> void:
 	progression = load(PROGRESSION_PATH) as ProgressionConfig
 	good_deeds = load(GOOD_DEEDS_PATH) as GoodDeedConfig
 	pfadinamen = load(PFADINAMEN_PATH) as PfadinameList
+	map = load(MAP_PATH) as MapData
 	_items = _load_by_id(ITEMS_DIR)
 	_recipes = _load_by_id(RECIPES_DIR)
 	_buildings = _load_by_id(BUILDINGS_DIR)
@@ -68,6 +73,7 @@ func reload() -> void:
 	_needs = _load_by_id(NEEDS_DIR)
 	_shops = _load_by_id(SHOPS_DIR)
 	_jobs = _load_by_id(JOBS_DIR)
+	_knots = _load_by_id(KNOTS_DIR)
 	_chapters.clear()
 	for path: String in list_resource_files(STORY_DIR):
 		var chapter := load(path) as StoryChapterData
@@ -135,6 +141,19 @@ func get_chapter_of_quest(quest_id: String) -> StoryChapterData:
 		if quest_id in chapter.quest_ids:
 			return chapter
 	return null
+
+
+func get_knot(id: String) -> KnotData:
+	return _knots.get(id) as KnotData
+
+
+## Alle Knoten in der Reihenfolge der Knotenkunde.
+func get_all_knots() -> Array[KnotData]:
+	var knots: Array[KnotData] = []
+	for knot: KnotData in _knots.values():
+		knots.append(knot)
+	knots.sort_custom(func(a: KnotData, b: KnotData) -> bool: return a.order_index < b.order_index)
+	return knots
 
 
 func get_all_jobs() -> Array:

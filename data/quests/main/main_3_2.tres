@@ -7,7 +7,7 @@
 
 [sub_resource type="Resource" id="Objective_0"]
 script = ExtResource("3_go_to_objective")
-description = "Geh mit dem Kompass Richtung 290° zum Fuchsbau"
+description = "Geh mit dem Kompass Richtung 222° zum Fuchsbau"
 location_id = "wegzeichen_2"
 
 [sub_resource type="Resource" id="Objective_1"]
@@ -22,7 +22,7 @@ title = "Dem Kompass nach"
 description = "Das erste Zeichen zeigt eine Richtung."
 category = "main"
 giver_npc_id = ""
-offer_text = "Auf dem ersten Wegzeichen steht: «Richtung 290°, bis zum Fuchsbau». Nimm den Kompass (unten auf dem Bildschirm)."
+offer_text = "Auf dem ersten Wegzeichen steht: «Richtung 222°, bis zum Fuchsbau». Nimm den Kompass (unten auf dem Bildschirm)."
 completion_text = "Gefunden! Das zweite Zeichen liegt direkt beim Fuchsbau."
 objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
 required_quests = Array[String](["main_3_1"])

@@ -1,0 +1,131 @@
+# Minispiele im echten Spiel: Knoten an der Knotentafel (Server prüft die Reihenfolge), Knotenkunde,
+# Karte (Bild aus dem Gelände, Ziele) und Kompass.
+extends GutTest
+
+const MAIN_SCENE: PackedScene = preload("res://scenes/main/main.tscn")
+const PLAYER_ID: int = Server.LOCAL_PLAYER_ID
+
+var _main: Node
+var _player: Player
+
+
+func before_all() -> void:
+	SaveSession.enabled = false
+	Server.reset()
+	_main = MAIN_SCENE.instantiate()
+	add_child(_main)
+	_player = _main.get_node("Player")
+	await wait_physics_frames(10)
+
+
+func after_all() -> void:
+	SaveSession.enabled = true
+	remove_child(_main)
+	_main.free()
+	Server.reset()
+
+
+func _state() -> PlayerState:
+	return Server.get_state(PLAYER_ID)
+
+
+func _go_to(target: Node3D) -> void:
+	_player.global_position = target.global_position + target.global_basis.z * 1.3 + Vector3(0, 0.1, 0)
+	_player.velocity = Vector3.ZERO
+	_player.reset_physics_interpolation()
+	await wait_physics_frames(4)
+
+
+func test_1_knot_data_is_consistent() -> void:
+	var knots: Array[KnotData] = GameData.get_all_knots()
+	assert_eq(knots.size(), 8, "alle 8 Knoten der Knotenkunde")
+	for index: int in knots.size():
+		var knot: KnotData = knots[index]
+		assert_eq(knot.order_index, index + 1, "%s: Reihenfolge" % knot.id)
+		assert_eq(knot.point_labels.size(), knot.points.size(), "%s: jeder Punkt hat einen Text" % knot.id)
+		assert_eq(knot.step_texts.size(), knot.order.size(), "%s: jeder Schritt hat eine Anleitung" % knot.id)
+		var sorted: Array = Array(knot.order)
+		sorted.sort()
+		assert_eq(sorted, range(knot.points.size()), "%s: jeder Punkt genau einmal" % knot.id)
+
+
+func test_2_tie_knots_at_the_table() -> void:
+	var order: PackedInt32Array = GameData.get_knot("samariterknoten").order
+	assert_false(Server.request_tie_knot(PLAYER_ID, "samariterknoten", order).ok, "nur an der Knotentafel")
+	await _go_to(_main.get_node("World/Interactables/KnotTableHeim"))
+	assert_false(Server.request_tie_knot(PLAYER_ID, "mastwurf", GameData.get_knot("mastwurf").order).ok,
+		"Mastwurf erst nach den Knoten davor")
+	var wrong: PackedInt32Array = order.duplicate()
+	wrong.reverse()
+	assert_false(Server.request_tie_knot(PLAYER_ID, "samariterknoten", wrong).ok, "falsche Reihenfolge hält nicht")
+	var xp_before: int = _state().progression.xp_total
+	assert_true(Server.request_tie_knot(PLAYER_ID, "samariterknoten", order).ok)
+	assert_eq(_state().progression.get_stat("knots_learned"), 1)
+	assert_gt(_state().progression.xp_total, xp_before, "XP für den Knoten")
+	assert_true(Server.request_tie_knot(PLAYER_ID, "samariterknoten", order).ok, "nochmals üben geht")
+	assert_eq(_state().progression.get_stat("knots_learned"), 1, "gelernt zählt nur einmal")
+
+
+func test_3_all_knots_and_badge() -> void:
+	for knot: KnotData in GameData.get_all_knots():
+		assert_true(Server.request_tie_knot(PLAYER_ID, knot.id, knot.order).ok, knot.id)
+	assert_eq(_state().progression.get_stat("knots_learned"), 8)
+	assert_true(_state().progression.has_badge("knoten_8"), "Abzeichen für alle 8 Knoten")
+
+
+func test_4_knot_panel_drives_the_board() -> void:
+	var panel: KnotPanel = _main.get_node("HUD/Root/Menus/KnotPanel")
+	Events.knots_requested.emit()
+	await wait_process_frames(2)
+	assert_true(panel.visible, "Knotentafel öffnet das Fenster")
+	panel.select_knot("achterknoten")
+	var board: KnotBoard = panel.get_board()
+	var knot: KnotData = GameData.get_knot("achterknoten")
+	var wrong_point: int = knot.order[1]
+	assert_false(board.choose_point(wrong_point), "falscher Punkt")
+	assert_eq(board.sequence.size(), 0)
+	var before: int = _state().progression.get_stat("knot:achterknoten")
+	for point: int in knot.order:
+		assert_true(board.choose_point(point))
+	assert_true(board.is_finished())
+	assert_eq(_state().progression.get_stat("knot:achterknoten"), before + 1, "Fenster schickt den Knoten an den Server")
+	(_main.get_node("HUD") as Hud).close_panel()
+
+
+func test_5_knotenkunde_quest() -> void:
+	var quest: QuestData = GameData.get_quest("side_knotenkunde")
+	assert_eq(quest.required_quests, ["main_1_4"] as Array[String])
+	_state().quest_log.load_from_dict({"completed": ["main_1_4"]})
+	assert_true(_state().quest_log.accept(quest))
+	for knot_id: String in ["samariterknoten", "achterknoten", "mastwurf"]:
+		Server.request_tie_knot(PLAYER_ID, knot_id, GameData.get_knot(knot_id).order)
+	assert_eq(_state().quest_log.get_step("side_knotenkunde"), 3, "drei Knoten geknüpft, jetzt zur Eule")
+
+
+func test_6_map_and_compass() -> void:
+	var small := GameData.map.duplicate() as MapData
+	small.resolution = 48
+	var world: GameWorld = _main.get_node("World")
+	var image: Image = MapImage.build(world.streamer.sampler, small)
+	assert_eq(image.get_size(), Vector2i(48, 48))
+	assert_almost_eq(MapImage.bearing(Vector3.ZERO, Vector3(0, 0, -10)), 0.0, 0.01, "Norden = −z")
+	assert_almost_eq(MapImage.bearing(Vector3.ZERO, Vector3(10, 0, 0)), 90.0, 0.01, "Osten = +x")
+	assert_almost_eq(MapImage.heading_of(Vector3(0, 0, 1)), 180.0, 0.01, "Süden")
+	var panel: MapPanel = _main.get_node("HUD/Root/Menus/MapPanel")
+	_state().quest_log.load_from_dict({"active": {"main_3_1": {"step": 1, "progress": 0}}})
+	assert_eq(panel.quest_targets().size(), 1, "das Wegzeichen ist auf der Karte markiert")
+	var compass: CompassStrip = _main.get_node("HUD").find_child("CompassStrip", true, false)
+	assert_false(compass.visible, "ohne Kompass kein Kompassband")
+	_state().inventory.add("kompass", 1)
+	await wait_process_frames(2)
+	assert_true(compass.visible, "mit Kompass sichtbar")
+
+
+func test_7_bearings_in_chapter_3_match_the_world() -> void:
+	var w1: Vector3 = _main.get_node("World/Interactables/Wegzeichen1").global_position
+	var w2: Vector3 = _main.get_node("World/Interactables/Wegzeichen2").global_position
+	var w3: Vector3 = _main.get_node("World/Interactables/Wegzeichen3").global_position
+	var text_2: String = GameData.get_quest("main_3_2").offer_text
+	var text_3: String = GameData.get_quest("main_3_3").offer_text
+	assert_string_contains(text_2, "%d°" % roundi(MapImage.bearing(w1, w2)), "Peilung Zeichen 1 → 2")
+	assert_string_contains(text_3, "%d°" % roundi(MapImage.bearing(w2, w3)), "Peilung Zeichen 2 → 3")

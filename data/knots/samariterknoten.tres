@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="KnotData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knot_data.gd" id="1_knot"]
+
+[resource]
+script = ExtResource("1_knot")
+id = "samariterknoten"
+display_name = "Samariterknoten"
+order_index = 1
+use_text = "Zwei gleich dicke Seile verbinden, Dreieckstuch knüpfen."
+prop = 3
+rope_start = Vector2(0.08, 0.55)
+points = PackedVector2Array(0.5, 0.66, 0.56, 0.78, 0.66, 0.52, 0.6, 0.3, 0.42, 0.42, 0.88, 0.48)
+point_labels = Array[String](["unten durch", "durch die Schlaufe", "rechts über links", "nach oben", "über", "festziehen"])
+order = PackedInt32Array(4, 0, 3, 2, 1, 5)
+step_texts = Array[String](["Leg das linke Ende über das rechte.", "Führ es unten herum durch.", "Zieh es nach oben heraus.", "Jetzt umgekehrt: wieder über das andere Ende.", "Durch die Schlaufe stecken.", "Beide Enden gleichmässig festziehen."])
+reward_xp = 20
+reward_skills = Array[String](["handwerk", "erste_hilfe"])

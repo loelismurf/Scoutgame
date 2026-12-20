@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="MapData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/map_data.gd" id="1_map"]
+
+[resource]
+script = ExtResource("1_map")
+area_min = Vector2(-400, -400)
+area_max = Vector2(400, 400)
+resolution = 320
+grid_spacing = 100.0
+contour_interval = 10.0
+labels = Dictionary[String, Vector2]({
+"Lindwil": Vector2(0, 100),
+"Pfadiheim": Vector2(0, -34),
+"Bahnhof": Vector2(0, 222),
+"Birkensee": Vector2(210, 95),
+"Fuchsenwald": Vector2(-180, -10),
+"Hochsitz": Vector2(-203, -82),
+"Fuchsbau": Vector2(-260, 54),
+"Fuchsenhubel": Vector2(-150, -230),
+"Grauhorn": Vector2(-260, -360),
+"Falkenstock": Vector2(200, -360),
+"Aussicht": Vector2(40, -2)
+})
+show_quest_targets = true

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="KnotData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knot_data.gd" id="1_knot"]
+
+[resource]
+script = ExtResource("1_knot")
+id = "achterknoten"
+display_name = "Achterknoten"
+order_index = 2
+use_text = "Stopper am Seilende, damit nichts durchrutscht."
+prop = 0
+rope_start = Vector2(0.1, 0.7)
+points = PackedVector2Array(0.7, 0.55, 0.45, 0.5, 0.85, 0.3, 0.55, 0.35, 0.4, 0.7)
+point_labels = Array[String](["hinten herum", "durch die Schlaufe", "festziehen", "über das Seil", "Schlaufe legen"])
+order = PackedInt32Array(4, 3, 0, 1, 2)
+step_texts = Array[String](["Leg eine Schlaufe.", "Führ das Ende über das stehende Seil.", "Hinten herum zurück.", "Von vorne durch die erste Schlaufe – eine Acht entsteht.", "Festziehen."])
+reward_xp = 20
+reward_skills = Array[String](["handwerk"])

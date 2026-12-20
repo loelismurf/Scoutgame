@@ -161,6 +161,28 @@ func _run() -> void:
 	await _save("31_taufe")
 	_hud.close_panel()
 
+	# Minispiele (Block C): Knotentafel, Karte, Kompass.
+	var knot_table: Node3D = _node("Interactables/KnotTableHeim")
+	await _teleport(knot_table.global_position + Vector3(0, 0.1, 1.6))
+	Events.knots_requested.emit()
+	var knot_panel: KnotPanel = _main.get_node("HUD/Root/Menus/KnotPanel")
+	knot_panel.select_knot("mastwurf")
+	var mastwurf: KnotData = GameData.get_knot("mastwurf")
+	knot_panel.get_board().choose_point(mastwurf.order[0])
+	knot_panel.get_board().choose_point(mastwurf.order[1])
+	knot_panel.get_board().show_hint = true
+	await _save("32_knotentafel")
+	_hud.close_panel()
+	state.inventory.add("kompass", 1)
+	state.quest_log.load_from_dict({"active": {"main_3_1": {"step": 1, "progress": 0}}})
+	await _view(Vector3(-150, 0, -50), Vector3(-0.9, 0, 0.5), "33_kompass_fuchsenwald")
+	var map_panel: MapPanel = _main.get_node("HUD/Root/Menus/MapPanel")
+	_hud.open_panel(map_panel)
+	while not map_panel.is_ready():
+		await _frames(5)
+	await _save("34_karte")
+	_hud.close_panel()
+
 	print("Bilder gespeichert in: ", ProjectSettings.globalize_path(_out_dir))
 	get_tree().quit()
 

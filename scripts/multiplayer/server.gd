@@ -307,6 +307,41 @@ func request_use_door(player_id: int, door: InstanceDoor) -> RequestResult:
 	return RequestResult.success()
 
 
+## Knoten-Minispiel: Der Spieler hat das Seil in dieser Reihenfolge geführt (Punkt-Indizes).
+## Nur an einer Knotentafel; Knoten werden der Reihe nach gelernt (Knotenkunde).
+func request_tie_knot(player_id: int, knot_id: String, sequence: PackedInt32Array) -> RequestResult:
+	var state: PlayerState = get_state(player_id)
+	var knot: KnotData = GameData.get_knot(knot_id)
+	if state == null or knot == null:
+		return RequestResult.failure("Diesen Knoten gibt es nicht.")
+	if not _is_near_group(player_id, KnotTable.GROUP):
+		return _fail(player_id, "Knoten übst du an einer Knotentafel.")
+	if not is_knot_unlocked(state, knot):
+		return _fail(player_id, "Lerne zuerst die Knoten davor.")
+	if not knot.is_correct(sequence):
+		return _fail(player_id, "Der Knoten hält nicht – versuch es nochmals.")
+	var first_time: bool = state.progression.get_stat("knot:" + knot.id) == 0
+	var xp: int = state.progression.repeat_xp("knot:" + knot.id, knot.reward_xp, ServerTime.week_index(),
+		first_time)
+	count_stat(player_id, "knot:" + knot.id)
+	if first_time:
+		count_stat(player_id, "knots_learned")
+		_notify(player_id, "Neuer Knoten gelernt: %s" % knot.display_name)
+	else:
+		_notify(player_id, "%s geknüpft" % knot.display_name)
+	grant_xp(player_id, xp, knot.reward_skills)
+	_process_quest_event(player_id, QuestEvent.new(QuestEvent.MINIGAME_DONE, "knot:" + knot.id))
+	return RequestResult.success()
+
+
+## Ist ein Knoten lernbar? Der erste immer, die weiteren nach dem vorigen der Reihe.
+static func is_knot_unlocked(state: PlayerState, knot: KnotData) -> bool:
+	for other: KnotData in GameData.get_all_knots():
+		if other.order_index == knot.order_index - 1:
+			return state.progression.get_stat("knot:" + other.id) > 0
+	return true
+
+
 ## Pfadinamen wählen (Taufe bei der Eule). Nur Namen aus data/story/pfadinamen.tres, nur einmal.
 func request_choose_pfadiname(player_id: int, pfadiname: String) -> RequestResult:
 	var state: PlayerState = get_state(player_id)

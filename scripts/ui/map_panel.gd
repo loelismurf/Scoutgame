@@ -1,0 +1,161 @@
+# Karte (Taste M): Wanderkarte des Tannentals mit Raster (A1 …), Massstab, Nordpfeil, Höhenlinien,
+# Ortsnamen, eigener Position und den Zielen laufender Aufgaben. Einstellungen: data/map/tannental_map.tres.
+# Das Bild wird beim ersten Öffnen im Hintergrund gezeichnet (MapImage.build).
+class_name MapPanel
+extends MenuPanel
+
+const MAP_SIZE: float = 600.0
+
+var _texture_rect: TextureRect
+var _overlay: Control
+var _status: Label
+var _task_id: int = -1
+var _image: Image
+
+
+func _ready() -> void:
+	panel_width = MAP_SIZE + 48.0
+	super._ready()
+	set_title("Karte – Tannental")
+	var frame := Control.new()
+	frame.custom_minimum_size = Vector2(MAP_SIZE, MAP_SIZE)
+	add_content(frame)
+	_texture_rect = TextureRect.new()
+	_texture_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_texture_rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_texture_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	frame.add_child(_texture_rect)
+	_overlay = Control.new()
+	_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_overlay.draw.connect(_draw_overlay)
+	frame.add_child(_overlay)
+	_status = make_label("Die Karte wird gezeichnet …", 15)
+	add_content(_status)
+
+
+func refresh() -> void:
+	if _image == null and _task_id < 0:
+		_start_drawing()
+	_overlay.queue_redraw()
+
+
+## Ist das Kartenbild fertig? (für Tests)
+func is_ready() -> bool:
+	return _texture_rect.texture != null
+
+
+func _process(_delta: float) -> void:
+	if _task_id >= 0 and WorkerThreadPool.is_task_completed(_task_id):
+		WorkerThreadPool.wait_for_task_completion(_task_id)
+		_task_id = -1
+		_texture_rect.texture = ImageTexture.create_from_image(_image)
+		_status.text = "Raster %d m · Höhenlinien alle %d m · M schliesst die Karte" % [
+			GameData.map.grid_spacing, GameData.map.contour_interval]
+	if visible:
+		_overlay.queue_redraw()
+
+
+func _start_drawing() -> void:
+	var world: GameWorld = get_tree().get_first_node_in_group(GameWorld.GROUP) as GameWorld
+	var streamer: WorldStreamer = world.streamer if world != null else null
+	if streamer == null or streamer.sampler == null:
+		_status.text = "Hier gibt es keine Karte."
+		return
+	var sampler: TerrainSampler = streamer.sampler
+	_task_id = WorkerThreadPool.add_task(func() -> void: _image = MapImage.build(sampler, GameData.map))
+
+
+func _draw_overlay() -> void:
+	var map: MapData = GameData.map
+	var font: Font = get_theme_default_font()
+	var area: Vector2 = map.area_max - map.area_min
+	var scale: float = MAP_SIZE / area.x
+	# Raster mit Buchstaben (West → Ost) und Zahlen (Nord → Süd).
+	var columns: int = ceili(area.x / map.grid_spacing)
+	var rows: int = ceili(area.y / map.grid_spacing)
+	for index: int in columns + 1:
+		var x: float = index * map.grid_spacing * scale
+		_overlay.draw_line(Vector2(x, 0), Vector2(x, MAP_SIZE), Color(0.2, 0.25, 0.45, 0.35), 1.0)
+	for index: int in rows + 1:
+		var y: float = index * map.grid_spacing * scale
+		_overlay.draw_line(Vector2(0, y), Vector2(MAP_SIZE, y), Color(0.2, 0.25, 0.45, 0.35), 1.0)
+	for index: int in columns:
+		_overlay.draw_string(font, Vector2((index + 0.5) * map.grid_spacing * scale - 5, 16),
+			char(65 + index), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.2, 0.25, 0.45))
+	for index: int in rows:
+		_overlay.draw_string(font, Vector2(4, (index + 0.5) * map.grid_spacing * scale + 5),
+			str(index + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.2, 0.25, 0.45))
+	# Ortsnamen
+	for place: String in map.labels:
+		var point: Vector2 = MapImage.to_map(map, Vector3(map.labels[place].x, 0, map.labels[place].y)) * MAP_SIZE
+		var width: float = font.get_string_size(place, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+		_overlay.draw_string_outline(font, point - Vector2(width * 0.5, 0), place, HORIZONTAL_ALIGNMENT_LEFT,
+			-1, 15, 4, Color(1, 1, 1, 0.8))
+		_overlay.draw_string(font, point - Vector2(width * 0.5, 0), place, HORIZONTAL_ALIGNMENT_LEFT, -1, 15,
+			Color(0.15, 0.12, 0.1))
+	if map.show_quest_targets:
+		_draw_quest_targets(map, font)
+	_draw_player(map)
+	_draw_scale_and_north(map, scale, font)
+
+
+func _draw_quest_targets(map: MapData, font: Font) -> void:
+	var number: int = 0
+	for target: Vector3 in quest_targets():
+		number += 1
+		var point: Vector2 = MapImage.to_map(map, target) * MAP_SIZE
+		_overlay.draw_arc(point, 11, 0, TAU, 24, Color(0.85, 0.15, 0.1), 3.0, true)
+		_overlay.draw_string(font, point + Vector2(12, -8), str(number), HORIZONTAL_ALIGNMENT_LEFT, -1, 16,
+			Color(0.85, 0.15, 0.1))
+
+
+## Ziele laufender «Gehe zu»-Aufgaben als Weltpositionen (aus den Quest-Orten in der Welt).
+func quest_targets() -> Array[Vector3]:
+	var targets: Array[Vector3] = []
+	var state: PlayerState = Client.get_state()
+	if state == null:
+		return targets
+	for quest_id: String in state.quest_log.get_active_ids():
+		var objective := state.quest_log.get_current_objective(quest_id) as GoToObjective
+		if objective == null:
+			continue
+		for location: QuestLocation in get_tree().get_nodes_in_group(QuestLocation.GROUP):
+			if location.location_id == objective.location_id:
+				targets.append(location.global_position)
+	return targets
+
+
+func _draw_player(map: MapData) -> void:
+	var player: Node3D = get_tree().get_first_node_in_group(Player.LOCAL_GROUP) as Node3D
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	if player == null:
+		return
+	var position: Vector3 = player.global_position
+	if StoryInstances.is_instance_position(position):
+		return
+	var point: Vector2 = MapImage.to_map(map, position) * MAP_SIZE
+	var heading: float = 0.0
+	if camera != null:
+		heading = deg_to_rad(MapImage.heading_of(-camera.global_basis.z))
+	var tip := Vector2(0, -14).rotated(heading)
+	var left := Vector2(-8, 9).rotated(heading)
+	var right := Vector2(8, 9).rotated(heading)
+	_overlay.draw_colored_polygon(PackedVector2Array([point + tip, point + left, point + right]),
+		Color(0.9, 0.2, 0.15))
+	_overlay.draw_polyline(PackedVector2Array([point + tip, point + left, point + right, point + tip]),
+		Color.WHITE, 2.0, true)
+
+
+func _draw_scale_and_north(map: MapData, scale: float, font: Font) -> void:
+	var origin := Vector2(MAP_SIZE - 150, MAP_SIZE - 24)
+	var length: float = 100.0 * scale
+	_overlay.draw_rect(Rect2(origin, Vector2(length, 6)), Color(0.15, 0.12, 0.1))
+	_overlay.draw_rect(Rect2(origin, Vector2(length * 0.5, 6)), Color.WHITE)
+	_overlay.draw_string(font, origin + Vector2(0, -6), "0      50     100 m", HORIZONTAL_ALIGNMENT_LEFT, -1,
+		13, Color(0.15, 0.12, 0.1))
+	var north := Vector2(MAP_SIZE - 30, 44)
+	_overlay.draw_colored_polygon(PackedVector2Array([north + Vector2(0, -22), north + Vector2(-9, 6),
+		north + Vector2(9, 6)]), Color(0.15, 0.12, 0.1))
+	_overlay.draw_string(font, north + Vector2(-6, 26), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 18,
+		Color(0.15, 0.12, 0.1))

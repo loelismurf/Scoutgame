@@ -31,6 +31,7 @@ OBJ_SCRIPTS = {
     "craft": "res://scripts/quests/objectives/craft_objective.gd",
     "build": "res://scripts/quests/objectives/build_objective.gd",
     "pfadiname": "res://scripts/quests/objectives/pfadiname_objective.gd",
+    "minigame": "res://scripts/quests/objectives/minigame_objective.gd",
 }
 
 

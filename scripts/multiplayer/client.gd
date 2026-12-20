@@ -139,6 +139,11 @@ func use_door(door: InstanceDoor) -> void:
 	_simple_action(&"door", [_path_of(door)])
 
 
+## Knoten geknüpft: die geführte Reihenfolge an den Server.
+func tie_knot(knot_id: String, sequence: PackedInt32Array) -> void:
+	_simple_action(&"knot", [knot_id, sequence])
+
+
 ## Pfadinamen in der Taufe wählen.
 func choose_pfadiname(pfadiname: String) -> void:
 	_simple_action(&"pfadiname", [pfadiname])
@@ -266,6 +271,11 @@ func _run_action(player_id: int, action: StringName, args: Array) -> RequestResu
 			if args.size() != 1 or not args[0] is NodePath:
 				return refused
 			return Server.request_use_door(player_id, resolve(args[0]) as InstanceDoor)
+		&"knot":
+			if args.size() != 2 or not args[0] is String or not args[1] is PackedInt32Array \
+					or (args[1] as PackedInt32Array).size() > 32:
+				return refused
+			return Server.request_tie_knot(player_id, args[0], args[1])
 		&"pfadiname":
 			if args.size() != 1 or not args[0] is String:
 				return refused

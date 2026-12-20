@@ -36,6 +36,8 @@ extends CanvasLayer
 var _interact_key_name: String = ""
 # Das gerade offene Menüfenster oder null.
 var _open_panel: MenuPanel = null
+var _knot_panel: KnotPanel
+var _map_panel: MapPanel
 
 
 func _ready() -> void:
@@ -56,6 +58,7 @@ func _ready() -> void:
 		_shop_panel.show_shop(shop_id)
 		open_panel(_shop_panel))
 	_add_status_display()
+	_add_minigame_panels()
 
 
 func _process(_delta: float) -> void:
@@ -70,6 +73,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_toggle_panel(_journal_panel)
 	elif event.is_action_pressed("toggle_profile"):
 		_toggle_panel(_profile_panel)
+	elif event.is_action_pressed("toggle_map"):
+		_toggle_panel(_map_panel)
 	elif event.is_action_pressed("toggle_build_menu") and not player.is_building():
 		_toggle_panel(_build_menu_panel)
 	elif event.is_action_pressed("release_mouse") and _open_panel != null:
@@ -91,6 +96,28 @@ func _add_status_display() -> void:
 	status.offset_top = 40.0
 	status.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_fps_label.get_parent().add_child(status)
+
+
+# Knotenfenster, Karte und Kompass (Block C, Minispiele). Im Code erzeugt, damit hud.tscn klein bleibt.
+func _add_minigame_panels() -> void:
+	var menus: Node = _profile_panel.get_parent()
+	_knot_panel = KnotPanel.new()
+	_knot_panel.name = "KnotPanel"
+	menus.add_child(_knot_panel)
+	_map_panel = MapPanel.new()
+	_map_panel.name = "MapPanel"
+	menus.add_child(_map_panel)
+	for panel: MenuPanel in [_knot_panel, _map_panel]:
+		panel.close_requested.connect(close_panel)
+	Events.knots_requested.connect(open_panel.bind(_knot_panel))
+	var compass := CompassStrip.new()
+	compass.name = "CompassStrip"
+	compass.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	compass.offset_left = -210.0
+	compass.offset_right = 210.0
+	compass.offset_top = 12.0
+	compass.offset_bottom = 66.0
+	_fps_label.get_parent().add_child(compass)
 
 
 ## Ist gerade eine Meldung sichtbar? (wird auch vom automatischen Test benutzt)

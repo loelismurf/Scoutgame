@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="KnotData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knot_data.gd" id="1_knot"]
+
+[resource]
+script = ExtResource("1_knot")
+id = "spierenstich"
+display_name = "Spierenstich"
+order_index = 4
+use_text = "Zwei Seile verbinden, auch rutschige."
+prop = 3
+rope_start = Vector2(0.08, 0.45)
+points = PackedVector2Array(0.5, 0.38, 0.62, 0.62, 0.88, 0.5, 0.3, 0.3, 0.4, 0.58)
+point_labels = Array[String](["neben das andere Seil", "um das andere Seil", "zusammenschieben", "zweites Ende", "durch die eigene Schlaufe"])
+order = PackedInt32Array(0, 1, 4, 3, 2)
+step_texts = Array[String](["Leg dein Ende neben das andere Seil.", "Führ es einmal um das andere Seil.", "Durch die eigene Schlaufe – ein Überhandknoten.", "Jetzt das zweite Ende genauso um dein Seil.", "Beide Knoten zusammenschieben."])
+reward_xp = 25
+reward_skills = Array[String](["handwerk"])

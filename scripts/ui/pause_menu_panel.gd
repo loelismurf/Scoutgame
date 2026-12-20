@@ -17,6 +17,7 @@ const CONTROLS: Array[Array] = [
 	["Rucksack", [&"toggle_inventory"]],
 	["Tagebuch", [&"toggle_journal"]],
 	["Pfadi-Pass", [&"toggle_profile"]],
+	["Karte", [&"toggle_map"]],
 	["Baumenü", [&"toggle_build_menu"]],
 	["Gebäude drehen", [&"build_rotate"]],
 	["Gebäude platzieren", [&"build_confirm"]],

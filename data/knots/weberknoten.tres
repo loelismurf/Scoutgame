@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="KnotData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knot_data.gd" id="1_knot"]
+
+[resource]
+script = ExtResource("1_knot")
+id = "weberknoten"
+display_name = "Weberknoten"
+order_index = 5
+use_text = "Ungleich dicke Seile oder Schnüre verbinden."
+prop = 3
+rope_start = Vector2(0.08, 0.6)
+points = PackedVector2Array(0.7, 0.55, 0.6, 0.3, 0.55, 0.4, 0.9, 0.45, 0.45, 0.62)
+point_labels = Array[String](["um die Bucht", "unter sich selbst", "Bucht im dicken Seil", "festziehen", "von unten durch"])
+order = PackedInt32Array(2, 4, 0, 1, 3)
+step_texts = Array[String](["Leg eine Bucht ins dicke Seil.", "Das dünne Ende von unten durch die Bucht.", "Einmal um die ganze Bucht herum.", "Unter sich selbst durchstecken.", "Festziehen."])
+reward_xp = 25
+reward_skills = Array[String](["handwerk"])

@@ -24,6 +24,10 @@ signal dialog_requested(talk: TalkResult)
 @warning_ignore("unused_signal")
 signal crafting_requested(station_id: String, station_name: String)
 
+## Eine Knotentafel wurde benutzt – das Knotenfenster soll sich öffnen.
+@warning_ignore("unused_signal")
+signal knots_requested
+
 ## Die Bauvorschau wurde gestartet (true) oder beendet (false). Die Kamera rückt dann über die Schulter.
 @warning_ignore("unused_signal")
 signal build_mode_changed(is_active: bool)

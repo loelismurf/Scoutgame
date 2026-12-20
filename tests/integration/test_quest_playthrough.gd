@@ -23,7 +23,7 @@ func before_all() -> void:
 
 
 func _all_story_quests() -> Array:
-	var ids: Array = []
+	var ids: Array = ["side_knotenkunde"]  # Knotenkunde: test_minigames.gd
 	for chapter: StoryChapterData in GameData.get_story_chapters():
 		ids.append_array(chapter.quest_ids)
 	return ids

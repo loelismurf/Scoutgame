@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/item_data.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+id = "kompass"
+display_name = "Kompass"
+description = "Zeigt oben am Bildschirm die Himmelsrichtung und die Gradzahl. 0° ist Norden, 90° Osten."
+color = Color(0.75, 0.6, 0.3, 1)
+max_stack = 1
+category = "tool"
+buy_price = 15
+sell_price = 6
