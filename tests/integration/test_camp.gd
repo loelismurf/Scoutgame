@@ -171,10 +171,17 @@ func test_8_camp_panel_shows_each_phase() -> void:
 	Events.camp_requested.emit()
 	await wait_process_frames(2)
 	assert_true(panel.visible, "Tafel öffnet das Lagerfenster")
+	assert_false(_camp().ecamp_online, "ohne Docker: Lagerplaner offline gemeldet, Vorlagen gehen trotzdem")
 	assert_true(Server.camps.request_select(PLAYER_ID, TEMPLATE).ok)
 	assert_true(Server.camps.request_suggest(PLAYER_ID).ok)
 	assert_eq(_camp().program.size(), GameData.get_camp_template(TEMPLATE).suggested_program.size())
-	panel.refresh()
+	for tab: String in [CampPanel.TAB_CALENDAR, CampPanel.TAB_PLANNER, CampPanel.TAB_PROGRAM]:
+		panel.show_tab(tab)
+		await wait_process_frames(1)
+	panel.show_tab(CampPanel.TAB_CALENDAR)
+	var calendar: CampCalendar = panel.find_children("*", "CampCalendar", true, false)[0]
+	assert_eq(calendar.get_child_count(), GameData.get_camp_template(TEMPLATE).days, "eine Spalte pro Lagertag")
+	assert_false(Server.camps.request_ecamp(PLAYER_ID, "save").ok, "Speichern im Lagerplaner nur, wenn er läuft")
 	assert_true(Server.camps.request_cancel(PLAYER_ID).ok)
 	assert_eq(_camp().phase, "")
 	(_main.get_node("HUD") as Hud).close_panel()

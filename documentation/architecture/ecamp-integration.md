@@ -290,6 +290,7 @@ die eCamp-Tabellen werden nur gelesen – ausser beim Anlegen eines Kontos (`pro
 | Lagertag × Block (Morgen/Nachmittag/Abend) | Programmblock am Tag, Beginn = `camp_rules.slot_hours`, Dauer = `block_duration_hours` |
 | Materialliste (Spiel-Gegenstände) | Materialartikel mit dem Namen des Gegenstands; zurück wird der Name wieder erkannt |
 | Lager aus eCamp läuft | Kopie der Vorlage im Spielstand – läuft auch ohne eCamp zu Ende |
+| Reiter «Kalender» im Lagerfenster | Kalenderansicht von eCamp (Tagesspalten, Kategorie-Farben) – ersetzt «In eCamp öffnen» |
 
 Nicht umgesetzt (bewusst): eCamp im Browser öffnen, Einmal-Anmeldelink, Mitplanende einladen,
 Checklisten, Blockinhalte (Storyboard, Notizen), Druck. Budget und Ämtli gehören dem Spielserver.

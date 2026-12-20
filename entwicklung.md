@@ -3,7 +3,7 @@
 Arbeitsliste zum [Entwicklungsplan](documentation/konzept/09-entwicklungsplan.md). Nach jedem erledigten
 Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar, wo es weitergeht.
 
-**Nächster offener Punkt:** Block E – Planer-Oberfläche & Lagerkalender. eCamp-Adapter steht (spielerisch, E-036);
+**Nächster offener Punkt:** Block E – Rollen, Ämtli, Lagerbudget, Lagervorlagen-Export. Lagerplaner und Kalender stehen (E-036);
 Block D ist programmiert; Spielspass-Test 2 und Tag `v0.2-slice` siehe unten.
 **Am Schluss gesammelt (macht der Entwickler):** Stil-Test M4 auf dem Referenz-PC (Schaukasten `tests/art/kit_showcase.tscn`),
 Test auf echtem schwachem PC ([Ablauf](documentation/spieltests/schwacher-pc.md)),
@@ -150,7 +150,9 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
   kein eigener Fork, eCamp unverändert; der Spielserver startet eCamp + Spiel-Brücke selbst
   (`server/docker-compose.yml`), eCamp nur über die Brücke erreichbar (schneller Zugang: Lager in einem Aufruf,
   pseudonyme Konten). Vertragstests `tests/ecamp/test_ecamp_contract.gd` → [eCamp-Integration 11](documentation/architecture/ecamp-integration.md#11-umsetzung-block-e-spielerisch-e-036)
-- [ ] Planer-Oberfläche & Lagerkalender, «In eCamp öffnen», pseudonyme Konten (3 Wo.)
+- [x] Planer-Oberfläche & Lagerkalender, «In eCamp öffnen», pseudonyme Konten (3 Wo.) – Lagerfenster mit Reitern
+  Programm / Kalender / Lagerplaner; «In eCamp öffnen» ersetzt durch den Kalender im Spiel (eCamp bleibt hinter
+  dem Spielserver); pseudonyme Konten legt die Brücke an → [Lager 5](documentation/gameplay/lager.md#5-lagerfenster-mit-reitern-block-e)
 - [ ] Rollen, Ämtli, Lagerbudget, Lagervorlagen-Export (2 Wo.)
 - [ ] Abteilungschronik (1 Wo.)
 
@@ -198,3 +200,4 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
 | 2026-12-20 | Block D: Chat & Moderation (Kanäle Umgebung/Gruppe/Abteilung, Wortfilter mit Sternchen, Datenfilter, Spam-Schutz, Schnellchat und Emotes, Sprechblasen, Stumm/Blockieren/Melden, Chatsperre, Protokoll 30 Tage) | GUT 208/208, Rauchtest 11/11 |
 | 2026-12-20 | Block D: Lasttest mit 12 Bots (reiner Server mit --stats, Bots laufen/sammeln/chatten/gruppieren) bestanden – Block D programmiert; Spielspass-Test 2 und Tag v0.2-slice am Schluss | GUT 208/208, Rauchtest 11/11, Lasttest 12/12 |
 | 2026-12-20 | Block E: eCamp-Adapter spielerisch (E-036) – Docker-Stack startet mit dem Spielserver, Spiel-Brücke (Konten, Snapshot, Weiterreichen), `ecamp_client.gd`, `camp_mapper.gd`, eCamp-Lager als Vorlagen, Planung speichern | GUT 214/214, Rauchtest 11/11, Vertragstests 5/5 gegen echtes eCamp, Autostart mit `--server` geprüft |
+| 2026-12-20 | Block E: Planer-Oberfläche – Lagerfenster mit Reitern (Programm, Kalender im eCamp-Stil, Lagerplaner), Vorlagen nach Herkunft, Verbindungsanzeige; Bildertour mit Kalender | GUT 214/214, Bildertour 35b/35c geprüft |

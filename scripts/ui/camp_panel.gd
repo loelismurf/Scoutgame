@@ -1,30 +1,47 @@
-# Lagerfenster (Lagerplanungs-Tafel): die Schritte 1–4 des Lager-Durchstichs im Spiel.
-#   kein Lager → Vorlagen zur Auswahl + Lagerchronik
-#   Planung    → Programm-Raster (Lagertage × Blöcke), Aktivitäten, Materialliste, «Lager starten»
-#   Lager läuft → Programm mit Häkchen, aktueller Block
+# Lagerfenster (Lagerplanungs-Tafel): die Schritte 1–4 des Lager-Durchstichs und der Lagerplaner (Block E).
+#   kein Lager → Vorlagen (Falkennest, eigene Exporte, Lager aus dem Lagerplaner) + Lagerchronik
+#   Planung    → Reiter: Programm (Raster) · Kalender (eCamp-Stil) · Lagerplaner (eCamp speichern)
+#   Lager läuft → Reiter: Programm mit Häkchen · Kalender
 # Alles geht als Anfrage an den Server (Client.camp); das Fenster zeigt nur den Zustand.
+# eCamp selbst sieht das Fenster nie – nur was der Spielserver in den Lagerzustand schreibt.
 class_name CampPanel
 extends MenuPanel
 
 const GOOD: Color = Color(0.25, 0.5, 0.2)
 const BAD: Color = Color(0.7, 0.2, 0.15)
 
+const TAB_PROGRAM: String = "program"
+const TAB_CALENDAR: String = "calendar"
+const TAB_PLANNER: String = "planner"
+## Reiter: ID → Beschriftung (in dieser Reihenfolge)
+const PLANNING_TABS: Dictionary = {TAB_PROGRAM: "Programm", TAB_CALENDAR: "Kalender", TAB_PLANNER: "Lagerplaner"}
+const RUNNING_TABS: Dictionary = {TAB_PROGRAM: "Programm", TAB_CALENDAR: "Kalender"}
+
 ## Die Aktivität, die man gerade in einen Block setzen will.
 var _chosen_activity: String = ""
+var _tab: String = TAB_PROGRAM
 
 
 func _ready() -> void:
-	panel_width = 820.0
+	panel_width = 860.0
 	super._ready()
 	set_title("Lagerplanung")
 	Client.needs_changed.connect(_refresh_if_visible)
 	Client.inventory_changed.connect(_refresh_if_visible)
 	Client.quests_changed.connect(_refresh_if_visible)
+	visibility_changed.connect(_on_visibility_changed)
 
 
 func _refresh_if_visible() -> void:
 	if visible:
 		refresh()
+
+
+# Beim Öffnen an der Tafel: den Server bitten, die eigenen Lager aus dem Lagerplaner zu holen.
+func _on_visibility_changed() -> void:
+	var state: PlayerState = Client.get_state()
+	if visible and state != null and state.camp.phase in ["", CampState.PLANNING]:
+		Client.camp("ecamp", ["refresh"])
 
 
 func refresh() -> void:
@@ -47,22 +64,58 @@ func choose_activity(activity_id: String) -> void:
 	refresh()
 
 
+## Reiter wechseln (auch für Tests).
+func show_tab(tab: String) -> void:
+	_tab = tab
+	refresh()
+
+
 # --- Schritt 1: Vorlage wählen ----------------------------------------------------------------
 
 func _show_templates(state: PlayerState) -> void:
+	set_title("Lagerplanung")
 	add_content(make_label("Wähle ein Lager. Die NPC-Abteilung Falkennest (Luca, Ayla und die Eule) ist dabei.", 17))
-	for template: CampTemplate in GameData.get_all_camp_templates():
-		var row := HBoxContainer.new()
-		var info := make_label(tr("%s – «%s»\n%d Lagertage · %s · %d Aktivitäten") % [template.title, template.motto,
-			template.days, template.location, template.activities.size()], 17)
-		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(info)
-		var plan := Button.new()
-		plan.text = "Dieses Lager planen"
-		plan.pressed.connect(Client.camp.bind("select", [template.id]))
-		row.add_child(plan)
-		add_content(row)
+	_add_planner_status(state)
+	var groups: Dictionary = {CampTemplate.SOURCE_DATA: [], CampTemplate.SOURCE_EXPORT: [], CampTemplate.SOURCE_ECAMP: []}
+	for template: CampTemplate in state.camp.available_templates():
+		(groups[template.source] as Array).append(template)
+	var headings: Dictionary = {CampTemplate.SOURCE_DATA: "Vorlagen der Abteilung Falkennest",
+		CampTemplate.SOURCE_EXPORT: "Eigene Vorlagen", CampTemplate.SOURCE_ECAMP: "Aus dem Lagerplaner (eCamp)"}
+	for source: String in groups:
+		if (groups[source] as Array).is_empty():
+			continue
+		add_content(make_label(headings[source], 19))
+		for template: CampTemplate in groups[source]:
+			add_content(_template_row(template))
 	_show_chronicle(state)
+
+
+func _template_row(template: CampTemplate) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	var info := make_label(tr("%s – «%s»\n%d Lagertage · %s · %d Aktivitäten") % [template.title, template.motto,
+		template.days, template.location, template.activities.size()], 16)
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(info)
+	var plan := Button.new()
+	plan.text = "Dieses Lager planen"
+	plan.pressed.connect(Client.camp.bind("select", [template.id]))
+	row.add_child(plan)
+	return row
+
+
+# Eine Zeile: Ist der Lagerplaner (eCamp auf dem Spielserver) erreichbar?
+func _add_planner_status(state: PlayerState) -> void:
+	var row := HBoxContainer.new()
+	var label := make_label("● Lagerplaner verbunden – deine Lager aus eCamp stehen unten." if state.camp.ecamp_online
+		else "○ Lagerplaner nicht erreichbar – du planst mit den Vorlagen (geht auch offline).", 14)
+	label.add_theme_color_override("font_color", GOOD if state.camp.ecamp_online else Color(0.4, 0.36, 0.3))
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(label)
+	var update := Button.new()
+	update.text = "Aktualisieren"
+	update.pressed.connect(Client.camp.bind("ecamp", ["refresh"]))
+	row.add_child(update)
+	add_content(row)
 
 
 func _show_chronicle(state: PlayerState) -> void:
@@ -80,11 +133,26 @@ func _show_chronicle(state: PlayerState) -> void:
 # --- Schritte 2–4: Programm, Material, Start --------------------------------------------------
 
 func _show_planning(state: PlayerState) -> void:
-	var template: CampTemplate = GameData.get_camp_template(state.camp.template_id)
-	var rules: CampRules = GameData.camp_rules
+	var template: CampTemplate = state.camp.template()
 	if template == null:
 		return
 	set_title(tr("Lagerplanung – %s") % template.title)
+	_add_tabs(PLANNING_TABS)
+	match _tab:
+		TAB_CALENDAR:
+			add_content(make_label("So sieht dein Programm im Lagerplaner aus – Blöcke farbig nach Kategorie.", 15))
+			var calendar := CampCalendar.new()
+			calendar.show_program(template, state.camp)
+			add_content(calendar)
+		TAB_PLANNER:
+			_show_planner(state, template)
+		_:
+			_show_program_grid(state, template)
+	_add_planning_buttons(state, template)
+
+
+func _show_program_grid(state: PlayerState, template: CampTemplate) -> void:
+	var rules: CampRules = GameData.camp_rules
 	add_content(make_label("1. Aktivität wählen, 2. in einen Block klicken. Klick auf einen vollen Block leert ihn.", 15))
 	var activities := HFlowContainer.new()
 	for activity: Dictionary in template.activities:
@@ -146,6 +214,29 @@ func _show_planning(state: PlayerState) -> void:
 		material.add_child(line)
 	add_content(make_label("Lebensmittel kommen beim Start in die Lagerküche, Werkzeug und Baumaterial bleiben im Rucksack.", 13))
 
+
+# Reiter «Lagerplaner»: Speichern in eCamp (läuft auf dem Spielserver, nicht beim Spieler).
+func _show_planner(state: PlayerState, template: CampTemplate) -> void:
+	add_content(make_label("Der Lagerplaner ist eCamp – das Planungswerkzeug vieler Pfadi-Leitungen. Er läuft auf dem Spielserver. Deine Planung wird dort unter einem Spielkonto ohne echte Daten gespeichert.", 15))
+	_add_planner_status(state)
+	if template.source == CampTemplate.SOURCE_ECAMP:
+		add_content(make_label("Dieses Lager kommt aus dem Lagerplaner.", 15))
+	var saved: bool = not state.camp.ecamp_camp_id.is_empty() and state.camp.ecamp_template_id == template.id
+	var saved_label := make_label(tr("Gespeichert im Lagerplaner (Lager %s). Beim Lagerstart wird es aktualisiert.")
+		% state.camp.ecamp_camp_id if saved else "Noch nicht im Lagerplaner gespeichert – das passiert spätestens beim Lagerstart.", 15)
+	saved_label.add_theme_color_override("font_color", GOOD if saved else Color(0.4, 0.36, 0.3))
+	add_content(saved_label)
+	var save := Button.new()
+	save.text = "Im Lagerplaner speichern"
+	save.disabled = not state.camp.ecamp_online or state.camp.program.is_empty()
+	save.pressed.connect(Client.camp.bind("ecamp", ["save"]))
+	add_content(save)
+
+
+func _add_planning_buttons(state: PlayerState, _template: CampTemplate) -> void:
+	add_content(HSeparator.new())
+	var problem: String = state.camp.program_problem(GameData.camp_rules)
+	var missing: Dictionary = CampService.missing_material(state)
 	var buttons := HBoxContainer.new()
 	var suggest := Button.new()
 	suggest.text = "Vorschlag übernehmen"
@@ -161,6 +252,20 @@ func _show_planning(state: PlayerState) -> void:
 	cancel.pressed.connect(Client.camp.bind("cancel", []))
 	buttons.add_child(cancel)
 	add_content(buttons)
+
+
+func _add_tabs(tabs: Dictionary) -> void:
+	if not tabs.has(_tab):
+		_tab = TAB_PROGRAM
+	var bar := HBoxContainer.new()
+	for tab: String in tabs:
+		var button := Button.new()
+		button.text = tabs[tab]
+		button.toggle_mode = true
+		button.button_pressed = tab == _tab
+		button.pressed.connect(show_tab.bind(tab))
+		bar.add_child(button)
+	add_content(bar)
 
 
 # Kurzer Text ohne Zeilenumbruch (Spalten- und Zeilenköpfe im Raster).
@@ -182,17 +287,23 @@ func _place(day: int, slot: int) -> void:
 # --- Schritt 5: Lager läuft -------------------------------------------------------------------
 
 func _show_running(state: PlayerState) -> void:
-	var template: CampTemplate = GameData.get_camp_template(state.camp.template_id)
+	var template: CampTemplate = state.camp.template()
 	var rules: CampRules = GameData.camp_rules
 	if template == null:
 		return
 	set_title(tr("%s – «%s»") % [template.title, template.motto])
 	add_content(make_label(tr("Das Lager läuft auf der %s. Die Programmpunkte stehen im Tagebuch (J).") % template.location, 16))
-	var sorted: Array[Dictionary] = state.camp.sorted_program()
-	for index: int in sorted.size():
-		var block: Dictionary = sorted[index]
-		var mark: String = "✓" if index < state.camp.block_index else ("▶" if index == state.camp.block_index else "·")
-		add_content(make_label(tr("%s  Tag %d, %s: %s") % [mark, block["day"], rules.slot_names[block["slot"]],
-			template.get_activity(block["activity"]).get("title", "")], 16))
+	_add_tabs(RUNNING_TABS)
+	if _tab == TAB_CALENDAR:
+		var calendar := CampCalendar.new()
+		calendar.show_program(template, state.camp, state.camp.block_index)
+		add_content(calendar)
+	else:
+		var sorted: Array[Dictionary] = state.camp.sorted_program()
+		for index: int in sorted.size():
+			var block: Dictionary = sorted[index]
+			var mark: String = "✓" if index < state.camp.block_index else ("▶" if index == state.camp.block_index else "·")
+			add_content(make_label(tr("%s  Tag %d, %s: %s") % [mark, block["day"], rules.slot_names[block["slot"]],
+				template.get_activity(block["activity"]).get("title", "")], 16))
 	if state.camp.phase == CampState.TEARDOWN:
 		add_content(make_label("▶  Abbau: Zelte abbauen, Platz aufräumen, verabschieden.", 16))

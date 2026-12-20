@@ -1,6 +1,6 @@
 # Lager-Durchstich und NPC-Abteilung Falkennest
 
-Stand: Block C, Meilenstein **M5**. Konzept: `documentation/konzept/09-entwicklungsplan.md` (10.8),
+Stand: Block C, Meilenstein **M5**; Lagerplaner und Kalender aus Block E (Abschnitt 5). Konzept: `documentation/konzept/09-entwicklungsplan.md` (10.8),
 `04-vereinssystem.md` (Lager, Solo-Lager), Architektur: `documentation/architecture/ecamp-integration.md`.
 
 ## 1. NPC-Abteilung Falkennest
@@ -52,5 +52,26 @@ Aktivitätstyp gilt, steht in der Aktivität (`activityType`) oder in der Zuordn
   Abbau-Quest, NPC-Teilnehmende).
 - Lagerabzeichen: `data/badges/lager_*.tres` mit Zähler `camp:<vorlage>`.
 - Startdaten einmalig erzeugt mit `tools/data/make_camp_data.py` (nicht erneut laufen lassen).
+
+## 5. Lagerfenster mit Reitern (Block E)
+
+Während der Planung hat das Lagerfenster drei Reiter, während des Lagers zwei:
+
+| Reiter | Inhalt |
+|---|---|
+| Programm | Raster Lagertag × Block wie bisher, Materialliste; im Lager: Programm mit ✓ (erledigt) und ▶ (jetzt) |
+| Kalender | Eine Spalte pro Lagertag, Blöcke mit Uhrzeit und Kategorie-Kürzel, farbig wie im Lagerplaner (`CampCalendar`) |
+| Lagerplaner | Verbindung zum Lagerplaner (eCamp auf dem Spielserver), «Im Lagerplaner speichern» |
+
+Die Vorlagenliste ist nach Herkunft gruppiert: Vorlagen der Abteilung Falkennest, eigene Vorlagen,
+Lager aus dem Lagerplaner. Ein Punkt oben zeigt, ob der Lagerplaner erreichbar ist (● / ○).
+
+«In eCamp öffnen» gibt es bewusst nicht: Das Spiel kommt nie direkt an eCamp heran (E-036). Der Kalender
+im Spiel zeigt dasselbe Programm. Das Spielkonto in eCamp ist pseudonym (Spielname, erfundene Adresse
+`…@scoutgame.invalid`), angelegt von der Spiel-Brücke beim ersten Speichern.
+
+Veränderbar: Uhrzeiten der Blöcke `data/camps/camp_rules.tres` (`slot_hours`), Blockdauer und erster
+Lagertag `data/balancing/ecamp.tres` (`block_duration_hours`, `period_start_date`), Farben je Kategorie
+`data/camps/category_mapping.tres` (`colors`).
 
 Hinweis für den Export: JSON-Dateien müssen im Export-Filter enthalten sein (`data/camps/templates/*.json`).
