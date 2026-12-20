@@ -14,7 +14,7 @@ Stil-Test (Meilenstein M4) auf dem Referenz-PC überprüft und dann hier fest ei
 | Einheit | **1 Godot-Einheit = 1 Meter** (in Blender: Einheitensystem «Metrisch», Massstab 1.0) |
 | Grundraster für Bauteile | **0,5 m**; Wände, Böden und Dächer in Vielfachen von 1 m |
 | Feinraster beim Platzieren im Spiel | 0,25 m, Drehung in 15°-Schritten |
-| Achsen | Y nach oben; Vorderseite eines Objekts zeigt in Godot nach **−Z** (in Blender nach −Y, der glTF-Export rechnet um) |
+| Achsen | Y nach oben; Vorderseite eines Objekts zeigt in Godot nach **−Z** (in Blender nach **+Y**: der glTF-Export macht aus Blender −Y Godot +Z; geprüft mit der Referenzfigur) |
 | Nullpunkt (Pivot) | **Unten in der Mitte** der Grundfläche; bei Türen und Toren an der Angel |
 
 ## 2. Standardgrössen
@@ -129,7 +129,8 @@ Umsetzung mit Godot `visibility_range` und automatischem Mesh-LOD beim Import, V
 Animationen (Gehen, Rennen, Sammeln, Bauen …) für alle Figuren gelten. Gesteuert über einen `AnimationTree`.
 
 **Prüfung:** Die Budgets für LOD 0 stehen nach Ordner in `data/art/polygon_budgets.tres` (der längste
-passende Pfad gilt). `tests/unit/test_art_standards.gd` zählt die Dreiecke jeder Szene und meldet
+passende Pfad gilt). Für Blender-Modelle gelten die Zielwerte der Tabelle oben je Bereich unter
+`assets/models/<bereich>/` ([Anleitung, Abschnitt 4](../grafik/modelle-erstellen.md#4-bereiche-ordner)). `tests/unit/test_art_standards.gd` zählt die Dreiecke jeder Szene und meldet
 Überschreitungen. Stand Dezember 2026: grösstes Objekt ist die Spielerfigur mit 788 von 4'000 Dreiecken,
 Bausatz-Teile haben 8–96, die Beispielhütte (20 Teile) 440. Pflanzen der Welt (`scenes/world/nature/`,
 Budget 300, Bäume 1'500) liegen bei 12–200. LOD-Stufen werden erst mit echten Modellen nötig.
@@ -160,6 +161,8 @@ Budget 300, Bäume 1'500) liegen bei 12–200. LOD-Stufen werden erst mit echten
 
 - Kleinbuchstaben mit Unterstrich, englisch: `kit_holz_wall_2m.glb`, `npc_baker.tscn`, `tree_spruce_01.glb`.
 - Blender-Quelldatei neben dem Export: `assets/models/source/<name>.blend` → `assets/models/<bereich>/<name>.glb`.
+  Erzeugt von `tools/blender/<bereich>/make_<name>.py`; Ablauf und Bereiche: [Modelle mit Blender erstellen](../grafik/modelle-erstellen.md).
+  `assets/models/source/` hat eine `.gdignore`, damit Godot die `.blend`-Dateien nicht selbst importiert.
 - Ein Objekt pro `.glb`-Datei (ausser Bausatz-Sammeldateien).
 - Jede fremde Datei zuerst in [THIRD_PARTY_LICENSES.md](../../THIRD_PARTY_LICENSES.md) eintragen.
 
@@ -173,5 +176,6 @@ Budget 300, Bäume 1'500) liegen bei 12–200. LOD-Stufen werden erst mit echten
 6. Dateiname und Ordner korrekt, Lizenz eingetragen (Abschnitt 8)?
 
 `tests/unit/test_art_standards.gd` prüft automatisch Dreiecke (alle Modelle), Dateinamen (alle Szenen) und
-für Bausatz-Teile zusätzlich Pivot und Palette. `tests/unit/test_art_palette.gd` prüft, ob Palettenbild und
+für Bausatz-Teile zusätzlich Pivot und Palette. `tests/unit/test_blender_models.gd` prüft die Kette aus Blender
+(Massstab, Pivot, Achsen, Kollision an der Referenzfigur; Palettenmaterial bei allen `.glb`). `tests/unit/test_art_palette.gd` prüft, ob Palettenbild und
 Daten zusammenpassen.

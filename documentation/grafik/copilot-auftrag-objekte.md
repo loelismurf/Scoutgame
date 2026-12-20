@@ -583,7 +583,8 @@ Bei Rohmodellen aus Tripo/Meshy oder Animationen aus Mixamo zusätzlich sagen, a
 ### 7.4 Aufträge ohne Bilder (nur Claude Code)
 
 - **Auftrag 0 – Werkzeuge:** Ordner, gemeinsames Blender-Export-Skript, Budgets nach E-034, Schaukasten,
-  Anleitung `documentation/grafik/modelle-erstellen.md`, Blender ins Entscheidungslog.
+  Anleitung `documentation/grafik/modelle-erstellen.md`, Blender ins Entscheidungslog. **Erledigt** (E-040,
+  [Anleitung](modelle-erstellen.md)); Ordnernamen der Bereiche siehe dort, Abschnitt 4.
 - **Auftrag 2 – Licht und Atmosphäre:** Tag/Nacht-Himmel (48 Minuten), Wetter-Voreinstellungen, Farbkorrektur,
   Bodenmaterial, Wind für Laub und Gras, See- und Bach-Wasser, Umriss für Interaktion, Bauvorschau,
   Verwitterungs-Parameter, Fernkulisse. Alle Werte in `data/`.

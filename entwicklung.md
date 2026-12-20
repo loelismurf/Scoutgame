@@ -5,6 +5,8 @@ Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar
 
 **Nächster offener Punkt:** Ausbau zur Alpha – Server-Betrieb & Moderation komplett. Block E ist programmiert (E-036, E-037);
 Block D ist programmiert; Spielspass-Test 2 und Tag `v0.2-slice` siehe unten.
+**Grafik:** Auftrag 0 (Blender-Werkzeuge, E-040) erledigt; Auftrag 1 (Stil-Test, 10 Objekte) startet, sobald die
+Bilder in `documentation/grafik/bilder/stiltest/` liegen ([Copilot-Auftrag](documentation/grafik/copilot-auftrag-objekte.md)).
 **Am Schluss gesammelt (macht der Entwickler):** Stil-Test M4 auf dem Referenz-PC (Schaukasten `tests/art/kit_showcase.tscn`),
 Test auf echtem schwachem PC ([Ablauf](documentation/spieltests/schwacher-pc.md)),
 Test mit 5 Personen ([Ablauf](documentation/spieltests/README.md)), danach Übergabe mit Tag `v0.1-prototyp`.
@@ -112,6 +114,10 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
 - [x] Kunststil & Produktionsstandards: Farbpalette, Bausatz-Teile, Polygon-Budgets (2 Wo.) – Palette
   (`data/art/palette.tres`, [Feldtabelle](documentation/architecture/farbpalette.md)), ein Shader-Material, 23 Bausatz-Teile
   als Godot-Szenen, Beispielhütte, Budget-Test; alle Objekte umgestellt (E-020). Blender-Modelle folgen später
+- [x] Grafik-Auftrag 0 – Blender-Werkzeuge: Modellskripte `tools/blender/<bereich>/make_<name>.py`, gemeinsames
+  Export-Skript, Import mit Palettenmaterial, Budgets nach E-034 pro Bereich, Referenzfigur 1,70 m, Schaukasten
+  `tests/art/model_showcase.tscn` (E-040, [Anleitung](documentation/grafik/modelle-erstellen.md)).
+  Weiter mit Auftrag 1 (Stil-Test), sobald die Bilder in `documentation/grafik/bilder/stiltest/` liegen
 - [ ] Stil-Test auf Referenz-PC – Meilenstein M4 (am Schluss, Schaukasten `tests/art/kit_showcase.tscn`)
 - [x] Welt: Lindwil, Fuchsenwald, Pfadiheim, Lagerwiese (ca. 1 × 1 km), Zonen-Streaming, Himmel/Licht (4 Wo.) –
   Welt «Tannental» aus Daten (`data/world/tannental.tres`), 4 × 4 Zonen, Fernlandschaft, Bach und See, Wald als
@@ -220,3 +226,4 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
 | 2026-12-20 | Grafik: Boden mit CC0-Texturen (ambientCG), 8 Bodenschichten, weiche Normalen, Boden-Shader, Wege gehen weich in den Boden über (E-038); Bildertour `--nur=gelaende` | GUT 231/231 (nach Merge mit main), Rauchtest bestanden, Bildertour Hoch und Sehr niedrig geprüft |
 | 2026-12-20 | Endlose Geschichte (E-039): Geschichtenweber (Quests aus der ID, Kartenstapel für Themen/Figuren/Handlungen, Dativformen), 6 Themen, 14 Handlungsbausteine, 6 Ortsarten mit Wimpel, Entdecken durch Hingehen, Ersatzort nach dem Erledigen, Faden im Spielstand; Bildertour `--nur=geschichte` | GUT 248/248, Rauchtest bestanden, Netzwerk-Probe mit `--no-ecamp` wie vor der Änderung |
 | 2026-12-20 | Endlose Geschichte sichtbar: Wimpel auf der Karte (M, «?» vor dem Entdecken, Name danach, Schalter `show_story_sites`), «Erlebte Geschichten» im Tagebuch (J); Orte höchstens 370 m vom Pfadiheim, damit alle auf der Karte liegen | GUT 248/248, Rauchtest bestanden, Bildertour `--nur=geschichte` geprüft |
+| 2026-12-20 | Grafik-Auftrag 0: Blender-Werkzeuge (Modellskripte, Export .glb mit Palettenmaterial, Import-Nachbearbeitung, Budgets pro Bereich, Referenzfigur 1,70 m, Modell-Schaukasten Mittag/Abend/Nacht), Anleitung «Modelle mit Blender erstellen» (E-040) | GUT 252/252, Schaukasten-Bilder geprüft |
