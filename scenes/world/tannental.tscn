@@ -50,9 +50,11 @@ size = Vector3(0.15, 0.8, 0.15)
 [sub_resource type="BoxShape3D" id="BoxShape3D_lookout_area"]
 size = Vector3(11, 3, 11)
 
-[node name="World" type="Node3D" node_paths=PackedStringArray("streamer")]
+[node name="World" type="Node3D" node_paths=PackedStringArray("streamer", "sun", "world_environment")]
 script = ExtResource("1_game_world")
 streamer = NodePath("Landscape")
+sun = NodePath("Sun")
+world_environment = NodePath("WorldEnvironment")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." node_paths=PackedStringArray("sun")]
 script = ExtResource("23_renderer")

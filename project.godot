@@ -16,6 +16,7 @@ config/version="0.1.0"
 run/main_scene="res://scenes/ui/start_menu.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://icon.svg"
+config/project_settings_override="user://graphics_override.cfg"
 
 [autoload]
 
@@ -24,6 +25,7 @@ GameData="*res://autoload/game_data.gd"
 Network="*res://scripts/multiplayer/network.gd"
 Server="*res://scripts/multiplayer/server.gd"
 Client="*res://scripts/multiplayer/client.gd"
+Graphics="*res://scripts/settings/graphics.gd"
 
 [display]
 

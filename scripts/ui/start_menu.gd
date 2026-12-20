@@ -13,11 +13,13 @@ extends Control
 
 const MAIN_SCENE: String = "res://scenes/main/main.tscn"
 const ERROR_COLOR := Color(0.75, 0.15, 0.1)
+const GAME_THEME: String = "res://assets/ui/game_theme.tres"
 
 var _name_edit: LineEdit
 var _address_edit: LineEdit
 var _port_spin: SpinBox
 var _status_label: Label
+var _graphics_panel: GraphicsPanel = null
 
 
 func _ready() -> void:
@@ -134,6 +136,7 @@ func _build_ui() -> void:
 	box.add_child(_address_edit)
 	box.add_child(_make_button("Beitreten", _on_join_pressed))
 	box.add_child(HSeparator.new())
+	box.add_child(_make_button("Grafik-Einstellungen", _on_graphics_pressed))
 	box.add_child(_make_button("Beenden", get_tree().quit))
 
 	_status_label = Label.new()
@@ -193,6 +196,19 @@ func _on_join_pressed() -> void:
 		_enter_game()
 	else:
 		_show_status(error_text, true)
+
+
+func _on_graphics_pressed() -> void:
+	if _graphics_panel == null:
+		var layer := CenterContainer.new()
+		layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+		layer.theme = load(GAME_THEME) as Theme
+		add_child(layer)
+		_graphics_panel = GraphicsPanel.new()
+		layer.add_child(_graphics_panel)
+		_graphics_panel.close_requested.connect(_graphics_panel.hide)
+	_graphics_panel.refresh()
+	_graphics_panel.show()
 
 
 func _enter_game() -> void:

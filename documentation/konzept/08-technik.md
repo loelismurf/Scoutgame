@@ -214,13 +214,15 @@ Ein neuer Zieltyp = neue Datei in `scripts/quests/objectives/`. Der Quest-Manage
 
 ### Grafikprofile
 
+Umgesetzt in Block C, aktuelle Werte: [Grafikprofile](../architecture/grafikprofile.md). Standard ist «Hoch».
+
 | Profil | Renderer | Schatten | Sichtweite | Vegetation | Effekte | Zielgerät |
 |---|---|---|---|---|---|---|
-| **Sehr niedrig** | Compatibility (OpenGL) | aus (Blob-Schatten) | 150 m | 30 % | keine | Bürolaptop mit integrierter Grafik |
-| **Niedrig** | Compatibility | nur Spieler, niedrig | 250 m | 50 % | minimal | ältere integrierte Grafik |
-| **Mittel** | Forward+ (Vulkan) | 1 Kaskade | 400 m | 75 % | Nebel, Bloom | Einsteiger-Grafikkarte |
-| **Hoch** | Forward+ | 2 Kaskaden | 600 m | 100 % | + SSAO | Mittelklasse |
-| **Ultra** | Forward+ | 3 Kaskaden, weich | 900 m | 100 % + dichter | + volumetrischer Nebel | aktuelle Hardware |
+| **Sehr niedrig** | Compatibility (OpenGL) | aus | 200 m | 30 % | keine | Bürolaptop mit integrierter Grafik |
+| **Niedrig** | Compatibility | 1 Stufe | 300 m | 50 % | minimal | ältere integrierte Grafik |
+| **Mittel** | Forward+ (Vulkan) | 2 Stufen | 450 m | 75 % | SSAO, Leuchten | Einsteiger-Grafikkarte |
+| **Hoch** | Forward+ | 4 Stufen, weich | 650 m | 100 % | + SSIL, volumetrischer Nebel | Mittelklasse |
+| **Ultra** | Forward+ | 4 Stufen, sehr weich | 900 m | 100 % + Grasschatten | + SDFGI, TAA | aktuelle Hardware |
 
 Renderer-Wechsel erfordert einen Neustart des Spiels (Godot-Einschränkung) – wird im Menü so angezeigt.
 Zusätzlich: Auflösungs-Skalierung (50–100 %), FPS-Begrenzung, V-Sync.

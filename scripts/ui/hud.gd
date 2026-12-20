@@ -27,6 +27,7 @@ extends CanvasLayer
 @onready var _build_menu_panel: BuildMenuPanel = %BuildMenuPanel
 @onready var _journal_panel: JournalPanel = %JournalPanel
 @onready var _pause_menu_panel: PauseMenuPanel = %PauseMenuPanel
+@onready var _graphics_panel: GraphicsPanel = %GraphicsPanel
 
 # Name der Taste für «Benutzen», z. B. «E». Wird aus der Eingabebelegung gelesen,
 # damit der Hinweis auch nach einer Umbelegung stimmt.
@@ -45,8 +46,9 @@ func _ready() -> void:
 	_message_timer.timeout.connect(_message_panel.hide)
 	_build_menu_panel.building_chosen.connect(_on_building_chosen)
 	for panel: MenuPanel in [_inventory_panel, _dialog_panel, _crafting_panel, _build_menu_panel,
-			_journal_panel, _pause_menu_panel]:
+			_journal_panel, _pause_menu_panel, _graphics_panel]:
 		panel.close_requested.connect(close_panel)
+	_pause_menu_panel.graphics_requested.connect(open_panel.bind(_graphics_panel))
 
 
 func _process(_delta: float) -> void:

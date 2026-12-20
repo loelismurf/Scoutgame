@@ -25,6 +25,8 @@ const CACHE_LIMIT: int = 32
 @export_range(0.0, 1.0, 0.05) var vegetation_density: float = 1.0
 ## Schatten für Gras und Blumen (teuer, wirkt aber satter).
 @export var small_plant_shadows: bool = false
+## Sichtweite von Gras und Blumen × Faktor (Grafikprofil).
+@export_range(0.1, 3.0, 0.05) var detail_distance_factor: float = 1.0
 
 var sampler: TerrainSampler
 
@@ -104,8 +106,7 @@ func set_load_distance(meters: float) -> void:
 	load_distance = meters
 	for zone: Node3D in _zones.values():
 		for multimesh: MultiMeshInstance3D in zone.find_children("*", "MultiMeshInstance3D", true, false):
-			if not multimesh.has_meta(&"own_distance"):
-				multimesh.visibility_range_end = meters
+			multimesh.visibility_range_end = _visibility_for(float(multimesh.get_meta(&"own_distance", 0.0)))
 
 
 ## Neue Bewuchs-Dichte: geladene Zonen werden neu aufgebaut.
@@ -283,16 +284,20 @@ func _add_scatter(root: Node3D, scatter: Dictionary) -> void:
 		instance.name = "%s_%s" % [layer.name, key.replace(":", "_")]
 		instance.position = center
 		instance.multimesh = multimesh
-		if layer.visibility_distance > 0.0:
-			instance.visibility_range_end = layer.visibility_distance
-			instance.set_meta(&"own_distance", true)
-		else:
-			instance.visibility_range_end = load_distance
+		instance.set_meta(&"own_distance", layer.visibility_distance)
+		instance.visibility_range_end = _visibility_for(layer.visibility_distance)
 		instance.visibility_range_end_margin = 10.0
 		instance.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 		if layer.follows_vegetation_setting and not small_plant_shadows:
 			instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(instance)
+
+
+# Sichtweite eines Streu-Blocks: eigene Weite der Schicht × Profil-Faktor, sonst die Ladeweite.
+func _visibility_for(own_distance: float) -> float:
+	if own_distance <= 0.0:
+		return load_distance
+	return minf(own_distance * detail_distance_factor, load_distance)
 
 
 func _build_far_landscape() -> void:

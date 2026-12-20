@@ -1,0 +1,96 @@
+# Grafik-Einstellungen: speichern, laden, Renderer für den nächsten Start, Wirkung auf die Welt.
+# Benutzt eigene Dateien in user://test_graphics/ – die echten Einstellungen bleiben unberührt.
+extends GutTest
+
+const MAIN_SCENE: PackedScene = preload("res://scenes/main/main.tscn")
+const TEST_DIR: String = "user://test_graphics/"
+
+var _main: Node
+
+
+func before_each() -> void:
+	DirAccess.make_dir_recursive_absolute(TEST_DIR)
+	_remove_test_files()
+	Graphics.settings_path = TEST_DIR + "settings.cfg"
+	Graphics.renderer_override_path = TEST_DIR + "graphics_override.cfg"
+	Graphics.load_settings()
+
+
+func after_each() -> void:
+	if _main != null:
+		_main.free()
+		_main = null
+	SaveSession.enabled = true
+	_remove_test_files()
+	Graphics.settings_path = Graphics.SETTINGS_PATH
+	Graphics.renderer_override_path = Graphics.RENDERER_OVERRIDE_PATH
+	Graphics.load_settings()  # nur lesen: echte Einstellungen wieder aktiv
+
+
+func test_first_start_picks_a_profile_for_the_running_renderer() -> void:
+	var expected: String = Graphics.FIRST_START_PROFILE_COMPATIBILITY \
+		if Graphics.running_renderer() == GraphicsProfile.COMPATIBILITY else Graphics.FIRST_START_PROFILE
+	assert_eq(Graphics.current_profile().id, expected)
+	assert_false(FileAccess.file_exists(Graphics.settings_path), "Ohne Änderung wird nichts geschrieben")
+
+
+func test_choice_is_saved_and_loaded_again() -> void:
+	Graphics.set_profile("mittel")
+	Graphics.set_resolution_scale(0.8)
+	Graphics.set_max_fps(60)
+	Graphics.set_vsync(false)
+	Graphics.set_profile("sehr_niedrig")
+	Graphics.set_resolution_scale(0.85)
+	Graphics.load_settings()
+	assert_eq(Graphics.current_profile().id, "sehr_niedrig")
+	assert_almost_eq(Graphics.resolution_scale, 0.85, 0.001)
+	assert_eq(Graphics.max_fps, 60)
+	assert_false(Graphics.vsync)
+	assert_eq(Engine.max_fps, 60, "Bildrate gilt sofort")
+	Graphics.set_max_fps(0)
+
+
+func test_profile_suggests_its_resolution() -> void:
+	Graphics.set_resolution_scale(0.6)
+	Graphics.set_profile("sehr_niedrig")
+	assert_almost_eq(Graphics.resolution_scale, Graphics.find_profile("sehr_niedrig").resolution_scale, 0.001)
+	assert_almost_eq(get_tree().root.scaling_3d_scale, Graphics.resolution_scale, 0.001)
+
+
+func test_other_renderer_is_written_for_the_next_start() -> void:
+	Graphics.set_profile("niedrig")
+	var override: ConfigFile = ConfigFile.new()
+	assert_eq(override.load(Graphics.renderer_override_path), OK, "Override-Datei geschrieben")
+	assert_eq(override.get_value("rendering", "renderer/rendering_method"), GraphicsProfile.COMPATIBILITY)
+	assert_eq(Graphics.needs_restart(), Graphics.running_renderer() != GraphicsProfile.COMPATIBILITY)
+	Graphics.set_profile("hoch")
+	assert_false(FileAccess.file_exists(Graphics.renderer_override_path), "Standard-Renderer braucht keine Datei")
+
+
+func test_profile_changes_the_world() -> void:
+	SaveSession.enabled = false
+	_main = MAIN_SCENE.instantiate()
+	add_child(_main)
+	var world: GameWorld = _main.get_node("World")
+	Graphics.set_profile("sehr_niedrig")
+	assert_almost_eq(world.streamer.load_distance, 200.0, 0.01, "Sichtweite")
+	assert_almost_eq(world.streamer.vegetation_density, 0.3, 0.01, "Bewuchs")
+	assert_false(world.sun.shadow_enabled, "keine Schatten")
+	assert_false(world.get_environment().ssao_enabled)
+	Graphics.set_profile("ultra")
+	assert_almost_eq(world.streamer.load_distance, 900.0, 0.01)
+	assert_true(world.sun.shadow_enabled)
+	assert_eq(world.sun.directional_shadow_mode, DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS)
+	assert_true(world.get_environment().sdfgi_enabled, "globale Beleuchtung")
+	assert_true(world.get_environment().volumetric_fog_enabled)
+	var saved: PackedScene = load("res://scenes/world/tannental.tscn")
+	var fresh: Node = saved.instantiate()
+	assert_false((fresh.get_node("WorldEnvironment") as WorldEnvironment).environment.sdfgi_enabled,
+		"gespeicherte Szene bleibt unverändert")
+	fresh.free()
+
+
+func _remove_test_files() -> void:
+	for file: String in ["settings.cfg", "graphics_override.cfg"]:
+		if FileAccess.file_exists(TEST_DIR + file):
+			DirAccess.remove_absolute(TEST_DIR + file)

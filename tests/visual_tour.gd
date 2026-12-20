@@ -4,6 +4,8 @@
 # Start (mit Fenster, nicht headless – es braucht echte Grafik):
 #   & "D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe" --path . res://tests/visual_tour.tscn -- --out=C:/Pfad/zum/Ordner
 # Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
+# Mit -- --grafik=ultra (oder hoch, sehr_niedrig …) gilt dieses Grafikprofil; die echten Einstellungen
+# bleiben unberührt (eigene Datei user://tour/settings.cfg).
 extends Node
 
 const MAIN_SCENE: PackedScene = preload("res://scenes/main/main.tscn")
@@ -16,10 +18,18 @@ var _hud: Hud
 
 func _ready() -> void:
 	SaveSession.enabled = false  # die Bildertour soll keinen echten Spielstand anlegen
+	var profile_id: String = ""
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--out="):
 			_out_dir = arg.trim_prefix("--out=")
+		elif arg.begins_with("--grafik="):
+			profile_id = arg.trim_prefix("--grafik=")
 	DirAccess.make_dir_recursive_absolute(_out_dir)
+	if not profile_id.is_empty():
+		Graphics.settings_path = "user://tour/settings.cfg"
+		Graphics.renderer_override_path = "user://tour/graphics_override.cfg"
+		DirAccess.make_dir_recursive_absolute("user://tour")
+		Graphics.set_profile(profile_id)
 	_run.call_deferred()
 
 

@@ -260,3 +260,18 @@ Vorlage für neue Einträge:
   Gelände in Blender (kein Modellierer im Team, schwer änderbar); alles immer geladen (zu viele Objekte).
 - Folgen: Gleiche Daten ergeben auf Server und Client exakt dieselbe Welt, ohne Übertragung. Werte sind im
   Inspector änderbar. Kein Überhang-Gelände. Alte Spielstände verlieren nur die Wartezeiten der Sammelstellen.
+
+## E-023: Grafikprofile als Daten; Renderer-Wechsel über eine Override-Datei; Standard «Hoch»
+- Datum: 2026-12-19
+- Status: angenommen
+- Kontext: Technik 9.5 sieht fünf Profile von «Sehr niedrig» bis «Ultra» vor. Nach E-021 soll das Spiel
+  standardmässig gut aussehen. Godot wählt den Renderer nur beim Programmstart.
+- Entscheidung: Profile sind Ressourcen in `data/graphics/`; der Autoload `Graphics` speichert die Wahl in
+  `user://settings.cfg` und wendet sie auf Bild und Welt an. Braucht ein Profil einen anderen Renderer als
+  `project.godot` (Forward+), schreibt er `user://graphics_override.cfg`, die Godot beim nächsten Start liest
+  (`application/config/project_settings_override`). Erster Start: «Hoch», auf dem Compatibility-Renderer
+  «Niedrig».
+- Alternativen: Renderer nur über die Kommandozeile (für Spieler unpraktisch); zwei Exporte (doppelter
+  Aufwand); Standard «Mittel» (widerspricht E-021).
+- Folgen: Ein Renderer-Wechsel braucht einen Neustart (wird angezeigt). Startet ein alter PC Forward+ nicht,
+  fällt Godot selbst auf Compatibility zurück, oder man startet mit `--rendering-method gl_compatibility`.

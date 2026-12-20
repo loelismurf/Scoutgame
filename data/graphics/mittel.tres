@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="GraphicsProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/graphics_profile.gd" id="1_profile"]
+
+[resource]
+script = ExtResource("1_profile")
+id = "mittel"
+display_name = "Mittel"
+order = 2
+renderer = "forward_plus"
+description = "Ausgewogen: Forward+ mit Umgebungsverdeckung und Leuchten."
+view_distance = 450
+vegetation_density = 0.75
+detail_distance_factor = 0.9
+fog_density = 0.0028
+mesh_lod_threshold = 1.5
+shadows_enabled = true
+shadow_splits = 2
+shadow_distance = 100
+shadow_atlas_size = 4096
+soft_shadow_quality = 2
+ssao = true
+glow = true
+msaa = 0
+fxaa = true
+resolution_scale = 1.0

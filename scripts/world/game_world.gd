@@ -22,10 +22,16 @@ const STUCK_TOLERANCE: float = 0.3
 const UNSTUCK_DEPTH: float = 6.0
 
 @export var streamer: WorldStreamer
+## Sonne und Umgebung: das Grafikprofil stellt Schatten und Effekte ein (Autoload Graphics).
+@export var sun: DirectionalLight3D
+@export var world_environment: WorldEnvironment
+
+var _own_environment: bool = false
 
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	Graphics.register_world(self)  # Sichtweite und Bewuchs stehen fest, bevor die ersten Zonen entstehen
 	streamer.prepare()
 	var keep_clear: Array[Vector3] = []
 	for node: Node in get_tree().get_nodes_in_group(SNAP_GROUP):
@@ -36,6 +42,20 @@ func _ready() -> void:
 		object.global_position = streamer.ground_position(object.global_position, lift)
 		keep_clear.append(Vector3(object.global_position.x, object.global_position.z, KEEP_CLEAR_RADIUS))
 	streamer.start(keep_clear)
+
+
+func _exit_tree() -> void:
+	Graphics.unregister_world(self)
+
+
+## Die Umgebung dieser Welt (eigene Kopie, damit die gespeicherte Szene unverändert bleibt).
+func get_environment() -> Environment:
+	if world_environment == null:
+		return null
+	if not _own_environment:
+		world_environment.environment = world_environment.environment.duplicate()
+		_own_environment = true
+	return world_environment.environment
 
 
 ## Punkt auf dem Boden (für Tests, Teleport, Spawn).

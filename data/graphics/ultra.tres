@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="GraphicsProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/graphics_profile.gd" id="1_profile"]
+
+[resource]
+script = ExtResource("1_profile")
+id = "ultra"
+display_name = "Ultra"
+order = 4
+renderer = "forward_plus"
+description = "Für starke Grafikkarten: globale Beleuchtung, volumetrischer Nebel, Schatten von Gras und Blumen."
+view_distance = 900
+vegetation_density = 1.0
+detail_distance_factor = 1.6
+fog_density = 0.0013
+mesh_lod_threshold = 0.6
+shadows_enabled = true
+shadow_splits = 4
+shadow_distance = 260
+shadow_atlas_size = 8192
+soft_shadow_quality = 4
+sun_angular_size = 0.6
+small_plant_shadows = true
+ssao = true
+ssil = true
+sdfgi = true
+glow = true
+volumetric_fog = true
+volumetric_fog_density = 0.0025
+msaa = 4
+taa = true
+resolution_scale = 1.0
