@@ -304,6 +304,10 @@ func request_talk(player_id: int, npc: Npc) -> TalkResult:
 	if closed_job != null and finished.is_empty():
 		result.text += tr("\n\n(%s: Schichten von %d bis %d Uhr.)") % [closed_job.display_name,
 			closed_job.open_from_hour, closed_job.open_to_hour]
+	var waiting: QuestData = _waiting_quest_of(state, npc_id)
+	if waiting != null and finished.is_empty():
+		result.text += tr("\n\n(«%s» gibt es nur %s – komm dann wieder.)") % [waiting.title,
+			waiting.conditions_text()]
 	return result
 
 
@@ -325,6 +329,8 @@ func request_accept_quest(player_id: int, quest_id: String) -> RequestResult:
 	if job != null and not job.is_open_at(current_hour()):
 		return _fail(player_id, tr("%s: Schichten gibt es von %d bis %d Uhr.") % [job.display_name,
 			job.open_from_hour, job.open_to_hour])
+	if not is_quest_available_now(quest):
+		return _fail(player_id, tr("«%s» gibt es nur %s.") % [quest.title, quest.conditions_text()])
 	if not state.quest_log.accept(quest):
 		return _fail(player_id, "Diese Aufgabe kannst du jetzt nicht annehmen.")
 	if quest.category == "daily":
@@ -452,12 +458,22 @@ func request_use_board(player_id: int, board: DeedBoard) -> TalkResult:
 		hash(state.account_id) + ServerTime.day_index())
 	var result := TalkResult.new()
 	result.npc_name = "Gute-Tat-Brett"
+	# Zettel mit Bedingung (z. B. «nur bei Regen») bleiben hängen, sind aber erst dann anzunehmen.
+	var later: Array[String] = []
 	for quest_id: String in state.deed_board.offered:
-		result.offers.append(GameData.get_quest(quest_id))
-	if result.offers.is_empty():
+		var quest: QuestData = GameData.get_quest(quest_id)
+		if is_quest_available_now(quest):
+			result.offers.append(quest)
+		else:
+			later.append(tr("«%s» %s") % [quest.title, quest.conditions_text()])
+	if result.offers.is_empty() and later.is_empty():
 		result.text = "Im Moment hängt nichts am Brett. Morgen früh kommen neue Zettel dazu."
+	elif result.offers.is_empty():
+		result.text = tr("Die Zettel am Brett gelten erst später.")
 	else:
 		result.text = "«Jeden Tag eine gute Tat.» Such dir einen Zettel aus – nichts davon läuft ab."
+	if not later.is_empty():
+		result.text += tr("\n\n(Erst später: %s.)") % "; ".join(later)
 	return result
 
 
@@ -803,6 +819,27 @@ func current_hour() -> float:
 	return clock.hour() if clock != null else 12.0
 
 
+## Kann man diese Quest jetzt annehmen? Prüft Wochentag, Tageszeit und Wetter (QuestData «Nur zu
+## bestimmten Zeiten»). Quests ohne solche Bedingungen gehen immer.
+func is_quest_available_now(quest: QuestData) -> bool:
+	if not quest.has_time_conditions():
+		return true
+	var clock: WorldClock = get_tree().get_first_node_in_group(WorldClock.GROUP) as WorldClock
+	if clock == null:
+		return false
+	var weather: WeatherData = clock.weather()
+	return quest.is_available(clock.weekday(), clock.hour(), weather.id if weather != null else "")
+
+
+# Eine Quest dieser Figur, die nur gerade nicht passt (falscher Tag, Zeit oder Wetter) – für den Hinweis.
+func _waiting_quest_of(state: PlayerState, npc_id: String) -> QuestData:
+	for quest: QuestData in GameData.get_all_quests():
+		if quest.giver_npc_id == npc_id and quest.category != "daily" and quest.has_time_conditions() \
+				and state.quest_log.can_accept(quest) and not is_quest_available_now(quest):
+			return quest
+	return null
+
+
 # Lohn nach Job-Stufe (Konzept 8.6: Stufe 1/3/5 = 40/50/60 Batzen) und Aufstieg melden.
 func _pay_wage(player_id: int, job: JobData) -> void:
 	var progression: Progression = get_state(player_id).progression
@@ -916,7 +953,7 @@ func _get_offers(state: PlayerState, npc_id: String) -> Array[QuestData]:
 		if quest.giver_npc_id != npc_id or quest.category == "daily" or not state.quest_log.can_accept(quest):
 			continue
 		var job: JobData = GameData.get_job_of_quest(quest.id)
-		if job == null or job.is_open_at(current_hour()):
+		if (job == null or job.is_open_at(current_hour())) and is_quest_available_now(quest):
 			offers.append(quest)
 	# Neue Aufgaben zuerst, wiederholbare Schichten danach (die Figur erzählt zuerst das Neue).
 	offers.sort_custom(func(a: QuestData, b: QuestData) -> bool: return not a.repeatable and b.repeatable)

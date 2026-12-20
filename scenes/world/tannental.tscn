@@ -746,6 +746,22 @@ location_id = "wegzeichen_3"
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Wegzeichen3Location"]
 shape = SubResource("BoxShape3D_story_area")
 
+[node name="FuchsenhubelLocation" type="Area3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-150, 0, -250)
+script = ExtResource("17_quest_location")
+location_id = "fuchsenhubel"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="FuchsenhubelLocation"]
+shape = SubResource("BoxShape3D_story_area")
+
+[node name="BirkenseeStegLocation" type="Area3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(146, 0, 98)
+script = ExtResource("17_quest_location")
+location_id = "birkensee_steg"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BirkenseeStegLocation"]
+shape = SubResource("BoxShape3D_story_area")
+
 [node name="NeckerchiefPainter" type="Node" parent="."]
 script = ExtResource("50_painter")
 

@@ -575,3 +575,20 @@ Vorlage für neue Einträge:
 - Folgen: Zwei Orte liegen ausserhalb der Karte (Grauhorn-Gipfel bei z = −440). Die Karte zeigt
   Entdeckungen noch nicht an. Neue Orte: Datei in `data/discoveries/` + Knoten unter `World/Discoveries`;
   Abzeichen «Tannental-Kenner» auf die neue Anzahl setzen (der Test erinnert daran).
+
+## E-040: Quests nur zu bestimmten Zeiten – Bedingung fürs Annehmen
+- Datum: 2026-12-20
+- Status: angenommen
+- Kontext: Wochentage, Tageszeit und Wetter hatten ausser Job-Öffnungszeiten keine Spielwirkung. Das Konzept
+  verspricht «Wochentage mit Bedeutung» (Markttag am Mittwoch) und Quests nur bei bestimmtem Wetter (Kapitel 2,
+  Vorbedingungen in Kapitel 5).
+- Entscheidung: `QuestData` bekommt `only_weekdays`, `only_from_hour`/`only_to_hour` und `only_weathers`. Sie
+  gelten **nur fürs Annehmen**: Figur und Gute-Tat-Brett bieten die Quest nur an, wenn es passt, der Server
+  prüft beim Annehmen, die Figur sagt sonst, wann es die Quest gibt. Eine angenommene Quest läuft weiter.
+  Stunden-Fenster rechnen Jobs und Quests gemeinsam (`HourRange`). Erste Quests: Markttag (Mittwoch),
+  Nachtwanderung (22–6 Uhr), Nebel-Orientierungslauf (Nebel, Kompass-Rätsel).
+- Alternativen: Bedingungen auch während der Quest (Quest pausiert, wenn der Nebel weg ist) – verworfen, das
+  wäre ein Verfall durch Abwesenheit; Wetter-Quests nur über das Gute-Tat-Brett ziehen – zu wenig sichtbar.
+- Folgen: Hauptquests bleiben ohne Bedingungen (Test). Seltene Bedingungen (Nebel ≈ 1 von 12 Tagen) machen
+  Quests selten – gewollt für Besonderes, nicht für Pflichtinhalte. Zettel mit Bedingung können am Brett einen
+  Platz belegen, bis die Bedingung eintritt.

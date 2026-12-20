@@ -212,6 +212,9 @@ Diese sind keine Hauptaufgaben, werden aber durch sie oder voneinander freigesch
 | Eine Bank fürs Falkennest | Eule | Den Überblick behalten |
 | Knotenkunde | Eule | 1.4 Die Taufe |
 | Seilbrücke am Tannbach (Koop, Solo-Variante) | Luca | Knotenkunde |
+| Nachtwanderung zum Birkensee – **nur von 22 bis 6 Uhr** | Eule | Den Überblick behalten |
+| Nebel-Orientierungslauf zum Fuchsenhubel (Kompass 328°) – **nur bei Nebel** | Eule | 3.2 Dem Kompass nach |
+| Markttag in Lindwil (wiederholbar) – **nur am Mittwoch** | Frau Imhof | sofort |
 | Abteilung gründen | Abteilungsfenster | Kapitel 2 |
 
 ---

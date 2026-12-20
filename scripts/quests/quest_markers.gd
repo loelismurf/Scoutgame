@@ -11,6 +11,9 @@
 # Karte (MapPanel fragt is_revealed). Nach der Wartezeit erscheint die Markierung mit einem Tipp.
 # Die Zeit zählt ab dem Moment, in dem dieser Bildschirm das Ziel zum ersten Mal sieht (nicht gespeichert:
 # nach einem Neustart beginnt die Wartezeit von vorne).
+#
+# Quests «nur zu bestimmten Zeiten» (Markttag, nachts, bei Nebel) bekommen ihr «!» nur, wenn sie gerade
+# anzunehmen sind. Darum wird zu jeder vollen Spielstunde und bei Wetterwechsel neu aufgebaut.
 class_name QuestMarkers
 extends Node3D
 
@@ -34,6 +37,8 @@ var _markers: Array[Dictionary] = []
 var _hidden_since: Dictionary[String, int] = {}
 # Rätsel-Ziele, deren Markierung noch wartet: «Quest-ID:Schritt» → Wartezeit (ms).
 var _waiting: Dictionary[String, int] = {}
+# Wochentag, Stunde und Wetter beim letzten Aufbau – ändert sich das, wird neu aufgebaut.
+var _time_key: String = ""
 
 
 func _ready() -> void:
@@ -130,6 +135,7 @@ func find_targets(objective: QuestObjective) -> Array[Node3D]:
 
 func _process(_delta: float) -> void:
 	_check_waiting()
+	_check_time_window()
 	for marker: Dictionary in _markers:
 		var label := marker["label"] as Label3D
 		var target := marker["target"] as Node3D
@@ -145,7 +151,8 @@ func _process(_delta: float) -> void:
 # «!» nur für neue Aufgaben – wiederholbare Schichten (Jobs) würden sonst immer leuchten.
 func _has_offer(npc: Npc, quest_log: QuestLog) -> bool:
 	for quest: QuestData in GameData.get_all_quests():
-		if quest.giver_npc_id == npc.data.id and not quest.repeatable and quest_log.can_accept(quest):
+		if quest.giver_npc_id == npc.data.id and not quest.repeatable and quest_log.can_accept(quest) \
+				and Server.is_quest_available_now(quest):
 			return true
 	return false
 
@@ -191,3 +198,18 @@ func _check_waiting() -> void:
 			Events.system_message.emit(tr("Tipp: Das Ziel ist jetzt markiert – auch auf der Karte (M)."))
 			refresh()
 			return
+
+
+# Neue Spielstunde, neuer Tag oder anderes Wetter? Dann können Angebote dazukommen oder wegfallen.
+func _check_time_window() -> void:
+	var clock: WorldClock = get_tree().get_first_node_in_group(WorldClock.GROUP) as WorldClock
+	if clock == null:
+		return
+	var weather: WeatherData = clock.weather()
+	var key: String = "%d:%d:%s" % [clock.day(), floori(clock.hour()), weather.id if weather != null else ""]
+	if key == _time_key:
+		return
+	var first_time: bool = _time_key.is_empty()
+	_time_key = key
+	if not first_time:
+		refresh()

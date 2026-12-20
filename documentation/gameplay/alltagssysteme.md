@@ -120,6 +120,8 @@ Zwei Bretter (beim Pfadiheim und auf dem Dorfplatz) zeigen dieselben, persönlic
 
 - Erster Besuch: 3 Zettel. Jeder neue Echttag (ab 04:00 Ortszeit des Servers): +3, höchstens 6.
   Nicht erledigte Zettel bleiben hängen. Keine Serien, kein «Tag verpasst».
+- Zettel mit Bedingung (z. B. «nur bei Regen») hängen mit, sind aber erst dann anzunehmen; das Brett nennt sie
+  unter «Erst später».
 - Eine gute Tat bringt `batzen_per_deed` (5 Batzen – Helfen ist kein Job), XP und zählt für die Abzeichen
   «Hilfsbereit» (10) und «Allzeit bereit» (50).
 - Wiederholungen derselben Aufgabe in einer Woche bringen weniger XP (Konzept 7.2: 100/100/75/50 %),
@@ -137,7 +139,8 @@ Welt, eine `TaskSpot`-Szene mit passender `interaction_id` in `scenes/world/tann
 ### Tests
 
 `tests/integration/test_daily_life.gd` (Energie, Rasten, Essen, Laden, Bäckerei-Schicht, Brett, ungültige
-Netzwerk-Anfragen), `tests/unit/test_daily_rules.gd` (Brett-Regeln, Job-Stufen, Wiederholungs-Abschwächung).
+Netzwerk-Anfragen), `tests/unit/test_daily_rules.gd` (Brett-Regeln, Job-Stufen, Wiederholungs-Abschwächung),
+`tests/integration/test_quest_conditions.gd` (Quests nur zu bestimmten Zeiten).
 
 ## 6. Spielzeit und Wetter (Konzept 3.3)
 
@@ -152,7 +155,7 @@ Netzwerk-Anfragen), `tests/unit/test_daily_rules.gd` (Brett-Regeln, Job-Stufen, 
   Sonnenstand, Licht- und Himmelsfarben (Morgen- und Abendrot), Mondlicht, Nebel, Regen und Blitze ein.
   Nachts bleibt genug Umgebungslicht, um den Weg zu sehen.
 - **Spielwirkung:** Job-Öffnungszeiten hängen an der Uhr; im Regen zählt Springen für das geheime Abzeichen
-  «Im Regen getanzt». Weitere Wetter-Quests (Pilze nach Regen, Nebel-OL) können `WorldClock.weather()` abfragen.
+  «Im Regen getanzt»; Quests können an Wochentag, Tageszeit und Wetter gebunden sein (siehe unten).
 - Anzeige oben rechts: «Mittwoch 14:05 · Sonnig».
 
 | Wert | Datei |
@@ -162,3 +165,31 @@ Netzwerk-Anfragen), `tests/unit/test_daily_rules.gd` (Brett-Regeln, Job-Stufen, 
 | Sonnen-, Mond- und Himmelsfarben, Sonnenhöhe, Nachthelligkeit, Anzahl Regentropfen | `data/balancing/sky.tres` |
 
 Bildertour: Bilder `26_abendrot_lindwil` bis `29_nebel_fuchsenwald`.
+
+### Quests nur zu bestimmten Zeiten
+
+Jede Quest kann in ihrer Datei (Gruppe «Nur zu bestimmten Zeiten» im Inspektor) festlegen, wann man sie
+**annehmen** kann (Konzept 5 «Vorbedingungen»):
+
+| Feld | Bedeutung | Beispiel |
+|---|---|---|
+| `only_weekdays` | Wochentage, 0 = Montag … 6 = Sonntag; leer = jeden Tag | `[2]` = Mittwoch |
+| `only_from_hour` / `only_to_hour` | Spielstunden von … bis; gleich = ganzer Tag; über Mitternacht geht | `22` bis `6` = nachts |
+| `only_weathers` | Wetter-IDs aus `data/weather/`; leer = jedes Wetter | `["nebel"]` |
+
+- Die Figur bietet die Quest nur an, wenn alles passt, und zeigt nur dann «!» (neu berechnet zu jeder
+  Spielstunde und bei Wetterwechsel). Sonst hängt sie an ihren Text einen Hinweis an:
+  «(«Markttag in Lindwil» gibt es nur am Mittwoch – komm dann wieder.)»
+- Der **Server** prüft beim Annehmen nochmals (`Server.is_quest_available_now`).
+- Wer die Quest angenommen hat, behält sie – auch wenn der Markttag vorbei ist oder der Nebel sich lichtet
+  (kein Verfall). Die Bedingungen gelten nur fürs Annehmen.
+- Die Hauptgeschichte nutzt keine Bedingungen (sie soll nie auf Wetter warten; ein Test prüft das).
+
+| Quest | Bedingung | Datei |
+|---|---|---|
+| Markttag in Lindwil (Frau Imhof, wiederholbar) | Mittwoch | `data/quests/side/side_markttag.tres` |
+| Nachtwanderung zum Birkensee (Eule) | 22–6 Uhr | `data/quests/scout/scout_nachtwanderung.tres` |
+| Nebel-Orientierungslauf zum Fuchsenhubel (Eule, Kompass ohne Markierung) | Nebel | `data/quests/scout/scout_nebellauf.tres` |
+
+Nebel kommt an etwa einem von zwölf Spieltagen (Gewicht in `data/weather/nebel.tres`) – der Nebellauf ist
+bewusst etwas Besonderes.
