@@ -3,8 +3,8 @@
 Arbeitsliste zum [Entwicklungsplan](documentation/konzept/09-entwicklungsplan.md). Nach jedem erledigten
 Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar, wo es weitergeht.
 
-**Nächster offener Punkt:** Welt füllen – Kompass-Rätsel ohne Zielmarkierung, danach Quest-Bedingungen
-Wochentag / Tageszeit / Wetter (Block «Welt füllen», vor dem Ausbau zur Alpha). Block E ist programmiert (E-036, E-037); Block D ist programmiert; Spielspass-Test 2 und Tag
+**Nächster offener Punkt:** Welt füllen – Quest-Bedingungen Wochentag / Tageszeit / Wetter (Block «Welt füllen»,
+vor dem Ausbau zur Alpha). Block E ist programmiert (E-036, E-037); Block D ist programmiert; Spielspass-Test 2 und Tag
 `v0.2-slice` siehe unten.
 **Am Schluss gesammelt (macht der Entwickler):** Stil-Test M4 auf dem Referenz-PC (Schaukasten `tests/art/kit_showcase.tscn`),
 Test auf echtem schwachem PC ([Ablauf](documentation/spieltests/schwacher-pc.md)),
@@ -171,7 +171,8 @@ bestehende Welt (1 × 1 km) bespielt.
   18 neue Stellen → [Welt und Zonen](documentation/architecture/welt-und-zonen.md#entdeckungsorte-und-sammelstellen-in-der-ganzen-welt), E-039
 - [x] Entdeckungsorte mit Entdeckungs-XP (10 Orte, auch in den leeren Zonen), Abzeichen «Entdecker» und «Tannental-Kenner»;
   Landmarken aus Bausatz-Teilen, Banner «Entdeckt!», Bildertour `--nur=entdeckungen`
-- [ ] Kompass-Rätsel (3.2/3.3) ohne Zielmarkierung auf der Karte
+- [x] Kompass-Rätsel (3.2/3.3) ohne Zielmarkierung auf der Karte – Peilungsmarke im Kompassband, Hilfe nach 180 s
+  → [Minispiele 3](documentation/gameplay/minispiele.md#3-kompass)
 - [ ] Quest-Bedingungen Wochentag / Tageszeit / Wetter (Konzept 6.1), erste gute Taten und Jobs daran binden
 - [ ] Einfache Tagespläne für 2–3 NPCs
 - [ ] Gebietseigene Sammelgüter mit Verwendung (z. B. Tannzapfen, Pilze nach Regen)
@@ -230,3 +231,4 @@ bestehende Welt (1 × 1 km) bespielt.
 | 2026-12-20 | Neuer Gegenstand Säge (Werkzeug, 15 Batzen im Dorfladen Imhof); Job «Wegpflege» verlangt sie für alle vier Asthaufen | GUT 227/227 (Streaming-Test einzeln geprüft) |
 | 2026-12-20 | Grafik: Boden mit CC0-Texturen (ambientCG), 8 Bodenschichten, weiche Normalen, Boden-Shader, Wege gehen weich in den Boden über (E-038); Bildertour `--nur=gelaende` | GUT 231/231 (nach Merge mit main), Rauchtest bestanden, Bildertour Hoch und Sehr niedrig geprüft |
 | 2026-12-20 | Open-World-Prüfung: Inhalte lagen in 4 von 16 Zonen → neuer Block «Welt füllen». 18 Sammelstellen draussen in der Welt, 10 Entdeckungsorte mit Landmarken (Steinmann, Steg, Gipfelbuch, Storchennest …), Banner «Entdeckt!», Abzeichen «Entdecker»/«Tannental-Kenner» (E-039) | GUT 237/237, Rauchtest bestanden, Bildertour `--nur=entdeckungen` geprüft |
+| 2026-12-20 | Kompass-Rätsel 3.2/3.3 ohne Zielmarkierung: neue Felder `marker_delay_seconds` (jedes Ziel) und `compass_bearing` (Geh-zu-Ziel), orange Peilungsmarke im Kompassband, Markierung als Hilfe nach 180 s; Auftragstext korrigiert (Kompass ist oben, nicht unten) | GUT 238/238, Rauchtest bestanden, Bildertour `--nur=kompass` geprüft |

@@ -6,8 +6,15 @@
 #
 # Liest nur den Quest-Stand des lokalen Spielers – ändert nichts. Sammelziele bekommen keine
 # Markierung (es gibt viele Sammelpunkte, die Quest-Beschreibung sagt, wo sie liegen).
+#
+# Rätsel-Ziele (QuestObjective.marker_delay_seconds > 0) bleiben zuerst ohne Markierung – auch auf der
+# Karte (MapPanel fragt is_revealed). Nach der Wartezeit erscheint die Markierung mit einem Tipp.
+# Die Zeit zählt ab dem Moment, in dem dieser Bildschirm das Ziel zum ersten Mal sieht (nicht gespeichert:
+# nach einem Neustart beginnt die Wartezeit von vorne).
 class_name QuestMarkers
 extends Node3D
+
+const GROUP: StringName = &"quest_markers"
 
 const OFFER_TEXT: String = "!"
 const OFFER_COLOR: Color = Color(1.0, 0.82, 0.2)
@@ -23,9 +30,14 @@ const TARGET_COLOR: Color = Color(0.45, 0.8, 1.0)
 
 # Pro Markierung: {"label": Label3D, "target": Node3D, "is_target": bool}
 var _markers: Array[Dictionary] = []
+# Rätsel-Ziele: «Quest-ID:Schritt» → Zeitpunkt (ms), seit dem das Ziel aktuell ist.
+var _hidden_since: Dictionary[String, int] = {}
+# Rätsel-Ziele, deren Markierung noch wartet: «Quest-ID:Schritt» → Wartezeit (ms).
+var _waiting: Dictionary[String, int] = {}
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	Client.quests_changed.connect(_on_changed)
 	Client.inventory_changed.connect(_on_changed)
 	refresh.call_deferred()  # erst, wenn die ganze Welt bereit ist
@@ -41,8 +53,12 @@ func refresh() -> void:
 		return
 
 	var targets: Array[Node3D] = []
+	_waiting.clear()
 	for quest_id: String in state.quest_log.get_active_ids():
-		for target: Node3D in find_targets(state.quest_log.get_current_objective(quest_id)):
+		var objective: QuestObjective = state.quest_log.get_current_objective(quest_id)
+		if not is_revealed(quest_id, state.quest_log.get_step(quest_id), objective):
+			continue
+		for target: Node3D in find_targets(objective):
 			if not targets.has(target):
 				targets.append(target)
 	for target: Node3D in targets:
@@ -51,6 +67,26 @@ func refresh() -> void:
 	for npc: Npc in get_tree().get_nodes_in_group(Npc.GROUP):
 		if not targets.has(npc) and _has_offer(npc, state.quest_log):
 			_add_marker(npc, false)
+
+
+## Darf das Ziel markiert werden? Bei Rätsel-Zielen erst nach der Wartezeit (siehe oben).
+func is_revealed(quest_id: String, step: int, objective: QuestObjective) -> bool:
+	if objective == null or objective.marker_delay_seconds <= 0.0:
+		return true
+	var key: String = "%s:%d" % [quest_id, step]
+	if not _hidden_since.has(key):
+		_hidden_since[key] = Time.get_ticks_msec()
+	var delay_ms: int = roundi(objective.marker_delay_seconds * 1000.0)
+	if Time.get_ticks_msec() - _hidden_since[key] >= delay_ms:
+		return true
+	_waiting[key] = _hidden_since[key] + delay_ms
+	return false
+
+
+## Wartezeit eines Rätsel-Ziels sofort beenden (Tests, später evtl. ein «Tipp»-Knopf).
+func reveal_now(quest_id: String, step: int) -> void:
+	_hidden_since["%s:%d" % [quest_id, step]] = -1_000_000_000
+	refresh()
 
 
 ## Anzahl Markierungen (für Tests): [Angebote, Ziele]
@@ -93,6 +129,7 @@ func find_targets(objective: QuestObjective) -> Array[Node3D]:
 
 
 func _process(_delta: float) -> void:
+	_check_waiting()
 	for marker: Dictionary in _markers:
 		var label := marker["label"] as Label3D
 		var target := marker["target"] as Node3D
@@ -142,3 +179,15 @@ func _marker_position(target: Node3D) -> Vector3:
 
 func _on_changed() -> void:
 	refresh.call_deferred()
+
+
+# Ist die Wartezeit eines Rätsel-Ziels vorbei? Dann Markierung zeigen und einen Tipp melden.
+func _check_waiting() -> void:
+	if _waiting.is_empty():
+		return
+	var now: int = Time.get_ticks_msec()
+	for key: String in _waiting:
+		if now >= _waiting[key]:
+			Events.system_message.emit(tr("Tipp: Das Ziel ist jetzt markiert – auch auf der Karte (M)."))
+			refresh()
+			return

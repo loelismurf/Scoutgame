@@ -9,6 +9,10 @@ extends Resource
 
 ## Text im Quest-Tracker, z. B. «Sammle Totholz im Wäldchen».
 @export var description: String = ""
+## Rätsel: Die Zielmarkierung («▼» in der Welt, Kreis auf der Karte) erscheint erst nach so vielen Sekunden.
+## 0 = sofort. Beispiel Kompass-Rätsel: Der Spieler soll mit dem Kompass selbst suchen; wer nicht weiterkommt,
+## bekommt nach dieser Zeit doch die Markierung (Konzept: niemand bleibt lange ratlos).
+@export_range(0.0, 1800.0, 1.0, "suffix:s") var marker_delay_seconds: float = 0.0
 
 
 ## Wie viel Fortschritt nötig ist (meist 1, bei «Sammle 5 Holz» 5).

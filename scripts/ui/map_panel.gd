@@ -111,14 +111,18 @@ func _draw_quest_targets(map: MapData, font: Font) -> void:
 
 
 ## Ziele laufender «Gehe zu»-Aufgaben als Weltpositionen (aus den Quest-Orten in der Welt).
+## Rätsel-Ziele erst, wenn die Quest-Markierungen sie freigeben (QuestObjective.marker_delay_seconds).
 func quest_targets() -> Array[Vector3]:
 	var targets: Array[Vector3] = []
 	var state: PlayerState = Client.get_state()
 	if state == null:
 		return targets
+	var markers: QuestMarkers = get_tree().get_first_node_in_group(QuestMarkers.GROUP) as QuestMarkers
 	for quest_id: String in state.quest_log.get_active_ids():
 		var objective := state.quest_log.get_current_objective(quest_id) as GoToObjective
 		if objective == null:
+			continue
+		if markers != null and not markers.is_revealed(quest_id, state.quest_log.get_step(quest_id), objective):
 			continue
 		for location: QuestLocation in get_tree().get_nodes_in_group(QuestLocation.GROUP):
 			if location.location_id == objective.location_id:

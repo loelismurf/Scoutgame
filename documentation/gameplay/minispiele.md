@@ -48,6 +48,13 @@ oben in der Mitte ein Kompassband (`CompassStrip`) mit Himmelsrichtungen und Gra
 0° = Norden (−z in der Welt), 90° = Osten (+x). Kapitel 3 gibt Peilungen in Grad an
 («Richtung 222°, bis zum Fuchsbau»); ein Test prüft, dass diese Zahlen zur Lage der Wegzeichen passen.
 
+**Peilung einstellen:** Hat das aktuelle «Geh zu …»-Ziel eine Peilung (`compass_bearing` im Ziel, z. B. 222),
+zeigt das Band dort eine orange Marke – liegt sie ausserhalb des Bandes, zeigt ein Pfeil am Rand, wohin man sich
+drehen muss. **Rätsel ohne Markierung:** Mit `marker_delay_seconds` (beliebiges Quest-Ziel) erscheinen «▼» und
+der Kreis auf der Karte erst nach dieser Wartezeit, mit dem Tipp «Das Ziel ist jetzt markiert». Die Zeit zählt
+ab dem Moment, in dem das Ziel aktuell wird (nach einem Neustart beginnt sie von vorne). Bildertour:
+`-- --nur=kompass`.
+
 ## 4. Was man in `data/` verändern kann
 
 - Knoten: `data/knots/*.tres` – Punkte, Texte, Reihenfolge (`order`), XP und Fähigkeiten.
@@ -55,3 +62,5 @@ oben in der Mitte ein Kompassband (`CompassStrip`) mit Himmelsrichtungen und Gra
 - Karte: `data/map/tannental_map.tres` – Ausschnitt, Auflösung, Raster, Höhenlinien-Abstand, Ortsnamen,
   Quest-Ziele an/aus.
 - Kompass: `data/items/kompass.tres` (Preis), Angebot im Dorfladen `data/shops/dorfladen.tres`.
+- Kompass-Rätsel: in der Quest-Datei beim Ziel `compass_bearing` (Peilung in Grad, −1 = keine) und
+  `marker_delay_seconds` (Wartezeit bis zur Hilfe, 0 = sofort markiert), z. B. `data/quests/main/main_3_2.tres`.

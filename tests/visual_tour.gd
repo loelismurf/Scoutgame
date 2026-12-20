@@ -6,7 +6,7 @@
 # Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
 # Mit -- --grafik=ultra (oder hoch, sehr_niedrig …) gilt dieses Grafikprofil; die echten Einstellungen
 # bleiben unberührt (eigene Datei user://tour/settings.cfg).
-# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, entdeckungen) nur diesen Teil (schneller beim Prüfen einzelner Fenster).
+# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, entdeckungen, kompass) nur diesen Teil (schneller beim Prüfen einzelner Fenster).
 extends Node
 
 const MAIN_SCENE: PackedScene = preload("res://scenes/main/main.tscn")
@@ -64,6 +64,10 @@ func _run() -> void:
 		return
 	if _only == "gelaende":
 		await _tour_terrain()
+		get_tree().quit()
+		return
+	if _only == "kompass":
+		await _tour_compass_puzzle(state)
 		get_tree().quit()
 		return
 	if _only == "entdeckungen":
@@ -200,6 +204,7 @@ func _run() -> void:
 	state.inventory.add("kompass", 1)
 	state.quest_log.load_from_dict({"active": {"main_3_1": {"step": 1, "progress": 0}}})
 	await _view(Vector3(-150, 0, -50), Vector3(-0.9, 0, 0.5), "33_kompass_fuchsenwald")
+	await _tour_compass_puzzle(state)
 	var map_panel: MapPanel = _main.get_node("HUD/Root/Menus/MapPanel")
 	_hud.open_panel(map_panel)
 	while not map_panel.is_ready():
@@ -352,6 +357,15 @@ func _tour_terrain() -> void:
 	await _view(Vector3(138, 0, 99), Vector3(1, 0, 0), "g5_birkensee")
 	await _view(Vector3(-120, 0, 45), Vector3(1, 0, 0), "g6_waldweg")
 
+
+
+# Kompass-Rätsel 3.2: beim ersten Wegzeichen, Peilung 222° eingestellt, keine Zielmarkierung.
+func _tour_compass_puzzle(state: PlayerState) -> void:
+	state.inventory.add("kompass", 1)
+	state.quest_log.load_from_dict({"active": {"main_3_2": {"step": 0, "progress": 0}}})
+	var sign_position: Vector3 = _node("Interactables/Wegzeichen1").global_position
+	await _view(sign_position + Vector3(2, 0, 2), Vector3.FORWARD.rotated(Vector3.UP, deg_to_rad(-200.0)),
+		"33b_kompass_peilung")
 
 
 # Alle Entdeckungsorte mit ihren Landmarken, aus 5 m Entfernung (mit Banner «Entdeckt!»).

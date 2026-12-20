@@ -8,7 +8,9 @@
 [sub_resource type="Resource" id="Objective_0"]
 script = ExtResource("3_go_to_objective")
 description = "Geh mit dem Kompass Richtung 222° zum Fuchsbau"
+marker_delay_seconds = 180.0
 location_id = "wegzeichen_2"
+compass_bearing = 222
 
 [sub_resource type="Resource" id="Objective_1"]
 script = ExtResource("4_interact_objective")
@@ -22,7 +24,7 @@ title = "Dem Kompass nach"
 description = "Das erste Zeichen zeigt eine Richtung."
 category = "main"
 giver_npc_id = ""
-offer_text = "Auf dem ersten Wegzeichen steht: «Richtung 222°, bis zum Fuchsbau». Nimm den Kompass (unten auf dem Bildschirm)."
+offer_text = "Auf dem ersten Wegzeichen steht: «Richtung 222°, bis zum Fuchsbau». Der Kompass oben auf dem Bildschirm zeigt die Richtung mit einer Marke – folge ihr. Diesmal markiert die Karte das Ziel nicht."
 completion_text = "Gefunden! Das zweite Zeichen liegt direkt beim Fuchsbau."
 objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
 required_quests = Array[String](["main_3_1"])

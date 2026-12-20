@@ -147,7 +147,7 @@ Belohnung: 90 XP, Team, Organisation, 20 Batzen.
 | 2 | Sie der Eule zeigen | Eule |
 
 Belohnung: 90 XP, Baukunst, 25 Batzen, **Kompass** (ab jetzt erscheint der Kompass-Streifen
-unten auf dem Bildschirm).
+oben auf dem Bildschirm).
 **Kapitel 2 abgeschlossen:** «Das Heim hat ein Dach, eine Feuerstelle und Freunde im Dorf.»
 Ab hier darf man eine **eigene Abteilung gründen** (`data/balancing/guilds.tres`: `found_after_chapter = 2`).
 
@@ -167,16 +167,22 @@ Belohnung: 100 XP, Orientierung, Natur, 20 Batzen.
 
 | # | Was tun | Wo |
 |---|---|---|
-| 1 | Mit dem Kompass Richtung **222°** bis zum Fuchsbau gehen | Fuchsenwald, Fuchsbau |
+| 1 | Mit dem Kompass Richtung **222°** bis zum Fuchsbau gehen – **ohne Zielmarkierung**, der Kompass zeigt die Peilung | Fuchsenwald, Fuchsbau |
 | 2 | Das zweite Wegzeichen anschauen | Wegzeichen 2 |
 
 Belohnung: 100 XP, Orientierung, 20 Batzen.
+
+**Kompass-Rätsel (3.2 und 3.3):** Das Ziel hat weder «▼» noch einen Kreis auf der Karte. Stattdessen zeigt das
+Kompassband oben eine orange Marke bei der Peilung (bzw. einen Pfeil am Rand, in welche Richtung man sich drehen
+muss). Wer nach **180 Sekunden** noch unterwegs ist, bekommt die Markierung doch – mit dem Tipp «Das Ziel ist jetzt
+markiert». Werte in der Quest-Datei: `marker_delay_seconds` (Wartezeit) und `compass_bearing` (Peilung) beim
+ersten Ziel.
 
 #### 3.3 Das dritte Zeichen (`main_3_3`)
 
 | # | Was tun | Wo |
 |---|---|---|
-| 1 | Richtung **47°** (Nordosten) zum Wanderweg in die Berge | Wanderweg Nord |
+| 1 | Richtung **47°** (Nordosten) zum Wanderweg in die Berge – ohne Zielmarkierung, Kompass-Peilung | Wanderweg Nord |
 | 2 | Das dritte Wegzeichen anschauen | Wegzeichen 3 |
 | 3 | Der Eule von den drei Zeichen erzählen | Eule |
 
@@ -224,6 +230,6 @@ Nichts davon blockiert das Durchspielen. Es sind Unterschiede zum Konzept
 | 5 | Feuer anzünden | Minispiel (Steine legen, Wasser bereitstellen) | einfache Interaktion | Feuer-Sicherheit ist nur im Auftragstext erwähnt. |
 | 6 | Abzeichen pro Kapitel | Abzeichen «Das Lagerbuch» nach Kapitel 1 | nur «Kapitel 3» vorhanden | Abzeichen `kapitel_1` (`stat = story_chapter`, Schwelle 1) in `data/badges/` ergänzen. |
 | 7 | Erste eigene Baute | Sitzbank als erste Aufgabe von Kapitel 2 | Sitzbank ist Nebenaufgabe, erste Baute ist die Feuerstelle (2.3) | Passt so; Konzept-Zeitplan nachführen. |
-| 8 | Kompass-Rätsel | Richtung mit dem Kompass finden | Die Karte markiert das Ziel jeder «Geh zu …»-Aufgabe, also auch Wegzeichen 2 und 3 | Rätsel ist dadurch leicht. Falls gewünscht: Markierung für diese zwei Aufgaben ausblenden. |
+| 8 | Kompass-Rätsel | Richtung mit dem Kompass finden | ✅ erledigt (Block «Welt füllen»): keine Zielmarkierung bei Wegzeichen 2 und 3, Peilungsmarke auf dem Kompass, Markierung erst nach 180 s als Hilfe | – |
 | 9 | Story-Instanz mit Freunden | Freunde ins verwilderte Heim einladen | jede Person hat ihre eigene Instanz | Im Code als «später» vermerkt (`story_instances.gd`). |
 | 10 | Tests Kapitel 2–3 | – | Test prüft nur die Verkettung und die Orte, nicht das Durchspielen | Durchspiel-Test wie für Kapitel 1 ergänzen. |
