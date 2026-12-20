@@ -1,0 +1,332 @@
+nr;auftrag;datei;vorlage;inhalt
+1;Stil und Moodboard (zuerst);documentation/grafik/bilder/stil/stilbild_style.png;Z0;Stilbild Pfadiheim – Stilreferenz für alles
+2;Stil und Moodboard (zuerst);documentation/grafik/bilder/stil/moodboard_01_licht.jpg;Foto;Eigenes Foto: Voralpen-Tal am Nachmittag
+3;Stil und Moodboard (zuerst);documentation/grafik/bilder/stil/moodboard_02_holzhaus.jpg;Foto;Eigenes Foto: altes Holzhaus
+4;Stil und Moodboard (zuerst);documentation/grafik/bilder/stil/moodboard_03_wald.jpg;Foto;Eigenes Foto: Mischwald mit Farn
+5;Stil und Moodboard (zuerst);documentation/grafik/bilder/stil/moodboard_04_lager.jpg;Foto;Eigenes Foto: Pfadilager ohne Personen und Logos
+6;Auftrag 1 – Stil-Test;documentation/grafik/bilder/stiltest/tree_pine_concept.png;T;Weisstanne
+7;Auftrag 1 – Stil-Test;documentation/grafik/bilder/stiltest/tree_birch_concept.png;T;Birke
+8;Auftrag 1 – Stil-Test;documentation/grafik/bilder/stiltest/grass_tuft_concept.png;T;Grasbüschel
+9;Auftrag 1 – Stil-Test;documentation/grafik/bilder/stiltest/fern_concept.png;T;Farn
+10;Auftrag 1 – Stil-Test;documentation/grafik/bilder/stiltest/rock_small_concept.png;T;Feldstein mit Moos
+11;Auftrag 1 – Stil-Test;documentation/grafik/bilder/stiltest/kit_holz_style.png;S;Stilblatt Holzbausatz
+12;Auftrag 1 – Stil-Test;documentation/grafik/bilder/stiltest/kit_holz_planks_texture.png;X;Verwitterte Holzbretter
+13;Auftrag 1 – Stil-Test;documentation/grafik/bilder/stiltest/feuerstelle_concept.png;T;Feuerstelle
+14;Auftrag 1 – Stil-Test;documentation/grafik/bilder/stiltest/sitzbank_concept.png;T;Sitzbank aus Rundholz
+15;Auftrag 1 – Stil-Test;documentation/grafik/bilder/stiltest/char_scout_teen_concept.png;M;Pfadi im Pfadihemd (Stil-Test-Figur)
+16;Auftrag 1 – Stil-Test;documentation/grafik/bilder/stiltest/char_scout_teen_faces.png;Gesicht;Gesichtsblatt der Stil-Test-Figur
+17;Auftrag 3 – Vegetation;documentation/grafik/bilder/vegetation/tree_pine_tall_concept.png;T;Hohe alte Fichte
+18;Auftrag 3 – Vegetation;documentation/grafik/bilder/vegetation/tree_leaf_concept.png;T;Buche
+19;Auftrag 3 – Vegetation;documentation/grafik/bilder/vegetation/tree_beech_old_concept.png;T;Uralte Buche mit Kerbe (Quest)
+20;Auftrag 3 – Vegetation;documentation/grafik/bilder/vegetation/tree_maple_concept.png;T;Bergahorn
+21;Auftrag 3 – Vegetation;documentation/grafik/bilder/vegetation/tree_larch_concept.png;T;Lärche
+22;Auftrag 3 – Vegetation;documentation/grafik/bilder/vegetation/tree_dead_concept.png;T;Abgestorbene Tanne
+23;Auftrag 3 – Vegetation;documentation/grafik/bilder/vegetation/log_fallen_concept.png;T;Umgestürzter Baum
+24;Auftrag 3 – Vegetation;documentation/grafik/bilder/vegetation/tree_stump_concept.png;T;Drei Baumstrünke
+25;Auftrag 3 – Vegetation;documentation/grafik/bilder/vegetation/bush_hazel_concept.png;T;Haselstrauch
+26;Auftrag 3 – Vegetation;documentation/grafik/bilder/vegetation/bush_round_concept.png;T;Runder Busch
+27;Auftrag 3 – Vegetation;documentation/grafik/bilder/vegetation/bush_blackberry_concept.png;T;Brombeeren dicht / zurückgeschnitten
+28;Auftrag 3 – Vegetation;documentation/grafik/bilder/vegetation/grass_tuft_dry_concept.png;T;Trockenes Gras
+29;Auftrag 3 – Vegetation;documentation/grafik/bilder/vegetation/flowers_meadow_concept.png;T;Wiesenblumen
+30;Auftrag 3 – Vegetation;documentation/grafik/bilder/vegetation/flowers_alpine_concept.png;T;Enzian und Alpenrosen
+31;Auftrag 3 – Vegetation;documentation/grafik/bilder/vegetation/reeds_concept.png;T;Schilf
+32;Auftrag 3 – Vegetation;documentation/grafik/bilder/vegetation/water_lily_concept.png;T;Seerosen
+33;Auftrag 3 – Vegetation;documentation/grafik/bilder/vegetation/moss_patch_concept.png;T;Moospolster
+34;Auftrag 3 – Vegetation;documentation/grafik/bilder/vegetation/mushroom_cluster_concept.png;T;Deko-Pilze
+35;Auftrag 3 – Vegetation;documentation/grafik/bilder/vegetation/sapling_concept.png;T;Setzling mit Pfahl
+36;Auftrag 3 – Vegetation;documentation/grafik/bilder/vegetation/neophyte_balsam_concept.png;T;Drüsiges Springkraut
+37;Auftrag 3 – Vegetation;documentation/grafik/bilder/vegetation/rock_large_concept.png;T;Findling
+38;Auftrag 3 – Vegetation;documentation/grafik/bilder/vegetation/rock_cliff_kit_style.png;S;Felswand-Teile
+39;Auftrag 3 – Vegetation;documentation/grafik/bilder/vegetation/stream_stones_concept.png;T;Bach- und Trittsteine
+40;Auftrag 3 – Vegetation;documentation/grafik/bilder/vegetation/bark_fir_texture.png;X;Tannenrinde
+41;Auftrag 3 – Vegetation;documentation/grafik/bilder/vegetation/bark_birch_texture.png;X;Birkenrinde
+42;Auftrag 3 – Vegetation;documentation/grafik/bilder/vegetation/bark_beech_texture.png;X;Buchenrinde
+43;Auftrag 3 – Vegetation;documentation/grafik/bilder/vegetation/leaves_cards_2d.png;Z;Blattbüschel für Laubkarten
+44;Auftrag 4 – Sammelstellen;documentation/grafik/bilder/sammeln/gather_totholz_concept.png;T;Totholz voll / abgesammelt
+45;Auftrag 4 – Sammelstellen;documentation/grafik/bilder/sammeln/gather_steinhaufen_concept.png;T;Steinhaufen voll / abgesammelt
+46;Auftrag 4 – Sammelstellen;documentation/grafik/bilder/sammeln/gather_beerenstrauch_concept.png;T;Beerenstrauch voll / leer
+47;Auftrag 4 – Sammelstellen;documentation/grafik/bilder/sammeln/gather_brennnesseln_concept.png;T;Brennnesseln voll / geschnitten
+48;Auftrag 4 – Sammelstellen;documentation/grafik/bilder/sammeln/gather_mushrooms_concept.png;T;Speisepilze voll / leer
+49;Auftrag 4 – Sammelstellen;documentation/grafik/bilder/sammeln/gather_herbs_concept.png;T;Kräuter voll / geschnitten
+50;Auftrag 5 – Bausätze;documentation/grafik/bilder/bausatz/kit_holz_details_style.png;S;Ergänzung Holzbausatz: Tür, Geländer, Leiter, Blumenkiste
+51;Auftrag 5 – Bausätze;documentation/grafik/bilder/bausatz/kit_holz_planks_fresh_texture.png;X;Helle neue Bretter
+52;Auftrag 5 – Bausätze;documentation/grafik/bilder/bausatz/kit_holz_planks_dark_texture.png;X;Dunkle sonnenverbrannte Bretter
+53;Auftrag 5 – Bausätze;documentation/grafik/bilder/bausatz/kit_holz_shingles_texture.png;X;Holzschindeln
+54;Auftrag 5 – Bausätze;documentation/grafik/bilder/bausatz/kit_stein_style.png;S;Stilblatt Steinbausatz
+55;Auftrag 5 – Bausätze;documentation/grafik/bilder/bausatz/kit_stein_rubble_texture.png;X;Bruchsteinmauer
+56;Auftrag 5 – Bausätze;documentation/grafik/bilder/bausatz/kit_pionier_style.png;S;Stilblatt Pionierbau
+57;Auftrag 5 – Bausätze;documentation/grafik/bilder/bausatz/kit_pionier_rope_texture.png;X;Hanfseil
+58;Auftrag 5 – Bausätze;documentation/grafik/bilder/bausatz/kit_pionier_canvas_texture.png;X;Zeltblache
+59;Auftrag 5 – Bausätze;documentation/grafik/bilder/bausatz/kit_zaun_style.png;S;Stilblatt Weidezaun
+60;Auftrag 6 – Baubare Gebäude und Lagerbauten;documentation/grafik/bilder/bauten/workbench_concept.png;T;workbench
+61;Auftrag 6 – Baubare Gebäude und Lagerbauten;documentation/grafik/bilder/bauten/sewing_table_concept.png;T;sewing table
+62;Auftrag 6 – Baubare Gebäude und Lagerbauten;documentation/grafik/bilder/bauten/tent_2p_concept.png;T;tent 2p
+63;Auftrag 6 – Baubare Gebäude und Lagerbauten;documentation/grafik/bilder/bauten/tent_group_concept.png;T;tent group
+64;Auftrag 6 – Baubare Gebäude und Lagerbauten;documentation/grafik/bilder/bauten/shelter_concept.png;T;shelter
+65;Auftrag 6 – Baubare Gebäude und Lagerbauten;documentation/grafik/bilder/bauten/forest_hut_concept.png;T;forest hut
+66;Auftrag 6 – Baubare Gebäude und Lagerbauten;documentation/grafik/bilder/bauten/treehouse_concept.png;T;treehouse
+67;Auftrag 6 – Baubare Gebäude und Lagerbauten;documentation/grafik/bilder/bauten/lookout_tower_concept.png;T;lookout tower
+68;Auftrag 6 – Baubare Gebäude und Lagerbauten;documentation/grafik/bilder/bauten/camp_gate_concept.png;T;camp gate
+69;Auftrag 6 – Baubare Gebäude und Lagerbauten;documentation/grafik/bilder/bauten/camp_kitchen_concept.png;T;camp kitchen
+70;Auftrag 6 – Baubare Gebäude und Lagerbauten;documentation/grafik/bilder/bauten/flagpole_concept.png;T;flagpole
+71;Auftrag 6 – Baubare Gebäude und Lagerbauten;documentation/grafik/bilder/bauten/pennant_line_concept.png;T;pennant line
+72;Auftrag 6 – Baubare Gebäude und Lagerbauten;documentation/grafik/bilder/bauten/chest_personal_concept.png;T;chest personal
+73;Auftrag 6 – Baubare Gebäude und Lagerbauten;documentation/grafik/bilder/bauten/storage_rack_concept.png;T;storage rack
+74;Auftrag 6 – Baubare Gebäude und Lagerbauten;documentation/grafik/bilder/bauten/picnic_table_concept.png;T;picnic table
+75;Auftrag 6 – Baubare Gebäude und Lagerbauten;documentation/grafik/bilder/bauten/woodpile_concept.png;T;woodpile
+76;Auftrag 6 – Baubare Gebäude und Lagerbauten;documentation/grafik/bilder/bauten/suspension_bridge_concept.png;T;suspension bridge
+77;Auftrag 7 – Orte und Landmarken;documentation/grafik/bilder/orte/scout_hut_falkennest_concept.png;T;Pfadiheim verwildert / renoviert
+78;Auftrag 7 – Orte und Landmarken;documentation/grafik/bilder/orte/scout_hut_falkennest_scene.png;Z0;Pfadiheim im Umfeld (= Stilbild, falls passend)
+79;Auftrag 7 – Orte und Landmarken;documentation/grafik/bilder/orte/scout_hut_interior_concept.png;T;Innenraum Pfadiheim
+80;Auftrag 7 – Orte und Landmarken;documentation/grafik/bilder/orte/lindwil_square_scene.png;Z0;Dorfplatz Lindwil mit Brunnen, Bäckerei, Beiz
+81;Auftrag 7 – Orte und Landmarken;documentation/grafik/bilder/orte/alp_sonnenegg_scene.png;Z0;Alp Sonnenegg mit Hof, Stall, Kühen
+82;Auftrag 7 – Orte und Landmarken;documentation/grafik/bilder/orte/spiegelsee_scene.png;Z0;See mit Steg, Bootsverleih, Badeplatz
+83;Auftrag 7 – Orte und Landmarken;documentation/grafik/bilder/orte/gorge_scene.png;Z0;Schlucht mit zerstörter Hängebrücke
+84;Auftrag 7 – Orte und Landmarken;documentation/grafik/bilder/orte/lw_bakery_concept.png;T;lw bakery
+85;Auftrag 7 – Orte und Landmarken;documentation/grafik/bilder/orte/lw_shop_concept.png;T;lw shop
+86;Auftrag 7 – Orte und Landmarken;documentation/grafik/bilder/orte/lw_town_hall_concept.png;T;lw town hall
+87;Auftrag 7 – Orte und Landmarken;documentation/grafik/bilder/orte/lw_inn_concept.png;T;lw inn
+88;Auftrag 7 – Orte und Landmarken;documentation/grafik/bilder/orte/lw_care_home_concept.png;T;lw care home
+89;Auftrag 7 – Orte und Landmarken;documentation/grafik/bilder/orte/lw_house_aunt_concept.png;T;lw house aunt
+90;Auftrag 7 – Orte und Landmarken;documentation/grafik/bilder/orte/lw_house_imhof_concept.png;T;lw house imhof
+91;Auftrag 7 – Orte und Landmarken;documentation/grafik/bilder/orte/lw_house_a_concept.png;T;lw house a
+92;Auftrag 7 – Orte und Landmarken;documentation/grafik/bilder/orte/lw_house_b_concept.png;T;lw house b
+93;Auftrag 7 – Orte und Landmarken;documentation/grafik/bilder/orte/lw_house_c_concept.png;T;lw house c
+94;Auftrag 7 – Orte und Landmarken;documentation/grafik/bilder/orte/lw_fountain_concept.png;T;lw fountain
+95;Auftrag 7 – Orte und Landmarken;documentation/grafik/bilder/orte/lw_market_stall_concept.png;T;lw market stall
+96;Auftrag 7 – Orte und Landmarken;documentation/grafik/bilder/orte/lw_hotel_gubler_concept.png;T;lw hotel gubler
+97;Auftrag 7 – Orte und Landmarken;documentation/grafik/bilder/orte/station_building_concept.png;T;station building
+98;Auftrag 7 – Orte und Landmarken;documentation/grafik/bilder/orte/rail_track_kit_style.png;S;Gleisteile
+99;Auftrag 7 – Orte und Landmarken;documentation/grafik/bilder/orte/train_regional_concept.png;T;train regional
+100;Auftrag 7 – Orte und Landmarken;documentation/grafik/bilder/orte/hunting_stand_concept.png;T;hunting stand
+101;Auftrag 7 – Orte und Landmarken;documentation/grafik/bilder/orte/fox_den_concept.png;T;fox den
+102;Auftrag 7 – Orte und Landmarken;documentation/grafik/bilder/orte/cairn_concept.png;T;cairn
+103;Auftrag 7 – Orte und Landmarken;documentation/grafik/bilder/orte/trail_sign_concept.png;T;trail sign
+104;Auftrag 7 – Orte und Landmarken;documentation/grafik/bilder/orte/wayside_cross_concept.png;T;wayside cross
+105;Auftrag 7 – Orte und Landmarken;documentation/grafik/bilder/orte/viewpoint_adlerkanzel_concept.png;T;viewpoint adlerkanzel
+106;Auftrag 7 – Orte und Landmarken;documentation/grafik/bilder/orte/footbridge_stream_concept.png;T;footbridge stream
+107;Auftrag 7 – Orte und Landmarken;documentation/grafik/bilder/orte/alp_farmhouse_concept.png;T;alp farmhouse
+108;Auftrag 7 – Orte und Landmarken;documentation/grafik/bilder/orte/alp_barn_concept.png;T;alp barn
+109;Auftrag 7 – Orte und Landmarken;documentation/grafik/bilder/orte/alp_dairy_concept.png;T;alp dairy
+110;Auftrag 7 – Orte und Landmarken;documentation/grafik/bilder/orte/alp_farm_shop_concept.png;T;alp farm shop
+111;Auftrag 7 – Orte und Landmarken;documentation/grafik/bilder/orte/alp_trough_concept.png;T;alp trough
+112;Auftrag 7 – Orte und Landmarken;documentation/grafik/bilder/orte/lake_jetty_concept.png;T;lake jetty
+113;Auftrag 7 – Orte und Landmarken;documentation/grafik/bilder/orte/boat_rental_concept.png;T;boat rental
+114;Auftrag 7 – Orte und Landmarken;documentation/grafik/bilder/orte/swim_area_concept.png;T;swim area
+115;Auftrag 7 – Orte und Landmarken;documentation/grafik/bilder/orte/volleyball_court_concept.png;T;volleyball court
+116;Auftrag 7 – Orte und Landmarken;documentation/grafik/bilder/orte/gorge_walls_concept.png;T;gorge walls
+117;Auftrag 7 – Orte und Landmarken;documentation/grafik/bilder/orte/bridge_ruins_concept.png;T;bridge ruins
+118;Auftrag 7 – Orte und Landmarken;documentation/grafik/bilder/orte/mountains_distant_2d.png;Z;Bergpanorama Grauhorn, Falkenstock
+119;Auftrag 8 – Requisiten;documentation/grafik/bilder/requisiten/lantern_concept.png;I;lantern
+120;Auftrag 8 – Requisiten;documentation/grafik/bilder/requisiten/torch_wall_concept.png;I;torch wall
+121;Auftrag 8 – Requisiten;documentation/grafik/bilder/requisiten/mailbox_concept.png;I;mailbox
+122;Auftrag 8 – Requisiten;documentation/grafik/bilder/requisiten/crate_concept.png;I;crate
+123;Auftrag 8 – Requisiten;documentation/grafik/bilder/requisiten/barrel_concept.png;I;barrel
+124;Auftrag 8 – Requisiten;documentation/grafik/bilder/requisiten/bucket_concept.png;I;bucket
+125;Auftrag 8 – Requisiten;documentation/grafik/bilder/requisiten/sack_concept.png;I;sack
+126;Auftrag 8 – Requisiten;documentation/grafik/bilder/requisiten/milk_can_concept.png;I;milk can
+127;Auftrag 8 – Requisiten;documentation/grafik/bilder/requisiten/hay_bale_concept.png;I;hay bale
+128;Auftrag 8 – Requisiten;documentation/grafik/bilder/requisiten/wheelbarrow_concept.png;I;wheelbarrow
+129;Auftrag 8 – Requisiten;documentation/grafik/bilder/requisiten/pitchfork_concept.png;I;pitchfork
+130;Auftrag 8 – Requisiten;documentation/grafik/bilder/requisiten/rake_concept.png;I;rake
+131;Auftrag 8 – Requisiten;documentation/grafik/bilder/requisiten/broom_concept.png;I;broom
+132;Auftrag 8 – Requisiten;documentation/grafik/bilder/requisiten/sawhorse_concept.png;I;sawhorse
+133;Auftrag 8 – Requisiten;documentation/grafik/bilder/requisiten/archery_target_concept.png;I;archery target
+134;Auftrag 8 – Requisiten;documentation/grafik/bilder/requisiten/orienteering_post_concept.png;I;orienteering post
+135;Auftrag 8 – Requisiten;documentation/grafik/bilder/requisiten/football_goal_concept.png;I;football goal
+136;Auftrag 8 – Requisiten;documentation/grafik/bilder/requisiten/treasure_chest_concept.png;I;treasure chest
+137;Auftrag 8 – Requisiten;documentation/grafik/bilder/requisiten/trash_items_concept.png;I;trash items
+138;Auftrag 8 – Requisiten;documentation/grafik/bilder/requisiten/armchair_concept.png;I;armchair
+139;Auftrag 8 – Requisiten;documentation/grafik/bilder/requisiten/paddle_concept.png;I;paddle
+140;Auftrag 8 – Requisiten;documentation/grafik/bilder/requisiten/info_sign_concept.png;T;info sign
+141;Auftrag 8 – Requisiten;documentation/grafik/bilder/requisiten/bulletin_board_concept.png;T;bulletin board
+142;Auftrag 8 – Requisiten;documentation/grafik/bilder/requisiten/cowbell_rack_concept.png;T;cowbell rack
+143;Auftrag 8 – Requisiten;documentation/grafik/bilder/requisiten/sawmill_concept.png;T;sawmill
+144;Auftrag 8 – Requisiten;documentation/grafik/bilder/requisiten/oven_bakery_concept.png;T;oven bakery
+145;Auftrag 8 – Requisiten;documentation/grafik/bilder/requisiten/climbing_wall_concept.png;T;climbing wall
+146;Auftrag 8 – Requisiten;documentation/grafik/bilder/requisiten/trash_bins_concept.png;T;trash bins
+147;Auftrag 8 – Requisiten;documentation/grafik/bilder/requisiten/canoe_concept.png;T;canoe
+148;Auftrag 8 – Requisiten;documentation/grafik/bilder/requisiten/rowboat_concept.png;T;rowboat
+149;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/holz_icon.png;I;holz
+150;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/bretter_icon.png;I;bretter
+151;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/stein_icon.png;I;stein
+152;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/fasern_icon.png;I;fasern
+153;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/seil_icon.png;I;seil
+154;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/stoff_icon.png;I;stoff
+155;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/naegel_icon.png;I;naegel
+156;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/farbe_icon.png;I;farbe
+157;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/beeren_icon.png;I;beeren
+158;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/mehl_icon.png;I;mehl
+159;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/milch_icon.png;I;milch
+160;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/gemuese_icon.png;I;gemuese
+161;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/kraeuter_icon.png;I;kraeuter
+162;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/pilze_icon.png;I;pilze
+163;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/kekse_icon.png;I;kekse
+164;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/zopf_icon.png;I;zopf
+165;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/fish_trout_icon.png;I;fish trout
+166;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/fish_perch_icon.png;I;fish perch
+167;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/fish_pike_icon.png;I;fish pike
+168;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/fish_whitefish_icon.png;I;fish whitefish
+169;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/fish_char_icon.png;I;fish char
+170;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/wanderstock_icon.png;I;wanderstock
+171;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/zeltpflock_icon.png;I;zeltpflock
+172;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/hebel_ast_icon.png;I;hebel ast
+173;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/gartenschere_icon.png;I;gartenschere
+174;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/hammer_icon.png;I;hammer
+175;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/saege_icon.png;I;saege
+176;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/kompass_icon.png;I;kompass
+177;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/karte_icon.png;I;karte
+178;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/lagerbuch_icon.png;I;lagerbuch
+179;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/taschenlampe_icon.png;I;taschenlampe
+180;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/taschenmesser_icon.png;I;taschenmesser
+181;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/angelrute_icon.png;I;angelrute
+182;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/bogen_icon.png;I;bogen
+183;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/pfeil_icon.png;I;pfeil
+184;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/kamera_icon.png;I;kamera
+185;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/kochtopf_icon.png;I;kochtopf
+186;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/kochloeffel_icon.png;I;kochloeffel
+187;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/trinkflasche_icon.png;I;trinkflasche
+188;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/schlafsack_icon.png;I;schlafsack
+189;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/fackel_icon.png;I;fackel
+190;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/laterne_hand_icon.png;I;laterne hand
+191;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/gitarre_icon.png;I;gitarre
+192;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/mundharmonika_icon.png;I;mundharmonika
+193;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/halstuch_icon.png;I;halstuch
+194;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/wimpel_icon.png;I;wimpel
+195;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/postkarte_icon.png;I;postkarte
+196;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/dankeskarte_icon.png;I;dankeskarte
+197;Auftrag 9 – Gegenstände (Icon + Modellvorlage);documentation/grafik/bilder/gegenstaende/abzeichen_icon.png;I;abzeichen
+198;Auftrag 10 – Figuren: Körper, Gesichter, Frisuren;documentation/grafik/bilder/figuren/char_base_teen_a_concept.png;M;Teen-Körper schmal
+199;Auftrag 10 – Figuren: Körper, Gesichter, Frisuren;documentation/grafik/bilder/figuren/char_base_teen_b_concept.png;M;Teen-Körper kräftiger
+200;Auftrag 10 – Figuren: Körper, Gesichter, Frisuren;documentation/grafik/bilder/figuren/char_base_adult_concept.png;M;Erwachsenen-Körper
+201;Auftrag 10 – Figuren: Körper, Gesichter, Frisuren;documentation/grafik/bilder/figuren/char_base_child_concept.png;M;Kinder-Körper 1,25 m
+202;Auftrag 10 – Figuren: Körper, Gesichter, Frisuren;documentation/grafik/bilder/figuren/char_faces_concept.png;Gesicht;Sechs Teen-Gesichter
+203;Auftrag 10 – Figuren: Körper, Gesichter, Frisuren;documentation/grafik/bilder/figuren/char_hair_concept.png;T;Zehn Frisuren
+204;Auftrag 10 – Figuren: Kleidung;documentation/grafik/bilder/figuren/kleidung/pfadihemd_kurz_concept.png;T;pfadihemd kurz
+205;Auftrag 10 – Figuren: Kleidung;documentation/grafik/bilder/figuren/kleidung/pfadihemd_lang_concept.png;T;pfadihemd lang
+206;Auftrag 10 – Figuren: Kleidung;documentation/grafik/bilder/figuren/kleidung/tshirt_concept.png;T;tshirt
+207;Auftrag 10 – Figuren: Kleidung;documentation/grafik/bilder/figuren/kleidung/tshirt_lager_concept.png;T;tshirt lager
+208;Auftrag 10 – Figuren: Kleidung;documentation/grafik/bilder/figuren/kleidung/pulli_strick_concept.png;T;pulli strick
+209;Auftrag 10 – Figuren: Kleidung;documentation/grafik/bilder/figuren/kleidung/faserpelz_concept.png;T;faserpelz
+210;Auftrag 10 – Figuren: Kleidung;documentation/grafik/bilder/figuren/kleidung/regenjacke_concept.png;T;regenjacke
+211;Auftrag 10 – Figuren: Kleidung;documentation/grafik/bilder/figuren/kleidung/windjacke_concept.png;T;windjacke
+212;Auftrag 10 – Figuren: Kleidung;documentation/grafik/bilder/figuren/kleidung/baeckerschuerze_concept.png;T;baeckerschuerze
+213;Auftrag 10 – Figuren: Kleidung;documentation/grafik/bilder/figuren/kleidung/gilet_concept.png;T;gilet
+214;Auftrag 10 – Figuren: Kleidung;documentation/grafik/bilder/figuren/kleidung/wanderhose_lang_concept.png;T;wanderhose lang
+215;Auftrag 10 – Figuren: Kleidung;documentation/grafik/bilder/figuren/kleidung/wanderhose_kurz_concept.png;T;wanderhose kurz
+216;Auftrag 10 – Figuren: Kleidung;documentation/grafik/bilder/figuren/kleidung/jeans_concept.png;T;jeans
+217;Auftrag 10 – Figuren: Kleidung;documentation/grafik/bilder/figuren/kleidung/trainerhose_concept.png;T;trainerhose
+218;Auftrag 10 – Figuren: Kleidung;documentation/grafik/bilder/figuren/kleidung/wanderrock_concept.png;T;wanderrock
+219;Auftrag 10 – Figuren: Kleidung;documentation/grafik/bilder/figuren/kleidung/latzhose_concept.png;T;latzhose
+220;Auftrag 10 – Figuren: Kleidung;documentation/grafik/bilder/figuren/kleidung/wanderschuhe_concept.png;T;wanderschuhe
+221;Auftrag 10 – Figuren: Kleidung;documentation/grafik/bilder/figuren/kleidung/turnschuhe_concept.png;T;turnschuhe
+222;Auftrag 10 – Figuren: Kleidung;documentation/grafik/bilder/figuren/kleidung/gummistiefel_concept.png;T;gummistiefel
+223;Auftrag 10 – Figuren: Kleidung;documentation/grafik/bilder/figuren/kleidung/sandalen_concept.png;T;sandalen
+224;Auftrag 10 – Figuren: Kleidung;documentation/grafik/bilder/figuren/kleidung/cap_concept.png;T;cap
+225;Auftrag 10 – Figuren: Kleidung;documentation/grafik/bilder/figuren/kleidung/sonnenhut_concept.png;T;sonnenhut
+226;Auftrag 10 – Figuren: Kleidung;documentation/grafik/bilder/figuren/kleidung/wollmuetze_concept.png;T;wollmuetze
+227;Auftrag 10 – Figuren: Kleidung;documentation/grafik/bilder/figuren/kleidung/stirnband_concept.png;T;stirnband
+228;Auftrag 10 – Figuren: Kleidung;documentation/grafik/bilder/figuren/kleidung/pfadihut_breit_concept.png;T;pfadihut breit
+229;Auftrag 10 – Figuren: Kleidung;documentation/grafik/bilder/figuren/kleidung/regenhut_concept.png;T;regenhut
+230;Auftrag 10 – Figuren: Kleidung;documentation/grafik/bilder/figuren/kleidung/rucksack_klein_concept.png;T;rucksack klein
+231;Auftrag 10 – Figuren: Kleidung;documentation/grafik/bilder/figuren/kleidung/rucksack_mittel_concept.png;T;rucksack mittel
+232;Auftrag 10 – Figuren: Kleidung;documentation/grafik/bilder/figuren/kleidung/rucksack_gross_concept.png;T;rucksack gross
+233;Auftrag 10 – Figuren: Kleidung;documentation/grafik/bilder/figuren/kleidung/krawatte_concept.png;T;krawatte
+234;Auftrag 10 – Figuren: Kleidung;documentation/grafik/bilder/figuren/kleidung/brille_concept.png;T;brille
+235;Auftrag 10 – Figuren: Kleidung;documentation/grafik/bilder/figuren/kleidung/sonnenbrille_concept.png;T;sonnenbrille
+236;Auftrag 10 – Figuren: Kleidung;documentation/grafik/bilder/figuren/kleidung/uhr_concept.png;T;uhr
+237;Auftrag 10 – Figuren: Kleidung;documentation/grafik/bilder/figuren/kleidung/armband_geflochten_concept.png;T;armband geflochten
+238;Auftrag 10 – Figuren: Kleidung;documentation/grafik/bilder/figuren/kleidung/fernglas_concept.png;T;fernglas
+239;Auftrag 10 – Figuren: NPCs;documentation/grafik/bilder/figuren/npc/npc_eule_concept.png;M;Eule
+240;Auftrag 10 – Figuren: NPCs;documentation/grafik/bilder/figuren/npc/npc_eule_faces.png;Gesicht;Gesichtsblatt Eule
+241;Auftrag 10 – Figuren: NPCs;documentation/grafik/bilder/figuren/npc/npc_great_aunt_concept.png;M;Great Aunt
+242;Auftrag 10 – Figuren: NPCs;documentation/grafik/bilder/figuren/npc/npc_great_aunt_faces.png;Gesicht;Gesichtsblatt Great Aunt
+243;Auftrag 10 – Figuren: NPCs;documentation/grafik/bilder/figuren/npc/npc_imhof_concept.png;M;Imhof
+244;Auftrag 10 – Figuren: NPCs;documentation/grafik/bilder/figuren/npc/npc_imhof_faces.png;Gesicht;Gesichtsblatt Imhof
+245;Auftrag 10 – Figuren: NPCs;documentation/grafik/bilder/figuren/npc/npc_gisler_concept.png;M;Gisler
+246;Auftrag 10 – Figuren: NPCs;documentation/grafik/bilder/figuren/npc/npc_gisler_faces.png;Gesicht;Gesichtsblatt Gisler
+247;Auftrag 10 – Figuren: NPCs;documentation/grafik/bilder/figuren/npc/npc_rueegg_concept.png;M;Rueegg
+248;Auftrag 10 – Figuren: NPCs;documentation/grafik/bilder/figuren/npc/npc_rueegg_faces.png;Gesicht;Gesichtsblatt Rueegg
+249;Auftrag 10 – Figuren: NPCs;documentation/grafik/bilder/figuren/npc/npc_zbinden_father_concept.png;M;Zbinden Father
+250;Auftrag 10 – Figuren: NPCs;documentation/grafik/bilder/figuren/npc/npc_zbinden_father_faces.png;Gesicht;Gesichtsblatt Zbinden Father
+251;Auftrag 10 – Figuren: NPCs;documentation/grafik/bilder/figuren/npc/npc_zbinden_mother_concept.png;M;Zbinden Mother
+252;Auftrag 10 – Figuren: NPCs;documentation/grafik/bilder/figuren/npc/npc_zbinden_mother_faces.png;Gesicht;Gesichtsblatt Zbinden Mother
+253;Auftrag 10 – Figuren: NPCs;documentation/grafik/bilder/figuren/npc/npc_zbinden_kid_concept.png;M;Zbinden Kid
+254;Auftrag 10 – Figuren: NPCs;documentation/grafik/bilder/figuren/npc/npc_zbinden_kid_faces.png;Gesicht;Gesichtsblatt Zbinden Kid
+255;Auftrag 10 – Figuren: NPCs;documentation/grafik/bilder/figuren/npc/npc_gubler_concept.png;M;Gubler
+256;Auftrag 10 – Figuren: NPCs;documentation/grafik/bilder/figuren/npc/npc_gubler_faces.png;Gesicht;Gesichtsblatt Gubler
+257;Auftrag 10 – Figuren: NPCs;documentation/grafik/bilder/figuren/npc/npc_luca_concept.png;M;Luca
+258;Auftrag 10 – Figuren: NPCs;documentation/grafik/bilder/figuren/npc/npc_luca_faces.png;Gesicht;Gesichtsblatt Luca
+259;Auftrag 10 – Figuren: NPCs;documentation/grafik/bilder/figuren/npc/npc_ayla_concept.png;M;Ayla
+260;Auftrag 10 – Figuren: NPCs;documentation/grafik/bilder/figuren/npc/npc_ayla_faces.png;Gesicht;Gesichtsblatt Ayla
+261;Auftrag 10 – Figuren: NPCs;documentation/grafik/bilder/figuren/npc/npc_shopkeeper_concept.png;M;npc shopkeeper
+262;Auftrag 10 – Figuren: NPCs;documentation/grafik/bilder/figuren/npc/npc_station_master_concept.png;M;npc station master
+263;Auftrag 10 – Figuren: NPCs;documentation/grafik/bilder/figuren/npc/npc_innkeeper_concept.png;M;npc innkeeper
+264;Auftrag 10 – Figuren: NPCs;documentation/grafik/bilder/figuren/npc/npc_boat_renter_concept.png;M;npc boat renter
+265;Auftrag 10 – Figuren: NPCs;documentation/grafik/bilder/figuren/npc/npc_carer_concept.png;M;npc carer
+266;Auftrag 10 – Figuren: NPCs;documentation/grafik/bilder/figuren/npc/npc_wolf_kids_concept.png;M;Sechs Wolfskinder in einer Reihe
+267;Auftrag 10 – Figuren: NPCs;documentation/grafik/bilder/figuren/npc/npc_beaver_kids_concept.png;M;Vier Biberkinder in einer Reihe
+268;Auftrag 12 – Tiere;documentation/grafik/bilder/tiere/animal_cow_concept.png;A;animal cow
+269;Auftrag 12 – Tiere;documentation/grafik/bilder/tiere/animal_goat_concept.png;A;animal goat
+270;Auftrag 12 – Tiere;documentation/grafik/bilder/tiere/animal_sheep_concept.png;A;animal sheep
+271;Auftrag 12 – Tiere;documentation/grafik/bilder/tiere/animal_chicken_concept.png;A;animal chicken
+272;Auftrag 12 – Tiere;documentation/grafik/bilder/tiere/animal_deer_concept.png;A;animal deer
+273;Auftrag 12 – Tiere;documentation/grafik/bilder/tiere/animal_fox_concept.png;A;animal fox
+274;Auftrag 12 – Tiere;documentation/grafik/bilder/tiere/animal_dog_blaess_concept.png;A;animal dog blaess
+275;Auftrag 12 – Tiere;documentation/grafik/bilder/tiere/animal_duck_concept.png;A;animal duck
+276;Auftrag 12 – Tiere;documentation/grafik/bilder/tiere/animal_hedgehog_concept.png;A;animal hedgehog
+277;Auftrag 12 – Tiere;documentation/grafik/bilder/tiere/animal_squirrel_concept.png;A;animal squirrel
+278;Auftrag 12 – Tiere;documentation/grafik/bilder/tiere/animal_marmot_concept.png;A;animal marmot
+279;Auftrag 12 – Tiere;documentation/grafik/bilder/tiere/animal_bird_small_concept.png;A;animal bird small
+280;Auftrag 12 – Tiere;documentation/grafik/bilder/tiere/animal_eagle_concept.png;A;animal eagle
+281;Auftrag 13 – Effekte;documentation/grafik/bilder/effekte/fire_sprite.png;F;fire
+282;Auftrag 13 – Effekte;documentation/grafik/bilder/effekte/smoke_sprite.png;F;smoke
+283;Auftrag 13 – Effekte;documentation/grafik/bilder/effekte/spark_sprite.png;F;spark
+284;Auftrag 13 – Effekte;documentation/grafik/bilder/effekte/dust_sprite.png;F;dust
+285;Auftrag 13 – Effekte;documentation/grafik/bilder/effekte/splash_sprite.png;F;splash
+286;Auftrag 13 – Effekte;documentation/grafik/bilder/effekte/leaf_sprite.png;F;leaf
+287;Auftrag 13 – Effekte;documentation/grafik/bilder/effekte/rain_sprite.png;F;rain
+288;Auftrag 13 – Effekte;documentation/grafik/bilder/effekte/cloud_sprite.png;F;cloud
+289;Auftrag 13 – Effekte;documentation/grafik/bilder/effekte/tracks_2d.png;Z;Fuss- und Tierspuren
+290;Auftrag 14 – 2D-Grafik und Symbole;documentation/grafik/bilder/2d/skill_nature_icon.png;I;Fähigkeit Naturkenntnisse
+291;Auftrag 14 – 2D-Grafik und Symbole;documentation/grafik/bilder/2d/skill_orientation_icon.png;I;Fähigkeit Orientierung
+292;Auftrag 14 – 2D-Grafik und Symbole;documentation/grafik/bilder/2d/skill_craft_icon.png;I;Fähigkeit Handwerk
+293;Auftrag 14 – 2D-Grafik und Symbole;documentation/grafik/bilder/2d/skill_creativity_icon.png;I;Fähigkeit Kreativität
+294;Auftrag 14 – 2D-Grafik und Symbole;documentation/grafik/bilder/2d/skill_teamwork_icon.png;I;Fähigkeit Teamfähigkeit
+295;Auftrag 14 – 2D-Grafik und Symbole;documentation/grafik/bilder/2d/skill_cooking_icon.png;I;Fähigkeit Kochen
+296;Auftrag 14 – 2D-Grafik und Symbole;documentation/grafik/bilder/2d/skill_first_aid_icon.png;I;Fähigkeit Erste Hilfe
+297;Auftrag 14 – 2D-Grafik und Symbole;documentation/grafik/bilder/2d/skill_survival_icon.png;I;Fähigkeit Überleben in der Natur
+298;Auftrag 14 – 2D-Grafik und Symbole;documentation/grafik/bilder/2d/skill_organization_icon.png;I;Fähigkeit Organisation
+299;Auftrag 14 – 2D-Grafik und Symbole;documentation/grafik/bilder/2d/skill_building_icon.png;I;Fähigkeit Baukunst
+300;Auftrag 14 – 2D-Grafik und Symbole;documentation/grafik/bilder/2d/badges_01_2d.png;Z;Abzeichen-Raster 1 (16 Stück)
+301;Auftrag 14 – 2D-Grafik und Symbole;documentation/grafik/bilder/2d/badges_02_2d.png;Z;Abzeichen-Raster 2 (16 Stück)
+302;Auftrag 14 – 2D-Grafik und Symbole;documentation/grafik/bilder/2d/badges_03_2d.png;Z;Abzeichen-Raster 3 (16 Stück)
+303;Auftrag 14 – 2D-Grafik und Symbole;documentation/grafik/bilder/2d/badges_04_2d.png;Z;Abzeichen-Raster 4 (16 Stück)
+304;Auftrag 14 – 2D-Grafik und Symbole;documentation/grafik/bilder/2d/coin_batzen_icon.png;I;Batzen-Münze
+305;Auftrag 14 – 2D-Grafik und Symbole;documentation/grafik/bilder/2d/energy_icon.png;I;Energie
+306;Auftrag 14 – 2D-Grafik und Symbole;documentation/grafik/bilder/2d/weather_sun_icon.png;I;Wetter Sonne
+307;Auftrag 14 – 2D-Grafik und Symbole;documentation/grafik/bilder/2d/weather_cloudy_icon.png;I;Wetter bewölkt
+308;Auftrag 14 – 2D-Grafik und Symbole;documentation/grafik/bilder/2d/weather_rain_icon.png;I;Wetter Regen
+309;Auftrag 14 – 2D-Grafik und Symbole;documentation/grafik/bilder/2d/weather_thunderstorm_icon.png;I;Wetter Gewitter
+310;Auftrag 14 – 2D-Grafik und Symbole;documentation/grafik/bilder/2d/weather_fog_icon.png;I;Wetter Nebel
+311;Auftrag 14 – 2D-Grafik und Symbole;documentation/grafik/bilder/2d/daytime_morning_icon.png;I;Tageszeit Morgen
+312;Auftrag 14 – 2D-Grafik und Symbole;documentation/grafik/bilder/2d/daytime_noon_icon.png;I;Tageszeit Mittag
+313;Auftrag 14 – 2D-Grafik und Symbole;documentation/grafik/bilder/2d/daytime_evening_icon.png;I;Tageszeit Abend
+314;Auftrag 14 – 2D-Grafik und Symbole;documentation/grafik/bilder/2d/daytime_night_icon.png;I;Tageszeit Nacht
+315;Auftrag 14 – 2D-Grafik und Symbole;documentation/grafik/bilder/2d/map_markers_2d.png;Z;Kartenmarkierungen Form + Farbe
+316;Auftrag 14 – 2D-Grafik und Symbole;documentation/grafik/bilder/2d/emote_wave_icon.png;I;Emote Winken
+317;Auftrag 14 – 2D-Grafik und Symbole;documentation/grafik/bilder/2d/emote_thumbs_up_icon.png;I;Emote Daumen hoch
+318;Auftrag 14 – 2D-Grafik und Symbole;documentation/grafik/bilder/2d/emote_clap_icon.png;I;Emote Klatschen
+319;Auftrag 14 – 2D-Grafik und Symbole;documentation/grafik/bilder/2d/emote_scout_salute_icon.png;I;Emote Pfadigruss
+320;Auftrag 14 – 2D-Grafik und Symbole;documentation/grafik/bilder/2d/emote_dance_icon.png;I;Emote Tanzen
+321;Auftrag 14 – 2D-Grafik und Symbole;documentation/grafik/bilder/2d/emote_shrug_icon.png;I;Emote Schulterzucken
+322;Auftrag 14 – 2D-Grafik und Symbole;documentation/grafik/bilder/2d/valley_map_2d.png;Z;Handgezeichnete Talkarte
+323;Auftrag 14 – 2D-Grafik und Symbole;documentation/grafik/bilder/2d/logbook_page_01_2d.png;Z;Lagerbuch-Seite 1
+324;Auftrag 14 – 2D-Grafik und Symbole;documentation/grafik/bilder/2d/logbook_page_02_2d.png;Z;Lagerbuch-Seite 2
+325;Auftrag 14 – 2D-Grafik und Symbole;documentation/grafik/bilder/2d/logbook_page_03_2d.png;Z;Lagerbuch-Seite 3
+326;Auftrag 14 – 2D-Grafik und Symbole;documentation/grafik/bilder/2d/pennant_patterns_2d.png;Z;12 Wimpelmuster als Graustufen-Maske
+327;Auftrag 14 – 2D-Grafik und Symbole;documentation/grafik/bilder/2d/sign_falkennest_2d.png;Z;Holzschild «Falkennest»
+328;Auftrag 14 – 2D-Grafik und Symbole;documentation/grafik/bilder/2d/sign_baeckerei_2d.png;Z;Holzschild «Bäckerei»
+329;Auftrag 14 – 2D-Grafik und Symbole;documentation/grafik/bilder/2d/sign_laden_2d.png;Z;Holzschild «Laden»
+330;Auftrag 14 – 2D-Grafik und Symbole;documentation/grafik/bilder/2d/sign_zur_linde_2d.png;Z;Holzschild «Zur Linde»
+331;Auftrag 14 – 2D-Grafik und Symbole;documentation/grafik/bilder/2d/sign_bahnhof_lindwil_2d.png;Z;Holzschild «Bahnhof Lindwil»
