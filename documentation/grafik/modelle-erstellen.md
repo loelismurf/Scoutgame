@@ -1,0 +1,173 @@
+# Modelle mit Blender erstellen und ins Spiel bringen
+
+Diese Anleitung beschreibt die Kette **Blender-Skript → `.glb` → Godot**. Sie gilt für alle 3D-Modelle aus dem
+[Copilot-Auftrag](copilot-auftrag-objekte.md). Die verbindlichen Regeln (Massstab, Pivot, Budgets, Kollision)
+stehen in den [Produktionsstandards](../architecture/produktionsstandards.md), die Entscheidung dazu in E-040.
+
+Stand: Dezember 2026, Auftrag 0 (Werkzeuge) umgesetzt. Bisher gibt es nur die Referenzfigur 1,70 m.
+
+---
+
+## 1. Überblick
+
+```text
+tools/blender/<bereich>/make_<name>.py     Python-Skript, baut das Modell (Masse als Konstanten oben)
+        │  python tools/blender/build_models.py <name>
+        ▼
+assets/models/source/<name>.blend          Blender-Quelldatei (zum Anschauen und Nachbessern)
+assets/models/<bereich>/<name>.glb         Export für Godot
+assets/models/<bereich>/<name>.glb.import  Godot-Importeinstellungen (beim ersten Export angelegt)
+        │  Godot-Editor öffnen  oder  build_models.py --import
+        ▼
+Godot: Szene aus der .glb, Palettenmaterial eingesetzt, Kollision aus «-colonly»-Objekten
+        │
+        ▼
+Prüfung: GUT-Tests (Budgets, Pivot, Material) und Schaukasten tests/art/model_showcase.tscn
+```
+
+| Datei | Aufgabe |
+|---|---|
+| `tools/blender/lib/model_export.py` | Gemeinsame Hilfen für alle Modellskripte (läuft in Blender): leere Szene in Metern, Farbfelder der Palette, einfache Formen, Kollisionsbox, Export |
+| `tools/blender/build_models.py` | Startet Blender ohne Fenster für jedes Modellskript (läuft mit dem normalen Python) |
+| `tools/import/model_post_import.gd` | Godot-Nachbearbeitung beim Import: setzt das gemeinsame Palettenmaterial ein |
+| `tools/blender/reference/make_ref_figure_170.py` | Referenzfigur 1,70 m – Vorlage für neue Skripte und Test der ganzen Kette |
+| `tests/unit/test_blender_models.gd` | Prüft Massstab, Pivot, Achsen, Kollision und Material |
+| `tests/unit/test_art_standards.gd` | Prüft Dreiecke und Dateinamen aller Modelle (auch in Unterordnern) |
+| `tests/art/model_showcase.tscn` | Schaukasten: alle Modelle neben der Referenzfigur, Mittag/Abend/Nacht, fern/nah |
+| `data/art/polygon_budgets.tres` | Dreieck-Budgets pro Ordner – **hier** ändern, nicht im Code |
+
+---
+
+## 2. Einrichtung (einmalig)
+
+| Programm | Pfad auf dem Entwicklungs-PC | Anderer Pfad? |
+|---|---|---|
+| Blender 5.3.1 | `D:\Programme\Blender\blender.exe` | Umgebungsvariable `SCOUTGAME_BLENDER` setzen |
+| Godot 4.8 (Konsole) | `D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe` | Umgebungsvariable `SCOUTGAME_GODOT` setzen |
+| Python 3.9 oder neuer | im Pfad (`python`) | – |
+
+Blender braucht keine Erweiterungen: Der glTF-Export ist eingebaut. Die Skripte starten Blender mit
+`--factory-startup`, eigene Blender-Einstellungen stören also nicht.
+
+---
+
+## 3. Befehle
+
+Alle Befehle im Projektordner ausführen.
+
+```powershell
+python tools/blender/build_models.py
+```
+Baut **alle** Modelle neu.
+
+```powershell
+python tools/blender/build_models.py birch fern --import
+```
+Baut nur die Skripte, deren Name `birch` oder `fern` enthält, und lässt Godot sie danach importieren.
+
+```powershell
+& "D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe" --headless --path . -s addons/gut/gut_cmdln.gd
+```
+Alle Tests. Neue `.glb` müssen vorher importiert sein (`--import` oben oder einmal den Editor öffnen).
+
+```powershell
+& "D:\Programme\Godot\Godot_v4.8-stable_win64.exe" --path . res://tests/art/model_showcase.tscn
+```
+Schaukasten im Fenster. Bilder erzeugen und weitere Möglichkeiten: siehe Kopf von `tests/art/model_showcase.gd`.
+
+Die Ausgabe von `build_models.py` nennt pro Modell die Anzahl Dreiecke, z. B.
+`[model_export] assets/models/reference/ref_figure_170.glb: 220 Dreiecke`.
+
+---
+
+## 4. Bereiche (Ordner)
+
+Ein Bereich ist ein Ordner unter `tools/blender/` und unter `assets/models/` (gleicher Name). Die Ordner sind
+englisch wie der übrige Code; die Spalte «Bilder» nennt den passenden Ordner in `documentation/grafik/bilder/`.
+
+| Bereich | Bilder | Inhalt | Budget LOD 0 (Dreiecke) |
+|---|---|---|---|
+| `vegetation` | `vegetation/`, `stiltest/` | Bäume (`tree_…`), Büsche, Pflanzen, Steine | Bäume 8'000, Rest 1'500 |
+| `gathering` | `sammeln/` | Sammelstellen mit `Full`/`Depleted` | 1'500 |
+| `kits` | `bausatz/` | Bausatz-Teile (ersetzen `scenes/buildings/kits/…` unter gleichem Namen) | 2'000 |
+| `buildings` | `bauten/`, grosse Teile aus `requisiten/` | Baubare Gebäude, Lagerbauten, Sägerei, Backofen, Kletterwand | 30'000 |
+| `places` | `orte/` | Dorfhäuser, Bahnhof, Alp, Landmarken | 30'000 |
+| `props` | `requisiten/` | Kleine Requisiten (Kiste, Eimer, Laterne …) | 1'000 |
+| `vehicles` | `orte/`, `requisiten/` | Zug, Kanu, Ruderboot | 10'000 |
+| `items` | `gegenstaende/` | Gegenstände in der Hand (Pivot am Griff) | 1'000 |
+| `characters` | `figuren/` | Spielerfigur, Kleidung; NPCs (`npc_…`) | 15'000; NPCs 10'000 |
+| `animals` | `tiere/` | Tiere (`animal_…`) | 8'000; kleine Tiere 3'000 |
+| `reference` | – | Referenzfigur, Massstab-Hilfen (nicht im Spiel) | 2'000 |
+
+Budgets stehen in `data/art/polygon_budgets.tres` (der längste passende Pfad gilt). LOD 1 und 2 erzeugt Godot
+beim Import automatisch (`meshes/generate_lods`).
+
+---
+
+## 5. Ein neues Modell anlegen
+
+1. **Skript kopieren:** `tools/blender/reference/make_ref_figure_170.py` nach
+   `tools/blender/<bereich>/make_<name>.py`. Der Name ist englisch, klein, mit Unterstrichen und gleich wie die
+   spätere `.glb` (z. B. `make_tree_birch.py` → `tree_birch.glb`).
+2. **Masse als Konstanten** oben ins Skript schreiben (in Metern). So lässt sich das Modell später ändern,
+   ohne den Bauteil-Code zu lesen.
+3. **Formen bauen** mit den Hilfen aus `model_export` (Kürzel `mx`):
+
+   | Hilfe | Was sie macht |
+   |---|---|
+   | `mx.new_scene()` | Leere Szene, metrisch, Massstab 1,0 |
+   | `mx.add_box(name, (x, y, z), ort, swatch=…)` | Quader; `ort` = Mitte der Unterseite |
+   | `mx.add_cylinder(name, radius, höhe, ort, vertices=12, swatch=…)` | Stehender Zylinder |
+   | `mx.add_sphere(name, radius, mitte, segments=12, swatch=…)` | Kugel |
+   | `mx.set_swatch(objekt, "holz_mittel", faces=[…])` | Färbt das Objekt oder einzelne Flächen mit einem Farbfeld |
+   | `mx.add_collision_box(name, (x, y, z), ort)` | Unsichtbare Kollisionsbox |
+   | `mx.export_model(name, bereich)` | Speichert `.blend`, exportiert `.glb`, legt die Importdatei an |
+
+   Für Formen, die es als Hilfe nicht gibt, steht die ganze Blender-Python-Schnittstelle (`bpy`, `bmesh`) zur
+   Verfügung. Wichtig ist nur, dass jede sichtbare Fläche zum Schluss ein Farbfeld hat (`set_swatch`).
+4. **Bauen:** `python tools/blender/build_models.py <name> --import`.
+5. **Prüfen:** Tests laufen lassen, Schaukasten anschauen (Massstab neben der Referenzfigur, Mittag/Abend/Nacht).
+6. **Einbauen:** Platzhalter-Szene durch das Modell ersetzen – gleicher Name, Pivot, Grundmass und Node-Pfade
+   (`InteractionArea`, `InteractionPoint`, Kollision). Das geschieht pro Auftrag.
+
+---
+
+## 6. Regeln für Blender-Modelle
+
+| Regel | Umsetzung |
+|---|---|
+| Einheit | 1 Blender-Einheit = 1 m (setzt `new_scene()`) |
+| Oben | Blender Z, in Godot Y (der Export rechnet um) |
+| **Vorderseite** | In Blender nach **+Y** (Ansicht «Hinten», Strg + Numpad 1), damit sie in Godot nach −Z zeigt. Der Test prüft das an der Nase der Referenzfigur |
+| Pivot | Weltursprung = unten in der Mitte. Türen/Tore an der Angel, Gegenstände am Griff |
+| Farben | Ein Material `palette`; die UVs jeder Fläche zeigen auf die Mitte eines Farbfeldes ([Feldtabelle](../architecture/farbpalette.md)). Godot ersetzt das Material beim Import durch `assets/materials/palette.tres` |
+| Kollision | Eigene Objekte mit Endung `-colonly` (Box/Form) oder `-convcolonly` (konvexe Hülle); sie werden unsichtbar. Hilfsobjekte mit `-noimp` werden nicht importiert. Kleine Requisiten ohne Kollision |
+| Zustände | Kindobjekte `Full`/`Depleted` (Sammelstellen) bzw. `Stage1_Foundation`, `Stage2_Walls`, `Stage3_Roof` (Bauten) |
+| Dateinamen | Klein, englisch, Unterstriche: `tree_birch.glb`; die Quelle heisst gleich (`tree_birch.blend`) |
+
+**Texturen statt Palette:** Für Modelle mit eigenen Texturen (Zielbild E-034: Trim-Sheets, Rinde, Stoffe)
+bekommt das Material einen anderen Namen als `palette`; es bleibt dann beim Import erhalten. Wie die Texturen
+eingebunden werden, wird beim Stil-Test (Auftrag 1) festgelegt und hier ergänzt.
+
+---
+
+## 7. Modelle aus anderen Werkzeugen (Tripo, Meshy, Mixamo)
+
+Rohmodelle aus Bild-zu-3D-Werkzeugen und Animationen kommen zuerst nach `documentation/grafik/bilder/<ordner>/`
+(nicht direkt nach `assets/`). Ein Skript `tools/blender/<bereich>/make_<name>.py` lädt das Rohmodell, räumt es
+auf (Dreiecke reduzieren, Pivot, Massstab, Ausrichtung, Material) und exportiert es wie oben. So bleibt jeder
+Schritt wiederholbar. Herkunft und Lizenz kommen in `THIRD_PARTY_LICENSES.md`.
+
+---
+
+## 8. Häufige Probleme
+
+| Problem | Ursache und Lösung |
+|---|---|
+| Test meldet «Palettenmaterial nicht ersetzt» | In der `.glb.import` fehlt `import_script/path`. Importdatei löschen, Modell neu bauen (legt sie neu an), neu importieren |
+| Modell ist ganz oder teilweise **magenta** | UVs zeigen auf ein unbenutztes Feld der Palette – Feldname in `set_swatch` prüfen |
+| Modell fehlt im Schaukasten oder in den Tests | Godot hat die neue `.glb` noch nicht importiert: `build_models.py … --import` oder Editor öffnen |
+| Modell steht verkehrt herum | Vorderseite in Blender nach +Y bauen (Abschnitt 6) |
+| `build_models.py` findet Blender nicht | Pfad in Abschnitt 2 prüfen oder `SCOUTGAME_BLENDER` setzen |
+| Fehlermeldung «Farbfeld … gibt es nicht» | Name falsch geschrieben oder Feld fehlt in `data/art/palette.tres` – neue Farben dort nur hinten an eine Zeile anhängen |
+| Godot importiert `.blend`-Dateien | Darf nicht passieren: `assets/models/source/.gdignore` muss vorhanden sein |
