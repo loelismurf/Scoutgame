@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="palette_mesh"]
+[ext_resource type="Script" path="res://scripts/story/instance_door.gd" id="1_door"]
+[ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="4_interactable"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_plank"]
+size = Vector3(1.5, 0.16, 0.05)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_reach"]
+radius = 1.3
+
+[node name="StoryDoor" type="StaticBody3D"]
+script = ExtResource("1_door")
+
+[node name="Planks" type="Node3D" parent="."]
+
+[node name="Plank1" type="MeshInstance3D" parent="Planks"]
+transform = Transform3D(0.866, -0.5, 0, 0.5, 0.866, 0, 0, 0, 1, 0, 1.3, 0)
+mesh = SubResource("BoxMesh_plank")
+script = ExtResource("palette_mesh")
+swatch = &"holz_verwittert"
+
+[node name="Plank2" type="MeshInstance3D" parent="Planks"]
+transform = Transform3D(0.866, 0.5, 0, -0.5, 0.866, 0, 0, 0, 1, 0, 1.0, 0.03)
+mesh = SubResource("BoxMesh_plank")
+script = ExtResource("palette_mesh")
+swatch = &"holz_verwittert"
+
+[node name="Interactable" type="Area3D" parent="."]
+position = Vector3(0, 1, 0.6)
+script = ExtResource("4_interactable")
+prompt_text = "Tür aufdrücken"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
+shape = SubResource("SphereShape3D_reach")
+
+[connection signal="interacted" from="Interactable" to="." method="_on_interactable_interacted"]

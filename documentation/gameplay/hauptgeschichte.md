@@ -1,0 +1,75 @@
+# Hauptgeschichte: Kapitel 1–3, Story-Instanz und Pfadiname
+
+Stand: Block C. Konzept: `documentation/konzept/02-welt-und-geschichte.md` (3.4) und `05-quests.md` (6.2).
+
+## 1. Aufbau
+
+| Teil | Datei | Bedeutung |
+|---|---|---|
+| Kapitel | `data/story/kapitel_1.tres` … | Nummer, Titel, Liste der Hauptaufgaben (`quest_ids`), Abschlusstext |
+| Hauptaufgaben | `data/quests/main/main_<kapitel>_<nr>.tres` | Normale Quests mit Kategorie `main` und **`auto_start = true`** |
+| Pfadinamen | `data/story/pfadinamen.tres` | Die Namen, die man in der Taufe wählen darf |
+| Story-Instanz | `scenes/story/falkennest_verwildert.tscn` | Eigene Kopie des Heims für die Kapitel-1-Szene |
+
+Hauptaufgaben brauchen **keine Auftraggeberin**: Der Server (`Server.start_story`) startet jede
+`auto_start`-Quest, sobald ihre `required_quests` erledigt sind – beim Anmelden, nach dem Laden und nach
+jeder erledigten Aufgabe. Dabei erscheint ein Fenster mit dem `offer_text`. Ist die **letzte** Aufgabe
+eines Kapitels erledigt, zählt der Server `story_chapter` hoch (Abzeichen «Kapitel 3» u. a.) und zeigt den
+`completion_text` des Kapitels.
+
+Neue Kapitel: Kapitel-Datei anlegen, Hauptaufgaben mit `auto_start` und `required_quests` auf die
+vorige Aufgabe verketten – fertig. Startdaten wurden einmalig mit `tools/data/make_story_data.py`
+erzeugt (nicht erneut laufen lassen, die Dateien werden jetzt im Editor gepflegt).
+
+## 2. Die drei Kapitel
+
+| Kapitel | Aufgaben | Orte in der Welt |
+|---|---|---|
+| 1 «Das Lagerbuch» | Ankunft bei Tante Vreni, Kiste im Estrich (Lagerbuch), Eule am Heim, verwildertes Heim (Brombeeren, Truhe mit Halstuch), Taufe mit Pfadiname, Feuer in der Feuerschale | `Vreni`, `EstrichKiste` (Lindwil), `HeimTuer`, `Feuerschale` |
+| 2 «Ein Dach über dem Kopf» | Bretter herstellen, Dach flicken (Leiter), Dorf um Hilfe bitten (Imhof, Gisler, Rüegg), Feuerstelle bauen | `HeimLeiter`, Werkbank, Bauzone |
+| 3 «Die Karte spricht» | Drei Wegzeichen im Fuchsenwald mit Karte und Kompass finden | `Wegzeichen1–3` und gleichnamige Orte (`Wegzeichen1Location` …) |
+
+Belohnungen (XP, Fähigkeiten, Batzen, Gegenstände) stehen wie bei allen Quests in der Quest-Datei.
+
+## 3. Story-Instanz
+
+Konzept 3.4: Story-Momente, die einen Ort stark verändern, spielen in einer eigenen Kopie. Die
+öffentliche Welt bleibt gleich (Entscheidung E-025).
+
+- **`StoryInstances`** (Knoten `World/Instances`, `scripts/story/story_instances.gd`) baut Instanzen
+  600 m über dem Tal auf, ein «Platz» pro Spieler (80 m Abstand). Welche Instanz-ID zu welcher Szene
+  gehört, steht im Inspector (`instance_scenes`).
+- **`InstanceDoor`** (`scenes/story/story_door.tscn`): Tür hinein; nur benutzbar, solange
+  `required_quest` läuft. Für alle anderen ist das Heim normal und die Bretter vor der Tür unsichtbar.
+  `story_exit.tscn` ist die Tür hinaus (leere `instance_id`).
+- **Server-autoritativ:** `Server.request_use_door` prüft Abstand und Quest, baut die Instanz (beim
+  Mitspieler unter gleichem Namen per RPC) und versetzt die Figur (`Server.teleport_player`,
+  `PlayerSync.server_teleport` – die Bewegungsprüfung nimmt den Sprung an).
+- **Speichern:** Wer in einer Instanz ist, wird mit dem Platz vor der Tür gespeichert
+  (`Server.position_for_save`). Verlässt jemand das Spiel, wird seine Instanz abgebaut.
+- In Instanzen regnet es nicht (`StoryInstances.is_instance_position`).
+- Später: Mitglieder einer Spielgruppe teilen dieselbe Instanz (Block D, Gruppenquests).
+
+## 4. Pfadiname
+
+Zieltyp **`pfadiname`** (`PfadinameObjective`): Spricht man mit der genannten Figur, zeigt das
+Dialogfenster die Namen aus `data/story/pfadinamen.tres` als Knöpfe. Der Server
+(`Server.request_choose_pfadiname`) nimmt nur Namen aus der Liste und nur einmal; so kommen keine
+echten oder unpassenden Namen ins Spiel. Der Name steht im Pfadi-Pass (Titelzeile) und im Spielstand
+(`PlayerState.pfadiname`).
+
+## 5. Neue Bausteine für Quests
+
+| Baustein | Wo | Wofür |
+|---|---|---|
+| `QuestData.auto_start` | Quest-Datei | Hauptaufgabe beginnt von selbst |
+| `InteractObjective.grant_item` / `grant_amount` | Ziel «interact» | Gegenstand beim Benutzen erhalten (Truhe, Kiste) |
+| Ziel `pfadiname` | `scripts/quests/objectives/pfadiname_objective.gd` | Namenswahl |
+| Orts-ID der Instanz | Ziel «go_to» mit `location_id = <instanz_id>` | erfüllt beim Betreten der Instanz |
+
+## 6. Was man in `data/` verändern kann
+
+- Texte, Reihenfolge und Belohnungen der Hauptaufgaben: `data/quests/main/`.
+- Kapitel-Titel und Abschlusstexte: `data/story/kapitel_*.tres`.
+- Erlaubte Pfadinamen: `data/story/pfadinamen.tres`.
+- Tante Vreni: `data/npcs/npc_vreni.tres`; Lagerbuch, Halstuch, Krawatte: `data/items/`.

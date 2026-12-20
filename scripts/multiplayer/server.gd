@@ -33,6 +33,8 @@ signal building_spawned(instance: Node3D, building: BuildingData)
 signal building_removed(object_id: String)
 ## Ein Sammelpunkt wurde geleert (für Mitspieler: dort ist jetzt auch nichts mehr).
 signal gather_point_depleted(point: GatherPoint)
+## Längerer Text für einen Spieler (Beginn einer Hauptaufgabe, Kapitel-Abschluss): Titel und Text.
+signal player_message(player_id: int, title: String, text: String)
 
 # player_id → PlayerState
 var _states: Dictionary = {}
@@ -55,6 +57,7 @@ func register_player(player_id: int, player_node: Node3D) -> void:
 	state.needs.changed.connect(func() -> void: needs_changed.emit(player_id))
 	state.deed_board.changed.connect(func() -> void: needs_changed.emit(player_id))
 	_states[player_id] = state
+	start_story(player_id)
 
 
 func unregister_player(player_id: int) -> void:
@@ -63,6 +66,9 @@ func unregister_player(player_id: int) -> void:
 
 ## Spieler ist gegangen: Zustand vergessen (vorher speichern – das macht SaveSession.save_player).
 func remove_player(player_id: int) -> void:
+	var instances: StoryInstances = _instances()
+	if instances != null:
+		instances.close_for(player_id)
 	_player_nodes.erase(player_id)
 	_states.erase(player_id)
 
@@ -97,6 +103,7 @@ func restore_player(player_id: int, account_id: String, data: Dictionary) -> voi
 	state.account_id = account_id
 	if not data.is_empty():
 		state.load_from_dict(data)
+	start_story(player_id)
 
 
 ## Alle gebauten Objekte als speicherbare Daten.
@@ -213,6 +220,8 @@ func request_talk(player_id: int, npc: Npc) -> TalkResult:
 	result.npc_id = npc_id
 	result.npc_name = npc.data.display_name
 	result.offers = _get_offers(state, npc_id)
+	var naming: PfadinameObjective = _current_pfadiname_objective(state)
+	result.choose_pfadiname = naming != null and naming.npc_id == npc_id
 	var shop: ShopData = GameData.get_shop_of_npc(npc_id)
 	result.shop_id = shop.id if shop != null else ""
 	if not finished.is_empty():
@@ -267,6 +276,52 @@ func request_interact(player_id: int, interactable: Interactable) -> RequestResu
 		QuestEvent.new(QuestEvent.OBJECT_INTERACTED, interactable.interaction_id))
 	if get_state(player_id).quest_log.to_dict() != before:
 		_spend_energy(player_id, "task")  # ein Arbeitsschritt (Job, gute Tat …) wurde erledigt
+	return RequestResult.success()
+
+
+## Durch eine Tür in eine Story-Instanz hinein oder aus ihr hinaus.
+func request_use_door(player_id: int, door: InstanceDoor) -> RequestResult:
+	var state: PlayerState = get_state(player_id)
+	var instances: StoryInstances = _instances()
+	if state == null or door == null or instances == null:
+		return RequestResult.failure("Hier geht es nicht weiter.")
+	if not _is_near(player_id, door.global_position, GameData.rules.max_use_distance):
+		return _fail(player_id, "Das ist zu weit weg.")
+	if door.is_exit():
+		var back: Vector3 = instances.get_return_position(player_id)
+		var yaw: float = instances.get_return_yaw(player_id)
+		if instances.get_instance_of(player_id) == null:
+			return RequestResult.failure("Du bist in keiner Instanz.")
+		instances.close_for(player_id)
+		teleport_player(player_id, back, yaw)
+		return RequestResult.success()
+	if not instances.has_instance(door.instance_id):
+		return RequestResult.failure("Unbekannte Instanz.")
+	if not door.required_quest.is_empty() and not state.quest_log.is_active(door.required_quest):
+		return _fail(player_id, door.closed_text)
+	var outside: Vector3 = _player_nodes[player_id].global_position
+	var spawn: Transform3D = instances.open_for(player_id, door.instance_id, outside,
+		door.global_rotation.y + PI)
+	teleport_player(player_id, spawn.origin, spawn.basis.get_euler().y)
+	_process_quest_event(player_id, QuestEvent.new(QuestEvent.LOCATION_REACHED, door.instance_id))
+	return RequestResult.success()
+
+
+## Pfadinamen wählen (Taufe bei der Eule). Nur Namen aus data/story/pfadinamen.tres, nur einmal.
+func request_choose_pfadiname(player_id: int, pfadiname: String) -> RequestResult:
+	var state: PlayerState = get_state(player_id)
+	if state == null or pfadiname not in GameData.pfadinamen.names:
+		return RequestResult.failure("Diesen Namen gibt es nicht.")
+	if not state.pfadiname.is_empty():
+		return _fail(player_id, "Du hast schon einen Pfadinamen: %s." % state.pfadiname)
+	var objective: PfadinameObjective = _current_pfadiname_objective(state)
+	if objective == null or not _is_near_npc(player_id, objective.npc_id):
+		return _fail(player_id, "Den Pfadinamen bekommst du in der Taufe.")
+	state.pfadiname = pfadiname
+	quests_changed.emit(player_id)  # Pfadiname gehört zum gespeicherten Zustand
+	raise_stat(player_id, "pfadiname", 1)
+	_notify(player_id, "Dein Pfadiname: %s" % pfadiname)
+	_process_quest_event(player_id, QuestEvent.new(QuestEvent.PFADINAME_CHOSEN, pfadiname))
 	return RequestResult.success()
 
 
@@ -509,6 +564,60 @@ func raise_stat(player_id: int, key: String, value: int) -> void:
 	_check_badges(player_id)
 
 
+## Hauptgeschichte: alle Hauptaufgaben beginnen, deren Vorbedingungen erfüllt sind (auto_start).
+func start_story(player_id: int) -> void:
+	var state: PlayerState = get_state(player_id)
+	if state == null:
+		return
+	for quest: QuestData in GameData.get_all_quests():
+		if quest.auto_start and state.quest_log.can_accept(quest) and state.quest_log.accept(quest):
+			_notify(player_id, "Neue Hauptaufgabe: %s" % quest.title)
+			player_message.emit(player_id, quest.title, quest.offer_text)
+			_process_quest_event(player_id, QuestEvent.new(QuestEvent.INVENTORY_CHANGED))
+
+
+## Figur an einen Ort versetzen (Story-Instanz). Der Server bestimmt; Mitspieler werden mitgeteilt.
+func teleport_player(player_id: int, position: Vector3, yaw: float) -> void:
+	var node: Node3D = _player_nodes.get(player_id)
+	if node is Player:
+		(node as Player).restore_transform(position, yaw)
+	var sync: PlayerSync = get_tree().get_first_node_in_group(PlayerSync.GROUP) as PlayerSync
+	if sync != null and player_id != LOCAL_PLAYER_ID:
+		sync.server_teleport(player_id, position, yaw)
+
+
+## Wo die Figur gespeichert wird: in einer Instanz der Platz vor der Tür (die Instanz gibt es nach dem
+## Laden nicht mehr).
+func position_for_save(player_id: int) -> Vector3:
+	var instances: StoryInstances = _instances()
+	if instances != null and instances.get_instance_of(player_id) != null:
+		return instances.get_return_position(player_id)
+	var node: Node3D = _player_nodes.get(player_id)
+	return node.global_position if node != null else Vector3.ZERO
+
+
+func _instances() -> StoryInstances:
+	return get_tree().get_first_node_in_group(StoryInstances.GROUP) as StoryInstances
+
+
+func _current_pfadiname_objective(state: PlayerState) -> PfadinameObjective:
+	for quest_id: String in state.quest_log.get_active_ids():
+		var objective := state.quest_log.get_current_objective(quest_id) as PfadinameObjective
+		if objective != null:
+			return objective
+	return null
+
+
+# Letzte Hauptaufgabe eines Kapitels erledigt → Kapitel abgeschlossen (Zähler, Abzeichen, Text).
+func _check_chapter(player_id: int, quest: QuestData) -> void:
+	var chapter: StoryChapterData = GameData.get_chapter_of_quest(quest.id)
+	if chapter == null or chapter.quest_ids.is_empty() or chapter.quest_ids[-1] != quest.id:
+		return
+	raise_stat(player_id, "story_chapter", chapter.number)
+	_notify(player_id, "Kapitel %d abgeschlossen: %s" % [chapter.number, chapter.title])
+	player_message.emit(player_id, "Kapitel %d: %s" % [chapter.number, chapter.title], chapter.completion_text)
+
+
 ## Spielstunde (0–24) der Welt. Ohne Uhr (z. B. in Tests ohne Welt): Mittag.
 func current_hour() -> float:
 	var clock: WorldClock = get_tree().get_first_node_in_group(WorldClock.GROUP) as WorldClock
@@ -563,8 +672,10 @@ func _process_quest_event(player_id: int, event: QuestEvent) -> Array[QuestData]
 		_grant_rewards(player_id, quest)
 		_notify(player_id, "Aufgabe erledigt: %s" % quest.title)
 		quest_completed.emit(player_id, quest)
+		_check_chapter(player_id, quest)
 	# Belohnungen verändern den Rucksack – das kann Sammelziele anderer Quests erfüllen.
 	if not finished.is_empty():
+		start_story(player_id)
 		finished.append_array(_process_quest_event(player_id, QuestEvent.new(QuestEvent.INVENTORY_CHANGED)))
 	return finished
 

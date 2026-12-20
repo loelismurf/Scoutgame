@@ -18,6 +18,8 @@ const BADGES_DIR: String = "res://data/badges/"
 const NEEDS_DIR: String = "res://data/needs/"
 const SHOPS_DIR: String = "res://data/shops/"
 const JOBS_DIR: String = "res://data/jobs/"
+const STORY_DIR: String = "res://data/story/"
+const PFADINAMEN_PATH: String = "res://data/story/pfadinamen.tres"
 const RULES_PATH: String = "res://data/balancing/rules.tres"
 const PROGRESSION_PATH: String = "res://data/balancing/progression.tres"
 const GOOD_DEEDS_PATH: String = "res://data/balancing/good_deeds.tres"
@@ -26,6 +28,7 @@ const GOOD_DEEDS_PATH: String = "res://data/balancing/good_deeds.tres"
 var rules: GameRules
 var progression: ProgressionConfig
 var good_deeds: GoodDeedConfig
+var pfadinamen: PfadinameList
 
 # Je ein Wörterbuch ID → Ressource.
 var _items: Dictionary = {}
@@ -40,6 +43,7 @@ var _badges: Dictionary = {}
 var _needs: Dictionary = {}
 var _shops: Dictionary = {}
 var _jobs: Dictionary = {}
+var _chapters: Array[StoryChapterData] = []
 
 
 func _ready() -> void:
@@ -51,6 +55,7 @@ func reload() -> void:
 	rules = load(RULES_PATH) as GameRules
 	progression = load(PROGRESSION_PATH) as ProgressionConfig
 	good_deeds = load(GOOD_DEEDS_PATH) as GoodDeedConfig
+	pfadinamen = load(PFADINAMEN_PATH) as PfadinameList
 	_items = _load_by_id(ITEMS_DIR)
 	_recipes = _load_by_id(RECIPES_DIR)
 	_buildings = _load_by_id(BUILDINGS_DIR)
@@ -63,6 +68,12 @@ func reload() -> void:
 	_needs = _load_by_id(NEEDS_DIR)
 	_shops = _load_by_id(SHOPS_DIR)
 	_jobs = _load_by_id(JOBS_DIR)
+	_chapters.clear()
+	for path: String in list_resource_files(STORY_DIR):
+		var chapter := load(path) as StoryChapterData
+		if chapter != null:
+			_chapters.append(chapter)
+	_chapters.sort_custom(func(a: StoryChapterData, b: StoryChapterData) -> bool: return a.number < b.number)
 
 
 func get_item(id: String) -> ItemData:
@@ -111,6 +122,19 @@ func get_job(id: String) -> JobData:
 
 func get_all_needs() -> Array:
 	return _needs.values()
+
+
+## Alle Kapitel der Hauptgeschichte, nach Nummer sortiert.
+func get_story_chapters() -> Array[StoryChapterData]:
+	return _chapters
+
+
+## Das Kapitel, zu dem eine Hauptaufgabe gehört (oder null).
+func get_chapter_of_quest(quest_id: String) -> StoryChapterData:
+	for chapter: StoryChapterData in _chapters:
+		if quest_id in chapter.quest_ids:
+			return chapter
+	return null
 
 
 func get_all_jobs() -> Array:

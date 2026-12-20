@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="3_talk_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/deliver_objective.gd" id="4_deliver_objective"]
+[ext_resource type="Resource" path="res://data/items/beeren.tres" id="5_beeren"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("3_talk_objective")
+description = "Erzähl Frau Imhof vom Heim"
+npc_id = "npc_imhof"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("4_deliver_objective")
+description = "Bring Bäcker Gisler 3 Beeren"
+item = ExtResource("5_beeren")
+amount = 3
+npc_id = "npc_gisler"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("3_talk_objective")
+description = "Frag Förster Rüegg um Hilfe"
+npc_id = "npc_rueegg"
+
+[sub_resource type="Resource" id="Objective_3"]
+script = ExtResource("3_talk_objective")
+description = "Erzähl der Eule, wer alles hilft"
+npc_id = "npc_eule"
+
+[resource]
+script = ExtResource("1_quest")
+id = "main_2_2"
+title = "Das Dorf hilft mit"
+description = "Allein schafft man kein Heim – das ganze Dorf soll wissen, dass das Falkennest wieder lebt."
+category = "main"
+giver_npc_id = ""
+offer_text = "Geh ins Dorf und erzähl, dass das Falkennest wieder offen ist. Bäcker Gisler freut sich bestimmt über ein paar Beeren."
+completion_text = "Frau Imhof bringt alte Vorhänge, Gisler backt fürs erste Treffen, und Rüegg hilft beim Holz. So geht Pfadi!"
+objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2"), SubResource("Objective_3")])
+required_quests = Array[String](["main_2_1"])
+auto_start = true
+repeatable = false
+reward_xp = 90
+reward_skills = Array[String](["team", "organisation"])
+reward_batzen = 20

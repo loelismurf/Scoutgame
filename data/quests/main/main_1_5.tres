@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/collect_objective.gd" id="3_collect_objective"]
+[ext_resource type="Resource" path="res://data/items/holz.tres" id="4_holz"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="5_interact_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="6_talk_objective"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("3_collect_objective")
+description = "Sammle 4 Totholz"
+item = ExtResource("4_holz")
+amount = 4
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("5_interact_objective")
+description = "Zünde das Feuer in der Feuerschale an"
+interaction_id = "feuerschale_falkennest"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("6_talk_objective")
+description = "Setz dich zur Eule ans Feuer"
+npc_id = "npc_eule"
+
+[resource]
+script = ExtResource("1_quest")
+id = "main_1_5"
+title = "Feuer im Kamin"
+description = "Ein Heim ohne Feuer ist kein Heim."
+category = "main"
+giver_npc_id = ""
+offer_text = "Zum Abschluss machen wir ein Feuer in der Feuerschale. Aber nur mit Totholz – und Wasser steht bereit!"
+completion_text = "So ein Feuer hat das Falkennest lange nicht mehr gesehen. Das Lagerbuch ist wieder aufgeschlagen."
+objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
+required_quests = Array[String](["main_1_4"])
+auto_start = true
+repeatable = false
+reward_xp = 80
+reward_skills = Array[String](["ueberleben"])
+reward_batzen = 15

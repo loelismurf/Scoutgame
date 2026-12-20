@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/go_to_objective.gd" id="3_go_to_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="4_talk_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="5_interact_objective"]
+[ext_resource type="Resource" path="res://data/items/lagerbuch.tres" id="6_lagerbuch"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("3_go_to_objective")
+description = "Geh ins Dorf Lindwil"
+location_id = "lindwil_dorfplatz"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("4_talk_objective")
+description = "Begrüsse Tante Vreni"
+npc_id = "npc_vreni"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("5_interact_objective")
+description = "Räum die alte Kiste aus dem Estrich aus"
+interaction_id = "estrich_kiste"
+grant_item = ExtResource("6_lagerbuch")
+
+[sub_resource type="Resource" id="Objective_3"]
+script = ExtResource("4_talk_objective")
+description = "Zeig Tante Vreni, was du gefunden hast"
+npc_id = "npc_vreni"
+
+[resource]
+script = ExtResource("1_quest")
+id = "main_1_1"
+title = "Ankunft in Lindwil"
+description = "Du verbringst den Sommer bei Tante Vreni in Lindwil."
+category = "main"
+giver_npc_id = ""
+offer_text = "Willkommen im Tannental! Folge der Dorfstrasse nach Lindwil – Tante Vreni wartet beim Haus nordöstlich vom Dorfplatz."
+completion_text = "Schau mal, was ich im Estrich gefunden habe – das gehörte der Eule. Bring es ihr, sie sitzt fast jeden Tag beim alten Pfadiheim."
+objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2"), SubResource("Objective_3")])
+required_quests = Array[String]([])
+auto_start = true
+repeatable = false
+reward_xp = 60
+reward_skills = Array[String](["orientierung"])
+reward_batzen = 10

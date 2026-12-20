@@ -349,7 +349,7 @@ func _write_player(player_id: int, now: String) -> bool:
 	}
 	var player_node: Node3D = Server.get_player_node(player_id)
 	if player_node != null and player_node.is_inside_tree():
-		var position: Vector3 = player_node.global_position
+		var position: Vector3 = Server.position_for_save(player_id)
 		player_data["position"] = [position.x, position.y, position.z]
 		player_data["rotation_y"] = float(player_node.call("get_yaw"))
 	return _store.write_json("players/%s.json" % state.account_id, player_data)

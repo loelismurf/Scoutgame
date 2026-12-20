@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/go_to_objective.gd" id="3_go_to_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="4_interact_objective"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("3_go_to_objective")
+description = "Geh mit dem Kompass Richtung 290° zum Fuchsbau"
+location_id = "wegzeichen_2"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("4_interact_objective")
+description = "Schau dir das zweite Wegzeichen an"
+interaction_id = "wegzeichen_2"
+
+[resource]
+script = ExtResource("1_quest")
+id = "main_3_2"
+title = "Dem Kompass nach"
+description = "Das erste Zeichen zeigt eine Richtung."
+category = "main"
+giver_npc_id = ""
+offer_text = "Auf dem ersten Wegzeichen steht: «Richtung 290°, bis zum Fuchsbau». Nimm den Kompass (unten auf dem Bildschirm)."
+completion_text = "Gefunden! Das zweite Zeichen liegt direkt beim Fuchsbau."
+objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+required_quests = Array[String](["main_3_1"])
+auto_start = true
+repeatable = false
+reward_xp = 100
+reward_skills = Array[String](["orientierung"])
+reward_batzen = 20

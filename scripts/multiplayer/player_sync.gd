@@ -138,6 +138,22 @@ func accept_position(peer_id: int, new_position: Vector3, yaw: float = NAN) -> b
 	return true
 
 
+## Nur Server: Mitspieler an einen Ort versetzen (Story-Instanz). Die Position gilt sofort als gültig,
+## damit die Bewegungsprüfung den Sprung nicht zurücksetzt.
+func server_teleport(peer_id: int, position: Vector3, yaw: float) -> void:
+	if not _joined.has(peer_id):
+		return
+	var entry: Dictionary = _joined[peer_id]
+	entry["position"] = position
+	entry["yaw"] = yaw
+	entry["time"] = _now()
+	var avatar: RemotePlayer = _avatars.get(peer_id)
+	if avatar != null:
+		avatar.set_target(position, yaw)
+	if peer_id in multiplayer.get_peers():
+		_correct_position.rpc_id(peer_id, position)
+
+
 # --------------------------------------------------------------------------------------------
 # Senden (Taktgeber)
 # --------------------------------------------------------------------------------------------

@@ -142,6 +142,25 @@ func _run() -> void:
 	_clock.force_weather("nebel")
 	await _view(Vector3(-40, 0, -20), Vector3(-1, 0, -0.2), "29_nebel_fuchsenwald")
 
+	# Hauptgeschichte (Block C): Story-Instanz «verwildertes Falkennest», Taufe.
+	_clock.force_weather("sonnig")
+	_clock.set_time(3, 12.0)
+	var instances: StoryInstances = _node("Instances")
+	var spawn: Transform3D = instances.open_for(Server.LOCAL_PLAYER_ID, "falkennest_verwildert",
+		_player.global_position, 0.0)
+	_player.restore_transform(spawn.origin + Vector3(0.5, 0, 0.5), deg_to_rad(10.0))
+	await _frames(40)
+	await _save("30_heim_verwildert")
+	instances.close_for(Server.LOCAL_PLAYER_ID)
+	var naming := TalkResult.new()
+	naming.npc_name = "Eule"
+	naming.text = "Jetzt bekommst du deinen Pfadinamen."
+	naming.choose_pfadiname = true
+	await _teleport(_node("Interactables/Eule").global_position + Vector3(0, 0.1, 1.6))
+	Events.dialog_requested.emit(naming)
+	await _save("31_taufe")
+	_hud.close_panel()
+
 	print("Bilder gespeichert in: ", ProjectSettings.globalize_path(_out_dir))
 	get_tree().quit()
 

@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="PfadinameList" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/pfadiname_list.gd" id="1_names"]
+
+[resource]
+script = ExtResource("1_names")
+names = Array[String](["Luchs", "Funke", "Kompass", "Biber", "Specht", "Wiesel", "Falke", "Fuchs", "Eichhorn", "Murmeli", "Glühwurm", "Igel", "Lerche", "Gämsi", "Kauz", "Dachs"])

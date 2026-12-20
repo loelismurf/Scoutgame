@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="3_talk_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/pfadiname_objective.gd" id="4_pfadiname_objective"]
+[ext_resource type="Script" path="res://scripts/data_types/item_amount.gd" id="5_item_amount"]
+[ext_resource type="Resource" path="res://data/items/pfadikrawatte.tres" id="6_pfadikrawatte"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("3_talk_objective")
+description = "Sprich mit der Eule am Pfadiheim"
+npc_id = "npc_eule"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("4_pfadiname_objective")
+description = "Wähle deinen Pfadinamen"
+npc_id = "npc_eule"
+
+[sub_resource type="Resource" id="Reward_0"]
+script = ExtResource("5_item_amount")
+item = ExtResource("6_pfadikrawatte")
+amount = 1
+
+[resource]
+script = ExtResource("1_quest")
+id = "main_1_4"
+title = "Die Taufe"
+description = "Wer zur Abteilung gehört, bekommt einen Pfadinamen."
+category = "main"
+giver_npc_id = ""
+offer_text = "Die Eule will dir einen Pfadinamen geben – so, wie es früher am Lagerfeuer Brauch war."
+completion_text = "Willkommen in der Abteilung Falkennest! Diese Krawatte gehört jetzt dir."
+objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+required_quests = Array[String](["main_1_3"])
+auto_start = true
+repeatable = false
+reward_xp = 60
+reward_skills = Array[String](["team"])
+reward_batzen = 0
+reward_items = Array[ExtResource("5_item_amount")]([SubResource("Reward_0")])

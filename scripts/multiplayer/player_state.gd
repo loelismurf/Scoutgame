@@ -12,6 +12,8 @@ var quest_log: QuestLog
 var progression: Progression
 var needs: Needs
 var deed_board: GoodDeedBoard
+## Pfadiname aus der Taufe (Kapitel 1), leer bis dahin.
+var pfadiname: String = ""
 
 
 func _init(id: int, backpack_slots: int) -> void:
@@ -26,7 +28,8 @@ func _init(id: int, backpack_slots: int) -> void:
 ## Für den Spielstand und das Journal (ohne Position – die speichert SaveSession separat).
 func to_dict() -> Dictionary:
 	return {"inventory": inventory.to_dict(), "quests": quest_log.to_dict(), "progression": progression.to_dict(),
-		"needs": needs.to_dict(), "deed_board": deed_board.to_dict()}
+		"needs": needs.to_dict(), "deed_board": deed_board.to_dict(),
+		"pfadiname": pfadiname}
 
 
 func load_from_dict(data: Dictionary) -> void:
@@ -35,3 +38,4 @@ func load_from_dict(data: Dictionary) -> void:
 	progression.load_from_dict(data.get("progression", {}))
 	needs.load_from_dict(data.get("needs", {}))
 	deed_board.load_from_dict(data.get("deed_board", {}))
+	pfadiname = String(data.get("pfadiname", ""))

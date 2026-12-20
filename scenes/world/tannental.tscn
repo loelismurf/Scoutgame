@@ -20,6 +20,12 @@
 [ext_resource type="Script" path="res://scripts/world/renderer_compensation.gd" id="23_renderer"]
 [ext_resource type="Script" path="res://scripts/world/world_clock.gd" id="34_clock"]
 [ext_resource type="Script" path="res://scripts/world/sky_controller.gd" id="35_sky"]
+[ext_resource type="Resource" path="res://data/npcs/npc_vreni.tres" id="36_vreni"]
+[ext_resource type="PackedScene" path="res://scenes/story/story_door.tscn" id="37_story_door"]
+[ext_resource type="Script" path="res://scripts/story/story_instances.gd" id="38_instances"]
+[ext_resource type="PackedScene" path="res://scenes/story/falkennest_verwildert.tscn" id="39_verwildert"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_waymark.tscn" id="40_waymark"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_ladder.tscn" id="41_ladder"]
 [ext_resource type="Resource" path="res://data/npcs/npc_imhof.tres" id="24_imhof"]
 [ext_resource type="Resource" path="res://data/npcs/npc_gisler.tres" id="25_gisler"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/deed_board.tscn" id="26_board"]
@@ -58,6 +64,9 @@ size = Vector2(12, 10)
 
 [sub_resource type="BoxMesh" id="BoxMesh_zone_post"]
 size = Vector3(0.15, 0.8, 0.15)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_story_area"]
+size = Vector3(14, 4, 14)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_lookout_area"]
 size = Vector3(11, 3, 11)
@@ -252,6 +261,48 @@ interaction_id = "brunnen_laub"
 prompt_text = "Laub herausfischen"
 label_text = "Laub"
 
+[node name="Vreni" parent="Interactables" instance=ExtResource("10_npc") groups=["snap_to_ground"]]
+position = Vector3(13, 0, 79)
+rotation_degrees = Vector3(0, 90, 0)
+data = ExtResource("36_vreni")
+
+[node name="EstrichKiste" parent="Interactables" instance=ExtResource("30_task_crate") groups=["snap_to_ground"]]
+position = Vector3(14.5, 0, 82.5)
+rotation_degrees = Vector3(0, 15, 0)
+interaction_id = "estrich_kiste"
+prompt_text = "Kiste ausräumen"
+label_text = "Estrich-Kiste"
+
+[node name="HeimTuer" parent="Interactables" instance=ExtResource("37_story_door") groups=["snap_to_ground"]]
+position = Vector3(0, 0, -21.7)
+instance_id = "falkennest_verwildert"
+required_quest = "main_1_2"
+closed_text = "Die Tür ist offen – drinnen ist das Heim, wie alle es kennen."
+
+[node name="HeimLeiter" parent="Interactables" instance=ExtResource("41_ladder") groups=["snap_to_ground"]]
+position = Vector3(5.6, 0, -21.6)
+interaction_id = "heim_dach"
+prompt_text = "Dach flicken"
+label_text = "Leiter"
+
+[node name="Wegzeichen1" parent="Interactables" instance=ExtResource("40_waymark") groups=["snap_to_ground"]]
+position = Vector3(-170, 0, -54)
+rotation_degrees = Vector3(0, 160, 0)
+interaction_id = "wegzeichen_1"
+prompt_text = "Wegzeichen ansehen"
+
+[node name="Wegzeichen2" parent="Interactables" instance=ExtResource("40_waymark") groups=["snap_to_ground"]]
+position = Vector3(-252, 0, 36)
+rotation_degrees = Vector3(0, 60, 0)
+interaction_id = "wegzeichen_2"
+prompt_text = "Wegzeichen ansehen"
+
+[node name="Wegzeichen3" parent="Interactables" instance=ExtResource("40_waymark") groups=["snap_to_ground"]]
+position = Vector3(-27, 0, -176)
+rotation_degrees = Vector3(0, -30, 0)
+interaction_id = "wegzeichen_3"
+prompt_text = "Wegzeichen ansehen"
+
 [node name="Buildings" type="Node3D" parent="." groups=["building_container"]]
 
 [node name="BuildZone" type="Node3D" parent="." groups=["snap_to_ground"]]
@@ -383,3 +434,41 @@ rotation_degrees = Vector3(0, 67, 0)
 [node name="Beeren3" parent="GatherPoints" instance=ExtResource("21_beeren") groups=["snap_to_ground"]]
 position = Vector3(-8, 0, -34)
 rotation_degrees = Vector3(0, 134, 0)
+
+[node name="Instances" type="Node3D" parent="."]
+script = ExtResource("38_instances")
+instance_scenes = Dictionary[String, PackedScene]({
+"falkennest_verwildert": ExtResource("39_verwildert")
+})
+
+[node name="LindwilDorfplatzLocation" type="Area3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(0, 0, 108)
+script = ExtResource("17_quest_location")
+location_id = "lindwil_dorfplatz"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="LindwilDorfplatzLocation"]
+shape = SubResource("BoxShape3D_story_area")
+
+[node name="Wegzeichen1Location" type="Area3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-170, 0, -54)
+script = ExtResource("17_quest_location")
+location_id = "wegzeichen_1"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Wegzeichen1Location"]
+shape = SubResource("BoxShape3D_story_area")
+
+[node name="Wegzeichen2Location" type="Area3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-252, 0, 36)
+script = ExtResource("17_quest_location")
+location_id = "wegzeichen_2"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Wegzeichen2Location"]
+shape = SubResource("BoxShape3D_story_area")
+
+[node name="Wegzeichen3Location" type="Area3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-27, 0, -176)
+script = ExtResource("17_quest_location")
+location_id = "wegzeichen_3"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Wegzeichen3Location"]
+shape = SubResource("BoxShape3D_story_area")

@@ -291,3 +291,18 @@ Vorlage für neue Einträge:
   wer welchen Zettel nimmt).
 - Folgen: Neue Jobs und gute Taten brauchen nur Datendateien und Arbeitsstellen in der Welt. Echte
   Job-Minispiele können später ein Ziel «minigame» ergänzen, ohne das Lohn- und Stufensystem zu ändern.
+
+## E-025: Story-Instanzen über der Welt, Hauptaufgaben starten von selbst
+- Datum: 2026-12-20
+- Status: angenommen
+- Kontext: Konzept 3.4 verlangt, dass Story-Momente, die einen Ort stark verändern (verwildertes Heim),
+  die öffentliche Welt nicht verändern. Im Mehrspielerbetrieb sind alle in derselben Szene.
+- Entscheidung: Eine Story-Instanz ist eine eigene kleine Szene, die der Server 600 m über dem Tal
+  aufbaut (ein Platz pro Spieler) und beim betroffenen Mitspieler unter gleichem Knotennamen ebenfalls.
+  Der Server versetzt die Figur hinein und hinaus; gespeichert wird der Platz vor der Tür.
+  Hauptaufgaben (`auto_start`) beginnen ohne Auftraggeberin, sobald die vorige erledigt ist.
+- Alternativen: eigene Szene pro Instanz mit Szenenwechsel (bricht Netzwerk und Streaming);
+  Welt pro Spieler umbauen (alle anderen sähen das verwilderte Heim).
+- Folgen: Instanzen nutzen dieselbe Anfrage-Technik wie die Welt (Knotenpfade). Andere Spieler sind in
+  der Instanz unsichtbar weit weg. Für Spielgruppen (Block D) kann ein Platz von mehreren geteilt werden.
+

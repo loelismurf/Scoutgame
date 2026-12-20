@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="3_interact_objective"]
+[ext_resource type="Resource" path="res://data/items/halstuch_eule.tres" id="4_halstuch_eule"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/deliver_objective.gd" id="5_deliver_objective"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("3_interact_objective")
+description = "Schneide die Brombeerranken zurück"
+interaction_id = "heim_brombeeren"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("3_interact_objective")
+description = "Öffne die alte Truhe"
+interaction_id = "heim_truhe"
+grant_item = ExtResource("4_halstuch_eule")
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("5_deliver_objective")
+description = "Bring das Halstuch der Eule"
+item = ExtResource("4_halstuch_eule")
+amount = 1
+npc_id = "npc_eule"
+
+[resource]
+script = ExtResource("1_quest")
+id = "main_1_3"
+title = "Ein verwildertes Heim"
+description = "Drinnen ist seit Jahren niemand mehr gewesen."
+category = "main"
+giver_npc_id = ""
+offer_text = "Staub, Spinnweben und Brombeerranken, die durchs Fenster gewachsen sind. Irgendwo hier muss das Halstuch sein."
+completion_text = "Mein Halstuch … nach all den Jahren. Danke dir!"
+objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
+required_quests = Array[String](["main_1_2"])
+auto_start = true
+repeatable = false
+reward_xp = 80
+reward_skills = Array[String](["natur", "handwerk"])
+reward_batzen = 0

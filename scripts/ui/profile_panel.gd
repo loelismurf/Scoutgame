@@ -21,6 +21,8 @@ func _ready() -> void:
 func refresh() -> void:
 	clear_content()
 	var progression: Progression = Client.get_state().progression
+	var pfadiname: String = Client.get_state().pfadiname
+	set_title("Pfadi-Pass" + (" – «%s»" % pfadiname if not pfadiname.is_empty() else ""))
 	var rank_progress: Vector2i = progression.rank_progress()
 	var title: String = progression.title()
 	add_content(make_label("Pfadi-Rang %d%s" % [progression.rank(), ("  ·  " + title) if title != "" else ""], 22))

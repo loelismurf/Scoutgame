@@ -26,6 +26,8 @@ extends Resource
 @export var objectives: Array[QuestObjective] = []
 ## Belohnung beim Abschluss.
 @export var reward_items: Array[ItemAmount] = []
+## Hauptgeschichte: beginnt von selbst, sobald die Vorbedingungen erfüllt sind (keine Figur nötig).
+@export var auto_start: bool = false
 ## Wiederholbar (Jobs, gute Taten): taucht nach dem Abschluss wieder auf. Erfahrung nimmt bei häufiger
 ## Wiederholung in derselben Woche ab (Konzept 7.2, data/balancing/progression.tres).
 @export var repeatable: bool = false

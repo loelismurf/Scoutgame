@@ -11,3 +11,5 @@ var text: String = ""
 var offers: Array[QuestData] = []
 ## Betreut die Figur einen Laden? Dann dessen ID (das Dialogfenster zeigt «Laden ansehen»).
 var shop_id: String = ""
+## Steht die Taufe an? Dann zeigt das Dialogfenster die Pfadinamen zur Auswahl.
+var choose_pfadiname: bool = false

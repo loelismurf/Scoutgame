@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="3_talk_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/go_to_objective.gd" id="4_go_to_objective"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("3_talk_objective")
+description = "Bring das Lagerbuch zur Eule beim Pfadiheim"
+npc_id = "npc_eule"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("4_go_to_objective")
+description = "Drück die klemmende Tür des Pfadiheims auf"
+location_id = "falkennest_verwildert"
+
+[resource]
+script = ExtResource("1_quest")
+id = "main_1_2"
+title = "Die Eule"
+description = "Margrit «Eule» Brunner war die letzte Leiterin der Abteilung Falkennest."
+category = "main"
+giver_npc_id = ""
+offer_text = "Im Lagerbuch steht ein Name: Margrit «Eule» Brunner. Bring ihr das Buch zum alten Pfadiheim am Waldrand."
+completion_text = "Mein altes Lagerbuch! Weisst du was? Im Heim liegt noch mein Halstuch. Die Tür klemmt, aber du schaffst das."
+objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+required_quests = Array[String](["main_1_1"])
+auto_start = true
+repeatable = false
+reward_xp = 60
+reward_skills = Array[String](["team"])
+reward_batzen = 0

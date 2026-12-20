@@ -41,6 +41,7 @@ func _ready() -> void:
 	Server.needs_changed.connect(_on_server_progression_changed.bind(true))
 	Server.player_notified.connect(_on_server_notified)
 	Server.quest_completed.connect(_on_server_quest_completed)
+	Server.player_message.connect(_on_server_message)
 	Network.connected_to_server.connect(func() -> void: _mirror = null)
 
 
@@ -131,6 +132,16 @@ func use_board(board: DeedBoard) -> void:
 	var talk_result: TalkResult = Server.request_use_board(Server.LOCAL_PLAYER_ID, board)
 	if talk_result != null:
 		Events.dialog_requested.emit(talk_result)
+
+
+## Durch eine Tür in eine Story-Instanz oder hinaus.
+func use_door(door: InstanceDoor) -> void:
+	_simple_action(&"door", [_path_of(door)])
+
+
+## Pfadinamen in der Taufe wählen.
+func choose_pfadiname(pfadiname: String) -> void:
+	_simple_action(&"pfadiname", [pfadiname])
 
 
 ## Auf einer Bank rasten.
@@ -251,6 +262,14 @@ func _run_action(player_id: int, action: StringName, args: Array) -> RequestResu
 			if args.size() != 1 or not args[0] is String:
 				return refused
 			return Server.request_eat(player_id, args[0])
+		&"door":
+			if args.size() != 1 or not args[0] is NodePath:
+				return refused
+			return Server.request_use_door(player_id, resolve(args[0]) as InstanceDoor)
+		&"pfadiname":
+			if args.size() != 1 or not args[0] is String:
+				return refused
+			return Server.request_choose_pfadiname(player_id, args[0])
 		&"rain_jump":
 			return Server.request_rain_jump(player_id) if args.is_empty() else refused
 		&"buy", &"sell":
@@ -301,7 +320,7 @@ func _send_talk(peer_id: int, talk_result: TalkResult) -> void:
 		offer_ids.append(quest.id)
 	if peer_id in multiplayer.get_peers():
 		_receive_talk.rpc_id(peer_id, talk_result.npc_id, talk_result.npc_name, talk_result.text, offer_ids,
-			talk_result.shop_id)
+			talk_result.shop_id, talk_result.choose_pfadiname)
 
 
 func handle_accept_quest(peer_id: int, quest_id: String, reported_position: Vector3) -> bool:
@@ -425,6 +444,13 @@ func _on_server_quest_completed(player_id: int, quest: QuestData) -> void:
 		_receive_quest_completed.rpc_id(player_id, quest.id)
 
 
+func _on_server_message(player_id: int, title: String, text: String) -> void:
+	if not is_remote() and player_id == Server.LOCAL_PLAYER_ID:
+		Events.message_requested.emit(title, text)
+	elif _is_remote_peer(player_id) and player_id in multiplayer.get_peers():
+		_receive_message.rpc_id(player_id, title, text)
+
+
 func _is_remote_peer(player_id: int) -> bool:
 	return Network.is_online() and Network.is_server() and player_id != Server.LOCAL_PLAYER_ID
 
@@ -448,6 +474,11 @@ func _receive_notification(text: String) -> void:
 
 
 @rpc("authority", "call_remote", "reliable")
+func _receive_message(title: String, text: String) -> void:
+	Events.message_requested.emit(title, text)
+
+
+@rpc("authority", "call_remote", "reliable")
 func _receive_quest_completed(quest_id: String) -> void:
 	var quest: QuestData = GameData.get_quest(quest_id)
 	if quest != null:
@@ -456,9 +487,10 @@ func _receive_quest_completed(quest_id: String) -> void:
 
 @rpc("authority", "call_remote", "reliable")
 func _receive_talk(npc_id: String, npc_name: String, text: String, offer_ids: PackedStringArray,
-		shop_id: String) -> void:
+		shop_id: String, choose_pfadiname: bool) -> void:
 	var talk_result := TalkResult.new()
 	talk_result.shop_id = shop_id
+	talk_result.choose_pfadiname = choose_pfadiname
 	talk_result.npc_id = npc_id
 	talk_result.npc_name = npc_name
 	talk_result.text = text

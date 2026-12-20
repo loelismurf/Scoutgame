@@ -27,7 +27,8 @@ Grafik-Einstellungen). Die Modelle sind noch stilisierte Platzhalter (siehe E-02
 Details: [Welt und Zonen](documentation/architecture/welt-und-zonen.md) ·
 [Bewegung, Kamera und Interaktion](documentation/gameplay/bewegung-kamera-interaktion.md) ·
 [Sammeln, Quests, Crafting, Bauen](documentation/gameplay/sammeln-quests-crafting-bauen.md) ·
-[Alltagssysteme](documentation/gameplay/alltagssysteme.md).
+[Alltagssysteme](documentation/gameplay/alltagssysteme.md),
+[Hauptgeschichte](documentation/gameplay/hauptgeschichte.md).
 
 ## Wo finde ich was?
 

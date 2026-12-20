@@ -49,6 +49,7 @@ func _process(delta: float) -> void:
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	if camera != null and _rain.emitting:
 		_rain.global_position = camera.global_position + Vector3(0, 12, 0)
+		_rain.visible = not StoryInstances.is_instance_position(camera.global_position)  # drinnen regnet es nicht
 
 
 ## Sofort alles nach Uhrzeit und Wetter einstellen (z. B. nach einem Zeitsprung).

@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/go_to_objective.gd" id="3_go_to_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="4_interact_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="5_talk_objective"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("3_go_to_objective")
+description = "Finde das dritte Wegzeichen am Wanderweg Nord"
+location_id = "wegzeichen_3"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("4_interact_objective")
+description = "Schau dir das dritte Wegzeichen an"
+interaction_id = "wegzeichen_3"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("5_talk_objective")
+description = "Erzähl der Eule von den drei Zeichen"
+npc_id = "npc_eule"
+
+[resource]
+script = ExtResource("1_quest")
+id = "main_3_3"
+title = "Das dritte Zeichen"
+description = "Das letzte Zeichen liegt am Weg zu den Bergen."
+category = "main"
+giver_npc_id = ""
+offer_text = "Das zweite Zeichen zeigt nach Nordosten zum Wanderweg in die Berge. Das letzte Zeichen wartet dort."
+completion_text = "Drei Wegzeichen – und sie zeigen alle zur Schlucht. Da steckt noch mehr dahinter …"
+objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
+required_quests = Array[String](["main_3_2"])
+auto_start = true
+repeatable = false
+reward_xp = 120
+reward_skills = Array[String](["orientierung", "natur"])
+reward_batzen = 30

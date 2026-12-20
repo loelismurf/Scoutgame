@@ -18,6 +18,15 @@ func before_all() -> void:
 	add_child(_main)
 	_player = _main.get_node("Player")
 	await wait_physics_frames(10)
+	# Die Hauptgeschichte (test_story.gd) läuft hier nicht mit – sonst zählt ihr Ziel bei den Markierungen.
+	_quests().load_from_dict({"completed": _all_story_quests()})
+
+
+func _all_story_quests() -> Array:
+	var ids: Array = []
+	for chapter: StoryChapterData in GameData.get_story_chapters():
+		ids.append_array(chapter.quest_ids)
+	return ids
 
 
 func after_all() -> void:

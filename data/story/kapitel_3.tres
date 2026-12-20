@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="StoryChapterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/story_chapter_data.gd" id="1_chapter"]
+
+[resource]
+script = ExtResource("1_chapter")
+number = 3
+id = "kapitel_3"
+title = "Die Karte spricht"
+summary = "Die Zeichen im Lagerbuch mit Karte und Kompass entschlüsseln."
+quest_ids = Array[String](["main_3_1", "main_3_2", "main_3_3"])
+completion_text = "Drei Wegzeichen im Fuchsenwald – und alle zeigen zur Schlucht. Fortsetzung folgt …"

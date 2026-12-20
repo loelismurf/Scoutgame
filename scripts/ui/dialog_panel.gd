@@ -30,6 +30,8 @@ func refresh() -> void:
 		button.text = "Aufgabe annehmen: %s" % quest.title
 		button.pressed.connect(_on_accept_pressed.bind(quest.id))
 		add_content(button)
+	if _talk.choose_pfadiname:
+		_add_pfadiname_choice()
 	if not _talk.shop_id.is_empty():
 		var shop_button := Button.new()
 		shop_button.text = "Laden ansehen"
@@ -39,6 +41,24 @@ func refresh() -> void:
 	bye.text = "Tschüss!"
 	bye.pressed.connect(close_requested.emit)
 	add_content(bye)
+
+
+# Taufe: alle erlaubten Pfadinamen als Knöpfe (Liste in data/story/pfadinamen.tres).
+func _add_pfadiname_choice() -> void:
+	add_content(make_label("Welcher Pfadiname passt zu dir?", 18))
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	for pfadiname: String in GameData.pfadinamen.names:
+		var button := Button.new()
+		button.text = pfadiname
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.pressed.connect(func() -> void:
+			Client.choose_pfadiname(pfadiname)
+			close_requested.emit())
+		grid.add_child(button)
+	add_content(grid)
 
 
 func _on_accept_pressed(quest_id: String) -> void:

@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/build_objective.gd" id="3_build_objective"]
+[ext_resource type="Resource" path="res://data/buildings/feuerstelle.tres" id="4_feuerstelle"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="5_talk_objective"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("3_build_objective")
+description = "Bau eine Feuerstelle"
+building = ExtResource("4_feuerstelle")
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("5_talk_objective")
+description = "Zeig sie der Eule"
+npc_id = "npc_eule"
+
+[resource]
+script = ExtResource("1_quest")
+id = "main_2_3"
+title = "Eine Feuerstelle fürs Heim"
+description = "Zu einem Pfadiheim gehört eine richtige Feuerstelle."
+category = "main"
+giver_npc_id = ""
+offer_text = "Bau in der Bauzone bei der Lagerwiese eine Feuerstelle aus Steinen. Mit B öffnest du das Baumenü."
+completion_text = "Eine Feuerstelle, ein Dach, Freunde im Dorf – das Falkennest hat wieder ein Zuhause."
+objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+required_quests = Array[String](["main_2_2"])
+auto_start = true
+repeatable = false
+reward_xp = 90
+reward_skills = Array[String](["baukunst"])
+reward_batzen = 25

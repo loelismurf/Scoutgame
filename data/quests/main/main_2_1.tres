@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/craft_objective.gd" id="3_craft_objective"]
+[ext_resource type="Resource" path="res://data/items/bretter.tres" id="4_bretter"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="5_interact_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="6_talk_objective"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("3_craft_objective")
+description = "Stell 4 Bretter an der Werkbank her"
+item = ExtResource("4_bretter")
+amount = 4
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("5_interact_objective")
+description = "Flick das Dach (Leiter beim Heim)"
+interaction_id = "heim_dach"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("6_talk_objective")
+description = "Erzähl es der Eule"
+npc_id = "npc_eule"
+
+[resource]
+script = ExtResource("1_quest")
+id = "main_2_1"
+title = "Das Dach flicken"
+description = "Durch das Dach des Heims regnet es herein."
+category = "main"
+giver_npc_id = ""
+offer_text = "Ins Heim regnet es herein. Stell an der Werkbank Bretter her und flick das Dach – die Leiter steht schon da."
+completion_text = "Dicht! Jetzt bleibt es drinnen trocken."
+objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
+required_quests = Array[String](["main_1_5"])
+auto_start = true
+repeatable = false
+reward_xp = 90
+reward_skills = Array[String](["baukunst", "handwerk"])
+reward_batzen = 20

@@ -9,6 +9,7 @@ const LOCATION_REACHED: StringName = &"location_reached"
 const OBJECT_INTERACTED: StringName = &"object_interacted"
 const ITEM_CRAFTED: StringName = &"item_crafted"
 const BUILDING_BUILT: StringName = &"building_built"
+const PFADINAME_CHOSEN: StringName = &"pfadiname_chosen"
 
 ## Art des Ereignisses (eine der Konstanten oben).
 var type: StringName
