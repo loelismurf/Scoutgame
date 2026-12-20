@@ -234,8 +234,8 @@ Umgesetzt in Block C, aktuelle Werte: [Grafikprofile](../architecture/grafikprof
   Look einheitlich (Details in den [Produktionsstandards](../architecture/produktionsstandards.md)).
 - **Austauschbar:** Platzhalter und Bausatz-Teile behalten Namen und Pivot, damit bessere Modelle ohne
   Umbau eingesetzt werden können.
-- **Offen:** E-033 sieht nur noch Forward+ vor; umgesetzt sind heute die Profile oben mit Compatibility-Renderer
-  als Rückfall für schwache PCs (E-021). Entscheid Projektinhaber steht aus.
+- **Renderer (E-035):** Forward+ ist der Hauptrenderer für «Mittel» bis «Ultra». Der Compatibility-Renderer
+  bleibt als Rückfall für «Sehr niedrig» und «Niedrig», damit schwache PCs spielbar bleiben (E-021).
 
 
 Zusätzlich: Auflösungs-Skalierung (50–100 %, später FSR), FPS-Begrenzung, V-Sync.

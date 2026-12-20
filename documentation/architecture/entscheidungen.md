@@ -463,5 +463,19 @@ Vorlage für neue Einträge:
   Abschnitte 4–5 angepasst. Bausatz-Teile behalten Namen und Pivot, damit Platzhalter jederzeit durch
   bessere Modelle ersetzt werden können. Die Dauer der Inhaltspakete wird nach dem Stil-Test neu geschätzt.
 - Zusammenführung (2026-12-20): E-033 deckt sich mit E-021 (Aussehen zuerst). Widerspruch: E-033 streicht den
-  Compatibility-Renderer, E-021 und der Code behalten ihn als Rückfall für «Sehr niedrig»/«Niedrig» – offen.
+  Compatibility-Renderer, E-021 und der Code behalten ihn als Rückfall für «Sehr niedrig»/«Niedrig» –
+  entschieden in E-035 (Rückfall bleibt).
   E-034 ist das Zielbild; umgesetzt sind heute Platzhalter mit Farbpalette (E-020), austauschbar nach E-021.
+
+## E-035: Compatibility-Renderer bleibt als Rückfall für schwache PCs
+- Datum: 2026-12-20
+- Status: angenommen (Entscheid Projektinhaber) – ändert E-033 in diesem Punkt
+- Kontext: E-033 wollte nur noch Forward+ verwenden; E-021 und der Code haben den Compatibility-Renderer
+  als Rückfall für schwache PCs. Beim Zusammenführen von main war das offen.
+- Entscheidung: Forward+ bleibt Hauptrenderer und Ziel für den Look (Mittelklasse-PC, E-033). Die Profile
+  «Sehr niedrig» und «Niedrig» laufen weiterhin mit dem Compatibility-Renderer, damit das Spiel auf schwachen
+  PCs spielbar bleibt – schlichter, aber vollständig.
+- Alternativen: Nur Forward+ (ein Renderer weniger zu pflegen, schwache PCs fallen weg).
+- Folgen: Neue Shader und Effekte brauchen einen einfachen Weg im Compatibility-Renderer (oder werden dort
+  abgeschaltet); der Rauchtest und der Test auf schwachem PC prüfen beide Renderer.
+
