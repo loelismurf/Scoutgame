@@ -353,6 +353,7 @@ func _tour_endless(state: PlayerState) -> void:
 	Server.start_story(Server.LOCAL_PLAYER_ID)
 	_hud.close_panel()
 	await _frames(10)
+	await _map_shot("e_karte_geruechte")  # Orte noch unentdeckt: Wimpel mit «?»
 	var sites: StorySites = _node("StorySites") as StorySites
 	var index: int = 0
 	for site: Node in sites.get_children():
@@ -362,6 +363,26 @@ func _tour_endless(state: PlayerState) -> void:
 		index += 1
 		await _view(center + Vector3(6, 0, 6), Vector3(-1, 0, -1), "e%d_ort_nah" % index)
 		await _view(center + Vector3(40, 0, 40), Vector3(-1, 0, -1), "e%d_ort_weit" % index)
+	# Karte und Tagebuch: einen Ort entdecken und eine erlebte Geschichte eintragen (nur fürs Bild).
+	var thread: StoryThread = state.story_thread
+	Server.endless.on_location_reached(Server.LOCAL_PLAYER_ID,
+		StoryWeaver.discovery_id(thread.seed_value, thread.open_discoveries[0]))
+	thread.chronicle.append(GameData.story_weaver.story_title_of(StoryWeaver.episode_id(thread.seed_value, 0)))
+	Server.count_stat(Server.LOCAL_PLAYER_ID, "stories_completed")
+	Server.quests_changed.emit(Server.LOCAL_PLAYER_ID)
+	await _map_shot("e_karte_entdeckt")
+	_hud.open_panel(_main.get_node("HUD/Root/Menus/JournalPanel"))
+	await _save("e_tagebuch")
+	_hud.close_panel()
+
+
+func _map_shot(file_name: String) -> void:
+	var map_panel: MapPanel = _main.get_node("HUD/Root/Menus/MapPanel")
+	_hud.open_panel(map_panel)
+	while not map_panel.is_ready():
+		await _frames(5)
+	await _save(file_name)
+	_hud.close_panel()
 
 
 # Nur Landschaft: Boden, Wege, Hänge und Berge (zum Vergleichen von Boden-Material und Gelände).

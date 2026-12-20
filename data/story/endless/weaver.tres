@@ -20,5 +20,6 @@ wanderer_swatches = Array[StringName]([&"stoff_braun", &"stoff_orange", &"stoff_
 place_names = Array[String](["Krähenfels", "Moosbühl", "Hirschboden", "Tannenbühl", "Lärchenstutz", "Dachsgraben", "Erlenried", "Birkenmoos", "Wolfsboden", "Steinriegel", "Föhrenrank", "Rabenstein", "Fuchsloch", "Heidenbühl", "Sonnenrain", "Eichenkopf"])
 reference_phrase = "vom Pfadiheim"
 reference_point = Vector2(0, -20)
+max_distance = 370.0
 world = ExtResource("2_world")
 finale_items = Array[ExtResource("9_item_data")]([ExtResource("3_kekse"), ExtResource("4_zopf"), ExtResource("5_wanderstock"), ExtResource("6_fackel")])

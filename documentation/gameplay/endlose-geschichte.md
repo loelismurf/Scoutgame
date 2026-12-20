@@ -17,8 +17,13 @@ Stand: Ausbau zur Alpha. Entscheidung: [E-039](../architecture/entscheidungen.md
 - An manchen Orten steht eine **wandernde Figur** (Wanderin Ursina, Hirt Mattia, Kartografin Flurina …).
   In einer Geschichte trifft man immer wieder dieselbe – das hält die Episoden zusammen.
 - Texte nennen Ort und Richtung: «die alte Mauer am Krähenfels, etwa 300 m östlich vom Pfadiheim» – so hilft
-  Karte und Kompass. Ziele zeigen wie gewohnt «▼» mit Entfernung; unentdeckte Orte haben **keine**
+  Karte und Kompass. Ziele zeigen wie gewohnt «▼» mit Entfernung; unentdeckte Orte haben in der Welt **keine**
   Markierung (man soll sie finden).
+- **Karte (M):** Jeder Ort ist ein kleiner Wimpel. Unentdeckte zeigen nur «?» – man weiss ungefähr, wo etwas
+  ist, aber nicht was. Entdeckte Orte und Orte laufender Episoden stehen mit Namen da.
+- **Tagebuch (J):** Unter den laufenden Aufgaben steht «Erlebte Geschichten» mit der Zahl abgeschlossener
+  Geschichten und entdeckter Orte und den Titeln der letzten Geschichten (neueste zuerst, wie viele:
+  `chronicle_size` in `weaver.tres`).
 - Kein Druck, nichts verfällt: Orte bleiben liegen, bis man kommt (Designregel «kein Verfall bei Abwesenheit»).
 
 ## 2. Wie es funktioniert
@@ -49,9 +54,10 @@ Weitere. Gleiche ID → auf jedem Rechner dieselbe Quest, derselbe Ort, dieselbe
 | Orte in der Welt | `scripts/story/endless/story_sites.gd` (Knoten `World/StorySites`) | Baut Orte auf und ab |
 | Aussehen der Orte | `scenes/story/sites/site_*.tscn`, Wimpel `site_beacon.tscn` | Im Editor frei gestaltbar |
 
-**Wo liegen die Orte?** Der Weber sucht im Umkreis von 90–420 m um das Pfadiheim einen Platz, der flach ist
+**Wo liegen die Orte?** Der Weber sucht im Umkreis von 90–370 m um das Pfadiheim einen Platz, der flach ist
 (höchstens 16°), auf dem kein Baum wächst, der nicht im See oder am Bach liegt, nicht auf einem Weg und nicht
-bei Häusern. Entdeckungsorte verteilen sich rundherum (goldener Winkel), damit sie nicht alle auf einer Seite
+bei Häusern. 370 m ist so gewählt, dass jeder Ort auf der Karte liegt (Ausschnitt ±400 m in
+`data/map/tannental_map.tres`; ein Test prüft das). Entdeckungsorte verteilen sich rundherum (goldener Winkel), damit sie nicht alle auf einer Seite
 liegen. Alles aus den Daten der Welt (`TerrainSampler`), darum überall gleich.
 
 **Server-autoritativ:** Nur der Server startet Episoden, entdeckt Orte und zählt weiter. Orte anderer Spieler
@@ -120,15 +126,15 @@ einzeln auf den Boden gesetzt.
 - `tests/unit/test_endless_story.gd` – Bausteine, Datenregeln, gleiche Quest aus gleicher ID, 90 Episoden
   ohne Platzhalter- und Grammatikfehler, gute Plätze, Kartenstapel, Faden im Spielstand.
 - `tests/integration/test_endless_story_world.gd` – im echten Spiel: Orte nach Kapitel 1, Entdecken durch
-  Hingehen, Ersatzort nach dem Erledigen, vier Episoden über eine Geschichtsgrenze, Speichern/Laden.
-- Bildertour: `… res://tests/visual_tour.tscn -- --nur=geschichte` (Orte von nah und von weit).
+  Hingehen, Ersatzort nach dem Erledigen, vier Episoden über eine Geschichtsgrenze, Speichern/Laden,
+  Wimpel auf der Karte («?» vor dem Entdecken, Name danach) und «Erlebte Geschichten» im Tagebuch.
+- Bildertour: `… res://tests/visual_tour.tscn -- --nur=geschichte` (Orte von nah und von weit, Karte vor
+  und nach dem Entdecken, Tagebuch).
 - Tests, die nur einzelne Quests prüfen, schalten die endlose Geschichte mit `Server.endless.enabled = false` aus.
 
 ## 5. Grenzen und Ideen für später
 
-- Orte erscheinen noch nicht auf der Karte (M). Idee: «?» für Gerüchte, Symbol für entdeckte Orte.
-- Die Chronik (Titel abgeschlossener Geschichten) steht im Spielstand, aber noch in keinem Fenster
-  (Idee: Seite im Tagebuch «Erlebte Geschichten»).
+- Namen auf der Karte können sich mit Ortsnamen überdecken, wenn ein Wimpel nahe bei einem Dorf liegt.
 - Gruppen: Jeder erlebt seine eigene Geschichte; Orte von Gruppenmitgliedern sieht man nicht. Idee: Episoden
   einer Spielgruppe teilen (wie Story-Instanzen).
 - Ändern sich die Bausteine (neue Handlung, andere Reihenfolge), kann eine laufende Episode nach einem

@@ -36,8 +36,8 @@ extends Resource
 @export var world: WorldData
 ## Orte liegen mindestens so weit vom Bezugspunkt weg …
 @export_range(0.0, 500.0, 5.0, "suffix:m") var min_distance: float = 90.0
-## … und höchstens so weit.
-@export_range(50.0, 800.0, 5.0, "suffix:m") var max_distance: float = 420.0
+## … und höchstens so weit. Klein genug, dass alle Orte auf der Karte liegen (data/map/: ±400 m).
+@export_range(50.0, 800.0, 5.0, "suffix:m") var max_distance: float = 370.0
 ## Abstand zum Rand der Welt.
 @export_range(0.0, 200.0, 5.0, "suffix:m") var world_margin: float = 40.0
 ## Höchste Steigung am Ort und rundherum.

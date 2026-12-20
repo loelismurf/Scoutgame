@@ -134,6 +134,8 @@ func test_discoveries_are_endless_and_well_placed() -> void:
 		assert_lt(absf(point.y), limit, "in der Welt")
 		var distance: float = point.distance_to(_weaver.config.reference_point)
 		assert_between(distance, _weaver.config.min_distance - 1.0, _weaver.config.max_distance + 1.0)
+		var on_map: Rect2 = Rect2(GameData.map.area_min, GameData.map.area_max - GameData.map.area_min)
+		assert_true(on_map.has_point(point), "%s liegt auf der Karte (M)" % id)
 
 
 func test_dative_forms() -> void:

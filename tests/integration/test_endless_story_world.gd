@@ -1,5 +1,5 @@
 # Endlose Geschichte im echten Spiel (E-039): Entdeckungsorte ab Kapitel 1, Entdecken durch Hingehen,
-# neuer Ort nach dem Erledigen, Episoden ohne Ende nach dem letzten Kapitel, Spielstand.
+# neuer Ort nach dem Erledigen, Episoden ohne Ende nach dem letzten Kapitel, Spielstand, Karte und Tagebuch.
 # Gelöst wird über die Server-Anfragen – genau wie Welt-Objekte und Fenster es tun.
 extends GutTest
 
@@ -33,6 +33,28 @@ func _state() -> PlayerState:
 
 func _thread() -> StoryThread:
 	return _state().story_thread
+
+
+func _map() -> MapPanel:
+	return _main.get_node("HUD/Root/Menus/MapPanel") as MapPanel
+
+
+## Wimpel auf der Karte: Quest-ID → «schon entdeckt?»
+func _map_marks() -> Dictionary:
+	var result: Dictionary = {}
+	for mark: Dictionary in _map().story_site_marks():
+		result[mark["id"]] = mark["known"]
+	return result
+
+
+# Alle Texte im Tagebuch-Fenster, zu einem String verbunden.
+func _journal_text() -> String:
+	var journal: JournalPanel = _main.get_node("HUD").get_node("%JournalPanel")
+	journal.refresh()
+	var texts: PackedStringArray = []
+	for label: Node in journal.find_children("*", "Label", true, false):
+		texts.append((label as Label).text)
+	return "\n".join(texts)
 
 
 func _sites() -> StorySites:
@@ -105,6 +127,8 @@ func _find_npc(npc_id: String) -> Npc:
 
 func test_1_nothing_before_chapter_1() -> void:
 	assert_true(_thread().open_discoveries.is_empty(), "noch keine Entdeckungsorte")
+	assert_true(_map().story_site_marks().is_empty(), "keine Wimpel auf der Karte")
+	assert_false(_journal_text().contains("Erlebte Geschichten"), "noch nichts erlebt")
 	for quest_id: String in _state().quest_log.get_active_ids():
 		assert_false(StoryWeaver.is_generated(quest_id), "keine erfundenen Quests am Anfang")
 
@@ -123,6 +147,13 @@ func test_2_discoveries_appear_after_chapter_1() -> void:
 		assert_false(_state().quest_log.is_active(quest_id), "noch nicht entdeckt")
 	for quest_id: String in _state().quest_log.get_active_ids():
 		assert_false(quest_id.begins_with("gen_ep_"), "die endlose Geschichte wartet aufs letzte Kapitel")
+	var marks: Dictionary = _map_marks()
+	assert_eq(marks.size(), GameData.story_weaver.config.discovery_count, "jeder Ort als Wimpel auf der Karte")
+	assert_false(true in marks.values(), "unentdeckte Orte zeigen nur «?»")
+	# Einmal zeichnen lassen (ohne das Kartenbild zu rechnen) – darf keinen Fehler geben.
+	_map().show()
+	await wait_process_frames(2)
+	_map().hide()
 
 
 func test_3_discover_solve_and_replace() -> void:
@@ -132,6 +163,8 @@ func test_3_discover_solve_and_replace() -> void:
 	await _place_player(site.global_position)
 	assert_true(_state().quest_log.is_active(quest_id), "Hingehen = entdecken, die Aufgabe beginnt")
 	assert_eq(_state().progression.get_stat("places_discovered"), 1)
+	assert_true(_map_marks()[quest_id], "entdeckter Ort mit Namen auf der Karte")
+	assert_string_contains(_journal_text(), "Entdeckte Orte: 1")
 	await _solve(quest_id)
 	assert_false(_state().quest_log.is_active(quest_id), "Aufgabe erledigt")
 	assert_false(number in _thread().open_discoveries, "erledigter Ort ist weg")
@@ -159,6 +192,11 @@ func test_4_story_never_ends() -> void:
 	assert_eq(_state().progression.get_stat("stories_completed"), 1)
 	assert_true(_state().quest_log.is_active(StoryWeaver.episode_id(_thread().seed_value, 4)),
 		"und die nächste Geschichte geht schon weiter")
+	var journal: String = _journal_text()
+	assert_string_contains(journal, "Erlebte Geschichten")
+	assert_string_contains(journal, _thread().chronicle[0], "Titel der Geschichte im Tagebuch")
+	assert_true(_map_marks().get(StoryWeaver.episode_id(_thread().seed_value, 4), false),
+		"Ort der laufenden Episode auf der Karte")
 
 
 func test_5_thread_survives_save_and_load() -> void:

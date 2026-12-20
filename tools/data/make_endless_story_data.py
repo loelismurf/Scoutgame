@@ -76,7 +76,7 @@ def make_weaver():
     text += "wanderer_greetings = %s\n" % arr(WEAVER["wanderer_greetings"])
     text += "wanderer_swatches = Array[StringName]([%s])\n" % swatches
     text += "place_names = %s\n" % arr(WEAVER["place_names"])
-    text += 'reference_phrase = "vom Pfadiheim"\nreference_point = Vector2(0, -20)\n'
+    text += 'reference_phrase = "vom Pfadiheim"\nreference_point = Vector2(0, -20)\nmax_distance = 370.0\n'
     text += 'world = ExtResource("2_world")\n'
     text += 'finale_items = Array[ExtResource("9_item_data")]([%s])\n' % item_refs
     write("weaver.tres", text)

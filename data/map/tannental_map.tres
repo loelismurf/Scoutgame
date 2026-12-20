@@ -23,3 +23,4 @@ labels = Dictionary[String, Vector2]({
 "Aussicht": Vector2(40, -2)
 })
 show_quest_targets = true
+show_story_sites = true
