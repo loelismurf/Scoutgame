@@ -52,6 +52,8 @@ var departments: DepartmentRegistry = DepartmentRegistry.new(self)
 var projects: ProjectService = ProjectService.new(self)
 ## Spielgruppen (Block D): scripts/coop/group_service.gd
 var groups: GroupService = GroupService.new(self)
+## Chat und Moderation (Block D): scripts/chat/chat_service.gd
+var chat: ChatService = ChatService.new(self)
 # Regeln der Abteilungen (Wahlen, inaktive Leitung) regelmässig prüfen.
 var _department_timer: Timer
 
@@ -94,6 +96,7 @@ func remove_player(player_id: int) -> void:
 	if instances != null:
 		instances.close_for(player_id)
 	groups.forget(player_id)
+	chat.forget(player_id)
 	var companions: CompanionManager = companion_manager()
 	if companions != null:
 		companions.release(player_id)
@@ -135,6 +138,8 @@ func restore_player(player_id: int, account_id: String, data: Dictionary) -> voi
 	camps.resume(player_id)
 	departments.touch(account_id)
 	projects.grant_pending(player_id)
+	if not state.muted.is_empty() or not state.blocked.is_empty():
+		chat.safety_changed.emit(player_id)  # Client erfährt, wen er stumm/blockiert hat
 
 
 ## Alle gebauten Objekte als speicherbare Daten.
@@ -217,6 +222,7 @@ func reset() -> void:
 	_player_nodes.clear()
 	departments.clear()
 	groups.clear()
+	chat.clear()
 
 
 ## Anzeigename eines Spielers: Pfadiname, sonst der gewählte Spielername.

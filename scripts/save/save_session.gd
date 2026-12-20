@@ -19,6 +19,8 @@ const DEFAULT_ROOT: String = "user://server_data"
 const CONFIG_PATH: String = "res://data/balancing/save.tres"
 const SAVE_DIR_FLAG: String = "--save-dir="
 const ACCOUNTS_FILE: String = "accounts.json"
+const MODERATION_FILE: String = "moderation.json"
+const CHAT_LOG_DIR: String = "chat"
 
 ## Für Tests: anderer Speicherordner (leer = Standard).
 static var root_override: String = ""
@@ -68,6 +70,11 @@ func _ready() -> void:
 	Server.building_removed.connect(_on_building_removed)
 	Server.department_changed.connect(_on_department_changed)
 	Server.building_changed.connect(_on_building_changed)
+	Server.chat.safety_changed.connect(_on_player_changed)
+	Server.chat.logged.connect(_on_chat_logged)
+	Server.chat.reported.connect(_on_chat_reported)
+	Server.chat.moderation_changed.connect(_on_moderation_changed)
+	_prune_chat_logs()
 	_autosave_timer = Timer.new()
 	_autosave_timer.wait_time = maxf(_config.autosave_seconds, 1.0)
 	_autosave_timer.timeout.connect(save_game)
@@ -143,6 +150,7 @@ func load_game() -> void:
 	else:
 		_last_transaction_id = String(world.get("last_transaction_id", ""))
 
+	Server.chat.restore_moderation(_store.read_json(MODERATION_FILE).get("accounts", {}))
 	Server.departments.clear()
 	for department_data: Dictionary in departments.values():
 		Server.departments.restore(department_data)
@@ -261,6 +269,44 @@ func _on_player_changed(player_id: int) -> void:
 		return
 	_dirty_players[player_id] = true
 	_queue_flush()
+
+
+# Chatprotokoll: eine Zeile pro Nachricht in chat/JJJJ-MM-TT.jsonl, nur für Meldungen und Moderation.
+func _on_chat_logged(entry: Dictionary) -> void:
+	if _store == null:
+		return
+	var day: String = Time.get_datetime_string_from_system(true).substr(0, 10)
+	var file_path: String = _store.path("%s/%s.jsonl" % [CHAT_LOG_DIR, day])
+	DirAccess.make_dir_recursive_absolute(file_path.get_base_dir())
+	var mode: FileAccess.ModeFlags = FileAccess.READ_WRITE if FileAccess.file_exists(file_path) else FileAccess.WRITE
+	var file := FileAccess.open(file_path, mode)
+	if file == null:
+		return
+	file.seek_end()
+	file.store_line(JSON.stringify(entry))
+	file.close()
+
+
+# Protokolle älter als log_days löschen (Datenschutz: 30 Tage).
+func _prune_chat_logs() -> void:
+	var dir_path: String = _store.path(CHAT_LOG_DIR)
+	if not DirAccess.dir_exists_absolute(dir_path):
+		return
+	var oldest: String = Time.get_date_string_from_unix_time(
+		int(Time.get_unix_time_from_system()) - GameData.chat.log_days * 86400)
+	for file_name: String in DirAccess.get_files_at(dir_path):
+		if file_name.get_basename() < oldest:
+			DirAccess.remove_absolute(dir_path.path_join(file_name))
+
+
+func _on_chat_reported(report: Dictionary) -> void:
+	if _store != null:
+		_store.write_json("reports/%s_%d.json" % [String(report["time"]).replace(":", "-"), Time.get_ticks_msec()], report)
+
+
+func _on_moderation_changed() -> void:
+	if _store != null:
+		_store.write_json(MODERATION_FILE, {"save_version": SaveStore.SAVE_VERSION, "accounts": Server.chat.moderation_to_dict()})
 
 
 func _on_building_spawned(instance: Node3D, _building: BuildingData) -> void:

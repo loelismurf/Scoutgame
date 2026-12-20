@@ -84,6 +84,8 @@ func request_invite(player_id: int, target_id: int) -> RequestResult:
 	var inviter: Node3D = _server.get_player_node(player_id)
 	if inviter == null or not _server._is_near(target_id, inviter.global_position, config().invite_radius):
 		return _server._fail(player_id, TranslationServer.translate("Einladen kannst du, wer in deiner Nähe ist."))
+	if _server.chat.is_blocked_between(player_id, target_id):
+		return _server._fail(player_id, TranslationServer.translate("Das geht nicht."))
 	if is_grouped(target_id):
 		return _server._fail(player_id, TranslationServer.translate("%s ist schon in einer Gruppe.") % _server.display_name_of(target_id))
 	if members_of(player_id).size() >= config().max_size:

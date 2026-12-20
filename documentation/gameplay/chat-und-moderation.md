@@ -1,0 +1,53 @@
+# Chat und Moderation
+
+Stand: Block D. Konzept: [Spielsysteme – Kommunikation und Sicherheit](../konzept/03-spielsysteme.md),
+[Technik](../konzept/08-technik.md) (Chat: Server filtert, verteilt, protokolliert). Entscheidung: E-031.
+
+## Im Spiel
+
+- **Enter** öffnet den Chat unten links, **Esc** schliesst ihn. Der Knopf links wechselt den Kanal:
+  **Umgebung** (wer im Umkreis von 30 m steht), **Gruppe** (Spielgruppe), **Abteilung**. Einen Welt-Chat
+  gibt es nicht. Nachrichten in der Umgebung erscheinen auch als Sprechblase über der Figur.
+- **Schnellchat und Emotes:** fertige Sätze («Hallo!», «Brauchst du Hilfe?», «Folge mir!» …) und Emotes
+  (winken, Pfadigruss, Daumen hoch, tanzen). Gehen immer – auch vor dem Einstieg und bei gesperrtem Chat.
+- **Einstieg:** Freier Chat erst nach der Quest «Die Eule» (main_1_2), vorher nur Schnellchat.
+- **Filter:** Gesperrte Wörter werden durch Sternchen ersetzt (auch «a u s e i n a n d e r» geschrieben).
+  Nachrichten mit persönlichen Daten (Telefonnummer, E-Mail, Links, Adressen, andere Dienste) werden gar
+  nicht verschickt; man bekommt einen Hinweis.
+- **Spam-Schutz:** höchstens 200 Zeichen, 5 Nachrichten in 10 Sekunden; dieselbe Nachricht noch einmal
+  wird zusammengefasst («×2»).
+- **⚙ im Chat:** Kanäle einzeln ausblenden, Modus «Nur Schnellchat».
+- **Spielgruppe (K) → In der Nähe:** *Stumm* (Chat und Emotes ausblenden), *Blockieren* (beide sehen und
+  hören sich nicht mehr, keine Einladungen; eine gemeinsame Gruppe wird verlassen), *Melden …* mit Grund.
+  Die Meldung enthält die letzten 50 Nachrichten, die man selbst gesehen hat.
+
+## Moderation
+
+In der Alpha moderiert der Projektinhaber selbst. Meldungen liegen auf dem Server in `reports/`, das
+Protokoll in `chat/` (30 Tage). Werkzeuge im Code: `Server.chat.warn(konto)`, `Server.chat.ban_chat(konto,
+stunden)` (0 = aufheben); gespeichert in `moderation.json`. Ein Moderationsfenster folgt in der Alpha.
+
+## Technik
+
+| Teil | Datei |
+|---|---|
+| Regeln, Verteilung, Melden, Sperren (Server) | `scripts/chat/chat_service.gd` → `Server.chat` |
+| Wort- und Datenfilter | `scripts/moderation/text_filter.gd` (`censor`, `contains_personal_data`) |
+| Chatfenster, Sprechblasen | `scripts/ui/chat_box.gd` (im HUD) |
+| Stumm/Blockieren/Melden | `scripts/ui/group_panel.gd`; `PlayerState.muted`, `PlayerState.blocked` |
+| Anfragen | `Client.chat("text"/"quick"/"emote", kanal, inhalt)`, `Client.safety("mute"/"block"/"report", id, wert)` |
+| Speichern | `SaveSession` (Protokoll, Meldungen, moderation.json) |
+| Test | `tests/integration/test_chat.gd` |
+
+## Veränderbare Werte (`data/`)
+
+| Datei | Was |
+|---|---|
+| `data/balancing/chat.tres` | Länge, Spam-Grenzen, Wiederholungszeit, Umkreis, Einstiegs-Quest, Schnellchat-Sätze, Emotes, Meldegründe, Zusammenhang, Aufbewahrung |
+| `data/moderation/blocked_words.tres` | gesperrte und erlaubte Wörter |
+
+## Noch nicht drin
+
+- Privatnachrichten (brauchen Freundesliste und Altersgruppe), Altersgruppe beim ersten Start.
+- Moderationsfenster, Kontosperre; Emote-Animationen (heute Sprechblase und Chatzeile).
+- Wortlisten für Schweizerdeutsch und weitere Sprachen ausbauen.

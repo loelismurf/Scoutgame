@@ -275,6 +275,15 @@ func _tour_coop(state: PlayerState) -> void:
 	_hud._toggle_panel(_hud._group_panel)
 	await _save("45_gruppenfenster")
 	_hud.close_panel()
+	# Chat: Nachrichten, Emote, Sprechblase, offenes Chatfenster mit Schnellchat
+	Server.chat.request_send(Server.LOCAL_PLAYER_ID, "local", "Die Brücke hält! Wer kommt rüber?")
+	Server.chat.request_quick(Server.LOCAL_PLAYER_ID, "local", 5)
+	Server.chat.request_emote(Server.LOCAL_PLAYER_ID, "pfadigruss")
+	var box: ChatBox = _hud.get_chat_box()
+	box.open()
+	box._quick_box.show()
+	await _save("46_chat")
+	box.close()
 
 
 func _tour_finish_stage(state: PlayerState, site: BuildProject) -> void:

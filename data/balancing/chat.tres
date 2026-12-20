@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ChatConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/chat_config.gd" id="1_config"]
+
+[resource]
+script = ExtResource("1_config")
+max_length = 200
+burst_count = 5
+burst_seconds = 10.0
+repeat_seconds = 30.0
+local_radius = 30.0
+free_chat_after_quest = "main_1_2"
+quick_phrases = Array[String](["Hallo!", "Brauchst du Hilfe?", "Danke!", "Folge mir!", "Warte kurz!", "Gut gemacht!", "Ich komme!", "Tschüss!"])
+emotes = {
+"daumen_hoch": "zeigt Daumen hoch",
+"pfadigruss": "grüsst mit dem Pfadigruss",
+"tanzen": "tanzt",
+"winken": "winkt"
+}
+report_context = 50
+report_reasons = Array[String](["Beleidigung", "Persönliche Daten", "Spam", "Belästigung", "Etwas anderes"])
+log_days = 30

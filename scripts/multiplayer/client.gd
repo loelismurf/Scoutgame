@@ -30,6 +30,10 @@ signal request_finished(action: StringName, ok: bool, target: Variant)
 signal department_changed
 ## Eigene Spielgruppe oder Einladung hat sich geändert
 signal group_changed
+## Eine Chatnachricht ist angekommen: {channel, kind, from, name, text, repeat, time}
+signal chat_received(entry: Dictionary)
+## Wen man stummgeschaltet/blockiert hat, hat sich geändert
+signal safety_changed
 
 # Nur als Client: Kopie des eigenen Zustands, wie der Server ihn zuletzt geschickt hat.
 var _mirror: PlayerState = null
@@ -41,6 +45,7 @@ var _department_data: Dictionary = {}
 var _department_public: Dictionary = {}
 var _department_push_queued: bool = false
 var _group_view: Dictionary = {"members": [], "invite": {}}
+var _safety_view: Dictionary = {"muted": [], "blocked": []}
 
 
 func _ready() -> void:
@@ -53,6 +58,8 @@ func _ready() -> void:
 	Server.player_message.connect(_on_server_message)
 	Server.department_changed.connect(_on_server_department_changed)
 	Server.groups.changed.connect(_on_server_group_changed)
+	Server.chat.delivered.connect(_on_server_chat)
+	Server.chat.safety_changed.connect(_on_server_safety_changed)
 	Network.connected_to_server.connect(func() -> void: _mirror = null)
 
 
@@ -185,6 +192,27 @@ func companion(action: String, npc_id: String = "") -> void:
 ## Seilbrücke (Koop-Mission): coop(brücke, "tie") am Westufer, coop(brücke, "hold") am Ostufer.
 func coop(bridge: RopeBridge, action: String) -> void:
 	_simple_action(&"coop", [_path_of(bridge), action])
+
+
+## Chat: chat("text", Kanal, "Hallo") · chat("quick", Kanal, 2) · chat("emote", "", "winken").
+## Kanäle: «local», «group», «department».
+func chat(kind: String, channel: String, payload: Variant) -> void:
+	_simple_action(&"chat", [kind, channel, payload])
+
+
+## Melden, stummschalten, blockieren: safety("mute"/"block", Spieler-ID, true/false) · safety("report", ID, Grund).
+func safety(action: String, target_id: int, value: Variant) -> void:
+	_simple_action(&"safety", [action, target_id, value])
+
+
+## Anwesende, die man stummgeschaltet oder blockiert hat: {muted: [IDs], blocked: [IDs]}.
+func get_safety() -> Dictionary:
+	return Server.chat.safety_view(Server.LOCAL_PLAYER_ID) if not is_remote() else _safety_view
+
+
+## Die eigene Spieler-ID (Solo: 1, im Netz die Verbindungsnummer).
+func my_id() -> int:
+	return multiplayer.get_unique_id() if is_remote() else Server.LOCAL_PLAYER_ID
 
 
 ## Eigene Spielgruppe: {members: [{id, name}], invite: {id, name} oder {}}.
@@ -409,6 +437,34 @@ func _run_action(player_id: int, action: StringName, args: Array) -> RequestResu
 				"leave":
 					return Server.groups.request_leave(player_id)
 			return refused
+		&"chat":
+			if args.size() != 3 or not args[0] is String or not args[1] is String:
+				return refused
+			match args[0]:
+				"text":
+					if args[2] is String:
+						return Server.chat.request_send(player_id, args[1], args[2])
+				"quick":
+					if args[2] is int:
+						return Server.chat.request_quick(player_id, args[1], args[2])
+				"emote":
+					if args[2] is String:
+						return Server.chat.request_emote(player_id, args[2])
+			return refused
+		&"safety":
+			if args.size() != 3 or not args[0] is String or not args[1] is int:
+				return refused
+			match args[0]:
+				"mute":
+					if args[2] is bool:
+						return Server.chat.request_mute(player_id, args[1], args[2])
+				"block":
+					if args[2] is bool:
+						return Server.chat.request_block(player_id, args[1], args[2])
+				"report":
+					if args[2] is String:
+						return Server.chat.request_report(player_id, args[1], args[2])
+			return refused
 		&"companion":
 			var companions: CompanionManager = Server.companion_manager()
 			if args.size() != 2 or not args[0] is String or not args[1] is String or companions == null:
@@ -628,6 +684,32 @@ func _on_server_message(player_id: int, title: String, text: String) -> void:
 		Events.message_requested.emit(title, text)
 	elif _is_remote_peer(player_id) and player_id in multiplayer.get_peers():
 		_receive_message.rpc_id(player_id, title, text)
+
+
+func _on_server_chat(recipients: Array[int], entry: Dictionary) -> void:
+	for player_id: int in recipients:
+		if not is_remote() and player_id == Server.LOCAL_PLAYER_ID:
+			chat_received.emit(entry)
+		elif _is_remote_peer(player_id) and player_id in multiplayer.get_peers():
+			_receive_chat.rpc_id(player_id, entry)
+
+
+func _on_server_safety_changed(player_id: int) -> void:
+	if not is_remote() and player_id == Server.LOCAL_PLAYER_ID:
+		safety_changed.emit()
+	elif _is_remote_peer(player_id) and player_id in multiplayer.get_peers():
+		_receive_safety.rpc_id(player_id, Server.chat.safety_view(player_id))
+
+
+@rpc("authority", "call_remote", "reliable")
+func _receive_chat(entry: Dictionary) -> void:
+	chat_received.emit(entry)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _receive_safety(view: Dictionary) -> void:
+	_safety_view = view
+	safety_changed.emit()
 
 
 func _on_server_group_changed(player_ids: Array[int]) -> void:

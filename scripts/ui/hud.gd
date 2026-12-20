@@ -42,6 +42,7 @@ var _camp_panel: CampPanel
 var _guild_panel: GuildPanel
 var _project_panel: ProjectPanel
 var _group_panel: GroupPanel
+var _chat_box: ChatBox
 
 
 func _ready() -> void:
@@ -63,6 +64,14 @@ func _ready() -> void:
 		open_panel(_shop_panel))
 	_add_status_display()
 	_add_minigame_panels()
+	_chat_box = ChatBox.new()
+	_chat_box.name = "ChatBox"
+	_fps_label.get_parent().add_child(_chat_box)
+
+
+## Das Chatfenster (für Tests).
+func get_chat_box() -> ChatBox:
+	return _chat_box
 
 
 func _process(_delta: float) -> void:
@@ -71,7 +80,14 @@ func _process(_delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("toggle_inventory"):
+	if _chat_box.is_open:
+		if event.is_action_pressed("release_mouse") or event.is_action_pressed("ui_cancel"):
+			_chat_box.close()
+			get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed("chat_open") and _open_panel == null and not player.is_building():
+		_chat_box.open()
+	elif event.is_action_pressed("toggle_inventory"):
 		_toggle_panel(_inventory_panel)
 	elif event.is_action_pressed("toggle_journal"):
 		_toggle_panel(_journal_panel)

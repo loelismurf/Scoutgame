@@ -1,17 +1,18 @@
 # Spielgruppen-Fenster (Taste K): wer ist in der Gruppe, Mitspielende in der Nähe einladen, Einladung
-# annehmen, Gruppe verlassen – und die eigene NPC-Begleitung. Alles geht als Anfrage an den Server
+# annehmen, Gruppe verlassen, die eigene NPC-Begleitung – und Stummschalten, Blockieren, Melden. Alles geht als Anfrage an den Server
 # (Client.group, Client.companion); das Fenster zeigt nur den Stand.
 class_name GroupPanel
 extends MenuPanel
 
 
 func _ready() -> void:
-	panel_width = 620.0
+	panel_width = 780.0
 	super._ready()
 	set_title("Spielgruppe")
-	Client.group_changed.connect(func() -> void:
-		if visible:
-			refresh())
+	for changed: Signal in [Client.group_changed, Client.safety_changed]:
+		changed.connect(func() -> void:
+			if visible:
+				refresh())
 
 
 func refresh() -> void:
@@ -43,40 +44,57 @@ func refresh() -> void:
 	_show_companion()
 
 
-# Mitspielende in Einladungsweite (nur wer nicht schon in der eigenen Gruppe ist).
+# Mitspielende in der Nähe: einladen, stummschalten, blockieren, melden.
 func _show_nearby(members: Array) -> void:
 	var sync: PlayerSync = get_tree().get_first_node_in_group(PlayerSync.GROUP) as PlayerSync
 	var me: Node3D = get_tree().get_first_node_in_group(Player.LOCAL_GROUP) as Node3D
 	if sync == null or me == null:
 		return
 	var in_group: Array = members.map(func(member: Dictionary) -> int: return int(member["id"]))
+	var safety: Dictionary = Client.get_safety()
 	var nearby: Array[int] = []
 	for peer_id: int in sync.get_avatar_ids():
 		var avatar: Node3D = sync.get_avatar(peer_id)
-		if avatar != null and not peer_id in in_group \
-				and avatar.global_position.distance_to(me.global_position) <= GameData.groups.invite_radius:
+		if avatar != null and avatar.global_position.distance_to(me.global_position) <= GameData.groups.invite_radius:
 			nearby.append(peer_id)
 	if nearby.is_empty():
 		return
 	add_content(make_label(tr("In der Nähe:"), 18))
 	for peer_id: int in nearby:
+		var muted: bool = peer_id in safety.get("muted", [])
+		var blocked: bool = peer_id in safety.get("blocked", [])
 		var row := HBoxContainer.new()
 		var label := make_label(sync.name_of(peer_id), 16)
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(label)
-		var button := Button.new()
-		button.text = tr("Einladen")
-		button.pressed.connect(Client.group.bind("invite", [peer_id]))
-		row.add_child(button)
+		if not peer_id in in_group and not blocked:
+			row.add_child(_button(tr("Einladen"), Client.group.bind("invite", [peer_id])))
+		row.add_child(_button(tr("Laut") if muted else tr("Stumm"), Client.safety.bind("mute", peer_id, not muted)))
+		row.add_child(_button(tr("Freigeben") if blocked else tr("Blockieren"), Client.safety.bind("block", peer_id, not blocked)))
+		var report := MenuButton.new()
+		report.text = tr("Melden …")
+		report.flat = false
+		for reason: String in GameData.chat.report_reasons:
+			report.get_popup().add_item(tr(reason))
+		report.get_popup().index_pressed.connect(func(index: int) -> void:
+			Client.safety("report", peer_id, GameData.chat.report_reasons[index]))
+		row.add_child(report)
 		add_content(row)
+	add_content(make_label(tr("Stumm: Chat und Emotes ausblenden. Blockieren: ihr seht und hört euch nicht mehr und könnt euch nicht einladen."), 13))
+
+
+func _button(text: String, action: Callable) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.pressed.connect(action)
+	return button
 
 
 func _show_companion() -> void:
 	var companions: CompanionManager = get_tree().get_first_node_in_group(CompanionManager.GROUP) as CompanionManager
 	if companions == null:
 		return
-	var my_id: int = multiplayer.get_unique_id() if Client.is_remote() else Server.LOCAL_PLAYER_ID
-	var figure: Npc = companions.companion_of(my_id)
+	var figure: Npc = companions.companion_of(Client.my_id())
 	if figure == null:
 		add_content(make_label(tr("Allein bei einer Koop-Mission? Sprich Luca oder Ayla an – sie kommen mit."), 14))
 		return

@@ -16,6 +16,9 @@ var deed_board: GoodDeedBoard
 var camp: CampState
 ## Pfadiname aus der Taufe (Kapitel 1), leer bis dahin.
 var pfadiname: String = ""
+## Stummgeschaltete und blockierte Spieler (Konto-IDs). Blockieren wirkt in beide Richtungen.
+var muted: Array[String] = []
+var blocked: Array[String] = []
 
 
 func _init(id: int, backpack_slots: int) -> void:
@@ -32,7 +35,7 @@ func _init(id: int, backpack_slots: int) -> void:
 func to_dict() -> Dictionary:
 	return {"inventory": inventory.to_dict(), "quests": quest_log.to_dict(), "progression": progression.to_dict(),
 		"needs": needs.to_dict(), "deed_board": deed_board.to_dict(),
-		"camp": camp.to_dict(), "pfadiname": pfadiname}
+		"camp": camp.to_dict(), "pfadiname": pfadiname, "muted": muted.duplicate(), "blocked": blocked.duplicate()}
 
 
 func load_from_dict(data: Dictionary) -> void:
@@ -43,3 +46,5 @@ func load_from_dict(data: Dictionary) -> void:
 	deed_board.load_from_dict(data.get("deed_board", {}))
 	camp.load_from_dict(data.get("camp", {}))
 	pfadiname = String(data.get("pfadiname", ""))
+	muted.assign(data.get("muted", []).map(func(value: Variant) -> String: return String(value)))
+	blocked.assign(data.get("blocked", []).map(func(value: Variant) -> String: return String(value)))

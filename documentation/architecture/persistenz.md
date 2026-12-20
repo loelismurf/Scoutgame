@@ -63,6 +63,9 @@ server_data/
 ├── world.json                  Weltzustand, Gemeinschaftsprojekte, Zeit
 ├── players/<spieler-id>.json   Inventar, Fortschritt, Position
 ├── departments/<id>.json       Abteilung, Rollen, Lager, Kalender
+├── moderation.json             Chatsperren und Verwarnungen (pro Konto)
+├── reports/<zeit>.json         Meldungen mit Zusammenhang (letzte 50 Nachrichten)
+├── chat/<datum>.jsonl          Chatprotokoll, nach 30 Tagen gelöscht
 ├── journal/<datum>.jsonl       Fortlaufendes Journal (eine Zeile pro Buchung)
 └── backups/<datum>/            Tägliche Kopien, 7 Tage aufbewahrt
 ```
@@ -144,5 +147,13 @@ Stand pro Mitspieler in `players/<id>.json`, gespeichert beim Gehen und alle 60 
 `departments` in der Journal-Buchung. Beim Laden gilt: Datei, danach alle Buchungen nach `world.json`.
 Rollen und Einstellungen prüfen die Versionsnummer (`version`) gegen gleichzeitige Änderungen.
 
-**Noch nicht umgesetzt:** Tausch, Bauprojekt-Beiträge, Freigabe-Menü für Gebäude.
+**Bauprojekte** (Block D): Der Stand hängt am Gebäude (`project`) und steht in `world.json`; jede Änderung
+geht sofort als `buildings_changed` ins Journal (neuer Stand ersetzt den alten beim Laden).
+
+**Chat und Moderation** (Block D): Stummgeschaltete und Blockierte stehen im Spielerstand (`muted`,
+`blocked`, Konto-IDs). Chatprotokoll, Meldungen und `moderation.json` schreibt SaveSession direkt (nicht
+über das Journal); Protokolle älter als `log_days` (data/balancing/chat.tres) löscht der Server beim Start.
+Spielgruppen, Begleitungen und die Übungs-Seilbrücke werden bewusst nicht gespeichert.
+
+**Noch nicht umgesetzt:** Tausch.
 

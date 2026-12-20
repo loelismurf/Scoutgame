@@ -54,6 +54,29 @@ static func contains_blocked_word(text: String) -> bool:
 	return false
 
 
+## Chat: gesperrte Wörter durch Sternchen ersetzen (der Rest bleibt stehen). Auch auseinandergezogene
+## Wörter wie «I d i o t» werden ganz ersetzt.
+static func censor(text: String) -> String:
+	var words: PackedStringArray = text.split(" ", true)
+	var run: Array[int] = []  # Folge einzelner Zeichen
+	for index: int in words.size() + 1:
+		var word: String = words[index] if index < words.size() else ""
+		if index < words.size() and normalize(word).length() == 1:
+			run.append(index)
+			continue
+		if run.size() >= 3:
+			var joined: String = ""
+			for part: int in run:
+				joined += words[part]
+			if contains_blocked_word(joined):
+				for part: int in run:
+					words[part] = "*".repeat(words[part].length())
+		run.clear()
+		if index < words.size() and contains_blocked_word(word):
+			words[index] = "*".repeat(word.length())
+	return " ".join(words)
+
+
 ## Teile, die geprüft werden: jedes Wort einzeln (normalisiert) und auseinandergezogene Wörter
 ## wie «I d i 0 t» oder «i.d.i.o.t» zusammengesetzt. Nicht der ganze Satz am Stück – sonst gäbe es
 ## Treffer über Wortgrenzen hinweg («Schuh redet»).

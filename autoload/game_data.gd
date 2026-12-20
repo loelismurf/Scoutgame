@@ -32,6 +32,7 @@ const GOOD_DEEDS_PATH: String = "res://data/balancing/good_deeds.tres"
 const GUILDS_PATH: String = "res://data/balancing/guilds.tres"
 const PROJECTS_PATH: String = "res://data/balancing/projects.tres"
 const GROUPS_PATH: String = "res://data/balancing/groups.tres"
+const CHAT_PATH: String = "res://data/balancing/chat.tres"
 const ROLES_DIR: String = "res://data/guilds/roles/"
 const LOGO_PARTS_PATH: String = "res://data/guilds/logo_parts.tres"
 const BLOCKED_WORDS_PATH: String = "res://data/moderation/blocked_words.tres"
@@ -49,6 +50,8 @@ var guilds: GuildConfig
 var projects: ProjectConfig
 ## Spielgruppen, Begleiter, Koop-Mission
 var groups: GroupConfig
+## Chat, Schnellchat, Emotes, Moderation
+var chat: ChatConfig
 var logo_parts: LogoParts
 ## Gesperrte Wörter für Namen und Chat
 var blocked_words: WordList
@@ -88,6 +91,7 @@ func reload() -> void:
 	guilds = load(GUILDS_PATH) as GuildConfig
 	projects = load(PROJECTS_PATH) as ProjectConfig
 	groups = load(GROUPS_PATH) as GroupConfig
+	chat = load(CHAT_PATH) as ChatConfig
 	logo_parts = load(LOGO_PARTS_PATH) as LogoParts
 	blocked_words = load(BLOCKED_WORDS_PATH) as WordList
 	_roles = _load_by_id(ROLES_DIR)

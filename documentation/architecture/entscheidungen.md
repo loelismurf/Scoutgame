@@ -394,3 +394,24 @@ Vorlage für neue Einträge:
   (Gruppen profitieren doppelt); NavMesh für Begleiter (Aufwand, später möglich).
 - Folgen: Neue Koop-Missionen brauchen eine Solo-Variante; Begleiter-Wegfinden ist ein späterer Schritt.
 
+## E-031: Chat nur über ChatService; Wörter ausblenden, persönliche Daten blockieren; Melden mit Zusammenhang
+- Datum: 2026-12-20
+- Status: angenommen
+- Kontext: Freier Chat für eine Zielgruppe ab 12 Jahren, ohne Welt-Chat, mit Filter, Spam-Schutz,
+  Melden und Blockieren (Konzept 3).
+- Entscheidung:
+  - Jede Nachricht geht als Anfrage an den Server (`ChatService`); Clients filtern nichts selbst.
+  - Gesperrte Wörter werden durch Sternchen ersetzt (die Nachricht kommt an); persönliche Daten
+    blockieren die ganze Nachricht mit Hinweis an den Absender.
+  - Kanäle: Umgebung, Gruppe, Abteilung. Privatnachrichten erst mit Freundesliste und Altersgruppe.
+  - Freier Chat erst nach der Einstiegs-Quest (`free_chat_after_quest`); Schnellchat und Emotes gehen
+    immer, auch bei einer Chatsperre.
+  - Stummschalten und Blockieren stehen im Spielerstand (Konto-IDs), Blockieren wirkt in beide Richtungen
+    und verhindert Einladungen. Meldungen enthalten die letzten 50 Nachrichten, die der Meldende gesehen hat.
+  - Chatprotokoll pro Tag (`chat/*.jsonl`), nach `log_days` gelöscht; Meldungen und Sperren als eigene
+    Dateien – nicht im Journal (keine Spielstands-Buchungen).
+- Alternativen: Ganze Nachricht bei Schimpfwort blockieren (frustriert bei Fehltreffern); Filter im Client
+  (umgehbar); Welt-Chat (Konzept: schwer zu moderieren).
+- Folgen: Vor einem öffentlichen Start: Altersgruppe, Datenschutzerklärung (Protokoll 30 Tage),
+  Moderationsfenster.
+
