@@ -119,6 +119,9 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
 - [x] Grafikprofile (Sehr niedrig–Ultra) mit Renderer-Wahl – 5 Profile in `data/graphics/`, Autoload `Graphics`,
   Fenster «Grafik» im Start- und Pausenmenü, Renderer-Wechsel nach Neustart (E-023,
   [Grafikprofile](documentation/architecture/grafikprofile.md))
+- [x] Boden mit Texturen: 8 Bodenschichten (Gras, Waldboden, trockenes Gras, Fels, Ufer, Schnee, Weg, Kies),
+  weiche Normalen, Boden-Shader mit Höhen-Mischung, Wege mit weichem Rand (E-038,
+  [Welt und Zonen](documentation/architecture/welt-und-zonen.md#bodenschichten-und-texturen))
 - [x] Alltagssysteme: Fähigkeiten, Pfadi-Rang, 20 Abzeichen, Batzen, 2 Jobs, Läden, Gute-Tat-Brett,
       Energie (Bedürfnis-System E-008), Spielzeit & Wetter (4 Wo.)
   - [x] Fähigkeiten (10), Pfadi-Rang mit Titeln, 20 Abzeichen, Batzen – `Progression`, Pfadi-Pass (P),
@@ -206,3 +209,4 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
 | 2026-12-20 | Block E: Planer-Oberfläche – Lagerfenster mit Reitern (Programm, Kalender im eCamp-Stil, Lagerplaner), Vorlagen nach Herkunft, Verbindungsanzeige; Bildertour mit Kalender | GUT 214/214, Bildertour 35b/35c geprüft |
 | 2026-12-20 | Block E: Ämtli (Küche, Feuer, Material, Sanität als Aufgaben im Lager), Lagerbudget (Beitrag, Zustupf, Miete, Lebensmittel, faires Budget, Überschuss in die Abteilungskasse), Export als eigene Vorlage für Solo (E-037) | GUT 221/221, Rauchtest bestanden, Bildertour 35d/35e geprüft |
 | 2026-12-20 | Block E: Abteilungschronik (Lager, Bauten, Meilensteine automatisch, Symbole je Art, neueste zuerst) – Block E programmiert | GUT 222/222, Bildertour 38b geprüft |
+| 2026-12-20 | Grafik: Boden mit CC0-Texturen (ambientCG), 8 Bodenschichten, weiche Normalen, Boden-Shader, Wege gehen weich in den Boden über (E-038); Bildertour `--nur=gelaende` | GUT 226/226, Rauchtest bestanden, Bildertour Hoch und Sehr niedrig geprüft |

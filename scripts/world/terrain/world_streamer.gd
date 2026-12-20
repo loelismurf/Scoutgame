@@ -33,6 +33,7 @@ var sampler: TerrainSampler
 var _started: bool = false
 var _zones: Dictionary[Vector2i, Node3D] = {}
 var _far_tiles: Dictionary[Vector2i, MeshInstance3D] = {}
+var _path_material_cache: Material = null
 var _tasks: Dictionary[Vector2i, int] = {}
 var _results: Dictionary[Vector2i, Dictionary] = {}
 var _results_lock: Mutex = Mutex.new()
@@ -234,7 +235,7 @@ func _create_zone_node(zone: Vector2i, result: Dictionary) -> Node3D:
 	var root: Node3D = Node3D.new()
 	root.name = "Zone_%d_%d" % [zone.x, zone.y]
 	var terrain: Dictionary = result.terrain
-	root.add_child(_mesh_node("Terrain", _array_mesh(terrain, Mesh.ARRAY_COLOR), world_data.terrain_material))
+	root.add_child(_mesh_node("Terrain", _array_mesh(terrain), world_data.terrain_material))
 	var body: StaticBody3D = StaticBody3D.new()
 	body.name = "Collision"
 	var ground: CollisionShape3D = CollisionShape3D.new()
@@ -250,9 +251,13 @@ func _create_zone_node(zone: Vector2i, result: Dictionary) -> Node3D:
 	root.add_child(body)
 	var paths: Dictionary = result.paths
 	if not (paths.ground.vertices as PackedVector3Array).is_empty():
-		root.add_child(_mesh_node("Paths", _array_mesh(paths.ground, Mesh.ARRAY_TEX_UV), PaletteMesh.PALETTE_MATERIAL))
+		var path_node: MeshInstance3D = _mesh_node("Paths", _array_mesh(paths.ground), _path_material())
+		path_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # sonst dunkler Strich am Rand
+		root.add_child(path_node)
+	if not (paths.palette.vertices as PackedVector3Array).is_empty():
+		root.add_child(_mesh_node("Rails", _array_mesh(paths.palette), PaletteMesh.PALETTE_MATERIAL))
 	if not (paths.water.vertices as PackedVector3Array).is_empty():
-		root.add_child(_mesh_node("Streams", _array_mesh(paths.water, -1), world_data.water_material))
+		root.add_child(_mesh_node("Streams", _array_mesh(paths.water), world_data.water_material))
 	_add_scatter(root, result.scatter)
 	var scene_path: String = _zone_scene_path(zone)
 	if ResourceLoader.exists(scene_path):
@@ -310,7 +315,7 @@ func _build_far_landscape() -> void:
 			if not _cache.has(key):
 				_cache[key] = ZoneBuilder.build(sampler, zone, false, 0.0)
 			var tile: MeshInstance3D = _mesh_node("Far_%d_%d" % [x, z],
-				_array_mesh(_cache[key].terrain, Mesh.ARRAY_COLOR), world_data.terrain_material)
+				_array_mesh(_cache[key].terrain), world_data.terrain_material)
 			tile.position.y = -FAR_TERRAIN_DROP
 			tile.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			add_child(tile)
@@ -338,17 +343,34 @@ func _trunk_shape(radius: float) -> CylinderShape3D:
 	return _trunk_shapes[key]
 
 
-static func _array_mesh(source: Dictionary, extra: int) -> ArrayMesh:
+# Wege nutzen das Boden-Material, aber zur Kamera hin versetzt (Uniform «view_offset» im Boden-Shader).
+func _path_material() -> Material:
+	if _path_material_cache == null:
+		_path_material_cache = world_data.terrain_material
+		if world_data.terrain_material is ShaderMaterial:
+			var material: ShaderMaterial = world_data.terrain_material.duplicate() as ShaderMaterial
+			material.set_shader_parameter(&"view_offset", world_data.path_view_offset)
+			_path_material_cache = material
+	return _path_material_cache
+
+
+# Mesh aus den Listen von ZoneBuilder. Je nachdem, was vorhanden ist: Farben (colors), UVs (uvs) und
+# zusätzliche Werte (custom0, je 4 Zahlen pro Ecke – beim Boden die Anteile der Schichten 4–7).
+static func _array_mesh(source: Dictionary) -> ArrayMesh:
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = source.vertices
 	arrays[Mesh.ARRAY_NORMAL] = source.normals
-	if extra == Mesh.ARRAY_COLOR:
+	var flags: int = 0
+	if source.has("colors"):
 		arrays[Mesh.ARRAY_COLOR] = source.colors
-	elif extra == Mesh.ARRAY_TEX_UV:
+	if source.has("uvs"):
 		arrays[Mesh.ARRAY_TEX_UV] = source.uvs
+	if source.has("custom0"):
+		arrays[Mesh.ARRAY_CUSTOM0] = source.custom0
+		flags = Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
 	var mesh: ArrayMesh = ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, flags)
 	return mesh
 
 

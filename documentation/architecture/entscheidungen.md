@@ -534,3 +534,22 @@ Vorlage für neue Einträge:
   Budget mit echten Ausgaben aus der Abteilungskasse (braucht Vier-Augen-Prinzip, kommt mit «Abteilungen komplett»).
 - Folgen: Ämtli an andere Spieler und Ausgaben aus der Abteilungskasse folgen in «Abteilungen komplett».
   Neue Ämtli: Datei in `data/camps/duties/` + Quest + Posten in `scenes/camp/camp_site.tscn`.
+
+## E-038: Boden mit Texturen aus 8 Schichten, eigener Shader statt Plugin
+- Datum: 2026-12-20
+- Status: angenommen
+- Kontext: Der Boden war ein Low-Poly-Raster mit einer Palettenfarbe pro Dreieck. Das widerspricht dem
+  Ziel «detailliert-stilisiert» (E-021, Kurzfassung Punkt 15). Der Entwickler wünscht ein schöner modelliertes
+  Gelände mit echter Oberfläche und hat CC0-Texturen von ambientCG freigegeben.
+- Entscheidung: Das Gelände bleibt die eigene Höhenrechnung (E-022). Neu bekommt jeder Rasterpunkt eine weiche
+  Normale und die Anteile von bis zu 8 Bodenschichten (`TerrainSampler.ground_weights`, Vertex-Farbe +
+  CUSTOM0). Ein eigener Shader (`assets/materials/terrain.gdshader`) mischt zwei Texture2DArrays (Farbe+Höhe,
+  Normale+Rauheit) mit Höhen-Mischung, Fels triplanar, Flecken gegen Kachel-Wiederholung. Wege aus einer
+  Bodenschicht nutzen denselben Shader mit weichem Rand und werden zur Kamera hin versetzt gezeichnet.
+  Texturen: ambientCG 1K (CC0), mit `tools/world/build_terrain_textures.gd` gepackt; Quellpakete nicht im Repo.
+- Alternativen: Terrain3D-Plugin (externe Abhängigkeit, Server-Höhen müssten aus seiner Heightmap kommen);
+  Splatmap-Textur pro Zone (feiner, aber mehr Speicher und Rechenzeit beim Laden); 2K-Texturen (schärfer,
+  ca. 4-mal grösser).
+- Folgen: ca. 18 MB Texturen im Repo. Läuft auch im Compatibility-Renderer (geprüft mit «Sehr niedrig»).
+  Bodenschichten haben 4 m Auflösung; schmale Pfade brauchen ein Weg-Band. Austausch und Feinabstimmung
+  ohne Code: Material im Inspector, Texturen über das Werkzeug.

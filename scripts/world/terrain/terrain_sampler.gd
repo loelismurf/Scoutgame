@@ -1,4 +1,4 @@
-# Rechnet aus WorldData die Geländehöhe, Bodenfarbe und Abstände zu Wegen – für jeden Punkt der Welt.
+# Rechnet aus WorldData die Geländehöhe, die Bodenschichten und Abstände zu Wegen – für jeden Punkt der Welt.
 #
 # Reine Rechnung ohne Szene und ohne Physik: funktioniert in Hintergrund-Threads (Zonen laden), auf einem
 # Server ohne Grafik und im Test. Gleiche Daten → überall exakt gleiche Höhen.
@@ -16,12 +16,10 @@ var keep_clear: Array[Vector3] = []
 
 var _paths: Array[Dictionary] = []
 var _forest: ScatterLayer = null
-var _palette: ArtPalette
 
 
 func _init(world: WorldData) -> void:
 	data = world
-	_palette = ArtPalette.main()
 	for path: TerrainPath in data.paths:
 		_paths.append(_prepare_path(path))
 	for layer: ScatterLayer in data.scatter_layers:
@@ -102,21 +100,55 @@ func is_forest(x: float, z: float) -> bool:
 		and edge_noise(x, z) > _forest.noise_threshold
 
 
-## Farbe des Bodens für eine Fläche mit Mittelpunkt (x, z), Höhe und Neigung.
-func ground_color(x: float, z: float, height: float, slope_degrees: float) -> Color:
-	var clearance: Array = path_clearance(x, z, BANK_WIDTH + 1.0)
-	var swatch: StringName = data.ground_swatch
-	if clearance[1] and clearance[0] < BANK_WIDTH or is_under_lake(x, z, height, 0.6):
-		swatch = data.shore_swatch
-	elif height > data.snow_height and slope_degrees < data.steep_angle + 10.0:
-		swatch = data.snow_swatch
-	elif slope_degrees > data.steep_angle:
-		swatch = data.steep_swatch
-	elif height > data.high_ground_height:
-		swatch = data.high_ground_swatch
-	elif is_forest(x, z):
-		swatch = data.forest_floor_swatch
-	return _palette.color_of(swatch)
+## Anteile der Bodenschichten (WorldData.ground_layers) an einem Punkt mit Höhe und Neigung.
+## Die Werte zusammen ergeben 1. Wie ein Maler: Zuerst ist alles Gras, dann wird Schicht um Schicht
+## darübergemalt – Waldboden, trockenes Gras, Fels, Schnee, Ufer. Spätere Schichten decken frühere zu.
+## Die Übergänge sind weich (Breite: ground_blend_height, ground_blend_angle).
+func ground_weights(x: float, z: float, height: float, slope_degrees: float) -> PackedFloat32Array:
+	var weights: PackedFloat32Array = PackedFloat32Array()
+	weights.resize(data.ground_layers.size())
+	_paint(weights, data.ground_swatch, 1.0)
+	_paint(weights, data.forest_floor_swatch, forest_amount(x, z))
+	var blend_h: float = data.ground_blend_height
+	var blend_a: float = data.ground_blend_angle
+	_paint(weights, data.high_ground_swatch,
+		smoothstep(data.high_ground_height - blend_h, data.high_ground_height + blend_h, height))
+	_paint(weights, data.steep_swatch,
+		smoothstep(data.steep_angle - blend_a, data.steep_angle + blend_a, slope_degrees))
+	var snow: float = smoothstep(data.snow_height - blend_h, data.snow_height + blend_h, height)
+	snow *= 1.0 - smoothstep(data.steep_angle + 5.0, data.steep_angle + 15.0, slope_degrees)
+	_paint(weights, data.snow_swatch, snow)
+	_paint(weights, data.shore_swatch, shore_amount(x, z, height))
+	return weights
+
+
+## Wie stark ein Punkt zum Wald gehört (0 = Wiese, 1 = Waldboden), mit weichem Waldrand.
+func forest_amount(x: float, z: float) -> float:
+	if _forest == null or not _forest.area.has_point(Vector2(x, z)):
+		return 0.0
+	return smoothstep(_forest.noise_threshold - 0.08, _forest.noise_threshold + 0.08, edge_noise(x, z))
+
+
+## Wie stark ein Punkt zum Ufer eines Baches oder Sees gehört (0 = trocken, 1 = Ufer).
+func shore_amount(x: float, z: float, height: float) -> float:
+	var amount: float = 0.0
+	var clearance: Array = path_clearance(x, z, BANK_WIDTH + 2.0)
+	if clearance[1]:
+		amount = 1.0 - smoothstep(BANK_WIDTH - 1.0, BANK_WIDTH + 1.0, clearance[0])
+	for hill: TerrainHill in data.hills:
+		if hill.has_water and Vector2(x, z).distance_to(hill.center) < hill.radius:
+			amount = maxf(amount, 1.0 - smoothstep(hill.water_level + 0.2, hill.water_level + 1.2, height))
+	return amount
+
+
+# Eine Schicht mit Stärke «amount» (0–1) über die bisherigen Anteile malen.
+func _paint(weights: PackedFloat32Array, layer_name: StringName, amount: float) -> void:
+	var index: int = data.ground_layer_index(layer_name)
+	if index < 0 or amount <= 0.0:
+		return
+	for i: int in weights.size():
+		weights[i] *= 1.0 - amount
+	weights[index] += amount
 
 
 # Höhe nur aus Grundform, Anstiegen und Hügeln (ohne Rauschen, Wege und ebene Flächen).

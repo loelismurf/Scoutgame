@@ -27,12 +27,27 @@ extends Resource
 @export var hills: Array[TerrainHill] = []
 @export var pads: Array[TerrainPad] = []
 @export var paths: Array[TerrainPath] = []
-## Material des Bodens. Heute: Vertex-Farben aus der Palette; später austauschbar (Texturen).
+## Material des Bodens (Shader, der die Bodenschichten mischt): assets/materials/terrain.tres.
+## Ein eigenes Material bekommt die Anteile der Schichten 0–3 als Vertex-Farbe (COLOR) und 4–7 als CUSTOM0.
 @export var terrain_material: Material
 ## Material für Bäche und Seen.
 @export var water_material: Material
 
-@export_group("Bodenfarben (Felder der Palette)")
+@export_group("Bodenschichten")
+## Namen der Bodenschichten, höchstens 8. Die Reihenfolge entspricht den Texturen im Boden-Shader
+## (assets/textures/terrain/, erzeugt mit tools/world/build_terrain_textures.gd). Wege, deren «swatch»
+## hier steht, werden mit derselben Textur gezeichnet und gehen weich in den Boden über.
+@export var ground_layers: Array[StringName] = [&"gras", &"gras_dunkel", &"gras_trocken", &"stein", &"sand",
+	&"schnee", &"weg", &"kies"]
+## So breit (in Metern Höhe) ist der Übergang bei «trockenes Gras» und «Schnee».
+@export_range(0.0, 30.0, 0.5, "suffix:m") var ground_blend_height: float = 6.0
+## So breit (in Grad) ist der Übergang von Gras zu Fels.
+@export_range(0.0, 20.0, 0.5, "suffix:°") var ground_blend_angle: float = 5.0
+## Breite des weichen Randes, mit dem ein Weg in den Boden übergeht.
+@export_range(0.0, 3.0, 0.05, "suffix:m") var path_edge_width: float = 0.8
+## Wege werden so viele Meter zur Kamera hin gezeichnet, damit kleine Bodenbuckel nicht durchschauen.
+@export_range(0.0, 1.0, 0.01, "suffix:m") var path_view_offset: float = 0.3
+## Welche Schicht wo liegt (Namen aus ground_layers):
 @export var ground_swatch: StringName = &"gras"
 @export var forest_floor_swatch: StringName = &"gras_dunkel"
 @export var high_ground_swatch: StringName = &"gras_trocken"
@@ -45,7 +60,7 @@ extends Resource
 @export var snow_height: float = 110.0
 ## Ab diesem Winkel zeigt sich Fels.
 @export_range(0.0, 90.0, 1.0, "suffix:°") var steep_angle: float = 38.0
-## Bodenfarbe «Wald» dort, wo diese Streu-Schicht wächst (Name), damit Waldboden dunkler wirkt.
+## Waldboden dort, wo diese Streu-Schicht wächst (Name der Streu-Schicht).
 @export var forest_layer_name: String = ""
 
 @export_group("Bewuchs")
@@ -55,6 +70,11 @@ extends Resource
 ## Anzahl Zonen pro Richtung.
 func zone_count() -> int:
 	return int(round(size / zone_size))
+
+
+## Nummer einer Bodenschicht (−1, wenn es sie nicht gibt).
+func ground_layer_index(layer_name: StringName) -> int:
+	return ground_layers.find(layer_name)
 
 
 ## Zone (Spalte x, Zeile z) für einen Punkt; ausserhalb der Welt wird auf den Rand begrenzt.

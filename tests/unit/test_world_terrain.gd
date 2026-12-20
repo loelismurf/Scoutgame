@@ -99,3 +99,67 @@ func test_world_data_values_are_sensible() -> void:
 		assert_gt(path.points.size(), 1, path.name)
 		if not path.is_water:
 			assert_true(palette.has_swatch(path.swatch), "%s: Farbe %s" % [path.name, path.swatch])
+
+
+func test_ground_layers_fit_the_shader() -> void:
+	assert_between(_data.ground_layers.size(), 1, ZoneBuilder.MAX_GROUND_LAYERS, "höchstens 8 Bodenschichten")
+	for layer_name: StringName in [_data.ground_swatch, _data.forest_floor_swatch, _data.high_ground_swatch,
+			_data.steep_swatch, _data.shore_swatch, _data.snow_swatch]:
+		assert_gt(_data.ground_layer_index(layer_name), -1, "Bodenschicht %s gibt es" % layer_name)
+
+
+func test_ground_weights_add_up_and_follow_the_landscape() -> void:
+	for point: Vector2 in [Vector2(16, 12), Vector2(-300, 120), Vector2(-260, -430), Vector2(210, 95)]:
+		var height: float = _sampler.height_at(point.x, point.y)
+		var weights: PackedFloat32Array = _sampler.ground_weights(point.x, point.y, height, 10.0)
+		var total: float = 0.0
+		for weight: float in weights:
+			total += weight
+		assert_almost_eq(total, 1.0, 0.001, "Anteile bei %s ergeben 1" % point)
+	var meadow: PackedFloat32Array = _sampler.ground_weights(16, 12, 0.0, 0.0)
+	assert_almost_eq(meadow[_data.ground_layer_index(_data.ground_swatch)], 1.0, 0.001, "Lagerwiese ist Gras")
+	var cliff: PackedFloat32Array = _sampler.ground_weights(16, 12, 0.0, 70.0)
+	assert_almost_eq(cliff[_data.ground_layer_index(_data.steep_swatch)], 1.0, 0.001, "steil = Fels")
+	var peak: PackedFloat32Array = _sampler.ground_weights(0, -2000, _data.snow_height + 20.0, 5.0)
+	assert_almost_eq(peak[_data.ground_layer_index(_data.snow_swatch)], 1.0, 0.001, "hoch und flach = Schnee")
+
+
+func test_terrain_normals_are_smooth_across_zone_borders() -> void:
+	var left: Dictionary = ZoneBuilder.build(_sampler, Vector2i(1, 1), false, 1.0).terrain
+	var right: Dictionary = ZoneBuilder.build(_sampler, Vector2i(2, 1), false, 1.0).terrain
+	var border_x: float = _data.zone_rect(Vector2i(2, 1)).position.x
+	var left_normals: Dictionary = _normals_at_x(left, border_x)
+	var right_normals: Dictionary = _normals_at_x(right, border_x)
+	assert_gt(left_normals.size(), 3)
+	for z: float in left_normals:
+		assert_true((left_normals[z] as Vector3).is_equal_approx(right_normals[z]), "gleiche Normale am Rand z=%s" % z)
+	var custom: PackedFloat32Array = left.custom0
+	assert_eq(custom.size(), (left.vertices as PackedVector3Array).size() * 4, "4 Zusatzwerte pro Ecke")
+
+
+func test_path_edges_match_the_ground_below() -> void:
+	var result: Dictionary = ZoneBuilder.build(_sampler, Vector2i(2, 2), true, 1.0)
+	var ground: Dictionary = result.paths.ground
+	var vertices: PackedVector3Array = ground.vertices
+	var colors: PackedColorArray = ground.colors
+	var path_layer: int = _data.ground_layer_index(&"weg")
+	var edge_checked: int = 0
+	for i: int in range(0, vertices.size(), 37):
+		var vertex: Vector3 = vertices[i]
+		var look: Dictionary = ZoneBuilder.surface_look(_sampler, vertex.x, vertex.z)
+		var below: Color = ZoneBuilder._weights_color(look.weights, 0)
+		var is_path_center: bool = path_layer < 4 and is_equal_approx(colors[i][path_layer], 1.0) \
+			or path_layer >= 4 and is_equal_approx((ground.custom0 as PackedFloat32Array)[i * 4 + path_layer - 4], 1.0)
+		if not is_path_center and colors[i].is_equal_approx(below):
+			edge_checked += 1
+	assert_gt(edge_checked, 10, "Wegränder übernehmen den Boden darunter")
+
+
+func _normals_at_x(terrain: Dictionary, x: float) -> Dictionary:
+	var result: Dictionary = {}
+	var vertices: PackedVector3Array = terrain.vertices
+	var normals: PackedVector3Array = terrain.normals
+	for i: int in vertices.size():
+		if is_equal_approx(vertices[i].x, x):
+			result[snappedf(vertices[i].z, 0.01)] = normals[i]
+	return result

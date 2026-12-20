@@ -6,7 +6,7 @@
 # Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
 # Mit -- --grafik=ultra (oder hoch, sehr_niedrig …) gilt dieses Grafikprofil; die echten Einstellungen
 # bleiben unberührt (eigene Datei user://tour/settings.cfg).
-# Mit -- --nur=abteilungen (oder bauen, koop) nur diesen Teil (schneller beim Prüfen einzelner Fenster).
+# Mit -- --nur=abteilungen (oder bauen, koop, gelaende) nur diesen Teil (schneller beim Prüfen einzelner Fenster).
 extends Node
 
 const MAIN_SCENE: PackedScene = preload("res://scenes/main/main.tscn")
@@ -60,6 +60,10 @@ func _run() -> void:
 		return
 	if _only == "koop":
 		await _tour_coop(state)
+		get_tree().quit()
+		return
+	if _only == "gelaende":
+		await _tour_terrain()
 		get_tree().quit()
 		return
 
@@ -333,6 +337,16 @@ func _tour_guilds(state: PlayerState) -> void:
 	_hud.close_panel()
 	await _view(Vector3(-46, 0, 52), Vector3(-0.5, 0, -1), "39_abteilungswiese")
 	Server.departments.request_leave(Server.LOCAL_PLAYER_ID)
+
+
+# Nur Landschaft: Boden, Wege, Hänge und Berge (zum Vergleichen von Boden-Material und Gelände).
+func _tour_terrain() -> void:
+	await _view(Vector3(16, 0, 2), Vector3(0, 0, 1), "g1_lager_wiese")
+	await _view(Vector3(24, 0, -10), Vector3(-0.4, 0, 1), "g2_aussicht_falkenhuegel")
+	await _view(Vector3(12, 0, -100), Vector3(0, 0, -1), "g3_wanderweg_berge")
+	await _view(Vector3(-196, 0, -56), Vector3(-0.5, 0, -1), "g4_fuchsenwald")
+	await _view(Vector3(138, 0, 99), Vector3(1, 0, 0), "g5_birkensee")
+	await _view(Vector3(-120, 0, 45), Vector3(1, 0, 0), "g6_waldweg")
 
 
 func _node(path: String) -> Node3D:

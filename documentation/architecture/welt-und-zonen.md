@@ -32,8 +32,10 @@ Positionen in Metern (x/z). Die Figur startet am Wegkreuz (0/8).
 | Welt-Szene | `scenes/world/tannental.tscn` | Licht, Himmel, Nebel, `Landscape` (WorldStreamer) und alle Spielobjekte |
 | Weltdaten | `data/world/tannental.tres` (`WorldData`) | Grösse, Zonen, Gelände, Wege, Bewuchs, Materialien |
 | Gelände-Bausteine | `scripts/data_types/terrain_*.gd`, `scatter_layer.gd` | Anstieg, Hügel/See, ebene Fläche, Weg/Bach, Streu-Schicht |
-| Höhenrechnung | `scripts/world/terrain/terrain_sampler.gd` | Höhe, Bodenfarbe, Abstand zu Wegen – rein rechnerisch, auch im Thread |
-| Zonen-Inhalt | `scripts/world/terrain/zone_builder.gd` | Boden-Dreiecke, Weg-Bänder, Bach, Standorte der Pflanzen |
+| Höhenrechnung | `scripts/world/terrain/terrain_sampler.gd` | Höhe, Bodenschichten, Abstand zu Wegen – rein rechnerisch, auch im Thread |
+| Zonen-Inhalt | `scripts/world/terrain/zone_builder.gd` | Boden-Dreiecke mit weichen Normalen, Weg-Bänder, Bach, Standorte der Pflanzen |
+| Boden-Material | `assets/materials/terrain.tres` + `terrain.gdshader` | Mischt 8 Bodentexturen (Gras, Waldboden, Fels …) nach den Anteilen pro Ecke |
+| Bodentexturen | `assets/textures/terrain/` | Zwei Textur-Stapel, erzeugt mit `tools/world/build_terrain_textures.gd` (CC0, ambientCG) |
 | Laden/Entladen | `scripts/world/terrain/world_streamer.gd` | Zonen um die Spieler, Fernlandschaft, Seen |
 | Mesh-Backen | `scripts/world/terrain/mesh_baker.gd` | Macht aus einer Pflanzen-Szene ein Mesh für MultiMesh |
 | Welt-Wurzel | `scripts/world/game_world.gd` | Setzt Spielobjekte auf den Boden, Weltgrenze, holt eingesteckte Figuren nach oben |
@@ -62,12 +64,30 @@ Höhe an einem Punkt = Grundhöhe + Anstiege (`TerrainRamp`) + Hügel/Mulden (`T
 Rauschen (`FastNoiseLite`, neben Wegen geglättet), danach **ebene Flächen** (`TerrainPad`) weich
 eingeblendet. Ebene Flächen sind exakt flach – darauf stehen Häuser, die Bauzone und der Start.
 
-Der Boden ist ein Raster mit 4 m Abstand, jedes Feld zwei flach schattierte Dreiecke (Low-Poly-Look).
+Der Boden ist ein Raster mit 4 m Abstand, jedes Feld zwei Dreiecke. Jeder Rasterpunkt hat eine **weiche
+Normale** aus den vier Nachbarhöhen (auch über Zonengrenzen hinweg), deshalb wirkt der Boden rund statt kantig.
 `ZoneBuilder.surface_height()` liefert genau die Höhe dieser Dreiecke; `GameWorld.ground_position()` nutzt
 sie für Spawn, Tests und das Hochholen eingesteckter Figuren.
 
-Bodenfarbe pro Dreieck (Felder der Palette): Gras, Waldboden im Fuchsenwald, trockenes Gras ab 35 m, Fels
-an steilen Stellen (ab 38°), Schnee ab 110 m, Sand am Wasser.
+### Bodenschichten und Texturen
+
+`TerrainSampler.ground_weights()` rechnet pro Rasterpunkt die **Anteile der Bodenschichten** (zusammen 1).
+Wie ein Maler: Zuerst ist alles Gras, dann wird darübergemalt – Waldboden im Fuchsenwald (weicher Waldrand),
+trockenes Gras ab 35 m, Fels an steilen Stellen (ab 38°), Schnee ab 110 m, Ufer an Bach und See. Die Übergänge
+sind weich (`ground_blend_height`, `ground_blend_angle`).
+
+Die Anteile gehen als Vertex-Farbe (Schichten 0–3) und `CUSTOM0` (Schichten 4–7) an den Boden-Shader
+`assets/materials/terrain.gdshader`. Er
+- legt die Texturen von oben auf die Welt (Welt-Koordinaten, darum passen Zonen und Wege nahtlos zusammen),
+- zeichnet Fels zusätzlich von der Seite (triplanar), damit steile Hänge nicht verzerren,
+- mischt nach der **Höhe der Texturen**: Steine und Erdflecken schauen zuerst aus dem Gras, statt eines
+  weichen Farbverlaufs entsteht ein natürlicher Rand,
+- legt grossflächige helle/dunkle Flecken und in der Ferne eine grössere Kachel darüber (weniger Wiederholung).
+
+**Wege** aus einer Bodenschicht (`weg`, `kies`) sind Bänder mit demselben Shader: in der Mitte 100 % Weg,
+am Rand (`path_edge_width`) genau der Boden darunter – so geht der Weg weich in die Wiese über. Das Band wird
+`path_view_offset` Meter zur Kamera hin gezeichnet, damit kleine Bodenbuckel nicht durchschauen. Schienen
+(`eisen`) bleiben Palettenfarbe.
 
 ## Werte ändern
 
@@ -80,7 +100,9 @@ Alles in `data/world/tannental.tres` (im Godot-Inspector aufklappbar):
 | Weg oder Bach | `paths` | Punkte der Reihe nach; `is_water` + `depth` für einen Bach |
 | Wald dichter/lockerer | `scatter_layers` → `spacing`, `noise_threshold` | kleiner `spacing` = dichter; höherer Schwellwert = mehr Lichtungen |
 | Pflanzenarten mischen | `scatter_layers` → `scenes` | jede Szene erlaubt, auch ein echtes Modell |
-| Bodenfarben | Gruppe «Bodenfarben» | Feldnamen der Palette |
+| Welche Bodenschicht wo | Gruppe «Bodenschichten» | `ground_layers` = Reihenfolge der Texturen; Höhen/Winkel weiter unten |
+| Weiche Übergänge, Wegrand | Gruppe «Bodenschichten» | `ground_blend_height`, `ground_blend_angle`, `path_edge_width`, `path_view_offset` |
+| Aussehen des Bodens | `assets/materials/terrain.tres` (Inspector) | Kachelgrösse und Farbton pro Schicht, Höhen-Mischung, Normalen-Stärke, Flecken |
 | Feinheit des Bodens | `grid_step` (4 m) | kleiner = mehr Dreiecke |
 
 Nach einer Änderung das Spiel neu starten; der Test `tests/unit/test_world_terrain.gd` prüft u. a., dass
@@ -99,7 +121,7 @@ Die Welt ist so gebaut, dass detailliertere Grafik **ohne Code-Änderung** einge
 | Heute | Später | Wie |
 |---|---|---|
 | Bäume/Büsche aus Palette-Formen | Modelle aus Blender oder Asset-Paketen | `.glb`/Szene in `scatter_layers.scenes` eintragen – `MeshBaker` übernimmt eigene Materialien |
-| Boden mit Vertex-Farben | Texturierter Boden (Gras, Erde, Fels gemischt) | eigenes Material in `terrain_material`; Vertex-Farben stehen weiter als Mischmaske zur Verfügung |
+| ~~Boden mit Vertex-Farben~~ | **erledigt (E-038):** texturierter Boden mit 8 Schichten | andere Texturen: siehe «Bodentexturen austauschen» |
 | Wasser als glatte Fläche | Wasser-Shader mit Wellen, Spiegelung | `water_material` austauschen |
 | Häuser aus Bausatz-Teilen | Detailmodelle | Teil gleichen Namens und Pivots ersetzen (Produktionsstandards Abschnitt 3) |
 | Gras als einfache Büschel | Dichtes Gras mit Wind-Shader | neue Szene in der Schicht «Gras», `spacing` kleiner; Dichte folgt dem Grafikprofil |
@@ -107,10 +129,27 @@ Die Welt ist so gebaut, dass detailliertere Grafik **ohne Code-Änderung** einge
 Teure Effekte (weiche Schatten, Umgebungsverdeckung, globale Beleuchtung, volumetrischer Nebel) schaltet das
 Grafikprofil ein; die Welt selbst braucht dafür keine Änderung.
 
+## Bodentexturen austauschen
+
+Die Texturen stammen von [ambientCG](https://ambientcg.com) (CC0, siehe `THIRD_PARTY_LICENSES.md`).
+Welches Paket zu welcher Schicht gehört, steht oben in `tools/world/build_terrain_textures.gd` (`SOURCES`).
+
+1. Pro Schicht das Paket `<Name>_1K-JPG.zip` laden und in einen Ordner entpacken (`<Quelle>/<Name>/…`).
+2. Neue Textur? In `SOURCES` den Namen ändern; neue Schicht? zusätzlich in `ground_layers` eintragen
+   (höchstens 8) und im Material `layer_size`/`layer_tint` ergänzen.
+3. Stapel neu bauen:
+   ```powershell
+   & "D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe" --headless --path . -s tools/world/build_terrain_textures.gd -- --quelle=C:/Pfad/zur/Quelle
+   ```
+4. Godot öffnen (importiert neu). Prüfen mit der Bildertour `-- --nur=gelaende`.
+
 ## Grenzen
 
 - Kein Höhlen- oder Überhang-Gelände (Höhenfeld).
 - Pflanzen haben eine Kollision nur am Stamm (Bäume); Büsche, Gras, Farn und Feldsteine sind begehbar.
-- Wege sind Bänder knapp über dem Boden; an sehr steilen Stellen kann der Boden kurz hindurchschauen.
+- Wege sind Bänder knapp über dem Boden (zur Kamera versetzt gezeichnet); wo ein Weg in einen Hang
+  eingeschnitten ist, wirft die Böschung einen schmalen Schatten auf den Weg.
+- Die Bodenschichten haben 4 m Auflösung (Rasterpunkte); feinere Muster (z. B. ein schmaler Trampelpfad)
+  brauchen ein eigenes Weg-Band.
 - Alte Spielstände aus dem Testgelände: Sammelstellen-Zeiten gehen verloren (anderer Pfad), die Figur wird
   bei Bedarf aus dem Boden geholt; Gebäude in der Bauzone bleiben (gleiche Stelle).

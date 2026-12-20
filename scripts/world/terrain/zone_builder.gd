@@ -1,9 +1,13 @@
-# Berechnet den Inhalt einer Zone als reine Zahlen-Listen: Boden (Dreiecke mit Farben), Wege und Bäche
-# als Bänder, Standorte der Streu-Objekte und Baumstämme für die Kollision.
+# Berechnet den Inhalt einer Zone als reine Zahlen-Listen: Boden (Dreiecke mit Anteilen der Bodenschichten),
+# Wege und Bäche als Bänder, Standorte der Streu-Objekte und Baumstämme für die Kollision.
 #
 # Nur Rechnung, keine Nodes – läuft deshalb in einem Hintergrund-Thread. Die Nodes baut WorldStreamer.
 # Der Boden ist ein Raster mit «grid_step» Metern Abstand; jedes Rasterfeld besteht aus zwei Dreiecken
 # (Diagonale von oben rechts nach unten links). surface_height() liefert genau die Höhe dieser Dreiecke.
+#
+# Jeder Rasterpunkt bekommt eine weiche Normale (aus den Nachbarhöhen, auch über Zonengrenzen hinweg) und
+# die Anteile der Bodenschichten (TerrainSampler.ground_weights). Für den Boden-Shader werden die Anteile
+# der Schichten 0–3 als Vertex-Farbe (colors) und 4–7 als CUSTOM0 (custom0) mitgegeben.
 class_name ZoneBuilder
 extends RefCounted
 
@@ -13,6 +17,8 @@ const CHUNK_SIZE: float = 64.0
 const PATH_SAMPLE_STEP: float = 1.5
 ## Höhe der Kollisions-Zylinder für Baumstämme.
 const TRUNK_HEIGHT: float = 4.0
+## So viele Bodenschichten kann der Shader mischen (2 × 4 Kanäle).
+const MAX_GROUND_LAYERS: int = 8
 
 
 ## Ganze Zone berechnen. detailed = false: nur grober Boden für die Fernansicht.
@@ -32,18 +38,60 @@ static func build(sampler: TerrainSampler, zone: Vector2i, detailed: bool, veget
 
 ## Höhe der Bodendreiecke an (x, z) – gleich wie die sichtbare und begehbare Fläche.
 static func surface_height(sampler: TerrainSampler, x: float, z: float) -> float:
+	var height: float = 0.0
+	for corner: Array in _triangle_corners(sampler.data.grid_step, x, z):
+		height += sampler.height_at(corner[0].x, corner[0].y) * corner[1]
+	return height
+
+
+## Normale und Bodenschicht-Anteile der Bodendreiecke an (x, z) – genau so, wie der Boden dort
+## gezeichnet wird. «cache» (leer übergeben) spart Rechnung, wenn viele Punkte nahe beieinander liegen.
+## Ergebnis: {"normal": Vector3, "weights": PackedFloat32Array}
+static func surface_look(sampler: TerrainSampler, x: float, z: float, cache: Dictionary = {}) -> Dictionary:
 	var step: float = sampler.data.grid_step
+	var normal: Vector3 = Vector3.ZERO
+	var weights: PackedFloat32Array = PackedFloat32Array()
+	weights.resize(sampler.data.ground_layers.size())
+	for corner: Array in _triangle_corners(step, x, z):
+		var point: Vector2 = corner[0]
+		var share: float = corner[1]
+		if not cache.has(point):
+			cache[point] = _corner_look(sampler, point.x, point.y, step)
+		var look: Dictionary = cache[point]
+		normal += (look.normal as Vector3) * share
+		var corner_weights: PackedFloat32Array = look.weights
+		for i: int in weights.size():
+			weights[i] += corner_weights[i] * share
+	return {"normal": normal.normalized(), "weights": weights}
+
+
+# Die drei Ecken des Bodendreiecks unter (x, z) mit ihrem Anteil (baryzentrisch): [[Vector2, float], …].
+static func _triangle_corners(step: float, x: float, z: float) -> Array:
 	var x0: float = floor(x / step) * step
 	var z0: float = floor(z / step) * step
 	var u: float = (x - x0) / step
 	var v: float = (z - z0) / step
-	var h00: float = sampler.height_at(x0, z0)
-	var h10: float = sampler.height_at(x0 + step, z0)
-	var h01: float = sampler.height_at(x0, z0 + step)
 	if u + v <= 1.0:
-		return h00 + (h10 - h00) * u + (h01 - h00) * v
-	var h11: float = sampler.height_at(x0 + step, z0 + step)
-	return h11 + (h01 - h11) * (1.0 - u) + (h10 - h11) * (1.0 - v)
+		return [[Vector2(x0, z0), 1.0 - u - v], [Vector2(x0 + step, z0), u], [Vector2(x0, z0 + step), v]]
+	return [[Vector2(x0 + step, z0 + step), u + v - 1.0], [Vector2(x0, z0 + step), 1.0 - u],
+		[Vector2(x0 + step, z0), 1.0 - v]]
+
+
+# Normale und Anteile an einem Rasterpunkt (gleiche Rechnung wie in _terrain).
+static func _corner_look(sampler: TerrainSampler, x: float, z: float, step: float) -> Dictionary:
+	var normal: Vector3 = _normal_from_heights(step, sampler.height_at(x - step, z), sampler.height_at(x + step, z),
+		sampler.height_at(x, z - step), sampler.height_at(x, z + step))
+	var height: float = sampler.height_at(x, z)
+	return {"normal": normal, "weights": sampler.ground_weights(x, z, height, _slope_of(normal))}
+
+
+# Weiche Normale aus den vier Nachbarhöhen (links, rechts, vorne, hinten) im Abstand «step».
+static func _normal_from_heights(step: float, left: float, right: float, back: float, front: float) -> Vector3:
+	return Vector3(left - right, 2.0 * step, back - front).normalized()
+
+
+static func _slope_of(normal: Vector3) -> float:
+	return rad_to_deg(acos(clampf(normal.y, -1.0, 1.0)))
 
 
 static func _height_grid(sampler: TerrainSampler, rect: Rect2, step: float) -> PackedFloat32Array:
@@ -56,47 +104,92 @@ static func _height_grid(sampler: TerrainSampler, rect: Rect2, step: float) -> P
 	return heights
 
 
-# Flach schattierte Dreiecke: jede Fläche hat eine eigene Farbe und Normale (Low-Poly-Look).
+# Boden mit weichen Normalen: Jeder Rasterpunkt hat eine Normale und Bodenschicht-Anteile; die Dreiecke
+# übernehmen sie an ihren Ecken, die Grafikkarte blendet dazwischen weich über.
 static func _terrain(sampler: TerrainSampler, rect: Rect2, step: float, heights: PackedFloat32Array) -> Dictionary:
 	var count: int = int(round(rect.size.x / step)) + 1
+	# 1. Pro Rasterpunkt: Normale, Farbe (Schichten 0–3) und CUSTOM0 (Schichten 4–7).
+	var point_normals: PackedVector3Array = PackedVector3Array()
+	var point_colors: PackedColorArray = PackedColorArray()
+	var point_custom: PackedColorArray = PackedColorArray()
+	point_normals.resize(count * count)
+	point_colors.resize(count * count)
+	point_custom.resize(count * count)
+	for row: int in count:
+		for column: int in count:
+			var x: float = rect.position.x + column * step
+			var z: float = rect.position.y + row * step
+			var height: float = heights[row * count + column]
+			# Am Zonenrand liegen Nachbarn ausserhalb: dann direkt rechnen, damit die Ränder zusammenpassen.
+			var left: float = heights[row * count + column - 1] if column > 0 else sampler.height_at(x - step, z)
+			var right: float = heights[row * count + column + 1] if column < count - 1 else sampler.height_at(x + step, z)
+			var back: float = heights[(row - 1) * count + column] if row > 0 else sampler.height_at(x, z - step)
+			var front: float = heights[(row + 1) * count + column] if row < count - 1 else sampler.height_at(x, z + step)
+			var normal: Vector3 = _normal_from_heights(step, left, right, back, front)
+			var weights: PackedFloat32Array = sampler.ground_weights(x, z, height, _slope_of(normal))
+			point_normals[row * count + column] = normal
+			point_colors[row * count + column] = _weights_color(weights, 0)
+			point_custom[row * count + column] = _weights_color(weights, 4)
+	# 2. Dreiecke: zwei pro Rasterfeld, Ecken mit den Werten ihres Rasterpunkts.
+	var cells: int = count - 1
 	var vertices: PackedVector3Array = PackedVector3Array()
 	var normals: PackedVector3Array = PackedVector3Array()
 	var colors: PackedColorArray = PackedColorArray()
-	var cells: int = count - 1
+	var custom: PackedFloat32Array = PackedFloat32Array()
 	vertices.resize(cells * cells * 6)
 	normals.resize(cells * cells * 6)
 	colors.resize(cells * cells * 6)
+	custom.resize(cells * cells * 6 * 4)
 	var index: int = 0
 	for row: int in cells:
 		for column: int in cells:
-			var x0: float = rect.position.x + column * step
-			var z0: float = rect.position.y + row * step
-			var a: Vector3 = Vector3(x0, heights[row * count + column], z0)
-			var b: Vector3 = Vector3(x0 + step, heights[row * count + column + 1], z0)
-			var c: Vector3 = Vector3(x0, heights[(row + 1) * count + column], z0 + step)
-			var d: Vector3 = Vector3(x0 + step, heights[(row + 1) * count + column + 1], z0 + step)
-			for triangle: Array in [[a, b, c], [b, d, c]]:
-				var normal: Vector3 = Plane(triangle[0], triangle[1], triangle[2]).normal
-				var center: Vector3 = (triangle[0] + triangle[1] + triangle[2]) / 3.0
-				var slope: float = rad_to_deg(acos(clampf(normal.y, -1.0, 1.0)))
-				var color: Color = sampler.ground_color(center.x, center.z, center.y, slope)
-				for corner: Vector3 in triangle:
-					vertices[index] = corner
-					normals[index] = normal
-					colors[index] = color
-					index += 1
-	return {"vertices": vertices, "normals": normals, "colors": colors}
+			# Ecken a (0/0), b (1/0), c (0/1), d (1/1); Dreiecke a-b-c und b-d-c.
+			for offset: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1),
+					Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1)]:
+				var corner_column: int = column + offset.x
+				var corner_row: int = row + offset.y
+				var corner: int = corner_row * count + corner_column
+				vertices[index] = Vector3(rect.position.x + corner_column * step, heights[corner],
+					rect.position.y + corner_row * step)
+				normals[index] = point_normals[corner]
+				colors[index] = point_colors[corner]
+				var extra: Color = point_custom[corner]
+				custom[index * 4] = extra.r
+				custom[index * 4 + 1] = extra.g
+				custom[index * 4 + 2] = extra.b
+				custom[index * 4 + 3] = extra.a
+				index += 1
+	return {"vertices": vertices, "normals": normals, "colors": colors, "custom0": custom}
+
+
+# Vier Schicht-Anteile ab «first» als Farbe (r, g, b, a); fehlende Schichten sind 0.
+static func _weights_color(weights: PackedFloat32Array, first: int) -> Color:
+	var channels: Array[float] = [0.0, 0.0, 0.0, 0.0]
+	for i: int in 4:
+		if first + i < weights.size():
+			channels[i] = weights[first + i]
+	return Color(channels[0], channels[1], channels[2], channels[3])
 
 
 # Wege als Bänder knapp über dem Boden, Bäche als Wasserbänder. Ein Stück gehört zu der Zone,
 # in der seine Mitte liegt – so entsteht nichts doppelt.
+# - Wege, deren Farbe eine Bodenschicht ist (weg, kies …), zeichnet der Boden-Shader: In der Mitte
+#   100 % Wegschicht, am Rand (path_edge_width) genau der Boden darunter → der Weg geht weich über.
+# - Andere Wege (z. B. Schienen «eisen») bekommen die Palettenfarbe.
 static func _paths(sampler: TerrainSampler, rect: Rect2) -> Dictionary:
-	var ground: Dictionary = {"vertices": PackedVector3Array(), "normals": PackedVector3Array(), "uvs": PackedVector2Array()}
+	var ground: Dictionary = {"vertices": PackedVector3Array(), "normals": PackedVector3Array(),
+		"colors": PackedColorArray(), "custom0": PackedFloat32Array()}
+	var palette_paths: Dictionary = {"vertices": PackedVector3Array(), "normals": PackedVector3Array(), "uvs": PackedVector2Array()}
 	var water: Dictionary = {"vertices": PackedVector3Array(), "normals": PackedVector3Array()}
 	var palette: ArtPalette = ArtPalette.main()
+	var look_cache: Dictionary = {}
 	for path: TerrainPath in sampler.data.paths:
-		var uv: Vector2 = ArtPalette.field_uv(palette.index_of(path.swatch))
 		var samples: PackedVector2Array = _resample(path.points)
+		var layer: int = sampler.data.ground_layer_index(path.swatch)
+		if layer >= 0 and layer < MAX_GROUND_LAYERS and not path.is_water:
+			_add_ground_band(ground, sampler, rect, samples, path, layer, look_cache)
+			continue
+		var uv: Vector2 = ArtPalette.field_uv(palette.index_of(path.swatch))
 		for i: int in samples.size() - 1:
 			var from: Vector2 = samples[i]
 			var to: Vector2 = samples[i + 1]
@@ -113,9 +206,72 @@ static func _paths(sampler: TerrainSampler, rect: Rect2) -> Dictionary:
 				_add_quad(water, from, to, side * half, func(_p: Vector2) -> float: return level, Vector2.ZERO, false)
 			else:
 				var lift: float = path.lift
-				_add_quad(ground, from, to, side * path.width * 0.5,
+				_add_quad(palette_paths, from, to, side * path.width * 0.5,
 					func(p: Vector2) -> float: return surface_height(sampler, p.x, p.y) + lift, uv, true)
-	return {"ground": ground, "water": water}
+	return {"ground": ground, "palette": palette_paths, "water": water}
+
+
+# Ein Weg aus Bodenschicht «layer»: Quer zum Weg vier Punkte (Rand, Wegkante, Wegkante, Rand), also drei
+# Streifen. Aufeinanderfolgende Stücke teilen ihre Punkte → keine Lücken und keine Überlappung.
+static func _add_ground_band(target: Dictionary, sampler: TerrainSampler, rect: Rect2, samples: PackedVector2Array,
+		path: TerrainPath, layer: int, look_cache: Dictionary) -> void:
+	var half: float = path.width * 0.5
+	var edge: float = sampler.data.path_edge_width
+	var offsets: Array[float] = [-half - edge, -half, half, half + edge]
+	var path_weights: PackedFloat32Array = PackedFloat32Array()
+	path_weights.resize(MAX_GROUND_LAYERS)
+	path_weights[layer] = 1.0
+	var vertices: PackedVector3Array = target.vertices
+	var normals: PackedVector3Array = target.normals
+	var colors: PackedColorArray = target.colors
+	var custom: PackedFloat32Array = target.custom0
+	var previous: Array = []  # Querschnitt beim vorherigen Stützpunkt
+	for i: int in samples.size():
+		# Seitenrichtung aus den Nachbarpunkten (an Knicken die Mitte beider Richtungen).
+		var ahead: Vector2 = samples[mini(i + 1, samples.size() - 1)]
+		var behind: Vector2 = samples[maxi(i - 1, 0)]
+		var direction: Vector2 = (ahead - behind).normalized()
+		var side: Vector2 = Vector2(-direction.y, direction.x)
+		var in_zone: bool = (i > 0 and rect.has_point((samples[i - 1] + samples[i]) * 0.5))
+		var section: Array = []
+		if in_zone or (i + 1 < samples.size() and rect.has_point((samples[i] + samples[i + 1]) * 0.5)):
+			for j: int in offsets.size():
+				var point: Vector2 = samples[i] + side * offsets[j]
+				var look: Dictionary = surface_look(sampler, point.x, point.y, look_cache)
+				var is_edge: bool = j == 0 or j == offsets.size() - 1
+				section.append({
+					"position": Vector3(point.x, surface_height(sampler, point.x, point.y) + path.lift, point.y),
+					"normal": look.normal,
+					"weights": look.weights if is_edge else path_weights})
+		if in_zone and not previous.is_empty():
+			for strip: int in offsets.size() - 1:
+				var a: Dictionary = previous[strip]
+				var b: Dictionary = previous[strip + 1]
+				var c: Dictionary = section[strip]
+				var d: Dictionary = section[strip + 1]
+				for corner: Dictionary in _upward_triangles(a, b, c, d):
+					vertices.append(corner.position)
+					normals.append(corner.normal)
+					colors.append(_weights_color(corner.weights, 0))
+					var extra: Color = _weights_color(corner.weights, 4)
+					custom.append_array([extra.r, extra.g, extra.b, extra.a])
+		previous = section
+	target.vertices = vertices
+	target.normals = normals
+	target.colors = colors
+	target.custom0 = custom
+
+
+# Zwei Dreiecke für ein Viereck a-b (hinten) / c-d (vorne), so gedreht, dass sie nach oben zeigen.
+static func _upward_triangles(a: Dictionary, b: Dictionary, c: Dictionary, d: Dictionary) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for triangle: Array in [[a, c, b], [b, c, d]]:
+		var normal: Vector3 = Plane(triangle[0].position, triangle[1].position, triangle[2].position).normal
+		if normal.y < 0.0:
+			triangle.reverse()
+		for corner: Dictionary in triangle:
+			result.append(corner)
+	return result
 
 
 static func _add_quad(target: Dictionary, from: Vector2, to: Vector2, offset: Vector2, height: Callable,
