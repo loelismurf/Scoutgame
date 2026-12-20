@@ -89,6 +89,63 @@ am Rand (`path_edge_width`) genau der Boden darunter – so geht der Weg weich i
 `path_view_offset` Meter zur Kamera hin gezeichnet, damit kleine Bodenbuckel nicht durchschauen. Schienen
 (`eisen`) bleiben Palettenfarbe.
 
+## Entdeckungsorte und Sammelstellen in der ganzen Welt
+
+Stand «Welt füllen» (E-039). Damit es sich lohnt, die Welt zu erkunden, liegen in der ganzen Welt
+**Entdeckungsorte** und **Sammelstellen** – nicht nur rund ums Pfadiheim. Der Test
+`tests/integration/test_discoveries.gd` verlangt, dass beide in mindestens 8 der 16 Zonen vorkommen.
+
+### Entdeckungsorte
+
+Betritt man den Bereich zum ersten Mal, erscheint das Banner «Entdeckt!» mit einem kurzen Text, und es gibt
+Erfahrung. Jeder Ort zählt pro Spieler nur einmal.
+
+| Ort | Lage (x/z) | Landmarke | XP | Zone |
+|---|---|---|---|---|
+| Alter Hochsitz | −203/−69 | Hochsitz (Zone 1/1) | 20 | 1/1 |
+| Fuchsbau | −260/40 | Fuchsbau (Zone 0/2) | 20 | 0/2 |
+| Gipfel des Fuchsenhubels | −150/−250 | Steinmann | 30 | 1/1 |
+| Steg am Birkensee | 146/98 | Holzsteg ins Wasser | 20 | 2/2 |
+| Gumpe am Tannbach | 62/−222 | Steinkranz am Bach | 25 | 2/1 |
+| Rastplatz am Wanderweg | −131/−291 | Bank aus Rundholz | 20 | 1/0 |
+| Gipfel des Grauhorns | −260/−440 | Steinmann mit Gipfelbuch | 50 | 0/0 |
+| Hirschlichtung | 330/−120 | Futterkrippe | 25 | 3/1 |
+| Alter Grenzstein | −160/296 | Grenzstein | 20 | 1/3 |
+| Storchennest im Ried | 300/320 | Nest auf 6-m-Pfahl | 25 | 3/3 |
+
+| Teil | Datei |
+|---|---|
+| Daten (Name, Text, XP, Fähigkeiten) | `data/discoveries/*.tres` (`DiscoveryData`) |
+| Bereich in der Welt | Knoten unter `World/Discoveries` in `scenes/world/tannental.tscn` (`scripts/world/discovery_spot.gd`, Radius im Inspector) |
+| Landmarken | `scenes/world/landmarks/*.tscn` – aus Bausatz-Teilen und Palettenfarben, als Kind «Landmark» |
+| Server | `Server.request_discover` (prüft den Ort selbst, vergibt XP, Zähler `discovery:<id>` und `discoveries`) |
+| Anzeige | Banner `QuestBanner.show_discovery`, Meldung «Entdeckt: …» |
+| Abzeichen | `data/badges/entdecker.tres` (3 Orte), `data/badges/tannental_kenner.tres` (alle Orte) |
+
+**Neuen Ort anlegen:** Datei in `data/discoveries/` kopieren und anpassen → in `tannental.tscn` unter
+`Discoveries` einen Knoten «Area3D» mit `discovery_spot.gd` anlegen (Gruppe `snap_to_ground`), Daten zuweisen,
+optional eine Landmarke als Kind. Danach `amount` im Abzeichen «Tannental-Kenner» auf die neue Anzahl setzen
+und `python tools/i18n/extract_texts.py` ausführen.
+
+Meta-Angaben am Knoten: `keep_clear_radius` hält eine grössere Fläche frei von Bäumen (z. B. 12 m auf
+einem Gipfel), `ground_offset` hebt den Ort an (Gumpe: auf Uferhöhe statt im Bachbett).
+
+Ansehen: Bildertour mit `-- --nur=entdeckungen` (ein Bild pro Ort, mit Banner).
+
+### Sammelstellen
+
+Die 21 Stellen rund ums Heim bleiben (die Geschichte braucht sie). Dazu kommen 18 Stellen draussen in der Welt:
+
+| Art | Wo |
+|---|---|
+| Totholz 9–13 | Waldweg beim Hochsitz, Fuchsenwald Süd, Mitte und West, Wanderweg Nord |
+| Steine 6–10 | Tannbach-Ufer, Fuchsenhubel, Fuss von Grauhorn und Falkenstock, Ried Süd |
+| Beeren 4–8 | Waldweg, Hochsitz, Fuchsbau, Hirschlichtung, Ried Süd |
+| Nesseln 6–8 | Unterer Tannbach, Ufer Birkensee, Ried Ost |
+
+Neue Stelle: in `tannental.tscn` unter `GatherPoints` eine Sammelstellen-Szene aus `scenes/world/common/`
+einfügen (Gruppe `snap_to_ground`). Der Test prüft, dass sie nicht im See und nicht an einem zu steilen Hang liegt.
+
 ## Werte ändern
 
 Alles in `data/world/tannental.tres` (im Godot-Inspector aufklappbar):

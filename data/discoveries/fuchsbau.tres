@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DiscoveryData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/discovery_data.gd" id="1_discovery"]
+
+[resource]
+script = ExtResource("1_discovery")
+id = "fuchsbau"
+display_name = "Fuchsbau"
+description = "Mehrere Eingänge, frisch gescharrte Erde: Hier wohnt eine Fuchsfamilie. Abstand halten – Füchse sind scheu."
+reward_xp = 20
+reward_skills = Array[String](["natur"])

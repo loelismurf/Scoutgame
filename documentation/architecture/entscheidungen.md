@@ -553,3 +553,25 @@ Vorlage für neue Einträge:
 - Folgen: ca. 18 MB Texturen im Repo. Läuft auch im Compatibility-Renderer (geprüft mit «Sehr niedrig»).
   Bodenschichten haben 4 m Auflösung; schmale Pfade brauchen ein Weg-Band. Austausch und Feinabstimmung
   ohne Code: Material im Inspector, Texturen über das Werkzeug.
+
+## E-039: Welt füllen vor neuen Gebieten – Entdeckungsorte und verteilte Sammelstellen
+- Datum: 2026-12-20
+- Status: angenommen
+- Kontext: Die Prüfung der Open World ergab, dass alle Spielinhalte in 4 von 16 Zonen lagen, fast alles
+  höchstens 130 m vom Pfadiheim. Sammeln führte nie in die Welt hinaus, Hochsitz, Fuchsbau, Birkensee und die
+  Berge waren reine Kulisse. Das Konzept verspricht «Entdeckerfreude» (Kapitel 2) und Entdeckungs-Einträge
+  mit kleiner XP (Kapitel 6.2).
+- Entscheidung: Bevor neue Gebiete (Spiegelsee, Alp, Schlucht) entstehen, wird die bestehende Welt bespielt
+  (Block «Welt füllen» in `entwicklung.md`). Erster Schritt:
+  - **Entdeckungsorte** als Daten (`data/discoveries/`, `DiscoveryData`) mit einem Bereich in der Welt
+    (`DiscoverySpot`) und einer Landmarke aus Bausatz-Teilen (`scenes/world/landmarks/`). Erster Besuch: Erfahrung,
+    Banner «Entdeckt!», Zähler `discovery:<id>` und `discoveries` – gespeichert im Fortschritt, also ohne neue
+    Spielstand-Version. Abzeichen «Entdecker» (3) und «Tannental-Kenner» (alle).
+  - **18 zusätzliche Sammelstellen** in Wald, Bachufer, Seeufer, Hängen und Ried. Die Stellen beim Heim bleiben
+    unverändert, weil die Geschichte (Kapitel 1–2) sie braucht.
+  - Ein Test verlangt, dass Entdeckungsorte und Sammelstellen in mindestens 8 Zonen liegen.
+- Alternativen: Entdeckungen als `go_to`-Quests (wäre Tagebuch-Ballast, Spieler sollen frei stöbern);
+  Entdeckungen in einer eigenen Liste im `PlayerState` (bräuchte eine Migration, die Zähler reichen).
+- Folgen: Zwei Orte liegen ausserhalb der Karte (Grauhorn-Gipfel bei z = −440). Die Karte zeigt
+  Entdeckungen noch nicht an. Neue Orte: Datei in `data/discoveries/` + Knoten unter `World/Discoveries`;
+  Abzeichen «Tannental-Kenner» auf die neue Anzahl setzen (der Test erinnert daran).

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DiscoveryData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/discovery_data.gd" id="1_discovery"]
+
+[resource]
+script = ExtResource("1_discovery")
+id = "storchennest"
+display_name = "Storchennest im Ried"
+description = "Auf einem hohen Pfahl im Ried brütet jedes Jahr ein Storchenpaar. Im Spätsommer üben die Jungen das Fliegen."
+reward_xp = 25
+reward_skills = Array[String](["natur"])

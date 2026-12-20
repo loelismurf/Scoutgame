@@ -47,6 +47,25 @@
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_branches.tscn" id="31_task_branches"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_litter.tscn" id="32_task_litter"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_signpost.tscn" id="33_task_signpost"]
+[ext_resource type="Script" path="res://scripts/world/discovery_spot.gd" id="d_spot"]
+[ext_resource type="Resource" path="res://data/discoveries/hochsitz.tres" id="d_hochsitz"]
+[ext_resource type="Resource" path="res://data/discoveries/fuchsbau.tres" id="d_fuchsbau"]
+[ext_resource type="Resource" path="res://data/discoveries/fuchsenhubel.tres" id="d_fuchsenhubel"]
+[ext_resource type="Resource" path="res://data/discoveries/birkensee_steg.tres" id="d_birkensee_steg"]
+[ext_resource type="Resource" path="res://data/discoveries/tannbach_gumpe.tres" id="d_tannbach_gumpe"]
+[ext_resource type="Resource" path="res://data/discoveries/rastplatz_wanderweg.tres" id="d_rastplatz_wanderweg"]
+[ext_resource type="Resource" path="res://data/discoveries/grauhorn_gipfel.tres" id="d_grauhorn_gipfel"]
+[ext_resource type="Resource" path="res://data/discoveries/hirschlichtung.tres" id="d_hirschlichtung"]
+[ext_resource type="Resource" path="res://data/discoveries/grenzstein.tres" id="d_grenzstein"]
+[ext_resource type="Resource" path="res://data/discoveries/storchennest.tres" id="d_storchennest"]
+[ext_resource type="PackedScene" path="res://scenes/world/landmarks/futterkrippe.tscn" id="lm_futterkrippe"]
+[ext_resource type="PackedScene" path="res://scenes/world/landmarks/gipfelbuch.tscn" id="lm_gipfelbuch"]
+[ext_resource type="PackedScene" path="res://scenes/world/landmarks/grenzstein.tscn" id="lm_grenzstein"]
+[ext_resource type="PackedScene" path="res://scenes/world/landmarks/gumpe_steine.tscn" id="lm_gumpe_steine"]
+[ext_resource type="PackedScene" path="res://scenes/world/landmarks/rastbank.tscn" id="lm_rastbank"]
+[ext_resource type="PackedScene" path="res://scenes/world/landmarks/steg.tscn" id="lm_steg"]
+[ext_resource type="PackedScene" path="res://scenes/world/landmarks/steinmann.tscn" id="lm_steinmann"]
+[ext_resource type="PackedScene" path="res://scenes/world/landmarks/storchennest.tscn" id="lm_storchennest"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
 sky_top_color = Color(0.3, 0.5, 0.82, 1)
@@ -528,6 +547,166 @@ rotation_degrees = Vector3(0, 67, 0)
 [node name="Beeren3" parent="GatherPoints" instance=ExtResource("21_beeren") groups=["snap_to_ground"]]
 position = Vector3(-8, 0, -34)
 rotation_degrees = Vector3(0, 134, 0)
+
+[node name="Totholz9" parent="GatherPoints" instance=ExtResource("18_totholz") groups=["snap_to_ground"]]
+position = Vector3(-180, 0, -40)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Totholz10" parent="GatherPoints" instance=ExtResource("18_totholz") groups=["snap_to_ground"]]
+position = Vector3(-230, 0, 10)
+rotation_degrees = Vector3(0, 83, 0)
+
+[node name="Totholz11" parent="GatherPoints" instance=ExtResource("18_totholz") groups=["snap_to_ground"]]
+position = Vector3(-120, 0, -150)
+rotation_degrees = Vector3(0, 166, 0)
+
+[node name="Totholz12" parent="GatherPoints" instance=ExtResource("18_totholz") groups=["snap_to_ground"]]
+position = Vector3(-300, 0, -150)
+rotation_degrees = Vector3(0, 249, 0)
+
+[node name="Totholz13" parent="GatherPoints" instance=ExtResource("18_totholz") groups=["snap_to_ground"]]
+position = Vector3(-60, 0, -260)
+rotation_degrees = Vector3(0, 332, 0)
+
+[node name="Steine6" parent="GatherPoints" instance=ExtResource("19_steine") groups=["snap_to_ground"]]
+position = Vector3(60, 0, -122)
+rotation_degrees = Vector3(0, 55, 0)
+
+[node name="Steine7" parent="GatherPoints" instance=ExtResource("19_steine") groups=["snap_to_ground"]]
+position = Vector3(-146, 0, -246)
+rotation_degrees = Vector3(0, 138, 0)
+
+[node name="Steine8" parent="GatherPoints" instance=ExtResource("19_steine") groups=["snap_to_ground"]]
+position = Vector3(-194, 0, -280)
+rotation_degrees = Vector3(0, 221, 0)
+
+[node name="Steine9" parent="GatherPoints" instance=ExtResource("19_steine") groups=["snap_to_ground"]]
+position = Vector3(120, 0, -292)
+rotation_degrees = Vector3(0, 304, 0)
+
+[node name="Steine10" parent="GatherPoints" instance=ExtResource("19_steine") groups=["snap_to_ground"]]
+position = Vector3(-170, 0, 292)
+rotation_degrees = Vector3(0, 27, 0)
+
+[node name="Beeren4" parent="GatherPoints" instance=ExtResource("21_beeren") groups=["snap_to_ground"]]
+position = Vector3(-103, 0, -36)
+rotation_degrees = Vector3(0, 110, 0)
+
+[node name="Beeren5" parent="GatherPoints" instance=ExtResource("21_beeren") groups=["snap_to_ground"]]
+position = Vector3(-210, 0, -60)
+rotation_degrees = Vector3(0, 193, 0)
+
+[node name="Beeren6" parent="GatherPoints" instance=ExtResource("21_beeren") groups=["snap_to_ground"]]
+position = Vector3(-280, 0, 60)
+rotation_degrees = Vector3(0, 276, 0)
+
+[node name="Beeren7" parent="GatherPoints" instance=ExtResource("21_beeren") groups=["snap_to_ground"]]
+position = Vector3(320, 0, -110)
+rotation_degrees = Vector3(0, 359, 0)
+
+[node name="Beeren8" parent="GatherPoints" instance=ExtResource("21_beeren") groups=["snap_to_ground"]]
+position = Vector3(-180, 0, 290)
+rotation_degrees = Vector3(0, 82, 0)
+
+[node name="Nesseln6" parent="GatherPoints" instance=ExtResource("20_nesseln") groups=["snap_to_ground"]]
+position = Vector3(130, 0, 75)
+rotation_degrees = Vector3(0, 165, 0)
+
+[node name="Nesseln7" parent="GatherPoints" instance=ExtResource("20_nesseln") groups=["snap_to_ground"]]
+position = Vector3(160, 0, 80)
+rotation_degrees = Vector3(0, 248, 0)
+
+[node name="Nesseln8" parent="GatherPoints" instance=ExtResource("20_nesseln") groups=["snap_to_ground"]]
+position = Vector3(296, 0, 316)
+rotation_degrees = Vector3(0, 331, 0)
+
+[node name="Discoveries" type="Node3D" parent="."]
+editor_description = "Entdeckungsorte (scripts/world/discovery_spot.gd, Daten in data/discoveries/). Landmarken als Kind «Landmark»."
+
+[node name="Hochsitz" type="Area3D" parent="Discoveries" groups=["snap_to_ground"]]
+position = Vector3(-203, 0, -69)
+script = ExtResource("d_spot")
+discovery = ExtResource("d_hochsitz")
+radius = 9.0
+
+[node name="Fuchsbau" type="Area3D" parent="Discoveries" groups=["snap_to_ground"]]
+position = Vector3(-260, 0, 40)
+script = ExtResource("d_spot")
+discovery = ExtResource("d_fuchsbau")
+radius = 8.0
+
+[node name="Fuchsenhubel" type="Area3D" parent="Discoveries" groups=["snap_to_ground"]]
+position = Vector3(-150, 0, -250)
+metadata/keep_clear_radius = 12.0
+script = ExtResource("d_spot")
+discovery = ExtResource("d_fuchsenhubel")
+radius = 10.0
+
+[node name="Landmark" parent="Discoveries/Fuchsenhubel" instance=ExtResource("lm_steinmann")]
+
+[node name="BirkenseeSteg" type="Area3D" parent="Discoveries" groups=["snap_to_ground"]]
+position = Vector3(146, 0, 98)
+script = ExtResource("d_spot")
+discovery = ExtResource("d_birkensee_steg")
+radius = 8.0
+
+[node name="Landmark" parent="Discoveries/BirkenseeSteg" instance=ExtResource("lm_steg")]
+
+[node name="TannbachGumpe" type="Area3D" parent="Discoveries" groups=["snap_to_ground"]]
+position = Vector3(62, 0, -222)
+metadata/ground_offset = 1.0
+script = ExtResource("d_spot")
+discovery = ExtResource("d_tannbach_gumpe")
+radius = 9.0
+
+[node name="Landmark" parent="Discoveries/TannbachGumpe" instance=ExtResource("lm_gumpe_steine")]
+
+[node name="RastplatzWanderweg" type="Area3D" parent="Discoveries" groups=["snap_to_ground"]]
+position = Vector3(-131, 0, -291)
+metadata/keep_clear_radius = 5.0
+script = ExtResource("d_spot")
+discovery = ExtResource("d_rastplatz_wanderweg")
+radius = 8.0
+
+[node name="Landmark" parent="Discoveries/RastplatzWanderweg" instance=ExtResource("lm_rastbank")]
+
+[node name="GrauhornGipfel" type="Area3D" parent="Discoveries" groups=["snap_to_ground"]]
+position = Vector3(-260, 0, -440)
+metadata/keep_clear_radius = 12.0
+script = ExtResource("d_spot")
+discovery = ExtResource("d_grauhorn_gipfel")
+radius = 10.0
+
+[node name="Landmark" parent="Discoveries/GrauhornGipfel" instance=ExtResource("lm_gipfelbuch")]
+
+[node name="Hirschlichtung" type="Area3D" parent="Discoveries" groups=["snap_to_ground"]]
+position = Vector3(330, 0, -120)
+metadata/keep_clear_radius = 5.0
+rotation_degrees = Vector3(0, 30, 0)
+script = ExtResource("d_spot")
+discovery = ExtResource("d_hirschlichtung")
+radius = 10.0
+
+[node name="Landmark" parent="Discoveries/Hirschlichtung" instance=ExtResource("lm_futterkrippe")]
+
+[node name="Grenzstein" type="Area3D" parent="Discoveries" groups=["snap_to_ground"]]
+position = Vector3(-160, 0, 296)
+metadata/keep_clear_radius = 7.0
+rotation_degrees = Vector3(0, 15, 0)
+script = ExtResource("d_spot")
+discovery = ExtResource("d_grenzstein")
+radius = 7.0
+
+[node name="Landmark" parent="Discoveries/Grenzstein" instance=ExtResource("lm_grenzstein")]
+
+[node name="Storchennest" type="Area3D" parent="Discoveries" groups=["snap_to_ground"]]
+position = Vector3(300, 0, 320)
+metadata/keep_clear_radius = 5.0
+script = ExtResource("d_spot")
+discovery = ExtResource("d_storchennest")
+radius = 12.0
+
+[node name="Landmark" parent="Discoveries/Storchennest" instance=ExtResource("lm_storchennest")]
 
 [node name="Instances" type="Node3D" parent="."]
 script = ExtResource("38_instances")

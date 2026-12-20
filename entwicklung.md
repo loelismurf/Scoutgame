@@ -3,8 +3,9 @@
 Arbeitsliste zum [Entwicklungsplan](documentation/konzept/09-entwicklungsplan.md). Nach jedem erledigten
 Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar, wo es weitergeht.
 
-**Nächster offener Punkt:** Ausbau zur Alpha – Server-Betrieb & Moderation komplett. Block E ist programmiert (E-036, E-037);
-Block D ist programmiert; Spielspass-Test 2 und Tag `v0.2-slice` siehe unten.
+**Nächster offener Punkt:** Welt füllen – Kompass-Rätsel ohne Zielmarkierung, danach Quest-Bedingungen
+Wochentag / Tageszeit / Wetter (Block «Welt füllen», vor dem Ausbau zur Alpha). Block E ist programmiert (E-036, E-037); Block D ist programmiert; Spielspass-Test 2 und Tag
+`v0.2-slice` siehe unten.
 **Am Schluss gesammelt (macht der Entwickler):** Stil-Test M4 auf dem Referenz-PC (Schaukasten `tests/art/kit_showcase.tscn`),
 Test auf echtem schwachem PC ([Ablauf](documentation/spieltests/schwacher-pc.md)),
 Test mit 5 Personen ([Ablauf](documentation/spieltests/README.md)), danach Übergabe mit Tag `v0.1-prototyp`.
@@ -162,6 +163,20 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
 - [x] Abteilungschronik (1 Wo.) – schreibt sich selbst: Lager der Mitglieder, fertige Abteilungsbauten mit
   Helfenden, Meilensteine (Mitglieder, Anzahl Lager) → [Abteilungen](documentation/gameplay/abteilungen.md)
 
+### Welt füllen (vor neuen Gebieten, Entscheid 2026-12-20)
+Prüfung der Open World (2026-12-20): Alle Spielinhalte lagen in 4 von 16 Zonen, fast alles höchstens 130 m vom
+Pfadiheim. Wochentage, Wetter und Nacht hatten keine spielerische Wirkung. Bevor neue Gebiete dazukommen, wird die
+bestehende Welt (1 × 1 km) bespielt.
+- [x] Sammelstellen in die Welt verteilen (Wald, Bachufer, Seeufer, Hänge) – die Stellen beim Heim bleiben für die Geschichte;
+  18 neue Stellen → [Welt und Zonen](documentation/architecture/welt-und-zonen.md#entdeckungsorte-und-sammelstellen-in-der-ganzen-welt), E-039
+- [x] Entdeckungsorte mit Entdeckungs-XP (10 Orte, auch in den leeren Zonen), Abzeichen «Entdecker» und «Tannental-Kenner»;
+  Landmarken aus Bausatz-Teilen, Banner «Entdeckt!», Bildertour `--nur=entdeckungen`
+- [ ] Kompass-Rätsel (3.2/3.3) ohne Zielmarkierung auf der Karte
+- [ ] Quest-Bedingungen Wochentag / Tageszeit / Wetter (Konzept 6.1), erste gute Taten und Jobs daran binden
+- [ ] Einfache Tagespläne für 2–3 NPCs
+- [ ] Gebietseigene Sammelgüter mit Verwendung (z. B. Tannzapfen, Pilze nach Regen)
+- [ ] Spielspass-Test 1 nachholen (5 Personen, Kapitel 1–3)
+
 ### Ausbau zur Alpha
 - [ ] Server-Betrieb & Moderation komplett (2 Wo.)
 - [ ] Abteilungen komplett: alle Rollen, Kleingruppen, Kalender, Abstimmungen (2 Wo.)
@@ -214,3 +229,4 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
 | 2026-12-20 | Fehlerbehebung Job «Wegpflege»: [E] bei Ästen gab keine Rückmeldung. Arbeitsstellen melden jetzt «Erledigt: …» oder warum nichts passiert (Reihenfolge, schon erledigt, Aufgabe fehlt, «Werkzeug benötigt: …»); neues optionales Feld `required_tool` im Ziel «interact» | GUT 227/227 |
 | 2026-12-20 | Neuer Gegenstand Säge (Werkzeug, 15 Batzen im Dorfladen Imhof); Job «Wegpflege» verlangt sie für alle vier Asthaufen | GUT 227/227 (Streaming-Test einzeln geprüft) |
 | 2026-12-20 | Grafik: Boden mit CC0-Texturen (ambientCG), 8 Bodenschichten, weiche Normalen, Boden-Shader, Wege gehen weich in den Boden über (E-038); Bildertour `--nur=gelaende` | GUT 231/231 (nach Merge mit main), Rauchtest bestanden, Bildertour Hoch und Sehr niedrig geprüft |
+| 2026-12-20 | Open-World-Prüfung: Inhalte lagen in 4 von 16 Zonen → neuer Block «Welt füllen». 18 Sammelstellen draussen in der Welt, 10 Entdeckungsorte mit Landmarken (Steinmann, Steg, Gipfelbuch, Storchennest …), Banner «Entdeckt!», Abzeichen «Entdecker»/«Tannental-Kenner» (E-039) | GUT 237/237, Rauchtest bestanden, Bildertour `--nur=entdeckungen` geprüft |

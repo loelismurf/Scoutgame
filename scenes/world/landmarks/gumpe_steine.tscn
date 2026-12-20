@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/world/nature/rock_small.tscn" id="1_rock_small"]
+
+[node name="GumpeSteine" type="Node3D"]
+editor_description = "Grosse Steine rund um eine Gumpe (Becken) im Bach."
+
+[node name="Rock0" parent="." instance=ExtResource("1_rock_small")]
+position = Vector3(3.4, 0, 0)
+scale = Vector3(0.8, 0.8, 0.8)
+
+[node name="Rock1" parent="." instance=ExtResource("1_rock_small")]
+position = Vector3(2.49, 0, 3.13)
+rotation = Vector3(0, 1.53, 0)
+scale = Vector3(1.1, 1.1, 1.1)
+
+[node name="Rock2" parent="." instance=ExtResource("1_rock_small")]
+position = Vector3(-0.77, 0, 3.31)
+rotation = Vector3(0, 3.06, 0)
+scale = Vector3(1.4, 1.4, 1.4)
+
+[node name="Rock3" parent="." instance=ExtResource("1_rock_small")]
+position = Vector3(-3.62, 0, 1.71)
+rotation = Vector3(0, 4.59, 0)
+scale = Vector3(0.8, 0.8, 0.8)
+
+[node name="Rock4" parent="." instance=ExtResource("1_rock_small")]
+position = Vector3(-3.05, 0, -1.5)
+rotation = Vector3(0, 6.12, 0)
+scale = Vector3(1.1, 1.1, 1.1)
+
+[node name="Rock5" parent="." instance=ExtResource("1_rock_small")]
+position = Vector3(-0.84, 0, -3.91)
+rotation = Vector3(0, 7.65, 0)
+scale = Vector3(1.4, 1.4, 1.4)
+
+[node name="Rock6" parent="." instance=ExtResource("1_rock_small")]
+position = Vector3(2.16, 0, -2.63)
+rotation = Vector3(0, 9.18, 0)
+scale = Vector3(0.8, 0.8, 0.8)

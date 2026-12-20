@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_pionier/kit_pionier_log_2m.tscn" id="1_kit_pionier_log_2m"]
+[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="2_palette_mesh"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_1"]
+top_radius = 0.07
+bottom_radius = 0.07
+height = 0.4
+radial_segments = 8
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_2"]
+top_radius = 0.06
+bottom_radius = 0.06
+height = 0.95
+radial_segments = 8
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_3"]
+top_radius = 0.07
+bottom_radius = 0.07
+height = 0.4
+radial_segments = 8
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_4"]
+top_radius = 0.06
+bottom_radius = 0.06
+height = 0.95
+radial_segments = 8
+rings = 0
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5"]
+size = Vector3(2, 0.5, 0.5)
+
+[node name="Rastbank" type="Node3D"]
+editor_description = "Bank aus Rundhölzern mit Lehne, 2 m."
+
+[node name="Seat" parent="." instance=ExtResource("1_kit_pionier_log_2m")]
+position = Vector3(0, 0.36, 0)
+
+[node name="SeatBack" parent="." instance=ExtResource("1_kit_pionier_log_2m")]
+position = Vector3(0, 0.36, 0.16)
+
+[node name="Leg0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.8, 0.2, 0.08)
+mesh = SubResource("CylinderMesh_1")
+script = ExtResource("2_palette_mesh")
+swatch = &"rinde"
+
+[node name="BackPost0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.8, 0.475, -0.2)
+mesh = SubResource("CylinderMesh_2")
+script = ExtResource("2_palette_mesh")
+swatch = &"rinde"
+
+[node name="Leg1" type="MeshInstance3D" parent="."]
+position = Vector3(0.8, 0.2, 0.08)
+mesh = SubResource("CylinderMesh_3")
+script = ExtResource("2_palette_mesh")
+swatch = &"rinde"
+
+[node name="BackPost1" type="MeshInstance3D" parent="."]
+position = Vector3(0.8, 0.475, -0.2)
+mesh = SubResource("CylinderMesh_4")
+script = ExtResource("2_palette_mesh")
+swatch = &"rinde"
+
+[node name="Back" parent="." instance=ExtResource("1_kit_pionier_log_2m")]
+position = Vector3(0, 0.82, -0.28)
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Collision" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 0.25, 0)
+shape = SubResource("BoxShape3D_5")

@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="1_palette_mesh"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_1"]
+top_radius = 0.1
+bottom_radius = 0.13
+height = 6
+radial_segments = 8
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_2"]
+top_radius = 0.85
+bottom_radius = 0.55
+height = 0.4
+radial_segments = 10
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_3"]
+top_radius = 0.65
+bottom_radius = 0.65
+height = 0.05
+radial_segments = 8
+rings = 0
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_4"]
+height = 6
+radius = 0.15
+
+[node name="Storchennest" type="Node3D"]
+editor_description = "Storchennest auf einem 6 m hohen Pfahl."
+
+[node name="Pole" type="MeshInstance3D" parent="."]
+position = Vector3(0, 3, 0)
+mesh = SubResource("CylinderMesh_1")
+script = ExtResource("1_palette_mesh")
+swatch = &"rinde"
+
+[node name="Nest" type="MeshInstance3D" parent="."]
+position = Vector3(0, 6.15, 0)
+mesh = SubResource("CylinderMesh_2")
+script = ExtResource("1_palette_mesh")
+swatch = &"holz_dunkel"
+
+[node name="NestInside" type="MeshInstance3D" parent="."]
+position = Vector3(0, 6.34, 0)
+mesh = SubResource("CylinderMesh_3")
+script = ExtResource("1_palette_mesh")
+swatch = &"stroh"
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Collision" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 3, 0)
+shape = SubResource("CylinderShape3D_4")

@@ -6,7 +6,7 @@
 # Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
 # Mit -- --grafik=ultra (oder hoch, sehr_niedrig …) gilt dieses Grafikprofil; die echten Einstellungen
 # bleiben unberührt (eigene Datei user://tour/settings.cfg).
-# Mit -- --nur=abteilungen (oder bauen, koop, gelaende) nur diesen Teil (schneller beim Prüfen einzelner Fenster).
+# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, entdeckungen) nur diesen Teil (schneller beim Prüfen einzelner Fenster).
 extends Node
 
 const MAIN_SCENE: PackedScene = preload("res://scenes/main/main.tscn")
@@ -64,6 +64,10 @@ func _run() -> void:
 		return
 	if _only == "gelaende":
 		await _tour_terrain()
+		get_tree().quit()
+		return
+	if _only == "entdeckungen":
+		await _tour_discoveries()
 		get_tree().quit()
 		return
 
@@ -347,6 +351,15 @@ func _tour_terrain() -> void:
 	await _view(Vector3(-196, 0, -56), Vector3(-0.5, 0, -1), "g4_fuchsenwald")
 	await _view(Vector3(138, 0, 99), Vector3(1, 0, 0), "g5_birkensee")
 	await _view(Vector3(-120, 0, 45), Vector3(1, 0, 0), "g6_waldweg")
+
+
+
+# Alle Entdeckungsorte mit ihren Landmarken, aus 5 m Entfernung (mit Banner «Entdeckt!»).
+func _tour_discoveries() -> void:
+	for node: Node in get_tree().get_nodes_in_group(DiscoverySpot.GROUP):
+		var spot := node as DiscoverySpot
+		var look := Vector3(0.6, 0, -1).normalized()
+		await _view(spot.global_position - look * 5.0, look, "e_" + spot.discovery.id)
 
 
 func _node(path: String) -> Node3D:

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DiscoveryData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/discovery_data.gd" id="1_discovery"]
+
+[resource]
+script = ExtResource("1_discovery")
+id = "birkensee_steg"
+display_name = "Steg am Birkensee"
+description = "Ein alter Holzsteg führt ins Wasser. Hier haben die Pfadis früher ihre Flosse zu Wasser gelassen."
+reward_xp = 20
+reward_skills = Array[String](["natur"])

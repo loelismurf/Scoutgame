@@ -16,7 +16,7 @@ Jeder Spieler hat im Server-Zustand (`PlayerState.progression`, Klasse
 | `xp_total` | Gesamte Erfahrung – daraus wird der **Pfadi-Rang** berechnet (nicht gespeichert, immer neu gerechnet) |
 | `skill_xp` | Erfahrung pro **Fähigkeit** – daraus die Stufe 1–10 |
 | `batzen` | Spielgeld |
-| `stats` | **Zähler** für Abzeichen, z. B. `quests_completed`, `gathered`, `good_deeds` |
+| `stats` | **Zähler** für Abzeichen, z. B. `quests_completed`, `gathered`, `good_deeds`, `discoveries` (Entdeckungsorte, [Welt und Zonen](../architecture/welt-und-zonen.md#entdeckungsorte-und-sammelstellen-in-der-ganzen-welt)) |
 | `badges` | IDs der verdienten **Abzeichen** |
 
 Der Server vergibt Fortschritt nur über vier Funktionen in `scripts/multiplayer/server.gd`:

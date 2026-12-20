@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DiscoveryData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/discovery_data.gd" id="1_discovery"]
+
+[resource]
+script = ExtResource("1_discovery")
+id = "tannbach_gumpe"
+display_name = "Gumpe am Tannbach"
+description = "Der Tannbach bildet hier ein tiefes Becken zwischen grossen Steinen. Das Wasser ist eiskalt und glasklar."
+reward_xp = 25
+reward_skills = Array[String](["natur", "ueberleben"])

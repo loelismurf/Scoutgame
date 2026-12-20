@@ -27,6 +27,8 @@ signal badge_earned(player_id: int, badge: BadgeData)
 signal player_notified(player_id: int, text: String)
 ## Ein Spieler hat eine Quest abgeschlossen.
 signal quest_completed(player_id: int, quest: QuestData)
+## Ein Spieler hat einen Ort zum ersten Mal entdeckt (für das Banner «Entdeckt!»).
+signal place_discovered(player_id: int, discovery: DiscoveryData)
 ## Ein Gebäude wurde in die Welt gesetzt (für Anzeige-Effekte; später auch für die Clients).
 signal building_spawned(instance: Node3D, building: BuildingData)
 ## Ein Gebäude wurde abgebaut (Objekt-ID) – für Spielstand und Mitspieler.
@@ -553,6 +555,28 @@ func request_reach_location(player_id: int, location: QuestLocation) -> RequestR
 		return RequestResult.failure("Nicht am Ort.")
 	raise_stat(player_id, "location:" + location.location_id, 1)
 	_process_quest_event(player_id, QuestEvent.new(QuestEvent.LOCATION_REACHED, location.location_id))
+	return RequestResult.success()
+
+
+
+## Ein Spieler hat einen Entdeckungsort betreten. Beim ersten Mal: Erfahrung, Meldung, Banner.
+func request_discover(player_id: int, spot: DiscoverySpot) -> RequestResult:
+	var state: PlayerState = get_state(player_id)
+	var player_node: Node3D = _player_nodes.get(player_id)
+	if state == null or player_node == null:
+		return RequestResult.failure("Unbekannter Spieler.")
+	# Der Server prüft selbst, ob die Figur wirklich im Bereich steht.
+	if not spot.overlaps_body(player_node):
+		return RequestResult.failure("Nicht am Ort.")
+	var discovery: DiscoveryData = spot.discovery
+	var key: String = "discovery:" + discovery.id
+	if state.progression.get_stat(key) > 0:
+		return RequestResult.failure("Schon entdeckt.")  # still: kein Hinweis bei jedem Vorbeigehen
+	state.progression.raise_stat(key, 1)
+	_notify(player_id, tr("Entdeckt: %s") % discovery.display_name)
+	place_discovered.emit(player_id, discovery)
+	grant_xp(player_id, discovery.reward_xp, discovery.reward_skills)
+	count_stat(player_id, "discoveries")  # prüft auch die Abzeichen
 	return RequestResult.success()
 
 
