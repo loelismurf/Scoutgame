@@ -193,3 +193,56 @@ Jede Quest kann in ihrer Datei (Gruppe «Nur zu bestimmten Zeiten» im Inspektor
 
 Nebel kommt an etwa einem von zwölf Spieltagen (Gewicht in `data/weather/nebel.tres`) – der Nebellauf ist
 bewusst etwas Besonderes.
+
+## 7. Tagespläne der Figuren (Konzept 2 «NPC-Tagesabläufe», E-041)
+
+Sieben Figuren gehen nach einem Tagesplan durchs Tal. Unter dem Namen steht, was sie gerade tun («backt Brot»,
+«Mittagspause»), und wenn sie nichts Besonderes zu sagen haben, passt der Gruss dazu.
+
+| Figur | Ein normaler Tag | Besonders |
+|---|---|---|
+| Bäcker Gisler | 05 Backstube · 12 Mittag am Brunnen · 13 Laden · 18 Feierabend auf dem Dorfplatz · 21 daheim | Regen: Mittag in der Backstube; Sonntag: schläft aus, Spaziergang, Backstube zu |
+| Frau Imhof | 07 Dorfladen · 12 plaudert am Brunnen · 13:30 Laden · 19 daheim | **Mittwoch: Marktstand** auf dem Dorfplatz (der Laden kommt mit); Sonntag: Sonntagsruhe |
+| Eule | 06 Morgenrunde zum Aussichtspunkt · 07 vor dem Heim · 20 erzählt am Feuer · 22:30 döst im Lehnstuhl | Regen: keine Morgenrunde, erzählt drinnen |
+| Förster Rüegg | 06 Waldrundgang · 07:30 beim Heim · 17 auf dem **Hochsitz** im Fuchsenwald · 21 zurück | Regen: bleibt beim Heim |
+| Tante Vreni | 07 im Garten · 15 plaudert am Brunnen · 17:30 daheim | **Samstag: Pfadi-Nachmittag** im Heim |
+| Luca | tagsüber beim Heim · 20 am Feuer · 22 schläft | **Freitag: Volleyball am Birkensee** |
+| Ayla | tagsüber beim Heim · 20 singt am Feuer · 22 schläft | **Samstag: Pfadi-Nachmittag** am Feuer |
+
+**So funktioniert es**
+
+- Der Plan steht in `data/npc_schedules/<figur>.tres`, die Figur verweist darauf (`NpcData.schedule`). Jeder Eintrag
+  (`NpcScheduleEntry`): `from_hour`, `spot_id` (Treffpunkt; leer = ihr Platz in der Welt), `via` (Zwischenpunkte,
+  damit sie um Häuser herum geht), `activity`, `say`, optional `only_weekdays` und `only_weathers`.
+- Es gilt der Eintrag mit der spätesten erreichten Uhrzeit. **Besondere Einträge (Mittwoch, Regen) stehen nach
+  dem normalen Eintrag mit derselben Uhrzeit** – der spätere passende gewinnt. Soll der Mittwoch den ganzen Tag
+  anders sein, brauchen die normalen Einträge danach `only_weekdays` ohne Mittwoch (Beispiel: Frau Imhof).
+- Treffpunkte sind `NpcSpot`-Knoten unter `World/NpcSpots` in `scenes/world/tannental.tscn`. Die Figur schaut in
+  Richtung der blauen Achse (+z) des Punkts.
+- **Wo eine Figur ist, folgt allein aus Spieluhr und Wetter** ([`NpcSchedule.state_at`](../../scripts/data_types/npc_schedule.gd),
+  [`Npc.follow_schedule`](../../scripts/npc/npc.gd)): am Ziel oder – kurz nach Beginn eines Eintrags – unterwegs
+  dorthin (Gehgeschwindigkeit `walk_speed`, 1.3 m/s). Server und Mitspieler rechnen dasselbe aus, nichts geht
+  übers Netz. Der Server prüft Nähe beim Ansprechen am selben Ort.
+- Begleiter (Luca, Ayla als Koop-Hilfe) folgen der Spielfigur statt dem Plan.
+- **Marktstand:** `World/Markt` ([`TimedPresence`](../../scripts/world/timed_presence.gd)) zeigt seine Kinder nur am
+  Mittwoch (`only_weekdays`, `from_hour`/`to_hour`). Taugt für alles, was nur zu bestimmten Zeiten dasteht.
+- **Karte (M):** zeigt die Figuren als blaue Punkte mit Namen (`show_npcs` in `data/map/tannental_map.tres`).
+  Stehen viele auf einem Fleck, bleibt es bei den Punkten.
+
+**Regeln für neue Einträge** (ein Test fährt eine ganze Woche Minute für Minute ab, mit echtem Wetter und als
+Regenwoche, und meldet jeden Sprung):
+- Den Weg so planen, dass er fertig ist, bevor der nächste Eintrag beginnt (1 Spielminute = 2 Echtsekunden,
+  also rund 2.6 m pro Spielminute).
+- Wechselt ein besonderer Eintrag (Regen, Wochentag) den Ort, muss auch der Eintrag danach von dort aus losgehen
+  können – sonst springt die Figur. Um Mitternacht soll die Figur dort stehen, wo der 00:00-Eintrag sie haben will.
+- Hauptgeschichte: Die Eule bleibt in Rufweite des Pfadiheims.
+
+| Wert | Datei |
+|---|---|
+| Uhrzeiten, Orte, Tätigkeiten, Sätze, Wochentage, Wetter, Gehtempo | `data/npc_schedules/*.tres` |
+| Lage der Treffpunkte | `scenes/world/tannental.tscn` → `NpcSpots` |
+| Markttag | `scenes/world/tannental.tscn` → `Markt` (`only_weekdays`) |
+| Figuren auf der Karte an/aus | `data/map/tannental_map.tres` (`show_npcs`) |
+
+Tests: `tests/integration/test_npc_schedules.gd`. Bildertour: `-- --nur=tagesplan` (Bilder 35–39: Markt am
+Mittwoch, Mittag am Brunnen, Abend am Feuer, Förster auf dem Hochsitz, Karte mit Figuren).

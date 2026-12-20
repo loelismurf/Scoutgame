@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="NpcSchedule" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/npc_schedule.gd" id="1_schedule"]
+[ext_resource type="Script" path="res://scripts/data_types/npc_schedule_entry.gd" id="2_entry"]
+
+[sub_resource type="Resource" id="Entry_0"]
+script = ExtResource("2_entry")
+from_hour = 0.0
+activity = "schläft"
+say = "Gäääähn … Ist schon Morgen?"
+
+[sub_resource type="Resource" id="Entry_1"]
+script = ExtResource("2_entry")
+from_hour = 7.0
+
+[sub_resource type="Resource" id="Entry_2"]
+script = ExtResource("2_entry")
+from_hour = 17.0
+spot_id = "luca_see"
+via = Array[String](["weg_mitte", "weg_dorf_nord", "weg_dorfplatz", "weg_gasse", "weg_see_1", "weg_see_2"])
+activity = "Volleyball am See"
+say = "Freitags ist Volleyball am See! Kommst du auch?"
+only_weekdays = Array[int]([4])
+
+[sub_resource type="Resource" id="Entry_3"]
+script = ExtResource("2_entry")
+from_hour = 17.0
+only_weekdays = Array[int]([4])
+only_weathers = Array[String](["regen", "gewitter"])
+
+[sub_resource type="Resource" id="Entry_4"]
+script = ExtResource("2_entry")
+from_hour = 20.0
+spot_id = "luca_feuer"
+activity = "sitzt am Feuer"
+say = "Am Feuer schmeckt sogar Brot besser. Setz dich!"
+only_weekdays = Array[int]([0, 1, 2, 3, 5, 6])
+
+[sub_resource type="Resource" id="Entry_5"]
+script = ExtResource("2_entry")
+from_hour = 20.0
+only_weekdays = Array[int]([0, 1, 2, 3, 5, 6])
+only_weathers = Array[String](["regen", "gewitter"])
+
+[sub_resource type="Resource" id="Entry_6"]
+script = ExtResource("2_entry")
+from_hour = 21.0
+via = Array[String](["weg_see_2", "weg_see_1", "weg_gasse", "weg_dorfplatz", "weg_dorf_nord", "weg_mitte"])
+only_weekdays = Array[int]([4])
+
+[sub_resource type="Resource" id="Entry_7"]
+script = ExtResource("2_entry")
+from_hour = 21.0
+only_weekdays = Array[int]([4])
+only_weathers = Array[String](["regen", "gewitter"])
+
+[sub_resource type="Resource" id="Entry_8"]
+script = ExtResource("2_entry")
+from_hour = 22.0
+activity = "schläft"
+say = "Gäääähn … Ist schon Morgen?"
+only_weekdays = Array[int]([0, 1, 2, 3, 5, 6])
+
+[sub_resource type="Resource" id="Entry_9"]
+script = ExtResource("2_entry")
+from_hour = 23.0
+activity = "schläft"
+say = "Gäääähn … Ist schon Morgen?"
+only_weekdays = Array[int]([4])
+
+[resource]
+script = ExtResource("1_schedule")
+entries = Array[ExtResource("2_entry")]([SubResource("Entry_0"), SubResource("Entry_1"), SubResource("Entry_2"), SubResource("Entry_3"), SubResource("Entry_4"), SubResource("Entry_5"), SubResource("Entry_6"), SubResource("Entry_7"), SubResource("Entry_8"), SubResource("Entry_9")])

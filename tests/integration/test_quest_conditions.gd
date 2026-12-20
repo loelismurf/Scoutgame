@@ -43,6 +43,8 @@ func _npc(node_name: String) -> Npc:
 
 
 func _go_to(target: Node3D) -> void:
+	if target is Npc:
+		(target as Npc).follow_schedule()  # nach dem Verstellen der Uhr gleich an den neuen Ort
 	_player.global_position = target.global_position + target.global_basis.z * 1.3 + Vector3(0, 0.1, 0)
 	_player.velocity = Vector3.ZERO
 	_player.reset_physics_interpolation()
@@ -105,20 +107,22 @@ func test_2_condition_data_is_valid() -> void:
 
 func test_3_market_day_only_on_wednesday() -> void:
 	var imhof: Npc = _npc("Imhof")
-	await _go_to(imhof)
 	_clock.set_time(TUESDAY, 10.0)
+	await _go_to(imhof)
 	var talk: TalkResult = Server.request_talk(PLAYER_ID, imhof)
 	assert_does_not_have(_offer_ids(talk), "side_markttag", "Dienstag: kein Markt")
 	assert_string_contains(talk.text, "am Mittwoch", "Frau Imhof sagt, wann Markt ist")
 	assert_false(Server.request_accept_quest(PLAYER_ID, "side_markttag").ok, "Server lehnt ab")
 
 	_clock.set_time(WEDNESDAY, 10.0)
+	await _go_to(imhof)  # Tagesplan: mittwochs steht Frau Imhof am Marktstand
 	talk = Server.request_talk(PLAYER_ID, imhof)
 	assert_has(_offer_ids(talk), "side_markttag", "Mittwoch: Markttag")
 	assert_false(talk.text.contains("am Mittwoch –"), "kein Hinweis, wenn es passt")
 	assert_true(Server.request_accept_quest(PLAYER_ID, "side_markttag").ok)
 
 	_clock.set_time(THURSDAY, 10.0)
+	await _go_to(imhof)
 	assert_true(_state().quest_log.is_active("side_markttag"), "angenommen bleibt angenommen (nichts verfällt)")
 	assert_true(_state().inventory.add("beeren", 5))
 	Server.request_talk(PLAYER_ID, imhof)  # Sammelziel erfüllt (im Spiel schon beim Pflücken)
@@ -130,22 +134,24 @@ func test_3_market_day_only_on_wednesday() -> void:
 func test_4_night_hike_only_at_night() -> void:
 	_state().quest_log.load_from_dict({"completed": ["scout_aussicht"]})
 	var eule: Npc = _npc("Eule")
-	await _go_to(eule)
 	_clock.set_time(WEDNESDAY, 14.0)
+	await _go_to(eule)
 	var talk: TalkResult = Server.request_talk(PLAYER_ID, eule)
 	assert_does_not_have(_offer_ids(talk), "scout_nachtwanderung", "am Nachmittag nicht")
 	assert_string_contains(talk.text, "von 22 bis 6 Uhr")
 	_clock.set_time(WEDNESDAY, 23.0)
+	await _go_to(eule)  # Tagesplan: abends ist die Eule vor dem Heim
 	assert_has(_offer_ids(Server.request_talk(PLAYER_ID, eule)), "scout_nachtwanderung", "nachts ja")
 	_clock.set_time(THURSDAY, 4.0)
+	await _go_to(eule)
 	assert_true(Server.request_accept_quest(PLAYER_ID, "scout_nachtwanderung").ok, "auch kurz vor Sonnenaufgang")
 
 
 func test_5_fog_run_only_in_fog_and_without_marker() -> void:
 	_state().quest_log.load_from_dict({"completed": ["main_3_2"]})
 	var eule: Npc = _npc("Eule")
-	await _go_to(eule)
 	_clock.set_time(WEDNESDAY, 12.0)
+	await _go_to(eule)
 	_clock.force_weather("sonnig")
 	assert_does_not_have(_offer_ids(Server.request_talk(PLAYER_ID, eule)), "scout_nebellauf", "bei Sonne nicht")
 	assert_false(Server.request_accept_quest(PLAYER_ID, "scout_nebellauf").ok)

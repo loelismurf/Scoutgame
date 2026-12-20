@@ -592,3 +592,20 @@ Vorlage für neue Einträge:
 - Folgen: Hauptquests bleiben ohne Bedingungen (Test). Seltene Bedingungen (Nebel ≈ 1 von 12 Tagen) machen
   Quests selten – gewollt für Besonderes, nicht für Pflichtinhalte. Zettel mit Bedingung können am Brett einen
   Platz belegen, bis die Bedingung eintritt.
+
+## E-041: Tagespläne der Figuren aus der Spieluhr berechnet
+- Datum: 2026-12-20
+- Status: angenommen
+- Kontext: Alle Figuren standen immer am selben Fleck. Das Konzept sieht Tagespläne vor (Kapitel 2
+  «NPC-Tagesabläufe»: Uhrzeit → Ort → Tätigkeit) und Wochentage mit Bedeutung (Markttag, Pfadi-Nachmittag).
+- Entscheidung: Tagespläne als Daten (`NpcSchedule` mit `NpcScheduleEntry`, `data/npc_schedules/`), Treffpunkte
+  als `NpcSpot`-Knoten in der Welt. Wo eine Figur steht oder geht, wird **aus Spieluhr und Wetter berechnet**
+  (deterministisch wie das Wetter): keine Netzwerk-Nachrichten, kein Speichern, ferne Figuren sind automatisch
+  am richtigen Ort. Wege sind gerade Strecken über Zwischenpunkte, die Figur folgt dem Boden. Erste Pläne für
+  sieben Figuren mit Wochentags- und Regenvarianten; Marktstand am Mittwoch (`TimedPresence`); Figuren auf der Karte.
+- Alternativen: Navigation mit NavMesh und Server-Synchronisation der Positionen – mehr Aufwand, mehr
+  Netzverkehr, für gerade Dorfwege unnötig; Figuren nur «springen» lassen – wirkt nicht lebendig.
+- Folgen: Figuren laufen durch Dinge, die Spieler auf ihren Weg bauen (bekannte Grenze). Tests, die Figuren
+  ansprechen, müssen nach dem Verstellen der Uhr neu zur Figur gehen. Ein Test fährt eine Woche ab und meldet
+  Sprünge, damit neue Einträge sauber anschliessen. Die Figur bleibt ein `StaticBody3D` (wie bisher, die
+  Begleiter bewegen sie genauso).

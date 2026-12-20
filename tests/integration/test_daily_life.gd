@@ -38,6 +38,8 @@ func _node(path: String) -> Node3D:
 
 
 func _go_to(target: Node3D) -> void:
+	if target is Npc:
+		(target as Npc).follow_schedule()  # nach dem Verstellen der Uhr gleich an den neuen Ort
 	_player.global_position = target.global_position + target.global_basis.z * 1.3 + Vector3(0, 0.1, 0)
 	_player.velocity = Vector3.ZERO
 	_player.reset_physics_interpolation()
@@ -92,6 +94,7 @@ func test_3_bakery_shift_pays_wage() -> void:
 	await _go_to(_node("Gisler"))
 	assert_false(Server.request_accept_quest(PLAYER_ID, "job_baeckerei").ok, "abends geschlossen")
 	_clock.set_time(1, 6.0)
+	await _go_to(_node("Gisler"))  # Tagesplan: abends auf der Bank am Dorfplatz, morgens in der Backstube
 	assert_true(Server.request_accept_quest(PLAYER_ID, "job_baeckerei").ok)
 	var batzen_before: int = _state().progression.batzen
 	var energy_before: float = _state().needs.value("energy")

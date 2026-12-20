@@ -6,7 +6,7 @@
 # Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
 # Mit -- --grafik=ultra (oder hoch, sehr_niedrig …) gilt dieses Grafikprofil; die echten Einstellungen
 # bleiben unberührt (eigene Datei user://tour/settings.cfg).
-# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, entdeckungen, kompass) nur diesen Teil (schneller beim Prüfen einzelner Fenster).
+# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, entdeckungen, kompass, tagesplan) nur diesen Teil (schneller beim Prüfen einzelner Fenster).
 extends Node
 
 const MAIN_SCENE: PackedScene = preload("res://scenes/main/main.tscn")
@@ -68,6 +68,10 @@ func _run() -> void:
 		return
 	if _only == "kompass":
 		await _tour_compass_puzzle(state)
+		get_tree().quit()
+		return
+	if _only == "tagesplan":
+		await _tour_schedules()
 		get_tree().quit()
 		return
 	if _only == "entdeckungen":
@@ -211,6 +215,7 @@ func _run() -> void:
 		await _frames(5)
 	await _save("34_karte")
 	_hud.close_panel()
+	await _tour_schedules()
 
 	# Lager-Durchstich (Block C): Planung an der Tafel, Zelte auf der Lagerwiese.
 	await _teleport(_node("Interactables/CampBoardHeim").global_position + Vector3(0.6, 0.1, 1.2))
@@ -366,6 +371,32 @@ func _tour_compass_puzzle(state: PlayerState) -> void:
 	var sign_position: Vector3 = _node("Interactables/Wegzeichen1").global_position
 	await _view(sign_position + Vector3(2, 0, 2), Vector3.FORWARD.rotated(Vector3.UP, deg_to_rad(-200.0)),
 		"33b_kompass_peilung")
+
+
+# Tagespläne der Figuren: Markt am Mittwoch, Mittag am Brunnen, Abend am Feuer, Förster auf dem Hochsitz,
+# Karte mit den Figuren. Am Schluss wieder Mittwochmittag (wie der Rest der Tour).
+func _tour_schedules() -> void:
+	var market: TimedPresence = _main.get_node("World/Markt")
+	_clock.set_time(2, 10.0)
+	market.update_now()
+	await _view(Vector3(-3, 0, 112), Vector3(1, 0, -0.15), "35_markt_mittwoch")
+	_clock.set_time(0, 12.5)
+	market.update_now()
+	await _view(Vector3(-8, 0, 127), Vector3(0, 0, -1), "36_mittag_am_brunnen")
+	_clock.set_time(0, 20.5)
+	await _view(Vector3(-4, 0, -3), Vector3(-0.25, 0, -1), "37_abend_am_feuer")
+	_clock.set_time(0, 19.0)
+	await _view(Vector3(-189, 0, -55), Vector3(-1, 0, -1), "38_foerster_hochsitz")
+	_clock.set_time(0, 12.5)
+	await _view(Vector3(0, 0, 0), Vector3(0, 0, -1), "39_vorher")
+	var map_panel: MapPanel = _main.get_node("HUD/Root/Menus/MapPanel")
+	_hud.open_panel(map_panel)
+	while not map_panel.is_ready():
+		await _frames(5)
+	await _save("39_karte_figuren")
+	_hud.close_panel()
+	_clock.set_time(2, 12.0)
+	market.update_now()
 
 
 # Alle Entdeckungsorte mit ihren Landmarken, aus 5 m Entfernung (mit Banner «Entdeckt!»).

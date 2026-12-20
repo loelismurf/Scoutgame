@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="NpcData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data_types/npc_data.gd" id="1_npc_data"]
+[ext_resource type="Resource" path="res://data/npc_schedules/npc_imhof.tres" id="9_schedule"]
 
 [resource]
 script = ExtResource("1_npc_data")
@@ -8,3 +9,4 @@ id = "npc_imhof"
 display_name = "Frau Imhof"
 greeting = "Grüessech! Im Dorfladen gibt es fast alles – und was es nicht gibt, braucht man nicht."
 body_swatch = &"stoff_rot"
+schedule = ExtResource("9_schedule")

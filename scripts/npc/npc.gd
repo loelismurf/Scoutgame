@@ -1,14 +1,31 @@
 # Eine Figur, mit der man sprechen kann. Wer sie ist, steht in einer NpcData (data/npcs/).
 #
 # Ansprechen → Client.talk → Server.request_talk → das Dialogfenster zeigt die Antwort (über Events.dialog_requested).
-# Bewegung und Tagesplan kommen in Block C.
+#
+# Tagesplan (NpcData.schedule, Konzept 2 «NPC-Tagesabläufe»): Die Figur geht zu den Treffpunkten (NpcSpot)
+# ihres Plans. Wo sie gerade ist – am Ort oder unterwegs –, folgt allein aus Spieluhr und Wetter: Server und
+# Mitspieler rechnen dasselbe aus, nichts wird übertragen. Unterwegs geht sie gerade Strecken von Punkt zu
+# Punkt (Zwischenpunkte «via» führen um Häuser herum) und folgt dem Boden.
 class_name Npc
 extends StaticBody3D
 
 ## Gruppe, über die der Server alle Figuren findet.
 const GROUP: StringName = &"npcs"
+## Ab diesem Sprung (Meter in einem Schritt) wird nicht weich überblendet (z. B. Uhr verstellt).
+const TELEPORT_DISTANCE: float = 2.0
 
 @export var data: NpcData
+## Folgt dem Tagesplan. Begleiter-Figuren (CompanionManager) schalten das aus.
+@export var use_schedule: bool = true
+
+## Was die Figur laut Tagesplan gerade tut (null = kein Plan).
+var current_entry: NpcScheduleEntry = null
+## Ist die Figur gerade unterwegs zum nächsten Treffpunkt?
+var is_walking: bool = false
+
+# Der Platz, an dem die Figur in der Welt steht (für Einträge ohne spot_id).
+var _home: Transform3D
+var _spots: Dictionary[String, NpcSpot] = {}
 
 @onready var _name_label: Label3D = $NameLabel
 @onready var _body: PaletteMesh = $Visual/Body
@@ -22,6 +39,86 @@ func _ready() -> void:
 	_interactable.prompt_text = tr("Mit %s sprechen") % data.display_name
 	_interactable.interacted.connect(_on_interacted)
 	_body.swatch = data.body_swatch
+	# Erst wenn die Welt die Figur auf den Boden gesetzt hat, ist ihr Platz bekannt.
+	if use_schedule and data.schedule != null:
+		_remember_home.call_deferred()
+
+
+func _physics_process(_delta: float) -> void:
+	if use_schedule and data.schedule != null and _home != Transform3D():
+		follow_schedule()
+
+
+func _remember_home() -> void:
+	if is_inside_tree():
+		_home = global_transform
+
+
+## Was die Figur sagt, wenn sie nichts Besonderes zu sagen hat (Tagesplan «say» oder ihr Gruss).
+func current_greeting() -> String:
+	if current_entry != null and not current_entry.say.is_empty():
+		return current_entry.say
+	return data.greeting
+
+
+## Stellt die Figur dorthin, wo sie laut Tagesplan jetzt ist (am Ort oder unterwegs).
+func follow_schedule() -> void:
+	var clock: WorldClock = get_tree().get_first_node_in_group(WorldClock.GROUP) as WorldClock
+	if clock == null:
+		return
+	var today: WeatherData = clock.weather()
+	var yesterday: WeatherData = clock.weather_of_day(clock.day() - 1)
+	var state: Dictionary = data.schedule.state_at(clock.weekday(), clock.hour(),
+		today.id if today != null else "", yesterday.id if yesterday != null else "")
+	if state.is_empty():
+		return
+	var entry: NpcScheduleEntry = state["entry"]
+	if entry != current_entry:
+		current_entry = entry
+		_name_label.text = data.display_name if entry.activity.is_empty() \
+			else "%s\n%s" % [data.display_name, tr(entry.activity)]
+	var route: Array[Vector3] = [_spot_transform((state["previous"] as NpcScheduleEntry).spot_id).origin]
+	for via_id: String in entry.via:
+		route.append(_spot_transform(via_id).origin)
+	var goal: Transform3D = _spot_transform(entry.spot_id)
+	route.append(goal.origin)
+	var walked: float = float(state["minutes"]) * clock.real_seconds_per_game_minute() * data.schedule.walk_speed
+	var pose: Transform3D = goal
+	is_walking = false
+	for index: int in route.size() - 1:
+		var from: Vector3 = route[index]
+		var to: Vector3 = route[index + 1]
+		var length: float = Vector2(to.x - from.x, to.z - from.z).length()
+		if walked < length:
+			var direction := Vector3(to.x - from.x, 0.0, to.z - from.z).normalized()
+			pose = Transform3D(Basis(Vector3.UP, atan2(direction.x, direction.z)), _ground(from.lerp(to, walked / length)))
+			is_walking = true
+			break
+		walked -= length
+	var jumped: bool = pose.origin.distance_to(global_position) > TELEPORT_DISTANCE
+	global_transform = pose
+	if jumped:
+		reset_physics_interpolation()
+
+
+# Lage eines Treffpunkts (leer oder unbekannt = der eigene Platz in der Welt).
+func _spot_transform(spot_id: String) -> Transform3D:
+	if spot_id.is_empty():
+		return _home
+	if not _spots.has(spot_id) or not is_instance_valid(_spots[spot_id]):
+		_spots.clear()
+		for spot: Node in get_tree().get_nodes_in_group(NpcSpot.GROUP):
+			_spots[(spot as NpcSpot).spot_id] = spot as NpcSpot
+	if not _spots.has(spot_id):
+		push_warning("Npc %s: Treffpunkt «%s» fehlt in der Welt." % [data.id, spot_id])
+		return _home
+	var spot: NpcSpot = _spots[spot_id]
+	return Transform3D(Basis(Vector3.UP, spot.global_rotation.y), _ground(spot.global_position))
+
+
+func _ground(position: Vector3) -> Vector3:
+	var world: GameWorld = get_tree().get_first_node_in_group(GameWorld.GROUP) as GameWorld
+	return world.ground_position(position) if world != null else position
 
 
 func _on_interacted(user: Node3D) -> void:

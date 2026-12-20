@@ -299,7 +299,7 @@ func request_talk(player_id: int, npc: Npc) -> TalkResult:
 	elif not result.offers.is_empty():
 		result.text = result.offers[0].offer_text
 	else:
-		result.text = npc.data.greeting
+		result.text = npc.current_greeting()
 	var closed_job: JobData = _closed_job_of(npc_id)
 	if closed_job != null and finished.is_empty():
 		result.text += tr("\n\n(%s: Schichten von %d bis %d Uhr.)") % [closed_job.display_name,

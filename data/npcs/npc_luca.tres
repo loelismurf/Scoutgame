@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="NpcData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data_types/npc_data.gd" id="1_npc_data"]
+[ext_resource type="Resource" path="res://data/npc_schedules/npc_luca.tres" id="9_schedule"]
 
 [resource]
 script = ExtResource("1_npc_data")
@@ -9,3 +10,4 @@ display_name = "Luca"
 greeting = "Hoi! Ich bin Luca von der Abteilung Falkennest. Wenn du solo unterwegs bist: Du gehörst trotzdem zu uns!"
 body_swatch = &"stoff_gruen"
 can_accompany = true
+schedule = ExtResource("9_schedule")

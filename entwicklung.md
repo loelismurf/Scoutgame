@@ -3,7 +3,7 @@
 Arbeitsliste zum [Entwicklungsplan](documentation/konzept/09-entwicklungsplan.md). Nach jedem erledigten
 Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar, wo es weitergeht.
 
-**Nächster offener Punkt:** Welt füllen – einfache Tagespläne für 2–3 NPCs (Block «Welt füllen»,
+**Nächster offener Punkt:** Welt füllen – gebietseigene Sammelgüter mit Verwendung (Block «Welt füllen»,
 vor dem Ausbau zur Alpha). Block E ist programmiert (E-036, E-037); Block D ist programmiert; Spielspass-Test 2 und Tag
 `v0.2-slice` siehe unten.
 **Am Schluss gesammelt (macht der Entwickler):** Stil-Test M4 auf dem Referenz-PC (Schaukasten `tests/art/kit_showcase.tscn`),
@@ -175,7 +175,8 @@ bestehende Welt (1 × 1 km) bespielt.
   → [Minispiele 3](documentation/gameplay/minispiele.md#3-kompass)
 - [x] Quest-Bedingungen Wochentag / Tageszeit / Wetter (Konzept 6.1) – Markttag (Mi), Nachtwanderung (22–6 Uhr),
   Nebel-Orientierungslauf (Nebel) → [Alltagssysteme 6](documentation/gameplay/alltagssysteme.md#quests-nur-zu-bestimmten-zeiten), E-040
-- [ ] Einfache Tagespläne für 2–3 NPCs
+- [x] Einfache Tagespläne für 2–3 NPCs – ausgebaut auf 7 Figuren mit Wochentags- und Regenvarianten, Marktstand
+  am Mittwoch, Figuren auf der Karte → [Alltagssysteme](documentation/gameplay/alltagssysteme.md) Abschnitt 7, E-041
 - [ ] Gebietseigene Sammelgüter mit Verwendung (z. B. Tannzapfen, Pilze nach Regen)
 - [ ] Spielspass-Test 1 nachholen (5 Personen, Kapitel 1–3)
 
@@ -234,3 +235,4 @@ bestehende Welt (1 × 1 km) bespielt.
 | 2026-12-20 | Open-World-Prüfung: Inhalte lagen in 4 von 16 Zonen → neuer Block «Welt füllen». 18 Sammelstellen draussen in der Welt, 10 Entdeckungsorte mit Landmarken (Steinmann, Steg, Gipfelbuch, Storchennest …), Banner «Entdeckt!», Abzeichen «Entdecker»/«Tannental-Kenner» (E-039) | GUT 237/237, Rauchtest bestanden, Bildertour `--nur=entdeckungen` geprüft |
 | 2026-12-20 | Kompass-Rätsel 3.2/3.3 ohne Zielmarkierung: neue Felder `marker_delay_seconds` (jedes Ziel) und `compass_bearing` (Geh-zu-Ziel), orange Peilungsmarke im Kompassband, Markierung als Hilfe nach 180 s; Auftragstext korrigiert (Kompass ist oben, nicht unten) | GUT 238/238, Rauchtest bestanden, Bildertour `--nur=kompass` geprüft |
 | 2026-12-20 | Quests nur zu bestimmten Zeiten (E-040): Felder `only_weekdays`, `only_from_hour`/`only_to_hour`, `only_weathers` in `QuestData`; Figur, Brett, «!» und Server prüfen fürs Annehmen, Hinweis «gibt es nur …»; `HourRange` für Jobs und Quests; neue Quests Markttag (Mi), Nachtwanderung (22–6), Nebel-OL (Nebel); Quest-Orte Fuchsenhubel und Birkensee-Steg | GUT 244/244, Rauchtest bestanden |
+| 2026-12-20 | Tagespläne der Figuren (E-041): `NpcSchedule`/`NpcScheduleEntry` in `data/npc_schedules/`, 26 Treffpunkte `NpcSpot`, Position aus Spieluhr und Wetter berechnet (kein Netzverkehr); 7 Figuren mit Wochentags-/Regenvarianten (Markt Mi, Pfadi-Nachmittag Sa, Volleyball Fr, Förster auf dem Hochsitz), Tätigkeit unter dem Namen, Gruss passt dazu; Marktstand nur mittwochs (`TimedPresence`); Figuren auf der Karte | GUT 252/252, Rauchtest bestanden, Bildertour `--nur=tagesplan` geprüft |
