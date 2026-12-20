@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="NpcSchedule" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/npc_schedule.gd" id="1_schedule"]
+[ext_resource type="Script" path="res://scripts/data_types/npc_schedule_entry.gd" id="2_entry"]
+
+[sub_resource type="Resource" id="Entry_0"]
+script = ExtResource("2_entry")
+from_hour = 0.0
+spot_id = "eule_tuer"
+activity = "döst im Lehnstuhl"
+say = "Hm? Ach, du bist es. Eine alte Eule schläft nur mit einem Auge."
+
+[sub_resource type="Resource" id="Entry_1"]
+script = ExtResource("2_entry")
+from_hour = 6.0
+spot_id = "eule_aussicht"
+via = Array[String](["heim_vorplatz"])
+activity = "Morgenrunde"
+say = "Jeden Morgen schaue ich vom Aussichtspunkt ins Tal. Man sieht, wer schon wach ist."
+
+[sub_resource type="Resource" id="Entry_2"]
+script = ExtResource("2_entry")
+from_hour = 6.0
+spot_id = "eule_tuer"
+activity = "schaut dem Regen zu"
+say = "Bei dem Wetter lasse ich die Morgenrunde aus. Meine Knie mögen keinen Regen."
+only_weathers = Array[String](["regen", "gewitter"])
+
+[sub_resource type="Resource" id="Entry_3"]
+script = ExtResource("2_entry")
+from_hour = 7.0
+via = Array[String](["heim_vorplatz"])
+
+[sub_resource type="Resource" id="Entry_4"]
+script = ExtResource("2_entry")
+from_hour = 20.0
+spot_id = "eule_feuer"
+activity = "erzählt am Feuer"
+say = "Setz dich ans Feuer! Früher sassen hier jeden Abend zwanzig Pfadis und haben gesungen."
+
+[sub_resource type="Resource" id="Entry_5"]
+script = ExtResource("2_entry")
+from_hour = 20.0
+spot_id = "eule_tuer"
+activity = "erzählt drinnen"
+say = "Bei Regen erzählen wir drinnen weiter. Feuer machen wir morgen wieder."
+only_weathers = Array[String](["regen", "gewitter"])
+
+[sub_resource type="Resource" id="Entry_6"]
+script = ExtResource("2_entry")
+from_hour = 22.5
+spot_id = "eule_tuer"
+activity = "döst im Lehnstuhl"
+say = "Hm? Ach, du bist es. Eine alte Eule schläft nur mit einem Auge."
+
+[resource]
+script = ExtResource("1_schedule")
+entries = Array[ExtResource("2_entry")]([SubResource("Entry_0"), SubResource("Entry_1"), SubResource("Entry_2"), SubResource("Entry_3"), SubResource("Entry_4"), SubResource("Entry_5"), SubResource("Entry_6")])

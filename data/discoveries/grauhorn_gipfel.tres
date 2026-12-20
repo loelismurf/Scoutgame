@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DiscoveryData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/discovery_data.gd" id="1_discovery"]
+
+[resource]
+script = ExtResource("1_discovery")
+id = "grauhorn_gipfel"
+display_name = "Gipfel des Grauhorns"
+description = "Ganz oben liegt eine Blechkiste mit dem Gipfelbuch. Die älteste Unterschrift: «Eule, Sternenlager»."
+reward_xp = 50
+reward_skills = Array[String](["orientierung", "ueberleben"])

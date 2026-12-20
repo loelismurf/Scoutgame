@@ -16,7 +16,7 @@ Jeder Spieler hat im Server-Zustand (`PlayerState.progression`, Klasse
 | `xp_total` | Gesamte Erfahrung – daraus wird der **Pfadi-Rang** berechnet (nicht gespeichert, immer neu gerechnet) |
 | `skill_xp` | Erfahrung pro **Fähigkeit** – daraus die Stufe 1–10 |
 | `batzen` | Spielgeld |
-| `stats` | **Zähler** für Abzeichen, z. B. `quests_completed`, `gathered`, `good_deeds` |
+| `stats` | **Zähler** für Abzeichen, z. B. `quests_completed`, `gathered`, `good_deeds`, `discoveries` (Entdeckungsorte, [Welt und Zonen](../architecture/welt-und-zonen.md#entdeckungsorte-und-sammelstellen-in-der-ganzen-welt)) |
 | `badges` | IDs der verdienten **Abzeichen** |
 
 Der Server vergibt Fortschritt nur über vier Funktionen in `scripts/multiplayer/server.gd`:
@@ -120,6 +120,8 @@ Zwei Bretter (beim Pfadiheim und auf dem Dorfplatz) zeigen dieselben, persönlic
 
 - Erster Besuch: 3 Zettel. Jeder neue Echttag (ab 04:00 Ortszeit des Servers): +3, höchstens 6.
   Nicht erledigte Zettel bleiben hängen. Keine Serien, kein «Tag verpasst».
+- Zettel mit Bedingung (z. B. «nur bei Regen») hängen mit, sind aber erst dann anzunehmen; das Brett nennt sie
+  unter «Erst später».
 - Eine gute Tat bringt `batzen_per_deed` (5 Batzen – Helfen ist kein Job), XP und zählt für die Abzeichen
   «Hilfsbereit» (10) und «Allzeit bereit» (50).
 - Wiederholungen derselben Aufgabe in einer Woche bringen weniger XP (Konzept 7.2: 100/100/75/50 %),
@@ -137,7 +139,8 @@ Welt, eine `TaskSpot`-Szene mit passender `interaction_id` in `scenes/world/tann
 ### Tests
 
 `tests/integration/test_daily_life.gd` (Energie, Rasten, Essen, Laden, Bäckerei-Schicht, Brett, ungültige
-Netzwerk-Anfragen), `tests/unit/test_daily_rules.gd` (Brett-Regeln, Job-Stufen, Wiederholungs-Abschwächung).
+Netzwerk-Anfragen), `tests/unit/test_daily_rules.gd` (Brett-Regeln, Job-Stufen, Wiederholungs-Abschwächung),
+`tests/integration/test_quest_conditions.gd` (Quests nur zu bestimmten Zeiten).
 
 ## 6. Spielzeit und Wetter (Konzept 3.3)
 
@@ -152,7 +155,7 @@ Netzwerk-Anfragen), `tests/unit/test_daily_rules.gd` (Brett-Regeln, Job-Stufen, 
   Sonnenstand, Licht- und Himmelsfarben (Morgen- und Abendrot), Mondlicht, Nebel, Regen und Blitze ein.
   Nachts bleibt genug Umgebungslicht, um den Weg zu sehen.
 - **Spielwirkung:** Job-Öffnungszeiten hängen an der Uhr; im Regen zählt Springen für das geheime Abzeichen
-  «Im Regen getanzt». Weitere Wetter-Quests (Pilze nach Regen, Nebel-OL) können `WorldClock.weather()` abfragen.
+  «Im Regen getanzt»; Quests können an Wochentag, Tageszeit und Wetter gebunden sein (siehe unten).
 - Anzeige oben rechts: «Mittwoch 14:05 · Sonnig».
 
 | Wert | Datei |
@@ -162,3 +165,84 @@ Netzwerk-Anfragen), `tests/unit/test_daily_rules.gd` (Brett-Regeln, Job-Stufen, 
 | Sonnen-, Mond- und Himmelsfarben, Sonnenhöhe, Nachthelligkeit, Anzahl Regentropfen | `data/balancing/sky.tres` |
 
 Bildertour: Bilder `26_abendrot_lindwil` bis `29_nebel_fuchsenwald`.
+
+### Quests nur zu bestimmten Zeiten
+
+Jede Quest kann in ihrer Datei (Gruppe «Nur zu bestimmten Zeiten» im Inspektor) festlegen, wann man sie
+**annehmen** kann (Konzept 5 «Vorbedingungen», E-042):
+
+| Feld | Bedeutung | Beispiel |
+|---|---|---|
+| `only_weekdays` | Wochentage, 0 = Montag … 6 = Sonntag; leer = jeden Tag | `[2]` = Mittwoch |
+| `only_from_hour` / `only_to_hour` | Spielstunden von … bis; gleich = ganzer Tag; über Mitternacht geht | `22` bis `6` = nachts |
+| `only_weathers` | Wetter-IDs aus `data/weather/`; leer = jedes Wetter | `["nebel"]` |
+
+- Die Figur bietet die Quest nur an, wenn alles passt, und zeigt nur dann «!» (neu berechnet zu jeder
+  Spielstunde und bei Wetterwechsel). Sonst hängt sie an ihren Text einen Hinweis an:
+  «(«Markttag in Lindwil» gibt es nur am Mittwoch – komm dann wieder.)»
+- Der **Server** prüft beim Annehmen nochmals (`Server.is_quest_available_now`).
+- Wer die Quest angenommen hat, behält sie – auch wenn der Markttag vorbei ist oder der Nebel sich lichtet
+  (kein Verfall). Die Bedingungen gelten nur fürs Annehmen.
+- Die Hauptgeschichte nutzt keine Bedingungen (sie soll nie auf Wetter warten; ein Test prüft das).
+
+| Quest | Bedingung | Datei |
+|---|---|---|
+| Markttag in Lindwil (Frau Imhof, wiederholbar) | Mittwoch | `data/quests/side/side_markttag.tres` |
+| Nachtwanderung zum Birkensee (Eule) | 22–6 Uhr | `data/quests/scout/scout_nachtwanderung.tres` |
+| Nebel-Orientierungslauf zum Fuchsenhubel (Eule, Kompass ohne Markierung) | Nebel | `data/quests/scout/scout_nebellauf.tres` |
+
+Nebel kommt an etwa einem von zwölf Spieltagen (Gewicht in `data/weather/nebel.tres`) – der Nebellauf ist
+bewusst etwas Besonderes.
+
+## 7. Tagespläne der Figuren (Konzept 2 «NPC-Tagesabläufe», E-043)
+
+Sieben Figuren gehen nach einem Tagesplan durchs Tal. Unter dem Namen steht, was sie gerade tun («backt Brot»,
+«Mittagspause»), und wenn sie nichts Besonderes zu sagen haben, passt der Gruss dazu.
+
+| Figur | Ein normaler Tag | Besonders |
+|---|---|---|
+| Bäcker Gisler | 05 Backstube · 12 Mittag am Brunnen · 13 Laden · 18 Feierabend auf dem Dorfplatz · 21 daheim | Regen: Mittag in der Backstube; Sonntag: schläft aus, Spaziergang, Backstube zu |
+| Frau Imhof | 07 Dorfladen · 12 plaudert am Brunnen · 13:30 Laden · 19 daheim | **Mittwoch: Marktstand** auf dem Dorfplatz (der Laden kommt mit); Sonntag: Sonntagsruhe |
+| Eule | 06 Morgenrunde zum Aussichtspunkt · 07 vor dem Heim · 20 erzählt am Feuer · 22:30 döst im Lehnstuhl | Regen: keine Morgenrunde, erzählt drinnen |
+| Förster Rüegg | 06 Waldrundgang · 07:30 beim Heim · 17 auf dem **Hochsitz** im Fuchsenwald · 21 zurück | Regen: bleibt beim Heim |
+| Tante Vreni | 07 im Garten · 15 plaudert am Brunnen · 17:30 daheim | **Samstag: Pfadi-Nachmittag** im Heim |
+| Luca | tagsüber beim Heim · 20 am Feuer · 22 schläft | **Freitag: Volleyball am Birkensee** |
+| Ayla | tagsüber beim Heim · 20 singt am Feuer · 22 schläft | **Samstag: Pfadi-Nachmittag** am Feuer |
+
+**So funktioniert es**
+
+- Der Plan steht in `data/npc_schedules/<figur>.tres`, die Figur verweist darauf (`NpcData.schedule`). Jeder Eintrag
+  (`NpcScheduleEntry`): `from_hour`, `spot_id` (Treffpunkt; leer = ihr Platz in der Welt), `via` (Zwischenpunkte,
+  damit sie um Häuser herum geht), `activity`, `say`, optional `only_weekdays` und `only_weathers`.
+- Es gilt der Eintrag mit der spätesten erreichten Uhrzeit. **Besondere Einträge (Mittwoch, Regen) stehen nach
+  dem normalen Eintrag mit derselben Uhrzeit** – der spätere passende gewinnt. Soll der Mittwoch den ganzen Tag
+  anders sein, brauchen die normalen Einträge danach `only_weekdays` ohne Mittwoch (Beispiel: Frau Imhof).
+- Treffpunkte sind `NpcSpot`-Knoten unter `World/NpcSpots` in `scenes/world/tannental.tscn`. Die Figur schaut in
+  Richtung der blauen Achse (+z) des Punkts.
+- **Wo eine Figur ist, folgt allein aus Spieluhr und Wetter** ([`NpcSchedule.state_at`](../../scripts/data_types/npc_schedule.gd),
+  [`Npc.follow_schedule`](../../scripts/npc/npc.gd)): am Ziel oder – kurz nach Beginn eines Eintrags – unterwegs
+  dorthin (Gehgeschwindigkeit `walk_speed`, 1.3 m/s). Server und Mitspieler rechnen dasselbe aus, nichts geht
+  übers Netz. Der Server prüft Nähe beim Ansprechen am selben Ort.
+- Begleiter (Luca, Ayla als Koop-Hilfe) folgen der Spielfigur statt dem Plan.
+- **Marktstand:** `World/Markt` ([`TimedPresence`](../../scripts/world/timed_presence.gd)) zeigt seine Kinder nur am
+  Mittwoch (`only_weekdays`, `from_hour`/`to_hour`). Taugt für alles, was nur zu bestimmten Zeiten dasteht.
+- **Karte (M):** zeigt die Figuren als blaue Punkte mit Namen (`show_npcs` in `data/map/tannental_map.tres`).
+  Stehen viele auf einem Fleck, bleibt es bei den Punkten.
+
+**Regeln für neue Einträge** (ein Test fährt eine ganze Woche Minute für Minute ab, mit echtem Wetter und als
+Regenwoche, und meldet jeden Sprung):
+- Den Weg so planen, dass er fertig ist, bevor der nächste Eintrag beginnt (1 Spielminute = 2 Echtsekunden,
+  also rund 2.6 m pro Spielminute).
+- Wechselt ein besonderer Eintrag (Regen, Wochentag) den Ort, muss auch der Eintrag danach von dort aus losgehen
+  können – sonst springt die Figur. Um Mitternacht soll die Figur dort stehen, wo der 00:00-Eintrag sie haben will.
+- Hauptgeschichte: Die Eule bleibt in Rufweite des Pfadiheims.
+
+| Wert | Datei |
+|---|---|
+| Uhrzeiten, Orte, Tätigkeiten, Sätze, Wochentage, Wetter, Gehtempo | `data/npc_schedules/*.tres` |
+| Lage der Treffpunkte | `scenes/world/tannental.tscn` → `NpcSpots` |
+| Markttag | `scenes/world/tannental.tscn` → `Markt` (`only_weekdays`) |
+| Figuren auf der Karte an/aus | `data/map/tannental_map.tres` (`show_npcs`) |
+
+Tests: `tests/integration/test_npc_schedules.gd`. Bildertour: `-- --nur=tagesplan` (Bilder 35–39: Markt am
+Mittwoch, Mittag am Brunnen, Abend am Feuer, Förster auf dem Hochsitz, Karte mit Figuren).

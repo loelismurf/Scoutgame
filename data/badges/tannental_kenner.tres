@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BadgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/badge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "tannental_kenner"
+display_name = "Tannental-Kenner"
+description = "Alle Entdeckungsorte im Tannental gefunden – vom Storchennest bis zum Gipfelbuch."
+category = "entdeckung"
+stat = "discoveries"
+amount = 10
+secret = false
+order = 23

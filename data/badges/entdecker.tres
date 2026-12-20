@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BadgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/badge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "entdecker"
+display_name = "Entdecker"
+description = "Drei besondere Orte im Tannental entdeckt."
+category = "entdeckung"
+stat = "discoveries"
+amount = 3
+secret = false
+order = 22

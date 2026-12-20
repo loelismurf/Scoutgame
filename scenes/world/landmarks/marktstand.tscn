@@ -1,0 +1,91 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_pionier/kit_pionier_log_2m.tscn" id="1_log"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_pionier/kit_pionier_tarp_3x3.tscn" id="2_tarp"]
+[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="3_palette_mesh"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_Counter"]
+size = Vector3(2.6, 0.08, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_Front"]
+size = Vector3(2.6, 0.82, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_Crate"]
+size = Vector3(0.5, 0.2, 0.36)
+
+[sub_resource type="BoxMesh" id="BoxMesh_Fill"]
+size = Vector3(0.44, 0.04, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_counter"]
+size = Vector3(2.6, 0.94, 0.6)
+
+[node name="Marktstand" type="Node3D"]
+
+[node name="Post0" parent="." instance=ExtResource("1_log")]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, -1.3199999999999998, 1, -1.2)
+
+[node name="Post1" parent="." instance=ExtResource("1_log")]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 1.48, 1, -1.2)
+
+[node name="Post2" parent="." instance=ExtResource("1_log")]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, -1.3199999999999998, 1, 1.2)
+
+[node name="Post3" parent="." instance=ExtResource("1_log")]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 1.48, 1, 1.2)
+
+[node name="Dach" parent="." instance=ExtResource("2_tarp")]
+position = Vector3(0, 2.02, 0)
+
+[node name="Theke" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.9, 0.9)
+mesh = SubResource("BoxMesh_Counter")
+script = ExtResource("3_palette_mesh")
+swatch = &"holz_hell"
+
+[node name="Tuch" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.45, 1.18)
+mesh = SubResource("BoxMesh_Front")
+script = ExtResource("3_palette_mesh")
+swatch = &"stoff_rot"
+
+[node name="Kiste0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.8, 1.04, 0.9)
+mesh = SubResource("BoxMesh_Crate")
+script = ExtResource("3_palette_mesh")
+swatch = &"holz_mittel"
+
+[node name="Ware0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.8, 1.15, 0.9)
+mesh = SubResource("BoxMesh_Fill")
+script = ExtResource("3_palette_mesh")
+swatch = &"beere"
+
+[node name="Kiste1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.04, 0.9)
+mesh = SubResource("BoxMesh_Crate")
+script = ExtResource("3_palette_mesh")
+swatch = &"holz_mittel"
+
+[node name="Ware1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.15, 0.9)
+mesh = SubResource("BoxMesh_Fill")
+script = ExtResource("3_palette_mesh")
+swatch = &"stroh"
+
+[node name="Kiste2" type="MeshInstance3D" parent="."]
+position = Vector3(0.8, 1.04, 0.9)
+mesh = SubResource("BoxMesh_Crate")
+script = ExtResource("3_palette_mesh")
+swatch = &"holz_mittel"
+
+[node name="Ware2" type="MeshInstance3D" parent="."]
+position = Vector3(0.8, 1.15, 0.9)
+mesh = SubResource("BoxMesh_Fill")
+script = ExtResource("3_palette_mesh")
+swatch = &"gras"
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Collision" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 0.47, 0.9)
+shape = SubResource("BoxShape3D_counter")

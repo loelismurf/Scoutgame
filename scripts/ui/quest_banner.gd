@@ -1,5 +1,6 @@
 # Grosses Banner oben in der Mitte, wenn eine Quest abgeschlossen ist:
 # «Aufgabe erledigt!», der Quest-Titel und die Belohnung. Blendet ein, bleibt kurz, blendet aus.
+# Dasselbe Banner meldet einen neu entdeckten Ort: «Entdeckt!», Name und ein, zwei Sätze dazu.
 class_name QuestBanner
 extends VBoxContainer
 
@@ -20,6 +21,7 @@ func _ready() -> void:
 	_rewards = _make_label(18, Color(1.0, 0.97, 0.9))
 	modulate.a = 0.0
 	Client.quest_completed.connect(show_quest)
+	Client.discovered.connect(show_discovery)
 
 
 ## Zeigt das Banner für eine Quest (auch für Tests und die Bildertour).
@@ -29,12 +31,24 @@ func show_quest(quest: QuestData) -> void:
 	var rewards: PackedStringArray = []
 	for reward: ItemAmount in quest.reward_items:
 		rewards.append(reward.describe())
-	_rewards.text = "Belohnung: " + ", ".join(rewards) if not rewards.is_empty() else ""
+	_rewards.text = tr("Belohnung: %s") % ", ".join(rewards) if not rewards.is_empty() else ""
+	_fade_in_and_out(visible_seconds)
+
+
+## Zeigt das Banner für einen neu entdeckten Ort (etwas länger, damit man die Beschreibung lesen kann).
+func show_discovery(discovery: DiscoveryData) -> void:
+	_heading.text = "Entdeckt!"
+	_title.text = discovery.display_name
+	_rewards.text = discovery.description
+	_fade_in_and_out(visible_seconds + 2.0)
+
+
+func _fade_in_and_out(seconds: float) -> void:
 	if _tween != null:
 		_tween.kill()
 	_tween = create_tween()
 	_tween.tween_property(self, "modulate:a", 1.0, 0.3)
-	_tween.tween_interval(visible_seconds)
+	_tween.tween_interval(seconds)
 	_tween.tween_property(self, "modulate:a", 0.0, 0.8)
 
 

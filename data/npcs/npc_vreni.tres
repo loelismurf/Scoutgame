@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="NpcData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data_types/npc_data.gd" id="1_npc_data"]
+[ext_resource type="Resource" path="res://data/npc_schedules/npc_vreni.tres" id="9_schedule"]
 
 [resource]
 script = ExtResource("1_npc_data")
@@ -8,3 +9,4 @@ id = "npc_vreni"
 display_name = "Tante Vreni"
 greeting = "Da bist du ja! Fühl dich wie zu Hause – und wenn du Hunger hast: Bäcker Gisler hat den besten Zopf im Tal."
 body_swatch = &"stoff_blau"
+schedule = ExtResource("9_schedule")

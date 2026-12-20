@@ -604,3 +604,60 @@ Vorlage für neue Einträge:
   neu an; ein Test meldet ein nicht ersetztes Palettenmaterial. Texturierte Modelle (Zielbild E-034) nutzen ein
   anderen Materialnamen und werden beim Stil-Test geregelt. Anleitung:
   [Modelle mit Blender erstellen](../grafik/modelle-erstellen.md).
+
+## E-041: Welt füllen vor neuen Gebieten – Entdeckungsorte und verteilte Sammelstellen
+- Datum: 2026-12-20
+- Status: angenommen
+- Kontext: Die Prüfung der Open World ergab, dass alle Spielinhalte in 4 von 16 Zonen lagen, fast alles
+  höchstens 130 m vom Pfadiheim. Sammeln führte nie in die Welt hinaus, Hochsitz, Fuchsbau, Birkensee und die
+  Berge waren reine Kulisse. Das Konzept verspricht «Entdeckerfreude» (Kapitel 2) und Entdeckungs-Einträge
+  mit kleiner XP (Kapitel 6.2).
+- Entscheidung: Bevor neue Gebiete (Spiegelsee, Alp, Schlucht) entstehen, wird die bestehende Welt bespielt
+  (Block «Welt füllen» in `entwicklung.md`). Erster Schritt:
+  - **Entdeckungsorte** (feste Orte mit Landmarke – nicht zu verwechseln mit den Wimpel-Orten der endlosen
+    Geschichte, E-039) als Daten (`data/discoveries/`, `DiscoveryData`) mit einem Bereich in der Welt
+    (`DiscoverySpot`) und einer Landmarke aus Bausatz-Teilen (`scenes/world/landmarks/`). Erster Besuch: Erfahrung,
+    Banner «Entdeckt!», Zähler `discovery:<id>` und `discoveries` – gespeichert im Fortschritt, also ohne neue
+    Spielstand-Version. Abzeichen «Entdecker» (3) und «Tannental-Kenner» (alle).
+  - **18 zusätzliche Sammelstellen** in Wald, Bachufer, Seeufer, Hängen und Ried. Die Stellen beim Heim bleiben
+    unverändert, weil die Geschichte (Kapitel 1–2) sie braucht.
+  - Ein Test verlangt, dass Entdeckungsorte und Sammelstellen in mindestens 8 Zonen liegen.
+- Alternativen: Entdeckungen als `go_to`-Quests (wäre Tagebuch-Ballast, Spieler sollen frei stöbern);
+  Entdeckungen in einer eigenen Liste im `PlayerState` (bräuchte eine Migration, die Zähler reichen).
+- Folgen: Zwei Orte liegen ausserhalb der Karte (Grauhorn-Gipfel bei z = −440). Die Karte zeigt
+  Entdeckungen noch nicht an. Neue Orte: Datei in `data/discoveries/` + Knoten unter `World/Discoveries`;
+  Abzeichen «Tannental-Kenner» auf die neue Anzahl setzen (der Test erinnert daran).
+
+## E-042: Quests nur zu bestimmten Zeiten – Bedingung fürs Annehmen
+- Datum: 2026-12-20
+- Status: angenommen
+- Kontext: Wochentage, Tageszeit und Wetter hatten ausser Job-Öffnungszeiten keine Spielwirkung. Das Konzept
+  verspricht «Wochentage mit Bedeutung» (Markttag am Mittwoch) und Quests nur bei bestimmtem Wetter (Kapitel 2,
+  Vorbedingungen in Kapitel 5).
+- Entscheidung: `QuestData` bekommt `only_weekdays`, `only_from_hour`/`only_to_hour` und `only_weathers`. Sie
+  gelten **nur fürs Annehmen**: Figur und Gute-Tat-Brett bieten die Quest nur an, wenn es passt, der Server
+  prüft beim Annehmen, die Figur sagt sonst, wann es die Quest gibt. Eine angenommene Quest läuft weiter.
+  Stunden-Fenster rechnen Jobs und Quests gemeinsam (`HourRange`). Erste Quests: Markttag (Mittwoch),
+  Nachtwanderung (22–6 Uhr), Nebel-Orientierungslauf (Nebel, Kompass-Rätsel).
+- Alternativen: Bedingungen auch während der Quest (Quest pausiert, wenn der Nebel weg ist) – verworfen, das
+  wäre ein Verfall durch Abwesenheit; Wetter-Quests nur über das Gute-Tat-Brett ziehen – zu wenig sichtbar.
+- Folgen: Hauptquests bleiben ohne Bedingungen (Test). Seltene Bedingungen (Nebel ≈ 1 von 12 Tagen) machen
+  Quests selten – gewollt für Besonderes, nicht für Pflichtinhalte. Zettel mit Bedingung können am Brett einen
+  Platz belegen, bis die Bedingung eintritt.
+
+## E-043: Tagespläne der Figuren aus der Spieluhr berechnet
+- Datum: 2026-12-20
+- Status: angenommen
+- Kontext: Alle Figuren standen immer am selben Fleck. Das Konzept sieht Tagespläne vor (Kapitel 2
+  «NPC-Tagesabläufe»: Uhrzeit → Ort → Tätigkeit) und Wochentage mit Bedeutung (Markttag, Pfadi-Nachmittag).
+- Entscheidung: Tagespläne als Daten (`NpcSchedule` mit `NpcScheduleEntry`, `data/npc_schedules/`), Treffpunkte
+  als `NpcSpot`-Knoten in der Welt. Wo eine Figur steht oder geht, wird **aus Spieluhr und Wetter berechnet**
+  (deterministisch wie das Wetter): keine Netzwerk-Nachrichten, kein Speichern, ferne Figuren sind automatisch
+  am richtigen Ort. Wege sind gerade Strecken über Zwischenpunkte, die Figur folgt dem Boden. Erste Pläne für
+  sieben Figuren mit Wochentags- und Regenvarianten; Marktstand am Mittwoch (`TimedPresence`); Figuren auf der Karte.
+- Alternativen: Navigation mit NavMesh und Server-Synchronisation der Positionen – mehr Aufwand, mehr
+  Netzverkehr, für gerade Dorfwege unnötig; Figuren nur «springen» lassen – wirkt nicht lebendig.
+- Folgen: Figuren laufen durch Dinge, die Spieler auf ihren Weg bauen (bekannte Grenze). Tests, die Figuren
+  ansprechen, müssen nach dem Verstellen der Uhr neu zur Figur gehen. Ein Test fährt eine Woche ab und meldet
+  Sprünge, damit neue Einträge sauber anschliessen. Die Figur bleibt ein `StaticBody3D` (wie bisher, die
+  Begleiter bewegen sie genauso).

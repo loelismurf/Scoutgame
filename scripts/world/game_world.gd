@@ -6,7 +6,8 @@
 # - Landschaft (Boden, Wege, Bäume, Häuser): wird vom WorldStreamer in Zonen geladen und entladen.
 #
 # Spielobjekte in der Gruppe «snap_to_ground» werden beim Start auf den Boden gesetzt; an ihrer Stelle
-# wachsen keine Bäume. Mit der Meta-Angabe «ground_offset» steht ein Objekt höher (z. B. auf einer Plattform).
+# wachsen keine Bäume. Mit der Meta-Angabe «ground_offset» steht ein Objekt höher (z. B. auf einer Plattform),
+# mit «keep_clear_radius» bleibt eine grössere Fläche frei (z. B. ein Gipfel mit Steinmann).
 class_name GameWorld
 extends Node3D
 
@@ -40,7 +41,8 @@ func _ready() -> void:
 		var object: Node3D = node as Node3D
 		var lift: float = float(object.get_meta(&"ground_offset", 0.0))
 		object.global_position = streamer.ground_position(object.global_position, lift)
-		keep_clear.append(Vector3(object.global_position.x, object.global_position.z, KEEP_CLEAR_RADIUS))
+		var clear_radius: float = float(object.get_meta(&"keep_clear_radius", KEEP_CLEAR_RADIUS))
+		keep_clear.append(Vector3(object.global_position.x, object.global_position.z, clear_radius))
 	streamer.start(keep_clear)
 
 

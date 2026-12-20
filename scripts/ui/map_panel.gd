@@ -1,6 +1,6 @@
 # Karte (Taste M): Wanderkarte des Tannentals mit Raster (A1 …), Massstab, Nordpfeil, Höhenlinien,
-# Ortsnamen, eigener Position, den Zielen laufender Aufgaben und den Orten der endlosen Geschichte (Wimpel).
-# Einstellungen: data/map/tannental_map.tres.
+# Ortsnamen, eigener Position, den Figuren (wo sie gerade sind), den Zielen laufender Aufgaben und den Orten
+# der endlosen Geschichte (Wimpel). Einstellungen: data/map/tannental_map.tres.
 # Das Bild wird beim ersten Öffnen im Hintergrund gezeichnet (MapImage.build).
 class_name MapPanel
 extends MenuPanel
@@ -97,12 +97,57 @@ func _draw_overlay() -> void:
 			-1, 15, 4, Color(1, 1, 1, 0.8))
 		_overlay.draw_string(font, point - Vector2(width * 0.5, 0), place, HORIZONTAL_ALIGNMENT_LEFT, -1, 15,
 			Color(0.15, 0.12, 0.1))
+	if map.show_npcs:
+		_draw_npcs(map, font)
 	if map.show_story_sites:
 		_draw_story_sites(map, font)
 	if map.show_quest_targets:
 		_draw_quest_targets(map, font)
 	_draw_player(map)
 	_draw_scale_and_north(map, scale, font)
+
+
+func _draw_npcs(map: MapData, font: Font) -> void:
+	var color := Color(0.15, 0.35, 0.6)
+	# Schon beschriftete Stellen (Ortsnamen, andere Figuren): Der Name kommt rechts, links, darüber oder
+	# darunter hin – wo zuerst Platz ist. Ist nirgends Platz (viele Figuren auf einem Fleck), bleibt es beim Punkt.
+	var used: Array[Rect2] = []
+	for place: String in map.labels:
+		var place_point: Vector2 = MapImage.to_map(map, Vector3(map.labels[place].x, 0, map.labels[place].y)) * MAP_SIZE
+		var place_width: float = font.get_string_size(place, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+		used.append(Rect2(place_point + Vector2(-place_width * 0.5, -13), Vector2(place_width, 16)))
+	for npc: Npc in npc_positions():
+		var point: Vector2 = MapImage.to_map(map, npc.global_position) * MAP_SIZE
+		_overlay.draw_circle(point, 4.0, color)
+		_overlay.draw_circle(point, 4.0, Color.WHITE, false, 1.5)
+		var name_text: String = npc.data.display_name
+		var size: Vector2 = Vector2(font.get_string_size(name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x, 13)
+		var corner := Vector2.INF
+		for offset: Vector2 in [Vector2(7, -7), Vector2(-7 - size.x, -7), Vector2(-size.x * 0.5, -20),
+				Vector2(-size.x * 0.5, 6), Vector2(7, -20), Vector2(7, 6)]:
+			var candidate := Rect2(point + offset, size)
+			if not used.any(func(rect: Rect2) -> bool: return rect.intersects(candidate)):
+				corner = candidate.position
+				break
+		if corner == Vector2.INF:
+			continue
+		used.append(Rect2(corner, size))
+		var baseline: Vector2 = corner + Vector2(0, 11)
+		_overlay.draw_string_outline(font, baseline, name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 3,
+			Color(1, 1, 1, 0.8))
+		_overlay.draw_string(font, baseline, name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, color)
+
+
+## Figuren, die auf der Karte erscheinen: sichtbar und innerhalb des Kartenausschnitts.
+func npc_positions() -> Array[Npc]:
+	var result: Array[Npc] = []
+	var map: MapData = GameData.map
+	for npc: Npc in get_tree().get_nodes_in_group(Npc.GROUP):
+		var position := Vector2(npc.global_position.x, npc.global_position.z)
+		if npc.is_visible_in_tree() and position.x >= map.area_min.x and position.y >= map.area_min.y \
+				and position.x <= map.area_max.x and position.y <= map.area_max.y:
+			result.append(npc)
+	return result
 
 
 func _draw_quest_targets(map: MapData, font: Font) -> void:
@@ -116,14 +161,18 @@ func _draw_quest_targets(map: MapData, font: Font) -> void:
 
 
 ## Ziele laufender «Gehe zu»-Aufgaben als Weltpositionen (aus den Quest-Orten in der Welt).
+## Rätsel-Ziele erst, wenn die Quest-Markierungen sie freigeben (QuestObjective.marker_delay_seconds).
 func quest_targets() -> Array[Vector3]:
 	var targets: Array[Vector3] = []
 	var state: PlayerState = Client.get_state()
 	if state == null:
 		return targets
+	var markers: QuestMarkers = get_tree().get_first_node_in_group(QuestMarkers.GROUP) as QuestMarkers
 	for quest_id: String in state.quest_log.get_active_ids():
 		var objective := state.quest_log.get_current_objective(quest_id) as GoToObjective
 		if objective == null:
+			continue
+		if markers != null and not markers.is_revealed(quest_id, state.quest_log.get_step(quest_id), objective):
 			continue
 		for location: QuestLocation in get_tree().get_nodes_in_group(QuestLocation.GROUP):
 			if location.location_id == objective.location_id:

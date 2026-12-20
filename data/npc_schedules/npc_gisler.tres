@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="NpcSchedule" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/npc_schedule.gd" id="1_schedule"]
+[ext_resource type="Script" path="res://scripts/data_types/npc_schedule_entry.gd" id="2_entry"]
+
+[sub_resource type="Resource" id="Entry_0"]
+script = ExtResource("2_entry")
+from_hour = 0.0
+spot_id = "gisler_haus"
+activity = "schläft"
+say = "Psst … um fünf Uhr geht der Ofen an. Dann ist die Nacht vorbei."
+
+[sub_resource type="Resource" id="Entry_1"]
+script = ExtResource("2_entry")
+from_hour = 5.0
+activity = "backt Brot"
+
+[sub_resource type="Resource" id="Entry_2"]
+script = ExtResource("2_entry")
+from_hour = 5.0
+spot_id = "gisler_haus"
+activity = "schläft aus"
+say = "Sonntag! Da darf auch ein Bäcker ausschlafen."
+only_weekdays = Array[int]([6])
+
+[sub_resource type="Resource" id="Entry_3"]
+script = ExtResource("2_entry")
+from_hour = 10.0
+spot_id = "brunnen_gisler"
+activity = "Sonntagsspaziergang"
+say = "Sonntags bleibt die Backstube zu. Schön ruhig im Dorf, nicht?"
+only_weekdays = Array[int]([6])
+
+[sub_resource type="Resource" id="Entry_4"]
+script = ExtResource("2_entry")
+from_hour = 12.0
+spot_id = "brunnen_gisler"
+activity = "Mittagspause"
+say = "Mittagspause am Brunnen – das Beste am ganzen Tag. Gleich gehts weiter."
+
+[sub_resource type="Resource" id="Entry_5"]
+script = ExtResource("2_entry")
+from_hour = 12.0
+activity = "isst in der Backstube"
+say = "Bei dem Wetter esse ich drinnen. Komm rein, hier ist es warm."
+only_weathers = Array[String](["regen", "gewitter"])
+
+[sub_resource type="Resource" id="Entry_6"]
+script = ExtResource("2_entry")
+from_hour = 13.0
+activity = "verkauft Brot"
+
+[sub_resource type="Resource" id="Entry_7"]
+script = ExtResource("2_entry")
+from_hour = 13.0
+spot_id = "gisler_haus"
+activity = "Sonntagsruhe"
+say = "Heute ist zu. Morgen früh gibts wieder frischen Zopf!"
+only_weekdays = Array[int]([6])
+
+[sub_resource type="Resource" id="Entry_8"]
+script = ExtResource("2_entry")
+from_hour = 18.0
+spot_id = "dorfplatz_bank"
+activity = "Feierabend"
+say = "Feierabend! Den ganzen Tag Teig kneten macht müde Arme."
+
+[sub_resource type="Resource" id="Entry_9"]
+script = ExtResource("2_entry")
+from_hour = 18.0
+spot_id = "gisler_haus"
+activity = "Feierabend"
+say = "Feierabend – bei dem Regen bleibe ich daheim."
+only_weathers = Array[String](["regen", "gewitter"])
+
+[sub_resource type="Resource" id="Entry_10"]
+script = ExtResource("2_entry")
+from_hour = 21.0
+spot_id = "gisler_haus"
+activity = "schläft"
+say = "Psst … um fünf Uhr geht der Ofen an. Dann ist die Nacht vorbei."
+
+[resource]
+script = ExtResource("1_schedule")
+entries = Array[ExtResource("2_entry")]([SubResource("Entry_0"), SubResource("Entry_1"), SubResource("Entry_2"), SubResource("Entry_3"), SubResource("Entry_4"), SubResource("Entry_5"), SubResource("Entry_6"), SubResource("Entry_7"), SubResource("Entry_8"), SubResource("Entry_9"), SubResource("Entry_10")])

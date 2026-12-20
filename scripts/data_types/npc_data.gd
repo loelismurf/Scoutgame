@@ -15,3 +15,5 @@ extends Resource
 ## Was die Figur sagt, wenn sie mitkommt bzw. zurückgeht.
 @export var accompany_text: String = "Klar, ich komme mit!"
 @export var dismiss_text: String = "Gern geschehen – bis bald!"
+## Tagesplan (data/npc_schedules/): wo die Figur wann ist. Leer = sie bleibt an ihrem Platz.
+@export var schedule: NpcSchedule

@@ -39,8 +39,4 @@ func level_name(level: int) -> String:
 
 ## Ist zu dieser Spielstunde geöffnet?
 func is_open_at(hour: float) -> bool:
-	if open_from_hour == open_to_hour:
-		return true
-	if open_from_hour < open_to_hour:
-		return hour >= open_from_hour and hour < open_to_hour
-	return hour >= open_from_hour or hour < open_to_hour  # über Mitternacht
+	return HourRange.contains(open_from_hour, open_to_hour, hour)

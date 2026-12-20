@@ -4,6 +4,9 @@ class_name GoToObjective
 extends QuestObjective
 
 @export var location_id: String = ""
+## Kompass-Rätsel: Diese Richtung (0° = Norden, 90° = Osten) ist auf dem Kompass eingestellt – das Band oben
+## zeigt dort eine Marke. −1 = keine Peilung.
+@export_range(-1, 359, 1, "suffix:°") var compass_bearing: int = -1
 
 
 func update_progress(progress: int, event: QuestEvent, _inventory: Inventory) -> int:

@@ -17,5 +17,7 @@ extends Resource
 @export var labels: Dictionary[String, Vector2] = {}
 ## Ziele laufender Aufgaben («Gehe zu …») auf der Karte markieren.
 @export var show_quest_targets: bool = true
+## Figuren (NPCs) als Punkte mit Namen zeigen – sie gehen nach ihrem Tagesplan umher.
+@export var show_npcs: bool = true
 ## Orte der endlosen Geschichte (Wimpel) auf der Karte zeigen: unentdeckte mit «?», angefangene mit Namen.
 @export var show_story_sites: bool = true

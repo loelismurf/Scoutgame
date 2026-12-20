@@ -23,6 +23,8 @@ signal needs_changed
 signal notified(text: String)
 ## Eigene Quest abgeschlossen.
 signal quest_completed(quest: QuestData)
+## Einen Ort zum ersten Mal entdeckt (Banner «Entdeckt!»).
+signal discovered(discovery: DiscoveryData)
 ## Eine eigene Anfrage ist beantwortet. action: &"gather", &"accept_quest", &"craft", &"build" …
 ## target: das betroffene Objekt (Sammelpunkt, Rezept-ID …) oder null.
 signal request_finished(action: StringName, ok: bool, target: Variant)
@@ -55,6 +57,7 @@ func _ready() -> void:
 	Server.needs_changed.connect(_on_server_progression_changed.bind(true))
 	Server.player_notified.connect(_on_server_notified)
 	Server.quest_completed.connect(_on_server_quest_completed)
+	Server.place_discovered.connect(_on_server_place_discovered)
 	Server.player_message.connect(_on_server_message)
 	Server.department_changed.connect(_on_server_department_changed)
 	Server.groups.changed.connect(_on_server_group_changed)
@@ -695,6 +698,14 @@ func _on_server_quest_completed(player_id: int, quest: QuestData) -> void:
 		_receive_quest_completed.rpc_id(player_id, quest.id)
 
 
+
+func _on_server_place_discovered(player_id: int, discovery: DiscoveryData) -> void:
+	if not is_remote() and player_id == Server.LOCAL_PLAYER_ID:
+		discovered.emit(discovery)
+	elif _is_remote_peer(player_id) and player_id in multiplayer.get_peers():
+		_receive_discovery.rpc_id(player_id, discovery.id)
+
+
 func _on_server_message(player_id: int, title: String, text: String) -> void:
 	if not is_remote() and player_id == Server.LOCAL_PLAYER_ID:
 		Events.message_requested.emit(title, text)
@@ -799,6 +810,13 @@ func _receive_notification(text: String) -> void:
 @rpc("authority", "call_remote", "reliable")
 func _receive_message(title: String, text: String) -> void:
 	Events.message_requested.emit(title, text)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _receive_discovery(discovery_id: String) -> void:
+	var discovery: DiscoveryData = GameData.get_discovery(discovery_id)
+	if discovery != null:
+		discovered.emit(discovery)
 
 
 @rpc("authority", "call_remote", "reliable")

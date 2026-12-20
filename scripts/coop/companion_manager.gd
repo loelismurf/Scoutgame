@@ -130,6 +130,7 @@ func _set_state(npc_id: String, owner: int, mode: String, target: Vector3) -> vo
 	if not _companions.has(npc_id):
 		var figure: Npc = NPC_SCENE.instantiate()
 		figure.data = GameData.get_npc(npc_id)
+		figure.use_schedule = false  # der Begleiter folgt der Spielfigur, nicht dem Tagesplan
 		figure.name = "Companion_%s" % npc_id
 		add_child(figure)
 		figure.global_position = home.global_position if home != null else _owner_position(owner)

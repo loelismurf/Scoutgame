@@ -46,4 +46,51 @@ extends Resource
 ## Solche Quests stehen in keiner Datei; sie entstehen aus ihrer ID immer gleich neu.
 var generated: bool = false
 
+@export_group("Nur zu bestimmten Zeiten")
+## Nur an diesen Wochentagen anzunehmen (0 = Montag … 6 = Sonntag), z. B. [2] = Mittwoch (Markttag).
+## Leer = an jedem Tag.
+@export var only_weekdays: Array[int] = []
+## Nur von … bis (Spielstunde 0–24) anzunehmen, z. B. 22 bis 6 = nachts. Gleiche Werte = ganzer Tag.
+@export_range(0, 24, 1, "suffix:Uhr") var only_from_hour: int = 0
+@export_range(0, 24, 1, "suffix:Uhr") var only_to_hour: int = 0
+## Nur bei diesem Wetter anzunehmen (WeatherData.id aus data/weather/, z. B. «regen», «nebel»).
+## Leer = bei jedem Wetter.
+@export var only_weathers: Array[String] = []
+@export_group("")
+
 const GROUP_SOLO: String = "solo"
+
+
+## Hat die Quest Bedingungen für Wochentag, Tageszeit oder Wetter?
+func has_time_conditions() -> bool:
+	return not only_weekdays.is_empty() or only_from_hour != only_to_hour or not only_weathers.is_empty()
+
+
+## Kann man die Quest jetzt annehmen? weekday 0 = Montag, hour = Spielstunde, weather_id = WeatherData.id.
+## Gilt nur fürs Annehmen: Eine angenommene Quest läuft weiter, auch wenn der Markttag vorbei ist.
+func is_available(weekday: int, hour: float, weather_id: String) -> bool:
+	if not only_weekdays.is_empty() and weekday not in only_weekdays:
+		return false
+	if not HourRange.contains(only_from_hour, only_to_hour, hour):
+		return false
+	return only_weathers.is_empty() or weather_id in only_weathers
+
+
+## Beschreibt die Bedingungen für die Figur, z. B. «am Mittwoch» oder «von 22 bis 6 Uhr, bei Nebel».
+func conditions_text() -> String:
+	var parts: Array[String] = []
+	if not only_weekdays.is_empty():
+		var names: Array[String] = (load(WorldClock.CONFIG_PATH) as TimeConfig).weekday_names
+		var days: Array[String] = []
+		for weekday: int in only_weekdays:
+			days.append(tr(names[weekday]) if weekday >= 0 and weekday < names.size() else str(weekday))
+		parts.append(tr("am %s") % (" " + tr("oder") + " ").join(days))
+	if only_from_hour != only_to_hour:
+		parts.append(tr("von %d bis %d Uhr") % [only_from_hour, only_to_hour])
+	if not only_weathers.is_empty():
+		var weathers: Array[String] = []
+		for weather: WeatherData in WeatherTable.all():
+			if weather.id in only_weathers:
+				weathers.append(tr(weather.display_name))
+		parts.append(tr("bei %s") % (" " + tr("oder") + " ").join(weathers))
+	return ", ".join(parts)

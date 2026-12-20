@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/go_to_objective.gd" id="3_go_to_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="4_talk_objective"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("3_go_to_objective")
+description = "Wandere in der Nacht zum Steg am Birkensee"
+location_id = "birkensee_steg"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("4_talk_objective")
+description = "Erzähl der Eule von der Nacht am See"
+npc_id = "npc_eule"
+
+[resource]
+script = ExtResource("1_quest")
+id = "scout_nachtwanderung"
+title = "Nachtwanderung"
+description = "Nachts ist der Wald ein anderer Ort. Die Eule schickt dich zum Birkensee."
+category = "scout"
+giver_npc_id = "npc_eule"
+offer_text = "Nachts ist der Wald ein ganz anderer Ort – still, dunkel, voller Geräusche. Wandere zum Steg am Birkensee, im Südosten. Bleib auf den Wegen, dann findest du auch im Dunkeln zurück."
+completion_text = "Und, hast du dich gefürchtet? Ein bisschen gehört dazu. Wer nachts den Weg findet, findet ihn immer."
+required_quests = Array[String](["scout_aussicht"])
+objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+reward_xp = 60
+reward_skills = Array[String](["orientierung", "natur"])
+reward_batzen = 15
+only_from_hour = 22
+only_to_hour = 6

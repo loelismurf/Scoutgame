@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="NpcSchedule" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/npc_schedule.gd" id="1_schedule"]
+[ext_resource type="Script" path="res://scripts/data_types/npc_schedule_entry.gd" id="2_entry"]
+
+[sub_resource type="Resource" id="Entry_0"]
+script = ExtResource("2_entry")
+from_hour = 0.0
+activity = "schläft"
+say = "Psst, alle schlafen schon. Morgen gehts weiter!"
+
+[sub_resource type="Resource" id="Entry_1"]
+script = ExtResource("2_entry")
+from_hour = 7.0
+
+[sub_resource type="Resource" id="Entry_2"]
+script = ExtResource("2_entry")
+from_hour = 13.5
+spot_id = "ayla_feuer"
+activity = "Pfadi-Nachmittag"
+say = "Samstag! Heute ist Pfadi-Nachmittag – nachher machen wir ein Geländespiel."
+only_weekdays = Array[int]([5])
+
+[sub_resource type="Resource" id="Entry_3"]
+script = ExtResource("2_entry")
+from_hour = 17.5
+only_weekdays = Array[int]([5])
+
+[sub_resource type="Resource" id="Entry_4"]
+script = ExtResource("2_entry")
+from_hour = 20.0
+spot_id = "ayla_feuer"
+activity = "singt am Feuer"
+say = "Kennst du das Lied vom Fuchs? Nein? Dann wird es Zeit!"
+
+[sub_resource type="Resource" id="Entry_5"]
+script = ExtResource("2_entry")
+from_hour = 20.0
+only_weathers = Array[String](["regen", "gewitter"])
+
+[sub_resource type="Resource" id="Entry_6"]
+script = ExtResource("2_entry")
+from_hour = 22.0
+activity = "schläft"
+say = "Psst, alle schlafen schon. Morgen gehts weiter!"
+
+[resource]
+script = ExtResource("1_schedule")
+entries = Array[ExtResource("2_entry")]([SubResource("Entry_0"), SubResource("Entry_1"), SubResource("Entry_2"), SubResource("Entry_3"), SubResource("Entry_4"), SubResource("Entry_5"), SubResource("Entry_6")])

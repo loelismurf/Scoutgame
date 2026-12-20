@@ -1,5 +1,5 @@
 # Minispiele im echten Spiel: Knoten an der Knotentafel (Server prüft die Reihenfolge), Knotenkunde,
-# Karte (Bild aus dem Gelände, Ziele) und Kompass.
+# Karte (Bild aus dem Gelände, Ziele), Kompass und Kompass-Rätsel ohne Zielmarkierung.
 extends GutTest
 
 const MAIN_SCENE: PackedScene = preload("res://scenes/main/main.tscn")
@@ -129,3 +129,28 @@ func test_7_bearings_in_chapter_3_match_the_world() -> void:
 	var text_3: String = GameData.get_quest("main_3_3").offer_text
 	assert_string_contains(text_2, "%d°" % roundi(MapImage.bearing(w1, w2)), "Peilung Zeichen 1 → 2")
 	assert_string_contains(text_3, "%d°" % roundi(MapImage.bearing(w2, w3)), "Peilung Zeichen 2 → 3")
+	var goal_2 := GameData.get_quest("main_3_2").objectives[0] as GoToObjective
+	var goal_3 := GameData.get_quest("main_3_3").objectives[0] as GoToObjective
+	assert_eq(goal_2.compass_bearing, roundi(MapImage.bearing(w1, w2)), "eingestellte Peilung 1 → 2")
+	assert_eq(goal_3.compass_bearing, roundi(MapImage.bearing(w2, w3)), "eingestellte Peilung 2 → 3")
+
+
+func test_8_compass_puzzle_has_no_marker_until_the_hint() -> void:
+	var markers: QuestMarkers = _main.get_node("QuestMarkers")
+	var panel: MapPanel = _main.get_node("HUD/Root/Menus/MapPanel")
+	var compass: CompassStrip = _main.get_node("HUD").find_child("CompassStrip", true, false)
+	_state().quest_log.load_from_dict({"active": {"main_3_2": {"step": 0, "progress": 0}}})
+	markers.refresh()
+	assert_gt(GameData.get_quest("main_3_2").objectives[0].marker_delay_seconds, 0.0, "Rätsel-Ziel")
+	assert_eq(markers.count_markers().y, 0, "kein «▼» über dem Fuchsbau")
+	assert_eq(panel.quest_targets().size(), 0, "kein Kreis auf der Karte")
+	assert_eq(compass.target_bearing(), 222, "der Kompass zeigt die Peilung")
+
+	markers.reveal_now("main_3_2", 0)  # so, als wäre die Wartezeit vorbei
+	assert_eq(markers.count_markers().y, 1, "nach der Wartezeit: Markierung als Hilfe")
+	assert_eq(panel.quest_targets().size(), 1, "… auch auf der Karte")
+
+	_state().quest_log.load_from_dict({"active": {"main_3_1": {"step": 1, "progress": 0}}})
+	markers.refresh()
+	assert_eq(markers.count_markers().y, 1, "normale Ziele sind sofort markiert")
+	assert_eq(compass.target_bearing(), -1, "ohne Peilung keine Marke")

@@ -75,7 +75,19 @@ func weekday_name() -> String:
 func weather() -> WeatherData:
 	if forced_weather != null:
 		return forced_weather
-	return WeatherTable.for_day(day(), config.weather_seed, _weathers)
+	return weather_of_day(day())
+
+
+## Wetter eines beliebigen Spieltags (z. B. gestern, für Tagespläne über Mitternacht).
+func weather_of_day(day_number: int) -> WeatherData:
+	if forced_weather != null:
+		return forced_weather
+	return WeatherTable.for_day(day_number, config.weather_seed, _weathers)
+
+
+## Wie viele Echtsekunden eine Spielminute dauert (48 Echtminuten pro Tag → 2 Sekunden).
+func real_seconds_per_game_minute() -> float:
+	return config.real_minutes_per_day * 60.0 / MINUTES_PER_DAY
 
 
 ## Nur für Tests und Bildertour: ein bestimmtes Wetter erzwingen (null = wieder normal).

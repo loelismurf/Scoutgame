@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/collect_objective.gd" id="3_collect_objective"]
+[ext_resource type="Resource" path="res://data/items/beeren.tres" id="4_beeren"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/deliver_objective.gd" id="5_deliver_objective"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("3_collect_objective")
+description = "Sammle 5 Beeren für den Marktstand"
+item = ExtResource("4_beeren")
+amount = 5
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("5_deliver_objective")
+description = "Bring die Beeren zu Frau Imhof"
+item = ExtResource("4_beeren")
+amount = 5
+npc_id = "npc_imhof"
+
+[resource]
+script = ExtResource("1_quest")
+id = "side_markttag"
+title = "Markttag in Lindwil"
+description = "Mittwochs ist Markt auf dem Dorfplatz. Frau Imhof verkauft Waldbeeren am Stand."
+category = "side"
+giver_npc_id = "npc_imhof"
+offer_text = "Heute ist Markttag! Am Stand gehen Waldbeeren weg wie nichts. Bring mir 5 Stück aus dem Wald – du bekommst deinen Anteil."
+completion_text = "Die sind im Nu verkauft. Hier dein Anteil – und bis nächsten Mittwoch!"
+objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+repeatable = true
+reward_xp = 25
+reward_skills = Array[String](["kochen", "organisation"])
+reward_batzen = 15
+only_weekdays = Array[int]([2])

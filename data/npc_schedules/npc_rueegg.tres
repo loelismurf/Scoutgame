@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="NpcSchedule" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/npc_schedule.gd" id="1_schedule"]
+[ext_resource type="Script" path="res://scripts/data_types/npc_schedule_entry.gd" id="2_entry"]
+
+[sub_resource type="Resource" id="Entry_0"]
+script = ExtResource("2_entry")
+from_hour = 0.0
+activity = "schläft"
+say = "Um diese Zeit schlafen sogar die Füchse. Fast alle."
+
+[sub_resource type="Resource" id="Entry_1"]
+script = ExtResource("2_entry")
+from_hour = 6.0
+spot_id = "rueegg_wald"
+via = Array[String](["waldweg_1"])
+activity = "kontrolliert den Wald"
+say = "Morgens sieht man die frischen Spuren am besten. Hier war heute Nacht ein Dachs unterwegs."
+
+[sub_resource type="Resource" id="Entry_2"]
+script = ExtResource("2_entry")
+from_hour = 7.5
+via = Array[String](["waldweg_1"])
+
+[sub_resource type="Resource" id="Entry_3"]
+script = ExtResource("2_entry")
+from_hour = 17.0
+spot_id = "rueegg_hochsitz"
+via = Array[String](["waldweg_1", "waldweg_2", "waldweg_3"])
+activity = "beobachtet Wild"
+say = "Pst! Leise … Am Abend kommen die Rehe aus dem Wald. Ein Förster muss wissen, wer hier wohnt."
+
+[sub_resource type="Resource" id="Entry_4"]
+script = ExtResource("2_entry")
+from_hour = 17.0
+activity = "wartet den Regen ab"
+say = "Bei Regen bleibt das Wild im Dickicht – und ich hier im Trockenen."
+only_weathers = Array[String](["regen", "gewitter"])
+
+[sub_resource type="Resource" id="Entry_5"]
+script = ExtResource("2_entry")
+from_hour = 21.0
+via = Array[String](["waldweg_3", "waldweg_2", "waldweg_1"])
+activity = "Feierabend"
+say = "Feierabend. Der Wald gehört jetzt den Eulen."
+
+[sub_resource type="Resource" id="Entry_6"]
+script = ExtResource("2_entry")
+from_hour = 21.0
+activity = "Feierabend"
+say = "Feierabend. Der Wald gehört jetzt den Eulen."
+only_weathers = Array[String](["regen", "gewitter"])
+
+[resource]
+script = ExtResource("1_schedule")
+entries = Array[ExtResource("2_entry")]([SubResource("Entry_0"), SubResource("Entry_1"), SubResource("Entry_2"), SubResource("Entry_3"), SubResource("Entry_4"), SubResource("Entry_5"), SubResource("Entry_6")])

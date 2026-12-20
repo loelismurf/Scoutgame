@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/go_to_objective.gd" id="3_go_to_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="4_talk_objective"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("3_go_to_objective")
+description = "Geh im Nebel mit dem Kompass Richtung 328° zum Fuchsenhubel"
+marker_delay_seconds = 240.0
+location_id = "fuchsenhubel"
+compass_bearing = 328
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("4_talk_objective")
+description = "Melde dich bei der Eule zurück"
+npc_id = "npc_eule"
+
+[resource]
+script = ExtResource("1_quest")
+id = "scout_nebellauf"
+title = "Nebel-Orientierungslauf"
+description = "Bei Nebel zählt nur der Kompass. Ziel: der Steinmann auf dem Fuchsenhubel."
+category = "scout"
+giver_npc_id = "npc_eule"
+offer_text = "Nebel! Das ist das beste Wetter für einen Orientierungslauf. Auf dem Fuchsenhubel steht ein Steinmann – Richtung 328°, knapp 300 Meter. Die Karte hilft dir heute nicht, nur der Kompass oben auf dem Bildschirm."
+completion_text = "Durch den Nebel und zurück – so geht Orientierung! Das kann dir keiner mehr nehmen."
+required_quests = Array[String](["main_3_2"])
+objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+reward_xp = 70
+reward_skills = Array[String](["orientierung", "ueberleben"])
+reward_batzen = 15
+only_weathers = Array[String](["nebel"])

@@ -23,6 +23,7 @@ const STORY_DIR: String = "res://data/story/"
 const ENDLESS_DIR: String = "res://data/story/endless/"
 const WEAVER_PATH: String = "res://data/story/endless/weaver.tres"
 const KNOTS_DIR: String = "res://data/knots/"
+const DISCOVERIES_DIR: String = "res://data/discoveries/"
 const CAMP_TEMPLATES_DIR: String = "res://data/camps/templates/"
 const CAMP_TYPES_DIR: String = "res://data/camps/activity_types/"
 const CAMP_DUTIES_DIR: String = "res://data/camps/duties/"
@@ -81,6 +82,7 @@ var _shops: Dictionary = {}
 var _jobs: Dictionary = {}
 var _chapters: Array[StoryChapterData] = []
 var _knots: Dictionary = {}
+var _discoveries: Dictionary = {}
 var _camp_types: Dictionary = {}
 var _camp_templates: Dictionary = {}
 var _camp_duties: Dictionary = {}
@@ -119,6 +121,7 @@ func reload() -> void:
 	_shops = _load_by_id(SHOPS_DIR)
 	_jobs = _load_by_id(JOBS_DIR)
 	_knots = _load_by_id(KNOTS_DIR)
+	_discoveries = _load_by_id(DISCOVERIES_DIR)
 	_load_camps()
 	_chapters.clear()
 	for path: String in list_resource_files(STORY_DIR):
@@ -361,6 +364,20 @@ func get_all_badges() -> Array[BadgeData]:
 	for badge: BadgeData in _badges.values():
 		result.append(badge)
 	result.sort_custom(func(a: BadgeData, b: BadgeData) -> bool: return a.order < b.order)
+	return result
+
+
+## Entdeckungsort per ID (data/discoveries/).
+func get_discovery(id: String) -> DiscoveryData:
+	return _discoveries.get(id) as DiscoveryData
+
+
+## Alle Entdeckungsorte, sortiert nach Name.
+func get_all_discoveries() -> Array[DiscoveryData]:
+	var result: Array[DiscoveryData] = []
+	for discovery: DiscoveryData in _discoveries.values():
+		result.append(discovery)
+	result.sort_custom(func(a: DiscoveryData, b: DiscoveryData) -> bool: return a.display_name < b.display_name)
 	return result
 
 
