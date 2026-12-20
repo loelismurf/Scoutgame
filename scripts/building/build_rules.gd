@@ -33,6 +33,11 @@ static func check_placement(context: Node3D, building: BuildingData, placement: 
 
 # Alle vier Ecken der Grundfläche müssen in derselben Bauzone liegen – sonst ragt das Gebäude hinaus.
 static func _is_in_build_zone(tree: SceneTree, building: BuildingData, placement: Transform3D) -> bool:
+	return zone_for(tree, building, placement) != null
+
+
+## Die Bauzone, in der das ganze Gebäude liegt (oder null).
+static func zone_for(tree: SceneTree, building: BuildingData, placement: Transform3D) -> BuildZone:
 	var half_x: float = building.footprint.x * 0.5
 	var half_z: float = building.footprint.z * 0.5
 	var corners: Array[Vector3] = [
@@ -46,8 +51,8 @@ static func _is_in_build_zone(tree: SceneTree, building: BuildingData, placement
 				all_inside = false
 				break
 		if all_inside:
-			return true
-	return false
+			return zone
+	return null
 
 
 static func _is_blocked(world: World3D, building: BuildingData, placement: Transform3D) -> bool:

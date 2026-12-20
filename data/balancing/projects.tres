@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ProjectConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/project_config.gd" id="1_config"]
+
+[resource]
+script = ExtResource("1_config")
+points_per_item = 1
+points_per_work = 3
+xp_per_point = 2
+completion_bonus_xp = 60
+min_share = 0.05
+skill_id = "baukunst"
+work_activity = "build_work"

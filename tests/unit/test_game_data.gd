@@ -69,7 +69,16 @@ func test_recipes_and_buildings_are_complete() -> void:
 			assert_not_null(ingredient.item, "%s: Zutat hat Gegenstand" % recipe.id)
 	for building: BuildingData in GameData.get_all_buildings():
 		assert_not_null(building.scene, "%s: hat eine Szene" % building.id)
-		assert_gt(building.costs.size(), 0, "%s: hat Baukosten" % building.id)
+		if not building.is_project():
+			assert_gt(building.costs.size(), 0, "%s: hat Baukosten" % building.id)
+			continue
+		var scene_root: Node = building.scene.instantiate()
+		assert_true(scene_root is BuildProject, "%s: Bauprojekt-Szene mit BuildProject" % building.id)
+		for stage: BuildStageData in building.stages:
+			assert_gt(stage.costs.size(), 0, "%s/%s: Etappe hat Material" % [building.id, stage.display_name])
+			assert_gt(stage.work_steps, 0, "%s/%s: Etappe hat Arbeitsschritte" % [building.id, stage.display_name])
+			assert_not_null(scene_root.get_node_or_null(stage.part_node), "%s: Teil «%s» in der Szene" % [building.id, stage.part_node])
+		scene_root.free()
 	for source: GatherSourceData in GameData.get_all_gather_sources():
 		assert_not_null(source.item, "%s: liefert einen Gegenstand" % source.id)
 

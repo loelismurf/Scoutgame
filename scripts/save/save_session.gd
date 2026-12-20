@@ -42,6 +42,7 @@ var _dirty_players: Dictionary = {}
 var _pending_buildings: Array[Dictionary] = []
 var _pending_removed: Array[String] = []
 var _dirty_departments: Dictionary = {}
+var _changed_buildings: Dictionary = {}
 var _flush_queued: bool = false
 var _restoring: bool = false
 # Gesperrt, wenn der Stand von einer neueren Spielversion stammt (sonst ginge er verloren).
@@ -66,6 +67,7 @@ func _ready() -> void:
 	Server.building_spawned.connect(_on_building_spawned)
 	Server.building_removed.connect(_on_building_removed)
 	Server.department_changed.connect(_on_department_changed)
+	Server.building_changed.connect(_on_building_changed)
 	_autosave_timer = Timer.new()
 	_autosave_timer.wait_time = maxf(_config.autosave_seconds, 1.0)
 	_autosave_timer.timeout.connect(save_game)
@@ -128,6 +130,11 @@ func load_game() -> void:
 	for entry: Dictionary in _entries_after(journal, String(world.get("last_transaction_id", ""))):
 		departments.merge(entry.get("departments", {}), true)
 		buildings.append_array(entry.get("buildings_added", []))
+		for changed: Variant in entry.get("buildings_changed", []):  # neuer Stand ersetzt den alten
+			if changed is Dictionary:
+				buildings = buildings.filter(func(building: Variant) -> bool:
+					return not (building is Dictionary and building.get("object_id", "") == changed.get("object_id")))
+				buildings.append(changed)
 		var removed: Array = entry.get("buildings_removed", [])
 		buildings = buildings.filter(func(building: Variant) -> bool:
 			return not (building is Dictionary and building.get("object_id", "") in removed))
@@ -270,6 +277,13 @@ func _on_building_removed(object_id: String) -> void:
 	_queue_flush()
 
 
+func _on_building_changed(instance: Node3D) -> void:
+	if _restoring or _store == null or not instance.has_meta(&"object_id"):
+		return
+	_changed_buildings[String(instance.get_meta(&"object_id"))] = instance
+	_queue_flush()
+
+
 func _on_department_changed(department_id: String) -> void:
 	if _restoring or _store == null:
 		return
@@ -287,12 +301,17 @@ func _queue_flush() -> void:
 func flush_journal() -> void:
 	_flush_queued = false
 	if _store == null or _saving_blocked or (_dirty_players.is_empty() and _pending_buildings.is_empty()
-			and _pending_removed.is_empty() and _dirty_departments.is_empty()):
+			and _pending_removed.is_empty() and _dirty_departments.is_empty() and _changed_buildings.is_empty()):
 		_dirty_players.clear()
 		_pending_buildings.clear()
 		_pending_removed.clear()
 		_dirty_departments.clear()
 		return
+	var changed_buildings: Array[Dictionary] = []
+	for object_id: String in _changed_buildings:
+		var instance: Node3D = _changed_buildings[object_id]
+		if is_instance_valid(instance) and instance.is_inside_tree():
+			changed_buildings.append(Server.describe_building(instance))
 	var departments: Dictionary = {}
 	for department_id: String in _dirty_departments:
 		var department: Department = Server.departments.get_department(department_id)
@@ -310,6 +329,7 @@ func flush_journal() -> void:
 		"buildings_added": _pending_buildings.duplicate(),
 		"buildings_removed": _pending_removed.duplicate(),
 		"departments": departments,
+		"buildings_changed": changed_buildings,
 	}
 	_store.append_journal(entry)
 	_last_transaction_id = entry["tx"]
@@ -317,6 +337,7 @@ func flush_journal() -> void:
 	_pending_buildings.clear()
 	_pending_removed.clear()
 	_dirty_departments.clear()
+	_changed_buildings.clear()
 
 
 # --------------------------------------------------------------------------------------------

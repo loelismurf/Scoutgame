@@ -162,6 +162,12 @@ func guild(action: String, args: Array = []) -> void:
 	_simple_action(&"guild", [action, args])
 
 
+## Bauprojekt-Anfragen (scripts/building/project_service.gd):
+##   project("donate", site, [item_id, amount]) · project("work", site) · project("access", site, ["all"])
+func project(action: String, site: BuildProject, args: Array = []) -> void:
+	_simple_action(&"project", [action, _path_of(site), args])
+
+
 ## Die eigene Abteilung (oder null). Nur lesen.
 func get_department() -> Department:
 	if not is_remote():
@@ -365,6 +371,21 @@ func _run_action(player_id: int, action: StringName, args: Array) -> RequestResu
 			if args.size() != 2 or not args[0] is String or not args[1] is Array:
 				return refused
 			return _run_guild_action(player_id, args[0], args[1])
+		&"project":
+			if args.size() != 3 or not args[0] is String or not args[1] is NodePath or not args[2] is Array:
+				return refused
+			var site: BuildProject = resolve(args[1]) as BuildProject
+			var extra: Array = args[2]
+			match args[0]:
+				"donate":
+					if extra.size() == 2 and extra[0] is String and extra[1] is int:
+						return Server.projects.request_donate(player_id, site, extra[0], extra[1])
+				"work":
+					return Server.projects.request_work(player_id, site)
+				"access":
+					if extra.size() == 1 and extra[0] is String:
+						return Server.projects.request_set_access(player_id, site, extra[0])
+			return refused
 		&"pfadiname":
 			if args.size() != 1 or not args[0] is String:
 				return refused

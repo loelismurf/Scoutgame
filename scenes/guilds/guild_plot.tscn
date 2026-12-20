@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="palette_mesh"]
 [ext_resource type="Script" path="res://scripts/guilds/guild_plot.gd" id="1_plot"]
 [ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="2_interactable"]
+[ext_resource type="Script" path="res://scripts/building/build_zone.gd" id="3_zone"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_corner"]
 size = Vector3(0.14, 0.9, 0.14)
@@ -93,6 +94,10 @@ position = Vector3(0.6, 1.63, 0)
 mesh = SubResource("BoxMesh_banner")
 script = ExtResource("palette_mesh")
 swatch = &"stoff_weiss"
+
+[node name="BuildZone" type="Node3D" parent="."]
+script = ExtResource("3_zone")
+size = Vector3(9.6, 7, 9.6)
 
 [node name="Sign" type="Node3D" parent="."]
 position = Vector3(0, 0, 5.6)

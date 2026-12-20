@@ -35,6 +35,8 @@ signal building_removed(object_id: String)
 signal gather_point_depleted(point: GatherPoint)
 ## Längerer Text für einen Spieler (Beginn einer Hauptaufgabe, Kapitel-Abschluss): Titel und Text.
 signal player_message(player_id: int, title: String, text: String)
+## Ein Gebäude hat sich geändert (Baustelle wächst, Freigabe) – Speichern und an die Clients
+signal building_changed(instance: Node3D)
 ## Eine Spielerabteilung hat sich geändert (Speichern, Weitergeben an Mitglieder und Verzeichnis)
 signal department_changed(department_id: String)
 
@@ -46,6 +48,8 @@ var _player_nodes: Dictionary = {}
 var camps: CampService = CampService.new(self)
 ## Spielerabteilungen (Block D): scripts/guilds/department_registry.gd
 var departments: DepartmentRegistry = DepartmentRegistry.new(self)
+## Gemeinsames Bauen (Block D): scripts/building/project_service.gd
+var projects: ProjectService = ProjectService.new(self)
 # Regeln der Abteilungen (Wahlen, inaktive Leitung) regelmässig prüfen.
 var _department_timer: Timer
 
@@ -124,6 +128,7 @@ func restore_player(player_id: int, account_id: String, data: Dictionary) -> voi
 	start_story(player_id)
 	camps.resume(player_id)
 	departments.touch(account_id)
+	projects.grant_pending(player_id)
 
 
 ## Alle gebauten Objekte als speicherbare Daten.
@@ -150,6 +155,7 @@ func describe_building(instance: Node3D) -> Dictionary:
 		"access": String(instance.get_meta(&"access", Permissions.ACCESS_OWNER)),
 		"position": [position.x, position.y, position.z],
 		"rotation_y": instance.global_rotation.y,
+		"project": (instance.get_meta(&"project") as Dictionary).duplicate(true) if instance.has_meta(&"project") else {},
 	}
 
 
@@ -172,6 +178,9 @@ func restore_building(data: Dictionary) -> Node3D:
 	var instance: Node3D = _spawn_building(container, building, placement, object_id,
 		String(data.get("owner", Permissions.OWNER_WORLD)))
 	instance.set_meta(&"access", String(data.get("access", Permissions.ACCESS_OWNER)))
+	if instance is BuildProject:
+		var project: Dictionary = data.get("project", {})
+		(instance as BuildProject).set_project(project if not project.is_empty() else ProjectService.new_project())
 	return instance
 
 
@@ -546,12 +555,32 @@ func request_build(player_id: int, building_id: String, placement: Transform3D) 
 	var problem: String = BuildRules.check_placement(container, building, placement)
 	if not problem.is_empty():
 		return _fail(player_id, problem)
+	if not building.required_skill.is_empty() \
+			and state.progression.skill_level(building.required_skill) < building.required_level:
+		var skill: SkillData = GameData.get_skill(building.required_skill)
+		return _fail(player_id, tr("Dafür brauchst du %s Stufe %d.") % [skill.display_name if skill != null else building.required_skill,
+			building.required_level])
+	var owner_text: String = Permissions.player_owner(state.account_id)
+	var zone: BuildZone = BuildRules.zone_for(get_tree(), building, placement)
+	if zone != null and not zone.plot_id.is_empty():
+		var department: Department = departments.owner_of_plot(zone.plot_id)
+		var role: RoleData = GameData.get_role(department.role_of(state.account_id)) if department != null else null
+		if role == null:
+			return _fail(player_id, tr("Hier baut nur die Abteilung, der dieser Lagerplatz gehört."))
+		if not role.can_build:
+			return _fail(player_id, tr("Als %s kannst du hier noch nicht bauen – frag deine Leitung.") % role.display_name)
+		owner_text = Permissions.department_owner(department.id)
 	if not state.inventory.has_all(building.costs):
 		return _fail(player_id, "Dir fehlt Material.")
 	for cost: ItemAmount in building.costs:
 		state.inventory.remove(cost.item.id, cost.amount)
-	var instance: Node3D = _spawn_building(container, building, placement, Uuid.v4(),
-		Permissions.player_owner(state.account_id))
+	var instance: Node3D = _spawn_building(container, building, placement, Uuid.v4(), owner_text)
+	if instance is BuildProject:
+		(instance as BuildProject).set_project(ProjectService.new_project())
+		building_spawned.emit(instance, building)
+		_notify(player_id, tr("Baustelle eingerichtet: %s – bring Material für «%s».") % [building.display_name,
+			building.stages[0].display_name])
+		return RequestResult.success()
 	building_spawned.emit(instance, building)
 	_notify(player_id, tr("Gebaut: %s") % building.display_name)
 	count_stat(player_id, "built")
@@ -573,7 +602,9 @@ func request_dismantle(player_id: int, instance: Node3D) -> RequestResult:
 	var owner_text: String = String(instance.get_meta(&"owner", Permissions.OWNER_WORLD))
 	if not Permissions.can_modify(owner_text, String(instance.get_meta(&"access", "")), state.account_id):
 		return _fail(player_id, Permissions.explain_denial(owner_text))
-	var refund: Array[ItemAmount] = _refund_for(building)
+	if instance is BuildProject and _has_other_helpers(instance as BuildProject, state.account_id):
+		return _fail(player_id, tr("Hier haben andere mitgebaut – das reisst man nicht allein ab."))
+	var refund: Array[ItemAmount] = _refund_for(building, instance.get_meta(&"project", {}))
 	if not state.inventory.can_add_all(refund):
 		return _fail(player_id, "Dein Rucksack ist zu voll für das Material.")
 	var object_id: String = String(instance.get_meta(&"object_id"))
@@ -804,16 +835,35 @@ func _spawn_building(container: Node3D, building: BuildingData, placement: Trans
 
 
 # Was man beim Abbauen zurückbekommt (Baukosten × dismantle_refund_ratio, abgerundet).
-func _refund_for(building: BuildingData) -> Array[ItemAmount]:
-	var result: Array[ItemAmount] = []
+# Bei Bauprojekten zählt das Material der fertigen Etappen und das schon Gebrachte dazu.
+func _refund_for(building: BuildingData, project: Dictionary = {}) -> Array[ItemAmount]:
+	var used: Dictionary = {}
 	for cost: ItemAmount in building.costs:
-		var amount: int = floori(cost.amount * GameData.rules.dismantle_refund_ratio + 0.001)
+		used[cost.item.id] = int(used.get(cost.item.id, 0)) + cost.amount
+	if building.is_project() and not project.is_empty():
+		var finished: int = building.stages.size() if bool(project.get("done", false)) else int(project.get("stage", 0))
+		for index: int in finished:
+			for cost: ItemAmount in building.stages[index].costs:
+				used[cost.item.id] = int(used.get(cost.item.id, 0)) + cost.amount
+		var delivered: Dictionary = project.get("delivered", {})
+		for item_id: String in delivered:
+			used[item_id] = int(used.get(item_id, 0)) + int(delivered[item_id])
+	var result: Array[ItemAmount] = []
+	for item_id: String in used:
+		var amount: int = floori(int(used[item_id]) * GameData.rules.dismantle_refund_ratio + 0.001)
 		if amount > 0:
 			var entry := ItemAmount.new()
-			entry.item = cost.item
+			entry.item = GameData.get_item(item_id)
 			entry.amount = amount
 			result.append(entry)
 	return result
+
+
+func _has_other_helpers(site: BuildProject, account_id: String) -> bool:
+	for helper: String in site.get_project().get("contributions", {}):
+		if helper != account_id:
+			return true
+	return false
 
 
 func _is_near(player_id: int, position: Vector3, max_distance: float) -> bool:

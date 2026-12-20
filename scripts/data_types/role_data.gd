@@ -16,5 +16,7 @@ extends Resource
 @export var can_edit_settings: bool = false
 @export var can_lead_camp: bool = false
 @export var can_build: bool = true
+## Abteilungsbauten abreissen (später mit zweiter Zustimmung, Vier-Augen-Prinzip)
+@export var can_dismantle: bool = false
 ## Materiallager ohne Tageslimit
 @export var unlimited_withdraw: bool = false

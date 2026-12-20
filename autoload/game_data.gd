@@ -30,6 +30,7 @@ const RULES_PATH: String = "res://data/balancing/rules.tres"
 const PROGRESSION_PATH: String = "res://data/balancing/progression.tres"
 const GOOD_DEEDS_PATH: String = "res://data/balancing/good_deeds.tres"
 const GUILDS_PATH: String = "res://data/balancing/guilds.tres"
+const PROJECTS_PATH: String = "res://data/balancing/projects.tres"
 const ROLES_DIR: String = "res://data/guilds/roles/"
 const LOGO_PARTS_PATH: String = "res://data/guilds/logo_parts.tres"
 const BLOCKED_WORDS_PATH: String = "res://data/moderation/blocked_words.tres"
@@ -43,6 +44,8 @@ var map: MapData
 var camp_rules: CampRules
 ## Spielerabteilungen: Regeln und Fristen, Logo-Bausteine
 var guilds: GuildConfig
+## Gemeinsame Bauprojekte: Punkte und Belohnungen
+var projects: ProjectConfig
 var logo_parts: LogoParts
 ## Gesperrte Wörter für Namen und Chat
 var blocked_words: WordList
@@ -80,6 +83,7 @@ func reload() -> void:
 	map = load(MAP_PATH) as MapData
 	camp_rules = load(CAMP_RULES_PATH) as CampRules
 	guilds = load(GUILDS_PATH) as GuildConfig
+	projects = load(PROJECTS_PATH) as ProjectConfig
 	logo_parts = load(LOGO_PARTS_PATH) as LogoParts
 	blocked_words = load(BLOCKED_WORDS_PATH) as WordList
 	_roles = _load_by_id(ROLES_DIR)

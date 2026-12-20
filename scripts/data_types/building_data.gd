@@ -12,3 +12,24 @@ extends Resource
 @export var scene: PackedScene
 ## Grundfläche und Höhe (Breite x, Höhe y, Tiefe z) für die Prüfung «ist da Platz?».
 @export var footprint: Vector3 = Vector3.ONE
+
+@export_group("Bauprojekt")
+## Etappen: Ist die Liste nicht leer, entsteht beim Platzieren eine Baustelle (gemeinsames Bauen).
+## Die Szene braucht dann das Skript BuildProject (scripts/building/build_project.gd).
+@export var stages: Array[BuildStageData] = []
+## Nötige Fähigkeit zum Platzieren (leer = keine), z. B. «baukunst» Stufe 2.
+@export var required_skill: String = ""
+@export var required_level: int = 0
+
+
+func is_project() -> bool:
+	return not stages.is_empty()
+
+
+## Ganzes Material aller Etappen zusammengezählt (für die Anzeige).
+func total_stage_costs() -> Dictionary:
+	var total: Dictionary = {}
+	for stage: BuildStageData in stages:
+		for cost: ItemAmount in stage.costs:
+			total[cost.item.id] = int(total.get(cost.item.id, 0)) + cost.amount
+	return total

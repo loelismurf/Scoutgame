@@ -356,3 +356,21 @@ Vorlage für neue Einträge:
 - Folgen: Bei mehr als vier Abteilungen braucht es die Instanz. Der Wortfilter ist eine einfache Liste und
   muss gepflegt werden (`data/moderation/blocked_words.tres`).
 
+## E-029: Bauprojekte als Gebäude mit Etappen-Stand; Belohnung nach Beitrag, auch für Abwesende
+- Datum: 2026-12-20
+- Status: angenommen
+- Kontext: Gemeinsames Bauen (Waldhütte) braucht Etappen, Mithelfen mit Freigabe und eine Beitragsliste –
+  ohne ein zweites Speichersystem neben den Gebäuden.
+- Entscheidung:
+  - Ein Bauprojekt ist ein normales Gebäude, dessen Bauplan `stages` hat. Der Stand hängt als Meta
+    `project` am Gebäude und wird mit ihm gespeichert, ins Journal geschrieben und synchronisiert.
+  - Pro Etappe zuerst Material, dann Arbeitsschritte. Punkte für beides; XP nach eigenem Beitrag plus
+    gleicher Bonus ab 5 % Anteil (Balancing 6). Offene Belohnungen warten bis zum nächsten Login.
+  - Mithelfen nach Freigabe (nur ich / Abteilung / alle); auf einem Abteilungsplatz gehört der Bau der
+    Abteilung. Abreissen nur, wenn niemand sonst mitgebaut hat.
+  - Die Waldhütte verlangt Baukunst Stufe 4 (wie im Konzept und in der Freischaltung der Fähigkeit);
+    Helfende brauchen keine Stufe.
+- Alternativen: Projekt als eigene Datei je Baustelle (doppelte Wege beim Laden); Belohnung nur für die
+  Anwesenden beim Fertigstellen (bestraft Abwesenheit, widerspricht den Designregeln).
+- Folgen: Für den Spielspass-Test kann die Stufe in `data/buildings/waldhuette.tres` gesenkt werden.
+

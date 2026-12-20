@@ -48,7 +48,8 @@ for (rid, name, order, leader, accept, remove, assign, plot, settings, camp, bui
     write("data/guilds/roles/%s.tres" % rid, resource(ROLE, {
         "id": rid, "display_name": name, "order": order, "is_leader": leader, "can_accept_members": accept,
         "can_remove_members": remove, "can_assign_roles": assign, "can_choose_plot": plot,
-        "can_edit_settings": settings, "can_lead_camp": camp, "can_build": build, "unlimited_withdraw": unlimited}))
+        "can_edit_settings": settings, "can_lead_camp": camp, "can_build": build, "unlimited_withdraw": unlimited,
+        "can_dismantle": rid == "abteilungsleitung"}))
 
 COLORS = ["stoff_rot", "stoff_blau", "stoff_gruen", "stoff_gelb", "stoff_weiss", "stoff_schwarz", "stoff_orange",
           "stoff_violett", "stoff_grau", "stoff_braun"]

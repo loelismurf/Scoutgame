@@ -6,7 +6,7 @@
 # Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
 # Mit -- --grafik=ultra (oder hoch, sehr_niedrig …) gilt dieses Grafikprofil; die echten Einstellungen
 # bleiben unberührt (eigene Datei user://tour/settings.cfg).
-# Mit -- --nur=abteilungen nur diesen Teil (schneller beim Prüfen einzelner Fenster).
+# Mit -- --nur=abteilungen (oder bauen) nur diesen Teil (schneller beim Prüfen einzelner Fenster).
 extends Node
 
 const MAIN_SCENE: PackedScene = preload("res://scenes/main/main.tscn")
@@ -52,6 +52,10 @@ func _run() -> void:
 	await _frames(30)
 	if _only == "abteilungen":
 		await _tour_guilds(state)
+		get_tree().quit()
+		return
+	if _only == "bauen":
+		await _tour_projects(state)
 		get_tree().quit()
 		return
 
@@ -205,9 +209,50 @@ func _run() -> void:
 	state.camp.cancel()
 
 	await _tour_guilds(state)
+	await _tour_projects(state)
 
 	print("Bilder gespeichert in: ", ProjectSettings.globalize_path(_out_dir))
 	get_tree().quit()
+
+
+# Gemeinsames Bauen (Block D): Waldhütte als Baustelle mit Fenster, dann fertig mit Ehrentafel.
+func _tour_projects(state: PlayerState) -> void:
+	if state.account_id.is_empty():
+		state.account_id = "tour"
+	var world: GameWorld = _main.get_node("World")
+	var center: Vector3 = world.ground_position(_node("BuildZoneWaldrand").global_position)
+	_player.restore_transform(center + Vector3(0, 0.2, -7.5), PI)
+	await _frames(20)
+	var skills: Array[String] = ["baukunst"]
+	while state.progression.skill_level("baukunst") < 4:
+		state.progression.add_xp(50, skills)
+	Server.request_build(Server.LOCAL_PLAYER_ID, "waldhuette", Transform3D(Basis(), center))
+	var site := get_tree().get_first_node_in_group(BuildProject.GROUP) as BuildProject
+	for stage_index: int in 2:
+		_tour_finish_stage(state, site)
+	state.inventory.add("bretter", 6)
+	Server.projects.request_donate(Server.LOCAL_PLAYER_ID, site, "bretter", 6)
+	_player.restore_transform(center + Vector3(0, 0.2, -7.5), PI)
+	await _frames(30)
+	await _save("40_baustelle")
+	Events.project_requested.emit(site)
+	await _save("41_baustelle_fenster")
+	_hud.close_panel()
+	while not site.is_done():
+		_tour_finish_stage(state, site)
+	await _frames(20)
+	await _save("42_waldhuette_fertig")
+
+
+func _tour_finish_stage(state: PlayerState, site: BuildProject) -> void:
+	var missing: Dictionary = ProjectService.missing_for(site.get_building(), site.get_project())
+	for item_id: String in missing:
+		state.inventory.add(item_id, missing[item_id])
+		Server.projects.request_donate(Server.LOCAL_PLAYER_ID, site, item_id, missing[item_id])
+	var stage: int = int(site.get_project()["stage"])
+	while not site.is_done() and int(site.get_project()["stage"]) == stage:
+		state.needs.load_from_dict({})
+		Server.projects.request_work(Server.LOCAL_PLAYER_ID, site)
 
 
 # Spielerabteilungen (Block D): Gründen mit Logo-Editor, Übersicht, Abteilungswiese mit Wimpel.

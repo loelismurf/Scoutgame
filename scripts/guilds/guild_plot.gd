@@ -17,6 +17,7 @@ const GROUP: StringName = &"guild_plots"
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	($BuildZone as BuildZone).plot_id = plot_id  # hier baut nur die Abteilung, der der Platz gehört
 	Client.department_changed.connect(refresh)
 	refresh()
 

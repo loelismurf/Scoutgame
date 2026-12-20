@@ -8,6 +8,9 @@ const GROUP: StringName = &"build_zones"
 
 ## Breite (x), Höhe (y) und Tiefe (z) der Zone.
 @export var size: Vector3 = Vector3(10, 6, 10)
+## Lagerplatz einer Abteilung (GuildPlot): Hier bauen nur Mitglieder der Abteilung, der dieser Platz
+## gehört, und das Gebäude gehört dann der Abteilung. Leer = öffentliche Bauzone.
+@export var plot_id: String = ""
 
 
 func _ready() -> void:

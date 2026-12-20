@@ -3,11 +3,11 @@
 #
 # Besitzer (Feld «owner» jedes Objekts):
 #   player:<Spieler-ID>     – der Besitzer; andere nur nach Freigabe (Feld «access»)
-#   department:<Abteilung>  – nach Rollenrechten der Abteilung (kommt mit dem Vereinssystem, Block D)
+#   department:<Abteilung>  – nach Rollenrechten der Abteilung (Vereinssystem 5.5, data/guilds/roles/)
 #   world                   – nur der Server selbst (Gemeinschaftsprojekte, Story)
 #
-# Freigabe (Feld «access»): «owner» = nur der Besitzer (Standard) · «all» = alle Spieler.
-# Gruppe und Abteilung als Freigabe folgen mit dem Vereinssystem.
+# Freigabe (Feld «access»): «owner» = nur der Besitzer (Standard) · «department» = die Abteilung des
+# Besitzers · «all» = alle Spieler. Die Freigabe gilt fürs Mithelfen (Bauprojekte), nicht fürs Abbauen.
 class_name Permissions
 extends RefCounted
 
@@ -17,6 +17,7 @@ const OWNER_WORLD: String = "world"
 
 const ACCESS_OWNER: String = "owner"
 const ACCESS_ALL: String = "all"
+const ACCESS_DEPARTMENT: String = "department"
 
 
 ## Besitzer-Text für einen Spieler (so steht er im Spielstand).
@@ -31,8 +32,39 @@ static func can_modify(owner_text: String, access: String, account_id: String) -
 	if owner_text.begins_with(OWNER_PLAYER_PREFIX):
 		return owner_text == player_owner(account_id) or access == ACCESS_ALL
 	if owner_text.begins_with(OWNER_DEPARTMENT_PREFIX):
-		return false  # Rollenrechte der Abteilung: Block D (Vereinssystem 5.5)
+		# Abreissen nur mit diesem Rollenrecht (heute die Abteilungsleitung; Vier-Augen-Prinzip folgt).
+		var role: RoleData = _role_in(owner_text, account_id)
+		return role != null and role.can_dismantle
 	return false  # «world» und Unbekanntes: nur der Server selbst
+
+
+## Darf dieses Konto an einem Bauprojekt mithelfen (Material bringen, mitarbeiten)?
+static func can_help(owner_text: String, access: String, account_id: String) -> bool:
+	if account_id.is_empty():
+		return false
+	if access == ACCESS_ALL:
+		return true
+	if owner_text.begins_with(OWNER_DEPARTMENT_PREFIX):
+		return _role_in(owner_text, account_id) != null  # alle Mitglieder der Abteilung
+	if owner_text == player_owner(account_id):
+		return true
+	if access == ACCESS_DEPARTMENT and owner_text.begins_with(OWNER_PLAYER_PREFIX):
+		var own: Department = Server.departments.of_account(account_id)
+		return own != null and own.has_member(owner_text.trim_prefix(OWNER_PLAYER_PREFIX))
+	return false
+
+
+## Besitzer-Text für eine Abteilung.
+static func department_owner(department_id: String) -> String:
+	return OWNER_DEPARTMENT_PREFIX + department_id
+
+
+# Rolle des Kontos in der besitzenden Abteilung (null = kein Mitglied).
+static func _role_in(owner_text: String, account_id: String) -> RoleData:
+	var department: Department = Server.departments.get_department(owner_text.trim_prefix(OWNER_DEPARTMENT_PREFIX))
+	if department == null or not department.has_member(account_id):
+		return null
+	return GameData.get_role(department.role_of(account_id))
 
 
 ## Kurzer Grund für eine Absage, verständlich für die Spielerin oder den Spieler.

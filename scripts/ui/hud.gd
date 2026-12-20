@@ -40,6 +40,7 @@ var _knot_panel: KnotPanel
 var _map_panel: MapPanel
 var _camp_panel: CampPanel
 var _guild_panel: GuildPanel
+var _project_panel: ProjectPanel
 
 
 func _ready() -> void:
@@ -117,10 +118,16 @@ func _add_minigame_panels() -> void:
 	_guild_panel = GuildPanel.new()
 	_guild_panel.name = "GuildPanel"
 	menus.add_child(_guild_panel)
-	for panel: MenuPanel in [_knot_panel, _map_panel, _camp_panel, _guild_panel]:
+	_project_panel = ProjectPanel.new()
+	_project_panel.name = "ProjectPanel"
+	menus.add_child(_project_panel)
+	for panel: MenuPanel in [_knot_panel, _map_panel, _camp_panel, _guild_panel, _project_panel]:
 		panel.close_requested.connect(close_panel)
 	Events.knots_requested.connect(open_panel.bind(_knot_panel))
 	Events.camp_requested.connect(open_panel.bind(_camp_panel))
+	Events.project_requested.connect(func(project_site: Node3D) -> void:
+		_project_panel.open_site(project_site as BuildProject)
+		open_panel(_project_panel))
 	Events.guild_requested.connect(func(page: String) -> void:
 		_guild_panel.page = page
 		open_panel(_guild_panel))

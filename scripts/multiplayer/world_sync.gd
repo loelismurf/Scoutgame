@@ -3,6 +3,7 @@
 # Der Server meldet allen Clients:
 #   - neue Gebäude (Server.building_spawned)        → _receive_building
 #   - abgebaute Gebäude (Server.building_removed)    → _receive_building_removed
+#   - geänderte Gebäude (Server.building_changed)    → _receive_building_update (Baustelle wächst)
 #   - geleerte Sammelpunkte (gather_point_depleted)  → _receive_depleted
 #   - beim Beitreten den ganzen Stand der Welt       → _receive_snapshot
 # Clients bauen damit nur nach, was der Server entschieden hat – sie entscheiden nichts selbst.
@@ -18,6 +19,7 @@ func _ready() -> void:
 		return
 	Server.building_spawned.connect(_on_building_spawned)
 	Server.building_removed.connect(_on_building_removed)
+	Server.building_changed.connect(_on_building_changed)
 	Server.gather_point_depleted.connect(_on_gather_point_depleted)
 	player_sync.player_entered.connect(send_snapshot)
 
@@ -41,6 +43,12 @@ func _on_building_spawned(instance: Node3D, _building: BuildingData) -> void:
 func _on_building_removed(object_id: String) -> void:
 	for peer_id: int in player_sync.get_joined_peers():
 		_receive_building_removed.rpc_id(peer_id, object_id)
+
+
+func _on_building_changed(instance: Node3D) -> void:
+	var data: Dictionary = Server.describe_building(instance)
+	for peer_id: int in player_sync.get_joined_peers():
+		_receive_building_update.rpc_id(peer_id, data)
 
 
 func _on_gather_point_depleted(point: GatherPoint) -> void:
@@ -70,6 +78,17 @@ func _receive_building(data: Dictionary) -> void:
 	if instance != null:
 		# Für Effekte (Aufpoppen) wie beim eigenen Bauen.
 		Server.building_spawned.emit(instance, GameData.get_building(String(data["building_id"])))
+
+
+@rpc("authority", "call_remote", "reliable")
+func _receive_building_update(data: Dictionary) -> void:
+	var instance: Node3D = Server.find_building(String(data.get("object_id", "")))
+	if instance == null:
+		return
+	instance.set_meta(&"access", String(data.get("access", Permissions.ACCESS_OWNER)))
+	if instance is BuildProject:
+		(instance as BuildProject).set_project(data.get("project", {}))
+	Server.building_changed.emit(instance)  # offene Fenster nachführen
 
 
 @rpc("authority", "call_remote", "reliable")

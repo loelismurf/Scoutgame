@@ -362,6 +362,41 @@ position = Vector3(16, 0, 12)
 
 [node name="Buildings" type="Node3D" parent="." groups=["building_container"]]
 
+[node name="BuildZoneWaldrand" type="Node3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-86, 0, 46)
+script = ExtResource("15_build_zone")
+size = Vector3(22, 7, 14)
+
+[node name="Ground" type="MeshInstance3D" parent="BuildZoneWaldrand"]
+transform = Transform3D(1.833, 0, 0, 0, 1, 0, 0, 0, 1.4, 0, 0.008, 0)
+mesh = SubResource("PlaneMesh_build_zone")
+script = ExtResource("palette_mesh")
+swatch = &"bauzone"
+
+[node name="Post1" type="MeshInstance3D" parent="BuildZoneWaldrand"]
+position = Vector3(-11, 0.4, -7)
+mesh = SubResource("BoxMesh_zone_post")
+script = ExtResource("palette_mesh")
+swatch = &"holz_dunkel"
+
+[node name="Post2" type="MeshInstance3D" parent="BuildZoneWaldrand"]
+position = Vector3(11, 0.4, -7)
+mesh = SubResource("BoxMesh_zone_post")
+script = ExtResource("palette_mesh")
+swatch = &"holz_dunkel"
+
+[node name="Post3" type="MeshInstance3D" parent="BuildZoneWaldrand"]
+position = Vector3(-11, 0.4, 7)
+mesh = SubResource("BoxMesh_zone_post")
+script = ExtResource("palette_mesh")
+swatch = &"holz_dunkel"
+
+[node name="Post4" type="MeshInstance3D" parent="BuildZoneWaldrand"]
+position = Vector3(11, 0.4, 7)
+mesh = SubResource("BoxMesh_zone_post")
+script = ExtResource("palette_mesh")
+swatch = &"holz_dunkel"
+
 [node name="BuildZone" type="Node3D" parent="." groups=["snap_to_ground"]]
 position = Vector3(16, 0, 12)
 script = ExtResource("15_build_zone")

@@ -1,0 +1,94 @@
+[gd_resource type="Resource" script_class="BuildingData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/building_data.gd" id="1_building"]
+[ext_resource type="Script" path="res://scripts/data_types/item_amount.gd" id="2_amount"]
+[ext_resource type="Script" path="res://scripts/data_types/build_stage_data.gd" id="3_stage"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/waldhuette.tscn" id="4_scene"]
+[ext_resource type="Resource" path="res://data/items/stein.tres" id="5_stein"]
+[ext_resource type="Resource" path="res://data/items/holz.tres" id="6_holz"]
+[ext_resource type="Resource" path="res://data/items/seil.tres" id="7_seil"]
+[ext_resource type="Resource" path="res://data/items/bretter.tres" id="8_bretter"]
+
+[sub_resource type="Resource" id="Amount_0_0"]
+script = ExtResource("2_amount")
+item = ExtResource("5_stein")
+amount = 6
+
+[sub_resource type="Resource" id="Amount_0_1"]
+script = ExtResource("2_amount")
+item = ExtResource("6_holz")
+amount = 10
+
+[sub_resource type="Resource" id="Stage_0"]
+script = ExtResource("3_stage")
+display_name = "Fundament"
+work_text = "Steine setzen"
+costs = Array[ExtResource("2_amount")]([SubResource("Amount_0_0"), SubResource("Amount_0_1")])
+work_steps = 6
+part_node = "Fundament"
+
+[sub_resource type="Resource" id="Amount_1_0"]
+script = ExtResource("2_amount")
+item = ExtResource("6_holz")
+amount = 30
+
+[sub_resource type="Resource" id="Amount_1_1"]
+script = ExtResource("2_amount")
+item = ExtResource("7_seil")
+amount = 4
+
+[sub_resource type="Resource" id="Stage_1"]
+script = ExtResource("3_stage")
+display_name = "Rahmen"
+work_text = "Balken hämmern"
+costs = Array[ExtResource("2_amount")]([SubResource("Amount_1_0"), SubResource("Amount_1_1")])
+work_steps = 8
+part_node = "Rahmen"
+
+[sub_resource type="Resource" id="Amount_2_0"]
+script = ExtResource("2_amount")
+item = ExtResource("8_bretter")
+amount = 20
+
+[sub_resource type="Resource" id="Amount_2_1"]
+script = ExtResource("2_amount")
+item = ExtResource("6_holz")
+amount = 10
+
+[sub_resource type="Resource" id="Stage_2"]
+script = ExtResource("3_stage")
+display_name = "Wände"
+work_text = "Bretter annageln"
+costs = Array[ExtResource("2_amount")]([SubResource("Amount_2_0"), SubResource("Amount_2_1")])
+work_steps = 8
+part_node = "Waende"
+
+[sub_resource type="Resource" id="Amount_3_0"]
+script = ExtResource("2_amount")
+item = ExtResource("6_holz")
+amount = 10
+
+[sub_resource type="Resource" id="Amount_3_1"]
+script = ExtResource("2_amount")
+item = ExtResource("7_seil")
+amount = 6
+
+[sub_resource type="Resource" id="Stage_3"]
+script = ExtResource("3_stage")
+display_name = "Dach"
+work_text = "Dach decken, Kreuzbund knüpfen"
+costs = Array[ExtResource("2_amount")]([SubResource("Amount_3_0"), SubResource("Amount_3_1")])
+work_steps = 6
+part_node = "Dach"
+
+[resource]
+script = ExtResource("1_building")
+id = "waldhuette"
+display_name = "Waldhütte"
+description = "Eine Hütte am Waldrand – gebaut in 4 Etappen, gern mit Hilfe."
+costs = Array[ExtResource("2_amount")]([])
+scene = ExtResource("4_scene")
+footprint = Vector3(5.4, 4.5, 5.4)
+stages = Array[ExtResource("3_stage")]([SubResource("Stage_0"), SubResource("Stage_1"), SubResource("Stage_2"), SubResource("Stage_3")])
+required_skill = "baukunst"
+required_level = 4

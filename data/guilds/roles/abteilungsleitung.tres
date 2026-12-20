@@ -16,3 +16,4 @@ can_edit_settings = true
 can_lead_camp = true
 can_build = true
 unlimited_withdraw = false
+can_dismantle = true

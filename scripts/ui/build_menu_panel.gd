@@ -29,10 +29,27 @@ func _make_row(building: BuildingData, inventory: Inventory) -> Control:
 	row.add_child(texts)
 	texts.add_child(make_label(building.display_name, 18))
 	texts.add_child(make_label(building.description, 14))
-	texts.add_child(CraftingPanel.make_ingredient_label(building.costs, inventory, self))
+	var allowed: bool = inventory.has_all(building.costs)
+	if building.is_project():
+		var parts: PackedStringArray = []
+		var total: Dictionary = building.total_stage_costs()
+		for item_id: String in total:
+			parts.append(tr("%d %s") % [total[item_id], GameData.get_item(item_id).display_name])
+		texts.add_child(make_label(tr("Baustelle in %d Etappen, gemeinsam: %s") % [building.stages.size(), ", ".join(parts)], 14))
+	else:
+		texts.add_child(CraftingPanel.make_ingredient_label(building.costs, inventory, self))
+	if not building.required_skill.is_empty():
+		var skill: SkillData = GameData.get_skill(building.required_skill)
+		var level: int = Client.get_state().progression.skill_level(building.required_skill)
+		var need := make_label(tr("Braucht %s Stufe %d (du: %d)") % [skill.display_name if skill != null else building.required_skill,
+			building.required_level, level], 14)
+		if level < building.required_level:
+			need.add_theme_color_override("font_color", CraftingPanel.MISSING_COLOR)
+			allowed = false
+		texts.add_child(need)
 	var button := Button.new()
-	button.text = "Bauen"
-	button.disabled = not inventory.has_all(building.costs)
+	button.text = "Baustelle einrichten" if building.is_project() else "Bauen"
+	button.disabled = not allowed
 	button.pressed.connect(building_chosen.emit.bind(building))
 	row.add_child(button)
 	return row
