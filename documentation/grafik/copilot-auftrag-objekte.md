@@ -21,6 +21,7 @@ der Stand des Godot-Projekts (Platzhalter-Szenen, Bausätze, Welt «Tannental»)
 6. [Objektkatalog mit Bildbeschreibungen](#6-objektkatalog-mit-bildbeschreibungen)
 7. [Übergabe an Claude Code (technische Vorgaben)](#7-übergabe-an-claude-code-technische-vorgaben)
 8. [Abnahme](#8-abnahme)
+9. [Dateiliste: jedes Bild mit genauem Dateinamen](#9-dateiliste-jedes-bild-mit-genauem-dateinamen)
 
 ---
 
@@ -64,11 +65,25 @@ oft: vor jedem Abo prüfen.
    Beschreibung aus der Tabelle ersetzen.
 3. **Hochladen:** Stilreferenz + was in der Spalte «Anhang» steht (Abschnitt 4).
 4. **4 Varianten erzeugen**, die beste wählen. Bei Bedarf nachbessern («make the roof steeper», «less saturated»).
-5. **Speichern** unter `documentation/grafik/bilder/<bereich>/<name>_<art>.png`
-   (Beispiel: `documentation/grafik/bilder/vegetation/tree_birch_concept.png`). Name genau wie in der Tabelle.
+5. **Speichern** unter dem **genauen Dateinamen aus der Dateiliste** (Abschnitt 9), z. B.
+   `documentation/grafik/bilder/vegetation/tree_birch_concept.png`.
 6. **Claude Code sagen:** «Bilder für Auftrag 3 liegen bereit, setz ihn um.» (Abschnitt 7)
 
-Dateiendungen: `_concept` (Konzeptblatt), `_style` (Stilblatt), `_texture_<teil>` (Textur), `_icon`, `_sprite`, `_2d`.
+**Namensregel:** `documentation/grafik/bilder/<ordner>/<name>_<art>.png` – nur Kleinbuchstaben, Ziffern und
+Unterstriche, keine Umlaute, keine Leerzeichen. Den Dateinamen **nie** in den Prompt schreiben (sonst malt die
+Bild-KI ihn ins Bild).
+
+| Endung `<art>` | Bedeutung |
+|---|---|
+| `_concept` | Konzeptblatt als Vorlage für ein 3D-Modell (Vorlagen T, M, A, bei Requisiten auch I) |
+| `_faces` | Gesichtsblatt einer Figur |
+| `_scene` | Ansicht eines Ortes im Umfeld (Stimmung) |
+| `_style` | Stilblatt eines Bausatzes (Vorlage S) |
+| `_texture` | Kachelbare Textur (Vorlage X) |
+| `_icon` | Gegenstand oder Symbol für die Oberfläche (Vorlage I) – bei Gegenständen auch Modellvorlage |
+| `_sprite` | Effekt-Bildfolge (Vorlage F) |
+| `_2d` | Sonstige 2D-Grafik (Vorlage Z) |
+| `.jpg` | Nur eigene Fotos (Moodboard, Referenzfotos) |
 
 ### Reihenfolge
 
@@ -221,7 +236,7 @@ square image. No real logos, no real place names, no watermark.
 
 ## 6. Objektkatalog mit Bildbeschreibungen
 
-**Spalten:** **Name** = Dateiname (so speichern) · **Bild** = Vorlage aus Abschnitt 5 · **Mass** = ungefähre
+**Genaue Dateinamen:** Abschnitt 9. **Spalten:** **Name** = Grundname des Objekts · **Bild** = Vorlage aus Abschnitt 5 · **Mass** = ungefähre
 Grösse in Metern (gib sie im Prompt mit, z. B. «about 1.8 m long») · **Beschreibung für Copilot** = ersetzt
 `<BESCHREIBUNG>` · **Anhang** = zusätzlich zur Stilreferenz. ✱ = Platzhalter existiert schon im Spiel.
 
@@ -240,7 +255,7 @@ Zehn Objekte in Zielqualität. Danach entscheidest du, ob der Look stimmt.
 | `kit_holz_planks` | X | – | weathered vertical wooden planks, warm brown | FARBE |
 | `feuerstelle` ✱ | T | 1,6 B | a stone fire ring with charred logs and glowing embers | – |
 | `sitzbank` ✱ | T | 1,8 B | a rustic bench made from a split log on two log stumps | – |
-| `char_base_teen` | M | 1,70 H | a 14-year-old scout in a beige scout shirt with rolled sleeves, red neckerchief, green hiking shorts, hiking boots | – |
+| `char_scout_teen` | M | 1,70 H | a 14-year-old scout in a beige scout shirt with rolled sleeves, red neckerchief, green hiking shorts, hiking boots | – |
 
 ### Auftrag 3 – Vegetation (Ordner `vegetation/`)
 
@@ -296,7 +311,7 @@ nach den Massen der Platzhalter – dafür braucht es keine Einzelbilder.
 
 | Name | Bild | Beschreibung für Copilot | Anhang |
 |---|---|---|---|
-| `kit_holz` | S | (aus Auftrag 1, falls schon gemacht) + door with iron hinges, window frame, railing, ladder, flower box with red geraniums, carved beam ends | FOTO, FARBE |
+| `kit_holz_details` | S | (Ergänzung zu `kit_holz` aus Auftrag 1) door with iron hinges, window frame, railing, ladder, flower box with red geraniums, carved beam ends | FOTO, FARBE |
 | `kit_holz_planks_fresh` | X | fresh light wooden planks | FARBE |
 | `kit_holz_planks_dark` | X | dark old sun-burnt wooden planks, typical old Swiss farmhouse | FARBE |
 | `kit_holz_shingles` | X | wooden roof shingles, grey-brown, overlapping rows | FARBE |
@@ -333,13 +348,18 @@ Unfertige Bauetappen braucht es nicht als Bild – die macht Claude Code aus dem
 
 ### Auftrag 7 – Orte und Landmarken (Ordner `orte/`)
 
-Wichtige Gebäude: zusätzlich **eine Ansicht im Umfeld** (Vorlage Z0 abgewandelt), damit Claude Code die Stimmung
-trifft.
+Wichtige Orte bekommen zusätzlich **eine Ansicht im Umfeld** (Vorlage Z0 abgewandelt, Endung `_scene`),
+damit Claude Code die Stimmung trifft – siehe Dateiliste.
 
 | Name | Bild | Mass | Beschreibung für Copilot | Anhang |
 |---|---|---|---|---|
 | `scout_hut_falkennest` | T | 12 × 8 | the old two-storey wooden scout hut «Falkennest» at the forest edge: big gabled shingle roof, wooden balcony, stone chimney, carved wooden sign; two versions side by side: abandoned and overgrown (moss, broken shutters, brambles at the door) / renovated and lively (flower boxes, pennants, warm light in the windows) | SKIZZE, FOTO |
 | `scout_hut_interior` | T | – | interior of the scout hut: common room with long table and benches, tiled stove, shelf with old logbooks, wall with photos and pennants, stairs to the attic; view from the entrance | – |
+| `scout_hut_falkennest` (_scene) | Z0 | – | the renovated scout hut «Falkennest» in its surroundings: forest edge, fire ring, flagpole, meadow, evening light (kann das Stilbild sein) | – |
+| `lindwil_square` (_scene) | Z0 | – | the village square of a fictional Swiss pre-Alpine village: stone fountain, bakery, inn with garden terrace, wooden houses with geraniums, morning light | FOTO |
+| `alp_sonnenegg` (_scene) | Z0 | – | an alpine farm on a sunny pasture: farmhouse, barn, cows with bells, wooden fence, mountains behind | FOTO |
+| `spiegelsee` (_scene) | Z0 | – | a calm mountain lake with a wooden jetty, small boat rental hut, canoes, bathing meadow, reeds, reflections | – |
+| `gorge` (_scene) | Z0 | – | a deep forest gorge with a waterfall and the ruins of an old rope bridge, mist, light rays | – |
 | `lw_bakery` | T | 8 × 8 | a village bakery in a traditional wooden house, shop window with bread, pretzel-shaped hanging sign | FOTO |
 | `lw_shop` | T | 8 × 8 | a small village grocery with vegetable crates in front | – |
 | `lw_town_hall` | T | 10 × 8 | a village hall with a simple clock (own design) and a notice board | – |
@@ -430,8 +450,8 @@ Proportionen gleich bleiben. Gesichtsblatt für alle benannten NPCs. Daraus mach
 | `char_base_teen_a`, `_b` | a 15-year-old teen in a plain grey t-shirt and shorts, slim body type / sturdier body type (base body for clothing) |
 | `char_base_adult` | an adult around 40 in plain grey t-shirt and trousers (base body) |
 | `char_base_child` | a 9-year-old child in plain grey t-shirt and shorts (base body, height 1.25 m) |
-| `faces_sheet` | six different friendly teen faces, diverse skin tones and features, front view, in a row |
-| `hair_sheet` | ten hairstyles on the same neutral head: short, medium, long, braid, ponytail, curls, undercut, bun, afro, shaved; 2 rows |
+| `char_faces` | six different friendly teen faces, diverse skin tones and features, front view, in a row |
+| `char_hair` | ten hairstyles on the same neutral head: short, medium, long, braid, ponytail, curls, undercut, bun, afro, shaved; 2 rows |
 
 **Kleidung** – je Teil ein Bild «Front and back view of <…>, laid out flat» (Vorlage T, Anhang FOTO wenn vorhanden).
 
@@ -603,3 +623,423 @@ freundlicher» – und bei Bedarf ein neues Konzeptbild anhängen.
 
 **Speicherplatz:** Nur die gewählten Bilder ins Repository legen, nicht alle Varianten. Werden es sehr viele grosse
 Dateien, kann Claude Code später Git LFS einrichten (nach Rückfrage).
+
+---
+
+## 9. Dateiliste: jedes Bild mit genauem Dateinamen
+
+Insgesamt **331 Bilder**. Pfade in der Tabelle beginnen nach `documentation/grafik/bilder/`.
+
+Jede Zeile ist **ein** Bild. Speichere es genau unter diesem Pfad (im Spiel-Branch). Die Spalte
+«Vorlage» verweist auf Abschnitt 5, die Beschreibung für Copilot steht im Objektkatalog (Abschnitt 6)
+unter dem Grundnamen. Dieselbe Liste liegt als Tabelle für Claude Code in
+`documentation/grafik/bilder/dateiliste.csv` (Claude Code prüft damit, welche Bilder noch fehlen).
+
+Animationen (Auftrag 11) brauchen keine Copilot-Bilder: Mixamo- und Rokoko-Dateien unter
+`documentation/grafik/bilder/animationen/<animationsname>.fbx` ablegen (Namen aus Abschnitt 7.3).
+
+### Stil und Moodboard (zuerst)
+
+| Nr. | Datei | Vorlage | Inhalt |
+|---|---|---|---|
+| 1 | `stil/stilbild_style.png` | Z0 | Stilbild Pfadiheim – Stilreferenz für alles |
+| 2 | `stil/moodboard_01_licht.jpg` | Foto | Eigenes Foto: Voralpen-Tal am Nachmittag |
+| 3 | `stil/moodboard_02_holzhaus.jpg` | Foto | Eigenes Foto: altes Holzhaus |
+| 4 | `stil/moodboard_03_wald.jpg` | Foto | Eigenes Foto: Mischwald mit Farn |
+| 5 | `stil/moodboard_04_lager.jpg` | Foto | Eigenes Foto: Pfadilager ohne Personen und Logos |
+
+### Auftrag 1 – Stil-Test
+
+| Nr. | Datei | Vorlage | Inhalt |
+|---|---|---|---|
+| 6 | `stiltest/tree_pine_concept.png` | T | Weisstanne |
+| 7 | `stiltest/tree_birch_concept.png` | T | Birke |
+| 8 | `stiltest/grass_tuft_concept.png` | T | Grasbüschel |
+| 9 | `stiltest/fern_concept.png` | T | Farn |
+| 10 | `stiltest/rock_small_concept.png` | T | Feldstein mit Moos |
+| 11 | `stiltest/kit_holz_style.png` | S | Stilblatt Holzbausatz |
+| 12 | `stiltest/kit_holz_planks_texture.png` | X | Verwitterte Holzbretter |
+| 13 | `stiltest/feuerstelle_concept.png` | T | Feuerstelle |
+| 14 | `stiltest/sitzbank_concept.png` | T | Sitzbank aus Rundholz |
+| 15 | `stiltest/char_scout_teen_concept.png` | M | Pfadi im Pfadihemd (Stil-Test-Figur) |
+| 16 | `stiltest/char_scout_teen_faces.png` | Gesicht | Gesichtsblatt der Stil-Test-Figur |
+
+### Auftrag 3 – Vegetation
+
+| Nr. | Datei | Vorlage | Inhalt |
+|---|---|---|---|
+| 17 | `vegetation/tree_pine_tall_concept.png` | T | Hohe alte Fichte |
+| 18 | `vegetation/tree_leaf_concept.png` | T | Buche |
+| 19 | `vegetation/tree_beech_old_concept.png` | T | Uralte Buche mit Kerbe (Quest) |
+| 20 | `vegetation/tree_maple_concept.png` | T | Bergahorn |
+| 21 | `vegetation/tree_larch_concept.png` | T | Lärche |
+| 22 | `vegetation/tree_dead_concept.png` | T | Abgestorbene Tanne |
+| 23 | `vegetation/log_fallen_concept.png` | T | Umgestürzter Baum |
+| 24 | `vegetation/tree_stump_concept.png` | T | Drei Baumstrünke |
+| 25 | `vegetation/bush_hazel_concept.png` | T | Haselstrauch |
+| 26 | `vegetation/bush_round_concept.png` | T | Runder Busch |
+| 27 | `vegetation/bush_blackberry_concept.png` | T | Brombeeren dicht / zurückgeschnitten |
+| 28 | `vegetation/grass_tuft_dry_concept.png` | T | Trockenes Gras |
+| 29 | `vegetation/flowers_meadow_concept.png` | T | Wiesenblumen |
+| 30 | `vegetation/flowers_alpine_concept.png` | T | Enzian und Alpenrosen |
+| 31 | `vegetation/reeds_concept.png` | T | Schilf |
+| 32 | `vegetation/water_lily_concept.png` | T | Seerosen |
+| 33 | `vegetation/moss_patch_concept.png` | T | Moospolster |
+| 34 | `vegetation/mushroom_cluster_concept.png` | T | Deko-Pilze |
+| 35 | `vegetation/sapling_concept.png` | T | Setzling mit Pfahl |
+| 36 | `vegetation/neophyte_balsam_concept.png` | T | Drüsiges Springkraut |
+| 37 | `vegetation/rock_large_concept.png` | T | Findling |
+| 38 | `vegetation/rock_cliff_kit_style.png` | S | Felswand-Teile |
+| 39 | `vegetation/stream_stones_concept.png` | T | Bach- und Trittsteine |
+| 40 | `vegetation/bark_fir_texture.png` | X | Tannenrinde |
+| 41 | `vegetation/bark_birch_texture.png` | X | Birkenrinde |
+| 42 | `vegetation/bark_beech_texture.png` | X | Buchenrinde |
+| 43 | `vegetation/leaves_cards_2d.png` | Z | Blattbüschel für Laubkarten |
+
+### Auftrag 4 – Sammelstellen
+
+| Nr. | Datei | Vorlage | Inhalt |
+|---|---|---|---|
+| 44 | `sammeln/gather_totholz_concept.png` | T | Totholz voll / abgesammelt |
+| 45 | `sammeln/gather_steinhaufen_concept.png` | T | Steinhaufen voll / abgesammelt |
+| 46 | `sammeln/gather_beerenstrauch_concept.png` | T | Beerenstrauch voll / leer |
+| 47 | `sammeln/gather_brennnesseln_concept.png` | T | Brennnesseln voll / geschnitten |
+| 48 | `sammeln/gather_mushrooms_concept.png` | T | Speisepilze voll / leer |
+| 49 | `sammeln/gather_herbs_concept.png` | T | Kräuter voll / geschnitten |
+
+### Auftrag 5 – Bausätze
+
+| Nr. | Datei | Vorlage | Inhalt |
+|---|---|---|---|
+| 50 | `bausatz/kit_holz_details_style.png` | S | Ergänzung Holzbausatz: Tür, Geländer, Leiter, Blumenkiste |
+| 51 | `bausatz/kit_holz_planks_fresh_texture.png` | X | Helle neue Bretter |
+| 52 | `bausatz/kit_holz_planks_dark_texture.png` | X | Dunkle sonnenverbrannte Bretter |
+| 53 | `bausatz/kit_holz_shingles_texture.png` | X | Holzschindeln |
+| 54 | `bausatz/kit_stein_style.png` | S | Stilblatt Steinbausatz |
+| 55 | `bausatz/kit_stein_rubble_texture.png` | X | Bruchsteinmauer |
+| 56 | `bausatz/kit_pionier_style.png` | S | Stilblatt Pionierbau |
+| 57 | `bausatz/kit_pionier_rope_texture.png` | X | Hanfseil |
+| 58 | `bausatz/kit_pionier_canvas_texture.png` | X | Zeltblache |
+| 59 | `bausatz/kit_zaun_style.png` | S | Stilblatt Weidezaun |
+
+### Auftrag 6 – Baubare Gebäude und Lagerbauten
+
+| Nr. | Datei | Vorlage | Inhalt |
+|---|---|---|---|
+| 60 | `bauten/workbench_concept.png` | T | workbench |
+| 61 | `bauten/sewing_table_concept.png` | T | sewing table |
+| 62 | `bauten/tent_2p_concept.png` | T | tent 2p |
+| 63 | `bauten/tent_group_concept.png` | T | tent group |
+| 64 | `bauten/shelter_concept.png` | T | shelter |
+| 65 | `bauten/forest_hut_concept.png` | T | forest hut |
+| 66 | `bauten/treehouse_concept.png` | T | treehouse |
+| 67 | `bauten/lookout_tower_concept.png` | T | lookout tower |
+| 68 | `bauten/camp_gate_concept.png` | T | camp gate |
+| 69 | `bauten/camp_kitchen_concept.png` | T | camp kitchen |
+| 70 | `bauten/flagpole_concept.png` | T | flagpole |
+| 71 | `bauten/pennant_line_concept.png` | T | pennant line |
+| 72 | `bauten/chest_personal_concept.png` | T | chest personal |
+| 73 | `bauten/storage_rack_concept.png` | T | storage rack |
+| 74 | `bauten/picnic_table_concept.png` | T | picnic table |
+| 75 | `bauten/woodpile_concept.png` | T | woodpile |
+| 76 | `bauten/suspension_bridge_concept.png` | T | suspension bridge |
+
+### Auftrag 7 – Orte und Landmarken
+
+| Nr. | Datei | Vorlage | Inhalt |
+|---|---|---|---|
+| 77 | `orte/scout_hut_falkennest_concept.png` | T | Pfadiheim verwildert / renoviert |
+| 78 | `orte/scout_hut_falkennest_scene.png` | Z0 | Pfadiheim im Umfeld (= Stilbild, falls passend) |
+| 79 | `orte/scout_hut_interior_concept.png` | T | Innenraum Pfadiheim |
+| 80 | `orte/lindwil_square_scene.png` | Z0 | Dorfplatz Lindwil mit Brunnen, Bäckerei, Beiz |
+| 81 | `orte/alp_sonnenegg_scene.png` | Z0 | Alp Sonnenegg mit Hof, Stall, Kühen |
+| 82 | `orte/spiegelsee_scene.png` | Z0 | See mit Steg, Bootsverleih, Badeplatz |
+| 83 | `orte/gorge_scene.png` | Z0 | Schlucht mit zerstörter Hängebrücke |
+| 84 | `orte/lw_bakery_concept.png` | T | lw bakery |
+| 85 | `orte/lw_shop_concept.png` | T | lw shop |
+| 86 | `orte/lw_town_hall_concept.png` | T | lw town hall |
+| 87 | `orte/lw_inn_concept.png` | T | lw inn |
+| 88 | `orte/lw_care_home_concept.png` | T | lw care home |
+| 89 | `orte/lw_house_aunt_concept.png` | T | lw house aunt |
+| 90 | `orte/lw_house_imhof_concept.png` | T | lw house imhof |
+| 91 | `orte/lw_house_a_concept.png` | T | lw house a |
+| 92 | `orte/lw_house_b_concept.png` | T | lw house b |
+| 93 | `orte/lw_house_c_concept.png` | T | lw house c |
+| 94 | `orte/lw_fountain_concept.png` | T | lw fountain |
+| 95 | `orte/lw_market_stall_concept.png` | T | lw market stall |
+| 96 | `orte/lw_hotel_gubler_concept.png` | T | lw hotel gubler |
+| 97 | `orte/station_building_concept.png` | T | station building |
+| 98 | `orte/rail_track_kit_style.png` | S | Gleisteile |
+| 99 | `orte/train_regional_concept.png` | T | train regional |
+| 100 | `orte/hunting_stand_concept.png` | T | hunting stand |
+| 101 | `orte/fox_den_concept.png` | T | fox den |
+| 102 | `orte/cairn_concept.png` | T | cairn |
+| 103 | `orte/trail_sign_concept.png` | T | trail sign |
+| 104 | `orte/wayside_cross_concept.png` | T | wayside cross |
+| 105 | `orte/viewpoint_adlerkanzel_concept.png` | T | viewpoint adlerkanzel |
+| 106 | `orte/footbridge_stream_concept.png` | T | footbridge stream |
+| 107 | `orte/alp_farmhouse_concept.png` | T | alp farmhouse |
+| 108 | `orte/alp_barn_concept.png` | T | alp barn |
+| 109 | `orte/alp_dairy_concept.png` | T | alp dairy |
+| 110 | `orte/alp_farm_shop_concept.png` | T | alp farm shop |
+| 111 | `orte/alp_trough_concept.png` | T | alp trough |
+| 112 | `orte/lake_jetty_concept.png` | T | lake jetty |
+| 113 | `orte/boat_rental_concept.png` | T | boat rental |
+| 114 | `orte/swim_area_concept.png` | T | swim area |
+| 115 | `orte/volleyball_court_concept.png` | T | volleyball court |
+| 116 | `orte/gorge_walls_concept.png` | T | gorge walls |
+| 117 | `orte/bridge_ruins_concept.png` | T | bridge ruins |
+| 118 | `orte/mountains_distant_2d.png` | Z | Bergpanorama Grauhorn, Falkenstock |
+
+### Auftrag 8 – Requisiten
+
+| Nr. | Datei | Vorlage | Inhalt |
+|---|---|---|---|
+| 119 | `requisiten/lantern_concept.png` | I | lantern |
+| 120 | `requisiten/torch_wall_concept.png` | I | torch wall |
+| 121 | `requisiten/mailbox_concept.png` | I | mailbox |
+| 122 | `requisiten/crate_concept.png` | I | crate |
+| 123 | `requisiten/barrel_concept.png` | I | barrel |
+| 124 | `requisiten/bucket_concept.png` | I | bucket |
+| 125 | `requisiten/sack_concept.png` | I | sack |
+| 126 | `requisiten/milk_can_concept.png` | I | milk can |
+| 127 | `requisiten/hay_bale_concept.png` | I | hay bale |
+| 128 | `requisiten/wheelbarrow_concept.png` | I | wheelbarrow |
+| 129 | `requisiten/pitchfork_concept.png` | I | pitchfork |
+| 130 | `requisiten/rake_concept.png` | I | rake |
+| 131 | `requisiten/broom_concept.png` | I | broom |
+| 132 | `requisiten/sawhorse_concept.png` | I | sawhorse |
+| 133 | `requisiten/archery_target_concept.png` | I | archery target |
+| 134 | `requisiten/orienteering_post_concept.png` | I | orienteering post |
+| 135 | `requisiten/football_goal_concept.png` | I | football goal |
+| 136 | `requisiten/treasure_chest_concept.png` | I | treasure chest |
+| 137 | `requisiten/trash_items_concept.png` | I | trash items |
+| 138 | `requisiten/armchair_concept.png` | I | armchair |
+| 139 | `requisiten/paddle_concept.png` | I | paddle |
+| 140 | `requisiten/info_sign_concept.png` | T | info sign |
+| 141 | `requisiten/bulletin_board_concept.png` | T | bulletin board |
+| 142 | `requisiten/cowbell_rack_concept.png` | T | cowbell rack |
+| 143 | `requisiten/sawmill_concept.png` | T | sawmill |
+| 144 | `requisiten/oven_bakery_concept.png` | T | oven bakery |
+| 145 | `requisiten/climbing_wall_concept.png` | T | climbing wall |
+| 146 | `requisiten/trash_bins_concept.png` | T | trash bins |
+| 147 | `requisiten/canoe_concept.png` | T | canoe |
+| 148 | `requisiten/rowboat_concept.png` | T | rowboat |
+
+### Auftrag 9 – Gegenstände (Icon + Modellvorlage)
+
+| Nr. | Datei | Vorlage | Inhalt |
+|---|---|---|---|
+| 149 | `gegenstaende/holz_icon.png` | I | holz |
+| 150 | `gegenstaende/bretter_icon.png` | I | bretter |
+| 151 | `gegenstaende/stein_icon.png` | I | stein |
+| 152 | `gegenstaende/fasern_icon.png` | I | fasern |
+| 153 | `gegenstaende/seil_icon.png` | I | seil |
+| 154 | `gegenstaende/stoff_icon.png` | I | stoff |
+| 155 | `gegenstaende/naegel_icon.png` | I | naegel |
+| 156 | `gegenstaende/farbe_icon.png` | I | farbe |
+| 157 | `gegenstaende/beeren_icon.png` | I | beeren |
+| 158 | `gegenstaende/mehl_icon.png` | I | mehl |
+| 159 | `gegenstaende/milch_icon.png` | I | milch |
+| 160 | `gegenstaende/gemuese_icon.png` | I | gemuese |
+| 161 | `gegenstaende/kraeuter_icon.png` | I | kraeuter |
+| 162 | `gegenstaende/pilze_icon.png` | I | pilze |
+| 163 | `gegenstaende/kekse_icon.png` | I | kekse |
+| 164 | `gegenstaende/zopf_icon.png` | I | zopf |
+| 165 | `gegenstaende/fish_trout_icon.png` | I | fish trout |
+| 166 | `gegenstaende/fish_perch_icon.png` | I | fish perch |
+| 167 | `gegenstaende/fish_pike_icon.png` | I | fish pike |
+| 168 | `gegenstaende/fish_whitefish_icon.png` | I | fish whitefish |
+| 169 | `gegenstaende/fish_char_icon.png` | I | fish char |
+| 170 | `gegenstaende/wanderstock_icon.png` | I | wanderstock |
+| 171 | `gegenstaende/zeltpflock_icon.png` | I | zeltpflock |
+| 172 | `gegenstaende/hebel_ast_icon.png` | I | hebel ast |
+| 173 | `gegenstaende/gartenschere_icon.png` | I | gartenschere |
+| 174 | `gegenstaende/hammer_icon.png` | I | hammer |
+| 175 | `gegenstaende/saege_icon.png` | I | saege |
+| 176 | `gegenstaende/kompass_icon.png` | I | kompass |
+| 177 | `gegenstaende/karte_icon.png` | I | karte |
+| 178 | `gegenstaende/lagerbuch_icon.png` | I | lagerbuch |
+| 179 | `gegenstaende/taschenlampe_icon.png` | I | taschenlampe |
+| 180 | `gegenstaende/taschenmesser_icon.png` | I | taschenmesser |
+| 181 | `gegenstaende/angelrute_icon.png` | I | angelrute |
+| 182 | `gegenstaende/bogen_icon.png` | I | bogen |
+| 183 | `gegenstaende/pfeil_icon.png` | I | pfeil |
+| 184 | `gegenstaende/kamera_icon.png` | I | kamera |
+| 185 | `gegenstaende/kochtopf_icon.png` | I | kochtopf |
+| 186 | `gegenstaende/kochloeffel_icon.png` | I | kochloeffel |
+| 187 | `gegenstaende/trinkflasche_icon.png` | I | trinkflasche |
+| 188 | `gegenstaende/schlafsack_icon.png` | I | schlafsack |
+| 189 | `gegenstaende/fackel_icon.png` | I | fackel |
+| 190 | `gegenstaende/laterne_hand_icon.png` | I | laterne hand |
+| 191 | `gegenstaende/gitarre_icon.png` | I | gitarre |
+| 192 | `gegenstaende/mundharmonika_icon.png` | I | mundharmonika |
+| 193 | `gegenstaende/halstuch_icon.png` | I | halstuch |
+| 194 | `gegenstaende/wimpel_icon.png` | I | wimpel |
+| 195 | `gegenstaende/postkarte_icon.png` | I | postkarte |
+| 196 | `gegenstaende/dankeskarte_icon.png` | I | dankeskarte |
+| 197 | `gegenstaende/abzeichen_icon.png` | I | abzeichen |
+
+### Auftrag 10 – Figuren: Körper, Gesichter, Frisuren
+
+| Nr. | Datei | Vorlage | Inhalt |
+|---|---|---|---|
+| 198 | `figuren/char_base_teen_a_concept.png` | M | Teen-Körper schmal |
+| 199 | `figuren/char_base_teen_b_concept.png` | M | Teen-Körper kräftiger |
+| 200 | `figuren/char_base_adult_concept.png` | M | Erwachsenen-Körper |
+| 201 | `figuren/char_base_child_concept.png` | M | Kinder-Körper 1,25 m |
+| 202 | `figuren/char_faces_concept.png` | Gesicht | Sechs Teen-Gesichter |
+| 203 | `figuren/char_hair_concept.png` | T | Zehn Frisuren |
+
+### Auftrag 10 – Figuren: Kleidung
+
+| Nr. | Datei | Vorlage | Inhalt |
+|---|---|---|---|
+| 204 | `figuren/kleidung/pfadihemd_kurz_concept.png` | T | pfadihemd kurz |
+| 205 | `figuren/kleidung/pfadihemd_lang_concept.png` | T | pfadihemd lang |
+| 206 | `figuren/kleidung/tshirt_concept.png` | T | tshirt |
+| 207 | `figuren/kleidung/tshirt_lager_concept.png` | T | tshirt lager |
+| 208 | `figuren/kleidung/pulli_strick_concept.png` | T | pulli strick |
+| 209 | `figuren/kleidung/faserpelz_concept.png` | T | faserpelz |
+| 210 | `figuren/kleidung/regenjacke_concept.png` | T | regenjacke |
+| 211 | `figuren/kleidung/windjacke_concept.png` | T | windjacke |
+| 212 | `figuren/kleidung/baeckerschuerze_concept.png` | T | baeckerschuerze |
+| 213 | `figuren/kleidung/gilet_concept.png` | T | gilet |
+| 214 | `figuren/kleidung/wanderhose_lang_concept.png` | T | wanderhose lang |
+| 215 | `figuren/kleidung/wanderhose_kurz_concept.png` | T | wanderhose kurz |
+| 216 | `figuren/kleidung/jeans_concept.png` | T | jeans |
+| 217 | `figuren/kleidung/trainerhose_concept.png` | T | trainerhose |
+| 218 | `figuren/kleidung/wanderrock_concept.png` | T | wanderrock |
+| 219 | `figuren/kleidung/latzhose_concept.png` | T | latzhose |
+| 220 | `figuren/kleidung/wanderschuhe_concept.png` | T | wanderschuhe |
+| 221 | `figuren/kleidung/turnschuhe_concept.png` | T | turnschuhe |
+| 222 | `figuren/kleidung/gummistiefel_concept.png` | T | gummistiefel |
+| 223 | `figuren/kleidung/sandalen_concept.png` | T | sandalen |
+| 224 | `figuren/kleidung/cap_concept.png` | T | cap |
+| 225 | `figuren/kleidung/sonnenhut_concept.png` | T | sonnenhut |
+| 226 | `figuren/kleidung/wollmuetze_concept.png` | T | wollmuetze |
+| 227 | `figuren/kleidung/stirnband_concept.png` | T | stirnband |
+| 228 | `figuren/kleidung/pfadihut_breit_concept.png` | T | pfadihut breit |
+| 229 | `figuren/kleidung/regenhut_concept.png` | T | regenhut |
+| 230 | `figuren/kleidung/rucksack_klein_concept.png` | T | rucksack klein |
+| 231 | `figuren/kleidung/rucksack_mittel_concept.png` | T | rucksack mittel |
+| 232 | `figuren/kleidung/rucksack_gross_concept.png` | T | rucksack gross |
+| 233 | `figuren/kleidung/krawatte_concept.png` | T | krawatte |
+| 234 | `figuren/kleidung/brille_concept.png` | T | brille |
+| 235 | `figuren/kleidung/sonnenbrille_concept.png` | T | sonnenbrille |
+| 236 | `figuren/kleidung/uhr_concept.png` | T | uhr |
+| 237 | `figuren/kleidung/armband_geflochten_concept.png` | T | armband geflochten |
+| 238 | `figuren/kleidung/fernglas_concept.png` | T | fernglas |
+
+### Auftrag 10 – Figuren: NPCs
+
+| Nr. | Datei | Vorlage | Inhalt |
+|---|---|---|---|
+| 239 | `figuren/npc/npc_eule_concept.png` | M | Eule |
+| 240 | `figuren/npc/npc_eule_faces.png` | Gesicht | Gesichtsblatt Eule |
+| 241 | `figuren/npc/npc_great_aunt_concept.png` | M | Great Aunt |
+| 242 | `figuren/npc/npc_great_aunt_faces.png` | Gesicht | Gesichtsblatt Great Aunt |
+| 243 | `figuren/npc/npc_imhof_concept.png` | M | Imhof |
+| 244 | `figuren/npc/npc_imhof_faces.png` | Gesicht | Gesichtsblatt Imhof |
+| 245 | `figuren/npc/npc_gisler_concept.png` | M | Gisler |
+| 246 | `figuren/npc/npc_gisler_faces.png` | Gesicht | Gesichtsblatt Gisler |
+| 247 | `figuren/npc/npc_rueegg_concept.png` | M | Rueegg |
+| 248 | `figuren/npc/npc_rueegg_faces.png` | Gesicht | Gesichtsblatt Rueegg |
+| 249 | `figuren/npc/npc_zbinden_father_concept.png` | M | Zbinden Father |
+| 250 | `figuren/npc/npc_zbinden_father_faces.png` | Gesicht | Gesichtsblatt Zbinden Father |
+| 251 | `figuren/npc/npc_zbinden_mother_concept.png` | M | Zbinden Mother |
+| 252 | `figuren/npc/npc_zbinden_mother_faces.png` | Gesicht | Gesichtsblatt Zbinden Mother |
+| 253 | `figuren/npc/npc_zbinden_kid_concept.png` | M | Zbinden Kid |
+| 254 | `figuren/npc/npc_zbinden_kid_faces.png` | Gesicht | Gesichtsblatt Zbinden Kid |
+| 255 | `figuren/npc/npc_gubler_concept.png` | M | Gubler |
+| 256 | `figuren/npc/npc_gubler_faces.png` | Gesicht | Gesichtsblatt Gubler |
+| 257 | `figuren/npc/npc_luca_concept.png` | M | Luca |
+| 258 | `figuren/npc/npc_luca_faces.png` | Gesicht | Gesichtsblatt Luca |
+| 259 | `figuren/npc/npc_ayla_concept.png` | M | Ayla |
+| 260 | `figuren/npc/npc_ayla_faces.png` | Gesicht | Gesichtsblatt Ayla |
+| 261 | `figuren/npc/npc_shopkeeper_concept.png` | M | npc shopkeeper |
+| 262 | `figuren/npc/npc_station_master_concept.png` | M | npc station master |
+| 263 | `figuren/npc/npc_innkeeper_concept.png` | M | npc innkeeper |
+| 264 | `figuren/npc/npc_boat_renter_concept.png` | M | npc boat renter |
+| 265 | `figuren/npc/npc_carer_concept.png` | M | npc carer |
+| 266 | `figuren/npc/npc_wolf_kids_concept.png` | M | Sechs Wolfskinder in einer Reihe |
+| 267 | `figuren/npc/npc_beaver_kids_concept.png` | M | Vier Biberkinder in einer Reihe |
+
+### Auftrag 12 – Tiere
+
+| Nr. | Datei | Vorlage | Inhalt |
+|---|---|---|---|
+| 268 | `tiere/animal_cow_concept.png` | A | animal cow |
+| 269 | `tiere/animal_goat_concept.png` | A | animal goat |
+| 270 | `tiere/animal_sheep_concept.png` | A | animal sheep |
+| 271 | `tiere/animal_chicken_concept.png` | A | animal chicken |
+| 272 | `tiere/animal_deer_concept.png` | A | animal deer |
+| 273 | `tiere/animal_fox_concept.png` | A | animal fox |
+| 274 | `tiere/animal_dog_blaess_concept.png` | A | animal dog blaess |
+| 275 | `tiere/animal_duck_concept.png` | A | animal duck |
+| 276 | `tiere/animal_hedgehog_concept.png` | A | animal hedgehog |
+| 277 | `tiere/animal_squirrel_concept.png` | A | animal squirrel |
+| 278 | `tiere/animal_marmot_concept.png` | A | animal marmot |
+| 279 | `tiere/animal_bird_small_concept.png` | A | animal bird small |
+| 280 | `tiere/animal_eagle_concept.png` | A | animal eagle |
+
+### Auftrag 13 – Effekte
+
+| Nr. | Datei | Vorlage | Inhalt |
+|---|---|---|---|
+| 281 | `effekte/fire_sprite.png` | F | fire |
+| 282 | `effekte/smoke_sprite.png` | F | smoke |
+| 283 | `effekte/spark_sprite.png` | F | spark |
+| 284 | `effekte/dust_sprite.png` | F | dust |
+| 285 | `effekte/splash_sprite.png` | F | splash |
+| 286 | `effekte/leaf_sprite.png` | F | leaf |
+| 287 | `effekte/rain_sprite.png` | F | rain |
+| 288 | `effekte/cloud_sprite.png` | F | cloud |
+| 289 | `effekte/tracks_2d.png` | Z | Fuss- und Tierspuren |
+
+### Auftrag 14 – 2D-Grafik und Symbole
+
+| Nr. | Datei | Vorlage | Inhalt |
+|---|---|---|---|
+| 290 | `2d/skill_nature_icon.png` | I | Fähigkeit Naturkenntnisse |
+| 291 | `2d/skill_orientation_icon.png` | I | Fähigkeit Orientierung |
+| 292 | `2d/skill_craft_icon.png` | I | Fähigkeit Handwerk |
+| 293 | `2d/skill_creativity_icon.png` | I | Fähigkeit Kreativität |
+| 294 | `2d/skill_teamwork_icon.png` | I | Fähigkeit Teamfähigkeit |
+| 295 | `2d/skill_cooking_icon.png` | I | Fähigkeit Kochen |
+| 296 | `2d/skill_first_aid_icon.png` | I | Fähigkeit Erste Hilfe |
+| 297 | `2d/skill_survival_icon.png` | I | Fähigkeit Überleben in der Natur |
+| 298 | `2d/skill_organization_icon.png` | I | Fähigkeit Organisation |
+| 299 | `2d/skill_building_icon.png` | I | Fähigkeit Baukunst |
+| 300 | `2d/badges_01_2d.png` | Z | Abzeichen-Raster 1 (16 Stück) |
+| 301 | `2d/badges_02_2d.png` | Z | Abzeichen-Raster 2 (16 Stück) |
+| 302 | `2d/badges_03_2d.png` | Z | Abzeichen-Raster 3 (16 Stück) |
+| 303 | `2d/badges_04_2d.png` | Z | Abzeichen-Raster 4 (16 Stück) |
+| 304 | `2d/coin_batzen_icon.png` | I | Batzen-Münze |
+| 305 | `2d/energy_icon.png` | I | Energie |
+| 306 | `2d/weather_sun_icon.png` | I | Wetter Sonne |
+| 307 | `2d/weather_cloudy_icon.png` | I | Wetter bewölkt |
+| 308 | `2d/weather_rain_icon.png` | I | Wetter Regen |
+| 309 | `2d/weather_thunderstorm_icon.png` | I | Wetter Gewitter |
+| 310 | `2d/weather_fog_icon.png` | I | Wetter Nebel |
+| 311 | `2d/daytime_morning_icon.png` | I | Tageszeit Morgen |
+| 312 | `2d/daytime_noon_icon.png` | I | Tageszeit Mittag |
+| 313 | `2d/daytime_evening_icon.png` | I | Tageszeit Abend |
+| 314 | `2d/daytime_night_icon.png` | I | Tageszeit Nacht |
+| 315 | `2d/map_markers_2d.png` | Z | Kartenmarkierungen Form + Farbe |
+| 316 | `2d/emote_wave_icon.png` | I | Emote Winken |
+| 317 | `2d/emote_thumbs_up_icon.png` | I | Emote Daumen hoch |
+| 318 | `2d/emote_clap_icon.png` | I | Emote Klatschen |
+| 319 | `2d/emote_scout_salute_icon.png` | I | Emote Pfadigruss |
+| 320 | `2d/emote_dance_icon.png` | I | Emote Tanzen |
+| 321 | `2d/emote_shrug_icon.png` | I | Emote Schulterzucken |
+| 322 | `2d/valley_map_2d.png` | Z | Handgezeichnete Talkarte |
+| 323 | `2d/logbook_page_01_2d.png` | Z | Lagerbuch-Seite 1 |
+| 324 | `2d/logbook_page_02_2d.png` | Z | Lagerbuch-Seite 2 |
+| 325 | `2d/logbook_page_03_2d.png` | Z | Lagerbuch-Seite 3 |
+| 326 | `2d/pennant_patterns_2d.png` | Z | 12 Wimpelmuster als Graustufen-Maske |
+| 327 | `2d/sign_falkennest_2d.png` | Z | Holzschild «Falkennest» |
+| 328 | `2d/sign_baeckerei_2d.png` | Z | Holzschild «Bäckerei» |
+| 329 | `2d/sign_laden_2d.png` | Z | Holzschild «Laden» |
+| 330 | `2d/sign_zur_linde_2d.png` | Z | Holzschild «Zur Linde» |
+| 331 | `2d/sign_bahnhof_lindwil_2d.png` | Z | Holzschild «Bahnhof Lindwil» |
