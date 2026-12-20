@@ -1,7 +1,8 @@
 # Hauptgeschichte: Kapitel 1–3, Story-Instanz und Pfadiname
 
 Stand: Block C. Ablauf für Spielende (was, wo, in welcher Reihenfolge) und Stand der Storyline:
-[Storyline – Ablauf](storyline-ablauf.md). Konzept: `documentation/konzept/02-welt-und-geschichte.md` (3.4) und `05-quests.md` (6.2).
+[Storyline – Ablauf](storyline-ablauf.md). Nach dem letzten Kapitel erzählt der Geschichtenweber endlos weiter:
+[Endlose Geschichte](endlose-geschichte.md). Konzept: `documentation/konzept/02-welt-und-geschichte.md` (3.4) und `05-quests.md` (6.2).
 
 ## 1. Aufbau
 

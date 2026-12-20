@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="StoryPlotData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/story_plot_data.gd" id="1_plot"]
+[ext_resource type="Script" path="res://scripts/data_types/story_plot_step.gd" id="2_step"]
+[ext_resource type="Script" path="res://scripts/data_types/item_data.gd" id="9_item_data"]
+[ext_resource type="Resource" path="res://data/items/holz.tres" id="3_holz"]
+[ext_resource type="Resource" path="res://data/items/stein.tres" id="4_stein"]
+
+[sub_resource type="Resource" id="Step_0"]
+script = ExtResource("2_step")
+kind = "go_to_site"
+description_patterns = Array[String](["Geh {zum_ort}, {richtung}"])
+
+[sub_resource type="Resource" id="Step_1"]
+script = ExtResource("2_step")
+kind = "interact_site"
+description_patterns = Array[String](["Schau dir den Schaden an"])
+
+[sub_resource type="Resource" id="Step_2"]
+script = ExtResource("2_step")
+kind = "collect"
+description_patterns = Array[String](["Sammle {menge} {gegenstand} für die Reparatur"])
+items = Array[ExtResource("9_item_data")]([ExtResource("3_holz"), ExtResource("4_stein")])
+amount_min = 3
+amount_max = 5
+
+[sub_resource type="Resource" id="Step_3"]
+script = ExtResource("2_step")
+kind = "interact_site"
+description_patterns = Array[String](["Flick den Schaden"])
+
+[resource]
+script = ExtResource("1_plot")
+id = "reparatur"
+roles = Array[String](["middle", "finale"])
+title_patterns = Array[String](["Etwas ist kaputt", "Pfadis packen an"])
+offer_patterns = Array[String](["{Beim_ort}, {richtung}, ist etwas kaputtgegangen. Ohne Reparatur kommt man nicht weiter."])
+completion_patterns = Array[String](["Geflickt! Und beim Arbeiten ist dir etwas aufgefallen, das mit {fund_dativ} zu tun hat."])
+steps = Array[ExtResource("2_step")]([SubResource("Step_0"), SubResource("Step_1"), SubResource("Step_2"), SubResource("Step_3")])
+site_kinds = Array[String](["ruine", "biwak", "quelle", "wegkreuz"])
+reward_skills = Array[String]([])

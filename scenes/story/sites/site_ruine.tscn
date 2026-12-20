@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_stein/kit_stein_wall_2m.tscn" id="1_wall"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_stein/kit_stein_plinth_2m.tscn" id="2_plinth"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/rock_small.tscn" id="3_rock"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/fern.tscn" id="4_fern"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_crate.tscn" id="5_crate"]
+
+[node name="SiteRuine" type="Node3D"]
+editor_description = "Ort der endlosen Geschichte (E-039). Kinder «Task» (Arbeitsstelle) und «WandererSpot» nicht umbenennen."
+
+[node name="WallBack" parent="." instance=ExtResource("1_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.6)
+
+[node name="WallSide" parent="." instance=ExtResource("1_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1.8, 0, -0.4)
+
+[node name="WallBroken" parent="." instance=ExtResource("2_plinth")]
+transform = Transform3D(0.9397, 0, 0.342, 0, 1, 0, -0.342, 0, 0.9397, 1.6, 0, -1.2)
+
+[node name="RockA" parent="." instance=ExtResource("3_rock")]
+transform = Transform3D(0.6928, 0, -0.4, 0, 0.8, 0, 0.4, 0, 0.6928, 2.4, 0, 0.6)
+
+[node name="RockB" parent="." instance=ExtResource("3_rock")]
+transform = Transform3D(0.1042, 0, -0.5909, 0, 0.6, 0, 0.5909, 0, 0.1042, -0.6, 0, -2.6)
+
+[node name="Fern" parent="." instance=ExtResource("4_fern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, -1)
+
+[node name="Task" parent="." instance=ExtResource("5_crate")]
+transform = Transform3D(0.9848, 0, -0.1736, 0, 1, 0, 0.1736, 0, 0.9848, 0.3, 0, -0.8)
+
+[node name="WandererSpot" type="Marker3D" parent="."]
+transform = Transform3D(-0.9397, 0, -0.342, 0, 1, 0, 0.342, 0, -0.9397, -1, 0, 1.8)

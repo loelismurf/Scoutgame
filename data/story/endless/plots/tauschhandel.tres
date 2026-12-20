@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="StoryPlotData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/story_plot_data.gd" id="1_plot"]
+[ext_resource type="Script" path="res://scripts/data_types/story_plot_step.gd" id="2_step"]
+[ext_resource type="Script" path="res://scripts/data_types/item_data.gd" id="9_item_data"]
+[ext_resource type="Resource" path="res://data/items/beeren.tres" id="3_beeren"]
+[ext_resource type="Resource" path="res://data/items/fasern.tres" id="4_fasern"]
+[ext_resource type="Resource" path="res://data/items/holz.tres" id="5_holz"]
+[ext_resource type="Resource" path="res://data/items/stein.tres" id="6_stein"]
+
+[sub_resource type="Resource" id="Step_0"]
+script = ExtResource("2_step")
+kind = "go_to_site"
+description_patterns = Array[String](["Triff {wanderer} {beim_ort}, {richtung}"])
+
+[sub_resource type="Resource" id="Step_1"]
+script = ExtResource("2_step")
+kind = "talk_wanderer"
+description_patterns = Array[String](["Hör dir an, was {wanderer} braucht"])
+
+[sub_resource type="Resource" id="Step_2"]
+script = ExtResource("2_step")
+kind = "bring_wanderer"
+description_patterns = Array[String](["Sammle {menge} {gegenstand} für {wanderer}"])
+items = Array[ExtResource("9_item_data")]([ExtResource("5_holz"), ExtResource("6_stein"), ExtResource("4_fasern"), ExtResource("3_beeren")])
+amount_min = 2
+amount_max = 5
+
+[resource]
+script = ExtResource("1_plot")
+id = "tauschhandel"
+roles = Array[String](["middle"])
+title_patterns = Array[String](["Ein Tausch unter Wandernden", "Hilfe gegen Hilfe"])
+offer_patterns = Array[String](["{wanderer} wartet {beim_ort}, {richtung}, und weiss etwas über {fund}. Aber zuerst braucht {wanderer} deine Hilfe."])
+completion_patterns = Array[String](["«Abgemacht ist abgemacht», sagt {wanderer} und verrät dir, was er oder sie weiss."])
+steps = Array[ExtResource("2_step")]([SubResource("Step_0"), SubResource("Step_1"), SubResource("Step_2")])
+site_kinds = Array[String]([])
+reward_skills = Array[String]([])

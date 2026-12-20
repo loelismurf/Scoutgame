@@ -128,6 +128,15 @@ Geschichten, gibt Hinweise und vergibt in einer kleinen Zeremonie den **Pfadinam
 
 Kapitel 1–3 entstehen im Vertical Slice, Kapitel 4–5 in der Alpha (= MVP), Kapitel 6–7 im Ausbau.
 
+### Die Geschichte endet nie
+
+Nach dem letzten geschriebenen Kapitel geht die Geschichte weiter (E-039): Ein *Geschichtenweber* setzt aus
+Bausteinen immer neue Geschichten in drei Episoden zusammen – Thema, Fundstück, Figur aus dem Dorf, wandernde
+Figur und neue Orte im Tal. Schon ab Kapitel 1 liegen ausserdem immer einige unentdeckte Orte in der Welt, die
+man beim Herumstreifen findet und die eigene Aufgaben haben. Nicht alles ist Zufall, aber es fühlt sich so an:
+Die Bausteine sind von Hand geschrieben, nur ihre Kombination ist neu. Details:
+[Endlose Geschichte](../gameplay/endlose-geschichte.md).
+
 ### Nebenfiguren (Auswahl)
 
 | Figur | Rolle | Charakter |

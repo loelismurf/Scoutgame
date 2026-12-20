@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="StoryWeaverConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/story_weaver_config.gd" id="1_config"]
+[ext_resource type="Resource" path="res://data/world/tannental.tres" id="2_world"]
+[ext_resource type="Script" path="res://scripts/data_types/item_data.gd" id="9_item_data"]
+[ext_resource type="Resource" path="res://data/items/kekse.tres" id="3_kekse"]
+[ext_resource type="Resource" path="res://data/items/zopf.tres" id="4_zopf"]
+[ext_resource type="Resource" path="res://data/items/wanderstock.tres" id="5_wanderstock"]
+[ext_resource type="Resource" path="res://data/items/fackel.tres" id="6_fackel"]
+
+[resource]
+script = ExtResource("1_config")
+discoveries_unlock_quest = "main_1_5"
+discovery_count = 3
+episodes_per_story = 3
+givers = Array[String](["npc_vreni", "npc_rueegg", "npc_imhof", "npc_gisler", "npc_eule"])
+wanderer_names = Array[String](["Wanderin Ursina", "Hirt Mattia", "Kartografin Flurina", "Pilzkenner Beat", "Malerin Seraina", "Rover Gian", "Bergführerin Leonie", "Imker Reto", "Fotografin Nadja", "Botanikerin Corina", "Alt-Pfadi «Dachs»", "Sternengucker Luzi"])
+wanderer_greetings = Array[String](["Grüezi! Schön, dass hier draussen jemand vorbeikommt.", "Ah, eine Pfadi! Allzeit bereit, nicht wahr?", "Hier ist es so still – man hört sogar die Ameisen.", "Ich mache nur kurz Rast. Der Weg ist weiter, als er auf der Karte aussieht.", "Schau dich ruhig um. Ich verrate dir auch, was ich gesehen habe."])
+wanderer_swatches = Array[StringName]([&"stoff_braun", &"stoff_orange", &"stoff_grau", &"stoff_blau", &"stoff_gelb", &"hemd_beige"])
+place_names = Array[String](["Krähenfels", "Moosbühl", "Hirschboden", "Tannenbühl", "Lärchenstutz", "Dachsgraben", "Erlenried", "Birkenmoos", "Wolfsboden", "Steinriegel", "Föhrenrank", "Rabenstein", "Fuchsloch", "Heidenbühl", "Sonnenrain", "Eichenkopf"])
+reference_phrase = "vom Pfadiheim"
+reference_point = Vector2(0, -20)
+world = ExtResource("2_world")
+finale_items = Array[ExtResource("9_item_data")]([ExtResource("3_kekse"), ExtResource("4_zopf"), ExtResource("5_wanderstock"), ExtResource("6_fackel")])

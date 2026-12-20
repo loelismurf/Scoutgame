@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryThemeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/story_theme_data.gd" id="1_theme"]
+
+[resource]
+script = ExtResource("1_theme")
+id = "alter_wimpel"
+title_patterns = Array[String](["Der verschwundene Wimpel", "Die Spur des alten Wimpels"])
+keepsakes = Array[String](["die zerrissene Wimpelecke mit einem Falken darauf", "die Wimpelschnur mit drei Knoten"])
+intro_patterns = Array[String](["{giver} winkt dich zu sich: «Schau, was ich gefunden habe – {fund}. Das gehörte bestimmt zum Wimpel des alten Falkennests. Der Rest muss noch irgendwo im Tal sein.»", "{giver} hält dir {fund} hin: «Die Eule sagt, der Wimpel sei damals in einer Sturmnacht verschwunden. Vielleicht findest du heraus, wohin.»"])
+teaser_patterns = Array[String](["Die Spur ist noch warm. {wanderer} scheint mehr zu wissen, als er oder sie zugibt …", "Ein Stück fehlt noch. Irgendwo im Tal wartet der nächste Hinweis."])
+finale_patterns = Array[String](["Der alte Wimpel ist wieder vollständig – geflickt, gewaschen und bereit fürs nächste Lager. {giver} hat feuchte Augen: «Das Falkennest lebt.»", "Zusammen mit {fund_dativ} ergibt alles einen Sinn: Der Wimpel wurde nie gestohlen, sondern versteckt – damit er eines Tages wiedergefunden wird. Von dir."])
+reward_skills = Array[String](["orientierung", "team"])

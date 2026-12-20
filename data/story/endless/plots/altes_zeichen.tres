@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="StoryPlotData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/story_plot_data.gd" id="1_plot"]
+[ext_resource type="Script" path="res://scripts/data_types/story_plot_step.gd" id="2_step"]
+[ext_resource type="Script" path="res://scripts/data_types/item_data.gd" id="9_item_data"]
+[ext_resource type="Resource" path="res://data/items/fasern.tres" id="3_fasern"]
+[ext_resource type="Resource" path="res://data/items/stein.tres" id="4_stein"]
+
+[sub_resource type="Resource" id="Step_0"]
+script = ExtResource("2_step")
+kind = "interact_site"
+description_patterns = Array[String](["Untersuche das Zeichen"])
+
+[sub_resource type="Resource" id="Step_1"]
+script = ExtResource("2_step")
+kind = "collect"
+description_patterns = Array[String](["Sammle {menge} {gegenstand}, um das Zeichen zu erneuern"])
+items = Array[ExtResource("9_item_data")]([ExtResource("4_stein"), ExtResource("3_fasern")])
+amount_min = 2
+amount_max = 3
+
+[sub_resource type="Resource" id="Step_2"]
+script = ExtResource("2_step")
+kind = "interact_site"
+description_patterns = Array[String](["Erneuere das Zeichen"])
+
+[resource]
+script = ExtResource("1_plot")
+id = "altes_zeichen"
+roles = Array[String](["discovery"])
+title_patterns = Array[String](["Ein altes Zeichen", "Wer war zuerst hier?"])
+offer_patterns = Array[String](["{Ort} trägt ein Pfadi-Zeichen, das schon fast verblasst ist. Wer hat es wohl hinterlassen?"])
+completion_patterns = Array[String](["Das Zeichen bedeutet «Gutes Wasser in der Nähe». Gut zu wissen!"])
+steps = Array[ExtResource("2_step")]([SubResource("Step_0"), SubResource("Step_1"), SubResource("Step_2")])
+site_kinds = Array[String](["steinmannli", "wegkreuz"])
+reward_skills = Array[String](["orientierung", "kreativitaet"])

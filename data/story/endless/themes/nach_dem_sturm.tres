@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryThemeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/story_theme_data.gd" id="1_theme"]
+
+[resource]
+script = ExtResource("1_theme")
+id = "nach_dem_sturm"
+title_patterns = Array[String](["Nach dem Sturm", "Die lange Gewitternacht"])
+keepsakes = Array[String](["die abgerissene Zeltplane", "die verbogene Sturmlaterne"])
+intro_patterns = Array[String](["Der Sturm letzte Nacht hat einiges durcheinandergewirbelt. {giver} hält {fund} hoch: «Das ist bis ins Dorf geflogen! Irgendwo draussen braucht jemand Hilfe.»", "{giver} sieht besorgt aus: «Nach dem Gewitter hat man {fund} am Wegrand gefunden. Hoffentlich ist niemandem etwas passiert.»"])
+teaser_patterns = Array[String](["Der Sturm hat noch mehr Spuren hinterlassen. Weiter hinten im Tal sieht es nicht besser aus.", "Es ist nicht der letzte Schaden. Aber zusammen schafft man das."])
+finale_patterns = Array[String](["Alles ist wieder an seinem Platz. {wanderer} bedankt sich und verspricht, beim nächsten Gewitter rechtzeitig Schutz zu suchen.", "Das Tal hat sich vom Sturm erholt – auch dank dir. {giver} meint: «So funktioniert ein Dorf: Man hilft einander.»"])
+reward_skills = Array[String](["ueberleben", "handwerk"])

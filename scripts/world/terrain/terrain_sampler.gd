@@ -100,6 +100,16 @@ func is_forest(x: float, z: float) -> bool:
 		and edge_noise(x, z) > _forest.noise_threshold
 
 
+## Wächst hier kein Baum (keine Streu-Schicht mit Stamm)? Für neue Orte der endlosen Geschichte.
+func is_tree_free(x: float, z: float) -> bool:
+	for layer: ScatterLayer in data.scatter_layers:
+		if layer.collision_radius <= 0.0 or not layer.area.has_point(Vector2(x, z)):
+			continue
+		if layer.noise_threshold <= -1.0 or edge_noise(x, z) > layer.noise_threshold:
+			return false
+	return true
+
+
 ## Anteile der Bodenschichten (WorldData.ground_layers) an einem Punkt mit Höhe und Neigung.
 ## Die Werte zusammen ergeben 1. Wie ein Maler: Zuerst ist alles Gras, dann wird Schicht um Schicht
 ## darübergemalt – Waldboden, trockenes Gras, Fels, Schnee, Ufer. Spätere Schichten decken frühere zu.

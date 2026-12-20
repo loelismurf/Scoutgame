@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="StorySiteData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/story_site_data.gd" id="1_site"]
+[ext_resource type="PackedScene" path="res://scenes/story/sites/site_wegkreuz.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_site")
+id = "wegkreuz"
+label_patterns = Array[String](["die Weggabelung am {flur}", "das alte Wegkreuz beim {flur}"])
+scene = ExtResource("2_scene")
+prompt_text = "Wegweiser prüfen"

@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="StoryPlotData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/story_plot_data.gd" id="1_plot"]
+[ext_resource type="Script" path="res://scripts/data_types/story_plot_step.gd" id="2_step"]
+[ext_resource type="Script" path="res://scripts/data_types/item_data.gd" id="9_item_data"]
+[ext_resource type="Resource" path="res://data/items/beeren.tres" id="3_beeren"]
+[ext_resource type="Resource" path="res://data/items/holz.tres" id="4_holz"]
+
+[sub_resource type="Resource" id="Step_0"]
+script = ExtResource("2_step")
+kind = "bring_giver"
+description_patterns = Array[String](["Sammle {menge} {gegenstand} als Proviant"])
+items = Array[ExtResource("9_item_data")]([ExtResource("3_beeren"), ExtResource("4_holz")])
+amount_min = 2
+amount_max = 4
+
+[sub_resource type="Resource" id="Step_1"]
+script = ExtResource("2_step")
+kind = "go_to_site"
+description_patterns = Array[String](["Wandere {zum_ort}, {richtung}"])
+
+[sub_resource type="Resource" id="Step_2"]
+script = ExtResource("2_step")
+kind = "interact_site"
+description_patterns = Array[String](["Such nach Hinweisen auf {fund}"])
+
+[resource]
+script = ExtResource("1_plot")
+id = "aufbruch"
+roles = Array[String](["opening"])
+title_patterns = Array[String](["Aufbruch mit Proviant", "Gut vorbereitet ist halb gewonnen"])
+offer_patterns = Array[String](["Bevor du losziehst: Pfadis gehen nie ohne Proviant. Danach geht es {zum_ort}, {richtung}."])
+completion_patterns = Array[String](["{giver} nickt zufrieden. «Allzeit bereit. Genau so.»"])
+steps = Array[ExtResource("2_step")]([SubResource("Step_0"), SubResource("Step_1"), SubResource("Step_2")])
+site_kinds = Array[String]([])
+reward_skills = Array[String]([])

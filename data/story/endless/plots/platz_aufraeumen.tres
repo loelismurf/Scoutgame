@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="StoryPlotData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/story_plot_data.gd" id="1_plot"]
+[ext_resource type="Script" path="res://scripts/data_types/story_plot_step.gd" id="2_step"]
+[ext_resource type="Script" path="res://scripts/data_types/item_data.gd" id="9_item_data"]
+[ext_resource type="Resource" path="res://data/items/holz.tres" id="3_holz"]
+[ext_resource type="Resource" path="res://data/items/stein.tres" id="4_stein"]
+
+[sub_resource type="Resource" id="Step_0"]
+script = ExtResource("2_step")
+kind = "interact_site"
+description_patterns = Array[String](["Räum den Platz auf"])
+
+[sub_resource type="Resource" id="Step_1"]
+script = ExtResource("2_step")
+kind = "collect"
+description_patterns = Array[String](["Sammle {menge} {gegenstand}"])
+items = Array[ExtResource("9_item_data")]([ExtResource("3_holz"), ExtResource("4_stein")])
+amount_min = 2
+amount_max = 4
+
+[sub_resource type="Resource" id="Step_2"]
+script = ExtResource("2_step")
+kind = "interact_site"
+description_patterns = Array[String](["Richte den Platz wieder her"])
+
+[resource]
+script = ExtResource("1_plot")
+id = "platz_aufraeumen"
+roles = Array[String](["discovery"])
+title_patterns = Array[String](["Hier sieht's aus!", "Ein Platz zum Wohlfühlen"])
+offer_patterns = Array[String](["{Ort} ist ganz verwahrlost. Mit ein bisschen Arbeit wird daraus wieder ein schöner Rastplatz."])
+completion_patterns = Array[String](["Der Platz ist wieder einladend. Wer hier vorbeikommt, wird sich freuen."])
+steps = Array[ExtResource("2_step")]([SubResource("Step_0"), SubResource("Step_1"), SubResource("Step_2")])
+site_kinds = Array[String](["biwak", "feuerstelle", "quelle", "ruine"])
+reward_skills = Array[String](["handwerk", "natur"])

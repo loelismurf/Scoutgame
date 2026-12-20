@@ -42,4 +42,8 @@ extends Resource
 ## Nähe, Teamwork-Bonus auf die XP (data/balancing/groups.tres).
 @export_enum("solo", "group_optional", "group_needed") var group_mode: String = "solo"
 
+## Vom Geschichtenweber erfunden (endlose Geschichte, Entdeckungsorte – scripts/story/endless/).
+## Solche Quests stehen in keiner Datei; sie entstehen aus ihrer ID immer gleich neu.
+var generated: bool = false
+
 const GROUP_SOLO: String = "solo"

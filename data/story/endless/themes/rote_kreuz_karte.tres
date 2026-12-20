@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryThemeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/story_theme_data.gd" id="1_theme"]
+
+[resource]
+script = ExtResource("1_theme")
+id = "rote_kreuz_karte"
+title_patterns = Array[String](["Die Karte mit dem roten Kreuz", "Das Geheimnis der alten Wanderkarte"])
+keepsakes = Array[String](["die vergilbte Wanderkarte mit einem roten Kreuz", "die Skizze mit Kompasszahlen"])
+intro_patterns = Array[String](["{giver} breitet {fund} vor dir aus: «Das lag zwischen alten Zeitungen. Siehst du das Kreuz? Und die Zahlen daneben? Das ist eine Peilung!»", "«Kannst du Karten lesen?», fragt {giver} und zeigt dir {fund}. «Ich nicht so gut. Aber da hat jemand etwas markiert.»"])
+teaser_patterns = Array[String](["Die Karte zeigt noch eine zweite Markierung – viel kleiner, fast verwischt.", "Eine Zahl auf der Karte passt nicht. Vielleicht ist es gar keine Peilung, sondern ein Datum?"])
+finale_patterns = Array[String](["Am Ende der Peilungen liegt kein Schatz aus Gold – sondern ein altes Lagerbuch voller Wanderrouten. Für eine Pfadi ist das mehr wert.", "Das rote Kreuz markierte den Ort, an dem die alte Abteilung jedes Jahr ihr Lager eröffnet hat. Jetzt kennst du ihn auch."])
+reward_skills = Array[String](["orientierung", "natur"])

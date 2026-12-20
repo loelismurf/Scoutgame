@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="StoryPlotData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/story_plot_data.gd" id="1_plot"]
+[ext_resource type="Script" path="res://scripts/data_types/story_plot_step.gd" id="2_step"]
+[ext_resource type="Script" path="res://scripts/data_types/item_data.gd" id="9_item_data"]
+
+[sub_resource type="Resource" id="Step_0"]
+script = ExtResource("2_step")
+kind = "talk_giver"
+description_patterns = Array[String](["Hol die Nachricht bei {giver} ab"])
+
+[sub_resource type="Resource" id="Step_1"]
+script = ExtResource("2_step")
+kind = "go_to_site"
+description_patterns = Array[String](["Bring die Nachricht {zum_ort}, {richtung}"])
+
+[sub_resource type="Resource" id="Step_2"]
+script = ExtResource("2_step")
+kind = "talk_wanderer"
+description_patterns = Array[String](["Gib {wanderer} die Nachricht"])
+
+[resource]
+script = ExtResource("1_plot")
+id = "botengang"
+roles = Array[String](["middle"])
+title_patterns = Array[String](["Eine wichtige Nachricht", "Botengang durchs Tal"])
+offer_patterns = Array[String](["{giver} hat eine Nachricht für {wanderer}. Man trifft sich {beim_ort}, {richtung}."])
+completion_patterns = Array[String](["{wanderer} liest die Nachricht zweimal. «Danke. Jetzt weiss ich, wo ich weitersuchen muss.»"])
+steps = Array[ExtResource("2_step")]([SubResource("Step_0"), SubResource("Step_1"), SubResource("Step_2")])
+site_kinds = Array[String]([])
+reward_skills = Array[String]([])
