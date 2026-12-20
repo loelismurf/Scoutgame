@@ -71,7 +71,8 @@ starten. Details folgen in `documentation/multiplayer/`, sobald das Netzwerksyst
 - **Datengetrieben, aber nachvollziehbar:** Spielwerte (Belohnungen, Preise, Kosten) stehen in Datenressourcen
   unter `data/`, die Spiellogik bleibt im Code unter `scripts/`.
 - **Modular:** Jedes Spielsystem hat eigene Ordner, eigene Dateien und eine dokumentierte Schnittstelle.
-- **Schwache PCs zuerst:** Performance-Budgets gelten von Anfang an.
+- **Mittelklasse-PC als Ziel:** Detailliert-stilisierter Look mit Forward+; Performance-Budgets gelten
+  trotzdem von Anfang an (Entscheidungen E-013, E-014).
 - **Kein Pay-to-win, kein Login-Zwang, kindgerechte Sicherheit.**
 
 ## Lizenz
