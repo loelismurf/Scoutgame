@@ -102,7 +102,7 @@ func _process(_delta: float) -> void:
 		label.global_position = _marker_position(target)
 		if marker["is_target"] and player != null:
 			var distance: float = player.global_position.distance_to(target.global_position)
-			label.text = TARGET_TEXT if distance < show_distance_from else "%d m\n%s" % [roundi(distance), TARGET_TEXT]
+			label.text = TARGET_TEXT if distance < show_distance_from else tr("%d m\n%s") % [roundi(distance), TARGET_TEXT]
 
 
 # «!» nur für neue Aufgaben – wiederholbare Schichten (Jobs) würden sonst immer leuchten.

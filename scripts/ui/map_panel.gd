@@ -50,7 +50,7 @@ func _process(_delta: float) -> void:
 		WorkerThreadPool.wait_for_task_completion(_task_id)
 		_task_id = -1
 		_texture_rect.texture = ImageTexture.create_from_image(_image)
-		_status.text = "Raster %d m · Höhenlinien alle %d m · M schliesst die Karte" % [
+		_status.text = tr("Raster %d m · Höhenlinien alle %d m · M schliesst die Karte") % [
 			GameData.map.grid_spacing, GameData.map.contour_interval]
 	if visible:
 		_overlay.queue_redraw()

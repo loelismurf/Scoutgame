@@ -17,7 +17,7 @@ const GROUP: StringName = &"crafting_stations"
 
 func _ready() -> void:
 	add_to_group(GROUP)
-	_interactable.prompt_text = "%s benutzen" % display_name
+	_interactable.prompt_text = tr("%s benutzen") % display_name
 	_interactable.interacted.connect(_on_interacted)
 
 

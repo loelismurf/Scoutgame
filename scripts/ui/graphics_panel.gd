@@ -47,7 +47,7 @@ func refresh() -> void:
 	_scale_slider.step = 0.05
 	_scale_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_scale_slider.drag_ended.connect(func(_changed: bool) -> void: Graphics.set_resolution_scale(_scale_slider.value))
-	_scale_slider.value_changed.connect(func(value: float) -> void: _scale_label.text = "%d %%" % roundi(value * 100.0))
+	_scale_slider.value_changed.connect(func(value: float) -> void: _scale_label.text = tr("%d %%") % roundi(value * 100.0))
 	scale_row.add_child(_scale_slider)
 	_scale_label = _make_fixed_label("")
 	scale_row.add_child(_scale_label)
@@ -57,7 +57,7 @@ func refresh() -> void:
 	fps_row.add_child(_make_fixed_label("Bildrate höchstens"))
 	_fps_button = OptionButton.new()
 	for fps: int in Graphics.FPS_CHOICES:
-		_fps_button.add_item("unbegrenzt" if fps == 0 else "%d Bilder/s" % fps)
+		_fps_button.add_item("unbegrenzt" if fps == 0 else tr("%d Bilder/s") % fps)
 		_fps_button.set_item_metadata(_fps_button.item_count - 1, fps)
 	_fps_button.item_selected.connect(func(index: int) -> void: Graphics.set_max_fps(int(_fps_button.get_item_metadata(index))))
 	fps_row.add_child(_fps_button)
@@ -85,12 +85,12 @@ func _show_values() -> void:
 	for index: int in _profile_button.item_count:
 		if _profile_button.get_item_metadata(index) == profile.id:
 			_profile_button.select(index)
-	_description.text = "%s\nRenderer: %s" % [profile.description, RENDERER_NAMES.get(profile.renderer, profile.renderer)]
+	_description.text = tr("%s\nRenderer: %s") % [profile.description, RENDERER_NAMES.get(profile.renderer, profile.renderer)]
 	_restart_hint.text = "Dieses Profil braucht einen anderen Renderer – er wird nach einem Neustart des Spiels aktiv." \
 		if Graphics.needs_restart() else ""
 	_restart_hint.visible = Graphics.needs_restart()
 	_scale_slider.set_value_no_signal(Graphics.resolution_scale)
-	_scale_label.text = "%d %%" % roundi(Graphics.resolution_scale * 100.0)
+	_scale_label.text = tr("%d %%") % roundi(Graphics.resolution_scale * 100.0)
 	for index: int in _fps_button.item_count:
 		if int(_fps_button.get_item_metadata(index)) == Graphics.max_fps:
 			_fps_button.select(index)

@@ -64,7 +64,7 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	_update_prompt()
-	_fps_label.text = "%d FPS" % Engine.get_frames_per_second()
+	_fps_label.text = tr("%d FPS") % Engine.get_frames_per_second()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -167,9 +167,9 @@ func _update_prompt() -> void:
 	var target: Interactable = interactor.current_target if interactor != null else null
 	_prompt_label.visible = target != null and _open_panel == null
 	if target != null:
-		_prompt_label.text = "[%s]  %s" % [_interact_key_name, target.prompt_text]
+		_prompt_label.text = tr("[%s]  %s") % [_interact_key_name, target.prompt_text]
 		if player != null and player.get_dismantle_target() != null:
-			_prompt_label.text += "   ·   [%s]  Abbauen" % InputNames.first_key("dismantle")
+			_prompt_label.text += tr("   ·   [%s]  Abbauen") % InputNames.first_key("dismantle")
 
 
 func _on_message_requested(title: String, text: String) -> void:

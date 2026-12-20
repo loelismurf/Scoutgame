@@ -35,7 +35,7 @@ func _make_recipe_row(recipe: RecipeData, inventory: Inventory) -> Control:
 	var texts := VBoxContainer.new()
 	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(texts)
-	texts.add_child(make_label("%s  →  %s" % [recipe.display_name, recipe.result.describe()], 18))
+	texts.add_child(make_label(tr("%s  →  %s") % [recipe.display_name, recipe.result.describe()], 18))
 	texts.add_child(make_ingredient_label(recipe.ingredients, inventory, self))
 	var button := Button.new()
 	button.text = "Herstellen"
@@ -50,7 +50,7 @@ func _make_recipe_row(recipe: RecipeData, inventory: Inventory) -> Control:
 static func make_ingredient_label(amounts: Array[ItemAmount], inventory: Inventory, panel: MenuPanel) -> Label:
 	var parts: PackedStringArray = []
 	for entry: ItemAmount in amounts:
-		parts.append("%s (hast %d)" % [entry.describe(), inventory.count(entry.item.id)])
+		parts.append(TranslationServer.translate("%s (hast %d)") % [entry.describe(), inventory.count(entry.item.id)])
 	var label: Label = panel.make_label("Braucht: " + " · ".join(parts), 14)
 	if not inventory.has_all(amounts):
 		label.add_theme_color_override("font_color", MISSING_COLOR)

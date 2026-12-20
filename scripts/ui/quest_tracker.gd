@@ -30,7 +30,7 @@ func _describe(objective: QuestObjective, state: PlayerState, quest_id: String) 
 	var required: int = objective.get_required_amount()
 	if required <= 1:
 		return objective.description
-	return "%s (%d/%d)" % [objective.description, state.quest_log.get_progress(quest_id), required]
+	return tr("%s (%d/%d)") % [objective.description, state.quest_log.get_progress(quest_id), required]
 
 
 func _make_label(text: String, font_size: int) -> Label:

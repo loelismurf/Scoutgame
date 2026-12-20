@@ -9,4 +9,4 @@ extends Resource
 
 ## Kurzer Anzeigetext, z. B. «2 × Holz».
 func describe() -> String:
-	return "%d × %s" % [amount, item.display_name if item != null else "?"]
+	return tr("%d × %s") % [amount, item.display_name if item != null else "?"]

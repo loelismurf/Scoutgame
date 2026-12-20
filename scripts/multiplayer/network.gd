@@ -63,7 +63,7 @@ func start_host(port: int, dedicated: bool = false) -> String:
 	var peer := ENetMultiplayerPeer.new()
 	var error: Error = peer.create_server(port, config.max_clients)
 	if error != OK:
-		return _fail("Port %d ist nicht verfügbar (%s)." % [port, error_string(error)])
+		return _fail(tr("Port %d ist nicht verfügbar (%s).") % [port, error_string(error)])
 	multiplayer.multiplayer_peer = peer
 	mode = Mode.DEDICATED if dedicated else Mode.HOST
 	print("Server läuft auf Port %d (%s)." % [port, mode_name()])
@@ -76,7 +76,7 @@ func start_client(address: String, port: int) -> String:
 	var peer := ENetMultiplayerPeer.new()
 	var error: Error = peer.create_client(address, port)
 	if error != OK:
-		return _fail("Verbindung zu %s:%d nicht möglich (%s)." % [address, port, error_string(error)])
+		return _fail(tr("Verbindung zu %s:%d nicht möglich (%s).") % [address, port, error_string(error)])
 	multiplayer.multiplayer_peer = peer
 	mode = Mode.CLIENT
 	server_address = "%s:%d" % [address, port]

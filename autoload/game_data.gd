@@ -185,7 +185,7 @@ func _load_camps() -> void:
 			var mission := QuestData.new()
 			mission.id = template.mission_id(activity["id"])
 			mission.title = activity["title"]
-			mission.description = "%s · %s" % [template.title, template.categories.get(activity["category"], "")]
+			mission.description = tr("%s · %s") % [template.title, template.categories.get(activity["category"], "")]
 			mission.category = "camp"
 			mission.offer_text = type.description
 			mission.completion_text = "Programmpunkt geschafft!"

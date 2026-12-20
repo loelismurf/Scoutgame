@@ -80,7 +80,7 @@ func _fill_list() -> void:
 		button.disabled = not _is_unlocked(knot)
 		button.pressed.connect(_select.bind(knot))
 		_list.add_child(button)
-	var summary := make_label("%d von %d Knoten gelernt" % [learned, GameData.get_all_knots().size()], 15)
+	var summary := make_label(tr("%d von %d Knoten gelernt") % [learned, GameData.get_all_knots().size()], 15)
 	_list.add_child(summary)
 
 
@@ -104,11 +104,11 @@ func _update_step() -> void:
 		return
 	var done: int = _board.sequence.size()
 	if done == 0:
-		_step_label.text = "%s – %s\n%s" % [_knot.display_name, _knot.use_text, _current_step_text()]
+		_step_label.text = tr("%s – %s\n%s") % [_knot.display_name, _knot.use_text, _current_step_text()]
 	elif not _board.is_finished():
-		_step_label.text = "Schritt %d/%d: %s" % [done + 1, _knot.order.size(), _current_step_text()]
+		_step_label.text = tr("Schritt %d/%d: %s") % [done + 1, _knot.order.size(), _current_step_text()]
 
 
 func _on_finished(sequence: PackedInt32Array) -> void:
-	_step_label.text = "Geschafft! Der %s hält." % _knot.display_name
+	_step_label.text = tr("Geschafft! Der %s hält.") % _knot.display_name
 	Client.tie_knot(_knot.id, sequence)

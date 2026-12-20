@@ -100,7 +100,7 @@ func set_time(day_number: int, hour_value: float) -> void:
 ## Kurzer Text für die Anzeige, z. B. «Mittwoch 14:05».
 func describe() -> String:
 	var minutes: int = floori(fmod(total_minutes, MINUTES_PER_DAY))
-	var text: String = "%s %02d:%02d" % [weekday_name(), minutes / 60, minutes % 60]
+	var text: String = tr("%s %02d:%02d") % [weekday_name(), minutes / 60, minutes % 60]
 	var current: WeatherData = weather()
 	return text + ("  ·  " + current.display_name if current != null else "")
 

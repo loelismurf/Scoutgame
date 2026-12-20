@@ -204,7 +204,7 @@ func request_gather(player_id: int, point: GatherPoint) -> RequestResult:
 		return _fail(player_id, "Dein Rucksack ist voll.")
 	point.deplete()
 	gather_point_depleted.emit(point)
-	_notify(player_id, "+%d %s" % [source.amount, source.item.display_name])
+	_notify(player_id, tr("+%d %s") % [source.amount, source.item.display_name])
 	count_stat(player_id, "gathered", source.amount)
 	_spend_energy(player_id, "gather")
 	_process_quest_event(player_id, QuestEvent.new(QuestEvent.INVENTORY_CHANGED))
@@ -236,7 +236,7 @@ func request_talk(player_id: int, npc: Npc) -> TalkResult:
 		result.text = npc.data.greeting
 	var closed_job: JobData = _closed_job_of(npc_id)
 	if closed_job != null and finished.is_empty():
-		result.text += "\n\n(%s: Schichten von %d bis %d Uhr.)" % [closed_job.display_name,
+		result.text += tr("\n\n(%s: Schichten von %d bis %d Uhr.)") % [closed_job.display_name,
 			closed_job.open_from_hour, closed_job.open_to_hour]
 	return result
 
@@ -254,16 +254,16 @@ func request_accept_quest(player_id: int, quest_id: String) -> RequestResult:
 		if quest.id not in state.deed_board.offered:
 			return _fail(player_id, "Diese Aufgabe hängt nicht am Brett.")
 	elif not _is_near_npc(player_id, quest.giver_npc_id):
-		return _fail(player_id, "Du musst bei %s sein." % _npc_name(quest.giver_npc_id))
+		return _fail(player_id, tr("Du musst bei %s sein.") % _npc_name(quest.giver_npc_id))
 	var job: JobData = GameData.get_job_of_quest(quest.id)
 	if job != null and not job.is_open_at(current_hour()):
-		return _fail(player_id, "%s: Schichten gibt es von %d bis %d Uhr." % [job.display_name,
+		return _fail(player_id, tr("%s: Schichten gibt es von %d bis %d Uhr.") % [job.display_name,
 			job.open_from_hour, job.open_to_hour])
 	if not state.quest_log.accept(quest):
 		return _fail(player_id, "Diese Aufgabe kannst du jetzt nicht annehmen.")
 	if quest.category == "daily":
 		state.deed_board.take(quest.id)
-	_notify(player_id, "Neue Aufgabe: %s" % quest.title)
+	_notify(player_id, tr("Neue Aufgabe: %s") % quest.title)
 	# Vielleicht ist das erste Ziel schon erfüllt (z. B. Holz schon im Rucksack).
 	_process_quest_event(player_id, QuestEvent.new(QuestEvent.INVENTORY_CHANGED))
 	return RequestResult.success()
@@ -330,9 +330,9 @@ func request_tie_knot(player_id: int, knot_id: String, sequence: PackedInt32Arra
 	count_stat(player_id, "knot:" + knot.id)
 	if first_time:
 		count_stat(player_id, "knots_learned")
-		_notify(player_id, "Neuer Knoten gelernt: %s" % knot.display_name)
+		_notify(player_id, tr("Neuer Knoten gelernt: %s") % knot.display_name)
 	else:
-		_notify(player_id, "%s geknüpft" % knot.display_name)
+		_notify(player_id, tr("%s geknüpft") % knot.display_name)
 	grant_xp(player_id, xp, knot.reward_skills)
 	_process_quest_event(player_id, QuestEvent.new(QuestEvent.MINIGAME_DONE, "knot:" + knot.id))
 	return RequestResult.success()
@@ -352,14 +352,14 @@ func request_choose_pfadiname(player_id: int, pfadiname: String) -> RequestResul
 	if state == null or pfadiname not in GameData.pfadinamen.names:
 		return RequestResult.failure("Diesen Namen gibt es nicht.")
 	if not state.pfadiname.is_empty():
-		return _fail(player_id, "Du hast schon einen Pfadinamen: %s." % state.pfadiname)
+		return _fail(player_id, tr("Du hast schon einen Pfadinamen: %s.") % state.pfadiname)
 	var objective: PfadinameObjective = _current_pfadiname_objective(state)
 	if objective == null or not _is_near_npc(player_id, objective.npc_id):
 		return _fail(player_id, "Den Pfadinamen bekommst du in der Taufe.")
 	state.pfadiname = pfadiname
 	quests_changed.emit(player_id)  # Pfadiname gehört zum gespeicherten Zustand
 	raise_stat(player_id, "pfadiname", 1)
-	_notify(player_id, "Dein Pfadiname: %s" % pfadiname)
+	_notify(player_id, tr("Dein Pfadiname: %s") % pfadiname)
 	_process_quest_event(player_id, QuestEvent.new(QuestEvent.PFADINAME_CHOSEN, pfadiname))
 	return RequestResult.success()
 
@@ -397,7 +397,7 @@ func request_rest(player_id: int, spot: Node3D) -> RequestResult:
 	if gained <= 0.0:
 		_notify(player_id, "Du bist ausgeruht.")
 	else:
-		_notify(player_id, "Kurze Pause: +%d Energie" % roundi(gained))
+		_notify(player_id, tr("Kurze Pause: +%d Energie") % roundi(gained))
 	return RequestResult.success()
 
 
@@ -422,7 +422,7 @@ func request_eat(player_id: int, item_id: String) -> RequestResult:
 		return _fail(player_id, "Du bist satt und voller Energie.")
 	state.inventory.remove(item_id, 1)
 	state.needs.change("energy", item.energy)
-	_notify(player_id, "%s gegessen: +%d Energie" % [item.display_name, item.energy])
+	_notify(player_id, tr("%s gegessen: +%d Energie") % [item.display_name, item.energy])
 	_process_quest_event(player_id, QuestEvent.new(QuestEvent.INVENTORY_CHANGED))
 	return RequestResult.success()
 
@@ -439,12 +439,12 @@ func request_buy(player_id: int, shop_id: String, item_id: String, amount: int) 
 		return _fail(player_id, "Du musst im Laden sein.")
 	var price: int = item.buy_price * amount
 	if state.progression.batzen < price:
-		return _fail(player_id, "Dafür reichen deine Batzen nicht (%d nötig)." % price)
+		return _fail(player_id, tr("Dafür reichen deine Batzen nicht (%d nötig).") % price)
 	if not state.inventory.can_add(item_id, amount):
 		return _fail(player_id, "Dein Rucksack ist voll.")
 	state.progression.spend_batzen(price)
 	state.inventory.add(item_id, amount)
-	_notify(player_id, "Gekauft: %d %s für %d Batzen" % [amount, item.display_name, price])
+	_notify(player_id, tr("Gekauft: %d %s für %d Batzen") % [amount, item.display_name, price])
 	_process_quest_event(player_id, QuestEvent.new(QuestEvent.INVENTORY_CHANGED))
 	return RequestResult.success()
 
@@ -463,7 +463,7 @@ func request_sell(player_id: int, shop_id: String, item_id: String, amount: int)
 	state.inventory.remove(item_id, amount)
 	var earned: int = item.sell_price * amount
 	state.progression.add_batzen(earned)
-	_notify(player_id, "Verkauft: %d %s für %d Batzen" % [amount, item.display_name, earned])
+	_notify(player_id, tr("Verkauft: %d %s für %d Batzen") % [amount, item.display_name, earned])
 	_check_badges(player_id)
 	return RequestResult.success()
 
@@ -496,7 +496,7 @@ func request_craft(player_id: int, recipe_id: String) -> RequestResult:
 	for ingredient: ItemAmount in recipe.ingredients:
 		state.inventory.remove(ingredient.item.id, ingredient.amount)
 	state.inventory.add(recipe.result.item.id, recipe.result.amount)
-	_notify(player_id, "Hergestellt: %s" % recipe.result.describe())
+	_notify(player_id, tr("Hergestellt: %s") % recipe.result.describe())
 	count_stat(player_id, "crafted", recipe.result.amount)
 	_spend_energy(player_id, "craft")
 	_process_quest_event(player_id,
@@ -523,7 +523,7 @@ func request_build(player_id: int, building_id: String, placement: Transform3D) 
 	var instance: Node3D = _spawn_building(container, building, placement, Uuid.v4(),
 		Permissions.player_owner(state.account_id))
 	building_spawned.emit(instance, building)
-	_notify(player_id, "Gebaut: %s" % building.display_name)
+	_notify(player_id, tr("Gebaut: %s") % building.display_name)
 	count_stat(player_id, "built")
 	_spend_energy(player_id, "build")
 	_process_quest_event(player_id, QuestEvent.new(QuestEvent.BUILDING_BUILT, building.id))
@@ -551,7 +551,7 @@ func request_dismantle(player_id: int, instance: Node3D) -> RequestResult:
 	for entry: ItemAmount in refund:
 		state.inventory.add(entry.item.id, entry.amount)
 	building_removed.emit(object_id)
-	_notify(player_id, "Abgebaut: %s – Material zurück im Rucksack" % building.display_name)
+	_notify(player_id, tr("Abgebaut: %s – Material zurück im Rucksack") % building.display_name)
 	return RequestResult.success()
 
 
@@ -565,14 +565,14 @@ func grant_xp(player_id: int, amount: int, skill_ids: Array[String] = []) -> voi
 	if state == null or amount <= 0:
 		return
 	var result: Dictionary = state.progression.add_xp(amount, skill_ids)
-	_notify(player_id, "+%d Erfahrung" % amount)
+	_notify(player_id, tr("+%d Erfahrung") % amount)
 	for new_rank: int in result.ranks:
-		_notify(player_id, "Pfadi-Rang %d erreicht!" % new_rank)
+		_notify(player_id, tr("Pfadi-Rang %d erreicht!") % new_rank)
 	for entry: Array in result.skills:
 		var skill: SkillData = GameData.get_skill(entry[0])
 		var skill_name: String = skill.display_name if skill != null else String(entry[0])
 		var unlock: String = skill.unlock_at(entry[1]) if skill != null else ""
-		_notify(player_id, "%s Stufe %d%s" % [skill_name, entry[1], (" – neu: " + unlock) if unlock != "" else ""])
+		_notify(player_id, tr("%s Stufe %d%s") % [skill_name, entry[1], (" – neu: " + unlock) if unlock != "" else ""])
 	_check_badges(player_id)
 
 
@@ -581,7 +581,7 @@ func grant_batzen(player_id: int, amount: int) -> void:
 	if state == null or amount <= 0:
 		return
 	state.progression.add_batzen(amount)
-	_notify(player_id, "+%d Batzen" % amount)
+	_notify(player_id, tr("+%d Batzen") % amount)
 	_check_badges(player_id)
 
 
@@ -610,7 +610,7 @@ func start_story(player_id: int) -> void:
 		return
 	for quest: QuestData in GameData.get_all_quests():
 		if quest.auto_start and state.quest_log.can_accept(quest) and state.quest_log.accept(quest):
-			_notify(player_id, "Neue Hauptaufgabe: %s" % quest.title)
+			_notify(player_id, tr("Neue Hauptaufgabe: %s") % quest.title)
 			player_message.emit(player_id, quest.title, quest.offer_text)
 			_process_quest_event(player_id, QuestEvent.new(QuestEvent.INVENTORY_CHANGED))
 
@@ -653,8 +653,8 @@ func _check_chapter(player_id: int, quest: QuestData) -> void:
 	if chapter == null or chapter.quest_ids.is_empty() or chapter.quest_ids[-1] != quest.id:
 		return
 	raise_stat(player_id, "story_chapter", chapter.number)
-	_notify(player_id, "Kapitel %d abgeschlossen: %s" % [chapter.number, chapter.title])
-	player_message.emit(player_id, "Kapitel %d: %s" % [chapter.number, chapter.title], chapter.completion_text)
+	_notify(player_id, tr("Kapitel %d abgeschlossen: %s") % [chapter.number, chapter.title])
+	player_message.emit(player_id, tr("Kapitel %d: %s") % [chapter.number, chapter.title], chapter.completion_text)
 
 
 ## Spielstunde (0–24) der Welt. Ohne Uhr (z. B. in Tests ohne Welt): Mittag.
@@ -672,7 +672,7 @@ func _pay_wage(player_id: int, job: JobData) -> void:
 	count_stat(player_id, "jobs_done")
 	var new_level: int = job.level_for(shifts_before + 1)
 	if new_level > job.level_for(shifts_before):
-		_notify(player_id, "%s: neue Stufe «%s» – etwas mehr Lohn!" % [job.display_name, job.level_name(new_level)])
+		_notify(player_id, tr("%s: neue Stufe «%s» – etwas mehr Lohn!") % [job.display_name, job.level_name(new_level)])
 
 
 # Energie für eine Tätigkeit abziehen (data/needs/). Nie unter 0, nie mit Strafe – nur ein Hinweis.
@@ -692,7 +692,7 @@ func _closed_job_of(npc_id: String) -> JobData:
 
 func _check_badges(player_id: int) -> void:
 	for badge: BadgeData in get_state(player_id).progression.award_badges(GameData.get_all_badges()):
-		_notify(player_id, "Abzeichen verdient: %s" % badge.display_name)
+		_notify(player_id, tr("Abzeichen verdient: %s") % badge.display_name)
 		badge_earned.emit(player_id, badge)
 
 
@@ -709,7 +709,7 @@ func _process_quest_event(player_id: int, event: QuestEvent) -> Array[QuestData]
 		var quest: QuestData = GameData.get_quest(quest_id)
 		finished.append(quest)
 		_grant_rewards(player_id, quest)
-		_notify(player_id, "Aufgabe erledigt: %s" % quest.title)
+		_notify(player_id, tr("Aufgabe erledigt: %s") % quest.title)
 		quest_completed.emit(player_id, quest)
 		_check_chapter(player_id, quest)
 		camps.on_quest_completed(player_id, quest)
@@ -743,7 +743,7 @@ func _grant_rewards(player_id: int, quest: QuestData) -> void:
 			_notify(player_id, "+%s" % reward.describe())
 		else:
 			# Bekannte Grenze im Prototyp: Ohne Truhe gibt es noch keinen Ausweichplatz.
-			_notify(player_id, "Kein Platz im Rucksack für %s!" % reward.describe())
+			_notify(player_id, tr("Kein Platz im Rucksack für %s!") % reward.describe())
 
 
 func _get_offers(state: PlayerState, npc_id: String) -> Array[QuestData]:

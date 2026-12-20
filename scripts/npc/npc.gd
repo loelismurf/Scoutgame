@@ -19,7 +19,7 @@ func _ready() -> void:
 	assert(data != null, "Npc %s: Keine NpcData zugewiesen." % name)
 	add_to_group(GROUP)
 	_name_label.text = data.display_name
-	_interactable.prompt_text = "Mit %s sprechen" % data.display_name
+	_interactable.prompt_text = tr("Mit %s sprechen") % data.display_name
 	_interactable.interacted.connect(_on_interacted)
 	_body.swatch = data.body_swatch
 

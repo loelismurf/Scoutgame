@@ -233,7 +233,7 @@ func server_add_player(peer_id: int, wanted_name: String, access_key: String) ->
 	if clock != null and peer_id in multiplayer.get_peers():
 		clock.send_time_to(peer_id)
 	player_entered.emit(peer_id)
-	_announce("%s ist dabei." % clean_name)
+	_announce(tr("%s ist dabei.") % clean_name)
 	return true
 
 
@@ -291,7 +291,7 @@ func _welcome(names: Dictionary, start_position: Vector3, start_yaw: float, acce
 func _player_joined(peer_id: int, player_name: String) -> void:
 	_names[peer_id] = player_name
 	_spawn_avatar(peer_id, player_name)
-	_announce("%s ist dabei." % player_name)
+	_announce(tr("%s ist dabei.") % player_name)
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -357,7 +357,7 @@ func _remove_player(peer_id: int) -> void:
 		avatar.queue_free()
 	_avatars.erase(peer_id)
 	if not player_name.is_empty():
-		_announce("%s ist gegangen." % player_name)
+		_announce(tr("%s ist gegangen.") % player_name)
 	roster_changed.emit()
 
 

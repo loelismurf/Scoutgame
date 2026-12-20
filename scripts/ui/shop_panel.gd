@@ -24,13 +24,13 @@ func refresh() -> void:
 		return
 	set_title(_shop.display_name)
 	var state: PlayerState = Client.get_state()
-	add_content(make_label("Du hast %d Batzen." % state.progression.batzen, 17))
+	add_content(make_label(tr("Du hast %d Batzen.") % state.progression.batzen, 17))
 
 	add_content(make_label("Kaufen", 20))
 	var buy_grid := _make_grid()
 	for item: ItemData in _shop.items_for_sale:
 		buy_grid.add_child(_cell(item.display_name, item.description))
-		buy_grid.add_child(_cell("%d Batzen" % item.buy_price, ""))
+		buy_grid.add_child(_cell(tr("%d Batzen") % item.buy_price, ""))
 		var button := Button.new()
 		button.text = "Kaufen"
 		button.disabled = state.progression.batzen < item.buy_price
@@ -49,10 +49,10 @@ func refresh() -> void:
 		if not _shop.buys(item) or _listed(sell_grid, item.id):
 			continue
 		any = true
-		var label: Label = _cell("%s (× %d)" % [item.display_name, state.inventory.count(item.id)], item.description)
+		var label: Label = _cell(tr("%s (× %d)") % [item.display_name, state.inventory.count(item.id)], item.description)
 		label.set_meta(&"item_id", item.id)
 		sell_grid.add_child(label)
-		sell_grid.add_child(_cell("%d Batzen" % item.sell_price, ""))
+		sell_grid.add_child(_cell(tr("%d Batzen") % item.sell_price, ""))
 		var button := Button.new()
 		button.text = "Verkaufen"
 		button.pressed.connect(Client.sell.bind(_shop.id, item.id, 1))

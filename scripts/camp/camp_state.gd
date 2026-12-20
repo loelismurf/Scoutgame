@@ -47,12 +47,12 @@ func current_block() -> Dictionary:
 ## Was am Programm noch fehlt (leer = gültig).
 func program_problem(rules: CampRules) -> String:
 	if program.size() < rules.min_blocks:
-		return "Plane mindestens %d Programmblöcke." % rules.min_blocks
+		return tr("Plane mindestens %d Programmblöcke.") % rules.min_blocks
 	var days_used: Dictionary = {}
 	for block: Dictionary in program:
 		days_used[block["day"]] = true
 	if days_used.size() < rules.min_days_used:
-		return "Verteile das Programm auf mindestens %d Lagertage." % rules.min_days_used
+		return tr("Verteile das Programm auf mindestens %d Lagertage.") % rules.min_days_used
 	return ""
 
 

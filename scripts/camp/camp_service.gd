@@ -104,9 +104,9 @@ func request_start(player_id: int) -> RequestResult:
 			state.inventory.remove(item_id, int(needed[item_id]))
 	state.camp.block_index = 0
 	state.camp.set_phase(CampState.RUNNING)
-	_server._notify(player_id, "Das %s beginnt!" % template.title)
+	_server._notify(player_id, tr("Das %s beginnt!") % template.title)
 	_server.player_message.emit(player_id, template.title,
-		"Motto: «%s». Das Lager findet auf der %s statt. Erster Programmpunkt: %s." % [
+		tr("Motto: «%s». Das Lager findet auf der %s statt. Erster Programmpunkt: %s.") % [
 			template.motto, template.location, _block_title(template, state.camp.current_block())])
 	_start_current_block(player_id)
 	return RequestResult.success()
@@ -154,7 +154,7 @@ func _start_current_block(player_id: int) -> void:
 	if block.is_empty():
 		return
 	var rules: CampRules = GameData.camp_rules
-	_server._notify(player_id, "Lagertag %d, %s: %s" % [block["day"], rules.slot_names[block["slot"]],
+	_server._notify(player_id, tr("Lagertag %d, %s: %s") % [block["day"], rules.slot_names[block["slot"]],
 		_block_title(template, block)])
 	_accept(player_id, template.mission_id(block["activity"]))
 
@@ -182,9 +182,9 @@ func _finish(player_id: int, template: CampTemplate) -> void:
 	_server.grant_batzen(player_id, rules.completion_batzen)
 	_server.count_stat(player_id, "camps_done")
 	_server.count_stat(player_id, "camp:" + template.id)
-	_server._notify(player_id, "Lager abgeschlossen: %s" % template.title)
+	_server._notify(player_id, tr("Lager abgeschlossen: %s") % template.title)
 	_server.player_message.emit(player_id, "Lager abgeschlossen",
-		"Das %s ist vorbei. Es steht jetzt in deiner Lagerchronik (Lagerplanungs-Tafel)." % template.title)
+		tr("Das %s ist vorbei. Es steht jetzt in deiner Lagerchronik (Lagerplanungs-Tafel).") % template.title)
 
 
 # --- Hilfen -----------------------------------------------------------------------------------

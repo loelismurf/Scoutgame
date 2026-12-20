@@ -321,3 +321,17 @@ Vorlage für neue Einträge:
 - Folgen: In Block E liefert der eCamp-Adapter dieselbe Struktur. Lager von Spielerabteilungen (Block D)
   brauchen einen gemeinsamen Lagerzustand pro Abteilung statt pro Spieler.
 
+## E-027: Übersetzungen mit deutschem Text als Schlüssel (CSV)
+- Datum: 2026-12-20
+- Status: angenommen
+- Kontext: Texte sollen in Übersetzungsdateien ausgelagert werden; der Entwickler will den Code lesen
+  und selbst weiterschreiben können.
+- Entscheidung: Godot-CSV-Übersetzung `localization/texte.csv`, Schlüssel = deutscher Text. Labels und
+  Knöpfe übersetzen sich automatisch, zusammengesetzte Texte über `tr("Muster %s") % wert`. Ein
+  Python-Werkzeug sammelt die Texte aus Code, Szenen, Daten und Lagervorlagen; ein Test prüft die
+  Vollständigkeit.
+- Alternativen: Schlüssel wie `UI_CLOSE` (Code schwerer lesbar, jede Textänderung an zwei Orten);
+  gettext-PO-Dateien (mächtiger, aber zusätzliche Werkzeuge für Übersetzende).
+- Folgen: Ändert sich ein deutscher Text, ist die alte Übersetzung weg (neuer Schlüssel) – das Werkzeug
+  zeigt neue und entfernte Texte an. Servermeldungen sind vorerst in der Sprache des Servers.
+

@@ -3,7 +3,7 @@
 Arbeitsliste zum [Entwicklungsplan](documentation/konzept/09-entwicklungsplan.md). Nach jedem erledigten
 Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar, wo es weitergeht.
 
-**Nächster offener Punkt:** Block C → Texte in Übersetzungsdateien (CSV).
+**Nächster offener Punkt:** Block D → Spielerabteilungen: Gründen, Beitreten, Rollen, Lagerplatz, Materiallager, Inaktivitätsregeln.
 **Am Schluss gesammelt (macht der Entwickler):** Stil-Test M4 auf dem Referenz-PC (Schaukasten `tests/art/kit_showcase.tscn`),
 Test auf echtem schwachem PC ([Ablauf](documentation/spieltests/schwacher-pc.md)),
 Test mit 5 Personen ([Ablauf](documentation/spieltests/README.md)), danach Übergabe mit Tag `v0.1-prototyp`.
@@ -127,7 +127,7 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
 - [x] Story-Kapitel 1–3 inkl. Story-Instanz, Eule, Pfadiname (2 Wo.) → [Hauptgeschichte](documentation/gameplay/hauptgeschichte.md), E-025
 - [x] Minispiele: Knoten (alle 8), Karte & Kompass (1 Wo.) → [Minispiele](documentation/gameplay/minispiele.md)
 - [x] NPC-Abteilung Falkennest + Lager-Durchstich (7 Schritte aus 10.8) – Meilenstein M5 (2 Wo.) → [Lager](documentation/gameplay/lager.md), E-026, Prüfung `tests/integration/test_camp.gd`
-- [ ] Texte in Übersetzungsdateien (CSV) auslagern
+- [x] Texte in Übersetzungsdateien (CSV) auslagern → [Übersetzungen](documentation/architecture/uebersetzungen.md), E-027
 
 ### Block D – Gemeinschaft
 - [ ] Spielerabteilungen: Gründen, Beitreten, Rollen, Lagerplatz, Materiallager, Inaktivitätsregeln (2 Wo.)
@@ -184,3 +184,4 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
 | 2026-12-20 | Block C: Hauptgeschichte Kapitel 1–3 (11 Hauptaufgaben), Story-Instanz «verwildertes Falkennest», Tante Vreni, Pfadiname-Taufe, Wegzeichen | GUT 153/153, Rauchtest 11/11, Bildertour mit Instanz und Taufe |
 | 2026-12-20 | Block C: Knoten-Minispiel (8 Knoten, Knotentafel, Knotenkunde), Karte (M) aus dem Gelände, Kompass | GUT 160/160, Rauchtest 11/11, Bildertour mit Knotentafel, Kompass, Karte |
 | 2026-12-20 | Block C: NPC-Abteilung Falkennest (Luca, Ayla), Lager-Durchstich mit eCamp-JSON-Vorlage, Planer, Material, Missionen, Abbau, Chronik – M5 automatisch geprüft | GUT 169/169, Rauchtest 11/11, Bildertour mit Lagerplanung und Zelten |
+| 2026-12-20 | Block C: Texte in localization/texte.csv (Deutsch als Schlüssel, Sammelwerkzeug, Vollständigkeitstest) – Block C fertig | GUT 173/173, Rauchtest 11/11 |

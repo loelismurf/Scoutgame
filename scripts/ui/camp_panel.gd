@@ -53,7 +53,7 @@ func _show_templates(state: PlayerState) -> void:
 	add_content(make_label("Wähle ein Lager. Die NPC-Abteilung Falkennest (Luca, Ayla und die Eule) ist dabei.", 17))
 	for template: CampTemplate in GameData.get_all_camp_templates():
 		var row := HBoxContainer.new()
-		var info := make_label("%s – «%s»\n%d Lagertage · %s · %d Aktivitäten" % [template.title, template.motto,
+		var info := make_label(tr("%s – «%s»\n%d Lagertage · %s · %d Aktivitäten") % [template.title, template.motto,
 			template.days, template.location, template.activities.size()], 17)
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(info)
@@ -72,7 +72,7 @@ func _show_chronicle(state: PlayerState) -> void:
 		add_content(make_label("Noch kein Lager erlebt.", 15))
 		return
 	for entry: Dictionary in state.camp.chronicle:
-		add_content(make_label("⛺ %s – «%s» (Spieltag %d)\nProgramm: %s\nDabei: %s" % [entry.get("title", ""),
+		add_content(make_label(tr("⛺ %s – «%s» (Spieltag %d)\nProgramm: %s\nDabei: %s") % [entry.get("title", ""),
 			entry.get("motto", ""), int(entry.get("game_day", 0)), ", ".join(entry.get("activities", [])),
 			", ".join(entry.get("participants", []))], 15))
 
@@ -84,7 +84,7 @@ func _show_planning(state: PlayerState) -> void:
 	var rules: CampRules = GameData.camp_rules
 	if template == null:
 		return
-	set_title("Lagerplanung – %s" % template.title)
+	set_title(tr("Lagerplanung – %s") % template.title)
 	add_content(make_label("1. Aktivität wählen, 2. in einen Block klicken. Klick auf einen vollen Block leert ihn.", 15))
 	var activities := HFlowContainer.new()
 	for activity: Dictionary in template.activities:
@@ -106,7 +106,7 @@ func _show_planning(state: PlayerState) -> void:
 	for slot_name: String in rules.slot_names:
 		grid.add_child(_short_label(slot_name))
 	for day: int in range(1, template.days + 1):
-		grid.add_child(_short_label("Tag %d" % day))
+		grid.add_child(_short_label(tr("Tag %d") % day))
 		for slot: int in rules.slot_names.size():
 			var block: Dictionary = state.camp.block_at(day, slot)
 			var button := Button.new()
@@ -139,8 +139,8 @@ func _show_planning(state: PlayerState) -> void:
 	for item_id: String in needed:
 		var item: ItemData = GameData.get_item(item_id)
 		var name: String = item.display_name if item != null else item_id
-		var line := make_label("%s: %d von %d %s" % [name, state.inventory.count(item_id), needed[item_id],
-			"✓" if not missing.has(item_id) else "– fehlt %d" % missing[item_id]], 15)
+		var line := make_label(tr("%s: %d von %d %s") % [name, state.inventory.count(item_id), needed[item_id],
+			"✓" if not missing.has(item_id) else tr("– fehlt %d") % missing[item_id]], 15)
 		line.add_theme_color_override("font_color", BAD if missing.has(item_id) else GOOD)
 		line.autowrap_mode = TextServer.AUTOWRAP_OFF
 		material.add_child(line)
@@ -186,13 +186,13 @@ func _show_running(state: PlayerState) -> void:
 	var rules: CampRules = GameData.camp_rules
 	if template == null:
 		return
-	set_title("%s – «%s»" % [template.title, template.motto])
-	add_content(make_label("Das Lager läuft auf der %s. Die Programmpunkte stehen im Tagebuch (J)." % template.location, 16))
+	set_title(tr("%s – «%s»") % [template.title, template.motto])
+	add_content(make_label(tr("Das Lager läuft auf der %s. Die Programmpunkte stehen im Tagebuch (J).") % template.location, 16))
 	var sorted: Array[Dictionary] = state.camp.sorted_program()
 	for index: int in sorted.size():
 		var block: Dictionary = sorted[index]
 		var mark: String = "✓" if index < state.camp.block_index else ("▶" if index == state.camp.block_index else "·")
-		add_content(make_label("%s  Tag %d, %s: %s" % [mark, block["day"], rules.slot_names[block["slot"]],
+		add_content(make_label(tr("%s  Tag %d, %s: %s") % [mark, block["day"], rules.slot_names[block["slot"]],
 			template.get_activity(block["activity"]).get("title", "")], 16))
 	if state.camp.phase == CampState.TEARDOWN:
 		add_content(make_label("▶  Abbau: Zelte abbauen, Platz aufräumen, verabschieden.", 16))

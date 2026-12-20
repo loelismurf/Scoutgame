@@ -172,7 +172,7 @@ func _start_task(zone: Vector2i) -> void:
 		return
 	var density: float = vegetation_density
 	_tasks[zone] = WorkerThreadPool.add_task(func() -> void:
-		_store_result(zone, ZoneBuilder.build(sampler, zone, true, density)), false, "Zone %s" % zone)
+		_store_result(zone, ZoneBuilder.build(sampler, zone, true, density)), false, tr("Zone %s") % zone)
 
 
 func _store_result(zone: Vector2i, result: Dictionary) -> void:

@@ -54,5 +54,5 @@ static func describe_event(event: InputEvent) -> String:
 		return KEY_NAMES_DE.get(english, english)
 	var mouse := event as InputEventMouseButton
 	if mouse != null:
-		return MOUSE_BUTTON_NAMES.get(mouse.button_index, "Maustaste %d" % mouse.button_index)
+		return MOUSE_BUTTON_NAMES.get(mouse.button_index, TranslationServer.translate("Maustaste %d") % mouse.button_index)
 	return ""  # Gamepad-Belegungen werden hier nicht angezeigt

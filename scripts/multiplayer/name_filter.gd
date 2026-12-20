@@ -16,5 +16,5 @@ static func clean(raw_name: String, fallback_number: int) -> String:
 	cleaned = cleaned.substr(0, MAX_LENGTH).strip_edges()
 	var too_many_digits: bool = RegEx.create_from_string("[0-9]{4,}").search(cleaned) != null
 	if cleaned.length() < MIN_LENGTH or too_many_digits:
-		return "Pfadi %d" % fallback_number
+		return TranslationServer.translate("Pfadi %d") % fallback_number
 	return cleaned

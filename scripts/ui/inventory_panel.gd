@@ -41,11 +41,11 @@ func _add_food_buttons(state: PlayerState) -> void:
 			continue
 		seen[item.id] = true
 		var button := Button.new()
-		button.text = "%s essen (+%d)" % [item.display_name, item.energy]
+		button.text = tr("%s essen (+%d)") % [item.display_name, item.energy]
 		button.pressed.connect(Client.eat.bind(item.id))
 		row.add_child(button)
 	if row.get_child_count() > 0:
-		add_content(make_label("Energie %d – etwas essen?" % roundi(state.needs.value("energy")), 15))
+		add_content(make_label(tr("Energie %d – etwas essen?") % roundi(state.needs.value("energy")), 15))
 		add_content(row)
 
 
@@ -74,6 +74,6 @@ func _make_slot(slot: Dictionary) -> Control:
 	name_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	name_label.clip_text = true
 	column.add_child(name_label)
-	var count_label := make_label("× %d" % slot["count"], 15)
+	var count_label := make_label(tr("× %d") % slot["count"], 15)
 	column.add_child(count_label)
 	return box

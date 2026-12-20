@@ -44,11 +44,11 @@ func refresh() -> void:
 		return
 	var energy: NeedData = GameData.get_need("energy")
 	var value: float = state.needs.value("energy")
-	_energy_label.text = "Energie %d" % roundi(value)
+	_energy_label.text = tr("Energie %d") % roundi(value)
 	_energy_bar.max_value = energy.max_value if energy != null else 100.0
 	_energy_bar.value = value
 	_energy_bar.modulate = LOW_COLOR if state.needs.is_low("energy") else NORMAL_COLOR
-	_batzen_label.text = "%d Batzen" % state.progression.batzen
+	_batzen_label.text = tr("%d Batzen") % state.progression.batzen
 
 
 func _make_label() -> Label:

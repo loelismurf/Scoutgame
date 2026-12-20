@@ -82,7 +82,7 @@ func _on_interacted(user: Node3D) -> void:
 # Antwort des Servers auf das eigene Sammeln: «+2 Holz» über dem Punkt schweben lassen.
 func _on_request_finished(action: StringName, ok: bool, target: Variant) -> void:
 	if action == &"gather" and ok and target == self:
-		var text: String = "+%d %s" % [source.amount, source.item.display_name]
+		var text: String = tr("+%d %s") % [source.amount, source.item.display_name]
 		FloatingText.spawn(self, global_position + Vector3.UP * 1.2, text, GAIN_TEXT_COLOR)
 
 

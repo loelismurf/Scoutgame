@@ -27,7 +27,7 @@ func refresh() -> void:
 	add_content(make_label(_talk.text))
 	for quest: QuestData in _talk.offers:
 		var button := Button.new()
-		button.text = "Aufgabe annehmen: %s" % quest.title
+		button.text = tr("Aufgabe annehmen: %s") % quest.title
 		button.pressed.connect(_on_accept_pressed.bind(quest.id))
 		add_content(button)
 	if _talk.choose_pfadiname:

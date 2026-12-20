@@ -43,7 +43,7 @@ func _add_active_quest(quest: QuestData, quest_log: QuestLog) -> void:
 			var text: String = "→  " + objective.description
 			var required: int = objective.get_required_amount()
 			if required > 1:
-				text += " (%d/%d)" % [quest_log.get_progress(quest.id), required]
+				text += tr(" (%d/%d)") % [quest_log.get_progress(quest.id), required]
 			add_content(_colored(make_label(text, 16), CURRENT_COLOR))
 
 
