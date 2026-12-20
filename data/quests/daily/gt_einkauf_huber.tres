@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="3_talk_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="4_interact_objective"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("3_talk_objective")
+description = "Die Einkäufe bei Frau Imhof abholen"
+npc_id = "npc_imhof"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("4_interact_objective")
+description = "Den Korb vor Herrn Hubers Tür stellen"
+interaction_id = "huber_tuer"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("3_talk_objective")
+description = "Frau Imhof erzählen, dass es geklappt hat"
+npc_id = "npc_imhof"
+
+[resource]
+script = ExtResource("1_quest")
+id = "gt_einkauf_huber"
+title = "Einkäufe für Herrn Huber"
+description = "Herr Huber kann nicht mehr so gut tragen."
+category = "daily"
+giver_npc_id = ""
+offer_text = "Herr Huber hat seine Einkäufe bei Frau Imhof vergessen. Bring sie ihm vorbei!"
+completion_text = "Merci vielmal – das war lieb von dir!"
+objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
+repeatable = true
+reward_xp = 20
+reward_skills = Array[String](["team"])
+reward_batzen = 0

@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="3_interact_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="4_talk_objective"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("3_interact_objective")
+description = "Abfall beim Wegkreuz aufheben"
+interaction_id = "abfall_bach_1"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("3_interact_objective")
+description = "Abfall weiter oben am Bach aufheben"
+interaction_id = "abfall_bach_2"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("3_interact_objective")
+description = "Abfall an der Biegung aufheben"
+interaction_id = "abfall_bach_3"
+
+[sub_resource type="Resource" id="Objective_3"]
+script = ExtResource("4_talk_objective")
+description = "Förster Rüegg Bescheid geben"
+npc_id = "npc_rueegg"
+
+[resource]
+script = ExtResource("1_quest")
+id = "gt_abfall_bach"
+title = "Abfall am Tannbach"
+description = "Am Bachufer liegt Abfall herum."
+category = "daily"
+giver_npc_id = ""
+offer_text = "Am Tannbach hat jemand Abfall liegen lassen. Sammle ihn ein!"
+completion_text = "Der Bach sieht wieder schön aus. Danke!"
+objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2"), SubResource("Objective_3")])
+repeatable = true
+reward_xp = 20
+reward_skills = Array[String](["natur"])
+reward_batzen = 0

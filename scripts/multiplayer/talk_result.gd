@@ -9,3 +9,5 @@ var npc_name: String = ""
 var text: String = ""
 ## Quests, die man jetzt annehmen kann.
 var offers: Array[QuestData] = []
+## Betreut die Figur einen Laden? Dann dessen ID (das Dialogfenster zeigt «Laden ansehen»).
+var shop_id: String = ""

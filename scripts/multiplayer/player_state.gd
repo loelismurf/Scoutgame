@@ -10,6 +10,8 @@ var account_id: String = ""
 var inventory: Inventory
 var quest_log: QuestLog
 var progression: Progression
+var needs: Needs
+var deed_board: GoodDeedBoard
 
 
 func _init(id: int, backpack_slots: int) -> void:
@@ -17,14 +19,19 @@ func _init(id: int, backpack_slots: int) -> void:
 	inventory = Inventory.new(backpack_slots)
 	quest_log = QuestLog.new()
 	progression = Progression.new(GameData.progression)
+	needs = Needs.new()
+	deed_board = GoodDeedBoard.new()
 
 
 ## Für den Spielstand und das Journal (ohne Position – die speichert SaveSession separat).
 func to_dict() -> Dictionary:
-	return {"inventory": inventory.to_dict(), "quests": quest_log.to_dict(), "progression": progression.to_dict()}
+	return {"inventory": inventory.to_dict(), "quests": quest_log.to_dict(), "progression": progression.to_dict(),
+		"needs": needs.to_dict(), "deed_board": deed_board.to_dict()}
 
 
 func load_from_dict(data: Dictionary) -> void:
 	inventory.load_from_dict(data.get("inventory", {}))
 	quest_log.load_from_dict(data.get("quests", {}))
 	progression.load_from_dict(data.get("progression", {}))
+	needs.load_from_dict(data.get("needs", {}))
+	deed_board.load_from_dict(data.get("deed_board", {}))

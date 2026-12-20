@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GoodDeedConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/good_deed_config.gd" id="1_config"]
+
+[resource]
+script = ExtResource("1_config")
+start_count = 3
+per_day = 3
+max_count = 6
+batzen_per_deed = 5

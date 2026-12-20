@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="NeedData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/need_data.gd" id="1_need"]
+
+[resource]
+script = ExtResource("1_need")
+id = "energy"
+display_name = "Energie"
+description = "Sinkt langsam bei körperlicher Arbeit. Essen und Rasten füllen sie wieder auf. Offline sinkt nichts."
+max_value = 100.0
+low_threshold = 20.0
+activity_costs = Dictionary[String, float]({"build": 6.0, "craft": 2.0, "gather": 1.0, "task": 2.0})
+rest_amount = 15.0
+low_speed_factor = 0.85

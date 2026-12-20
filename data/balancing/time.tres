@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="TimeConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/time_config.gd" id="1_time"]
+
+[resource]
+script = ExtResource("1_time")
+real_minutes_per_day = 48.0
+start_hour = 8.0
+weekday_names = Array[String](["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"])
+sunrise_hour = 6.0
+sunset_hour = 22.0
+sync_interval_seconds = 10.0

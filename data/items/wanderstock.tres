@@ -9,3 +9,5 @@ display_name = "Wanderstock"
 description = "Ein treuer Begleiter auf langen Wanderungen."
 color = Color(0.5, 0.35, 0.2, 1)
 category = "tool"
+buy_price = 0
+sell_price = 12

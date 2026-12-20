@@ -105,9 +105,10 @@ func _process(_delta: float) -> void:
 			label.text = TARGET_TEXT if distance < show_distance_from else "%d m\n%s" % [roundi(distance), TARGET_TEXT]
 
 
+# «!» nur für neue Aufgaben – wiederholbare Schichten (Jobs) würden sonst immer leuchten.
 func _has_offer(npc: Npc, quest_log: QuestLog) -> bool:
 	for quest: QuestData in GameData.get_all_quests():
-		if quest.giver_npc_id == npc.data.id and quest_log.can_accept(quest):
+		if quest.giver_npc_id == npc.data.id and not quest.repeatable and quest_log.can_accept(quest):
 			return true
 	return false
 

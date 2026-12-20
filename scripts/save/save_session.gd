@@ -60,6 +60,8 @@ func _ready() -> void:
 	load_game()
 	Server.inventory_changed.connect(_on_player_changed)
 	Server.quests_changed.connect(_on_player_changed)
+	Server.progression_changed.connect(_on_player_changed)
+	Server.needs_changed.connect(_on_player_changed)
 	Server.building_spawned.connect(_on_building_spawned)
 	Server.building_removed.connect(_on_building_removed)
 	_autosave_timer = Timer.new()
@@ -131,6 +133,9 @@ func load_game() -> void:
 		if building is Dictionary:
 			Server.restore_building(building)
 	_restore_gather_points(world.get("gather_points", {}))
+	var clock: WorldClock = get_tree().get_first_node_in_group(WorldClock.GROUP) as WorldClock
+	if clock != null and world.has("clock_minutes"):
+		clock.total_minutes = float(world["clock_minutes"])
 	if player != null and player_data.has("position"):
 		player.restore_transform(player_data["position"], player_data["rotation_y"])
 	_restoring = false
@@ -312,6 +317,9 @@ func save_game() -> bool:
 		"buildings": Server.get_buildings_data(),
 		"gather_points": _collect_gather_points(),
 	}
+	var clock: WorldClock = get_tree().get_first_node_in_group(WorldClock.GROUP) as WorldClock
+	if clock != null:
+		world_data["clock_minutes"] = clock.total_minutes
 	ok = _store.write_json("world.json", world_data) and ok
 	if ok:
 		_store.archive_journal("%s_%d" % [now.replace(":", "-"), Time.get_ticks_msec()])

@@ -89,7 +89,8 @@ func test_1_gathering_rules() -> void:
 func test_2_feuerholz_quest() -> void:
 	assert_eq(await _markers(), Vector2i(1, 0), "Rüegg zeigt «!», noch kein Ziel")
 	var talk: TalkResult = await _talk("Rueegg")
-	assert_eq(talk.offers.size(), 1, "Rüegg bietet eine Quest an")
+	assert_eq(talk.offers.filter(func(quest: QuestData) -> bool: return not quest.repeatable).size(), 1,
+		"Rüegg bietet eine Quest an (dazu die Job-Schicht Wegpflege)")
 	assert_true(Server.request_accept_quest(PLAYER_ID, "side_feuerholz").ok)
 	assert_eq(await _markers(), Vector2i(0, 0), "Sammelziel ohne Markierung, Angebot weg")
 	assert_string_contains(await _journal_text(), "→  Sammle Totholz")

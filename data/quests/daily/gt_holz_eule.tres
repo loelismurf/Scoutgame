@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/collect_objective.gd" id="3_collect_objective"]
+[ext_resource type="Resource" path="res://data/items/holz.tres" id="4_holz"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/deliver_objective.gd" id="5_deliver_objective"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("3_collect_objective")
+description = "Sammle 4 Totholz"
+item = ExtResource("4_holz")
+amount = 4
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("5_deliver_objective")
+description = "Bring das Holz der Eule"
+item = ExtResource("4_holz")
+amount = 4
+npc_id = "npc_eule"
+
+[resource]
+script = ExtResource("1_quest")
+id = "gt_holz_eule"
+title = "Holz für die Eule"
+description = "Die Eule braucht Holz für die Feuerschale."
+category = "daily"
+giver_npc_id = ""
+offer_text = "Die Eule hat kein Holz mehr für das nächste Lagerfeuer. Bring ihr ein paar Scheite!"
+completion_text = "Wunderbar, damit reicht es für zwei Abende."
+objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+repeatable = true
+reward_xp = 20
+reward_skills = Array[String](["ueberleben"])
+reward_batzen = 0

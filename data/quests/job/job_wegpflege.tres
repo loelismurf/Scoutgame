@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="3_interact_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="4_talk_objective"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("3_interact_objective")
+description = "Äste beim Waldrand wegräumen"
+interaction_id = "wegpflege_ast_1"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("3_interact_objective")
+description = "Äste bei der Wegbiegung wegräumen"
+interaction_id = "wegpflege_ast_2"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("3_interact_objective")
+description = "Äste im Wald wegräumen"
+interaction_id = "wegpflege_ast_3"
+
+[sub_resource type="Resource" id="Objective_3"]
+script = ExtResource("3_interact_objective")
+description = "Die letzten Äste wegräumen"
+interaction_id = "wegpflege_ast_4"
+
+[sub_resource type="Resource" id="Objective_4"]
+script = ExtResource("4_talk_objective")
+description = "Förster Rüegg Bescheid geben"
+npc_id = "npc_rueegg"
+
+[resource]
+script = ExtResource("1_quest")
+id = "job_wegpflege"
+title = "Wegpflege im Fuchsenwald"
+description = "Räum für Förster Rüegg die heruntergefallenen Äste vom Waldweg."
+category = "job"
+giver_npc_id = "npc_rueegg"
+offer_text = "Nach dem letzten Wind liegen Äste auf dem Waldweg. Räum sie zur Seite – die Gemeinde zahlt dafür einen Lohn."
+completion_text = "Der Weg ist wieder frei, merci! Hier ist dein Lohn von der Gemeinde."
+objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2"), SubResource("Objective_3"), SubResource("Objective_4")])
+repeatable = true
+reward_xp = 40
+reward_skills = Array[String](["ueberleben", "natur"])
+reward_batzen = 0

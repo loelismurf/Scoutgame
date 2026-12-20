@@ -1,0 +1,16 @@
+# Spielzeit (Konzept 3.3): Ein Spieltag dauert 48 Echtminuten, eine Woche hat 7 Spieltage.
+# Datei: data/balancing/time.tres.
+class_name TimeConfig
+extends Resource
+
+## Echtminuten pro Spieltag (24 Spielstunden).
+@export var real_minutes_per_day: float = 0.0
+## Uhrzeit beim allerersten Start (Spielstunde).
+@export_range(0.0, 24.0, 0.25) var start_hour: float = 0.0
+## Namen der Wochentage, beginnend mit Montag.
+@export var weekday_names: Array[String] = []
+## Sonnenaufgang und -untergang (Spielstunde) – für Licht und Himmel.
+@export_range(0.0, 24.0, 0.25) var sunrise_hour: float = 0.0
+@export_range(0.0, 24.0, 0.25) var sunset_hour: float = 0.0
+## Alle so viele Sekunden schickt der Server die Uhrzeit an die Mitspieler (gegen Abweichungen).
+@export var sync_interval_seconds: float = 0.0

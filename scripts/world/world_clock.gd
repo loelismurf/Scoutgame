@@ -1,0 +1,90 @@
+# Die Spieluhr: Uhrzeit, Wochentag und Wetter der Welt (Technik 9.x: «WorldClock», Server bestimmt).
+#
+# - Der Server zählt die Spielminuten hoch und schickt sie regelmässig an die Mitspieler; die zählen
+#   dazwischen selbst weiter. Gespeichert wird die Uhrzeit mit der Welt (SaveSession) – ist das Spiel aus,
+#   steht die Uhr (nichts passiert offline).
+# - Das Wetter eines Tages folgt aus der Tagesnummer (WeatherTable): alle sehen dasselbe Wetter, ohne dass
+#   es extra übertragen werden muss.
+class_name WorldClock
+extends Node
+
+const GROUP: StringName = &"world_clock"
+const CONFIG_PATH: String = "res://data/balancing/time.tres"
+const MINUTES_PER_DAY: float = 1440.0
+
+## Die Uhrzeit hat einen neuen Tag erreicht.
+signal day_changed(day: int)
+
+var config: TimeConfig
+## Spielminuten seit Tag 0, 00:00 (Tag 0 ist ein Montag).
+var total_minutes: float = 0.0
+## Nur für Tests und Bildertour: Uhr anhalten.
+var paused: bool = false
+
+var _sync_timer: float = 0.0
+
+
+func _ready() -> void:
+	add_to_group(GROUP)
+	config = load(CONFIG_PATH) as TimeConfig
+	total_minutes = config.start_hour * 60.0
+
+
+func _process(delta: float) -> void:
+	if paused:
+		return
+	var day_before: int = day()
+	total_minutes += delta * MINUTES_PER_DAY / (config.real_minutes_per_day * 60.0)
+	if day() != day_before:
+		day_changed.emit(day())
+	if Network.is_online() and Network.is_server():
+		_sync_timer += delta
+		if _sync_timer >= config.sync_interval_seconds:
+			_sync_timer = 0.0
+			_receive_time.rpc(total_minutes)
+
+
+## Spielstunde als Kommazahl (0 … 24), z. B. 13.5 = 13:30.
+func hour() -> float:
+	return fmod(total_minutes, MINUTES_PER_DAY) / 60.0
+
+
+## Laufende Nummer des Spieltags (0, 1, 2 …).
+func day() -> int:
+	return floori(total_minutes / MINUTES_PER_DAY)
+
+
+## Wochentag 0 = Montag … 6 = Sonntag.
+func weekday() -> int:
+	return day() % 7
+
+
+func weekday_name() -> String:
+	return config.weekday_names[weekday()] if weekday() < config.weekday_names.size() else ""
+
+
+## Ist gerade Tag (zwischen Sonnenaufgang und -untergang)?
+func is_daytime() -> bool:
+	return hour() >= config.sunrise_hour and hour() < config.sunset_hour
+
+
+## Uhrzeit setzen (Laden, Tests). Nur der Server ändert die Uhr; Mitspieler erhalten sie per RPC.
+func set_time(day_number: int, hour_value: float) -> void:
+	total_minutes = day_number * MINUTES_PER_DAY + hour_value * 60.0
+
+
+## Kurzer Text für die Anzeige, z. B. «Mittwoch 14:05».
+func describe() -> String:
+	var minutes: int = floori(fmod(total_minutes, MINUTES_PER_DAY))
+	return "%s %02d:%02d" % [weekday_name(), minutes / 60, minutes % 60]
+
+
+## Server: Uhrzeit sofort an einen neuen Mitspieler schicken.
+func send_time_to(peer_id: int) -> void:
+	_receive_time.rpc_id(peer_id, total_minutes)
+
+
+## Mitspieler bekommen beim Beitreten und regelmässig die Uhrzeit vom Server.
+@rpc("authority", "call_remote", "reliable")
+func _receive_time(minutes: float) -> void:
+	total_minutes = minutes

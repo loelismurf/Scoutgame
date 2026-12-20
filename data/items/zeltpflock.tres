@@ -9,3 +9,5 @@ display_name = "Zeltpflock"
 description = "Hält jedes Zelt fest im Boden."
 color = Color(0.65, 0.48, 0.3, 1)
 category = "tool"
+buy_price = 0
+sell_price = 2

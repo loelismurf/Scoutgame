@@ -9,3 +9,5 @@ display_name = "Brett"
 description = "Zugeschnittenes Holz für Möbel und Bauten."
 color = Color(0.78, 0.62, 0.4, 1)
 category = "material"
+buy_price = 0
+sell_price = 2

@@ -58,3 +58,79 @@ Geheime Abzeichen zeigen «???», bis man sie hat.
 `tests/unit/test_progression.gd` (Formeln, Aufteilung, Batzen, Abzeichen, Speichern),
 `tests/unit/test_game_data.gd` (Datenprüfung), `tests/integration/test_quest_playthrough.gd`
 (Belohnungen der drei Quests im echten Spiel).
+
+## 2. Energie (Bedürfnis-System, E-008)
+
+Jeder Spieler hat `PlayerState.needs` (Klasse [`Needs`](../../scripts/needs/needs.gd)); im Moment gibt es nur
+das Bedürfnis **Energie** (`data/needs/energy.tres`).
+
+- Energie sinkt nur bei Tätigkeiten: Sammeln, Herstellen, Bauen und Arbeitsschritte (Job, gute Tat).
+  **Nie mit der Zeit, nie offline.**
+- Unter `low_threshold` (20): Hinweis «Zeit für eine Pause!» und etwas langsameres Gehen/Rennen
+  (`low_speed_factor` 0,85). Kein Tod, keine Ohnmacht, kein Verlust.
+- Auffüllen: **Rasten** auf einer Bank oder dem Baumstamm an der Feuerschale (`rest_amount` 15) oder
+  **Essen** aus dem Rucksack (Knöpfe unten im Rucksack-Fenster, Wert `energy` beim Gegenstand).
+- Anzeige: oben rechts (Balken, wird orange bei wenig Energie).
+
+| Wert | Datei |
+|---|---|
+| Kosten pro Tätigkeit (`activity_costs`), Schwelle, Rast, Tempo-Faktor | `data/needs/energy.tres` |
+| Energie pro Essen | `data/items/*.tres` → `energy` |
+
+Neues Bedürfnis (z. B. Hunger): neue Datei in `data/needs/` – Abzug und Anzeige laufen automatisch mit.
+Eigene Wirkungen (ausser Tempo) brauchen eine kleine Funktion in `Needs`.
+
+## 3. Läden
+
+Zwei Läden in Lindwil: **Dorfladen Imhof** (Äpfel, Kekse, Nägel, Seil, Stoff, Farbe; kauft Werkzeuge und
+Material an) und **Bäckerei Gisler** (Brot, Zopf, Kekse; kauft Essen an). Im Dialog mit der Figur hinter der
+Theke erscheint «Laden ansehen».
+
+| Wert | Datei |
+|---|---|
+| Sortiment, angekaufte Kategorien, zuständige Figur | `data/shops/*.tres` |
+| Kauf- und Verkaufspreis | `data/items/*.tres` → `buy_price`, `sell_price` (0 = nicht kauf-/verkaufbar) |
+
+Der Server prüft: richtiger Laden, man steht bei der Figur, genug Batzen, Platz im Rucksack, Menge > 0.
+
+## 4. Jobs (E-024)
+
+Eine Schicht ist eine wiederholbare Quest mit Arbeitsschritten an **Arbeitsstellen** (`TaskSpot`,
+Szenen `scenes/interactables/task_*.tscn`). Lohn nach Job-Stufe statt Quest-Batzen.
+
+| Job | Chef/in | Ablauf | Öffnungszeit |
+|---|---|---|---|
+| Bäckerei Gisler | Bäcker Gisler | 2 × Teigtisch → Ofen → Brotkorb, abmelden | 5–14 Uhr |
+| Wegpflege | Förster Rüegg | 4 Asthaufen am Waldweg wegräumen, melden | 7–19 Uhr |
+
+| Wert | Datei |
+|---|---|
+| Stufen (`level_thresholds` 0/3/8 Schichten), Lohn (`wages` 40/50/60), Stufennamen, Öffnungszeiten | `data/jobs/*.tres` |
+| Schritte, Texte, XP, Fähigkeiten | `data/quests/job/*.tres` |
+
+Ausserhalb der Öffnungszeit sagt die Figur, wann es Schichten gibt. Jobs zeigen kein «!» über der Figur.
+
+## 5. Gute-Tat-Brett (Konzept 6.5, E-024)
+
+Zwei Bretter (beim Pfadiheim und auf dem Dorfplatz) zeigen dieselben, persönlichen Zettel jedes Spielers.
+
+- Erster Besuch: 3 Zettel. Jeder neue Echttag (ab 04:00 Ortszeit des Servers): +3, höchstens 6.
+  Nicht erledigte Zettel bleiben hängen. Keine Serien, kein «Tag verpasst».
+- Eine gute Tat bringt `batzen_per_deed` (5 Batzen – Helfen ist kein Job), XP und zählt für die Abzeichen
+  «Hilfsbereit» (10) und «Allzeit bereit» (50).
+- Wiederholungen derselben Aufgabe in einer Woche bringen weniger XP (Konzept 7.2: 100/100/75/50 %),
+  beim allerersten Mal +50 % Entdeckerbonus. Gilt auch für Jobs.
+
+| Wert | Datei |
+|---|---|
+| Anzahl Zettel (Start, pro Tag, höchstens), Batzen pro Tat | `data/balancing/good_deeds.tres` |
+| Aufgaben-Pool (7 Stück) | `data/quests/daily/*.tres` (Kategorie `daily`, `repeatable`) |
+| Wiederholungs-Faktoren, Entdeckerbonus | `data/balancing/progression.tres` |
+
+**Neue gute Tat:** Datei in `data/quests/daily/` mit vorhandenen Zieltypen; braucht sie eine neue Stelle in der
+Welt, eine `TaskSpot`-Szene mit passender `interaction_id` in `scenes/world/tannental.tscn` setzen.
+
+### Tests
+
+`tests/integration/test_daily_life.gd` (Energie, Rasten, Essen, Laden, Bäckerei-Schicht, Brett, ungültige
+Netzwerk-Anfragen), `tests/unit/test_daily_rules.gd` (Brett-Regeln, Job-Stufen, Wiederholungs-Abschwächung).

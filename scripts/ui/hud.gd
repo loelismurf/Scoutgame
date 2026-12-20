@@ -29,6 +29,7 @@ extends CanvasLayer
 @onready var _pause_menu_panel: PauseMenuPanel = %PauseMenuPanel
 @onready var _graphics_panel: GraphicsPanel = %GraphicsPanel
 @onready var _profile_panel: ProfilePanel = %ProfilePanel
+@onready var _shop_panel: ShopPanel = %ShopPanel
 
 # Name der Taste für «Benutzen», z. B. «E». Wird aus der Eingabebelegung gelesen,
 # damit der Hinweis auch nach einer Umbelegung stimmt.
@@ -47,10 +48,14 @@ func _ready() -> void:
 	_message_timer.timeout.connect(_message_panel.hide)
 	_build_menu_panel.building_chosen.connect(_on_building_chosen)
 	for panel: MenuPanel in [_inventory_panel, _dialog_panel, _crafting_panel, _build_menu_panel,
-			_journal_panel, _pause_menu_panel, _graphics_panel, _profile_panel]:
+			_journal_panel, _pause_menu_panel, _graphics_panel, _profile_panel, _shop_panel]:
 		panel.close_requested.connect(close_panel)
 	_pause_menu_panel.graphics_requested.connect(open_panel.bind(_graphics_panel))
 	_pause_menu_panel.profile_requested.connect(open_panel.bind(_profile_panel))
+	_dialog_panel.shop_requested.connect(func(shop_id: String) -> void:
+		_shop_panel.show_shop(shop_id)
+		open_panel(_shop_panel))
+	_add_status_display()
 
 
 func _process(_delta: float) -> void:
@@ -75,6 +80,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+
+# Energie, Batzen, Uhrzeit oben rechts unter der FPS-Anzeige.
+func _add_status_display() -> void:
+	var status := StatusDisplay.new()
+	status.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	status.offset_left = -200.0
+	status.offset_right = -16.0
+	status.offset_top = 40.0
+	status.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_fps_label.get_parent().add_child(status)
 
 
 ## Ist gerade eine Meldung sichtbar? (wird auch vom automatischen Test benutzt)

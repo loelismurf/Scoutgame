@@ -18,6 +18,17 @@
 [ext_resource type="PackedScene" path="res://scenes/world/common/gather_brennnesseln.tscn" id="20_nesseln"]
 [ext_resource type="PackedScene" path="res://scenes/world/common/gather_beerenstrauch.tscn" id="21_beeren"]
 [ext_resource type="Script" path="res://scripts/world/renderer_compensation.gd" id="23_renderer"]
+[ext_resource type="Script" path="res://scripts/world/world_clock.gd" id="34_clock"]
+[ext_resource type="Resource" path="res://data/npcs/npc_imhof.tres" id="24_imhof"]
+[ext_resource type="Resource" path="res://data/npcs/npc_gisler.tres" id="25_gisler"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/deed_board.tscn" id="26_board"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/rest_log.tscn" id="27_rest_log"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_table.tscn" id="28_task_table"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_oven.tscn" id="29_task_oven"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_crate.tscn" id="30_task_crate"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_branches.tscn" id="31_task_branches"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_litter.tscn" id="32_task_litter"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_signpost.tscn" id="33_task_signpost"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
 sky_top_color = Color(0.3, 0.5, 0.82, 1)
@@ -67,6 +78,9 @@ rotation_degrees = Vector3(-38, 40, 0)
 light_color = Color(1, 0.93, 0.8, 1)
 shadow_enabled = true
 directional_shadow_max_distance = 150.0
+
+[node name="Clock" type="Node" parent="."]
+script = ExtResource("34_clock")
 
 [node name="Landscape" type="Node3D" parent="."]
 script = ExtResource("2_streamer")
@@ -118,6 +132,119 @@ quest_interaction_id = "feuerschale_falkennest"
 position = Vector3(11.5, 0, 6.2)
 title = "Bauzone"
 message = "Hier darfst du bauen. Öffne mit B das Baumenü, wähle einen Bauplan und klicke an die gewünschte Stelle. Mit R drehst du das Gebäude."
+
+[node name="Imhof" parent="Interactables" instance=ExtResource("10_npc") groups=["snap_to_ground"]]
+position = Vector3(-16, 0, 101)
+rotation_degrees = Vector3(0, -90, 0)
+data = ExtResource("24_imhof")
+
+[node name="Gisler" parent="Interactables" instance=ExtResource("10_npc") groups=["snap_to_ground"]]
+position = Vector3(-16, 0, 127)
+rotation_degrees = Vector3(0, -90, 0)
+data = ExtResource("25_gisler")
+
+[node name="DeedBoardHeim" parent="Interactables" instance=ExtResource("26_board") groups=["snap_to_ground"]]
+position = Vector3(9.5, 0, -13.5)
+rotation_degrees = Vector3(0, -60, 0)
+
+[node name="DeedBoardDorf" parent="Interactables" instance=ExtResource("26_board") groups=["snap_to_ground"]]
+position = Vector3(8, 0, 121)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="RestLogFeuer" parent="Interactables" instance=ExtResource("27_rest_log") groups=["snap_to_ground"]]
+position = Vector3(-7, 0, -10.8)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="BaeckereiTeig" parent="Interactables" instance=ExtResource("28_task_table") groups=["snap_to_ground"]]
+position = Vector3(-14, 0, 132)
+rotation_degrees = Vector3(0, -90, 0)
+interaction_id = "baeckerei_teig"
+prompt_text = "Teig kneten"
+label_text = "Teigtisch"
+
+[node name="BaeckereiOfen" parent="Interactables" instance=ExtResource("29_task_oven") groups=["snap_to_ground"]]
+position = Vector3(-15.5, 0, 136.5)
+rotation_degrees = Vector3(0, -90, 0)
+interaction_id = "baeckerei_ofen"
+prompt_text = "Brote in den Ofen schieben"
+label_text = "Holzofen"
+
+[node name="BaeckereiKorb" parent="Interactables" instance=ExtResource("30_task_crate") groups=["snap_to_ground"]]
+position = Vector3(-13.5, 0, 123.5)
+rotation_degrees = Vector3(0, 0, 0)
+interaction_id = "baeckerei_korb"
+prompt_text = "Brote in den Korb legen"
+label_text = "Brotkorb"
+
+[node name="WegpflegeAst1" parent="Interactables" instance=ExtResource("31_task_branches") groups=["snap_to_ground"]]
+position = Vector3(-22, 0, -15.0)
+rotation_degrees = Vector3(0, 20, 0)
+interaction_id = "wegpflege_ast_1"
+prompt_text = "Äste wegräumen"
+
+[node name="WegpflegeAst2" parent="Interactables" instance=ExtResource("31_task_branches") groups=["snap_to_ground"]]
+position = Vector3(-38, 0, -17.9)
+rotation_degrees = Vector3(0, 40, 0)
+interaction_id = "wegpflege_ast_2"
+prompt_text = "Äste wegräumen"
+
+[node name="WegpflegeAst3" parent="Interactables" instance=ExtResource("31_task_branches") groups=["snap_to_ground"]]
+position = Vector3(-55, 0, -24.2)
+rotation_degrees = Vector3(0, 60, 0)
+interaction_id = "wegpflege_ast_3"
+prompt_text = "Äste wegräumen"
+
+[node name="WegpflegeAst4" parent="Interactables" instance=ExtResource("31_task_branches") groups=["snap_to_ground"]]
+position = Vector3(-72, 0, -31.0)
+rotation_degrees = Vector3(0, 80, 0)
+interaction_id = "wegpflege_ast_4"
+prompt_text = "Äste wegräumen"
+
+[node name="AbfallBach1" parent="Interactables" instance=ExtResource("32_task_litter") groups=["snap_to_ground"]]
+position = Vector3(43, 0, 4)
+rotation_degrees = Vector3(0, 37, 0)
+interaction_id = "abfall_bach_1"
+prompt_text = "Abfall aufheben"
+
+[node name="AbfallBach2" parent="Interactables" instance=ExtResource("32_task_litter") groups=["snap_to_ground"]]
+position = Vector3(44.5, 0, 20)
+rotation_degrees = Vector3(0, 74, 0)
+interaction_id = "abfall_bach_2"
+prompt_text = "Abfall aufheben"
+
+[node name="AbfallBach3" parent="Interactables" instance=ExtResource("32_task_litter") groups=["snap_to_ground"]]
+position = Vector3(48.4, 0, 42.5)
+rotation_degrees = Vector3(0, 111, 0)
+interaction_id = "abfall_bach_3"
+prompt_text = "Abfall aufheben"
+
+[node name="WegweiserNord" parent="Interactables" instance=ExtResource("33_task_signpost") groups=["snap_to_ground"]]
+position = Vector3(18.5, 0, -45)
+rotation_degrees = Vector3(0, 0, 0)
+interaction_id = "wegweiser_nord"
+prompt_text = "Wegweiser aufrichten"
+label_text = "Wegweiser"
+
+[node name="HuberTuer" parent="Interactables" instance=ExtResource("30_task_crate") groups=["snap_to_ground"]]
+position = Vector3(-17.5, 0, 83)
+rotation_degrees = Vector3(0, 0, 0)
+interaction_id = "huber_tuer"
+prompt_text = "Korb abstellen"
+label_text = "Huber"
+
+[node name="Vogelhaus" parent="Interactables" instance=ExtResource("30_task_crate") groups=["snap_to_ground"]]
+position = Vector3(-7, 0, 109)
+rotation_degrees = Vector3(0, 30, 0)
+interaction_id = "vogelhaus_dorfplatz"
+prompt_text = "Vogelhaus flicken"
+label_text = "Vogelhaus"
+
+[node name="BrunnenLaub" parent="Interactables" instance=ExtResource("32_task_litter") groups=["snap_to_ground"]]
+position = Vector3(-6.2, 0, 115)
+rotation_degrees = Vector3(0, 0, 0)
+interaction_id = "brunnen_laub"
+prompt_text = "Laub herausfischen"
+label_text = "Laub"
 
 [node name="Buildings" type="Node3D" parent="." groups=["building_container"]]
 

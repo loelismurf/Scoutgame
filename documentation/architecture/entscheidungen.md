@@ -275,3 +275,19 @@ Vorlage für neue Einträge:
   Aufwand); Standard «Mittel» (widerspricht E-021).
 - Folgen: Ein Renderer-Wechsel braucht einen Neustart (wird angezeigt). Startet ein alter PC Forward+ nicht,
   fällt Godot selbst auf Compatibility zurück, oder man startet mit `--rendering-method gl_compatibility`.
+
+## E-024: Jobs und gute Taten als wiederholbare Quests
+- Datum: 2026-12-20
+- Status: angenommen (vorläufig für den Vertical Slice)
+- Kontext: Konzept 4 sieht Jobs mit eigenem Minispiel und ein Gute-Tat-Brett mit täglich neuen Aufgaben vor.
+  Ein eigenes Minispiel pro Job ist für den Slice zu viel; das Quest-System kann Abläufe, Markierungen und
+  Tagebuch schon.
+- Entscheidung: Eine Job-Schicht ist eine Quest der Kategorie `job` mit `repeatable = true` und
+  Arbeitsschritten an Arbeitsstellen (`TaskSpot`, Ziel «interact»). Den Lohn bestimmt `JobData` nach Job-Stufe,
+  die Öffnungszeiten die Spieluhr. Gute Taten sind Quests der Kategorie `daily`; jeder Spieler hat sein eigenes
+  Brett (`GoodDeedBoard` im Spielerzustand), das sich pro Echttag (04:00) auffüllt, höchstens 6 Zettel, nichts
+  verfällt. Wiederholungen bringen nach Konzept 7.2 weniger XP in derselben Woche, Batzen bleiben gleich.
+- Alternativen: Minispiel pro Job sofort (zu teuer für den Slice); gemeinsames Brett für alle (Konflikte,
+  wer welchen Zettel nimmt).
+- Folgen: Neue Jobs und gute Taten brauchen nur Datendateien und Arbeitsstellen in der Welt. Echte
+  Job-Minispiele können später ein Ziel «minigame» ergänzen, ohne das Lohn- und Stufensystem zu ändern.

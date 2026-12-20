@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="palette_mesh"]
+[ext_resource type="Script" path="res://scripts/interaction/task_spot.gd" id="1_task"]
+[ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="4_interactable"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_0"]
+size = Vector3(1.4, 1.3, 1.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1"]
+size = Vector3(1.2, 0.3, 1.0)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2"]
+size = Vector3(0.5, 0.4, 0.05)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_body"]
+size = Vector3(1.4, 1.6, 1.2)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_reach"]
+radius = 1.1
+
+[node name="TaskOven" type="StaticBody3D"]
+script = ExtResource("1_task")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.65, 0)
+mesh = SubResource("BoxMesh_0")
+script = ExtResource("palette_mesh")
+swatch = &"ziegel"
+
+[node name="Dome" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.45, 0)
+mesh = SubResource("BoxMesh_1")
+script = ExtResource("palette_mesh")
+swatch = &"ziegel_dunkel"
+
+[node name="Door" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.75, 0.61)
+mesh = SubResource("BoxMesh_2")
+script = ExtResource("palette_mesh")
+swatch = &"eisen"
+
+[node name="Label" type="Label3D" parent="."]
+position = Vector3(0, 1.6, 0)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+outline_size = 6
+font_size = 32
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.8, 0)
+shape = SubResource("BoxShape3D_body")
+
+[node name="Interactable" type="Area3D" parent="."]
+position = Vector3(0, 0.8, 0)
+script = ExtResource("4_interactable")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
+shape = SubResource("SphereShape3D_reach")

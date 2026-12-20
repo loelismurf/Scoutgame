@@ -1,4 +1,5 @@
-# Rucksack-Fenster: zeigt alle Plätze mit Gegenstand und Anzahl. Nur Anzeige – ändert nichts.
+# Rucksack-Fenster: zeigt alle Plätze mit Gegenstand und Anzahl. Darunter Knöpfe zum Essen
+# (Anfrage an den Server – das Fenster selbst ändert nichts).
 class_name InventoryPanel
 extends MenuPanel
 
@@ -26,6 +27,26 @@ func refresh() -> void:
 	add_content(grid)
 	for slot: Dictionary in state.inventory.get_slots():
 		grid.add_child(_make_slot(slot))
+	_add_food_buttons(state)
+
+
+# Für jedes Essen im Rucksack ein Knopf «… essen (+Energie)».
+func _add_food_buttons(state: PlayerState) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	var seen: Dictionary = {}
+	for slot: Dictionary in state.inventory.get_slots():
+		var item: ItemData = GameData.get_item(slot.get("id", ""))
+		if item == null or item.energy <= 0 or seen.has(item.id):
+			continue
+		seen[item.id] = true
+		var button := Button.new()
+		button.text = "%s essen (+%d)" % [item.display_name, item.energy]
+		button.pressed.connect(Client.eat.bind(item.id))
+		row.add_child(button)
+	if row.get_child_count() > 0:
+		add_content(make_label("Energie %d – etwas essen?" % roundi(state.needs.value("energy")), 15))
+		add_content(row)
 
 
 func _make_slot(slot: Dictionary) -> Control:

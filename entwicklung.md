@@ -3,7 +3,7 @@
 Arbeitsliste zum [Entwicklungsplan](documentation/konzept/09-entwicklungsplan.md). Nach jedem erledigten
 Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar, wo es weitergeht.
 
-**Nächster offener Punkt:** Block C → Alltagssysteme: 2 Jobs, Läden, Gute-Tat-Brett, Energie; danach Spielzeit & Wetter.
+**Nächster offener Punkt:** Block C → Alltagssysteme: Spielzeit & Wetter (Uhr läuft schon, `WorldClock`).
 **Am Schluss gesammelt (macht der Entwickler):** Stil-Test M4 auf dem Referenz-PC (Schaukasten `tests/art/kit_showcase.tscn`),
 Test auf echtem schwachem PC ([Ablauf](documentation/spieltests/schwacher-pc.md)),
 Test mit 5 Personen ([Ablauf](documentation/spieltests/README.md)), danach Übergabe mit Tag `v0.1-prototyp`.
@@ -120,7 +120,8 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
       Energie (Bedürfnis-System E-008), Spielzeit & Wetter (4 Wo.)
   - [x] Fähigkeiten (10), Pfadi-Rang mit Titeln, 20 Abzeichen, Batzen – `Progression`, Pfadi-Pass (P),
     Quest-Belohnungen mit XP/Batzen ([Alltagssysteme](documentation/gameplay/alltagssysteme.md))
-  - [ ] 2 Jobs, Läden, Gute-Tat-Brett, Energie
+  - [x] 2 Jobs (Bäckerei, Wegpflege), 2 Läden, Gute-Tat-Brett (7 gute Taten), Energie – Jobs/gute Taten als
+    wiederholbare Quests (E-024), Energie-Anzeige, Essen im Rucksack, Rasten
   - [ ] Spielzeit & Wetter
 - [ ] Story-Kapitel 1–3 inkl. Story-Instanz, Eule, Pfadiname (2 Wo.)
 - [ ] Minispiele: Knoten (alle 8), Karte & Kompass (1 Wo.)
@@ -177,3 +178,4 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
 | 2026-12-19 | Block C: Welt «Tannental» (Gelände aus Daten, Zonen-Streaming, Wald, Lindwil, Bahnhof, Pfadiheim, See), Grundsatz gute Grafik zuerst (E-021) | GUT 118/118, Rauchtest 11/11, Bildertour mit 7 Weltansichten |
 | 2026-12-19 | Block C: Grafikprofile Sehr niedrig–Ultra (Forward+ mit SSAO/SSIL/SDFGI/vol. Nebel, Compatibility für schwache PCs), Einstellungsfenster | GUT 128/128, Rauchtest 11/11, Bildertour in Ultra, Hoch und Sehr niedrig |
 | 2026-12-20 | Block C: Fähigkeiten, Pfadi-Rang, 20 Abzeichen, Batzen, Pfadi-Pass (P) | GUT 137/137, Rauchtest 11/11 |
+| 2026-12-20 | Block C: Energie, Rasten/Essen, 2 Läden, 2 Jobs, Gute-Tat-Brett, Spieluhr (Grundlage) | GUT 146/146, Rauchtest 11/11 |

@@ -17,6 +17,8 @@ signal inventory_changed
 signal quests_changed
 ## Rang, Fähigkeiten, Batzen oder Abzeichen des eigenen Spielers haben sich geändert.
 signal progression_changed
+## Energie oder Gute-Tat-Brett des eigenen Spielers haben sich geändert.
+signal needs_changed
 ## Kurze Meldung an den eigenen Spieler («+2 Holz», «Dir fehlt Material.»).
 signal notified(text: String)
 ## Eigene Quest abgeschlossen.
@@ -35,7 +37,8 @@ var _push_queued: bool = false
 func _ready() -> void:
 	Server.inventory_changed.connect(_on_server_state_changed.bind(true))
 	Server.quests_changed.connect(_on_server_state_changed.bind(false))
-	Server.progression_changed.connect(_on_server_progression_changed)
+	Server.progression_changed.connect(_on_server_progression_changed.bind(false))
+	Server.needs_changed.connect(_on_server_progression_changed.bind(true))
 	Server.player_notified.connect(_on_server_notified)
 	Server.quest_completed.connect(_on_server_quest_completed)
 	Network.connected_to_server.connect(func() -> void: _mirror = null)
@@ -59,6 +62,8 @@ func get_state() -> PlayerState:
 		_mirror.inventory.changed.connect(inventory_changed.emit)
 		_mirror.quest_log.changed.connect(quests_changed.emit)
 		_mirror.progression.changed.connect(progression_changed.emit)
+		_mirror.needs.changed.connect(needs_changed.emit)
+		_mirror.deed_board.changed.connect(needs_changed.emit)
 	return _mirror
 
 
@@ -118,6 +123,34 @@ func dismantle(building: Node3D) -> void:
 		_finish(&"dismantle", Server.request_dismantle(Server.LOCAL_PLAYER_ID, building).ok, null)
 
 
+## Gute-Tat-Brett lesen (öffnet das Dialogfenster mit den Aufgaben).
+func use_board(board: DeedBoard) -> void:
+	if is_remote():
+		_rpc_action.rpc_id(1, &"use_board", [_path_of(board)], _own_position())
+		return
+	var talk_result: TalkResult = Server.request_use_board(Server.LOCAL_PLAYER_ID, board)
+	if talk_result != null:
+		Events.dialog_requested.emit(talk_result)
+
+
+## Auf einer Bank rasten.
+func rest(spot: Node3D) -> void:
+	_simple_action(&"rest", [_path_of(spot)])
+
+
+## Etwas aus dem Rucksack essen.
+func eat(item_id: String) -> void:
+	_simple_action(&"eat", [item_id])
+
+
+func buy(shop_id: String, item_id: String, amount: int) -> void:
+	_simple_action(&"buy", [shop_id, item_id, amount])
+
+
+func sell(shop_id: String, item_id: String, amount: int) -> void:
+	_simple_action(&"sell", [shop_id, item_id, amount])
+
+
 ## Darf der eigene Spieler dieses Gebäude ändern? (Nur für die Anzeige – der Server prüft selbst.)
 func may_modify(building: Node3D) -> bool:
 	return building != null and Permissions.can_modify(
@@ -161,6 +194,13 @@ func _rpc_build(building_id: String, placement: Transform3D, reported_position: 
 	handle_build(_sender(), building_id, placement, reported_position)
 
 
+## Kleinere Anfragen (Rasten, Essen, Laden, Brett) teilen sich einen RPC. Der Server prüft die Werte
+## in handle_action genau – sie kommen von einem fremden Programm.
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_action(action: StringName, args: Array, reported_position: Vector3) -> void:
+	handle_action(_sender(), action, args, reported_position)
+
+
 @rpc("any_peer", "call_remote", "reliable")
 func _rpc_dismantle(building_path: NodePath, reported_position: Vector3) -> void:
 	handle_dismantle(_sender(), building_path, reported_position)
@@ -174,6 +214,54 @@ func handle_dismantle(peer_id: int, building_path: NodePath, reported_position: 
 	var ok: bool = building != null and Server.request_dismantle(peer_id, building).ok
 	_answer(peer_id, &"dismantle", ok, NodePath())
 	return ok
+
+
+func handle_action(peer_id: int, action: StringName, args: Array, reported_position: Vector3) -> bool:
+	if not _accept_request(peer_id, reported_position):
+		_answer(peer_id, action, false, NodePath())
+		return false
+	var result: RequestResult = _run_action(peer_id, action, args)
+	if result == null:  # Brett: Antwort ist ein Dialog, kein Ja/Nein
+		return true
+	_answer(peer_id, action, result.ok, NodePath())
+	return result.ok
+
+
+# Führt eine kleinere Anfrage aus. Falsche Werte (Typ, Anzahl) → abgelehnt.
+func _run_action(player_id: int, action: StringName, args: Array) -> RequestResult:
+	var refused := RequestResult.failure("Ungültige Anfrage.")
+	match action:
+		&"use_board":
+			if args.size() != 1 or not args[0] is NodePath:
+				return refused
+			var talk_result: TalkResult = Server.request_use_board(player_id, resolve(args[0]) as DeedBoard)
+			if talk_result != null:
+				_send_talk(player_id, talk_result)
+			return null
+		&"rest":
+			if args.size() != 1 or not args[0] is NodePath:
+				return refused
+			return Server.request_rest(player_id, resolve(args[0]) as Node3D)
+		&"eat":
+			if args.size() != 1 or not args[0] is String:
+				return refused
+			return Server.request_eat(player_id, args[0])
+		&"buy", &"sell":
+			if args.size() != 3 or not args[0] is String or not args[1] is String or not args[2] is int:
+				return refused
+			if action == &"buy":
+				return Server.request_buy(player_id, args[0], args[1], args[2])
+			return Server.request_sell(player_id, args[0], args[1], args[2])
+	return refused
+
+
+func _simple_action(action: StringName, args: Array) -> void:
+	if is_remote():
+		_rpc_action.rpc_id(1, action, args, _own_position())
+	else:
+		var result: RequestResult = _run_action(Server.LOCAL_PLAYER_ID, action, args)
+		if result != null:
+			_finish(action, result.ok, null)
 
 
 func handle_gather(peer_id: int, point_path: NodePath, reported_position: Vector3) -> bool:
@@ -193,12 +281,20 @@ func handle_talk(peer_id: int, npc_path: NodePath, reported_position: Vector3) -
 	var talk_result: TalkResult = Server.request_talk(peer_id, npc) if npc != null else null
 	if talk_result == null:
 		return false
+	_send_talk(peer_id, talk_result)
+	return true
+
+
+func _send_talk(peer_id: int, talk_result: TalkResult) -> void:
+	if peer_id == Server.LOCAL_PLAYER_ID and not is_remote():
+		Events.dialog_requested.emit(talk_result)
+		return
 	var offer_ids := PackedStringArray()
 	for quest: QuestData in talk_result.offers:
 		offer_ids.append(quest.id)
 	if peer_id in multiplayer.get_peers():
-		_receive_talk.rpc_id(peer_id, talk_result.npc_id, talk_result.npc_name, talk_result.text, offer_ids)
-	return true
+		_receive_talk.rpc_id(peer_id, talk_result.npc_id, talk_result.npc_name, talk_result.text, offer_ids,
+			talk_result.shop_id)
 
 
 func handle_accept_quest(peer_id: int, quest_id: String, reported_position: Vector3) -> bool:
@@ -288,9 +384,12 @@ func _on_server_state_changed(player_id: int, is_inventory: bool) -> void:
 			_push_dirty_states.call_deferred()
 
 
-func _on_server_progression_changed(player_id: int) -> void:
+func _on_server_progression_changed(player_id: int, is_needs: bool) -> void:
 	if not is_remote() and player_id == Server.LOCAL_PLAYER_ID:
-		progression_changed.emit()
+		if is_needs:
+			needs_changed.emit()
+		else:
+			progression_changed.emit()
 	elif _is_remote_peer(player_id):
 		_dirty_peers[player_id] = true
 		if not _push_queued:
@@ -349,8 +448,10 @@ func _receive_quest_completed(quest_id: String) -> void:
 
 
 @rpc("authority", "call_remote", "reliable")
-func _receive_talk(npc_id: String, npc_name: String, text: String, offer_ids: PackedStringArray) -> void:
+func _receive_talk(npc_id: String, npc_name: String, text: String, offer_ids: PackedStringArray,
+		shop_id: String) -> void:
 	var talk_result := TalkResult.new()
+	talk_result.shop_id = shop_id
 	talk_result.npc_id = npc_id
 	talk_result.npc_name = npc_name
 	talk_result.text = text

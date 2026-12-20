@@ -3,6 +3,9 @@
 class_name DialogPanel
 extends MenuPanel
 
+## «Laden ansehen» wurde gedrückt – das HUD öffnet das Laden-Fenster.
+signal shop_requested(shop_id: String)
+
 var _talk: TalkResult
 
 
@@ -27,6 +30,11 @@ func refresh() -> void:
 		button.text = "Aufgabe annehmen: %s" % quest.title
 		button.pressed.connect(_on_accept_pressed.bind(quest.id))
 		add_content(button)
+	if not _talk.shop_id.is_empty():
+		var shop_button := Button.new()
+		shop_button.text = "Laden ansehen"
+		shop_button.pressed.connect(func() -> void: shop_requested.emit(_talk.shop_id))
+		add_content(shop_button)
 	var bye := Button.new()
 	bye.text = "Tschüss!"
 	bye.pressed.connect(close_requested.emit)

@@ -18,6 +18,12 @@ extends Resource
 @export var skill_xp_step: int = 0
 @export var skill_max_level: int = 0
 
+@export_group("Wiederholung (Konzept 7.2)")
+## XP-Faktor für den 1., 2., 3. … Abschluss derselben wiederholbaren Aufgabe in einer Woche (der letzte gilt danach).
+@export var repeat_xp_factors: Array[float] = []
+## Entdeckerbonus beim allerersten Abschluss (0.5 = +50 % XP).
+@export var discovery_bonus: float = 0.0
+
 @export_group("Batzen")
 ## Batzen eines neuen Spielers.
 @export var start_batzen: int = 0

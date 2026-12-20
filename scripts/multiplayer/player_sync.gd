@@ -213,6 +213,9 @@ func server_add_player(peer_id: int, wanted_name: String, access_key: String) ->
 			if other_id != peer_id:
 				_player_joined.rpc_id(other_id, peer_id, clean_name)
 	Client.push_state(peer_id)
+	var clock: WorldClock = get_tree().get_first_node_in_group(WorldClock.GROUP) as WorldClock
+	if clock != null and peer_id in multiplayer.get_peers():
+		clock.send_time_to(peer_id)
 	player_entered.emit(peer_id)
 	_announce("%s ist dabei." % clean_name)
 	return true

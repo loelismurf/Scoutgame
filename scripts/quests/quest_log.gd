@@ -53,7 +53,7 @@ func get_current_objective(quest_id: String) -> QuestObjective:
 
 ## Darf die Quest jetzt angenommen werden? (nicht schon aktiv/erledigt, Vorbedingungen erfüllt)
 func can_accept(quest: QuestData) -> bool:
-	if is_active(quest.id) or is_completed(quest.id):
+	if is_active(quest.id) or (is_completed(quest.id) and not quest.repeatable):
 		return false
 	for required_id: String in quest.required_quests:
 		if not is_completed(required_id):
@@ -82,7 +82,8 @@ func handle_event(event: QuestEvent, inventory: Inventory) -> Array[String]:
 			anything_changed = true
 	for quest_id: String in finished:
 		_active.erase(quest_id)
-		_completed.append(quest_id)
+		if not GameData.get_quest(quest_id).repeatable and quest_id not in _completed:
+			_completed.append(quest_id)
 	if anything_changed or not finished.is_empty():
 		changed.emit()
 	return finished

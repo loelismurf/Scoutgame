@@ -15,12 +15,17 @@ const GATHERING_DIR: String = "res://data/gathering/"
 const SAFETY_HINTS_DIR: String = "res://data/safety_hints/"
 const SKILLS_DIR: String = "res://data/skills/"
 const BADGES_DIR: String = "res://data/badges/"
+const NEEDS_DIR: String = "res://data/needs/"
+const SHOPS_DIR: String = "res://data/shops/"
+const JOBS_DIR: String = "res://data/jobs/"
 const RULES_PATH: String = "res://data/balancing/rules.tres"
 const PROGRESSION_PATH: String = "res://data/balancing/progression.tres"
+const GOOD_DEEDS_PATH: String = "res://data/balancing/good_deeds.tres"
 
 ## Allgemeine Regeln (Rucksackgrösse, Reichweiten).
 var rules: GameRules
 var progression: ProgressionConfig
+var good_deeds: GoodDeedConfig
 
 # Je ein Wörterbuch ID → Ressource.
 var _items: Dictionary = {}
@@ -32,6 +37,9 @@ var _gather_sources: Dictionary = {}
 var _safety_hints: Dictionary = {}
 var _skills: Dictionary = {}
 var _badges: Dictionary = {}
+var _needs: Dictionary = {}
+var _shops: Dictionary = {}
+var _jobs: Dictionary = {}
 
 
 func _ready() -> void:
@@ -42,6 +50,7 @@ func _ready() -> void:
 func reload() -> void:
 	rules = load(RULES_PATH) as GameRules
 	progression = load(PROGRESSION_PATH) as ProgressionConfig
+	good_deeds = load(GOOD_DEEDS_PATH) as GoodDeedConfig
 	_items = _load_by_id(ITEMS_DIR)
 	_recipes = _load_by_id(RECIPES_DIR)
 	_buildings = _load_by_id(BUILDINGS_DIR)
@@ -51,6 +60,9 @@ func reload() -> void:
 	_safety_hints = _load_by_id(SAFETY_HINTS_DIR)
 	_skills = _load_by_id(SKILLS_DIR)
 	_badges = _load_by_id(BADGES_DIR)
+	_needs = _load_by_id(NEEDS_DIR)
+	_shops = _load_by_id(SHOPS_DIR)
+	_jobs = _load_by_id(JOBS_DIR)
 
 
 func get_item(id: String) -> ItemData:
@@ -83,6 +95,52 @@ func get_skill(id: String) -> SkillData:
 
 func get_badge(id: String) -> BadgeData:
 	return _badges.get(id) as BadgeData
+
+
+func get_need(id: String) -> NeedData:
+	return _needs.get(id) as NeedData
+
+
+func get_shop(id: String) -> ShopData:
+	return _shops.get(id) as ShopData
+
+
+func get_job(id: String) -> JobData:
+	return _jobs.get(id) as JobData
+
+
+func get_all_needs() -> Array:
+	return _needs.values()
+
+
+func get_all_jobs() -> Array:
+	return _jobs.values()
+
+
+## Der Laden, dessen Theke diese Figur betreut (oder null).
+func get_shop_of_npc(npc_id: String) -> ShopData:
+	for shop: ShopData in _shops.values():
+		if shop.npc_id == npc_id:
+			return shop
+	return null
+
+
+## Der Job, zu dem diese Schicht-Quest gehört (oder null).
+func get_job_of_quest(quest_id: String) -> JobData:
+	for job: JobData in _jobs.values():
+		if job.shift_quest != null and job.shift_quest.id == quest_id:
+			return job
+	return null
+
+
+## Alle Aufgaben für das Gute-Tat-Brett (Quests der Kategorie «daily»), nach ID sortiert.
+func get_good_deed_pool() -> Array[QuestData]:
+	var result: Array[QuestData] = []
+	for quest: QuestData in _quests.values():
+		if quest.category == "daily":
+			result.append(quest)
+	result.sort_custom(func(a: QuestData, b: QuestData) -> bool: return a.id < b.id)
+	return result
 
 
 ## Alle Fähigkeiten in Anzeige-Reihenfolge.

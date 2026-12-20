@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/item_data.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+id = "brot"
+display_name = "Brot"
+description = "Ein Ruchbrot aus der Bäckerei Gisler. Gibt Energie."
+color = Color(0.62, 0.42, 0.22, 1)
+buy_price = 4
+sell_price = 0
+category = "food"
+energy = 25

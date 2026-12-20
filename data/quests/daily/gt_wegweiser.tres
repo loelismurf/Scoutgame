@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="3_interact_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="4_talk_objective"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("3_interact_objective")
+description = "Den Wegweiser aufrichten"
+interaction_id = "wegweiser_nord"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("4_talk_objective")
+description = "Förster Rüegg Bescheid geben"
+npc_id = "npc_rueegg"
+
+[resource]
+script = ExtResource("1_quest")
+id = "gt_wegweiser"
+title = "Umgefallener Wegweiser"
+description = "Am Wanderweg Nord liegt ein Wegweiser im Gras."
+category = "daily"
+giver_npc_id = ""
+offer_text = "Am Wanderweg Richtung Berge ist ein Wegweiser umgefallen. Stell ihn wieder auf!"
+completion_text = "Jetzt verläuft sich niemand mehr. Gut gemacht!"
+objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+repeatable = true
+reward_xp = 20
+reward_skills = Array[String](["orientierung"])
+reward_batzen = 0

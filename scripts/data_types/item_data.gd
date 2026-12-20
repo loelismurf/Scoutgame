@@ -23,3 +23,5 @@ extends Resource
 @export_range(0, 100000) var sell_price: int = 0
 ## material, food, tool, clothing, decoration
 @export_enum("material", "food", "tool", "clothing", "decoration") var category: String = "material"
+## Nur Essen: so viel Energie gibt es beim Essen (0 = nicht essbar).
+@export_range(0, 100) var energy: int = 0

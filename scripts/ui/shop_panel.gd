@@ -1,0 +1,91 @@
+# Laden-Fenster: kaufen und verkaufen (Konzept 8.6). Preise stehen bei den Gegenständen (data/items/),
+# das Sortiment beim Laden (data/shops/). Jeder Knopfdruck ist eine Anfrage an den Server.
+class_name ShopPanel
+extends MenuPanel
+
+var _shop: ShopData
+
+
+func _ready() -> void:
+	panel_width = 600.0
+	super()
+	Client.inventory_changed.connect(_refresh_if_visible)
+	Client.progression_changed.connect(_refresh_if_visible)
+
+
+func show_shop(shop_id: String) -> void:
+	_shop = GameData.get_shop(shop_id)
+	refresh()
+
+
+func refresh() -> void:
+	clear_content()
+	if _shop == null:
+		return
+	set_title(_shop.display_name)
+	var state: PlayerState = Client.get_state()
+	add_content(make_label("Du hast %d Batzen." % state.progression.batzen, 17))
+
+	add_content(make_label("Kaufen", 20))
+	var buy_grid := _make_grid()
+	for item: ItemData in _shop.items_for_sale:
+		buy_grid.add_child(_cell(item.display_name, item.description))
+		buy_grid.add_child(_cell("%d Batzen" % item.buy_price, ""))
+		var button := Button.new()
+		button.text = "Kaufen"
+		button.disabled = state.progression.batzen < item.buy_price
+		button.pressed.connect(Client.buy.bind(_shop.id, item.id, 1))
+		buy_grid.add_child(button)
+	add_content(buy_grid)
+
+	add_content(HSeparator.new())
+	add_content(make_label("Verkaufen", 20))
+	var sell_grid := _make_grid()
+	var any: bool = false
+	for slot: Dictionary in state.inventory.get_slots():
+		if slot.is_empty():
+			continue
+		var item: ItemData = GameData.get_item(slot["id"])
+		if not _shop.buys(item) or _listed(sell_grid, item.id):
+			continue
+		any = true
+		var label: Label = _cell("%s (× %d)" % [item.display_name, state.inventory.count(item.id)], item.description)
+		label.set_meta(&"item_id", item.id)
+		sell_grid.add_child(label)
+		sell_grid.add_child(_cell("%d Batzen" % item.sell_price, ""))
+		var button := Button.new()
+		button.text = "Verkaufen"
+		button.pressed.connect(Client.sell.bind(_shop.id, item.id, 1))
+		sell_grid.add_child(button)
+	if any:
+		add_content(sell_grid)
+	else:
+		add_content(make_label("Du hast nichts dabei, was dieser Laden ankauft.", 15))
+
+
+func _refresh_if_visible() -> void:
+	if visible:
+		refresh()
+
+
+func _make_grid() -> GridContainer:
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 20)
+	return grid
+
+
+func _listed(grid: GridContainer, item_id: String) -> bool:
+	for child: Node in grid.get_children():
+		if child.get_meta(&"item_id", "") == item_id:
+			return true
+	return false
+
+
+func _cell(text: String, tooltip: String) -> Label:
+	var label: Label = make_label(text, 15)
+	label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.tooltip_text = tooltip
+	label.mouse_filter = Control.MOUSE_FILTER_PASS
+	return label

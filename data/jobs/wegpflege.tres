@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="JobData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/job_data.gd" id="1_job"]
+[ext_resource type="Resource" path="res://data/quests/job/job_wegpflege.tres" id="2_quest"]
+
+[resource]
+script = ExtResource("1_job")
+id = "wegpflege"
+display_name = "Wegpflege"
+shift_quest = ExtResource("2_quest")
+level_thresholds = Array[int]([0, 3, 8])
+wages = Array[int]([40, 50, 60])
+level_names = Array[String](["Helfer/in", "Wegwart/in", "Waldläufer/in"])
+open_from_hour = 7
+open_to_hour = 19

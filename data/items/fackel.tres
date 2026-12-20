@@ -9,3 +9,5 @@ display_name = "Fackel"
 description = "Spendet Licht auf nächtlichen Wegen."
 color = Color(0.9, 0.55, 0.2, 1)
 category = "tool"
+buy_price = 0
+sell_price = 6

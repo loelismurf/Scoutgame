@@ -19,6 +19,8 @@ signal inventory_changed(player_id: int)
 signal quests_changed(player_id: int)
 ## Rang, Fähigkeiten, Batzen oder Abzeichen eines Spielers haben sich verändert.
 signal progression_changed(player_id: int)
+## Energie (Bedürfnisse) oder Gute-Tat-Brett eines Spielers haben sich verändert.
+signal needs_changed(player_id: int)
 ## Ein Spieler hat ein Abzeichen verdient (für eine grosse Anzeige).
 signal badge_earned(player_id: int, badge: BadgeData)
 ## Eine kurze Meldung für einen Spieler, z. B. «+2 Holz» oder «Rucksack voll».
@@ -50,6 +52,8 @@ func register_player(player_id: int, player_node: Node3D) -> void:
 	state.inventory.changed.connect(func() -> void: inventory_changed.emit(player_id))
 	state.quest_log.changed.connect(func() -> void: quests_changed.emit(player_id))
 	state.progression.changed.connect(func() -> void: progression_changed.emit(player_id))
+	state.needs.changed.connect(func() -> void: needs_changed.emit(player_id))
+	state.deed_board.changed.connect(func() -> void: needs_changed.emit(player_id))
 	_states[player_id] = state
 
 
@@ -191,6 +195,7 @@ func request_gather(player_id: int, point: GatherPoint) -> RequestResult:
 	gather_point_depleted.emit(point)
 	_notify(player_id, "+%d %s" % [source.amount, source.item.display_name])
 	count_stat(player_id, "gathered", source.amount)
+	_spend_energy(player_id, "gather")
 	_process_quest_event(player_id, QuestEvent.new(QuestEvent.INVENTORY_CHANGED))
 	return RequestResult.success()
 
@@ -208,12 +213,18 @@ func request_talk(player_id: int, npc: Npc) -> TalkResult:
 	result.npc_id = npc_id
 	result.npc_name = npc.data.display_name
 	result.offers = _get_offers(state, npc_id)
+	var shop: ShopData = GameData.get_shop_of_npc(npc_id)
+	result.shop_id = shop.id if shop != null else ""
 	if not finished.is_empty():
 		result.text = finished[-1].completion_text
 	elif not result.offers.is_empty():
 		result.text = result.offers[0].offer_text
 	else:
 		result.text = npc.data.greeting
+	var closed_job: JobData = _closed_job_of(npc_id)
+	if closed_job != null and finished.is_empty():
+		result.text += "\n\n(%s: Schichten von %d bis %d Uhr.)" % [closed_job.display_name,
+			closed_job.open_from_hour, closed_job.open_to_hour]
 	return result
 
 
@@ -223,10 +234,22 @@ func request_accept_quest(player_id: int, quest_id: String) -> RequestResult:
 	var quest: QuestData = GameData.get_quest(quest_id)
 	if state == null or quest == null:
 		return RequestResult.failure("Unbekannte Quest.")
-	if not _is_near_npc(player_id, quest.giver_npc_id):
+	if quest.category == "daily":
+		# Gute Taten nimmt man am Brett an – und nur die, die dort für diesen Spieler hängen.
+		if not _is_near_group(player_id, DeedBoard.GROUP):
+			return _fail(player_id, "Gute Taten findest du am Gute-Tat-Brett.")
+		if quest.id not in state.deed_board.offered:
+			return _fail(player_id, "Diese Aufgabe hängt nicht am Brett.")
+	elif not _is_near_npc(player_id, quest.giver_npc_id):
 		return _fail(player_id, "Du musst bei %s sein." % _npc_name(quest.giver_npc_id))
+	var job: JobData = GameData.get_job_of_quest(quest.id)
+	if job != null and not job.is_open_at(current_hour()):
+		return _fail(player_id, "%s: Schichten gibt es von %d bis %d Uhr." % [job.display_name,
+			job.open_from_hour, job.open_to_hour])
 	if not state.quest_log.accept(quest):
 		return _fail(player_id, "Diese Aufgabe kannst du jetzt nicht annehmen.")
+	if quest.category == "daily":
+		state.deed_board.take(quest.id)
 	_notify(player_id, "Neue Aufgabe: %s" % quest.title)
 	# Vielleicht ist das erste Ziel schon erfüllt (z. B. Holz schon im Rucksack).
 	_process_quest_event(player_id, QuestEvent.new(QuestEvent.INVENTORY_CHANGED))
@@ -239,8 +262,106 @@ func request_interact(player_id: int, interactable: Interactable) -> RequestResu
 		return RequestResult.failure("Unbekannter Spieler.")
 	if not _is_near(player_id, interactable.global_position, GameData.rules.max_use_distance):
 		return _fail(player_id, "Das ist zu weit weg.")
+	var before: Dictionary = get_state(player_id).quest_log.to_dict()
 	_process_quest_event(player_id,
 		QuestEvent.new(QuestEvent.OBJECT_INTERACTED, interactable.interaction_id))
+	if get_state(player_id).quest_log.to_dict() != before:
+		_spend_energy(player_id, "task")  # ein Arbeitsschritt (Job, gute Tat …) wurde erledigt
+	return RequestResult.success()
+
+
+## Gute-Tat-Brett lesen: füllt das Brett des Spielers auf (neuer Tag?) und liefert die Aufgaben.
+func request_use_board(player_id: int, board: DeedBoard) -> TalkResult:
+	var state: PlayerState = get_state(player_id)
+	if state == null or board == null \
+			or not _is_near(player_id, board.global_position, GameData.rules.max_use_distance):
+		return null
+	state.deed_board.refill(ServerTime.day_index(), GameData.get_good_deed_pool(),
+		state.quest_log.get_active_ids(), GameData.good_deeds,
+		hash(state.account_id) + ServerTime.day_index())
+	var result := TalkResult.new()
+	result.npc_name = "Gute-Tat-Brett"
+	for quest_id: String in state.deed_board.offered:
+		result.offers.append(GameData.get_quest(quest_id))
+	if result.offers.is_empty():
+		result.text = "Im Moment hängt nichts am Brett. Morgen früh kommen neue Zettel dazu."
+	else:
+		result.text = "«Jeden Tag eine gute Tat.» Such dir einen Zettel aus – nichts davon läuft ab."
+	return result
+
+
+## Ausruhen auf einer Bank oder einem Baumstamm: gibt Energie zurück.
+func request_rest(player_id: int, spot: Node3D) -> RequestResult:
+	var state: PlayerState = get_state(player_id)
+	if state == null or spot == null or not spot.is_in_group(RestSpot.GROUP):
+		return RequestResult.failure("Hier kann man nicht rasten.")
+	if not _is_near(player_id, spot.global_position, GameData.rules.max_use_distance):
+		return _fail(player_id, "Das ist zu weit weg.")
+	var gained: float = 0.0
+	for need: NeedData in GameData.get_all_needs():
+		gained += state.needs.change(need.id, need.rest_amount)
+	if gained <= 0.0:
+		_notify(player_id, "Du bist ausgeruht.")
+	else:
+		_notify(player_id, "Kurze Pause: +%d Energie" % roundi(gained))
+	return RequestResult.success()
+
+
+## Etwas aus dem Rucksack essen (ItemData.energy > 0).
+func request_eat(player_id: int, item_id: String) -> RequestResult:
+	var state: PlayerState = get_state(player_id)
+	var item: ItemData = GameData.get_item(item_id)
+	if state == null or item == null or item.energy <= 0:
+		return RequestResult.failure("Das kann man nicht essen.")
+	if state.inventory.count(item_id) <= 0:
+		return _fail(player_id, "Davon hast du nichts mehr.")
+	if state.needs.value("energy") >= GameData.get_need("energy").max_value:
+		return _fail(player_id, "Du bist satt und voller Energie.")
+	state.inventory.remove(item_id, 1)
+	state.needs.change("energy", item.energy)
+	_notify(player_id, "%s gegessen: +%d Energie" % [item.display_name, item.energy])
+	_process_quest_event(player_id, QuestEvent.new(QuestEvent.INVENTORY_CHANGED))
+	return RequestResult.success()
+
+
+## Im Laden kaufen. Preis = ItemData.buy_price × Menge.
+func request_buy(player_id: int, shop_id: String, item_id: String, amount: int) -> RequestResult:
+	var state: PlayerState = get_state(player_id)
+	var shop: ShopData = GameData.get_shop(shop_id)
+	var item: ItemData = GameData.get_item(item_id)
+	if state == null or shop == null or item == null or amount <= 0 or amount > item.max_stack \
+			or not shop.sells(item_id) or item.buy_price <= 0:
+		return RequestResult.failure("Das gibt es hier nicht.")
+	if not _is_near_npc(player_id, shop.npc_id):
+		return _fail(player_id, "Du musst im Laden sein.")
+	var price: int = item.buy_price * amount
+	if state.progression.batzen < price:
+		return _fail(player_id, "Dafür reichen deine Batzen nicht (%d nötig)." % price)
+	if not state.inventory.can_add(item_id, amount):
+		return _fail(player_id, "Dein Rucksack ist voll.")
+	state.progression.spend_batzen(price)
+	state.inventory.add(item_id, amount)
+	_notify(player_id, "Gekauft: %d %s für %d Batzen" % [amount, item.display_name, price])
+	_process_quest_event(player_id, QuestEvent.new(QuestEvent.INVENTORY_CHANGED))
+	return RequestResult.success()
+
+
+## Im Laden verkaufen. Erlös = ItemData.sell_price × Menge.
+func request_sell(player_id: int, shop_id: String, item_id: String, amount: int) -> RequestResult:
+	var state: PlayerState = get_state(player_id)
+	var shop: ShopData = GameData.get_shop(shop_id)
+	var item: ItemData = GameData.get_item(item_id)
+	if state == null or shop == null or item == null or amount <= 0 or not shop.buys(item):
+		return RequestResult.failure("Das kauft dieser Laden nicht.")
+	if not _is_near_npc(player_id, shop.npc_id):
+		return _fail(player_id, "Du musst im Laden sein.")
+	if state.inventory.count(item_id) < amount:
+		return _fail(player_id, "So viel hast du nicht.")
+	state.inventory.remove(item_id, amount)
+	var earned: int = item.sell_price * amount
+	state.progression.add_batzen(earned)
+	_notify(player_id, "Verkauft: %d %s für %d Batzen" % [amount, item.display_name, earned])
+	_check_badges(player_id)
 	return RequestResult.success()
 
 
@@ -274,6 +395,7 @@ func request_craft(player_id: int, recipe_id: String) -> RequestResult:
 	state.inventory.add(recipe.result.item.id, recipe.result.amount)
 	_notify(player_id, "Hergestellt: %s" % recipe.result.describe())
 	count_stat(player_id, "crafted", recipe.result.amount)
+	_spend_energy(player_id, "craft")
 	_process_quest_event(player_id,
 		QuestEvent.new(QuestEvent.ITEM_CRAFTED, recipe.result.item.id, recipe.result.amount))
 	return RequestResult.success()
@@ -300,6 +422,7 @@ func request_build(player_id: int, building_id: String, placement: Transform3D) 
 	building_spawned.emit(instance, building)
 	_notify(player_id, "Gebaut: %s" % building.display_name)
 	count_stat(player_id, "built")
+	_spend_energy(player_id, "build")
 	_process_quest_event(player_id, QuestEvent.new(QuestEvent.BUILDING_BUILT, building.id))
 	return RequestResult.success()
 
@@ -377,6 +500,39 @@ func raise_stat(player_id: int, key: String, value: int) -> void:
 	_check_badges(player_id)
 
 
+## Spielstunde (0–24) der Welt. Ohne Uhr (z. B. in Tests ohne Welt): Mittag.
+func current_hour() -> float:
+	var clock: WorldClock = get_tree().get_first_node_in_group(WorldClock.GROUP) as WorldClock
+	return clock.hour() if clock != null else 12.0
+
+
+# Lohn nach Job-Stufe (Konzept 8.6: Stufe 1/3/5 = 40/50/60 Batzen) und Aufstieg melden.
+func _pay_wage(player_id: int, job: JobData) -> void:
+	var progression: Progression = get_state(player_id).progression
+	var shifts_before: int = progression.get_stat("job:" + job.id)
+	grant_batzen(player_id, job.wage_for(shifts_before))
+	count_stat(player_id, "job:" + job.id)
+	count_stat(player_id, "jobs_done")
+	var new_level: int = job.level_for(shifts_before + 1)
+	if new_level > job.level_for(shifts_before):
+		_notify(player_id, "%s: neue Stufe «%s» – etwas mehr Lohn!" % [job.display_name, job.level_name(new_level)])
+
+
+# Energie für eine Tätigkeit abziehen (data/needs/). Nie unter 0, nie mit Strafe – nur ein Hinweis.
+func _spend_energy(player_id: int, activity: String) -> void:
+	var state: PlayerState = get_state(player_id)
+	if state != null and state.needs.spend_for(activity):
+		_notify(player_id, "Du wirst müde – Zeit für eine Pause! (Bank, Essen)")
+
+
+func _closed_job_of(npc_id: String) -> JobData:
+	for job: JobData in GameData.get_all_jobs():
+		if job.shift_quest != null and job.shift_quest.giver_npc_id == npc_id \
+				and not job.is_open_at(current_hour()):
+			return job
+	return null
+
+
 func _check_badges(player_id: int) -> void:
 	for badge: BadgeData in get_state(player_id).progression.award_badges(GameData.get_all_badges()):
 		_notify(player_id, "Abzeichen verdient: %s" % badge.display_name)
@@ -406,9 +562,21 @@ func _process_quest_event(player_id: int, event: QuestEvent) -> Array[QuestData]
 
 func _grant_rewards(player_id: int, quest: QuestData) -> void:
 	var inventory: Inventory = get_state(player_id).inventory
-	grant_batzen(player_id, quest.reward_batzen)
-	grant_xp(player_id, quest.reward_xp, quest.reward_skills)
-	raise_stat(player_id, "quest:" + quest.id, 1)
+	var state: PlayerState = get_state(player_id)
+	var first_time: bool = state.progression.get_stat("quest:" + quest.id) == 0
+	var xp: int = quest.reward_xp
+	if quest.repeatable:
+		xp = state.progression.repeat_xp(quest.id, quest.reward_xp, ServerTime.week_index(), first_time)
+	var job: JobData = GameData.get_job_of_quest(quest.id)
+	if job != null:
+		_pay_wage(player_id, job)
+	elif quest.category == "daily":
+		grant_batzen(player_id, GameData.good_deeds.batzen_per_deed)
+		count_stat(player_id, "good_deeds")
+	else:
+		grant_batzen(player_id, quest.reward_batzen)
+	grant_xp(player_id, xp, quest.reward_skills)
+	count_stat(player_id, "quest:" + quest.id)
 	count_stat(player_id, "quests_completed")
 	for reward: ItemAmount in quest.reward_items:
 		if inventory.add(reward.item.id, reward.amount):
@@ -421,8 +589,13 @@ func _grant_rewards(player_id: int, quest: QuestData) -> void:
 func _get_offers(state: PlayerState, npc_id: String) -> Array[QuestData]:
 	var offers: Array[QuestData] = []
 	for quest: QuestData in GameData.get_all_quests():
-		if quest.giver_npc_id == npc_id and state.quest_log.can_accept(quest):
+		if quest.giver_npc_id != npc_id or quest.category == "daily" or not state.quest_log.can_accept(quest):
+			continue
+		var job: JobData = GameData.get_job_of_quest(quest.id)
+		if job == null or job.is_open_at(current_hour()):
 			offers.append(quest)
+	# Neue Aufgaben zuerst, wiederholbare Schichten danach (die Figur erzählt zuerst das Neue).
+	offers.sort_custom(func(a: QuestData, b: QuestData) -> bool: return not a.repeatable and b.repeatable)
 	return offers
 
 
@@ -461,6 +634,13 @@ func _is_near(player_id: int, position: Vector3, max_distance: float) -> bool:
 func _is_near_npc(player_id: int, npc_id: String) -> bool:
 	for npc: Npc in get_tree().get_nodes_in_group(Npc.GROUP):
 		if npc.data.id == npc_id and _is_near(player_id, npc.global_position, GameData.rules.max_use_distance):
+			return true
+	return false
+
+
+func _is_near_group(player_id: int, group: StringName) -> bool:
+	for node: Node in get_tree().get_nodes_in_group(group):
+		if node is Node3D and _is_near(player_id, (node as Node3D).global_position, GameData.rules.max_use_distance):
 			return true
 	return false
 

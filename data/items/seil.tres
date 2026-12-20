@@ -9,3 +9,5 @@ display_name = "Seil"
 description = "Starkes Seil – unverzichtbar für Knoten, Zelte und Bauten."
 color = Color(0.85, 0.75, 0.5, 1)
 category = "material"
+buy_price = 8
+sell_price = 3

@@ -16,6 +16,9 @@ var skill_xp: Dictionary[String, int] = {}
 var stats: Dictionary[String, int] = {}
 ## IDs der verdienten Abzeichen, in der Reihenfolge des Verdienens.
 var badges: Array[String] = []
+## Wiederholungen in der laufenden Woche: Aufgabe → Anzahl (Konzept 7.2). Neue Woche = neu zählen.
+var week_counts: Dictionary[String, int] = {}
+var week_index: int = -1
 
 
 func _init(progression_config: ProgressionConfig) -> void:
@@ -102,6 +105,21 @@ func add_xp(amount: int, skill_ids: Array[String]) -> Dictionary:
 	return result
 
 
+## XP für eine wiederholbare Aufgabe: Entdeckerbonus beim ersten Mal, weniger bei häufiger Wiederholung
+## in derselben Woche. Zählt die Wiederholung gleich mit. first_time: noch nie abgeschlossen.
+func repeat_xp(activity_id: String, base_xp: int, week: int, first_time: bool) -> int:
+	if week != week_index:
+		week_index = week
+		week_counts.clear()
+	var count: int = week_counts.get(activity_id, 0) + 1
+	week_counts[activity_id] = count
+	var factors: Array[float] = config.repeat_xp_factors
+	var factor: float = factors[mini(count, factors.size()) - 1] if not factors.is_empty() else 1.0
+	if first_time:
+		factor += config.discovery_bonus
+	return roundi(base_xp * factor)
+
+
 func add_batzen(amount: int) -> void:
 	if amount <= 0:
 		return
@@ -157,7 +175,7 @@ func award_badges(all_badges: Array) -> Array[BadgeData]:
 
 func to_dict() -> Dictionary:
 	return {"xp": xp_total, "batzen": batzen, "skills": skill_xp.duplicate(), "stats": stats.duplicate(),
-		"badges": badges.duplicate()}
+		"badges": badges.duplicate(), "week": week_index, "week_counts": week_counts.duplicate()}
 
 
 func load_from_dict(data: Dictionary) -> void:
@@ -172,6 +190,10 @@ func load_from_dict(data: Dictionary) -> void:
 	badges.clear()
 	for badge_id: Variant in data.get("badges", []):
 		badges.append(String(badge_id))
+	week_index = int(data.get("week", -1))
+	week_counts.clear()
+	for key: Variant in data.get("week_counts", {}):
+		week_counts[String(key)] = int(data.week_counts[key])
 	changed.emit()
 
 

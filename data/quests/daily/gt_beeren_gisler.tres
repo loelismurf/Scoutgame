@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/collect_objective.gd" id="3_collect_objective"]
+[ext_resource type="Resource" path="res://data/items/beeren.tres" id="4_beeren"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/deliver_objective.gd" id="5_deliver_objective"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("3_collect_objective")
+description = "Sammle 3 Beeren"
+item = ExtResource("4_beeren")
+amount = 3
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("5_deliver_objective")
+description = "Bring die Beeren zu Bäcker Gisler"
+item = ExtResource("4_beeren")
+amount = 3
+npc_id = "npc_gisler"
+
+[resource]
+script = ExtResource("1_quest")
+id = "gt_beeren_gisler"
+title = "Beeren für die Bäckerei"
+description = "Bäcker Gisler will Beerenkuchen backen."
+category = "daily"
+giver_npc_id = ""
+offer_text = "Bäcker Gisler fehlen Beeren für den Kuchen. Bring ihm welche aus dem Wald!"
+completion_text = "Daraus wird ein feiner Kuchen. Danke!"
+objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+repeatable = true
+reward_xp = 20
+reward_skills = Array[String](["kochen"])
+reward_batzen = 0

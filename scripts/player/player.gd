@@ -138,6 +138,7 @@ func _move_horizontally(delta: float) -> void:
 
 	var sprinting: bool = Input.is_action_pressed("sprint") and _controls_enabled
 	var speed: float = config.sprint_speed if sprinting else config.walk_speed
+	speed *= _energy_speed_factor()
 	var target_velocity: Vector3 = direction * speed
 
 	var acceleration: float = config.air_acceleration
@@ -168,3 +169,9 @@ func _check_fall_reset() -> void:
 		velocity = Vector3.ZERO
 		# Sonst würde die Physik-Interpolation die Figur sichtbar durch die Welt «fliegen» lassen.
 		reset_physics_interpolation()
+
+
+# Bei wenig Energie geht und rennt man etwas langsamer (data/needs/energy.tres, low_speed_factor).
+func _energy_speed_factor() -> float:
+	var state: PlayerState = Client.get_state()
+	return state.needs.speed_factor() if state != null else 1.0

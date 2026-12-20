@@ -9,3 +9,6 @@ display_name = "Beeren"
 description = "Süsse Waldbeeren. Später zum Kochen."
 color = Color(0.6, 0.15, 0.3, 1)
 category = "food"
+buy_price = 0
+sell_price = 1
+energy = 5

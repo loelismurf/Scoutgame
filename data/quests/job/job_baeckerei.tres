@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="3_interact_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="4_talk_objective"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("3_interact_objective")
+description = "Teig kneten (Teigtisch)"
+interaction_id = "baeckerei_teig"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("3_interact_objective")
+description = "Brote in den Ofen schieben"
+interaction_id = "baeckerei_ofen"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("3_interact_objective")
+description = "Brote in den Korb legen"
+interaction_id = "baeckerei_korb"
+
+[sub_resource type="Resource" id="Objective_3"]
+script = ExtResource("3_interact_objective")
+description = "Noch einmal Teig kneten"
+interaction_id = "baeckerei_teig"
+
+[sub_resource type="Resource" id="Objective_4"]
+script = ExtResource("3_interact_objective")
+description = "Zweites Blech in den Ofen"
+interaction_id = "baeckerei_ofen"
+
+[sub_resource type="Resource" id="Objective_5"]
+script = ExtResource("3_interact_objective")
+description = "Brote in den Korb legen"
+interaction_id = "baeckerei_korb"
+
+[sub_resource type="Resource" id="Objective_6"]
+script = ExtResource("4_talk_objective")
+description = "Bei Bäcker Gisler abmelden"
+npc_id = "npc_gisler"
+
+[resource]
+script = ExtResource("1_quest")
+id = "job_baeckerei"
+title = "Schicht in der Bäckerei"
+description = "Hilf Bäcker Gisler: Teig kneten, Brote in den Ofen, ab in den Brotkorb."
+category = "job"
+giver_npc_id = "npc_gisler"
+offer_text = "Schön, dass du hilfst! Zuerst den Teig kneten, dann ab in den Ofen und die fertigen Brote in den Korb. Zweimal, dann gibt es Lohn."
+completion_text = "Super gemacht! Hier dein Lohn – und nimm ruhig ein Stück Brot mit, wenn du Hunger hast."
+objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2"), SubResource("Objective_3"), SubResource("Objective_4"), SubResource("Objective_5"), SubResource("Objective_6")])
+repeatable = true
+reward_xp = 40
+reward_skills = Array[String](["kochen", "handwerk"])
+reward_batzen = 0
