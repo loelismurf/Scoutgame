@@ -19,8 +19,8 @@ Vorlage für neue Einträge:
 
 ## E-001: Godot 4.x mit GDScript als Engine
 - Datum: 2026-12-19
-- Status: angenommen (bestätigt in E-009)
-- Kontext: Kostenlos, offen, schwache PCs, späteres Android, Multiplayer, manuell bearbeitbar.
+- Status: angenommen (bestätigt in E-009; Hardware-Ziel geändert durch E-033, die Engine-Wahl bleibt gültig)
+- Kontext: Kostenlos, offen, schwache PCs (überholt, siehe E-033), späteres Android, Multiplayer, manuell bearbeitbar.
 - Entscheidung: Godot 4.x (Standard-Version), GDScript. Konkrete Version wird zu Beginn von Phase 2 festgelegt.
 - Alternativen: Unity (Lizenzrisiko, Umsatzgrenzen), Unreal (zu schwer für schwache PCs, Binärformate).
 - Folgen: Open-World-Streaming wird selbst gebaut (Zonen). Siehe [Technik-Kapitel](../konzept/08-technik.md).
@@ -430,3 +430,38 @@ Vorlage für neue Einträge:
   simulieren (prüft das Netzwerk nicht).
 - Folgen: Der Test lässt sich vor jedem Spieltest wiederholen. Netzwerk-Verzögerung wird nicht nachgestellt.
 
+## E-033: Ziel-Hardware Mittelklasse-PC statt «schwache PCs zuerst»
+- Datum: 2026-12-19 (auf main als E-013/E-014 eingetragen, beim Zusammenführen am 2026-12-20 neu nummeriert)
+- Status: angenommen (Entscheid Projektinhaber)
+- Kontext: Das Spiel soll optisch in Richtung Valheim / Breath of the Wild gehen (siehe E-034). Die bisherige
+  Regel «schwache PCs zuerst» hätte Licht, Nebel, Vegetation und Texturen so stark begrenzt, dass dieser Look
+  nicht erreichbar ist.
+- Entscheidung: Ziel ist ein **Gaming-PC der Mittelklasse**. **Forward+ (Vulkan)** ist der einzige Renderer,
+  der Compatibility-Renderer (OpenGL) entfällt. Die Grafikprofile Niedrig–Ultra skalieren innerhalb von
+  Forward+. Effekte wie globale Beleuchtung (SDFGI) und volumetrischer Nebel dürfen zum Look gehören;
+  «Niedrig» muss gut spielbar und stimmig sein, aber nicht gleich schön wie «Ultra».
+- Alternativen: Weiterhin schwache PCs zuerst (Look stark begrenzt); zwei Renderer parallel pflegen
+  (doppelter Aufwand bei Shadern und Tests).
+- Folgen: Neue vorläufige Mindestanforderungen und Budgets im [Technik-Kapitel](../konzept/08-technik.md).
+  Der Referenz-PC ist ein Mittelklasse-PC. Performance-Budgets gelten weiterhin von Anfang an.
+  Ein Android-Port wird deutlich schwieriger und wäre nur als eigene, stark vereinfachte Fassung möglich;
+  er bleibt in Phase 5+ und wird dann neu bewertet.
+
+## E-034: Kunststil detailliert-stilisiert statt Low-Poly mit Farbpalette
+- Datum: 2026-12-19 (auf main als E-013/E-014 eingetragen, beim Zusammenführen am 2026-12-20 neu nummeriert)
+- Status: angenommen (Entscheid Projektinhaber)
+- Kontext: Gewünscht ist ein Look in Richtung Valheim / Breath of the Wild, auch wenn das Spiel deutlich weniger
+  Details hat. Ein realistischer Look (GTA, Cyberpunk) ist für ein kleines Team nicht erreichbar.
+- Entscheidung: Stilisierte Formen mit echten, gemalt wirkenden Texturen; Figuren mit Skelett und
+  Animationen (AnimationTree). Die Wirkung entsteht vor allem durch Licht, Atmosphäre (Nebel, Himmel,
+  Tageszeit), Vegetation im Wind und Farbkorrektur, nicht durch Detailmenge. Statt einer Farbpaletten-Textur
+  gibt es pro Bausatz einen gemeinsamen Texturatlas. Bevor die Welt gebaut wird, zeigt ein kleiner
+  Ausschnitt in Zielqualität (Stil-Test M4), ob der Look stimmt.
+- Alternativen: Low-Poly mit Farbpalette (schneller herzustellen, erreicht das Zielbild nicht);
+  realistischer Look (zu viel Inhaltsaufwand).
+- Folgen: Inhalte werden aufwendiger (Risiko 2 steigt). [Produktionsstandards](produktionsstandards.md)
+  Abschnitte 4–5 angepasst. Bausatz-Teile behalten Namen und Pivot, damit Platzhalter jederzeit durch
+  bessere Modelle ersetzt werden können. Die Dauer der Inhaltspakete wird nach dem Stil-Test neu geschätzt.
+- Zusammenführung (2026-12-20): E-033 deckt sich mit E-021 (Aussehen zuerst). Widerspruch: E-033 streicht den
+  Compatibility-Renderer, E-021 und der Code behalten ihn als Rückfall für «Sehr niedrig»/«Niedrig» – offen.
+  E-034 ist das Zielbild; umgesetzt sind heute Platzhalter mit Farbpalette (E-020), austauschbar nach E-021.

@@ -6,7 +6,7 @@ Texturen, Icons, 2D-Grafik. **Claude Code** macht daraus Modelle, Texturen, Anim
 Godot-Projekt ein.
 
 Stand: Dezember 2026. Grundlage: Konzept (`documentation/konzept/`), Produktionsstandards, Entscheidungen
-E-014 (Kunststil detailliert-stilisiert), E-020 (Palette), E-021 (gute Grafik als Hauptziel, austauschbar) und
+E-034 (Kunststil detailliert-stilisiert), E-020 (Palette), E-021 (gute Grafik als Hauptziel, austauschbar) und
 der Stand des Godot-Projekts (Platzhalter-Szenen, Bausätze, Welt «Tannental»).
 
 ---
@@ -554,7 +554,7 @@ Bei Rohmodellen aus Tripo/Meshy oder Animationen aus Mixamo zusätzlich sagen, a
 
 | Regel | Wert |
 |---|---|
-| Kunststil | Detailliert-stilisiert (E-014); Konzeptbilder und Stilbild sind die Vorlage; Farben aus der Farbfamilie von `palette_main.png` |
+| Kunststil | Detailliert-stilisiert (E-034); Konzeptbilder und Stilbild sind die Vorlage; Farben aus der Farbfamilie von `palette_main.png` |
 | Massstab, Achsen | 1 Einheit = 1 m, Y oben, Vorderseite −Z; Pivot unten Mitte, Türen/Tore an der Angel, Handgegenstände am Griff |
 | Platzhalter | Ersetzen unter **gleichem Namen, Pivot, Grundmass und Node-Pfaden** (InteractionArea, InteractionPoint, Kollision); Spiellogik nicht ändern |
 | Erzeugung | Kantige Objekte und Pflanzen prozedural: `tools/blender/<bereich>/make_<name>.py`, Masse als benannte Konstanten oben; Quelle `assets/models/source/<name>.blend`, Export `assets/models/<bereich>/<name>.glb` |
@@ -582,7 +582,7 @@ Bei Rohmodellen aus Tripo/Meshy oder Animationen aus Mixamo zusätzlich sagen, a
 
 ### 7.4 Aufträge ohne Bilder (nur Claude Code)
 
-- **Auftrag 0 – Werkzeuge:** Ordner, gemeinsames Blender-Export-Skript, Budgets nach E-014, Schaukasten,
+- **Auftrag 0 – Werkzeuge:** Ordner, gemeinsames Blender-Export-Skript, Budgets nach E-034, Schaukasten,
   Anleitung `documentation/grafik/modelle-erstellen.md`, Blender ins Entscheidungslog.
 - **Auftrag 2 – Licht und Atmosphäre:** Tag/Nacht-Himmel (48 Minuten), Wetter-Voreinstellungen, Farbkorrektur,
   Bodenmaterial, Wind für Laub und Gras, See- und Bach-Wasser, Umriss für Interaktion, Bauvorschau,

@@ -64,7 +64,7 @@ Grafik darf grob sein (Blockout mit einfachen Formen).
 | 6 | Lokaler Server (Solo) + 2 Clients über ENet | Zwei Instanzen sehen sich gegenseitig |
 | 7 | Inventar, Sammeln, Quests und Bauen server-autoritativ | Ein manipulierter Client kann sich kein Material geben |
 | 8 | Speichern/Laden nach [Persistenzmodell](../architecture/persistenz.md) (IDs, Journal, Versionierung) | Server abschiessen, neu starten → kein Verlust ausser max. 60 s Bewegung |
-| 9 | Test auf schwachem PC, Fehler beheben, eCamp-Fork lokal starten und API erkunden, Übergabe | Prototyp-Übergabe in `documentation/uebergaben/` |
+| 9 | Test auf dem Referenz-PC (Mittelklasse), Fehler beheben, eCamp-Fork lokal starten und API erkunden, Übergabe | Prototyp-Übergabe in `documentation/uebergaben/` |
 
 **Kurskorrektur-Punkt:** Zeigt Block B grosse Probleme mit der Architektur, wird sie angepasst, bevor
 Block C beginnt.
@@ -75,7 +75,7 @@ Block C beginnt.
 
 | Paket | Wochen | Inhalt |
 |---|---|---|
-| Kunststil & [Produktionsstandards](../architecture/produktionsstandards.md) | 2 | Farbpalette, Bausatz-Teile, Polygon-Budgets; Stil-Test auf Referenz-PC (Meilenstein M4) |
+| Kunststil & [Produktionsstandards](../architecture/produktionsstandards.md) | 2 | Farbleitfaden, erster Texturatlas, Bausatz-Teile, Polygon-Budgets, Lichtstimmung; Stil-Test als kleiner Ausschnitt in Zielqualität auf dem Referenz-PC (Meilenstein M4). Danach Dauer der Inhaltspakete neu schätzen (E-034) |
 | Welt | 4 | Zonen Lindwil, Fuchsenwald, Pfadiheim, Lagerwiese (ca. 1 × 1 km), Zonen-Streaming, Himmel/Licht |
 | Alltagssysteme | 4 | Fähigkeiten, Pfadi-Rang, Abzeichen (20), Batzen, 2 Jobs, Läden, Gute-Tat-Brett, Energie, Spielzeit & Wetter |
 | Story | 2 | Story-Kapitel 1–3 inkl. Story-Instanz, Eule, Pfadiname |
@@ -157,7 +157,7 @@ Datenquelle wechselt.
 | M1 – Konzept abgenommen | abgeschlossen | Sind alle blockierenden Entscheidungen getroffen? |
 | M2 – Spielspass-Test 1 | Woche 5 | Wollen 3 von 5 Testpersonen weiterspielen? |
 | M3 – Technische Grundlage | Woche 9 | Laufen 2 Clients server-autoritativ, ohne Datenverlust nach Absturz? |
-| M4 – Stil-Test | Woche 11 | Läuft die Dorf-Zone im finalen Stil auf dem Referenz-PC mit 30 FPS? |
+| M4 – Stil-Test | Woche 11 | Sieht der Ausschnitt im Zielstil (Richtung Valheim / Breath of the Wild) überzeugend aus und läuft er auf dem Referenz-PC mit «Hoch» bei 60 FPS? |
 | M5 – Lager-Durchstich | Woche 24 | Funktionieren alle 7 Schritte aus 10.8? |
 | M6 – Vertical Slice | Woche 33 | Lasttest mit 12 Spielern stabil? Spielspass-Test 2 bestanden? |
 | M7 – Alpha | Woche 55 | Spielen Tester freiwillig über mehrere Wochen? Gibt es Datenverlust? |

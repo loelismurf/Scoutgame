@@ -1,7 +1,8 @@
 # Produktionsstandards für Spielinhalte (Baukasten)
 
 Verbindliche Regeln für 3D-Modelle, Gebäude und Weltobjekte. Sie sorgen dafür, dass Inhalte zusammenpassen,
-flüssig laufen und von Mensch und KI nach demselben Muster erstellt werden können.
+flüssig laufen und von Mensch und KI nach demselben Muster erstellt werden können. Zielbild: Mittelklasse-PC
+(E-033) und detailliert-stilisierter Kunststil (E-034); heute gelten die Regeln für die Platzhalter mit Farbpalette.
 
 Stand: umgesetzt (Dezember 2026) – Palette, Bausätze und Budget-Prüfung sind im Projekt. Die Zahlen werden im
 Stil-Test (Meilenstein M4) auf dem Referenz-PC überprüft und dann hier fest eingetragen.
@@ -70,16 +71,17 @@ einem Feldnamen, einfache `CollisionShape3D`-Boxen. Pivot unten in der Mitte, Vo
 `test_art_standards.gd` prüft alles davon; der Schaukasten `tests/art/kit_showcase.tscn` zeigt das Teil
 automatisch an.
 
-## 4. Material- und Farbpalette
+## 4. Materialien, Texturen und Farbpalette
 
 | Regel | Wert |
 |---|---|
-| Hauptpalette | **Eine Farbpaletten-Textur** `assets/textures/palette_main.png`, 256 × 256 px, in Farbfelder von 16 × 16 px eingeteilt |
-| UV-Zuordnung | Jede Fläche eines Modells liegt mit ihren UVs in einem Farbfeld (Low-Poly-Stil ohne Detailtextur) |
-| Farbfelder | Benannte Gruppen: Holz (hell/mittel/dunkel/verwittert), Stein, Gras, Laub (4 Jahreszeiten), Wasser, Dächer, Stoffe (Abteilungsfarben), Haut, Haare, Metall |
-| Materialien | Pro Bausatz **ein** gemeinsames Material; Sondermaterialien (Wasser, Glas, Feuer, Laub mit Wind) nur zentral in `assets/materials/` |
-| Detailtexturen | Ausnahme mit Begründung, max. 512 × 512 px (z. B. Schilder, Wimpel, Logo-Editor) |
-| Beleuchtung | Keine eingebackenen Schatten in Texturen; Licht kommt aus der Engine |
+| Stil | Stilisierte Formen, gemalt wirkende Texturen; feine Details gehören in die Textur, nicht in die Geometrie |
+| Farbleitfaden | `assets/textures/palette_main.png` mit benannten Farbfeldern: Holz (hell/mittel/dunkel/verwittert), Stein, Gras, Laub (4 Jahreszeiten), Wasser, Dächer, Stoffe (Abteilungsfarben), Haut, Haare, Metall. Alle Texturen verwenden diese Farbtöne |
+| Texturatlas | Pro Bausatz **ein** gemeinsamer Atlas (Trim-Sheet), 2'048 × 2'048 px |
+| Einzelobjekte | Standard max. 1'024 px; wichtige Objekte (Pfadiheim, Figuren) max. 2'048 px |
+| Kanäle | Albedo, Normal, ORM (Occlusion/Roughness/Metallic in einer Textur gepackt) |
+| Materialien | Pro Bausatz **ein** gemeinsames Material; Sondermaterialien (Wasser, Glas, Feuer, Laub und Gras mit Wind) nur zentral in `assets/materials/` |
+| Beleuchtung | Keine eingebackenen Schatten in Texturen (leichte Umgebungsverdeckung im ORM erlaubt); Licht kommt aus der Engine |
 
 **Umsetzung:**
 
@@ -99,22 +101,32 @@ automatisch an.
   bis die Welt in Block C neu gebaut wird.
 - Figuren: Die Kleidungsfarbe einer Figur ist ein Feldname (`NpcData.body_swatch`).
 
+**Zielbild (E-034):** Später ersetzen gemalt wirkende Texturen mit einem Atlas pro Bausatz die Palette
+(Regeln oben). Farbleitfaden und erster Atlas werden beim Stil-Test festgelegt und als Bild mit Feldnamen
+in diesem Ordner dokumentiert. Bausatz-Teile behalten Namen und Pivot, damit der Wechsel ohne Umbau geht.
+
 ## 5. Polygon-Budgets (Dreiecke) und LOD
+
+Startwerte, werden im Stil-Test überprüft.
 
 | Objekttyp | LOD 0 (nah) | LOD 1 | LOD 2 / Fernansicht |
 |---|---|---|---|
-| Spielerfigur | 4'000 | 2'000 | 800 |
-| NPC | 3'000 | 1'500 | 600 |
-| Tier (gross / klein) | 2'500 / 800 | 1'200 / 400 | 400 / – |
-| Baum | 1'500 | 600 | Billboard oder 100 |
-| Busch, Stein, Pflanze | 300 | 100 | – (ausblenden) |
-| Bausatz-Teil | 50–300 | – | Gebäude als Ganzes vereinfacht |
-| Gebäude (zusammengesetzt) | max. 6'000 | 2'000 | 400 |
-| Kleines Requisit (Kiste, Eimer, Werkzeug) | 200 | – | ausblenden ab 30 m |
-| Fahrzeug, Boot | 2'000 | 800 | 200 |
+| Spielerfigur | 15'000 | 7'000 | 2'500 |
+| NPC | 10'000 | 5'000 | 1'500 |
+| Tier (gross / klein) | 8'000 / 3'000 | 3'000 / 1'000 | 800 / – |
+| Baum | 8'000 | 3'000 | Impostor/Billboard oder 300 |
+| Busch, Stein, Pflanze | 1'500 | 400 | – (ausblenden) |
+| Bausatz-Teil | 200–2'000 | – | Gebäude als Ganzes vereinfacht |
+| Gebäude (zusammengesetzt) | max. 30'000 | 8'000 | 1'500 |
+| Kleines Requisit (Kiste, Eimer, Werkzeug) | 1'000 | – | ausblenden ab 40 m |
+| Fahrzeug, Boot | 10'000 | 3'000 | 600 |
 
-**LOD-Distanzen (Startwerte):** LOD 0 bis 25 m, LOD 1 bis 80 m, LOD 2 bis Sichtweite des Grafikprofils.
-Umsetzung mit Godot `visibility_range`, Vegetation mit `MultiMeshInstance3D`.
+**LOD-Distanzen (Startwerte):** LOD 0 bis 30 m, LOD 1 bis 100 m, LOD 2 bis Sichtweite des Grafikprofils.
+Umsetzung mit Godot `visibility_range` und automatischem Mesh-LOD beim Import, Vegetation mit
+`MultiMeshInstance3D`.
+
+**Figuren:** Alle menschlichen Figuren teilen **ein gemeinsames Skelett** (max. 60 Knochen), damit
+Animationen (Gehen, Rennen, Sammeln, Bauen …) für alle Figuren gelten. Gesteuert über einen `AnimationTree`.
 
 **Prüfung:** Die Budgets für LOD 0 stehen nach Ordner in `data/art/polygon_budgets.tres` (der längste
 passende Pfad gilt). `tests/unit/test_art_standards.gd` zählt die Dreiecke jeder Szene und meldet
@@ -154,7 +166,7 @@ Budget 300, Bäume 1'500) liegen bei 12–200. LOD-Stufen werden erst mit echten
 ## 9. Prüfliste für ein neues Objekt
 
 1. Massstab und Pivot korrekt (Abschnitte 1–2)?
-2. Nur Farbfelder der Palette verwendet (Abschnitt 4)?
+2. Textur im Bausatz-Atlas oder unter der Grössengrenze, Farbleitfaden eingehalten (Abschnitt 4)?
 3. Unter dem Polygon-Budget, LOD vorhanden (Abschnitt 5)?
 4. Einfache Kollision (Abschnitt 6)?
 5. Interaktionspunkt gesetzt, falls interaktiv (Abschnitt 7)?

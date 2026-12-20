@@ -7,7 +7,7 @@ Bewertung: **W** = Wahrscheinlichkeit, **A** = Auswirkung (hoch / mittel / niedr
 | # | Risiko | W | A | Lösung |
 |---|---|---|---|---|
 | 1 | **Umfang sprengt das Projekt** (Open World + MMO-Elemente + Aufbau + Vereinssystem ist für ein kleines Team riesig) | hoch | hoch | Strikter MVP (Kapitel 11), Phasen mit Prüfpunkten, jede neue Idee muss eine bestehende verdrängen oder in den «Später»-Stapel. Lieber 5 Systeme, die sich gut anfühlen, als 20 halbe |
-| 2 | **Inhalte (3D-Modelle, Animationen, Quests) dauern viel länger als Code** | hoch | hoch | Low-Poly-Stil mit Farbpalette, CC0-Asset-Pakete als Grundlage (z. B. Kenney, Quaternius – Lizenz je Paket prüfen), modulare Bausätze (ein Hausbausatz ergibt 20 Häuser), datengetriebene Quests |
+| 2 | **Inhalte (3D-Modelle, Animationen, Quests) dauern viel länger als Code** | hoch | hoch | Durch den detaillierten Stil (E-034) noch wichtiger: Wirkung über Licht und Atmosphäre statt Detailmenge, gemeinsame Texturatlanten und ein gemeinsames Figuren-Skelett, Stil-Test vor dem Weltbau, CC0-Asset-Pakete als Grundlage (z. B. Kenney, Quaternius – Lizenz je Paket prüfen), modulare Bausätze (ein Hausbausatz ergibt 20 Häuser), datengetriebene Quests |
 | 3 | **Spiel fühlt sich leer an**, weil wenige Spieler online sind | hoch | mittel | Kleine Instanzen (8–12), lebendige NPCs, NPC-Begleiter und NPC-Abteilung, NPC-Grundbeitrag bei Gemeinschaftsprojekten, gemeinsame Treffpunkte (Gute-Tat-Brett, Lagerfeuer) |
 | 4 | **Wirkt wie Lernsoftware**, Nicht-Pfadis springen ab | mittel | hoch | Lernen nur durch Anwenden, Humor, Geschichte im Vordergrund; Spieltests mit Nicht-Pfadis ab dem Vertical Slice |
 | 5 | **Vereinssystem wird zur Verwaltungsarbeit** | mittel | mittel | Leitgedanke «Gemeinschaft statt Verwaltung», jede Funktion mit Spielwirkung, Vorlagen statt Formulare, Funktion streichen, wenn Tests Langeweile zeigen |
@@ -22,14 +22,14 @@ Bewertung: **W** = Wahrscheinlichkeit, **A** = Auswirkung (hoch / mittel / niedr
 |---|---|---|---|---|
 | 10 | **Multiplayer spät eingebaut** → alles muss umgeschrieben werden | hoch (wenn ignoriert) | hoch | Netzwerk in Block B (Woche 6–8), aber schon in Block A alle Logik nach dem Muster «Anfrage → Server prüft»; Solo = lokaler Server |
 | 11 | **Open World in Godot** ohne fertiges Streaming | mittel | mittel | Mittelgrosse Welt, eigene einfache Zonen-Ladelogik, MultiMesh für Vegetation, früher Stil- und Performancetest (Meilenstein M4) |
-| 12 | **Schlechte Performance auf schwachen PCs** | mittel | hoch | Grafikprofile mit Compatibility-Renderer als Rückfallebene, Referenz-PC-Test; schwache PCs sind seit E-021 Zweitziel – «Niedrig» darf schlichter aussehen |
+| 12 | **Schlechte Performance auf der Ziel-Hardware (Mittelklasse) und auf schwachen PCs** | mittel | hoch | Budgets ab Woche 1, Referenz-PC alle zwei Wochen, teure Effekte (SDFGI, volumetrischer Nebel) über Grafikprofile abschaltbar, Test nahe Mindestanforderung vor jedem Meilenstein (E-033); schwache PCs sind Zweitziel (E-021) – «Niedrig» darf schlichter aussehen |
 | 13 | **Spielstände gehen kaputt** nach Updates | mittel | hoch | `save_version` + Migrationsfunktionen, IDs statt Namen, atomares Schreiben, tägliche Backups, Tests mit alten Spielständen |
 | 14 | **Server-Kosten und -Betrieb** wachsen | niedrig (Alpha) | mittel | Alpha auf eigenem PC oder kleinem VPS; keine kostenpflichtigen Backend-Dienste; Kosten vor jedem Ausbau neu prüfen |
 | 15 | **Schummeln / manipulierte Clients** | mittel | niedrig–mittel | Server-Autorität für alle wichtigen Zustände, Plausibilitätsprüfungen; kein Wettbewerb um knappe Güter reduziert den Anreiz |
 | 16 | **Abhängigkeit von Plugins** die nicht mehr gepflegt werden | niedrig | mittel | Möglichst keine Plugins; jedes Plugin im Entscheidungslog begründen; nur Open Source mit Quellcode im Repo |
 | 17 | **Engine-Updates brechen das Projekt** | mittel | mittel | Version festschreiben, Updates nur auf eigenem Branch mit Tests |
 | 18 | **Code wird unverständlich** – beim Vibe Coding besonders wahrscheinlich, weil schnell viel Code entsteht, den niemand Zeile für Zeile geschrieben hat | hoch | hoch | Code-Regeln (Kapitel 9.10), statische Typen, kleine Dateien, Kommentare, Dokumentation im selben Commit, pro Funktion ein Commit mit Test, KI erklärt jede grössere Funktion; regelmässig selbst kleine Änderungen von Hand machen |
-| 19 | **Android-Port später schwierig** | mittel | mittel | Input-Map, skalierbare UI, Grafikprofile, keine Windows-spezifischen Funktionen von Anfang an |
+| 19 | **Android-Port später schwierig**, mit dem detaillierten Look nur als eigene, stark vereinfachte Fassung möglich (E-033) | hoch | mittel | Input-Map, skalierbare UI, keine Windows-spezifischen Funktionen von Anfang an; in Phase 5 neu bewerten |
 
 ## 12.3 Rechtliche, Sicherheits- und Community-Risiken
 

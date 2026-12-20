@@ -117,6 +117,8 @@ Ohne `-Gui` prüft das Skript automatisch, ob sich beide sehen. Heimnetz, Intern
 - **Modular:** Jedes Spielsystem hat eigene Ordner, eigene Dateien und eine dokumentierte Schnittstelle.
 - **Gute Grafik zuerst, schwache PCs als Zweitziel** ([E-021](documentation/architecture/entscheidungen.md)): Das Spiel
   soll auf aktuellen PCs richtig gut aussehen; das Grafikprofil «Niedrig» hält es auf schwachen PCs spielbar.
+- **Zielbild Kunststil:** detailliert-stilisiert in Richtung Valheim / Breath of the Wild, Ziel-Hardware
+  Mittelklasse-PC (E-033, E-034). Heute laufen stilisierte Platzhalter, die austauschbar sind.
 - **Kein Pay-to-win, kein Login-Zwang, kindgerechte Sicherheit.**
 
 ## Lizenz
