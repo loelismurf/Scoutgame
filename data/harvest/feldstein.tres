@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="HarvestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/harvest_data.gd" id="1_harvest"]
+[ext_resource type="Script" path="res://scripts/data_types/harvest_step.gd" id="2_step"]
+[ext_resource type="Script" path="res://scripts/data_types/item_data.gd" id="3_item"]
+[ext_resource type="Resource" path="res://data/items/stein.tres" id="i_stein"]
+[ext_resource type="Resource" path="res://data/items/pickel.tres" id="i_pickel"]
+
+[sub_resource type="Resource" id="Knock"]
+script = ExtResource("2_step")
+prompt_text = "Stein abklopfen"
+item = ExtResource("i_stein")
+amount = 2
+tools = Array[ExtResource("3_item")]([ExtResource("i_pickel")])
+hits_by_hand = 12
+hits_with_tool = 6
+
+[resource]
+script = ExtResource("1_harvest")
+id = "feldstein"
+first_step = SubResource("Knock")
+regrow_seconds = 600.0

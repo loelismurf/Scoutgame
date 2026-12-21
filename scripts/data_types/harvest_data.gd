@@ -1,0 +1,29 @@
+# Beschreibt, wie sich ein Streu-Objekt der Landschaft (Baum, Feldstein) abbauen lässt und wie es
+# nachwächst. Dateien in data/harvest/; eine ScatterLayer verweist im Feld «harvest» darauf.
+#
+# Ablauf Baum:  fällen → liegt am Boden → zerlegen → Strunk → kleiner Baum → 4 Grössen → ausgewachsen
+# Ablauf Stein: abklopfen → weg → nach einer Weile wieder da
+class_name HarvestData
+extends Resource
+
+@export var id: String = ""
+## Erster Schritt: Baum fällen, Stein abklopfen.
+@export var first_step: HarvestStep
+## Zweiter Schritt am gefallenen Stamm. Leer = es bleibt nichts liegen (Steine).
+@export var fallen_step: HarvestStep
+
+@export_group("Nachwachsen")
+## So lange nach dem Abbauen erscheint der kleine Baum bzw. der neue Stein.
+@export_range(1.0, 7200.0, 1.0, "suffix:s") var regrow_seconds: float = 300.0
+## Dauer jeder Wachstumsgrösse bis zur nächsten.
+@export_range(1.0, 7200.0, 1.0, "suffix:s") var growth_seconds: float = 300.0
+## Wachstumsgrössen, die letzte ist ausgewachsen. Leer = sofort in voller Grösse da (Steine).
+@export var growth: Array[GrowthStage] = []
+
+@export_group("Aussehen")
+## Bleibt nach dem Fällen stehen, bis der kleine Baum kommt.
+@export var stump_scene: PackedScene
+## Teil der Baumhöhe, an dem man den liegenden Stamm zerlegen kann.
+@export_range(0.1, 1.0, 0.05) var trunk_share: float = 0.6
+## Höhe eines ausgewachsenen Baums bei Grösse 1 (für die Länge des liegenden Stamms).
+@export_range(0.0, 40.0, 0.1, "suffix:m") var height: float = 0.0

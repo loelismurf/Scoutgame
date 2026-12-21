@@ -36,7 +36,8 @@ beginnt die endlose Geschichte automatisch erst nach dem letzten davon.
   Werkbank, Bauzone, Wegzeichen 1–3 mit Ortsbereich; Story-Instanz mit Brombeeren, Truhe, Ausgang).
 - Die Kompass-Rätsel stimmen mit der Welt überein: Wegzeichen 1 → 2 liegt bei **222°** (122 m),
   Wegzeichen 2 → 3 bei **47°** (309 m).
-- Material reicht: 8 Totholz-Stellen (je 2 Holz), 5 Steinhaufen (je 2 Steine), 3 Beerensträucher
+- Material reicht: Holz und Steine gibt es überall in der Landschaft ([Ressourcen abbauen](ressourcen-abbauen.md)),
+  dazu 8 Totholz-Stellen (je 2 Holz), 5 Steinhaufen (je 2 Steine), 3 Beerensträucher
   (je 3 Beeren), alle wachsen nach 5 Minuten nach.
 - Tests: alle 222 GUT-Tests grün, darunter die 6 Story-Tests (`tests/integration/test_story.gd`).
 
@@ -111,7 +112,7 @@ Ab hier ist die Nebenaufgabe **Knotenkunde** (Eule) freigeschaltet.
 
 | # | Was tun | Wo |
 |---|---|---|
-| 1 | 4 Totholz sammeln | Totholz-Stellen rund ums Heim |
+| 1 | 4 Holz schlagen | Bäume und Totholz rund ums Heim |
 | 2 | Das Feuer in der Feuerschale anzünden | Feuerschale vor dem Heim |
 | 3 | Sich zur Eule ans Feuer setzen (mit ihr sprechen) | Eule |
 

@@ -80,9 +80,9 @@ main("main_1_4", "Die Taufe", "Wer zur Abteilung gehört, bekommt einen Pfadinam
       ("pfadiname", "Wähle deinen Pfadinamen", {"npc_id": "npc_eule"})],
      60, ["team"], 0, ["main_1_3"], rewards=[("pfadikrawatte", 1)])
 main("main_1_5", "Feuer im Kamin", "Ein Heim ohne Feuer ist kein Heim.",
-     "Zum Abschluss machen wir ein Feuer in der Feuerschale. Aber nur mit Totholz – und Wasser steht bereit!",
+     "Zum Abschluss machen wir ein Feuer in der Feuerschale. Aber nur mit trockenem Holz – und Wasser steht bereit!",
      "So ein Feuer hat das Falkennest lange nicht mehr gesehen. Das Lagerbuch ist wieder aufgeschlagen.",
-     [("collect", "Sammle 4 Totholz", {"item": "holz", "amount": 4}),
+     [("collect", "Hole 4 Holz im Wald", {"item": "holz", "amount": 4}),
       ("interact", "Zünde das Feuer in der Feuerschale an", {"interaction_id": "feuerschale_falkennest"}),
       ("talk", "Setz dich zur Eule ans Feuer", {"npc_id": "npc_eule"})],
      80, ["ueberleben"], 15, ["main_1_4"])

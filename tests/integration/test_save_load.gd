@@ -58,7 +58,11 @@ func _gather(point_name: String) -> void:
 	var point := _main.get_node("World/GatherPoints/" + point_name) as GatherPoint
 	_player().restore_transform(point.global_position + Vector3(0, 0.1, 1.4), 0.0)
 	await wait_physics_frames(2)
-	assert_true(Server.request_gather(Server.LOCAL_PLAYER_ID, point).ok)
+	var hit_interval: float = GameData.rules.hit_interval_seconds
+	GameData.rules.hit_interval_seconds = 0.0  # ohne Pause zwischen den Schlägen
+	for i: int in point.source.hits_by_hand:
+		assert_true(Server.request_gather(Server.LOCAL_PLAYER_ID, point).ok)
+	GameData.rules.hit_interval_seconds = hit_interval
 
 
 func _build_bench() -> void:

@@ -8,6 +8,7 @@ const PLAYER_ID: int = Server.LOCAL_PLAYER_ID
 
 var _main: Node
 var _player: Player
+var _hit_interval: float = GameData.rules.hit_interval_seconds
 
 
 func before_all() -> void:
@@ -77,7 +78,12 @@ func _journal_text() -> String:
 func _gather(point_name: String) -> RequestResult:
 	var point := _node("GatherPoints/" + point_name) as GatherPoint
 	await _go_to(point)
-	return Server.request_gather(PLAYER_ID, point)
+	GameData.rules.hit_interval_seconds = 0.0  # ohne Pause zwischen den Schlägen
+	var result: RequestResult = Server.request_gather(PLAYER_ID, point)
+	while result.ok and point.is_available():
+		result = Server.request_gather(PLAYER_ID, point)
+	GameData.rules.hit_interval_seconds = _hit_interval
+	return result
 
 
 func _talk(npc_name: String) -> TalkResult:
@@ -104,7 +110,7 @@ func test_2_feuerholz_quest() -> void:
 		"Rüegg bietet eine Quest an (dazu die Job-Schicht Wegpflege)")
 	assert_true(Server.request_accept_quest(PLAYER_ID, "side_feuerholz").ok)
 	assert_eq(await _markers(), Vector2i(0, 0), "Sammelziel ohne Markierung, Angebot weg")
-	assert_string_contains(await _journal_text(), "→  Sammle Totholz")
+	assert_string_contains(await _journal_text(), "→  Hole Holz im Wäldchen")
 
 	await _gather("Totholz2")
 	await _gather("Totholz3")

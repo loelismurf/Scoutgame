@@ -12,7 +12,7 @@
 
 [sub_resource type="Resource" id="Resource_1"]
 script = ExtResource("4_collect_objective")
-description = "Sammle Totholz im Wäldchen"
+description = "Hole Holz im Wäldchen"
 item = ExtResource("3_holz")
 amount = 5
 
@@ -45,8 +45,8 @@ title = "Feuerholz fürs Falkennest"
 description = "Die Eule braucht Holz für das Feuer im Falkennest."
 category = "side"
 giver_npc_id = "npc_rueegg"
-offer_text = "Die Eule im Falkennest will heute Abend ein Feuer machen, hat aber kein Holz. Sammle Totholz im Wäldchen und bring es ihr – aber nur Totholz, gell!"
-completion_text = "Gut gemacht! Und du hast nur Totholz genommen – so gehört sich das. Hier, ein paar Bretter aus der Sägerei."
+offer_text = "Die Eule im Falkennest will heute Abend ein Feuer machen, hat aber kein Holz. Fäll einen Baum im Wäldchen und zerleg den Stamm, oder nimm Totholz. Bring ihr das Holz – und lass den Strunk stehen, gell!"
+completion_text = "Gut gemacht! Wo ein Strunk steht, wächst bald ein neuer Baum. Hier, ein paar Bretter aus der Sägerei."
 required_quests = Array[String]([])
 objectives = Array[ExtResource("2_quest_objective")]([SubResource("Resource_1"), SubResource("Resource_2"), SubResource("Resource_3"), SubResource("Resource_4")])
 reward_items = Array[ExtResource("8_item_amount")]([SubResource("Resource_5")])

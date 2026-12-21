@@ -9,7 +9,7 @@
 
 [sub_resource type="Resource" id="Objective_0"]
 script = ExtResource("3_collect_objective")
-description = "Sammle 4 Totholz"
+description = "Hole 4 Holz im Wald"
 item = ExtResource("4_holz")
 amount = 4
 
@@ -30,7 +30,7 @@ title = "Feuer im Kamin"
 description = "Ein Heim ohne Feuer ist kein Heim."
 category = "main"
 giver_npc_id = ""
-offer_text = "Zum Abschluss machen wir ein Feuer in der Feuerschale. Aber nur mit Totholz – und Wasser steht bereit!"
+offer_text = "Zum Abschluss machen wir ein Feuer in der Feuerschale. Aber nur mit trockenem Holz – und Wasser steht bereit!"
 completion_text = "So ein Feuer hat das Falkennest lange nicht mehr gesehen. Das Lagerbuch ist wieder aufgeschlagen."
 objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
 required_quests = Array[String](["main_1_4"])

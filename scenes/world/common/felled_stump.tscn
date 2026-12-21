@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="palette_mesh"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_bark"]
+top_radius = 0.27
+bottom_radius = 0.36
+height = 0.4
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_cut"]
+top_radius = 0.23
+bottom_radius = 0.23
+height = 0.03
+radial_segments = 8
+rings = 1
+
+[node name="FelledStump" type="Node3D"]
+editor_description = "Strunk eines gefällten Baums. Steht, bis der kleine Baum nachwächst (HarvestField)."
+
+[node name="Bark" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.2, 0)
+mesh = SubResource("CylinderMesh_bark")
+script = ExtResource("palette_mesh")
+swatch = &"rinde"
+
+[node name="Cut" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.41, 0)
+mesh = SubResource("CylinderMesh_cut")
+script = ExtResource("palette_mesh")
+swatch = &"rundholz_schnitt"

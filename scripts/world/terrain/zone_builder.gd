@@ -317,7 +317,9 @@ static func _resample(points: PackedVector2Array) -> PackedVector2Array:
 static func _scatter(sampler: TerrainSampler, rect: Rect2, vegetation_density: float, grid: Dictionary) -> Dictionary:
 	var data: WorldData = sampler.data
 	var instances: Dictionary = {}  # "Schicht:Szene:BlockX:BlockZ" → Array[Transform3D]
+	var spot_ids: Dictionary = {}  # wie «instances», nur abbaubare Schichten: feste Kennung pro Objekt
 	var colliders: Array[Vector4] = []  # x, y, z, Radius
+	var collider_ids: PackedStringArray = []  # Kennung zu jedem Stamm (leer = nicht abbaubar)
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	for layer_index: int in data.scatter_layers.size():
 		var layer: ScatterLayer = data.scatter_layers[layer_index]
@@ -351,9 +353,16 @@ static func _scatter(sampler: TerrainSampler, rect: Rect2, vegetation_density: f
 					instances[key] = []
 				var basis: Basis = Basis(Vector3.UP, yaw).scaled(Vector3.ONE * size)
 				(instances[key] as Array).append(Transform3D(basis, Vector3(x, height, z)))
+				var spot_id: String = ""
+				if layer.harvest != null:
+					spot_id = "%d:%d:%d" % [layer.seed, cell_x, cell_z]
+					if not spot_ids.has(key):
+						spot_ids[key] = PackedStringArray()
+					spot_ids[key].append(spot_id)
 				if layer.collision_radius > 0.0:
 					colliders.append(Vector4(x, height, z, layer.collision_radius * size))
-	return {"scatter": instances, "colliders": colliders}
+					collider_ids.append(spot_id)
+	return {"scatter": instances, "spot_ids": spot_ids, "colliders": colliders, "collider_ids": collider_ids}
 
 
 static func _may_grow(sampler: TerrainSampler, layer: ScatterLayer, x: float, z: float) -> bool:
