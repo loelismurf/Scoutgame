@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/buildings/shelter.glb" id="1_model"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(2.95, 1.8, 0.2)
+
+[sub_resource type="BoxShape3D" id="Shape_1"]
+size = Vector3(2, 0.48, 0.38)
+
+[sub_resource type="CylinderShape3D" id="Shape_2"]
+height = 2.3
+radius = 0.1
+
+[sub_resource type="CylinderShape3D" id="Shape_3"]
+height = 2.3
+radius = 0.1
+
+[sub_resource type="BoxShape3D" id="Shape_4"]
+size = Vector3(3.1, 0.1, 2.55)
+
+[node name="Shelter" type="StaticBody3D"]
+editor_description = "Unterstand mit Bank, 3 × 2 m, offen nach −Z. Modell: tools/blender/buildings/make_rest_place.py"
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Back" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.9, 0.8)
+shape = SubResource("Shape_0")
+
+[node name="Bench" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.24, 0.43)
+shape = SubResource("Shape_1")
+
+[node name="Post0" type="CollisionShape3D" parent="."]
+position = Vector3(-1.35, 1.15, -0.85)
+shape = SubResource("Shape_2")
+
+[node name="Post1" type="CollisionShape3D" parent="."]
+position = Vector3(1.35, 1.15, -0.85)
+shape = SubResource("Shape_3")
+
+[node name="Roof" type="CollisionShape3D" parent="."]
+position = Vector3(0, 2.2, -0.05)
+rotation_degrees = Vector3(-20, 0, 0)
+shape = SubResource("Shape_4")

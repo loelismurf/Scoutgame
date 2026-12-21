@@ -137,6 +137,8 @@ passende Pfad gilt). Für Blender-Modelle gelten die Zielwerte der Tabelle oben 
 Teile von `kit_holz` 28–1'106 (Schindeldach), Stein 400, Farn 144, Gras 12. Vegetation (Auftrag 3): Fichte 2'862,
 Buche 1'820, alte Buche 2'104, Ahorn 1'864, Lärche 1'798, tote Tanne 1'188, Baumstamm 1'193, Strünke bis 592,
 Felswand-Module bis 336, Büsche und Blumen 12–20.
+Lagerbauten (Auftrag 6, erster Teil): Gruppenzelt 8'804, Materialregal 7'996, Lagerküche 5'644, Zweierzelt 5'386, Lagertor 5'276,
+Werkbank 2'162, Picknicktisch 1'460, Truhe 1'364, Brückenstück 948, Kiste 696; Arbeitsstellen mit Modell haben eigene Budgets.
 Bausätze (Auftrag 5): Kreuzbund 1'320, Bahnsteig 904, Tür 748, Tor 532, Mauer 228, Rundholz 116.
 Sammelstellen (Auftrag 4): Steinhaufen 1'440, Totholz 1'327, Speisepilze 689, Sträucher und Kräuter 32–92. Landmarken aus gestapelten Steinen
 haben ein eigenes Budget (4'000). Bäume wechseln ab 85 m (einzeln stehende ab 100–140 m) auf ein Fernbild, die übrigen Stufen macht Godot

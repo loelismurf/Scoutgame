@@ -1,0 +1,136 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/buildings/tent_group.glb" id="1_model"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(1.3628, 1.4, 0.12)
+
+[sub_resource type="BoxShape3D" id="Shape_1"]
+size = Vector3(1.3628, 1.4, 0.12)
+
+[sub_resource type="BoxShape3D" id="Shape_2"]
+size = Vector3(1.3628, 1.4, 0.12)
+
+[sub_resource type="BoxShape3D" id="Shape_3"]
+size = Vector3(1.3628, 1.4, 0.12)
+
+[sub_resource type="BoxShape3D" id="Shape_4"]
+size = Vector3(1.3628, 1.4, 0.12)
+
+[sub_resource type="BoxShape3D" id="Shape_5"]
+size = Vector3(1.3628, 1.4, 0.12)
+
+[sub_resource type="BoxShape3D" id="Shape_6"]
+size = Vector3(1.3628, 1.4, 0.12)
+
+[sub_resource type="BoxShape3D" id="Shape_7"]
+size = Vector3(1.3628, 1.4, 0.12)
+
+[sub_resource type="BoxShape3D" id="Shape_8"]
+size = Vector3(1.3628, 1.4, 0.12)
+
+[sub_resource type="BoxShape3D" id="Shape_9"]
+size = Vector3(1.3628, 1.4, 0.12)
+
+[sub_resource type="BoxShape3D" id="Shape_10"]
+size = Vector3(1.3628, 1.4, 0.12)
+
+[sub_resource type="BoxShape3D" id="Shape_11"]
+size = Vector3(1.3628, 1.4, 0.12)
+
+[sub_resource type="BoxShape3D" id="Shape_12"]
+size = Vector3(1.3628, 1.4, 0.12)
+
+[sub_resource type="BoxShape3D" id="Shape_13"]
+size = Vector3(1.3628, 1.4, 0.12)
+
+[sub_resource type="BoxShape3D" id="Shape_14"]
+size = Vector3(1.3628, 1.4, 0.12)
+
+[sub_resource type="CylinderShape3D" id="Shape_15"]
+height = 3
+radius = 0.09
+
+[node name="TentGroup" type="StaticBody3D"]
+editor_description = "Gruppenzelt, Ø rund 7 m, begehbar. Eingang −Z. Modell: tools/blender/buildings/make_tents.py"
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Wall0" type="CollisionShape3D" parent="."]
+position = Vector3(3.3, 0.7, 0)
+rotation_degrees = Vector3(0, 90, 0)
+shape = SubResource("Shape_0")
+
+[node name="Wall1" type="CollisionShape3D" parent="."]
+position = Vector3(3.0488, 0.7, -1.2629)
+rotation_degrees = Vector3(0, 112.5, 0)
+shape = SubResource("Shape_1")
+
+[node name="Wall2" type="CollisionShape3D" parent="."]
+position = Vector3(2.3335, 0.7, -2.3335)
+rotation_degrees = Vector3(0, 135, 0)
+shape = SubResource("Shape_2")
+
+[node name="Wall3" type="CollisionShape3D" parent="."]
+position = Vector3(1.2629, 0.7, -3.0488)
+rotation_degrees = Vector3(0, 157.5, 0)
+shape = SubResource("Shape_3")
+
+[node name="Wall5" type="CollisionShape3D" parent="."]
+position = Vector3(-1.2629, 0.7, -3.0488)
+rotation_degrees = Vector3(0, 202.5, 0)
+shape = SubResource("Shape_4")
+
+[node name="Wall6" type="CollisionShape3D" parent="."]
+position = Vector3(-2.3335, 0.7, -2.3335)
+rotation_degrees = Vector3(0, 225, 0)
+shape = SubResource("Shape_5")
+
+[node name="Wall7" type="CollisionShape3D" parent="."]
+position = Vector3(-3.0488, 0.7, -1.2629)
+rotation_degrees = Vector3(0, 247.5, 0)
+shape = SubResource("Shape_6")
+
+[node name="Wall8" type="CollisionShape3D" parent="."]
+position = Vector3(-3.3, 0.7, 0)
+rotation_degrees = Vector3(0, 270, 0)
+shape = SubResource("Shape_7")
+
+[node name="Wall9" type="CollisionShape3D" parent="."]
+position = Vector3(-3.0488, 0.7, 1.2629)
+rotation_degrees = Vector3(0, 292.5, 0)
+shape = SubResource("Shape_8")
+
+[node name="Wall10" type="CollisionShape3D" parent="."]
+position = Vector3(-2.3335, 0.7, 2.3335)
+rotation_degrees = Vector3(0, 315, 0)
+shape = SubResource("Shape_9")
+
+[node name="Wall11" type="CollisionShape3D" parent="."]
+position = Vector3(-1.2629, 0.7, 3.0488)
+rotation_degrees = Vector3(0, 337.5, 0)
+shape = SubResource("Shape_10")
+
+[node name="Wall12" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.7, 3.3)
+rotation_degrees = Vector3(0, 360, 0)
+shape = SubResource("Shape_11")
+
+[node name="Wall13" type="CollisionShape3D" parent="."]
+position = Vector3(1.2629, 0.7, 3.0488)
+rotation_degrees = Vector3(0, 382.5, 0)
+shape = SubResource("Shape_12")
+
+[node name="Wall14" type="CollisionShape3D" parent="."]
+position = Vector3(2.3335, 0.7, 2.3335)
+rotation_degrees = Vector3(0, 405, 0)
+shape = SubResource("Shape_13")
+
+[node name="Wall15" type="CollisionShape3D" parent="."]
+position = Vector3(3.0488, 0.7, 1.2629)
+rotation_degrees = Vector3(0, 427.5, 0)
+shape = SubResource("Shape_14")
+
+[node name="Pole" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("Shape_15")

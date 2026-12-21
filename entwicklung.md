@@ -7,7 +7,8 @@ Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar
 vor dem Ausbau zur Alpha). Block E ist programmiert (E-036, E-037); Block D ist programmiert; Spielspass-Test 2 und Tag
 `v0.2-slice` siehe unten.
 **Grafik:** Auftrag 0 (Blender-Werkzeuge, E-040) , Auftrag 1 (Stil-Test, 10 Objekte, E-044) und
-Aufträge 3 (Vegetation, E-045), 4 (Sammelstellen) und 5 (Bausätze) umgesetzt. **Als Nächstes: Auftrag 6 (Gebäude und Lagerbauten)**; alle Bilder liegen bereit
+Aufträge 3 (Vegetation, E-045), 4 (Sammelstellen) und 5 (Bausätze) umgesetzt, Auftrag 6 (Lagerbauten) zu 13 von 17 Bildern. **Als Nächstes: Rest von
+Auftrag 6 (Baumhaus, Aussichtsturm, Nähtisch, eigene Waldhütte)**; alle Bilder liegen bereit
 ([Copilot-Auftrag](documentation/grafik/copilot-auftrag-objekte.md)). Vor einer Veröffentlichung: Rechte der Copilot-Bilder klären.
 **Am Schluss gesammelt (macht der Entwickler):** Stil-Test M4 auf dem Referenz-PC (Schaukasten `tests/art/kit_showcase.tscn`),
 Test auf echtem schwachem PC ([Ablauf](documentation/spieltests/schwacher-pc.md)),
@@ -128,7 +129,10 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
   Zustand; Modelle für Speisepilze und Kräuter liegen bereit (Gegenstände dazu: «Gebietseigene Sammelgüter»)
 - [x] Grafik-Auftrag 5 – Bausätze: Stein, Pionier und Zaun als Modelle, neu Pfeiler, Tür, Geländer, Leiter, Blumenkiste;
   Dorfhäuser mit Türen und Geranien
-- [ ] Grafik-Auftrag 6 – Baubare Gebäude und Lagerbauten
+- [~] Grafik-Auftrag 6 – Baubare Gebäude und Lagerbauten: fertig sind Werkbank, Zelte, Lagertor, Fahnenmast, Wimpelkette,
+  Lagerküche, Truhe, Materialregal, Holzunterstand, Picknicktisch, Unterstand und Hängebrücke
+  ([Bilder](documentation/grafik/bauten_ergebnis/lagerplatz.jpg)). Offen: Baumhaus, Aussichtsturm und Nähtisch (haben noch
+  keinen Platz im Spiel), Waldhütte nach Bild (besteht heute aus `kit_holz`), schlecht aufgestelltes Zelt
 - [ ] Stil-Test auf Referenz-PC – Meilenstein M4 (am Schluss, Schaukasten `tests/art/kit_showcase.tscn`)
 - [x] Welt: Lindwil, Fuchsenwald, Pfadiheim, Lagerwiese (ca. 1 × 1 km), Zonen-Streaming, Himmel/Licht (4 Wo.) –
   Welt «Tannental» aus Daten (`data/world/tannental.tres`), 4 × 4 Zonen, Fernlandschaft, Bach und See, Wald als
@@ -269,3 +273,4 @@ Sammelgüter und – am wichtigsten – Spielspass-Test 1 mit echten Personen.
 | 2026-12-21 | Grafik-Auftrag 3 (Vegetation, E-045): 31 neue Modelle aus den Konzeptbildern, Pflanzen-Atlas, Rinde/Moos/Fels-Texturen, 8 neue Streu-Schichten, Schilf und Seerosen nach Wassertiefe, alte Buche mit Kerbe, Laub löst sich vor der Kamera auf, Bildertour `--nur=natur` | GUT 277/277, Rauchtest bestanden, Bildertour Hoch und Sehr niedrig geprüft, 113–375 FPS |
 | 2026-12-21 | Grafik-Auftrag 4 (Sammelstellen): 6 Modelle voll/abgesammelt, Sammelstellen-Atlas, `GatherPoint` zeigt den abgesammelten Zustand (`Full`/`Depleted`/`Base`), Bildertour `--nur=natur` zeigt beide Zustände | GUT 278/278, Rauchtest bestanden, Bildertour Hoch und Sehr niedrig geprüft |
 | 2026-12-21 | Grafik-Auftrag 5 (Bausätze): 14 Teile von `kit_stein`, `kit_pionier`, `kit_zaun` ersetzt, 5 neue Teile, 7 Texturen und Geranien; Türen und Blumenkisten an den Häusern (`make_world.py`), Kreuzbünde am Gerüst der Waldhütte, Bildertour `--nur=dorf` | GUT 278/278, Rauchtest bestanden, Bildertour Hoch, Mittel und Sehr niedrig geprüft |
+| 2026-12-21 | Grafik-Auftrag 6, erster Teil (Lagerbauten): 17 Modelle zu 13 Bildern, Bibliothek `camp_shapes.py`, Lagerplatz neu aufgebaut (Tor, Zelte, Küche, Tische), Fahne in Abteilungsfarben, Truhe mit beweglichem Deckel, Hängebrücke aus Stücken, Unterstand auf dem Falkenhügel; ausgeblendetes Lager ohne Kollision; Bildertour `--nur=lager` | GUT 279/279, Rauchtest bestanden, Bildertour Hoch und Sehr niedrig geprüft, 237–506 FPS |

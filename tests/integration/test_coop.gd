@@ -157,6 +157,8 @@ func test_bridge_with_two_players() -> void:
 	assert_true(_bridge.request_tie(ME).ok)
 	assert_true(_bridge.is_built())
 	assert_eq(Server.get_state(ME).inventory.count("seil"), 0, "Material verbraucht")
+	var pieces: int = _bridge.get_node("Deck").find_children("*", "MeshInstance3D", false, false).size()
+	assert_gt(pieces, 20, "Bretter und Seile reichen über den Bach")
 	for player_id: int in [ME, FRIEND]:
 		var log: QuestLog = Server.get_state(player_id).quest_log
 		assert_eq(log.get_step("side_seilbruecke"), 1, "Beide haben die Brücke gebaut")

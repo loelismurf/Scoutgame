@@ -14,7 +14,13 @@ extends Node3D
 const INTERACTION_ID: String = "seilbruecke"
 ## So nah (m) muss man (oder der Begleiter) am Pfosten stehen.
 const ANCHOR_REACH: float = 4.0
+## Länge eines Brückenstücks (SECTION in tools/blender/buildings/make_suspension_bridge.py).
 const PLANK_GAP: float = 0.42
+## Abstand vom Pfosten zum ersten Brett und Länge des Seilstücks (END_LENGTH im Blender-Skript).
+const POST_GAP: float = 0.6
+const ROPES_LENGTH: float = 0.6
+const SECTION_MODEL: PackedScene = preload("res://assets/models/buildings/suspension_bridge_section.glb")
+const ROPES_MODEL: PackedScene = preload("res://assets/models/buildings/suspension_bridge_ropes.glb")
 
 ## Abstand der beiden Pfosten (m), quer über den Bach.
 @export var span: float = 11.0
@@ -216,45 +222,29 @@ func _layout() -> void:
 		for anchor: Node3D in [west, east]:
 			anchor.global_position = world.ground_position(anchor.global_position)
 	_status.position = Vector3(0.0, maxf(west.position.y, east.position.y) + 2.6, 0.0)
-	_build_deck(west.position + Vector3(0.6, 0.35, 0.0), east.position + Vector3(-0.6, 0.35, 0.0))
+	_build_deck(west.position + Vector3(POST_GAP, 0.35, 0.0), east.position + Vector3(-POST_GAP, 0.35, 0.0))
 
 
-# Bretter in einem leichten Bogen nach unten, zwei Handläufe aus Seil, eine Kollisionsrampe.
+# Brückenstücke in einem leichten Bogen nach unten, Seile bis zu den Pfosten, eine Kollisionsrampe.
 func _build_deck(start: Vector3, end: Vector3) -> void:
 	for child: Node in _deck.get_children():
 		child.queue_free()
 	var length: float = start.distance_to(end)
 	var count: int = maxi(int(length / PLANK_GAP), 2)
 	var sag: float = 0.35
-	var plank_mesh := BoxMesh.new()
-	plank_mesh.size = Vector3(0.32, 0.06, 1.2)
 	var points: Array[Vector3] = []
 	for i: int in count + 1:
 		var t: float = float(i) / count
 		points.append(start.lerp(end, t) + Vector3(0.0, -sag * 4.0 * t * (1.0 - t), 0.0))
+	var section_mesh: Mesh = _mesh_of(SECTION_MODEL)
 	for i: int in count + 1:
-		var plank := PaletteMesh.new()
-		plank.mesh = plank_mesh
-		plank.swatch = &"holz_verwittert" if i % 3 == 0 else &"holz_mittel"
-		plank.position = points[i]
-		plank.rotation.y = 0.04 * sin(i * 1.7)
-		_deck.add_child(plank)
-	var rope_mesh := CylinderMesh.new()
-	rope_mesh.top_radius = 0.03
-	rope_mesh.bottom_radius = 0.03
-	rope_mesh.radial_segments = 6
-	for side: float in [-0.62, 0.62]:
-		for i: int in count:
-			var a: Vector3 = points[i] + Vector3(0.0, 0.9, side)
-			var b: Vector3 = points[i + 1] + Vector3(0.0, 0.9, side)
-			var rope := PaletteMesh.new()
-			var segment := rope_mesh.duplicate() as CylinderMesh
-			segment.height = a.distance_to(b) + 0.02
-			rope.mesh = segment
-			rope.swatch = &"seil"
-			_deck.add_child(rope)
-			rope.look_at_from_position((a + b) * 0.5, b, Vector3.FORWARD if absf((b - a).normalized().y) > 0.9 else Vector3.UP)
-			rope.rotate_object_local(Vector3.RIGHT, PI * 0.5)
+		var along: Vector3 = points[mini(i + 1, count)] - points[maxi(i - 1, 0)]
+		_add_piece(section_mesh, points[i], along, length / count / PLANK_GAP)
+	# Übergang: Handläufe vom ersten und letzten Brett zu den Pfosten.
+	var ropes_mesh: Mesh = _mesh_of(ROPES_MODEL)
+	var gap: float = POST_GAP - PLANK_GAP * 0.5
+	for tip: Array in [[points[0], -1.0], [points[count], 1.0]]:
+		_add_piece(ropes_mesh, tip[0] + Vector3(tip[1] * (POST_GAP - gap * 0.5), 0.0, 0.0), Vector3.RIGHT, gap / ROPES_LENGTH)
 	# Begehbar: flache Kollisionsstücke entlang der Bretter.
 	for i: int in count:
 		var piece := CollisionShape3D.new()
@@ -264,3 +254,20 @@ func _build_deck(start: Vector3, end: Vector3) -> void:
 		_deck.add_child(piece)
 		piece.position = (points[i] + points[i + 1]) * 0.5
 		piece.rotation.z = atan2(points[i + 1].y - points[i].y, points[i + 1].x - points[i].x)
+
+
+# Ein Stück der Brücke, das in Richtung «along» zeigt; «stretch» gleicht kleine Unterschiede in der Länge aus.
+func _add_piece(mesh: Mesh, at: Vector3, along: Vector3, stretch: float) -> void:
+	var piece := MeshInstance3D.new()
+	piece.mesh = mesh
+	piece.position = at
+	piece.rotation.z = atan2(along.y, along.x)
+	piece.scale.x = stretch
+	_deck.add_child(piece)
+
+
+func _mesh_of(model: PackedScene) -> Mesh:
+	var scene: Node = model.instantiate()
+	var mesh: Mesh = (scene.get_node("Model") as MeshInstance3D).mesh
+	scene.free()
+	return mesh

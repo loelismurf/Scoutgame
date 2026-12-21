@@ -81,6 +81,10 @@ SURFACES: dict[str, dict] = {
     "canvas": {"image": "bausatz/kit_pionier_canvas_texture.png", "crop": None, "size": (512, 512),
                "blend": 0.05, "saturation": 0.75, "tint": (0.95, 0.97, 0.95), "contrast": 1.0, "normal": 2.0,
                "roughness": (1.0, 0.9), "flatten": False, "tile_x": True},
+    # Heller, farbloser Stoff aus demselben Bild: Fahnen und Wimpel bekommen ihre Farbe über die Vertex-Farben.
+    "cloth": {"image": "bausatz/kit_pionier_canvas_texture.png", "crop": None, "size": (512, 512),
+              "blend": 0.05, "saturation": 0.0, "tint": (2.35, 2.35, 2.35), "contrast": 0.8, "normal": 2.0,
+              "roughness": (1.0, 0.9), "flatten": True, "tile_x": True},
 }
 
 ATLAS_CELL: int = 1024

@@ -4,22 +4,13 @@
 [ext_resource type="Script" path="res://scripts/guilds/guild_plot.gd" id="1_plot"]
 [ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="2_interactable"]
 [ext_resource type="Script" path="res://scripts/building/build_zone.gd" id="3_zone"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/camp/flagpole.tscn" id="4_flagpole"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_corner"]
 size = Vector3(0.14, 0.9, 0.14)
 
 [sub_resource type="BoxMesh" id="BoxMesh_rope"]
 size = Vector3(10, 0.03, 0.03)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_mast"]
-top_radius = 0.05
-bottom_radius = 0.07
-height = 4.5
-radial_segments = 8
-rings = 1
-
-[sub_resource type="BoxMesh" id="BoxMesh_banner"]
-size = Vector3(1.1, 0.32, 0.03)
 
 [sub_resource type="BoxMesh" id="BoxMesh_post"]
 size = Vector3(0.1, 1.3, 0.1)
@@ -77,23 +68,9 @@ mesh = SubResource("BoxMesh_rope")
 script = ExtResource("palette_mesh")
 swatch = &"seil"
 
-[node name="Mast" type="MeshInstance3D" parent="."]
-position = Vector3(-3.5, 2.25, -3.5)
-mesh = SubResource("CylinderMesh_mast")
-script = ExtResource("palette_mesh")
-swatch = &"holz_hell"
-
-[node name="BannerTop" type="MeshInstance3D" parent="Mast"]
-position = Vector3(0.6, 1.95, 0)
-mesh = SubResource("BoxMesh_banner")
-script = ExtResource("palette_mesh")
-swatch = &"stoff_weiss"
-
-[node name="BannerBottom" type="MeshInstance3D" parent="Mast"]
-position = Vector3(0.6, 1.63, 0)
-mesh = SubResource("BoxMesh_banner")
-script = ExtResource("palette_mesh")
-swatch = &"stoff_weiss"
+[node name="Mast" parent="." instance=ExtResource("4_flagpole")]
+position = Vector3(-4.2, 0, -4.2)
+rotation_degrees = Vector3(0, 180, 0)
 
 [node name="BuildZone" type="Node3D" parent="."]
 script = ExtResource("3_zone")

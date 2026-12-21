@@ -97,12 +97,14 @@ def _merge_corners(mesh: bpy.types.Mesh) -> None:
 
 def board(part: Part, size: tuple[float, float, float], frame: Matrix, strip: int, rng: random.Random,
           chamfer: float = 0.012, color: Color = WHITE, segments: int = 1, wobble: float = 0.0,
-          top: Callable[[float], float] | None = None, end_material: str = "", material: str = "planks") -> None:
+          top: Callable[[float], float] | None = None, end_material: str = "", material: str = "planks",
+          end_scale: float = 0.46) -> None:
     """Brett oder Balken mit gefasten Längskanten.
 
     size: Breite (x), Dicke (y), Länge (z). frame: Lage; Ursprung = Mitte der Unterseite, Länge nach oben.
     strip: welches der 6 Bretter der Textur (gerade = warm, ungerade = grau verwittert).
-    material: planks, planks_dark oder planks_fresh (gleich aufgeteilt). end_material: Stirnseiten, z. B. wood_end.
+    material: planks, planks_dark oder planks_fresh (gleich aufgeteilt). end_material: Stirnseiten, z. B. wood_end;
+    end_scale: Ausschnitt davon (0,46 = ganze Scheibe mit Rand, kleiner = nur das Innere, für kantige Hölzer).
     wobble: leichte Unregelmässigkeit in Metern. top: Höhe des oberen Endes an der Stelle x (für Schrägen).
     """
     half_x, half_y, length = size[0] / 2, size[1] / 2, size[2]
@@ -137,7 +139,7 @@ def board(part: Part, size: tuple[float, float, float], frame: Matrix, strip: in
         if end_material in ("", "planks"):
             uvs = [(u0 + (p.x / half_x * 0.5 + 0.5) * u_width, v_start + p.y / PLANK_TILE) for p in order]
         else:
-            uvs = [(p.x / half_x * 0.46 + 0.5, p.y / half_y * 0.46 + 0.5) for p in order]
+            uvs = [(p.x / half_x * end_scale + 0.5, p.y / half_y * end_scale + 0.5) for p in order]
         part.face([frame @ p for p in order], uvs, end_material or material, color)
 
 

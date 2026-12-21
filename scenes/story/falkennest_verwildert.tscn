@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="palette_mesh"]
 [ext_resource type="PackedScene" path="res://scenes/story/story_exit.tscn" id="2_exit"]
-[ext_resource type="PackedScene" path="res://scenes/interactables/task_crate.tscn" id="3_crate"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_chest.tscn" id="3_chest"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_branches.tscn" id="4_branches"]
 [ext_resource type="PackedScene" path="res://scenes/world/nature/bush_blackberry.tscn" id="nt_blackberry"]
 
@@ -320,7 +320,7 @@ label_text = "Brombeeren"
 
 [node name="Ranken" parent="Brombeeren" instance=ExtResource("nt_blackberry")]
 
-[node name="Truhe" parent="." instance=ExtResource("3_crate")]
+[node name="Truhe" parent="." instance=ExtResource("3_chest")]
 position = Vector3(-3.1, 0, -2.3)
 interaction_id = "heim_truhe"
 prompt_text = "Alte Truhe öffnen"

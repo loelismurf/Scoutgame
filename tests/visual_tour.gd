@@ -6,7 +6,7 @@
 # Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
 # Mit -- --grafik=ultra (oder hoch, sehr_niedrig …) gilt dieses Grafikprofil; die echten Einstellungen
 # bleiben unberührt (eigene Datei user://tour/settings.cfg).
-# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, natur, dorf, geschichte, entdeckungen, kompass, tagesplan) nur diesen
+# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, natur, dorf, lager, geschichte, entdeckungen, kompass, tagesplan) nur diesen
 # Teil (schneller beim Prüfen einzelner Fenster).
 # Mit -- --fps misst die Tour an jedem Aussichtspunkt die Bildrate (ohne VSync, nach dem Nachladen der Welt).
 extends Node
@@ -81,6 +81,10 @@ func _run() -> void:
 		return
 	if _only == "dorf":
 		await _tour_village()
+		get_tree().quit()
+		return
+	if _only == "lager":
+		await _tour_camp_buildings(state)
 		get_tree().quit()
 		return
 	if _only == "kompass":
@@ -453,6 +457,38 @@ func _tour_village() -> void:
 	await _photo(Vector3(-206, 1.7, -61), Vector3(-203, 2.4, -69), "k6_hochsitz")
 	await _photo(Vector3(8, 1.7, 113), _node("Markt/Marktstand").global_position * Vector3(1, 0, 1) + Vector3(0, 1.2, 0), "k7_markt")
 	await _photo(Vector3(4, 1.7, 142), Vector3(-6, 5, 110), "k8_dorfplatz")
+
+
+# Lagerbauten (Grafik-Auftrag 6): Lagerplatz, Werkbank, Materiallager, Abteilungsplatz, Hängebrücke, Unterstand.
+func _tour_camp_buildings(state: PlayerState) -> void:
+	state.camp.set_phase(CampState.RUNNING)
+	await _photo(Vector3(12, 1.7, -4), Vector3(17, 1.4, 14), "l1_lagertor")
+	await _photo(Vector3(10.5, 1.7, 14), Vector3(3.5, 0.7, 17.5), "l2_kueche")
+	await _photo(Vector3(16, 1.7, 16), Vector3(15, 1.0, 28), "l3_zelte")
+	await _photo(Vector3(17.5, 1.6, 21), Vector3(20, 0.6, 24), "l3b_zelt_nah")
+	await _photo(Vector3(4.5, 1.7, 26), Vector3(20, 2.6, 13), "l4_lagerplatz")
+	state.camp.cancel()
+	await _photo(Vector3(3.6, 1.6, -19), Vector3(6.8, 0.7, -20.5), "l5_werkbank")
+	if state.account_id.is_empty():
+		state.account_id = "tour"
+	Server.raise_stat(Server.LOCAL_PLAYER_ID, "story_chapter", 3)
+	Events.guild_requested.emit(GuildPanel.PAGE_FOUND)
+	await _frames(5)
+	var settings: Dictionary = (_hud.get_open_panel() as GuildPanel).draft.duplicate(true)
+	settings["name"] = "Pfadi Bergfalken"
+	settings["tie_colors"] = [2, 4]
+	Server.departments.request_found(Server.LOCAL_PLAYER_ID, settings)
+	Server.departments.request_choose_plot(Server.LOCAL_PLAYER_ID, "platz_dachs")
+	_hud.close_panel()
+	await _photo(Vector3(-43, 1.7, 48.5), Vector3(-47, 1.1, 46), "l6_materiallager")
+	await _photo(Vector3(-47, 1.7, 44), Vector3(-38, 3.6, 33), "l7_abteilungsplatz")
+	(_node("RopeBridgeTannbach") as RopeBridge)._set_built(true)
+	await _photo(Vector3(39.5, 1.7, 17), Vector3(47, 1.6, 12), "l8_haengebruecke")
+	await _photo(Vector3(23, 1.7, -6.5), Vector3(21.5, 1.1, -13), "l9_unterstand")
+	var lid: ChestLid = _node("Interactables/EstrichKiste").get_node("LidMover") as ChestLid
+	lid.open_seconds = 60.0
+	lid.open()
+	await _photo(Vector3(13.6, 1.4, 84.6), Vector3(14.5, 0.4, 82.5), "l10_truhe")
 
 
 # Bild mit eigener Kamera auf Augenhöhe statt der Spielkamera. y zählt ab dem Boden an dieser Stelle.

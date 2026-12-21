@@ -44,6 +44,7 @@
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_table.tscn" id="28_task_table"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_oven.tscn" id="29_task_oven"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_crate.tscn" id="30_task_crate"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_chest.tscn" id="30_task_chest"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_branches.tscn" id="31_task_branches"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_litter.tscn" id="32_task_litter"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_signpost.tscn" id="33_task_signpost"]
@@ -63,6 +64,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/landmarks/grenzstein.tscn" id="lm_grenzstein"]
 [ext_resource type="PackedScene" path="res://scenes/world/landmarks/gumpe_steine.tscn" id="lm_gumpe_steine"]
 [ext_resource type="PackedScene" path="res://scenes/world/landmarks/rastbank.tscn" id="lm_rastbank"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/camp/shelter.tscn" id="b_shelter"]
 [ext_resource type="PackedScene" path="res://scenes/world/landmarks/steg.tscn" id="lm_steg"]
 [ext_resource type="PackedScene" path="res://scenes/world/landmarks/steinmann.tscn" id="lm_steinmann"]
 [ext_resource type="PackedScene" path="res://scenes/world/landmarks/storchennest.tscn" id="lm_storchennest"]
@@ -303,7 +305,7 @@ position = Vector3(13, 0, 79)
 rotation_degrees = Vector3(0, 90, 0)
 data = ExtResource("36_vreni")
 
-[node name="EstrichKiste" parent="Interactables" instance=ExtResource("30_task_crate") groups=["snap_to_ground"]]
+[node name="EstrichKiste" parent="Interactables" instance=ExtResource("30_task_chest") groups=["snap_to_ground"]]
 position = Vector3(14.5, 0, 82.5)
 rotation_degrees = Vector3(0, 15, 0)
 interaction_id = "estrich_kiste"
@@ -471,6 +473,11 @@ location_id = "aussichtspunkt"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="LookoutLocation"]
 shape = SubResource("BoxShape3D_lookout_area")
+
+[node name="UnterstandFalkenhuegel" parent="." instance=ExtResource("b_shelter") groups=["snap_to_ground"]]
+position = Vector3(21.5, 0, -13)
+rotation_degrees = Vector3(0, 170, 0)
+metadata/keep_clear_radius = 4.0
 
 [node name="Nature" type="Node3D" parent="."]
 editor_description = "Einzelne grosse Naturobjekte, von Hand gesetzt (sie halten den Wald um sich frei)."

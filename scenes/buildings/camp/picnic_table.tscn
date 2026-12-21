@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/buildings/picnic_table.glb" id="1_model"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(2, 0.12, 0.8)
+
+[sub_resource type="BoxShape3D" id="Shape_1"]
+size = Vector3(1.5, 0.64, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_2"]
+size = Vector3(2, 0.45, 0.29)
+
+[sub_resource type="BoxShape3D" id="Shape_3"]
+size = Vector3(2, 0.45, 0.29)
+
+[node name="PicnicTable" type="StaticBody3D"]
+editor_description = "Picknicktisch mit Bänken, 2 × 1,8 m. Modell: tools/blender/buildings/make_rest_place.py"
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Top" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.7, 0)
+shape = SubResource("Shape_0")
+
+[node name="Base" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.32, 0)
+shape = SubResource("Shape_1")
+
+[node name="Seat0" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.225, -0.72)
+shape = SubResource("Shape_2")
+
+[node name="Seat1" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.225, 0.72)
+shape = SubResource("Shape_3")

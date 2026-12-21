@@ -23,6 +23,19 @@ func before_each() -> void:
 	add_child_autofree(_user)
 
 
+func test_chest_lid_opens_and_closes() -> void:
+	var chest: Node3D = (load("res://scenes/interactables/task_chest.tscn") as PackedScene).instantiate() as Node3D
+	add_child_autofree(chest)
+	var mover: ChestLid = chest.get_node("LidMover") as ChestLid
+	mover.move_seconds = 0.05
+	mover.open_seconds = 0.2
+	(chest.get_node("Interactable") as Interactable).interact(_user)
+	await wait_seconds(0.15)
+	assert_almost_eq(mover.lid.rotation.x, deg_to_rad(mover.open_angle), 0.01, "Deckel ist offen")
+	await wait_seconds(0.4)
+	assert_almost_eq(mover.lid.rotation.x, 0.0, 0.01, "Deckel ist wieder zu")
+
+
 func test_nothing_in_range_means_no_target() -> void:
 	await wait_physics_frames(3)
 	assert_null(_interactor.current_target)

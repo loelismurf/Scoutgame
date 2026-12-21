@@ -180,8 +180,9 @@ Der **Name des Materials** im Modellskript entscheidet: `palette` = Farbfelder w
 | `log_peeled` | ein Brett aus `kit_holz_planks_fresh_texture.png` | geschälte Rundhölzer, Pflöcke, Sprossen |
 | `rope` | ein Seil aus `kit_pionier_rope_texture.png` | Seilbünde |
 | `canvas` | `bausatz/kit_pionier_canvas_texture.png` | Blachen, Zelte |
-| `planks_dark`, `planks_fresh` | `bausatz/kit_holz_planks_*_texture.png` | dunkle alte und helle neue Bretter, gleich aufgeteilt wie `planks` (`ms.board(…, material="planks_dark")`); noch nicht verwendet |
-| `shingles` | `bausatz/kit_holz_shingles_texture.png` | Schindeln als Fläche, für kleine Dächer; noch nicht verwendet |
+| `cloth` | dasselbe Bild, entfärbt | Wimpel; die Farbe kommt aus den Vertex-Farben |
+| `planks_dark`, `planks_fresh` | `bausatz/kit_holz_planks_*_texture.png` | dunkle alte und helle neue Bretter, gleich aufgeteilt wie `planks` (`ms.board(…, material="planks_dark")`); hell auf der Werkbank, dunkel noch nicht verwendet |
+| `shingles` | `bausatz/kit_holz_shingles_texture.png` | Schindeldächer von Materialregal und Holzunterstand (`cs.shingle_slope`); eine Wiederholung = 1,6 m |
 | `water_basin` | – (Farbe) | Wasser in Brunnen und Becken |
 | `decor` | `bausatz/kit_holz_details_style.png` | Geranien (Atlas mit 1 Feld, erweiterbar) |
 | `foliage` | `vegetation/leaves_cards_2d.png` | Tannenäste, Birkenlaub, Farn, Gras (ein Atlas mit 2 × 2 Feldern) |
@@ -199,6 +200,35 @@ Der **Name des Materials** im Modellskript entscheidet: `palette` = Farbfelder w
   `plants.tres` (`wind_strength`, `wind_speed`, `backlight_color`, `variation`).
 - **Laub vor der Kamera** löst sich in ein Punktraster auf, damit man die Figur im Wald sieht (`near_fade`: ganz weg bis
   1,5 m, ganz da ab 4 m; nur Laub höher als `near_fade_height`, also nicht Gras und Blumen).
+
+### Lagerbauten: wiederkehrende Formen
+
+`tools/blender/lib/camp_shapes.py` (Kürzel `cs`) enthält alles, was an Lagerbauten immer wieder vorkommt:
+
+| Hilfe | Was sie macht |
+|---|---|
+| `cs.log(part, a, b, radius, rng, foot=0.3)` | Rundholz von a nach b; `foot` = so hoch wächst Moos |
+| `cs.beam(part, a, b, (breite, dicke), rng, richtung)` | Kantholz oder Brett von a nach b |
+| `cs.wrap(…)`, `cs.cross(…)` | Seil um ein Holz gewickelt, Kreuzbund |
+| `cs.guy_line(…)`, `cs.stake(…)` | Abspannseil mit Hering |
+| `cs.sheet(part, form, spalten, reihen, …)` | Stoffbahn aus einer Funktion `form(s, t)`, von beiden Seiten sichtbar |
+| `cs.crate(…)`, `cs.coil(…)`, `cs.bolt(…)` | Kiste, Seilrolle, Schraubenkopf |
+| `cs.shingle_slope(…)` | Dachfläche aus überlappenden Schindelreihen |
+
+| Skript in `tools/blender/buildings/` | Modelle | Szenen |
+|---|---|---|
+| `make_workbench.py` | `workbench` | `scenes/interactables/workbench.tscn` |
+| `make_tents.py` | `tent_2p`, `tent_group` | `scenes/buildings/camp/` |
+| `make_camp_poles.py` | `camp_gate`, `flagpole`, `pennant_line` | `scenes/buildings/camp/` |
+| `make_camp_kitchen.py` | `camp_kitchen` | `scenes/interactables/task_camp_kitchen.tscn` |
+| `make_chest.py` | `chest_personal`, `crate`, `rope_coil` | `task_chest.tscn`, `task_crate.tscn`, Seilbrücke |
+| `make_storage.py` | `storage_rack`, `woodpile` | `scenes/guilds/department_storage.tscn`, `task_woodpile.tscn` |
+| `make_rest_place.py` | `picnic_table`, `shelter` | `scenes/buildings/camp/` |
+| `make_suspension_bridge.py` | `suspension_bridge_anchor`, `…_section`, `…_ropes` | `scripts/coop/rope_bridge.gd` legt die Stücke aus |
+
+- **Fahne:** `Model/FlagTop` und `Model/FlagBottom` sind `PaletteMesh`; ihr `swatch` bestimmt die Farbe.
+- **Truhe:** Der Deckel `Lid` ist ein eigenes Objekt; `scripts/interaction/chest_lid.gd` klappt ihn auf (Winkel und Dauer am Node `LidMover`).
+- **Arbeitsstelle ohne eigenes Aussehen:** `scenes/interactables/task_point.tscn` (Abwaschtrog, Lagerfahne).
 
 ### Neue Pflanze hinzufügen
 

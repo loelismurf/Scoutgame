@@ -1,20 +1,9 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/coop/rope_bridge.gd" id="1_bridge"]
-[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="2_palette"]
 [ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="3_interactable"]
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_post"]
-top_radius = 0.13
-bottom_radius = 0.15
-height = 1.5
-radial_segments = 10
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_coil"]
-top_radius = 0.28
-bottom_radius = 0.28
-height = 0.18
-radial_segments = 12
+[ext_resource type="PackedScene" path="res://assets/models/buildings/suspension_bridge_anchor.glb" id="4_anchor"]
+[ext_resource type="PackedScene" path="res://assets/models/props/rope_coil.glb" id="5_coil"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_reach"]
 radius = 1.6
@@ -25,23 +14,10 @@ script = ExtResource("1_bridge")
 [node name="WestAnchor" type="Node3D" parent="."]
 position = Vector3(-5.5, 0, 0)
 
-[node name="PostLeft" type="MeshInstance3D" parent="WestAnchor"]
-position = Vector3(0, 0.75, -0.65)
-mesh = SubResource("CylinderMesh_post")
-script = ExtResource("2_palette")
-swatch = &"rinde"
+[node name="RopeCoil" parent="WestAnchor" instance=ExtResource("5_coil")]
+position = Vector3(-0.6, 0, 0)
 
-[node name="PostRight" type="MeshInstance3D" parent="WestAnchor"]
-position = Vector3(0, 0.75, 0.65)
-mesh = SubResource("CylinderMesh_post")
-script = ExtResource("2_palette")
-swatch = &"rinde"
-
-[node name="RopeCoil" type="MeshInstance3D" parent="WestAnchor"]
-position = Vector3(-0.5, 0.09, 0)
-mesh = SubResource("CylinderMesh_coil")
-script = ExtResource("2_palette")
-swatch = &"seil"
+[node name="Model" parent="WestAnchor" instance=ExtResource("4_anchor")]
 
 [node name="Interactable" type="Area3D" parent="WestAnchor"]
 position = Vector3(0, 1, 0)
@@ -54,17 +30,7 @@ shape = SubResource("SphereShape3D_reach")
 [node name="EastAnchor" type="Node3D" parent="."]
 position = Vector3(5.5, 0, 0)
 
-[node name="PostLeft" type="MeshInstance3D" parent="EastAnchor"]
-position = Vector3(0, 0.75, -0.65)
-mesh = SubResource("CylinderMesh_post")
-script = ExtResource("2_palette")
-swatch = &"rinde"
-
-[node name="PostRight" type="MeshInstance3D" parent="EastAnchor"]
-position = Vector3(0, 0.75, 0.65)
-mesh = SubResource("CylinderMesh_post")
-script = ExtResource("2_palette")
-swatch = &"rinde"
+[node name="Model" parent="EastAnchor" instance=ExtResource("4_anchor")]
 
 [node name="Interactable" type="Area3D" parent="EastAnchor"]
 position = Vector3(0, 1, 0)

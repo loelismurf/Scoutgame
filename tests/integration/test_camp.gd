@@ -111,6 +111,7 @@ func test_3_and_4_material_and_start() -> void:
 	assert_true(_state().quest_log.is_active("camp_%s_zmittag" % TEMPLATE), "erster Block ist eine Mission")
 	await wait_process_frames(2)
 	assert_true((_node("CampSite") as CampSite).visible, "Zelte stehen auf der Lagerwiese")
+	assert_true(_node("CampSite/Gate").can_process(), "das Lagertor hat eine Kollision")
 
 
 func test_5_do_activities() -> void:
@@ -169,6 +170,8 @@ func test_6_finish_camp() -> void:
 	assert_true(_state().progression.has_badge("lager_wochenende_falkennest"), "Lagerabzeichen")
 	await wait_process_frames(2)
 	assert_false((_node("CampSite") as CampSite).visible, "Lagerwiese wieder leer")
+	assert_false(_node("CampSite/Gate").can_process(), "unsichtbares Lagertor steht niemandem im Weg")
+	assert_true(_node("CampSite/PostenLocation").can_process(), "der Ort des Postens meldet weiter")
 
 
 func test_7b_chronicle_and_badges_survive_saving() -> void:

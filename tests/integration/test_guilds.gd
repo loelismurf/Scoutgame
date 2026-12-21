@@ -178,8 +178,8 @@ func test_plot_choice_and_world_sign() -> void:
 	await wait_process_frames(2)
 	var plot := _main.get_node("World/Interactables/PlotFuchs") as GuildPlot
 	assert_string_contains((plot.get_node("Sign/Label") as Label3D).text, "Pfadi Bergfalken", "Schild zeigt die Abteilung")
-	assert_true((plot.get_node("Mast/BannerTop") as Node3D).visible, "Wimpel weht")
-	assert_eq((plot.get_node("Mast/BannerTop") as PaletteMesh).swatch, GameData.logo_parts.swatch_at(0))
+	assert_true((plot.get_node("Mast/Model/FlagTop") as Node3D).visible, "Fahne weht")
+	assert_eq((plot.get_node("Mast/Model/FlagTop") as PaletteMesh).swatch, GameData.logo_parts.swatch_at(0))
 
 
 func test_neckerchief_in_department_colors() -> void:

@@ -1,35 +1,20 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="palette_mesh"]
 [ext_resource type="Script" path="res://scripts/interaction/task_spot.gd" id="1_task"]
-[ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="4_interactable"]
-
-[sub_resource type="BoxMesh" id="BoxMesh_0"]
-size = Vector3(0.7, 0.6, 0.7)
-
-[sub_resource type="BoxMesh" id="BoxMesh_1"]
-size = Vector3(0.74, 0.06, 0.74)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_body"]
-size = Vector3(0.75, 0.66, 0.75)
+[ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="2_interactable"]
+[ext_resource type="PackedScene" path="res://assets/models/props/crate.glb" id="3_model"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_reach"]
 radius = 1.1
 
+[sub_resource type="BoxShape3D" id="Shape_1"]
+size = Vector3(0.74, 0.62, 0.64)
+
 [node name="TaskCrate" type="StaticBody3D"]
 script = ExtResource("1_task")
 
-[node name="Crate" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.3, 0)
-mesh = SubResource("BoxMesh_0")
-script = ExtResource("palette_mesh")
-swatch = &"holz_mittel"
-
-[node name="Lid" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.63, 0)
-mesh = SubResource("BoxMesh_1")
-script = ExtResource("palette_mesh")
-swatch = &"holz_dunkel"
+[node name="Model" parent="." instance=ExtResource("3_model")]
+rotation_degrees = Vector3(0, 180, 0)
 
 [node name="Label" type="Label3D" parent="."]
 position = Vector3(0, 1.6, 0)
@@ -40,12 +25,12 @@ outline_size = 6
 font_size = 32
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-position = Vector3(0, 0.33, 0)
-shape = SubResource("BoxShape3D_body")
+position = Vector3(0, 0.31, 0)
+shape = SubResource("Shape_1")
 
 [node name="Interactable" type="Area3D" parent="."]
 position = Vector3(0, 0.8, 0)
-script = ExtResource("4_interactable")
+script = ExtResource("2_interactable")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
 shape = SubResource("SphereShape3D_reach")

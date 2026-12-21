@@ -1,20 +1,11 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="palette_mesh"]
 [ext_resource type="Script" path="res://scripts/crafting/crafting_station.gd" id="1_station"]
 [ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="4_interactable"]
-
-[sub_resource type="BoxMesh" id="BoxMesh_top"]
-size = Vector3(1.6, 0.1, 0.8)
-
-[sub_resource type="BoxMesh" id="BoxMesh_leg"]
-size = Vector3(0.1, 0.85, 0.1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_saw"]
-size = Vector3(0.5, 0.04, 0.15)
+[ext_resource type="PackedScene" path="res://assets/models/buildings/workbench.glb" id="5_model"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_bench"]
-size = Vector3(1.6, 0.9, 0.8)
+size = Vector3(2, 0.9, 0.8)
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_reach"]
 radius = 1.1
@@ -22,42 +13,8 @@ radius = 1.1
 [node name="Workbench" type="StaticBody3D"]
 script = ExtResource("1_station")
 
-[node name="Top" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.9, 0)
-mesh = SubResource("BoxMesh_top")
-script = ExtResource("palette_mesh")
-swatch = &"holz_mittel"
-
-[node name="LegFL" type="MeshInstance3D" parent="."]
-position = Vector3(-0.7, 0.425, 0.3)
-mesh = SubResource("BoxMesh_leg")
-script = ExtResource("palette_mesh")
-swatch = &"holz_dunkel"
-
-[node name="LegFR" type="MeshInstance3D" parent="."]
-position = Vector3(0.7, 0.425, 0.3)
-mesh = SubResource("BoxMesh_leg")
-script = ExtResource("palette_mesh")
-swatch = &"holz_dunkel"
-
-[node name="LegBL" type="MeshInstance3D" parent="."]
-position = Vector3(-0.7, 0.425, -0.3)
-mesh = SubResource("BoxMesh_leg")
-script = ExtResource("palette_mesh")
-swatch = &"holz_dunkel"
-
-[node name="LegBR" type="MeshInstance3D" parent="."]
-position = Vector3(0.7, 0.425, -0.3)
-mesh = SubResource("BoxMesh_leg")
-script = ExtResource("palette_mesh")
-swatch = &"holz_dunkel"
-
-[node name="Saw" type="MeshInstance3D" parent="."]
-position = Vector3(0.3, 0.97, 0.05)
-rotation_degrees = Vector3(0, 20, 0)
-mesh = SubResource("BoxMesh_saw")
-script = ExtResource("palette_mesh")
-swatch = &"holz_dunkel"
+[node name="Model" parent="." instance=ExtResource("5_model")]
+rotation_degrees = Vector3(0, 180, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 position = Vector3(0, 0.45, 0)
