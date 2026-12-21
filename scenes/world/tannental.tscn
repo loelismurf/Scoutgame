@@ -70,6 +70,7 @@
 [ext_resource type="Script" path="res://scripts/world/timed_presence.gd" id="timed_presence"]
 [ext_resource type="PackedScene" path="res://scenes/world/landmarks/marktstand.tscn" id="lm_marktstand"]
 [ext_resource type="Script" path="res://scripts/story/endless/story_sites.gd" id="90_story_sites"]
+[ext_resource type="Script" path="res://scripts/world/harvest/harvest_field.gd" id="92_harvest"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
 sky_top_color = Color(0.3, 0.5, 0.82, 1)
@@ -134,6 +135,10 @@ clock = NodePath("../Clock")
 [node name="Landscape" type="Node3D" parent="."]
 script = ExtResource("2_streamer")
 world_data = ExtResource("3_world_data")
+
+[node name="Harvest" type="Node3D" parent="." node_paths=PackedStringArray("streamer")]
+script = ExtResource("92_harvest")
+streamer = NodePath("../Landscape")
 
 [node name="Interactables" type="Node3D" parent="."]
 

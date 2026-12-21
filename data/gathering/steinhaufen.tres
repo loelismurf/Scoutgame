@@ -2,11 +2,16 @@
 
 [ext_resource type="Script" path="res://scripts/data_types/gather_source_data.gd" id="1_gather_source_data"]
 [ext_resource type="Resource" path="res://data/items/stein.tres" id="2_stein"]
+[ext_resource type="Script" path="res://scripts/data_types/item_data.gd" id="3_item"]
+[ext_resource type="Resource" path="res://data/items/pickel.tres" id="i_pickel"]
 
 [resource]
 script = ExtResource("1_gather_source_data")
 id = "steinhaufen"
-prompt_text = "Steine sammeln"
+prompt_text = "Steine abklopfen"
 item = ExtResource("2_stein")
 amount = 2
 respawn_seconds = 300.0
+tools = Array[ExtResource("3_item")]([ExtResource("i_pickel")])
+hits_by_hand = 8
+hits_with_tool = 4

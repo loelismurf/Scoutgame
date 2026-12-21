@@ -137,8 +137,12 @@ func test_5_chapter_1_completes() -> void:
 	for point_name: String in ["Totholz1", "Totholz2", "Totholz3"]:
 		var point := _main.get_node("World/GatherPoints/" + point_name) as GatherPoint
 		await _go_to(point)
-		Server.request_gather(PLAYER_ID, point)
-	assert_eq(_quests().get_step("main_1_5"), 1, "genug Totholz gesammelt")
+		var hit_interval: float = GameData.rules.hit_interval_seconds
+		GameData.rules.hit_interval_seconds = 0.0  # ohne Pause zwischen den Schlägen
+		for i: int in point.source.hits_by_hand:
+			Server.request_gather(PLAYER_ID, point)
+		GameData.rules.hit_interval_seconds = hit_interval
+	assert_eq(_quests().get_step("main_1_5"), 1, "genug Holz geholt")
 	assert_true((await _use(_node("Feuerschale"))).ok)
 	await _talk("Eule")
 	assert_true(_quests().is_completed("main_1_5"))

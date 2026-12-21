@@ -29,6 +29,8 @@ const GROUP: StringName = &"interactables"
 ## true = das Objekt ist nur für Aufgaben da (Arbeitsstelle wie Äste oder Teigtisch). Bringt das
 ## Benutzen keine Aufgabe weiter, erklärt der Server, warum (falsche Reihenfolge, Werkzeug fehlt …).
 @export var quest_only: bool = false
+## Taste gedrückt halten wiederholt das Benutzen so oft (Bäume fällen, Steine abklopfen). 0 = nur einmal.
+@export_range(0.0, 5.0, 0.05, "suffix:s") var repeat_seconds: float = 0.0
 
 
 func _ready() -> void:

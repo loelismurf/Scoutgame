@@ -107,6 +107,11 @@ func gather(point: GatherPoint) -> void:
 		_finish(&"gather", Server.request_gather(Server.LOCAL_PLAYER_ID, point).ok, point)
 
 
+## Ein Schlag auf einen Baum oder Stein der Landschaft (Kennung aus HarvestField).
+func harvest(spot_id: String) -> void:
+	_simple_action(&"harvest", [spot_id])
+
+
 func talk(npc: Npc) -> void:
 	if is_remote():
 		_rpc_talk.rpc_id(1, _path_of(npc), _own_position())
@@ -410,6 +415,10 @@ func _run_guild_action(player_id: int, action: String, args: Array) -> RequestRe
 func _run_action(player_id: int, action: StringName, args: Array) -> RequestResult:
 	var refused := RequestResult.failure("Ungültige Anfrage.")
 	match action:
+		&"harvest":
+			if args.size() != 1 or not args[0] is String:
+				return refused
+			return Server.request_harvest(player_id, args[0])
 		&"use_board":
 			if args.size() != 1 or not args[0] is NodePath:
 				return refused
@@ -782,7 +791,7 @@ func _is_remote_peer(player_id: int) -> bool:
 
 @rpc("authority", "call_remote", "reliable")
 func _receive_state(data: Dictionary, account_id: String) -> void:
-	var first: bool = _mirror == null
+	var first: bool = get_state().account_id.is_empty()
 	get_state().account_id = account_id
 	get_state().load_from_dict(data)
 	if first:

@@ -12,6 +12,8 @@ extends Node
 
 ## Die Spieler-ID des lokalen Spielers (im Solo-Spiel immer 1).
 const LOCAL_PLAYER_ID: int = 1
+## Schläge dürfen um so viel früher kommen als hit_interval_seconds.
+const HIT_INTERVAL_TOLERANCE: float = 0.6
 
 ## Der Rucksack eines Spielers hat sich verändert.
 signal inventory_changed(player_id: int)
@@ -46,6 +48,8 @@ signal department_changed(department_id: String)
 var _states: Dictionary = {}
 # player_id → Spielerfigur in der Welt (für Entfernungsprüfungen)
 var _player_nodes: Dictionary = {}
+# player_id → Zeitpunkt (ms) des letzten Schlags beim Abbauen
+var _last_hits: Dictionary[int, int] = {}
 ## Lager (Lager-Durchstich): scripts/camp/camp_service.gd
 var camps: CampService = CampService.new(self)
 ## Spielerabteilungen (Block D): scripts/guilds/department_registry.gd
@@ -111,6 +115,7 @@ func remove_player(player_id: int) -> void:
 	if companions != null:
 		companions.release(player_id)
 	_player_nodes.erase(player_id)
+	_last_hits.erase(player_id)
 	_states.erase(player_id)
 
 
@@ -229,6 +234,7 @@ func find_building(object_id: String) -> Node3D:
 ## Setzt alles zurück (für Tests).
 func reset() -> void:
 	_states.clear()
+	_last_hits.clear()
 	_player_nodes.clear()
 	departments.clear()
 	groups.clear()
@@ -262,12 +268,48 @@ func request_gather(player_id: int, point: GatherPoint) -> RequestResult:
 	if not _is_near(player_id, point.global_position, GameData.rules.max_use_distance):
 		return _fail(player_id, "Das ist zu weit weg.")
 	var source: GatherSourceData = point.source
-	if not state.inventory.add(source.item.id, source.amount):
+	if not state.inventory.can_add(source.item.id, source.amount):
 		return _fail(player_id, "Dein Rucksack ist voll.")
+	if source.is_hard_work() and not _may_hit(player_id):
+		return RequestResult.failure("Zu schnell.")
+	if not point.hit(source.hits_for(state.inventory)):
+		return RequestResult.success()  # noch nicht fertig
+	state.inventory.add(source.item.id, source.amount)
 	point.deplete()
 	gather_point_depleted.emit(point)
 	_notify(player_id, tr("+%d %s") % [source.amount, source.item.display_name])
 	count_stat(player_id, "gathered", source.amount)
+	_spend_energy(player_id, "gather")
+	_process_quest_event(player_id, QuestEvent.new(QuestEvent.INVENTORY_CHANGED))
+	return RequestResult.success()
+
+
+## Ein Schlag auf einen Baum, einen liegenden Stamm oder einen Stein der Landschaft (HarvestField).
+## Material gibt es erst mit dem letzten Schlag.
+func request_harvest(player_id: int, spot_id: String) -> RequestResult:
+	var state: PlayerState = get_state(player_id)
+	var player_node: Node3D = get_player_node(player_id)
+	var field: HarvestField = harvest_field()
+	if state == null or player_node == null or field == null:
+		return RequestResult.failure("Unbekannter Spieler.")
+	var step: HarvestStep = field.current_step(spot_id)
+	if step == null:
+		return _fail(player_id, "Hier ist gerade nichts mehr zu holen.")
+	var place: Vector3 = field.work_position(spot_id, player_node.global_position)
+	if not _is_near(player_id, place, GameData.rules.max_use_distance):
+		return _fail(player_id, "Das ist zu weit weg.")
+	var amount: int = field.current_amount(spot_id)
+	if amount > 0 and not state.inventory.can_add(step.item.id, amount):
+		return _fail(player_id, "Dein Rucksack ist voll.")
+	if not _may_hit(player_id):
+		return RequestResult.failure("Zu schnell.")
+	if not field.hit(spot_id, step.hits_for(state.inventory), player_node.global_position):
+		return RequestResult.success()  # noch nicht fertig
+	if amount <= 0:
+		return RequestResult.success()  # Schössling: gibt nichts
+	state.inventory.add(step.item.id, amount)
+	_notify(player_id, tr("+%d %s") % [amount, step.item.display_name])
+	count_stat(player_id, "gathered", amount)
 	_spend_energy(player_id, "gather")
 	_process_quest_event(player_id, QuestEvent.new(QuestEvent.INVENTORY_CHANGED))
 	return RequestResult.success()
@@ -794,6 +836,10 @@ func share_with_group(player_id: int, event: QuestEvent) -> bool:
 
 
 ## Die NPC-Begleiter der Welt (oder null, z. B. in Tests ohne Welt).
+func harvest_field() -> HarvestField:
+	return get_tree().get_first_node_in_group(HarvestField.GROUP) as HarvestField
+
+
 func companion_manager() -> CompanionManager:
 	return get_tree().get_first_node_in_group(CompanionManager.GROUP) as CompanionManager
 
@@ -1013,6 +1059,17 @@ func _has_other_helpers(site: BuildProject, account_id: String) -> bool:
 		if helper != account_id:
 			return true
 	return false
+
+
+# Schläge kommen höchstens im Takt von hit_interval_seconds. Etwas Spielraum, weil Anfragen über das Netz
+# nicht gleichmässig ankommen.
+func _may_hit(player_id: int) -> bool:
+	var now: int = Time.get_ticks_msec()
+	if _last_hits.has(player_id) \
+			and now - _last_hits[player_id] < GameData.rules.hit_interval_seconds * 1000.0 * HIT_INTERVAL_TOLERANCE:
+		return false
+	_last_hits[player_id] = now
+	return true
 
 
 func _is_near(player_id: int, position: Vector3, max_distance: float) -> bool:

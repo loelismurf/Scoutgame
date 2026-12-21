@@ -22,7 +22,8 @@ Netzwerk-Anfragen (RPC) – die Prüfungen bleiben gleich.
 
 | Anfrage | Prüft | Ergebnis |
 |---|---|---|
-| `request_gather` | Abstand, Sammelpunkt voll, Platz im Rucksack | Gegenstände, Sammelpunkt wächst nach |
+| `request_gather` | Abstand, Sammelpunkt voll, Platz im Rucksack, Schlagtempo | Schlag zählt; beim letzten: Gegenstände, Sammelpunkt wächst nach |
+| `request_harvest` | Abstand, Baum/Stein noch da, Platz im Rucksack, Schlagtempo | Baum fällt, Stamm zerlegt oder Stein weg → [Ressourcen abbauen](ressourcen-abbauen.md) |
 | `request_talk` | Abstand zur Figur | Text + angebotene Quests, Quest-Ereignis «gesprochen» |
 | `request_accept_quest` | Auftraggeber in der Nähe, Vorbedingungen erfüllt | Quest aktiv |
 | `request_interact` | Abstand | Quest-Ereignis «benutzt» (Feuerschale, Tafel …) |
@@ -92,7 +93,8 @@ Alle Dateien sind Godot-Ressourcen (`.tres`) und lassen sich im Inspektor bearbe
 | Ordner | Inhalt | Wichtige Felder |
 |---|---|---|
 | `data/items/` | Gegenstände | `display_name`, `max_stack`, `color` (Platzhalter fürs Symbol), Preise |
-| `data/gathering/` | Was ein Sammelpunkt gibt | `item`, `amount`, `respawn_seconds` (Standard 300 = 5 Min.) |
+| `data/gathering/` | Was ein Sammelpunkt gibt | `item`, `amount`, `respawn_seconds` (Standard 300 = 5 Min.), `hits_by_hand`, `hits_with_tool`, `tools` |
+| `data/harvest/` | Bäume und Steine der Landschaft | Schläge, Ertrag, Wachstum → [Ressourcen abbauen](ressourcen-abbauen.md) |
 | `data/recipes/` | Werkbank-Rezepte | `ingredients`, `result`, `station_id` |
 | `data/buildings/` | Baupläne | `costs`, `scene`, `footprint` (Grösse der Grundfläche für die Platzprüfung) |
 | `data/npcs/` | Figuren | `display_name`, `greeting`, `body_swatch` (Farbfeld der [Palette](../architecture/farbpalette.md)) |
@@ -161,7 +163,7 @@ gefährlich sein kann. Umgesetzt: Feuer anzünden (`feuer`), Schnitzen und Säge
 
 ### Die drei Test-Quests
 
-1. **Feuerholz fürs Falkennest** (Förster Rüegg, Waldrand): 5 Totholz sammeln → der Eule bringen →
+1. **Feuerholz fürs Falkennest** (Förster Rüegg, Waldrand): 5 Holz schlagen → der Eule bringen →
    Feuerschale beim Pfadiheim anzünden → Rüegg berichten. Belohnung: 3 Bretter.
 2. **Der Blick vom Aussichtspunkt** (Eule, nach Quest 1): auf das Plateau steigen → Tafel lesen →
    der Eule erzählen. Belohnung: 2 Seile, 4 Fasern.
@@ -183,7 +185,7 @@ gefährlich sein kann. Umgesetzt: Feuer anzünden (`feuer`), Schnitzen und Säge
 
 ## Bekannte Grenzen (bewusst vereinfacht für Block A)
 
-- Bauen ist sofort fertig: keine Bauetappen, kein «Mithelfen» anderer Spieler (kommt mit dem Netzwerk).
-- Gebaute Objekte und Rucksack werden noch nicht gespeichert (Speichern: Block B, Woche 8).
+- Sitzbank und Feuerstelle sind sofort fertig. Bauetappen und Mithelfen gibt es bei Bauprojekten
+  ([Gemeinsames Bauen](gemeinsames-bauen.md)). Wo gebaut werden darf und was geplant ist: [Bauen](bauen.md).
 - Ist bei einer Quest-Belohnung der Rucksack voll, geht der Rest verloren (mit Meldung). Später: Briefkasten.
 - Symbole der Gegenstände sind Farbflächen; echte Symbole kommen mit dem Kunststil (Block C).

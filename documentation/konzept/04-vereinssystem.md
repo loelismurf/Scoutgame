@@ -26,8 +26,7 @@ Schweizer Pfadibewegung, bleibt aber **spielerisch, einfach und eigenständig**.
    (verhindert unangemessene Inhalte und Urheberrechtsprobleme).
 3. **Krawattenfarben** der Abteilung festlegen (erscheinen automatisch an allen Mitgliedern).
 4. Kurze Beschreibung (aus Textbausteinen + kurzer Freitext, gefiltert).
-5. Grundstück für **Abteilungsheim** und **Lagerplatz** wählen (aus vorbereiteten Plätzen in einer eigenen
-   Abteilungs-Instanz).
+5. Grundstück für das **Vereinsheim** wählen: frei in einem Dorf mit Platz (E-046, [Bauen](../gameplay/bauen.md)).
 
 **Beitreten:** Über das Abteilungsverzeichnis (Filter: aktiv zu welchen Zeiten, Schwerpunkt Bauen/Abenteuer/
 Lager, offen/auf Anfrage) oder per Einladung. Jeder Spieler ist in **genau einer** Abteilung.
@@ -110,14 +109,14 @@ Pädagogisch wertvoll, für Pfadis wiedererkennbar und für Nicht-Pfadis überra
 | Kleingruppe gründen / leiten | ✔ | ✔ | ✔ (eigene) | – | – |
 | Materiallager: einlagern | ✔ | ✔ | ✔ | ✔ | ✔ |
 | Materiallager: entnehmen | Tageslimit | Tageslimit | Tageslimit | **unbegrenzt** | Tageslimit |
-| Bauen auf Abteilungsgelände | ✔ | ✔ | ✔ | ✔ | wenn freigegeben |
-| Bauten abreissen | nur mit 2. Zustimmung | – | – | – | – |
+| Vereinsheim: bauen, dekorieren, abbauen, umziehen (E-046) | ✔ | ✔ | ✔ | ✔ | ✔ |
 | Abteilungskasse ausgeben | nur mit 2. Zustimmung | Lagerbudget | – | Materialbudget | – |
 | Kalender-Events eintragen | ✔ | ✔ | ✔ | ✔ | Vorschlag |
 | Abteilung auflösen | **Mehrheitsabstimmung aller aktiven Mitglieder** | | | | |
 
 ### Schutzmechanismen gegen Machtmissbrauch und Stillstand
-- **Vier-Augen-Prinzip** für Abreissen, grosse Ausgaben und das Entfernen mehrerer Mitglieder.
+- **Vier-Augen-Prinzip** für grosse Ausgaben und das Entfernen mehrerer Mitglieder. Beim Bauen gilt es nicht: Das
+  Vereinsheim lässt sich nicht abreissen, nur umziehen (E-046).
 - **Protokoll:** Alle Lager-Entnahmen, Rollenänderungen und Entfernungen sind für alle Mitglieder sichtbar.
 - **Inaktive Leitung:** Ist die Abteilungsleitung 30 Tage nicht online, können die übrigen Leitungsrollen
   eine neue Leitung wählen. Das ist **keine Strafe**: Die Person verliert nichts Persönliches und kann
@@ -236,7 +235,8 @@ Schlangenbrot-Abendessen), aus denen man lernt.
 - Spontane **Lagerereignisse**: Gewitter (Material sichern), ein Igel im Küchenzelt, Besuch von Eule.
 
 **3. Lagerabschluss**
-- Abbau (Material zurück ins Lager, Platz sauber hinterlassen = Bonus für Naturkenntnisse).
+- Abbau ist Pflicht: Alle Lagerbauten müssen weg sein, bevor das Lager abgeschlossen wird (E-046). Material
+  zurück ins Lager, Platz sauber hinterlassen = Bonus für Naturkenntnisse.
 - **Lagerchronik:** Automatisch erzeugte Seite mit Programm, Fotos, Teilnehmenden, besonderen Momenten.
 - **Lagerabzeichen** (pro Lagerart und Motto) – das wichtigste Sammelobjekt für Lagerfans.
 

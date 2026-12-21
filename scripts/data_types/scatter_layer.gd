@@ -30,3 +30,5 @@ extends Resource
 ## Sichtweite in Metern (0 = Sichtweite des Grafikprofils).
 @export_range(0.0, 2000.0, 1.0, "suffix:m") var visibility_distance: float = 0.0
 @export var seed: int = 1
+## Abbauen und Nachwachsen (Bäume, Steine). Leer = reine Kulisse. Jede Schicht braucht dann einen eigenen «seed».
+@export var harvest: HarvestData

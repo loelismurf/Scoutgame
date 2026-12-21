@@ -19,6 +19,8 @@
 [ext_resource type="PackedScene" path="res://scenes/world/nature/flowers_meadow.tscn" id="s_flowers_meadow"]
 [ext_resource type="PackedScene" path="res://scenes/world/nature/fern.tscn" id="s_fern"]
 [ext_resource type="PackedScene" path="res://scenes/world/nature/rock_small.tscn" id="s_rock_small"]
+[ext_resource type="Resource" path="res://data/harvest/baum.tres" id="h_baum"]
+[ext_resource type="Resource" path="res://data/harvest/feldstein.tres" id="h_feldstein"]
 
 [sub_resource type="FastNoiseLite" id="Noise_ground"]
 seed = 7
@@ -396,6 +398,7 @@ collision_radius = 0.3
 clearance = 3
 max_slope = 40
 seed = 11
+harvest = ExtResource("h_baum")
 
 [sub_resource type="Resource" id="Scatter_1"]
 script = ExtResource("6_scatter")
@@ -410,6 +413,7 @@ collision_radius = 0.3
 clearance = 3
 max_slope = 40
 seed = 12
+harvest = ExtResource("h_baum")
 
 [sub_resource type="Resource" id="Scatter_2"]
 script = ExtResource("6_scatter")
@@ -424,6 +428,7 @@ collision_radius = 0.3
 clearance = 4
 max_slope = 30
 seed = 13
+harvest = ExtResource("h_baum")
 
 [sub_resource type="Resource" id="Scatter_3"]
 script = ExtResource("6_scatter")
@@ -438,6 +443,7 @@ collision_radius = 0.15
 clearance = 2
 max_slope = 30
 seed = 14
+harvest = ExtResource("h_baum")
 
 [sub_resource type="Resource" id="Scatter_4"]
 script = ExtResource("6_scatter")
@@ -452,6 +458,7 @@ collision_radius = 0.3
 clearance = 2
 max_slope = 25
 seed = 15
+harvest = ExtResource("h_baum")
 
 [sub_resource type="Resource" id="Scatter_5"]
 script = ExtResource("6_scatter")
@@ -534,6 +541,7 @@ clearance = 2
 max_slope = 60
 visibility_distance = 250
 seed = 25
+harvest = ExtResource("h_feldstein")
 
 [sub_resource type="Resource" id="Path_14"]
 script = ExtResource("5_path")

@@ -137,6 +137,12 @@ einem Gipfel), `ground_offset` hebt den Ort an (Gumpe: auf Uferhöhe statt im Ba
 
 Ansehen: Bildertour mit `-- --nur=entdeckungen` (ein Bild pro Ort, mit Banner).
 
+### Bäume und Steine abbauen
+
+Bäume und Feldsteine der Landschaft sind abbaubar: Die Pflanzenschicht verweist mit `harvest` auf eine Datei in
+`data/harvest/`. Der Zustand liegt im `HarvestField` (`World/Harvest`), nicht in der Zone, und bleibt beim Entladen
+erhalten. Details: [Ressourcen abbauen](../gameplay/ressourcen-abbauen.md).
+
 ### Sammelstellen
 
 Die 21 Stellen rund ums Heim bleiben (die Geschichte braucht sie). Dazu kommen 18 Stellen draussen in der Welt:

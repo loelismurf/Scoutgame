@@ -2,7 +2,8 @@
 #   1. warten, bis der Server Rucksack und Welt geschickt hat
 #   2. zum nächsten vollen Brennnessel-Busch «laufen» (in kleinen, plausiblen Schritten)
 #   3. sammeln → Server muss zustimmen, Fasern landen im Rucksack (Kopie vom Server)
-#   4. schummeln: Sammel-Anfrage mit erfundener Position weit weg → Server muss ablehnen
+#   4. den nächsten Stein der Landschaft abklopfen → Server zählt die Schläge, der Stein verschwindet auch hier
+#   5. schummeln: Sammel-Anfrage mit erfundener Position weit weg → Server muss ablehnen
 # Ausgaben mit «PROBE:» prüft two_instances.ps1.
 extends Node
 
@@ -18,6 +19,7 @@ var _phase_time: float = 0.0
 var _state_received: bool = false
 var _point: GatherPoint = null
 var _fibers_before: int = 0
+var _rock: HarvestSpot = null
 
 
 func _ready() -> void:
@@ -30,6 +32,9 @@ func _physics_process(delta: float) -> void:
 	_phase_time += delta
 	if _elapsed > TIMEOUT_SECONDS:
 		_finish("PROBE: Zeitüberschreitung in Phase «%s»." % _phase, 1)
+		return
+	if _phase != "warten" and not Client.is_remote():
+		_finish("PROBE: Verbindung verloren in Phase «%s»." % _phase, 1)
 		return
 	var player := get_tree().get_first_node_in_group(Player.LOCAL_GROUP) as Player
 	match _phase:
@@ -51,6 +56,22 @@ func _physics_process(delta: float) -> void:
 			if _phase_time > 0.6:
 				var fibers: int = Client.get_state().inventory.count("fasern")
 				print("PROBE: Ehrlich gesammelt – Fasern %d → %d." % [_fibers_before, fibers])
+				_rock = _find_rock(player.global_position)
+				_set_phase("zum_stein" if _rock != null else "schummeln")
+		"zum_stein":
+			var beside: Vector3 = _rock.transform.origin + Vector3(1.0, 0.1, 0.0)
+			player.restore_transform(player.global_position.move_toward(beside, STEP), player.get_yaw())
+			if player.global_position.distance_to(beside) < 0.1:
+				_set_phase("abklopfen")
+		"abklopfen":
+			if Server.harvest_field().phase_of(_rock.id) != HarvestField.Phase.STANDING:
+				_set_phase("steine_zaehlen")
+			elif _phase_time > GameData.rules.hit_interval_seconds:
+				_phase_time = 0.0
+				Client.harvest(_rock.id)
+		"steine_zaehlen":
+			if _phase_time > 0.6:
+				print("PROBE: Stein abgeklopft – Steine: %d." % Client.get_state().inventory.count("stein"))
 				_set_phase("schummeln")
 		"schummeln":
 			_set_phase("schummeln_wartet")
@@ -71,6 +92,15 @@ func _on_request_finished(action: StringName, ok: bool, _target: Variant) -> voi
 		else:
 			print("PROBE: Schummeln abgewiesen (Stein: %d)." % Client.get_state().inventory.count("stein"))
 			_finish("PROBE: FERTIG", 0)
+
+
+func _find_rock(from: Vector3) -> HarvestSpot:
+	var best: HarvestSpot = null
+	for spot: HarvestSpot in Server.harvest_field().spots_near(from, 60.0):
+		if spot.data.id == "feldstein" and (best == null
+				or spot.transform.origin.distance_to(from) < best.transform.origin.distance_to(from)):
+			best = spot
+	return best
 
 
 func _find_full_nettle(from: Vector3) -> GatherPoint:

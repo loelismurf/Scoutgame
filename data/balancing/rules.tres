@@ -9,3 +9,4 @@ max_use_distance = 3.5
 max_station_distance = 3.5
 max_build_distance = 10.0
 dismantle_refund_ratio = 1.0
+hit_interval_seconds = 0.7

@@ -19,7 +19,9 @@ static func spawn(context: Node, world_position: Vector3, text_to_show: String, 
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.no_depth_test = true
 	label.render_priority = 9
-	context.get_tree().current_scene.add_child(label)
+	var tree: SceneTree = context.get_tree()
+	# In Tests gibt es keine aktuelle Szene.
+	(tree.current_scene if tree.current_scene != null else tree.root as Node).add_child(label)
 	label.global_position = world_position
 	return label
 

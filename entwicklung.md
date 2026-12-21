@@ -191,6 +191,24 @@ Sammelgüter und – am wichtigsten – Spielspass-Test 1 mit echten Personen.
 - [ ] Gebietseigene Sammelgüter mit Verwendung (z. B. Tannzapfen, Pilze nach Regen)
 - [ ] Spielspass-Test 1 nachholen (5 Personen, Kapitel 1–3)
 
+### Ressourcen abbauen (Wunsch Entwickler, E-047)
+Beschreibung und Werte: [Ressourcen abbauen](documentation/gameplay/ressourcen-abbauen.md).
+- [x] Bäume fällen (fallen um), Stamm zerlegen, Nachwachsen in 4 Grössen, Steine abklopfen
+- [x] Beil und Pickel an der Werkbank, Totholz und Steinhaufen brauchen Schläge
+- [x] Speichern, Mehrspieler, Tests, Quest-Texte
+- [ ] Raten im Spieltest messen, danach Baukosten aus E-046 neu festlegen
+- [ ] Geräusche und Schlagbewegung der Figur
+
+### Bauen an drei Orten (Wunsch Entwickler, E-046)
+Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
+- [x] Heutiges Bausystem und Zielbild dokumentiert
+- [ ] Grundlage: Art der Bauzone, erlaubte Orte pro Bauplan, `can_place`, Obergrenzen, Baumenü nach Ort
+- [ ] Lager: Lagerfelder, Lagerbauten, Abschluss erst nach vollständigem Abbau
+- [ ] Grundstück in Lindwil: Stelle wählen, einebnen, roden, automatischer Weg, Zelt (Stufe 1)
+- [ ] Eigenheim Stufe 2 und 3: Etappen, drei Ausbauten, Umziehen, Dekoration; Kosten neu festlegen (E-047)
+- [ ] Vereinsheim: dieselben drei Stufen auf grösserem Grundstück, alle Mitglieder dürfen alles
+- [ ] Neue Dörfer: automatisch gründen, wenn alle voll sind, ans Wegnetz anschliessen, auf der Karte zeigen
+
 ### Ausbau zur Alpha
 - [ ] Server-Betrieb & Moderation komplett (2 Wo.)
 - [ ] Abteilungen komplett: alle Rollen, Kleingruppen, Kalender, Abstimmungen (2 Wo.)
@@ -255,3 +273,5 @@ Sammelgüter und – am wichtigsten – Spielspass-Test 1 mit echten Personen.
 | 2026-12-20 | Quests nur zu bestimmten Zeiten (E-042): Felder `only_weekdays`, `only_from_hour`/`only_to_hour`, `only_weathers` in `QuestData`; Figur, Brett, «!» und Server prüfen fürs Annehmen, Hinweis «gibt es nur …»; `HourRange` für Jobs und Quests; neue Quests Markttag (Mi), Nachtwanderung (22–6), Nebel-OL (Nebel); Quest-Orte Fuchsenhubel und Birkensee-Steg | GUT 244/244, Rauchtest bestanden |
 | 2026-12-20 | Tagespläne der Figuren (E-043): `NpcSchedule`/`NpcScheduleEntry` in `data/npc_schedules/`, 26 Treffpunkte `NpcSpot`, Position aus Spieluhr und Wetter berechnet (kein Netzverkehr); 7 Figuren mit Wochentags-/Regenvarianten (Markt Mi, Pfadi-Nachmittag Sa, Volleyball Fr, Förster auf dem Hochsitz), Tätigkeit unter dem Namen, Gruss passt dazu; Marktstand nur mittwochs (`TimedPresence`); Figuren auf der Karte | GUT 252/252, Rauchtest bestanden, Bildertour `--nur=tagesplan` geprüft |
 | 2026-12-20 | Zweig «Welt füllen» mit `main` zusammengeführt (endlose Geschichte und Blender-Werkzeuge waren schon dort): eigene Entscheide neu nummeriert, weil E-039 (endlose Geschichte) und E-040 (Blender-Werkzeuge) schon vergeben waren: E-041 Entdeckungsorte, E-042 Quest-Bedingungen, E-043 Tagespläne; Karte zeigt Wimpel und Figuren; Übersetzungstabelle neu erzeugt; Doku grenzt feste Entdeckungsorte von Wimpel-Orten ab | GUT 273/273, Rauchtest bestanden, Bildertour `--nur=tagesplan` geprüft |
+| 2026-12-21 | Bauen dokumentiert: heutiger Stand (6 Bauzonen, Lücken) und Zielbild Eigenheim und Vereinsheim in drei Stufen, automatisch entstehende Dörfer, Lagerbauten auf Zeit; Kosten aus dem Balancing, Platz für Dörfer gemessen (E-046) → [Bauen](documentation/gameplay/bauen.md) | Nur Dokumentation, kein Code geändert |
+| 2026-12-21 | Ressourcen abbauen statt finden (E-047): alle Bäume und Feldsteine der Landschaft mit Schlägen abbaubar, Baum fällt um, Stamm zerlegen, Nachwachsen in 4 Grössen, Beil und Pickel; Werte in `data/harvest/`; Bretter und Zeltpflöcke nicht mehr verkäuflich; Netzwerktest repariert (Pfad mit Leerzeichen, frischer Spielstand pro Lauf, `--no-ecamp`) → [Ressourcen abbauen](documentation/gameplay/ressourcen-abbauen.md) | GUT 286/286, Rauchtest und Netzwerktest bestanden, Bildertour `--nur=abbauen` geprüft |

@@ -38,7 +38,8 @@ Jedes gespeicherte Objekt hat ein Feld `owner` und eine Rechte-Einstellung:
 
 Die Rechteprüfung liegt an **einer** Stelle im Code (`scripts/save/permissions.gd`), damit jede Anfrage
 gleich geprüft wird. Umgesetzt (2026-12-19): `player:<id>` mit Freigabe `owner` (Standard) oder `all`;
-`department:` und `world` dürfen Spieler nie ändern. Erste geprüfte Aktion: Abbauen (`Server.request_dismantle`).
+`world` dürfen Spieler nie ändern. Erste geprüfte Aktion: Abbauen (`Server.request_dismantle`). Seit Block D:
+`department:<id>` nach Rollenrecht `can_dismantle`, Freigabe `department` fürs Mithelfen an Bauprojekten.
 
 ## 4. Transaktionen (Tausch, Kauf, Spende)
 
@@ -134,7 +135,7 @@ Im Spieltest-Modus bekommt jede Testperson einen eigenen frischen Ordner unter `
 | Rucksack, Quests (ganzer Spielerzustand) | sofort nach jeder Änderung, eine Buchung pro Bild | `journal/current.jsonl` |
 | Neu gebaute Gebäude (Objekt-ID, Bauplan, Besitzer `player:<id>`, Freigabe `access`, Position, Drehung) | sofort | Journal (`buildings_added`) |
 | Abgebaute Gebäude (Objekt-ID) | sofort | Journal (`buildings_removed`) |
-| Alles inkl. Position, Blickrichtung, Nachwachszeiten der Sammelpunkte | alle 60 s und beim Beenden | `world.json`, `players/<id>.json` |
+| Alles inkl. Position, Blickrichtung, Nachwachszeiten der Sammelpunkte, gefällte Bäume und abgebaute Steine (`harvested`, nur Abweichungen) | alle 60 s und beim Beenden | `world.json`, `players/<id>.json` |
 
 Beispiel einer Journal-Zeile:
 `{"tx": "…uuid…", "time": "2026-12-19T09:15:04", "players": {"<spieler-id>": {"inventory": {…}, "quests": {…}}}, "buildings_added": []}`

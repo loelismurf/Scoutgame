@@ -94,7 +94,9 @@ Die sechs Schritte aus dem Briefing werden direkt abgebildet:
 | 6. Nutzen | Fertiges Gebäude schaltet Funktionen frei (Hütte = Schlafplatz/Schnellreise, Feuerstelle = Kochen) |
 
 - **Gebäude verfallen nie** und werden nie zerstört, wenn jemand offline ist.
-- **Bauzonen und Limits:** Persönliche Parzelle (Grösse begrenzt, Anzahl Bauteile begrenzt, z. B. 150),
+- **Drei Orte zum Bauen** (E-046, [Bauen](../gameplay/bauen.md)): Eigenheim (eines pro Spieler) und Vereinsheim
+  (eines pro Abteilung) in einem Dorf, je in drei Stufen vom Zelt bis zum grossen Haus, Lager (nur bis zum Lagerabschluss, dann Abbau).
+- **Limits:** Eigenheim-Grundstück (Grösse begrenzt, Anzahl Bauteile begrenzt, z. B. 150),
   Abteilungsgelände (z. B. 600 Bauteile). Limits stehen in einer Konfigurationsdatei.
 - **Abbauen** gibt 100 % des Materials zurück – Experimentieren wird nicht bestraft.
 
@@ -175,8 +177,8 @@ Freizeitaktivitäten sind wichtige Inhalte, keine Beigabe. Sie sollen auch ohne 
 ### Multiplayer und soziale Interaktion
 
 - **Welt-Instanzen** mit 8–12 Spielern (Startwert, wird in Lasttests überprüft).
-- **Abteilungs-Instanz:** Heim und Lagerplatz einer Abteilung sind eigene, private Bereiche, in die nur
-  Mitglieder und Eingeladene kommen.
+- **Vereinsheim in der offenen Welt:** Das Heim einer Abteilung steht in einem Dorf und ist für alle sichtbar;
+  bauen dürfen dort nur die Mitglieder (E-046, ersetzt die frühere Idee einer eigenen Abteilungs-Instanz).
 - **Spontane Gruppe:** Einladen per Klick auf einen Spieler → gemeinsame Quests, geteilte Questziele,
   Gruppenmarker auf der Karte.
 - **Austausch:** Gegenstände direkt schenken/tauschen (beide bestätigen). **Kein Auktionshaus**
