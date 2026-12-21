@@ -136,7 +136,8 @@ passende Pfad gilt). Für Blender-Modelle gelten die Zielwerte der Tabelle oben 
 Überschreitungen. Stand Stil-Test: Spielfigur 5'995 Dreiecke, Tanne 1'658, Birke 1'088, Feuerstelle 1'270,
 Teile von `kit_holz` 28–1'106 (Schindeldach), Stein 400, Farn 144, Gras 12. Vegetation (Auftrag 3): Fichte 2'862,
 Buche 1'820, alte Buche 2'104, Ahorn 1'864, Lärche 1'798, tote Tanne 1'188, Baumstamm 1'193, Strünke bis 592,
-Felswand-Module bis 336, Büsche und Blumen 12–20. Landmarken aus gestapelten Steinen
+Felswand-Module bis 336, Büsche und Blumen 12–20.
+Sammelstellen (Auftrag 4): Steinhaufen 1'440, Totholz 1'327, Speisepilze 689, Sträucher und Kräuter 32–92. Landmarken aus gestapelten Steinen
 haben ein eigenes Budget (4'000). Bäume wechseln ab 85 m (einzeln stehende ab 100–140 m) auf ein Fernbild, die übrigen Stufen macht Godot
 beim Import. Gemessen auf dem Entwickler-PC (RTX 3060, 1280 × 720, Profil «Hoch», ohne VSync): im dichten Wald
 113–121 FPS, sonst 193–375 FPS (Bildertour mit `-- --nur=natur --fps`). «Mittel» erreicht im Wald 146–176 FPS (vor der

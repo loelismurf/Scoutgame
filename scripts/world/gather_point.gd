@@ -4,6 +4,9 @@
 # Beim Benutzen fragt der Punkt über Client.gather den Server (request_gather); nur der Server legt
 # Gegenstände in den Rucksack und ruft danach deplete() auf. Mitspieler erfahren das über WorldSync.
 #
+# Aussehen: Unter «Visual» steht ein Modell aus tools/blender/gathering/ mit bis zu drei Objekten:
+#   Full (voll), Depleted (abgesammelt, z. B. geschnittene Nesseln) und Base (immer sichtbar).
+#
 # Hinweis Konzept 8.5: Später hat jeder Spieler eigene Sammelpunkt-Zustände. Im Solo-Prototyp gibt es
 # nur einen Zustand pro Punkt.
 class_name GatherPoint
@@ -21,7 +24,10 @@ var _deplete_count: int = 0
 # Laufender Nachwachs-Timer (für den Spielstand: wie lange noch?).
 var _respawn_timer: SceneTreeTimer = null
 
-@onready var _visual: Node3D = $Visual
+# Teil, der beim Sammeln verschwindet. Ohne Objekt «Full» ist es das ganze Aussehen.
+@onready var _full: Node3D = _find_state(&"Full", $Visual)
+# Teil, der nur im abgesammelten Zustand zu sehen ist (kann fehlen).
+@onready var _depleted: Node3D = _find_state(&"Depleted", null)
 @onready var _interactable: Interactable = $Interactable
 
 
@@ -37,6 +43,8 @@ func _ready() -> void:
 	_interactable.interacted.connect(_on_interacted)
 	Client.request_finished.connect(_on_request_finished)
 	add_to_group(GROUP)
+	if _depleted != null:
+		_depleted.visible = false
 
 
 func is_available() -> bool:
@@ -89,16 +97,27 @@ func _on_request_finished(action: StringName, ok: bool, target: Variant) -> void
 func _set_available(value: bool) -> void:
 	_available = value
 	_interactable.enabled = value
-	# Kleine Animation: leer → schrumpft weg, nachgewachsen → wächst mit leichtem Überschwingen.
+	# Kleine Animation: leer → «Full» schrumpft weg und gibt «Depleted» frei,
+	# nachgewachsen → wächst mit leichtem Überschwingen und verdeckt es wieder.
 	if _tween != null:
 		_tween.kill()
 	_tween = create_tween()
 	if value:
-		_visual.visible = true
-		_visual.scale = Vector3.ONE * 0.01
-		_tween.tween_property(_visual, "scale", Vector3.ONE, 0.45) \
+		_full.visible = true
+		_full.scale = Vector3.ONE * 0.01
+		_tween.tween_property(_full, "scale", Vector3.ONE, 0.45) \
 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		if _depleted != null:
+			_tween.tween_callback(_depleted.hide)
 	else:
-		_tween.tween_property(_visual, "scale", Vector3.ONE * 0.01, 0.25) \
+		if _depleted != null:
+			_depleted.visible = true
+		_tween.tween_property(_full, "scale", Vector3.ONE * 0.01, 0.25) \
 			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-		_tween.tween_callback(_visual.hide)
+		_tween.tween_callback(_full.hide)
+
+
+# Sucht im Modell das Objekt eines Zustands (Namen aus dem Blender-Skript).
+func _find_state(state: StringName, fallback: Node3D) -> Node3D:
+	var node := $Visual.find_child(state, true, false) as Node3D
+	return node if node != null else fallback

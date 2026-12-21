@@ -1,8 +1,8 @@
-# Baut den Pflanzen-Atlas (Auftrag 3) aus den Konzeptblättern. Läuft IN Blender:
+# Baut den Pflanzen-Atlas (Auftrag 3) und den Sammelstellen-Atlas (Auftrag 4) aus den Konzeptblättern. Läuft IN Blender:
 #
 #   & "D:\Programme\Blender\blender.exe" --background --factory-startup --python tools/textures/build_plant_atlas.py
 #
-# Ergebnis: assets/textures/models/plants_atlas.png, 4096 × 2048, eingeteilt in 8 × 4 Felder zu 512 px.
+# Ergebnis in assets/textures/models/: plants_atlas.png (8 × 4 Felder zu 512 px) und gathering_atlas.png (4 × 2 Felder).
 #   VIEWS   gemalte Ansichten (Büsche, Blumen, Schilf …): aus dem Konzeptblatt ausgeschnitten, Hintergrund durchsichtig
 #   Zweige  Buche, Ahorn und Lärche: viele kleine Zweige zu einem grossen Büschel zusammengesetzt (je 2 × 2 Felder)
 # Welches Feld welchen Namen hat, steht nur in tools/blender/lib/atlas_cells.py.
@@ -15,7 +15,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "blender" / "lib"))
 import build_model_textures as mt  # noqa: E402
-from atlas_cells import CELL, PLANTS, PLANTS_GRID  # noqa: E402
+from atlas_cells import CELL, SHEETS  # noqa: E402
 
 VEGETATION: Path = mt.IMAGES / "vegetation"
 MARGIN: int = 10          # freier Rand pro Feld, damit in der Ferne nichts vom Nachbarfeld durchscheint
@@ -43,6 +43,18 @@ VIEWS: dict[str, tuple[str, tuple[int, int, int, int], float, tuple]] = {
     "lily_top": ("water_lily", (790, 550, 1530, 955), 0.90, (0.90, 0.92, 0.88)),
     "lily_flower": ("water_lily", (1160, 170, 1405, 294), 0.95, (0.97, 0.97, 0.97)),
     "mushroom": ("mushroom_cluster", (15, 265, 392, 715), 0.92, (0.95, 0.95, 0.95)),
+}
+
+# Sammelstellen: gleich aufgebaut, Konzeptblätter in bilder/sammeln/
+GATHERING_VIEWS: dict[str, tuple[str, tuple[int, int, int, int], float, tuple]] = {
+    "berries_full_a": ("gather_beerenstrauch", (100, 0, 730, 498), 0.90, SOFT),
+    "berries_full_b": ("gather_beerenstrauch", (100, 508, 730, 1010), 0.90, SOFT),
+    "berries_empty_a": ("gather_beerenstrauch", (815, 0, 1440, 498), 0.90, SOFT),
+    "berries_empty_b": ("gather_beerenstrauch", (815, 508, 1440, 1010), 0.90, SOFT),
+    "nettles_full": ("gather_brennnesseln", (30, 15, 775, 462), 0.80, SOFT),
+    "nettles_cut": ("gather_brennnesseln", (800, 300, 1510, 462), 0.80, SOFT),
+    "herbs_full": ("gather_herbs", (15, 15, 740, 456), 0.90, (0.93, 0.93, 0.93)),
+    "herbs_cut": ("gather_herbs", (800, 190, 1525, 456), 0.90, (0.93, 0.93, 0.93)),
 }
 
 
@@ -108,30 +120,43 @@ def graded(piece: np.ndarray, saturation: float, tint: tuple) -> np.ndarray:
     return piece
 
 
-def main() -> None:
-    columns, rows = PLANTS_GRID
-    atlas = np.zeros((rows * CELL, columns * CELL, 4), dtype=np.float32)
+def new_atlas(material: str) -> np.ndarray:
+    columns, rows = SHEETS[material][0]
+    return np.zeros((rows * CELL, columns * CELL, 4), dtype=np.float32)
 
-    def place(name: str, pixels: np.ndarray) -> None:
-        column, row, span = PLANTS[name]
-        atlas[row * CELL:(row + span) * CELL, column * CELL:(column + span) * CELL] = pixels
 
+def place(atlas: np.ndarray, material: str, name: str, pixels: np.ndarray) -> None:
+    column, row, span = SHEETS[material][1][name]
+    atlas[row * CELL:(row + span) * CELL, column * CELL:(column + span) * CELL] = pixels
+
+
+def add_views(atlas: np.ndarray, material: str, folder: Path, views: dict) -> None:
+    """Schneidet alle Ansichten einer Tabelle aus und legt sie in ihre Felder."""
     sheets: dict[str, np.ndarray] = {}
-    for name, (sheet_name, box, saturation, tint) in VIEWS.items():
+    for name, (sheet_name, box, saturation, tint) in views.items():
         if sheet_name not in sheets:
-            sheets[sheet_name] = mt.load(VEGETATION / f"{sheet_name}_concept.png")
-        place(name, graded(fit(cut_view(sheets[sheet_name], box), CELL * PLANTS[name][2]), saturation, tint))
+            sheets[sheet_name] = mt.load(folder / f"{sheet_name}_concept.png")
+        size = CELL * SHEETS[material][1][name][2]
+        place(atlas, material, name, graded(fit(cut_view(sheets[sheet_name], box), size), saturation, tint))
 
+
+def main() -> None:
+    atlas = new_atlas("plants")
+    add_views(atlas, "plants", VEGETATION, VIEWS)
     leaves = mt.load(VEGETATION / "leaves_cards_2d.png")
     beech = mt.cut_out(leaves, (508, 4, 1004, 506))
     maple = mt.cut_out(leaves, (10, 500, 496, 1004))
     fir = mt.cut_out(leaves, (12, 8, 502, 502))
-    place("beech", graded(leaf_cluster(beech, (40, 466), 38.0, [(13, 235, 0.42, 0.74), (11, 155, 0.44, 0.88), (8, 70, 0.42, 1.0),
+    place(atlas, "plants", "beech", graded(leaf_cluster(beech, (40, 466), 38.0, [(13, 235, 0.42, 0.74), (11, 155, 0.44, 0.88), (8, 70, 0.42, 1.0),
                                                                  (4, 10, 0.40, 1.1)], 31), 0.80, (0.72, 0.90, 0.74)))
-    place("maple", graded(leaf_cluster(maple, (92, 492), 32.0, [(12, 225, 0.42, 0.74), (10, 150, 0.44, 0.88), (8, 70, 0.42, 1.0),
+    place(atlas, "plants", "maple", graded(leaf_cluster(maple, (92, 492), 32.0, [(12, 225, 0.42, 0.74), (10, 150, 0.44, 0.88), (8, 70, 0.42, 1.0),
                                                                 (4, 10, 0.40, 1.1)], 32), 0.80, (0.80, 0.90, 0.74)))
-    place("larch", graded(larch_bough(fir), 0.95, (1.02, 1.12, 0.72)))
+    place(atlas, "plants", "larch", graded(larch_bough(fir), 0.95, (1.02, 1.12, 0.72)))
     mt.save("plants_atlas", atlas, has_alpha=True)
+
+    atlas = new_atlas("gathering")
+    add_views(atlas, "gathering", mt.IMAGES / "sammeln", GATHERING_VIEWS)
+    mt.save("gathering_atlas", atlas, has_alpha=True)
 
 
 if __name__ == "__main__":

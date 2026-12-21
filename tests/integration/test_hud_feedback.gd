@@ -93,11 +93,28 @@ func test_building_pops_to_full_size() -> void:
 
 func test_gather_point_shrinks_and_grows() -> void:
 	var point := _main.get_node("World/GatherPoints/Totholz1") as GatherPoint
-	var visual: Node3D = point.get_node("Visual")
+	var full: Node3D = point.get_node("Visual").find_child("Full", true, false)
+	var base: Node3D = point.get_node("Visual").find_child("Base", true, false)
 	point.deplete()
 	await wait_seconds(0.4)
-	assert_false(visual.visible, "nach dem Sammeln weg")
+	assert_false(full.visible, "nach dem Sammeln weg")
+	assert_true(base.is_visible_in_tree(), "ein paar Zweige bleiben liegen")
 	point.respawn_now()
 	await wait_seconds(0.6)
-	assert_true(visual.visible)
-	assert_almost_eq(visual.scale.x, 1.0, 0.01, "wieder in voller Grösse")
+	assert_true(full.visible)
+	assert_almost_eq(full.scale.x, 1.0, 0.01, "wieder in voller Grösse")
+
+
+func test_gather_point_shows_depleted_state() -> void:
+	var point := _main.get_node("World/GatherPoints/Nesseln1") as GatherPoint
+	var full: Node3D = point.get_node("Visual").find_child("Full", true, false)
+	var depleted: Node3D = point.get_node("Visual").find_child("Depleted", true, false)
+	assert_false(depleted.visible, "voll: geschnittene Stängel nicht sichtbar")
+	point.deplete()
+	await wait_seconds(0.4)
+	assert_false(full.visible)
+	assert_true(depleted.visible, "abgesammelt: geschnittene Stängel sichtbar")
+	point.respawn_now()
+	await wait_seconds(0.6)
+	assert_true(full.visible)
+	assert_false(depleted.visible, "nachgewachsen")

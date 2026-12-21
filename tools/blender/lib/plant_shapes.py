@@ -203,3 +203,38 @@ def shelf_fungus(part: ms.Part, place: Vector, out: Vector, size: float) -> None
     for a, b in zip(rim, rim[1:]):
         part.face([top, a, b], [(0.5, 0.5), (0.35, 0.3), (0.65, 0.3)], "wood_end", [(0.72, 0.42, 0.28), (0.95, 0.72, 0.52), (0.95, 0.72, 0.52)])
         part.face([low, b, a], [(0.5, 0.5), (0.65, 0.3), (0.35, 0.3)], "wood_end", (1.2, 1.15, 1.05))
+
+
+## Helle Farbe für Stiele und Lamellen.
+PALE: ms.Color = (1.0, 0.95, 0.85)
+
+
+def mushroom(part: ms.Part, at: Vector, height: float, cap: float, color: ms.Color, sides: int, stem: float = 0.30) -> None:
+    """Pilz mit rundem Hut. height: Höhe bis zum Hutrand, cap: Radius des Huts, stem: Dicke des Stiels als Anteil davon."""
+    thick = cap * stem
+    under = tuple(c * 0.7 for c in PALE)
+    ms.tube(part, [at + UP * height * h for h in (-0.1, 0.12, 0.6, 1.02)], [thick * f for f in (1.25, 1.2, 0.8, 0.75)], sides,
+            "bark_birch", tile=1.0, colors=[tuple(c * 0.75 for c in PALE)] + [PALE] * 3)
+    rings = [(0.0, 0.30), (-0.10, 0.97), (0.06, 1.0), (0.32, 0.82), (0.52, 0.50), (0.60, 0.04)]     # (Höhe, Radius) mal cap
+    points = [at + UP * (height + cap * z) for z, _r in rings]
+    radii = [cap * r for _z, r in rings]
+    ms.tube(part, points[:2], radii[:2], sides, "bark_birch", tile=0.5, colors=[under, PALE])       # Lamellen
+    ms.tube(part, points[1:], radii[1:], sides, "wood_end", tile=0.5, colors=[color] * 5)           # Hut
+
+
+def chanterelle(part: ms.Part, at: Vector, height: float, radius: float, color: ms.Color, rng: random.Random) -> None:
+    """Eierschwamm: Trichter mit gewelltem Rand."""
+    sides = 9
+    wave = [rng.uniform(0.85, 1.2) for _ in range(sides)]
+    rows = []
+    for h, r, w in ((-0.1, 0.22, 0.0), (0.45, 0.26, 0.2), (0.88, 0.85, 1.0), (1.0, 1.0, 1.0), (0.82, 0.35, 0.3)):
+        rows.append([at + around(k / sides * math.tau) * radius * r * (1 + (wave[k] - 1) * w) + UP * height * (h + (wave[k] - 1) * 0.35 * w)
+                     for k in range(sides)])
+    dark = tuple(c * 0.72 for c in color)
+    shades = [dark, color, dark, color, dark]
+    for i in range(4):
+        for k in range(sides):
+            n = (k + 1) % sides
+            part.face([rows[i][k], rows[i][n], rows[i + 1][n], rows[i + 1][k]], [(0.45, 0.5), (0.55, 0.5), (0.55, 0.6), (0.45, 0.6)], "wood_end",
+                      [shades[i], shades[i], shades[i + 1], shades[i + 1]])
+    part.face(rows[4], [(0.5, 0.5)] * sides, "wood_end", dark)

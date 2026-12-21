@@ -1,5 +1,5 @@
 // Laub, Nadeln, Gras und Farn: ausgeschnittene Blätter (Alpha), von beiden Seiten sichtbar, mit Wind.
-// Alle Pflanzen teilen sich zwei Atlanten: foliage_atlas.png und plants_atlas.png (assets/textures/models/).
+// Alle Pflanzen teilen sich drei Atlanten: foliage_, plants_ und gathering_atlas.png (assets/textures/models/).
 //
 // Vertex-Farbe aus Blender (tools/blender/lib/model_shapes.py):
 //   Rot  = wie stark der Punkt im Wind schwingt (0 = fest am Stamm oder Boden, 1 = Blattspitze)

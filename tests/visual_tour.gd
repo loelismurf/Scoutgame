@@ -419,7 +419,7 @@ func _tour_terrain() -> void:
 
 
 
-# Pflanzen, Totholz und Steine aus der Nähe (Grafik-Auftrag 3).
+# Pflanzen, Totholz und Steine aus der Nähe (Grafik-Aufträge 3 und 4), Sammelstellen voll und leer.
 func _tour_nature() -> void:
 	await _photo(Vector3(-118, 1.7, -45), Vector3(-122, 6, -60), "n1_alte_buche")
 	await _photo(Vector3(-63, 1.7, -36), Vector3(-66, 1.5, -46), "n2_baumstamm")
@@ -429,6 +429,13 @@ func _tour_nature() -> void:
 	await _photo(Vector3(60, 1.7, -300), Vector3(80, 6, -330), "n6_bergwald")
 	await _photo(Vector3(200, 1.7, -40), Vector3(240, 5, 0), "n7_feldgehoelz")
 	await _photo(Vector3(12, 1.7, -100), Vector3(0, 6, -150), "n8_wanderweg")
+	for point_name: String in ["Totholz1", "Steine1", "Beeren1", "Nesseln1"]:
+		var point: GatherPoint = _node("GatherPoints/" + point_name) as GatherPoint
+		var from: Vector3 = point.global_position + Vector3(1.6, 0, 2.6)
+		var target: Vector3 = point.global_position
+		await _photo(Vector3(from.x, 1.7, from.z), Vector3(target.x, 0.4, target.z), "s_%s_voll" % point_name.to_lower())
+		point.deplete()
+		await _photo(Vector3(from.x, 1.7, from.z), Vector3(target.x, 0.4, target.z), "s_%s_leer" % point_name.to_lower())
 
 
 # Bild mit eigener Kamera auf Augenhöhe statt der Spielkamera. y zählt ab dem Boden an dieser Stelle.

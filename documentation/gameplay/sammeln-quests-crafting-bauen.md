@@ -143,7 +143,8 @@ zwei verschiedene Zieltypen und höchstens ein Sammelziel.
 
 ### Rückmeldung (damit sich Sammeln und Bauen gut anfühlen)
 
-- Sammelpunkt: schrumpft beim Sammeln weg, wächst beim Nachwachsen mit leichtem Überschwingen;
+- Sammelpunkt: Der volle Teil (`Full`) schrumpft beim Sammeln weg, der abgesammelte Zustand bleibt sichtbar (Strauch ohne
+  Beeren, geschnittene Nesseln, einzelne Zweige); beim Nachwachsen kommt er mit leichtem Überschwingen zurück;
   darüber schwebt «+2 Holz» auf.
 - Gebäude: poppt beim Bauen von 30 % auf volle Grösse (`WorldEffects` in `scenes/main/main.tscn`:
   `pop_duration`, `pop_start_scale`).
@@ -174,6 +175,8 @@ gefährlich sein kann. Umgesetzt: Feuer anzünden (`feuer`), Schnitzen und Säge
 - **Neues Rezept:** Datei in `data/recipes/` kopieren; Zutaten und Ergebnis zeigen auf Gegenstände.
 - **Neuer Sammelpunkt:** Datei in `data/gathering/` anlegen und eine der Szenen
   `scenes/world/common/gather_*.tscn` in die Welt ziehen (oder eine neue mit anderem Aussehen bauen).
+  Fertige Modelle ohne Sammelpunkt: `gather_mushrooms.glb` und `gather_herbs.glb` in `assets/models/gathering/`. Ihnen
+  fehlen noch Gegenstand, Sammelregel und Verwendung.
 - **Neue Quest:** Eine Quest in `data/quests/` kopieren. Ziele im Inspektor unter `objectives` hinzufügen.
   Für «Benutzen» bekommt das Objekt in der Welt dieselbe `interaction_id` (bei Tafeln und Laternen/Feuern
   heisst das Feld `quest_interaction_id`). Danach die GUT-Tests laufen lassen – sie melden fehlende Figuren

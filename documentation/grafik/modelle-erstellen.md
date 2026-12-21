@@ -32,11 +32,11 @@ Prüfung: GUT-Tests (Budgets, Pivot, Material) und Schaukasten tests/art/model_s
 | `tools/blender/lib/model_export.py` | Gemeinsame Hilfen für alle Modellskripte (läuft in Blender): leere Szene in Metern, Farbfelder der Palette, einfache Formen, Kollisionsbox, Export |
 | `tools/blender/lib/model_shapes.py` | Formen mit Texturen: Bretter, Stämme, Steine, Blattkarten (Klasse `Part`) |
 | `tools/blender/lib/plant_shapes.py` | Pflanzen: Nadelbaum (`Conifer`), Laubkrone aus Ballen (`Blob`, `crown`), Wurzeln, gekreuzte Karten, Moos, Baumpilze |
-| `tools/blender/lib/atlas_cells.py` | Welche Pflanze liegt in welchem Feld der beiden Laub-Atlanten |
+| `tools/blender/lib/atlas_cells.py` | Welche Pflanze liegt in welchem Feld der Laub-Atlanten |
 | `tools/blender/lib/impostor.py` | Fernbild für Bäume: zwei gekreuzte Flächen mit einem Foto des Modells |
 | `tools/blender/lib/figure.py` | Figuren: Körper aus Querschnitten, Skelett, Animationen |
 | `tools/textures/build_model_textures.py` | Macht aus den Konzeptbildern kachelbare Texturen und den Laub-Atlas |
-| `tools/textures/build_plant_atlas.py` | Schneidet Büsche, Blumen, Schilf … aus den Konzeptblättern und baut den Pflanzen-Atlas |
+| `tools/textures/build_plant_atlas.py` | Schneidet Büsche, Blumen, Schilf … aus den Konzeptblättern und baut Pflanzen- und Sammelstellen-Atlas |
 | `tools/textures/build_character_texture.py` | Macht aus dem Konzeptblatt einer Figur ihre Textur (vorn und hinten) |
 | `assets/materials/models/<name>.tres` | Godot-Materialien der Modelle; der Name steht im Modellskript |
 | `tools/blender/build_models.py` | Startet Blender ohne Fenster für jedes Modellskript (läuft mit dem normalen Python) |
@@ -105,7 +105,7 @@ englisch wie der übrige Code; die Spalte «Bilder» nennt den passenden Ordner 
 | Bereich | Bilder | Inhalt | Budget LOD 0 (Dreiecke) |
 |---|---|---|---|
 | `vegetation` | `vegetation/`, `stiltest/` | Bäume (`tree_…`), Büsche, Pflanzen, Steine | Bäume 8'000, Rest 1'500 |
-| `gathering` | `sammeln/` | Sammelstellen mit `Full`/`Depleted` | 1'500 |
+| `gathering` | `sammeln/` | Sammelstellen mit `Full`, `Depleted`, `Base` | 1'500 |
 | `kits` | `bausatz/` | Bausatz-Teile (ersetzen `scenes/buildings/kits/…` unter gleichem Namen) | 2'000 |
 | `buildings` | `bauten/`, grosse Teile aus `requisiten/` | Baubare Gebäude, Lagerbauten, Sägerei, Backofen, Kletterwand | 30'000 |
 | `places` | `orte/` | Dorfhäuser, Bahnhof, Alp, Landmarken | 30'000 |
@@ -159,7 +159,7 @@ beim Import automatisch (`meshes/generate_lods`).
 | Pivot | Weltursprung = unten in der Mitte. Türen/Tore an der Angel, Gegenstände am Griff |
 | Farben | Ein Material `palette`; die UVs jeder Fläche zeigen auf die Mitte eines Farbfeldes ([Feldtabelle](../architecture/farbpalette.md)). Godot ersetzt das Material beim Import durch `assets/materials/palette.tres` |
 | Kollision | Eigene Objekte mit Endung `-colonly` (Box/Form) oder `-convcolonly` (konvexe Hülle); sie werden unsichtbar. Hilfsobjekte mit `-noimp` werden nicht importiert. Kleine Requisiten ohne Kollision |
-| Zustände | Kindobjekte `Full`/`Depleted` (Sammelstellen) bzw. `Stage1_Foundation`, `Stage2_Walls`, `Stage3_Roof` (Bauten) |
+| Zustände | Kindobjekte `Full` (voll), `Depleted` (abgesammelt), `Base` (immer sichtbar) bei Sammelstellen bzw. `Stage1_Foundation`, `Stage2_Walls`, `Stage3_Roof` (Bauten) |
 | Dateinamen | Klein, englisch, Unterstriche: `tree_birch.glb`; die Quelle heisst gleich (`tree_birch.blend`) |
 
 ### Texturen statt Palette (seit dem Stil-Test)
@@ -178,6 +178,7 @@ Der **Name des Materials** im Modellskript entscheidet: `palette` = Farbfelder w
 | `cliff` | Streifen aus `rock_cliff_kit_style.png` | Felswand-Baukasten |
 | `foliage` | `vegetation/leaves_cards_2d.png` | Tannenäste, Birkenlaub, Farn, Gras (ein Atlas mit 2 × 2 Feldern) |
 | `plants` | Konzeptblätter in `vegetation/` | Buchen-, Ahorn- und Lärchenlaub, Büsche, Blumen, Schilf, Springkraut, Seerose (Atlas mit 8 × 4 Feldern) |
+| `gathering` | Konzeptblätter in `sammeln/` | Beerenstrauch, Brennnesseln, Kräuter, voll und abgesammelt (Atlas mit 4 × 2 Feldern) |
 | `window_glass` | – | Fensterscheiben |
 | `char_scout_teen` | `stiltest/char_scout_teen_concept.png` | Pfadi-Figur |
 

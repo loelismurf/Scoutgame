@@ -1,60 +1,21 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="palette_mesh"]
+[ext_resource type="PackedScene" path="res://assets/models/gathering/gather_totholz.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/world/gather_point.gd" id="script"]
 [ext_resource type="Resource" path="res://data/gathering/totholz.tres" id="source"]
 [ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="interactable"]
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_0"]
-top_radius = 0.1
-bottom_radius = 0.1
-height = 1.2
-radial_segments = 6
-rings = 1
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_1"]
-top_radius = 0.09
-bottom_radius = 0.09
-height = 1.0
-radial_segments = 6
-rings = 1
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_2"]
-top_radius = 0.08
-bottom_radius = 0.08
-height = 0.9
-radial_segments = 6
-rings = 1
 
 [sub_resource type="SphereShape3D" id="reach"]
 radius = 0.9
 
 [node name="Totholz" type="Node3D"]
+editor_description = "Sammelstelle. Modell: tools/blender/gathering/make_gather_totholz.py"
 script = ExtResource("script")
 source = ExtResource("source")
 
 [node name="Visual" type="Node3D" parent="."]
 
-[node name="Part1" type="MeshInstance3D" parent="Visual"]
-position = Vector3(0, 0.1, 0)
-rotation_degrees = Vector3(0, 0, 90)
-mesh = SubResource("CylinderMesh_0")
-script = ExtResource("palette_mesh")
-swatch = &"rinde"
-
-[node name="Part2" type="MeshInstance3D" parent="Visual"]
-position = Vector3(0.05, 0.1, 0.22)
-rotation_degrees = Vector3(0, 25, 90)
-mesh = SubResource("CylinderMesh_1")
-script = ExtResource("palette_mesh")
-swatch = &"rinde"
-
-[node name="Part3" type="MeshInstance3D" parent="Visual"]
-position = Vector3(0, 0.27, 0.1)
-rotation_degrees = Vector3(0, -15, 90)
-mesh = SubResource("CylinderMesh_2")
-script = ExtResource("palette_mesh")
-swatch = &"rinde"
+[node name="Model" parent="Visual" instance=ExtResource("model")]
 
 [node name="Interactable" type="Area3D" parent="."]
 position = Vector3(0, 0.5, 0)

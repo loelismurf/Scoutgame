@@ -30,7 +30,7 @@ max_triangles = Dictionary[String, int]({
 "res://scenes/interactables/": 200,
 "res://scenes/npc/": 3000,
 "res://scenes/player/": 15000,
-"res://scenes/world/common/gather_": 300,
+"res://scenes/world/common/gather_": 1500,
 "res://scenes/world/common/tree_": 8000,
 "res://scenes/world/landmarks/": 4000,
 "res://scenes/world/nature/": 1500,

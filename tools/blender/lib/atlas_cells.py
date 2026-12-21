@@ -1,4 +1,4 @@
-# Wo liegt welche Pflanze in den beiden Laub-Atlanten? Einzige Stelle für diese Einteilung – die Textur-Skripte
+# Wo liegt welche Pflanze in den Laub-Atlanten? Einzige Stelle für diese Einteilung – die Textur-Skripte
 # (tools/textures/) und die Modellskripte (tools/blender/) lesen sie hier. Braucht kein Blender.
 
 ## Kantenlänge eines Feldes in Pixeln.
@@ -23,11 +23,26 @@ PLANTS: dict[str, tuple[int, int, int]] = {
     "lily_top": (5, 3, 1), "lily_flower": (6, 3, 1), "mushroom": (7, 3, 1),
 }
 
+## gathering_atlas.png (Material «gathering», 4 × 2 Felder): Sammelstellen, voll und abgesammelt.
+GATHERING_GRID: tuple[int, int] = (4, 2)
+GATHERING: dict[str, tuple[int, int, int]] = {
+    "berries_full_a": (0, 0, 1), "berries_full_b": (1, 0, 1), "berries_empty_a": (2, 0, 1), "berries_empty_b": (3, 0, 1),
+    "nettles_full": (0, 1, 1), "nettles_cut": (1, 1, 1), "herbs_full": (2, 1, 1), "herbs_cut": (3, 1, 1),
+}
+
+## Materialname → (Raster, Felder). Der Atlas heisst immer <Materialname>_atlas.png.
+SHEETS: dict[str, tuple[tuple[int, int], dict[str, tuple[int, int, int]]]] = {
+    "plants": (PLANTS_GRID, PLANTS),
+    "gathering": (GATHERING_GRID, GATHERING),
+}
+
 
 def cell(name: str) -> tuple[str, tuple[float, float, float, float]]:
     """Material und UV-Rechteck (u0, v0, u1, v1) eines Feldes."""
     if name in FOLIAGE:
         return "foliage", FOLIAGE[name]
-    column, row, span = PLANTS[name]
-    columns, rows = PLANTS_GRID
-    return "plants", (column / columns, 1.0 - (row + span) / rows, (column + span) / columns, 1.0 - row / rows)
+    for material, ((columns, rows), cells) in SHEETS.items():
+        if name in cells:
+            column, row, span = cells[name]
+            return material, (column / columns, 1.0 - (row + span) / rows, (column + span) / columns, 1.0 - row / rows)
+    raise ValueError(f"Atlas-Feld «{name}» gibt es nicht in atlas_cells.py")
