@@ -5,7 +5,7 @@ extends GutTest
 const KITS_DIR: String = "res://scenes/buildings/kits/"
 const MODELS_DIR: String = "res://assets/models/"
 ## Tore drehen sich um die Angel: Pivot links statt in der Mitte (Abschnitt 1).
-const HINGED_PARTS: PackedStringArray = ["gate"]
+const HINGED_PARTS: PackedStringArray = ["gate", "kit_holz_door"]
 
 var _budgets: PolygonBudgets
 

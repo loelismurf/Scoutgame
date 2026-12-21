@@ -3,6 +3,8 @@
 #
 #   & "D:\Programme\Blender\blender.exe" --background --factory-startup --python tools/textures/build_model_textures.py
 #
+# Nur einzelne Oberflächen: am Ende « -- rubble rope» anhängen (Namen aus SURFACES).
+#
 # Ergebnis in assets/textures/models/:
 #   <name>_albedo.png   Farbe, kachelbar
 #   <name>_normal.png   Oberflächen-Richtung (OpenGL), aus der Helligkeit abgeleitet
@@ -27,6 +29,8 @@ TARGET: Path = REPO_ROOT / "assets" / "textures" / "models"
 # Pro Oberfläche: Bild, Ausschnitt (x0, y0, x1, y1) in Pixeln oder None, Grösse der Textur, Sättigung,
 # Farbfaktor (R, G, B), Kontrast, Stärke der Normalen, Rauheit (dunkel, hell), «flatten» = grosse
 # Hell-Dunkel-Verläufe entfernen (nötig bei Ausschnitten aus Konzeptblättern mit gemaltem Licht).
+# Freiwillig: «boards» = Zeilen (von, bis) liegender Bretter; sie werden aufgestellt und gleich breit nebeneinander
+# gelegt. «blend» = Anteil des Bildes, der für die nahtlose Wiederholung überblendet wird (Standard 0,2).
 SURFACES: dict[str, dict] = {
     "planks": {"image": "stiltest/kit_holz_planks_texture.png", "crop": None, "size": (1024, 1024),
                "saturation": 0.72, "tint": (0.90, 0.86, 0.82), "contrast": 1.0, "normal": 3.0,
@@ -52,6 +56,31 @@ SURFACES: dict[str, dict] = {
     "wood_dead": {"image": "vegetation/bark_fir_texture.png", "crop": None, "size": (512, 512),
                   "saturation": 0.35, "tint": (1.12, 1.08, 1.02), "contrast": 1.25, "normal": 4.0,
                   "roughness": (0.98, 0.85), "flatten": False, "tile_x": True},
+    # --- Bausätze (Auftrag 5) ---
+    "planks_dark": {"image": "bausatz/kit_holz_planks_dark_texture.png", "crop": None, "size": (1024, 1024),
+                    "boards": [(150, 296), (296, 443), (443, 582), (582, 722), (722, 875), (875, 1024)], "blend": 0.1,
+                    "saturation": 0.8, "tint": (1.0, 0.97, 0.95), "contrast": 1.0, "normal": 3.0,
+                    "roughness": (0.95, 0.8), "flatten": False, "tile_x": False},
+    "planks_fresh": {"image": "bausatz/kit_holz_planks_fresh_texture.png", "crop": None, "size": (1024, 1024),
+                     "boards": [(125, 254), (254, 387), (387, 510), (510, 636), (636, 767), (767, 893)], "blend": 0.1,
+                     "saturation": 0.75, "tint": (0.90, 0.88, 0.86), "contrast": 1.0, "normal": 3.0,
+                     "roughness": (0.9, 0.75), "flatten": False, "tile_x": False},
+    "log_peeled": {"image": "bausatz/kit_holz_planks_fresh_texture.png", "crop": None, "size": (256, 1024),
+                   "boards": [(646, 758)], "blend": 0.15,
+                   "saturation": 0.72, "tint": (0.80, 0.72, 0.66), "contrast": 1.7, "normal": 3.0,
+                   "roughness": (0.9, 0.75), "flatten": False, "tile_x": True},
+    "shingles": {"image": "bausatz/kit_holz_shingles_texture.png", "crop": (0, 88, 1024, 938), "size": (1024, 1024),
+                 "blend": 0.03, "saturation": 0.75, "tint": (0.85, 0.82, 0.80), "contrast": 1.0, "normal": 4.0,
+                 "roughness": (0.98, 0.82), "flatten": False, "tile_x": True},
+    "rubble": {"image": "bausatz/kit_stein_rubble_texture.png", "crop": None, "size": (1024, 1024),
+               "blend": 0.05, "saturation": 1.0, "tint": (0.84, 0.80, 0.75), "contrast": 1.15, "normal": 4.5,
+               "roughness": (0.98, 0.85), "flatten": False, "tile_x": True},
+    "rope": {"image": "bausatz/kit_pionier_rope_texture.png", "crop": (0, 129, 1024, 196), "size": (128, 1024),
+             "boards": [(0, 67)], "blend": 0.08, "saturation": 0.7, "tint": (0.95, 0.93, 0.90), "contrast": 1.1, "normal": 3.0,
+             "roughness": (1.0, 0.9), "flatten": False, "tile_x": False},
+    "canvas": {"image": "bausatz/kit_pionier_canvas_texture.png", "crop": None, "size": (512, 512),
+               "blend": 0.05, "saturation": 0.75, "tint": (0.95, 0.97, 0.95), "contrast": 1.0, "normal": 2.0,
+               "roughness": (1.0, 0.9), "flatten": False, "tile_x": True},
 }
 
 ATLAS_CELL: int = 1024
@@ -184,9 +213,13 @@ def build_surface(name: str, settings: dict) -> None:
     if settings["flatten"]:
         light = blur(luminance(rgb), 24)[..., None]
         rgb = rgb * (light.mean() / np.maximum(light, 0.05))
-    rgb = make_tileable(rgb, 0)
+    if "boards" in settings:
+        width = settings["size"][0] // len(settings["boards"]) + 1
+        rgb = np.hstack([resize(np.rot90(rgb[y0:y1]), width, rgb.shape[1]) for y0, y1 in settings["boards"]])
+    blend = settings.get("blend", 0.2)
+    rgb = make_tileable(rgb, 0, blend)
     if settings["tile_x"]:
-        rgb = make_tileable(rgb, 1)
+        rgb = make_tileable(rgb, 1, blend)
     if settings.get("stack", 1) > 1:  # flache Streifen mehrfach übereinander, seitlich versetzt
         rgb = np.vstack([np.roll(rgb, i * rgb.shape[1] * 2 // 5, 1) for i in range(settings["stack"])])
     rgb = resize(rgb, *settings["size"])
@@ -320,8 +353,11 @@ def build_foliage_atlas() -> None:
 
 def main() -> None:
     TARGET.mkdir(parents=True, exist_ok=True)
-    for name, settings in SURFACES.items():
-        build_surface(name, settings)
+    chosen = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    for name in chosen or SURFACES:
+        build_surface(name, SURFACES[name])
+    if chosen:
+        return
     build_wood_end()
     build_foliage_atlas()
 

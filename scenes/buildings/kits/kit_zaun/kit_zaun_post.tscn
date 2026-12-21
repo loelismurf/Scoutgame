@@ -1,9 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="1_palette"]
-
-[sub_resource type="BoxMesh" id="BoxMesh_1"]
-size = Vector3(0.12, 1.1, 0.12)
+[ext_resource type="PackedScene" path="res://assets/models/kits/kit_zaun_post.glb" id="model"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(0.12, 1.1, 0.12)
@@ -11,11 +8,7 @@ size = Vector3(0.12, 1.1, 0.12)
 [node name="KitZaunPost" type="StaticBody3D"]
 editor_description = "Zaunpfosten 1,1 m."
 
-[node name="Post" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.55, 0)
-mesh = SubResource("BoxMesh_1")
-script = ExtResource("1_palette")
-swatch = &"holz_verwittert"
+[node name="Model" parent="." instance=ExtResource("model")]
 
 [node name="Collision" type="CollisionShape3D" parent="."]
 position = Vector3(0, 0.55, 0)

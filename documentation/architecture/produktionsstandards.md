@@ -56,10 +56,10 @@ Gebäude werden aus **Bauteilen** zusammengesetzt, nicht einzeln modelliert. Ein
 
 | Bausatz | Teile | Hinweise |
 |---|---|---|
-| `kit_holz` | `wall_1m`, `wall_2m`, `wall_4m`, `wall_door_2m` (Öffnung 1,2 × 2,2 m), `wall_window_2m`, `corner` (Pfosten 0,3 m), `floor_2x2`, `beam_2m`, `gable_4m`, `roof_2m`, `roof_ridge_2m` | Wände 3 m hoch, 0,2 m stark. Dach 35°, für 4 m tiefe Gebäude |
-| `kit_pionier` | `log_2m`, `log_4m` (liegend entlang X), `lashing` (Seilbund), `stake` (Pflock), `tarp_3x3` | Seilbund, Pflock und Plane ohne Kollision |
-| `kit_zaun` | `post`, `fence_2m`, `gate_2m` | Tor: Pivot an der Angel (links) |
-| `kit_stein` | `wall_2m` (Mauer 1 m hoch), `plinth_2m` (Sockel), `chimney` (5 m), `stairs` (3 Stufen) | Treppe steigt Richtung +Z |
+| `kit_holz` | `wall_1m`, `wall_2m`, `wall_4m`, `wall_door_2m` (Öffnung 1,2 × 2,2 m), `wall_window_2m`, `corner` (Pfosten 0,3 m), `floor_2x2`, `beam_2m`, `gable_4m`, `roof_2m`, `roof_ridge_2m`, `door` (Türblatt), `railing_2m` (Geländer), `ladder_3m` (Leiter), `flower_box` (Blumenkiste) | Wände 3 m hoch, 0,2 m stark. Dach 35°, für 4 m tiefe Gebäude |
+| `kit_pionier` | `log_2m`, `log_4m` (liegend entlang X), `lashing` (Kreuzbund, Mitte 0,152 m über dem Pivot), `stake` (Pflock), `tarp_3x3` | Seilbund, Pflock und Plane ohne Kollision |
+| `kit_zaun` | `post`, `fence_2m`, `gate_2m` | Tor und Türblatt (`kit_holz_door`): Pivot an der Angel (links) |
+| `kit_stein` | `wall_2m` (Mauer 1 m hoch), `pillar` (Pfeiler für Ecken und Enden der Mauer), `plinth_2m` (Sockel), `chimney` (5 m), `stairs` (3 Stufen), `fountain` (Brunnen), `platform_4m` (Bahnsteig) | Treppe steigt Richtung +Z |
 
 **Zusammensetzen (Raster 2 m, Gebäude 4 m tief):** Wände entlang X stehen auf z = ±2, Seitenwände um 90°
 gedreht auf x = ±2, Eckpfosten auf den vier Ecken. Giebel auf y = 3,0; Dachabschnitte (`roof_2m`) auf
@@ -137,6 +137,7 @@ passende Pfad gilt). Für Blender-Modelle gelten die Zielwerte der Tabelle oben 
 Teile von `kit_holz` 28–1'106 (Schindeldach), Stein 400, Farn 144, Gras 12. Vegetation (Auftrag 3): Fichte 2'862,
 Buche 1'820, alte Buche 2'104, Ahorn 1'864, Lärche 1'798, tote Tanne 1'188, Baumstamm 1'193, Strünke bis 592,
 Felswand-Module bis 336, Büsche und Blumen 12–20.
+Bausätze (Auftrag 5): Kreuzbund 1'320, Bahnsteig 904, Tür 748, Tor 532, Mauer 228, Rundholz 116.
 Sammelstellen (Auftrag 4): Steinhaufen 1'440, Totholz 1'327, Speisepilze 689, Sträucher und Kräuter 32–92. Landmarken aus gestapelten Steinen
 haben ein eigenes Budget (4'000). Bäume wechseln ab 85 m (einzeln stehende ab 100–140 m) auf ein Fernbild, die übrigen Stufen macht Godot
 beim Import. Gemessen auf dem Entwickler-PC (RTX 3060, 1280 × 720, Profil «Hoch», ohne VSync): im dichten Wald

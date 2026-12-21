@@ -353,11 +353,16 @@ def house(name, x, z, width, facing, roof, chimney, y):
     n = width // 2
     xs = [-width / 2 + 1 + 2 * i for i in range(n)]
     door = n // 2
+    flowers = name != 'Pfadiheim'       # das alte Heim ist verlassen, dort pflegt niemand Blumen
     for i, px in enumerate(xs):
         for j, pz in enumerate((-1, 1)):
             p.part(KIT + 'kit_holz/kit_holz_floor_2x2.tscn', (px, 0, pz), node='Floor%d%d' % (i, j))
         front = 'wall_door_2m' if i == door else ('wall_window_2m' if i % 2 == 0 else 'wall_2m')
         p.part(KIT + 'kit_holz/kit_holz_%s.tscn' % front, (px, 0, -2), node='Front%d' % i)
+        if i == door:       # Türblatt, nach innen offen
+            p.part(KIT + 'kit_holz/kit_holz_door.tscn', (px - 0.58, 0.2, -1.97), math.radians(-65), node='Door')
+        elif front == 'wall_window_2m' and flowers:
+            p.part(KIT + 'kit_holz/kit_holz_flower_box.tscn', (px, 0.63, -2.21), node='Flowers%d' % i)
         back = 'wall_window_2m' if i % 2 == 1 else 'wall_2m'
         p.part(KIT + 'kit_holz/kit_holz_%s.tscn' % back, (px, 0, 2), math.pi, node='Back%d' % i)
         roof_part = 'roof_shingle_2m' if roof == 'shingle' else 'roof_2m'
@@ -399,6 +404,8 @@ for i, (tx, tz) in enumerate([(-12, -12), (-12, 12), (12, -14), (12, 14)]):
                extra_basis=basis((0, math.degrees(i * 0.9), 0), (0.7, 0.7, 0.7)))   # im Dorf kleiner als im Wald
 for i in range(4):
     plaza.part(KIT + 'kit_stein/kit_stein_wall_2m.tscn', (-16, 0, -3 + 2 * i), math.pi / 2, node='Mauer%d' % i)
+for i, pz in enumerate((-4, 4)):
+    plaza.part(KIT + 'kit_stein/kit_stein_pillar.tscn', (-16, 0, pz), node='Pfeiler%d' % i)
 
 # Gartenzäune im Dorf
 fence = Placer('Gartenzaun', -22, VILLAGE_Y, 114, 0)

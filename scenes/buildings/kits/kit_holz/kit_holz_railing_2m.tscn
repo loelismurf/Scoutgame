@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/kits/kit_holz_railing_2m.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(2, 1, 0.14)
+
+[node name="KitHolzRailing2m" type="StaticBody3D"]
+editor_description = "Geländer 2 m, 1 m hoch, zwei Pfosten und zwei runde Holme."
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.5, 0)
+shape = SubResource("BoxShape3D_1")

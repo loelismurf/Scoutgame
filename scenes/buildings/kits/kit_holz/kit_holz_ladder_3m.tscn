@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/kits/kit_holz_ladder_3m.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(0.52, 3, 0.09)
+
+[node name="KitHolzLadder3m" type="StaticBody3D"]
+editor_description = "Leiter 3 m, 0,5 m breit, stehend. Zum Anlehnen um X drehen."
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("BoxShape3D_1")

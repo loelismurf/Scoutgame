@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/kits/kit_holz_flower_box.glb" id="model"]
+
+[node name="KitHolzFlowerBox" type="Node3D"]
+editor_description = "Blumenkiste 1 m mit Geranien. Vor ein Fenster hängen: y = 0,63, 0,21 m vor die Wandmitte. Ohne Kollision."
+
+[node name="Model" parent="." instance=ExtResource("model")]

@@ -1,8 +1,8 @@
-# Baut den Pflanzen-Atlas (Auftrag 3) und den Sammelstellen-Atlas (Auftrag 4) aus den Konzeptblättern. Läuft IN Blender:
+# Baut den Pflanzen-Atlas (Auftrag 3) den Sammelstellen-Atlas (Auftrag 4) und den Schmuck-Atlas (Auftrag 5) aus den Konzeptblättern. Läuft IN Blender:
 #
 #   & "D:\Programme\Blender\blender.exe" --background --factory-startup --python tools/textures/build_plant_atlas.py
 #
-# Ergebnis in assets/textures/models/: plants_atlas.png (8 × 4 Felder zu 512 px) und gathering_atlas.png (4 × 2 Felder).
+# Ergebnis in assets/textures/models/: plants_atlas.png (8 × 4 Felder zu 512 px) und gathering_atlas.png (4 × 2 Felder), decor_atlas.png (1 Feld).
 #   VIEWS   gemalte Ansichten (Büsche, Blumen, Schilf …): aus dem Konzeptblatt ausgeschnitten, Hintergrund durchsichtig
 #   Zweige  Buche, Ahorn und Lärche: viele kleine Zweige zu einem grossen Büschel zusammengesetzt (je 2 × 2 Felder)
 # Welches Feld welchen Namen hat, steht nur in tools/blender/lib/atlas_cells.py.
@@ -55,6 +55,11 @@ GATHERING_VIEWS: dict[str, tuple[str, tuple[int, int, int, int], float, tuple]] 
     "nettles_cut": ("gather_brennnesseln", (800, 300, 1510, 462), 0.80, SOFT),
     "herbs_full": ("gather_herbs", (15, 15, 740, 456), 0.90, (0.93, 0.93, 0.93)),
     "herbs_cut": ("gather_herbs", (800, 190, 1525, 456), 0.90, (0.93, 0.93, 0.93)),
+}
+
+# Blumen und Schmuck an Gebäuden, Konzeptblätter in bilder/bausatz/
+DECOR_VIEWS: dict[str, tuple[str, tuple[int, int, int, int], float, tuple]] = {
+    "geraniums": ("kit_holz_details_style", (500, 526, 998, 732), 0.90, (0.92, 0.92, 0.90)),
 }
 
 
@@ -135,7 +140,7 @@ def add_views(atlas: np.ndarray, material: str, folder: Path, views: dict) -> No
     sheets: dict[str, np.ndarray] = {}
     for name, (sheet_name, box, saturation, tint) in views.items():
         if sheet_name not in sheets:
-            sheets[sheet_name] = mt.load(folder / f"{sheet_name}_concept.png")
+            sheets[sheet_name] = mt.load(next(folder.glob(f"{sheet_name}*.png")))
         size = CELL * SHEETS[material][1][name][2]
         place(atlas, material, name, graded(fit(cut_view(sheets[sheet_name], box), size), saturation, tint))
 
@@ -157,6 +162,10 @@ def main() -> None:
     atlas = new_atlas("gathering")
     add_views(atlas, "gathering", mt.IMAGES / "sammeln", GATHERING_VIEWS)
     mt.save("gathering_atlas", atlas, has_alpha=True)
+
+    atlas = new_atlas("decor")
+    add_views(atlas, "decor", mt.IMAGES / "bausatz", DECOR_VIEWS)
+    mt.save("decor_atlas", atlas, has_alpha=True)
 
 
 if __name__ == "__main__":

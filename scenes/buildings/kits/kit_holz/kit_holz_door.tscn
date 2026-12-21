@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/kits/kit_holz_door.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(1.16, 1.97, 0.08)
+
+[node name="KitHolzDoor" type="StaticBody3D"]
+editor_description = "Türblatt 1,16 × 1,97 m für kit_holz_wall_door_2m. Pivot an der Angel (links, x = −0,58 in der Wand), steht auf dem 0,2 m hohen Boden. Offen: um Y drehen."
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0.58, 0.985, 0)
+shape = SubResource("BoxShape3D_1")

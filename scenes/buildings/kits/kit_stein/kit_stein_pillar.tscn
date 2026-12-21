@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/kits/kit_stein_pillar.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(0.54, 1.1, 0.54)
+
+[node name="KitSteinPillar" type="StaticBody3D"]
+editor_description = "Mauerpfeiler 0,5 × 0,5 m, 1,1 m hoch. Für Ecken und Enden: Mitte auf den Punkt setzen, an dem die Mauerteile enden."
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.55, 0)
+shape = SubResource("BoxShape3D_1")

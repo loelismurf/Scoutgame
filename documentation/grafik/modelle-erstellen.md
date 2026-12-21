@@ -35,8 +35,8 @@ Prüfung: GUT-Tests (Budgets, Pivot, Material) und Schaukasten tests/art/model_s
 | `tools/blender/lib/atlas_cells.py` | Welche Pflanze liegt in welchem Feld der Laub-Atlanten |
 | `tools/blender/lib/impostor.py` | Fernbild für Bäume: zwei gekreuzte Flächen mit einem Foto des Modells |
 | `tools/blender/lib/figure.py` | Figuren: Körper aus Querschnitten, Skelett, Animationen |
-| `tools/textures/build_model_textures.py` | Macht aus den Konzeptbildern kachelbare Texturen und den Laub-Atlas |
-| `tools/textures/build_plant_atlas.py` | Schneidet Büsche, Blumen, Schilf … aus den Konzeptblättern und baut Pflanzen- und Sammelstellen-Atlas |
+| `tools/textures/build_model_textures.py` | Macht aus den Konzeptbildern kachelbare Texturen und den Laub-Atlas. Nur einzelne: ` -- rubble rope` anhängen |
+| `tools/textures/build_plant_atlas.py` | Schneidet Büsche, Blumen, Schilf … aus den Konzeptblättern und baut Pflanzen-, Sammelstellen- und Schmuck-Atlas |
 | `tools/textures/build_character_texture.py` | Macht aus dem Konzeptblatt einer Figur ihre Textur (vorn und hinten) |
 | `assets/materials/models/<name>.tres` | Godot-Materialien der Modelle; der Name steht im Modellskript |
 | `tools/blender/build_models.py` | Startet Blender ohne Fenster für jedes Modellskript (läuft mit dem normalen Python) |
@@ -176,6 +176,14 @@ Der **Name des Materials** im Modellskript entscheidet: `palette` = Farbfelder w
 | `wood_dead` | `bark_fir_texture.png`, entfärbt | Totholz, Splitter |
 | `moss` | Ausschnitt aus `moss_patch_concept.png` | Moospolster, Oberseite der Felswände |
 | `cliff` | Streifen aus `rock_cliff_kit_style.png` | Felswand-Baukasten |
+| `rubble` | `bausatz/kit_stein_rubble_texture.png` | Bruchsteinmauer; eine Wiederholung = 2 × 2 m (`ms.rubble`) |
+| `log_peeled` | ein Brett aus `kit_holz_planks_fresh_texture.png` | geschälte Rundhölzer, Pflöcke, Sprossen |
+| `rope` | ein Seil aus `kit_pionier_rope_texture.png` | Seilbünde |
+| `canvas` | `bausatz/kit_pionier_canvas_texture.png` | Blachen, Zelte |
+| `planks_dark`, `planks_fresh` | `bausatz/kit_holz_planks_*_texture.png` | dunkle alte und helle neue Bretter, gleich aufgeteilt wie `planks` (`ms.board(…, material="planks_dark")`); noch nicht verwendet |
+| `shingles` | `bausatz/kit_holz_shingles_texture.png` | Schindeln als Fläche, für kleine Dächer; noch nicht verwendet |
+| `water_basin` | – (Farbe) | Wasser in Brunnen und Becken |
+| `decor` | `bausatz/kit_holz_details_style.png` | Geranien (Atlas mit 1 Feld, erweiterbar) |
 | `foliage` | `vegetation/leaves_cards_2d.png` | Tannenäste, Birkenlaub, Farn, Gras (ein Atlas mit 2 × 2 Feldern) |
 | `plants` | Konzeptblätter in `vegetation/` | Buchen-, Ahorn- und Lärchenlaub, Büsche, Blumen, Schilf, Springkraut, Seerose (Atlas mit 8 × 4 Feldern) |
 | `gathering` | Konzeptblätter in `sammeln/` | Beerenstrauch, Brennnesseln, Kräuter, voll und abgesammelt (Atlas mit 4 × 2 Feldern) |

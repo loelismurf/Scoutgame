@@ -6,7 +6,7 @@
 # Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
 # Mit -- --grafik=ultra (oder hoch, sehr_niedrig …) gilt dieses Grafikprofil; die echten Einstellungen
 # bleiben unberührt (eigene Datei user://tour/settings.cfg).
-# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, natur, geschichte, entdeckungen, kompass, tagesplan) nur diesen
+# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, natur, dorf, geschichte, entdeckungen, kompass, tagesplan) nur diesen
 # Teil (schneller beim Prüfen einzelner Fenster).
 # Mit -- --fps misst die Tour an jedem Aussichtspunkt die Bildrate (ohne VSync, nach dem Nachladen der Welt).
 extends Node
@@ -77,6 +77,10 @@ func _run() -> void:
 		return
 	if _only == "natur":
 		await _tour_nature()
+		get_tree().quit()
+		return
+	if _only == "dorf":
+		await _tour_village()
 		get_tree().quit()
 		return
 	if _only == "kompass":
@@ -436,6 +440,19 @@ func _tour_nature() -> void:
 		await _photo(Vector3(from.x, 1.7, from.z), Vector3(target.x, 0.4, target.z), "s_%s_voll" % point_name.to_lower())
 		point.deplete()
 		await _photo(Vector3(from.x, 1.7, from.z), Vector3(target.x, 0.4, target.z), "s_%s_leer" % point_name.to_lower())
+
+
+# Dorf und Bausatz-Teile aus der Nähe (Grafik-Auftrag 5).
+func _tour_village() -> void:
+	await _photo(Vector3(13, 1.7, 104), Vector3(22, 1.8, 98), "k1_gemeindehaus")
+	await _photo(Vector3(-14, 1.7, 97), Vector3(-19, 1.3, 101), "k1b_laden")
+	await _photo(Vector3(-4, 1.7, 119), Vector3(-9, 0.6, 115), "k2_brunnen")
+	await _photo(Vector3(-13, 1.7, 119), Vector3(-17, 0.6, 114), "k3_mauer")
+	await _photo(Vector3(-20, 1.7, 113), Vector3(-23, 0.6, 109), "k4_gartenzaun")
+	await _photo(Vector3(9, 1.7, 214), Vector3(-2, 0.6, 207), "k5_bahnsteig")
+	await _photo(Vector3(-206, 1.7, -61), Vector3(-203, 2.4, -69), "k6_hochsitz")
+	await _photo(Vector3(8, 1.7, 113), _node("Markt/Marktstand").global_position * Vector3(1, 0, 1) + Vector3(0, 1.2, 0), "k7_markt")
+	await _photo(Vector3(4, 1.7, 142), Vector3(-6, 5, 110), "k8_dorfplatz")
 
 
 # Bild mit eigener Kamera auf Augenhöhe statt der Spielkamera. y zählt ab dem Boden an dieser Stelle.

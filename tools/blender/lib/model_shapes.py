@@ -14,12 +14,16 @@ from collections.abc import Callable
 import atlas_cells
 import bmesh
 import bpy
+import model_export as mx
 from mathutils import Matrix, Vector
 
 ## Die Brettertextur zeigt 6 Bretter nebeneinander; eine Wiederholung ist so viele Meter hoch.
 PLANK_STRIPS: int = 6
 PLANK_TILE: float = 1.5
 WHITE: tuple[float, float, float] = (1.0, 1.0, 1.0)
+## Die Bruchsteintextur zeigt eine 2 × 2 m grosse Mauerfläche, passend zum Raster der Mauerteile.
+RUBBLE_TILE: float = 2.0
+MOSS_TINT: tuple[float, float, float] = (0.55, 0.72, 0.24)
 
 Color = tuple[float, float, float]
 
@@ -93,11 +97,12 @@ def _merge_corners(mesh: bpy.types.Mesh) -> None:
 
 def board(part: Part, size: tuple[float, float, float], frame: Matrix, strip: int, rng: random.Random,
           chamfer: float = 0.012, color: Color = WHITE, segments: int = 1, wobble: float = 0.0,
-          top: Callable[[float], float] | None = None, end_material: str = "planks") -> None:
+          top: Callable[[float], float] | None = None, end_material: str = "", material: str = "planks") -> None:
     """Brett oder Balken mit gefasten Längskanten.
 
     size: Breite (x), Dicke (y), Länge (z). frame: Lage; Ursprung = Mitte der Unterseite, Länge nach oben.
     strip: welches der 6 Bretter der Textur (gerade = warm, ungerade = grau verwittert).
+    material: planks, planks_dark oder planks_fresh (gleich aufgeteilt). end_material: Stirnseiten, z. B. wood_end.
     wobble: leichte Unregelmässigkeit in Metern. top: Höhe des oberen Endes an der Stelle x (für Schrägen).
     """
     half_x, half_y, length = size[0] / 2, size[1] / 2, size[2]
@@ -126,14 +131,64 @@ def board(part: Part, size: tuple[float, float, float], frame: Matrix, strip: in
             for corner in corners:
                 across = (corner.x / half_x if wide else corner.y / half_y) * 0.5 + 0.5
                 uvs.append((u0 + min(max(across, 0.0), 1.0) * u_width, v_start + corner.z / PLANK_TILE))
-            part.face([frame @ p for p in corners], uvs, "planks", color)
+            part.face([frame @ p for p in corners], uvs, material, color)
     for ring, flip in ((rings[0], True), (rings[-1], False)):
         order = list(reversed(ring)) if flip else ring
-        if end_material == "planks":
+        if end_material in ("", "planks"):
             uvs = [(u0 + (p.x / half_x * 0.5 + 0.5) * u_width, v_start + p.y / PLANK_TILE) for p in order]
         else:
             uvs = [(p.x / half_x * 0.46 + 0.5, p.y / half_y * 0.46 + 0.5) for p in order]
-        part.face([frame @ p for p in order], uvs, end_material, color)
+        part.face([frame @ p for p in order], uvs, end_material or material, color)
+
+
+def post(part: Part, width: float, height: float, x: float, y: float, strip: int, rng: random.Random,
+         color: Color = WHITE, moss: float = 0.8) -> None:
+    """Stehender Vierkantpfosten mit abgeschrägtem Kopf und etwas Moos am Fuss (moss 0–1)."""
+    head = width * 0.3
+    first = len(part.points)
+    board(part, (width, width, height - head), upright(x, y, 0.0), strip, rng, chamfer=width * 0.14, color=color, segments=5, wobble=0.004)
+    ring = part.points[-8:]             # oberes Ende des Pfostens
+    center = Vector((x, y, height))
+    small = [center + Vector(((p.x - x) * 0.55, (p.y - y) * 0.55, 0.0)) for p in ring]
+    u0 = (strip % PLANK_STRIPS + 0.2) / PLANK_STRIPS
+    u1 = u0 + 0.6 / PLANK_STRIPS
+    for k in range(8):
+        n = (k + 1) % 8
+        part.face([ring[k], ring[n], small[n], small[k]], [(u0, 0.0), (u1, 0.0), (u1, 0.03), (u0, 0.03)], "planks", color)
+    part.face(small, [(p.x / width * 0.46 + 0.5, p.y / width * 0.46 + 0.5) for p in [q - center for q in small]], "wood_end", color)
+    mossy_foot(part, height * 0.1, moss, first)
+
+
+def mossy_foot(part: Part, height: float, amount: float, first: int = 0) -> None:
+    """Färbt alle Ecken ab Nummer «first», die tiefer als «height» liegen, moosgrün (amount 0–1)."""
+    for i in range(first, len(part.points)):
+        share = max(0.0, 1.0 - part.points[i].z / height) * amount
+        part.colors[i] = tuple(c * (1.0 - share + share * m) for c, m in zip(part.colors[i], MOSS_TINT))
+
+
+def solid(part: Part, size: tuple[float, float, float], frame: Matrix, swatch: str, tip: float = 0.0) -> None:
+    """Einfarbiger Quader aus der Palette (Beschläge, Wasser, Linien); Ursprung = Mitte.
+    tip: Spitze an der Seite +x, so viele Meter lang."""
+    x, y, z = (value / 2 for value in size)
+    outline = [(-x, -z), (x, -z)] + ([(x + tip, 0.0)] if tip > 0.0 else []) + [(x, z), (-x, z)]
+    front = [frame @ Vector((a, y, b)) for a, b in outline]
+    back = [frame @ Vector((a, -y, b)) for a, b in outline]
+    uv = mx.swatch_uv(swatch)
+    faces = [list(reversed(front)), back]
+    faces += [[front[k], front[(k + 1) % len(front)], back[(k + 1) % len(front)], back[k]] for k in range(len(front))]
+    for corners in faces:
+        part.face(corners, [uv] * len(corners), mx.PALETTE_MATERIAL_NAME)
+
+
+def settle(part: Part, center_x: bool = True) -> Vector:
+    """Schiebt das ganze Teil auf seinen Pivot: unten bei 0, in der Tiefe (und auf Wunsch in x) mittig.
+    Gibt die Verschiebung zurück."""
+    low = [min(p[i] for p in part.points) for i in range(3)]
+    high = [max(p[i] for p in part.points) for i in range(3)]
+    shift = Vector((-(low[0] + high[0]) / 2 if center_x else -low[0], -(low[1] + high[1]) / 2, -low[2]))
+    for point in part.points:
+        point += shift
+    return shift
 
 
 def upright(x: float, y: float, z: float) -> Matrix:
@@ -206,6 +261,63 @@ def stone(part: Part, size: tuple[float, float, float], frame: Matrix, rng: rand
     for vertex in work.verts:  # genau auf das gewünschte Mass bringen
         for i in range(3):
             vertex.co[i] = ((vertex.co[i] - low[i]) / (high[i] - low[i]) - 0.5) * size[i]
+    _rock_faces(part, work, size, frame, rng, tile, moss, color)
+
+
+def slab(part: Part, size: tuple[float, float, float], frame: Matrix, rng: random.Random, chamfer: float = 0.02,
+         tile: float = 0.9, moss: float = 0.0, color: Color = WHITE, jitter: float = 0.01) -> None:
+    """Behauene Steinplatte oder Quader mit gebrochenen Kanten. size: ganze Breite, Tiefe, Höhe; Ursprung = Mitte.
+    jitter: So viele Meter dürfen die Ecken nach innen verschoben sein (die Unterseite bleibt eben)."""
+    work = bmesh.new()
+    bmesh.ops.create_cube(work, size=1.0)
+    for vertex in work.verts:
+        for i in range(3):
+            inward = rng.uniform(0.0, jitter) if i < 2 or vertex.co.z > 0 else 0.0
+            vertex.co[i] = math.copysign(size[i] / 2 - inward, vertex.co[i])
+    bmesh.ops.bevel(work, geom=list(work.edges), offset=min(chamfer, min(size) * 0.4), segments=1, affect="EDGES")
+    _rock_faces(part, work, size, frame, rng, tile, moss, color)
+
+
+def rubble(part: Part, size: tuple[float, float, float], base: Vector, rng: random.Random, step: float = 0.3,
+           rough: float = 0.012, moss: float = 0.8, flush_ends: bool = False) -> None:
+    """Gemauerter Körper aus Bruchstein (vier Seiten, ohne Deckel und Boden). base: Mitte der Unterseite.
+    flush_ends: Die Enden in x bleiben gerade, damit das nächste Mauerteil ohne Lücke anschliesst."""
+    half_x, half_y = size[0] / 2, size[1] / 2
+    rows = max(1, round(size[2] / step))
+    heights = [size[2] * i / rows for i in range(rows + 1)]
+    moved: dict[tuple, Vector] = {}
+
+    def corner(x: float, y: float, z: float) -> Vector:
+        key = (round(x, 4), round(y, 4), round(z, 4))
+        if key not in moved:
+            fixed = flush_ends and abs(abs(x) - half_x) < 1e-4
+            dx = 0.0 if fixed or abs(abs(x) - half_x) > 1e-4 else -math.copysign(rng.uniform(0.0, rough), x)
+            dy = 0.0 if fixed or abs(abs(y) - half_y) > 1e-4 else -math.copysign(rng.uniform(0.0, rough), y)
+            moved[key] = Vector((x + dx, y + dy, z))
+        return moved[key]
+
+    def tint(z: float) -> Color:
+        share = max(0.0, 1.0 - (base.z + z) / 0.2) * moss
+        return tuple(1.0 - share + share * m for m in MOSS_TINT)
+
+    around = 0.0            # Textur läuft um die Ecken weiter
+    for (ax, ay), (bx, by) in (((half_x, half_y), (-half_x, half_y)), ((-half_x, half_y), (-half_x, -half_y)),
+                               ((-half_x, -half_y), (half_x, -half_y)), ((half_x, -half_y), (half_x, half_y))):
+        length = math.hypot(bx - ax, by - ay)
+        columns = max(1, round(length / step))
+        for c in range(columns):
+            t0, t1 = c / columns, (c + 1) / columns
+            for z0, z1 in zip(heights, heights[1:]):
+                spots = [(t0, z0), (t1, z0), (t1, z1), (t0, z1)]
+                part.face([base + corner(ax + (bx - ax) * t, ay + (by - ay) * t, z) for t, z in spots],
+                          [((around + length * t) / RUBBLE_TILE, (base.z + z) / RUBBLE_TILE) for t, z in spots], "rubble",
+                          [tint(z) for _t, z in spots])
+        around += length
+
+
+def _rock_faces(part: Part, work: bmesh.types.BMesh, size: tuple[float, float, float], frame: Matrix, rng: random.Random,
+                tile: float, moss: float, color: Color) -> None:
+    """Überträgt einen Stein in das Modell: Steintextur von der jeweils passenden Seite, Moos oben, unten dunkler."""
     work.normal_update()
     offset = (rng.random(), rng.random())
     moss_color = (0.42, 0.62, 0.16)

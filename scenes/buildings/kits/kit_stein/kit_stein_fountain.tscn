@@ -1,18 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="1_palette"]
-
-[sub_resource type="BoxMesh" id="BoxMesh_1"]
-size = Vector3(2.4, 0.7, 1.2)
-
-[sub_resource type="BoxMesh" id="BoxMesh_2"]
-size = Vector3(2.2, 0.02, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_3"]
-size = Vector3(0.35, 1.6, 0.35)
-
-[sub_resource type="BoxMesh" id="BoxMesh_4"]
-size = Vector3(0.08, 0.08, 0.4)
+[ext_resource type="PackedScene" path="res://assets/models/kits/kit_stein_fountain.glb" id="model"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(2.4, 0.7, 1.2)
@@ -23,29 +11,7 @@ size = Vector3(0.35, 1.6, 0.35)
 [node name="KitSteinFountain" type="StaticBody3D"]
 editor_description = "Dorfbrunnen: Steintrog 2,4 × 1,2 m mit Wasser und Brunnenstock."
 
-[node name="Trough" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.35, -0.1625)
-mesh = SubResource("BoxMesh_1")
-script = ExtResource("1_palette")
-swatch = &"stein"
-
-[node name="Water" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.62, -0.1625)
-mesh = SubResource("BoxMesh_2")
-script = ExtResource("1_palette")
-swatch = &"wasser"
-
-[node name="Column" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.8, 0.5875)
-mesh = SubResource("BoxMesh_3")
-script = ExtResource("1_palette")
-swatch = &"stein_hell"
-
-[node name="Spout" type="MeshInstance3D" parent="."]
-position = Vector3(0, 1.25, 0.2875)
-mesh = SubResource("BoxMesh_4")
-script = ExtResource("1_palette")
-swatch = &"eisen"
+[node name="Model" parent="." instance=ExtResource("model")]
 
 [node name="Collision1" type="CollisionShape3D" parent="."]
 position = Vector3(0, 0.35, -0.1625)

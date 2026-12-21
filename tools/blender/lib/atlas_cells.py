@@ -30,10 +30,16 @@ GATHERING: dict[str, tuple[int, int, int]] = {
     "nettles_full": (0, 1, 1), "nettles_cut": (1, 1, 1), "herbs_full": (2, 1, 1), "herbs_cut": (3, 1, 1),
 }
 
+## decor_atlas.png (Material «decor», 1 Feld): Blumen und Schmuck an Gebäuden. Für mehr Felder das Raster vergrössern
+## und die Modelle, die es benutzen, neu bauen.
+DECOR_GRID: tuple[int, int] = (1, 1)
+DECOR: dict[str, tuple[int, int, int]] = {"geraniums": (0, 0, 1)}
+
 ## Materialname → (Raster, Felder). Der Atlas heisst immer <Materialname>_atlas.png.
 SHEETS: dict[str, tuple[tuple[int, int], dict[str, tuple[int, int, int]]]] = {
     "plants": (PLANTS_GRID, PLANTS),
     "gathering": (GATHERING_GRID, GATHERING),
+    "decor": (DECOR_GRID, DECOR),
 }
 
 
