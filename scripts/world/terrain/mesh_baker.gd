@@ -2,27 +2,58 @@
 #
 # - PaletteMesh-Teile: Alle Ecken bekommen die UV-Mitte ihres Farbfeldes; das Ergebnis nutzt das
 #   Paletten-Material (Shader liest dann die UVs – genau wie bei einem Blender-Modell).
-# - Andere Meshes (später echte, texturierte Modelle): werden mit ihren eigenen Materialien übernommen,
+# - Andere Meshes (Blender-Modelle mit Texturen): werden mit ihren eigenen Materialien übernommen,
 #   eine Fläche pro Material.
+# - Stufen: Teile mit gleicher Sichtweite (visibility_range_begin/end) bilden zusammen ein Mesh. Ein Baum hat
+#   z. B. eine nahe Stufe (0–100 m) und ein Fernbild (ab 100 m), ein Grasbüschel nur eine Stufe.
 # Ergebnisse werden pro Szene zwischengespeichert.
 class_name MeshBaker
 extends RefCounted
 
-static var _cache: Dictionary[String, Mesh] = {}
+## Eine Detailstufe: Mesh und Sichtweite in Metern (end = 0: bis zur Sichtweite der Schicht).
+class Stage:
+	var mesh: Mesh
+	var begin: float = 0.0
+	var end: float = 0.0
 
 
-static func bake(scene: PackedScene) -> Mesh:
+static var _cache: Dictionary[String, Array] = {}
+
+
+## Alle Stufen einer Szene, die nahe zuerst.
+static func bake(scene: PackedScene) -> Array[Stage]:
 	if _cache.has(scene.resource_path):
 		return _cache[scene.resource_path]
 	var root: Node = scene.instantiate()
-	var mesh: ArrayMesh = ArrayMesh.new()
-	var palette_tool: SurfaceTool = null
-	var other_tools: Dictionary[Material, SurfaceTool] = {}
-	var palette: ArtPalette = ArtPalette.main()
+	var parts_by_range: Dictionary[Vector2, Array] = {}
 	for node: Node in [root] + root.find_children("*", "MeshInstance3D", true, false):
 		var instance: MeshInstance3D = node as MeshInstance3D
 		if instance == null or instance.mesh == null or not instance.visible:
 			continue
+		var distances: Vector2 = Vector2(instance.visibility_range_begin, instance.visibility_range_end)
+		if not parts_by_range.has(distances):
+			parts_by_range[distances] = []
+		parts_by_range[distances].append(instance)
+	var stages: Array[Stage] = []
+	for distances: Vector2 in parts_by_range:
+		var stage: Stage = Stage.new()
+		stage.mesh = _merge(root, parts_by_range[distances])
+		stage.begin = distances.x
+		stage.end = distances.y
+		stages.append(stage)
+	stages.sort_custom(func(a: Stage, b: Stage) -> bool: return a.begin < b.begin)
+	root.free()
+	_cache[scene.resource_path] = stages
+	return stages
+
+
+# Fasst Teile zu einem Mesh zusammen, eine Fläche pro Material.
+static func _merge(root: Node, parts: Array) -> ArrayMesh:
+	var mesh: ArrayMesh = ArrayMesh.new()
+	var palette_tool: SurfaceTool = null
+	var other_tools: Dictionary[Material, SurfaceTool] = {}
+	var palette: ArtPalette = ArtPalette.main()
+	for instance: MeshInstance3D in parts:
 		var transform: Transform3D = _transform_to(root, instance)
 		if instance is PaletteMesh:
 			if palette_tool == null:
@@ -43,8 +74,6 @@ static func bake(scene: PackedScene) -> Mesh:
 	for material: Material in other_tools:
 		other_tools[material].set_material(material)
 		other_tools[material].commit(mesh)
-	root.free()
-	_cache[scene.resource_path] = mesh
 	return mesh
 
 

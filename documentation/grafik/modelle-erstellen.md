@@ -4,7 +4,9 @@ Diese Anleitung beschreibt die Kette **Blender-Skript → `.glb` → Godot**. Si
 [Copilot-Auftrag](copilot-auftrag-objekte.md). Die verbindlichen Regeln (Massstab, Pivot, Budgets, Kollision)
 stehen in den [Produktionsstandards](../architecture/produktionsstandards.md), die Entscheidung dazu in E-040.
 
-Stand: Dezember 2026, Auftrag 0 (Werkzeuge) umgesetzt. Bisher gibt es nur die Referenzfigur 1,70 m.
+Stand: Dezember 2026, Auftrag 0 (Werkzeuge) und Auftrag 1 (Stil-Test, 10 Objekte, E-044) umgesetzt.
+So sieht das Ergebnis aus: [Modelle von nahem](stiltest_ergebnis/modelle_nah.jpg), [Figur und Bewegungen](stiltest_ergebnis/figur_bewegungen.jpg),
+[Lagerwiese](stiltest_ergebnis/spiel_lager_wiese.jpg), [Waldweg](stiltest_ergebnis/spiel_waldweg.jpg).
 
 ---
 
@@ -28,8 +30,14 @@ Prüfung: GUT-Tests (Budgets, Pivot, Material) und Schaukasten tests/art/model_s
 | Datei | Aufgabe |
 |---|---|
 | `tools/blender/lib/model_export.py` | Gemeinsame Hilfen für alle Modellskripte (läuft in Blender): leere Szene in Metern, Farbfelder der Palette, einfache Formen, Kollisionsbox, Export |
+| `tools/blender/lib/model_shapes.py` | Formen mit Texturen: Bretter, Stämme, Steine, Blattkarten (Klasse `Part`) |
+| `tools/blender/lib/impostor.py` | Fernbild für Bäume: zwei gekreuzte Flächen mit einem Foto des Modells |
+| `tools/blender/lib/figure.py` | Figuren: Körper aus Querschnitten, Skelett, Animationen |
+| `tools/textures/build_model_textures.py` | Macht aus den Konzeptbildern kachelbare Texturen und den Laub-Atlas |
+| `tools/textures/build_character_texture.py` | Macht aus dem Konzeptblatt einer Figur ihre Textur (vorn und hinten) |
+| `assets/materials/models/<name>.tres` | Godot-Materialien der Modelle; der Name steht im Modellskript |
 | `tools/blender/build_models.py` | Startet Blender ohne Fenster für jedes Modellskript (läuft mit dem normalen Python) |
-| `tools/import/model_post_import.gd` | Godot-Nachbearbeitung beim Import: setzt das gemeinsame Palettenmaterial ein |
+| `tools/import/model_post_import.gd` | Godot-Nachbearbeitung beim Import: setzt die Materialien, die Sichtweiten der Fernbilder und färbbare Teile (Halstuch) ein |
 | `tools/blender/reference/make_ref_figure_170.py` | Referenzfigur 1,70 m – Vorlage für neue Skripte und Test der ganzen Kette |
 | `tests/unit/test_blender_models.gd` | Prüft Massstab, Pivot, Achsen, Kollision und Material |
 | `tests/unit/test_art_standards.gd` | Prüft Dreiecke und Dateinamen aller Modelle (auch in Unterordnern) |
@@ -73,7 +81,13 @@ Alle Tests. Neue `.glb` müssen vorher importiert sein (`--import` oben oder ein
 ```powershell
 & "D:\Programme\Godot\Godot_v4.8-stable_win64.exe" --path . res://tests/art/model_showcase.tscn
 ```
-Schaukasten im Fenster. Bilder erzeugen und weitere Möglichkeiten: siehe Kopf von `tests/art/model_showcase.gd`.
+Schaukasten im Fenster. Mit `-- --einzeln` am Ende zeigt er jedes Modell einzeln und formatfüllend. Bilder erzeugen und weitere Möglichkeiten: siehe Kopf von `tests/art/model_showcase.gd`.
+
+```powershell
+& "D:\Programme\Blender\blender.exe" --background --factory-startup --python tools/textures/build_model_textures.py
+```
+Erzeugt die Texturen der Modelle neu (nötig, wenn ein Konzeptbild oder eine Farbe geändert wurde). Für die Figur
+heisst das Skript `build_character_texture.py`.
 
 Die Ausgabe von `build_models.py` nennt pro Modell die Anzahl Dreiecke, z. B.
 `[model_export] assets/models/reference/ref_figure_170.glb: 220 Dreiecke`.
@@ -145,9 +159,50 @@ beim Import automatisch (`meshes/generate_lods`).
 | Zustände | Kindobjekte `Full`/`Depleted` (Sammelstellen) bzw. `Stage1_Foundation`, `Stage2_Walls`, `Stage3_Roof` (Bauten) |
 | Dateinamen | Klein, englisch, Unterstriche: `tree_birch.glb`; die Quelle heisst gleich (`tree_birch.blend`) |
 
-**Texturen statt Palette:** Für Modelle mit eigenen Texturen (Zielbild E-034: Trim-Sheets, Rinde, Stoffe)
-bekommt das Material einen anderen Namen als `palette`; es bleibt dann beim Import erhalten. Wie die Texturen
-eingebunden werden, wird beim Stil-Test (Auftrag 1) festgelegt und hier ergänzt.
+### Texturen statt Palette (seit dem Stil-Test)
+
+Der **Name des Materials** im Modellskript entscheidet: `palette` = Farbfelder wie bisher, jeder andere Name =
+`assets/materials/models/<name>.tres`. Fehlt die Datei, meldet der Import einen Fehler.
+
+| Material | Textur aus | Verwendet für |
+|---|---|---|
+| `planks` | `stiltest/kit_holz_planks_texture.png` | Bretter, Balken, Schindeln (Textur zeigt 6 Bretter; `strip` 0–5 wählt eines) |
+| `wood_end` | gerechnet (Jahrringe) | Schnittflächen von Stämmen |
+| `rock` | Ausschnitt aus `rock_small_concept.png` | alle Steine |
+| `bark_fir`, `bark_birch` | `vegetation/bark_…_texture.png` | Stämme |
+| `foliage` | `vegetation/leaves_cards_2d.png` | Tannenäste, Birkenlaub, Farn, Gras (ein Atlas mit 2 × 2 Feldern) |
+| `window_glass` | – | Fensterscheiben |
+| `char_scout_teen` | `stiltest/char_scout_teen_concept.png` | Pfadi-Figur |
+
+- **Farben anpassen:** Tabelle `SURFACES` (Oberflächen) und die Zeilen am Ende von `build_foliage_atlas()` (Laub) in
+  `build_model_textures.py`. Danach das Skript neu ausführen, die Modelle bleiben unverändert.
+- **Farbunterschiede in einem Modell** (rote Schindeln, graue Läden, Moos) kommen aus Vertex-Farben, die die Textur
+  einfärben. Beim Laub bedeutet Rot «schwingt im Wind» und Grün «Helligkeit».
+- **Wind, Gegenlicht, Farbunterschied zwischen Pflanzen:** Werte im Material `foliage.tres`
+  (`wind_strength`, `wind_speed`, `backlight_color`, `variation`).
+
+### Fernbilder für Bäume
+
+`impostor.add_far_stage(…)` fotografiert das fertige Modell in Blender von zwei Seiten und fügt ein Objekt «Far» aus
+zwei gekreuzten Flächen an. Ab `FAR_FROM` Metern (Konstante im Baumskript, 100 m, × `detail_distance_factor` des
+Grafikprofils) zeigt das Spiel nur noch dieses Bild. Die Welt fasst jede Stufe zu eigenen MultiMeshes zusammen
+(`MeshBaker`, `WorldStreamer`).
+
+### Figuren
+
+`make_char_scout_teen.py` liest die Umrisse als **Pixelmasse aus dem Konzeptblatt** und legt das gemalte Bild von
+vorn auf den Körper. Regeln für weitere Figuren:
+
+- Konzeptblatt 1024 × 1024, Figur ganz von vorn, Arme in A-Pose, einfarbiger Hintergrund.
+- Die Knochen heissen wie im Humanoid-Profil von Godot (`Hips`, `LeftUpperArm` …). So passen später auch
+  Animationen aus Mixamo (Auftrag 11).
+- Animationen `idle`, `walk`, `run`, `jump` entstehen im Skript aus Winkeln (Funktionen `idle`, `stride`, `jump`).
+  `scripts/player/figure_animator.gd` wählt sie nach dem Tempo der Figur; Schwellen und Schrittlängen stehen als
+  Werte am Node `Animator` in `scenes/player/player_visual.tscn`.
+- Färbbare Teile sind eigene Objekte mit der Eigenschaft `swatch` (Halstuch). Der Import macht daraus ein `PaletteMesh`.
+
+**Konzeptbilder und Godot:** `documentation/.gdignore` sorgt dafür, dass Godot die Bilder in der Dokumentation nicht
+importiert (sonst dauert jeder Import viel länger). Spieltexturen liegen immer unter `assets/textures/`.
 
 ---
 
@@ -164,6 +219,7 @@ Schritt wiederholbar. Herkunft und Lizenz kommen in `THIRD_PARTY_LICENSES.md`.
 
 | Problem | Ursache und Lösung |
 |---|---|
+| Import meldet «Material … fehlt» | Unter `assets/materials/models/` gibt es keine `.tres` mit diesem Namen – anlegen (Vorlage: `rock.tres`) oder den Namen im Modellskript korrigieren |
 | Test meldet «Palettenmaterial nicht ersetzt» | In der `.glb.import` fehlt `import_script/path`. Importdatei löschen, Modell neu bauen (legt sie neu an), neu importieren |
 | Modell ist ganz oder teilweise **magenta** | UVs zeigen auf ein unbenutztes Feld der Palette – Feldname in `set_swatch` prüfen |
 | Modell fehlt im Schaukasten oder in den Tests | Godot hat die neue `.glb` noch nicht importiert: `build_models.py … --import` oder Editor öffnen |

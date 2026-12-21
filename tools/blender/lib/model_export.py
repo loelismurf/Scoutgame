@@ -219,9 +219,10 @@ def export_model(name: str, area: str) -> Path:
         export_normals=True,
         export_materials="EXPORT",
         export_image_format="NONE",
+        export_vertex_color="ACTIVE",
         export_cameras=False,
         export_lights=False,
-        export_extras=False,
+        export_extras=True,  # Sichtweiten der Fernstufen (impostor.py)
     )
     write_import_settings(glb_path)
     print(f"[model_export] {glb_path.relative_to(REPO_ROOT).as_posix()}: {triangle_count()} Dreiecke")

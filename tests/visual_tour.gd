@@ -8,6 +8,7 @@
 # bleiben unberührt (eigene Datei user://tour/settings.cfg).
 # Mit -- --nur=abteilungen (oder bauen, koop, gelaende, geschichte, entdeckungen, kompass, tagesplan) nur diesen
 # Teil (schneller beim Prüfen einzelner Fenster).
+# Mit -- --fps misst die Tour an jedem Aussichtspunkt die Bildrate (ohne VSync, nach dem Nachladen der Welt).
 extends Node
 
 const MAIN_SCENE: PackedScene = preload("res://scenes/main/main.tscn")
@@ -18,6 +19,7 @@ var _player: Player
 var _clock: WorldClock
 var _hud: Hud
 var _only: String = ""
+var _measure_fps: bool = false
 
 
 func _ready() -> void:
@@ -30,6 +32,8 @@ func _ready() -> void:
 			_only = arg.trim_prefix("--nur=")
 		elif arg.begins_with("--grafik="):
 			profile_id = arg.trim_prefix("--grafik=")
+		elif arg == "--fps":
+			_measure_fps = true
 	DirAccess.make_dir_recursive_absolute(_out_dir)
 	if not profile_id.is_empty():
 		Graphics.settings_path = "user://tour/settings.cfg"
@@ -470,7 +474,18 @@ func _view(position: Vector3, look: Vector3, file_name: String) -> void:
 	var world: GameWorld = _main.get_node("World")
 	_player.restore_transform(world.ground_position(position, 0.1), atan2(-look.x, -look.z))
 	await _frames(40)
+	if _measure_fps:
+		await _print_fps(file_name)
 	await _save(file_name)
+
+
+func _print_fps(label: String) -> void:
+	const SAMPLE: int = 200
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	await _frames(200)  # fertig nachladen
+	var start: int = Time.get_ticks_usec()
+	await _frames(SAMPLE)
+	print("%s: %.0f FPS" % [label, SAMPLE * 1_000_000.0 / (Time.get_ticks_usec() - start)])
 
 
 func _shot_at(path: String, offset: Vector3, file_name: String) -> void:

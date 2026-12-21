@@ -3,6 +3,7 @@
 #
 # Zwei Listen statt eines Dictionarys, weil Godot Dictionary-Schlüssel beim Speichern alphabetisch sortiert –
 # die Spalte eines Feldes muss aber fest bleiben (Blender-Modelle zeigen mit ihren UVs genau dorthin).
+@tool
 class_name PaletteRow
 extends Resource
 

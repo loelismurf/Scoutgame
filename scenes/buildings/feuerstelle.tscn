@@ -1,12 +1,9 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="palette_mesh"]
+[ext_resource type="PackedScene" path="res://assets/models/buildings/feuerstelle.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/interaction/lantern.gd" id="1_fire"]
 [ext_resource type="Material" path="res://assets/materials/blockout_fire.tres" id="3_fire"]
 [ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="4_interactable"]
-
-[sub_resource type="BoxMesh" id="BoxMesh_stone"]
-size = Vector3(0.3, 0.24, 0.42)
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_flame"]
 material = ExtResource("3_fire")
@@ -30,61 +27,7 @@ prompt_when_lit = "Feuer löschen"
 prompt_when_unlit = "Feuer anzünden"
 safety_hint_id = "feuer"
 
-[node name="Stone1" type="MeshInstance3D" parent="."]
-position = Vector3(0.65, 0.12, 0.0)
-rotation_degrees = Vector3(0, 0, 0)
-mesh = SubResource("BoxMesh_stone")
-script = ExtResource("palette_mesh")
-swatch = &"stein"
-
-[node name="Stone2" type="MeshInstance3D" parent="."]
-position = Vector3(0.46, 0.12, 0.46)
-rotation_degrees = Vector3(0, -45, 0)
-mesh = SubResource("BoxMesh_stone")
-script = ExtResource("palette_mesh")
-swatch = &"stein"
-
-[node name="Stone3" type="MeshInstance3D" parent="."]
-position = Vector3(0.0, 0.12, 0.65)
-rotation_degrees = Vector3(0, -90, 0)
-mesh = SubResource("BoxMesh_stone")
-script = ExtResource("palette_mesh")
-swatch = &"stein"
-
-[node name="Stone4" type="MeshInstance3D" parent="."]
-position = Vector3(-0.46, 0.12, 0.46)
-rotation_degrees = Vector3(0, -135, 0)
-mesh = SubResource("BoxMesh_stone")
-script = ExtResource("palette_mesh")
-swatch = &"stein"
-
-[node name="Stone5" type="MeshInstance3D" parent="."]
-position = Vector3(-0.65, 0.12, 0.0)
-rotation_degrees = Vector3(0, -180, 0)
-mesh = SubResource("BoxMesh_stone")
-script = ExtResource("palette_mesh")
-swatch = &"stein"
-
-[node name="Stone6" type="MeshInstance3D" parent="."]
-position = Vector3(-0.46, 0.12, -0.46)
-rotation_degrees = Vector3(0, -225, 0)
-mesh = SubResource("BoxMesh_stone")
-script = ExtResource("palette_mesh")
-swatch = &"stein"
-
-[node name="Stone7" type="MeshInstance3D" parent="."]
-position = Vector3(-0.0, 0.12, -0.65)
-rotation_degrees = Vector3(0, -270, 0)
-mesh = SubResource("BoxMesh_stone")
-script = ExtResource("palette_mesh")
-swatch = &"stein"
-
-[node name="Stone8" type="MeshInstance3D" parent="."]
-position = Vector3(0.46, 0.12, -0.46)
-rotation_degrees = Vector3(0, -315, 0)
-mesh = SubResource("BoxMesh_stone")
-script = ExtResource("palette_mesh")
-swatch = &"stein"
+[node name="Model" parent="." instance=ExtResource("model")]
 
 [node name="Glow" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0.3, 0)

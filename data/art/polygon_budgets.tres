@@ -25,15 +25,15 @@ max_triangles = Dictionary[String, int]({
 "res://assets/models/vegetation/": 1500,
 "res://assets/models/vegetation/tree_": 8000,
 "res://assets/models/vehicles/": 10000,
-"res://scenes/buildings/": 6000,
-"res://scenes/buildings/kits/": 300,
+"res://scenes/buildings/": 30000,
+"res://scenes/buildings/kits/": 2000,
 "res://scenes/interactables/": 200,
 "res://scenes/npc/": 3000,
-"res://scenes/player/": 4000,
+"res://scenes/player/": 15000,
 "res://scenes/world/common/gather_": 300,
-"res://scenes/world/common/tree_": 1500,
-"res://scenes/world/landmarks/": 1500,
-"res://scenes/world/nature/": 300,
-"res://scenes/world/nature/tree_": 1500
+"res://scenes/world/common/tree_": 8000,
+"res://scenes/world/landmarks/": 4000,
+"res://scenes/world/nature/": 1500,
+"res://scenes/world/nature/tree_": 8000
 })
 pivot_tolerance = 0.01

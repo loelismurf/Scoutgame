@@ -16,7 +16,7 @@ ambient_light_source = 3
 tonemap_mode = 2
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
-size = Vector2(300, 300)
+size = Vector2(2000, 2000)
 
 [node name="ModelShowcase" type="Node3D"]
 script = ExtResource("1_showcase")

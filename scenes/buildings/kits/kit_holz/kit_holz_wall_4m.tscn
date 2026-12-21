@@ -1,12 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="1_palette"]
-
-[sub_resource type="BoxMesh" id="BoxMesh_1"]
-size = Vector3(4, 2.8, 0.2)
-
-[sub_resource type="BoxMesh" id="BoxMesh_2"]
-size = Vector3(4, 0.2, 0.24)
+[ext_resource type="PackedScene" path="res://assets/models/kits/kit_holz_wall_4m.glb" id="model"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(4, 3, 0.2)
@@ -14,17 +8,7 @@ size = Vector3(4, 3, 0.2)
 [node name="KitHolzWall4m" type="StaticBody3D"]
 editor_description = "Holzwand 4 m, 3 m hoch, 0,2 m stark. Vorderseite −Z."
 
-[node name="Planks" type="MeshInstance3D" parent="."]
-position = Vector3(0, 1.6, 0)
-mesh = SubResource("BoxMesh_1")
-script = ExtResource("1_palette")
-swatch = &"holz_mittel"
-
-[node name="Sill" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.1, 0)
-mesh = SubResource("BoxMesh_2")
-script = ExtResource("1_palette")
-swatch = &"holz_dunkel"
+[node name="Model" parent="." instance=ExtResource("model")]
 
 [node name="Collision" type="CollisionShape3D" parent="."]
 position = Vector3(0, 1.5, 0)

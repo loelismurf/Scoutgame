@@ -183,7 +183,7 @@ func test_plot_choice_and_world_sign() -> void:
 
 
 func test_neckerchief_in_department_colors() -> void:
-	var cloth := _player.get_node("Visual/Neckerchief") as PaletteMesh
+	var cloth := _player.get_node(NeckerchiefPainter.NODE_PATH) as PaletteMesh
 	_found()
 	await wait_process_frames(2)
 	assert_eq(cloth.swatch, GameData.logo_parts.swatch_at(0), "Krawatte in Abteilungsfarbe")

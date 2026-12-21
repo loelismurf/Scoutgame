@@ -74,7 +74,7 @@ position = Vector3(-1, 2.7899, 0)
 position = Vector3(1, 2.7899, 0)
 
 [node name="RidgeLeft" parent="." instance=ExtResource("9_ridge")]
-position = Vector3(-1, 4.4625, 0)
+position = Vector3(-1, 4.355, 0)
 
 [node name="RidgeRight" parent="." instance=ExtResource("9_ridge")]
-position = Vector3(1, 4.4625, 0)
+position = Vector3(1, 4.355, 0)

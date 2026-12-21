@@ -11,7 +11,8 @@ param(
 	[int]$Port = 24690
 )
 
-$project = Resolve-Path (Join-Path $PSScriptRoot "..\..")
+# Anführungszeichen: Der Projektpfad kann Leerzeichen enthalten, Start-Process setzt selbst keine.
+$project = '"{0}"' -f (Resolve-Path (Join-Path $PSScriptRoot "..\.."))
 $hostArgs = @("--path", $project, "--", "--host=$Port", "--name=Fuchs", "--save-dir=user://test_saves/net_host")
 $clientArgs = @("--path", $project, "--", "--join=127.0.0.1:$Port", "--name=Dachs", "--profile=netztest_gui")
 $probeArgs = @("--path", $project, "res://tests/network/client_probe.tscn", "--", "--join=127.0.0.1:$Port")

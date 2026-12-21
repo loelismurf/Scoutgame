@@ -1,9 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="1_palette"]
-
-[sub_resource type="PrismMesh" id="PrismMesh_1"]
-size = Vector3(4, 1.4004, 0.2)
+[ext_resource type="PackedScene" path="res://assets/models/kits/kit_holz_gable_4m.glb" id="model"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(2, 0.7002, 0.2)
@@ -11,11 +8,7 @@ size = Vector3(2, 0.7002, 0.2)
 [node name="KitHolzGable4m" type="StaticBody3D"]
 editor_description = "Giebeldreieck für 4 m tiefe Gebäude, Dachneigung 35° (1.40 m hoch). Steht auf der Wandoberkante."
 
-[node name="Gable" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.7002, 0)
-mesh = SubResource("PrismMesh_1")
-script = ExtResource("1_palette")
-swatch = &"holz_mittel"
+[node name="Model" parent="." instance=ExtResource("model")]
 
 [node name="Collision" type="CollisionShape3D" parent="."]
 position = Vector3(0, 0.3501, 0)

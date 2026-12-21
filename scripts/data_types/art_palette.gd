@@ -4,6 +4,7 @@
 # tools/build_palette.gd das Palettenbild assets/textures/palette_main.png (16 × 16 Felder à 16 px).
 # - Godot-Bauteile nennen nur den Feldnamen (PaletteMesh.swatch); der Shader holt die Farbe aus dem Bild.
 # - Blender-Modelle legen die UVs ihrer Flächen in das passende Farbfeld des Bildes.
+@tool
 class_name ArtPalette
 extends Resource
 

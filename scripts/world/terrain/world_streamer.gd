@@ -37,7 +37,7 @@ var _path_material_cache: Material = null
 var _tasks: Dictionary[Vector2i, int] = {}
 var _results: Dictionary[Vector2i, Dictionary] = {}
 var _results_lock: Mutex = Mutex.new()
-var _layer_meshes: Array[Array] = []
+var _layer_stages: Array[Array] = []  # pro Schicht und Szene: Liste von MeshBaker.Stage
 var _trunk_shapes: Dictionary[float, CylinderShape3D] = {}
 
 static var _cache: Dictionary[String, Dictionary] = {}
@@ -53,12 +53,12 @@ func prepare() -> void:
 func start(keep_clear: Array[Vector3]) -> void:
 	prepare()
 	sampler.keep_clear = keep_clear
-	_layer_meshes.clear()
+	_layer_stages.clear()
 	for layer: ScatterLayer in world_data.scatter_layers:
-		var meshes: Array[Mesh] = []
+		var stages: Array = []
 		for scene: PackedScene in layer.scenes:
-			meshes.append(MeshBaker.bake(scene))
-		_layer_meshes.append(meshes)
+			stages.append(MeshBaker.bake(scene))
+		_layer_stages.append(stages)
 	_build_far_landscape()
 	_build_lakes()
 	_started = true
@@ -107,7 +107,7 @@ func set_load_distance(meters: float) -> void:
 	load_distance = meters
 	for zone: Node3D in _zones.values():
 		for multimesh: MultiMeshInstance3D in zone.find_children("*", "MultiMeshInstance3D", true, false):
-			multimesh.visibility_range_end = _visibility_for(float(multimesh.get_meta(&"own_distance", 0.0)))
+			_apply_visibility(multimesh)
 
 
 ## Neue Bewuchs-Dichte: geladene Zonen werden neu aufgebaut.
@@ -279,23 +279,39 @@ func _add_scatter(root: Node3D, scatter: Dictionary) -> void:
 		for transform: Transform3D in transforms:
 			center += transform.origin
 		center /= transforms.size()
-		var multimesh: MultiMesh = MultiMesh.new()
-		multimesh.transform_format = MultiMesh.TRANSFORM_3D
-		multimesh.mesh = _layer_meshes[int(parts[0])][int(parts[1])]
-		multimesh.instance_count = transforms.size()
-		for i: int in transforms.size():
-			multimesh.set_instance_transform(i, (transforms[i] as Transform3D).translated(-center))
-		var instance: MultiMeshInstance3D = MultiMeshInstance3D.new()
-		instance.name = "%s_%s" % [layer.name, key.replace(":", "_")]
-		instance.position = center
-		instance.multimesh = multimesh
-		instance.set_meta(&"own_distance", layer.visibility_distance)
-		instance.visibility_range_end = _visibility_for(layer.visibility_distance)
+		for stage: MeshBaker.Stage in _layer_stages[int(parts[0])][int(parts[1])]:
+			var multimesh: MultiMesh = MultiMesh.new()
+			multimesh.transform_format = MultiMesh.TRANSFORM_3D
+			multimesh.mesh = stage.mesh
+			multimesh.instance_count = transforms.size()
+			for i: int in transforms.size():
+				multimesh.set_instance_transform(i, (transforms[i] as Transform3D).translated(-center))
+			var instance: MultiMeshInstance3D = MultiMeshInstance3D.new()
+			instance.name = "%s_%s_%d" % [layer.name, key.replace(":", "_"), int(stage.begin)]
+			instance.position = center
+			instance.multimesh = multimesh
+			instance.set_meta(&"own_distance", layer.visibility_distance)
+			instance.set_meta(&"stage_begin", stage.begin)
+			instance.set_meta(&"stage_end", stage.end)
+			_apply_visibility(instance)
+			if layer.follows_vegetation_setting and not small_plant_shadows:
+				instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			root.add_child(instance)
+
+
+# Setzt, von wo bis wo ein Streu-Block sichtbar ist. Der Wechsel nah → Fernbild folgt dem Profil-Faktor;
+# nur der äusserste Rand wird weich ausgeblendet (Ausblenden kostet Leistung).
+func _apply_visibility(instance: MultiMeshInstance3D) -> void:
+	var limit: float = _visibility_for(float(instance.get_meta(&"own_distance", 0.0)))
+	var stage_end: float = float(instance.get_meta(&"stage_end", 0.0)) * detail_distance_factor
+	instance.visibility_range_begin = float(instance.get_meta(&"stage_begin", 0.0)) * detail_distance_factor
+	if stage_end > 0.0 and stage_end < limit:
+		instance.visibility_range_end = stage_end
+		instance.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+	else:
+		instance.visibility_range_end = limit
 		instance.visibility_range_end_margin = 10.0
 		instance.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
-		if layer.follows_vegetation_setting and not small_plant_shadows:
-			instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		root.add_child(instance)
 
 
 # Sichtweite eines Streu-Blocks: eigene Weite der Schicht × Profil-Faktor, sonst die Ladeweite.

@@ -661,3 +661,22 @@ Vorlage für neue Einträge:
   ansprechen, müssen nach dem Verstellen der Uhr neu zur Figur gehen. Ein Test fährt eine Woche ab und meldet
   Sprünge, damit neue Einträge sauber anschliessen. Die Figur bleibt ein `StaticBody3D` (wie bisher, die
   Begleiter bewegen sie genauso).
+
+## E-044: Stil-Test – Modelle aus den Konzeptbildern, eine Textur pro Oberfläche
+- Datum: 2026-12-21
+- Status: angenommen (Look vom Entwickler abgenommen am 2026-12-21)
+- Kontext: Auftrag 1 verlangt zehn Objekte im Zielstil (E-034), bevor die übrigen Aufträge starten. Vorgesehen war
+  ein Texturatlas (Trim-Sheet) pro Bausatz und für die Figur ein Rohmodell aus Tripo oder Meshy.
+- Entscheidung:
+  - **Eine kachelbare Textur pro Oberfläche** (Bretter, Stein, Rinden) und ein Laub-Atlas, aus den Konzeptbildern
+    gerechnet. Bausätze und Einzelobjekte teilen sie; Farbunterschiede kommen aus Vertex-Farben.
+  - Der **Materialname** im Blender-Skript wählt die Godot-Datei `assets/materials/models/<name>.tres`.
+  - **Bäume** haben ab 100 m ein Fernbild aus zwei gekreuzten Flächen, erzeugt im selben Skript.
+  - Die **Figur** ist im Blender-Skript modelliert: Umrisse als Pixelmasse aus dem Konzeptblatt, das gemalte Bild als
+    Textur. Skelett mit Humanoid-Knochennamen, vier Animationen; das Halstuch bleibt färbbar (Abteilungsfarben).
+  - `documentation/.gdignore`: Godot importiert die Konzeptbilder nicht mehr (Import 14 statt 34 s).
+- Alternativen: Trim-Sheet pro Bausatz (Wände in jeder Breite brauchen dann eigene Streifen, mehr Handarbeit);
+  Rohmodell aus Tripo/Meshy (kostenpflichtig, liegt nicht vor; kann die Figur später unter gleichem Namen ersetzen).
+- Folgen: Tanne (14 m) und Birke (10 m) sind doppelt so hoch wie die Platzhalter daneben; das gleicht sich mit Auftrag 3
+  aus. Von der Seite ist die Figurentextur gestreckt, weil es nur ein Bild von vorn gibt. NPCs bleiben bis
+  Auftrag 10 Platzhalter. Rechte an den Copilot-Bildern: siehe `THIRD_PARTY_LICENSES.md`.

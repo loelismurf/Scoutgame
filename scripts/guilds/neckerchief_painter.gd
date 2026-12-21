@@ -5,7 +5,9 @@ class_name NeckerchiefPainter
 extends Node
 
 const DEFAULT_SWATCH: StringName = &"halstuch"
-const NODE_PATH: NodePath = ^"Visual/Neckerchief"
+## Halstuch im Blender-Modell der Figur (unter dem Node «Visual»).
+const CLOTH_PATH: String = "Model/Rig/Skeleton3D/Neckerchief"
+const NODE_PATH: NodePath = ^"Visual/Model/Rig/Skeleton3D/Neckerchief"
 
 
 func _ready() -> void:

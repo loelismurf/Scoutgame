@@ -6,8 +6,9 @@ Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar
 **Nächster offener Punkt:** Welt füllen – gebietseigene Sammelgüter mit Verwendung (Block «Welt füllen»,
 vor dem Ausbau zur Alpha). Block E ist programmiert (E-036, E-037); Block D ist programmiert; Spielspass-Test 2 und Tag
 `v0.2-slice` siehe unten.
-**Grafik:** Auftrag 0 (Blender-Werkzeuge, E-040) erledigt; Auftrag 1 (Stil-Test, 10 Objekte) startet, sobald die
-Bilder in `documentation/grafik/bilder/stiltest/` liegen ([Copilot-Auftrag](documentation/grafik/copilot-auftrag-objekte.md)).
+**Grafik:** Auftrag 0 (Blender-Werkzeuge, E-040) und Auftrag 1 (Stil-Test, 10 Objekte, E-044) umgesetzt. Look
+abgenommen. **Als Nächstes: Auftrag 3 (Vegetation)**; alle Bilder liegen bereit
+([Copilot-Auftrag](documentation/grafik/copilot-auftrag-objekte.md)). Vor einer Veröffentlichung: Rechte der Copilot-Bilder klären.
 **Am Schluss gesammelt (macht der Entwickler):** Stil-Test M4 auf dem Referenz-PC (Schaukasten `tests/art/kit_showcase.tscn`),
 Test auf echtem schwachem PC ([Ablauf](documentation/spieltests/schwacher-pc.md)),
 Test mit 5 Personen ([Ablauf](documentation/spieltests/README.md)), danach Übergabe mit Tag `v0.1-prototyp`.
@@ -118,7 +119,10 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
 - [x] Grafik-Auftrag 0 – Blender-Werkzeuge: Modellskripte `tools/blender/<bereich>/make_<name>.py`, gemeinsames
   Export-Skript, Import mit Palettenmaterial, Budgets nach E-034 pro Bereich, Referenzfigur 1,70 m, Schaukasten
   `tests/art/model_showcase.tscn` (E-040, [Anleitung](documentation/grafik/modelle-erstellen.md)).
-  Weiter mit Auftrag 1 (Stil-Test), sobald die Bilder in `documentation/grafik/bilder/stiltest/` liegen
+- [x] Grafik-Auftrag 1 – Stil-Test: Tanne, Birke, Gras, Farn, Stein, `kit_holz` (12 Teile), Feuerstelle, Sitzbank und
+  Spielfigur (Skelett, 4 Animationen) aus den Konzeptbildern, im Spiel eingebaut (E-044)
+- [x] Look des Stil-Tests vom Entwickler abgenommen
+- [ ] Grafik-Auftrag 3 – Vegetation
 - [ ] Stil-Test auf Referenz-PC – Meilenstein M4 (am Schluss, Schaukasten `tests/art/kit_showcase.tscn`)
 - [x] Welt: Lindwil, Fuchsenwald, Pfadiheim, Lagerwiese (ca. 1 × 1 km), Zonen-Streaming, Himmel/Licht (4 Wo.) –
   Welt «Tannental» aus Daten (`data/world/tannental.tres`), 4 × 4 Zonen, Fernlandschaft, Bach und See, Wald als
@@ -255,3 +259,4 @@ Sammelgüter und – am wichtigsten – Spielspass-Test 1 mit echten Personen.
 | 2026-12-20 | Quests nur zu bestimmten Zeiten (E-042): Felder `only_weekdays`, `only_from_hour`/`only_to_hour`, `only_weathers` in `QuestData`; Figur, Brett, «!» und Server prüfen fürs Annehmen, Hinweis «gibt es nur …»; `HourRange` für Jobs und Quests; neue Quests Markttag (Mi), Nachtwanderung (22–6), Nebel-OL (Nebel); Quest-Orte Fuchsenhubel und Birkensee-Steg | GUT 244/244, Rauchtest bestanden |
 | 2026-12-20 | Tagespläne der Figuren (E-043): `NpcSchedule`/`NpcScheduleEntry` in `data/npc_schedules/`, 26 Treffpunkte `NpcSpot`, Position aus Spieluhr und Wetter berechnet (kein Netzverkehr); 7 Figuren mit Wochentags-/Regenvarianten (Markt Mi, Pfadi-Nachmittag Sa, Volleyball Fr, Förster auf dem Hochsitz), Tätigkeit unter dem Namen, Gruss passt dazu; Marktstand nur mittwochs (`TimedPresence`); Figuren auf der Karte | GUT 252/252, Rauchtest bestanden, Bildertour `--nur=tagesplan` geprüft |
 | 2026-12-20 | Zweig «Welt füllen» mit `main` zusammengeführt (endlose Geschichte und Blender-Werkzeuge waren schon dort): eigene Entscheide neu nummeriert, weil E-039 (endlose Geschichte) und E-040 (Blender-Werkzeuge) schon vergeben waren: E-041 Entdeckungsorte, E-042 Quest-Bedingungen, E-043 Tagespläne; Karte zeigt Wimpel und Figuren; Übersetzungstabelle neu erzeugt; Doku grenzt feste Entdeckungsorte von Wimpel-Orten ab | GUT 273/273, Rauchtest bestanden, Bildertour `--nur=tagesplan` geprüft |
+| 2026-12-21 | Grafik-Auftrag 1 (Stil-Test, E-044): Texturen aus den Konzeptbildern, 20 Blender-Modelle (Vegetation, `kit_holz`, Feuerstelle, Sitzbank, Spielfigur mit Skelett und Animationen), Laub-Shader mit Wind, Fernbilder für Bäume, `FigureAnimator`, Schaukasten `--einzeln`, Bildertour `--fps`, `documentation/.gdignore` | GUT 276/276, Rauchtest bestanden, Schaukasten und Bildertour (Hoch, Sehr niedrig) geprüft, 237–403 FPS |

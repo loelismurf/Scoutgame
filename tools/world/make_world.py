@@ -106,6 +106,8 @@ def nature_scene(name, title, parts):
 
 N = (0, 0, 0)
 ONE = (1, 1, 1)
+# tree_birch, grass_tuft, fern und rock_small sind Blender-Modelle (tools/blender/vegetation/) und werden hier
+# nicht mehr erzeugt – sonst würde dieses Skript die fertigen Szenen überschreiben.
 nature_scene('tree_leaf', 'Laubbaum ca. 7 m (Buche/Ahorn). Streu-Objekt des Fuchsenwalds.', [
     ('Trunk', cyl(0.18, 0.3, 3.2), (0, 1.6, 0), N, ONE, 'rinde'),
     ('CrownMain', sph(2.2, 3.6), (0, 4.6, 0), N, ONE, 'laub_sommer'),
@@ -118,11 +120,6 @@ nature_scene('tree_pine_tall', 'Hohe Tanne ca. 8 m. Streu-Objekt des Fuchsenwald
     ('ConeMid', cyl(0.0, 1.5, 2.8, 7), (0, 5.0, 0), N, ONE, 'nadeln'),
     ('ConeTop', cyl(0.0, 1.0, 2.4, 7), (0, 6.6, 0), N, ONE, 'nadeln'),
 ])
-nature_scene('tree_birch', 'Birke ca. 6 m mit hellem Stamm (Lagerwiese Birkenried).', [
-    ('Trunk', cyl(0.09, 0.15, 4.4), (0, 2.2, 0), N, ONE, 'stoff_weiss'),
-    ('Crown', sph(1.3, 3.4, 6, 4), (0, 5.0, 0), N, ONE, 'laub_fruehling'),
-    ('CrownTop', sph(1.0, 2.4, 6, 4), (0.5, 6.2, 0.2), N, ONE, 'laub_fruehling'),
-])
 nature_scene('bush_round', 'Runder Busch ca. 1,2 m. Man läuft hindurch.', [
     ('Main', sph(0.9, 1.3, 6, 3), (0, 0.55, 0), N, ONE, 'laub_sommer'),
     ('Side', sph(0.6, 0.9, 6, 3), (0.65, 0.4, 0.3), N, ONE, 'laub_sommer'),
@@ -131,11 +128,6 @@ nature_scene('bush_hazel', 'Haselbusch, locker und hell.', [
     ('Main', sph(0.7, 1.6, 6, 3), (0, 0.8, 0), N, ONE, 'laub_fruehling'),
     ('Left', sph(0.55, 1.2, 6, 3), (-0.6, 0.6, 0.2), N, ONE, 'laub_fruehling'),
     ('Right', sph(0.5, 1.1, 6, 3), (0.5, 0.55, -0.35), N, ONE, 'laub_sommer'),
-])
-nature_scene('grass_tuft', 'Grasbüschel 0,5 m.', [
-    ('BladeA', cyl(0.0, 0.07, 0.5, 3), (0, 0.22, 0), (12, 0, 0), ONE, 'gras_dunkel'),
-    ('BladeB', cyl(0.0, 0.07, 0.45, 3), (0.08, 0.2, 0.05), (-10, 40, 14), ONE, 'gras_dunkel'),
-    ('BladeC', cyl(0.0, 0.07, 0.55, 3), (-0.07, 0.24, 0.04), (8, 100, -12), ONE, 'gras'),
 ])
 nature_scene('grass_tuft_dry', 'Trockenes Grasbüschel 0,45 m.', [
     ('BladeA', cyl(0.0, 0.07, 0.45, 3), (0, 0.2, 0), (-12, 0, 6), ONE, 'gras_trocken'),
@@ -148,14 +140,6 @@ nature_scene('flowers_meadow', 'Wiesenblumen (gelb, weiss, blau).', [
     ('HeadB', sph(0.06, 0.08, 5, 2), (0.15, 0.29, 0.08), N, ONE, 'blume_weiss'),
     ('StemC', cyl(0.015, 0.015, 0.31, 3), (-0.1, 0.15, 0.14), N, ONE, 'gras'),
     ('HeadC', sph(0.06, 0.08, 5, 2), (-0.1, 0.32, 0.14), N, ONE, 'blume_blau'),
-])
-nature_scene('fern', 'Farn im Wald, 0,5 m.', [
-    ('Leaf%d' % i, box(0.1, 0.02, 0.45), (math.sin(math.radians(a)) * 0.16, 0.2, math.cos(math.radians(a)) * 0.16),
-     (-50, a, 0), ONE, 'moos') for i, a in enumerate(range(0, 360, 72))
-])
-nature_scene('rock_small', 'Feldstein ca. 1 m.', [
-    ('Rock', sph(0.6, 0.8, 5, 3), (0, 0.15, 0), (0, 0, 8), (1.3, 0.8, 1.0), 'stein'),
-    ('Chip', sph(0.3, 0.4, 5, 2), (0.6, 0.08, 0.3), N, (1.0, 0.8, 1.2), 'stein_dunkel'),
 ])
 
 # ------------------------------------------------------------------------------------------------
@@ -406,7 +390,7 @@ def house(name, x, z, width, facing, roof, chimney, y):
         p.part(KIT + 'kit_holz/kit_holz_%s.tscn' % back, (px, 0, 2), math.pi, node='Back%d' % i)
         roof_part = 'roof_shingle_2m' if roof == 'shingle' else 'roof_2m'
         p.part(KIT + 'kit_holz/kit_holz_%s.tscn' % roof_part, (px, 2.7899, 0), node='Roof%d' % i)
-        p.part(KIT + 'kit_holz/kit_holz_roof_ridge_2m.tscn', (px, 4.4625, 0), node='Ridge%d' % i)
+        p.part(KIT + 'kit_holz/kit_holz_roof_ridge_2m.tscn', (px, 4.355, 0), node='Ridge%d' % i)
     p.part(KIT + 'kit_holz/kit_holz_wall_4m.tscn', (-width / 2, 0, 0), math.pi / 2, node='SideLeft')
     p.part(KIT + 'kit_holz/kit_holz_wall_4m.tscn', (width / 2, 0, 0), -math.pi / 2, node='SideRight')
     for cx in (-1, 1):

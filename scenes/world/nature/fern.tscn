@@ -1,51 +1,8 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="palette_mesh"]
-
-[sub_resource type="BoxMesh" id="BoxMesh_0"]
-size = Vector3(0.1, 0.02, 0.45)
-
-[sub_resource type="BoxMesh" id="BoxMesh_1"]
-size = Vector3(0.1, 0.02, 0.45)
-
-[sub_resource type="BoxMesh" id="BoxMesh_2"]
-size = Vector3(0.1, 0.02, 0.45)
-
-[sub_resource type="BoxMesh" id="BoxMesh_3"]
-size = Vector3(0.1, 0.02, 0.45)
-
-[sub_resource type="BoxMesh" id="BoxMesh_4"]
-size = Vector3(0.1, 0.02, 0.45)
+[ext_resource type="PackedScene" path="res://assets/models/vegetation/fern.glb" id="model"]
 
 [node name="Fern" type="Node3D"]
-editor_description = "Farn im Wald, 0,5 m."
+editor_description = "Farn im Wald, 0,6 m. Modell: tools/blender/vegetation/make_fern.py"
 
-[node name="Leaf0" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.6428, 0.766, 0, -0.766, 0.6428, 0, 0.2, 0.16)
-mesh = SubResource("BoxMesh_0")
-script = ExtResource("palette_mesh")
-swatch = &"moos"
-
-[node name="Leaf1" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.309, -0.7286, 0.6113, 0, 0.6428, 0.766, -0.9511, -0.2367, 0.1986, 0.1522, 0.2, 0.0494)
-mesh = SubResource("BoxMesh_1")
-script = ExtResource("palette_mesh")
-swatch = &"moos"
-
-[node name="Leaf2" type="MeshInstance3D" parent="."]
-transform = Transform3D(-0.809, -0.4503, 0.3778, 0, 0.6428, 0.766, -0.5878, 0.6197, -0.52, 0.094, 0.2, -0.1294)
-mesh = SubResource("BoxMesh_2")
-script = ExtResource("palette_mesh")
-swatch = &"moos"
-
-[node name="Leaf3" type="MeshInstance3D" parent="."]
-transform = Transform3D(-0.809, 0.4503, -0.3778, 0, 0.6428, 0.766, 0.5878, 0.6197, -0.52, -0.094, 0.2, -0.1294)
-mesh = SubResource("BoxMesh_3")
-script = ExtResource("palette_mesh")
-swatch = &"moos"
-
-[node name="Leaf4" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.309, 0.7286, -0.6113, 0, 0.6428, 0.766, 0.9511, -0.2367, 0.1986, -0.1522, 0.2, 0.0494)
-mesh = SubResource("BoxMesh_4")
-script = ExtResource("palette_mesh")
-swatch = &"moos"
+[node name="Model" parent="." instance=ExtResource("model")]

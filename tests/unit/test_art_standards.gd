@@ -15,8 +15,8 @@ func before_all() -> void:
 
 
 func test_budget_lookup_uses_longest_prefix() -> void:
-	assert_eq(_budgets.budget_for(KITS_DIR + "kit_holz/kit_holz_wall_2m.tscn"), 300, "Bausatz-Teil")
-	assert_eq(_budgets.budget_for("res://scenes/buildings/sitzbank.tscn"), 6000, "ganzes Gebäude")
+	assert_eq(_budgets.budget_for(KITS_DIR + "kit_holz/kit_holz_wall_2m.tscn"), 2000, "Bausatz-Teil")
+	assert_eq(_budgets.budget_for("res://scenes/buildings/sitzbank.tscn"), 30000, "ganzes Gebäude")
 	assert_eq(_budgets.budget_for("res://scenes/ui/hud.tscn"), -1, "Oberfläche hat kein Budget")
 	assert_eq(_budgets.budget_for(MODELS_DIR + "vegetation/tree_birch.glb"), 8000, "Baum aus Blender")
 	assert_eq(_budgets.budget_for(MODELS_DIR + "vegetation/fern.glb"), 1500, "Pflanze aus Blender")
@@ -46,7 +46,7 @@ func test_kit_parts_follow_the_standards() -> void:
 		assert_true(ArtStandards.is_valid_file_name(file), "%s: Dateiname klein mit Unterstrich" % file)
 		assert_true(file.begins_with(kit + "_"), "%s: beginnt mit dem Bausatz-Namen %s" % [file, kit])
 		var part: Node3D = _instantiate(path)
-		var problems: PackedStringArray = ArtStandards.palette_problems(part)
+		var problems: PackedStringArray = ArtStandards.material_problems(part)
 		assert_eq(problems.size(), 0, "%s: %s" % [file, ", ".join(problems)])
 		_assert_pivot(part, file)
 		part.free()
@@ -54,12 +54,12 @@ func test_kit_parts_follow_the_standards() -> void:
 
 func test_demo_hut_is_built_from_kit_parts_only() -> void:
 	var hut: Node3D = _instantiate("res://scenes/buildings/kit_demo_hut.tscn")
-	assert_eq(ArtStandards.palette_problems(hut).size(), 0, "nur Palettenfarben")
+	assert_eq(ArtStandards.material_problems(hut).size(), 0, "nur gemeinsame Materialien")
 	for child: Node in hut.get_children():
 		assert_string_starts_with(child.scene_file_path, KITS_DIR, "%s ist ein Bausatz-Teil" % child.name)
 	var bounds: AABB = ArtStandards.mesh_bounds(hut)
 	assert_almost_eq(bounds.position.y, 0.0, 0.01, "steht auf dem Boden")
-	assert_almost_eq(bounds.end.y, 4.66, 0.05, "First mit Abdeckung")
+	assert_almost_eq(bounds.end.y, 4.53, 0.05, "First mit Abdeckung")
 	hut.free()
 
 

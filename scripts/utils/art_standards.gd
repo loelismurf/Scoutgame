@@ -4,6 +4,8 @@
 class_name ArtStandards
 extends RefCounted
 
+## Gemeinsame Materialien des Spiels (Palette, Holz, Rinde, Stein, Laub …).
+const SHARED_MATERIALS_DIR: String = "res://assets/materials/"
 ## Dateinamen: klein, englisch, mit Unterstrich (z. B. kit_holz_wall_2m.tscn).
 const FILE_NAME_PATTERN: String = "^[a-z0-9]+(_[a-z0-9]+)*\\.(tscn|glb|blend)$"
 
@@ -27,17 +29,29 @@ static func triangle_count(root: Node3D) -> int:
 	return total
 
 
-## Probleme mit der Palette: Jede Geometrie eines Bausatz-Teils ist ein PaletteMesh mit gültigem Feldnamen.
-static func palette_problems(root: Node3D) -> PackedStringArray:
+## Probleme mit Materialien: Jede Geometrie eines Bausatz-Teils ist entweder ein PaletteMesh mit gültigem Feldnamen
+## oder ein Blender-Modell, das nur gemeinsame Materialien aus assets/materials/ benutzt.
+static func material_problems(root: Node3D) -> PackedStringArray:
 	var problems: PackedStringArray = []
 	var geometry: Array[Node] = root.find_children("*", "GeometryInstance3D", true, false)
 	if root is GeometryInstance3D:
 		geometry.append(root)
 	for node: Node in geometry:
-		if not node is PaletteMesh:
-			problems.append("%s ist kein PaletteMesh" % node.name)
+		if node is MeshInstance3D and not node is PaletteMesh:
+			problems.append_array(_foreign_materials(node as MeshInstance3D))
+		elif not node is PaletteMesh:
+			problems.append("%s ist weder PaletteMesh noch Modell" % node.name)
 		elif not ArtPalette.main().has_swatch((node as PaletteMesh).swatch):
 			problems.append("%s: Farbfeld «%s» gibt es nicht" % [node.name, (node as PaletteMesh).swatch])
+	return problems
+
+
+static func _foreign_materials(instance: MeshInstance3D) -> PackedStringArray:
+	var problems: PackedStringArray = []
+	for surface: int in instance.mesh.get_surface_count():
+		var material: Material = instance.get_active_material(surface)
+		if material == null or not material.resource_path.begins_with(SHARED_MATERIALS_DIR):
+			problems.append("%s: Fläche %d ohne gemeinsames Material" % [instance.name, surface])
 	return problems
 
 

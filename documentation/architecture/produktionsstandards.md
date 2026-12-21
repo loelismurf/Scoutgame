@@ -2,7 +2,8 @@
 
 Verbindliche Regeln für 3D-Modelle, Gebäude und Weltobjekte. Sie sorgen dafür, dass Inhalte zusammenpassen,
 flüssig laufen und von Mensch und KI nach demselben Muster erstellt werden können. Zielbild: Mittelklasse-PC
-(E-033) und detailliert-stilisierter Kunststil (E-034); heute gelten die Regeln für die Platzhalter mit Farbpalette.
+(E-033) und detailliert-stilisierter Kunststil (E-034). Die 10 Objekte des Stil-Tests sind texturierte Modelle (E-044),
+alles andere sind noch Platzhalter mit Farbpalette.
 
 Stand: umgesetzt (Dezember 2026) – Palette, Bausätze und Budget-Prüfung sind im Projekt. Die Zahlen werden im
 Stil-Test (Meilenstein M4) auf dem Referenz-PC überprüft und dann hier fest eingetragen.
@@ -62,7 +63,7 @@ Gebäude werden aus **Bauteilen** zusammengesetzt, nicht einzeln modelliert. Ein
 
 **Zusammensetzen (Raster 2 m, Gebäude 4 m tief):** Wände entlang X stehen auf z = ±2, Seitenwände um 90°
 gedreht auf x = ±2, Eckpfosten auf den vier Ecken. Giebel auf y = 3,0; Dachabschnitte (`roof_2m`) auf
-y = 2,79, Firstabdeckung auf y = 4,46, je alle 2 m entlang X. Beispiel:
+y = 2,79, Firstabdeckung auf y = 4,36, je alle 2 m entlang X. Beispiel:
 [`scenes/buildings/kit_demo_hut.tscn`](../../scenes/buildings/kit_demo_hut.tscn) (4 × 4 m, Tür, zwei Fenster).
 
 **Neues Teil anlegen:** Szene `kit_<bausatz>_<teil>.tscn` im Ordner des Bausatzes; Wurzel `StaticBody3D`
@@ -77,10 +78,10 @@ automatisch an.
 |---|---|
 | Stil | Stilisierte Formen, gemalt wirkende Texturen; feine Details gehören in die Textur, nicht in die Geometrie |
 | Farbleitfaden | `assets/textures/palette_main.png` mit benannten Farbfeldern: Holz (hell/mittel/dunkel/verwittert), Stein, Gras, Laub (4 Jahreszeiten), Wasser, Dächer, Stoffe (Abteilungsfarben), Haut, Haare, Metall. Alle Texturen verwenden diese Farbtöne |
-| Texturatlas | Pro Bausatz **ein** gemeinsamer Atlas (Trim-Sheet), 2'048 × 2'048 px |
+| Texturen | **Eine kachelbare Textur pro Oberfläche** (Holz, Stein, Rinde), von allen Bausätzen und Objekten geteilt; für Laub ein gemeinsamer Atlas 2'048 × 2'048 px (E-044) |
 | Einzelobjekte | Standard max. 1'024 px; wichtige Objekte (Pfadiheim, Figuren) max. 2'048 px |
 | Kanäle | Albedo, Normal, ORM (Occlusion/Roughness/Metallic in einer Textur gepackt) |
-| Materialien | Pro Bausatz **ein** gemeinsames Material; Sondermaterialien (Wasser, Glas, Feuer, Laub und Gras mit Wind) nur zentral in `assets/materials/` |
+| Materialien | Pro Oberfläche **ein** gemeinsames Material in `assets/materials/models/`, Farbunterschiede über Vertex-Farben; Sondermaterialien (Wasser, Glas, Feuer, Laub und Gras mit Wind) nur zentral in `assets/materials/` |
 | Beleuchtung | Keine eingebackenen Schatten in Texturen (leichte Umgebungsverdeckung im ORM erlaubt); Licht kommt aus der Engine |
 
 **Umsetzung:**
@@ -101,9 +102,10 @@ automatisch an.
   bis die Welt in Block C neu gebaut wird.
 - Figuren: Die Kleidungsfarbe einer Figur ist ein Feldname (`NpcData.body_swatch`).
 
-**Zielbild (E-034):** Später ersetzen gemalt wirkende Texturen mit einem Atlas pro Bausatz die Palette
-(Regeln oben). Farbleitfaden und erster Atlas werden beim Stil-Test festgelegt und als Bild mit Feldnamen
-in diesem Ordner dokumentiert. Bausatz-Teile behalten Namen und Pivot, damit der Wechsel ohne Umbau geht.
+**Texturierte Modelle (E-034, E-044):** Gemalt wirkende Texturen ersetzen die Palette Objekt für Objekt. Umgesetzt
+sind `kit_holz` (alle 12 Teile), Tanne, Birke, Gras, Farn, kleiner Stein, Feuerstelle, Sitzbank und die Spielfigur.
+Materialliste und Farbwerte: [Modelle mit Blender erstellen](../grafik/modelle-erstellen.md#texturen-statt-palette-seit-dem-stil-test).
+Teile behalten Namen und Pivot, der Wechsel geht darum ohne Umbau.
 
 ## 5. Polygon-Budgets (Dreiecke) und LOD
 
@@ -131,9 +133,11 @@ Animationen (Gehen, Rennen, Sammeln, Bauen …) für alle Figuren gelten. Gesteu
 **Prüfung:** Die Budgets für LOD 0 stehen nach Ordner in `data/art/polygon_budgets.tres` (der längste
 passende Pfad gilt). Für Blender-Modelle gelten die Zielwerte der Tabelle oben je Bereich unter
 `assets/models/<bereich>/` ([Anleitung, Abschnitt 4](../grafik/modelle-erstellen.md#4-bereiche-ordner)). `tests/unit/test_art_standards.gd` zählt die Dreiecke jeder Szene und meldet
-Überschreitungen. Stand Dezember 2026: grösstes Objekt ist die Spielerfigur mit 788 von 4'000 Dreiecken,
-Bausatz-Teile haben 8–96, die Beispielhütte (20 Teile) 440. Pflanzen der Welt (`scenes/world/nature/`,
-Budget 300, Bäume 1'500) liegen bei 12–200. LOD-Stufen werden erst mit echten Modellen nötig.
+Überschreitungen. Stand Stil-Test: Spielfigur 5'995 Dreiecke, Tanne 1'658, Birke 1'088, Feuerstelle 1'270,
+Teile von `kit_holz` 28–1'106 (Schindeldach), Stein 400, Farn 144, Gras 12. Landmarken aus gestapelten Steinen
+haben ein eigenes Budget (4'000). Bäume wechseln ab 100 m auf ein Fernbild, die übrigen Stufen macht Godot
+beim Import. Gemessen auf dem Entwickler-PC (RTX 3060, 1280 × 720, Profil «Hoch», ohne VSync): 237–403 FPS
+(Bildertour mit `-- --nur=gelaende --fps`).
 
 ## 6. Kollisionen
 

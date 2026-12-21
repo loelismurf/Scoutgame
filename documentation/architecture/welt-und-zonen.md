@@ -37,7 +37,7 @@ Positionen in Metern (x/z). Die Figur startet am Wegkreuz (0/8).
 | Boden-Material | `assets/materials/terrain.tres` + `terrain.gdshader` | Mischt 8 Bodentexturen (Gras, Waldboden, Fels …) nach den Anteilen pro Ecke |
 | Bodentexturen | `assets/textures/terrain/` | Zwei Textur-Stapel, erzeugt mit `tools/world/build_terrain_textures.gd` (CC0, ambientCG) |
 | Laden/Entladen | `scripts/world/terrain/world_streamer.gd` | Zonen um die Spieler, Fernlandschaft, Seen |
-| Mesh-Backen | `scripts/world/terrain/mesh_baker.gd` | Macht aus einer Pflanzen-Szene ein Mesh für MultiMesh |
+| Mesh-Backen | `scripts/world/terrain/mesh_baker.gd` | Macht aus einer Pflanzen-Szene pro Entfernungsstufe (nah, Fernbild) ein Mesh für MultiMesh |
 | Welt-Wurzel | `scripts/world/game_world.gd` | Setzt Spielobjekte auf den Boden, Weltgrenze, holt eingesteckte Figuren nach oben |
 | Gebäude je Zone | `scenes/world/tannental/zone_X_Z.tscn` | Pfadiheim, Lindwil, Bahnhof, Hochsitz, Fuchsbau – aus Bausatz-Teilen |
 | Pflanzen | `scenes/world/nature/*.tscn`, `scenes/world/common/tree_pine.tscn` | Bäume, Büsche, Gras, Blumen, Farn, Steine |
@@ -182,7 +182,7 @@ Die Welt ist so gebaut, dass detailliertere Grafik **ohne Code-Änderung** einge
 
 | Heute | Später | Wie |
 |---|---|---|
-| Bäume/Büsche aus Palette-Formen | Modelle aus Blender oder Asset-Paketen | `.glb`/Szene in `scatter_layers.scenes` eintragen – `MeshBaker` übernimmt eigene Materialien |
+| Bäume/Büsche aus Palette-Formen (Tanne, Birke, Gras, Farn, kleiner Stein sind seit E-044 texturiert) | Modelle aus Blender oder Asset-Paketen | `.glb`/Szene in `scatter_layers.scenes` eintragen – `MeshBaker` übernimmt eigene Materialien |
 | ~~Boden mit Vertex-Farben~~ | **erledigt (E-038):** texturierter Boden mit 8 Schichten | andere Texturen: siehe «Bodentexturen austauschen» |
 | Wasser als glatte Fläche | Wasser-Shader mit Wellen, Spiegelung | `water_material` austauschen |
 | Häuser aus Bausatz-Teilen | Detailmodelle | Teil gleichen Namens und Pivots ersetzen (Produktionsstandards Abschnitt 3) |

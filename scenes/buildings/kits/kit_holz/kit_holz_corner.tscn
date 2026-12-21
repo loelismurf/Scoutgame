@@ -1,9 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="1_palette"]
-
-[sub_resource type="BoxMesh" id="BoxMesh_1"]
-size = Vector3(0.3, 3, 0.3)
+[ext_resource type="PackedScene" path="res://assets/models/kits/kit_holz_corner.glb" id="model"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(0.3, 3, 0.3)
@@ -11,11 +8,7 @@ size = Vector3(0.3, 3, 0.3)
 [node name="KitHolzCorner" type="StaticBody3D"]
 editor_description = "Eckpfosten 0,3 × 0,3 × 3 m – deckt die Stösse zweier Wände ab."
 
-[node name="Post" type="MeshInstance3D" parent="."]
-position = Vector3(0, 1.5, 0)
-mesh = SubResource("BoxMesh_1")
-script = ExtResource("1_palette")
-swatch = &"holz_dunkel"
+[node name="Model" parent="." instance=ExtResource("model")]
 
 [node name="Collision" type="CollisionShape3D" parent="."]
 position = Vector3(0, 1.5, 0)

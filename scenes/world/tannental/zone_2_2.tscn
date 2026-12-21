@@ -38,7 +38,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4, 0, 2)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 2.7899, 0)
 
 [node name="Ridge0" parent="Gemeindehaus" instance=ExtResource("6_kit_holz_roof_ridge_2m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 4.4625, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 4.355, 0)
 
 [node name="Floor10" parent="Gemeindehaus" instance=ExtResource("2_kit_holz_floor_2x2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -1)
@@ -56,7 +56,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2, 0, 2)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 2.7899, 0)
 
 [node name="Ridge1" parent="Gemeindehaus" instance=ExtResource("6_kit_holz_roof_ridge_2m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 4.4625, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 4.355, 0)
 
 [node name="Floor20" parent="Gemeindehaus" instance=ExtResource("2_kit_holz_floor_2x2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
@@ -74,7 +74,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 2)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7899, 0)
 
 [node name="Ridge2" parent="Gemeindehaus" instance=ExtResource("6_kit_holz_roof_ridge_2m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.4625, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.355, 0)
 
 [node name="Floor30" parent="Gemeindehaus" instance=ExtResource("2_kit_holz_floor_2x2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -1)
@@ -92,7 +92,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2, 0, 2)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2.7899, 0)
 
 [node name="Ridge3" parent="Gemeindehaus" instance=ExtResource("6_kit_holz_roof_ridge_2m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 4.4625, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 4.355, 0)
 
 [node name="Floor40" parent="Gemeindehaus" instance=ExtResource("2_kit_holz_floor_2x2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -1)
@@ -110,7 +110,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4, 0, 2)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2.7899, 0)
 
 [node name="Ridge4" parent="Gemeindehaus" instance=ExtResource("6_kit_holz_roof_ridge_2m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 4.4625, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 4.355, 0)
 
 [node name="SideLeft" parent="Gemeindehaus" instance=ExtResource("8_kit_holz_wall_4m")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5, 0, 0)
@@ -158,7 +158,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2, 0, 2)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 2.7899, 0)
 
 [node name="Ridge0" parent="HausOst" instance=ExtResource("6_kit_holz_roof_ridge_2m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 4.4625, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 4.355, 0)
 
 [node name="Floor10" parent="HausOst" instance=ExtResource("2_kit_holz_floor_2x2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
@@ -176,7 +176,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 2)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7899, 0)
 
 [node name="Ridge1" parent="HausOst" instance=ExtResource("6_kit_holz_roof_ridge_2m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.4625, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.355, 0)
 
 [node name="Floor20" parent="HausOst" instance=ExtResource("2_kit_holz_floor_2x2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -1)
@@ -194,7 +194,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2, 0, 2)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2.7899, 0)
 
 [node name="Ridge2" parent="HausOst" instance=ExtResource("6_kit_holz_roof_ridge_2m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 4.4625, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 4.355, 0)
 
 [node name="SideLeft" parent="HausOst" instance=ExtResource("8_kit_holz_wall_4m")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3, 0, 0)
@@ -239,7 +239,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -3, 0, 2)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 2.7899, 0)
 
 [node name="Ridge0" parent="HausNordost" instance=ExtResource("6_kit_holz_roof_ridge_2m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 4.4625, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 4.355, 0)
 
 [node name="Floor10" parent="HausNordost" instance=ExtResource("2_kit_holz_floor_2x2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, -1)
@@ -257,7 +257,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1, 0, 2)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 2.7899, 0)
 
 [node name="Ridge1" parent="HausNordost" instance=ExtResource("6_kit_holz_roof_ridge_2m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 4.4625, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 4.355, 0)
 
 [node name="Floor20" parent="HausNordost" instance=ExtResource("2_kit_holz_floor_2x2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, -1)
@@ -275,7 +275,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1, 0, 2)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 2.7899, 0)
 
 [node name="Ridge2" parent="HausNordost" instance=ExtResource("6_kit_holz_roof_ridge_2m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 4.4625, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 4.355, 0)
 
 [node name="Floor30" parent="HausNordost" instance=ExtResource("2_kit_holz_floor_2x2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -1)
@@ -293,7 +293,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3, 0, 2)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 2.7899, 0)
 
 [node name="Ridge3" parent="HausNordost" instance=ExtResource("6_kit_holz_roof_ridge_2m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 4.4625, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 4.355, 0)
 
 [node name="SideLeft" parent="HausNordost" instance=ExtResource("8_kit_holz_wall_4m")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4, 0, 0)
@@ -341,7 +341,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2, 0, 2)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 2.7899, 0)
 
 [node name="Ridge0" parent="HausGasse" instance=ExtResource("6_kit_holz_roof_ridge_2m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 4.4625, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 4.355, 0)
 
 [node name="Floor10" parent="HausGasse" instance=ExtResource("2_kit_holz_floor_2x2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
@@ -359,7 +359,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 2)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7899, 0)
 
 [node name="Ridge1" parent="HausGasse" instance=ExtResource("6_kit_holz_roof_ridge_2m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.4625, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.355, 0)
 
 [node name="Floor20" parent="HausGasse" instance=ExtResource("2_kit_holz_floor_2x2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -1)
@@ -377,7 +377,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2, 0, 2)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2.7899, 0)
 
 [node name="Ridge2" parent="HausGasse" instance=ExtResource("6_kit_holz_roof_ridge_2m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 4.4625, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 4.355, 0)
 
 [node name="SideLeft" parent="HausGasse" instance=ExtResource("8_kit_holz_wall_4m")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3, 0, 0)
@@ -425,7 +425,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2, 0, 2)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 2.7899, 0)
 
 [node name="Ridge0" parent="HausSued" instance=ExtResource("6_kit_holz_roof_ridge_2m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 4.4625, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 4.355, 0)
 
 [node name="Floor10" parent="HausSued" instance=ExtResource("2_kit_holz_floor_2x2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
@@ -443,7 +443,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 2)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7899, 0)
 
 [node name="Ridge1" parent="HausSued" instance=ExtResource("6_kit_holz_roof_ridge_2m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.4625, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.355, 0)
 
 [node name="Floor20" parent="HausSued" instance=ExtResource("2_kit_holz_floor_2x2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -1)
@@ -461,7 +461,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2, 0, 2)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2.7899, 0)
 
 [node name="Ridge2" parent="HausSued" instance=ExtResource("6_kit_holz_roof_ridge_2m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 4.4625, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 4.355, 0)
 
 [node name="SideLeft" parent="HausSued" instance=ExtResource("8_kit_holz_wall_4m")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3, 0, 0)
@@ -506,7 +506,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -3, 0, 2)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 2.7899, 0)
 
 [node name="Ridge0" parent="Bahnhof" instance=ExtResource("6_kit_holz_roof_ridge_2m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 4.4625, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 4.355, 0)
 
 [node name="Floor10" parent="Bahnhof" instance=ExtResource("2_kit_holz_floor_2x2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, -1)
@@ -524,7 +524,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1, 0, 2)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 2.7899, 0)
 
 [node name="Ridge1" parent="Bahnhof" instance=ExtResource("6_kit_holz_roof_ridge_2m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 4.4625, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 4.355, 0)
 
 [node name="Floor20" parent="Bahnhof" instance=ExtResource("2_kit_holz_floor_2x2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, -1)
@@ -542,7 +542,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1, 0, 2)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 2.7899, 0)
 
 [node name="Ridge2" parent="Bahnhof" instance=ExtResource("6_kit_holz_roof_ridge_2m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 4.4625, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 4.355, 0)
 
 [node name="Floor30" parent="Bahnhof" instance=ExtResource("2_kit_holz_floor_2x2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -1)
@@ -560,7 +560,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3, 0, 2)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 2.7899, 0)
 
 [node name="Ridge3" parent="Bahnhof" instance=ExtResource("6_kit_holz_roof_ridge_2m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 4.4625, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 4.355, 0)
 
 [node name="SideLeft" parent="Bahnhof" instance=ExtResource("8_kit_holz_wall_4m")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4, 0, 0)
