@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_pionier/kit_pionier_stake.tscn" id="3_stake"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_pionier/kit_pionier_log_2m.tscn" id="4_log2"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_crate.tscn" id="5_crate"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/camp/tent_2p_bad.tscn" id="6_tent"]
 
 [node name="SiteBiwak" type="Node3D"]
 editor_description = "Ort der endlosen Geschichte (E-039). Kinder «Task» (Arbeitsstelle) und «WandererSpot» nicht umbenennen."
@@ -26,6 +27,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0, -2.3)
 
 [node name="Seat" parent="." instance=ExtResource("4_log2")]
 transform = Transform3D(0.9962, 0, -0.0872, 0, 1, 0, 0.0872, 0, 0.9962, 0, 0, 2.2)
+
+[node name="TentBad" parent="." instance=ExtResource("6_tent")]
+transform = Transform3D(0.9063, 0, -0.4226, 0, 1, 0, 0.4226, 0, 0.9063, 3.4, 0, -0.6)
 
 [node name="Task" parent="." instance=ExtResource("5_crate")]
 transform = Transform3D(0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, 0.9659, 0.6, 0, -0.9)

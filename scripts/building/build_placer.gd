@@ -5,6 +5,9 @@
 # Steuerung (Eingabebelegung): build_confirm (Linksklick) bauen · build_rotate (R) um 15° drehen ·
 # build_cancel (Rechtsklick) oder Esc abbrechen.
 #
+# Gebäude mit festem Bauplatz (BuildingData.anchor, z. B. das Baumhaus) rasten am nächsten passenden
+# Platz ein; ist keiner in der Nähe, meldet missing_anchor_hint() das ans HUD.
+#
 # Gestartet vom Baumenü (scripts/ui/build_menu_panel.gd) über start(). Hängt als Kind an der Spielerfigur.
 class_name BuildPlacer
 extends Node3D
@@ -48,9 +51,17 @@ func start(building: BuildingData) -> void:
 	_ghost = building.scene.instantiate()
 	_ghost.process_mode = Node.PROCESS_MODE_DISABLED  # Vorschau tut nichts, sie zeigt nur
 	_ghost.top_level = true
+	_ghost.visible = false  # bis die erste Stelle berechnet ist
 	add_child(_ghost)
 	_turn_into_ghost(_ghost)
 	Events.build_mode_changed.emit(true)
+
+
+## Hinweis fürs HUD, wenn das Gebäude einen festen Bauplatz braucht und keiner in der Nähe ist (sonst "").
+func missing_anchor_hint() -> String:
+	if is_active() and not _building.anchor.is_empty() and not _ghost.visible:
+		return _building.anchor_hint
+	return ""
 
 
 func cancel() -> void:
@@ -94,6 +105,9 @@ func _on_request_finished(action: StringName, ok: bool, _target: Variant) -> voi
 
 
 func _update_placement() -> void:
+	if not _building.anchor.is_empty():
+		_snap_to_anchor()
+		return
 	var hit: Dictionary = _raycast_down_in_front()
 	_ghost.visible = not hit.is_empty()
 	if hit.is_empty():
@@ -109,6 +123,19 @@ func _update_placement() -> void:
 	var near_enough: bool = global_position.distance_to(point) <= GameData.rules.max_build_distance
 	var rules_ok: bool = BuildRules.check_placement(self, _building, _placement).is_empty()
 	_set_valid(flat_enough and near_enough and rules_ok)
+
+
+# Gebäude mit festem Bauplatz: am nächsten passenden Platz in Reichweite einrasten.
+func _snap_to_anchor() -> void:
+	var anchor: BuildAnchor = BuildAnchor.nearest(
+		get_tree(), _building.anchor, global_position, GameData.rules.max_build_distance)
+	_ghost.visible = anchor != null
+	if anchor == null:
+		_set_valid(false)
+		return
+	_placement = anchor.placement()
+	_ghost.global_transform = _placement
+	_set_valid(BuildRules.check_placement(self, _building, _placement).is_empty())
 
 
 # Punkt vor der Figur suchen und von oben senkrecht auf den Boden «fallen lassen».

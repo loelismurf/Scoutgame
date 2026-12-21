@@ -1,0 +1,100 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/buildings/treehouse.glb" id="model"]
+[ext_resource type="Script" path="res://scripts/building/build_project.gd" id="20_project"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_pionier/kit_pionier_log_4m.tscn" id="21_log"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_pionier/kit_pionier_lashing.tscn" id="22_lashing"]
+[ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="22_interactable"]
+[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="23_palette"]
+[ext_resource type="Script" path="res://scripts/building/ladder.gd" id="24_ladder"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_reach"]
+radius = 2.2
+
+[sub_resource type="BoxMesh" id="BoxMesh_board"]
+size = Vector3(1.3, 0.9, 0.05)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_ladder"]
+radius = 0.9
+
+[node name="Baumhaus" type="Node3D"]
+editor_description = "Baumhaus (gemeinsames Bauen) an einem Baumhaus-Baum (scenes/world/nature/tree_treehouse.tscn, BuildAnchor). Modell: tools/blender/buildings/make_treehouse.py. Die Leiter hängt an der Etappe «Stage2_Platform» und ist erst benutzbar, wenn diese steht."
+script = ExtResource("20_project")
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Leiter" type="Node3D" parent="Model/Stage2_Platform"]
+script = ExtResource("24_ladder")
+
+[node name="Weg" type="Node3D" parent="Model/Stage2_Platform/Leiter"]
+
+[node name="Fuss" type="Marker3D" parent="Model/Stage2_Platform/Leiter/Weg"]
+position = Vector3(3.45, 0.05, -1.25)
+
+[node name="Sprossen" type="Marker3D" parent="Model/Stage2_Platform/Leiter/Weg"]
+position = Vector3(2.62, 3.6, -1.25)
+
+[node name="Plattform" type="Marker3D" parent="Model/Stage2_Platform/Leiter/Weg"]
+position = Vector3(1.6, 3.6, -1.25)
+
+[node name="Unten" type="Area3D" parent="Model/Stage2_Platform/Leiter"]
+position = Vector3(3.3, 0.8, -1.25)
+script = ExtResource("22_interactable")
+prompt_text = "Hinaufklettern"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Model/Stage2_Platform/Leiter/Unten"]
+shape = SubResource("SphereShape3D_ladder")
+
+[node name="Oben" type="Area3D" parent="Model/Stage2_Platform/Leiter"]
+position = Vector3(1.9, 4.3, -1.25)
+script = ExtResource("22_interactable")
+prompt_text = "Hinunterklettern"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Model/Stage2_Platform/Leiter/Oben"]
+shape = SubResource("SphereShape3D_ladder")
+
+[node name="Geruest" type="Node3D" parent="."]
+
+[node name="Pole1" parent="Geruest" instance=ExtResource("21_log")]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, -1.6, 2, -2.7)
+
+[node name="Pole2" parent="Geruest" instance=ExtResource("21_log")]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 1.6, 2, -2.7)
+
+[node name="Rail1" parent="Geruest" instance=ExtResource("21_log")]
+transform = Transform3D(0.95, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, -2.86)
+
+[node name="Lashing1" parent="Geruest" instance=ExtResource("22_lashing")]
+position = Vector3(-1.52, 2.328, -2.78)
+
+[node name="Lashing2" parent="Geruest" instance=ExtResource("22_lashing")]
+position = Vector3(1.68, 2.328, -2.78)
+
+[node name="Ehrentafel" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 1.6, -1.2)
+mesh = SubResource("BoxMesh_board")
+script = ExtResource("23_palette")
+swatch = &"holz_hell"
+
+[node name="Names" type="Label3D" parent="Ehrentafel"]
+position = Vector3(0, 0, 0.03)
+pixel_size = 0.0018
+double_sided = false
+modulate = Color(0.2, 0.12, 0.06, 1)
+outline_size = 0
+text = "Gebaut von"
+font_size = 32
+autowrap_mode = 3
+width = 640.0
+
+[node name="Interactable" type="Area3D" parent="."]
+position = Vector3(0, 1, -2.4)
+script = ExtResource("22_interactable")
+prompt_text = "Baustelle ansehen"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
+shape = SubResource("SphereShape3D_reach")
+
+[connection signal="interacted" from="Interactable" to="." method="_on_interactable_interacted"]
+
+[editable path="Model"]

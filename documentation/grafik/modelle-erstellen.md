@@ -218,7 +218,7 @@ Der **Name des Materials** im Modellskript entscheidet: `palette` = Farbfelder w
 | Skript in `tools/blender/buildings/` | Modelle | Szenen |
 |---|---|---|
 | `make_workbench.py` | `workbench` | `scenes/interactables/workbench.tscn` |
-| `make_tents.py` | `tent_2p`, `tent_group` | `scenes/buildings/camp/` |
+| `make_tents.py` | `tent_2p`, `tent_group`, `tent_2p_bad` | `scenes/buildings/camp/`, Biwak der endlosen Geschichte |
 | `make_camp_poles.py` | `camp_gate`, `flagpole`, `pennant_line` | `scenes/buildings/camp/` |
 | `make_camp_kitchen.py` | `camp_kitchen` | `scenes/interactables/task_camp_kitchen.tscn` |
 | `make_chest.py` | `chest_personal`, `crate`, `rope_coil` | `task_chest.tscn`, `task_crate.tscn`, Seilbrücke |
@@ -229,6 +229,28 @@ Der **Name des Materials** im Modellskript entscheidet: `palette` = Farbfelder w
 - **Fahne:** `Model/FlagTop` und `Model/FlagBottom` sind `PaletteMesh`; ihr `swatch` bestimmt die Farbe.
 - **Truhe:** Der Deckel `Lid` ist ein eigenes Objekt; `scripts/interaction/chest_lid.gd` klappt ihn auf (Winkel und Dauer am Node `LidMover`).
 - **Arbeitsstelle ohne eigenes Aussehen:** `scenes/interactables/task_point.tscn` (Abwaschtrog, Lagerfahne).
+
+### Grosse Bauten in Etappen
+
+`tools/blender/lib/building_shapes.py` (Kürzel `bs`) baut Gebäude, die im Spiel Etappe für Etappe wachsen (E-046):
+
+| Hilfe | Was sie macht |
+|---|---|
+| `bs.Stage("Stage1_Foundation")` | Eine Etappe: ein Objekt im Modell mit eigener Kollision. `box(…)` und `slope(…)` fügen Kollisionsformen hinzu, `build()` schliesst ab |
+| `bs.flight(…)` | Treppenlauf mit Wangen und Tritten; die Kollision ist eine glatte Rampe |
+| `bs.railing(…)`, `bs.deck(…)`, `bs.brace(…)` | Geländer, Bretterboden, Strebe |
+| `bs.wall_boards(…)`, `bs.wall_planks(…)`, `bs.window(…)`, `bs.door(…)`, `bs.gable_roof(…)` | Wände, Fenster, offene Türe, Satteldach |
+
+| Skript | Modell | Szene |
+|---|---|---|
+| `buildings/make_lookout_tower.py` | `lookout_tower` | `scenes/buildings/aussichtsturm.tscn` |
+| `buildings/make_treehouse.py` | `treehouse` | `scenes/buildings/baumhaus.tscn` |
+| `vegetation/make_tree_treehouse.py` | `tree_treehouse` (gleicher Nullpunkt wie das Baumhaus) | `scenes/world/nature/tree_treehouse.tscn` |
+| `buildings/make_forest_hut.py` | `forest_hut` | `scenes/buildings/waldhuette.tscn` |
+| `buildings/make_sewing_table.py` | `sewing_table` | `scenes/buildings/naehtisch.tscn` |
+
+- **Kopffreiheit:** Die Figur ist rund 1,8 m hoch. Über jeder Treppenstufe braucht es 1,9 m Luft, auch hinter der Figur
+  (`HOLE_Y` beim Turm). `tests/integration/test_large_buildings.gd` läuft den ganzen Weg ab.
 
 ### Neue Pflanze hinzufügen
 

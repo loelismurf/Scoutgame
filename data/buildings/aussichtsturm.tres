@@ -1,0 +1,127 @@
+[gd_resource type="Resource" script_class="BuildingData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/building_data.gd" id="1_building"]
+[ext_resource type="Script" path="res://scripts/data_types/item_amount.gd" id="2_amount"]
+[ext_resource type="Script" path="res://scripts/data_types/build_stage_data.gd" id="3_stage"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/aussichtsturm.tscn" id="4_scene"]
+[ext_resource type="Resource" path="res://data/items/stein.tres" id="5_stein"]
+[ext_resource type="Resource" path="res://data/items/holz.tres" id="6_holz"]
+[ext_resource type="Resource" path="res://data/items/bretter.tres" id="7_bretter"]
+[ext_resource type="Resource" path="res://data/items/seil.tres" id="8_seil"]
+
+[sub_resource type="Resource" id="Amount_0_0"]
+script = ExtResource("2_amount")
+item = ExtResource("5_stein")
+amount = 20
+
+[sub_resource type="Resource" id="Amount_0_1"]
+script = ExtResource("2_amount")
+item = ExtResource("6_holz")
+amount = 20
+
+[sub_resource type="Resource" id="Stage_0"]
+script = ExtResource("3_stage")
+display_name = "Fundament"
+work_text = "Steine setzen, Pfosten stellen"
+costs = Array[ExtResource("2_amount")]([SubResource("Amount_0_0"), SubResource("Amount_0_1")])
+work_steps = 8
+part_node = "Model/Stage1_Foundation"
+
+[sub_resource type="Resource" id="Amount_1_0"]
+script = ExtResource("2_amount")
+item = ExtResource("6_holz")
+amount = 30
+
+[sub_resource type="Resource" id="Amount_1_1"]
+script = ExtResource("2_amount")
+item = ExtResource("7_bretter")
+amount = 15
+
+[sub_resource type="Resource" id="Amount_1_2"]
+script = ExtResource("2_amount")
+item = ExtResource("8_seil")
+amount = 8
+
+[sub_resource type="Resource" id="Stage_1"]
+script = ExtResource("3_stage")
+display_name = "Erstes Geschoss"
+work_text = "Treppe und Boden annageln"
+costs = Array[ExtResource("2_amount")]([SubResource("Amount_1_0"), SubResource("Amount_1_1"), SubResource("Amount_1_2")])
+work_steps = 10
+part_node = "Model/Stage2_FirstFloor"
+
+[sub_resource type="Resource" id="Amount_2_0"]
+script = ExtResource("2_amount")
+item = ExtResource("6_holz")
+amount = 30
+
+[sub_resource type="Resource" id="Amount_2_1"]
+script = ExtResource("2_amount")
+item = ExtResource("7_bretter")
+amount = 15
+
+[sub_resource type="Resource" id="Amount_2_2"]
+script = ExtResource("2_amount")
+item = ExtResource("8_seil")
+amount = 8
+
+[sub_resource type="Resource" id="Stage_2"]
+script = ExtResource("3_stage")
+display_name = "Zweites Geschoss"
+work_text = "Balken hochziehen und binden"
+costs = Array[ExtResource("2_amount")]([SubResource("Amount_2_0"), SubResource("Amount_2_1"), SubResource("Amount_2_2")])
+work_steps = 10
+part_node = "Model/Stage3_SecondFloor"
+
+[sub_resource type="Resource" id="Amount_3_0"]
+script = ExtResource("2_amount")
+item = ExtResource("6_holz")
+amount = 24
+
+[sub_resource type="Resource" id="Amount_3_1"]
+script = ExtResource("2_amount")
+item = ExtResource("8_seil")
+amount = 10
+
+[sub_resource type="Resource" id="Stage_3"]
+script = ExtResource("3_stage")
+display_name = "Oberes Gerüst"
+work_text = "Streben mit Kreuzbund sichern"
+costs = Array[ExtResource("2_amount")]([SubResource("Amount_3_0"), SubResource("Amount_3_1")])
+work_steps = 8
+part_node = "Model/Stage4_UpperFrame"
+
+[sub_resource type="Resource" id="Amount_4_0"]
+script = ExtResource("2_amount")
+item = ExtResource("6_holz")
+amount = 16
+
+[sub_resource type="Resource" id="Amount_4_1"]
+script = ExtResource("2_amount")
+item = ExtResource("7_bretter")
+amount = 30
+
+[sub_resource type="Resource" id="Amount_4_2"]
+script = ExtResource("2_amount")
+item = ExtResource("8_seil")
+amount = 4
+
+[sub_resource type="Resource" id="Stage_4"]
+script = ExtResource("3_stage")
+display_name = "Plattform"
+work_text = "Plattform und Geländer bauen"
+costs = Array[ExtResource("2_amount")]([SubResource("Amount_4_0"), SubResource("Amount_4_1"), SubResource("Amount_4_2")])
+work_steps = 10
+part_node = "Model/Stage5_Platform"
+
+[resource]
+script = ExtResource("1_building")
+id = "aussichtsturm"
+display_name = "Aussichtsturm"
+description = "Ein Turm aus Rundholz mit Treppen und Aussicht – gebaut in 5 Etappen, gern mit Hilfe."
+costs = Array[ExtResource("2_amount")]([])
+scene = ExtResource("4_scene")
+footprint = Vector3(5.2, 9.5, 5.2)
+stages = Array[ExtResource("3_stage")]([SubResource("Stage_0"), SubResource("Stage_1"), SubResource("Stage_2"), SubResource("Stage_3"), SubResource("Stage_4")])
+required_skill = "baukunst"
+required_level = 8

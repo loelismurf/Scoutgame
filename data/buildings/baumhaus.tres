@@ -1,0 +1,116 @@
+[gd_resource type="Resource" script_class="BuildingData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/building_data.gd" id="1_building"]
+[ext_resource type="Script" path="res://scripts/data_types/item_amount.gd" id="2_amount"]
+[ext_resource type="Script" path="res://scripts/data_types/build_stage_data.gd" id="3_stage"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/baumhaus.tscn" id="4_scene"]
+[ext_resource type="Resource" path="res://data/items/holz.tres" id="5_holz"]
+[ext_resource type="Resource" path="res://data/items/seil.tres" id="6_seil"]
+[ext_resource type="Resource" path="res://data/items/bretter.tres" id="7_bretter"]
+[ext_resource type="Resource" path="res://data/items/naegel.tres" id="8_naegel"]
+
+[sub_resource type="Resource" id="Amount_0_0"]
+script = ExtResource("2_amount")
+item = ExtResource("5_holz")
+amount = 30
+
+[sub_resource type="Resource" id="Amount_0_1"]
+script = ExtResource("2_amount")
+item = ExtResource("6_seil")
+amount = 10
+
+[sub_resource type="Resource" id="Stage_0"]
+script = ExtResource("3_stage")
+display_name = "Tragkranz"
+work_text = "Balken um den Stamm binden"
+costs = Array[ExtResource("2_amount")]([SubResource("Amount_0_0"), SubResource("Amount_0_1")])
+work_steps = 8
+part_node = "Model/Stage1_Frame"
+
+[sub_resource type="Resource" id="Amount_1_0"]
+script = ExtResource("2_amount")
+item = ExtResource("5_holz")
+amount = 20
+
+[sub_resource type="Resource" id="Amount_1_1"]
+script = ExtResource("2_amount")
+item = ExtResource("7_bretter")
+amount = 16
+
+[sub_resource type="Resource" id="Amount_1_2"]
+script = ExtResource("2_amount")
+item = ExtResource("6_seil")
+amount = 6
+
+[sub_resource type="Resource" id="Stage_1"]
+script = ExtResource("3_stage")
+display_name = "Plattform und Leiter"
+work_text = "Bretter verlegen"
+costs = Array[ExtResource("2_amount")]([SubResource("Amount_1_0"), SubResource("Amount_1_1"), SubResource("Amount_1_2")])
+work_steps = 8
+part_node = "Model/Stage2_Platform"
+
+[sub_resource type="Resource" id="Amount_2_0"]
+script = ExtResource("2_amount")
+item = ExtResource("5_holz")
+amount = 14
+
+[sub_resource type="Resource" id="Amount_2_1"]
+script = ExtResource("2_amount")
+item = ExtResource("7_bretter")
+amount = 18
+
+[sub_resource type="Resource" id="Amount_2_2"]
+script = ExtResource("2_amount")
+item = ExtResource("8_naegel")
+amount = 6
+
+[sub_resource type="Resource" id="Stage_2"]
+script = ExtResource("3_stage")
+display_name = "Häuschen"
+work_text = "Wände annageln"
+costs = Array[ExtResource("2_amount")]([SubResource("Amount_2_0"), SubResource("Amount_2_1"), SubResource("Amount_2_2")])
+work_steps = 8
+part_node = "Model/Stage3_Walls"
+
+[sub_resource type="Resource" id="Amount_3_0"]
+script = ExtResource("2_amount")
+item = ExtResource("5_holz")
+amount = 16
+
+[sub_resource type="Resource" id="Amount_3_1"]
+script = ExtResource("2_amount")
+item = ExtResource("7_bretter")
+amount = 6
+
+[sub_resource type="Resource" id="Amount_3_2"]
+script = ExtResource("2_amount")
+item = ExtResource("6_seil")
+amount = 4
+
+[sub_resource type="Resource" id="Amount_3_3"]
+script = ExtResource("2_amount")
+item = ExtResource("8_naegel")
+amount = 4
+
+[sub_resource type="Resource" id="Stage_3"]
+script = ExtResource("3_stage")
+display_name = "Dach und Geländer"
+work_text = "Schindeln und Geländer anbringen"
+costs = Array[ExtResource("2_amount")]([SubResource("Amount_3_0"), SubResource("Amount_3_1"), SubResource("Amount_3_2"), SubResource("Amount_3_3")])
+work_steps = 8
+part_node = "Model/Stage4_Roof"
+
+[resource]
+script = ExtResource("1_building")
+id = "baumhaus"
+display_name = "Baumhaus"
+description = "Ein Häuschen in der Astgabel eines grossen Baums – gebaut in 4 Etappen, gern mit Hilfe."
+costs = Array[ExtResource("2_amount")]([])
+scene = ExtResource("4_scene")
+footprint = Vector3(4.4, 6.5, 4.4)
+anchor = "baumhaus_baum"
+anchor_hint = "Ein Baumhaus braucht einen Baumhaus-Baum. Such im Fuchsenwald einen dicken Baum mit breiter Astgabel."
+stages = Array[ExtResource("3_stage")]([SubResource("Stage_0"), SubResource("Stage_1"), SubResource("Stage_2"), SubResource("Stage_3")])
+required_skill = "baukunst"
+required_level = 6

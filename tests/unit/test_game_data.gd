@@ -83,6 +83,18 @@ func test_recipes_and_buildings_are_complete() -> void:
 		assert_not_null(source.item, "%s: liefert einen Gegenstand" % source.id)
 
 
+## Gesamtkosten der grossen Bauten wie im Konzept (07-belohnung-fortschritt-ressourcen.md).
+func test_large_buildings_cost_what_the_concept_says() -> void:
+	assert_eq(GameData.get_building("baumhaus").total_stage_costs(), {"holz": 80, "seil": 20, "bretter": 40, "naegel": 10})
+	assert_eq(GameData.get_building("aussichtsturm").total_stage_costs(), {"stein": 20, "holz": 120, "bretter": 60, "seil": 30})
+
+
+func test_anchored_buildings_have_a_hint() -> void:
+	for building: BuildingData in GameData.get_all_buildings():
+		if not building.anchor.is_empty():
+			assert_false(building.anchor_hint.is_empty(), "%s: Hinweis zum Bauplatz" % building.id)
+
+
 func test_safety_hint_references_exist() -> void:
 	for recipe: RecipeData in GameData.get_all_recipes():
 		if not recipe.safety_hint_id.is_empty():

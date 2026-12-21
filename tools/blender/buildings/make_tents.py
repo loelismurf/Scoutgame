@@ -1,4 +1,4 @@
-# Zweierzelt aus Blachen und rundes Gruppenzelt
+# Zweierzelt aus Blachen (gut und schlecht aufgestellt) und rundes Gruppenzelt
 # (Auftrag 6, Bilder documentation/grafik/bilder/bauten/tent_2p_concept.png und tent_group_concept.png).
 # Kollision in scenes/buildings/camp/tent_*.tscn. Der Eingang schaut nach +Y (in Godot −Z).
 #
@@ -97,6 +97,21 @@ def tent_2p(part: ms.Part, rng: random.Random) -> None:
             cs.guy_line(part, spot + down * 0.02 + normal * 0.02, (side * (HALF_WIDTH + 0.38), y + out, 0), rng)
 
 
+def tent_2p_bad(part: ms.Part, rng: random.Random) -> None:
+    """Schlecht aufgestellt: hängt durch, steht schief, die Stoffbahnen schlagen Falten."""
+    tent_2p(part, rng)
+    half = LENGTH / 2
+    for point in part.points:
+        height = max(point.z, 0.0) / RIDGE
+        middle = max(0.0, 1.0 - (point.y / half) ** 2) * min(max(1.0 - abs(point.x) / HALF_WIDTH, 0.0) * 2.0, 1.0)
+        crumple = math.sin(point.y * 9.0 + point.x * 5.0) * math.sin(point.x * 7.0 - point.y * 3.0)
+        inside = 1.0 if abs(point.x) < HALF_WIDTH and abs(point.y) < half - 0.04 else 0.0
+        point.z = max(point.z * (1.0 - 0.34 * middle * height) + 0.035 * crumple * height * inside, min(point.z, 0.0))
+        point.z *= 0.90 - 0.10 * point.y / half     # vorne eingesunken
+        point.x += (0.20 + 0.10 * point.y / half) * height + 0.03 * crumple * inside
+        point.y += 0.16 * height
+
+
 def tent_group(part: ms.Part, rng: random.Random) -> None:
     step = math.tau / PANELS
     door = PANELS // 4                          # diese Bahn (und je eine halbe daneben) liegt bei +Y
@@ -151,7 +166,7 @@ def tent_group(part: ms.Part, rng: random.Random) -> None:
     cs.wrap(part, (0, 0, APEX + 0.01), (0, 0, 1), 0.095, 4, 0.014)
 
 
-for name, builder, seed in (("tent_2p", tent_2p, 62), ("tent_group", tent_group, 63)):
+for name, builder, seed in (("tent_2p", tent_2p, 62), ("tent_2p_bad", tent_2p_bad, 62), ("tent_group", tent_group, 63)):
     mx.new_scene()
     shape = ms.Part()
     builder(shape, random.Random(seed))

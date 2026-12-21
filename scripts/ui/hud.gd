@@ -201,6 +201,9 @@ func _update_prompt() -> void:
 	if player != null and player.is_building():
 		_prompt_label.visible = true
 		_prompt_label.text = "Klick: bauen  ·  R: drehen  ·  Rechtsklick/Esc: abbrechen"
+		var hint: String = (player.get_node("BuildPlacer") as BuildPlacer).missing_anchor_hint()
+		if not hint.is_empty():  # Baumhaus: erst einen passenden Baum suchen
+			_prompt_label.text = hint
 		return
 	var target: Interactable = interactor.current_target if interactor != null else null
 	_prompt_label.visible = target != null and _open_panel == null

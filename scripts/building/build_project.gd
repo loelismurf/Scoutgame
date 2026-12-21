@@ -55,7 +55,8 @@ func refresh() -> void:
 			names.text = tr("Gebaut von\n%s") % ", ".join(contributor_names())
 	var interactable: Interactable = get_node_or_null(^"Interactable") as Interactable
 	if interactable != null:
-		interactable.prompt_text = tr("Hütte ansehen") if is_done() else tr("Baustelle: %s") % building.display_name
+		interactable.prompt_text = (tr("%s ansehen") if is_done() else tr("Baustelle: %s")) \
+			% tr(building.display_name)
 
 
 ## Namen aller Mitwirkenden, grösster Beitrag zuerst.

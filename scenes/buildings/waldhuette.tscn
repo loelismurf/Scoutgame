@@ -1,17 +1,9 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_pionier/kit_pionier_lashing.tscn" id="22_lashing"]
-[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_holz/kit_holz_wall_door_2m.tscn" id="1_door"]
-[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_holz/kit_holz_wall_window_2m.tscn" id="2_window"]
-[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_holz/kit_holz_wall_2m.tscn" id="3_wall2"]
-[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_holz/kit_holz_wall_4m.tscn" id="4_wall4"]
-[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_holz/kit_holz_corner.tscn" id="5_corner"]
-[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_holz/kit_holz_floor_2x2.tscn" id="6_floor"]
-[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_holz/kit_holz_gable_4m.tscn" id="7_gable"]
-[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_holz/kit_holz_roof_2m.tscn" id="8_roof"]
-[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_holz/kit_holz_roof_ridge_2m.tscn" id="9_ridge"]
+[ext_resource type="PackedScene" path="res://assets/models/buildings/forest_hut.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/building/build_project.gd" id="20_project"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_pionier/kit_pionier_log_4m.tscn" id="21_log"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_pionier/kit_pionier_lashing.tscn" id="22_lashing"]
 [ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="22_interactable"]
 [ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="23_palette"]
 
@@ -22,82 +14,10 @@ radius = 2.2
 size = Vector3(1.3, 0.9, 0.05)
 
 [node name="Waldhuette" type="Node3D"]
-editor_description = "Waldhütte (Block D, gemeinsames Bauen) aus kit_holz-Teilen. Die Knoten Fundament, Rahmen, Waende und Dach erscheinen Etappe für Etappe (data/buildings/waldhuette.tres → stages → part_node). Gerüst nur während des Bauens, Ehrentafel nach dem Fertigstellen."
+editor_description = "Waldhütte (gemeinsames Bauen). Modell: tools/blender/buildings/make_forest_hut.py. Die Objekte «Stage…» im Modell erscheinen Etappe für Etappe (data/buildings/waldhuette.tres → stages → part_node). Gerüst nur während des Bauens, Ehrentafel nach dem Fertigstellen."
 script = ExtResource("20_project")
 
-[node name="Fundament" type="Node3D" parent="."]
-
-[node name="FloorFrontLeft" parent="Fundament" instance=ExtResource("6_floor")]
-position = Vector3(-1, 0, -1)
-
-[node name="FloorFrontRight" parent="Fundament" instance=ExtResource("6_floor")]
-position = Vector3(1, 0, -1)
-
-[node name="FloorBackLeft" parent="Fundament" instance=ExtResource("6_floor")]
-position = Vector3(-1, 0, 1)
-
-[node name="FloorBackRight" parent="Fundament" instance=ExtResource("6_floor")]
-position = Vector3(1, 0, 1)
-
-[node name="Rahmen" type="Node3D" parent="."]
-
-[node name="CornerFrontLeft" parent="Rahmen" instance=ExtResource("5_corner")]
-position = Vector3(-2, 0, -2)
-
-[node name="CornerFrontRight" parent="Rahmen" instance=ExtResource("5_corner")]
-position = Vector3(2, 0, -2)
-
-[node name="CornerBackLeft" parent="Rahmen" instance=ExtResource("5_corner")]
-position = Vector3(-2, 0, 2)
-
-[node name="CornerBackRight" parent="Rahmen" instance=ExtResource("5_corner")]
-position = Vector3(2, 0, 2)
-
-[node name="Waende" type="Node3D" parent="."]
-
-[node name="FrontDoor" parent="Waende" instance=ExtResource("1_door")]
-position = Vector3(-1, 0, -2)
-
-[node name="FrontWindow" parent="Waende" instance=ExtResource("2_window")]
-position = Vector3(1, 0, -2)
-
-[node name="BackWindow" parent="Waende" instance=ExtResource("2_window")]
-position = Vector3(-1, 0, 2)
-rotation = Vector3(0, 3.1416, 0)
-
-[node name="BackWall" parent="Waende" instance=ExtResource("3_wall2")]
-position = Vector3(1, 0, 2)
-rotation = Vector3(0, 3.1416, 0)
-
-[node name="SideLeft" parent="Waende" instance=ExtResource("4_wall4")]
-position = Vector3(-2, 0, 0)
-rotation = Vector3(0, 1.5708, 0)
-
-[node name="SideRight" parent="Waende" instance=ExtResource("4_wall4")]
-position = Vector3(2, 0, 0)
-rotation = Vector3(0, -1.5708, 0)
-
-[node name="GableLeft" parent="Waende" instance=ExtResource("7_gable")]
-position = Vector3(-2, 3, 0)
-rotation = Vector3(0, 1.5708, 0)
-
-[node name="GableRight" parent="Waende" instance=ExtResource("7_gable")]
-position = Vector3(2, 3, 0)
-rotation = Vector3(0, -1.5708, 0)
-
-[node name="Dach" type="Node3D" parent="."]
-
-[node name="RoofLeft" parent="Dach" instance=ExtResource("8_roof")]
-position = Vector3(-1, 2.7899, 0)
-
-[node name="RoofRight" parent="Dach" instance=ExtResource("8_roof")]
-position = Vector3(1, 2.7899, 0)
-
-[node name="RidgeLeft" parent="Dach" instance=ExtResource("9_ridge")]
-position = Vector3(-1, 4.355, 0)
-
-[node name="RidgeRight" parent="Dach" instance=ExtResource("9_ridge")]
-position = Vector3(1, 4.355, 0)
+[node name="Model" parent="." instance=ExtResource("model")]
 
 [node name="Geruest" type="Node3D" parent="."]
 
@@ -120,21 +40,21 @@ transform = Transform3D(1.3, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, -2.76)
 transform = Transform3D(1.3, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 2.76)
 
 [node name="Lashing1" parent="Geruest" instance=ExtResource("22_lashing")]
-position = Vector3(-2.52, 2.328, -2.68)
+position = Vector3(-2.52, 2.328, -2.6799999999999997)
 
 [node name="Lashing2" parent="Geruest" instance=ExtResource("22_lashing")]
-position = Vector3(2.68, 2.328, -2.68)
+position = Vector3(2.68, 2.328, -2.6799999999999997)
 
 [node name="Lashing3" parent="Geruest" instance=ExtResource("22_lashing")]
-position = Vector3(-2.52, 2.328, 2.68)
+position = Vector3(-2.52, 2.328, 2.6799999999999997)
 rotation = Vector3(0, 3.1416, 0)
 
 [node name="Lashing4" parent="Geruest" instance=ExtResource("22_lashing")]
-position = Vector3(2.68, 2.328, 2.68)
+position = Vector3(2.68, 2.328, 2.6799999999999997)
 rotation = Vector3(0, 3.1416, 0)
 
 [node name="Ehrentafel" type="MeshInstance3D" parent="."]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.15, 1.45, -2.2)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1.2, 1.45, -2.16)
 mesh = SubResource("BoxMesh_board")
 script = ExtResource("23_palette")
 swatch = &"holz_hell"

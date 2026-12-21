@@ -12,6 +12,10 @@ extends Resource
 @export var scene: PackedScene
 ## Grundfläche und Höhe (Breite x, Höhe y, Tiefe z) für die Prüfung «ist da Platz?».
 @export var footprint: Vector3 = Vector3.ONE
+## Art des festen Bauplatzes (BuildAnchor.kind), z. B. «baumhaus_baum». Leer = irgendwo in einer Bauzone.
+@export var anchor: String = ""
+## Hinweis, wenn kein solcher Platz in der Nähe ist, z. B. «Ein Baumhaus braucht einen Baumhaus-Baum.».
+@export var anchor_hint: String = ""
 
 @export_group("Bauprojekt")
 ## Etappen: Ist die Liste nicht leer, entsteht beim Platzieren eine Baustelle (gemeinsames Bauen).

@@ -15,7 +15,7 @@ func _ready() -> void:
 func refresh() -> void:
 	clear_content()
 	var inventory: Inventory = Client.get_state().inventory
-	add_content(make_label("Gebaut werden darf nur in einer Bauzone.", 14))
+	add_content(make_label("Gebaut wird in einer Bauzone – Baumhäuser an einem Baumhaus-Baum.", 14))
 	var buildings: Array = GameData.get_all_buildings()
 	buildings.sort_custom(func(a: BuildingData, b: BuildingData) -> bool: return a.display_name < b.display_name)
 	for building: BuildingData in buildings:
@@ -38,6 +38,8 @@ func _make_row(building: BuildingData, inventory: Inventory) -> Control:
 		texts.add_child(make_label(tr("Baustelle in %d Etappen, gemeinsam: %s") % [building.stages.size(), ", ".join(parts)], 14))
 	else:
 		texts.add_child(CraftingPanel.make_ingredient_label(building.costs, inventory, self))
+	if not building.anchor_hint.is_empty():
+		texts.add_child(make_label(building.anchor_hint, 14))
 	if not building.required_skill.is_empty():
 		var skill: SkillData = GameData.get_skill(building.required_skill)
 		var level: int = Client.get_state().progression.skill_level(building.required_skill)

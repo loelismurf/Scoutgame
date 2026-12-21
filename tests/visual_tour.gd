@@ -296,6 +296,48 @@ func _tour_projects(state: PlayerState) -> void:
 		_tour_finish_stage(state, site)
 	await _frames(20)
 	await _save("42_waldhuette_fertig")
+	await _tour_large_projects(state, center)
+
+
+# Aussichtsturm (in der Bauzone) und Baumhaus (am Baumhaus-Baum): halb fertig und fertig.
+func _tour_large_projects(state: PlayerState, zone_center: Vector3) -> void:
+	var world: GameWorld = _main.get_node("World")
+	var skills: Array[String] = ["baukunst"]
+	while state.progression.skill_level("baukunst") < 8:
+		state.progression.add_xp(200, skills)
+	var tower_at: Vector3 = world.ground_position(zone_center + Vector3(-7.5, 0, 1.5))
+	var tree: BuildAnchor = _node("Nature/BaumhausBaum1") as BuildAnchor
+	var tree_at: Vector3 = tree.global_position
+	var tower: BuildProject = await _tour_place(state, "aussichtsturm", Transform3D(Basis(), tower_at), 3)
+	await _photo(Vector3(tower_at.x + 3, 1.7, tower_at.z - 13), Vector3(tower_at.x, 3.4, tower_at.z), "43_turm_baustelle")
+	await _tour_complete(state, tower)
+	await _photo(Vector3(tower_at.x + 3, 1.7, tower_at.z - 13), Vector3(tower_at.x, 4.2, tower_at.z), "44_turm_fertig")
+	await _photo(Vector3(tower_at.x + 1.6, 9.9, tower_at.z + 1.6), Vector3(tower_at.x - 3, 9.0, tower_at.z - 14), "45_turm_aussicht")
+	# Der Baum schaut nach Süden zur Bauzone (+Z), die Leiter steht auf der Westseite.
+	var house: BuildProject = await _tour_place(state, "baumhaus", tree.placement(), 2)
+	await _photo(Vector3(tree_at.x - 4, 1.7, tree_at.z + 9), Vector3(tree_at.x, 3.6, tree_at.z), "46_baumhaus_baustelle")
+	await _tour_complete(state, house)
+	await _photo(Vector3(tree_at.x - 4, 1.7, tree_at.z + 9), Vector3(tree_at.x, 4.2, tree_at.z), "47_baumhaus_fertig")
+
+
+# Baustelle einrichten und einige Etappen bauen. Die Figur steht davor (der Server prüft die Entfernung).
+func _tour_place(state: PlayerState, building_id: String, placement: Transform3D, stages_done: int) -> BuildProject:
+	_player.restore_transform(placement * Vector3(0, 0.3, -5), 0.0)
+	await _frames(10)
+	Server.request_build(Server.LOCAL_PLAYER_ID, building_id, placement)
+	for node: Node in get_tree().get_nodes_in_group(BuildProject.GROUP):
+		if String(node.get_meta(&"building_id")) == building_id:
+			for stage_index: int in stages_done:
+				_tour_finish_stage(state, node as BuildProject)
+			return node as BuildProject
+	return null
+
+
+func _tour_complete(state: PlayerState, site: BuildProject) -> void:
+	_player.restore_transform(site.to_global(Vector3(0, 0.3, -5)), 0.0)
+	await _frames(10)
+	while not site.is_done():
+		_tour_finish_stage(state, site)
 
 
 # Gruppenquests (Block D): Luca als Begleitung, Seilbrücke am Tannbach vorher/nachher, Gruppenfenster.

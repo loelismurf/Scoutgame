@@ -11,7 +11,6 @@ const BLOCKING_LAYERS: int = 1 | 2
 const GROUND_CLEARANCE: float = 0.05
 
 
-## Gibt "" zurück, wenn gebaut werden darf, sonst den Grund auf Deutsch.
 ## Das Gebäude, zu dem ein Node gehört (z. B. die Sitzfläche einer Bank), oder null.
 ## Gebäude erkennt man an der Objekt-ID, die der Server beim Bauen vergibt.
 static func find_building(node: Node) -> Node3D:
@@ -23,11 +22,26 @@ static func find_building(node: Node) -> Node3D:
 	return null
 
 
+## Gibt "" zurück, wenn gebaut werden darf, sonst den Grund auf Deutsch.
 static func check_placement(context: Node3D, building: BuildingData, placement: Transform3D) -> String:
+	if not building.anchor.is_empty():
+		return _check_anchor(context.get_tree(), building, placement)
 	if not _is_in_build_zone(context.get_tree(), building, placement):
 		return "Hier darf nicht gebaut werden – nur in einer Bauzone."
 	if _is_blocked(context.get_world_3d(), building, placement):
 		return "Hier ist kein Platz."
+	return ""
+
+
+# Gebäude mit festem Bauplatz (Baumhaus): Platz und Drehung gibt der BuildAnchor vor. Die Prüfbox entfällt,
+# denn der Baum selbst steht ja mitten im Gebäude.
+static func _check_anchor(tree: SceneTree, building: BuildingData, placement: Transform3D) -> String:
+	var anchor: BuildAnchor = BuildAnchor.nearest(
+		tree, building.anchor, placement.origin, BuildAnchor.POSITION_TOLERANCE)
+	if anchor == null or not anchor.matches(placement):
+		return building.anchor_hint
+	if anchor.is_occupied():
+		return "Hier steht schon ein Bau."
 	return ""
 
 

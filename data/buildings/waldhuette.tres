@@ -25,7 +25,7 @@ display_name = "Fundament"
 work_text = "Steine setzen"
 costs = Array[ExtResource("2_amount")]([SubResource("Amount_0_0"), SubResource("Amount_0_1")])
 work_steps = 6
-part_node = "Fundament"
+part_node = "Model/Stage1_Foundation"
 
 [sub_resource type="Resource" id="Amount_1_0"]
 script = ExtResource("2_amount")
@@ -43,7 +43,7 @@ display_name = "Rahmen"
 work_text = "Balken hämmern"
 costs = Array[ExtResource("2_amount")]([SubResource("Amount_1_0"), SubResource("Amount_1_1")])
 work_steps = 8
-part_node = "Rahmen"
+part_node = "Model/Stage2_Frame"
 
 [sub_resource type="Resource" id="Amount_2_0"]
 script = ExtResource("2_amount")
@@ -61,7 +61,7 @@ display_name = "Wände"
 work_text = "Bretter annageln"
 costs = Array[ExtResource("2_amount")]([SubResource("Amount_2_0"), SubResource("Amount_2_1")])
 work_steps = 8
-part_node = "Waende"
+part_node = "Model/Stage3_Walls"
 
 [sub_resource type="Resource" id="Amount_3_0"]
 script = ExtResource("2_amount")
@@ -79,7 +79,7 @@ display_name = "Dach"
 work_text = "Dach decken, Kreuzbund knüpfen"
 costs = Array[ExtResource("2_amount")]([SubResource("Amount_3_0"), SubResource("Amount_3_1")])
 work_steps = 6
-part_node = "Dach"
+part_node = "Model/Stage4_Roof"
 
 [resource]
 script = ExtResource("1_building")

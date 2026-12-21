@@ -698,3 +698,21 @@ Vorlage für neue Einträge:
 - Folgen: Der dichte Wald ist die teuerste Stelle (113–121 FPS auf dem Entwickler-PC, Profil «Hoch»); auf dem
   schwachen Test-PC prüfen. Noch nicht in der Welt eingesetzt sind Setzling, Springkraut, zurückgeschnittene Brombeeren,
   Trittsteine und der Felswand-Baukasten: Sie gehören zu Aufgaben und Orten, die später kommen.
+
+## E-046: Grosse Bauten – ein Modell pro Gebäude, feste Bauplätze, Klettern ohne Physik
+- Datum: 2026-12-21
+- Status: angenommen
+- Kontext: Baumhaus und Aussichtsturm standen im Konzept, aber nicht im Spiel. Sie sollen nach den Konzeptbildern
+  aussehen, in Etappen wachsen und begehbar sein.
+- Entscheidung:
+  - **Ein Blender-Modell pro Gebäude** mit einem Objekt pro Etappe (`Stage1_…`), jedes mit eigener Kollision darunter.
+    `BuildStageData.part_node` nennt den Pfad. Auch die Waldhütte besteht nicht mehr aus Bausatz-Teilen; Zahl und
+    Reihenfolge der Etappen blieben gleich, darum passen alte Spielstände.
+  - **Fester Bauplatz** (`BuildAnchor`): Das Baumhaus darf nur an einem Baumhaus-Baum stehen, dort auch ohne Bauzone.
+    Server und Vorschau prüfen dieselbe Regel; Position und Drehung gibt der Baum vor.
+  - **Kosten** genau nach Konzept 07, auf die Etappen verteilt. Statt eines Bauplans genügt vorerst die Baukunst-Stufe.
+  - **Leitern** führen die Figur entlang fester Punkte, ohne Schwerkraft und Kollision. Das Tempo liegt unter der
+    Grenze der Bewegungsprüfung, der Server brauchte keine Änderung. Der Turm hat Treppen und braucht das nicht.
+- Alternativen: Baumhaus auf Pfosten in der Bauzone (kein Baum nötig, aber nicht das Bild); Leiter als steile Rampe
+  (Figur rutscht ab); jeden Waldbaum als Bauplatz erlauben (Bäume sind MultiMesh, passen nicht zum Modell).
+- Folgen: Vier Baumhaus-Bäume in der Welt heisst höchstens vier Baumhäuser pro Server; mehr Bäume sind schnell gesetzt.

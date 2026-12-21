@@ -111,7 +111,7 @@ func test_stages_grow_in_the_world() -> void:
 	var site: BuildProject = await _place_hut()
 	assert_not_null(site)
 	assert_eq(String(site.get_meta(&"owner")), Permissions.player_owner("acc_owner"))
-	assert_false((site.get_node("Fundament") as Node3D).visible, "Baustelle: noch nichts gebaut")
+	assert_false((site.get_node("Model/Stage1_Foundation") as Node3D).visible, "Baustelle: noch nichts gebaut")
 	assert_true((site.get_node("Geruest") as Node3D).visible, "Gerüst steht")
 	assert_false(Server.projects.request_work(OWNER, site).ok, "erst Material, dann Arbeit")
 	Server.get_state(OWNER).inventory.add("stein", 10)
@@ -122,9 +122,9 @@ func test_stages_grow_in_the_world() -> void:
 	_fill_stage(OWNER, site)
 	_work_stage(OWNER, site)
 	assert_eq(int(site.get_project()["stage"]), 1, "Etappe 2: Rahmen")
-	assert_true((site.get_node("Fundament") as Node3D).visible, "Fundament steht jetzt")
-	assert_eq(site.get_node("Fundament").process_mode, Node.PROCESS_MODE_INHERIT, "mit Kollision")
-	assert_false((site.get_node("Rahmen") as Node3D).visible)
+	assert_true((site.get_node("Model/Stage1_Foundation") as Node3D).visible, "Fundament steht jetzt")
+	assert_eq(site.get_node("Model/Stage1_Foundation").process_mode, Node.PROCESS_MODE_INHERIT, "mit Kollision")
+	assert_false((site.get_node("Model/Stage2_Frame") as Node3D).visible)
 
 
 func test_helpers_need_permission_and_get_rewarded_by_share() -> void:
@@ -181,7 +181,7 @@ func test_save_and_restore_site() -> void:
 	assert_not_null(restored, "Baustelle wieder da")
 	assert_eq(int(restored.get_project()["stage"]), 1, "Etappe gemerkt")
 	assert_eq(int(restored.get_project()["delivered"]["holz"]), 5, "gebrachtes Material gemerkt")
-	assert_true((restored.get_node("Fundament") as Node3D).visible)
+	assert_true((restored.get_node("Model/Stage1_Foundation") as Node3D).visible)
 	assert_true(Server.projects.request_work(OWNER, restored).ok == false, "Rahmen braucht noch Material")
 	Server.get_state(OWNER).inventory.remove("holz", Server.get_state(OWNER).inventory.count("holz"))
 	assert_true(Server.request_dismantle(OWNER, restored).ok, "allein gebaut: abreissen erlaubt")

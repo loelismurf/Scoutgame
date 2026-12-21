@@ -74,6 +74,8 @@
 [ext_resource type="Script" path="res://scripts/story/endless/story_sites.gd" id="90_story_sites"]
 
 [ext_resource type="PackedScene" path="res://scenes/world/nature/tree_beech_old.tscn" id="nt_beech_old"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/tree_treehouse.tscn" id="nt_treehouse"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/naehtisch.tscn" id="b_naehtisch"]
 [ext_resource type="PackedScene" path="res://scenes/world/nature/log_fallen.tscn" id="nt_log"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
@@ -177,6 +179,11 @@ data = ExtResource("12_eule")
 [node name="Werkbank" parent="Interactables" instance=ExtResource("13_workbench") groups=["snap_to_ground"]]
 position = Vector3(6.8, 0, -20.5)
 rotation_degrees = Vector3(0, -90, 0)
+
+[node name="Naehtisch" parent="Interactables" instance=ExtResource("b_naehtisch") groups=["snap_to_ground"]]
+position = Vector3(2, 0, -25.4)
+rotation_degrees = Vector3(0, 180, 0)
+metadata/ground_offset = 0.2
 
 [node name="Feuerschale" parent="Interactables" instance=ExtResource("14_fire") groups=["snap_to_ground"]]
 position = Vector3(-7, 0, -13.5)
@@ -506,6 +513,26 @@ metadata/keep_clear_radius = 5.5
 position = Vector3(-172, 0, -72)
 rotation_degrees = Vector3(0, 100, 0)
 metadata/keep_clear_radius = 5.5
+
+[node name="BaumhausBaum1" parent="Nature" instance=ExtResource("nt_treehouse") groups=["snap_to_ground"]]
+position = Vector3(-80, 0, 32)
+rotation_degrees = Vector3(0, 180, 0)
+metadata/keep_clear_radius = 7.5
+
+[node name="BaumhausBaum2" parent="Nature" instance=ExtResource("nt_treehouse") groups=["snap_to_ground"]]
+position = Vector3(-107, 0, -57)
+rotation_degrees = Vector3(0, 180, 0)
+metadata/keep_clear_radius = 7.5
+
+[node name="BaumhausBaum3" parent="Nature" instance=ExtResource("nt_treehouse") groups=["snap_to_ground"]]
+position = Vector3(-32, 0, -61)
+rotation_degrees = Vector3(0, 180, 0)
+metadata/keep_clear_radius = 7.5
+
+[node name="BaumhausBaum4" parent="Nature" instance=ExtResource("nt_treehouse") groups=["snap_to_ground"]]
+position = Vector3(-166, 0, -7)
+rotation_degrees = Vector3(0, 0, 0)
+metadata/keep_clear_radius = 7.5
 
 [node name="GatherPoints" type="Node3D" parent="."]
 

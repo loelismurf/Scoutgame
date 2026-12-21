@@ -1,4 +1,4 @@
-# Spielerfigur: Gehen, Rennen und Springen relativ zur Kamera, plus Auslösen von Interaktionen.
+# Spielerfigur: Gehen, Rennen, Springen und Klettern relativ zur Kamera, plus Auslösen von Interaktionen.
 #
 # Zusammenspiel:
 # - Alle Zahlenwerte kommen aus einer PlayerConfig-Ressource (data/balancing/player.tres).
@@ -14,6 +14,8 @@ extends CharacterBody3D
 @export var config: PlayerConfig
 ## Gruppe der eigenen Figur (genau eine pro Programm).
 const LOCAL_GROUP: StringName = &"local_player"
+## Weiter als so viele Meter von der Leiter weg? Dann wurde die Figur versetzt – Klettern abbrechen.
+const CLIMB_BREAK_DISTANCE: float = 1.0
 
 ## Kennung beim Server. Solo und Host: immer 1 (Server.LOCAL_PLAYER_ID).
 @export var player_id: int = 1
@@ -32,6 +34,9 @@ var _coyote_timer: float = 0.0
 var _jump_buffer_timer: float = 0.0
 # Bei offenem Menü (Rucksack, Dialog …) reagiert die Figur nicht auf Bewegungstasten.
 var _controls_enabled: bool = true
+# Restliche Punkte beim Klettern (leer = die Figur klettert nicht) und wo sie zuletzt geklettert ist.
+var _climb_points: Array[Vector3] = []
+var _climb_position: Vector3
 
 
 func _ready() -> void:
@@ -72,11 +77,45 @@ func get_dismantle_target() -> Node3D:
 
 func _physics_process(delta: float) -> void:
 	_update_jump_timers(delta)
+	if is_climbing():
+		_climb(delta)
+		return
 	_apply_gravity(delta)
 	_try_jump()
 	_move_horizontally(delta)
 	move_and_slide()
 	_check_fall_reset()
+
+
+## Klettert die Punkte der Reihe nach ab (Leiter, siehe scripts/building/ladder.gd). Springen = loslassen.
+func climb_along(points: Array[Vector3]) -> void:
+	if is_climbing() or points.is_empty():
+		return
+	_climb_points = points.duplicate()
+	_climb_position = global_position
+	velocity = Vector3.ZERO
+
+
+func is_climbing() -> bool:
+	return not _climb_points.is_empty()
+
+
+# Beim Klettern bewegt sich die Figur ohne Schwerkraft und ohne Kollision genau auf der Leiter.
+func _climb(delta: float) -> void:
+	var let_go: bool = _jump_buffer_timer > 0.0
+	if let_go or global_position.distance_to(_climb_position) > CLIMB_BREAK_DISTANCE:
+		_climb_points.clear()
+		_jump_buffer_timer = 0.0
+		return
+	var target: Vector3 = _climb_points[0]
+	var to_target: Vector3 = target - global_position
+	to_target.y = 0.0
+	if to_target.length_squared() > 0.0001:
+		_turn_towards(to_target.normalized(), delta)
+	global_position = global_position.move_toward(target, config.climb_speed * delta)
+	_climb_position = global_position
+	if global_position.is_equal_approx(target):
+		_climb_points.remove_at(0)
 
 
 ## Ist gerade die Bauvorschau aktiv? (Dann ist «Benutzen» gesperrt.)
@@ -94,6 +133,7 @@ func get_yaw() -> float:
 func restore_transform(position: Vector3, yaw: float) -> void:
 	global_position = position
 	velocity = Vector3.ZERO
+	_climb_points.clear()
 	_visual.rotation.y = yaw
 	reset_physics_interpolation()
 	_camera_rig.snap_to_target(yaw)

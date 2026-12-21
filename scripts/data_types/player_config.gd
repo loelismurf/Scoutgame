@@ -22,6 +22,10 @@ extends Resource
 ## Wie schnell sich die Figur in Laufrichtung dreht. Höher = schneller.
 @export_range(0.0, 50.0, 0.5) var turn_speed: float = 0.0
 
+@export_group("Klettern")
+## Tempo auf Leitern. Unter 3 m/s bleiben, sonst sieht das Klettern wie ein Sprung aus.
+@export_range(0.0, 3.0, 0.1, "suffix:m/s") var climb_speed: float = 0.0
+
 @export_group("Springen")
 ## Startgeschwindigkeit nach oben. 5 m/s ergeben bei normaler Schwerkraft ca. 1,25 m Sprunghöhe.
 @export_range(0.0, 20.0, 0.1, "suffix:m/s") var jump_velocity: float = 0.0

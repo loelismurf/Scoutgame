@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/buildings/sewing_table.glb" id="model"]
+[ext_resource type="Script" path="res://scripts/interaction/info_sign.gd" id="1_sign"]
+[ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="4_interactable"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_table"]
+size = Vector3(1.4, 0.8, 0.7)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_reach"]
+radius = 1.0
+
+[node name="Naehtisch" type="StaticBody3D"]
+editor_description = "Nähtisch als Möbel (noch ohne Rezepte). Modell: tools/blender/buildings/make_sewing_table.py"
+script = ExtResource("1_sign")
+title = "Nähtisch"
+message = "Stoff, Garn und Schere liegen bereit. Genäht wird hier später einmal."
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.4, 0)
+shape = SubResource("BoxShape3D_table")
+
+[node name="Interactable" type="Area3D" parent="."]
+position = Vector3(0, 0.6, -0.4)
+script = ExtResource("4_interactable")
+prompt_text = "Nähtisch ansehen"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
+shape = SubResource("SphereShape3D_reach")
+
+[connection signal="interacted" from="Interactable" to="." method="_on_interactable_interacted"]

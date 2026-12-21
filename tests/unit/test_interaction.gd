@@ -30,10 +30,11 @@ func test_chest_lid_opens_and_closes() -> void:
 	mover.move_seconds = 0.05
 	mover.open_seconds = 0.2
 	(chest.get_node("Interactable") as Interactable).interact(_user)
-	await wait_seconds(0.15)
-	assert_almost_eq(mover.lid.rotation.x, deg_to_rad(mover.open_angle), 0.01, "Deckel ist offen")
-	await wait_seconds(0.4)
-	assert_almost_eq(mover.lid.rotation.x, 0.0, 0.01, "Deckel ist wieder zu")
+	# Auf den Zustand warten statt auf eine feste Zeit: Auf einem ausgelasteten PC dauert die Bewegung länger.
+	var is_open: Callable = func() -> bool: return absf(mover.lid.rotation.x - deg_to_rad(mover.open_angle)) < 0.01
+	var is_closed: Callable = func() -> bool: return absf(mover.lid.rotation.x) < 0.01
+	assert_true(await wait_until(is_open, 3.0), "Deckel ist offen")
+	assert_true(await wait_until(is_closed, 3.0), "Deckel ist wieder zu")
 
 
 func test_nothing_in_range_means_no_target() -> void:

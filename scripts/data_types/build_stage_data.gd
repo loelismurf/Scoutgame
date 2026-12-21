@@ -11,5 +11,6 @@ extends Resource
 @export var costs: Array[ItemAmount] = []
 ## So viele Arbeitsschritte braucht die Etappe, wenn das Material da ist.
 @export var work_steps: int = 5
-## Name des Knotens in der Gebäudeszene, der nach dieser Etappe sichtbar wird.
+## Knoten in der Gebäudeszene, der nach dieser Etappe sichtbar wird, z. B. «Model/Stage1_Foundation»
+## (Objekt im Blender-Modell).
 @export var part_node: String = ""
