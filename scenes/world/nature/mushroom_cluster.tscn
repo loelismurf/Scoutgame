@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/vegetation/mushroom_cluster.glb" id="model"]
+
+[node name="MushroomCluster" type="Node3D"]
+editor_description = "Fliegenpilz mit kleinen braunen Pilzen, 0,15 m. Modell: tools/blender/vegetation/make_mushroom_cluster.py"
+
+[node name="Model" parent="." instance=ExtResource("model")]

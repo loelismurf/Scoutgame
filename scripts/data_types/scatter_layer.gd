@@ -25,8 +25,21 @@ extends Resource
 @export var avoids_pads: bool = true
 ## Nicht auf steileren Hängen als diesem Winkel.
 @export_range(0.0, 90.0, 1.0, "suffix:°") var max_slope: float = 35.0
+## Wächst auch über der Schneegrenze (WorldData.snow_height). Aus für Gras, Blumen, Farn und Pilze.
+@export var grows_in_snow: bool = true
 ## Dichte richtet sich nach dem Grafikprofil (Gras, Blumen). Bäume: aus, damit Kollision überall gleich ist.
 @export var follows_vegetation_setting: bool = false
 ## Sichtweite in Metern (0 = Sichtweite des Grafikprofils).
 @export_range(0.0, 2000.0, 1.0, "suffix:m") var visibility_distance: float = 0.0
 @export var seed: int = 1
+
+@export_group("Am und im See")
+## Wassertiefe (von, bis), in der die Schicht wächst: (−0.2, 0.7) = Uferstreifen für Schilf. (0, 0) = an Land.
+@export var lake_depth: Vector2 = Vector2.ZERO
+## Schwimmt auf dem Wasser (Seerosen) statt auf dem Grund zu stehen.
+@export var floats: bool = false
+
+
+## Gehört die Schicht an oder in einen See?
+func grows_in_lake() -> bool:
+	return lake_depth != Vector2.ZERO

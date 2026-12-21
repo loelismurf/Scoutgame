@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/vegetation/reeds.glb" id="model"]
+
+[node name="Reeds" type="Node3D"]
+editor_description = "Schilf mit Rohrkolben 1,6 m (Seeufer). Modell: tools/blender/vegetation/make_card_plants.py"
+
+[node name="Model" parent="." instance=ExtResource("model")]

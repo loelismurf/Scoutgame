@@ -87,60 +87,9 @@ def transform_str(m, pos):
     return 'Transform3D(%s, %s)' % (', '.join(f(v) for v in vals), ', '.join(f(p) for p in pos))
 
 
-def nature_scene(name, title, parts):
-    """parts: (node_name, mesh, pos, rot_deg, scale, swatch)"""
-    subs, nodes = [], []
-    for i, (node, mesh, pos, rot, scale, swatch) in enumerate(parts):
-        mid = '%s_%d' % (mesh[0], i)
-        subs.append('[sub_resource type="%s" id="%s"]\n%s\n' % (mesh[0], mid, '\n'.join(mesh_props(*mesh))))
-        nodes.append('[node name="%s" type="MeshInstance3D" parent="."]\ntransform = %s\nmesh = SubResource("%s")\n'
-                     'script = ExtResource("palette_mesh")\nswatch = &"%s"\n'
-                     % (node, transform_str(basis(rot, scale), pos), mid, swatch))
-    root_name = ''.join(p.capitalize() for p in name.split('_'))
-    text = '[gd_scene format=3]\n\n[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="palette_mesh"]\n\n'
-    text += '\n'.join(subs) + '\n'
-    text += '[node name="%s" type="Node3D"]\neditor_description = "%s"\n\n' % (root_name, title)
-    text += '\n'.join(nodes)
-    write('scenes/world/nature/%s.tscn' % name, text)
-
-
 N = (0, 0, 0)
 ONE = (1, 1, 1)
-# tree_birch, grass_tuft, fern und rock_small sind Blender-Modelle (tools/blender/vegetation/) und werden hier
-# nicht mehr erzeugt – sonst würde dieses Skript die fertigen Szenen überschreiben.
-nature_scene('tree_leaf', 'Laubbaum ca. 7 m (Buche/Ahorn). Streu-Objekt des Fuchsenwalds.', [
-    ('Trunk', cyl(0.18, 0.3, 3.2), (0, 1.6, 0), N, ONE, 'rinde'),
-    ('CrownMain', sph(2.2, 3.6), (0, 4.6, 0), N, ONE, 'laub_sommer'),
-    ('CrownRight', sph(1.6, 2.6), (1.0, 5.6, 0.4), N, ONE, 'laub_sommer'),
-    ('CrownLeft', sph(1.5, 2.4), (-0.9, 5.4, -0.6), N, ONE, 'laub_fruehling'),
-])
-nature_scene('tree_pine_tall', 'Hohe Tanne ca. 8 m. Streu-Objekt des Fuchsenwalds und Bergwalds.', [
-    ('Trunk', cyl(0.15, 0.28, 2.6), (0, 1.3, 0), N, ONE, 'rinde'),
-    ('ConeLow', cyl(0.0, 2.0, 3.2, 7), (0, 3.4, 0), N, ONE, 'nadeln'),
-    ('ConeMid', cyl(0.0, 1.5, 2.8, 7), (0, 5.0, 0), N, ONE, 'nadeln'),
-    ('ConeTop', cyl(0.0, 1.0, 2.4, 7), (0, 6.6, 0), N, ONE, 'nadeln'),
-])
-nature_scene('bush_round', 'Runder Busch ca. 1,2 m. Man läuft hindurch.', [
-    ('Main', sph(0.9, 1.3, 6, 3), (0, 0.55, 0), N, ONE, 'laub_sommer'),
-    ('Side', sph(0.6, 0.9, 6, 3), (0.65, 0.4, 0.3), N, ONE, 'laub_sommer'),
-])
-nature_scene('bush_hazel', 'Haselbusch, locker und hell.', [
-    ('Main', sph(0.7, 1.6, 6, 3), (0, 0.8, 0), N, ONE, 'laub_fruehling'),
-    ('Left', sph(0.55, 1.2, 6, 3), (-0.6, 0.6, 0.2), N, ONE, 'laub_fruehling'),
-    ('Right', sph(0.5, 1.1, 6, 3), (0.5, 0.55, -0.35), N, ONE, 'laub_sommer'),
-])
-nature_scene('grass_tuft_dry', 'Trockenes Grasbüschel 0,45 m.', [
-    ('BladeA', cyl(0.0, 0.07, 0.45, 3), (0, 0.2, 0), (-12, 0, 6), ONE, 'gras_trocken'),
-    ('BladeB', cyl(0.0, 0.07, 0.4, 3), (0.07, 0.18, -0.05), (10, 70, 10), ONE, 'gras_trocken'),
-])
-nature_scene('flowers_meadow', 'Wiesenblumen (gelb, weiss, blau).', [
-    ('StemA', cyl(0.015, 0.015, 0.35, 3), (0, 0.17, 0), N, ONE, 'gras'),
-    ('HeadA', sph(0.06, 0.08, 5, 2), (0, 0.36, 0), N, ONE, 'blume_gelb'),
-    ('StemB', cyl(0.015, 0.015, 0.28, 3), (0.15, 0.14, 0.08), N, ONE, 'gras'),
-    ('HeadB', sph(0.06, 0.08, 5, 2), (0.15, 0.29, 0.08), N, ONE, 'blume_weiss'),
-    ('StemC', cyl(0.015, 0.015, 0.31, 3), (-0.1, 0.15, 0.14), N, ONE, 'gras'),
-    ('HeadC', sph(0.06, 0.08, 5, 2), (-0.1, 0.32, 0.14), N, ONE, 'blume_blau'),
-])
+# Alle Szenen in scenes/world/nature/ zeigen Blender-Modelle (tools/blender/vegetation/) und werden hier nicht erzeugt.
 
 # ------------------------------------------------------------------------------------------------
 # Welt-Daten
@@ -221,19 +170,19 @@ for b in buildings:
 
 scatter = [
     # name, scenes, area (x, z, w, d), spacing, noise_threshold, scale min/max, collision, clearance,
-    # max_slope, follows_vegetation, visibility, avoids_pads, seed
+    # max_slope, follows_vegetation, visibility, avoids_pads, seed [, lake_depth (von, bis), floats]
     ('Fuchsenwald', ['common/tree_pine', 'nature/tree_pine_tall', 'nature/tree_leaf'], (-512, -512, 500, 1024), 7.0,
-     -0.35, 0.8, 1.25, 0.3, 3.0, 40, False, 0, True, 11),
-    ('Bergwald', ['nature/tree_pine_tall', 'common/tree_pine'], (-12, -512, 524, 330), 9.0,
-     -0.1, 0.8, 1.3, 0.3, 3.0, 40, False, 0, True, 12),
-    ('Feldgehoelze', ['nature/tree_leaf', 'nature/tree_birch'], (60, -182, 452, 694), 20.0,
-     0.3, 0.8, 1.2, 0.3, 4.0, 30, False, 0, True, 13),
+     -0.35, 0.8, 1.25, 0.35, 3.0, 40, False, 0, True, 11),
+    ('Bergwald', ['nature/tree_pine_tall', 'common/tree_pine', 'nature/tree_larch'], (-12, -512, 524, 330), 9.0,
+     -0.1, 0.8, 1.2, 0.35, 3.0, 40, False, 0, True, 12),
+    ('Feldgehoelze', ['nature/tree_leaf', 'nature/tree_birch', 'nature/tree_maple'], (60, -182, 452, 694), 20.0,
+     0.3, 0.8, 1.2, 0.35, 5.0, 30, False, 0, True, 13),
     ('Birkenried', ['nature/tree_birch'], (-8, -8, 70, 50), 8.0,
      0.05, 0.8, 1.15, 0.15, 2.0, 30, False, 0, True, 14),
-    ('Dorfbaeume', ['nature/tree_leaf'], (-60, 70, 120, 100), 18.0,
-     0.2, 0.9, 1.3, 0.3, 2.0, 25, False, 0, True, 15),
-    ('Buesche', ['nature/bush_round', 'nature/bush_hazel'], (-512, -512, 1024, 1024), 11.0,
-     0.0, 0.7, 1.3, 0.0, 2.0, 35, True, 180, True, 21),
+    ('Dorfbaeume', ['nature/tree_leaf', 'nature/tree_maple'], (-60, 70, 120, 100), 18.0,
+     0.2, 0.6, 0.85, 0.35, 5.0, 25, False, 0, True, 15),
+    ('Buesche', ['nature/bush_round', 'nature/bush_hazel', 'nature/bush_round', 'nature/bush_blackberry'],
+     (-512, -512, 1024, 1024), 11.0, 0.0, 0.7, 1.3, 0.0, 2.0, 35, True, 180, True, 21),
     ('Gras', ['nature/grass_tuft', 'nature/grass_tuft', 'nature/grass_tuft_dry'], (-512, -512, 1024, 1024), 3.0,
      -0.25, 0.7, 1.4, 0.0, 0.6, 40, True, 70, False, 22),
     ('Blumen', ['nature/flowers_meadow'], (-12, -200, 524, 712), 5.0,
@@ -242,7 +191,26 @@ scatter = [
      -0.3, 0.7, 1.4, 0.0, 1.0, 40, True, 70, False, 24),
     ('Feldsteine', ['nature/rock_small'], (-512, -512, 1024, 1024), 26.0,
      -1.0, 0.6, 2.2, 0.0, 2.0, 60, False, 250, True, 25),
+    # Schichten mit Kollision nur dort, wo ohnehin Wald ist: TerrainSampler.is_tree_free() sucht freie Plätze für Orte.
+    ('Totholz', ['nature/tree_dead'], (-512, -512, 500, 1024), 55.0,
+     -0.3, 0.7, 1.1, 0.4, 4.0, 40, False, 0, True, 31),
+    ('Baumstruenke', ['nature/tree_stump', 'nature/tree_stump_fungus', 'nature/tree_stump_broken'], (-512, -512, 500, 1024), 24.0,
+     -0.35, 0.8, 1.4, 0.4, 2.0, 40, False, 120, True, 32),
+    ('Waldboden', ['nature/moss_patch', 'nature/moss_patch', 'nature/mushroom_cluster'], (-512, -512, 500, 1024), 9.0,
+     -0.35, 0.8, 1.5, 0.0, 1.0, 40, True, 50, True, 33),
+    ('Alpenblumen', ['nature/flowers_alpine'], (-420, -512, 800, 180), 5.0,
+     0.0, 0.8, 1.4, 0.0, 0.8, 40, True, 70, False, 34),
+    ('Findlinge', ['nature/rock_large'], (-512, -512, 1024, 420), 75.0,
+     -0.1, 0.6, 1.3, 1.1, 4.0, 45, False, 0, True, 35),
+    ('Schilf', ['nature/reeds'], (130, 15, 160, 160), 1.6,
+     -0.05, 0.8, 1.25, 0.0, 2.0, 40, True, 130, True, 36, (-0.1, 0.8), False),
+    ('Seerosen', ['nature/water_lily'], (130, 15, 160, 160), 3.5,
+     0.0, 0.8, 1.4, 0.0, 3.0, 40, True, 110, True, 37, (0.6, 2.2), True),
+    ('Uferkiesel', ['nature/stream_stones'], (130, 15, 160, 160), 5.0,
+     -1.0, 0.7, 1.5, 0.0, 1.0, 40, True, 80, True, 38, (-0.4, 0.3), False),
 ]
+
+NOT_IN_SNOW = ('Buesche', 'Gras', 'Blumen', 'Farn', 'Waldboden', 'Alpenblumen')
 
 
 def world_tres():
@@ -293,7 +261,7 @@ def world_tres():
             text += 'flattens_ground = false\n'
         subs.append(text)
         refs['paths'].append(pid)
-    for i, (name, scenes, area, spacing, thr, smin, smax, coll, clear, slope, follows, vis, avoid, seed) in enumerate(scatter):
+    for i, (name, scenes, area, spacing, thr, smin, smax, coll, clear, slope, follows, vis, avoid, seed, *lake) in enumerate(scatter):
         sid = 'Scatter_%d' % i
         text = ('[sub_resource type="Resource" id="%s"]\nscript = ExtResource("6_scatter")\nname = "%s"\n'
                 'scenes = Array[PackedScene]([%s])\narea = Rect2(%s, %s, %s, %s)\nspacing = %s\nnoise_threshold = %s\n'
@@ -306,7 +274,11 @@ def world_tres():
             text += 'follows_vegetation_setting = true\n'
         if vis:
             text += 'visibility_distance = %s\n' % f(vis)
+        if name in NOT_IN_SNOW:
+            text += 'grows_in_snow = false\n'
         text += 'seed = %d\n' % seed
+        if lake:
+            text += 'lake_depth = %s\n' % v2(*lake[0]) + ('floats = true\n' if lake[1] else '')
         subs.append(text)
         refs['scatter_layers'].append(sid)
 
@@ -423,7 +395,8 @@ for b in buildings:
 plaza = Placer('Dorfplatz', 0, VILLAGE_Y, 115, 0)
 plaza.part(KIT + 'kit_stein/kit_stein_fountain.tscn', (-8, 0, 0), math.pi / 2, node='Brunnen')
 for i, (tx, tz) in enumerate([(-12, -12), (-12, 12), (12, -14), (12, 14)]):
-    plaza.part('res://scenes/world/nature/tree_leaf.tscn', (tx, 0, tz), i * 0.9, node='Platzbaum%d' % i)
+    plaza.part(NATURE + 'tree_leaf.tscn', (tx, 0, tz), node='Platzbaum%d' % i,
+               extra_basis=basis((0, math.degrees(i * 0.9), 0), (0.7, 0.7, 0.7)))   # im Dorf kleiner als im Wald
 for i in range(4):
     plaza.part(KIT + 'kit_stein/kit_stein_wall_2m.tscn', (-16, 0, -3 + 2 * i), math.pi / 2, node='Mauer%d' % i)
 

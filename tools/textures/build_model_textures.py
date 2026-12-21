@@ -40,6 +40,18 @@ SURFACES: dict[str, dict] = {
     "rock": {"image": "stiltest/rock_small_concept.png", "crop": (300, 430, 640, 700), "size": (512, 512),
              "saturation": 0.8, "tint": (0.98, 0.98, 0.98), "contrast": 1.1, "normal": 4.0,
              "roughness": (0.98, 0.85), "flatten": True, "tile_x": True},
+    "bark_beech": {"image": "vegetation/bark_beech_texture.png", "crop": None, "size": (512, 512),
+                   "saturation": 0.8, "tint": (0.92, 0.93, 0.92), "contrast": 1.3, "normal": 4.0,
+                   "roughness": (0.95, 0.8), "flatten": False, "tile_x": True},
+    "moss": {"image": "vegetation/moss_patch_concept.png", "crop": (200, 190, 560, 330), "size": (512, 256),
+             "saturation": 0.8, "tint": (0.85, 0.90, 0.85), "contrast": 1.2, "normal": 5.0,
+             "roughness": (1.0, 0.95), "flatten": True, "tile_x": True},
+    "cliff": {"image": "vegetation/rock_cliff_kit_style.png", "crop": (0, 822, 1536, 1020), "size": (1024, 512),
+              "saturation": 0.8, "tint": (0.95, 0.96, 0.96), "contrast": 1.1, "normal": 5.0,
+              "roughness": (0.98, 0.85), "flatten": False, "tile_x": True, "stack": 2},
+    "wood_dead": {"image": "vegetation/bark_fir_texture.png", "crop": None, "size": (512, 512),
+                  "saturation": 0.35, "tint": (1.12, 1.08, 1.02), "contrast": 1.25, "normal": 4.0,
+                  "roughness": (0.98, 0.85), "flatten": False, "tile_x": True},
 }
 
 ATLAS_CELL: int = 1024
@@ -119,6 +131,38 @@ def make_tileable(image: np.ndarray, axis: int, share: float = 0.2) -> np.ndarra
     return np.moveaxis(kept, 0, axis)
 
 
+def grow(mask: np.ndarray, steps: int, limit: np.ndarray | None = None) -> np.ndarray:
+    """Vergrössert eine Fläche um «steps» Pixel, höchstens bis zur Fläche «limit»."""
+    for _ in range(steps):
+        wider = mask.copy()
+        wider[1:] |= mask[:-1]
+        wider[:-1] |= mask[1:]
+        wider[:, 1:] |= mask[:, :-1]
+        wider[:, :-1] |= mask[:, 1:]
+        if limit is not None:
+            wider &= limit
+        if wider.sum() == mask.sum():
+            break
+        mask = wider
+    return mask
+
+
+def fill(rgb: np.ndarray, known: np.ndarray) -> np.ndarray:
+    """Füllt unbekannte Pixel mit den Farben der Umgebung (immer gröbere Verkleinerungen des Bildes)."""
+    weight = known.astype(np.float32)[..., None]
+    if min(rgb.shape[:2]) <= 2:
+        mean = (rgb * weight).sum(axis=(0, 1)) / max(weight.sum(), 1e-4)
+        return rgb * weight + mean * (1 - weight)
+    if rgb.shape[0] % 2 or rgb.shape[1] % 2:  # ungerade Grösse: letzte Zeile/Spalte verdoppeln
+        odd = ((0, rgb.shape[0] % 2), (0, rgb.shape[1] % 2))
+        return fill(np.pad(rgb, (*odd, (0, 0)), "edge"), np.pad(known, odd, "edge"))[:rgb.shape[0], :rgb.shape[1]]
+    height, width = rgb.shape[0] // 2, rgb.shape[1] // 2
+    blocks = (rgb * weight).reshape(height, 2, width, 2, 3).sum(axis=(1, 3))
+    count = weight.reshape(height, 2, width, 2, 1).sum(axis=(1, 3))
+    small = fill(blocks / np.maximum(count, 1e-4), count[..., 0] > 0)
+    return rgb * weight + resize(small, rgb.shape[1], rgb.shape[0]) * (1 - weight)
+
+
 def luminance(rgb: np.ndarray) -> np.ndarray:
     return rgb @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
 
@@ -143,6 +187,8 @@ def build_surface(name: str, settings: dict) -> None:
     rgb = make_tileable(rgb, 0)
     if settings["tile_x"]:
         rgb = make_tileable(rgb, 1)
+    if settings.get("stack", 1) > 1:  # flache Streifen mehrfach übereinander, seitlich versetzt
+        rgb = np.vstack([np.roll(rgb, i * rgb.shape[1] * 2 // 5, 1) for i in range(settings["stack"])])
     rgb = resize(rgb, *settings["size"])
     rgb = grade(rgb, settings["saturation"], settings["tint"], settings["contrast"])
     height = blur(luminance(rgb), 1)
@@ -226,7 +272,7 @@ def stamp(target: np.ndarray, piece: np.ndarray, pivot: tuple[float, float], pla
 
 def build_foliage_atlas() -> None:
     """2 × 2 Felder zu 1024 px: oben links Tannenast, oben rechts Birkenzweig, unten links Farnwedel,
-    unten rechts Grasbüschel. Die Modellskripte kennen die Felder aus model_shapes.FOLIAGE_CELLS."""
+    unten rechts Grasbüschel. Die Modellskripte kennen die Felder aus atlas_cells.py."""
     sheet = load(IMAGES / "vegetation" / "leaves_cards_2d.png")
     rng = np.random.default_rng(11)
     cell = ATLAS_CELL

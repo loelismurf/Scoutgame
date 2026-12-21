@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/vegetation/flowers_alpine.glb" id="model"]
+
+[node name="FlowersAlpine" type="Node3D"]
+editor_description = "Alpenblumen 0,3 m: Enzian und Alpenrosen. Modell: tools/blender/vegetation/make_card_plants.py"
+
+[node name="Model" parent="." instance=ExtResource("model")]

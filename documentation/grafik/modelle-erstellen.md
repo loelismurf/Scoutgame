@@ -31,9 +31,12 @@ Prüfung: GUT-Tests (Budgets, Pivot, Material) und Schaukasten tests/art/model_s
 |---|---|
 | `tools/blender/lib/model_export.py` | Gemeinsame Hilfen für alle Modellskripte (läuft in Blender): leere Szene in Metern, Farbfelder der Palette, einfache Formen, Kollisionsbox, Export |
 | `tools/blender/lib/model_shapes.py` | Formen mit Texturen: Bretter, Stämme, Steine, Blattkarten (Klasse `Part`) |
+| `tools/blender/lib/plant_shapes.py` | Pflanzen: Nadelbaum (`Conifer`), Laubkrone aus Ballen (`Blob`, `crown`), Wurzeln, gekreuzte Karten, Moos, Baumpilze |
+| `tools/blender/lib/atlas_cells.py` | Welche Pflanze liegt in welchem Feld der beiden Laub-Atlanten |
 | `tools/blender/lib/impostor.py` | Fernbild für Bäume: zwei gekreuzte Flächen mit einem Foto des Modells |
 | `tools/blender/lib/figure.py` | Figuren: Körper aus Querschnitten, Skelett, Animationen |
 | `tools/textures/build_model_textures.py` | Macht aus den Konzeptbildern kachelbare Texturen und den Laub-Atlas |
+| `tools/textures/build_plant_atlas.py` | Schneidet Büsche, Blumen, Schilf … aus den Konzeptblättern und baut den Pflanzen-Atlas |
 | `tools/textures/build_character_texture.py` | Macht aus dem Konzeptblatt einer Figur ihre Textur (vorn und hinten) |
 | `assets/materials/models/<name>.tres` | Godot-Materialien der Modelle; der Name steht im Modellskript |
 | `tools/blender/build_models.py` | Startet Blender ohne Fenster für jedes Modellskript (läuft mit dem normalen Python) |
@@ -169,22 +172,44 @@ Der **Name des Materials** im Modellskript entscheidet: `palette` = Farbfelder w
 | `planks` | `stiltest/kit_holz_planks_texture.png` | Bretter, Balken, Schindeln (Textur zeigt 6 Bretter; `strip` 0–5 wählt eines) |
 | `wood_end` | gerechnet (Jahrringe) | Schnittflächen von Stämmen |
 | `rock` | Ausschnitt aus `rock_small_concept.png` | alle Steine |
-| `bark_fir`, `bark_birch` | `vegetation/bark_…_texture.png` | Stämme |
+| `bark_fir`, `bark_birch`, `bark_beech` | `vegetation/bark_…_texture.png` | Stämme |
+| `wood_dead` | `bark_fir_texture.png`, entfärbt | Totholz, Splitter |
+| `moss` | Ausschnitt aus `moss_patch_concept.png` | Moospolster, Oberseite der Felswände |
+| `cliff` | Streifen aus `rock_cliff_kit_style.png` | Felswand-Baukasten |
 | `foliage` | `vegetation/leaves_cards_2d.png` | Tannenäste, Birkenlaub, Farn, Gras (ein Atlas mit 2 × 2 Feldern) |
+| `plants` | Konzeptblätter in `vegetation/` | Buchen-, Ahorn- und Lärchenlaub, Büsche, Blumen, Schilf, Springkraut, Seerose (Atlas mit 8 × 4 Feldern) |
 | `window_glass` | – | Fensterscheiben |
 | `char_scout_teen` | `stiltest/char_scout_teen_concept.png` | Pfadi-Figur |
 
 - **Farben anpassen:** Tabelle `SURFACES` (Oberflächen) und die Zeilen am Ende von `build_foliage_atlas()` (Laub) in
   `build_model_textures.py`. Danach das Skript neu ausführen, die Modelle bleiben unverändert.
 - **Farbunterschiede in einem Modell** (rote Schindeln, graue Läden, Moos) kommen aus Vertex-Farben, die die Textur
-  einfärben. Beim Laub bedeutet Rot «schwingt im Wind» und Grün «Helligkeit».
-- **Wind, Gegenlicht, Farbunterschied zwischen Pflanzen:** Werte im Material `foliage.tres`
-  (`wind_strength`, `wind_speed`, `backlight_color`, `variation`).
+  einfärben. Beim Laub bedeutet Rot «schwingt im Wind», Grün «Helligkeit» und Blau 0 «gekreuzte Karte». Werte über 1
+  gehen beim Export verloren: Vertex-Farben können nur abdunkeln.
+- **Wind, Gegenlicht, Farbunterschied zwischen Pflanzen:** Werte in den Materialien `foliage.tres` und
+  `plants.tres` (`wind_strength`, `wind_speed`, `backlight_color`, `variation`).
+- **Laub vor der Kamera** löst sich in ein Punktraster auf, damit man die Figur im Wald sieht (`near_fade`: ganz weg bis
+  1,5 m, ganz da ab 4 m; nur Laub höher als `near_fade_height`, also nicht Gras und Blumen).
+
+### Neue Pflanze hinzufügen
+
+1. Feld in `atlas_cells.py` eintragen (`PLANTS`), Ausschnitt aus dem Konzeptblatt in `build_plant_atlas.py` (`VIEWS`).
+2. Kleine Pflanze (Busch, Blume, Gras): eine Zeile in der Tabelle `PLANTS` von `make_card_plants.py` genügt.
+   Baum: `make_tree_larch.py` (Nadelbaum) oder `make_tree_maple.py` (Laubbaum) kopieren und die Masse oben anpassen.
+3. Baum mit Fernbild: `assets/materials/models/<name>_far.tres` anlegen (Kopie von `tree_pine_far.tres`).
+4. Szene in `scenes/world/nature/` und Eintrag in den Streu-Schichten
+   ([Welt und Zonen](../architecture/welt-und-zonen.md)).
+
+Einzelne Skripte bauen mehrere Modelle: `make_card_plants.py` (Büsche, Blumen, Schilf …), `make_tree_stump.py`
+(3 Varianten), `make_stream_stones.py` (Kiesel, Trittsteine) und `make_rock_cliff.py`.
+
+**Felswand-Baukasten** (`rock_cliff_…`): Module im Raster 4 × 4 m – `straight`, `corner_out`, `corner_in`, `overhang`,
+`ledge`. Vorderseite −Z, die Ränder passen immer aneinander, unten stecken 50 cm im Boden. Kollision ist dabei.
 
 ### Fernbilder für Bäume
 
 `impostor.add_far_stage(…)` fotografiert das fertige Modell in Blender von zwei Seiten und fügt ein Objekt «Far» aus
-zwei gekreuzten Flächen an. Ab `FAR_FROM` Metern (Konstante im Baumskript, 100 m, × `detail_distance_factor` des
+zwei gekreuzten Flächen an. Ab `FAR_FROM` Metern (Konstante im Baumskript, meist 85 m, × `detail_distance_factor` des
 Grafikprofils) zeigt das Spiel nur noch dieses Bild. Die Welt fasst jede Stufe zu eigenen MultiMeshes zusammen
 (`MeshBaker`, `WorldStreamer`).
 

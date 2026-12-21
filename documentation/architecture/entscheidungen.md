@@ -680,3 +680,21 @@ Vorlage für neue Einträge:
 - Folgen: Tanne (14 m) und Birke (10 m) sind doppelt so hoch wie die Platzhalter daneben; das gleicht sich mit Auftrag 3
   aus. Von der Seite ist die Figurentextur gestreckt, weil es nur ein Bild von vorn gibt. NPCs bleiben bis
   Auftrag 10 Platzhalter. Rechte an den Copilot-Bildern: siehe `THIRD_PARTY_LICENSES.md`.
+
+## E-045: Vegetation – gemalte Karten für kleine Pflanzen, gebaute Kronen für Bäume
+- Datum: 2026-12-21
+- Status: angenommen
+- Kontext: Auftrag 3 umfasst 24 Pflanzen, Hölzer und Steine. Alle wachsen in grosser Zahl, müssen also billig sein.
+- Entscheidung:
+  - **Büsche, Blumen, Schilf** sind 3–5 gekreuzte Karten mit den gemalten Ansichten aus den Konzeptblättern
+    (12–20 Dreiecke). Eine Tabelle in `make_card_plants.py` beschreibt alle. Der Shader blendet Karten aus, auf deren
+    Kante man schaut.
+  - **Bäume** werden gebaut: Nadelbäume aus Aststockwerken, Laubbäume aus Laubballen mit vielen kleinen Karten.
+  - Ein **zweiter Atlas** (`plants_atlas.png`) statt einer Textur pro Pflanze.
+  - **Laub nahe an der Kamera** löst sich auf, weil die Spielkamera im Wald sonst in den Ästen steckt.
+  - **Fernbilder ab 85 m** statt 100 m. Bei 65 m fallen sie auf, weil ganze Blöcke umschalten.
+  - Streu-Schichten kennen **Wassertiefe** und **Schneegrenze** (`lake_depth`, `floats`, `grows_in_snow`).
+- Alternativen: Büsche als Laubballen wie die Baumkronen (rund zwanzigmal so viele Dreiecke, weniger nah am Bild).
+- Folgen: Der dichte Wald ist die teuerste Stelle (113–121 FPS auf dem Entwickler-PC, Profil «Hoch»); auf dem
+  schwachen Test-PC prüfen. Noch nicht in der Welt eingesetzt sind Setzling, Springkraut, zurückgeschnittene Brombeeren,
+  Trittsteine und der Felswand-Baukasten: Sie gehören zu Aufgaben und Orten, die später kommen.

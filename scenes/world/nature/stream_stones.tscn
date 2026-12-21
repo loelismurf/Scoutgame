@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/vegetation/stream_stones.glb" id="model"]
+
+[node name="StreamStones" type="Node3D"]
+editor_description = "Runde Bachkiesel bis 0,5 m. Modell: tools/blender/vegetation/make_stream_stones.py"
+
+[node name="Model" parent="." instance=ExtResource("model")]

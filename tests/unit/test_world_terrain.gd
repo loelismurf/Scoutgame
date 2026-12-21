@@ -71,6 +71,31 @@ func test_zone_contains_paths_water_and_plants() -> void:
 	assert_lt(fewer, half, "weniger Gras und Blumen bei tiefer Bewuchs-Dichte")
 
 
+func test_lake_plants_grow_at_the_right_depth() -> void:
+	var lake: TerrainHill = null
+	for hill: TerrainHill in _data.hills:
+		if hill.has_water:
+			lake = hill
+	var found: Dictionary[String, int] = {}
+	for zone_z: int in [1, 2]:
+		var scatter: Dictionary = ZoneBuilder.build(_sampler, Vector2i(2, zone_z), true, 1.0).scatter
+		for key: String in scatter:
+			var layer: ScatterLayer = _data.scatter_layers[int(key.get_slice(":", 0))]
+			if not layer.grows_in_lake():
+				continue
+			found[layer.name] = found.get(layer.name, 0) + (scatter[key] as Array).size()
+			for transform: Transform3D in scatter[key]:
+				var spot: Vector3 = transform.origin
+				assert_lt(Vector2(spot.x, spot.z).distance_to(lake.center), lake.radius, "%s am See" % layer.name)
+				if layer.floats:
+					assert_almost_eq(spot.y, lake.water_level, 0.001, "%s schwimmt" % layer.name)
+				else:
+					assert_between(lake.water_level - spot.y, layer.lake_depth.x, layer.lake_depth.y, layer.name)
+	for layer: ScatterLayer in _data.scatter_layers:
+		if layer.grows_in_lake():
+			assert_gt(found.get(layer.name, 0), 3, "%s wächst am Birkensee" % layer.name)
+
+
 func test_no_trees_on_paths_or_pads() -> void:
 	var result: Dictionary = ZoneBuilder.build(_sampler, Vector2i(2, 1), true, 1.0)
 	for trunk: Vector4 in result.colliders:

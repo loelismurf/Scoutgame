@@ -32,35 +32,6 @@ PATCHES: dict[str, tuple[tuple[int, int, int, int], tuple[int, int]]] = {
 }
 
 
-def grow(mask: np.ndarray, steps: int, limit: np.ndarray | None = None) -> np.ndarray:
-    """Vergrössert eine Fläche um «steps» Pixel, höchstens bis zur Fläche «limit»."""
-    for _ in range(steps):
-        wider = mask.copy()
-        wider[1:] |= mask[:-1]
-        wider[:-1] |= mask[1:]
-        wider[:, 1:] |= mask[:, :-1]
-        wider[:, :-1] |= mask[:, 1:]
-        if limit is not None:
-            wider &= limit
-        if wider.sum() == mask.sum():
-            break
-        mask = wider
-    return mask
-
-
-def fill(rgb: np.ndarray, known: np.ndarray) -> np.ndarray:
-    """Füllt unbekannte Pixel mit den Farben der Umgebung (immer gröbere Verkleinerungen des Bildes)."""
-    weight = known.astype(np.float32)[..., None]
-    if min(rgb.shape[:2]) <= 2:
-        mean = (rgb * weight).sum(axis=(0, 1)) / max(weight.sum(), 1e-4)
-        return rgb * weight + mean * (1 - weight)
-    height, width = rgb.shape[0] // 2, rgb.shape[1] // 2
-    blocks = (rgb * weight).reshape(height, 2, width, 2, 3).sum(axis=(1, 3))
-    count = weight.reshape(height, 2, width, 2, 1).sum(axis=(1, 3))
-    small = fill(blocks / np.maximum(count, 1e-4), count[..., 0] > 0)
-    return rgb * weight + mt.resize(small, rgb.shape[1], rgb.shape[0]) * (1 - weight)
-
-
 def noise(height: int, width: int, cell_y: int, cell_x: int, seed: int) -> np.ndarray:
     """Weiches Rauschen −1 bis 1 mit Flecken von ungefähr cell_y × cell_x Pixeln."""
     grid = np.random.default_rng(seed).uniform(-1, 1, (height // cell_y + 3, width // cell_x + 3, 1))
@@ -93,13 +64,13 @@ def main() -> None:
     similar = np.abs(concept - background).max(axis=2) < 0.075
     border = np.zeros_like(similar)
     border[0], border[-1], border[:, 0], border[:, -1] = True, True, True, True
-    figure = ~grow(grow(border & similar, 3000, similar), 5)
+    figure = ~mt.grow(mt.grow(border & similar, 3000, similar), 5)
 
     # Vorderseite ohne Halstuch: blaue Pixel und den Knoten herausnehmen und aus der Umgebung füllen.
     rows, columns = np.mgrid[0:SIZE, 0:SIZE]
     tie = (concept[..., 2] > concept[..., 0] - 0.02) & (rows > 165) & (rows < 385) & (columns > 420) & (columns < 600)
     tie |= (rows > 240) & (rows < 275) & (columns > 505) & (columns < 545)
-    front = fill(concept, figure & ~grow(tie, 6))
+    front = mt.fill(concept, figure & ~mt.grow(tie, 6))
 
     # Rückseite: Hemd und Haare aus Mustern, sonst wie vorn.
     back = front.copy()
@@ -117,4 +88,5 @@ def main() -> None:
     mt.save(NAME, np.hstack([front, back]))
 
 
-main()
+if __name__ == "__main__":
+    main()

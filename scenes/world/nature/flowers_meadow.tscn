@@ -1,84 +1,8 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="palette_mesh"]
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_0"]
-top_radius = 0.015
-bottom_radius = 0.015
-height = 0.35
-radial_segments = 3
-rings = 1
-cap_top = true
-
-[sub_resource type="SphereMesh" id="SphereMesh_1"]
-radius = 0.06
-height = 0.08
-radial_segments = 5
-rings = 2
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_2"]
-top_radius = 0.015
-bottom_radius = 0.015
-height = 0.28
-radial_segments = 3
-rings = 1
-cap_top = true
-
-[sub_resource type="SphereMesh" id="SphereMesh_3"]
-radius = 0.06
-height = 0.08
-radial_segments = 5
-rings = 2
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_4"]
-top_radius = 0.015
-bottom_radius = 0.015
-height = 0.31
-radial_segments = 3
-rings = 1
-cap_top = true
-
-[sub_resource type="SphereMesh" id="SphereMesh_5"]
-radius = 0.06
-height = 0.08
-radial_segments = 5
-rings = 2
+[ext_resource type="PackedScene" path="res://assets/models/vegetation/flowers_meadow.glb" id="model"]
 
 [node name="FlowersMeadow" type="Node3D"]
-editor_description = "Wiesenblumen (gelb, weiss, blau)."
+editor_description = "Wiesenblumen 0,4 m: Margeriten, Glockenblumen, Hahnenfuss. Modell: tools/blender/vegetation/make_card_plants.py"
 
-[node name="StemA" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, 0)
-mesh = SubResource("CylinderMesh_0")
-script = ExtResource("palette_mesh")
-swatch = &"gras"
-
-[node name="HeadA" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0)
-mesh = SubResource("SphereMesh_1")
-script = ExtResource("palette_mesh")
-swatch = &"blume_gelb"
-
-[node name="StemB" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0.14, 0.08)
-mesh = SubResource("CylinderMesh_2")
-script = ExtResource("palette_mesh")
-swatch = &"gras"
-
-[node name="HeadB" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0.29, 0.08)
-mesh = SubResource("SphereMesh_3")
-script = ExtResource("palette_mesh")
-swatch = &"blume_weiss"
-
-[node name="StemC" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.15, 0.14)
-mesh = SubResource("CylinderMesh_4")
-script = ExtResource("palette_mesh")
-swatch = &"gras"
-
-[node name="HeadC" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.32, 0.14)
-mesh = SubResource("SphereMesh_5")
-script = ExtResource("palette_mesh")
-swatch = &"blume_blau"
+[node name="Model" parent="." instance=ExtResource("model")]

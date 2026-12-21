@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/vegetation/rock_large.glb" id="model"]
+
+[node name="RockLarge" type="Node3D"]
+editor_description = "Findling 2,5 m mit Moos, mit Kollision. Modell: tools/blender/vegetation/make_rock_large.py"
+
+[node name="Model" parent="." instance=ExtResource("model")]

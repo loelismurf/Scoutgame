@@ -24,7 +24,7 @@ BRANCH_START: float = 3.4       # unterster Ast
 BRANCH_LENGTH: float = 2.7      # unten; oben kürzer
 SPRAYS_PER_BRANCH: int = 5      # hängende Zweige pro Ast (je zwei gekreuzte Karten)
 SPRAY_LENGTH: float = 1.75
-FAR_FROM: float = 100.0
+FAR_FROM: float = 85.0
 SEED: int = 8
 
 TRUNK_PATH: list[tuple[float, float, float]] = [

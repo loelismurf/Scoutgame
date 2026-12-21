@@ -1,9 +1,10 @@
 // Laub, Nadeln, Gras und Farn: ausgeschnittene Blätter (Alpha), von beiden Seiten sichtbar, mit Wind.
-// Alle Pflanzen teilen sich den Atlas assets/textures/models/foliage_atlas.png.
+// Alle Pflanzen teilen sich zwei Atlanten: foliage_atlas.png und plants_atlas.png (assets/textures/models/).
 //
 // Vertex-Farbe aus Blender (tools/blender/lib/model_shapes.py):
 //   Rot  = wie stark der Punkt im Wind schwingt (0 = fest am Stamm oder Boden, 1 = Blattspitze)
 //   Grün = Helligkeit (innen in der Krone dunkler als aussen)
+//   Blau = 0: gekreuzte Karte (Busch, Blume); sie verschwindet, wenn man genau auf ihre Kante schaut
 shader_type spatial;
 render_mode cull_disabled, diffuse_burley, specular_disabled;
 
@@ -16,12 +17,18 @@ uniform float wind_strength : hint_range(0.0, 1.0) = 0.12;  // Ausschlag in Mete
 uniform float wind_speed : hint_range(0.0, 5.0) = 1.1;
 // Farbunterschied zwischen einzelnen Pflanzen (0 = alle gleich).
 uniform float variation : hint_range(0.0, 0.5) = 0.14;
+// Laub zwischen Kamera und Figur wird aufgelöst: näher als x Meter unsichtbar, ab y Metern ganz da.
+uniform vec2 near_fade = vec2(1.5, 4.0);
+// Gilt erst ab dieser Höhe über dem Boden (von–bis): Gras, Blumen und Setzlinge bleiben auch von nahem da.
+uniform vec2 near_fade_height = vec2(1.2, 1.8);
 
 varying float brightness;
+varying float height_above_ground;
 
 void vertex() {
 	vec3 base = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 	vec3 world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	height_above_ground = world.y - base.y;
 	// Zwei überlagerte Wellen: langsames Wiegen der ganzen Pflanze und schnelles Zittern der Blätter.
 	float sway = sin(TIME * wind_speed + base.x * 0.35 + base.z * 0.27);
 	float flutter = sin(TIME * wind_speed * 3.1 + world.x * 1.7 + world.z * 2.1 + world.y);
@@ -33,6 +40,19 @@ void vertex() {
 
 void fragment() {
 	vec4 color = texture(albedo_texture, UV);
+	if (!IN_SHADOW_PASS) {  // Schatten bleiben ganz
+		float visible_part = max(smoothstep(near_fade.x, near_fade.y, length(VERTEX)),
+				1.0 - smoothstep(near_fade_height.x, near_fade_height.y, height_above_ground));
+		if (COLOR.b < 0.5) {
+			vec3 card_normal = normalize(cross(dFdx(VERTEX), dFdy(VERTEX)));
+			visible_part *= smoothstep(0.06, 0.28, abs(dot(card_normal, normalize(VERTEX))));
+		}
+		// Punktraster statt Durchsichtigkeit: braucht keine Sortierung und kostet fast nichts.
+		float grain = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
+		if (grain >= visible_part) {
+			discard;
+		}
+	}
 	ALBEDO = color.rgb * tint * brightness;
 	ALPHA = color.a;
 	ALPHA_SCISSOR_THRESHOLD = alpha_scissor;

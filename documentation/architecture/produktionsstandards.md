@@ -78,7 +78,7 @@ automatisch an.
 |---|---|
 | Stil | Stilisierte Formen, gemalt wirkende Texturen; feine Details gehören in die Textur, nicht in die Geometrie |
 | Farbleitfaden | `assets/textures/palette_main.png` mit benannten Farbfeldern: Holz (hell/mittel/dunkel/verwittert), Stein, Gras, Laub (4 Jahreszeiten), Wasser, Dächer, Stoffe (Abteilungsfarben), Haut, Haare, Metall. Alle Texturen verwenden diese Farbtöne |
-| Texturen | **Eine kachelbare Textur pro Oberfläche** (Holz, Stein, Rinde), von allen Bausätzen und Objekten geteilt; für Laub ein gemeinsamer Atlas 2'048 × 2'048 px (E-044) |
+| Texturen | **Eine kachelbare Textur pro Oberfläche** (Holz, Stein, Rinde), von allen Bausätzen und Objekten geteilt; für Laub zwei gemeinsame Atlanten: 2'048 × 2'048 und 4'096 × 2'048 px (E-044, E-045) |
 | Einzelobjekte | Standard max. 1'024 px; wichtige Objekte (Pfadiheim, Figuren) max. 2'048 px |
 | Kanäle | Albedo, Normal, ORM (Occlusion/Roughness/Metallic in einer Textur gepackt) |
 | Materialien | Pro Oberfläche **ein** gemeinsames Material in `assets/materials/models/`, Farbunterschiede über Vertex-Farben; Sondermaterialien (Wasser, Glas, Feuer, Laub und Gras mit Wind) nur zentral in `assets/materials/` |
@@ -134,10 +134,13 @@ Animationen (Gehen, Rennen, Sammeln, Bauen …) für alle Figuren gelten. Gesteu
 passende Pfad gilt). Für Blender-Modelle gelten die Zielwerte der Tabelle oben je Bereich unter
 `assets/models/<bereich>/` ([Anleitung, Abschnitt 4](../grafik/modelle-erstellen.md#4-bereiche-ordner)). `tests/unit/test_art_standards.gd` zählt die Dreiecke jeder Szene und meldet
 Überschreitungen. Stand Stil-Test: Spielfigur 5'995 Dreiecke, Tanne 1'658, Birke 1'088, Feuerstelle 1'270,
-Teile von `kit_holz` 28–1'106 (Schindeldach), Stein 400, Farn 144, Gras 12. Landmarken aus gestapelten Steinen
-haben ein eigenes Budget (4'000). Bäume wechseln ab 100 m auf ein Fernbild, die übrigen Stufen macht Godot
-beim Import. Gemessen auf dem Entwickler-PC (RTX 3060, 1280 × 720, Profil «Hoch», ohne VSync): 237–403 FPS
-(Bildertour mit `-- --nur=gelaende --fps`).
+Teile von `kit_holz` 28–1'106 (Schindeldach), Stein 400, Farn 144, Gras 12. Vegetation (Auftrag 3): Fichte 2'862,
+Buche 1'820, alte Buche 2'104, Ahorn 1'864, Lärche 1'798, tote Tanne 1'188, Baumstamm 1'193, Strünke bis 592,
+Felswand-Module bis 336, Büsche und Blumen 12–20. Landmarken aus gestapelten Steinen
+haben ein eigenes Budget (4'000). Bäume wechseln ab 85 m (einzeln stehende ab 100–140 m) auf ein Fernbild, die übrigen Stufen macht Godot
+beim Import. Gemessen auf dem Entwickler-PC (RTX 3060, 1280 × 720, Profil «Hoch», ohne VSync): im dichten Wald
+113–121 FPS, sonst 193–375 FPS (Bildertour mit `-- --nur=natur --fps`). «Mittel» erreicht im Wald 146–176 FPS (vor der
+letzten Anpassung der Fernbild-Distanz gemessen), «Sehr niedrig» rund 1'000 FPS.
 
 ## 6. Kollisionen
 

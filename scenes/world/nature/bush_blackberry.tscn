@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/vegetation/bush_blackberry.glb" id="model"]
+
+[node name="BushBlackberry" type="Node3D"]
+editor_description = "Brombeeren 1,5 m, überwuchert. Modell: tools/blender/vegetation/make_card_plants.py"
+
+[node name="Model" parent="." instance=ExtResource("model")]

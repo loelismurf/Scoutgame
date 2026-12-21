@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/story/story_exit.tscn" id="2_exit"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_crate.tscn" id="3_crate"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_branches.tscn" id="4_branches"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/bush_blackberry.tscn" id="nt_blackberry"]
 
 [sub_resource type="BoxMesh" id="Mesh_0"]
 size = Vector3(8.0, 0.2, 6.0)
@@ -316,6 +317,8 @@ position = Vector3(2.4, 0, -1.6)
 interaction_id = "heim_brombeeren"
 prompt_text = "Brombeerranken zurückschneiden"
 label_text = "Brombeeren"
+
+[node name="Ranken" parent="Brombeeren" instance=ExtResource("nt_blackberry")]
 
 [node name="Truhe" parent="." instance=ExtResource("3_crate")]
 position = Vector3(-3.1, 0, -2.3)

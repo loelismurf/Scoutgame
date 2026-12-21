@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/vegetation/tree_dead.glb" id="model"]
+
+[node name="TreeDead" type="Node3D"]
+editor_description = "Abgestorbene Tanne 12 m mit abgebrochener Spitze. Modell: tools/blender/vegetation/make_tree_dead.py"
+
+[node name="Model" parent="." instance=ExtResource("model")]

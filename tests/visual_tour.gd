@@ -6,7 +6,7 @@
 # Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
 # Mit -- --grafik=ultra (oder hoch, sehr_niedrig …) gilt dieses Grafikprofil; die echten Einstellungen
 # bleiben unberührt (eigene Datei user://tour/settings.cfg).
-# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, geschichte, entdeckungen, kompass, tagesplan) nur diesen
+# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, natur, geschichte, entdeckungen, kompass, tagesplan) nur diesen
 # Teil (schneller beim Prüfen einzelner Fenster).
 # Mit -- --fps misst die Tour an jedem Aussichtspunkt die Bildrate (ohne VSync, nach dem Nachladen der Welt).
 extends Node
@@ -73,6 +73,10 @@ func _run() -> void:
 		return
 	if _only == "gelaende":
 		await _tour_terrain()
+		get_tree().quit()
+		return
+	if _only == "natur":
+		await _tour_nature()
 		get_tree().quit()
 		return
 	if _only == "kompass":
@@ -413,6 +417,38 @@ func _tour_terrain() -> void:
 	await _view(Vector3(138, 0, 99), Vector3(1, 0, 0), "g5_birkensee")
 	await _view(Vector3(-120, 0, 45), Vector3(1, 0, 0), "g6_waldweg")
 
+
+
+# Pflanzen, Totholz und Steine aus der Nähe (Grafik-Auftrag 3).
+func _tour_nature() -> void:
+	await _photo(Vector3(-118, 1.7, -45), Vector3(-122, 6, -60), "n1_alte_buche")
+	await _photo(Vector3(-63, 1.7, -36), Vector3(-66, 1.5, -46), "n2_baumstamm")
+	await _photo(Vector3(-228, 1.7, -20), Vector3(-240, 1.0, -30), "n3_waldboden")
+	await _photo(Vector3(146, 1.7, 92), Vector3(175, 0.5, 105), "n4_birkensee")
+	await _photo(Vector3(4, 1.7, 142), Vector3(-6, 5, 110), "n5_dorfplatz")
+	await _photo(Vector3(60, 1.7, -300), Vector3(80, 6, -330), "n6_bergwald")
+	await _photo(Vector3(200, 1.7, -40), Vector3(240, 5, 0), "n7_feldgehoelz")
+	await _photo(Vector3(12, 1.7, -100), Vector3(0, 6, -150), "n8_wanderweg")
+
+
+# Bild mit eigener Kamera auf Augenhöhe statt der Spielkamera. y zählt ab dem Boden an dieser Stelle.
+func _photo(from: Vector3, target: Vector3, file_name: String) -> void:
+	var world: GameWorld = _main.get_node("World")
+	await _teleport(world.ground_position(from + Vector3(0, 0, 2), 0.1))
+	var camera: Camera3D = Camera3D.new()
+	camera.fov = 60.0
+	_main.add_child(camera)
+	camera.global_position = world.ground_position(from, from.y)
+	camera.look_at(world.ground_position(target, target.y))
+	camera.make_current()
+	_player.visible = false
+	_hud.visible = false
+	if _measure_fps:
+		await _print_fps(file_name)
+	await _save(file_name)
+	_player.visible = true
+	_hud.visible = true
+	camera.queue_free()
 
 
 # Kompass-Rätsel 3.2: beim ersten Wegzeichen, Peilung 222° eingestellt, keine Zielmarkierung.

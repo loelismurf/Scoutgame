@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/vegetation/log_fallen.glb" id="model"]
+
+[node name="LogFallen" type="Node3D"]
+editor_description = "Umgestürzter Stamm 10 m, liegt entlang X, mit Kollision. Modell: tools/blender/vegetation/make_log_fallen.py"
+
+[node name="Model" parent="." instance=ExtResource("model")]

@@ -137,6 +137,12 @@ einem Gipfel), `ground_offset` hebt den Ort an (Gumpe: auf Uferhöhe statt im Ba
 
 Ansehen: Bildertour mit `-- --nur=entdeckungen` (ein Bild pro Ort, mit Banner).
 
+Einzelne grosse Naturobjekte (alte Buche mit Kerbe am Waldweg, vier umgestürzte Stämme) stehen von Hand gesetzt unter
+`Nature` in `scenes/world/tannental.tscn`; `keep_clear_radius` hält den Wald um sie frei. Ansehen: `-- --nur=natur`.
+
+**Achtung bei neuen Schichten mit Kollision:** `TerrainSampler.is_tree_free()` sucht damit freie Plätze für die endlose
+Geschichte. Solche Schichten nur dort streuen, wo ohnehin Wald ist (gleicher oder höherer `noise_threshold`).
+
 ### Sammelstellen
 
 Die 21 Stellen rund ums Heim bleiben (die Geschichte braucht sie). Dazu kommen 18 Stellen draussen in der Welt:
@@ -161,6 +167,8 @@ Alles in `data/world/tannental.tres` (im Godot-Inspector aufklappbar):
 | Neuer ebener Platz (z. B. für ein Haus) | `pads` | `height` fest angeben, `falloff` = weicher Rand |
 | Weg oder Bach | `paths` | Punkte der Reihe nach; `is_water` + `depth` für einen Bach |
 | Wald dichter/lockerer | `scatter_layers` → `spacing`, `noise_threshold` | kleiner `spacing` = dichter; höherer Schwellwert = mehr Lichtungen |
+| Pflanzen am und im See | `scatter_layers` → `lake_depth`, `floats` | Wassertiefe von–bis, z. B. (−0,1, 0,8) für Schilf; `floats` = schwimmt (Seerosen). (0, 0) = Schicht an Land |
+| Kein Bewuchs im Schnee | `scatter_layers` → `grows_in_snow` | aus = nur unterhalb von `snow_height` |
 | Pflanzenarten mischen | `scatter_layers` → `scenes` | jede Szene erlaubt, auch ein echtes Modell |
 | Welche Bodenschicht wo | Gruppe «Bodenschichten» | `ground_layers` = Reihenfolge der Texturen; Höhen/Winkel weiter unten |
 | Weiche Übergänge, Wegrand | Gruppe «Bodenschichten» | `ground_blend_height`, `ground_blend_angle`, `path_edge_width`, `path_view_offset` |
@@ -182,7 +190,7 @@ Die Welt ist so gebaut, dass detailliertere Grafik **ohne Code-Änderung** einge
 
 | Heute | Später | Wie |
 |---|---|---|
-| Bäume/Büsche aus Palette-Formen (Tanne, Birke, Gras, Farn, kleiner Stein sind seit E-044 texturiert) | Modelle aus Blender oder Asset-Paketen | `.glb`/Szene in `scatter_layers.scenes` eintragen – `MeshBaker` übernimmt eigene Materialien |
+| Vegetation (seit E-045 alles texturierte Blender-Modelle) | Modelle aus Blender oder Asset-Paketen | `.glb`/Szene in `scatter_layers.scenes` eintragen – `MeshBaker` übernimmt eigene Materialien |
 | ~~Boden mit Vertex-Farben~~ | **erledigt (E-038):** texturierter Boden mit 8 Schichten | andere Texturen: siehe «Bodentexturen austauschen» |
 | Wasser als glatte Fläche | Wasser-Shader mit Wellen, Spiegelung | `water_material` austauschen |
 | Häuser aus Bausatz-Teilen | Detailmodelle | Teil gleichen Namens und Pivots ersetzen (Produktionsstandards Abschnitt 3) |

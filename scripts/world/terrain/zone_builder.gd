@@ -341,10 +341,19 @@ static func _scatter(sampler: TerrainSampler, rect: Rect2, vegetation_density: f
 				if not _may_grow(sampler, layer, x, z):
 					continue
 				var height: float = _grid_height(grid, x, z)
-				if sampler.is_under_lake(x, z, height, 0.3):
+				if not layer.grows_in_snow and height > data.snow_height:
+					continue
+				if layer.grows_in_lake():
+					var level: float = sampler.lake_level_at(x, z)
+					var depth: float = level - height
+					if depth < layer.lake_depth.x or depth > layer.lake_depth.y:
+						continue
+				elif sampler.is_under_lake(x, z, height, 0.3):
 					continue
 				if _grid_slope(grid, x, z) > layer.max_slope:
 					continue
+				if layer.floats:
+					height = sampler.lake_level_at(x, z)
 				var chunk: Vector2i = Vector2i(int((x - rect.position.x) / CHUNK_SIZE), int((z - rect.position.y) / CHUNK_SIZE))
 				var key: String = "%d:%d:%d:%d" % [layer_index, scene_index, chunk.x, chunk.y]
 				if not instances.has(key):

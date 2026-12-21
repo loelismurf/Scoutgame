@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/vegetation/sapling.glb" id="model"]
+
+[node name="Sapling" type="Node3D"]
+editor_description = "Setzling 1 m mit Pfahl und Schnur. Modell: tools/blender/vegetation/make_sapling.py"
+
+[node name="Model" parent="." instance=ExtResource("model")]

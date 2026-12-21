@@ -92,8 +92,8 @@ def _render(objects: list[bpy.types.Object], name: str, width: float, height: fl
 
 def _show_unlit(material: bpy.types.Material) -> None:
     """Zeigt im Blender-Material die Textur × Vertex-Farbe ohne Licht (Licht kommt im Spiel dazu)."""
-    is_leaf = material.name == "foliage"
-    image_name = "foliage_atlas.png" if is_leaf else f"{material.name}_albedo.png"
+    is_leaf = material.name in ("foliage", "plants")
+    image_name = f"{material.name}_atlas.png" if is_leaf else f"{material.name}_albedo.png"
     material.use_nodes = True
     tree = material.node_tree
     tree.nodes.clear()

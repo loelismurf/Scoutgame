@@ -1,42 +1,8 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="palette_mesh"]
-
-[sub_resource type="SphereMesh" id="SphereMesh_0"]
-radius = 0.7
-height = 1.6
-radial_segments = 6
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_1"]
-radius = 0.55
-height = 1.2
-radial_segments = 6
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_2"]
-radius = 0.5
-height = 1.1
-radial_segments = 6
-rings = 3
+[ext_resource type="PackedScene" path="res://assets/models/vegetation/bush_hazel.glb" id="model"]
 
 [node name="BushHazel" type="Node3D"]
-editor_description = "Haselbusch, locker und hell."
+editor_description = "Haselstrauch 3 m. Man läuft hindurch. Modell: tools/blender/vegetation/make_card_plants.py"
 
-[node name="Main" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
-mesh = SubResource("SphereMesh_0")
-script = ExtResource("palette_mesh")
-swatch = &"laub_fruehling"
-
-[node name="Left" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0.6, 0.2)
-mesh = SubResource("SphereMesh_1")
-script = ExtResource("palette_mesh")
-swatch = &"laub_fruehling"
-
-[node name="Right" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.55, -0.35)
-mesh = SubResource("SphereMesh_2")
-script = ExtResource("palette_mesh")
-swatch = &"laub_sommer"
+[node name="Model" parent="." instance=ExtResource("model")]

@@ -71,6 +71,9 @@
 [ext_resource type="PackedScene" path="res://scenes/world/landmarks/marktstand.tscn" id="lm_marktstand"]
 [ext_resource type="Script" path="res://scripts/story/endless/story_sites.gd" id="90_story_sites"]
 
+[ext_resource type="PackedScene" path="res://scenes/world/nature/tree_beech_old.tscn" id="nt_beech_old"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/log_fallen.tscn" id="nt_log"]
+
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
 sky_top_color = Color(0.3, 0.5, 0.82, 1)
 sky_horizon_color = Color(0.86, 0.82, 0.74, 1)
@@ -468,6 +471,34 @@ location_id = "aussichtspunkt"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="LookoutLocation"]
 shape = SubResource("BoxShape3D_lookout_area")
+
+[node name="Nature" type="Node3D" parent="."]
+editor_description = "Einzelne grosse Naturobjekte, von Hand gesetzt (sie halten den Wald um sich frei)."
+
+[node name="AlteBuche" parent="Nature" instance=ExtResource("nt_beech_old") groups=["snap_to_ground"]]
+position = Vector3(-122, 0, -60)
+rotation_degrees = Vector3(0, 172, 0)
+metadata/keep_clear_radius = 8.0
+
+[node name="Baumstamm1" parent="Nature" instance=ExtResource("nt_log") groups=["snap_to_ground"]]
+position = Vector3(-66, 0, -46)
+rotation_degrees = Vector3(0, 25, 0)
+metadata/keep_clear_radius = 5.5
+
+[node name="Baumstamm2" parent="Nature" instance=ExtResource("nt_log") groups=["snap_to_ground"]]
+position = Vector3(-222, 0, -44)
+rotation_degrees = Vector3(0, -50, 0)
+metadata/keep_clear_radius = 5.5
+
+[node name="Baumstamm3" parent="Nature" instance=ExtResource("nt_log") groups=["snap_to_ground"]]
+position = Vector3(-8, 0, -152)
+rotation_degrees = Vector3(0, 15, 0)
+metadata/keep_clear_radius = 5.5
+
+[node name="Baumstamm4" parent="Nature" instance=ExtResource("nt_log") groups=["snap_to_ground"]]
+position = Vector3(-172, 0, -72)
+rotation_degrees = Vector3(0, 100, 0)
+metadata/keep_clear_radius = 5.5
 
 [node name="GatherPoints" type="Node3D" parent="."]
 

@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/vegetation/tree_larch.glb" id="model"]
+
+[node name="TreeLarch" type="Node3D"]
+editor_description = "Lärche 18 m (Bergwald). Modell: tools/blender/vegetation/make_tree_larch.py"
+
+[node name="Model" parent="." instance=ExtResource("model")]

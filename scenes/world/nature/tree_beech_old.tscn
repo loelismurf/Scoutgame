@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/vegetation/tree_beech_old.glb" id="model"]
+
+[node name="TreeBeechOld" type="Node3D"]
+editor_description = "Uralte Buche 20 m mit Kerbe im Stamm (Quest-Hinweis). Die Kerbe schaut nach −Z. Modell: tools/blender/vegetation/make_tree_beech_old.py"
+
+[node name="Model" parent="." instance=ExtResource("model")]

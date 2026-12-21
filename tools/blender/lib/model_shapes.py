@@ -11,6 +11,7 @@ import math
 import random
 from collections.abc import Callable
 
+import atlas_cells
 import bmesh
 import bpy
 from mathutils import Matrix, Vector
@@ -18,13 +19,6 @@ from mathutils import Matrix, Vector
 ## Die Brettertextur zeigt 6 Bretter nebeneinander; eine Wiederholung ist so viele Meter hoch.
 PLANK_STRIPS: int = 6
 PLANK_TILE: float = 1.5
-## Felder des Laub-Atlas: (u0, v0, u1, v1), v zählt von unten (Blender).
-FOLIAGE_CELLS: dict[str, tuple[float, float, float, float]] = {
-    "fir": (0.0, 0.5, 0.5, 1.0),
-    "birch": (0.5, 0.5, 1.0, 1.0),
-    "fern": (0.0, 0.0, 0.5, 0.5),
-    "grass": (0.5, 0.0, 1.0, 0.5),
-}
 WHITE: tuple[float, float, float] = (1.0, 1.0, 1.0)
 
 Color = tuple[float, float, float]
@@ -236,14 +230,15 @@ def stone(part: Part, size: tuple[float, float, float], frame: Matrix, rng: rand
 
 def leaf_card(part: Part, cell: str, path: list[Vector], across: Vector, width: float, normal_at,
               sway: tuple[float, float], shade: tuple[float, float], fold: float = 0.0,
-              from_top: bool = False, material: str = "foliage") -> None:
-    """Streifen mit einem Zweig aus dem Atlas, entlang «path» gebogen.
+              from_top: bool = False, crossed: bool = False) -> None:
+    """Streifen mit einem Zweig aus einem Atlas (Feldname aus atlas_cells.py), entlang «path» gebogen.
 
     across: Richtung der Breite. normal_at(punkt): Normale für die Beleuchtung (meist aus der Krone heraus).
     sway/shade: Wind-Ausschlag und Helligkeit am Anfang und am Ende. fold: Mitte so viele Meter anheben (Dachform).
+    crossed: Karte eines Kreuzes (Busch, Blume); der Shader blendet sie aus, wenn man auf ihre Kante schaut.
     from_top: Der Zweig hängt – der Ansatz liegt in der Textur oben (Birke).
     """
-    u0, v0, u1, v1 = FOLIAGE_CELLS[cell]
+    material, (u0, v0, u1, v1) = atlas_cells.cell(cell)
     across = across.normalized()
     rows = len(path)
     grid, uvs, colors = [], [], []
@@ -255,7 +250,7 @@ def leaf_card(part: Part, cell: str, path: list[Vector], across: Vector, width: 
                  [center - across * width / 2, center + across * width / 2]
         grid.append(points)
         uvs.append([(u0 + (u1 - u0) * k / (len(points) - 1), v) for k in range(len(points))])
-        colors.append((sway[0] + (sway[1] - sway[0]) * t, shade[0] + (shade[1] - shade[0]) * t, 1.0))
+        colors.append((sway[0] + (sway[1] - sway[0]) * t, shade[0] + (shade[1] - shade[0]) * t, 0.0 if crossed else 1.0))
     for i in range(rows - 1):
         for k in range(len(grid[0]) - 1):
             corners = [grid[i][k], grid[i][k + 1], grid[i + 1][k + 1], grid[i + 1][k]]

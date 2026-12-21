@@ -88,6 +88,14 @@ func is_under_lake(x: float, z: float, height: float, margin: float = 0.0) -> bo
 	return false
 
 
+## Wasserspiegel des Sees an diesem Punkt; −INF, wenn hier kein See ist.
+func lake_level_at(x: float, z: float) -> float:
+	for hill: TerrainHill in data.hills:
+		if hill.has_water and Vector2(x, z).distance_to(hill.center) < hill.radius:
+			return hill.water_level
+	return -INF
+
+
 ## Unregelmässiger Rand von Wäldern und Wiesen: Wert zwischen −1 und 1.
 func edge_noise(x: float, z: float) -> float:
 	if data.noise == null:
