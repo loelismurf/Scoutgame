@@ -2,6 +2,7 @@
 
 Stand: Block D. Konzept: [Quest-System 6.6 und Beispiel «Waldhütte»](../konzept/05-quest-system.md),
 [Balancing](../konzept/06-balancing.md) (Belohnung nach eigenem Beitrag). Entscheidung: E-029.
+Überblick über alle Bauorte und das Zielbild (Eigenheim, Vereinsheim, Lager): [Bauen](bauen.md).
 
 ## Im Spiel
 
@@ -53,4 +54,4 @@ Ein neues Bauprojekt: Szene mit dem Skript `BuildProject` und einem Knoten pro E
 
 - Arbeitsschritte als kleine Minispiele (heute ein Klick pro Schritt).
 - Schlafplatz, Truhe und Schnellreise in der fertigen Hütte; Bauplan aus der Quest «Rüeggs Prüfung».
-- NPC-Grundbeitrag für Gemeinschaftsprojekte auf kleinen Servern; Vier-Augen-Prinzip beim Abreissen.
+- NPC-Grundbeitrag für Gemeinschaftsprojekte auf kleinen Servern.

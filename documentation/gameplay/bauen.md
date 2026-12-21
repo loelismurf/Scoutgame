@@ -1,0 +1,379 @@
+# Bauen: heute und Zielbild
+
+Stand: 2026-12-21. Entscheidung: [E-046](../architecture/entscheidungen.md).
+
+- **Teil 1** beschreibt, was im Spiel **ist**.
+- **Teil 2** beschreibt, was **werden soll**: Eigenheim, Vereinsheim und Lager, dazu Dörfer, die von
+  selbst entstehen. Davon ist noch nichts programmiert.
+- **Teil 3** nennt die Umsetzungsschritte und die offenen Fragen.
+
+---
+
+# Teil 1 – So funktioniert das Bauen heute
+
+## 1.1 Kurz gesagt
+
+Gebaut werden darf nur in **Bauzonen**. Davon gibt es sechs feste: zwei öffentliche für alle und vier, die je
+einer Abteilung gehören. Eine **persönliche Fläche** für einzelne Spieler gibt es nicht: Wer allein baut,
+teilt sich die zwei öffentlichen Zonen mit allen anderen.
+
+| Bauzone | Mitte (x/z) | Grösse | Wer darf bauen | Wem gehört der Bau |
+|---|---|---|---|---|
+| **Lagerwiese** (`BuildZone`) | 16 / 12 | 12 × 10 m | alle | dem Spieler |
+| **Bauparzellen am Waldrand** (`BuildZoneWaldrand`) | −86 / 46 | 22 × 14 m | alle | dem Spieler |
+| **Platz Fuchs** | −57 / 35 | 9,6 × 9,6 m | Abteilung, der der Platz gehört | der Abteilung |
+| **Platz Dachs** | −36 / 35 | 9,6 × 9,6 m | wie oben | der Abteilung |
+| **Platz Reh** | −57 / 57 | 9,6 × 9,6 m | wie oben | der Abteilung |
+| **Platz Luchs** | −36 / 57 | 9,6 × 9,6 m | wie oben | der Abteilung |
+
+In Lindwil, beim Pfadiheim Falkennest und in der freien Landschaft kann man nicht bauen.
+
+## 1.2 Was man bauen kann
+
+| Bau | Kosten | Grundfläche | Besonderes |
+|---|---|---|---|
+| Sitzbank | 6 Holz, 2 Bretter | 1,8 × 0,7 m | sofort fertig |
+| Feuerstelle | 10 Steine, 4 Holz | 1,6 × 1,6 m | sofort fertig |
+| Waldhütte | 60 Holz, 20 Bretter, 10 Seile, 6 Steine | 5,4 × 5,4 m | 4 Etappen, Baukunst Stufe 4, gemeinsam ([Gemeinsames Bauen](gemeinsames-bauen.md)) |
+
+Das Baumenü (B) zeigt überall alle drei, auch wenn man gerade nicht in einer Bauzone steht. Jeder Bau ist in
+jeder Bauzone erlaubt.
+
+## 1.3 Ablauf
+
+```
+B → Baumenü → Bauplan wählen
+  → Vorschau (BuildPlacer): Raster 0,25 m, Drehung in 15°-Schritten (R), grün oder rot
+  → Klick → Client.build → Server.request_build
+      → prüft der Reihe nach:
+          1. höchstens 10 m entfernt
+          2. ganze Grundfläche in EINER Bauzone, Platz frei      (BuildRules.check_placement)
+          3. nötige Fähigkeitsstufe
+          4. Abteilungsplatz: Mitglied mit Rollenrecht can_build
+          5. Material im Rucksack
+      → Material weg, Gebäude steht, wird gespeichert und an alle geschickt
+```
+
+**Abbauen (X):** Das ganze Material kommt in den Rucksack zurück.
+
+- Eigene Bauten: der Besitzer.
+- Abteilungsbauten: nur die Abteilungsleitung (`can_dismantle`).
+- Bauprojekte: nur, wenn niemand sonst mitgebaut hat.
+
+**Bauen auf dem Abteilungsplatz:** Alle Rollen ausser «Mitglied» dürfen etwas platzieren (`can_build` in
+`data/guilds/roles/`). Mitglieder helfen an Baustellen mit.
+
+## 1.4 Das Lager und das Bauen
+
+Zelte, Fahne und Kochstelle des Lagers (`CampSite`) sind **feste Kulisse**, die beim Lagerstart erscheint und
+am Schluss verschwindet. Jeder sieht nur sein eigenes Lager. Die Abbau-Aufgabe (`camp_abbau`) besteht aus zwei
+Klicks und einem Gespräch.
+
+Wirklich gebaut wird nur in der Aktivität «Lagerbau»: eine Sitzbank in einer Bauzone. Diese Bank ist ein
+normales, dauerhaftes Gebäude. Sie **bleibt nach dem Lager stehen**.
+
+## 1.5 Technik
+
+| Teil | Datei |
+|---|---|
+| Bauplan (Daten) | `scripts/data_types/building_data.gd`, `data/buildings/*.tres` |
+| Bauzone (Quader, `size`, `plot_id`) | `scripts/building/build_zone.gd` |
+| Regeln für Vorschau und Server | `scripts/building/build_rules.gd` |
+| Vorschau | `scripts/building/build_placer.gd` |
+| Baumenü | `scripts/ui/build_menu_panel.gd` |
+| Bauen und Abbauen (Server) | `scripts/multiplayer/server.gd` → `request_build`, `request_dismantle` |
+| Rechte | `scripts/save/permissions.gd` |
+| Baustellen mit Etappen | `scripts/building/project_service.gd`, `build_project.gd` |
+| Abteilungsplatz | `scripts/guilds/guild_plot.gd`, `scenes/guilds/guild_plot.tscn` |
+| Zonen in der Welt | `scenes/world/tannental.tscn` |
+
+Gespeichert wird pro Gebäude in `world.json`: `object_id`, `building_id`, `owner`, `access`, `position`,
+`rotation_y`, `project`. Ein Gebäude merkt sich also den Besitzer, aber **nicht, zu welchem Zweck es gebaut
+wurde** und bei Abteilungsbauten auch nicht, wer es aufgestellt hat.
+
+Veränderbare Werte: Kosten, Grundfläche und Stufe in `data/buildings/`, `max_build_distance` und
+`dismantle_refund_ratio` in `data/balancing/rules.tres`. Lage und Grösse der Zonen stehen in der Welt-Szene.
+
+## 1.6 Grenzen und Lücken
+
+1. **Keine persönliche Fläche.** Das [Konzept](../konzept/03-spielsysteme.md) sieht eine persönliche Parzelle
+   vor, sie fehlt.
+2. **Keine Obergrenze pro Spieler.** Eine einzelne Person kann die öffentlichen Zonen vollstellen. Andere können
+   ihre Bauten nicht entfernen. Die Quests «Eine Bank fürs Falkennest» und «Eine Feuerstelle fürs Heim» brauchen aber
+   freien Platz.
+3. **Lagerbauten bleiben stehen** (siehe 1.4).
+4. **Abteilungsplätze sind klein:** Eine Waldhütte füllt rund ein Drittel. Und es gibt nur vier Plätze.
+5. **Material von Abteilungsbauten** landet beim Abbauen im Rucksack der Abteilungsleitung, nicht im
+   Materiallager.
+6. **Freigabe «alle» erlaubt auch das Abbauen:** `Permissions.can_modify` lässt bei `access = all` jeden
+   abbauen. Gemeint ist die Freigabe laut Kommentar in derselben Datei nur fürs Mithelfen. Möglich ist das
+   heute bei einer Baustelle, an der sonst noch niemand etwas beigetragen hat.
+7. **Unebener Boden:** Das Gefälle prüft nur die Vorschau beim Client. Der Server prüft bloss, ob die
+   Grundfläche frei ist. In den flachen Bauzonen fällt das nicht auf, im Dorf schon.
+
+---
+
+# Teil 2 – Zielbild: drei Orte zum Bauen
+
+## 2.1 Überblick
+
+| | **Eigenheim** | **Vereinsheim** | **Lager / Camp** |
+|---|---|---|---|
+| Wem gehört es | einem Spieler | der Abteilung (Verein) | dem Lager |
+| Wo | frei wählbare Stelle in einem Dorf | frei wählbare Stelle in einem Dorf | Lagerfeld auf der Lagerwiese |
+| Wie viele | eines pro Spieler | eines pro Abteilung | eines pro laufendes Lager |
+| Grundstück | 16 × 16 m | 28 × 28 m | Lagerfeld |
+| Ausbau | 3 Stufen: Zelt, kleines Haus, grosses Haus | dieselben 3 Stufen, grösser | Zelte, Küche, Lagertor, Fahnenmast … |
+| Wer baut | der Besitzer, Helfende nach Freigabe | **alle Mitglieder dürfen alles** | die Teilnehmenden |
+| Wie lange | dauerhaft | dauerhaft | **nur bis zum Lagerabschluss, dann Abbau** |
+
+Für alle drei gelten dieselben Grundsätze:
+
+- Der Server entscheidet, die Vorschau zeigt dieselbe Prüfung.
+- Abbauen gibt 100 % des Materials zurück, nichts verfällt bei Abwesenheit.
+- Keine Miete, kein Kauf mit echtem Geld. Bauten geben keine Spielvorteile gegenüber anderen.
+- Zwischen den Dörfern bleibt Natur.
+
+## 2.2 Dörfer, die von selbst entstehen
+
+Lindwil ist das erste Dorf. Wird es voll, **gründet der Server automatisch ein neues Dorf** in der offenen Welt.
+
+**Ablauf**
+
+1. Jedes Dorf hat eine **maximale Grösse**. Ist sie erreicht, kann dort kein Haus oder Vereinsheim mehr gebaut werden.
+2. Der Server sorgt dafür, dass immer mindestens ein Dorf freie Plätze für Häuser und für Vereinsheime hat. Fehlt
+   eines, sucht er die beste freie Stelle: flach genug, nicht im Wasser, genug Abstand zu anderen Dörfern und
+   möglichst nah an einem bestehenden Weg.
+3. Das neue Dorf startet klein: Dorfplatz mit Brunnen, Wegweiser, ein Name aus einer Liste und ein Weg zum
+   bestehenden Wegnetz. Es wächst mit den Häusern der Spieler und erscheint auf der Karte.
+4. Ein gegründetes Dorf bleibt für immer. Es wird gespeichert und nicht neu berechnet.
+
+**Startwerte**
+
+| Wert | Lindwil | neue Dörfer |
+|---|---|---|
+| Häuser | 20 | 12 |
+| Vereinsheime | 2 | 2 |
+| Radius | 90 m | 75 m |
+| Abstand zwischen zwei Dorfmitten | – | mindestens 260 m |
+
+**Wie viel Platz gibt es?** Gemessen am 2026-12-21 mit den echten Geländedaten. Gesperrt waren Wege, Wasser,
+bestehende ebene Flächen und alle Spielobjekte, der Boden darf höchstens 2 m Höhenunterschied haben:
+
+- In **Lindwil** haben 26 Häuser Platz, oder 20 Häuser und 2 Vereinsheime.
+- In der heutigen Welt (1 × 1 km) finden mit 260 m Abstand **8 weitere Dörfer** Platz. Ohne Rücksicht auf Natur
+  dazwischen wären es 18.
+- Zusammen ergibt das rund **116 Häuser und 18 Vereinsheime**. Für eine Welt mit 8–12 Spielern gleichzeitig reicht
+  das lange.
+
+Die Laufwege der Figuren und die Hauseingänge in Lindwil sind darin noch nicht abgezogen, es werden also etwas
+weniger. Ist auch das letzte Dorf voll, muss die Welt grösser werden (`size` in `data/world/tannental.tres`). Das ist
+ein eigener Ausbauschritt.
+
+## 2.3 Ein Grundstück bekommen
+
+Gilt gleich für Eigenheim und Vereinsheim.
+
+1. **Stelle wählen.** Irgendwo im Dorf, wo die Fläche Platz hat, ohne vorgegebene Parzellen. Die Vorschau zeigt immer
+   das **ganze grosse Grundstück**, auch wenn zuerst nur ein Zelt darauf kommt. So kommt sich später nie etwas in
+   die Quere. Rot gibt es mit Grund («zu nah am Weg», «zu steil», «Dorf ist voll»).
+2. **Abstecken.** Vier Pfosten und eine Schnur markieren die Fläche. Der Boden wird eingeebnet.
+3. **Weg.** Vom Gartentor entsteht automatisch ein Weg zum nächsten Dorfweg. Er weicht Grundstücken, Wasser und
+   steilen Stellen aus. Findet sich kein Weg, ist die Stelle rot.
+4. **Roden.** Bäume auf dem Grundstück müssen gefällt werden, Büsche und Steine weggeräumt. Das geht wie
+   überall ([Ressourcen abbauen](ressourcen-abbauen.md)), ein Baum gibt 4 Holz. Was auf dem neuen Weg steht, verschwindet
+   von selbst.
+5. **Bauen.** Ist alles frei, kommt Stufe 1.
+
+Bäume fällen darf man **überall** ([E-047](../architecture/entscheidungen.md)). Im Wald wachsen sie nach, auf einem
+Grundstück nicht.
+
+**Gesperrt** sind Wege, Dorfplatz, Hauseingänge, Bahnhof, Quest-Orte, Arbeitsstellen und die Laufwege der Figuren.
+Die Figuren folgen festen Strecken ([E-043](../architecture/entscheidungen.md)) und würden sonst durch Häuser gehen.
+
+**Umziehen** ist jederzeit möglich, auch in ein anderes Dorf. Stufe, Ausbau und Dekoration kommen mit. Das alte
+Grundstück wird frei.
+
+## 2.4 Die drei Stufen
+
+| Stufe | Grösse | Eigenheim | Vereinsheim |
+|---|---|---|---|
+| **1** | klein | Zelt | Gruppenzelt |
+| **2** | mittel | kleines Haus | kleines Heim |
+| **3** | gross (Maximum) | grosses Haus mit mehreren Etagen | grosses Heim mit mehreren Etagen |
+
+- Stufe 2 besteht aus dem Rohbau (vier Etappen wie bei der Waldhütte) und **drei Ausbauten**: Veranda, Kamin,
+  Gartenzaun mit Tor.
+- **Stufe 3 gibt es erst, wenn Stufe 2 voll ausgebaut ist.**
+- Beim Wechsel vom Zelt zum Haus kommt das Material des Zelts zurück. Haus 2 wird zu Haus 3 **erweitert**, nichts
+  wird abgerissen.
+- Dekorieren geht ab Stufe 1: Garten, ab Stufe 2 auch Farben von Fassade, Tür und Dach.
+
+## 2.5 Kosten aus dem Balancing
+
+**Grundlage** ist die Tabelle «Baukosten und Aufwand» im [Konzept 8.5](../konzept/07-belohnung-fortschritt-ressourcen.md).
+Aus Waldhütte (96 Teile, 45–60 Min.), Baumhaus (150 Teile, 75–90 Min.) und Aussichtsturm (230 Teile, 2–2,5 Std.)
+ergibt sich ein einfaches Mass: **rund 100 Teile Material pro Stunde**, Sammeln und Bauen eingerechnet. Dazu gilt
+die Regel, dass kein persönlicher Bau mehr als 2,5 Stunden dauert.
+
+**Eigenheim** (solo)
+
+| Bau | Holz | Bretter | Seil | Stein | Stoff | Nägel | Teile | Aufwand |
+|---|---|---|---|---|---|---|---|---|
+| **Stufe 1:** Zelt | 6 | – | 4 | – | 4 | – | 14 | ca. 8 Min. |
+| **Stufe 2:** kleines Haus | 60 | 20 | 10 | 6 | – | 12 | 108 | ca. 65 Min. |
+| Ausbau Veranda | 20 | 10 | – | – | – | 6 | 36 | ca. 22 Min. |
+| Ausbau Kamin | 4 | – | – | 20 | – | – | 24 | ca. 15 Min. |
+| Ausbau Gartenzaun | 24 | – | 4 | – | – | – | 28 | ca. 17 Min. |
+| **Stufe 3:** grosses Haus | 110 | 60 | 20 | 30 | – | 30 | 250 | ca. 2,5 Std. |
+
+Vom Zelt bis zum grossen Haus sind es rund **4,5 Stunden** Bauzeit.
+
+**Vereinsheim** (rund das 2,6-Fache, weil mehrere mithelfen)
+
+| Bau | Holz | Bretter | Seil | Stein | Stoff | Nägel | Teile | Aufwand gesamt | zu fünft |
+|---|---|---|---|---|---|---|---|---|---|
+| **Stufe 1:** Gruppenzelt | 20 | – | 12 | – | 12 | – | 44 | ca. 25 Min. | 5 Min. |
+| **Stufe 2:** kleines Heim | 150 | 50 | 25 | 20 | – | 40 | 285 | ca. 2,9 Std. | 35 Min. |
+| Drei Ausbauten zusammen | 96 | 20 | 8 | 40 | – | 12 | 176 | ca. 1,8 Std. | 21 Min. |
+| **Stufe 3:** grosses Heim | 300 | 150 | 50 | 80 | – | 80 | 660 | ca. 6,6 Std. | 80 Min. |
+
+Zusammen rund 1'165 Teile, etwa so viel wie die Hängebrücke im Konzept (1'200). Auch allein zu schaffen, dann rund
+12 Stunden.
+
+**Ab wann?**
+
+| Stufe | Eigenheim | Vereinsheim |
+|---|---|---|
+| 1 | nach **Kapitel 1** | Abteilung gegründet (ab Kapitel 2) |
+| 2 | Baukunst 4, wie die Waldhütte | keine Fähigkeit nötig |
+| 3 | Stufe 2 voll ausgebaut | Stufe 2 voll ausgebaut |
+
+**Geht das nach Kapitel 1 auf?** Ja: 20 Batzen Startgeld und 25 aus den Hauptaufgaben ergeben 45. Stoff für das Zelt
+kostet 24. Holz schlägt man selbst, das Seil knüpft man aus Brennnesseln.
+
+**Holz ist kein Engpass mehr:** Seit E-047 kann man Bäume fällen, gerechnet rund 10 Holz pro Minute von Hand und 17 mit
+Beil. Die Tabellen oben rechnen noch mit den 6 pro Minute aus dem Konzept. Vor dem Eigenheim werden die Mengen deshalb
+mit gemessenen Werten aus dem Spieltest neu festgelegt.
+
+## 2.6 Wer darf was
+
+**Eigenheim:** Nur der Besitzer platziert, baut aus und baut ab. Mithelfen dürfen andere nach Freigabe (nur ich,
+meine Abteilung, alle). Auf fremden Grundstücken kann niemand etwas aufstellen. Am Zaun steht der Spielname, kein
+Freitext.
+
+**Vereinsheim:** **Alle Mitglieder dürfen alles**, unabhängig von der Rolle: Stelle wählen, ausbauen, dekorieren,
+abbauen und umziehen. Damit entfällt beim Bauen das Vier-Augen-Prinzip aus dem Konzept.
+
+Damit ein einzelnes neues Mitglied trotzdem nicht die Arbeit aller zerstören kann, ohne jemandem Rechte zu nehmen:
+
+- Das Heim selbst lässt sich nicht abreissen, nur **umziehen**. Stufe und Ausbauten bleiben immer erhalten.
+- Material aus dem Abbau von Dekoration geht ins **Materiallager** der Abteilung, nicht in den eigenen Rucksack.
+- Jedes Aufstellen, Abbauen und Umziehen steht im Protokoll der Abteilung.
+
+Wer solo spielt, kann ab Kapitel 2 allein eine Abteilung gründen und kommt so auch zu einem Vereinsheim. Das
+öffentliche Pfadiheim **Falkennest** bleibt Treffpunkt der Geschichte und ist keine Baufläche.
+
+## 2.7 Lager / Camp
+
+**Im Spiel**
+
+1. Mit dem Lagerstart bekommt das Lager ein eigenes **Lagerfeld** auf der Lagerwiese.
+2. Während des Lagers bauen die Teilnehmenden dort Lagerbauten auf: Zelte, Kochstelle, Lagertor, Fahnenmast,
+   Bänke. Andere Spieler sehen sie, können sie aber nicht ändern.
+3. Nach dem letzten Programmpunkt beginnt der **Abbau**. Die Aufgabe zählt mit: «Lagerbauten abbauen: 3 von 7».
+4. **Das Lager lässt sich erst abschliessen, wenn nichts mehr steht.** Das Material kommt zurück. Danach ist das
+   Feld wieder frei.
+
+**Regeln**
+
+- Auf dem Lagerfeld kann man nur bauen, solange das Lager läuft. In der Abbauphase geht nur noch Abbauen.
+- Abbauen dürfen alle Teilnehmenden, egal wer etwas aufgestellt hat.
+- Ein Lager darf pausieren (kein Verfall bei Abwesenheit). Damit ein pausiertes Lager kein Feld besetzt, wird
+  es **eingepackt**, sobald niemand vom Lager online ist, und beim nächsten Einloggen gleich wieder aufgestellt,
+  auch auf einem anderen freien Feld. Positionen werden deshalb relativ zum Feld gespeichert.
+- Ist der Rucksack beim Abbauen voll, darf das den Abschluss nicht blockieren. Der Rest geht ins Materiallager
+  oder wartet auf den Spieler.
+
+Heute ist ein Lager immer das Lager **eines** Spielers mit NPC-Teilnehmenden. Die Regeln oben gelten ab dem
+ersten Tag für mehrere Teilnehmende, auch wenn gemeinsame Lager erst später kommen.
+
+## 2.8 Was mit den heutigen Bauzonen passiert
+
+| Heute | Vorschlag |
+|---|---|
+| Bauzone Lagerwiese | Bleibt als kleiner **Übungsplatz** für die Quests, mit Obergrenze pro Spieler. Die Lagerfelder kommen daneben |
+| Bauparzellen am Waldrand | Bleiben für die gemeinsame Waldhütte, mit Obergrenze pro Spieler |
+| Vier Abteilungsplätze | Bestehende bleiben. Neue Abteilungen bauen ihr Vereinsheim im Dorf, damit fällt die Grenze von vier Abteilungen weg |
+| Schon gebaute Objekte | Bleiben stehen, kein Spielstand geht verloren |
+
+---
+
+# Teil 3 – Umsetzung
+
+## 3.1 Technischer Ansatz
+
+Das bestehende System wird **erweitert, nicht ersetzt**. Vorschau, Server-Anfrage, Speichern und Etappen bleiben.
+
+| Baustein | Änderung |
+|---|---|
+| `BuildZone` | Neues Feld `kind`: `practice`, `home`, `guild`, `camp` |
+| `BuildingData` | Neues Feld `allowed_in`: wo der Bau erlaubt ist. Das Baumenü zeigt nur, was am aktuellen Ort geht |
+| `BuildRules` | Prüfung für Grundstücke: Dorf voll, Wege, Wasser, Sperrflächen, Höhenunterschied, Nachbarn. Gilt für Vorschau **und** Server |
+| `Permissions` | Neue Prüfung `can_place` an derselben zentralen Stelle. Freigabe «alle» gilt nur noch fürs Mithelfen (Lücke 6) |
+| Rollen in `data/guilds/roles/` | `can_build` und `can_dismantle` für alle Rollen an |
+| **Dörfer** (neu, Server) | Liste der Dörfer und Grundstücke, gründet neue Dörfer, vergibt Plätze. Gespeichert in `world.json` |
+| **Weltänderungen** (neu) | Ebene Grundstücke und Wege als Zusatz zu `WorldData` (gefällte Bäume gibt es seit E-047 im `HarvestField`). Der Server schickt sie allen, betroffene Zonen werden neu aufgebaut |
+| `CampService` | Lagerfeld zuteilen, Lagerbauten zählen, Abschluss erst bei null, Einpacken und Aufstellen |
+| `data/balancing/building.tres` (neu) | Dorfgrössen, Abstände, Grundstücksgrössen, erlaubter Höhenunterschied, Obergrenzen |
+
+**Warum das gut passt:** Das Gelände wird schon heute aus Daten berechnet, auf Server und Clients gleich. Ebene Flächen
+und Wege gibt es als Bausteine (`TerrainPad`, `TerrainPath`), und neben Wegen wachsen von selbst keine Bäume. Jeder
+Baum hat eine feste Kennung, gefällte Bäume werden bereits gespeichert und übertragen. Unter Gebäuden wächst nichts nach.
+
+**Was neu und schwierig ist:** Heute steht das Gelände beim Start fest. Neu ändert es sich im laufenden Spiel. Dazu
+braucht es rechteckige ebene Flächen (heute nur runde) und das Neuladen einzelner Zonen ohne Ruckeln, während Spieler
+darauf stehen. Das ist das grösste technische Risiko und wird zuerst mit einem einzigen Grundstück ausprobiert.
+
+## 3.2 Schritte
+
+Jeder Schritt ist für sich spielbar und getestet.
+
+1. **Grundlage:** `kind`, `allowed_in`, `can_place`, Obergrenzen, Baumenü nach Ort. Schliesst die Lücken 2, 5 und 6.
+2. **Lager:** Lagerfelder, erste Lagerbauten, Abbau als Pflicht. Schliesst Lücke 3.
+3. **Grundstück in Lindwil:** Stelle wählen, einebnen, roden, Weg, Zelt. Hier zeigt sich das technische Risiko.
+4. **Eigenheim Stufe 2 und 3:** Etappen, Ausbauten, Umziehen, Dekoration. Dazu die Kosten neu festlegen (siehe 2.5).
+5. **Vereinsheim:** dieselbe Mechanik mit grösserem Grundstück und den Rechten aus 2.6.
+6. **Neue Dörfer:** automatisch gründen, benennen, ans Wegnetz anschliessen, auf der Karte zeigen.
+
+Neue Dörfer kommen zuletzt, weil Lindwil für die ersten 20 Häuser und 2 Vereinsheime reicht.
+
+## 3.3 Tests, die es braucht
+
+- Zweites Eigenheim wird abgelehnt, Umziehen behält Stufe, Ausbau und Dekoration.
+- Volles Dorf lehnt ab, und es gibt immer ein Dorf mit freiem Platz.
+- Ein neues Dorf liegt nie im Wasser, auf einem Quest-Ort oder zu nah an einem anderen Dorf und ist am Wegnetz
+  angeschlossen.
+- Dörfer, Grundstücke, Wege und gefällte Bäume sind nach dem Neustart und bei allen Mitspielern gleich.
+- Grundstück auf Weg, Dorfplatz oder Laufweg wird vom **Server** abgelehnt, auch bei einem manipulierten Client.
+- Auf einem Grundstück wächst kein gefällter Baum nach.
+- Stufe 3 geht erst, wenn alle drei Ausbauten fertig sind.
+- Fremde können auf einem Grundstück weder bauen noch abbauen, auch bei Freigabe «alle».
+- Jedes Mitglied darf am Vereinsheim bauen und abbauen, das Heim selbst bleibt erhalten.
+- Lagerabschluss mit stehenden Bauten geht nicht, danach ist das Lagerfeld leer und das Material zurück.
+- Pausiertes Lager wird eingepackt und auf einem anderen Feld gleich aufgestellt.
+- Spielstand von heute lädt ohne Verlust.
+
+## 3.4 Entschieden und offen
+
+**Entschieden am 2026-12-21:** Dörfer entstehen automatisch und haben eine maximale Grösse. Freie Wahl der Stelle, das
+Grundstück ist immer so gross wie die grösste Stufe. Drei Stufen ab Zelt, für Eigenheim und Vereinsheim gleich. Alle
+Vereinsmitglieder dürfen alles. Kosten aus dem Balancing.
+
+**Noch offen**
+
+| Frage | Empfehlung |
+|---|---|
+| Kann man Haus und Heim betreten? | Zuerst nur von aussen, auch bei mehreren Etagen. Innenräume später als eigener Schritt |
+| Was, wenn alle Dörfer voll sind? | Welt vergrössern, wenn es so weit ist. Häuser von lange Abwesenden wegräumen widerspräche der Regel «Gebäude verfallen nie» |
+| Lager neben dem Vereinsheim statt auf der Lagerwiese? | Später. Das Konzept sieht es fürs Wochenendlager vor |
