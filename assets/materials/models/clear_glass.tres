@@ -4,6 +4,7 @@
 resource_name = "clear_glass"
 transparency = 1
 vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
 albedo_color = Color(1, 1, 1, 0.3)
 metallic_specular = 0.8
 roughness = 0.08

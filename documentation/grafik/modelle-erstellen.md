@@ -46,7 +46,7 @@ Prüfung: GUT-Tests (Budgets, Pivot, Material) und Schaukasten tests/art/model_s
 | `tools/textures/build_character_texture.py` | Macht aus dem Konzeptblatt einer Figur ihre Textur (vorn und hinten) |
 | `assets/materials/models/<name>.tres` | Godot-Materialien der Modelle; der Name steht im Modellskript |
 | `tools/blender/build_models.py` | Startet Blender ohne Fenster für jedes Modellskript (läuft mit dem normalen Python) |
-| `tools/import/model_post_import.gd` | Godot-Nachbearbeitung beim Import: setzt die Materialien, die Sichtweiten der Fernbilder und färbbare Teile (Halstuch) ein |
+| `tools/import/model_import.gd` | Godot-Nachbearbeitung beim Import: setzt die Materialien, die Sichtweiten der Fernbilder und färbbare Teile (Halstuch) ein und rechnet die gemalten Farben nach sRGB um |
 | `tools/blender/reference/make_ref_figure_170.py` | Referenzfigur 1,70 m – Vorlage für neue Skripte und Test der ganzen Kette |
 | `tests/unit/test_blender_models.gd` | Prüft Massstab, Pivot, Achsen, Kollision und Material |
 | `tests/unit/test_art_standards.gd` | Prüft Dreiecke und Dateinamen aller Modelle (auch in Unterordnern) |
@@ -507,5 +507,7 @@ Schritt wiederholbar. Herkunft und Lizenz kommen in `THIRD_PARTY_LICENSES.md`.
 | Modell fehlt im Schaukasten oder in den Tests | Godot hat die neue `.glb` noch nicht importiert: `build_models.py … --import` oder Editor öffnen |
 | Modell steht verkehrt herum | Vorderseite in Blender nach +Y bauen (Abschnitt 6) |
 | `build_models.py` findet Blender nicht | Pfad in Abschnitt 2 prüfen oder `SCOUTGAME_BLENDER` setzen |
+| Gemalte Teile sind viel zu dunkel, auf schwachen Computern fast schwarz | Im Material fehlt `vertex_color_is_srgb = true`, oder das Modell wurde seither nicht neu importiert ([Licht](licht.md), «Zwei Renderer») |
+| `model_import.gd` geändert, aber die Modelle bleiben gleich | Alle Modelle neu importieren: im Dock «Dateisystem» den Ordner `assets/models` wählen, dann Dock «Import» → «Neu importieren» |
 | Fehlermeldung «Farbfeld … gibt es nicht» | Name falsch geschrieben oder Feld fehlt in `data/art/palette.tres` – neue Farben dort nur hinten an eine Zeile anhängen |
 | Godot importiert `.blend`-Dateien | Darf nicht passieren: `assets/models/source/.gdignore` muss vorhanden sein |

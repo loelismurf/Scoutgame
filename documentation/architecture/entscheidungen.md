@@ -590,7 +590,7 @@ Vorlage für neue Einträge:
   Formen, Kollision über die Godot-Endungen `-colonly`/`-convcolonly`, Export nach
   `assets/models/<bereich>/<name>.glb` plus Quelle `assets/models/source/<name>.blend` (mit `.gdignore`). Das
   Material heisst `palette`; beim ersten Export entsteht die `.glb.import` mit dem Nachbearbeitungsskript
-  `tools/import/model_post_import.gd`, das es durch `assets/materials/palette.tres` ersetzt. Vorderseite in
+  `tools/import/model_import.gd`, das es durch `assets/materials/palette.tres` ersetzt. Vorderseite in
   Blender +Y (wird in Godot −Z). Bereiche englisch (`vegetation`, `kits`, `buildings`, `places`, `props`,
   `vehicles`, `items`, `characters`, `animals`, `gathering`, `reference`), Budgets nach E-034 pro Bereich in
   `data/art/polygon_budgets.tres`. Referenzfigur 1,70 m prüft die Kette im Test; Schaukasten
@@ -863,3 +863,18 @@ Vorlage für neue Einträge:
   Servers (in jeder Welt neu einstellen).
 - Folgen: Werden Kleider später gekauft, muss der Server zusätzlich prüfen, ob sie dem Spieler gehören. Das Dreiecks-Budget gilt für
   die angezogene Figur: 15'000 im Standard-Aussehen, 24'000 mit den aufwendigsten Teilen auf allen Plätzen zugleich.
+
+## E-056: Nässe, Farbstimmung und Umriss ohne Nachbearbeitungs-Effekte
+- Datum: 2026-12-24
+- Status: angenommen
+- Kontext: Auftrag 2 verlangt lebendiges Wasser, nassen Boden, Farbstimmung und einen Umriss um benutzbare Dinge. Alles muss auch
+  im Compatibility-Renderer für schwache Computer laufen.
+- Entscheidung:
+  - **Nässe** ist ein globaler Shader-Wert (`wetness`), den nur der `SkyController` setzt. Boden und Wasser lesen ihn.
+  - **Farbstimmung** läuft über Sättigung und Kontrast der Umgebung, nicht über eine Farbtabelle (LUT).
+  - **Umriss** ist eine umgestülpte Hülle als zweites Material (`material_overlay`), kein Bildfilter.
+  - **Gemalte Farben** der Modelle speichert der Import als sRGB. So zeigen beide Renderer dieselben Farben.
+- Alternativen: Umriss als Bildfilter (kostet auf dem ganzen Bild Leistung); Farbtabelle (in Zahlen kaum von Hand änderbar);
+  eigene Materialien für den Compatibility-Renderer (alles doppelt pflegen).
+- Folgen: Bäume und Steine der Landschaft (MultiMesh) sowie Blattpflanzen haben keinen Umriss. Eigene Shader mit festen Farbwerten
+  müssen den Renderer selbst unterscheiden. Nach diesem Schritt importiert Godot alle Modelle einmal neu.

@@ -34,6 +34,20 @@ extends Resource
 ## So lange (Spielstunden) dauern Morgen- und Abendrot rund um Auf- und Untergang.
 @export var twilight_hours: float = 0.0
 
+@export_group("Farbstimmung")
+## Sättigung und Kontrast des ganzen Bildes (1 = unverändert) am Tag, bei Morgen- und Abendrot und in der Nacht.
+@export_range(0.0, 2.0, 0.01) var day_saturation: float = 1.0
+@export_range(0.5, 1.5, 0.01) var day_contrast: float = 1.0
+@export_range(0.0, 2.0, 0.01) var dusk_saturation: float = 1.0
+@export_range(0.5, 1.5, 0.01) var dusk_contrast: float = 1.0
+@export_range(0.0, 2.0, 0.01) var night_saturation: float = 1.0
+@export_range(0.5, 1.5, 0.01) var night_contrast: float = 1.0
+## So viel Sättigung nimmt ein ganz bedeckter Himmel weg.
+@export_range(0.0, 1.0, 0.01) var overcast_fade: float = 0.0
+
 @export_group("Regen")
+## So lange dauert es, bis der Boden bei starkem Regen nass und danach wieder trocken ist.
+@export_range(1.0, 600.0, 1.0, "suffix:s") var soak_seconds: float = 60.0
+@export_range(1.0, 1200.0, 1.0, "suffix:s") var dry_seconds: float = 180.0
 ## Anzahl Regentropfen bei WeatherData.rain = 1.
 @export var rain_drops: int = 0

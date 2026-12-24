@@ -1,4 +1,5 @@
-# Tageszeit und Wetter sichtbar machen: Sonnenstand, Licht- und Himmelsfarben, Nebel, Regen, Blitze.
+# Tageszeit und Wetter sichtbar machen: Sonnenstand, Licht- und Himmelsfarben, Farbstimmung,
+# Nebel, Regen, Nässe, Blitze.
 # Liest Uhrzeit und Wetter aus der WorldClock und Werte aus data/balancing/sky.tres. Reine Darstellung –
 # ändert keinen Spielstand. Hängt als Node «Sky» in der Welt (scenes/world/tannental.tscn).
 class_name SkyController
@@ -34,6 +35,11 @@ var _rain: GPUParticles3D
 var _timer: float = 0.0
 var _flash: float = 0.0
 var _next_flash: float = 6.0
+# Sättigung und Kontrast nach dem Renderer-Ausgleich (RendererCompensation).
+var _base_saturation: float = 1.0
+var _base_contrast: float = 1.0
+# Nässe von Boden und Wasser: 0 = trocken, 1 = nass. Steigt bei Regen, sinkt danach langsam.
+var _wetness: float = 0.0
 
 
 func _ready() -> void:
@@ -47,13 +53,19 @@ func _ready() -> void:
 		_environment.sky = _environment.sky.duplicate()
 		_sky_material = _environment.sky.sky_material.duplicate() as ProceduralSkyMaterial
 		_environment.sky.sky_material = _sky_material
+	if _environment.adjustment_enabled:
+		_base_saturation = _environment.adjustment_saturation
+		_base_contrast = _environment.adjustment_contrast
+	_environment.adjustment_enabled = true
 	_rain = _create_rain()
 	add_child(_rain)
 	update_now()
+	settle_wetness()
 
 
 func _process(delta: float) -> void:
 	_update_lightning(delta)
+	_update_wetness(delta)
 	_timer += delta
 	if _timer >= 1.0 / UPDATES_PER_SECOND:
 		_timer = 0.0
@@ -63,6 +75,27 @@ func _process(delta: float) -> void:
 		_rain.global_position = camera.global_position + Vector3(0, 12, 0)
 		if _timer == 0.0:
 			_rain.visible = not StoryInstances.is_instance_position(camera.global_position) and not _is_under_roof(camera)
+
+
+## Nässe sofort passend zum Wetter setzen, ohne langsames Nasswerden (Start, Zeitsprung, Bildertour).
+func settle_wetness() -> void:
+	_set_wetness(_wanted_wetness())
+
+
+func _update_wetness(delta: float) -> void:
+	var wanted: float = _wanted_wetness()
+	if not is_equal_approx(wanted, _wetness):
+		_set_wetness(move_toward(_wetness, wanted, delta / (config.soak_seconds if wanted > _wetness else config.dry_seconds)))
+
+
+func _wanted_wetness() -> float:
+	var weather: WeatherData = clock.weather()
+	return clampf(weather.rain * 1.4, 0.0, 1.0) if weather != null else 0.0
+
+
+func _set_wetness(value: float) -> void:
+	_wetness = value
+	RenderingServer.global_shader_parameter_set(&"wetness", value)
 
 
 ## Sofort alles nach Uhrzeit und Wetter einstellen (z. B. nach einem Zeitsprung).
@@ -91,6 +124,11 @@ func update_now() -> void:
 	var fog_factor: float = weather.fog_factor if weather != null else 1.0
 	_environment.fog_density = Graphics.current_profile().fog_density * fog_factor
 	_environment.fog_light_color = Color(0.8, 0.8, 0.8).lerp(Color(0.12, 0.14, 0.2), 1.0 - day_amount)
+
+	var saturation: float = lerpf(lerpf(config.night_saturation, config.day_saturation, day_amount), config.dusk_saturation, dusk_amount)
+	var contrast: float = lerpf(lerpf(config.night_contrast, config.day_contrast, day_amount), config.dusk_contrast, dusk_amount)
+	_environment.adjustment_saturation = _base_saturation * (saturation - config.overcast_fade * cloudiness)
+	_environment.adjustment_contrast = _base_contrast * contrast
 
 	if panorama != null and _sky_material != null:
 		panorama.update_look(_sky_material.sky_horizon_color, day_amount * lerpf(1.0, 0.75, cloudiness), _environment.fog_density)

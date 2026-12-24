@@ -206,7 +206,7 @@ Die Welt ist so gebaut, dass detailliertere Grafik **ohne Code-Änderung** einge
 |---|---|---|
 | Vegetation (seit E-045 alles texturierte Blender-Modelle) | Modelle aus Blender oder Asset-Paketen | `.glb`/Szene in `scatter_layers.scenes` eintragen – `MeshBaker` übernimmt eigene Materialien |
 | ~~Boden mit Vertex-Farben~~ | **erledigt (E-038):** texturierter Boden mit 8 Schichten | andere Texturen: siehe «Bodentexturen austauschen» |
-| Wasser als glatte Fläche | Wasser-Shader mit Wellen, Spiegelung | `water_material` austauschen |
+| ~~Wasser als glatte Fläche~~ | **erledigt (E-056):** Shader mit Wellen, Tiefe und Schaum am Ufer | Werte in `assets/materials/water.tres` ([Licht](../grafik/licht.md)) |
 | Häuser aus Bausatz-Teilen | Detailmodelle | Teil gleichen Namens und Pivots ersetzen (Produktionsstandards Abschnitt 3) |
 | Gras als einfache Büschel | Dichtes Gras mit Wind-Shader | neue Szene in der Schicht «Gras», `spacing` kleiner; Dichte folgt dem Grafikprofil |
 

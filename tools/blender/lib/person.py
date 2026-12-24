@@ -35,6 +35,7 @@ MATERIAL_FILE: str = """[gd_resource type="StandardMaterial3D" format=3]
 [resource]
 resource_name = "{name}"
 vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
 albedo_texture = ExtResource("1_albedo")
 roughness = 0.9
 texture_filter = 5

@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/player/camera_rig.gd" id="3_camera_rig"]
 [ext_resource type="Resource" path="res://data/balancing/camera.tres" id="4_camera_config"]
 [ext_resource type="Script" path="res://scripts/interaction/interactor.gd" id="5_interactor"]
+[ext_resource type="Script" path="res://scripts/interaction/target_highlight.gd" id="6_highlight"]
 [ext_resource type="Script" path="res://scripts/building/build_placer.gd" id="10_build_placer"]
 [ext_resource type="PackedScene" path="res://scenes/player/player_visual.tscn" id="11_visual"]
 
@@ -42,6 +43,11 @@ facing_node = NodePath("../Visual")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Interactor"]
 shape = SubResource("SphereShape3D_interactor")
+
+[node name="TargetHighlight" type="Node" parent="." node_paths=PackedStringArray("interactor")]
+script = ExtResource("6_highlight")
+interactor = NodePath("../Interactor")
+config = ExtResource("2_player_config")
 
 [node name="CameraRig" type="Node3D" parent="." node_paths=PackedStringArray("target")]
 top_level = true

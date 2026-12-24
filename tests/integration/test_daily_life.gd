@@ -168,6 +168,7 @@ func test_6_clock_weather_and_sky() -> void:
 	sky.update_now()
 	assert_true((sky.get_node("Rain") as GPUParticles3D).emitting, "es regnet")
 	assert_true(Server.request_rain_jump(PLAYER_ID).ok, "Sprung im Regen zählt")
+	_check_wetness_and_mood(sky)
 	_clock.force_weather("sonnig")
 	assert_false(Server.request_rain_jump(PLAYER_ID).ok, "bei Sonne nicht")
 	_clock.forced_weather = null
@@ -188,3 +189,31 @@ func test_7_sitting_on_a_bench() -> void:
 	_player.stand_up()
 	assert_lt(_player.global_position.distance_to(before), 0.5, "steht wieder vor der Bank")
 	assert_false(animator.is_performing())
+
+
+# Der Boden wird langsam nass und trocknet noch langsamer; die Nacht hat weniger Farbe als der Tag.
+func _check_wetness_and_mood(sky: SkyController) -> void:
+	_clock.force_weather("sonnig")
+	sky.settle_wetness()
+	assert_eq(sky._wetness, 0.0, "bei Sonne trocken")
+	_clock.force_weather("regen")
+	sky._update_wetness(5.0)
+	assert_between(sky._wetness, 0.01, 0.5, "nach fünf Sekunden erst feucht")
+	sky.settle_wetness()
+	var soaked: float = sky._wetness
+	assert_gt(soaked, 0.5, "im Regen nass")
+	_clock.force_weather("sonnig")
+	sky._update_wetness(5.0)
+	assert_gt(sky._wetness, soaked * 0.8, "nach dem Regen noch nass")
+	sky.settle_wetness()
+
+	var environment: Environment = (_main.get_node("World") as GameWorld).get_environment()
+	_clock.set_time(3, 1.0)
+	sky.update_now()
+	var night: float = environment.adjustment_saturation
+	_clock.set_time(3, 13.0)
+	sky.update_now()
+	assert_gt(environment.adjustment_saturation, night, "Tag ist farbiger als die Nacht")
+	_clock.set_time(3, 1.0)
+	_clock.force_weather("regen")
+	sky.update_now()

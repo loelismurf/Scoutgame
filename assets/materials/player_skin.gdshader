@@ -10,8 +10,14 @@ uniform vec3 hair_color : source_color = vec3(0.36, 0.21, 0.11);
 /** Spalte und Zeile des Gesichts in der Textur (3 × 2 Felder). */
 uniform vec2 face = vec2(0.0, 0.0);
 
-/** 1,4 aus build_player_textures.py, umgerechnet in lineare Farben. */
+/** 1,4 aus build_player_textures.py: Forward+ rechnet linear, der Compatibility-Renderer in sRGB. Brauen ebenso. */
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+const float GAIN = 1.4;
+const float BROW_GAIN = 1.7;
+#else
 const float GAIN = 2.097;
+const float BROW_GAIN = 3.2;
+#endif
 /** Grösse eines Gesichts in der Textur (680 × 512 von 2048 × 1024). */
 const vec2 CELL = vec2(0.33203125, 0.5);
 
@@ -26,7 +32,7 @@ void fragment() {
 	vec2 mask = texture(face_mask, UV).rg;
 	vec3 color = min(stored * GAIN * skin_color, vec3(1.0));
 	color = mix(color, stored, mask.r);
-	color = mix(color, stored * 3.2 * hair_color, mask.g);
+	color = mix(color, stored * BROW_GAIN * hair_color, mask.g);
 	ALBEDO = color * COLOR.rgb;
 	ROUGHNESS = mix(0.78, 0.35, mask.r);
 	SPECULAR = 0.35;

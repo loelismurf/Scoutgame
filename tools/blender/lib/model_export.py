@@ -33,7 +33,7 @@ CONVEX_COLLISION_SUFFIX: str = "-convcolonly"
 SKIP_IMPORT_SUFFIX: str = "-noimp"
 
 ## Godot-Importeinstellungen, die jedes Modell bekommt (siehe write_import_settings).
-POST_IMPORT_SCRIPT: str = "res://tools/import/model_post_import.gd"
+POST_IMPORT_SCRIPT: str = "res://tools/import/model_import.gd"
 
 _swatch_cache: dict[str, int] = {}
 

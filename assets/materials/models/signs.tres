@@ -6,5 +6,6 @@
 resource_name = "signs"
 albedo_texture = ExtResource("1_albedo")
 vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
 roughness = 0.75
 metallic_specular = 0.3

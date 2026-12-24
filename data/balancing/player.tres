@@ -16,5 +16,6 @@ jump_velocity = 5.0
 coyote_time = 0.12
 jump_buffer_time = 0.12
 interaction_radius = 1.5
+outline_max_size = 4.5
 fall_reset_height = -20.0
 build_tool = ExtResource("beil")

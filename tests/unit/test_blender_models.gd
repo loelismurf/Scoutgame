@@ -55,5 +55,27 @@ func test_models_use_the_shared_palette_material() -> void:
 		model.free()
 
 
+# Sonst sind gemalte Teile im Compatibility-Renderer fast schwarz (tools/import/model_import.gd, Aufgabe 4).
+func test_painted_colors_are_stored_as_srgb() -> void:
+	for path: String in ArtStandards.model_files(MODELS_DIR):
+		var model: Node3D = _instantiate(path)
+		for node: Node in model.find_children("*", "MeshInstance3D", true, false):
+			var mesh: Mesh = (node as MeshInstance3D).mesh
+			for surface: int in mesh.get_surface_count():
+				var material := mesh.surface_get_material(surface) as BaseMaterial3D
+				if material != null and material.vertex_color_use_as_albedo:
+					assert_true(material.vertex_color_is_srgb and mesh.has_meta(&"srgb_colors"),
+						"%s, Material «%s»: Eckpunktfarben als sRGB" % [path, material.resource_name])
+		model.free()
+
+
+func test_painted_canoe_is_blue_and_not_black() -> void:
+	var model: Node3D = _instantiate("res://assets/models/vehicles/canoe.glb")
+	var mesh := (model.find_children("*", "MeshInstance3D", true, false).front() as MeshInstance3D).mesh as ArrayMesh
+	var colors: PackedColorArray = mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+	assert_gt(colors[0].b, 0.35, "Kanu ist blau gestrichen")
+	model.free()
+
+
 func _instantiate(path: String) -> Node3D:
 	return (load(path) as PackedScene).instantiate() as Node3D

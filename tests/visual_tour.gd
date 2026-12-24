@@ -6,7 +6,7 @@
 # Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
 # Mit -- --grafik=ultra (oder hoch, sehr_niedrig …) gilt dieses Grafikprofil; die echten Einstellungen
 # bleiben unberührt (eigene Datei user://tour/settings.cfg).
-# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, natur, dorf, heim, wegmarken, orte, lager, figuren, bewegungen, tiere, effekte, fenster, geschichte, entdeckungen, kompass, tagesplan, abbauen) nur diesen
+# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, natur, dorf, heim, wegmarken, orte, lager, figuren, bewegungen, tiere, effekte, fenster, licht, geschichte, entdeckungen, kompass, tagesplan, abbauen) nur diesen
 # Teil (schneller beim Prüfen einzelner Fenster).
 # Mit -- --fps misst die Tour an jedem Aussichtspunkt die Bildrate (ohne VSync, nach dem Nachladen der Welt).
 extends Node
@@ -54,6 +54,7 @@ func _run() -> void:
 	_clock.paused = true
 	_clock.set_time(2, 12.0)
 	_clock.force_weather("sonnig")
+	(_main.get_node("World/Sky") as SkyController).settle_wetness()
 	await _frames(30)
 	if _only == "abteilungen":
 		await _tour_guilds(state)
@@ -109,6 +110,10 @@ func _run() -> void:
 		return
 	if _only == "fenster":
 		await _tour_windows(Client.get_state())
+		get_tree().quit()
+		return
+	if _only == "licht":
+		await _tour_light()
 		get_tree().quit()
 		return
 	if _only == "tiere":
@@ -235,12 +240,15 @@ func _run() -> void:
 	await _view(Vector3(0, 0, 0), Vector3(0, 0, -1), "27_nacht_pfadiheim")
 	_clock.set_time(3, 11.0)
 	_clock.force_weather("regen")
+	(_main.get_node("World/Sky") as SkyController).settle_wetness()
 	await _view(Vector3(0, 0, 84), Vector3(0, 0, 1), "28_regen_lindwil")
 	_clock.force_weather("nebel")
+	(_main.get_node("World/Sky") as SkyController).settle_wetness()
 	await _view(Vector3(-40, 0, -20), Vector3(-1, 0, -0.2), "29_nebel_fuchsenwald")
 
 	# Hauptgeschichte (Block C): Story-Instanz «verwildertes Falkennest», Taufe.
 	_clock.force_weather("sonnig")
+	(_main.get_node("World/Sky") as SkyController).settle_wetness()
 	_clock.set_time(3, 12.0)
 	var instances: StoryInstances = _node("Instances")
 	var spawn: Transform3D = instances.open_for(Server.LOCAL_PLAYER_ID, "falkennest_verwildert",
@@ -633,15 +641,19 @@ func _tour_effects() -> void:
 	await _free_photo(Vector3(71.5, 2.2, -326), Vector3(68.3, 2.5, -339), "e_wasserfall", 3.0)
 	for weather: String in ["sonnig", "leicht_bewoelkt", "bewoelkt"]:
 		_clock.force_weather(weather)
+		(_main.get_node("World/Sky") as SkyController).settle_wetness()
 		await _photo(Vector3(14, 1.7, 40), Vector3(30, 14, -40), "e_wolken_" + weather)
 	_clock.force_weather("sonnig")
+	(_main.get_node("World/Sky") as SkyController).settle_wetness()
 	_clock.set_time(0, 19.6)
 	await _photo(Vector3(14, 1.7, 40), Vector3(-40, 14, 10), "e_wolken_abend")
 	_clock.set_time(0, 14.0)
 	_clock.force_weather("regen")
+	(_main.get_node("World/Sky") as SkyController).settle_wetness()
 	await _free_photo(Vector3(4, 1.6, 100), Vector3(-1, 0.0, 105), "e_regen_dorfplatz", 1.6)
 	await _free_photo(Vector3(150, 1.8, 98), Vector3(156, 0.0, 95), "e_regen_see", 1.6)
 	_clock.force_weather("sonnig")
+	(_main.get_node("World/Sky") as SkyController).settle_wetness()
 	for i: int in 14:
 		var forward := Vector3(0.35, 0, -1).normalized()
 		var side: Vector3 = forward.cross(Vector3.UP) * (0.11 if i % 2 == 0 else -0.11)
@@ -746,6 +758,26 @@ func _tour_windows(state: PlayerState) -> void:
 	layer.add_child(menu)
 	await _save("w_startmenue")
 	layer.queue_free()
+
+
+# Licht und Atmosphäre (Grafik-Auftrag 2): Wasser, Farbstimmung über den Tag, nasser Boden, Umriss um Benutzbares.
+func _tour_light() -> void:
+	var sky: SkyController = _main.get_node("World/Sky")
+	for shot: Array in [[12.0, "l_see_mittag"], [21.7, "l_see_abend"], [23.5, "l_see_nacht"]]:
+		_clock.set_time(0, shot[0])
+		sky.update_now()
+		await _free_photo(Vector3(150, 3.0, 98), Vector3(200, -4.0, 95), shot[1], 0.5)
+	_clock.set_time(0, 11.0)
+	await _free_photo(Vector3(157, 1.7, 97), Vector3(166, -1.0, 95), "l_ufer", 0.5)
+	for weather: String in ["sonnig", "regen"]:
+		_clock.force_weather(weather)
+		sky.settle_wetness()
+		await _free_photo(Vector3(4, 1.6, 100), Vector3(-1, 0.0, 105), "l_dorfplatz_" + weather, 1.2)
+		await _free_photo(Vector3(-60, 1.7, 60), Vector3(-55, 0.0, 50), "l_waldweg_" + weather, 1.2)
+	_clock.force_weather("sonnig")
+	sky.settle_wetness()
+	for spot: Array in [["Interactables/Werkbank", "l_umriss_werkbank"], ["Interactables/Eule", "l_umriss_figur"]]:
+		await _shot_at(spot[0], Vector3(0.9, 0.1, 1.1), spot[1])
 
 
 # Tiere (Grafik-Auftrag 12): jede Herde aus der Nähe, zu ihrer Tageszeit.

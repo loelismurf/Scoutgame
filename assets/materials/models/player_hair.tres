@@ -5,6 +5,7 @@
 [resource]
 resource_name = "player_hair"
 vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
 albedo_texture = ExtResource("1_albedo")
 albedo_color = Color(0.36, 0.21, 0.11, 1)
 roughness = 0.85

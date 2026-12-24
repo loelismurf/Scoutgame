@@ -37,6 +37,8 @@ extends Resource
 @export_group("Interaktion")
 ## Radius um die Figur, in dem interaktive Objekte erkannt werden.
 @export_range(0.0, 5.0, 0.1, "suffix:m") var interaction_radius: float = 0.0
+## Bis zu dieser Grösse bekommt das Objekt, das man benutzen kann, einen hellen Umriss.
+@export_range(0.0, 20.0, 0.5, "suffix:m") var outline_max_size: float = 0.0
 
 @export_group("Sicherheit")
 ## Fällt die Figur unter diese Höhe (z. B. über den Weltrand), wird sie zum Startpunkt zurückgesetzt.

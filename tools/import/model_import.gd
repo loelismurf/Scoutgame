@@ -8,6 +8,11 @@
 #    Modellskript (FAR_FROM) und kommt als Eigenschaft «visible_from»/«visible_to» des Objekts mit.
 # 3. Färbbare Teile: Objekte mit der Eigenschaft «swatch» (Name eines Farbfeldes) werden zu PaletteMesh, damit
 #    das Spiel ihre Farbe ändern kann (Halstuch der Figuren).
+# 4. Eckpunktfarben von linear (glTF) nach sRGB umrechnen: Der Compatibility-Renderer rechnet in sRGB und würde gemalte
+#    Teile sonst fast schwarz zeigen. Die Materialien haben dafür «vertex_color_is_srgb».
+#
+# Nach einer Änderung hier muss Godot alle Modelle neu importieren. Das passiert nur, wenn sich die .import-Dateien
+# ändern, zum Beispiel weil dieses Skript einen neuen Namen bekommt.
 @tool
 extends EditorScenePostImport
 
@@ -21,6 +26,7 @@ func _post_import(scene: Node) -> Object:
 	for node: Node in scene.find_children("*", "MeshInstance3D", true, false):
 		var instance: MeshInstance3D = node as MeshInstance3D
 		_use_game_materials(instance.mesh)
+		_store_colors_as_srgb(instance.mesh as ArrayMesh)
 		_set_visibility_range(instance)
 		_make_paintable(instance)
 	return scene
@@ -41,6 +47,36 @@ func _use_game_materials(mesh: Mesh) -> void:
 			mesh.surface_set_material(surface, load(path) as Material)
 		else:
 			push_error("%s: Material «%s» fehlt (%s)" % [get_source_file(), material.resource_name, path])
+
+
+# Nur für Materialien, die sRGB erwarten. Eigene Shader (Laub, Boden, Haut) brauchen die Werte unverändert.
+# Mehrere Objekte können dasselbe Netz benutzen, darum merkt sich das Netz, dass es schon umgerechnet ist.
+# «_surfaces» enthält die fertigen Daten samt Detailstufen. add_surface_from_arrays würde die Detailstufen verlieren.
+func _store_colors_as_srgb(mesh: ArrayMesh) -> void:
+	if mesh == null or mesh.has_meta(&"srgb_colors"):
+		return
+	mesh.set_meta(&"srgb_colors", true)
+	var surfaces: Array = mesh.get(&"_surfaces")
+	for index: int in surfaces.size():
+		var surface: Dictionary = surfaces[index]
+		var material := mesh.surface_get_material(index) as BaseMaterial3D
+		var format: int = surface["format"]
+		if material == null or not material.vertex_color_is_srgb or not format & Mesh.ARRAY_FORMAT_COLOR:
+			continue
+		var count: int = surface["vertex_count"]
+		var stride: int = RenderingServer.mesh_surface_get_format_attribute_stride(format, count)
+		var offset: int = RenderingServer.mesh_surface_get_format_offset(format, count, Mesh.ARRAY_COLOR)
+		var data: PackedByteArray = surface["attribute_data"]
+		for vertex: int in count:
+			var at: int = offset + vertex * stride
+			for channel: int in 3:
+				data[at + channel] = _to_srgb(data[at + channel])
+		surface["attribute_data"] = data
+	mesh.set(&"_surfaces", surfaces)
+
+
+static func _to_srgb(value: int) -> int:
+	return roundi(Color(value / 255.0, 0, 0).linear_to_srgb().r * 255.0)
 
 
 func _set_visibility_range(instance: MeshInstance3D) -> void:

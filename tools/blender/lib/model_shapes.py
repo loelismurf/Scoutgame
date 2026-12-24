@@ -5,7 +5,7 @@
 # Vertex-Farben und – beim Laub – eigenen Normalen. part.build("Name") macht daraus ein Blender-Objekt.
 #
 # Material = Dateiname in assets/materials/models/ (z. B. «planks»). Godot setzt es beim Import ein
-# (tools/import/model_post_import.gd). Achsen wie in Blender: Z oben, Vorderseite +Y.
+# (tools/import/model_import.gd). Achsen wie in Blender: Z oben, Vorderseite +Y.
 
 import math
 import random

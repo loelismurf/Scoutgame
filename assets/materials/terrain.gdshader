@@ -41,11 +41,20 @@ uniform float height_influence : hint_range(0.0, 2.0) = 0.6;
 uniform float blend_softness : hint_range(0.01, 1.0) = 0.12;
 uniform float normal_strength : hint_range(0.0, 2.0) = 1.0;
 uniform float roughness_scale : hint_range(0.0, 2.0) = 1.0;
+// Glatter wird trockener Boden nie, sonst glitzert der Rasen im Gegenlicht wie Schnee.
+uniform float least_roughness : hint_range(0.0, 1.0) = 0.82;
 uniform float specular_amount : hint_range(0.0, 1.0) = 0.25;
 // Gesamt-Sättigung der Bodenfarben (1 = wie die Fotos).
 uniform float saturation : hint_range(0.0, 2.0) = 1.0;
 // Gesamt-Helligkeit der Bodenfarben.
 uniform float brightness : hint_range(0.0, 2.0) = 1.0;
+
+group_uniforms Naesse;
+// Nässe der Welt (0 = trocken, 1 = nass), setzt der SkyController bei Regen.
+global uniform float wetness;
+// So dunkel und so glatt wird ganz nasser Boden.
+uniform float wet_darkness : hint_range(0.0, 1.0) = 0.38;
+uniform float wet_roughness : hint_range(0.0, 1.0) = 0.5;
 
 group_uniforms Grossflaechig;
 // Grosse helle/dunkle Flecken gegen sichtbare Wiederholung der Kacheln.
@@ -172,8 +181,10 @@ void fragment() {
 	albedo = mix(vec3(grey), albedo, saturation) * brightness;
 
 	vec3 normal = normalize(base_normal + bump_sum * normal_strength);
-	ALBEDO = clamp(albedo, 0.0, 1.0);
-	ROUGHNESS = clamp(roughness_sum / total * roughness_scale, 0.0, 1.0);
-	SPECULAR = specular_amount;
+	// 4. Nasser Boden ist dunkler und glänzt; Mulden (macro) mehr als Buckel.
+	float wet = wetness * mix(1.0, 0.7, macro);
+	ALBEDO = clamp(albedo * (1.0 - wet * wet_darkness), 0.0, 1.0);
+	ROUGHNESS = mix(clamp(roughness_sum / total * roughness_scale, least_roughness, 1.0), wet_roughness, wet * 0.8);
+	SPECULAR = mix(specular_amount, 0.4, wet);
 	NORMAL = normalize((VIEW_MATRIX * vec4(normal, 0.0)).xyz);
 }

@@ -331,7 +331,7 @@ def build() -> None:
 
     cloth = build_neckerchief().build("Neckerchief", 60.0)
     fg.bind(cloth, rig, lambda point: {"Chest": 1.0})
-    cloth["swatch"] = "halstuch"  # Godot macht daraus ein PaletteMesh (tools/import/model_post_import.gd)
+    cloth["swatch"] = "halstuch"  # Godot macht daraus ein PaletteMesh (tools/import/model_import.gd)
 
     moves.add_all(rig, STANDING)
     mx.export_model(NAME, AREA)

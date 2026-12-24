@@ -26,7 +26,7 @@ def build() -> None:
     for piece in pieces:
         obj = piece.build(rig)
         if piece.name == "Neckerchief":
-            obj["swatch"] = "halstuch"           # Godot macht daraus ein PaletteMesh (tools/import/model_post_import.gd)
+            obj["swatch"] = "halstuch"           # Godot macht daraus ein PaletteMesh (tools/import/model_import.gd)
     for piece in clothes.bottoms(kit):
         piece.build(rig, {"in_boots": clothes.tuck_into_boots(kit)})
     for piece in hair.hair(kit):

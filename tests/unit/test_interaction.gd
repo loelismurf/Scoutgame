@@ -92,6 +92,57 @@ func test_disabled_interactable_does_not_emit() -> void:
 	assert_signal_not_emitted(target, "interacted")
 
 
+func test_outline_marks_the_target_and_disappears_again() -> void:
+	var target := _spawn_interactable(Vector3(0, 0, -1))
+	var mesh := _add_box(target, 1.0)
+	_add_highlight()
+	await wait_physics_frames(5)
+	assert_eq(mesh.material_overlay, TargetHighlight.OUTLINE, "Umriss um das Ziel")
+	target.position = Vector3(0, 0, -30)
+	await wait_physics_frames(5)
+	assert_null(mesh.material_overlay, "ausser Reichweite: kein Umriss mehr")
+
+
+func test_outline_survives_a_removed_target() -> void:
+	var target := _spawn_interactable(Vector3(0, 0, -1))
+	_add_box(target, 1.0)
+	_add_highlight()
+	await wait_physics_frames(5)
+	target.free()
+	var next := _spawn_interactable(Vector3(0, 0, -1))
+	var mesh := _add_box(next, 1.0)
+	await wait_physics_frames(5)
+	assert_eq(mesh.material_overlay, TargetHighlight.OUTLINE, "nächstes Ziel bekommt den Umriss")
+
+
+func test_no_outline_for_large_things_and_leaves() -> void:
+	var target := _spawn_interactable(Vector3(0, 0, -1))
+	var mesh := _add_box(target, 9.0)
+	assert_eq(TargetHighlight.find_meshes(target, 4.5).size(), 0, "zu gross")
+	(mesh.mesh as BoxMesh).size = Vector3.ONE
+	assert_eq(TargetHighlight.find_meshes(target, 4.5).size(), 1)
+	var leaves := ShaderMaterial.new()
+	leaves.shader = TargetHighlight.LEAF_SHADER
+	mesh.material_override = leaves
+	assert_eq(TargetHighlight.find_meshes(target, 4.5).size(), 0, "Blattkarten bekommen keinen Umriss")
+
+
+func _add_highlight() -> void:
+	var highlight := TargetHighlight.new()
+	highlight.interactor = _interactor
+	highlight.config = load("res://data/balancing/player.tres") as PlayerConfig
+	_user.add_child(highlight)
+
+
+func _add_box(target: Interactable, size: float) -> MeshInstance3D:
+	var mesh := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3.ONE * size
+	mesh.mesh = box
+	target.add_child(mesh)
+	return mesh
+
+
 func _spawn_interactable(at: Vector3) -> Interactable:
 	var target := Interactable.new()
 	target.add_child(_make_sphere(0.5))

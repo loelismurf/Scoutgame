@@ -587,7 +587,8 @@ Bei Rohmodellen aus Tripo/Meshy oder Animationen aus Mixamo zusätzlich sagen, a
   [Anleitung](modelle-erstellen.md)); Ordnernamen der Bereiche siehe dort, Abschnitt 4.
 - **Auftrag 2 – Licht und Atmosphäre:** Tag/Nacht-Himmel (48 Minuten), Wetter-Voreinstellungen, Farbkorrektur,
   Bodenmaterial, Wind für Laub und Gras, See- und Bach-Wasser, Umriss für Interaktion, Bauvorschau,
-  Verwitterungs-Parameter, Fernkulisse. Alle Werte in `data/`.
+  Verwitterungs-Parameter, Fernkulisse. Alle Werte in `data/`. **Erledigt** (E-056, [Licht und Atmosphäre](licht.md));
+  Verwitterung über eigene Modelle und Bauzustände statt über einen Parameter.
 
 ---
 
