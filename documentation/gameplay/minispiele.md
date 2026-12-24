@@ -1,6 +1,6 @@
-# Minispiele: Knoten, Karte und Kompass
+# Minispiele: Knoten, Karte, Kompass, Angeln, Bogen und Musik
 
-Stand: Block C. Konzept: `documentation/konzept/05-quest-system.md` (Lernmissionen) und
+Stand: 2026-12-25. Konzept: `documentation/konzept/05-quest-system.md` (Lernmissionen) und
 `03-spielsysteme.md` (Minispiele).
 
 ## 1. Knoten (Knotentafel)
@@ -58,7 +58,30 @@ der Kreis auf der Karte erst nach dieser Wartezeit, mit dem Tipp «Das Ziel ist 
 ab dem Moment, in dem das Ziel aktuell wird (nach einem Neustart beginnt sie von vorne). Bildertour:
 `-- --nur=kompass`.
 
-## 4. Was man in `data/` verändern kann
+## 4. Angeln
+
+Mit einer **Angelrute** am tiefen Wasser stehen, [E]: auswerfen, warten, beim Biss nochmals [E]. Dann [E] halten und loslassen, damit
+die Spannung im guten Bereich bleibt. Reisst sie ab oder bleibt sie zu lange locker, ist der Fisch weg. Verloren geht dabei nichts.
+
+- Fünf Fischarten (`data/fish/`) mit eigenen Tageszeiten, Wetter und Tiefe. Zu kleine Fische schwimmen zurück (`keep_from`), zählen aber fürs
+  **Fischbuch** im Pfadi-Pass. Dort stehen auch die Rekordlänge und ein Satz über den Fisch.
+- **Der Server** wählt Fisch und Zeitpunkt und prüft Rute, Ort und Zeiten (`LeisureService`). Das Geschick läuft im eigenen Programm.
+- Aufgabe «Der erste Fang», Bratfisch als Rezept, Abzeichen fürs volle Fischbuch.
+
+## 5. Bogenschiessen
+
+Am Schiessstand sechs Pfeile schiessen: Taste halten spannt den Bogen, loslassen schiesst. Wer zu lange hält, zittert stärker, ein
+kaum gespannter Bogen schiesst zu tief. Der Server zählt die Punkte aus den Treffern selbst. Aufgabe «Ruhige Hand», Abzeichen ab 36 Punkten.
+
+## 6. Musik am Feuer
+
+Mit einer **Gitarre** oder an der Leihgitarre beim Feuer eines von fünf Liedern wählen und die Töne im Takt treffen (vier Tasten). Ab 60 %
+Treffern ist das Lied gelungen. Aufgabe «Ein Lied fürs Feuer». Alle Melodien und Texte sind für dieses Spiel geschrieben, es sind keine bekannten Pfadilieder (Rechte!).
+
+## 7. Was man in `data/` verändern kann
+
+- Angeln, Bogen, Musik: `data/balancing/leisure.tres` (Wartezeit bis zum Biss, Zeit zum Anschlagen, Spannung, Ringe und Punkte, Zittern,
+  Genauigkeit im Takt). Alle Werte sind im Inspector erklärt. Fische: `data/fish/`, Lieder: `data/songs/`.
 
 - Knoten: `data/knots/*.tres` – Punkte, Texte, Reihenfolge (`order`), XP und Fähigkeiten.
   Startdaten einmalig mit `tools/data/make_knot_data.py` erzeugt (nicht erneut laufen lassen).

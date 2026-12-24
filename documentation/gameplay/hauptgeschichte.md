@@ -1,6 +1,6 @@
-# Hauptgeschichte: Kapitel 1–3, Story-Instanz und Pfadiname
+# Hauptgeschichte: Kapitel 1–7, Story-Instanz und Pfadiname
 
-Stand: Block C. Ablauf für Spielende (was, wo, in welcher Reihenfolge) und Stand der Storyline:
+Stand: 2026-12-25. Ablauf für Spielende (was, wo, in welcher Reihenfolge) und Stand der Storyline:
 [Storyline – Ablauf](storyline-ablauf.md). Nach dem letzten Kapitel erzählt der Geschichtenweber endlos weiter:
 [Endlose Geschichte](endlose-geschichte.md). Konzept: `documentation/konzept/02-welt-und-geschichte.md` (3.4) und `05-quests.md` (6.2).
 
@@ -24,13 +24,18 @@ Neue Kapitel: Kapitel-Datei anlegen, Hauptaufgaben mit `auto_start` und `require
 vorige Aufgabe verketten – fertig. Startdaten wurden einmalig mit `tools/data/make_story_data.py`
 erzeugt (nicht erneut laufen lassen, die Dateien werden jetzt im Editor gepflegt).
 
-## 2. Die drei Kapitel
+## 2. Die Kapitel
 
 | Kapitel | Aufgaben | Orte in der Welt |
 |---|---|---|
 | 1 «Das Lagerbuch» | Ankunft bei Tante Vreni, Kiste im Estrich (Lagerbuch), Eule am Heim, verwildertes Heim (Brombeeren, Truhe mit Halstuch), Taufe mit Pfadiname, Feuer in der Feuerschale | `Vreni`, `EstrichKiste` (Lindwil), `HeimTuer`, `Feuerschale` |
 | 2 «Ein Dach über dem Kopf» | Bretter herstellen, Dach flicken (Leiter), Dorf um Hilfe bitten (Imhof, Gisler, Rüegg), Feuerstelle bauen | `HeimLeiter`, Werkbank, Bauzone |
 | 3 «Die Karte spricht» | Drei Wegzeichen im Fuchsenwald mit Karte und Kompass finden, Bauer Zbinden auf der Alp fragen, die alte Brücke in der Schlucht finden | `Wegzeichen1–3` und gleichnamige Orte (`Wegzeichen1Location` …), `AlpSonneneggLocation`, `HofSchweinetrog`, `SchluchtBrueckeLocation`, `BrueckenInschrift` |
+
+| 4 «Wölfe am Samstag» | Drei Kinder, erste Übung, Noa suchen, Schlangenbrot am Feuer | Dorfplatz, Falkennest, Fuchsenwald |
+| 5 «Über die Schlucht» | Messen, Leute gewinnen, Hängebrücke bauen, Einweihung | Tannbachschlucht, Alp |
+| 6 «Der vergessene Pfad» | Geröll, Steinmännchen, Nebel, Rätsel der vier Steine | Alter Weg, Nebelgrat, Ruine Hohenfels |
+| 7 «Das Sternenlager» | Lagerbuch gegen Parkplatz, Einladungen, Festwiese, Laterne durchs Tal, Fest | Lagerwiese, ganzer Weg |
 
 Belohnungen (XP, Fähigkeiten, Batzen, Gegenstände) stehen wie bei allen Quests in der Quest-Datei.
 
@@ -70,6 +75,21 @@ echten oder unpassenden Namen ins Spiel. Der Name steht im Pfadi-Pass (Titelzeil
 | `InteractObjective.required_tool` | Ziel «interact» | Werkzeug muss im Rucksack sein; sonst Meldung «Werkzeug benötigt: …» |
 | Ziel `pfadiname` | `scripts/quests/objectives/pfadiname_objective.gd` | Namenswahl |
 | Orts-ID der Instanz | Ziel «go_to» mit `location_id = <instanz_id>` | erfüllt beim Betreten der Instanz |
+
+### Szenen der Geschichte in der Welt (Kapitel 4–7, E-072)
+
+Alles, was nur zu einem Teil der Geschichte gehört (Kinder bei der Übung, Geröll, geschmückte Wiese, Gäste am Fest), liegt unter `World/Geschichte` in
+`scenes/story/kapitel_4.tscn` bis `kapitel_7.tscn`. **`StoryPresence`** zeigt es zwischen zwei Punkten der Geschichte (`from_quest`/`from_step` bis
+`until_quest`/`until_step`, 99 = erledigt). Jede Person sieht dabei ihren eigenen Stand, andere sehen vielleicht noch das Geröll.
+
+- Figuren, die in einer Szene stehen, fehlen so lange im Dorf (`replaces_npcs`). `Npc.set_away(grund, weg)` sammelt die Gründe: Szene der Geschichte
+  oder unterwegs als Begleiter. Erst wenn keiner mehr gilt, steht die Figur wieder an ihrem Platz.
+- `lingers_within`: Das Fest bleibt, bis man weggeht.
+- `QuestData.carried_item` und `carried_from_step`: Die Figur trägt etwas sichtbar in der Hand (Sternenlaterne).
+- `RiddleStone` und das Ziel «Reihenfolge»: Rätsel. Der Server kennt die Lösung, nicht das Objekt.
+
+`tools/world/make_story_places.py` und `tools/data/make_story_4_7.py` haben Szenen und Quests erzeugt. Wer im Editor weiterarbeitet, lässt sie
+nicht mehr laufen, sie überschreiben sonst die Änderungen.
 
 ## 6. Was man in `data/` verändern kann
 

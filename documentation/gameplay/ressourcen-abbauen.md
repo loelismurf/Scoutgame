@@ -75,7 +75,7 @@ braucht keinen Speicherplatz. **Achtung:** Wer in `tannental.tres` den `seed` od
 - Holz kommt schneller herein als im [Konzept 7](../konzept/07-belohnung-fortschritt-ressourcen.md) vorgesehen:
   gerechnet rund 10 pro Minute von Hand und 17 mit Beil statt 6. Ob das passt, zeigt der Spieltest.
 - Bretter und Zeltpflöcke lassen sich nicht mehr verkaufen, sonst gäbe es unbegrenzt Batzen aus dem Wald.
-- Es fehlen eigene Geräusche und eine Schlagbewegung der Figur.
+- Geräusche und Schlagbewegung: siehe [Geräusche](geraeusche.md).
 
 ## Tests
 

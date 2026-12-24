@@ -18,5 +18,8 @@ offizielle Logos/Abzeichen von PBS, WOSM oder WAGGGS.
 | Bodentexturen Grass004, Ground076, Ground037, Rock051, Gravel023, Snow010A, Ground106, Ground081 (je Farbe, NormalGL, Rauheit, Höhe; zusammengepackt) | `assets/textures/terrain/` | https://ambientcg.com (z. B. https://ambientcg.com/view?id=Grass004) | ambientCG (Lennart Demes) | CC0 1.0 | nein | 2026-12-20 |
 | Schriften im GUT-Testfenster: Anonymous Pro, Courier Prime, Lobster Two | `addons/gut/fonts/` | mit GUT geliefert | Mark Simonson (Anonymous Pro), Alan Dague-Greene (Courier Prime), Pablo Impallari (Lobster Two) | SIL Open Font License 1.1 (`addons/gut/fonts/OFL.txt`) | nein | 2026-12-19 |
 
+**Eigene Klänge, Lieder und Zeichen:** `assets/audio/` (berechnet mit `tools/audio/make_sounds.py`), die Lieder in `data/songs/` und die Zeichen in
+`assets/icons/signs/` sind für dieses Projekt entstanden. Sie enthalten keine fremden Aufnahmen, Melodien oder Bilder.
+
 **Hinweis zu GUT:** Wird nur im Editor und für Tests benutzt und gehört nicht ins fertige Spiel. Beim Einrichten
 der Export-Vorlagen `addons/gut/*` und `tests/*` vom Export ausschliessen.

@@ -1018,3 +1018,26 @@ Vorlage für neue Einträge:
 - Datum: 2026-12-24
 - Entscheid: Schattenkarte 4096 statt 8192, 200 statt 260 m, Weichheit 3 statt 4. Im Bildvergleich bei der Alp kein sichtbarer Unterschied.
 - Folgen: Alp Sonnenegg 64 statt 43 Bilder pro Sekunde (1920 × 1080, RTX 3060). Godot rundet die Kartengrösse auf Zweierpotenzen.
+
+## E-071: Eigene, berechnete Geräusche statt fremder Aufnahmen
+- Datum: 2026-12-25
+- Entscheid: Alle Klänge entstehen aus `tools/audio/make_sounds.py`. Ein Schlag wirkt erst, wenn das Werkzeug trifft.
+- Alternativen: freie Klangsammlungen (CC0); jede Datei bräuchte Auswahl und Lizenzprüfung.
+- Folgen: Keine Lizenzfragen, dafür klingen Tiere und Stimmen weniger echt. Jede Datei lässt sich später einzeln durch eine Aufnahme ersetzen.
+
+## E-072: Szenen der Geschichte in der gemeinsamen Welt, sichtbar je nach eigenem Stand
+- Datum: 2026-12-25
+- Kontext: Kapitel 4 bis 7 verändern viele Orte ein wenig. Eine eigene Kopie der Welt (E-025) wäre dafür zu schwer.
+- Entscheid: `StoryPresence` blendet Figuren und Dinge nur im eigenen Programm ein und aus. Der Server prüft weiter jede Handlung.
+- Folgen: Freunde an verschiedenen Stellen der Geschichte sehen Verschiedenes und können trotzdem zusammen unterwegs sein.
+
+## E-073: Kleider kaufen, der Server führt den Kleiderschrank
+- Datum: 2026-12-25; ergänzt E-055
+- Entscheid: Besitz steht im Spielstand, das gewählte Aussehen bleibt im Profil. 14 Stücke hat man von Anfang an, auch die ganze Pfadikleidung.
+- Folgen: Kleider sind ein Ziel für Batzen ohne jeden Vorteil im Spiel. Echtgeld gibt es nicht.
+
+## E-074: Bauten des ganzen Tals
+- Datum: 2026-12-25
+- Entscheid: Die Hängebrücke steht einmal pro Welt, gehört der Welt und wird vom Server angelegt. Ist sie fertig, gilt das Ziel für alle.
+- Alternativen: eine Brücke pro Person (dann liefe man durch die Luft der anderen).
+- Folgen: Wer später in eine Welt kommt, baut sie nicht mehr selbst. Das Material reicht für eine Person allein.

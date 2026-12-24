@@ -118,6 +118,8 @@ Alle Dateien sind Godot-Ressourcen (`.tres`) und lassen sich im Inspektor bearbe
 | Herstellen | `craft_objective.gd` | man genug davon an der Werkbank hergestellt hat |
 | Bauen | `build_objective.gd` | man das Gebäude gebaut hat |
 | Dorf besuchen | `visit_village_objective.gd` | man irgendein Dorf im offenen Land betritt |
+| Bau des Tals | `project_objective.gd` | die Baustelle des ganzen Tals (z. B. Hängebrücke) fertig ist |
+| Reihenfolge | `sequence_objective.gd` | man mehrere Stellen in der richtigen Reihenfolge benutzt; ein Fehler beginnt von vorn |
 
 **Rückmeldung beim Benutzen von Arbeitsstellen** (`TaskSpot`, z. B. Äste, Teigtisch, Abfall): Wer [E] drückt,
 sieht immer eine Meldung. Klappt es, steht «Erledigt: <Ziel>» rechts. Klappt es nicht, sagt der Server warum

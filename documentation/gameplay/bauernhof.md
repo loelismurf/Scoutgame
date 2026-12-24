@@ -12,7 +12,7 @@ Entscheid: E-063. Wie sich Tiere bewegen, steht in [Tiere](tiere.md).
 | Ziege melken | 1 Milch | 3 | 4 min |
 | Schaf scheren (2 ×) | 2 Wolle | 5 | 7 min |
 
-Milch gibt Energie, Eier und Wolle lassen sich verkaufen. Weitere Stellen (Misthaufen, Heu, Schweinetrog, Pferd Nero) gehören zu den Aufgaben.
+Milch gibt Energie. Milch, Eier und Wolle braucht man auch in [Rezepten](sammeln-quests-crafting-bauen.md) an Feuerstelle, Backofen und Nähtisch. Weitere Stellen (Misthaufen, Heu, Schweinetrog, Pferd Nero) gehören zu den Aufgaben.
 
 | Aufgabe | Bei wem | Ablauf | Voraussetzung |
 |---|---|---|---|

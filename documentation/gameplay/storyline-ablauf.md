@@ -1,6 +1,6 @@
 # Storyline – Ablauf Schritt für Schritt
 
-Stand: 2026-12-24 (mit offenem Land, Bauernhof, Tauchen und Minikarte). Hier steht, **was** man in der Hauptgeschichte **wo** und **in welcher
+Stand: 2026-12-25 (alle sieben Kapitel). Hier steht, **was** man in der Hauptgeschichte **wo** und **in welcher
 Reihenfolge** erledigt, und wie fertig die Geschichte ist.
 
 Technik und Bausteine: [Hauptgeschichte](hauptgeschichte.md). Gesamte Geschichte (Kapitel 1–7):
@@ -10,27 +10,25 @@ Technik und Bausteine: [Hauptgeschichte](hauptgeschichte.md). Gesamte Geschichte
 
 ## 1. Ist die Storyline fertig?
 
-**Kurz: Kapitel 1–3 sind fertig und spielbar. Die Geschichte als Ganzes ist es nicht – Kapitel 4–7 fehlen.**
+**Ja: Alle sieben Kapitel sind spielbar.** Noch niemand ausser den Tests hat sie von Anfang bis Ende gespielt, Spieltests mit Personen fehlen.
 
 | Kapitel | Titel | Stand | Geplant für |
 |---|---|---|---|
 | 1 | Das Lagerbuch | ✅ fertig, getestet | Vertical Slice |
 | 2 | Ein Dach über dem Kopf | ✅ fertig, getestet (nur Aufbau, siehe 5.) | Vertical Slice |
 | 3 | Die Karte spricht | ✅ fertig, getestet (nur Aufbau, siehe 5.) | Vertical Slice |
-| 4 | Wölfe am Samstag | ❌ nicht begonnen | Alpha (`entwicklung.md`: «Story-Kapitel 4–5») |
-| 5 | Über die Schlucht | ❌ nicht begonnen; Schlucht und Brückenruine stehen, Kapitel 3 führt hin | Alpha |
-| 6 | Der vergessene Pfad | ❌ nicht begonnen, Gebiet «Nebeltal» fehlt | Ausbau |
-| 7 | Das Sternenlager | ❌ nicht begonnen | Ausbau |
+| 4 | Wölfe am Samstag | ✅ fertig, durchgespielt im Test | Alpha |
+| 5 | Über die Schlucht | ✅ fertig, durchgespielt im Test | Alpha |
+| 6 | Der vergessene Pfad | ✅ fertig, durchgespielt im Test | Ausbau |
+| 7 | Das Sternenlager | ✅ fertig, durchgespielt im Test | Ausbau |
 
-Nach Kapitel 3 endet die Geschichte aus Dateien mit «Fortsetzung folgt …». Danach geht es aber weiter: Der
-Geschichtenweber erzählt endlos neue Geschichten in je 3 Episoden, und ab Kapitel 1 liegen immer 3 neue
-Entdeckungsorte in der Welt ([Endlose Geschichte](endlose-geschichte.md), E-039). Kommen Kapitel 4–7 dazu,
-beginnt die endlose Geschichte automatisch erst nach dem letzten davon.
+Nach Kapitel 7 erzählt der Geschichtenweber endlos neue Geschichten in je 3 Episoden. Schon ab Kapitel 1 liegen immer 3 neue
+Entdeckungsorte in der Welt ([Endlose Geschichte](endlose-geschichte.md), E-039). Wer Kapitel 3 schon beendet hatte, bekommt Kapitel 4 beim nächsten Laden.
 
 **Geprüft wurde:**
 
-- Alle 13 Hauptaufgaben sind sauber verkettet (`required_quests` zeigt immer auf die vorige Aufgabe,
-  alle mit `auto_start`), die drei Kapitel-Dateien listen sie vollständig.
+- Alle 31 Hauptaufgaben sind sauber verkettet (`required_quests` zeigt immer auf die vorige Aufgabe,
+  alle mit `auto_start`), die sieben Kapitel-Dateien listen sie vollständig.
 - Jeder Ort, jede Figur, jeder Gegenstand und jede Baute, die eine Aufgabe braucht, existiert in der Welt
   bzw. in `data/` (Vreni, Eule, Imhof, Gisler, Rüegg, Bauer Zbinden; Estrichkiste, Heimtür, Leiter, Feuerschale,
   Werkbank, Bauzone, Wegzeichen 1–3 mit Ortsbereich, Alp, Schweinetrog, Inschrift an der Brücke; Story-Instanz mit Brombeeren, Truhe, Ausgang).
@@ -39,7 +37,7 @@ beginnt die endlose Geschichte automatisch erst nach dem letzten davon.
 - Material reicht: Holz und Steine gibt es überall in der Landschaft ([Ressourcen abbauen](ressourcen-abbauen.md)),
   dazu 8 Totholz-Stellen (je 2 Holz), 5 Steinhaufen (je 2 Steine), 3 Beerensträucher
   (je 3 Beeren), alle wachsen nach 5 Minuten nach.
-- Tests: alle 416 GUT-Tests grün, darunter die 7 Story-Tests (`tests/integration/test_story.gd`).
+- Tests: Kapitel 1 bis 3 in `tests/integration/test_story.gd`, Kapitel 4 bis 7 in `test_story_late.gd`.
 
 **Abgleich mit den Neuerungen (2026-12-24):**
 
@@ -67,7 +65,12 @@ Kapitel 3 «Die Karte spricht»                                               �
   3.1 Die Karte spricht ─► 3.2 Dem Kompass nach ─► 3.3 Das dritte Zeichen
                                                                             │
                                                                             ▼
-  3.4 Was der Bauer noch weiss ─► 3.5 Die alte Brücke ─► «Fortsetzung folgt …»
+  3.4 Was der Bauer noch weiss ─► 3.5 Die alte Brücke
+                                                                            │
+Kapitel 4 «Wölfe am Samstag»: Rudel gründen, Noa finden                     ▼
+Kapitel 5 «Über die Schlucht»: Hängebrücke bauen                            ▼
+Kapitel 6 «Der vergessene Pfad»: Nebeltal und Ruine                         ▼
+Kapitel 7 «Das Sternenlager»: Fest des ganzen Tals ─► endlose Geschichte
 ```
 
 Jede Hauptaufgabe beginnt **von selbst**, sobald die vorige erledigt ist (Fenster mit dem Auftrag).
@@ -224,8 +227,215 @@ Belohnung: 100 XP, Natur, Orientierung, 20 Batzen, 2 Milch.
 | 3 | Der Eule von der Inschrift erzählen | Eule |
 
 Belohnung: 130 XP, Orientierung, Team, 30 Batzen.
-**Kapitel 3 abgeschlossen:** «Drei Wegzeichen, eine alte Brücke, und dahinter der vergessene Weg ins Nebeltal.
-Fortsetzung folgt …» Abzeichen «Kapitel 3».
+**Kapitel 3 abgeschlossen:** «Drei Wegzeichen, eine alte Brücke, und dahinter der vergessene Weg ins Nebeltal. Aber eine Brücke baut man nicht allein.» Abzeichen «Kapitel 3».
+
+### Kapitel 4 – Wölfe am Samstag
+
+#### 4.1 Drei auf dem Dorfplatz (`main_4_1`)
+
+Wo: Dorfplatz Lindwil
+
+1. Sprich mit Mia auf dem Dorfplatz in Lindwil
+2. Frag Jonas, was die drei vorhaben
+3. Häng beim Anschlagbrett im Dorf einen Zettel auf
+4. Erzähl der Eule von den Kindern
+
+Belohnung: 90 XP, 20 Batzen.
+
+#### 4.2 Gut vorbereitet (`main_4_2`)
+
+Wo: Lindwil, Falkennest
+
+1. Frag Tante Vreni nach einem Zvieri für die Kinder
+2. Näh oder besorg einen Wimpel für das Rudel
+3. Hiss den Wimpel beim Falkennest
+4. Zeig ihn der Eule
+
+Belohnung: 100 XP, 20 Batzen, Guetzli.
+
+#### 4.3 Die erste Übung (`main_4_3`)
+
+Wo: Falkennest
+
+1. Begrüss das Rudel beim Falkennest
+2. Zeig am Knotentisch einen Knoten vor
+3. Lass Jonas den Knoten nachmachen
+4. Zähl durch. Frag Mia, wo Noa ist
+
+Belohnung: 100 XP, 20 Batzen.
+
+#### 4.4 Wo ist Noa? (`main_4_4`)
+
+Wo: Fuchsenwald
+
+1. Such beim Waldweg nach einer Spur
+2. Folge dem Weg und such die nächste Spur
+3. Schau dich weiter vorn unter den Ästen um
+4. Bring die gute Nachricht zu Mia
+
+Belohnung: 110 XP, 20 Batzen.
+
+#### 4.5 Samstag ist Pfaditag (`main_4_5`)
+
+Wo: Falkennest, Lindwil
+
+1. Back Schlangenbrot am Feuer und bring Mia drei Stück
+2. Frag Noa, wie es war
+3. Schau, ob es Jonas geschmeckt hat
+4. Schreib im Dorf am Anschlagbrett den nächsten Termin dazu
+
+Belohnung: 130 XP, 30 Batzen, **Geflochtenes Armband**.
+
+**Kapitel 4 abgeschlossen:** «Mia, Jonas und Noa kommen jetzt jeden Samstag um 14 Uhr zum Falkennest. Das Wolfsrudel lebt! Und die Eule schaut wieder öfter Richtung Schlucht …»
+
+### Kapitel 5 – Über die Schlucht
+
+#### 5.1 Für alle, die hinüberwollen (`main_5_1`)
+
+Wo: Falkennest, Tannbachschlucht
+
+1. Frag Förster Rüegg nach gutem Holz für eine Brücke
+2. Geh zur Tannbachschlucht
+3. Miss die Schlucht aus
+4. Sprich mit Herrn Gubler vom Hotel über die Brücke
+
+Belohnung: 110 XP, 25 Batzen, Seil.
+
+#### 5.2 Das Dorf packt an (`main_5_2`)
+
+Wo: Alp Sonnenegg, Lindwil
+
+1. Hol Bauer Zbinden auf der Alp dazu
+2. Frag Frau Imhof nach Nägeln
+3. Bring Rüegg drei Seile zum Prüfen
+
+Belohnung: 110 XP, 25 Batzen, Material für die Brücke.
+
+#### 5.3 Die Hängebrücke (`main_5_3`)
+
+Wo: Tannbachschlucht
+
+1. Bau mit dem Tal die Hängebrücke über die Schlucht
+2. Geh über die Brücke ans andere Ufer
+
+Belohnung: 160 XP, 40 Batzen.
+Material und Etappen: [Gemeinsames Bauen](gemeinsames-bauen.md#bauten-des-ganzen-tals-e-074). Steht die Brücke in dieser Welt schon, geht man direkt hinüber.
+
+#### 5.4 Die Einweihung (`main_5_4`)
+
+Wo: Tannbachschlucht
+
+1. Schneide am westlichen Tor das Band durch
+2. Hör dir an, was Herr Gubler sagt
+3. Geh zur Eule
+
+Belohnung: 130 XP, 30 Batzen.
+
+**Kapitel 5 abgeschlossen:** «Zum ersten Mal seit dreissig Jahren führt wieder ein Weg über die Tannbachschlucht. Auf der anderen Seite beginnt der alte Pfad ins Nebeltal.»
+
+### Kapitel 6 – Der vergessene Pfad
+
+#### 6.1 Geröll auf dem Weg (`main_6_1`)
+
+Wo: Alter Weg östlich der Schlucht
+
+1. Folge dem alten Weg hinter der Brücke nach Osten
+2. Räum das Geröll weg
+3. Räum den nächsten Haufen weg
+4. Räum den letzten Haufen weg
+
+Belohnung: 120 XP, 25 Batzen.
+
+#### 6.2 Steinmännchen (`main_6_2`)
+
+Wo: Alter Weg, Nebelgrat
+
+1. Bau am Weg ein Steinmännchen
+2. Bau vor dem Aufstieg ein zweites
+3. Steig auf den Nebelgrat
+
+Belohnung: 120 XP, 25 Batzen.
+
+#### 6.3 Im Nebel (`main_6_3`)
+
+Wo: Nebeltal, Ruine Hohenfels
+
+1. Nimm eine Fackel mit (Werkbank)
+2. Steig ins Nebeltal hinunter zur Ruine Hohenfels
+3. Lies die Inschrift im Hof
+
+Belohnung: 120 XP, 25 Batzen.
+
+#### 6.4 Vier Steine (`main_6_4`)
+
+Wo: Ruine Hohenfels
+
+1. Drück die vier Zeichensteine in der richtigen Reihenfolge
+2. Öffne die Truhe im Turm
+3. Erzähl der Eule, was du gefunden hast
+
+Belohnung: 160 XP, 40 Batzen.
+**Lösung des Rätsels:** Wasser, Tanne, Adler, Sonne. Wer lange sucht, bekommt den nächsten Stein markiert.
+
+**Kapitel 6 abgeschlossen:** «Der Weg ins Nebeltal ist offen, und der Nebel lichtet sich. In deinen Händen liegt die Laterne vom letzten Sternenlager.»
+
+### Kapitel 7 – Das Sternenlager
+
+#### 7.1 Parkplatz oder Wiese (`main_7_1`)
+
+Wo: Lindwil, Falkennest
+
+1. Frag Herrn Gubler nach seinem Parkplatz
+2. Such beim Falkennest im Lagerbuch nach alten Fotos
+3. Zeig Herrn Gubler, was du gefunden hast
+
+Belohnung: 130 XP, 30 Batzen.
+
+#### 7.2 Das ganze Tal ist eingeladen (`main_7_2`)
+
+Wo: Alp Sonnenegg, Falkennest, Lindwil
+
+1. Lad auf der Alp Frau Zbinden ein
+2. Lad Rüegg ein
+3. Lad Frau Imhof ein
+4. Bring Bäcker Gisler Kräuter für das Festbrot
+
+Belohnung: 120 XP, 30 Batzen.
+
+#### 7.3 Die Festwiese (`main_7_3`)
+
+Wo: Lagerwiese
+
+1. Häng bei der Lagerwiese Wimpel auf
+2. Schichte den Feuerstoss
+3. Deck die Tische
+4. Frag Luca, ob noch etwas fehlt
+
+Belohnung: 130 XP, 30 Batzen.
+
+#### 7.4 Die Laterne über den Grat (`main_7_4`)
+
+Wo: Hohenfels → Nebelgrat → Hängebrücke → Lagerwiese
+
+1. Zünd in der Ruine Hohenfels die Sternenlaterne an
+2. Trag sie über den Nebelgrat
+3. Trag sie über die Hängebrücke
+4. Bring sie zur Festwiese
+
+Belohnung: 170 XP, 40 Batzen.
+Die Figur trägt die Laterne sichtbar in der Hand.
+
+#### 7.5 Unter den Sternen (`main_7_5`)
+
+Wo: Lagerwiese
+
+1. Zünd mit der Laterne das Feuer an
+2. Spiel auf der Gitarre das Lied vom Sternenlager
+3. Setz dich zur Eule
+
+Belohnung: 300 XP, 60 Batzen, **Lager-T-Shirt**.
+
+**Kapitel 7 abgeschlossen:** «Das Sternenlager gehört wieder zum Tannental. Die Laterne brennt jetzt auf dem Falkenhügel. Und im Tal gibt es immer jemanden, der eine Geschichte für dich hat.»
 
 ### Summe der Hauptgeschichte
 
@@ -234,7 +444,11 @@ Fortsetzung folgt …» Abzeichen «Kapitel 3».
 | 1 | 5 | 340 | 25 | Lagerbuch, Halstuch (abgegeben), Pfadi-Krawatte |
 | 2 | 3 | 270 | 65 | Kompass |
 | 3 | 5 | 550 | 120 | 2 Milch |
-| **Total** | **13** | **1160** | **210** | |
+| 4 | 5 | 530 | 110 | Armband |
+| 5 | 4 | 510 | 120 | Seil, Material |
+| 6 | 4 | 520 | 115 | – |
+| 7 | 5 | 850 | 190 | Lager-T-Shirt |
+| **Total** | **31** | **3570** | **745** | |
 
 ---
 
@@ -255,6 +469,7 @@ Diese sind keine Hauptaufgaben, werden aber durch sie oder voneinander freigesch
 | Die versunkene Glocke (tauchen) | Bootsverleiher | sofort |
 | Aufgaben auf der Alp ([Bauernhof](bauernhof.md)) | Familie Zbinden | sofort |
 | Markttag in Lindwil (wiederholbar) – **nur am Mittwoch** | Frau Imhof | sofort |
+| Samstag beim Rudel (wiederholbar) – **nur am Samstag von 14 bis 18 Uhr** | Mia | Kapitel 4 |
 | Abteilung gründen | Abteilungsfenster | Kapitel 2 |
 
 ---
@@ -266,7 +481,7 @@ Nichts davon blockiert das Durchspielen. Es sind Unterschiede zum Konzept
 
 | # | Thema | Konzept | Umgesetzt | Vorschlag |
 |---|---|---|---|---|
-| 1 | Kapitel 4–7 | 7 Kapitel | nur 1–3 | Kapitel 4–5 ist in `entwicklung.md` (Ausbau zur Alpha) eingeplant; die Schlucht für Kapitel 5 steht, das Ostufer und die neue Brücke fehlen. |
+| 1 | Kapitel 4–7 | 7 Kapitel | ✅ erledigt | Länge und Schwierigkeit im Spieltest messen. |
 | 2 | Wohnort der Eule | Altersheim in Lindwil | sitzt beim Pfadiheim | Konzept anpassen oder bewusst so lassen (einfacher zu spielen). |
 | 3 | Kapitel 1 hat 6 Aufgaben | eigene Aufgabe «Der Weg zum Falkennest» (Karte lesen, Landmarke, Aussichtspunkt, Schnellreise) | fehlt; Karte lesen kommt erst in Kapitel 3, Aussichtspunkt ist Nebenaufgabe | Entweder Konzept nachführen oder Aufgabe ergänzen. |
 | 4 | Klemmende Tür | Hebel aus einem Ast herstellen (erstes Werkzeug) | Tür einfach aufdrücken | Das erste selbst hergestellte Werkzeug fehlt im Ablauf von Kapitel 1. |

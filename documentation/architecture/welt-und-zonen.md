@@ -58,8 +58,13 @@ betroffenen Zonen im Hintergrund neu und tauschen sie aus, ohne dass Dorf oder L
 **Hinfinden:** Taste N zeigt das nächste Dorf auf Minikarte, Kompass und Karte ([Orientierung](../gameplay/orientierung.md)). Die Aufgabe
 «Über den Talrand» der Eule führt nach Kapitel 3 zum ersten Dorf.
 
-**Noch nicht drin:** Die Häuser sind Kulisse (nicht betretbar, kein Handel, keine Auftraggebenden), und Spieler können dort noch
-nicht bauen ([Bauen 2.2](../gameplay/bauen.md)).
+**In den Dörfern:** Stand mit Laden und Aufgaben (E-068), Grundstücke für Eigenheim und Pfadiheim (E-066). **Noch nicht drin:** Die Häuser
+der Leute sind Kulisse, man kann sie nicht betreten.
+
+**Nebeltal** (Nordosten des Tannentals, Kapitel 6): Hinter der Hängebrücke führt der alte Weg über den Nebelgrat hinunter zum Bergsee und zur Ruine
+Hohenfels. Den Nebel macht ein `FogZone`-Knoten: Je näher die Kamera der Mitte kommt, desto dichter; von oben sieht man das Nebelmeer.
+Nach Kapitel 6 wird er dünner (`thins_after_quest`, `thin_share`). Gelände: `tools/world/terrain_shape.py`, Ruine:
+`tools/blender/places/make_hohenfels.py`.
 
 | Teil | Datei |
 |---|---|

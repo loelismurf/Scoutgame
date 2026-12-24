@@ -11,6 +11,7 @@ Stand: Block D, erweitert mit Grafik-Auftrag 6 (Aussichtsturm, Baumhaus). Konzep
 | Waldhütte | 4 | Bauzone | 4 | 60 Holz, 20 Bretter, 10 Seil, 6 Stein |
 | Baumhaus | 6 | Baumhaus-Baum | 4 | 80 Holz, 40 Bretter, 20 Seil, 10 Nägel |
 | Aussichtsturm | 8 | Bauzone | 5 | 120 Holz, 60 Bretter, 30 Seil, 20 Stein |
+| Hängebrücke (Bau des ganzen Tals) | – | feste Stelle an der Schlucht | 3 | 8 Stein, 10 Holz, 6 Seil, 14 Bretter, 6 Nägel |
 
 Das Material von Baumhaus und Turm entspricht dem [Konzept](../konzept/07-belohnung-fortschritt-ressourcen.md).
 Auf den **Aussichtsturm** führen Treppen (Plattform auf 8,3 m), ins **Baumhaus** eine Leiter (Boden auf 3,5 m).
@@ -35,6 +36,16 @@ Auf den **Aussichtsturm** führen Treppen (Plattform auf 8,3 m), ins **Baumhaus*
 6. **Abreissen:** Nur, wenn niemand sonst mitgebaut hat. Zurück kommt das Material der fertigen Etappen und
    das schon Gebrachte. Abteilungsbauten reisst nur die Abteilungsleitung ab.
 7. **Klettern:** An der Leiter «Hinaufklettern» oder «Hinunterklettern» (E). Springen lässt die Leiter los.
+
+## Bauten des ganzen Tals (E-074)
+
+Die **Hängebrücke** über die Tannbachschlucht gehört niemandem und allen: Der Server legt die Baustelle beim Start selbst an
+(`CommunitySite`, Marker in `scenes/story/kapitel_5.tscn`), alle dürfen mithelfen, niemand kann sie abreissen, und im Baumenü erscheint sie nicht
+(`community = true` im Bauplan). Pro Welt gibt es genau eine. Das Ziel der Geschichte gilt für alle, sobald sie steht: Wer später
+dazukommt, geht direkt hinüber. Das Material ist darum klein gehalten, eine Person allein schafft es.
+
+`SuspensionBridge` legt Seile und Bretter zwischen den beiden Toren aus. Länge und Durchhang (`span`, `sag`) stehen in
+`scenes/buildings/haengebruecke.tscn`, Etappen in `data/buildings/haengebruecke.tres`.
 
 ## Technik
 

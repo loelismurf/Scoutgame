@@ -197,7 +197,7 @@ bewusst etwas Besonderes.
 
 ## 7. Tagespläne der Figuren (Konzept 2 «NPC-Tagesabläufe», E-043)
 
-Sieben Figuren gehen nach einem Tagesplan durchs Tal. Unter dem Namen steht, was sie gerade tun («backt Brot»,
+Zehn Figuren gehen nach einem Tagesplan durchs Tal. Unter dem Namen steht, was sie gerade tun («backt Brot»,
 «Mittagspause»), und wenn sie nichts Besonderes zu sagen haben, passt der Gruss dazu.
 
 | Figur | Ein normaler Tag | Besonders |
@@ -209,6 +209,7 @@ Sieben Figuren gehen nach einem Tagesplan durchs Tal. Unter dem Namen steht, was
 | Tante Vreni | 07 im Garten · 15 plaudert am Brunnen · 17:30 daheim | **Samstag: Pfadi-Nachmittag** im Heim |
 | Luca | tagsüber beim Heim · 20 am Feuer · 22 schläft | **Freitag: Volleyball am Birkensee** |
 | Ayla | tagsüber beim Heim · 20 singt am Feuer · 22 schläft | **Samstag: Pfadi-Nachmittag** am Feuer |
+| Mia, Jonas, Noa | auf dem Dorfplatz | **Samstag ab 13:15: Wolfsrudel** beim Falkennest (nach Kapitel 4 mit eigener Aufgabe) |
 
 **So funktioniert es**
 

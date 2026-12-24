@@ -3,12 +3,12 @@
 Arbeitsliste zum [Entwicklungsplan](documentation/konzept/09-entwicklungsplan.md). Nach jedem erledigten
 Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar, wo es weitergeht.
 
-**Nächster offener Punkt:** Welt füllen – gebietseigene Sammelgüter mit Verwendung, neu auch für die Dörfer im offenen Land (Block «Welt füllen»,
-vor dem Ausbau zur Alpha). Block E ist programmiert (E-036, E-037); Block D ist programmiert; Spielspass-Test 2 und Tag
+**Nächster offener Punkt:** Spieltest der ganzen Geschichte (Kapitel 1–7) mit echten Personen, dabei Geräusche anhören und Baukosten messen;
+danach «Server-Betrieb & Moderation» aus dem Ausbau zur Alpha. Block E ist programmiert (E-036, E-037); Block D ist programmiert; Spielspass-Test 2 und Tag
 `v0.2-slice` siehe unten.
 **Grafik:** Auftrag 0 (Blender-Werkzeuge, E-040), Auftrag 1 (Stil-Test, 10 Objekte, E-044), Auftrag 2 (Licht und Atmosphäre, E-056) und
 Aufträge 3 (Vegetation, E-045), 4 (Sammelstellen), 5 (Bausätze), 6 (Bauten, E-048), 7 (Orte, E-049 bis E-051), 8 (Requisiten), 9 (Gegenstände), 10 (Leute im Dorf, E-052, und Aussehen der Spielfigur, E-055), 11 (Bewegungen), 12 (Tiere, E-053), 13 (Effekte, E-054) und 14 (2D-Grafik) umgesetzt.
-Damit sind alle Aufträge 0–14 umgesetzt. **Rezepte (E-067), Handel und Aufgaben in den Dörfern (E-068), Lagerbauten (E-069) sind drin. Als Nächstes: Geräusche und Schlagbewegung (E-047), dann Kapitel 4–7.** Bilder:
+Damit sind alle Aufträge 0–14 umgesetzt. **Geräusche (E-071), Angeln, Bogen und Musik, Kleider im Laden (E-073) und die Kapitel 4–7 (E-072, E-074) sind drin. Als Nächstes: die ganze Geschichte mit echten Personen spielen, Geräusche anhören, dann Server-Betrieb und Moderation.** Bilder:
 ([Copilot-Auftrag](documentation/grafik/copilot-auftrag-objekte.md)). Vor einer Veröffentlichung: Rechte der Copilot-Bilder klären.
 **Am Schluss gesammelt (macht der Entwickler):** Stil-Test M4 auf dem Referenz-PC (Schaukasten `tests/art/kit_showcase.tscn`),
 Test auf echtem schwachem PC ([Ablauf](documentation/spieltests/schwacher-pc.md)),
@@ -236,7 +236,7 @@ Sammelgüter und – am wichtigsten – Spielspass-Test 1 mit echten Personen.
   Nebel-Orientierungslauf (Nebel) → [Alltagssysteme 6](documentation/gameplay/alltagssysteme.md#quests-nur-zu-bestimmten-zeiten), E-042
 - [x] Einfache Tagespläne für 2–3 NPCs – ausgebaut auf 7 Figuren mit Wochentags- und Regenvarianten, Marktstand
   am Mittwoch, Figuren auf der Karte → [Alltagssysteme](documentation/gameplay/alltagssysteme.md) Abschnitt 7, E-043
-- [ ] Gebietseigene Sammelgüter mit Verwendung (z. B. Tannzapfen, Pilze nach Regen)
+- [~] Gebietseigene Sammelgüter mit Verwendung – Pilze und Kräuter mit Rezepten sind drin (E-067), weitere pro Gebiet offen
 - [ ] Spielspass-Test 1 nachholen (5 Personen, Kapitel 1–3)
 
 ### Open World, Dörfer, Bewegung und Landschaft (Wunsch Entwickler, 2026-12-24)
@@ -244,7 +244,7 @@ Sammelgüter und – am wichtigsten – Spielspass-Test 1 mit echten Personen.
 - [x] Dörfer entstehen in der ganzen Welt von selbst, wachsen mit den Spieltagen, Karte «Ganzes Land»
 - [x] Gehen, Traben und Rennen neu, Füsse rutschen nicht mehr (E-058)
 - [x] Landschaft viel detailreicher: dichter Kleinkram am Boden, feineres Gelände (E-059)
-- [ ] Aufgaben, Handel oder Sammelgüter in den neuen Dörfern (heute Kulisse mit Leuten und Tieren; «Über den Talrand» führt hin)
+- [x] Aufgaben und Handel in den neuen Dörfern (E-068)
 
 ### Umbauten: Baumenü, Wasser, Tauchen, Minikarte, Bauernhof (Wunsch Entwickler, 2026-12-24)
 - [x] Baumenü mit Bildern, Material beim Darüberfahren, «i» für Touch → [Bauen](documentation/gameplay/bauen.md), E-060
@@ -253,8 +253,8 @@ Sammelgüter und – am wichtigsten – Spielspass-Test 1 mit echten Personen.
 - [x] Minikarte mit Zoom, Wegweiser zum nächsten Dorf → [Orientierung](documentation/gameplay/orientierung.md), E-064
 - [x] Bauernhof: Schwein, Pferd, Katze, Jungtiere, Milch/Eier/Wolle, 4 Aufgaben, Job, 2 Tagesaufgaben → [Bauernhof](documentation/gameplay/bauernhof.md), E-063
 - [x] Storyline abgeglichen, Kapitel 3 um zwei Aufgaben ergänzt → [Storyline](documentation/gameplay/storyline-ablauf.md), E-065
-- [ ] Verwendung für Milch, Eier und Wolle in Rezepten (Kochen, Nähtisch)
-- [ ] Bildrate auf «Ultra» bei der Alp verbessern (43 Bilder pro Sekunde in 1920 × 1080, meist Boden und Gras; «Hoch»: 113)
+- [x] Verwendung für Milch, Eier und Wolle in Rezepten (E-067)
+- [x] Bildrate auf «Ultra» bei der Alp verbessert, 64 statt 43 Bilder pro Sekunde (E-070)
 
 ### Ressourcen abbauen (Wunsch Entwickler, E-047)
 Beschreibung und Werte: [Ressourcen abbauen](documentation/gameplay/ressourcen-abbauen.md).
@@ -262,13 +262,13 @@ Beschreibung und Werte: [Ressourcen abbauen](documentation/gameplay/ressourcen-a
 - [x] Beil und Pickel an der Werkbank, Totholz und Steinhaufen brauchen Schläge
 - [x] Speichern, Mehrspieler, Tests, Quest-Texte
 - [ ] Raten im Spieltest messen, danach Baukosten aus E-046 neu festlegen
-- [ ] Geräusche und Schlagbewegung der Figur
+- [x] Geräusche und Schlagbewegung der Figur → [Geräusche](documentation/gameplay/geraeusche.md), E-071 (anhören steht noch aus)
 
 ### Bauen an drei Orten (Wunsch Entwickler, E-046)
 Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
 - [x] Heutiges Bausystem und Zielbild dokumentiert
 - [ ] Grundlage: Art der Bauzone, erlaubte Orte pro Bauplan, `can_place`, Obergrenzen, Baumenü nach Ort
-- [ ] Lager: Lagerfelder, Lagerbauten, Abschluss erst nach vollständigem Abbau
+- [x] Lager: Lagerfelder, Lagerbauten, Abschluss erst nach vollständigem Abbau (E-069)
 - [x] Grundstück: Stelle wählen, einebnen, roden, automatischer Weg – in jedem Dorf im offenen Land statt in Lindwil (E-066)
 - [x] Eigenheim Stufe 2 und 3: Etappen, drei Ausbauten, Umziehen, Dekoration; Kosten neu festlegen (E-047) → frei bauen statt Stufen (E-066); Kosten im Spieltest messen
 - [x] Vereinsheim: dieselben drei Stufen auf grösserem Grundstück, alle Mitglieder dürfen alles → bis vier Geschosse, 558 Bauelemente (E-066)
@@ -278,13 +278,14 @@ Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
 ### Ausbau zur Alpha
 - [ ] Server-Betrieb & Moderation komplett (2 Wo.)
 - [ ] Abteilungen komplett: alle Rollen, Kleingruppen, Kalender, Abstimmungen (2 Wo.)
-- [ ] Neue Gebiete: Spiegelsee, Alp Sonnenegg, Schlucht mit Hängebrücke (4 Wo.)
-- [ ] Story-Kapitel 4–5, NPC-Leitungsmission (2 Wo.)
+- [~] Neue Gebiete: Alp Sonnenegg, Schlucht mit Hängebrücke und Nebeltal sind drin; offen: Spiegelsee
+- [x] Story-Kapitel 4–7 mit Wolfsrudel, Hängebrücke, Nebeltal und Sternenlager → [Storyline](documentation/gameplay/storyline-ablauf.md), E-072, E-074
 - [x] Endlose Geschichte (Wunsch Entwickler): Geschichtenweber erfindet nach dem letzten Kapitel endlos
   Geschichten in 3 Episoden, ab Kapitel 1 immer 3 Entdeckungsorte mit Wimpel in der Welt und auf der Karte,
   erlebte Geschichten im Tagebuch (E-039,
   [Endlose Geschichte](documentation/gameplay/endlose-geschichte.md))
-- [ ] Freizeit & Charakter: Angeln, Bogenschiessen, Fotomodus, Kanu (2 Wo.) – Schwimmen und Charakter-Editor sind erledigt
+- [x] Kleider im Laden und als Belohnung → [Aussehen](documentation/gameplay/aussehen.md), E-073
+- [~] Freizeit & Charakter: Angeln, Bogenschiessen und Musik am Feuer sind drin ([Minispiele](documentation/gameplay/minispiele.md)); offen: Fotomodus, Kanu
 - [ ] Qualität & Alpha-Start: Performance, Barrierefreiheit, Feedback-Formular, 20–40 Testpersonen (2 Wo.)
 - [ ] Meilenstein M7, Tag `v0.3-alpha`
 
@@ -365,3 +366,4 @@ Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
 | 2026-12-24 | Umbauten: Baumenü mit Bildern (E-060), Wasser mit Strömung und Tiefe (E-061), Tauchen mit Atem (E-062), Bauernhof mit drei neuen Tierarten, Produkten und Aufgaben (E-063), Minikarte und Wegweiser (E-064), Kapitel 3 bis zur alten Brücke und neuer Zieltyp «Dorf besuchen» (E-065); behoben: harte Rechtecke im Wasserfall | GUT 416/416, Rauchtest und Netzwerktest bestanden, Bilder in beiden Renderern geprüft; Bildrate am gewohnten Messpunkt wie zuvor (Hoch 157, Ultra 74) |
 | 2026-12-24 | Pfadiheime und Eigenheime in jedem erzeugten Dorf (E-066): `TerrainLot`, `HomeService`, `HomeRules`, `HomePlacer`, Heim-Fenster, 558 Bauelemente, 16 Raumarten, 11 Bilderbücher, 3 Baupläne; Falkennest: Treppe und Nähtisch behoben → [Heime](documentation/gameplay/heime.md) | GUT 408/408, Rauchtest und Netzwerktest bestanden (auch mit 572 Bauten beim Beitritt), Bildertour `--nur=bauheim` und `--nur=heim` geprüft |
 | 2026-12-24 | Rezepte an Feuerstelle, Backofen und Nähtisch, Pilze und Kräuter (E-067); Marktstände, gesuchte Ware und acht Aufgaben in den Dörfern (E-068); Lagerfelder mit Pflicht zum Abbau (E-069); Ultra schneller (E-070) → [Bauen](documentation/gameplay/bauen.md), [Lager](documentation/gameplay/lager.md) | GUT 449/449, Smoke- und Netzwerktest bestanden; Alp Ultra 64 FPS (vorher 43) |
+| 2026-12-25 | Geräusche und Schläge im Takt (E-071); Angeln, Bogenschiessen, Musik am Feuer; Kleider im Laden (E-073); Kapitel 4–7 mit Wolfsrudel, Hängebrücke des Tals (E-074), Nebeltal, Ruine Hohenfels und Sternenlager (E-072); behoben: «!» über ausgeblendeten Figuren, Begleiter und Geschichte blendeten dieselbe Figur gegeneinander ein | GUT 480/480, Rauchtest und Netzwerktest bestanden, Bilder in beiden Renderern geprüft; «Hoch» 107–150 FPS (1920 × 1080); Geräusche nur gemessen, nicht angehört |
