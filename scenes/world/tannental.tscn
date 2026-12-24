@@ -54,6 +54,9 @@
 [ext_resource type="Resource" path="res://data/discoveries/fuchsbau.tres" id="d_fuchsbau"]
 [ext_resource type="Resource" path="res://data/discoveries/fuchsenhubel.tres" id="d_fuchsenhubel"]
 [ext_resource type="Resource" path="res://data/discoveries/birkensee_steg.tres" id="d_birkensee_steg"]
+[ext_resource type="Resource" path="res://data/discoveries/birkensee_glocke.tres" id="d_birkensee_glocke"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_bell.tscn" id="task_bell"]
+[ext_resource type="PackedScene" path="res://assets/models/vehicles/rowboat.glb" id="m_rowboat"]
 [ext_resource type="Resource" path="res://data/discoveries/tannbach_gumpe.tres" id="d_tannbach_gumpe"]
 [ext_resource type="Resource" path="res://data/discoveries/rastplatz_wanderweg.tres" id="d_rastplatz_wanderweg"]
 [ext_resource type="Resource" path="res://data/discoveries/grauhorn_gipfel.tres" id="d_grauhorn_gipfel"]
@@ -469,6 +472,36 @@ position = Vector3(143, 0, 108)
 rotation_degrees = Vector3(0, -60, 0)
 data = ExtResource("npc_boat_renter")
 
+[node name="AbfallSee1" parent="Interactables" instance=ExtResource("32_task_litter") groups=["snap_to_ground"]]
+position = Vector3(164, 0, 103)
+rotation_degrees = Vector3(0, 20, 0)
+interaction_id = "abfall_see_1"
+prompt_text = "Abfall heraufholen"
+
+[node name="AbfallSee2" parent="Interactables" instance=ExtResource("32_task_litter") groups=["snap_to_ground"]]
+position = Vector3(172, 0, 122)
+rotation_degrees = Vector3(0, 75, 0)
+interaction_id = "abfall_see_2"
+prompt_text = "Abfall heraufholen"
+
+[node name="AbfallSee3" parent="Interactables" instance=ExtResource("32_task_litter") groups=["snap_to_ground"]]
+position = Vector3(183, 0, 80)
+rotation_degrees = Vector3(0, 140, 0)
+interaction_id = "abfall_see_3"
+prompt_text = "Abfall heraufholen"
+
+[node name="Seeglocke" parent="Interactables" instance=ExtResource("task_bell") groups=["snap_to_ground"]]
+position = Vector3(201, 0, 101)
+rotation_degrees = Vector3(0, 65, 0)
+interaction_id = "seeglocke"
+prompt_text = "Inschrift freiwischen"
+metadata/ground_offset = -0.3
+
+[node name="WrackBirkensee" parent="Interactables" instance=ExtResource("m_rowboat") groups=["snap_to_ground"]]
+position = Vector3(204.5, 0, 97.5)
+rotation_degrees = Vector3(4, 25, 158)
+metadata/ground_offset = 0.55
+
 [node name="GuildBoardWiese" parent="Interactables" instance=ExtResource("49_guild_board") groups=["snap_to_ground"]]
 position = Vector3(-27, 0, 49.5)
 rotation_degrees = Vector3(0, 90, 0)
@@ -851,6 +884,12 @@ position = Vector3(146, 0, 98)
 script = ExtResource("d_spot")
 discovery = ExtResource("d_birkensee_steg")
 radius = 8.0
+
+[node name="BirkenseeGlocke" type="Area3D" parent="Discoveries" groups=["snap_to_ground"]]
+position = Vector3(201, 0, 101)
+script = ExtResource("d_spot")
+discovery = ExtResource("d_birkensee_glocke")
+radius = 6.0
 
 [node name="TannbachGumpe" type="Area3D" parent="Discoveries" groups=["snap_to_ground"]]
 position = Vector3(62, 0, -222)

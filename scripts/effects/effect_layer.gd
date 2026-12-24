@@ -10,11 +10,13 @@ const DUST: StringName = &"dust"
 const SPLASH: StringName = &"splash"
 const LEAVES: StringName = &"leaves"
 const SPARKS: StringName = &"sparks"
+const BUBBLES: StringName = &"bubbles"
 const BURSTS: Dictionary[StringName, PackedScene] = {
 	DUST: preload("res://scenes/effects/dust_puff.tscn"),
 	SPLASH: preload("res://scenes/effects/splash.tscn"),
 	LEAVES: preload("res://scenes/effects/leaf_burst.tscn"),
 	SPARKS: preload("res://scenes/effects/stone_sparks.tscn"),
+	BUBBLES: preload("res://scenes/effects/bubbles.tscn"),
 }
 const FALLING_LEAVES: PackedScene = preload("res://scenes/effects/falling_leaves.tscn")
 const TRACK_MATERIAL: ShaderMaterial = preload("res://assets/materials/effects/tracks.tres")
@@ -60,6 +62,10 @@ func _ready() -> void:
 	underwater.name = "Underwater"
 	underwater.world = world
 	add_child(underwater)
+	var lake_life := LakeLife.new()
+	lake_life.name = "LakeLife"
+	lake_life.world = world
+	add_child(lake_life)
 	_leaves = FALLING_LEAVES.instantiate() as GPUParticles3D
 	add_child(_leaves)
 

@@ -1,9 +1,10 @@
-# Wählt die passende Bewegung einer Figur: stehen, gehen, traben, rennen, springen – oder eine Tätigkeit (perform).
+# Wählt die passende Bewegung einer Figur: stehen, gehen, traben, rennen, springen, schwimmen, tauchen – oder eine Tätigkeit (perform).
 #
 # Das Skript schaut nur, wie schnell sich die Figur durch die Welt bewegt. Darum funktioniert es für die eigene
 # Figur und für Mitspieler gleich, und der Server muss keine Animationen übertragen.
 # Beim Wechsel zwischen Gehen, Traben und Rennen läuft der Schritt weiter (gleicher Fuss vorn), und die Figur legt sich
 # beim Anlaufen, Bremsen und in Kurven etwas hinein.
+# Steht die Figur tiefer im See, als sie gross ist, schwimmt sie – auch das sieht das Skript an ihrem Ort.
 # Auf Wegen hebt es das Modell auf die gezeichnete Wegfläche, die etwas über dem begehbaren Boden liegt.
 # Die Animationen kommen aus dem Blender-Modell (tools/blender/characters/, Bewegungen: tools/blender/lib/figure_moves.py).
 class_name FigureAnimator
@@ -23,6 +24,19 @@ const LEAN_PER_ACCELERATION: float = 0.011
 const MAX_LEAN: float = 0.13
 ## So schnell folgt die Neigung.
 const LEAN_SPEED: float = 7.0
+const CONFIG: PlayerConfig = preload("res://data/balancing/player.tres")
+## Etwas früher als die Schwimmtiefe: Mitspieler kommen gerundet und mit Verzögerung an.
+const SWIM_MARGIN: float = 0.12
+## So viel tiefer als beim Schwimmen beginnt das Tauchen.
+const DIVE_MARGIN: float = 0.3
+## Beim Tauchen liegt der Körper so viel tiefer als beim Schwimmen (sonst schwebte er weit über dem Seegrund).
+const DIVE_DROP: float = 0.65
+## Beim Ab- und Auftauchen neigt sich der Körper um seine Mitte (Höhe über dem Ursprung).
+const DIVE_PIVOT: float = 1.05
+const MAX_DIVE_PITCH: float = 0.75
+const DIVE_PITCH_SPEED: float = 4.0
+## Züge pro Sekunde ergeben sich aus dem Tempo: So weit kommt die Figur mit einem Zug.
+const STROKE: Dictionary[StringName, float] = {FigureMoves.SWIM: 3.4, FigureMoves.DIVE: 4.6}
 ## Bricht nicht ab, wenn sich die Figur dabei bewegt.
 const KEEPS_MOVING: Array[StringName] = [FigureMoves.CLIMB]
 ## Weiter als so viele Meter pro Schritt: Die Figur wurde versetzt (Laden, Zurücksetzen), nicht bewegt.
@@ -64,9 +78,13 @@ var _last_position: Vector3
 var _velocity: Vector3 = Vector3.ZERO
 var _path_checked_at: Vector3 = Vector3.INF
 var _path_lift: float = 0.0
+var _shown_lift: float = 0.0
 var _strides: Dictionary[StringName, float] = USUAL_STRIDES.duplicate()
 var _steps: StepEffects
 var _lean: Vector2 = Vector2.ZERO  # x = vor/zurück, y = seitlich (Bogenmass)
+var _water_depth: float = -INF
+var _dive_pitch: float = 0.0  # Neigung beim Tauchen (Bogenmass, positiv = Kopf hoch)
+var _dive_drop: float = 0.0
 
 @onready var _figure: Node3D = get_parent() as Node3D
 
@@ -87,6 +105,8 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	var moved: Vector3 = _figure.global_position - _last_position
 	_last_position = _figure.global_position
+	var world: GameWorld = GameWorld.of(self)
+	_water_depth = world.water_depth_at(_figure.global_position) if world != null else -INF
 	_stand_on_path(delta)
 	if is_performing():
 		_action_left -= delta
@@ -122,8 +142,27 @@ func _lean_into(acceleration: Vector3, delta: float) -> void:
 	if get_current() not in GAITS:
 		wanted = Vector2.ZERO
 	_lean = _lean.lerp(wanted, 1.0 - exp(-LEAN_SPEED * delta))
-	model.rotation.x = _lean.x
+	_dive(delta)
+	model.rotation.x = _lean.x + _dive_pitch
 	model.rotation.z = _lean.y
+
+
+# Neigt den tauchenden Körper in die Richtung, in die er sich bewegt, und senkt ihn ab.
+func _dive(delta: float) -> void:
+	var pitch: float = 0.0
+	if is_diving():
+		pitch = clampf(atan2(_velocity.y, maxf(Vector2(_velocity.x, _velocity.z).length(), 0.8)), -MAX_DIVE_PITCH, MAX_DIVE_PITCH)
+	var weight: float = 1.0 - exp(-DIVE_PITCH_SPEED * delta)
+	_dive_pitch = lerpf(_dive_pitch, pitch, weight)
+	_dive_drop = lerpf(_dive_drop, DIVE_DROP if is_diving() else 0.0, weight)
+
+
+func is_diving() -> bool:
+	return _water_depth > CONFIG.float_depth + DIVE_MARGIN
+
+
+func is_swimming() -> bool:
+	return _water_depth > CONFIG.float_depth - SWIM_MARGIN
 
 
 func _stand_on_path(delta: float) -> void:
@@ -131,7 +170,10 @@ func _stand_on_path(delta: float) -> void:
 		_path_checked_at = _figure.global_position
 		var world: GameWorld = get_tree().get_first_node_in_group(GameWorld.GROUP) as GameWorld
 		_path_lift = world.path_lift_at(_figure.global_position) if world != null else 0.0
-	model.position.y = lerpf(model.position.y, _path_lift, 1.0 - exp(-SMOOTHING * delta))
+	_shown_lift = lerpf(_shown_lift, _path_lift, 1.0 - exp(-SMOOTHING * delta))
+	# Das Modell dreht sich um die Füsse; damit es sich um die Körpermitte neigt, rückt es entsprechend nach.
+	model.position.y = _shown_lift - _dive_drop + DIVE_PIVOT * (1.0 - cos(_dive_pitch))
+	model.position.z = -DIVE_PIVOT * sin(_dive_pitch)
 
 
 ## Name der Animation, die gerade läuft.
@@ -178,6 +220,10 @@ func _usual_item() -> ItemData:
 ## Spielt die Bewegung, die zu diesem Tempo passt. Schritte laufen so schnell wie die Figur.
 func update_animation(velocity: Vector3) -> void:
 	var speed: float = Vector2(velocity.x, velocity.z).length()
+	if is_swimming() and _action != FigureMoves.CLIMB:
+		stop_action()
+		_swim(speed)
+		return
 	if is_performing():
 		if speed < walk_from or _action in KEEPS_MOVING:
 			_play(_action, 1.0)
@@ -191,6 +237,18 @@ func update_animation(velocity: Vector3) -> void:
 		var gait: StringName = gait_for(speed)
 		_steps.step_length = stride_of(gait) * 0.5
 		_play(gait, speed * _player.get_animation(gait).length / stride_of(gait))
+
+
+func _swim(speed: float) -> void:
+	if is_diving():
+		_steps.step_length = STROKE[FigureMoves.DIVE]
+		var full_speed: float = maxf(speed, absf(_velocity.y))
+		_play(FigureMoves.DIVE, clampf(full_speed * _player.get_animation(FigureMoves.DIVE).length / STROKE[FigureMoves.DIVE], 0.45, 2.0))
+	elif speed < walk_from:
+		_play(FigureMoves.TREAD, 1.0)
+	else:
+		_steps.step_length = STROKE[FigureMoves.SWIM] * 0.5
+		_play(FigureMoves.SWIM, speed * _player.get_animation(FigureMoves.SWIM).length / STROKE[FigureMoves.SWIM])
 
 
 ## Gehen, traben oder rennen? Wer schon trabt oder rennt, bleibt dabei, bis er deutlich langsamer ist.

@@ -34,6 +34,32 @@ extends Resource
 ## Wird Springen kurz vor der Landung gedrückt, zählt der Druck noch so lange.
 @export_range(0.0, 0.5, 0.01, "suffix:s") var jump_buffer_time: float = 0.0
 
+@export_group("Schwimmen und Tauchen")
+## So tief liegen die Füsse unter dem Wasserspiegel, wenn die Figur an der Oberfläche schwimmt. Ist es seichter, geht sie.
+@export_range(0.5, 1.6, 0.01, "suffix:m") var float_depth: float = 1.35
+## Tempo an der Oberfläche.
+@export_range(0.0, 10.0, 0.1, "suffix:m/s") var swim_speed: float = 0.0
+## Waagrechtes Tempo unter Wasser.
+@export_range(0.0, 10.0, 0.1, "suffix:m/s") var dive_speed: float = 0.0
+## Mit gedrückter Renntaste ist die Figur im Wasser so viel schneller.
+@export_range(1.0, 3.0, 0.05) var swim_sprint_factor: float = 1.0
+## Tempo beim Ab- und Auftauchen. Unter 3 m/s bleiben, sonst sieht es wie ein Sprung aus.
+@export_range(0.0, 3.0, 0.1, "suffix:m/s") var dive_vertical_speed: float = 0.0
+## Auftrieb: So schnell steigt die Figur unter Wasser von selbst.
+@export_range(0.0, 2.0, 0.05, "suffix:m/s") var buoyancy: float = 0.0
+## Wie schnell die Figur im Wasser auf Tempo kommt und anhält. Klein = sie gleitet länger.
+@export_range(0.0, 50.0, 0.5, "suffix:m/s²") var water_acceleration: float = 0.0
+## Absprung aus dem Wasser auf einen Steg oder ein Boot (nur, wenn die Figur dagegen schwimmt).
+@export_range(0.0, 10.0, 0.1, "suffix:m/s") var water_jump_velocity: float = 0.0
+## So lange reicht der Atem unter Wasser. Danach steigt die Figur von selbst auf – sonst passiert nichts.
+@export_range(1.0, 300.0, 1.0, "suffix:s") var breath_seconds: float = 30.0
+## So lange dauert es an der Luft, bis der Atem wieder ganz voll ist.
+@export_range(0.5, 60.0, 0.5, "suffix:s") var breath_recovery_seconds: float = 5.0
+## War der Atem leer, braucht es mindestens diesen Anteil, bevor man wieder abtauchen kann.
+@export_range(0.0, 1.0, 0.05) var breath_needed_share: float = 0.0
+## Unter diesem Anteil blinkt die Atemanzeige.
+@export_range(0.0, 1.0, 0.05) var breath_warning_share: float = 0.0
+
 @export_group("Interaktion")
 ## Radius um die Figur, in dem interaktive Objekte erkannt werden.
 @export_range(0.0, 5.0, 0.1, "suffix:m") var interaction_radius: float = 0.0

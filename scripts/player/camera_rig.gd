@@ -29,6 +29,10 @@ var _distance: float = 0.0
 var _skip_next_mouse_motion: bool = false
 # Bei offenem Menü braucht man die Maus für Knöpfe – dann dreht sich die Kamera nicht.
 var _menu_open: bool = false
+## Beim Tauchen liegt die Figur waagrecht: Die Kamera schaut dann auf eine tiefere Stelle.
+var is_low: bool = false
+# Höhe des Punktes, auf den die Kamera schaut; zieht weich zwischen height und diving_height.
+var _height: float = 0.0
 # Seitliche Verschiebung (Schulterblick im Baumodus); _shoulder zieht weich zu _shoulder_target.
 var _shoulder: float = 0.0
 var _shoulder_target: float = 0.0
@@ -45,6 +49,7 @@ func _ready() -> void:
 	_yaw = target.global_rotation.y
 	_pitch = deg_to_rad(config.start_pitch_deg)
 	_distance = config.distance
+	_height = config.height
 	_spring_arm.spring_length = _distance
 	global_position = _get_target_point()
 	_apply_rotation()
@@ -82,6 +87,7 @@ func _process(delta: float) -> void:
 		_rotate_by(stick * deg_to_rad(config.gamepad_sensitivity) * delta)
 
 	_apply_rotation()
+	_height = lerpf(_height, config.diving_height if is_low else config.height, _smooth_weight(config.zoom_smoothing * 0.3, delta))
 	_spring_arm.spring_length = lerpf(
 		_spring_arm.spring_length, _distance, _smooth_weight(config.zoom_smoothing, delta))
 	_shoulder = lerpf(_shoulder, _shoulder_target, _smooth_weight(config.zoom_smoothing, delta))
@@ -139,7 +145,7 @@ func _apply_rotation() -> void:
 
 func _get_target_point() -> Vector3:
 	# Die interpolierte Position ist auch bei hohen Bildraten ruckelfrei.
-	return target.get_global_transform_interpolated().origin + Vector3.UP * config.height
+	return target.get_global_transform_interpolated().origin + Vector3.UP * _height
 
 
 # Gewicht für weiches Nachziehen, unabhängig von der Bildrate.

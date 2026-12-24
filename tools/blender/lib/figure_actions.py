@@ -8,6 +8,7 @@ from collections.abc import Callable
 
 import bpy
 import figure as fg
+import figure_water
 from body_pose import SIDES, BodyPose, Skeleton
 
 Action = Callable[[BodyPose, float], None]
@@ -275,7 +276,7 @@ ACTIONS: dict[str, tuple[float, Action, int]] = {
 
 def add_all(rig: bpy.types.Object, standing: fg.Pose) -> None:
     skeleton = Skeleton(rig, standing)
-    for name, (seconds, action, step) in ACTIONS.items():
+    for name, (seconds, action, step) in (ACTIONS | figure_water.ACTIONS).items():
         def pose_at(t: float, action: Action = action) -> fg.Pose:
             pose = BodyPose(skeleton)
             action(pose, t)

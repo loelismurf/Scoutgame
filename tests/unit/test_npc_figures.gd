@@ -80,11 +80,11 @@ func _check_model(scene: PackedScene, label: String) -> void:
 	for bone: String in BONES:
 		assert_gte(skeleton.find_bone(bone), 0, "%s: Knochen %s" % [label, bone])
 	var player := model.get_node("AnimationPlayer") as AnimationPlayer
-	for move: StringName in WAYS + FigureMoves.LOOPS + FigureMoves.GESTURES:
+	for move: StringName in WAYS + FigureMoves.LOOPS + FigureMoves.GESTURES + FigureMoves.IN_WATER:
 		assert_true(player.has_animation(move), "%s: Bewegung %s" % [label, move])
 		if player.has_animation(move):
 			var repeats: bool = player.get_animation(move).loop_mode != Animation.LOOP_NONE
-			assert_eq(repeats, move in FigureMoves.LOOPS or move in WAYS and move != FigureAnimator.JUMP, "%s: %s endlos?" % [label, move])
+			assert_eq(repeats, move in FigureMoves.LOOPS + FigureMoves.IN_WATER or move in WAYS and move != FigureAnimator.JUMP, "%s: %s endlos?" % [label, move])
 	model.free()
 
 

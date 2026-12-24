@@ -10,6 +10,7 @@ max_distance = 9.0
 zoom_step = 0.5
 zoom_smoothing = 10.0
 height = 1.5
+diving_height = 0.6
 start_pitch_deg = -20.0
 min_pitch_deg = -70.0
 max_pitch_deg = 25.0

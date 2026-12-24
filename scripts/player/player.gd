@@ -1,8 +1,9 @@
-# Spielerfigur: Gehen, Rennen, Springen, Klettern und Sitzen relativ zur Kamera, plus Auslösen von Interaktionen.
+# Spielerfigur: Gehen, Rennen, Springen, Schwimmen, Tauchen, Klettern und Sitzen relativ zur Kamera, plus Auslösen von Interaktionen.
 #
 # Zusammenspiel:
 # - Alle Zahlenwerte kommen aus einer PlayerConfig-Ressource (data/balancing/player.tres).
 # - Die Kamera (CameraRig, Kind-Node) bestimmt, wo «vorne» ist.
+# - Der Swimmer (Hilfsobjekt) rechnet Auftrieb, Tempo im Wasser und den Atemvorrat.
 # - Der Interactor (Kind-Node) findet Objekte in Reichweite; diese Datei drückt nur «den Knopf».
 #
 # Multiplayer: Die Bewegung bleibt Sache des eigenen Programms, der Server prüft nur Plausibilität
@@ -17,6 +18,8 @@ signal performed(move: StringName, tool: ItemData, seconds: float)
 @export var config: PlayerConfig
 ## Gruppe der eigenen Figur (genau eine pro Programm).
 const LOCAL_GROUP: StringName = &"local_player"
+## So lange nach dem Absprung aus dem Wasser gilt die Luft (Sekunden), sonst zöge das Wasser die Figur gleich zurück.
+const LEAP_SECONDS: float = 0.5
 ## Weiter als so viele Meter von der Leiter weg? Dann wurde die Figur versetzt – Klettern abbrechen.
 const CLIMB_BREAK_DISTANCE: float = 1.0
 ## Klettern und Sitzen dauern beliebig lang: So viele Sekunden werden jeweils angesagt und rechtzeitig verlängert.
@@ -50,6 +53,10 @@ var _stand_up_position: Vector3
 var _seat: Transform3D
 # Zeit bis zum nächsten Schlag bei Arbeiten, die man mit gedrückter Taste wiederholt (Baum fällen …).
 var _repeat_timer: float = 0.0
+# Schwimmen und Tauchen; _leap_timer läuft, während die Figur aus dem Wasser springt.
+var _swimmer: Swimmer
+var _is_swimming: bool = false
+var _leap_timer: float = 0.0
 # «Benutzen» wurde im Spiel gedrückt und ist noch unten.
 var _holding_interact: bool = false
 
@@ -57,6 +64,9 @@ var _holding_interact: bool = false
 func _ready() -> void:
 	assert(config != null, "Player: Im Inspektor ist keine PlayerConfig zugewiesen.")
 	_respawn_position = global_position
+	_swimmer = Swimmer.new(config)
+	_swimmer.breath_ran_out.connect(func() -> void:
+		Events.message_requested.emit(tr("Keine Luft mehr"), tr("Du steigst an die Oberfläche. Hol kurz Atem, dann kannst du weitertauchen.")))
 	_interactor.set_radius(config.interaction_radius)
 	add_to_group(LOCAL_GROUP)
 	_visual.look = ClientProfile.get_look()
@@ -103,11 +113,53 @@ func _physics_process(delta: float) -> void:
 	if _is_sitting:
 		_sit(delta)
 		return
+	var depth: float = _water_depth()
+	_swimmer.breathe(depth, delta)
+	_leap_timer = maxf(_leap_timer - delta, 0.0)
+	_is_swimming = _swimmer.can_float(depth) and _leap_timer <= 0.0
+	_camera_rig.is_low = is_diving()
+	if _is_swimming:
+		_swim(depth, delta)
+		return
+	_swimmer.leave_water()
 	_apply_gravity(delta)
 	_try_jump()
 	_move_horizontally(delta)
 	move_and_slide()
 	_check_fall_reset()
+
+
+# Im Wasser gibt es keine Schwerkraft: Auftrieb und Tasten bestimmen, ob die Figur steigt oder sinkt.
+func _swim(depth: float, delta: float) -> void:
+	var wants_down: bool = _controls_enabled and Input.is_action_pressed("dive")
+	var wants_up: bool = _controls_enabled and Input.is_action_pressed("jump")
+	var rise: float = _swimmer.vertical_speed(depth, wants_down, wants_up)
+	velocity.y = move_toward(velocity.y, rise, config.water_acceleration * 2.0 * delta)
+	_move_horizontally(delta)
+	move_and_slide()
+	if is_on_wall() and _jump_buffer_timer > 0.0 and not _swimmer.is_diving:
+		velocity.y = config.water_jump_velocity  # auf den Steg oder ins Boot
+		_leap_timer = LEAP_SECONDS
+		_jump_buffer_timer = 0.0
+
+
+func _water_depth() -> float:
+	var world: GameWorld = GameWorld.of(self)
+	return world.water_depth_at(global_position) if world != null else -INF
+
+
+## Schwimmt oder taucht die Figur?
+func is_swimming() -> bool:
+	return _is_swimming
+
+
+func is_diving() -> bool:
+	return _is_swimming and _swimmer.is_diving
+
+
+## Atemvorrat und Tauchzustand (für die Anzeige).
+func get_swimmer() -> Swimmer:
+	return _swimmer
 
 
 ## Klettert die Punkte der Reihe nach ab (Leiter, siehe scripts/building/ladder.gd). Springen = loslassen.
@@ -298,11 +350,17 @@ func _move_horizontally(delta: float) -> void:
 
 	var sprinting: bool = Input.is_action_pressed("sprint") and _controls_enabled
 	var speed: float = config.sprint_speed if sprinting else config.walk_speed
+	if _is_swimming:
+		speed = _swimmer.horizontal_speed(sprinting)
+	else:
+		speed *= _swimmer.wading_factor(_water_depth())
 	speed *= _energy_speed_factor()
 	var target_velocity: Vector3 = direction * speed
 
 	var acceleration: float = config.air_acceleration
-	if is_on_floor():
+	if _is_swimming:
+		acceleration = config.water_acceleration
+	elif is_on_floor():
 		acceleration = config.ground_acceleration if direction != Vector3.ZERO else config.ground_deceleration
 
 	# Nur die waagrechte Geschwindigkeit anpassen; die senkrechte gehört Schwerkraft und Sprung.

@@ -112,7 +112,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
-# Energie, Batzen, Uhrzeit oben rechts unter der FPS-Anzeige.
+# Energie, Batzen, Uhrzeit oben rechts unter der FPS-Anzeige; Atemvorrat unten in der Mitte (nur beim Tauchen).
 func _add_status_display() -> void:
 	var status := StatusDisplay.new()
 	status.set_anchors_preset(Control.PRESET_TOP_RIGHT)
@@ -121,6 +121,15 @@ func _add_status_display() -> void:
 	status.offset_top = 40.0
 	status.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_fps_label.get_parent().add_child(status)
+	var breath := BreathDisplay.new()
+	breath.name = "BreathDisplay"
+	breath.player = player
+	breath.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	breath.offset_left = -140.0
+	breath.offset_right = 140.0
+	breath.offset_top = -170.0
+	breath.offset_bottom = -140.0
+	_fps_label.get_parent().add_child(breath)
 
 
 # Knotenfenster, Karte, Kompass, Aussehen und weitere Fenster. Im Code erzeugt, damit hud.tscn klein bleibt.

@@ -26,6 +26,12 @@ const CHEER: StringName = &"cheer"
 const POINT: StringName = &"point"
 const DANCE: StringName = &"dance"
 
+## Im Wasser wählt der FigureAnimator selbst: schwimmen, Wasser treten oder tauchen.
+const SWIM: StringName = &"swim"
+const TREAD: StringName = &"tread"
+const DIVE: StringName = &"dive"
+
+const IN_WATER: Array[StringName] = [SWIM, TREAD, DIVE]
 ## Laufen endlos, bis die Zeit um ist oder die Figur weitergeht.
 const LOOPS: Array[StringName] = [CHOP, HAMMER, SAW, GATHER, CLIMB, KNEAD, STIR, TALK, LOOK_OUT, SIT_GROUND, SIT_BENCH, DOZE]
 ## Laufen einmal ab.
