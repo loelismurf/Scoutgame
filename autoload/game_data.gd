@@ -40,6 +40,7 @@ const PROGRESSION_PATH: String = "res://data/balancing/progression.tres"
 const GOOD_DEEDS_PATH: String = "res://data/balancing/good_deeds.tres"
 const GUILDS_PATH: String = "res://data/balancing/guilds.tres"
 const PROJECTS_PATH: String = "res://data/balancing/projects.tres"
+const HOMES_PATH: String = "res://data/balancing/homes.tres"
 const GROUPS_PATH: String = "res://data/balancing/groups.tres"
 const CHAT_PATH: String = "res://data/balancing/chat.tres"
 const ROLES_DIR: String = "res://data/guilds/roles/"
@@ -66,6 +67,9 @@ var camp_mapping: CampCategoryMapping
 var guilds: GuildConfig
 ## Gemeinsame Bauprojekte: Punkte und Belohnungen
 var projects: ProjectConfig
+## Pfadiheime und Eigenheime: Regeln und alles, was man dafür bauen kann
+var home_config: HomeConfig
+var homes: HomeCatalog
 ## Spielgruppen, Begleiter, Koop-Mission
 var groups: GroupConfig
 ## Chat, Schnellchat, Emotes, Moderation
@@ -116,6 +120,7 @@ func reload() -> void:
 	camp_rules = load(CAMP_RULES_PATH) as CampRules
 	guilds = load(GUILDS_PATH) as GuildConfig
 	projects = load(PROJECTS_PATH) as ProjectConfig
+	home_config = load(HOMES_PATH) as HomeConfig
 	groups = load(GROUPS_PATH) as GroupConfig
 	chat = load(CHAT_PATH) as ChatConfig
 	logo_parts = load(LOGO_PARTS_PATH) as LogoParts
@@ -125,6 +130,7 @@ func reload() -> void:
 	_roles = _load_by_id(ROLES_DIR)
 	_garments = _load_by_id(GARMENTS_DIR)
 	_items = _load_by_id(ITEMS_DIR)
+	homes = HomeCatalog.new(get_item)
 	_recipes = _load_by_id(RECIPES_DIR)
 	_buildings = _load_by_id(BUILDINGS_DIR)
 	_npcs = _load_by_id(NPCS_DIR)
@@ -157,8 +163,10 @@ func get_recipe(id: String) -> RecipeData:
 	return _recipes.get(id) as RecipeData
 
 
+## Auch Bauelemente für Heime («heim_…»). In get_all_buildings kommen sie nicht vor.
 func get_building(id: String) -> BuildingData:
-	return _buildings.get(id) as BuildingData
+	var building: BuildingData = _buildings.get(id) as BuildingData
+	return building if building != null else homes.get_element(id)
 
 
 ## Auch wandernde Figuren der endlosen Geschichte («gen_wd_…») – die erfindet der Geschichtenweber.

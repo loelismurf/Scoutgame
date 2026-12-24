@@ -917,3 +917,19 @@ Vorlage für neue Einträge:
   - Die Werte pro Ecke stehen in den UV-Koordinaten: Eckfarben gehen im Compatibility-Renderer verloren.
 - Alternativen: Streu-Schichten einfach dichter (Laden und Speicher wachsen mit); Bilder von Gras auf Flächen (von oben platt).
 - Folgen: Die Sichtweite hängt am Grafikprofil. Der Kleinkram ist reines Aussehen, ohne Kollision und ohne Sammeln.
+
+## E-060: Pfadiheime und Eigenheime – freie Wahl der Stelle, freies Bauen aus Elementen
+- Datum: 2026-12-24
+- Status: angenommen; ersetzt aus E-046 die drei festen Stufen
+- Kontext: Jede Abteilung soll ein eigenes Pfadiheim haben und es viel freier gestalten, mit Keller, Erdgeschoss, Obergeschoss und Estrich,
+  500 Elementen und Räumen mit Nutzen.
+- Entscheidung:
+  - **Kein fester Standort, nur fester Platzbedarf:** 28 × 28 m und 16 × 16 m, in jedem erzeugten Dorf, mehrere pro Dorf.
+  - Gebaut wird im 2-m-Raster (Böden, Wände, Dächer, Treppen), Möbel stehen frei. Vier Ausbaustufen schalten Geschosse frei.
+  - Jedes Bauteil ist ein normales Gebäude im Spielstand. So gelten Speichern, Journal und Koop ohne zweites System.
+  - Räume erkennt das Spiel an Wänden und Einrichtung, man legt sie nicht fest.
+  - Die 558 Elemente entstehen aus einer Liste und Blender-Skripten. Fertige Baupläne helfen, wer nicht selbst entwerfen will.
+- Alternativen: fertige Häuser in drei Stufen (E-046, zu wenig frei); festes Heimquartier (verworfen, widerspricht der freien Wahl);
+  eigene Innenraum-Instanz (Haus aussen und innen wären nicht dasselbe).
+- Folgen: Das Gelände ändert sich im laufenden Spiel (`TerrainLot`). Ein grosses Heim hat rund 570 Bauteile (etwa 135 KB beim Beitritt),
+  die Obergrenzen stehen in `data/balancing/homes.tres`. Baukosten müssen im Spieltest gemessen werden.

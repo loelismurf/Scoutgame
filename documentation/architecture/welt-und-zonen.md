@@ -51,6 +51,10 @@ gibt es mit mehr `zones` (grösseres Land) oder kleinerem `cell_size` (dichter).
 Ansicht «Ganzes Land»; Dörfer sind dort Punkte, besuchte tragen ihren Namen. Diese Dörfer zählen als `villages` und nicht
 für die Abzeichen der festen Entdeckungsorte.
 
+**Grundstücke (E-060):** In jedem Dorf kann man Pfadiheime und Eigenheime abstecken ([Heime](../gameplay/heime.md)). Der `TerrainSampler` kennt
+sie als `TerrainLot` (ebene Fläche mit Übergang und eigenem Weg, ohne Bewuchs). `WorldStreamer.set_lot` und `remove_lot` bauen die
+betroffenen Zonen im Hintergrund neu und tauschen sie aus, ohne dass Dorf oder Leute verschwinden.
+
 **Noch nicht drin:** Die Häuser sind Kulisse (nicht betretbar, kein Handel, keine Quests), und Spieler können dort noch
 nicht bauen ([Bauen 2.2](../gameplay/bauen.md)).
 

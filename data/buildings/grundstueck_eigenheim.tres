@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="HomePlotData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/home_plot_data.gd" id="1_plot"]
+[ext_resource type="Script" path="res://scripts/data_types/item_amount.gd" id="2_amount"]
+[ext_resource type="Resource" path="res://data/items/holz.tres" id="3_holz"]
+[ext_resource type="Resource" path="res://data/items/seil.tres" id="4_seil"]
+
+[sub_resource type="Resource" id="Holz"]
+script = ExtResource("2_amount")
+item = ExtResource("3_holz")
+amount = 6
+
+[sub_resource type="Resource" id="Seil"]
+script = ExtResource("2_amount")
+item = ExtResource("4_seil")
+amount = 2
+
+[resource]
+script = ExtResource("1_plot")
+kind = 1
+cells = 8
+id = "grundstueck_eigenheim"
+display_name = "Grundstück fürs Eigenheim"
+description = "Dein eigenes Stück Land in einem Dorf: 16 × 16 Meter. Pflöcke setzen, dann Teil für Teil bauen."
+costs = Array[ExtResource("2_amount")]([SubResource("Holz"), SubResource("Seil")])
+footprint = Vector3(16, 2, 16)

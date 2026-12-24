@@ -4,7 +4,9 @@ Stand: 2026-12-21. Entscheidung: [E-046](../architecture/entscheidungen.md).
 
 - **Teil 1** beschreibt, was im Spiel **ist**.
 - **Teil 2** beschreibt, was **werden soll**: Eigenheim, Vereinsheim und Lager, dazu Dörfer, die von
-  selbst entstehen. Davon sind nur die Dörfer selbst programmiert (E-057), noch ohne Grundstücke.
+  selbst entstehen. Die Dörfer (E-057) sowie Eigenheim und Vereinsheim (E-060) sind programmiert, beschrieben in
+  [Pfadiheime und Eigenheime](heime.md). Wo dieser Teil davon abweicht, gilt `heime.md`: Statt drei fester Stufen baut man
+  frei aus Elementen auf bis zu vier Geschossen, und die Häuser sind begehbar. Offen ist das Lagerfeld (2.7).
 - **Teil 3** nennt die Umsetzungsschritte und die offenen Fragen.
 
 ---
@@ -15,7 +17,7 @@ Stand: 2026-12-21. Entscheidung: [E-046](../architecture/entscheidungen.md).
 
 Gebaut werden darf nur in **Bauzonen**. Davon gibt es sechs feste: zwei öffentliche für alle und vier, die je
 einer Abteilung gehören. Eine **persönliche Fläche** für einzelne Spieler gibt es nicht: Wer allein baut,
-teilt sich die zwei öffentlichen Zonen mit allen anderen.
+teilt sich die zwei öffentlichen Zonen mit allen anderen. Ausnahme: das eigene [Grundstück im Dorf](heime.md).
 
 | Bauzone | Mitte (x/z) | Grösse | Wer darf bauen | Wem gehört der Bau |
 |---|---|---|---|---|
@@ -26,7 +28,8 @@ teilt sich die zwei öffentlichen Zonen mit allen anderen.
 | **Platz Reh** | −57 / 57 | 9,6 × 9,6 m | wie oben | der Abteilung |
 | **Platz Luchs** | −36 / 57 | 9,6 × 9,6 m | wie oben | der Abteilung |
 
-In Lindwil, beim Pfadiheim Falkennest und in der freien Landschaft kann man nicht bauen.
+In Lindwil, beim Pfadiheim Falkennest und in der freien Landschaft kann man nicht bauen. In den Dörfern im offenen Land
+steckt man ein eigenes Grundstück ab: [Pfadiheime und Eigenheime](heime.md).
 
 ## 1.2 Was man bauen kann
 
@@ -138,7 +141,7 @@ Für alle drei gelten dieselben Grundsätze:
 
 > **Stand 2026-12-24 (E-057):** Das Spiel erzeugt im offenen Land 92 Dörfer, die mit den Spieltagen gegründet werden und wachsen
 > ([Welt und Zonen](../architecture/welt-und-zonen.md#offenes-land-und-dörfer)). Noch offen ist der Teil unten, der die
-> **Spieler** betrifft: Grundstücke, freie Plätze und neue Dörfer, wenn alle voll sind.
+> **Spieler** betrifft: neue Dörfer, wenn alle voll sind. Grundstücke gibt es seit E-060 ([Heime](heime.md)).
 
 Lindwil ist das erste Dorf. Wird es voll, **gründet der Server automatisch ein neues Dorf** in der offenen Welt.
 
@@ -378,6 +381,5 @@ Vereinsmitglieder dürfen alles. Kosten aus dem Balancing.
 
 | Frage | Empfehlung |
 |---|---|
-| Kann man Haus und Heim betreten? | Zuerst nur von aussen, auch bei mehreren Etagen. Innenräume später als eigener Schritt |
 | Was, wenn alle Dörfer voll sind? | Welt vergrössern, wenn es so weit ist. Häuser von lange Abwesenden wegräumen widerspräche der Regel «Gebäude verfallen nie» |
 | Lager neben dem Vereinsheim statt auf der Lagerwiese? | Später. Das Konzept sieht es fürs Wochenendlager vor |

@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="HomeConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/home_config.gd" id="1_config"]
+
+[resource]
+script = ExtResource("1_config")
+village_reach = 60.0
+clubs_per_village = 2
+homes_per_village = 12
+max_height_difference = 4.0
+falloff = 6.0
+road_gap = 1.5
+house_gap = 2.0
+plot_gap = 5.0
+center_gap = 16.0
+stake_reach = 45.0
+path_width = 1.6
+path_swatch = &"weg"
+path_max_length = 70.0
+build_reach = 14.0
+club_max_pieces = 2000
+home_max_pieces = 900
+furniture_turn = 15.0
+furniture_grid = 0.25
+stage_names = Array[String](["Erdgeschoss", "Obergeschoss", "Keller", "Estrich"])
+stage_costs = Array[Dictionary]([{
+"bretter": 10,
+"holz": 20,
+"naegel": 10
+}, {
+"holz": 10,
+"stein": 40
+}, {
+"bretter": 20,
+"holz": 20,
+"naegel": 20
+}])
+stage_top_level = Array[int]([0, 1, 1, 2])
+cellar_stage = 3
+room_xp = 40

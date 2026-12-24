@@ -15,7 +15,7 @@ func _ready() -> void:
 func refresh() -> void:
 	clear_content()
 	var inventory: Inventory = Client.get_state().inventory
-	add_content(make_label("Gebaut wird in einer Bauzone – Baumhäuser an einem Baumhaus-Baum.", 14))
+	add_content(make_label("Gebaut wird in einer Bauzone – Baumhäuser an einem Baumhaus-Baum, Heime in jedem Dorf im offenen Land.", 14))
 	var buildings: Array = GameData.get_all_buildings()
 	buildings.sort_custom(func(a: BuildingData, b: BuildingData) -> bool: return a.display_name < b.display_name)
 	for building: BuildingData in buildings:
@@ -29,7 +29,7 @@ func _make_row(building: BuildingData, inventory: Inventory) -> Control:
 	row.add_child(texts)
 	texts.add_child(make_label(building.display_name, 18))
 	texts.add_child(make_label(building.description, 14))
-	var allowed: bool = inventory.has_all(building.costs)
+	var allowed: bool = inventory.has_all(building.costs) or (building is HomePlotData and _has_plot(building as HomePlotData))
 	if building.is_project():
 		var parts: PackedStringArray = []
 		var total: Dictionary = building.total_stage_costs()
@@ -51,7 +51,20 @@ func _make_row(building: BuildingData, inventory: Inventory) -> Control:
 		texts.add_child(need)
 	var button := Button.new()
 	button.text = "Baustelle einrichten" if building.is_project() else "Bauen"
+	if building is HomePlotData:
+		button.text = "Umziehen" if _has_plot(building as HomePlotData) else "Platz suchen"
 	button.disabled = not allowed
 	button.pressed.connect(building_chosen.emit.bind(building))
 	row.add_child(button)
 	return row
+
+
+# Steht schon ein Grundstück dieser Art? Dann zieht man damit um (kostenlos).
+func _has_plot(data: HomePlotData) -> bool:
+	var owner_text: String = Permissions.player_owner(Client.get_state().account_id)
+	if data.kind == HomePlotData.Kind.CLUB:
+		var department: Department = Client.get_department()
+		if department == null:
+			return false
+		owner_text = Permissions.department_owner(department.id)
+	return HomeService.plot_of(get_tree(), owner_text) != null

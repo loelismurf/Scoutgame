@@ -1,0 +1,68 @@
+{
+	"fuchs": {"title": "Finn, der freche Fuchs", "pages": [
+		{"text": "Finn der Fuchs wohnt am Waldrand. Jeden Morgen streckt er sich und schnuppert: Was gibt es heute zu entdecken?", "sky": "tag", "things": [["sonne", 0.82, 0.2, 1], ["huegel", 0.72, "moos"], ["tanne", 0.12, 0.72, 1.2], ["tanne", 0.28, 0.76, 0.9], ["fuchs", 0.55, 0.86, 1.3]]},
+		{"text": "Da riecht es nach Cervelat! Auf der Lichtung stehen Zelte. Finn duckt sich hinter ein Büschel Gras.", "sky": "tag", "things": [["huegel", 0.7, "moos"], ["zelt", 0.7, 0.78, 1.1], ["zelt", 0.88, 0.82, 0.8], ["feuer", 0.5, 0.86, 0.8], ["fuchs", 0.2, 0.9, 1.1]]},
+		{"text": "«Hallo, du!», flüstert ein Wölfli. Finn erschrickt – und bleibt doch stehen. Die beiden schauen sich lange an.", "sky": "abend", "things": [["huegel", 0.74, "moos_dunkel"], ["kind", 0.68, 0.86, 1.2, "rot"], ["fuchs", 0.34, 0.88, 1.3], ["tanne", 0.08, 0.76, 1.3]]},
+		{"text": "Zu essen gibt es nichts, denn Wildtiere finden ihr Futter selbst. Aber einen neuen Freund, den hat Finn jetzt.", "sky": "nacht", "things": [["mond", 0.8, 0.2, 1], ["sterne"], ["huegel", 0.72, "moos_dunkel"], ["zelt", 0.75, 0.82, 1.0], ["fuchs", 0.3, 0.86, 1.3]]}
+	]},
+	"eule": {"title": "Eule Edda kann nicht schlafen", "pages": [
+		{"text": "Es ist heller Tag. Alle Eulen schlafen. Nur Edda nicht. «Ich bin kein bisschen müde», sagt sie.", "sky": "tag", "things": [["sonne", 0.8, 0.2, 1], ["huegel", 0.78, "moos"], ["ast", 0.55], ["eule", 0.4, 0.55, 1.4]]},
+		{"text": "Sie zählt Blätter. Sie zählt Käfer. Sie zählt sogar ihre eigenen Federn. Bei hundertdrei kommt sie durcheinander.", "sky": "tag", "things": [["huegel", 0.78, "moos"], ["ast", 0.6], ["eule", 0.5, 0.6, 1.6], ["tanne", 0.1, 0.8, 1.4], ["tanne", 0.9, 0.8, 1.2]]},
+		{"text": "«Mach die Augen zu und hör einfach zu», brummt der alte Uhu. Der Wind rauscht. Ein Bach gluckst. Eine Mücke summt.", "sky": "abend", "things": [["huegel", 0.76, "moos_dunkel"], ["ast", 0.55], ["eule", 0.35, 0.55, 1.3], ["eule", 0.62, 0.55, 1.8]]},
+		{"text": "Als die Sterne aufgehen, wecken alle die kleine Edda. Doch die … schläft tief und fest.", "sky": "nacht", "things": [["mond", 0.2, 0.2, 1], ["sterne"], ["ast", 0.6], ["eule", 0.55, 0.6, 1.4], ["tanne", 0.88, 0.85, 1.5]]}
+	]},
+	"berge": {"title": "Über alle Berge", "pages": [
+		{"text": "Drei Pfadis wollen auf den höchsten Berg, den sie sehen. «Das dauert nur eine Stunde!», ruft Biber.", "sky": "tag", "things": [["sonne", 0.15, 0.18, 1], ["berg", 0.65, 0.75, 1.3], ["huegel", 0.78, "moos"], ["kind", 0.2, 0.9, 1, "blau"], ["kind", 0.3, 0.9, 1, "gelb"], ["kind", 0.4, 0.9, 1, "rot"]]},
+		{"text": "Nach zwei Stunden stehen sie oben. Und dahinter? Ein noch höherer Berg.", "sky": "tag", "things": [["berg", 0.3, 0.8, 0.9], ["berg", 0.75, 0.8, 1.6], ["wolke", 0.3, 0.2, 1], ["huegel", 0.86, "wiese"]]},
+		{"text": "Sie teilen Brot, Käse und Aussicht. Die Aussicht reicht für alle.", "sky": "tag", "things": [["wolke", 0.7, 0.18, 1.2], ["berg", 0.2, 0.7, 0.8], ["berg", 0.5, 0.7, 1], ["berg", 0.8, 0.7, 0.7], ["huegel", 0.76, "moos"], ["kind", 0.4, 0.88, 1.2, "gelb"], ["kind", 0.55, 0.88, 1.2, "rot"], ["kind", 0.7, 0.88, 1.2, "blau"]]},
+		{"text": "«Und der hohe Berg?», fragt Biber. «Der steht morgen auch noch da.»", "sky": "abend", "things": [["berg", 0.7, 0.76, 1.5], ["huegel", 0.8, "moos_dunkel"], ["weg", 0.4], ["zelt", 0.25, 0.88, 0.9]]}
+	]},
+	"see": {"title": "Das Floss", "pages": [
+		{"text": "Vier Baumstämme, drei Seile, zwei Knoten. Fertig ist das Floss! Oder?", "sky": "tag", "things": [["sonne", 0.8, 0.18, 1], ["huegel", 0.6, "moos"], ["see", 0.68], ["boot", 0.5, 0.72, 1.1]]},
+		{"text": "Kaum sitzen alle darauf, wackelt es. Ein Knoten geht auf. Platsch!", "sky": "tag", "things": [["huegel", 0.55, "moos"], ["see", 0.62], ["boot", 0.35, 0.7, 1], ["kind", 0.62, 0.8, 0.9, "rot"], ["kind", 0.78, 0.84, 0.9, "blau"]]},
+		{"text": "Nass und kichernd üben sie am Ufer den Mastwurf und den Kreuzbund. Immer wieder, bis die Finger es allein können.", "sky": "tag", "things": [["see", 0.5], ["huegel", 0.72, "wiese"], ["kind", 0.3, 0.9, 1.2, "rot"], ["kind", 0.5, 0.9, 1.2, "blau"], ["kind", 0.7, 0.9, 1.2, "gelb"]]},
+		{"text": "Beim zweiten Mal schwimmt das Floss. Die Enten schwimmen hinterher und tun, als hätten sie es gebaut.", "sky": "abend", "things": [["huegel", 0.55, "moos_dunkel"], ["see", 0.62], ["boot", 0.55, 0.72, 1.3], ["kind", 0.55, 0.7, 0.9, "rot"]]}
+	]},
+	"wald": {"title": "Der Baum, der zuhören konnte", "pages": [
+		{"text": "Mitten im Wald steht eine alte Tanne. Wer sich an sie lehnt, dem hört sie zu.", "sky": "tag", "things": [["huegel", 0.76, "moos"], ["tanne", 0.5, 0.84, 2.6], ["tanne", 0.12, 0.8, 1.1], ["tanne", 0.88, 0.8, 1.2]]},
+		{"text": "Lina erzählt ihr von der verlorenen Mütze. Tim erzählt von seinem Streit. Die Tanne sagt nichts. Das tut gut.", "sky": "tag", "things": [["huegel", 0.78, "moos"], ["tanne", 0.5, 0.84, 2.6], ["kind", 0.3, 0.92, 1.1, "gelb"], ["kind", 0.7, 0.92, 1.1, "blau"]]},
+		{"text": "Dann kommt ein Sturm. Am Morgen liegt ein grosser Ast am Boden. «Jetzt sind wir dran», sagt Lina.", "sky": "abend", "things": [["wolke", 0.3, 0.15, 1.6], ["wolke", 0.7, 0.2, 1.8], ["huegel", 0.78, "moos_dunkel"], ["tanne", 0.5, 0.84, 2.4]]},
+		{"text": "Sie lehnen sich an den Stamm und erzählen ihr eine Geschichte. Diesmal hört man es ganz leise rauschen: Danke.", "sky": "nacht", "things": [["sterne"], ["mond", 0.85, 0.18, 0.9], ["huegel", 0.78, "moos_dunkel"], ["tanne", 0.5, 0.84, 2.6], ["kind", 0.36, 0.92, 1.1, "gelb"], ["kind", 0.64, 0.92, 1.1, "blau"]]}
+	]},
+	"zelt": {"title": "Regen im Zelt", "pages": [
+		{"text": "Plitsch. Platsch. Der erste Tropfen fällt genau auf Mias Nase. Und das im eigenen Zelt!", "sky": "nacht", "things": [["wolke", 0.3, 0.15, 1.6], ["wolke", 0.7, 0.12, 1.8], ["huegel", 0.78, "moos_dunkel"], ["zelt", 0.5, 0.88, 2.2]]},
+		{"text": "«Wer hat das Zelt von innen berührt?», fragt die Leiterin. Alle schauen auf ihre Socken.", "sky": "nacht", "things": [["huegel", 0.78, "moos_dunkel"], ["zelt", 0.5, 0.88, 2.2], ["kind", 0.2, 0.92, 1.2, "gruen"], ["kind", 0.8, 0.92, 1.2, "rot"]]},
+		{"text": "Sie rücken zusammen, erzählen Witze und lachen so laut, dass man den Regen nicht mehr hört.", "sky": "nacht", "things": [["huegel", 0.78, "moos_dunkel"], ["zelt", 0.35, 0.88, 1.7], ["zelt", 0.72, 0.88, 1.5], ["laterne", 0.54, 0.9, 1]]},
+		{"text": "Am Morgen hängt der ganze Zeltplatz voller Socken. Und über allem steht ein Regenbogen.", "sky": "tag", "things": [["regenbogen", 0.5, 0.72, 1], ["huegel", 0.76, "wiese"], ["zelt", 0.3, 0.88, 1.2], ["zelt", 0.72, 0.88, 1.2]]}
+	]},
+	"sonne": {"title": "Als die Sonne verschlief", "pages": [
+		{"text": "Eines Morgens bleibt es dunkel. Der Hahn kräht. Nichts. Er kräht noch einmal. Nichts.", "sky": "nacht", "things": [["sterne"], ["huegel", 0.75, "moos_dunkel"], ["haus", 0.7, 0.8, 1.2]]},
+		{"text": "«Vielleicht hat sie keinen Wecker», sagt Jan. Also steigen alle auf den Hügel und singen, so laut sie können.", "sky": "nacht", "things": [["sterne"], ["huegel", 0.7, "moos_dunkel"], ["kind", 0.35, 0.84, 1.1, "gelb"], ["kind", 0.5, 0.82, 1.1, "rot"], ["kind", 0.65, 0.84, 1.1, "blau"]]},
+		{"text": "Hinter den Bergen blinzelt ein goldener Rand. «Fünf Minuten noch», murmelt die Sonne.", "sky": "abend", "things": [["sonne", 0.5, 0.62, 1.4], ["berg", 0.25, 0.78, 1], ["berg", 0.75, 0.78, 1.1], ["huegel", 0.84, "moos_dunkel"]]},
+		{"text": "Seither steht sie jeden Tag auf. Nur im Winter, da kuschelt sie ein bisschen länger.", "sky": "tag", "things": [["sonne", 0.5, 0.28, 1.8], ["huegel", 0.75, "wiese"], ["haus", 0.75, 0.82, 1], ["blume", 0.2, 0.92, 1, "rot"], ["blume", 0.32, 0.94, 1, "gelb"]]}
+	]},
+	"blume": {"title": "Eine Wiese voll Farben", "pages": [
+		{"text": "Im Mai hat Oma Rösli Samen verschenkt. «Welche Blume wird es?» – «Das ist eine Überraschung.»", "sky": "tag", "things": [["sonne", 0.82, 0.2, 1], ["huegel", 0.7, "wiese"], ["haus", 0.2, 0.78, 1.1], ["kind", 0.6, 0.9, 1.2, "gruen"]]},
+		{"text": "Eine Woche Giessen. Noch eine. Nichts als Erde. Doch dann: ein grüner Punkt!", "sky": "tag", "things": [["huegel", 0.62, "erde"], ["blume", 0.5, 0.86, 0.6, "gruen"], ["wolke", 0.3, 0.2, 1]]},
+		{"text": "Im Juli blüht es blau, rot, gelb. Hummeln brummen, Schmetterlinge tanzen.", "sky": "tag", "things": [["sonne", 0.85, 0.18, 1], ["huegel", 0.6, "wiese"], ["blume", 0.08, 0.82, 1.1, "rot"], ["blume", 0.185, 0.8999999999999999, 1.1, "gelb"], ["blume", 0.29, 0.82, 1.1, "blau"], ["blume", 0.395, 0.8999999999999999, 1.1, "violett"], ["blume", 0.5, 0.82, 1.1, "rot"], ["blume", 0.605, 0.8999999999999999, 1.1, "gelb"], ["blume", 0.71, 0.82, 1.1, "blau"], ["blume", 0.815, 0.8999999999999999, 1.1, "violett"], ["blume", 0.9199999999999999, 0.82, 1.1, "rot"], ["falter", 0.4, 0.35, 1, "orange"], ["falter", 0.62, 0.45, 1, "blau"]]},
+		{"text": "Im Herbst sammeln sie die Samen ein. Für den nächsten Garten. Und den übernächsten.", "sky": "abend", "things": [["huegel", 0.66, "wiese"], ["kind", 0.35, 0.9, 1.2, "rot"], ["kind", 0.65, 0.9, 1.2, "gelb"], ["blume", 0.5, 0.92, 1, "gelb"]]}
+	]},
+	"karte": {"title": "Die verkehrte Schatzkarte", "pages": [
+		{"text": "Auf dem Estrich liegt eine Karte. Ein rotes Kreuz! Ein Schatz! Alle rennen los.", "sky": "tag", "things": [["karte", 0.5, 0.5, 1.4]]},
+		{"text": "Beim Bach nach links, bei der Tanne geradeaus. Und da ist … der Miststock vom Bauern.", "sky": "tag", "things": [["huegel", 0.7, "wiese"], ["haus", 0.75, 0.8, 1.3], ["tanne", 0.15, 0.8, 1.4], ["kind", 0.4, 0.9, 1.1, "blau"], ["kind", 0.5, 0.9, 1.1, "gelb"]]},
+		{"text": "«Ihr haltet sie verkehrt herum», sagt die Kleinste. «Norden ist oben.» Alle werden ein bisschen rot.", "sky": "tag", "things": [["karte", 0.35, 0.45, 1.1], ["kind", 0.75, 0.88, 1.6, "rot"]]},
+		{"text": "Unter der alten Buche liegt eine Blechdose. Darin: ein Zettel. «Gut gemacht! Jetzt versteck du etwas.»", "sky": "abend", "things": [["huegel", 0.74, "moos_dunkel"], ["laub", 0.7, 0.84, 1.8], ["truhe", 0.4, 0.9, 1.2]]}
+	]},
+	"gruppe": {"title": "Zusammen sind wir viele", "pages": [
+		{"text": "Der Neue heisst Sami. Er sagt nicht viel. Er steht am Rand und schaut zu.", "sky": "tag", "things": [["huegel", 0.72, "wiese"], ["kind", 0.15, 0.9, 1.2, "gruen"], ["kind", 0.55, 0.88, 1.1, "rot"], ["kind", 0.67, 0.88, 1.1, "gelb"], ["kind", 0.79, 0.88, 1.1, "blau"]]},
+		{"text": "Beim Seilziehen verliert Fähnli Dachs. Einmal. Zweimal. «Uns fehlt jemand», sagt Kaya und winkt.", "sky": "tag", "things": [["huegel", 0.72, "wiese"], ["seil", 0.8], ["kind", 0.2, 0.9, 1.1, "rot"], ["kind", 0.32, 0.9, 1.1, "gelb"], ["kind", 0.7, 0.9, 1.1, "blau"], ["kind", 0.82, 0.9, 1.1, "violett"]]},
+		{"text": "Sami stemmt die Füsse in den Boden. Alle ziehen. Ein Ruck – und beide Gruppen purzeln übereinander.", "sky": "tag", "things": [["sonne", 0.5, 0.2, 1.1], ["huegel", 0.72, "wiese"], ["kind", 0.4, 0.9, 1.2, "gruen"], ["kind", 0.5, 0.92, 1.2, "rot"], ["kind", 0.6, 0.9, 1.2, "blau"]]},
+		{"text": "Am Feuer sitzt Sami in der Mitte. Er sagt noch immer nicht viel. Aber er lacht am lautesten.", "sky": "nacht", "things": [["sterne"], ["huegel", 0.76, "moos_dunkel"], ["feuer", 0.5, 0.9, 1.4], ["kind", 0.25, 0.92, 1.2, "rot"], ["kind", 0.36, 0.94, 1.2, "gruen"], ["kind", 0.65, 0.94, 1.2, "gelb"], ["kind", 0.77, 0.92, 1.2, "blau"]]}
+	]},
+	"lieder": {"title": "Liederbuch vom Tannental", "pages": [
+		{"text": "Tannental-Lied\n\nÜber Stock und über Stein,\nkeiner wandert hier allein.\nHat der Rucksack viel Gewicht,\nteilen wir – dann drückt er nicht.", "sky": "tag", "things": [["huegel", 0.72, "moos"], ["berg", 0.7, 0.72, 1], ["tanne", 0.1, 0.8, 1.3], ["note", 0.4, 0.3, 1], ["note", 0.55, 0.22, 1]]},
+		{"text": "Feuerlied\n\nEin Funke fliegt, ein Holzscheit knackt,\ndie Trommel gibt uns leis den Takt.\nRückt näher, macht den Kreis ganz rund,\nund singt dem Mond die Nacht gesund.", "sky": "nacht", "things": [["mond", 0.8, 0.2, 1], ["sterne"], ["huegel", 0.76, "moos_dunkel"], ["feuer", 0.5, 0.9, 1.6], ["note", 0.3, 0.4, 1]]},
+		{"text": "Abwaschlied\n\nSchrubb, schrubb, schrubb den Suppentopf,\nSchaum sitzt schon auf Dachsens Kopf!\nTeller trocken, Gabel blank,\nalle Löffel in den Schrank.", "sky": "tag", "things": [["huegel", 0.72, "wiese"], ["kind", 0.35, 0.9, 1.3, "blau"], ["kind", 0.6, 0.9, 1.3, "gelb"], ["note", 0.48, 0.3, 1.2], ["note", 0.75, 0.35, 1]]},
+		{"text": "Gute-Nacht-Kanon\n\nStill wird’s im Tal,\nstill auf dem Hang.\nGut Nacht, ihr alle –\nder Tag war lang.", "sky": "nacht", "things": [["sterne"], ["mond", 0.5, 0.22, 1.2], ["huegel", 0.74, "moos_dunkel"], ["zelt", 0.3, 0.86, 1.1], ["zelt", 0.7, 0.86, 1.1]]}
+	]}
+}

@@ -221,7 +221,7 @@ func _grow(spot_id: String) -> void:
 
 # Neues Gebäude: Steine, Strünke, Stämme und kleine Bäume darunter verschwinden (grosse blockieren den Bau).
 func _on_building_spawned(instance: Node3D, building: BuildingData) -> void:
-	if not Network.is_server():
+	if not Network.is_server() or building is HomeElementData:  # um Heime sorgt sich schon ihr Grundstück
 		return
 	var radius: float = Vector2(building.footprint.x, building.footprint.z).length() * 0.5 + BUILDING_MARGIN
 	for spot: HarvestSpot in spots_near(instance.global_position, radius):
@@ -235,6 +235,8 @@ func _is_built_over(point: Vector3) -> bool:
 	if container == null:
 		return false
 	for child: Node in container.get_children():
+		if child is HomePiece:
+			continue
 		var building: BuildingData = GameData.get_building(String(child.get_meta(&"building_id", "")))
 		if building != null and _covers(child as Node3D, building, point):
 			return true

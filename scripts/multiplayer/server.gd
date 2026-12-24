@@ -48,6 +48,8 @@ signal department_changed(department_id: String)
 var _states: Dictionary = {}
 # player_id → Spielerfigur in der Welt (für Entfernungsprüfungen)
 var _player_nodes: Dictionary = {}
+# object_id → Gebäude (ein Heim hat bis zu 2000 Teile – Suchen der Reihe nach wäre zu langsam)
+var _buildings_by_id: Dictionary = {}
 # player_id → Zeitpunkt (ms) des letzten Schlags beim Abbauen
 var _last_hits: Dictionary[int, int] = {}
 ## Lager (Lager-Durchstich): scripts/camp/camp_service.gd
@@ -56,6 +58,8 @@ var camps: CampService = CampService.new(self)
 var departments: DepartmentRegistry = DepartmentRegistry.new(self)
 ## Gemeinsames Bauen (Block D): scripts/building/project_service.gd
 var projects: ProjectService = ProjectService.new(self)
+## Pfadiheime und Eigenheime in den Dörfern: scripts/building/home/home_service.gd
+var homes: HomeService = HomeService.new(self)
 ## Spielgruppen (Block D): scripts/coop/group_service.gd
 var groups: GroupService = GroupService.new(self)
 ## Chat und Moderation (Block D): scripts/chat/chat_service.gd
@@ -207,6 +211,11 @@ func restore_building(data: Dictionary) -> Node3D:
 	if instance is BuildProject:
 		var project: Dictionary = data.get("project", {})
 		(instance as BuildProject).set_project(project if not project.is_empty() else ProjectService.new_project())
+	elif instance is HomePlot:
+		(instance as HomePlot).set_project(data.get("project", {}))
+	elif instance is HomePiece:
+		instance.set_meta(HomePiece.META, data.get("project", {}))
+		(instance as HomePiece).refresh()
 	return instance
 
 
@@ -225,9 +234,10 @@ func find_building(object_id: String) -> Node3D:
 	var container: Node3D = get_tree().get_first_node_in_group(BuildRules.CONTAINER_GROUP)
 	if container == null or object_id.is_empty():
 		return null
-	for child: Node in container.get_children():
-		if child.get_meta(&"object_id", "") == object_id:
-			return child as Node3D
+	var known: Variant = _buildings_by_id.get(object_id)
+	if is_instance_valid(known) and (known as Node3D).get_parent() == container:
+		return known
+	_buildings_by_id.erase(object_id)
 	return null
 
 
@@ -673,6 +683,10 @@ func request_build(player_id: int, building_id: String, placement: Transform3D) 
 	var container: Node3D = get_tree().get_first_node_in_group(BuildRules.CONTAINER_GROUP)
 	if state == null or building == null or container == null:
 		return RequestResult.failure("Bauen ist hier nicht möglich.")
+	if building is HomePlotData:
+		return homes.request_stake(player_id, building as HomePlotData, placement)
+	if building is HomeElementData:
+		return homes.request_piece(player_id, building as HomeElementData, placement)
 	if not _is_near(player_id, placement.origin, GameData.rules.max_build_distance):
 		return _fail(player_id, "Das ist zu weit weg.")
 	var problem: String = BuildRules.check_placement(container, building, placement)
@@ -720,6 +734,8 @@ func request_dismantle(player_id: int, instance: Node3D) -> RequestResult:
 	var building: BuildingData = GameData.get_building(String(instance.get_meta(&"building_id", "")))
 	if building == null:
 		return _fail(player_id, "Das kann man nicht abbauen.")
+	if instance is HomePlot or instance is HomePiece:
+		return homes.request_dismantle(player_id, instance)
 	if not _is_near(player_id, instance.global_position, GameData.rules.max_build_distance):
 		return _fail(player_id, "Das ist zu weit weg.")
 	var owner_text: String = String(instance.get_meta(&"owner", Permissions.OWNER_WORLD))
@@ -1019,13 +1035,14 @@ func _get_offers(state: PlayerState, npc_id: String) -> Array[QuestData]:
 # kommen vom Server bzw. beim Laden aus dem Spielstand.
 func _spawn_building(container: Node3D, building: BuildingData, placement: Transform3D,
 		object_id: String, owner_text: String) -> Node3D:
-	var instance: Node3D = building.scene.instantiate()
+	var instance: Node3D = building.create_instance()
 	instance.name = "%s_%s" % [building.id, object_id.substr(0, 8)]
 	instance.set_meta(&"object_id", object_id)
 	instance.set_meta(&"building_id", building.id)
 	instance.set_meta(&"owner", owner_text)
+	instance.transform = container.global_transform.affine_inverse() * placement
 	container.add_child(instance)
-	instance.global_transform = placement
+	_buildings_by_id[object_id] = instance
 	return instance
 
 

@@ -4,6 +4,8 @@
 #   Nachbarzonen im Hintergrund (WorkerThreadPool), höchstens eine fertige Zone pro Bild.
 # - Weit herum (far_distance) liegt eine grobe Fernlandschaft mit den Seen, auch über den Rand der Welt hinaus.
 # - Im offenen Land gehören auch die Dörfer zu den Zonen (Settlement); sie wachsen mit den Spieltagen.
+# - Grundstücke der Spieler (set_lot) ändern den Boden im laufenden Spiel: Die betroffenen Zonen werden im Hintergrund neu
+#   gerechnet und dann ausgetauscht; Dorf, Leute und Häuser bleiben dabei stehen.
 # - Auf dem Server (auch Solo) zählen alle Spieler, damit Bauregeln überall die Umgebung kennen.
 # Spielobjekte (Figuren, Sammelstellen, Bauzonen …) sind NICHT Teil der Zonen – sie bleiben immer geladen.
 class_name WorldStreamer
@@ -59,6 +61,8 @@ var _tasks: Dictionary[Vector2i, int] = {}
 var _path_surface: PathSurface
 var _results: Dictionary[Vector2i, Dictionary] = {}
 var _results_lock: Mutex = Mutex.new()
+# Geladene Zonen, deren Boden sich geändert hat.
+var _outdated: Dictionary[Vector2i, bool] = {}
 var _layer_stages: Array[Array] = []  # pro Schicht und Szene: Liste von MeshBaker.Stage
 var _trunk_shapes: Dictionary[float, CylinderShape3D] = {}
 
@@ -111,6 +115,41 @@ func height_at(x: float, z: float) -> float:
 func path_lift_at(x: float, z: float) -> float:
 	prepare()
 	return _path_surface.lift_at(x, z)
+
+
+## Grundstück anlegen oder ändern (gleiche Kennung = ersetzen).
+func set_lot(lot: TerrainLot) -> void:
+	prepare()
+	_change_lots(lot.id, lot)
+
+
+func remove_lot(id: String) -> void:
+	prepare()
+	if sampler.lots.has(id):
+		_change_lots(id, null)
+
+
+func _change_lots(id: String, lot: TerrainLot) -> void:
+	var lots: Dictionary[String, TerrainLot] = sampler.lots.duplicate()
+	var areas: Array[Rect2] = []
+	if lots.has(id):
+		areas.append(lots[id].area())
+		lots.erase(id)
+	if lot != null:
+		areas.append(lot.area())
+		lots[id] = lot
+	sampler.set_lots(lots)
+	_path_surface = PathSurface.new(sampler)
+	_frames_to_scan = 0
+	for zone: Vector2i in _zones:
+		for area: Rect2 in areas:
+			if area.intersects(world_data.zone_rect(zone)):
+				_outdated[zone] = true
+
+
+## Wird gerade noch Boden neu gerechnet? (für Tests und Bilder)
+func is_refreshing() -> bool:
+	return not _outdated.is_empty()
 
 
 ## Punkt auf den Boden gesetzt (plus «lift» Meter).
@@ -176,6 +215,9 @@ func _update() -> void:
 	if _frames_to_scan > 0:
 		return
 	_frames_to_scan = SCAN_FRAMES
+	for zone: Vector2i in _outdated:
+		if not _tasks.has(zone):
+			_start_task(zone)
 	for zone: Vector2i in _zones_near(focus, load_distance, 0):
 		if _tasks.size() >= ZONE_TASKS:
 			break
@@ -232,7 +274,11 @@ func _distance_to_zone(focus: Array[Vector3], zone: Vector2i) -> float:
 
 
 func _cache_key(zone: Vector2i) -> String:
-	return "%s|%d|%d|%.2f" % [world_data.resource_path, zone.x, zone.y, vegetation_density]
+	var lots: PackedStringArray = []
+	for lot: TerrainLot in sampler.lots_in(world_data.zone_rect(zone)):
+		lots.append(lot.fingerprint())
+	lots.sort()
+	return "%s|%d|%d|%.2f|%s" % [world_data.resource_path, zone.x, zone.y, vegetation_density, ";".join(lots)]
 
 
 func _start_task(zone: Vector2i) -> void:
@@ -244,8 +290,12 @@ func _start_task(zone: Vector2i) -> void:
 		_tasks[zone] = -1
 		return
 	var density: float = vegetation_density
+	var copy: TerrainSampler = sampler.for_thread()
+	var key: String = _cache_key(zone)
 	_tasks[zone] = WorkerThreadPool.add_task(func() -> void:
-		_store_result(zone, ZoneBuilder.build(sampler.for_thread(), zone, true, density)), false, "Zone %s" % zone)
+		var result: Dictionary = ZoneBuilder.build(copy, zone, true, density)
+		result.key = key
+		_store_result(zone, result), false, "Zone %s" % zone)
 
 
 func _store_result(zone: Vector2i, result: Dictionary) -> void:
@@ -254,7 +304,8 @@ func _store_result(zone: Vector2i, result: Dictionary) -> void:
 	_results_lock.unlock()
 
 
-func _take_result_now(zone: Vector2i) -> Dictionary:
+# must_have = false: leer, wenn der Boden sich seit dem Rechnen geändert hat (dann wird später neu gerechnet).
+func _take_result_now(zone: Vector2i, must_have: bool = true) -> Dictionary:
 	if _tasks.has(zone) and _tasks[zone] >= 0:
 		WorkerThreadPool.wait_for_task_completion(_tasks[zone])
 	_tasks.erase(zone)
@@ -262,10 +313,14 @@ func _take_result_now(zone: Vector2i) -> Dictionary:
 	var result: Dictionary = _results.get(zone, {})
 	_results.erase(zone)
 	_results_lock.unlock()
+	var key: String = _cache_key(zone)
+	if not result.is_empty() and result.key != key:
+		result = {}
 	if result.is_empty():
-		result = _cache.get(_cache_key(zone), {})
-	if result.is_empty():
+		result = _cache.get(key, {})
+	if result.is_empty() and must_have:
 		result = ZoneBuilder.build(sampler, zone, true, vegetation_density)
+		result.key = key
 	return result
 
 
@@ -275,7 +330,9 @@ func _finish_one_task() -> bool:
 		var task: int = _tasks[zone]
 		if task >= 0 and not WorkerThreadPool.is_task_completed(task):
 			continue
-		_finish_zone(zone, _take_result_now(zone))
+		var result: Dictionary = _take_result_now(zone, false)
+		if not result.is_empty():
+			_finish_zone(zone, result)
 		return true
 	return false
 
@@ -283,10 +340,19 @@ func _finish_one_task() -> bool:
 func _finish_zone(zone: Vector2i, result: Dictionary) -> void:
 	if _cache.size() >= CACHE_LIMIT:
 		_cache.erase(_cache.keys()[0])
-	_cache[_cache_key(zone)] = result
-	var node: Node3D = _create_zone_node(zone, result)
-	add_child(node)
-	_zones[zone] = node
+	_cache[result.key] = result
+	_outdated.erase(zone)
+	if _zones.has(zone):
+		zone_unloaded.emit(zone)  # Bewuchs und Kleinkram vergessen die alten Stellen
+		for old: Node in _zones[zone].get_meta(&"landscape"):
+			_zones[zone].remove_child(old)
+			old.queue_free()
+		_add_landscape(_zones[zone], zone, result)
+		_add_all_collision(_zones[zone])
+	else:
+		var node: Node3D = _create_zone_node(zone, result)
+		add_child(node)
+		_zones[zone] = node
 	_grounds[zone] = {"rect": result.rect, "terrain": result.terrain}
 	if _far_tiles.has(zone):
 		_far_tiles[zone].visible = false
@@ -299,6 +365,7 @@ func _unload_zone(zone: Vector2i) -> void:
 		_zones.erase(zone)
 		_harvest_spots.erase(zone)
 		_grounds.erase(zone)
+		_outdated.erase(zone)
 	if _far_tiles.has(zone):
 		_far_tiles[zone].visible = true
 	zone_unloaded.emit(zone)
@@ -311,6 +378,23 @@ func _zone_scene_path(zone: Vector2i) -> String:
 func _create_zone_node(zone: Vector2i, result: Dictionary) -> Node3D:
 	var root: Node3D = Node3D.new()
 	root.name = "Zone_%d_%d" % [zone.x, zone.y]
+	_add_landscape(root, zone, result)
+	var scene_path: String = _zone_scene_path(zone)
+	if ResourceLoader.exists(scene_path):
+		var scene: PackedScene = ResourceLoader.load_threaded_get(scene_path) as PackedScene \
+			if ResourceLoader.load_threaded_get_status(scene_path) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE \
+			else load(scene_path) as PackedScene
+		if scene != null:
+			root.add_child(scene.instantiate())
+	if sampler.planner != null and sampler.is_wild(world_data.zone_rect(zone).get_center().x, world_data.zone_rect(zone).get_center().y):
+		for plan: SettlementPlan in sampler.planner.settlements_in(world_data.zone_rect(zone)):
+			root.add_child(Settlement.create(plan, world_data.wildland))
+	return root
+
+
+# Boden, Wege, Bäche und Bewuchs – alles, was aus Zahlen entsteht und bei einem neuen Grundstück ausgetauscht wird.
+func _add_landscape(root: Node3D, zone: Vector2i, result: Dictionary) -> void:
+	var before: Array[Node] = root.get_children()
 	var terrain: Dictionary = result.terrain
 	root.add_child(_mesh_node("Terrain", _array_mesh(terrain), world_data.terrain_material))
 	var body: StaticBody3D = StaticBody3D.new()
@@ -337,17 +421,7 @@ func _create_zone_node(zone: Vector2i, result: Dictionary) -> Node3D:
 	if not (paths.water.vertices as PackedVector3Array).is_empty():
 		root.add_child(_mesh_node("Streams", _array_mesh(paths.water), world_data.water_material))
 	_harvest_spots[zone] = _add_scatter(root, result, trunk_shapes)
-	var scene_path: String = _zone_scene_path(zone)
-	if ResourceLoader.exists(scene_path):
-		var scene: PackedScene = ResourceLoader.load_threaded_get(scene_path) as PackedScene \
-			if ResourceLoader.load_threaded_get_status(scene_path) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE \
-			else load(scene_path) as PackedScene
-		if scene != null:
-			root.add_child(scene.instantiate())
-	if sampler.planner != null and sampler.is_wild(world_data.zone_rect(zone).get_center().x, world_data.zone_rect(zone).get_center().y):
-		for plan: SettlementPlan in sampler.planner.settlements_in(world_data.zone_rect(zone)):
-			root.add_child(Settlement.create(plan, world_data.wildland))
-	return root
+	root.set_meta(&"landscape", root.get_children().filter(func(child: Node) -> bool: return not child in before))
 
 
 # Die Kollision des Bodens kommt stückweise dazu: ein Stück pro Bild.

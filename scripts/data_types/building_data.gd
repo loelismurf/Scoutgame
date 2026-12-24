@@ -26,6 +26,11 @@ extends Resource
 @export var required_level: int = 0
 
 
+## Stellt ein neues Exemplar her (Grundstücke und Bauelemente haben keine eigene Szene).
+func create_instance() -> Node3D:
+	return scene.instantiate()
+
+
 func is_project() -> bool:
 	return not stages.is_empty()
 

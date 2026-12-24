@@ -1,0 +1,31 @@
+{
+  "category": "Böden",
+  "order": 2,
+  "elements": [
+    {"id": "heim_boden_dielen_warm", "name": "Dielenboden (Tanne)", "text": "Bretter, die unter den Füssen knarren.", "snap": "floor", "size": [2, 0.15, 2], "cost": {"bretter": 2}, "shape": ["floor", {"style": "warm", "pattern": "dielen"}]},
+    {"id": "heim_boden_dielen_hell", "name": "Dielenboden (Birke)", "text": "Bretter, die unter den Füssen knarren.", "snap": "floor", "size": [2, 0.15, 2], "cost": {"bretter": 2}, "shape": ["floor", {"style": "hell", "pattern": "dielen"}]},
+    {"id": "heim_boden_dielen_honig", "name": "Dielenboden (Lärche)", "text": "Bretter, die unter den Füssen knarren.", "snap": "floor", "size": [2, 0.15, 2], "cost": {"bretter": 2}, "shape": ["floor", {"style": "honig", "pattern": "dielen"}]},
+    {"id": "heim_boden_dielen_braun", "name": "Dielenboden (Eiche)", "text": "Bretter, die unter den Füssen knarren.", "snap": "floor", "size": [2, 0.15, 2], "cost": {"bretter": 2}, "shape": ["floor", {"style": "braun", "pattern": "dielen"}]},
+    {"id": "heim_boden_dielen_dunkel", "name": "Dielenboden (Nussbaum)", "text": "Bretter, die unter den Füssen knarren.", "snap": "floor", "size": [2, 0.15, 2], "cost": {"bretter": 2}, "shape": ["floor", {"style": "dunkel", "pattern": "dielen"}]},
+    {"id": "heim_boden_dielen_grau", "name": "Dielenboden (verwittert)", "text": "Bretter, die unter den Füssen knarren.", "snap": "floor", "size": [2, 0.15, 2], "cost": {"bretter": 2}, "shape": ["floor", {"style": "grau", "pattern": "dielen"}]},
+    {"id": "heim_boden_dielen_weiss", "name": "Dielenboden (weiss)", "text": "Bretter, die unter den Füssen knarren.", "snap": "floor", "size": [2, 0.15, 2], "cost": {"bretter": 2, "farbe": 1}, "shape": ["floor", {"style": "weiss", "pattern": "dielen"}]},
+    {"id": "heim_boden_dielen_schwarz", "name": "Dielenboden (schwarz)", "text": "Bretter, die unter den Füssen knarren.", "snap": "floor", "size": [2, 0.15, 2], "cost": {"bretter": 2, "farbe": 1}, "shape": ["floor", {"style": "schwarz", "pattern": "dielen"}]},
+    {"id": "heim_boden_parkett_warm", "name": "Parkett (Tanne)", "text": "Kleine Stäbe im Würfelmuster, für die gute Stube.", "snap": "floor", "size": [2, 0.15, 2], "cost": {"bretter": 3}, "shape": ["floor", {"style": "warm", "pattern": "parkett"}]},
+    {"id": "heim_boden_parkett_hell", "name": "Parkett (Birke)", "text": "Kleine Stäbe im Würfelmuster, für die gute Stube.", "snap": "floor", "size": [2, 0.15, 2], "cost": {"bretter": 3}, "shape": ["floor", {"style": "hell", "pattern": "parkett"}]},
+    {"id": "heim_boden_parkett_honig", "name": "Parkett (Lärche)", "text": "Kleine Stäbe im Würfelmuster, für die gute Stube.", "snap": "floor", "size": [2, 0.15, 2], "cost": {"bretter": 3}, "shape": ["floor", {"style": "honig", "pattern": "parkett"}]},
+    {"id": "heim_boden_parkett_braun", "name": "Parkett (Eiche)", "text": "Kleine Stäbe im Würfelmuster, für die gute Stube.", "snap": "floor", "size": [2, 0.15, 2], "cost": {"bretter": 3}, "shape": ["floor", {"style": "braun", "pattern": "parkett"}]},
+    {"id": "heim_boden_parkett_dunkel", "name": "Parkett (Nussbaum)", "text": "Kleine Stäbe im Würfelmuster, für die gute Stube.", "snap": "floor", "size": [2, 0.15, 2], "cost": {"bretter": 3}, "shape": ["floor", {"style": "dunkel", "pattern": "parkett"}]},
+    {"id": "heim_boden_steinplatten", "name": "Steinplatten", "text": "Kühl und fast unzerstörbar. Gut für Keller und Küche.", "snap": "floor", "size": [2, 0.15, 2], "cost": {"stein": 4}, "shape": ["floor", {"pattern": "platten"}]},
+    {"id": "heim_boden_fliesen_weiss", "name": "Fliesen (weiss)", "text": "Leicht zu putzen, auch nach dem Guetzle.", "snap": "floor", "size": [2, 0.15, 2], "cost": {"stein": 3}, "shape": ["floor", {"style": "stoff_weiss", "pattern": "fliesen"}]},
+    {"id": "heim_boden_fliesen_hellgrau", "name": "Fliesen (hellgrau)", "text": "Leicht zu putzen, auch nach dem Guetzle.", "snap": "floor", "size": [2, 0.15, 2], "cost": {"stein": 3}, "shape": ["floor", {"style": "stein_hell", "pattern": "fliesen"}]},
+    {"id": "heim_boden_fliesen_ton", "name": "Fliesen (Ton)", "text": "Leicht zu putzen, auch nach dem Guetzle.", "snap": "floor", "size": [2, 0.15, 2], "cost": {"stein": 3}, "shape": ["floor", {"style": "ziegel", "pattern": "fliesen"}]},
+    {"id": "heim_boden_fliesen_hellblau", "name": "Fliesen (hellblau)", "text": "Leicht zu putzen, auch nach dem Guetzle.", "snap": "floor", "size": [2, 0.15, 2], "cost": {"stein": 3}, "shape": ["floor", {"style": "wasser_flach", "pattern": "fliesen"}]},
+    {"id": "heim_boden_fliesen_moosgruen", "name": "Fliesen (moosgrün)", "text": "Leicht zu putzen, auch nach dem Guetzle.", "snap": "floor", "size": [2, 0.15, 2], "cost": {"stein": 3}, "shape": ["floor", {"style": "moos", "pattern": "fliesen"}]},
+    {"id": "heim_boden_schach_weiss", "name": "Schachboden (schwarz-weiss)", "text": "Darauf kann man sogar Dame spielen.", "snap": "floor", "size": [2, 0.15, 2], "cost": {"stein": 3, "farbe": 1}, "shape": ["floor", {"style": "stoff_weiss", "pattern": "schach"}]},
+    {"id": "heim_boden_schach_rot", "name": "Schachboden (schwarz-rot)", "text": "Darauf kann man sogar Dame spielen.", "snap": "floor", "size": [2, 0.15, 2], "cost": {"stein": 3, "farbe": 1}, "shape": ["floor", {"style": "stoff_rot", "pattern": "schach"}]},
+    {"id": "heim_boden_schach_gelb", "name": "Schachboden (schwarz-gelb)", "text": "Darauf kann man sogar Dame spielen.", "snap": "floor", "size": [2, 0.15, 2], "cost": {"stein": 3, "farbe": 1}, "shape": ["floor", {"style": "stoff_gelb", "pattern": "schach"}]},
+    {"id": "heim_boden_beton", "name": "Boden aus Beton", "text": "Schlicht und günstig.", "snap": "floor", "size": [2, 0.15, 2], "cost": {"stein": 2}, "shape": ["floor", {"style": "putz:beton", "pattern": "glatt"}]},
+    {"id": "heim_boden_lehm", "name": "Boden aus Lehm", "text": "Schlicht und günstig.", "snap": "floor", "size": [2, 0.15, 2], "cost": {"fasern": 2}, "shape": ["floor", {"style": "erde", "pattern": "glatt"}]},
+    {"id": "heim_boden_stroh", "name": "Boden aus Stroh", "text": "Schlicht und günstig.", "snap": "floor", "size": [2, 0.15, 2], "cost": {"fasern": 2}, "shape": ["floor", {"style": "stroh", "pattern": "glatt"}]}
+  ]
+}

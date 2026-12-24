@@ -105,7 +105,23 @@ func _receive_building_update(data: Dictionary) -> void:
 	instance.set_meta(&"access", String(data.get("access", Permissions.ACCESS_OWNER)))
 	if instance is BuildProject:
 		(instance as BuildProject).set_project(data.get("project", {}))
+	elif instance is HomePlot or instance is HomePiece:
+		_update_home(instance, data)
 	Server.building_changed.emit(instance)  # offene Fenster nachführen
+
+
+# Grundstück oder Bauteil: neuer Stand, nach einem Umzug auch ein neuer Ort.
+func _update_home(instance: Node3D, data: Dictionary) -> void:
+	var place: Array = data.get("position", [])
+	var placement := Transform3D(Basis(Vector3.UP, float(data.get("rotation_y", 0.0))), Vector3(place[0], place[1], place[2]))
+	if instance is HomePlot:
+		if not placement.is_equal_approx(instance.global_transform):
+			(instance as HomePlot).move_to(placement)
+		(instance as HomePlot).set_project(data.get("project", {}))
+	else:
+		instance.global_transform = placement
+		instance.set_meta(HomePiece.META, data.get("project", {}))
+		(instance as HomePiece).refresh()
 
 
 @rpc("authority", "call_remote", "reliable")
