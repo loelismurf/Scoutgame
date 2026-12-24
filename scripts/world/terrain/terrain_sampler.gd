@@ -16,6 +16,9 @@ const GORGE_CALM_DISTANCE: float = 12.0
 ## Breite der Böschung eines Baches neben dem Wasser.
 const BANK_WIDTH: float = 2.5
 
+## So nah an einem Grundstück wächst kein Baum und kein Busch.
+const LOT_CLEARANCE: float = 1.5
+
 ## Kantenlänge der Felder, in denen gemerkt wird, was dort liegt (Wege, Plätze, Hügel …).
 const TILE_SIZE: float = 64.0
 ## So weit über den Feldrand hinaus wird geschaut (grösser als jeder abgefragte Abstand).
@@ -47,6 +50,7 @@ class Tile:
 	var pads: Array[TerrainPad] = []
 	var meadows: Array[TerrainMeadow] = []
 	var keep_clear: Array[Vector3] = []
+	var lots: Array[TerrainLot] = []
 
 
 var data: WorldData
@@ -57,6 +61,8 @@ var keep_clear: Array[Vector3] = []:
 		_lock.lock()
 		_tiles.clear()
 		_lock.unlock()
+## Grundstücke der Spieler: Kennung → TerrainLot. Nur mit set_lots ändern.
+var lots: Dictionary[String, TerrainLot] = {}
 ## Dörfer, Strassen und Seen im offenen Land (null = Welt ohne offenes Land).
 var planner: WildPlanner = null
 
@@ -102,7 +108,34 @@ func _init(world: WorldData, wild_planner: WildPlanner = null) -> void:
 func for_thread() -> TerrainSampler:
 	var copy := TerrainSampler.new(data, planner)
 	copy.keep_clear = keep_clear
+	copy.lots = lots.duplicate()
 	return copy
+
+
+## Neuer Stand der Grundstücke.
+func set_lots(value: Dictionary[String, TerrainLot]) -> void:
+	lots = value
+	_lock.lock()
+	_tiles.clear()
+	_wild_paths.clear()
+	_lock.unlock()
+
+
+## Alle Grundstücke, die diese Fläche verändern.
+func lots_in(rect: Rect2) -> Array[TerrainLot]:
+	var result: Array[TerrainLot] = []
+	for lot: TerrainLot in lots.values():
+		if lot.area().intersects(rect):
+			result.append(lot)
+	return result
+
+
+## Das Grundstück an diesem Punkt (oder null).
+func lot_at(x: float, z: float) -> TerrainLot:
+	for lot: TerrainLot in _tile(x, z).lots:
+		if lot.rect.has_point(Vector2(x, z)):
+			return lot
+	return null
 
 
 ## Alle Wege, Strassen und Bäche, die diese Fläche berühren.
@@ -114,6 +147,9 @@ func paths_in(rect: Rect2) -> Array[TerrainPath]:
 	if planner != null and not _core_rect().encloses(rect):
 		for path: TerrainPath in planner.features_in(rect).paths:
 			result.append(path)
+	for lot: TerrainLot in lots.values():
+		if lot.path != null and WildPlanner._bounds(lot.path.points).grow(lot.path.width).intersects(rect):
+			result.append(lot.path)
 	return result
 
 
@@ -195,6 +231,12 @@ func _build_tile(key: Vector2i) -> Tile:
 				_wild_paths[path] = _prepare_path(path)
 			tile.paths.append(_wild_paths[path])
 			_lock.unlock()
+	for lot: TerrainLot in lots.values():
+		if not lot.area().intersects(rect):
+			continue
+		tile.lots.append(lot)
+		if lot.path != null:
+			tile.paths.append(_prepare_path(lot.path))
 	return tile
 
 
@@ -202,6 +244,9 @@ func _build_tile(key: Vector2i) -> Tile:
 func is_kept_clear(x: float, z: float) -> bool:
 	for spot: Vector3 in _tile(x, z).keep_clear:
 		if Vector2(x, z).distance_to(Vector2(spot.x, spot.y)) < spot.z:
+			return true
+	for lot: TerrainLot in _tile(x, z).lots:
+		if lot.distance_to(x, z) < LOT_CLEARANCE:
 			return true
 	return false
 
@@ -248,6 +293,8 @@ func height_at(x: float, z: float) -> float:
 		var to_pad: float = Vector2(x, z).distance_to(pad.center)
 		var weight: float = 1.0 - smoothstep(pad.radius, pad.radius + pad.falloff, to_pad)
 		height = lerpf(height, pad.height, weight)
+	for lot: TerrainLot in tile.lots:
+		height = lerpf(height, lot.height, 1.0 - smoothstep(0.0, lot.falloff, lot.distance_to(x, z)))
 	return height
 
 
@@ -355,6 +402,8 @@ func wild_forest(x: float, z: float) -> float:
 	for pad: TerrainPad in _tile(x, z).pads:  # Dörfer stehen auf Lichtungen
 		var to_center: float = pad.center.distance_to(Vector2(x, z))
 		value = minf(value, lerpf(-0.4, 0.5, smoothstep(pad.radius * 0.9, pad.radius + pad.falloff + 10.0, to_center)))
+	for lot: TerrainLot in _tile(x, z).lots:
+		value = minf(value, lerpf(-0.4, 0.5, smoothstep(0.0, lot.falloff + 4.0, lot.distance_to(x, z))))
 	return value
 
 

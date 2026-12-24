@@ -293,7 +293,7 @@ func _update_blockers(here: Vector2) -> void:
 	for container: Node in get_tree().get_nodes_in_group(BuildRules.CONTAINER_GROUP):
 		for node: Node in container.get_children():
 			var building := node as Node3D
-			if building == null or not node.has_meta(&"building_id"):
+			if building == null or building is HomePiece or building is HomePlot or not node.has_meta(&"building_id"):
 				continue
 			var data: BuildingData = GameData.get_building(String(node.get_meta(&"building_id")))
 			var place := Vector2(building.global_position.x, building.global_position.z)

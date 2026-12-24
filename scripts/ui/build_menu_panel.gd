@@ -33,7 +33,7 @@ func refresh() -> void:
 	clear_content()
 	_shown = null
 	_pinned = null
-	add_content(make_label("Gebaut wird in einer Bauzone – Baumhäuser an einem Baumhaus-Baum.", 14))
+	add_content(make_label("Gebaut wird in einer Bauzone – Baumhäuser an einem Baumhaus-Baum, Heime in jedem Dorf im offenen Land.", 14))
 	var grid := GridContainer.new()
 	grid.columns = COLUMNS
 	grid.add_theme_constant_override("h_separation", 8)
@@ -74,6 +74,9 @@ func show_info(building: BuildingData) -> void:
 		_info.add_child(need)
 	if not building.anchor_hint.is_empty():
 		_info.add_child(make_label(building.anchor_hint, 14))
+	if building is HomePlotData:
+		_info.add_child(make_label("Du hast schon ein Grundstück: Mit einem Klick ziehst du um, kostenlos und mit allem, was darauf steht."
+			if _moves_house(building) else "Geh in ein Dorf im offenen Land und such dir die Stelle selbst aus.", 14))
 
 
 ## Bauplan, dessen Angaben gerade zu sehen sind (null = keiner).
@@ -83,7 +86,7 @@ func shown_building() -> BuildingData:
 
 ## Reicht alles, um diesen Bau zu beginnen? Der Server prüft es beim Bauen noch einmal.
 func can_start(building: BuildingData) -> bool:
-	return _has_skill(building) and Client.get_state().inventory.has_all(building.costs)
+	return _has_skill(building) and (Client.get_state().inventory.has_all(building.costs) or _moves_house(building))
 
 
 func _sorted_buildings() -> Array:
@@ -147,6 +150,20 @@ func _choose(building: BuildingData) -> void:
 		building_chosen.emit(building)
 	else:
 		pin_info(building)
+
+
+# Steht schon ein Grundstück dieser Art? Dann zieht man damit um (kostenlos).
+func _moves_house(building: BuildingData) -> bool:
+	var data := building as HomePlotData
+	if data == null:
+		return false
+	var owner_text: String = Permissions.player_owner(Client.get_state().account_id)
+	if data.kind == HomePlotData.Kind.CLUB:
+		var department: Department = Client.get_department()
+		if department == null:
+			return false
+		owner_text = Permissions.department_owner(department.id)
+	return HomeService.plot_of(get_tree(), owner_text) != null
 
 
 func _has_skill(building: BuildingData) -> bool:

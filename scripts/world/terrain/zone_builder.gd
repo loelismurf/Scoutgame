@@ -38,10 +38,10 @@ static func build(sampler: TerrainSampler, zone: Vector2i, detailed: bool, veget
 	var step: float = data.grid_step if detailed else data.far_grid_step
 	var heights: PackedFloat32Array = _height_grid(sampler, rect, step)
 	var result: Dictionary = {"zone": zone, "detailed": detailed, "rect": rect,
-		"terrain": _terrain(sampler, rect, step, heights)}
+		"terrain": _terrain(sampler, rect, step, heights, _lot_cells(sampler, rect, step) if detailed else {})}
 	if detailed:
 		var grid: Dictionary = {"heights": heights, "rect": rect, "step": step}
-		result.collision = _collision_pieces(result.terrain)
+		result.collision = _collision_pieces(result.terrain, _lot_cells(sampler, rect, step))
 		result.paths = _paths(sampler, rect)
 		result.merge(_scatter(sampler, rect, vegetation_density, grid))
 	return result
@@ -117,7 +117,7 @@ static func _height_grid(sampler: TerrainSampler, rect: Rect2, step: float) -> P
 
 # Boden mit weichen Normalen: Jeder Rasterpunkt hat eine Normale und Bodenschicht-Anteile; die Dreiecke
 # übernehmen sie an ihren Ecken, die Grafikkarte blendet dazwischen weich über.
-static func _terrain(sampler: TerrainSampler, rect: Rect2, step: float, heights: PackedFloat32Array) -> Dictionary:
+static func _terrain(sampler: TerrainSampler, rect: Rect2, step: float, heights: PackedFloat32Array, open_cells: Dictionary = {}) -> Dictionary:
 	var count: int = int(round(rect.size.x / step)) + 1
 	# 1. Pro Rasterpunkt: Normale, Farbe (Schichten 0–3) und CUSTOM0 (Schichten 4–7).
 	var point_normals: PackedVector3Array = PackedVector3Array()
@@ -162,6 +162,8 @@ static func _terrain(sampler: TerrainSampler, rect: Rect2, step: float, heights:
 	var index: int = 0
 	for row: int in cells:
 		for column: int in cells:
+			if open_cells.has(Vector2i(column, row)):
+				continue
 			var a: int = row * count + column
 			indices[index] = a
 			indices[index + 1] = a + 1
@@ -170,11 +172,25 @@ static func _terrain(sampler: TerrainSampler, rect: Rect2, step: float, heights:
 			indices[index + 4] = a + count + 1
 			indices[index + 5] = a + count
 			index += 6
+	indices.resize(index)
 	return {"vertices": vertices, "normals": point_normals, "colors": point_colors, "custom0": custom, "indices": indices}
 
 
+# Felder, die zu einem Grundstück gehören: Dort zeichnet HomePlot den Boden selbst (Spalte, Zeile → true).
+static func _lot_cells(sampler: TerrainSampler, rect: Rect2, step: float) -> Dictionary:
+	var result: Dictionary = {}
+	for lot: TerrainLot in sampler.lots_in(rect):
+		var inside: Rect2 = lot.rect.intersection(rect)
+		var first := Vector2i(((inside.position - rect.position) / step).round())
+		var last := Vector2i(((inside.end - rect.position) / step).round())
+		for column: int in range(first.x, last.x):
+			for row: int in range(first.y, last.y):
+				result[Vector2i(column, row)] = true
+	return result
+
+
 # Die Bodendreiecke für die Kollision, in Stücken: Pro Bild wird nur ein Stück eingesetzt, sonst ruckelt es.
-static func _collision_pieces(terrain: Dictionary) -> Array[PackedVector3Array]:
+static func _collision_pieces(terrain: Dictionary, open_cells: Dictionary = {}) -> Array[PackedVector3Array]:
 	var vertices: PackedVector3Array = terrain.vertices
 	var count: int = int(round(sqrt(vertices.size())))
 	var cells: int = count - 1
@@ -185,6 +201,8 @@ static func _collision_pieces(terrain: Dictionary) -> Array[PackedVector3Array]:
 			var faces: PackedVector3Array = PackedVector3Array()
 			for row: int in range(part_row * side, mini((part_row + 1) * side, cells)):
 				for column: int in range(part_column * side, mini((part_column + 1) * side, cells)):
+					if open_cells.has(Vector2i(column, row)):
+						continue
 					var a: int = row * count + column
 					faces.append(vertices[a])
 					faces.append(vertices[a + 1])

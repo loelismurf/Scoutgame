@@ -116,13 +116,24 @@ func _keep_inside(character: Node3D) -> void:
 	position.x = clampf(position.x, -limit, limit)
 	position.z = clampf(position.z, -limit, limit)
 	streamer.ensure_loaded_at(position)  # Boden sofort da – auch nach einem Sprung an einen fernen Ort
-	var ground: float = streamer.height_at(position.x, position.z)
+	var ground: float = _ground_below(position)
 	if position.y < ground - STUCK_TOLERANCE and position.y > ground - UNSTUCK_DEPTH:
 		position.y = ground + 0.05
 		if character is CharacterBody3D:
 			(character as CharacterBody3D).velocity.y = 0.0
 	if not position.is_equal_approx(character.global_position):
 		character.global_position = position
+
+
+# Höhe des Bodens; über einem Keller zählt der Kellerboden.
+func _ground_below(position: Vector3) -> float:
+	var ground: float = streamer.height_at(position.x, position.z)
+	if position.y > ground - STUCK_TOLERANCE:
+		return ground
+	var plot: HomePlot = HomePlot.at(get_tree(), position, 0.0)
+	if plot != null and plot.is_dug(HomeGrid.cell_of(plot.cells(), position.x - plot.global_position.x, position.z - plot.global_position.z)):
+		return plot.global_position.y + HomeGrid.floor_y(HomeGrid.CELLAR)
+	return ground
 
 
 func _characters() -> Array[Node3D]:

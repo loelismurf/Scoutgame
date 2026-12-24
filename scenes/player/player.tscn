@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scripts/interaction/target_highlight.gd" id="6_highlight"]
 [ext_resource type="Script" path="res://scripts/building/build_placer.gd" id="10_build_placer"]
 [ext_resource type="PackedScene" path="res://scenes/player/player_visual.tscn" id="11_visual"]
+[ext_resource type="Script" path="res://scripts/building/home/home_placer.gd" id="home_placer"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.35
@@ -68,3 +69,6 @@ near = 0.05
 
 [node name="BuildPlacer" type="Node3D" parent="."]
 script = ExtResource("10_build_placer")
+
+[node name="HomePlacer" type="Node3D" parent="."]
+script = ExtResource("home_placer")

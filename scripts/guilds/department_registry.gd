@@ -489,6 +489,27 @@ func record_building(department_id: String, building_name: String, helper_names:
 	_changed(department)
 
 
+## Pfadiheim: Umzug, Ausbau oder ein fertiger Raum (HomeService) – steht in Protokoll und Chronik.
+func record_home(department_id: String, text: String, member_name: String) -> void:
+	var department: Department = get_department(department_id)
+	if department == null:
+		return
+	_chronicle(department, text, CHRONICLE_BUILDING)
+	_log(department, "%s (%s)" % [text, member_name])
+	_changed(department)
+
+
+func log_home_work(department: Department, text: String) -> void:
+	_log(department, text)
+	_changed(department)
+
+
+## Material fürs Pfadiheim: positive Mengen einlagern, negative herausnehmen. Den Bedarf prüft HomeService.
+func change_storage(department: Department, changes: Dictionary) -> void:
+	department.storage = HomeService.changed_store(department.storage, changes)
+	_changed(department)
+
+
 func _chronicle(department: Department, text: String, kind: String) -> void:
 	department.add_chronicle(now(), text, kind, config().chronicle_max_entries)
 

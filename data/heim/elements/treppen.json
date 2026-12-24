@@ -1,0 +1,23 @@
+{
+  "category": "Treppen und Stützen",
+  "order": 3,
+  "elements": [
+    {"id": "heim_treppe_warm", "name": "Treppe (Tanne)", "text": "Führt ein Geschoss hinauf. Darüber darf kein Boden liegen.", "snap": "stairs", "size": [2, 3, 4], "cost": {"bretter": 6, "naegel": 2}, "shape": ["stairs", {"wood": "warm"}]},
+    {"id": "heim_treppe_hell", "name": "Treppe (Birke)", "text": "Führt ein Geschoss hinauf. Darüber darf kein Boden liegen.", "snap": "stairs", "size": [2, 3, 4], "cost": {"bretter": 6, "naegel": 2}, "shape": ["stairs", {"wood": "hell"}]},
+    {"id": "heim_treppe_braun", "name": "Treppe (Eiche)", "text": "Führt ein Geschoss hinauf. Darüber darf kein Boden liegen.", "snap": "stairs", "size": [2, 3, 4], "cost": {"bretter": 6, "naegel": 2}, "shape": ["stairs", {"wood": "braun"}]},
+    {"id": "heim_treppe_dunkel", "name": "Treppe (Nussbaum)", "text": "Führt ein Geschoss hinauf. Darüber darf kein Boden liegen.", "snap": "stairs", "size": [2, 3, 4], "cost": {"bretter": 6, "naegel": 2}, "shape": ["stairs", {"wood": "dunkel"}]},
+    {"id": "heim_treppe_weiss", "name": "Treppe (weiss)", "text": "Führt ein Geschoss hinauf. Darüber darf kein Boden liegen.", "snap": "stairs", "size": [2, 3, 4], "cost": {"bretter": 6, "naegel": 2, "farbe": 1}, "shape": ["stairs", {"wood": "weiss"}]},
+    {"id": "heim_leiter_warm", "name": "Leiter (Tanne)", "text": "Braucht nur ein Feld. Hinauf und hinunter mit «Benutzen».", "snap": "ladder", "size": [0.7, 3, 0.4], "cost": {"holz": 2}, "shape": ["ladder", {"wood": "warm"}], "use": "climb"},
+    {"id": "heim_leiter_braun", "name": "Leiter (Eiche)", "text": "Braucht nur ein Feld. Hinauf und hinunter mit «Benutzen».", "snap": "ladder", "size": [0.7, 3, 0.4], "cost": {"holz": 2}, "shape": ["ladder", {"wood": "braun"}], "use": "climb"},
+    {"id": "heim_treppe_stein", "name": "Steintreppe", "text": "Massiv, wie gemacht für den Keller.", "snap": "stairs", "size": [2, 3, 4], "cost": {"stein": 10}, "shape": ["stairs", {"stone": true}]},
+    {"id": "heim_stuetze_warm", "name": "Holzstütze (Tanne)", "text": "Trägt Balkone und Vordächer.", "snap": "free", "size": [0.2, 3, 0.2], "cost": {"holz": 2}, "shape": ["post", {"wood": "warm"}]},
+    {"id": "heim_stuetze_bug_warm", "name": "Stütze mit Streben (Tanne)", "text": "Eine kräftige Stütze mit zwei Streben.", "snap": "free", "size": [0.2, 3, 0.2], "cost": {"holz": 3}, "shape": ["post", {"wood": "warm", "brace": true}]},
+    {"id": "heim_stuetze_braun", "name": "Holzstütze (Eiche)", "text": "Trägt Balkone und Vordächer.", "snap": "free", "size": [0.2, 3, 0.2], "cost": {"holz": 2}, "shape": ["post", {"wood": "braun"}]},
+    {"id": "heim_stuetze_bug_braun", "name": "Stütze mit Streben (Eiche)", "text": "Eine kräftige Stütze mit zwei Streben.", "snap": "free", "size": [0.2, 3, 0.2], "cost": {"holz": 3}, "shape": ["post", {"wood": "braun", "brace": true}]},
+    {"id": "heim_stuetze_dunkel", "name": "Holzstütze (Nussbaum)", "text": "Trägt Balkone und Vordächer.", "snap": "free", "size": [0.2, 3, 0.2], "cost": {"holz": 2}, "shape": ["post", {"wood": "dunkel"}]},
+    {"id": "heim_stuetze_bug_dunkel", "name": "Stütze mit Streben (Nussbaum)", "text": "Eine kräftige Stütze mit zwei Streben.", "snap": "free", "size": [0.2, 3, 0.2], "cost": {"holz": 3}, "shape": ["post", {"wood": "dunkel", "brace": true}]},
+    {"id": "heim_stuetze_stein", "name": "Steinsäule", "text": "Aus Bruchstein gemauert.", "snap": "free", "size": [0.45, 3, 0.45], "cost": {"stein": 5}, "shape": ["post", {"stone": true}]},
+    {"id": "heim_kaminzug", "name": "Kaminzug", "text": "Leitet den Rauch ein Geschoss nach oben.", "snap": "free", "size": [0.7, 3, 0.7], "cost": {"stein": 6}, "shape": ["flue", {}]},
+    {"id": "heim_kaminkopf", "name": "Kaminkopf", "text": "Oben auf dem Dach, mit Abdeckplatte.", "snap": "free", "size": [0.95, 1.6, 0.95], "cost": {"stein": 5}, "shape": ["flue", {"h": 1.4, "top": true}]}
+  ]
+}

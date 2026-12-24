@@ -216,7 +216,7 @@ for entry in model_houses:
 
 # Grundflächen ohne Gras (x, z, halbe Breite, halbe Tiefe): alle Häuser oben und diese hier
 bare_areas = [house_center(entry) + ((entry[5], entry[6]) if entry[4] in 'ns' else (entry[6], entry[5])) for entry in model_houses]
-bare_areas += [(0, -26, 4.6, 3.8), (60, 119, 5.0, 3.4), (147, 111, 2.6, 2.2)]                       # Pfadiheim, Sägerei, Bootsverleih
+bare_areas += [(0, -26, 5.0, 4.0), (60, 119, 5.0, 3.4), (147, 111, 2.6, 2.2)]                       # Pfadiheim, Sägerei, Bootsverleih
 bare_areas += [(ALP[0] + x, ALP[2] + z, half, half) for x, z, half in ((-13, -3, 4.2), (2.5, -12, 4.4), (14, -2, 3.4), (6.5, 13, 2.0))]
 
 scatter = [

@@ -6,7 +6,7 @@
 # Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
 # Mit -- --grafik=ultra (oder hoch, sehr_niedrig …) gilt dieses Grafikprofil; die echten Einstellungen
 # bleiben unberührt (eigene Datei user://tour/settings.cfg).
-# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, natur, dorf, heim, wegmarken, orte, lager, figuren, bewegungen, tiere, effekte, fenster, licht, geschichte, entdeckungen, kompass, tagesplan, abbauen) nur diesen
+# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, natur, dorf, heim, bauheim, wegmarken, orte, lager, figuren, bewegungen, tiere, effekte, fenster, licht, geschichte, entdeckungen, kompass, tagesplan, abbauen) nur diesen
 # Teil (schneller beim Prüfen einzelner Fenster).
 # Mit -- --fps misst die Tour an jedem Aussichtspunkt die Bildrate (ohne VSync, nach dem Nachladen der Welt).
 extends Node
@@ -86,6 +86,10 @@ func _run() -> void:
 		return
 	if _only == "heim":
 		await _tour_scout_hut(state)
+		get_tree().quit()
+		return
+	if _only == "bauheim":
+		await _tour_homes(state)
 		get_tree().quit()
 		return
 	if _only == "wegmarken":
@@ -565,12 +569,112 @@ func _tour_scout_hut(state: PlayerState) -> void:
 	await _photo(Vector3(0, 1.9, -22.9), Vector3(0, 1.2, -29), "h3_stube")
 	await _photo(Vector3(-3.8, 2.0, -22.8), Vector3(2.5, 1.0, -28.5), "h4_treppe")
 	await _photo(Vector3(-3.9, 2.0, -28.9), Vector3(2.4, 0.9, -23.5), "h5_kueche")
+	await _photo(Vector3(-3.6, 4.7, -23.2), Vector3(3.5, 3.6, -28.5), "h7_dachstube")
+	await _photo(Vector3(1.4, 1.9, -23.0), Vector3(4.3, 2.2, -28.0), "h8_treppe_unten")
 	var instances: StoryInstances = _node("Instances")
 	var spawn: Transform3D = instances.open_for(Server.LOCAL_PLAYER_ID, "falkennest_verwildert", _player.global_position, 0.0)
 	_player.restore_transform(spawn.origin + Vector3(0, 0, 0.4), deg_to_rad(10.0))
 	await _frames(40)
 	await _save("h6_verwildert")
 	instances.close_for(Server.LOCAL_PLAYER_ID)
+
+
+# Pfadiheim und Eigenheim auf Grundstücken im Dorf (E-066): aussen, jedes Geschoss, Vorschau und Fenster.
+func _tour_homes(state: PlayerState) -> void:
+	var world: GameWorld = _main.get_node("World")
+	var sampler: TerrainSampler = world.streamer.sampler
+	var village: SettlementPlan = sampler.planner.settlements_in(Rect2(-900, -900, 1800, 1800)).filter(
+		func(plan: SettlementPlan) -> bool: return plan.founded_day == 0 and plan.kind == SettlementPlan.Kind.VILLAGE)[0]
+	if state.account_id.is_empty():
+		state.account_id = "tour"
+	var others: Array[HomeRules.Neighbour] = []
+	var plots: Array[HomePlot] = []
+	for owner_text: String in ["player:" + state.account_id, "player:nachbar1", "player:nachbar2", "player:nachbar3"]:
+		var data := GameData.get_building("grundstueck_pfadiheim" if plots.is_empty() else "grundstueck_eigenheim") as HomePlotData
+		var placement: Transform3D = _find_land(sampler, village, data, others)
+		var plot: HomePlot = Server._spawn_building(get_tree().get_first_node_in_group(BuildRules.CONTAINER_GROUP), data, placement, Uuid.v4(), owner_text)
+		plot.set_project({"stage": 4, "name": "Abteilung Falkenstein" if plots.is_empty() else "Bei Biber", "village": village.id(), "rooms": {}, "store": {"holz": 40},
+			"path": Array(others.back().path).map(func(point: Vector2) -> Array: return [point.x, point.y])})
+		plots.append(plot)
+	for index: int in 3:
+		for entry: Array in GameData.homes.blueprints[["pfadiheim", "eigenheim", "huette"][index]].pieces:
+			Server.homes._place(plots[index], GameData.homes.get_element(entry[0]), HomeService.blueprint_place(plots[index], entry))
+	var plot: HomePlot = plots[0]
+	await _teleport(plot.global_position + Vector3(12, 0.5, -12))
+	while world.streamer.is_refreshing():
+		await _frames(5)
+	await _frames(120)
+	var turned := Basis(Vector3.UP, plot.global_rotation.y)
+	var views: Dictionary[String, Array] = {
+		"p01_von_vorn": [Vector3(9, 4, -21), Vector3(0, 3, 0)], "p02_von_hinten": [Vector3(-17, 9, 19), Vector3(0, 3, 0)],
+		"p03_eingang": [Vector3(1, 1.7, -3.7), Vector3(1, 0.9, 6)], "p04_essraum": [Vector3(-2.4, 1.9, 1.7), Vector3(-7, 0.7, -3.5)],
+		"p05_kueche": [Vector3(-2.4, 1.9, 2.4), Vector3(-7, 0.8, 7.5)], "p06_hoeck": [Vector3(2.4, 1.9, -3.6), Vector3(7, 0.8, 2)],
+		"p07_spielzimmer": [Vector3(2.4, 1.9, 2.4), Vector3(7, 0.6, 7.5)], "p08_schlafraum": [Vector3(-3, 4.9, 1.6), Vector3(-7, 3.8, -4)],
+		"p09_verkleiden": [Vector3(2.4, 4.9, 1.6), Vector3(7, 3.9, -4)], "p10_bibliothek": [Vector3(2.4, 4.9, 2.4), Vector3(7, 3.7, 7.5)],
+		"p11_bad": [Vector3(-2.4, 4.9, 2.4), Vector3(-7, 3.6, 7.5)], "p12_estrich": [Vector3(7.4, 8.0, 3.5), Vector3(-7, 7.2, 1)],
+		"p13_keller_werkstatt": [Vector3(-2.4, -1.1, 1.6), Vector3(-7, -2.2, -3.8)], "p14_keller_vorrat": [Vector3(-2.4, -1.1, 2.4), Vector3(-7, -2.2, 7.5)],
+		"p15_treppe": [Vector3(-1, 1.7, -3.6), Vector3(0.6, 0.4, 3)], "p16_material": [Vector3(2.4, -1.1, 1.6), Vector3(7, -2.2, -3.8)]}
+	for name: String in views:
+		await _camera_shot(plot.from_grid(turned * (views[name][0] as Vector3)), plot.from_grid(turned * (views[name][1] as Vector3)), name)
+	for index: int in [1, 2, 3]:
+		var home: HomePlot = plots[index]
+		await _teleport(home.global_position + Vector3(6.5, 0.5, -6.5))
+		await _frames(40)
+		await _camera_shot(home.from_grid(Basis(Vector3.UP, home.global_rotation.y) * Vector3(7, 4.5, -13)), home.from_grid(Vector3(0, 1.5, 0)), "p2%d_eigenheim" % index)
+	await _camera_shot(Vector3(village.center.x, village.height + 65.0, village.center.y + 75.0), Vector3(village.center.x, village.height, village.center.y), "p25_dorf")
+	await _teleport(plot.from_grid(turned * Vector3(9, 0.3, -10)))
+	Events.home_requested.emit(plot)
+	for page: String in HomePanel.PAGES:
+		(_hud.get_open_panel() as HomePanel).page = page
+		_hud.get_open_panel().refresh()
+		await _frames(20)
+		await _save("p3_fenster_" + page)
+	Events.book_requested.emit("fuchs")
+	await _save("p4_bilderbuch")
+	Events.book_requested.emit("gruppe")
+	await _save("p4_bilderbuch2")
+	_hud.close_panel()
+	state.inventory.add("holz", 20)
+	_player.restore_transform(plot.from_grid(turned * Vector3(9, 0.3, -11)), 0.0)
+	var placer := _player.get_node("HomePlacer") as HomePlacer
+	placer.start_piece(GameData.homes.get_element("heim_gelaender_latten_warm"))
+	await _frames(40)
+	await _save("p5_vorschau")
+	placer.start_stake(GameData.get_building("grundstueck_eigenheim") as HomePlotData)
+	await _frames(40)
+	await _save("p5_abstecken")
+	placer.stop()
+
+
+func _find_land(sampler: TerrainSampler, village: SettlementPlan, data: HomePlotData, others: Array[HomeRules.Neighbour]) -> Transform3D:
+	for distance: float in range(20.0, 100.0, 4.0):
+		for step: int in 24:
+			var spot: Vector2 = village.center + Vector2.from_angle(step * TAU / 24.0) * distance
+			for turn: int in 4:
+				var placement: Transform3D = HomeRules.snap_site(data, Vector3(spot.x, 0, spot.y), turn)
+				var site := HomeRules.Site.new()
+				site.village = village
+				HomeRules.check_land(sampler, data, placement, site, others)
+				if site.problem.is_empty():
+					others.append(HomeRules.Neighbour.new(HomeRules.site_rect(data, placement), site.path))
+					placement.origin.y = site.height
+					return placement
+	return Transform3D()
+
+
+# Foto mit freier Kamera an genauen Punkten der Welt.
+func _camera_shot(from: Vector3, target: Vector3, file_name: String) -> void:
+	var camera := Camera3D.new()
+	camera.fov = 65.0
+	_main.add_child(camera)
+	camera.look_at_from_position(from, target)
+	camera.make_current()
+	_player.visible = false
+	_hud.visible = false
+	await _save(file_name)
+	_player.visible = true
+	_hud.visible = true
+	camera.queue_free()
 
 
 # Wegmarken und Waldorte (Grafik-Auftrag 7c).

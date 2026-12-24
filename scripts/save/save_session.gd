@@ -128,7 +128,8 @@ func load_game() -> void:
 		return
 
 	var journal: Array[Dictionary] = _store.read_journal()
-	var buildings: Array = world.get("buildings", []).duplicate()
+	var buildings: Dictionary = {}  # object_id → Daten
+	_merge_buildings(buildings, world.get("buildings", []))
 	var departments: Dictionary = {}
 	for file_path: String in _store.list_json("departments"):
 		var department_data: Dictionary = _store.read_json(file_path)
@@ -136,15 +137,10 @@ func load_game() -> void:
 			departments[department_data["id"]] = department_data
 	for entry: Dictionary in _entries_after(journal, String(world.get("last_transaction_id", ""))):
 		departments.merge(entry.get("departments", {}), true)
-		buildings.append_array(entry.get("buildings_added", []))
-		for changed: Variant in entry.get("buildings_changed", []):  # neuer Stand ersetzt den alten
-			if changed is Dictionary:
-				buildings = buildings.filter(func(building: Variant) -> bool:
-					return not (building is Dictionary and building.get("object_id", "") == changed.get("object_id")))
-				buildings.append(changed)
-		var removed: Array = entry.get("buildings_removed", [])
-		buildings = buildings.filter(func(building: Variant) -> bool:
-			return not (building is Dictionary and building.get("object_id", "") in removed))
+		_merge_buildings(buildings, entry.get("buildings_added", []))
+		_merge_buildings(buildings, entry.get("buildings_changed", []))  # neuer Stand ersetzt den alten
+		for object_id: Variant in entry.get("buildings_removed", []):
+			buildings.erase(object_id)
 	if not journal.is_empty():
 		_last_transaction_id = String(journal.back()["tx"])
 	else:
@@ -155,9 +151,8 @@ func load_game() -> void:
 	for department_data: Dictionary in departments.values():
 		Server.departments.restore(department_data)
 	Server.restore_player(Server.LOCAL_PLAYER_ID, _local_account_id, player_data.get("state", {}))
-	for building: Variant in buildings:
-		if building is Dictionary:
-			Server.restore_building(building)
+	for building: Dictionary in buildings.values():
+		Server.restore_building(building)
 	_restore_gather_points(world.get("gather_points", {}))
 	if Server.harvest_field() != null:
 		Server.harvest_field().restore(world.get("harvested", {}))
@@ -169,6 +164,12 @@ func load_game() -> void:
 	_restoring = false
 	# Wiederhergestellten Stand gleich speichern und das abgearbeitete Journal archivieren.
 	save_game()
+
+
+static func _merge_buildings(buildings: Dictionary, entries: Array) -> void:
+	for building: Variant in entries:
+		if building is Dictionary:
+			buildings[building.get("object_id", "")] = building
 
 
 # Gespeicherter Stand eines Kontos, Journal danach schon angewendet:

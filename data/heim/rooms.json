@@ -1,0 +1,27 @@
+{
+	"tags": {
+		"tisch": "Tisch", "sitz": "Sitzplatz", "esstisch": "Esstisch", "geschirr": "Geschirr", "kueche": "Küchenmöbel", "herd": "Herd", "spuele": "Spüle",
+		"vorrat": "Vorräte", "sitzungstisch": "Sitzungstisch", "tafel": "Tafel oder Flipchart", "verkleiden": "Verkleidungssachen", "spiegel": "Spiegel",
+		"buecher": "Bücherregal", "bilderbuecher": "Bilderbuch", "gemuetlich": "gemütlicher Platz", "bett": "Bett", "bad": "Badezimmer-Einrichtung",
+		"werkstatt": "Werkstatt-Einrichtung", "spiel": "Spiel", "garderobe": "Garderobe", "estrich": "Estrich-Fundstück", "stauraum": "Stauraum",
+		"waschkueche": "Waschküche-Einrichtung", "musik": "Musikinstrument", "feuer": "Ofen oder Feuer", "lagerraum": "Lagerraum-Einrichtung", "licht": "Lampe"
+	},
+	"rooms": [
+		{"id": "hoeck", "name": "Höck- und Sitzungszimmer", "text": "Hier planen die Leitenden Lager und Aktivitäten.", "needs": {"sitzungstisch": 1, "sitz": 4, "tafel": 1}},
+		{"id": "verkleiden", "name": "Verkleidungsraum", "text": "Kostüme, Masken und ein Spiegel fürs nächste Theater.", "needs": {"verkleiden": 3, "spiegel": 1}},
+		{"id": "essraum", "name": "Essraum", "text": "Platz für alle an einem langen Tisch.", "needs": {"esstisch": 1, "sitz": 4, "geschirr": 1}},
+		{"id": "kueche", "name": "Küche", "text": "Hier wird für das ganze Rudel gekocht.", "needs": {"herd": 1, "spuele": 1, "kueche": 4}},
+		{"id": "bibliothek", "name": "Bilderbuch-Ecke", "text": "Regale voller Geschichten und ein weicher Platz zum Lesen.", "needs": {"buecher": 1, "bilderbuecher": 2, "gemuetlich": 1}},
+		{"id": "schlafraum", "name": "Schlafraum", "text": "Für Heimwochenenden und Hüttenlager.", "needs": {"bett": 3, "licht": 1}},
+		{"id": "bad", "name": "Bad", "text": "Zähneputzen nicht vergessen!", "needs": {"bad": 3}},
+		{"id": "spielzimmer", "name": "Spielzimmer", "text": "Töggelen, Brettspiele, Klettern.", "needs": {"spiel": 3, "sitz": 1}},
+		{"id": "musikzimmer", "name": "Musikzimmer", "text": "Gitarre, Klavier, Trommel – hier wird gesungen.", "needs": {"musik": 2, "sitz": 2}},
+		{"id": "garderobe", "name": "Garderobe", "text": "Damit die nassen Schuhe nicht in der Stube landen.", "needs": {"garderobe": 2}},
+		{"id": "werkstatt", "name": "Werkstatt", "text": "Sägen, hämmern, Knoten üben.", "needs": {"werkstatt": 2, "licht": 1}},
+		{"id": "waschkueche", "name": "Waschküche", "text": "Nach dem Lager läuft sie zwei Tage lang.", "needs": {"waschkueche": 2}},
+		{"id": "stube", "name": "Stube", "text": "Der warme Mittelpunkt des Hauses.", "needs": {"feuer": 1, "gemuetlich": 2}},
+		{"id": "vorratskeller", "name": "Vorratskeller", "text": "Kühl und dunkel, genau richtig für Kartoffeln.", "needs": {"vorrat": 2}, "level": -1},
+		{"id": "materialkeller", "name": "Materialraum", "text": "Zelte, Seile und Kisten – sauber angeschrieben.", "needs": {"lagerraum": 3}, "level": -1},
+		{"id": "estrich", "name": "Estrich", "text": "Unter dem Dach liegen alte Schätze.", "needs": {"estrich": 3}, "level": 2}
+	]
+}

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="HomePlotData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/home_plot_data.gd" id="1_plot"]
+[ext_resource type="Script" path="res://scripts/data_types/item_amount.gd" id="2_amount"]
+[ext_resource type="Resource" path="res://data/items/holz.tres" id="3_holz"]
+[ext_resource type="Resource" path="res://data/items/seil.tres" id="4_seil"]
+[ext_resource type="Texture2D" path="res://assets/icons/buildings/grundstueck_pfadiheim.png" id="icon"]
+
+[sub_resource type="Resource" id="Holz"]
+script = ExtResource("2_amount")
+item = ExtResource("3_holz")
+amount = 10
+
+[sub_resource type="Resource" id="Seil"]
+script = ExtResource("2_amount")
+item = ExtResource("4_seil")
+amount = 4
+
+[resource]
+script = ExtResource("1_plot")
+kind = 0
+cells = 14
+id = "grundstueck_pfadiheim"
+display_name = "Grundstück fürs Pfadiheim"
+description = "28 × 28 Meter für das Heim deiner Abteilung. Alle Mitglieder bauen mit – vom Keller bis zum Estrich."
+costs = Array[ExtResource("2_amount")]([SubResource("Holz"), SubResource("Seil")])
+icon = ExtResource("icon")
+footprint = Vector3(28, 2, 28)

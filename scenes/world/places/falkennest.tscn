@@ -29,7 +29,7 @@ position = Vector3(2.15, 0.12, 2.2)
 rotation_degrees = Vector3(0, 35, 0)
 
 [node name="Guitar" parent="." instance=ExtResource("10_guitar")]
-position = Vector3(4.42, 0.12, 0.1)
+position = Vector3(4.42, 0.12, 2.9)
 rotation_degrees = Vector3(13, 90, 0)
 
 [node name="Compass" parent="." instance=ExtResource("11_compass")]
@@ -88,6 +88,12 @@ omni_range = 5.0
 
 [node name="RoomLight" type="OmniLight3D" parent="."]
 position = Vector3(0, 2.3, 0)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.1
+omni_range = 7.0
+
+[node name="UpperLight" type="OmniLight3D" parent="."]
+position = Vector3(0, 5, 0)
 light_color = Color(1, 0.88, 0.7, 1)
 light_energy = 1.1
 omni_range = 7.0

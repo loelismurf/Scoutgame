@@ -75,7 +75,7 @@ func _add_button(text: String, place: Vector2, hint: String, action: Callable) -
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not visible:
+	if not visible or _is_building_home():
 		return
 	if event.is_action_pressed("minimap_zoom_in"):
 		change_zoom(-1)
@@ -84,6 +84,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+
+# Beim Bauen am eigenen Heim wechseln Bild auf und Bild ab das Geschoss (HomePlacer).
+func _is_building_home() -> bool:
+	var player: Node = get_tree().get_first_node_in_group(Player.LOCAL_GROUP)
+	var placer := player.get_node_or_null("HomePlacer") as HomePlacer if player != null else null
+	return placer != null and placer.is_active()
 
 
 ## Näher (−1) oder weiter (+1).

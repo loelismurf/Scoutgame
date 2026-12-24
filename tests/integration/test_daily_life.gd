@@ -182,7 +182,7 @@ func test_7_sitting_on_a_bench() -> void:
 	await wait_physics_frames(60)
 	assert_true(_player.is_sitting())
 	assert_lt(Vector2(_player.global_position.x - bench.global_position.x, _player.global_position.z - bench.global_position.z).length(),
-		RestSpot.SEAT_HALF_WIDTH + 0.05, "sitzt auf der Bank")
+		bench.half_width + 0.05, "sitzt auf der Bank")
 	assert_gt(_player.get_facing_direction().dot(bench.global_basis.z), 0.95, "Blick nach vorn")
 	var animator := _player.get_node("Visual/Animator") as FigureAnimator
 	assert_eq(animator.get_current(), FigureMoves.SIT_BENCH)

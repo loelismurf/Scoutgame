@@ -22,6 +22,7 @@ var _has_position: bool = false
 
 
 func _ready() -> void:
+	add_to_group(HomePlot.VISITOR_GROUP)
 	_visual.top_level = true
 	visible = false  # erst zeigen, wenn die erste Position bekannt ist
 

@@ -269,10 +269,10 @@ Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
 - [x] Heutiges Bausystem und Zielbild dokumentiert
 - [ ] Grundlage: Art der Bauzone, erlaubte Orte pro Bauplan, `can_place`, Obergrenzen, Baumenü nach Ort
 - [ ] Lager: Lagerfelder, Lagerbauten, Abschluss erst nach vollständigem Abbau
-- [ ] Grundstück in Lindwil: Stelle wählen, einebnen, roden, automatischer Weg, Zelt (Stufe 1)
-- [ ] Eigenheim Stufe 2 und 3: Etappen, drei Ausbauten, Umziehen, Dekoration; Kosten neu festlegen (E-047)
-- [ ] Vereinsheim: dieselben drei Stufen auf grösserem Grundstück, alle Mitglieder dürfen alles
-- [~] Neue Dörfer: 92 Dörfer entstehen und wachsen von selbst, mit Strassen und Karte (E-057); offen: Grundstücke für Spieler darin und
+- [x] Grundstück: Stelle wählen, einebnen, roden, automatischer Weg – in jedem Dorf im offenen Land statt in Lindwil (E-066)
+- [x] Eigenheim Stufe 2 und 3: Etappen, drei Ausbauten, Umziehen, Dekoration; Kosten neu festlegen (E-047) → frei bauen statt Stufen (E-066); Kosten im Spieltest messen
+- [x] Vereinsheim: dieselben drei Stufen auf grösserem Grundstück, alle Mitglieder dürfen alles → bis vier Geschosse, 558 Bauelemente (E-066)
+- [~] Neue Dörfer: 92 Dörfer entstehen und wachsen von selbst, mit Strassen und Karte (E-057), Grundstücke darin (E-066); offen:
   neue Dörfer, wenn alle voll sind
 
 ### Ausbau zur Alpha
@@ -363,3 +363,4 @@ Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
 | 2026-12-24 | Grafik-Auftrag 2 (Licht und Atmosphäre, E-056): `water.gdshader`, `TargetHighlight` mit `interaction_outline.gdshader`, globaler Shader-Wert `wetness`, Farbstimmung in `sky.tres`; behoben: Rasen glitzerte im Gegenlicht, gemalte Teile waren im Compatibility-Renderer fast schwarz (`model_import.gd`, alle Modelle werden einmal neu importiert) | GUT 371/371, Rauchtest bestanden, Bildertour `--nur=licht` in Forward+ und Compatibility geprüft |
 | 2026-12-24 | Offenes Land mit 92 selbst entstehenden Dörfern (E-057): `WildPlanner`, `Settlement`, `wildland.tres`, Karte «Ganzes Land»; Gangarten neu (E-058): `figure_gaits.py`, alle 19 Figuren neu gebaut; Kleinkram am Boden (E-059): `GroundCover`, `data/world/cover/`; behoben: Absturzschutz setzte Figuren in tiefen Tälern zurück | GUT 393/393, Rauchtest und Netzwerktest bestanden, Bilder in beiden Renderern geprüft, Bildraten in vier Profilen gemessen |
 | 2026-12-24 | Umbauten: Baumenü mit Bildern (E-060), Wasser mit Strömung und Tiefe (E-061), Tauchen mit Atem (E-062), Bauernhof mit drei neuen Tierarten, Produkten und Aufgaben (E-063), Minikarte und Wegweiser (E-064), Kapitel 3 bis zur alten Brücke und neuer Zieltyp «Dorf besuchen» (E-065); behoben: harte Rechtecke im Wasserfall | GUT 416/416, Rauchtest und Netzwerktest bestanden, Bilder in beiden Renderern geprüft; Bildrate am gewohnten Messpunkt wie zuvor (Hoch 157, Ultra 74) |
+| 2026-12-24 | Pfadiheime und Eigenheime in jedem erzeugten Dorf (E-066): `TerrainLot`, `HomeService`, `HomeRules`, `HomePlacer`, Heim-Fenster, 558 Bauelemente, 16 Raumarten, 11 Bilderbücher, 3 Baupläne; Falkennest: Treppe und Nähtisch behoben → [Heime](documentation/gameplay/heime.md) | GUT 408/408, Rauchtest und Netzwerktest bestanden (auch mit 572 Bauten beim Beitritt), Bildertour `--nur=bauheim` und `--nur=heim` geprüft |

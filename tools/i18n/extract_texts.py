@@ -26,7 +26,8 @@ TEXT_FIELDS = ["display_name", "description", "greeting", "title", "offer_text",
                # Endlose Geschichte (data/story/endless/)
                "title_patterns", "keepsakes", "intro_patterns", "teaser_patterns", "finale_patterns",
                "offer_patterns", "completion_patterns", "description_patterns", "label_patterns",
-               "wanderer_names", "wanderer_greetings", "reference_phrase"]
+               "wanderer_names", "wanderer_greetings", "reference_phrase",
+               "stage_names"]
 # Muster im Code, deren Text angezeigt wird
 CODE_PATTERNS = [
     r'\btr\(\s*"((?:[^"\\]|\\.)*)"',
@@ -123,6 +124,41 @@ def from_camp_templates():
     return found
 
 
+def from_heim():
+    """Pfadiheime und Eigenheime: Bauelemente, Räume, Bilderbücher und Baupläne (data/heim/)."""
+    found = []
+
+    def load(path):
+        with open(path, encoding="utf-8") as handle:
+            return json.load(handle), "!" + os.path.relpath(path, ROOT).replace("\\", "/")
+
+    folder = os.path.join(ROOT, "data", "heim")
+    for path in sorted(glob.glob(os.path.join(folder, "elements", "*.json"))):
+        data, rel = load(path)
+        found.append((data["category"], rel))
+        for element in data["elements"]:
+            found += [(element.get(key, ""), rel) for key in ("name", "text", "info")]
+    for path in sorted(glob.glob(os.path.join(folder, "blueprints", "*.json"))):
+        data, rel = load(path)
+        found += [(data["name"], rel), (data["text"], rel)]
+    data, rel = load(os.path.join(folder, "rooms.json"))
+    found += [(name, rel) for name in data["tags"].values()]
+    found += [(room[key], rel) for room in data["rooms"] for key in ("name", "text")]
+    data, rel = load(os.path.join(folder, "books.json"))
+    for book in data.values():
+        found.append((book["title"], rel))
+        found += [(page["text"], rel) for page in book["pages"]]
+    # Gründe der Bauregeln und Namen der Geschosse stehen als einfache Texte im Code
+    for path in sorted(glob.glob(os.path.join(ROOT, "scripts", "building", "home", "*.gd"))):
+        with open(path, encoding="utf-8") as handle:
+            code = handle.read()
+        rel = os.path.relpath(path, ROOT).replace("\\", "/")
+        found += [(unescape(text), rel) for text in re.findall(r'(?:return|problem = |else) ?"([^"%]* [^"%]*)"', code)]
+        for names in re.findall(r'LEVEL_NAMES[^=]*= \{(.*?)\}', code, re.DOTALL):
+            found += [(text, rel) for text in re.findall(r'"([^"]+)"', names)]
+    return found
+
+
 def is_text(value):
     if not value.strip() or not re.search(r"[A-Za-zÄÖÜäöü]", value):
         return False
@@ -137,7 +173,7 @@ def is_text(value):
 
 def main():
     texts = {}
-    for value, source in from_code() + from_resources() + from_camp_templates():
+    for value, source in from_code() + from_resources() + from_camp_templates() + from_heim():
         forced = source.startswith("!")
         if forced and value.strip() or is_text(value):
             texts.setdefault(value, source.lstrip("!"))

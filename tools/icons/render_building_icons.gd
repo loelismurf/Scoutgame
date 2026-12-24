@@ -1,5 +1,5 @@
 # Fotografiert Bauten (data/buildings/) mit durchsichtigem Hintergrund – für die Bilder im Baumenü.
-# Bauprojekte erscheinen fertig gebaut.
+# Bauprojekte erscheinen fertig gebaut, Grundstücke mit dem fertigen Heim aus ihrem Bauplan.
 #
 #   godot --path . -s tools/icons/render_building_icons.gd -- [<id> …]
 #
@@ -9,6 +9,8 @@ extends SceneTree
 const BUILDINGS: String = "res://data/buildings/"
 const TARGET: String = "res://assets/icons/buildings/"
 const SIZE: int = 256
+## Grundstück → Bauplan (data/heim/blueprints/), der darauf fotografiert wird.
+const PLOTS: Dictionary[String, String] = {"grundstueck_eigenheim": "eigenheim", "grundstueck_pfadiheim": "pfadiheim"}
 ## Blickrichtung: schräg von vorne oben.
 const VIEW := Vector3(0.75, 0.5, -1.0)
 const MARGIN: float = 0.03
@@ -27,10 +29,7 @@ func _run() -> void:
 	var camera: Camera3D = viewport.get_node("Camera")
 	await process_frame
 	for id: String in ids:
-		var building: Node3D = (_scene_of(id)).instantiate()
-		var model: Node3D = building.get_node("Model")
-		building.remove_child(model)
-		building.free()
+		var model: Node3D = _model_of(id)
 		viewport.add_child(model)
 		var bounds: AABB = ArtStandards.mesh_bounds(model)
 		camera.position = bounds.get_center() + VIEW.normalized() * 30.0
@@ -44,6 +43,37 @@ func _run() -> void:
 			push_error("Speichern fehlgeschlagen: " + id)
 		model.free()
 	quit()
+
+
+func _model_of(id: String) -> Node3D:
+	if PLOTS.has(id):
+		return _home_from_blueprint(PLOTS[id])
+	var building: Node3D = _scene_of(id).instantiate()
+	var model: Node3D = building.get_node("Model")
+	building.remove_child(model)
+	building.free()
+	return model
+
+
+# Nur das Haus selbst: ohne Keller, Möbel und Garten (sonst wird das Haus auf dem Bild zu klein).
+func _home_from_blueprint(blueprint: String) -> Node3D:
+	var catalog := HomeCatalog.new(func(_id: String) -> ItemData: return null)
+	var home := Node3D.new()
+	for entry: Array in catalog.blueprints[blueprint].pieces:
+		var element: HomeElementData = catalog.get_element(entry[0])
+		if float(entry[2]) < 0.0 or not element.is_structure() or element.is_fence():
+			continue
+		var model: HomeCatalog.Model = catalog.model_of(element)
+		var piece := MeshInstance3D.new()
+		piece.mesh = model.mesh
+		piece.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(entry[4])), Vector3(entry[1], entry[2], entry[3]))
+		home.add_child(piece)
+		for index: int in model.leaves.size():
+			var leaf := MeshInstance3D.new()
+			leaf.mesh = model.leaves[index]
+			leaf.position = model.hinges[index]
+			piece.add_child(leaf)
+	return home
 
 
 # Nur die Szene, nicht der ganze Bauplan: Dessen Bild gibt es vielleicht noch nicht.

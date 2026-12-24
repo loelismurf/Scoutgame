@@ -51,6 +51,10 @@ gibt es mit mehr `zones` (grösseres Land) oder kleinerem `cell_size` (dichter).
 Ansicht «Ganzes Land»; Dörfer sind dort Punkte, besuchte tragen ihren Namen. Diese Dörfer zählen als `villages` und nicht
 für die Abzeichen der festen Entdeckungsorte.
 
+**Grundstücke (E-066):** In jedem Dorf kann man Pfadiheime und Eigenheime abstecken ([Heime](../gameplay/heime.md)). Der `TerrainSampler` kennt
+sie als `TerrainLot` (ebene Fläche mit Übergang und eigenem Weg, ohne Bewuchs). `WorldStreamer.set_lot` und `remove_lot` bauen die
+betroffenen Zonen im Hintergrund neu und tauschen sie aus, ohne dass Dorf oder Leute verschwinden.
+
 **Hinfinden:** Taste N zeigt das nächste Dorf auf Minikarte, Kompass und Karte ([Orientierung](../gameplay/orientierung.md)). Die Aufgabe
 «Über den Talrand» der Eule führt nach Kapitel 3 zum ersten Dorf.
 

@@ -18,6 +18,7 @@ max_triangles = Dictionary[String, int]({
 "res://assets/models/characters/player.glb": 110000,
 "res://assets/models/characters/npc_": 10000,
 "res://assets/models/gathering/": 1500,
+"res://assets/models/heim/": 60000,
 "res://assets/models/items/": 1500,
 "res://assets/models/items/beeren": 2100,
 "res://assets/models/items/gemuese": 2700,

@@ -73,10 +73,13 @@ Krawattenfarben der Anwesenden) – kein Protokoll, kein Lager.
 Ein neuer Lagerplatz: Eintrag in `plots` von `guilds.tres` und ein `GuildPlot` mit derselben `plot_id` in
 `scenes/world/tannental.tscn` (Ordner `Interactables`).
 
+## Pfadiheim der Abteilung
+
+Jede Abteilung kann in einem Dorf im offenen Land ein eigenes Pfadiheim abstecken und mit allen Mitgliedern bauen. Bezahlt wird aus
+Rucksack und Materiallager: [Pfadiheime und Eigenheime](heime.md).
+
 ## Noch nicht drin (später)
 
 - Kleingruppen, Abstimmungen über Projekte, Kalender, Abteilungsabzeichen, Partnerschaften, Phasen.
 - Vier-Augen-Prinzip für grosse Ausgaben aus der Kasse (beim Bauen gibt es keines, E-046).
-- Vereinsheim in drei Stufen, frei platziert in einem Dorf (heute vier feste Plätze auf der Wiese), alle Mitglieder dürfen dort alles bauen und abbauen:
-  [Bauen](bauen.md#24-die-drei-stufen).
 - Einladungen und Filter im Verzeichnis (aktive Zeiten).

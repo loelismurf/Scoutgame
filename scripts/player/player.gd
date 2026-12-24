@@ -291,7 +291,8 @@ func _repeat_interaction(delta: float) -> void:
 ## Ist gerade die Bauvorschau aktiv? (Dann ist «Benutzen» gesperrt.)
 func is_building() -> bool:
 	var placer := get_node_or_null("BuildPlacer") as BuildPlacer
-	return placer != null and placer.is_active()
+	var home_placer := get_node_or_null("HomePlacer") as HomePlacer
+	return (placer != null and placer.is_active()) or (home_placer != null and home_placer.is_active())
 
 
 ## Drehung der Figur um die Hochachse (für den Spielstand).

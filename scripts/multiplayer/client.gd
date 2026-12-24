@@ -194,6 +194,12 @@ func project(action: String, site: BuildProject, args: Array = []) -> void:
 	_simple_action(&"project", [action, _path_of(site), args])
 
 
+## Heim-Anfragen (scripts/building/home/home_service.gd): home("lamp", Lampe) · home("stage", Grundstück) ·
+## home("blueprint", Grundstück, "pfadiheim") · home("deposit", Grundstück, "holz") · home("leave", Grundstück).
+func home(action: String, instance: Node3D, value: String = "") -> void:
+	_simple_action(&"home", [action, _path_of(instance), value])
+
+
 ## Spielgruppe: group("invite", [Spieler-ID]) · group("answer", [true]) · group("leave").
 func group(action: String, args: Array = []) -> void:
 	_simple_action(&"group", [action, args])
@@ -278,6 +284,10 @@ func sell(shop_id: String, item_id: String, amount: int) -> void:
 
 ## Darf der eigene Spieler dieses Gebäude ändern? (Nur für die Anzeige – der Server prüft selbst.)
 func may_modify(building: Node3D) -> bool:
+	if building is HomePlot:
+		return false  # Grundstücke verwaltet das Heim-Fenster
+	if building is HomePiece:
+		return HomeService.may_build((building as HomePiece).plot, get_state().account_id)
 	return building != null and Permissions.can_modify(
 		String(building.get_meta(&"owner", Permissions.OWNER_WORLD)),
 		String(building.get_meta(&"access", Permissions.ACCESS_OWNER)), get_state().account_id)
@@ -528,6 +538,10 @@ func _run_action(player_id: int, action: StringName, args: Array) -> RequestResu
 					if extra.size() == 1 and extra[0] is String:
 						return Server.projects.request_set_access(player_id, site, extra[0])
 			return refused
+		&"home":
+			if args.size() != 3 or not args[0] is String or not args[1] is NodePath or not args[2] is String:
+				return refused
+			return Server.homes.request_action(player_id, args[0], resolve(args[1]) as Node3D, args[2])
 		&"pfadiname":
 			if args.size() != 1 or not args[0] is String:
 				return refused

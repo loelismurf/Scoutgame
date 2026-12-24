@@ -40,6 +40,18 @@ signal guild_requested(page: String)
 @warning_ignore("unused_signal")
 signal project_requested(project: Node3D)
 
+## Das Schild eines Heims wurde benutzt – das Heim-Fenster soll sich öffnen.
+@warning_ignore("unused_signal")
+signal home_requested(plot: Node3D)
+
+## Ein Bilderbuch (ID aus data/heim/books.json) oder ein Regal ("" = Buch auswählen) wurde geöffnet.
+@warning_ignore("unused_signal")
+signal book_requested(book_id: String)
+
+## Jemand steht vor dem Kleiderschrank – das Fenster «Aussehen» soll sich öffnen.
+@warning_ignore("unused_signal")
+signal look_requested
+
 ## Die Bauvorschau wurde gestartet (true) oder beendet (false). Die Kamera rückt dann über die Schulter.
 @warning_ignore("unused_signal")
 signal build_mode_changed(is_active: bool)

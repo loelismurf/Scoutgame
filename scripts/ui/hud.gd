@@ -43,6 +43,8 @@ var _guild_panel: GuildPanel
 var _project_panel: ProjectPanel
 var _group_panel: GroupPanel
 var _look_panel: LookPanel
+var _home_panel: HomePanel
+var _book_panel: BookPanel
 var _chat_box: ChatBox
 var _village_guide: VillageGuide
 
@@ -104,8 +106,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		_toggle_panel(_guild_panel)
 	elif event.is_action_pressed("toggle_group"):
 		_toggle_panel(_group_panel)
+	elif event.is_action_pressed("toggle_build_menu") and _home_placer().is_active():
+		_home_placer().stop()
+		_open_build_menu()
 	elif event.is_action_pressed("toggle_build_menu") and not player.is_building():
-		_toggle_panel(_build_menu_panel)
+		if _open_panel in [_build_menu_panel, _home_panel]:
+			close_panel()
+		else:
+			_open_build_menu()
 	elif event.is_action_pressed("release_mouse") and _open_panel != null:
 		close_panel()
 	elif event.is_action_pressed("release_mouse") and not player.is_building():
@@ -160,9 +168,29 @@ func _add_minigame_panels() -> void:
 	_look_panel = LookPanel.new()
 	_look_panel.name = "LookPanel"
 	menus.add_child(_look_panel)
+	_home_panel = HomePanel.new()
+	_home_panel.name = "HomePanel"
+	menus.add_child(_home_panel)
+	_book_panel = BookPanel.new()
+	_book_panel.name = "BookPanel"
+	menus.add_child(_book_panel)
+	_home_panel.element_chosen.connect(func(element: HomeElementData) -> void:
+		close_panel()
+		_home_placer().start_piece(element))
+	_home_panel.demolish_chosen.connect(func() -> void:
+		close_panel()
+		_home_placer().start_demolish())
+	_home_panel.move_chosen.connect(_on_building_chosen)
+	Events.home_requested.connect(func(plot: Node3D) -> void:
+		_home_panel.open_plot(plot as HomePlot)
+		open_panel(_home_panel))
+	Events.book_requested.connect(func(book_id: String) -> void:
+		_book_panel.show_book(book_id)
+		open_panel(_book_panel))
+	Events.look_requested.connect(open_panel.bind(_look_panel))
 	_pause_menu_panel.look_requested.connect(open_panel.bind(_look_panel))
 	for panel: MenuPanel in [_knot_panel, _map_panel, _camp_panel, _guild_panel, _project_panel, _group_panel,
-			_look_panel]:
+			_look_panel, _home_panel, _book_panel]:
 		panel.close_requested.connect(close_panel)
 	Events.knots_requested.connect(open_panel.bind(_knot_panel))
 	Events.camp_requested.connect(open_panel.bind(_camp_panel))
@@ -234,6 +262,9 @@ func _toggle_panel(panel: MenuPanel) -> void:
 func _update_prompt() -> void:
 	if player != null and player.is_building():
 		_prompt_label.visible = true
+		if _home_placer().is_active():
+			_prompt_label.text = _home_placer().prompt()
+			return
 		_prompt_label.text = "Klick: bauen  ·  R: drehen  ·  Rechtsklick/Esc: abbrechen"
 		var hint: String = (player.get_node("BuildPlacer") as BuildPlacer).missing_anchor_hint()
 		if not hint.is_empty():  # Baumhaus: erst einen passenden Baum suchen
@@ -264,7 +295,23 @@ func _on_crafting_requested(station_id: String, station_name: String) -> void:
 	open_panel(_crafting_panel)
 
 
+func _home_placer() -> HomePlacer:
+	return player.get_node("HomePlacer") as HomePlacer
+
+
+# Auf dem eigenen Grundstück öffnet die Bautaste das Heim-Fenster, sonst das Baumenü.
+func _open_build_menu() -> void:
+	var plot: HomePlot = HomePlot.at(get_tree(), player.global_position, 6.0)
+	if plot != null and HomeService.may_build(plot, Client.get_state().account_id):
+		Events.home_requested.emit(plot)
+	else:
+		open_panel(_build_menu_panel)
+
+
 func _on_building_chosen(building: BuildingData) -> void:
 	close_panel()
+	if building is HomePlotData:
+		_home_placer().start_stake(building as HomePlotData)
+		return
 	(player.get_node("BuildPlacer") as BuildPlacer).start(building)
 

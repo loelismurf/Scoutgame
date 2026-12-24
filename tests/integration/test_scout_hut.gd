@@ -53,6 +53,20 @@ func test_player_walks_in_and_out() -> void:
 	assert_true(await _walk_to(Vector3(0, 0, -19)), "wieder hinaus")
 
 
+# Die Treppe steht (von vorne) rechts neben der Tür, der Nähtisch oben in der Dachstube.
+func test_stairs_lead_to_the_upper_room_and_back() -> void:
+	assert_true(await _walk_to(Vector3(0, 0, -23.4)))
+	assert_true(await _walk_to(Vector3(4.2, 0, -23.1)), "der Weg zur Treppe ist frei")
+	assert_true(await _walk_to(Vector3(4.2, 0, -28.6)), "die Treppe hinauf")
+	assert_almost_eq(_player.global_position.y, 3.1, 0.1, "auf dem Boden der Dachstube")
+	assert_true(await _walk_to(Vector3(2.6, 0, -28.3)), "zum Nähtisch")
+	assert_true(await _walk_to(Vector3(0, 0, -25)), "quer durch die Dachstube")
+	assert_true(await _walk_to(Vector3(2.8, 0, -28.2)))
+	assert_true(await _walk_to(Vector3(4.2, 0, -28.6)))
+	assert_true(await _walk_to(Vector3(4.2, 0, -23.1)), "wieder hinunter")
+	assert_almost_eq(_player.global_position.y, 0.12, 0.1)
+
+
 func test_outside_follows_the_story() -> void:
 	var variant: QuestVariant = _main.find_child("Outside", true, false) as QuestVariant
 	assert_true(variant.before.visible, "am Anfang verfallen")
