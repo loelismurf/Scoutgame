@@ -4,6 +4,7 @@ class_name CraftingPanel
 extends MenuPanel
 
 const MISSING_COLOR := Color(0.75, 0.15, 0.1)
+const ICON_SIZE: float = 48.0
 
 var _station_id: String = ""
 var _last_recipe: RecipeData = null
@@ -32,6 +33,8 @@ func refresh() -> void:
 
 func _make_recipe_row(recipe: RecipeData, inventory: Inventory) -> Control:
 	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	row.add_child(ItemIcon.create(recipe.result.item, ICON_SIZE))
 	var texts := VBoxContainer.new()
 	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(texts)

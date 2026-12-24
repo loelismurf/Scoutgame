@@ -9,6 +9,9 @@
 [ext_resource type="PackedScene" path="res://scenes/world/nature/bush_hazel.tscn" id="7_hazel"]
 [ext_resource type="PackedScene" path="res://assets/models/props/armchair.glb" id="8_armchair"]
 [ext_resource type="PackedScene" path="res://scenes/world/places/torch_wall.tscn" id="9_torch"]
+[ext_resource type="PackedScene" path="res://assets/models/items/gitarre.glb" id="10_guitar"]
+[ext_resource type="PackedScene" path="res://assets/models/items/kompass.glb" id="11_compass"]
+[ext_resource type="PackedScene" path="res://assets/models/items/dankeskarte.glb" id="12_card"]
 
 [node name="Falkennest" type="Node3D"]
 editor_description = "Pfadiheim Falkennest, Tür nach −Z. Aussen verfallen, bis das Dach geflickt ist (Quest main_2_1), danach renoviert. Raum und Kollision sind immer gleich. Modelle: tools/blender/places/make_scout_hut.py"
@@ -20,6 +23,18 @@ editor_description = "Pfadiheim Falkennest, Tür nach −Z. Aussen verfallen, bi
 [node name="Armchair" parent="." instance=ExtResource("8_armchair")]
 position = Vector3(2.15, 0.12, 2.2)
 rotation_degrees = Vector3(0, 35, 0)
+
+[node name="Guitar" parent="." instance=ExtResource("10_guitar")]
+position = Vector3(4.42, 0.12, 0.1)
+rotation_degrees = Vector3(13, 90, 0)
+
+[node name="Compass" parent="." instance=ExtResource("11_compass")]
+position = Vector3(0.52, 0.91, -0.62)
+rotation_degrees = Vector3(0, 40, 0)
+
+[node name="ThanksCard" parent="." instance=ExtResource("12_card")]
+position = Vector3(0.12, 0.91, -0.55)
+rotation_degrees = Vector3(0, 15, 0)
 
 [node name="Outside" type="Node3D" parent="." node_paths=PackedStringArray("before", "after")]
 script = ExtResource("5_variant")

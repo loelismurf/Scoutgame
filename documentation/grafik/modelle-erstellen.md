@@ -113,7 +113,7 @@ englisch wie der übrige Code; die Spalte «Bilder» nennt den passenden Ordner 
 | `places` | `orte/` | Dorfhäuser, Bahnhof, Alp, Landmarken | 30'000 |
 | `props` | `requisiten/` | Requisiten (Kiste, Eimer, Laterne, Anschlagbretter, Holzofen …) | 2'000; Kletterwand, Futterkrippe, Ofen 3'000 |
 | `vehicles` | `orte/`, `requisiten/` | Zug, Kanu, Ruderboot | 10'000 |
-| `items` | `gegenstaende/` | Gegenstände in der Hand (Pivot am Griff) | 1'000 |
+| `items` | `gegenstaende/` | Gegenstände (Werkzeuge: Pivot am Griff, sonst unten in der Mitte) | 1'500; einzelne bis 2'700 |
 | `characters` | `figuren/` | Spielerfigur, Kleidung; NPCs (`npc_…`) | 15'000; NPCs 10'000 |
 | `animals` | `tiere/` | Tiere (`animal_…`) | 8'000; kleine Tiere 3'000 |
 | `reference` | – | Referenzfigur, Massstab-Hilfen (nicht im Spiel) | 2'000 |
@@ -342,6 +342,24 @@ Bildertour mit `--nur=requisiten`.
 - **Achtung, Bilder vertauscht:** Im Ordner `requisiten/` sind einige Bilder um einen Platz verschoben benannt
   (`torch_wall` zeigt die Laterne, `mailbox` die Fackel, `crate` den Briefkasten, `barrel` die Kiste, `bucket` das Fass,
   `sack` den Eimer, `milk_can` den Sack; `lantern` zeigt ein Haus). Für die Milchkanne gibt es kein Bild; sie ist frei gebaut.
+
+### Gegenstände und Icons
+
+Zu jedem Gegenstand gehören ein **Icon** (`assets/icons/items/<id>.png`, 256 × 256) und ein **Modell**
+(`assets/models/items/<id>.glb`). Beide stehen in der Gegenstandsdatei `data/items/<id>.tres` (Felder `icon`, `model`).
+Fenster zeigen das Icon mit `ItemIcon.create(item, size)`. Bilder: [Ergebnis](gegenstaende_ergebnis/fenster_und_stube.jpg),
+Bildertour mit `--nur=gegenstaende`.
+
+- **Icon aus einem gemalten Bild:** Bild als `bilder/gegenstaende/<id>_icon.png` ablegen, dann in Blender
+  `tools/textures/build_icons.py -- <id>` laufen lassen (Befehl steht oben in der Datei). Das Skript stellt den weissen
+  Hintergrund frei. Löcher im Motiv (Henkel) werden auch frei; soll Weiss bleiben, kommt der Name in `KEEP_WHITE`.
+  Umgefärbte Fassungen (Pfadi-Krawatte, Eules Halstuch) stehen in `VARIANTS`.
+- **Icon ohne Bild:** `godot --path . -s tools/icons/render_item_icons.gd -- res://assets/icons/items <id>` fotografiert das
+  Modell (so entstanden Beil, Pickel, Apfel und Brot). Mit einem anderen Zielordner ist es auch ein Modell-Betrachter.
+- **Modelle:** `items/make_tools.py`, `make_goods.py`, `make_gear.py`; einzeln mit der Umgebungsvariable `ITEMS=beil,zopf`.
+  Formen dazu in `lib/item_shapes.py`.
+- **Bild auf dem Modell:** Karte, Postkarte, Gitarre, Kompass und die Fische tragen das gerade gerückte Konzeptbild
+  (`tools/textures/build_item_pictures.py`, Material `item_pictures`).
 
 ### Neue Pflanze hinzufügen
 

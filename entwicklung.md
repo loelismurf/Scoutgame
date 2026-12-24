@@ -7,8 +7,8 @@ Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar
 vor dem Ausbau zur Alpha). Block E ist programmiert (E-036, E-037); Block D ist programmiert; Spielspass-Test 2 und Tag
 `v0.2-slice` siehe unten.
 **Grafik:** Auftrag 0 (Blender-Werkzeuge, E-040) , Auftrag 1 (Stil-Test, 10 Objekte, E-044) und
-Aufträge 3 (Vegetation, E-045), 4 (Sammelstellen), 5 (Bausätze), 6 (Bauten, E-048), 7 (Orte, E-049 bis E-051) und 8 (Requisiten) umgesetzt.
-**Als Nächstes: Auftrag 9 (Gegenstände und Icons), dann 10–14; erst danach neue Rezepte (Nähtisch usw.).** Alle Bilder liegen bereit
+Aufträge 3 (Vegetation, E-045), 4 (Sammelstellen), 5 (Bausätze), 6 (Bauten, E-048), 7 (Orte, E-049 bis E-051) 8 (Requisiten) und 9 (Gegenstände) umgesetzt.
+**Als Nächstes: Auftrag 10 (Figuren), dann 11–14; erst danach neue Rezepte (Nähtisch usw.).** Alle Bilder liegen bereit
 ([Copilot-Auftrag](documentation/grafik/copilot-auftrag-objekte.md)). Vor einer Veröffentlichung: Rechte der Copilot-Bilder klären.
 **Am Schluss gesammelt (macht der Entwickler):** Stil-Test M4 auf dem Referenz-PC (Schaukasten `tests/art/kit_showcase.tscn`),
 Test auf echtem schwachem PC ([Ablauf](documentation/spieltests/schwacher-pc.md)),
@@ -147,6 +147,9 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
 - [x] Grafik-Auftrag 8 – Requisiten: rund 45 Modelle, alle Klötzchen bei Interaktionen, Entdeckungsorten und Tafeln ersetzt;
   neu Sägerei, Spielwiese am See, Boote am Steg, OL-Posten im Wald, Sessel in der Stube, Schatztruhe in der Ruine
   ([Bilder](documentation/grafik/requisiten_ergebnis/requisiten.jpg))
+- [x] Grafik-Auftrag 9 – Gegenstände: 55 Icons und 55 Modelle, Icons in Rucksack, Laden, Werkbank, Materiallager und
+  Lagerplanung; Gitarre, Kompass und Dankeskarte in der Stube
+  ([Bilder](documentation/grafik/gegenstaende_ergebnis/fenster_und_stube.jpg))
 - [ ] Stil-Test auf Referenz-PC – Meilenstein M4 (am Schluss, Schaukasten `tests/art/kit_showcase.tscn`)
 - [x] Welt: Lindwil, Fuchsenwald, Pfadiheim, Lagerwiese (ca. 1 × 1 km), Zonen-Streaming, Himmel/Licht (4 Wo.) –
   Welt «Tannental» aus Daten (`data/world/tannental.tres`), 4 × 4 Zonen, Fernlandschaft, Bach und See, Wald als
@@ -315,3 +318,4 @@ Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
 | 2026-12-24 | Grafik-Auftrag 7c (Wegmarken und Waldorte): zehn Modelle, Wegweiser rechnen Richtung und Entfernung selbst, neuer Weg vom Wanderweg über den Tannbach zur Hirschlichtung | GUT 305/305, Rauchtest bestanden, Bildertour `--nur=wegmarken` geprüft |
 | 2026-12-24 | Grafik-Auftrag 7d (Alp, See, Schlucht, Bahn, Panorama, E-051): 18 Modelle, neue Geländeform «Schlucht», Bergpanorama mit Tageszeit; behoben: See lief im Süden über die Wiese, Treppenstreifen auf den Bächen | GUT 313/313, Rauchtest bestanden, Bildertour `--nur=orte` geprüft |
 | 2026-12-24 | Grafik-Auftrag 8 (Requisiten): rund 45 Modelle, Bibliothek `prop_shapes.py`, letzte Klötzchen ersetzt, Requisiten in Dorf, Alp, See und Bahnhof verteilt, neue Plätze Sägerei und Spielwiese, Titel der Infotafeln passen sich der Breite an | GUT 316/316, Rauchtest bestanden, Bildertour `--nur=requisiten` geprüft |
+| 2026-12-24 | Grafik-Auftrag 9 (Gegenstände): Icons freigestellt (`build_icons.py`), Modelle zu allen Gegenständen, `ItemData.model`, `ItemIcon` in allen Fenstern, Rucksack mit zehn Spalten; Modellbau: Rückseiten von Blättern und Riemen gehen nicht mehr verloren | GUT 319/319, Rauchtest bestanden, Bildertour `--nur=gegenstaende` geprüft |

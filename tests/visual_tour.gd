@@ -95,6 +95,10 @@ func _run() -> void:
 		await _tour_places()
 		get_tree().quit()
 		return
+	if _only == "gegenstaende":
+		await _tour_items(state)
+		get_tree().quit()
+		return
 	if _only == "requisiten":
 		await _tour_props()
 		get_tree().quit()
@@ -551,6 +555,28 @@ func _tour_places() -> void:
 	await _photo(Vector3(126, 4.0, 143), Vector3(143, 0.0, 132), "o6_volleyball")
 	await _photo(Vector3(17, 2.2, 208), Vector3(-2, 1.8, 206), "o7_bahnhof")
 	await _photo(Vector3(29, 2.2, 222), Vector3(0, 2.0, 214), "o8_zug")
+
+
+# Gegenstände (Grafik-Auftrag 9): Icons in Rucksack, Laden und Werkbank, Modelle in der Stube.
+func _tour_items(state: PlayerState) -> void:
+	for item_id: String in ["holz", "bretter", "stein", "fasern", "seil", "stoff", "naegel", "farbe", "beeren", "apfel",
+			"brot", "zopf", "kekse", "beil", "pickel", "saege", "wanderstock", "fackel"]:
+		state.inventory.add(item_id, 3 if GameData.get_item(item_id).max_stack > 1 else 1)
+	_hud.open_panel(_main.get_node("HUD/Root/Menus/InventoryPanel"))
+	await _save("g1_rucksack")
+	_hud.close_panel()
+	state.progression.add_batzen(60)
+	var shop: ShopPanel = _main.get_node("HUD/Root/Menus/ShopPanel")
+	shop.show_shop("dorfladen")
+	_hud.open_panel(shop)
+	await _save("g2_laden")
+	_hud.close_panel()
+	var crafting: CraftingPanel = _main.get_node("HUD/Root/Menus/CraftingPanel")
+	crafting.show_station("werkbank", "Werkbank")
+	_hud.open_panel(crafting)
+	await _save("g3_werkbank")
+	_hud.close_panel()
+	await _photo(Vector3(1.3, 1.8, -23.2), Vector3(-1.7, 0.5, -26.6), "g4_stube")
 
 
 # Requisiten (Grafik-Auftrag 8): lose Dinge im Dorf, am See, auf der Alp und beim Heim.

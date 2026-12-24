@@ -350,7 +350,7 @@ func _item_column(title: String, items: Dictionary, action: String, verb: String
 		var row := HBoxContainer.new()
 		var label := make_label(tr("%d × %s") % [int(items[item_id]), item.display_name], 15)
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(label)
+		row.add_child(ItemIcon.with_label(item, 26.0, label))
 		for amount: int in [1, mini(int(items[item_id]), 10)]:
 			var button := Button.new()
 			button.text = tr("%s %d") % [verb, amount]

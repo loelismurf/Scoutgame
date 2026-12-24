@@ -3,8 +3,9 @@
 class_name InventoryPanel
 extends MenuPanel
 
-const COLUMNS: int = 6
-const SLOT_SIZE := Vector2(80, 70)
+const COLUMNS: int = 10
+const SLOT_SIZE := Vector2(100, 104)
+const ICON_SIZE: float = 54.0
 
 
 func _ready() -> void:
@@ -32,8 +33,9 @@ func refresh() -> void:
 
 # Für jedes Essen im Rucksack ein Knopf «… essen (+Energie)».
 func _add_food_buttons(state: PlayerState) -> void:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 8)
+	row.add_theme_constant_override("v_separation", 8)
 	var seen: Dictionary = {}
 	for slot: Dictionary in state.inventory.get_slots():
 		var item: ItemData = GameData.get_item(slot.get("id", ""))
@@ -65,15 +67,14 @@ func _make_slot(slot: Dictionary) -> Control:
 	var column := VBoxContainer.new()
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(column)
-	var swatch := ColorRect.new()
-	swatch.color = item.color
-	swatch.custom_minimum_size = Vector2(0, 18)
-	swatch.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_child(swatch)
+	column.add_theme_constant_override("separation", 0)
+	column.add_child(ItemIcon.create(item, ICON_SIZE))
 	var name_label := make_label(item.display_name, 13)
 	name_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	name_label.clip_text = true
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(name_label)
 	var count_label := make_label(tr("× %d") % slot["count"], 15)
+	count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(count_label)
 	return box

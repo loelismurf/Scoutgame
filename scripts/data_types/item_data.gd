@@ -13,6 +13,8 @@ extends Resource
 @export_multiline var description: String = ""
 ## Bild für den Rucksack. Leer = farbiges Kästchen (Platzhalter).
 @export var icon: Texture2D
+## Modell für die Hand der Figur und zum Hinlegen (assets/models/items/). Werkzeuge haben den Ursprung am Griff.
+@export var model: PackedScene
 ## Platzhalterfarbe, solange es kein Bild gibt.
 @export var color: Color = Color.WHITE
 ## Wie viele davon auf einen Rucksackplatz passen.

@@ -223,7 +223,7 @@ func _show_program_grid(state: PlayerState, template: CampTemplate) -> void:
 			"✓" if not missing.has(item_id) else tr("– fehlt %d") % missing[item_id]], 15)
 		line.add_theme_color_override("font_color", BAD if missing.has(item_id) else GOOD)
 		line.autowrap_mode = TextServer.AUTOWRAP_OFF
-		material.add_child(line)
+		material.add_child(ItemIcon.with_label(item, 26.0, line) if item != null else line)
 	add_content(make_label("Lebensmittel kommen beim Start in die Lagerküche, Werkzeug und Baumaterial bleiben im Rucksack.", 13))
 
 

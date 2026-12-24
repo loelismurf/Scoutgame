@@ -1,12 +1,16 @@
 [gd_resource type="Resource" script_class="ItemData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data_types/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/icons/items/lagerbuch.png" id="icon"]
+[ext_resource type="PackedScene" path="res://assets/models/items/lagerbuch.glb" id="model"]
 
 [resource]
 script = ExtResource("1_item")
 id = "lagerbuch"
 display_name = "Altes Lagerbuch"
 description = "Das Lagerbuch der Abteilung Falkennest: Fotos, Lieder, Knotenskizzen und eine Karte mit rätselhaften Zeichen."
+icon = ExtResource("icon")
+model = ExtResource("model")
 color = Color(0.45, 0.3, 0.18, 1)
 max_stack = 1
 category = "decoration"

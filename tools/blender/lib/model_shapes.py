@@ -52,8 +52,23 @@ class Part:
             self.materials.append(material)
         self.face_materials.append(self.materials.index(material))
 
+    def _part_backs(self) -> None:
+        """Rückseiten auf denselben Punkten (Blätter, Riemen, Stoff) um einen halben Millimeter versetzen.
+        Sonst löscht Blender beim Verschmelzen der Ecken eine der beiden Seiten."""
+        seen: set[frozenset] = set()
+        for corners in self.faces:
+            points = [self.points[i] for i in corners]
+            key = frozenset(tuple(round(value, 4) for value in p) for p in points)
+            if key in seen and len(points) > 2:
+                normal = (points[1] - points[0]).cross(points[-1] - points[0])
+                if normal.length > 0:
+                    for i in corners:
+                        self.points[i] = self.points[i] + normal.normalized() * 0.0005
+            seen.add(key)
+
     def build(self, name: str, smooth_angle: float = 40.0) -> bpy.types.Object:
         """Erzeugt das Objekt. Kanten flacher als «smooth_angle» Grad werden weich schattiert."""
+        self._part_backs()
         mesh = bpy.data.meshes.new(name)
         mesh.from_pydata(self.points, [], self.faces)
         for material in self.materials:

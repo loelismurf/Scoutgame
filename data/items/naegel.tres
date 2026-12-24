@@ -1,12 +1,16 @@
 [gd_resource type="Resource" script_class="ItemData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data_types/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/icons/items/naegel.png" id="icon"]
+[ext_resource type="PackedScene" path="res://assets/models/items/naegel.glb" id="model"]
 
 [resource]
 script = ExtResource("1_item")
 id = "naegel"
 display_name = "Nägel"
 description = "Eine Handvoll Nägel aus dem Dorfladen."
+icon = ExtResource("icon")
+model = ExtResource("model")
 color = Color(0.55, 0.57, 0.6, 1)
 buy_price = 2
 sell_price = 0

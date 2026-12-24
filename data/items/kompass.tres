@@ -1,12 +1,16 @@
 [gd_resource type="Resource" script_class="ItemData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data_types/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/icons/items/kompass.png" id="icon"]
+[ext_resource type="PackedScene" path="res://assets/models/items/kompass.glb" id="model"]
 
 [resource]
 script = ExtResource("1_item")
 id = "kompass"
 display_name = "Kompass"
 description = "Zeigt oben am Bildschirm die Himmelsrichtung und die Gradzahl. 0° ist Norden, 90° Osten."
+icon = ExtResource("icon")
+model = ExtResource("model")
 color = Color(0.75, 0.6, 0.3, 1)
 max_stack = 1
 category = "tool"

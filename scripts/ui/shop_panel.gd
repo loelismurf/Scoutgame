@@ -3,6 +3,8 @@
 class_name ShopPanel
 extends MenuPanel
 
+const ICON_SIZE: float = 34.0
+
 var _shop: ShopData
 
 
@@ -29,7 +31,7 @@ func refresh() -> void:
 	add_content(make_label("Kaufen", 20))
 	var buy_grid := _make_grid()
 	for item: ItemData in _shop.items_for_sale:
-		buy_grid.add_child(_cell(item.display_name, item.description))
+		buy_grid.add_child(ItemIcon.with_label(item, ICON_SIZE, _cell(item.display_name, item.description)))
 		buy_grid.add_child(_cell(tr("%d Batzen") % item.buy_price, ""))
 		var button := Button.new()
 		button.text = "Kaufen"
@@ -50,8 +52,9 @@ func refresh() -> void:
 			continue
 		any = true
 		var label: Label = _cell(tr("%s (× %d)") % [item.display_name, state.inventory.count(item.id)], item.description)
-		label.set_meta(&"item_id", item.id)
-		sell_grid.add_child(label)
+		var entry := ItemIcon.with_label(item, ICON_SIZE, label)
+		entry.set_meta(&"item_id", item.id)
+		sell_grid.add_child(entry)
 		sell_grid.add_child(_cell(tr("%d Batzen") % item.sell_price, ""))
 		var button := Button.new()
 		button.text = "Verkaufen"

@@ -1,12 +1,16 @@
 [gd_resource type="Resource" script_class="ItemData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data_types/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/icons/items/apfel.png" id="icon"]
+[ext_resource type="PackedScene" path="res://assets/models/items/apfel.glb" id="model"]
 
 [resource]
 script = ExtResource("1_item")
 id = "apfel"
 display_name = "Apfel"
 description = "Ein Apfel vom Hofladen."
+icon = ExtResource("icon")
+model = ExtResource("model")
 color = Color(0.75, 0.15, 0.12, 1)
 buy_price = 2
 sell_price = 0

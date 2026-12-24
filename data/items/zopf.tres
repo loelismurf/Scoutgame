@@ -1,12 +1,16 @@
 [gd_resource type="Resource" script_class="ItemData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data_types/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/icons/items/zopf.png" id="icon"]
+[ext_resource type="PackedScene" path="res://assets/models/items/zopf.glb" id="model"]
 
 [resource]
 script = ExtResource("1_item")
 id = "zopf"
 display_name = "Zopf"
 description = "Ein frischer Butterzopf – der Sonntag in Brotform. Gibt viel Energie."
+icon = ExtResource("icon")
+model = ExtResource("model")
 color = Color(0.85, 0.62, 0.3, 1)
 buy_price = 9
 sell_price = 0
