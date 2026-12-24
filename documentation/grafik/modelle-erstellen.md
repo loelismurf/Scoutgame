@@ -111,7 +111,7 @@ englisch wie der übrige Code; die Spalte «Bilder» nennt den passenden Ordner 
 | `kits` | `bausatz/` | Bausatz-Teile (ersetzen `scenes/buildings/kits/…` unter gleichem Namen) | 2'000 |
 | `buildings` | `bauten/`, grosse Teile aus `requisiten/` | Baubare Gebäude, Lagerbauten, Sägerei, Backofen, Kletterwand | 30'000 |
 | `places` | `orte/` | Dorfhäuser, Bahnhof, Alp, Landmarken | 30'000 |
-| `props` | `requisiten/` | Kleine Requisiten (Kiste, Eimer, Laterne …) | 1'000 |
+| `props` | `requisiten/` | Requisiten (Kiste, Eimer, Laterne, Anschlagbretter, Holzofen …) | 2'000; Kletterwand, Futterkrippe, Ofen 3'000 |
 | `vehicles` | `orte/`, `requisiten/` | Zug, Kanu, Ruderboot | 10'000 |
 | `items` | `gegenstaende/` | Gegenstände in der Hand (Pivot am Griff) | 1'000 |
 | `characters` | `figuren/` | Spielerfigur, Kleidung; NPCs (`npc_…`) | 15'000; NPCs 10'000 |
@@ -317,6 +317,31 @@ Wasserfall, Brückenruine), alle in `places/`. Bilder: Bildertour mit `--nur=ort
   (grün) und trockenes Gras (blau).
 - **Bergpanorama:** `tools/textures/build_panorama.py` schneidet das Bild zu. Grösse, Höhe und Dunst stehen am Knoten
   `Panorama` in `tannental.tscn`.
+
+### Requisiten
+
+Die Skripte liegen in `tools/blender/props/`, gemeinsame Formen (Drehkörper, Flächen, umrissene Bretter, Strohballen,
+Leder, kleine Dächer) in `tools/blender/lib/prop_shapes.py`. Bilder: [Ergebnis](requisiten_ergebnis/requisiten.jpg),
+Bildertour mit `--nur=requisiten`.
+
+| Skript | Modelle |
+|---|---|
+| `make_storage_props.py` | Fass, Eimer, Sack, Milchkanne, Heuballen, Briefkasten |
+| `make_farm_tools.py` | Schubkarre, Heugabel, Rechen, Besen, Sägebock, Glockengestell |
+| `make_boards.py` | Infotafel mit Talkarte, vier Anschlagbretter, OL-Posten, Sammelstelle |
+| `make_lights.py` | Sturmlaterne, Laternenpfosten, Wandfackel |
+| `make_sports_props.py`, `make_boats.py` | Zielscheibe, Tor, Kletterwand; Kanu, Ruderboot, Paddel |
+| `make_workshops.py`, `make_cosy_props.py` | Sägerei, Holzofen, Teigtisch; Schatztruhe, Abfall, Sessel |
+| `make_trail_props.py` | Leiter, Äste, Wegzeichen, Rastholz, Futterkrippe, Gipfelbuch, Grenzstein, Storchennest, Wimpelstange (ohne Konzeptbild, ersetzen die letzten Klötzchen) |
+
+- **Etwas in die Welt stellen:** in `tools/world/make_world.py` eine Zeile in `decoration` ergänzen (Name, Modell, x, z,
+  Blickrichtung), dann `python tools/world/make_world.py .`. Im Gelände ohne ebenen Platz: Knoten in `tannental.tscn`
+  mit der Gruppe `snap_to_ground` (Beispiel `OrienteeringPosts`).
+- **Karte auf der Infotafel:** `tools/textures/build_valley_map.py` schneidet `2d/valley_map_2d.png` zu.
+- **Titel auf der Infotafel:** lange Titel werden automatisch kleiner geschrieben (`info_sign.gd`, `TITLE_WIDTH`).
+- **Achtung, Bilder vertauscht:** Im Ordner `requisiten/` sind einige Bilder um einen Platz verschoben benannt
+  (`torch_wall` zeigt die Laterne, `mailbox` die Fackel, `crate` den Briefkasten, `barrel` die Kiste, `bucket` das Fass,
+  `sack` den Eimer, `milk_can` den Sack; `lantern` zeigt ein Haus). Für die Milchkanne gibt es kein Bild; sie ist frei gebaut.
 
 ### Neue Pflanze hinzufügen
 

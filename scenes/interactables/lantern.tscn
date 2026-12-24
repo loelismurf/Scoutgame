@@ -1,19 +1,16 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="palette_mesh"]
 [ext_resource type="Script" path="res://scripts/interaction/lantern.gd" id="1_lantern"]
 [ext_resource type="Material" path="res://assets/materials/blockout_lantern_glow.tres" id="3_glow"]
 [ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="4_interactable"]
+[ext_resource type="PackedScene" path="res://assets/models/props/lantern_post.glb" id="m_model"]
 
-[sub_resource type="BoxMesh" id="BoxMesh_post"]
-size = Vector3(0.1, 2.1, 0.1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_housing"]
-size = Vector3(0.34, 0.06, 0.34)
-
-[sub_resource type="BoxMesh" id="BoxMesh_glow"]
+[sub_resource type="SphereMesh" id="FlameMesh"]
 material = ExtResource("3_glow")
-size = Vector3(0.24, 0.28, 0.24)
+radius = 0.022
+height = 0.085
+radial_segments = 8
+rings = 5
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_post"]
 size = Vector3(0.2, 2.4, 0.2)
@@ -24,30 +21,15 @@ radius = 1.0
 [node name="Lantern" type="StaticBody3D"]
 script = ExtResource("1_lantern")
 
-[node name="Post" type="MeshInstance3D" parent="."]
-position = Vector3(0, 1.05, 0)
-mesh = SubResource("BoxMesh_post")
-script = ExtResource("palette_mesh")
-swatch = &"holz_dunkel"
-
-[node name="Roof" type="MeshInstance3D" parent="."]
-position = Vector3(0, 2.42, 0)
-mesh = SubResource("BoxMesh_housing")
-script = ExtResource("palette_mesh")
-swatch = &"holz_dunkel"
-
-[node name="Base" type="MeshInstance3D" parent="."]
-position = Vector3(0, 2.1, 0)
-mesh = SubResource("BoxMesh_housing")
-script = ExtResource("palette_mesh")
-swatch = &"holz_dunkel"
+[node name="Model" parent="." instance=ExtResource("m_model")]
+rotation_degrees = Vector3(0, 180, 0)
 
 [node name="Glow" type="MeshInstance3D" parent="."]
-position = Vector3(0, 2.25, 0)
-mesh = SubResource("BoxMesh_glow")
+position = Vector3(0, 1.88, 0.4)
+mesh = SubResource("FlameMesh")
 
 [node name="Light" type="OmniLight3D" parent="."]
-position = Vector3(0, 2.25, 0)
+position = Vector3(0, 1.88, 0.4)
 light_color = Color(1, 0.78, 0.5, 1)
 light_energy = 2.0
 omni_range = 7.0

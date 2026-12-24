@@ -127,6 +127,8 @@ pads = [  # name, x, z, radius, height, falloff
     ('Bootsverleih', 147, 111, 6, SHORE_Y, 6),
     ('Volleyballfeld', 140, 135, 12, SHORE_Y, 8),
     ('Badeplatz', SWIM[0], SWIM[2], 6, SWIM[1], 5),
+    ('Spielwiese', 112, 126, 15, SHORE_Y, 10),
+    ('Saegerei', 60, 119, 7, VILLAGE_Y, 8),
 ]
 # Hügel, Anstiege und Schlucht stehen in terrain_shape.py (auch das Blender-Skript der Schlucht braucht sie).
 hills, ramps = HILLS, RAMPS
@@ -148,6 +150,8 @@ path('Gasse Ost', [(0, 108), (46, 106)], 3.0, 'kies')
 path('Gasse Sued', [(0, 132), (30, 150)], 2.5, 'kies')
 path('Weg Birkensee', [(46, 106), (100, 102), (140, 98), (151, 98)], 2.0)
 path('Weg Badeplatz', [(140, 98), (138, 108), (142, 120), (155, 130), (162, 139)], 2.0)
+path('Weg Spielwiese', [(142, 120), (128, 124)], 1.8)
+path('Weg Saegerei', [(46, 106), (54, 109), (60, 113)], 3.0, 'kies')
 path('Bahndamm', [(-600, 212), (600, 212)], 5.0, 'kies')
 path('Abstellgleis', [(40, 216), (30, 216.5), (-31, 216.5)], 4.0, 'kies')
 for side, sx in (('West', -1), ('Ost', 1)):     # ausserhalb der Welt nur zwei Striche als Schienen
@@ -453,6 +457,67 @@ Placer('Volleyballfeld', 140, SHORE_Y, 135, math.radians(20)).part(PLACES + 'vol
 swim = Placer('Badeplatz', *SWIM, math.atan2(-(210 - SWIM[0]), -(95 - SWIM[2])))      # Blick zur Seemitte
 swim.part(PLACES + 'swim_area.glb', (0, 0, 0), node='Ufer')
 swim.part(PLACES + 'swim_rope.glb', (0, -3.2 - SWIM[1], -13), node='Absperrseil')
+
+# Requisiten (Auftrag 8). Jede Gruppe: Name, Höhe des Platzes, dann (Name, Modell, x, z, Blickrichtung in Grad
+# [0 = Norden, 90 = Westen, 180 = Süden, −90 = Osten], optional Neigung nach hinten, optional Höhe über dem Boden)
+PROPS = 'res://assets/models/props/'
+BOATS = 'res://assets/models/vehicles/'
+WATER_Y = -3.2                  # Birkensee
+decoration = [
+    ('RequisitenDorf', VILLAGE_Y, [
+        ('Briefkasten', 'mailbox', -15.2, 106.6, -90),
+        ('Besen', 'broom', -19.55, 104.6, -90, 9),
+        ('FassLaden', 'barrel', -19.2, 95.0, -60),
+        ('KisteLaden', 'crate', -19.1, 95.9, -80),
+        ('Mehlsack1', 'sack', -17.0, 134.6, -70),
+        ('Mehlsack2', 'sack', -17.3, 135.3, -110),
+        ('FassGasthaus1', 'barrel', 20.7, 131.6, 90),
+        ('FassGasthaus2', 'barrel', 20.9, 132.4, 40),
+        ('Saegebock', 'sawhorse', 53.6, 114.6, 25),
+        ('Schubkarre', 'wheelbarrow', 65.6, 113.6, 130),
+    ]),
+    ('RequisitenBahnhof', STATION_Y, [
+        ('Sammelstelle', 'trash_bins', 9.5, 201.5, 180),
+        ('Briefkasten', 'mailbox', -8.6, 199.6, 150),
+    ]),
+    ('RequisitenAlp', ALP[1], [
+        ('Glocken', 'cowbell_rack', ALP[0] - 5.8, ALP[2] - 9.5, 180),
+        ('Ballen1', 'hay_bale', ALP[0] + 9.6, ALP[2] - 8.6, 178),
+        ('Ballen2', 'hay_bale', ALP[0] + 10.7, ALP[2] - 8.4, 186),
+        ('Ballen3', 'hay_bale', ALP[0] + 10.1, ALP[2] - 8.5, 172, 0, 0.42),
+        ('Heugabel', 'pitchfork', ALP[0] + 9.2, ALP[2] - 8.05, 180, 14),
+        ('Rechen', 'rake', ALP[0] + 11.3, ALP[2] - 7.95, 180, 14),
+        ('Schubkarre', 'wheelbarrow', ALP[0] - 3.0, ALP[2] - 5.8, 60),
+        ('Milchkanne1', 'milk_can', ALP[0] + 9.6, ALP[2] + 0.4, 100),
+        ('Milchkanne2', 'milk_can', ALP[0] + 9.9, ALP[2] + 0.9, 160),
+        ('Milchkanne3', 'milk_can', ALP[0] + 9.3, ALP[2] + 1.0, 30),
+        ('Eimer', 'bucket', ALP[0] + 2.4, ALP[2] - 0.5, 0),
+        ('Fass', 'barrel', ALP[0] + 6.6, ALP[2] + 16.4, 0),
+    ]),
+    ('RequisitenSee', SHORE_Y, [
+        ('Sammelstelle', 'trash_bins', 143.4, 116.2, 120),
+        ('Paddel1', 'paddle', 146.2, 113.75, 180, 9),
+        ('Paddel2', 'paddle', 146.6, 113.75, 180, 9),
+        ('Laterne', 'lantern', 161.9, 99.2, 0, 0, -2.65 - SHORE_Y),
+    ]),
+    ('Spielwiese', SHORE_Y, [
+        ('TorWest', 'football_goal', 101.5, 129, -90),
+        ('TorOst', 'football_goal', 122.5, 129, 90),
+        ('Kletterwand', 'climbing_wall', 112, 113.5, 180),
+        ('Zielscheibe1', 'archery_target', 100.5, 115.5, -90),
+        ('Zielscheibe2', 'archery_target', 100.5, 118.2, -90),
+    ]),
+]
+for group, ground, entries in decoration:
+    placer = Placer(group, entries[0][2], ground, entries[0][3], 0)
+    for node, model, px, pz, facing, *more in entries:
+        lean, lift = (more + [0, 0])[:2]
+        placer.part(PROPS + model + '.glb', (px - entries[0][2], lift, pz - entries[0][3]), node=node, extra_basis=basis((lean, facing, 0)))
+Placer('Saegerei', 60, VILLAGE_Y, 119, 0).part(PLACES + 'sawmill.glb', (0, 0, 0), node='Saegewerk')
+boats = Placer('Boote', 160, WATER_Y, 98, 0)
+for node, model, dx, dy, dz, facing in (('Ruderboot', 'rowboat', 0.0, -0.07, 2.45, -90), ('Kanu', 'canoe', 0.6, -0.03, -2.2, 88),
+                                        ('KanuAmUfer', 'canoe', -9.9, SHORE_Y - WATER_Y, 8.0, 24)):
+    boats.part(BOATS + model + '.glb', (dx, dy, dz), math.radians(facing), node=node)
 
 
 def zone_scene(zone, placers):

@@ -7,6 +7,8 @@
 [ext_resource type="Script" path="res://scripts/world/quest_variant.gd" id="5_variant"]
 [ext_resource type="PackedScene" path="res://scenes/world/nature/bush_round.tscn" id="6_round"]
 [ext_resource type="PackedScene" path="res://scenes/world/nature/bush_hazel.tscn" id="7_hazel"]
+[ext_resource type="PackedScene" path="res://assets/models/props/armchair.glb" id="8_armchair"]
+[ext_resource type="PackedScene" path="res://scenes/world/places/torch_wall.tscn" id="9_torch"]
 
 [node name="Falkennest" type="Node3D"]
 editor_description = "Pfadiheim Falkennest, Tür nach −Z. Aussen verfallen, bis das Dach geflickt ist (Quest main_2_1), danach renoviert. Raum und Kollision sind immer gleich. Modelle: tools/blender/places/make_scout_hut.py"
@@ -14,6 +16,10 @@ editor_description = "Pfadiheim Falkennest, Tür nach −Z. Aussen verfallen, bi
 [node name="Room" parent="." instance=ExtResource("3_room")]
 
 [node name="Furniture" parent="." instance=ExtResource("4_furniture")]
+
+[node name="Armchair" parent="." instance=ExtResource("8_armchair")]
+position = Vector3(2.15, 0.12, 2.2)
+rotation_degrees = Vector3(0, 35, 0)
 
 [node name="Outside" type="Node3D" parent="." node_paths=PackedStringArray("before", "after")]
 script = ExtResource("5_variant")
@@ -38,6 +44,12 @@ transform = Transform3D(-0.4, 0, 0.92, 0, 1, 0, -0.92, 0, -0.4, 2.6, 0, 5)
 visible = false
 
 [node name="Model" parent="Outside/Renovated" instance=ExtResource("1_new")]
+
+[node name="TorchLeft" parent="Outside/Renovated" instance=ExtResource("9_torch")]
+position = Vector3(1.5, 1.45, -4)
+
+[node name="TorchRight" parent="Outside/Renovated" instance=ExtResource("9_torch")]
+position = Vector3(-1.5, 1.45, -4)
 
 [node name="FireLight" type="OmniLight3D" parent="."]
 position = Vector3(0, 0.7, 2.7)

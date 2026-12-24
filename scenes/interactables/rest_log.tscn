@@ -1,14 +1,8 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="palette_mesh"]
 [ext_resource type="Script" path="res://scripts/building/rest_spot.gd" id="1_rest"]
 [ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="4_interactable"]
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_log"]
-top_radius = 0.22
-bottom_radius = 0.24
-height = 2.2
-radial_segments = 10
+[ext_resource type="PackedScene" path="res://assets/models/props/rest_log.glb" id="m_model"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_log"]
 size = Vector3(2.2, 0.45, 0.45)
@@ -21,11 +15,8 @@ script = ExtResource("1_rest")
 title = "Rast am Feuer"
 message = "Du setzt dich auf den Baumstamm und wärmst dich am Feuer."
 
-[node name="Log" type="MeshInstance3D" parent="."]
-transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.22, 0)
-mesh = SubResource("CylinderMesh_log")
-script = ExtResource("palette_mesh")
-swatch = &"rinde"
+[node name="Model" parent="." instance=ExtResource("m_model")]
+rotation_degrees = Vector3(0, 180, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 position = Vector3(0, 0.22, 0)

@@ -120,7 +120,7 @@ Startwerte, werden im Stil-Test überprüft.
 | Busch, Stein, Pflanze | 1'500 | 400 | – (ausblenden) |
 | Bausatz-Teil | 200–2'000 | – | Gebäude als Ganzes vereinfacht |
 | Gebäude (zusammengesetzt) | max. 30'000 | 8'000 | 1'500 |
-| Kleines Requisit (Kiste, Eimer, Werkzeug) | 1'000 | – | ausblenden ab 40 m |
+| Requisit (Kiste, Eimer, Werkzeug; grosse wie Anschlagbrett bis 3'000) | 2'000 | – | ausblenden ab 40 m |
 | Fahrzeug, Boot | 10'000 | 3'000 | 600 |
 
 **LOD-Distanzen (Startwerte):** LOD 0 bis 30 m, LOD 1 bis 100 m, LOD 2 bis Sichtweite des Grafikprofils.

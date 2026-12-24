@@ -84,6 +84,7 @@
 [ext_resource type="Script" path="res://scripts/world/mountain_panorama.gd" id="panorama_script"]
 [ext_resource type="Shader" path="res://assets/materials/panorama.gdshader" id="panorama_shader"]
 [ext_resource type="Texture2D" path="res://assets/textures/sky/mountains.png" id="panorama_texture"]
+[ext_resource type="PackedScene" path="res://assets/models/props/orienteering_post.glb" id="p_ol_post"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_panorama"]
 render_priority = -100
@@ -238,14 +239,14 @@ rotation_degrees = Vector3(0, 180, 0)
 
 [node name="BaeckereiTeig" parent="Interactables" instance=ExtResource("28_task_table") groups=["snap_to_ground"]]
 position = Vector3(-14, 0, 132)
-rotation_degrees = Vector3(0, -90, 0)
+rotation_degrees = Vector3(0, 90, 0)
 interaction_id = "baeckerei_teig"
 prompt_text = "Teig kneten"
 label_text = "Teigtisch"
 
 [node name="BaeckereiOfen" parent="Interactables" instance=ExtResource("29_task_oven") groups=["snap_to_ground"]]
 position = Vector3(-15.5, 0, 136.5)
-rotation_degrees = Vector3(0, -90, 0)
+rotation_degrees = Vector3(0, 90, 0)
 interaction_id = "baeckerei_ofen"
 prompt_text = "Brote in den Ofen schieben"
 label_text = "Holzofen"
@@ -413,6 +414,37 @@ plot_id = "platz_reh"
 position = Vector3(-36, 0, 57)
 rotation_degrees = Vector3(0, 180, 0)
 plot_id = "platz_luchs"
+
+[node name="OrienteeringPosts" type="Node3D" parent="."]
+editor_description = "Posten des Orientierungslaufs (Auftrag 8). Höhe setzt die Welt (snap_to_ground)."
+
+[node name="Post1" parent="OrienteeringPosts" instance=ExtResource("p_ol_post") groups=["snap_to_ground"]]
+position = Vector3(-58, 0, -30)
+rotation_degrees = Vector3(0, 47, 0)
+
+[node name="Post2" parent="OrienteeringPosts" instance=ExtResource("p_ol_post") groups=["snap_to_ground"]]
+position = Vector3(-118, 0, -62)
+rotation_degrees = Vector3(0, 94, 0)
+
+[node name="Post3" parent="OrienteeringPosts" instance=ExtResource("p_ol_post") groups=["snap_to_ground"]]
+position = Vector3(-186, 0, -36)
+rotation_degrees = Vector3(0, 141, 0)
+
+[node name="Post4" parent="OrienteeringPosts" instance=ExtResource("p_ol_post") groups=["snap_to_ground"]]
+position = Vector3(-228, 0, -86)
+rotation_degrees = Vector3(0, 188, 0)
+
+[node name="Post5" parent="OrienteeringPosts" instance=ExtResource("p_ol_post") groups=["snap_to_ground"]]
+position = Vector3(30, 0, -52)
+rotation_degrees = Vector3(0, 235, 0)
+
+[node name="Post6" parent="OrienteeringPosts" instance=ExtResource("p_ol_post") groups=["snap_to_ground"]]
+position = Vector3(-38, 0, -92)
+rotation_degrees = Vector3(0, 282, 0)
+
+[node name="Post7" parent="OrienteeringPosts" instance=ExtResource("p_ol_post") groups=["snap_to_ground"]]
+position = Vector3(96, 0, -60)
+rotation_degrees = Vector3(0, 329, 0)
 
 [node name="CampSite" parent="." instance=ExtResource("44_camp_site") groups=["snap_to_ground"]]
 position = Vector3(16, 0, 12)

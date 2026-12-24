@@ -1,20 +1,8 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="palette_mesh"]
 [ext_resource type="Script" path="res://scripts/interaction/deed_board.gd" id="1_board"]
 [ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="4_interactable"]
-
-[sub_resource type="BoxMesh" id="BoxMesh_post"]
-size = Vector3(0.12, 2.0, 0.12)
-
-[sub_resource type="BoxMesh" id="BoxMesh_board"]
-size = Vector3(1.6, 1.0, 0.08)
-
-[sub_resource type="BoxMesh" id="BoxMesh_roof"]
-size = Vector3(1.9, 0.06, 0.4)
-
-[sub_resource type="BoxMesh" id="BoxMesh_note"]
-size = Vector3(0.28, 0.34, 0.01)
+[ext_resource type="PackedScene" path="res://assets/models/props/bulletin_board.glb" id="m_model"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_board"]
 size = Vector3(1.8, 2.1, 0.3)
@@ -25,57 +13,14 @@ radius = 1.2
 [node name="DeedBoard" type="StaticBody3D"]
 script = ExtResource("1_board")
 
-[node name="PostLeft" type="MeshInstance3D" parent="."]
-position = Vector3(-0.75, 1, 0)
-mesh = SubResource("BoxMesh_post")
-script = ExtResource("palette_mesh")
-swatch = &"holz_dunkel"
-
-[node name="PostRight" type="MeshInstance3D" parent="."]
-position = Vector3(0.75, 1, 0)
-mesh = SubResource("BoxMesh_post")
-script = ExtResource("palette_mesh")
-swatch = &"holz_dunkel"
-
-[node name="Board" type="MeshInstance3D" parent="."]
-position = Vector3(0, 1.45, 0.05)
-mesh = SubResource("BoxMesh_board")
-script = ExtResource("palette_mesh")
-swatch = &"holz_hell"
-
-[node name="Roof" type="MeshInstance3D" parent="."]
-position = Vector3(0, 2.02, 0.08)
-rotation_degrees = Vector3(12, 0, 0)
-mesh = SubResource("BoxMesh_roof")
-script = ExtResource("palette_mesh")
-swatch = &"schindel"
-
-[node name="Note1" type="MeshInstance3D" parent="."]
-position = Vector3(-0.45, 1.5, 0.1)
-rotation_degrees = Vector3(0, 0, 4)
-mesh = SubResource("BoxMesh_note")
-script = ExtResource("palette_mesh")
-swatch = &"papier"
-
-[node name="Note2" type="MeshInstance3D" parent="."]
-position = Vector3(0, 1.42, 0.1)
-rotation_degrees = Vector3(0, 0, -3)
-mesh = SubResource("BoxMesh_note")
-script = ExtResource("palette_mesh")
-swatch = &"stoff_gelb"
-
-[node name="Note3" type="MeshInstance3D" parent="."]
-position = Vector3(0.45, 1.52, 0.1)
-rotation_degrees = Vector3(0, 0, 6)
-mesh = SubResource("BoxMesh_note")
-script = ExtResource("palette_mesh")
-swatch = &"papier"
+[node name="Model" parent="." instance=ExtResource("m_model")]
+rotation_degrees = Vector3(0, 180, 0)
 
 [node name="Title" type="Label3D" parent="."]
-position = Vector3(0, 1.85, 0.1)
+position = Vector3(0, 1.8, 0.112)
 pixel_size = 0.003
 double_sided = false
-modulate = Color(0.2, 0.12, 0.06, 1)
+modulate = Color(0.16, 0.09, 0.04, 1)
 outline_size = 0
 text = "Jeden Tag eine gute Tat"
 font_size = 36

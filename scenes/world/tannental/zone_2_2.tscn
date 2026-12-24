@@ -23,6 +23,16 @@
 [ext_resource type="PackedScene" path="res://assets/models/places/volleyball_court.glb" id="21_volleyball_court"]
 [ext_resource type="PackedScene" path="res://assets/models/places/swim_area.glb" id="22_swim_area"]
 [ext_resource type="PackedScene" path="res://assets/models/places/swim_rope.glb" id="23_swim_rope"]
+[ext_resource type="PackedScene" path="res://assets/models/props/trash_bins.glb" id="24_trash_bins"]
+[ext_resource type="PackedScene" path="res://assets/models/props/mailbox.glb" id="25_mailbox"]
+[ext_resource type="PackedScene" path="res://assets/models/props/paddle.glb" id="26_paddle"]
+[ext_resource type="PackedScene" path="res://assets/models/props/lantern.glb" id="27_lantern"]
+[ext_resource type="PackedScene" path="res://assets/models/props/football_goal.glb" id="28_football_goal"]
+[ext_resource type="PackedScene" path="res://assets/models/props/climbing_wall.glb" id="29_climbing_wall"]
+[ext_resource type="PackedScene" path="res://assets/models/props/archery_target.glb" id="30_archery_target"]
+[ext_resource type="PackedScene" path="res://assets/models/places/sawmill.glb" id="31_sawmill"]
+[ext_resource type="PackedScene" path="res://assets/models/vehicles/rowboat.glb" id="32_rowboat"]
+[ext_resource type="PackedScene" path="res://assets/models/vehicles/canoe.glb" id="33_canoe"]
 
 [node name="Zone_2_2" type="Node3D"]
 editor_description = "Von Hand gesetzte Gebäude und Dekoration der Zone 2/2 (erzeugt mit tools/world/make_world.py – Lage in Metern, Welt-Koordinaten)."
@@ -266,3 +276,63 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Absperrseil" parent="Badeplatz" instance=ExtResource("23_swim_rope")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, -13)
+
+[node name="RequisitenBahnhof" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, -6, 201.5)
+
+[node name="Sammelstelle" parent="RequisitenBahnhof" instance=ExtResource("24_trash_bins")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="Briefkasten" parent="RequisitenBahnhof" instance=ExtResource("25_mailbox")]
+transform = Transform3D(-0.866, 0, 0.5, 0, 1, 0, -0.5, 0, -0.866, -18.1, 0, -1.9)
+
+[node name="RequisitenSee" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 143.4, -2.4, 116.2)
+
+[node name="Sammelstelle" parent="RequisitenSee" instance=ExtResource("24_trash_bins")]
+transform = Transform3D(-0.5, 0, 0.866, 0, 1, 0, -0.866, 0, -0.5, 0, 0, 0)
+
+[node name="Paddel1" parent="RequisitenSee" instance=ExtResource("26_paddle")]
+transform = Transform3D(-1, 0, 0, 0, 0.9877, -0.1564, 0, -0.1564, -0.9877, 2.8, 0, -2.45)
+
+[node name="Paddel2" parent="RequisitenSee" instance=ExtResource("26_paddle")]
+transform = Transform3D(-1, 0, 0, 0, 0.9877, -0.1564, 0, -0.1564, -0.9877, 3.2, 0, -2.45)
+
+[node name="Laterne" parent="RequisitenSee" instance=ExtResource("27_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, -0.25, -17)
+
+[node name="Spielwiese" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 101.5, -2.4, 129)
+
+[node name="TorWest" parent="Spielwiese" instance=ExtResource("28_football_goal")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, 0)
+
+[node name="TorOst" parent="Spielwiese" instance=ExtResource("28_football_goal")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 21, 0, 0)
+
+[node name="Kletterwand" parent="Spielwiese" instance=ExtResource("29_climbing_wall")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10.5, 0, -15.5)
+
+[node name="Zielscheibe1" parent="Spielwiese" instance=ExtResource("30_archery_target")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1, 0, -13.5)
+
+[node name="Zielscheibe2" parent="Spielwiese" instance=ExtResource("30_archery_target")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1, 0, -10.8)
+
+[node name="Saegerei" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, -2, 119)
+
+[node name="Saegewerk" parent="Saegerei" instance=ExtResource("31_sawmill")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Boote" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 160, -3.2, 98)
+
+[node name="Ruderboot" parent="Boote" instance=ExtResource("32_rowboat")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, -0.07, 2.45)
+
+[node name="Kanu" parent="Boote" instance=ExtResource("33_canoe")]
+transform = Transform3D(0.0349, 0, 0.9994, 0, 1, 0, -0.9994, 0, 0.0349, 0.6, -0.03, -2.2)
+
+[node name="KanuAmUfer" parent="Boote" instance=ExtResource("33_canoe")]
+transform = Transform3D(0.9135, 0, 0.4067, 0, 1, 0, -0.4067, 0, 0.9135, -9.9, 0.8, 8)

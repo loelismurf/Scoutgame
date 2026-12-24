@@ -1,4 +1,4 @@
-# Berechnet die Oberflächen für Häuser: Putz, Dachziegel, Schiefer und Pflastersteine. Läuft IN Blender:
+# Berechnet Oberflächen: Putz, Dachziegel, Schiefer, Pflastersteine und Stroh. Läuft IN Blender:
 #
 #   & "D:\Programme\Blender\blender.exe" --background --factory-startup --python tools/textures/build_house_textures.py
 #
@@ -31,6 +31,7 @@ COLORS: dict[str, tuple[str, tuple[int, int, int, int]]] = {
     "roof_tiles": ("lw_bakery_concept.png", (980, 60, 1270, 170)),
     "slate": ("lw_town_hall_concept.png", (950, 125, 1220, 215)),
     "cobble": ("lindwil_square_scene.png", (420, 820, 1000, 1000)),
+    "straw": ("../requisiten/hay_bale_concept.png", (300, 420, 420, 600)),
 }
 
 Surface = tuple[np.ndarray, np.ndarray, tuple[float, float]]
@@ -170,11 +171,39 @@ def cobble() -> Surface:
     return rgb, 0.8 * dome + 0.05 * grain, (0.98, 0.78)
 
 
+def straw() -> Surface:
+    """Stroh: viele kurze Halme übereinander, ungefähr senkrecht (v), jeder mit eigener Farbe."""
+    colors = shades("straw")
+    rng = np.random.default_rng(24)
+    rgb = np.ones((SIZE, SIZE, 3)) * colors[0] * 0.55
+    height = np.zeros((SIZE, SIZE))
+    count = 4200
+    for i in range(count):
+        length, width = int(rng.uniform(90, 230)), rng.uniform(4.0, 7.5)
+        lean, bend = rng.normal(0, 0.20), rng.normal(0, 0.0006)
+        x, y = rng.uniform(0, SIZE), rng.integers(0, SIZE)
+        t = np.arange(length)
+        center = x + t * lean + bend * (t - length / 2) ** 2
+        taper = np.clip(np.minimum(t + 4, (length - t)) / 26.0, 0.15, 1.0)
+        reach = np.arange(-5, 6)
+        px = np.round(center[:, None] + reach[None, :]).astype(int)
+        side = (px - center[:, None]) / (width * taper[:, None] / 2)
+        hit = np.abs(side) < 1.0
+        py = np.repeat(((y + t) % SIZE)[:, None], len(reach), 1)[hit]
+        level = i / count
+        tone = colors[int(np.clip(rng.normal(0.35 + 0.35 * level, 0.22), 0, 1) * (len(colors) - 1))]
+        light = (0.62 + 0.42 * level) * (1.0 - 0.38 * np.abs(side[hit]) ** 2 - 0.10 * side[hit])
+        rgb[py, px[hit] % SIZE] = tone * light[:, None]
+        height[py, px[hit] % SIZE] = 0.7 * level + 0.3 * (1 - side[hit] ** 2)
+    return rgb, height, (1.0, 0.85)
+
+
 # Name → (Funktion, Sättigung, Farbfaktor, Kontrast, Stärke der Normalen)
 SURFACES: dict[str, tuple[Callable[[], Surface], float, tuple[float, float, float], float, float]] = {
     "plaster": (plaster, 0.72, (1.02, 1.02, 1.02), 1.0, 5.0),
     "roof_tiles": (roof_tiles, 0.80, (0.90, 0.86, 0.84), 0.85, 6.0),
     "slate": (slate, 0.90, (1.0, 1.0, 1.0), 1.0, 6.0),
+    "straw": (straw, 0.85, (1.0, 1.0, 1.0), 1.0, 5.0),
     "cobble": (cobble, 0.42, (0.90, 0.91, 0.93), 0.72, 6.0),
 }
 

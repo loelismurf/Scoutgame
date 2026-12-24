@@ -8,6 +8,14 @@
 [ext_resource type="PackedScene" path="res://assets/models/places/alp_trough.glb" id="6_alp_trough"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_zaun/kit_zaun_fence_2m.tscn" id="7_kit_zaun_fence_2m"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_zaun/kit_zaun_post.tscn" id="8_kit_zaun_post"]
+[ext_resource type="PackedScene" path="res://assets/models/props/cowbell_rack.glb" id="9_cowbell_rack"]
+[ext_resource type="PackedScene" path="res://assets/models/props/hay_bale.glb" id="10_hay_bale"]
+[ext_resource type="PackedScene" path="res://assets/models/props/pitchfork.glb" id="11_pitchfork"]
+[ext_resource type="PackedScene" path="res://assets/models/props/rake.glb" id="12_rake"]
+[ext_resource type="PackedScene" path="res://assets/models/props/wheelbarrow.glb" id="13_wheelbarrow"]
+[ext_resource type="PackedScene" path="res://assets/models/props/milk_can.glb" id="14_milk_can"]
+[ext_resource type="PackedScene" path="res://assets/models/props/bucket.glb" id="15_bucket"]
+[ext_resource type="PackedScene" path="res://assets/models/props/barrel.glb" id="16_barrel"]
 
 [node name="Zone_1_0" type="Node3D"]
 editor_description = "Von Hand gesetzte Gebäude und Dekoration der Zone 1/0 (erzeugt mit tools/world/make_world.py – Lage in Metern, Welt-Koordinaten)."
@@ -143,3 +151,42 @@ transform = Transform3D(0.2025, 0, -0.9898, 0, 1, 0, 1.4055, 0, 0.1426, -20.7853
 
 [node name="Pfosten21" parent="Alp" instance=ExtResource("8_kit_zaun_post")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.9408, 0, 1.576)
+
+[node name="RequisitenAlp" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -67.8, 36, -339.5)
+
+[node name="Glocken" parent="RequisitenAlp" instance=ExtResource("9_cowbell_rack")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="Ballen1" parent="RequisitenAlp" instance=ExtResource("10_hay_bale")]
+transform = Transform3D(-0.9994, 0, 0.0349, 0, 1, 0, -0.0349, 0, -0.9994, 15.4, 0, 0.9)
+
+[node name="Ballen2" parent="RequisitenAlp" instance=ExtResource("10_hay_bale")]
+transform = Transform3D(-0.9945, 0, -0.1045, 0, 1, 0, 0.1045, 0, -0.9945, 16.5, 0, 1.1)
+
+[node name="Ballen3" parent="RequisitenAlp" instance=ExtResource("10_hay_bale")]
+transform = Transform3D(-0.9903, 0, 0.1392, 0, 1, 0, -0.1392, 0, -0.9903, 15.9, 0.42, 1)
+
+[node name="Heugabel" parent="RequisitenAlp" instance=ExtResource("11_pitchfork")]
+transform = Transform3D(-1, 0, 0, 0, 0.9703, -0.2419, 0, -0.2419, -0.9703, 15, 0, 1.45)
+
+[node name="Rechen" parent="RequisitenAlp" instance=ExtResource("12_rake")]
+transform = Transform3D(-1, 0, 0, 0, 0.9703, -0.2419, 0, -0.2419, -0.9703, 17.1, 0, 1.55)
+
+[node name="Schubkarre" parent="RequisitenAlp" instance=ExtResource("13_wheelbarrow")]
+transform = Transform3D(0.5, 0, 0.866, 0, 1, 0, -0.866, 0, 0.5, 2.8, 0, 3.7)
+
+[node name="Milchkanne1" parent="RequisitenAlp" instance=ExtResource("14_milk_can")]
+transform = Transform3D(-0.1736, 0, 0.9848, 0, 1, 0, -0.9848, 0, -0.1736, 15.4, 0, 9.9)
+
+[node name="Milchkanne2" parent="RequisitenAlp" instance=ExtResource("14_milk_can")]
+transform = Transform3D(-0.9397, 0, 0.342, 0, 1, 0, -0.342, 0, -0.9397, 15.7, 0, 10.4)
+
+[node name="Milchkanne3" parent="RequisitenAlp" instance=ExtResource("14_milk_can")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 15.1, 0, 10.5)
+
+[node name="Eimer" parent="RequisitenAlp" instance=ExtResource("15_bucket")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.2, 0, 9)
+
+[node name="Fass" parent="RequisitenAlp" instance=ExtResource("16_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.4, 0, 25.9)

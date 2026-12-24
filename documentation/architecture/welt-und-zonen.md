@@ -18,7 +18,7 @@ fast vollständig **aus Daten** erzeugt: `data/world/tannental.tres`. Entscheidu
      │   Fuchsbau (−260/40)     │  Lagerwiese Birkenried   │
      │                          │  (Bauzone 16/12)         │
      │                     Lindwil (Dorfplatz 0/115)       │  Birkensee (210/95): Steg, Bootsverleih,
-     │                          │  Dorfstrasse ↓           │  Badeplatz, Volleyballfeld
+     │                          │  Dorfstrasse ↓           │  Badeplatz, Volleyballfeld, Spielwiese (112/126)
      │ ═════════════════ Bahnhof (0/199) · Bahnlinie z = 212 ════════════════ │
      └──────────────────────────┴──────────────────────────┘
                          Süden (+Z)            Osten = +X
@@ -40,7 +40,7 @@ Positionen in Metern (x/z). Die Figur startet am Wegkreuz (0/8).
 | Laden/Entladen | `scripts/world/terrain/world_streamer.gd` | Zonen um die Spieler, Fernlandschaft, Seen |
 | Mesh-Backen | `scripts/world/terrain/mesh_baker.gd` | Macht aus einer Pflanzen-Szene pro Entfernungsstufe (nah, Fernbild) ein Mesh für MultiMesh |
 | Welt-Wurzel | `scripts/world/game_world.gd` | Setzt Spielobjekte auf den Boden, Weltgrenze, holt eingesteckte Figuren nach oben |
-| Gebäude je Zone | `scenes/world/tannental/zone_X_Z.tscn` | Häuser und Dorfplatz von Lindwil als Modelle (`assets/models/places/`), Pfadiheim als begehbares Haus (`scenes/world/places/falkennest.tscn`), Hochsitz, Fuchsbau, Aussichtskanzel und Bachsteg, Alp, Schlucht, Seeufer, Bahnhof mit Gleisen und Zug |
+| Gebäude je Zone | `scenes/world/tannental/zone_X_Z.tscn` | Häuser und Dorfplatz von Lindwil als Modelle (`assets/models/places/`), Pfadiheim als begehbares Haus (`scenes/world/places/falkennest.tscn`), Hochsitz, Fuchsbau, Aussichtskanzel und Bachsteg, Alp, Schlucht, Seeufer, Bahnhof mit Gleisen und Zug, Sägerei (60/119), Spielwiese (112/126) und lose Requisiten |
 | Bergpanorama | `scripts/world/mountain_panorama.gd`, `assets/materials/panorama.gdshader` | Bemalter Ring am Horizont, Farbe vom `SkyController` |
 | Grosse Geländeformen | `tools/world/terrain_shape.py` | Hügel, Anstiege und Schlucht – für den Generator **und** für Blender-Modelle, die genau ins Gelände passen |
 | Pflanzen | `scenes/world/nature/*.tscn`, `scenes/world/common/tree_pine.tscn` | Bäume, Büsche, Gras, Blumen, Farn, Steine |

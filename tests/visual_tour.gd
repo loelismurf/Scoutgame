@@ -95,6 +95,10 @@ func _run() -> void:
 		await _tour_places()
 		get_tree().quit()
 		return
+	if _only == "requisiten":
+		await _tour_props()
+		get_tree().quit()
+		return
 	if _only == "lager":
 		await _tour_camp_buildings(state)
 		get_tree().quit()
@@ -547,6 +551,18 @@ func _tour_places() -> void:
 	await _photo(Vector3(126, 4.0, 143), Vector3(143, 0.0, 132), "o6_volleyball")
 	await _photo(Vector3(17, 2.2, 208), Vector3(-2, 1.8, 206), "o7_bahnhof")
 	await _photo(Vector3(29, 2.2, 222), Vector3(0, 2.0, 214), "o8_zug")
+
+
+# Requisiten (Grafik-Auftrag 8): lose Dinge im Dorf, am See, auf der Alp und beim Heim.
+func _tour_props() -> void:
+	await _photo(Vector3(-9.5, 2.4, 100), Vector3(-19, 1.0, 98), "r1_dorfladen")
+	await _photo(Vector3(-9.5, 2.5, 131), Vector3(-16, 1.0, 134), "r2_holzofen")
+	await _photo(Vector3(52, 3.0, 106), Vector3(60, 1.5, 119), "r3_saegerei")
+	await _photo(Vector3(106, 2.6, 128), Vector3(107, 1.4, 113), "r4_spielwiese")
+	await _photo(Vector3(153, 3.0, 104), Vector3(161, -1.0, 97), "r5_boote")
+	await _photo(Vector3(0, 2.2, -12), Vector3(0, 1.2, -22), "r6_laternen")
+	await _photo(Vector3(0.3, 2.0, 7), Vector3(0, 1.4, 3.5), "r7_infotafel")
+	await _photo(Vector3(-47.5, 1.7, -340.5), Vector3(-52.0, 0.5, -338.6), "r8_heuballen")
 
 
 func _tour_waymarks() -> void:

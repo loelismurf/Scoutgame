@@ -1,17 +1,8 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="palette_mesh"]
 [ext_resource type="Script" path="res://scripts/interaction/task_spot.gd" id="1_task"]
 [ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="4_interactable"]
-
-[sub_resource type="BoxMesh" id="BoxMesh_0"]
-size = Vector3(1.8, 0.12, 0.12)
-
-[sub_resource type="BoxMesh" id="BoxMesh_1"]
-size = Vector3(1.4, 0.1, 0.1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_2"]
-size = Vector3(0.9, 0.08, 0.08)
+[ext_resource type="PackedScene" path="res://assets/models/props/fallen_branches.glb" id="m_model"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_body"]
 size = Vector3(1.6, 0.3, 0.8)
@@ -22,26 +13,8 @@ radius = 1.1
 [node name="TaskBranches" type="StaticBody3D"]
 script = ExtResource("1_task")
 
-[node name="Branch1" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.08, 0)
-rotation_degrees = Vector3(0, 25, 4)
-mesh = SubResource("BoxMesh_0")
-script = ExtResource("palette_mesh")
-swatch = &"rinde"
-
-[node name="Branch2" type="MeshInstance3D" parent="."]
-position = Vector3(0.1, 0.1, 0.2)
-rotation_degrees = Vector3(0, -30, -3)
-mesh = SubResource("BoxMesh_1")
-script = ExtResource("palette_mesh")
-swatch = &"rinde"
-
-[node name="Branch3" type="MeshInstance3D" parent="."]
-position = Vector3(-0.3, 0.16, -0.1)
-rotation_degrees = Vector3(0, 70, 6)
-mesh = SubResource("BoxMesh_2")
-script = ExtResource("palette_mesh")
-swatch = &"holz_verwittert"
+[node name="Model" parent="." instance=ExtResource("m_model")]
+rotation_degrees = Vector3(0, 180, 0)
 
 [node name="Label" type="Label3D" parent="."]
 position = Vector3(0, 1.6, 0)
