@@ -321,12 +321,14 @@ class WindowStyle(NamedTuple):
     curtains: bool = False
     panes: tuple[int, int] = (2, 2)
     sash: Wood = WARM                   # Fensterrahmen und Sprossen
+    light: str = ""                     # Farbfeld der Palette statt Glas (Fenster von innen: heller Himmel)
 
 
 def window(part: ms.Part, frame: Matrix, o: Opening, style: WindowStyle, rng: random.Random, depth: float = 0.10) -> None:
     """Fenster in einer Öffnung: Glas, Sprossen, Rahmen, auf Wunsch Vorhänge, Läden und Blumenkiste."""
     corners = [(o.left, o.z), (o.right, o.z), (o.right, o.top), (o.left, o.top)]
-    part.face([frame @ Vector((a, depth, b)) for a, b in corners], [(0, 0), (1, 0), (1, 1), (0, 1)], "window_glass")
+    part.face([frame @ Vector((a, depth, b)) for a, b in corners], [mx.swatch_uv(style.light)] * 4 if style.light else [(0, 0), (1, 0), (1, 1), (0, 1)],
+              mx.PALETTE_MATERIAL_NAME if style.light else "window_glass")
     if style.curtains:
         for side in (-1, 1):
             edge, gap = o.x + side * o.width / 2, o.width * 0.16

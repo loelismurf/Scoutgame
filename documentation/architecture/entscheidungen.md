@@ -781,3 +781,16 @@ Vorlage für neue Einträge:
 - Alternativen: Häuser aus mehr Bausatz-Teilen (viele Einzelteile, trotzdem gleichförmig); begehbare Häuser
   (Innenräume ohne Aufgabe darin; kommt bei Bedarf Haus für Haus).
 - Folgen: Neue Häuser sind schnell gebaut. Ein Haus im Spiel zu betreten braucht ein eigenes Modell mit Innenraum.
+
+## E-050: Pfadiheim – ein Raum, zwei Aussenseiten
+- Datum: 2026-12-24
+- Status: angenommen
+- Kontext: Das Konzeptbild zeigt das Falkennest verfallen und renoviert. In Kapitel 2 flicken die Spielenden das Dach.
+  Im Mehrspieler sind nicht alle gleich weit in der Geschichte.
+- Entscheidung:
+  - Die **Aussenseite** wechselt nach der Quest `main_2_1`, und zwar **pro Figur** (`QuestVariant`, reine Anzeige).
+  - **Raum und Kollision** sind ein gemeinsames Modell. Darum passt die Bewegung für alle, der Server muss nichts wissen.
+  - Das verwilderte Heim der Geschichte benutzt **denselben Raum** mit anderer Einrichtung.
+- Alternativen: Zustand für den ganzen Server (wer neu beginnt, sähe das verfallene Heim nie); zwei ganze Häuser mit
+  eigener Kollision (Mitspieler stünden an verschiedenen Wänden an).
+- Folgen: Wer weiter ist, sieht ein anderes Haus als seine Mitspieler; das ist bei der Geschichte schon überall so.

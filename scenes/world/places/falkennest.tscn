@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/places/scout_hut_falkennest.glb" id="1_new"]
+[ext_resource type="PackedScene" path="res://assets/models/places/scout_hut_falkennest_old.glb" id="2_old"]
+[ext_resource type="PackedScene" path="res://assets/models/places/scout_hut_room.glb" id="3_room"]
+[ext_resource type="PackedScene" path="res://assets/models/places/scout_hut_furniture.glb" id="4_furniture"]
+[ext_resource type="Script" path="res://scripts/world/quest_variant.gd" id="5_variant"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/bush_round.tscn" id="6_round"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/bush_hazel.tscn" id="7_hazel"]
+
+[node name="Falkennest" type="Node3D"]
+editor_description = "Pfadiheim Falkennest, Tür nach −Z. Aussen verfallen, bis das Dach geflickt ist (Quest main_2_1), danach renoviert. Raum und Kollision sind immer gleich. Modelle: tools/blender/places/make_scout_hut.py"
+
+[node name="Room" parent="." instance=ExtResource("3_room")]
+
+[node name="Furniture" parent="." instance=ExtResource("4_furniture")]
+
+[node name="Outside" type="Node3D" parent="." node_paths=PackedStringArray("before", "after")]
+script = ExtResource("5_variant")
+quest_id = "main_2_1"
+before = NodePath("Old")
+after = NodePath("Renovated")
+
+[node name="Old" type="Node3D" parent="Outside"]
+
+[node name="Model" parent="Outside/Old" instance=ExtResource("2_old")]
+
+[node name="Bush1" parent="Outside/Old" instance=ExtResource("6_round")]
+position = Vector3(-6, 0, -1.5)
+
+[node name="Bush2" parent="Outside/Old" instance=ExtResource("7_hazel")]
+transform = Transform3D(0.27, 0, 0.96, 0, 1, 0, -0.96, 0, 0.27, -5.9, 0, 1.8)
+
+[node name="Bush3" parent="Outside/Old" instance=ExtResource("7_hazel")]
+transform = Transform3D(-0.4, 0, 0.92, 0, 1, 0, -0.92, 0, -0.4, 2.6, 0, 5)
+
+[node name="Renovated" type="Node3D" parent="Outside"]
+visible = false
+
+[node name="Model" parent="Outside/Renovated" instance=ExtResource("1_new")]
+
+[node name="FireLight" type="OmniLight3D" parent="."]
+position = Vector3(0, 0.7, 2.7)
+light_color = Color(1, 0.66, 0.35, 1)
+light_energy = 1.6
+omni_range = 5.0
+
+[node name="RoomLight" type="OmniLight3D" parent="."]
+position = Vector3(0, 2.3, 0)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.1
+omni_range = 7.0

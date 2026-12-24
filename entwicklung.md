@@ -7,8 +7,8 @@ Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar
 vor dem Ausbau zur Alpha). Block E ist programmiert (E-036, E-037); Block D ist programmiert; Spielspass-Test 2 und Tag
 `v0.2-slice` siehe unten.
 **Grafik:** Auftrag 0 (Blender-Werkzeuge, E-040) , Auftrag 1 (Stil-Test, 10 Objekte, E-044) und
-Aufträge 3 (Vegetation, E-045), 4 (Sammelstellen), 5 (Bausätze), 6 (Bauten, E-048) und 7a (Dorf Lindwil, E-049) umgesetzt.
-**Als Nächstes: Auftrag 7b (Pfadiheim), 7c, 7d, dann 8–14; erst danach neue Rezepte (Nähtisch usw.).** Alle Bilder liegen bereit
+Aufträge 3 (Vegetation, E-045), 4 (Sammelstellen), 5 (Bausätze), 6 (Bauten, E-048) 7a (Dorf Lindwil, E-049) und 7b (Pfadiheim, E-050) umgesetzt.
+**Als Nächstes: Auftrag 7c (Wegmarken und Waldorte), 7d, dann 8–14; erst danach neue Rezepte (Nähtisch usw.).** Alle Bilder liegen bereit
 ([Copilot-Auftrag](documentation/grafik/copilot-auftrag-objekte.md)). Vor einer Veröffentlichung: Rechte der Copilot-Bilder klären.
 **Am Schluss gesammelt (macht der Entwickler):** Stil-Test M4 auf dem Referenz-PC (Schaukasten `tests/art/kit_showcase.tscn`),
 Test auf echtem schwachem PC ([Ablauf](documentation/spieltests/schwacher-pc.md)),
@@ -137,7 +137,8 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
 - [ ] Grafik-Auftrag 7 – Orte:
   - [x] 7a Dorf Lindwil: 11 Häuser, Brunnen, Marktstand, gepflasterter Dorfplatz; Hotel und Altersheim neu im Dorf
     ([Bilder](documentation/grafik/orte_ergebnis/lindwil.jpg), E-049)
-  - [ ] 7b Pfadiheim innen und aussen
+  - [x] 7b Pfadiheim: begehbar mit Stube, Kamin, Küche und Treppe; aussen verfallen, nach dem Dachflicken renoviert
+    ([Bilder](documentation/grafik/orte_ergebnis/pfadiheim.jpg), E-050)
   - [ ] 7c Wegmarken und Waldorte
   - [ ] 7d Alp, See, Schlucht, Bahn, Bergpanorama
 - [ ] Stil-Test auf Referenz-PC – Meilenstein M4 (am Schluss, Schaukasten `tests/art/kit_showcase.tscn`)
@@ -304,3 +305,4 @@ Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
 | 2026-12-21 | Ressourcen abbauen statt finden (E-047): alle Bäume und Feldsteine der Landschaft mit Schlägen abbaubar, Baum fällt um, Stamm zerlegen, Nachwachsen in 4 Grössen, Beil und Pickel; Werte in `data/harvest/`; Bretter und Zeltpflöcke nicht mehr verkäuflich; Netzwerktest repariert (Pfad mit Leerzeichen, frischer Spielstand pro Lauf, `--no-ecamp`) → [Ressourcen abbauen](documentation/gameplay/ressourcen-abbauen.md) | GUT 286/286, Rauchtest und Netzwerktest bestanden, Bildertour `--nur=abbauen` geprüft |
 | 2026-12-24 | Grafik-Auftrag 7a (Dorf Lindwil, E-049): Häuser-Baukasten für Blender, 11 Häuser, Brunnen, Marktstand, Pflasterplatz, Texturen Putz/Ziegel/Schiefer/Pflaster; Generator `make_world.py` wieder auf dem Stand der Weltdaten; Test «Gebäude lassen Figuren und Objekte frei» | GUT 286/286, Rauchtest bestanden, Bildertour `--nur=dorf` geprüft |
 | 2026-12-24 | `main` mit dem Grafik-Zweig zusammengeführt: Fällen und Nachwachsen arbeiten mit den neuen Bäumen (nah und Fernbild), Strunk als Modell `tree_stump_fresh`, Baumhöhe in `data/harvest/baum.tres` angepasst; Entscheidung «Grosse Bauten» heisst neu E-048 | GUT 299/299, Rauchtest bestanden, Bildertour `--nur=abbauen` geprüft |
+| 2026-12-24 | Grafik-Auftrag 7b (Pfadiheim, E-050): begehbares Haus in fünf Modellen, Aussenseite wechselt nach der Quest «Dach flicken», verwildertes Heim der Geschichte mit demselben Raum; Nähtisch steht jetzt am Fenster neben der Tür | GUT 301/301, Rauchtest bestanden, Bildertour `--nur=heim` geprüft |

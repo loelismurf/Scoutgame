@@ -157,7 +157,7 @@ message = "Geradeaus liegt das Pfadiheim Falkennest, rechts der Falkenhügel mit
 [node name="HomeSign" parent="Interactables" instance=ExtResource("8_sign") groups=["snap_to_ground"]]
 position = Vector3(5.2, 0, -16.5)
 title = "Pfadiheim Falkennest"
-message = "Das alte Pfadiheim am Waldrand. Hier treffen sich die Pfadis – drinnen ist es noch etwas leer, und die Büsche wachsen langsam ums Haus."
+message = "Das alte Pfadiheim am Waldrand. Hier treffen sich die Pfadis – die Tür ist offen, und am langen Tisch vor dem Kamin hat es Platz für alle."
 
 [node name="LookoutSign" parent="Interactables" instance=ExtResource("8_sign") groups=["snap_to_ground"]]
 position = Vector3(26, 0, -14.6)
@@ -186,9 +186,8 @@ position = Vector3(6.8, 0, -20.5)
 rotation_degrees = Vector3(0, -90, 0)
 
 [node name="Naehtisch" parent="Interactables" instance=ExtResource("b_naehtisch") groups=["snap_to_ground"]]
-position = Vector3(2, 0, -25.4)
-rotation_degrees = Vector3(0, 180, 0)
-metadata/ground_offset = 0.2
+position = Vector3(3, 0, -22.75)
+metadata/ground_offset = 0.12
 
 [node name="Feuerschale" parent="Interactables" instance=ExtResource("14_fire") groups=["snap_to_ground"]]
 position = Vector3(-7, 0, -13.5)

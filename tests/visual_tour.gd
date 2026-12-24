@@ -6,7 +6,7 @@
 # Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
 # Mit -- --grafik=ultra (oder hoch, sehr_niedrig …) gilt dieses Grafikprofil; die echten Einstellungen
 # bleiben unberührt (eigene Datei user://tour/settings.cfg).
-# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, natur, dorf, lager, geschichte, entdeckungen, kompass, tagesplan, abbauen) nur diesen
+# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, natur, dorf, heim, lager, geschichte, entdeckungen, kompass, tagesplan, abbauen) nur diesen
 # Teil (schneller beim Prüfen einzelner Fenster).
 # Mit -- --fps misst die Tour an jedem Aussichtspunkt die Bildrate (ohne VSync, nach dem Nachladen der Welt).
 extends Node
@@ -81,6 +81,10 @@ func _run() -> void:
 		return
 	if _only == "dorf":
 		await _tour_village()
+		get_tree().quit()
+		return
+	if _only == "heim":
+		await _tour_scout_hut(state)
 		get_tree().quit()
 		return
 	if _only == "lager":
@@ -507,6 +511,23 @@ func _tour_village() -> void:
 	await _photo(Vector3(-1, 1.7, 160), Vector3(14, 3, 172), "k10_hotel")
 	await _photo(Vector3(10, 1.7, 116), Vector3(23, 2.5, 124), "k11_gasthaus")
 	await _photo(Vector3(-13, 1.7, 122), Vector3(-21, 2.2, 128), "k12_baeckerei")
+
+
+# Pfadiheim (Grafik-Auftrag 7b): verfallen, renoviert, innen und als verwilderter Ort der Geschichte.
+func _tour_scout_hut(state: PlayerState) -> void:
+	await _photo(Vector3(6, 1.8, -9.5), Vector3(0, 3.2, -24), "h1_verfallen")
+	state.quest_log.load_from_dict({"active": {}, "completed": ["main_2_1"]})
+	Client.quests_changed.emit()
+	await _photo(Vector3(6, 1.8, -9.5), Vector3(0, 3.2, -24), "h2_renoviert")
+	await _photo(Vector3(0, 1.9, -22.9), Vector3(0, 1.2, -29), "h3_stube")
+	await _photo(Vector3(-3.8, 2.0, -22.8), Vector3(2.5, 1.0, -28.5), "h4_treppe")
+	await _photo(Vector3(-3.9, 2.0, -28.9), Vector3(2.4, 0.9, -23.5), "h5_kueche")
+	var instances: StoryInstances = _node("Instances")
+	var spawn: Transform3D = instances.open_for(Server.LOCAL_PLAYER_ID, "falkennest_verwildert", _player.global_position, 0.0)
+	_player.restore_transform(spawn.origin + Vector3(0, 0, 0.4), deg_to_rad(10.0))
+	await _frames(40)
+	await _save("h6_verwildert")
+	instances.close_for(Server.LOCAL_PLAYER_ID)
 
 
 # Lagerbauten (Grafik-Auftrag 6): Lagerplatz, Werkbank, Materiallager, Abteilungsplatz, Hängebrücke, Unterstand.

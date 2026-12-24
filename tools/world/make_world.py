@@ -161,7 +161,6 @@ path('Zugang Hotel', [(0, 172), (11.5, 172)], 2.5, 'kies')
 
 # Gebäude aus Bausatz-Teilen: Name, x, z, Breite (Vielfaches von 2), Blickrichtung der Tür (n/s/e/w), Dach, Kamin, Höhe
 buildings = [
-    ('Pfadiheim', 0, -24, 10, 's', 'shingle', True, 0.0),
     ('Bahnhof', 0, 199, 8, 's', 'tile', True, STATION_Y),
 ]
 # Häuser als fertige Modelle (assets/models/places): Name, Modell, x und z der Türseite (Mitte der Vorderwand),
@@ -369,7 +368,6 @@ def house(name, x, z, width, facing, roof, chimney, y):
     n = width // 2
     xs = [-width / 2 + 1 + 2 * i for i in range(n)]
     door = n // 2
-    flowers = name != 'Pfadiheim'       # das alte Heim ist verlassen, dort pflegt niemand Blumen
     for i, px in enumerate(xs):
         for j, pz in enumerate((-1, 1)):
             p.part(KIT + 'kit_holz/kit_holz_floor_2x2.tscn', (px, 0, pz), node='Floor%d%d' % (i, j))
@@ -377,7 +375,7 @@ def house(name, x, z, width, facing, roof, chimney, y):
         p.part(KIT + 'kit_holz/kit_holz_%s.tscn' % front, (px, 0, -2), node='Front%d' % i)
         if i == door:       # Türblatt, nach innen offen
             p.part(KIT + 'kit_holz/kit_holz_door.tscn', (px - 0.58, 0.2, -1.97), math.radians(-65), node='Door')
-        elif front == 'wall_window_2m' and flowers:
+        elif front == 'wall_window_2m':
             p.part(KIT + 'kit_holz/kit_holz_flower_box.tscn', (px, 0.63, -2.21), node='Flowers%d' % i)
         back = 'wall_window_2m' if i % 2 == 1 else 'wall_2m'
         p.part(KIT + 'kit_holz/kit_holz_%s.tscn' % back, (px, 0, 2), math.pi, node='Back%d' % i)
@@ -403,11 +401,6 @@ def vertical(length, thickness):
 
 for b in buildings:
     h = house(*b)
-    if b[0] == 'Pfadiheim':
-        # Altes Haus am Waldrand: etwas verwachsen.
-        for i, (bx, bz, sc) in enumerate([(-5.6, -1.5, 'bush_round'), (-5.4, 1.6, 'bush_hazel'), (5.8, 1.8, 'bush_round'),
-                                          (-3.5, 3.0, 'bush_hazel'), (2.5, 3.1, 'bush_round')]):
-            h.part(NATURE + sc + '.tscn', (bx, 0, bz), i * 1.3, node='Overgrowth%d' % i)
     if b[0] == 'Bahnhof':
         for i in range(5):
             h.part(KIT + 'kit_stein/kit_stein_platform_4m.tscn', (-8 + 4 * i, 0, -10.3), math.pi, node='Platform%d' % i)
@@ -415,6 +408,9 @@ for b in buildings:
 for entry in model_houses:
     cx, cz = house_center(entry)
     Placer(entry[0], cx, entry[7], cz, FACING[entry[4]]).part(PLACES + entry[1] + '.glb', (0, 0, 0), node='Haus')
+
+# Pfadiheim: Türseite bei z = −22, das Haus wächst nach hinten (Norden)
+Placer('Pfadiheim', 0, 0.0, -26, FACING['s']).part('res://scenes/world/places/falkennest.tscn', (0, 0, 0), node='Haus')
 
 # Dorfplatz mit Pflaster, Brunnen und Bäumen
 plaza = Placer('Dorfplatz', 0, VILLAGE_Y, 115, 0)

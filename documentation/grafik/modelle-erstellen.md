@@ -281,6 +281,18 @@ house.export()
   Eckenfarben sind in glTF linear; ohne Umrechnung wirkt alles ausgebleicht.
 - **Grosse Dächer** sind der teuerste Teil. `LARGE_TILES` nimmt grössere Ziegel und spart rund 15 % der Dreiecke.
 
+### Pfadiheim: ein begehbares Haus
+
+`places/make_scout_hut.py` baut das Falkennest in fünf Modellen mit gleichem Nullpunkt (E-050). Die Aussenseite gibt
+es verfallen und renoviert, **ohne** Kollision. Der Raum (`scout_hut_room`) enthält die ganze Kollision: Wände mit
+Türloch, Boden, Decke, Dach. So bleibt das Haus gleich begehbar, egal welche Aussenseite man sieht.
+
+- Zusammengesetzt wird es in `scenes/world/places/falkennest.tscn`. Der Knoten `Outside` (`QuestVariant`) schaltet nach
+  der Quest `quest_id` um. Jede Figur sieht den Stand ihrer eigenen Geschichte.
+- Ein weiteres begehbares Haus: `HALF`, `WALL`, `CEILING`, `DOOR` und `WINDOWS` anpassen; die Türöffnung muss mindestens
+  1.2 m breit und 2.1 m hoch sein, sonst bleibt die Figur hängen.
+- Bilder: Bildertour mit `--nur=heim`.
+
 ### Neue Pflanze hinzufügen
 
 1. Feld in `atlas_cells.py` eintragen (`PLANTS`), Ausschnitt aus dem Konzeptblatt in `build_plant_atlas.py` (`VIEWS`).
