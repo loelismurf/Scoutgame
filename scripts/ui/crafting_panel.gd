@@ -8,6 +8,8 @@ const ICON_SIZE: float = 48.0
 
 var _station_id: String = ""
 var _last_recipe: RecipeData = null
+# Was das Fenster geöffnet hat, falls es noch einen eigenen Knopf mitbringt (Campfire: «Feuer löschen»).
+var _source: Node = null
 
 
 func _ready() -> void:
@@ -18,8 +20,10 @@ func _ready() -> void:
 	Client.request_finished.connect(_on_request_finished)
 
 
-func show_station(station_id: String, station_name: String) -> void:
+## source: wahlweise ein Knoten mit side_action_text() und do_side_action() für einen zusätzlichen Knopf.
+func show_station(station_id: String, station_name: String, source: Node = null) -> void:
 	_station_id = station_id
+	_source = source
 	set_title(station_name)
 	refresh()
 
@@ -29,6 +33,13 @@ func refresh() -> void:
 	var inventory: Inventory = Client.get_state().inventory
 	for recipe: RecipeData in GameData.get_recipes_for_station(_station_id):
 		add_content(_make_recipe_row(recipe, inventory))
+	if is_instance_valid(_source) and _source.has_method(&"do_side_action"):
+		var button := Button.new()
+		button.name = "SideAction"
+		button.text = _source.call(&"side_action_text")
+		button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		button.pressed.connect(_on_side_action)
+		add_content(button)
 
 
 func _make_recipe_row(recipe: RecipeData, inventory: Inventory) -> Control:
@@ -58,6 +69,12 @@ static func make_ingredient_label(amounts: Array[ItemAmount], inventory: Invento
 	if not inventory.has_all(amounts):
 		label.add_theme_color_override("font_color", MISSING_COLOR)
 	return label
+
+
+func _on_side_action() -> void:
+	if is_instance_valid(_source):
+		_source.call(&"do_side_action")
+	close_requested.emit()
 
 
 func _on_craft_pressed(recipe: RecipeData) -> void:

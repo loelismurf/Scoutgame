@@ -22,7 +22,8 @@ signal dialog_requested(talk: TalkResult)
 
 ## Eine Werkstation wurde benutzt – das Herstellungsfenster soll sich öffnen.
 @warning_ignore("unused_signal")
-signal crafting_requested(station_id: String, station_name: String)
+## source: wahlweise ein Knoten mit eigenem Zusatzknopf (Campfire: «Feuer löschen»), sonst null.
+signal crafting_requested(station_id: String, station_name: String, source: Node)
 
 ## Eine Knotentafel wurde benutzt – das Knotenfenster soll sich öffnen.
 @warning_ignore("unused_signal")

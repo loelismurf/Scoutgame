@@ -1,7 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://assets/models/buildings/feuerstelle.glb" id="model"]
-[ext_resource type="Script" path="res://scripts/interaction/lantern.gd" id="1_fire"]
+[ext_resource type="Script" path="res://scripts/crafting/campfire.gd" id="1_fire"]
+[ext_resource type="Script" path="res://scripts/crafting/crafting_station.gd" id="2_station"]
 [ext_resource type="PackedScene" path="res://scenes/effects/fire.tscn" id="3_fire"]
 [ext_resource type="Script" path="res://scripts/effects/flicker_light.gd" id="5_flicker"]
 [ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="4_interactable"]
@@ -35,6 +36,11 @@ omni_range = 8.0
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 position = Vector3(0, 0.15, 0)
 shape = SubResource("CylinderShape3D_ring")
+
+[node name="Station" type="StaticBody3D" parent="."]
+script = ExtResource("2_station")
+station_id = "feuerstelle"
+display_name = "Feuerstelle"
 
 [node name="Interactable" type="Area3D" parent="."]
 position = Vector3(0, 0.5, 0)

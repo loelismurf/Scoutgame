@@ -261,19 +261,25 @@ scatter = [
      0.0, 0.8, 1.4, 0.0, 3.0, 40, True, 110, True, 37, (0.6, 2.2), True),
     ('Uferkiesel', ['nature/stream_stones'], (130, 15, 160, 160), 5.0,
      -1.0, 0.7, 1.5, 0.0, 1.0, 40, True, 80, True, 38, (-0.4, 0.3), False),
+    # Zum Sammeln: überall gleich dicht, weil der Server dieselben Stellen kennen muss
+    ('Waldpilze', ['nature/waldpilze'], (-512, -512, 500, 1024), 34.0,
+     -0.35, 0.9, 1.25, 0.0, 2.0, 35, False, 70, True, 41),
+    ('Wiesenkraeuter', ['nature/wiesenkraeuter'], (-12, -200, 524, 712), 38.0,
+     0.0, 0.9, 1.3, 0.0, 1.5, 30, False, 70, True, 42),
 ]
 
 # Auf Lichtungen: Diese Schichten wachsen dort nicht (1) oder nur dort (2), alle anderen überall
-ON_MEADOWS = {'Fuchsenwald': 1, 'Bergwald': 1, 'Buesche': 1, 'Farn': 1, 'Totholz': 1, 'Baumstruenke': 1, 'Waldboden': 1, 'Weideblumen': 2}
-NOT_IN_SNOW = ('Buesche', 'Gras', 'Blumen', 'Farn', 'Waldboden', 'Alpenblumen')
+ON_MEADOWS = {'Fuchsenwald': 1, 'Bergwald': 1, 'Buesche': 1, 'Farn': 1, 'Totholz': 1, 'Baumstruenke': 1, 'Waldboden': 1, 'Weideblumen': 2, 'Waldpilze': 1}
+NOT_IN_SNOW = ('Buesche', 'Gras', 'Blumen', 'Farn', 'Waldboden', 'Alpenblumen', 'Waldpilze', 'Wiesenkraeuter')
 
 # Diese Schichten wachsen auch im offenen Land: 1 = in den Wäldern, 2 = ausserhalb, 3 = überall
 IN_WILDLAND = {'Fuchsenwald': 1, 'Feldgehoelze': 2, 'Buesche': 3, 'Gras': 3, 'Blumen': 2, 'Farn': 1, 'Feldsteine': 3, 'Totholz': 1,
-               'Baumstruenke': 1, 'Waldboden': 1, 'Findlinge': 3, 'Schilf': 3, 'Seerosen': 3, 'Uferkiesel': 3}
+               'Baumstruenke': 1, 'Waldboden': 1, 'Findlinge': 3, 'Schilf': 3, 'Seerosen': 3, 'Uferkiesel': 3,
+               'Waldpilze': 1, 'Wiesenkraeuter': 2}
 
 # Abbaubare Schichten → Datei in data/harvest/ (E-047)
 harvest = {'Fuchsenwald': 'baum', 'Bergwald': 'baum', 'Feldgehoelze': 'baum', 'Birkenried': 'baum', 'Dorfbaeume': 'baum',
-           'Feldsteine': 'feldstein'}
+           'Feldsteine': 'feldstein', 'Waldpilze': 'waldpilze', 'Wiesenkraeuter': 'wiesenkraeuter'}
 
 
 def world_tres():
@@ -637,11 +643,14 @@ NAME_STARTS = ['Nuss', 'Eschen', 'Ahorn', 'Hasel', 'Linden', 'Buchen', 'Erlen', 
                'Amsel', 'Specht', 'Storchen', 'Wiesen', 'Sommer', 'Winter', 'Kirsch', 'Kreuz', 'Mühle', 'Rosen', 'Luchs', 'Kessel', 'Ober']
 NAME_ENDS = ['wil', 'hof', 'matt', 'berg', 'au', 'tal', 'dorf', 'hausen', 'boden', 'rüti']
 villagers = ['dorf_bauer', 'dorf_baeuerin', 'dorf_wanderer', 'dorf_kind', 'dorf_nachbar']
+traders = ['dorf_hofladen', 'dorf_markt', 'dorf_alpladen']          # Reihenfolge wie SettlementPlan.Kind
+# Je Dorf ein gesuchter Gegenstand (besserer Preis). Nur was man sammelt oder herstellt, nichts aus dem Laden.
+WANTED = ['wolldecke', 'beerenkompott', 'pilzpfanne', 'schlafsack', 'wimpel', 'milch', 'wolle', 'kraeutertee', 'blache', 'ei', 'fackel', 'wanderstock']
 
 
 def wildland_tres():
     ext = ['[ext_resource type="Script" path="res://scripts/data_types/%s.gd" id="%s"]' % pair for pair in
-           (('wildland_data', '1_wild'), ('village_house', '2_house'), ('npc_data', '3_npc'), ('animal_data', '4_animal'))]
+           (('wildland_data', '1_wild'), ('village_house', '2_house'), ('npc_data', '3_npc'), ('animal_data', '4_animal'), ('item_data', '5_item'))]
     subs = ['[sub_resource type="FastNoiseLite" id="Noise_hills"]\nseed = 23\nfrequency = 0.0021\nfractal_octaves = 3\nfractal_gain = 0.4\n',
             '[sub_resource type="FastNoiseLite" id="Noise_forest"]\nseed = 41\nfrequency = 0.0042\nfractal_octaves = 2\n']
     houses = []
@@ -659,7 +668,9 @@ def wildland_tres():
                         (('only_once', once, False), ('in_valley', valley, True), ('in_alps', alps, False)) if value != usual)
         subs.append(text)
         houses.append('SubResource("House_%s")' % model)
-    for person in villagers:
+    for item in WANTED:
+        ext.append('[ext_resource type="Resource" path="res://data/items/%s.tres" id="i_%s"]' % (item, item))
+    for person in villagers + traders:
         ext.append('[ext_resource type="Resource" path="res://data/npcs/%s.tres" id="p_%s"]' % (person, person))
     for animal in ('cow', 'chicken', 'goat', 'sheep', 'pig', 'horse', 'cat'):
         ext.append('[ext_resource type="Resource" path="res://data/animals/animal_%s.tres" id="a_%s"]' % (animal, animal))
@@ -672,8 +683,10 @@ def wildland_tres():
     body = ('[resource]\nscript = ExtResource("1_wild")\nzones = %d\nhill_noise = SubResource("Noise_hills")\nforest_noise = SubResource("Noise_forest")\n'
             'houses = Array[ExtResource("2_house")]([%s])\nname_starts = %s\nname_ends = %s\ngates = PackedVector2Array(%s)\n'
             'villagers = Array[ExtResource("3_npc")]([%s])\nvillage_animals = %s\nalpine_animals = %s\nvillage_pets = %s\n'
+            'traders = Array[ExtResource("3_npc")]([%s])\nwanted_items = Array[ExtResource("5_item")]([%s])\n'
             % (WILD_ZONES, ', '.join(houses), names(NAME_STARTS), names(NAME_ENDS), ', '.join('%s, %s' % (f(x), f(z)) for x, z in GATES),
-               ', '.join('ExtResource("p_%s")' % p for p in villagers), animals('chicken', 'cow', 'sheep', 'pig', 'horse'), animals('cow', 'goat', 'pig', 'chicken'), animals('cat')))
+               ', '.join('ExtResource("p_%s")' % p for p in villagers), animals('chicken', 'cow', 'sheep', 'pig', 'horse'), animals('cow', 'goat', 'pig', 'chicken'), animals('cat'),
+               ', '.join('ExtResource("p_%s")' % p for p in traders), ', '.join('ExtResource("i_%s")' % i for i in WANTED)))
     write('data/world/wildland.tres', '[gd_resource type="Resource" script_class="WildlandData" format=3]\n\n' + '\n'.join(ext) + '\n\n' + '\n'.join(subs) + '\n' + body)
 
 

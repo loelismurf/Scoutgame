@@ -36,8 +36,12 @@
 [ext_resource type="PackedScene" path="res://scenes/world/nature/reeds.tscn" id="s_reeds"]
 [ext_resource type="PackedScene" path="res://scenes/world/nature/water_lily.tscn" id="s_water_lily"]
 [ext_resource type="PackedScene" path="res://scenes/world/nature/stream_stones.tscn" id="s_stream_stones"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/waldpilze.tscn" id="s_waldpilze"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/wiesenkraeuter.tscn" id="s_wiesenkraeuter"]
 [ext_resource type="Resource" path="res://data/harvest/baum.tres" id="h_baum"]
 [ext_resource type="Resource" path="res://data/harvest/feldstein.tres" id="h_feldstein"]
+[ext_resource type="Resource" path="res://data/harvest/waldpilze.tres" id="h_waldpilze"]
+[ext_resource type="Resource" path="res://data/harvest/wiesenkraeuter.tres" id="h_wiesenkraeuter"]
 
 [sub_resource type="FastNoiseLite" id="Noise_ground"]
 seed = 7
@@ -968,6 +972,43 @@ in_wildland = 3
 seed = 38
 lake_depth = Vector2(-0.4, 0.3)
 
+[sub_resource type="Resource" id="Scatter_19"]
+script = ExtResource("6_scatter")
+name = "Waldpilze"
+scenes = Array[PackedScene]([ExtResource("s_waldpilze")])
+area = Rect2(-512, -512, 500, 1024)
+spacing = 34
+noise_threshold = -0.35
+min_scale = 0.9
+max_scale = 1.25
+collision_radius = 0
+clearance = 2
+max_slope = 35
+visibility_distance = 70
+grows_in_snow = false
+on_meadows = 1
+in_wildland = 1
+seed = 41
+harvest = ExtResource("h_waldpilze")
+
+[sub_resource type="Resource" id="Scatter_20"]
+script = ExtResource("6_scatter")
+name = "Wiesenkraeuter"
+scenes = Array[PackedScene]([ExtResource("s_wiesenkraeuter")])
+area = Rect2(-12, -200, 524, 712)
+spacing = 38
+noise_threshold = 0
+min_scale = 0.9
+max_scale = 1.3
+collision_radius = 0
+clearance = 1.5
+max_slope = 30
+visibility_distance = 70
+grows_in_snow = false
+in_wildland = 2
+seed = 42
+harvest = ExtResource("h_wiesenkraeuter")
+
 [resource]
 script = ExtResource("1_world")
 size = 1024
@@ -991,4 +1032,4 @@ meadows = Array[ExtResource("10_meadow")]([SubResource("Meadow_0"), SubResource(
 terrain_material = ExtResource("7_terrain")
 water_material = ExtResource("8_water")
 forest_layer_name = "Fuchsenwald"
-scatter_layers = Array[ExtResource("6_scatter")]([SubResource("Scatter_0"), SubResource("Scatter_1"), SubResource("Scatter_2"), SubResource("Scatter_3"), SubResource("Scatter_4"), SubResource("Scatter_5"), SubResource("Scatter_6"), SubResource("Scatter_7"), SubResource("Scatter_8"), SubResource("Scatter_9"), SubResource("Scatter_10"), SubResource("Scatter_11"), SubResource("Scatter_12"), SubResource("Scatter_13"), SubResource("Scatter_14"), SubResource("Scatter_15"), SubResource("Scatter_16"), SubResource("Scatter_17"), SubResource("Scatter_18")])
+scatter_layers = Array[ExtResource("6_scatter")]([SubResource("Scatter_0"), SubResource("Scatter_1"), SubResource("Scatter_2"), SubResource("Scatter_3"), SubResource("Scatter_4"), SubResource("Scatter_5"), SubResource("Scatter_6"), SubResource("Scatter_7"), SubResource("Scatter_8"), SubResource("Scatter_9"), SubResource("Scatter_10"), SubResource("Scatter_11"), SubResource("Scatter_12"), SubResource("Scatter_13"), SubResource("Scatter_14"), SubResource("Scatter_15"), SubResource("Scatter_16"), SubResource("Scatter_17"), SubResource("Scatter_18"), SubResource("Scatter_19"), SubResource("Scatter_20")])

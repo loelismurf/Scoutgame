@@ -178,7 +178,7 @@ func _run() -> void:
 	_hud.close_panel()
 
 	await _teleport(_node("Interactables/Werkbank").global_position + Vector3(1.4, 0.1, 2.5))
-	Events.crafting_requested.emit("werkbank", "Werkbank")
+	Events.crafting_requested.emit("werkbank", "Werkbank", null)
 	await _save("05_werkbank")
 	var crafting: CraftingPanel = _main.get_node("HUD/Root/Menus/CraftingPanel")
 	crafting._on_craft_pressed(GameData.get_recipe("zeltpflock"))

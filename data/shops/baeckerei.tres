@@ -5,11 +5,12 @@
 [ext_resource type="Resource" path="res://data/items/brot.tres" id="3_brot"]
 [ext_resource type="Resource" path="res://data/items/zopf.tres" id="4_zopf"]
 [ext_resource type="Resource" path="res://data/items/kekse.tres" id="5_kekse"]
+[ext_resource type="Resource" path="res://data/items/mehl.tres" id="i_mehl"]
 
 [resource]
 script = ExtResource("1_shop")
 id = "baeckerei"
 display_name = "Bäckerei Gisler"
 npc_id = "npc_gisler"
-items_for_sale = Array[ExtResource("2_item")]([ExtResource("3_brot"), ExtResource("4_zopf"), ExtResource("5_kekse")])
+items_for_sale = Array[ExtResource("2_item")]([ExtResource("3_brot"), ExtResource("4_zopf"), ExtResource("5_kekse"), ExtResource("i_mehl")])
 buys_categories = Array[String](["food"])

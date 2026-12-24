@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/data_types/village_house.gd" id="2_house"]
 [ext_resource type="Script" path="res://scripts/data_types/npc_data.gd" id="3_npc"]
 [ext_resource type="Script" path="res://scripts/data_types/animal_data.gd" id="4_animal"]
+[ext_resource type="Script" path="res://scripts/data_types/item_data.gd" id="5_item"]
 [ext_resource type="PackedScene" path="res://assets/models/places/lw_house_a.glb" id="m_lw_house_a"]
 [ext_resource type="PackedScene" path="res://assets/models/places/lw_house_b.glb" id="m_lw_house_b"]
 [ext_resource type="PackedScene" path="res://assets/models/places/lw_house_c.glb" id="m_lw_house_c"]
@@ -19,11 +20,26 @@
 [ext_resource type="PackedScene" path="res://assets/models/places/alp_barn.glb" id="m_alp_barn"]
 [ext_resource type="PackedScene" path="res://assets/models/places/alp_farmhouse.glb" id="m_alp_farmhouse"]
 [ext_resource type="PackedScene" path="res://assets/models/places/alp_dairy.glb" id="m_alp_dairy"]
+[ext_resource type="Resource" path="res://data/items/wolldecke.tres" id="i_wolldecke"]
+[ext_resource type="Resource" path="res://data/items/beerenkompott.tres" id="i_beerenkompott"]
+[ext_resource type="Resource" path="res://data/items/pilzpfanne.tres" id="i_pilzpfanne"]
+[ext_resource type="Resource" path="res://data/items/schlafsack.tres" id="i_schlafsack"]
+[ext_resource type="Resource" path="res://data/items/wimpel.tres" id="i_wimpel"]
+[ext_resource type="Resource" path="res://data/items/milch.tres" id="i_milch"]
+[ext_resource type="Resource" path="res://data/items/wolle.tres" id="i_wolle"]
+[ext_resource type="Resource" path="res://data/items/kraeutertee.tres" id="i_kraeutertee"]
+[ext_resource type="Resource" path="res://data/items/blache.tres" id="i_blache"]
+[ext_resource type="Resource" path="res://data/items/ei.tres" id="i_ei"]
+[ext_resource type="Resource" path="res://data/items/fackel.tres" id="i_fackel"]
+[ext_resource type="Resource" path="res://data/items/wanderstock.tres" id="i_wanderstock"]
 [ext_resource type="Resource" path="res://data/npcs/dorf_bauer.tres" id="p_dorf_bauer"]
 [ext_resource type="Resource" path="res://data/npcs/dorf_baeuerin.tres" id="p_dorf_baeuerin"]
 [ext_resource type="Resource" path="res://data/npcs/dorf_wanderer.tres" id="p_dorf_wanderer"]
 [ext_resource type="Resource" path="res://data/npcs/dorf_kind.tres" id="p_dorf_kind"]
 [ext_resource type="Resource" path="res://data/npcs/dorf_nachbar.tres" id="p_dorf_nachbar"]
+[ext_resource type="Resource" path="res://data/npcs/dorf_hofladen.tres" id="p_dorf_hofladen"]
+[ext_resource type="Resource" path="res://data/npcs/dorf_markt.tres" id="p_dorf_markt"]
+[ext_resource type="Resource" path="res://data/npcs/dorf_alpladen.tres" id="p_dorf_alpladen"]
 [ext_resource type="Resource" path="res://data/animals/animal_cow.tres" id="a_cow"]
 [ext_resource type="Resource" path="res://data/animals/animal_chicken.tres" id="a_chicken"]
 [ext_resource type="Resource" path="res://data/animals/animal_goat.tres" id="a_goat"]
@@ -140,3 +156,5 @@ villagers = Array[ExtResource("3_npc")]([ExtResource("p_dorf_bauer"), ExtResourc
 village_animals = Array[ExtResource("4_animal")]([ExtResource("a_chicken"), ExtResource("a_cow"), ExtResource("a_sheep"), ExtResource("a_pig"), ExtResource("a_horse")])
 alpine_animals = Array[ExtResource("4_animal")]([ExtResource("a_cow"), ExtResource("a_goat"), ExtResource("a_pig"), ExtResource("a_chicken")])
 village_pets = Array[ExtResource("4_animal")]([ExtResource("a_cat")])
+traders = Array[ExtResource("3_npc")]([ExtResource("p_dorf_hofladen"), ExtResource("p_dorf_markt"), ExtResource("p_dorf_alpladen")])
+wanted_items = Array[ExtResource("5_item")]([ExtResource("i_wolldecke"), ExtResource("i_beerenkompott"), ExtResource("i_pilzpfanne"), ExtResource("i_schlafsack"), ExtResource("i_wimpel"), ExtResource("i_milch"), ExtResource("i_wolle"), ExtResource("i_kraeutertee"), ExtResource("i_blache"), ExtResource("i_ei"), ExtResource("i_fackel"), ExtResource("i_wanderstock")])

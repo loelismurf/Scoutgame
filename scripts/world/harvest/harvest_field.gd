@@ -509,6 +509,8 @@ func _on_request_finished(action: StringName, ok: bool, _target: Variant) -> voi
 	if current_step(_asked_spot_id) != _asked_step and _asked_amount > 0:
 		FloatingText.spawn(self, _cursor.global_position + Vector3.UP * 0.6,
 			tr("+%d %s") % [_asked_amount, _asked_step.item.display_name], GAIN_TEXT_COLOR)
+		if not _asked_step.safety_hint_id.is_empty():
+			SafetyHints.show_once(_asked_step.safety_hint_id)
 	_asked_step = null
 
 

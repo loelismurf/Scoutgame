@@ -8,11 +8,15 @@ extends PanelContainer
 ## Der Schliessen-Knopf wurde gedrückt.
 signal close_requested
 
+## So viel Platz bleibt über und unter dem Inhalt für Titel und Rahmen. Ist der Inhalt höher, kann man rollen.
+const SCREEN_MARGIN: float = 130.0
+
 ## Breite des Fensters.
 @export var panel_width: float = 560.0
 
 var _title_label: Label
 var _content: VBoxContainer
+var _frame_scroll: ScrollContainer
 
 
 func _ready() -> void:
@@ -71,4 +75,17 @@ func _build_frame() -> void:
 
 	_content = VBoxContainer.new()
 	_content.add_theme_constant_override("separation", 8)
-	layout.add_child(_content)
+	_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_frame_scroll = ScrollContainer.new()
+	_frame_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_frame_scroll.follow_focus = true
+	_frame_scroll.add_child(_content)
+	layout.add_child(_frame_scroll)
+	_content.minimum_size_changed.connect(_fit_height)
+	get_viewport().size_changed.connect(_fit_height)
+
+
+# Das Fenster ist so hoch wie sein Inhalt, aber nie höher als der Bildschirm.
+func _fit_height() -> void:
+	var room: float = get_viewport_rect().size.y - SCREEN_MARGIN
+	_frame_scroll.custom_minimum_size.y = minf(_content.get_combined_minimum_size().y, room)

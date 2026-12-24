@@ -160,10 +160,6 @@ func _add_use() -> void:
 			station.name = "Station"
 			station.station_id = detail
 			station.display_name = element.display_name
-			var hidden := Interactable.new()  # die Station verlangt einen eigenen Knopf; benutzt wird der des Bauteils
-			hidden.name = "Interactable"
-			hidden.enabled = false
-			station.add_child(hidden)
 			add_child(station)
 		"camp":
 			add_to_group(CampBoard.GROUP)
@@ -208,7 +204,7 @@ func _on_used(user: Node3D) -> void:
 	var detail: String = element.use.get_slice(":", 1) if ":" in element.use else ""
 	match element.use.get_slice(":", 0):
 		"sit", "sleep": (get_node(^"Seat") as RestSpot)._on_interactable_interacted(user)
-		"craft": Events.crafting_requested.emit(detail, element.display_name)
+		"craft": Events.crafting_requested.emit(detail, element.display_name, null)
 		"lamp": Client.home("lamp", self)
 		"look": Events.look_requested.emit()
 		"camp": Events.camp_requested.emit()

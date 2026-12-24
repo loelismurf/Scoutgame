@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/collect_objective.gd" id="collect"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/deliver_objective.gd" id="deliver"]
+[ext_resource type="Resource" path="res://data/items/kraeuter.tres" id="i_kraeuter"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("collect")
+description = "Pflück 4 Kräuter auf den Wiesen"
+item = ExtResource("i_kraeuter")
+amount = 4
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("deliver")
+description = "Bring sie in einen Hofladen"
+item = ExtResource("i_kraeuter")
+amount = 4
+npc_id = "dorf_hofladen"
+
+[resource]
+script = ExtResource("quest")
+id = "dorf_kraeuter"
+title = "Kräuter für den Hofladen"
+description = "Der Hofladen braucht frische Kräuter von der Wiese."
+category = "side"
+giver_npc_id = "dorf_hofladen"
+offer_text = "Mein Kräutertee ist ausverkauft. Pflückst du mir auf den Wiesen vier Bund Kräuter? Lass immer ein paar stehen, dann wachsen sie nach."
+completion_text = "Wie das duftet! Daraus gibt es Tee für den ganzen Weiler."
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+repeatable = true
+reward_xp = 25
+reward_skills = Array[String](["natur"])
+reward_batzen = 14

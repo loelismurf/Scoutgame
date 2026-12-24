@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="interact"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("interact")
+description = "Räum das Laub aus dem Trog"
+interaction_id = "dorf_brunnen"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("talk")
+description = "Sag im Hofladen Bescheid"
+npc_id = "dorf_hofladen"
+
+[resource]
+script = ExtResource("quest")
+id = "dorf_brunnen"
+title = "Laub im Trog"
+description = "Der Trog ist voller Laub, das Wasser läuft über. Räum ihn aus."
+category = "side"
+giver_npc_id = "dorf_hofladen"
+offer_text = "Schau dir unseren Trog an, voller Laub! So läuft das Wasser auf die Strasse. Hast du zwei Hände frei?"
+completion_text = "Wunderbar, das Wasser läuft wieder klar. Danke dir!"
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+repeatable = true
+reward_xp = 20
+reward_skills = Array[String](["natur"])
+reward_batzen = 10

@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/craft_objective.gd" id="craft"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/deliver_objective.gd" id="deliver"]
+[ext_resource type="Resource" path="res://data/items/wolldecke.tres" id="i_wolldecke"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("craft")
+description = "Strick eine Wolldecke an einem Nähtisch"
+item = ExtResource("i_wolldecke")
+amount = 1
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("deliver")
+description = "Bring die Decke in einen Alpladen"
+item = ExtResource("i_wolldecke")
+amount = 1
+npc_id = "dorf_alpladen"
+
+[resource]
+script = ExtResource("quest")
+id = "dorf_decke"
+title = "Eine Decke für die Alphütte"
+description = "In der Alphütte wird es nachts kalt. Eine Wolldecke hilft."
+category = "side"
+giver_npc_id = "dorf_alpladen"
+offer_text = "Hier oben gibt es auch im Sommer Frost. Strickst du uns eine Wolldecke? Scheren darfst du die Schafe auf der Sonnenegg."
+completion_text = "Herrlich warm! Die kommt gleich auf die unterste Pritsche."
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+repeatable = true
+reward_xp = 40
+reward_skills = Array[String](["handwerk"])
+reward_batzen = 38

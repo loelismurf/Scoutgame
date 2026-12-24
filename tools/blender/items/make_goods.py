@@ -336,7 +336,204 @@ def wolle() -> None:
     item.save()
 
 
-ALL = (holz, bretter, stein, fasern, seil, stoff, naegel, farbe, beeren, mehl, milch, gemuese, kraeuter, pilze, kekse, zopf, brot, apfel, ei, wolle)
+def garn() -> None:
+    """Garnknäuel aus Wolle, mit zwei Stricknadeln."""
+    rng = random.Random(131)
+    item = Item("garn")
+    red = hs.paint(0.70, 0.27, 0.20)
+    middle = Vector((0, 0, 0.046))
+    blob(item.part, middle, (0.084, 0.084, 0.084), tuple(c * 0.7 for c in red), 12, 8, 0.75)
+    for k in range(14):                     # Fadenlagen: Ringe in wechselnder Richtung
+        axis = Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1))).normalized()
+        across = axis.orthogonal().normalized()
+        lift = rng.uniform(-0.55, 0.55)
+        r = 0.0435 * math.sqrt(1 - lift * lift)
+        cs_points = [middle + axis * 0.0435 * lift + (across * math.cos(a) + axis.cross(across) * math.sin(a)) * r for a in [j / 9 * math.tau for j in range(10)]]
+        pp.painted_tube(item.part, cs_points, 0.0036, tuple(c * rng.uniform(0.85, 1.2) for c in red), 4)
+    pp.painted_tube(item.part, [(0.035, -0.02, 0.012), (0.062, -0.035, 0.004), (0.085, -0.01, 0.004), (0.10, -0.03, 0.004)], 0.0036, red, 4)
+    for side in (-1, 1):
+        low, high = Vector((side * -0.045, 0.012 * side, 0.018)), Vector((side * 0.075, 0.012 * side, 0.120))
+        it.stick(item.part, [low, high], [0.0022, 0.0030], sides=6)
+        blob(item.part, high, (0.012, 0.012, 0.012), hs.paint(0.90, 0.72, 0.24), 7, 4)
+    item.save()
+
+
+def _folded(item: Item, layers: list, size: tuple[float, float], thick: float) -> None:
+    """Gefaltetes Tuch: Lagen mit runder Kante vorne."""
+    for k, color in enumerate(layers):
+        x, y, z = size[0] / 2 - 0.002 * (k % 2), size[1] / 2 - 0.0025 * (k % 3), 0.001 + k * thick
+        ring = [Vector((0, -y + thick / 2 + math.cos(a) * thick / 2, z + thick / 2 + math.sin(a) * thick / 2)) for a in [math.pi * (1.5 - j / 5) for j in range(6)]]
+        ring += [Vector((0, y, z + thick * 0.96)), Vector((0, y, z))]
+        rows = [[p + Vector((side * x, 0, 0)) for p in ring] for side in (-1, 1)]
+        pp.surface(item.part, rows, "cloth", 0.4, color, closed=True, flip=True, shade=lambda _i, j: 0.82 + 0.06 * (j % 4))
+        for side in (-1, 1):
+            face = [p + Vector((side * x, 0, 0)) for p in ring]
+            face = face if side < 0 else face[::-1]
+            item.part.face(face, [(p.y * 3, p.z * 3) for p in face], "cloth", tuple(c * 0.75 for c in color))
+            item.part.face(face[::-1], [(p.y * 3, p.z * 3) for p in face[::-1]], "cloth", tuple(c * 0.75 for c in color))
+
+
+def wolldecke() -> None:
+    """Gefaltete Wolldecke mit Streifen."""
+    item = Item("wolldecke")
+    grey, red, cream = hs.paint(0.50, 0.50, 0.48), hs.paint(0.66, 0.20, 0.17), hs.paint(0.90, 0.86, 0.76)
+    _folded(item, [grey, grey, grey, grey, grey], (0.26, 0.19), 0.017)
+    for x, wide, color in ((-0.075, 0.022, red), (-0.048, 0.010, cream), (0.075, 0.022, red), (0.048, 0.010, cream)):
+        top = 0.001 + 5 * 0.017 + 0.0006
+        rows = [[Vector((x + side * wide / 2, y, z)) for y, z in ((-0.0965, 0.010), (-0.0965, top - 0.010), (-0.086, top), (0.094, top))] for side in (-1, 1)]
+        pp.surface(item.part, rows, "cloth", 0.4, color)
+        pp.surface(item.part, rows, "cloth", 0.4, color, flip=True)
+    for side in (-1, 1):                    # Fransen
+        for k in range(12):
+            y = -0.085 + k * 0.0155
+            pp.painted_tube(item.part, [(side * 0.129, y, 0.074), (side * 0.140, y, 0.066), (side * 0.143, y + 0.003, 0.048)], 0.0022, cream, 3)
+    item.save()
+
+
+def blache() -> None:
+    """Zeltblache: olivgrünes Tuch, gefaltet und verschnürt, mit Ösen."""
+    item = Item("blache")
+    green = hs.paint(0.42, 0.47, 0.30)
+    _folded(item, [green, tuple(c * 1.08 for c in green), green, tuple(c * 1.08 for c in green)], (0.27, 0.20), 0.016)
+    for x in (-0.07, 0.07):
+        loop = [Vector((x, y, z)) for y, z in ((-0.104, 0.002), (-0.106, 0.034), (-0.098, 0.068), (0.0, 0.069), (0.100, 0.068), (0.104, 0.034), (0.104, 0.002))]
+        pp.painted_tube(item.part, loop, 0.0036, hs.paint(0.86, 0.76, 0.55), 5)
+    for side in (-1, 1):
+        pp.painted_tube(item.part, [(side * 0.07, -0.02, 0.071), (side * 0.03, -0.045, 0.073), (0.0, -0.015, 0.075)], 0.0036, hs.paint(0.86, 0.76, 0.55), 5)
+        pp.painted_tube(item.part, [(0.0, -0.015, 0.075), (side * 0.032, 0.022, 0.073), (side * 0.045, -0.005, 0.071)], 0.0036, hs.paint(0.86, 0.76, 0.55), 5)
+        for y in (-0.075, 0.08):            # Ösen
+            cs.ring(item.part, Vector((side * 0.118, y, 0.0665)), Vector((0.007, 0, 0)), Vector((0, 0.007, 0)), 0.0020, 10, 4)
+    item.save()
+
+
+def schlangenbrot() -> None:
+    """Teig, um einen Stecken gewickelt und über der Glut gebacken."""
+    item = Item("schlangenbrot")
+    low, high = Vector((0, -0.19, 0.020)), Vector((0, 0.17, 0.026))
+    it.stick(item.part, [low, (low + high) / 2, high], [0.0065, 0.0060, 0.0048], sides=7)
+    pale, brown = hs.paint(0.88, 0.66, 0.36), hs.paint(0.66, 0.37, 0.14)
+    spots, colors, radii = [], [], []
+    for k in range(73):
+        t = k / 72
+        a = t * math.tau * 6
+        middle = low + (high - low) * (0.44 + 0.54 * t)
+        spots.append(middle + Vector((math.cos(a) * 0.0165, 0, math.sin(a) * 0.0165)))
+        share = 0.5 + 0.5 * math.sin(a * 0.5 + 1.2) * 0.8
+        colors.append(tuple(p + (b - p) * share for p, b in zip(pale, brown)))
+        radii.append(0.0135 * min(1.0, 0.35 + 6 * min(t, 1 - t)))
+    ms.tube(item.part, spots, radii, 7, "plaster", tile=0.3, colors=colors, caps=("plaster", "plaster"))
+    item.save()
+
+
+def _bowl(item: Item, color, filling, level: float = 0.046) -> None:
+    it.turned(item.part, [(0.034, 0.0), (0.036, 0.006), (0.056, 0.022), (0.071, 0.048), (0.074, 0.060), (0.070, 0.0605)], color, 18)
+    it.turned(item.part, [(0.070, 0.0605), (0.066, 0.046), (0.05, 0.024)], tuple(c * 0.8 for c in color), 18)
+    pp.disc(item.part, at(0, 0, level), 0.067, "plaster", 18, 0.4, filling)
+
+
+def gemuesesuppe() -> None:
+    rng = random.Random(134)
+    item = Item("gemuesesuppe")
+    _bowl(item, hs.paint(0.36, 0.52, 0.60), hs.paint(0.86, 0.56, 0.20))
+    for k in range(15):
+        a, r = k * 2.4, 0.054 * math.sqrt((k + 0.5) / 15)
+        spot = at(math.cos(a) * r, math.sin(a) * r, 0.0475) @ Matrix.Rotation(rng.uniform(0, 3), 4, "Z") @ Matrix.Rotation(rng.uniform(-0.3, 0.3), 4, "X")
+        if k % 3 == 0:                      # Rüebli
+            it.turned(item.part, [(0.0, -0.002), (0.0095, -0.002), (0.0095, 0.003), (0.0, 0.0035)], hs.paint(0.92, 0.42, 0.09), 9, spot)
+        elif k % 3 == 1:                    # Kartoffel
+            pp.painted_box(item.part, (0.014, 0.013, 0.011), spot, hs.paint(0.93, 0.80, 0.47))
+        else:                               # Lauch
+            cs.ring(item.part, spot.translation + Vector((0, 0, 0.0015)), Vector((0.0075, 0, 0)), Vector((0, 0.0075, 0)), 0.0022, 9, 4)
+    for k in range(6):
+        a = k * 1.05 + 0.4
+        base = Vector((math.cos(a) * 0.03, math.sin(a) * 0.03, 0.051))
+        leaf(item.part, base, base + Vector((math.cos(a * 3) * 0.013, math.sin(a * 3) * 0.013, 0.001)), 0.008)
+    it.stick(item.part, [(0.02, 0.0, 0.052), (0.07, 0.02, 0.072), (0.115, 0.036, 0.088)], [0.0045, 0.0040, 0.0052], sides=6)
+    item.save()
+
+
+def beerenkompott() -> None:
+    """Einmachglas mit Beeren, Stoffdeckel und Schnur."""
+    rng = random.Random(135)
+    item = Item("beerenkompott")
+    it.turned(item.part, [(0.0, 0.003), (0.034, 0.003), (0.036, 0.008), (0.036, 0.062), (0.0, 0.064)], hs.paint(0.50, 0.07, 0.16), 16)
+    for k in range(18):
+        a = k * 2.4
+        blob(item.part, (math.cos(a) * 0.0315, math.sin(a) * 0.0315, 0.012 + 0.046 * (k / 17)), (0.014, 0.014, 0.014), BLUEBERRY if k % 3 == 0 else tuple(c * rng.uniform(0.75, 1.1) for c in RASPBERRY), 6, 4)
+    pp.lathe(item.part, NONE, [(0.036, 0.0), (0.041, 0.005), (0.041, 0.066), (0.035, 0.076), (0.035, 0.084)], "clear_glass", 16, 1.0, (0.97, 0.98, 1.0))
+    cloth = hs.paint(0.86, 0.83, 0.74)
+    rows = []
+    for r, z, wave in ((0.001, 0.0905, 0.0), (0.034, 0.089, 0.0), (0.0385, 0.082, 0.0), (0.0375, 0.075, 0.0), (0.050, 0.063, 0.10)):
+        rows.append([Vector((math.cos(k / 24 * math.tau) * r * (1 + wave * math.cos(k * math.pi)), math.sin(k / 24 * math.tau) * r * (1 + wave * math.cos(k * math.pi)), z)) for k in range(24)])
+    for flip in (False, True):
+        pp.surface(item.part, rows, "cloth", 0.2, cloth if flip else hs.paint(0.80, 0.32, 0.27), closed=True, flip=flip, shade=lambda _i, j: 1.0 if j % 2 else 0.82)
+    cs.wrap(item.part, (0, 0, 0.0755), (0, 0, 1), 0.0385, 2, 0.0022)
+    item.save()
+
+
+def _pan(item: Item) -> None:
+    iron = hs.paint(0.20, 0.20, 0.21)
+    it.turned(item.part, [(0.0, 0.0), (0.070, 0.0), (0.086, 0.024), (0.089, 0.025), (0.0855, 0.0255), (0.070, 0.005), (0.0, 0.005)], iron, 20)
+    it.stick(item.part, [(0.0, -0.084, 0.021), (0.0, -0.135, 0.034), (0.0, -0.195, 0.036)], [0.0075, 0.0065, 0.0085], sides=7)
+
+
+def ruehrei() -> None:
+    rng = random.Random(136)
+    item = Item("ruehrei")
+    _pan(item)
+    for k in range(26):
+        a, r = k * 2.4, 0.060 * math.sqrt((k + 0.5) / 26)
+        blob(item.part, (math.cos(a) * r, math.sin(a) * r, 0.011 + rng.uniform(0, 0.008)), (rng.uniform(0.022, 0.034), rng.uniform(0.018, 0.026), rng.uniform(0.012, 0.018)),
+             hs.paint(0.98, rng.uniform(0.74, 0.86), rng.uniform(0.22, 0.45)), 7, 4, 0.8)
+    for k in range(13):                     # Schnittlauch
+        a, r = k * 2.0, 0.050 * math.sqrt((k + 0.5) / 13)
+        spot = Vector((math.cos(a) * r, math.sin(a) * r, 0.0275))
+        along = Vector((math.cos(a * 2.7), math.sin(a * 2.7), 0.0)) * 0.0045
+        pp.painted_tube(item.part, [spot - along, spot + along], 0.0017, hs.paint(0.24, 0.50, 0.16), 4)
+    item.save()
+
+
+def pilzpfanne() -> None:
+    rng = random.Random(137)
+    item = Item("pilzpfanne")
+    _pan(item)
+    pp.disc(item.part, at(0, 0, 0.0085), 0.072, "plaster", 18, 0.4, hs.paint(0.52, 0.33, 0.16))
+    for k in range(13):                     # Pilzscheiben: Hut und Stiel
+        a, r = k * 2.4, 0.057 * math.sqrt((k + 0.5) / 13)
+        frame = at(math.cos(a) * r, math.sin(a) * r, 0.0125 + 0.003 * (k % 3)) @ Matrix.Rotation(rng.uniform(0, 6), 4, "Z") @ Matrix.Rotation(rng.uniform(-0.35, 0.35), 4, "X")
+        yellow = k % 3 == 0
+        cap = hs.paint(0.93, 0.62, 0.16) if yellow else hs.paint(0.46, 0.26, 0.13)
+        blob(item.part, (0, 0.006, 0), (0.028, 0.015, 0.008), cap, 8, 4, 0.85, frame=frame)
+        blob(item.part, (0, -0.005, 0), (0.011, 0.020, 0.007), cap if yellow else hs.paint(0.90, 0.80, 0.62), 6, 4, 0.85, frame=frame)
+    for k in range(8):
+        a = k * 2.2 + 0.5
+        base = Vector((math.cos(a) * 0.035, math.sin(a) * 0.035, 0.024))
+        leaf(item.part, base, base + Vector((math.cos(a * 3) * 0.015, math.sin(a * 3) * 0.015, 0.002)), 0.009)
+    item.save()
+
+
+def kraeutertee() -> None:
+    """Emaillebecher mit Tee und einem Zweig Minze."""
+    item = Item("kraeutertee")
+    white, blue = hs.paint(0.93, 0.93, 0.89), hs.paint(0.16, 0.26, 0.44)
+    it.turned(item.part, [(0.0, 0.0), (0.034, 0.0), (0.038, 0.004), (0.039, 0.070)], white, 18)
+    it.turned(item.part, [(0.039, 0.070), (0.0415, 0.0725), (0.039, 0.075), (0.0365, 0.0725)], blue, 18)
+    it.turned(item.part, [(0.0365, 0.0725), (0.0360, 0.055)], tuple(c * 0.85 for c in white), 18)
+    pp.disc(item.part, at(0, 0, 0.062), 0.0365, "plaster", 18, 0.3, hs.paint(0.72, 0.56, 0.16))
+    ear = [Vector((0.037 + math.sin(a) * 0.026, 0, 0.038 + math.cos(a) * 0.022)) for a in [math.pi * k / 8 for k in range(9)]]
+    pp.painted_tube(item.part, ear, 0.0044, blue, 6)
+    stem = [Vector((-0.010, 0.0, 0.060)), Vector((-0.018, 0.006, 0.085)), Vector((-0.022, 0.012, 0.106))]
+    pp.painted_tube(item.part, stem, 0.0016, tuple(c * 0.8 for c in LEAF), 4)
+    for k in range(9):
+        spot = stem[0].lerp(stem[2], 0.35 + 0.65 * k / 8)
+        out = Vector((math.cos(k * 2.3), math.sin(k * 2.3), 0.5)).normalized()
+        leaf(item.part, spot, spot + out * 0.024, 0.014, tuple(c * (0.85 + 0.12 * (k % 3)) for c in LEAF), 0.003)
+    leaf(item.part, (0.004, -0.018, 0.0635), (0.024, -0.012, 0.0635), 0.013)
+    item.save()
+
+
+ALL = (holz, bretter, stein, fasern, seil, stoff, naegel, farbe, beeren, mehl, milch, gemuese, kraeuter, pilze, kekse, zopf, brot, apfel, ei, wolle,
+       garn, wolldecke, blache, schlangenbrot, gemuesesuppe, beerenkompott, ruehrei, pilzpfanne, kraeutertee)
 wanted = [name for name in os.environ.get("ITEMS", "").split(",") if name]
 for make in ALL:
     if not wanted or make.__name__ in wanted:

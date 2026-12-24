@@ -17,8 +17,12 @@ const NPC_SCENE: String = "res://scenes/npc/npc.tscn"
 const TREE_SCENE: String = "res://scenes/world/nature/tree_leaf.tscn"
 const BENCH_SCENE: String = "res://scenes/world/landmarks/rastbank.tscn"
 const MARKET_SCENE: String = "res://scenes/world/landmarks/marktstand.tscn"
+const BOARD_SCENE: String = "res://scenes/interactables/deed_board.tscn"
+const TASK_SCENE: String = "res://scenes/interactables/task_point.tscn"
 const TRAIL_SIGN_SCENE: String = "res://scenes/world/landmarks/wegweiser.tscn"
 const SMOKE_SCENE: String = "res://scenes/effects/chimney_smoke.tscn"
+## So viel Platz braucht der Marktstand rundherum (Meter).
+const STALL_ROOM: float = 3.0
 ## Steht jemand so nah an einem Bauplatz, wartet das neue Haus, bis der Platz frei ist.
 const LOT_FREE_DISTANCE: float = 14.0
 const CHECK_SECONDS: float = 3.0
@@ -33,6 +37,8 @@ var _houses: int = 0
 var _houses_at_load: int = 0
 var _is_founded: bool = false
 var _building_site: Node3D = null
+# Stellen (Meter ab Dorfmitte), an denen schon etwas steht
+var _taken: Array[Vector2] = []
 var _check_timer: float = 0.0
 var _clock: WorldClock = null
 
@@ -108,18 +114,94 @@ func _found() -> void:
 		SettlementPlan.Kind.VILLAGE:
 			_put(PLACES + "lw_plaza.glb", Vector2.ZERO, 0.0)
 			_put(PLACES + "lw_fountain.glb", Vector2(0, 0), rng.randf() * TAU)
-			_put(MARKET_SCENE, _beside_roads(8.0, 0.4), 0.0, true)
+			_put(BOARD_SCENE, _beside_roads(_stroll_radius() + 1.8, 5.3), 0.0, true)
+			_add_task(Vector2.ZERO, "dorf_brunnen", "Laub herausfischen", 2.6)
 		_:
-			_put(PLACES + "alp_trough.glb", _beside_roads(3.4, 0.2), rng.randf() * TAU)
+			var trough: Vector2 = _beside_roads(3.4, 0.2)
+			_put(PLACES + "alp_trough.glb", trough, rng.randf() * TAU)
+			_add_task(trough, "dorf_brunnen", "Laub herausfischen", 1.8)
 	_put(BENCH_SCENE, _beside_roads(_stroll_radius() - 2.0, 2.2), 0.0, true)
 	_put(PROPS + "lantern_post.glb", _beside_roads(_stroll_radius() + 1.6, 1.3), 0.0)
-	_put(PROPS + "mailbox.glb", _beside_roads(_stroll_radius() + 1.8, 3.4), 0.0, true)
+	var mailbox: Vector2 = _beside_roads(_stroll_radius() + 1.8, 3.4)
+	_put(PROPS + "mailbox.glb", mailbox, 0.0, true)
+	_add_task(mailbox, "dorf_briefkasten", "Briefe einwerfen", 1.3)
 	for index: int in 3 if plan.kind == SettlementPlan.Kind.VILLAGE else 1:
 		_add_tree(rng, index)
 	_add_signs()
+	_add_market()
 	_add_people(rng)
 	_add_animals(rng)
 	_add_discovery()
+	var markers := get_tree().get_first_node_in_group(QuestMarkers.GROUP) as QuestMarkers
+	if markers != null:
+		markers.refresh.call_deferred()  # Aufgaben und Ziele in diesem Dorf
+
+
+# Marktstand mit einer Person dahinter, die verkauft, ankauft und Aufgaben hat.
+func _add_market() -> void:
+	var data: NpcData = trader_of(plan, config)
+	if data == null:
+		return
+	# Auf dem Dorfplatz steht der Stand innerhalb des Kreises, auf dem die Leute spazieren, sonst ausserhalb.
+	var radius: float = 6.4 if plan.kind == SettlementPlan.Kind.VILLAGE else _stroll_radius() + 2.4
+	var stall: Node3D = _put(MARKET_SCENE, _beside_roads(radius, 5.0, STALL_ROOM, TAU), 0.0, true)
+	var trader: Npc = (load(NPC_SCENE) as PackedScene).instantiate()
+	trader.name = "Marktperson"
+	trader.data = data.duplicate()
+	if trader.data.greeting.contains("%s"):
+		trader.data.greeting = tr(data.greeting) % plan.name
+	trader.use_schedule = false
+	trader.position = stall.position - stall.basis.z * 0.1
+	trader.rotation.y = stall.rotation.y
+	add_child(trader)
+
+
+# Unsichtbare Arbeitsstelle für Quest-Ziele «interact» bei etwas, das schon da steht (Trog, Briefkasten).
+func _add_task(offset: Vector2, interaction_id: String, prompt: String, reach: float) -> void:
+	var task: TaskSpot = (load(TASK_SCENE) as PackedScene).instantiate()
+	task.name = interaction_id
+	task.interaction_id = interaction_id
+	task.prompt_text = prompt
+	task.only_when_needed = true
+	task.position = _local(offset)
+	var shape := task.get_node(^"Interactable/CollisionShape3D") as CollisionShape3D
+	shape.shape = shape.shape.duplicate()
+	(shape.shape as SphereShape3D).radius = reach
+	add_child(task)
+
+
+## Wer in diesem Dorf verkauft (null = niemand).
+static func trader_of(settlement: SettlementPlan, wildland: WildlandData) -> NpcData:
+	return wildland.traders[settlement.kind] if settlement.kind < wildland.traders.size() else null
+
+
+## Was dieses Dorf sucht und besser bezahlt – immer dasselbe, damit man es sich merken kann.
+static func wanted_item(settlement: SettlementPlan, wildland: WildlandData) -> ItemData:
+	if wildland.wanted_items.is_empty():
+		return null
+	return wildland.wanted_items[posmod(hash(settlement.id()), wildland.wanted_items.size())]
+
+
+## Das Dorf an dieser Stelle (null = keines geladen).
+static func at(tree: SceneTree, point: Vector3) -> Settlement:
+	for village: Settlement in tree.get_nodes_in_group(GROUP):
+		if Vector2(point.x, point.z).distance_to(village.plan.center) <= village.plan.radius:
+			return village
+	return null
+
+
+## Was ein Laden an dieser Stelle für einen Gegenstand zahlt. Server und Ladenfenster rechnen damit.
+static func sell_price(tree: SceneTree, shop: ShopData, item: ItemData, point: Vector3) -> int:
+	var village: Settlement = at(tree, point)
+	if village != null and village.is_wanted(shop, item):
+		return ceili(item.sell_price * village.config.wanted_price_factor)
+	return item.sell_price
+
+
+## Zahlt dieser Laden hier mehr für den Gegenstand?
+func is_wanted(shop: ShopData, item: ItemData) -> bool:
+	var trader: NpcData = trader_of(plan, config)
+	return trader != null and trader.id == shop.npc_id and wanted_item(plan, config) == item
 
 
 func _add_house(lot: SettlementPlan.Lot, index: int) -> void:
@@ -165,6 +247,7 @@ func _add_tree(rng: RandomNumberGenerator, index: int) -> void:
 			spot = candidate
 			break
 	if spot != Vector2.INF:
+		_taken.append(spot)
 		_put(TREE_SCENE, spot, rng.randf() * TAU).scale = Vector3.ONE * rng.randf_range(0.6, 0.75)
 
 
@@ -282,16 +365,22 @@ func _put(scene_path: String, offset: Vector2, yaw: float, faces_center: bool = 
 	return node
 
 
-# Eine Stelle in diesem Abstand von der Mitte, möglichst weit weg von den Strassen. «turn» verteilt mehrere Dinge.
-func _beside_roads(radius: float, turn: float) -> Vector2:
+# Eine Stelle in diesem Abstand von der Mitte, möglichst weit weg von den Strassen. «turn» verteilt mehrere Dinge,
+# «arc» ist der Bogen, in dem gesucht wird. «room» hält Abstand zu Häusern und zu dem, was schon da steht.
+func _beside_roads(radius: float, turn: float, room: float = 0.0, arc: float = 1.19) -> Vector2:
 	var best: Vector2 = Vector2(radius, 0)
 	var best_space: float = -INF
-	for step: int in 7:
+	for step: int in roundi(arc / 0.17):
 		var candidate: Vector2 = Vector2.from_angle(turn + step * 0.17) * radius
 		var space: float = minf(_road_distance(candidate), 4.0)
+		if room > 0.0:
+			space = minf(space, _lot_distance(candidate) - 5.5)
+			for other: Vector2 in _taken:
+				space = minf(space, other.distance_to(candidate) - room)
 		if space > best_space:
 			best_space = space
 			best = candidate
+	_taken.append(best)
 	return best
 
 

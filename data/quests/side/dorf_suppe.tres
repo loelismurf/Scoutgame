@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/craft_objective.gd" id="craft"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/deliver_objective.gd" id="deliver"]
+[ext_resource type="Resource" path="res://data/items/gemuesesuppe.tres" id="i_gemuesesuppe"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("craft")
+description = "Koch 2 Gemüsesuppen an einer Feuerstelle"
+item = ExtResource("i_gemuesesuppe")
+amount = 2
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("deliver")
+description = "Bring die Suppe an einen Marktstand"
+item = ExtResource("i_gemuesesuppe")
+amount = 2
+npc_id = "dorf_markt"
+
+[resource]
+script = ExtResource("quest")
+id = "dorf_suppe"
+title = "Suppe für den Dorfplatz"
+description = "Am Markttag wollen alle etwas Warmes. Koch Gemüsesuppe über dem Feuer."
+category = "side"
+giver_npc_id = "dorf_markt"
+offer_text = "Heute kommen viele auf den Markt, und alle haben kalte Finger. Kochst du uns über einem Feuer zwei Schüsseln Gemüsesuppe? Gemüse gibt es hier, Kräuter wachsen auf der Wiese."
+completion_text = "Mmh, das riecht nach Lagerfeuer! Die Schüsseln sind schon leer."
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+repeatable = true
+reward_xp = 35
+reward_skills = Array[String](["kochen"])
+reward_batzen = 32

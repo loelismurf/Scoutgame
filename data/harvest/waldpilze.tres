@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="HarvestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/harvest_data.gd" id="1_harvest"]
+[ext_resource type="Script" path="res://scripts/data_types/harvest_step.gd" id="2_step"]
+[ext_resource type="Resource" path="res://data/items/pilze.tres" id="i_pilze"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/waldpilze_leer.tscn" id="picked"]
+
+[sub_resource type="Resource" id="Pick"]
+script = ExtResource("2_step")
+prompt_text = "Pilze sammeln"
+item = ExtResource("i_pilze")
+amount = 2
+hand_move = &"gather"
+safety_hint_id = "pilze"
+
+[resource]
+script = ExtResource("1_harvest")
+id = "waldpilze"
+first_step = SubResource("Pick")
+regrow_seconds = 900.0
+hit_effect = &""
+stump_scene = ExtResource("picked")

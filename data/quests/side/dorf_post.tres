@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/visit_village_objective.gd" id="visit"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="interact"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("visit")
+description = "Geh in ein anderes Dorf"
+amount = 1
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("interact")
+description = "Wirf die Briefe dort in den Briefkasten"
+interaction_id = "dorf_briefkasten"
+
+[resource]
+script = ExtResource("quest")
+id = "dorf_post"
+title = "Post fürs Nachbardorf"
+description = "Die Briefe für das nächste Dorf liegen bereit. Der Weg dorthin ist dein Teil."
+category = "side"
+giver_npc_id = "dorf_markt"
+offer_text = "Unser Postauto steht mit einem Platten im Hof. Nimmst du die Briefe mit ins nächste Dorf? Mit der Taste N siehst du, wo es liegt."
+completion_text = "Alle Briefe sind eingeworfen. Dafür gibt es einen Botenlohn."
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+repeatable = true
+reward_xp = 35
+reward_skills = Array[String](["orientierung"])
+reward_batzen = 18

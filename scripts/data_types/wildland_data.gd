@@ -74,6 +74,12 @@ extends Resource
 ## Leute, die in den Dörfern anzutreffen sind. In ihrem Gruss wird %s zum Namen des Dorfes.
 @export var villagers: Array[NpcData] = []
 @export var village_animals: Array[AnimalData] = []
+## Wer am Stand verkauft, in der Reihenfolge von SettlementPlan.Kind: Weiler, Dorf, Alp. Der Laden dazu steht in
+## data/shops/ (ShopData.npc_id), die Aufgaben in data/quests/side/dorf_*.tres.
+@export var traders: Array[NpcData] = []
+## Jedes Dorf sucht einen Gegenstand aus dieser Liste (immer denselben) und zahlt dafür mehr als andere.
+@export var wanted_items: Array[ItemData] = []
+@export_range(1.0, 5.0, 0.1) var wanted_price_factor: float = 1.5
 @export var alpine_animals: Array[AnimalData] = []
 ## Haustiere, die mitten im Dorf herumstreifen (eines pro Dorf).
 @export var village_pets: Array[AnimalData] = []

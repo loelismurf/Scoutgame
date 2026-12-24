@@ -141,7 +141,7 @@ func _on_dialog_requested(talk: TalkResult) -> void:
 	write("Gespräch mit %s" % talk.npc_name)
 
 
-func _on_crafting_requested(_station_id: String, station_name: String) -> void:
+func _on_crafting_requested(_station_id: String, station_name: String, _source: Node) -> void:
 	write("%s geöffnet" % station_name)
 
 

@@ -11,11 +11,12 @@
 
 [ext_resource type="Resource" path="res://data/items/kompass.tres" id="9_kompass"]
 [ext_resource type="Resource" path="res://data/items/saege.tres" id="10_saege"]
+[ext_resource type="Resource" path="res://data/items/gemuese.tres" id="i_gemuese"]
 
 [resource]
 script = ExtResource("1_shop")
 id = "dorfladen"
 display_name = "Dorfladen Imhof"
 npc_id = "npc_imhof"
-items_for_sale = Array[ExtResource("2_item")]([ExtResource("3_apfel"), ExtResource("4_kekse"), ExtResource("5_naegel"), ExtResource("6_seil"), ExtResource("7_stoff"), ExtResource("8_farbe"), ExtResource("9_kompass"), ExtResource("10_saege")])
-buys_categories = Array[String](["tool", "material"])
+items_for_sale = Array[ExtResource("2_item")]([ExtResource("3_apfel"), ExtResource("4_kekse"), ExtResource("5_naegel"), ExtResource("6_seil"), ExtResource("7_stoff"), ExtResource("8_farbe"), ExtResource("9_kompass"), ExtResource("10_saege"), ExtResource("i_gemuese")])
+buys_categories = Array[String](["tool", "material", "clothing", "decoration"])

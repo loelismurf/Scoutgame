@@ -69,6 +69,48 @@ func test_village_stands_with_people_and_is_discovered() -> void:
 	assert_eq(quests.get_step("scout_talrand"), 1, "Aufgabe «Über den Talrand»: Dorf besucht")
 
 
+func _stand_at(node: Node3D) -> void:
+	_player.global_position = node.global_position + node.global_basis.z * 1.2 + Vector3.UP * 0.1
+	await wait_physics_frames(3)
+
+
+func test_every_village_trades_and_pays_more_for_what_it_wants() -> void:
+	_clock.set_time(1, 10.0)
+	var state: PlayerState = Server.get_state(Server.LOCAL_PLAYER_ID)
+	for kind: SettlementPlan.Kind in [SettlementPlan.Kind.VILLAGE, SettlementPlan.Kind.HAMLET, SettlementPlan.Kind.ALP]:
+		var village: Settlement = await _visit(_find(kind, true))
+		var trader: Npc = village.get_node("Marktperson")
+		await _stand_at(trader)
+		var talk: TalkResult = Server.request_talk(Server.LOCAL_PLAYER_ID, trader)
+		assert_false(talk.shop_id.is_empty(), "%s: hat einen Laden" % village.plan.name)
+		assert_gt(talk.offers.size(), 1, "%s: hat Aufgaben" % village.plan.name)
+		var wanted: ItemData = Settlement.wanted_item(village.plan, village.config)
+		state.inventory.add(wanted.id, 1)
+		var before: int = state.progression.batzen
+		assert_true(Server.request_sell(Server.LOCAL_PLAYER_ID, talk.shop_id, wanted.id, 1).ok, wanted.id)
+		assert_gt(state.progression.batzen - before, wanted.sell_price, "%s: mehr als anderswo" % wanted.id)
+		state.progression.batzen = 100
+		assert_true(Server.request_buy(Server.LOCAL_PLAYER_ID, talk.shop_id, "mehl", 1).ok)
+
+
+func test_letters_go_to_another_village() -> void:
+	_clock.set_time(1, 10.0)
+	var quests: QuestLog = Server.get_state(Server.LOCAL_PLAYER_ID).quest_log
+	var home: Settlement = await _visit(_find(SettlementPlan.Kind.VILLAGE, true))
+	await _stand_at(home.get_node("Marktperson"))
+	assert_true(Server.request_accept_quest(Server.LOCAL_PLAYER_ID, "dorf_post").ok)
+	Server.request_discover(Server.LOCAL_PLAYER_ID, home.get_node("Entdeckung") as DiscoverySpot)
+	assert_eq(quests.get_step("dorf_post"), 0, "das eigene Dorf zählt nicht")
+	var other: Settlement = await _visit(_find(SettlementPlan.Kind.HAMLET, true))
+	assert_eq(quests.get_step("dorf_post"), 1, "im anderen Dorf angekommen")
+	var mailbox: TaskSpot = other.get_node("dorf_briefkasten")
+	assert_true(mailbox.visible)
+	await _stand_at(mailbox)
+	Client.interact(mailbox.get_node("Interactable") as Interactable)
+	assert_false(quests.is_active("dorf_post"), "Briefe eingeworfen")
+	assert_eq(Server.get_state(Server.LOCAL_PLAYER_ID).progression.get_stat("quest:dorf_post"), 1)
+
+
 func test_new_village_is_founded_and_grows() -> void:
 	var plan: SettlementPlan = _find(SettlementPlan.Kind.VILLAGE, false)
 	_clock.set_time(plan.founded_day - 1, 10.0)

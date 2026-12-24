@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ShopData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/shop_data.gd" id="1_shop"]
+[ext_resource type="Script" path="res://scripts/data_types/item_data.gd" id="2_item"]
+[ext_resource type="Resource" path="res://data/items/brot.tres" id="i_brot"]
+[ext_resource type="Resource" path="res://data/items/kekse.tres" id="i_kekse"]
+[ext_resource type="Resource" path="res://data/items/mehl.tres" id="i_mehl"]
+[ext_resource type="Resource" path="res://data/items/stoff.tres" id="i_stoff"]
+[ext_resource type="Resource" path="res://data/items/seil.tres" id="i_seil"]
+[ext_resource type="Resource" path="res://data/items/naegel.tres" id="i_naegel"]
+
+[resource]
+script = ExtResource("1_shop")
+id = "alpladen"
+display_name = "Alpladen"
+npc_id = "dorf_alpladen"
+items_for_sale = Array[ExtResource("2_item")]([ExtResource("i_brot"), ExtResource("i_kekse"), ExtResource("i_mehl"), ExtResource("i_stoff"), ExtResource("i_seil"), ExtResource("i_naegel")])
+buys_categories = Array[String](["material", "food", "tool", "clothing", "decoration"])

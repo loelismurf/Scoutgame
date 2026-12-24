@@ -290,8 +290,8 @@ func _on_dialog_requested(talk: TalkResult) -> void:
 	open_panel(_dialog_panel)
 
 
-func _on_crafting_requested(station_id: String, station_name: String) -> void:
-	_crafting_panel.show_station(station_id, station_name)
+func _on_crafting_requested(station_id: String, station_name: String, source: Node) -> void:
+	_crafting_panel.show_station(station_id, station_name, source)
 	open_panel(_crafting_panel)
 
 

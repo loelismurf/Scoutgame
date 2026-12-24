@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/icons/items/pilzpfanne.png" id="icon"]
+[ext_resource type="PackedScene" path="res://assets/models/items/pilzpfanne.glb" id="model"]
+
+[resource]
+script = ExtResource("1_item")
+id = "pilzpfanne"
+display_name = "Pilzpfanne"
+description = "Steinpilze und Eierschwämme mit frischen Kräutern."
+icon = ExtResource("icon")
+model = ExtResource("model")
+color = Color(0.5, 0.3, 0.15, 1)
+category = "food"
+buy_price = 0
+sell_price = 8
+energy = 40

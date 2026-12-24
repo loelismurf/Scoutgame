@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/recipe_data.gd" id="1_recipe_data"]
+[ext_resource type="Script" path="res://scripts/data_types/item_amount.gd" id="2_item_amount"]
+[ext_resource type="Resource" path="res://data/items/pilze.tres" id="3_pilze"]
+[ext_resource type="Resource" path="res://data/items/kraeuter.tres" id="4_kraeuter"]
+[ext_resource type="Resource" path="res://data/items/pilzpfanne.tres" id="5_pilzpfanne"]
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("2_item_amount")
+item = ExtResource("3_pilze")
+amount = 2
+
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("2_item_amount")
+item = ExtResource("4_kraeuter")
+amount = 1
+
+[sub_resource type="Resource" id="Resource_3"]
+script = ExtResource("2_item_amount")
+item = ExtResource("5_pilzpfanne")
+amount = 1
+
+[resource]
+script = ExtResource("1_recipe_data")
+id = "pilzpfanne"
+display_name = "Pilze braten"
+station_id = "feuerstelle"
+ingredients = Array[ExtResource("2_item_amount")]([SubResource("Resource_1"), SubResource("Resource_2")])
+result = SubResource("Resource_3")
+safety_hint_id = "pilze"

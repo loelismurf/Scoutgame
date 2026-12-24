@@ -125,6 +125,22 @@ func test_anchored_buildings_have_a_hint() -> void:
 			assert_false(building.anchor_hint.is_empty(), "%s: Hinweis zum Bauplatz" % building.id)
 
 
+func test_every_station_has_recipes() -> void:
+	for station: String in ["werkbank", "feuerstelle", "naehtisch", "backofen"]:
+		assert_gt(GameData.get_recipes_for_station(station).size(), 2, "%s: mindestens drei Rezepte" % station)
+
+
+# Wer alle Zutaten kauft und das Ergebnis verkauft, darf daran nichts verdienen (sonst Geld ohne Spiel).
+func test_crafting_is_no_money_machine() -> void:
+	for recipe: RecipeData in GameData.get_all_recipes():
+		var cost: int = 0
+		for ingredient: ItemAmount in recipe.ingredients:
+			if ingredient.item.buy_price <= 0:
+				cost = 1_000_000  # muss man sammeln
+			cost += ingredient.item.buy_price * ingredient.amount
+		assert_gte(cost, recipe.result.item.sell_price * recipe.result.amount, recipe.id)
+
+
 func test_safety_hint_references_exist() -> void:
 	for recipe: RecipeData in GameData.get_all_recipes():
 		if not recipe.safety_hint_id.is_empty():

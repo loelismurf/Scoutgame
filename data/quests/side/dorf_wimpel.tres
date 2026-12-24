@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/craft_objective.gd" id="craft"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/deliver_objective.gd" id="deliver"]
+[ext_resource type="Resource" path="res://data/items/wimpel.tres" id="i_wimpel"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("craft")
+description = "Näh einen Wimpel an einem Nähtisch"
+item = ExtResource("i_wimpel")
+amount = 1
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("deliver")
+description = "Bring den Wimpel an einen Marktstand"
+item = ExtResource("i_wimpel")
+amount = 1
+npc_id = "dorf_markt"
+
+[resource]
+script = ExtResource("quest")
+id = "dorf_wimpel"
+title = "Wimpel fürs Dorffest"
+description = "Zum Dorffest soll ein neuer Wimpel wehen. Näh ihn am Nähtisch."
+category = "side"
+giver_npc_id = "dorf_markt"
+offer_text = "Unser alter Wimpel ist ganz ausgebleicht, und bald ist Dorffest! Nähst du uns einen neuen? Stoff habe ich hier, Garn spinnst du aus Schafwolle."
+completion_text = "So leuchtende Farben! Der kommt ganz oben an den Mast."
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+repeatable = true
+reward_xp = 35
+reward_skills = Array[String](["handwerk"])
+reward_batzen = 26

@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/craft_objective.gd" id="craft"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/deliver_objective.gd" id="deliver"]
+[ext_resource type="Resource" path="res://data/items/beerenkompott.tres" id="i_beerenkompott"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("craft")
+description = "Koch 2 Gläser Beerenkompott an einer Feuerstelle"
+item = ExtResource("i_beerenkompott")
+amount = 2
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("deliver")
+description = "Bring die Gläser in einen Hofladen"
+item = ExtResource("i_beerenkompott")
+amount = 2
+npc_id = "dorf_hofladen"
+
+[resource]
+script = ExtResource("quest")
+id = "dorf_kompott"
+title = "Kompott auf Vorrat"
+description = "Beeren gibt es viele, aber nur kurze Zeit. Koch sie ein."
+category = "side"
+giver_npc_id = "dorf_hofladen"
+offer_text = "Die Beeren sind reif, alle auf einmal! Kochst du zwei Gläser Kompott ein? Beeren und Äpfel über dem Feuer, mehr braucht es nicht."
+completion_text = "Zwei volle Gläser! Damit schmeckt der Winter nach Sommer."
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+repeatable = true
+reward_xp = 35
+reward_skills = Array[String](["kochen"])
+reward_batzen = 28

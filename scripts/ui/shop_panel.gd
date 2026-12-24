@@ -44,6 +44,8 @@ func refresh() -> void:
 
 	add_content(HSeparator.new())
 	add_content(make_label("Verkaufen", 20))
+	var here: Vector3 = (get_tree().get_first_node_in_group(Player.LOCAL_GROUP) as Node3D).global_position
+	_add_wanted_line(here)
 	var sell_grid := _make_grid()
 	var any: bool = false
 	for slot: Dictionary in state.inventory.get_slots():
@@ -57,7 +59,7 @@ func refresh() -> void:
 		var entry := ItemIcon.with_label(item, ICON_SIZE, label)
 		entry.set_meta(&"item_id", item.id)
 		sell_grid.add_child(entry)
-		sell_grid.add_child(_cell(tr("%d Batzen") % item.sell_price, ""))
+		sell_grid.add_child(_cell(tr("%d Batzen") % Settlement.sell_price(get_tree(), _shop, item, here), ""))
 		var button := Button.new()
 		button.text = "Verkaufen"
 		button.pressed.connect(Client.sell.bind(_shop.id, item.id, 1))
@@ -66,6 +68,20 @@ func refresh() -> void:
 		add_content(sell_grid)
 	else:
 		add_content(make_label("Du hast nichts dabei, was dieser Laden ankauft.", 15))
+
+
+# In einem Dorf im offenen Land: was hier gesucht ist und mehr bringt als anderswo.
+func _add_wanted_line(here: Vector3) -> void:
+	var village: Settlement = Settlement.at(get_tree(), here)
+	if village == null:
+		return
+	var item: ItemData = Settlement.wanted_item(village.plan, village.config)
+	if item == null or not village.is_wanted(_shop, item):
+		return
+	var text: Label = make_label(tr("In %s gesucht: %s für %d statt %d Batzen.") % [village.plan.name, tr(item.display_name),
+		Settlement.sell_price(get_tree(), _shop, item, here), item.sell_price], 15)
+	text.autowrap_mode = TextServer.AUTOWRAP_OFF
+	add_content(ItemIcon.with_label(item, ICON_SIZE, text))
 
 
 func _refresh_if_visible() -> void:

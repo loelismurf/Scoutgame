@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/gathering/gather_herbs.glb" id="model"]
+
+[node name="Wiesenkraeuter" type="Node3D"]
+editor_description = "Kräuter auf der Wiese (HarvestField). Modell: tools/blender/gathering/make_gather_plants.py"
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Depleted" parent="Model" index="0"]
+visible = false
+
+[editable path="Model"]

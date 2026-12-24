@@ -52,6 +52,8 @@ var _player_nodes: Dictionary = {}
 var _buildings_by_id: Dictionary = {}
 # player_id → Zeitpunkt (ms) des letzten Schlags beim Abbauen
 var _last_hits: Dictionary[int, int] = {}
+# player_id → Dorf, das er zuletzt betreten hat (für Quest-Ziele «visit_village»)
+var _last_villages: Dictionary[int, String] = {}
 ## Lager (Lager-Durchstich): scripts/camp/camp_service.gd
 var camps: CampService = CampService.new(self)
 ## Spielerabteilungen (Block D): scripts/guilds/department_registry.gd
@@ -120,6 +122,7 @@ func remove_player(player_id: int) -> void:
 		companions.release(player_id)
 	_player_nodes.erase(player_id)
 	_last_hits.erase(player_id)
+	_last_villages.erase(player_id)
 	_states.erase(player_id)
 
 
@@ -245,6 +248,7 @@ func find_building(object_id: String) -> Node3D:
 func reset() -> void:
 	_states.clear()
 	_last_hits.clear()
+	_last_villages.clear()
 	_player_nodes.clear()
 	departments.clear()
 	groups.clear()
@@ -597,7 +601,7 @@ func request_buy(player_id: int, shop_id: String, item_id: String, amount: int) 
 	return RequestResult.success()
 
 
-## Im Laden verkaufen. Erlös = ItemData.sell_price × Menge.
+## Im Laden verkaufen. Erlös = ItemData.sell_price × Menge; was ein Dorf sucht, bringt mehr (Settlement).
 func request_sell(player_id: int, shop_id: String, item_id: String, amount: int) -> RequestResult:
 	var state: PlayerState = get_state(player_id)
 	var shop: ShopData = GameData.get_shop(shop_id)
@@ -609,7 +613,7 @@ func request_sell(player_id: int, shop_id: String, item_id: String, amount: int)
 	if state.inventory.count(item_id) < amount:
 		return _fail(player_id, "So viel hast du nicht.")
 	state.inventory.remove(item_id, amount)
-	var earned: int = item.sell_price * amount
+	var earned: int = Settlement.sell_price(get_tree(), shop, item, get_player_node(player_id).global_position) * amount
 	state.progression.add_batzen(earned)
 	_notify(player_id, tr("Verkauft: %d %s für %d Batzen") % [amount, item.display_name, earned])
 	_check_badges(player_id)
@@ -642,7 +646,8 @@ func request_discover(player_id: int, spot: DiscoverySpot) -> RequestResult:
 	if not spot.overlaps_body(player_node):
 		return RequestResult.failure("Nicht am Ort.")
 	var discovery: DiscoveryData = spot.discovery
-	if discovery.counter == Settlement.COUNTER:
+	if discovery.counter == Settlement.COUNTER and _last_villages.get(player_id, "") != discovery.id:
+		_last_villages[player_id] = discovery.id  # hinaus und wieder hinein ist kein anderes Dorf
 		_process_quest_event(player_id, QuestEvent.new(QuestEvent.VILLAGE_VISITED, discovery.id))
 	var key: String = "discovery:" + discovery.id
 	if state.progression.get_stat(key) > 0:

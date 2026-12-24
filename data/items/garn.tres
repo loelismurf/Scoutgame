@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/icons/items/garn.png" id="icon"]
+[ext_resource type="PackedScene" path="res://assets/models/items/garn.glb" id="model"]
+
+[resource]
+script = ExtResource("1_item")
+id = "garn"
+display_name = "Garn"
+description = "Gesponnen aus Schafwolle. Braucht man für alles, was genäht wird."
+icon = ExtResource("icon")
+model = ExtResource("model")
+color = Color(0.7, 0.27, 0.2, 1)
+category = "material"
+buy_price = 0
+sell_price = 2
+energy = 0

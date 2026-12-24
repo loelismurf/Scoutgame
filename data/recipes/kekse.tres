@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/recipe_data.gd" id="1_recipe_data"]
+[ext_resource type="Script" path="res://scripts/data_types/item_amount.gd" id="2_item_amount"]
+[ext_resource type="Resource" path="res://data/items/mehl.tres" id="3_mehl"]
+[ext_resource type="Resource" path="res://data/items/ei.tres" id="4_ei"]
+[ext_resource type="Resource" path="res://data/items/apfel.tres" id="5_apfel"]
+[ext_resource type="Resource" path="res://data/items/kekse.tres" id="6_kekse"]
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("2_item_amount")
+item = ExtResource("3_mehl")
+amount = 1
+
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("2_item_amount")
+item = ExtResource("4_ei")
+amount = 1
+
+[sub_resource type="Resource" id="Resource_3"]
+script = ExtResource("2_item_amount")
+item = ExtResource("5_apfel")
+amount = 1
+
+[sub_resource type="Resource" id="Resource_4"]
+script = ExtResource("2_item_amount")
+item = ExtResource("6_kekse")
+amount = 4
+
+[resource]
+script = ExtResource("1_recipe_data")
+id = "kekse"
+display_name = "Guetzli backen"
+station_id = "backofen"
+ingredients = Array[ExtResource("2_item_amount")]([SubResource("Resource_1"), SubResource("Resource_2"), SubResource("Resource_3")])
+result = SubResource("Resource_4")

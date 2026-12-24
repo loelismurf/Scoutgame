@@ -70,7 +70,7 @@ func refresh() -> void:
 		_add_marker(target, true)
 
 	for npc: Npc in get_tree().get_nodes_in_group(Npc.GROUP):
-		if not targets.has(npc) and _has_offer(npc, state.quest_log):
+		if not targets.has(npc) and _has_offer(npc, state):
 			_add_marker(npc, false)
 
 
@@ -134,8 +134,10 @@ func find_targets(objective: QuestObjective) -> Array[Node3D]:
 			if location.location_id == (objective as GoToObjective).location_id:
 				result.append(location)
 	elif objective is CraftObjective:
-		for station: Node in tree.get_nodes_in_group(CraftingStation.GROUP):
-			result.append(station as Node3D)
+		for station: CraftingStation in tree.get_nodes_in_group(CraftingStation.GROUP):
+			if GameData.get_recipes_for_station(station.station_id).any(
+					func(recipe: RecipeData) -> bool: return recipe.result.item == (objective as CraftObjective).item):
+				result.append(station)
 	elif objective is BuildObjective:
 		for zone: Node in tree.get_nodes_in_group(BuildZone.GROUP):
 			result.append(zone as Node3D)
@@ -147,20 +149,21 @@ func _process(_delta: float) -> void:
 	_check_time_window()
 	for marker: Dictionary in _markers:
 		var label := marker["label"] as Label3D
-		var target := marker["target"] as Node3D
-		if not is_instance_valid(target):
+		if not is_instance_valid(marker["target"]):  # z. B. ein Dorf, das nicht mehr geladen ist
 			label.hide()
 			continue
+		var target := marker["target"] as Node3D
 		label.global_position = _marker_position(target)
 		if marker["is_target"] and player != null:
 			var distance: float = player.global_position.distance_to(target.global_position)
 			label.text = TARGET_TEXT if distance < show_distance_from else tr("%d m\n%s") % [roundi(distance), TARGET_TEXT]
 
 
-# «!» nur für neue Aufgaben – wiederholbare Schichten (Jobs) würden sonst immer leuchten.
-func _has_offer(npc: Npc, quest_log: QuestLog) -> bool:
+# «!» nur für Neues: Wiederholbares leuchtet, bis man es einmal erledigt hat, Schichten (Jobs) nie.
+func _has_offer(npc: Npc, state: PlayerState) -> bool:
 	for quest: QuestData in GameData.get_all_quests():
-		if quest.giver_npc_id == npc.data.id and not quest.repeatable and quest_log.can_accept(quest) \
+		if quest.giver_npc_id == npc.data.id and quest.category != "job" \
+				and not (quest.repeatable and state.progression.get_stat("quest:" + quest.id) > 0) and state.quest_log.can_accept(quest) \
 				and Server.is_quest_available_now(quest):
 			return true
 	return false
