@@ -139,8 +139,24 @@ func find_targets(objective: QuestObjective) -> Array[Node3D]:
 					func(recipe: RecipeData) -> bool: return recipe.result.item == (objective as CraftObjective).item):
 				result.append(station)
 	elif objective is BuildObjective:
-		for zone: Node in tree.get_nodes_in_group(BuildZone.GROUP):
-			result.append(zone as Node3D)
+		result.append_array(_build_places(objective as BuildObjective))
+	elif objective is CampClearedObjective:
+		for build: Dictionary in Client.get_state().camp.builds:
+			var instance: Node3D = Server.find_building(build["id"])
+			if instance != null:
+				result.append(instance)
+	return result
+
+
+# Wo man für dieses Ziel bauen kann: auf dem eigenen Lagerfeld oder in den öffentlichen Bauzonen.
+func _build_places(objective: BuildObjective) -> Array[Node3D]:
+	var result: Array[Node3D] = []
+	for zone: BuildZone in get_tree().get_nodes_in_group(BuildZone.GROUP):
+		if objective.in_camp:
+			if zone is CampField and (zone as CampField).number == Client.get_state().camp.field:
+				result.append(zone)
+		elif zone.kind == BuildZone.Kind.PUBLIC and objective.building.is_allowed_in(zone.kind):
+			result.append(zone)
 	return result
 
 

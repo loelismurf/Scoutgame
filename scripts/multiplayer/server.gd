@@ -115,6 +115,7 @@ func remove_player(player_id: int) -> void:
 	var instances: StoryInstances = _instances()
 	if instances != null:
 		instances.close_for(player_id)
+	camps.fields.leave(player_id)
 	groups.forget(player_id)
 	chat.forget(player_id)
 	var companions: CompanionManager = companion_manager()
@@ -338,6 +339,8 @@ func request_talk(player_id: int, npc: Npc) -> TalkResult:
 	var finished: Array[QuestData] = _process_quest_event(player_id,
 		QuestEvent.new(QuestEvent.NPC_TALKED, npc_id))
 	share_with_group(player_id, QuestEvent.new(QuestEvent.NPC_TALKED, npc_id))
+	if npc_id == GameData.camp_rules.depot_npc:
+		camps.fields.hand_out(player_id)
 
 	var result := TalkResult.new()
 	result.npc_id = npc_id
@@ -714,6 +717,13 @@ func request_build(player_id: int, building_id: String, placement: Transform3D) 
 		if not role.can_build:
 			return _fail(player_id, tr("Als %s kannst du hier noch nicht bauen – frag deine Leitung.") % role.display_name)
 		owner_text = Permissions.department_owner(department.id)
+	elif zone is CampField:
+		var camp_problem: String = CampFields.build_problem(state.camp, zone as CampField)
+		if not camp_problem.is_empty():
+			return _fail(player_id, camp_problem)
+		owner_text = Permissions.camp_owner(state.account_id)
+	elif zone != null and _count_public_buildings(owner_text) >= GameData.rules.max_public_buildings:
+		return _fail(player_id, tr("In den öffentlichen Bauzonen stehen schon %d Bauten von dir. Bau zuerst etwas ab, damit auch andere Platz haben.") % GameData.rules.max_public_buildings)
 	if not state.inventory.has_all(building.costs):
 		return _fail(player_id, "Dir fehlt Material.")
 	for cost: ItemAmount in building.costs:
@@ -725,12 +735,28 @@ func request_build(player_id: int, building_id: String, placement: Transform3D) 
 		_notify(player_id, tr("Baustelle eingerichtet: %s – bring Material für «%s».") % [building.display_name,
 			building.stages[0].display_name])
 		return RequestResult.success()
+	if zone is CampField:
+		camps.fields.on_built(player_id, instance, zone as CampField)
 	building_spawned.emit(instance, building)
 	_notify(player_id, tr("Gebaut: %s") % building.display_name)
 	count_stat(player_id, "built")
 	_spend_energy(player_id, "build")
-	_process_quest_event(player_id, QuestEvent.new(QuestEvent.BUILDING_BUILT, building.id))
+	var event := QuestEvent.new(QuestEvent.BUILDING_BUILT, building.id)
+	event.in_camp = zone is CampField
+	_process_quest_event(player_id, event)
 	return RequestResult.success()
+
+
+# Wie viele Bauten dieser Besitzer in den öffentlichen Bauzonen hat (Baumhäuser und Heime zählen nicht).
+func _count_public_buildings(owner_text: String) -> int:
+	var count: int = 0
+	for instance: Node in get_tree().get_first_node_in_group(BuildRules.CONTAINER_GROUP).get_children():
+		if String(instance.get_meta(&"owner", "")) != owner_text or instance is HomePlot or instance is HomePiece:
+			continue
+		for zone: BuildZone in get_tree().get_nodes_in_group(BuildZone.GROUP):
+			if zone.kind == BuildZone.Kind.PUBLIC and zone.contains_point((instance as Node3D).global_position):
+				count += 1
+	return count
 
 
 ## Ein Gebäude abbauen: nur mit Recht (Permissions), Material kommt zurück (dismantle_refund_ratio).
@@ -746,19 +772,23 @@ func request_dismantle(player_id: int, instance: Node3D) -> RequestResult:
 	if not _is_near(player_id, instance.global_position, GameData.rules.max_build_distance):
 		return _fail(player_id, "Das ist zu weit weg.")
 	var owner_text: String = String(instance.get_meta(&"owner", Permissions.OWNER_WORLD))
-	if not Permissions.can_modify(owner_text, String(instance.get_meta(&"access", "")), state.account_id):
+	if not Permissions.can_modify(owner_text, state.account_id):
 		return _fail(player_id, Permissions.explain_denial(owner_text))
 	if instance is BuildProject and _has_other_helpers(instance as BuildProject, state.account_id):
 		return _fail(player_id, tr("Hier haben andere mitgebaut – das reisst man nicht allein ab."))
 	var refund: Array[ItemAmount] = _refund_for(building, instance.get_meta(&"project", {}))
-	if not state.inventory.can_add_all(refund):
+	var is_camp_build: bool = CampFields.is_camp_owner(owner_text)
+	if not is_camp_build and not state.inventory.can_add_all(refund):
 		return _fail(player_id, "Dein Rucksack ist zu voll für das Material.")
 	var object_id: String = String(instance.get_meta(&"object_id"))
 	forget_building(object_id)
-	for entry: ItemAmount in refund:
-		state.inventory.add(entry.item.id, entry.amount)
 	building_removed.emit(object_id)
 	_notify(player_id, tr("Abgebaut: %s – Material zurück im Rucksack") % building.display_name)
+	if is_camp_build:
+		camps.fields.on_dismantled(player_id, object_id, refund)  # ein voller Rucksack hält das Lager nicht auf
+		return RequestResult.success()
+	for entry: ItemAmount in refund:
+		state.inventory.add(entry.item.id, entry.amount)
 	return RequestResult.success()
 
 

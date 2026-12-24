@@ -33,7 +33,7 @@ func refresh() -> void:
 	clear_content()
 	_shown = null
 	_pinned = null
-	add_content(make_label("Gebaut wird in einer Bauzone – Baumhäuser an einem Baumhaus-Baum, Heime in jedem Dorf im offenen Land.", 14))
+	add_content(make_label("Gebaut wird in einer Bauzone oder im Lager auf deinem Lagerfeld – Baumhäuser an einem Baumhaus-Baum, Heime in jedem Dorf im offenen Land.", 14))
 	var grid := GridContainer.new()
 	grid.columns = COLUMNS
 	grid.add_theme_constant_override("h_separation", 8)
@@ -74,6 +74,8 @@ func show_info(building: BuildingData) -> void:
 		_info.add_child(need)
 	if not building.anchor_hint.is_empty():
 		_info.add_child(make_label(building.anchor_hint, 14))
+	if not building.is_allowed_in(BuildZone.Kind.PUBLIC):
+		_info.add_child(make_label("Lagerbau: nur auf deinem Lagerfeld, solange das Lager läuft. Am Schluss baust du ihn ab und bekommst alles zurück.", 14))
 	if building is HomePlotData:
 		_info.add_child(make_label("Du hast schon ein Grundstück: Mit einem Klick ziehst du um, kostenlos und mit allem, was darauf steht."
 			if _moves_house(building) else "Geh in ein Dorf im offenen Land und such dir die Stelle selbst aus.", 14))

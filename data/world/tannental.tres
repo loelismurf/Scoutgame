@@ -161,13 +161,21 @@ falloff = 12
 
 [sub_resource type="Resource" id="Pad_3"]
 script = ExtResource("4_pad")
+name = "Lagerfelder"
+center = Vector2(23.5, 47)
+radius = 19
+height = 0
+falloff = 9
+
+[sub_resource type="Resource" id="Pad_4"]
+script = ExtResource("4_pad")
 name = "Falkenhuegel"
 center = Vector2(26, -11)
 radius = 6
 height = 7.5
 falloff = 8
 
-[sub_resource type="Resource" id="Pad_4"]
+[sub_resource type="Resource" id="Pad_5"]
 script = ExtResource("4_pad")
 name = "Dorfplatz"
 center = Vector2(0, 115)
@@ -177,7 +185,7 @@ falloff = 18
 paved_radius = 13.5
 paved_lift = 0.1
 
-[sub_resource type="Resource" id="Pad_5"]
+[sub_resource type="Resource" id="Pad_6"]
 script = ExtResource("4_pad")
 name = "Bahnhof"
 center = Vector2(0, 205)
@@ -185,7 +193,7 @@ radius = 16
 height = -6
 falloff = 16
 
-[sub_resource type="Resource" id="Pad_6"]
+[sub_resource type="Resource" id="Pad_7"]
 script = ExtResource("4_pad")
 name = "Hochsitz"
 center = Vector2(-203, -69)
@@ -193,7 +201,7 @@ radius = 4
 height = 0.5
 falloff = 10
 
-[sub_resource type="Resource" id="Pad_7"]
+[sub_resource type="Resource" id="Pad_8"]
 script = ExtResource("4_pad")
 name = "Fuchsbau"
 center = Vector2(-260, 40)
@@ -201,7 +209,7 @@ radius = 4
 height = 0
 falloff = 10
 
-[sub_resource type="Resource" id="Pad_8"]
+[sub_resource type="Resource" id="Pad_9"]
 script = ExtResource("4_pad")
 name = "Bachsteg West"
 center = Vector2(41, -75)
@@ -209,7 +217,7 @@ radius = 4
 height = 0.3
 falloff = 2
 
-[sub_resource type="Resource" id="Pad_9"]
+[sub_resource type="Resource" id="Pad_10"]
 script = ExtResource("4_pad")
 name = "Bachsteg Ost"
 center = Vector2(54.6, -75)
@@ -217,7 +225,7 @@ radius = 4
 height = 0.3
 falloff = 2
 
-[sub_resource type="Resource" id="Pad_10"]
+[sub_resource type="Resource" id="Pad_11"]
 script = ExtResource("4_pad")
 name = "Abteilungswiese"
 center = Vector2(-46, 46)
@@ -225,7 +233,7 @@ radius = 20
 height = 0
 falloff = 14
 
-[sub_resource type="Resource" id="Pad_11"]
+[sub_resource type="Resource" id="Pad_12"]
 script = ExtResource("4_pad")
 name = "Bauparzellen Waldrand"
 center = Vector2(-86, 46)
@@ -233,7 +241,7 @@ radius = 13
 height = 0
 falloff = 12
 
-[sub_resource type="Resource" id="Pad_12"]
+[sub_resource type="Resource" id="Pad_13"]
 script = ExtResource("4_pad")
 name = "Alp Sonnenegg"
 center = Vector2(-62, -330)
@@ -242,7 +250,7 @@ height = 36
 falloff = 24
 paved_radius = 11
 
-[sub_resource type="Resource" id="Pad_13"]
+[sub_resource type="Resource" id="Pad_14"]
 script = ExtResource("4_pad")
 name = "Bootsverleih"
 center = Vector2(147, 111)
@@ -250,7 +258,7 @@ radius = 6
 height = -2.4
 falloff = 6
 
-[sub_resource type="Resource" id="Pad_14"]
+[sub_resource type="Resource" id="Pad_15"]
 script = ExtResource("4_pad")
 name = "Volleyballfeld"
 center = Vector2(140, 135)
@@ -259,7 +267,7 @@ height = -2.4
 falloff = 8
 paved_radius = 9
 
-[sub_resource type="Resource" id="Pad_15"]
+[sub_resource type="Resource" id="Pad_16"]
 script = ExtResource("4_pad")
 name = "Badeplatz"
 center = Vector2(166, 137)
@@ -267,7 +275,7 @@ radius = 6
 height = -2.9
 falloff = 5
 
-[sub_resource type="Resource" id="Pad_16"]
+[sub_resource type="Resource" id="Pad_17"]
 script = ExtResource("4_pad")
 name = "Spielwiese"
 center = Vector2(112, 126)
@@ -275,7 +283,7 @@ radius = 15
 height = -2.4
 falloff = 10
 
-[sub_resource type="Resource" id="Pad_17"]
+[sub_resource type="Resource" id="Pad_18"]
 script = ExtResource("4_pad")
 name = "Saegerei"
 center = Vector2(60, 119)
@@ -283,7 +291,7 @@ radius = 7
 height = -2
 falloff = 8
 
-[sub_resource type="Resource" id="Pad_18"]
+[sub_resource type="Resource" id="Pad_19"]
 script = ExtResource("4_pad")
 name = "Haus Laden"
 center = Vector2(-23.5, 100)
@@ -291,7 +299,7 @@ radius = 7.2402
 height = -2
 falloff = 8
 
-[sub_resource type="Resource" id="Pad_19"]
+[sub_resource type="Resource" id="Pad_20"]
 script = ExtResource("4_pad")
 name = "Haus Baeckerei"
 center = Vector2(-23.6, 128)
@@ -299,7 +307,7 @@ radius = 7.3814
 height = -2
 falloff = 8
 
-[sub_resource type="Resource" id="Pad_20"]
+[sub_resource type="Resource" id="Pad_21"]
 script = ExtResource("4_pad")
 name = "Haus Gemeindehaus"
 center = Vector2(23.8, 98)
@@ -307,7 +315,7 @@ radius = 8.2801
 height = -2
 falloff = 8
 
-[sub_resource type="Resource" id="Pad_21"]
+[sub_resource type="Resource" id="Pad_22"]
 script = ExtResource("4_pad")
 name = "Haus HausOst"
 center = Vector2(26.4, 124)
@@ -315,7 +323,7 @@ radius = 8.6603
 height = -2
 falloff = 8
 
-[sub_resource type="Resource" id="Pad_22"]
+[sub_resource type="Resource" id="Pad_23"]
 script = ExtResource("4_pad")
 name = "Haus HausNordwest"
 center = Vector2(-25.3, 82)
@@ -323,7 +331,7 @@ radius = 8.1587
 height = -2
 falloff = 8
 
-[sub_resource type="Resource" id="Pad_23"]
+[sub_resource type="Resource" id="Pad_24"]
 script = ExtResource("4_pad")
 name = "Haus HausNordost"
 center = Vector2(21.5, 78)
@@ -331,7 +339,7 @@ radius = 7.3151
 height = -2
 falloff = 8
 
-[sub_resource type="Resource" id="Pad_24"]
+[sub_resource type="Resource" id="Pad_25"]
 script = ExtResource("4_pad")
 name = "Haus HausWest"
 center = Vector2(-48, 107.2)
@@ -339,7 +347,7 @@ radius = 6.1773
 height = -2
 falloff = 8
 
-[sub_resource type="Resource" id="Pad_25"]
+[sub_resource type="Resource" id="Pad_26"]
 script = ExtResource("4_pad")
 name = "Haus HausGasse"
 center = Vector2(46, 97.1)
@@ -347,7 +355,7 @@ radius = 6.245
 height = -2
 falloff = 8
 
-[sub_resource type="Resource" id="Pad_26"]
+[sub_resource type="Resource" id="Pad_27"]
 script = ExtResource("4_pad")
 name = "Haus HausSued"
 center = Vector2(35.1, 158)
@@ -355,7 +363,7 @@ radius = 7.883
 height = -2
 falloff = 8
 
-[sub_resource type="Resource" id="Pad_27"]
+[sub_resource type="Resource" id="Pad_28"]
 script = ExtResource("4_pad")
 name = "Haus HotelGubler"
 center = Vector2(16.2, 172)
@@ -363,7 +371,7 @@ radius = 8.6843
 height = -3.5
 falloff = 8
 
-[sub_resource type="Resource" id="Pad_28"]
+[sub_resource type="Resource" id="Pad_29"]
 script = ExtResource("4_pad")
 name = "Haus Altersheim"
 center = Vector2(-17, 158)
@@ -371,7 +379,7 @@ radius = 10.4119
 height = -3
 falloff = 8
 
-[sub_resource type="Resource" id="Pad_29"]
+[sub_resource type="Resource" id="Pad_30"]
 script = ExtResource("4_pad")
 name = "Haus Bahnhof"
 center = Vector2(-2, 198.6)
@@ -409,82 +417,97 @@ swatch = &"weg"
 
 [sub_resource type="Resource" id="Path_4"]
 script = ExtResource("5_path")
+name = "Weg Lagerfelder"
+points = PackedVector2Array(1, 47, 5.5, 47)
+width = 2
+swatch = &"weg"
+
+[sub_resource type="Resource" id="Path_5"]
+script = ExtResource("5_path")
+name = "Weg bei den Lagerfeldern"
+points = PackedVector2Array(5, 47, 33, 47)
+width = 2
+swatch = &"weg"
+flattens_ground = false
+
+[sub_resource type="Resource" id="Path_6"]
+script = ExtResource("5_path")
 name = "Waldweg"
 points = PackedVector2Array(-6, -14, -40, -20, -90, -40, -150, -55, -196, -60, -236, -12, -256, 34)
 width = 2.5
 swatch = &"weg"
 
-[sub_resource type="Resource" id="Path_5"]
+[sub_resource type="Resource" id="Path_7"]
 script = ExtResource("5_path")
 name = "Wanderweg Nord"
 points = PackedVector2Array(12, -22, 18, -60, 8, -120, -30, -180, -70, -250, -120, -300)
 width = 2
 swatch = &"weg"
 
-[sub_resource type="Resource" id="Path_6"]
+[sub_resource type="Resource" id="Path_8"]
 script = ExtResource("5_path")
 name = "Gasse West"
 points = PackedVector2Array(0, 112, -44, 114)
 width = 3
 swatch = &"kies"
 
-[sub_resource type="Resource" id="Path_7"]
+[sub_resource type="Resource" id="Path_9"]
 script = ExtResource("5_path")
 name = "Gasse Ost"
 points = PackedVector2Array(0, 108, 46, 106)
 width = 3
 swatch = &"kies"
 
-[sub_resource type="Resource" id="Path_8"]
+[sub_resource type="Resource" id="Path_10"]
 script = ExtResource("5_path")
 name = "Gasse Sued"
 points = PackedVector2Array(0, 132, 30, 150)
 width = 2.5
 swatch = &"kies"
 
-[sub_resource type="Resource" id="Path_9"]
+[sub_resource type="Resource" id="Path_11"]
 script = ExtResource("5_path")
 name = "Weg Birkensee"
 points = PackedVector2Array(46, 106, 100, 102, 140, 98, 151, 98)
 width = 2
 swatch = &"weg"
 
-[sub_resource type="Resource" id="Path_10"]
+[sub_resource type="Resource" id="Path_12"]
 script = ExtResource("5_path")
 name = "Weg Badeplatz"
 points = PackedVector2Array(140, 98, 138, 108, 142, 120, 155, 130, 162, 139)
 width = 2
 swatch = &"weg"
 
-[sub_resource type="Resource" id="Path_11"]
+[sub_resource type="Resource" id="Path_13"]
 script = ExtResource("5_path")
 name = "Weg Spielwiese"
 points = PackedVector2Array(142, 120, 128, 124)
 width = 1.8
 swatch = &"weg"
 
-[sub_resource type="Resource" id="Path_12"]
+[sub_resource type="Resource" id="Path_14"]
 script = ExtResource("5_path")
 name = "Weg Saegerei"
 points = PackedVector2Array(46, 106, 54, 109, 60, 113)
 width = 3
 swatch = &"kies"
 
-[sub_resource type="Resource" id="Path_13"]
+[sub_resource type="Resource" id="Path_15"]
 script = ExtResource("5_path")
 name = "Bahndamm"
 points = PackedVector2Array(-2560, 212, 2560, 212)
 width = 5
 swatch = &"kies"
 
-[sub_resource type="Resource" id="Path_14"]
+[sub_resource type="Resource" id="Path_16"]
 script = ExtResource("5_path")
 name = "Abstellgleis"
 points = PackedVector2Array(40, 216, 30, 216.5, -31, 216.5)
 width = 4
 swatch = &"kies"
 
-[sub_resource type="Resource" id="Path_15"]
+[sub_resource type="Resource" id="Path_17"]
 script = ExtResource("5_path")
 name = "Schiene Nord West"
 points = PackedVector2Array(-512, 211.25, -2560, 211.25)
@@ -493,7 +516,7 @@ swatch = &"eisen"
 lift = 0.2
 flattens_ground = false
 
-[sub_resource type="Resource" id="Path_16"]
+[sub_resource type="Resource" id="Path_18"]
 script = ExtResource("5_path")
 name = "Schiene Sued West"
 points = PackedVector2Array(-512, 212.75, -2560, 212.75)
@@ -502,7 +525,7 @@ swatch = &"eisen"
 lift = 0.2
 flattens_ground = false
 
-[sub_resource type="Resource" id="Path_17"]
+[sub_resource type="Resource" id="Path_19"]
 script = ExtResource("5_path")
 name = "Schiene Nord Ost"
 points = PackedVector2Array(512, 211.25, 2560, 211.25)
@@ -511,7 +534,7 @@ swatch = &"eisen"
 lift = 0.2
 flattens_ground = false
 
-[sub_resource type="Resource" id="Path_18"]
+[sub_resource type="Resource" id="Path_20"]
 script = ExtResource("5_path")
 name = "Schiene Sued Ost"
 points = PackedVector2Array(512, 212.75, 2560, 212.75)
@@ -520,7 +543,7 @@ swatch = &"eisen"
 lift = 0.2
 flattens_ground = false
 
-[sub_resource type="Resource" id="Path_19"]
+[sub_resource type="Resource" id="Path_21"]
 script = ExtResource("5_path")
 name = "Tannbach"
 points = PackedVector2Array(60, -500, 70, -300, 56, -160, 47, -60, 46, 0, 50, 40, 100, 72, 150, 86, 185, 92)
@@ -529,91 +552,91 @@ swatch = &"wasser"
 is_water = true
 depth = 1.2
 
-[sub_resource type="Resource" id="Path_20"]
+[sub_resource type="Resource" id="Path_22"]
 script = ExtResource("5_path")
 name = "Strasse West"
 points = PackedVector2Array(-256, 34, -310, 62, -380, 44, -450, 60, -512, 52)
 width = 3
 swatch = &"kies"
 
-[sub_resource type="Resource" id="Path_21"]
+[sub_resource type="Resource" id="Path_23"]
 script = ExtResource("5_path")
 name = "Strasse Ost"
 points = PackedVector2Array(322, -117, 380, -98, 450, -104, 512, -92)
 width = 3
 swatch = &"kies"
 
-[sub_resource type="Resource" id="Path_22"]
+[sub_resource type="Resource" id="Path_24"]
 script = ExtResource("5_path")
 name = "Strasse Sued"
 points = PackedVector2Array(76, 104, 84, 150, 80, 212, 74, 290, 52, 380, 66, 450, 62, 512)
 width = 3
 swatch = &"kies"
 
-[sub_resource type="Resource" id="Path_23"]
+[sub_resource type="Resource" id="Path_25"]
 script = ExtResource("5_path")
 name = "Strasse Nord"
 points = PackedVector2Array(-100, -280, -114, -330, -104, -390, -62, -450, -22, -512)
 width = 3
 swatch = &"kies"
 
-[sub_resource type="Resource" id="Path_24"]
+[sub_resource type="Resource" id="Path_26"]
 script = ExtResource("5_path")
 name = "Weg Bachsteg"
 points = PackedVector2Array(14.4, -75, 42.8, -75)
 width = 2
 swatch = &"weg"
 
-[sub_resource type="Resource" id="Path_25"]
+[sub_resource type="Resource" id="Path_27"]
 script = ExtResource("5_path")
 name = "Weg Hirschlichtung"
 points = PackedVector2Array(52.8, -75, 90, -72, 150, -58, 230, -78, 290, -104, 322, -117)
 width = 2
 swatch = &"weg"
 
-[sub_resource type="Resource" id="Path_26"]
+[sub_resource type="Resource" id="Path_28"]
 script = ExtResource("5_path")
 name = "Weg Alp"
 points = PackedVector2Array(-70, -250, -60, -275, -64, -300, -62, -309)
 width = 2
 swatch = &"weg"
 
-[sub_resource type="Resource" id="Path_27"]
+[sub_resource type="Resource" id="Path_29"]
 script = ExtResource("5_path")
 name = "Weg Schlucht"
 points = PackedVector2Array(-60, -275, -20, -292, 20, -312, 53, -321)
 width = 1.8
 swatch = &"weg"
 
-[sub_resource type="Resource" id="Path_28"]
+[sub_resource type="Resource" id="Path_30"]
 script = ExtResource("5_path")
 name = "Alter Weg"
 points = PackedVector2Array(86, -322, 110, -316, 140, -304)
 width = 1.4
 swatch = &"weg"
 
-[sub_resource type="Resource" id="Path_29"]
+[sub_resource type="Resource" id="Path_31"]
 script = ExtResource("5_path")
 name = "Weg Abteilungswiese"
 points = PackedVector2Array(0, 44, -14, 45, -28, 46)
 width = 2.5
 swatch = &"weg"
 
-[sub_resource type="Resource" id="Path_30"]
+[sub_resource type="Resource" id="Path_32"]
 script = ExtResource("5_path")
 name = "Weg Bauparzellen"
 points = PackedVector2Array(-66, 46, -74, 46)
 width = 2.5
 swatch = &"weg"
 
-[sub_resource type="Resource" id="Path_31"]
+[sub_resource type="Resource" id="Path_33"]
 script = ExtResource("5_path")
 name = "Zugang Altersheim"
 points = PackedVector2Array(0, 158, -9, 158)
 width = 2.5
 swatch = &"kies"
 
-[sub_resource type="Resource" id="Path_32"]
+[sub_resource type="Resource" id="Path_34"]
 script = ExtResource("5_path")
 name = "Zugang Hotel"
 points = PackedVector2Array(0, 172, 11.5, 172)
@@ -1025,8 +1048,8 @@ relief_noise = SubResource("Noise_relief")
 relief_amplitude = 0.25
 ramps = Array[ExtResource("2_ramp")]([SubResource("Ramp_0"), SubResource("Ramp_1")])
 hills = Array[ExtResource("3_hill")]([SubResource("Hill_0"), SubResource("Hill_1"), SubResource("Hill_2"), SubResource("Hill_3"), SubResource("Hill_4"), SubResource("Hill_5"), SubResource("Hill_6"), SubResource("Hill_7"), SubResource("Hill_8")])
-pads = Array[ExtResource("4_pad")]([SubResource("Pad_0"), SubResource("Pad_1"), SubResource("Pad_2"), SubResource("Pad_3"), SubResource("Pad_4"), SubResource("Pad_5"), SubResource("Pad_6"), SubResource("Pad_7"), SubResource("Pad_8"), SubResource("Pad_9"), SubResource("Pad_10"), SubResource("Pad_11"), SubResource("Pad_12"), SubResource("Pad_13"), SubResource("Pad_14"), SubResource("Pad_15"), SubResource("Pad_16"), SubResource("Pad_17"), SubResource("Pad_18"), SubResource("Pad_19"), SubResource("Pad_20"), SubResource("Pad_21"), SubResource("Pad_22"), SubResource("Pad_23"), SubResource("Pad_24"), SubResource("Pad_25"), SubResource("Pad_26"), SubResource("Pad_27"), SubResource("Pad_28"), SubResource("Pad_29")])
-paths = Array[ExtResource("5_path")]([SubResource("Path_0"), SubResource("Path_1"), SubResource("Path_2"), SubResource("Path_3"), SubResource("Path_4"), SubResource("Path_5"), SubResource("Path_6"), SubResource("Path_7"), SubResource("Path_8"), SubResource("Path_9"), SubResource("Path_10"), SubResource("Path_11"), SubResource("Path_12"), SubResource("Path_13"), SubResource("Path_14"), SubResource("Path_15"), SubResource("Path_16"), SubResource("Path_17"), SubResource("Path_18"), SubResource("Path_19"), SubResource("Path_20"), SubResource("Path_21"), SubResource("Path_22"), SubResource("Path_23"), SubResource("Path_24"), SubResource("Path_25"), SubResource("Path_26"), SubResource("Path_27"), SubResource("Path_28"), SubResource("Path_29"), SubResource("Path_30"), SubResource("Path_31"), SubResource("Path_32")])
+pads = Array[ExtResource("4_pad")]([SubResource("Pad_0"), SubResource("Pad_1"), SubResource("Pad_2"), SubResource("Pad_3"), SubResource("Pad_4"), SubResource("Pad_5"), SubResource("Pad_6"), SubResource("Pad_7"), SubResource("Pad_8"), SubResource("Pad_9"), SubResource("Pad_10"), SubResource("Pad_11"), SubResource("Pad_12"), SubResource("Pad_13"), SubResource("Pad_14"), SubResource("Pad_15"), SubResource("Pad_16"), SubResource("Pad_17"), SubResource("Pad_18"), SubResource("Pad_19"), SubResource("Pad_20"), SubResource("Pad_21"), SubResource("Pad_22"), SubResource("Pad_23"), SubResource("Pad_24"), SubResource("Pad_25"), SubResource("Pad_26"), SubResource("Pad_27"), SubResource("Pad_28"), SubResource("Pad_29"), SubResource("Pad_30")])
+paths = Array[ExtResource("5_path")]([SubResource("Path_0"), SubResource("Path_1"), SubResource("Path_2"), SubResource("Path_3"), SubResource("Path_4"), SubResource("Path_5"), SubResource("Path_6"), SubResource("Path_7"), SubResource("Path_8"), SubResource("Path_9"), SubResource("Path_10"), SubResource("Path_11"), SubResource("Path_12"), SubResource("Path_13"), SubResource("Path_14"), SubResource("Path_15"), SubResource("Path_16"), SubResource("Path_17"), SubResource("Path_18"), SubResource("Path_19"), SubResource("Path_20"), SubResource("Path_21"), SubResource("Path_22"), SubResource("Path_23"), SubResource("Path_24"), SubResource("Path_25"), SubResource("Path_26"), SubResource("Path_27"), SubResource("Path_28"), SubResource("Path_29"), SubResource("Path_30"), SubResource("Path_31"), SubResource("Path_32"), SubResource("Path_33"), SubResource("Path_34")])
 gorges = Array[ExtResource("9_gorge")]([SubResource("Gorge_0")])
 meadows = Array[ExtResource("10_meadow")]([SubResource("Meadow_0"), SubResource("Meadow_1")])
 terrain_material = ExtResource("7_terrain")

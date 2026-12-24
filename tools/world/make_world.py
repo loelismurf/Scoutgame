@@ -118,6 +118,7 @@ pads = [  # name, x, z, radius, height, falloff
     ('Wegkreuz', 0, 6, 9, 0, 10),
     ('Pfadiheim', 0, -20, 13, 0, 10),
     ('Lagerwiese', 16, 12, 14, 0, 12),
+    ('Lagerfelder', 23.5, 47, 19, 0, 9),
     ('Falkenhuegel', 26, -11, 6, 7.5, 8),
     ('Dorfplatz', 0, 115, 22, VILLAGE_Y, 18),
     ('Bahnhof', 0, 205, 16, STATION_Y, 16),
@@ -152,6 +153,8 @@ path('Dorfstrasse', [(0, 6), (0, 40), (2, 80), (0, 110), (0, 150), (0, 196)], 4.
 path('Weg Pfadiheim', [(0, 6), (0, -12)], 3.0)
 path('Weg Falkenhuegel', [(2, -4), (12, -8), (21, -10)], 2.5)
 path('Weg Lagerwiese', [(4, 8), (11, 10)], 2.5)
+path('Weg Lagerfelder', [(1, 47), (5.5, 47)], 2.0)
+path('Weg bei den Lagerfeldern', [(5, 47), (33, 47)], 2.0, flattens=False)
 path('Waldweg', [(-6, -14), (-40, -20), (-90, -40), (-150, -55), (-196, -60), (-236, -12), (-256, 34)], 2.5)
 path('Wanderweg Nord', [(12, -22), (18, -60), (8, -120), (-30, -180), (-70, -250), (-120, -300)], 2.0)
 path('Gasse West', [(0, 112), (-44, 114)], 3.0, 'kies')

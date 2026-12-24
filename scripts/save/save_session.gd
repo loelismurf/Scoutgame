@@ -315,8 +315,16 @@ func _on_moderation_changed() -> void:
 func _on_building_spawned(instance: Node3D, _building: BuildingData) -> void:
 	if _restoring or _store == null:
 		return
-	_pending_buildings.append(Server.describe_building(instance))
+	var data: Dictionary = Server.describe_building(instance)
+	if not _belongs_to_world(data):
+		return
+	_pending_buildings.append(data)
 	_queue_flush()
+
+
+# Lagerbauten stehen im Spielstand der Person (CampState.builds), nicht in dem der Welt.
+func _belongs_to_world(building: Dictionary) -> bool:
+	return not CampFields.is_camp_owner(String(building["owner"]))
 
 
 func _on_building_removed(object_id: String) -> void:
@@ -414,7 +422,7 @@ func save_game() -> bool:
 		"last_transaction_id": _last_transaction_id,
 		"local_player_id": _local_account_id,
 		"saved_at": now,
-		"buildings": Server.get_buildings_data(),
+		"buildings": Server.get_buildings_data().filter(_belongs_to_world),
 		"gather_points": _collect_gather_points(),
 	}
 	if Server.harvest_field() != null:

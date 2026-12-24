@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="BuildingData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/building_data.gd" id="1_building_data"]
+[ext_resource type="Script" path="res://scripts/data_types/item_amount.gd" id="2_item_amount"]
+[ext_resource type="Resource" path="res://data/items/holz.tres" id="i_holz"]
+[ext_resource type="Resource" path="res://data/items/seil.tres" id="i_seil"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/camp/camp_gate.tscn" id="scene"]
+[ext_resource type="Texture2D" path="res://assets/icons/buildings/lagertor.png" id="icon"]
+
+[sub_resource type="Resource" id="Cost_0"]
+script = ExtResource("2_item_amount")
+item = ExtResource("i_holz")
+amount = 8
+
+[sub_resource type="Resource" id="Cost_1"]
+script = ExtResource("2_item_amount")
+item = ExtResource("i_seil")
+amount = 2
+
+[resource]
+script = ExtResource("1_building_data")
+id = "lagertor"
+display_name = "Lagertor"
+description = "Rundholz und Seilbünde, ganz ohne Nägel. So sieht man von weitem: Hier ist ein Lager."
+icon = ExtResource("icon")
+costs = Array[ExtResource("2_item_amount")]([SubResource("Cost_0"), SubResource("Cost_1")])
+scene = ExtResource("scene")
+footprint = Vector3(4.4, 3.6, 0.6)
+allowed_in = 2

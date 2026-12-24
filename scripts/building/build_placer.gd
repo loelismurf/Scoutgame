@@ -122,7 +122,13 @@ func _update_placement() -> void:
 	var flat_enough: bool = (hit["normal"] as Vector3).y >= MIN_FLOOR_NORMAL_Y
 	var near_enough: bool = global_position.distance_to(point) <= GameData.rules.max_build_distance
 	var rules_ok: bool = BuildRules.check_placement(self, _building, _placement).is_empty()
-	_set_valid(flat_enough and near_enough and rules_ok)
+	_set_valid(flat_enough and near_enough and rules_ok and _field_ok())
+
+
+# Auf einem Lagerfeld baut man nur im eigenen, laufenden Lager.
+func _field_ok() -> bool:
+	var field := BuildRules.zone_for(get_tree(), _building, _placement) as CampField
+	return field == null or CampFields.build_problem(Client.get_state().camp, field).is_empty()
 
 
 # Gebäude mit festem Bauplatz: am nächsten passenden Platz in Reichweite einrasten.

@@ -1,0 +1,91 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="palette_mesh"]
+[ext_resource type="Script" path="res://scripts/camp/camp_field.gd" id="1_field"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_corner"]
+size = Vector3(0.1, 0.6, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rope"]
+size = Vector3(12, 0.03, 0.03)
+
+[sub_resource type="BoxMesh" id="BoxMesh_post"]
+size = Vector3(0.1, 1.3, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_sign"]
+size = Vector3(1.1, 0.55, 0.06)
+
+[node name="CampField" type="Node3D" groups=["snap_to_ground"]]
+editor_description = "Lagerfeld 12 × 12 m, Eingang mit Schild bei +Z. Der Server teilt es einem laufenden Lager zu."
+script = ExtResource("1_field")
+size = Vector3(12, 9, 12)
+kind = 2
+metadata/keep_clear_radius = 9.0
+
+[node name="Corner1" type="MeshInstance3D" parent="."]
+position = Vector3(-6, 0.3, -6)
+mesh = SubResource("BoxMesh_corner")
+script = ExtResource("palette_mesh")
+swatch = &"holz_mittel"
+
+[node name="Corner2" type="MeshInstance3D" parent="."]
+position = Vector3(6, 0.3, -6)
+mesh = SubResource("BoxMesh_corner")
+script = ExtResource("palette_mesh")
+swatch = &"holz_mittel"
+
+[node name="Corner3" type="MeshInstance3D" parent="."]
+position = Vector3(-6, 0.3, 6)
+mesh = SubResource("BoxMesh_corner")
+script = ExtResource("palette_mesh")
+swatch = &"holz_mittel"
+
+[node name="Corner4" type="MeshInstance3D" parent="."]
+position = Vector3(6, 0.3, 6)
+mesh = SubResource("BoxMesh_corner")
+script = ExtResource("palette_mesh")
+swatch = &"holz_mittel"
+
+[node name="Rope1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.5, -6)
+mesh = SubResource("BoxMesh_rope")
+script = ExtResource("palette_mesh")
+swatch = &"seil"
+
+[node name="Rope2" type="MeshInstance3D" parent="."]
+rotation_degrees = Vector3(0, 90, 0)
+position = Vector3(-6, 0.5, 0)
+mesh = SubResource("BoxMesh_rope")
+script = ExtResource("palette_mesh")
+swatch = &"seil"
+
+[node name="Rope3" type="MeshInstance3D" parent="."]
+rotation_degrees = Vector3(0, 90, 0)
+position = Vector3(6, 0.5, 0)
+mesh = SubResource("BoxMesh_rope")
+script = ExtResource("palette_mesh")
+swatch = &"seil"
+
+[node name="Sign" type="Node3D" parent="."]
+position = Vector3(-4.6, 0, 6.2)
+
+[node name="Post" type="MeshInstance3D" parent="Sign"]
+position = Vector3(0, 0.65, 0)
+mesh = SubResource("BoxMesh_post")
+script = ExtResource("palette_mesh")
+swatch = &"holz_dunkel"
+
+[node name="Board" type="MeshInstance3D" parent="Sign"]
+position = Vector3(0, 1.15, 0.06)
+mesh = SubResource("BoxMesh_sign")
+script = ExtResource("palette_mesh")
+swatch = &"holz_hell"
+
+[node name="Label" type="Label3D" parent="Sign"]
+position = Vector3(0, 1.15, 0.1)
+pixel_size = 0.0025
+double_sided = false
+modulate = Color(0.2, 0.12, 0.06, 1)
+outline_size = 0
+text = "Lagerfeld"
+font_size = 40

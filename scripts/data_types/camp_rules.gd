@@ -18,6 +18,10 @@ extends Resource
 @export var completion_skills: Array[String] = ["team", "organisation"]
 ## Quest für den Abbau am Schluss.
 @export var teardown_quest: String = "camp_abbau"
+## So viele Lagerbauten haben auf einem Lagerfeld Platz.
+@export var max_builds: int = 14
+## Bei wem das Lagermaterial wartet, das nach dem Abbau nicht in den Rucksack passt.
+@export var depot_npc: String = "npc_luca"
 ## Wer von der NPC-Abteilung Falkennest im Lager dabei ist (für die Lagerchronik).
 @export var npc_participants: Array[String] = ["Luca", "Ayla", "Eule"]
 

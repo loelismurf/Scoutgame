@@ -289,8 +289,7 @@ func may_modify(building: Node3D) -> bool:
 	if building is HomePiece:
 		return HomeService.may_build((building as HomePiece).plot, get_state().account_id)
 	return building != null and Permissions.can_modify(
-		String(building.get_meta(&"owner", Permissions.OWNER_WORLD)),
-		String(building.get_meta(&"access", Permissions.ACCESS_OWNER)), get_state().account_id)
+		String(building.get_meta(&"owner", Permissions.OWNER_WORLD)), get_state().account_id)
 
 
 # --------------------------------------------------------------------------------------------

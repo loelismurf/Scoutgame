@@ -26,3 +26,5 @@ extends Resource
 ## Anteil der Baukosten, den man beim Abbauen zurückbekommt (Konzept 3: 1.0 = alles –
 ## Experimentieren wird nicht bestraft).
 @export_range(0.0, 1.0, 0.05) var dismantle_refund_ratio: float = 0.0
+## So viele Bauten darf eine Person in den öffentlichen Bauzonen zusammen stehen haben (Platz für alle).
+@export_range(0, 100) var max_public_buildings: int = 0

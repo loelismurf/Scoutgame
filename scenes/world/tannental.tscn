@@ -33,6 +33,7 @@
 [ext_resource type="Resource" path="res://data/npcs/npc_luca.tres" id="45_luca"]
 [ext_resource type="Resource" path="res://data/npcs/npc_ayla.tres" id="46_ayla"]
 [ext_resource type="PackedScene" path="res://scenes/guilds/guild_plot.tscn" id="47_guild_plot"]
+[ext_resource type="PackedScene" path="res://scenes/camp/camp_field.tscn" id="47_camp_field"]
 [ext_resource type="PackedScene" path="res://scenes/guilds/department_storage.tscn" id="48_storage"]
 [ext_resource type="PackedScene" path="res://scenes/guilds/guild_board.tscn" id="49_guild_board"]
 [ext_resource type="Script" path="res://scripts/guilds/neckerchief_painter.gd" id="50_painter"]
@@ -628,6 +629,24 @@ rotation_degrees = Vector3(0, 329, 0)
 
 [node name="CampSite" parent="." instance=ExtResource("44_camp_site") groups=["snap_to_ground"]]
 position = Vector3(16, 0, 12)
+
+[node name="CampField1" parent="." instance=ExtResource("47_camp_field")]
+position = Vector3(15.5, 0, 39.8)
+number = 1
+
+[node name="CampField2" parent="." instance=ExtResource("47_camp_field")]
+position = Vector3(29.5, 0, 39.8)
+number = 2
+
+[node name="CampField3" parent="." instance=ExtResource("47_camp_field")]
+position = Vector3(15.5, 0, 54.2)
+rotation_degrees = Vector3(0, 180, 0)
+number = 3
+
+[node name="CampField4" parent="." instance=ExtResource("47_camp_field")]
+position = Vector3(29.5, 0, 54.2)
+rotation_degrees = Vector3(0, 180, 0)
+number = 4
 
 [node name="Buildings" type="Node3D" parent="." groups=["building_container"]]
 

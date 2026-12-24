@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="BuildingData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/building_data.gd" id="1_building_data"]
+[ext_resource type="Script" path="res://scripts/data_types/item_amount.gd" id="2_item_amount"]
+[ext_resource type="Resource" path="res://data/items/bretter.tres" id="i_bretter"]
+[ext_resource type="Resource" path="res://data/items/naegel.tres" id="i_naegel"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/camp/picnic_table.tscn" id="scene"]
+[ext_resource type="Texture2D" path="res://assets/icons/buildings/lagertisch.png" id="icon"]
+
+[sub_resource type="Resource" id="Cost_0"]
+script = ExtResource("2_item_amount")
+item = ExtResource("i_bretter")
+amount = 4
+
+[sub_resource type="Resource" id="Cost_1"]
+script = ExtResource("2_item_amount")
+item = ExtResource("i_naegel")
+amount = 4
+
+[resource]
+script = ExtResource("1_building_data")
+id = "lagertisch"
+display_name = "Lagertisch"
+description = "Ein Tisch mit Bänken: für den Zmorge, zum Basteln und für das Lagerbuch."
+icon = ExtResource("icon")
+costs = Array[ExtResource("2_item_amount")]([SubResource("Cost_0"), SubResource("Cost_1")])
+scene = ExtResource("scene")
+footprint = Vector3(2, 0.8, 1.8)
+allowed_in = 2

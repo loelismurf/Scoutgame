@@ -26,3 +26,4 @@ icon = ExtResource("icon")
 costs = Array[ExtResource("2_item_amount")]([SubResource("Resource_1"), SubResource("Resource_2")])
 scene = ExtResource("5_sitzbank")
 footprint = Vector3(1.8, 1, 0.7)
+allowed_in = 3

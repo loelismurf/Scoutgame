@@ -60,7 +60,7 @@ func test_0_template_matches_ecamp_format() -> void:
 	var template: CampTemplate = GameData.get_camp_template(TEMPLATE)
 	assert_not_null(template, "Vorlage aus data/camps/templates/ geladen")
 	assert_eq(template.days, 2)
-	assert_eq(template.activities.size(), 5)
+	assert_eq(template.activities.size(), 6)
 	for activity: Dictionary in template.activities:
 		assert_not_null(GameData.get_camp_activity_type(activity["activity_type"]), "Typ für %s" % activity["id"])
 		var mission: QuestData = GameData.get_quest(template.mission_id(activity["id"]))

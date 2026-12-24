@@ -28,6 +28,9 @@ func refresh() -> void:
 
 func _describe(objective: QuestObjective, state: PlayerState, quest_id: String) -> String:
 	var required: int = objective.get_required_amount()
+	var status: String = objective.get_status(state)
+	if not status.is_empty():
+		return "%s (%s)" % [objective.description, status]
 	if required <= 1:
 		return objective.description
 	return tr("%s (%d/%d)") % [objective.description, state.quest_log.get_progress(quest_id), required]

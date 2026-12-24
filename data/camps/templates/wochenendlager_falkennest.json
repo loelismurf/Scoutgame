@@ -45,6 +45,12 @@
       "category": "LP"
     },
     {
+      "id": "zeltbau",
+      "title": "Zeltbau: Dein Nachtlager",
+      "category": "LP",
+      "activityType": "zeltbau"
+    },
+    {
       "id": "knotenkurs",
       "title": "Knotenkurs mit Luca",
       "category": "LS"
@@ -108,6 +114,18 @@
       "article": "Bretter",
       "quantity": 2,
       "gameItemId": "bretter"
+    },
+    {
+      "activity": "zeltbau",
+      "article": "Zeltblachen",
+      "quantity": 2,
+      "gameItemId": "blache"
+    },
+    {
+      "activity": "zeltbau",
+      "article": "Zeltpflöcke",
+      "quantity": 4,
+      "gameItemId": "zeltpflock"
     },
     {
       "activity": "knotenkurs",

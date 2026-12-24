@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="BuildingData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/building_data.gd" id="1_building_data"]
+[ext_resource type="Script" path="res://scripts/data_types/item_amount.gd" id="2_item_amount"]
+[ext_resource type="Resource" path="res://data/items/blache.tres" id="i_blache"]
+[ext_resource type="Resource" path="res://data/items/zeltpflock.tres" id="i_zeltpflock"]
+[ext_resource type="Resource" path="res://data/items/seil.tres" id="i_seil"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/camp/tent_group.tscn" id="scene"]
+[ext_resource type="Texture2D" path="res://assets/icons/buildings/gruppenzelt.png" id="icon"]
+
+[sub_resource type="Resource" id="Cost_0"]
+script = ExtResource("2_item_amount")
+item = ExtResource("i_blache")
+amount = 4
+
+[sub_resource type="Resource" id="Cost_1"]
+script = ExtResource("2_item_amount")
+item = ExtResource("i_zeltpflock")
+amount = 8
+
+[sub_resource type="Resource" id="Cost_2"]
+script = ExtResource("2_item_amount")
+item = ExtResource("i_seil")
+amount = 1
+
+[resource]
+script = ExtResource("1_building_data")
+id = "gruppenzelt"
+display_name = "Gruppenzelt"
+description = "Hier hat das ganze Fähnli Platz, auch bei Regen."
+icon = ExtResource("icon")
+costs = Array[ExtResource("2_item_amount")]([SubResource("Cost_0"), SubResource("Cost_1"), SubResource("Cost_2")])
+scene = ExtResource("scene")
+footprint = Vector3(7, 3, 7)
+allowed_in = 2

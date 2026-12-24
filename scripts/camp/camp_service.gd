@@ -10,11 +10,15 @@
 class_name CampService
 extends RefCounted
 
+## Lagerfelder und Lagerbauten
+var fields: CampFields
+
 var _server: Node
 
 
 func _init(server: Node) -> void:
 	_server = server
+	fields = CampFields.new(server)
 
 
 func _state(player_id: int) -> PlayerState:
@@ -173,6 +177,7 @@ func request_start(player_id: int) -> RequestResult:
 	_server.player_message.emit(player_id, template.title,
 		tr("Motto: «%s». Das Lager findet auf der %s statt. Erster Programmpunkt: %s.") % [
 			template.motto, template.location, _block_title(template, state.camp.current_block())])
+	fields.settle(player_id)
 	_start_duties(player_id)
 	_start_current_block(player_id)
 	return RequestResult.success()
@@ -209,12 +214,15 @@ func on_quest_completed(player_id: int, quest: QuestData) -> void:
 		state.camp.advance_block()
 		if state.camp.current_block().is_empty():
 			state.camp.set_phase(CampState.TEARDOWN)
-			_accept(player_id, GameData.camp_rules.teardown_quest)
+			_start_teardown(player_id)
 			_server._notify(player_id, "Letzter Programmpunkt geschafft – jetzt wird abgebaut.")
 		else:
 			_start_current_block(player_id)
 	elif state.camp.phase == CampState.TEARDOWN and quest.id == GameData.camp_rules.teardown_quest:
-		_finish(player_id, template)
+		if state.camp.builds.is_empty():
+			_finish(player_id, template)
+		else:
+			_start_teardown(player_id)  # es steht noch etwas: Ein Lager endet erst auf einem leeren Feld
 
 
 ## Nach dem Laden: Läuft ein Lager, muss seine Mission im Tagebuch stehen (Schritt 7).
@@ -223,6 +231,8 @@ func resume(player_id: int) -> void:
 	if state == null:
 		return
 	var template: CampTemplate = state.camp.template()
+	state.camp.set_field(0)  # die Nummer im Spielstand kann inzwischen jemand anderem gehören
+	fields.settle(player_id)
 	if state.camp.phase == CampState.RUNNING and template != null:
 		_start_current_block(player_id)
 		# Eigene Ämtli wieder eintragen, falls sie fehlen (schon erledigte bleiben erledigt).
@@ -231,7 +241,13 @@ func resume(player_id: int) -> void:
 			if duty != null and not duty_id in state.camp.duties_done:
 				_accept(player_id, duty.quest_id)
 	elif state.camp.phase == CampState.TEARDOWN:
-		_accept(player_id, GameData.camp_rules.teardown_quest)
+		_start_teardown(player_id)
+
+
+# Abbau: Die Aufgabe weiss gleich, wie viele Lagerbauten noch stehen.
+func _start_teardown(player_id: int) -> void:
+	_accept(player_id, GameData.camp_rules.teardown_quest)
+	fields.report(player_id)
 
 
 func _start_current_block(player_id: int) -> void:
@@ -285,6 +301,7 @@ func _finish(player_id: int, template: CampTemplate) -> void:
 	var titles: Array[String] = []
 	for block: Dictionary in state.camp.sorted_program():
 		titles.append(_block_title(template, block))
+	fields.leave(player_id)
 	# Nicht erledigte Ämtli fallen weg (keine Strafe) – das Lager ist vorbei.
 	for duty_id: String in state.camp.own_duties():
 		var duty: CampDutyData = GameData.get_camp_duty(duty_id)

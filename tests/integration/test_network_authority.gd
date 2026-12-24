@@ -147,8 +147,8 @@ func test_guest_may_not_dismantle_others_buildings() -> void:
 	assert_eq(_guest_count("holz"), 0)
 
 	bench.set_meta(&"access", Permissions.ACCESS_ALL)  # Host gibt die Bank für alle frei
-	assert_true(Client.handle_dismantle(GUEST, path, _ground(14, 14)), "jetzt freigegeben")
-	assert_eq(_guest_count("holz"), 6)
+	assert_false(Client.handle_dismantle(GUEST, path, _ground(14, 14)), "die Freigabe gilt fürs Mithelfen, nicht fürs Abbauen")
+	assert_eq(_guest_count("holz"), 0)
 
 
 func test_moves_of_guests_are_checked() -> void:

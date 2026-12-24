@@ -11,6 +11,10 @@ const TARGET: String = "res://assets/icons/buildings/"
 const SIZE: int = 256
 ## Grundstück → Bauplan (data/heim/blueprints/), der darauf fotografiert wird.
 const PLOTS: Dictionary[String, String] = {"grundstueck_eigenheim": "eigenheim", "grundstueck_pfadiheim": "pfadiheim"}
+## Bauten, deren Szene anders heisst als der Bauplan (unter scenes/buildings/).
+const SCENES: Dictionary[String, String] = {"lagerzelt": "camp/tent_2p", "gruppenzelt": "camp/tent_group",
+	"lagertor": "camp/camp_gate", "fahnenmast": "camp/flagpole", "wimpelkette": "camp/pennant_line",
+	"lagertisch": "camp/picnic_table"}
 ## Blickrichtung: schräg von vorne oben.
 const VIEW := Vector3(0.75, 0.5, -1.0)
 const MARGIN: float = 0.03
@@ -29,6 +33,9 @@ func _run() -> void:
 	var camera: Camera3D = viewport.get_node("Camera")
 	await process_frame
 	for id: String in ids:
+		if not PLOTS.has(id) and _scene_of(id) == null:
+			push_error("Keine Szene für " + id)
+			continue
 		var model: Node3D = _model_of(id)
 		viewport.add_child(model)
 		var bounds: AABB = ArtStandards.mesh_bounds(model)
@@ -78,7 +85,7 @@ func _home_from_blueprint(blueprint: String) -> Node3D:
 
 # Nur die Szene, nicht der ganze Bauplan: Dessen Bild gibt es vielleicht noch nicht.
 func _scene_of(id: String) -> PackedScene:
-	return load("res://scenes/buildings/%s.tscn" % id)
+	return load("res://scenes/buildings/%s.tscn" % SCENES.get(id, id)) as PackedScene
 
 
 func _make_studio() -> SubViewport:

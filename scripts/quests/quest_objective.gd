@@ -35,6 +35,11 @@ func get_completion_notice() -> String:
 	return ""
 
 
+## Zusatz im Quest-Tracker, der vom Zustand des Spielers abhängt (z. B. «noch 3»). Leer = keiner.
+func get_status(_state: PlayerState) -> String:
+	return ""
+
+
 ## Kurzname des Zieltyps (für die Datenprüfung «mindestens zwei verschiedene Zieltypen»).
 func get_type_name() -> String:
 	return "base"

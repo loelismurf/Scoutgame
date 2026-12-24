@@ -4,6 +4,7 @@
 # Besitzer (Feld «owner» jedes Objekts):
 #   player:<Spieler-ID>     – der Besitzer; andere nur nach Freigabe (Feld «access»)
 #   department:<Abteilung>  – nach Rollenrechten der Abteilung (Vereinssystem 5.5, data/guilds/roles/)
+#   camp:<Spieler-ID>       – das laufende Lager dieser Person (Lagerbauten auf einem Lagerfeld)
 #   world                   – nur der Server selbst (Gemeinschaftsprojekte, Story)
 #
 # Freigabe (Feld «access»): «owner» = nur der Besitzer (Standard) · «department» = die Abteilung des
@@ -13,6 +14,7 @@ extends RefCounted
 
 const OWNER_PLAYER_PREFIX: String = "player:"
 const OWNER_DEPARTMENT_PREFIX: String = "department:"
+const OWNER_CAMP_PREFIX: String = "camp:"
 const OWNER_WORLD: String = "world"
 
 const ACCESS_OWNER: String = "owner"
@@ -26,11 +28,13 @@ static func player_owner(account_id: String) -> String:
 
 
 ## Darf der Spieler mit dieser Spieler-ID das Objekt ändern (z. B. abbauen)?
-static func can_modify(owner_text: String, access: String, account_id: String) -> bool:
+static func can_modify(owner_text: String, account_id: String) -> bool:
 	if account_id.is_empty():
 		return false
 	if owner_text.begins_with(OWNER_PLAYER_PREFIX):
-		return owner_text == player_owner(account_id) or access == ACCESS_ALL
+		return owner_text == player_owner(account_id)
+	if owner_text.begins_with(OWNER_CAMP_PREFIX):
+		return owner_text == camp_owner(account_id)
 	if owner_text.begins_with(OWNER_DEPARTMENT_PREFIX):
 		# Abreissen nur mit diesem Rollenrecht (heute die Abteilungsleitung; Vier-Augen-Prinzip folgt).
 		var role: RoleData = _role_in(owner_text, account_id)
@@ -54,6 +58,11 @@ static func can_help(owner_text: String, access: String, account_id: String) -> 
 	return false
 
 
+## Besitzer-Text für das Lager dieser Person.
+static func camp_owner(account_id: String) -> String:
+	return OWNER_CAMP_PREFIX + account_id
+
+
 ## Besitzer-Text für eine Abteilung.
 static func department_owner(department_id: String) -> String:
 	return OWNER_DEPARTMENT_PREFIX + department_id
@@ -73,4 +82,6 @@ static func explain_denial(owner_text: String) -> String:
 		return "Das gehört jemand anderem."
 	if owner_text.begins_with(OWNER_DEPARTMENT_PREFIX):
 		return "Das gehört einer Abteilung."
+	if owner_text.begins_with(OWNER_CAMP_PREFIX):
+		return "Das gehört zu einem anderen Lager."
 	return "Das gehört allen – das kann man nicht abbauen."

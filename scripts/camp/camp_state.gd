@@ -32,6 +32,13 @@ var contribution: int = 0
 ## Beim Lagerstart festgehaltenes Budget (CampBudget.calculate) – für den Abschluss.
 var budget: Dictionary = {}
 
+## Lagerbauten: Nummer des zugeteilten Lagerfelds (0 = keins, der Server teilt es beim Spielstart neu zu).
+var field: int = 0
+## Was auf dem Feld steht, gemessen ab der Feldmitte: {id, building, x, y, z, turn}
+var builds: Array[Dictionary] = []
+## Lagerkiste: Material aus dem Abbau, das nicht in den Rucksack passte (Gegenstand-ID → Menge).
+var depot: Dictionary = {}
+
 ## Lagerplaner (eCamp, Block E): Wo diese Planung gespeichert ist – und zu welcher Vorlage sie gehört.
 var ecamp_camp_id: String = ""
 var ecamp_template_id: String = ""
@@ -187,6 +194,29 @@ func advance_block() -> void:
 	changed.emit()
 
 
+func set_field(number: int) -> void:
+	field = number
+	changed.emit()
+
+
+func add_build(build: Dictionary) -> void:
+	builds.append(build)
+	changed.emit()
+
+
+func remove_build(object_id: String) -> void:
+	builds = builds.filter(func(build: Dictionary) -> bool: return build["id"] != object_id)
+	changed.emit()
+
+
+## Material in die Lagerkiste legen (negative Menge = herausnehmen).
+func store(item_id: String, amount: int) -> void:
+	depot[item_id] = int(depot.get(item_id, 0)) + amount
+	if int(depot[item_id]) <= 0:
+		depot.erase(item_id)
+	changed.emit()
+
+
 ## Vom Server: Lagerplaner erreichbar? Und die Lager des Spielers dort (werden als Vorlagen bekannt gemacht).
 func set_ecamp_view(online: bool, offers: Array[Dictionary]) -> void:
 	ecamp_online = online
@@ -224,12 +254,14 @@ func _clear_plan() -> void:
 	duties_done.clear()
 	contribution = 0
 	budget = {}
+	builds.clear()
 
 
 func to_dict() -> Dictionary:
 	return {"template_id": template_id, "phase": phase, "program": program.duplicate(true),
 		"block_index": block_index, "chronicle": chronicle.duplicate(true), "template_data": template_data.duplicate(true),
 		"duties": duties.duplicate(), "duties_done": duties_done.duplicate(), "contribution": contribution, "budget": budget.duplicate(true),
+		"field": field, "builds": builds.duplicate(true), "depot": depot.duplicate(),
 		"ecamp": {"camp_id": ecamp_camp_id, "template_id": ecamp_template_id, "online": ecamp_online,
 			"offers": ecamp_offers.duplicate(true)}}
 
@@ -258,6 +290,17 @@ func load_from_dict(data: Dictionary) -> void:
 		duties_done.append(String(duty_id))
 	contribution = int(data.get("contribution", 0))
 	budget = data.get("budget", {}) if data.get("budget") is Dictionary else {}
+	field = int(data.get("field", 0))
+	builds.clear()
+	for build: Variant in data.get("builds", []):
+		if build is Dictionary:
+			builds.append({"id": String(build.get("id", "")), "building": String(build.get("building", "")),
+				"x": float(build.get("x", 0.0)), "y": float(build.get("y", 0.0)), "z": float(build.get("z", 0.0)),
+				"turn": float(build.get("turn", 0.0))})
+	depot = {}
+	var saved_depot: Dictionary = data.get("depot", {}) if data.get("depot") is Dictionary else {}
+	for item_id: Variant in saved_depot:
+		depot[String(item_id)] = int(saved_depot[item_id])
 	var ecamp: Dictionary = data.get("ecamp", {}) if data.get("ecamp") is Dictionary else {}
 	ecamp_camp_id = String(ecamp.get("camp_id", ""))
 	ecamp_template_id = String(ecamp.get("template_id", ""))

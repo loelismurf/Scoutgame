@@ -4,10 +4,15 @@
 [ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_objective"]
 [ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="3_interact_objective"]
 [ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="4_talk_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/camp_cleared_objective.gd" id="5_cleared"]
+
+[sub_resource type="Resource" id="Objective_Field"]
+script = ExtResource("5_cleared")
+description = "Bau alles auf deinem Lagerfeld ab"
 
 [sub_resource type="Resource" id="Objective_0"]
 script = ExtResource("3_interact_objective")
-description = "Bau die Zelte ab"
+description = "Hilf der Falkennest, ihre Zelte abzubauen"
 interaction_id = "camp_zelte"
 
 [sub_resource type="Resource" id="Objective_1"]
@@ -27,9 +32,9 @@ title = "Lager abbauen"
 description = "Zum Schluss gehört der Platz wieder der Natur."
 category = "camp"
 giver_npc_id = ""
-offer_text = "Zelte abbauen, Platz aufräumen – so, dass man nicht merkt, dass hier ein Lager war."
+offer_text = "Zuerst dein Lagerfeld, dann die Zelte der Falkennest, dann aufräumen – so, dass man nicht merkt, dass hier ein Lager war."
 completion_text = "Sauber! Die Wiese sieht aus, als wäre nie jemand da gewesen."
-objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
+objectives = Array[ExtResource("2_objective")]([SubResource("Objective_Field"), SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
 required_quests = Array[String]([])
 auto_start = false
 repeatable = true

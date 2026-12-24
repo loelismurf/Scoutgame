@@ -2,6 +2,9 @@
 class_name BuildingData
 extends Resource
 
+const IN_BUILD_ZONE: int = 1
+const IN_CAMP: int = 2
+
 ## Eindeutiger Schlüssel, z. B. «sitzbank». Nie ändern.
 @export var id: String = ""
 @export var display_name: String = ""
@@ -19,6 +22,9 @@ extends Resource
 ## Hinweis, wenn kein solcher Platz in der Nähe ist, z. B. «Ein Baumhaus braucht einen Baumhaus-Baum.».
 @export var anchor_hint: String = ""
 
+## Wo man das aufstellen darf. Bauzone = öffentliche Zonen und Abteilungsplätze.
+@export_flags("Bauzone", "Lagerfeld") var allowed_in: int = IN_BUILD_ZONE
+
 @export_group("Bauprojekt")
 ## Etappen: Ist die Liste nicht leer, entsteht beim Platzieren eine Baustelle (gemeinsames Bauen).
 ## Die Szene braucht dann das Skript BuildProject (scripts/building/build_project.gd).
@@ -31,6 +37,11 @@ extends Resource
 ## Stellt ein neues Exemplar her (Grundstücke und Bauelemente haben keine eigene Szene).
 func create_instance() -> Node3D:
 	return scene.instantiate()
+
+
+## Darf dieser Bau in dieser Art Zone stehen?
+func is_allowed_in(kind: BuildZone.Kind) -> bool:
+	return allowed_in & (IN_CAMP if kind == BuildZone.Kind.CAMP else IN_BUILD_ZONE) != 0
 
 
 func is_project() -> bool:

@@ -26,8 +26,13 @@ static func find_building(node: Node) -> Node3D:
 static func check_placement(context: Node3D, building: BuildingData, placement: Transform3D) -> String:
 	if not building.anchor.is_empty():
 		return _check_anchor(context.get_tree(), building, placement)
-	if not _is_in_build_zone(context.get_tree(), building, placement):
-		return "Hier darf nicht gebaut werden – nur in einer Bauzone."
+	var zone: BuildZone = zone_for(context.get_tree(), building, placement)
+	if zone == null:
+		return "Hier darf nicht gebaut werden – nur in einer Bauzone." \
+			if building.is_allowed_in(BuildZone.Kind.PUBLIC) else "Das stellt man nur auf einem Lagerfeld auf."
+	if not building.is_allowed_in(zone.kind):
+		return "Das gehört nicht auf ein Lagerfeld." if zone.kind == BuildZone.Kind.CAMP \
+			else "Das stellt man nur auf einem Lagerfeld auf."
 	if _is_blocked(context.get_world_3d(), building, placement):
 		return "Hier ist kein Platz."
 	return ""
@@ -45,12 +50,7 @@ static func _check_anchor(tree: SceneTree, building: BuildingData, placement: Tr
 	return ""
 
 
-# Alle vier Ecken der Grundfläche müssen in derselben Bauzone liegen – sonst ragt das Gebäude hinaus.
-static func _is_in_build_zone(tree: SceneTree, building: BuildingData, placement: Transform3D) -> bool:
-	return zone_for(tree, building, placement) != null
-
-
-## Die Bauzone, in der das ganze Gebäude liegt (oder null).
+## Die Bauzone, in der das ganze Gebäude liegt (oder null): Alle vier Ecken der Grundfläche müssen darin sein.
 static func zone_for(tree: SceneTree, building: BuildingData, placement: Transform3D) -> BuildZone:
 	var half_x: float = building.footprint.x * 0.5
 	var half_z: float = building.footprint.z * 0.5

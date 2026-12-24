@@ -3,11 +3,15 @@
 class_name BuildZone
 extends Node3D
 
+## Was für eine Zone das ist: öffentlich, Platz einer Abteilung (GuildPlot) oder Lagerfeld (CampField).
+enum Kind { PUBLIC, GUILD, CAMP }
+
 ## Gruppe, über die die Bauregeln alle Zonen finden.
 const GROUP: StringName = &"build_zones"
 
 ## Breite (x), Höhe (y) und Tiefe (z) der Zone.
 @export var size: Vector3 = Vector3(10, 6, 10)
+@export var kind: Kind = Kind.PUBLIC
 ## Lagerplatz einer Abteilung (GuildPlot): Hier bauen nur Mitglieder der Abteilung, der dieser Platz
 ## gehört, und das Gebäude gehört dann der Abteilung. Leer = öffentliche Bauzone.
 @export var plot_id: String = ""
