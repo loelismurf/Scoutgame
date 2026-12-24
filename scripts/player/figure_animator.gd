@@ -71,7 +71,11 @@ var rest_move: StringName = IDLE:
 		if is_node_ready() and _tool == null:
 			HandItem.give(model, _usual_item())
 ## Was sie immer in der Hand hat, wenn sie gerade kein Werkzeug braucht (null = nichts). Im Sitzen legt sie es weg.
-var carried: ItemData = null
+var carried: ItemData = null:
+	set(value):
+		carried = value
+		if is_node_ready() and _tool == null:
+			HandItem.give(model, _usual_item())
 
 var _action: StringName = &""
 var _action_left: float = 0.0

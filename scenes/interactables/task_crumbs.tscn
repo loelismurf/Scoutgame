@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/interaction/task_spot.gd" id="1_task"]
+[ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="4_interactable"]
+[ext_resource type="PackedScene" path="res://assets/models/vegetation/rock_small.glb" id="m0"]
+[ext_resource type="PackedScene" path="res://assets/models/items/kekse.glb" id="m1"]
+
+[sub_resource type="BoxShape3D" id="body"]
+size = Vector3(0.7, 0.35, 0.6)
+
+[sub_resource type="SphereShape3D" id="reach"]
+radius = 1.4
+
+[node name="TaskCrumbs" type="StaticBody3D"]
+editor_description = "Spur von Noa: Guetzlikrümel auf einem Stein."
+script = ExtResource("1_task")
+
+[node name="Rock" parent="." instance=ExtResource("m0")]
+scale = Vector3(0.6, 0.6, 0.6)
+
+[node name="Crumbs" parent="." instance=ExtResource("m1")]
+position = Vector3(0, 0.3, 0)
+
+[node name="Label" type="Label3D" parent="."]
+position = Vector3(0, 1.7, 0)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+outline_size = 6
+font_size = 32
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.17, 0)
+shape = SubResource("body")
+
+[node name="Interactable" type="Area3D" parent="."]
+position = Vector3(0, 0.7, 0)
+script = ExtResource("4_interactable")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
+shape = SubResource("reach")

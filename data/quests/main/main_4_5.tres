@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/deliver_objective.gd" id="deliver"]
+[ext_resource type="Resource" path="res://data/items/schlangenbrot.tres" id="r_schlangenbrot"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="interact"]
+[ext_resource type="Script" path="res://scripts/data_types/garment_data.gd" id="garment"]
+[ext_resource type="Resource" path="res://data/looks/garments/armband_geflochten.tres" id="g_armband_geflochten"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("deliver")
+description = "Back Schlangenbrot am Feuer und bring Mia drei Stück"
+item = ExtResource("r_schlangenbrot")
+npc_id = "npc_mia"
+amount = 3
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("talk")
+description = "Frag Noa, wie es war"
+npc_id = "npc_noa"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("talk")
+description = "Schau, ob es Jonas geschmeckt hat"
+npc_id = "npc_jonas"
+
+[sub_resource type="Resource" id="Objective_3"]
+script = ExtResource("interact")
+description = "Schreib im Dorf am Anschlagbrett den nächsten Termin dazu"
+interaction_id = "rudel_zettel"
+
+[resource]
+script = ExtResource("quest")
+id = "main_4_5"
+title = "Samstag ist Pfaditag"
+description = "Zum Schluss gibt es Schlangenbrot am Feuer."
+category = "main"
+offer_text = "Hungrige Wölfe! Schlangenbrot bäckst du an der Feuerstelle aus Mehl und Milch."
+completion_text = "«Nächsten Samstag wieder. Und übernächsten. Und immer», steht jetzt auf dem Zettel. Mia knüpft dir ein Armband aus dem Rest von Noas Wollfaden. «Das haben nur die im Rudel.»"
+required_quests = Array[String](["main_4_4"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2"), SubResource("Objective_3")])
+reward_garments = Array[ExtResource("garment")]([ExtResource("g_armband_geflochten")])
+auto_start = true
+reward_xp = 130
+reward_skills = Array[String](["kochen", "team"])
+reward_batzen = 30

@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="NpcSchedule" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/npc_schedule.gd" id="1_schedule"]
+[ext_resource type="Script" path="res://scripts/data_types/npc_schedule_entry.gd" id="2_entry"]
+
+[sub_resource type="Resource" id="Entry_0"]
+script = ExtResource("2_entry")
+from_hour = 0.0
+activity = "schläft"
+say = "Gute Nacht! Morgen um acht sind wir wieder am Brunnen."
+
+[sub_resource type="Resource" id="Entry_1"]
+script = ExtResource("2_entry")
+from_hour = 7.5
+activity = "spielt am Brunnen"
+say = "Hast du gewusst, dass man vom Brunnenrand bis zum Falkenhügel sieht? Wenn man hüpft."
+
+[sub_resource type="Resource" id="Entry_2"]
+script = ExtResource("2_entry")
+from_hour = 13.25
+spot_id = "rudel_mia"
+via = Array[String](["weg_dorfplatz", "weg_dorf_nord", "weg_mitte"])
+activity = "beim Wolfsrudel"
+say = "Samstag! Wir sind das Wolfsrudel. Machst du mit?"
+only_weekdays = Array[int]([5])
+
+[sub_resource type="Resource" id="Entry_3"]
+script = ExtResource("2_entry")
+from_hour = 18.0
+via = Array[String](["weg_mitte", "weg_dorf_nord", "weg_dorfplatz"])
+only_weekdays = Array[int]([5])
+
+[sub_resource type="Resource" id="Entry_4"]
+script = ExtResource("2_entry")
+from_hour = 20.5
+activity = "schläft"
+say = "Gute Nacht! Morgen um acht sind wir wieder am Brunnen."
+
+[resource]
+script = ExtResource("1_schedule")
+entries = Array[ExtResource("2_entry")]([SubResource("Entry_0"), SubResource("Entry_1"), SubResource("Entry_2"), SubResource("Entry_3"), SubResource("Entry_4")])

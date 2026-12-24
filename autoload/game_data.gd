@@ -242,6 +242,12 @@ func get_need(id: String) -> NeedData:
 	return _needs.get(id) as NeedData
 
 
+func get_all_shops() -> Array[ShopData]:
+	var result: Array[ShopData] = []
+	result.assign(_shops.values())
+	return result
+
+
 func get_shop(id: String) -> ShopData:
 	return _shops.get(id) as ShopData
 

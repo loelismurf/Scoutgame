@@ -63,7 +63,8 @@ func _build(building_id: String, x: float, z: float) -> RequestResult:
 
 
 func _count_builds() -> int:
-	return get_tree().get_first_node_in_group(BuildRules.CONTAINER_GROUP).get_child_count()
+	return get_tree().get_first_node_in_group(BuildRules.CONTAINER_GROUP).get_children().filter(func(node: Node) -> bool:
+		return node.get_meta(&"owner") != Permissions.OWNER_WORLD).size()  # ohne die Hängebrücke des Tals
 
 
 func test_only_in_a_running_camp_on_the_own_field() -> void:
@@ -172,12 +173,11 @@ func test_waiting_camp_gets_the_next_free_field() -> void:
 
 func test_public_zones_have_a_limit_per_player() -> void:
 	var zone: Node3D = _main.get_node("World/BuildZone")
-	var container: Node3D = get_tree().get_first_node_in_group(BuildRules.CONTAINER_GROUP)
 	for index: int in GameData.rules.max_public_buildings:
 		Server.restore_building({"object_id": "bank%d" % index, "building_id": "sitzbank",
 			"owner": Permissions.player_owner(_state().account_id),
 			"position": [zone.global_position.x - 4.5 + (index % 4) * 2.0, zone.global_position.y, zone.global_position.z - 4 + int(index / 4.0)]})
-	assert_eq(container.get_child_count(), GameData.rules.max_public_buildings)
+	assert_eq(_count_builds(), GameData.rules.max_public_buildings)
 	_state().inventory.add("holz", 6)
 	_state().inventory.add("bretter", 2)
 	_player.global_position = zone.global_position + Vector3(0, 0.1, 0)
@@ -192,6 +192,7 @@ func test_world_save_leaves_camp_buildings_out() -> void:
 	_start_camp()
 	assert_true((await _build("lagerzelt", 0, 0)).ok)
 	var session := SaveSession.new()
-	assert_eq(Server.get_buildings_data().size(), 1, "Mitspieler sehen das Zelt")
-	assert_eq(Server.get_buildings_data().filter(session._belongs_to_world).size(), 0)
+	var is_tent := func(data: Dictionary) -> bool: return data["building_id"] == "lagerzelt"
+	assert_eq(Server.get_buildings_data().filter(is_tent).size(), 1, "Mitspieler sehen das Zelt")
+	assert_eq(Server.get_buildings_data().filter(session._belongs_to_world).filter(is_tent).size(), 0)
 	session.free()

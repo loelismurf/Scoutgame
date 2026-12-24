@@ -296,6 +296,18 @@ func buy(shop_id: String, item_id: String, amount: int) -> void:
 	_simple_action(&"buy", [shop_id, item_id, amount])
 
 
+## Ein Kleidungsstück kaufen.
+func buy_garment(shop_id: String, garment_id: String) -> void:
+	_simple_action(&"buy_garment", [shop_id, garment_id])
+
+
+## So sieht die eigene Figur aus: das Aussehen aus dem Profil, nur mit eigenen Kleidern.
+func wearable_look() -> CharacterLook:
+	if is_remote():
+		return get_state().wardrobe.fit(ClientProfile.get_look())
+	return Server.dress(Server.LOCAL_PLAYER_ID, ClientProfile.get_look())
+
+
 func sell(shop_id: String, item_id: String, amount: int) -> void:
 	_simple_action(&"sell", [shop_id, item_id, amount])
 
@@ -577,6 +589,10 @@ func _run_action(player_id: int, action: StringName, args: Array) -> RequestResu
 			return Server.request_choose_pfadiname(player_id, args[0])
 		&"rain_jump":
 			return Server.request_rain_jump(player_id) if args.is_empty() else refused
+		&"buy_garment":
+			if args.size() != 2 or not args[0] is String or not args[1] is String:
+				return refused
+			return Server.request_buy_garment(player_id, args[0], args[1])
 		&"buy", &"sell":
 			if args.size() != 3 or not args[0] is String or not args[1] is String or not args[2] is int:
 				return refused

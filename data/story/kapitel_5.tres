@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="StoryChapterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/story_chapter_data.gd" id="1_chapter"]
+
+[resource]
+script = ExtResource("1_chapter")
+number = 5
+id = "kapitel_5"
+title = "Über die Schlucht"
+summary = "Die alte Hängebrücke soll wieder stehen – gebaut vom ganzen Tal."
+quest_ids = Array[String](["main_5_1", "main_5_2", "main_5_3", "main_5_4"])
+completion_text = "Zum ersten Mal seit dreissig Jahren führt wieder ein Weg über die Tannbachschlucht. Auf der anderen Seite beginnt der alte Pfad ins Nebeltal."

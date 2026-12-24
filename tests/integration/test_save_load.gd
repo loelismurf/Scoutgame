@@ -50,8 +50,10 @@ func _inventory() -> Inventory:
 	return Server.get_state(Server.LOCAL_PLAYER_ID).inventory
 
 
-func _buildings() -> Node:
-	return _main.get_node("World/Buildings")
+# Was die Spielerin gebaut hat (ohne die Bauten des ganzen Tals, z. B. die Hängebrücke).
+func _buildings() -> Array[Node]:
+	return _main.get_node("World/Buildings").get_children().filter(func(node: Node) -> bool:
+		return node.get_meta(&"owner") != Permissions.OWNER_WORLD)
 
 
 func _gather(point_name: String) -> void:
@@ -87,7 +89,7 @@ func test_everything_is_back_after_restart() -> void:
 	var account: String = _session().get_local_account_id()
 	await _gather("Totholz1")
 	await _build_bench()
-	var bench_id: String = _buildings().get_child(0).get_meta(&"object_id")
+	var bench_id: String = _buildings()[0].get_meta(&"object_id")
 	var rueegg: Node3D = _main.get_node("World/Interactables/Rueegg")
 	_player().restore_transform(rueegg.global_position + Vector3(0, 0.1, 1.5), 1.0)
 	await wait_physics_frames(2)
@@ -99,8 +101,8 @@ func test_everything_is_back_after_restart() -> void:
 	assert_eq(_session().get_local_account_id(), account, "gleicher Spieler")
 	assert_eq(_inventory().count("holz"), 2, "Holz ist noch da")
 	assert_true(Server.get_state(Server.LOCAL_PLAYER_ID).quest_log.is_active("side_feuerholz"))
-	assert_eq(_buildings().get_child_count(), 1, "die Bank steht noch")
-	assert_eq(_buildings().get_child(0).get_meta(&"object_id"), bench_id, "mit derselben Objekt-ID")
+	assert_eq(_buildings().size(), 1, "die Bank steht noch")
+	assert_eq(_buildings()[0].get_meta(&"object_id"), bench_id, "mit derselben Objekt-ID")
 	assert_almost_eq(_player().global_position.distance_to(position_before), 0.0, 0.2, "Position")
 	var point := _main.get_node("World/GatherPoints/Totholz1") as GatherPoint
 	assert_false(point.is_available(), "der leere Sammelpunkt ist noch leer")
@@ -116,11 +118,11 @@ func test_crash_loses_nothing_valuable() -> void:
 
 	await _start()
 	assert_eq(_inventory().count("holz"), 2, "Holz aus dem Journal wiederhergestellt")
-	assert_eq(_buildings().get_child_count(), 1, "Bank aus dem Journal wiederhergestellt")
+	assert_eq(_buildings().size(), 1, "Bank aus dem Journal wiederhergestellt")
 	await _stop()
 
 	await _start()
-	assert_eq(_buildings().get_child_count(), 1, "nach erneutem Neustart nicht doppelt")
+	assert_eq(_buildings().size(), 1, "nach erneutem Neustart nicht doppelt")
 	assert_eq(_inventory().count("holz"), 2)
 
 
@@ -128,7 +130,7 @@ func test_dismantled_building_stays_gone_after_crash() -> void:
 	await _start()
 	await _build_bench()
 	assert_eq(_inventory().count("holz"), 0, "Bau hat das Holz verbraucht")
-	var bench: Node3D = _buildings().get_child(0)
+	var bench: Node3D = _buildings()[0]
 	_player().restore_transform(bench.global_position + Vector3(0, 0.1, 1.2), 0.0)
 	await wait_physics_frames(3)
 	assert_eq(_player().get_dismantle_target(), bench, "Figur steht vor der eigenen Bank")
@@ -136,7 +138,7 @@ func test_dismantled_building_stays_gone_after_crash() -> void:
 	await wait_process_frames(1)
 	assert_string_contains(prompt.text, "Abbauen", "HUD zeigt den Hinweis")
 	assert_true(Server.request_dismantle(Server.LOCAL_PLAYER_ID, bench).ok, "eigene Bank abbauen")
-	assert_eq(_buildings().get_child_count(), 0)
+	assert_eq(_buildings().size(), 0)
 	assert_eq(_inventory().count("holz"), 6, "ganzes Material zurück")
 	assert_eq(_inventory().count("bretter"), 2)
 	await wait_process_frames(2)
@@ -144,7 +146,7 @@ func test_dismantled_building_stays_gone_after_crash() -> void:
 	await _stop()
 
 	await _start()
-	assert_eq(_buildings().get_child_count(), 0, "abgebaute Bank kommt nicht zurück")
+	assert_eq(_buildings().size(), 0, "abgebaute Bank kommt nicht zurück")
 	assert_eq(_inventory().count("holz"), 6)
 
 
@@ -166,3 +168,20 @@ func test_second_start_makes_daily_backup() -> void:
 	await _start()
 	var store := SaveStore.new(ROOT)
 	assert_eq(store.list_backups().size(), 1, "eine Sicherung pro Tag")
+
+
+func test_the_bridge_of_the_valley_keeps_its_progress() -> void:
+	await _start()
+	var site: BuildProject = Server.community_site("haengebruecke")
+	_player().restore_transform(site.global_position + Vector3(-2, 0.2, 0), 0.0)
+	await wait_physics_frames(2)
+	_inventory().add("stein", 5)
+	assert_true(Server.projects.request_donate(Server.LOCAL_PLAYER_ID, site, "stein", 5).ok)
+	var before: Dictionary = site.get_project().duplicate(true)
+	await _stop()
+
+	await _start()
+	var sites: Array[Node] = get_tree().get_nodes_in_group(BuildProject.GROUP)
+	assert_eq(sites.size(), 1, "nur eine Brücke, auch nach dem Laden")
+	assert_eq(int((sites[0] as BuildProject).get_project()["delivered"]["stein"]), 5, "das Material liegt noch da")
+	assert_eq((sites[0] as BuildProject).get_project()["contributions"].size(), before["contributions"].size())

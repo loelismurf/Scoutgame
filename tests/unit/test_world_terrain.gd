@@ -42,12 +42,16 @@ func test_heights_are_deterministic() -> void:
 		assert_eq(other.height_at(point.x, point.y), _sampler.height_at(point.x, point.y))
 
 
+func _lake(lake_name: String) -> TerrainHill:
+	for hill: TerrainHill in _data.hills:
+		if hill.has_water and hill.name == lake_name:
+			return hill
+	return null
+
+
 func test_mountains_in_the_north_and_lake_in_the_east() -> void:
 	assert_gt(_sampler.height_at(-260, -430), 60.0, "Grauhorn")
-	var lake: TerrainHill = null
-	for hill: TerrainHill in _data.hills:
-		if hill.has_water:
-			lake = hill
+	var lake: TerrainHill = _lake("Birkensee")
 	assert_not_null(lake, "Birkensee")
 	assert_lt(_sampler.height_at(lake.center.x, lake.center.y), lake.water_level - 2.0, "See ist tief genug")
 
@@ -55,7 +59,8 @@ func test_mountains_in_the_north_and_lake_in_the_east() -> void:
 func test_lake_is_deep_enough_to_dive_but_flat_at_the_shore() -> void:
 	for hill: TerrainHill in _data.hills:
 		if hill.has_water:
-			assert_gt(hill.water_level - _sampler.height_at(hill.center.x, hill.center.y), 9.0, "Mitte: tief genug zum Tauchen")
+			assert_gt(hill.water_level - _sampler.height_at(hill.center.x, hill.center.y), 9.0 if hill == _lake("Birkensee") else 3.0,
+				"%s: in der Mitte tief genug zum Tauchen" % hill.name)
 			var deep: float = hill.basin_depth
 			var shore: Vector2 = hill.center + Vector2(-hill.radius * 0.7, 0)
 			var before: float = _sampler.height_at(shore.x, shore.y)
@@ -114,10 +119,7 @@ func test_zone_contains_paths_water_and_plants() -> void:
 
 
 func test_lake_plants_grow_at_the_right_depth() -> void:
-	var lake: TerrainHill = null
-	for hill: TerrainHill in _data.hills:
-		if hill.has_water:
-			lake = hill
+	var lake: TerrainHill = _lake("Birkensee")
 	var found: Dictionary[String, int] = {}
 	for zone_z: int in [1, 2]:
 		var scatter: Dictionary = ZoneBuilder.build(_sampler, Vector2i(2, zone_z), true, 1.0).scatter

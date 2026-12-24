@@ -10,3 +10,4 @@ display_name = "Fernglas"
 icon = ExtResource("2_icon")
 slot = &"brust"
 order = 30
+price = 250

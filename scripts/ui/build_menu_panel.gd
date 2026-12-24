@@ -92,7 +92,7 @@ func can_start(building: BuildingData) -> bool:
 
 
 func _sorted_buildings() -> Array:
-	var buildings: Array = GameData.get_all_buildings()
+	var buildings: Array = GameData.get_all_buildings().filter(func(building: BuildingData) -> bool: return not building.community)
 	buildings.sort_custom(func(a: BuildingData, b: BuildingData) -> bool: return a.display_name < b.display_name)
 	return buildings
 

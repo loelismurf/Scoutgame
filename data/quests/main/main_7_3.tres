@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="interact"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("interact")
+description = "Häng bei der Lagerwiese Wimpel auf"
+interaction_id = "fest_wimpel"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("interact")
+description = "Schichte den Feuerstoss"
+interaction_id = "fest_holz"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("interact")
+description = "Deck die Tische"
+interaction_id = "fest_tische"
+
+[sub_resource type="Resource" id="Objective_3"]
+script = ExtResource("talk")
+description = "Frag Luca, ob noch etwas fehlt"
+npc_id = "npc_luca"
+
+[resource]
+script = ExtResource("quest")
+id = "main_7_3"
+title = "Die Festwiese"
+description = "Wimpel, Feuerholz, lange Tische: Die Wiese wird zum Festplatz."
+category = "main"
+offer_text = "Gleich südlich der Lagerwiese ist genug Platz für alle. Das Material liegt schon dort."
+completion_text = "Luca zählt an den Fingern ab: «Wimpel, Holz, Tische, Zopf … Es fehlt nur noch das Licht.»"
+required_quests = Array[String](["main_7_2"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2"), SubResource("Objective_3")])
+auto_start = true
+reward_xp = 130
+reward_skills = Array[String](["organisation", "kreativitaet"])
+reward_batzen = 30

@@ -25,6 +25,8 @@ const IN_CAMP: int = 2
 ## Wo man das aufstellen darf. Bauzone = öffentliche Zonen und Abteilungsplätze.
 @export_flags("Bauzone", "Lagerfeld") var allowed_in: int = IN_BUILD_ZONE
 
+## Bau des ganzen Tals: steht an einem festen Ort (CommunitySite) und nicht im Baumenü.
+@export var community: bool = false
 @export_group("Bauprojekt")
 ## Etappen: Ist die Liste nicht leer, entsteht beim Platzieren eine Baustelle (gemeinsames Bauen).
 ## Die Szene braucht dann das Skript BuildProject (scripts/building/build_project.gd).

@@ -38,6 +38,8 @@ var _next_flash: float = 6.0
 # Sättigung und Kontrast nach dem Renderer-Ausgleich (RendererCompensation).
 var _base_saturation: float = 1.0
 var _base_contrast: float = 1.0
+# So stark deckt der Nebel den Himmel, wenn kein FogZone in der Nähe ist.
+var _base_sky_fog: float = 1.0
 # Nässe von Boden und Wasser: 0 = trocken, 1 = nass. Steigt bei Regen, sinkt danach langsam.
 var _wetness: float = 0.0
 
@@ -57,6 +59,7 @@ func _ready() -> void:
 		_base_saturation = _environment.adjustment_saturation
 		_base_contrast = _environment.adjustment_contrast
 	_environment.adjustment_enabled = true
+	_base_sky_fog = _environment.fog_sky_affect
 	_rain = _create_rain()
 	add_child(_rain)
 	update_now()
@@ -122,7 +125,9 @@ func update_now() -> void:
 	_environment.ambient_light_energy = _base_ambient_energy \
 		* lerpf(config.night_ambient_factor, 1.0, day_amount) * lerpf(1.0, 0.8, cloudiness)
 	var fog_factor: float = weather.fog_factor if weather != null else 1.0
-	_environment.fog_density = Graphics.current_profile().fog_density * fog_factor
+	var local_fog: float = _local_fog()
+	_environment.fog_density = Graphics.current_profile().fog_density * fog_factor + local_fog
+	_environment.fog_sky_affect = lerpf(_base_sky_fog, 0.92, clampf(local_fog / 0.02, 0.0, 1.0))
 	_environment.fog_light_color = Color(0.8, 0.8, 0.8).lerp(Color(0.12, 0.14, 0.2), 1.0 - day_amount)
 
 	var saturation: float = lerpf(lerpf(config.night_saturation, config.day_saturation, day_amount), config.dusk_saturation, dusk_amount)
@@ -142,6 +147,16 @@ func update_now() -> void:
 	var rain: float = weather.rain if weather != null else 0.0
 	_rain.emitting = rain > 0.0
 	_rain.amount_ratio = clampf(rain, 0.05, 1.0)
+
+
+# Nebel an diesem Ort (FogZone, z. B. im Nebeltal).
+func _local_fog() -> float:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	var result: float = 0.0
+	if camera != null:
+		for zone: FogZone in get_tree().get_nodes_in_group(FogZone.GROUP):
+			result = maxf(result, zone.density_at(camera.global_position))
+	return result
 
 
 # Sonne am Tag, Mond in der Nacht: dieselbe DirectionalLight3D, andere Richtung und Farbe.

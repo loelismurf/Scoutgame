@@ -1,5 +1,12 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/story/kapitel_4.tscn" id="story_4"]
+[ext_resource type="PackedScene" path="res://scenes/story/kapitel_5.tscn" id="story_5"]
+[ext_resource type="PackedScene" path="res://scenes/story/kapitel_6.tscn" id="story_6"]
+[ext_resource type="PackedScene" path="res://scenes/story/kapitel_7.tscn" id="story_7"]
+[ext_resource type="Resource" path="res://data/npcs/npc_mia.tres" id="npc_mia"]
+[ext_resource type="Resource" path="res://data/npcs/npc_jonas.tres" id="npc_jonas"]
+[ext_resource type="Resource" path="res://data/npcs/npc_noa.tres" id="npc_noa"]
 [ext_resource type="Material" path="res://assets/materials/build_ground.tres" id="build_ground"]
 [ext_resource type="Script" path="res://scripts/world/game_world.gd" id="1_game_world"]
 [ext_resource type="Script" path="res://scripts/world/terrain/world_streamer.gd" id="2_streamer"]
@@ -1073,6 +1080,32 @@ radius = 12.0
 
 [node name="Landmark" parent="Discoveries/Storchennest" instance=ExtResource("lm_storchennest")]
 
+[node name="Mia" parent="Interactables" instance=ExtResource("10_npc") groups=["snap_to_ground"]]
+position = Vector3(3.0, 0, 111.6)
+rotation_degrees = Vector3(0, -120, 0)
+data = ExtResource("npc_mia")
+
+[node name="Jonas" parent="Interactables" instance=ExtResource("10_npc") groups=["snap_to_ground"]]
+position = Vector3(4.6, 0, 112.6)
+rotation_degrees = Vector3(0, -90, 0)
+data = ExtResource("npc_jonas")
+
+[node name="Noa" parent="Interactables" instance=ExtResource("10_npc") groups=["snap_to_ground"]]
+position = Vector3(10.6, 0, 117.2)
+rotation_degrees = Vector3(0, -60, 0)
+data = ExtResource("npc_noa")
+
+[node name="Geschichte" type="Node3D" parent="."]
+editor_description = "Orte der Hauptgeschichte ab Kapitel 4 (tools/world/make_story_places.py)"
+
+[node name="Kapitel4" parent="Geschichte" instance=ExtResource("story_4")]
+
+[node name="Kapitel5" parent="Geschichte" instance=ExtResource("story_5")]
+
+[node name="Kapitel6" parent="Geschichte" instance=ExtResource("story_6")]
+
+[node name="Kapitel7" parent="Geschichte" instance=ExtResource("story_7")]
+
 [node name="Instances" type="Node3D" parent="."]
 script = ExtResource("38_instances")
 instance_scenes = Dictionary[String, PackedScene]({
@@ -1153,6 +1186,24 @@ position = Vector3(47.2, 0, 12)
 script = ExtResource("52_companions")
 
 [node name="NpcSpots" type="Node3D" parent="."]
+
+[node name="RudelMia" type="Marker3D" parent="NpcSpots"]
+position = Vector3(-5.7, 0, -8.3)
+rotation = Vector3(0, 0.6, 0)
+script = ExtResource("npc_spot")
+spot_id = "rudel_mia"
+
+[node name="RudelJonas" type="Marker3D" parent="NpcSpots"]
+position = Vector3(-6.1, 0, -6.6)
+rotation = Vector3(0, 1.6, 0)
+script = ExtResource("npc_spot")
+spot_id = "rudel_jonas"
+
+[node name="RudelNoa" type="Marker3D" parent="NpcSpots"]
+position = Vector3(-3.4, 0, -7.9)
+rotation = Vector3(0, -1.1, 0)
+script = ExtResource("npc_spot")
+spot_id = "rudel_noa"
 
 [node name="GislerHaus" type="Marker3D" parent="NpcSpots"]
 position = Vector3(-14, 0, 131)

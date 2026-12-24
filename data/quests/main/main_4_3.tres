@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/minigame_objective.gd" id="minigame"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("talk")
+description = "Begrüss das Rudel beim Falkennest"
+npc_id = "npc_mia"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("minigame")
+description = "Zeig am Knotentisch einen Knoten vor"
+minigame_id = "knot:*"
+amount = 1
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("talk")
+description = "Lass Jonas den Knoten nachmachen"
+npc_id = "npc_jonas"
+
+[sub_resource type="Resource" id="Objective_3"]
+script = ExtResource("talk")
+description = "Zähl durch. Frag Mia, wo Noa ist"
+npc_id = "npc_mia"
+
+[resource]
+script = ExtResource("quest")
+id = "main_4_3"
+title = "Die erste Übung"
+description = "Begrüssen, etwas zeigen, durchzählen. Was soll da schiefgehen?"
+category = "main"
+offer_text = "Die Kinder warten vor dem Falkennest. Der Knotentisch steht gleich daneben."
+completion_text = "«Eins, zwei …» Mia schaut sich um. «Noa wollte doch nur kurz in den Wald. Zum Verstecken. Das ist aber schon eine Weile her.» Jonas zeigt nach Westen. «Dort lang. Mit den Guetzli.»"
+required_quests = Array[String](["main_4_2"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2"), SubResource("Objective_3")])
+auto_start = true
+reward_xp = 100
+reward_skills = Array[String](["team", "organisation"])
+reward_batzen = 20

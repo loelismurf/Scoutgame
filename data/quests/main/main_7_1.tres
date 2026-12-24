@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="interact"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("talk")
+description = "Frag Herrn Gubler nach seinem Parkplatz"
+npc_id = "npc_gubler"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("interact")
+description = "Such beim Falkennest im Lagerbuch nach alten Fotos"
+interaction_id = "lagerbuch_foto"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("talk")
+description = "Zeig Herrn Gubler, was du gefunden hast"
+npc_id = "npc_gubler"
+
+[resource]
+script = ExtResource("quest")
+id = "main_7_1"
+title = "Parkplatz oder Wiese"
+description = "Auf der Lagerwiese soll ein Parkplatz entstehen. Genau dort, wo immer das Sternenlager war."
+category = "main"
+offer_text = "Herr Gubler hat die Pläne schon in der Tasche. Er ist kein schlechter Mensch, er macht sich Sorgen um das Dorf. Red mit ihm."
+completion_text = "Herr Gubler schaut das Foto lange an: ein Bub mit schiefer Krawatte trägt die Laterne über den Grat. «Das bin ja ich …» Er faltet den Plan zusammen. «Parkieren kann man auch beim Bahnhof. Wann ist das Fest?»"
+required_quests = Array[String](["main_6_4"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
+auto_start = true
+reward_xp = 130
+reward_skills = Array[String](["team", "organisation"])
+reward_batzen = 30

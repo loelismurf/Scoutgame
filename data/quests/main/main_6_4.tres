@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/sequence_objective.gd" id="sequence"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="interact"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("sequence")
+description = "Drück die vier Zeichensteine in der richtigen Reihenfolge"
+interaction_ids = Array[String](["stein_wasser", "stein_tanne", "stein_adler", "stein_sonne"])
+marker_delay_seconds = 240.0
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("interact")
+description = "Öffne die Truhe im Turm"
+interaction_id = "hohenfels_truhe"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("talk")
+description = "Erzähl der Eule, was du gefunden hast"
+npc_id = "npc_eule"
+
+[resource]
+script = ExtResource("quest")
+id = "main_6_4"
+title = "Vier Steine"
+description = "«Wo der Bach entspringt, geh los. Unter den Ästen wird es still. Über dir kreist einer, der alles sieht. Und wer ihm nachschaut, findet das Licht.»"
+category = "main"
+offer_text = "Im Hof stehen vier Steine mit Zeichen. Die Inschrift erzählt von einem Weg, und jeder Satz passt zu einem Stein."
+completion_text = "Die Eule hält die Laterne lange fest. «Damit ist an jedem Sternenlager jemand aus dem Rudel über den Grat gegangen, von hier drüben bis zur Lagerwiese. Und das ganze Tal hat gewartet, bis man das Licht sah.» Sie schaut dich an. «Was meinst du?»"
+required_quests = Array[String](["main_6_3"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
+auto_start = true
+reward_xp = 160
+reward_skills = Array[String](["orientierung", "ueberleben"])
+reward_batzen = 40

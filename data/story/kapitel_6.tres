@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="StoryChapterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/story_chapter_data.gd" id="1_chapter"]
+
+[resource]
+script = ExtResource("1_chapter")
+number = 6
+id = "kapitel_6"
+title = "Der vergessene Pfad"
+summary = "Der alte Weg ins Nebeltal ist verschüttet, und in der Ruine Hohenfels wartet ein Rätsel."
+quest_ids = Array[String](["main_6_1", "main_6_2", "main_6_3", "main_6_4"])
+completion_text = "Der Weg ins Nebeltal ist offen, und der Nebel lichtet sich. In deinen Händen liegt die Laterne vom letzten Sternenlager."

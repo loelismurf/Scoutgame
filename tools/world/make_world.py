@@ -105,6 +105,7 @@ STATION_Y = -6.0
 BRIDGE_Y = 0.3                  # Ufer beim Bachsteg
 VIEWPOINT = (27, 7.5, -6)       # Aussichtskanzel (x, y, z)
 ALP = (-62, 36.0, -330)         # Alp Sonnenegg: Mitte des Hofplatzes (x, y, z)
+RUIN = (378, 44.0, -404)        # Ruine Hohenfels im Nebeltal: Mitte des Hofs (x, y, z)
 SHORE_Y = -2.4                  # Seeufer: Bootsverleih und Volleyballfeld
 SWIM = (166, -2.9, 137)         # Badeplatz (x, y, z)
 TRACK_Z, SIDING_Z = 212, 216.5  # Hauptgleis und Abstellgleis
@@ -134,11 +135,13 @@ pads = [  # name, x, z, radius, height, falloff
     ('Badeplatz', SWIM[0], SWIM[2], 6, SWIM[1], 5),
     ('Spielwiese', 112, 126, 15, SHORE_Y, 10),
     ('Saegerei', 60, 119, 7, VILLAGE_Y, 8),
+    ('Hohenfels', RUIN[0], RUIN[2], 11, RUIN[1], 9),
 ]
 # Lichtungen und Weiden im Wald: Name, Mitte (x, z), halbe Breite und halbe Länge
 meadows = [
     ('Alpweide', -66, -312, 62, 50),
     ('Rehlichtung', -178, -98, 26, 20),
+    ('Nebeltal', 399, -420, 34, 28),
 ]
 # Hügel, Anstiege und Schlucht stehen in terrain_shape.py (auch das Blender-Skript der Schlucht braucht sie).
 hills, ramps = HILLS, RAMPS
@@ -182,8 +185,9 @@ path('Strasse Nord', [(-100, -280), (-114, -330), (-104, -390), (-62, -450), GAT
 path('Weg Bachsteg', [(14.4, -75), (42.8, -75)], 2.0)
 path('Weg Hirschlichtung', [(52.8, -75), (90, -72), (150, -58), (230, -78), (290, -104), (322, -117)], 2.0)
 path('Weg Alp', [(-70, -250), (-60, -275), (-64, -300), (-62, -309)], 2.0)
-path('Weg Schlucht', [(-60, -275), (-20, -292), (20, -312), (53, -321)], 1.8)
-path('Alter Weg', [(86, -322), (110, -316), (140, -304)], 1.4)
+path('Weg Schlucht', [(-60, -275), (-20, -292), (20, -312), (57.8, -322)], 1.8)
+path('Alter Weg', [(80, -322), (110, -316), (140, -304), (190, -298), (250, -296), (310, -302), (340, -318), (354, -345), (367, -371), (378, -391)], 1.4)
+path('Weg Bergsee', [(379, -389), (390, -396), (396, -408)], 1.2)
 path('Weg Abteilungswiese', [(0, 44), (-14, 45), (-28, 46)], 2.5)
 path('Weg Bauparzellen', [(-66, 46), (-74, 46)], 2.5)
 path('Zugang Altersheim', [(0, 158), (-9, 158)], 2.5, 'kies')
@@ -548,11 +552,13 @@ for i, (fx, fz, facing) in enumerate(pen):
     alp.part(KIT + 'kit_zaun/kit_zaun_fence_2m.tscn', (fx, 0, fz), math.radians(facing), node='Gehege%02d' % i)
     alp.part(KIT + 'kit_zaun/kit_zaun_post.tscn', (fx - (1 if facing == 0 else 0), 0, fz - (1 if facing else 0)), node='Gehegepfosten%02d' % i)
 
-# Tannbachschlucht mit Wasserfall und Brückenruine (Form in terrain_shape.py)
+# Tannbachschlucht mit Wasserfall (Form in terrain_shape.py). Brückenruine und neue Hängebrücke: scenes/buildings/haengebruecke.tscn
 gorge = Placer('Schlucht', *GORGE_ORIGIN, 0)
 gorge.part(PLACES + 'gorge_tannbach.glb', (0, 0, 0), node='Felswaende')
-gorge.part(PLACES + 'bridge_ruins.glb', (0, 0, 0), node='Brueckenruine')
 gorge.part(EFFECTS + 'waterfall_mist.tscn', FALL_FOOT, node='Gischt')
+
+# Nebeltal: Ruine Hohenfels
+Placer('Hohenfels', *RUIN, 0).part(PLACES + 'hohenfels_ruin.glb', (0, 0, 0), node='Ruine')
 
 # Birkensee: Steg, Bootsverleih, Volleyballfeld, Badeplatz mit Absperrseil
 Placer('Bootssteg', 150.5, -2.85, 98, 0).part(PLACES + 'lake_jetty.glb', (0, 0, 0), node='Steg')

@@ -14,6 +14,16 @@
 [ext_resource type="Resource" path="res://data/items/gemuese.tres" id="i_gemuese"]
 [ext_resource type="Resource" path="res://data/items/angelrute.tres" id="i_angelrute"]
 [ext_resource type="Resource" path="res://data/items/gitarre.tres" id="i_gitarre"]
+[ext_resource type="Script" path="res://scripts/data_types/garment_data.gd" id="garment"]
+[ext_resource type="Resource" path="res://data/looks/garments/windjacke.tres" id="g_windjacke"]
+[ext_resource type="Resource" path="res://data/looks/garments/regenjacke.tres" id="g_regenjacke"]
+[ext_resource type="Resource" path="res://data/looks/garments/regenhut.tres" id="g_regenhut"]
+[ext_resource type="Resource" path="res://data/looks/garments/gummistiefel.tres" id="g_gummistiefel"]
+[ext_resource type="Resource" path="res://data/looks/garments/trainerhose.tres" id="g_trainerhose"]
+[ext_resource type="Resource" path="res://data/looks/garments/sonnenbrille.tres" id="g_sonnenbrille"]
+[ext_resource type="Resource" path="res://data/looks/garments/uhr.tres" id="g_uhr"]
+[ext_resource type="Resource" path="res://data/looks/garments/fernglas.tres" id="g_fernglas"]
+[ext_resource type="Resource" path="res://data/looks/garments/rucksack_gross.tres" id="g_rucksack_gross"]
 
 [resource]
 script = ExtResource("1_shop")
@@ -21,4 +31,5 @@ id = "dorfladen"
 display_name = "Dorfladen Imhof"
 npc_id = "npc_imhof"
 items_for_sale = Array[ExtResource("2_item")]([ExtResource("3_apfel"), ExtResource("4_kekse"), ExtResource("5_naegel"), ExtResource("6_seil"), ExtResource("7_stoff"), ExtResource("8_farbe"), ExtResource("9_kompass"), ExtResource("10_saege"), ExtResource("i_gemuese"), ExtResource("i_angelrute"), ExtResource("i_gitarre")])
+garments_for_sale = Array[ExtResource("garment")]([ExtResource("g_windjacke"), ExtResource("g_regenjacke"), ExtResource("g_regenhut"), ExtResource("g_gummistiefel"), ExtResource("g_trainerhose"), ExtResource("g_sonnenbrille"), ExtResource("g_uhr"), ExtResource("g_fernglas"), ExtResource("g_rucksack_gross")])
 buys_categories = Array[String](["tool", "material", "clothing", "decoration"])

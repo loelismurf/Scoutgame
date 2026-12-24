@@ -10,3 +10,4 @@ display_name = "Sonnenbrille"
 icon = ExtResource("2_icon")
 slot = &"augen"
 order = 32
+price = 100

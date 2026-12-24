@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/building/suspension_bridge.gd" id="1_bridge"]
+[ext_resource type="PackedScene" path="res://assets/models/places/bridge_ruins.glb" id="ruins"]
+[ext_resource type="PackedScene" path="res://assets/models/buildings/suspension_bridge_anchor.glb" id="anchor"]
+[ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="2_interactable"]
+[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="3_palette"]
+
+[sub_resource type="SphereShape3D" id="Shape_reach"]
+radius = 2.0
+
+[sub_resource type="BoxMesh" id="Mesh_board"]
+size = Vector3(1.1, 0.75, 0.05)
+
+[sub_resource type="BoxMesh" id="Mesh_post"]
+size = Vector3(0.09, 1.7, 0.09)
+
+[node name="Haengebruecke" type="Node3D"]
+editor_description = "Hängebrücke über die Tannbachschlucht (Kapitel 5, SuspensionBridge). Ursprung = westliches Tor, die Brücke läuft nach +X. Etappen: data/buildings/haengebruecke.tres; «Vorher» ist die Ruine, solange die erste Etappe fehlt."
+script = ExtResource("1_bridge")
+ruins_origin = Vector3(69, 20, -306)
+
+[node name="Vorher" parent="." instance=ExtResource("ruins")]
+
+[node name="Pfosten" type="Node3D" parent="."]
+
+[node name="West" type="Node3D" parent="Pfosten"]
+
+[node name="Model" parent="Pfosten/West" instance=ExtResource("anchor")]
+position = Vector3(0, -0.05, 0)
+
+[node name="Ost" type="Node3D" parent="Pfosten"]
+position = Vector3(19.6, 0, 0)
+
+[node name="Model" parent="Pfosten/Ost" instance=ExtResource("anchor")]
+position = Vector3(0, -0.05, 0)
+
+[node name="Seile" type="Node3D" parent="."]
+
+[node name="Bretter" type="StaticBody3D" parent="."]
+
+[node name="Ehrentafel" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.9, 1.35, 2.2)
+mesh = SubResource("Mesh_board")
+script = ExtResource("3_palette")
+swatch = &"holz_hell"
+
+[node name="Names" type="Label3D" parent="Ehrentafel"]
+position = Vector3(0, 0, 0.03)
+pixel_size = 0.0018
+double_sided = false
+modulate = Color(0.2, 0.12, 0.06, 1)
+outline_size = 0
+text = "Gebaut von"
+font_size = 32
+autowrap_mode = 3
+width = 560.0
+
+[node name="PostLeft" type="MeshInstance3D" parent="Ehrentafel"]
+position = Vector3(-0.42, -0.5, -0.06)
+mesh = SubResource("Mesh_post")
+script = ExtResource("3_palette")
+swatch = &"holz_dunkel"
+
+[node name="PostRight" type="MeshInstance3D" parent="Ehrentafel"]
+position = Vector3(0.42, -0.5, -0.06)
+mesh = SubResource("Mesh_post")
+script = ExtResource("3_palette")
+swatch = &"holz_dunkel"
+
+[node name="Interactable" type="Area3D" parent="."]
+position = Vector3(-1.4, 1, 1.6)
+script = ExtResource("2_interactable")
+prompt_text = "Baustelle ansehen"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
+shape = SubResource("Shape_reach")
+
+[connection signal="interacted" from="Interactable" to="." method="_on_interactable_interacted"]

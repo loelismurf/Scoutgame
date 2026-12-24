@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/collect_objective.gd" id="collect"]
+[ext_resource type="Resource" path="res://data/items/fackel.tres" id="r_fackel"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/go_to_objective.gd" id="goto"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="interact"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("collect")
+description = "Nimm eine Fackel mit (Werkbank)"
+item = ExtResource("r_fackel")
+amount = 1
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("goto")
+description = "Steig ins Nebeltal hinunter zur Ruine Hohenfels"
+location_id = "hohenfels"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("interact")
+description = "Lies die Inschrift im Hof"
+interaction_id = "hohenfels_inschrift"
+
+[resource]
+script = ExtResource("quest")
+id = "main_6_3"
+title = "Im Nebel"
+description = "Im Nebeltal sieht man kaum die eigene Hand. Der Weg führt trotzdem ans Ziel."
+category = "main"
+offer_text = "Bleib auf dem Weg, dann findest du die Ruine auch im dichtesten Nebel. Eine Fackel hilft gegen das mulmige Gefühl."
+completion_text = "Auf dem Stein steht: «Wo der Bach entspringt, geh los. Unter den Ästen wird es still. Über dir kreist einer, der alles sieht. Und wer ihm nachschaut, findet das Licht.»"
+required_quests = Array[String](["main_6_2"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
+auto_start = true
+reward_xp = 120
+reward_skills = Array[String](["ueberleben", "orientierung"])
+reward_batzen = 25

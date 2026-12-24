@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/minigame_objective.gd" id="minigame"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/go_to_objective.gd" id="goto"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("minigame")
+description = "Zeig dem Rudel am Knotentisch einen Knoten"
+minigame_id = "knot:*"
+amount = 1
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("goto")
+description = "Lauf mit dem Rudel auf den Falkenhügel"
+location_id = "aussichtspunkt"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("talk")
+description = "Verabschiede dich von Mia"
+npc_id = "npc_mia"
+
+[resource]
+script = ExtResource("quest")
+id = "side_rudelsamstag"
+title = "Samstag beim Rudel"
+description = "Jeden Samstagnachmittag trifft sich das Wolfsrudel beim Falkennest."
+category = "side"
+giver_npc_id = "npc_mia"
+offer_text = "Du kommst! Heute wollen wir einen neuen Knoten lernen und dann um die Wette auf den Falkenhügel. Wer zuletzt oben ist, muss abwaschen!"
+completion_text = "Das war der beste Samstag! Also … bis zum nächsten."
+required_quests = Array[String](["main_4_5"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
+repeatable = true
+reward_xp = 45
+reward_skills = Array[String](["team", "organisation"])
+reward_batzen = 10
+only_weekdays = Array[int]([5])
+only_from_hour = 14
+only_to_hour = 18

@@ -35,6 +35,11 @@ func get_completion_notice() -> String:
 	return ""
 
 
+## Meldung, wenn sich der Fortschritt ändert, das Ziel aber noch nicht erfüllt ist (z. B. beim Rätsel). Leer = keine.
+func get_progress_notice(_before: int, _after: int) -> String:
+	return ""
+
+
 ## Zusatz im Quest-Tracker, der vom Zustand des Spielers abhängt (z. B. «noch 3»). Leer = keiner.
 func get_status(_state: PlayerState) -> String:
 	return ""

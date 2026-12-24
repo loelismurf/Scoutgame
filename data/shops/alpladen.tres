@@ -8,6 +8,12 @@
 [ext_resource type="Resource" path="res://data/items/stoff.tres" id="i_stoff"]
 [ext_resource type="Resource" path="res://data/items/seil.tres" id="i_seil"]
 [ext_resource type="Resource" path="res://data/items/naegel.tres" id="i_naegel"]
+[ext_resource type="Script" path="res://scripts/data_types/garment_data.gd" id="garment"]
+[ext_resource type="Resource" path="res://data/looks/garments/pulli_strick.tres" id="g_pulli_strick"]
+[ext_resource type="Resource" path="res://data/looks/garments/faserpelz.tres" id="g_faserpelz"]
+[ext_resource type="Resource" path="res://data/looks/garments/wollmuetze.tres" id="g_wollmuetze"]
+[ext_resource type="Resource" path="res://data/looks/garments/pfadihut_breit.tres" id="g_pfadihut_breit"]
+[ext_resource type="Resource" path="res://data/looks/garments/rucksack_gross.tres" id="g_rucksack_gross"]
 
 [resource]
 script = ExtResource("1_shop")
@@ -15,4 +21,5 @@ id = "alpladen"
 display_name = "Alpladen"
 npc_id = "dorf_alpladen"
 items_for_sale = Array[ExtResource("2_item")]([ExtResource("i_brot"), ExtResource("i_kekse"), ExtResource("i_mehl"), ExtResource("i_stoff"), ExtResource("i_seil"), ExtResource("i_naegel")])
+garments_for_sale = Array[ExtResource("garment")]([ExtResource("g_pulli_strick"), ExtResource("g_faserpelz"), ExtResource("g_wollmuetze"), ExtResource("g_pfadihut_breit"), ExtResource("g_rucksack_gross")])
 buys_categories = Array[String](["material", "food", "tool", "clothing", "decoration"])

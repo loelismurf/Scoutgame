@@ -10,3 +10,4 @@ display_name = "Sandalen"
 icon = ExtResource("2_icon")
 slot = &"schuhe"
 order = 19
+price = 70

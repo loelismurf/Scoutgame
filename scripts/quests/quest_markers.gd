@@ -70,7 +70,7 @@ func refresh() -> void:
 		_add_marker(target, true)
 
 	for npc: Npc in get_tree().get_nodes_in_group(Npc.GROUP):
-		if not targets.has(npc) and _has_offer(npc, state):
+		if npc.is_visible_in_tree() and not targets.has(npc) and _has_offer(npc, state):
 			_add_marker(npc, false)
 
 
@@ -123,12 +123,18 @@ func find_targets(objective: QuestObjective) -> Array[Node3D]:
 	if objective is TalkObjective or objective is DeliverObjective:
 		var npc_id: String = objective.get("npc_id")
 		for npc: Npc in tree.get_nodes_in_group(Npc.GROUP):
-			if npc.data.id == npc_id:
+			if npc.data.id == npc_id and npc.is_visible_in_tree():  # nicht das ausgeblendete Doppel (StoryPresence)
 				result.append(npc)
 	elif objective is InteractObjective:
 		for interactable: Interactable in tree.get_nodes_in_group(Interactable.GROUP):
 			if interactable.interaction_id == (objective as InteractObjective).interaction_id:
 				result.append(interactable)
+	elif objective is SequenceObjective:
+		result.append_array(_next_in_sequence(objective as SequenceObjective))
+	elif objective is ProjectObjective:
+		var site: BuildProject = Server.community_site((objective as ProjectObjective).building.id)
+		if site != null:
+			result.append(site)
 	elif objective is GoToObjective:
 		for location: QuestLocation in tree.get_nodes_in_group(QuestLocation.GROUP):
 			if location.location_id == (objective as GoToObjective).location_id:
@@ -145,6 +151,19 @@ func find_targets(objective: QuestObjective) -> Array[Node3D]:
 			var instance: Node3D = Server.find_building(build["id"])
 			if instance != null:
 				result.append(instance)
+	return result
+
+
+# Der nächste richtige Stein (sichtbar erst nach der Wartezeit des Rätsels).
+func _next_in_sequence(objective: SequenceObjective) -> Array[Node3D]:
+	var result: Array[Node3D] = []
+	var quest_log: QuestLog = Client.get_state().quest_log
+	for quest_id: String in quest_log.get_active_ids():
+		if quest_log.get_current_objective(quest_id) != objective:
+			continue
+		for interactable: Interactable in get_tree().get_nodes_in_group(Interactable.GROUP):
+			if interactable.interaction_id == objective.interaction_ids[quest_log.get_progress(quest_id)]:
+				result.append(interactable)
 	return result
 
 

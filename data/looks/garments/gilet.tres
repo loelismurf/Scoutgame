@@ -10,3 +10,4 @@ display_name = "Gilet"
 icon = ExtResource("2_icon")
 slot = &"oberteil"
 order = 8
+price = 110

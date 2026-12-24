@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="interact"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/go_to_objective.gd" id="goto"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("interact")
+description = "Bau am Weg ein Steinmännchen"
+interaction_id = "steinmann_1"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("interact")
+description = "Bau vor dem Aufstieg ein zweites"
+interaction_id = "steinmann_2"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("goto")
+description = "Steig auf den Nebelgrat"
+location_id = "nebelgrat"
+
+[resource]
+script = ExtResource("quest")
+id = "main_6_2"
+title = "Steinmännchen"
+description = "Wo kein Wegweiser steht, zeigen Steinmännchen den Weg."
+category = "main"
+offer_text = "Damit die Nächsten den Weg finden: Schichte an zwei Stellen ein Steinmännchen auf, das man von weitem sieht."
+completion_text = "Vom Grat schaust du auf ein Meer aus Nebel. Nur ein halber Turm ragt heraus. Hohenfels!"
+required_quests = Array[String](["main_6_1"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
+auto_start = true
+reward_xp = 120
+reward_skills = Array[String](["orientierung", "natur"])
+reward_batzen = 25

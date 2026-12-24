@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="palette_mesh"]
+[ext_resource type="PackedScene" path="res://assets/models/places/hohenfels_ruin.glb" id="2_hohenfels_ruin"]
+
+[node name="Zone_3_0" type="Node3D"]
+editor_description = "Von Hand gesetzte Gebäude und Dekoration der Zone 3/0 (erzeugt mit tools/world/make_world.py – Lage in Metern, Welt-Koordinaten)."
+
+[node name="Hohenfels" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 378, 44, -404)
+
+[node name="Ruine" parent="Hohenfels" instance=ExtResource("2_hohenfels_ruin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)

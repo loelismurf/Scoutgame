@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="StoryChapterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/story_chapter_data.gd" id="1_chapter"]
+
+[resource]
+script = ExtResource("1_chapter")
+number = 4
+id = "kapitel_4"
+title = "Wölfe am Samstag"
+summary = "Drei Kinder aus dem Dorf wollen Pfadi machen – und du leitest zum ersten Mal eine Übung."
+quest_ids = Array[String](["main_4_1", "main_4_2", "main_4_3", "main_4_4", "main_4_5"])
+completion_text = "Mia, Jonas und Noa kommen jetzt jeden Samstag um 14 Uhr zum Falkennest. Das Wolfsrudel lebt! Und die Eule schaut wieder öfter Richtung Schlucht …"

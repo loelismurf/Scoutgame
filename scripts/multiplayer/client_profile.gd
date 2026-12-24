@@ -40,6 +40,23 @@ static func set_look(look: CharacterLook) -> void:
 	_write(profile)
 
 
+## Gekaufte Kleider, damit das Startmenü sie zeigen kann. Was wirklich gilt, weiss der Server (Wardrobe).
+static func get_known_garments() -> Array[String]:
+	var result: Array[String] = []
+	for garment_id: Variant in load_profile().get("garments", []):
+		if garment_id is String:
+			result.append(garment_id)
+	return result
+
+
+static func remember_garments(garment_ids: Array[String]) -> void:
+	if garment_ids == get_known_garments():
+		return
+	var profile: Dictionary = load_profile()
+	profile["garments"] = garment_ids
+	_write(profile)
+
+
 static func get_access_key(server: String) -> String:
 	return String(load_profile().get("server_keys", {}).get(server, ""))
 

@@ -1,5 +1,5 @@
 # Hauptgeschichte im echten Spiel: Kapitel 1 mit Story-Instanz und Pfadiname, Kapitelabschluss,
-# Kapitel 2 und 3 als Kette. Alles über die Server-Anfragen, wie es Welt-Objekte und Fenster auch tun.
+# Kapitel 2 und 3 als Kette (Kapitel 4 bis 7: test_story_late.gd). Alles über die Server-Anfragen, wie es Welt-Objekte und Fenster auch tun.
 extends GutTest
 
 const MAIN_SCENE: PackedScene = preload("res://scenes/main/main.tscn")
@@ -64,7 +64,7 @@ func _reach(location_name: String) -> void:
 
 func test_1_story_starts_by_itself() -> void:
 	assert_true(_quests().is_active("main_1_1"), "die erste Hauptaufgabe beginnt von selbst")
-	assert_eq(GameData.get_story_chapters().size(), 3)
+	assert_eq(GameData.get_story_chapters().size(), 7)
 	assert_eq(GameData.get_chapter_of_quest("main_1_3").number, 1)
 
 

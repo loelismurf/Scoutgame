@@ -22,6 +22,18 @@ extends Resource
 ## Stiefel: Lange Hosen stecken im Schaft.
 @export var tucks_trousers: bool = false
 
+@export_group("Kaufen")
+## Preis in Batzen. Welcher Laden es führt, steht in ShopData.garments_for_sale. 0 = nicht zu kaufen.
+@export_range(0, 1000, 5) var price: int = 0
+## Stück, das man nicht kaufen kann, sondern bekommt: Hinweis im Fenster «Aussehen».
+@export var unlock_hint: String = ""
+@export_group("")
+
+
+## Hat jede Person von Anfang an.
+func is_starter() -> bool:
+	return price == 0 and unlock_hint.is_empty()
+
 
 func get_mesh_names() -> Array[String]:
 	return mesh_names if not mesh_names.is_empty() else [id] as Array[String]

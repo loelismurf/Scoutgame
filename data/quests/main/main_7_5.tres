@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="interact"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/minigame_objective.gd" id="minigame"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+[ext_resource type="Script" path="res://scripts/data_types/garment_data.gd" id="garment"]
+[ext_resource type="Resource" path="res://data/looks/garments/tshirt_lager.tres" id="g_tshirt_lager"]
+[ext_resource type="Resource" path="res://data/items/sternenlaterne.tres" id="r_sternenlaterne"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("interact")
+description = "Zünd mit der Laterne das Feuer an"
+interaction_id = "fest_feuer"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("minigame")
+description = "Spiel auf der Gitarre das Lied vom Sternenlager"
+minigame_id = "song:sternenlager"
+amount = 1
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("talk")
+description = "Setz dich zur Eule"
+npc_id = "npc_eule"
+
+[resource]
+script = ExtResource("quest")
+id = "main_7_5"
+title = "Unter den Sternen"
+description = "Das ganze Tal sitzt um ein Feuer."
+category = "main"
+offer_text = "Alle sind da. Jemand muss das Feuer anzünden, und jemand muss anfangen zu singen. Rat mal, wer."
+completion_text = "«Weisst du, was in jener Nacht das Schlimmste war?», fragt die Eule. «Nicht die Brücke. Dass niemand mehr gefragt hat, wann das nächste Sternenlager ist.» Neben ihr beugt sich Noa vor. «Wann ist das nächste Sternenlager?» Die Eule lacht, bis ihr die Tränen kommen."
+required_quests = Array[String](["main_7_4"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
+reward_garments = Array[ExtResource("garment")]([ExtResource("g_tshirt_lager")])
+carried_item = ExtResource("r_sternenlaterne")
+auto_start = true
+reward_xp = 300
+reward_skills = Array[String](["team", "kreativitaet"])
+reward_batzen = 60

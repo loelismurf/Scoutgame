@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/project_objective.gd" id="project"]
+[ext_resource type="Resource" path="res://data/buildings/haengebruecke.tres" id="r_haengebruecke"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/go_to_objective.gd" id="goto"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("project")
+description = "Bau mit dem Tal die Hängebrücke über die Schlucht"
+building = ExtResource("r_haengebruecke")
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("goto")
+description = "Geh über die Brücke ans andere Ufer"
+location_id = "schlucht_ost"
+
+[resource]
+script = ExtResource("quest")
+id = "main_5_3"
+title = "Die Hängebrücke"
+description = "Drei Etappen: Pfosten, Tragseile, Bretter. Alle im Tal dürfen mithelfen."
+category = "main"
+offer_text = "Die Baustelle ist am Brückentor bei der Schlucht. Bring das Material dorthin und pack an. Bretter und Seile machst du an der Werkbank."
+completion_text = "Sie schwankt. Sie knarrt. Sie hält! Unter dir rauscht der Tannbach, und vor dir liegt ein Weg, den seit dreissig Jahren niemand gegangen ist."
+required_quests = Array[String](["main_5_2"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+auto_start = true
+reward_xp = 160
+reward_skills = Array[String](["baukunst", "team"])
+reward_batzen = 40

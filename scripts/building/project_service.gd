@@ -166,7 +166,10 @@ func _finish_stage(player_id: int, site: BuildProject, building: BuildingData, p
 		else:
 			project["pending_rewards"][account_id] = xp
 	_record_in_chronicle(site, building, project)
-	_server._process_quest_event(player_id, QuestEvent.new(QuestEvent.BUILDING_BUILT, building.id))
+	# Ein Bau des ganzen Tals zählt für alle, die gerade da sind.
+	var is_community: bool = String(site.get_meta(&"owner", "")) == Permissions.OWNER_WORLD
+	for builder: int in (_server.get_player_ids() if is_community else [player_id]):
+		_server._process_quest_event(builder, QuestEvent.new(QuestEvent.BUILDING_BUILT, building.id))
 
 
 # Abteilungschronik (Block E): Bauten auf dem Abteilungsplatz oder für die Abteilung freigegeben.

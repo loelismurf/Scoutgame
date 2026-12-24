@@ -9,6 +9,8 @@ extends Resource
 @export var npc_id: String = ""
 ## Was der Laden verkauft.
 @export var items_for_sale: Array[ItemData] = []
+## Kleider im Sortiment. Preis: GarmentData.price.
+@export var garments_for_sale: Array[GarmentData] = []
 ## Welche Arten von Gegenständen der Laden ankauft (ItemData.category). Nur mit sell_price > 0.
 @export var buys_categories: Array[String] = []
 

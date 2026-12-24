@@ -10,3 +10,4 @@ display_name = "Geflochtenes Armband"
 icon = ExtResource("2_icon")
 slot = &"handgelenk"
 order = 34
+unlock_hint = "Belohnung am Ende von Kapitel 4"

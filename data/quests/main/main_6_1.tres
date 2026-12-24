@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/go_to_objective.gd" id="goto"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="interact"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("goto")
+description = "Folge dem alten Weg hinter der Brücke nach Osten"
+location_id = "alter_weg"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("interact")
+description = "Räum das Geröll weg"
+interaction_id = "steinschlag_1"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("interact")
+description = "Räum den nächsten Haufen weg"
+interaction_id = "steinschlag_2"
+
+[sub_resource type="Resource" id="Objective_3"]
+script = ExtResource("interact")
+description = "Räum den letzten Haufen weg"
+interaction_id = "steinschlag_3"
+
+[resource]
+script = ExtResource("quest")
+id = "main_6_1"
+title = "Geröll auf dem Weg"
+description = "Das Unwetter von damals hat den Weg verschüttet."
+category = "main"
+offer_text = "Hinter der Brücke führt der alte Weg dem Hang entlang nach Osten. Irgendwo dort soll ein Steinschlag liegen."
+completion_text = "Der Weg ist frei. Unter dem letzten Stein lag ein verrosteter Pfadiknopf. Jemand hat hier vor dir gegraben."
+required_quests = Array[String](["main_5_4"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2"), SubResource("Objective_3")])
+auto_start = true
+reward_xp = 120
+reward_skills = Array[String](["natur", "ueberleben"])
+reward_batzen = 25

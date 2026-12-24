@@ -82,7 +82,8 @@ func test_missing_material_is_refused() -> void:
 	assert_false(Client.handle_craft(GUEST, "brett", here))
 	assert_false(Client.handle_build(GUEST, "sitzbank", Transform3D(Basis(), here + Vector3(0, 0, -2)), here))
 	assert_eq(_guest_count("bretter"), 0, "kein Brett ohne Holz")
-	assert_eq(Server.get_buildings_data().size(), 0, "keine Bank ohne Material")
+	assert_false(Server.get_buildings_data().any(func(data: Dictionary) -> bool: return data["building_id"] == "sitzbank"),
+		"keine Bank ohne Material")
 
 
 func test_tricky_paths_and_unknown_senders_are_ignored() -> void:

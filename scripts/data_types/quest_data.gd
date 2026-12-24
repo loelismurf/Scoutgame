@@ -26,6 +26,8 @@ extends Resource
 @export var objectives: Array[QuestObjective] = []
 ## Belohnung beim Abschluss.
 @export var reward_items: Array[ItemAmount] = []
+## Kleidungsstücke als Belohnung (nur, wenn man sie noch nicht hat).
+@export var reward_garments: Array[GarmentData] = []
 ## Hauptgeschichte: beginnt von selbst, sobald die Vorbedingungen erfüllt sind (keine Figur nötig).
 @export var auto_start: bool = false
 ## Wiederholbar (Jobs, gute Taten): taucht nach dem Abschluss wieder auf. Erfahrung nimmt bei häufiger
@@ -46,6 +48,11 @@ extends Resource
 ## Solche Quests stehen in keiner Datei; sie entstehen aus ihrer ID immer gleich neu.
 var generated: bool = false
 
+@export_group("Unterwegs")
+## Das trägt die Figur, solange die Aufgabe läuft (z. B. die Sternenlaterne); es kommt nicht in den Rucksack.
+@export var carried_item: ItemData
+## Erst ab diesem Ziel (0 = von Anfang an).
+@export var carried_from_step: int = 0
 @export_group("Nur zu bestimmten Zeiten")
 ## Nur an diesen Wochentagen anzunehmen (0 = Montag … 6 = Sonntag), z. B. [2] = Mittwoch (Markttag).
 ## Leer = an jedem Tag.

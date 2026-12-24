@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/deliver_objective.gd" id="deliver"]
+[ext_resource type="Resource" path="res://data/items/seil.tres" id="r_seil"]
+[ext_resource type="Script" path="res://scripts/data_types/item_amount.gd" id="amount"]
+[ext_resource type="Resource" path="res://data/items/holz.tres" id="r_holz"]
+[ext_resource type="Resource" path="res://data/items/bretter.tres" id="r_bretter"]
+[ext_resource type="Resource" path="res://data/items/naegel.tres" id="r_naegel"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("talk")
+description = "Hol Bauer Zbinden auf der Alp dazu"
+npc_id = "npc_zbinden_father"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("talk")
+description = "Frag Frau Imhof nach Nägeln"
+npc_id = "npc_imhof"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("deliver")
+description = "Bring Rüegg drei Seile zum Prüfen"
+item = ExtResource("r_seil")
+npc_id = "npc_rueegg"
+amount = 3
+
+[sub_resource type="Resource" id="Reward_0"]
+script = ExtResource("amount")
+item = ExtResource("r_holz")
+amount = 10
+
+[sub_resource type="Resource" id="Reward_1"]
+script = ExtResource("amount")
+item = ExtResource("r_bretter")
+amount = 10
+
+[sub_resource type="Resource" id="Reward_2"]
+script = ExtResource("amount")
+item = ExtResource("r_seil")
+amount = 5
+
+[sub_resource type="Resource" id="Reward_3"]
+script = ExtResource("amount")
+item = ExtResource("r_naegel")
+amount = 6
+
+[resource]
+script = ExtResource("quest")
+id = "main_5_2"
+title = "Das Dorf packt an"
+description = "Allein baut niemand eine Brücke."
+category = "main"
+offer_text = "Bauer Zbinden war damals beim Bau dabei. Und in Frau Imhofs Laden steht seit Jahren eine Kiste Nägel, die niemand kauft."
+completion_text = "«Die Seile halten.» Rüegg klopft auf einen Stapel Holz. «Zbinden hat Balken geschickt, Imhof die Nägel, und die Bretter sind von mir. Nimm mit, so viel du tragen kannst.»"
+required_quests = Array[String](["main_5_1"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
+reward_items = Array[ExtResource("amount")]([SubResource("Reward_0"), SubResource("Reward_1"), SubResource("Reward_2"), SubResource("Reward_3")])
+auto_start = true
+reward_xp = 110
+reward_skills = Array[String](["team", "organisation"])
+reward_batzen = 25

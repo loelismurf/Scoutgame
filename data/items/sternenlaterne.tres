@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/icons/items/sternenlaterne.png" id="icon"]
+[ext_resource type="PackedScene" path="res://scenes/effects/star_lantern.tscn" id="model"]
+
+[resource]
+script = ExtResource("1_item")
+id = "sternenlaterne"
+display_name = "Sternenlaterne"
+description = "Die Laterne vom letzten Sternenlager. Man trägt sie nur, wenn das ganze Tal wartet."
+icon = ExtResource("icon")
+model = ExtResource("model")
+held_upright = true
+color = Color(1, 0.8, 0.45, 1)
+max_stack = 1
+category = "decoration"
+buy_price = 0
+sell_price = 0

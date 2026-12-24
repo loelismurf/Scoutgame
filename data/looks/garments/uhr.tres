@@ -10,3 +10,4 @@ display_name = "Uhr"
 icon = ExtResource("2_icon")
 slot = &"handgelenk"
 order = 33
+price = 200

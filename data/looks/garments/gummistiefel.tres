@@ -12,3 +12,4 @@ slot = &"schuhe"
 order = 18
 hides = Array[String](["Body_Feet"])
 tucks_trousers = true
+price = 130

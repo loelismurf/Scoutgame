@@ -10,3 +10,4 @@ display_name = "Rucksack, gross"
 icon = ExtResource("2_icon")
 slot = &"ruecken"
 order = 28
+price = 300

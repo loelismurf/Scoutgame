@@ -1,0 +1,168 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_point.tscn" id="scenes_interactables_task_point_tscn"]
+[ext_resource type="Script" path="res://scripts/story/story_presence.gd" id="scripts_story_story_presence_gd"]
+[ext_resource type="PackedScene" path="res://assets/models/props/pennant_pole.glb" id="assets_models_props_pennant_pole_glb"]
+[ext_resource type="Resource" path="res://data/npcs/npc_mia.tres" id="data_npcs_npc_mia_tres"]
+[ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="scenes_npc_npc_tscn"]
+[ext_resource type="Resource" path="res://data/npcs/npc_jonas.tres" id="data_npcs_npc_jonas_tres"]
+[ext_resource type="Resource" path="res://data/npcs/npc_noa.tres" id="data_npcs_npc_noa_tres"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_crumbs.tscn" id="scenes_interactables_task_crumbs_tscn"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_yarn.tscn" id="scenes_interactables_task_yarn_tscn"]
+[ext_resource type="PackedScene" path="res://assets/models/props/fallen_branches.glb" id="assets_models_props_fallen_branches_glb"]
+
+[node name="Kapitel4" type="Node3D"]
+editor_description = "Orte zu Kapitel 4 «Wölfe am Samstag». Erzeugt von tools/world/make_story_places.py."
+
+[node name="Anschlag" instance=ExtResource("scenes_interactables_task_point_tscn") parent="." groups=["snap_to_ground"]]
+position = Vector3(6.6, 0, 121)
+interaction_id = "rudel_zettel"
+prompt_text = "Zettel aufhängen"
+only_when_needed = true
+
+[node name="Zettel" type="Node3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(7.72, 0, 121.4)
+script = ExtResource("scripts_story_story_presence_gd")
+from_quest = "main_4_1"
+from_step = 3
+metadata/keep_clear_radius = 3
+
+[node name="Text" type="Label3D" parent="Zettel"]
+position = Vector3(0, 1.25, 0)
+rotation_degrees = Vector3(0, -90, 0)
+pixel_size = 0.0022
+double_sided = false
+modulate = Color(0.45, 0.1, 0.05, 1)
+outline_size = 0
+text = "Wolfsrudel!
+Samstag, 14 Uhr,
+beim Falkennest"
+font_size = 40
+
+[node name="Wimpelmast" instance=ExtResource("scenes_interactables_task_point_tscn") parent="." groups=["snap_to_ground"]]
+position = Vector3(6.4, 0, -11.2)
+interaction_id = "rudel_wimpel"
+prompt_text = "Wimpel hissen"
+only_when_needed = true
+
+[node name="Rudelwimpel" type="Node3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(6.4, 0, -11.2)
+script = ExtResource("scripts_story_story_presence_gd")
+from_quest = "main_4_2"
+from_step = 3
+metadata/keep_clear_radius = 3
+
+[node name="Mast" instance=ExtResource("assets_models_props_pennant_pole_glb") parent="Rudelwimpel"]
+position = Vector3(0, 0, 0)
+rotation_degrees = Vector3(0, 200, 0)
+scale = Vector3(0.75, 0.75, 0.75)
+
+[node name="Rudel" type="Node3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-4.6, 0, -7.4)
+script = ExtResource("scripts_story_story_presence_gd")
+from_quest = "main_4_3"
+until_quest = "main_4_5"
+replaces_npcs = Array[String](["npc_mia", "npc_jonas"])
+metadata/keep_clear_radius = 4
+
+[node name="Mia" instance=ExtResource("scenes_npc_npc_tscn") parent="Rudel" groups=["snap_to_ground"]]
+position = Vector3(-1.1, 0, -0.9)
+rotation_degrees = Vector3(0, 36.5, 0)
+data = ExtResource("data_npcs_npc_mia_tres")
+use_schedule = false
+says = "Wir sind ein Rudel! Darf ich vorne gehen?"
+
+[node name="Jonas" instance=ExtResource("scenes_npc_npc_tscn") parent="Rudel" groups=["snap_to_ground"]]
+position = Vector3(-1.5, 0, 0.8)
+rotation_degrees = Vector3(0, 95.0, 0)
+data = ExtResource("data_npcs_npc_jonas_tres")
+use_schedule = false
+says = "Ich habe Schnur dabei. Und ein Ersatzgwunderli. Und Schnur."
+
+[node name="NoaUebung" type="Node3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-3.4, 0, -7.9)
+script = ExtResource("scripts_story_story_presence_gd")
+from_quest = "main_4_3"
+until_quest = "main_4_3"
+until_step = 3
+replaces_npcs = Array[String](["npc_noa"])
+metadata/keep_clear_radius = 3
+
+[node name="Noa" instance=ExtResource("scenes_npc_npc_tscn") parent="NoaUebung" groups=["snap_to_ground"]]
+position = Vector3(0, 0, 0)
+rotation_degrees = Vector3(0, -56.3, 0)
+data = ExtResource("data_npcs_npc_noa_tres")
+use_schedule = false
+says = "Wann kommt der Wald?"
+
+[node name="NoaZurueck" type="Node3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-3.4, 0, -7.9)
+script = ExtResource("scripts_story_story_presence_gd")
+from_quest = "main_4_4"
+from_step = 3
+until_quest = "main_4_5"
+replaces_npcs = Array[String](["npc_noa"])
+metadata/keep_clear_radius = 3
+
+[node name="Noa" instance=ExtResource("scenes_npc_npc_tscn") parent="NoaZurueck" groups=["snap_to_ground"]]
+position = Vector3(0, 0, 0)
+rotation_degrees = Vector3(0, -56.3, 0)
+data = ExtResource("data_npcs_npc_noa_tres")
+use_schedule = false
+says = "Das nächste Mal sage ich, wohin ich gehe. Aber es war ein sehr gutes Versteck."
+
+[node name="Spur1" type="Node3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-24.5, 0, -20.4)
+script = ExtResource("scripts_story_story_presence_gd")
+from_quest = "main_4_3"
+from_step = 3
+until_quest = "main_4_4"
+until_step = 99
+metadata/keep_clear_radius = 3
+
+[node name="Kruemel" instance=ExtResource("scenes_interactables_task_crumbs_tscn") parent="Spur1" groups=["snap_to_ground"]]
+position = Vector3(0, 0, 0)
+interaction_id = "spur_kruemel"
+prompt_text = "Krümel anschauen"
+
+[node name="Spur2" type="Node3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-45, 0, -27)
+script = ExtResource("scripts_story_story_presence_gd")
+from_quest = "main_4_3"
+from_step = 3
+until_quest = "main_4_4"
+until_step = 99
+metadata/keep_clear_radius = 3
+
+[node name="Faden" instance=ExtResource("scenes_interactables_task_yarn_tscn") parent="Spur2" groups=["snap_to_ground"]]
+position = Vector3(0, 0, 0)
+interaction_id = "spur_faden"
+prompt_text = "Faden anschauen"
+
+[node name="Versteck" type="Node3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-59, 0, -17)
+script = ExtResource("scripts_story_story_presence_gd")
+from_quest = "main_4_3"
+from_step = 3
+until_quest = "main_4_4"
+until_step = 3
+replaces_npcs = Array[String](["npc_noa"])
+metadata/keep_clear_radius = 4
+
+[node name="Aeste1" instance=ExtResource("assets_models_props_fallen_branches_glb") parent="Versteck" groups=["snap_to_ground"]]
+position = Vector3(-1.0, 0, 0.7)
+rotation_degrees = Vector3(0, 35, 0)
+scale = Vector3(1.2, 1.2, 1.2)
+
+[node name="Aeste2" instance=ExtResource("assets_models_props_fallen_branches_glb") parent="Versteck" groups=["snap_to_ground"]]
+position = Vector3(1.1, 0, 0.9)
+rotation_degrees = Vector3(0, 140, 0)
+scale = Vector3(1.2, 1.2, 1.2)
+
+[node name="Noa" instance=ExtResource("scenes_npc_npc_tscn") parent="Versteck" groups=["snap_to_ground"]]
+position = Vector3(0, 0, 0)
+rotation_degrees = Vector3(0, 7.6, 0)
+data = ExtResource("data_npcs_npc_noa_tres")
+use_schedule = false
+pose = &"sit_ground"
+says = "Psst! Ich bin ein Fuchs."

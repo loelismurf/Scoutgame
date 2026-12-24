@@ -74,15 +74,29 @@ func _ready() -> void:
 		Events.message_requested.emit(tr("Keine Luft mehr"), tr("Du steigst an die Oberfläche. Hol kurz Atem, dann kannst du weitertauchen.")))
 	_interactor.set_radius(config.interaction_radius)
 	add_to_group(LOCAL_GROUP)
-	_visual.look = ClientProfile.get_look()
-	Events.look_changed.connect(func() -> void: _visual.look = ClientProfile.get_look())
+	_dress()
+	Events.look_changed.connect(_dress)
+	Client.progression_changed.connect(_dress)  # neues Kleidungsstück oder Spielstand geladen
 	# Als Client entscheidet der entfernte Server – der lokale Server-Autoload bleibt leer.
 	Network.ensure_started()
 	if Network.is_server():
 		Server.register_player(player_id, self)
 	Client.request_finished.connect(_on_request_finished)
+	Client.quests_changed.connect(_carry_for_story)
+	_carry_for_story()
 	_animator.struck.connect(_on_struck)
 	Events.menu_toggled.connect(func(is_open: bool) -> void: _controls_enabled = not is_open)
+
+
+# Was eine laufende Aufgabe in die Hand gibt (QuestData.carried_item, z. B. die Sternenlaterne).
+func _carry_for_story() -> void:
+	var state: PlayerState = Client.get_state()
+	var carried: ItemData = null
+	for quest_id: String in state.quest_log.get_active_ids() if state != null else [] as Array[String]:
+		var quest: QuestData = GameData.get_quest(quest_id)
+		if quest.carried_item != null and state.quest_log.get_step(quest_id) >= quest.carried_from_step:
+			carried = quest.carried_item
+	_animator.carried = carried
 
 
 func _exit_tree() -> void:
@@ -266,6 +280,15 @@ func _face_work(delta: float) -> void:
 		towards.y = 0.0
 		if towards.length() > 0.2:
 			_turn_towards(towards.normalized(), delta)
+
+
+# Zieht der Figur an, was im Profil steht und ihr gehört.
+func _dress() -> void:
+	var look: CharacterLook = Client.wearable_look()
+	if _visual.look == null or _visual.look.to_dict() != look.to_dict():
+		_visual.look = look
+	if Client.get_state() != null:
+		ClientProfile.remember_garments(Client.get_state().wardrobe.owned)
 
 
 ## Schulterblick beim Angeln ein- und ausschalten.

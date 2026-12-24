@@ -2,8 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="palette_mesh"]
 [ext_resource type="PackedScene" path="res://assets/models/places/gorge_tannbach.glb" id="2_gorge_tannbach"]
-[ext_resource type="PackedScene" path="res://assets/models/places/bridge_ruins.glb" id="3_bridge_ruins"]
-[ext_resource type="PackedScene" path="res://scenes/effects/waterfall_mist.tscn" id="4_waterfall_mist"]
+[ext_resource type="PackedScene" path="res://scenes/effects/waterfall_mist.tscn" id="3_waterfall_mist"]
 
 [node name="Zone_2_0" type="Node3D"]
 editor_description = "Von Hand gesetzte Gebäude und Dekoration der Zone 2/0 (erzeugt mit tools/world/make_world.py – Lage in Metern, Welt-Koordinaten)."
@@ -14,8 +13,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 69, 20, -306)
 [node name="Felswaende" parent="Schlucht" instance=ExtResource("2_gorge_tannbach")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="Brueckenruine" parent="Schlucht" instance=ExtResource("3_bridge_ruins")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-
-[node name="Gischt" parent="Schlucht" instance=ExtResource("4_waterfall_mist")]
+[node name="Gischt" parent="Schlucht" instance=ExtResource("3_waterfall_mist")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 11.0538, -34.2)

@@ -9,4 +9,4 @@ id = "kapitel_3"
 title = "Die Karte spricht"
 summary = "Die Zeichen im Lagerbuch mit Karte und Kompass entschlüsseln und herausfinden, wohin sie führen."
 quest_ids = Array[String](["main_3_1", "main_3_2", "main_3_3", "main_3_4", "main_3_5"])
-completion_text = "Drei Wegzeichen, eine alte Brücke, und dahinter der vergessene Weg ins Nebeltal. Fortsetzung folgt …"
+completion_text = "Drei Wegzeichen, eine alte Brücke, und dahinter der vergessene Weg ins Nebeltal. Aber eine Brücke baut man nicht allein."

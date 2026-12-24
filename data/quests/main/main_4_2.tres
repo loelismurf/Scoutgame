@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/collect_objective.gd" id="collect"]
+[ext_resource type="Resource" path="res://data/items/wimpel.tres" id="r_wimpel"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="interact"]
+[ext_resource type="Script" path="res://scripts/data_types/item_amount.gd" id="amount"]
+[ext_resource type="Resource" path="res://data/items/kekse.tres" id="r_kekse"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("talk")
+description = "Frag Tante Vreni nach einem Zvieri für die Kinder"
+npc_id = "npc_vreni"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("collect")
+description = "Näh oder besorg einen Wimpel für das Rudel"
+item = ExtResource("r_wimpel")
+amount = 1
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("interact")
+description = "Hiss den Wimpel beim Falkennest"
+interaction_id = "rudel_wimpel"
+
+[sub_resource type="Resource" id="Objective_3"]
+script = ExtResource("talk")
+description = "Zeig ihn der Eule"
+npc_id = "npc_eule"
+
+[sub_resource type="Resource" id="Reward_0"]
+script = ExtResource("amount")
+item = ExtResource("r_kekse")
+amount = 3
+
+[resource]
+script = ExtResource("quest")
+id = "main_4_2"
+title = "Gut vorbereitet"
+description = "Ein Rudel braucht einen Wimpel, etwas zu essen und jemanden mit einem Plan."
+category = "main"
+offer_text = "Am Nähtisch entsteht aus Stoff, Garn und Farbe ein Wimpel. Und Tante Vreni weiss, was Kinder um vier Uhr am liebsten mögen."
+completion_text = "Der Wimpel flattert. «Jetzt sieht man von der Strasse aus, dass hier jemand ist», sagt die Eule. «Die drei stehen übrigens schon hinter dem Holzstoss und meinen, ich sähe sie nicht.»"
+required_quests = Array[String](["main_4_1"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2"), SubResource("Objective_3")])
+reward_items = Array[ExtResource("amount")]([SubResource("Reward_0")])
+auto_start = true
+reward_xp = 100
+reward_skills = Array[String](["kreativitaet", "organisation"])
+reward_batzen = 20

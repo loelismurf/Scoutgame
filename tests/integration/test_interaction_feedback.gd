@@ -58,7 +58,7 @@ func _step() -> int:
 
 func _go_to_npc(npc_id: String) -> void:
 	for npc: Npc in get_tree().get_nodes_in_group(Npc.GROUP):
-		if npc.data.id == npc_id:
+		if npc.data.id == npc_id and npc.is_visible_in_tree():
 			await _go_to(npc)
 
 

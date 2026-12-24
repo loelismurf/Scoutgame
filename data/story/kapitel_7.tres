@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="StoryChapterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/story_chapter_data.gd" id="1_chapter"]
+
+[resource]
+script = ExtResource("1_chapter")
+number = 7
+id = "kapitel_7"
+title = "Das Sternenlager"
+summary = "Nach dreissig Jahren feiert das Tannental wieder zusammen – wenn aus der Lagerwiese kein Parkplatz wird."
+quest_ids = Array[String](["main_7_1", "main_7_2", "main_7_3", "main_7_4", "main_7_5"])
+completion_text = "Das Sternenlager gehört wieder zum Tannental. Die Laterne brennt jetzt auf dem Falkenhügel. Und im Tal gibt es immer jemanden, der eine Geschichte für dich hat."

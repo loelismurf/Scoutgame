@@ -109,7 +109,7 @@ func test_building_pops_to_full_size() -> void:
 	Server.get_state(Server.LOCAL_PLAYER_ID).inventory.add("bretter", 2)
 	await wait_physics_frames(2)
 	assert_true(Server.request_build(Server.LOCAL_PLAYER_ID, "sitzbank", zone.global_transform).ok)
-	var bench: Node3D = _main.get_node("World/Buildings").get_child(0)
+	var bench: Node3D = _main.get_node("World/Buildings").get_child(-1)  # das jüngste Gebäude
 	assert_lt(bench.scale.x, 0.9, "startet klein")
 	await wait_seconds(0.7)
 	assert_almost_eq(bench.scale.x, 1.0, 0.01, "endet in voller Grösse")

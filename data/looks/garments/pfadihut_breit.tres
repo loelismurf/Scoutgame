@@ -11,3 +11,4 @@ icon = ExtResource("2_icon")
 slot = &"kopf"
 order = 24
 flattens_hair = 1.0
+price = 180

@@ -10,6 +10,12 @@
 [ext_resource type="Resource" path="res://data/items/farbe.tres" id="i_farbe"]
 [ext_resource type="Resource" path="res://data/items/seil.tres" id="i_seil"]
 [ext_resource type="Resource" path="res://data/items/naegel.tres" id="i_naegel"]
+[ext_resource type="Script" path="res://scripts/data_types/garment_data.gd" id="garment"]
+[ext_resource type="Resource" path="res://data/looks/garments/sonnenhut.tres" id="g_sonnenhut"]
+[ext_resource type="Resource" path="res://data/looks/garments/stirnband.tres" id="g_stirnband"]
+[ext_resource type="Resource" path="res://data/looks/garments/sandalen.tres" id="g_sandalen"]
+[ext_resource type="Resource" path="res://data/looks/garments/gilet.tres" id="g_gilet"]
+[ext_resource type="Resource" path="res://data/looks/garments/sonnenbrille.tres" id="g_sonnenbrille"]
 
 [resource]
 script = ExtResource("1_shop")
@@ -17,4 +23,5 @@ id = "dorfmarkt"
 display_name = "Marktstand"
 npc_id = "dorf_markt"
 items_for_sale = Array[ExtResource("2_item")]([ExtResource("i_brot"), ExtResource("i_apfel"), ExtResource("i_gemuese"), ExtResource("i_mehl"), ExtResource("i_stoff"), ExtResource("i_farbe"), ExtResource("i_seil"), ExtResource("i_naegel")])
+garments_for_sale = Array[ExtResource("garment")]([ExtResource("g_sonnenhut"), ExtResource("g_stirnband"), ExtResource("g_sandalen"), ExtResource("g_gilet"), ExtResource("g_sonnenbrille")])
 buys_categories = Array[String](["material", "food", "tool", "clothing", "decoration"])

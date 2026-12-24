@@ -28,7 +28,7 @@ func _all_story_quests() -> Array:
 	# Knotenkunde: test_minigames.gd, Seilbrücke: test_coop.gd, Glocke: test_diving.gd, Hof: test_farm.gd, Talrand: test_villages.gd,
 	# Freizeit: test_leisure.gd
 	var ids: Array = ["side_knotenkunde", "side_seilbruecke", "side_seeglocke", "side_stallhilfe", "side_ferkel", "side_wolle", "side_nero",
-		"scout_talrand", "side_erster_fang", "side_ruhige_hand", "side_lagerlied"]
+		"scout_talrand", "side_erster_fang", "side_ruhige_hand", "side_lagerlied", "side_rudelsamstag"]
 	for chapter: StoryChapterData in GameData.get_story_chapters():
 		ids.append_array(chapter.quest_ids)
 	return ids
@@ -181,7 +181,7 @@ func test_4_sitzbank_quest() -> void:
 	assert_false(Server.request_build(PLAYER_ID, "sitzbank", on_edge).ok, "über den Rand ragend abgelehnt")
 	var inside := Transform3D(Basis(), zone.global_position)
 	assert_true(Server.request_build(PLAYER_ID, "sitzbank", inside).ok)
-	assert_eq(_node("Buildings").get_child_count(), 1, "Sitzbank steht in der Welt")
+	assert_eq(_node("Buildings").get_children().filter(func(node: Node) -> bool: return node.get_meta(&"building_id") == "sitzbank").size(), 1, "Sitzbank steht in der Welt")
 	assert_eq(_inventory().count("holz"), 1, "6 Holz verbaut")
 	assert_false(Server.request_build(PLAYER_ID, "sitzbank", inside).ok, "Platz ist besetzt / Material fehlt")
 

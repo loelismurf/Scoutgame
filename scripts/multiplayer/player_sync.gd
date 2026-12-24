@@ -220,14 +220,14 @@ func accept_move(peer_id: int, move: StringName, tool_id: String, seconds: float
 
 # Eigenes Aussehen bekannt machen: als Client beim Server, als Host direkt bei allen Mitspielern.
 func _send_look() -> void:
-	var look: Dictionary = ClientProfile.get_look().to_dict()
+	var look: Dictionary = (Client.wearable_look() if Network.is_server() else ClientProfile.get_look()).to_dict()
 	if Network.is_server():
 		_broadcast_look(multiplayer.get_unique_id(), look)
 	elif _welcomed:
 		_submit_look.rpc_id(1, look)
 
 
-## Nur Server: Aussehen eines Mitspielers prüfen, zeigen und weitergeben. Unbekannte Werte werden zum Standard.
+## Nur Server: Aussehen eines Mitspielers prüfen, zeigen und weitergeben. Unbekannte Werte und fremde Kleider werden zum Standard.
 func accept_look(peer_id: int, data: Dictionary) -> bool:
 	if not _joined.has(peer_id):
 		return false
@@ -235,7 +235,7 @@ func accept_look(peer_id: int, data: Dictionary) -> bool:
 	if _now() - float(entry.get("dressed_at", -INF)) < 1.0 / LOOKS_PER_SECOND:
 		return false
 	entry["dressed_at"] = _now()
-	var look: Dictionary = CharacterLook.from_dict(data).to_dict()
+	var look: Dictionary = Server.dress(peer_id, CharacterLook.from_dict(data)).to_dict()
 	_show_look_of(peer_id, look)
 	_broadcast_look(peer_id, look)
 	return true

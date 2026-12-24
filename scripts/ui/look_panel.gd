@@ -13,10 +13,13 @@ const SWATCH_SIZE := Vector2(46, 46)
 ## Drehung der Vorschau pro Bildpunkt Mausweg und pro Klick auf einen Pfeil.
 const TURN_PER_PIXEL: float = 0.012
 const TURN_PER_CLICK: float = PI / 4.0
+## Kleider, die man noch nicht hat, sind blass.
+const LOCKED_TINT: Color = Color(1, 1, 1, 0.38)
 const START_TURN: float = PI - 0.35
 
 var _look: CharacterLook
 var _figure: PlayerVisual
+var _wardrobe: Wardrobe
 var _choices: VBoxContainer
 var _is_changed: bool = false
 
@@ -30,7 +33,8 @@ func _ready() -> void:
 
 func refresh() -> void:
 	clear_content()
-	_look = ClientProfile.get_look()
+	_wardrobe = _find_wardrobe()
+	_look = _wardrobe.fit(ClientProfile.get_look())
 	_is_changed = false
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 18)
@@ -133,9 +137,36 @@ func _show_garments(slot: StringName) -> void:
 		nothing.text = "Nichts"
 		nothing.custom_minimum_size = Vector2(PICTURE_SIZE, PICTURE_SIZE)
 		_add_choice(garments, group, nothing, worn.is_empty(), _look.wear.bind(slot, ""))
+	var has_locked: bool = false
 	for garment: GarmentData in GameData.get_garments_for(slot):
-		_add_choice(garments, group, _make_picture(garment.icon, garment.display_name), worn == garment.id,
-			_look.wear.bind(slot, garment.id))
+		var button: Button = _make_picture(garment.icon, garment.display_name)
+		_add_choice(garments, group, button, worn == garment.id, _look.wear.bind(slot, garment.id))
+		if not _wardrobe.has(garment.id):
+			has_locked = true
+			button.disabled = true
+			button.modulate = LOCKED_TINT
+			button.tooltip_text = "%s\n%s" % [tr(garment.display_name), _how_to_get(garment)]
+	if has_locked:
+		_choices.add_child(make_label("Blasse Stücke hast du noch nicht. Fahr darüber, um zu sehen, woher du sie bekommst.", 15))
+
+
+# Im Spiel gilt der Kleiderschrank vom Server. Im Startmenü zeigt das Profil, was zuletzt darin war.
+func _find_wardrobe() -> Wardrobe:
+	if is_inside_tree() and get_tree().get_first_node_in_group(Player.LOCAL_GROUP) != null and Client.get_state() != null:
+		return Client.get_state().wardrobe
+	var known := Wardrobe.new()
+	known.load_from_dict({"owned": ClientProfile.get_known_garments()})
+	return known
+
+
+func _how_to_get(garment: GarmentData) -> String:
+	if not garment.unlock_hint.is_empty():
+		return tr(garment.unlock_hint)
+	var shops: PackedStringArray = []
+	for shop: ShopData in GameData.get_all_shops():
+		if garment in shop.garments_for_sale:
+			shops.append(tr(shop.display_name))
+	return tr("%d Batzen – %s") % [garment.price, ", ".join(shops)]
 
 
 func _add_group(title: String) -> HFlowContainer:

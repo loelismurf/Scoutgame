@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/deliver_objective.gd" id="deliver"]
+[ext_resource type="Resource" path="res://data/items/kraeuter.tres" id="r_kraeuter"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("talk")
+description = "Lad auf der Alp Frau Zbinden ein"
+npc_id = "npc_zbinden_mother"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("talk")
+description = "Lad Rüegg ein"
+npc_id = "npc_rueegg"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("talk")
+description = "Lad Frau Imhof ein"
+npc_id = "npc_imhof"
+
+[sub_resource type="Resource" id="Objective_3"]
+script = ExtResource("deliver")
+description = "Bring Bäcker Gisler Kräuter für das Festbrot"
+item = ExtResource("r_kraeuter")
+npc_id = "npc_gisler"
+amount = 3
+
+[resource]
+script = ExtResource("quest")
+id = "main_7_2"
+title = "Das ganze Tal ist eingeladen"
+description = "Ein Talfest ohne Tal ist nur ein Fest."
+category = "main"
+offer_text = "Sag es allen weiter: Das Sternenlager findet wieder statt! Und Gisler backt, wenn du ihm Kräuter bringst."
+completion_text = "«Sternenlager!», ruft Gisler durch die ganze Backstube. «Ich mache den grossen Zopf. Den ganz grossen.»"
+required_quests = Array[String](["main_7_1"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2"), SubResource("Objective_3")])
+auto_start = true
+reward_xp = 120
+reward_skills = Array[String](["organisation", "kochen"])
+reward_batzen = 30

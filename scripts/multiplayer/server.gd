@@ -226,6 +226,22 @@ func restore_building(data: Dictionary) -> Node3D:
 	return instance
 
 
+## Baustelle des ganzen Tals anlegen (CommunitySite), falls es sie noch nicht gibt. Alle dürfen mithelfen.
+func place_community_building(building: BuildingData, placement: Transform3D) -> BuildProject:
+	var container: Node3D = get_tree().get_first_node_in_group(BuildRules.CONTAINER_GROUP)
+	if container == null or community_site(building.id) != null:
+		return community_site(building.id)
+	var site := _spawn_building(container, building, placement, "tal_" + building.id, Permissions.OWNER_WORLD) as BuildProject
+	site.set_meta(&"access", Permissions.ACCESS_ALL)
+	site.set_project(ProjectService.new_project())
+	return site
+
+
+## Der Bau des ganzen Tals mit diesem Bauplan (null = nicht in der Welt).
+func community_site(building_id: String) -> BuildProject:
+	return find_building("tal_" + building_id) as BuildProject
+
+
 ## Ein Gebäude ohne Prüfung entfernen (Spielstand, Meldung des Servers). Gibt true zurück, wenn es da war.
 func forget_building(object_id: String) -> bool:
 	var instance: Node3D = find_building(object_id)
@@ -415,6 +431,7 @@ func request_interact(player_id: int, interactable: Interactable) -> RequestResu
 	var quest_log: QuestLog = get_state(player_id).quest_log
 	var before: Dictionary = quest_log.to_dict()
 	var due: Dictionary[String, String] = _interact_steps_due(player_id, interactable.interaction_id)
+	var steps_before: Dictionary = _progress_of_active(quest_log)
 	_process_quest_event(player_id,
 		QuestEvent.new(QuestEvent.OBJECT_INTERACTED, interactable.interaction_id))
 	var group_helped: bool = share_with_group(player_id,
@@ -425,6 +442,7 @@ func request_interact(player_id: int, interactable: Interactable) -> RequestResu
 		for quest_id: String in due:
 			if quest_log.is_active(quest_id):
 				_notify(player_id, tr("Erledigt: %s") % due[quest_id])
+		_notify_progress(player_id, steps_before)
 		return RequestResult.success()
 	if interactable.quest_only and not group_helped:
 		return _fail(player_id, _why_interaction_useless(player_id, interactable.interaction_id))
@@ -607,6 +625,35 @@ func request_buy(player_id: int, shop_id: String, item_id: String, amount: int) 
 	return RequestResult.success()
 
 
+## Ein Kleidungsstück kaufen. Es kommt in den Kleiderschrank, nicht in den Rucksack.
+func request_buy_garment(player_id: int, shop_id: String, garment_id: String) -> RequestResult:
+	var state: PlayerState = get_state(player_id)
+	var shop: ShopData = GameData.get_shop(shop_id)
+	var garment: GarmentData = GameData.get_garment(garment_id)
+	if state == null or shop == null or garment == null or not garment in shop.garments_for_sale or garment.price <= 0:
+		return RequestResult.failure("Das gibt es hier nicht.")
+	if not _is_near_npc(player_id, shop.npc_id):
+		return _fail(player_id, "Du musst im Laden sein.")
+	if state.wardrobe.has(garment_id):
+		return _fail(player_id, "Das hast du schon.")
+	if state.progression.batzen < garment.price:
+		return _fail(player_id, tr("Dafür reichen deine Batzen nicht (%d nötig).") % garment.price)
+	state.wardrobe.add(garment_id)
+	state.progression.spend_batzen(garment.price)  # meldet auch den neuen Kleiderschrank
+	_notify(player_id, tr("Gekauft: %s für %d Batzen") % [tr(garment.display_name), garment.price])
+	return RequestResult.success()
+
+
+## Was die Figur wirklich trägt: das gewünschte Aussehen, beschränkt auf Kleider, die ihr gehören.
+func dress(player_id: int, look: CharacterLook) -> CharacterLook:
+	var state: PlayerState = get_state(player_id)
+	if state == null:
+		return look
+	if state.wardrobe.adopt(look):
+		state.progression.changed.emit.call_deferred()
+	return state.wardrobe.fit(look)
+
+
 ## Im Laden verkaufen. Erlös = ItemData.sell_price × Menge; was ein Dorf sucht, bringt mehr (Settlement).
 func request_sell(player_id: int, shop_id: String, item_id: String, amount: int) -> RequestResult:
 	var state: PlayerState = get_state(player_id)
@@ -694,7 +741,7 @@ func request_build(player_id: int, building_id: String, placement: Transform3D) 
 	var state: PlayerState = get_state(player_id)
 	var building: BuildingData = GameData.get_building(building_id)
 	var container: Node3D = get_tree().get_first_node_in_group(BuildRules.CONTAINER_GROUP)
-	if state == null or building == null or container == null:
+	if state == null or building == null or container == null or building.community:
 		return RequestResult.failure("Bauen ist hier nicht möglich.")
 	if building is HomePlotData:
 		return homes.request_stake(player_id, building as HomePlotData, placement)
@@ -1056,6 +1103,10 @@ func _grant_rewards(player_id: int, quest: QuestData) -> void:
 		else:
 			# Bekannte Grenze im Prototyp: Ohne Truhe gibt es noch keinen Ausweichplatz.
 			_notify(player_id, tr("Kein Platz im Rucksack für %s!") % reward.describe())
+	for garment: GarmentData in quest.reward_garments:
+		if get_state(player_id).wardrobe.add(garment.id):
+			_notify(player_id, tr("Neu im Kleiderschrank: %s") % tr(garment.display_name))
+			get_state(player_id).progression.changed.emit()
 
 
 func _get_offers(state: PlayerState, npc_id: String) -> Array[QuestData]:
@@ -1169,6 +1220,27 @@ func _interact_steps_due(player_id: int, interaction_id: String) -> Dictionary[S
 	return due
 
 
+# Stand jeder laufenden Aufgabe: {quest_id: [Ziel, Fortschritt]}.
+func _progress_of_active(quest_log: QuestLog) -> Dictionary:
+	var result: Dictionary = {}
+	for quest_id: String in quest_log.get_active_ids():
+		result[quest_id] = [quest_log.get_step(quest_id), quest_log.get_progress(quest_id)]
+	return result
+
+
+# Meldungen mitten in einem Ziel, z. B. «Der Stein rastet ein.» (QuestObjective.get_progress_notice).
+func _notify_progress(player_id: int, before: Dictionary) -> void:
+	var quest_log: QuestLog = get_state(player_id).quest_log
+	for quest_id: String in before:
+		if not quest_log.is_active(quest_id) or quest_log.get_step(quest_id) != before[quest_id][0]:
+			continue
+		var progress: int = quest_log.get_progress(quest_id)
+		if progress != before[quest_id][1]:
+			var notice: String = quest_log.get_current_objective(quest_id).get_progress_notice(before[quest_id][1], progress)
+			if not notice.is_empty():
+				_notify(player_id, notice)
+
+
 # Erklärt, warum das Benutzen einer Arbeitsstelle keine Aufgabe weitergebracht hat.
 # Reihenfolge: Werkzeug fehlt → anderes Ziel ist zuerst dran → schon erledigt → Aufgabe fehlt.
 func _why_interaction_useless(player_id: int, interaction_id: String) -> String:
@@ -1179,6 +1251,9 @@ func _why_interaction_useless(player_id: int, interaction_id: String) -> String:
 		var quest: QuestData = GameData.get_quest(quest_id)
 		var step: int = state.quest_log.get_step(quest_id)
 		for index: int in quest.objectives.size():
+			var riddle := quest.objectives[index] as SequenceObjective
+			if riddle != null and index == step and interaction_id in riddle.interaction_ids:
+				return tr("Nichts rührt sich. Vielleicht hilft die Inschrift.")
 			var objective := quest.objectives[index] as InteractObjective
 			if objective == null or objective.interaction_id != interaction_id:
 				continue

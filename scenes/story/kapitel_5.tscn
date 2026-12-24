@@ -1,0 +1,113 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/building/community_site.gd" id="scripts_building_community_site_gd"]
+[ext_resource type="Resource" path="res://data/buildings/haengebruecke.tres" id="data_buildings_haengebruecke_tres"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_point.tscn" id="scenes_interactables_task_point_tscn"]
+[ext_resource type="Script" path="res://scripts/world/quest_location.gd" id="scripts_world_quest_location_gd"]
+[ext_resource type="Script" path="res://scripts/story/story_presence.gd" id="scripts_story_story_presence_gd"]
+[ext_resource type="Resource" path="res://data/npcs/npc_eule.tres" id="data_npcs_npc_eule_tres"]
+[ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="scenes_npc_npc_tscn"]
+[ext_resource type="Resource" path="res://data/npcs/npc_gubler.tres" id="data_npcs_npc_gubler_tres"]
+[ext_resource type="Resource" path="res://data/npcs/npc_zbinden_father.tres" id="data_npcs_npc_zbinden_father_tres"]
+[ext_resource type="Resource" path="res://data/npcs/npc_luca.tres" id="data_npcs_npc_luca_tres"]
+[ext_resource type="Resource" path="res://data/npcs/npc_mia.tres" id="data_npcs_npc_mia_tres"]
+[ext_resource type="Resource" path="res://data/npcs/npc_jonas.tres" id="data_npcs_npc_jonas_tres"]
+[ext_resource type="Resource" path="res://data/npcs/npc_noa.tres" id="data_npcs_npc_noa_tres"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_ribbon.tscn" id="scenes_interactables_task_ribbon_tscn"]
+
+[sub_resource type="SphereShape3D" id="Reach_0"]
+radius = 4
+
+[node name="Kapitel5" type="Node3D"]
+editor_description = "Orte zu Kapitel 5 «Über die Schlucht»: Bauplatz der Hängebrücke und die Einweihung. Erzeugt von tools/world/make_story_places.py."
+
+[node name="Haengebruecke" type="Marker3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(59.0, 0, -322)
+script = ExtResource("scripts_building_community_site_gd")
+building = ExtResource("data_buildings_haengebruecke_tres")
+
+[node name="Messpunkt" instance=ExtResource("scenes_interactables_task_point_tscn") parent="." groups=["snap_to_ground"]]
+position = Vector3(57.6, 0, -324.2)
+interaction_id = "schlucht_messen"
+prompt_text = "Schlucht ausmessen"
+only_when_needed = true
+
+[node name="SchluchtOstLocation" type="Area3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(82.5, 0, -322)
+script = ExtResource("scripts_world_quest_location_gd")
+location_id = "schlucht_ost"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SchluchtOstLocation"]
+shape = SubResource("Reach_0")
+
+[node name="Einweihung" type="Node3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(53.9, 0, -322)
+script = ExtResource("scripts_story_story_presence_gd")
+from_quest = "main_5_4"
+until_quest = "main_5_4"
+lingers_within = 60.0
+replaces_npcs = Array[String](["npc_eule", "npc_gubler", "npc_zbinden_father", "npc_luca", "npc_mia", "npc_jonas", "npc_noa"])
+metadata/keep_clear_radius = 6
+
+[node name="Eule" instance=ExtResource("scenes_npc_npc_tscn") parent="Einweihung" groups=["snap_to_ground"]]
+position = Vector3(1.2, 0, -2.9)
+rotation_degrees = Vector3(0, 44.0, 0)
+data = ExtResource("data_npcs_npc_eule_tres")
+use_schedule = false
+says = "Dreissig Jahre habe ich diese Schlucht nur von hier aus angeschaut."
+
+[node name="Gubler" instance=ExtResource("scenes_npc_npc_tscn") parent="Einweihung" groups=["snap_to_ground"]]
+position = Vector3(0.4, 0, 2.9)
+rotation_degrees = Vector3(0, 128.9, 0)
+data = ExtResource("data_npcs_npc_gubler_tres")
+use_schedule = false
+says = "Vierzig Wandernde am Tag, vorsichtig gerechnet. Und ein Kaffee pro Person …"
+
+[node name="ZbindenFather" instance=ExtResource("scenes_npc_npc_tscn") parent="Einweihung" groups=["snap_to_ground"]]
+position = Vector3(-0.9, 0, 2.2)
+rotation_degrees = Vector3(0, 114.2, 0)
+data = ExtResource("data_npcs_npc_zbinden_father_tres")
+use_schedule = false
+says = "Die Balken halten. Ich habe sie dreimal nachgezählt."
+
+[node name="Luca" instance=ExtResource("scenes_npc_npc_tscn") parent="Einweihung" groups=["snap_to_ground"]]
+position = Vector3(-0.4, 0, -2.2)
+rotation_degrees = Vector3(0, 63.4, 0)
+data = ExtResource("data_npcs_npc_luca_tres")
+use_schedule = false
+says = "Wer zuerst drüben ist!"
+
+[node name="Mia" instance=ExtResource("scenes_npc_npc_tscn") parent="Einweihung" groups=["snap_to_ground"]]
+position = Vector3(2.6, 0, 2.4)
+rotation_degrees = Vector3(0, 135.0, 0)
+data = ExtResource("data_npcs_npc_mia_tres")
+use_schedule = false
+says = "Darf ich hüpfen? Nur einmal?"
+
+[node name="Jonas" instance=ExtResource("scenes_npc_npc_tscn") parent="Einweihung" groups=["snap_to_ground"]]
+position = Vector3(2.4, 0, -2.0)
+rotation_degrees = Vector3(0, 52.4, 0)
+data = ExtResource("data_npcs_npc_jonas_tres")
+use_schedule = false
+says = "Vierundsechzig Bretter. Ich habe gezählt."
+
+[node name="Noa" instance=ExtResource("scenes_npc_npc_tscn") parent="Einweihung" groups=["snap_to_ground"]]
+position = Vector3(1.6, 0, 1.7)
+rotation_degrees = Vector3(0, 116.6, 0)
+data = ExtResource("data_npcs_npc_noa_tres")
+use_schedule = false
+says = "Unten sieht man das Wasser. Ganz weit unten."
+
+[node name="Band" type="Node3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(57.4, 0, -322)
+script = ExtResource("scripts_story_story_presence_gd")
+from_quest = "main_5_4"
+until_quest = "main_5_4"
+until_step = 1
+metadata/keep_clear_radius = 3
+
+[node name="Band" instance=ExtResource("scenes_interactables_task_ribbon_tscn") parent="Band" groups=["snap_to_ground"]]
+position = Vector3(0, 0, 0)
+rotation_degrees = Vector3(0, 90, 0)
+interaction_id = "bruecke_band"
+prompt_text = "Band durchschneiden"

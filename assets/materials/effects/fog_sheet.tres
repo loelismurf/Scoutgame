@@ -1,0 +1,23 @@
+[gd_resource type="PlaneMesh" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/effects/fog_sheet.gdshader" id="1_shader"]
+
+[sub_resource type="FastNoiseLite" id="Noise"]
+seed = 5
+frequency = 0.012
+fractal_octaves = 4
+
+[sub_resource type="NoiseTexture2D" id="Texture"]
+seamless = true
+noise = SubResource("Noise")
+
+[sub_resource type="ShaderMaterial" id="Material"]
+render_priority = 1
+shader = ExtResource("1_shader")
+shader_parameter/noise = SubResource("Texture")
+shader_parameter/mist_color = Color(0.86, 0.88, 0.9, 1)
+shader_parameter/drift = 0.004
+
+[resource]
+material = SubResource("Material")
+size = Vector2(210, 210)

@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="interact"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/go_to_objective.gd" id="goto"]
+[ext_resource type="Resource" path="res://data/items/sternenlaterne.tres" id="r_sternenlaterne"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("interact")
+description = "Zünd in der Ruine Hohenfels die Sternenlaterne an"
+interaction_id = "laterne_anzuenden"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("goto")
+description = "Trag sie über den Nebelgrat"
+location_id = "nebelgrat"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("goto")
+description = "Trag sie über die Hängebrücke"
+location_id = "schlucht_bruecke"
+
+[sub_resource type="Resource" id="Objective_3"]
+script = ExtResource("goto")
+description = "Bring sie zur Festwiese"
+location_id = "festwiese"
+
+[resource]
+script = ExtResource("quest")
+id = "main_7_4"
+title = "Die Laterne über den Grat"
+description = "Wie früher: von der Ruine über den Grat und über die Brücke bis zur Lagerwiese."
+category = "main"
+offer_text = "Die Eule hat die Laterne nach Hohenfels bringen lassen. Dort beginnt der Weg, und die ganze Wiese wartet auf dein Licht. Am schönsten ist er am Abend."
+completion_text = "Zuerst ist es still. Dann ruft jemand: «Das Licht! Das Licht kommt!»"
+required_quests = Array[String](["main_7_3"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2"), SubResource("Objective_3")])
+carried_item = ExtResource("r_sternenlaterne")
+auto_start = true
+reward_xp = 170
+reward_skills = Array[String](["ueberleben", "orientierung"])
+reward_batzen = 40
+carried_from_step = 1

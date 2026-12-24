@@ -4,6 +4,7 @@ class_name ShopPanel
 extends MenuPanel
 
 const ICON_SIZE: float = 34.0
+const GARMENT_SIZE: float = 52.0
 
 var _shop: ShopData
 
@@ -42,6 +43,7 @@ func refresh() -> void:
 		buy_grid.add_child(button)
 	add_content(buy_grid)
 
+	_add_garments(state)
 	add_content(HSeparator.new())
 	add_content(make_label("Verkaufen", 20))
 	var here: Vector3 = (get_tree().get_first_node_in_group(Player.LOCAL_GROUP) as Node3D).global_position
@@ -68,6 +70,35 @@ func refresh() -> void:
 		add_content(sell_grid)
 	else:
 		add_content(make_label("Du hast nichts dabei, was dieser Laden ankauft.", 15))
+
+
+# Kleider zum Kaufen. Was man schon hat, lässt sich hier gleich anziehen.
+func _add_garments(state: PlayerState) -> void:
+	if _shop.garments_for_sale.is_empty():
+		return
+	add_content(HSeparator.new())
+	add_content(make_label("Kleider", 20))
+	var grid := _make_grid()
+	var worn: Array = Client.wearable_look().garments.values()
+	for garment: GarmentData in _shop.garments_for_sale:
+		var is_owned: bool = state.wardrobe.has(garment.id)
+		grid.add_child(IconView.with_label(garment.icon, GARMENT_SIZE, _cell(garment.display_name, "")))
+		grid.add_child(_cell(tr("%d Batzen") % garment.price if not is_owned else tr("Gehört dir"), ""))
+		var button := Button.new()
+		button.name = "Garment_" + garment.id
+		button.text = "Anziehen" if is_owned else "Kaufen"
+		button.disabled = garment.id in worn if is_owned else state.progression.batzen < garment.price
+		button.pressed.connect(_put_on.bind(garment) if is_owned else Client.buy_garment.bind(_shop.id, garment.id))
+		grid.add_child(button)
+	add_content(grid)
+
+
+func _put_on(garment: GarmentData) -> void:
+	var look: CharacterLook = ClientProfile.get_look()
+	look.wear(garment.slot, garment.id)
+	ClientProfile.set_look(look)
+	Events.look_changed.emit()
+	refresh()
 
 
 # In einem Dorf im offenen Land: was hier gesucht ist und mehr bringt als anderswo.

@@ -10,3 +10,4 @@ display_name = "Lager-T-Shirt"
 icon = ExtResource("2_icon")
 slot = &"oberteil"
 order = 3
+unlock_hint = "Belohnung am Ende von Kapitel 7"

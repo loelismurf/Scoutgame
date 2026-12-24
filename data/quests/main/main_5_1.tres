@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/go_to_objective.gd" id="goto"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="interact"]
+[ext_resource type="Script" path="res://scripts/data_types/item_amount.gd" id="amount"]
+[ext_resource type="Resource" path="res://data/items/seil.tres" id="r_seil"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("talk")
+description = "Frag Förster Rüegg nach gutem Holz für eine Brücke"
+npc_id = "npc_rueegg"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("goto")
+description = "Geh zur Tannbachschlucht"
+location_id = "schlucht_bruecke"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("interact")
+description = "Miss die Schlucht aus"
+interaction_id = "schlucht_messen"
+
+[sub_resource type="Resource" id="Objective_3"]
+script = ExtResource("talk")
+description = "Sprich mit Herrn Gubler vom Hotel über die Brücke"
+npc_id = "npc_gubler"
+
+[sub_resource type="Resource" id="Reward_0"]
+script = ExtResource("amount")
+item = ExtResource("r_seil")
+amount = 4
+
+[resource]
+script = ExtResource("quest")
+id = "main_5_1"
+title = "Für alle, die hinüberwollen"
+description = "Eine Brücke beginnt mit einem Mass, einem Plan und jemandem, der daran glaubt."
+category = "main"
+offer_text = "«Eines Tages bauen wir die Brücke wieder auf», hat die Eule gesagt. Warum nicht jetzt? Rüegg kennt jeden Stamm im Wald."
+completion_text = "«Zwanzig Meter?» Herr Gubler rechnet. «Wer über eine Hängebrücke wandert, bleibt eine Nacht länger … Auf der Lagerwiese will ich trotzdem meinen Parkplatz. Aber das Seil für eure Brücke, das zahle ich.»"
+required_quests = Array[String](["main_4_5"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2"), SubResource("Objective_3")])
+reward_items = Array[ExtResource("amount")]([SubResource("Reward_0")])
+auto_start = true
+reward_xp = 110
+reward_skills = Array[String](["handwerk", "orientierung"])
+reward_batzen = 25

@@ -1,0 +1,182 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/quest_location.gd" id="scripts_world_quest_location_gd"]
+[ext_resource type="Script" path="res://scripts/story/story_presence.gd" id="scripts_story_story_presence_gd"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_rockfall.tscn" id="scenes_interactables_task_rockfall_tscn"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_point.tscn" id="scenes_interactables_task_point_tscn"]
+[ext_resource type="PackedScene" path="res://assets/models/places/cairn_a.glb" id="assets_models_places_cairn_a_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/places/cairn_c.glb" id="assets_models_places_cairn_c_glb"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_inscription.tscn" id="scenes_interactables_task_inscription_tscn"]
+[ext_resource type="Texture2D" path="res://assets/icons/signs/zeichen_adler.png" id="assets_icons_signs_zeichen_adler_png"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/riddle_stone.tscn" id="scenes_interactables_riddle_stone_tscn"]
+[ext_resource type="Texture2D" path="res://assets/icons/signs/zeichen_wasser.png" id="assets_icons_signs_zeichen_wasser_png"]
+[ext_resource type="Texture2D" path="res://assets/icons/signs/zeichen_tanne.png" id="assets_icons_signs_zeichen_tanne_png"]
+[ext_resource type="Texture2D" path="res://assets/icons/signs/zeichen_sonne.png" id="assets_icons_signs_zeichen_sonne_png"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_chest.tscn" id="scenes_interactables_task_chest_tscn"]
+[ext_resource type="Script" path="res://scripts/world/fog_zone.gd" id="scripts_world_fog_zone_gd"]
+[ext_resource type="Resource" path="res://assets/materials/effects/fog_sheet.tres" id="assets_materials_effects_fog_sheet_tres"]
+
+[sub_resource type="SphereShape3D" id="Reach_0"]
+radius = 7
+
+[sub_resource type="SphereShape3D" id="Reach_1"]
+radius = 5
+
+[node name="Kapitel6" type="Node3D"]
+editor_description = "Orte zu Kapitel 6 «Der vergessene Pfad»: Geröll, Steinmännchen, Ruine Hohenfels mit Rätsel, Nebel. Erzeugt von tools/world/make_story_places.py."
+
+[node name="AlterWegLocation" type="Area3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(196, 0, -298)
+script = ExtResource("scripts_world_quest_location_gd")
+location_id = "alter_weg"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="AlterWegLocation"]
+shape = SubResource("Reach_0")
+
+[node name="Geroell1" type="Node3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(205.4, 0, -298.9)
+script = ExtResource("scripts_story_story_presence_gd")
+until_quest = "main_6_1"
+until_step = 2
+metadata/keep_clear_radius = 3
+
+[node name="Steine" instance=ExtResource("scenes_interactables_task_rockfall_tscn") parent="Geroell1" groups=["snap_to_ground"]]
+position = Vector3(0, 0, 0)
+rotation_degrees = Vector3(0, 10, 0)
+interaction_id = "steinschlag_1"
+prompt_text = "Geröll wegräumen"
+
+[node name="Geroell2" type="Node3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(208.4, 0, -296.9)
+script = ExtResource("scripts_story_story_presence_gd")
+until_quest = "main_6_1"
+until_step = 3
+metadata/keep_clear_radius = 3
+
+[node name="Steine" instance=ExtResource("scenes_interactables_task_rockfall_tscn") parent="Geroell2" groups=["snap_to_ground"]]
+position = Vector3(0, 0, 0)
+rotation_degrees = Vector3(0, 80, 0)
+interaction_id = "steinschlag_2"
+prompt_text = "Geröll wegräumen"
+
+[node name="Geroell3" type="Node3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(211.4, 0, -298.2)
+script = ExtResource("scripts_story_story_presence_gd")
+until_quest = "main_6_1"
+until_step = 4
+metadata/keep_clear_radius = 3
+
+[node name="Steine" instance=ExtResource("scenes_interactables_task_rockfall_tscn") parent="Geroell3" groups=["snap_to_ground"]]
+position = Vector3(0, 0, 0)
+rotation_degrees = Vector3(0, 200, 0)
+interaction_id = "steinschlag_3"
+prompt_text = "Geröll wegräumen"
+
+[node name="Steinplatz1" instance=ExtResource("scenes_interactables_task_point_tscn") parent="." groups=["snap_to_ground"]]
+position = Vector3(253, 0, -298.4)
+interaction_id = "steinmann_1"
+prompt_text = "Steinmännchen bauen"
+only_when_needed = true
+
+[node name="Steinmann1" type="Node3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(253, 0, -298.4)
+script = ExtResource("scripts_story_story_presence_gd")
+from_quest = "main_6_2"
+from_step = 1
+metadata/keep_clear_radius = 3
+
+[node name="Model" instance=ExtResource("assets_models_places_cairn_a_glb") parent="Steinmann1"]
+position = Vector3(0, 0, 0)
+rotation_degrees = Vector3(0, 40, 0)
+
+[node name="Steinplatz2" instance=ExtResource("scenes_interactables_task_point_tscn") parent="." groups=["snap_to_ground"]]
+position = Vector3(343.5, 0, -321)
+interaction_id = "steinmann_2"
+prompt_text = "Steinmännchen bauen"
+only_when_needed = true
+
+[node name="Steinmann2" type="Node3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(343.5, 0, -321)
+script = ExtResource("scripts_story_story_presence_gd")
+from_quest = "main_6_2"
+from_step = 2
+metadata/keep_clear_radius = 3
+
+[node name="Model" instance=ExtResource("assets_models_places_cairn_c_glb") parent="Steinmann2"]
+position = Vector3(0, 0, 0)
+rotation_degrees = Vector3(0, 80, 0)
+
+[node name="NebelgratLocation" type="Area3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(360, 0, -358)
+script = ExtResource("scripts_world_quest_location_gd")
+location_id = "nebelgrat"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NebelgratLocation"]
+shape = SubResource("Reach_0")
+
+[node name="HohenfelsLocation" type="Area3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(378, 0, -399)
+script = ExtResource("scripts_world_quest_location_gd")
+location_id = "hohenfels"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HohenfelsLocation"]
+shape = SubResource("Reach_1")
+
+[node name="Inschrift" instance=ExtResource("scenes_interactables_task_inscription_tscn") parent="." groups=["snap_to_ground"]]
+position = Vector3(379.8, 0, -409.6)
+interaction_id = "hohenfels_inschrift"
+prompt_text = "Inschrift lesen"
+
+[node name="SteinAdler" instance=ExtResource("scenes_interactables_riddle_stone_tscn") parent="." groups=["snap_to_ground"]]
+position = Vector3(374.6, 0, -404.4)
+rotation_degrees = Vector3(0, 83.3, 0)
+interaction_id = "stein_adler"
+prompt_text = "Stein drücken"
+sign_picture = ExtResource("assets_icons_signs_zeichen_adler_png")
+
+[node name="SteinWasser" instance=ExtResource("scenes_interactables_riddle_stone_tscn") parent="." groups=["snap_to_ground"]]
+position = Vector3(381.8, 0, -406.6)
+rotation_degrees = Vector3(0, -55.6, 0)
+interaction_id = "stein_wasser"
+prompt_text = "Stein drücken"
+sign_picture = ExtResource("assets_icons_signs_zeichen_wasser_png")
+
+[node name="SteinTanne" instance=ExtResource("scenes_interactables_riddle_stone_tscn") parent="." groups=["snap_to_ground"]]
+position = Vector3(382.4, 0, -401.6)
+rotation_degrees = Vector3(0, -118.6, 0)
+interaction_id = "stein_tanne"
+prompt_text = "Stein drücken"
+sign_picture = ExtResource("assets_icons_signs_zeichen_tanne_png")
+
+[node name="SteinSonne" instance=ExtResource("scenes_interactables_riddle_stone_tscn") parent="." groups=["snap_to_ground"]]
+position = Vector3(374.4, 0, -400.6)
+rotation_degrees = Vector3(0, 133.4, 0)
+interaction_id = "stein_sonne"
+prompt_text = "Stein drücken"
+sign_picture = ExtResource("assets_icons_signs_zeichen_sonne_png")
+
+[node name="Truhe" instance=ExtResource("scenes_interactables_task_chest_tscn") parent="." groups=["snap_to_ground"]]
+position = Vector3(372.6, 0, -409.2)
+rotation_degrees = Vector3(0, 47, 0)
+interaction_id = "hohenfels_truhe"
+prompt_text = "Truhe öffnen"
+
+[node name="Nebel" type="Node3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(402, 0, -418)
+script = ExtResource("scripts_world_fog_zone_gd")
+radius = 92.0
+height = 13.0
+density = 0.045
+thins_after_quest = "main_6_4"
+
+[node name="Nebelmeer0" type="MeshInstance3D" parent="Nebel"]
+position = Vector3(0, 12.0, 0)
+rotation_degrees = Vector3(0, 0, 0)
+cast_shadow = 0
+mesh = ExtResource("assets_materials_effects_fog_sheet_tres")
+
+[node name="Nebelmeer1" type="MeshInstance3D" parent="Nebel"]
+position = Vector3(0, 14.5, 0)
+rotation_degrees = Vector3(0, 77, 0)
+cast_shadow = 0
+mesh = ExtResource("assets_materials_effects_fog_sheet_tres")

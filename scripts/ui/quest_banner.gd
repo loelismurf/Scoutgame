@@ -29,6 +29,9 @@ func show_quest(quest: QuestData) -> void:
 	_heading.text = "Aufgabe erledigt!"
 	_title.text = quest.title
 	var rewards: PackedStringArray = []
+	for garment: GarmentData in quest.reward_garments:
+		if not quest.repeatable:  # sonst gibt es das Stück nur beim ersten Mal, und der Server meldet es
+			rewards.append(tr(garment.display_name))
 	for reward: ItemAmount in quest.reward_items:
 		rewards.append(reward.describe())
 	_rewards.text = tr("Belohnung: %s") % ", ".join(rewards) if not rewards.is_empty() else ""

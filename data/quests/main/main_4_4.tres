@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="interact"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("interact")
+description = "Such beim Waldweg nach einer Spur"
+interaction_id = "spur_kruemel"
+marker_delay_seconds = 75.0
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("interact")
+description = "Folge dem Weg und such die nächste Spur"
+interaction_id = "spur_faden"
+marker_delay_seconds = 75.0
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("talk")
+description = "Schau dich weiter vorn unter den Ästen um"
+npc_id = "npc_noa"
+marker_delay_seconds = 75.0
+
+[sub_resource type="Resource" id="Objective_3"]
+script = ExtResource("talk")
+description = "Bring die gute Nachricht zu Mia"
+npc_id = "npc_mia"
+
+[resource]
+script = ExtResource("quest")
+id = "main_4_4"
+title = "Wo ist Noa?"
+description = "Noa ist im Fuchsenwald verschwunden – mit einem Pullover, der Fäden zieht, und einer Handvoll Guetzli."
+category = "main"
+offer_text = "Ruhig bleiben, Spuren suchen: Noa ist auf dem Waldweg nach Westen gegangen. Schau links und rechts am Weg."
+completion_text = "«Das war das beste Versteck der Welt», sagt Noa, noch mit Laub im Haar. Ihr macht eine Regel ab: Niemand geht allein in den Wald, und wer sich versteckt, hört auf den Pfiff."
+required_quests = Array[String](["main_4_3"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2"), SubResource("Objective_3")])
+auto_start = true
+reward_xp = 110
+reward_skills = Array[String](["orientierung", "natur"])
+reward_batzen = 20

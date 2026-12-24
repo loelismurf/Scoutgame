@@ -24,6 +24,11 @@ const TURN_SPEED: float = 6.0
 ## Folgt dem Tagesplan. Begleiter-Figuren (CompanionManager) schalten das aus.
 @export var use_schedule: bool = true
 
+## Haltung, wenn kein Tagesplan gilt (FigureMoves, z. B. «sit_ground»). Leer = stehen.
+@export var pose: StringName = &""
+## Was die Figur genau hier sagt, statt ihres üblichen Grusses (Szenen der Geschichte).
+@export_multiline var says: String = ""
+
 ## Was die Figur laut Tagesplan gerade tut (null = kein Plan).
 var current_entry: NpcScheduleEntry = null
 ## Ist die Figur gerade unterwegs zum nächsten Treffpunkt?
@@ -35,6 +40,8 @@ var _spots: Dictionary[String, NpcSpot] = {}
 var _animator: FigureAnimator = null
 # Mit wem die Figur gerade spricht (sie schaut ihn an).
 var _talking_to: Node3D = null
+# Warum die Figur gerade nicht hier ist (siehe set_away). Leer = sie ist da.
+var _away_reasons: Array[StringName] = []
 
 @onready var _name_label: Label3D = $NameLabel
 @onready var _visual: Node3D = $Visual
@@ -53,6 +60,19 @@ func _ready() -> void:
 		_remember_home.call_deferred()
 
 
+## Die Figur ist gerade anderswo: als Begleiter unterwegs (&"companion") oder in einer Szene der Geschichte (&"story").
+## Sie ist erst wieder da, wenn kein Grund mehr gilt. Ausgeblendet hat sie auch keine Kollision.
+func set_away(reason: StringName, away: bool) -> void:
+	if away == _away_reasons.has(reason):
+		return
+	if away:
+		_away_reasons.append(reason)
+	else:
+		_away_reasons.erase(reason)
+	visible = _away_reasons.is_empty()
+	process_mode = Node.PROCESS_MODE_INHERIT if visible else Node.PROCESS_MODE_DISABLED
+
+
 # Das Modell schaut nach −Z, eine Figur geht nach +Z: Darum ist «Visual» in der Szene umgedreht.
 func _show_model() -> void:
 	if data.model == null:
@@ -65,6 +85,8 @@ func _show_model() -> void:
 	_animator.name = "Animator"
 	_animator.model = model
 	_animator.carried = data.held_item
+	if not pose.is_empty():
+		_animator.rest_move = pose
 	_visual.add_child(_animator)
 	var body := model.find_child("Body", true, false) as MeshInstance3D
 	if body != null:
@@ -98,7 +120,7 @@ func _remember_home() -> void:
 func current_greeting() -> String:
 	if current_entry != null and not current_entry.say.is_empty():
 		return current_entry.say
-	return data.greeting
+	return data.greeting if says.is_empty() else says
 
 
 ## Stellt die Figur dorthin, wo sie laut Tagesplan jetzt ist (am Ort oder unterwegs).

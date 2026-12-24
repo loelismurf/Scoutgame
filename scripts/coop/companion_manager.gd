@@ -124,8 +124,7 @@ func _set_state(npc_id: String, owner: int, mode: String, target: Vector3) -> vo
 			remove_child(figure)
 			figure.queue_free()
 			_companions.erase(npc_id)
-		if home != null:
-			_set_present(home, true)
+		_set_homes_away(npc_id, false)
 		return
 	if not _companions.has(npc_id):
 		var figure: Npc = NPC_SCENE.instantiate()
@@ -135,8 +134,7 @@ func _set_state(npc_id: String, owner: int, mode: String, target: Vector3) -> vo
 		add_child(figure)
 		figure.global_position = home.global_position if home != null else _owner_position(owner)
 		_companions[npc_id] = {"figure": figure}
-		if home != null:
-			_set_present(home, false)
+		_set_homes_away(npc_id, true)
 	_companions[npc_id]["owner"] = owner
 	_companions[npc_id]["mode"] = mode
 	_companions[npc_id]["target"] = target
@@ -193,6 +191,13 @@ func _home_of(npc_id: String) -> Npc:
 	return null
 
 
+# Solange die Figur mitgeht, steht sie nirgends sonst – weder im Dorf noch in einer Szene der Geschichte.
+func _set_homes_away(npc_id: String, away: bool) -> void:
+	for npc: Npc in get_tree().get_nodes_in_group(Npc.GROUP):
+		if npc.data != null and npc.data.id == npc_id and not npc.name.begins_with("Companion_"):
+			npc.set_away(&"companion", away)
+
+
 func _ground(position: Vector3) -> Vector3:
 	var world: GameWorld = get_tree().get_first_node_in_group(GameWorld.GROUP) as GameWorld
 	return world.ground_position(position) if world != null else position
@@ -200,8 +205,3 @@ func _ground(position: Vector3) -> Vector3:
 
 static func _flat_distance(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x, a.z).distance_to(Vector2(b.x, b.z))
-
-
-static func _set_present(node: Node3D, present: bool) -> void:
-	node.visible = present
-	node.process_mode = Node.PROCESS_MODE_INHERIT if present else Node.PROCESS_MODE_DISABLED

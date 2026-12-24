@@ -4,6 +4,8 @@
 [ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_objective"]
 [ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="3_interact_objective"]
 [ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="4_talk_objective"]
+[ext_resource type="Script" path="res://scripts/data_types/garment_data.gd" id="garment"]
+[ext_resource type="Resource" path="res://data/looks/garments/baeckerschuerze.tres" id="g_schuerze"]
 
 [sub_resource type="Resource" id="Objective_0"]
 script = ExtResource("3_interact_objective")
@@ -54,3 +56,4 @@ repeatable = true
 reward_xp = 40
 reward_skills = Array[String](["kochen", "handwerk"])
 reward_batzen = 0
+reward_garments = Array[ExtResource("garment")]([ExtResource("g_schuerze")])

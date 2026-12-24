@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/items/laterne_hand.glb" id="model"]
+[ext_resource type="Script" path="res://scripts/effects/flicker_light.gd" id="flicker"]
+
+[node name="StarLantern" type="Node3D"]
+editor_description = "Die Sternenlaterne (Kapitel 7): brennt in der Hand und auf dem Falkenhügel."
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Light" type="OmniLight3D" parent="."]
+position = Vector3(0, -0.15, 0)
+script = ExtResource("flicker")
+flicker = 0.08
+light_color = Color(1, 0.8, 0.5, 1)
+light_energy = 2.2
+omni_range = 9.0

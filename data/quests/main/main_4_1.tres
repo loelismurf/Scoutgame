@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="interact"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("talk")
+description = "Sprich mit Mia auf dem Dorfplatz in Lindwil"
+npc_id = "npc_mia"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("talk")
+description = "Frag Jonas, was die drei vorhaben"
+npc_id = "npc_jonas"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("interact")
+description = "Häng beim Anschlagbrett im Dorf einen Zettel auf"
+interaction_id = "rudel_zettel"
+
+[sub_resource type="Resource" id="Objective_3"]
+script = ExtResource("talk")
+description = "Erzähl der Eule von den Kindern"
+npc_id = "npc_eule"
+
+[resource]
+script = ExtResource("quest")
+id = "main_4_1"
+title = "Drei auf dem Dorfplatz"
+description = "Auf dem Dorfplatz warten Mia, Jonas und Noa – angeblich schon seit Stunden."
+category = "main"
+offer_text = "Vreni hat dir ausgerichtet, dass drei Kinder auf dem Dorfplatz nach dir fragen. Sie wollen wissen, ob das Falkennest wirklich wieder offen ist."
+completion_text = "«Wölfe!» Die Eule lacht. «So heissen bei uns die Jüngsten. Früher waren es zwanzig, und ich hatte jeden Samstag Kieselsteine in den Schuhen. Wer leitet, macht drei Dinge: vorbereiten, zuhören, und am Schluss durchzählen.»"
+required_quests = Array[String](["main_3_5"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2"), SubResource("Objective_3")])
+auto_start = true
+reward_xp = 90
+reward_skills = Array[String](["organisation", "team"])
+reward_batzen = 20

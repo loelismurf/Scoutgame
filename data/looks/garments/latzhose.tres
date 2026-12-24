@@ -11,3 +11,4 @@ icon = ExtResource("2_icon")
 slot = &"unterteil"
 order = 15
 hides = Array[String](["Body_Legs"])
+price = 150

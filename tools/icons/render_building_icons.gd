@@ -15,6 +15,9 @@ const PLOTS: Dictionary[String, String] = {"grundstueck_eigenheim": "eigenheim",
 const SCENES: Dictionary[String, String] = {"lagerzelt": "camp/tent_2p", "gruppenzelt": "camp/tent_group",
 	"lagertor": "camp/camp_gate", "fahnenmast": "camp/flagpole", "wimpelkette": "camp/pennant_line",
 	"lagertisch": "camp/picnic_table"}
+## Die Hängebrücke setzt sich erst in der Welt zusammen: So viele Stücke dieser Länge zeigt ihr Bild.
+const BRIDGE_PIECES: int = 7
+const BRIDGE_PIECE_LENGTH: float = 0.42
 ## Blickrichtung: schräg von vorne oben.
 const VIEW := Vector3(0.75, 0.5, -1.0)
 const MARGIN: float = 0.03
@@ -53,6 +56,8 @@ func _run() -> void:
 
 
 func _model_of(id: String) -> Node3D:
+	if id == "haengebruecke":
+		return _short_bridge()
 	if PLOTS.has(id):
 		return _home_from_blueprint(PLOTS[id])
 	var building: Node3D = _scene_of(id).instantiate()
@@ -60,6 +65,24 @@ func _model_of(id: String) -> Node3D:
 	building.remove_child(model)
 	building.free()
 	return model
+
+
+# Die echte Hängebrücke ist zwanzig Meter lang und gäbe nur einen Strich: ein kurzes Stück zwischen zwei Toren.
+func _short_bridge() -> Node3D:
+	var bridge := Node3D.new()
+	var length: float = BRIDGE_PIECES * BRIDGE_PIECE_LENGTH
+	for end: float in [-0.5, 0.5]:
+		_add_part(bridge, "suspension_bridge_anchor", Vector3((length + 0.8) * end, 0.0, 0.0))
+	for index: int in BRIDGE_PIECES:
+		var share: float = (index + 0.5) / BRIDGE_PIECES
+		_add_part(bridge, "suspension_bridge_section", Vector3((share - 0.5) * length, 0.35 - share * (1.0 - share), 0.0))
+	return bridge
+
+
+func _add_part(parent: Node3D, model: String, position: Vector3) -> void:
+	var part: Node3D = (load("res://assets/models/buildings/%s.glb" % model) as PackedScene).instantiate()
+	part.position = position
+	parent.add_child(part)
 
 
 # Nur das Haus selbst: ohne Keller, Möbel und Garten (sonst wird das Haus auf dem Bild zu klein).
