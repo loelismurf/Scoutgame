@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="AnimalData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/animal_data.gd" id="1_animal_data"]
+[ext_resource type="PackedScene" path="res://assets/models/animals/animal_dog_blaess.glb" id="model"]
+
+[resource]
+script = ExtResource("1_animal_data")
+id = "animal_dog_blaess"
+display_name = "Bläss"
+model = ExtResource("model")
+walk_speed = 0.9
+run_speed = 4.5
+walk_stride = 0.368
+run_stride = 1.476
+max_slope = 30.0
+pastimes = Dictionary[StringName, float]({&"idle": 2.0, &"rest": 3.0, &"eat": 1.0, &"wag": 1.0})
+pause_seconds = Vector2(5, 14)
+call_chance = 0.12
+greet_move = &"wag"
+greet_distance = 4.0
+body_radius = 0.17
+body_height = 0.5

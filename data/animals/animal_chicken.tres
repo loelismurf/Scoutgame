@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="AnimalData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/animal_data.gd" id="1_animal_data"]
+[ext_resource type="PackedScene" path="res://assets/models/animals/animal_chicken.glb" id="model"]
+
+[resource]
+script = ExtResource("1_animal_data")
+id = "animal_chicken"
+display_name = "Huhn"
+model = ExtResource("model")
+walk_speed = 0.35
+run_speed = 2.0
+walk_stride = 0.251
+run_stride = 0.608
+max_slope = 28.0
+pastimes = Dictionary[StringName, float]({&"eat": 5.0, &"idle": 2.0, &"rest": 0.7})
+pause_seconds = Vector2(3, 9)
+call_chance = 0.2
+from_hour = 6
+to_hour = 21
+shy_distance = 1.3
+flight_distance = 3.5

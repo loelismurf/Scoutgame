@@ -10,6 +10,7 @@ const ITEMS_DIR: String = "res://data/items/"
 const RECIPES_DIR: String = "res://data/recipes/"
 const BUILDINGS_DIR: String = "res://data/buildings/"
 const NPCS_DIR: String = "res://data/npcs/"
+const ANIMALS_DIR: String = "res://data/animals/"
 const QUESTS_DIR: String = "res://data/quests/"
 const GATHERING_DIR: String = "res://data/gathering/"
 const SAFETY_HINTS_DIR: String = "res://data/safety_hints/"
@@ -72,6 +73,7 @@ var _items: Dictionary = {}
 var _recipes: Dictionary = {}
 var _buildings: Dictionary = {}
 var _npcs: Dictionary = {}
+var _animals: Dictionary = {}
 var _quests: Dictionary = {}
 var _gather_sources: Dictionary = {}
 var _safety_hints: Dictionary = {}
@@ -112,6 +114,7 @@ func reload() -> void:
 	_recipes = _load_by_id(RECIPES_DIR)
 	_buildings = _load_by_id(BUILDINGS_DIR)
 	_npcs = _load_by_id(NPCS_DIR)
+	_animals = _load_by_id(ANIMALS_DIR)
 	_quests = _load_by_id(QUESTS_DIR)
 	_gather_sources = _load_by_id(GATHERING_DIR)
 	_safety_hints = _load_by_id(SAFETY_HINTS_DIR)
@@ -395,6 +398,10 @@ func get_all_buildings() -> Array:
 
 func get_all_npcs() -> Array:
 	return _npcs.values()
+
+
+func get_all_animals() -> Array:
+	return _animals.values()
 
 
 func get_all_quests() -> Array:

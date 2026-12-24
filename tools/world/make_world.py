@@ -109,6 +109,7 @@ RAIL_ZONE = 512                 # so weit nach Westen und Osten liegen Gleise mi
 
 # Kreise ohne Bewuchs, Wege enden an ihrem Rand: Dorfplatz (Radius wie im Modell lw_plaza), Hofplatz der Alp, Sandfeld
 PAVED = {'Dorfplatz': 13.5, 'Alp Sonnenegg': 11, 'Volleyballfeld': 9}
+PAVED_LIFT = {'Dorfplatz': 0.1}   # so hoch liegt das Pflaster über dem Boden
 
 pads = [  # name, x, z, radius, height, falloff
     ('Wegkreuz', 0, 6, 9, 0, 10),
@@ -129,6 +130,11 @@ pads = [  # name, x, z, radius, height, falloff
     ('Badeplatz', SWIM[0], SWIM[2], 6, SWIM[1], 5),
     ('Spielwiese', 112, 126, 15, SHORE_Y, 10),
     ('Saegerei', 60, 119, 7, VILLAGE_Y, 8),
+]
+# Lichtungen und Weiden im Wald: Name, Mitte (x, z), halbe Breite und halbe Länge
+meadows = [
+    ('Alpweide', -66, -312, 62, 50),
+    ('Rehlichtung', -178, -98, 26, 20),
 ]
 # Hügel, Anstiege und Schlucht stehen in terrain_shape.py (auch das Blender-Skript der Schlucht braucht sie).
 hills, ramps = HILLS, RAMPS
@@ -230,6 +236,8 @@ scatter = [
      -0.35, 0.8, 1.5, 0.0, 1.0, 40, True, 50, True, 33),
     ('Alpenblumen', ['nature/flowers_alpine'], (-420, -512, 800, 180), 5.0,
      0.0, 0.8, 1.4, 0.0, 0.8, 40, True, 70, False, 34),
+    ('Weideblumen', ['nature/flowers_alpine', 'nature/flowers_meadow'], (-220, -380, 230, 310), 4.0,
+     -1.0, 0.7, 1.2, 0.0, 0.8, 35, True, 80, False, 39),
     ('Findlinge', ['nature/rock_large'], (-512, -512, 1024, 420), 75.0,
      -0.1, 0.6, 1.3, 1.1, 4.0, 45, False, 0, True, 35),
     ('Schilf', ['nature/reeds'], (130, 15, 160, 160), 1.6,
@@ -240,6 +248,8 @@ scatter = [
      -1.0, 0.7, 1.5, 0.0, 1.0, 40, True, 80, True, 38, (-0.4, 0.3), False),
 ]
 
+# Auf Lichtungen: Diese Schichten wachsen dort nicht (1) oder nur dort (2), alle anderen überall
+ON_MEADOWS = {'Fuchsenwald': 1, 'Bergwald': 1, 'Buesche': 1, 'Farn': 1, 'Totholz': 1, 'Baumstruenke': 1, 'Waldboden': 1, 'Weideblumen': 2}
 NOT_IN_SNOW = ('Buesche', 'Gras', 'Blumen', 'Farn', 'Waldboden', 'Alpenblumen')
 
 # Abbaubare Schichten → Datei in data/harvest/ (E-047)
@@ -255,6 +265,7 @@ def world_tres():
            '[ext_resource type="Script" path="res://scripts/data_types/terrain_path.gd" id="5_path"]',
            '[ext_resource type="Script" path="res://scripts/data_types/scatter_layer.gd" id="6_scatter"]',
            '[ext_resource type="Script" path="res://scripts/data_types/terrain_gorge.gd" id="9_gorge"]',
+           '[ext_resource type="Script" path="res://scripts/data_types/terrain_meadow.gd" id="10_meadow"]',
            '[ext_resource type="Material" path="res://assets/materials/terrain.tres" id="7_terrain"]',
            '[ext_resource type="Material" path="res://assets/materials/water.tres" id="8_water"]']
     scene_ids = {}
@@ -284,7 +295,8 @@ def world_tres():
         pid = 'Pad_%d' % i
         subs.append('[sub_resource type="Resource" id="%s"]\nscript = ExtResource("4_pad")\nname = "%s"\ncenter = %s\n'
                     'radius = %s\nheight = %s\nfalloff = %s\n' % (pid, name, v2(x, z), f(r), f(h), f(fall))
-                    + ('paved_radius = %s\n' % f(PAVED[name]) if name in PAVED else ''))
+                    + ('paved_radius = %s\n' % f(PAVED[name]) if name in PAVED else '')
+                    + ('paved_lift = %s\n' % f(PAVED_LIFT[name]) if name in PAVED_LIFT else ''))
         refs['pads'].append(pid)
     for i, (name, pts, w, sw, water, depth, lift, flat) in enumerate(paths):
         pid = 'Path_%d' % i
@@ -303,6 +315,9 @@ def world_tres():
                 'floor_half_width = %s\nrim_half_width = %s\ndepth_start = %s\ndepth_end = %s\n'
                 % (GORGE['name'], ', '.join('%s, %s' % (f(x), f(z)) for x, z in GORGE['points']), f(GORGE['floor']), f(GORGE['rim']),
                    *[f(d) for d in GORGE['depth']]))
+    for i, (name, x, z, width, length) in enumerate(meadows):
+        subs.append('[sub_resource type="Resource" id="Meadow_%d"]\nscript = ExtResource("10_meadow")\nname = "%s"\ncenter = %s\nextent = %s\n'
+                    % (i, name, v2(x, z), v2(width, length)))
     for i, (name, scenes, area, spacing, thr, smin, smax, coll, clear, slope, follows, vis, avoid, seed, *lake) in enumerate(scatter):
         sid = 'Scatter_%d' % i
         text = ('[sub_resource type="Resource" id="%s"]\nscript = ExtResource("6_scatter")\nname = "%s"\n'
@@ -318,6 +333,8 @@ def world_tres():
             text += 'visibility_distance = %s\n' % f(vis)
         if name in NOT_IN_SNOW:
             text += 'grows_in_snow = false\n'
+        if name in ON_MEADOWS:
+            text += 'on_meadows = %d\n' % ON_MEADOWS[name]
         text += 'seed = %d\n' % seed
         if lake:
             text += 'lake_depth = %s\n' % v2(*lake[0]) + ('floats = true\n' if lake[1] else '')
@@ -330,11 +347,12 @@ def world_tres():
         return 'Array[ExtResource("%s")]([%s])' % (script, ', '.join('SubResource("%s")' % i for i in ids))
     body = ('[resource]\nscript = ExtResource("1_world")\nsize = %s\nzone_size = %s\ngrid_step = 4.0\nfar_grid_step = 32.0\n'
             'far_ring_zones = 3\nzone_scene_pattern = "res://scenes/world/tannental/zone_{x}_{z}.tscn"\n'
-            'noise = SubResource("Noise_ground")\nnoise_amplitude = 3.0\nramps = %s\nhills = %s\npads = %s\npaths = %s\ngorges = %s\n'
+            'noise = SubResource("Noise_ground")\nnoise_amplitude = 3.0\nramps = %s\nhills = %s\npads = %s\npaths = %s\ngorges = %s\nmeadows = %s\n'
             'terrain_material = ExtResource("7_terrain")\nwater_material = ExtResource("8_water")\n'
             'forest_layer_name = "Fuchsenwald"\nscatter_layers = %s\n'
             % (f(WORLD_SIZE), f(ZONE_SIZE), arr('2_ramp', refs['ramps']), arr('3_hill', refs['hills']),
-               arr('4_pad', refs['pads']), arr('5_path', refs['paths']), arr('9_gorge', ['Gorge_0']), arr('6_scatter', refs['scatter_layers'])))
+               arr('4_pad', refs['pads']), arr('5_path', refs['paths']), arr('9_gorge', ['Gorge_0']),
+               arr('10_meadow', ['Meadow_%d' % i for i in range(len(meadows))]), arr('6_scatter', refs['scatter_layers'])))
     text = '[gd_resource type="Resource" script_class="WorldData" format=3]\n\n' + '\n'.join(ext) + '\n\n' + \
         '\n'.join(subs) + '\n' + body
     write('data/world/tannental.tres', text)

@@ -1,0 +1,314 @@
+# Ein Tier in der Welt. Es wechselt zwischen «etwas tun» (fressen, schauen, ruhen) und «ein Stück gehen», bleibt im
+# Umkreis seines Orts und weicht Menschen aus, wenn es scheu ist. Alle Werte stehen in AnimalData.
+# Erzeugt und wieder entfernt wird es von AnimalHerd.
+class_name Animal
+extends Node3D
+
+enum State { PAUSE, WALK, FLEE, FLY, CIRCLE }
+
+const IDLE: StringName = &"idle"
+const WALK: StringName = &"walk"
+const RUN: StringName = &"run"
+const REST: StringName = &"rest"
+const CALL: StringName = &"call"
+const SWIM: StringName = &"swim"
+const FLY: StringName = &"fly"
+const GLIDE: StringName = &"glide"
+
+const BLEND_SECONDS: float = 0.35
+const TURN_SPEED: float = 4.0
+const CLIMB_SPEED: float = 0.5
+const ARRIVED: float = 0.15
+## So oft sucht das Tier nach einem freien Weg, bevor es stehen bleibt.
+const WAY_TRIES: int = 8
+## Höhe des Suchstrahls über dem Boden.
+const LOOK_HEIGHT: float = 0.35
+const WORLD_LAYER: int = 1
+## So viel Abstand hält ein kreisender Vogel mindestens zum Boden (über den Baumspitzen).
+const TREE_TOPS: float = 26.0
+## Unter diesem Tempo gilt ein Mensch als «steht still».
+const STILL_SPEED: float = 0.6
+const MIN_WATER_DEPTH: float = 0.35
+const MODEL_VIEW_DISTANCE: float = 110.0
+## Anteil der Kreise, in denen ein Vogel mit den Flügeln schlägt statt zu gleiten.
+const FLAP_SHARE: float = 0.25
+
+var data: AnimalData
+var home: Vector3
+var home_radius: float = 8.0
+var state: State = State.PAUSE
+
+var _rng: RandomNumberGenerator
+var _world: GameWorld
+var _player: AnimationPlayer
+var _model: Node3D
+var _body: AnimatableBody3D
+var _target: Vector3
+var _time_left: float = 0.0
+var _angle: float = 0.0
+var _fly_from: Vector3
+var _fly_share: float = 0.0
+var _human_at: Vector3 = Vector3.INF
+var _frightened: bool = false
+
+
+## Vor dem Einfügen in den Baum aufrufen.
+func setup(animal_data: AnimalData, world: GameWorld, center: Vector3, radius: float, rng: RandomNumberGenerator) -> void:
+	data = animal_data
+	_world = world
+	home = center
+	home_radius = radius
+	_rng = rng
+
+
+func _ready() -> void:
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # bewegt sich in _process
+	_model = data.model.instantiate() as Node3D
+	add_child(_model)
+	_player = _model.get_node("AnimationPlayer") as AnimationPlayer
+	for mesh: Node in _model.find_children("*", "GeometryInstance3D", true, false):
+		if data.home != AnimalData.Home.SKY:
+			(mesh as GeometryInstance3D).visibility_range_end = MODEL_VIEW_DISTANCE
+	if data.body_radius > 0.0:
+		_add_body()
+	rotation.y = _rng.randf() * TAU
+	if data.home == AnimalData.Home.SKY:
+		state = State.CIRCLE
+		_angle = _rng.randf() * TAU
+		_circle(0.0)
+	else:
+		global_position = _random_place()
+		_start_pause()
+	_player.advance(_rng.randf() * 3.0)  # nicht alle im Gleichtakt
+
+
+func _process(delta: float) -> void:
+	match state:
+		State.PAUSE:
+			_pause(delta)
+		State.WALK:
+			_walk(delta, data.walk_speed)
+		State.FLEE:
+			_walk(delta, data.run_speed)
+		State.FLY:
+			_fly(delta)
+		State.CIRCLE:
+			_circle(delta)
+
+
+## Der nächste Mensch (vom AnimalHerd mehrmals pro Sekunde). speed: wie schnell er sich bewegt.
+func notice_human(human: Vector3, speed: float) -> void:
+	_human_at = human
+	if data.home == AnimalData.Home.SKY:
+		return
+	var distance: float = global_position.distance_to(human)
+	var limit: float = data.shy_distance * (0.5 if speed < STILL_SPEED else 1.0)
+	if data.shy_distance > 0.0 and distance < limit:
+		_take_fright()
+	elif _frightened and data.fright == AnimalData.Fright.FREEZE and distance > data.shy_distance:
+		_frightened = false
+		_start_pause()
+	elif _is_greeting_near(distance) and state == State.PAUSE and _player.assigned_animation != data.greet_move:
+		_time_left = _rng.randf_range(data.pause_seconds.x, data.pause_seconds.y)
+		_play(data.greet_move)
+
+
+## Welche Bewegung läuft gerade?
+func current_move() -> StringName:
+	return StringName(_player.assigned_animation)
+
+
+# ---------------------------------------------------------------------------------------------- Alltag
+
+func _pause(delta: float) -> void:
+	if _is_greeting_near(global_position.distance_to(_human_at)):
+		_turn_to(_human_at - global_position, delta)
+	_time_left -= delta
+	if _time_left > 0.0 or _frightened:
+		return
+	if _rng.randf() < 0.55 and _find_way():
+		state = State.WALK
+	else:
+		_start_pause()
+
+
+func _is_greeting_near(distance: float) -> bool:
+	return not data.greet_move.is_empty() and distance < data.greet_distance
+
+
+func _start_pause() -> void:
+	state = State.PAUSE
+	_time_left = _rng.randf_range(data.pause_seconds.x, data.pause_seconds.y)
+	if _rng.randf() < data.call_chance and _player.has_animation(CALL):
+		_play(CALL)
+		_player.queue(IDLE)
+		_time_left = _player.get_animation(CALL).length + 1.0
+		return
+	_play(pick_pastime(data.pastimes, _rng.randf()))
+
+
+## Wählt nach Gewicht eine Beschäftigung. share: Zufallszahl von 0 bis 1.
+static func pick_pastime(pastimes: Dictionary[StringName, float], share: float) -> StringName:
+	var total: float = 0.0
+	for weight: float in pastimes.values():
+		total += weight
+	var rest: float = share * total
+	for move: StringName in pastimes:
+		rest -= pastimes[move]
+		if rest <= 0.0:
+			return move
+	return IDLE
+
+
+func _walk(delta: float, speed: float) -> void:
+	var way: Vector3 = _target - global_position
+	way.y = 0.0
+	if way.length() < maxf(ARRIVED, speed * delta):
+		_frightened = false
+		_start_pause()
+		return
+	_turn_to(way, delta * (2.0 if state == State.FLEE else 1.0))
+	var next: Vector3 = global_position + way.normalized() * speed * delta
+	next.y = _surface_at(next)
+	global_position = next
+	if data.home == AnimalData.Home.WATER:
+		_play(SWIM)
+		return
+	var is_running: bool = state == State.FLEE
+	var move: StringName = RUN if is_running else WALK
+	_play(move, speed * _player.get_animation(move).length / (data.run_stride if is_running else data.walk_stride))
+
+
+# ---------------------------------------------------------------------------------------------- Flucht
+
+func _take_fright() -> void:
+	if state == State.FLEE or state == State.FLY:
+		return
+	if data.fright == AnimalData.Fright.FREEZE:
+		if not _frightened:
+			state = State.PAUSE
+			_play(REST)
+		_frightened = true
+		return
+	var away: Vector3 = global_position - _human_at
+	away.y = 0.0
+	away = away.normalized() if away.length() > 0.01 else Vector3.FORWARD.rotated(Vector3.UP, _rng.randf() * TAU)
+	for attempt: int in WAY_TRIES:
+		var side: float = _rng.randf_range(-0.25, 0.25) * float(attempt)
+		var place: Vector3 = global_position + away.rotated(Vector3.UP, side) * data.flight_distance * _rng.randf_range(0.7, 1.0)
+		place.y = _surface_at(place)
+		if not _is_good_place(place):
+			continue
+		if data.fright == AnimalData.Fright.FLY:
+			_target = place
+			_fly_from = global_position
+			_fly_share = 0.0
+			state = State.FLY
+			return
+		if _is_way_free(place):
+			_target = place
+			_frightened = true
+			state = State.FLEE
+			return
+
+
+## Bogen durch die Luft an den neuen Ort.
+func _fly(delta: float) -> void:
+	var length: float = maxf(_fly_from.distance_to(_target), 1.0)
+	_fly_share = minf(_fly_share + data.run_speed * delta / length, 1.0)
+	var next: Vector3 = _fly_from.lerp(_target, _fly_share)
+	next.y = maxf(next.y, _surface_at(next)) + sin(PI * _fly_share) * data.fly_height
+	_turn_to(_target - _fly_from, delta * 2.0)
+	global_position = next
+	_play(FLY)
+	if _fly_share >= 1.0:
+		_start_pause()
+
+
+## Kreist über dem Ort, meist gleitend.
+func _circle(delta: float) -> void:
+	_angle += data.run_speed * delta / maxf(home_radius, 1.0)
+	var place: Vector3 = home + Vector3(cos(_angle), 0.0, sin(_angle)) * home_radius
+	var height: float = maxf(home.y + data.fly_height, _surface_at(place) + TREE_TOPS) + 2.0 * sin(_angle * 2.0)
+	place.y = height if delta == 0.0 else lerpf(global_position.y, height, 1.0 - exp(-CLIMB_SPEED * delta))
+	global_position = place
+	rotation = Vector3(0.0, -_angle + PI, deg_to_rad(16.0))  # Blick in Flugrichtung, zur Kreismitte geneigt
+	_play(FLY if fposmod(_angle, TAU) < TAU * FLAP_SHARE else GLIDE)
+
+
+# ---------------------------------------------------------------------------------------------- Wege
+
+func _random_place() -> Vector3:
+	for attempt: int in WAY_TRIES * 3:
+		var place: Vector3 = home + Vector3.FORWARD.rotated(Vector3.UP, _rng.randf() * TAU) * home_radius * sqrt(_rng.randf())
+		place.y = _surface_at(place)
+		if _is_good_place(place):
+			return place
+	return Vector3(home.x, _surface_at(home), home.z)
+
+
+func _find_way() -> bool:
+	for attempt: int in WAY_TRIES:
+		var place: Vector3 = _random_place()
+		if _is_way_free(place):
+			_target = place
+			return true
+	return false
+
+
+func _surface_at(place: Vector3) -> float:
+	if data.home == AnimalData.Home.WATER:
+		return _world.streamer.sampler.lake_level_at(place.x, place.z)
+	var ground: float = _world.streamer.height_at(place.x, place.z)
+	if data.home == AnimalData.Home.SKY:
+		return ground
+	return ground + _world.streamer.sampler.path_lift_at(place.x, place.z)
+
+
+## Wasservögel brauchen genug Tiefe, alle anderen festen, nicht zu steilen Boden.
+func _is_good_place(place: Vector3) -> bool:
+	var sampler: TerrainSampler = _world.streamer.sampler
+	var ground: float = _world.streamer.height_at(place.x, place.z)
+	if data.home == AnimalData.Home.WATER:
+		return sampler.is_under_lake(place.x, place.z, ground, -MIN_WATER_DEPTH)
+	return not sampler.is_under_lake(place.x, place.z, ground, 0.1) and sampler.slope_degrees_at(place.x, place.z) <= data.max_slope
+
+
+## Steht nichts im Weg (Haus, Baum, Zaun)?
+func _is_way_free(place: Vector3) -> bool:
+	var query := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * LOOK_HEIGHT, place + Vector3.UP * LOOK_HEIGHT, WORLD_LAYER)
+	if _body != null:
+		query.exclude = [_body.get_rid()]
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return true
+	return (hit["normal"] as Vector3).y > 0.7  # nur der Boden selbst, z. B. eine Kuppe
+
+
+func _turn_to(direction: Vector3, delta: float) -> void:
+	if Vector2(direction.x, direction.z).length() < 0.01:
+		return
+	rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), 1.0 - exp(-TURN_SPEED * delta))
+
+
+func _play(move: StringName, speed_scale: float = 1.0) -> void:
+	_player.speed_scale = speed_scale
+	if _player.assigned_animation != move:
+		_player.play(move, BLEND_SECONDS)
+
+
+## Grosse Tiere sind ein Hindernis.
+func _add_body() -> void:
+	_body = AnimatableBody3D.new()
+	_body.sync_to_physics = false
+	_body.collision_layer = WORLD_LAYER
+	_body.collision_mask = 0
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = data.body_radius
+	capsule.height = maxf(data.body_height * 1.5, data.body_radius * 2.0)
+	var shape := CollisionShape3D.new()
+	shape.shape = capsule
+	shape.rotation.x = PI * 0.5  # liegend, in Blickrichtung
+	shape.position.y = data.body_height - data.body_radius
+	_body.add_child(shape)
+	add_child(_body)

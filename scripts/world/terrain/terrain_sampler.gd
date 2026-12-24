@@ -34,10 +34,11 @@ func _init(world: WorldData) -> void:
 			_forest = layer
 
 
-## So viele Meter liegt die gezeichnete Wegfläche an (x, z) über dem begehbaren Boden (0 = kein Weg).
+## So viele Meter liegt die gezeichnete Wegfläche oder das Pflaster an (x, z) über dem begehbaren Boden (0 = weder noch).
 func path_lift_at(x: float, z: float) -> float:
-	if is_paved(x, z):
-		return 0.0
+	var pad: TerrainPad = paved_pad_at(x, z)
+	if pad != null:
+		return pad.paved_lift
 	var lift: float = 0.0
 	for index: int in _paths.size():
 		var path: TerrainPath = data.paths[index]
@@ -120,10 +121,15 @@ func pad_clearance(x: float, z: float) -> float:
 
 ## Liegt der Punkt auf dem Pflaster eines Platzes?
 func is_paved(x: float, z: float) -> bool:
+	return paved_pad_at(x, z) != null
+
+
+## Der Platz, auf dessen Pflaster der Punkt liegt (null = keiner).
+func paved_pad_at(x: float, z: float) -> TerrainPad:
 	for pad: TerrainPad in data.pads:
 		if pad.paved_radius > 0.0 and pad.center.distance_to(Vector2(x, z)) < pad.paved_radius:
-			return true
-	return false
+			return pad
+	return null
 
 
 ## Schiebt einen Punkt vom Pflaster hinaus auf dessen Rand (Wege enden dort bündig).
@@ -161,13 +167,27 @@ func edge_noise(x: float, z: float) -> float:
 
 func is_forest(x: float, z: float) -> bool:
 	return _forest != null and _forest.area.has_point(Vector2(x, z)) \
-		and edge_noise(x, z) > _forest.noise_threshold
+		and edge_noise(x, z) > _forest.noise_threshold and not is_meadow(x, z)
+
+
+## Wie stark ein Punkt zu einer Lichtung oder Weide gehört (0 = nein, 1 = ganz).
+func meadow_amount(x: float, z: float) -> float:
+	var amount: float = 0.0
+	for meadow: TerrainMeadow in data.meadows:
+		amount = maxf(amount, meadow.amount_at(x, z, edge_noise(x, z)))
+	return amount
+
+
+func is_meadow(x: float, z: float) -> bool:
+	return meadow_amount(x, z) > 0.5
 
 
 ## Wächst hier kein Baum (keine Streu-Schicht mit Stamm)? Für neue Orte der endlosen Geschichte.
 func is_tree_free(x: float, z: float) -> bool:
 	for layer: ScatterLayer in data.scatter_layers:
 		if layer.collision_radius <= 0.0 or not layer.area.has_point(Vector2(x, z)):
+			continue
+		if layer.on_meadows == ScatterLayer.OnMeadows.NEVER and is_meadow(x, z):
 			continue
 		if layer.noise_threshold <= -1.0 or edge_noise(x, z) > layer.noise_threshold:
 			return false
@@ -200,7 +220,7 @@ func ground_weights(x: float, z: float, height: float, slope_degrees: float) -> 
 func forest_amount(x: float, z: float) -> float:
 	if _forest == null or not _forest.area.has_point(Vector2(x, z)):
 		return 0.0
-	return smoothstep(_forest.noise_threshold - 0.08, _forest.noise_threshold + 0.08, edge_noise(x, z))
+	return smoothstep(_forest.noise_threshold - 0.08, _forest.noise_threshold + 0.08, edge_noise(x, z)) * (1.0 - meadow_amount(x, z))
 
 
 ## Wie stark ein Punkt zum Ufer eines Baches oder Sees gehört (0 = trocken, 1 = Ufer).

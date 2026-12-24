@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="AnimalData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/animal_data.gd" id="1_animal_data"]
+[ext_resource type="PackedScene" path="res://assets/models/animals/animal_bird_small.glb" id="model"]
+
+[resource]
+script = ExtResource("1_animal_data")
+id = "animal_bird_small"
+display_name = "Rotkehlchen"
+model = ExtResource("model")
+walk_speed = 0.3
+run_speed = 6.5
+walk_stride = 0.139
+run_stride = 0.278
+max_slope = 45.0
+pastimes = Dictionary[StringName, float]({&"eat": 4.0, &"idle": 3.0, &"rest": 1.0})
+pause_seconds = Vector2(2, 6)
+call_chance = 0.3
+from_hour = 6
+to_hour = 20
+shy_distance = 5.0
+fright = 1
+flight_distance = 16.0
+fly_height = 4.5

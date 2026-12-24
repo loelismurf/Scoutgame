@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="AnimalData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/animal_data.gd" id="1_animal_data"]
+[ext_resource type="PackedScene" path="res://assets/models/animals/animal_eagle.glb" id="model"]
+
+[resource]
+script = ExtResource("1_animal_data")
+id = "animal_eagle"
+display_name = "Steinadler"
+model = ExtResource("model")
+home = 2
+walk_speed = 0.5
+run_speed = 9.0
+walk_stride = 0.419
+run_stride = 0.931
+max_slope = 45.0
+pastimes = Dictionary[StringName, float]({&"idle": 1.0})
+pause_seconds = Vector2(5, 14)
+call_chance = 0.0
+from_hour = 7
+to_hour = 20
+fly_height = 34.0

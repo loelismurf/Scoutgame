@@ -174,7 +174,8 @@ Alles in `data/world/tannental.tres` (im Godot-Inspector aufklappbar):
 |---|---|---|
 | Hügel versetzen, höher machen, See | `hills` | `has_water` + `water_level` für einen See |
 | Neuer ebener Platz (z. B. für ein Haus) | `pads` | `height` fest angeben, `falloff` = weicher Rand |
-| Gepflasterter Platz | `pads` → `paved_radius` | Im Kreis wächst nichts, Wege enden am Rand. Das Pflaster selbst ist ein Modell in der Zonen-Szene (`lw_plaza`) |
+| Gepflasterter Platz | `pads` → `paved_radius`, `paved_lift` | Im Kreis wächst nichts, Wege enden am Rand. Das Pflaster selbst ist ein Modell in der Zonen-Szene (`lw_plaza`); `paved_lift` hebt Figuren und Tiere darauf an |
+| Lichtung oder Weide im Wald | `meadows` (`TerrainMeadow`: Mitte, halbe Breite und Länge) | Gras statt Waldboden. Pro Streu-Schicht sagt `on_meadows`, ob sie dort wächst (Bäume und Farn: nein, Weideblumen: nur dort) |
 | Weg oder Bach | `paths` | Punkte der Reihe nach; `is_water` + `depth` für einen Bach |
 | Wald dichter/lockerer | `scatter_layers` → `spacing`, `noise_threshold` | kleiner `spacing` = dichter; höherer Schwellwert = mehr Lichtungen |
 | Pflanzen am und im See | `scatter_layers` → `lake_depth`, `floats` | Wassertiefe von–bis, z. B. (−0,1, 0,8) für Schilf; `floats` = schwimmt (Seerosen). (0, 0) = Schicht an Land |

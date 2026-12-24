@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="AnimalData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/animal_data.gd" id="1_animal_data"]
+[ext_resource type="PackedScene" path="res://assets/models/animals/animal_fox.glb" id="model"]
+
+[resource]
+script = ExtResource("1_animal_data")
+id = "animal_fox"
+display_name = "Fuchs"
+model = ExtResource("model")
+walk_speed = 0.8
+run_speed = 6.0
+walk_stride = 0.315
+run_stride = 1.354
+max_slope = 36.0
+pastimes = Dictionary[StringName, float]({&"idle": 3.0, &"eat": 2.0, &"rest": 1.0})
+pause_seconds = Vector2(4, 11)
+call_chance = 0.05
+from_hour = 17
+to_hour = 9
+shy_distance = 11.0
+flight_distance = 24.0

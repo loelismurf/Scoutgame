@@ -458,6 +458,27 @@ Bogenschiessen, Paddeln, Ballspiele, Instrumente, Tragen, Schlafen. Sie kommen z
 **Noch nicht umgesetzt:** Kleidung, Frisuren und Gesichter zum Auswählen für die Spielfigur (`figuren/kleidung/`, `char_faces`,
 `char_hair`, `char_base_*`). Die Bilder liegen bereit.
 
+### Tiere
+
+![Tiere](tiere_ergebnis/tiere.jpg)
+
+Alle 13 Tiere entstehen mit einem Werkzeug aus ihrem Konzeptblatt (Seite, vorne, hinten):
+
+| Datei | Aufgabe |
+|---|---|
+| `tools/blender/animals/make_animals.py` | Zahlen pro Tier: Körperquerschnitte, Beine, Gelenke (in Bildpunkten des Blatts) und Bewegungsstil |
+| `tools/blender/lib/animal_body.py` | Baut aus den Querschnitten eine geschlossene Haut mit Gewichten für die Knochen |
+| `tools/blender/lib/animal_sheet.py` | Überträgt die Farben des Blatts auf die Textur |
+| `tools/blender/lib/animal_moves.py` | Bewegungen: Beine werden über den Boden geführt, darum rutschen die Füsse nicht |
+| `tools/blender/lib/animal.py` | Setzt alles zusammen und exportiert nach `assets/models/animals/` |
+
+Bauen: `python tools/blender/build_models.py animals --import`. Ein einzelnes Tier: vorher `ANIMALS=cow` als
+Umgebungsvariable setzen. Die Ausgabe «Schritt pro Umlauf» gehört nach `data/animals/*.tres` (`walk_stride`, `run_stride`).
+
+Jedes Tier hat `idle`, `walk`, `run`, `eat`, `rest` (endlos) und `call` (einmal). Dazu kommen `wag` (Hund), `stand`
+(Murmeltier), `swim` und `fly` (Ente), `fly` (Rotkehlchen), `fly` und `glide` (Adler). Wie sich Tiere im Spiel verhalten, steht in
+[Tiere](../gameplay/tiere.md).
+
 **Konzeptbilder und Godot:** `documentation/.gdignore` sorgt dafür, dass Godot die Bilder in der Dokumentation nicht
 importiert (sonst dauert jeder Import viel länger). Spieltexturen liegen immer unter `assets/textures/`.
 

@@ -6,6 +6,12 @@
 class_name ScatterLayer
 extends Resource
 
+enum OnMeadows {
+	ALSO,   ## wächst überall, auch auf Lichtungen
+	NEVER,  ## nicht auf Lichtungen (Bäume, Büsche, Farn)
+	ONLY,   ## nur auf Lichtungen (Weideblumen)
+}
+
 @export var name: String = ""
 ## Eine oder mehrere Szenen; pro Platz wird zufällig eine gewählt (z. B. Tannen und Laubbäume gemischt).
 @export var scenes: Array[PackedScene] = []
@@ -27,6 +33,8 @@ extends Resource
 @export_range(0.0, 90.0, 1.0, "suffix:°") var max_slope: float = 35.0
 ## Wächst auch über der Schneegrenze (WorldData.snow_height). Aus für Gras, Blumen, Farn und Pilze.
 @export var grows_in_snow: bool = true
+## Wächst die Schicht auf Lichtungen und Weiden (WorldData.meadows)?
+@export var on_meadows: OnMeadows = OnMeadows.ALSO
 ## Dichte richtet sich nach dem Grafikprofil (Gras, Blumen). Bäume: aus, damit Kollision überall gleich ist.
 @export var follows_vegetation_setting: bool = false
 ## Sichtweite in Metern (0 = Sichtweite des Grafikprofils).

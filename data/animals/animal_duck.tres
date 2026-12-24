@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="AnimalData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/animal_data.gd" id="1_animal_data"]
+[ext_resource type="PackedScene" path="res://assets/models/animals/animal_duck.glb" id="model"]
+
+[resource]
+script = ExtResource("1_animal_data")
+id = "animal_duck"
+display_name = "Ente"
+model = ExtResource("model")
+home = 1
+walk_speed = 0.4
+run_speed = 2.0
+walk_stride = 0.246
+run_stride = 0.567
+max_slope = 90.0
+pastimes = Dictionary[StringName, float]({&"swim": 1.0})
+pause_seconds = Vector2(4, 12)
+call_chance = 0.0
+shy_distance = 4.0
+flight_distance = 9.0

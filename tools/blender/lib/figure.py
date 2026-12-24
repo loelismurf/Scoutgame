@@ -183,8 +183,9 @@ Pose = dict[str, tuple[float, float, float]]
 
 
 def add_animation(rig: bpy.types.Object, name: str, seconds: float, pose_at: Callable[[float], Pose],
-                  step: int = 2) -> None:
-    """Legt eine Animation an. pose_at(t) mit t von 0 bis 1. Namen auf «-loop» wiederholt Godot endlos."""
+                  step: int = 2, scaled: tuple[str, ...] = ()) -> None:
+    """Legt eine Animation an. pose_at(t) mit t von 0 bis 1. Namen auf «-loop» wiederholt Godot endlos.
+    scaled: Knochen, deren Grösse sich ändert («<Knochen>_scale» in der Haltung, z. B. aufgeklappte Flügel)."""
     frames = max(round(seconds * FPS / step), 1) * step
     bpy.context.scene.render.fps = FPS
     rig.animation_data_create()
@@ -204,3 +205,7 @@ def add_animation(rig: bpy.types.Object, name: str, seconds: float, pose_at: Cal
             if bone.name == "Hips":
                 bone.location = rest.inverted() @ Vector(pose.get("Hips_move", (0.0, 0.0, 0.0)))
                 bone.keyframe_insert("location", frame=frame)
+            if bone.name in scaled:
+                size = pose.get(f"{bone.name}_scale", 1.0)
+                bone.scale = (size, size, size)
+                bone.keyframe_insert("scale", frame=frame)

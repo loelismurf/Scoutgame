@@ -6,7 +6,7 @@
 # Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
 # Mit -- --grafik=ultra (oder hoch, sehr_niedrig …) gilt dieses Grafikprofil; die echten Einstellungen
 # bleiben unberührt (eigene Datei user://tour/settings.cfg).
-# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, natur, dorf, heim, wegmarken, orte, lager, figuren, bewegungen, geschichte, entdeckungen, kompass, tagesplan, abbauen) nur diesen
+# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, natur, dorf, heim, wegmarken, orte, lager, figuren, bewegungen, tiere, geschichte, entdeckungen, kompass, tagesplan, abbauen) nur diesen
 # Teil (schneller beim Prüfen einzelner Fenster).
 # Mit -- --fps misst die Tour an jedem Aussichtspunkt die Bildrate (ohne VSync, nach dem Nachladen der Welt).
 extends Node
@@ -101,6 +101,10 @@ func _run() -> void:
 		return
 	if _only == "bewegungen":
 		await _tour_moves(state)
+		get_tree().quit()
+		return
+	if _only == "tiere":
+		await _tour_animals()
 		get_tree().quit()
 		return
 	if _only == "figuren":
@@ -601,6 +605,51 @@ func _tour_figures() -> void:
 	await _portrait("StationMaster", "f10_bahnhofvorstand")
 	await _portrait("BoatRenter", "f11_bootsverleiher")
 	await _portrait("ZbindenKid", "f12_nino")
+
+
+# Tiere (Grafik-Auftrag 12): jede Herde aus der Nähe, zu ihrer Tageszeit.
+func _tour_animals() -> void:
+	for node: Node in _main.get_node("World/Tiere").get_children():
+		var herd := node as AnimalHerd
+		_clock.set_time(0, 19.5 if herd.data.from_hour > herd.data.to_hour else 10.0)
+		var watcher: Vector3 = herd.global_position + Vector3(0, 0, herd.radius + 18.0)
+		_player.restore_transform((_main.get_node("World") as GameWorld).ground_position(watcher, 0.1), 0.0)
+		await _frames(20)
+		herd.update_now()
+		for animal: Animal in herd.animals():
+			animal.data = animal.data.duplicate()
+			animal.data.shy_distance = 0.0  # fürs Bild stillhalten
+		await get_tree().create_timer(1.5).timeout
+		await _animal_photo(herd.animals(), "t_" + String(herd.name).to_snake_case())
+
+
+func _animal_photo(animals: Array[Animal], picture: String) -> void:
+	if animals.is_empty():
+		print("Keine Tiere: ", picture)
+		return
+	var length: float = {"cow": 5.0, "deer": 4.0, "goat": 3.6, "sheep": 3.6, "fox": 2.6, "dog_blaess": 2.6, "marmot": 2.0,
+		"eagle": 5.0, "duck": 1.9, "chicken": 1.9}.get(animals[0].data.id.trim_prefix("animal_"), 1.2)
+	var camera: Camera3D = Camera3D.new()
+	camera.fov = 50.0
+	_main.add_child(camera)
+	var world := _main.get_node("World") as GameWorld
+	for attempt: int in animals.size() * 6:  # freie Sicht suchen
+		var animal: Animal = animals[attempt % animals.size()]
+		var subject: Vector3 = animal.global_position + Vector3.UP * length * 0.12
+		var turn: float = [0.8, -0.8, 1.4, -1.4, 0.3, 2.2][attempt / animals.size()]
+		camera.global_position = subject - animal.global_basis.z.rotated(Vector3.UP, turn).normalized() * length + Vector3.UP * length * 0.25
+		camera.global_position.y = maxf(camera.global_position.y, world.ground_position(camera.global_position).y + 0.3)
+		camera.look_at(subject)
+		var query := PhysicsRayQueryParameters3D.create(subject + (camera.global_position - subject) * 0.3, camera.global_position + (camera.global_position - subject) * 0.3, 1)
+		if world.get_world_3d().direct_space_state.intersect_ray(query).is_empty():
+			break
+	camera.make_current()
+	_player.visible = false
+	_hud.visible = false
+	await _save(picture)
+	_player.visible = true
+	_hud.visible = true
+	camera.queue_free()
 
 
 # Bewegungen (Grafik-Auftrag 11): Spielfigur bei der Arbeit, auf der Bank, beim Grüssen; Leute laut Tagesplan.

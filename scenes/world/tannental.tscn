@@ -94,6 +94,20 @@
 [ext_resource type="Resource" path="res://data/npcs/npc_station_master.tres" id="npc_station_master"]
 [ext_resource type="Resource" path="res://data/npcs/npc_innkeeper.tres" id="npc_innkeeper"]
 [ext_resource type="Resource" path="res://data/npcs/npc_boat_renter.tres" id="npc_boat_renter"]
+[ext_resource type="Script" path="res://scripts/world/animals/animal_herd.gd" id="animal_herd"]
+[ext_resource type="Resource" path="res://data/animals/animal_cow.tres" id="an_cow"]
+[ext_resource type="Resource" path="res://data/animals/animal_goat.tres" id="an_goat"]
+[ext_resource type="Resource" path="res://data/animals/animal_sheep.tres" id="an_sheep"]
+[ext_resource type="Resource" path="res://data/animals/animal_deer.tres" id="an_deer"]
+[ext_resource type="Resource" path="res://data/animals/animal_fox.tres" id="an_fox"]
+[ext_resource type="Resource" path="res://data/animals/animal_dog_blaess.tres" id="an_dog_blaess"]
+[ext_resource type="Resource" path="res://data/animals/animal_hedgehog.tres" id="an_hedgehog"]
+[ext_resource type="Resource" path="res://data/animals/animal_squirrel.tres" id="an_squirrel"]
+[ext_resource type="Resource" path="res://data/animals/animal_marmot.tres" id="an_marmot"]
+[ext_resource type="Resource" path="res://data/animals/animal_chicken.tres" id="an_chicken"]
+[ext_resource type="Resource" path="res://data/animals/animal_duck.tres" id="an_duck"]
+[ext_resource type="Resource" path="res://data/animals/animal_bird_small.tres" id="an_bird_small"]
+[ext_resource type="Resource" path="res://data/animals/animal_eagle.tres" id="an_eagle"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_panorama"]
 render_priority = -100
@@ -1163,3 +1177,170 @@ rotation_degrees = Vector3(0, 10, 0)
 editor_description = "Hält den Bewuchs von der Aussichtskanzel fern."
 position = Vector3(27, 0, -6)
 metadata/keep_clear_radius = 4.2
+
+[node name="Tiere" type="Node3D" parent="."]
+
+[node name="KueheHof" type="Node3D" parent="Tiere" groups=["snap_to_ground"]]
+position = Vector3(-49, 0, -317)
+script = ExtResource("animal_herd")
+data = ExtResource("an_cow")
+count = 2
+radius = 8.0
+
+[node name="KueheWeide" type="Node3D" parent="Tiere" groups=["snap_to_ground"]]
+position = Vector3(-32, 0, -296)
+script = ExtResource("animal_herd")
+data = ExtResource("an_cow")
+count = 4
+radius = 15.0
+
+[node name="Ziegen" type="Node3D" parent="Tiere" groups=["snap_to_ground"]]
+position = Vector3(-104, 0, -306)
+script = ExtResource("animal_herd")
+data = ExtResource("an_goat")
+count = 4
+radius = 13.0
+
+[node name="Schafe" type="Node3D" parent="Tiere" groups=["snap_to_ground"]]
+position = Vector3(-82, 0, -286)
+script = ExtResource("animal_herd")
+data = ExtResource("an_sheep")
+count = 7
+radius = 13.0
+
+[node name="Huehner" type="Node3D" parent="Tiere" groups=["snap_to_ground"]]
+position = Vector3(-70, 0, -324)
+script = ExtResource("animal_herd")
+data = ExtResource("an_chicken")
+count = 5
+radius = 6.0
+appear_distance = 55.0
+
+[node name="Blaess" type="Node3D" parent="Tiere" groups=["snap_to_ground"]]
+position = Vector3(7, 0, 124)
+script = ExtResource("animal_herd")
+data = ExtResource("an_dog_blaess")
+count = 1
+radius = 9.0
+
+[node name="EntenSteg" type="Node3D" parent="Tiere" groups=["snap_to_ground"]]
+position = Vector3(168, 0, 100)
+script = ExtResource("animal_herd")
+data = ExtResource("an_duck")
+count = 4
+radius = 12.0
+
+[node name="EntenBucht" type="Node3D" parent="Tiere" groups=["snap_to_ground"]]
+position = Vector3(196, 0, 128)
+script = ExtResource("animal_herd")
+data = ExtResource("an_duck")
+count = 3
+radius = 14.0
+
+[node name="RehHochsitz" type="Node3D" parent="Tiere" groups=["snap_to_ground"]]
+position = Vector3(-178, 0, -98)
+script = ExtResource("animal_herd")
+data = ExtResource("an_deer")
+count = 3
+radius = 16.0
+
+[node name="RehLichtung" type="Node3D" parent="Tiere" groups=["snap_to_ground"]]
+position = Vector3(-60, 0, 96)
+script = ExtResource("animal_herd")
+data = ExtResource("an_deer")
+count = 2
+radius = 20.0
+
+[node name="Fuchs" type="Node3D" parent="Tiere" groups=["snap_to_ground"]]
+position = Vector3(-250, 0, 30)
+script = ExtResource("animal_herd")
+data = ExtResource("an_fox")
+count = 1
+radius = 16.0
+
+[node name="Igel" type="Node3D" parent="Tiere" groups=["snap_to_ground"]]
+position = Vector3(-9, 0, -9)
+script = ExtResource("animal_herd")
+data = ExtResource("an_hedgehog")
+count = 1
+radius = 7.0
+appear_distance = 55.0
+
+[node name="IgelDorf" type="Node3D" parent="Tiere" groups=["snap_to_ground"]]
+position = Vector3(20, 0, 98)
+script = ExtResource("animal_herd")
+data = ExtResource("an_hedgehog")
+count = 1
+radius = 7.0
+appear_distance = 55.0
+
+[node name="Eichhoernchen" type="Node3D" parent="Tiere" groups=["snap_to_ground"]]
+position = Vector3(-24, 0, -28)
+script = ExtResource("animal_herd")
+data = ExtResource("an_squirrel")
+count = 2
+radius = 11.0
+appear_distance = 55.0
+
+[node name="EichhoernchenWald" type="Node3D" parent="Tiere" groups=["snap_to_ground"]]
+position = Vector3(-78, 0, -30)
+script = ExtResource("animal_herd")
+data = ExtResource("an_squirrel")
+count = 3
+radius = 16.0
+appear_distance = 55.0
+
+[node name="Murmeltiere" type="Node3D" parent="Tiere" groups=["snap_to_ground"]]
+position = Vector3(-104, 0, -334)
+script = ExtResource("animal_herd")
+data = ExtResource("an_marmot")
+count = 4
+radius = 12.0
+
+[node name="VoegelHeim" type="Node3D" parent="Tiere" groups=["snap_to_ground"]]
+position = Vector3(9, 0, -7)
+script = ExtResource("animal_herd")
+data = ExtResource("an_bird_small")
+count = 3
+radius = 9.0
+appear_distance = 55.0
+
+[node name="VoegelDorf" type="Node3D" parent="Tiere" groups=["snap_to_ground"]]
+position = Vector3(-5, 0, 112)
+script = ExtResource("animal_herd")
+data = ExtResource("an_bird_small")
+count = 4
+radius = 11.0
+appear_distance = 55.0
+
+[node name="VoegelSee" type="Node3D" parent="Tiere" groups=["snap_to_ground"]]
+position = Vector3(138, 0, 103)
+script = ExtResource("animal_herd")
+data = ExtResource("an_bird_small")
+count = 3
+radius = 10.0
+appear_distance = 55.0
+
+[node name="VoegelLager" type="Node3D" parent="Tiere" groups=["snap_to_ground"]]
+position = Vector3(22, 0, 18)
+script = ExtResource("animal_herd")
+data = ExtResource("an_bird_small")
+count = 3
+radius = 10.0
+appear_distance = 55.0
+
+[node name="Adler" type="Node3D" parent="Tiere" groups=["snap_to_ground"]]
+position = Vector3(-70, 0, -340)
+script = ExtResource("animal_herd")
+data = ExtResource("an_eagle")
+count = 1
+radius = 42.0
+appear_distance = 260.0
+
+[node name="AdlerSchlucht" type="Node3D" parent="Tiere" groups=["snap_to_ground"]]
+position = Vector3(48, 0, -80)
+script = ExtResource("animal_herd")
+data = ExtResource("an_eagle")
+count = 1
+radius = 36.0
+appear_distance = 260.0

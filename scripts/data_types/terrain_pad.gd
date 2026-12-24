@@ -12,3 +12,5 @@ extends Resource
 ## Kreis in der Mitte, in dem nichts wächst (0 = keiner); Wege enden am Rand. Das Pflaster oder der Sand selbst ist
 ## ein Modell in der Zonen-Szene (Dorfplatz: lw_plaza).
 @export_range(0.0, 100.0, 0.5, "suffix:m") var paved_radius: float = 0.0
+## So viel liegt das Pflaster über dem Boden. Es hat keine Kollision; Figuren und Tiere werden so weit angehoben.
+@export_range(0.0, 0.5, 0.01, "suffix:m") var paved_lift: float = 0.0

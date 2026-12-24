@@ -405,6 +405,9 @@ static func _scatter(sampler: TerrainSampler, rect: Rect2, vegetation_density: f
 static func _may_grow(sampler: TerrainSampler, layer: ScatterLayer, x: float, z: float) -> bool:
 	if layer.noise_threshold > -1.0 and sampler.edge_noise(x, z) <= layer.noise_threshold:
 		return false
+	if layer.on_meadows != ScatterLayer.OnMeadows.ALSO \
+			and sampler.is_meadow(x, z) != (layer.on_meadows == ScatterLayer.OnMeadows.ONLY):
+		return false
 	if layer.avoids_pads and sampler.pad_clearance(x, z) < layer.clearance:
 		return false
 	if sampler.is_paved(x, z) or sampler.gorge_clearance(x, z) < layer.clearance:

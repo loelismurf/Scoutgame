@@ -822,3 +822,17 @@ Vorlage für neue Einträge:
     Bootsverleiher), vorerst nur mit einem Gruss. Aufgaben und Tagesplan folgen mit den Quests.
 - Alternativen: Figuren von Hand modellieren (viel Zeit pro Person); gekaufte Figuren (anderer Stil, Lizenz).
 - Folgen: Gesichter sind gemalt und bewegen sich nicht. Etwa 8000–9500 Dreiecke und eine Textur (1024²) pro Person.
+
+## E-053: Tiere sind Landschaft, jedes Programm bewegt seine eigenen
+- Datum: 2026-12-24
+- Status: angenommen
+- Kontext: Die Tiere aus Auftrag 12 sollen die Welt beleben. Aufgaben mit Tieren gibt es noch nicht.
+- Entscheidung:
+  - Tiere werden **weder gespeichert noch übers Netz geschickt**. Jedes Programm lässt sie nur in der Nähe der eigenen Figur
+    entstehen (`AnimalHerd`). Der Server weiss nichts von ihnen.
+  - Sie flüchten nur vor der **eigenen** Figur.
+  - Tiere, von denen später etwas abhängt (entlaufene Ziege, Fotos fürs Album), werden eigene Quest-Objekte auf dem Server.
+  - Damit Kühe und Schafe nicht im Wald stehen, gibt es neu **Lichtungen** (`TerrainMeadow`): Alpweide und Rehlichtung beim Hochsitz.
+- Alternativen: Alle Tiere auf dem Server (viel Netzverkehr für reine Stimmung); feste Tiere ohne Bewegung (leblos).
+- Folgen: Zwei Spielende sehen dieselbe Herde, aber nicht dasselbe Tier am selben Fleck. Unterwegs auf der Alp gibt es
+  weniger Bäume zum Fällen als vorher.

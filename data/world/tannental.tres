@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/data_types/terrain_path.gd" id="5_path"]
 [ext_resource type="Script" path="res://scripts/data_types/scatter_layer.gd" id="6_scatter"]
 [ext_resource type="Script" path="res://scripts/data_types/terrain_gorge.gd" id="9_gorge"]
+[ext_resource type="Script" path="res://scripts/data_types/terrain_meadow.gd" id="10_meadow"]
 [ext_resource type="Material" path="res://assets/materials/terrain.tres" id="7_terrain"]
 [ext_resource type="Material" path="res://assets/materials/water.tres" id="8_water"]
 [ext_resource type="PackedScene" path="res://scenes/world/common/tree_pine.tscn" id="s_tree_pine"]
@@ -212,6 +213,7 @@ radius = 22
 height = -2
 falloff = 18
 paved_radius = 13.5
+paved_lift = 0.1
 
 [sub_resource type="Resource" id="Pad_5"]
 script = ExtResource("4_pad")
@@ -637,6 +639,18 @@ rim_half_width = 9.5
 depth_start = 11
 depth_end = 0.8
 
+[sub_resource type="Resource" id="Meadow_0"]
+script = ExtResource("10_meadow")
+name = "Alpweide"
+center = Vector2(-66, -312)
+extent = Vector2(62, 50)
+
+[sub_resource type="Resource" id="Meadow_1"]
+script = ExtResource("10_meadow")
+name = "Rehlichtung"
+center = Vector2(-178, -98)
+extent = Vector2(26, 20)
+
 [sub_resource type="Resource" id="Scatter_0"]
 script = ExtResource("6_scatter")
 name = "Fuchsenwald"
@@ -649,6 +663,7 @@ max_scale = 1.25
 collision_radius = 0.35
 clearance = 3
 max_slope = 40
+on_meadows = 1
 seed = 11
 harvest = ExtResource("h_baum")
 
@@ -664,6 +679,7 @@ max_scale = 1.2
 collision_radius = 0.35
 clearance = 3
 max_slope = 40
+on_meadows = 1
 seed = 12
 harvest = ExtResource("h_baum")
 
@@ -727,6 +743,7 @@ max_slope = 35
 follows_vegetation_setting = true
 visibility_distance = 180
 grows_in_snow = false
+on_meadows = 1
 seed = 21
 
 [sub_resource type="Resource" id="Scatter_6"]
@@ -781,6 +798,7 @@ avoids_pads = false
 follows_vegetation_setting = true
 visibility_distance = 70
 grows_in_snow = false
+on_meadows = 1
 seed = 24
 
 [sub_resource type="Resource" id="Scatter_9"]
@@ -811,6 +829,7 @@ max_scale = 1.1
 collision_radius = 0.4
 clearance = 4
 max_slope = 40
+on_meadows = 1
 seed = 31
 
 [sub_resource type="Resource" id="Scatter_11"]
@@ -826,6 +845,7 @@ collision_radius = 0.4
 clearance = 2
 max_slope = 40
 visibility_distance = 120
+on_meadows = 1
 seed = 32
 
 [sub_resource type="Resource" id="Scatter_12"]
@@ -843,6 +863,7 @@ max_slope = 40
 follows_vegetation_setting = true
 visibility_distance = 50
 grows_in_snow = false
+on_meadows = 1
 seed = 33
 
 [sub_resource type="Resource" id="Scatter_13"]
@@ -865,6 +886,24 @@ seed = 34
 
 [sub_resource type="Resource" id="Scatter_14"]
 script = ExtResource("6_scatter")
+name = "Weideblumen"
+scenes = Array[PackedScene]([ExtResource("s_flowers_alpine"), ExtResource("s_flowers_meadow")])
+area = Rect2(-220, -380, 230, 310)
+spacing = 4
+noise_threshold = -1
+min_scale = 0.7
+max_scale = 1.2
+collision_radius = 0
+clearance = 0.8
+max_slope = 35
+avoids_pads = false
+follows_vegetation_setting = true
+visibility_distance = 80
+on_meadows = 2
+seed = 39
+
+[sub_resource type="Resource" id="Scatter_15"]
+script = ExtResource("6_scatter")
 name = "Findlinge"
 scenes = Array[PackedScene]([ExtResource("s_rock_large")])
 area = Rect2(-512, -512, 1024, 420)
@@ -877,7 +916,7 @@ clearance = 4
 max_slope = 45
 seed = 35
 
-[sub_resource type="Resource" id="Scatter_15"]
+[sub_resource type="Resource" id="Scatter_16"]
 script = ExtResource("6_scatter")
 name = "Schilf"
 scenes = Array[PackedScene]([ExtResource("s_reeds")])
@@ -894,7 +933,7 @@ visibility_distance = 130
 seed = 36
 lake_depth = Vector2(-0.1, 0.8)
 
-[sub_resource type="Resource" id="Scatter_16"]
+[sub_resource type="Resource" id="Scatter_17"]
 script = ExtResource("6_scatter")
 name = "Seerosen"
 scenes = Array[PackedScene]([ExtResource("s_water_lily")])
@@ -912,7 +951,7 @@ seed = 37
 lake_depth = Vector2(0.6, 2.2)
 floats = true
 
-[sub_resource type="Resource" id="Scatter_17"]
+[sub_resource type="Resource" id="Scatter_18"]
 script = ExtResource("6_scatter")
 name = "Uferkiesel"
 scenes = Array[PackedScene]([ExtResource("s_stream_stones")])
@@ -944,7 +983,8 @@ hills = Array[ExtResource("3_hill")]([SubResource("Hill_0"), SubResource("Hill_1
 pads = Array[ExtResource("4_pad")]([SubResource("Pad_0"), SubResource("Pad_1"), SubResource("Pad_2"), SubResource("Pad_3"), SubResource("Pad_4"), SubResource("Pad_5"), SubResource("Pad_6"), SubResource("Pad_7"), SubResource("Pad_8"), SubResource("Pad_9"), SubResource("Pad_10"), SubResource("Pad_11"), SubResource("Pad_12"), SubResource("Pad_13"), SubResource("Pad_14"), SubResource("Pad_15"), SubResource("Pad_16"), SubResource("Pad_17"), SubResource("Pad_18"), SubResource("Pad_19"), SubResource("Pad_20"), SubResource("Pad_21"), SubResource("Pad_22"), SubResource("Pad_23"), SubResource("Pad_24"), SubResource("Pad_25"), SubResource("Pad_26"), SubResource("Pad_27"), SubResource("Pad_28"), SubResource("Pad_29")])
 paths = Array[ExtResource("5_path")]([SubResource("Path_0"), SubResource("Path_1"), SubResource("Path_2"), SubResource("Path_3"), SubResource("Path_4"), SubResource("Path_5"), SubResource("Path_6"), SubResource("Path_7"), SubResource("Path_8"), SubResource("Path_9"), SubResource("Path_10"), SubResource("Path_11"), SubResource("Path_12"), SubResource("Path_13"), SubResource("Path_14"), SubResource("Path_15"), SubResource("Path_16"), SubResource("Path_17"), SubResource("Path_18"), SubResource("Path_19"), SubResource("Path_20"), SubResource("Path_21"), SubResource("Path_22"), SubResource("Path_23"), SubResource("Path_24"), SubResource("Path_25"), SubResource("Path_26"), SubResource("Path_27"), SubResource("Path_28")])
 gorges = Array[ExtResource("9_gorge")]([SubResource("Gorge_0")])
+meadows = Array[ExtResource("10_meadow")]([SubResource("Meadow_0"), SubResource("Meadow_1")])
 terrain_material = ExtResource("7_terrain")
 water_material = ExtResource("8_water")
 forest_layer_name = "Fuchsenwald"
-scatter_layers = Array[ExtResource("6_scatter")]([SubResource("Scatter_0"), SubResource("Scatter_1"), SubResource("Scatter_2"), SubResource("Scatter_3"), SubResource("Scatter_4"), SubResource("Scatter_5"), SubResource("Scatter_6"), SubResource("Scatter_7"), SubResource("Scatter_8"), SubResource("Scatter_9"), SubResource("Scatter_10"), SubResource("Scatter_11"), SubResource("Scatter_12"), SubResource("Scatter_13"), SubResource("Scatter_14"), SubResource("Scatter_15"), SubResource("Scatter_16"), SubResource("Scatter_17")])
+scatter_layers = Array[ExtResource("6_scatter")]([SubResource("Scatter_0"), SubResource("Scatter_1"), SubResource("Scatter_2"), SubResource("Scatter_3"), SubResource("Scatter_4"), SubResource("Scatter_5"), SubResource("Scatter_6"), SubResource("Scatter_7"), SubResource("Scatter_8"), SubResource("Scatter_9"), SubResource("Scatter_10"), SubResource("Scatter_11"), SubResource("Scatter_12"), SubResource("Scatter_13"), SubResource("Scatter_14"), SubResource("Scatter_15"), SubResource("Scatter_16"), SubResource("Scatter_17"), SubResource("Scatter_18")])
