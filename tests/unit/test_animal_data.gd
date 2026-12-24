@@ -5,7 +5,7 @@ const ALWAYS: Array[StringName] = [Animal.IDLE, Animal.WALK, Animal.RUN, &"eat",
 
 
 func test_models_and_moves() -> void:
-	assert_eq(GameData.get_all_animals().size(), 13, "13 Tierarten")
+	assert_eq(GameData.get_all_animals().size(), 16, "16 Tierarten")
 	for data: AnimalData in GameData.get_all_animals():
 		assert_not_null(data.model, data.id)
 		var model: Node = data.model.instantiate()

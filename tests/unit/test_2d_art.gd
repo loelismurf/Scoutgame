@@ -1,7 +1,8 @@
 # Gemalte 2D-Bilder (Grafik-Auftrag 14): Alles, was in Fenstern ein Bild zeigt, hat auch eins.
 extends GutTest
 
-const ICON_DIRS: Array[String] = ["res://assets/icons/badges/", "res://assets/icons/map/", "res://assets/icons/logo/"]
+const ICON_DIRS: Array[String] = ["res://assets/icons/badges/", "res://assets/icons/map/", "res://assets/icons/logo/",
+		"res://assets/icons/buildings/"]
 
 
 func test_skills_badges_and_weather_have_pictures() -> void:

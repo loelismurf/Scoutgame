@@ -50,6 +50,8 @@ func _visit(plan: SettlementPlan) -> Settlement:
 func test_village_stands_with_people_and_is_discovered() -> void:
 	_clock.set_time(1, 10.0)
 	var before: int = Server.get_state(Server.LOCAL_PLAYER_ID).progression.get_stat("villages")
+	var quests: QuestLog = Server.get_state(Server.LOCAL_PLAYER_ID).quest_log
+	quests.load_from_dict({"active": {"scout_talrand": {"step": 0, "progress": 0}}})
 	for kind: SettlementPlan.Kind in [SettlementPlan.Kind.VILLAGE, SettlementPlan.Kind.HAMLET, SettlementPlan.Kind.ALP]:
 		var plan: SettlementPlan = _find(kind, true)
 		var village: Settlement = await _visit(plan)
@@ -64,6 +66,7 @@ func test_village_stands_with_people_and_is_discovered() -> void:
 				assert_almost_eq(npc.global_position.y, plan.height, 0.4, "steht auf dem Boden")
 		assert_gte(people, 2, "%s: Leute" % plan.name)
 	assert_eq(Server.get_state(Server.LOCAL_PLAYER_ID).progression.get_stat("villages") - before, 3, "drei Dörfer entdeckt")
+	assert_eq(quests.get_step("scout_talrand"), 1, "Aufgabe «Über den Talrand»: Dorf besucht")
 
 
 func test_new_village_is_founded_and_grows() -> void:

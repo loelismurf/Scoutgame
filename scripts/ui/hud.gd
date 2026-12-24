@@ -46,6 +46,7 @@ var _look_panel: LookPanel
 var _home_panel: HomePanel
 var _book_panel: BookPanel
 var _chat_box: ChatBox
+var _village_guide: VillageGuide
 
 
 func _ready() -> void:
@@ -67,6 +68,7 @@ func _ready() -> void:
 		open_panel(_shop_panel))
 	_add_status_display()
 	_add_minigame_panels()
+	_add_minimap()
 	_chat_box = ChatBox.new()
 	_chat_box.name = "ChatBox"
 	_fps_label.get_parent().add_child(_chat_box)
@@ -98,6 +100,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_toggle_panel(_profile_panel)
 	elif event.is_action_pressed("toggle_map"):
 		_toggle_panel(_map_panel)
+	elif event.is_action_pressed("next_village"):
+		_village_guide.toggle()
 	elif event.is_action_pressed("toggle_guild"):
 		_toggle_panel(_guild_panel)
 	elif event.is_action_pressed("toggle_group"):
@@ -120,7 +124,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
-# Energie, Batzen, Uhrzeit oben rechts unter der FPS-Anzeige.
+# Energie, Batzen, Uhrzeit oben rechts unter der FPS-Anzeige; Atemvorrat unten in der Mitte (nur beim Tauchen).
 func _add_status_display() -> void:
 	var status := StatusDisplay.new()
 	status.set_anchors_preset(Control.PRESET_TOP_RIGHT)
@@ -129,6 +133,15 @@ func _add_status_display() -> void:
 	status.offset_top = 40.0
 	status.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_fps_label.get_parent().add_child(status)
+	var breath := BreathDisplay.new()
+	breath.name = "BreathDisplay"
+	breath.player = player
+	breath.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	breath.offset_left = -140.0
+	breath.offset_right = 140.0
+	breath.offset_top = -170.0
+	breath.offset_bottom = -140.0
+	_fps_label.get_parent().add_child(breath)
 
 
 # Knotenfenster, Karte, Kompass, Aussehen und weitere Fenster. Im Code erzeugt, damit hud.tscn klein bleibt.
@@ -195,6 +208,21 @@ func _add_minigame_panels() -> void:
 	compass.offset_top = 12.0
 	compass.offset_bottom = 66.0
 	_fps_label.get_parent().add_child(compass)
+
+
+# Minikarte unten rechts und der Wegweiser zum nächsten Dorf (Taste N).
+func _add_minimap() -> void:
+	_village_guide = VillageGuide.new()
+	_village_guide.name = "VillageGuide"
+	add_child(_village_guide)
+	var minimap := Minimap.new()
+	minimap.name = "Minimap"
+	_fps_label.get_parent().add_child(minimap)
+	minimap.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_KEEP_SIZE, 14)
+	# Über der Tastenzeile, damit sich die Texte in schmalen Fenstern nicht überdecken.
+	var row: float = (_fps_label.get_parent().get_node("ControlsLabel") as Control).size.y
+	minimap.offset_top -= row
+	minimap.offset_bottom -= row
 
 
 ## Ist gerade eine Meldung sichtbar? (wird auch vom automatischen Test benutzt)

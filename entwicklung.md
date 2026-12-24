@@ -8,7 +8,7 @@ vor dem Ausbau zur Alpha). Block E ist programmiert (E-036, E-037); Block D ist 
 `v0.2-slice` siehe unten.
 **Grafik:** Auftrag 0 (Blender-Werkzeuge, E-040), Auftrag 1 (Stil-Test, 10 Objekte, E-044), Auftrag 2 (Licht und Atmosphäre, E-056) und
 Aufträge 3 (Vegetation, E-045), 4 (Sammelstellen), 5 (Bausätze), 6 (Bauten, E-048), 7 (Orte, E-049 bis E-051), 8 (Requisiten), 9 (Gegenstände), 10 (Leute im Dorf, E-052, und Aussehen der Spielfigur, E-055), 11 (Bewegungen), 12 (Tiere, E-053), 13 (Effekte, E-054) und 14 (2D-Grafik) umgesetzt.
-Damit sind alle Aufträge 0–14 umgesetzt. **Als Nächstes: neue Rezepte (Nähtisch usw.).** Bilder:
+Damit sind alle Aufträge 0–14 umgesetzt. **Als Nächstes: neue Rezepte (Nähtisch usw.), auch mit Milch, Eiern und Wolle vom Hof.** Bilder:
 ([Copilot-Auftrag](documentation/grafik/copilot-auftrag-objekte.md)). Vor einer Veröffentlichung: Rechte der Copilot-Bilder klären.
 **Am Schluss gesammelt (macht der Entwickler):** Stil-Test M4 auf dem Referenz-PC (Schaukasten `tests/art/kit_showcase.tscn`),
 Test auf echtem schwachem PC ([Ablauf](documentation/spieltests/schwacher-pc.md)),
@@ -244,7 +244,17 @@ Sammelgüter und – am wichtigsten – Spielspass-Test 1 mit echten Personen.
 - [x] Dörfer entstehen in der ganzen Welt von selbst, wachsen mit den Spieltagen, Karte «Ganzes Land»
 - [x] Gehen, Traben und Rennen neu, Füsse rutschen nicht mehr (E-058)
 - [x] Landschaft viel detailreicher: dichter Kleinkram am Boden, feineres Gelände (E-059)
-- [ ] Aufgaben, Handel oder Sammelgüter in den neuen Dörfern (heute Kulisse mit Leuten und Tieren)
+- [ ] Aufgaben, Handel oder Sammelgüter in den neuen Dörfern (heute Kulisse mit Leuten und Tieren; «Über den Talrand» führt hin)
+
+### Umbauten: Baumenü, Wasser, Tauchen, Minikarte, Bauernhof (Wunsch Entwickler, 2026-12-24)
+- [x] Baumenü mit Bildern, Material beim Darüberfahren, «i» für Touch → [Bauen](documentation/gameplay/bauen.md), E-060
+- [x] Wasser mit Strömung und Tiefe → [Licht](documentation/grafik/licht.md), E-061
+- [x] Schwimmen und Tauchen mit Atemvorrat → [Schwimmen und Tauchen](documentation/gameplay/schwimmen-und-tauchen.md), E-062
+- [x] Minikarte mit Zoom, Wegweiser zum nächsten Dorf → [Orientierung](documentation/gameplay/orientierung.md), E-064
+- [x] Bauernhof: Schwein, Pferd, Katze, Jungtiere, Milch/Eier/Wolle, 4 Aufgaben, Job, 2 Tagesaufgaben → [Bauernhof](documentation/gameplay/bauernhof.md), E-063
+- [x] Storyline abgeglichen, Kapitel 3 um zwei Aufgaben ergänzt → [Storyline](documentation/gameplay/storyline-ablauf.md), E-065
+- [ ] Verwendung für Milch, Eier und Wolle in Rezepten (Kochen, Nähtisch)
+- [ ] Bildrate auf «Ultra» bei der Alp verbessern (43 Bilder pro Sekunde in 1920 × 1080, meist Boden und Gras; «Hoch»: 113)
 
 ### Ressourcen abbauen (Wunsch Entwickler, E-047)
 Beschreibung und Werte: [Ressourcen abbauen](documentation/gameplay/ressourcen-abbauen.md).
@@ -259,10 +269,10 @@ Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
 - [x] Heutiges Bausystem und Zielbild dokumentiert
 - [ ] Grundlage: Art der Bauzone, erlaubte Orte pro Bauplan, `can_place`, Obergrenzen, Baumenü nach Ort
 - [ ] Lager: Lagerfelder, Lagerbauten, Abschluss erst nach vollständigem Abbau
-- [x] Grundstück: Stelle wählen, einebnen, roden, automatischer Weg – in jedem Dorf im offenen Land statt in Lindwil (E-060)
-- [x] Eigenheim Stufe 2 und 3: Etappen, drei Ausbauten, Umziehen, Dekoration; Kosten neu festlegen (E-047) → frei bauen statt Stufen (E-060); Kosten im Spieltest messen
-- [x] Vereinsheim: dieselben drei Stufen auf grösserem Grundstück, alle Mitglieder dürfen alles → bis vier Geschosse, 558 Bauelemente (E-060)
-- [~] Neue Dörfer: 92 Dörfer entstehen und wachsen von selbst, mit Strassen und Karte (E-057), Grundstücke darin (E-060); offen:
+- [x] Grundstück: Stelle wählen, einebnen, roden, automatischer Weg – in jedem Dorf im offenen Land statt in Lindwil (E-066)
+- [x] Eigenheim Stufe 2 und 3: Etappen, drei Ausbauten, Umziehen, Dekoration; Kosten neu festlegen (E-047) → frei bauen statt Stufen (E-066); Kosten im Spieltest messen
+- [x] Vereinsheim: dieselben drei Stufen auf grösserem Grundstück, alle Mitglieder dürfen alles → bis vier Geschosse, 558 Bauelemente (E-066)
+- [~] Neue Dörfer: 92 Dörfer entstehen und wachsen von selbst, mit Strassen und Karte (E-057), Grundstücke darin (E-066); offen:
   neue Dörfer, wenn alle voll sind
 
 ### Ausbau zur Alpha
@@ -274,7 +284,7 @@ Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
   Geschichten in 3 Episoden, ab Kapitel 1 immer 3 Entdeckungsorte mit Wimpel in der Welt und auf der Karte,
   erlebte Geschichten im Tagebuch (E-039,
   [Endlose Geschichte](documentation/gameplay/endlose-geschichte.md))
-- [ ] Freizeit & Charakter: Angeln, Bogenschiessen, Fotomodus, Schwimmen/Kanu, Charakter-Editor (2 Wo.)
+- [ ] Freizeit & Charakter: Angeln, Bogenschiessen, Fotomodus, Kanu (2 Wo.) – Schwimmen und Charakter-Editor sind erledigt
 - [ ] Qualität & Alpha-Start: Performance, Barrierefreiheit, Feedback-Formular, 20–40 Testpersonen (2 Wo.)
 - [ ] Meilenstein M7, Tag `v0.3-alpha`
 
@@ -352,4 +362,5 @@ Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
 | 2026-12-24 | Grafik-Auftrag 10, zweiter Teil (Spielfigur, E-055): `player.glb` als Baukasten (11 Frisuren, 35 Kleidungsstücke, 6 Gesichter, 3 Staturen), `CharacterLook`, `GarmentData`, `PlayerVisual`, Fenster «Aussehen» (Startmenü und Pause), Aussehen im Profil und im Koop über `PlayerSync`, Fotostudio `tests/art/look_studio.tscn` | GUT 366/366, Rauchtest bestanden, Netzwerktest mit zwei Programmen bestanden (Aussehen geprüft), Fotostudio und Bildertour `--nur=fenster` geprüft |
 | 2026-12-24 | Grafik-Auftrag 2 (Licht und Atmosphäre, E-056): `water.gdshader`, `TargetHighlight` mit `interaction_outline.gdshader`, globaler Shader-Wert `wetness`, Farbstimmung in `sky.tres`; behoben: Rasen glitzerte im Gegenlicht, gemalte Teile waren im Compatibility-Renderer fast schwarz (`model_import.gd`, alle Modelle werden einmal neu importiert) | GUT 371/371, Rauchtest bestanden, Bildertour `--nur=licht` in Forward+ und Compatibility geprüft |
 | 2026-12-24 | Offenes Land mit 92 selbst entstehenden Dörfern (E-057): `WildPlanner`, `Settlement`, `wildland.tres`, Karte «Ganzes Land»; Gangarten neu (E-058): `figure_gaits.py`, alle 19 Figuren neu gebaut; Kleinkram am Boden (E-059): `GroundCover`, `data/world/cover/`; behoben: Absturzschutz setzte Figuren in tiefen Tälern zurück | GUT 393/393, Rauchtest und Netzwerktest bestanden, Bilder in beiden Renderern geprüft, Bildraten in vier Profilen gemessen |
-| 2026-12-24 | Pfadiheime und Eigenheime in jedem erzeugten Dorf (E-060): `TerrainLot`, `HomeService`, `HomeRules`, `HomePlacer`, Heim-Fenster, 558 Bauelemente, 16 Raumarten, 11 Bilderbücher, 3 Baupläne; Falkennest: Treppe und Nähtisch behoben → [Heime](documentation/gameplay/heime.md) | GUT 408/408, Rauchtest und Netzwerktest bestanden (auch mit 572 Bauten beim Beitritt), Bildertour `--nur=bauheim` und `--nur=heim` geprüft |
+| 2026-12-24 | Umbauten: Baumenü mit Bildern (E-060), Wasser mit Strömung und Tiefe (E-061), Tauchen mit Atem (E-062), Bauernhof mit drei neuen Tierarten, Produkten und Aufgaben (E-063), Minikarte und Wegweiser (E-064), Kapitel 3 bis zur alten Brücke und neuer Zieltyp «Dorf besuchen» (E-065); behoben: harte Rechtecke im Wasserfall | GUT 416/416, Rauchtest und Netzwerktest bestanden, Bilder in beiden Renderern geprüft; Bildrate am gewohnten Messpunkt wie zuvor (Hoch 157, Ultra 74) |
+| 2026-12-24 | Pfadiheime und Eigenheime in jedem erzeugten Dorf (E-066): `TerrainLot`, `HomeService`, `HomeRules`, `HomePlacer`, Heim-Fenster, 558 Bauelemente, 16 Raumarten, 11 Bilderbücher, 3 Baupläne; Falkennest: Treppe und Nähtisch behoben → [Heime](documentation/gameplay/heime.md) | GUT 408/408 (nach dem Zusammenführen mit den Umbauten 432/432), Rauchtest und Netzwerktest bestanden (auch mit 572 Bauten beim Beitritt), Bildertour `--nur=bauheim` und `--nur=heim` geprüft |

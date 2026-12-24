@@ -6,7 +6,11 @@
 class_name Settlement
 extends Node3D
 
+## Umkreis einer Tierweide am Dorfrand (Meter).
+const PASTURE_RADIUS: float = 7.0
 const GROUP: StringName = &"settlements"
+## Statistik, in der entdeckte Dörfer gezählt werden (Abzeichen, Aufgaben).
+const COUNTER: String = "villages"
 const PLACES: String = "res://assets/models/places/"
 const PROPS: String = "res://assets/models/props/"
 const NPC_SCENE: String = "res://scenes/npc/npc.tscn"
@@ -201,22 +205,34 @@ func _add_people(rng: RandomNumberGenerator) -> void:
 		villager.add_child(stroll)
 
 
+## Weiden am Dorfrand mit verschiedenen Hoftieren und ein Haustier, das zwischen den Häusern umherstreift.
 func _add_animals(rng: RandomNumberGenerator) -> void:
 	var kinds: Array[AnimalData] = config.alpine_animals if plan.kind == SettlementPlan.Kind.ALP else config.village_animals
-	if kinds.is_empty():
-		return
-	for attempt: int in 20:
+	var pastures: Array[Vector2] = []
+	var wanted: int = mini(rng.randi_range(config.herds_per_village.x, config.herds_per_village.y), kinds.size())
+	var first: int = rng.randi_range(0, maxi(kinds.size() - 1, 0))
+	for attempt: int in 40:
+		if pastures.size() >= wanted:
+			break
 		var spot: Vector2 = Vector2.from_angle(rng.randf() * TAU) * (plan.radius - 2.0)
-		if _road_distance(spot) < 8.0 or _lot_distance(spot) < 13.0:
+		var is_crowded: bool = pastures.any(func(other: Vector2) -> bool: return other.distance_to(spot) < PASTURE_RADIUS * 2.0)
+		if is_crowded or _road_distance(spot) < 8.0 or _lot_distance(spot) < 13.0:
 			continue
-		var herd := AnimalHerd.new()
-		herd.name = "Herde_%s" % name
-		herd.data = kinds[rng.randi_range(0, kinds.size() - 1)]
-		herd.count = rng.randi_range(2, 5)
-		herd.radius = 7.0
-		herd.position = _local(spot)
-		add_child(herd)
-		return
+		var kind: AnimalData = kinds[(first + pastures.size()) % kinds.size()]
+		_add_herd("Herde%d" % (pastures.size() + 1), kind, rng.randi_range(config.herd_size.x, config.herd_size.y), spot, PASTURE_RADIUS)
+		pastures.append(spot)
+	if not config.village_pets.is_empty():
+		_add_herd("Haustier", config.village_pets[rng.randi_range(0, config.village_pets.size() - 1)], 1, Vector2.ZERO, _stroll_radius() + 2.0)
+
+
+func _add_herd(label: String, kind: AnimalData, count: int, spot: Vector2, radius: float) -> void:
+	var herd := AnimalHerd.new()
+	herd.name = "%s_%s" % [label, name]
+	herd.data = kind
+	herd.count = count
+	herd.radius = radius
+	herd.position = _local(spot)
+	add_child(herd)
 
 
 func _add_discovery() -> void:
@@ -232,7 +248,7 @@ static func discovery_of(settlement: SettlementPlan, wildland: WildlandData) -> 
 	var data := DiscoveryData.new()
 	data.id = settlement.id()
 	data.display_name = settlement.name
-	data.counter = "villages"
+	data.counter = COUNTER
 	data.reward_xp = wildland.discovery_xp
 	var texts: Dictionary[SettlementPlan.Kind, String] = {
 		SettlementPlan.Kind.VILLAGE: "Ein Dorf mit Brunnen und Dorfplatz.",

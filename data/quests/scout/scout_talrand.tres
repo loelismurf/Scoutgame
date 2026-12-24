@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/visit_village_objective.gd" id="visit"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("visit")
+description = "Besuche ein Dorf ausserhalb des Tannentals"
+amount = 1
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("talk")
+description = "Erzähl der Eule von deiner Reise"
+npc_id = "npc_eule"
+
+[resource]
+script = ExtResource("quest")
+id = "scout_talrand"
+title = "Über den Talrand"
+description = "Hinter dem Tannental liegt weites Land mit vielen Dörfern."
+category = "scout"
+giver_npc_id = "npc_eule"
+offer_text = "Weisst du, wie viele Dörfer hinter unseren Hügeln liegen? Ich habe sie nie alle gezählt. Folge einer der grossen Strassen aus dem Tal und besuche ein Dorf, das du noch nicht kennst. Mit N zeigt dir die Minikarte das nächste."
+completion_text = "Du warst draussen! Und überall gibt es einen Brunnen, eine Bank und jemanden, der grüsst, stimmt’s? Zum Sternenlager kamen sie früher alle."
+required_quests = Array[String](["main_3_3"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+reward_xp = 90
+reward_skills = Array[String](["orientierung", "ueberleben"])
+reward_batzen = 25

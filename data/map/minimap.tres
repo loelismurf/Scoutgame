@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="MinimapConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/minimap_config.gd" id="1_config"]
+
+[resource]
+script = ExtResource("1_config")
+size = 200.0
+radii = Array[float]([45.0, 90.0, 180.0, 360.0, 720.0])
+start_zoom = 1
+resolution = 256
+margin = 1.6
+contour_interval = 10.0
+search_distance = 2000.0
+arrival_distance = 60.0
+switch_margin = 60.0
+fixed_villages = Dictionary[String, Vector2]({
+"Lindwil": Vector2(0, 112)
+})

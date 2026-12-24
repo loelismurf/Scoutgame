@@ -167,17 +167,20 @@ def waterfall(part: ms.Part, rng: random.Random) -> None:
         x, z = head.at(distance - ripple - out)
         return local(x + HEAD_SIDE[0] * side, height + out * 0.3, z + HEAD_SIDE[1] * side)
 
+    # Sekunden vom Anfang bis zu jeder Reihe; der Shader (assets/materials/waterfall.gdshader) lässt das Wasser damit fliessen.
+    seconds = [0.0]
+    for (d0, h0), (d1, h1) in zip(fall, fall[1:]):
+        speed = 1.6 + math.sqrt(2 * 9.81 * max(level - (h0 + h1) / 2, 0)) * 0.6
+        seconds.append(seconds[-1] + math.hypot(d1 - d0, h1 - h0) / speed)
+    seconds = [t - seconds[2] + 0.5 for t in seconds]                       # 0.5 = Kante
+
+    def course(k: int, j: int) -> tuple[float, float]:
+        return (j / (columns - 1) * 2 - 1) * STREAM, 1.0 - seconds[k]       # glTF dreht v um
+
     for k in range(len(fall) - 1):
         for j in range(columns - 1):
-            points = [bent(k, j, 0), bent(k, j + 1, 0), bent(k + 1, j + 1, 0), bent(k + 1, j, 0)]
-            part.face(points, [(p.x, p.y + p.z) for p in points], "water_basin", (1.3, 1.35, 1.35))
-    for _ in range(40):                         # helle Strähnen, verschieden weiss
-        j, width = rng.uniform(0.1, columns - 1.7), rng.uniform(0.10, 0.45)
-        white = rng.uniform(0.0, 1.0)
-        color = tuple(low + (1.05 - low) * white for low in (0.36, 0.60, 0.72))
-        for k in range(rng.choice((2, 3, 3, 4)), rng.choice((6, 8, 9, 9))):
-            points = [bent(k, j, 0.04 + 0.05 * white), bent(k, j + width, 0.04 + 0.05 * white), bent(k + 1, j + width * 0.9, 0.04 + 0.05 * white), bent(k + 1, j, 0.04 + 0.05 * white)]
-            part.face(points, [(p.x, p.z / 3.0) for p in points], "plaster", color)
+            corners = [(k, j), (k, j + 1), (k + 1, j + 1), (k + 1, j)]
+            part.face([bent(row, column, 0) for row, column in corners], [course(row, column) for row, column in corners], "waterfall")
     for _ in range(22):                         # Schaum am Fuss
         side, ahead, size = rng.uniform(-2.0, 2.0), rng.uniform(3.0, 4.6), rng.uniform(0.25, 0.7)
         x, z = head.at(ahead)

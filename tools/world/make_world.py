@@ -10,7 +10,7 @@
 # (oder überträgt Änderungen hierher) – nicht beides. Siehe documentation/architecture/welt-und-zonen.md.
 import json, math, os, re, struct, sys
 
-from terrain_shape import GORGE, GORGE_ORIGIN, HILLS, RAMPS, shape_height
+from terrain_shape import GORGE, GORGE_ORIGIN, HILLS, LAKE_BASINS, RAMPS, shape_height
 
 ROOT = sys.argv[1]
 WORLD_SIZE = 1024.0             # das Tannental
@@ -309,7 +309,7 @@ def world_tres():
         text = ('[sub_resource type="Resource" id="%s"]\nscript = ExtResource("3_hill")\nname = "%s"\ncenter = %s\n'
                 'radius = %s\nheight = %s\n' % (hid, name, v2(x, z), f(r), f(h)))
         if water is not None:
-            text += 'has_water = true\nwater_level = %s\n' % f(water)
+            text += 'has_water = true\nwater_level = %s\nbasin_depth = %s\n' % (f(water), f(LAKE_BASINS[name]))
         subs.append(text)
         refs['hills'].append(hid)
     for i, (name, x, z, r, h, fall) in enumerate(pads):
@@ -532,6 +532,12 @@ for i in range(22):                 # Zaun im Halbkreis, offen beim Weg
     alp.part(KIT + 'kit_zaun/kit_zaun_fence_2m.tscn', (fx, 0, fz), node='Zaun%02d' % i,
              extra_basis=basis((0, 90 - math.degrees(turn), 0), (1.42, 1, 1)))
     alp.part(KIT + 'kit_zaun/kit_zaun_post.tscn', (math.cos(turn + 0.068) * 21, 0, math.sin(turn + 0.068) * 21), node='Pfosten%02d' % i)
+# Schweinegehege zwischen Weidezaun und Hofladen
+PEN_X, PEN_Z = 12, 4
+pen = [(PEN_X, PEN_Z + 1 + 2 * k, 90) for k in range(7)] + [(PEN_X + 1 + 2 * k, PEN_Z, 0) for k in range(4)]
+for i, (fx, fz, facing) in enumerate(pen):
+    alp.part(KIT + 'kit_zaun/kit_zaun_fence_2m.tscn', (fx, 0, fz), math.radians(facing), node='Gehege%02d' % i)
+    alp.part(KIT + 'kit_zaun/kit_zaun_post.tscn', (fx - (1 if facing == 0 else 0), 0, fz - (1 if facing else 0)), node='Gehegepfosten%02d' % i)
 
 # Tannbachschlucht mit Wasserfall und Brückenruine (Form in terrain_shape.py)
 gorge = Placer('Schlucht', *GORGE_ORIGIN, 0)
@@ -655,7 +661,7 @@ def wildland_tres():
         houses.append('SubResource("House_%s")' % model)
     for person in villagers:
         ext.append('[ext_resource type="Resource" path="res://data/npcs/%s.tres" id="p_%s"]' % (person, person))
-    for animal in ('cow', 'chicken', 'goat', 'sheep'):
+    for animal in ('cow', 'chicken', 'goat', 'sheep', 'pig', 'horse', 'cat'):
         ext.append('[ext_resource type="Resource" path="res://data/animals/animal_%s.tres" id="a_%s"]' % (animal, animal))
 
     def animals(*names):
@@ -665,9 +671,9 @@ def wildland_tres():
         return 'PackedStringArray(%s)' % ', '.join('"%s"' % w for w in words)
     body = ('[resource]\nscript = ExtResource("1_wild")\nzones = %d\nhill_noise = SubResource("Noise_hills")\nforest_noise = SubResource("Noise_forest")\n'
             'houses = Array[ExtResource("2_house")]([%s])\nname_starts = %s\nname_ends = %s\ngates = PackedVector2Array(%s)\n'
-            'villagers = Array[ExtResource("3_npc")]([%s])\nvillage_animals = %s\nalpine_animals = %s\n'
+            'villagers = Array[ExtResource("3_npc")]([%s])\nvillage_animals = %s\nalpine_animals = %s\nvillage_pets = %s\n'
             % (WILD_ZONES, ', '.join(houses), names(NAME_STARTS), names(NAME_ENDS), ', '.join('%s, %s' % (f(x), f(z)) for x, z in GATES),
-               ', '.join('ExtResource("p_%s")' % p for p in villagers), animals('chicken', 'cow', 'sheep'), animals('cow', 'goat')))
+               ', '.join('ExtResource("p_%s")' % p for p in villagers), animals('chicken', 'cow', 'sheep', 'pig', 'horse'), animals('cow', 'goat', 'pig', 'chicken'), animals('cat')))
     write('data/world/wildland.tres', '[gd_resource type="Resource" script_class="WildlandData" format=3]\n\n' + '\n'.join(ext) + '\n\n' + '\n'.join(subs) + '\n' + body)
 
 

@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="interact"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/collect_objective.gd" id="collect"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/deliver_objective.gd" id="deliver"]
+[ext_resource type="Resource" path="res://data/items/ei.tres" id="i_ei"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("interact")
+description = "Beim Stall ausmisten"
+interaction_id = "farm_misten"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("interact")
+description = "Heu bereitlegen"
+interaction_id = "farm_heu"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("interact")
+description = "Die Schweine füttern"
+interaction_id = "farm_schweine"
+
+[sub_resource type="Resource" id="Objective_3"]
+script = ExtResource("collect")
+description = "Eier einsammeln: 4 Eier"
+item = ExtResource("i_ei")
+amount = 4
+
+[sub_resource type="Resource" id="Objective_4"]
+script = ExtResource("deliver")
+description = "Bring die Eier zu Bäuerin Zbinden"
+item = ExtResource("i_ei")
+amount = 4
+npc_id = "npc_zbinden_mother"
+
+[resource]
+script = ExtResource("quest")
+id = "job_stalldienst"
+title = "Stalldienst auf der Sonnenegg"
+description = "Hilf der Familie Zbinden im Stall: ausmisten, füttern, Eier einsammeln."
+category = "job"
+giver_npc_id = "npc_zbinden_father"
+offer_text = "Schön, dass du hilfst! Ausmisten, Heu holen, Schweine füttern, und dann die Eier aus den Nestern zu meiner Frau. Danach gibt es Lohn."
+completion_text = "Alle Tiere sind versorgt, merci! Hier ist dein Lohn."
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2"), SubResource("Objective_3"), SubResource("Objective_4")])
+repeatable = true
+reward_xp = 40
+reward_skills = Array[String](["natur", "handwerk"])
+reward_batzen = 0

@@ -1,6 +1,6 @@
 # Storyline – Ablauf Schritt für Schritt
 
-Stand: 2026-12-20 (nach Block E). Hier steht, **was** man in der Hauptgeschichte **wo** und **in welcher
+Stand: 2026-12-24 (mit offenem Land, Bauernhof, Tauchen und Minikarte). Hier steht, **was** man in der Hauptgeschichte **wo** und **in welcher
 Reihenfolge** erledigt, und wie fertig die Geschichte ist.
 
 Technik und Bausteine: [Hauptgeschichte](hauptgeschichte.md). Gesamte Geschichte (Kapitel 1–7):
@@ -18,7 +18,7 @@ Technik und Bausteine: [Hauptgeschichte](hauptgeschichte.md). Gesamte Geschichte
 | 2 | Ein Dach über dem Kopf | ✅ fertig, getestet (nur Aufbau, siehe 5.) | Vertical Slice |
 | 3 | Die Karte spricht | ✅ fertig, getestet (nur Aufbau, siehe 5.) | Vertical Slice |
 | 4 | Wölfe am Samstag | ❌ nicht begonnen | Alpha (`entwicklung.md`: «Story-Kapitel 4–5») |
-| 5 | Über die Schlucht | ❌ nicht begonnen, Gebiet «Schlucht» fehlt noch | Alpha |
+| 5 | Über die Schlucht | ❌ nicht begonnen; Schlucht und Brückenruine stehen, Kapitel 3 führt hin | Alpha |
 | 6 | Der vergessene Pfad | ❌ nicht begonnen, Gebiet «Nebeltal» fehlt | Ausbau |
 | 7 | Das Sternenlager | ❌ nicht begonnen | Ausbau |
 
@@ -29,17 +29,28 @@ beginnt die endlose Geschichte automatisch erst nach dem letzten davon.
 
 **Geprüft wurde:**
 
-- Alle 11 Hauptaufgaben sind sauber verkettet (`required_quests` zeigt immer auf die vorige Aufgabe,
+- Alle 13 Hauptaufgaben sind sauber verkettet (`required_quests` zeigt immer auf die vorige Aufgabe,
   alle mit `auto_start`), die drei Kapitel-Dateien listen sie vollständig.
 - Jeder Ort, jede Figur, jeder Gegenstand und jede Baute, die eine Aufgabe braucht, existiert in der Welt
-  bzw. in `data/` (Vreni, Eule, Imhof, Gisler, Rüegg; Estrichkiste, Heimtür, Leiter, Feuerschale,
-  Werkbank, Bauzone, Wegzeichen 1–3 mit Ortsbereich; Story-Instanz mit Brombeeren, Truhe, Ausgang).
+  bzw. in `data/` (Vreni, Eule, Imhof, Gisler, Rüegg, Bauer Zbinden; Estrichkiste, Heimtür, Leiter, Feuerschale,
+  Werkbank, Bauzone, Wegzeichen 1–3 mit Ortsbereich, Alp, Schweinetrog, Inschrift an der Brücke; Story-Instanz mit Brombeeren, Truhe, Ausgang).
 - Die Kompass-Rätsel stimmen mit der Welt überein: Wegzeichen 1 → 2 liegt bei **222°** (122 m),
-  Wegzeichen 2 → 3 bei **47°** (309 m).
+  Wegzeichen 2 → 3 bei **47°** (309 m). Auch die Minikarte verrät das Ziel nicht.
 - Material reicht: Holz und Steine gibt es überall in der Landschaft ([Ressourcen abbauen](ressourcen-abbauen.md)),
   dazu 8 Totholz-Stellen (je 2 Holz), 5 Steinhaufen (je 2 Steine), 3 Beerensträucher
   (je 3 Beeren), alle wachsen nach 5 Minuten nach.
-- Tests: alle 222 GUT-Tests grün, darunter die 6 Story-Tests (`tests/integration/test_story.gd`).
+- Tests: alle 416 GUT-Tests grün, darunter die 7 Story-Tests (`tests/integration/test_story.gd`).
+
+**Abgleich mit den Neuerungen (2026-12-24):**
+
+| Neuerung | In der Geschichte |
+|---|---|
+| Minikarte | 1.1 weist auf sie hin |
+| Baumenü mit Bildern | 2.3 erklärt, wie man die Kosten sieht |
+| Bauernhof | 3.4 führt auf die Alp zu Bauer Zbinden; er löst auch endlose Geschichten aus, neues Thema «Die Glocke der Leitkuh» |
+| Schlucht mit Brückenruine | 3.5 führt hin; vorher endete Kapitel 3 mit einem Hinweis auf die Schlucht, obwohl man sie schon besuchen konnte |
+| Offenes Land mit Dörfern, Wegweiser (N) | Aufgabe «Über den Talrand» der Eule nach 3.3 |
+| Tauchen | Nebenaufgabe «Die versunkene Glocke» beim Bootsverleiher |
 
 ---
 
@@ -53,7 +64,10 @@ Kapitel 2 «Ein Dach über dem Kopf»                                          �
   2.1 Das Dach flicken ─► 2.2 Das Dorf hilft mit ─► 2.3 Eine Feuerstelle fürs Heim
                                                                             │
 Kapitel 3 «Die Karte spricht»                                               ▼
-  3.1 Die Karte spricht ─► 3.2 Dem Kompass nach ─► 3.3 Das dritte Zeichen ─► «Fortsetzung folgt …»
+  3.1 Die Karte spricht ─► 3.2 Dem Kompass nach ─► 3.3 Das dritte Zeichen
+                                                                            │
+                                                                            ▼
+  3.4 Was der Bauer noch weiss ─► 3.5 Die alte Brücke ─► «Fortsetzung folgt …»
 ```
 
 Jede Hauptaufgabe beginnt **von selbst**, sobald die vorige erledigt ist (Fenster mit dem Auftrag).
@@ -190,7 +204,27 @@ ersten Ziel.
 | 3 | Der Eule von den drei Zeichen erzählen | Eule |
 
 Belohnung: 120 XP, Orientierung, Natur, 30 Batzen.
-**Kapitel 3 abgeschlossen:** «Drei Wegzeichen im Fuchsenwald – und alle zeigen zur Schlucht.
+
+#### 3.4 Was der Bauer noch weiss (`main_3_4`)
+
+| # | Was tun | Wo |
+|---|---|---|
+| 1 | Zur Alp Sonnenegg wandern | Wanderweg nach Norden, dann Weg zur Alp |
+| 2 | Die Schweine füttern | Trog am Schweinegehege |
+| 3 | Bauer Zbinden nach der Brücke fragen | Alp Sonnenegg |
+
+Belohnung: 100 XP, Natur, Orientierung, 20 Batzen, 2 Milch.
+
+#### 3.5 Die alte Brücke (`main_3_5`)
+
+| # | Was tun | Wo |
+|---|---|---|
+| 1 | Die alte Brücke suchen | Tannbachschlucht, Pfad östlich vom Weg zur Alp |
+| 2 | Die Inschrift am Brückentor lesen | Westufer der Schlucht |
+| 3 | Der Eule von der Inschrift erzählen | Eule |
+
+Belohnung: 130 XP, Orientierung, Team, 30 Batzen.
+**Kapitel 3 abgeschlossen:** «Drei Wegzeichen, eine alte Brücke, und dahinter der vergessene Weg ins Nebeltal.
 Fortsetzung folgt …» Abzeichen «Kapitel 3».
 
 ### Summe der Hauptgeschichte
@@ -199,8 +233,8 @@ Fortsetzung folgt …» Abzeichen «Kapitel 3».
 |---|---|---|---|---|
 | 1 | 5 | 340 | 25 | Lagerbuch, Halstuch (abgegeben), Pfadi-Krawatte |
 | 2 | 3 | 270 | 65 | Kompass |
-| 3 | 3 | 320 | 70 | – |
-| **Total** | **11** | **930** | **160** | |
+| 3 | 5 | 550 | 120 | 2 Milch |
+| **Total** | **13** | **1160** | **210** | |
 
 ---
 
@@ -217,6 +251,9 @@ Diese sind keine Hauptaufgaben, werden aber durch sie oder voneinander freigesch
 | Seilbrücke am Tannbach (Koop, Solo-Variante) | Luca | Knotenkunde |
 | Nachtwanderung zum Birkensee – **nur von 22 bis 6 Uhr** | Eule | Den Überblick behalten |
 | Nebel-Orientierungslauf zum Fuchsenhubel (Kompass 328°) – **nur bei Nebel** | Eule | 3.2 Dem Kompass nach |
+| Über den Talrand (ein Dorf im offenen Land besuchen) | Eule | 3.3 Das dritte Zeichen |
+| Die versunkene Glocke (tauchen) | Bootsverleiher | sofort |
+| Aufgaben auf der Alp ([Bauernhof](bauernhof.md)) | Familie Zbinden | sofort |
 | Markttag in Lindwil (wiederholbar) – **nur am Mittwoch** | Frau Imhof | sofort |
 | Abteilung gründen | Abteilungsfenster | Kapitel 2 |
 
@@ -229,7 +266,7 @@ Nichts davon blockiert das Durchspielen. Es sind Unterschiede zum Konzept
 
 | # | Thema | Konzept | Umgesetzt | Vorschlag |
 |---|---|---|---|---|
-| 1 | Kapitel 4–7 | 7 Kapitel | nur 1–3 | Kapitel 4–5 ist in `entwicklung.md` (Ausbau zur Alpha) eingeplant; Kapitel 5 braucht zuerst das Gebiet «Schlucht». |
+| 1 | Kapitel 4–7 | 7 Kapitel | nur 1–3 | Kapitel 4–5 ist in `entwicklung.md` (Ausbau zur Alpha) eingeplant; die Schlucht für Kapitel 5 steht, das Ostufer und die neue Brücke fehlen. |
 | 2 | Wohnort der Eule | Altersheim in Lindwil | sitzt beim Pfadiheim | Konzept anpassen oder bewusst so lassen (einfacher zu spielen). |
 | 3 | Kapitel 1 hat 6 Aufgaben | eigene Aufgabe «Der Weg zum Falkennest» (Karte lesen, Landmarke, Aussichtspunkt, Schnellreise) | fehlt; Karte lesen kommt erst in Kapitel 3, Aussichtspunkt ist Nebenaufgabe | Entweder Konzept nachführen oder Aufgabe ergänzen. |
 | 4 | Klemmende Tür | Hebel aus einem Ast herstellen (erstes Werkzeug) | Tür einfach aufdrücken | Das erste selbst hergestellte Werkzeug fehlt im Ablauf von Kapitel 1. |
@@ -238,4 +275,4 @@ Nichts davon blockiert das Durchspielen. Es sind Unterschiede zum Konzept
 | 7 | Erste eigene Baute | Sitzbank als erste Aufgabe von Kapitel 2 | Sitzbank ist Nebenaufgabe, erste Baute ist die Feuerstelle (2.3) | Passt so; Konzept-Zeitplan nachführen. |
 | 8 | Kompass-Rätsel | Richtung mit dem Kompass finden | ✅ erledigt (Block «Welt füllen»): keine Zielmarkierung bei Wegzeichen 2 und 3, Peilungsmarke auf dem Kompass, Markierung erst nach 180 s als Hilfe | – |
 | 9 | Story-Instanz mit Freunden | Freunde ins verwilderte Heim einladen | jede Person hat ihre eigene Instanz | Im Code als «später» vermerkt (`story_instances.gd`). |
-| 10 | Tests Kapitel 2–3 | – | Test prüft nur die Verkettung und die Orte, nicht das Durchspielen | Durchspiel-Test wie für Kapitel 1 ergänzen. |
+| 10 | Tests Kapitel 2–3 | – | 3.4 und 3.5 werden durchgespielt, 2.1 bis 3.3 nur auf Verkettung und Orte geprüft | Durchspiel-Test wie für Kapitel 1 ergänzen. |

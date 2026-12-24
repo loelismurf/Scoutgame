@@ -1,6 +1,6 @@
 # Pfadiheime und Eigenheime
 
-Stand: 2026-12-24. Entscheidung: [E-060](../architecture/entscheidungen.md). Übersicht über alle Bauorte: [Bauen](bauen.md).
+Stand: 2026-12-24. Entscheidung: [E-066](../architecture/entscheidungen.md). Übersicht über alle Bauorte: [Bauen](bauen.md).
 
 ## Kurz gesagt
 
@@ -27,7 +27,7 @@ Lindwil ist von Hand gebaut und hat kein Bauland. Das Falkennest bleibt Treffpun
 | Baupläne | Fertige Häuser auf einen Schlag: Kleine Hütte (45 Teile), Eigenheim (132), Pfadiheim mit vier Geschossen (568) |
 | Material | Material einlagern |
 
-Klick setzt ein Teil, R dreht, Bild auf / Bild ab wechselt das Geschoss, Rechtsklick oder Esc hört auf.
+Klick setzt ein Teil, R dreht, Bild auf / Bild ab wechselt das Geschoss (die Minikarte zoomt so lange nur mit Num + / −), Rechtsklick oder Esc hört auf.
 
 **Ausbaustufen:** Erdgeschoss → Obergeschoss → Keller → Estrich.
 

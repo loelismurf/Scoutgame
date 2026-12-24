@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/icons/items/wolle.png" id="icon"]
+[ext_resource type="PackedScene" path="res://assets/models/items/wolle.glb" id="model"]
+
+[resource]
+script = ExtResource("1_item")
+id = "wolle"
+display_name = "Wolle"
+description = "Schafwolle von der Alp Sonnenegg. Daraus werden warme Decken."
+icon = ExtResource("icon")
+model = ExtResource("model")
+color = Color(0.93, 0.89, 0.8, 1)
+sell_price = 5

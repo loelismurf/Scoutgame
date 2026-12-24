@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="interact"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("interact")
+description = "Abfall am Seegrund beim Steg heraufholen"
+interaction_id = "abfall_see_1"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("interact")
+description = "Abfall zwischen den Wasserpflanzen heraufholen"
+interaction_id = "abfall_see_2"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("interact")
+description = "Abfall weiter draussen heraufholen"
+interaction_id = "abfall_see_3"
+
+[sub_resource type="Resource" id="Objective_3"]
+script = ExtResource("talk")
+description = "Dem Bootsverleiher Bescheid geben"
+npc_id = "npc_boat_renter"
+
+[resource]
+script = ExtResource("quest")
+id = "gt_seegrund"
+title = "Sauberer Seegrund"
+description = "Am Grund des Birkensees liegt Abfall."
+category = "daily"
+giver_npc_id = ""
+offer_text = "Im Birkensee liegt Abfall am Grund. Wer gut taucht, holt ihn herauf!"
+completion_text = "Jetzt sieht man wieder bis auf den Grund. Danke!"
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2"), SubResource("Objective_3")])
+repeatable = true
+reward_xp = 25
+reward_skills = Array[String](["natur"])
+reward_batzen = 0

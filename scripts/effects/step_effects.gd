@@ -1,5 +1,5 @@
 # Was die Schritte einer Figur auslösen: Schuhspuren im weichen Boden, Staub auf trockenen Wegen und beim Landen,
-# Spritzer im Wasser. Wird vom FigureAnimator angelegt und gilt darum für alle Figuren.
+# Spritzer im Wasser, Ringe beim Schwimmen und Luftblasen beim Tauchen. Wird vom FigureAnimator angelegt und gilt darum für alle Figuren.
 class_name StepEffects
 extends Node
 
@@ -8,6 +8,13 @@ const TELEPORT_DISTANCE: float = 2.0
 const ON_GROUND: float = 0.35
 const BOOT_SIZE: float = 0.34
 const FOOT_SIDE: float = 0.11
+## Tiefer im Wasser schwimmt oder taucht die Figur (Meter).
+const WADING_DEPTH: float = 1.2
+const SWIMMING_DEPTH: float = 1.6
+## So oft steigen beim Tauchen Luftblasen auf (Sekunden), und wo der Mund der liegenden Figur ist.
+const BUBBLE_SECONDS: float = 1.5
+const MOUTH_FORWARD: float = 0.45
+const MOUTH_HEIGHT: float = 0.55
 ## So schnell muss sie fallen (m/s), damit es beim Landen staubt.
 const HARD_LANDING: float = 4.0
 ## Ab diesem Tempo (m/s) staubt es bei jedem Schritt.
@@ -22,6 +29,7 @@ var _last_position: Vector3
 var _walked: float = 0.0
 var _is_left: bool = false
 var _fall_speed: float = 0.0
+var _bubble_timer: float = 0.0
 
 
 func _ready() -> void:
@@ -38,10 +46,22 @@ func _physics_process(delta: float) -> void:
 		return
 	var speed: Vector2 = Vector2(moved.x, moved.z) / delta
 	_land(here, -moved.y / delta)
+	_breathe_out(here, delta)
 	_walked += speed.length() * delta
 	if _walked >= step_length:
 		_walked = 0.0
 		_step(here, Vector3(moved.x, 0.0, moved.z).normalized(), speed.length())
+
+
+# Unter Wasser steigen alle paar Atemzüge Blasen auf.
+func _breathe_out(here: Vector3, delta: float) -> void:
+	_bubble_timer -= delta
+	if _bubble_timer > 0.0:
+		return
+	_bubble_timer = BUBBLE_SECONDS
+	var effects: EffectLayer = EffectLayer.of(self)
+	if effects != null and effects.is_near(here) and effects.world.water_depth_at(here) > SWIMMING_DEPTH:
+		effects.burst(EffectLayer.BUBBLES, here - figure.global_basis.z * MOUTH_FORWARD + Vector3.UP * MOUTH_HEIGHT)
 
 
 func _land(here: Vector3, falling: float) -> void:
@@ -51,7 +71,7 @@ func _land(here: Vector3, falling: float) -> void:
 		_fall_speed = 0.0
 		var effects: EffectLayer = EffectLayer.of(self)
 		if effects != null:
-			var in_water: bool = _water_depth(effects, here) > 0.0
+			var in_water: bool = effects.world.water_depth_at(here) > 0.03
 			effects.burst(EffectLayer.SPLASH if in_water else EffectLayer.DUST, _water_top(effects, here) if in_water else here, 1.0)
 
 
@@ -59,9 +79,14 @@ func _step(here: Vector3, forward: Vector3, speed: float) -> void:
 	var effects: EffectLayer = EffectLayer.of(self)
 	if effects == null or not effects.is_near(here):
 		return
-	if _water_depth(effects, here) > 0.0:
-		effects.burst(EffectLayer.SPLASH, _water_top(effects, here), 0.7)
-		effects.add_ring(_water_top(effects, here), 1.1, 1.0)
+	var depth: float = effects.world.water_depth_at(here)
+	if depth > 0.03:
+		if depth < WADING_DEPTH:
+			effects.burst(EffectLayer.SPLASH, _water_top(effects, here), 0.7)
+		elif depth < SWIMMING_DEPTH:
+			effects.burst(EffectLayer.SPLASH, _water_top(effects, here) + forward * 0.5, 0.5)
+		if depth < SWIMMING_DEPTH:
+			effects.add_ring(_water_top(effects, here), 1.1 if depth < WADING_DEPTH else 1.7, 1.2)
 		return
 	var sampler: TerrainSampler = effects.world.streamer.sampler
 	var ground: float = effects.world.streamer.height_at(here.x, here.z)
@@ -77,9 +102,3 @@ func _step(here: Vector3, forward: Vector3, speed: float) -> void:
 
 func _water_top(effects: EffectLayer, here: Vector3) -> Vector3:
 	return Vector3(here.x, effects.world.streamer.sampler.lake_level_at(here.x, here.z), here.z)
-
-
-## So tief steht die Figur im Wasser (Meter; 0 = gar nicht oder ganz unter Wasser).
-func _water_depth(effects: EffectLayer, here: Vector3) -> float:
-	var depth: float = _water_top(effects, here).y - here.y
-	return depth if depth > 0.03 and depth < 1.6 else 0.0

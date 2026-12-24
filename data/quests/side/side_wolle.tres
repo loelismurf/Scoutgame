@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/collect_objective.gd" id="collect"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/deliver_objective.gd" id="deliver"]
+[ext_resource type="Resource" path="res://data/items/wolle.tres" id="i_wolle"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("collect")
+description = "Schere die Schafe: 4 Wolle"
+item = ExtResource("i_wolle")
+amount = 4
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("deliver")
+description = "Bring die Wolle zu Vreni in Lindwil"
+item = ExtResource("i_wolle")
+amount = 4
+npc_id = "npc_vreni"
+
+[resource]
+script = ExtResource("quest")
+id = "side_wolle"
+title = "Warme Wolle für Vreni"
+description = "Vreni strickt Decken fürs Lager. Dafür braucht sie Wolle von der Alp."
+category = "side"
+giver_npc_id = "npc_zbinden_mother"
+offer_text = "Vreni unten in Lindwil strickt Decken für eure kalten Lagernächte. Die beiden Schafe beim Gatter sind dick genug. Schere sie vorsichtig, das tut ihnen nicht weh, und bring Vreni die Wolle."
+completion_text = "So weiche Wolle! Daraus werden Decken, unter denen niemand friert."
+required_quests = Array[String](["side_stallhilfe"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+reward_xp = 70
+reward_skills = Array[String](["handwerk", "natur"])
+reward_batzen = 30

@@ -918,7 +918,67 @@ Vorlage für neue Einträge:
 - Alternativen: Streu-Schichten einfach dichter (Laden und Speicher wachsen mit); Bilder von Gras auf Flächen (von oben platt).
 - Folgen: Die Sichtweite hängt am Grafikprofil. Der Kleinkram ist reines Aussehen, ohne Kollision und ohne Sammeln.
 
-## E-060: Pfadiheime und Eigenheime – freie Wahl der Stelle, freies Bauen aus Elementen
+## E-060: Baumenü mit Bildern, Kosten erst beim Darüberfahren
+- Datum: 2026-12-24
+- Status: angenommen
+- Kontext: Das Baumenü war eine lange Liste mit Text. Gewünscht sind kleine Bilder; was eine Baute braucht, soll beim
+  Darüberfahren erscheinen, auf dem Touchscreen über ein kleines «i».
+- Entscheidung: Kacheln mit einem Bild pro Baute (`BuildingData.icon`). Ein festes Infofeld zeigt Material und Vorrat der gewählten Kachel.
+  Die Bilder fotografiert `tools/icons/render_building_icons.gd` aus den Modellen.
+- Alternativen: Schwebender Hinweistext am Mauszeiger (verdeckt Kacheln, geht mit Gamepad und Touch nicht).
+- Folgen: Jede neue Baute braucht ein Bild; ein Test prüft das.
+
+## E-061: Wasser fliesst nach Laufzeit, die Farbe kommt aus der Tiefe
+- Datum: 2026-12-24
+- Status: angenommen
+- Kontext: Das Wasser wirkte wie eine bewegte Fläche ohne Strömung und ohne Tiefe.
+- Entscheidung:
+  - Beim Bauen der Bäche wird ausgerechnet, wie viele Sekunden das Wasser bis zu jeder Stelle braucht. Der Shader zieht davon die Zeit ab.
+  - Das Wasser schluckt Licht pro Meter (zuerst Rot), der Grund ist verzogen zu sehen. Der Birkensee ist jetzt rund 12 m tief.
+- Alternativen: Strömungskarte als Bild (muss gemalt werden, ruckelt sichtbar beim Wiederholen); echte Wassersimulation (zu teuer).
+- Folgen: Im Compatibility-Renderer fehlt die Verzerrung des Grundes. Ein neuer Bachlauf bekommt die Strömung von selbst.
+
+## E-062: Tauchen mit Atemvorrat, ohne Strafe
+- Datum: 2026-12-24
+- Status: angenommen
+- Kontext: Man soll tauchen können, und der Atem soll dabei abnehmen.
+- Entscheidung: 30 Sekunden Atem. Ist er leer, steigt die Figur von selbst auf und muss kurz Luft holen. Es gibt keinen Schaden und keinen Verlust.
+  Der Atem wird nur im eigenen Programm gerechnet, weil weder Rucksack noch Aufgaben davon abhängen.
+- Alternativen: Ohnmacht oder Energieverlust (passt nicht zu Zielgruppe und Ton); Atem auf dem Server (Netzverkehr ohne Nutzen).
+- Folgen: Wer schummelt, kann länger tauchen, gewinnt aber nichts, was der Server nicht ohnehin prüft. Bekommt Tauchen einmal einen
+  Wettbewerb, muss der Atem auf den Server.
+
+## E-063: Bauernhof: Arbeitsstellen auf dem Server, Tiere bleiben Landschaft
+- Datum: 2026-12-24
+- Status: angenommen (ergänzt E-053)
+- Kontext: Auf dem Hof soll es mehr Tiere, Produkte und Aufgaben geben. Tiere kennt der Server nach E-053 nicht.
+- Entscheidung:
+  - Herden bleiben reine Darstellung, auch das Streicheln. Melken, Scheren und Eier holen geschieht an festen Sammelstellen, wo ein Tier
+    stehen bleibt (`AnimalStand`). So prüft der Server Abstand und Ertrag wie bei jeder Sammelstelle.
+  - Das Ferkel einer Aufgabe ist eine Arbeitsstelle, die nur sieht, wer sie gerade braucht (`only_when_needed`).
+  - Kein Füttern-Zwang: Tiere hungern nicht, und nichts verfällt.
+- Alternativen: Eigene Tiere besitzen und pflegen (Wunsch für später, braucht Speichern und Regeln gegen Verfall).
+- Folgen: Gemolken wird immer dieselbe Kuh, nicht eine beliebige aus der Herde.
+
+## E-064: Minikarte und Wegweiser zum nächsten Dorf
+- Datum: 2026-12-24
+- Status: angenommen
+- Kontext: Im 5 × 5 km grossen Land verliert man die Orientierung.
+- Entscheidung: Runde Minikarte mit fünf Zoomstufen, Norden oben. Taste N zeigt das nächste Dorf. Beides ist reine Anzeige und
+  wird aus denselben Daten gerechnet wie die grosse Karte. Unbekannte Dörfer verraten ihren Namen nicht.
+- Alternativen: Schnellreise (nimmt der Welt die Grösse); Karte, die sich mitdreht (erschwert das Lernen mit Kompass und Norden).
+- Folgen: Kompass-Rätsel bleiben Rätsel, weil verborgene Ziele auch auf der Minikarte fehlen.
+
+## E-065: Kapitel 3 endet an der alten Brücke
+- Datum: 2026-12-24
+- Status: angenommen
+- Kontext: Kapitel 3 endete mit «alle zeigen zur Schlucht. Fortsetzung folgt», obwohl Schlucht und Alp längst begehbar sind.
+- Entscheidung: Zwei neue Hauptaufgaben (3.4 auf der Alp, 3.5 an der Brückenruine). Der Neubau der Brücke bleibt Kapitel 5. Ein neuer Zieltyp
+  «Dorf besuchen» bringt die Eule-Aufgabe «Über den Talrand» ins offene Land.
+- Alternativen: Kapitel 4 und 5 vorziehen (eigener, grosser Schritt).
+- Folgen: Wer Kapitel 3 schon beendet hatte, bekommt die zwei Aufgaben nachträglich.
+
+## E-066: Pfadiheime und Eigenheime – freie Wahl der Stelle, freies Bauen aus Elementen
 - Datum: 2026-12-24
 - Status: angenommen; ersetzt aus E-046 die drei festen Stufen
 - Kontext: Jede Abteilung soll ein eigenes Pfadiheim haben und es viel freier gestalten, mit Keller, Erdgeschoss, Obergeschoss und Estrich,

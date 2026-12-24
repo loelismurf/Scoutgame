@@ -4,7 +4,7 @@ Stand: 2026-12-21. Entscheidung: [E-046](../architecture/entscheidungen.md).
 
 - **Teil 1** beschreibt, was im Spiel **ist**.
 - **Teil 2** beschreibt, was **werden soll**: Eigenheim, Vereinsheim und Lager, dazu Dörfer, die von
-  selbst entstehen. Die Dörfer (E-057) sowie Eigenheim und Vereinsheim (E-060) sind programmiert, beschrieben in
+  selbst entstehen. Die Dörfer (E-057) sowie Eigenheim und Vereinsheim (E-066) sind programmiert, beschrieben in
   [Pfadiheime und Eigenheime](heime.md). Wo dieser Teil davon abweicht, gilt `heime.md`: Statt drei fester Stufen baut man
   frei aus Elementen auf bis zu vier Geschossen, und die Häuser sind begehbar. Offen ist das Lagerfeld (2.7).
 - **Teil 3** nennt die Umsetzungsschritte und die offenen Fragen.
@@ -83,12 +83,17 @@ normales, dauerhaftes Gebäude. Sie **bleibt nach dem Lager stehen**.
 | Bauzone (Quader, `size`, `plot_id`) | `scripts/building/build_zone.gd` |
 | Regeln für Vorschau und Server | `scripts/building/build_rules.gd` |
 | Vorschau | `scripts/building/build_placer.gd` |
-| Baumenü | `scripts/ui/build_menu_panel.gd` |
+| Baumenü (Kacheln mit Bild) | `scripts/ui/build_menu_panel.gd` |
+| Bilder der Bauten | `assets/icons/buildings/<id>.png`, Feld `icon` im Bauplan |
 | Bauen und Abbauen (Server) | `scripts/multiplayer/server.gd` → `request_build`, `request_dismantle` |
 | Rechte | `scripts/save/permissions.gd` |
 | Baustellen mit Etappen | `scripts/building/project_service.gd`, `build_project.gd` |
 | Abteilungsplatz | `scripts/guilds/guild_plot.gd`, `scenes/guilds/guild_plot.tscn` |
 | Zonen in der Welt | `scenes/world/tannental.tscn` |
+
+**Baumenü:** Jede Baute ist eine Kachel mit Bild. Fährt man mit der Maus darüber oder wählt sie mit dem Gamepad, zeigt das Infofeld
+Name, Beschreibung und Material mit dem eigenen Vorrat. Auf dem Touchscreen öffnet der kleine Knopf «i» dasselbe Feld, ohne zu bauen (E-060).
+Neues Bild: `godot --path . -s tools/icons/render_building_icons.gd` fotografiert die Modelle, bei Grundstücken das Haus aus dem Bauplan.
 
 Gespeichert wird pro Gebäude in `world.json`: `object_id`, `building_id`, `owner`, `access`, `position`,
 `rotation_y`, `project`. Ein Gebäude merkt sich also den Besitzer, aber **nicht, zu welchem Zweck es gebaut
@@ -141,7 +146,7 @@ Für alle drei gelten dieselben Grundsätze:
 
 > **Stand 2026-12-24 (E-057):** Das Spiel erzeugt im offenen Land 92 Dörfer, die mit den Spieltagen gegründet werden und wachsen
 > ([Welt und Zonen](../architecture/welt-und-zonen.md#offenes-land-und-dörfer)). Noch offen ist der Teil unten, der die
-> **Spieler** betrifft: neue Dörfer, wenn alle voll sind. Grundstücke gibt es seit E-060 ([Heime](heime.md)).
+> **Spieler** betrifft: neue Dörfer, wenn alle voll sind. Grundstücke gibt es seit E-066 ([Heime](heime.md)).
 
 Lindwil ist das erste Dorf. Wird es voll, **gründet der Server automatisch ein neues Dorf** in der offenen Welt.
 

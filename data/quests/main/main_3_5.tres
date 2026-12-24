@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/go_to_objective.gd" id="go_to"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="interact"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("go_to")
+description = "Such die alte Brücke in der Tannbachschlucht"
+location_id = "schlucht_bruecke"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("interact")
+description = "Lies die Inschrift am Brückentor"
+interaction_id = "bruecke_inschrift"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("talk")
+description = "Erzähl der Eule von der Inschrift"
+npc_id = "npc_eule"
+
+[resource]
+script = ExtResource("quest")
+id = "main_3_5"
+title = "Die alte Brücke"
+description = "In der Tannbachschlucht hängen noch die Reste der Brücke."
+category = "main"
+giver_npc_id = ""
+offer_text = "Vom Weg zur Alp zweigt ein schmaler Pfad nach Osten ab, zur Tannbachschlucht. Dort muss die alte Brücke sein. Der Bauer hat recht: Halte Abstand vom Rand!"
+completion_text = "«‹Für alle, die hinüberwollen› … Das habe ich eingeritzt, am letzten Abend vor dem Unwetter.» Die Eule schweigt einen Moment. «Drüben beginnt der Weg ins Nebeltal. Eines Tages bauen wir die Brücke wieder auf. Du und ich und das ganze Dorf.»"
+required_quests = Array[String](["main_3_4"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
+reward_xp = 130
+reward_skills = Array[String](["orientierung", "team"])
+reward_batzen = 30
+auto_start = true

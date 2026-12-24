@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/items/bretter.tres" id="4_bretter"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/naehtisch.tscn" id="5_naehtisch"]
 [ext_resource type="Resource" path="res://data/items/naegel.tres" id="6_naegel"]
+[ext_resource type="Texture2D" path="res://assets/icons/buildings/naehtisch.png" id="icon"]
 
 [sub_resource type="Resource" id="Resource_1"]
 script = ExtResource("2_item_amount")
@@ -27,6 +28,7 @@ script = ExtResource("1_building_data")
 id = "naehtisch"
 display_name = "Nähtisch"
 description = "Ein Werktisch mit Stoff, Garn und Nadelkissen."
+icon = ExtResource("icon")
 costs = Array[ExtResource("2_item_amount")]([SubResource("Resource_1"), SubResource("Resource_2"), SubResource("Resource_3")])
 scene = ExtResource("5_naehtisch")
 footprint = Vector3(1.6, 1, 0.9)

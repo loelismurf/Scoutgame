@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/interaction/task_spot.gd" id="task"]
+[ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="interactable"]
+[ext_resource type="PackedScene" path="res://assets/models/props/dung_heap.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="body"]
+size = Vector3(1.4, 0.4, 1.2)
+
+[sub_resource type="SphereShape3D" id="reach"]
+radius = 1.5
+
+[node name="TaskDung" type="StaticBody3D"]
+editor_description = "Misthaufen mit Gabel. Modell: tools/blender/props/make_farm_props.py"
+script = ExtResource("task")
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Label" type="Label3D" parent="."]
+position = Vector3(0, 1.6, 0)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+outline_size = 6
+font_size = 32
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.2, 0)
+shape = SubResource("body")
+
+[node name="Interactable" type="Area3D" parent="."]
+position = Vector3(0, 0.8, 0)
+script = ExtResource("interactable")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
+shape = SubResource("reach")

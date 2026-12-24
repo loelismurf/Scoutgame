@@ -32,10 +32,14 @@ const MIN_WATER_DEPTH: float = 0.35
 const MODEL_VIEW_DISTANCE: float = 110.0
 ## Anteil der Kreise, in denen ein Vogel mit den Flügeln schlägt statt zu gleiten.
 const FLAP_SHARE: float = 0.25
+const PET_REACH: float = 0.7
+const PET_TEXT_COLOR: Color = Color(1.0, 0.95, 0.8)
 
 var data: AnimalData
 var home: Vector3
 var home_radius: float = 8.0
+## Grösse gegenüber dem ausgewachsenen Tier (Kalb, Ferkel, Fohlen).
+var size: float = 1.0
 var state: State = State.PAUSE
 
 var _rng: RandomNumberGenerator
@@ -66,13 +70,17 @@ func setup(animal_data: AnimalData, world: GameWorld, center: Vector3, radius: f
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # bewegt sich in _process
 	_model = data.model.instantiate() as Node3D
+	_model.scale = Vector3.ONE * size
 	add_child(_model)
 	_player = _model.get_node("AnimationPlayer") as AnimationPlayer
 	for mesh: Node in _model.find_children("*", "GeometryInstance3D", true, false):
 		if data.home != AnimalData.Home.SKY:
 			(mesh as GeometryInstance3D).visibility_range_end = MODEL_VIEW_DISTANCE
 	if data.body_radius > 0.0:
-		_add_body()
+		_body = make_body(data, size)
+		add_child(_body)
+	if not data.pet_text.is_empty():
+		add_child(_make_petting())
 	rotation.y = _rng.randf() * TAU
 	if data.home == AnimalData.Home.SKY:
 		state = State.CIRCLE
@@ -179,7 +187,7 @@ func _walk(delta: float, speed: float) -> void:
 		return
 	var is_running: bool = state == State.FLEE
 	var move: StringName = RUN if is_running else WALK
-	_play(move, speed * _player.get_animation(move).length / (data.run_stride if is_running else data.walk_stride))
+	_play(move, speed * _player.get_animation(move).length / ((data.run_stride if is_running else data.walk_stride) * size))
 
 
 # Abdrücke im weichen Boden, bei schwimmenden Vögeln Ringe auf dem Wasser.
@@ -319,18 +327,47 @@ func _play(move: StringName, speed_scale: float = 1.0) -> void:
 		_player.play(move, BLEND_SECONDS)
 
 
-## Grosse Tiere sind ein Hindernis.
-func _add_body() -> void:
-	_body = AnimatableBody3D.new()
-	_body.sync_to_physics = false
-	_body.collision_layer = WORLD_LAYER
-	_body.collision_mask = 0
+## Streicheln: Das Tier bleibt stehen, dreht sich zur Person und ruft. Das ist nur Stimmung (kein Spielstand),
+## darum läuft es ohne Server und nur bei der Person, die streichelt.
+func pet(user: Node3D) -> void:
+	_human_at = user.global_position
+	state = State.PAUSE
+	_play(CALL)
+	_player.queue(IDLE)
+	_time_left = _player.get_animation(CALL).length + 2.0
+	var way: Vector3 = user.global_position - global_position
+	if Vector2(way.x, way.z).length() > 0.05:
+		var turn: Tween = create_tween()
+		turn.tween_property(self, "rotation:y", rotation.y + angle_difference(rotation.y, atan2(-way.x, -way.z)), 0.6)
+	FloatingText.spawn(self, global_position + Vector3.UP * (data.body_height * size + 0.7), tr(data.pet_text), PET_TEXT_COLOR)
+
+
+func _make_petting() -> Interactable:
+	var petting := Interactable.new()
+	petting.name = "Streicheln"
+	petting.prompt_text = tr("%s streicheln") % tr(data.display_name)
+	var ball := SphereShape3D.new()
+	ball.radius = maxf(data.body_radius * size, 0.2) + PET_REACH
+	var shape := CollisionShape3D.new()
+	shape.shape = ball
+	shape.position.y = 0.5
+	petting.add_child(shape)
+	petting.interacted.connect(pet)
+	return petting
+
+
+## Grosse Tiere sind ein Hindernis. Auch für Tiere, die an ihrem Platz stehen (AnimalStand).
+static func make_body(animal_data: AnimalData, animal_size: float) -> AnimatableBody3D:
+	var body := AnimatableBody3D.new()
+	body.sync_to_physics = false
+	body.collision_layer = WORLD_LAYER
+	body.collision_mask = 0
 	var capsule := CapsuleShape3D.new()
-	capsule.radius = data.body_radius
-	capsule.height = maxf(data.body_height * 1.5, data.body_radius * 2.0)
+	capsule.radius = animal_data.body_radius * animal_size
+	capsule.height = maxf(animal_data.body_height * 1.5, animal_data.body_radius * 2.0) * animal_size
 	var shape := CollisionShape3D.new()
 	shape.shape = capsule
 	shape.rotation.x = PI * 0.5  # liegend, in Blickrichtung
-	shape.position.y = data.body_height - data.body_radius
-	_body.add_child(shape)
-	add_child(_body)
+	shape.position.y = (animal_data.body_height - animal_data.body_radius) * animal_size
+	body.add_child(shape)
+	return body

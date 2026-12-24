@@ -72,6 +72,7 @@ Alles liegt in `data/story/endless/`. Die Startdaten wurden einmalig mit
 | Datei | Inhalt |
 |---|---|
 | `weaver.tres` | Ab wann es losgeht (`discoveries_unlock_quest`), wie viele Orte gleichzeitig (`discovery_count`), Episoden pro Geschichte, auslösende Figuren, Namen und Sätze der Wandernden, Flurnamen, Platzierung (Abstände, Steigung), Belohnungen (XP, Batzen, Finale-Gegenstände) |
+| | Auslösende Figuren: Vreni, Rüegg, Imhof, Gisler, Eule und neu Bauer Zbinden |
 | `themes/*.tres` | Ein Thema = worum sich eine Geschichte dreht: Titel, Fundstücke, Anfang, Überleitung, Finale, Fähigkeiten |
 | `plots/*.tres` | Ein Handlungsbaustein = Ablauf einer Episode oder eines Entdeckungsortes: Rollen, Titel, Texte, Schritte |
 | `sites/*.tres` | Eine Ortsart: Namen, Szene, Hinweis an der Arbeitsstelle |

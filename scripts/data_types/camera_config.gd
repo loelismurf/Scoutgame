@@ -21,6 +21,8 @@ extends Resource
 @export_range(0.0, 50.0, 0.5) var zoom_smoothing: float = 0.0
 ## Höhe des Blickpunkts über den Füssen der Figur (ungefähr Kopfhöhe).
 @export_range(0.0, 3.0, 0.05, "suffix:m") var height: float = 0.0
+## Dasselbe beim Tauchen (die Figur liegt dann waagrecht).
+@export_range(0.0, 3.0, 0.05, "suffix:m") var diving_height: float = 0.0
 
 @export_group("Blickwinkel")
 ## Neigung beim Start. Negativ = Kamera schaut von oben auf die Figur.

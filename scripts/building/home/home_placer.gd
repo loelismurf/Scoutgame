@@ -115,7 +115,7 @@ func prompt() -> String:
 		Mode.PIECE:
 			var text: String = tr("%s  ·  Klick: aufstellen  ·  %s: drehen") % [tr(_element.display_name), InputNames.first_key("build_rotate")]
 			if _element.is_structure():
-				text += tr("  ·  %s/%s: Geschoss (%s)") % [InputNames.first_key("build_level_up"), InputNames.first_key("build_level_down"),
+				text += tr("\n%s/%s: Geschoss (%s)") % [InputNames.first_key("build_level_up"), InputNames.first_key("build_level_down"),
 					tr(HomeGrid.LEVEL_NAMES[level])]
 			text += tr("  ·  Rechtsklick/Esc: fertig")
 			return text if _problem.is_empty() else "%s\n%s" % [tr(_problem), text]

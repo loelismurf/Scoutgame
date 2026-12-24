@@ -3,6 +3,9 @@
 class_name TerrainHill
 extends Resource
 
+## Anteil des Radius, in dem das tiefe Becken liegt.
+const BASIN_SHARE: float = 0.62
+
 @export var name: String = ""
 ## Mittelpunkt in Metern (x, z).
 @export var center: Vector2 = Vector2.ZERO
@@ -11,3 +14,5 @@ extends Resource
 ## Mulde mit Wasser (See): Wasserspiegel auf dieser Höhe, Ufer bekommt Sandfarbe.
 @export var has_water: bool = false
 @export var water_level: float = 0.0
+## So viel tiefer ist die Mitte des Sees zusätzlich (innerhalb BASIN_SHARE des Radius). Das Ufer bleibt, wo es ist.
+@export_range(0.0, 50.0, 0.5, "suffix:m") var basin_depth: float = 0.0

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="AnimalData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/animal_data.gd" id="1_animal_data"]
+[ext_resource type="PackedScene" path="res://assets/models/animals/animal_horse.glb" id="model"]
+
+[resource]
+script = ExtResource("1_animal_data")
+id = "animal_horse"
+display_name = "Pferd"
+model = ExtResource("model")
+walk_speed = 1.0
+run_speed = 5.5
+walk_stride = 1.066
+run_stride = 3.819
+max_slope = 28.0
+pastimes = Dictionary[StringName, float]({&"eat": 5.0, &"idle": 3.0})
+pause_seconds = Vector2(8, 22)
+call_chance = 0.12
+body_radius = 0.3
+body_height = 1.5
+pet_text = "Hühü!"
+track = 4
+track_size = 0.14
+track_step = 0.6

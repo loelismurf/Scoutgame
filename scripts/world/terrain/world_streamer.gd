@@ -18,6 +18,9 @@ signal zone_unloaded(zone: Vector2i)
 const UNLOAD_MARGIN: float = 64.0
 ## Fernboden liegt etwas tiefer, damit er nie durch den nahen Boden schimmert.
 const FAR_TERRAIN_DROP: float = 0.5
+## Netz einer Seefläche: Breite der Ringe (Meter) und Stücke rundherum.
+const LAKE_RING_WIDTH: float = 2.5
+const LAKE_SEGMENTS: int = 72
 ## Zwischenspeicher fertig berechneter Zonen (z. B. für viele Tests nacheinander).
 const CACHE_LIMIT: int = 48
 ## So viele Zonen entstehen höchstens gleichzeitig im Hintergrund. Mehr wäre langsamer: Solange man aus dem Editor
@@ -567,16 +570,35 @@ func _add_far_tile(zone: Vector2i, result: Dictionary) -> void:
 
 
 func _add_lake(hill: TerrainHill) -> Node3D:
-	var disc: CylinderMesh = CylinderMesh.new()  # nur der Deckel: eine runde Wasserfläche
-	disc.top_radius = hill.radius
-	disc.height = 0.01
-	disc.radial_segments = 48
-	disc.rings = 0
-	disc.cap_bottom = false
-	var lake: MeshInstance3D = _mesh_node("Lake_" + hill.name, disc, world_data.water_material)
+	var lake: MeshInstance3D = _mesh_node("Lake_" + hill.name, _lake_mesh(hill.radius), world_data.water_material)
 	lake.position = Vector3(hill.center.x, hill.water_level, hill.center.y)
 	add_child(lake)
 	return lake
+
+
+# Runde Wasserfläche aus Ringen, fein genug für die Dünung. Farbe 0 sagt dem Shader «See, keine Strömung».
+static func _lake_mesh(radius: float) -> ArrayMesh:
+	var vertices: PackedVector3Array = [Vector3.ZERO]
+	var indices: PackedInt32Array = []
+	var rings: int = ceili(radius / LAKE_RING_WIDTH)
+	for ring: int in range(1, rings + 1):
+		for step: int in LAKE_SEGMENTS:
+			var spot: Vector2 = Vector2.from_angle(step * TAU / LAKE_SEGMENTS) * radius * ring / rings
+			vertices.append(Vector3(spot.x, 0.0, spot.y))
+	for step: int in LAKE_SEGMENTS:
+		var next: int = (step + 1) % LAKE_SEGMENTS
+		indices.append_array([0, 1 + step, 1 + next])
+		for ring: int in rings - 1:
+			var inner: int = 1 + ring * LAKE_SEGMENTS
+			var outer: int = inner + LAKE_SEGMENTS
+			indices.append_array([inner + step, outer + step, outer + next, inner + step, outer + next, inner + next])
+	var normals: PackedVector3Array = []
+	normals.resize(vertices.size())
+	normals.fill(Vector3.UP)
+	var colors: PackedColorArray = []
+	colors.resize(vertices.size())
+	colors.fill(Color(0, 0, 0, 0))
+	return _array_mesh({"vertices": vertices, "normals": normals, "colors": colors, "indices": indices})
 
 
 func _trunk_shape(radius: float) -> CylinderShape3D:

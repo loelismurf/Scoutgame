@@ -94,6 +94,18 @@ func _physics_process(_delta: float) -> void:
 		_keep_inside(character)
 
 
+## So tief liegt dieser Punkt unter dem Spiegel eines Sees (Meter); 0 oder kleiner = nicht im Wasser.
+func water_depth_at(position: Vector3) -> float:
+	if StoryInstances.is_instance_position(position):
+		return -INF
+	return streamer.sampler.lake_level_at(position.x, position.z) - position.y
+
+
+## Die Welt, in der dieser Knoten steht (null = es gibt keine, z. B. im Schaukasten).
+static func of(node: Node) -> GameWorld:
+	return node.get_tree().get_first_node_in_group(GROUP) as GameWorld if node.is_inside_tree() else null
+
+
 ## Hält eine Figur in der begehbaren Welt:
 ## - am Rand der Welt eine unsichtbare Grenze (dahinter liegt nur die Fernlandschaft ohne Boden),
 ## - steckt sie bis UNSTUCK_DEPTH Meter im Boden (Sprung an einen Ort, alter Spielstand), kommt sie nach oben.

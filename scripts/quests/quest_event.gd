@@ -10,6 +10,8 @@ const OBJECT_INTERACTED: StringName = &"object_interacted"
 const ITEM_CRAFTED: StringName = &"item_crafted"
 const BUILDING_BUILT: StringName = &"building_built"
 const PFADINAME_CHOSEN: StringName = &"pfadiname_chosen"
+## Ein Dorf im offenen Land betreten (auch, wenn man es schon kennt); target_id = Kennung des Dorfes.
+const VILLAGE_VISITED: StringName = &"village_visited"
 ## Minispiel geschafft; target_id z. B. «knot:mastwurf».
 const MINIGAME_DONE: StringName = &"minigame_done"
 

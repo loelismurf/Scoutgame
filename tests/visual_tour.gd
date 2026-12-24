@@ -579,7 +579,7 @@ func _tour_scout_hut(state: PlayerState) -> void:
 	instances.close_for(Server.LOCAL_PLAYER_ID)
 
 
-# Pfadiheim und Eigenheim auf Grundstücken im Dorf (E-060): aussen, jedes Geschoss, Vorschau und Fenster.
+# Pfadiheim und Eigenheim auf Grundstücken im Dorf (E-066): aussen, jedes Geschoss, Vorschau und Fenster.
 func _tour_homes(state: PlayerState) -> void:
 	var world: GameWorld = _main.get_node("World")
 	var sampler: TerrainSampler = world.streamer.sampler

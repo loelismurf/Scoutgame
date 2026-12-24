@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="GatherSourceData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/gather_source_data.gd" id="1_gather_source_data"]
+[ext_resource type="Resource" path="res://data/items/milch.tres" id="2_item"]
+
+[resource]
+script = ExtResource("1_gather_source_data")
+id = "ziege_melken"
+prompt_text = "Ziege melken"
+item = ExtResource("2_item")
+amount = 1
+respawn_seconds = 240.0
+hits_by_hand = 3
+hand_move = &"gather"

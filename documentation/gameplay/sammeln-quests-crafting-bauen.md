@@ -70,6 +70,9 @@ Netzwerk-Anfragen (RPC) – die Prüfungen bleiben gleich.
 | Tagebuch öffnen/schliessen | J | Steuerkreuz links | `toggle_journal` |
 | Pfadi-Pass (Rang, Fähigkeiten, Abzeichen) | P | über das Pausenmenü | `toggle_profile` |
 | Baumenü öffnen/schliessen | B | Back/Select | `toggle_build_menu` |
+| Abtauchen | C oder Strg | B / Kreis | `dive` ([Tauchen](schwimmen-und-tauchen.md)) |
+| Nächstes Dorf zeigen | N | rechten Stick drücken | `next_village` ([Orientierung](orientierung.md)) |
+| Minikarte zoomen | Bild hoch / Bild runter, Num + / − | – | `minimap_zoom_in`, `minimap_zoom_out` |
 | Gebäude drehen (15°) | R | rechte Schultertaste | `build_rotate` |
 | Gebäude platzieren | Linksklick | X / Quadrat | `build_confirm` |
 | Bauen abbrechen | Rechtsklick oder Esc | B / Kreis | `build_cancel` |
@@ -114,6 +117,7 @@ Alle Dateien sind Godot-Ressourcen (`.tres`) und lassen sich im Inspektor bearbe
 | Benutzen | `interact_objective.gd` | man ein Objekt mit passender `interaction_id` benutzt (optional mit `required_tool` im Rucksack) |
 | Herstellen | `craft_objective.gd` | man genug davon an der Werkbank hergestellt hat |
 | Bauen | `build_objective.gd` | man das Gebäude gebaut hat |
+| Dorf besuchen | `visit_village_objective.gd` | man irgendein Dorf im offenen Land betritt |
 
 **Rückmeldung beim Benutzen von Arbeitsstellen** (`TaskSpot`, z. B. Äste, Teigtisch, Abfall): Wer [E] drückt,
 sieht immer eine Meldung. Klappt es, steht «Erledigt: <Ziel>» rechts. Klappt es nicht, sagt der Server warum

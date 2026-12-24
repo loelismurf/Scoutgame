@@ -54,6 +54,8 @@ enum Fright {
 ## Halbe Breite des Körpers, durch den man nicht hindurchgehen kann (0 = kein Hindernis).
 @export var body_radius: float = 0.0
 @export var body_height: float = 0.0
+## Zahme Tiere: Das ruft es, wenn man es streichelt, z. B. «Muh!» (leer = lässt sich nicht streicheln).
+@export var pet_text: String = ""
 
 @export_group("Spuren")
 ## Abdruck im weichen Boden (−1 = keiner), Grösse eines Abdrucks und Abstand zwischen zwei Abdrücken (Meter).

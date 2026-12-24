@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="interact"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("interact")
+description = "Tauch zur Glocke im Birkensee und wisch den Schlamm von der Inschrift"
+interaction_id = "seeglocke"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("talk")
+description = "Frag Vreni in Lindwil, was sie über die Glocke weiss"
+npc_id = "npc_vreni"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("talk")
+description = "Bring dem Bootsverleiher die ganze Geschichte"
+npc_id = "npc_boat_renter"
+
+[resource]
+script = ExtResource("quest")
+id = "side_seeglocke"
+title = "Die versunkene Glocke"
+description = "Im Birkensee soll eine alte Glocke liegen."
+category = "side"
+giver_npc_id = "npc_boat_renter"
+offer_text = "Man erzählt sich, im Birkensee liege eine Glocke. Sie war für die Kapelle auf der anderen Seite bestimmt, doch das Boot kenterte. Bei klarem Wasser meine ich sie manchmal zu sehen, draussen vor dem Steg. Magst du nachschauen? Tauch ruhig – und komm rechtzeitig Luft holen!"
+completion_text = "«1787 – ich rufe euch heim.» Also stimmt die alte Geschichte! Wir lassen sie unten liegen, dort gehört sie jetzt den Fischen. Aber erzählen werde ich sie jedem, der hier ein Boot nimmt."
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
+reward_xp = 60
+reward_skills = Array[String](["natur", "orientierung"])
+reward_batzen = 20

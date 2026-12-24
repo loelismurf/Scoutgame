@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/effects/bubble.tres" id="bubble"]
+[ext_resource type="Script" path="res://scripts/effects/effect_particles.gd" id="script"]
+
+[sub_resource type="Curve" id="Curve_Bubbles"]
+_data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(0.85, 1.0), 0.0, 0.0, 0, 0, Vector2(1, 0.0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_Bubbles"]
+curve = SubResource("Curve_Bubbles")
+
+[sub_resource type="ParticleProcessMaterial" id="Process_Bubbles"]
+emission_shape = 1
+emission_sphere_radius = 0.07
+direction = Vector3(0, 1, 0)
+spread = 25
+initial_velocity_min = 0.35
+initial_velocity_max = 0.8
+gravity = Vector3(0, 0.5, 0)
+turbulence_enabled = true
+turbulence_noise_strength = 0.35
+turbulence_noise_scale = 2.0
+scale_min = 0.35
+scale_max = 1.25
+scale_curve = SubResource("CurveTexture_Bubbles")
+
+[sub_resource type="QuadMesh" id="Quad_Bubbles"]
+material = ExtResource("bubble")
+size = Vector2(0.07, 0.07)
+
+[node name="Bubbles" type="GPUParticles3D"]
+editor_description = "Luftblasen beim Tauchen: steigen schaukelnd auf und platzen."
+cast_shadow = 0
+amount = 14
+lifetime = 2.0
+emitting = false
+one_shot = true
+explosiveness = 0.75
+randomness = 0.4
+script = ExtResource("script")
+visibility_aabb = AABB(-2, -1, -2, 4, 5, 4)
+process_material = SubResource("Process_Bubbles")
+draw_pass_1 = SubResource("Quad_Bubbles")

@@ -15,7 +15,8 @@ Stand: Block C. Ablauf für Spielende (was, wo, in welcher Reihenfolge) und Stan
 
 Hauptaufgaben brauchen **keine Auftraggeberin**: Der Server (`Server.start_story`) startet jede
 `auto_start`-Quest, sobald ihre `required_quests` erledigt sind – beim Anmelden, nach dem Laden und nach
-jeder erledigten Aufgabe. Dabei erscheint ein Fenster mit dem `offer_text`. Ist die **letzte** Aufgabe
+jeder erledigten Aufgabe. Dabei erscheint ein Fenster mit dem `offer_text`.
+Das gilt auch für Spielstände, die Kapitel 3 schon früher abgeschlossen haben: Sie bekommen 3.4 und 3.5 beim nächsten Laden. Ist die **letzte** Aufgabe
 eines Kapitels erledigt, zählt der Server `story_chapter` hoch (Abzeichen «Kapitel 3» u. a.) und zeigt den
 `completion_text` des Kapitels.
 
@@ -29,7 +30,7 @@ erzeugt (nicht erneut laufen lassen, die Dateien werden jetzt im Editor gepflegt
 |---|---|---|
 | 1 «Das Lagerbuch» | Ankunft bei Tante Vreni, Kiste im Estrich (Lagerbuch), Eule am Heim, verwildertes Heim (Brombeeren, Truhe mit Halstuch), Taufe mit Pfadiname, Feuer in der Feuerschale | `Vreni`, `EstrichKiste` (Lindwil), `HeimTuer`, `Feuerschale` |
 | 2 «Ein Dach über dem Kopf» | Bretter herstellen, Dach flicken (Leiter), Dorf um Hilfe bitten (Imhof, Gisler, Rüegg), Feuerstelle bauen | `HeimLeiter`, Werkbank, Bauzone |
-| 3 «Die Karte spricht» | Drei Wegzeichen im Fuchsenwald mit Karte und Kompass finden | `Wegzeichen1–3` und gleichnamige Orte (`Wegzeichen1Location` …) |
+| 3 «Die Karte spricht» | Drei Wegzeichen im Fuchsenwald mit Karte und Kompass finden, Bauer Zbinden auf der Alp fragen, die alte Brücke in der Schlucht finden | `Wegzeichen1–3` und gleichnamige Orte (`Wegzeichen1Location` …), `AlpSonneneggLocation`, `HofSchweinetrog`, `SchluchtBrueckeLocation`, `BrueckenInschrift` |
 
 Belohnungen (XP, Fähigkeiten, Batzen, Gegenstände) stehen wie bei allen Quests in der Quest-Datei.
 

@@ -496,6 +496,9 @@ static func shape_height(world: WorldData, x: float, z: float, hills: Array[Terr
 		var distance: float = point.distance_to(hill.center)
 		if distance < hill.radius:
 			height += hill.height * 0.5 * (1.0 + cos(PI * distance / hill.radius))
+			var basin: float = hill.radius * TerrainHill.BASIN_SHARE
+			if hill.basin_depth > 0.0 and distance < basin:
+				height -= hill.basin_depth * 0.5 * (1.0 + cos(PI * distance / basin))
 	return height
 
 

@@ -105,6 +105,7 @@ gibt ein Ziel einen Gegenstand (`grant_item`, z. B. Lagerbuch aus der Estrich-Ki
 | Job | Chef/in | Ablauf | Öffnungszeit |
 |---|---|---|---|
 | Bäckerei Gisler | Bäcker Gisler | 2 × Teigtisch → Ofen → Brotkorb, abmelden | 5–14 Uhr |
+| Stalldienst | Bauer Zbinden | ausmisten, Heu bereitlegen, Schweine füttern, 4 Eier einsammeln und bringen → [Bauernhof](bauernhof.md) | 5–20 Uhr |
 | Wegpflege | Förster Rüegg | 4 Asthaufen am Waldweg wegräumen (braucht eine Säge, 15 Batzen im Dorfladen), melden | 7–19 Uhr |
 
 | Wert | Datei |

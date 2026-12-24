@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/collect_objective.gd" id="collect"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/deliver_objective.gd" id="deliver"]
+[ext_resource type="Resource" path="res://data/items/ei.tres" id="i_ei"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("collect")
+description = "Sammle 2 Eier in den Hühnernestern"
+item = ExtResource("i_ei")
+amount = 2
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("deliver")
+description = "Bring die Eier zu Bäcker Gisler"
+item = ExtResource("i_ei")
+amount = 2
+npc_id = "npc_gisler"
+
+[resource]
+script = ExtResource("quest")
+id = "gt_eier_gisler"
+title = "Eier für den Zopf"
+description = "Bäcker Gisler braucht frische Eier für den Zopf."
+category = "daily"
+giver_npc_id = ""
+offer_text = "Ohne Eier kein Zopf! Bring Bäcker Gisler frische Eier von der Alp Sonnenegg."
+completion_text = "Die sind ja noch warm! Danke, morgen gibt es Zopf."
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+repeatable = true
+reward_xp = 20
+reward_skills = Array[String](["natur"])
+reward_batzen = 0

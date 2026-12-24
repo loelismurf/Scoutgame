@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/go_to_objective.gd" id="go_to"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="interact"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+[ext_resource type="Script" path="res://scripts/data_types/item_amount.gd" id="item_amount"]
+[ext_resource type="Resource" path="res://data/items/milch.tres" id="i_milch"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("go_to")
+description = "Wandere hinauf zur Alp Sonnenegg"
+location_id = "alp_sonnenegg"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("interact")
+description = "Bauer Zbinden hat alle Hände voll: Füttere die Schweine"
+interaction_id = "farm_schweine"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("talk")
+description = "Frag Bauer Zbinden nach der Brücke"
+npc_id = "npc_zbinden_father"
+
+[sub_resource type="Resource" id="Reward_0"]
+script = ExtResource("item_amount")
+item = ExtResource("i_milch")
+amount = 2
+
+[resource]
+script = ExtResource("quest")
+id = "main_3_4"
+title = "Was der Bauer noch weiss"
+description = "Auf der Alp Sonnenegg erinnert sich jemand an die alte Brücke."
+category = "main"
+giver_npc_id = ""
+offer_text = "Die Eule überlegt lange. «Alle drei Zeichen zeigen zur Schlucht … Frag Bauer Zbinden auf der Alp Sonnenegg. Er war dabei, als das Unwetter die Hängebrücke wegriss.» Folge dem Wanderweg nach Norden und dann dem Weg hinauf zur Alp."
+completion_text = "«Die Hängebrücke! Die alte Abteilung hat sie gebaut, und am letzten Abend vom Sternenlager ging die Laterne darüber. Bis das Unwetter kam. Geh und schau sie dir an, aber bleib weg vom Rand!»"
+required_quests = Array[String](["main_3_3"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
+reward_items = Array[ExtResource("item_amount")]([SubResource("Reward_0")])
+reward_xp = 100
+reward_skills = Array[String](["natur", "orientierung"])
+reward_batzen = 20
+auto_start = true

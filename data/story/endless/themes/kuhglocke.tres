@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryThemeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/story_theme_data.gd" id="1_theme"]
+
+[resource]
+script = ExtResource("1_theme")
+id = "kuhglocke"
+title_patterns = Array[String](["Die Glocke der Leitkuh", "Was auf der Alp verloren ging"])
+keepsakes = Array[String](["die kleine Glocke mit einem Stern darauf", "das Lederband mit eingeritzten Namen"])
+intro_patterns = Array[String](["{giver} dreht {fund} in den Händen. «Das gehörte einer Leitkuh von der Sonnenegg. Beim letzten Alpabzug vor dem Unwetter ging sie verloren. Wo ist wohl der Rest vom Kranz geblieben?»", "«Hör dir das an», sagt {giver} und zeigt dir {fund}. «Früher hat man damit das ganze Tal zusammengerufen. Jemand hat es damals versteckt.»"])
+teaser_patterns = Array[String](["Auf der Innenseite steht ein weiterer Name. Den kennt sicher noch jemand.", "In der Ferne bimmelt es leise. War das eine Glocke?"])
+finale_patterns = Array[String](["Jetzt ist der Alpkranz wieder ganz. Beim nächsten Alpabzug geht die Leitkuh damit durchs Dorf, und alle wissen, wer ihn gefunden hat.", "{giver} läutet einmal. Von der Alp antworten die Kühe. «Siehst du? Die haben es nicht vergessen.»"])
+reward_skills = Array[String](["natur", "team"])

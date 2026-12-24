@@ -1,5 +1,5 @@
 # Materialien und Lebensmittel (Auftrag 9): was im Rucksack liegt, als kleines Modell (Pivot unten in der Mitte).
-# Apfel und Brot haben kein Konzeptbild.
+# Apfel, Brot, Ei und Wolle haben kein Konzeptbild.
 #
 # Ausführen: python tools/blender/build_models.py make_goods --import     (einzeln: Umgebungsvariable ITEMS=zopf,apfel)
 
@@ -305,7 +305,38 @@ def apfel() -> None:
     item.save()
 
 
-ALL = (holz, bretter, stein, fasern, seil, stoff, naegel, farbe, beeren, mehl, milch, gemuese, kraeuter, pilze, kekse, zopf, brot, apfel)
+def ei() -> None:
+    """Drei Eier in einem Büschel Stroh."""
+    rng = random.Random(121)
+    item = Item("ei")
+    for x, y, turn, color in ((-0.026, 0.0, 0.5, (0.90, 0.72, 0.55)), (0.026, 0.004, 2.4, (0.94, 0.84, 0.70)), (0.0, 0.040, 4.1, (0.84, 0.62, 0.45))):
+        place = at(x, y, 0.026) @ Matrix.Rotation(turn, 4, "Z") @ Matrix.Rotation(1.2, 4, "X") @ at(0, 0, -0.026)
+        pp.lathe(item.part, place, [(0.001, 0.0), (0.016, 0.005), (0.0225, 0.022), (0.019, 0.041), (0.010, 0.054), (0.001, 0.058)], "plaster", 14, 0.3, hs.paint(*color))
+    for _ in range(46):
+        turn = rng.uniform(0, math.tau)
+        spot = Vector((math.cos(turn) * rng.uniform(0.02, 0.062), 0.014 + math.sin(turn) * rng.uniform(0.02, 0.058), rng.uniform(0.002, 0.014)))
+        along = Vector((math.cos(turn + 1.5), math.sin(turn + 1.5), rng.uniform(-0.05, 0.3))) * rng.uniform(0.016, 0.034)
+        pp.painted_tube(item.part, [spot - along, spot + along], 0.0014, hs.paint(0.87, 0.71, 0.36), 3)
+    item.save()
+
+
+def wolle() -> None:
+    """Ein Bausch geschorene Schafwolle, mit einer Schnur gebunden."""
+    rng = random.Random(122)
+    item = Item("wolle")
+    for k in range(13):
+        turn, far = k * 2.4, 0.062 * math.sqrt(k / 13)
+        spot = Vector((math.cos(turn) * far, math.sin(turn) * far, 0.040 + (1 - k / 13) * 0.032 + rng.uniform(-0.008, 0.008)))
+        size = rng.uniform(0.066, 0.082)
+        ball = ms.Part()
+        ms.stone(ball, (size, size * 0.95, size * 0.85), Matrix.Translation(spot) @ Matrix.Rotation(rng.uniform(0, 3), 4, "Z"), rng, detail=2, cuts=0)
+        pp.recolor(item.part, ball, tuple(c * rng.uniform(0.92, 1.0) for c in hs.paint(0.94, 0.90, 0.81)), "plaster", 0.12)
+    ring = [(math.cos(k / 14 * math.tau) * 0.080, 0.0, 0.054 + math.sin(k / 14 * math.tau) * 0.056) for k in range(15)]
+    pp.painted_tube(item.part, ring, 0.003, hs.paint(0.66, 0.28, 0.20), 5)
+    item.save()
+
+
+ALL = (holz, bretter, stein, fasern, seil, stoff, naegel, farbe, beeren, mehl, milch, gemuese, kraeuter, pilze, kekse, zopf, brot, apfel, ei, wolle)
 wanted = [name for name in os.environ.get("ITEMS", "").split(",") if name]
 for make in ALL:
     if not wanted or make.__name__ in wanted:

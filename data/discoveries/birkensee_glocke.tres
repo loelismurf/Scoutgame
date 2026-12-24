@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DiscoveryData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/discovery_data.gd" id="1_discovery"]
+
+[resource]
+script = ExtResource("1_discovery")
+id = "birkensee_glocke"
+display_name = "Glocke im Birkensee"
+description = "Am tiefsten Punkt des Sees liegt eine Kirchenglocke im Schlamm. Fische ziehen ihre Kreise darum."
+reward_xp = 30
+reward_skills = Array[String](["natur"])

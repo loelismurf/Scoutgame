@@ -8,6 +8,7 @@
 [ext_resource type="Resource" path="res://data/items/holz.tres" id="6_holz"]
 [ext_resource type="Resource" path="res://data/items/seil.tres" id="7_seil"]
 [ext_resource type="Resource" path="res://data/items/bretter.tres" id="8_bretter"]
+[ext_resource type="Texture2D" path="res://assets/icons/buildings/waldhuette.png" id="icon"]
 
 [sub_resource type="Resource" id="Amount_0_0"]
 script = ExtResource("2_amount")
@@ -86,6 +87,7 @@ script = ExtResource("1_building")
 id = "waldhuette"
 display_name = "Waldhütte"
 description = "Eine Hütte am Waldrand – gebaut in 4 Etappen, gern mit Hilfe."
+icon = ExtResource("icon")
 costs = Array[ExtResource("2_amount")]([])
 scene = ExtResource("4_scene")
 footprint = Vector3(5.4, 4.5, 5.4)
