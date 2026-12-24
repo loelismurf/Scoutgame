@@ -14,6 +14,7 @@ Tageszeit, Wetter, Wasser, nasser Boden, Farbstimmung und der Umriss um benutzba
 | Nasser Boden | wird bei Regen langsam dunkel und glänzend und trocknet danach langsam | globaler Shader-Wert `wetness`, `terrain.gdshader` |
 | Wasser | Wellen, Schaum am Ufer, klar im Flachen und dunkel in der Tiefe, unruhiger bei Regen | `water.gdshader`, `water.tres` |
 | Umriss | heller Rand um das, was man mit E benutzen kann | `TargetHighlight` an der Spielfigur |
+| Bauplätze | gestampfte Erde statt einer einfarbigen Fläche | `assets/materials/build_ground.tres` (`only_layer` = Bodenschicht) |
 | Wind | Laub und Gras bewegen sich | `foliage.gdshader` |
 | Berge am Horizont | gemalte Bergkette | `MountainPanorama` |
 

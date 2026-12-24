@@ -1,0 +1,39 @@
+[gd_resource type="ShaderMaterial" load_steps=6 format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/terrain.gdshader" id="1_shader"]
+[ext_resource type="CompressedTexture2DArray" path="res://assets/textures/terrain/terrain_albedo_height.webp" id="2_albedo"]
+[ext_resource type="CompressedTexture2DArray" path="res://assets/textures/terrain/terrain_normal_roughness.webp" id="3_normal"]
+
+[sub_resource type="FastNoiseLite" id="Noise_macro"]
+frequency = 0.02
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture2D" id="Macro_noise"]
+width = 256
+height = 256
+seamless = true
+noise = SubResource("Noise_macro")
+
+[resource]
+resource_name = "build_ground"
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/albedo_height = ExtResource("2_albedo")
+shader_parameter/normal_roughness = ExtResource("3_normal")
+shader_parameter/layer_size = PackedFloat32Array(4, 4, 4, 6, 3, 5, 3, 3)
+shader_parameter/layer_tint = PackedVector3Array(1, 1, 1, 0.55, 0.58, 0.5, 1, 1, 1, 1, 1, 1, 0.55, 0.53, 0.48, 0.95, 0.97, 1, 1, 1, 1, 0.8, 0.78, 0.72)
+shader_parameter/cliff_layer = 3
+shader_parameter/only_layer = 6
+shader_parameter/height_influence = 0.6
+shader_parameter/blend_softness = 0.12
+shader_parameter/normal_strength = 1.0
+shader_parameter/roughness_scale = 1.0
+shader_parameter/specular_amount = 0.25
+shader_parameter/saturation = 1.0
+shader_parameter/brightness = 1.1
+shader_parameter/macro_noise = SubResource("Macro_noise")
+shader_parameter/macro_size = 90.0
+shader_parameter/macro_strength = 0.25
+shader_parameter/far_start = 25.0
+shader_parameter/far_end = 90.0
+shader_parameter/far_scale = 0.3

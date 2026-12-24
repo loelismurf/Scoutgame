@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Material" path="res://assets/materials/build_ground.tres" id="build_ground"]
 [ext_resource type="Script" path="res://scripts/world/game_world.gd" id="1_game_world"]
 [ext_resource type="Script" path="res://scripts/world/terrain/world_streamer.gd" id="2_streamer"]
 [ext_resource type="Resource" path="res://data/world/tannental.tres" id="3_world_data"]
@@ -140,6 +141,7 @@ fog_aerial_perspective = 0.6
 fog_sky_affect = 0.4
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_build_zone"]
+material = ExtResource("build_ground")
 size = Vector2(12, 10)
 
 [sub_resource type="BoxMesh" id="BoxMesh_zone_post"]
@@ -542,8 +544,6 @@ size = Vector3(22, 7, 14)
 [node name="Ground" type="MeshInstance3D" parent="BuildZoneWaldrand"]
 transform = Transform3D(1.833, 0, 0, 0, 1, 0, 0, 0, 1.4, 0, 0.008, 0)
 mesh = SubResource("PlaneMesh_build_zone")
-script = ExtResource("palette_mesh")
-swatch = &"bauzone"
 
 [node name="Post1" type="MeshInstance3D" parent="BuildZoneWaldrand"]
 position = Vector3(-11, 0.4, -7)
@@ -577,8 +577,6 @@ size = Vector3(12, 6, 10)
 [node name="Ground" type="MeshInstance3D" parent="BuildZone"]
 position = Vector3(0, 0.008, 0)
 mesh = SubResource("PlaneMesh_build_zone")
-script = ExtResource("palette_mesh")
-swatch = &"bauzone"
 
 [node name="Post1" type="MeshInstance3D" parent="BuildZone"]
 position = Vector3(-6, 0.4, -5)

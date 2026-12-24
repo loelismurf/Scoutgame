@@ -21,6 +21,9 @@ var _meshes: Array[MeshInstance3D] = []
 func _process(_delta: float) -> void:
 	# Ein entferntes Objekt (abgebaut, eingesammelt) ist nicht mehr gültig, darum hier prüfen.
 	var target: Interactable = interactor.current_target if is_instance_valid(interactor.current_target) else null
+	var player := get_parent() as Player
+	if player != null and player.is_sitting():
+		target = null  # Die Bank, auf der man sitzt, braucht keinen Umriss.
 	if target == _target:
 		return
 	_clear()

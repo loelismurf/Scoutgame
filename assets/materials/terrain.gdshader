@@ -33,6 +33,8 @@ uniform float view_offset = 0.0;
 // Nur für Modelle, die in den Boden übergehen (assets/materials/models/terrain_ground.tres): Sie haben kein CUSTOM0 und
 // tragen in der Vertex-Farbe nur die Anteile der Schichten 0–2 (rot = Gras, grün = Waldboden, blau = trockenes Gras).
 uniform bool model_weights = false;
+// Nur für einfache Flächen (assets/materials/build_ground.tres): alles aus dieser einen Schicht. −1 = aus.
+uniform int only_layer : hint_range(-1, 7) = -1;
 
 group_uniforms Mischung;
 // Wie stark die Höhe der Textur die Übergänge formt (Steine schauen aus dem Gras heraus).
@@ -80,6 +82,11 @@ void vertex() {
 	if (model_weights) {
 		weights_low = vec4(COLOR.rgb, 0.0);
 		weights_high = vec4(0.0);
+	}
+	if (only_layer >= 0) {
+		ivec4 layers = ivec4(0, 1, 2, 3);
+		weights_low = vec4(equal(layers, ivec4(only_layer)));
+		weights_high = vec4(equal(layers + 4, ivec4(only_layer)));
 	}
 	// POSITION muss immer gesetzt werden, sobald der Shader es verwendet (bei view_offset = 0 unverändert).
 	vec3 view_position = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
