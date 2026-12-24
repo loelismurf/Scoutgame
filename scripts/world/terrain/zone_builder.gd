@@ -233,10 +233,13 @@ static func _add_ground_band(target: Dictionary, sampler: TerrainSampler, rect: 
 		var direction: Vector2 = (ahead - behind).normalized()
 		var side: Vector2 = Vector2(-direction.y, direction.x)
 		var in_zone: bool = (i > 0 and rect.has_point((samples[i - 1] + samples[i]) * 0.5))
+		# Unter dem Pflaster eines Platzes kein Band; das letzte Stück endet bündig am Rand (pushed_off_paving).
+		if in_zone and sampler.is_paved(samples[i].x, samples[i].y) and sampler.is_paved(samples[i - 1].x, samples[i - 1].y):
+			in_zone = false
 		var section: Array = []
 		if in_zone or (i + 1 < samples.size() and rect.has_point((samples[i] + samples[i + 1]) * 0.5)):
 			for j: int in offsets.size():
-				var point: Vector2 = samples[i] + side * offsets[j]
+				var point: Vector2 = sampler.pushed_off_paving(samples[i] + side * offsets[j])
 				var look: Dictionary = surface_look(sampler, point.x, point.y, look_cache)
 				var is_edge: bool = j == 0 or j == offsets.size() - 1
 				section.append({
@@ -369,6 +372,8 @@ static func _may_grow(sampler: TerrainSampler, layer: ScatterLayer, x: float, z:
 	if layer.noise_threshold > -1.0 and sampler.edge_noise(x, z) <= layer.noise_threshold:
 		return false
 	if layer.avoids_pads and sampler.pad_clearance(x, z) < layer.clearance:
+		return false
+	if sampler.is_paved(x, z):
 		return false
 	var path: Array = sampler.path_clearance(x, z, layer.clearance + 2.0)
 	if path[0] < (maxf(layer.clearance, TerrainSampler.BANK_WIDTH) if path[1] else layer.clearance):

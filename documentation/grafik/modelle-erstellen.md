@@ -33,9 +33,11 @@ Prüfung: GUT-Tests (Budgets, Pivot, Material) und Schaukasten tests/art/model_s
 | `tools/blender/lib/model_shapes.py` | Formen mit Texturen: Bretter, Stämme, Steine, Blattkarten (Klasse `Part`) |
 | `tools/blender/lib/plant_shapes.py` | Pflanzen: Nadelbaum (`Conifer`), Laubkrone aus Ballen (`Blob`, `crown`), Wurzeln, gekreuzte Karten, Moos, Baumpilze |
 | `tools/blender/lib/atlas_cells.py` | Welche Pflanze liegt in welchem Feld der Laub-Atlanten |
+| `tools/blender/lib/house_model.py`, `house_shapes.py`, `annex_shapes.py` | Häuser: Wände mit Öffnungen, Fenster, Dächer, Anbauten |
 | `tools/blender/lib/impostor.py` | Fernbild für Bäume: zwei gekreuzte Flächen mit einem Foto des Modells |
 | `tools/blender/lib/figure.py` | Figuren: Körper aus Querschnitten, Skelett, Animationen |
 | `tools/textures/build_model_textures.py` | Macht aus den Konzeptbildern kachelbare Texturen und den Laub-Atlas. Nur einzelne: ` -- rubble rope` anhängen |
+| `tools/textures/build_house_textures.py` | Putz, Dachziegel, Schiefer und Pflastersteine aus den Bildern der Orte |
 | `tools/textures/build_plant_atlas.py` | Schneidet Büsche, Blumen, Schilf … aus den Konzeptblättern und baut Pflanzen-, Sammelstellen- und Schmuck-Atlas |
 | `tools/textures/build_character_texture.py` | Macht aus dem Konzeptblatt einer Figur ihre Textur (vorn und hinten) |
 | `assets/materials/models/<name>.tres` | Godot-Materialien der Modelle; der Name steht im Modellskript |
@@ -251,6 +253,33 @@ Der **Name des Materials** im Modellskript entscheidet: `palette` = Farbfelder w
 
 - **Kopffreiheit:** Die Figur ist rund 1,8 m hoch. Über jeder Treppenstufe braucht es 1,9 m Luft, auch hinter der Figur
   (`HOLE_Y` beim Turm). `tests/integration/test_large_buildings.gd` läuft den ganzen Weg ab.
+
+### Häuser und Dorf
+
+`tools/blender/lib/house_model.py` baut ein geschlossenes Haus in wenigen Zeilen (E-049). Masse in Metern; Wände
+heissen `front`, `back`, `left`, `right`, und auf jeder Wand gilt: x nach rechts (von aussen gesehen), z nach oben.
+
+```python
+house = House("lw_house_a", 77, (3.1, 2.8), 2.7, 5.2)     # Name, Zufallszahl, halbe Breite/Tiefe, Traufe, First
+house.door("front", 0.0, 1.0, 2.1)                        # Seite, x, Breite, Höhe
+house.window("front", -1.9, 1.0, 0.9, 1.0, WindowStyle(shutters=GREEN, flowers=True))
+house.wall(0.0, house.eave, PLASTER)                      # Wandstück von–bis; Öffnungen werden ausgespart
+house.fill_holes(PLASTER)                                 # Leibungen, Fenster, Türen einsetzen
+house.roof(BROWN)
+house.chimney(-1.5, -0.8)
+house.export()
+```
+
+| Datei | Inhalt |
+|---|---|
+| `lib/house_shapes.py` (`hs`) | Holzfarben (`WARM`, `GREEN` …), Wände, Balken, Fenster, Läden, Türen, Sockel, Dächer, Kamin, Gaube |
+| `lib/annex_shapes.py` (`ax`) | Balkon, Vordach, Pultdach, Markise, Dachrinne, Laterne, Brennholz, Bank, Blumenbeet, Marktware |
+| `places/make_village_houses.py` | 11 Häuser von Lindwil. Nur einzelne bauen: Umgebungsvariable `HOUSES=bakery,shop` |
+| `places/make_village_square.py` | Brunnen `lw_fountain`, Marktstand `lw_market_stall`, Pflaster `lw_plaza` |
+
+- **Farben:** Gestrichenes Holz und Stoff mit `hs.paint(r, g, b)` angeben (Werte wie im Bildbearbeitungsprogramm).
+  Eckenfarben sind in glTF linear; ohne Umrechnung wirkt alles ausgebleicht.
+- **Grosse Dächer** sind der teuerste Teil. `LARGE_TILES` nimmt grössere Ziegel und spart rund 15 % der Dreiecke.
 
 ### Neue Pflanze hinzufügen
 

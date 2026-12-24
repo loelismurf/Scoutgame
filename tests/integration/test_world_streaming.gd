@@ -50,6 +50,34 @@ func test_gameplay_objects_stand_on_the_ground() -> void:
 		1.5, 0.01, "Quest-Ort mit ground_offset")
 
 
+# Häuser und andere Bauten der Zonen dürfen keinen Ort verdecken, an dem jemand steht oder etwas benutzt wird.
+func test_buildings_leave_people_and_objects_free() -> void:
+	var probe: SphereShape3D = SphereShape3D.new()
+	probe.radius = 0.25
+	var query: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
+	query.shape = probe
+	var checked: int = 0
+	_streamer.ensure_loaded_at(Vector3(-20.0, 0, 100))
+	await wait_physics_frames(3)
+	query.transform = Transform3D(Basis.IDENTITY, _world.ground_position(Vector3(-20.0, 0, 100), 1.0))
+	assert_false(_world.get_world_3d().direct_space_state.intersect_shape(query).is_empty(), "Gegenprobe: die Ladenwand wird erkannt")
+	for area: Vector3 in [Vector3(0, 0, 115), Vector3(0, 0, -20), Vector3(0, 0, 190)]:
+		for side: Vector3 in [Vector3(-20, 0, 0), Vector3(20, 0, 0)]:
+			_streamer.ensure_loaded_at(area + side)
+		await wait_physics_frames(2)
+		for group: String in ["NpcSpots", "Interactables"]:
+			for node: Node in _world.get_node(group).get_children():
+				var spot: Node3D = node as Node3D
+				if spot == null or Vector2(spot.global_position.x - area.x, spot.global_position.z - area.z).length() > 60.0:
+					continue
+				checked += 1
+				query.transform = Transform3D(Basis.IDENTITY, spot.global_position + Vector3(0, 1.0, 0))
+				for hit: Dictionary in _world.get_world_3d().direct_space_state.intersect_shape(query):
+					var path: String = str((hit.collider as Node).get_path())
+					assert_false(path.contains("/Zone"), "%s steht frei (trifft %s)" % [spot.name, path.get_slice("/Zone", 1)])
+	assert_gt(checked, 40, "genug Orte geprüft")
+
+
 func test_player_stuck_in_ground_comes_up() -> void:
 	var spot: Vector3 = _world.ground_position(Vector3(30, 0, -14))
 	_player.restore_transform(spot - Vector3(0, 2.0, 0), 0.0)

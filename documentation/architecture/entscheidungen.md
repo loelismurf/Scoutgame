@@ -716,3 +716,18 @@ Vorlage für neue Einträge:
 - Alternativen: Baumhaus auf Pfosten in der Bauzone (kein Baum nötig, aber nicht das Bild); Leiter als steile Rampe
   (Figur rutscht ab); jeden Waldbaum als Bauplatz erlauben (Bäume sind MultiMesh, passen nicht zum Modell).
 - Folgen: Vier Baumhaus-Bäume in der Welt heisst höchstens vier Baumhäuser pro Server; mehr Bäume sind schnell gesetzt.
+
+## E-049: Orte – fertige Hausmodelle statt Bausatz, gepflasterter Dorfplatz
+- Datum: 2026-12-24
+- Status: angenommen
+- Kontext: Lindwil bestand aus gleichförmigen Bausatz-Häusern. Die Konzeptbilder zeigen lauter verschiedene Gebäude.
+- Entscheidung:
+  - **Ein Modell pro Haus**, gebaut mit einem Häuser-Baukasten in Blender (`house_model.py`). Der Bausatz bleibt für
+    Bauten der Spieler.
+  - **Dorfhäuser sind geschlossen.** Alle Aufgaben im Dorf liegen vor den Häusern. Nur das Pfadiheim ist begehbar.
+  - Die **Türseite bleibt, wo sie war**; tiefere Häuser wachsen nach hinten. So bleiben alle Aufgaben-Orte gültig.
+  - **Hotel Gubler und Altersheim** stehen neu an der Dorfstrasse Richtung Bahnhof (Konzept 02 und 05).
+  - Der **Dorfplatz** ist ein Modell ohne Kollision, knapp über dem Boden wie die Wege (`TerrainPad.paved_radius`).
+- Alternativen: Häuser aus mehr Bausatz-Teilen (viele Einzelteile, trotzdem gleichförmig); begehbare Häuser
+  (Innenräume ohne Aufgabe darin; kommt bei Bedarf Haus für Haus).
+- Folgen: Neue Häuser sind schnell gebaut. Ein Haus im Spiel zu betreten braucht ein eigenes Modell mit Innenraum.

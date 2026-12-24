@@ -79,6 +79,23 @@ func pad_clearance(x: float, z: float) -> float:
 	return best
 
 
+## Liegt der Punkt auf dem Pflaster eines Platzes?
+func is_paved(x: float, z: float) -> bool:
+	for pad: TerrainPad in data.pads:
+		if pad.paved_radius > 0.0 and pad.center.distance_to(Vector2(x, z)) < pad.paved_radius:
+			return true
+	return false
+
+
+## Schiebt einen Punkt vom Pflaster hinaus auf dessen Rand (Wege enden dort bündig).
+func pushed_off_paving(point: Vector2) -> Vector2:
+	for pad: TerrainPad in data.pads:
+		var from_center: Vector2 = point - pad.center
+		if from_center.length() < pad.paved_radius:
+			return pad.center + from_center.normalized() * pad.paved_radius
+	return point
+
+
 ## Liegt der Punkt unter dem Wasserspiegel eines Sees?
 func is_under_lake(x: float, z: float, height: float, margin: float = 0.0) -> bool:
 	for hill: TerrainHill in data.hills:

@@ -6,6 +6,7 @@
 import math
 import random
 from collections.abc import Callable
+from typing import NamedTuple
 
 import model_export as mx
 import model_shapes as ms
@@ -18,9 +19,6 @@ WARM: tuple[int, ...] = (0, 2, 4)
 ROPE_TILE: float = 0.36         # Meter Seil pro Wiederholung der Textur
 ROPE_RADIUS: float = 0.013
 CANVAS_TILE: float = 1.2        # Meter pro Wiederholung der Stofftextur
-SHINGLE_TILE: float = 1.6       # Meter pro Wiederholung der Schindeltextur (7 Reihen)
-SHINGLE_ROWS: int = 7
-SHINGLE_EDGE: float = 0.115     # Höhe der untersten Schindelkante in der Textur (0 = unten)
 MOSS_TINT: ms.Color = (0.48, 0.86, 0.16)
 UP: Vector = Vector((0, 0, 1))
 
@@ -42,11 +40,14 @@ def between(a: Vector, b: Vector, face: Vector = Vector((0, 1, 0))) -> Matrix:
 # ---------------------------------------------------------------------------------------------- Holz
 
 def beam(part: ms.Part, a, b, size: tuple[float, float], rng: random.Random, face: Vector = Vector((0, 1, 0)),
-         chamfer: float = 0.012, strips: tuple[int, ...] = WARM, segments: int = 1, wobble: float = 0.0) -> None:
-    """Kantholz oder Brett von a nach b. size: Breite, Dicke (in Richtung «face»)."""
+         chamfer: float = 0.012, strips: tuple[int, ...] = WARM, segments: int = 1, wobble: float = 0.0,
+         material: str = "planks", color: ms.Color | None = None) -> None:
+    """Kantholz oder Brett von a nach b. size: Breite, Dicke (in Richtung «face»).
+    material und color: anderes Holz, z. B. planks_dark oder planks_painted mit Farbe (sonst warmes Holz)."""
     a, b = Vector(a), Vector(b)
-    ms.board(part, (size[0], size[1], (b - a).length), between(a, b, face), rng.choice(strips), rng, chamfer=chamfer,
-             color=tone(rng), segments=segments, wobble=wobble, end_material="wood_end" if min(size) > 0.05 else "", end_scale=0.30)
+    ends = "wood_end" if min(size) > 0.05 and material != "planks_painted" else ""
+    ms.board(part, (size[0], size[1], (b - a).length), between(a, b, face), rng.choice(strips), rng, chamfer=chamfer, color=color or tone(rng),
+             segments=segments, wobble=wobble, material=material, end_material=ends, end_scale=0.30)
 
 
 def log(part: ms.Part, a, b, radius: float, rng: random.Random, sides: int = 10, end_radius: float = 0.0, foot: float = 0.0) -> None:
@@ -230,34 +231,66 @@ def crate(part: ms.Part, size: tuple[float, float, float], at, rng: random.Rando
         ms.solid(part, (0.13, 0.004, 0.032), place @ Matrix.Translation((0, side * (depth / 2 + 0.001), height * 0.76)), "stoff_schwarz")
 
 
-def shingle_slope(part: ms.Part, eave_a, eave_b, ridge_a, rng: random.Random, column: float = 0.32) -> None:
-    """Dachfläche aus Schindelreihen, die sich überlappen, mit Brettern darunter.
-    eave_a → eave_b ist die Traufe (von aussen gesehen nach rechts), ridge_a der First über eave_a."""
+class Covering(NamedTuple):
+    """Dachdeckung: Material und wie ihre Textur eingeteilt ist."""
+    material: str
+    tile: float             # Meter Dachfläche pro Wiederholung der Textur (hoch)
+    tile_x: float           # Meter pro Wiederholung in der Breite
+    rows: int               # Reihen in der Textur
+    edge: float             # Höhe der untersten Reihenkante in der Textur (0 = unten)
+    column: float           # Breite eines Stücks in Metern
+    lift: float             # so weit steht die Unterkante einer Reihe ab
+    wave: float = 0.0       # gewölbte Ziegel: so viel tiefer liegen die Fugen
+
+
+SHINGLES: Covering = Covering("shingles", 1.6, 1.6, 7, 0.115, 0.32, 0.032)
+ROOF_TILES: Covering = Covering("roof_tiles", 2.56, 2.08, 8, 0.0, 0.26, 0.055, 0.035)
+SLATE: Covering = Covering("slate", 1.92, 1.92, 8, 0.0, 0.64, 0.022)
+
+
+def shingle_slope(part: ms.Part, eave_a, eave_b, ridge_a, rng: random.Random, covering: Covering = SHINGLES, ridge_b=None) -> None:
+    """Dachfläche aus Schindel- oder Ziegelreihen, die sich überlappen, mit Brettern darunter.
+    eave_a → eave_b ist die Traufe (von aussen gesehen nach rechts), ridge_a der First über eave_a.
+    ridge_b: anderes oberes Ende rechts, für Walm- und Turmdächer (sonst ist die Fläche ein Rechteck)."""
     eave_a, eave_b, ridge_a = Vector(eave_a), Vector(eave_b), Vector(ridge_a)
     along, upward = eave_b - eave_a, ridge_a - eave_a
+    ridge_b = Vector(ridge_b) if ridge_b is not None else ridge_a + along
     normal = along.cross(upward).normalized()
-    step_length = SHINGLE_TILE / SHINGLE_ROWS
-    rows = max(2, round(upward.length / step_length))
-    columns = max(2, round(along.length / column))
-    lift, start = 0.032, rng.random()
+    ahead = along.normalized()
+    climb = (upward - ahead * upward.dot(ahead)).normalized()       # Falllinie des Daches
+    steep = upward.dot(climb)
+    rows = max(2, round(steep / (covering.tile / covering.rows)))
+    lift, start = covering.lift, rng.random() if covering.wave == 0.0 else 0.0
+    ragged = 0.012 if covering.wave == 0.0 else 0.004
     for r in range(rows):
         low, high = r / rows, min((r + 1.25) / rows, 1.0)
-        v0 = SHINGLE_EDGE + r / SHINGLE_ROWS
-        drops = [rng.uniform(-0.012, 0.012) for _ in range(columns + 1)]
+        left_low, left_high = eave_a.lerp(ridge_a, low), eave_a.lerp(ridge_a, high)
+        right_low, right_high = eave_b.lerp(ridge_b, low), eave_b.lerp(ridge_b, high)
+        across = (right_low - left_low).length
+        columns = max(1, round(across / covering.column)) * (2 if covering.wave > 0.0 else 1)
+        v0 = covering.edge + r / covering.rows
+        v1 = v0 + (high - low) * rows / covering.rows
+        shift = start + r * (0.37 if covering.wave == 0.0 else 0.25) + (left_low - eave_a).dot(ahead) / covering.tile_x
+        width = across / covering.tile_x
+        if covering.wave > 0.0:                                     # ganze Ziegel, damit Wölbung und Textur zusammenpassen
+            width = columns / 2 * covering.column / covering.tile_x
+            shift = round(shift * covering.rows) / covering.rows
+        drops = [rng.uniform(-ragged, ragged) for _ in range(columns + 1)]
         light = rng.uniform(0.9, 1.08)
+
+        def height(k: int) -> float:
+            return lift - (covering.wave if k % 2 == 0 else 0.0)
+
         for c in range(columns):
-            edge = [eave_a + along * ((c + k) / columns) + upward * low - upward.normalized() * drops[c + k] + normal * lift for k in (0, 1)]
-            top = [eave_a + along * ((c + k) / columns) + upward * high + normal * 0.006 for k in (0, 1)]
-            u = [start + r * 0.37 + along.length * (c + k) / columns / SHINGLE_TILE for k in (0, 1)]
-            v1 = v0 + (high - low) * rows / SHINGLE_ROWS
-            part.face([edge[0], edge[1], top[1], top[0]], [(u[0], v0), (u[1], v0), (u[1], v1), (u[0], v1)], "shingles", (light,) * 3)
-            under = [p - normal * lift for p in edge]
-            part.face([under[0], under[1], edge[1], edge[0]], [(u[0], v0), (u[1], v0), (u[1], v0 + 0.012), (u[0], v0 + 0.012)],
-                      "shingles", (0.6, 0.55, 0.5))
-        for k, end in ((0, eave_a), (1, eave_b)):           # Stirnseiten der Reihe am Dachrand
-            low_top = end + upward * low + normal * lift
-            triangle = [end + upward * low, low_top, end + upward * high + normal * 0.006]
-            part.face(triangle if k == 0 else list(reversed(triangle)), [(0.02, v0), (0.03, v0), (0.03, v0 + 0.05)], "shingles", (0.7, 0.65, 0.6))
-    back = [eave_a, ridge_a, ridge_a + along, eave_b]
-    part.face(back, [(0.04, 0.0), (0.04, upward.length / ms.PLANK_TILE), (along.length / ms.PLANK_TILE + 0.04, upward.length / ms.PLANK_TILE),
-                     (along.length / ms.PLANK_TILE + 0.04, 0.0)], "planks", (0.62, 0.56, 0.5))
+            edge = [left_low.lerp(right_low, (c + k) / columns) - climb * drops[c + k] + normal * height(c + k) for k in (0, 1)]
+            top = [left_high.lerp(right_high, (c + k) / columns) + normal * 0.006 for k in (0, 1)]
+            u = [shift + width * (c + k) / columns for k in (0, 1)]
+            part.face([edge[0], edge[1], top[1], top[0]], [(u[0], v0), (u[1], v0), (u[1], v1), (u[0], v1)], covering.material, (light,) * 3)
+            under = [p - normal * height(c + k) for k, p in enumerate(edge)]
+            part.face([under[0], under[1], edge[1], edge[0]], [(u[0], v0 + 0.012), (u[1], v0 + 0.012), (u[1], v0 + 0.024), (u[0], v0 + 0.024)],
+                      covering.material, (0.6, 0.55, 0.5))
+        for end, end_top, flip in ((left_low, left_high, False), (right_low, right_high, True)):    # Stirnseiten am Dachrand
+            triangle = [end, end + normal * (lift - covering.wave), end_top + normal * 0.006]
+            part.face(list(reversed(triangle)) if flip else triangle, [(0.02, v0), (0.03, v0), (0.03, v0 + 0.05)], covering.material, (0.7, 0.65, 0.6))
+    back = [eave_a, ridge_a, ridge_b, eave_b] if (ridge_b - ridge_a).length > 0.01 else [eave_a, ridge_a, eave_b]
+    part.face(back, [((p - eave_a).dot(ahead) / ms.PLANK_TILE + 0.04, (p - eave_a).dot(climb) / ms.PLANK_TILE) for p in back], "planks", (0.62, 0.56, 0.5))

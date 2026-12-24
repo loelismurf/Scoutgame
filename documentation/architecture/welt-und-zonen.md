@@ -39,7 +39,7 @@ Positionen in Metern (x/z). Die Figur startet am Wegkreuz (0/8).
 | Laden/Entladen | `scripts/world/terrain/world_streamer.gd` | Zonen um die Spieler, Fernlandschaft, Seen |
 | Mesh-Backen | `scripts/world/terrain/mesh_baker.gd` | Macht aus einer Pflanzen-Szene pro Entfernungsstufe (nah, Fernbild) ein Mesh für MultiMesh |
 | Welt-Wurzel | `scripts/world/game_world.gd` | Setzt Spielobjekte auf den Boden, Weltgrenze, holt eingesteckte Figuren nach oben |
-| Gebäude je Zone | `scenes/world/tannental/zone_X_Z.tscn` | Pfadiheim, Lindwil, Bahnhof, Hochsitz, Fuchsbau – aus Bausatz-Teilen |
+| Gebäude je Zone | `scenes/world/tannental/zone_X_Z.tscn` | Häuser und Dorfplatz von Lindwil als Modelle (`assets/models/places/`), übrige Orte aus Bausatz-Teilen |
 | Pflanzen | `scenes/world/nature/*.tscn`, `scenes/world/common/tree_pine.tscn` | Bäume, Büsche, Gras, Blumen, Farn, Steine |
 | Startpunkt-Generator | `tools/world/make_world.py` | Hat Weltdaten, Pflanzen und Zonen-Szenen einmal erzeugt |
 
@@ -165,6 +165,7 @@ Alles in `data/world/tannental.tres` (im Godot-Inspector aufklappbar):
 |---|---|---|
 | Hügel versetzen, höher machen, See | `hills` | `has_water` + `water_level` für einen See |
 | Neuer ebener Platz (z. B. für ein Haus) | `pads` | `height` fest angeben, `falloff` = weicher Rand |
+| Gepflasterter Platz | `pads` → `paved_radius` | Im Kreis wächst nichts, Wege enden am Rand. Das Pflaster selbst ist ein Modell in der Zonen-Szene (`lw_plaza`) |
 | Weg oder Bach | `paths` | Punkte der Reihe nach; `is_water` + `depth` für einen Bach |
 | Wald dichter/lockerer | `scatter_layers` → `spacing`, `noise_threshold` | kleiner `spacing` = dichter; höherer Schwellwert = mehr Lichtungen |
 | Pflanzen am und im See | `scatter_layers` → `lake_depth`, `floats` | Wassertiefe von–bis, z. B. (−0,1, 0,8) für Schilf; `floats` = schwimmt (Seerosen). (0, 0) = Schicht an Land |
@@ -178,11 +179,14 @@ Alles in `data/world/tannental.tres` (im Godot-Inspector aufklappbar):
 Nach einer Änderung das Spiel neu starten; der Test `tests/unit/test_world_terrain.gd` prüft u. a., dass
 alle ebenen Flächen und die Bauzone flach sind.
 
+Häuser versetzen: in `tools/world/make_world.py` die Liste `model_houses` (Lage der **Türseite**, Blickrichtung, Masse).
+`tests/integration/test_world_streaming.gd` prüft danach, dass kein Haus eine Figur oder ein Spielobjekt verdeckt.
+
 Gebäude in einer Zone: `scenes/world/tannental/zone_X_Z.tscn` im Editor öffnen und Bausatz-Teile
 verschieben oder hinzufügen. Die Lage ist in Welt-Koordinaten; Zone = `floor((x + 512) / 256)`.
 
-**Generator:** `tools/world/make_world.py` hat den Startstand erzeugt und überschreibt die genannten Dateien.
-Ab jetzt entweder im Editor oder im Generator arbeiten – nicht beides.
+**Generator:** `tools/world/make_world.py` erzeugt `data/world/tannental.tres` und die Zonen-Szenen und überschreibt sie.
+Darum Änderungen, die bleiben sollen, im Generator eintragen. Die Materialien für Boden und Wasser rührt er nicht mehr an.
 
 ## Bessere Grafik später einbauen (E-021)
 

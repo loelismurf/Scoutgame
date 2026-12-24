@@ -65,6 +65,11 @@ SURFACES: dict[str, dict] = {
                      "boards": [(125, 254), (254, 387), (387, 510), (510, 636), (636, 767), (767, 893)], "blend": 0.1,
                      "saturation": 0.75, "tint": (0.90, 0.88, 0.86), "contrast": 1.0, "normal": 3.0,
                      "roughness": (0.9, 0.75), "flatten": False, "tile_x": False},
+    # Helle, farblose Bretter aus demselben Bild: gestrichenes Holz (Fensterläden, Bahnhof) bekommt seine Farbe über
+    # die Vertex-Farben.
+    "planks_painted": {"image": "stiltest/kit_holz_planks_texture.png", "crop": None, "size": (1024, 1024),
+                       "saturation": 0.0, "tint": (1.75, 1.75, 1.75), "contrast": 0.62, "normal": 3.0,
+                       "roughness": (0.9, 0.7), "flatten": True, "tile_x": False},
     "log_peeled": {"image": "bausatz/kit_holz_planks_fresh_texture.png", "crop": None, "size": (256, 1024),
                    "boards": [(646, 758)], "blend": 0.15,
                    "saturation": 0.72, "tint": (0.80, 0.72, 0.66), "contrast": 1.7, "normal": 3.0,
@@ -228,14 +233,19 @@ def build_surface(name: str, settings: dict) -> None:
         rgb = np.vstack([np.roll(rgb, i * rgb.shape[1] * 2 // 5, 1) for i in range(settings["stack"])])
     rgb = resize(rgb, *settings["size"])
     rgb = grade(rgb, settings["saturation"], settings["tint"], settings["contrast"])
-    height = blur(luminance(rgb), 1)
-    dx = (np.roll(height, -1, 1) - np.roll(height, 1, 1)) * settings["normal"]
-    dy = (np.roll(height, -1, 0) - np.roll(height, 1, 0)) * settings["normal"]
+    save_surface(name, rgb, blur(luminance(rgb), 1), settings["normal"], settings["roughness"])
+
+
+def save_surface(name: str, rgb: np.ndarray, height: np.ndarray, strength: float, roughness: tuple[float, float]) -> None:
+    """Speichert Farbe, Normalen (aus dem Höhenbild, «strength» = Stärke) und ORM einer Oberfläche.
+    roughness: Rauheit an den tiefsten und an den höchsten Stellen."""
+    dx = (np.roll(height, -1, 1) - np.roll(height, 1, 1)) * strength
+    dy = (np.roll(height, -1, 0) - np.roll(height, 1, 0)) * strength
     normal = np.dstack([-dx, dy, np.ones_like(dx)])
     normal /= np.linalg.norm(normal, axis=2, keepdims=True)
     spread = (height - height.min()) / max(np.ptp(height), 1e-5)
     occlusion = np.clip(1.0 + (height - blur(height, 8)) * 3.0, 0.45, 1.0)
-    dark, bright = settings["roughness"]
+    dark, bright = roughness
     save(f"{name}_albedo", rgb)
     save(f"{name}_normal", normal * 0.5 + 0.5, is_normal=True)
     save(f"{name}_orm", np.dstack([occlusion, dark + (bright - dark) * spread, np.zeros_like(height)]))

@@ -98,6 +98,8 @@ ONE = (1, 1, 1)
 VILLAGE_Y = -2.0
 STATION_Y = -6.0
 
+PAVED = {'Dorfplatz': 13.5}     # gepflasterte Kreise (Radius wie im Modell lw_plaza): kein Gras, Wege enden am Rand
+
 pads = [  # name, x, z, radius, height, falloff
     ('Wegkreuz', 0, 6, 9, 0, 10),
     ('Pfadiheim', 0, -20, 13, 0, 10),
@@ -107,6 +109,8 @@ pads = [  # name, x, z, radius, height, falloff
     ('Bahnhof', 0, 205, 16, STATION_Y, 16),
     ('Hochsitz', -203, -69, 4, 0.5, 10),
     ('Fuchsbau', -260, 40, 4, 0, 10),
+    ('Abteilungswiese', -46, 46, 20, 0, 14),
+    ('Bauparzellen Waldrand', -86, 46, 13, 0, 12),
 ]
 hills = [  # name, x, z, radius, height, water_level (None = kein See)
     ('Falkenhuegel', 33, -13, 30, 9, None),
@@ -150,23 +154,42 @@ path('Schiene Sued', [(-600, 212.75), (600, 212.75)], 0.12, 'eisen', lift=0.2, f
 path('Tannbach', [(60, -500), (70, -300), (56, -160), (47, -60), (46, 0), (50, 40), (100, 72), (150, 86), (185, 92)],
      3.0, 'wasser', water=True, depth=1.2)
 
-# Gebäude: Name, x, z, Breite (Vielfaches von 2), Blickrichtung der Tür (n/s/e/w), Dach, Kamin, Höhe
+path('Weg Abteilungswiese', [(0, 44), (-14, 45), (-28, 46)], 2.5)
+path('Weg Bauparzellen', [(-66, 46), (-74, 46)], 2.5)
+path('Zugang Altersheim', [(0, 158), (-9, 158)], 2.5, 'kies')
+path('Zugang Hotel', [(0, 172), (11.5, 172)], 2.5, 'kies')
+
+# Gebäude aus Bausatz-Teilen: Name, x, z, Breite (Vielfaches von 2), Blickrichtung der Tür (n/s/e/w), Dach, Kamin, Höhe
 buildings = [
     ('Pfadiheim', 0, -24, 10, 's', 'shingle', True, 0.0),
-    ('Laden', -22, 100, 6, 'e', 'tile', False, VILLAGE_Y),
-    ('Baeckerei', -22, 128, 6, 'e', 'shingle', True, VILLAGE_Y),
-    ('Gemeindehaus', 22, 98, 10, 'w', 'tile', True, VILLAGE_Y),
-    ('HausOst', 24, 124, 6, 'w', 'tile', False, VILLAGE_Y),
-    ('HausNordwest', -24, 82, 6, 'e', 'shingle', True, VILLAGE_Y),
-    ('HausNordost', 20, 78, 8, 'w', 'tile', True, VILLAGE_Y),
-    ('HausWest', -48, 108, 4, 's', 'shingle', False, VILLAGE_Y),
-    ('HausGasse', 46, 98, 6, 's', 'tile', True, VILLAGE_Y),
-    ('HausSued', 34, 158, 6, 'w', 'tile', False, VILLAGE_Y),
     ('Bahnhof', 0, 199, 8, 's', 'tile', True, STATION_Y),
 ]
-for b in buildings:
-    if b[0] not in ('Pfadiheim', 'Bahnhof'):
-        pads.append(('Haus ' + b[0], b[1], b[2], b[3] / 2 + 3, b[7], 8))
+# Häuser als fertige Modelle (assets/models/places): Name, Modell, x und z der Türseite (Mitte der Vorderwand),
+# Blickrichtung der Tür, halbe Breite, halbe Tiefe, Höhe
+model_houses = [
+    ('Laden', 'lw_shop', -20, 100, 'e', 3.9, 3.5, VILLAGE_Y),
+    ('Baeckerei', 'lw_bakery', -20, 128, 'e', 4.0, 3.6, VILLAGE_Y),
+    ('Gemeindehaus', 'lw_town_hall', 20, 98, 'w', 5.0, 3.8, VILLAGE_Y),
+    ('HausOst', 'lw_inn', 22, 124, 'w', 5.0, 4.4, VILLAGE_Y),               # Gasthaus mit Terrasse
+    ('HausNordwest', 'lw_house_imhof', -22, 82, 'e', 5.2, 3.3, VILLAGE_Y),
+    ('HausNordost', 'lw_house_aunt', 18, 78, 'w', 4.0, 3.5, VILLAGE_Y),     # Tante Vreni
+    ('HausWest', 'lw_house_a', -48, 110, 's', 3.1, 2.8, VILLAGE_Y),
+    ('HausGasse', 'lw_house_b', 46, 100, 's', 3.1, 2.9, VILLAGE_Y),
+    ('HausSued', 'lw_house_c', 32, 158, 'w', 5.0, 3.1, VILLAGE_Y),
+    ('HotelGubler', 'lw_hotel_gubler', 12, 172, 'w', 5.2, 4.2, -3.5),
+    ('Altersheim', 'lw_care_home', -13, 158, 'e', 7.4, 4.0, -3.0),
+]
+FACING = {'n': 0.0, 'w': math.pi / 2, 's': math.pi, 'e': -math.pi / 2}  # Drehung so, dass die Tür (−Z) dorthin zeigt
+BACKWARDS = {'n': (0, 1), 'w': (1, 0), 's': (0, -1), 'e': (-1, 0)}      # von der Tür ins Haus hinein
+
+
+def house_center(entry):
+    _name, _model, x, z, facing, _half_x, half_y, _y = entry
+    return x + BACKWARDS[facing][0] * half_y, z + BACKWARDS[facing][1] * half_y
+
+
+for entry in model_houses:
+    pads.append(('Haus ' + entry[0], *house_center(entry), math.hypot(entry[5], entry[6]) + 2.0, entry[7], 8))
 
 scatter = [
     # name, scenes, area (x, z, w, d), spacing, noise_threshold, scale min/max, collision, clearance,
@@ -246,7 +269,8 @@ def world_tres():
     for i, (name, x, z, r, h, fall) in enumerate(pads):
         pid = 'Pad_%d' % i
         subs.append('[sub_resource type="Resource" id="%s"]\nscript = ExtResource("4_pad")\nname = "%s"\ncenter = %s\n'
-                    'radius = %s\nheight = %s\nfalloff = %s\n' % (pid, name, v2(x, z), f(r), f(h), f(fall)))
+                    'radius = %s\nheight = %s\nfalloff = %s\n' % (pid, name, v2(x, z), f(r), f(h), f(fall))
+                    + ('paved_radius = %s\n' % f(PAVED[name]) if name in PAVED else ''))
         refs['pads'].append(pid)
     for i, (name, pts, w, sw, water, depth, lift, flat) in enumerate(paths):
         pid = 'Path_%d' % i
@@ -298,23 +322,7 @@ def world_tres():
 
 world_tres()
 
-write('assets/materials/terrain.tres', '''[gd_resource type="StandardMaterial3D" format=3]
-
-[resource]
-resource_name = "terrain"
-vertex_color_use_as_albedo = true
-vertex_color_is_srgb = true
-roughness = 0.95
-''')
-write('assets/materials/water.tres', '''[gd_resource type="StandardMaterial3D" format=3]
-
-[resource]
-resource_name = "water"
-transparency = 1
-albedo_color = Color(0.2, 0.42, 0.52, 0.78)
-metallic = 0.1
-roughness = 0.08
-''')
+# Die Materialien für Boden und Wasser (assets/materials/terrain.tres, water.tres) werden von Hand gepflegt.
 
 # ------------------------------------------------------------------------------------------------
 # Zonen-Szenen: Gebäude aus Bausatz-Teilen und Ortsdekoration
@@ -322,7 +330,7 @@ roughness = 0.08
 
 KIT = 'res://scenes/buildings/kits/'
 NATURE = 'res://scenes/world/nature/'
-FACING = {'n': 0.0, 'w': math.pi / 2, 's': math.pi, 'e': -math.pi / 2}  # Drehung so, dass die Tür (−Z) dorthin zeigt
+PLACES = 'res://assets/models/places/'
 
 
 def zone_of(x, z):
@@ -396,9 +404,14 @@ for b in buildings:
         for i in range(5):
             h.part(KIT + 'kit_stein/kit_stein_platform_4m.tscn', (-8 + 4 * i, 0, -10.3), math.pi, node='Platform%d' % i)
 
-# Dorfplatz mit Brunnen und Bäumen
+for entry in model_houses:
+    cx, cz = house_center(entry)
+    Placer(entry[0], cx, entry[7], cz, FACING[entry[4]]).part(PLACES + entry[1] + '.glb', (0, 0, 0), node='Haus')
+
+# Dorfplatz mit Pflaster, Brunnen und Bäumen
 plaza = Placer('Dorfplatz', 0, VILLAGE_Y, 115, 0)
-plaza.part(KIT + 'kit_stein/kit_stein_fountain.tscn', (-8, 0, 0), math.pi / 2, node='Brunnen')
+plaza.part(PLACES + 'lw_plaza.glb', (0, 0, 0), node='Pflaster')
+plaza.part(PLACES + 'lw_fountain.glb', (-8, 0, 0), FACING['e'], node='Brunnen')
 for i, (tx, tz) in enumerate([(-12, -12), (-12, 12), (12, -14), (12, 14)]):
     plaza.part(NATURE + 'tree_leaf.tscn', (tx, 0, tz), node='Platzbaum%d' % i,
                extra_basis=basis((0, math.degrees(i * 0.9), 0), (0.7, 0.7, 0.7)))   # im Dorf kleiner als im Wald

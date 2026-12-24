@@ -499,6 +499,10 @@ func _tour_village() -> void:
 	await _photo(Vector3(-206, 1.7, -61), Vector3(-203, 2.4, -69), "k6_hochsitz")
 	await _photo(Vector3(8, 1.7, 113), _node("Markt/Marktstand").global_position * Vector3(1, 0, 1) + Vector3(0, 1.2, 0), "k7_markt")
 	await _photo(Vector3(4, 1.7, 142), Vector3(-6, 5, 110), "k8_dorfplatz")
+	await _photo(Vector3(-3, 1.6, 150), Vector3(-13, 1.5, 159), "k9_altersheim")
+	await _photo(Vector3(-1, 1.7, 160), Vector3(14, 3, 172), "k10_hotel")
+	await _photo(Vector3(10, 1.7, 116), Vector3(23, 2.5, 124), "k11_gasthaus")
+	await _photo(Vector3(-13, 1.7, 122), Vector3(-21, 2.2, 128), "k12_baeckerei")
 
 
 # Lagerbauten (Grafik-Auftrag 6): Lagerplatz, Werkbank, Materiallager, Abteilungsplatz, Hängebrücke, Unterstand.

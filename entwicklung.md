@@ -7,8 +7,8 @@ Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar
 vor dem Ausbau zur Alpha). Block E ist programmiert (E-036, E-037); Block D ist programmiert; Spielspass-Test 2 und Tag
 `v0.2-slice` siehe unten.
 **Grafik:** Auftrag 0 (Blender-Werkzeuge, E-040) , Auftrag 1 (Stil-Test, 10 Objekte, E-044) und
-Aufträge 3 (Vegetation, E-045), 4 (Sammelstellen), 5 (Bausätze) und 6 (Bauten, E-046) umgesetzt. **Als Nächstes: Auftrag 7**;
-alle Bilder liegen bereit
+Aufträge 3 (Vegetation, E-045), 4 (Sammelstellen), 5 (Bausätze), 6 (Bauten, E-046) und 7a (Dorf Lindwil, E-049) umgesetzt.
+**Als Nächstes: Auftrag 7b (Pfadiheim), 7c, 7d, dann 8–14; erst danach neue Rezepte (Nähtisch usw.).** Alle Bilder liegen bereit
 ([Copilot-Auftrag](documentation/grafik/copilot-auftrag-objekte.md)). Vor einer Veröffentlichung: Rechte der Copilot-Bilder klären.
 **Am Schluss gesammelt (macht der Entwickler):** Stil-Test M4 auf dem Referenz-PC (Schaukasten `tests/art/kit_showcase.tscn`),
 Test auf echtem schwachem PC ([Ablauf](documentation/spieltests/schwacher-pc.md)),
@@ -134,6 +134,12 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
   ([Bilder](documentation/grafik/bauten_ergebnis/lagerplatz.jpg)); dazu Aussichtsturm und Baumhaus als begehbare
   Bauprojekte mit Kosten und Etappen, Waldhütte nach Bild, Nähtisch, schlecht aufgestelltes Zelt im Biwak
   ([Bilder](documentation/grafik/bauten_ergebnis/bauprojekte.jpg), E-046). Offen: Nähtisch hat noch keine Rezepte
+- [ ] Grafik-Auftrag 7 – Orte:
+  - [x] 7a Dorf Lindwil: 11 Häuser, Brunnen, Marktstand, gepflasterter Dorfplatz; Hotel und Altersheim neu im Dorf
+    ([Bilder](documentation/grafik/orte_ergebnis/lindwil.jpg), E-049)
+  - [ ] 7b Pfadiheim innen und aussen
+  - [ ] 7c Wegmarken und Waldorte
+  - [ ] 7d Alp, See, Schlucht, Bahn, Bergpanorama
 - [ ] Stil-Test auf Referenz-PC – Meilenstein M4 (am Schluss, Schaukasten `tests/art/kit_showcase.tscn`)
 - [x] Welt: Lindwil, Fuchsenwald, Pfadiheim, Lagerwiese (ca. 1 × 1 km), Zonen-Streaming, Himmel/Licht (4 Wo.) –
   Welt «Tannental» aus Daten (`data/world/tannental.tres`), 4 × 4 Zonen, Fernlandschaft, Bach und See, Wald als
@@ -276,3 +282,4 @@ Sammelgüter und – am wichtigsten – Spielspass-Test 1 mit echten Personen.
 | 2026-12-21 | Grafik-Auftrag 5 (Bausätze): 14 Teile von `kit_stein`, `kit_pionier`, `kit_zaun` ersetzt, 5 neue Teile, 7 Texturen und Geranien; Türen und Blumenkisten an den Häusern (`make_world.py`), Kreuzbünde am Gerüst der Waldhütte, Bildertour `--nur=dorf` | GUT 278/278, Rauchtest bestanden, Bildertour Hoch, Mittel und Sehr niedrig geprüft |
 | 2026-12-21 | Grafik-Auftrag 6, erster Teil (Lagerbauten): 17 Modelle zu 13 Bildern, Bibliothek `camp_shapes.py`, Lagerplatz neu aufgebaut (Tor, Zelte, Küche, Tische), Fahne in Abteilungsfarben, Truhe mit beweglichem Deckel, Hängebrücke aus Stücken, Unterstand auf dem Falkenhügel; ausgeblendetes Lager ohne Kollision; Bildertour `--nur=lager` | GUT 279/279, Rauchtest bestanden, Bildertour Hoch und Sehr niedrig geprüft, 237–506 FPS |
 | 2026-12-21 | Grafik-Auftrag 6, zweiter Teil (Bauprojekte, E-046): Aussichtsturm (5 Etappen, Treppen) und Baumhaus (4 Etappen, Leiter) baubar mit Kosten aus dem Konzept, vier Baumhaus-Bäume mit festem Bauplatz (`BuildAnchor`), Klettern (`Ladder`, `climb_speed`), Waldhütte nach Bild, Nähtisch im Pfadiheim, Zelt im Biwak; Bildertour `--nur=bauen` erweitert; Truhendeckel-Test wartet auf den Zustand statt auf eine feste Zeit | GUT 285/285, Rauchtest bestanden, Bildertour Hoch und Sehr niedrig geprüft; Bildrate mit und ohne die neuen Bauten gleich (Messung bei belegter Grafikkarte) |
+| 2026-12-24 | Grafik-Auftrag 7a (Dorf Lindwil, E-049): Häuser-Baukasten für Blender, 11 Häuser, Brunnen, Marktstand, Pflasterplatz, Texturen Putz/Ziegel/Schiefer/Pflaster; Generator `make_world.py` wieder auf dem Stand der Weltdaten; Test «Gebäude lassen Figuren und Objekte frei» | GUT 286/286, Rauchtest bestanden, Bildertour `--nur=dorf` geprüft |

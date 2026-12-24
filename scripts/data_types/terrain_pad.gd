@@ -9,3 +9,6 @@ extends Resource
 @export_range(1.0, 500.0, 0.5, "suffix:m") var radius: float = 20.0
 @export_range(-50.0, 500.0, 0.1, "suffix:m") var height: float = 0.0
 @export_range(1.0, 200.0, 1.0, "suffix:m") var falloff: float = 20.0
+## Gepflasterter Kreis in der Mitte (0 = keiner): Hier wächst nichts und Wege enden am Rand. Das Pflaster
+## selbst ist ein Modell in der Zonen-Szene (Dorfplatz: lw_plaza).
+@export_range(0.0, 100.0, 0.5, "suffix:m") var paved_radius: float = 0.0
