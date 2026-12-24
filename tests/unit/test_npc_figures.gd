@@ -50,7 +50,7 @@ func test_hand_can_be_emptied() -> void:
 
 
 func test_player_figure_has_all_moves() -> void:
-	_check_model(load("res://assets/models/characters/char_scout_teen.glb") as PackedScene, "Spielfigur")
+	_check_model(load("res://assets/models/characters/player.glb") as PackedScene, "Spielfigur")
 
 
 func test_moves_in_data_exist() -> void:

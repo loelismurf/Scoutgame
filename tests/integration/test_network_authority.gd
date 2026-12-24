@@ -161,3 +161,14 @@ func test_moves_of_guests_are_checked() -> void:
 	assert_between(animator.action_time_left(), 0.1, PlayerSync.MAX_MOVE_SECONDS, "nicht endlos")
 	assert_null(_sync.get_avatar(GUEST).find_child("HeldRightHand", true, false), "kein Beil im Rucksack, keines in der Hand")
 	assert_false(_sync.accept_move(GUEST, FigureMoves.WAVE, "", 0.0), "zu schnell hintereinander")
+
+
+func test_look_is_checked_and_shown() -> void:
+	assert_false(_sync.accept_look(GUEST, {}), "unbekannter Spieler")
+	_sync.server_add_player(GUEST, "Dachs", "")
+	assert_true(_sync.accept_look(GUEST, {"hair": "bob", "garments": {"oberteil": "ruestung", "kopf": "cap"}}))
+	var figure := _sync.get_avatar(GUEST).get_node("Visual") as PlayerVisual
+	assert_eq(figure.look.hair, "bob")
+	assert_eq(figure.look.garments[&"kopf"], "cap")
+	assert_eq(figure.look.garments[&"oberteil"], GameData.default_look.garments[&"oberteil"], "Unbekanntes wird Standard")
+	assert_false(_sync.accept_look(GUEST, {}), "zu schnell hintereinander")

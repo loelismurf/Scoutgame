@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CharacterLook" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/character_look.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+body = 0
+face = 1
+skin = 2
+hair = "wuschel"
+hair_color = 2
+garments = Dictionary[StringName, String]({
+&"hals": "krawatte",
+&"oberteil": "pfadihemd_lang",
+&"ruecken": "rucksack_mittel",
+&"schuhe": "wanderschuhe",
+&"unterteil": "wanderhose_lang"
+})

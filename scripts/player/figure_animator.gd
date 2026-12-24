@@ -3,7 +3,7 @@
 # Das Skript schaut nur, wie schnell sich die Figur durch die Welt bewegt. Darum funktioniert es für die eigene
 # Figur und für Mitspieler gleich, und der Server muss keine Animationen übertragen.
 # Auf Wegen hebt es das Modell auf die gezeichnete Wegfläche, die etwas über dem begehbaren Boden liegt.
-# Die Animationen kommen aus dem Blender-Modell (tools/blender/characters/make_char_scout_teen.py).
+# Die Animationen kommen aus dem Blender-Modell (tools/blender/characters/, Bewegungen: tools/blender/lib/figure_moves.py).
 class_name FigureAnimator
 extends Node
 

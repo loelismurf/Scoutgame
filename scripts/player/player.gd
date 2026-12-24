@@ -26,7 +26,7 @@ const HOLD_RENEW_BEFORE: float = 0.3
 ## Kennung beim Server. Solo und Host: immer 1 (Server.LOCAL_PLAYER_ID).
 @export var player_id: int = 1
 
-@onready var _visual: Node3D = $Visual
+@onready var _visual: PlayerVisual = $Visual
 @onready var _animator: FigureAnimator = $Visual/Animator
 @onready var _camera_rig: CameraRig = $CameraRig
 @onready var _interactor: Interactor = $Interactor
@@ -59,6 +59,8 @@ func _ready() -> void:
 	_respawn_position = global_position
 	_interactor.set_radius(config.interaction_radius)
 	add_to_group(LOCAL_GROUP)
+	_visual.look = ClientProfile.get_look()
+	Events.look_changed.connect(func() -> void: _visual.look = ClientProfile.get_look())
 	# Als Client entscheidet der entfernte Server – der lokale Server-Autoload bleibt leer.
 	Network.ensure_started()
 	if Network.is_server():

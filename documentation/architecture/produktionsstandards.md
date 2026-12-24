@@ -127,6 +127,9 @@ Startwerte, werden im Stil-Test überprüft.
 Umsetzung mit Godot `visibility_range` und automatischem Mesh-LOD beim Import, Vegetation mit
 `MultiMeshInstance3D`.
 
+**Spielfigur:** `player.glb` enthält alle Kleider und Frisuren (rund 104'000 Dreiecke). Gezählt wird, was sichtbar ist:
+`dressed_figure` und `dressed_figure_most` in `data/art/polygon_budgets.tres`, geprüft in `tests/unit/test_character_look.gd`.
+
 **Figuren:** Alle menschlichen Figuren teilen **ein gemeinsames Skelett** (max. 60 Knochen), damit
 Animationen (Gehen, Rennen, Sammeln, Bauen …) für alle Figuren gelten. Gesteuert über einen `AnimationTree`.
 

@@ -195,11 +195,12 @@ def _is_helper(name: str) -> bool:
 
 # ---------------------------------------------------------------------------------------------- Export
 
-def export_model(name: str, area: str) -> Path:
+def export_model(name: str, area: str, has_shape_keys: bool = False) -> Path:
     """Speichert assets/models/source/<name>.blend und exportiert assets/models/<area>/<name>.glb.
 
     Gibt den Pfad der .glb-Datei zurück. Beim ersten Export entsteht auch die Godot-Importdatei (.glb.import),
     die das gemeinsame Palettenmaterial einsetzt.
+    has_shape_keys: Formen (Blend Shapes) mitnehmen; Blender kann dann keine Modifikatoren anwenden.
     """
     if not re.fullmatch(r"[a-z0-9]+(_[a-z0-9]+)*", name):
         raise ValueError(f"Modellname «{name}»: nur Kleinbuchstaben, Ziffern und Unterstriche")
@@ -214,7 +215,7 @@ def export_model(name: str, area: str) -> Path:
         filepath=str(glb_path),
         export_format="GLB",
         export_yup=True,
-        export_apply=True,
+        export_apply=not has_shape_keys,
         export_texcoords=True,
         export_normals=True,
         export_materials="EXPORT",

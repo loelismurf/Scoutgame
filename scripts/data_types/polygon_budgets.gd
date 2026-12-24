@@ -8,6 +8,10 @@ const MAIN_PATH: String = "res://data/art/polygon_budgets.tres"
 ## Pfad-Anfang → höchstens so viele Dreiecke (LOD 0). Der längste passende Anfang gilt,
 ## z. B. «res://scenes/buildings/kits/» (Bausatz-Teil) vor «res://scenes/buildings/» (ganzes Gebäude).
 @export var max_triangles: Dictionary[String, int] = {}
+## Spielfigur: player.glb enthält alle Kleider und Frisuren, gezeichnet wird nur, was sie trägt. So viele Dreiecke
+## darf sie im Standard-Aussehen sichtbar haben und höchstens in der aufwendigsten Zusammenstellung.
+@export var dressed_figure: int = 0
+@export var dressed_figure_most: int = 0
 ## So weit (in Metern) darf der Pivot eines Bausatz-Teils von «unten in der Mitte» abweichen.
 @export_range(0.0, 0.1, 0.001) var pivot_tolerance: float = 0.0
 

@@ -21,7 +21,7 @@ LANGUAGES = ["de", "en", "fr", "it"]
 TEXT_FIELDS = ["display_name", "description", "greeting", "title", "offer_text", "completion_text", "use_text",
                "summary", "text", "message", "prompt_text", "label_text", "closed_text", "placeholder_text",
                "tooltip_text", "level_names", "rank_titles", "unlock_texts", "step_texts", "point_labels",
-               "weekday_names", "slot_names", "name_hint", "shapes", "patterns", "symbols", "focuses",
+               "weekday_names", "slot_names", "body_names", "hair_names", "name_hint", "shapes", "patterns", "symbols", "focuses",
                "description_snippets", "activity", "say", "work_text", "anchor_hint",
                # Endlose Geschichte (data/story/endless/)
                "title_patterns", "keepsakes", "intro_patterns", "teaser_patterns", "finale_patterns",

@@ -44,6 +44,10 @@ signal project_requested(project: Node3D)
 @warning_ignore("unused_signal")
 signal build_mode_changed(is_active: bool)
 
+## Das eigene Aussehen wurde geändert und im Profil gespeichert (ClientProfile.get_look).
+@warning_ignore("unused_signal")
+signal look_changed
+
 ## Kurze Meldung für alle Spieler an diesem Bildschirm (z. B. «Anna ist dabei.»).
 @warning_ignore("unused_signal")
 signal system_message(text: String)

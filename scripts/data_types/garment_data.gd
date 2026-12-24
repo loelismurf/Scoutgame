@@ -1,0 +1,27 @@
+# Ein Kleidungsstück der Spielfigur, z. B. das Pfadihemd. Dateien: data/looks/garments/*.tres.
+#
+# Das Netz dazu liegt im Modell assets/models/characters/player.glb und heisst wie die id
+# (gebaut von tools/blender/lib/player_clothes.py). Kleidung ist reine Darstellung, sie macht niemanden stärker.
+class_name GarmentData
+extends Resource
+
+## Eindeutiger Schlüssel. Nie ändern (steht in gespeicherten Aussehen).
+@export var id: String = ""
+@export var display_name: String = ""
+@export var icon: Texture2D
+## Platz am Körper. Pro Platz trägt die Figur höchstens ein Stück (LookOptions.slots).
+@export var slot: StringName = &""
+## Reihenfolge in der Auswahl.
+@export var order: int = 0
+## Netze im Modell. Leer = ein Netz, das wie die id heisst.
+@export var mesh_names: Array[String] = []
+## Körperteile, die ganz unter dem Stoff liegen und darum nicht gezeichnet werden (z. B. Body_Arms).
+@export var hides: Array[String] = []
+## Hüte: So stark liegen die Haare darunter flach an (0 = gar nicht, 1 = ganz).
+@export_range(0.0, 1.0) var flattens_hair: float = 0.0
+## Stiefel: Lange Hosen stecken im Schaft.
+@export var tucks_trousers: bool = false
+
+
+func get_mesh_names() -> Array[String]:
+	return mesh_names if not mesh_names.is_empty() else [id] as Array[String]

@@ -455,8 +455,12 @@ Tätigkeiten über `PlayerSync` (der Server prüft Name, Dauer und Werkzeug).
 **Aus der Liste im Copilot-Auftrag (7.3) noch offen**, weil es dazu noch kein Spielsystem gibt: Schwimmen, Angeln,
 Bogenschiessen, Paddeln, Ballspiele, Instrumente, Tragen, Schlafen. Sie kommen zusammen mit dem jeweiligen System.
 
-**Noch nicht umgesetzt:** Kleidung, Frisuren und Gesichter zum Auswählen für die Spielfigur (`figuren/kleidung/`, `char_faces`,
-`char_hair`, `char_base_*`). Die Bilder liegen bereit.
+#### Spielfigur mit Kleidern und Frisuren (Auftrag 10, zweiter Teil)
+
+`make_player.py` baut Körper, 11 Frisuren und 35 Kleidungsstücke in ein Modell. Die Formen stehen in `lib/player_shape.py` (Kopf),
+`player_kit.py` (Körper), `player_clothes.py` und `player_hair.py`, die Texturen macht `tools/textures/build_player_textures.py`.
+Die Hauttextur speichert nur Helligkeit und Abweichung vom Hautton, darum passt jedes Gesicht zu jeder Hautfarbe.
+Bedienung und eigene Kleider: [Aussehen der Spielfigur](../gameplay/aussehen.md).
 
 ### Tiere
 

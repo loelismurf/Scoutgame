@@ -16,7 +16,7 @@ var _smoothing: float = 10.0
 var _target_yaw: float = 0.0
 var _has_position: bool = false
 
-@onready var _visual: Node3D = $Visual
+@onready var _visual: PlayerVisual = $Visual
 @onready var _animator: FigureAnimator = $Visual/Animator
 @onready var _name_label: Label3D = $Visual/NameLabel
 
@@ -50,6 +50,11 @@ func set_target(target_position: Vector3, yaw: float) -> void:
 ## Blickrichtung (für den Spielstand des Mitspielers).
 func get_yaw() -> float:
 	return _target_yaw
+
+
+## Aussehen des Mitspielers (kommt geprüft vom Server, wird hier trotzdem nochmals geprüft).
+func show_look(data: Dictionary) -> void:
+	_visual.look = CharacterLook.from_dict(data)
 
 
 ## Tätigkeit oder Geste zeigen (Namen in FigureMoves).

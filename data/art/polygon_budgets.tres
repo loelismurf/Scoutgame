@@ -15,6 +15,7 @@ max_triangles = Dictionary[String, int]({
 "res://assets/models/animals/animal_squirrel": 3000,
 "res://assets/models/buildings/": 30000,
 "res://assets/models/characters/": 15000,
+"res://assets/models/characters/player.glb": 110000,
 "res://assets/models/characters/npc_": 10000,
 "res://assets/models/gathering/": 1500,
 "res://assets/models/items/": 1500,
@@ -38,11 +39,13 @@ max_triangles = Dictionary[String, int]({
 "res://scenes/interactables/task_camp_kitchen": 6000,
 "res://scenes/interactables/task_woodpile": 4000,
 "res://scenes/npc/": 10000,
-"res://scenes/player/": 15000,
+"res://scenes/player/": 110000,
 "res://scenes/world/common/gather_": 1500,
 "res://scenes/world/common/tree_": 8000,
 "res://scenes/world/landmarks/": 4000,
 "res://scenes/world/nature/": 1500,
 "res://scenes/world/nature/tree_": 8000
 })
+dressed_figure = 15000
+dressed_figure_most = 24000
 pivot_tolerance = 0.01

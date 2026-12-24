@@ -709,6 +709,15 @@ func _tour_windows(state: PlayerState) -> void:
 	await _frames(3)
 	await _save("w_abzeichen")
 	_hud.close_panel()
+	var look_panel: MenuPanel = _main.get_node("HUD/Root/Menus/LookPanel")
+	_hud.open_panel(look_panel)
+	await _save("w_aussehen_koerper")
+	for page: String in ["Haare", "Oberteil", "Kopf"]:
+		for button: Node in look_panel.find_children("*", "Button", true, false):
+			if (button as Button).text == page:
+				(button as Button).button_pressed = true
+		await _save("w_aussehen_" + page.to_lower())
+	_hud.close_panel()
 	_hud.open_panel(_main.get_node("HUD/Root/Menus/JournalPanel"))
 	await _save("w_tagebuch")
 	_hud.close_panel()

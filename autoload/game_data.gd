@@ -43,6 +43,9 @@ const GROUPS_PATH: String = "res://data/balancing/groups.tres"
 const CHAT_PATH: String = "res://data/balancing/chat.tres"
 const ROLES_DIR: String = "res://data/guilds/roles/"
 const LOGO_PARTS_PATH: String = "res://data/guilds/logo_parts.tres"
+const GARMENTS_DIR: String = "res://data/looks/garments/"
+const LOOK_OPTIONS_PATH: String = "res://data/looks/options.tres"
+const DEFAULT_LOOK_PATH: String = "res://data/looks/default_look.tres"
 const BLOCKED_WORDS_PATH: String = "res://data/moderation/blocked_words.tres"
 
 ## Erfindet die endlose Geschichte und die Entdeckungsorte (scripts/story/endless/story_weaver.gd).
@@ -65,6 +68,9 @@ var groups: GroupConfig
 ## Chat, Schnellchat, Emotes, Moderation
 var chat: ChatConfig
 var logo_parts: LogoParts
+## Aussehen der Spielfigur: Auswahl und Standard (Kleider: get_all_garments)
+var look_options: LookOptions
+var default_look: CharacterLook
 ## Gesperrte Wörter für Namen und Chat
 var blocked_words: WordList
 
@@ -89,6 +95,7 @@ var _camp_types: Dictionary = {}
 var _camp_templates: Dictionary = {}
 var _camp_duties: Dictionary = {}
 var _roles: Dictionary = {}
+var _garments: Dictionary = {}
 
 
 func _ready() -> void:
@@ -109,7 +116,10 @@ func reload() -> void:
 	chat = load(CHAT_PATH) as ChatConfig
 	logo_parts = load(LOGO_PARTS_PATH) as LogoParts
 	blocked_words = load(BLOCKED_WORDS_PATH) as WordList
+	look_options = load(LOOK_OPTIONS_PATH) as LookOptions
+	default_look = load(DEFAULT_LOOK_PATH) as CharacterLook
 	_roles = _load_by_id(ROLES_DIR)
+	_garments = _load_by_id(GARMENTS_DIR)
 	_items = _load_by_id(ITEMS_DIR)
 	_recipes = _load_by_id(RECIPES_DIR)
 	_buildings = _load_by_id(BUILDINGS_DIR)
@@ -367,6 +377,21 @@ func get_all_badges() -> Array[BadgeData]:
 	for badge: BadgeData in _badges.values():
 		result.append(badge)
 	result.sort_custom(func(a: BadgeData, b: BadgeData) -> bool: return a.order < b.order)
+	return result
+
+
+## Kleidungsstück der Spielfigur per ID (data/looks/garments/).
+func get_garment(id: String) -> GarmentData:
+	return _garments.get(id)
+
+
+## Alle Kleider für einen Platz am Körper, in Anzeige-Reihenfolge.
+func get_garments_for(slot: StringName) -> Array[GarmentData]:
+	var result: Array[GarmentData] = []
+	for garment: GarmentData in _garments.values():
+		if garment.slot == slot:
+			result.append(garment)
+	result.sort_custom(func(a: GarmentData, b: GarmentData) -> bool: return a.order < b.order)
 	return result
 
 

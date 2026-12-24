@@ -14,6 +14,7 @@ func _ready() -> void:
 			target = argument.trim_prefix("--join=").split(":")
 	ClientProfile.path_override = "user://profile_netztest.json"  # echtes Profil bleibt unberührt
 	Network.player_name = "Dachs"
+	ClientProfile.set_look(CharacterLook.from_dict({"hair": "dutt"}))
 	var error_text: String = Network.start_client(target[0], int(target[1]))
 	if not error_text.is_empty():
 		print("PROBE: %s" % error_text)

@@ -42,6 +42,7 @@ var _camp_panel: CampPanel
 var _guild_panel: GuildPanel
 var _project_panel: ProjectPanel
 var _group_panel: GroupPanel
+var _look_panel: LookPanel
 var _chat_box: ChatBox
 
 
@@ -122,7 +123,7 @@ func _add_status_display() -> void:
 	_fps_label.get_parent().add_child(status)
 
 
-# Knotenfenster, Karte und Kompass (Block C, Minispiele). Im Code erzeugt, damit hud.tscn klein bleibt.
+# Knotenfenster, Karte, Kompass, Aussehen und weitere Fenster. Im Code erzeugt, damit hud.tscn klein bleibt.
 func _add_minigame_panels() -> void:
 	var menus: Node = _profile_panel.get_parent()
 	_knot_panel = KnotPanel.new()
@@ -143,7 +144,12 @@ func _add_minigame_panels() -> void:
 	_group_panel = GroupPanel.new()
 	_group_panel.name = "GroupPanel"
 	menus.add_child(_group_panel)
-	for panel: MenuPanel in [_knot_panel, _map_panel, _camp_panel, _guild_panel, _project_panel, _group_panel]:
+	_look_panel = LookPanel.new()
+	_look_panel.name = "LookPanel"
+	menus.add_child(_look_panel)
+	_pause_menu_panel.look_requested.connect(open_panel.bind(_look_panel))
+	for panel: MenuPanel in [_knot_panel, _map_panel, _camp_panel, _guild_panel, _project_panel, _group_panel,
+			_look_panel]:
 		panel.close_requested.connect(close_panel)
 	Events.knots_requested.connect(open_panel.bind(_knot_panel))
 	Events.camp_requested.connect(open_panel.bind(_camp_panel))

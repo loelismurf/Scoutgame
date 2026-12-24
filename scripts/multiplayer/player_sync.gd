@@ -12,6 +12,9 @@
 #                    unmögliche Sprünge setzt er zurück (_correct_position).
 #   Server → alle:   Positionen aller Figuren (_receive_transforms).
 #   Tätigkeiten (Beil schwingen, klettern, sitzen): Client → Server (_submit_move) → alle anderen (_show_move).
+#   Aussehen: Client → Server nach dem Beitreten und nach jeder Änderung (_submit_look). Der Server prüft es,
+#   merkt es sich, solange der Spieler da ist, und schickt es allen (_show_look). Gespeichert ist es nur im
+#   Profil des Spielers (ClientProfile).
 #
 # Der Server schickt einem Client erst etwas, NACHDEM dieser _hello gesendet hat – dann ist dessen
 # Hauptszene sicher geladen (RPCs brauchen auf beiden Seiten denselben Node-Pfad).
@@ -33,6 +36,8 @@ const REJECT_DELAY_SECONDS: float = 0.5
 ## Tätigkeiten: höchstens so viele pro Sekunde weitergeben und höchstens so lange am Stück.
 const MOVES_PER_SECOND: float = 6.0
 const MAX_MOVE_SECONDS: float = 5.0
+## So oft pro Sekunde nimmt der Server höchstens ein neues Aussehen an.
+const LOOKS_PER_SECOND: float = 4.0
 
 ## Ein Spieler ist dazugekommen oder gegangen (für Anzeigen wie «Wer ist online?»).
 signal roster_changed
@@ -48,6 +53,8 @@ signal player_entered(peer_id: int)
 var _names: Dictionary = {}
 # Figuren der anderen: peer_id → RemotePlayer
 var _avatars: Dictionary = {}
+# Nur auf dem Server: geprüftes Aussehen aller Spieler (auch des Hosts): peer_id → CharacterLook.to_dict()
+var _looks: Dictionary = {}
 # Nur auf dem Server: Clients, die _hello geschickt haben → letzte geprüfte Position
 # { peer_id: { "position": Vector3, "yaw": float, "time": float, "account_id": String } }
 var _joined: Dictionary = {}
@@ -69,6 +76,7 @@ func _ready() -> void:
 	Network.peer_disconnected.connect(_on_peer_disconnected)
 	if player != null:
 		player.performed.connect(_on_player_performed)
+		Events.look_changed.connect(_send_look)
 	Network.connection_lost.connect(_on_connection_lost)
 	_send_timer = Timer.new()
 	_send_timer.wait_time = 1.0 / maxf(Network.config.position_updates_per_second, 1.0)
@@ -78,6 +86,7 @@ func _ready() -> void:
 	if Network.is_server():
 		if Network.has_local_player():
 			_names[multiplayer.get_unique_id()] = NameFilter.clean(Network.player_name, 1)
+			_send_look()
 	elif multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
 		_send_hello()
 	else:
@@ -209,6 +218,43 @@ func accept_move(peer_id: int, move: StringName, tool_id: String, seconds: float
 	return true
 
 
+# Eigenes Aussehen bekannt machen: als Client beim Server, als Host direkt bei allen Mitspielern.
+func _send_look() -> void:
+	var look: Dictionary = ClientProfile.get_look().to_dict()
+	if Network.is_server():
+		_broadcast_look(multiplayer.get_unique_id(), look)
+	elif _welcomed:
+		_submit_look.rpc_id(1, look)
+
+
+## Nur Server: Aussehen eines Mitspielers prüfen, zeigen und weitergeben. Unbekannte Werte werden zum Standard.
+func accept_look(peer_id: int, data: Dictionary) -> bool:
+	if not _joined.has(peer_id):
+		return false
+	var entry: Dictionary = _joined[peer_id]
+	if _now() - float(entry.get("dressed_at", -INF)) < 1.0 / LOOKS_PER_SECOND:
+		return false
+	entry["dressed_at"] = _now()
+	var look: Dictionary = CharacterLook.from_dict(data).to_dict()
+	_show_look_of(peer_id, look)
+	_broadcast_look(peer_id, look)
+	return true
+
+
+func _broadcast_look(from_id: int, look: Dictionary) -> void:
+	_looks[from_id] = look
+	for peer_id: int in _joined:
+		if peer_id != from_id and peer_id in multiplayer.get_peers():
+			_show_look.rpc_id(peer_id, from_id, look)
+
+
+func _show_look_of(peer_id: int, look: Dictionary) -> void:
+	var avatar: RemotePlayer = _avatars.get(peer_id)
+	if avatar != null:
+		avatar.show_look(look)
+		print("PlayerSync: Aussehen von «%s» erhalten (Frisur %s)." % [_names.get(peer_id, "?"), look.get("hair", "?")])
+
+
 func _broadcast_move(from_id: int, move: StringName, tool_id: String, seconds: float) -> void:
 	for peer_id: int in _joined:
 		if peer_id != from_id and peer_id in multiplayer.get_peers():
@@ -261,6 +307,12 @@ func _submit_move(move: StringName, tool_id: String, seconds: float) -> void:
 		accept_move(multiplayer.get_remote_sender_id(), move, tool_id, seconds)
 
 
+@rpc("any_peer", "call_remote", "reliable")
+func _submit_look(look: Dictionary) -> void:
+	if multiplayer.is_server():
+		accept_look(multiplayer.get_remote_sender_id(), look)
+
+
 ## Nur Server: einen Mitspieler anmelden (öffentlich, damit Tests es ohne Netzwerk prüfen können).
 ## Gibt false zurück, wenn er abgewiesen wurde.
 func server_add_player(peer_id: int, wanted_name: String, access_key: String) -> bool:
@@ -290,6 +342,8 @@ func server_add_player(peer_id: int, wanted_name: String, access_key: String) ->
 		for other_id: int in _joined:
 			if other_id != peer_id:
 				_player_joined.rpc_id(other_id, peer_id, clean_name)
+		for other_id: int in _looks:
+			_show_look.rpc_id(peer_id, other_id, _looks[other_id])
 	Client.push_state(peer_id)
 	var clock: WorldClock = get_tree().get_first_node_in_group(WorldClock.GROUP) as WorldClock
 	if clock != null and peer_id in multiplayer.get_peers():
@@ -306,6 +360,7 @@ func server_remove_player(peer_id: int) -> void:
 	if save_session != null:
 		save_session.save_player(peer_id)
 	_joined.erase(peer_id)
+	_looks.erase(peer_id)
 	Server.remove_player(peer_id)
 	for other_id: int in _joined:
 		if other_id in multiplayer.get_peers():
@@ -346,6 +401,7 @@ func _welcome(names: Dictionary, start_position: Vector3, start_yaw: float, acce
 		if peer_id != own_id:
 			_spawn_avatar(peer_id, names[peer_id])
 	roster_changed.emit()
+	_send_look()
 	print("PlayerSync: Beigetreten als «%s» – %d Spieler da." % [names.get(own_id, "?"), names.size()])
 
 
@@ -378,6 +434,11 @@ func _receive_transforms(transforms: Dictionary) -> void:
 @rpc("authority", "call_remote", "reliable")
 func _show_move(peer_id: int, move: StringName, tool_id: String, seconds: float) -> void:
 	_show_move_of(peer_id, move, tool_id, seconds)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _show_look(peer_id: int, look: Dictionary) -> void:
+	_show_look_of(peer_id, look)
 
 
 @rpc("authority", "call_remote", "reliable")

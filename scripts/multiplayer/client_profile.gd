@@ -1,5 +1,6 @@
 # Was dieser Rechner sich als Spieler merkt (Konzept 9.7 «Accounts in der Alpha»):
-# den Spielernamen und pro Server den Zugangsschlüssel, den der Server beim ersten Beitreten vergibt.
+# den Spielernamen, das Aussehen der Figur und pro Server den Zugangsschlüssel, den der Server beim ersten
+# Beitreten vergibt.
 # Keine E-Mail, kein Passwort, kein echter Name. Datei: user://profile.json
 class_name ClientProfile
 extends RefCounted
@@ -24,6 +25,18 @@ static func get_player_name() -> String:
 static func set_player_name(player_name: String) -> void:
 	var profile: Dictionary = load_profile()
 	profile["name"] = player_name
+	_write(profile)
+
+
+## Aussehen der eigenen Figur (geprüft; ohne Eintrag das Standard-Aussehen).
+static func get_look() -> CharacterLook:
+	var saved: Variant = load_profile().get("look")
+	return CharacterLook.from_dict(saved if saved is Dictionary else {})
+
+
+static func set_look(look: CharacterLook) -> void:
+	var profile: Dictionary = load_profile()
+	profile["look"] = look.to_dict()
 	_write(profile)
 
 

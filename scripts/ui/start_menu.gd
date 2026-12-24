@@ -21,6 +21,7 @@ var _address_edit: LineEdit
 var _port_spin: SpinBox
 var _status_label: Label
 var _graphics_panel: GraphicsPanel = null
+var _look_panel: LookPanel = null
 
 
 func _ready() -> void:
@@ -141,6 +142,7 @@ func _build_ui() -> void:
 	box.add_child(_address_edit)
 	box.add_child(_make_button("Beitreten", _on_join_pressed))
 	box.add_child(HSeparator.new())
+	box.add_child(_make_button("Aussehen (Figur und Kleider)", _on_look_pressed))
 	box.add_child(_make_button("Grafik-Einstellungen", _on_graphics_pressed))
 	box.add_child(_make_button("Beenden", get_tree().quit))
 
@@ -205,15 +207,29 @@ func _on_join_pressed() -> void:
 
 func _on_graphics_pressed() -> void:
 	if _graphics_panel == null:
-		var layer := CenterContainer.new()
-		layer.set_anchors_preset(Control.PRESET_FULL_RECT)
-		layer.theme = load(GAME_THEME) as Theme
-		add_child(layer)
 		_graphics_panel = GraphicsPanel.new()
-		layer.add_child(_graphics_panel)
-		_graphics_panel.close_requested.connect(_graphics_panel.hide)
+		_add_window(_graphics_panel)
 	_graphics_panel.refresh()
 	_graphics_panel.show()
+
+
+func _on_look_pressed() -> void:
+	if _look_panel == null:
+		_look_panel = LookPanel.new()
+		_add_window(_look_panel)
+	_look_panel.refresh()
+	_look_panel.show()
+
+
+# Fenster über dem Menü, das sich mit «Schliessen» wieder versteckt.
+func _add_window(panel: MenuPanel) -> void:
+	var layer := CenterContainer.new()
+	layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.theme = load(GAME_THEME) as Theme
+	add_child(layer)
+	layer.add_child(panel)
+	panel.close_requested.connect(panel.hide)
 
 
 func _enter_game() -> void:

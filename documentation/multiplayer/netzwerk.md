@@ -54,7 +54,7 @@ dabei in `user://test_saves/net_host`, nie in den echten Spielstand.
 | `scripts/player/remote_player.gd` + `scenes/player/remote_player.tscn` | Figur eines anderen Spielers (ohne Kamera/Eingabe) |
 | `scripts/multiplayer/movement_check.gd` | Plausibilitätsprüfung der Bewegung |
 | `scripts/multiplayer/name_filter.gd` | Spielernamen prüfen |
-| `scripts/multiplayer/client_profile.gd` | Lokales Profil (Name; später Zugangsschlüssel pro Server) |
+| `scripts/multiplayer/client_profile.gd` | Lokales Profil (Name, Aussehen, Zugangsschlüssel pro Server) |
 | `scripts/main/main.gd` | Reiner Server: eigene Figur und HUD abschalten |
 
 **Beitreten:** Der Client sendet `_hello(Name)`. Der Server prüft den Namen, gibt dem neuen Spieler einen
@@ -68,6 +68,9 @@ schaffen war (Renn-Tempo × Reserve + Toleranz; fallen ist immer erlaubt). Unmö
 `_correct_position` zurück. Ebenso oft schickt der Server allen die Positionen aller Figuren.
 Bei fremden Figuren springt der Körper sofort an die gemeldete Stelle (damit der Server mit der echten
 Position prüft), nur das Aussehen gleitet weich hinterher.
+
+**Aussehen:** Nach `_welcome` und nach jeder Änderung sendet der Client sein Aussehen (`_submit_look`). Der Server prüft es
+(`accept_look`), merkt es sich bis zum Abschied und schickt es allen (`_show_look`). Wer neu dazukommt, erhält alle bekannten.
 
 **Verbindung weg:** Der Client kehrt ins Startmenü zurück und zeigt den Grund an.
 

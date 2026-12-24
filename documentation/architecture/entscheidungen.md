@@ -849,3 +849,17 @@ Vorlage für neue Einträge:
 - Alternativen: Decals (auf schwachen Computern teuer, im Kompatibilitätsmodus nicht vorhanden); fertiges Effekt-Plugin (Regel: keine Plugins).
 - Folgen: Mitspieler sehen die eigenen Fussspuren, weil ihre Figuren auf jedem Rechner selbst Schritte machen, aber nicht
   zwingend genau dieselben.
+
+## E-055: Aussehen der Spielfigur als Baukasten, gespeichert im Profil
+- Datum: 2026-12-24
+- Status: angenommen
+- Kontext: Alle Spieler sahen gleich aus. Laut Konzept sind Körper, Gesicht, Frisur und Kleidung wählbar und rein kosmetisch.
+- Entscheidung:
+  - **Ein** Modell (`player.glb`) enthält alle Teile am selben Skelett; sichtbar ist nur, was die Figur trägt.
+  - Das Aussehen steht im Profil des Rechners (`ClientProfile`), nicht im Spielstand. So gilt es in jeder Welt.
+  - Der Server prüft das Aussehen gegen `data/looks/` und verteilt es. Unbekannte Werte werden zum Standard.
+  - Vorerst sind alle Kleider frei wählbar.
+- Alternativen: ein Modell pro Kleidungsstück (kleinere Dateien, aber mehr Szenen und Ladezeiten); Aussehen im Spielstand des
+  Servers (in jeder Welt neu einstellen).
+- Folgen: Werden Kleider später gekauft, muss der Server zusätzlich prüfen, ob sie dem Spieler gehören. Das Dreiecks-Budget gilt für
+  die angezogene Figur: 15'000 im Standard-Aussehen, 24'000 mit den aufwendigsten Teilen auf allen Plätzen zugleich.
