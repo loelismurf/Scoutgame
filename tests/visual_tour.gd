@@ -6,7 +6,7 @@
 # Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
 # Mit -- --grafik=ultra (oder hoch, sehr_niedrig …) gilt dieses Grafikprofil; die echten Einstellungen
 # bleiben unberührt (eigene Datei user://tour/settings.cfg).
-# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, natur, dorf, heim, wegmarken, orte, lager, figuren, bewegungen, tiere, geschichte, entdeckungen, kompass, tagesplan, abbauen) nur diesen
+# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, natur, dorf, heim, wegmarken, orte, lager, figuren, bewegungen, tiere, effekte, geschichte, entdeckungen, kompass, tagesplan, abbauen) nur diesen
 # Teil (schneller beim Prüfen einzelner Fenster).
 # Mit -- --fps misst die Tour an jedem Aussichtspunkt die Bildrate (ohne VSync, nach dem Nachladen der Welt).
 extends Node
@@ -101,6 +101,10 @@ func _run() -> void:
 		return
 	if _only == "bewegungen":
 		await _tour_moves(state)
+		get_tree().quit()
+		return
+	if _only == "effekte":
+		await _tour_effects()
 		get_tree().quit()
 		return
 	if _only == "tiere":
@@ -605,6 +609,77 @@ func _tour_figures() -> void:
 	await _portrait("StationMaster", "f10_bahnhofvorstand")
 	await _portrait("BoatRenter", "f11_bootsverleiher")
 	await _portrait("ZbindenKid", "f12_nino")
+
+
+# Effekte (Grafik-Auftrag 13): Feuer, Rauch, Wolken, Wasserfall, Regen, Spuren und kurze Effekte.
+func _tour_effects() -> void:
+	var world := _main.get_node("World") as GameWorld
+	var effects := world.get_node("Effects") as EffectLayer
+	var fire: Node = world.get_node("Interactables/Feuerschale")
+	if not fire.is_lit:
+		fire._on_interactable_interacted(null)
+	for hour: float in [13.0, 21.5]:
+		_clock.set_time(0, hour)
+		await get_tree().create_timer(4.0).timeout
+		await _photo(Vector3(-5.2, 1.1, -11.6), Vector3(-7, 0.5, -13.5), "e_feuer_%d" % int(hour))
+	await _photo(Vector3(3.4, 2.0, -15.8), Vector3(1.9, 1.9, -18.3), "e_laterne")
+	await _view(Vector3(0.4, 0, -24.6), Vector3(0, 0, -1), "e_kamin")
+	_clock.set_time(0, 11.0)
+	await _photo(Vector3(-2, 5.0, 106), Vector3(-26, 6.0, 131), "e_kaminrauch")
+	await _free_photo(Vector3(71.5, 2.2, -326), Vector3(68.3, 2.5, -339), "e_wasserfall", 3.0)
+	for weather: String in ["sonnig", "leicht_bewoelkt", "bewoelkt"]:
+		_clock.force_weather(weather)
+		await _photo(Vector3(14, 1.7, 40), Vector3(30, 14, -40), "e_wolken_" + weather)
+	_clock.force_weather("sonnig")
+	_clock.set_time(0, 19.6)
+	await _photo(Vector3(14, 1.7, 40), Vector3(-40, 14, 10), "e_wolken_abend")
+	_clock.set_time(0, 14.0)
+	_clock.force_weather("regen")
+	await _free_photo(Vector3(4, 1.6, 100), Vector3(-1, 0.0, 105), "e_regen_dorfplatz", 1.6)
+	await _free_photo(Vector3(150, 1.8, 98), Vector3(156, 0.0, 95), "e_regen_see", 1.6)
+	_clock.force_weather("sonnig")
+	for i: int in 14:
+		var forward := Vector3(0.35, 0, -1).normalized()
+		var side: Vector3 = forward.cross(Vector3.UP) * (0.11 if i % 2 == 0 else -0.11)
+		effects.add_track(Vector3(-41.5, 0, -17.5) + forward * 0.75 * i * 0.6 + side, forward, 0.34, i % 2 as EffectLayer.Track)
+	for i: int in 16:
+		effects.add_track(Vector3(-39.6 + 0.05 * (i % 2), 0, -18.5 - 0.3 * i), Vector3.FORWARD, 0.09, EffectLayer.Track.DOG if i > 7 else EffectLayer.Track.HOOF)
+	await _free_photo(Vector3(-41.4, 1.7, -16.4), Vector3(-40.4, 0, -19.2), "e_spuren", 0.3)
+	for effect: StringName in [EffectLayer.DUST, EffectLayer.SPLASH, EffectLayer.LEAVES, EffectLayer.SPARKS]:
+		var place: Vector3 = world.ground_position(Vector3(0, 0, 24))
+		var camera := Camera3D.new()
+		_main.add_child(camera)
+		_player.restore_transform(world.ground_position(Vector3(3, 0, 28), 0.1), 0.0)
+		camera.global_position = place + Vector3(0.4, 1.0, 2.6)
+		camera.look_at(place + Vector3.UP * 0.4)
+		camera.make_current()
+		_hud.visible = false
+		await _frames(5)
+		effects.burst(effect, place + Vector3.UP * 0.1)
+		await get_tree().create_timer(0.2 if effect != EffectLayer.LEAVES else 0.5).timeout
+		var image: Image = get_viewport().get_texture().get_image()
+		image.save_png(_out_dir.path_join("e_kurz_%s.png" % effect))
+		_hud.visible = true
+		camera.queue_free()
+
+
+# Wie _photo, aber die Kamera steht schon eine Weile da (Regen muss erst fallen).
+func _free_photo(from: Vector3, target: Vector3, file_name: String, seconds: float) -> void:
+	var world := _main.get_node("World") as GameWorld
+	await _teleport(world.ground_position(from + Vector3(0, 0, 6), 0.1))
+	var camera := Camera3D.new()
+	camera.fov = 60.0
+	_main.add_child(camera)
+	camera.global_position = world.ground_position(from, from.y)
+	camera.look_at(world.ground_position(target, target.y))
+	camera.make_current()
+	_player.visible = false
+	_hud.visible = false
+	await get_tree().create_timer(seconds).timeout
+	await _save(file_name)
+	_player.visible = true
+	_hud.visible = true
+	camera.queue_free()
 
 
 # Tiere (Grafik-Auftrag 12): jede Herde aus der Nähe, zu ihrer Tageszeit.

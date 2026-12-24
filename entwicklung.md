@@ -7,8 +7,8 @@ Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar
 vor dem Ausbau zur Alpha). Block E ist programmiert (E-036, E-037); Block D ist programmiert; Spielspass-Test 2 und Tag
 `v0.2-slice` siehe unten.
 **Grafik:** Auftrag 0 (Blender-Werkzeuge, E-040) , Auftrag 1 (Stil-Test, 10 Objekte, E-044) und
-Aufträge 3 (Vegetation, E-045), 4 (Sammelstellen), 5 (Bausätze), 6 (Bauten, E-048), 7 (Orte, E-049 bis E-051), 8 (Requisiten), 9 (Gegenstände), 10 (Leute im Dorf, E-052), 11 (Bewegungen) und 12 (Tiere, E-053) umgesetzt.
-**Als Nächstes: Auftrag 13 (Effekte), dann 14 (2D-Grafik) und die Kleidung der Spielfigur; erst danach neue Rezepte (Nähtisch usw.).** Alle Bilder liegen bereit
+Aufträge 3 (Vegetation, E-045), 4 (Sammelstellen), 5 (Bausätze), 6 (Bauten, E-048), 7 (Orte, E-049 bis E-051), 8 (Requisiten), 9 (Gegenstände), 10 (Leute im Dorf, E-052), 11 (Bewegungen), 12 (Tiere, E-053) und 13 (Effekte, E-054) umgesetzt.
+**Als Nächstes: Auftrag 14 (2D-Grafik) und die Kleidung der Spielfigur; erst danach neue Rezepte (Nähtisch usw.).** Alle Bilder liegen bereit
 ([Copilot-Auftrag](documentation/grafik/copilot-auftrag-objekte.md)). Vor einer Veröffentlichung: Rechte der Copilot-Bilder klären.
 **Am Schluss gesammelt (macht der Entwickler):** Stil-Test M4 auf dem Referenz-PC (Schaukasten `tests/art/kit_showcase.tscn`),
 Test auf echtem schwachem PC ([Ablauf](documentation/spieltests/schwacher-pc.md)),
@@ -158,6 +158,8 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
   ([Bilder](documentation/grafik/figuren_ergebnis/bewegungen.jpg))
 - [x] Grafik-Auftrag 12 – Tiere (E-053): 13 Arten mit Skelett und Bewegungen, 22 Orte in der Welt, scheu oder zahm, mit
   Tageszeit; neue Lichtungen (Alpweide, Rehlichtung) ([Anleitung](documentation/gameplay/tiere.md))
+- [x] Grafik-Auftrag 13 – Effekte (E-054): Feuer, Rauch, Gischt, Wolken, Regenringe, Fuss- und Tierspuren, Staub und
+  Blätter beim Arbeiten ([Effekte](documentation/grafik/effekte.md))
 - [ ] Grafik-Auftrag 10, zweiter Teil – Spielfigur: Körper, Gesichter, Frisuren und Kleidung zum Auswählen
 - [ ] Stil-Test auf Referenz-PC – Meilenstein M4 (am Schluss, Schaukasten `tests/art/kit_showcase.tscn`)
 - [x] Welt: Lindwil, Fuchsenwald, Pfadiheim, Lagerwiese (ca. 1 × 1 km), Zonen-Streaming, Himmel/Licht (4 Wo.) –
@@ -331,3 +333,4 @@ Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
 | 2026-12-24 | Grafik-Auftrag 10 (Leute, E-052): Werkzeug `person.py` baut Figuren aus Konzeptblättern, `NpcData.model`, Gegenstände in der Hand (`HandItem`), wandernde Figuren mit Modell; behoben: Figuren versanken auf Wegen 10 cm, seltener Fehler beim Entfernen eines Objekts in Reichweite | GUT 324/324, Rauchtest bestanden, Bildertour `--nur=figuren` geprüft |
 | 2026-12-24 | Grafik-Auftrag 11 (Bewegungen): `BodyPose` (Hände und Füsse an Orte setzen), 23 Bewegungen für alle 18 Figuren, `FigureAnimator.perform`, `FigureMoves`, Tätigkeiten im Koop über `PlayerSync`, Hinsetzen (`Player.sit_on`), Emotes mit Bewegung, zwei neue Emotes; Emotes stehen neu in der Übersetzungstabelle | GUT 332/332, Rauchtest bestanden, Netzwerktest mit zwei Programmen bestanden, Bildertour `--nur=bewegungen` geprüft |
 | 2026-12-24 | Grafik-Auftrag 12 (Tiere, E-053): Werkzeug `animal.py` baut 13 Tierarten aus Konzeptblättern, `AnimalData`, `Animal`, `AnimalHerd`, 22 Orte in der Welt; Lichtungen im Wald (`TerrainMeadow`); behoben: Figuren steckten 10 cm im Pflaster des Dorfplatzes | GUT 343/343, Rauchtest bestanden, Bildertour `--nur=tiere` geprüft |
+| 2026-12-24 | Grafik-Auftrag 13 (Effekte, E-054): `EffectLayer`, `GroundMarks`, `StepEffects`, `CloudLayer`, neun Effektszenen, `PathSurface`; behoben: Figuren standen zwischen zwei Wegpunkten bis 30 cm neben der gezeichneten Wegfläche, Regen fiel auch unter Dächern | GUT 352/352, Rauchtest bestanden, Bildertour `--nur=effekte` geprüft |

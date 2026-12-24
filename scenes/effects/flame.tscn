@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/effects/flame.tres" id="flame"]
+
+[sub_resource type="QuadMesh" id="Quad_flame"]
+material = ExtResource("flame")
+size = Vector2(0.5, 1)
+center_offset = Vector3(0, 0.46, 0)
+
+[node name="Flame" type="MeshInstance3D"]
+editor_description = "Kleine Flamme für Fackeln und Laternen. Der Nullpunkt ist der Docht, die Höhe stellt man mit scale ein."
+cast_shadow = 0
+mesh = SubResource("Quad_flame")

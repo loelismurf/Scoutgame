@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/effects/leaves.tres" id="leaves"]
+
+[sub_resource type="Gradient" id="Ramp_FallingLeaves"]
+offsets = PackedFloat32Array(0, 0.08, 0.92, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="RampTexture_FallingLeaves"]
+gradient = SubResource("Ramp_FallingLeaves")
+
+[sub_resource type="ParticleProcessMaterial" id="Process_FallingLeaves"]
+emission_shape = 3
+emission_box_extents = Vector3(13, 2, 13)
+angle_min = -180
+angle_max = 180
+direction = Vector3(0.3, -1, 0.1)
+spread = 25
+initial_velocity_min = 0.25
+initial_velocity_max = 0.5
+angular_velocity_min = -60
+angular_velocity_max = 60
+gravity = Vector3(0.03, -0.05, 0)
+scale_min = 0.7
+scale_max = 1.3
+color_ramp = SubResource("RampTexture_FallingLeaves")
+anim_offset_max = 1.0
+
+[sub_resource type="QuadMesh" id="Quad_FallingLeaves"]
+material = ExtResource("leaves")
+size = Vector2(0.13, 0.13)
+
+[node name="FallingLeaves" type="GPUParticles3D"]
+cast_shadow = 0
+amount = 36
+lifetime = 9.0
+emitting = false
+randomness = 0.3
+visibility_aabb = AABB(-18, -9, -18, 36, 18, 36)
+process_material = SubResource("Process_FallingLeaves")
+draw_pass_1 = SubResource("Quad_FallingLeaves")

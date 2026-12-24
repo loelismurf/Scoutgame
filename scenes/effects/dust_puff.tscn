@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/effects/dust.tres" id="dust"]
+[ext_resource type="Script" path="res://scripts/effects/effect_particles.gd" id="script"]
+
+[sub_resource type="Gradient" id="Ramp_DustPuff"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 0.97, 0.92, 0.6, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="RampTexture_DustPuff"]
+gradient = SubResource("Ramp_DustPuff")
+
+[sub_resource type="Curve" id="Curve_DustPuff"]
+_data = [Vector2(0, 0.4), 0.0, 0.0, 0, 0, Vector2(1, 1.5), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_DustPuff"]
+curve = SubResource("Curve_DustPuff")
+
+[sub_resource type="ParticleProcessMaterial" id="Process_DustPuff"]
+emission_shape = 1
+emission_sphere_radius = 0.15
+angle_min = -25
+angle_max = 25
+direction = Vector3(0, 0.35, 0)
+spread = 85
+initial_velocity_min = 0.5
+initial_velocity_max = 1.2
+angular_velocity_min = -20
+angular_velocity_max = 20
+gravity = Vector3(0, 0.15, 0)
+damping_min = 1.6
+damping_max = 1.6
+scale_min = 0.6
+scale_max = 1.1
+scale_curve = SubResource("CurveTexture_DustPuff")
+color_ramp = SubResource("RampTexture_DustPuff")
+
+[sub_resource type="QuadMesh" id="Quad_DustPuff"]
+material = ExtResource("dust")
+size = Vector2(0.8, 0.4)
+
+[node name="DustPuff" type="GPUParticles3D"]
+editor_description = "Staubwolke: Landung, Schritte, umfallender Stamm."
+cast_shadow = 0
+amount = 9
+lifetime = 0.9
+emitting = false
+one_shot = true
+explosiveness = 0.95
+randomness = 0.3
+script = ExtResource("script")
+visibility_aabb = AABB(-3, -1, -3, 6, 4, 6)
+process_material = SubResource("Process_DustPuff")
+draw_pass_1 = SubResource("Quad_DustPuff")

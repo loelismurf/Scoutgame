@@ -1,0 +1,110 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/effects/flame.tres" id="flame"]
+[ext_resource type="Material" path="res://assets/materials/effects/spark.tres" id="spark"]
+[ext_resource type="Material" path="res://assets/materials/effects/smoke.tres" id="smoke"]
+[ext_resource type="Script" path="res://scripts/effects/effect_particles.gd" id="script"]
+
+[sub_resource type="QuadMesh" id="Quad_flame"]
+material = ExtResource("flame")
+size = Vector2(0.5, 1)
+center_offset = Vector3(0, 0.46, 0)
+
+[sub_resource type="Gradient" id="Ramp_Sparks"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(1, 0.85, 0.5, 1, 1, 0.5, 0.2, 1, 0.8, 0.15, 0.05, 0)
+
+[sub_resource type="GradientTexture1D" id="RampTexture_Sparks"]
+gradient = SubResource("Ramp_Sparks")
+
+[sub_resource type="ParticleProcessMaterial" id="Process_Sparks"]
+emission_shape = 1
+emission_sphere_radius = 0.18
+direction = Vector3(0, 1, 0)
+spread = 18
+initial_velocity_min = 0.7
+initial_velocity_max = 1.5
+gravity = Vector3(0.1, 0.5, 0)
+scale_min = 0.5
+scale_max = 1.2
+color_ramp = SubResource("RampTexture_Sparks")
+
+[sub_resource type="QuadMesh" id="Quad_Sparks"]
+material = ExtResource("spark")
+size = Vector2(0.035, 0.035)
+
+[sub_resource type="Gradient" id="Ramp_Smoke"]
+offsets = PackedFloat32Array(0, 0.2, 1)
+colors = PackedColorArray(0.6, 0.58, 0.56, 0, 0.62, 0.6, 0.58, 0.3, 0.8, 0.8, 0.8, 0)
+
+[sub_resource type="GradientTexture1D" id="RampTexture_Smoke"]
+gradient = SubResource("Ramp_Smoke")
+
+[sub_resource type="Curve" id="Curve_Smoke"]
+_data = [Vector2(0, 0.35), 0.0, 0.0, 0, 0, Vector2(1, 1.9), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_Smoke"]
+curve = SubResource("Curve_Smoke")
+
+[sub_resource type="ParticleProcessMaterial" id="Process_Smoke"]
+emission_shape = 1
+emission_sphere_radius = 0.12
+angle_min = -40
+angle_max = 40
+direction = Vector3(0.1, 1, 0)
+spread = 9
+initial_velocity_min = 0.5
+initial_velocity_max = 0.8
+angular_velocity_min = -14
+angular_velocity_max = 14
+gravity = Vector3(0.05, 0.08, 0)
+scale_min = 0.7
+scale_max = 1.2
+scale_curve = SubResource("CurveTexture_Smoke")
+color_ramp = SubResource("RampTexture_Smoke")
+
+[sub_resource type="QuadMesh" id="Quad_Smoke"]
+material = ExtResource("smoke")
+size = Vector2(0.7, 0.7)
+
+[node name="Fire" type="Node3D"]
+editor_description = "Lagerfeuer: drei Flammen, Funken und Rauch. Rund 90 cm hoch; grösser oder kleiner mit scale."
+
+[node name="FlameMiddle" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.88, 0, 0, 0, 0.88, 0, 0, 0, 0.88, 0, 0.04, 0)
+cast_shadow = 0
+mesh = SubResource("Quad_flame")
+
+[node name="FlameLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.58, 0, 0, 0, 0.58, 0, 0, 0, 0.58, -0.15, 0.03, 0.08)
+cast_shadow = 0
+mesh = SubResource("Quad_flame")
+
+[node name="FlameRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.64, 0, 0, 0, 0.64, 0, 0, 0, 0.64, 0.14, 0.03, -0.09)
+cast_shadow = 0
+mesh = SubResource("Quad_flame")
+
+[node name="Sparks" type="GPUParticles3D" parent="."]
+position = Vector3(0, 0.3, 0)
+cast_shadow = 0
+amount = 14
+lifetime = 1.6
+randomness = 0.3
+script = ExtResource("script")
+visibility_aabb = AABB(-1.5, -1, -1.5, 3.0, 5, 3.0)
+process_material = SubResource("Process_Sparks")
+draw_pass_1 = SubResource("Quad_Sparks")
+
+[node name="Smoke" type="GPUParticles3D" parent="."]
+position = Vector3(0, 0.75, 0)
+cast_shadow = 0
+amount = 26
+lifetime = 4.0
+preprocess = 4.0
+randomness = 0.3
+script = ExtResource("script")
+visibility_aabb = AABB(-3, -1, -3, 6, 7, 6)
+process_material = SubResource("Process_Smoke")
+draw_pass_1 = SubResource("Quad_Smoke")

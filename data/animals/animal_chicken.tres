@@ -20,3 +20,6 @@ from_hour = 6
 to_hour = 21
 shy_distance = 1.3
 flight_distance = 3.5
+track = 5
+track_size = 0.075
+track_step = 0.14

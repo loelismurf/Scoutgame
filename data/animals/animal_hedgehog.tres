@@ -20,3 +20,6 @@ from_hour = 19
 to_hour = 7
 shy_distance = 2.6
 fright = 2
+track = 3
+track_size = 0.03
+track_step = 0.06

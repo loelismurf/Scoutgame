@@ -37,6 +37,7 @@ var _harvest_spots: Dictionary[Vector2i, Array] = {}
 var _far_tiles: Dictionary[Vector2i, MeshInstance3D] = {}
 var _path_material_cache: Material = null
 var _tasks: Dictionary[Vector2i, int] = {}
+var _path_surface: PathSurface
 var _results: Dictionary[Vector2i, Dictionary] = {}
 var _results_lock: Mutex = Mutex.new()
 var _layer_stages: Array[Array] = []  # pro Schicht und Szene: Liste von MeshBaker.Stage
@@ -49,6 +50,7 @@ static var _cache: Dictionary[String, Dictionary] = {}
 func prepare() -> void:
 	if sampler == null:
 		sampler = TerrainSampler.new(world_data)
+		_path_surface = PathSurface.new(sampler)
 
 
 ## Startet das Laden. keep_clear: Punkte (x, z, Radius), an denen keine Bäume wachsen sollen.
@@ -83,6 +85,12 @@ func _exit_tree() -> void:
 func height_at(x: float, z: float) -> float:
 	prepare()
 	return ZoneBuilder.surface_height(sampler, x, z)
+
+
+## So viel höher als der begehbare Boden liegt hier die Wegfläche oder das Pflaster (0 = keins von beiden).
+func path_lift_at(x: float, z: float) -> float:
+	prepare()
+	return _path_surface.lift_at(x, z)
 
 
 ## Punkt auf den Boden gesetzt (plus «lift» Meter).

@@ -13,6 +13,7 @@ view_distance = 200
 vegetation_density = 0.3
 detail_distance_factor = 0.5
 fog_density = 0.006
+effects_amount = 0.4
 mesh_lod_threshold = 4.0
 shadows_enabled = false
 shadow_splits = 1

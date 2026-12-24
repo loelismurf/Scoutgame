@@ -60,5 +60,6 @@ regrow_seconds = 300.0
 growth_seconds = 300.0
 growth = Array[ExtResource("4_growth")]([SubResource("Growth_1"), SubResource("Growth_2"), SubResource("Growth_3"), SubResource("Growth_4")])
 stump_scene = ExtResource("5_stump")
+hit_effect = &"leaves"
 trunk_share = 0.55
 height = 11.0

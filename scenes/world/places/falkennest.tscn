@@ -12,6 +12,9 @@
 [ext_resource type="PackedScene" path="res://assets/models/items/gitarre.glb" id="10_guitar"]
 [ext_resource type="PackedScene" path="res://assets/models/items/kompass.glb" id="11_compass"]
 [ext_resource type="PackedScene" path="res://assets/models/items/dankeskarte.glb" id="12_card"]
+[ext_resource type="PackedScene" path="res://scenes/effects/fire.tscn" id="e_fire"]
+[ext_resource type="PackedScene" path="res://scenes/effects/chimney_smoke.tscn" id="e_smoke"]
+[ext_resource type="Script" path="res://scripts/effects/flicker_light.gd" id="e_flicker"]
 
 [node name="Falkennest" type="Node3D"]
 editor_description = "Pfadiheim Falkennest, Tür nach −Z. Aussen verfallen, bis das Dach geflickt ist (Quest main_2_1), danach renoviert. Raum und Kollision sind immer gleich. Modelle: tools/blender/places/make_scout_hut.py"
@@ -60,13 +63,20 @@ visible = false
 
 [node name="Model" parent="Outside/Renovated" instance=ExtResource("1_new")]
 
+[node name="ChimneySmoke" parent="Outside/Renovated" instance=ExtResource("e_smoke")]
+position = Vector3(-2.6, 9.25, 1.6)
+
 [node name="TorchLeft" parent="Outside/Renovated" instance=ExtResource("9_torch")]
 position = Vector3(1.5, 1.45, -4)
 
 [node name="TorchRight" parent="Outside/Renovated" instance=ExtResource("9_torch")]
 position = Vector3(-1.5, 1.45, -4)
 
+[node name="Fire" parent="." instance=ExtResource("e_fire")]
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0, 0.3, 3.1)
+
 [node name="FireLight" type="OmniLight3D" parent="."]
+script = ExtResource("e_flicker")
 position = Vector3(0, 0.7, 2.7)
 light_color = Color(1, 0.66, 0.35, 1)
 light_energy = 1.6

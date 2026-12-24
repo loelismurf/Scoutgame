@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/effects/leaves.tres" id="leaves"]
+[ext_resource type="Script" path="res://scripts/effects/effect_particles.gd" id="script"]
+
+[sub_resource type="Gradient" id="Ramp_LeafBurst"]
+offsets = PackedFloat32Array(0, 0.8, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="RampTexture_LeafBurst"]
+gradient = SubResource("Ramp_LeafBurst")
+
+[sub_resource type="ParticleProcessMaterial" id="Process_LeafBurst"]
+emission_shape = 1
+emission_sphere_radius = 0.5
+angle_min = -180
+angle_max = 180
+direction = Vector3(0, 1, 0)
+spread = 80
+initial_velocity_min = 0.6
+initial_velocity_max = 1.8
+angular_velocity_min = -140
+angular_velocity_max = 140
+gravity = Vector3(0, -1.9, 0)
+damping_min = 0.6
+damping_max = 0.6
+scale_min = 0.7
+scale_max = 1.2
+color_ramp = SubResource("RampTexture_LeafBurst")
+anim_offset_max = 1.0
+
+[sub_resource type="QuadMesh" id="Quad_LeafBurst"]
+material = ExtResource("leaves")
+size = Vector2(0.16, 0.16)
+
+[node name="LeafBurst" type="GPUParticles3D"]
+editor_description = "Blätter, die sich bei einem Schlag oder beim Fallen des Baums lösen."
+cast_shadow = 0
+amount = 10
+lifetime = 1.9
+emitting = false
+one_shot = true
+explosiveness = 0.85
+randomness = 0.3
+script = ExtResource("script")
+visibility_aabb = AABB(-4, -1, -4, 8, 6, 8)
+process_material = SubResource("Process_LeafBurst")
+draw_pass_1 = SubResource("Quad_LeafBurst")

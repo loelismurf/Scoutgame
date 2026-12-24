@@ -5,6 +5,8 @@
 class_name TerrainSampler
 extends RefCounted
 
+## Wege aus dieser Bodenschicht sind aus Erde.
+const SOFT_PATH: StringName = &"weg"
 ## Wie weit (über die halbe Wegbreite hinaus) das Gelände neben einem Weg noch geglättet wird.
 const PATH_CALM_DISTANCE: float = 3.0
 ## So weit neben dem Rand einer Schlucht bleibt der Boden ganz ohne Buckel (dort schliesst das Fels-Modell an) …
@@ -34,20 +36,16 @@ func _init(world: WorldData) -> void:
 			_forest = layer
 
 
-## So viele Meter liegt die gezeichnete Wegfläche oder das Pflaster an (x, z) über dem begehbaren Boden (0 = weder noch).
-func path_lift_at(x: float, z: float) -> float:
-	var pad: TerrainPad = paved_pad_at(x, z)
-	if pad != null:
-		return pad.paved_lift
-	var lift: float = 0.0
+## Bleiben hier Fussspuren? Erdwege, Waldboden, Ufer und Schnee; nicht Gras, Kies, Pflaster und Fels.
+func is_soft_ground(x: float, z: float, height: float) -> bool:
+	if is_paved(x, z):
+		return false
 	for index: int in _paths.size():
 		var path: TerrainPath = data.paths[index]
-		if path.is_water or data.ground_layer_index(path.swatch) < 0 \
-				or not (_paths[index].bounds as Rect2).has_point(Vector2(x, z)):
-			continue
-		if _distance_to(_paths[index], x, z) < path.width * 0.5 + data.path_edge_width:
-			lift = maxf(lift, path.lift)
-	return lift
+		if not path.is_water and (_paths[index].bounds as Rect2).has_point(Vector2(x, z)) \
+				and _distance_to(_paths[index], x, z) < path.width * 0.5:
+			return path.swatch == SOFT_PATH
+	return height > data.snow_height or forest_amount(x, z) > 0.6 or shore_amount(x, z, height) > 0.6
 
 
 ## Höhe des Bodens an (x, z).

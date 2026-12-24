@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/effects/smoke.tres" id="smoke"]
+[ext_resource type="Script" path="res://scripts/effects/effect_particles.gd" id="script"]
+
+[sub_resource type="Gradient" id="Ramp_ChimneySmoke"]
+offsets = PackedFloat32Array(0, 0.12, 0.6, 1)
+colors = PackedColorArray(0.86, 0.85, 0.84, 0, 0.88, 0.87, 0.86, 0.5, 0.94, 0.94, 0.94, 0.25, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="RampTexture_ChimneySmoke"]
+gradient = SubResource("Ramp_ChimneySmoke")
+
+[sub_resource type="Curve" id="Curve_ChimneySmoke"]
+_data = [Vector2(0, 0.4), 0.0, 0.0, 0, 0, Vector2(1, 2.4), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_ChimneySmoke"]
+curve = SubResource("Curve_ChimneySmoke")
+
+[sub_resource type="ParticleProcessMaterial" id="Process_ChimneySmoke"]
+emission_shape = 1
+emission_sphere_radius = 0.12
+angle_min = -60
+angle_max = 60
+direction = Vector3(0.3, 1, 0.1)
+spread = 7
+initial_velocity_min = 0.5
+initial_velocity_max = 0.8
+angular_velocity_min = -10
+angular_velocity_max = 10
+gravity = Vector3(0.07, 0.02, 0.02)
+scale_min = 0.7
+scale_max = 1.1
+scale_curve = SubResource("CurveTexture_ChimneySmoke")
+color_ramp = SubResource("RampTexture_ChimneySmoke")
+
+[sub_resource type="QuadMesh" id="Quad_ChimneySmoke"]
+material = ExtResource("smoke")
+size = Vector2(1.1, 1.1)
+
+[node name="ChimneySmoke" type="GPUParticles3D"]
+editor_description = "Rauch aus einem Kamin. Der Nullpunkt ist die Oberkante des Kamins."
+cast_shadow = 0
+amount = 30
+lifetime = 7.0
+preprocess = 7.0
+randomness = 0.3
+script = ExtResource("script")
+visibility_aabb = AABB(-6, -1, -6, 12, 10, 12)
+process_material = SubResource("Process_ChimneySmoke")
+draw_pass_1 = SubResource("Quad_ChimneySmoke")

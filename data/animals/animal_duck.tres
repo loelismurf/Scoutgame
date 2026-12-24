@@ -19,3 +19,5 @@ pause_seconds = Vector2(4, 12)
 call_chance = 0.0
 shy_distance = 4.0
 flight_distance = 9.0
+track_size = 0.9
+track_step = 0.5

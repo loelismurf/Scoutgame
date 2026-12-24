@@ -7,11 +7,21 @@ extends Node
 const CONFIG_PATH: String = "res://data/balancing/sky.tres"
 ## So oft pro Sekunde werden Licht und Himmel nachgeführt (öfter sieht man nicht).
 const UPDATES_PER_SECOND: float = 10.0
+const RAIN_PICTURE: Texture2D = preload("res://assets/textures/effects/drop.png")
+## Farbe des Lichts auf Rauch, Wolken und Spuren in der Nacht.
+const NIGHT_LIGHT: Color = Color(0.12, 0.15, 0.24)
+## So hoch über der Kamera wird nach einem Dach gesucht.
+const ROOF_SEARCH: float = 14.0
+const WORLD_LAYER: int = 1
+## Bewölkung für die gemalten Wolken bei klarem Himmel: ein paar Schönwetterwolken.
+const FAIR_WEATHER_CLOUDS: float = 0.22
 
 @export var world: GameWorld
 @export var clock: WorldClock
 ## Bemalte Berge am Horizont (darf fehlen).
 @export var panorama: MountainPanorama
+## Ziehende Wolken (darf fehlen).
+@export var clouds: CloudLayer
 
 var config: SkyConfig
 
@@ -51,7 +61,8 @@ func _process(delta: float) -> void:
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	if camera != null and _rain.emitting:
 		_rain.global_position = camera.global_position + Vector3(0, 12, 0)
-		_rain.visible = not StoryInstances.is_instance_position(camera.global_position)  # drinnen regnet es nicht
+		if _timer == 0.0:
+			_rain.visible = not StoryInstances.is_instance_position(camera.global_position) and not _is_under_roof(camera)
 
 
 ## Sofort alles nach Uhrzeit und Wetter einstellen (z. B. nach einem Zeitsprung).
@@ -83,6 +94,12 @@ func update_now() -> void:
 
 	if panorama != null and _sky_material != null:
 		panorama.update_look(_sky_material.sky_horizon_color, day_amount * lerpf(1.0, 0.75, cloudiness), _environment.fog_density)
+
+	var light: Color = NIGHT_LIGHT.lerp(Color.WHITE, day_amount) * lerpf(1.0, 0.72, cloudiness)
+	RenderingServer.global_shader_parameter_set(&"daylight", light)
+	if clouds != null and _sky_material != null:
+		var glow: Color = light.lerp(config.sky_horizon_dusk, dusk_amount * 0.6 * (1.0 - cloudiness * 0.7))
+		clouds.update_look(glow, _sky_material.sky_horizon_color, lerpf(FAIR_WEATHER_CLOUDS, 1.0, cloudiness))
 
 	var rain: float = weather.rain if weather != null else 0.0
 	_rain.emitting = rain > 0.0
@@ -143,7 +160,14 @@ func _update_lightning(delta: float) -> void:
 		_flash = 2.5
 
 
-# Regen: dünne, gestreckte Striche, die über der Kamera fallen.
+# Unter einem Dach (auch einem Zelt oder Baumhaus) regnet es nicht.
+func _is_under_roof(camera: Camera3D) -> bool:
+	var from: Vector3 = camera.global_position
+	var query := PhysicsRayQueryParameters3D.create(from, from + Vector3.UP * ROOF_SEARCH, WORLD_LAYER)
+	return not camera.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+
+
+# Regen: gemalte Tropfen, die über der Kamera fallen.
 func _create_rain() -> GPUParticles3D:
 	var particles := GPUParticles3D.new()
 	particles.name = "Rain"
@@ -153,7 +177,7 @@ func _create_rain() -> GPUParticles3D:
 	particles.visibility_aabb = AABB(Vector3(-30, -30, -30), Vector3(60, 45, 60))
 	var process := ParticleProcessMaterial.new()
 	process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
-	process.emission_box_extents = Vector3(25, 1, 25)
+	process.emission_box_extents = Vector3(14, 1, 14)
 	process.direction = Vector3(0.08, -1, 0)
 	process.spread = 2.0
 	process.initial_velocity_min = 18.0
@@ -161,11 +185,12 @@ func _create_rain() -> GPUParticles3D:
 	process.gravity = Vector3(0, -9.8, 0)
 	particles.process_material = process
 	var drop := QuadMesh.new()
-	drop.size = Vector2(0.015, 0.45)
+	drop.size = Vector2(0.035, 0.5)
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.albedo_color = Color(0.75, 0.8, 0.9, 0.35)
+	material.albedo_texture = RAIN_PICTURE
+	material.albedo_color = Color(0.9, 0.95, 1.0, 0.5)
 	material.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	drop.material = material

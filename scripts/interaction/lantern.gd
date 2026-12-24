@@ -17,7 +17,7 @@ extends StaticBody3D
 @export var safety_hint_id: String = ""
 
 @onready var _light: OmniLight3D = $Light
-@onready var _glow: MeshInstance3D = $Glow
+@onready var _glow: Node3D = $Glow
 @onready var _interactable: Interactable = $Interactable
 
 

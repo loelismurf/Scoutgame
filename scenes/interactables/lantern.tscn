@@ -1,16 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/interaction/lantern.gd" id="1_lantern"]
-[ext_resource type="Material" path="res://assets/materials/blockout_lantern_glow.tres" id="3_glow"]
+[ext_resource type="PackedScene" path="res://scenes/effects/flame.tscn" id="3_glow"]
+[ext_resource type="Script" path="res://scripts/effects/flicker_light.gd" id="5_flicker"]
 [ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="4_interactable"]
 [ext_resource type="PackedScene" path="res://assets/models/props/lantern_post.glb" id="m_model"]
-
-[sub_resource type="SphereMesh" id="FlameMesh"]
-material = ExtResource("3_glow")
-radius = 0.022
-height = 0.085
-radial_segments = 8
-rings = 5
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_post"]
 size = Vector3(0.2, 2.4, 0.2)
@@ -24,11 +18,12 @@ script = ExtResource("1_lantern")
 [node name="Model" parent="." instance=ExtResource("m_model")]
 rotation_degrees = Vector3(0, 180, 0)
 
-[node name="Glow" type="MeshInstance3D" parent="."]
-position = Vector3(0, 1.88, 0.4)
-mesh = SubResource("FlameMesh")
+[node name="Glow" parent="." instance=ExtResource("3_glow")]
+transform = Transform3D(0.12, 0, 0, 0, 0.12, 0, 0, 0, 0.12, 0, 1.835, 0.4)
 
 [node name="Light" type="OmniLight3D" parent="."]
+script = ExtResource("5_flicker")
+flicker = 0.1
 position = Vector3(0, 1.88, 0.4)
 light_color = Color(1, 0.78, 0.5, 1)
 light_energy = 2.0

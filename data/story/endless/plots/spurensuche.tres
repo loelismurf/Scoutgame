@@ -27,5 +27,6 @@ title_patterns = Array[String](["Spurensuche", "Fussabdrücke im Moos"])
 offer_patterns = Array[String](["Die nächste Spur führt {zum_ort}, {richtung}. Halte die Augen offen!"])
 completion_patterns = Array[String](["Die Spuren sind eindeutig: Hier war vor kurzem noch jemand."])
 steps = Array[ExtResource("2_step")]([SubResource("Step_0"), SubResource("Step_1"), SubResource("Step_2")])
+shows_tracks = true
 site_kinds = Array[String]([])
 reward_skills = Array[String]([])

@@ -7,9 +7,9 @@
 #
 # ACHTUNG: Überschreibt diese Dateien. Wer die Welt im Godot-Editor weiterbearbeitet, ändert danach dort
 # (oder überträgt Änderungen hierher) – nicht beides. Siehe documentation/architecture/welt-und-zonen.md.
-import math, os, sys, re
+import json, math, os, re, struct, sys
 
-from terrain_shape import GORGE, GORGE_ORIGIN, HILLS, RAMPS
+from terrain_shape import GORGE, GORGE_ORIGIN, HILLS, RAMPS, shape_height
 
 ROOT = sys.argv[1]
 WORLD_SIZE = 1024.0
@@ -369,6 +369,7 @@ world_tres()
 KIT = 'res://scenes/buildings/kits/'
 NATURE = 'res://scenes/world/nature/'
 PLACES = 'res://assets/models/places/'
+EFFECTS = 'res://scenes/effects/'
 
 
 def zone_of(x, z):
@@ -411,9 +412,42 @@ for i in range(4):
 siding.part(PLACES + 'rail_buffer.glb', (91.5, 0, TRACK_Z - SIDING_Z), math.pi, node='Prellbock')
 Placer('Zug', 2, STATION_Y, SIDING_Z, 0).part('res://assets/models/vehicles/train_regional.glb', (0, 0, 0), node='Regionalzug')
 
+# Aus diesen Kaminen raucht es: Modell → Kamin (x, y) wie im Blender-Skript des Hauses. Die Höhe misst das Skript im Modell.
+CHIMNEYS = {'lw_bakery': (-2.4, -1.6), 'lw_inn': (-2.9, -1.8), 'lw_house_aunt': (1.8, -0.7), 'lw_house_b': (1.7, -1.0),
+            'lw_care_home': (1.5, -0.8), 'alp_farmhouse': (2.6, -1.4), 'alp_dairy': (1.5, -1.0)}
+FALL_FOOT = (68.0 - GORGE_ORIGIN[0], shape_height(68.2, -336) - 11.0 - 0.1 - GORGE_ORIGIN[1], -340.2 - GORGE_ORIGIN[2])   # Fuss des Wasserfalls
+
+
+def model_top(model, x, z, reach=0.3):
+    """Höchster Punkt eines Modells im Umkreis von (x, z), gelesen aus der .glb-Datei."""
+    data = open('assets/models/places/%s.glb' % model, 'rb').read()
+    size = struct.unpack('<I', data[12:16])[0]
+    info, binary = json.loads(data[20:20 + size]), 28 + size
+    top = 0.0
+    for accessor in {p['attributes']['POSITION'] for m in info['meshes'] for p in m['primitives']}:
+        a = info['accessors'][accessor]
+        view = info['bufferViews'][a['bufferView']]
+        start, step = binary + view.get('byteOffset', 0) + a.get('byteOffset', 0), view.get('byteStride', 12)
+        for i in range(a['count']):
+            px, py, pz = struct.unpack_from('<3f', data, start + i * step)
+            if abs(px - x) < reach and abs(pz - z) < reach:
+                top = max(top, py)
+    return top
+
+
+def smoke_from(placer, model, at=(0, 0, 0), yaw=0.0, node='Haus'):
+    if model not in CHIMNEYS:
+        return
+    x, z = CHIMNEYS[model][0], -CHIMNEYS[model][1]
+    turned = (math.cos(yaw) * x + math.sin(yaw) * z, -math.sin(yaw) * x + math.cos(yaw) * z)
+    placer.part(EFFECTS + 'chimney_smoke.tscn', (at[0] + turned[0], at[1] + model_top(model, x, z), at[2] + turned[1]), node='Rauch' + node)
+
+
 for entry in model_houses:
     cx, cz = house_center(entry)
-    Placer(entry[0], cx, entry[7], cz, FACING[entry[4]]).part(PLACES + entry[1] + '.glb', (0, 0, 0), node='Haus')
+    house = Placer(entry[0], cx, entry[7], cz, FACING[entry[4]])
+    house.part(PLACES + entry[1] + '.glb', (0, 0, 0), node='Haus')
+    smoke_from(house, entry[1])
 
 # Pfadiheim: Türseite bei z = −22, das Haus wächst nach hinten (Norden)
 Placer('Pfadiheim', 0, 0.0, -26, FACING['s']).part('res://scenes/world/places/falkennest.tscn', (0, 0, 0), node='Haus')
@@ -454,6 +488,7 @@ alp = Placer('Alp', *ALP, 0)
 for node, model, ax, az, facing in (('Wohnhaus', 'alp_farmhouse', -13, -3, 200), ('Stall', 'alp_barn', 2.5, -12, 180), ('Kaeserei', 'alp_dairy', 14, -2, 125),
                                     ('Hofladen', 'alp_farm_shop', 6.5, 13, 95), ('Trog', 'alp_trough', 0.5, -1.5, 15)):
     alp.part(PLACES + model + '.glb', (ax, 0, az), math.radians(facing), node=node)
+    smoke_from(alp, model, (ax, 0, az), math.radians(facing), node)
 for i in range(22):                 # Zaun im Halbkreis, offen beim Weg
     turn = math.radians(8 + i * 7.8)
     if 80 < math.degrees(turn) < 106:
@@ -467,6 +502,7 @@ for i in range(22):                 # Zaun im Halbkreis, offen beim Weg
 gorge = Placer('Schlucht', *GORGE_ORIGIN, 0)
 gorge.part(PLACES + 'gorge_tannbach.glb', (0, 0, 0), node='Felswaende')
 gorge.part(PLACES + 'bridge_ruins.glb', (0, 0, 0), node='Brueckenruine')
+gorge.part(EFFECTS + 'waterfall_mist.tscn', FALL_FOOT, node='Gischt')
 
 # Birkensee: Steg, Bootsverleih, Volleyballfeld, Badeplatz mit Absperrseil
 Placer('Bootssteg', 150.5, -2.85, 98, 0).part(PLACES + 'lake_jetty.glb', (0, 0, 0), node='Steg')

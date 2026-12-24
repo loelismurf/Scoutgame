@@ -22,6 +22,8 @@ extends Resource
 @export var steps: Array[StoryPlotStep] = []
 ## Nur an diesen Ortsarten (StorySiteData.id); leer = überall.
 @export var site_kinds: Array[String] = []
+## Führen Fussspuren im Boden zum Ort? (Spurensuche)
+@export var shows_tracks: bool = false
 ## Fähigkeiten für Entdeckungsorte (bei Episoden zählen die des Themas).
 @export var reward_skills: Array[String] = []
 

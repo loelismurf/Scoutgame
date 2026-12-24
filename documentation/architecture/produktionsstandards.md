@@ -97,8 +97,8 @@ automatisch an.
 
 - Neue Farben nur **hinten an eine Zeile anhängen** – bestehende Felder nie verschieben, sonst ändern sich
   fertige Blender-Modelle. Unbenutzte Felder sind Magenta, damit falsch gelegte UVs sofort auffallen.
-- Sondermaterialien bleiben Ausnahmen: Feuer und Laternenlicht (`blockout_fire`, `blockout_lantern_glow`)
-  leuchten selbst. Der CSG-Rohbau der Testwelt (Pfadiheim, Rampen, Felsen) behält seine Blockout-Materialien,
+- Sondermaterialien bleiben Ausnahmen: Feuer, Rauch, Spuren und Wolken haben eigene Shader in
+  `assets/materials/effects/` ([Effekte](../grafik/effekte.md)). Der CSG-Rohbau der Testwelt (Pfadiheim, Rampen, Felsen) behält seine Blockout-Materialien,
   bis die Welt in Block C neu gebaut wird.
 - Figuren haben ein eigenes Modell mit Textur (`NpcData.model`, E-052); die Palette färbt nur noch das Halstuch der Spielfigur.
 

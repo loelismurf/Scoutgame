@@ -50,6 +50,8 @@ var _fly_from: Vector3
 var _fly_share: float = 0.0
 var _human_at: Vector3 = Vector3.INF
 var _frightened: bool = false
+var _walked: float = 0.0
+var _is_left_step: bool = false
 
 
 ## Vor dem Einfügen in den Baum aufrufen.
@@ -170,6 +172,7 @@ func _walk(delta: float, speed: float) -> void:
 	_turn_to(way, delta * (2.0 if state == State.FLEE else 1.0))
 	var next: Vector3 = global_position + way.normalized() * speed * delta
 	next.y = _surface_at(next)
+	_leave_marks(next, way.normalized(), speed * delta)
 	global_position = next
 	if data.home == AnimalData.Home.WATER:
 		_play(SWIM)
@@ -177,6 +180,25 @@ func _walk(delta: float, speed: float) -> void:
 	var is_running: bool = state == State.FLEE
 	var move: StringName = RUN if is_running else WALK
 	_play(move, speed * _player.get_animation(move).length / (data.run_stride if is_running else data.walk_stride))
+
+
+# Abdrücke im weichen Boden, bei schwimmenden Vögeln Ringe auf dem Wasser.
+func _leave_marks(place: Vector3, forward: Vector3, distance: float) -> void:
+	_walked += distance
+	if _walked < data.track_step or (data.track < 0 and data.home != AnimalData.Home.WATER):
+		return
+	_walked = 0.0
+	var effects: EffectLayer = EffectLayer.of(self)
+	if effects == null or not effects.is_near(place):
+		return
+	if data.home == AnimalData.Home.WATER:
+		effects.add_ring(place - forward * 0.1, data.track_size, 2.2, 0.35)
+		return
+	if not _world.streamer.sampler.is_soft_ground(place.x, place.z, place.y):
+		return
+	_is_left_step = not _is_left_step
+	var side: Vector3 = forward.cross(Vector3.UP) * data.track_size * (0.7 if _is_left_step else -0.7)
+	effects.add_track(place + side, forward, data.track_size, data.track as EffectLayer.Track)
 
 
 # ---------------------------------------------------------------------------------------------- Flucht
@@ -262,7 +284,7 @@ func _surface_at(place: Vector3) -> float:
 	var ground: float = _world.streamer.height_at(place.x, place.z)
 	if data.home == AnimalData.Home.SKY:
 		return ground
-	return ground + _world.streamer.sampler.path_lift_at(place.x, place.z)
+	return ground + _world.streamer.path_lift_at(place.x, place.z)
 
 
 ## Wasservögel brauchen genug Tiefe, alle anderen festen, nicht zu steilen Boden.

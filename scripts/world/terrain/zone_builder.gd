@@ -188,7 +188,7 @@ static func _paths(sampler: TerrainSampler, rect: Rect2) -> Dictionary:
 	var palette: ArtPalette = ArtPalette.main()
 	var look_cache: Dictionary = {}
 	for path: TerrainPath in sampler.data.paths:
-		var samples: PackedVector2Array = _resample(path.points)
+		var samples: PackedVector2Array = resample(path.points)
 		var layer: int = sampler.data.ground_layer_index(path.swatch)
 		if layer >= 0 and layer < MAX_GROUND_LAYERS and not path.is_water:
 			_add_ground_band(ground, sampler, rect, samples, path, layer, look_cache)
@@ -242,9 +242,7 @@ static func _add_water_band(target: Dictionary, sampler: TerrainSampler, rect: R
 # Streifen. Aufeinanderfolgende Stücke teilen ihre Punkte → keine Lücken und keine Überlappung.
 static func _add_ground_band(target: Dictionary, sampler: TerrainSampler, rect: Rect2, samples: PackedVector2Array,
 		path: TerrainPath, layer: int, look_cache: Dictionary) -> void:
-	var half: float = path.width * 0.5
-	var edge: float = sampler.data.path_edge_width
-	var offsets: Array[float] = [-half - edge, -half, half, half + edge]
+	var offsets: Array[float] = band_offsets(sampler, path)
 	var path_weights: PackedFloat32Array = PackedFloat32Array()
 	path_weights.resize(MAX_GROUND_LAYERS)
 	path_weights[layer] = 1.0
@@ -255,10 +253,7 @@ static func _add_ground_band(target: Dictionary, sampler: TerrainSampler, rect: 
 	var previous: Array = []  # Querschnitt beim vorherigen Stützpunkt
 	for i: int in samples.size():
 		# Seitenrichtung aus den Nachbarpunkten (an Knicken die Mitte beider Richtungen).
-		var ahead: Vector2 = samples[mini(i + 1, samples.size() - 1)]
-		var behind: Vector2 = samples[maxi(i - 1, 0)]
-		var direction: Vector2 = (ahead - behind).normalized()
-		var side: Vector2 = Vector2(-direction.y, direction.x)
+		var side: Vector2 = band_side(samples, i)
 		var in_zone: bool = (i > 0 and rect.has_point((samples[i - 1] + samples[i]) * 0.5))
 		# Unter dem Pflaster eines Platzes kein Band; das letzte Stück endet bündig am Rand (pushed_off_paving).
 		if in_zone and sampler.is_paved(samples[i].x, samples[i].y) and sampler.is_paved(samples[i - 1].x, samples[i - 1].y):
@@ -328,7 +323,21 @@ static func _add_quad(target: Dictionary, from: Vector2, to: Vector2, offset: Ve
 	target.uvs = uvs
 
 
-static func _resample(points: PackedVector2Array) -> PackedVector2Array:
+## Abstände der vier Punkte eines Wegquerschnitts von der Wegmitte.
+static func band_offsets(sampler: TerrainSampler, path: TerrainPath) -> Array[float]:
+	var half: float = path.width * 0.5
+	var edge: float = sampler.data.path_edge_width
+	return [-half - edge, -half, half, half + edge]
+
+
+## Quer zum Weg am Stützpunkt i (Länge 1).
+static func band_side(samples: PackedVector2Array, i: int) -> Vector2:
+	var direction: Vector2 = (samples[mini(i + 1, samples.size() - 1)] - samples[maxi(i - 1, 0)]).normalized()
+	return Vector2(-direction.y, direction.x)
+
+
+## Ein Weg in Stücken von höchstens PATH_SAMPLE_STEP Metern.
+static func resample(points: PackedVector2Array) -> PackedVector2Array:
 	var result: PackedVector2Array = PackedVector2Array()
 	for i: int in points.size() - 1:
 		var length: float = points[i].distance_to(points[i + 1])

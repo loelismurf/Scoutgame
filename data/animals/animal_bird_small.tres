@@ -22,3 +22,6 @@ shy_distance = 5.0
 fright = 1
 flight_distance = 16.0
 fly_height = 4.5
+track = 5
+track_size = 0.035
+track_step = 0.07

@@ -29,6 +29,9 @@ const COMPATIBILITY: String = "gl_compatibility"
 ## Detailstufen von Modellen: grösser = früher vereinfacht (Godot mesh_lod_threshold).
 @export_range(0.0, 8.0, 0.1) var mesh_lod_threshold: float = 0.0
 
+## Menge der Partikel (Rauch, Funken, Blätter, Regenringe): 1 = alle.
+@export_range(0.1, 1.0, 0.05) var effects_amount: float = 1.0
+
 @export_group("Schatten")
 @export var shadows_enabled: bool = false
 ## Schatten-Stufen der Sonne: 1, 2 oder 4 (mehr = scharf nah und weit).

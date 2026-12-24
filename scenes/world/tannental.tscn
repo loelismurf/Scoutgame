@@ -108,6 +108,9 @@
 [ext_resource type="Resource" path="res://data/animals/animal_duck.tres" id="an_duck"]
 [ext_resource type="Resource" path="res://data/animals/animal_bird_small.tres" id="an_bird_small"]
 [ext_resource type="Resource" path="res://data/animals/animal_eagle.tres" id="an_eagle"]
+[ext_resource type="Script" path="res://scripts/effects/cloud_layer.gd" id="cloud_layer"]
+[ext_resource type="Material" path="res://assets/materials/effects/cloud.tres" id="cloud_material"]
+[ext_resource type="Script" path="res://scripts/effects/effect_layer.gd" id="effect_layer"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_panorama"]
 render_priority = -100
@@ -169,15 +172,25 @@ directional_shadow_max_distance = 150.0
 [node name="Clock" type="Node" parent="."]
 script = ExtResource("34_clock")
 
-[node name="Sky" type="Node" parent="." node_paths=PackedStringArray("world", "clock", "panorama")]
+[node name="Sky" type="Node" parent="." node_paths=PackedStringArray("world", "clock", "panorama", "clouds")]
 script = ExtResource("35_sky")
 world = NodePath("..")
 clock = NodePath("../Clock")
 panorama = NodePath("../Panorama")
+clouds = NodePath("../Clouds")
 
 [node name="Panorama" type="MeshInstance3D" parent="."]
 material_override = SubResource("ShaderMaterial_panorama")
 script = ExtResource("panorama_script")
+
+[node name="Clouds" type="MultiMeshInstance3D" parent="."]
+material_override = ExtResource("cloud_material")
+script = ExtResource("cloud_layer")
+
+[node name="Effects" type="Node3D" parent="." node_paths=PackedStringArray("world", "clock")]
+script = ExtResource("effect_layer")
+world = NodePath("..")
+clock = NodePath("../Clock")
 
 [node name="Landscape" type="Node3D" parent="."]
 script = ExtResource("2_streamer")

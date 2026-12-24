@@ -327,6 +327,7 @@ func show_hit(spot_id: String, progress: float) -> void:
 	if spot == null or phase_of(spot_id) == Phase.FALLEN and not _visuals.has(spot_id):
 		return
 	var axis: Vector3 = Vector3.RIGHT.rotated(Vector3.UP, randf() * TAU)
+	_burst_hit(spot, phase_of(spot_id))
 	var tween: Tween = _new_tween(spot_id)
 	if phase_of(spot_id) == Phase.FALLEN:
 		var trunk: Node3D = _visuals[spot_id].get_node("Trunk")
@@ -392,8 +393,32 @@ func _add_trunk(spot: HarvestSpot, visual: Node3D, size: float, falls: bool) -> 
 	tilt_to.call(0.0)
 	var tween: Tween = _new_tween(spot.id)
 	tween.tween_method(tilt_to, 0.0, 1.0, FALL_SECONDS).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tween.tween_callback(_burst_fall.bind(spot))
 	tween.tween_method(tilt_to, 1.0, 0.97, 0.12)
 	tween.tween_method(tilt_to, 0.97, 1.0, 0.12)
+
+
+# Staub und Blätter, wo der Stamm aufschlägt.
+func _burst_fall(spot: HarvestSpot) -> void:
+	for share: float in [0.35, 0.7, 1.0]:
+		var place: Vector3 = _trunk_end(spot, share)
+		EffectLayer.burst_at(self, EffectLayer.DUST, place, 1.8)
+		EffectLayer.burst_at(self, spot.data.hit_effect, place + Vector3.UP * 0.6, 1.4)
+
+
+# Aus der Krone lösen sich Blätter, am Fuss oder am liegenden Stamm staubt es; Steine sprühen Funken.
+func _burst_hit(spot: HarvestSpot, phase: Phase) -> void:
+	if spot.data.hit_effect.is_empty():
+		return
+	var foot: Vector3 = spot.transform.origin
+	if phase == Phase.STANDING and spot.data.height > 0.0:
+		EffectLayer.burst_at(self, spot.data.hit_effect, foot + Vector3.UP * minf(spot.data.height * 0.4, 4.0), 1.5)
+		EffectLayer.burst_at(self, EffectLayer.DUST, foot + Vector3.UP * 0.8, 0.35)
+	elif phase == Phase.FALLEN:
+		EffectLayer.burst_at(self, EffectLayer.DUST, _trunk_end(spot, 0.3), 0.5)
+	else:
+		EffectLayer.burst_at(self, spot.data.hit_effect, foot + Vector3.UP * 0.4)
+		EffectLayer.burst_at(self, EffectLayer.DUST, foot + Vector3.UP * 0.3, 0.4)
 
 
 func _clear_visual(spot_id: String) -> void:

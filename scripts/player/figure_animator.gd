@@ -60,6 +60,11 @@ func _ready() -> void:
 	_player.play(IDLE)
 	HandItem.give(model, _usual_item())
 	_last_position = _figure.global_position
+	var steps := StepEffects.new()
+	steps.name = "StepEffects"
+	steps.figure = _figure
+	steps.step_length = walk_stride * 0.5
+	add_child(steps)
 
 
 func _physics_process(delta: float) -> void:

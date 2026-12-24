@@ -55,6 +55,12 @@ enum Fright {
 @export var body_radius: float = 0.0
 @export var body_height: float = 0.0
 
+@export_group("Spuren")
+## Abdruck im weichen Boden (−1 = keiner), Grösse eines Abdrucks und Abstand zwischen zwei Abdrücken (Meter).
+@export_enum("keine:-1", "Hund:2", "Fuchs:3", "Huf:4", "Vogel:5") var track: int = -1
+@export var track_size: float = 0.08
+@export var track_step: float = 0.3
+
 @export_group("Luft")
 ## Flughöhe über dem Boden (Meter): kreisende Vögel und Bogen beim Auffliegen.
 @export var fly_height: float = 6.0

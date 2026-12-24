@@ -19,6 +19,9 @@ const NPC_SCENE: PackedScene = preload("res://scenes/npc/npc.tscn")
 const BEACON_SCENE: PackedScene = preload("res://scenes/story/sites/site_beacon.tscn")
 ## Zur Sicherheit alle paar Sekunden abgleichen (z. B. wenn ein Mitspieler gegangen ist).
 const REFRESH_SECONDS: float = 5.0
+## Spurensuche: so viele Fussspuren führen zum Ort, und wie weit sie auseinander liegen (Meter).
+const TRACK_STEPS: int = 34
+const TRACK_STEP_LENGTH: float = 0.7
 
 var _refresh_queued: bool = false
 
@@ -129,7 +132,29 @@ func _build_site(quest_id: String) -> Node3D:
 
 	add_child(root)
 	_settle_on_ground(root)
+	if (plan["plot"] as StoryPlotData).shows_tracks:
+		_lay_tracks(root, task.global_position if task != null else root.global_position)
 	return root
+
+
+# Fussspuren führen im Bogen von aussen zur Arbeitsstelle (reine Anzeige, verschwinden mit dem Ort).
+func _lay_tracks(root: Node3D, target: Vector3) -> void:
+	var world: GameWorld = get_tree().get_first_node_in_group(GameWorld.GROUP) as GameWorld
+	if world == null:
+		return
+	var marks := GroundMarks.new()
+	marks.name = "Tracks"
+	root.add_child(marks)
+	marks.setup(EffectLayer.TRACK_MATERIAL, TRACK_STEPS)
+	var away: Vector3 = root.global_basis.x
+	for i: int in TRACK_STEPS:
+		var direction: Vector3 = away.rotated(Vector3.UP, 0.05 * i)
+		var place: Vector3 = target + direction * (1.2 + TRACK_STEP_LENGTH * i)
+		var forward: Vector3 = (target + away.rotated(Vector3.UP, 0.05 * (i - 1)) * (1.2 + TRACK_STEP_LENGTH * (i - 1)) - place).normalized()
+		var is_left: bool = i % 2 == 0
+		place += forward.cross(Vector3.UP) * StepEffects.FOOT_SIDE * (-1.0 if is_left else 1.0)
+		var ground: Vector3 = world.ground_position(place, world.streamer.path_lift_at(place.x, place.z))
+		marks.add(ground, forward, Vector3.UP, StepEffects.BOOT_SIZE, 0 if is_left else 1, 0.0, 0.85)
 
 
 # Setzt die Teile des Ortes einzeln auf den Boden (der Ort liegt an einem leichten Hang).

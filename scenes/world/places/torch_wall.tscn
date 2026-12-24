@@ -1,25 +1,20 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://assets/models/props/torch_wall.glb" id="1_model"]
-[ext_resource type="Material" path="res://assets/materials/blockout_lantern_glow.tres" id="2_glow"]
-
-[sub_resource type="SphereMesh" id="FlameMesh"]
-material = ExtResource("2_glow")
-radius = 0.045
-height = 0.2
-radial_segments = 8
-rings = 5
+[ext_resource type="PackedScene" path="res://scenes/effects/flame.tscn" id="2_glow"]
+[ext_resource type="Script" path="res://scripts/effects/flicker_light.gd" id="5_flicker"]
 
 [node name="TorchWall" type="Node3D"]
 editor_description = "Brennende Wandfackel (Auftrag 8). Die Wand ist hinter dem Nullpunkt (+Z), die Fackel schaut nach −Z."
 
 [node name="Model" parent="." instance=ExtResource("1_model")]
 
-[node name="Flame" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.66, -0.17)
-mesh = SubResource("FlameMesh")
+[node name="Flame" parent="." instance=ExtResource("2_glow")]
+transform = Transform3D(0.3, 0, 0, 0, 0.3, 0, 0, 0, 0.3, 0, 0.56, -0.17)
 
 [node name="Light" type="OmniLight3D" parent="."]
+script = ExtResource("5_flicker")
+flicker = 0.1
 position = Vector3(0, 0.75, -0.3)
 light_color = Color(1, 0.7, 0.4, 1)
 light_energy = 1.2

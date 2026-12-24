@@ -65,7 +65,7 @@ func test_all_herds_find_good_ground() -> void:
 			var ground: float = _world.streamer.height_at(at.x, at.z)
 			match herd.data.home:
 				AnimalData.Home.LAND:
-					assert_almost_eq(at.y, ground + sampler.path_lift_at(at.x, at.z), 0.05, "%s steht auf Boden, Weg oder Pflaster" % animal.name)
+					assert_almost_eq(at.y, ground + _world.streamer.path_lift_at(at.x, at.z), 0.05, "%s steht auf Boden, Weg oder Pflaster" % animal.name)
 					assert_false(sampler.is_under_lake(at.x, at.z, ground), "%s steht im Trockenen" % animal.name)
 					assert_lt(sampler.slope_degrees_at(at.x, at.z), herd.data.max_slope + 0.1, "%s: Hang" % animal.name)
 				AnimalData.Home.WATER:

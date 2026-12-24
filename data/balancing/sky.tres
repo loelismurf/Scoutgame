@@ -22,4 +22,4 @@ sky_top_night = Color(0.03, 0.05, 0.12, 1)
 sky_horizon_night = Color(0.1, 0.13, 0.22, 1)
 sky_cloud_grey = Color(0.58, 0.6, 0.63, 1)
 twilight_hours = 1.5
-rain_drops = 2500
+rain_drops = 3200

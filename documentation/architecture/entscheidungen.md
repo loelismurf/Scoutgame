@@ -836,3 +836,16 @@ Vorlage für neue Einträge:
 - Alternativen: Alle Tiere auf dem Server (viel Netzverkehr für reine Stimmung); feste Tiere ohne Bewegung (leblos).
 - Folgen: Zwei Spielende sehen dieselbe Herde, aber nicht dasselbe Tier am selben Fleck. Unterwegs auf der Alp gibt es
   weniger Bäume zum Fällen als vorher.
+
+## E-054: Effekte sind Darstellung und laufen über eine zentrale Stelle
+- Datum: 2026-12-24
+- Status: angenommen
+- Kontext: Feuer war ein leuchtender Klotz, Regen ein Strich, und bei der Arbeit staubte nichts.
+- Entscheidung:
+  - Alle Effekte entstehen **auf jedem Rechner für sich**. Der Server kennt sie nicht, nichts wird gespeichert.
+  - `EffectLayer` ist die einzige Stelle für kurze Effekte und Spuren. Andere Skripte rufen nur `burst_at` auf.
+  - Spuren sind **ein** MultiMesh mit festem Vorrat statt eines Decals pro Abdruck.
+  - Die Menge hängt am Grafikprofil (`effects_amount`); weit entfernte Effekte machen Pause.
+- Alternativen: Decals (auf schwachen Computern teuer, im Kompatibilitätsmodus nicht vorhanden); fertiges Effekt-Plugin (Regel: keine Plugins).
+- Folgen: Mitspieler sehen die eigenen Fussspuren, weil ihre Figuren auf jedem Rechner selbst Schritte machen, aber nicht
+  zwingend genau dieselben.

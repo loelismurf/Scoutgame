@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/effects/mist.tres" id="mist"]
+[ext_resource type="Script" path="res://scripts/effects/effect_particles.gd" id="script"]
+
+[sub_resource type="Gradient" id="Ramp_WaterfallMist"]
+offsets = PackedFloat32Array(0, 0.25, 1)
+colors = PackedColorArray(0.95, 0.99, 1, 0, 0.95, 0.99, 1, 0.3, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="RampTexture_WaterfallMist"]
+gradient = SubResource("Ramp_WaterfallMist")
+
+[sub_resource type="Curve" id="Curve_WaterfallMist"]
+_data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(1, 1.7), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_WaterfallMist"]
+curve = SubResource("Curve_WaterfallMist")
+
+[sub_resource type="ParticleProcessMaterial" id="Process_WaterfallMist"]
+emission_shape = 3
+emission_box_extents = Vector3(2.0, 0.2, 0.8)
+angle_min = -180
+angle_max = 180
+direction = Vector3(0, 1, 0.25)
+spread = 35
+initial_velocity_min = 0.5
+initial_velocity_max = 1.3
+angular_velocity_min = -16
+angular_velocity_max = 16
+gravity = Vector3(0, -0.12, 0)
+scale_min = 0.7
+scale_max = 1.3
+scale_curve = SubResource("CurveTexture_WaterfallMist")
+color_ramp = SubResource("RampTexture_WaterfallMist")
+
+[sub_resource type="QuadMesh" id="Quad_WaterfallMist"]
+material = ExtResource("mist")
+size = Vector2(2.2, 2.2)
+
+[node name="WaterfallMist" type="GPUParticles3D"]
+editor_description = "Gischt am Fuss des Wasserfalls."
+cast_shadow = 0
+amount = 34
+lifetime = 3.4
+preprocess = 3.4
+randomness = 0.3
+script = ExtResource("script")
+visibility_aabb = AABB(-7, -1, -7, 14, 8, 14)
+process_material = SubResource("Process_WaterfallMist")
+draw_pass_1 = SubResource("Quad_WaterfallMist")

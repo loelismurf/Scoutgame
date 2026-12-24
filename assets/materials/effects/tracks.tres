@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/effects/ground_mark.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/effects/tracks.png" id="2_picture"]
+
+[resource]
+render_priority = 1
+shader = ExtResource("1_shader")
+shader_parameter/picture = ExtResource("2_picture")
+shader_parameter/frames = Vector2i(3, 2)
+shader_parameter/fade_from = 0.5

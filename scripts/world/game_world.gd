@@ -69,7 +69,7 @@ func ground_position(position: Vector3, lift: float = 0.0) -> Vector3:
 
 ## So viel höher als «position» liegt die gezeichnete Wegfläche. 0 abseits der Wege und über dem Boden (Brücke, Haus).
 func path_lift_at(position: Vector3) -> float:
-	var lift: float = streamer.sampler.path_lift_at(position.x, position.z)
+	var lift: float = streamer.path_lift_at(position.x, position.z)
 	if lift > 0.0 and absf(position.y - streamer.height_at(position.x, position.z)) > PATH_LIFT_REACH:
 		return 0.0
 	return lift
