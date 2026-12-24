@@ -315,6 +315,7 @@ Wasserfall, Brückenruine), alle in `places/`. Bilder: Bildertour mit `--nur=ort
 
 - **Schlucht verändern:** Verlauf, Breite und Tiefe stehen in `tools/world/terrain_shape.py` (`GORGE`). Danach **beides**
   laufen lassen: `python tools/world/make_world.py .` (gräbt den Boden) und `build_models.py make_gorge --import` (Felsen).
+- **Wasserfall:** Die Netz-Koordinate v zählt die Sekunden ab der Kante; damit fliesst der Shader (`waterfall.gdshader`).
 - **Gleise:** `rail_straight` ist 16 m lang (Mitte im Ursprung). `rail_switch` und `rail_curve` haben denselben Ursprung und
   führen zusammen auf ein 4.5 m entferntes Nebengleis. Das Schotterbett ist ein Weg mit der Farbe `kies`.
 - **Modell geht in die Wiese über:** Material `terrain_ground` benutzen; die Vertex-Farbe mischt Gras (rot), Waldboden
@@ -336,6 +337,7 @@ Bildertour mit `--nur=requisiten`.
 | `make_lights.py` | Sturmlaterne, Laternenpfosten, Wandfackel |
 | `make_sports_props.py`, `make_boats.py` | Zielscheibe, Tor, Kletterwand; Kanu, Ruderboot, Paddel |
 | `make_workshops.py`, `make_cosy_props.py` | Sägerei, Holzofen, Teigtisch; Schatztruhe, Abfall, Sessel |
+| `make_farm_props.py`, `make_lake_finds.py` | Misthaufen, Futtertrog; versunkene Glocke (ohne Konzeptbild) |
 | `make_trail_props.py` | Leiter, Äste, Wegzeichen, Rastholz, Futterkrippe, Gipfelbuch, Grenzstein, Storchennest, Wimpelstange (ohne Konzeptbild, ersetzen die letzten Klötzchen) |
 
 - **Etwas in die Welt stellen:** in `tools/world/make_world.py` eine Zeile in `decoration` ergänzen (Name, Modell, x, z,
@@ -420,6 +422,7 @@ ihr Dateiname. Welche Figur welches Blatt nutzt, steht in `PEOPLE` (z. B. Eule �
 Gisler ← `npc_innkeeper`, Rüegg ← `npc_gubler`, Gubler ← `npc_rueegg`). Nicht verwendet: `npc_eule`, `npc_wolf_kids`, `npc_beaver_kids`.
 
 **Im Spiel:** `NpcData` (`data/npcs/`) hat `model` und `held_item` (Gegenstand in der Hand).
+Schwimmen und Tauchen stehen in `tools/blender/lib/figure_water.py`. Nester, Melk- und Schurplatz baut `gathering/make_gather_farm.py`.
 Die Schrittlängen stehen im Modell selbst (`tools/blender/lib/figure_gaits.py`, E-058).
 `scripts/player/hand_item.gd` hängt den Gegenstand an die Hand, `arm_hold.gd` hebt dafür den Unterarm, wenn der Gegenstand
 aufrecht gehört (`ItemData.held_upright`).
@@ -467,7 +470,8 @@ Bedienung und eigene Kleider: [Aussehen der Spielfigur](../gameplay/aussehen.md)
 
 ![Tiere](tiere_ergebnis/tiere.jpg)
 
-Alle 13 Tiere entstehen mit einem Werkzeug aus ihrem Konzeptblatt (Seite, vorne, hinten):
+Alle 16 Tiere entstehen mit einem Werkzeug aus ihrem Konzeptblatt (Seite, vorne, hinten). Für Schwein, Pferd und Katze gibt es kein
+Copilot-Bild: `lib/farm_shapes.py` enthält ihre Masse, und `tools/textures/paint_farm_animals.py` malt daraus das Blatt (in Blender ausführen).
 
 | Datei | Aufgabe |
 |---|---|

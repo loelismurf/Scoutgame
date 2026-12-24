@@ -122,7 +122,7 @@ Geschichten, gibt Hinweise und vergibt in einer kleinen Zeremonie den **Pfadinam
 |---|---|---|---|
 | 1 | **Das Lagerbuch** | Ankommen, Eule kennenlernen, das Heim finden und betreten, Pfadiname | Heim ist wieder offen (erster Raum benutzbar) |
 | 2 | **Ein Dach über dem Kopf** | Heim notdürftig reparieren, erste Bauten, Dorf um Hilfe bitten | Heim hat Dach, Feuerstelle, Werkbank |
-| 3 | **Die Karte spricht** | Markierungen im Lagerbuch entschlüsseln: Kompass, Koordinaten, Landmarken | Drei «Wegzeichen» im Fuchsenwald gefunden |
+| 3 | **Die Karte spricht** | Markierungen im Lagerbuch entschlüsseln: Kompass, Koordinaten, Landmarken | Drei «Wegzeichen» im Fuchsenwald gefunden, sie führen über die Alp zur Brückenruine |
 | 4 | **Wölfe am Samstag** | NPC-Kinder aus dem Dorf wollen Pfadi machen – erste Leitungsaufgabe | NPC-Wolfsrudel trifft sich jeden Samstag |
 | 5 | **Über die Schlucht** | Brücke neu bauen (Gemeinschaftsprojekt, solo mit NPC-Hilfe möglich) | Brücke steht, Ostufer erreichbar |
 | 6 | **Der vergessene Pfad** | Alten Weg ins Nebeltal freilegen, Rätsel in der Ruine | Nebeltal geöffnet |

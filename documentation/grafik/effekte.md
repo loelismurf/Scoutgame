@@ -10,6 +10,8 @@ Feuer, Rauch, Wolken, Gischt, Regen, Spuren und kurze Effekte beim Arbeiten (Gra
 |---|---|---|
 | Feuer mit Funken und Rauch | Feuerstellen, Kamin im Pfadiheim, Fackeln, Laternen (nur Flamme) | `scenes/effects/fire.tscn`, `flame.tscn`, `FlickerLight` |
 | Kaminrauch | Häuser im Dorf, Alp, Pfadiheim | `chimney_smoke.tscn`, verteilt durch `make_world.py` (`CHIMNEYS`) |
+| Fliessendes Wasser | Bäche und Wasserfall: Muster und Schaum wandern so schnell wie das Wasser, im Gefälle schneller | `water.gdshader`, `waterfall.gdshader` ([Licht](licht.md)) |
+| Unter Wasser | Farbe, Lichtstrahlen, Lichtnetz auf dem Grund, Luftblasen, Fische | `underwater.gdshader`, `StepEffects`, `LakeLife` ([Tauchen](../gameplay/schwimmen-und-tauchen.md)) |
 | Gischt | Wasserfall in der Tannbachschlucht | `waterfall_mist.tscn` |
 | Ziehende Wolken | Himmel, mehr bei schlechtem Wetter | `CloudLayer` (Knoten `Clouds`) |
 | Regentropfen und Ringe | bei Regen; unter einem Dach regnet es nicht | `SkyController`, `EffectLayer` |

@@ -80,12 +80,17 @@ normales, dauerhaftes Gebäude. Sie **bleibt nach dem Lager stehen**.
 | Bauzone (Quader, `size`, `plot_id`) | `scripts/building/build_zone.gd` |
 | Regeln für Vorschau und Server | `scripts/building/build_rules.gd` |
 | Vorschau | `scripts/building/build_placer.gd` |
-| Baumenü | `scripts/ui/build_menu_panel.gd` |
+| Baumenü (Kacheln mit Bild) | `scripts/ui/build_menu_panel.gd` |
+| Bilder der Bauten | `assets/icons/buildings/<id>.png`, Feld `icon` im Bauplan |
 | Bauen und Abbauen (Server) | `scripts/multiplayer/server.gd` → `request_build`, `request_dismantle` |
 | Rechte | `scripts/save/permissions.gd` |
 | Baustellen mit Etappen | `scripts/building/project_service.gd`, `build_project.gd` |
 | Abteilungsplatz | `scripts/guilds/guild_plot.gd`, `scenes/guilds/guild_plot.tscn` |
 | Zonen in der Welt | `scenes/world/tannental.tscn` |
+
+**Baumenü:** Jede Baute ist eine Kachel mit Bild. Fährt man mit der Maus darüber oder wählt sie mit dem Gamepad, zeigt das Infofeld
+Name, Beschreibung und Material mit dem eigenen Vorrat. Auf dem Touchscreen öffnet der kleine Knopf «i» dasselbe Feld, ohne zu bauen (E-060).
+Neues Bild: `godot --path . -s tools/icons/render_building_icons.gd` fotografiert die Modelle.
 
 Gespeichert wird pro Gebäude in `world.json`: `object_id`, `building_id`, `owner`, `access`, `position`,
 `rotation_y`, `project`. Ein Gebäude merkt sich also den Besitzer, aber **nicht, zu welchem Zweck es gebaut

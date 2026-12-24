@@ -51,7 +51,10 @@ gibt es mit mehr `zones` (grösseres Land) oder kleinerem `cell_size` (dichter).
 Ansicht «Ganzes Land»; Dörfer sind dort Punkte, besuchte tragen ihren Namen. Diese Dörfer zählen als `villages` und nicht
 für die Abzeichen der festen Entdeckungsorte.
 
-**Noch nicht drin:** Die Häuser sind Kulisse (nicht betretbar, kein Handel, keine Quests), und Spieler können dort noch
+**Hinfinden:** Taste N zeigt das nächste Dorf auf Minikarte, Kompass und Karte ([Orientierung](../gameplay/orientierung.md)). Die Aufgabe
+«Über den Talrand» der Eule führt nach Kapitel 3 zum ersten Dorf.
+
+**Noch nicht drin:** Die Häuser sind Kulisse (nicht betretbar, kein Handel, keine Auftraggebenden), und Spieler können dort noch
 nicht bauen ([Bauen 2.2](../gameplay/bauen.md)).
 
 | Teil | Datei |
@@ -178,6 +181,7 @@ Erfahrung. Jeder Ort zählt pro Spieler nur einmal.
 | Fuchsbau | −260/40 | Fuchsbau (Zone 0/2) | 20 | 0/2 |
 | Gipfel des Fuchsenhubels | −150/−250 | Steinmann | 30 | 1/1 |
 | Steg am Birkensee | 146/98 | Bootssteg ins Wasser | 20 | 2/2 |
+| Glocke im Birkensee | auf dem Grund | versunkene Glocke ([Tauchen](../gameplay/schwimmen-und-tauchen.md)) | 30 | 2/2 |
 | Gumpe am Tannbach | 62/−222 | Steinkranz am Bach | 25 | 2/1 |
 | Rastplatz am Wanderweg | −131/−291 | Bank aus Rundholz | 20 | 1/0 |
 | Gipfel des Grauhorns | −260/−440 | Steinmann mit Gipfelbuch | 50 | 0/0 |

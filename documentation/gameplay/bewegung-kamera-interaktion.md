@@ -27,6 +27,7 @@ Ziel: «Man bewegt sich flüssig durch ein kleines Gelände.»
 | Gehen | W A S D oder Pfeiltasten | linker Stick | `move_forward`, `move_back`, `move_left`, `move_right` |
 | Rennen | Shift halten | linken Stick drücken | `sprint` |
 | Springen | Leertaste | A / Kreuz | `jump` |
+| Abtauchen im Wasser | C oder Strg | B / Kreis | `dive` ([Schwimmen und Tauchen](schwimmen-und-tauchen.md)) |
 | Benutzen | E | X / Quadrat | `interact` |
 | Kamera drehen | Maus | rechter Stick | `look_left`, `look_right`, `look_up`, `look_down` |
 | Zoom | Mausrad | Steuerkreuz hoch/runter | `camera_zoom_in`, `camera_zoom_out` |
