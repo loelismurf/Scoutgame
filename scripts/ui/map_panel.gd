@@ -23,6 +23,7 @@ var _pictures: Dictionary[MapData, Texture2D] = {}
 var _shows_all: bool = false
 var _valley_button: Button
 var _land_button: Button
+var _guide_button: Button
 
 
 func _ready() -> void:
@@ -34,6 +35,11 @@ func _ready() -> void:
 	add_content(row)
 	_valley_button = _view_button(row, "Tannental", false)
 	_land_button = _view_button(row, "Ganzes Land", true)
+	_guide_button = Button.new()
+	_guide_button.text = "Nächstes Dorf zeigen"
+	_guide_button.toggle_mode = true
+	_guide_button.pressed.connect(func() -> void: VillageGuide.of(self).toggle())
+	row.add_child(_guide_button)
 	var frame := Control.new()
 	frame.custom_minimum_size = Vector2(MAP_SIZE, MAP_SIZE)
 	add_content(frame)
@@ -84,6 +90,8 @@ func refresh() -> void:
 			_start_drawing()
 	else:
 		_status.text = tr("Raster %d m · Höhenlinien alle %d m · M schliesst die Karte") % [_map().grid_spacing, _map().contour_interval]
+	var guide: VillageGuide = VillageGuide.of(self)
+	_guide_button.set_pressed_no_signal(guide != null and guide.is_active)
 	_overlay.queue_redraw()
 
 
@@ -151,8 +159,30 @@ func _draw_overlay() -> void:
 		_draw_story_sites(map, font)
 	if map.show_quest_targets:
 		_draw_quest_targets(map, font)
+	_draw_guide(map)
 	_draw_player(map)
 	_draw_scale_and_north(map, scale, font)
+
+
+# Das nächste Dorf (Taste N oder Knopf): Ring darum und eine Linie dorthin.
+func _draw_guide(map: MapData) -> void:
+	var guide: VillageGuide = VillageGuide.of(self)
+	var player: Node3D = get_tree().get_first_node_in_group(Player.LOCAL_GROUP) as Node3D
+	if guide == null or guide.village == null or player == null:
+		return
+	var whole := Rect2(0, 0, MAP_SIZE, MAP_SIZE)
+	var from: Vector2 = MapImage.to_map(map, player.global_position) * MAP_SIZE
+	var to: Vector2 = MapImage.to_map(map, Vector3(guide.village.center.x, 0, guide.village.center.y)) * MAP_SIZE
+	if not whole.has_point(from):
+		return
+	if whole.has_point(to):
+		_overlay.draw_arc(to, 11.0, 0.0, TAU, 28, VillageGuide.COLOR, 3.0, true)
+	else:  # ausserhalb dieser Karte: Linie bis an den Rand
+		for step: int in range(100, 0, -1):
+			if whole.has_point(from.lerp(to, step / 100.0)):
+				to = from.lerp(to, step / 100.0)
+				break
+	_overlay.draw_dashed_line(from, to, VillageGuide.COLOR.darkened(0.25), 2.5, 9.0)
 
 
 # Besuchte Dörfer mit Namen, die anderen als blasser Punkt.

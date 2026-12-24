@@ -105,6 +105,15 @@ func count_markers() -> Vector2i:
 	return result
 
 
+## Orte der Markierungen in der Welt (für die Minikarte): Ziele laufender Aufgaben oder neue Angebote.
+func positions(targets: bool) -> Array[Vector3]:
+	var result: Array[Vector3] = []
+	for marker: Dictionary in _markers:
+		if marker["is_target"] == targets and is_instance_valid(marker["target"]):
+			result.append((marker["target"] as Node3D).global_position)
+	return result
+
+
 ## Welche Nodes in der Welt gehören zu diesem Quest-Ziel?
 func find_targets(objective: QuestObjective) -> Array[Node3D]:
 	var result: Array[Node3D] = []

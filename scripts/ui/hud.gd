@@ -44,6 +44,7 @@ var _project_panel: ProjectPanel
 var _group_panel: GroupPanel
 var _look_panel: LookPanel
 var _chat_box: ChatBox
+var _village_guide: VillageGuide
 
 
 func _ready() -> void:
@@ -65,6 +66,7 @@ func _ready() -> void:
 		open_panel(_shop_panel))
 	_add_status_display()
 	_add_minigame_panels()
+	_add_minimap()
 	_chat_box = ChatBox.new()
 	_chat_box.name = "ChatBox"
 	_fps_label.get_parent().add_child(_chat_box)
@@ -96,6 +98,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_toggle_panel(_profile_panel)
 	elif event.is_action_pressed("toggle_map"):
 		_toggle_panel(_map_panel)
+	elif event.is_action_pressed("next_village"):
+		_village_guide.toggle()
 	elif event.is_action_pressed("toggle_guild"):
 		_toggle_panel(_guild_panel)
 	elif event.is_action_pressed("toggle_group"):
@@ -176,6 +180,17 @@ func _add_minigame_panels() -> void:
 	compass.offset_top = 12.0
 	compass.offset_bottom = 66.0
 	_fps_label.get_parent().add_child(compass)
+
+
+# Minikarte unten rechts und der Wegweiser zum nächsten Dorf (Taste N).
+func _add_minimap() -> void:
+	_village_guide = VillageGuide.new()
+	_village_guide.name = "VillageGuide"
+	add_child(_village_guide)
+	var minimap := Minimap.new()
+	minimap.name = "Minimap"
+	_fps_label.get_parent().add_child(minimap)
+	minimap.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_KEEP_SIZE, 14)
 
 
 ## Ist gerade eine Meldung sichtbar? (wird auch vom automatischen Test benutzt)

@@ -71,7 +71,10 @@ func _draw() -> void:
 		degree += 15
 	draw_colored_polygon(PackedVector2Array([Vector2(size.x * 0.5 - 7, 34), Vector2(size.x * 0.5 + 7, 34),
 		Vector2(size.x * 0.5, 26)]), Color(1, 0.85, 0.3))
-	_draw_bearing(pixels_per_degree)
+	_draw_bearing(target_bearing(), pixels_per_degree, BEARING_COLOR)
+	var guide: VillageGuide = VillageGuide.of(self)  # nächstes Dorf (Taste N)
+	if guide != null and guide.village != null:
+		_draw_bearing(roundi(guide.bearing()), pixels_per_degree, VillageGuide.COLOR.lerp(Color.WHITE, 0.4))
 	var label: String = "%03d°" % (roundi(heading) % 360)
 	var label_width: float = font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
 	draw_string_outline(font, Vector2(size.x * 0.5 - label_width * 0.5, 52), label, HORIZONTAL_ALIGNMENT_LEFT,
@@ -81,18 +84,17 @@ func _draw() -> void:
 
 
 # Marke der eingestellten Peilung (Raute) oder ein Pfeil am Rand, in welche Richtung man sich drehen muss.
-func _draw_bearing(pixels_per_degree: float) -> void:
-	var bearing: int = target_bearing()
+func _draw_bearing(bearing: int, pixels_per_degree: float, color: Color) -> void:
 	if bearing < 0:
 		return
 	var difference: float = wrapf(bearing - heading, -180.0, 180.0)
 	if absf(difference) <= VISIBLE_DEGREES * 0.5:
 		var x: float = size.x * 0.5 + difference * pixels_per_degree
-		draw_line(Vector2(x, 2), Vector2(x, 32), BEARING_COLOR, 2.0)
+		draw_line(Vector2(x, 2), Vector2(x, 32), color, 2.0)
 		draw_colored_polygon(PackedVector2Array([Vector2(x, 0), Vector2(x + 8, 10), Vector2(x, 20), Vector2(x - 8, 10)]),
-			BEARING_COLOR)
+			color)
 	else:
 		var x: float = size.x - 10.0 if difference > 0.0 else 10.0
 		var tip: float = 8.0 if difference > 0.0 else -8.0
 		draw_colored_polygon(PackedVector2Array([Vector2(x - tip, 7), Vector2(x + tip, 17), Vector2(x - tip, 27)]),
-			BEARING_COLOR)
+			color)
