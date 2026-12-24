@@ -15,6 +15,10 @@ extends RefCounted
 const CHUNK_SIZE: float = 64.0
 ## Abstand der Stützpunkte entlang eines Weges.
 const PATH_SAMPLE_STEP: float = 1.5
+## So weit reicht die Wasserfläche eines Bachs auf jeder Seite ins Ufer.
+const WATER_OVERLAP: float = 0.8
+## So voll ist das Bachbett (Anteil der Tiefe).
+const WATER_FILL: float = 0.55
 ## Höhe der Kollisions-Zylinder für Baumstämme.
 const TRUNK_HEIGHT: float = 4.0
 ## So viele Bodenschichten kann der Shader mischen (2 × 4 Kanäle).
@@ -189,6 +193,9 @@ static func _paths(sampler: TerrainSampler, rect: Rect2) -> Dictionary:
 		if layer >= 0 and layer < MAX_GROUND_LAYERS and not path.is_water:
 			_add_ground_band(ground, sampler, rect, samples, path, layer, look_cache)
 			continue
+		if path.is_water:
+			_add_water_band(water, sampler, rect, samples, path)
+			continue
 		var uv: Vector2 = ArtPalette.field_uv(palette.index_of(path.swatch))
 		for i: int in samples.size() - 1:
 			var from: Vector2 = samples[i]
@@ -200,15 +207,35 @@ static func _paths(sampler: TerrainSampler, rect: Rect2) -> Dictionary:
 			# Etwas länger als nötig, damit an Kurven keine Lücken entstehen.
 			from -= direction * 0.3
 			to += direction * 0.3
-			if path.is_water:
-				var half: float = path.width * 0.5 + 0.8
-				var level: float = sampler.height_at((from.x + to.x) * 0.5, (from.y + to.y) * 0.5) + path.depth * 0.55
-				_add_quad(water, from, to, side * half, func(_p: Vector2) -> float: return level, Vector2.ZERO, false)
-			else:
-				var lift: float = path.lift
-				_add_quad(palette_paths, from, to, side * path.width * 0.5,
-					func(p: Vector2) -> float: return surface_height(sampler, p.x, p.y) + lift, uv, true)
+			var lift: float = path.lift
+			_add_quad(palette_paths, from, to, side * path.width * 0.5,
+				func(p: Vector2) -> float: return surface_height(sampler, p.x, p.y) + lift, uv)
 	return {"ground": ground, "palette": palette_paths, "water": water}
+
+
+# Ein Bach als zusammenhängendes Band: quer zum Bach waagrecht, entlang des Bachs folgt es dem Bett.
+static func _add_water_band(target: Dictionary, sampler: TerrainSampler, rect: Rect2, samples: PackedVector2Array,
+		path: TerrainPath) -> void:
+	var half: float = path.width * 0.5 + WATER_OVERLAP
+	var vertices: PackedVector3Array = target.vertices
+	var normals: PackedVector3Array = target.normals
+	var previous: Array[Dictionary] = []
+	for i: int in samples.size():
+		var direction: Vector2 = (samples[mini(i + 1, samples.size() - 1)] - samples[maxi(i - 1, 0)]).normalized()
+		var side: Vector2 = Vector2(-direction.y, direction.x) * half
+		var level: float = sampler.height_at(samples[i].x, samples[i].y) + path.depth * WATER_FILL
+		var section: Array[Dictionary] = []
+		for point: Vector2 in [samples[i] - side, samples[i] + side]:
+			section.append({"position": Vector3(point.x, level, point.y)})
+		# Unter dem Seespiegel kein Band mehr: Dort ist schon die Wasserfläche des Sees.
+		var in_lake: bool = sampler.is_under_lake(samples[i].x, samples[i].y, level)
+		if i > 0 and not in_lake and rect.has_point((samples[i - 1] + samples[i]) * 0.5):
+			for corner: Dictionary in _upward_triangles(previous[0], previous[1], section[0], section[1]):
+				vertices.append(corner.position)
+				normals.append(Vector3.UP)
+		previous = section
+	target.vertices = vertices
+	target.normals = normals
 
 
 # Ein Weg aus Bodenschicht «layer»: Quer zum Weg vier Punkte (Rand, Wegkante, Wegkante, Rand), also drei
@@ -278,7 +305,7 @@ static func _upward_triangles(a: Dictionary, b: Dictionary, c: Dictionary, d: Di
 
 
 static func _add_quad(target: Dictionary, from: Vector2, to: Vector2, offset: Vector2, height: Callable,
-		uv: Vector2, with_uv: bool) -> void:
+		uv: Vector2) -> void:
 	var corners: Array[Vector2] = [from - offset, from + offset, to - offset, to + offset]
 	var points: Array[Vector3] = []
 	for corner: Vector2 in corners:
@@ -286,7 +313,7 @@ static func _add_quad(target: Dictionary, from: Vector2, to: Vector2, offset: Ve
 	# Gepackte Listen aus einem Dictionary sind Kopien: anhängen und wieder zurückschreiben.
 	var vertices: PackedVector3Array = target.vertices
 	var normals: PackedVector3Array = target.normals
-	var uvs: PackedVector2Array = target.get("uvs", PackedVector2Array())
+	var uvs: PackedVector2Array = target.uvs
 	for triangle: Array in [[points[0], points[2], points[1]], [points[1], points[2], points[3]]]:
 		var normal: Vector3 = Plane(triangle[0], triangle[1], triangle[2]).normal
 		if normal.y < 0.0:
@@ -295,12 +322,10 @@ static func _add_quad(target: Dictionary, from: Vector2, to: Vector2, offset: Ve
 		for point: Vector3 in triangle:
 			vertices.append(point)
 			normals.append(normal)
-			if with_uv:
-				uvs.append(uv)
+			uvs.append(uv)
 	target.vertices = vertices
 	target.normals = normals
-	if with_uv:
-		target.uvs = uvs
+	target.uvs = uvs
 
 
 static func _resample(points: PackedVector2Array) -> PackedVector2Array:
@@ -382,7 +407,7 @@ static func _may_grow(sampler: TerrainSampler, layer: ScatterLayer, x: float, z:
 		return false
 	if layer.avoids_pads and sampler.pad_clearance(x, z) < layer.clearance:
 		return false
-	if sampler.is_paved(x, z):
+	if sampler.is_paved(x, z) or sampler.gorge_clearance(x, z) < layer.clearance:
 		return false
 	var path: Array = sampler.path_clearance(x, z, layer.clearance + 2.0)
 	if path[0] < (maxf(layer.clearance, TerrainSampler.BANK_WIDTH) if path[1] else layer.clearance):

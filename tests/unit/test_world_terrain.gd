@@ -51,6 +51,24 @@ func test_mountains_in_the_north_and_lake_in_the_east() -> void:
 	assert_lt(_sampler.height_at(lake.center.x, lake.center.y), lake.water_level - 2.0, "See ist tief genug")
 
 
+func test_lake_does_not_run_over() -> void:
+	for hill: TerrainHill in _data.hills:
+		if not hill.has_water:
+			continue
+		for step: int in 72:
+			var point: Vector2 = hill.center + Vector2.from_angle(step * TAU / 72.0) * hill.radius
+			assert_gt(_sampler.height_at(point.x, point.y), hill.water_level, "%s: Rand der Wasserfläche liegt im Trockenen (%s)" % [hill.name, point])
+
+
+func test_gorge_is_deep_at_the_waterfall_and_ends_flat() -> void:
+	var gorge: TerrainGorge = _data.gorges[0]
+	var top: Vector2 = gorge.points[0]
+	var rim: float = _sampler.height_at(top.x - gorge.rim_half_width - 2.0, top.y)
+	assert_gt(rim - _sampler.height_at(top.x, top.y), gorge.depth_start - 1.0, "tief beim Wasserfall")
+	assert_lt(_sampler.gorge_clearance(top.x, top.y), 0.0, "mitten in der Schlucht")
+	assert_eq(_sampler.gorge_clearance(0, 0), INF, "weit weg von jeder Schlucht")
+
+
 func test_surface_height_matches_terrain_triangles() -> void:
 	var result: Dictionary = ZoneBuilder.build(_sampler, Vector2i(2, 1), false, 1.0)
 	var vertices: PackedVector3Array = result.terrain.vertices

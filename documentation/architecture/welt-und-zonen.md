@@ -6,18 +6,19 @@ fast vollständig **aus Daten** erzeugt: `data/world/tannental.tres`. Entscheidu
 ## Karte
 
 ```
-                         Norden (−Z): Berge Grauhorn, Falkenstock, dahinter Horizont-Gipfel mit Schnee
+                         Norden (−Z): Berge Grauhorn, Falkenstock, dahinter das Bergpanorama
      ┌──────────────────────────┬──────────────────────────┐
      │  Fuchsenwald (Tannen,    │   Bergwald · Tannbach    │
-     │  Laubbäume, Farn)        │   Wanderweg Nord ↑       │
-     │      Fuchsenhubel        │                          │
+     │  Laubbäume, Farn)   Alp Sonnenegg (−62/−330)        │
+     │      Fuchsenhubel        │   Schlucht (69/−306)     │
+     │                          │   Wanderweg Nord ↑       │
      │   Hochsitz (−203/−69)    │  Pfadiheim Falkennest    │
      │                          │  (0/−24) · Falkenhügel   │
      │   ← Waldweg ─────────────┼──● Wegkreuz/Start (0/6)  │
      │   Fuchsbau (−260/40)     │  Lagerwiese Birkenried   │
      │                          │  (Bauzone 16/12)         │
-     │                     Lindwil (Dorfplatz 0/115)       │  Birkensee (210/95)
-     │                          │  Dorfstrasse ↓           │
+     │                     Lindwil (Dorfplatz 0/115)       │  Birkensee (210/95): Steg, Bootsverleih,
+     │                          │  Dorfstrasse ↓           │  Badeplatz, Volleyballfeld
      │ ═════════════════ Bahnhof (0/199) · Bahnlinie z = 212 ════════════════ │
      └──────────────────────────┴──────────────────────────┘
                          Süden (+Z)            Osten = +X
@@ -31,7 +32,7 @@ Positionen in Metern (x/z). Die Figur startet am Wegkreuz (0/8).
 |---|---|---|
 | Welt-Szene | `scenes/world/tannental.tscn` | Licht, Himmel, Nebel, `Landscape` (WorldStreamer) und alle Spielobjekte |
 | Weltdaten | `data/world/tannental.tres` (`WorldData`) | Grösse, Zonen, Gelände, Wege, Bewuchs, Materialien |
-| Gelände-Bausteine | `scripts/data_types/terrain_*.gd`, `scatter_layer.gd` | Anstieg, Hügel/See, ebene Fläche, Weg/Bach, Streu-Schicht |
+| Gelände-Bausteine | `scripts/data_types/terrain_*.gd`, `scatter_layer.gd` | Anstieg, Hügel/See, ebene Fläche, Weg/Bach, Schlucht, Streu-Schicht |
 | Höhenrechnung | `scripts/world/terrain/terrain_sampler.gd` | Höhe, Bodenschichten, Abstand zu Wegen – rein rechnerisch, auch im Thread |
 | Zonen-Inhalt | `scripts/world/terrain/zone_builder.gd` | Boden-Dreiecke mit weichen Normalen, Weg-Bänder, Bach, Standorte der Pflanzen |
 | Boden-Material | `assets/materials/terrain.tres` + `terrain.gdshader` | Mischt 8 Bodentexturen (Gras, Waldboden, Fels …) nach den Anteilen pro Ecke |
@@ -39,7 +40,9 @@ Positionen in Metern (x/z). Die Figur startet am Wegkreuz (0/8).
 | Laden/Entladen | `scripts/world/terrain/world_streamer.gd` | Zonen um die Spieler, Fernlandschaft, Seen |
 | Mesh-Backen | `scripts/world/terrain/mesh_baker.gd` | Macht aus einer Pflanzen-Szene pro Entfernungsstufe (nah, Fernbild) ein Mesh für MultiMesh |
 | Welt-Wurzel | `scripts/world/game_world.gd` | Setzt Spielobjekte auf den Boden, Weltgrenze, holt eingesteckte Figuren nach oben |
-| Gebäude je Zone | `scenes/world/tannental/zone_X_Z.tscn` | Häuser und Dorfplatz von Lindwil als Modelle (`assets/models/places/`), Pfadiheim als begehbares Haus (`scenes/world/places/falkennest.tscn`), Hochsitz, Fuchsbau, Aussichtskanzel und Bachsteg, übrige Orte aus Bausatz-Teilen |
+| Gebäude je Zone | `scenes/world/tannental/zone_X_Z.tscn` | Häuser und Dorfplatz von Lindwil als Modelle (`assets/models/places/`), Pfadiheim als begehbares Haus (`scenes/world/places/falkennest.tscn`), Hochsitz, Fuchsbau, Aussichtskanzel und Bachsteg, Alp, Schlucht, Seeufer, Bahnhof mit Gleisen und Zug |
+| Bergpanorama | `scripts/world/mountain_panorama.gd`, `assets/materials/panorama.gdshader` | Bemalter Ring am Horizont, Farbe vom `SkyController` |
+| Grosse Geländeformen | `tools/world/terrain_shape.py` | Hügel, Anstiege und Schlucht – für den Generator **und** für Blender-Modelle, die genau ins Gelände passen |
 | Pflanzen | `scenes/world/nature/*.tscn`, `scenes/world/common/tree_pine.tscn` | Bäume, Büsche, Gras, Blumen, Farn, Steine |
 | Startpunkt-Generator | `tools/world/make_world.py` | Hat Weltdaten, Pflanzen und Zonen-Szenen einmal erzeugt |
 
@@ -110,7 +113,7 @@ Erfahrung. Jeder Ort zählt pro Spieler nur einmal.
 | Alter Hochsitz | −203/−69 | Hochsitz (Zone 1/1) | 20 | 1/1 |
 | Fuchsbau | −260/40 | Fuchsbau (Zone 0/2) | 20 | 0/2 |
 | Gipfel des Fuchsenhubels | −150/−250 | Steinmann | 30 | 1/1 |
-| Steg am Birkensee | 146/98 | Holzsteg ins Wasser | 20 | 2/2 |
+| Steg am Birkensee | 146/98 | Bootssteg ins Wasser | 20 | 2/2 |
 | Gumpe am Tannbach | 62/−222 | Steinkranz am Bach | 25 | 2/1 |
 | Rastplatz am Wanderweg | −131/−291 | Bank aus Rundholz | 20 | 1/0 |
 | Gipfel des Grauhorns | −260/−440 | Steinmann mit Gipfelbuch | 50 | 0/0 |

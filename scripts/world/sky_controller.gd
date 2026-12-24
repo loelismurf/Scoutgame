@@ -10,6 +10,8 @@ const UPDATES_PER_SECOND: float = 10.0
 
 @export var world: GameWorld
 @export var clock: WorldClock
+## Bemalte Berge am Horizont (darf fehlen).
+@export var panorama: MountainPanorama
 
 var config: SkyConfig
 
@@ -78,6 +80,9 @@ func update_now() -> void:
 	var fog_factor: float = weather.fog_factor if weather != null else 1.0
 	_environment.fog_density = Graphics.current_profile().fog_density * fog_factor
 	_environment.fog_light_color = Color(0.8, 0.8, 0.8).lerp(Color(0.12, 0.14, 0.2), 1.0 - day_amount)
+
+	if panorama != null and _sky_material != null:
+		panorama.update_look(_sky_material.sky_horizon_color, day_amount * lerpf(1.0, 0.75, cloudiness), _environment.fog_density)
 
 	var rain: float = weather.rain if weather != null else 0.0
 	_rain.emitting = rain > 0.0

@@ -794,3 +794,18 @@ Vorlage für neue Einträge:
 - Alternativen: Zustand für den ganzen Server (wer neu beginnt, sähe das verfallene Heim nie); zwei ganze Häuser mit
   eigener Kollision (Mitspieler stünden an verschiedenen Wänden an).
 - Folgen: Wer weiter ist, sieht ein anderes Haus als seine Mitspieler; das ist bei der Geschichte schon überall so.
+
+## E-051: Alp, See, Schlucht und Bahn schon in der heutigen Welt, Berge als Bild
+- Datum: 2026-12-24
+- Status: angenommen
+- Kontext: Das Konzept sieht diese Gebiete für die Alpha mit einer grösseren Welt vor. Die Modelle sind aber jetzt fertig, und
+  die runden Hügel am Horizont passten nicht zu den Konzeptbildern.
+- Entscheidung:
+  - **Alp Sonnenegg, Tannbachschlucht, Bootsverleih, Badeplatz und Volleyballfeld** liegen in der bestehenden Welt
+    (1 × 1 km), an Wegen, aber noch ohne eigene Aufgaben. Wird die Welt grösser, lassen sie sich verschieben.
+  - Die **Schlucht** ist eine eigene Geländeform (`TerrainGorge`); die Felsen sind ein Modell, das aus denselben Zahlen entsteht.
+  - Die **hohen Gipfel am Horizont** sind ein bemalter Ring um die Kamera. Davor bleiben nur flache Vorberge aus Gelände.
+  - Der **Zug** steht fest auf einem Nebengleis; Fahrten gehören zu einer späteren Funktion.
+- Alternativen: Modelle bis zur Alpha liegen lassen (niemand sieht oder testet sie); Berge als grosses Gelände (viele
+  Dreiecke, trotzdem gröber als das Bild).
+- Folgen: Der Birkensee hat neu einen Damm im Süden, weil das Wasser vorher über die Wiese reichte.

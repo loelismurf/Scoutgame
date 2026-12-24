@@ -7,8 +7,8 @@ Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar
 vor dem Ausbau zur Alpha). Block E ist programmiert (E-036, E-037); Block D ist programmiert; Spielspass-Test 2 und Tag
 `v0.2-slice` siehe unten.
 **Grafik:** Auftrag 0 (Blender-Werkzeuge, E-040) , Auftrag 1 (Stil-Test, 10 Objekte, E-044) und
-Aufträge 3 (Vegetation, E-045), 4 (Sammelstellen), 5 (Bausätze), 6 (Bauten, E-048) 7a (Dorf Lindwil, E-049) 7b (Pfadiheim, E-050) und 7c (Wegmarken) umgesetzt.
-**Als Nächstes: Auftrag 7d (Alp, See, Schlucht, Bahn, Panorama), dann 8–14; erst danach neue Rezepte (Nähtisch usw.).** Alle Bilder liegen bereit
+Aufträge 3 (Vegetation, E-045), 4 (Sammelstellen), 5 (Bausätze), 6 (Bauten, E-048) und 7 (Orte, E-049 bis E-051) umgesetzt.
+**Als Nächstes: Auftrag 8 (Requisiten), dann 9–14; erst danach neue Rezepte (Nähtisch usw.).** Alle Bilder liegen bereit
 ([Copilot-Auftrag](documentation/grafik/copilot-auftrag-objekte.md)). Vor einer Veröffentlichung: Rechte der Copilot-Bilder klären.
 **Am Schluss gesammelt (macht der Entwickler):** Stil-Test M4 auf dem Referenz-PC (Schaukasten `tests/art/kit_showcase.tscn`),
 Test auf echtem schwachem PC ([Ablauf](documentation/spieltests/schwacher-pc.md)),
@@ -134,7 +134,7 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
   ([Bilder](documentation/grafik/bauten_ergebnis/lagerplatz.jpg)); dazu Aussichtsturm und Baumhaus als begehbare
   Bauprojekte mit Kosten und Etappen, Waldhütte nach Bild, Nähtisch, schlecht aufgestelltes Zelt im Biwak
   ([Bilder](documentation/grafik/bauten_ergebnis/bauprojekte.jpg), E-048). Offen: Nähtisch hat noch keine Rezepte
-- [ ] Grafik-Auftrag 7 – Orte:
+- [x] Grafik-Auftrag 7 – Orte:
   - [x] 7a Dorf Lindwil: 11 Häuser, Brunnen, Marktstand, gepflasterter Dorfplatz; Hotel und Altersheim neu im Dorf
     ([Bilder](documentation/grafik/orte_ergebnis/lindwil.jpg), E-049)
   - [x] 7b Pfadiheim: begehbar mit Stube, Kamin, Küche und Treppe; aussen verfallen, nach dem Dachflicken renoviert
@@ -142,7 +142,8 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
   - [x] 7c Wegmarken und Waldorte: Hochsitz zum Klettern, Fuchsbau, Aussichtskanzel, Bachsteg mit neuem Weg zur
     Hirschlichtung, vier Wegweiser mit Namen und Metern, Wegkreuz, Steinmänner
     ([Bilder](documentation/grafik/orte_ergebnis/wegmarken.jpg))
-  - [ ] 7d Alp, See, Schlucht, Bahn, Bergpanorama
+  - [x] 7d Alp Sonnenegg, Birkensee (Steg, Bootsverleih, Badeplatz, Volleyballfeld), Tannbachschlucht mit Wasserfall und
+    Brückenruine, Bahnhof mit Gleisen und Zug, Bergpanorama ([Bilder](documentation/grafik/orte_ergebnis/orte_7d.jpg), E-051)
 - [ ] Stil-Test auf Referenz-PC – Meilenstein M4 (am Schluss, Schaukasten `tests/art/kit_showcase.tscn`)
 - [x] Welt: Lindwil, Fuchsenwald, Pfadiheim, Lagerwiese (ca. 1 × 1 km), Zonen-Streaming, Himmel/Licht (4 Wo.) –
   Welt «Tannental» aus Daten (`data/world/tannental.tres`), 4 × 4 Zonen, Fernlandschaft, Bach und See, Wald als
@@ -309,3 +310,4 @@ Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
 | 2026-12-24 | `main` mit dem Grafik-Zweig zusammengeführt: Fällen und Nachwachsen arbeiten mit den neuen Bäumen (nah und Fernbild), Strunk als Modell `tree_stump_fresh`, Baumhöhe in `data/harvest/baum.tres` angepasst; Entscheidung «Grosse Bauten» heisst neu E-048 | GUT 299/299, Rauchtest bestanden, Bildertour `--nur=abbauen` geprüft |
 | 2026-12-24 | Grafik-Auftrag 7b (Pfadiheim, E-050): begehbares Haus in fünf Modellen, Aussenseite wechselt nach der Quest «Dach flicken», verwildertes Heim der Geschichte mit demselben Raum; Nähtisch steht jetzt am Fenster neben der Tür | GUT 301/301, Rauchtest bestanden, Bildertour `--nur=heim` geprüft |
 | 2026-12-24 | Grafik-Auftrag 7c (Wegmarken und Waldorte): zehn Modelle, Wegweiser rechnen Richtung und Entfernung selbst, neuer Weg vom Wanderweg über den Tannbach zur Hirschlichtung | GUT 305/305, Rauchtest bestanden, Bildertour `--nur=wegmarken` geprüft |
+| 2026-12-24 | Grafik-Auftrag 7d (Alp, See, Schlucht, Bahn, Panorama, E-051): 18 Modelle, neue Geländeform «Schlucht», Bergpanorama mit Tageszeit; behoben: See lief im Süden über die Wiese, Treppenstreifen auf den Bächen | GUT 313/313, Rauchtest bestanden, Bildertour `--nur=orte` geprüft |

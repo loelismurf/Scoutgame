@@ -1,0 +1,103 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="palette_mesh"]
+[ext_resource type="PackedScene" path="res://assets/models/places/rail_straight.glb" id="2_rail_straight"]
+
+[node name="Zone_3_2" type="Node3D"]
+editor_description = "Von Hand gesetzte Gebäude und Dekoration der Zone 3/2 (erzeugt mit tools/world/make_world.py – Lage in Metern, Welt-Koordinaten)."
+
+[node name="Gleis48" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 264, -6, 212)
+
+[node name="Gleis" parent="Gleis48" instance=ExtResource("2_rail_straight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Gleis49" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 280, -6, 212)
+
+[node name="Gleis" parent="Gleis49" instance=ExtResource("2_rail_straight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Gleis50" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 296, -6, 212)
+
+[node name="Gleis" parent="Gleis50" instance=ExtResource("2_rail_straight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Gleis51" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 312, -6, 212)
+
+[node name="Gleis" parent="Gleis51" instance=ExtResource("2_rail_straight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Gleis52" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 328, -6, 212)
+
+[node name="Gleis" parent="Gleis52" instance=ExtResource("2_rail_straight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Gleis53" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 344, -6, 212)
+
+[node name="Gleis" parent="Gleis53" instance=ExtResource("2_rail_straight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Gleis54" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 360, -6, 212)
+
+[node name="Gleis" parent="Gleis54" instance=ExtResource("2_rail_straight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Gleis55" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 376, -6, 212)
+
+[node name="Gleis" parent="Gleis55" instance=ExtResource("2_rail_straight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Gleis56" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 392, -6, 212)
+
+[node name="Gleis" parent="Gleis56" instance=ExtResource("2_rail_straight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Gleis57" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 408, -6, 212)
+
+[node name="Gleis" parent="Gleis57" instance=ExtResource("2_rail_straight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Gleis58" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 424, -6, 212)
+
+[node name="Gleis" parent="Gleis58" instance=ExtResource("2_rail_straight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Gleis59" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 440, -6, 212)
+
+[node name="Gleis" parent="Gleis59" instance=ExtResource("2_rail_straight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Gleis60" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 456, -6, 212)
+
+[node name="Gleis" parent="Gleis60" instance=ExtResource("2_rail_straight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Gleis61" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 472, -6, 212)
+
+[node name="Gleis" parent="Gleis61" instance=ExtResource("2_rail_straight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Gleis62" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 488, -6, 212)
+
+[node name="Gleis" parent="Gleis62" instance=ExtResource("2_rail_straight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Gleis63" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 504, -6, 212)
+
+[node name="Gleis" parent="Gleis63" instance=ExtResource("2_rail_straight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)

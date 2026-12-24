@@ -30,6 +30,9 @@ uniform int cliff_layer : hint_range(-1, 7) = 3;
 // Nur für Wege (setzt WorldStreamer aus WorldData.path_view_offset): Das Band wird so viele Meter zur
 // Kamera hin gezeichnet. So deckt es kleine Bodenbuckel ab, ohne sichtbar zu schweben.
 uniform float view_offset = 0.0;
+// Nur für Modelle, die in den Boden übergehen (assets/materials/models/terrain_ground.tres): Sie haben kein CUSTOM0 und
+// tragen in der Vertex-Farbe nur die Anteile der Schichten 0–2 (rot = Gras, grün = Waldboden, blau = trockenes Gras).
+uniform bool model_weights = false;
 
 group_uniforms Mischung;
 // Wie stark die Höhe der Textur die Übergänge formt (Steine schauen aus dem Gras heraus).
@@ -65,6 +68,10 @@ void vertex() {
 	world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	weights_low = COLOR;
 	weights_high = CUSTOM0;
+	if (model_weights) {
+		weights_low = vec4(COLOR.rgb, 0.0);
+		weights_high = vec4(0.0);
+	}
 	// POSITION muss immer gesetzt werden, sobald der Shader es verwendet (bei view_offset = 0 unverändert).
 	vec3 view_position = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	view_position -= normalize(view_position) * min(view_offset, length(view_position) * 0.5);

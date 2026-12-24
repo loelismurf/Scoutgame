@@ -9,6 +9,8 @@
 # (oder überträgt Änderungen hierher) – nicht beides. Siehe documentation/architecture/welt-und-zonen.md.
 import math, os, sys, re
 
+from terrain_shape import GORGE, GORGE_ORIGIN, HILLS, RAMPS
+
 ROOT = sys.argv[1]
 WORLD_SIZE = 1024.0
 ZONE_SIZE = 256.0
@@ -99,8 +101,14 @@ VILLAGE_Y = -2.0
 STATION_Y = -6.0
 BRIDGE_Y = 0.3                  # Ufer beim Bachsteg
 VIEWPOINT = (27, 7.5, -6)       # Aussichtskanzel (x, y, z)
+ALP = (-62, 36.0, -330)         # Alp Sonnenegg: Mitte des Hofplatzes (x, y, z)
+SHORE_Y = -2.4                  # Seeufer: Bootsverleih und Volleyballfeld
+SWIM = (166, -2.9, 137)         # Badeplatz (x, y, z)
+TRACK_Z, SIDING_Z = 212, 216.5  # Hauptgleis und Abstellgleis
+RAIL_ZONE = 512                 # so weit nach Westen und Osten liegen Gleise mit Schwellen
 
-PAVED = {'Dorfplatz': 13.5}     # gepflasterte Kreise (Radius wie im Modell lw_plaza): kein Gras, Wege enden am Rand
+# Kreise ohne Bewuchs, Wege enden an ihrem Rand: Dorfplatz (Radius wie im Modell lw_plaza), Hofplatz der Alp, Sandfeld
+PAVED = {'Dorfplatz': 13.5, 'Alp Sonnenegg': 11, 'Volleyballfeld': 9}
 
 pads = [  # name, x, z, radius, height, falloff
     ('Wegkreuz', 0, 6, 9, 0, 10),
@@ -115,26 +123,13 @@ pads = [  # name, x, z, radius, height, falloff
     ('Bachsteg Ost', 54.6, -75, 4, BRIDGE_Y, 2),
     ('Abteilungswiese', -46, 46, 20, 0, 14),
     ('Bauparzellen Waldrand', -86, 46, 13, 0, 12),
+    ('Alp Sonnenegg', ALP[0], ALP[2], 23, ALP[1], 24),
+    ('Bootsverleih', 147, 111, 6, SHORE_Y, 6),
+    ('Volleyballfeld', 140, 135, 12, SHORE_Y, 8),
+    ('Badeplatz', SWIM[0], SWIM[2], 6, SWIM[1], 5),
 ]
-hills = [  # name, x, z, radius, height, water_level (None = kein See)
-    ('Falkenhuegel', 33, -13, 30, 9, None),
-    ('Birkensee', 210, 95, 75, -10, -3.2),
-    ('Fuchsenhubel', -150, -230, 80, 22, None),
-    ('Grauhorn', -260, -430, 190, 60, None),
-    ('Falkenstock', 200, -470, 220, 75, None),
-    # Rahmen am Horizont (ausserhalb der begehbaren Welt)
-    ('HorizontWest', -900, -200, 400, 120, None),
-    ('HorizontOst', 900, -300, 420, 140, None),
-    ('HorizontSuedwest', -850, 500, 350, 70, None),
-    ('HorizontSuedost', 850, 450, 350, 60, None),
-    ('HorizontSued', 0, 950, 400, 50, None),
-    ('HorizontNordwest', -300, -900, 450, 160, None),
-    ('HorizontNordost', 350, -950, 450, 180, None),
-]
-ramps = [  # name, direction, start, end, height
-    ('Anstieg Nord', (0, -1), 150, 500, 70),
-    ('Abfall Sued', (0, 1), 60, 200, -6),
-]
+# Hügel, Anstiege und Schlucht stehen in terrain_shape.py (auch das Blender-Skript der Schlucht braucht sie).
+hills, ramps = HILLS, RAMPS
 paths = []  # name, points, width, swatch, water, depth, lift, flattens
 
 
@@ -151,24 +146,26 @@ path('Wanderweg Nord', [(12, -22), (18, -60), (8, -120), (-30, -180), (-70, -250
 path('Gasse West', [(0, 112), (-44, 114)], 3.0, 'kies')
 path('Gasse Ost', [(0, 108), (46, 106)], 3.0, 'kies')
 path('Gasse Sued', [(0, 132), (30, 150)], 2.5, 'kies')
-path('Weg Birkensee', [(46, 106), (100, 102), (140, 98)], 2.0)
+path('Weg Birkensee', [(46, 106), (100, 102), (140, 98), (151, 98)], 2.0)
+path('Weg Badeplatz', [(140, 98), (138, 108), (142, 120), (155, 130), (162, 139)], 2.0)
 path('Bahndamm', [(-600, 212), (600, 212)], 5.0, 'kies')
-path('Schiene Nord', [(-600, 211.25), (600, 211.25)], 0.12, 'eisen', lift=0.2, flattens=False)
-path('Schiene Sued', [(-600, 212.75), (600, 212.75)], 0.12, 'eisen', lift=0.2, flattens=False)
+path('Abstellgleis', [(40, 216), (30, 216.5), (-31, 216.5)], 4.0, 'kies')
+for side, sx in (('West', -1), ('Ost', 1)):     # ausserhalb der Welt nur zwei Striche als Schienen
+    for rail, rz in (('Nord', TRACK_Z - 0.75), ('Sued', TRACK_Z + 0.75)):
+        path('Schiene %s %s' % (rail, side), [(sx * RAIL_ZONE, rz), (sx * 600, rz)], 0.12, 'eisen', lift=0.2, flattens=False)
 path('Tannbach', [(60, -500), (70, -300), (56, -160), (47, -60), (46, 0), (50, 40), (100, 72), (150, 86), (185, 92)],
      3.0, 'wasser', water=True, depth=1.2)
 
 path('Weg Bachsteg', [(14.4, -75), (42.8, -75)], 2.0)
 path('Weg Hirschlichtung', [(52.8, -75), (90, -72), (150, -58), (230, -78), (290, -104), (322, -117)], 2.0)
+path('Weg Alp', [(-70, -250), (-60, -275), (-64, -300), (-62, -309)], 2.0)
+path('Weg Schlucht', [(-60, -275), (-20, -292), (20, -312), (53, -321)], 1.8)
+path('Alter Weg', [(86, -322), (110, -316), (140, -304)], 1.4)
 path('Weg Abteilungswiese', [(0, 44), (-14, 45), (-28, 46)], 2.5)
 path('Weg Bauparzellen', [(-66, 46), (-74, 46)], 2.5)
 path('Zugang Altersheim', [(0, 158), (-9, 158)], 2.5, 'kies')
 path('Zugang Hotel', [(0, 172), (11.5, 172)], 2.5, 'kies')
 
-# Gebäude aus Bausatz-Teilen: Name, x, z, Breite (Vielfaches von 2), Blickrichtung der Tür (n/s/e/w), Dach, Kamin, Höhe
-buildings = [
-    ('Bahnhof', 0, 199, 8, 's', 'tile', True, STATION_Y),
-]
 # Häuser als fertige Modelle (assets/models/places): Name, Modell, x und z der Türseite (Mitte der Vorderwand),
 # Blickrichtung der Tür, halbe Breite, halbe Tiefe, Höhe
 model_houses = [
@@ -183,6 +180,7 @@ model_houses = [
     ('HausSued', 'lw_house_c', 32, 158, 'w', 5.0, 3.1, VILLAGE_Y),
     ('HotelGubler', 'lw_hotel_gubler', 12, 172, 'w', 5.2, 4.2, -3.5),
     ('Altersheim', 'lw_care_home', -13, 158, 'e', 7.4, 4.0, -3.0),
+    ('Bahnhof', 'station_building', -2, 201, 's', 2.7, 2.4, STATION_Y),     # Wartehalle rechts daneben
 ]
 FACING = {'n': 0.0, 'w': math.pi / 2, 's': math.pi, 'e': -math.pi / 2}  # Drehung so, dass die Tür (−Z) dorthin zeigt
 BACKWARDS = {'n': (0, 1), 'w': (1, 0), 's': (0, -1), 'e': (-1, 0)}      # von der Tür ins Haus hinein
@@ -252,6 +250,7 @@ def world_tres():
            '[ext_resource type="Script" path="res://scripts/data_types/terrain_pad.gd" id="4_pad"]',
            '[ext_resource type="Script" path="res://scripts/data_types/terrain_path.gd" id="5_path"]',
            '[ext_resource type="Script" path="res://scripts/data_types/scatter_layer.gd" id="6_scatter"]',
+           '[ext_resource type="Script" path="res://scripts/data_types/terrain_gorge.gd" id="9_gorge"]',
            '[ext_resource type="Material" path="res://assets/materials/terrain.tres" id="7_terrain"]',
            '[ext_resource type="Material" path="res://assets/materials/water.tres" id="8_water"]']
     scene_ids = {}
@@ -296,6 +295,10 @@ def world_tres():
             text += 'flattens_ground = false\n'
         subs.append(text)
         refs['paths'].append(pid)
+    subs.append('[sub_resource type="Resource" id="Gorge_0"]\nscript = ExtResource("9_gorge")\nname = "%s"\npoints = PackedVector2Array(%s)\n'
+                'floor_half_width = %s\nrim_half_width = %s\ndepth_start = %s\ndepth_end = %s\n'
+                % (GORGE['name'], ', '.join('%s, %s' % (f(x), f(z)) for x, z in GORGE['points']), f(GORGE['floor']), f(GORGE['rim']),
+                   *[f(d) for d in GORGE['depth']]))
     for i, (name, scenes, area, spacing, thr, smin, smax, coll, clear, slope, follows, vis, avoid, seed, *lake) in enumerate(scatter):
         sid = 'Scatter_%d' % i
         text = ('[sub_resource type="Resource" id="%s"]\nscript = ExtResource("6_scatter")\nname = "%s"\n'
@@ -323,11 +326,11 @@ def world_tres():
         return 'Array[ExtResource("%s")]([%s])' % (script, ', '.join('SubResource("%s")' % i for i in ids))
     body = ('[resource]\nscript = ExtResource("1_world")\nsize = %s\nzone_size = %s\ngrid_step = 4.0\nfar_grid_step = 32.0\n'
             'far_ring_zones = 3\nzone_scene_pattern = "res://scenes/world/tannental/zone_{x}_{z}.tscn"\n'
-            'noise = SubResource("Noise_ground")\nnoise_amplitude = 3.0\nramps = %s\nhills = %s\npads = %s\npaths = %s\n'
+            'noise = SubResource("Noise_ground")\nnoise_amplitude = 3.0\nramps = %s\nhills = %s\npads = %s\npaths = %s\ngorges = %s\n'
             'terrain_material = ExtResource("7_terrain")\nwater_material = ExtResource("8_water")\n'
             'forest_layer_name = "Fuchsenwald"\nscatter_layers = %s\n'
             % (f(WORLD_SIZE), f(ZONE_SIZE), arr('2_ramp', refs['ramps']), arr('3_hill', refs['hills']),
-               arr('4_pad', refs['pads']), arr('5_path', refs['paths']), arr('6_scatter', refs['scatter_layers'])))
+               arr('4_pad', refs['pads']), arr('5_path', refs['paths']), arr('9_gorge', ['Gorge_0']), arr('6_scatter', refs['scatter_layers'])))
     text = '[gd_resource type="Resource" script_class="WorldData" format=3]\n\n' + '\n'.join(ext) + '\n\n' + \
         '\n'.join(subs) + '\n' + body
     write('data/world/tannental.tres', text)
@@ -369,47 +372,22 @@ class Placer:
         self.items.append(('mesh', mesh, pos, basis(rot, scale), node, swatch))
 
 
-def house(name, x, z, width, facing, roof, chimney, y):
-    p = Placer(name, x, y, z, FACING[facing])
-    n = width // 2
-    xs = [-width / 2 + 1 + 2 * i for i in range(n)]
-    door = n // 2
-    for i, px in enumerate(xs):
-        for j, pz in enumerate((-1, 1)):
-            p.part(KIT + 'kit_holz/kit_holz_floor_2x2.tscn', (px, 0, pz), node='Floor%d%d' % (i, j))
-        front = 'wall_door_2m' if i == door else ('wall_window_2m' if i % 2 == 0 else 'wall_2m')
-        p.part(KIT + 'kit_holz/kit_holz_%s.tscn' % front, (px, 0, -2), node='Front%d' % i)
-        if i == door:       # Türblatt, nach innen offen
-            p.part(KIT + 'kit_holz/kit_holz_door.tscn', (px - 0.58, 0.2, -1.97), math.radians(-65), node='Door')
-        elif front == 'wall_window_2m':
-            p.part(KIT + 'kit_holz/kit_holz_flower_box.tscn', (px, 0.63, -2.21), node='Flowers%d' % i)
-        back = 'wall_window_2m' if i % 2 == 1 else 'wall_2m'
-        p.part(KIT + 'kit_holz/kit_holz_%s.tscn' % back, (px, 0, 2), math.pi, node='Back%d' % i)
-        roof_part = 'roof_shingle_2m' if roof == 'shingle' else 'roof_2m'
-        p.part(KIT + 'kit_holz/kit_holz_%s.tscn' % roof_part, (px, 2.7899, 0), node='Roof%d' % i)
-        p.part(KIT + 'kit_holz/kit_holz_roof_ridge_2m.tscn', (px, 4.355, 0), node='Ridge%d' % i)
-    p.part(KIT + 'kit_holz/kit_holz_wall_4m.tscn', (-width / 2, 0, 0), math.pi / 2, node='SideLeft')
-    p.part(KIT + 'kit_holz/kit_holz_wall_4m.tscn', (width / 2, 0, 0), -math.pi / 2, node='SideRight')
-    for cx in (-1, 1):
-        for cz in (-1, 1):
-            p.part(KIT + 'kit_holz/kit_holz_corner.tscn', (cx * width / 2, 0, cz * 2), node='Corner%d%d' % (cx + 1, cz + 1))
-    p.part(KIT + 'kit_holz/kit_holz_gable_4m.tscn', (-width / 2, 3, 0), math.pi / 2, node='GableLeft')
-    p.part(KIT + 'kit_holz/kit_holz_gable_4m.tscn', (width / 2, 3, 0), -math.pi / 2, node='GableRight')
-    if chimney:
-        p.part(KIT + 'kit_stein/kit_stein_chimney.tscn', (width / 2 - 1.2, 0, 0.9), node='Chimney')
-    return p
-
-
-def vertical(length, thickness):
-    """Basis, die ein liegendes Teil (entlang X) aufstellt; dazu der Versatz, damit es unten mittig steht."""
-    return basis((0, 0, 90)), (thickness / 2, length / 2, 0)
-
-
-for b in buildings:
-    h = house(*b)
-    if b[0] == 'Bahnhof':
-        for i in range(5):
-            h.part(KIT + 'kit_stein/kit_stein_platform_4m.tscn', (-8 + 4 * i, 0, -10.3), math.pi, node='Platform%d' % i)
+# Bahnhof: Perron, Hauptgleis über die ganze Welt, Weiche ins Abstellgleis mit dem Zug
+platform = Placer('Perron', 0, STATION_Y, 209.3, math.pi)
+for i in range(5):
+    platform.part(KIT + 'kit_stein/kit_stein_platform_4m.tscn', (-8 + 4 * i, 0, 0), math.pi, node='Platform%d' % i)
+SWITCH_X = 64                   # Anfang der Weiche; ihr Ast zweigt nach Westen ab
+for i in range(2 * RAIL_ZONE // 16):
+    x = -RAIL_ZONE + 8 + 16 * i
+    if x != SWITCH_X - 8:
+        Placer('Gleis%02d' % i, x, STATION_Y, TRACK_Z, 0).part(PLACES + 'rail_straight.glb', (0, 0, 0), node='Gleis')
+siding = Placer('Abstellgleis', SWITCH_X, STATION_Y, TRACK_Z, math.pi)      # +X des Bausatzes zeigt nach Westen
+for model in ('rail_switch', 'rail_curve'):
+    siding.part(PLACES + model + '.glb', (0, 0, 0), node=model.title().replace('_', ''))
+for i in range(4):
+    siding.part(PLACES + 'rail_straight.glb', (36 + 16 * i, 0, TRACK_Z - SIDING_Z), node='Nebengleis%d' % i)
+siding.part(PLACES + 'rail_buffer.glb', (91.5, 0, TRACK_Z - SIDING_Z), math.pi, node='Prellbock')
+Placer('Zug', 2, STATION_Y, SIDING_Z, 0).part('res://assets/models/vehicles/train_regional.glb', (0, 0, 0), node='Regionalzug')
 
 for entry in model_houses:
     cx, cz = house_center(entry)
@@ -448,6 +426,33 @@ Placer('Aussichtspunkt', *VIEWPOINT, FACING['s']).part(PLACES + 'viewpoint_adler
 
 # Steg über den Tannbach (Weg zur Hirschlichtung)
 Placer('Bachsteg', 47.8, BRIDGE_Y, -75, math.pi / 2).part(PLACES + 'footbridge_stream.glb', (0, 0, 0), node='Steg')
+
+# Alp Sonnenegg: Wohnhaus, Stall und Käserei um den Hofplatz, Hofladen am Weg, Weidezaun gegen Süden
+alp = Placer('Alp', *ALP, 0)
+for node, model, ax, az, facing in (('Wohnhaus', 'alp_farmhouse', -13, -3, 200), ('Stall', 'alp_barn', 2.5, -12, 180), ('Kaeserei', 'alp_dairy', 14, -2, 125),
+                                    ('Hofladen', 'alp_farm_shop', 6.5, 13, 95), ('Trog', 'alp_trough', 0.5, -1.5, 15)):
+    alp.part(PLACES + model + '.glb', (ax, 0, az), math.radians(facing), node=node)
+for i in range(22):                 # Zaun im Halbkreis, offen beim Weg
+    turn = math.radians(8 + i * 7.8)
+    if 80 < math.degrees(turn) < 106:
+        continue
+    fx, fz = math.cos(turn) * 21, math.sin(turn) * 21
+    alp.part(KIT + 'kit_zaun/kit_zaun_fence_2m.tscn', (fx, 0, fz), node='Zaun%02d' % i,
+             extra_basis=basis((0, 90 - math.degrees(turn), 0), (1.42, 1, 1)))
+    alp.part(KIT + 'kit_zaun/kit_zaun_post.tscn', (math.cos(turn + 0.068) * 21, 0, math.sin(turn + 0.068) * 21), node='Pfosten%02d' % i)
+
+# Tannbachschlucht mit Wasserfall und Brückenruine (Form in terrain_shape.py)
+gorge = Placer('Schlucht', *GORGE_ORIGIN, 0)
+gorge.part(PLACES + 'gorge_tannbach.glb', (0, 0, 0), node='Felswaende')
+gorge.part(PLACES + 'bridge_ruins.glb', (0, 0, 0), node='Brueckenruine')
+
+# Birkensee: Steg, Bootsverleih, Volleyballfeld, Badeplatz mit Absperrseil
+Placer('Bootssteg', 150.5, -2.85, 98, 0).part(PLACES + 'lake_jetty.glb', (0, 0, 0), node='Steg')
+Placer('Bootsverleih', 147, SHORE_Y, 111, FACING['e']).part(PLACES + 'boat_rental.glb', (0, 0, 0), node='Haus')
+Placer('Volleyballfeld', 140, SHORE_Y, 135, math.radians(20)).part(PLACES + 'volleyball_court.glb', (0, 0, 0), node='Feld')
+swim = Placer('Badeplatz', *SWIM, math.atan2(-(210 - SWIM[0]), -(95 - SWIM[2])))      # Blick zur Seemitte
+swim.part(PLACES + 'swim_area.glb', (0, 0, 0), node='Ufer')
+swim.part(PLACES + 'swim_rope.glb', (0, -3.2 - SWIM[1], -13), node='Absperrseil')
 
 
 def zone_scene(zone, placers):

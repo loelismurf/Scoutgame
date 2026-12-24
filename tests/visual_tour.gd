@@ -6,7 +6,7 @@
 # Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
 # Mit -- --grafik=ultra (oder hoch, sehr_niedrig …) gilt dieses Grafikprofil; die echten Einstellungen
 # bleiben unberührt (eigene Datei user://tour/settings.cfg).
-# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, natur, dorf, heim, wegmarken, lager, geschichte, entdeckungen, kompass, tagesplan, abbauen) nur diesen
+# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, natur, dorf, heim, wegmarken, orte, lager, geschichte, entdeckungen, kompass, tagesplan, abbauen) nur diesen
 # Teil (schneller beim Prüfen einzelner Fenster).
 # Mit -- --fps misst die Tour an jedem Aussichtspunkt die Bildrate (ohne VSync, nach dem Nachladen der Welt).
 extends Node
@@ -89,6 +89,10 @@ func _run() -> void:
 		return
 	if _only == "wegmarken":
 		await _tour_waymarks()
+		get_tree().quit()
+		return
+	if _only == "orte":
+		await _tour_places()
 		get_tree().quit()
 		return
 	if _only == "lager":
@@ -534,6 +538,17 @@ func _tour_scout_hut(state: PlayerState) -> void:
 
 
 # Wegmarken und Waldorte (Grafik-Auftrag 7c).
+func _tour_places() -> void:
+	await _photo(Vector3(-46, 4.0, -311), Vector3(-65, 2.0, -336), "o1_alp_sonnenegg")
+	await _photo(Vector3(71.5, 2.0, -299), Vector3(68.5, 5.0, -336), "o2_schlucht")
+	await _photo(Vector3(52, 2.4, -319), Vector3(80, 0.5, -323), "o3_brueckenruine")
+	await _photo(Vector3(137, 3.0, 88), Vector3(160, -1.5, 102), "o4_bootssteg")
+	await _photo(Vector3(156, 3.0, 147), Vector3(173, -1.0, 128), "o5_badeplatz")
+	await _photo(Vector3(126, 4.0, 143), Vector3(143, 0.0, 132), "o6_volleyball")
+	await _photo(Vector3(17, 2.2, 208), Vector3(-2, 1.8, 206), "o7_bahnhof")
+	await _photo(Vector3(29, 2.2, 222), Vector3(0, 2.0, 214), "o8_zug")
+
+
 func _tour_waymarks() -> void:
 	await _photo(Vector3(-198, 1.7, -62), Vector3(-203, 3.0, -69), "w1_hochsitz")
 	await _photo(Vector3(-257, 1.5, 35.4), Vector3(-260, 0.6, 40), "w2_fuchsbau")

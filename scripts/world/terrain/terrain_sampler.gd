@@ -7,6 +7,10 @@ extends RefCounted
 
 ## Wie weit (über die halbe Wegbreite hinaus) das Gelände neben einem Weg noch geglättet wird.
 const PATH_CALM_DISTANCE: float = 3.0
+## So weit neben dem Rand einer Schlucht bleibt der Boden ganz ohne Buckel (dort schliesst das Fels-Modell an) …
+const GORGE_EDGE: float = 6.5
+## … und ab hier ist er wieder normal uneben.
+const GORGE_CALM_DISTANCE: float = 12.0
 ## Breite der Böschung eines Baches neben dem Wasser.
 const BANK_WIDTH: float = 2.5
 
@@ -15,6 +19,7 @@ var data: WorldData
 var keep_clear: Array[Vector3] = []
 
 var _paths: Array[Dictionary] = []
+var _gorges: Array[Dictionary] = []
 var _forest: ScatterLayer = null
 
 
@@ -22,6 +27,8 @@ func _init(world: WorldData) -> void:
 	data = world
 	for path: TerrainPath in data.paths:
 		_paths.append(_prepare_path(path))
+	for gorge: TerrainGorge in data.gorges:
+		_gorges.append(_prepare_gorge(gorge))
 	for layer: ScatterLayer in data.scatter_layers:
 		if layer.name == data.forest_layer_name:
 			_forest = layer
@@ -40,6 +47,14 @@ func height_at(x: float, z: float) -> float:
 			calm = maxf(calm, 1.0 - smoothstep(half, half + PATH_CALM_DISTANCE, distance))
 		if path.is_water:
 			height -= path.depth * (1.0 - smoothstep(half * 0.5, half + BANK_WIDTH, distance))
+	for gorge: Dictionary in _gorges:
+		if not (gorge.bounds as Rect2).has_point(Vector2(x, z)):
+			continue
+		var nearest: Vector2 = _nearest_on_line(gorge.points, x, z)
+		var source: TerrainGorge = gorge.source
+		calm = maxf(calm, 1.0 - smoothstep(source.rim_half_width + GORGE_EDGE, source.rim_half_width + GORGE_CALM_DISTANCE, nearest.x))
+		height -= lerpf(source.depth_start, source.depth_end, nearest.y) \
+			* (1.0 - smoothstep(source.floor_half_width, source.rim_half_width, nearest.x))
 	if data.noise != null:
 		height += data.noise.get_noise_2d(x, z) * data.noise_amplitude * (1.0 - calm)
 	for pad: TerrainPad in data.pads:
@@ -69,6 +84,15 @@ func path_clearance(x: float, z: float, max_distance: float = 30.0) -> Array:
 			best = edge
 			water = path.is_water
 	return [best, water]
+
+
+## Abstand zum Rand der nächsten Schlucht (negativ = in der Schlucht).
+func gorge_clearance(x: float, z: float) -> float:
+	var best: float = INF
+	for gorge: Dictionary in _gorges:
+		if (gorge.bounds as Rect2).has_point(Vector2(x, z)):
+			best = minf(best, _nearest_on_line(gorge.points, x, z).x - (gorge.source as TerrainGorge).rim_half_width)
+	return best
 
 
 ## Abstand zum Rand der nächsten ebenen Fläche (negativ = innerhalb).
@@ -209,6 +233,29 @@ func _prepare_path(path: TerrainPath) -> Dictionary:
 		"flattens": path.flattens_ground,
 		"bounds": bounds.grow(path.width * 0.5 + maxf(PATH_CALM_DISTANCE, BANK_WIDTH) + 1.0),
 	}
+
+
+func _prepare_gorge(gorge: TerrainGorge) -> Dictionary:
+	var bounds: Rect2 = Rect2(gorge.points[0], Vector2.ZERO)
+	for point: Vector2 in gorge.points:
+		bounds = bounds.expand(point)
+	return {"source": gorge, "points": gorge.points, "bounds": bounds.grow(gorge.rim_half_width + GORGE_CALM_DISTANCE + 1.0)}
+
+
+# Nächster Punkt auf einem Linienzug: x = Abstand dorthin, y = wie weit entlang der Linie (0 = Anfang, 1 = Ende).
+func _nearest_on_line(points: PackedVector2Array, x: float, z: float) -> Vector2:
+	var point: Vector2 = Vector2(x, z)
+	var best: float = INF
+	var best_along: float = 0.0
+	var walked: float = 0.0
+	for i: int in points.size() - 1:
+		var closest: Vector2 = Geometry2D.get_closest_point_to_segment(point, points[i], points[i + 1])
+		var distance: float = point.distance_to(closest)
+		if distance < best:
+			best = distance
+			best_along = walked + points[i].distance_to(closest)
+		walked += points[i].distance_to(points[i + 1])
+	return Vector2(best, best_along / maxf(walked, 0.001))
 
 
 func _distance_to(path: Dictionary, x: float, z: float) -> float:

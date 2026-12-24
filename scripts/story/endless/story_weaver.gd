@@ -416,7 +416,7 @@ func is_good_place(point: Vector2) -> bool:
 	var sampler: TerrainSampler = _get_sampler()
 	if sampler == null:
 		return true
-	if sampler.pad_clearance(point.x, point.y) < config.pad_margin:
+	if sampler.pad_clearance(point.x, point.y) < config.pad_margin or sampler.gorge_clearance(point.x, point.y) < config.pad_margin:
 		return false
 	var clearance: Array = sampler.path_clearance(point.x, point.y, config.water_margin + 5.0)
 	var edge: float = clearance[0]

@@ -1,228 +1,268 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="palette_mesh"]
-[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_holz/kit_holz_floor_2x2.tscn" id="2_kit_holz_floor_2x2"]
-[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_holz/kit_holz_wall_window_2m.tscn" id="3_kit_holz_wall_window_2m"]
-[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_holz/kit_holz_flower_box.tscn" id="4_kit_holz_flower_box"]
-[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_holz/kit_holz_wall_2m.tscn" id="5_kit_holz_wall_2m"]
-[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_holz/kit_holz_roof_2m.tscn" id="6_kit_holz_roof_2m"]
-[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_holz/kit_holz_roof_ridge_2m.tscn" id="7_kit_holz_roof_ridge_2m"]
-[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_holz/kit_holz_wall_door_2m.tscn" id="8_kit_holz_wall_door_2m"]
-[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_holz/kit_holz_door.tscn" id="9_kit_holz_door"]
-[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_holz/kit_holz_wall_4m.tscn" id="10_kit_holz_wall_4m"]
-[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_holz/kit_holz_corner.tscn" id="11_kit_holz_corner"]
-[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_holz/kit_holz_gable_4m.tscn" id="12_kit_holz_gable_4m"]
-[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_stein/kit_stein_chimney.tscn" id="13_kit_stein_chimney"]
-[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_stein/kit_stein_platform_4m.tscn" id="14_kit_stein_platform_4m"]
-[ext_resource type="PackedScene" path="res://assets/models/places/lw_town_hall.glb" id="15_lw_town_hall"]
-[ext_resource type="PackedScene" path="res://assets/models/places/lw_inn.glb" id="16_lw_inn"]
-[ext_resource type="PackedScene" path="res://assets/models/places/lw_house_aunt.glb" id="17_lw_house_aunt"]
-[ext_resource type="PackedScene" path="res://assets/models/places/lw_house_b.glb" id="18_lw_house_b"]
-[ext_resource type="PackedScene" path="res://assets/models/places/lw_house_c.glb" id="19_lw_house_c"]
-[ext_resource type="PackedScene" path="res://assets/models/places/lw_hotel_gubler.glb" id="20_lw_hotel_gubler"]
-[ext_resource type="PackedScene" path="res://assets/models/places/lw_plaza.glb" id="21_lw_plaza"]
-[ext_resource type="PackedScene" path="res://assets/models/places/lw_fountain.glb" id="22_lw_fountain"]
-[ext_resource type="PackedScene" path="res://scenes/world/nature/tree_leaf.tscn" id="23_tree_leaf"]
-[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_stein/kit_stein_wall_2m.tscn" id="24_kit_stein_wall_2m"]
-[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_stein/kit_stein_pillar.tscn" id="25_kit_stein_pillar"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_stein/kit_stein_platform_4m.tscn" id="2_kit_stein_platform_4m"]
+[ext_resource type="PackedScene" path="res://assets/models/places/rail_straight.glb" id="3_rail_straight"]
+[ext_resource type="PackedScene" path="res://assets/models/places/rail_switch.glb" id="4_rail_switch"]
+[ext_resource type="PackedScene" path="res://assets/models/places/rail_curve.glb" id="5_rail_curve"]
+[ext_resource type="PackedScene" path="res://assets/models/places/rail_buffer.glb" id="6_rail_buffer"]
+[ext_resource type="PackedScene" path="res://assets/models/vehicles/train_regional.glb" id="7_train_regional"]
+[ext_resource type="PackedScene" path="res://assets/models/places/lw_town_hall.glb" id="8_lw_town_hall"]
+[ext_resource type="PackedScene" path="res://assets/models/places/lw_inn.glb" id="9_lw_inn"]
+[ext_resource type="PackedScene" path="res://assets/models/places/lw_house_aunt.glb" id="10_lw_house_aunt"]
+[ext_resource type="PackedScene" path="res://assets/models/places/lw_house_b.glb" id="11_lw_house_b"]
+[ext_resource type="PackedScene" path="res://assets/models/places/lw_house_c.glb" id="12_lw_house_c"]
+[ext_resource type="PackedScene" path="res://assets/models/places/lw_hotel_gubler.glb" id="13_lw_hotel_gubler"]
+[ext_resource type="PackedScene" path="res://assets/models/places/lw_plaza.glb" id="14_lw_plaza"]
+[ext_resource type="PackedScene" path="res://assets/models/places/lw_fountain.glb" id="15_lw_fountain"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/tree_leaf.tscn" id="16_tree_leaf"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_stein/kit_stein_wall_2m.tscn" id="17_kit_stein_wall_2m"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_stein/kit_stein_pillar.tscn" id="18_kit_stein_pillar"]
+[ext_resource type="PackedScene" path="res://assets/models/places/lake_jetty.glb" id="19_lake_jetty"]
+[ext_resource type="PackedScene" path="res://assets/models/places/boat_rental.glb" id="20_boat_rental"]
+[ext_resource type="PackedScene" path="res://assets/models/places/volleyball_court.glb" id="21_volleyball_court"]
+[ext_resource type="PackedScene" path="res://assets/models/places/swim_area.glb" id="22_swim_area"]
+[ext_resource type="PackedScene" path="res://assets/models/places/swim_rope.glb" id="23_swim_rope"]
 
 [node name="Zone_2_2" type="Node3D"]
 editor_description = "Von Hand gesetzte Gebäude und Dekoration der Zone 2/2 (erzeugt mit tools/world/make_world.py – Lage in Metern, Welt-Koordinaten)."
 
-[node name="Bahnhof" type="Node3D" parent="."]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, -6, 199)
+[node name="Perron" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, -6, 209.3)
 
-[node name="Floor00" parent="Bahnhof" instance=ExtResource("2_kit_holz_floor_2x2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -1)
+[node name="Platform0" parent="Perron" instance=ExtResource("2_kit_stein_platform_4m")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -8, 0, 0)
 
-[node name="Floor01" parent="Bahnhof" instance=ExtResource("2_kit_holz_floor_2x2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 1)
+[node name="Platform1" parent="Perron" instance=ExtResource("2_kit_stein_platform_4m")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4, 0, 0)
 
-[node name="Front0" parent="Bahnhof" instance=ExtResource("3_kit_holz_wall_window_2m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -2)
+[node name="Platform2" parent="Perron" instance=ExtResource("2_kit_stein_platform_4m")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 
-[node name="Flowers0" parent="Bahnhof" instance=ExtResource("4_kit_holz_flower_box")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.63, -2.21)
+[node name="Platform3" parent="Perron" instance=ExtResource("2_kit_stein_platform_4m")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4, 0, 0)
 
-[node name="Back0" parent="Bahnhof" instance=ExtResource("5_kit_holz_wall_2m")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -3, 0, 2)
+[node name="Platform4" parent="Perron" instance=ExtResource("2_kit_stein_platform_4m")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8, 0, 0)
 
-[node name="Roof0" parent="Bahnhof" instance=ExtResource("6_kit_holz_roof_2m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 2.7899, 0)
+[node name="Gleis32" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -6, 212)
 
-[node name="Ridge0" parent="Bahnhof" instance=ExtResource("7_kit_holz_roof_ridge_2m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 4.355, 0)
+[node name="Gleis" parent="Gleis32" instance=ExtResource("3_rail_straight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="Floor10" parent="Bahnhof" instance=ExtResource("2_kit_holz_floor_2x2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, -1)
+[node name="Gleis33" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, -6, 212)
 
-[node name="Floor11" parent="Bahnhof" instance=ExtResource("2_kit_holz_floor_2x2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 1)
+[node name="Gleis" parent="Gleis33" instance=ExtResource("3_rail_straight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="Front1" parent="Bahnhof" instance=ExtResource("5_kit_holz_wall_2m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, -2)
+[node name="Gleis34" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, -6, 212)
 
-[node name="Back1" parent="Bahnhof" instance=ExtResource("3_kit_holz_wall_window_2m")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1, 0, 2)
+[node name="Gleis" parent="Gleis34" instance=ExtResource("3_rail_straight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="Roof1" parent="Bahnhof" instance=ExtResource("6_kit_holz_roof_2m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 2.7899, 0)
+[node name="Gleis36" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72, -6, 212)
 
-[node name="Ridge1" parent="Bahnhof" instance=ExtResource("7_kit_holz_roof_ridge_2m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 4.355, 0)
+[node name="Gleis" parent="Gleis36" instance=ExtResource("3_rail_straight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="Floor20" parent="Bahnhof" instance=ExtResource("2_kit_holz_floor_2x2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, -1)
+[node name="Gleis37" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88, -6, 212)
 
-[node name="Floor21" parent="Bahnhof" instance=ExtResource("2_kit_holz_floor_2x2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 1)
+[node name="Gleis" parent="Gleis37" instance=ExtResource("3_rail_straight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="Front2" parent="Bahnhof" instance=ExtResource("8_kit_holz_wall_door_2m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, -2)
+[node name="Gleis38" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 104, -6, 212)
 
-[node name="Door" parent="Bahnhof" instance=ExtResource("9_kit_holz_door")]
-transform = Transform3D(0.4226, 0, -0.9063, 0, 1, 0, 0.9063, 0, 0.4226, 0.42, 0.2, -1.97)
+[node name="Gleis" parent="Gleis38" instance=ExtResource("3_rail_straight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="Back2" parent="Bahnhof" instance=ExtResource("5_kit_holz_wall_2m")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1, 0, 2)
+[node name="Gleis39" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, -6, 212)
 
-[node name="Roof2" parent="Bahnhof" instance=ExtResource("6_kit_holz_roof_2m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 2.7899, 0)
+[node name="Gleis" parent="Gleis39" instance=ExtResource("3_rail_straight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="Ridge2" parent="Bahnhof" instance=ExtResource("7_kit_holz_roof_ridge_2m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 4.355, 0)
+[node name="Gleis40" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 136, -6, 212)
 
-[node name="Floor30" parent="Bahnhof" instance=ExtResource("2_kit_holz_floor_2x2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -1)
+[node name="Gleis" parent="Gleis40" instance=ExtResource("3_rail_straight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="Floor31" parent="Bahnhof" instance=ExtResource("2_kit_holz_floor_2x2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 1)
+[node name="Gleis41" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 152, -6, 212)
 
-[node name="Front3" parent="Bahnhof" instance=ExtResource("5_kit_holz_wall_2m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -2)
+[node name="Gleis" parent="Gleis41" instance=ExtResource("3_rail_straight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="Back3" parent="Bahnhof" instance=ExtResource("3_kit_holz_wall_window_2m")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3, 0, 2)
+[node name="Gleis42" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 168, -6, 212)
 
-[node name="Roof3" parent="Bahnhof" instance=ExtResource("6_kit_holz_roof_2m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 2.7899, 0)
+[node name="Gleis" parent="Gleis42" instance=ExtResource("3_rail_straight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="Ridge3" parent="Bahnhof" instance=ExtResource("7_kit_holz_roof_ridge_2m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 4.355, 0)
+[node name="Gleis43" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 184, -6, 212)
 
-[node name="SideLeft" parent="Bahnhof" instance=ExtResource("10_kit_holz_wall_4m")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4, 0, 0)
+[node name="Gleis" parent="Gleis43" instance=ExtResource("3_rail_straight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="SideRight" parent="Bahnhof" instance=ExtResource("10_kit_holz_wall_4m")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4, 0, 0)
+[node name="Gleis44" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 200, -6, 212)
 
-[node name="Corner00" parent="Bahnhof" instance=ExtResource("11_kit_holz_corner")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -2)
+[node name="Gleis" parent="Gleis44" instance=ExtResource("3_rail_straight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="Corner02" parent="Bahnhof" instance=ExtResource("11_kit_holz_corner")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 2)
+[node name="Gleis45" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 216, -6, 212)
 
-[node name="Corner20" parent="Bahnhof" instance=ExtResource("11_kit_holz_corner")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -2)
+[node name="Gleis" parent="Gleis45" instance=ExtResource("3_rail_straight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="Corner22" parent="Bahnhof" instance=ExtResource("11_kit_holz_corner")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 2)
+[node name="Gleis46" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 232, -6, 212)
 
-[node name="GableLeft" parent="Bahnhof" instance=ExtResource("12_kit_holz_gable_4m")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4, 3, 0)
+[node name="Gleis" parent="Gleis46" instance=ExtResource("3_rail_straight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="GableRight" parent="Bahnhof" instance=ExtResource("12_kit_holz_gable_4m")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4, 3, 0)
+[node name="Gleis47" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 248, -6, 212)
 
-[node name="Chimney" parent="Bahnhof" instance=ExtResource("13_kit_stein_chimney")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0, 0.9)
+[node name="Gleis" parent="Gleis47" instance=ExtResource("3_rail_straight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="Platform0" parent="Bahnhof" instance=ExtResource("14_kit_stein_platform_4m")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -8, 0, -10.3)
+[node name="Abstellgleis" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 64, -6, 212)
 
-[node name="Platform1" parent="Bahnhof" instance=ExtResource("14_kit_stein_platform_4m")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4, 0, -10.3)
+[node name="RailSwitch" parent="Abstellgleis" instance=ExtResource("4_rail_switch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="Platform2" parent="Bahnhof" instance=ExtResource("14_kit_stein_platform_4m")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -10.3)
+[node name="RailCurve" parent="Abstellgleis" instance=ExtResource("5_rail_curve")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="Platform3" parent="Bahnhof" instance=ExtResource("14_kit_stein_platform_4m")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4, 0, -10.3)
+[node name="Nebengleis0" parent="Abstellgleis" instance=ExtResource("3_rail_straight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 0, -4.5)
 
-[node name="Platform4" parent="Bahnhof" instance=ExtResource("14_kit_stein_platform_4m")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8, 0, -10.3)
+[node name="Nebengleis1" parent="Abstellgleis" instance=ExtResource("3_rail_straight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52, 0, -4.5)
+
+[node name="Nebengleis2" parent="Abstellgleis" instance=ExtResource("3_rail_straight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68, 0, -4.5)
+
+[node name="Nebengleis3" parent="Abstellgleis" instance=ExtResource("3_rail_straight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 84, 0, -4.5)
+
+[node name="Prellbock" parent="Abstellgleis" instance=ExtResource("6_rail_buffer")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 91.5, 0, -4.5)
+
+[node name="Zug" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -6, 216.5)
+
+[node name="Regionalzug" parent="Zug" instance=ExtResource("7_train_regional")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Gemeindehaus" type="Node3D" parent="."]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 23.8, -2, 98)
 
-[node name="Haus" parent="Gemeindehaus" instance=ExtResource("15_lw_town_hall")]
+[node name="Haus" parent="Gemeindehaus" instance=ExtResource("8_lw_town_hall")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="HausOst" type="Node3D" parent="."]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 26.4, -2, 124)
 
-[node name="Haus" parent="HausOst" instance=ExtResource("16_lw_inn")]
+[node name="Haus" parent="HausOst" instance=ExtResource("9_lw_inn")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="HausNordost" type="Node3D" parent="."]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 21.5, -2, 78)
 
-[node name="Haus" parent="HausNordost" instance=ExtResource("17_lw_house_aunt")]
+[node name="Haus" parent="HausNordost" instance=ExtResource("10_lw_house_aunt")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="HausGasse" type="Node3D" parent="."]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 46, -2, 97.1)
 
-[node name="Haus" parent="HausGasse" instance=ExtResource("18_lw_house_b")]
+[node name="Haus" parent="HausGasse" instance=ExtResource("11_lw_house_b")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="HausSued" type="Node3D" parent="."]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 35.1, -2, 158)
 
-[node name="Haus" parent="HausSued" instance=ExtResource("19_lw_house_c")]
+[node name="Haus" parent="HausSued" instance=ExtResource("12_lw_house_c")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="HotelGubler" type="Node3D" parent="."]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 16.2, -3.5, 172)
 
-[node name="Haus" parent="HotelGubler" instance=ExtResource("20_lw_hotel_gubler")]
+[node name="Haus" parent="HotelGubler" instance=ExtResource("13_lw_hotel_gubler")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Dorfplatz" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2, 115)
 
-[node name="Pflaster" parent="Dorfplatz" instance=ExtResource("21_lw_plaza")]
+[node name="Pflaster" parent="Dorfplatz" instance=ExtResource("14_lw_plaza")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="Brunnen" parent="Dorfplatz" instance=ExtResource("22_lw_fountain")]
+[node name="Brunnen" parent="Dorfplatz" instance=ExtResource("15_lw_fountain")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -8, 0, 0)
 
-[node name="Platzbaum0" parent="Dorfplatz" instance=ExtResource("23_tree_leaf")]
+[node name="Platzbaum0" parent="Dorfplatz" instance=ExtResource("16_tree_leaf")]
 transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, -12, 0, -12)
 
-[node name="Platzbaum1" parent="Dorfplatz" instance=ExtResource("23_tree_leaf")]
+[node name="Platzbaum1" parent="Dorfplatz" instance=ExtResource("16_tree_leaf")]
 transform = Transform3D(0.4351, 0, 0.5483, 0, 0.7, 0, -0.5483, 0, 0.4351, -12, 0, 12)
 
-[node name="Platzbaum2" parent="Dorfplatz" instance=ExtResource("23_tree_leaf")]
+[node name="Platzbaum2" parent="Dorfplatz" instance=ExtResource("16_tree_leaf")]
 transform = Transform3D(-0.159, 0, 0.6817, 0, 0.7, 0, -0.6817, 0, -0.159, 12, 0, -14)
 
-[node name="Platzbaum3" parent="Dorfplatz" instance=ExtResource("23_tree_leaf")]
+[node name="Platzbaum3" parent="Dorfplatz" instance=ExtResource("16_tree_leaf")]
 transform = Transform3D(-0.6329, 0, 0.2992, 0, 0.7, 0, -0.2992, 0, -0.6329, 12, 0, 14)
 
-[node name="Mauer0" parent="Dorfplatz" instance=ExtResource("24_kit_stein_wall_2m")]
+[node name="Mauer0" parent="Dorfplatz" instance=ExtResource("17_kit_stein_wall_2m")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16, 0, -3)
 
-[node name="Mauer1" parent="Dorfplatz" instance=ExtResource("24_kit_stein_wall_2m")]
+[node name="Mauer1" parent="Dorfplatz" instance=ExtResource("17_kit_stein_wall_2m")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16, 0, -1)
 
-[node name="Mauer2" parent="Dorfplatz" instance=ExtResource("24_kit_stein_wall_2m")]
+[node name="Mauer2" parent="Dorfplatz" instance=ExtResource("17_kit_stein_wall_2m")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16, 0, 1)
 
-[node name="Mauer3" parent="Dorfplatz" instance=ExtResource("24_kit_stein_wall_2m")]
+[node name="Mauer3" parent="Dorfplatz" instance=ExtResource("17_kit_stein_wall_2m")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16, 0, 3)
 
-[node name="Pfeiler0" parent="Dorfplatz" instance=ExtResource("25_kit_stein_pillar")]
+[node name="Pfeiler0" parent="Dorfplatz" instance=ExtResource("18_kit_stein_pillar")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, -4)
 
-[node name="Pfeiler1" parent="Dorfplatz" instance=ExtResource("25_kit_stein_pillar")]
+[node name="Pfeiler1" parent="Dorfplatz" instance=ExtResource("18_kit_stein_pillar")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, 4)
+
+[node name="Bootssteg" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 150.5, -2.85, 98)
+
+[node name="Steg" parent="Bootssteg" instance=ExtResource("19_lake_jetty")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Bootsverleih" type="Node3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 147, -2.4, 111)
+
+[node name="Haus" parent="Bootsverleih" instance=ExtResource("20_boat_rental")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Volleyballfeld" type="Node3D" parent="."]
+transform = Transform3D(0.9397, 0, 0.342, 0, 1, 0, -0.342, 0, 0.9397, 140, -2.4, 135)
+
+[node name="Feld" parent="Volleyballfeld" instance=ExtResource("21_volleyball_court")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Badeplatz" type="Node3D" parent="."]
+transform = Transform3D(0.6905, 0, -0.7234, 0, 1, 0, 0.7234, 0, 0.6905, 166, -2.9, 137)
+
+[node name="Ufer" parent="Badeplatz" instance=ExtResource("22_swim_area")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Absperrseil" parent="Badeplatz" instance=ExtResource("23_swim_rope")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, -13)

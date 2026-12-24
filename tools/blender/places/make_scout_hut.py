@@ -301,10 +301,10 @@ def long_table(stage: bs.Stage, at: Vector, rng: random.Random) -> None:
     cloth(part, Vector((at.x, at.y, top)), (0.50, 1.7), ((0.0, 0.12, WINE), (0.12, 0.16, SAND), (0.16, 0.84, WINE), (0.84, 0.88, SAND), (0.88, 1.0, WINE)))
     lantern(part, Vector((at.x + 0.08, at.y - 0.40, top)), rng)
     jug = Vector((at.x - 0.05, at.y + 0.08, top))
-    turned(part, jug, [(0.05, 0.0), (0.085, 0.07), (0.075, 0.15), (0.05, 0.21), (0.065, 0.25)], "papier")
+    hs.turned(part, jug, [(0.05, 0.0), (0.085, 0.07), (0.075, 0.15), (0.05, 0.21), (0.065, 0.25)], "papier")
     ps.crossed(part, ["meadow_a", "meadow_b"], 3, 0.36, 0.05, 0.1, at=jug + UP * 0.20)
     bowl = Vector((at.x + 0.02, at.y + 0.58, top))
-    turned(part, bowl, [(0.07, 0.0), (0.13, 0.05), (0.15, 0.10), (0.13, 0.095)], "holz_mittel")
+    hs.turned(part, bowl, [(0.07, 0.0), (0.13, 0.05), (0.15, 0.10), (0.13, 0.095)], "holz_mittel")
     for k in range(6):
         turn = k * 1.25
         hs.ball(part, bowl + Vector((math.cos(turn) * 0.07 * (k > 0), math.sin(turn) * 0.07 * (k > 0), 0.115 + 0.03 * (k == 0))), (0.085,) * 3, rng.choice(("beere", "stoff_rot", "blume_gelb")), 7, 4)
@@ -337,22 +337,15 @@ def rug(part: ms.Part, at: tuple[float, float], size: tuple[float, float]) -> No
     hs.merge(part, source, Matrix.Translation((at[0], at[1], FLOOR)) @ Matrix.Rotation(math.pi / 2, 4, "Z"))
 
 
-def turned(part: ms.Part, at: Vector, rows: list[tuple[float, float]], swatch: str, sides: int = 10) -> None:
-    """Gedrehtes Gefäss aus der Palette; rows: (Radius, Höhe)."""
-    source = ms.Part()
-    ms.tube(source, [at + UP * (z + 0.0001 * i) for i, (_r, z) in enumerate(rows)], [r for r, _z in rows], sides, "x", caps=("x", "x"))
-    cs.iron(part, source, swatch)
-
-
 def lantern(part: ms.Part, at: Vector, rng: random.Random) -> None:
-    turned(part, at, [(0.075, 0.0), (0.08, 0.05), (0.05, 0.065)], "eisen", 8)
-    turned(part, at + UP * 0.065, [(0.05, 0.0), (0.062, 0.07), (0.045, 0.14)], "stroh", 8)
-    turned(part, at + UP * 0.205, [(0.06, 0.0), (0.05, 0.03), (0.02, 0.06)], "eisen", 8)
+    hs.turned(part, at, [(0.075, 0.0), (0.08, 0.05), (0.05, 0.065)], "eisen", 8)
+    hs.turned(part, at + UP * 0.065, [(0.05, 0.0), (0.062, 0.07), (0.045, 0.14)], "stroh", 8)
+    hs.turned(part, at + UP * 0.205, [(0.06, 0.0), (0.05, 0.03), (0.02, 0.06)], "eisen", 8)
     hs.pipe(part, [at + Vector((math.cos(t) * 0.085, 0, 0.17 + math.sin(t) * 0.13)) for t in [k / 6 * math.pi for k in range(7)]], 0.005, "eisen", 4)
 
 
 def pot(part: ms.Part, at: Vector, rng: random.Random) -> None:
-    turned(part, at, [(0.06, 0.0), (0.085, 0.13), (0.095, 0.15)], "ziegel")
+    hs.turned(part, at, [(0.06, 0.0), (0.085, 0.13), (0.095, 0.15)], "ziegel")
     ps.crossed(part, ["geraniums"], 2, 0.38, 0.03, 0.1, at=at + UP * 0.12)
 
 
@@ -400,11 +393,11 @@ def kitchen(stage: bs.Stage, frame: Matrix, rng: random.Random) -> None:
                 hs.wood_beam(part, frame, (x0 - 0.04, -0.14 - 0.225 * i, 0.85), (x1 + 0.04, -0.14 - 0.225 * i, 0.85), (0.218, 0.06), WARM, rng, UP)
     top = 0.885
     pan = frame @ Vector((0.95, -0.34, top))
-    turned(part, pan, [(0.15, 0.0), (0.18, 0.05), (0.17, 0.17), (0.18, 0.18)], "eisen", 12)
-    turned(part, pan + UP * 0.18, [(0.18, 0.0), (0.10, 0.045), (0.02, 0.05)], "eisen", 12)
-    turned(part, frame @ Vector((0.15, -0.42, top)), [(0.045, 0.0), (0.045, 0.10)], "moos", 8)
+    hs.turned(part, pan, [(0.15, 0.0), (0.18, 0.05), (0.17, 0.17), (0.18, 0.18)], "eisen", 12)
+    hs.turned(part, pan + UP * 0.18, [(0.18, 0.0), (0.10, 0.045), (0.02, 0.05)], "eisen", 12)
+    hs.turned(part, frame @ Vector((0.15, -0.42, top)), [(0.045, 0.0), (0.045, 0.10)], "moos", 8)
     hs.box(part, (0.26, 0.03, 0.42), frame @ Matrix.Translation((0.52, -0.08, top + 0.20)) @ Matrix.Rotation(0.2, 4, "X"), HONEY, rng)
-    turned(part, frame @ Vector((0.75, -0.40, 0.0)), [(0.13, 0.0), (0.17, 0.30), (0.175, 0.31)], "blech", 12)
+    hs.turned(part, frame @ Vector((0.75, -0.40, 0.0)), [(0.13, 0.0), (0.17, 0.30), (0.175, 0.31)], "blech", 12)
     ps_box = frame @ Matrix.Translation((-0.1, -0.26, top + 0.10))
     hs.flower_box(part, ps_box, 0.62, rng)
     hs.solid_box(stage, frame, (-1.95, 0, 0), (1.30, -0.70, 0.88))
@@ -423,7 +416,7 @@ def shelf(stage: bs.Stage, frame: Matrix, rng: random.Random) -> None:
     things += [(0.18, 1.445, [(0.06, 0.0), (0.11, 0.08)], "holz_mittel"), (0.47, 1.445, [(0.06, 0.0), (0.11, 0.08)], "holz_mittel")]
     things += [(-0.50, 1.045, [(0.07, 0.0), (0.07, 0.17)], "moos"), (-0.30, 1.045, [(0.07, 0.0), (0.07, 0.17)], "moos")]
     for x, z, rows, swatch in things:
-        turned(part, frame @ Vector((x, -deep / 2, z)), rows, swatch, 9)
+        hs.turned(part, frame @ Vector((x, -deep / 2, z)), rows, swatch, 9)
     for k in range(3):                          # gefaltete Tücher und Decken
         hs.box(part, (0.52, 0.28, 0.055), frame @ Matrix.Translation((0.26, -deep / 2, 1.075 + 0.058 * k)), WARM, rng, "stroh")
         hs.box(part, (0.60, 0.30, 0.085), frame @ Matrix.Translation((0.20, -deep / 2, 0.69 + 0.09 * k)), WARM, rng, "stoff_rot" if k != 1 else "beere")

@@ -303,6 +303,21 @@ Türloch, Boden, Decke, Dach. So bleibt das Haus gleich begehbar, egal welche Au
 - **Neuer Hochsitz:** `scenes/world/places/hochsitz.tscn` ist mit Leiter fertig; mit `Placer(...)` in `make_world.py` setzen.
 - **Neuer Steg:** zwei kleine Terrain-Flächen (`pads`) mit der Höhe `BRIDGE_Y` halten die Ufer gleich hoch.
 
+### Alp, See, Schlucht und Bahn
+
+`make_alp.py` (Wohnhaus, Stall, Käserei, Hofladen, Trog, Bootsverleih; einzeln mit `ALP=barn`), `make_lake.py` (Steg,
+Badeplatz, Absperrseil, Volleyballfeld), `make_station.py` (Bahnhof, Gleise, Zug) und `make_gorge.py` (Schlucht mit
+Wasserfall, Brückenruine), alle in `places/`. Bilder: Bildertour mit `--nur=orte`.
+
+- **Schlucht verändern:** Verlauf, Breite und Tiefe stehen in `tools/world/terrain_shape.py` (`GORGE`). Danach **beides**
+  laufen lassen: `python tools/world/make_world.py .` (gräbt den Boden) und `build_models.py make_gorge --import` (Felsen).
+- **Gleise:** `rail_straight` ist 16 m lang (Mitte im Ursprung). `rail_switch` und `rail_curve` haben denselben Ursprung und
+  führen zusammen auf ein 4.5 m entferntes Nebengleis. Das Schotterbett ist ein Weg mit der Farbe `kies`.
+- **Modell geht in die Wiese über:** Material `terrain_ground` benutzen; die Vertex-Farbe mischt Gras (rot), Waldboden
+  (grün) und trockenes Gras (blau).
+- **Bergpanorama:** `tools/textures/build_panorama.py` schneidet das Bild zu. Grösse, Höhe und Dunst stehen am Knoten
+  `Panorama` in `tannental.tscn`.
+
 ### Neue Pflanze hinzufügen
 
 1. Feld in `atlas_cells.py` eintragen (`PLANTS`), Ausschnitt aus dem Konzeptblatt in `build_plant_atlas.py` (`VIEWS`).

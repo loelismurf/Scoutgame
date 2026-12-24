@@ -65,7 +65,6 @@
 [ext_resource type="PackedScene" path="res://scenes/world/landmarks/gumpe_steine.tscn" id="lm_gumpe_steine"]
 [ext_resource type="PackedScene" path="res://scenes/world/landmarks/rastbank.tscn" id="lm_rastbank"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/camp/shelter.tscn" id="b_shelter"]
-[ext_resource type="PackedScene" path="res://scenes/world/landmarks/steg.tscn" id="lm_steg"]
 [ext_resource type="PackedScene" path="res://scenes/world/landmarks/steinmann.tscn" id="lm_steinmann"]
 [ext_resource type="PackedScene" path="res://scenes/world/landmarks/wegweiser.tscn" id="lm_wegweiser"]
 [ext_resource type="PackedScene" path="res://assets/models/places/cairn_b.glb" id="lm_cairn_b"]
@@ -82,6 +81,14 @@
 [ext_resource type="PackedScene" path="res://scenes/world/nature/tree_treehouse.tscn" id="nt_treehouse"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/naehtisch.tscn" id="b_naehtisch"]
 [ext_resource type="PackedScene" path="res://scenes/world/nature/log_fallen.tscn" id="nt_log"]
+[ext_resource type="Script" path="res://scripts/world/mountain_panorama.gd" id="panorama_script"]
+[ext_resource type="Shader" path="res://assets/materials/panorama.gdshader" id="panorama_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/sky/mountains.png" id="panorama_texture"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_panorama"]
+render_priority = -100
+shader = ExtResource("panorama_shader")
+shader_parameter/mountains = ExtResource("panorama_texture")
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
 sky_top_color = Color(0.3, 0.5, 0.82, 1)
@@ -138,10 +145,15 @@ directional_shadow_max_distance = 150.0
 [node name="Clock" type="Node" parent="."]
 script = ExtResource("34_clock")
 
-[node name="Sky" type="Node" parent="." node_paths=PackedStringArray("world", "clock")]
+[node name="Sky" type="Node" parent="." node_paths=PackedStringArray("world", "clock", "panorama")]
 script = ExtResource("35_sky")
 world = NodePath("..")
 clock = NodePath("../Clock")
+panorama = NodePath("../Panorama")
+
+[node name="Panorama" type="MeshInstance3D" parent="."]
+material_override = SubResource("ShaderMaterial_panorama")
+script = ExtResource("panorama_script")
 
 [node name="Landscape" type="Node3D" parent="."]
 script = ExtResource("2_streamer")
@@ -729,8 +741,6 @@ position = Vector3(146, 0, 98)
 script = ExtResource("d_spot")
 discovery = ExtResource("d_birkensee_steg")
 radius = 8.0
-
-[node name="Landmark" parent="Discoveries/BirkenseeSteg" instance=ExtResource("lm_steg")]
 
 [node name="TannbachGumpe" type="Area3D" parent="Discoveries" groups=["snap_to_ground"]]
 position = Vector3(62, 0, -222)

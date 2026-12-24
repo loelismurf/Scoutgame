@@ -27,6 +27,7 @@ extends Resource
 @export var hills: Array[TerrainHill] = []
 @export var pads: Array[TerrainPad] = []
 @export var paths: Array[TerrainPath] = []
+@export var gorges: Array[TerrainGorge] = []
 ## Material des Bodens (Shader, der die Bodenschichten mischt): assets/materials/terrain.tres.
 ## Ein eigenes Material bekommt die Anteile der Schichten 0–3 als Vertex-Farbe (COLOR) und 4–7 als CUSTOM0.
 @export var terrain_material: Material

@@ -370,9 +370,13 @@ func _build_lakes() -> void:
 	for hill: TerrainHill in world_data.hills:
 		if not hill.has_water:
 			continue
-		var plane: PlaneMesh = PlaneMesh.new()
-		plane.size = Vector2.ONE * hill.radius * 2.0
-		var lake: MeshInstance3D = _mesh_node("Lake_" + hill.name, plane, world_data.water_material)
+		var disc: CylinderMesh = CylinderMesh.new()  # nur der Deckel: eine runde Wasserfläche
+		disc.top_radius = hill.radius
+		disc.height = 0.01
+		disc.radial_segments = 48
+		disc.rings = 0
+		disc.cap_bottom = false
+		var lake: MeshInstance3D = _mesh_node("Lake_" + hill.name, disc, world_data.water_material)
 		lake.position = Vector3(hill.center.x, hill.water_level, hill.center.y)
 		add_child(lake)
 

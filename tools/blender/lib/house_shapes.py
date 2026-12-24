@@ -154,6 +154,13 @@ def pipe(part: ms.Part, points: list, radius: float, swatch: str, sides: int = 6
     cs.iron(part, source, swatch)
 
 
+def turned(part: ms.Part, at: Vector, rows: list[tuple[float, float]], swatch: str, sides: int = 10) -> None:
+    """Gedrehtes Gefäss aus der Palette; rows: (Radius, Höhe)."""
+    source = ms.Part()
+    ms.tube(source, [at + UP * (z + 0.0001 * i) for i, (_r, z) in enumerate(rows)], [r for r, _z in rows], sides, "x", caps=("x", "x"))
+    cs.iron(part, source, swatch)
+
+
 # ---------------------------------------------------------------------------------------------- Wände
 
 def flat_wall(part: ms.Part, frame: Matrix, x: tuple[float, float], z: tuple[float, float], material: str, openings: list[Opening] = (),
