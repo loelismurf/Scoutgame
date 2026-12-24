@@ -11,7 +11,7 @@ Technik: [E-023](entscheidungen.md).
 | **Niedrig** | Compatibility | 300 m | 50 % | bis 38 m | 1 Stufe, 60 m | – | MSAA 2× |
 | **Mittel** | Forward+ | 450 m | 75 % | bis 55 m | 2 Stufen, 100 m | Umgebungsverdeckung, Leuchten | FXAA |
 | **Hoch** (Standard) | Forward+ | 650 m | 100 % | bis 75 m | 4 Stufen, 160 m, weich | + indirektes Licht, volumetrischer Nebel | MSAA 2× |
-| **Ultra** | Forward+ | 900 m | 100 % | bis 110 m | 4 Stufen, 260 m, sehr weich, Gras wirft Schatten | + globale Beleuchtung (SDFGI) | MSAA 4× + TAA |
+| **Ultra** | Forward+ | 900 m | 100 % | bis 110 m | 4 Stufen, 200 m, weich, Gras wirft Schatten | + globale Beleuchtung (SDFGI) | MSAA 4× + TAA |
 
 Die Berge am Horizont (Fernlandschaft) sind in jedem Profil sichtbar; die Sichtweite bestimmt, wie weit
 Zonen mit Bäumen und Häusern geladen werden. Gras und Blumen haben zusätzlich eine eigene, kurze Sichtweite

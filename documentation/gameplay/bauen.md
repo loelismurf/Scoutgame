@@ -6,7 +6,7 @@ Stand: 2026-12-21. Entscheidung: [E-046](../architecture/entscheidungen.md).
 - **Teil 2** beschreibt, was **werden soll**: Eigenheim, Vereinsheim und Lager, dazu Dörfer, die von
   selbst entstehen. Die Dörfer (E-057) sowie Eigenheim und Vereinsheim (E-066) sind programmiert, beschrieben in
   [Pfadiheime und Eigenheime](heime.md). Wo dieser Teil davon abweicht, gilt `heime.md`: Statt drei fester Stufen baut man
-  frei aus Elementen auf bis zu vier Geschossen, und die Häuser sind begehbar. Offen ist das Lagerfeld (2.7).
+  frei aus Elementen auf bis zu vier Geschossen, und die Häuser sind begehbar. Das Lagerfeld (2.7) ist umgesetzt, siehe 1.4.
 - **Teil 3** nennt die Umsetzungsschritte und die offenen Fragen.
 
 ---
@@ -68,12 +68,13 @@ B → Baumenü → Bauplan wählen
 
 ## 1.4 Das Lager und das Bauen
 
-Zelte, Fahne und Kochstelle des Lagers (`CampSite`) sind **feste Kulisse**, die beim Lagerstart erscheint und
-am Schluss verschwindet. Jeder sieht nur sein eigenes Lager. Die Abbau-Aufgabe (`camp_abbau`) besteht aus zwei
-Klicks und einem Gespräch.
+Mit dem Lagerstart teilt der Server ein **Lagerfeld** zu (12 × 12 m, vier Felder südlich der Lagerwiese). Darauf stellt man über das
+Baumenü Zweierzelt, Gruppenzelt, Lagertor, Fahnenmast, Wimpelkette, Lagertisch, Sitzbank und Feuerstelle auf. Nach dem letzten
+Programmpunkt geht nur noch Abbauen; das Lager endet erst auf einem leeren Feld. Das Material kommt zurück, und was nicht in den Rucksack
+passt, wartet bei Luca. Zelte und Küche der Falkennest (`CampSite`) bleiben Kulisse und verschwinden beim Schritt «Zelte abbauen».
 
-Wirklich gebaut wird nur in der Aktivität «Lagerbau»: eine Sitzbank in einer Bauzone. Diese Bank ist ein
-normales, dauerhaftes Gebäude. Sie **bleibt nach dem Lager stehen**.
+Werte: `data/buildings/*.tres` (`costs`, `allowed_in`), `data/camps/camp_rules.tres` (`max_builds`, `depot_npc`),
+`data/balancing/rules.tres` (`max_public_buildings`). Technik: `scripts/camp/camp_fields.gd`, Entscheid E-069.
 
 ## 1.5 Technik
 
@@ -106,14 +107,14 @@ Veränderbare Werte: Kosten, Grundfläche und Stufe in `data/buildings/`, `max_b
 
 1. **Keine persönliche Fläche.** Das [Konzept](../konzept/03-spielsysteme.md) sieht eine persönliche Parzelle
    vor, sie fehlt.
-2. **Keine Obergrenze pro Spieler.** Eine einzelne Person kann die öffentlichen Zonen vollstellen. Andere können
+2. **Obergrenze pro Spieler: behoben (E-069).** Vorher: Eine einzelne Person kann die öffentlichen Zonen vollstellen. Andere können
    ihre Bauten nicht entfernen. Die Quests «Eine Bank fürs Falkennest» und «Eine Feuerstelle fürs Heim» brauchen aber
    freien Platz.
-3. **Lagerbauten bleiben stehen** (siehe 1.4).
+3. **Lagerbauten bleiben stehen:** behoben (E-069, siehe 1.4).
 4. **Abteilungsplätze sind klein:** Eine Waldhütte füllt rund ein Drittel. Und es gibt nur vier Plätze.
 5. **Material von Abteilungsbauten** landet beim Abbauen im Rucksack der Abteilungsleitung, nicht im
    Materiallager.
-6. **Freigabe «alle» erlaubt auch das Abbauen:** `Permissions.can_modify` lässt bei `access = all` jeden
+6. **Freigabe «alle» erlaubt auch das Abbauen:** behoben (E-069). Vorher: `Permissions.can_modify` lässt bei `access = all` jeden
    abbauen. Gemeint ist die Freigabe laut Kommentar in derselben Datei nur fürs Mithelfen. Möglich ist das
    heute bei einer Baustelle, an der sonst noch niemand etwas beigetragen hat.
 7. **Unebener Boden:** Das Gefälle prüft nur die Vorschau beim Client. Der Server prüft bloss, ob die

@@ -993,3 +993,28 @@ Vorlage für neue Einträge:
   eigene Innenraum-Instanz (Haus aussen und innen wären nicht dasselbe).
 - Folgen: Das Gelände ändert sich im laufenden Spiel (`TerrainLot`). Ein grosses Heim hat rund 570 Bauteile (etwa 135 KB beim Beitritt),
   die Obergrenzen stehen in `data/balancing/homes.tres`. Baukosten müssen im Spieltest gemessen werden.
+
+## E-067: Rezepte an drei Kochstellen und Sammeln in der Landschaft
+- Datum: 2026-12-24
+- Entscheid: Feuerstelle, Backofen und Nähtisch sind Werkstationen mit eigenen Rezepten (`data/recipes/`). Pilze und Kräuter wachsen
+  als Streuschicht auch im offenen Land und werden über `HarvestField` geerntet. Vor dem ersten Mal erscheint ein Sicherheitshinweis.
+- Folgen: Milch, Eier und Wolle vom Hof haben eine Verwendung. Ein Test verhindert, dass Herstellen eine Geldmaschine wird.
+
+## E-068: Handel und Aufgaben in jedem Dorf im offenen Land
+- Datum: 2026-12-24
+- Entscheid: Jedes Dorf, jeder Weiler und jede Alp hat einen Stand (Marktfahrer, Hofbäuerin, Senn) mit Laden und wiederholbaren Aufgaben.
+  Jedes Dorf sucht einen Gegenstand und zahlt dafür mehr (`wildland.tres`: `traders`, `wanted_items`, `wanted_price_factor`).
+- Folgen: Reisen lohnt sich ohne Zeitdruck. Gesuchtes kann man nirgends kaufen, nur herstellen oder sammeln.
+
+## E-069: Lagerbauten gehören zum Lager, nicht zur Welt
+- Datum: 2026-12-24
+- Entscheid: Vier Lagerfelder bei der Lagerwiese. Der Server teilt jedem laufenden Lager eines zu (`CampFields`). Was darauf steht,
+  merkt sich der Lagerzustand (`CampState.builds`), gemessen ab der Feldmitte. Geht die Person, wird eingepackt; kommt sie wieder, steht
+  alles auf einem freien Feld. Das Lager endet erst, wenn nichts mehr steht. Was nicht in den Rucksack passt, wartet bei Luca.
+- Folgen: Der Spielstand der Welt enthält keine Lagerbauten. Öffentliche Bauzonen haben eine Obergrenze pro Person
+  (`rules.tres`: `max_public_buildings`), und die Freigabe «alle» gilt nur noch fürs Mithelfen, nicht fürs Abbauen.
+
+## E-070: Profil Ultra mit Schattenkarte 4096
+- Datum: 2026-12-24
+- Entscheid: Schattenkarte 4096 statt 8192, 200 statt 260 m, Weichheit 3 statt 4. Im Bildvergleich bei der Alp kein sichtbarer Unterschied.
+- Folgen: Alp Sonnenegg 64 statt 43 Bilder pro Sekunde (1920 × 1080, RTX 3060). Godot rundet die Kartengrösse auf Zweierpotenzen.

@@ -18,7 +18,7 @@ Falkennest**: die Eule (Mentorin) sowie **Luca** und **Ayla** (NPC-Jugendliche) 
 | 3. Material vorbereiten | Materialliste: vorhanden / fehlt, rot und grün | `CampTemplate.material_for`, `CampService.missing_material` |
 | 4. Lager starten | Nur mit vollständigem Material; Lebensmittel gehen in die Lagerküche | `request_start`; Zelte, Fahne und Kochstelle erscheinen (`CampSite`) |
 | 5. Aktivität durchführen | Jeder Block ist eine Mission im Tagebuch (Kategorie «camp») | Mission aus Aktivitätstyp (`data/camps/activity_types/`) |
-| 6. Lager abschliessen | Abbau (Zelte, Aufräumen, Verabschieden), Belohnung, Lagerabzeichen, Lagerchronik | Quest `camp_abbau`, `CampService._finish` |
+| 6. Lager abschliessen | Abbau (eigenes Lagerfeld, Zelte, Aufräumen, Verabschieden), Belohnung, Lagerabzeichen, Lagerchronik | Quest `camp_abbau`, `CampService._finish` |
 | 7. Fortschritt speichern | Lager läuft nach dem Neustart an derselben Stelle weiter; Chronik und Abzeichen bleiben | `CampState` im Spielstand, `CampService.resume` beim Laden |
 
 Das Lager zählt in Programmblöcken, nicht in Echtzeit: Es geht nur weiter, wenn man spielt (Konzept:
@@ -38,7 +38,8 @@ Aktivitätstyp gilt, steht in der Aktivität (`activityType`) oder in der Zuordn
 | Aktivitätstyp | Mission |
 |---|---|
 | Geländespiel | Posten im Wald finden (Karte!), Zeichen holen, zur Lagerfahne bringen |
-| Lagerbau | Sitzbank in der Bauzone bauen, Luca zeigen (die Bank bleibt heute nach dem Lager stehen; geplant sind Lagerbauten, die vor dem Abschluss abgebaut werden: [Bauen 2.7](bauen.md#27-lager--camp)) |
+| Lagerbau | Sitzbank auf dem eigenen Lagerfeld bauen, Luca zeigen ([Bauen 1.4](bauen.md#14-das-lager-und-das-bauen)) |
+| Zeltbau | Zweierzelt auf dem eigenen Lagerfeld aufstellen, Ayla zeigen |
 | Kochen | An der Kochstelle kochen, Ayla zum Essen rufen |
 | Knotenkurs | Zwei Knoten an der Knotentafel, Luca zeigen |
 | Nachtwanderung | Zur Aussicht auf dem Falkenhügel, Ayla erzählen |
