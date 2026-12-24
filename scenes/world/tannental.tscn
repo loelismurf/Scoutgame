@@ -85,6 +85,13 @@
 [ext_resource type="Shader" path="res://assets/materials/panorama.gdshader" id="panorama_shader"]
 [ext_resource type="Texture2D" path="res://assets/textures/sky/mountains.png" id="panorama_texture"]
 [ext_resource type="PackedScene" path="res://assets/models/props/orienteering_post.glb" id="p_ol_post"]
+[ext_resource type="Resource" path="res://data/npcs/npc_gubler.tres" id="npc_gubler"]
+[ext_resource type="Resource" path="res://data/npcs/npc_zbinden_father.tres" id="npc_zbinden_father"]
+[ext_resource type="Resource" path="res://data/npcs/npc_zbinden_mother.tres" id="npc_zbinden_mother"]
+[ext_resource type="Resource" path="res://data/npcs/npc_zbinden_kid.tres" id="npc_zbinden_kid"]
+[ext_resource type="Resource" path="res://data/npcs/npc_station_master.tres" id="npc_station_master"]
+[ext_resource type="Resource" path="res://data/npcs/npc_innkeeper.tres" id="npc_innkeeper"]
+[ext_resource type="Resource" path="res://data/npcs/npc_boat_renter.tres" id="npc_boat_renter"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_panorama"]
 render_priority = -100
@@ -386,6 +393,41 @@ data = ExtResource("45_luca")
 position = Vector3(27, 0, 9)
 rotation_degrees = Vector3(0, -90, 0)
 data = ExtResource("46_ayla")
+
+[node name="Gubler" parent="Interactables" instance=ExtResource("10_npc") groups=["snap_to_ground"]]
+position = Vector3(6.5, 0, 170)
+rotation_degrees = Vector3(0, -90, 0)
+data = ExtResource("npc_gubler")
+
+[node name="ZbindenFather" parent="Interactables" instance=ExtResource("10_npc") groups=["snap_to_ground"]]
+position = Vector3(-60, 0, -322)
+rotation_degrees = Vector3(0, 0, 0)
+data = ExtResource("npc_zbinden_father")
+
+[node name="ZbindenMother" parent="Interactables" instance=ExtResource("10_npc") groups=["snap_to_ground"]]
+position = Vector3(-57.5, 0, -323)
+rotation_degrees = Vector3(0, -30, 0)
+data = ExtResource("npc_zbinden_mother")
+
+[node name="ZbindenKid" parent="Interactables" instance=ExtResource("10_npc") groups=["snap_to_ground"]]
+position = Vector3(-62.5, 0, -319.5)
+rotation_degrees = Vector3(0, 40, 0)
+data = ExtResource("npc_zbinden_kid")
+
+[node name="StationMaster" parent="Interactables" instance=ExtResource("10_npc") groups=["snap_to_ground"]]
+position = Vector3(4, 0, 202.5)
+rotation_degrees = Vector3(0, 0, 0)
+data = ExtResource("npc_station_master")
+
+[node name="Innkeeper" parent="Interactables" instance=ExtResource("10_npc") groups=["snap_to_ground"]]
+position = Vector3(14.5, 0, 126.5)
+rotation_degrees = Vector3(0, -90, 0)
+data = ExtResource("npc_innkeeper")
+
+[node name="BoatRenter" parent="Interactables" instance=ExtResource("10_npc") groups=["snap_to_ground"]]
+position = Vector3(143, 0, 108)
+rotation_degrees = Vector3(0, -60, 0)
+data = ExtResource("npc_boat_renter")
 
 [node name="GuildBoardWiese" parent="Interactables" instance=ExtResource("49_guild_board") groups=["snap_to_ground"]]
 position = Vector3(-27, 0, 49.5)

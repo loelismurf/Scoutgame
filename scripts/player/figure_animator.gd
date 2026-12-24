@@ -2,6 +2,7 @@
 #
 # Das Skript schaut nur, wie schnell sich die Figur durch die Welt bewegt. Darum funktioniert es für die eigene
 # Figur und für Mitspieler gleich, und der Server muss keine Animationen übertragen.
+# Auf Wegen hebt es das Modell auf die gezeichnete Wegfläche, die etwas über dem begehbaren Boden liegt.
 # Die Animationen kommen aus dem Blender-Modell (tools/blender/characters/make_char_scout_teen.py).
 class_name FigureAnimator
 extends Node
@@ -14,6 +15,8 @@ const JUMP: StringName = &"jump"
 const TELEPORT_DISTANCE: float = 2.0
 ## So schnell folgt das gemessene Tempo dem echten (gleicht ruckelnde Netzwerk-Positionen aus).
 const SMOOTHING: float = 12.0
+## Erst nach so vielen Metern wird neu geschaut, ob die Figur auf einem Weg steht.
+const PATH_CHECK_DISTANCE: float = 0.1
 
 ## Modell mit dem AnimationPlayer.
 @export var model: Node3D
@@ -32,6 +35,8 @@ const SMOOTHING: float = 12.0
 var _player: AnimationPlayer
 var _last_position: Vector3
 var _velocity: Vector3 = Vector3.ZERO
+var _path_checked_at: Vector3 = Vector3.INF
+var _path_lift: float = 0.0
 
 @onready var _figure: Node3D = get_parent() as Node3D
 
@@ -45,11 +50,20 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	var moved: Vector3 = _figure.global_position - _last_position
 	_last_position = _figure.global_position
+	_stand_on_path(delta)
 	if moved.length() > TELEPORT_DISTANCE:
 		_velocity = Vector3.ZERO
 		return
 	_velocity = _velocity.lerp(moved / delta, 1.0 - exp(-SMOOTHING * delta))
 	update_animation(_velocity)
+
+
+func _stand_on_path(delta: float) -> void:
+	if _path_checked_at.distance_squared_to(_figure.global_position) > PATH_CHECK_DISTANCE * PATH_CHECK_DISTANCE:
+		_path_checked_at = _figure.global_position
+		var world: GameWorld = get_tree().get_first_node_in_group(GameWorld.GROUP) as GameWorld
+		_path_lift = world.path_lift_at(_figure.global_position) if world != null else 0.0
+	model.position.y = lerpf(model.position.y, _path_lift, 1.0 - exp(-SMOOTHING * delta))
 
 
 ## Name der Animation, die gerade läuft.

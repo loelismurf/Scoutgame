@@ -227,3 +227,21 @@ func test_8_nobody_ever_jumps() -> void:
 				last[npc] = npc.global_position
 		assert_eq(jumps, [] as Array[String], "keine Sprünge%s" % (" (Regen)" if rainy else ""))
 	_clock.forced_weather = null
+
+
+func test_9_figures_stand_on_top_of_paths() -> void:
+	var world: GameWorld = _main.get_node("World")
+	var street: TerrainPath = null
+	for path: TerrainPath in world.streamer.world_data.paths:
+		if path.name == "Weg Alp":
+			street = path
+	var middle: Vector2 = street.points[0].lerp(street.points[1], 0.5)
+	var on_path: Vector3 = world.ground_position(Vector3(middle.x, 0, middle.y))
+	assert_almost_eq(world.path_lift_at(on_path), street.lift, 0.001, "Weg liegt über dem Boden")
+	assert_eq(world.path_lift_at(on_path + Vector3.UP * 2.0), 0.0, "auf einem Steg darüber gilt das nicht")
+	var gubler: Npc = _npc("Gubler")  # ohne Tagesplan: bleibt, wo der Test ihn hinstellt
+	var home: Vector3 = gubler.global_position
+	gubler.global_position = on_path
+	await wait_physics_frames(60)
+	assert_almost_eq((gubler.get_node("Visual/Model") as Node3D).position.y, street.lift, 0.01, "Schuhe auf der Wegfläche")
+	gubler.global_position = home

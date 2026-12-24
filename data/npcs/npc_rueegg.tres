@@ -2,11 +2,12 @@
 
 [ext_resource type="Script" path="res://scripts/data_types/npc_data.gd" id="1_npc_data"]
 [ext_resource type="Resource" path="res://data/npc_schedules/npc_rueegg.tres" id="9_schedule"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/npc_rueegg.glb" id="model"]
 
 [resource]
 script = ExtResource("1_npc_data")
 id = "npc_rueegg"
 display_name = "Förster Rüegg"
 greeting = "Grüezi! Brauchst du Holz, dann fäll ruhig einen Baum. Lass den Strunk stehen, dort wächst ein neuer nach."
-body_swatch = &"stoff_gruen"
+model = ExtResource("model")
 schedule = ExtResource("9_schedule")

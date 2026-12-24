@@ -15,6 +15,7 @@ Stand: Ausbau zur Alpha. Entscheidung: [E-039](../architecture/entscheidungen.md
   Stange** zeigt sie von weitem. Wer hingeht, *entdeckt* den Ort: Seine Aufgabe beginnt («Neuer Ort entdeckt:
   …»). Ist sie erledigt, verschwindet der Ort, und anderswo entsteht ein neuer («Man erzählt sich von …»).
 - An manchen Orten steht eine **wandernde Figur** (Wanderin Ursina, Hirt Mattia, Kartografin Flurina …).
+  Ihr Aussehen steht in `wanderer_models` (`data/story/endless/weaver.tres`), in der gleichen Reihenfolge wie die Namen.
   In einer Geschichte trifft man immer wieder dieselbe – das hält die Episoden zusammen.
 - Texte nennen Ort und Richtung: «die alte Mauer am Krähenfels, etwa 300 m östlich vom Pfadiheim» – so hilft
   Karte und Kompass. Ziele zeigen wie gewohnt «▼» mit Entfernung; unentdeckte Orte haben in der Welt **keine**

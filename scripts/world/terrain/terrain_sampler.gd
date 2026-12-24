@@ -34,6 +34,21 @@ func _init(world: WorldData) -> void:
 			_forest = layer
 
 
+## So viele Meter liegt die gezeichnete Wegfläche an (x, z) über dem begehbaren Boden (0 = kein Weg).
+func path_lift_at(x: float, z: float) -> float:
+	if is_paved(x, z):
+		return 0.0
+	var lift: float = 0.0
+	for index: int in _paths.size():
+		var path: TerrainPath = data.paths[index]
+		if path.is_water or data.ground_layer_index(path.swatch) < 0 \
+				or not (_paths[index].bounds as Rect2).has_point(Vector2(x, z)):
+			continue
+		if _distance_to(_paths[index], x, z) < path.width * 0.5 + data.path_edge_width:
+			lift = maxf(lift, path.lift)
+	return lift
+
+
 ## Höhe des Bodens an (x, z).
 func height_at(x: float, z: float) -> float:
 	var height: float = _shape_height(x, z)

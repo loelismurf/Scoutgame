@@ -36,6 +36,9 @@ Prüfung: GUT-Tests (Budgets, Pivot, Material) und Schaukasten tests/art/model_s
 | `tools/blender/lib/house_model.py`, `house_shapes.py`, `annex_shapes.py` | Häuser: Wände mit Öffnungen, Fenster, Dächer, Anbauten |
 | `tools/blender/lib/impostor.py` | Fernbild für Bäume: zwei gekreuzte Flächen mit einem Foto des Modells |
 | `tools/blender/lib/figure.py` | Figuren: Körper aus Querschnitten, Skelett, Animationen |
+| `tools/blender/lib/person_sheet.py` | Liest ein Konzeptblatt mit drei Ansichten: Umrisse, Masse, Umfärben, Textur aus drei Blickrichtungen |
+| `tools/blender/lib/person.py`, `person_gear.py` | Baut aus dem Blatt eine Person; Halstuch, Hut, Bäckermütze, Brille, Feldstecher, Zopf |
+| `tools/blender/lib/figure_moves.py` | Bewegungen der Leute (stehen, gehen, rennen, springen), auch gebückt für Ältere |
 | `tools/textures/build_model_textures.py` | Macht aus den Konzeptbildern kachelbare Texturen und den Laub-Atlas. Nur einzelne: ` -- rubble rope` anhängen |
 | `tools/textures/build_house_textures.py` | Putz, Dachziegel, Schiefer und Pflastersteine aus den Bildern der Orte |
 | `tools/textures/build_plant_atlas.py` | Schneidet Büsche, Blumen, Schilf … aus den Konzeptblättern und baut Pflanzen-, Sammelstellen- und Schmuck-Atlas |
@@ -395,6 +398,32 @@ vorn auf den Körper. Regeln für weitere Figuren:
   `scripts/player/figure_animator.gd` wählt sie nach dem Tempo der Figur; Schwellen und Schrittlängen stehen als
   Werte am Node `Animator` in `scenes/player/player_visual.tscn`.
 - Färbbare Teile sind eigene Objekte mit der Eigenschaft `swatch` (Halstuch). Der Import macht daraus ein `PaletteMesh`.
+
+#### Leute im Dorf (Auftrag 10)
+
+`tools/blender/characters/make_npcs.py` baut alle Leute aus ihren Konzeptblättern. Ein Eintrag in `PEOPLE` genügt:
+
+```python
+"npc_gubler": Look("npc/npc_rueegg_concept", 1.80, Face(…))
+```
+
+- **Blatt:** 1024 × 1024 mit drei Ansichten nebeneinander: vorn, Seite (schaut nach rechts), hinten. `PersonSheet` findet Figur,
+  Achseln, Schritt und Hände selbst und legt die drei Bilder weich ineinander.
+- **Von Hand gemessen** wird nur das Gesicht (`Face`): Kinn, halbe Kopfbreite, Ohr oben/unten, Nacken – in Bildpunkten ab Scheitel.
+- **Umfärben** (`recolor`): Ort auf der Kleidung, neue Farbe, Toleranz, Zeilen von/bis. Die Falten bleiben erhalten.
+- **Zubehör** (`extras`): Funktionen aus `person_gear.py`.
+- Einzeln bauen: Umgebungsvariable `PEOPLE=npc_luca` setzen, dann `python tools/blender/build_models.py npcs --import`.
+
+**Blätter und Namen passen nicht immer zusammen.** `npc_eule_concept` zeigt einen Vogel, andere Blätter eine andere Person als
+ihr Dateiname. Welche Figur welches Blatt nutzt, steht in `PEOPLE` (z. B. Eule ← `npc_zbinden_mother`, Imhof ← `npc_carer`,
+Gisler ← `npc_innkeeper`, Rüegg ← `npc_gubler`, Gubler ← `npc_rueegg`). Nicht verwendet: `npc_eule`, `npc_wolf_kids`, `npc_beaver_kids`.
+
+**Im Spiel:** `NpcData` (`data/npcs/`) hat `model`, `walk_stride` (Schrittlänge) und `held_item` (Gegenstand in der Hand).
+`scripts/player/hand_item.gd` hängt den Gegenstand an die Hand, `arm_hold.gd` hebt dafür den Unterarm, wenn der Gegenstand
+aufrecht gehört (`ItemData.held_upright`).
+
+**Noch nicht umgesetzt:** Kleidung, Frisuren und Gesichter zum Auswählen für die Spielfigur (`figuren/kleidung/`, `char_faces`,
+`char_hair`, `char_base_*`). Die Bilder liegen bereit.
 
 **Konzeptbilder und Godot:** `documentation/.gdignore` sorgt dafür, dass Godot die Bilder in der Dokumentation nicht
 importiert (sonst dauert jeder Import viel länger). Spieltexturen liegen immer unter `assets/textures/`.

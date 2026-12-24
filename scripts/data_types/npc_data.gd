@@ -8,8 +8,12 @@ extends Resource
 @export var display_name: String = ""
 ## Was die Figur sagt, wenn sie nichts Besonderes zu sagen hat.
 @export_multiline var greeting: String = ""
-## Farbe der Kleidung: Name eines Farbfeldes der Palette (documentation/architecture/farbpalette.md).
-@export var body_swatch: StringName = &"stoff_grau"
+## Aussehen: Modell aus assets/models/characters/ (tools/blender/characters/make_npcs.py).
+@export var model: PackedScene
+## So viele Meter legt die Figur mit einem Schrittpaar zurück. Kleine und alte Leute machen kürzere Schritte.
+@export_range(0.5, 2.5, 0.05) var walk_stride: float = 1.9
+## Was die Figur ständig in der rechten Hand hält, z. B. einen Wanderstock.
+@export var held_item: ItemData
 ## Kann als Begleiter mitkommen (Koop-Missionen solo, Konzept Balancing 6) – z. B. Luca und Ayla.
 @export var can_accompany: bool = false
 ## Was die Figur sagt, wenn sie mitkommt bzw. zurückgeht.

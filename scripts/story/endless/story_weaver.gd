@@ -275,10 +275,11 @@ func _wanderer(seed_value: int, number: int, in_story: bool) -> NpcData:
 	var rng: RandomNumberGenerator = _rng(seed_value, "wanderer-" + ("s" if in_story else "d"), number)
 	var npc := NpcData.new()
 	npc.id = "%s%s_%d_%s%d" % [PREFIX, KIND_WANDERER, seed_value, "s" if in_story else "d", number]
-	npc.display_name = tr(_pick_text(rng, config.wanderer_names))
+	var known_name: String = _pick_text(rng, config.wanderer_names)
+	npc.display_name = tr(known_name)
 	npc.greeting = tr(_pick_text(rng, config.wanderer_greetings))
-	if not config.wanderer_swatches.is_empty():
-		npc.body_swatch = config.wanderer_swatches[rng.randi_range(0, config.wanderer_swatches.size() - 1)]
+	if not config.wanderer_models.is_empty():
+		npc.model = config.wanderer_models[config.wanderer_names.find(known_name) % config.wanderer_models.size()]
 	return npc
 
 

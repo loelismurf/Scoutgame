@@ -1,0 +1,99 @@
+# Legt einer Figur einen Gegenstand in die Hand (Werkzeug, Stock, Laterne).
+#
+# Der Gegenstand hängt am Handknochen und macht jede Bewegung mit. Seine Lage wird einmal aus der Haltung im Stehen
+# bestimmt, damit er richtig herum liegt: Werkzeuge zeigen nach vorn mit der Schneide nach unten, aufrechte Gegenstände (ItemData.held_upright)
+# senkrecht nach oben, dafür hebt ArmHold den Unterarm. Die Modelle haben ihren Ursprung am Griff (tools/blender/items/make_tools.py).
+class_name HandItem
+extends BoneAttachment3D
+
+const RIGHT: StringName = &"RightHand"
+const LEFT: StringName = &"LeftHand"
+## So weit vom Handgelenk liegt die Mitte der Faust (Meter, bei einer 1,70 m grossen Figur).
+const GRIP_DISTANCE: float = 0.085
+
+var item: ItemData
+
+
+## Gibt der Figur «model» (Modell mit Skeleton3D und AnimationPlayer) den Gegenstand; null = Hand leeren.
+static func give(model: Node3D, new_item: ItemData, hand: StringName = RIGHT) -> HandItem:
+	var skeleton := model.find_child("Skeleton3D", true, false) as Skeleton3D
+	if skeleton == null:
+		return null
+	var old := skeleton.get_node_or_null(NodePath("Held" + hand)) as HandItem
+	if old != null:
+		if new_item == old.item:
+			return old
+		for node: Node in [old, skeleton.get_node_or_null(NodePath("Hold" + hand))]:
+			if node != null:
+				skeleton.remove_child(node)
+				node.queue_free()
+	if new_item == null or new_item.model == null:
+		return null
+	var held := HandItem.new()
+	held.name = "Held" + hand
+	held.item = new_item
+	skeleton.add_child(held)
+	held.bone_name = hand
+	var thing: Node3D = new_item.model.instantiate() as Node3D
+	thing.transform = _grip(model, skeleton, hand, new_item.held_upright)
+	held.add_child(thing)
+	if new_item.held_upright:
+		skeleton.add_child(_arm_hold(model, skeleton, hand))
+	return held
+
+
+# Lage des Gegenstands im Raum des Handknochens.
+static func _grip(model: Node3D, skeleton: Skeleton3D, hand: StringName, upright: bool) -> Transform3D:
+	var bone: int = skeleton.find_bone(hand)
+	var elbow: int = skeleton.get_bone_parent(bone)
+	var turns: Dictionary[int, float] = {}
+	if upright:
+		turns = _arm_turns(skeleton, hand)
+	var wrist: Transform3D = _standing_pose(model, skeleton, bone, turns)
+	var along: Vector3 = (wrist.origin - _standing_pose(model, skeleton, elbow, turns).origin).normalized()
+	var up: Vector3 = Vector3.UP if upright else Vector3.FORWARD
+	var edge: Vector3 = Vector3.LEFT if upright else along      # Arbeitsseite des Werkzeugs (−Z im Modell)
+	var side: Vector3 = up.cross(-edge).normalized()
+	var turned := Basis(side, up, side.cross(up))
+	return wrist.affine_inverse() * Transform3D(turned, wrist.origin + along * GRIP_DISTANCE)
+
+
+# Lage eines Knochens im Skelett, wenn die Figur ruhig steht (erstes Bild der Animation «idle»).
+# turns: Knochen → zusätzliche Drehung nach vorn in Grad.
+static func _standing_pose(model: Node3D, skeleton: Skeleton3D, bone: int, turns: Dictionary[int, float]) -> Transform3D:
+	var pose := Transform3D.IDENTITY
+	while bone >= 0:
+		var local := Transform3D(Basis(_standing_rotation(model, skeleton, bone, turns.get(bone, 0.0))),
+			skeleton.get_bone_rest(bone).origin)
+		pose = local * pose
+		bone = skeleton.get_bone_parent(bone)
+	return pose
+
+
+# Lokale Drehung eines Knochens im Stehen, dazu «turn» Grad nach vorn (um die Querachse der Figur).
+static func _standing_rotation(model: Node3D, skeleton: Skeleton3D, bone: int, turn: float) -> Quaternion:
+	var idle: Animation = (model.get_node("AnimationPlayer") as AnimationPlayer).get_animation(FigureAnimator.IDLE)
+	var rest: Quaternion = skeleton.get_bone_rest(bone).basis.get_rotation_quaternion()
+	var local: Quaternion = rest
+	for track: int in idle.get_track_count():
+		if idle.track_get_path(track).get_concatenated_subnames() == skeleton.get_bone_name(bone) \
+				and idle.track_get_type(track) == Animation.TYPE_ROTATION_3D:
+			local = idle.rotation_track_interpolate(track, 0.0)
+	var in_model: Quaternion = skeleton.get_bone_global_rest(bone).basis.get_rotation_quaternion()
+	var forward := Quaternion(Vector3.RIGHT, deg_to_rad(turn))
+	return rest * in_model.inverse() * forward * in_model * rest.inverse() * local
+
+
+static func _arm_turns(skeleton: Skeleton3D, hand: StringName) -> Dictionary[int, float]:
+	var side: String = String(hand).trim_suffix("Hand")
+	return {skeleton.find_bone(side + "UpperArm"): ArmHold.UPPER_ARM_TURN,
+		skeleton.find_bone(side + "LowerArm"): ArmHold.LOWER_ARM_TURN}
+
+
+static func _arm_hold(model: Node3D, skeleton: Skeleton3D, hand: StringName) -> ArmHold:
+	var hold := ArmHold.new()
+	hold.name = "Hold" + hand
+	var turns: Dictionary[int, float] = _arm_turns(skeleton, hand)
+	for bone: int in turns:
+		hold.poses[bone] = _standing_rotation(model, skeleton, bone, turns[bone])
+	return hold

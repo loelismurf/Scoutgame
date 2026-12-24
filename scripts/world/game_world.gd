@@ -12,6 +12,8 @@ class_name GameWorld
 extends Node3D
 
 const GROUP: StringName = &"game_world"
+## Nur wer so nah am Boden ist (Meter), steht auf dem Weg und nicht auf einem Steg darüber.
+const PATH_LIFT_REACH: float = 0.3
 const SNAP_GROUP: StringName = &"snap_to_ground"
 ## So viel Platz bleibt um ein Spielobjekt frei von Bäumen und Büschen.
 const KEEP_CLEAR_RADIUS: float = 3.0
@@ -63,6 +65,14 @@ func get_environment() -> Environment:
 ## Punkt auf dem Boden (für Tests, Teleport, Spawn).
 func ground_position(position: Vector3, lift: float = 0.0) -> Vector3:
 	return streamer.ground_position(position, lift)
+
+
+## So viel höher als «position» liegt die gezeichnete Wegfläche. 0 abseits der Wege und über dem Boden (Brücke, Haus).
+func path_lift_at(position: Vector3) -> float:
+	var lift: float = streamer.sampler.path_lift_at(position.x, position.z)
+	if lift > 0.0 and absf(position.y - streamer.height_at(position.x, position.z)) > PATH_LIFT_REACH:
+		return 0.0
+	return lift
 
 
 func _physics_process(_delta: float) -> void:

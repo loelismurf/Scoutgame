@@ -15,6 +15,8 @@ extends Resource
 @export var icon: Texture2D
 ## Modell für die Hand der Figur und zum Hinlegen (assets/models/items/). Werkzeuge haben den Ursprung am Griff.
 @export var model: PackedScene
+## In der Hand aufrecht halten (Stock, Fackel, Laterne) statt nach vorn wie ein Werkzeug.
+@export var held_upright: bool = false
 ## Platzhalterfarbe, solange es kein Bild gibt.
 @export var color: Color = Color.WHITE
 ## Wie viele davon auf einen Rucksackplatz passen.

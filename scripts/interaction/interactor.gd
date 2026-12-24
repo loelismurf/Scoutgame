@@ -48,6 +48,8 @@ func _find_best_target() -> Interactable:
 		var candidate := area as Interactable
 		if candidate == null or not candidate.enabled:
 			continue
+		if not candidate.is_inside_tree():
+			continue  # gerade entfernt (z. B. abgebaut), die Physik meldet es noch einen Moment lang
 
 		var to_candidate: Vector3 = candidate.global_position - global_position
 		to_candidate.y = 0.0  # Höhe ignorieren, nur waagrechte Entfernung zählt.

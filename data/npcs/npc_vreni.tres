@@ -2,11 +2,13 @@
 
 [ext_resource type="Script" path="res://scripts/data_types/npc_data.gd" id="1_npc_data"]
 [ext_resource type="Resource" path="res://data/npc_schedules/npc_vreni.tres" id="9_schedule"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/npc_vreni.glb" id="model"]
 
 [resource]
 script = ExtResource("1_npc_data")
 id = "npc_vreni"
 display_name = "Tante Vreni"
 greeting = "Da bist du ja! Fühl dich wie zu Hause – und wenn du Hunger hast: Bäcker Gisler hat den besten Zopf im Tal."
-body_swatch = &"stoff_blau"
+model = ExtResource("model")
+walk_stride = 1.3
 schedule = ExtResource("9_schedule")

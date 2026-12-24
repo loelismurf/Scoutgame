@@ -6,7 +6,7 @@
 # Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
 # Mit -- --grafik=ultra (oder hoch, sehr_niedrig …) gilt dieses Grafikprofil; die echten Einstellungen
 # bleiben unberührt (eigene Datei user://tour/settings.cfg).
-# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, natur, dorf, heim, wegmarken, orte, lager, geschichte, entdeckungen, kompass, tagesplan, abbauen) nur diesen
+# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, natur, dorf, heim, wegmarken, orte, lager, figuren, geschichte, entdeckungen, kompass, tagesplan, abbauen) nur diesen
 # Teil (schneller beim Prüfen einzelner Fenster).
 # Mit -- --fps misst die Tour an jedem Aussichtspunkt die Bildrate (ohne VSync, nach dem Nachladen der Welt).
 extends Node
@@ -97,6 +97,10 @@ func _run() -> void:
 		return
 	if _only == "gegenstaende":
 		await _tour_items(state)
+		get_tree().quit()
+		return
+	if _only == "figuren":
+		await _tour_figures()
 		get_tree().quit()
 		return
 	if _only == "requisiten":
@@ -577,6 +581,30 @@ func _tour_items(state: PlayerState) -> void:
 	await _save("g3_werkbank")
 	_hud.close_panel()
 	await _photo(Vector3(1.3, 1.8, -23.2), Vector3(-1.7, 0.5, -26.6), "g4_stube")
+
+
+# Figuren (Grafik-Auftrag 10): Leute im Dorf, beim Heim, auf der Alp und am See.
+func _tour_figures() -> void:
+	await _portrait("Rueegg", "f1_rueegg")
+	await _portrait("Eule", "f2_eule")
+	await _portrait("Luca", "f3_luca")
+	await _portrait("Ayla", "f4_ayla")
+	await _portrait("Vreni", "f5_vreni")
+	await _portrait("Imhof", "f6_imhof")
+	await _portrait("Gisler", "f7_gisler")
+	await _portrait("Gubler", "f8_gubler")
+	await _portrait("Innkeeper", "f9_wirt")
+	await _portrait("StationMaster", "f10_bahnhofvorstand")
+	await _portrait("BoatRenter", "f11_bootsverleiher")
+	await _portrait("ZbindenKid", "f12_nino")
+
+
+# Nahaufnahme von vorn, etwas seitlich.
+func _portrait(node_name: String, picture: String) -> void:
+	var npc := _node("Interactables/" + node_name) as Node3D
+	var front: Vector3 = npc.global_basis.z * 2.6 + npc.global_basis.x * 1.1
+	var place := Vector3(npc.global_position.x, 0.0, npc.global_position.z)  # _photo rechnet die Höhe ab Boden
+	await _photo(place + front + Vector3(0, 1.5, 0), place + Vector3(0, 0.95, 0), picture)
 
 
 # Requisiten (Grafik-Auftrag 8): lose Dinge im Dorf, am See, auf der Alp und beim Heim.

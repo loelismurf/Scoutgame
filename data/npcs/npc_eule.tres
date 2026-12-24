@@ -2,11 +2,15 @@
 
 [ext_resource type="Script" path="res://scripts/data_types/npc_data.gd" id="1_npc_data"]
 [ext_resource type="Resource" path="res://data/npc_schedules/npc_eule.tres" id="9_schedule"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/npc_eule.glb" id="model"]
+[ext_resource type="Resource" path="res://data/items/wanderstock.tres" id="held"]
 
 [resource]
 script = ExtResource("1_npc_data")
 id = "npc_eule"
 display_name = "Margrit «Eule» Brunner"
 greeting = "Ah, ein neues Gesicht im Falkennest! Wie heisst du schon wieder? Egal – Knoten vergesse ich nie."
-body_swatch = &"stoff_violett"
+model = ExtResource("model")
+walk_stride = 1.25
+held_item = ExtResource("held")
 schedule = ExtResource("9_schedule")

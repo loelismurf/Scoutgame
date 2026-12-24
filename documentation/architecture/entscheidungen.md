@@ -809,3 +809,16 @@ Vorlage für neue Einträge:
 - Alternativen: Modelle bis zur Alpha liegen lassen (niemand sieht oder testet sie); Berge als grosses Gelände (viele
   Dreiecke, trotzdem gröber als das Bild).
 - Folgen: Der Birkensee hat neu einen Damm im Süden, weil das Wasser vorher über die Wiese reichte.
+
+## E-052: Leute aus Konzeptblättern, alle mit demselben Skelett
+- Datum: 2026-12-24
+- Status: angenommen
+- Kontext: Die Leute im Dorf waren farbige Kapseln. Zu 20 Figuren gibt es gemalte Blätter mit Ansicht von vorn, Seite und hinten.
+- Entscheidung:
+  - Ein Werkzeug (`tools/blender/lib/person.py`) baut jede Figur aus ihrem Blatt: Umriss gibt die Form, die Bilder die Textur.
+  - Alle Figuren haben **dieselben Knochen** wie die Spielfigur. Neue Bewegungen gelten darum für alle.
+  - Bewegung und Aussehen bleiben reine Darstellung; der Server kennt nur Ort und Richtung.
+  - Sieben weitere Leute aus dem Konzept stehen schon in der Welt (Familie Zbinden, Herr Gubler, Wirt, Bahnhofvorstand,
+    Bootsverleiher), vorerst nur mit einem Gruss. Aufgaben und Tagesplan folgen mit den Quests.
+- Alternativen: Figuren von Hand modellieren (viel Zeit pro Person); gekaufte Figuren (anderer Stil, Lizenz).
+- Folgen: Gesichter sind gemalt und bewegen sich nicht. Etwa 8000–9500 Dreiecke und eine Textur (1024²) pro Person.

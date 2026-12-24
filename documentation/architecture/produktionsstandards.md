@@ -100,7 +100,7 @@ automatisch an.
 - Sondermaterialien bleiben Ausnahmen: Feuer und Laternenlicht (`blockout_fire`, `blockout_lantern_glow`)
   leuchten selbst. Der CSG-Rohbau der Testwelt (Pfadiheim, Rampen, Felsen) behält seine Blockout-Materialien,
   bis die Welt in Block C neu gebaut wird.
-- Figuren: Die Kleidungsfarbe einer Figur ist ein Feldname (`NpcData.body_swatch`).
+- Figuren haben ein eigenes Modell mit Textur (`NpcData.model`, E-052); die Palette färbt nur noch das Halstuch der Spielfigur.
 
 **Texturierte Modelle (E-034, E-044):** Gemalt wirkende Texturen ersetzen die Palette Objekt für Objekt. Umgesetzt
 sind `kit_holz` (alle 12 Teile), Tanne, Birke, Gras, Farn, kleiner Stein, Feuerstelle, Sitzbank und die Spielfigur.

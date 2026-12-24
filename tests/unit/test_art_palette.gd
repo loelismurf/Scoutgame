@@ -49,8 +49,3 @@ func test_palette_mesh_sets_material_and_field() -> void:
 	mesh.swatch = &"gras"
 	assert_eq(mesh.get_instance_shader_parameter(&"swatch"), ArtPalette.main().index_of(&"gras"), "Wechsel wirkt sofort")
 	mesh.free()
-
-
-func test_npcs_use_palette_fields() -> void:
-	for npc: NpcData in GameData.get_all_npcs():
-		assert_true(ArtPalette.main().has_swatch(npc.body_swatch), "%s: Farbfeld «%s»" % [npc.id, npc.body_swatch])

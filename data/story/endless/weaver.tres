@@ -7,6 +7,9 @@
 [ext_resource type="Resource" path="res://data/items/zopf.tres" id="4_zopf"]
 [ext_resource type="Resource" path="res://data/items/wanderstock.tres" id="5_wanderstock"]
 [ext_resource type="Resource" path="res://data/items/fackel.tres" id="6_fackel"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/npc_villager.glb" id="w1"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/npc_hiker.glb" id="w2"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/npc_rover.glb" id="w3"]
 
 [resource]
 script = ExtResource("1_config")
@@ -16,7 +19,7 @@ episodes_per_story = 3
 givers = Array[String](["npc_vreni", "npc_rueegg", "npc_imhof", "npc_gisler", "npc_eule"])
 wanderer_names = Array[String](["Wanderin Ursina", "Hirt Mattia", "Kartografin Flurina", "Pilzkenner Beat", "Malerin Seraina", "Rover Gian", "Bergführerin Leonie", "Imker Reto", "Fotografin Nadja", "Botanikerin Corina", "Alt-Pfadi «Dachs»", "Sternengucker Luzi"])
 wanderer_greetings = Array[String](["Grüezi! Schön, dass hier draussen jemand vorbeikommt.", "Ah, eine Pfadi! Allzeit bereit, nicht wahr?", "Hier ist es so still – man hört sogar die Ameisen.", "Ich mache nur kurz Rast. Der Weg ist weiter, als er auf der Karte aussieht.", "Schau dich ruhig um. Ich verrate dir auch, was ich gesehen habe."])
-wanderer_swatches = Array[StringName]([&"stoff_braun", &"stoff_orange", &"stoff_grau", &"stoff_blau", &"stoff_gelb", &"hemd_beige"])
+wanderer_models = Array[PackedScene]([ExtResource("w2"), ExtResource("w1"), ExtResource("w2"), ExtResource("w1"), ExtResource("w2"), ExtResource("w3"), ExtResource("w2"), ExtResource("w1"), ExtResource("w2"), ExtResource("w2"), ExtResource("w1"), ExtResource("w3")])
 place_names = Array[String](["Krähenfels", "Moosbühl", "Hirschboden", "Tannenbühl", "Lärchenstutz", "Dachsgraben", "Erlenried", "Birkenmoos", "Wolfsboden", "Steinriegel", "Föhrenrank", "Rabenstein", "Fuchsloch", "Heidenbühl", "Sonnenrain", "Eichenkopf"])
 reference_phrase = "vom Pfadiheim"
 reference_point = Vector2(0, -20)

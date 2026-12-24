@@ -20,8 +20,8 @@ extends Resource
 @export var wanderer_names: Array[String] = []
 ## Was Wandernde sagen, wenn gerade nichts zu tun ist.
 @export var wanderer_greetings: Array[String] = []
-## Kleiderfarben der Wandernden (Farbfelder der Palette).
-@export var wanderer_swatches: Array[StringName] = [&"stoff_braun"]
+## Aussehen der Wandernden, in der gleichen Reihenfolge wie die Namen (assets/models/characters/).
+@export var wanderer_models: Array[PackedScene] = []
 
 @export_group("Ortsnamen und Richtung")
 ## Flurnamen für neue Orte. Männlich oder sächlich, weil sie nach «am»/«beim» stehen («am Krähenfels»).

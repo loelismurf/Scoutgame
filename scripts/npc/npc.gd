@@ -14,6 +14,9 @@ const GROUP: StringName = &"npcs"
 ## Ab diesem Sprung (Meter in einem Schritt) wird nicht weich überblendet (z. B. Uhr verstellt).
 const TELEPORT_DISTANCE: float = 2.0
 
+## So hoch über dem Kopf steht der Name (Meter).
+const NAME_HEIGHT: float = 0.3
+
 @export var data: NpcData
 ## Folgt dem Tagesplan. Begleiter-Figuren (CompanionManager) schalten das aus.
 @export var use_schedule: bool = true
@@ -28,7 +31,7 @@ var _home: Transform3D
 var _spots: Dictionary[String, NpcSpot] = {}
 
 @onready var _name_label: Label3D = $NameLabel
-@onready var _body: PaletteMesh = $Visual/Body
+@onready var _visual: Node3D = $Visual
 @onready var _interactable: Interactable = $Interactable
 
 
@@ -38,10 +41,29 @@ func _ready() -> void:
 	_name_label.text = data.display_name
 	_interactable.prompt_text = tr("Mit %s sprechen") % data.display_name
 	_interactable.interacted.connect(_on_interacted)
-	_body.swatch = data.body_swatch
+	_show_model()
 	# Erst wenn die Welt die Figur auf den Boden gesetzt hat, ist ihr Platz bekannt.
 	if use_schedule and data.schedule != null:
 		_remember_home.call_deferred()
+
+
+# Das Modell schaut nach −Z, eine Figur geht nach +Z: Darum ist «Visual» in der Szene umgedreht.
+func _show_model() -> void:
+	if data.model == null:
+		push_warning("Npc %s: Kein Modell zugewiesen." % data.id)
+		return
+	var model: Node3D = data.model.instantiate() as Node3D
+	model.name = "Model"
+	_visual.add_child(model)
+	HandItem.give(model, data.held_item)
+	var animator := FigureAnimator.new()
+	animator.name = "Animator"
+	animator.model = model
+	animator.walk_stride = data.walk_stride
+	_visual.add_child(animator)
+	var body := model.find_child("Body", true, false) as MeshInstance3D
+	if body != null:
+		_name_label.position.y = body.get_aabb().end.y + NAME_HEIGHT
 
 
 func _physics_process(_delta: float) -> void:
