@@ -241,8 +241,9 @@ position = Vector3(6.8, 0, -20.5)
 rotation_degrees = Vector3(0, -90, 0)
 
 [node name="Naehtisch" parent="Interactables" instance=ExtResource("b_naehtisch") groups=["snap_to_ground"]]
-position = Vector3(3, 0, -22.75)
-metadata/ground_offset = 0.12
+position = Vector3(2.4, 0, -29.2)
+rotation_degrees = Vector3(0, 180, 0)
+metadata/ground_offset = 3.1
 
 [node name="Feuerschale" parent="Interactables" instance=ExtResource("14_fire") groups=["snap_to_ground"]]
 position = Vector3(-7, 0, -13.5)

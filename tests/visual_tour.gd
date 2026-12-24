@@ -565,6 +565,8 @@ func _tour_scout_hut(state: PlayerState) -> void:
 	await _photo(Vector3(0, 1.9, -22.9), Vector3(0, 1.2, -29), "h3_stube")
 	await _photo(Vector3(-3.8, 2.0, -22.8), Vector3(2.5, 1.0, -28.5), "h4_treppe")
 	await _photo(Vector3(-3.9, 2.0, -28.9), Vector3(2.4, 0.9, -23.5), "h5_kueche")
+	await _photo(Vector3(-3.6, 4.7, -23.2), Vector3(3.5, 3.6, -28.5), "h7_dachstube")
+	await _photo(Vector3(1.4, 1.9, -23.0), Vector3(4.3, 2.2, -28.0), "h8_treppe_unten")
 	var instances: StoryInstances = _node("Instances")
 	var spawn: Transform3D = instances.open_for(Server.LOCAL_PLAYER_ID, "falkennest_verwildert", _player.global_position, 0.0)
 	_player.restore_transform(spawn.origin + Vector3(0, 0, 0.4), deg_to_rad(10.0))

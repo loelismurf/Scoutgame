@@ -2,7 +2,7 @@
 #
 # Fünf Modelle mit gleichem Nullpunkt (Mitte des Hauses, Tür nach vorne):
 #   scout_hut_falkennest       renovierte Aussenseite          scout_hut_falkennest_old   verfallene Aussenseite
-#   scout_hut_room             Raum innen mit Wänden, Kamin, Treppe; enthält die ganze Kollision des Hauses
+#   scout_hut_room             Stube und Dachstube mit Wänden, Kamin, Treppe; enthält die ganze Kollision des Hauses
 #   scout_hut_furniture        Tisch, Bänke, Spültrog, Regal, Teppich
 #   scout_hut_clutter          stattdessen im verwilderten Heim (scenes/story/falkennest_verwildert.tscn)
 #
@@ -37,6 +37,17 @@ DOOR: Opening = Opening(0.0, FLOOR, 1.25, 2.20)
 # Fenster im Erdgeschoss: Seite, x (von aussen gesehen)
 WINDOWS: tuple[tuple[str, float], ...] = (("front", -2.9), ("front", 2.9), ("left", -1.5), ("left", 1.4), ("right", 2.2), ("back", -3.2), ("back", 3.2))
 WINDOW_Z, WINDOW_SIZE = 1.05, (0.95, 1.10)
+
+# Dachstube über der Stube und Treppe dorthin: Lauf in y-Richtung an der linken Wand, darüber ein Loch in der Decke.
+UPPER_FLOOR: float = 3.10
+UPPER_CEILING: float = 5.45
+UPPER_WINDOWS: tuple[tuple[str, float, float, float, float], ...] = (       # Seite, x, Unterkante, Breite, Höhe (wie in shell)
+    ("front", -2.3, 3.95, 1.05, 1.15), ("front", 2.3, 3.95, 1.05, 1.15), ("back", -2.3, 3.95, 1.05, 1.15), ("back", 2.3, 3.95, 1.05, 1.15),
+    ("left", 0.0, 3.85, 0.95, 1.10), ("right", 0.0, 3.85, 0.95, 1.10))
+STAIRS_X: float = -4.20
+STAIRS_WIDTH: float = 0.95
+STAIRS_START, STAIRS_END = 2.05, -1.75      # y am Fuss und oben
+HATCH: tuple[float, float, float, float] = (-4.75, -3.66, STAIRS_END, 1.05)     # x von/bis, y von/bis: über 1,9 m Kopfhöhe
 
 WEATHERED: Wood = Wood("planks", (0.66, 0.60, 0.52), (1, 3, 5))
 FADED: Wood = Wood("planks", (0.80, 0.76, 0.68), (1, 3, 5))
@@ -169,14 +180,16 @@ def room() -> None:
         joints = [-x, -x * rng.uniform(0.25, 0.6), x * rng.uniform(0.1, 0.5), x]
         for a, b in zip(joints, joints[1:]):
             hs.box(part, (b - a - 0.006, 2 * y / rows - 0.008, 0.04), Matrix.Translation(((a + b) / 2, middle, FLOOR - 0.02)), BROWN, rng)
-    ends = [(-x, -y), (-x, y), (x, y), (x, -y)]
-    part.face([Vector((a, b, CEILING)) for a, b in ends], [(a / hs.PLANK_WIDTH, b / ms.PLANK_TILE) for a, b in ends], "planks", (0.72, 0.60, 0.47))
-    for level in (-2.4, 0.0, 2.4):
-        hs.wood_beam(part, Matrix(), (-x, level, CEILING - 0.13), (x, level, CEILING - 0.13), (0.24, 0.26), WARM, rng, UP)
+    for low, high in around_hatch(x, y):
+        ends = [(low[0], low[1]), (low[0], high[1]), (high[0], high[1]), (high[0], low[1])]
+        part.face([Vector((a, b, CEILING)) for a, b in ends], [(a / hs.PLANK_WIDTH, b / ms.PLANK_TILE) for a, b in ends], "planks", (0.72, 0.60, 0.47))
+    for level in (-2.4, 0.0, 2.4):              # der mittlere Balken endet am Treppenloch
+        hs.wood_beam(part, Matrix(), (HATCH[1] if level == 0.0 else -x, level, CEILING - 0.13), (x, level, CEILING - 0.13), (0.24, 0.26), WARM, rng, UP)
     for level in (-2.4, 2.4):
         hs.wood_beam(part, Matrix(), (level, -y, CEILING - 0.05), (level, y, CEILING - 0.05), (0.16, 0.12), WARM, rng, UP)
     fireplace(stage, rng)
     stairs(stage, rng)
+    upper_room(stage, rng)
     open_door(stage, rng)
     room_collision(stage)
     stage.build()
@@ -204,19 +217,53 @@ def fireplace(stage: bs.Stage, rng: random.Random) -> None:
     stage.box((-0.95, back, FLOOR), (0.95, back + 0.75, CEILING))
 
 
+def around_hatch(x: float, y: float) -> tuple[tuple[tuple[float, float], tuple[float, float]], ...]:
+    """Decke ohne das Treppenloch: drei Rechtecke (untere und obere Ecke)."""
+    _left, right, back, front = HATCH
+    return ((right, -y), (x, y)), ((-x, -y), (right, back)), ((-x, front), (right, y))
+
+
 def stairs(stage: bs.Stage, rng: random.Random) -> None:
-    """Steile Treppe zum Estrich an der linken Wand (von vorne gesehen rechts beim Eintreten). Die Luke ist zu."""
-    x = -(HALF[0] - WALL) + 0.55
-    start, end = Vector((x, 1.55, FLOOR)), Vector((x, -1.75, CEILING - 0.02))
-    bs.flight(stage, start, end, 0.90, rng)
-    along = end - start
-    for k in range(6):
-        foot = start + along * (0.04 + 0.155 * k) + Vector((0.42, 0, 0))
-        hs.wood_beam(stage.part, Matrix(), foot, foot + UP * (0.95 if k in (0, 5) else 0.88), (0.10 if k in (0, 5) else 0.05,) * 2, WARM, rng, OUT)
-    hs.wood_beam(stage.part, Matrix(), start + Vector((0.42, 0, 0.92)), start + along * 0.83 + Vector((0.42, 0, 0.92)), (0.10, 0.08), WARM, rng, SIDEWAYS)
-    hs.box(stage.part, (0.96, 1.30, 0.04), Matrix.Translation((x, -1.35, CEILING - 0.02)), BROWN, rng)
-    stage.slope(start + Vector((0.42, 0, 0)), start + along * 0.83 + Vector((0.42, 0, 0)), 0.10, 0.1, 0.95)
-    stage.box((x - 0.55, 0.20, FLOOR), (x + 0.47, -2.2, 1.1))        # unter der Treppe kommt man nicht durch
+    """Treppe in die Dachstube an der linken Wand (von vorne gesehen rechts beim Eintreten), mit Geländer unten und oben."""
+    part, x = stage.part, STAIRS_X
+    start, end = Vector((x, STAIRS_START, FLOOR)), Vector((x, STAIRS_END, UPPER_FLOOR))
+    bs.flight(stage, start, end, STAIRS_WIDTH, rng)
+    along, side = end - start, Vector((STAIRS_WIDTH / 2 + 0.03, 0, 0))
+    reach = 0.62                                # Das Geländer endet unter der Decke
+    for k in range(5):
+        foot = start + along * (0.03 + (reach - 0.03) * k / 4) + side
+        hs.wood_beam(part, Matrix(), foot, foot + UP * 0.92, (0.09 if k in (0, 4) else 0.05,) * 2, WARM, rng, OUT)
+    hs.wood_beam(part, Matrix(), start + side + UP * 0.92, start + along * reach + side + UP * 0.92, (0.09, 0.07), WARM, rng, SIDEWAYS)
+    stage.slope(start + side, start + along * reach + side, 0.06, 0.1, 0.95)
+    stage.box((x - 0.55, 0.60, FLOOR), (x + STAIRS_WIDTH / 2, STAIRS_END, 1.0))      # unter der Treppe kommt man nicht durch
+    _left, right, back, front = HATCH
+    for a, b in (((right + 0.05, back), (right + 0.05, front + 0.05)), ((right + 0.05, front + 0.05), (-(HALF[0] - WALL), front + 0.05))):
+        bs.railing(stage, Vector((*a, UPPER_FLOOR)), Vector((*b, UPPER_FLOOR)), rng, posts=3 if a[0] == b[0] else 2)
+    for a, b in (((right, back), (right, front)), ((-(HALF[0] - WALL), front), (right, front)), ((-(HALF[0] - WALL), back), (right, back))):
+        middle = Vector(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (CEILING + UPPER_FLOOR) / 2 - 0.02))      # Rand des Lochs
+        hs.box(part, (abs(b[0] - a[0]) + 0.05, abs(b[1] - a[1]) + 0.05, UPPER_FLOOR - CEILING), Matrix.Translation(middle), WARM, rng)
+
+
+def upper_room(stage: bs.Stage, rng: random.Random) -> None:
+    """Dachstube: ein heller Raum über die ganze Hausbreite."""
+    part, x, y = stage.part, HALF[0] - WALL, HALF[1] - WALL
+    planks = Wood("planks", (0.98, 0.86, 0.70))
+    for side in ("front", "right", "back", "left"):
+        frame, half = inner_frame(side), x if side in ("front", "back") else y
+        holes = [Opening(-at, low, wide, tall) for where, at, low, wide, tall in UPPER_WINDOWS if where == side]
+        hs.board_wall(part, frame, (-half, half), (UPPER_FLOOR, UPPER_CEILING), planks, rng, holes, upright=True, board=0.30)
+        for hole in holes:
+            hs.window(part, frame, hole, WindowStyle(light="eis", trim=WARM), rng, 0.13)
+        hs.timbers(part, frame, [(-half, UPPER_CEILING - 0.12, half, UPPER_CEILING - 0.12)], WARM, rng, 0.18, 0.14)
+    for low, high in around_hatch(x, y):
+        rows = max(1, round((high[1] - low[1]) / 0.30))
+        for i in range(rows):
+            middle = low[1] + (i + 0.5) * (high[1] - low[1]) / rows
+            hs.box(part, (high[0] - low[0], (high[1] - low[1]) / rows - 0.008, 0.04), Matrix.Translation(((low[0] + high[0]) / 2, middle, UPPER_FLOOR - 0.02)), BROWN, rng)
+    ends = [(-x, -y), (-x, y), (x, y), (x, -y)]
+    part.face([Vector((a, b, UPPER_CEILING)) for a, b in ends], [(a / hs.PLANK_WIDTH, b / ms.PLANK_TILE) for a, b in ends], "planks", (0.80, 0.68, 0.55))
+    for level in (-2.4, 0.0, 2.4):
+        hs.wood_beam(part, Matrix(), (-x, level, UPPER_CEILING - 0.10), (x, level, UPPER_CEILING - 0.10), (0.20, 0.20), WARM, rng, UP)
 
 
 def open_door(stage: bs.Stage, rng: random.Random) -> None:
@@ -236,7 +283,11 @@ def room_collision(stage: bs.Stage) -> None:
     """Hohles Haus: Wände mit Türloch, Boden, Decke, Balkon, Dach, Schwelle als Rampe."""
     x, y = HALF
     stage.box((-x, -y, -0.3), (x, y, FLOOR))
-    stage.box((-x, -y, CEILING), (x, y, EAVE))
+    for low, high in around_hatch(x, y):
+        stage.box((*low, CEILING), (*high, UPPER_FLOOR))
+    stage.box((-x, -y, UPPER_CEILING), (x, y, EAVE + 0.2))
+    for low, high in (((-x, -y), (-x + WALL, y)), ((x - WALL, -y), (x, y)), ((-x, -y), (x, -y + WALL)), ((-x, y - WALL), (x, y))):
+        stage.box((*low, CEILING), (*high, UPPER_CEILING))
     stage.box((-x, -y, 0), (-x + WALL, y, CEILING))
     stage.box((x - WALL, -y, 0), (x, y, CEILING))
     stage.box((-x, -y, 0), (x, -y + WALL, CEILING))
@@ -258,8 +309,8 @@ def furniture() -> None:
     stage = bs.Stage("scout_hut_furniture")
     part, x, y = stage.part, HALF[0] - WALL, HALF[1] - WALL
     long_table(stage, Vector((0.35, -0.55, FLOOR)), rng)
-    left = inner_frame("right")                 # vom Raum aus: Wand mit den Fenstern beim Spültrog (+x)
-    kitchen(stage, inner_frame("right"), rng)
+    left = inner_frame("left")                  # Fensterwand (+x); gegenüber steht die Treppe
+    kitchen(stage, left, rng)
     shelf(stage, inner_frame("back") @ Matrix.Translation((2.0, 0, FLOOR)), rng)
     back = inner_frame("back")
     scarf(part, back @ Matrix.Translation((1.28, -0.10, 1.95)))
