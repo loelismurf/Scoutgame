@@ -1,7 +1,8 @@
 # Gemeinsames Bauen (Bauprojekte)
 
 Stand: Block D, erweitert mit Grafik-Auftrag 6 (Aussichtsturm, Baumhaus). Konzept: [Quest-System 6.6 und Beispiel «Waldhütte»](../konzept/05-quest-system.md),
-[Balancing](../konzept/06-balancing.md) (Belohnung nach eigenem Beitrag). Entscheidungen: E-029, E-046.
+[Balancing](../konzept/06-balancing.md) (Belohnung nach eigenem Beitrag). Entscheidungen: E-029, E-048.
+Überblick über alle Bauorte und das Zielbild (Eigenheim, Vereinsheim, Lager): [Bauen](bauen.md).
 
 ## Bauprojekte
 
@@ -74,4 +75,4 @@ Ein weiterer Baumhaus-Baum: `tree_treehouse.tscn` in `scenes/world/tannental.tsc
 
 - Arbeitsschritte als kleine Minispiele (heute ein Klick pro Schritt).
 - Schlafplatz, Truhe und Schnellreise in der fertigen Hütte; Baupläne für Waldhütte (Quest «Rüeggs Prüfung»), Baumhaus und Turm: Heute genügt die Stufe.
-- NPC-Grundbeitrag für Gemeinschaftsprojekte auf kleinen Servern; Vier-Augen-Prinzip beim Abreissen.
+- NPC-Grundbeitrag für Gemeinschaftsprojekte auf kleinen Servern.

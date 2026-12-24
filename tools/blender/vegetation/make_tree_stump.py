@@ -1,5 +1,5 @@
 # Baumstrünke (Auftrag 3, Bild documentation/grafik/bilder/vegetation/tree_stump_concept.png).
-# Drei Varianten: tree_stump (mit Moos), tree_stump_fungus (mit Baumpilzen), tree_stump_broken (abgebrochen).
+# Vier Varianten: tree_stump_fresh (frisch gesägt), tree_stump (mit Moos), tree_stump_fungus (mit Baumpilzen), tree_stump_broken (abgebrochen).
 #
 # Ausführen: python tools/blender/build_models.py tree_stump --import
 
@@ -49,7 +49,7 @@ def build(name: str, variant: str) -> None:
         for z, angle, size in ((0.17, 0.9, 0.10), (0.24, 1.35, 0.13), (0.32, 0.95, 0.12), (0.39, 1.3, 0.09), (0.44, 0.8, 0.07)):
             out = ps.around(angle)
             ps.shelf_fungus(part, out * RADIUS * 0.93 + ps.UP * z, out, size)
-    else:
+    elif variant == "broken":
         add_splinters(part, rng)
     part.build(name.title().replace("_", ""))
     mx.export_model(name, AREA)
@@ -58,3 +58,4 @@ def build(name: str, variant: str) -> None:
 build("tree_stump", "moss")
 build("tree_stump_fungus", "fungus")
 build("tree_stump_broken", "broken")
+build("tree_stump_fresh", "")               # frisch gefällt (HarvestField)

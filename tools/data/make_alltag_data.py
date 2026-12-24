@@ -191,7 +191,7 @@ def run():
           ("talk", "Förster Rüegg Bescheid geben", {"npc_id": "npc_rueegg"})], ["orientierung"]),
         ("gt_holz_eule", "Holz für die Eule", "Die Eule braucht Holz für die Feuerschale.",
          "Die Eule hat kein Holz mehr für das nächste Lagerfeuer. Bring ihr ein paar Scheite!", "Wunderbar, damit reicht es für zwei Abende.",
-         [("collect", "Sammle 4 Totholz", {"item": "holz", "amount": 4}),
+         [("collect", "Hole 4 Holz im Wald", {"item": "holz", "amount": 4}),
           ("deliver", "Bring das Holz der Eule", {"item": "holz", "amount": 4, "npc_id": "npc_eule"})], ["ueberleben"]),
         ("gt_beeren_gisler", "Beeren für die Bäckerei", "Bäcker Gisler will Beerenkuchen backen.",
          "Bäcker Gisler fehlen Beeren für den Kuchen. Bring ihm welche aus dem Wald!", "Daraus wird ein feiner Kuchen. Danke!",

@@ -38,7 +38,7 @@ Aktivitätstyp gilt, steht in der Aktivität (`activityType`) oder in der Zuordn
 | Aktivitätstyp | Mission |
 |---|---|
 | Geländespiel | Posten im Wald finden (Karte!), Zeichen holen, zur Lagerfahne bringen |
-| Lagerbau | Sitzbank in der Bauzone bauen, Luca zeigen |
+| Lagerbau | Sitzbank in der Bauzone bauen, Luca zeigen (die Bank bleibt heute nach dem Lager stehen; geplant sind Lagerbauten, die vor dem Abschluss abgebaut werden: [Bauen 2.7](bauen.md#27-lager--camp)) |
 | Kochen | An der Kochstelle kochen, Ayla zum Essen rufen |
 | Knotenkurs | Zwei Knoten an der Knotentafel, Luca zeigen |
 | Nachtwanderung | Zur Aussicht auf dem Falkenhügel, Ayla erzählen |

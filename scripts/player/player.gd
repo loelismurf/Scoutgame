@@ -37,6 +37,10 @@ var _controls_enabled: bool = true
 # Restliche Punkte beim Klettern (leer = die Figur klettert nicht) und wo sie zuletzt geklettert ist.
 var _climb_points: Array[Vector3] = []
 var _climb_position: Vector3
+# Zeit bis zum nächsten Schlag bei Arbeiten, die man mit gedrückter Taste wiederholt (Baum fällen …).
+var _repeat_timer: float = 0.0
+# «Benutzen» wurde im Spiel gedrückt und ist noch unten.
+var _holding_interact: bool = false
 
 
 func _ready() -> void:
@@ -58,7 +62,8 @@ func _exit_tree() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact") and _controls_enabled and not is_building():
-		_interactor.try_interact()
+		_holding_interact = true
+		_use_target()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("dismantle") and _controls_enabled and not is_building():
 		var building: Node3D = get_dismantle_target()
@@ -76,6 +81,7 @@ func get_dismantle_target() -> Node3D:
 
 
 func _physics_process(delta: float) -> void:
+	_repeat_interaction(delta)
 	_update_jump_timers(delta)
 	if is_climbing():
 		_climb(delta)
@@ -116,6 +122,26 @@ func _climb(delta: float) -> void:
 	_climb_position = global_position
 	if global_position.is_equal_approx(target):
 		_climb_points.remove_at(0)
+
+
+# Benutzt das aktuelle Ziel. Arbeiten mit Schlägen haben eine kurze Pause – schneller drücken hilft nicht.
+func _use_target() -> void:
+	var target: Interactable = _interactor.current_target
+	if target == null:
+		return
+	if target.repeat_seconds > 0.0:
+		if _repeat_timer > 0.0:
+			return
+		_repeat_timer = target.repeat_seconds
+	_interactor.try_interact()
+
+
+func _repeat_interaction(delta: float) -> void:
+	_repeat_timer = maxf(_repeat_timer - delta, 0.0)
+	_holding_interact = _holding_interact and Input.is_action_pressed("interact")
+	if _holding_interact and _controls_enabled and not is_building() and _repeat_timer <= 0.0 \
+			and _interactor.current_target != null and _interactor.current_target.repeat_seconds > 0.0:
+		_use_target()
 
 
 ## Ist gerade die Bauvorschau aktiv? (Dann ist «Benutzen» gesperrt.)

@@ -235,6 +235,10 @@ scatter = [
 
 NOT_IN_SNOW = ('Buesche', 'Gras', 'Blumen', 'Farn', 'Waldboden', 'Alpenblumen')
 
+# Abbaubare Schichten → Datei in data/harvest/ (E-047)
+harvest = {'Fuchsenwald': 'baum', 'Bergwald': 'baum', 'Feldgehoelze': 'baum', 'Birkenried': 'baum', 'Dorfbaeume': 'baum',
+           'Feldsteine': 'feldstein'}
+
 
 def world_tres():
     ext = ['[ext_resource type="Script" path="res://scripts/data_types/world_data.gd" id="1_world"]',
@@ -251,6 +255,8 @@ def world_tres():
             if sc not in scene_ids:
                 scene_ids[sc] = 's_' + sc.split('/')[-1]
                 ext.append('[ext_resource type="PackedScene" path="res://scenes/world/%s.tscn" id="%s"]' % (sc, scene_ids[sc]))
+    for h in dict.fromkeys(harvest.values()):
+        ext.append('[ext_resource type="Resource" path="res://data/harvest/%s.tres" id="h_%s"]' % (h, h))
     subs = ['[sub_resource type="FastNoiseLite" id="Noise_ground"]\nseed = 7\nfrequency = 0.012\nfractal_octaves = 3\n']
     refs = {'ramps': [], 'hills': [], 'pads': [], 'paths': [], 'scatter_layers': []}
     for i, (name, d, start, end, h) in enumerate(ramps):
@@ -303,6 +309,8 @@ def world_tres():
         text += 'seed = %d\n' % seed
         if lake:
             text += 'lake_depth = %s\n' % v2(*lake[0]) + ('floats = true\n' if lake[1] else '')
+        if name in harvest:
+            text += 'harvest = ExtResource("h_%s")\n' % harvest[name]
         subs.append(text)
         refs['scatter_layers'].append(sid)
 

@@ -44,8 +44,10 @@ Diese sichtbare Veränderung ist das wichtigste erzählerische Mittel.
 | **Brunnstadt** | Kleine Stadt mit Altstadt, Markt, Bahnhof | Mehr NPCs, grössere Händler, Stadt-Quests | Ausbau |
 | **Nebeltal** | Abgelegenes Tal, Ruine «Hohenfels», Tropfsteinhöhle | Besondere Abenteuer, Story-Finale | Ausbau |
 
-**Bauzonen:** Gebaut werden darf nur in ausgewiesenen Bauzonen (Lagerwiese, Abteilungsgelände, persönliche
-Parzellen am Waldrand, bestimmte Baumhaus-Bäume). Der Wald selbst bleibt Natur. Das ist erzählerisch
+**Bauzonen:** Gebaut werden darf nur an ausgewiesenen Orten: **Eigenheim** und **Vereinsheim** an einer
+freien Stelle in einem Dorf (ist es voll, entsteht automatisch ein neues), **Lagerbauten** auf der Lagerwiese (nur während des
+Lagers), dazu die Bauparzellen am Waldrand und bestimmte Baumhaus-Bäume. Details:
+[Bauen](../gameplay/bauen.md), E-046. Der Wald selbst bleibt Natur. Das ist erzählerisch
 begründet (Förster Rüegg achtet darauf) und technisch nötig (Performance, Übersicht).
 
 ## 3.3 Die lebendige Welt

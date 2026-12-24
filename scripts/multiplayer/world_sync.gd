@@ -5,9 +5,11 @@
 #   - abgebaute Gebäude (Server.building_removed)    → _receive_building_removed
 #   - geänderte Gebäude (Server.building_changed)    → _receive_building_update (Baustelle wächst)
 #   - geleerte Sammelpunkte (gather_point_depleted)  → _receive_depleted
+#   - gefällte Bäume, Steine, Nachwachsen           → _receive_harvest_state, _receive_harvest_hit
 #   - beim Beitreten den ganzen Stand der Welt       → _receive_snapshot
 # Clients bauen damit nur nach, was der Server entschieden hat – sie entscheiden nichts selbst.
-# Nachwachsen zählt jedes Programm selbst (gleiche Zeit wie auf dem Server).
+# Sammelpunkte zählen das Nachwachsen selbst (gleiche Zeit wie auf dem Server); bei Bäumen und Steinen der
+# Landschaft meldet der Server jede Wachstumsgrösse (er prüft, ob dort ein Gebäude steht).
 class_name WorldSync
 extends Node
 
@@ -21,6 +23,8 @@ func _ready() -> void:
 	Server.building_removed.connect(_on_building_removed)
 	Server.building_changed.connect(_on_building_changed)
 	Server.gather_point_depleted.connect(_on_gather_point_depleted)
+	Server.harvest_field().state_changed.connect(_on_harvest_state_changed)
+	Server.harvest_field().was_hit.connect(_on_harvest_hit)
 	player_sync.player_entered.connect(send_snapshot)
 
 
@@ -31,7 +35,8 @@ func send_snapshot(peer_id: int) -> void:
 		var seconds_left: float = point.get_respawn_seconds_left()
 		if seconds_left > 0.0 and owner.is_ancestor_of(point):
 			depleted[owner.get_path_to(point)] = seconds_left
-	_receive_snapshot.rpc_id(peer_id, Server.get_buildings_data(), depleted)
+	_receive_snapshot.rpc_id(peer_id, Server.get_buildings_data(), depleted,
+		Server.harvest_field().pack_all())
 
 
 func _on_building_spawned(instance: Node3D, _building: BuildingData) -> void:
@@ -57,12 +62,24 @@ func _on_gather_point_depleted(point: GatherPoint) -> void:
 		_receive_depleted.rpc_id(peer_id, path, point.source.respawn_seconds)
 
 
+func _on_harvest_state_changed(spot_id: String) -> void:
+	var packed: Array = Server.harvest_field().pack_state(spot_id)
+	for peer_id: int in player_sync.get_joined_peers():
+		_receive_harvest_state.rpc_id(peer_id, spot_id, packed)
+
+
+func _on_harvest_hit(spot_id: String, progress: float) -> void:
+	for peer_id: int in player_sync.get_joined_peers():
+		_receive_harvest_hit.rpc_id(peer_id, spot_id, progress)
+
+
 # --------------------------------------------------------------------------------------------
 # Client
 # --------------------------------------------------------------------------------------------
 
 @rpc("authority", "call_remote", "reliable")
-func _receive_snapshot(buildings: Array, depleted: Dictionary) -> void:
+func _receive_snapshot(buildings: Array, depleted: Dictionary, harvested: Dictionary) -> void:
+	Server.harvest_field().restore(harvested)
 	for data: Variant in buildings:
 		if data is Dictionary:
 			Server.restore_building(data)
@@ -94,6 +111,16 @@ func _receive_building_update(data: Dictionary) -> void:
 @rpc("authority", "call_remote", "reliable")
 func _receive_building_removed(object_id: String) -> void:
 	Server.forget_building(object_id)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _receive_harvest_state(spot_id: String, packed: Array) -> void:
+	Server.harvest_field().apply_state(spot_id, packed)
+
+
+@rpc("authority", "call_remote", "unreliable")
+func _receive_harvest_hit(spot_id: String, progress: float) -> void:
+	Server.harvest_field().show_hit(spot_id, progress)
 
 
 @rpc("authority", "call_remote", "reliable")

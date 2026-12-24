@@ -86,9 +86,9 @@ Abzeichen können am Hemd/Pulli angeordnet werden (max. 12 sichtbar).
 
 | Material | Quelle | Sammelrate (ca.) | Verwendung |
 |---|---|---|---|
-| Holz | Totholz im Wald, Sägerei-Abfälle | 6 / Min. | Feuer, Bau, Bretter |
+| Holz | Bäume fällen, Totholz, Sägerei-Abfälle | 6 / Min. (heute rund 10 von Hand, 17 mit Beil, E-047) | Feuer, Bau, Bretter |
 | Bretter | Sägerei oder Werkbank (2 Holz → 1 Brett) | – | Bau, Möbel |
-| Stein | Bachbett, Geröllhalde | 5 / Min. | Fundamente, Feuerstellen |
+| Stein | Steine abklopfen, Bachbett, Geröllhalde | 5 / Min. (heute rund 8–11, E-047) | Fundamente, Feuerstellen |
 | Fasern | Brennnesseln, Bast | 4 / Min. | Seil |
 | Seil | Werkbank (3 Fasern) oder Laden | – | Knoten, Bau, Zelte |
 | Stoff | Laden, Schafwolle (Alp) | – | Zelte, Kleidung, Wimpel |
@@ -103,7 +103,9 @@ Abzeichen können am Hemd/Pulli angeordnet werden (max. 12 sichtbar).
 - **Persönliche Sammelpunkte:** Jeder Spieler sieht Sammelpunkte in eigenem Zustand. Niemand «klaut»
   einem anderen das Holz weg – kooperativer Grundgedanke und keine Konflikte bei vollen Servern.
 - Ein abgesammelter Punkt ist nach **5 Echtminuten** wieder verfügbar.
-- **Naturschutz-Regel:** Nur Totholz und erlaubte Pflanzen. Wer «zu viel» an einem Ort sammelt, bekommt
+- **Abbauen statt finden (E-047):** Holz und Stein gewinnt man mit Schlägen, von Hand oder schneller mit Werkzeug.
+  Bäume fallen um, der Stamm lässt sich zerlegen, danach wächst in vier Grössen ein neuer Baum.
+- **Naturschutz-Regel:** Der Wald wächst immer nach, nur erlaubte Pflanzen pflücken. Wer «zu viel» an einem Ort sammelt, bekommt
   einen freundlichen Hinweis von Förster Rüegg und eine Erklärung – keine Strafe.
 
 ### Lagerkapazitäten (konfigurierbar)
@@ -131,7 +133,7 @@ Abzeichen können am Hemd/Pulli angeordnet werden (max. 12 sichtbar).
 | Hängebrücke (Gemeinschaft) | Story 5 | ca. 1'200 Einheiten gesamt | ca. 25 Spielerstunden gesamt |
 
 \* inkl. Sammeln, ohne Laufwege zu weit entfernten Orten. Grösste persönliche Baute ≤ 2,5 Std. – das ist die
-Obergrenze gegen Material-Grind.
+Obergrenze gegen Material-Grind. Kosten für Eigenheim und Vereinsheim: [Bauen 2.5](../gameplay/bauen.md#25-kosten-aus-dem-balancing).
 
 ## 8.6 Wirtschaft (Batzen)
 

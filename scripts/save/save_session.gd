@@ -159,6 +159,8 @@ func load_game() -> void:
 		if building is Dictionary:
 			Server.restore_building(building)
 	_restore_gather_points(world.get("gather_points", {}))
+	if Server.harvest_field() != null:
+		Server.harvest_field().restore(world.get("harvested", {}))
 	var clock: WorldClock = get_tree().get_first_node_in_group(WorldClock.GROUP) as WorldClock
 	if clock != null and world.has("clock_minutes"):
 		clock.total_minutes = float(world["clock_minutes"])
@@ -414,6 +416,8 @@ func save_game() -> bool:
 		"buildings": Server.get_buildings_data(),
 		"gather_points": _collect_gather_points(),
 	}
+	if Server.harvest_field() != null:
+		world_data["harvested"] = Server.harvest_field().pack_all()
 	var clock: WorldClock = get_tree().get_first_node_in_group(WorldClock.GROUP) as WorldClock
 	if clock != null:
 		world_data["clock_minutes"] = clock.total_minutes

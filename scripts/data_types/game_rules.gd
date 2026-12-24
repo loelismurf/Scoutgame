@@ -18,6 +18,10 @@ extends Resource
 ## So weit entfernt darf man etwas bauen.
 @export_range(0.0, 50.0, 0.1, "suffix:m") var max_build_distance: float = 0.0
 
+@export_group("Abbauen")
+## Zeit zwischen zwei Schlägen beim Fällen, Zerlegen und Abklopfen (Taste gedrückt halten).
+@export_range(0.0, 5.0, 0.05, "suffix:s") var hit_interval_seconds: float = 0.0
+
 @export_group("Bauen")
 ## Anteil der Baukosten, den man beim Abbauen zurückbekommt (Konzept 3: 1.0 = alles –
 ## Experimentieren wird nicht bestraft).

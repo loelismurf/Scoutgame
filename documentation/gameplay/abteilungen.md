@@ -76,6 +76,7 @@ Ein neuer Lagerplatz: Eintrag in `plots` von `guilds.tres` und ein `GuildPlot` m
 ## Noch nicht drin (später)
 
 - Kleingruppen, Abstimmungen über Projekte, Kalender, Abteilungsabzeichen, Partnerschaften, Phasen.
-- Vier-Augen-Prinzip für Abriss und grosse Ausgaben (kommt mit dem gemeinsamen Bauen bzw. der Kasse).
-- Eigene Abteilungs-Instanz mit vielen Plätzen; heute gibt es vier feste Plätze auf der Wiese.
+- Vier-Augen-Prinzip für grosse Ausgaben aus der Kasse (beim Bauen gibt es keines, E-046).
+- Vereinsheim in drei Stufen, frei platziert in einem Dorf (heute vier feste Plätze auf der Wiese), alle Mitglieder dürfen dort alles bauen und abbauen:
+  [Bauen](bauen.md#24-die-drei-stufen).
 - Einladungen und Filter im Verzeichnis (aktive Zeiten).

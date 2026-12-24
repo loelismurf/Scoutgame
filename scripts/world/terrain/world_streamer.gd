@@ -32,6 +32,8 @@ var sampler: TerrainSampler
 
 var _started: bool = false
 var _zones: Dictionary[Vector2i, Node3D] = {}
+# Abbaubare Bäume und Steine je geladener Zone (für HarvestField).
+var _harvest_spots: Dictionary[Vector2i, Array] = {}
 var _far_tiles: Dictionary[Vector2i, MeshInstance3D] = {}
 var _path_material_cache: Material = null
 var _tasks: Dictionary[Vector2i, int] = {}
@@ -94,6 +96,11 @@ func is_loaded_at(position: Vector3) -> bool:
 
 func loaded_zones() -> Array[Vector2i]:
 	return _zones.keys()
+
+
+## Abbaubare Bäume und Steine einer geladenen Zone.
+func harvest_spots_of(zone: Vector2i) -> Array:
+	return _harvest_spots.get(zone, [])
 
 
 ## Lädt die Zone an dieser Stelle sofort (z. B. nach einem Sprung an einen anderen Ort).
@@ -222,6 +229,7 @@ func _unload_zone(zone: Vector2i) -> void:
 	if _zones.has(zone):
 		_zones[zone].queue_free()
 		_zones.erase(zone)
+		_harvest_spots.erase(zone)
 	if _far_tiles.has(zone):
 		_far_tiles[zone].visible = true
 	zone_unloaded.emit(zone)
@@ -243,11 +251,15 @@ func _create_zone_node(zone: Vector2i, result: Dictionary) -> Node3D:
 	faces.set_faces(terrain.vertices)
 	ground.shape = faces
 	body.add_child(ground)
-	for trunk: Vector4 in result.colliders:
+	var trunk_shapes: Dictionary[String, CollisionShape3D] = {}
+	for i: int in result.colliders.size():
+		var trunk: Vector4 = result.colliders[i]
 		var shape: CollisionShape3D = CollisionShape3D.new()
 		shape.shape = _trunk_shape(trunk.w)
 		shape.position = Vector3(trunk.x, trunk.y + ZoneBuilder.TRUNK_HEIGHT * 0.5, trunk.z)
 		body.add_child(shape)
+		if not result.collider_ids[i].is_empty():
+			trunk_shapes[result.collider_ids[i]] = shape
 	root.add_child(body)
 	var paths: Dictionary = result.paths
 	if not (paths.ground.vertices as PackedVector3Array).is_empty():
@@ -258,7 +270,7 @@ func _create_zone_node(zone: Vector2i, result: Dictionary) -> Node3D:
 		root.add_child(_mesh_node("Rails", _array_mesh(paths.palette), PaletteMesh.PALETTE_MATERIAL))
 	if not (paths.water.vertices as PackedVector3Array).is_empty():
 		root.add_child(_mesh_node("Streams", _array_mesh(paths.water), world_data.water_material))
-	_add_scatter(root, result.scatter)
+	_harvest_spots[zone] = _add_scatter(root, result, trunk_shapes)
 	var scene_path: String = _zone_scene_path(zone)
 	if ResourceLoader.exists(scene_path):
 		var scene: PackedScene = ResourceLoader.load_threaded_get(scene_path) as PackedScene \
@@ -269,7 +281,10 @@ func _create_zone_node(zone: Vector2i, result: Dictionary) -> Node3D:
 	return root
 
 
-func _add_scatter(root: Node3D, scatter: Dictionary) -> void:
+# Setzt den Bewuchs einer Zone. Gibt die abbaubaren Objekte (HarvestSpot) zurück.
+func _add_scatter(root: Node3D, result: Dictionary, trunk_shapes: Dictionary[String, CollisionShape3D]) -> Array:
+	var spots: Array[HarvestSpot] = []
+	var scatter: Dictionary = result.scatter
 	for key: String in scatter:
 		var parts: PackedStringArray = key.split(":")
 		var layer: ScatterLayer = world_data.scatter_layers[int(parts[0])]
@@ -279,6 +294,16 @@ func _add_scatter(root: Node3D, scatter: Dictionary) -> void:
 		for transform: Transform3D in transforms:
 			center += transform.origin
 		center /= transforms.size()
+		var ids: PackedStringArray = result.spot_ids.get(key, PackedStringArray())
+		var first_spot: int = spots.size()
+		for i: int in ids.size():
+			var spot := HarvestSpot.new()
+			spot.id = ids[i]
+			spot.data = layer.harvest
+			spot.scene = layer.scenes[int(parts[1])]
+			spot.transform = transforms[i]
+			spot.shape = trunk_shapes.get(ids[i])
+			spots.append(spot)
 		for stage: MeshBaker.Stage in _layer_stages[int(parts[0])][int(parts[1])]:
 			var multimesh: MultiMesh = MultiMesh.new()
 			multimesh.transform_format = MultiMesh.TRANSFORM_3D
@@ -297,6 +322,9 @@ func _add_scatter(root: Node3D, scatter: Dictionary) -> void:
 			if layer.follows_vegetation_setting and not small_plant_shadows:
 				instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			root.add_child(instance)
+			for i: int in ids.size():  # jede Stufe (nah, Fernbild) zeichnet das Objekt mit
+				spots[first_spot + i].add_drawing(multimesh, i, center)
+	return spots
 
 
 # Setzt, von wo bis wo ein Streu-Block sichtbar ist. Der Wechsel nah → Fernbild folgt dem Profil-Faktor;

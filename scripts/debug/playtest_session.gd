@@ -93,6 +93,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if key != null and key.pressed and not key.echo and key.keycode == KEY_F9:
 		for point: GatherPoint in get_tree().get_nodes_in_group(GatherPoint.GROUP):
 			point.respawn_now()
+		Server.harvest_field().regrow_all()
 		write("[Spielleitung] Alle Sammelpunkte nachgefüllt (F9)")
 		get_viewport().set_input_as_handled()
 

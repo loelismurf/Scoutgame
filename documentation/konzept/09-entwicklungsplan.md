@@ -108,7 +108,7 @@ Block C beginnt.
 | Paket | Wochen | Inhalt |
 |---|---|---|
 | Server-Betrieb & Moderation komplett | 2 | Headless-Server + eCamp auf einem Server, Backups, Admin-Befehle, Chat-Sperren, Löschen nach 30 Tagen, Privatnachrichten |
-| Abteilungen komplett | 2 | Alle Rollen, Kleingruppen, Kalender, Abstimmungen, Abteilungs-Instanz |
+| Abteilungen komplett | 2 | Alle Rollen, Kleingruppen, Kalender, Abstimmungen, Vereinsheime in Dörfern (E-046) |
 | Neue Gebiete | 4 | Spiegelsee, Alp Sonnenegg, Schlucht mit Gemeinschaftsprojekt Hängebrücke (Welt ca. 2 × 2 km) |
 | Story | 2 | Kapitel 4–5, NPC-Leitungsmission |
 | Freizeit & Charakter | 2 | Angeln, Bogenschiessen, Fotomodus, Schwimmen/Kanu; erweiterter Charakter-Editor |

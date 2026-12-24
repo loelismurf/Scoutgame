@@ -8,7 +8,7 @@
 
 [sub_resource type="Resource" id="Objective_0"]
 script = ExtResource("3_collect_objective")
-description = "Sammle 4 Totholz"
+description = "Hole 4 Holz im Wald"
 item = ExtResource("4_holz")
 amount = 4
 

@@ -72,6 +72,7 @@
 [ext_resource type="Script" path="res://scripts/world/timed_presence.gd" id="timed_presence"]
 [ext_resource type="PackedScene" path="res://scenes/world/landmarks/marktstand.tscn" id="lm_marktstand"]
 [ext_resource type="Script" path="res://scripts/story/endless/story_sites.gd" id="90_story_sites"]
+[ext_resource type="Script" path="res://scripts/world/harvest/harvest_field.gd" id="92_harvest"]
 
 [ext_resource type="PackedScene" path="res://scenes/world/nature/tree_beech_old.tscn" id="nt_beech_old"]
 [ext_resource type="PackedScene" path="res://scenes/world/nature/tree_treehouse.tscn" id="nt_treehouse"]
@@ -141,6 +142,10 @@ clock = NodePath("../Clock")
 [node name="Landscape" type="Node3D" parent="."]
 script = ExtResource("2_streamer")
 world_data = ExtResource("3_world_data")
+
+[node name="Harvest" type="Node3D" parent="." node_paths=PackedStringArray("streamer")]
+script = ExtResource("92_harvest")
+streamer = NodePath("../Landscape")
 
 [node name="Interactables" type="Node3D" parent="."]
 

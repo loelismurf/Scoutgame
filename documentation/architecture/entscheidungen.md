@@ -353,7 +353,7 @@ Vorlage für neue Einträge:
     prüft Namen und Texte auf dem Server; der Chat nutzt ihn ebenfalls.
 - Alternativen: frei platzierbare Grundstücke in der offenen Welt (Streit um Plätze, schwer zu moderieren);
   Leitung durch Gründer auf Lebenszeit (blockiert Abteilungen, wenn jemand aufhört).
-- Folgen: Bei mehr als vier Abteilungen braucht es die Instanz. Der Wortfilter ist eine einfache Liste und
+- Folgen: Bei mehr als vier Abteilungen braucht es die Instanz (neu: Vereinsheime in Dörfern, E-046). Der Wortfilter ist eine einfache Liste und
   muss gepflegt werden (`data/moderation/blocked_words.tres`).
 
 ## E-029: Bauprojekte als Gebäude mit Etappen-Stand; Belohnung nach Beitrag, auch für Abwesende
@@ -699,7 +699,57 @@ Vorlage für neue Einträge:
   schwachen Test-PC prüfen. Noch nicht in der Welt eingesetzt sind Setzling, Springkraut, zurückgeschnittene Brombeeren,
   Trittsteine und der Felswand-Baukasten: Sie gehören zu Aufgaben und Orten, die später kommen.
 
-## E-046: Grosse Bauten – ein Modell pro Gebäude, feste Bauplätze, Klettern ohne Physik
+## E-046: Bauen an drei Orten – Eigenheim und Vereinsheim in wachsenden Dörfern, Lagerbauten auf Zeit
+- Datum: 2026-12-21
+- Status: angenommen; Startwerte vorgeschlagen, noch nicht programmiert
+- Kontext: Heute teilen sich alle Spieler zwei kleine öffentliche Bauzonen, dazu kommen vier Abteilungsplätze.
+  Eine persönliche Fläche fehlt, und Lagerbauten bleiben nach dem Lager stehen. Beschreibung des heutigen
+  Zustands: [Bauen, Teil 1](../gameplay/bauen.md).
+- Entscheidung:
+  - **Dörfer** haben eine maximale Grösse. Sind alle voll, gründet der Server automatisch ein neues Dorf in der
+    offenen Welt und verbindet es mit dem Wegnetz.
+  - **Eigenheim** (eines pro Spieler) und **Vereinsheim** (eines pro Abteilung) stehen an frei gewählter Stelle in
+    einem Dorf. Das Grundstück hat immer die Grösse der letzten Stufe. Bäume darauf werden gefällt, ein Weg zum Dorf
+    entsteht automatisch.
+  - **Drei Stufen** für beide: Zelt, kleines Haus, grosses Haus mit mehreren Etagen. Stufe 3 erst, wenn Stufe 2 voll
+    ausgebaut ist. Kosten aus dem Balancing hergeleitet (rund 100 Teile Material pro Stunde).
+  - Beim Vereinsheim **dürfen alle Mitglieder alles**. Das Heim selbst lässt sich nur umziehen, nicht abreissen.
+  - **Lager:** Lagerbauten stehen nur während des Lagers. Es lässt sich erst abschliessen, wenn alles abgebaut ist.
+  - Das bestehende Bausystem wird erweitert, nicht ersetzt.
+- Alternativen: persönliche Parzellen nur am Waldrand (bisheriges Konzept – abseits, das Dorf bliebe leer); frei
+  bauen in der ganzen Welt (Natur würde zugebaut); feste Parzellen im Dorf (einfacher, aber keine freie Wahl); eigene
+  Abteilungs-Instanz (E-028 – trennt die Abteilungen von der offenen Welt); Vier-Augen-Prinzip beim Abreissen.
+- Folgen: Ersetzt aus E-028 die festen Plätze und die geplante Abteilungs-Instanz; der dortige Einwand «Streit um
+  Plätze» entfällt, weil immer ein Dorf mit freiem Platz da ist. Das Gelände ändert sich neu im laufenden Spiel (ebene
+  Flächen, Wege, gefällte Bäume) und muss gespeichert und synchronisiert werden – das grösste technische Risiko.
+  Gemessener Platz in der heutigen Welt: Lindwil 20 Häuser und 2 Heime, dazu 8 neue Dörfer mit je 12 Häusern und 2
+  Heimen. Die Holzmengen deckt seit E-047 das Bäumefällen. Schritte:
+  [Bauen, Teil 3](../gameplay/bauen.md).
+- Hinweis: E-044 und E-045 sind auf dem Grafik-Zweig vergeben, deshalb hier E-046.
+
+## E-047: Ressourcen werden abgebaut, nicht gefunden
+- Datum: 2026-12-21
+- Status: angenommen
+- Kontext: Holz und Stein lagen an wenigen festen Stellen und waren mit einem Tastendruck eingesammelt. Der Entwickler
+  wünscht Abbauen wie im frühen Minecraft: Bäume schlagen, Stamm verarbeiten, nachwachsen lassen, Steine abklopfen.
+- Entscheidung:
+  - Alle Bäume und Feldsteine der Landschaft sind abbaubar. Abbauen braucht mehrere Schläge (Taste halten), von Hand
+    immer möglich, mit Beil, Säge oder Pickel doppelt so schnell. Werkzeug nützt sich nicht ab.
+  - Ein Baum fällt um und gibt Holz, der Stamm gibt beim Zerlegen den grösseren Teil. Danach wächst er in vier Grössen
+    nach. Steine erscheinen nach einer festen Zeit wieder.
+  - Gespeichert und übertragen werden nur Abweichungen vom berechneten Normalzustand (`HarvestField`), mit einer
+    Kennung aus Pflanzenschicht und Rasterzelle. Schläge zählt der Server.
+  - Totholz und Steinhaufen bleiben als Sammelstellen (die Geschichte braucht sie), brauchen aber auch Schläge.
+    Beeren und Brennnesseln bleiben Pflücken.
+- Alternativen: jeder Baum ein eigener Knoten – bei Tausenden Bäumen zu langsam; Fällen nur mit Werkzeug – der Anfang
+  wäre blockiert; Haltbarkeit von Werkzeug – Verschleiss ohne Spielgewinn; Fällen nur auf dem eigenen Grundstück
+  (ursprünglich in E-046) – widerspricht dem Wunsch.
+- Folgen: Holz ist unbegrenzt vorhanden. Bretter und Zeltpflöcke haben deshalb keinen Verkaufspreis mehr. Die Raten
+  liegen über dem Konzept, die Baukosten aus E-046 werden vor dem Eigenheim neu festgelegt. Wer den `seed` einer
+  Baumschicht ändert, macht gespeicherte gefällte Bäume ungültig. Details:
+  [Ressourcen abbauen](../gameplay/ressourcen-abbauen.md).
+
+## E-048: Grosse Bauten – ein Modell pro Gebäude, feste Bauplätze, Klettern ohne Physik
 - Datum: 2026-12-21
 - Status: angenommen
 - Kontext: Baumhaus und Aussichtsturm standen im Konzept, aber nicht im Spiel. Sie sollen nach den Konzeptbildern

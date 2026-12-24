@@ -28,14 +28,18 @@ $temp = Join-Path $env:TEMP "scoutgame_nettest"
 New-Item -ItemType Directory -Force $temp | Out-Null
 $hostLog = Join-Path $temp "host.txt"
 $clientLog = Join-Path $temp "client.txt"
+# Eigener, bei jedem Lauf neuer Spielstand: sonst sind Brennnesseln und Steine vom letzten Lauf noch leer.
+$saveDir = (Join-Path $temp ("save_" + (Get-Date -Format "yyyyMMdd_HHmmss"))).Replace("\", "/")
+$hostArgs = $hostArgs -replace "^--save-dir=.*", "--save-dir=$saveDir"
 $common = @("--headless", "--max-fps", "60")
-$hostProcess = Start-Process $Godot -ArgumentList ($common + @("--quit-after", "900") + $hostArgs) `
+# Der Test braucht keinen Lagerplaner: «--no-ecamp» verhindert, dass der Host Docker-Dienste (neu) startet.
+$hostProcess = Start-Process $Godot -ArgumentList ($common + @("--quit-after", "3000") + $hostArgs + @("--no-ecamp")) `
 	-RedirectStandardOutput $hostLog -NoNewWindow -PassThru
 Start-Sleep -Seconds 2
 $clientProcess = Start-Process $Godot -ArgumentList ($common + $probeArgs) `
 	-RedirectStandardOutput $clientLog -NoNewWindow -PassThru
 $clientProcess.WaitForExit()
-$hostProcess.WaitForExit()  # Host beendet sich nach ~15 s selbst (und speichert dabei)
+$hostProcess.WaitForExit()  # Host beendet sich nach ~30 s selbst (und speichert dabei)
 
 $hostText = Get-Content $hostLog -Raw -Encoding UTF8
 $clientText = Get-Content $clientLog -Raw -Encoding UTF8
@@ -46,7 +50,8 @@ $checks = [ordered]@{
 	"Rucksack vom Server"      = $clientText -match "Client: Zustand vom Server erhalten"
 	"Welt vom Server"          = $clientText -match "WorldSync: Welt vom Server erhalten"
 	"Ehrlich gesammelt"        = $clientText -match "PROBE: Ehrlich gesammelt – Fasern (\d+) → (?!\1\.)\d+"
-	"Schummeln abgewiesen"     = $clientText -match "PROBE: Schummeln abgewiesen \(Stein: 0\)"
+	"Stein abgeklopft"         = $clientText -match "PROBE: Stein abgeklopft – Steine: 2"
+	"Schummeln abgewiesen"     = $clientText -match "PROBE: Schummeln abgewiesen"
 	"Probe fertig"             = $clientText -match "PROBE: FERTIG"
 	"Server meldet Abschied"   = $hostText -match "Dachs ist gegangen"
 }

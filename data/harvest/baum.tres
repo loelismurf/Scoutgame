@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="HarvestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/harvest_data.gd" id="1_harvest"]
+[ext_resource type="Script" path="res://scripts/data_types/harvest_step.gd" id="2_step"]
+[ext_resource type="Script" path="res://scripts/data_types/item_data.gd" id="3_item"]
+[ext_resource type="Script" path="res://scripts/data_types/growth_stage.gd" id="4_growth"]
+[ext_resource type="PackedScene" path="res://scenes/world/common/felled_stump.tscn" id="5_stump"]
+[ext_resource type="Resource" path="res://data/items/holz.tres" id="i_holz"]
+[ext_resource type="Resource" path="res://data/items/beil.tres" id="i_beil"]
+[ext_resource type="Resource" path="res://data/items/saege.tres" id="i_saege"]
+
+[sub_resource type="Resource" id="Fell"]
+script = ExtResource("2_step")
+prompt_text = "Baum fällen"
+item = ExtResource("i_holz")
+amount = 1
+tools = Array[ExtResource("3_item")]([ExtResource("i_beil")])
+hits_by_hand = 16
+hits_with_tool = 8
+
+[sub_resource type="Resource" id="Saw"]
+script = ExtResource("2_step")
+prompt_text = "Stamm zerlegen"
+item = ExtResource("i_holz")
+amount = 3
+tools = Array[ExtResource("3_item")]([ExtResource("i_beil"), ExtResource("i_saege")])
+hits_by_hand = 12
+hits_with_tool = 6
+
+[sub_resource type="Resource" id="Growth_1"]
+script = ExtResource("4_growth")
+scale = 0.2
+yield_factor = 0.0
+solid = false
+
+[sub_resource type="Resource" id="Growth_2"]
+script = ExtResource("4_growth")
+scale = 0.45
+yield_factor = 0.35
+solid = false
+
+[sub_resource type="Resource" id="Growth_3"]
+script = ExtResource("4_growth")
+scale = 0.7
+yield_factor = 0.7
+solid = true
+
+[sub_resource type="Resource" id="Growth_4"]
+script = ExtResource("4_growth")
+scale = 1.0
+yield_factor = 1.0
+solid = true
+
+[resource]
+script = ExtResource("1_harvest")
+id = "baum"
+first_step = SubResource("Fell")
+fallen_step = SubResource("Saw")
+regrow_seconds = 300.0
+growth_seconds = 300.0
+growth = Array[ExtResource("4_growth")]([SubResource("Growth_1"), SubResource("Growth_2"), SubResource("Growth_3"), SubResource("Growth_4")])
+stump_scene = ExtResource("5_stump")
+trunk_share = 0.55
+height = 11.0

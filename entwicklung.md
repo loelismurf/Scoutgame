@@ -7,7 +7,7 @@ Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar
 vor dem Ausbau zur Alpha). Block E ist programmiert (E-036, E-037); Block D ist programmiert; Spielspass-Test 2 und Tag
 `v0.2-slice` siehe unten.
 **Grafik:** Auftrag 0 (Blender-Werkzeuge, E-040) , Auftrag 1 (Stil-Test, 10 Objekte, E-044) und
-Aufträge 3 (Vegetation, E-045), 4 (Sammelstellen), 5 (Bausätze), 6 (Bauten, E-046) und 7a (Dorf Lindwil, E-049) umgesetzt.
+Aufträge 3 (Vegetation, E-045), 4 (Sammelstellen), 5 (Bausätze), 6 (Bauten, E-048) und 7a (Dorf Lindwil, E-049) umgesetzt.
 **Als Nächstes: Auftrag 7b (Pfadiheim), 7c, 7d, dann 8–14; erst danach neue Rezepte (Nähtisch usw.).** Alle Bilder liegen bereit
 ([Copilot-Auftrag](documentation/grafik/copilot-auftrag-objekte.md)). Vor einer Veröffentlichung: Rechte der Copilot-Bilder klären.
 **Am Schluss gesammelt (macht der Entwickler):** Stil-Test M4 auf dem Referenz-PC (Schaukasten `tests/art/kit_showcase.tscn`),
@@ -133,7 +133,7 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
   Lagerküche, Truhe, Materialregal, Holzunterstand, Picknicktisch, Unterstand und Hängebrücke
   ([Bilder](documentation/grafik/bauten_ergebnis/lagerplatz.jpg)); dazu Aussichtsturm und Baumhaus als begehbare
   Bauprojekte mit Kosten und Etappen, Waldhütte nach Bild, Nähtisch, schlecht aufgestelltes Zelt im Biwak
-  ([Bilder](documentation/grafik/bauten_ergebnis/bauprojekte.jpg), E-046). Offen: Nähtisch hat noch keine Rezepte
+  ([Bilder](documentation/grafik/bauten_ergebnis/bauprojekte.jpg), E-048). Offen: Nähtisch hat noch keine Rezepte
 - [ ] Grafik-Auftrag 7 – Orte:
   - [x] 7a Dorf Lindwil: 11 Häuser, Brunnen, Marktstand, gepflasterter Dorfplatz; Hotel und Altersheim neu im Dorf
     ([Bilder](documentation/grafik/orte_ergebnis/lindwil.jpg), E-049)
@@ -212,6 +212,24 @@ Sammelgüter und – am wichtigsten – Spielspass-Test 1 mit echten Personen.
 - [ ] Gebietseigene Sammelgüter mit Verwendung (z. B. Tannzapfen, Pilze nach Regen)
 - [ ] Spielspass-Test 1 nachholen (5 Personen, Kapitel 1–3)
 
+### Ressourcen abbauen (Wunsch Entwickler, E-047)
+Beschreibung und Werte: [Ressourcen abbauen](documentation/gameplay/ressourcen-abbauen.md).
+- [x] Bäume fällen (fallen um), Stamm zerlegen, Nachwachsen in 4 Grössen, Steine abklopfen
+- [x] Beil und Pickel an der Werkbank, Totholz und Steinhaufen brauchen Schläge
+- [x] Speichern, Mehrspieler, Tests, Quest-Texte
+- [ ] Raten im Spieltest messen, danach Baukosten aus E-046 neu festlegen
+- [ ] Geräusche und Schlagbewegung der Figur
+
+### Bauen an drei Orten (Wunsch Entwickler, E-046)
+Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
+- [x] Heutiges Bausystem und Zielbild dokumentiert
+- [ ] Grundlage: Art der Bauzone, erlaubte Orte pro Bauplan, `can_place`, Obergrenzen, Baumenü nach Ort
+- [ ] Lager: Lagerfelder, Lagerbauten, Abschluss erst nach vollständigem Abbau
+- [ ] Grundstück in Lindwil: Stelle wählen, einebnen, roden, automatischer Weg, Zelt (Stufe 1)
+- [ ] Eigenheim Stufe 2 und 3: Etappen, drei Ausbauten, Umziehen, Dekoration; Kosten neu festlegen (E-047)
+- [ ] Vereinsheim: dieselben drei Stufen auf grösserem Grundstück, alle Mitglieder dürfen alles
+- [ ] Neue Dörfer: automatisch gründen, wenn alle voll sind, ans Wegnetz anschliessen, auf der Karte zeigen
+
 ### Ausbau zur Alpha
 - [ ] Server-Betrieb & Moderation komplett (2 Wo.)
 - [ ] Abteilungen komplett: alle Rollen, Kleingruppen, Kalender, Abstimmungen (2 Wo.)
@@ -281,5 +299,8 @@ Sammelgüter und – am wichtigsten – Spielspass-Test 1 mit echten Personen.
 | 2026-12-21 | Grafik-Auftrag 4 (Sammelstellen): 6 Modelle voll/abgesammelt, Sammelstellen-Atlas, `GatherPoint` zeigt den abgesammelten Zustand (`Full`/`Depleted`/`Base`), Bildertour `--nur=natur` zeigt beide Zustände | GUT 278/278, Rauchtest bestanden, Bildertour Hoch und Sehr niedrig geprüft |
 | 2026-12-21 | Grafik-Auftrag 5 (Bausätze): 14 Teile von `kit_stein`, `kit_pionier`, `kit_zaun` ersetzt, 5 neue Teile, 7 Texturen und Geranien; Türen und Blumenkisten an den Häusern (`make_world.py`), Kreuzbünde am Gerüst der Waldhütte, Bildertour `--nur=dorf` | GUT 278/278, Rauchtest bestanden, Bildertour Hoch, Mittel und Sehr niedrig geprüft |
 | 2026-12-21 | Grafik-Auftrag 6, erster Teil (Lagerbauten): 17 Modelle zu 13 Bildern, Bibliothek `camp_shapes.py`, Lagerplatz neu aufgebaut (Tor, Zelte, Küche, Tische), Fahne in Abteilungsfarben, Truhe mit beweglichem Deckel, Hängebrücke aus Stücken, Unterstand auf dem Falkenhügel; ausgeblendetes Lager ohne Kollision; Bildertour `--nur=lager` | GUT 279/279, Rauchtest bestanden, Bildertour Hoch und Sehr niedrig geprüft, 237–506 FPS |
-| 2026-12-21 | Grafik-Auftrag 6, zweiter Teil (Bauprojekte, E-046): Aussichtsturm (5 Etappen, Treppen) und Baumhaus (4 Etappen, Leiter) baubar mit Kosten aus dem Konzept, vier Baumhaus-Bäume mit festem Bauplatz (`BuildAnchor`), Klettern (`Ladder`, `climb_speed`), Waldhütte nach Bild, Nähtisch im Pfadiheim, Zelt im Biwak; Bildertour `--nur=bauen` erweitert; Truhendeckel-Test wartet auf den Zustand statt auf eine feste Zeit | GUT 285/285, Rauchtest bestanden, Bildertour Hoch und Sehr niedrig geprüft; Bildrate mit und ohne die neuen Bauten gleich (Messung bei belegter Grafikkarte) |
+| 2026-12-21 | Grafik-Auftrag 6, zweiter Teil (Bauprojekte, E-048): Aussichtsturm (5 Etappen, Treppen) und Baumhaus (4 Etappen, Leiter) baubar mit Kosten aus dem Konzept, vier Baumhaus-Bäume mit festem Bauplatz (`BuildAnchor`), Klettern (`Ladder`, `climb_speed`), Waldhütte nach Bild, Nähtisch im Pfadiheim, Zelt im Biwak; Bildertour `--nur=bauen` erweitert; Truhendeckel-Test wartet auf den Zustand statt auf eine feste Zeit | GUT 285/285, Rauchtest bestanden, Bildertour Hoch und Sehr niedrig geprüft; Bildrate mit und ohne die neuen Bauten gleich (Messung bei belegter Grafikkarte) |
+| 2026-12-21 | Bauen dokumentiert: heutiger Stand (6 Bauzonen, Lücken) und Zielbild Eigenheim und Vereinsheim in drei Stufen, automatisch entstehende Dörfer, Lagerbauten auf Zeit; Kosten aus dem Balancing, Platz für Dörfer gemessen (E-046) → [Bauen](documentation/gameplay/bauen.md) | Nur Dokumentation, kein Code geändert |
+| 2026-12-21 | Ressourcen abbauen statt finden (E-047): alle Bäume und Feldsteine der Landschaft mit Schlägen abbaubar, Baum fällt um, Stamm zerlegen, Nachwachsen in 4 Grössen, Beil und Pickel; Werte in `data/harvest/`; Bretter und Zeltpflöcke nicht mehr verkäuflich; Netzwerktest repariert (Pfad mit Leerzeichen, frischer Spielstand pro Lauf, `--no-ecamp`) → [Ressourcen abbauen](documentation/gameplay/ressourcen-abbauen.md) | GUT 286/286, Rauchtest und Netzwerktest bestanden, Bildertour `--nur=abbauen` geprüft |
 | 2026-12-24 | Grafik-Auftrag 7a (Dorf Lindwil, E-049): Häuser-Baukasten für Blender, 11 Häuser, Brunnen, Marktstand, Pflasterplatz, Texturen Putz/Ziegel/Schiefer/Pflaster; Generator `make_world.py` wieder auf dem Stand der Weltdaten; Test «Gebäude lassen Figuren und Objekte frei» | GUT 286/286, Rauchtest bestanden, Bildertour `--nur=dorf` geprüft |
+| 2026-12-24 | `main` mit dem Grafik-Zweig zusammengeführt: Fällen und Nachwachsen arbeiten mit den neuen Bäumen (nah und Fernbild), Strunk als Modell `tree_stump_fresh`, Baumhöhe in `data/harvest/baum.tres` angepasst; Entscheidung «Grosse Bauten» heisst neu E-048 | GUT 299/299, Rauchtest bestanden, Bildertour `--nur=abbauen` geprüft |

@@ -2,11 +2,17 @@
 
 [ext_resource type="Script" path="res://scripts/data_types/gather_source_data.gd" id="1_gather_source_data"]
 [ext_resource type="Resource" path="res://data/items/holz.tres" id="2_holz"]
+[ext_resource type="Script" path="res://scripts/data_types/item_data.gd" id="3_item"]
+[ext_resource type="Resource" path="res://data/items/beil.tres" id="i_beil"]
+[ext_resource type="Resource" path="res://data/items/saege.tres" id="i_saege"]
 
 [resource]
 script = ExtResource("1_gather_source_data")
 id = "totholz"
-prompt_text = "Totholz sammeln"
+prompt_text = "Totholz zerlegen"
 item = ExtResource("2_holz")
 amount = 2
 respawn_seconds = 300.0
+tools = Array[ExtResource("3_item")]([ExtResource("i_beil"), ExtResource("i_saege")])
+hits_by_hand = 6
+hits_with_tool = 3

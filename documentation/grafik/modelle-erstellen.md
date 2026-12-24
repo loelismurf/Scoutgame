@@ -234,7 +234,7 @@ Der **Name des Materials** im Modellskript entscheidet: `palette` = Farbfelder w
 
 ### Grosse Bauten in Etappen
 
-`tools/blender/lib/building_shapes.py` (Kürzel `bs`) baut Gebäude, die im Spiel Etappe für Etappe wachsen (E-046):
+`tools/blender/lib/building_shapes.py` (Kürzel `bs`) baut Gebäude, die im Spiel Etappe für Etappe wachsen (E-048):
 
 | Hilfe | Was sie macht |
 |---|---|

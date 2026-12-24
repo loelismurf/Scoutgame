@@ -66,7 +66,7 @@ Beispiel für alle Hauptmissionen (gesamt ca. 60–75 Minuten):
 | **1.3 Der Weg zum Falkennest** | Karte aus dem Lagerbuch lesen (Kartenansicht) → Wanderweg folgen → Abzweigung anhand einer Landmarke finden | 12 Min. | **Karte lesen**, Landmarken |
 | **1.4 Ein verwildertes Heim** | Tür ist verklemmt: Hebel aus Ast craften → Brombeeren freischneiden → Innen erkunden, Halstuch finden | 12 Min. | Crafting, Werkzeug |
 | **1.5 Die Taufe** | Halstuch zu Eule → Pfadinamen-Zeremonie am Feuer (Name wählen) → erste Krawatte erhalten | 10 Min. | Pfadiname, Belohnung, Charakter |
-| **1.6 Feuer im Kamin** | Holz sammeln (Totholz!) → Feuer sicher entfachen (Minispiel: Feuerstelle vorbereiten, Steine, Wasser bereit) | 10 Min. | **Sicherer Umgang mit Feuer** |
+| **1.6 Feuer im Kamin** | Holz schlagen (Baum oder Totholz) → Feuer sicher entfachen (Minispiel: Feuerstelle vorbereiten, Steine, Wasser bereit) | 10 Min. | **Sicherer Umgang mit Feuer** |
 
 **Erfolgserlebnisse im zeitlichen Ablauf** (Spielzeit ab Start; Werte sind Schätzungen und werden im
 Spielspass-Test gemessen):
@@ -221,7 +221,7 @@ Grosse Projekte, an denen **alle Spieler eines Servers** zusammenarbeiten.
 1. **Bauplatz entdecken:** Förster Rüegg zeigt drei mögliche Parzellen am Waldrand (Bauzone). Er erklärt,
    warum nicht mitten im Wald gebaut wird.
 2. **Bauplan:** Erhält man durch die Quest «Rüeggs Prüfung» (Bäume bestimmen: welches Holz ist geeignet?).
-3. **Material:** 60 Holz (Totholz), 20 Bretter (an der Sägerei aus Holz), 10 Seile, 6 Steine. Die Materialliste
+3. **Material:** 60 Holz (Bäume fällen), 20 Bretter (an der Sägerei aus Holz), 10 Seile, 6 Steine. Die Materialliste
    zeigt Fundorte.
 4. **Bauen in 4 Etappen:** Fundament (Steine setzen) → Rahmen (Hämmern) → Wände (Bretter) →
    Dach (Schindeln, Seilverbindungen mit Kreuzbund).

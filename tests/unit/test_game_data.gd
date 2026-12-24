@@ -80,7 +80,36 @@ func test_recipes_and_buildings_are_complete() -> void:
 			assert_not_null(scene_root.get_node_or_null(stage.part_node), "%s: Teil «%s» in der Szene" % [building.id, stage.part_node])
 		scene_root.free()
 	for source: GatherSourceData in GameData.get_all_gather_sources():
-		assert_not_null(source.item, "%s: liefert einen Gegenstand" % source.id)
+		_assert_step(source, source.id)
+
+
+func test_harvest_data_is_complete() -> void:
+	var world: WorldData = load("res://data/world/tannental.tres")
+	var seeds: Dictionary = {}
+	for layer: ScatterLayer in world.scatter_layers:
+		assert_false(seeds.has(layer.seed), "%s: eigener «seed» (gehört zur Kennung der Bäume)" % layer.name)
+		seeds[layer.seed] = true
+		if layer.harvest == null:
+			continue
+		var data: HarvestData = layer.harvest
+		assert_false(layer.follows_vegetation_setting,
+			"%s: abbaubar, muss deshalb auf allen Rechnern gleich dicht sein" % layer.name)
+		_assert_step(data.first_step, data.id)
+		if data.fallen_step != null:
+			_assert_step(data.fallen_step, data.id)
+			assert_gt(data.height, 0.0, "%s: Höhe für den liegenden Stamm" % data.id)
+		for i: int in range(1, data.growth.size()):
+			assert_gt(data.growth[i].scale, data.growth[i - 1].scale, "%s: jede Grösse ist grösser" % data.id)
+		if not data.growth.is_empty():
+			assert_eq(data.growth[-1].scale, 1.0, "%s: die letzte Grösse ist ausgewachsen" % data.id)
+			assert_eq(data.growth[-1].yield_factor, 1.0, "%s: ausgewachsen gibt alles" % data.id)
+	assert_eq((load("res://data/harvest/baum.tres") as HarvestData).growth.size(), 4, "vier Wachstumsgrössen")
+
+
+func _assert_step(step: HarvestStep, where: String) -> void:
+	assert_not_null(step.item, "%s: liefert einen Gegenstand" % where)
+	assert_false(step.prompt_text.is_empty(), "%s: hat einen Hinweistext" % where)
+	assert_lte(step.hits_with_tool, step.hits_by_hand, "%s: Werkzeug macht es nie langsamer" % where)
 
 
 ## Gesamtkosten der grossen Bauten wie im Konzept (07-belohnung-fortschritt-ressourcen.md).

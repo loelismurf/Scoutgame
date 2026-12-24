@@ -6,7 +6,7 @@
 # Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
 # Mit -- --grafik=ultra (oder hoch, sehr_niedrig …) gilt dieses Grafikprofil; die echten Einstellungen
 # bleiben unberührt (eigene Datei user://tour/settings.cfg).
-# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, natur, dorf, lager, geschichte, entdeckungen, kompass, tagesplan) nur diesen
+# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, natur, dorf, lager, geschichte, entdeckungen, kompass, tagesplan, abbauen) nur diesen
 # Teil (schneller beim Prüfen einzelner Fenster).
 # Mit -- --fps misst die Tour an jedem Aussichtspunkt die Bildrate (ohne VSync, nach dem Nachladen der Welt).
 extends Node
@@ -93,6 +93,10 @@ func _run() -> void:
 		return
 	if _only == "tagesplan":
 		await _tour_schedules()
+		get_tree().quit()
+		return
+	if _only == "abbauen":
+		await _tour_harvest()
 		get_tree().quit()
 		return
 	if _only == "entdeckungen":
@@ -628,6 +632,37 @@ func _print_fps(label: String) -> void:
 	var start: int = Time.get_ticks_usec()
 	await _frames(SAMPLE)
 	print("%s: %.0f FPS" % [label, SAMPLE * 1_000_000.0 / (Time.get_ticks_usec() - start)])
+
+
+# Ressourcen abbauen: Baum steht, fällt, liegt, Strunk, vier Wachstumsgrössen.
+func _tour_harvest() -> void:
+	var field: HarvestField = _main.get_node("World/Harvest")
+	await _teleport((_main.get_node("World") as GameWorld).ground_position(Vector3(-22, 0, 18), 0.1))
+	await _frames(60)
+	var tree: HarvestSpot = null
+	for spot: HarvestSpot in field.spots_near(_player.global_position, 40.0):
+		if spot.data.id == "baum" and (tree == null or spot.transform.origin.distance_to(_player.global_position)
+				< tree.transform.origin.distance_to(_player.global_position)):
+			tree = spot
+	var beside: Vector3 = (_main.get_node("World") as GameWorld).ground_position(
+		tree.transform.origin + Vector3(0, 0, 1.2), 0.1)
+	_player.restore_transform(beside, 0.0)
+	await _save("abbauen_1_baum")
+	field.hit(tree.id, 1, beside)
+	await get_tree().create_timer(0.8).timeout
+	await _save("abbauen_2_faellt")
+	await get_tree().create_timer(1.0).timeout
+	_player.restore_transform(beside + Vector3(4.5, 0.2, 1.0), 0.6)  # von der Seite: Stamm und Strunk
+	await _frames(30)
+	await _save("abbauen_3_liegt")
+	field.hit(tree.id, 1, beside)
+	await _save("abbauen_4_strunk")
+	_player.restore_transform(beside + Vector3(0, 0, 3), 0.0)
+	field.advance(tree.data.regrow_seconds)
+	for size: int in tree.data.growth.size():
+		await get_tree().create_timer(0.6).timeout
+		await _save("abbauen_5_groesse_%d" % (size + 1))
+		field.advance(tree.data.growth_seconds)
 
 
 func _shot_at(path: String, offset: Vector3, file_name: String) -> void:
