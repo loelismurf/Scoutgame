@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="SkillData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data_types/skill_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/ui/skill_cooking.png" id="icon"]
 
 [resource]
 script = ExtResource("1_script")
@@ -10,3 +11,4 @@ description = "Kochen am Feuer und Menüs planen."
 order = 5
 unlock_levels = Array[int]([2, 4, 7])
 unlock_texts = Array[String](["Rezepte am Lagerfeuer", "Backofen-Rezepte", "Lagerküche für grosse Gruppen"])
+icon = ExtResource("icon")

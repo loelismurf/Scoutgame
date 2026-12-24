@@ -26,7 +26,9 @@ func refresh() -> void:
 		return
 	set_title(_shop.display_name)
 	var state: PlayerState = Client.get_state()
-	add_content(make_label(tr("Du hast %d Batzen.") % state.progression.batzen, 17))
+	var purse: Label = make_label(tr("Du hast %d Batzen.") % state.progression.batzen, 17)
+	purse.autowrap_mode = TextServer.AUTOWRAP_OFF
+	add_content(IconView.with_label(StatusDisplay.BATZEN_ICON, ICON_SIZE, purse))
 
 	add_content(make_label("Kaufen", 20))
 	var buy_grid := _make_grid()

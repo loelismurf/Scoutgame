@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/items/dankeskarte.glb" id="12_card"]
 [ext_resource type="PackedScene" path="res://scenes/effects/fire.tscn" id="e_fire"]
 [ext_resource type="PackedScene" path="res://scenes/effects/chimney_smoke.tscn" id="e_smoke"]
+[ext_resource type="PackedScene" path="res://assets/models/props/sign_falkennest.glb" id="e_sign"]
 [ext_resource type="Script" path="res://scripts/effects/flicker_light.gd" id="e_flicker"]
 
 [node name="Falkennest" type="Node3D"]
@@ -62,6 +63,9 @@ transform = Transform3D(-0.4, 0, 0.92, 0, 1, 0, -0.92, 0, -0.4, 2.6, 0, 5)
 visible = false
 
 [node name="Model" parent="Outside/Renovated" instance=ExtResource("1_new")]
+
+[node name="Sign" parent="Outside/Renovated" instance=ExtResource("e_sign")]
+position = Vector3(0, 3.62, -5.19)
 
 [node name="ChimneySmoke" parent="Outside/Renovated" instance=ExtResource("e_smoke")]
 position = Vector3(-2.6, 9.25, 1.6)

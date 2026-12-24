@@ -15,6 +15,8 @@ extends Resource
 @export var contour_interval: float = 10.0
 ## Ortsnamen auf der Karte: Name → Position (x, z).
 @export var labels: Dictionary[String, Vector2] = {}
+## Ortsname → Markierung über dem Namen (assets/icons/map/). Ohne Eintrag steht nur der Name da.
+@export var label_icons: Dictionary[String, Texture2D] = {}
 ## Ziele laufender Aufgaben («Gehe zu …») auf der Karte markieren.
 @export var show_quest_targets: bool = true
 ## Figuren (NPCs) als Punkte mit Namen zeigen – sie gehen nach ihrem Tagesplan umher.

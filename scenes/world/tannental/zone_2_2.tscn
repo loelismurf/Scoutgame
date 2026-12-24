@@ -1,39 +1,41 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="palette_mesh"]
-[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_stein/kit_stein_platform_4m.tscn" id="2_kit_stein_platform_4m"]
-[ext_resource type="PackedScene" path="res://assets/models/places/rail_straight.glb" id="3_rail_straight"]
-[ext_resource type="PackedScene" path="res://assets/models/places/rail_switch.glb" id="4_rail_switch"]
-[ext_resource type="PackedScene" path="res://assets/models/places/rail_curve.glb" id="5_rail_curve"]
-[ext_resource type="PackedScene" path="res://assets/models/places/rail_buffer.glb" id="6_rail_buffer"]
-[ext_resource type="PackedScene" path="res://assets/models/vehicles/train_regional.glb" id="7_train_regional"]
-[ext_resource type="PackedScene" path="res://assets/models/places/lw_town_hall.glb" id="8_lw_town_hall"]
-[ext_resource type="PackedScene" path="res://assets/models/places/lw_inn.glb" id="9_lw_inn"]
-[ext_resource type="PackedScene" path="res://scenes/effects/chimney_smoke.tscn" id="10_chimney_smoke"]
-[ext_resource type="PackedScene" path="res://assets/models/places/lw_house_aunt.glb" id="11_lw_house_aunt"]
-[ext_resource type="PackedScene" path="res://assets/models/places/lw_house_b.glb" id="12_lw_house_b"]
-[ext_resource type="PackedScene" path="res://assets/models/places/lw_house_c.glb" id="13_lw_house_c"]
-[ext_resource type="PackedScene" path="res://assets/models/places/lw_hotel_gubler.glb" id="14_lw_hotel_gubler"]
-[ext_resource type="PackedScene" path="res://assets/models/places/lw_plaza.glb" id="15_lw_plaza"]
-[ext_resource type="PackedScene" path="res://assets/models/places/lw_fountain.glb" id="16_lw_fountain"]
-[ext_resource type="PackedScene" path="res://scenes/world/nature/tree_leaf.tscn" id="17_tree_leaf"]
-[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_stein/kit_stein_wall_2m.tscn" id="18_kit_stein_wall_2m"]
-[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_stein/kit_stein_pillar.tscn" id="19_kit_stein_pillar"]
-[ext_resource type="PackedScene" path="res://assets/models/places/lake_jetty.glb" id="20_lake_jetty"]
-[ext_resource type="PackedScene" path="res://assets/models/places/boat_rental.glb" id="21_boat_rental"]
-[ext_resource type="PackedScene" path="res://assets/models/places/volleyball_court.glb" id="22_volleyball_court"]
-[ext_resource type="PackedScene" path="res://assets/models/places/swim_area.glb" id="23_swim_area"]
-[ext_resource type="PackedScene" path="res://assets/models/places/swim_rope.glb" id="24_swim_rope"]
-[ext_resource type="PackedScene" path="res://assets/models/props/trash_bins.glb" id="25_trash_bins"]
-[ext_resource type="PackedScene" path="res://assets/models/props/mailbox.glb" id="26_mailbox"]
-[ext_resource type="PackedScene" path="res://assets/models/props/paddle.glb" id="27_paddle"]
-[ext_resource type="PackedScene" path="res://assets/models/props/lantern.glb" id="28_lantern"]
-[ext_resource type="PackedScene" path="res://assets/models/props/football_goal.glb" id="29_football_goal"]
-[ext_resource type="PackedScene" path="res://assets/models/props/climbing_wall.glb" id="30_climbing_wall"]
-[ext_resource type="PackedScene" path="res://assets/models/props/archery_target.glb" id="31_archery_target"]
-[ext_resource type="PackedScene" path="res://assets/models/places/sawmill.glb" id="32_sawmill"]
-[ext_resource type="PackedScene" path="res://assets/models/vehicles/rowboat.glb" id="33_rowboat"]
-[ext_resource type="PackedScene" path="res://assets/models/vehicles/canoe.glb" id="34_canoe"]
+[ext_resource type="PackedScene" path="res://assets/models/props/sign_bahnhof_lindwil.glb" id="2_sign_bahnhof_lindwil"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_stein/kit_stein_platform_4m.tscn" id="3_kit_stein_platform_4m"]
+[ext_resource type="PackedScene" path="res://assets/models/places/rail_straight.glb" id="4_rail_straight"]
+[ext_resource type="PackedScene" path="res://assets/models/places/rail_switch.glb" id="5_rail_switch"]
+[ext_resource type="PackedScene" path="res://assets/models/places/rail_curve.glb" id="6_rail_curve"]
+[ext_resource type="PackedScene" path="res://assets/models/places/rail_buffer.glb" id="7_rail_buffer"]
+[ext_resource type="PackedScene" path="res://assets/models/vehicles/train_regional.glb" id="8_train_regional"]
+[ext_resource type="PackedScene" path="res://assets/models/places/lw_town_hall.glb" id="9_lw_town_hall"]
+[ext_resource type="PackedScene" path="res://assets/models/places/lw_inn.glb" id="10_lw_inn"]
+[ext_resource type="PackedScene" path="res://scenes/effects/chimney_smoke.tscn" id="11_chimney_smoke"]
+[ext_resource type="PackedScene" path="res://assets/models/props/sign_zur_linde.glb" id="12_sign_zur_linde"]
+[ext_resource type="PackedScene" path="res://assets/models/places/lw_house_aunt.glb" id="13_lw_house_aunt"]
+[ext_resource type="PackedScene" path="res://assets/models/places/lw_house_b.glb" id="14_lw_house_b"]
+[ext_resource type="PackedScene" path="res://assets/models/places/lw_house_c.glb" id="15_lw_house_c"]
+[ext_resource type="PackedScene" path="res://assets/models/places/lw_hotel_gubler.glb" id="16_lw_hotel_gubler"]
+[ext_resource type="PackedScene" path="res://assets/models/places/lw_plaza.glb" id="17_lw_plaza"]
+[ext_resource type="PackedScene" path="res://assets/models/places/lw_fountain.glb" id="18_lw_fountain"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/tree_leaf.tscn" id="19_tree_leaf"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_stein/kit_stein_wall_2m.tscn" id="20_kit_stein_wall_2m"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_stein/kit_stein_pillar.tscn" id="21_kit_stein_pillar"]
+[ext_resource type="PackedScene" path="res://assets/models/places/lake_jetty.glb" id="22_lake_jetty"]
+[ext_resource type="PackedScene" path="res://assets/models/places/boat_rental.glb" id="23_boat_rental"]
+[ext_resource type="PackedScene" path="res://assets/models/places/volleyball_court.glb" id="24_volleyball_court"]
+[ext_resource type="PackedScene" path="res://assets/models/places/swim_area.glb" id="25_swim_area"]
+[ext_resource type="PackedScene" path="res://assets/models/places/swim_rope.glb" id="26_swim_rope"]
+[ext_resource type="PackedScene" path="res://assets/models/props/trash_bins.glb" id="27_trash_bins"]
+[ext_resource type="PackedScene" path="res://assets/models/props/mailbox.glb" id="28_mailbox"]
+[ext_resource type="PackedScene" path="res://assets/models/props/paddle.glb" id="29_paddle"]
+[ext_resource type="PackedScene" path="res://assets/models/props/lantern.glb" id="30_lantern"]
+[ext_resource type="PackedScene" path="res://assets/models/props/football_goal.glb" id="31_football_goal"]
+[ext_resource type="PackedScene" path="res://assets/models/props/climbing_wall.glb" id="32_climbing_wall"]
+[ext_resource type="PackedScene" path="res://assets/models/props/archery_target.glb" id="33_archery_target"]
+[ext_resource type="PackedScene" path="res://assets/models/places/sawmill.glb" id="34_sawmill"]
+[ext_resource type="PackedScene" path="res://assets/models/vehicles/rowboat.glb" id="35_rowboat"]
+[ext_resource type="PackedScene" path="res://assets/models/vehicles/canoe.glb" id="36_canoe"]
 
 [node name="Zone_2_2" type="Node3D"]
 editor_description = "Von Hand gesetzte Gebäude und Dekoration der Zone 2/2 (erzeugt mit tools/world/make_world.py – Lage in Metern, Welt-Koordinaten)."
@@ -41,308 +43,314 @@ editor_description = "Von Hand gesetzte Gebäude und Dekoration der Zone 2/2 (er
 [node name="Perron" type="Node3D" parent="."]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, -6, 209.3)
 
-[node name="Platform0" parent="Perron" instance=ExtResource("2_kit_stein_platform_4m")]
+[node name="Bahnhofschild" parent="Perron" instance=ExtResource("2_sign_bahnhof_lindwil")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 0.51, 1.15)
+
+[node name="Platform0" parent="Perron" instance=ExtResource("3_kit_stein_platform_4m")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -8, 0, 0)
 
-[node name="Platform1" parent="Perron" instance=ExtResource("2_kit_stein_platform_4m")]
+[node name="Platform1" parent="Perron" instance=ExtResource("3_kit_stein_platform_4m")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4, 0, 0)
 
-[node name="Platform2" parent="Perron" instance=ExtResource("2_kit_stein_platform_4m")]
+[node name="Platform2" parent="Perron" instance=ExtResource("3_kit_stein_platform_4m")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 
-[node name="Platform3" parent="Perron" instance=ExtResource("2_kit_stein_platform_4m")]
+[node name="Platform3" parent="Perron" instance=ExtResource("3_kit_stein_platform_4m")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4, 0, 0)
 
-[node name="Platform4" parent="Perron" instance=ExtResource("2_kit_stein_platform_4m")]
+[node name="Platform4" parent="Perron" instance=ExtResource("3_kit_stein_platform_4m")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8, 0, 0)
 
 [node name="Gleis32" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -6, 212)
 
-[node name="Gleis" parent="Gleis32" instance=ExtResource("3_rail_straight")]
+[node name="Gleis" parent="Gleis32" instance=ExtResource("4_rail_straight")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Gleis33" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, -6, 212)
 
-[node name="Gleis" parent="Gleis33" instance=ExtResource("3_rail_straight")]
+[node name="Gleis" parent="Gleis33" instance=ExtResource("4_rail_straight")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Gleis34" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, -6, 212)
 
-[node name="Gleis" parent="Gleis34" instance=ExtResource("3_rail_straight")]
+[node name="Gleis" parent="Gleis34" instance=ExtResource("4_rail_straight")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Gleis36" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72, -6, 212)
 
-[node name="Gleis" parent="Gleis36" instance=ExtResource("3_rail_straight")]
+[node name="Gleis" parent="Gleis36" instance=ExtResource("4_rail_straight")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Gleis37" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88, -6, 212)
 
-[node name="Gleis" parent="Gleis37" instance=ExtResource("3_rail_straight")]
+[node name="Gleis" parent="Gleis37" instance=ExtResource("4_rail_straight")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Gleis38" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 104, -6, 212)
 
-[node name="Gleis" parent="Gleis38" instance=ExtResource("3_rail_straight")]
+[node name="Gleis" parent="Gleis38" instance=ExtResource("4_rail_straight")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Gleis39" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, -6, 212)
 
-[node name="Gleis" parent="Gleis39" instance=ExtResource("3_rail_straight")]
+[node name="Gleis" parent="Gleis39" instance=ExtResource("4_rail_straight")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Gleis40" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 136, -6, 212)
 
-[node name="Gleis" parent="Gleis40" instance=ExtResource("3_rail_straight")]
+[node name="Gleis" parent="Gleis40" instance=ExtResource("4_rail_straight")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Gleis41" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 152, -6, 212)
 
-[node name="Gleis" parent="Gleis41" instance=ExtResource("3_rail_straight")]
+[node name="Gleis" parent="Gleis41" instance=ExtResource("4_rail_straight")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Gleis42" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 168, -6, 212)
 
-[node name="Gleis" parent="Gleis42" instance=ExtResource("3_rail_straight")]
+[node name="Gleis" parent="Gleis42" instance=ExtResource("4_rail_straight")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Gleis43" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 184, -6, 212)
 
-[node name="Gleis" parent="Gleis43" instance=ExtResource("3_rail_straight")]
+[node name="Gleis" parent="Gleis43" instance=ExtResource("4_rail_straight")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Gleis44" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 200, -6, 212)
 
-[node name="Gleis" parent="Gleis44" instance=ExtResource("3_rail_straight")]
+[node name="Gleis" parent="Gleis44" instance=ExtResource("4_rail_straight")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Gleis45" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 216, -6, 212)
 
-[node name="Gleis" parent="Gleis45" instance=ExtResource("3_rail_straight")]
+[node name="Gleis" parent="Gleis45" instance=ExtResource("4_rail_straight")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Gleis46" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 232, -6, 212)
 
-[node name="Gleis" parent="Gleis46" instance=ExtResource("3_rail_straight")]
+[node name="Gleis" parent="Gleis46" instance=ExtResource("4_rail_straight")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Gleis47" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 248, -6, 212)
 
-[node name="Gleis" parent="Gleis47" instance=ExtResource("3_rail_straight")]
+[node name="Gleis" parent="Gleis47" instance=ExtResource("4_rail_straight")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Abstellgleis" type="Node3D" parent="."]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 64, -6, 212)
 
-[node name="RailSwitch" parent="Abstellgleis" instance=ExtResource("4_rail_switch")]
+[node name="RailSwitch" parent="Abstellgleis" instance=ExtResource("5_rail_switch")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="RailCurve" parent="Abstellgleis" instance=ExtResource("5_rail_curve")]
+[node name="RailCurve" parent="Abstellgleis" instance=ExtResource("6_rail_curve")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="Nebengleis0" parent="Abstellgleis" instance=ExtResource("3_rail_straight")]
+[node name="Nebengleis0" parent="Abstellgleis" instance=ExtResource("4_rail_straight")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 0, -4.5)
 
-[node name="Nebengleis1" parent="Abstellgleis" instance=ExtResource("3_rail_straight")]
+[node name="Nebengleis1" parent="Abstellgleis" instance=ExtResource("4_rail_straight")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52, 0, -4.5)
 
-[node name="Nebengleis2" parent="Abstellgleis" instance=ExtResource("3_rail_straight")]
+[node name="Nebengleis2" parent="Abstellgleis" instance=ExtResource("4_rail_straight")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68, 0, -4.5)
 
-[node name="Nebengleis3" parent="Abstellgleis" instance=ExtResource("3_rail_straight")]
+[node name="Nebengleis3" parent="Abstellgleis" instance=ExtResource("4_rail_straight")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 84, 0, -4.5)
 
-[node name="Prellbock" parent="Abstellgleis" instance=ExtResource("6_rail_buffer")]
+[node name="Prellbock" parent="Abstellgleis" instance=ExtResource("7_rail_buffer")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 91.5, 0, -4.5)
 
 [node name="Zug" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -6, 216.5)
 
-[node name="Regionalzug" parent="Zug" instance=ExtResource("7_train_regional")]
+[node name="Regionalzug" parent="Zug" instance=ExtResource("8_train_regional")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Gemeindehaus" type="Node3D" parent="."]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 23.8, -2, 98)
 
-[node name="Haus" parent="Gemeindehaus" instance=ExtResource("8_lw_town_hall")]
+[node name="Haus" parent="Gemeindehaus" instance=ExtResource("9_lw_town_hall")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="HausOst" type="Node3D" parent="."]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 26.4, -2, 124)
 
-[node name="Haus" parent="HausOst" instance=ExtResource("9_lw_inn")]
+[node name="Haus" parent="HausOst" instance=ExtResource("10_lw_inn")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="RauchHaus" parent="HausOst" instance=ExtResource("10_chimney_smoke")]
+[node name="RauchHaus" parent="HausOst" instance=ExtResource("11_chimney_smoke")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9, 8.1452, 1.8)
+
+[node name="Schild" parent="HausOst" instance=ExtResource("12_sign_zur_linde")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.75, -4.52)
 
 [node name="HausNordost" type="Node3D" parent="."]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 21.5, -2, 78)
 
-[node name="Haus" parent="HausNordost" instance=ExtResource("11_lw_house_aunt")]
+[node name="Haus" parent="HausNordost" instance=ExtResource("13_lw_house_aunt")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="RauchHaus" parent="HausNordost" instance=ExtResource("10_chimney_smoke")]
+[node name="RauchHaus" parent="HausNordost" instance=ExtResource("11_chimney_smoke")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 8.0963, 0.7)
 
 [node name="HausGasse" type="Node3D" parent="."]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 46, -2, 97.1)
 
-[node name="Haus" parent="HausGasse" instance=ExtResource("12_lw_house_b")]
+[node name="Haus" parent="HausGasse" instance=ExtResource("14_lw_house_b")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="RauchHaus" parent="HausGasse" instance=ExtResource("10_chimney_smoke")]
+[node name="RauchHaus" parent="HausGasse" instance=ExtResource("11_chimney_smoke")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 7.1954, 1)
 
 [node name="HausSued" type="Node3D" parent="."]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 35.1, -2, 158)
 
-[node name="Haus" parent="HausSued" instance=ExtResource("13_lw_house_c")]
+[node name="Haus" parent="HausSued" instance=ExtResource("15_lw_house_c")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="HotelGubler" type="Node3D" parent="."]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 16.2, -3.5, 172)
 
-[node name="Haus" parent="HotelGubler" instance=ExtResource("14_lw_hotel_gubler")]
+[node name="Haus" parent="HotelGubler" instance=ExtResource("16_lw_hotel_gubler")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Dorfplatz" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2, 115)
 
-[node name="Pflaster" parent="Dorfplatz" instance=ExtResource("15_lw_plaza")]
+[node name="Pflaster" parent="Dorfplatz" instance=ExtResource("17_lw_plaza")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="Brunnen" parent="Dorfplatz" instance=ExtResource("16_lw_fountain")]
+[node name="Brunnen" parent="Dorfplatz" instance=ExtResource("18_lw_fountain")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -8, 0, 0)
 
-[node name="Platzbaum0" parent="Dorfplatz" instance=ExtResource("17_tree_leaf")]
+[node name="Platzbaum0" parent="Dorfplatz" instance=ExtResource("19_tree_leaf")]
 transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, -12, 0, -12)
 
-[node name="Platzbaum1" parent="Dorfplatz" instance=ExtResource("17_tree_leaf")]
+[node name="Platzbaum1" parent="Dorfplatz" instance=ExtResource("19_tree_leaf")]
 transform = Transform3D(0.4351, 0, 0.5483, 0, 0.7, 0, -0.5483, 0, 0.4351, -12, 0, 12)
 
-[node name="Platzbaum2" parent="Dorfplatz" instance=ExtResource("17_tree_leaf")]
+[node name="Platzbaum2" parent="Dorfplatz" instance=ExtResource("19_tree_leaf")]
 transform = Transform3D(-0.159, 0, 0.6817, 0, 0.7, 0, -0.6817, 0, -0.159, 12, 0, -14)
 
-[node name="Platzbaum3" parent="Dorfplatz" instance=ExtResource("17_tree_leaf")]
+[node name="Platzbaum3" parent="Dorfplatz" instance=ExtResource("19_tree_leaf")]
 transform = Transform3D(-0.6329, 0, 0.2992, 0, 0.7, 0, -0.2992, 0, -0.6329, 12, 0, 14)
 
-[node name="Mauer0" parent="Dorfplatz" instance=ExtResource("18_kit_stein_wall_2m")]
+[node name="Mauer0" parent="Dorfplatz" instance=ExtResource("20_kit_stein_wall_2m")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16, 0, -3)
 
-[node name="Mauer1" parent="Dorfplatz" instance=ExtResource("18_kit_stein_wall_2m")]
+[node name="Mauer1" parent="Dorfplatz" instance=ExtResource("20_kit_stein_wall_2m")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16, 0, -1)
 
-[node name="Mauer2" parent="Dorfplatz" instance=ExtResource("18_kit_stein_wall_2m")]
+[node name="Mauer2" parent="Dorfplatz" instance=ExtResource("20_kit_stein_wall_2m")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16, 0, 1)
 
-[node name="Mauer3" parent="Dorfplatz" instance=ExtResource("18_kit_stein_wall_2m")]
+[node name="Mauer3" parent="Dorfplatz" instance=ExtResource("20_kit_stein_wall_2m")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16, 0, 3)
 
-[node name="Pfeiler0" parent="Dorfplatz" instance=ExtResource("19_kit_stein_pillar")]
+[node name="Pfeiler0" parent="Dorfplatz" instance=ExtResource("21_kit_stein_pillar")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, -4)
 
-[node name="Pfeiler1" parent="Dorfplatz" instance=ExtResource("19_kit_stein_pillar")]
+[node name="Pfeiler1" parent="Dorfplatz" instance=ExtResource("21_kit_stein_pillar")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, 4)
 
 [node name="Bootssteg" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 150.5, -2.85, 98)
 
-[node name="Steg" parent="Bootssteg" instance=ExtResource("20_lake_jetty")]
+[node name="Steg" parent="Bootssteg" instance=ExtResource("22_lake_jetty")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Bootsverleih" type="Node3D" parent="."]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 147, -2.4, 111)
 
-[node name="Haus" parent="Bootsverleih" instance=ExtResource("21_boat_rental")]
+[node name="Haus" parent="Bootsverleih" instance=ExtResource("23_boat_rental")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Volleyballfeld" type="Node3D" parent="."]
 transform = Transform3D(0.9397, 0, 0.342, 0, 1, 0, -0.342, 0, 0.9397, 140, -2.4, 135)
 
-[node name="Feld" parent="Volleyballfeld" instance=ExtResource("22_volleyball_court")]
+[node name="Feld" parent="Volleyballfeld" instance=ExtResource("24_volleyball_court")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Badeplatz" type="Node3D" parent="."]
 transform = Transform3D(0.6905, 0, -0.7234, 0, 1, 0, 0.7234, 0, 0.6905, 166, -2.9, 137)
 
-[node name="Ufer" parent="Badeplatz" instance=ExtResource("23_swim_area")]
+[node name="Ufer" parent="Badeplatz" instance=ExtResource("25_swim_area")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="Absperrseil" parent="Badeplatz" instance=ExtResource("24_swim_rope")]
+[node name="Absperrseil" parent="Badeplatz" instance=ExtResource("26_swim_rope")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, -13)
 
 [node name="RequisitenBahnhof" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, -6, 201.5)
 
-[node name="Sammelstelle" parent="RequisitenBahnhof" instance=ExtResource("25_trash_bins")]
+[node name="Sammelstelle" parent="RequisitenBahnhof" instance=ExtResource("27_trash_bins")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 
-[node name="Briefkasten" parent="RequisitenBahnhof" instance=ExtResource("26_mailbox")]
+[node name="Briefkasten" parent="RequisitenBahnhof" instance=ExtResource("28_mailbox")]
 transform = Transform3D(-0.866, 0, 0.5, 0, 1, 0, -0.5, 0, -0.866, -18.1, 0, -1.9)
 
 [node name="RequisitenSee" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 143.4, -2.4, 116.2)
 
-[node name="Sammelstelle" parent="RequisitenSee" instance=ExtResource("25_trash_bins")]
+[node name="Sammelstelle" parent="RequisitenSee" instance=ExtResource("27_trash_bins")]
 transform = Transform3D(-0.5, 0, 0.866, 0, 1, 0, -0.866, 0, -0.5, 0, 0, 0)
 
-[node name="Paddel1" parent="RequisitenSee" instance=ExtResource("27_paddle")]
+[node name="Paddel1" parent="RequisitenSee" instance=ExtResource("29_paddle")]
 transform = Transform3D(-1, 0, 0, 0, 0.9877, -0.1564, 0, -0.1564, -0.9877, 2.8, 0, -2.45)
 
-[node name="Paddel2" parent="RequisitenSee" instance=ExtResource("27_paddle")]
+[node name="Paddel2" parent="RequisitenSee" instance=ExtResource("29_paddle")]
 transform = Transform3D(-1, 0, 0, 0, 0.9877, -0.1564, 0, -0.1564, -0.9877, 3.2, 0, -2.45)
 
-[node name="Laterne" parent="RequisitenSee" instance=ExtResource("28_lantern")]
+[node name="Laterne" parent="RequisitenSee" instance=ExtResource("30_lantern")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, -0.25, -17)
 
 [node name="Spielwiese" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 101.5, -2.4, 129)
 
-[node name="TorWest" parent="Spielwiese" instance=ExtResource("29_football_goal")]
+[node name="TorWest" parent="Spielwiese" instance=ExtResource("31_football_goal")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, 0)
 
-[node name="TorOst" parent="Spielwiese" instance=ExtResource("29_football_goal")]
+[node name="TorOst" parent="Spielwiese" instance=ExtResource("31_football_goal")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 21, 0, 0)
 
-[node name="Kletterwand" parent="Spielwiese" instance=ExtResource("30_climbing_wall")]
+[node name="Kletterwand" parent="Spielwiese" instance=ExtResource("32_climbing_wall")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10.5, 0, -15.5)
 
-[node name="Zielscheibe1" parent="Spielwiese" instance=ExtResource("31_archery_target")]
+[node name="Zielscheibe1" parent="Spielwiese" instance=ExtResource("33_archery_target")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1, 0, -13.5)
 
-[node name="Zielscheibe2" parent="Spielwiese" instance=ExtResource("31_archery_target")]
+[node name="Zielscheibe2" parent="Spielwiese" instance=ExtResource("33_archery_target")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1, 0, -10.8)
 
 [node name="Saegerei" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, -2, 119)
 
-[node name="Saegewerk" parent="Saegerei" instance=ExtResource("32_sawmill")]
+[node name="Saegewerk" parent="Saegerei" instance=ExtResource("34_sawmill")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Boote" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 160, -3.2, 98)
 
-[node name="Ruderboot" parent="Boote" instance=ExtResource("33_rowboat")]
+[node name="Ruderboot" parent="Boote" instance=ExtResource("35_rowboat")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, -0.07, 2.45)
 
-[node name="Kanu" parent="Boote" instance=ExtResource("34_canoe")]
+[node name="Kanu" parent="Boote" instance=ExtResource("36_canoe")]
 transform = Transform3D(0.0349, 0, 0.9994, 0, 1, 0, -0.9994, 0, 0.0349, 0.6, -0.03, -2.2)
 
-[node name="KanuAmUfer" parent="Boote" instance=ExtResource("34_canoe")]
+[node name="KanuAmUfer" parent="Boote" instance=ExtResource("36_canoe")]
 transform = Transform3D(0.9135, 0, 0.4067, 0, 1, 0, -0.4067, 0, 0.9135, -9.9, 0.8, 8)

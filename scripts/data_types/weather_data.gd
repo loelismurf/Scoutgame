@@ -5,6 +5,7 @@ extends Resource
 
 @export var id: String = ""
 @export var display_name: String = ""
+@export var icon: Texture2D
 ## Wie oft dieses Wetter vorkommt (relativ zu den anderen).
 @export var weight: float = 1.0
 ## Nebeldichte × diesen Faktor (1 = wie im Grafikprofil).

@@ -1,12 +1,22 @@
-[gd_resource type="Resource" script_class="LogoParts" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="LogoParts" format=3]
 
 [ext_resource type="Script" path="res://scripts/data_types/logo_parts.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/logo/stern.png" id="stern"]
+[ext_resource type="Texture2D" path="res://assets/icons/logo/tanne.png" id="tanne"]
+[ext_resource type="Texture2D" path="res://assets/icons/logo/berge.png" id="berge"]
+[ext_resource type="Texture2D" path="res://assets/icons/logo/tannzapfen.png" id="tannzapfen"]
 
 [resource]
 script = ExtResource("1_script")
 shapes = Array[String](["Rund", "Wappen", "Wimpel", "Raute"])
-patterns = Array[String](["Einfarbig", "Geteilt", "Gestreift", "Kreuz"])
-symbols = Array[String](["★", "▲", "◆", "●", "✚", "☼", "♣", "⚑"])
+patterns = Array[String](["Einfarbig", "Geteilt", "Gestreift", "Kreuz", "Senkrechte Streifen", "Schräge Streifen", "Karo", "Punkte", "Rauten", "Winkel", "Wellen"])
+symbols = Array[String](["★", "▲", "◆", "●", "✚", "☼", "♣", "⚑", "Tanne", "Berge", "Tannzapfen"])
 colors = Array[StringName]([&"stoff_rot", &"stoff_blau", &"stoff_gruen", &"stoff_gelb", &"stoff_weiss", &"stoff_schwarz", &"stoff_orange", &"stoff_violett", &"stoff_grau", &"stoff_braun"])
 description_snippets = Array[String](["Neue Pfadis sind herzlich willkommen!", "Wir bauen gern grosse Lagerbauten.", "Wir lieben Geländespiele.", "Wir kochen gern über dem Feuer.", "Wir planen regelmässig Lager.", "Wir sind oft am Abend unterwegs.", "Wir sind oft am Wochenende unterwegs.", "Bei uns hilft man einander."])
 focuses = Array[String](["Bauen", "Abenteuer", "Lager"])
+symbol_pictures = Dictionary[String, Texture2D]({
+"★": ExtResource("stern"),
+"Tanne": ExtResource("tanne"),
+"Berge": ExtResource("berge"),
+"Tannzapfen": ExtResource("tannzapfen")
+})

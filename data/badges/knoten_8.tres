@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="BadgeData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data_types/badge_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/badges/knoten.png" id="icon"]
 
 [resource]
 script = ExtResource("1_script")
@@ -12,3 +13,4 @@ stat = "knots_learned"
 amount = 8
 secret = false
 order = 16
+icon = ExtResource("icon")

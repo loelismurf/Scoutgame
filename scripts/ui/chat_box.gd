@@ -8,6 +8,7 @@ extends VBoxContainer
 const VISIBLE_LINES: int = 8
 const LINE_SECONDS: float = 25.0
 const BUBBLE_SECONDS: float = 6.0
+const EMOTE_ICON_SIZE: int = 40
 const SETTINGS_PATH: String = "user://settings.cfg"
 const CHANNEL_NAMES: Dictionary = {"local": "Umgebung", "group": "Gruppe", "department": "Abteilung", "system": "Info"}
 const CHANNEL_COLORS: Dictionary = {
@@ -128,7 +129,15 @@ func _build_quick_box() -> void:
 		_quick_box.add_child(button)
 	for emote_id: String in GameData.chat.emotes:
 		var button := Button.new()
-		button.text = "* %s *" % tr(GameData.chat.emotes[emote_id])
+		var meaning: String = tr(GameData.chat.emotes[emote_id])
+		if GameData.chat.emote_icons.has(emote_id):
+			button.theme_type_variation = &"PictureButton"  # heller Knopf für Bilder (game_theme.tres)
+			button.icon = GameData.chat.emote_icons[emote_id]
+			button.add_theme_constant_override("icon_max_width", EMOTE_ICON_SIZE)
+			button.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			button.tooltip_text = meaning
+		else:
+			button.text = "* %s *" % meaning
 		button.pressed.connect(func() -> void:
 			Client.chat("emote", "", emote_id)
 			close())

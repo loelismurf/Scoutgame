@@ -1,6 +1,12 @@
 [gd_resource type="Resource" script_class="MapData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data_types/map_data.gd" id="1_map"]
+[ext_resource type="Texture2D" path="res://assets/icons/map/aussicht.png" id="aussicht"]
+[ext_resource type="Texture2D" path="res://assets/icons/map/berg.png" id="berg"]
+[ext_resource type="Texture2D" path="res://assets/icons/map/feuer.png" id="feuer"]
+[ext_resource type="Texture2D" path="res://assets/icons/map/lager.png" id="lager"]
+[ext_resource type="Texture2D" path="res://assets/icons/map/wald.png" id="wald"]
+[ext_resource type="Texture2D" path="res://assets/icons/map/wasser.png" id="wasser"]
 
 [resource]
 script = ExtResource("1_map")
@@ -20,7 +26,22 @@ labels = Dictionary[String, Vector2]({
 "Fuchsenhubel": Vector2(-150, -230),
 "Grauhorn": Vector2(-260, -360),
 "Falkenstock": Vector2(200, -360),
-"Aussicht": Vector2(40, -2)
+"Aussicht": Vector2(66, 2),
+"Abteilungswiese": Vector2(-78, 60),
+"Badeplatz": Vector2(166, 160),
+"Alp Sonnenegg": Vector2(-62, -330),
+"Tannbachschlucht": Vector2(68, -300)
 })
 show_quest_targets = true
 show_story_sites = true
+label_icons = Dictionary[String, Texture2D]({
+"Pfadiheim": ExtResource("feuer"),
+"Birkensee": ExtResource("wasser"),
+"Fuchsenwald": ExtResource("wald"),
+"Fuchsenhubel": ExtResource("berg"),
+"Grauhorn": ExtResource("berg"),
+"Falkenstock": ExtResource("berg"),
+"Aussicht": ExtResource("aussicht"),
+"Abteilungswiese": ExtResource("lager"),
+"Tannbachschlucht": ExtResource("wasser")
+})

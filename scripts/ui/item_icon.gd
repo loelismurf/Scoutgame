@@ -7,12 +7,7 @@ extends RefCounted
 static func create(item: ItemData, size: float) -> Control:
 	var view: Control
 	if item.icon != null:
-		var picture := TextureRect.new()
-		picture.texture = item.icon
-		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		view = picture
+		view = IconView.create(item.icon, size)
 	else:
 		var swatch := ColorRect.new()
 		swatch.color = item.color

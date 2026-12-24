@@ -65,6 +65,38 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_picture"]
+content_margin_left = 6.0
+content_margin_top = 4.0
+content_margin_right = 6.0
+content_margin_bottom = 4.0
+bg_color = Color(0.95, 0.9, 0.78, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.45, 0.3, 0.18, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_picture_hover"]
+content_margin_left = 6.0
+content_margin_top = 4.0
+content_margin_right = 6.0
+content_margin_bottom = 4.0
+bg_color = Color(1, 0.97, 0.88, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.45, 0.3, 0.18, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
 [resource]
 default_font_size = 18
 Button/colors/font_color = Color(1, 0.96, 0.88, 1)
@@ -76,6 +108,10 @@ Button/styles/hover = SubResource("StyleBoxFlat_button_hover")
 Button/styles/normal = SubResource("StyleBoxFlat_button")
 Button/styles/pressed = SubResource("StyleBoxFlat_button_hover")
 Label/colors/font_color = Color(0.2, 0.14, 0.09, 1)
+PictureButton/base_type = &"Button"
+PictureButton/styles/hover = SubResource("StyleBoxFlat_picture_hover")
+PictureButton/styles/normal = SubResource("StyleBoxFlat_picture")
+PictureButton/styles/pressed = SubResource("StyleBoxFlat_picture_hover")
 PanelContainer/styles/panel = SubResource("StyleBoxFlat_slot")
 MenuPanelFrame/base_type = &"PanelContainer"
 MenuPanelFrame/styles/panel = SubResource("StyleBoxFlat_panel")

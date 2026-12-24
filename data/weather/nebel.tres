@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="WeatherData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data_types/weather_data.gd" id="1_weather"]
+[ext_resource type="Texture2D" path="res://assets/icons/ui/weather_fog.png" id="icon"]
 
 [resource]
 script = ExtResource("1_weather")
@@ -12,3 +13,4 @@ light_factor = 0.55
 cloudiness = 0.6
 rain = 0.0
 lightning = false
+icon = ExtResource("icon")

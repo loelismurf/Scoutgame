@@ -7,15 +7,31 @@ extends MenuPanel
 
 const DONE_COLOR: Color = Color(0.35, 0.45, 0.3)
 const CURRENT_COLOR: Color = Color(0.18, 0.13, 0.08)
+## Gemalte Seiten; mit jedem Kapitel der Geschichte schlägt das Tagebuch die nächste auf.
+const PAGES: Array[Texture2D] = [preload("res://assets/textures/ui/logbook_page_01.png"),
+	preload("res://assets/textures/ui/logbook_page_02.png"), preload("res://assets/textures/ui/logbook_page_03.png")]
+## Platz für die Verzierung oben und die Zeichnung unten auf der Seite.
+const PAGE_TOP: float = 62.0
+const PAGE_BOTTOM: float = 190.0
+const PAGE_SIDE: float = 34.0
+
+var _page: StyleBoxTexture
 
 
 func _ready() -> void:
 	super()
 	set_title("Tagebuch")
+	_page = StyleBoxTexture.new()
+	_page.content_margin_left = PAGE_SIDE
+	_page.content_margin_right = PAGE_SIDE
+	_page.content_margin_top = PAGE_TOP
+	_page.content_margin_bottom = PAGE_BOTTOM
+	add_theme_stylebox_override("panel", _page)
 
 
 func refresh() -> void:
 	clear_content()
+	_page.texture = PAGES[Client.get_state().progression.get_stat("story_chapter") % PAGES.size()]
 	var quest_log: QuestLog = Client.get_state().quest_log
 	var active_ids: Array[String] = quest_log.get_active_ids()
 	if active_ids.is_empty():

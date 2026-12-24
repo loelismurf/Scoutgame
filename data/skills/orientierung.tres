@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="SkillData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data_types/skill_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/ui/skill_orientation.png" id="icon"]
 
 [resource]
 script = ExtResource("1_script")
@@ -10,3 +11,4 @@ description = "Karte, Kompass, Orientierungslauf und Schatzsuchen."
 order = 1
 unlock_levels = Array[int]([3, 5, 7, 10])
 unlock_texts = Array[String](["Karten ohne Wegmarker", "Nacht-OL", "Nebel-Missionen", "Eigene OL-Strecken anlegen"])
+icon = ExtResource("icon")

@@ -6,6 +6,7 @@ extends Resource
 ## Eindeutiger Schlüssel, z. B. «natur». Nie ändern (steht in Spielständen und Quests).
 @export var id: String = ""
 @export var display_name: String = ""
+@export var icon: Texture2D
 @export_multiline var description: String = ""
 ## Reihenfolge in der Anzeige.
 @export var order: int = 0

@@ -370,6 +370,8 @@ KIT = 'res://scenes/buildings/kits/'
 NATURE = 'res://scenes/world/nature/'
 PLACES = 'res://assets/models/places/'
 EFFECTS = 'res://scenes/effects/'
+PROPS = 'res://assets/models/props/'
+SIGN_GAP = 0.12                 # Luft zwischen Wand und Schild (davor liegen Balken)
 
 
 def zone_of(x, z):
@@ -397,6 +399,7 @@ class Placer:
 
 # Bahnhof: Perron, Hauptgleis über die ganze Welt, Weiche ins Abstellgleis mit dem Zug
 platform = Placer('Perron', 0, STATION_Y, 209.3, math.pi)
+platform.part('res://assets/models/props/sign_bahnhof_lindwil.glb', (6.8, 0.51, 1.15), node='Bahnhofschild')
 for i in range(5):
     platform.part(KIT + 'kit_stein/kit_stein_platform_4m.tscn', (-8 + 4 * i, 0, 0), math.pi, node='Platform%d' % i)
 SWITCH_X = 64                   # Anfang der Weiche; ihr Ast zweigt nach Westen ab
@@ -435,6 +438,10 @@ def model_top(model, x, z, reach=0.3):
     return top
 
 
+# Schilder an den Häusern: Modell des Hauses → Schild, Höhe seiner Mitte und Abstand der Wand von der Hausmitte (Meter).
+SIGNS = {'lw_bakery': ('sign_baeckerei', 5.22, 3.6), 'lw_shop': ('sign_laden', 5.05, 3.5), 'lw_inn': ('sign_zur_linde', 5.75, 4.4)}
+
+
 def smoke_from(placer, model, at=(0, 0, 0), yaw=0.0, node='Haus'):
     if model not in CHIMNEYS:
         return
@@ -448,6 +455,9 @@ for entry in model_houses:
     house = Placer(entry[0], cx, entry[7], cz, FACING[entry[4]])
     house.part(PLACES + entry[1] + '.glb', (0, 0, 0), node='Haus')
     smoke_from(house, entry[1])
+    if entry[1] in SIGNS:
+        sign, height, front = SIGNS[entry[1]]
+        house.part(PROPS + sign + '.glb', (0, height, -front - SIGN_GAP), node='Schild')
 
 # Pfadiheim: Türseite bei z = −22, das Haus wächst nach hinten (Norden)
 Placer('Pfadiheim', 0, 0.0, -26, FACING['s']).part('res://scenes/world/places/falkennest.tscn', (0, 0, 0), node='Haus')
@@ -514,7 +524,6 @@ swim.part(PLACES + 'swim_rope.glb', (0, -3.2 - SWIM[1], -13), node='Absperrseil'
 
 # Requisiten (Auftrag 8). Jede Gruppe: Name, Höhe des Platzes, dann (Name, Modell, x, z, Blickrichtung in Grad
 # [0 = Norden, 90 = Westen, 180 = Süden, −90 = Osten], optional Neigung nach hinten, optional Höhe über dem Boden)
-PROPS = 'res://assets/models/props/'
 BOATS = 'res://assets/models/vehicles/'
 WATER_Y = -3.2                  # Birkensee
 decoration = [

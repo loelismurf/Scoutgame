@@ -1,12 +1,15 @@
 # Karte (Taste M): Wanderkarte des Tannentals mit Raster (A1 …), Massstab, Nordpfeil, Höhenlinien,
 # Ortsnamen, eigener Position, den Figuren (wo sie gerade sind), den Zielen laufender Aufgaben und den Orten
-# der endlosen Geschichte (Wimpel). Einstellungen: data/map/tannental_map.tres.
+# der endlosen Geschichte. Die gemalten Markierungen liegen in assets/icons/map/. Einstellungen: data/map/tannental_map.tres.
 # Das Bild wird beim ersten Öffnen im Hintergrund gezeichnet (MapImage.build).
 class_name MapPanel
 extends MenuPanel
 
 const MAP_SIZE: float = 600.0
-const PENNANT_COLOR: Color = Color(0.85, 0.15, 0.1)
+const TARGET_ICON: Texture2D = preload("res://assets/icons/map/ziel.png")
+const SITE_ICON: Texture2D = preload("res://assets/icons/map/fundort.png")
+const PLACE_ICON_SIZE: float = 22.0
+const MARK_SIZE: float = 30.0
 const INK_COLOR: Color = Color(0.15, 0.12, 0.1)
 
 var _texture_rect: TextureRect
@@ -31,6 +34,7 @@ func _ready() -> void:
 	_overlay = Control.new()
 	_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_overlay.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_overlay.draw.connect(_draw_overlay)
 	frame.add_child(_overlay)
 	_status = make_label("Die Karte wird gezeichnet …", 15)
@@ -97,6 +101,8 @@ func _draw_overlay() -> void:
 			-1, 15, 4, Color(1, 1, 1, 0.8))
 		_overlay.draw_string(font, point - Vector2(width * 0.5, 0), place, HORIZONTAL_ALIGNMENT_LEFT, -1, 15,
 			Color(0.15, 0.12, 0.1))
+		if map.label_icons.has(place):
+			_draw_mark(map.label_icons[place], point - Vector2(0, 14 + PLACE_ICON_SIZE * 0.5), PLACE_ICON_SIZE)
 	if map.show_npcs:
 		_draw_npcs(map, font)
 	if map.show_story_sites:
@@ -105,6 +111,11 @@ func _draw_overlay() -> void:
 		_draw_quest_targets(map, font)
 	_draw_player(map)
 	_draw_scale_and_north(map, scale, font)
+
+
+# Zeichnet eine Markierung mit der Mitte an diesem Punkt.
+func _draw_mark(icon: Texture2D, middle: Vector2, size: float) -> void:
+	_overlay.draw_texture_rect(icon, Rect2(middle - Vector2.ONE * size * 0.5, Vector2.ONE * size), false)
 
 
 func _draw_npcs(map: MapData, font: Font) -> void:
@@ -155,9 +166,10 @@ func _draw_quest_targets(map: MapData, font: Font) -> void:
 	for target: Vector3 in quest_targets():
 		number += 1
 		var point: Vector2 = MapImage.to_map(map, target) * MAP_SIZE
-		_overlay.draw_arc(point, 11, 0, TAU, 24, Color(0.85, 0.15, 0.1), 3.0, true)
-		_overlay.draw_string(font, point + Vector2(12, -8), str(number), HORIZONTAL_ALIGNMENT_LEFT, -1, 16,
-			Color(0.85, 0.15, 0.1))
+		_draw_mark(TARGET_ICON, point - Vector2(0, MARK_SIZE * 0.48), MARK_SIZE)  # die Spitze zeigt auf das Ziel
+		_overlay.draw_string_outline(font, point + Vector2(12, -14), str(number), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 4, Color(1, 1, 1, 0.8))
+		_overlay.draw_string(font, point + Vector2(12, -14), str(number), HORIZONTAL_ALIGNMENT_LEFT, -1, 16,
+			Color(0.75, 0.15, 0.1))
 
 
 ## Ziele laufender «Gehe zu»-Aufgaben als Weltpositionen (aus den Quest-Orten in der Welt).
@@ -180,23 +192,19 @@ func quest_targets() -> Array[Vector3]:
 	return targets
 
 
-# Jeder Ort als kleiner Wimpel – wie die Stange, die in der Welt neben dem Ort steht.
+# Jeder Ort mit der Markierung «Fundort» und seinem Namen (unentdeckt: «?»).
 func _draw_story_sites(map: MapData, font: Font) -> void:
 	for mark: Dictionary in story_site_marks():
 		var map_point: Vector2 = MapImage.to_map(map, mark["position"]).clamp(Vector2.ZERO, Vector2.ONE)
 		var foot: Vector2 = map_point * MAP_SIZE
-		var top: Vector2 = foot + Vector2(0, -20)
-		_overlay.draw_line(foot, top, INK_COLOR, 2.0, true)
-		_overlay.draw_colored_polygon(PackedVector2Array([top, top + Vector2(12, 4), top + Vector2(0, 8)]),
-			PENNANT_COLOR)
-		_overlay.draw_circle(foot, 2.5, INK_COLOR)
+		_draw_mark(SITE_ICON, foot, MARK_SIZE * 0.85)
 		var text: String = mark["label"] if mark["known"] else "?"
 		var size: int = 14 if mark["known"] else 17
-		# Name rechts vom Wimpel – oder links, wenn er sonst über den Kartenrand hinausragt.
+		# Name rechts von der Markierung – oder links, wenn er sonst über den Kartenrand hinausragt.
 		var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-		var place := top + Vector2(14, 12)
+		var place := foot + Vector2(14, 5)
 		if place.x + width > MAP_SIZE:
-			place.x = foot.x - 6 - width
+			place.x = foot.x - 14 - width
 		_overlay.draw_string_outline(font, place, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 4,
 			Color(1, 1, 1, 0.8))
 		_overlay.draw_string(font, place, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, INK_COLOR)

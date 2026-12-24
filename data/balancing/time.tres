@@ -1,6 +1,10 @@
 [gd_resource type="Resource" script_class="TimeConfig" format=3]
 
 [ext_resource type="Script" path="res://scripts/data_types/time_config.gd" id="1_time"]
+[ext_resource type="Texture2D" path="res://assets/icons/ui/daytime_morning.png" id="morning"]
+[ext_resource type="Texture2D" path="res://assets/icons/ui/daytime_noon.png" id="noon"]
+[ext_resource type="Texture2D" path="res://assets/icons/ui/daytime_evening.png" id="evening"]
+[ext_resource type="Texture2D" path="res://assets/icons/ui/daytime_night.png" id="night"]
 
 [resource]
 script = ExtResource("1_time")
@@ -11,3 +15,5 @@ sunrise_hour = 6.0
 sunset_hour = 22.0
 sync_interval_seconds = 10.0
 weather_seed = 1907
+phase_hours = Array[float]([6.0, 10.0, 17.0, 21.5])
+phase_icons = Array[Texture2D]([ExtResource("morning"), ExtResource("noon"), ExtResource("evening"), ExtResource("night")])

@@ -10,6 +10,8 @@ extends Resource
 
 @export var id: String = ""
 @export var display_name: String = ""
+## Bild aus assets/icons/badges/ (es gibt dort noch viele freie Motive).
+@export var icon: Texture2D
 @export_multiline var description: String = ""
 @export_enum("geschichte", "faehigkeiten", "gute_taten", "entdeckung", "lager", "gemeinschaft", "freizeit",
 	"geheim") var category: String = "geschichte"

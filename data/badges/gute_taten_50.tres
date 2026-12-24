@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="BadgeData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data_types/badge_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/badges/regenbogen.png" id="icon"]
 
 [resource]
 script = ExtResource("1_script")
@@ -12,3 +13,4 @@ stat = "good_deeds"
 amount = 50
 secret = false
 order = 10
+icon = ExtResource("icon")

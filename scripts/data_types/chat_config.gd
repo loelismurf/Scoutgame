@@ -24,6 +24,8 @@ extends Resource
 @export var emotes: Dictionary = {}
 ## Emote-ID → Bewegung der Figur (Name aus FigureMoves).
 @export var emote_moves: Dictionary[String, StringName] = {}
+## Emote-ID → Bild auf dem Knopf.
+@export var emote_icons: Dictionary[String, Texture2D] = {}
 
 @export_group("Melden und Moderation")
 ## So viele Nachrichten gehen als Zusammenhang mit einer Meldung mit.

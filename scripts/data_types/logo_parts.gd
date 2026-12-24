@@ -6,9 +6,11 @@ extends Resource
 ## Schildformen
 @export var shapes: Array[String] = ["Rund", "Wappen", "Wimpel", "Raute"]
 ## Hintergrundmuster
-@export var patterns: Array[String] = ["Einfarbig", "Geteilt", "Gestreift", "Kreuz"]
+@export var patterns: Array[String] = ["Einfarbig", "Geteilt", "Gestreift", "Kreuz"]  # Formen dazu: LogoView.pattern_pieces
 ## Symbole (Zeichen, die jede Schrift hat)
 @export var symbols: Array[String] = ["★", "▲", "◆", "●", "✚", "☼", "♣", "⚑"]
+## Symbol → weisses Bild (assets/icons/logo/), wird in der Symbolfarbe gezeichnet. Ohne Bild erscheint das Zeichen.
+@export var symbol_pictures: Dictionary[String, Texture2D] = {}
 ## Erlaubte Farben für Logo und Krawatte: Feldnamen der Farbpalette (data/art/palette.tres), damit
 ## Wimpel und Krawatten im Spiel dieselben Farben haben wie alles andere.
 @export var colors: Array[StringName] = []

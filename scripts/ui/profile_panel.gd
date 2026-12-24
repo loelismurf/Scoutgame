@@ -5,6 +5,11 @@ extends MenuPanel
 
 const EARNED_COLOR: Color = Color(0.18, 0.13, 0.08)
 const MISSING_COLOR: Color = Color(0.45, 0.42, 0.36)
+## Noch nicht verdiente Abzeichen: nur als blasser Schatten zu sehen.
+const MISSING_BADGE: Color = Color(0.25, 0.2, 0.14, 0.28)
+const SKILL_ICON_SIZE: float = 34.0
+const BADGE_SIZE: float = 76.0
+const BADGE_COLUMNS: int = 5
 ## Höhe des Bereichs, der bei vielen Abzeichen scrollt.
 const LIST_HEIGHT: float = 430.0
 
@@ -49,7 +54,7 @@ func refresh() -> void:
 	skills.columns = 2
 	skills.add_theme_constant_override("h_separation", 24)
 	for skill: SkillData in GameData.get_all_skills():
-		skills.add_child(_cell(skill.display_name, EARNED_COLOR, skill.description))
+		skills.add_child(IconView.with_label(skill.icon, SKILL_ICON_SIZE, _cell(skill.display_name, EARNED_COLOR, skill.description)))
 		var progress: Vector2i = progression.skill_progress(skill.id)
 		var text: String = tr("Stufe %d") % progression.skill_level(skill.id)
 		if progress.y > 0:
@@ -61,16 +66,33 @@ func refresh() -> void:
 	list.add_child(HSeparator.new())
 	list.add_child(make_label(tr("Abzeichen (%d von %d)") % [progression.badges.size(), all_badges.size()], 20))
 	var album := GridContainer.new()
-	album.columns = 2
-	album.add_theme_constant_override("h_separation", 24)
+	album.columns = BADGE_COLUMNS
+	album.add_theme_constant_override("h_separation", 10)
+	album.add_theme_constant_override("v_separation", 10)
 	for badge: BadgeData in all_badges:
 		var earned: bool = progression.has_badge(badge.id)
 		if badge.secret and not earned:
-			album.add_child(_cell("☆  ???", MISSING_COLOR, "Ein geheimes Abzeichen."))
+			album.add_child(_badge_view(badge, "???", "Ein geheimes Abzeichen.", false))
 		else:
-			album.add_child(_cell(("★  " if earned else "☆  ") + badge.display_name,
-				EARNED_COLOR if earned else MISSING_COLOR, badge.description))
+			album.add_child(_badge_view(badge, badge.display_name, badge.description, earned))
 	list.add_child(album)
+
+
+# Ein Abzeichen im Album: Bild mit Namen darunter, die Beschreibung erscheint beim Darüberfahren.
+func _badge_view(badge: BadgeData, title: String, tooltip: String, earned: bool) -> VBoxContainer:
+	var view := VBoxContainer.new()
+	view.name = "Badge_" + badge.id
+	view.custom_minimum_size = Vector2(BADGE_SIZE + 32.0, 0)
+	view.tooltip_text = tooltip
+	var picture: TextureRect = IconView.create(badge.icon, BADGE_SIZE)
+	if not earned:
+		picture.modulate = Color(Color.BLACK, MISSING_BADGE.a) if badge.secret else MISSING_BADGE
+	view.add_child(picture)
+	var label: Label = make_label(title, 13)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_color_override("font_color", EARNED_COLOR if earned else MISSING_COLOR)
+	view.add_child(label)
+	return view
 
 
 # Nächste Freischaltung einer Fähigkeit als Hinweis (Tooltip).

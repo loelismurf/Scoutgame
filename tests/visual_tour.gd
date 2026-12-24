@@ -6,7 +6,7 @@
 # Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
 # Mit -- --grafik=ultra (oder hoch, sehr_niedrig …) gilt dieses Grafikprofil; die echten Einstellungen
 # bleiben unberührt (eigene Datei user://tour/settings.cfg).
-# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, natur, dorf, heim, wegmarken, orte, lager, figuren, bewegungen, tiere, effekte, geschichte, entdeckungen, kompass, tagesplan, abbauen) nur diesen
+# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, natur, dorf, heim, wegmarken, orte, lager, figuren, bewegungen, tiere, effekte, fenster, geschichte, entdeckungen, kompass, tagesplan, abbauen) nur diesen
 # Teil (schneller beim Prüfen einzelner Fenster).
 # Mit -- --fps misst die Tour an jedem Aussichtspunkt die Bildrate (ohne VSync, nach dem Nachladen der Welt).
 extends Node
@@ -105,6 +105,10 @@ func _run() -> void:
 		return
 	if _only == "effekte":
 		await _tour_effects()
+		get_tree().quit()
+		return
+	if _only == "fenster":
+		await _tour_windows(Client.get_state())
 		get_tree().quit()
 		return
 	if _only == "tiere":
@@ -680,6 +684,59 @@ func _free_photo(from: Vector3, target: Vector3, file_name: String, seconds: flo
 	_player.visible = true
 	_hud.visible = true
 	camera.queue_free()
+
+
+# Fenster mit gemalten Bildern (Grafik-Auftrag 14) und die Schilder an den Häusern.
+func _tour_windows(state: PlayerState) -> void:
+	_clock.set_time(0, 11.0)
+	await _photo(Vector3(-13, 3.2, 128), Vector3(-20, 4.2, 128), "w_schild_baeckerei")
+	await _photo(Vector3(-3, 2.5, 214), Vector3(-6.8, 2.0, 208), "w_schild_bahnhof")
+	state.quest_log.load_from_dict({"active": {"main_3_1": {"step": 0, "progress": 0}}, "completed": ["main_1_1", "main_1_2", "main_2_1"]})
+	Client.quests_changed.emit()
+	await _photo(Vector3(2.5, 2.4, -13), Vector3(0, 3.6, -21), "w_schild_falkennest")
+	state.progression.add_xp(420, ["natur", "baukunst"] as Array[String])
+	state.progression.add_batzen(85)
+	for badge: BadgeData in GameData.get_all_badges():
+		if badge.order % 3 != 1:
+			state.progression.badges.append(badge.id)
+	Client.progression_changed.emit()
+	await _view(Vector3(3, 0, 92), Vector3(-0.5, 0, 1), "w_anzeige")
+	var profile: MenuPanel = _main.get_node("HUD/Root/Menus/ProfilePanel")
+	_hud.open_panel(profile)
+	await _save("w_pfadi_pass")
+	var scroll := profile.find_children("*", "ScrollContainer", true, false).front() as ScrollContainer
+	scroll.scroll_vertical = 10000
+	await _frames(3)
+	await _save("w_abzeichen")
+	_hud.close_panel()
+	_hud.open_panel(_main.get_node("HUD/Root/Menus/JournalPanel"))
+	await _save("w_tagebuch")
+	_hud.close_panel()
+	var map_panel: MapPanel = _main.get_node("HUD/Root/Menus/MapPanel")
+	_hud.open_panel(map_panel)
+	while not map_panel.is_ready():
+		await _frames(5)
+	await _save("w_karte")
+	_hud.close_panel()
+	var box: ChatBox = _hud.get_chat_box()
+	box.open()
+	box._quick_box.show()
+	await _save("w_chat")
+	box.close()
+	var row := HFlowContainer.new()
+	row.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_hud.get_node("Root").add_child(row)
+	for pattern: int in GameData.logo_parts.patterns.size():
+		row.add_child(LogoView.new({"shape": pattern % 4, "pattern": pattern, "symbol": (pattern + 8) % 11, "colors": [pattern % 4, 4, 3]}, 150))
+	await _save("w_logos")
+	row.queue_free()
+	var menu: Control = (load("res://scenes/ui/start_menu.tscn") as PackedScene).instantiate()
+	var layer := CanvasLayer.new()
+	layer.layer = 50
+	add_child(layer)
+	layer.add_child(menu)
+	await _save("w_startmenue")
+	layer.queue_free()
 
 
 # Tiere (Grafik-Auftrag 12): jede Herde aus der Nähe, zu ihrer Tageszeit.

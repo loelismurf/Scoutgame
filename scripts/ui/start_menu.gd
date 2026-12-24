@@ -13,6 +13,7 @@ extends Control
 
 const MAIN_SCENE: String = "res://scenes/main/main.tscn"
 const ERROR_COLOR := Color(0.75, 0.15, 0.1)
+const BACKGROUND: Texture2D = preload("res://assets/textures/ui/valley_map.png")
 const GAME_THEME: String = "res://assets/ui/game_theme.tres"
 
 var _name_edit: LineEdit
@@ -88,8 +89,10 @@ func _port_value(arguments: PackedStringArray, flag: String, default_port: int) 
 
 func _build_ui() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	var background := ColorRect.new()
-	background.color = Color(0.16, 0.22, 0.17)
+	var background := TextureRect.new()
+	background.texture = BACKGROUND
+	background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	background.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
 
@@ -97,10 +100,12 @@ func _build_ui() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	var panel := PanelContainer.new()
+	panel.theme = load(GAME_THEME) as Theme
+	panel.theme_type_variation = &"MenuPanelFrame"
 	center.add_child(panel)
 	var margin := MarginContainer.new()
 	for side: String in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 24)
+		margin.add_theme_constant_override("margin_" + side, 10)
 	panel.add_child(margin)
 	var box := VBoxContainer.new()
 	box.custom_minimum_size = Vector2(420, 0)
