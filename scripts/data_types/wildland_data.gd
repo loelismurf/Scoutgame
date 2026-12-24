@@ -65,6 +65,8 @@ extends Resource
 @export_group("Seen")
 @export_range(0.0, 1.0, 0.01) var lake_chance: float = 0.6
 @export var lake_radius: Vector2 = Vector2(32, 62)
+## So viel tiefer als die flache Uferzone (rund 4 m) ist die Mitte eines Sees: kleinster und grösster Wert.
+@export var lake_basin: Vector2 = Vector2(3, 9)
 
 @export_group("Leben im Dorf")
 ## Erfahrung, wenn man ein Dorf zum ersten Mal betritt.

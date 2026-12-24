@@ -10,7 +10,7 @@
 # (oder überträgt Änderungen hierher) – nicht beides. Siehe documentation/architecture/welt-und-zonen.md.
 import json, math, os, re, struct, sys
 
-from terrain_shape import GORGE, GORGE_ORIGIN, HILLS, RAMPS, shape_height
+from terrain_shape import GORGE, GORGE_ORIGIN, HILLS, LAKE_BASINS, RAMPS, shape_height
 
 ROOT = sys.argv[1]
 WORLD_SIZE = 1024.0             # das Tannental
@@ -309,7 +309,7 @@ def world_tres():
         text = ('[sub_resource type="Resource" id="%s"]\nscript = ExtResource("3_hill")\nname = "%s"\ncenter = %s\n'
                 'radius = %s\nheight = %s\n' % (hid, name, v2(x, z), f(r), f(h)))
         if water is not None:
-            text += 'has_water = true\nwater_level = %s\n' % f(water)
+            text += 'has_water = true\nwater_level = %s\nbasin_depth = %s\n' % (f(water), f(LAKE_BASINS[name]))
         subs.append(text)
         refs['hills'].append(hid)
     for i, (name, x, z, r, h, fall) in enumerate(pads):

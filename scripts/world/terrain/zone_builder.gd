@@ -19,6 +19,10 @@ const PATH_SAMPLE_STEP: float = 1.5
 const WATER_OVERLAP: float = 0.8
 ## So voll ist das Bachbett (Anteil der Tiefe).
 const WATER_FILL: float = 0.55
+## Tempo eines Baches (m/s): im Flachen, zusätzlich pro Wurzel aus dem Gefälle, und höchstens (wie in water.gdshader).
+const CALM_FLOW_SPEED: float = 0.5
+const STEEP_FLOW_SPEED: float = 5.0
+const TOP_FLOW_SPEED: float = 4.0
 ## Höhe der Kollisions-Zylinder für Baumstämme.
 const TRUNK_HEIGHT: float = 4.0
 ## In so viele mal so viele Stücke ist die Kollision des Bodens geteilt.
@@ -210,7 +214,8 @@ static func _paths(sampler: TerrainSampler, rect: Rect2) -> Dictionary:
 	var ground: Dictionary = {"vertices": PackedVector3Array(), "normals": PackedVector3Array(),
 		"colors": PackedColorArray(), "custom0": PackedFloat32Array()}
 	var palette_paths: Dictionary = {"vertices": PackedVector3Array(), "normals": PackedVector3Array(), "uvs": PackedVector2Array()}
-	var water: Dictionary = {"vertices": PackedVector3Array(), "normals": PackedVector3Array()}
+	var water: Dictionary = {"vertices": PackedVector3Array(), "normals": PackedVector3Array(),
+		"uvs": PackedVector2Array(), "colors": PackedColorArray()}
 	var palette: ArtPalette = ArtPalette.main()
 	var look_cache: Dictionary = {}
 	for path: TerrainPath in sampler.paths_in(rect.grow(PATH_SAMPLE_STEP)):
@@ -240,28 +245,46 @@ static func _paths(sampler: TerrainSampler, rect: Rect2) -> Dictionary:
 
 
 # Ein Bach als zusammenhängendes Band: quer zum Bach waagrecht, entlang des Bachs folgt es dem Bett.
+# Für den Wasser-Shader kommt die Strömung mit: uvs = (Meter quer, Sekunden seit der Quelle), colors = Richtung und Tempo.
 static func _add_water_band(target: Dictionary, sampler: TerrainSampler, rect: Rect2, samples: PackedVector2Array,
 		path: TerrainPath) -> void:
 	var half: float = path.width * 0.5 + WATER_OVERLAP
 	var vertices: PackedVector3Array = target.vertices
 	var normals: PackedVector3Array = target.normals
+	var uvs: PackedVector2Array = target.uvs
+	var colors: PackedColorArray = target.colors
 	var previous: Array[Dictionary] = []
+	var last_level: float = 0.0
+	var travelled: float = 0.0  # Sekunden, die das Wasser bis hierher braucht
+	var speed: float = CALM_FLOW_SPEED
 	for i: int in samples.size():
 		var direction: Vector2 = (samples[mini(i + 1, samples.size() - 1)] - samples[maxi(i - 1, 0)]).normalized()
 		var side: Vector2 = Vector2(-direction.y, direction.x) * half
 		var level: float = sampler.height_at(samples[i].x, samples[i].y) + path.depth * WATER_FILL
+		if i > 0:
+			var length: float = maxf(samples[i].distance_to(samples[i - 1]), 0.01)
+			var wanted: float = CALM_FLOW_SPEED + STEEP_FLOW_SPEED * sqrt(maxf(last_level - level, 0.0) / length)
+			speed = lerpf(speed, minf(wanted, TOP_FLOW_SPEED), 0.35)  # nicht ruckartig schneller
+			travelled += length / speed
+		last_level = level
+		var flow := Color(direction.x * 0.5 + 0.5, direction.y * 0.5 + 0.5, speed / TOP_FLOW_SPEED, 1.0)
 		var section: Array[Dictionary] = []
-		for point: Vector2 in [samples[i] - side, samples[i] + side]:
-			section.append({"position": Vector3(point.x, level, point.y)})
+		for edge: float in [-1.0, 1.0]:
+			var point: Vector2 = samples[i] + side * edge
+			section.append({"position": Vector3(point.x, level, point.y), "uv": Vector2(half * edge, travelled), "flow": flow})
 		# Unter dem Seespiegel kein Band mehr: Dort ist schon die Wasserfläche des Sees.
 		var in_lake: bool = sampler.is_under_lake(samples[i].x, samples[i].y, level)
 		if i > 0 and not in_lake and rect.has_point((samples[i - 1] + samples[i]) * 0.5):
 			for corner: Dictionary in _upward_triangles(previous[0], previous[1], section[0], section[1]):
 				vertices.append(corner.position)
 				normals.append(Vector3.UP)
+				uvs.append(corner.uv)
+				colors.append(corner.flow)
 		previous = section
 	target.vertices = vertices
 	target.normals = normals
+	target.uvs = uvs
+	target.colors = colors
 
 
 # Ein Weg aus Bodenschicht «layer»: Quer zum Weg vier Punkte (Rand, Wegkante, Wegkante, Rand), also drei

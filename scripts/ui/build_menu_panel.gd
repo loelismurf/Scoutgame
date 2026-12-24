@@ -172,7 +172,7 @@ func _make_materials(needed: Dictionary, inventory: Inventory, later: bool) -> C
 		var item: ItemData = GameData.get_item(item_id)
 		var label := Label.new()
 		label.add_theme_font_size_override("font_size", 16)
-		label.text = tr("%s %d/%d") % [tr(item.display_name), inventory.count(item_id), needed[item_id]]
+		label.text = "%s %d/%d" % [tr(item.display_name), inventory.count(item_id), needed[item_id]]
 		if not later and inventory.count(item_id) < int(needed[item_id]):
 			label.add_theme_color_override("font_color", CraftingPanel.MISSING_COLOR)
 		var part: HBoxContainer = ItemIcon.with_label(item, MATERIAL_ICON_SIZE, label)

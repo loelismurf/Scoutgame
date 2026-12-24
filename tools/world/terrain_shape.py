@@ -8,7 +8,7 @@ import math
 
 HILLS = [  # name, x, z, radius, height, water_level (None = kein See)
     ('Falkenhuegel', 33, -13, 30, 9, None),
-    ('Birkensee', 210, 95, 75, -10, -3.2),
+    ('Birkensee', 210, 95, 75, -10, -3.2),          # dazu das tiefe Becken in LAKE_BASINS
     # Damm im Süden des Sees: Das Gelände fällt zum Bahnhof hin ab, ohne ihn liefe der See aus.
     ('Seedamm West', 148, 158, 45, 3.4, None),
     ('Seedamm Mitte', 190, 163, 44, 5, None),
@@ -19,6 +19,9 @@ HILLS = [  # name, x, z, radius, height, water_level (None = kein See)
     ('Falkenstock', 200, -470, 220, 75, None),
     # Die Hügel ausserhalb des Tannentals erfindet das Spiel selbst (WildPlanner, data/world/wildland.tres).
 ]
+# So viel tiefer ist die Mitte eines Sees, innerhalb BASIN_SHARE des Radius (TerrainHill.basin_depth).
+LAKE_BASINS = {'Birkensee': 5.0}
+BASIN_SHARE = 0.62
 RAMPS = [  # name, direction, start, end, height
     ('Anstieg Nord', (0, -1), 150, 500, 70),
     ('Abfall Sued', (0, 1), 60, 200, -6),
@@ -41,8 +44,11 @@ def shape_height(x, z):
     height = 0.0
     for _name, (dx, dz), start, end, rise in RAMPS:
         height += rise * smoothstep(start, end, x * dx + z * dz)
-    for _name, hx, hz, radius, rise, _water in HILLS:
+    for name, hx, hz, radius, rise, _water in HILLS:
         distance = math.hypot(x - hx, z - hz)
         if distance < radius:
             height += rise * 0.5 * (1.0 + math.cos(math.pi * distance / radius))
+            basin = radius * BASIN_SHARE
+            if name in LAKE_BASINS and distance < basin:
+                height -= LAKE_BASINS[name] * 0.5 * (1.0 + math.cos(math.pi * distance / basin))
     return height

@@ -80,6 +80,7 @@ radius = 75
 height = -10
 has_water = true
 water_level = -3.2
+basin_depth = 5
 
 [sub_resource type="Resource" id="Hill_2"]
 script = ExtResource("3_hill")

@@ -463,6 +463,7 @@ func _plan_lake(cell: Vector2i) -> TerrainHill:
 	# Etwas unter dem tiefsten Punkt des Ufers, sonst liefe er aus. Das Rauschen des Bodens ist eingerechnet.
 	lake.water_level = best_rim - 0.7
 	lake.height = lake.water_level - best_middle - 4.0
+	lake.basin_depth = rng.randf_range(config.lake_basin.x, config.lake_basin.y)
 	return lake
 
 

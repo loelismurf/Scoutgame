@@ -50,6 +50,30 @@ func test_escape_opens_and_closes_pause_menu() -> void:
 	assert_null(_hud.get_open_panel(), "Esc schliesst es wieder")
 
 
+func test_build_menu_shows_needs_on_hover_and_info_button() -> void:
+	await _press(&"toggle_build_menu")
+	var menu := _hud.get_open_panel() as BuildMenuPanel
+	assert_not_null(menu, "Baumenü ist offen")
+	var tile := menu.find_child("naehtisch", true, false) as Button
+	assert_not_null(tile, "ein Bild pro Bauplan")
+	assert_null(menu.shown_building())
+	tile.mouse_entered.emit()
+	assert_eq(menu.shown_building().id, "naehtisch", "Maus darüber: Bedarf sichtbar")
+	tile.mouse_exited.emit()
+	assert_null(menu.shown_building(), "Maus weg: wieder der Hinweis")
+	(tile.get_node("Info") as Button).pressed.emit()
+	tile.mouse_exited.emit()
+	assert_eq(menu.shown_building().id, "naehtisch", "«i» hält die Angaben fest (Touch)")
+	watch_signals(menu)
+	tile.pressed.emit()
+	assert_signal_not_emitted(menu, "building_chosen", "ohne Material wird nicht gebaut")
+	Client.get_state().inventory.add("holz", 6)
+	Client.get_state().inventory.add("bretter", 2)
+	menu.refresh()
+	(menu.find_child("sitzbank", true, false) as Button).pressed.emit()
+	assert_true(_player.is_building(), "mit Material startet die Vorschau")
+
+
 func test_escape_while_building_cancels_build() -> void:
 	var placer := _player.get_node("BuildPlacer") as BuildPlacer
 	placer.start(GameData.get_building("sitzbank"))

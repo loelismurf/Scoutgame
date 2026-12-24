@@ -52,6 +52,29 @@ func test_mountains_in_the_north_and_lake_in_the_east() -> void:
 	assert_lt(_sampler.height_at(lake.center.x, lake.center.y), lake.water_level - 2.0, "See ist tief genug")
 
 
+func test_lake_is_deep_enough_to_dive_but_flat_at_the_shore() -> void:
+	for hill: TerrainHill in _data.hills:
+		if hill.has_water:
+			assert_gt(hill.water_level - _sampler.height_at(hill.center.x, hill.center.y), 9.0, "Mitte: tief genug zum Tauchen")
+			var deep: float = hill.basin_depth
+			var shore: Vector2 = hill.center + Vector2(-hill.radius * 0.7, 0)
+			var before: float = _sampler.height_at(shore.x, shore.y)
+			hill.basin_depth = 0.0
+			assert_eq(_sampler.height_at(shore.x, shore.y), before, "das Becken verändert das Ufer nicht")
+			hill.basin_depth = deep
+
+
+func test_streams_carry_their_flow_for_the_shader() -> void:
+	var water: Dictionary = ZoneBuilder.build(_sampler, Vector2i(2, 1), true, 0.0).paths.water
+	var uvs: PackedVector2Array = water.uvs
+	var colors: PackedColorArray = water.colors
+	assert_eq(uvs.size(), (water.vertices as PackedVector3Array).size())
+	assert_gt(uvs[-1].y, uvs[0].y, "bachabwärts braucht das Wasser länger")
+	for index: int in range(0, colors.size(), 12):
+		assert_eq(colors[index].a, 1.0, "Kennzeichen für den Bach")
+		assert_gt(colors[index].b, 0.0, "das Wasser steht nirgends still")
+
+
 func test_lake_does_not_run_over() -> void:
 	for hill: TerrainHill in _data.hills:
 		if not hill.has_water:

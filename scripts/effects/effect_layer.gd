@@ -56,6 +56,10 @@ func _ready() -> void:
 	rings.name = "Rings"
 	add_child(rings)
 	rings.setup(RING_MATERIAL, 160)
+	var underwater := UnderwaterView.new()
+	underwater.name = "Underwater"
+	underwater.world = world
+	add_child(underwater)
 	_leaves = FALLING_LEAVES.instantiate() as GPUParticles3D
 	add_child(_leaves)
 
