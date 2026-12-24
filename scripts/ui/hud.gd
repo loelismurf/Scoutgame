@@ -191,6 +191,10 @@ func _add_minimap() -> void:
 	minimap.name = "Minimap"
 	_fps_label.get_parent().add_child(minimap)
 	minimap.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_KEEP_SIZE, 14)
+	# Über der Tastenzeile, damit sich die Texte in schmalen Fenstern nicht überdecken.
+	var row: float = (_fps_label.get_parent().get_node("ControlsLabel") as Control).size.y
+	minimap.offset_top -= row
+	minimap.offset_bottom -= row
 
 
 ## Ist gerade eine Meldung sichtbar? (wird auch vom automatischen Test benutzt)
