@@ -97,6 +97,8 @@ ONE = (1, 1, 1)
 
 VILLAGE_Y = -2.0
 STATION_Y = -6.0
+BRIDGE_Y = 0.3                  # Ufer beim Bachsteg
+VIEWPOINT = (27, 7.5, -6)       # Aussichtskanzel (x, y, z)
 
 PAVED = {'Dorfplatz': 13.5}     # gepflasterte Kreise (Radius wie im Modell lw_plaza): kein Gras, Wege enden am Rand
 
@@ -109,6 +111,8 @@ pads = [  # name, x, z, radius, height, falloff
     ('Bahnhof', 0, 205, 16, STATION_Y, 16),
     ('Hochsitz', -203, -69, 4, 0.5, 10),
     ('Fuchsbau', -260, 40, 4, 0, 10),
+    ('Bachsteg West', 41, -75, 4, BRIDGE_Y, 2),
+    ('Bachsteg Ost', 54.6, -75, 4, BRIDGE_Y, 2),
     ('Abteilungswiese', -46, 46, 20, 0, 14),
     ('Bauparzellen Waldrand', -86, 46, 13, 0, 12),
 ]
@@ -154,6 +158,8 @@ path('Schiene Sued', [(-600, 212.75), (600, 212.75)], 0.12, 'eisen', lift=0.2, f
 path('Tannbach', [(60, -500), (70, -300), (56, -160), (47, -60), (46, 0), (50, 40), (100, 72), (150, 86), (185, 92)],
      3.0, 'wasser', water=True, depth=1.2)
 
+path('Weg Bachsteg', [(14.4, -75), (42.8, -75)], 2.0)
+path('Weg Hirschlichtung', [(52.8, -75), (90, -72), (150, -58), (230, -78), (290, -104), (322, -117)], 2.0)
 path('Weg Abteilungswiese', [(0, 44), (-14, 45), (-28, 46)], 2.5)
 path('Weg Bauparzellen', [(-66, 46), (-74, 46)], 2.5)
 path('Zugang Altersheim', [(0, 158), (-9, 158)], 2.5, 'kies')
@@ -431,38 +437,17 @@ for i in range(4):
     if i < 3:
         fence.part(KIT + 'kit_zaun/kit_zaun_fence_2m.tscn', (-3 + 2 * i, 0, -4), node='Fence%d' % i)
 
-# Hochsitz im Fuchsenwald (Pionierbau)
-seat = Placer('Hochsitz', -203, 0.5, -69, 0.4)
-leg_basis, leg_shift = vertical(4.0, 0.16)
-for i, (lx, lz) in enumerate([(-0.9, -0.9), (0.9, -0.9), (-0.9, 0.9), (0.9, 0.9)]):
-    seat.part(KIT + 'kit_pionier/kit_pionier_log_4m.tscn', (lx + leg_shift[0], leg_shift[1], lz),
-              node='Leg%d' % i, extra_basis=leg_basis)
-for i, lx in enumerate((-0.35, 0.35)):
-    seat.part(KIT + 'kit_pionier/kit_pionier_log_4m.tscn', (lx + leg_shift[0], leg_shift[1], 1.05),
-              node='LadderRail%d' % i, extra_basis=leg_basis)
-seat.part(KIT + 'kit_holz/kit_holz_floor_2x2.tscn', (0, 3.0, 0), node='Floor')
-seat.part(KIT + 'kit_zaun/kit_zaun_fence_2m.tscn', (0, 3.2, -1.0), node='RailFront')
-seat.part(KIT + 'kit_zaun/kit_zaun_fence_2m.tscn', (-1.0, 3.2, 0), math.pi / 2, node='RailLeft')
-seat.part(KIT + 'kit_zaun/kit_zaun_fence_2m.tscn', (1.0, 3.2, 0), -math.pi / 2, node='RailRight')
-seat.part(KIT + 'kit_pionier/kit_pionier_tarp_3x3.tscn', (0, 4.05, 0), node='Roof')
-for i in range(6):
-    seat.part(KIT + 'kit_holz/kit_holz_beam_2m.tscn', (0, 0.5 * i + 0.25, 1.05), node='Rung%d' % i,
-              extra_basis=basis((0, 0, 0), (0.6, 0.5, 0.5)))
+# Hochsitz im Fuchsenwald: Leiter zum Waldweg hin
+Placer('Hochsitz', -203, 0.5, -69, 3.8).part('res://scenes/world/places/hochsitz.tscn', (0, 0, 0), node='Turm')
 
-# Fuchsbau: Erdhügel mit Steinen und dunklem Eingang
-den = Placer('Fuchsbau', -260, 0.0, 40, 0.8)
-den.shape(sph(2.2, 2.4, 8, 4), (0, 0.2, 0), 'erde', 'Mound', scale=(1.0, 0.7, 1.2))
-den.shape(sph(0.55, 0.9, 6, 3), (0, 0.35, -2.45), 'stein_dunkel', 'Entrance', scale=(1.0, 0.8, 0.4))
-for i, (rx, rz, s) in enumerate([(1.6, -1.8, 1.2), (-1.7, -1.4, 0.9), (2.0, 1.0, 1.0)]):
-    den.part(NATURE + 'rock_small.tscn', (rx, 0, rz), i * 2.1, node='Rock%d' % i,
-             extra_basis=basis((0, i * 70, 0), (s, s, s)))
+# Fuchsbau: Hügel mit Strunk und Wurzeln, Eingang zum Waldweg hin
+Placer('Fuchsbau', -260, 0.0, 40, -0.6).part(PLACES + 'fox_den.glb', (0, 0, 0), node='Bau')
 
-# Aussichtspunkt auf dem Falkenhügel: Geländer
-look = Placer('Aussichtspunkt', 26, 7.5, -11, 0)
-for i in range(3):
-    look.part(KIT + 'kit_zaun/kit_zaun_fence_2m.tscn', (-2 + 2 * i, 0, -4.2), node='Rail%d' % i)
-for i in range(4):
-    look.part(KIT + 'kit_zaun/kit_zaun_post.tscn', (-3 + 2 * i, 0, -4.2), node='Post%d' % i)
+# Aussichtskanzel auf dem Falkenhügel: Blick nach Süden, Fels im Osten, Zugang vom Weg im Westen
+Placer('Aussichtspunkt', *VIEWPOINT, FACING['s']).part(PLACES + 'viewpoint_adlerkanzel.glb', (0, 0, 0), node='Kanzel')
+
+# Steg über den Tannbach (Weg zur Hirschlichtung)
+Placer('Bachsteg', 47.8, BRIDGE_Y, -75, math.pi / 2).part(PLACES + 'footbridge_stream.glb', (0, 0, 0), node='Steg')
 
 
 def zone_scene(zone, placers):

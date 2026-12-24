@@ -39,7 +39,7 @@ Positionen in Metern (x/z). Die Figur startet am Wegkreuz (0/8).
 | Laden/Entladen | `scripts/world/terrain/world_streamer.gd` | Zonen um die Spieler, Fernlandschaft, Seen |
 | Mesh-Backen | `scripts/world/terrain/mesh_baker.gd` | Macht aus einer Pflanzen-Szene pro Entfernungsstufe (nah, Fernbild) ein Mesh für MultiMesh |
 | Welt-Wurzel | `scripts/world/game_world.gd` | Setzt Spielobjekte auf den Boden, Weltgrenze, holt eingesteckte Figuren nach oben |
-| Gebäude je Zone | `scenes/world/tannental/zone_X_Z.tscn` | Häuser und Dorfplatz von Lindwil als Modelle (`assets/models/places/`), Pfadiheim als begehbares Haus (`scenes/world/places/falkennest.tscn`), übrige Orte aus Bausatz-Teilen |
+| Gebäude je Zone | `scenes/world/tannental/zone_X_Z.tscn` | Häuser und Dorfplatz von Lindwil als Modelle (`assets/models/places/`), Pfadiheim als begehbares Haus (`scenes/world/places/falkennest.tscn`), Hochsitz, Fuchsbau, Aussichtskanzel und Bachsteg, übrige Orte aus Bausatz-Teilen |
 | Pflanzen | `scenes/world/nature/*.tscn`, `scenes/world/common/tree_pine.tscn` | Bäume, Büsche, Gras, Blumen, Farn, Steine |
 | Startpunkt-Generator | `tools/world/make_world.py` | Hat Weltdaten, Pflanzen und Zonen-Szenen einmal erzeugt |
 

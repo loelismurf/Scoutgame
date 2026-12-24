@@ -67,6 +67,10 @@
 [ext_resource type="PackedScene" path="res://scenes/buildings/camp/shelter.tscn" id="b_shelter"]
 [ext_resource type="PackedScene" path="res://scenes/world/landmarks/steg.tscn" id="lm_steg"]
 [ext_resource type="PackedScene" path="res://scenes/world/landmarks/steinmann.tscn" id="lm_steinmann"]
+[ext_resource type="PackedScene" path="res://scenes/world/landmarks/wegweiser.tscn" id="lm_wegweiser"]
+[ext_resource type="PackedScene" path="res://assets/models/places/cairn_b.glb" id="lm_cairn_b"]
+[ext_resource type="PackedScene" path="res://assets/models/places/cairn_c.glb" id="lm_cairn_c"]
+[ext_resource type="PackedScene" path="res://assets/models/places/wayside_cross.glb" id="lm_wayside_cross"]
 [ext_resource type="PackedScene" path="res://scenes/world/landmarks/storchennest.tscn" id="lm_storchennest"]
 [ext_resource type="Script" path="res://scripts/world/npc_spot.gd" id="npc_spot"]
 [ext_resource type="Script" path="res://scripts/world/timed_presence.gd" id="timed_presence"]
@@ -998,3 +1002,63 @@ only_weekdays = Array[int]([2])
 
 [node name="Marktstand" parent="Markt" instance=ExtResource("lm_marktstand") groups=["snap_to_ground"]]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6, 0, 110)
+
+[node name="Wegmarken" type="Node3D" parent="."]
+editor_description = "Wegweiser, Steinmänner und Wegkreuz. Weitere: Knoten kopieren, verschieben; die Höhe passt sich dem Boden an."
+
+[node name="WegweiserWegkreuz" parent="Wegmarken" instance=ExtResource("lm_wegweiser") groups=["snap_to_ground"]]
+position = Vector3(-2.9, 0, 1.6)
+destinations = Dictionary[String, Vector2]({
+"Falkennest": Vector2(0, -22),
+"Lindwil": Vector2(0, 115),
+"Falkenhügel": Vector2(26, -8),
+"Fuchsenwald": Vector2(-150, -55)
+})
+
+[node name="WegweiserLindwil" parent="Wegmarken" instance=ExtResource("lm_wegweiser") groups=["snap_to_ground"]]
+position = Vector3(3.4, 0, 97.5)
+destinations = Dictionary[String, Vector2]({
+"Falkennest": Vector2(0, -22),
+"Birkensee": Vector2(146, 98),
+"Bahnhof": Vector2(0, 199)
+})
+
+[node name="WegweiserBachsteg" parent="Wegmarken" instance=ExtResource("lm_wegweiser") groups=["snap_to_ground"]]
+position = Vector3(17.6, 0, -72.8)
+destinations = Dictionary[String, Vector2]({
+"Falkennest": Vector2(0, -22),
+"Hirschlichtung": Vector2(330, -120),
+"Grauhorn": Vector2(-260, -440)
+})
+
+[node name="WegweiserWaldweg" parent="Wegmarken" instance=ExtResource("lm_wegweiser") groups=["snap_to_ground"]]
+position = Vector3(-88, 0, -42.4)
+destinations = Dictionary[String, Vector2]({
+"Falkennest": Vector2(0, -22),
+"Hochsitz": Vector2(-203, -69)
+})
+
+[node name="Wegkreuz" parent="Wegmarken" instance=ExtResource("lm_wayside_cross") groups=["snap_to_ground"]]
+position = Vector3(49, 0, 102.6)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="SteinmannWanderweg1" parent="Wegmarken" instance=ExtResource("lm_cairn_b") groups=["snap_to_ground"]]
+position = Vector3(-27.6, 0, -181.5)
+rotation_degrees = Vector3(0, 40, 0)
+
+[node name="SteinmannWanderweg2" parent="Wegmarken" instance=ExtResource("lm_cairn_c") groups=["snap_to_ground"]]
+position = Vector3(-72.4, 0, -248.5)
+rotation_degrees = Vector3(0, 110, 0)
+
+[node name="SteinmannWanderweg3" parent="Wegmarken" instance=ExtResource("lm_cairn_b") groups=["snap_to_ground"]]
+position = Vector3(-117, 0, -303)
+rotation_degrees = Vector3(0, 200, 0)
+
+[node name="SteinmannBachsteg" parent="Wegmarken" instance=ExtResource("lm_cairn_c") groups=["snap_to_ground"]]
+position = Vector3(55.5, 0, -77.6)
+rotation_degrees = Vector3(0, 10, 0)
+
+[node name="KanzelFrei" type="Marker3D" parent="Wegmarken" groups=["snap_to_ground"]]
+editor_description = "Hält den Bewuchs von der Aussichtskanzel fern."
+position = Vector3(27, 0, -6)
+metadata/keep_clear_radius = 4.2

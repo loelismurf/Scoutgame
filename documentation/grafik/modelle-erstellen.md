@@ -293,6 +293,16 @@ Türloch, Boden, Decke, Dach. So bleibt das Haus gleich begehbar, egal welche Au
   1.2 m breit und 2.1 m hoch sein, sonst bleibt die Figur hängen.
 - Bilder: Bildertour mit `--nur=heim`.
 
+### Wegmarken und Waldorte
+
+`places/make_waymarks.py` baut Hochsitz, Fuchsbau, drei Steinmänner, Wegweiser, Wegkreuz, Aussichtskanzel und Bachsteg
+(nur einzelne: Umgebungsvariable `WAYMARKS=fox_den`). Bilder: Bildertour mit `--nur=wegmarken`.
+
+- **Neuer Wegweiser:** in `scenes/world/tannental.tscn` einen Knoten unter `Wegmarken` kopieren, verschieben und im
+  Inspector bei `Destinations` die Ziele eintragen (Name und Ort x, z). `trail_sign.gd` rechnet Richtung und Meter aus.
+- **Neuer Hochsitz:** `scenes/world/places/hochsitz.tscn` ist mit Leiter fertig; mit `Placer(...)` in `make_world.py` setzen.
+- **Neuer Steg:** zwei kleine Terrain-Flächen (`pads`) mit der Höhe `BRIDGE_Y` halten die Ufer gleich hoch.
+
 ### Neue Pflanze hinzufügen
 
 1. Feld in `atlas_cells.py` eintragen (`PLANTS`), Ausschnitt aus dem Konzeptblatt in `build_plant_atlas.py` (`VIEWS`).

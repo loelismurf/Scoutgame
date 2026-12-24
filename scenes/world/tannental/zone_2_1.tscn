@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="palette_mesh"]
 [ext_resource type="PackedScene" path="res://scenes/world/places/falkennest.tscn" id="2_falkennest"]
-[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_zaun/kit_zaun_fence_2m.tscn" id="3_kit_zaun_fence_2m"]
-[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_zaun/kit_zaun_post.tscn" id="4_kit_zaun_post"]
+[ext_resource type="PackedScene" path="res://assets/models/places/viewpoint_adlerkanzel.glb" id="3_viewpoint_adlerkanzel"]
+[ext_resource type="PackedScene" path="res://assets/models/places/footbridge_stream.glb" id="4_footbridge_stream"]
 
 [node name="Zone_2_1" type="Node3D"]
 editor_description = "Von Hand gesetzte Gebäude und Dekoration der Zone 2/1 (erzeugt mit tools/world/make_world.py – Lage in Metern, Welt-Koordinaten)."
@@ -15,25 +15,13 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -26)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Aussichtspunkt" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 7.5, -11)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 27, 7.5, -6)
 
-[node name="Rail0" parent="Aussichtspunkt" instance=ExtResource("3_kit_zaun_fence_2m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -4.2)
+[node name="Kanzel" parent="Aussichtspunkt" instance=ExtResource("3_viewpoint_adlerkanzel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="Rail1" parent="Aussichtspunkt" instance=ExtResource("3_kit_zaun_fence_2m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.2)
+[node name="Bachsteg" type="Node3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 47.8, 0.3, -75)
 
-[node name="Rail2" parent="Aussichtspunkt" instance=ExtResource("3_kit_zaun_fence_2m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -4.2)
-
-[node name="Post0" parent="Aussichtspunkt" instance=ExtResource("4_kit_zaun_post")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -4.2)
-
-[node name="Post1" parent="Aussichtspunkt" instance=ExtResource("4_kit_zaun_post")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, -4.2)
-
-[node name="Post2" parent="Aussichtspunkt" instance=ExtResource("4_kit_zaun_post")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, -4.2)
-
-[node name="Post3" parent="Aussichtspunkt" instance=ExtResource("4_kit_zaun_post")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -4.2)
+[node name="Steg" parent="Bachsteg" instance=ExtResource("4_footbridge_stream")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)

@@ -1,14 +1,9 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="palette_mesh"]
+[ext_resource type="PackedScene" path="res://assets/models/places/trail_sign.glb" id="2_post"]
+[ext_resource type="PackedScene" path="res://assets/models/places/trail_sign_arm.glb" id="3_arm"]
 [ext_resource type="Script" path="res://scripts/interaction/task_spot.gd" id="1_task"]
 [ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="4_interactable"]
-
-[sub_resource type="BoxMesh" id="BoxMesh_0"]
-size = Vector3(0.12, 1.8, 0.12)
-
-[sub_resource type="BoxMesh" id="BoxMesh_1"]
-size = Vector3(0.7, 0.15, 0.04)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_body"]
 size = Vector3(1.8, 0.4, 0.4)
@@ -19,19 +14,16 @@ radius = 1.1
 [node name="TaskSignpost" type="StaticBody3D"]
 script = ExtResource("1_task")
 
-[node name="Post" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.25, 0)
-rotation_degrees = Vector3(0, 0, 70)
-mesh = SubResource("BoxMesh_0")
-script = ExtResource("palette_mesh")
-swatch = &"holz_dunkel"
+[node name="Fallen" type="Node3D" parent="."]
+transform = Transform3D(0.21, 0.978, 0, -0.978, 0.21, 0, 0, 0, 1, -0.9, 0.2, 0)
 
-[node name="Arm" type="MeshInstance3D" parent="."]
-position = Vector3(0.55, 0.5, 0)
-rotation_degrees = Vector3(0, 0, 70)
-mesh = SubResource("BoxMesh_1")
-script = ExtResource("palette_mesh")
-swatch = &"wegweiser_gelb"
+[node name="Post" parent="Fallen" instance=ExtResource("2_post")]
+
+[node name="Arm1" parent="Fallen" instance=ExtResource("3_arm")]
+position = Vector3(0, 2.24, 0)
+
+[node name="Arm2" parent="Fallen" instance=ExtResource("3_arm")]
+transform = Transform3D(-0.94, 0, 0.34, 0, 1, 0, -0.34, 0, -0.94, 0, 1.98, 0)
 
 [node name="Label" type="Label3D" parent="."]
 position = Vector3(0, 1.6, 0)

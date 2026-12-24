@@ -6,7 +6,7 @@
 # Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
 # Mit -- --grafik=ultra (oder hoch, sehr_niedrig …) gilt dieses Grafikprofil; die echten Einstellungen
 # bleiben unberührt (eigene Datei user://tour/settings.cfg).
-# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, natur, dorf, heim, lager, geschichte, entdeckungen, kompass, tagesplan, abbauen) nur diesen
+# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, natur, dorf, heim, wegmarken, lager, geschichte, entdeckungen, kompass, tagesplan, abbauen) nur diesen
 # Teil (schneller beim Prüfen einzelner Fenster).
 # Mit -- --fps misst die Tour an jedem Aussichtspunkt die Bildrate (ohne VSync, nach dem Nachladen der Welt).
 extends Node
@@ -85,6 +85,10 @@ func _run() -> void:
 		return
 	if _only == "heim":
 		await _tour_scout_hut(state)
+		get_tree().quit()
+		return
+	if _only == "wegmarken":
+		await _tour_waymarks()
 		get_tree().quit()
 		return
 	if _only == "lager":
@@ -504,7 +508,6 @@ func _tour_village() -> void:
 	await _photo(Vector3(-13, 1.7, 119), Vector3(-17, 0.6, 114), "k3_mauer")
 	await _photo(Vector3(-20, 1.7, 113), Vector3(-23, 0.6, 109), "k4_gartenzaun")
 	await _photo(Vector3(9, 1.7, 214), Vector3(-2, 0.6, 207), "k5_bahnsteig")
-	await _photo(Vector3(-206, 1.7, -61), Vector3(-203, 2.4, -69), "k6_hochsitz")
 	await _photo(Vector3(8, 1.7, 113), _node("Markt/Marktstand").global_position * Vector3(1, 0, 1) + Vector3(0, 1.2, 0), "k7_markt")
 	await _photo(Vector3(4, 1.7, 142), Vector3(-6, 5, 110), "k8_dorfplatz")
 	await _photo(Vector3(-3, 1.6, 150), Vector3(-13, 1.5, 159), "k9_altersheim")
@@ -528,6 +531,18 @@ func _tour_scout_hut(state: PlayerState) -> void:
 	await _frames(40)
 	await _save("h6_verwildert")
 	instances.close_for(Server.LOCAL_PLAYER_ID)
+
+
+# Wegmarken und Waldorte (Grafik-Auftrag 7c).
+func _tour_waymarks() -> void:
+	await _photo(Vector3(-198, 1.7, -62), Vector3(-203, 3.0, -69), "w1_hochsitz")
+	await _photo(Vector3(-257, 1.5, 35.4), Vector3(-260, 0.6, 40), "w2_fuchsbau")
+	await _photo(Vector3(23.4, 2.0, -11), Vector3(28.5, 1.0, -4), "w3_aussichtskanzel")
+	await _photo(Vector3(33, 4, 8), Vector3(27, 1.5, -6), "w4_kanzel_von_unten")
+	await _photo(Vector3(39, 2.2, -79), Vector3(48, 0.5, -75), "w5_bachsteg")
+	await _photo(Vector3(-0.8, 1.8, 4.4), Vector3(-2.9, 1.9, 1.6), "w6_wegweiser")
+	await _photo(Vector3(46, 1.7, 107), Vector3(49, 1.3, 102.6), "w7_wegkreuz")
+	await _photo(Vector3(-29.5, 1.5, -178), Vector3(-27.6, 0.5, -181.5), "w8_steinmann")
 
 
 # Lagerbauten (Grafik-Auftrag 6): Lagerplatz, Werkbank, Materiallager, Abteilungsplatz, Hängebrücke, Unterstand.

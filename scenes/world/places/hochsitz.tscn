@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/places/hunting_stand.glb" id="1_model"]
+[ext_resource type="Script" path="res://scripts/building/ladder.gd" id="2_ladder"]
+[ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="3_interactable"]
+
+[sub_resource type="SphereShape3D" id="Sphere_ladder"]
+radius = 0.9
+
+[node name="Hochsitz" type="Node3D"]
+editor_description = "Alter Hochsitz mit Leiter (vorne = −Z). Plattform auf 3 m. Modell: tools/blender/places/make_waymarks.py"
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Leiter" type="Node3D" parent="."]
+script = ExtResource("2_ladder")
+
+[node name="Weg" type="Node3D" parent="Leiter"]
+
+[node name="Fuss" type="Marker3D" parent="Leiter/Weg"]
+position = Vector3(0, 0.05, -2.75)
+
+[node name="Sprossen" type="Marker3D" parent="Leiter/Weg"]
+position = Vector3(0, 3.05, -1.75)
+
+[node name="Plattform" type="Marker3D" parent="Leiter/Weg"]
+position = Vector3(0, 3.05, -0.5)
+
+[node name="Unten" type="Area3D" parent="Leiter"]
+position = Vector3(0, 0.8, -2.5)
+script = ExtResource("3_interactable")
+prompt_text = "Hinaufklettern"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Leiter/Unten"]
+shape = SubResource("Sphere_ladder")
+
+[node name="Oben" type="Area3D" parent="Leiter"]
+position = Vector3(0, 3.8, -0.8)
+script = ExtResource("3_interactable")
+prompt_text = "Hinunterklettern"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Leiter/Oben"]
+shape = SubResource("Sphere_ladder")

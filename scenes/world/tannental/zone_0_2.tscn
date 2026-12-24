@@ -1,43 +1,13 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="palette_mesh"]
-[ext_resource type="PackedScene" path="res://scenes/world/nature/rock_small.tscn" id="2_rock_small"]
-
-[sub_resource type="SphereMesh" id="SphereMesh_Fuchsbau_0"]
-radius = 2.2
-height = 2.4
-radial_segments = 8
-rings = 4
-
-[sub_resource type="SphereMesh" id="SphereMesh_Fuchsbau_1"]
-radius = 0.55
-height = 0.9
-radial_segments = 6
-rings = 3
+[ext_resource type="PackedScene" path="res://assets/models/places/fox_den.glb" id="2_fox_den"]
 
 [node name="Zone_0_2" type="Node3D"]
 editor_description = "Von Hand gesetzte Gebäude und Dekoration der Zone 0/2 (erzeugt mit tools/world/make_world.py – Lage in Metern, Welt-Koordinaten)."
 
 [node name="Fuchsbau" type="Node3D" parent="."]
-transform = Transform3D(0.6967, 0, 0.7174, 0, 1, 0, -0.7174, 0, 0.6967, -260, 0, 40)
+transform = Transform3D(0.8253, 0, -0.5646, 0, 1, 0, 0.5646, 0, 0.8253, -260, 0, 40)
 
-[node name="Mound" type="MeshInstance3D" parent="Fuchsbau"]
-transform = Transform3D(1, 0, 0, 0, 0.7, 0, 0, 0, 1.2, 0, 0.2, 0)
-mesh = SubResource("SphereMesh_Fuchsbau_0")
-script = ExtResource("palette_mesh")
-swatch = &"erde"
-
-[node name="Entrance" type="MeshInstance3D" parent="Fuchsbau"]
-transform = Transform3D(1, 0, 0, 0, 0.8, 0, 0, 0, 0.4, 0, 0.35, -2.45)
-mesh = SubResource("SphereMesh_Fuchsbau_1")
-script = ExtResource("palette_mesh")
-swatch = &"stein_dunkel"
-
-[node name="Rock0" parent="Fuchsbau" instance=ExtResource("2_rock_small")]
-transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 1.6, 0, -1.8)
-
-[node name="Rock1" parent="Fuchsbau" instance=ExtResource("2_rock_small")]
-transform = Transform3D(0.3078, 0, 0.8457, 0, 0.9, 0, -0.8457, 0, 0.3078, -1.7, 0, -1.4)
-
-[node name="Rock2" parent="Fuchsbau" instance=ExtResource("2_rock_small")]
-transform = Transform3D(-0.766, 0, 0.6428, 0, 1, 0, -0.6428, 0, -0.766, 2, 0, 1)
+[node name="Bau" parent="Fuchsbau" instance=ExtResource("2_fox_den")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
