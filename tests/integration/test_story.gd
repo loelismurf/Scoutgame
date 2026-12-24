@@ -151,12 +151,28 @@ func test_5_chapter_1_completes() -> void:
 
 
 func test_6_later_chapters_chain() -> void:
-	for quest_id: String in ["main_2_1", "main_2_2", "main_2_3", "main_3_1", "main_3_2"]:
+	for quest_id: String in ["main_2_1", "main_2_2", "main_2_3", "main_3_1", "main_3_2", "main_3_3", "main_3_4"]:
 		var quest: QuestData = GameData.get_quest(quest_id)
 		assert_true(quest.auto_start, quest_id)
 		assert_eq(quest.giver_npc_id, "", "%s: keine Auftraggeberin nötig" % quest_id)
-	var last: QuestData = GameData.get_quest("main_3_3")
-	assert_eq(last.required_quests, ["main_3_2"] as Array[String])
-	for location: String in ["Wegzeichen1Location", "Wegzeichen2Location", "Wegzeichen3Location"]:
+	var last: QuestData = GameData.get_quest("main_3_5")
+	assert_eq(last.required_quests, ["main_3_4"] as Array[String])
+	for location: String in ["Wegzeichen1Location", "Wegzeichen2Location", "Wegzeichen3Location", "AlpSonneneggLocation", "SchluchtBrueckeLocation"]:
 		assert_not_null(_main.get_node_or_null("World/" + location), location)
 	assert_not_null(_node("HeimLeiter"), "Leiter fürs Dach")
+
+
+func test_7_signs_lead_to_the_farm_and_the_bridge() -> void:
+	_quests().load_from_dict({"completed": ["main_1_1", "main_1_2", "main_1_3", "main_1_4", "main_1_5", "main_2_1", "main_2_2",
+		"main_2_3", "main_3_1", "main_3_2", "main_3_3"]})
+	Server.start_story(PLAYER_ID)
+	assert_true(_quests().is_active("main_3_4"), "Nach dem dritten Zeichen geht es zur Alp")
+	await _reach("AlpSonneneggLocation")
+	assert_true((await _use(_node("HofSchweinetrog"))).ok)
+	await _talk("ZbindenFather")
+	assert_true(_quests().is_active("main_3_5"), "dann zur Brücke")
+	await _reach("SchluchtBrueckeLocation")
+	assert_true((await _use(_node("BrueckenInschrift"))).ok)
+	await _talk("Eule")
+	assert_true(_quests().is_completed("main_3_5"))
+	assert_eq(_state().progression.get_stat("story_chapter"), 3, "Kapitel 3 abgeschlossen")

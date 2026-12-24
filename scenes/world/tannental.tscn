@@ -119,6 +119,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/common/gather_kuh.tscn" id="gather_kuh"]
 [ext_resource type="PackedScene" path="res://scenes/world/common/gather_ziege.tscn" id="gather_ziege"]
 [ext_resource type="PackedScene" path="res://scenes/world/common/gather_schaf.tscn" id="gather_schaf"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_point.tscn" id="task_point"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_dung.tscn" id="task_dung"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_hay.tscn" id="task_hay"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_trough.tscn" id="task_trough"]
@@ -513,6 +514,11 @@ metadata/ground_offset = -0.3
 position = Vector3(204.5, 0, 97.5)
 rotation_degrees = Vector3(4, 25, 158)
 metadata/ground_offset = 0.55
+
+[node name="BrueckenInschrift" parent="Interactables" instance=ExtResource("task_point") groups=["snap_to_ground"]]
+position = Vector3(54.4, 0, -321.6)
+interaction_id = "bruecke_inschrift"
+prompt_text = "Inschrift lesen"
 
 [node name="HofMist" parent="Interactables" instance=ExtResource("task_dung") groups=["snap_to_ground"]]
 position = Vector3(-55.6, 0, -335.6)
@@ -1069,6 +1075,22 @@ script = ExtResource("17_quest_location")
 location_id = "wegzeichen_3"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Wegzeichen3Location"]
+shape = SubResource("BoxShape3D_story_area")
+
+[node name="AlpSonneneggLocation" type="Area3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-61.5, 0, -312)
+script = ExtResource("17_quest_location")
+location_id = "alp_sonnenegg"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="AlpSonneneggLocation"]
+shape = SubResource("BoxShape3D_story_area")
+
+[node name="SchluchtBrueckeLocation" type="Area3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(52, 0, -321)
+script = ExtResource("17_quest_location")
+location_id = "schlucht_bruecke"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SchluchtBrueckeLocation"]
 shape = SubResource("BoxShape3D_story_area")
 
 [node name="FuchsenhubelLocation" type="Area3D" parent="." groups=["snap_to_ground"]]

@@ -9,6 +9,8 @@ extends Node3D
 ## Umkreis einer Tierweide am Dorfrand (Meter).
 const PASTURE_RADIUS: float = 7.0
 const GROUP: StringName = &"settlements"
+## Statistik, in der entdeckte Dörfer gezählt werden (Abzeichen, Aufgaben).
+const COUNTER: String = "villages"
 const PLACES: String = "res://assets/models/places/"
 const PROPS: String = "res://assets/models/props/"
 const NPC_SCENE: String = "res://scenes/npc/npc.tscn"
@@ -246,7 +248,7 @@ static func discovery_of(settlement: SettlementPlan, wildland: WildlandData) -> 
 	var data := DiscoveryData.new()
 	data.id = settlement.id()
 	data.display_name = settlement.name
-	data.counter = "villages"
+	data.counter = COUNTER
 	data.reward_xp = wildland.discovery_xp
 	var texts: Dictionary[SettlementPlan.Kind, String] = {
 		SettlementPlan.Kind.VILLAGE: "Ein Dorf mit Brunnen und Dorfplatz.",

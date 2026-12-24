@@ -632,6 +632,8 @@ func request_discover(player_id: int, spot: DiscoverySpot) -> RequestResult:
 	if not spot.overlaps_body(player_node):
 		return RequestResult.failure("Nicht am Ort.")
 	var discovery: DiscoveryData = spot.discovery
+	if discovery.counter == Settlement.COUNTER:
+		_process_quest_event(player_id, QuestEvent.new(QuestEvent.VILLAGE_VISITED, discovery.id))
 	var key: String = "discovery:" + discovery.id
 	if state.progression.get_stat(key) > 0:
 		return RequestResult.failure("Schon entdeckt.")  # still: kein Hinweis bei jedem Vorbeigehen
