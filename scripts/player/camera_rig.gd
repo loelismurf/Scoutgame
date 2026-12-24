@@ -119,6 +119,11 @@ func _on_menu_toggled(is_open: bool) -> void:
 
 
 func _on_build_mode_changed(is_active: bool) -> void:
+	look_past_figure(is_active)
+
+
+## Schulterblick: Die Kamera rückt zur Seite, damit man sieht, was vor der Figur ist (Bauen, Angeln).
+func look_past_figure(is_active: bool) -> void:
 	_shoulder_target = config.build_shoulder_offset if is_active else 0.0
 
 

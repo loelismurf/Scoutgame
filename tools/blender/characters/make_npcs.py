@@ -17,6 +17,7 @@ from house_shapes import paint  # noqa: E402
 from person import Face, Look  # noqa: E402
 
 SCARF = paint(0.82, 0.52, 0.10)                  # Halstuch der Abteilung Falkennest
+WOLF_SCARF = paint(0.92, 0.72, 0.16)
 SILVER = (0.60, 0.58, 0.56)
 BRAID = [(120, -72, 16, 16), (160, -80, 20, 17), (240, -82, 19, 15), (285, -78, 13, 11), (305, -76, 4, 5)]
 PONYTAIL = [(118, -74, 8, 10), (128, -84, 20, 18), (150, -92, 32, 28), (190, -95, 36, 31), (230, -94, 30, 26),
@@ -48,6 +49,16 @@ PEOPLE: dict[str, Look] = {
     "npc_zbinden_mother": Look("npc/npc_zbinden_mother_concept", 1.68, Face(165, 46, (92, 130), -16, 14, skull=88), recolor=[
         ((-60, 330), (0.20, 0.34, 0.38), 0.32, (165, 505))], extras=gear.hair_tail(BRAID, 0.16)),
     "npc_zbinden_kid": Look("npc/npc_zbinden_kid_concept", 1.28, Face(185, 49, (99, 143), -12)),
+    # Wölfli aus dem Dorf (Kapitel 4): dasselbe Kind, anders gefärbt und mit anderem Haar, alle mit gelbem Halstuch
+    "npc_mia": Look("npc/npc_zbinden_kid_concept", 1.24, Face(185, 49, (99, 143), -12), recolor=[
+        ((-10, 30), (0.46, 0.22, 0.10), 0.30, (0, 190)), ((170, 280), (0.62, 0.20, 0.24), 0.30, (190, 620))],
+        extras=gear.both(gear.neckerchief(WOLF_SCARF), gear.hair_tail(PONYTAIL))),
+    "npc_jonas": Look("npc/npc_zbinden_kid_concept", 1.32, Face(185, 49, (99, 143), -12), recolor=[
+        ((-10, 30), (0.20, 0.13, 0.09), 0.30, (0, 190)), ((170, 280), (0.20, 0.42, 0.30), 0.30, (190, 620))],
+        extras=gear.neckerchief(WOLF_SCARF)),
+    "npc_noa": Look("npc/npc_zbinden_kid_concept", 1.20, Face(185, 49, (99, 143), -12), recolor=[
+        ((-10, 30), (0.72, 0.54, 0.28), 0.30, (0, 190)), ((170, 280), (0.62, 0.46, 0.16), 0.30, (190, 620))],
+        extras=gear.both(gear.neckerchief(WOLF_SCARF), gear.hair_tail(BRAID, 0.12))),
     "npc_station_master": Look("npc/npc_station_master_concept", 1.78, Face(203, 49, (122, 167), -16, hair_depth=0.0)),
     "npc_innkeeper": Look("npc/npc_shopkeeper_concept", 1.75, Face(166, 45, (87, 127), -25)),
     "npc_boat_renter": Look("npc/npc_boat_renter_concept", 1.77, Face(180, 52, (87, 130), -20, hair_depth=1.0)),

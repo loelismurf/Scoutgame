@@ -12,6 +12,7 @@ description = "Selbst gemacht aus Holz und Stein. Damit fällst und zerlegst du 
 icon = ExtResource("icon")
 model = ExtResource("model")
 work_move = &"chop"
+work_sound = &"chop_wood"
 color = Color(0.62, 0.5, 0.36, 1)
 category = "tool"
 buy_price = 0

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SoundData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/sound_data.gd" id="script"]
+[ext_resource type="AudioStream" path="res://assets/audio/step_wood_1.wav" id="1"]
+[ext_resource type="AudioStream" path="res://assets/audio/step_wood_2.wav" id="2"]
+[ext_resource type="AudioStream" path="res://assets/audio/step_wood_3.wav" id="3"]
+[ext_resource type="AudioStream" path="res://assets/audio/step_wood_4.wav" id="4"]
+
+[resource]
+script = ExtResource("script")
+id = "step_wood"
+streams = Array[AudioStream]([ExtResource("1"), ExtResource("2"), ExtResource("3"), ExtResource("4")])
+bus = "Effects"
+volume_db = -14.0
+pitch_spread = 0.08
+reach = 26.0
+full_volume_distance = 3.0

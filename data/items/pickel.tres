@@ -12,6 +12,7 @@ description = "Selbst gemacht aus Holz und Stein. Damit klopfst du Steine doppel
 icon = ExtResource("icon")
 model = ExtResource("model")
 work_move = &"chop"
+work_sound = &"stone_hit"
 color = Color(0.5, 0.52, 0.55, 1)
 category = "tool"
 buy_price = 0

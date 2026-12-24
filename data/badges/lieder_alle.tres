@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BadgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/badge_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/badges/mundharmonika.png" id="icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = "lieder_alle"
+display_name = "Lagerfeuerlieder"
+description = "Alle Lieder am Feuer gespielt."
+category = "freizeit"
+stat = "songs_learned"
+amount = 5
+order = 26
+icon = ExtResource("icon")

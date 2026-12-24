@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SoundData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/sound_data.gd" id="script"]
+[ext_resource type="AudioStream" path="res://assets/audio/reel_1.wav" id="1"]
+[ext_resource type="AudioStream" path="res://assets/audio/reel_2.wav" id="2"]
+
+[resource]
+script = ExtResource("script")
+id = "reel"
+streams = Array[AudioStream]([ExtResource("1"), ExtResource("2")])
+bus = "Effects"
+volume_db = -10.0
+pitch_spread = 0.04
+reach = 30.0
+full_volume_distance = 4.0

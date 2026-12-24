@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FishData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/fish_data.gd" id="1_fish"]
+[ext_resource type="Resource" path="res://data/items/fish_char.tres" id="item"]
+
+[resource]
+script = ExtResource("1_fish")
+id = "fish_char"
+item = ExtResource("item")
+order = 5
+fact = "Saiblinge gibt es seit der Eiszeit in tiefen, kalten Bergseen. Im Herbst leuchtet ihr Bauch rot."
+weight = 0.5
+min_depth = 2.6
+good_hours = Array[Vector2]([Vector2(4, 7), Vector2(21, 24)])
+good_weather = Array[String](["regen", "nebel"])
+length = Vector2(16, 45)
+keep_from = 22
+strength = 0.6
+reward_xp = 24

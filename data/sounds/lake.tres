@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SoundData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/sound_data.gd" id="script"]
+[ext_resource type="AudioStream" path="res://assets/audio/lake_loop.wav" id="1"]
+
+[resource]
+script = ExtResource("script")
+id = "lake"
+streams = Array[AudioStream]([ExtResource("1")])
+bus = "Ambience"
+volume_db = -15.0
+pitch_spread = 0
+reach = 36.0
+full_volume_distance = 6.0

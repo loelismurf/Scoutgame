@@ -1,5 +1,5 @@
 # Was die Schritte einer Figur auslösen: Schuhspuren im weichen Boden, Staub auf trockenen Wegen und beim Landen,
-# Spritzer im Wasser, Ringe beim Schwimmen und Luftblasen beim Tauchen. Wird vom FigureAnimator angelegt und gilt darum für alle Figuren.
+# Spritzer im Wasser, Ringe beim Schwimmen, Luftblasen beim Tauchen und das Geräusch dazu. Wird vom FigureAnimator angelegt und gilt darum für alle Figuren.
 class_name StepEffects
 extends Node
 
@@ -19,6 +19,9 @@ const MOUTH_HEIGHT: float = 0.55
 const HARD_LANDING: float = 4.0
 ## Ab diesem Tempo (m/s) staubt es bei jedem Schritt.
 const DUSTY_SPEED: float = 4.5
+## Beim Rennen (m/s) sind die Schritte voll zu hören, beim Gehen so viel leiser (dB).
+const LOUD_SPEED: float = 5.0
+const QUIET_STEP_DB: float = -9.0
 
 ## Figur, deren Bewegung zählt.
 var figure: Node3D
@@ -62,6 +65,7 @@ func _breathe_out(here: Vector3, delta: float) -> void:
 	var effects: EffectLayer = EffectLayer.of(self)
 	if effects != null and effects.is_near(here) and effects.world.water_depth_at(here) > SWIMMING_DEPTH:
 		effects.burst(EffectLayer.BUBBLES, here - figure.global_basis.z * MOUTH_FORWARD + Vector3.UP * MOUTH_HEIGHT)
+		Sounds.play_at(&"bubbles", here)
 
 
 func _land(here: Vector3, falling: float) -> void:
@@ -73,6 +77,7 @@ func _land(here: Vector3, falling: float) -> void:
 		if effects != null:
 			var in_water: bool = effects.world.water_depth_at(here) > 0.03
 			effects.burst(EffectLayer.SPLASH if in_water else EffectLayer.DUST, _water_top(effects, here) if in_water else here, 1.0)
+			Sounds.play_at(&"splash" if in_water else _step_sound(effects, here), here, 0.0 if in_water else 3.0)
 
 
 func _step(here: Vector3, forward: Vector3, speed: float) -> void:
@@ -80,6 +85,7 @@ func _step(here: Vector3, forward: Vector3, speed: float) -> void:
 	if effects == null or not effects.is_near(here):
 		return
 	var depth: float = effects.world.water_depth_at(here)
+	Sounds.play_at(_step_sound(effects, here, depth), here, lerpf(QUIET_STEP_DB, 0.0, clampf(speed / LOUD_SPEED, 0.0, 1.0)))
 	if depth > 0.03:
 		if depth < WADING_DEPTH:
 			effects.burst(EffectLayer.SPLASH, _water_top(effects, here), 0.7)
@@ -98,6 +104,15 @@ func _step(here: Vector3, forward: Vector3, speed: float) -> void:
 	var weather: WeatherData = effects.clock.weather()
 	if speed > DUSTY_SPEED and (weather == null or weather.rain <= 0.0) and not sampler.is_forest(here.x, here.z):
 		effects.burst(EffectLayer.DUST, here, 0.55)
+
+
+# Worauf tritt die Figur? Wasser, Holzboden (alles über dem Gelände und in Räumen), Kies oder Gras.
+func _step_sound(effects: EffectLayer, here: Vector3, depth: float = -INF) -> StringName:
+	if depth > 0.03:
+		return &"step_water" if depth < WADING_DEPTH else &"swim"
+	if StoryInstances.is_instance_position(here) or here.y - effects.world.streamer.height_at(here.x, here.z) > ON_GROUND:
+		return &"step_wood"
+	return &"step_gravel" if effects.world.streamer.sampler.is_hard_path(here.x, here.z) else &"step_grass"
 
 
 func _water_top(effects: EffectLayer, here: Vector3) -> Vector3:

@@ -66,6 +66,11 @@ func _ready() -> void:
 	lake_life.name = "LakeLife"
 	lake_life.world = world
 	add_child(lake_life)
+	var ambience := Ambience.new()
+	ambience.name = "Ambience"
+	ambience.world = world
+	ambience.clock = clock
+	add_child(ambience)
 	_leaves = FALLING_LEAVES.instantiate() as GPUParticles3D
 	add_child(_leaves)
 

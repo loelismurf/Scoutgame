@@ -21,3 +21,4 @@ id = "feldstein"
 first_step = SubResource("Knock")
 regrow_seconds = 600.0
 hit_effect = &"sparks"
+finish_sound = &"stone_break"

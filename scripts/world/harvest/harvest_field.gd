@@ -360,6 +360,8 @@ func _show(spot_id: String, before: Phase) -> void:
 		return
 	spot.set_solid(false)
 	spot.draw(0.0)
+	if before == Phase.STANDING and phase != Phase.CLEARED and not spot.data.finish_sound.is_empty():
+		Sounds.play_at(spot.data.finish_sound, spot.transform.origin + Vector3.UP, linear_to_db(maxf(_scale_of(spot_id), 0.1)))
 	if phase == Phase.CLEARED:
 		return
 	var visual: Node3D = Node3D.new()
@@ -498,8 +500,7 @@ func _on_cursor_used(user: Node3D) -> void:
 	_asked_step = current_step(_asked_spot_id)
 	_asked_amount = current_amount(_asked_spot_id)
 	if _asked_step != null:
-		(user as Player).work_on(_asked_step)
-	Client.harvest(_asked_spot_id)
+		(user as Player).work_on(_asked_step, _cursor.global_position, Client.harvest.bind(_asked_spot_id))
 
 
 # Antwort des Servers auf den eigenen Schlag: War es der letzte, schwebt «+1 Holz» über der Stelle.
@@ -507,6 +508,7 @@ func _on_request_finished(action: StringName, ok: bool, _target: Variant) -> voi
 	if action != &"harvest" or not ok or _asked_step == null or get_spot(_asked_spot_id) == null:
 		return
 	if current_step(_asked_spot_id) != _asked_step and _asked_amount > 0:
+		Sounds.play(&"pick_up")
 		FloatingText.spawn(self, _cursor.global_position + Vector3.UP * 0.6,
 			tr("+%d %s") % [_asked_amount, _asked_step.item.display_name], GAIN_TEXT_COLOR)
 		if not _asked_step.safety_hint_id.is_empty():

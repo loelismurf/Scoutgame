@@ -43,6 +43,9 @@ var _guild_panel: GuildPanel
 var _project_panel: ProjectPanel
 var _group_panel: GroupPanel
 var _look_panel: LookPanel
+var _sound_panel: SoundPanel
+var _archery_panel: ArcheryPanel
+var _song_panel: SongPanel
 var _home_panel: HomePanel
 var _book_panel: BookPanel
 var _chat_box: ChatBox
@@ -142,6 +145,15 @@ func _add_status_display() -> void:
 	breath.offset_top = -170.0
 	breath.offset_bottom = -140.0
 	_fps_label.get_parent().add_child(breath)
+	var fishing := FishingDisplay.new()
+	fishing.name = "FishingDisplay"
+	fishing.fishing = player.fishing
+	fishing.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	fishing.offset_left = -320.0
+	fishing.offset_right = 320.0
+	fishing.offset_top = -240.0
+	fishing.offset_bottom = -110.0
+	_fps_label.get_parent().add_child(fishing)
 
 
 # Knotenfenster, Karte, Kompass, Aussehen und weitere Fenster. Im Code erzeugt, damit hud.tscn klein bleibt.
@@ -168,6 +180,10 @@ func _add_minigame_panels() -> void:
 	_look_panel = LookPanel.new()
 	_look_panel.name = "LookPanel"
 	menus.add_child(_look_panel)
+	_sound_panel = SoundPanel.new()
+	_sound_panel.name = "SoundPanel"
+	menus.add_child(_sound_panel)
+	_add_bottom_panels()
 	_home_panel = HomePanel.new()
 	_home_panel.name = "HomePanel"
 	menus.add_child(_home_panel)
@@ -188,10 +204,17 @@ func _add_minigame_panels() -> void:
 		_book_panel.show_book(book_id)
 		open_panel(_book_panel))
 	Events.look_requested.connect(open_panel.bind(_look_panel))
+	_pause_menu_panel.sound_requested.connect(open_panel.bind(_sound_panel))
 	_pause_menu_panel.look_requested.connect(open_panel.bind(_look_panel))
 	for panel: MenuPanel in [_knot_panel, _map_panel, _camp_panel, _guild_panel, _project_panel, _group_panel,
-			_look_panel, _home_panel, _book_panel]:
+			_look_panel, _sound_panel, _song_panel, _archery_panel, _home_panel, _book_panel]:
 		panel.close_requested.connect(close_panel)
+	Events.songs_requested.connect(func() -> void:
+		_song_panel.take_guitar(player)
+		open_panel(_song_panel))
+	Events.archery_requested.connect(func(archery_range: Node3D) -> void:
+		open_panel(_archery_panel)
+		_archery_panel.open_range(archery_range as ArcheryRange, player))
 	Events.knots_requested.connect(open_panel.bind(_knot_panel))
 	Events.camp_requested.connect(open_panel.bind(_camp_panel))
 	Events.project_requested.connect(func(project_site: Node3D) -> void:
@@ -208,6 +231,24 @@ func _add_minigame_panels() -> void:
 	compass.offset_top = 12.0
 	compass.offset_bottom = 66.0
 	_fps_label.get_parent().add_child(compass)
+
+
+# Bogen- und Liederfenster liegen unten in der Mitte, damit Scheibe und Figur frei bleiben.
+func _add_bottom_panels() -> void:
+	var bottom := MarginContainer.new()
+	bottom.name = "BottomMenus"
+	bottom.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bottom.add_theme_constant_override("margin_bottom", 24)
+	_profile_panel.get_parent().get_parent().add_child(bottom)
+	_archery_panel = ArcheryPanel.new()
+	_archery_panel.name = "ArcheryPanel"
+	_song_panel = SongPanel.new()
+	_song_panel.name = "SongPanel"
+	for panel: MenuPanel in [_archery_panel, _song_panel]:
+		panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		panel.size_flags_vertical = Control.SIZE_SHRINK_END
+		bottom.add_child(panel)
 
 
 # Minikarte unten rechts und der Wegweiser zum nächsten Dorf (Taste N).

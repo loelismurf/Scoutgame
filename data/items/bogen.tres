@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/icons/items/bogen.png" id="icon"]
+[ext_resource type="PackedScene" path="res://assets/models/items/bogen.glb" id="model"]
+
+[resource]
+script = ExtResource("1_item")
+id = "bogen"
+display_name = "Bogen"
+description = "Ein Bogen mit Saugnapf-Pfeilen. Er gehört zu den Zielscheiben auf der Spielwiese."
+icon = ExtResource("icon")
+model = ExtResource("model")
+hand = "LeftHand"
+color = Color(0.7, 0.5, 0.3, 1)
+category = "tool"
+buy_price = 0
+sell_price = 0

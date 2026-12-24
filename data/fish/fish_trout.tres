@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FishData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/fish_data.gd" id="1_fish"]
+[ext_resource type="Resource" path="res://data/items/fish_trout.tres" id="item"]
+
+[resource]
+script = ExtResource("1_fish")
+id = "fish_trout"
+item = ExtResource("item")
+order = 2
+fact = "Forellen brauchen sauberes, kühles Wasser. Wo sie leben, geht es dem Wasser gut."
+weight = 2.0
+min_depth = 0.8
+good_hours = Array[Vector2]([Vector2(5, 8), Vector2(18, 21)])
+good_weather = Array[String](["regen", "bewoelkt"])
+length = Vector2(15, 48)
+keep_from = 24
+strength = 0.45
+reward_xp = 14

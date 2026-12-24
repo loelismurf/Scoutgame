@@ -29,6 +29,14 @@ signal crafting_requested(station_id: String, station_name: String, source: Node
 @warning_ignore("unused_signal")
 signal knots_requested
 
+## Jemand steht am Schiessstand (ArcheryRange) – das Bogenschiessen soll beginnen.
+@warning_ignore("unused_signal")
+signal archery_requested(archery_range: Node3D)
+
+## Jemand nimmt die Gitarre zur Hand – das Liederfenster soll sich öffnen.
+@warning_ignore("unused_signal")
+signal songs_requested
+
 ## Eine Lagerplanungs-Tafel wurde benutzt – das Lagerfenster soll sich öffnen.
 @warning_ignore("unused_signal")
 signal camp_requested

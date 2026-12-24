@@ -8,14 +8,40 @@ extends BoneAttachment3D
 
 const RIGHT: StringName = &"RightHand"
 const LEFT: StringName = &"LeftHand"
+const HIPS: StringName = &"Hips"
+const PLACES: Array[StringName] = [RIGHT, LEFT, HIPS]
+## Lage der Gitarre im Sitzen, von der Hüfte aus: Der Körper liegt auf den Knien, der Hals zeigt nach links oben.
+const LAP: Transform3D = Transform3D(Basis(Vector3(0.0, 0.0, 1.0), 0.88), Vector3(0.25, -0.04, -0.25))
 ## So weit vom Handgelenk liegt die Mitte der Faust (Meter, bei einer 1,70 m grossen Figur).
 const GRIP_DISTANCE: float = 0.085
 
 var item: ItemData
+## Das Modell in der Hand (Ursprung am Griff).
+var thing: Node3D
 
 
-## Gibt der Figur «model» (Modell mit Skeleton3D und AnimationPlayer) den Gegenstand; null = Hand leeren.
-static func give(model: Node3D, new_item: ItemData, hand: StringName = RIGHT) -> HandItem:
+## Gibt der Figur «model» (Modell mit Skeleton3D und AnimationPlayer) den Gegenstand; null = Hände leeren.
+## In welche Hand er kommt, steht in ItemData.hand.
+static func give(model: Node3D, new_item: ItemData) -> HandItem:
+	var place: StringName = StringName(new_item.hand) if new_item != null else &""
+	for other: StringName in PLACES:
+		if other != place:
+			_put(model, null, other)
+	return _put(model, new_item, place) if new_item != null else null
+
+
+## Zusätzlich etwas in diese Hand legen (der Fisch beim Zeigen), bis zum nächsten give.
+static func also_give(model: Node3D, new_item: ItemData, hand: StringName) -> HandItem:
+	return _put(model, new_item, hand)
+
+
+## Was in dieser Hand liegt (null = nichts).
+static func held_in(model: Node3D, hand: StringName) -> HandItem:
+	var skeleton := model.find_child("Skeleton3D", true, false) as Skeleton3D
+	return skeleton.get_node_or_null(NodePath("Held" + hand)) as HandItem if skeleton != null else null
+
+
+static func _put(model: Node3D, new_item: ItemData, hand: StringName) -> HandItem:
 	var skeleton := model.find_child("Skeleton3D", true, false) as Skeleton3D
 	if skeleton == null:
 		return null
@@ -34,9 +60,9 @@ static func give(model: Node3D, new_item: ItemData, hand: StringName = RIGHT) ->
 	held.item = new_item
 	skeleton.add_child(held)
 	held.bone_name = hand
-	var thing: Node3D = new_item.model.instantiate() as Node3D
-	thing.transform = _grip(model, skeleton, hand, new_item.held_upright)
-	held.add_child(thing)
+	held.thing = new_item.model.instantiate() as Node3D
+	held.thing.transform = LAP if hand == HIPS else _grip(model, skeleton, hand, new_item.held_upright)
+	held.add_child(held.thing)
 	if new_item.held_upright:
 		skeleton.add_child(_arm_hold(model, skeleton, hand))
 	return held

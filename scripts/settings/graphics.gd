@@ -91,6 +91,7 @@ func load_settings() -> void:
 
 func save_settings() -> void:
 	var file: ConfigFile = ConfigFile.new()
+	file.load(settings_path)  # die Lautstärken stehen in derselben Datei
 	file.set_value(SECTION, "profile", _profile.id)
 	file.set_value(SECTION, "resolution_scale", resolution_scale)
 	file.set_value(SECTION, "max_fps", max_fps)

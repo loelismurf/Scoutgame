@@ -22,6 +22,7 @@ var _port_spin: SpinBox
 var _status_label: Label
 var _graphics_panel: GraphicsPanel = null
 var _look_panel: LookPanel = null
+var _sound_panel: SoundPanel = null
 
 
 func _ready() -> void:
@@ -144,6 +145,7 @@ func _build_ui() -> void:
 	box.add_child(HSeparator.new())
 	box.add_child(_make_button("Aussehen (Figur und Kleider)", _on_look_pressed))
 	box.add_child(_make_button("Grafik-Einstellungen", _on_graphics_pressed))
+	box.add_child(_make_button("Ton-Einstellungen", _on_sound_pressed))
 	box.add_child(_make_button("Beenden", get_tree().quit))
 
 	_status_label = Label.new()
@@ -211,6 +213,14 @@ func _on_graphics_pressed() -> void:
 		_add_window(_graphics_panel)
 	_graphics_panel.refresh()
 	_graphics_panel.show()
+
+
+func _on_sound_pressed() -> void:
+	if _sound_panel == null:
+		_sound_panel = SoundPanel.new()
+		_add_window(_sound_panel)
+	_sound_panel.refresh()
+	_sound_panel.show()
 
 
 func _on_look_pressed() -> void:

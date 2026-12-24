@@ -935,7 +935,7 @@ func _tour_moves(state: PlayerState) -> void:
 		state.inventory.add(tool_id, 1)
 	var wood := _node("GatherPoints/Totholz1") as GatherPoint
 	await _beside(wood.global_position, 1.3)
-	_player.work_on(wood.source)
+	_player.work_on(wood.source, wood.global_position, func() -> void: pass)
 	await _action_photo("b1_hacken", 0.38)
 	_player.perform(FigureMoves.SAW, GameData.get_item("saege"), 3.0)
 	await _action_photo("b2_saegen", 0.8)

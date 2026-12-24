@@ -537,9 +537,12 @@ func _update_far_landscape(focus: Array[Vector3]) -> void:
 		if _distance_to_zone(focus, zone) > far_distance + world_data.zone_size:
 			_far_tiles[zone].queue_free()
 			_far_tiles.erase(zone)
-			for lake: Node3D in _far_lakes.get(zone, []):
+	for zone: Vector2i in _far_lakes.keys():
+		if _distance_to_zone(focus, zone) > far_distance + world_data.zone_size:
+			for lake: Node3D in _far_lakes[zone]:
 				lake.queue_free()
 			_far_lakes.erase(zone)
+	_add_next_lake(focus)
 	if _far_tasks.size() >= FAR_TASKS or not _tasks.is_empty():
 		return
 	for zone: Vector2i in _zones_near(focus, far_distance, world_data.far_ring_zones):
@@ -561,12 +564,22 @@ func _add_far_tile(zone: Vector2i, result: Dictionary) -> void:
 	tile.visible = not _zones.has(zone)
 	add_child(tile)
 	_far_tiles[zone] = tile
-	var lakes: Array[Node3D] = []
-	var rect: Rect2 = world_data.zone_rect(zone)
-	for hill: TerrainHill in sampler.lakes_in(rect):
-		if rect.has_point(hill.center):
-			lakes.append(_add_lake(hill))
-	_far_lakes[zone] = lakes
+
+
+# Seen warten nicht auf die Landschaft: der nächste zuerst, damit niemand vor einem trockenen Seebecken steht.
+# Höchstens einer pro Aufruf, sonst stockt das Bild.
+func _add_next_lake(focus: Array[Vector3]) -> void:
+	for zone: Vector2i in _zones_near(focus, far_distance, world_data.far_ring_zones):
+		if _far_lakes.has(zone):
+			continue
+		var lakes: Array[Node3D] = []
+		var rect: Rect2 = world_data.zone_rect(zone)
+		for hill: TerrainHill in sampler.lakes_in(rect):
+			if rect.has_point(hill.center):
+				lakes.append(_add_lake(hill))
+		_far_lakes[zone] = lakes
+		if not lakes.is_empty():
+			return
 
 
 func _add_lake(hill: TerrainHill) -> Node3D:

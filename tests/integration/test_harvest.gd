@@ -176,7 +176,7 @@ func test_holding_the_key_fells_the_tree_in_front() -> void:
 	press.action = &"interact"
 	press.pressed = true
 	Input.parse_input_event(press)
-	await wait_until(func() -> bool: return _field.phase_of(tree.id) != HarvestField.Phase.STANDING, 5.0)
+	await wait_until(func() -> bool: return _field.phase_of(tree.id) != HarvestField.Phase.STANDING, 20.0)  # jeder Schlag braucht seine Bewegung
 	assert_eq(_field.phase_of(tree.id), HarvestField.Phase.FALLEN, "gedrückt halten genügt")
 	var release := InputEventAction.new()
 	release.action = &"interact"

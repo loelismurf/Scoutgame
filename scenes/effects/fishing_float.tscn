@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Red"]
+albedo_color = Color(0.78, 0.16, 0.1, 1)
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="White"]
+albedo_color = Color(0.94, 0.92, 0.86, 1)
+roughness = 0.5
+
+[sub_resource type="SphereMesh" id="Top"]
+material = SubResource("Red")
+radius = 0.055
+height = 0.055
+radial_segments = 12
+rings = 5
+is_hemisphere = true
+
+[sub_resource type="SphereMesh" id="Bottom"]
+material = SubResource("White")
+radius = 0.055
+height = 0.055
+radial_segments = 12
+rings = 5
+is_hemisphere = true
+
+[sub_resource type="CylinderMesh" id="Antenna"]
+material = SubResource("Red")
+top_radius = 0.006
+bottom_radius = 0.009
+height = 0.12
+radial_segments = 6
+
+[node name="FishingFloat" type="Node3D"]
+editor_description = "Schwimmer (Zapfen) der Angel."
+
+[node name="Top" type="MeshInstance3D" parent="."]
+mesh = SubResource("Top")
+
+[node name="Bottom" type="MeshInstance3D" parent="."]
+rotation = Vector3(3.14159, 0, 0)
+mesh = SubResource("Bottom")
+
+[node name="Antenna" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.11, 0)
+mesh = SubResource("Antenna")

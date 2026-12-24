@@ -17,3 +17,5 @@ extends Resource
 @export var reward_skills: Array[String] = ["orientierung"]
 ## Zähler im Fortschritt, der dabei um eins steigt: «discoveries» (Orte im Tannental) oder «villages» (Dörfer).
 @export var counter: String = "discoveries"
+## Geräusch zum Banner (ID aus data/sounds/).
+@export var sound: StringName = &"discovery"

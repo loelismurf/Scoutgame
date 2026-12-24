@@ -47,6 +47,8 @@
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_oven.tscn" id="29_task_oven"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_crate.tscn" id="30_task_crate"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_chest.tscn" id="30_task_chest"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/archery_range.tscn" id="archery_range"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/song_spot.tscn" id="song_spot"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_branches.tscn" id="31_task_branches"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_litter.tscn" id="32_task_litter"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_signpost.tscn" id="33_task_signpost"]
@@ -265,6 +267,18 @@ metadata/ground_offset = 3.1
 [node name="Feuerschale" parent="Interactables" instance=ExtResource("14_fire") groups=["snap_to_ground"]]
 position = Vector3(-7, 0, -13.5)
 quest_interaction_id = "feuerschale_falkennest"
+
+[node name="Leihgitarre" parent="Interactables" instance=ExtResource("song_spot") groups=["snap_to_ground"]]
+position = Vector3(-9.6, 0, -11.4)
+rotation_degrees = Vector3(0, 40, 0)
+
+[node name="Schiessstand1" parent="Interactables" instance=ExtResource("archery_range") groups=["snap_to_ground"]]
+position = Vector3(106.5, 0, 116.2)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Schiessstand2" parent="Interactables" instance=ExtResource("archery_range") groups=["snap_to_ground"]]
+position = Vector3(106.5, 0, 119.4)
+rotation_degrees = Vector3(0, 90, 0)
 
 [node name="BuildZoneSign" parent="Interactables" instance=ExtResource("8_sign") groups=["snap_to_ground"]]
 position = Vector3(11.5, 0, 6.2)

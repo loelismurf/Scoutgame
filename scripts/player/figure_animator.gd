@@ -10,6 +10,9 @@
 class_name FigureAnimator
 extends Node
 
+## Der Schlag oder Griff einer Tätigkeit sitzt (FigureMoves.IMPACTS).
+signal struck(move: StringName)
+
 const IDLE: StringName = &"idle"
 const WALK: StringName = &"walk"
 const JOG: StringName = &"jog"
@@ -85,6 +88,7 @@ var _lean: Vector2 = Vector2.ZERO  # x = vor/zurück, y = seitlich (Bogenmass)
 var _water_depth: float = -INF
 var _dive_pitch: float = 0.0  # Neigung beim Tauchen (Bogenmass, positiv = Kopf hoch)
 var _dive_drop: float = 0.0
+var _last_phase: float = 0.0  # Stelle in der laufenden Tätigkeit beim letzten Bild (0–1)
 
 @onready var _figure: Node3D = get_parent() as Node3D
 
@@ -119,6 +123,24 @@ func _physics_process(delta: float) -> void:
 	_velocity = _velocity.lerp(moved / delta, 1.0 - exp(-SMOOTHING * delta))
 	_lean_into((_velocity - before) / delta, delta)
 	update_animation(_velocity)
+	_watch_impact()
+
+
+# Meldet den Moment, in dem Axt, Hammer oder Hand trifft, und lässt ihn klingen.
+func _watch_impact() -> void:
+	if not is_performing() or get_current() != _action or not FigureMoves.IMPACTS.has(_action) or not _player.is_playing():
+		_last_phase = 0.0
+		return
+	var phase: float = _player.current_animation_position / _player.current_animation_length
+	var impact: float = FigureMoves.IMPACTS[_action]
+	var has_struck: bool = _last_phase < impact and phase >= impact if phase >= _last_phase else _last_phase < impact or phase >= impact
+	_last_phase = phase
+	if not has_struck:
+		return
+	var sound: StringName = _tool.work_sound if _tool != null and not _tool.work_sound.is_empty() else FigureMoves.SOUNDS.get(_action, &"")
+	if not sound.is_empty():
+		Sounds.play_at(sound, _figure.global_position + Vector3.UP)
+	struck.emit(_action)
 
 
 ## So viele Meter legt ein Schrittpaar dieser Bewegung zurück. Stimmt der Wert, rutschen die Füsse nicht.

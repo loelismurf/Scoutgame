@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/leisure/song_spot.gd" id="1_spot"]
+[ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="2_interactable"]
+[ext_resource type="PackedScene" path="res://assets/models/items/gitarre.glb" id="guitar"]
+[ext_resource type="PackedScene" path="res://assets/models/props/crate.glb" id="crate"]
+
+[sub_resource type="BoxShape3D" id="Shape_crate"]
+size = Vector3(0.6, 0.5, 0.6)
+
+[sub_resource type="SphereShape3D" id="Shape_reach"]
+radius = 1.0
+
+[node name="SongSpot" type="StaticBody3D"]
+editor_description = "Leihgitarre, an eine Kiste gelehnt."
+script = ExtResource("1_spot")
+
+[node name="Crate" parent="." instance=ExtResource("crate")]
+transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, 0, 0, 0)
+
+[node name="Guitar" parent="." instance=ExtResource("guitar")]
+position = Vector3(0, 0.0, -0.42)
+rotation_degrees = Vector3(-14, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.25, 0)
+shape = SubResource("Shape_crate")
+
+[node name="Interactable" type="Area3D" parent="."]
+position = Vector3(0, 0.6, -0.4)
+script = ExtResource("2_interactable")
+prompt_text = "Gitarre spielen"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
+shape = SubResource("Shape_reach")
+
+[connection signal="interacted" from="Interactable" to="." method="_on_interactable_interacted"]

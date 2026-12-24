@@ -23,6 +23,8 @@ extends Resource
 @export_group("Aussehen")
 ## Was bei einem Schlag wegfliegt (EffectLayer: leaves, sparks, dust; leer = nichts).
 @export var hit_effect: StringName = &""
+## Geräusch beim letzten Schlag (ID aus data/sounds/): Der Baum fällt, der Stein zerbricht. Leer = keins.
+@export var finish_sound: StringName = &""
 ## Bleibt nach dem Fällen stehen, bis der kleine Baum kommt.
 @export var stump_scene: PackedScene
 ## Teil der Baumhöhe, an dem man den liegenden Stamm zerlegen kann.

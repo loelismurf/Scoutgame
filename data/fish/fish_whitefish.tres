@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FishData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/fish_data.gd" id="1_fish"]
+[ext_resource type="Resource" path="res://data/items/fish_whitefish.tres" id="item"]
+
+[resource]
+script = ExtResource("1_fish")
+id = "fish_whitefish"
+item = ExtResource("item")
+order = 3
+fact = "Felchen fressen winzige Krebschen im offenen Wasser. In der Schweiz gibt es viele eigene Arten."
+weight = 1.6
+min_depth = 2.0
+good_hours = Array[Vector2]([Vector2(6, 10)])
+good_weather = Array[String](["leicht_bewoelkt"])
+length = Vector2(18, 42)
+keep_from = 25
+strength = 0.35
+reward_xp = 16

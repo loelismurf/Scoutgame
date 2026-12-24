@@ -17,6 +17,8 @@ amount = 1
 tools = Array[ExtResource("3_item")]([ExtResource("i_beil")])
 hits_by_hand = 16
 hits_with_tool = 8
+hand_move = &"push_tree"
+tool_move = &"fell"
 
 [sub_resource type="Resource" id="Saw"]
 script = ExtResource("2_step")
@@ -61,5 +63,6 @@ growth_seconds = 300.0
 growth = Array[ExtResource("4_growth")]([SubResource("Growth_1"), SubResource("Growth_2"), SubResource("Growth_3"), SubResource("Growth_4")])
 stump_scene = ExtResource("5_stump")
 hit_effect = &"leaves"
+finish_sound = &"tree_fall"
 trunk_share = 0.55
 height = 11.0

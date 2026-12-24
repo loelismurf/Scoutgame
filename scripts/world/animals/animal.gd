@@ -325,6 +325,8 @@ func _play(move: StringName, speed_scale: float = 1.0) -> void:
 	_player.speed_scale = speed_scale
 	if _player.assigned_animation != move:
 		_player.play(move, BLEND_SECONDS)
+		if not data.sound.is_empty() and _rng.randf() < data.sound_chance:
+			Sounds.play_at(data.sound, global_position + Vector3.UP)
 
 
 ## Streicheln: Das Tier bleibt stehen, dreht sich zur Person und ruft. Das ist nur Stimmung (kein Spielstand),

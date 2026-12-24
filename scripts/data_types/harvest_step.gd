@@ -16,6 +16,8 @@ extends Resource
 @export_range(1, 100) var hits_with_tool: int = 1
 ## Bewegung der Figur ohne Werkzeug (FigureMoves). Mit Werkzeug gilt ItemData.work_move.
 @export var hand_move: StringName = &"gather"
+## Bewegung mit Werkzeug, falls sie hier anders ist als sonst (stehender Baum: «fell»). Leer = ItemData.work_move.
+@export var tool_move: StringName = &""
 ## Optional: Sicherheitshinweis beim ersten Mal (ID aus data/safety_hints/, z. B. «pilze»).
 @export var safety_hint_id: String = ""
 

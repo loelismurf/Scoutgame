@@ -76,6 +76,34 @@ func refresh() -> void:
 		else:
 			album.add_child(_badge_view(badge, badge.display_name, badge.description, earned))
 	list.add_child(album)
+	_add_fish_book(list, progression)
+
+
+# Fischbuch: gefangene Arten mit grösstem Fang; die übrigen als Schatten.
+func _add_fish_book(list: VBoxContainer, progression: Progression) -> void:
+	var all_fish: Array[FishData] = GameData.get_all_fish()
+	list.add_child(HSeparator.new())
+	list.add_child(make_label(tr("Fischbuch (%d von %d)") % [progression.get_stat("fish_species"), all_fish.size()], 20))
+	var book := GridContainer.new()
+	book.columns = BADGE_COLUMNS
+	book.add_theme_constant_override("h_separation", 10)
+	for fish: FishData in all_fish:
+		var count: int = progression.get_stat("fish:" + fish.id)
+		var view := VBoxContainer.new()
+		view.name = "Fish_" + fish.id
+		view.custom_minimum_size = Vector2(BADGE_SIZE + 32.0, 0)
+		view.tooltip_text = fish.fact if count > 0 else "Diese Art hast du noch nicht gefangen."
+		var picture: TextureRect = IconView.create(fish.item.icon, BADGE_SIZE)
+		if count == 0:
+			picture.modulate = MISSING_BADGE
+		view.add_child(picture)
+		var text: String = tr("%s\n%d ×, bis %d cm") % [tr(fish.item.display_name), count, progression.get_stat("fish_length:" + fish.id)] if count > 0 else "???"
+		var label: Label = make_label(text, 13)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.add_theme_color_override("font_color", EARNED_COLOR if count > 0 else MISSING_COLOR)
+		view.add_child(label)
+		book.add_child(view)
+	list.add_child(book)
 
 
 # Ein Abzeichen im Album: Bild mit Namen darunter, die Beschreibung erscheint beim Darüberfahren.

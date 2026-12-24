@@ -607,8 +607,6 @@ decoration = [
         ('TorWest', 'football_goal', 101.5, 129, -90),
         ('TorOst', 'football_goal', 122.5, 129, 90),
         ('Kletterwand', 'climbing_wall', 112, 113.5, 180),
-        ('Zielscheibe1', 'archery_target', 100.5, 115.5, -90),
-        ('Zielscheibe2', 'archery_target', 100.5, 118.2, -90),
     ]),
 ]
 for group, ground, entries in decoration:

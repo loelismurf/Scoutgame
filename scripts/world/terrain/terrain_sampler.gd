@@ -320,6 +320,30 @@ func path_clearance(x: float, z: float, max_distance: float = 30.0) -> Array:
 	return [best, water]
 
 
+## Nächster Punkt (x, z) eines Bachs in der Nähe; INF, wenn keiner da ist.
+func nearest_stream(x: float, z: float) -> Vector2:
+	var here: Vector2 = Vector2(x, z)
+	var best: Vector2 = Vector2.INF
+	for path: Line in _tile(x, z).paths:
+		if not path.is_water:
+			continue
+		for i: int in path.points.size() - 1:
+			var closest: Vector2 = Geometry2D.get_closest_point_to_segment(here, path.points[i], path.points[i + 1])
+			if not best.is_finite() or here.distance_squared_to(closest) < here.distance_squared_to(best):
+				best = closest
+	return best
+
+
+## Knirscht es hier unter den Schuhen? Kieswege, Strassen und Pflaster.
+func is_hard_path(x: float, z: float) -> bool:
+	if is_paved(x, z):
+		return true
+	for path: Line in _tile(x, z).paths:
+		if not path.is_water and not path.is_soft and path.bounds.has_point(Vector2(x, z)) and _distance_to(path, x, z) < path.width * 0.5:
+			return true
+	return false
+
+
 ## Abstand zum Rand der nächsten Schlucht (negativ = in der Schlucht).
 func gorge_clearance(x: float, z: float) -> float:
 	var best: float = INF

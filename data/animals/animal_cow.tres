@@ -19,6 +19,7 @@ call_chance = 0.12
 body_radius = 0.42
 body_height = 1.25
 pet_text = "Muh!"
+sound = &"cowbell"
 track = 4
 track_size = 0.13
 track_step = 0.55

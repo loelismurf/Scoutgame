@@ -12,11 +12,13 @@
 [ext_resource type="Resource" path="res://data/items/kompass.tres" id="9_kompass"]
 [ext_resource type="Resource" path="res://data/items/saege.tres" id="10_saege"]
 [ext_resource type="Resource" path="res://data/items/gemuese.tres" id="i_gemuese"]
+[ext_resource type="Resource" path="res://data/items/angelrute.tres" id="i_angelrute"]
+[ext_resource type="Resource" path="res://data/items/gitarre.tres" id="i_gitarre"]
 
 [resource]
 script = ExtResource("1_shop")
 id = "dorfladen"
 display_name = "Dorfladen Imhof"
 npc_id = "npc_imhof"
-items_for_sale = Array[ExtResource("2_item")]([ExtResource("3_apfel"), ExtResource("4_kekse"), ExtResource("5_naegel"), ExtResource("6_seil"), ExtResource("7_stoff"), ExtResource("8_farbe"), ExtResource("9_kompass"), ExtResource("10_saege"), ExtResource("i_gemuese")])
+items_for_sale = Array[ExtResource("2_item")]([ExtResource("3_apfel"), ExtResource("4_kekse"), ExtResource("5_naegel"), ExtResource("6_seil"), ExtResource("7_stoff"), ExtResource("8_farbe"), ExtResource("9_kompass"), ExtResource("10_saege"), ExtResource("i_gemuese"), ExtResource("i_angelrute"), ExtResource("i_gitarre")])
 buys_categories = Array[String](["tool", "material", "clothing", "decoration"])

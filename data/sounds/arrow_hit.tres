@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SoundData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/sound_data.gd" id="script"]
+[ext_resource type="AudioStream" path="res://assets/audio/arrow_hit_1.wav" id="1"]
+[ext_resource type="AudioStream" path="res://assets/audio/arrow_hit_2.wav" id="2"]
+[ext_resource type="AudioStream" path="res://assets/audio/arrow_hit_3.wav" id="3"]
+
+[resource]
+script = ExtResource("script")
+id = "arrow_hit"
+streams = Array[AudioStream]([ExtResource("1"), ExtResource("2"), ExtResource("3")])
+bus = "Effects"
+volume_db = -4.0
+pitch_spread = 0.06
+reach = 60.0
+full_volume_distance = 7.0

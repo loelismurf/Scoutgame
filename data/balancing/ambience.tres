@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AmbienceConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/ambience_config.gd" id="1_config"]
+
+[resource]
+script = ExtResource("1_config")
+forest_birds = Dictionary[StringName, float]({
+&"bird_blackbird": 2.0,
+&"bird_cuckoo": 0.6,
+&"bird_finch": 3.0,
+&"bird_tit": 4.0
+})
+open_land_birds = Dictionary[StringName, float]({
+&"bird_blackbird": 4.0,
+&"bird_finch": 2.0,
+&"bird_tit": 1.0
+})

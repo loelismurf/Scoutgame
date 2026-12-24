@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BadgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/badge_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/badges/adler.png" id="icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = "bogen_36"
+display_name = "Ruhige Hand"
+description = "Beim Bogenschiessen 36 Punkte in einer Runde."
+category = "freizeit"
+stat = "archery_best"
+amount = 36
+order = 25
+icon = ExtResource("icon")

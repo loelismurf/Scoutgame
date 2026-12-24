@@ -24,6 +24,9 @@ const STORY_DIR: String = "res://data/story/"
 const ENDLESS_DIR: String = "res://data/story/endless/"
 const WEAVER_PATH: String = "res://data/story/endless/weaver.tres"
 const KNOTS_DIR: String = "res://data/knots/"
+const FISH_DIR: String = "res://data/fish/"
+const SONGS_DIR: String = "res://data/songs/"
+const LEISURE_PATH: String = "res://data/balancing/leisure.tres"
 const DISCOVERIES_DIR: String = "res://data/discoveries/"
 const CAMP_TEMPLATES_DIR: String = "res://data/camps/templates/"
 const CAMP_TYPES_DIR: String = "res://data/camps/activity_types/"
@@ -70,6 +73,8 @@ var projects: ProjectConfig
 ## Pfadiheime und Eigenheime: Regeln und alles, was man dafür bauen kann
 var home_config: HomeConfig
 var homes: HomeCatalog
+## Angeln, Bogenschiessen, Musik
+var leisure: LeisureConfig
 ## Spielgruppen, Begleiter, Koop-Mission
 var groups: GroupConfig
 ## Chat, Schnellchat, Emotes, Moderation
@@ -98,6 +103,8 @@ var _jobs: Dictionary = {}
 var _chapters: Array[StoryChapterData] = []
 var _knots: Dictionary = {}
 var _discoveries: Dictionary = {}
+var _fish: Dictionary = {}
+var _songs: Dictionary = {}
 var _camp_types: Dictionary = {}
 var _camp_templates: Dictionary = {}
 var _camp_duties: Dictionary = {}
@@ -145,6 +152,9 @@ func reload() -> void:
 	_jobs = _load_by_id(JOBS_DIR)
 	_knots = _load_by_id(KNOTS_DIR)
 	_discoveries = _load_by_id(DISCOVERIES_DIR)
+	_fish = _load_by_id(FISH_DIR)
+	_songs = _load_by_id(SONGS_DIR)
+	leisure = load(LEISURE_PATH) as LeisureConfig
 	_load_camps()
 	_chapters.clear()
 	for path: String in list_resource_files(STORY_DIR):
@@ -195,6 +205,29 @@ func get_last_story_quest() -> String:
 
 func get_safety_hint(id: String) -> SafetyHintData:
 	return _safety_hints.get(id) as SafetyHintData
+
+
+func get_fish(id: String) -> FishData:
+	return _fish.get(id) as FishData
+
+
+## Alle Fischarten in der Reihenfolge des Fischbuchs.
+func get_all_fish() -> Array[FishData]:
+	var result: Array[FishData] = []
+	result.assign(_fish.values())
+	result.sort_custom(func(a: FishData, b: FishData) -> bool: return a.order < b.order)
+	return result
+
+
+func get_song(id: String) -> SongData:
+	return _songs.get(id) as SongData
+
+
+func get_all_songs() -> Array[SongData]:
+	var result: Array[SongData] = []
+	result.assign(_songs.values())
+	result.sort_custom(func(a: SongData, b: SongData) -> bool: return a.order < b.order)
+	return result
 
 
 func get_skill(id: String) -> SkillData:

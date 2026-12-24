@@ -1,10 +1,12 @@
-# Pausenmenü (Esc): Weiterspielen, Pfadi-Pass, Aussehen, Grafik-Einstellungen, Steuerungsübersicht, Spiel beenden.
+# Pausenmenü (Esc): Weiterspielen, Pfadi-Pass, Aussehen, Grafik- und Ton-Einstellungen, Steuerungsübersicht, Spiel beenden.
 # Die Welt läuft im Hintergrund weiter – wie später im Mehrspieler-Modus, wo man nicht anhalten kann.
 class_name PauseMenuPanel
 extends MenuPanel
 
 ## «Grafik» wurde gedrückt – das HUD öffnet das Grafik-Fenster.
 signal graphics_requested
+## «Ton» wurde gedrückt.
+signal sound_requested
 ## «Pfadi-Pass» wurde gedrückt (auch für Gamepad-Spieler, die keine Taste P haben).
 signal profile_requested
 ## «Aussehen» wurde gedrückt.
@@ -59,6 +61,10 @@ func refresh() -> void:
 	graphics.text = "Grafik-Einstellungen"
 	graphics.pressed.connect(graphics_requested.emit)
 	add_content(graphics)
+	var sound := Button.new()
+	sound.text = "Ton-Einstellungen"
+	sound.pressed.connect(sound_requested.emit)
+	add_content(sound)
 
 	add_content(make_label("Steuerung (Maus und Tastatur, Gamepad geht auch)", 18))
 	var grid := GridContainer.new()

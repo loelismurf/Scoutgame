@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/icons/items/gitarre.png" id="icon"]
+[ext_resource type="PackedScene" path="res://assets/models/items/gitarre.glb" id="model"]
+
+[resource]
+script = ExtResource("1_item")
+id = "gitarre"
+display_name = "Gitarre"
+description = "Mit ihr kannst du an jedem Feuer Lieder spielen."
+icon = ExtResource("icon")
+model = ExtResource("model")
+hand = "Hips"
+color = Color(0.7, 0.45, 0.2, 1)
+category = "decoration"
+buy_price = 120
+sell_price = 40

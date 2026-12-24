@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SoundData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/sound_data.gd" id="script"]
+[ext_resource type="AudioStream" path="res://assets/audio/fire_loop.wav" id="1"]
+
+[resource]
+script = ExtResource("script")
+id = "fire"
+streams = Array[AudioStream]([ExtResource("1")])
+bus = "Ambience"
+volume_db = -8.0
+pitch_spread = 0
+reach = 24.0
+full_volume_distance = 3.0

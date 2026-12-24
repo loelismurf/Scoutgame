@@ -66,6 +66,8 @@ var homes: HomeService = HomeService.new(self)
 var groups: GroupService = GroupService.new(self)
 ## Chat und Moderation (Block D): scripts/chat/chat_service.gd
 var chat: ChatService = ChatService.new(self)
+## Angeln, Bogenschiessen, Musik: scripts/leisure/leisure_service.gd
+var leisure: LeisureService = LeisureService.new(self)
 ## Endlose Geschichte und Entdeckungsorte (E-039)
 var endless: EndlessStory = EndlessStory.new(self)
 ## Lagerplaner mit eCamp (Block E): scripts/guilds/camp/ecamp_link.gd – startet bei Bedarf die Docker-Dienste
@@ -118,6 +120,7 @@ func remove_player(player_id: int) -> void:
 	camps.fields.leave(player_id)
 	groups.forget(player_id)
 	chat.forget(player_id)
+	leisure.forget(player_id)
 	var companions: CompanionManager = companion_manager()
 	if companions != null:
 		companions.release(player_id)

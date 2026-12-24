@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://scripts/building/build_placer.gd" id="10_build_placer"]
 [ext_resource type="PackedScene" path="res://scenes/player/player_visual.tscn" id="11_visual"]
 [ext_resource type="Script" path="res://scripts/building/home/home_placer.gd" id="home_placer"]
+[ext_resource type="Script" path="res://scripts/leisure/fishing.gd" id="fishing"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.35
@@ -72,3 +73,6 @@ script = ExtResource("10_build_placer")
 
 [node name="HomePlacer" type="Node3D" parent="."]
 script = ExtResource("home_placer")
+
+[node name="Fishing" type="Node3D" parent="."]
+script = ExtResource("fishing")

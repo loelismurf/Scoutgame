@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SoundData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/sound_data.gd" id="script"]
+[ext_resource type="AudioStream" path="res://assets/audio/hammer_1.wav" id="1"]
+[ext_resource type="AudioStream" path="res://assets/audio/hammer_2.wav" id="2"]
+[ext_resource type="AudioStream" path="res://assets/audio/hammer_3.wav" id="3"]
+[ext_resource type="AudioStream" path="res://assets/audio/hammer_4.wav" id="4"]
+
+[resource]
+script = ExtResource("script")
+id = "hammer"
+streams = Array[AudioStream]([ExtResource("1"), ExtResource("2"), ExtResource("3"), ExtResource("4")])
+bus = "Effects"
+volume_db = -6.0
+pitch_spread = 0.05
+reach = 80.0
+full_volume_distance = 6.0

@@ -8,4 +8,5 @@ id = "birkensee_glocke"
 display_name = "Glocke im Birkensee"
 description = "Am tiefsten Punkt des Sees liegt eine Kirchenglocke im Schlamm. Fische ziehen ihre Kreise darum."
 reward_xp = 30
+sound = &"church_bell"
 reward_skills = Array[String](["natur"])

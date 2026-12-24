@@ -2,6 +2,7 @@
 
 [ext_resource type="Material" path="res://assets/materials/effects/mist.tres" id="mist"]
 [ext_resource type="Script" path="res://scripts/effects/effect_particles.gd" id="script"]
+[ext_resource type="Script" path="res://scripts/audio/sound_source.gd" id="sound_source"]
 
 [sub_resource type="Gradient" id="Ramp_WaterfallMist"]
 offsets = PackedFloat32Array(0, 0.25, 1)
@@ -49,3 +50,8 @@ script = ExtResource("script")
 visibility_aabb = AABB(-7, -1, -7, 14, 8, 14)
 process_material = SubResource("Process_WaterfallMist")
 draw_pass_1 = SubResource("Quad_WaterfallMist")
+
+[node name="Roar" type="AudioStreamPlayer3D" parent="."]
+position = Vector3(0, 2, 0)
+script = ExtResource("sound_source")
+sound_id = &"waterfall"

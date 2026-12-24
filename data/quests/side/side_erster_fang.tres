@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/collect_objective.gd" id="collect"]
+[ext_resource type="Resource" path="res://data/items/angelrute.tres" id="r_angelrute"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/minigame_objective.gd" id="minigame"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+[ext_resource type="Script" path="res://scripts/data_types/item_amount.gd" id="amount"]
+[ext_resource type="Resource" path="res://data/items/kraeuter.tres" id="r_kraeuter"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("collect")
+description = "Besorg dir eine Angelrute (Werkbank oder Dorfladen)"
+item = ExtResource("r_angelrute")
+amount = 1
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("minigame")
+description = "Fang zwei Fische"
+minigame_id = "fish:*"
+amount = 2
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("talk")
+description = "Zeig dem Bootsverleiher, was du gelernt hast"
+npc_id = "npc_boat_renter"
+
+[sub_resource type="Resource" id="Reward_0"]
+script = ExtResource("amount")
+item = ExtResource("r_kraeuter")
+amount = 3
+
+[resource]
+script = ExtResource("quest")
+id = "side_erster_fang"
+title = "Der erste Fang"
+description = "Mit einer Rute und Geduld kann man am Birkensee Fische fangen."
+category = "side"
+giver_npc_id = "npc_boat_renter"
+offer_text = "Du schaust so aufs Wasser, als wolltest du angeln. Dann brauchst du eine Rute. Stell dich ans tiefe Wasser und warte, bis der Schwimmer untergeht. Und merk dir: Kleine Fische kommen zurück."
+completion_text = "Zwei Stück, und die Schnur ist noch ganz! Beim Einholen immer wieder nachgeben, das ist das ganze Geheimnis."
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
+reward_items = Array[ExtResource("amount")]([SubResource("Reward_0")])
+reward_xp = 50
+reward_skills = Array[String](["natur"])
+reward_batzen = 15

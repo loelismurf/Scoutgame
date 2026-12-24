@@ -33,6 +33,8 @@ const HOLD_RENEW_BEFORE: float = 0.3
 @onready var _animator: FigureAnimator = $Visual/Animator
 @onready var _camera_rig: CameraRig = $CameraRig
 @onready var _interactor: Interactor = $Interactor
+## Angeln (scripts/leisure/fishing.gd)
+@onready var fishing: Fishing = $Fishing
 
 # Schwerkraft aus den Projekteinstellungen (Physik → 3D), damit alle Körper gleich fallen.
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
@@ -59,6 +61,9 @@ var _is_swimming: bool = false
 var _leap_timer: float = 0.0
 # «Benutzen» wurde im Spiel gedrückt und ist noch unten.
 var _holding_interact: bool = false
+# Ausgeholter Schlag: was passiert, wenn er sitzt, und wohin die Figur dabei schaut. Weggehen bricht ihn ab.
+var _strike: Callable = Callable()
+var _work_place: Vector3
 
 
 func _ready() -> void:
@@ -76,6 +81,7 @@ func _ready() -> void:
 	if Network.is_server():
 		Server.register_player(player_id, self)
 	Client.request_finished.connect(_on_request_finished)
+	_animator.struck.connect(_on_struck)
 	Events.menu_toggled.connect(func(is_open: bool) -> void: _controls_enabled = not is_open)
 
 
@@ -85,7 +91,10 @@ func _exit_tree() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("interact") and _controls_enabled and not is_building():
+	if event.is_action_pressed("interact") and fishing.is_active():
+		fishing.press()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("interact") and _controls_enabled and not is_building():
 		_holding_interact = true
 		_use_target()
 		get_viewport().set_input_as_handled()
@@ -125,6 +134,7 @@ func _physics_process(delta: float) -> void:
 	_apply_gravity(delta)
 	_try_jump()
 	_move_horizontally(delta)
+	_face_work(delta)
 	move_and_slide()
 	_check_fall_reset()
 
@@ -191,14 +201,13 @@ func is_sitting() -> bool:
 
 # Im Sitzen gibt es keine Kollision, sonst würde die Bank die Figur wegschieben.
 func _sit(delta: float) -> void:
-	var wants_up: bool = _jump_buffer_timer > 0.0 or _controls_enabled \
-		and Input.get_vector("move_left", "move_right", "move_forward", "move_back") != Vector2.ZERO
-	if wants_up:
+	if wants_to_walk():
 		stand_up()
 		return
 	global_position = global_position.lerp(_seat.origin, 1.0 - exp(-config.turn_speed * delta))
 	_turn_towards(-_seat.basis.z, delta)
-	_keep_doing(FigureMoves.SIT_BENCH)
+	if not _animator.is_performing(FigureMoves.PLAY_GUITAR):
+		keep_performing(FigureMoves.SIT_BENCH)
 
 
 func stand_up() -> void:
@@ -223,18 +232,76 @@ func show_move(move: StringName, tool: ItemData = null, seconds: float = 0.0) ->
 
 
 ## Ein Schlag oder Griff bei der Arbeit: mit dem passenden Werkzeug aus dem Rucksack, sonst von Hand.
-func work_on(step: HarvestStep) -> void:
+## place: Dorthin schaut die Figur. strike: Das passiert – beim Schlagen erst, wenn der Schlag sitzt.
+func work_on(step: HarvestStep, place: Vector3, strike: Callable) -> void:
 	var state: PlayerState = Client.get_state()
 	var tool: ItemData = step.best_tool(state.inventory) if state != null else null
 	var by_hand: bool = tool == null or tool.work_move.is_empty()
 	# Etwas länger als bis zum nächsten Schlag: Mit gedrückter Taste geht die Bewegung ohne Pause weiter.
 	var seconds: float = GameData.rules.hit_interval_seconds + HOLD_RENEW_BEFORE if step.is_hard_work() else 0.0
-	perform(step.hand_move if by_hand else tool.work_move, tool, seconds)
+	var move: StringName = step.hand_move
+	if not by_hand:
+		move = tool.work_move if step.tool_move.is_empty() else step.tool_move
+	perform(move, tool, seconds)
+	_work_place = place
+	if step.is_hard_work() and _animator.is_performing(move) and FigureMoves.IMPACTS.has(move):
+		_strike = strike
+	else:
+		strike.call()
 
 
-func _keep_doing(move: StringName) -> void:
+func _on_struck(_move: StringName) -> void:
+	if _strike.is_valid():
+		var strike: Callable = _strike
+		_strike = Callable()
+		strike.call()
+
+
+# Während der Arbeit dreht sich die Figur zu dem, woran sie arbeitet.
+func _face_work(delta: float) -> void:
+	if not _animator.is_performing():
+		_strike = Callable()
+	elif _strike.is_valid():
+		var towards: Vector3 = _work_place - global_position
+		towards.y = 0.0
+		if towards.length() > 0.2:
+			_turn_towards(towards.normalized(), delta)
+
+
+## Schulterblick beim Angeln ein- und ausschalten.
+func look_past_figure(is_active: bool) -> void:
+	_camera_rig.look_past_figure(is_active)
+
+
+## Eine Tätigkeit ohne Ende: jedes Bild aufrufen, solange sie dauert.
+func keep_performing(move: StringName, tool: ItemData = null) -> void:
 	if not _animator.is_performing(move) or _animator.action_time_left() < HOLD_RENEW_BEFORE:
-		perform(move, null, HOLD_SECONDS)
+		perform(move, tool, HOLD_SECONDS)
+
+
+func stop_performing() -> void:
+	_animator.stop_action()
+
+
+## Dreht die Figur sofort zu diesem Ort.
+func face(place: Vector3) -> void:
+	var towards: Vector3 = place - global_position
+	_visual.rotation.y = atan2(-towards.x, -towards.z)
+
+
+## Drückt die Person eine Laufrichtung oder Springen?
+func wants_to_walk() -> bool:
+	return _controls_enabled and (_jump_buffer_timer > 0.0 \
+		or Input.get_vector("move_left", "move_right", "move_forward", "move_back") != Vector2.ZERO)
+
+
+func held_item(hand: StringName) -> HandItem:
+	return HandItem.held_in(_animator.model, hand)
+
+
+## Den Fang auf die linke Hand legen, bis die Bewegung vorbei ist.
+func show_catch(item: ItemData) -> void:
+	HandItem.also_give(_animator.model, item, HandItem.LEFT)
 
 
 func _on_request_finished(action: StringName, ok: bool, _target: Variant) -> void:
@@ -252,7 +319,7 @@ func _climb(delta: float) -> void:
 		_jump_buffer_timer = 0.0
 		_animator.stop_action()
 		return
-	_keep_doing(FigureMoves.CLIMB)
+	keep_performing(FigureMoves.CLIMB)
 	var target: Vector3 = _climb_points[0]
 	var to_target: Vector3 = target - global_position
 	to_target.y = 0.0

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FishData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/fish_data.gd" id="1_fish"]
+[ext_resource type="Resource" path="res://data/items/fish_pike.tres" id="item"]
+
+[resource]
+script = ExtResource("1_fish")
+id = "fish_pike"
+item = ExtResource("item")
+order = 4
+fact = "Der Hecht lauert reglos zwischen Wasserpflanzen und schiesst dann blitzschnell los."
+weight = 0.7
+min_depth = 1.2
+good_hours = Array[Vector2]([Vector2(6, 9), Vector2(17, 20)])
+good_weather = Array[String](["bewoelkt", "nebel"])
+length = Vector2(35, 95)
+keep_from = 45
+strength = 0.95
+reward_xp = 26

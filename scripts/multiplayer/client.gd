@@ -28,6 +28,8 @@ signal discovered(discovery: DiscoveryData)
 ## Eine eigene Anfrage ist beantwortet. action: &"gather", &"accept_quest", &"craft", &"build" …
 ## target: das betroffene Objekt (Sammelpunkt, Rezept-ID …) oder null.
 signal request_finished(action: StringName, ok: bool, target: Variant)
+## Beim eigenen Angeln ist etwas passiert (Namen und Angaben: LeisureService.fishing_event)
+signal fishing_event(event: StringName, data: Dictionary)
 ## Eigene Abteilung, Verzeichnis, Lagerplätze oder Krawattenfarben haben sich geändert
 signal department_changed
 ## Eigene Spielgruppe oder Einladung hat sich geändert
@@ -59,6 +61,7 @@ func _ready() -> void:
 	Server.quest_completed.connect(_on_server_quest_completed)
 	Server.place_discovered.connect(_on_server_place_discovered)
 	Server.player_message.connect(_on_server_message)
+	Server.leisure.fishing_event.connect(_on_server_fishing_event)
 	Server.department_changed.connect(_on_server_department_changed)
 	Server.groups.changed.connect(_on_server_group_changed)
 	Server.chat.delivered.connect(_on_server_chat)
@@ -175,6 +178,21 @@ func use_door(door: InstanceDoor) -> void:
 ## Knoten geknüpft: die geführte Reihenfolge an den Server.
 func tie_knot(knot_id: String, sequence: PackedInt32Array) -> void:
 	_simple_action(&"knot", [knot_id, sequence])
+
+
+## Angeln: fish("cast", Stelle im Wasser) · fish("hook") beim Biss · fish("land") · fish("stop").
+func fish(action: String, spot: Vector3 = Vector3.ZERO) -> void:
+	_simple_action(&"fish", [action, spot])
+
+
+## Eine Runde Bogenschiessen: alle Treffer als Abstand von der Scheibenmitte.
+func archery(hits: PackedVector2Array) -> void:
+	_simple_action(&"archery", [hits])
+
+
+## Ein Lied gespielt: so viele Töne getroffen.
+func song(song_id: String, hit_count: int) -> void:
+	_simple_action(&"song", [song_id, hit_count])
 
 
 ## Lager planen und starten (Lagerplanungs-Tafel): action = select, block, suggest, start, cancel,
@@ -452,6 +470,18 @@ func _run_action(player_id: int, action: StringName, args: Array) -> RequestResu
 					or (args[1] as PackedInt32Array).size() > 32:
 				return refused
 			return Server.request_tie_knot(player_id, args[0], args[1])
+		&"fish":
+			if args.size() != 2 or not args[0] is String or not args[1] is Vector3 or not (args[1] as Vector3).is_finite():
+				return refused
+			return Server.leisure.request_fish(player_id, args[0], args[1])
+		&"archery":
+			if args.size() != 1 or not args[0] is PackedVector2Array or (args[0] as PackedVector2Array).size() > 20:
+				return refused
+			return Server.leisure.request_archery(player_id, args[0])
+		&"song":
+			if args.size() != 2 or not args[0] is String or not args[1] is int:
+				return refused
+			return Server.leisure.request_song(player_id, args[0], args[1])
 		&"camp":
 			if args.size() != 2 or not args[0] is String or not args[1] is Array:
 				return refused
@@ -735,6 +765,13 @@ func _on_server_message(player_id: int, title: String, text: String) -> void:
 		_receive_message.rpc_id(player_id, title, text)
 
 
+func _on_server_fishing_event(player_id: int, event: StringName, data: Dictionary) -> void:
+	if not is_remote() and player_id == Server.LOCAL_PLAYER_ID:
+		fishing_event.emit(event, data)
+	elif _is_remote_peer(player_id) and player_id in multiplayer.get_peers():
+		_receive_fishing_event.rpc_id(player_id, event, data)
+
+
 func _on_server_chat(recipients: Array[int], entry: Dictionary) -> void:
 	for player_id: int in recipients:
 		if not is_remote() and player_id == Server.LOCAL_PLAYER_ID:
@@ -832,6 +869,11 @@ func _receive_notification(text: String) -> void:
 @rpc("authority", "call_remote", "reliable")
 func _receive_message(title: String, text: String) -> void:
 	Events.message_requested.emit(title, text)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _receive_fishing_event(event: StringName, data: Dictionary) -> void:
+	fishing_event.emit(event, data)
 
 
 @rpc("authority", "call_remote", "reliable")

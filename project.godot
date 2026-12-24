@@ -26,6 +26,7 @@ Network="*res://scripts/multiplayer/network.gd"
 Server="*res://scripts/multiplayer/server.gd"
 Client="*res://scripts/multiplayer/client.gd"
 Graphics="*res://scripts/settings/graphics.gd"
+Sounds="*res://scripts/audio/sounds.gd"
 
 [display]
 

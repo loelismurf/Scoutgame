@@ -5,6 +5,8 @@ extends MenuPanel
 
 const MISSING_COLOR := Color(0.75, 0.15, 0.1)
 const ICON_SIZE: float = 48.0
+## An einem Feuer kann man auch Musik machen.
+const FIRE_STATION: String = "feuerstelle"
 
 var _station_id: String = ""
 var _last_recipe: RecipeData = null
@@ -33,6 +35,8 @@ func refresh() -> void:
 	var inventory: Inventory = Client.get_state().inventory
 	for recipe: RecipeData in GameData.get_recipes_for_station(_station_id):
 		add_content(_make_recipe_row(recipe, inventory))
+	if _station_id == FIRE_STATION:
+		add_content(_make_music_button(inventory))
 	if is_instance_valid(_source) and _source.has_method(&"do_side_action"):
 		var button := Button.new()
 		button.name = "SideAction"
@@ -40,6 +44,17 @@ func refresh() -> void:
 		button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		button.pressed.connect(_on_side_action)
 		add_content(button)
+
+
+func _make_music_button(inventory: Inventory) -> Button:
+	var button := Button.new()
+	button.name = "MusicButton"
+	button.text = "Gitarre spielen"
+	button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	button.disabled = inventory.count(GameData.leisure.guitar.id) == 0
+	button.tooltip_text = "Dafür brauchst du eine Gitarre. Es gibt sie im Dorfladen." if button.disabled else ""
+	button.pressed.connect(Events.songs_requested.emit)
+	return button
 
 
 func _make_recipe_row(recipe: RecipeData, inventory: Inventory) -> Control:

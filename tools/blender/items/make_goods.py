@@ -512,6 +512,31 @@ def pilzpfanne() -> None:
     item.save()
 
 
+def bratfisch() -> None:
+    """Gebratene Forelle mit Kräutern und zwei Zitronenscheiben."""
+    rng = random.Random(139)
+    item = Item("bratfisch")
+    _pan(item)
+    skin = [hs.paint(0.62, 0.36, 0.14), hs.paint(0.78, 0.50, 0.20), hs.paint(0.46, 0.25, 0.10)]
+    body = [(-0.062, 0.010), (-0.050, 0.030), (-0.025, 0.043), (0.005, 0.044), (0.030, 0.032), (0.048, 0.016)]
+    for k in range(24):                     # Körper aus knusprigen Schuppen, Kopf links
+        x = rng.uniform(-0.058, 0.046)
+        wide = next(a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]) for a, b in zip(body, body[1:]) if x <= b[0])
+        y = rng.uniform(-0.45, 0.45) * wide
+        blob(item.part, (x, y, 0.012 + 0.006 * (1 - abs(y) / wide)), (0.030, 0.020, 0.012), skin[k % 3], 6, 4, 0.8)
+    for side in (-1, 1):                    # Schwanzflosse
+        blob(item.part, (0.061, side * 0.011, 0.013), (0.026, 0.013, 0.005), skin[2], 6, 4, 0.8, frame=Matrix.Rotation(side * 0.25, 4, "Z"))
+    blob(item.part, (-0.052, 0.006, 0.0225), (0.006, 0.006, 0.004), hs.paint(0.95, 0.93, 0.84), 6, 4)
+    for k, (x, y) in enumerate(((0.030, -0.045), (-0.012, -0.052))):
+        spot = at(x, y, 0.011) @ Matrix.Rotation(0.25 - 0.5 * k, 4, "X")
+        it.turned(item.part, [(0.0, 0.0), (0.017, 0.0), (0.0175, 0.003), (0.0145, 0.0042), (0.0, 0.0042)], hs.paint(0.97, 0.84, 0.24), 14, spot)
+    for k in range(9):
+        a = k * 2.2
+        base = Vector((math.cos(a) * 0.030 - 0.005, math.sin(a) * 0.016, 0.0245))
+        leaf(item.part, base, base + Vector((math.cos(a * 3) * 0.014, math.sin(a * 3) * 0.014, 0.001)), 0.008)
+    item.save()
+
+
 def kraeutertee() -> None:
     """Emaillebecher mit Tee und einem Zweig Minze."""
     item = Item("kraeutertee")
@@ -533,7 +558,7 @@ def kraeutertee() -> None:
 
 
 ALL = (holz, bretter, stein, fasern, seil, stoff, naegel, farbe, beeren, mehl, milch, gemuese, kraeuter, pilze, kekse, zopf, brot, apfel, ei, wolle,
-       garn, wolldecke, blache, schlangenbrot, gemuesesuppe, beerenkompott, ruehrei, pilzpfanne, kraeutertee)
+       garn, wolldecke, blache, schlangenbrot, gemuesesuppe, beerenkompott, ruehrei, pilzpfanne, bratfisch, kraeutertee)
 wanted = [name for name in os.environ.get("ITEMS", "").split(",") if name]
 for make in ALL:
     if not wanted or make.__name__ in wanted:

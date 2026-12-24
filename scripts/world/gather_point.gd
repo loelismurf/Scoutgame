@@ -96,8 +96,7 @@ func _on_respawn_timer(deplete_number: int) -> void:
 
 func _on_interacted(user: Node3D) -> void:
 	if user is Player:
-		(user as Player).work_on(source)
-		Client.gather(self)
+		(user as Player).work_on(source, global_position, Client.gather.bind(self))
 
 
 # Antwort des Servers auf das eigene Sammeln: «+2 Holz» über dem Punkt schweben lassen.
@@ -107,6 +106,7 @@ func _on_request_finished(action: StringName, ok: bool, target: Variant) -> void
 	if _available:  # noch nicht fertig: nur kurz wackeln
 		_shake()
 	else:
+		Sounds.play(&"pick_up")
 		var text: String = tr("+%d %s") % [source.amount, source.item.display_name]
 		FloatingText.spawn(self, global_position + Vector3.UP * 1.2, text, GAIN_TEXT_COLOR)
 

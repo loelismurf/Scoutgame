@@ -196,6 +196,7 @@ func _update_lightning(delta: float) -> void:
 	if _next_flash <= 0.0:
 		_next_flash = randf_range(5.0, 18.0)
 		_flash = 2.5
+		Sounds.play_later(&"thunder", randf_range(0.8, 3.5))
 
 
 # Unter einem Dach (auch einem Zelt oder Baumhaus) regnet es nicht.

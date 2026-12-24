@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SongData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/song_data.gd" id="1_song"]
+
+[resource]
+script = ExtResource("1_song")
+id = "tannbach"
+display_name = "Am Tannbach"
+description = "Ruhig wie das Wasser unter dem Steg."
+order = 2
+tempo = 84
+notes = PackedVector3Array(0, 1, 0, 1, 1, 5, 2, 2, 0, 3, 2, 2, 5, 2, 0, 6, 1, 5, 7, 1, 0, 9, 1, 5, 10, 2, 0, 11, 2, 2, 12, 2, 5, 14, 2, 2, 15, 2, 0, 16, 1, 5, 18, 1, 2, 19, 1, 5, 20, 2, 0, 21, 2, 2, 22, 2, 0, 23, 1, 5, 24, 1, 2, 25, 1, 0)
+reward_xp = 14

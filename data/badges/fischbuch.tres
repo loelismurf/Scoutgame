@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BadgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/badge_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/badges/forelle.png" id="icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = "fischbuch"
+display_name = "Fischbuch"
+description = "Alle fünf Fischarten gefangen."
+category = "freizeit"
+stat = "fish_species"
+amount = 5
+order = 24
+icon = ExtResource("icon")
