@@ -33,7 +33,7 @@ Woche, wie bei Jobs) und meldet das Quest-Ereignis `minigame_done` mit `knot:<id
 
 ## 2. Karte (Taste M)
 
-`MapPanel` zeigt eine Wanderkarte des Tals: Farben wie auf einer Landeskarte (Wiese, Wald, Fels, Schnee,
+`MapPanel` hat zwei Ansichten: «Tannental» und «Ganzes Land» (`data/map/world_map.tres`, mit allen Dörfern, E-057). Es zeigt eine Wanderkarte des Tals: Farben wie auf einer Landeskarte (Wiese, Wald, Fels, Schnee,
 Wasser), Schummerung mit Licht von Nordwesten, Höhenlinien (jede fünfte dicker), Wege und Bäche, Raster
 mit Planquadraten (A–H, 1–8), Massstab, Nordpfeil, Ortsnamen, eigene Position (Pfeil in Blickrichtung) und
 die Ziele laufender «Gehe zu»-Aufgaben (rote Kreise, z. B. die Wegzeichen in Kapitel 3). Dazu kommen die

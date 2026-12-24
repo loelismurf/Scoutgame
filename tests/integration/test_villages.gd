@@ -1,0 +1,124 @@
+# Dörfer im offenen Land, im laufenden Spiel: aufgestellt, bewohnt, entdeckbar und jeden Tag etwas grösser.
+extends GutTest
+
+const MAIN_SCENE: PackedScene = preload("res://scenes/main/main.tscn")
+
+var _main: Node
+var _world: GameWorld
+var _player: Player
+var _clock: WorldClock
+var _planner: WildPlanner
+
+
+func before_all() -> void:
+	SaveSession.enabled = false
+	_main = MAIN_SCENE.instantiate()
+	add_child(_main)
+	_world = _main.get_node("World")
+	_player = _main.get_node("Player")
+	_clock = _world.get_node("Clock")
+	_clock.paused = true
+	_world.streamer.set_load_distance(100.0)
+	await wait_physics_frames(2)
+	_planner = _world.streamer.sampler.planner
+
+
+func after_all() -> void:
+	_main.free()
+	SaveSession.enabled = true
+
+
+func _find(kind: SettlementPlan.Kind, founded_now: bool) -> SettlementPlan:
+	for plan: SettlementPlan in _planner.settlements_in(Rect2(-2560, -2560, 5120, 5120)):
+		if plan.kind == kind and (plan.founded_day == 0) == founded_now:
+			return plan
+	return null
+
+
+func _visit(plan: SettlementPlan) -> Settlement:
+	_player.restore_transform(_world.ground_position(Vector3(plan.center.x + 3.0, 0, plan.center.y + 4.0), 0.3), 0.0)
+	for attempt: int in 60:  # die Zone der Dorfmitte lädt vielleicht erst im Hintergrund
+		await wait_physics_frames(10)
+		for village: Settlement in get_tree().get_nodes_in_group(Settlement.GROUP):
+			if village.plan.id() == plan.id():
+				await wait_physics_frames(20)
+				return village
+	gut.p("%s bei %s: geladen %s, Figur bei %s" % [plan.name, plan.center, _world.streamer.loaded_zones(), _player.global_position])
+	return null
+
+
+func test_village_stands_with_people_and_is_discovered() -> void:
+	_clock.set_time(1, 10.0)
+	var before: int = Server.get_state(Server.LOCAL_PLAYER_ID).progression.get_stat("villages")
+	for kind: SettlementPlan.Kind in [SettlementPlan.Kind.VILLAGE, SettlementPlan.Kind.HAMLET, SettlementPlan.Kind.ALP]:
+		var plan: SettlementPlan = _find(kind, true)
+		var village: Settlement = await _visit(plan)
+		assert_not_null(village, plan.name)
+		assert_true(_player.is_on_floor(), "%s: fester Boden" % plan.name)
+		assert_eq(village.house_count(), plan.houses_on(_clock.day(), _planner.config), "%s: Häuser stehen" % plan.name)
+		var people: int = 0
+		for npc: Npc in get_tree().get_nodes_in_group(Npc.GROUP):
+			if village.is_ancestor_of(npc):
+				people += 1
+				assert_false(npc.data.greeting.contains("%s"), "Gruss mit Dorfname: " + npc.data.greeting)
+				assert_almost_eq(npc.global_position.y, plan.height, 0.4, "steht auf dem Boden")
+		assert_gte(people, 2, "%s: Leute" % plan.name)
+	assert_eq(Server.get_state(Server.LOCAL_PLAYER_ID).progression.get_stat("villages") - before, 3, "drei Dörfer entdeckt")
+
+
+func test_new_village_is_founded_and_grows() -> void:
+	var plan: SettlementPlan = _find(SettlementPlan.Kind.VILLAGE, false)
+	_clock.set_time(plan.founded_day - 1, 10.0)
+	var village: Settlement = await _visit(plan)
+	assert_eq(village.house_count(), 0, "noch kein Dorf")
+	assert_not_null(village.get_node_or_null("Bauplatz"), "aber eine Tafel")
+	_clock.set_time(plan.founded_day, 10.0)
+	village.grow(plan.founded_day)
+	await wait_physics_frames(2)
+	assert_null(village.get_node_or_null("Bauplatz"), "Bauplatz geräumt")
+	_player.restore_transform(_world.ground_position(Vector3(plan.center.x, 0, plan.center.y), 0.3), 0.0)
+	for step: int in 40:
+		village.grow(plan.founded_day + 100)
+	assert_eq(village.house_count(), plan.lots.size(), "am Ende steht das ganze Dorf")
+
+
+func test_no_house_appears_on_top_of_a_player() -> void:
+	var plan: SettlementPlan = _find(SettlementPlan.Kind.HAMLET, false)
+	_clock.set_time(plan.founded_day - 1, 10.0)
+	var village: Settlement = await _visit(plan)
+	village.grow(plan.founded_day)  # gegründet
+	var lot: SettlementPlan.Lot = plan.lots[0]
+	_player.global_position = Vector3(lot.place.x, plan.height + 0.1, lot.place.y)
+	assert_false(village.grow(plan.founded_day), "wartet, bis der Platz frei ist")
+	_player.global_position.x += 40.0
+	assert_true(village.grow(plan.founded_day), "jetzt wird gebaut")
+
+
+func test_villagers_stroll() -> void:
+	var stroll := VillageStroll.new()
+	var npc: Npc = (load("res://scenes/npc/npc.tscn") as PackedScene).instantiate()
+	npc.data = load("res://data/npcs/dorf_bauer.tres")
+	npc.use_schedule = false
+	add_child_autofree(npc)
+	npc.add_child(stroll)
+	stroll.setup(npc, 8.0, 0.0, 5)
+	stroll.set_physics_process(false)
+	var walked: int = 0
+	var last: Vector3 = npc.position
+	for second: int in 200:
+		stroll.show_at(second)
+		assert_lt(npc.position.distance_to(last), 1.6, "geht, springt nicht")
+		last = npc.position
+		walked += int(npc.is_walking)
+	assert_between(walked, 20, 180, "geht und bleibt auch einmal stehen")
+
+
+func test_world_map_shows_visited_villages_by_name() -> void:
+	var panel: MapPanel = _main.get_node("HUD/Root/Menus/MapPanel")
+	var plan: SettlementPlan = _find(SettlementPlan.Kind.ALP, true)
+	Server.get_state(Server.LOCAL_PLAYER_ID).progression.raise_stat("discovery:" + plan.id(), 1)
+	var marks: Array[Dictionary] = panel.village_marks()
+	assert_gt(marks.size(), 60, "alle Dörfer auf der Karte")
+	var known: Array[Dictionary] = marks.filter(func(mark: Dictionary) -> bool: return mark["known"])
+	assert_true(known.any(func(mark: Dictionary) -> bool: return mark["label"] == plan.name), "besuchtes Dorf mit Namen")
+	assert_lt(known.size(), marks.size(), "die anderen noch ohne Namen")

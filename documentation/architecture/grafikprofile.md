@@ -5,17 +5,22 @@ Technik: [E-023](entscheidungen.md).
 
 ## Profile
 
-| Profil | Renderer | Sichtweite | Bewuchs | Schatten | Effekte | Kantenglättung |
-|---|---|---|---|---|---|---|
-| **Sehr niedrig** | Compatibility | 200 m | 30 % | aus | – | – (Auflösung 75 %) |
-| **Niedrig** | Compatibility | 300 m | 50 % | 1 Stufe, 60 m | – | MSAA 2× |
-| **Mittel** | Forward+ | 450 m | 75 % | 2 Stufen, 100 m | Umgebungsverdeckung, Leuchten | FXAA |
-| **Hoch** (Standard) | Forward+ | 650 m | 100 % | 4 Stufen, 160 m, weich | + indirektes Licht, volumetrischer Nebel | MSAA 2× |
-| **Ultra** | Forward+ | 900 m | 100 % | 4 Stufen, 260 m, sehr weich, Gras wirft Schatten | + globale Beleuchtung (SDFGI) | MSAA 4× + TAA |
+| Profil | Renderer | Sichtweite | Bewuchs | Kleinkram am Boden | Schatten | Effekte | Kantenglättung |
+|---|---|---|---|---|---|---|---|
+| **Sehr niedrig** | Compatibility | 200 m | 30 % | bis 22 m | aus | – | – (Auflösung 75 %) |
+| **Niedrig** | Compatibility | 300 m | 50 % | bis 38 m | 1 Stufe, 60 m | – | MSAA 2× |
+| **Mittel** | Forward+ | 450 m | 75 % | bis 55 m | 2 Stufen, 100 m | Umgebungsverdeckung, Leuchten | FXAA |
+| **Hoch** (Standard) | Forward+ | 650 m | 100 % | bis 75 m | 4 Stufen, 160 m, weich | + indirektes Licht, volumetrischer Nebel | MSAA 2× |
+| **Ultra** | Forward+ | 900 m | 100 % | bis 110 m | 4 Stufen, 260 m, sehr weich, Gras wirft Schatten | + globale Beleuchtung (SDFGI) | MSAA 4× + TAA |
 
 Die Berge am Horizont (Fernlandschaft) sind in jedem Profil sichtbar; die Sichtweite bestimmt, wie weit
 Zonen mit Bäumen und Häusern geladen werden. Gras und Blumen haben zusätzlich eine eigene, kurze Sichtweite
 (× `detail_distance_factor`).
+
+«Kleinkram am Boden» (`cover_distance`) ist dichtes Gras, Klee, Kiesel und Laub rund um die Kamera
+([Welt und Zonen](welt-und-zonen.md#kleinkram-am-boden)). Gemessen am 2026-12-24 (RTX 3060, 1920 × 1080, auf der Wiese
+stehend / mit 25 m/s durch die Welt): Sehr niedrig 704 / 740 Bilder pro Sekunde, Niedrig 453 / 485, Hoch 161 / 156, Ultra 76 / 69.
+«Mittel» ist nicht gemessen. Beim Erscheinen einer neuen Zone dauern einzelne Bilder bis rund 40 ms.
 
 **Erster Start:** «Hoch» – oder «Niedrig», wenn Godot nur den Compatibility-Renderer starten konnte.
 

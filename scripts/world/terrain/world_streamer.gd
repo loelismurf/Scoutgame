@@ -2,7 +2,8 @@
 #
 # - Die Zone, in der ein Spieler steht, wird sofort geladen (er soll nie ins Leere fallen),
 #   Nachbarzonen im Hintergrund (WorkerThreadPool), höchstens eine fertige Zone pro Bild.
-# - Immer geladen: grobe Fernlandschaft (auch Berge ausserhalb der Welt) und Seen.
+# - Weit herum (far_distance) liegt eine grobe Fernlandschaft mit den Seen, auch über den Rand der Welt hinaus.
+# - Im offenen Land gehören auch die Dörfer zu den Zonen (Settlement); sie wachsen mit den Spieltagen.
 # - Auf dem Server (auch Solo) zählen alle Spieler, damit Bauregeln überall die Umgebung kennen.
 # Spielobjekte (Figuren, Sammelstellen, Bauzonen …) sind NICHT Teil der Zonen – sie bleiben immer geladen.
 class_name WorldStreamer
@@ -16,7 +17,15 @@ const UNLOAD_MARGIN: float = 64.0
 ## Fernboden liegt etwas tiefer, damit er nie durch den nahen Boden schimmert.
 const FAR_TERRAIN_DROP: float = 0.5
 ## Zwischenspeicher fertig berechneter Zonen (z. B. für viele Tests nacheinander).
-const CACHE_LIMIT: int = 32
+const CACHE_LIMIT: int = 48
+## So viele Zonen entstehen höchstens gleichzeitig im Hintergrund. Mehr wäre langsamer: Solange man aus dem Editor
+## spielt, warten GDScript-Threads bei jedem Zugriff auf ein Objekt aufeinander.
+const ZONE_TASKS: int = 4
+## So viele Stücke der Fernlandschaft entstehen gleichzeitig, sobald keine Zone mehr wartet.
+const FAR_TASKS: int = 4
+
+## Ist sonst nichts los, wird so oft geschaut, welche Zonen nah oder fern sind (Bilder).
+const SCAN_FRAMES: int = 15
 
 @export var world_data: WorldData
 ## Zonen näher als diese Entfernung (m) werden geladen. Das Grafikprofil setzt den Wert.
@@ -27,14 +36,24 @@ const CACHE_LIMIT: int = 32
 @export var small_plant_shadows: bool = false
 ## Sichtweite von Gras und Blumen × Faktor (Grafikprofil).
 @export_range(0.1, 3.0, 0.05) var detail_distance_factor: float = 1.0
+## So weit herum liegt die grobe Fernlandschaft.
+@export_range(500.0, 4000.0, 50.0, "suffix:m") var far_distance: float = 1500.0
 
 var sampler: TerrainSampler
 
 var _started: bool = false
+var _frames_to_scan: int = 0
 var _zones: Dictionary[Vector2i, Node3D] = {}
 # Abbaubare Bäume und Steine je geladener Zone (für HarvestField).
 var _harvest_spots: Dictionary[Vector2i, Array] = {}
+# Boden der geladenen Zonen als Zahlen (für GroundCover).
+var _grounds: Dictionary[Vector2i, Dictionary] = {}
 var _far_tiles: Dictionary[Vector2i, MeshInstance3D] = {}
+var _far_lakes: Dictionary[Vector2i, Array] = {}
+var _far_tasks: Dictionary[Vector2i, int] = {}
+var _far_results: Dictionary[Vector2i, Dictionary] = {}
+# Bodenstücke, deren Kollision noch fehlt: [StaticBody3D, Dreiecke].
+var _waiting_collision: Array[Array] = []
 var _path_material_cache: Material = null
 var _tasks: Dictionary[Vector2i, int] = {}
 var _path_surface: PathSurface
@@ -63,8 +82,6 @@ func start(keep_clear: Array[Vector3]) -> void:
 		for scene: PackedScene in layer.scenes:
 			stages.append(MeshBaker.bake(scene))
 		_layer_stages.append(stages)
-	_build_far_landscape()
-	_build_lakes()
 	_started = true
 	_update()
 
@@ -79,6 +96,9 @@ func _exit_tree() -> void:
 		if _tasks[zone] >= 0:
 			WorkerThreadPool.wait_for_task_completion(_tasks[zone])
 	_tasks.clear()
+	for zone: Vector2i in _far_tasks:
+		WorkerThreadPool.wait_for_task_completion(_far_tasks[zone])
+	_far_tasks.clear()
 
 
 ## Höhe des begehbaren Bodens an (x, z), auch wenn die Zone gerade nicht geladen ist.
@@ -111,15 +131,25 @@ func harvest_spots_of(zone: Vector2i) -> Array:
 	return _harvest_spots.get(zone, [])
 
 
+## Boden einer geladenen Zone als Zahlen: {"rect": Rect2, "terrain": Dictionary} (leer = nicht geladen).
+func zone_result(zone: Vector2i) -> Dictionary:
+	return _grounds.get(zone, {})
+
+
 ## Lädt die Zone an dieser Stelle sofort (z. B. nach einem Sprung an einen anderen Ort).
 func ensure_loaded_at(position: Vector3) -> void:
 	var zone: Vector2i = world_data.zone_of(position)
 	if not _zones.has(zone):
+		_frames_to_scan = 0
 		_finish_zone(zone, _take_result_now(zone))
+		_add_all_collision(_zones[zone])  # wer hier steht, soll sofort Boden unter den Füssen haben
+	elif not _waiting_collision.is_empty():
+		_add_all_collision(_zones[zone])
 
 
 func set_load_distance(meters: float) -> void:
 	load_distance = meters
+	_frames_to_scan = 0
 	for zone: Node3D in _zones.values():
 		for multimesh: MultiMeshInstance3D in zone.find_children("*", "MultiMeshInstance3D", true, false):
 			_apply_visibility(multimesh)
@@ -130,6 +160,7 @@ func set_vegetation_density(value: float) -> void:
 	if is_equal_approx(value, vegetation_density):
 		return
 	vegetation_density = value
+	_frames_to_scan = 0
 	for zone: Vector2i in _zones.keys():
 		_unload_zone(zone)
 
@@ -138,16 +169,42 @@ func _update() -> void:
 	var focus: Array[Vector3] = _focus_positions()
 	for position: Vector3 in focus:
 		ensure_loaded_at(position)
-	var count: int = world_data.zone_count()
-	for x: int in count:
-		for z: int in count:
-			var zone: Vector2i = Vector2i(x, z)
-			var distance: float = _distance_to_zone(focus, zone)
-			if distance <= load_distance and not _zones.has(zone) and not _tasks.has(zone):
-				_start_task(zone)
-			elif distance > load_distance + UNLOAD_MARGIN and _zones.has(zone):
-				_unload_zone(zone)
-	_finish_one_task()
+	_add_next_collision()
+	_frames_to_scan -= 1
+	if _finish_one_task() or _finish_far_task():
+		_frames_to_scan = 0  # ein Platz ist frei: gleich das nächste Stück beginnen
+	if _frames_to_scan > 0:
+		return
+	_frames_to_scan = SCAN_FRAMES
+	for zone: Vector2i in _zones_near(focus, load_distance, 0):
+		if _tasks.size() >= ZONE_TASKS:
+			break
+		if not _zones.has(zone) and not _tasks.has(zone):
+			_start_task(zone)
+	for zone: Vector2i in _zones.keys():
+		if _distance_to_zone(focus, zone) > load_distance + UNLOAD_MARGIN:
+			_unload_zone(zone)
+	_update_far_landscape(focus)
+
+
+# Zonen, die näher als «reach» bei einem der Punkte liegen – die nächsten zuerst. margin: Zonen über den Weltrand hinaus.
+func _zones_near(focus: Array[Vector3], reach: float, margin: int) -> Array[Vector2i]:
+	var first: int = -world_data.wild_zones() - margin
+	var last: int = world_data.zone_count() + world_data.wild_zones() - 1 + margin
+	var steps: int = ceili(reach / world_data.zone_size)
+	var distances: Dictionary[Vector2i, float] = {}
+	for position: Vector3 in focus:
+		var middle: Vector2i = world_data.zone_of(position)
+		for x: int in range(maxi(middle.x - steps, first), mini(middle.x + steps, last) + 1):
+			for z: int in range(maxi(middle.y - steps, first), mini(middle.y + steps, last) + 1):
+				var zone: Vector2i = Vector2i(x, z)
+				if not distances.has(zone):
+					var distance: float = _distance_to_zone(focus, zone)
+					if distance <= reach:
+						distances[zone] = distance
+	var result: Array[Vector2i] = distances.keys()
+	result.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return distances[a] < distances[b])
+	return result
 
 
 func _focus_positions() -> Array[Vector3]:
@@ -188,7 +245,7 @@ func _start_task(zone: Vector2i) -> void:
 		return
 	var density: float = vegetation_density
 	_tasks[zone] = WorkerThreadPool.add_task(func() -> void:
-		_store_result(zone, ZoneBuilder.build(sampler, zone, true, density)), false, tr("Zone %s") % zone)
+		_store_result(zone, ZoneBuilder.build(sampler.for_thread(), zone, true, density)), false, "Zone %s" % zone)
 
 
 func _store_result(zone: Vector2i, result: Dictionary) -> void:
@@ -212,13 +269,15 @@ func _take_result_now(zone: Vector2i) -> Dictionary:
 	return result
 
 
-func _finish_one_task() -> void:
+# Stellt höchstens eine fertige Zone auf. true = eine war fertig.
+func _finish_one_task() -> bool:
 	for zone: Vector2i in _tasks.keys():
 		var task: int = _tasks[zone]
 		if task >= 0 and not WorkerThreadPool.is_task_completed(task):
 			continue
 		_finish_zone(zone, _take_result_now(zone))
-		return
+		return true
+	return false
 
 
 func _finish_zone(zone: Vector2i, result: Dictionary) -> void:
@@ -228,6 +287,7 @@ func _finish_zone(zone: Vector2i, result: Dictionary) -> void:
 	var node: Node3D = _create_zone_node(zone, result)
 	add_child(node)
 	_zones[zone] = node
+	_grounds[zone] = {"rect": result.rect, "terrain": result.terrain}
 	if _far_tiles.has(zone):
 		_far_tiles[zone].visible = false
 	zone_loaded.emit(zone)
@@ -238,6 +298,7 @@ func _unload_zone(zone: Vector2i) -> void:
 		_zones[zone].queue_free()
 		_zones.erase(zone)
 		_harvest_spots.erase(zone)
+		_grounds.erase(zone)
 	if _far_tiles.has(zone):
 		_far_tiles[zone].visible = true
 	zone_unloaded.emit(zone)
@@ -254,11 +315,8 @@ func _create_zone_node(zone: Vector2i, result: Dictionary) -> Node3D:
 	root.add_child(_mesh_node("Terrain", _array_mesh(terrain), world_data.terrain_material))
 	var body: StaticBody3D = StaticBody3D.new()
 	body.name = "Collision"
-	var ground: CollisionShape3D = CollisionShape3D.new()
-	var faces: ConcavePolygonShape3D = ConcavePolygonShape3D.new()
-	faces.set_faces(terrain.vertices)
-	ground.shape = faces
-	body.add_child(ground)
+	for faces: PackedVector3Array in result.collision:
+		_waiting_collision.append([body, faces])
 	var trunk_shapes: Dictionary[String, CollisionShape3D] = {}
 	for i: int in result.colliders.size():
 		var trunk: Vector4 = result.colliders[i]
@@ -286,7 +344,36 @@ func _create_zone_node(zone: Vector2i, result: Dictionary) -> Node3D:
 			else load(scene_path) as PackedScene
 		if scene != null:
 			root.add_child(scene.instantiate())
+	if sampler.planner != null and sampler.is_wild(world_data.zone_rect(zone).get_center().x, world_data.zone_rect(zone).get_center().y):
+		for plan: SettlementPlan in sampler.planner.settlements_in(world_data.zone_rect(zone)):
+			root.add_child(Settlement.create(plan, world_data.wildland))
 	return root
+
+
+# Die Kollision des Bodens kommt stückweise dazu: ein Stück pro Bild.
+func _add_next_collision() -> void:
+	while not _waiting_collision.is_empty():
+		var next: Array = _waiting_collision.pop_front()
+		if is_instance_valid(next[0]) and not (next[0] as Node).is_queued_for_deletion():
+			_add_ground_shape(next[0], next[1])
+			return
+
+
+# Alle fehlenden Stücke einer Zone sofort.
+func _add_all_collision(zone_node: Node3D) -> void:
+	var body: StaticBody3D = zone_node.get_node("Collision")
+	for index: int in range(_waiting_collision.size() - 1, -1, -1):
+		if is_same(_waiting_collision[index][0], body):
+			_add_ground_shape(body, _waiting_collision[index][1])
+			_waiting_collision.remove_at(index)
+
+
+func _add_ground_shape(body: StaticBody3D, faces: PackedVector3Array) -> void:
+	var shape: ConcavePolygonShape3D = ConcavePolygonShape3D.new()
+	shape.set_faces(faces)
+	var ground: CollisionShape3D = CollisionShape3D.new()
+	ground.shape = shape
+	body.add_child(ground)
 
 
 # Setzt den Bewuchs einer Zone. Gibt die abbaubaren Objekte (HarvestSpot) zurück.
@@ -297,11 +384,7 @@ func _add_scatter(root: Node3D, result: Dictionary, trunk_shapes: Dictionary[Str
 		var parts: PackedStringArray = key.split(":")
 		var layer: ScatterLayer = world_data.scatter_layers[int(parts[0])]
 		var transforms: Array = scatter[key]
-		# Der Node steht in der Mitte seines Blocks: Die Sichtweite wird ab dieser Stelle gemessen.
-		var center: Vector3 = Vector3.ZERO
-		for transform: Transform3D in transforms:
-			center += transform.origin
-		center /= transforms.size()
+		var center: Vector3 = result.centers[key]
 		var ids: PackedStringArray = result.spot_ids.get(key, PackedStringArray())
 		var first_spot: int = spots.size()
 		for i: int in ids.size():
@@ -317,8 +400,7 @@ func _add_scatter(root: Node3D, result: Dictionary, trunk_shapes: Dictionary[Str
 			multimesh.transform_format = MultiMesh.TRANSFORM_3D
 			multimesh.mesh = stage.mesh
 			multimesh.instance_count = transforms.size()
-			for i: int in transforms.size():
-				multimesh.set_instance_transform(i, (transforms[i] as Transform3D).translated(-center))
+			multimesh.buffer = result.buffers[key]
 			var instance: MultiMeshInstance3D = MultiMeshInstance3D.new()
 			instance.name = "%s_%s_%d" % [layer.name, key.replace(":", "_"), int(stage.begin)]
 			instance.position = center
@@ -357,36 +439,70 @@ func _visibility_for(own_distance: float) -> float:
 	return minf(own_distance * detail_distance_factor, load_distance)
 
 
-func _build_far_landscape() -> void:
-	var count: int = world_data.zone_count()
-	var ring: int = world_data.far_ring_zones
-	for x: int in range(-ring, count + ring):
-		for z: int in range(-ring, count + ring):
-			var zone: Vector2i = Vector2i(x, z)
-			var key: String = "%s|far|%d|%d" % [world_data.resource_path, x, z]
-			if not _cache.has(key):
-				_cache[key] = ZoneBuilder.build(sampler, zone, false, 0.0)
-			var tile: MeshInstance3D = _mesh_node("Far_%d_%d" % [x, z],
-				_array_mesh(_cache[key].terrain), world_data.terrain_material)
-			tile.position.y = -FAR_TERRAIN_DROP
-			tile.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			add_child(tile)
-			_far_tiles[zone] = tile
+# Stellt höchstens ein fertiges Stück der Fernlandschaft auf. true = eines war fertig.
+func _finish_far_task() -> bool:
+	for zone: Vector2i in _far_tasks.keys():
+		if WorkerThreadPool.is_task_completed(_far_tasks[zone]):
+			WorkerThreadPool.wait_for_task_completion(_far_tasks[zone])
+			_far_tasks.erase(zone)
+			_results_lock.lock()
+			var result: Dictionary = _far_results[zone]
+			_far_results.erase(zone)
+			_results_lock.unlock()
+			_add_far_tile(zone, result)
+			return true
+	return false
 
 
-func _build_lakes() -> void:
-	for hill: TerrainHill in world_data.hills:
-		if not hill.has_water:
+# Grobe Landschaft in der Ferne: entsteht im Hintergrund, die nächsten Stücke zuerst.
+func _update_far_landscape(focus: Array[Vector3]) -> void:
+	for zone: Vector2i in _far_tiles.keys():
+		if _distance_to_zone(focus, zone) > far_distance + world_data.zone_size:
+			_far_tiles[zone].queue_free()
+			_far_tiles.erase(zone)
+			for lake: Node3D in _far_lakes.get(zone, []):
+				lake.queue_free()
+			_far_lakes.erase(zone)
+	if _far_tasks.size() >= FAR_TASKS or not _tasks.is_empty():
+		return
+	for zone: Vector2i in _zones_near(focus, far_distance, world_data.far_ring_zones):
+		if _far_tiles.has(zone) or _far_tasks.has(zone):
 			continue
-		var disc: CylinderMesh = CylinderMesh.new()  # nur der Deckel: eine runde Wasserfläche
-		disc.top_radius = hill.radius
-		disc.height = 0.01
-		disc.radial_segments = 48
-		disc.rings = 0
-		disc.cap_bottom = false
-		var lake: MeshInstance3D = _mesh_node("Lake_" + hill.name, disc, world_data.water_material)
-		lake.position = Vector3(hill.center.x, hill.water_level, hill.center.y)
-		add_child(lake)
+		_far_tasks[zone] = WorkerThreadPool.add_task(func() -> void:
+			var result: Dictionary = ZoneBuilder.build(sampler.for_thread(), zone, false, 0.0)
+			_results_lock.lock()
+			_far_results[zone] = result
+			_results_lock.unlock(), false, "Fernlandschaft %s" % zone)
+		if _far_tasks.size() >= FAR_TASKS:
+			return
+
+
+func _add_far_tile(zone: Vector2i, result: Dictionary) -> void:
+	var tile: MeshInstance3D = _mesh_node("Far_%d_%d" % [zone.x, zone.y], _array_mesh(result.terrain), world_data.terrain_material)
+	tile.position.y = -FAR_TERRAIN_DROP
+	tile.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	tile.visible = not _zones.has(zone)
+	add_child(tile)
+	_far_tiles[zone] = tile
+	var lakes: Array[Node3D] = []
+	var rect: Rect2 = world_data.zone_rect(zone)
+	for hill: TerrainHill in sampler.lakes_in(rect):
+		if rect.has_point(hill.center):
+			lakes.append(_add_lake(hill))
+	_far_lakes[zone] = lakes
+
+
+func _add_lake(hill: TerrainHill) -> Node3D:
+	var disc: CylinderMesh = CylinderMesh.new()  # nur der Deckel: eine runde Wasserfläche
+	disc.top_radius = hill.radius
+	disc.height = 0.01
+	disc.radial_segments = 48
+	disc.rings = 0
+	disc.cap_bottom = false
+	var lake: MeshInstance3D = _mesh_node("Lake_" + hill.name, disc, world_data.water_material)
+	lake.position = Vector3(hill.center.x, hill.water_level, hill.center.y)
+	add_child(lake)
+	return lake
 
 
 func _trunk_shape(radius: float) -> CylinderShape3D:
@@ -425,6 +541,8 @@ static func _array_mesh(source: Dictionary) -> ArrayMesh:
 	if source.has("custom0"):
 		arrays[Mesh.ARRAY_CUSTOM0] = source.custom0
 		flags = Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
+	if source.has("indices"):
+		arrays[Mesh.ARRAY_INDEX] = source.indices
 	var mesh: ArrayMesh = ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, flags)
 	return mesh

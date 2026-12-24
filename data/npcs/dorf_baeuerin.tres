@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="NpcData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/npc_data.gd" id="1_npc_data"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/npc_zbinden_mother.glb" id="model"]
+
+[resource]
+script = ExtResource("1_npc_data")
+id = "dorf_baeuerin"
+display_name = "Bäuerin"
+greeting = "Willkommen in %s! Hast du den Weg gut gefunden?"
+model = ExtResource("model")

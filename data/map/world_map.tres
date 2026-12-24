@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="MapData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/map_data.gd" id="1_map"]
+
+[resource]
+script = ExtResource("1_map")
+area_min = Vector2(-2560, -2560)
+area_max = Vector2(2560, 2560)
+resolution = 480
+grid_spacing = 512.0
+contour_interval = 25.0
+scale_bar = 1000.0
+labels = Dictionary[String, Vector2]({
+"Tannental": Vector2(0, -20)
+})
+show_quest_targets = true
+show_npcs = false
+show_story_sites = false
+show_villages = true

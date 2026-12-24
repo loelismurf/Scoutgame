@@ -12,6 +12,13 @@ enum OnMeadows {
 	ONLY,   ## nur auf Lichtungen (Weideblumen)
 }
 
+enum InWildland {
+	NO,        ## nur im Tannental (im Bereich «area»)
+	FOREST,    ## im offenen Land in den Wäldern
+	OPEN,      ## im offenen Land ausserhalb der Wälder
+	ANYWHERE,  ## im offenen Land überall
+}
+
 @export var name: String = ""
 ## Eine oder mehrere Szenen; pro Platz wird zufällig eine gewählt (z. B. Tannen und Laubbäume gemischt).
 @export var scenes: Array[PackedScene] = []
@@ -42,6 +49,9 @@ enum OnMeadows {
 @export var seed: int = 1
 ## Abbauen und Nachwachsen (Bäume, Steine). Leer = reine Kulisse. Jede Schicht braucht dann einen eigenen «seed».
 @export var harvest: HarvestData
+
+## Wächst die Schicht auch im offenen Land rund ums Tannental?
+@export var in_wildland: InWildland = InWildland.NO
 
 @export_group("Am und im See")
 ## Wassertiefe (von, bis), in der die Schicht wächst: (−0.2, 0.7) = Uferstreifen für Schilf. (0, 0) = an Land.

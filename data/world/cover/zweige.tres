@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CoverLayer" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/cover_layer.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+shape = 5
+per_square_meter = 1.8
+reach = 0.5
+size = Vector2(0.8, 2.2)
+in_meadow = 0.02
+in_forest = 0.85
+on_stones = 0.12
+patchiness = 0.2
+color_a = Color(0.2, 0.13, 0.08, 1)
+color_b = Color(0.32, 0.22, 0.14, 1)
+grows_tall = 0.0
+sway = 0.0

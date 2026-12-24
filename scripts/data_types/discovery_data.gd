@@ -15,3 +15,5 @@ extends Resource
 @export_range(0, 200) var reward_xp: int = 20
 ## Diese Fähigkeiten bekommen die Erfahrung (IDs aus data/skills/).
 @export var reward_skills: Array[String] = ["orientierung"]
+## Zähler im Fortschritt, der dabei um eins steigt: «discoveries» (Orte im Tannental) oder «villages» (Dörfer).
+@export var counter: String = "discoveries"

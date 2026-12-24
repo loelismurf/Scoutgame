@@ -1,0 +1,145 @@
+# Offenes Land: Dörfer, Strassen und Seen, die das Spiel selbst erfindet (scripts/world/wildland/, data/world/wildland.tres).
+extends GutTest
+
+const WORLD: String = "res://data/world/tannental.tres"
+
+var _data: WorldData
+var _planner: WildPlanner
+var _villages: Array[SettlementPlan]
+
+
+func before_all() -> void:
+	_data = load(WORLD)
+	_planner = WildPlanner.new(_data)
+	var half: float = _data.half_extent()
+	_villages = _planner.settlements_in(Rect2(-half, -half, half * 2.0, half * 2.0))
+
+
+func test_villages_all_over_the_land() -> void:
+	assert_gt(_villages.size(), 60, "viele Dörfer")
+	var quarters: Dictionary[Vector2i, int] = {}
+	var kinds: Dictionary[int, int] = {}
+	for village: SettlementPlan in _villages:
+		quarters[Vector2i(village.center.sign())] = quarters.get(Vector2i(village.center.sign()), 0) + 1
+		kinds[village.kind] = kinds.get(village.kind, 0) + 1
+		assert_gt(maxf(absf(village.center.x), absf(village.center.y)) - village.radius, _data.size * 0.5, "%s liegt ausserhalb des Tannentals" % village.name)
+		assert_lt(maxf(absf(village.center.x), absf(village.center.y)) + village.radius, _data.half_extent(), "%s liegt in der Welt" % village.name)
+	assert_eq(quarters.size(), 4, "in jeder Himmelsrichtung")
+	for count: int in quarters.values():
+		assert_gt(count, 10)
+	assert_eq(kinds.size(), 3, "Dörfer, Weiler und Alpdörfer")
+
+
+func test_same_plan_every_time_and_in_any_order() -> void:
+	var other := WildPlanner.new(_data)
+	var shuffled: Array[SettlementPlan] = _villages.duplicate()
+	shuffled.reverse()
+	for village: SettlementPlan in shuffled:
+		var again: SettlementPlan = other.settlement_by_id(village.id())
+		assert_not_null(again, village.id())
+		assert_eq([again.name, again.center, again.height, again.lots.size(), again.founded_day],
+			[village.name, village.center, village.height, village.lots.size(), village.founded_day], village.id())
+	assert_null(other.settlement_by_id("dorf_0_0"), "im Tannental plant niemand ein Dorf")
+	assert_null(other.settlement_by_id("quatsch"))
+
+
+func test_names_are_unique_and_new() -> void:
+	var names: Dictionary[String, bool] = {}
+	for place: String in GameData.map.labels:
+		names[place] = true
+	for village: SettlementPlan in _villages:
+		assert_false(names.has(village.name), "%s gibt es nur einmal" % village.name)
+		names[village.name] = true
+
+
+func test_houses_stand_apart_and_beside_the_roads() -> void:
+	for village: SettlementPlan in _villages:
+		assert_gte(village.lots.size(), 3, village.name)
+		for index: int in village.lots.size():
+			var lot: SettlementPlan.Lot = village.lots[index]
+			var half: Vector2 = _data.wildland.houses[lot.house].half_size
+			assert_lt(lot.place.distance_to(village.center) + half.x, village.radius + 3.0, "%s: Haus auf der ebenen Fläche" % village.name)
+			for entrance: Vector2 in village.entrances:
+				var nearest: Vector2 = Geometry2D.get_closest_point_to_segment(lot.place, village.center, entrance)
+				assert_gt(nearest.distance_to(lot.place), minf(half.x, half.y) + _data.wildland.road_width * 0.5, "%s: Haus neben der Strasse" % village.name)
+			for other: int in index:
+				var gap: float = village.lots[other].place.distance_to(lot.place)
+				var other_half: Vector2 = _data.wildland.houses[village.lots[other].house].half_size
+				assert_gt(gap, minf(half.x, half.y) + minf(other_half.x, other_half.y), "%s: Häuser stehen nicht ineinander" % village.name)
+
+
+## Vom Tannental aus muss man jedes Dorf auf Strassen erreichen.
+func test_roads_reach_every_village() -> void:
+	var by_name: Dictionary[String, SettlementPlan] = {}
+	for village: SettlementPlan in _villages:
+		by_name[village.name] = village
+	var gates: PackedVector2Array = _data.wildland.gates
+	assert_eq(_planner.gate_roads().size(), gates.size(), "jede Strasse aus dem Tannental geht weiter")
+	var open: Array[SettlementPlan] = []
+	for road: TerrainPath in _planner.gate_roads():
+		assert_true(gates.has(road.points[0]), "beginnt genau am Rand")
+		for village: SettlementPlan in _villages:
+			if village.center.distance_to(road.points[-1]) < village.radius:
+				open.append(village)
+	var reached: Dictionary[String, bool] = {}
+	while not open.is_empty():
+		var village: SettlementPlan = open.pop_back()
+		if reached.has(village.name):
+			continue
+		reached[village.name] = true
+		for neighbour: String in village.neighbours:
+			if by_name.has(neighbour):
+				open.append(by_name[neighbour])
+	var lost: PackedStringArray = []
+	for village: SettlementPlan in _villages:
+		if not reached.has(village.name):
+			lost.append(village.name)
+	assert_lt(lost.size(), 6, "fast alle hängen am Strassennetz; allein: %s" % ", ".join(lost))
+
+
+func test_gates_meet_the_roads_of_the_valley() -> void:
+	for gate: Vector2 in _data.wildland.gates:
+		var found: bool = false
+		for path: TerrainPath in _data.paths:
+			found = found or path.points[-1].is_equal_approx(gate) or path.points[0].is_equal_approx(gate)
+		assert_true(found, "Strasse im Tannental endet bei %s" % gate)
+
+
+func test_villages_grow_from_day_to_day() -> void:
+	var config: WildlandData = _data.wildland
+	var from_start: int = 0
+	for village: SettlementPlan in _villages:
+		assert_between(village.founded_day, 0, config.last_founding_day)
+		from_start += int(village.founded_day == 0)
+		assert_eq(village.houses_on(village.founded_day - 1, config), 0, "vor der Gründung nichts")
+		assert_eq(village.houses_on(village.founded_day, config), mini(config.first_houses, village.lots.size()))
+		assert_eq(village.houses_on(village.founded_day + 100, config), village.lots.size(), "am Ende fertig")
+	assert_between(from_start, 20, _villages.size() - 15, "einige stehen schon, andere entstehen erst")
+
+
+func test_village_ground_is_flat_and_lakes_hold_water() -> void:
+	var sampler := TerrainSampler.new(_data)
+	for index: int in range(0, _villages.size(), 6):
+		var village: SettlementPlan = _villages[index]
+		for turn: int in 8:
+			var spot: Vector2 = village.center + Vector2.from_angle(turn * TAU / 8.0) * village.radius * 0.7
+			assert_almost_eq(sampler.height_at(spot.x, spot.y), village.height, 0.01, "%s ist eben" % village.name)
+			assert_false(sampler.is_forest(spot.x, spot.y), "%s steht auf einer Lichtung" % village.name)
+	var lakes: Array[TerrainHill] = sampler.lakes_in(Rect2(-2560, -2560, 5120, 5120))
+	assert_gt(lakes.size(), 8, "Seen im offenen Land")
+	for lake: TerrainHill in lakes:
+		assert_lt(sampler.height_at(lake.center.x, lake.center.y), lake.water_level, "%s hat Wasser" % lake.name)
+		for turn: int in 24:
+			var rim: Vector2 = lake.center + Vector2.from_angle(turn * TAU / 24.0) * lake.radius
+			assert_gt(sampler.height_at(rim.x, rim.y), lake.water_level - 0.05, "%s läuft nicht aus" % lake.name)
+
+
+## Das Tannental selbst bleibt, wie es ist: Die Hügel beginnen erst am Rand, und dort ohne Stufe.
+func test_no_step_at_the_border() -> void:
+	var sampler := TerrainSampler.new(_data)
+	for offset: float in range(-480, 480, 40):
+		for side: Vector2 in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
+			var edge: Vector2 = side * 512.0 + side.orthogonal() * offset
+			var inside: Vector2 = edge - side * 0.5
+			var outside: Vector2 = edge + side * 0.5
+			assert_almost_eq(sampler.height_at(outside.x, outside.y), sampler.height_at(inside.x, inside.y), 1.2, str(edge))

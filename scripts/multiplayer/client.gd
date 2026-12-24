@@ -824,6 +824,9 @@ func _receive_message(title: String, text: String) -> void:
 @rpc("authority", "call_remote", "reliable")
 func _receive_discovery(discovery_id: String) -> void:
 	var discovery: DiscoveryData = GameData.get_discovery(discovery_id)
+	var world: GameWorld = get_tree().get_first_node_in_group(GameWorld.GROUP) as GameWorld
+	if discovery == null and world != null:  # ein Dorf im offenen Land steht in keiner Datei
+		discovery = world.village_discovery(discovery_id)
 	if discovery != null:
 		discovered.emit(discovery)
 

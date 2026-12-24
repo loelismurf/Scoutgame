@@ -12,6 +12,7 @@ description = "Empfohlen für aktuelle PCs: weite Sicht, voller Bewuchs, weiche 
 view_distance = 650
 vegetation_density = 1.0
 detail_distance_factor = 1.0
+cover_distance = 75.0
 fog_density = 0.0018
 effects_amount = 1.0
 mesh_lod_threshold = 1.0

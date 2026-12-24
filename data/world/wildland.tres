@@ -1,0 +1,138 @@
+[gd_resource type="Resource" script_class="WildlandData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/wildland_data.gd" id="1_wild"]
+[ext_resource type="Script" path="res://scripts/data_types/village_house.gd" id="2_house"]
+[ext_resource type="Script" path="res://scripts/data_types/npc_data.gd" id="3_npc"]
+[ext_resource type="Script" path="res://scripts/data_types/animal_data.gd" id="4_animal"]
+[ext_resource type="PackedScene" path="res://assets/models/places/lw_house_a.glb" id="m_lw_house_a"]
+[ext_resource type="PackedScene" path="res://assets/models/places/lw_house_b.glb" id="m_lw_house_b"]
+[ext_resource type="PackedScene" path="res://assets/models/places/lw_house_c.glb" id="m_lw_house_c"]
+[ext_resource type="PackedScene" path="res://assets/models/places/lw_house_aunt.glb" id="m_lw_house_aunt"]
+[ext_resource type="PackedScene" path="res://assets/models/places/lw_house_imhof.glb" id="m_lw_house_imhof"]
+[ext_resource type="PackedScene" path="res://assets/models/places/lw_shop.glb" id="m_lw_shop"]
+[ext_resource type="PackedScene" path="res://assets/models/props/sign_laden.glb" id="s_lw_shop"]
+[ext_resource type="PackedScene" path="res://assets/models/places/lw_bakery.glb" id="m_lw_bakery"]
+[ext_resource type="PackedScene" path="res://assets/models/props/sign_baeckerei.glb" id="s_lw_bakery"]
+[ext_resource type="PackedScene" path="res://assets/models/places/lw_inn.glb" id="m_lw_inn"]
+[ext_resource type="PackedScene" path="res://assets/models/props/sign_zur_linde.glb" id="s_lw_inn"]
+[ext_resource type="PackedScene" path="res://assets/models/places/lw_town_hall.glb" id="m_lw_town_hall"]
+[ext_resource type="PackedScene" path="res://assets/models/places/alp_barn.glb" id="m_alp_barn"]
+[ext_resource type="PackedScene" path="res://assets/models/places/alp_farmhouse.glb" id="m_alp_farmhouse"]
+[ext_resource type="PackedScene" path="res://assets/models/places/alp_dairy.glb" id="m_alp_dairy"]
+[ext_resource type="Resource" path="res://data/npcs/dorf_bauer.tres" id="p_dorf_bauer"]
+[ext_resource type="Resource" path="res://data/npcs/dorf_baeuerin.tres" id="p_dorf_baeuerin"]
+[ext_resource type="Resource" path="res://data/npcs/dorf_wanderer.tres" id="p_dorf_wanderer"]
+[ext_resource type="Resource" path="res://data/npcs/dorf_kind.tres" id="p_dorf_kind"]
+[ext_resource type="Resource" path="res://data/npcs/dorf_nachbar.tres" id="p_dorf_nachbar"]
+[ext_resource type="Resource" path="res://data/animals/animal_cow.tres" id="a_cow"]
+[ext_resource type="Resource" path="res://data/animals/animal_chicken.tres" id="a_chicken"]
+[ext_resource type="Resource" path="res://data/animals/animal_goat.tres" id="a_goat"]
+[ext_resource type="Resource" path="res://data/animals/animal_sheep.tres" id="a_sheep"]
+
+[sub_resource type="FastNoiseLite" id="Noise_hills"]
+seed = 23
+frequency = 0.0021
+fractal_octaves = 3
+fractal_gain = 0.4
+
+[sub_resource type="FastNoiseLite" id="Noise_forest"]
+seed = 41
+frequency = 0.0042
+fractal_octaves = 2
+
+[sub_resource type="Resource" id="House_lw_house_a"]
+script = ExtResource("2_house")
+scene = ExtResource("m_lw_house_a")
+half_size = Vector2(3.1, 2.8)
+
+[sub_resource type="Resource" id="House_lw_house_b"]
+script = ExtResource("2_house")
+scene = ExtResource("m_lw_house_b")
+half_size = Vector2(3.1, 2.9)
+chimney = Vector3(1.7, 7.1954, 1)
+
+[sub_resource type="Resource" id="House_lw_house_c"]
+script = ExtResource("2_house")
+scene = ExtResource("m_lw_house_c")
+half_size = Vector2(5, 3.1)
+
+[sub_resource type="Resource" id="House_lw_house_aunt"]
+script = ExtResource("2_house")
+scene = ExtResource("m_lw_house_aunt")
+half_size = Vector2(4, 3.5)
+chimney = Vector3(1.8, 8.0963, 0.7)
+
+[sub_resource type="Resource" id="House_lw_house_imhof"]
+script = ExtResource("2_house")
+scene = ExtResource("m_lw_house_imhof")
+half_size = Vector2(5.2, 3.3)
+
+[sub_resource type="Resource" id="House_lw_shop"]
+script = ExtResource("2_house")
+scene = ExtResource("m_lw_shop")
+half_size = Vector2(3.9, 3.5)
+sign_scene = ExtResource("s_lw_shop")
+sign_position = Vector3(0, 5.05, -3.62)
+only_once = true
+
+[sub_resource type="Resource" id="House_lw_bakery"]
+script = ExtResource("2_house")
+scene = ExtResource("m_lw_bakery")
+half_size = Vector2(4, 3.6)
+chimney = Vector3(-2.4, 7.1469, 1.6)
+sign_scene = ExtResource("s_lw_bakery")
+sign_position = Vector3(0, 5.22, -3.72)
+only_once = true
+
+[sub_resource type="Resource" id="House_lw_inn"]
+script = ExtResource("2_house")
+scene = ExtResource("m_lw_inn")
+half_size = Vector2(5, 4.4)
+chimney = Vector3(-2.9, 8.1452, 1.8)
+sign_scene = ExtResource("s_lw_inn")
+sign_position = Vector3(0, 5.75, -4.52)
+only_once = true
+in_alps = true
+
+[sub_resource type="Resource" id="House_lw_town_hall"]
+script = ExtResource("2_house")
+scene = ExtResource("m_lw_town_hall")
+half_size = Vector2(5, 3.8)
+only_once = true
+
+[sub_resource type="Resource" id="House_alp_barn"]
+script = ExtResource("2_house")
+scene = ExtResource("m_alp_barn")
+half_size = Vector2(5.6, 4.6)
+in_valley = false
+in_alps = true
+
+[sub_resource type="Resource" id="House_alp_farmhouse"]
+script = ExtResource("2_house")
+scene = ExtResource("m_alp_farmhouse")
+half_size = Vector2(5, 4.4)
+chimney = Vector3(2.6, 8.8444, 1.4)
+in_valley = false
+in_alps = true
+
+[sub_resource type="Resource" id="House_alp_dairy"]
+script = ExtResource("2_house")
+scene = ExtResource("m_alp_dairy")
+half_size = Vector2(4.2, 3.6)
+chimney = Vector3(1.5, 4.9466, 1)
+only_once = true
+in_valley = false
+in_alps = true
+
+[resource]
+script = ExtResource("1_wild")
+zones = 8
+hill_noise = SubResource("Noise_hills")
+forest_noise = SubResource("Noise_forest")
+houses = Array[ExtResource("2_house")]([SubResource("House_lw_house_a"), SubResource("House_lw_house_b"), SubResource("House_lw_house_c"), SubResource("House_lw_house_aunt"), SubResource("House_lw_house_imhof"), SubResource("House_lw_shop"), SubResource("House_lw_bakery"), SubResource("House_lw_inn"), SubResource("House_lw_town_hall"), SubResource("House_alp_barn"), SubResource("House_alp_farmhouse"), SubResource("House_alp_dairy")])
+name_starts = PackedStringArray("Nuss", "Eschen", "Ahorn", "Hasel", "Linden", "Buchen", "Erlen", "Moos", "Stein", "Brunnen", "Hirsch", "Reh", "Dachs", "Amsel", "Specht", "Storchen", "Wiesen", "Sommer", "Winter", "Kirsch", "Kreuz", "Mühle", "Rosen", "Luchs", "Kessel", "Ober")
+name_ends = PackedStringArray("wil", "hof", "matt", "berg", "au", "tal", "dorf", "hausen", "boden", "rüti")
+gates = PackedVector2Array(-512, 52, 512, -92, 62, 512, -22, -512)
+villagers = Array[ExtResource("3_npc")]([ExtResource("p_dorf_bauer"), ExtResource("p_dorf_baeuerin"), ExtResource("p_dorf_wanderer"), ExtResource("p_dorf_kind"), ExtResource("p_dorf_nachbar")])
+village_animals = Array[ExtResource("4_animal")]([ExtResource("a_chicken"), ExtResource("a_cow"), ExtResource("a_sheep")])
+alpine_animals = Array[ExtResource("4_animal")]([ExtResource("a_cow"), ExtResource("a_goat")])

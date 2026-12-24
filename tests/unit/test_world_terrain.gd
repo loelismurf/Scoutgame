@@ -16,13 +16,14 @@ func test_world_has_four_by_four_zones() -> void:
 	assert_eq(_data.zone_count(), 4)
 	assert_eq(_data.zone_of(Vector3(-500, 0, -500)), Vector2i(0, 0))
 	assert_eq(_data.zone_of(Vector3(0, 0, 0)), Vector2i(2, 2))
-	assert_eq(_data.zone_of(Vector3(9999, 0, -9999)), Vector2i(3, 0), "ausserhalb: auf den Rand begrenzt")
+	assert_eq(_data.zone_of(Vector3(9999, 0, -9999)), Vector2i(11, -8), "ausserhalb: auf den Rand des offenen Landes begrenzt")
+	assert_eq(_data.half_extent(), 2560.0)
 	assert_eq(_data.zone_rect(Vector2i(2, 2)), Rect2(0, 0, 256, 256))
 
 
 func test_pads_are_exactly_flat() -> void:
 	for pad: TerrainPad in _data.pads:
-		var inner: float = maxf(pad.radius - _data.grid_step * 1.5, 0.0)
+		var inner: float = maxf(pad.radius - 6.0, 0.0)  # am Rand laufen benachbarte Plätze ineinander
 		for angle: float in [0.0, 1.3, 2.6, 3.9, 5.2]:
 			var point: Vector2 = pad.center + Vector2.from_angle(angle) * inner
 			assert_almost_eq(ZoneBuilder.surface_height(_sampler, point.x, point.y), pad.height, 0.001,

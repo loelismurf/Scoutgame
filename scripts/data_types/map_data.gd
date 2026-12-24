@@ -1,5 +1,5 @@
 # Einstellungen der Karte (Taste M) – Ausschnitt, Raster, Höhenlinien und Ortsnamen.
-# Datei: data/map/tannental_map.tres. Die Karte selbst wird aus dem Gelände (data/world/) gezeichnet.
+# Dateien: data/map/tannental_map.tres (Tannental) und data/map/world_map.tres (das ganze Land). Die Karte selbst wird aus dem Gelände (data/world/) gezeichnet.
 class_name MapData
 extends Resource
 
@@ -23,3 +23,7 @@ extends Resource
 @export var show_npcs: bool = true
 ## Orte der endlosen Geschichte (Wimpel) auf der Karte zeigen: unentdeckte mit «?», angefangene mit Namen.
 @export var show_story_sites: bool = true
+## Dörfer im offenen Land zeigen: besuchte mit Namen, die anderen als kleiner Punkt.
+@export var show_villages: bool = false
+## Länge des Massstabs in Metern.
+@export var scale_bar: float = 100.0

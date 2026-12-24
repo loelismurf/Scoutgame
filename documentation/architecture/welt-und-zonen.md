@@ -1,7 +1,9 @@
 # Welt «Tannental» und Zonen-Streaming
 
-Stand Block C. Die Spielwelt ist 1024 × 1024 m gross, in 4 × 4 Zonen à 256 m geteilt und wird
-fast vollständig **aus Daten** erzeugt: `data/world/tannental.tres`. Entscheidung: [E-022](entscheidungen.md).
+Die begehbare Welt ist **5,1 × 5,1 km** gross und in Zonen à 256 m geteilt. In der Mitte liegt das von Hand geplante
+**Tannental** (1024 × 1024 m, 4 × 4 Zonen, `data/world/tannental.tres`, [E-022](entscheidungen.md)). Rundherum erfindet
+das Spiel das **offene Land** selbst: Hügel, Wälder, Seen, Strassen und Dörfer (`data/world/wildland.tres`,
+[E-057](entscheidungen.md)). Es gibt keine Ladebildschirme zwischen den Teilen.
 
 ## Karte
 
@@ -25,6 +27,68 @@ fast vollständig **aus Daten** erzeugt: `data/world/tannental.tres`. Entscheidu
 ```
 
 Positionen in Metern (x/z). Die Figur startet am Wegkreuz (0/8).
+
+## Offenes Land und Dörfer
+
+Der `WildPlanner` teilt das Land in Felder von 440 m und plant pro Feld höchstens ein Dorf, dazu die Strassen zwischen
+Nachbarfeldern und Seen. Mit den heutigen Werten entstehen **92 Dörfer**, alle mit eigenem Namen und Strassenanschluss:
+
+| Art | Anzahl | Wo | Was steht da |
+|---|---|---|---|
+| Dorf | 30 | im Tal | gepflasterter Platz mit Brunnen, 7–11 Häuser (auch Laden, Bäckerei, Gasthaus, Gemeindehaus) |
+| Weiler | 23 | im Tal | 4–6 Häuser um eine Strassenkreuzung |
+| Alpdorf | 39 | ab 48 m Höhe | Bauernhäuser, Ställe, Käserei, Kühe und Ziegen |
+
+Dazu kommen 24 Seen. Der gleiche `seed` ergibt auf jedem Rechner dasselbe Land. Darum wird davon nichts gespeichert und
+nichts übertragen: Server und Mitspieler rechnen es selbst aus.
+
+**Dörfer entstehen im Lauf des Spiels.** Am ersten Spieltag gibt es rund die Hälfte. Wo später eines hinkommt, steht eine
+Tafel an einem leeren Bauplatz. Bis Spieltag 14 werden alle gegründet. Jedes beginnt mit 3 Häusern, danach kommt pro Spieltag
+eines dazu, bis es fertig ist. Steht jemand auf einem Bauplatz, wartet das Haus. Danach ist das Land voll: Mehr Dörfer
+gibt es mit mehr `zones` (grösseres Land) oder kleinerem `cell_size` (dichter).
+
+**Entdecken:** Wer ein Dorf zum ersten Mal betritt, bekommt 15 XP und das Banner «Entdeckt!». Die Karte (M) hat dafür die
+Ansicht «Ganzes Land»; Dörfer sind dort Punkte, besuchte tragen ihren Namen. Diese Dörfer zählen als `villages` und nicht
+für die Abzeichen der festen Entdeckungsorte.
+
+**Noch nicht drin:** Die Häuser sind Kulisse (nicht betretbar, kein Handel, keine Quests), und Spieler können dort noch
+nicht bauen ([Bauen 2.2](../gameplay/bauen.md)).
+
+| Teil | Datei |
+|---|---|
+| Werte | `data/world/wildland.tres` (`WildlandData`), erzeugt von `tools/world/make_world.py` |
+| Planung (Dörfer, Strassen, Seen, Namen) | `scripts/world/wildland/wild_planner.gd`, Ergebnis `settlement_plan.gd` |
+| Dorf aufstellen und wachsen lassen | `scripts/world/wildland/settlement.gd` |
+| Leute auf Spaziergang, Ortsschild | `village_stroll.gd`, `place_name_sign.gd` (gleicher Ordner) |
+| Leute im Dorf | `data/npcs/dorf_*.tres` (`%s` im Gruss wird zum Dorfnamen) |
+
+| Ich möchte … | Wert in `wildland.tres` |
+|---|---|
+| ein anderes Land | `seed` |
+| ein grösseres Land | `zones` (Zonen rund ums Tannental, heute 8); dazu den Ausschnitt in `data/map/world_map.tres` |
+| mehr Dörfer | `village_chance` (0–1), `cell_size` kleiner |
+| grössere Dörfer | `village_houses`, `hamlet_houses` |
+| schnelleres Wachsen | `founded_share`, `last_founding_day`, `first_houses`, `days_per_house` |
+| höhere Hügel | `hill_amplitude` |
+
+`seed`, `cell_size` und `zones` nicht in einer laufenden Welt ändern: Die Dörfer liegen danach an anderen Orten. Achtung:
+`make_world.py` überschreibt `wildland.tres`; bleibende Werte dort in `wildland_tres()` eintragen.
+
+## Kleinkram am Boden
+
+Zusätzlich zu den Pflanzen der Streu-Schichten liegt rund um die Kamera **Kleinkram**: Gras, Klee, Blümchen, Kiesel, Zweige
+und Laub ([E-059](entscheidungen.md)). Auf einer Wiese sind es rund 22 Stück pro Quadratmeter, vorher waren es 0,16.
+
+- Der Boden ist in Flecken von 16 × 16 m geteilt. Alle Flecken benutzen dieselbe Liste zufälliger Stellen.
+- `CoverMap` rechnet pro Zone zwei kleine Karten: die Höhe und was wo wächst (Wiese, Wald, Steine). Auf Wegen, Plätzen, im
+  Wasser und in Häusern wächst nichts.
+- Der Shader stellt jedes Stück auf die richtige Höhe, bewegt es im Wind und biegt es vor Füssen zur Seite.
+
+| Was | Wo |
+|---|---|
+| Sorten (Menge, Grösse, Farbe, Standort) | `data/world/cover/*.tres` (`CoverLayer`) |
+| Sichtweite | `cover_distance` im Grafikprofil (22 m bis 110 m) |
+| Code | `scripts/world/cover/`, `assets/materials/ground_cover.gdshader` |
 
 ## Aufbau
 
@@ -67,7 +131,7 @@ Höhe an einem Punkt = Grundhöhe + Anstiege (`TerrainRamp`) + Hügel/Mulden (`T
 Rauschen (`FastNoiseLite`, neben Wegen geglättet), danach **ebene Flächen** (`TerrainPad`) weich
 eingeblendet. Ebene Flächen sind exakt flach – darauf stehen Häuser, die Bauzone und der Start.
 
-Der Boden ist ein Raster mit 4 m Abstand, jedes Feld zwei Dreiecke. Jeder Rasterpunkt hat eine **weiche
+Der Boden ist ein Raster mit 2 m Abstand, jedes Feld zwei Dreiecke. Jeder Rasterpunkt hat eine **weiche
 Normale** aus den vier Nachbarhöhen (auch über Zonengrenzen hinweg), deshalb wirkt der Boden rund statt kantig.
 `ZoneBuilder.surface_height()` liefert genau die Höhe dieser Dreiecke; `GameWorld.ground_position()` nutzt
 sie für Spawn, Tests und das Hochholen eingesteckter Figuren.
@@ -184,7 +248,7 @@ Alles in `data/world/tannental.tres` (im Godot-Inspector aufklappbar):
 | Welche Bodenschicht wo | Gruppe «Bodenschichten» | `ground_layers` = Reihenfolge der Texturen; Höhen/Winkel weiter unten |
 | Weiche Übergänge, Wegrand | Gruppe «Bodenschichten» | `ground_blend_height`, `ground_blend_angle`, `path_edge_width`, `path_view_offset` |
 | Aussehen des Bodens | `assets/materials/terrain.tres` (Inspector) | Kachelgrösse und Farbton pro Schicht, Höhen-Mischung, Normalen-Stärke, Flecken |
-| Feinheit des Bodens | `grid_step` (4 m) | kleiner = mehr Dreiecke |
+| Feinheit des Bodens | `grid_step` (2 m) | kleiner = mehr Dreiecke |
 
 Nach einer Änderung das Spiel neu starten; der Test `tests/unit/test_world_terrain.gd` prüft u. a., dass
 alle ebenen Flächen und die Bauzone flach sind.
@@ -208,7 +272,7 @@ Die Welt ist so gebaut, dass detailliertere Grafik **ohne Code-Änderung** einge
 | ~~Boden mit Vertex-Farben~~ | **erledigt (E-038):** texturierter Boden mit 8 Schichten | andere Texturen: siehe «Bodentexturen austauschen» |
 | ~~Wasser als glatte Fläche~~ | **erledigt (E-056):** Shader mit Wellen, Tiefe und Schaum am Ufer | Werte in `assets/materials/water.tres` ([Licht](../grafik/licht.md)) |
 | Häuser aus Bausatz-Teilen | Detailmodelle | Teil gleichen Namens und Pivots ersetzen (Produktionsstandards Abschnitt 3) |
-| Gras als einfache Büschel | Dichtes Gras mit Wind-Shader | neue Szene in der Schicht «Gras», `spacing` kleiner; Dichte folgt dem Grafikprofil |
+| ~~Gras als einfache Büschel~~ | **erledigt (E-059):** dichtes Gras mit Wind | `data/world/cover/`, siehe «Kleinkram am Boden» |
 
 Teure Effekte (weiche Schatten, Umgebungsverdeckung, globale Beleuchtung, volumetrischer Nebel) schaltet das
 Grafikprofil ein; die Welt selbst braucht dafür keine Änderung.
@@ -233,7 +297,7 @@ Welches Paket zu welcher Schicht gehört, steht oben in `tools/world/build_terra
 - Pflanzen haben eine Kollision nur am Stamm (Bäume); Büsche, Gras, Farn und Feldsteine sind begehbar.
 - Wege sind Bänder knapp über dem Boden (zur Kamera versetzt gezeichnet); wo ein Weg in einen Hang
   eingeschnitten ist, wirft die Böschung einen schmalen Schatten auf den Weg.
-- Die Bodenschichten haben 4 m Auflösung (Rasterpunkte); feinere Muster (z. B. ein schmaler Trampelpfad)
+- Die Bodenschichten haben 2 m Auflösung (Rasterpunkte); feinere Muster (z. B. ein schmaler Trampelpfad)
   brauchen ein eigenes Weg-Band.
 - Alte Spielstände aus dem Testgelände: Sammelstellen-Zeiten gehen verloren (anderer Pfad), die Figur wird
   bei Bedarf aus dem Boden geholt; Gebäude in der Bauzone bleiben (gleiche Stelle).

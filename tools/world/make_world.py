@@ -1,6 +1,7 @@
 # Startpunkt der Welt «Tannental» (Python 3, ohne Zusatzpakete). Erzeugt:
 #   - Pflanzen und Steine: scenes/world/nature/*.tscn
 #   - Weltdaten (Gelände, Wege, Bewuchs): data/world/tannental.tres
+#   - Offenes Land rundherum (Dörfer, Strassen, Seen): data/world/wildland.tres
 #   - Gebäude und Dekoration je Zone: scenes/world/tannental/zone_X_Z.tscn
 #   - Materialien für Boden und Wasser: assets/materials/terrain.tres, water.tres
 # Aufruf im Projektordner:  python tools/world/make_world.py .
@@ -12,8 +13,10 @@ import json, math, os, re, struct, sys
 from terrain_shape import GORGE, GORGE_ORIGIN, HILLS, RAMPS, shape_height
 
 ROOT = sys.argv[1]
-WORLD_SIZE = 1024.0
+WORLD_SIZE = 1024.0             # das Tannental
 ZONE_SIZE = 256.0
+WILD_ZONES = 8                  # so viele Zonen offenes Land auf jeder Seite
+WORLD_END = WORLD_SIZE / 2 + WILD_ZONES * ZONE_SIZE
 
 
 def write(rel, text):
@@ -158,13 +161,20 @@ path('Weg Birkensee', [(46, 106), (100, 102), (140, 98), (151, 98)], 2.0)
 path('Weg Badeplatz', [(140, 98), (138, 108), (142, 120), (155, 130), (162, 139)], 2.0)
 path('Weg Spielwiese', [(142, 120), (128, 124)], 1.8)
 path('Weg Saegerei', [(46, 106), (54, 109), (60, 113)], 3.0, 'kies')
-path('Bahndamm', [(-600, 212), (600, 212)], 5.0, 'kies')
+path('Bahndamm', [(-WORLD_END, 212), (WORLD_END, 212)], 5.0, 'kies')
 path('Abstellgleis', [(40, 216), (30, 216.5), (-31, 216.5)], 4.0, 'kies')
-for side, sx in (('West', -1), ('Ost', 1)):     # ausserhalb der Welt nur zwei Striche als Schienen
+for side, sx in (('West', -1), ('Ost', 1)):     # im offenen Land nur zwei Striche als Schienen
     for rail, rz in (('Nord', TRACK_Z - 0.75), ('Sued', TRACK_Z + 0.75)):
-        path('Schiene %s %s' % (rail, side), [(sx * RAIL_ZONE, rz), (sx * 600, rz)], 0.12, 'eisen', lift=0.2, flattens=False)
+        path('Schiene %s %s' % (rail, side), [(sx * RAIL_ZONE, rz), (sx * WORLD_END, rz)], 0.12, 'eisen', lift=0.2, flattens=False)
 path('Tannbach', [(60, -500), (70, -300), (56, -160), (47, -60), (46, 0), (50, 40), (100, 72), (150, 86), (185, 92)],
      3.0, 'wasser', water=True, depth=1.2)
+
+# Strassen vom Tannental hinaus ins offene Land; sie enden genau am Rand (GATES), dort übernimmt der WildPlanner
+GATES = [(-512, 52), (512, -92), (62, 512), (-22, -512)]
+path('Strasse West', [(-256, 34), (-310, 62), (-380, 44), (-450, 60), GATES[0]], 3.0, 'kies')
+path('Strasse Ost', [(322, -117), (380, -98), (450, -104), GATES[1]], 3.0, 'kies')
+path('Strasse Sued', [(76, 104), (84, 150), (80, 212), (74, 290), (52, 380), (66, 450), GATES[2]], 3.0, 'kies')
+path('Strasse Nord', [(-100, -280), (-114, -330), (-104, -390), (-62, -450), GATES[3]], 3.0, 'kies')
 
 path('Weg Bachsteg', [(14.4, -75), (42.8, -75)], 2.0)
 path('Weg Hirschlichtung', [(52.8, -75), (90, -72), (150, -58), (230, -78), (290, -104), (322, -117)], 2.0)
@@ -204,6 +214,11 @@ def house_center(entry):
 for entry in model_houses:
     pads.append(('Haus ' + entry[0], *house_center(entry), math.hypot(entry[5], entry[6]) + 2.0, entry[7], 8))
 
+# Grundflächen ohne Gras (x, z, halbe Breite, halbe Tiefe): alle Häuser oben und diese hier
+bare_areas = [house_center(entry) + ((entry[5], entry[6]) if entry[4] in 'ns' else (entry[6], entry[5])) for entry in model_houses]
+bare_areas += [(0, -26, 4.6, 3.8), (60, 119, 5.0, 3.4), (147, 111, 2.6, 2.2)]                       # Pfadiheim, Sägerei, Bootsverleih
+bare_areas += [(ALP[0] + x, ALP[2] + z, half, half) for x, z, half in ((-13, -3, 4.2), (2.5, -12, 4.4), (14, -2, 3.4), (6.5, 13, 2.0))]
+
 scatter = [
     # name, scenes, area (x, z, w, d), spacing, noise_threshold, scale min/max, collision, clearance,
     # max_slope, follows_vegetation, visibility, avoids_pads, seed [, lake_depth (von, bis), floats]
@@ -218,12 +233,12 @@ scatter = [
     ('Dorfbaeume', ['nature/tree_leaf', 'nature/tree_maple'], (-60, 70, 120, 100), 18.0,
      0.2, 0.6, 0.85, 0.35, 5.0, 25, False, 0, True, 15),
     ('Buesche', ['nature/bush_round', 'nature/bush_hazel', 'nature/bush_round', 'nature/bush_blackberry'],
-     (-512, -512, 1024, 1024), 11.0, 0.0, 0.7, 1.3, 0.0, 2.0, 35, True, 180, True, 21),
-    ('Gras', ['nature/grass_tuft', 'nature/grass_tuft', 'nature/grass_tuft_dry'], (-512, -512, 1024, 1024), 3.0,
+     (-512, -512, 1024, 1024), 9.5, 0.0, 0.7, 1.3, 0.0, 2.0, 35, True, 180, True, 21),
+    ('Gras', ['nature/grass_tuft', 'nature/grass_tuft', 'nature/grass_tuft_dry'], (-512, -512, 1024, 1024), 2.2,
      -0.25, 0.7, 1.4, 0.0, 0.6, 40, True, 70, False, 22),
-    ('Blumen', ['nature/flowers_meadow'], (-12, -200, 524, 712), 5.0,
+    ('Blumen', ['nature/flowers_meadow'], (-12, -200, 524, 712), 3.5,
      0.2, 0.8, 1.3, 0.0, 0.8, 25, True, 90, False, 23),
-    ('Farn', ['nature/fern'], (-512, -512, 500, 1024), 4.5,
+    ('Farn', ['nature/fern'], (-512, -512, 500, 1024), 2.6,
      -0.3, 0.7, 1.4, 0.0, 1.0, 40, True, 70, False, 24),
     ('Feldsteine', ['nature/rock_small'], (-512, -512, 1024, 1024), 26.0,
      -1.0, 0.6, 2.2, 0.0, 2.0, 60, False, 250, True, 25),
@@ -232,7 +247,7 @@ scatter = [
      -0.3, 0.7, 1.1, 0.4, 4.0, 40, False, 0, True, 31),
     ('Baumstruenke', ['nature/tree_stump', 'nature/tree_stump_fungus', 'nature/tree_stump_broken'], (-512, -512, 500, 1024), 24.0,
      -0.35, 0.8, 1.4, 0.4, 2.0, 40, False, 120, True, 32),
-    ('Waldboden', ['nature/moss_patch', 'nature/moss_patch', 'nature/mushroom_cluster'], (-512, -512, 500, 1024), 9.0,
+    ('Waldboden', ['nature/moss_patch', 'nature/moss_patch', 'nature/mushroom_cluster'], (-512, -512, 500, 1024), 5.0,
      -0.35, 0.8, 1.5, 0.0, 1.0, 40, True, 50, True, 33),
     ('Alpenblumen', ['nature/flowers_alpine'], (-420, -512, 800, 180), 5.0,
      0.0, 0.8, 1.4, 0.0, 0.8, 40, True, 70, False, 34),
@@ -252,6 +267,10 @@ scatter = [
 ON_MEADOWS = {'Fuchsenwald': 1, 'Bergwald': 1, 'Buesche': 1, 'Farn': 1, 'Totholz': 1, 'Baumstruenke': 1, 'Waldboden': 1, 'Weideblumen': 2}
 NOT_IN_SNOW = ('Buesche', 'Gras', 'Blumen', 'Farn', 'Waldboden', 'Alpenblumen')
 
+# Diese Schichten wachsen auch im offenen Land: 1 = in den Wäldern, 2 = ausserhalb, 3 = überall
+IN_WILDLAND = {'Fuchsenwald': 1, 'Feldgehoelze': 2, 'Buesche': 3, 'Gras': 3, 'Blumen': 2, 'Farn': 1, 'Feldsteine': 3, 'Totholz': 1,
+               'Baumstruenke': 1, 'Waldboden': 1, 'Findlinge': 3, 'Schilf': 3, 'Seerosen': 3, 'Uferkiesel': 3}
+
 # Abbaubare Schichten → Datei in data/harvest/ (E-047)
 harvest = {'Fuchsenwald': 'baum', 'Bergwald': 'baum', 'Feldgehoelze': 'baum', 'Birkenried': 'baum', 'Dorfbaeume': 'baum',
            'Feldsteine': 'feldstein'}
@@ -267,7 +286,8 @@ def world_tres():
            '[ext_resource type="Script" path="res://scripts/data_types/terrain_gorge.gd" id="9_gorge"]',
            '[ext_resource type="Script" path="res://scripts/data_types/terrain_meadow.gd" id="10_meadow"]',
            '[ext_resource type="Material" path="res://assets/materials/terrain.tres" id="7_terrain"]',
-           '[ext_resource type="Material" path="res://assets/materials/water.tres" id="8_water"]']
+           '[ext_resource type="Material" path="res://assets/materials/water.tres" id="8_water"]',
+           '[ext_resource type="Resource" path="res://data/world/wildland.tres" id="11_wildland"]']
     scene_ids = {}
     for layer in scatter:
         for sc in layer[1]:
@@ -276,7 +296,8 @@ def world_tres():
                 ext.append('[ext_resource type="PackedScene" path="res://scenes/world/%s.tscn" id="%s"]' % (sc, scene_ids[sc]))
     for h in dict.fromkeys(harvest.values()):
         ext.append('[ext_resource type="Resource" path="res://data/harvest/%s.tres" id="h_%s"]' % (h, h))
-    subs = ['[sub_resource type="FastNoiseLite" id="Noise_ground"]\nseed = 7\nfrequency = 0.012\nfractal_octaves = 3\n']
+    subs = ['[sub_resource type="FastNoiseLite" id="Noise_ground"]\nseed = 7\nfrequency = 0.012\nfractal_octaves = 3\n',
+            '[sub_resource type="FastNoiseLite" id="Noise_relief"]\nseed = 19\nfrequency = 0.075\nfractal_octaves = 2\n']
     refs = {'ramps': [], 'hills': [], 'pads': [], 'paths': [], 'scatter_layers': []}
     for i, (name, d, start, end, h) in enumerate(ramps):
         rid = 'Ramp_%d' % i
@@ -335,6 +356,8 @@ def world_tres():
             text += 'grows_in_snow = false\n'
         if name in ON_MEADOWS:
             text += 'on_meadows = %d\n' % ON_MEADOWS[name]
+        if name in IN_WILDLAND:
+            text += 'in_wildland = %d\n' % IN_WILDLAND[name]
         text += 'seed = %d\n' % seed
         if lake:
             text += 'lake_depth = %s\n' % v2(*lake[0]) + ('floats = true\n' if lake[1] else '')
@@ -345,12 +368,14 @@ def world_tres():
 
     def arr(script, ids):
         return 'Array[ExtResource("%s")]([%s])' % (script, ', '.join('SubResource("%s")' % i for i in ids))
-    body = ('[resource]\nscript = ExtResource("1_world")\nsize = %s\nzone_size = %s\ngrid_step = 4.0\nfar_grid_step = 32.0\n'
+    body = ('[resource]\nscript = ExtResource("1_world")\nsize = %s\nzone_size = %s\nwildland = ExtResource("11_wildland")\ngrid_step = 2.0\nfar_grid_step = 32.0\n'
             'far_ring_zones = 3\nzone_scene_pattern = "res://scenes/world/tannental/zone_{x}_{z}.tscn"\n'
-            'noise = SubResource("Noise_ground")\nnoise_amplitude = 3.0\nramps = %s\nhills = %s\npads = %s\npaths = %s\ngorges = %s\nmeadows = %s\n'
+            'bare_areas = Array[Rect2]([%s])\n'
+            'noise = SubResource("Noise_ground")\nnoise_amplitude = 3.0\nrelief_noise = SubResource("Noise_relief")\nrelief_amplitude = 0.25\nramps = %s\nhills = %s\npads = %s\npaths = %s\ngorges = %s\nmeadows = %s\n'
             'terrain_material = ExtResource("7_terrain")\nwater_material = ExtResource("8_water")\n'
             'forest_layer_name = "Fuchsenwald"\nscatter_layers = %s\n'
-            % (f(WORLD_SIZE), f(ZONE_SIZE), arr('2_ramp', refs['ramps']), arr('3_hill', refs['hills']),
+            % (f(WORLD_SIZE), f(ZONE_SIZE), ', '.join('Rect2(%s, %s, %s, %s)' % (f(x - hx), f(z - hz), f(hx * 2), f(hz * 2)) for x, z, hx, hz in bare_areas),
+               arr('2_ramp', refs['ramps']), arr('3_hill', refs['hills']),
                arr('4_pad', refs['pads']), arr('5_path', refs['paths']), arr('9_gorge', ['Gorge_0']),
                arr('10_meadow', ['Meadow_%d' % i for i in range(len(meadows))]), arr('6_scatter', refs['scatter_layers'])))
     text = '[gd_resource type="Resource" script_class="WorldData" format=3]\n\n' + '\n'.join(ext) + '\n\n' + \
@@ -581,6 +606,72 @@ boats = Placer('Boote', 160, WATER_Y, 98, 0)
 for node, model, dx, dy, dz, facing in (('Ruderboot', 'rowboat', 0.0, -0.07, 2.45, -90), ('Kanu', 'canoe', 0.6, -0.03, -2.2, 88),
                                         ('KanuAmUfer', 'canoe', -9.9, SHORE_Y - WATER_Y, 8.0, 24)):
     boats.part(BOATS + model + '.glb', (dx, dy, dz), math.radians(facing), node=node)
+
+
+# ------------------------------------------------------------------------------------------------
+# Offenes Land: Regeln, nach denen das Spiel Hügel, Wälder, Seen, Strassen und Dörfer erfindet (WildPlanner)
+# ------------------------------------------------------------------------------------------------
+
+# Modell, halbe Breite, halbe Tiefe, höchstens einmal pro Dorf, im Tal, auf der Alp
+village_houses = [
+    ('lw_house_a', 3.1, 2.8, False, True, False),
+    ('lw_house_b', 3.1, 2.9, False, True, False),
+    ('lw_house_c', 5.0, 3.1, False, True, False),
+    ('lw_house_aunt', 4.0, 3.5, False, True, False),
+    ('lw_house_imhof', 5.2, 3.3, False, True, False),
+    ('lw_shop', 3.9, 3.5, True, True, False),
+    ('lw_bakery', 4.0, 3.6, True, True, False),
+    ('lw_inn', 5.0, 4.4, True, True, True),
+    ('lw_town_hall', 5.0, 3.8, True, True, False),
+    ('alp_barn', 5.6, 4.6, False, False, True),
+    ('alp_farmhouse', 5.0, 4.4, False, False, True),
+    ('alp_dairy', 4.2, 3.6, True, False, True),
+]
+NAME_STARTS = ['Nuss', 'Eschen', 'Ahorn', 'Hasel', 'Linden', 'Buchen', 'Erlen', 'Moos', 'Stein', 'Brunnen', 'Hirsch', 'Reh', 'Dachs',
+               'Amsel', 'Specht', 'Storchen', 'Wiesen', 'Sommer', 'Winter', 'Kirsch', 'Kreuz', 'Mühle', 'Rosen', 'Luchs', 'Kessel', 'Ober']
+NAME_ENDS = ['wil', 'hof', 'matt', 'berg', 'au', 'tal', 'dorf', 'hausen', 'boden', 'rüti']
+villagers = ['dorf_bauer', 'dorf_baeuerin', 'dorf_wanderer', 'dorf_kind', 'dorf_nachbar']
+
+
+def wildland_tres():
+    ext = ['[ext_resource type="Script" path="res://scripts/data_types/%s.gd" id="%s"]' % pair for pair in
+           (('wildland_data', '1_wild'), ('village_house', '2_house'), ('npc_data', '3_npc'), ('animal_data', '4_animal'))]
+    subs = ['[sub_resource type="FastNoiseLite" id="Noise_hills"]\nseed = 23\nfrequency = 0.0021\nfractal_octaves = 3\nfractal_gain = 0.4\n',
+            '[sub_resource type="FastNoiseLite" id="Noise_forest"]\nseed = 41\nfrequency = 0.0042\nfractal_octaves = 2\n']
+    houses = []
+    for model, half_x, half_z, once, valley, alps in village_houses:
+        ext.append('[ext_resource type="PackedScene" path="%s%s.glb" id="m_%s"]' % (PLACES, model, model))
+        text = '[sub_resource type="Resource" id="House_%s"]\nscript = ExtResource("2_house")\nscene = ExtResource("m_%s")\nhalf_size = %s\n' % (model, model, v2(half_x, half_z))
+        if model in CHIMNEYS:
+            x, z = CHIMNEYS[model][0], -CHIMNEYS[model][1]
+            text += 'chimney = %s\n' % v3(x, model_top(model, x, z), z)
+        if model in SIGNS:
+            sign, height, front = SIGNS[model]
+            ext.append('[ext_resource type="PackedScene" path="%s%s.glb" id="s_%s"]' % (PROPS, sign, model))
+            text += 'sign_scene = ExtResource("s_%s")\nsign_position = %s\n' % (model, v3(0, height, -front - SIGN_GAP))
+        text += ''.join('%s = %s\n' % (key, 'true' if value else 'false') for key, value, usual in
+                        (('only_once', once, False), ('in_valley', valley, True), ('in_alps', alps, False)) if value != usual)
+        subs.append(text)
+        houses.append('SubResource("House_%s")' % model)
+    for person in villagers:
+        ext.append('[ext_resource type="Resource" path="res://data/npcs/%s.tres" id="p_%s"]' % (person, person))
+    for animal in ('cow', 'chicken', 'goat', 'sheep'):
+        ext.append('[ext_resource type="Resource" path="res://data/animals/animal_%s.tres" id="a_%s"]' % (animal, animal))
+
+    def animals(*names):
+        return 'Array[ExtResource("4_animal")]([%s])' % ', '.join('ExtResource("a_%s")' % n for n in names)
+
+    def names(words):
+        return 'PackedStringArray(%s)' % ', '.join('"%s"' % w for w in words)
+    body = ('[resource]\nscript = ExtResource("1_wild")\nzones = %d\nhill_noise = SubResource("Noise_hills")\nforest_noise = SubResource("Noise_forest")\n'
+            'houses = Array[ExtResource("2_house")]([%s])\nname_starts = %s\nname_ends = %s\ngates = PackedVector2Array(%s)\n'
+            'villagers = Array[ExtResource("3_npc")]([%s])\nvillage_animals = %s\nalpine_animals = %s\n'
+            % (WILD_ZONES, ', '.join(houses), names(NAME_STARTS), names(NAME_ENDS), ', '.join('%s, %s' % (f(x), f(z)) for x, z in GATES),
+               ', '.join('ExtResource("p_%s")' % p for p in villagers), animals('chicken', 'cow', 'sheep'), animals('cow', 'goat')))
+    write('data/world/wildland.tres', '[gd_resource type="Resource" script_class="WildlandData" format=3]\n\n' + '\n'.join(ext) + '\n\n' + '\n'.join(subs) + '\n' + body)
+
+
+wildland_tres()
 
 
 def zone_scene(zone, placers):

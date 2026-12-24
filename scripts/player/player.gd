@@ -324,7 +324,9 @@ func _turn_towards(direction: Vector3, delta: float) -> void:
 
 
 func _check_fall_reset() -> void:
-	if global_position.y < config.fall_reset_height:
+	var world: GameWorld = get_tree().get_first_node_in_group(GameWorld.GROUP) as GameWorld
+	var ground: float = world.ground_position(global_position).y if world != null else 0.0  # Täler liegen auch unter 0 m
+	if global_position.y < ground + config.fall_reset_height:
 		global_position = _respawn_position
 		velocity = Vector3.ZERO
 		# Sonst würde die Physik-Interpolation die Figur sichtbar durch die Welt «fliegen» lassen.

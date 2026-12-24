@@ -29,11 +29,18 @@ const UNSTUCK_DEPTH: float = 6.0
 @export var sun: DirectionalLight3D
 @export var world_environment: WorldEnvironment
 
+## Dichter Kleinkram am Boden rund um die Kamera.
+var cover: GroundCover
+
 var _own_environment: bool = false
 
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	cover = GroundCover.new()
+	cover.name = "GroundCover"
+	cover.streamer = streamer
+	add_child(cover)
 	Graphics.register_world(self)  # Sichtweite und Bewuchs stehen fest, bevor die ersten Zonen entstehen
 	streamer.prepare()
 	var keep_clear: Array[Vector3] = []
@@ -75,6 +82,13 @@ func path_lift_at(position: Vector3) -> float:
 	return lift
 
 
+## Entdeckung zu einem Dorf im offenen Land, z. B. «dorf_3_-2» (null = gibt es nicht).
+func village_discovery(id: String) -> DiscoveryData:
+	var planner: WildPlanner = streamer.sampler.planner if streamer.sampler != null else null
+	var plan: SettlementPlan = planner.settlement_by_id(id) if planner != null else null
+	return Settlement.discovery_of(plan, planner.config) if plan != null else null
+
+
 func _physics_process(_delta: float) -> void:
 	for character: Node3D in _characters():
 		_keep_inside(character)
@@ -85,7 +99,7 @@ func _physics_process(_delta: float) -> void:
 ## - steckt sie bis UNSTUCK_DEPTH Meter im Boden (Sprung an einen Ort, alter Spielstand), kommt sie nach oben.
 ##   Noch tiefer gilt sie als aus der Welt gefallen – dann setzt die Figur sich selbst zurück.
 func _keep_inside(character: Node3D) -> void:
-	var limit: float = streamer.world_data.size * 0.5 - WORLD_EDGE_MARGIN
+	var limit: float = streamer.world_data.half_extent() - WORLD_EDGE_MARGIN
 	var position: Vector3 = character.global_position
 	position.x = clampf(position.x, -limit, limit)
 	position.z = clampf(position.z, -limit, limit)

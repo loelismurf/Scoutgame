@@ -3,7 +3,7 @@
 # Jedes Abzeichen hängt an einem Zähler («stat») des Spielers: erreicht der Zähler «amount», ist das
 # Abzeichen verdient. Zähler führt der Server (Progression.add_stat), z. B.:
 #   quests_completed, quest:<id>, rank, skill:<id>, good_deeds, crafted, built, gathered,
-#   batzen_earned, location:<id>, knots_tied, story_chapter, jobs_done, discoveries, discovery:<id>
+#   batzen_earned, location:<id>, knots_tied, story_chapter, jobs_done, discoveries, villages, discovery:<id>
 # Neue Abzeichen brauchen keinen Code, solange es den Zähler schon gibt.
 class_name BadgeData
 extends Resource

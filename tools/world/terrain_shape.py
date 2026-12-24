@@ -17,14 +17,7 @@ HILLS = [  # name, x, z, radius, height, water_level (None = kein See)
     ('Fuchsenhubel', -150, -230, 80, 22, None),
     ('Grauhorn', -260, -430, 190, 60, None),
     ('Falkenstock', 200, -470, 220, 75, None),
-    # Vorberge am Horizont (ausserhalb der begehbaren Welt); die hohen Gipfel dahinter sind ein Bild (E-051)
-    ('HorizontWest', -900, -200, 400, 45, None),
-    ('HorizontOst', 900, -300, 420, 50, None),
-    ('HorizontSuedwest', -850, 500, 350, 40, None),
-    ('HorizontSuedost', 850, 450, 350, 35, None),
-    ('HorizontSued', 0, 950, 400, 35, None),
-    ('HorizontNordwest', -300, -900, 450, 30, None),
-    ('HorizontNordost', 350, -950, 450, 35, None),
+    # Die Hügel ausserhalb des Tannentals erfindet das Spiel selbst (WildPlanner, data/world/wildland.tres).
 ]
 RAMPS = [  # name, direction, start, end, height
     ('Anstieg Nord', (0, -1), 150, 500, 70),

@@ -86,7 +86,7 @@ func test_player_stuck_in_ground_comes_up() -> void:
 
 
 func test_world_edge_stops_the_player() -> void:
-	var edge: Vector3 = _world.ground_position(Vector3(600, 0, 0), 0.5)
+	var edge: Vector3 = _world.ground_position(Vector3(2600, 0, 0), 0.5)
 	_player.restore_transform(edge, 0.0)
 	await wait_physics_frames(3)
-	assert_lt(_player.global_position.x, 512.0, "unsichtbare Grenze am Rand")
+	assert_lt(_player.global_position.x, _streamer.world_data.half_extent(), "unsichtbare Grenze am Rand")

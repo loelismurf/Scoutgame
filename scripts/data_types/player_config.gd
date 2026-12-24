@@ -41,7 +41,7 @@ extends Resource
 @export_range(0.0, 20.0, 0.5, "suffix:m") var outline_max_size: float = 0.0
 
 @export_group("Sicherheit")
-## Fällt die Figur unter diese Höhe (z. B. über den Weltrand), wird sie zum Startpunkt zurückgesetzt.
+## So tief unter dem Gelände (Meter, negativ) gilt die Figur als aus der Welt gefallen und kommt zum Startpunkt zurück.
 @export_range(-500.0, 0.0, 1.0, "suffix:m") var fall_reset_height: float = 0.0
 
 @export_group("Bauen")

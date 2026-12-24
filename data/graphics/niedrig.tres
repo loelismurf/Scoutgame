@@ -12,6 +12,7 @@ description = "Für schwache PCs und Laptops: einfache Schatten, mittlere Sichtw
 view_distance = 300
 vegetation_density = 0.5
 detail_distance_factor = 0.7
+cover_distance = 38.0
 fog_density = 0.004
 effects_amount = 0.6
 mesh_lod_threshold = 2.0

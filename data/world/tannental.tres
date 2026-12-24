@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://scripts/data_types/terrain_meadow.gd" id="10_meadow"]
 [ext_resource type="Material" path="res://assets/materials/terrain.tres" id="7_terrain"]
 [ext_resource type="Material" path="res://assets/materials/water.tres" id="8_water"]
+[ext_resource type="Resource" path="res://data/world/wildland.tres" id="11_wildland"]
 [ext_resource type="PackedScene" path="res://scenes/world/common/tree_pine.tscn" id="s_tree_pine"]
 [ext_resource type="PackedScene" path="res://scenes/world/nature/tree_pine_tall.tscn" id="s_tree_pine_tall"]
 [ext_resource type="PackedScene" path="res://scenes/world/nature/tree_leaf.tscn" id="s_tree_leaf"]
@@ -42,6 +43,11 @@
 seed = 7
 frequency = 0.012
 fractal_octaves = 3
+
+[sub_resource type="FastNoiseLite" id="Noise_relief"]
+seed = 19
+frequency = 0.075
+fractal_octaves = 2
 
 [sub_resource type="Resource" id="Ramp_0"]
 script = ExtResource("2_ramp")
@@ -123,55 +129,6 @@ name = "Falkenstock"
 center = Vector2(200, -470)
 radius = 220
 height = 75
-
-[sub_resource type="Resource" id="Hill_9"]
-script = ExtResource("3_hill")
-name = "HorizontWest"
-center = Vector2(-900, -200)
-radius = 400
-height = 45
-
-[sub_resource type="Resource" id="Hill_10"]
-script = ExtResource("3_hill")
-name = "HorizontOst"
-center = Vector2(900, -300)
-radius = 420
-height = 50
-
-[sub_resource type="Resource" id="Hill_11"]
-script = ExtResource("3_hill")
-name = "HorizontSuedwest"
-center = Vector2(-850, 500)
-radius = 350
-height = 40
-
-[sub_resource type="Resource" id="Hill_12"]
-script = ExtResource("3_hill")
-name = "HorizontSuedost"
-center = Vector2(850, 450)
-radius = 350
-height = 35
-
-[sub_resource type="Resource" id="Hill_13"]
-script = ExtResource("3_hill")
-name = "HorizontSued"
-center = Vector2(0, 950)
-radius = 400
-height = 35
-
-[sub_resource type="Resource" id="Hill_14"]
-script = ExtResource("3_hill")
-name = "HorizontNordwest"
-center = Vector2(-300, -900)
-radius = 450
-height = 30
-
-[sub_resource type="Resource" id="Hill_15"]
-script = ExtResource("3_hill")
-name = "HorizontNordost"
-center = Vector2(350, -950)
-radius = 450
-height = 35
 
 [sub_resource type="Resource" id="Pad_0"]
 script = ExtResource("4_pad")
@@ -511,7 +468,7 @@ swatch = &"kies"
 [sub_resource type="Resource" id="Path_13"]
 script = ExtResource("5_path")
 name = "Bahndamm"
-points = PackedVector2Array(-600, 212, 600, 212)
+points = PackedVector2Array(-2560, 212, 2560, 212)
 width = 5
 swatch = &"kies"
 
@@ -525,7 +482,7 @@ swatch = &"kies"
 [sub_resource type="Resource" id="Path_15"]
 script = ExtResource("5_path")
 name = "Schiene Nord West"
-points = PackedVector2Array(-512, 211.25, -600, 211.25)
+points = PackedVector2Array(-512, 211.25, -2560, 211.25)
 width = 0.12
 swatch = &"eisen"
 lift = 0.2
@@ -534,7 +491,7 @@ flattens_ground = false
 [sub_resource type="Resource" id="Path_16"]
 script = ExtResource("5_path")
 name = "Schiene Sued West"
-points = PackedVector2Array(-512, 212.75, -600, 212.75)
+points = PackedVector2Array(-512, 212.75, -2560, 212.75)
 width = 0.12
 swatch = &"eisen"
 lift = 0.2
@@ -543,7 +500,7 @@ flattens_ground = false
 [sub_resource type="Resource" id="Path_17"]
 script = ExtResource("5_path")
 name = "Schiene Nord Ost"
-points = PackedVector2Array(512, 211.25, 600, 211.25)
+points = PackedVector2Array(512, 211.25, 2560, 211.25)
 width = 0.12
 swatch = &"eisen"
 lift = 0.2
@@ -552,7 +509,7 @@ flattens_ground = false
 [sub_resource type="Resource" id="Path_18"]
 script = ExtResource("5_path")
 name = "Schiene Sued Ost"
-points = PackedVector2Array(512, 212.75, 600, 212.75)
+points = PackedVector2Array(512, 212.75, 2560, 212.75)
 width = 0.12
 swatch = &"eisen"
 lift = 0.2
@@ -569,61 +526,89 @@ depth = 1.2
 
 [sub_resource type="Resource" id="Path_20"]
 script = ExtResource("5_path")
+name = "Strasse West"
+points = PackedVector2Array(-256, 34, -310, 62, -380, 44, -450, 60, -512, 52)
+width = 3
+swatch = &"kies"
+
+[sub_resource type="Resource" id="Path_21"]
+script = ExtResource("5_path")
+name = "Strasse Ost"
+points = PackedVector2Array(322, -117, 380, -98, 450, -104, 512, -92)
+width = 3
+swatch = &"kies"
+
+[sub_resource type="Resource" id="Path_22"]
+script = ExtResource("5_path")
+name = "Strasse Sued"
+points = PackedVector2Array(76, 104, 84, 150, 80, 212, 74, 290, 52, 380, 66, 450, 62, 512)
+width = 3
+swatch = &"kies"
+
+[sub_resource type="Resource" id="Path_23"]
+script = ExtResource("5_path")
+name = "Strasse Nord"
+points = PackedVector2Array(-100, -280, -114, -330, -104, -390, -62, -450, -22, -512)
+width = 3
+swatch = &"kies"
+
+[sub_resource type="Resource" id="Path_24"]
+script = ExtResource("5_path")
 name = "Weg Bachsteg"
 points = PackedVector2Array(14.4, -75, 42.8, -75)
 width = 2
 swatch = &"weg"
 
-[sub_resource type="Resource" id="Path_21"]
+[sub_resource type="Resource" id="Path_25"]
 script = ExtResource("5_path")
 name = "Weg Hirschlichtung"
 points = PackedVector2Array(52.8, -75, 90, -72, 150, -58, 230, -78, 290, -104, 322, -117)
 width = 2
 swatch = &"weg"
 
-[sub_resource type="Resource" id="Path_22"]
+[sub_resource type="Resource" id="Path_26"]
 script = ExtResource("5_path")
 name = "Weg Alp"
 points = PackedVector2Array(-70, -250, -60, -275, -64, -300, -62, -309)
 width = 2
 swatch = &"weg"
 
-[sub_resource type="Resource" id="Path_23"]
+[sub_resource type="Resource" id="Path_27"]
 script = ExtResource("5_path")
 name = "Weg Schlucht"
 points = PackedVector2Array(-60, -275, -20, -292, 20, -312, 53, -321)
 width = 1.8
 swatch = &"weg"
 
-[sub_resource type="Resource" id="Path_24"]
+[sub_resource type="Resource" id="Path_28"]
 script = ExtResource("5_path")
 name = "Alter Weg"
 points = PackedVector2Array(86, -322, 110, -316, 140, -304)
 width = 1.4
 swatch = &"weg"
 
-[sub_resource type="Resource" id="Path_25"]
+[sub_resource type="Resource" id="Path_29"]
 script = ExtResource("5_path")
 name = "Weg Abteilungswiese"
 points = PackedVector2Array(0, 44, -14, 45, -28, 46)
 width = 2.5
 swatch = &"weg"
 
-[sub_resource type="Resource" id="Path_26"]
+[sub_resource type="Resource" id="Path_30"]
 script = ExtResource("5_path")
 name = "Weg Bauparzellen"
 points = PackedVector2Array(-66, 46, -74, 46)
 width = 2.5
 swatch = &"weg"
 
-[sub_resource type="Resource" id="Path_27"]
+[sub_resource type="Resource" id="Path_31"]
 script = ExtResource("5_path")
 name = "Zugang Altersheim"
 points = PackedVector2Array(0, 158, -9, 158)
 width = 2.5
 swatch = &"kies"
 
-[sub_resource type="Resource" id="Path_28"]
+[sub_resource type="Resource" id="Path_32"]
 script = ExtResource("5_path")
 name = "Zugang Hotel"
 points = PackedVector2Array(0, 172, 11.5, 172)
@@ -664,6 +649,7 @@ collision_radius = 0.35
 clearance = 3
 max_slope = 40
 on_meadows = 1
+in_wildland = 1
 seed = 11
 harvest = ExtResource("h_baum")
 
@@ -695,6 +681,7 @@ max_scale = 1.2
 collision_radius = 0.35
 clearance = 5
 max_slope = 30
+in_wildland = 2
 seed = 13
 harvest = ExtResource("h_baum")
 
@@ -733,7 +720,7 @@ script = ExtResource("6_scatter")
 name = "Buesche"
 scenes = Array[PackedScene]([ExtResource("s_bush_round"), ExtResource("s_bush_hazel"), ExtResource("s_bush_round"), ExtResource("s_bush_blackberry")])
 area = Rect2(-512, -512, 1024, 1024)
-spacing = 11
+spacing = 9.5
 noise_threshold = 0
 min_scale = 0.7
 max_scale = 1.3
@@ -744,6 +731,7 @@ follows_vegetation_setting = true
 visibility_distance = 180
 grows_in_snow = false
 on_meadows = 1
+in_wildland = 3
 seed = 21
 
 [sub_resource type="Resource" id="Scatter_6"]
@@ -751,7 +739,7 @@ script = ExtResource("6_scatter")
 name = "Gras"
 scenes = Array[PackedScene]([ExtResource("s_grass_tuft"), ExtResource("s_grass_tuft"), ExtResource("s_grass_tuft_dry")])
 area = Rect2(-512, -512, 1024, 1024)
-spacing = 3
+spacing = 2.2
 noise_threshold = -0.25
 min_scale = 0.7
 max_scale = 1.4
@@ -762,6 +750,7 @@ avoids_pads = false
 follows_vegetation_setting = true
 visibility_distance = 70
 grows_in_snow = false
+in_wildland = 3
 seed = 22
 
 [sub_resource type="Resource" id="Scatter_7"]
@@ -769,7 +758,7 @@ script = ExtResource("6_scatter")
 name = "Blumen"
 scenes = Array[PackedScene]([ExtResource("s_flowers_meadow")])
 area = Rect2(-12, -200, 524, 712)
-spacing = 5
+spacing = 3.5
 noise_threshold = 0.2
 min_scale = 0.8
 max_scale = 1.3
@@ -780,6 +769,7 @@ avoids_pads = false
 follows_vegetation_setting = true
 visibility_distance = 90
 grows_in_snow = false
+in_wildland = 2
 seed = 23
 
 [sub_resource type="Resource" id="Scatter_8"]
@@ -787,7 +777,7 @@ script = ExtResource("6_scatter")
 name = "Farn"
 scenes = Array[PackedScene]([ExtResource("s_fern")])
 area = Rect2(-512, -512, 500, 1024)
-spacing = 4.5
+spacing = 2.6
 noise_threshold = -0.3
 min_scale = 0.7
 max_scale = 1.4
@@ -799,6 +789,7 @@ follows_vegetation_setting = true
 visibility_distance = 70
 grows_in_snow = false
 on_meadows = 1
+in_wildland = 1
 seed = 24
 
 [sub_resource type="Resource" id="Scatter_9"]
@@ -814,6 +805,7 @@ collision_radius = 0
 clearance = 2
 max_slope = 60
 visibility_distance = 250
+in_wildland = 3
 seed = 25
 harvest = ExtResource("h_feldstein")
 
@@ -830,6 +822,7 @@ collision_radius = 0.4
 clearance = 4
 max_slope = 40
 on_meadows = 1
+in_wildland = 1
 seed = 31
 
 [sub_resource type="Resource" id="Scatter_11"]
@@ -846,6 +839,7 @@ clearance = 2
 max_slope = 40
 visibility_distance = 120
 on_meadows = 1
+in_wildland = 1
 seed = 32
 
 [sub_resource type="Resource" id="Scatter_12"]
@@ -853,7 +847,7 @@ script = ExtResource("6_scatter")
 name = "Waldboden"
 scenes = Array[PackedScene]([ExtResource("s_moss_patch"), ExtResource("s_moss_patch"), ExtResource("s_mushroom_cluster")])
 area = Rect2(-512, -512, 500, 1024)
-spacing = 9
+spacing = 5
 noise_threshold = -0.35
 min_scale = 0.8
 max_scale = 1.5
@@ -864,6 +858,7 @@ follows_vegetation_setting = true
 visibility_distance = 50
 grows_in_snow = false
 on_meadows = 1
+in_wildland = 1
 seed = 33
 
 [sub_resource type="Resource" id="Scatter_13"]
@@ -914,6 +909,7 @@ max_scale = 1.3
 collision_radius = 1.1
 clearance = 4
 max_slope = 45
+in_wildland = 3
 seed = 35
 
 [sub_resource type="Resource" id="Scatter_16"]
@@ -930,6 +926,7 @@ clearance = 2
 max_slope = 40
 follows_vegetation_setting = true
 visibility_distance = 130
+in_wildland = 3
 seed = 36
 lake_depth = Vector2(-0.1, 0.8)
 
@@ -947,6 +944,7 @@ clearance = 3
 max_slope = 40
 follows_vegetation_setting = true
 visibility_distance = 110
+in_wildland = 3
 seed = 37
 lake_depth = Vector2(0.6, 2.2)
 floats = true
@@ -965,6 +963,7 @@ clearance = 1
 max_slope = 40
 follows_vegetation_setting = true
 visibility_distance = 80
+in_wildland = 3
 seed = 38
 lake_depth = Vector2(-0.4, 0.3)
 
@@ -972,16 +971,20 @@ lake_depth = Vector2(-0.4, 0.3)
 script = ExtResource("1_world")
 size = 1024
 zone_size = 256
-grid_step = 4.0
+wildland = ExtResource("11_wildland")
+grid_step = 2.0
 far_grid_step = 32.0
 far_ring_zones = 3
 zone_scene_pattern = "res://scenes/world/tannental/zone_{x}_{z}.tscn"
+bare_areas = Array[Rect2]([Rect2(-27, 96.1, 7, 7.8), Rect2(-27.2, 124, 7.2, 8), Rect2(20, 93, 7.6, 10), Rect2(22, 119, 8.8, 10), Rect2(-28.6, 76.8, 6.6, 10.4), Rect2(18, 74, 7, 8), Rect2(-51.1, 104.4, 6.2, 5.6), Rect2(42.9, 94.2, 6.2, 5.8), Rect2(32, 153, 6.2, 10), Rect2(12, 166.8, 8.4, 10.4), Rect2(-21, 150.6, 8, 14.8), Rect2(-4.7, 196.2, 5.4, 4.8), Rect2(-4.6, -29.8, 9.2, 7.6), Rect2(55, 115.6, 10, 6.8), Rect2(144.4, 108.8, 5.2, 4.4), Rect2(-79.2, -337.2, 8.4, 8.4), Rect2(-63.9, -346.4, 8.8, 8.8), Rect2(-51.4, -335.4, 6.8, 6.8), Rect2(-57.5, -319, 4, 4)])
 noise = SubResource("Noise_ground")
 noise_amplitude = 3.0
+relief_noise = SubResource("Noise_relief")
+relief_amplitude = 0.25
 ramps = Array[ExtResource("2_ramp")]([SubResource("Ramp_0"), SubResource("Ramp_1")])
-hills = Array[ExtResource("3_hill")]([SubResource("Hill_0"), SubResource("Hill_1"), SubResource("Hill_2"), SubResource("Hill_3"), SubResource("Hill_4"), SubResource("Hill_5"), SubResource("Hill_6"), SubResource("Hill_7"), SubResource("Hill_8"), SubResource("Hill_9"), SubResource("Hill_10"), SubResource("Hill_11"), SubResource("Hill_12"), SubResource("Hill_13"), SubResource("Hill_14"), SubResource("Hill_15")])
+hills = Array[ExtResource("3_hill")]([SubResource("Hill_0"), SubResource("Hill_1"), SubResource("Hill_2"), SubResource("Hill_3"), SubResource("Hill_4"), SubResource("Hill_5"), SubResource("Hill_6"), SubResource("Hill_7"), SubResource("Hill_8")])
 pads = Array[ExtResource("4_pad")]([SubResource("Pad_0"), SubResource("Pad_1"), SubResource("Pad_2"), SubResource("Pad_3"), SubResource("Pad_4"), SubResource("Pad_5"), SubResource("Pad_6"), SubResource("Pad_7"), SubResource("Pad_8"), SubResource("Pad_9"), SubResource("Pad_10"), SubResource("Pad_11"), SubResource("Pad_12"), SubResource("Pad_13"), SubResource("Pad_14"), SubResource("Pad_15"), SubResource("Pad_16"), SubResource("Pad_17"), SubResource("Pad_18"), SubResource("Pad_19"), SubResource("Pad_20"), SubResource("Pad_21"), SubResource("Pad_22"), SubResource("Pad_23"), SubResource("Pad_24"), SubResource("Pad_25"), SubResource("Pad_26"), SubResource("Pad_27"), SubResource("Pad_28"), SubResource("Pad_29")])
-paths = Array[ExtResource("5_path")]([SubResource("Path_0"), SubResource("Path_1"), SubResource("Path_2"), SubResource("Path_3"), SubResource("Path_4"), SubResource("Path_5"), SubResource("Path_6"), SubResource("Path_7"), SubResource("Path_8"), SubResource("Path_9"), SubResource("Path_10"), SubResource("Path_11"), SubResource("Path_12"), SubResource("Path_13"), SubResource("Path_14"), SubResource("Path_15"), SubResource("Path_16"), SubResource("Path_17"), SubResource("Path_18"), SubResource("Path_19"), SubResource("Path_20"), SubResource("Path_21"), SubResource("Path_22"), SubResource("Path_23"), SubResource("Path_24"), SubResource("Path_25"), SubResource("Path_26"), SubResource("Path_27"), SubResource("Path_28")])
+paths = Array[ExtResource("5_path")]([SubResource("Path_0"), SubResource("Path_1"), SubResource("Path_2"), SubResource("Path_3"), SubResource("Path_4"), SubResource("Path_5"), SubResource("Path_6"), SubResource("Path_7"), SubResource("Path_8"), SubResource("Path_9"), SubResource("Path_10"), SubResource("Path_11"), SubResource("Path_12"), SubResource("Path_13"), SubResource("Path_14"), SubResource("Path_15"), SubResource("Path_16"), SubResource("Path_17"), SubResource("Path_18"), SubResource("Path_19"), SubResource("Path_20"), SubResource("Path_21"), SubResource("Path_22"), SubResource("Path_23"), SubResource("Path_24"), SubResource("Path_25"), SubResource("Path_26"), SubResource("Path_27"), SubResource("Path_28"), SubResource("Path_29"), SubResource("Path_30"), SubResource("Path_31"), SubResource("Path_32")])
 gorges = Array[ExtResource("9_gorge")]([SubResource("Gorge_0")])
 meadows = Array[ExtResource("10_meadow")]([SubResource("Meadow_0"), SubResource("Meadow_1")])
 terrain_material = ExtResource("7_terrain")

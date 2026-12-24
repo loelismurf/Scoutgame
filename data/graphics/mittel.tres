@@ -12,6 +12,7 @@ description = "Ausgewogen: Forward+ mit Umgebungsverdeckung und Leuchten."
 view_distance = 450
 vegetation_density = 0.75
 detail_distance_factor = 0.9
+cover_distance = 55.0
 fog_density = 0.0028
 effects_amount = 0.8
 mesh_lod_threshold = 1.5

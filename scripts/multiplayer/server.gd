@@ -639,7 +639,7 @@ func request_discover(player_id: int, spot: DiscoverySpot) -> RequestResult:
 	_notify(player_id, tr("Entdeckt: %s") % discovery.display_name)
 	place_discovered.emit(player_id, discovery)
 	grant_xp(player_id, discovery.reward_xp, discovery.reward_skills)
-	count_stat(player_id, "discoveries")  # prüft auch die Abzeichen
+	count_stat(player_id, discovery.counter)  # prüft auch die Abzeichen
 	return RequestResult.success()
 
 

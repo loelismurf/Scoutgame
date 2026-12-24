@@ -1,7 +1,8 @@
 # Karte (Taste M): Wanderkarte des Tannentals mit Raster (A1 …), Massstab, Nordpfeil, Höhenlinien,
 # Ortsnamen, eigener Position, den Figuren (wo sie gerade sind), den Zielen laufender Aufgaben und den Orten
 # der endlosen Geschichte. Die gemalten Markierungen liegen in assets/icons/map/. Einstellungen: data/map/tannental_map.tres.
-# Das Bild wird beim ersten Öffnen im Hintergrund gezeichnet (MapImage.build).
+# Oben wählt man zwischen dem Tannental und dem ganzen Land mit seinen Dörfern (data/map/world_map.tres).
+# Jedes Bild wird beim ersten Öffnen im Hintergrund gezeichnet (MapImage.build).
 class_name MapPanel
 extends MenuPanel
 
@@ -16,13 +17,23 @@ var _texture_rect: TextureRect
 var _overlay: Control
 var _status: Label
 var _task_id: int = -1
+var _drawing: MapData = null  # Karte, deren Bild gerade entsteht
 var _image: Image
+var _pictures: Dictionary[MapData, Texture2D] = {}
+var _shows_all: bool = false
+var _valley_button: Button
+var _land_button: Button
 
 
 func _ready() -> void:
 	panel_width = MAP_SIZE + 48.0
 	super._ready()
 	set_title("Karte – Tannental")
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	add_content(row)
+	_valley_button = _view_button(row, "Tannental", false)
+	_land_button = _view_button(row, "Ganzes Land", true)
 	var frame := Control.new()
 	frame.custom_minimum_size = Vector2(MAP_SIZE, MAP_SIZE)
 	add_content(frame)
@@ -41,9 +52,38 @@ func _ready() -> void:
 	add_content(_status)
 
 
+func _view_button(row: Container, text: String, all: bool) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.toggle_mode = true
+	button.button_pressed = all == _shows_all
+	button.pressed.connect(show_land.bind(all))
+	row.add_child(button)
+	return button
+
+
+## Zeigt das ganze Land (true) oder das Tannental (false).
+func show_land(all: bool) -> void:
+	_shows_all = all
+	_valley_button.set_pressed_no_signal(not all)
+	_land_button.set_pressed_no_signal(all)
+	set_title("Karte – Ganzes Land" if all else "Karte – Tannental")
+	refresh()
+
+
+# Die Karte, die gerade zu sehen ist.
+func _map() -> MapData:
+	return GameData.world_map if _shows_all else GameData.map
+
+
 func refresh() -> void:
-	if _image == null and _task_id < 0:
-		_start_drawing()
+	_texture_rect.texture = _pictures.get(_map())
+	if _texture_rect.texture == null:
+		_status.text = "Die Karte wird gezeichnet …"
+		if _task_id < 0:
+			_start_drawing()
+	else:
+		_status.text = tr("Raster %d m · Höhenlinien alle %d m · M schliesst die Karte") % [_map().grid_spacing, _map().contour_interval]
 	_overlay.queue_redraw()
 
 
@@ -56,9 +96,8 @@ func _process(_delta: float) -> void:
 	if _task_id >= 0 and WorkerThreadPool.is_task_completed(_task_id):
 		WorkerThreadPool.wait_for_task_completion(_task_id)
 		_task_id = -1
-		_texture_rect.texture = ImageTexture.create_from_image(_image)
-		_status.text = tr("Raster %d m · Höhenlinien alle %d m · M schliesst die Karte") % [
-			GameData.map.grid_spacing, GameData.map.contour_interval]
+		_pictures[_drawing] = ImageTexture.create_from_image(_image)
+		refresh()  # zeigt das Bild – oder beginnt mit dem anderen, falls man inzwischen gewechselt hat
 	if visible:
 		_overlay.queue_redraw()
 
@@ -69,12 +108,13 @@ func _start_drawing() -> void:
 	if streamer == null or streamer.sampler == null:
 		_status.text = "Hier gibt es keine Karte."
 		return
-	var sampler: TerrainSampler = streamer.sampler
-	_task_id = WorkerThreadPool.add_task(func() -> void: _image = MapImage.build(sampler, GameData.map))
+	var sampler: TerrainSampler = streamer.sampler.for_thread()
+	_drawing = _map()
+	_task_id = WorkerThreadPool.add_task(func() -> void: _image = MapImage.build(sampler, _drawing))
 
 
 func _draw_overlay() -> void:
-	var map: MapData = GameData.map
+	var map: MapData = _map()
 	var font: Font = get_theme_default_font()
 	var area: Vector2 = map.area_max - map.area_min
 	var scale: float = MAP_SIZE / area.x
@@ -103,6 +143,8 @@ func _draw_overlay() -> void:
 			Color(0.15, 0.12, 0.1))
 		if map.label_icons.has(place):
 			_draw_mark(map.label_icons[place], point - Vector2(0, 14 + PLACE_ICON_SIZE * 0.5), PLACE_ICON_SIZE)
+	if map.show_villages:
+		_draw_villages(map, font)
 	if map.show_npcs:
 		_draw_npcs(map, font)
 	if map.show_story_sites:
@@ -111,6 +153,34 @@ func _draw_overlay() -> void:
 		_draw_quest_targets(map, font)
 	_draw_player(map)
 	_draw_scale_and_north(map, scale, font)
+
+
+# Besuchte Dörfer mit Namen, die anderen als blasser Punkt.
+func _draw_villages(map: MapData, font: Font) -> void:
+	for mark: Dictionary in village_marks():
+		var point: Vector2 = MapImage.to_map(map, mark["position"]) * MAP_SIZE
+		var known: bool = mark["known"]
+		_overlay.draw_circle(point, 4.5 if known else 3.0, Color(0.75, 0.2, 0.12) if known else Color(0.35, 0.28, 0.22, 0.8))
+		_overlay.draw_circle(point, 4.5 if known else 3.0, Color.WHITE, false, 1.0)
+		if known:
+			var width: float = font.get_string_size(mark["label"], HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+			var place := Vector2(clampf(point.x - width * 0.5, 2.0, MAP_SIZE - width - 2.0), point.y - 7.0)
+			_overlay.draw_string_outline(font, place, mark["label"], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 4, Color(1, 1, 1, 0.8))
+			_overlay.draw_string(font, place, mark["label"], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, INK_COLOR)
+
+
+## Alle Dörfer im offenen Land: je {position (Vector3), label (Name), known (true = schon besucht)}.
+func village_marks() -> Array[Dictionary]:
+	var marks: Array[Dictionary] = []
+	var world: GameWorld = get_tree().get_first_node_in_group(GameWorld.GROUP) as GameWorld
+	var state: PlayerState = Client.get_state()
+	if world == null or world.streamer.sampler == null or world.streamer.sampler.planner == null:
+		return marks
+	var half: float = world.streamer.world_data.half_extent()
+	for plan: SettlementPlan in world.streamer.sampler.planner.settlements_in(Rect2(-half, -half, half * 2.0, half * 2.0)):
+		marks.append({"position": Vector3(plan.center.x, 0, plan.center.y), "label": plan.name,
+			"known": state != null and state.progression.get_stat("discovery:" + plan.id()) > 0})
+	return marks
 
 
 # Zeichnet eine Markierung mit der Mitte an diesem Punkt.
@@ -152,7 +222,7 @@ func _draw_npcs(map: MapData, font: Font) -> void:
 ## Figuren, die auf der Karte erscheinen: sichtbar und innerhalb des Kartenausschnitts.
 func npc_positions() -> Array[Npc]:
 	var result: Array[Npc] = []
-	var map: MapData = GameData.map
+	var map: MapData = _map()
 	for npc: Npc in get_tree().get_nodes_in_group(Npc.GROUP):
 		var position := Vector2(npc.global_position.x, npc.global_position.z)
 		if npc.is_visible_in_tree() and position.x >= map.area_min.x and position.y >= map.area_min.y \
@@ -238,6 +308,8 @@ func _draw_player(map: MapData) -> void:
 	if StoryInstances.is_instance_position(position):
 		return
 	var point: Vector2 = MapImage.to_map(map, position) * MAP_SIZE
+	if not Rect2(0, 0, MAP_SIZE, MAP_SIZE).has_point(point):
+		return  # ausserhalb dieser Karte, siehe «Ganzes Land»
 	var heading: float = 0.0
 	if camera != null:
 		heading = deg_to_rad(MapImage.heading_of(-camera.global_basis.z))
@@ -252,10 +324,10 @@ func _draw_player(map: MapData) -> void:
 
 func _draw_scale_and_north(map: MapData, scale: float, font: Font) -> void:
 	var origin := Vector2(MAP_SIZE - 150, MAP_SIZE - 24)
-	var length: float = 100.0 * scale
+	var length: float = map.scale_bar * scale
 	_overlay.draw_rect(Rect2(origin, Vector2(length, 6)), Color(0.15, 0.12, 0.1))
 	_overlay.draw_rect(Rect2(origin, Vector2(length * 0.5, 6)), Color.WHITE)
-	_overlay.draw_string(font, origin + Vector2(0, -6), "0      50     100 m", HORIZONTAL_ALIGNMENT_LEFT, -1,
+	_overlay.draw_string(font, origin + Vector2(0, -6), "0 – %d m" % map.scale_bar, HORIZONTAL_ALIGNMENT_LEFT, -1,
 		13, Color(0.15, 0.12, 0.1))
 	var north := Vector2(MAP_SIZE - 30, 44)
 	_overlay.draw_colored_polygon(PackedVector2Array([north + Vector2(0, -22), north + Vector2(-9, 6),

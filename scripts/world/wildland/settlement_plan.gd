@@ -1,0 +1,41 @@
+# Der Plan eines Dorfes im offenen Land: Name, Lage, Häuser und wann sie entstehen. Reine Daten, gerechnet vom
+# WildPlanner; die sichtbaren Häuser stellt Settlement auf.
+class_name SettlementPlan
+extends RefCounted
+
+enum Kind { HAMLET, VILLAGE, ALP }
+
+## Ein Bauplatz: welches Haus (Nummer in WildlandData.houses), Mitte und Drehung.
+class Lot:
+	var house: int = 0
+	var place: Vector2 = Vector2.ZERO
+	var yaw: float = 0.0
+
+## Feld im Raster des offenen Landes.
+var cell: Vector2i
+var name: String = ""
+var kind: Kind = Kind.HAMLET
+var center: Vector2 = Vector2.ZERO
+var height: float = 0.0
+## So weit ist der Boden eben.
+var radius: float = 40.0
+## Spieltag der Gründung (0 = von Anfang an da).
+var founded_day: int = 0
+## Bauplätze in der Reihenfolge, in der sie bebaut werden.
+var lots: Array[Lot] = []
+## Nachbardörfer mit direkter Strasse: Name → Mitte.
+var neighbours: Dictionary[String, Vector2] = {}
+## Hier kommen die Strassen ins Dorf (Punkte am Dorfrand).
+var entrances: PackedVector2Array = []
+
+
+## Eindeutiger Schlüssel, z. B. «dorf_3_-2» (Entdeckungen, Knotennamen).
+func id() -> String:
+	return "dorf_%d_%d" % [cell.x, cell.y]
+
+
+## So viele Häuser stehen an diesem Spieltag.
+func houses_on(day: int, config: WildlandData) -> int:
+	if day < founded_day:
+		return 0
+	return mini(config.first_houses + (day - founded_day) / config.days_per_house, lots.size())

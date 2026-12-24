@@ -21,6 +21,8 @@ const WATER_OVERLAP: float = 0.8
 const WATER_FILL: float = 0.55
 ## Höhe der Kollisions-Zylinder für Baumstämme.
 const TRUNK_HEIGHT: float = 4.0
+## In so viele mal so viele Stücke ist die Kollision des Bodens geteilt.
+const COLLISION_PIECES: int = 4
 ## So viele Bodenschichten kann der Shader mischen (2 × 4 Kanäle).
 const MAX_GROUND_LAYERS: int = 8
 
@@ -35,6 +37,7 @@ static func build(sampler: TerrainSampler, zone: Vector2i, detailed: bool, veget
 		"terrain": _terrain(sampler, rect, step, heights)}
 	if detailed:
 		var grid: Dictionary = {"heights": heights, "rect": rect, "step": step}
+		result.collision = _collision_pieces(result.terrain)
 		result.paths = _paths(sampler, rect)
 		result.merge(_scatter(sampler, rect, vegetation_density, grid))
 	return result
@@ -134,36 +137,59 @@ static func _terrain(sampler: TerrainSampler, rect: Rect2, step: float, heights:
 			point_normals[row * count + column] = normal
 			point_colors[row * count + column] = _weights_color(weights, 0)
 			point_custom[row * count + column] = _weights_color(weights, 4)
-	# 2. Dreiecke: zwei pro Rasterfeld, Ecken mit den Werten ihres Rasterpunkts.
-	var cells: int = count - 1
+	# 2. Ecken: eine pro Rasterpunkt, die Dreiecke teilen sie sich.
 	var vertices: PackedVector3Array = PackedVector3Array()
-	var normals: PackedVector3Array = PackedVector3Array()
-	var colors: PackedColorArray = PackedColorArray()
 	var custom: PackedFloat32Array = PackedFloat32Array()
-	vertices.resize(cells * cells * 6)
-	normals.resize(cells * cells * 6)
-	colors.resize(cells * cells * 6)
-	custom.resize(cells * cells * 6 * 4)
+	vertices.resize(count * count)
+	custom.resize(count * count * 4)
+	for row: int in count:
+		for column: int in count:
+			var point: int = row * count + column
+			vertices[point] = Vector3(rect.position.x + column * step, heights[point], rect.position.y + row * step)
+			var extra: Color = point_custom[point]
+			custom[point * 4] = extra.r
+			custom[point * 4 + 1] = extra.g
+			custom[point * 4 + 2] = extra.b
+			custom[point * 4 + 3] = extra.a
+	# 3. Dreiecke: zwei pro Rasterfeld. Ecken a (0/0), b (1/0), c (0/1), d (1/1); Dreiecke a-b-c und b-d-c.
+	var cells: int = count - 1
+	var indices: PackedInt32Array = PackedInt32Array()
+	indices.resize(cells * cells * 6)
 	var index: int = 0
 	for row: int in cells:
 		for column: int in cells:
-			# Ecken a (0/0), b (1/0), c (0/1), d (1/1); Dreiecke a-b-c und b-d-c.
-			for offset: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1),
-					Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1)]:
-				var corner_column: int = column + offset.x
-				var corner_row: int = row + offset.y
-				var corner: int = corner_row * count + corner_column
-				vertices[index] = Vector3(rect.position.x + corner_column * step, heights[corner],
-					rect.position.y + corner_row * step)
-				normals[index] = point_normals[corner]
-				colors[index] = point_colors[corner]
-				var extra: Color = point_custom[corner]
-				custom[index * 4] = extra.r
-				custom[index * 4 + 1] = extra.g
-				custom[index * 4 + 2] = extra.b
-				custom[index * 4 + 3] = extra.a
-				index += 1
-	return {"vertices": vertices, "normals": normals, "colors": colors, "custom0": custom}
+			var a: int = row * count + column
+			indices[index] = a
+			indices[index + 1] = a + 1
+			indices[index + 2] = a + count
+			indices[index + 3] = a + 1
+			indices[index + 4] = a + count + 1
+			indices[index + 5] = a + count
+			index += 6
+	return {"vertices": vertices, "normals": point_normals, "colors": point_colors, "custom0": custom, "indices": indices}
+
+
+# Die Bodendreiecke für die Kollision, in Stücken: Pro Bild wird nur ein Stück eingesetzt, sonst ruckelt es.
+static func _collision_pieces(terrain: Dictionary) -> Array[PackedVector3Array]:
+	var vertices: PackedVector3Array = terrain.vertices
+	var count: int = int(round(sqrt(vertices.size())))
+	var cells: int = count - 1
+	var side: int = ceili(float(cells) / COLLISION_PIECES)
+	var pieces: Array[PackedVector3Array] = []
+	for part_row: int in COLLISION_PIECES:
+		for part_column: int in COLLISION_PIECES:
+			var faces: PackedVector3Array = PackedVector3Array()
+			for row: int in range(part_row * side, mini((part_row + 1) * side, cells)):
+				for column: int in range(part_column * side, mini((part_column + 1) * side, cells)):
+					var a: int = row * count + column
+					faces.append(vertices[a])
+					faces.append(vertices[a + 1])
+					faces.append(vertices[a + count])
+					faces.append(vertices[a + 1])
+					faces.append(vertices[a + count + 1])
+					faces.append(vertices[a + count])
+			pieces.append(faces)
+	return pieces
 
 
 # Vier Schicht-Anteile ab «first» als Farbe (r, g, b, a); fehlende Schichten sind 0.
@@ -187,7 +213,7 @@ static func _paths(sampler: TerrainSampler, rect: Rect2) -> Dictionary:
 	var water: Dictionary = {"vertices": PackedVector3Array(), "normals": PackedVector3Array()}
 	var palette: ArtPalette = ArtPalette.main()
 	var look_cache: Dictionary = {}
-	for path: TerrainPath in sampler.data.paths:
+	for path: TerrainPath in sampler.paths_in(rect.grow(PATH_SAMPLE_STEP)):
 		var samples: PackedVector2Array = resample(path.points)
 		var layer: int = sampler.data.ground_layer_index(path.swatch)
 		if layer >= 0 and layer < MAX_GROUND_LAYERS and not path.is_water:
@@ -358,11 +384,17 @@ static func _scatter(sampler: TerrainSampler, rect: Rect2, vegetation_density: f
 	var colliders: Array[Vector4] = []  # x, y, z, Radius
 	var collider_ids: PackedStringArray = []  # Kennung zu jedem Stamm (leer = nicht abbaubar)
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	var has_lake: bool = not sampler.lakes_in(rect).is_empty()
 	for layer_index: int in data.scatter_layers.size():
 		var layer: ScatterLayer = data.scatter_layers[layer_index]
 		if layer.scenes.is_empty():
 			continue
-		var area: Rect2 = layer.area.intersection(rect)
+		if layer.grows_in_lake() and not has_lake:
+			continue
+		var in_wild: bool = sampler.is_wild(rect.get_center().x, rect.get_center().y)
+		if in_wild and layer.in_wildland == ScatterLayer.InWildland.NO:
+			continue
+		var area: Rect2 = rect if in_wild else layer.area.intersection(rect)
 		if area.size.x <= 0.0 or area.size.y <= 0.0:
 			continue
 		var density: float = vegetation_density if layer.follows_vegetation_setting else 1.0
@@ -375,7 +407,7 @@ static func _scatter(sampler: TerrainSampler, rect: Rect2, vegetation_density: f
 				var scene_index: int = rng.randi_range(0, layer.scenes.size() - 1)
 				var yaw: float = rng.randf() * TAU
 				var size: float = rng.randf_range(layer.min_scale, layer.max_scale)
-				if keep >= density or not rect.has_point(Vector2(x, z)) or not layer.area.has_point(Vector2(x, z)):
+				if keep >= density or not area.has_point(Vector2(x, z)):
 					continue
 				if not _may_grow(sampler, layer, x, z):
 					continue
@@ -408,11 +440,47 @@ static func _scatter(sampler: TerrainSampler, rect: Rect2, vegetation_density: f
 				if layer.collision_radius > 0.0:
 					colliders.append(Vector4(x, height, z, layer.collision_radius * size))
 					collider_ids.append(spot_id)
-	return {"scatter": instances, "spot_ids": spot_ids, "colliders": colliders, "collider_ids": collider_ids}
+	var centers: Dictionary = {}
+	var buffers: Dictionary = {}
+	for key: String in instances:
+		centers[key] = _center_of(instances[key])
+		buffers[key] = _instance_buffer(instances[key], centers[key])
+	return {"scatter": instances, "centers": centers, "buffers": buffers, "spot_ids": spot_ids, "colliders": colliders, "collider_ids": collider_ids}
+
+
+# Der Node eines Blocks steht in dessen Mitte: Die Sichtweite wird ab dieser Stelle gemessen.
+static func _center_of(transforms: Array) -> Vector3:
+	var center: Vector3 = Vector3.ZERO
+	for transform: Transform3D in transforms:
+		center += transform.origin
+	return center / transforms.size()
+
+
+# Alle Lagen als eine Zahlenliste für MultiMesh.buffer (viel schneller als jede Lage einzeln zu setzen).
+static func _instance_buffer(transforms: Array, center: Vector3) -> PackedFloat32Array:
+	var buffer: PackedFloat32Array = PackedFloat32Array()
+	buffer.resize(transforms.size() * 12)
+	var at: int = 0
+	for transform: Transform3D in transforms:
+		var basis: Basis = transform.basis
+		var origin: Vector3 = transform.origin - center
+		for axis: int in 3:
+			buffer[at] = basis.x[axis]
+			buffer[at + 1] = basis.y[axis]
+			buffer[at + 2] = basis.z[axis]
+			buffer[at + 3] = origin[axis]
+			at += 4
+	return buffer
 
 
 static func _may_grow(sampler: TerrainSampler, layer: ScatterLayer, x: float, z: float) -> bool:
-	if layer.noise_threshold > -1.0 and sampler.edge_noise(x, z) <= layer.noise_threshold:
+	var in_wild: bool = sampler.is_wild(x, z)
+	if in_wild and layer.in_wildland != ScatterLayer.InWildland.ANYWHERE:
+		var forest: float = sampler.wild_forest(x, z)
+		if forest <= 0.0 if layer.in_wildland == ScatterLayer.InWildland.FOREST else forest > -0.06:
+			return false
+	if layer.noise_threshold > -1.0 and not (in_wild and layer.in_wildland == ScatterLayer.InWildland.FOREST) \
+			and sampler.edge_noise(x, z) <= layer.noise_threshold:
 		return false
 	if layer.on_meadows != ScatterLayer.OnMeadows.ALSO \
 			and sampler.is_meadow(x, z) != (layer.on_meadows == ScatterLayer.OnMeadows.ONLY):
@@ -424,10 +492,7 @@ static func _may_grow(sampler: TerrainSampler, layer: ScatterLayer, x: float, z:
 	var path: Array = sampler.path_clearance(x, z, layer.clearance + 2.0)
 	if path[0] < (maxf(layer.clearance, TerrainSampler.BANK_WIDTH) if path[1] else layer.clearance):
 		return false
-	for spot: Vector3 in sampler.keep_clear:
-		if Vector2(x, z).distance_to(Vector2(spot.x, spot.y)) < spot.z:
-			return false
-	return true
+	return not sampler.is_kept_clear(x, z)
 
 
 static func _grid_height(grid: Dictionary, x: float, z: float) -> float:

@@ -33,6 +33,7 @@ const CAMP_RULES_PATH: String = "res://data/camps/camp_rules.tres"
 ## Selbst exportierte Lagervorlagen (Block E) – im Benutzerordner, damit sie offline spielbar sind.
 const CAMP_EXPORTS_DIR: String = "user://camp_templates/"
 const MAP_PATH: String = "res://data/map/tannental_map.tres"
+const WORLD_MAP_PATH: String = "res://data/map/world_map.tres"
 const PFADINAMEN_PATH: String = "res://data/story/pfadinamen.tres"
 const RULES_PATH: String = "res://data/balancing/rules.tres"
 const PROGRESSION_PATH: String = "res://data/balancing/progression.tres"
@@ -56,6 +57,8 @@ var progression: ProgressionConfig
 var good_deeds: GoodDeedConfig
 var pfadinamen: PfadinameList
 var map: MapData
+## Karte des ganzen Landes mit den Dörfern (data/map/world_map.tres)
+var world_map: MapData
 var camp_rules: CampRules
 ## Zuordnung eCamp-Kategorie → Aktivitätstyp und Farbe (data/camps/category_mapping.tres)
 var camp_mapping: CampCategoryMapping
@@ -109,6 +112,7 @@ func reload() -> void:
 	good_deeds = load(GOOD_DEEDS_PATH) as GoodDeedConfig
 	pfadinamen = load(PFADINAMEN_PATH) as PfadinameList
 	map = load(MAP_PATH) as MapData
+	world_map = load(WORLD_MAP_PATH) as MapData
 	camp_rules = load(CAMP_RULES_PATH) as CampRules
 	guilds = load(GUILDS_PATH) as GuildConfig
 	projects = load(PROJECTS_PATH) as ProjectConfig

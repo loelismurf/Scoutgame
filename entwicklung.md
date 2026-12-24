@@ -3,7 +3,7 @@
 Arbeitsliste zum [Entwicklungsplan](documentation/konzept/09-entwicklungsplan.md). Nach jedem erledigten
 Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar, wo es weitergeht.
 
-**Nächster offener Punkt:** Welt füllen – gebietseigene Sammelgüter mit Verwendung (Block «Welt füllen»,
+**Nächster offener Punkt:** Welt füllen – gebietseigene Sammelgüter mit Verwendung, neu auch für die Dörfer im offenen Land (Block «Welt füllen»,
 vor dem Ausbau zur Alpha). Block E ist programmiert (E-036, E-037); Block D ist programmiert; Spielspass-Test 2 und Tag
 `v0.2-slice` siehe unten.
 **Grafik:** Auftrag 0 (Blender-Werkzeuge, E-040), Auftrag 1 (Stil-Test, 10 Objekte, E-044), Auftrag 2 (Licht und Atmosphäre, E-056) und
@@ -239,6 +239,13 @@ Sammelgüter und – am wichtigsten – Spielspass-Test 1 mit echten Personen.
 - [ ] Gebietseigene Sammelgüter mit Verwendung (z. B. Tannzapfen, Pilze nach Regen)
 - [ ] Spielspass-Test 1 nachholen (5 Personen, Kapitel 1–3)
 
+### Open World, Dörfer, Bewegung und Landschaft (Wunsch Entwickler, 2026-12-24)
+- [x] Offenes Land rund ums Tannental, 5,1 × 5,1 km, ohne Ladebildschirm → [Welt und Zonen](documentation/architecture/welt-und-zonen.md#offenes-land-und-dörfer), E-057
+- [x] Dörfer entstehen in der ganzen Welt von selbst, wachsen mit den Spieltagen, Karte «Ganzes Land»
+- [x] Gehen, Traben und Rennen neu, Füsse rutschen nicht mehr (E-058)
+- [x] Landschaft viel detailreicher: dichter Kleinkram am Boden, feineres Gelände (E-059)
+- [ ] Aufgaben, Handel oder Sammelgüter in den neuen Dörfern (heute Kulisse mit Leuten und Tieren)
+
 ### Ressourcen abbauen (Wunsch Entwickler, E-047)
 Beschreibung und Werte: [Ressourcen abbauen](documentation/gameplay/ressourcen-abbauen.md).
 - [x] Bäume fällen (fallen um), Stamm zerlegen, Nachwachsen in 4 Grössen, Steine abklopfen
@@ -255,7 +262,8 @@ Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
 - [ ] Grundstück in Lindwil: Stelle wählen, einebnen, roden, automatischer Weg, Zelt (Stufe 1)
 - [ ] Eigenheim Stufe 2 und 3: Etappen, drei Ausbauten, Umziehen, Dekoration; Kosten neu festlegen (E-047)
 - [ ] Vereinsheim: dieselben drei Stufen auf grösserem Grundstück, alle Mitglieder dürfen alles
-- [ ] Neue Dörfer: automatisch gründen, wenn alle voll sind, ans Wegnetz anschliessen, auf der Karte zeigen
+- [~] Neue Dörfer: 92 Dörfer entstehen und wachsen von selbst, mit Strassen und Karte (E-057); offen: Grundstücke für Spieler darin und
+  neue Dörfer, wenn alle voll sind
 
 ### Ausbau zur Alpha
 - [ ] Server-Betrieb & Moderation komplett (2 Wo.)
@@ -343,3 +351,4 @@ Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
 | 2026-12-24 | Grafik-Auftrag 14 (2D-Grafik): Bilder für Fähigkeiten, Abzeichen, Wetter, Tageszeit, Emotes und Karte (alle in `data/` eingetragen), `IconView`, 64 Abzeichen-Motive, gemalte Tagebuchseiten und Startmenü, 7 Muster und 3 Symbole für Abteilungslogos, Holzschilder an vier Häusern und am Bahnhof | GUT 358/358, Rauchtest bestanden, Bildertour `--nur=fenster` geprüft |
 | 2026-12-24 | Grafik-Auftrag 10, zweiter Teil (Spielfigur, E-055): `player.glb` als Baukasten (11 Frisuren, 35 Kleidungsstücke, 6 Gesichter, 3 Staturen), `CharacterLook`, `GarmentData`, `PlayerVisual`, Fenster «Aussehen» (Startmenü und Pause), Aussehen im Profil und im Koop über `PlayerSync`, Fotostudio `tests/art/look_studio.tscn` | GUT 366/366, Rauchtest bestanden, Netzwerktest mit zwei Programmen bestanden (Aussehen geprüft), Fotostudio und Bildertour `--nur=fenster` geprüft |
 | 2026-12-24 | Grafik-Auftrag 2 (Licht und Atmosphäre, E-056): `water.gdshader`, `TargetHighlight` mit `interaction_outline.gdshader`, globaler Shader-Wert `wetness`, Farbstimmung in `sky.tres`; behoben: Rasen glitzerte im Gegenlicht, gemalte Teile waren im Compatibility-Renderer fast schwarz (`model_import.gd`, alle Modelle werden einmal neu importiert) | GUT 371/371, Rauchtest bestanden, Bildertour `--nur=licht` in Forward+ und Compatibility geprüft |
+| 2026-12-24 | Offenes Land mit 92 selbst entstehenden Dörfern (E-057): `WildPlanner`, `Settlement`, `wildland.tres`, Karte «Ganzes Land»; Gangarten neu (E-058): `figure_gaits.py`, alle 19 Figuren neu gebaut; Kleinkram am Boden (E-059): `GroundCover`, `data/world/cover/`; behoben: Absturzschutz setzte Figuren in tiefen Tälern zurück | GUT 393/393, Rauchtest und Netzwerktest bestanden, Bilder in beiden Renderern geprüft, Bildraten in vier Profilen gemessen |

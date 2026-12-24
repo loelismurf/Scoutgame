@@ -1,0 +1,76 @@
+# Das offene Land rund um das Tannental: Hügel, Wälder, Seen und Dörfer, die das Spiel selbst erfindet.
+# Datei: data/world/wildland.tres (WorldData.wildland). Gerechnet wird in WildPlanner.
+#
+# Nichts davon ist zufällig im Sinn von «jedes Mal anders»: Der gleiche «seed» ergibt auf jedem Rechner dieselbe
+# Landschaft. Darum muss sie weder gespeichert noch an die Mitspieler übertragen werden.
+class_name WildlandData
+extends Resource
+
+@export var seed: int = 4711
+## So viele Zonen reicht das offene Land auf jeder Seite über das Tannental hinaus.
+@export_range(0, 24) var zones: int = 8
+
+@export_group("Gelände")
+## Grosse Hügel und Täler (langsames Rauschen) und ihre Höhe.
+@export var hill_noise: FastNoiseLite
+@export_range(0.0, 200.0, 1.0, "suffix:m") var hill_amplitude: float = 42.0
+## Auf diesem Streifen hinter dem Rand des Tannentals gehen die Hügel weich los.
+@export_range(10.0, 1000.0, 10.0, "suffix:m") var blend_width: float = 260.0
+## Bahnlinie (z): Links und rechts davon bleibt das Land flach.
+@export var rail_z: float = 212.0
+@export_range(0.0, 200.0, 1.0, "suffix:m") var rail_flat_width: float = 25.0
+@export_range(1.0, 500.0, 1.0, "suffix:m") var rail_blend_width: float = 170.0
+
+@export_group("Wald")
+## Grosse Wälder und offene Flächen: Wald steht, wo das Rauschen über dem Schwellwert liegt.
+@export var forest_noise: FastNoiseLite
+@export_range(-1.0, 1.0, 0.01) var forest_threshold: float = 0.02
+
+@export_group("Dörfer")
+## Das Land ist in Felder dieser Grösse geteilt; in jedem hat höchstens ein Dorf Platz.
+@export_range(200.0, 2000.0, 10.0, "suffix:m") var cell_size: float = 440.0
+## Anteil der Felder mit Dorf (0–1).
+@export_range(0.0, 1.0, 0.01) var village_chance: float = 0.85
+## So weit bleiben Dörfer vom Tannental weg.
+@export_range(0.0, 500.0, 5.0, "suffix:m") var core_distance: float = 110.0
+## Höher oben gibt es keine Dörfer; ab «alpine_height» sind es Alpdörfer mit Ställen.
+@export var highest_village: float = 95.0
+@export var alpine_height: float = 48.0
+## Anteil der Dörfer mit Dorfplatz (die übrigen sind kleine Weiler).
+@export_range(0.0, 1.0, 0.01) var plaza_share: float = 0.5
+@export var village_houses: Vector2i = Vector2i(7, 11)
+@export var hamlet_houses: Vector2i = Vector2i(4, 6)
+@export var houses: Array[VillageHouse] = []
+## Namen: Anfang × Ende, z. B. «Nuss» + «wil».
+@export var name_starts: PackedStringArray = []
+@export var name_ends: PackedStringArray = []
+
+@export_group("Dörfer wachsen")
+## Anteil der Dörfer, die es schon am ersten Spieltag gibt. Die anderen werden später gegründet.
+@export_range(0.0, 1.0, 0.01) var founded_share: float = 0.6
+## Spätestens an diesem Spieltag ist auch das letzte Dorf gegründet.
+@export_range(1, 200) var last_founding_day: int = 14
+## So viele Häuser stehen bei der Gründung; danach kommt alle paar Spieltage eines dazu.
+@export_range(1, 20) var first_houses: int = 3
+@export_range(1, 50) var days_per_house: int = 1
+
+@export_group("Strassen")
+## Anschluss an die Wege im Tannental: Punkte (x, z) am Rand, von denen eine Strasse zum nächsten Dorf führt.
+@export var gates: PackedVector2Array = []
+@export_range(1.0, 10.0, 0.1, "suffix:m") var road_width: float = 3.0
+@export var road_swatch: StringName = &"kies"
+## So weit darf eine Strasse seitlich ausweichen, um Steigungen zu umgehen.
+@export_range(0.0, 200.0, 1.0, "suffix:m") var road_wander: float = 38.0
+
+@export_group("Seen")
+@export_range(0.0, 1.0, 0.01) var lake_chance: float = 0.6
+@export var lake_radius: Vector2 = Vector2(32, 62)
+
+@export_group("Leben im Dorf")
+## Erfahrung, wenn man ein Dorf zum ersten Mal betritt.
+@export_range(0, 200) var discovery_xp: int = 15
+## Leute, die in den Dörfern anzutreffen sind. In ihrem Gruss wird %s zum Namen des Dorfes.
+@export var villagers: Array[NpcData] = []
+@export var village_animals: Array[AnimalData] = []
+@export var alpine_animals: Array[AnimalData] = []
+

@@ -4,7 +4,7 @@ Stand: 2026-12-21. Entscheidung: [E-046](../architecture/entscheidungen.md).
 
 - **Teil 1** beschreibt, was im Spiel **ist**.
 - **Teil 2** beschreibt, was **werden soll**: Eigenheim, Vereinsheim und Lager, dazu Dörfer, die von
-  selbst entstehen. Davon ist noch nichts programmiert.
+  selbst entstehen. Davon sind nur die Dörfer selbst programmiert (E-057), noch ohne Grundstücke.
 - **Teil 3** nennt die Umsetzungsschritte und die offenen Fragen.
 
 ---
@@ -135,6 +135,10 @@ Für alle drei gelten dieselben Grundsätze:
 - Zwischen den Dörfern bleibt Natur.
 
 ## 2.2 Dörfer, die von selbst entstehen
+
+> **Stand 2026-12-24 (E-057):** Das Spiel erzeugt im offenen Land 92 Dörfer, die mit den Spieltagen gegründet werden und wachsen
+> ([Welt und Zonen](../architecture/welt-und-zonen.md#offenes-land-und-dörfer)). Noch offen ist der Teil unten, der die
+> **Spieler** betrifft: Grundstücke, freie Plätze und neue Dörfer, wenn alle voll sind.
 
 Lindwil ist das erste Dorf. Wird es voll, **gründet der Server automatisch ein neues Dorf** in der offenen Welt.
 

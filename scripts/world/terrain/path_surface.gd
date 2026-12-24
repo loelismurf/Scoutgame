@@ -4,20 +4,15 @@
 class_name PathSurface
 extends RefCounted
 
+const TILE_SIZE: float = 64.0
+
 var _sampler: TerrainSampler
-var _paths: Array[Dictionary] = []  # path, samples, bounds
-var _heights: Dictionary[Vector3i, float] = {}  # Weg, Stützpunkt, Seite → Höhe
+var _entries: Dictionary[TerrainPath, Dictionary] = {}  # Weg → path, samples, bounds, heights (Stützpunkt, Seite → Höhe)
+var _tiles: Dictionary[Vector2i, Array] = {}
 
 
 func _init(sampler: TerrainSampler) -> void:
 	_sampler = sampler
-	for path: TerrainPath in sampler.data.paths:
-		if path.is_water or sampler.data.ground_layer_index(path.swatch) < 0:
-			continue
-		var bounds := Rect2(path.points[0], Vector2.ZERO)
-		for point: Vector2 in path.points:
-			bounds = bounds.expand(point)
-		_paths.append({"path": path, "samples": ZoneBuilder.resample(path.points), "bounds": bounds.grow(_half_width(path) + 1.0)})
 
 
 ## Meter zwischen begehbarem Boden und Wegfläche oder Pflaster an (x, z); 0 = weder Weg noch Pflaster.
@@ -27,10 +22,30 @@ func lift_at(x: float, z: float) -> float:
 		return pad.paved_lift
 	var point: Vector2 = Vector2(x, z)
 	var top: float = -INF
-	for index: int in _paths.size():
-		if (_paths[index].bounds as Rect2).has_point(point):
-			top = maxf(top, _band_height(index, point))
+	for entry: Dictionary in _entries_near(x, z):
+		if (entry.bounds as Rect2).has_point(point):
+			top = maxf(top, _band_height(entry, point))
 	return maxf(top - ZoneBuilder.surface_height(_sampler, x, z), 0.0) if top > -INF else 0.0
+
+
+# Die Wege im Feld um diesen Punkt.
+func _entries_near(x: float, z: float) -> Array:
+	var key := Vector2i(floori(x / TILE_SIZE), floori(z / TILE_SIZE))
+	if not _tiles.has(key):
+		var entries: Array[Dictionary] = []
+		for path: TerrainPath in _sampler.paths_in(Rect2(Vector2(key) * TILE_SIZE, Vector2.ONE * TILE_SIZE).grow(4.0)):
+			if path.is_water or _sampler.data.ground_layer_index(path.swatch) < 0:
+				continue
+			if not _entries.has(path):
+				var bounds := Rect2(path.points[0], Vector2.ZERO)
+				for point: Vector2 in path.points:
+					bounds = bounds.expand(point)
+				var heights: Dictionary[Vector2i, float] = {}
+				_entries[path] = {"path": path, "samples": ZoneBuilder.resample(path.points),
+					"bounds": bounds.grow(_half_width(path) + 1.0), "heights": heights}
+			entries.append(_entries[path])
+		_tiles[key] = entries
+	return _tiles[key]
 
 
 func _half_width(path: TerrainPath) -> float:
@@ -38,9 +53,9 @@ func _half_width(path: TerrainPath) -> float:
 
 
 # Höhe des Bandes an diesem Punkt, −INF neben dem Weg.
-func _band_height(index: int, point: Vector2) -> float:
-	var samples: PackedVector2Array = _paths[index].samples
-	var path: TerrainPath = _paths[index].path
+func _band_height(entry: Dictionary, point: Vector2) -> float:
+	var samples: PackedVector2Array = entry.samples
+	var path: TerrainPath = entry.path
 	var best: int = -1
 	var best_distance: float = _half_width(path)
 	for i: int in samples.size() - 1:
@@ -56,20 +71,21 @@ func _band_height(index: int, point: Vector2) -> float:
 	var offsets: Array[float] = ZoneBuilder.band_offsets(_sampler, path)
 	var strip: int = 0 if across < offsets[1] else (1 if across < offsets[2] else 2)
 	var v: float = clampf((across - offsets[strip]) / (offsets[strip + 1] - offsets[strip]), 0.0, 1.0)
-	var a: float = _corner(index, best, strip)
-	var b: float = _corner(index, best, strip + 1)
-	var c: float = _corner(index, best + 1, strip)
-	var d: float = _corner(index, best + 1, strip + 1)
+	var a: float = _corner(entry, best, strip)
+	var b: float = _corner(entry, best, strip + 1)
+	var c: float = _corner(entry, best + 1, strip)
+	var d: float = _corner(entry, best + 1, strip + 1)
 	if u + v <= 1.0:
 		return a + (c - a) * u + (b - a) * v + path.lift
 	return d + (c - d) * (1.0 - v) + (b - d) * (1.0 - u) + path.lift
 
 
-func _corner(index: int, sample: int, side: int) -> float:
-	var key := Vector3i(index, sample, side)
-	if not _heights.has(key):
-		var samples: PackedVector2Array = _paths[index].samples
+func _corner(entry: Dictionary, sample: int, side: int) -> float:
+	var key := Vector2i(sample, side)
+	var heights: Dictionary[Vector2i, float] = entry.heights
+	if not heights.has(key):
+		var samples: PackedVector2Array = entry.samples
 		var place: Vector2 = _sampler.pushed_off_paving(samples[sample] \
-			+ ZoneBuilder.band_side(samples, sample) * ZoneBuilder.band_offsets(_sampler, _paths[index].path)[side])
-		_heights[key] = ZoneBuilder.surface_height(_sampler, place.x, place.y)
-	return _heights[key]
+			+ ZoneBuilder.band_side(samples, sample) * ZoneBuilder.band_offsets(_sampler, entry.path)[side])
+		heights[key] = ZoneBuilder.surface_height(_sampler, place.x, place.y)
+	return heights[key]

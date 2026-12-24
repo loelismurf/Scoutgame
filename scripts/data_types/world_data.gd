@@ -19,15 +19,24 @@ extends Resource
 ## Pfad der Zonen-Szenen mit Gebäuden; {x} und {z} werden durch die Zonennummer ersetzt.
 @export var zone_scene_pattern: String = "res://scenes/world/tannental/zone_{x}_{z}.tscn"
 
+@export_group("Offenes Land")
+## Land rund um das Tannental mit eigenen Hügeln, Wäldern, Seen und Dörfern (leer = die Welt endet am Rand).
+@export var wildland: WildlandData
+
 @export_group("Gelände")
 @export var base_height: float = 0.0
 @export var noise: FastNoiseLite
 @export_range(0.0, 50.0, 0.1, "suffix:m") var noise_amplitude: float = 3.0
+## Kleine Buckel und Mulden im Boden (neben Wegen und Plätzen; leer = keine).
+@export var relief_noise: FastNoiseLite
+@export_range(0.0, 3.0, 0.01, "suffix:m") var relief_amplitude: float = 0.25
 @export var ramps: Array[TerrainRamp] = []
 @export var hills: Array[TerrainHill] = []
 @export var pads: Array[TerrainPad] = []
 @export var paths: Array[TerrainPath] = []
 @export var gorges: Array[TerrainGorge] = []
+## Grundflächen der Häuser (x/z): Dort wächst kein Gras durch den Stubenboden.
+@export var bare_areas: Array[Rect2] = []
 ## Lichtungen und Weiden im Wald.
 @export var meadows: Array[TerrainMeadow] = []
 ## Material des Bodens (Shader, der die Bodenschichten mischt): assets/materials/terrain.tres.
@@ -70,9 +79,19 @@ extends Resource
 @export var scatter_layers: Array[ScatterLayer] = []
 
 
-## Anzahl Zonen pro Richtung.
+## Anzahl Zonen des Tannentals pro Richtung (ohne offenes Land).
 func zone_count() -> int:
 	return int(round(size / zone_size))
+
+
+## So viele Zonen kommen auf jeder Seite als offenes Land dazu. Sie haben Nummern unter 0 und ab zone_count().
+func wild_zones() -> int:
+	return wildland.zones if wildland != null else 0
+
+
+## So weit reicht die ganze Welt vom Mittelpunkt nach allen Seiten (Meter).
+func half_extent() -> float:
+	return size * 0.5 + wild_zones() * zone_size
 
 
 ## Nummer einer Bodenschicht (−1, wenn es sie nicht gibt).
@@ -82,10 +101,11 @@ func ground_layer_index(layer_name: StringName) -> int:
 
 ## Zone (Spalte x, Zeile z) für einen Punkt; ausserhalb der Welt wird auf den Rand begrenzt.
 func zone_of(position: Vector3) -> Vector2i:
-	var count: int = zone_count()
+	var first: int = -wild_zones()
+	var last: int = zone_count() + wild_zones() - 1
 	var half: float = size * 0.5
-	return Vector2i(clampi(int(floor((position.x + half) / zone_size)), 0, count - 1),
-		clampi(int(floor((position.z + half) / zone_size)), 0, count - 1))
+	return Vector2i(clampi(int(floor((position.x + half) / zone_size)), first, last),
+		clampi(int(floor((position.z + half) / zone_size)), first, last))
 
 
 ## Fläche einer Zone (x, z, Breite, Tiefe) – auch für Zonen ausserhalb der Welt (Fernlandschaft).

@@ -24,6 +24,8 @@ const COMPATIBILITY: String = "gl_compatibility"
 @export_range(0.0, 1.0, 0.05) var vegetation_density: float = 0.0
 ## Sichtweite von Gras und Blumen × Faktor.
 @export_range(0.1, 3.0, 0.05) var detail_distance_factor: float = 0.0
+## So weit um die Kamera liegt dichter Kleinkram am Boden: Gras, Klee, Kiesel, Laub (data/world/cover/). 0 = aus.
+@export_range(0.0, 200.0, 1.0, "suffix:m") var cover_distance: float = 0.0
 ## Nebel-Dichte (Entfernungsnebel); kleiner = weitere Sicht.
 @export_range(0.0, 0.02, 0.0001) var fog_density: float = 0.0
 ## Detailstufen von Modellen: grösser = früher vereinfacht (Godot mesh_lod_threshold).

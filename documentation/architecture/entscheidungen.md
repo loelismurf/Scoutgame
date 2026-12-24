@@ -878,3 +878,42 @@ Vorlage für neue Einträge:
   eigene Materialien für den Compatibility-Renderer (alles doppelt pflegen).
 - Folgen: Bäume und Steine der Landschaft (MultiMesh) sowie Blattpflanzen haben keinen Umriss. Eigene Shader mit festen Farbwerten
   müssen den Renderer selbst unterscheiden. Nach diesem Schritt importiert Godot alle Modelle einmal neu.
+
+## E-057: Offenes Land mit Dörfern, aus einem Startwert gerechnet
+- Datum: 2026-12-24
+- Status: angenommen
+- Kontext: Die Welt war 1 × 1 km gross, mit einem einzigen Dorf; hinter dem Rand lag nur Kulisse. Gewünscht ist eine Open World,
+  in der überall immer wieder Dörfer entstehen.
+- Entscheidung:
+  - Rund um das Tannental kommen auf jeder Seite 8 Zonen offenes Land dazu (5,1 × 5,1 km). Das Tannental bleibt wie geplant.
+  - Gelände, Wälder, Seen, Strassen und Dörfer folgen allein aus `data/world/wildland.tres`. Nichts wird gespeichert oder übertragen.
+  - Dörfer werden nach Spieltag gegründet und wachsen Haus um Haus. Auch das folgt aus Startwert und Spieltag.
+  - Beim Laden rechnen höchstens 4 Zonen gleichzeitig. Mehr war langsamer, weil sich die Threads gegenseitig bremsen.
+- Alternativen: alles von Hand bauen (zu viel Arbeit); endlose Welt (Karte, Koordinaten und Ziele würden schwierig);
+  Dörfer speichern (nötig, sobald Spieler dort bauen).
+- Folgen: Wer `seed` oder `cell_size` ändert, verschiebt alle Dörfer. Bekommen Spieler Grundstücke in diesen Dörfern (E-046), muss der
+  Server deren Lage speichern.
+
+## E-058: Gangarten mit stehenden Füssen, Schrittlänge im Modell
+- Datum: 2026-12-24
+- Status: angenommen
+- Kontext: Die Laufanimation wirkte steif, und die Füsse rutschten über den Boden.
+- Entscheidung:
+  - Gehen, Traben und Rennen entstehen in `tools/blender/lib/figure_gaits.py`: Der Fuss am Boden steht fest, das Bein folgt
+    (inverse Kinematik), mit Aufsetzen der Ferse und Abstossen der Zehen. Ältere Figuren haben einen eigenen Gang.
+  - Die Schrittlänge steht im Modell. Der `FigureAnimator` passt das Tempo der Animation daran an; `walk_stride` in `NpcData` entfällt.
+  - Beim Wechsel der Gangart bleibt die Schrittphase gleich. Die Figur neigt sich beim Beschleunigen und in Kurven.
+- Alternativen: gekaufte oder aufgenommene Bewegungen (Lizenz, anderes Skelett); Füsse erst im Spiel festhalten (kostet pro Figur Rechenzeit).
+- Folgen: Wer die Bewegungen ändert, muss alle Figuren neu bauen. An steilen Hängen passen sich die Füsse der Neigung nicht an.
+
+## E-059: Dichter Kleinkram am Boden, von der Grafikkarte aufgestellt
+- Datum: 2026-12-24
+- Status: angenommen
+- Kontext: Die Landschaft soll etwa zwanzigmal detaillierter sein. Eine Wiese hatte 0,16 Pflanzen pro Quadratmeter.
+- Entscheidung:
+  - Gras, Klee, Blümchen, Kiesel, Zweige und Laub (`CoverLayer`) liegen nur rund um die Kamera, dort mit rund 22 Stück pro
+    Quadratmeter Wiese. Die Grafikkarte setzt sie anhand zweier Karten pro Zone auf den Boden.
+  - Dazu ein feineres Bodenraster (2 m statt 4 m) und mehr Büsche, Farn und Blumen aus den Streu-Schichten.
+  - Die Werte pro Ecke stehen in den UV-Koordinaten: Eckfarben gehen im Compatibility-Renderer verloren.
+- Alternativen: Streu-Schichten einfach dichter (Laden und Speicher wachsen mit); Bilder von Gras auf Flächen (von oben platt).
+- Folgen: Die Sichtweite hängt am Grafikprofil. Der Kleinkram ist reines Aussehen, ohne Kollision und ohne Sammeln.
