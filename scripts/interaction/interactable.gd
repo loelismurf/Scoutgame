@@ -31,6 +31,8 @@ const GROUP: StringName = &"interactables"
 @export var quest_only: bool = false
 ## Taste gedrückt halten wiederholt das Benutzen so oft (Bäume fällen, Steine abklopfen). 0 = nur einmal.
 @export_range(0.0, 5.0, 0.05, "suffix:s") var repeat_seconds: float = 0.0
+## Bewegung der Figur beim Benutzen (FigureMoves). Leer = keine; Arbeiten mit Schlägen bestimmen sie selbst.
+@export var user_move: StringName = &"use"
 
 
 func _ready() -> void:

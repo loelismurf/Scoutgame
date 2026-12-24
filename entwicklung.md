@@ -7,8 +7,8 @@ Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar
 vor dem Ausbau zur Alpha). Block E ist programmiert (E-036, E-037); Block D ist programmiert; Spielspass-Test 2 und Tag
 `v0.2-slice` siehe unten.
 **Grafik:** Auftrag 0 (Blender-Werkzeuge, E-040) , Auftrag 1 (Stil-Test, 10 Objekte, E-044) und
-Aufträge 3 (Vegetation, E-045), 4 (Sammelstellen), 5 (Bausätze), 6 (Bauten, E-048), 7 (Orte, E-049 bis E-051), 8 (Requisiten), 9 (Gegenstände) und 10 (Leute im Dorf, E-052) umgesetzt.
-**Als Nächstes: Auftrag 11 (Animationen), dann 12–14 und die Kleidung der Spielfigur; erst danach neue Rezepte (Nähtisch usw.).** Alle Bilder liegen bereit
+Aufträge 3 (Vegetation, E-045), 4 (Sammelstellen), 5 (Bausätze), 6 (Bauten, E-048), 7 (Orte, E-049 bis E-051), 8 (Requisiten), 9 (Gegenstände), 10 (Leute im Dorf, E-052) und 11 (Bewegungen) umgesetzt.
+**Als Nächstes: Auftrag 12 (Tiere), dann 13–14 und die Kleidung der Spielfigur; erst danach neue Rezepte (Nähtisch usw.).** Alle Bilder liegen bereit
 ([Copilot-Auftrag](documentation/grafik/copilot-auftrag-objekte.md)). Vor einer Veröffentlichung: Rechte der Copilot-Bilder klären.
 **Am Schluss gesammelt (macht der Entwickler):** Stil-Test M4 auf dem Referenz-PC (Schaukasten `tests/art/kit_showcase.tscn`),
 Test auf echtem schwachem PC ([Ablauf](documentation/spieltests/schwacher-pc.md)),
@@ -153,6 +153,9 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
 - [x] Grafik-Auftrag 10 – Leute (E-052): 17 Figuren aus den Konzeptblättern mit Skelett und Bewegungen, Eule mit Wanderstock,
   sieben neue Leute in der Welt, Figuren stehen auf der Wegfläche statt darin
   ([Bilder](documentation/grafik/figuren_ergebnis/figuren.jpg))
+- [x] Grafik-Auftrag 11 – Bewegungen: 23 Tätigkeiten und Gesten für alle Figuren (hacken, sägen, sammeln, klettern, sitzen,
+  kneten, winken …), Werkzeug in der Hand, Emotes, Leute arbeiten laut Tagesplan, Hinsetzen auf Bänke
+  ([Bilder](documentation/grafik/figuren_ergebnis/bewegungen.jpg))
 - [ ] Grafik-Auftrag 10, zweiter Teil – Spielfigur: Körper, Gesichter, Frisuren und Kleidung zum Auswählen
 - [ ] Stil-Test auf Referenz-PC – Meilenstein M4 (am Schluss, Schaukasten `tests/art/kit_showcase.tscn`)
 - [x] Welt: Lindwil, Fuchsenwald, Pfadiheim, Lagerwiese (ca. 1 × 1 km), Zonen-Streaming, Himmel/Licht (4 Wo.) –
@@ -324,3 +327,4 @@ Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
 | 2026-12-24 | Grafik-Auftrag 8 (Requisiten): rund 45 Modelle, Bibliothek `prop_shapes.py`, letzte Klötzchen ersetzt, Requisiten in Dorf, Alp, See und Bahnhof verteilt, neue Plätze Sägerei und Spielwiese, Titel der Infotafeln passen sich der Breite an | GUT 316/316, Rauchtest bestanden, Bildertour `--nur=requisiten` geprüft |
 | 2026-12-24 | Grafik-Auftrag 9 (Gegenstände): Icons freigestellt (`build_icons.py`), Modelle zu allen Gegenständen, `ItemData.model`, `ItemIcon` in allen Fenstern, Rucksack mit zehn Spalten; Modellbau: Rückseiten von Blättern und Riemen gehen nicht mehr verloren | GUT 319/319, Rauchtest bestanden, Bildertour `--nur=gegenstaende` geprüft |
 | 2026-12-24 | Grafik-Auftrag 10 (Leute, E-052): Werkzeug `person.py` baut Figuren aus Konzeptblättern, `NpcData.model`, Gegenstände in der Hand (`HandItem`), wandernde Figuren mit Modell; behoben: Figuren versanken auf Wegen 10 cm, seltener Fehler beim Entfernen eines Objekts in Reichweite | GUT 324/324, Rauchtest bestanden, Bildertour `--nur=figuren` geprüft |
+| 2026-12-24 | Grafik-Auftrag 11 (Bewegungen): `BodyPose` (Hände und Füsse an Orte setzen), 23 Bewegungen für alle 18 Figuren, `FigureAnimator.perform`, `FigureMoves`, Tätigkeiten im Koop über `PlayerSync`, Hinsetzen (`Player.sit_on`), Emotes mit Bewegung, zwei neue Emotes; Emotes stehen neu in der Übersetzungstabelle | GUT 332/332, Rauchtest bestanden, Netzwerktest mit zwei Programmen bestanden, Bildertour `--nur=bewegungen` geprüft |

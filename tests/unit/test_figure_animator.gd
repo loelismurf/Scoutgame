@@ -39,3 +39,30 @@ func test_neckerchief_is_paintable() -> void:
 	var cloth := _visual.get_node(NeckerchiefPainter.CLOTH_PATH) as PaletteMesh
 	assert_not_null(cloth, "Halstuch ist ein PaletteMesh")
 	assert_eq(cloth.swatch, NeckerchiefPainter.DEFAULT_SWATCH)
+
+
+func test_action_with_tool_until_time_is_up() -> void:
+	var model := _visual.get_node("Model") as Node3D
+	_animator.perform(FigureMoves.CHOP, GameData.get_item("beil"), 1.0)
+	_animator.update_animation(Vector3.ZERO)
+	assert_eq(_animator.get_current(), FigureMoves.CHOP, "hackt")
+	assert_not_null(model.find_child("HeldRightHand", true, false), "Beil in der Hand")
+	_animator._physics_process(1.1)
+	assert_false(_animator.is_performing(), "fertig")
+	assert_eq(_animator.get_current(), FigureAnimator.IDLE)
+	assert_null(model.find_child("HeldRightHand", true, false), "Beil weggesteckt")
+
+
+func test_walking_ends_an_action_but_not_climbing() -> void:
+	_animator.perform(FigureMoves.WAVE)
+	_animator.update_animation(Vector3(0, 0, -4))
+	assert_eq(_animator.get_current(), FigureAnimator.WALK, "Weggehen bricht das Winken ab")
+	_animator.perform(FigureMoves.CLIMB, null, 1.0)
+	_animator.update_animation(Vector3(0.5, 2.0, 0))
+	assert_eq(_animator.get_current(), FigureMoves.CLIMB)
+
+
+func test_rest_move_replaces_standing() -> void:
+	_animator.rest_move = FigureMoves.SIT_GROUND
+	_animator.update_animation(Vector3.ZERO)
+	assert_eq(_animator.get_current(), FigureMoves.SIT_GROUND)

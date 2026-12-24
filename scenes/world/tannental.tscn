@@ -85,6 +85,8 @@
 [ext_resource type="Shader" path="res://assets/materials/panorama.gdshader" id="panorama_shader"]
 [ext_resource type="Texture2D" path="res://assets/textures/sky/mountains.png" id="panorama_texture"]
 [ext_resource type="PackedScene" path="res://assets/models/props/orienteering_post.glb" id="p_ol_post"]
+[ext_resource type="PackedScene" path="res://assets/models/props/armchair.glb" id="lehnstuhl"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/sitzbank.tscn" id="sitzbank"]
 [ext_resource type="Resource" path="res://data/npcs/npc_gubler.tres" id="npc_gubler"]
 [ext_resource type="Resource" path="res://data/npcs/npc_zbinden_father.tres" id="npc_zbinden_father"]
 [ext_resource type="Resource" path="res://data/npcs/npc_zbinden_mother.tres" id="npc_zbinden_mother"]
@@ -334,6 +336,15 @@ rotation_degrees = Vector3(0, 0, 0)
 interaction_id = "brunnen_laub"
 prompt_text = "Laub herausfischen"
 label_text = "Laub"
+
+[node name="Lehnstuhl" parent="Interactables" instance=ExtResource("lehnstuhl") groups=["snap_to_ground"]]
+position = Vector3(-2, 0, -20.5)
+rotation_degrees = Vector3(0, 180, 0)
+metadata/ground_offset = -0.07
+
+[node name="BankDorfplatz" parent="Interactables" instance=ExtResource("sitzbank") groups=["snap_to_ground"]]
+position = Vector3(-2.5, 0, 121)
+rotation_degrees = Vector3(0, 180, 0)
 
 [node name="Vreni" parent="Interactables" instance=ExtResource("10_npc") groups=["snap_to_ground"]]
 position = Vector3(13, 0, 79)
@@ -943,6 +954,12 @@ rotation = Vector3(0, 1.5708, 0)
 script = ExtResource("npc_spot")
 spot_id = "gisler_haus"
 
+[node name="GislerTeig" type="Marker3D" parent="NpcSpots"]
+position = Vector3(-14.72, 0, 132)
+rotation = Vector3(0, 1.5708, 0)
+script = ExtResource("npc_spot")
+spot_id = "gisler_teig"
+
 [node name="BrunnenGisler" type="Marker3D" parent="NpcSpots"]
 position = Vector3(-5.5, 0, 118.5)
 rotation = Vector3(0, -2.522, 0)
@@ -984,7 +1001,7 @@ script = ExtResource("npc_spot")
 spot_id = "heim_vorplatz"
 
 [node name="EuleTuer" type="Marker3D" parent="NpcSpots"]
-position = Vector3(-2, 0, -20.3)
+position = Vector3(-2, 0, -20.25)
 script = ExtResource("npc_spot")
 spot_id = "eule_tuer"
 

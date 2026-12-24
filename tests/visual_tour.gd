@@ -6,7 +6,7 @@
 # Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
 # Mit -- --grafik=ultra (oder hoch, sehr_niedrig …) gilt dieses Grafikprofil; die echten Einstellungen
 # bleiben unberührt (eigene Datei user://tour/settings.cfg).
-# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, natur, dorf, heim, wegmarken, orte, lager, figuren, geschichte, entdeckungen, kompass, tagesplan, abbauen) nur diesen
+# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, natur, dorf, heim, wegmarken, orte, lager, figuren, bewegungen, geschichte, entdeckungen, kompass, tagesplan, abbauen) nur diesen
 # Teil (schneller beim Prüfen einzelner Fenster).
 # Mit -- --fps misst die Tour an jedem Aussichtspunkt die Bildrate (ohne VSync, nach dem Nachladen der Welt).
 extends Node
@@ -97,6 +97,10 @@ func _run() -> void:
 		return
 	if _only == "gegenstaende":
 		await _tour_items(state)
+		get_tree().quit()
+		return
+	if _only == "bewegungen":
+		await _tour_moves(state)
 		get_tree().quit()
 		return
 	if _only == "figuren":
@@ -597,6 +601,63 @@ func _tour_figures() -> void:
 	await _portrait("StationMaster", "f10_bahnhofvorstand")
 	await _portrait("BoatRenter", "f11_bootsverleiher")
 	await _portrait("ZbindenKid", "f12_nino")
+
+
+# Bewegungen (Grafik-Auftrag 11): Spielfigur bei der Arbeit, auf der Bank, beim Grüssen; Leute laut Tagesplan.
+func _tour_moves(state: PlayerState) -> void:
+	for tool_id: String in ["beil", "saege", "pickel"]:
+		state.inventory.add(tool_id, 1)
+	var wood := _node("GatherPoints/Totholz1") as GatherPoint
+	await _beside(wood.global_position, 1.3)
+	_player.work_on(wood.source)
+	await _action_photo("b1_hacken", 0.38)
+	_player.perform(FigureMoves.SAW, GameData.get_item("saege"), 3.0)
+	await _action_photo("b2_saegen", 0.8)
+	_player.perform(FigureMoves.GATHER, null, 3.0)
+	await _action_photo("b3_sammeln", 0.8)
+	_player.perform(FigureMoves.SALUTE)
+	await _action_photo("b4_pfadigruss", 0.9)
+	_player.perform(FigureMoves.DANCE)
+	await _action_photo("b5_tanzen", 1.4)
+	var bench := _node("Interactables/BankDorfplatz") as RestSpot
+	await _beside(bench.global_position + bench.global_basis.z * 1.0, 0.2)
+	_player.sit_on(bench.seat_for(_player.global_position))
+	await _action_photo("b6_bank", 1.2)
+	_player.stand_up()
+	_clock.set_time(0, 9.0)
+	await _photo(Vector3(-11, 1.8, 129.6), Vector3(-14.7, 0.9, 132), "b7_gisler_knetet")
+	_clock.set_time(0, 19.0)
+	await _photo(Vector3(-0.6, 1.5, 117.6), Vector3(-2.4, 0.8, 121), "b8_feierabend")
+	_clock.set_time(0, 20.8)
+	await _photo(Vector3(-4.2, 1.7, -16.6), Vector3(-8.6, 0.6, -13.2), "b9_am_feuer")
+	_clock.set_time(0, 5.9)
+	await _photo(Vector3(-0.6, 1.5, -17.2), Vector3(-2, 0.7, -20.3), "b10_lehnstuhl")
+	_clock.set_time(0, 9.0)
+	await _portrait("Vreni", "b11_garten")
+
+
+# Stellt die Spielfigur «distance» Meter südlich hin, Blick nach Norden auf den Ort.
+func _beside(place: Vector3, distance: float) -> void:
+	var world: GameWorld = _main.get_node("World")
+	_player.restore_transform(world.ground_position(place + Vector3(0, 0, distance), 0.05), 0.0)
+	await _frames(40)
+
+
+# Spielfigur von schräg vorn, «seconds» nach Beginn der Bewegung.
+func _action_photo(picture: String, seconds: float) -> void:
+	var camera: Camera3D = Camera3D.new()
+	camera.fov = 50.0
+	_main.add_child(camera)
+	var facing: Vector3 = _player.get_facing_direction()
+	camera.global_position = _player.global_position + facing * 1.2 + facing.cross(Vector3.UP) * 2.9 + Vector3.UP * 1.5
+	camera.look_at(_player.global_position + Vector3.UP * 0.85 + facing * 0.3)
+	camera.make_current()
+	_hud.visible = false
+	await get_tree().create_timer(seconds).timeout
+	await _save(picture)
+	_hud.visible = true
+	camera.queue_free()
+	await _frames(5)
 
 
 # Nahaufnahme von vorn, etwas seitlich.

@@ -38,7 +38,8 @@ Prüfung: GUT-Tests (Budgets, Pivot, Material) und Schaukasten tests/art/model_s
 | `tools/blender/lib/figure.py` | Figuren: Körper aus Querschnitten, Skelett, Animationen |
 | `tools/blender/lib/person_sheet.py` | Liest ein Konzeptblatt mit drei Ansichten: Umrisse, Masse, Umfärben, Textur aus drei Blickrichtungen |
 | `tools/blender/lib/person.py`, `person_gear.py` | Baut aus dem Blatt eine Person; Halstuch, Hut, Bäckermütze, Brille, Feldstecher, Zopf |
-| `tools/blender/lib/figure_moves.py` | Bewegungen der Leute (stehen, gehen, rennen, springen), auch gebückt für Ältere |
+| `tools/blender/lib/figure_moves.py` | Fortbewegung aller Figuren (stehen, gehen, rennen, springen), auch gebückt für Ältere |
+| `tools/blender/lib/figure_actions.py`, `body_pose.py` | Tätigkeiten und Gesten; `BodyPose` beugt Arme und Beine so, dass Hand oder Fuss an einem Ort ist |
 | `tools/textures/build_model_textures.py` | Macht aus den Konzeptbildern kachelbare Texturen und den Laub-Atlas. Nur einzelne: ` -- rubble rope` anhängen |
 | `tools/textures/build_house_textures.py` | Putz, Dachziegel, Schiefer und Pflastersteine aus den Bildern der Orte |
 | `tools/textures/build_plant_atlas.py` | Schneidet Büsche, Blumen, Schilf … aus den Konzeptblättern und baut Pflanzen-, Sammelstellen- und Schmuck-Atlas |
@@ -394,7 +395,7 @@ vorn auf den Körper. Regeln für weitere Figuren:
 - Konzeptblatt 1024 × 1024, Figur ganz von vorn, Arme in A-Pose, einfarbiger Hintergrund.
 - Die Knochen heissen wie im Humanoid-Profil von Godot (`Hips`, `LeftUpperArm` …). So passen später auch
   Animationen aus Mixamo (Auftrag 11).
-- Animationen `idle`, `walk`, `run`, `jump` entstehen im Skript aus Winkeln (Funktionen `idle`, `stride`, `jump`).
+- Animationen `idle`, `walk`, `run`, `jump` entstehen in `lib/figure_moves.py` aus Winkeln (`idle`, `stride`, `jump`).
   `scripts/player/figure_animator.gd` wählt sie nach dem Tempo der Figur; Schwellen und Schrittlängen stehen als
   Werte am Node `Animator` in `scenes/player/player_visual.tscn`.
 - Färbbare Teile sind eigene Objekte mit der Eigenschaft `swatch` (Halstuch). Der Import macht daraus ein `PaletteMesh`.
@@ -421,6 +422,38 @@ Gisler ← `npc_innkeeper`, Rüegg ← `npc_gubler`, Gubler ← `npc_rueegg`). N
 **Im Spiel:** `NpcData` (`data/npcs/`) hat `model`, `walk_stride` (Schrittlänge) und `held_item` (Gegenstand in der Hand).
 `scripts/player/hand_item.gd` hängt den Gegenstand an die Hand, `arm_hold.gd` hebt dafür den Unterarm, wenn der Gegenstand
 aufrecht gehört (`ItemData.held_upright`).
+
+#### Bewegungen (Auftrag 11)
+
+Jede Figur kann dieselben 27 Bewegungen: vier zum Gehen und 23 Tätigkeiten und Gesten (`FigureMoves` in
+`scripts/player/figure_moves.gd`). Eine neue Bewegung braucht drei Schritte:
+
+1. In `lib/figure_actions.py` eine Funktion schreiben und in `ACTIONS` eintragen. Man sagt nur, wohin Hände und Füsse
+   gehören (Meter für eine 1,70 m grosse Figur); Ellbogen und Knie beugen sich von selbst, auch bei kleinen Figuren:
+
+   ```python
+   def point(p: BodyPose, t: float) -> None:      # t läuft von 0 bis 1
+       share = hold(t, 0.22, 0.25)                # langsam hin, halten, zurück
+       p.hand_blend("Right", (0.24, 0.62, 1.34), share)
+   ```
+
+2. Den Namen in `FigureMoves` ergänzen (`LOOPS` oder `GESTURES`).
+3. Alle Figuren neu bauen: `python tools/blender/build_models.py characters --import`.
+
+| Wo eine Bewegung ausgelöst wird | Datei und Feld |
+|---|---|
+| Werkzeug (Beil, Pickel, Säge) | `data/items/*.tres`: `work_move` |
+| Sammeln von Hand | `data/gathering/*.tres`, Schritte in `data/harvest/`: `hand_move` |
+| Dorfleute laut Tagesplan | `data/npc_schedules/*.tres`: `move` (z. B. `knead`, `sit_ground`) |
+| Emotes | `data/balancing/chat.tres`: `emote_moves` |
+| Benutzen von Objekten | Szene: `Interactable.user_move` |
+| Hämmern nach dem Bauen | `data/balancing/player.tres`: `build_tool`, `build_seconds` |
+
+`FigureAnimator.perform` spielt die Bewegung und gibt das Werkzeug in die Hand; Weggehen bricht ab. Mitspieler sehen
+Tätigkeiten über `PlayerSync` (der Server prüft Name, Dauer und Werkzeug).
+
+**Aus der Liste im Copilot-Auftrag (7.3) noch offen**, weil es dazu noch kein Spielsystem gibt: Schwimmen, Angeln,
+Bogenschiessen, Paddeln, Ballspiele, Instrumente, Tragen, Schlafen. Sie kommen zusammen mit dem jeweiligen System.
 
 **Noch nicht umgesetzt:** Kleidung, Frisuren und Gesichter zum Auswählen für die Spielfigur (`figuren/kleidung/`, `char_faces`,
 `char_hair`, `char_base_*`). Die Bilder liegen bereit.

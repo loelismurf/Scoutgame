@@ -425,6 +425,7 @@ func _create_cursor() -> void:
 	_cursor.name = "Cursor"
 	_cursor.enabled = false
 	_cursor.repeat_seconds = GameData.rules.hit_interval_seconds
+	_cursor.user_move = &""  # siehe Player.work_on
 	var shape := CollisionShape3D.new()
 	var sphere := SphereShape3D.new()
 	sphere.radius = 0.6
@@ -469,6 +470,8 @@ func _on_cursor_used(user: Node3D) -> void:
 	_asked_spot_id = _cursor_spot_id
 	_asked_step = current_step(_asked_spot_id)
 	_asked_amount = current_amount(_asked_spot_id)
+	if _asked_step != null:
+		(user as Player).work_on(_asked_step)
 	Client.harvest(_asked_spot_id)
 
 

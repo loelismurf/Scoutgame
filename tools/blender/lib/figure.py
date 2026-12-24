@@ -193,11 +193,13 @@ def add_animation(rig: bpy.types.Object, name: str, seconds: float, pose_at: Cal
         pose = pose_at(frame / frames)
         for bone in rig.pose.bones:
             rest: Quaternion = bone.bone.matrix_local.to_quaternion()
-            x, y, z = pose.get(bone.name, (0.0, 0.0, 0.0))
-            turn = Matrix.Rotation(math.radians(z), 4, "Z") @ Matrix.Rotation(math.radians(y), 4, "Y") \
-                @ Matrix.Rotation(math.radians(x), 4, "X")
+            turn = pose.get(bone.name, (0.0, 0.0, 0.0))
+            if not isinstance(turn, Quaternion):                # Winkel in Grad statt fertiger Drehung (body_pose.py)
+                x, y, z = turn
+                turn = (Matrix.Rotation(math.radians(z), 4, "Z") @ Matrix.Rotation(math.radians(y), 4, "Y")
+                        @ Matrix.Rotation(math.radians(x), 4, "X")).to_quaternion()
             bone.rotation_mode = "QUATERNION"
-            bone.rotation_quaternion = rest.inverted() @ turn.to_quaternion() @ rest
+            bone.rotation_quaternion = rest.inverted() @ turn @ rest
             bone.keyframe_insert("rotation_quaternion", frame=frame)
             if bone.name == "Hips":
                 bone.location = rest.inverted() @ Vector(pose.get("Hips_move", (0.0, 0.0, 0.0)))

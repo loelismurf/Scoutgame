@@ -1,4 +1,5 @@
-# Bewegungen für alle Figuren mit dem Skelett aus lib/figure.py (läuft IN Blender).
+# Fortbewegung (stehen, gehen, rennen, springen) für alle Figuren mit dem Skelett aus lib/figure.py (läuft IN Blender).
+# Tätigkeiten und Gesten stehen in figure_actions.py; add_all legt beide an.
 # Eine Haltung ist eine Tabelle Knochen → Drehung in Grad (X = nach vorn schwingen, Y = seitlich, Z = Hochachse).
 
 import math
@@ -6,23 +7,20 @@ from collections.abc import Callable
 
 import bpy
 import figure as fg
+import figure_actions
 
 ARMS_HANG: float = 6.0          # Grad: So weit stehen hängende Arme vom Körper ab.
 
 
 class Moves:
-    """arm_angle: Winkel der Arme im Konzeptbild (A-Pose), damit sie in Ruhe neben dem Körper hängen."""
+    """base: Haltung im Stehen (siehe hanging_arms)."""
 
-    def __init__(self, arm_angle: float, elder: bool = False) -> None:
-        self.down = arm_angle - ARMS_HANG
-        self.elder = elder
+    def __init__(self, base: fg.Pose) -> None:
+        self.base = base
 
     def standing(self, extra: fg.Pose) -> fg.Pose:
-        pose: fg.Pose = {
-            "RightUpperArm": (0, self.down, 0), "LeftUpperArm": (0, -self.down, 0),
-            "RightLowerArm": (12, 3, 0), "LeftLowerArm": (12, -3, 0)}
-        if self.elder:                                          # leicht gebeugt
-            pose.update({"Spine": (-3, 0, 0), "Chest": (-5, 0, 0), "Head": (7, 0, 0)})
+        """Grundhaltung, «extra» kommt dazu."""
+        pose = dict(self.base)
         for bone, turn in extra.items():
             pose[bone] = tuple(a + b for a, b in zip(pose.get(bone, (0, 0, 0)), turn))
         return pose
@@ -60,8 +58,18 @@ class Moves:
             "RightLowerArm": (30, 0, 0), "LeftLowerArm": (30, 0, 0)})
 
 
-def add_all(rig: bpy.types.Object, arm_angle: float, elder: bool = False) -> None:
-    m = Moves(arm_angle, elder)
+def hanging_arms(arm_angle: float, elder: bool = False) -> fg.Pose:
+    """Haltung im Stehen. arm_angle: Winkel der Arme im Konzeptbild (A-Pose), damit sie neben dem Körper hängen."""
+    down = arm_angle - ARMS_HANG
+    pose: fg.Pose = {"RightUpperArm": (0, down, 0), "LeftUpperArm": (0, -down, 0),
+                     "RightLowerArm": (12, 3, 0), "LeftLowerArm": (12, -3, 0)}
+    if elder:                                                   # leicht gebeugt
+        pose.update({"Spine": (-3, 0, 0), "Chest": (-5, 0, 0), "Head": (7, 0, 0)})
+    return pose
+
+
+def add_all(rig: bpy.types.Object, base: fg.Pose, elder: bool = False) -> None:
+    m = Moves(base)
     slow = 0.7 if elder else 1.0
     table: list[tuple[str, float, Callable[[float], fg.Pose], int]] = [
         ("idle-loop", 4.0, m.idle, 6),
@@ -70,3 +78,4 @@ def add_all(rig: bpy.types.Object, arm_angle: float, elder: bool = False) -> Non
         ("jump", 0.2, m.jump, 2)]
     for name, seconds, pose, step in table:
         fg.add_animation(rig, name, seconds, pose, step)
+    figure_actions.add_all(rig, base)

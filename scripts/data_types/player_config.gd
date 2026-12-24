@@ -41,3 +41,9 @@ extends Resource
 @export_group("Sicherheit")
 ## Fällt die Figur unter diese Höhe (z. B. über den Weltrand), wird sie zum Startpunkt zurückgesetzt.
 @export_range(-500.0, 0.0, 1.0, "suffix:m") var fall_reset_height: float = 0.0
+
+@export_group("Bauen")
+## Werkzeug in der Hand nach dem Aufstellen eines Gebäudes, falls es im Rucksack ist.
+@export var build_tool: ItemData
+## So lange hämmert die Figur danach.
+@export_range(0.0, 5.0, 0.1, "suffix:s") var build_seconds: float = 1.4

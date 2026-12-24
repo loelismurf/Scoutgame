@@ -13,6 +13,8 @@ extends Resource
 @export var activity: String = ""
 ## Was die Figur dabei sagt, wenn sie nichts Besonderes zu sagen hat. Leer = ihr normaler Gruss.
 @export_multiline var say: String = ""
+## Bewegung dazu, sobald die Figur dort ist (FigureMoves, z. B. «sit_ground», «knead»). Leer = einfach stehen.
+@export var move: StringName = &""
 ## Nur an diesen Wochentagen (0 = Montag … 6 = Sonntag). Leer = jeden Tag.
 @export var only_weekdays: Array[int] = []
 ## Nur bei diesem Wetter (WeatherData.id, z. B. «regen»). Leer = bei jedem Wetter.

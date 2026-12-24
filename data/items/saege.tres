@@ -11,6 +11,7 @@ display_name = "Säge"
 description = "Eine handliche Bügelsäge – damit zerlegst du Äste und gefällte Stämme schneller."
 icon = ExtResource("icon")
 model = ExtResource("model")
+work_move = &"saw"
 color = Color(0.7, 0.72, 0.75, 1)
 category = "tool"
 buy_price = 15

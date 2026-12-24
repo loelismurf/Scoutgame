@@ -22,6 +22,8 @@ extends Resource
 @export var quick_phrases: Array[String] = []
 ## Emote-ID → was die anderen lesen, z. B. «winkt».
 @export var emotes: Dictionary = {}
+## Emote-ID → Bewegung der Figur (Name aus FigureMoves).
+@export var emote_moves: Dictionary[String, StringName] = {}
 
 @export_group("Melden und Moderation")
 ## So viele Nachrichten gehen als Zusammenhang mit einer Meldung mit.

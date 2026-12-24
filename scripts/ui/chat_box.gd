@@ -271,6 +271,7 @@ func _show_bubble(entry: Dictionary) -> void:
 		figure.add_child(bubble)
 	var text: String = describe(entry)
 	if String(entry.get("kind")) == ChatService.KIND_EMOTE:
+		_show_emote(figure, String(entry["text"]))
 		bubble.text = "* %s *" % TranslationServer.translate(String(GameData.chat.emotes.get(entry["text"], "")))
 	else:
 		bubble.text = text.substr(text.find(": ") + 2)
@@ -279,6 +280,16 @@ func _show_bubble(entry: Dictionary) -> void:
 	get_tree().create_timer(BUBBLE_SECONDS).timeout.connect(func() -> void:
 		if is_instance_valid(bubble) and _clock - float(bubble.get_meta(&"shown_at", 0.0)) >= BUBBLE_SECONDS - 0.1:
 			bubble.hide())
+
+
+func _show_emote(figure: Node3D, emote_id: String) -> void:
+	var move: StringName = GameData.chat.emote_moves.get(emote_id, &"")
+	if move.is_empty():
+		return
+	if figure is Player:
+		(figure as Player).show_move(move)
+	elif figure is RemotePlayer:
+		(figure as RemotePlayer).show_move(move)
 
 
 func _figure_of(player_id: int) -> Node3D:

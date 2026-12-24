@@ -90,10 +90,10 @@ def from_resources():
             continue
         with open(path, encoding="utf-8") as handle:
             content = handle.read()
-        plots = re.search(r'^plots = \{(.*?)\n\}', content, re.MULTILINE | re.DOTALL)
-        if plots:  # Lagerplätze: Anzeigenamen sind die Werte des Wörterbuchs
-            for value in re.findall(r':\s*"((?:[^"\\]|\\.)*)"', plots.group(1)):
-                found.append((unescape(value), rel))
+        # Lagerplätze und Emotes: Die Texte sind die Werte des Wörterbuchs
+        for table in re.findall(r'^(?:plots|emotes) = \{(.*?)\n\}', content, re.MULTILINE | re.DOTALL):
+            for value in re.findall(r':\s*"((?:[^"\\]|\\.)*)"', table):
+                found.append((unescape(value), "!" + rel))
         for match in field_pattern.finditer(content):
             raw = match.group(2)
             if raw.startswith('"') and not raw.rstrip().endswith('"'):

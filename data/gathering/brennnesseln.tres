@@ -10,3 +10,4 @@ prompt_text = "Fasern sammeln"
 item = ExtResource("2_fasern")
 amount = 2
 respawn_seconds = 300.0
+hand_move = &"pick_up"

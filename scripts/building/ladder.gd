@@ -16,6 +16,8 @@ extends Node3D
 
 
 func _ready() -> void:
+	_bottom.user_move = &""
+	_top.user_move = &""
 	_bottom.interacted.connect(_climb.bind(false))
 	_top.interacted.connect(_climb.bind(true))
 

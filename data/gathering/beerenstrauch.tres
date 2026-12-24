@@ -10,3 +10,4 @@ prompt_text = "Beeren pflücken"
 item = ExtResource("2_beeren")
 amount = 3
 respawn_seconds = 300.0
+hand_move = &"pick_bush"

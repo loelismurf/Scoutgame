@@ -2,7 +2,7 @@
 extends GutTest
 
 const NPC_SCENE: PackedScene = preload("res://scenes/npc/npc.tscn")
-const MOVES: Array[StringName] = [FigureAnimator.IDLE, FigureAnimator.WALK, FigureAnimator.RUN, FigureAnimator.JUMP]
+const WAYS: Array[StringName] = [FigureAnimator.IDLE, FigureAnimator.WALK, FigureAnimator.RUN, FigureAnimator.JUMP]
 const BONES: Array[String] = ["Hips", "Head", "LeftHand", "RightHand", "RightLowerArm", "RightFoot"]
 
 
@@ -49,6 +49,22 @@ func test_hand_can_be_emptied() -> void:
 	assert_null(model.find_child("H*RightHand", true, false), "nichts bleibt zurück")
 
 
+func test_player_figure_has_all_moves() -> void:
+	_check_model(load("res://assets/models/characters/char_scout_teen.glb") as PackedScene, "Spielfigur")
+
+
+func test_moves_in_data_exist() -> void:
+	for data: NpcData in GameData.get_all_npcs():
+		if data.schedule == null:
+			continue
+		for entry: NpcScheduleEntry in data.schedule.entries:
+			assert_true(entry.move.is_empty() or FigureMoves.is_known(entry.move), "%s: %s" % [data.id, entry.move])
+	for item: ItemData in GameData.get_all_items():
+		assert_true(item.work_move.is_empty() or FigureMoves.is_known(item.work_move), item.id)
+	for source: GatherSourceData in GameData.get_all_gather_sources():
+		assert_true(FigureMoves.is_known(source.hand_move), source.id)
+
+
 func _npc(id: String) -> Npc:
 	var npc: Npc = NPC_SCENE.instantiate()
 	npc.data = GameData.get_npc(id)
@@ -64,8 +80,11 @@ func _check_model(scene: PackedScene, label: String) -> void:
 	for bone: String in BONES:
 		assert_gte(skeleton.find_bone(bone), 0, "%s: Knochen %s" % [label, bone])
 	var player := model.get_node("AnimationPlayer") as AnimationPlayer
-	for move: StringName in MOVES:
+	for move: StringName in WAYS + FigureMoves.LOOPS + FigureMoves.GESTURES:
 		assert_true(player.has_animation(move), "%s: Bewegung %s" % [label, move])
+		if player.has_animation(move):
+			var repeats: bool = player.get_animation(move).loop_mode != Animation.LOOP_NONE
+			assert_eq(repeats, move in FigureMoves.LOOPS or move in WAYS and move != FigureAnimator.JUMP, "%s: %s endlos?" % [label, move])
 	model.free()
 
 

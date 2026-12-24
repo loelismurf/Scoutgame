@@ -15,6 +15,7 @@ from_hour = 6.0
 spot_id = "rueegg_wald"
 via = Array[String](["waldweg_1"])
 activity = "kontrolliert den Wald"
+move = &"look_out"
 say = "Morgens sieht man die frischen Spuren am besten. Hier war heute Nacht ein Dachs unterwegs."
 
 [sub_resource type="Resource" id="Entry_2"]
@@ -28,6 +29,7 @@ from_hour = 17.0
 spot_id = "rueegg_hochsitz"
 via = Array[String](["waldweg_1", "waldweg_2", "waldweg_3"])
 activity = "beobachtet Wild"
+move = &"look_out"
 say = "Pst! Leise … Am Abend kommen die Rehe aus dem Wald. Ein Förster muss wissen, wer hier wohnt."
 
 [sub_resource type="Resource" id="Entry_4"]

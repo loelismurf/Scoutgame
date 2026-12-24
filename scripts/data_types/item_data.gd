@@ -17,6 +17,8 @@ extends Resource
 @export var model: PackedScene
 ## In der Hand aufrecht halten (Stock, Fackel, Laterne) statt nach vorn wie ein Werkzeug.
 @export var held_upright: bool = false
+## Nur Werkzeuge: So arbeitet die Figur damit (Name aus FigureMoves, z. B. «chop» oder «saw»).
+@export var work_move: StringName = &""
 ## Platzhalterfarbe, solange es kein Bild gibt.
 @export var color: Color = Color.WHITE
 ## Wie viele davon auf einen Rucksackplatz passen.

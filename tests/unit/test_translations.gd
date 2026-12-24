@@ -96,3 +96,9 @@ func _gd_files(folder: String) -> PackedStringArray:
 	for sub: String in DirAccess.get_directories_at(folder):
 		files.append_array(_gd_files(folder.path_join(sub)))
 	return files
+
+
+func test_emotes_are_in_the_table_and_have_a_move() -> void:
+	for emote_id: String in GameData.chat.emotes:
+		_assert_in_table(GameData.chat.emotes[emote_id], emote_id)
+		assert_true(FigureMoves.is_known(GameData.chat.emote_moves.get(emote_id, &"")), "%s: Bewegung" % emote_id)

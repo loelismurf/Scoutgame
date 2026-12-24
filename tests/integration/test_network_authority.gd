@@ -149,3 +149,15 @@ func test_guest_may_not_dismantle_others_buildings() -> void:
 	bench.set_meta(&"access", Permissions.ACCESS_ALL)  # Host gibt die Bank für alle frei
 	assert_true(Client.handle_dismantle(GUEST, path, _ground(14, 14)), "jetzt freigegeben")
 	assert_eq(_guest_count("holz"), 6)
+
+
+func test_moves_of_guests_are_checked() -> void:
+	_sync.server_add_player(GUEST, "Dachs", "")
+	var animator := _sync.get_avatar(GUEST).get_node("Visual/Animator") as FigureAnimator
+	assert_false(_sync.accept_move(GUEST, &"fliegen", "", 1.0), "unbekannte Bewegung")
+	assert_false(_sync.accept_move(GUEST, FigureMoves.CHOP, "", NAN), "unsinnige Dauer")
+	assert_true(_sync.accept_move(GUEST, FigureMoves.CHOP, "beil", 9999.0))
+	assert_true(animator.is_performing(FigureMoves.CHOP), "die anderen sehen ihn hacken")
+	assert_between(animator.action_time_left(), 0.1, PlayerSync.MAX_MOVE_SECONDS, "nicht endlos")
+	assert_null(_sync.get_avatar(GUEST).find_child("HeldRightHand", true, false), "kein Beil im Rucksack, keines in der Hand")
+	assert_false(_sync.accept_move(GUEST, FigureMoves.WAVE, "", 0.0), "zu schnell hintereinander")

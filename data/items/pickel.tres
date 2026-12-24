@@ -11,6 +11,7 @@ display_name = "Pickel"
 description = "Selbst gemacht aus Holz und Stein. Damit klopfst du Steine doppelt so schnell ab. Geht nie kaputt."
 icon = ExtResource("icon")
 model = ExtResource("model")
+work_move = &"chop"
 color = Color(0.5, 0.52, 0.55, 1)
 category = "tool"
 buy_price = 0

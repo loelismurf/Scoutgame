@@ -17,6 +17,7 @@ var _target_yaw: float = 0.0
 var _has_position: bool = false
 
 @onready var _visual: Node3D = $Visual
+@onready var _animator: FigureAnimator = $Visual/Animator
 @onready var _name_label: Label3D = $Visual/NameLabel
 
 
@@ -49,6 +50,11 @@ func set_target(target_position: Vector3, yaw: float) -> void:
 ## Blickrichtung (für den Spielstand des Mitspielers).
 func get_yaw() -> float:
 	return _target_yaw
+
+
+## Tätigkeit oder Geste zeigen (Namen in FigureMoves).
+func show_move(move: StringName, tool: ItemData = null, seconds: float = 0.0) -> void:
+	_animator.perform(move, tool, seconds)
 
 
 func has_position() -> bool:

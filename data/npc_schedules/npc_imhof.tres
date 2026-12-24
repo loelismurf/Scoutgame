@@ -20,6 +20,7 @@ script = ExtResource("2_entry")
 from_hour = 7.0
 spot_id = "markt_imhof"
 activity = "am Marktstand"
+move = &"talk"
 say = "Frische Waldbeeren, Zopf und Kräuter! Heute ist Markttag auf dem Dorfplatz."
 only_weekdays = Array[int]([2])
 
@@ -36,6 +37,7 @@ script = ExtResource("2_entry")
 from_hour = 12.0
 spot_id = "brunnen_imhof"
 activity = "plaudert am Brunnen"
+move = &"talk"
 say = "Am Brunnen erfährt man alles, was im Dorf los ist. Fast alles."
 only_weekdays = Array[int]([0, 1, 3, 4, 5, 6])
 

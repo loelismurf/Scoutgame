@@ -13,6 +13,7 @@ say = "Noch wach? Ab ins Bett mit dir – morgen ist auch noch ein Tag."
 script = ExtResource("2_entry")
 from_hour = 7.0
 activity = "im Garten"
+move = &"gather"
 
 [sub_resource type="Resource" id="Entry_2"]
 script = ExtResource("2_entry")
@@ -28,6 +29,7 @@ script = ExtResource("2_entry")
 from_hour = 15.0
 spot_id = "brunnen_vreni"
 activity = "plaudert am Brunnen"
+move = &"talk"
 say = "Ich plaudere ein bisschen mit den anderen. Das gehört im Dorf dazu."
 only_weekdays = Array[int]([0, 1, 2, 3, 4, 6])
 

@@ -14,6 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 import figure as fg  # noqa: E402
+import figure_moves as moves  # noqa: E402
 import model_export as mx  # noqa: E402
 import model_shapes as ms  # noqa: E402
 from mathutils import Vector  # noqa: E402
@@ -262,52 +263,14 @@ def build_neckerchief() -> ms.Part:
 
 # ---------------------------------------------------------------------------------------------- Bewegung
 
-def standing(extra: fg.Pose) -> fg.Pose:
-    """Grundhaltung: Arme hängen neben dem Körper, Füsse etwas näher zusammen als im Bild. «extra» kommt dazu."""
-    pose: fg.Pose = {
-        "RightUpperArm": (0, ARMS_DOWN, 0), "LeftUpperArm": (0, -ARMS_DOWN, 0),
-        "RightLowerArm": (12, 5, 0), "LeftLowerArm": (12, -5, 0),
-        "RightHand": (0, 0, 55), "LeftHand": (0, 0, -55),
-        "RightUpperLeg": (0, 4, 0), "LeftUpperLeg": (0, -3, 0),
-        "RightFoot": (0, -3, 0), "LeftFoot": (0, 3, 0),
-    }
-    for bone, turn in extra.items():
-        pose[bone] = tuple(a + b for a, b in zip(pose.get(bone, (0, 0, 0)), turn))
-    return pose
-
-
-def idle(t: float) -> fg.Pose:
-    breath = math.sin(t * math.tau)
-    return standing({
-        "Chest": (-0.8 * breath, 0, 0), "Head": (0.6 * breath, 0, 3 * math.sin(t * math.tau + 1)),
-        "RightUpperArm": (1.5 * breath, -0.6 * breath, 0), "LeftUpperArm": (1.5 * breath, 0.6 * breath, 0),
-        "Hips_move": (0, 0, 0.003 * breath)})
-
-
-def stride(t: float, swing: float, knee: float, arm: float, elbow: float, lean: float, bounce: float) -> fg.Pose:
-    """Ein Schrittpaar. swing/arm: Ausschlag in Grad, knee/elbow: Beugung, lean: Vorlage, bounce: Wippen in Metern."""
-    turn = math.sin(t * math.tau)
-    pose: fg.Pose = {
-        "Hips": (-lean * 0.4, 0, 4 * turn), "Chest": (-lean * 0.6, 0, -8 * turn), "Head": (lean * 0.8, 0, 4 * turn),
-        "Hips_move": (0, 0, bounce * (math.cos(2 * t * math.tau) - 1) * 0.5)}
-    for side, phase in (("Right", 0.0), ("Left", math.pi)):
-        angle = t * math.tau + phase
-        forward = math.sin(angle)
-        lifted = max(math.cos(angle), 0.0) ** 1.5       # 1, während das Bein nach vorn schwingt
-        pose[side + "UpperLeg"] = (swing * forward + knee * 0.32 * lifted + lean * 0.4, 0, 0)
-        pose[side + "LowerLeg"] = (-6 - knee * lifted, 0, 0)
-        pose[side + "Foot"] = (8 * forward - 10 * max(-forward, 0) + 4, 0, 0)
-        pose[side + "UpperArm"] = (-arm * forward, 0, 0)
-        pose[side + "LowerArm"] = (elbow - 0.35 * arm * forward, 0, 0)
-    return standing(pose)
-
-
-def jump(_t: float) -> fg.Pose:
-    return standing({
-        "RightUpperLeg": (38, 0, 0), "RightLowerLeg": (-55, 0, 0), "RightFoot": (-15, 0, 0),
-        "LeftUpperLeg": (-8, 0, 0), "LeftLowerLeg": (-28, 0, 0), "LeftFoot": (-20, 0, 0), "Chest": (-6, 0, 0),
-        "RightUpperArm": (-20, -28, 0), "LeftUpperArm": (25, 28, 0),
-        "RightLowerArm": (30, 0, 0), "LeftLowerArm": (30, 0, 0)})
+# Haltung im Stehen: Arme hängen neben dem Körper, Füsse etwas näher zusammen als im Bild.
+STANDING: fg.Pose = {
+    "RightUpperArm": (0, ARMS_DOWN, 0), "LeftUpperArm": (0, -ARMS_DOWN, 0),
+    "RightLowerArm": (12, 5, 0), "LeftLowerArm": (12, -5, 0),
+    "RightHand": (0, 0, 55), "LeftHand": (0, 0, -55),
+    "RightUpperLeg": (0, 4, 0), "LeftUpperLeg": (0, -3, 0),
+    "RightFoot": (0, -3, 0), "LeftFoot": (0, 3, 0),
+}
 
 
 # ---------------------------------------------------------------------------------------------- Zusammenbau
@@ -370,10 +333,7 @@ def build() -> None:
     fg.bind(cloth, rig, lambda point: {"Chest": 1.0})
     cloth["swatch"] = "halstuch"  # Godot macht daraus ein PaletteMesh (tools/import/model_post_import.gd)
 
-    fg.add_animation(rig, "idle-loop", 4.0, idle, step=6)
-    fg.add_animation(rig, "walk-loop", 0.9, lambda t: stride(t, 27, 48, 24, 14, 3, 0.035), step=3)
-    fg.add_animation(rig, "run-loop", 0.6, lambda t: stride(t, 42, 85, 42, 62, 14, 0.06), step=2)
-    fg.add_animation(rig, "jump", 0.2, jump)
+    moves.add_all(rig, STANDING)
     mx.export_model(NAME, AREA)
 
 

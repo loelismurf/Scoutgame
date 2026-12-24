@@ -11,6 +11,7 @@
 #   Client → Server: eigene Position (_submit_transform). Der Server prüft sie mit MovementCheck;
 #                    unmögliche Sprünge setzt er zurück (_correct_position).
 #   Server → alle:   Positionen aller Figuren (_receive_transforms).
+#   Tätigkeiten (Beil schwingen, klettern, sitzen): Client → Server (_submit_move) → alle anderen (_show_move).
 #
 # Der Server schickt einem Client erst etwas, NACHDEM dieser _hello gesendet hat – dann ist dessen
 # Hauptszene sicher geladen (RPCs brauchen auf beiden Seiten denselben Node-Pfad).
@@ -29,6 +30,9 @@ const SPAWN_RING_SLOTS: int = 8
 const GROUP: StringName = &"player_sync"
 ## So lange wartet der Server, bis er einen abgewiesenen Client trennt (damit der Grund ankommt).
 const REJECT_DELAY_SECONDS: float = 0.5
+## Tätigkeiten: höchstens so viele pro Sekunde weitergeben und höchstens so lange am Stück.
+const MOVES_PER_SECOND: float = 6.0
+const MAX_MOVE_SECONDS: float = 5.0
 
 ## Ein Spieler ist dazugekommen oder gegangen (für Anzeigen wie «Wer ist online?»).
 signal roster_changed
@@ -63,6 +67,8 @@ func _ready() -> void:
 	if not Network.is_online():
 		return
 	Network.peer_disconnected.connect(_on_peer_disconnected)
+	if player != null:
+		player.performed.connect(_on_player_performed)
 	Network.connection_lost.connect(_on_connection_lost)
 	_send_timer = Timer.new()
 	_send_timer.wait_time = 1.0 / maxf(Network.config.position_updates_per_second, 1.0)
@@ -178,6 +184,43 @@ func _on_send_tick() -> void:
 		_submit_transform.rpc_id(1, player.global_position, player.get_yaw())
 
 
+func _on_player_performed(move: StringName, tool: ItemData, seconds: float) -> void:
+	var tool_id: String = tool.id if tool != null else ""
+	if Network.is_server():
+		_broadcast_move(multiplayer.get_unique_id(), move, tool_id, seconds)
+	elif _welcomed:
+		_submit_move.rpc_id(1, move, tool_id, seconds)
+
+
+## Nur Server: Tätigkeit eines Mitspielers prüfen, zeigen und weitergeben. Falsch oder zu schnell = ignorieren.
+func accept_move(peer_id: int, move: StringName, tool_id: String, seconds: float) -> bool:
+	if not _joined.has(peer_id) or not FigureMoves.is_known(move) or not is_finite(seconds):
+		return false
+	var entry: Dictionary = _joined[peer_id]
+	if _now() - float(entry.get("moved_at", -INF)) < 1.0 / MOVES_PER_SECOND:
+		return false
+	entry["moved_at"] = _now()
+	var state: PlayerState = Server.get_state(peer_id)
+	if not tool_id.is_empty() and (state == null or state.inventory.count(tool_id) <= 0):
+		tool_id = ""  # Werkzeug, das nicht im Rucksack ist
+	var length: float = clampf(seconds, 0.0, MAX_MOVE_SECONDS)
+	_show_move_of(peer_id, move, tool_id, length)
+	_broadcast_move(peer_id, move, tool_id, length)
+	return true
+
+
+func _broadcast_move(from_id: int, move: StringName, tool_id: String, seconds: float) -> void:
+	for peer_id: int in _joined:
+		if peer_id != from_id and peer_id in multiplayer.get_peers():
+			_show_move.rpc_id(peer_id, from_id, move, tool_id, seconds)
+
+
+func _show_move_of(peer_id: int, move: StringName, tool_id: String, seconds: float) -> void:
+	var avatar: RemotePlayer = _avatars.get(peer_id)
+	if avatar != null and FigureMoves.is_known(move):
+		avatar.show_move(move, GameData.get_item(tool_id) if not tool_id.is_empty() else null, seconds)
+
+
 func _broadcast_transforms() -> void:
 	if _joined.is_empty():
 		return
@@ -210,6 +253,12 @@ func _hello(wanted_name: String, access_key: String) -> void:
 func _submit_transform(new_position: Vector3, yaw: float) -> void:
 	if multiplayer.is_server():
 		accept_position(multiplayer.get_remote_sender_id(), new_position, yaw)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _submit_move(move: StringName, tool_id: String, seconds: float) -> void:
+	if multiplayer.is_server():
+		accept_move(multiplayer.get_remote_sender_id(), move, tool_id, seconds)
 
 
 ## Nur Server: einen Mitspieler anmelden (öffentlich, damit Tests es ohne Netzwerk prüfen können).
@@ -324,6 +373,11 @@ func _receive_transforms(transforms: Dictionary) -> void:
 		avatar.set_target(data[0], data[1])
 		if first_sight:
 			print("PlayerSync: «%s» sieht «%s»." % [_names.get(own_id, "?"), avatar.display_name])
+
+
+@rpc("authority", "call_remote", "reliable")
+func _show_move(peer_id: int, move: StringName, tool_id: String, seconds: float) -> void:
+	_show_move_of(peer_id, move, tool_id, seconds)
 
 
 @rpc("authority", "call_remote", "reliable")

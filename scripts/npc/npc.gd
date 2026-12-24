@@ -16,6 +16,9 @@ const TELEPORT_DISTANCE: float = 2.0
 
 ## So hoch über dem Kopf steht der Name (Meter).
 const NAME_HEIGHT: float = 0.3
+## So lange gestikuliert die Figur, wenn man sie anspricht, und so schnell dreht sie sich zu einem hin.
+const TALK_SECONDS: float = 6.0
+const TURN_SPEED: float = 6.0
 
 @export var data: NpcData
 ## Folgt dem Tagesplan. Begleiter-Figuren (CompanionManager) schalten das aus.
@@ -29,6 +32,9 @@ var is_walking: bool = false
 # Der Platz, an dem die Figur in der Welt steht (für Einträge ohne spot_id).
 var _home: Transform3D
 var _spots: Dictionary[String, NpcSpot] = {}
+var _animator: FigureAnimator = null
+# Mit wem die Figur gerade spricht (sie schaut ihn an).
+var _talking_to: Node3D = null
 
 @onready var _name_label: Label3D = $NameLabel
 @onready var _visual: Node3D = $Visual
@@ -55,20 +61,33 @@ func _show_model() -> void:
 	var model: Node3D = data.model.instantiate() as Node3D
 	model.name = "Model"
 	_visual.add_child(model)
-	HandItem.give(model, data.held_item)
-	var animator := FigureAnimator.new()
-	animator.name = "Animator"
-	animator.model = model
-	animator.walk_stride = data.walk_stride
-	_visual.add_child(animator)
+	_animator = FigureAnimator.new()
+	_animator.name = "Animator"
+	_animator.model = model
+	_animator.walk_stride = data.walk_stride
+	_animator.carried = data.held_item
+	_visual.add_child(_animator)
 	var body := model.find_child("Body", true, false) as MeshInstance3D
 	if body != null:
 		_name_label.position.y = body.get_aabb().end.y + NAME_HEIGHT
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	_face_listener(delta)
 	if use_schedule and data.schedule != null and _home != Transform3D():
 		follow_schedule()
+
+
+# Beim Sprechen dreht sich nur das Aussehen; Ort und Richtung der Figur bestimmt weiterhin der Tagesplan.
+func _face_listener(delta: float) -> void:
+	var yaw: float = PI
+	if _talking_to != null:
+		if not is_instance_valid(_talking_to) or _animator == null or not _animator.is_performing(FigureMoves.TALK):
+			_talking_to = null
+		else:
+			var offset: Vector3 = to_local(_talking_to.global_position)
+			yaw = atan2(offset.x, offset.z) + PI
+	_visual.rotation.y = lerp_angle(_visual.rotation.y, yaw, 1.0 - exp(-TURN_SPEED * delta))
 
 
 func _remember_home() -> void:
@@ -97,6 +116,8 @@ func follow_schedule() -> void:
 	var entry: NpcScheduleEntry = state["entry"]
 	if entry != current_entry:
 		current_entry = entry
+		if _animator != null:
+			_animator.rest_move = entry.move if not entry.move.is_empty() else FigureAnimator.IDLE
 		_name_label.text = data.display_name if entry.activity.is_empty() \
 			else "%s\n%s" % [data.display_name, tr(entry.activity)]
 	var route: Array[Vector3] = [_spot_transform((state["previous"] as NpcScheduleEntry).spot_id).origin]
@@ -144,5 +165,9 @@ func _ground(position: Vector3) -> Vector3:
 
 
 func _on_interacted(user: Node3D) -> void:
-	if user is Player:
-		Client.talk(self)
+	if not user is Player:
+		return
+	if _animator != null and not is_walking and _animator.rest_move not in FigureMoves.SITTING:
+		_talking_to = user
+		_animator.perform(FigureMoves.TALK, null, TALK_SECONDS)
+	Client.talk(self)

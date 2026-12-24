@@ -43,11 +43,11 @@ stunden)` (0 = aufheben); gespeichert in `moderation.json`. Ein Moderationsfenst
 
 | Datei | Was |
 |---|---|
-| `data/balancing/chat.tres` | Länge, Spam-Grenzen, Wiederholungszeit, Umkreis, Einstiegs-Quest, Schnellchat-Sätze, Emotes, Meldegründe, Zusammenhang, Aufbewahrung |
+| `data/balancing/chat.tres` | Länge, Spam-Grenzen, Wiederholungszeit, Umkreis, Einstiegs-Quest, Schnellchat-Sätze, Emotes, Meldegründe, Zusammenhang, Aufbewahrung. `emote_moves`: welche Bewegung die Figur zu einem Emote macht |
 | `data/moderation/blocked_words.tres` | gesperrte und erlaubte Wörter |
 
 ## Noch nicht drin
 
 - Privatnachrichten (brauchen Freundesliste und Altersgruppe), Altersgruppe beim ersten Start.
-- Moderationsfenster, Kontosperre; Emote-Animationen (heute Sprechblase und Chatzeile).
+- Moderationsfenster, Kontosperre.
 - Wortlisten für Schweizerdeutsch und weitere Sprachen ausbauen.

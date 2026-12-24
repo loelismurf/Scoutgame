@@ -171,3 +171,20 @@ func test_6_clock_weather_and_sky() -> void:
 	_clock.force_weather("sonnig")
 	assert_false(Server.request_rain_jump(PLAYER_ID).ok, "bei Sonne nicht")
 	_clock.forced_weather = null
+
+
+func test_7_sitting_on_a_bench() -> void:
+	var bench := _node("BankDorfplatz") as RestSpot
+	await _go_to(bench)
+	var before: Vector3 = _player.global_position
+	_player.sit_on(bench.seat_for(before))
+	await wait_physics_frames(60)
+	assert_true(_player.is_sitting())
+	assert_lt(Vector2(_player.global_position.x - bench.global_position.x, _player.global_position.z - bench.global_position.z).length(),
+		RestSpot.SEAT_HALF_WIDTH + 0.05, "sitzt auf der Bank")
+	assert_gt(_player.get_facing_direction().dot(bench.global_basis.z), 0.95, "Blick nach vorn")
+	var animator := _player.get_node("Visual/Animator") as FigureAnimator
+	assert_eq(animator.get_current(), FigureMoves.SIT_BENCH)
+	_player.stand_up()
+	assert_lt(_player.global_position.distance_to(before), 0.5, "steht wieder vor der Bank")
+	assert_false(animator.is_performing())

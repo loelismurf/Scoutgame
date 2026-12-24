@@ -125,6 +125,7 @@ func test_3_a_day_in_lindwil() -> void:
 	_set_time(MONDAY, 6.0)
 	var bakery: Vector3 = gisler.global_position
 	assert_string_contains((gisler.get_node("NameLabel") as Label3D).text, "backt Brot", "Tätigkeit unter dem Namen")
+	assert_eq((gisler.get_node("Visual/Animator") as FigureAnimator).rest_move, FigureMoves.KNEAD, "knetet dazu Teig")
 	_set_time(MONDAY, 12.03)
 	assert_true(gisler.is_walking, "um 12 Uhr geht er los")
 	var halfway: float = _flat_distance(gisler.global_position, bakery)
@@ -144,9 +145,11 @@ func test_3_a_day_in_lindwil() -> void:
 	assert_not_null(talk, "auf der Bank am Dorfplatz ansprechbar")
 	assert_string_contains(talk.text, "Feierabend!")
 
+	_set_time(MONDAY, 15.0)
+	var shop: Vector3 = gisler.global_position  # vor der Bäckerei
 	_clock.force_weather("regen")
 	_set_time(MONDAY, 12.5)
-	assert_lt(_flat_distance(gisler.global_position, bakery), 0.1, "bei Regen isst er in der Backstube")
+	assert_lt(_flat_distance(gisler.global_position, shop), 0.1, "bei Regen isst er in der Backstube")
 	_clock.forced_weather = null
 
 

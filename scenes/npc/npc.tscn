@@ -33,6 +33,7 @@ outline_size = 10
 [node name="Interactable" type="Area3D" parent="."]
 position = Vector3(0, 1, 0)
 script = ExtResource("3_interactable")
+user_move = &""
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
 shape = SubResource("SphereShape3D_reach")

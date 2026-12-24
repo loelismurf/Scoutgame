@@ -13,10 +13,20 @@ free_chat_after_quest = "main_1_2"
 quick_phrases = Array[String](["Hallo!", "Brauchst du Hilfe?", "Danke!", "Folge mir!", "Warte kurz!", "Gut gemacht!", "Ich komme!", "Tschüss!"])
 emotes = {
 "daumen_hoch": "zeigt Daumen hoch",
+"klatschen": "klatscht",
 "pfadigruss": "grüsst mit dem Pfadigruss",
+"schultern": "zuckt mit den Schultern",
 "tanzen": "tanzt",
 "winken": "winkt"
 }
+emote_moves = Dictionary[String, StringName]({
+"daumen_hoch": &"thumbs_up",
+"klatschen": &"clap",
+"pfadigruss": &"salute",
+"schultern": &"shrug",
+"tanzen": &"dance",
+"winken": &"wave"
+})
 report_context = 50
 report_reasons = Array[String](["Beleidigung", "Persönliche Daten", "Spam", "Belästigung", "Etwas anderes"])
 log_days = 30

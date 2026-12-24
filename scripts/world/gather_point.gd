@@ -43,6 +43,7 @@ var _tween: Tween = null
 func _ready() -> void:
 	assert(source != null, "GatherPoint %s: Keine GatherSourceData zugewiesen." % name)
 	_interactable.prompt_text = source.prompt_text
+	_interactable.user_move = &""  # siehe Player.work_on
 	if source.is_hard_work():
 		_interactable.repeat_seconds = GameData.rules.hit_interval_seconds
 	_interactable.interacted.connect(_on_interacted)
@@ -95,6 +96,7 @@ func _on_respawn_timer(deplete_number: int) -> void:
 
 func _on_interacted(user: Node3D) -> void:
 	if user is Player:
+		(user as Player).work_on(source)
 		Client.gather(self)
 
 

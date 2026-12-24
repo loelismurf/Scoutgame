@@ -13,7 +13,9 @@ say = "Psst … um fünf Uhr geht der Ofen an. Dann ist die Nacht vorbei."
 [sub_resource type="Resource" id="Entry_1"]
 script = ExtResource("2_entry")
 from_hour = 5.0
+spot_id = "gisler_teig"
 activity = "backt Brot"
+move = &"knead"
 
 [sub_resource type="Resource" id="Entry_2"]
 script = ExtResource("2_entry")
@@ -49,6 +51,7 @@ only_weathers = Array[String](["regen", "gewitter"])
 script = ExtResource("2_entry")
 from_hour = 13.0
 activity = "verkauft Brot"
+move = &"talk"
 
 [sub_resource type="Resource" id="Entry_7"]
 script = ExtResource("2_entry")
@@ -63,6 +66,7 @@ script = ExtResource("2_entry")
 from_hour = 18.0
 spot_id = "dorfplatz_bank"
 activity = "Feierabend"
+move = &"sit_bench"
 say = "Feierabend! Den ganzen Tag Teig kneten macht müde Arme."
 
 [sub_resource type="Resource" id="Entry_9"]

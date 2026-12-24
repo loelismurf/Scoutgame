@@ -1,4 +1,4 @@
-# Wählt die passende Bewegung einer Figur: stehen, gehen, rennen, springen.
+# Wählt die passende Bewegung einer Figur: stehen, gehen, rennen, springen – oder eine Tätigkeit (perform).
 #
 # Das Skript schaut nur, wie schnell sich die Figur durch die Welt bewegt. Darum funktioniert es für die eigene
 # Figur und für Mitspieler gleich, und der Server muss keine Animationen übertragen.
@@ -11,6 +11,8 @@ const IDLE: StringName = &"idle"
 const WALK: StringName = &"walk"
 const RUN: StringName = &"run"
 const JUMP: StringName = &"jump"
+## Bricht nicht ab, wenn sich die Figur dabei bewegt.
+const KEEPS_MOVING: Array[StringName] = [FigureMoves.CLIMB]
 ## Weiter als so viele Meter pro Schritt: Die Figur wurde versetzt (Laden, Zurücksetzen), nicht bewegt.
 const TELEPORT_DISTANCE: float = 2.0
 ## So schnell folgt das gemessene Tempo dem echten (gleicht ruckelnde Netzwerk-Positionen aus).
@@ -32,6 +34,18 @@ const PATH_CHECK_DISTANCE: float = 0.1
 ## Überblendung zwischen zwei Bewegungen in Sekunden.
 @export var blend_time: float = 0.18
 
+## Was die Figur tut, wenn sie steht (z. B. sitzen, kneten). Laut Tagesplan; sonst einfach stehen.
+var rest_move: StringName = IDLE:
+	set(value):
+		rest_move = value
+		if is_node_ready() and _tool == null:
+			HandItem.give(model, _usual_item())
+## Was sie immer in der Hand hat, wenn sie gerade kein Werkzeug braucht (null = nichts). Im Sitzen legt sie es weg.
+var carried: ItemData = null
+
+var _action: StringName = &""
+var _action_left: float = 0.0
+var _tool: ItemData = null
 var _player: AnimationPlayer
 var _last_position: Vector3
 var _velocity: Vector3 = Vector3.ZERO
@@ -44,6 +58,7 @@ var _path_lift: float = 0.0
 func _ready() -> void:
 	_player = model.get_node("AnimationPlayer") as AnimationPlayer
 	_player.play(IDLE)
+	HandItem.give(model, _usual_item())
 	_last_position = _figure.global_position
 
 
@@ -51,6 +66,10 @@ func _physics_process(delta: float) -> void:
 	var moved: Vector3 = _figure.global_position - _last_position
 	_last_position = _figure.global_position
 	_stand_on_path(delta)
+	if is_performing():
+		_action_left -= delta
+		if _action_left <= 0.0:
+			stop_action()
 	if moved.length() > TELEPORT_DISTANCE:
 		_velocity = Vector3.ZERO
 		return
@@ -71,13 +90,54 @@ func get_current() -> StringName:
 	return StringName(_player.assigned_animation)
 
 
+## Tätigkeit oder Geste (FigureMoves). tool: Gegenstand in der Hand. seconds: Dauer, 0 = einmal durchspielen.
+## Wer dieselbe Tätigkeit noch macht, macht sie einfach weiter. Weggehen bricht ab.
+func perform(move: StringName, tool: ItemData = null, seconds: float = 0.0) -> void:
+	if not _player.has_animation(move):
+		push_warning("FigureAnimator: Bewegung «%s» fehlt." % move)
+		return
+	var repeats: bool = _player.get_animation(move).loop_mode != Animation.LOOP_NONE
+	if _action == move and not repeats and get_current() == move:
+		_player.seek(0.0)
+	_action = move
+	_action_left = seconds if seconds > 0.0 else _player.get_animation(move).length
+	if tool != _tool:
+		_tool = tool
+		HandItem.give(model, tool if tool != null else _usual_item())
+
+
+func is_performing(move: StringName = &"") -> bool:
+	return not _action.is_empty() and (move.is_empty() or _action == move)
+
+
+## Restliche Sekunden der laufenden Tätigkeit.
+func action_time_left() -> float:
+	return _action_left if is_performing() else 0.0
+
+
+func stop_action() -> void:
+	_action = &""
+	if _tool != null:
+		_tool = null
+		HandItem.give(model, _usual_item())
+
+
+func _usual_item() -> ItemData:
+	return null if rest_move in FigureMoves.SITTING else carried
+
+
 ## Spielt die Bewegung, die zu diesem Tempo passt. Gehen und Rennen laufen so schnell wie die Figur.
 func update_animation(velocity: Vector3) -> void:
 	var speed: float = Vector2(velocity.x, velocity.z).length()
+	if is_performing():
+		if speed < walk_from or _action in KEEPS_MOVING:
+			_play(_action, 1.0)
+			return
+		stop_action()
 	if absf(velocity.y) > jump_from:
 		_play(JUMP, 1.0)
 	elif speed < walk_from:
-		_play(IDLE, 1.0)
+		_play(rest_move, 1.0)
 	elif speed < run_from:
 		_play(WALK, speed * _player.get_animation(WALK).length / walk_stride)
 	else:

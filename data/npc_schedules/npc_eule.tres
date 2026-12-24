@@ -8,6 +8,7 @@ script = ExtResource("2_entry")
 from_hour = 0.0
 spot_id = "eule_tuer"
 activity = "döst im Lehnstuhl"
+move = &"doze"
 say = "Hm? Ach, du bist es. Eine alte Eule schläft nur mit einem Auge."
 
 [sub_resource type="Resource" id="Entry_1"]
@@ -16,6 +17,7 @@ from_hour = 6.0
 spot_id = "eule_aussicht"
 via = Array[String](["heim_vorplatz"])
 activity = "Morgenrunde"
+move = &"look_out"
 say = "Jeden Morgen schaue ich vom Aussichtspunkt ins Tal. Man sieht, wer schon wach ist."
 
 [sub_resource type="Resource" id="Entry_2"]
@@ -23,6 +25,7 @@ script = ExtResource("2_entry")
 from_hour = 6.0
 spot_id = "eule_tuer"
 activity = "schaut dem Regen zu"
+move = &"sit_bench"
 say = "Bei dem Wetter lasse ich die Morgenrunde aus. Meine Knie mögen keinen Regen."
 only_weathers = Array[String](["regen", "gewitter"])
 
@@ -36,6 +39,7 @@ script = ExtResource("2_entry")
 from_hour = 20.0
 spot_id = "eule_feuer"
 activity = "erzählt am Feuer"
+move = &"talk"
 say = "Setz dich ans Feuer! Früher sassen hier jeden Abend zwanzig Pfadis und haben gesungen."
 
 [sub_resource type="Resource" id="Entry_5"]
@@ -43,6 +47,7 @@ script = ExtResource("2_entry")
 from_hour = 20.0
 spot_id = "eule_tuer"
 activity = "erzählt drinnen"
+move = &"sit_bench"
 say = "Bei Regen erzählen wir drinnen weiter. Feuer machen wir morgen wieder."
 only_weathers = Array[String](["regen", "gewitter"])
 
@@ -51,6 +56,7 @@ script = ExtResource("2_entry")
 from_hour = 22.5
 spot_id = "eule_tuer"
 activity = "döst im Lehnstuhl"
+move = &"doze"
 say = "Hm? Ach, du bist es. Eine alte Eule schläft nur mit einem Auge."
 
 [resource]

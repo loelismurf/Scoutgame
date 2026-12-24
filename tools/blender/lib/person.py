@@ -558,7 +558,8 @@ class Person:
         if not material.exists():
             material.write_text(MATERIAL_FILE.format(name=self.name), encoding="utf-8", newline="\n")
         slope = self.joints["LeftAlong"]
-        moves.add_all(rig, math.degrees(math.atan2(abs(slope[0]), slope[1])), self.look.elder)
+        arm_angle = math.degrees(math.atan2(abs(slope[0]), slope[1]))
+        moves.add_all(rig, moves.hanging_arms(arm_angle, self.look.elder), self.look.elder)
         return rig
 
 

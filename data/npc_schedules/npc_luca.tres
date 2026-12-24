@@ -33,6 +33,7 @@ script = ExtResource("2_entry")
 from_hour = 20.0
 spot_id = "luca_feuer"
 activity = "sitzt am Feuer"
+move = &"sit_ground"
 say = "Am Feuer schmeckt sogar Brot besser. Setz dich!"
 only_weekdays = Array[int]([0, 1, 2, 3, 5, 6])
 

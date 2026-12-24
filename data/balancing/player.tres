@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="PlayerConfig" format=3]
 
 [ext_resource type="Script" path="res://scripts/data_types/player_config.gd" id="1_config"]
+[ext_resource type="Resource" path="res://data/items/beil.tres" id="beil"]
 
 [resource]
 script = ExtResource("1_config")
@@ -16,3 +17,4 @@ coyote_time = 0.12
 jump_buffer_time = 0.12
 interaction_radius = 1.5
 fall_reset_height = -20.0
+build_tool = ExtResource("beil")

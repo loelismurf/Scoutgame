@@ -1,4 +1,4 @@
-# Spielerfigur: Gehen, Rennen, Springen und Klettern relativ zur Kamera, plus Auslösen von Interaktionen.
+# Spielerfigur: Gehen, Rennen, Springen, Klettern und Sitzen relativ zur Kamera, plus Auslösen von Interaktionen.
 #
 # Zusammenspiel:
 # - Alle Zahlenwerte kommen aus einer PlayerConfig-Ressource (data/balancing/player.tres).
@@ -10,17 +10,24 @@
 class_name Player
 extends CharacterBody3D
 
+## Die Figur beginnt eine Tätigkeit. PlayerSync zeigt sie den Mitspielern.
+signal performed(move: StringName, tool: ItemData, seconds: float)
+
 ## Werte für Bewegung, Sprung und Interaktion.
 @export var config: PlayerConfig
 ## Gruppe der eigenen Figur (genau eine pro Programm).
 const LOCAL_GROUP: StringName = &"local_player"
 ## Weiter als so viele Meter von der Leiter weg? Dann wurde die Figur versetzt – Klettern abbrechen.
 const CLIMB_BREAK_DISTANCE: float = 1.0
+## Klettern und Sitzen dauern beliebig lang: So viele Sekunden werden jeweils angesagt und rechtzeitig verlängert.
+const HOLD_SECONDS: float = 1.0
+const HOLD_RENEW_BEFORE: float = 0.3
 
 ## Kennung beim Server. Solo und Host: immer 1 (Server.LOCAL_PLAYER_ID).
 @export var player_id: int = 1
 
 @onready var _visual: Node3D = $Visual
+@onready var _animator: FigureAnimator = $Visual/Animator
 @onready var _camera_rig: CameraRig = $CameraRig
 @onready var _interactor: Interactor = $Interactor
 
@@ -37,6 +44,10 @@ var _controls_enabled: bool = true
 # Restliche Punkte beim Klettern (leer = die Figur klettert nicht) und wo sie zuletzt geklettert ist.
 var _climb_points: Array[Vector3] = []
 var _climb_position: Vector3
+# Sitzt die Figur? Dann steht hier, wohin sie beim Aufstehen zurückgeht.
+var _is_sitting: bool = false
+var _stand_up_position: Vector3
+var _seat: Transform3D
 # Zeit bis zum nächsten Schlag bei Arbeiten, die man mit gedrückter Taste wiederholt (Baum fällen …).
 var _repeat_timer: float = 0.0
 # «Benutzen» wurde im Spiel gedrückt und ist noch unten.
@@ -52,6 +63,7 @@ func _ready() -> void:
 	Network.ensure_started()
 	if Network.is_server():
 		Server.register_player(player_id, self)
+	Client.request_finished.connect(_on_request_finished)
 	Events.menu_toggled.connect(func(is_open: bool) -> void: _controls_enabled = not is_open)
 
 
@@ -86,6 +98,9 @@ func _physics_process(delta: float) -> void:
 	if is_climbing():
 		_climb(delta)
 		return
+	if _is_sitting:
+		_sit(delta)
+		return
 	_apply_gravity(delta)
 	_try_jump()
 	_move_horizontally(delta)
@@ -106,13 +121,84 @@ func is_climbing() -> bool:
 	return not _climb_points.is_empty()
 
 
+## Setzt sich hin (Bank, Baumstamm). «seat»: Ort am Boden, −Z = Blickrichtung. Gehen oder Springen = aufstehen.
+func sit_on(seat: Transform3D) -> void:
+	if _is_sitting or is_climbing():
+		return
+	_is_sitting = true
+	_stand_up_position = global_position
+	_seat = seat
+	velocity = Vector3.ZERO
+
+
+func is_sitting() -> bool:
+	return _is_sitting
+
+
+# Im Sitzen gibt es keine Kollision, sonst würde die Bank die Figur wegschieben.
+func _sit(delta: float) -> void:
+	var wants_up: bool = _jump_buffer_timer > 0.0 or _controls_enabled \
+		and Input.get_vector("move_left", "move_right", "move_forward", "move_back") != Vector2.ZERO
+	if wants_up:
+		stand_up()
+		return
+	global_position = global_position.lerp(_seat.origin, 1.0 - exp(-config.turn_speed * delta))
+	_turn_towards(-_seat.basis.z, delta)
+	_keep_doing(FigureMoves.SIT_BENCH)
+
+
+func stand_up() -> void:
+	if not _is_sitting:
+		return
+	_is_sitting = false
+	_jump_buffer_timer = 0.0
+	global_position = _stand_up_position
+	_animator.stop_action()
+
+
+## Tätigkeit oder Geste zeigen, auch den Mitspielern (Namen in FigureMoves).
+func perform(move: StringName, tool: ItemData = null, seconds: float = 0.0) -> void:
+	show_move(move, tool, seconds)
+	performed.emit(move, tool, seconds)
+
+
+## Wie perform, aber nur hier (z. B. Emotes: Die Chat-Nachricht erreicht die anderen ohnehin).
+func show_move(move: StringName, tool: ItemData = null, seconds: float = 0.0) -> void:
+	if not _is_sitting or move in FigureMoves.SITTING:
+		_animator.perform(move, tool, seconds)
+
+
+## Ein Schlag oder Griff bei der Arbeit: mit dem passenden Werkzeug aus dem Rucksack, sonst von Hand.
+func work_on(step: HarvestStep) -> void:
+	var state: PlayerState = Client.get_state()
+	var tool: ItemData = step.best_tool(state.inventory) if state != null else null
+	var by_hand: bool = tool == null or tool.work_move.is_empty()
+	# Etwas länger als bis zum nächsten Schlag: Mit gedrückter Taste geht die Bewegung ohne Pause weiter.
+	var seconds: float = GameData.rules.hit_interval_seconds + HOLD_RENEW_BEFORE if step.is_hard_work() else 0.0
+	perform(step.hand_move if by_hand else tool.work_move, tool, seconds)
+
+
+func _keep_doing(move: StringName) -> void:
+	if not _animator.is_performing(move) or _animator.action_time_left() < HOLD_RENEW_BEFORE:
+		perform(move, null, HOLD_SECONDS)
+
+
+func _on_request_finished(action: StringName, ok: bool, _target: Variant) -> void:
+	if action == &"build" and ok:
+		var state: PlayerState = Client.get_state()
+		var has_tool: bool = config.build_tool != null and state != null and state.inventory.count(config.build_tool.id) > 0
+		perform(FigureMoves.HAMMER, config.build_tool if has_tool else null, config.build_seconds)
+
+
 # Beim Klettern bewegt sich die Figur ohne Schwerkraft und ohne Kollision genau auf der Leiter.
 func _climb(delta: float) -> void:
 	var let_go: bool = _jump_buffer_timer > 0.0
 	if let_go or global_position.distance_to(_climb_position) > CLIMB_BREAK_DISTANCE:
 		_climb_points.clear()
 		_jump_buffer_timer = 0.0
+		_animator.stop_action()
 		return
+	_keep_doing(FigureMoves.CLIMB)
 	var target: Vector3 = _climb_points[0]
 	var to_target: Vector3 = target - global_position
 	to_target.y = 0.0
@@ -122,6 +208,8 @@ func _climb(delta: float) -> void:
 	_climb_position = global_position
 	if global_position.is_equal_approx(target):
 		_climb_points.remove_at(0)
+		if _climb_points.is_empty():
+			_animator.stop_action()
 
 
 # Benutzt das aktuelle Ziel. Arbeiten mit Schlägen haben eine kurze Pause – schneller drücken hilft nicht.
@@ -133,6 +221,8 @@ func _use_target() -> void:
 		if _repeat_timer > 0.0:
 			return
 		_repeat_timer = target.repeat_seconds
+	if not target.user_move.is_empty():
+		perform(target.user_move)
 	_interactor.try_interact()
 
 
@@ -160,6 +250,7 @@ func restore_transform(position: Vector3, yaw: float) -> void:
 	global_position = position
 	velocity = Vector3.ZERO
 	_climb_points.clear()
+	_is_sitting = false
 	_visual.rotation.y = yaw
 	reset_physics_interpolation()
 	_camera_rig.snap_to_target(yaw)
