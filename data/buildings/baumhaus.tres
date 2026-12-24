@@ -8,6 +8,7 @@
 [ext_resource type="Resource" path="res://data/items/seil.tres" id="6_seil"]
 [ext_resource type="Resource" path="res://data/items/bretter.tres" id="7_bretter"]
 [ext_resource type="Resource" path="res://data/items/naegel.tres" id="8_naegel"]
+[ext_resource type="Texture2D" path="res://assets/icons/buildings/baumhaus.png" id="icon"]
 
 [sub_resource type="Resource" id="Amount_0_0"]
 script = ExtResource("2_amount")
@@ -106,6 +107,7 @@ script = ExtResource("1_building")
 id = "baumhaus"
 display_name = "Baumhaus"
 description = "Ein Häuschen in der Astgabel eines grossen Baums – gebaut in 4 Etappen, gern mit Hilfe."
+icon = ExtResource("icon")
 costs = Array[ExtResource("2_amount")]([])
 scene = ExtResource("4_scene")
 footprint = Vector3(4.4, 6.5, 4.4)

@@ -8,6 +8,7 @@
 [ext_resource type="Resource" path="res://data/items/holz.tres" id="6_holz"]
 [ext_resource type="Resource" path="res://data/items/bretter.tres" id="7_bretter"]
 [ext_resource type="Resource" path="res://data/items/seil.tres" id="8_seil"]
+[ext_resource type="Texture2D" path="res://assets/icons/buildings/aussichtsturm.png" id="icon"]
 
 [sub_resource type="Resource" id="Amount_0_0"]
 script = ExtResource("2_amount")
@@ -119,6 +120,7 @@ script = ExtResource("1_building")
 id = "aussichtsturm"
 display_name = "Aussichtsturm"
 description = "Ein Turm aus Rundholz mit Treppen und Aussicht – gebaut in 5 Etappen, gern mit Hilfe."
+icon = ExtResource("icon")
 costs = Array[ExtResource("2_amount")]([])
 scene = ExtResource("4_scene")
 footprint = Vector3(5.2, 9.5, 5.2)

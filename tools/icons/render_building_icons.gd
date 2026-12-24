@@ -1,0 +1,99 @@
+# Fotografiert Bauten (data/buildings/) mit durchsichtigem Hintergrund – für die Bilder im Baumenü.
+# Bauprojekte erscheinen fertig gebaut.
+#
+#   godot --path . -s tools/icons/render_building_icons.gd -- [<id> …]
+#
+# Ohne Namen werden alle Bauten fotografiert.
+extends SceneTree
+
+const BUILDINGS: String = "res://data/buildings/"
+const TARGET: String = "res://assets/icons/buildings/"
+const SIZE: int = 256
+## Blickrichtung: schräg von vorne oben.
+const VIEW := Vector3(0.75, 0.5, -1.0)
+const MARGIN: float = 0.03
+
+
+func _initialize() -> void:
+	_run()
+
+
+func _run() -> void:
+	var ids: PackedStringArray = OS.get_cmdline_user_args()
+	if ids.is_empty():
+		for file: String in ResourceLoader.list_directory(BUILDINGS):
+			ids.append(file.get_basename())
+	var viewport := _make_studio()
+	var camera: Camera3D = viewport.get_node("Camera")
+	await process_frame
+	for id: String in ids:
+		var building: Node3D = (_scene_of(id)).instantiate()
+		var model: Node3D = building.get_node("Model")
+		building.remove_child(model)
+		building.free()
+		viewport.add_child(model)
+		var bounds: AABB = ArtStandards.mesh_bounds(model)
+		camera.position = bounds.get_center() + VIEW.normalized() * 30.0
+		camera.look_at(bounds.get_center())
+		camera.size = _needed_size(bounds, camera) * 1.05
+		for frame: int in 4:
+			await process_frame
+		var image: Image = _crop(viewport.get_texture().get_image())
+		image.resize(SIZE, SIZE, Image.INTERPOLATE_LANCZOS)
+		if image.save_png(TARGET.path_join(id + ".png")) != OK:
+			push_error("Speichern fehlgeschlagen: " + id)
+		model.free()
+	quit()
+
+
+# Nur die Szene, nicht der ganze Bauplan: Dessen Bild gibt es vielleicht noch nicht.
+func _scene_of(id: String) -> PackedScene:
+	return load("res://scenes/buildings/%s.tscn" % id)
+
+
+func _make_studio() -> SubViewport:
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(SIZE, SIZE) * 3
+	viewport.transparent_bg = true
+	viewport.own_world_3d = true
+	viewport.msaa_3d = Viewport.MSAA_4X
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(viewport)
+	var world := WorldEnvironment.new()
+	world.environment = Environment.new()
+	world.environment.background_mode = Environment.BG_COLOR
+	world.environment.background_color = Color(0.8, 0.8, 0.8, 0.0)
+	world.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	world.environment.ambient_light_color = Color(0.95, 0.95, 1.0)
+	world.environment.ambient_light_energy = 0.75
+	viewport.add_child(world)
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-48, 195, 0)
+	sun.light_energy = 1.35
+	sun.light_color = Color(1.0, 0.96, 0.88)
+	viewport.add_child(sun)
+	var camera := Camera3D.new()
+	camera.name = "Camera"
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.near = 0.05
+	camera.far = 80.0
+	viewport.add_child(camera)
+	return viewport
+
+
+# Schneidet auf den Gegenstand zu, mit gleichmässigem Rand.
+func _crop(image: Image) -> Image:
+	var used: Rect2i = image.get_used_rect()
+	var side: int = roundi(maxi(used.size.x, used.size.y) / (1.0 - 2.0 * MARGIN))
+	var square := Image.create_empty(side, side, false, image.get_format())
+	square.blit_rect(image, used, (Vector2i(side, side) - used.size) / 2)
+	return square
+
+
+# Wie gross der Bildausschnitt sein muss, damit alle Ecken des Gegenstands hineinpassen.
+func _needed_size(bounds: AABB, camera: Camera3D) -> float:
+	var reach: float = 0.01
+	for corner: int in 8:
+		var point: Vector3 = camera.basis.inverse() * (bounds.get_endpoint(corner) - bounds.get_center())
+		reach = maxf(reach, maxf(absf(point.x), absf(point.y)))
+	return reach * 2.0

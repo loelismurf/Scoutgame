@@ -6,6 +6,8 @@ extends Resource
 @export var id: String = ""
 @export var display_name: String = ""
 @export_multiline var description: String = ""
+## Bild im Baumenü (assets/icons/buildings/, erzeugt mit tools/icons/render_building_icons.gd).
+@export var icon: Texture2D
 ## Benötigtes Material.
 @export var costs: Array[ItemAmount] = []
 ## Die Szene, die nach dem Bauen in der Welt steht.
