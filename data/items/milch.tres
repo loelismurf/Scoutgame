@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/icons/items/milch.png" id="icon"]
+[ext_resource type="PackedScene" path="res://assets/models/items/milch.glb" id="model"]
+
+[resource]
+script = ExtResource("1_item")
+id = "milch"
+display_name = "Milch"
+description = "Frische Alpmilch, noch warm. Gibt Kraft für unterwegs."
+icon = ExtResource("icon")
+model = ExtResource("model")
+color = Color(0.95, 0.94, 0.9, 1)
+sell_price = 4
+category = "food"
+energy = 20

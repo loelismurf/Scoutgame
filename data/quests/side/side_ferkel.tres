@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="interact"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+[ext_resource type="Script" path="res://scripts/data_types/item_amount.gd" id="item_amount"]
+[ext_resource type="Resource" path="res://data/items/ei.tres" id="i_ei"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("interact")
+description = "Such das Ferkel bei den Schafen"
+interaction_id = "farm_ferkel_1"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("interact")
+description = "Es ist weitergerannt: Such es unten am Weg"
+interaction_id = "farm_ferkel_2"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("interact")
+description = "Führ das Ferkel zum Gehege zurück"
+interaction_id = "farm_ferkel_3"
+
+[sub_resource type="Resource" id="Objective_3"]
+script = ExtResource("talk")
+description = "Sag Nino, dass alle Ferkel da sind"
+npc_id = "npc_zbinden_kid"
+
+[sub_resource type="Resource" id="Reward_0"]
+script = ExtResource("item_amount")
+item = ExtResource("i_ei")
+amount = 2
+
+[resource]
+script = ExtResource("quest")
+id = "side_ferkel"
+title = "Das ausgerissene Ferkel"
+description = "Ein Ferkel ist durch den Zaun geschlüpft. Hilf Nino, es zurückzubringen."
+category = "side"
+giver_npc_id = "npc_zbinden_kid"
+offer_text = "Hilfe! Unser kleinstes Ferkel ist durch den Zaun geschlüpft! Ich glaube, es ist zu den Schafen hinüber. Geh langsam auf es zu, dann erschrickt es nicht."
+completion_text = "Du hast es gefunden! Es heisst jetzt Houdini. Weil es immer ausbricht."
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2"), SubResource("Objective_3")])
+reward_items = Array[ExtResource("item_amount")]([SubResource("Reward_0")])
+reward_xp = 55
+reward_skills = Array[String](["natur", "ueberleben"])
+reward_batzen = 15

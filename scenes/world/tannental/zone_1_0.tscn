@@ -159,6 +159,72 @@ transform = Transform3D(0.2025, 0, -0.9898, 0, 1, 0, 1.4055, 0, 0.1426, -20.7853
 [node name="Pfosten21" parent="Alp" instance=ExtResource("9_kit_zaun_post")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.9408, 0, 1.576)
 
+[node name="Gehege00" parent="Alp" instance=ExtResource("8_kit_zaun_fence_2m")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12, 0, 5)
+
+[node name="Gehegepfosten00" parent="Alp" instance=ExtResource("9_kit_zaun_post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 4)
+
+[node name="Gehege01" parent="Alp" instance=ExtResource("8_kit_zaun_fence_2m")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12, 0, 7)
+
+[node name="Gehegepfosten01" parent="Alp" instance=ExtResource("9_kit_zaun_post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 6)
+
+[node name="Gehege02" parent="Alp" instance=ExtResource("8_kit_zaun_fence_2m")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12, 0, 9)
+
+[node name="Gehegepfosten02" parent="Alp" instance=ExtResource("9_kit_zaun_post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 8)
+
+[node name="Gehege03" parent="Alp" instance=ExtResource("8_kit_zaun_fence_2m")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12, 0, 11)
+
+[node name="Gehegepfosten03" parent="Alp" instance=ExtResource("9_kit_zaun_post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 10)
+
+[node name="Gehege04" parent="Alp" instance=ExtResource("8_kit_zaun_fence_2m")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12, 0, 13)
+
+[node name="Gehegepfosten04" parent="Alp" instance=ExtResource("9_kit_zaun_post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 12)
+
+[node name="Gehege05" parent="Alp" instance=ExtResource("8_kit_zaun_fence_2m")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12, 0, 15)
+
+[node name="Gehegepfosten05" parent="Alp" instance=ExtResource("9_kit_zaun_post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 14)
+
+[node name="Gehege06" parent="Alp" instance=ExtResource("8_kit_zaun_fence_2m")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12, 0, 17)
+
+[node name="Gehegepfosten06" parent="Alp" instance=ExtResource("9_kit_zaun_post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 16)
+
+[node name="Gehege07" parent="Alp" instance=ExtResource("8_kit_zaun_fence_2m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 4)
+
+[node name="Gehegepfosten07" parent="Alp" instance=ExtResource("9_kit_zaun_post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 4)
+
+[node name="Gehege08" parent="Alp" instance=ExtResource("8_kit_zaun_fence_2m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 4)
+
+[node name="Gehegepfosten08" parent="Alp" instance=ExtResource("9_kit_zaun_post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 4)
+
+[node name="Gehege09" parent="Alp" instance=ExtResource("8_kit_zaun_fence_2m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, 4)
+
+[node name="Gehegepfosten09" parent="Alp" instance=ExtResource("9_kit_zaun_post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, 4)
+
+[node name="Gehege10" parent="Alp" instance=ExtResource("8_kit_zaun_fence_2m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, 4)
+
+[node name="Gehegepfosten10" parent="Alp" instance=ExtResource("9_kit_zaun_post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, 4)
+
 [node name="RequisitenAlp" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -67.8, 36, -339.5)
 

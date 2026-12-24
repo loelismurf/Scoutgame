@@ -75,4 +75,9 @@ extends Resource
 @export var villagers: Array[NpcData] = []
 @export var village_animals: Array[AnimalData] = []
 @export var alpine_animals: Array[AnimalData] = []
+## Haustiere, die mitten im Dorf herumstreifen (eines pro Dorf).
+@export var village_pets: Array[AnimalData] = []
+## So viele verschiedene Weiden hat ein Dorf (kleinste und grösste Anzahl) und so viele Tiere stehen auf jeder.
+@export var herds_per_village: Vector2i = Vector2i(2, 3)
+@export var herd_size: Vector2i = Vector2i(2, 4)
 

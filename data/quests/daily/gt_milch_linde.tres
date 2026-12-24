@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/collect_objective.gd" id="collect"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/deliver_objective.gd" id="deliver"]
+[ext_resource type="Resource" path="res://data/items/milch.tres" id="i_milch"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("collect")
+description = "Melk auf der Alp Sonnenegg: 2 Milch"
+item = ExtResource("i_milch")
+amount = 2
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("deliver")
+description = "Bring die Milch zum Wirt Zur Linde"
+item = ExtResource("i_milch")
+amount = 2
+npc_id = "npc_innkeeper"
+
+[resource]
+script = ExtResource("quest")
+id = "gt_milch_linde"
+title = "Milch für die Linde"
+description = "Dem Gasthaus Zur Linde ist die Milch ausgegangen."
+category = "daily"
+giver_npc_id = ""
+offer_text = "Dem Wirt Zur Linde ist die Milch ausgegangen. Auf der Alp Sonnenegg darfst du melken und ihm welche bringen."
+completion_text = "Alpmilch! Damit wird die heisse Schoggi doppelt so gut."
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+repeatable = true
+reward_xp = 20
+reward_skills = Array[String](["natur"])
+reward_batzen = 0

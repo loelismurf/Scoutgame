@@ -28,6 +28,9 @@
 [ext_resource type="Resource" path="res://data/animals/animal_chicken.tres" id="a_chicken"]
 [ext_resource type="Resource" path="res://data/animals/animal_goat.tres" id="a_goat"]
 [ext_resource type="Resource" path="res://data/animals/animal_sheep.tres" id="a_sheep"]
+[ext_resource type="Resource" path="res://data/animals/animal_pig.tres" id="a_pig"]
+[ext_resource type="Resource" path="res://data/animals/animal_horse.tres" id="a_horse"]
+[ext_resource type="Resource" path="res://data/animals/animal_cat.tres" id="a_cat"]
 
 [sub_resource type="FastNoiseLite" id="Noise_hills"]
 seed = 23
@@ -134,5 +137,6 @@ name_starts = PackedStringArray("Nuss", "Eschen", "Ahorn", "Hasel", "Linden", "B
 name_ends = PackedStringArray("wil", "hof", "matt", "berg", "au", "tal", "dorf", "hausen", "boden", "rüti")
 gates = PackedVector2Array(-512, 52, 512, -92, 62, 512, -22, -512)
 villagers = Array[ExtResource("3_npc")]([ExtResource("p_dorf_bauer"), ExtResource("p_dorf_baeuerin"), ExtResource("p_dorf_wanderer"), ExtResource("p_dorf_kind"), ExtResource("p_dorf_nachbar")])
-village_animals = Array[ExtResource("4_animal")]([ExtResource("a_chicken"), ExtResource("a_cow"), ExtResource("a_sheep")])
-alpine_animals = Array[ExtResource("4_animal")]([ExtResource("a_cow"), ExtResource("a_goat")])
+village_animals = Array[ExtResource("4_animal")]([ExtResource("a_chicken"), ExtResource("a_cow"), ExtResource("a_sheep"), ExtResource("a_pig"), ExtResource("a_horse")])
+alpine_animals = Array[ExtResource("4_animal")]([ExtResource("a_cow"), ExtResource("a_goat"), ExtResource("a_pig"), ExtResource("a_chicken")])
+village_pets = Array[ExtResource("4_animal")]([ExtResource("a_cat")])

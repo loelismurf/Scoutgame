@@ -1,4 +1,4 @@
-# Die 13 Tiere des Tannentals aus den Konzeptblättern (bilder/tiere). Gebaut von lib/animal.py.
+# Die 16 Tiere des Tannentals aus den Konzeptblättern (bilder/tiere). Gebaut von lib/animal.py.
 # Einzelnes Tier bauen: Umgebungsvariable ANIMALS=animal_fox (mehrere mit Komma).
 #
 # Alle Zahlen sind Bildpunkte im Konzeptblatt (1536 × 1024). Körper und Beine: Querschnitte aus der Seitenansicht
@@ -12,6 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 import animal  # noqa: E402
+import farm_shapes  # noqa: E402
 from animal import Animal, Wing  # noqa: E402
 from animal_body import front, path, side  # noqa: E402
 from animal_moves import Style  # noqa: E402
@@ -340,9 +341,38 @@ def eagle() -> Animal:
         wing=Wing((900, 450, 60), 900, 330, ((950, 370), (960, 600), (470, 690), (640, 680)), 6))
 
 
+def from_shapes(shape: dict, style: Style, extra: list) -> Animal:
+    """Hoftier ohne Konzeptbild: Masse aus lib/farm_shapes.py, Blatt aus tools/textures/paint_farm_animals.py."""
+    front_at, front_leg = shape["front_leg"]
+    hind_at, hind_leg = shape["hind_leg"]
+    tubes = [side(shape["trunk"], TRUNK), side(shape["neck"], NECK), side(shape["head"], HEAD),
+             side(front_leg, FRONT, at=front_at), side(hind_leg, HIND, at=hind_at)]
+    return Animal(shape["scale"], shape["ground"], farm_shapes.CENTERS, tubes + extra, shape["spine"], shape["joints"], style,
+                  tail=shape["tail"], ears=shape["ears"], eye=shape["eye"], belly=shape["belly"])
+
+
+def pig() -> Animal:
+    shape = farm_shapes.PIG
+    return from_shapes(shape, Style(walk_seconds=0.85, run_seconds=0.42, run=1.2, eat=(-34, 22, -10), call=10),
+                       [path(shape["tail_path"], TAIL, mirrored=False), front(shape["ears_front"], EAR)])
+
+
+def horse() -> Animal:
+    shape = farm_shapes.HORSE
+    return from_shapes(shape, Style(walk_seconds=1.35, run_seconds=0.62, run=1.25, eat=(-92, 66, -5), call=16),
+                       [side(shape["tail_side"], TAIL), side(shape["mane"], ["Neck", "Head"]), path(shape["ears_path"], EAR)])
+
+
+def cat() -> Animal:
+    shape = farm_shapes.CAT
+    return from_shapes(shape, Style(walk_seconds=0.7, run_seconds=0.38, run=1.6, eat=(-70, 26, -22), rest="sit", call=10),
+                       [path(shape["tail_path"], TAIL, mirrored=False), front(shape["ears_front"], EAR)])
+
+
 ANIMALS = {"animal_cow": cow, "animal_goat": goat, "animal_sheep": sheep, "animal_deer": deer, "animal_fox": fox,
            "animal_dog_blaess": dog_blaess, "animal_hedgehog": hedgehog, "animal_squirrel": squirrel, "animal_marmot": marmot,
-           "animal_chicken": chicken, "animal_duck": duck, "animal_bird_small": bird_small, "animal_eagle": eagle}
+           "animal_chicken": chicken, "animal_duck": duck, "animal_bird_small": bird_small, "animal_eagle": eagle,
+           "animal_pig": pig, "animal_horse": horse, "animal_cat": cat}
 
 if __name__ == "__main__":
     wanted = [n for n in os.environ.get("ANIMALS", "").split(",") if n] or list(ANIMALS)

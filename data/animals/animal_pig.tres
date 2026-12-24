@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="AnimalData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/animal_data.gd" id="1_animal_data"]
+[ext_resource type="PackedScene" path="res://assets/models/animals/animal_pig.glb" id="model"]
+
+[resource]
+script = ExtResource("1_animal_data")
+id = "animal_pig"
+display_name = "Schwein"
+model = ExtResource("model")
+walk_speed = 0.5
+run_speed = 2.6
+walk_stride = 0.212
+run_stride = 0.971
+max_slope = 26.0
+pastimes = Dictionary[StringName, float]({&"eat": 4.0, &"idle": 2.0, &"rest": 3.0})
+pause_seconds = Vector2(5, 16)
+call_chance = 0.22
+body_radius = 0.24
+body_height = 0.75
+pet_text = "Grunz!"
+track = 4
+track_size = 0.07
+track_step = 0.25

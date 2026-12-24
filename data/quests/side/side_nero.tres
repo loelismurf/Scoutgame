@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="interact"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("interact")
+description = "Hol beim Stall Heu für Nero"
+interaction_id = "farm_heu"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("interact")
+description = "Füttere und putz Nero"
+interaction_id = "farm_nero"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("talk")
+description = "Zeig Bauer Zbinden, wie Nero glänzt"
+npc_id = "npc_zbinden_father"
+
+[resource]
+script = ExtResource("quest")
+id = "side_nero"
+title = "Nero macht sich schön"
+description = "Neros Fell ist voller Staub. Hol Heu und putz ihn."
+category = "side"
+giver_npc_id = "npc_zbinden_father"
+offer_text = "Am Sonntag zieht Nero am Dorffest den Wagen. Aber schau ihn dir an: voller Staub! Hol ihm zuerst Heu, dann hält er beim Putzen still."
+completion_text = "Er glänzt wie eine Kastanie! Nero mag dich, das sieht man an den Ohren."
+required_quests = Array[String](["side_stallhilfe"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
+reward_xp = 50
+reward_skills = Array[String](["natur"])
+reward_batzen = 20

@@ -18,6 +18,7 @@ pause_seconds = Vector2(5, 14)
 call_chance = 0.2
 body_radius = 0.2
 body_height = 0.65
+pet_text = "Mäh!"
 track = 4
 track_size = 0.07
 track_step = 0.3

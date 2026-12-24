@@ -12,6 +12,8 @@ const KEEP_NEAR: float = 25.0
 @export var data: AnimalData
 @export_range(1, 20) var count: int = 3
 @export var radius: float = 10.0
+## Grösse gegenüber dem ausgewachsenen Tier: 1 = normal, 0.5 = Jungtiere.
+@export_range(0.2, 1.5, 0.05) var animal_size: float = 1.0
 ## Ab dieser Entfernung sind die Tiere da (Meter).
 @export var appear_distance: float = 90.0
 
@@ -73,5 +75,6 @@ func _appear() -> void:
 	for i: int in count:
 		var animal := Animal.new()
 		animal.name = "%s%d" % [data.id.to_pascal_case(), i + 1]
+		animal.size = animal_size
 		animal.setup(data, world, global_position, radius, rng)
 		add_child(animal)

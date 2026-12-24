@@ -112,6 +112,18 @@
 [ext_resource type="Resource" path="res://data/animals/animal_duck.tres" id="an_duck"]
 [ext_resource type="Resource" path="res://data/animals/animal_bird_small.tres" id="an_bird_small"]
 [ext_resource type="Resource" path="res://data/animals/animal_eagle.tres" id="an_eagle"]
+[ext_resource type="Resource" path="res://data/animals/animal_pig.tres" id="an_pig"]
+[ext_resource type="Resource" path="res://data/animals/animal_horse.tres" id="an_horse"]
+[ext_resource type="Resource" path="res://data/animals/animal_cat.tres" id="an_cat"]
+[ext_resource type="PackedScene" path="res://scenes/world/common/gather_huehnernest.tscn" id="gather_huehnernest"]
+[ext_resource type="PackedScene" path="res://scenes/world/common/gather_kuh.tscn" id="gather_kuh"]
+[ext_resource type="PackedScene" path="res://scenes/world/common/gather_ziege.tscn" id="gather_ziege"]
+[ext_resource type="PackedScene" path="res://scenes/world/common/gather_schaf.tscn" id="gather_schaf"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_dung.tscn" id="task_dung"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_hay.tscn" id="task_hay"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_trough.tscn" id="task_trough"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_horse.tscn" id="task_horse"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_piglet.tscn" id="task_piglet"]
 [ext_resource type="Script" path="res://scripts/effects/cloud_layer.gd" id="cloud_layer"]
 [ext_resource type="Material" path="res://assets/materials/effects/cloud.tres" id="cloud_material"]
 [ext_resource type="Script" path="res://scripts/effects/effect_layer.gd" id="effect_layer"]
@@ -502,6 +514,52 @@ position = Vector3(204.5, 0, 97.5)
 rotation_degrees = Vector3(4, 25, 158)
 metadata/ground_offset = 0.55
 
+[node name="HofMist" parent="Interactables" instance=ExtResource("task_dung") groups=["snap_to_ground"]]
+position = Vector3(-55.6, 0, -335.6)
+rotation_degrees = Vector3(0, 20, 0)
+interaction_id = "farm_misten"
+prompt_text = "Ausmisten"
+
+[node name="HofHeu" parent="Interactables" instance=ExtResource("task_hay") groups=["snap_to_ground"]]
+position = Vector3(-66.3, 0, -336.6)
+rotation_degrees = Vector3(0, 12, 0)
+interaction_id = "farm_heu"
+prompt_text = "Heu holen"
+
+[node name="HofSchweinetrog" parent="Interactables" instance=ExtResource("task_trough") groups=["snap_to_ground"]]
+position = Vector3(-48.8, 0, -320.5)
+rotation_degrees = Vector3(0, 90, 0)
+interaction_id = "farm_schweine"
+prompt_text = "Schweine füttern"
+
+[node name="HofNero" parent="Interactables" instance=ExtResource("task_horse") groups=["snap_to_ground"]]
+position = Vector3(-77.5, 0, -322.5)
+rotation_degrees = Vector3(0, -70, 0)
+interaction_id = "farm_nero"
+prompt_text = "Nero putzen"
+label_text = "Nero"
+
+[node name="Ferkel1" parent="Interactables" instance=ExtResource("task_piglet") groups=["snap_to_ground"]]
+position = Vector3(-90, 0, -300)
+rotation_degrees = Vector3(0, 130, 0)
+interaction_id = "farm_ferkel_1"
+prompt_text = "Zum Ferkel schleichen"
+only_when_needed = true
+
+[node name="Ferkel2" parent="Interactables" instance=ExtResource("task_piglet") groups=["snap_to_ground"]]
+position = Vector3(-66, 0, -296)
+rotation_degrees = Vector3(0, 40, 0)
+interaction_id = "farm_ferkel_2"
+prompt_text = "Ferkel locken"
+only_when_needed = true
+
+[node name="Ferkel3" parent="Interactables" instance=ExtResource("task_piglet") groups=["snap_to_ground"]]
+position = Vector3(-51.4, 0, -323.5)
+rotation_degrees = Vector3(0, -80, 0)
+interaction_id = "farm_ferkel_3"
+prompt_text = "Ferkel ins Gehege lassen"
+only_when_needed = true
+
 [node name="GuildBoardWiese" parent="Interactables" instance=ExtResource("49_guild_board") groups=["snap_to_ground"]]
 position = Vector3(-27, 0, 49.5)
 rotation_degrees = Vector3(0, 90, 0)
@@ -698,6 +756,34 @@ rotation_degrees = Vector3(0, 0, 0)
 metadata/keep_clear_radius = 7.5
 
 [node name="GatherPoints" type="Node3D" parent="."]
+
+[node name="Huehnernest1" parent="GatherPoints" instance=ExtResource("gather_huehnernest") groups=["snap_to_ground"]]
+position = Vector3(-76, 0, -317.5)
+rotation_degrees = Vector3(0, -51, 0)
+
+[node name="Huehnernest2" parent="GatherPoints" instance=ExtResource("gather_huehnernest") groups=["snap_to_ground"]]
+position = Vector3(-72.5, 0, -314.5)
+rotation_degrees = Vector3(0, -34, 0)
+
+[node name="Huehnernest3" parent="GatherPoints" instance=ExtResource("gather_huehnernest") groups=["snap_to_ground"]]
+position = Vector3(-69, 0, -313)
+rotation_degrees = Vector3(0, -22, 0)
+
+[node name="KuhMelken" parent="GatherPoints" instance=ExtResource("gather_kuh") groups=["snap_to_ground"]]
+position = Vector3(-64.5, 0, -328.2)
+rotation_degrees = Vector3(0, 20, 0)
+
+[node name="ZiegeMelken" parent="GatherPoints" instance=ExtResource("gather_ziege") groups=["snap_to_ground"]]
+position = Vector3(-70.5, 0, -325.5)
+rotation_degrees = Vector3(0, -40, 0)
+
+[node name="SchafScheren1" parent="GatherPoints" instance=ExtResource("gather_schaf") groups=["snap_to_ground"]]
+position = Vector3(-65.8, 0, -311.6)
+rotation_degrees = Vector3(0, 150, 0)
+
+[node name="SchafScheren2" parent="GatherPoints" instance=ExtResource("gather_schaf") groups=["snap_to_ground"]]
+position = Vector3(-58.6, 0, -311.8)
+rotation_degrees = Vector3(0, 200, 0)
 
 [node name="Totholz1" parent="GatherPoints" instance=ExtResource("18_totholz") groups=["snap_to_ground"]]
 position = Vector3(-24, 0, -30)
@@ -1230,8 +1316,60 @@ metadata/keep_clear_radius = 4.2
 
 [node name="Tiere" type="Node3D" parent="."]
 
+[node name="Schweine" type="Node3D" parent="Tiere" groups=["snap_to_ground"]]
+position = Vector3(-45.7, 0, -321.5)
+script = ExtResource("animal_herd")
+data = ExtResource("an_pig")
+count = 2
+radius = 3.0
+
+[node name="Ferkel" type="Node3D" parent="Tiere" groups=["snap_to_ground"]]
+position = Vector3(-45.7, 0, -319.5)
+script = ExtResource("animal_herd")
+data = ExtResource("an_pig")
+count = 3
+radius = 3.0
+animal_size = 0.45
+
+[node name="Pferde" type="Node3D" parent="Tiere" groups=["snap_to_ground"]]
+position = Vector3(-92, 0, -322)
+script = ExtResource("animal_herd")
+data = ExtResource("an_horse")
+count = 2
+radius = 9.0
+
+[node name="Fohlen" type="Node3D" parent="Tiere" groups=["snap_to_ground"]]
+position = Vector3(-92, 0, -322)
+script = ExtResource("animal_herd")
+data = ExtResource("an_horse")
+count = 1
+radius = 7.0
+animal_size = 0.6
+
+[node name="Kaelber" type="Node3D" parent="Tiere" groups=["snap_to_ground"]]
+position = Vector3(-32, 0, -300)
+script = ExtResource("animal_herd")
+data = ExtResource("an_cow")
+count = 2
+radius = 9.0
+animal_size = 0.55
+
+[node name="KatzeHof" type="Node3D" parent="Tiere" groups=["snap_to_ground"]]
+position = Vector3(-64, 0, -316)
+script = ExtResource("animal_herd")
+data = ExtResource("an_cat")
+count = 1
+radius = 5.0
+
+[node name="KatzeLindwil" type="Node3D" parent="Tiere" groups=["snap_to_ground"]]
+position = Vector3(-15, 0, 120)
+script = ExtResource("animal_herd")
+data = ExtResource("an_cat")
+count = 1
+radius = 8.0
+
 [node name="KueheHof" type="Node3D" parent="Tiere" groups=["snap_to_ground"]]
-position = Vector3(-49, 0, -317)
+position = Vector3(-28, 0, -318)
 script = ExtResource("animal_herd")
 data = ExtResource("an_cow")
 count = 2
@@ -1259,7 +1397,7 @@ count = 7
 radius = 13.0
 
 [node name="Huehner" type="Node3D" parent="Tiere" groups=["snap_to_ground"]]
-position = Vector3(-70, 0, -324)
+position = Vector3(-71.5, 0, -319.5)
 script = ExtResource("animal_herd")
 data = ExtResource("an_chicken")
 count = 5
