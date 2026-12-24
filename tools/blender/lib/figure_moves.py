@@ -1,5 +1,5 @@
-# Fortbewegung (stehen, gehen, rennen, springen) für alle Figuren mit dem Skelett aus lib/figure.py (läuft IN Blender).
-# Tätigkeiten und Gesten stehen in figure_actions.py; add_all legt beide an.
+# Fortbewegung (stehen, gehen, traben, rennen, springen) für alle Figuren mit dem Skelett aus lib/figure.py (läuft IN Blender).
+# Die Schritte rechnet figure_gaits.py. Tätigkeiten und Gesten stehen in figure_actions.py; add_all legt beide an.
 # Eine Haltung ist eine Tabelle Knochen → Drehung in Grad (X = nach vorn schwingen, Y = seitlich, Z = Hochachse).
 
 import math
@@ -8,6 +8,8 @@ from collections.abc import Callable
 import bpy
 import figure as fg
 import figure_actions
+import figure_gaits as gaits
+from body_pose import BodyPose, Skeleton
 
 ARMS_HANG: float = 6.0          # Grad: So weit stehen hängende Arme vom Körper ab.
 
@@ -24,31 +26,6 @@ class Moves:
         for bone, turn in extra.items():
             pose[bone] = tuple(a + b for a, b in zip(pose.get(bone, (0, 0, 0)), turn))
         return pose
-
-    def idle(self, t: float) -> fg.Pose:
-        breath = math.sin(t * math.tau)
-        return self.standing({
-            "Chest": (-0.8 * breath, 0, 0), "Head": (0.6 * breath, 0, 3 * math.sin(t * math.tau + 1)),
-            "RightUpperArm": (1.5 * breath, -0.6 * breath, 0), "LeftUpperArm": (1.5 * breath, 0.6 * breath, 0),
-            "Hips_move": (0, 0, 0.003 * breath)})
-
-    def stride(self, t: float, swing: float, knee: float, arm: float, elbow: float, lean: float,
-               bounce: float) -> fg.Pose:
-        """Ein Schrittpaar. swing/arm: Ausschlag, knee/elbow: Beugung, lean: Vorlage in Grad, bounce: Wippen in Metern."""
-        turn = math.sin(t * math.tau)
-        pose: fg.Pose = {
-            "Hips": (-lean * 0.4, 0, 4 * turn), "Chest": (-lean * 0.6, 0, -8 * turn), "Head": (lean * 0.8, 0, 4 * turn),
-            "Hips_move": (0, 0, bounce * (math.cos(2 * t * math.tau) - 1) * 0.5)}
-        for side, phase in (("Right", 0.0), ("Left", math.pi)):
-            angle = t * math.tau + phase
-            forward = math.sin(angle)
-            lifted = max(math.cos(angle), 0.0) ** 1.5           # 1, während das Bein nach vorn schwingt
-            pose[side + "UpperLeg"] = (swing * forward + knee * 0.32 * lifted + lean * 0.4, 0, 0)
-            pose[side + "LowerLeg"] = (-6 - knee * lifted, 0, 0)
-            pose[side + "Foot"] = (8 * forward - 10 * max(-forward, 0) + 4, 0, 0)
-            pose[side + "UpperArm"] = (-arm * forward, 0, 0)
-            pose[side + "LowerArm"] = (elbow - 0.35 * arm * forward, 0, 0)
-        return self.standing(pose)
 
     def jump(self, _t: float) -> fg.Pose:
         return self.standing({
@@ -68,14 +45,35 @@ def hanging_arms(arm_angle: float, elder: bool = False) -> fg.Pose:
     return pose
 
 
+def idle(p: BodyPose, t: float) -> None:
+    """Ruhiges Stehen: atmen, das Gewicht langsam von einem Bein aufs andere verlagern, sich umschauen."""
+    turn = t * math.tau
+    shift, breath = math.sin(turn), math.sin(2 * turn)
+    p.hips(0.014 * shift, 0, -0.006 - 0.004 * abs(shift))
+    p.turn("Hips", 0, 1.2 * shift, 1.5 * shift)
+    p.turn("Spine", 0, -1.0 * shift, -0.8 * shift)
+    p.turn("Chest", 0.9 * breath, -0.5 * shift, -0.7 * shift)
+    p.turn("Head", -0.7 * breath, 0, 4 * math.sin(turn + 1))
+    for side, sign in figure_actions.SIDES.items():
+        p.foot(side)
+        p.turn(side + "UpperArm", 1.6 * math.sin(2 * turn - 0.5), sign * -0.7 * breath, 0)
+        p.turn(side + "LowerArm", 1.5 * math.sin(2 * turn - 0.9), 0, 0)
+
+
 def add_all(rig: bpy.types.Object, base: fg.Pose, elder: bool = False) -> None:
     m = Moves(base)
-    slow = 0.7 if elder else 1.0
-    table: list[tuple[str, float, Callable[[float], fg.Pose], int]] = [
-        ("idle-loop", 4.0, m.idle, 6),
-        ("walk-loop", 0.9 / slow, lambda t: m.stride(t, 27 * slow, 48 * slow, 24 * slow, 14, 3, 0.035 * slow), 3),
-        ("run-loop", 0.6, lambda t: m.stride(t, 42, 85, 42, 62, 14, 0.06), 2),
-        ("jump", 0.2, m.jump, 2)]
-    for name, seconds, pose, step in table:
-        fg.add_animation(rig, name, seconds, pose, step)
+    skeleton = Skeleton(rig, base)
+
+    def with_body(move: Callable[[BodyPose, float], None]) -> Callable[[float], fg.Pose]:
+        def pose_at(t: float) -> fg.Pose:
+            pose = BodyPose(skeleton)
+            move(pose, t)
+            return pose.pose()
+        return pose_at
+
+    fg.add_animation(rig, "idle-loop", 6.0, with_body(idle), 6)
+    for name, gait in (("walk", gaits.ELDER_WALK if elder else gaits.WALK), ("jog", gaits.JOG), ("run", gaits.RUN)):
+        fg.add_animation(rig, name + "-loop", gait.seconds, with_body(lambda p, t, gait=gait: gaits.pose(p, gait, t)), 1)
+        rig[name + "_stride"] = gait.stride * skeleton.scale    # liest FigureAnimator: Meter pro Schrittpaar
+    fg.add_animation(rig, "jump", 0.2, m.jump, 2)
     figure_actions.add_all(rig, base)

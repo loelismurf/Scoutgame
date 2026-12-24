@@ -9,4 +9,3 @@ id = "npc_station_master"
 display_name = "Bahnhofvorstand"
 greeting = "Der Zug ist pünktlich. Fast immer. Vorsicht an der Perronkante!"
 model = ExtResource("model")
-walk_stride = 1.9

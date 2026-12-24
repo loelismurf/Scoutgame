@@ -9,4 +9,3 @@ id = "npc_boat_renter"
 display_name = "Bootsverleiher"
 greeting = "Bei Sonne sind alle Boote draussen. Schwimmweste nicht vergessen – auch wenn du gut schwimmst."
 model = ExtResource("model")
-walk_stride = 1.85

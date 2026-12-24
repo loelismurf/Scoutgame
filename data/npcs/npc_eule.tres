@@ -11,6 +11,5 @@ id = "npc_eule"
 display_name = "Margrit «Eule» Brunner"
 greeting = "Ah, ein neues Gesicht im Falkennest! Wie heisst du schon wieder? Egal – Knoten vergesse ich nie."
 model = ExtResource("model")
-walk_stride = 1.25
 held_item = ExtResource("held")
 schedule = ExtResource("9_schedule")

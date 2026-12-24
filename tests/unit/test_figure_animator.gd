@@ -19,7 +19,9 @@ func test_animation_follows_speed() -> void:
 	_animator.update_animation(Vector3.ZERO)
 	assert_eq(_animator.get_current(), FigureAnimator.IDLE, "steht")
 	_animator.update_animation(Vector3(0, 0.8, -player_config.walk_speed))
-	assert_eq(_animator.get_current(), FigureAnimator.WALK, "geht, auch leicht bergauf")
+	assert_eq(_animator.get_current(), FigureAnimator.JOG, "trabt, auch leicht bergauf")
+	_animator.update_animation(Vector3(0, 0, 1.3))
+	assert_eq(_animator.get_current(), FigureAnimator.WALK, "geht")
 	_animator.update_animation(Vector3(player_config.sprint_speed, 0, 0))
 	assert_eq(_animator.get_current(), FigureAnimator.RUN, "rennt")
 	_animator.update_animation(Vector3(0, player_config.jump_velocity, 0))
@@ -28,7 +30,7 @@ func test_animation_follows_speed() -> void:
 
 func test_loops_and_skeleton() -> void:
 	var player := _visual.get_node("Model/AnimationPlayer") as AnimationPlayer
-	for animation: StringName in [FigureAnimator.IDLE, FigureAnimator.WALK, FigureAnimator.RUN]:
+	for animation: StringName in [FigureAnimator.IDLE, FigureAnimator.WALK, FigureAnimator.JOG, FigureAnimator.RUN]:
 		assert_eq(player.get_animation(animation).loop_mode, Animation.LOOP_LINEAR, "%s läuft endlos" % animation)
 	var skeleton := _visual.find_child("Skeleton3D", true, false) as Skeleton3D
 	for bone: String in ["Hips", "Head", "LeftHand", "RightFoot"]:
@@ -56,7 +58,7 @@ func test_action_with_tool_until_time_is_up() -> void:
 func test_walking_ends_an_action_but_not_climbing() -> void:
 	_animator.perform(FigureMoves.WAVE)
 	_animator.update_animation(Vector3(0, 0, -4))
-	assert_eq(_animator.get_current(), FigureAnimator.WALK, "Weggehen bricht das Winken ab")
+	assert_eq(_animator.get_current(), FigureAnimator.JOG, "Weggehen bricht das Winken ab")
 	_animator.perform(FigureMoves.CLIMB, null, 1.0)
 	_animator.update_animation(Vector3(0.5, 2.0, 0))
 	assert_eq(_animator.get_current(), FigureMoves.CLIMB)
@@ -66,3 +68,45 @@ func test_rest_move_replaces_standing() -> void:
 	_animator.rest_move = FigureMoves.SIT_GROUND
 	_animator.update_animation(Vector3.ZERO)
 	assert_eq(_animator.get_current(), FigureMoves.SIT_GROUND)
+
+
+func test_step_goes_on_when_the_gait_changes() -> void:
+	var player := _visual.get_node("Model/AnimationPlayer") as AnimationPlayer
+	_animator.update_animation(Vector3(0, 0, -4.0))
+	player.seek(player.current_animation_length * 0.4)
+	_animator.update_animation(Vector3(0, 0, -7.0))
+	assert_eq(_animator.get_current(), FigureAnimator.RUN)
+	assert_almost_eq(player.current_animation_position / player.current_animation_length, 0.4, 0.02, "gleicher Fuss vorn")
+
+
+func test_does_not_flicker_between_gaits() -> void:
+	_animator.update_animation(Vector3(0, 0, -_animator.run_from - 0.1))
+	_animator.update_animation(Vector3(0, 0, -_animator.run_from + 0.1))
+	assert_eq(_animator.get_current(), FigureAnimator.RUN, "knapp langsamer: rennt weiter")
+	_animator.update_animation(Vector3(0, 0, -_animator.run_from + 0.5))
+	assert_eq(_animator.get_current(), FigureAnimator.JOG)
+
+
+## Der Fuss am Boden muss genau so schnell nach hinten wandern, wie die Figur vorwärts kommt – für jede Figur.
+func test_feet_do_not_slide() -> void:
+	for figure: String in ["player", "npc_eule", "npc_zbinden_kid", "npc_rueegg"]:
+		var model: Node3D = (load("res://assets/models/characters/%s.glb" % figure) as PackedScene).instantiate()
+		var animator := FigureAnimator.new()
+		animator.model = model
+		var body := Node3D.new()
+		body.add_child(model)
+		body.add_child(animator)
+		add_child_autofree(body)
+		animator.set_physics_process(false)
+		var player := model.get_node("AnimationPlayer") as AnimationPlayer
+		var skeleton := model.find_child("Skeleton3D", true, false) as Skeleton3D
+		var foot: int = skeleton.find_bone("RightFoot")
+		for gait: StringName in FigureAnimator.GAITS:
+			player.play(gait)
+			var length: float = player.current_animation_length
+			var from: float = 0.3 if gait == FigureAnimator.WALK else 0.09  # hier steht der ganze Fuss auf
+			player.seek((from - 0.04) * length, true)
+			var before: Vector3 = skeleton.global_transform * skeleton.get_bone_global_pose(foot).origin
+			player.seek(from * length, true)
+			var after: Vector3 = skeleton.global_transform * skeleton.get_bone_global_pose(foot).origin
+			assert_almost_eq(after.z - before.z, animator.stride_of(gait) * 0.04, animator.stride_of(gait) * 0.012, "%s %s" % [figure, gait])

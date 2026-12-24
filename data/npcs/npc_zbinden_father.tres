@@ -9,4 +9,3 @@ id = "npc_zbinden_father"
 display_name = "Bauer Zbinden"
 greeting = "Grüezi! Hier oben auf der Sonnenegg gibt es immer etwas zu tun. Hast du kräftige Hände?"
 model = ExtResource("model")
-walk_stride = 1.9

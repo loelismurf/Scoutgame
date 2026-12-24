@@ -10,5 +10,4 @@ id = "npc_vreni"
 display_name = "Tante Vreni"
 greeting = "Da bist du ja! Fühl dich wie zu Hause – und wenn du Hunger hast: Bäcker Gisler hat den besten Zopf im Tal."
 model = ExtResource("model")
-walk_stride = 1.3
 schedule = ExtResource("9_schedule")

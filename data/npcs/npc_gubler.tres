@@ -9,4 +9,3 @@ id = "npc_gubler"
 display_name = "Herr Gubler"
 greeting = "Willkommen in Lindwil. Ein Dorf braucht Gäste – sonst schliesst bald auch der Laden."
 model = ExtResource("model")
-walk_stride = 1.9

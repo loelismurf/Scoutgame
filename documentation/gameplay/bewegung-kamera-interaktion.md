@@ -48,11 +48,19 @@ verwendet, nie feste Tasten (wichtig für spätere Touch-Steuerung, siehe Techni
 5. **Springen** verzeiht kleine Ungenauigkeiten:
    - *Kojotenzeit*: Kurz nach dem Verlassen einer Kante darf man noch springen.
    - *Sprungpuffer*: Wer kurz vor der Landung drückt, springt trotzdem.
-6. Fällt die Figur unter `fall_reset_height`, kommt sie zum Startpunkt zurück.
+6. Fällt die Figur tiefer als `fall_reset_height` unter das Gelände, kommt sie zum Startpunkt zurück.
 
 Steigungen bis 45° sind begehbar (Godot-Standard `floor_max_angle`). Am Rand der Welt hält eine
 unsichtbare Grenze die Figur auf; steckt sie im Boden fest (z. B. nach einem Sprung an einen Ort), holt die
 Welt sie nach oben (`scripts/world/game_world.gd`).
+
+## Gehen, Traben, Rennen
+
+Der `FigureAnimator` (`scripts/player/figure_animator.gd`) wählt die Gangart nach dem Tempo: bis 2,2 m/s Gehen, bis 5,2 m/s
+Traben, darüber Rennen (`jog_from`, `run_from`). `gait_margin` verhindert, dass die Figur an der Grenze hin und her wechselt.
+Die Animation läuft genau so schnell, dass die Füsse nicht rutschen: Die Schrittlänge steht im Modell. Beim Beschleunigen und in
+Kurven neigt sich die Figur. Die Bewegungen selbst stehen in `tools/blender/lib/figure_gaits.py`
+([E-058](../architecture/entscheidungen.md)).
 
 ## Wie die Kamera funktioniert
 
@@ -116,7 +124,7 @@ Physik-Ebene und Einstellungen der Area setzt `interactable.gd` automatisch.
 | `coyote_time` | 0,12 s | Kojotenzeit |
 | `jump_buffer_time` | 0,12 s | Sprungpuffer |
 | `interaction_radius` | 1,5 m | Reichweite für «Benutzen» |
-| `fall_reset_height` | −20 m | Unter dieser Höhe zurück zum Start |
+| `fall_reset_height` | −20 m | So tief unter dem Gelände geht es zurück zum Start |
 
 ### `data/balancing/camera.tres` (Kamera)
 
@@ -156,5 +164,5 @@ Werte in `data/balancing/` stimmig sind (z. B. Rennen schneller als Gehen). Star
 
 - Keine Treppen: `CharacterBody3D` steigt keine Stufen hoch. Treppen werden später als unsichtbare Rampe
   mit sichtbaren Stufen gebaut.
-- Keine Animationen: Die Figur gleitet. Kommt mit dem Charaktermodell (Block C).
+- Die Füsse passen sich der Neigung des Bodens nicht an (an steilen Hängen sichtbar).
 - Texte (Tafeln, Hinweise) stehen noch direkt in Szenen/Skripten, nicht in Übersetzungsdateien.

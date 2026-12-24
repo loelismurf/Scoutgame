@@ -419,7 +419,8 @@ vorn auf den Körper. Regeln für weitere Figuren:
 ihr Dateiname. Welche Figur welches Blatt nutzt, steht in `PEOPLE` (z. B. Eule ← `npc_zbinden_mother`, Imhof ← `npc_carer`,
 Gisler ← `npc_innkeeper`, Rüegg ← `npc_gubler`, Gubler ← `npc_rueegg`). Nicht verwendet: `npc_eule`, `npc_wolf_kids`, `npc_beaver_kids`.
 
-**Im Spiel:** `NpcData` (`data/npcs/`) hat `model`, `walk_stride` (Schrittlänge) und `held_item` (Gegenstand in der Hand).
+**Im Spiel:** `NpcData` (`data/npcs/`) hat `model` und `held_item` (Gegenstand in der Hand).
+Die Schrittlängen stehen im Modell selbst (`tools/blender/lib/figure_gaits.py`, E-058).
 `scripts/player/hand_item.gd` hängt den Gegenstand an die Hand, `arm_hold.gd` hebt dafür den Unterarm, wenn der Gegenstand
 aufrecht gehört (`ItemData.held_upright`).
 

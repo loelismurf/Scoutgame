@@ -97,7 +97,7 @@ Alle Dateien sind Godot-Ressourcen (`.tres`) und lassen sich im Inspektor bearbe
 | `data/harvest/` | Bäume und Steine der Landschaft | Schläge, Ertrag, Wachstum → [Ressourcen abbauen](ressourcen-abbauen.md) |
 | `data/recipes/` | Werkbank-Rezepte | `ingredients`, `result`, `station_id` |
 | `data/buildings/` | Baupläne | `costs`, `scene`, `footprint` (Grösse der Grundfläche für die Platzprüfung) |
-| `data/npcs/` | Figuren | `display_name`, `greeting`, `model`, `walk_stride`, `held_item` |
+| `data/npcs/` | Figuren | `display_name`, `greeting`, `model`, `held_item` |
 | `data/safety_hints/` | Sicherheitshinweise (Konzept 6) | `title`, `text`; Rezepte verweisen mit `safety_hint_id`, die Feuerstelle ebenso |
 | `data/quests/<kategorie>/` | Quests | Ziele, Belohnung, `required_quests`, Texte; «Nur zu bestimmten Zeiten»: `only_weekdays`, `only_from_hour`/`only_to_hour`, `only_weathers` ([Alltagssysteme 6](alltagssysteme.md#quests-nur-zu-bestimmten-zeiten)) |
 | `data/balancing/rules.tres` | Allgemeine Regeln | `backpack_slots` (30), `max_use_distance` (3.5 m), `max_station_distance`, `max_build_distance` (10 m), `dismantle_refund_ratio` (1.0 = alles zurück) |

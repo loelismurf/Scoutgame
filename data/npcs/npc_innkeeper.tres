@@ -9,4 +9,3 @@ id = "npc_innkeeper"
 display_name = "Wirt Zur Linde"
 greeting = "Bei mir gibt es Rösti, Most und Neuigkeiten. Die Neuigkeiten sind gratis."
 model = ExtResource("model")
-walk_stride = 1.85

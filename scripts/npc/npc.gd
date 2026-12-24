@@ -64,7 +64,6 @@ func _show_model() -> void:
 	_animator = FigureAnimator.new()
 	_animator.name = "Animator"
 	_animator.model = model
-	_animator.walk_stride = data.walk_stride
 	_animator.carried = data.held_item
 	_visual.add_child(_animator)
 	var body := model.find_child("Body", true, false) as MeshInstance3D

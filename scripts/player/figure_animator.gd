@@ -1,7 +1,9 @@
-# Wählt die passende Bewegung einer Figur: stehen, gehen, rennen, springen – oder eine Tätigkeit (perform).
+# Wählt die passende Bewegung einer Figur: stehen, gehen, traben, rennen, springen – oder eine Tätigkeit (perform).
 #
 # Das Skript schaut nur, wie schnell sich die Figur durch die Welt bewegt. Darum funktioniert es für die eigene
 # Figur und für Mitspieler gleich, und der Server muss keine Animationen übertragen.
+# Beim Wechsel zwischen Gehen, Traben und Rennen läuft der Schritt weiter (gleicher Fuss vorn), und die Figur legt sich
+# beim Anlaufen, Bremsen und in Kurven etwas hinein.
 # Auf Wegen hebt es das Modell auf die gezeichnete Wegfläche, die etwas über dem begehbaren Boden liegt.
 # Die Animationen kommen aus dem Blender-Modell (tools/blender/characters/, Bewegungen: tools/blender/lib/figure_moves.py).
 class_name FigureAnimator
@@ -9,8 +11,18 @@ extends Node
 
 const IDLE: StringName = &"idle"
 const WALK: StringName = &"walk"
+const JOG: StringName = &"jog"
 const RUN: StringName = &"run"
 const JUMP: StringName = &"jump"
+## Bewegungen mit Schritten: Alle beginnen damit, dass der rechte Fuss aufsetzt.
+const GAITS: Array[StringName] = [WALK, JOG, RUN]
+## Meter pro Schrittpaar, falls das Modell keine Angabe mitbringt (Eigenschaft «<bewegung>_stride» aus figure_moves.py).
+const USUAL_STRIDES: Dictionary[StringName, float] = {WALK: 1.15, JOG: 2.65, RUN: 4.0}
+## So weit legt sich die Figur bei 1 m/s² Beschleunigung hinein (Bogenmass), höchstens MAX_LEAN.
+const LEAN_PER_ACCELERATION: float = 0.011
+const MAX_LEAN: float = 0.13
+## So schnell folgt die Neigung.
+const LEAN_SPEED: float = 7.0
 ## Bricht nicht ab, wenn sich die Figur dabei bewegt.
 const KEEPS_MOVING: Array[StringName] = [FigureMoves.CLIMB]
 ## Weiter als so viele Meter pro Schritt: Die Figur wurde versetzt (Laden, Zurücksetzen), nicht bewegt.
@@ -24,15 +36,16 @@ const PATH_CHECK_DISTANCE: float = 0.1
 @export var model: Node3D
 ## Ab diesem Tempo (m/s) geht die Figur.
 @export var walk_from: float = 0.3
+## Ab diesem Tempo (m/s) trabt die Figur.
+@export var jog_from: float = 2.2
 ## Ab diesem Tempo (m/s) rennt die Figur.
 @export var run_from: float = 5.2
 ## Ab diesem senkrechten Tempo (m/s) springt oder fällt sie. Höher als beim Bergauf- und Treppengehen.
 @export var jump_from: float = 3.0
-## So viele Meter legt ein Schrittpaar der Animation zurück. Stimmt der Wert, rutschen die Füsse nicht.
-@export var walk_stride: float = 1.9
-@export var run_stride: float = 3.4
+## Erst wenn sie so viel langsamer ist, wechselt sie zurück (sonst zappelt sie an der Grenze hin und her).
+@export var gait_margin: float = 0.3
 ## Überblendung zwischen zwei Bewegungen in Sekunden.
-@export var blend_time: float = 0.18
+@export var blend_time: float = 0.2
 
 ## Was die Figur tut, wenn sie steht (z. B. sitzen, kneten). Laut Tagesplan; sonst einfach stehen.
 var rest_move: StringName = IDLE:
@@ -51,20 +64,24 @@ var _last_position: Vector3
 var _velocity: Vector3 = Vector3.ZERO
 var _path_checked_at: Vector3 = Vector3.INF
 var _path_lift: float = 0.0
+var _strides: Dictionary[StringName, float] = USUAL_STRIDES.duplicate()
+var _steps: StepEffects
+var _lean: Vector2 = Vector2.ZERO  # x = vor/zurück, y = seitlich (Bogenmass)
 
 @onready var _figure: Node3D = get_parent() as Node3D
 
 
 func _ready() -> void:
 	_player = model.get_node("AnimationPlayer") as AnimationPlayer
+	_read_strides()
 	_player.play(IDLE)
 	HandItem.give(model, _usual_item())
 	_last_position = _figure.global_position
-	var steps := StepEffects.new()
-	steps.name = "StepEffects"
-	steps.figure = _figure
-	steps.step_length = walk_stride * 0.5
-	add_child(steps)
+	_steps = StepEffects.new()
+	_steps.name = "StepEffects"
+	_steps.figure = _figure
+	_steps.step_length = stride_of(WALK) * 0.5
+	add_child(_steps)
 
 
 func _physics_process(delta: float) -> void:
@@ -78,8 +95,35 @@ func _physics_process(delta: float) -> void:
 	if moved.length() > TELEPORT_DISTANCE:
 		_velocity = Vector3.ZERO
 		return
+	var before: Vector3 = _velocity
 	_velocity = _velocity.lerp(moved / delta, 1.0 - exp(-SMOOTHING * delta))
+	_lean_into((_velocity - before) / delta, delta)
 	update_animation(_velocity)
+
+
+## So viele Meter legt ein Schrittpaar dieser Bewegung zurück. Stimmt der Wert, rutschen die Füsse nicht.
+func stride_of(gait: StringName) -> float:
+	return _strides[gait]
+
+
+# Das Modell bringt seine Schrittlängen mit (Zusatzangaben aus Blender am Skelett-Knoten).
+func _read_strides() -> void:
+	for node: Node in [model] + model.find_children("*", "", true, false):
+		var extras: Variant = node.get_meta(&"extras", {})
+		for gait: StringName in GAITS:
+			if extras is Dictionary and (extras as Dictionary).has(gait + "_stride"):
+				_strides[gait] = float(extras[gait + "_stride"])
+
+
+# Beim Anlaufen nach vorn, beim Bremsen zurück, in Kurven nach innen. Das Modell schaut nach −Z.
+func _lean_into(acceleration: Vector3, delta: float) -> void:
+	var local: Vector3 = (model.get_parent() as Node3D).global_basis.inverse() * acceleration if model.is_inside_tree() else Vector3.ZERO
+	var wanted: Vector2 = (Vector2(local.z, -local.x) * LEAN_PER_ACCELERATION).limit_length(MAX_LEAN)
+	if get_current() not in GAITS:
+		wanted = Vector2.ZERO
+	_lean = _lean.lerp(wanted, 1.0 - exp(-LEAN_SPEED * delta))
+	model.rotation.x = _lean.x
+	model.rotation.z = _lean.y
 
 
 func _stand_on_path(delta: float) -> void:
@@ -131,7 +175,7 @@ func _usual_item() -> ItemData:
 	return null if rest_move in FigureMoves.SITTING else carried
 
 
-## Spielt die Bewegung, die zu diesem Tempo passt. Gehen und Rennen laufen so schnell wie die Figur.
+## Spielt die Bewegung, die zu diesem Tempo passt. Schritte laufen so schnell wie die Figur.
 func update_animation(velocity: Vector3) -> void:
 	var speed: float = Vector2(velocity.x, velocity.z).length()
 	if is_performing():
@@ -143,13 +187,28 @@ func update_animation(velocity: Vector3) -> void:
 		_play(JUMP, 1.0)
 	elif speed < walk_from:
 		_play(rest_move, 1.0)
-	elif speed < run_from:
-		_play(WALK, speed * _player.get_animation(WALK).length / walk_stride)
 	else:
-		_play(RUN, speed * _player.get_animation(RUN).length / run_stride)
+		var gait: StringName = gait_for(speed)
+		_steps.step_length = stride_of(gait) * 0.5
+		_play(gait, speed * _player.get_animation(gait).length / stride_of(gait))
+
+
+## Gehen, traben oder rennen? Wer schon trabt oder rennt, bleibt dabei, bis er deutlich langsamer ist.
+func gait_for(speed: float) -> StringName:
+	var current: int = GAITS.find(get_current())
+	if speed >= run_from - (gait_margin if current == 2 else 0.0):
+		return RUN
+	return JOG if speed >= jog_from - (gait_margin if current >= 1 else 0.0) else WALK
 
 
 func _play(animation: StringName, speed_scale: float) -> void:
+	var before: StringName = get_current()
 	_player.speed_scale = speed_scale
-	if get_current() != animation:
-		_player.play(animation, blend_time)
+	if before == animation:
+		return
+	var phase: float = -1.0  # Stelle im Schrittpaar (0–1)
+	if before in GAITS and animation in GAITS and _player.is_playing():
+		phase = _player.current_animation_position / _player.current_animation_length
+	_player.play(animation, blend_time)
+	if phase >= 0.0:
+		_player.seek(phase * _player.current_animation_length)

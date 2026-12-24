@@ -9,4 +9,3 @@ id = "npc_zbinden_kid"
 display_name = "Nino Zbinden"
 greeting = "Hoi! Unsere Ziege kann Türen öffnen. Ehrlich! Darum haben wir jetzt einen Strick am Gatter."
 model = ExtResource("model")
-walk_stride = 1.35
