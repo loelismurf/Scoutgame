@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/icons/stages/pfadi_etappe_1.png" id="1_emblem"]
+
+[resource]
+resource_name = "player_uniform_emblem"
+transparency = 2
+alpha_scissor_threshold = 0.5
+albedo_texture = ExtResource("1_emblem")
+roughness = 0.9
+metallic_specular = 0.2
+texture_filter = 5

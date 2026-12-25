@@ -1,5 +1,5 @@
 # Sichtbare Spielfigur (eigene und Mitspieler): zeigt aus dem Baukasten-Modell player.glb die Teile, die zum
-# gewählten Aussehen gehören, und färbt Haut und Haare.
+# gewählten Aussehen gehören, und färbt Haut, Augen, Haare und Uniform.
 #
 # Im Modell liegen alle Kleider und Frisuren als eigene Netze am selben Skelett. Blend Shapes darin:
 # sturdy (Statur), under_hat (Haare unter dem Hut), in_boots (Hosenbeine im Stiefel). Siehe tools/blender/lib/player_kit.py.
@@ -9,9 +9,16 @@ extends Node3D
 const SKELETON_PATH: NodePath = ^"Model/Rig/Skeleton3D"
 const BODY_PREFIX: String = "Body_"
 const HAIR_PREFIX: String = "Hair_"
+## Teile, die zu jedem Pfadihemd gehören.
+const UNIFORM_PREFIX: String = "Uniform_"
+const EMBLEM_MESH: String = "Uniform_Emblem"
+const UNIFORM_MESHES: Array[String] = ["Uniform_Trim", EMBLEM_MESH]
 const FACE_COLUMNS: int = 3
 const SKIN_MATERIAL: ShaderMaterial = preload("res://assets/materials/models/player_skin.tres")
 const HAIR_MATERIAL: StandardMaterial3D = preload("res://assets/materials/models/player_hair.tres")
+const SHIRT_MATERIAL: ShaderMaterial = preload("res://assets/materials/models/player_uniform.tres")
+const TRIM_MATERIAL: StandardMaterial3D = preload("res://assets/materials/models/player_uniform_trim.tres")
+const EMBLEM_MATERIAL: StandardMaterial3D = preload("res://assets/materials/models/player_uniform_emblem.tres")
 
 ## Aussehen dieser Figur. Neu setzen, um es zu ändern.
 var look: CharacterLook:
@@ -22,6 +29,9 @@ var look: CharacterLook:
 
 var _skin: ShaderMaterial = SKIN_MATERIAL.duplicate() as ShaderMaterial
 var _hair: StandardMaterial3D = HAIR_MATERIAL.duplicate() as StandardMaterial3D
+var _shirt: ShaderMaterial = SHIRT_MATERIAL.duplicate() as ShaderMaterial
+var _trim: StandardMaterial3D = TRIM_MATERIAL.duplicate() as StandardMaterial3D
+var _emblem: StandardMaterial3D = EMBLEM_MATERIAL.duplicate() as StandardMaterial3D
 
 
 func _ready() -> void:
@@ -30,6 +40,10 @@ func _ready() -> void:
 			mesh.material_override = _skin
 		elif mesh.name.begins_with(HAIR_PREFIX):
 			mesh.material_override = _hair
+		elif mesh.name.begins_with(UNIFORM_PREFIX):
+			mesh.material_override = _emblem if mesh.name == EMBLEM_MESH else _trim
+		elif _is_uniform_shirt(mesh.name):
+			mesh.material_override = _shirt
 	if look == null:
 		look = GameData.default_look
 	else:
@@ -48,6 +62,9 @@ func _dress() -> void:
 			continue
 		worn.append_array(garment.get_mesh_names())
 		hidden.append_array(garment.hides)
+		if garment.is_uniform:
+			worn.append_array(UNIFORM_MESHES)
+			worn.append_array(_paint_uniform().extra_meshes)
 		flat_hair = maxf(flat_hair, garment.flattens_hair)
 		tucked = tucked or garment.tucks_trousers
 	for mesh: MeshInstance3D in _get_meshes():
@@ -60,8 +77,28 @@ func _dress() -> void:
 	_hair.albedo_color = hair_color
 	_skin.set_shader_parameter(&"hair_color", hair_color)
 	_skin.set_shader_parameter(&"skin_color", options.skin_colors[look.skin])
+	_skin.set_shader_parameter(&"eye_color", options.eye_colors[look.eyes])
 	@warning_ignore("integer_division")
 	_skin.set_shader_parameter(&"face", Vector2(look.face % FACE_COLUMNS, look.face / FACE_COLUMNS))
+
+
+# Färbt Hemd, Besatz und Zeichen in den Farben der gewählten Stufe.
+func _paint_uniform() -> UniformData:
+	var data: UniformData = GameData.get_uniform(look.uniform)
+	if data == null:
+		data = GameData.get_uniform(GameData.default_look.uniform)
+	_shirt.set_shader_parameter(&"shirt_color", data.shirt_color)
+	_shirt.set_shader_parameter(&"trim_color", data.trim_color)
+	_shirt.set_shader_parameter(&"pattern_color", data.pattern_color)
+	_shirt.set_shader_parameter(&"pattern_strength", 1.0 if data.has_pattern else 0.0)
+	_trim.albedo_color = data.trim_color
+	_emblem.albedo_texture = data.emblem
+	return data
+
+
+static func _is_uniform_shirt(mesh_name: String) -> bool:
+	var garment: GarmentData = GameData.get_garment(mesh_name)
+	return garment != null and garment.is_uniform
 
 
 # Alle Netze am Skelett. Gegenstände in der Hand hängen eine Stufe tiefer und zählen nicht dazu.

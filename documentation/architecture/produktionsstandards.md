@@ -113,8 +113,8 @@ Startwerte, werden im Stil-Test überprüft.
 
 | Objekttyp | LOD 0 (nah) | LOD 1 | LOD 2 / Fernansicht |
 |---|---|---|---|
-| Spielerfigur | 15'000 | 7'000 | 2'500 |
-| NPC | 10'000 | 5'000 | 1'500 |
+| Spielerfigur (E-087) | 90'000, aufwendigste Kombination 135'000 | automatisch beim Import | automatisch beim Import |
+| NPC (E-088) | 16'000 | automatisch beim Import | automatisch beim Import |
 | Tier (gross / klein) | 8'000 / 3'000 | 3'000 / 1'000 | 800 / – |
 | Baum | 8'000 | 3'000 | Impostor/Billboard oder 300 |
 | Busch, Stein, Pflanze | 1'500 | 400 | – (ausblenden) |

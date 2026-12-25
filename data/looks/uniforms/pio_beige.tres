@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UniformData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/uniform_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/stages/pio_etappe_1.png" id="2_emblem"]
+
+[resource]
+script = ExtResource("1_script")
+id = "pio_beige"
+display_name = "Piostufe, beige"
+description = "Beige mit rotem Besatz"
+stage = "pio"
+order = 2
+emblem = ExtResource("2_emblem")
+shirt_color = Color(0.71, 0.576, 0.398, 1)
+trim_color = Color(0.66, 0.16, 0.14, 1)

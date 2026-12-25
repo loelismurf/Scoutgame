@@ -1133,3 +1133,36 @@ Vorlage für neue Einträge:
   Git holen und sie selten erhöht wird.
 - Alternativen: Meldung als RPC (versteht sich gerade bei verschiedenen Fassungen nicht); nur die Versionsnummer vergleichen.
 - Folgen: Host und Mitspieler brauchen denselben Stand. Reine Zahlen in `data/` dürfen abweichen, dort gilt der Server.
+
+## E-086: Uniformfarben pro Stufe und ein Dialog für die eigene Figur
+- Datum: 2026-12-25
+- Entscheid (Entwickler): Das Pfadihemd hat pro Stufe eine Farbe: Wolfstufe türkisblau, Pfadi- und Piostufe beige, Piostufe zusätzlich rot
+  mit eigenem Muster, Roverstufe grün. Beim ersten Start gestaltet jede Person ihre Figur in einem Dialog.
+- Umsetzung: Ein Shader färbt das vorhandene Hemd, Farben stehen in `data/looks/uniforms/`. Die Wahl ist frei und nur Aussehen. Damit kann
+  man auch die Wolfstufe tragen; als Spielinhalt bleiben Wölfe eine NPC-Gruppe (E-007).
+- Alternativen: ein Hemd pro Stufe als eigenes Kleidungsstück (zehn Netze und Texturen statt zwei, neue Farben nur mit Blender);
+  Uniform an verdiente Abzeichen binden (niemand könnte frei wählen).
+- Folgen: Die Kleider-Textur ist doppelt so breit (4096 × 2048) und hat neu Normalen; das kostet rund 16 MB mehr Grafikspeicher, einmal für alle Figuren.
+  Budget der angezogenen Figur: 15'500 statt 15'000 Dreiecke. Host und Mitspieler brauchen dieselbe Fassung (E-085).
+
+## E-087: Spielfigur mit modellierten Körperteilen und feinen Oberflächen
+- Datum: 2026-12-25
+- Entscheid (Entwickler): Die Spielfigur soll menschlicher und viel feiner aussehen; nicht jedes Detail muss einstellbar sein.
+- Umsetzung: Gesicht, Ohren, Hals, Arme, Hände, Beine und Füsse sind als Formen modelliert (`tools/blender/lib/player_sculpt.py`), Haare
+  bestehen aus einzelnen Strähnen. Poren, Webmuster und Maschen kommen aus kleinen Kacheln, die sich im Shader wiederholen. Der
+  Gesichts-Atlas hat viermal so viele Bildpunkte (4096 × 2048).
+- Alternativen: noch grössere Texturen statt Kacheln (vielfacher Grafikspeicher für dieselbe Feinheit); fertige Figuren kaufen
+  (anderer Stil, Lizenzen, eigene Kleider passen nicht).
+- Folgen: Die Figur im Standard-Aussehen hat rund 81'000 statt 15'500 Dreiecke, `player.glb` rund 34 statt 8 MB. Budget: 90'000, mit den
+  aufwendigsten Teilen 135'000. Fernstufen macht der Import. Zwölf Figuren kosteten auf dem Entwicklungs-PC rund 0,65 ms pro
+  Bild; auf einem schwachen PC ist es nicht gemessen. Die Leute im Dorf behalten die einfacheren Figuren, Hände und Ohren siehe E-088.
+
+## E-088: Leute im Dorf mit modellierten Händen und Ohren
+- Datum: 2026-12-25
+- Entscheid (Entwickler): Die Leute im Dorf bekommen feinere Hände und Ohren, die Spielfigur bleibt unverändert.
+- Umsetzung: `person.py` nimmt Hand und Ohr aus `player_sculpt.py`, mit weniger Dreiecken (Hand 2'400, Ohr 1'000 je Seite), und
+  streckt sie auf die Masse jeder Figur. Die Hautfarbe kommt vom Handrücken und vom Ohr im Konzeptblatt.
+- Alternativen: die Leute auf den Körper der Spielfigur umstellen (alle Gesichter und Kleider neu, verliert den Stil der Blätter).
+- Folgen: Eine Figur hat 14'000 bis 15'900 Dreiecke, das Budget steigt von 10'000 auf 16'000. Gesichter und Kleider bleiben gemalt.
+
+![Hände und Ohren der Leute](../grafik/figuren_ergebnis/leute_nah.jpg)

@@ -118,7 +118,7 @@ englisch wie der übrige Code; die Spalte «Bilder» nennt den passenden Ordner 
 | `props` | `requisiten/` | Requisiten (Kiste, Eimer, Laterne, Anschlagbretter, Holzofen …) | 2'000; Kletterwand, Futterkrippe, Ofen 3'000 |
 | `vehicles` | `orte/`, `requisiten/` | Zug, Kanu, Ruderboot | 10'000 |
 | `items` | `gegenstaende/` | Gegenstände (Werkzeuge: Pivot am Griff, sonst unten in der Mitte) | 1'500; einzelne bis 2'700 |
-| `characters` | `figuren/` | Spielerfigur, Kleidung; NPCs (`npc_…`) | 15'000; NPCs 10'000 |
+| `characters` | `figuren/` | Spielerfigur, Kleidung; NPCs (`npc_…`) | 15'000; NPCs 16'000; Spielfigur eigenes Budget |
 | `animals` | `tiere/` | Tiere (`animal_…`) | 8'000; kleine Tiere 3'000 |
 | `reference` | – | Referenzfigur, Massstab-Hilfen (nicht im Spiel) | 2'000 |
 
@@ -414,6 +414,9 @@ vorn auf den Körper. Regeln für weitere Figuren:
   Achseln, Schritt und Hände selbst und legt die drei Bilder weich ineinander.
 - **Von Hand gemessen** wird nur das Gesicht (`Face`): Kinn, halbe Kopfbreite, Ohr oben/unten, Nacken – in Bildpunkten ab Scheitel.
 - **Umfärben** (`recolor`): Ort auf der Kleidung, neue Farbe, Toleranz, Zeilen von/bis. Die Falten bleiben erhalten.
+  - **Haare:** Zeilen ab 0 angeben. Dann werden nur Haare und Brauen gefärbt, Haut und Augen bleiben: `_hair_shares` in
+    `person_sheet.py` trennt dunkles Haar und helle Haut selbst. Das setzt dunkles Haar im Blatt voraus.
+  - **Kleider:** Der Ort muss auf der Figur liegen. Daneben misst er Papierweiss und färbt Falsches (so entstanden fleckige Hosen).
 - **Zubehör** (`extras`): Funktionen aus `person_gear.py`.
 - Einzeln bauen: Umgebungsvariable `PEOPLE=npc_luca` setzen, dann `python tools/blender/build_models.py npcs --import`.
 
@@ -462,7 +465,7 @@ Bogenschiessen, Paddeln, Ballspiele, Instrumente, Tragen, Schlafen. Sie kommen z
 #### Spielfigur mit Kleidern und Frisuren (Auftrag 10, zweiter Teil)
 
 `make_player.py` baut Körper, 11 Frisuren und 35 Kleidungsstücke in ein Modell. Die Formen stehen in `lib/player_shape.py` (Kopf),
-`player_kit.py` (Körper), `player_clothes.py` und `player_hair.py`, die Texturen macht `tools/textures/build_player_textures.py`.
+`player_kit.py` (Körper), `player_sculpt.py` (Hände, Füsse, Ohren, Muskeln, E-087), `player_clothes.py` und `player_hair.py`, die Texturen macht `tools/textures/build_player_textures.py`.
 Die Hauttextur speichert nur Helligkeit und Abweichung vom Hautton, darum passt jedes Gesicht zu jeder Hautfarbe.
 Bedienung und eigene Kleider: [Aussehen der Spielfigur](../gameplay/aussehen.md).
 

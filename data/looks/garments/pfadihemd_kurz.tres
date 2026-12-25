@@ -10,3 +10,4 @@ display_name = "Pfadihemd, kurze Ärmel"
 icon = ExtResource("2_icon")
 slot = &"oberteil"
 order = 1
+is_uniform = true

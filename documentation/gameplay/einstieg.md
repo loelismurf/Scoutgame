@@ -1,10 +1,11 @@
 # Einstieg: die ersten Minuten
 
-Startmenü → Ladebild → Einleitung → Bahnhof Lindwil mit Blick aufs Dorf → Tastenhinweise (E-078).
+Startmenü → Figur gestalten → Ladebild → Einleitung → Bahnhof Lindwil mit Blick aufs Dorf → Tastenhinweise (E-078).
 
 | Teil | Datei | Werte und Texte |
 |---|---|---|
 | Startmenü mit drei Seiten | `scripts/ui/start_menu.gd` | – |
+| «Gestalte deine Figur» | `scripts/ui/character_creator.gd` | `data/looks/`, siehe [Aussehen](aussehen.md) |
 | Ladebild mit Balken und Tipps | `scripts/ui/loading_screen.gd` | `data/balancing/loading.tres` |
 | Ankunftsort | Node `ArrivalPoint` in `scenes/world/tannental.tscn` | Position und Blickrichtung im Editor verschieben |
 | Einleitung mit Kamerafahrten | `scripts/story/arrival_intro.gd` | `data/intro/ankunft.tres` |
@@ -13,8 +14,8 @@ Startmenü → Ladebild → Einleitung → Bahnhof Lindwil mit Blick aufs Dorf �
 
 ## So funktioniert es
 
-- **Startmenü:** Der grosse Knopf heisst beim ersten Mal «Abenteuer beginnen», danach «Weiterspielen». Der Name wird nur beim ersten Mal
-  und unter «Gemeinsam spielen» gefragt.
+- **Startmenü:** Der grosse Knopf heisst beim ersten Mal «Abenteuer beginnen», danach «Weiterspielen». Beim ersten Mal
+  fragt «Gestalte deine Figur» nach Name, Stufe und Aussehen (E-086), später steht der Name unter «Gemeinsam spielen».
 - **Ladebild:** Es liest die Teile der Welt nacheinander und bleibt, bis die Landschaft im Umkreis von `ready_distance` steht. Beim Beitreten
   wartet es auch auf den Server. Ohne Bildschirm (reiner Server, Tests) gibt es kein Ladebild.
 - **Einleitung:** Drei Einstellungen mit je einem Satz, jede Taste überspringt sie. Sie läuft nur, solange 1.1 beim ersten Ziel steht und die

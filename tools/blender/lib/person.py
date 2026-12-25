@@ -1,7 +1,7 @@
 # Baut aus einem Figurenblatt (lib/person_sheet.py) eine Figur mit Skelett, Textur und Bewegungen (läuft IN Blender).
 #
 # Jeder Körperteil ist ein Netz aus Reihen und Seiten (Kopf, Hals, Rumpf, Arme, Beine, Schuhe). Seine Masse kommen
-# aus den Umrissen von vorn und von der Seite, seine Farben aus allen drei Ansichten. Hände sind frei gebaut.
+# aus den Umrissen von vorn und von der Seite, seine Farben aus allen drei Ansichten. Hände und Ohren sind modelliert (player_sculpt.py).
 # Alle Teile teilen sich eine Textur 1024 × 1024 (REGIONS). Zubehör (Hut, Halstuch, Stock) liegt auf dem weissen
 # Feld der Textur und bekommt seine Farbe über Eckenfarben.
 #
@@ -10,6 +10,7 @@
 import math
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from functools import cache
 
 import bpy
 import figure as fg
@@ -17,6 +18,7 @@ import figure_moves as moves
 import model_export as mx
 import model_shapes as ms
 import numpy as np
+import player_sculpt as sculpt
 from mathutils import Vector
 from person_sheet import PersonSheet, Recolor, mt, smooth
 
@@ -26,8 +28,11 @@ REGIONS: dict[str, tuple[int, int, int, int]] = {
     "head": (0, 0, 768, 380), "torso": (0, 380, 768, 320), "leg-1": (0, 700, 384, 324), "leg1": (384, 700, 384, 324),
     "arm-1": (768, 0, 256, 280), "arm1": (768, 280, 256, 280), "shoe-1": (768, 560, 256, 130),
     "shoe1": (768, 690, 256, 130), "neck": (768, 820, 256, 60), "skin": (768, 880, 120, 70), "hair": (888, 880, 136, 70),
-    "white": (768, 950, 120, 74), "ear": (888, 950, 136, 74)}
+    "white": (768, 950, 120, 74), "ear": (888, 950, 68, 74), "hand": (956, 950, 68, 74)}
 HEAD_SIDES, BODY_SIDES, LIMB_SIDES = 36, 28, 14
+EAR_TRIANGLES, HAND_TRIANGLES = 1000, 2400       # je Seite; die Spielfigur hat mehr (player_kit.py)
+HAND_SIZE, HAND_WIDTH = 90.0, 17.6               # Länge und halbe Breite der Hand, wie sie modelliert ist
+LIGHTER: float = 1.12                            # Hand und Ohr dürfen stellenweise so viel heller sein als die Hautfarbe (Nägel, Handfläche)
 MATERIAL_FILE: str = """[gd_resource type="StandardMaterial3D" format=3]
 
 [ext_resource type="Texture2D" path="res://assets/textures/models/{name}.png" id="1_albedo"]
@@ -40,6 +45,18 @@ albedo_texture = ExtResource("1_albedo")
 roughness = 0.9
 texture_filter = 5
 """
+
+
+@cache
+def sculpted_hand() -> tuple[tuple[np.ndarray, np.ndarray, np.ndarray], list[np.ndarray]]:
+    """Eine Hand für alle Leute (nur einmal gerechnet): Netz und Nägel, Nägel mit weniger Ecken als bei der Spielfigur."""
+    hand = sculpt.Hand(HAND_SIZE, HAND_WIDTH)
+    return hand.build(HAND_TRIANGLES), [plate[::2, ::2] for plate in hand.nails()]
+
+
+@cache
+def sculpted_ear() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    return sculpt.ear(EAR_TRIANGLES)
 
 
 @dataclass
@@ -294,37 +311,23 @@ class Person:
         self._paint("hair", sheet.back.color(x, y))
 
     def _build_ears(self) -> None:
-        face, sheet = self.face, self.sheet
+        """Modellierte Ohrmuschel aus player_sculpt.py, auf Höhe, Länge und Breite aus Face gestreckt."""
+        face = self.face
         top, bottom = face.ear
         if face.ear_width <= 0:
             return
-        middle, tall = (top + bottom) / 2, (bottom - top) / 2
-        pixels = sheet.side.color(*np.meshgrid(np.linspace(face.ear_depth - face.ear_long * 0.82, face.ear_depth + face.ear_long * 0.82, 68),
-                                               np.linspace(top + 5, bottom - 6, 74)))
-        x0, y0, width, height = REGIONS["ear"]
-        self.texture[y0:y0 + height, x0:x0 + width] = mt.resize(pixels.astype(np.float32), width, height)
+        x, y = np.meshgrid(np.linspace(-0.4, 0.4, 9) * face.ear_long + face.ear_depth, np.linspace(top + 8, bottom - 8, 12))
+        self._paint_skin("ear", self.sheet.side.color(x, y))
+        points, faces, tones = sculpted_ear()
+        u, v, w = (points - (9.0, 0.0, 0.0)).T                # u nach hinten, v nach unten, w vom Kopf weg
+        tall, wide = (bottom - top) / 36.0, face.ear_width / 17.0
+        long = face.ear_long * 0.62 / 10.0
+        lean = math.radians(24)                               # hinten steht die Muschel vom Kopf ab
+        out = face.half * 0.93 + (6.0 + u * math.sin(lean) + w * math.cos(lean)) * wide - np.clip(v - 4, 0, 20) * 0.18
+        depth = face.ear_depth - (u * math.cos(lean) - w * math.sin(lean)) * long - v * 0.10
         for side in (-1, 1):
             part = ms.Part()
-            root = side * face.half * 0.93
-            count = 12
-            rim, inner = [], []
-            for k in range(count):
-                a = k / count * math.tau
-                dy, dz = -math.sin(a) * tall, math.cos(a) * face.ear_long * 0.8
-                rim.append((root + side * face.ear_width * (0.78 - 0.30 * math.cos(a)), middle + dy, face.ear_depth + dz, a))
-                inner.append((root - side * 4, middle + dy * 0.6, face.ear_depth + dz * 0.6 + 4, a))
-            hollow = (root + side * face.ear_width * 0.62, middle, face.ear_depth + 1)
-            for k in range(count):
-                n = (k + 1) % count
-                quads = [[rim[k], rim[n], hollow], [inner[k], inner[n], rim[n], rim[k]]]
-                for corners in quads:
-                    points = [self.point(*c[:3]) for c in corners]
-                    uvs = [self.uv("ear", 0.5 + (c[2] - face.ear_depth) / face.ear_long / 2, (c[1] - top) / (bottom - top))
-                           for c in corners]
-                    if side < 0:
-                        points.reverse()
-                        uvs.reverse()
-                    part.face(points, uvs, self.name)
+            self._skin_clay(part, "ear", np.stack([side * out, (top + bottom) / 2 + v * tall, depth], axis=1), faces, tones)
             self.add(part, lambda p: {"Head": 1.0})
 
     def build_torso(self) -> None:
@@ -416,50 +419,57 @@ class Person:
         self._build_hand(side, name, along, outward, wrist)
 
     def _build_hand(self, side: int, name: str, along: np.ndarray, outward: np.ndarray, wrist: np.ndarray) -> None:
-        """Hand mit vier leicht gebeugten Fingern und Daumen; Handfläche zum Körper, Daumen nach vorn."""
-        part = ms.Part()
+        """Modellierte Hand aus player_sculpt.py, auf die Grösse der Figur gestreckt; Handfläche zum Körper, Daumen nach vorn."""
         size = self.sheet.height * 0.108
-        width = min(size * 0.27, self.arm_size[side] * 0.80)
+        long, wide = size / HAND_SIZE, min(size * 0.21, self.arm_size[side] * 0.80) / HAND_WIDTH
 
-        def place(a: float, b: float, c: float) -> np.ndarray:
+        def place(p: np.ndarray) -> np.ndarray:
             """a entlang des Arms, b nach vorn (Daumenseite), c zur Handfläche hin."""
-            flat = wrist + along * a - outward * c
-            return np.array([flat[0], flat[1], b])
+            flat = wrist + p[..., :1] * long * along - p[..., 2:] * wide * 1.2 * outward
+            return np.concatenate([flat, p[..., 1:2] * wide], axis=-1)
 
-        def tube(stations: list[tuple[float, float, float, float, float]], sides: int) -> None:
-            rings = []
-            for a, b, c, wide, thick in stations:
-                ring = []
-                for k in range(sides):
-                    turn = k / sides * math.tau
-                    ring.append(place(a, b + math.cos(turn) * wide, c + math.sin(turn) * thick))
-                rings.append(ring)
-            shade = 1.0
-            for i, (low, high) in enumerate(zip(rings, rings[1:])):
-                for k in range(sides):
-                    n = (k + 1) % sides
-                    corners = [low[k], low[n], high[n], high[k]]
-                    self._skin_face(part, corners, side, shade)
-            self._skin_face(part, rings[-1], side, shade)
-
-        tube([(-4, 0, 0, width * 0.78, width * 0.62), (size * 0.12, 0, 0, width * 0.86, width * 0.56),
-              (size * 0.30, 0, 1, width * 1.06, width * 0.52), (size * 0.47, 0, 2, width * 1.04, width * 0.44),
-              (size * 0.53, 0, 2.5, width * 0.92, width * 0.32)], 12)
-        for index, (offset, long) in enumerate(((0.76, 0.44), (0.26, 0.50), (-0.25, 0.47), (-0.74, 0.38))):
-            b, thick = width * offset, width * 0.255
-            tube([(size * 0.44, b, 2, thick, thick), (size * (0.52 + long * 0.45), b * 0.97, 3.5, thick, thick),
-                  (size * (0.52 + long * 0.80), b * 0.93, size * 0.10, thick * 0.92, thick * 0.92),
-                  (size * (0.50 + long * 0.98), b * 0.90, size * 0.15, thick * 0.55, thick * 0.6)], 7)
-        thick = width * 0.29
-        tube([(size * 0.10, width * 0.55, 2, thick, thick), (size * 0.28, width * 1.18, 4, thick, thick),
-              (size * 0.44, width * 1.38, 7, thick * 0.92, thick * 0.92), (size * 0.54, width * 1.32, 9, thick * 0.5, thick * 0.55)], 7)
+        if side < 0:                                          # Hautfarbe vom Handrücken im Blatt, für beide Hände gleich
+            spot = wrist + along * size * 0.28
+            x, y = np.meshgrid(np.arange(-7, 8, 2) + spot[0], np.arange(-9, 10, 2) + spot[1])
+            self._paint_skin("hand", self.sheet.front.color(x, y))
+        (points, faces, tones), nails = sculpted_hand()
+        part = ms.Part()
+        self._skin_clay(part, "hand", place(points), faces, tones)
+        for plate in nails:
+            rows, columns = plate.shape[:2]
+            index = np.arange(rows * columns).reshape(rows, columns)
+            a, b, c, d = index[:-1, :-1].ravel(), index[:-1, 1:].ravel(), index[1:, 1:].ravel(), index[1:, :-1].ravel()
+            triangles = np.concatenate([np.stack([a, b, c], axis=1), np.stack([a, c, d], axis=1)])
+            flat = plate.reshape(-1, 3)
+            world = np.array([tuple(self.point(*p)) for p in place(flat)])
+            corners = world[triangles]
+            normal = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]).sum(axis=0)
+            middle = rows // 2
+            bulge = world[index[middle, columns // 2]] - world[index[middle, [0, -1]]].mean(axis=0)
+            if normal @ bulge < 0:                            # der Nagel wölbt sich nach aussen
+                triangles = triangles[:, ::-1]
+            self._skin_faces(part, "hand", place(flat), triangles, np.repeat(sculpt.NAIL[None, :] / sculpt.TONE_GAIN, len(flat), axis=0))
         self.add(part, lambda p: {name + "Hand": 1.0})
 
-    def _skin_face(self, part: ms.Part, corners: list, side: int, shade: float) -> None:
-        points = [self.point(*c) for c in corners]
-        if side < 0:
-            points.reverse()
-        part.face(points, [self.uv("skin", 0.5, 0.5)] * len(points), self.name, (shade, shade, shade))
+    def _paint_skin(self, region: str, samples: np.ndarray) -> None:
+        """Eine Hautfarbe aus dem Blatt: Mittel ohne die dunkelsten Stellen (gemalte Schatten)."""
+        colors = samples.reshape(-1, 3)
+        light = mt.luminance(colors)
+        color = np.median(colors[light >= np.quantile(light, 0.25)], axis=0)
+        # Alle drei Anteile gleich stark aufhellen: Stösst nur Rot an die Grenze, wird die Haut gelb.
+        self._paint(region, np.ones((8, 8, 3), dtype=np.float32) * color * min(LIGHTER, 1 / float(color.max())))
+
+    def _skin_clay(self, part: ms.Part, region: str, points: np.ndarray, faces: np.ndarray, tones: np.ndarray) -> None:
+        """Geschlossenes Teil aus player_sculpt.py; dreht die Aussenseite nach aussen (gespiegelte Körperseite)."""
+        a, b, c = (np.array([tuple(self.point(*p)) for p in points])[faces[:, i]] for i in range(3))
+        self._skin_faces(part, region, points, faces if float((a * np.cross(b, c)).sum()) > 0 else faces[:, ::-1], tones)
+
+    def _skin_faces(self, part: ms.Part, region: str, points: np.ndarray, faces: np.ndarray, tones: np.ndarray) -> None:
+        """Die Hautfarbe kommt aus dem Feld region, Schatten, Rötung und helle Stellen aus den Eckenfarben."""
+        shades = np.clip(tones * sculpt.TONE_GAIN / sculpt.SKIN_TONE / LIGHTER, 0, 1)
+        uv = self.uv(region, 0.5, 0.5)
+        for order in faces:
+            part.face([self.point(*points[i]) for i in order], [uv] * 3, self.name, [tuple(map(float, shades[i])) for i in order])
 
     # ------------------------------------------------------------------------------------ Zubehör
 

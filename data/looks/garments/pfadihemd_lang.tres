@@ -11,3 +11,4 @@ icon = ExtResource("2_icon")
 slot = &"oberteil"
 order = 0
 hides = Array[String](["Body_Arms"])
+is_uniform = true

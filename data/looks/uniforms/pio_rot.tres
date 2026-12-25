@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="UniformData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/uniform_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/stages/pio_etappe_1.png" id="2_emblem"]
+
+[resource]
+script = ExtResource("1_script")
+id = "pio_rot"
+display_name = "Piostufe, rot"
+description = "Rot mit dunkler Passe, Ärmelstreifen und Schulterschnur"
+stage = "pio"
+order = 3
+emblem = ExtResource("2_emblem")
+shirt_color = Color(0.74, 0.17, 0.14, 1)
+trim_color = Color(0.9, 0.81, 0.65, 1)
+has_pattern = true
+pattern_color = Color(0.3, 0.06, 0.07, 1)
+extra_meshes = Array[String](["Uniform_Cord"])

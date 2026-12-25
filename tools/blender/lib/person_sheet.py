@@ -39,6 +39,20 @@ def flood(seed: np.ndarray, area: np.ndarray) -> np.ndarray:
     return mt.grow(full, 6, area) & area
 
 
+def shrink(mask: np.ndarray, steps: int) -> np.ndarray:
+    return ~mt.grow(~mask, steps)
+
+
+def dividing_light(lights: np.ndarray) -> float:
+    """Helligkeit, die dunkles Haar und helle Haut am besten trennt (Verfahren von Otsu: zwei möglichst klare Gruppen)."""
+    counts, edges = np.histogram(lights, 64, (0, 1))
+    middles = (edges[1:] + edges[:-1]) / 2
+    below, total = np.cumsum(counts), counts.sum()
+    summed = np.cumsum(counts * middles)
+    contrast = (summed[-1] * below / total - summed) ** 2 / np.maximum(below * (total - below), 1)
+    return float(middles[np.argmax(contrast)])
+
+
 def _has_two_gaps(found: list[tuple[int, int]]) -> bool:
     return len(found) >= 3 and min(b[0] - a[1] for a, b in zip(found, found[1:])) >= 3
 
@@ -76,7 +90,7 @@ class View:
 
 class PersonSheet:
     """Alle Masse einer Figur. «recolor»: Teile umfärben, (Stelle in der Vorderansicht ab
-    Körpermitte und Scheitel, neue Farbe, Toleranz, (y von, y bis))."""
+    Körpermitte und Scheitel, neue Farbe, Toleranz, (y von, y bis)). Zeilen ab 0 heissen: Es sind die Haare."""
 
     def __init__(self, path: Path, recolor: list[Recolor] | None = None) -> None:
         rgb = mt.load(path)[..., :3]
@@ -155,29 +169,52 @@ class PersonSheet:
 
     def _recolor(self, place: tuple[int, int], color: tuple[float, float, float], tolerance: float,
                  rows: tuple[int, int]) -> None:
-        """Färbt alles um, was denselben Farbton hat wie die Stelle «place» und nicht viel heller ist."""
+        """Färbt alles um, was denselben Farbton hat wie die Stelle «place» und nicht viel heller ist.
+        Haare (Zeilen ab 0) haben fast den Farbton der Haut: Dort entscheidet _hair_shares."""
         x, y = int(place[0] + self.front.center), place[1]
         sample = np.median(self.front.rgb[y - 5:y + 6, x - 5:x + 6].reshape(-1, 3), axis=0)
         tone = sample / max(sample.max(), 0.02)
-        shares, lights = [], []
+        shares, lights, same_tone = [], [], []
         for view in (self.front, self.side, self.back):
             soft = np.dstack([mt.blur(view.rgb[..., i], 1) for i in range(3)])
             light = np.maximum(soft.max(axis=2), 0.02)
             distance = np.abs(soft / light[..., None] - tone).max(axis=2)
             share = np.clip((tolerance - distance) / (tolerance * 0.35), 0, 1)
-            row = np.arange(light.shape[0])[:, None]
-            brightest = 2.0 + 1.5 * np.clip((60 - row) / 20, 0, 1) * (rows[0] == 0)  # Glanz oben auf dem Haar
-            share *= np.clip((brightest - light / sample.max()) / 0.3, 0, 1) * view.mask
+            share *= np.clip((2.0 - light / sample.max()) / 0.3, 0, 1) * view.mask
             share[:rows[0]] = 0
             share[rows[1]:] = 0
             shares.append(share)
             lights.append(light)
+            same_tone.append((distance < tolerance) & view.mask & (np.arange(len(light)) < rows[1])[:, None])
+        if rows[0] == 0:
+            shares = self._hair_shares(lights, same_tone)
         usual = float(np.median(np.concatenate([light[share > 0.8] for light, share in zip(lights, shares)])))
         power = 0.45 if max(color) > usual * 1.5 else 1.0       # Aufhellen verstärkt sonst jede Falte
         for view, share in zip((self.front, self.side, self.back), shares):
             light = np.maximum(view.rgb.max(axis=2), 0.02)
             new = np.array(color) * np.clip(light / usual, 0.25, 1.8)[..., None] ** power
             view.rgb = np.clip(view.rgb * (1 - share[..., None]) + new * share[..., None], 0, 1).astype(np.float32)
+
+    def _hair_shares(self, lights: list[np.ndarray], same_tone: list[np.ndarray]) -> list[np.ndarray]:
+        """Haare und Brauen je Ansicht (0–1), ohne Haut und Augen."""
+        limit = dividing_light(np.concatenate([light[tone] for light, tone in zip(lights, same_tone)]))
+        shares = []
+        for view, light, tone in zip((self.front, self.side, self.back), lights, same_tone):
+            dark = tone & (light < limit)
+            hair = mt.grow(shrink(dark, 2), 2)                  # ohne dünne Striche wie Mund und Fältchen
+            # Augen: das Dunkle, das an Augenweiss grenzt. Die Brauen hängen nicht damit zusammen.
+            white = (view.rgb.min(axis=2) > 0.60) & shrink(view.mask, 14) & self._eye_area(view)
+            hair &= ~mt.grow(mt.grow(white, 3) & hair, 12, hair)
+            hair = shrink(mt.grow(hair, 5), 5) & view.mask      # Glanzlichter gehören dazu
+            shares.append(np.clip(mt.blur(mt.grow(hair, 1).astype(np.float32), 1), 0, 1) * view.mask)
+        return shares
+
+    def _eye_area(self, view: View) -> np.ndarray:
+        """Wo Augen sein können (Anteile der Körperhöhe). Ohrringe und Glanz auf dem Haar liegen ausserhalb."""
+        y, x = np.mgrid[:view.mask.shape[0], :view.mask.shape[1]] / self.height
+        x = x - view.center / self.height
+        across = {id(self.front): np.abs(x) < 0.055, id(self.side): x > 0.045}.get(id(view), np.zeros_like(view.mask))
+        return across & (y > 0.08) & (y < 0.18)
 
     def body_run(self, y: int) -> tuple[float, float]:
         """Linker und rechter Rand des Rumpfs (ohne Arme) in dieser Zeile."""

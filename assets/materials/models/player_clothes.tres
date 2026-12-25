@@ -1,11 +1,17 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Texture2D" path="res://assets/textures/models/player_clothes.png" id="1_albedo"]
+[ext_resource type="Shader" path="res://assets/materials/player_clothes.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/models/player_clothes.png" id="2_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/models/player_clothes_normal.png" id="3_normal"]
+[ext_resource type="Texture2D" path="res://assets/textures/models/player_clothes_kind.png" id="4_kind"]
+[ext_resource type="Texture2D" path="res://assets/textures/models/player_weave_normal.png" id="5_weave"]
+[ext_resource type="Texture2D" path="res://assets/textures/models/player_knit_normal.png" id="6_knit"]
 
 [resource]
 resource_name = "player_clothes"
-vertex_color_use_as_albedo = true
-vertex_color_is_srgb = true
-albedo_texture = ExtResource("1_albedo")
-roughness = 0.9
-texture_filter = 5
+shader = ExtResource("1_shader")
+shader_parameter/clothes_texture = ExtResource("2_albedo")
+shader_parameter/clothes_normal = ExtResource("3_normal")
+shader_parameter/clothes_kind = ExtResource("4_kind")
+shader_parameter/weave_normal = ExtResource("5_weave")
+shader_parameter/knit_normal = ExtResource("6_knit")

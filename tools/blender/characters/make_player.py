@@ -21,7 +21,7 @@ def build() -> None:
     mx.new_scene()
     kit = PlayerKit()
     rig = fg.make_rig(kit.bones())
-    pieces = [kit.build_head_piece()] + kit.build_limb_pieces() + clothes.tops(kit) + clothes.shoes(kit) + clothes.hats(kit) \
+    pieces = [kit.build_head_piece()] + kit.build_limb_pieces() + clothes.tops(kit) + clothes.uniform_parts(kit) + clothes.shoes(kit) + clothes.hats(kit) \
         + clothes.backpacks(kit) + clothes.neckerchief(kit, mx.PALETTE_MATERIAL_NAME) + clothes.accessories(kit)
     for piece in pieces:
         obj = piece.build(rig)

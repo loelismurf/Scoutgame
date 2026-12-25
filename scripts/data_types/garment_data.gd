@@ -17,6 +17,8 @@ extends Resource
 @export var mesh_names: Array[String] = []
 ## Körperteile, die ganz unter dem Stoff liegen und darum nicht gezeichnet werden (z. B. Body_Arms).
 @export var hides: Array[String] = []
+## Pfadihemd: trägt Farben, Schulterklappen und Zeichen der gewählten Stufe (UniformData).
+@export var is_uniform: bool = false
 ## Hüte: So stark liegen die Haare darunter flach an (0 = gar nicht, 1 = ganz).
 @export_range(0.0, 1.0) var flattens_hair: float = 0.0
 ## Stiefel: Lange Hosen stecken im Schaft.

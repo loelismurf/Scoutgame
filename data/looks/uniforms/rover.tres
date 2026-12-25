@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UniformData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/uniform_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/stages/rover_etappe_1.png" id="2_emblem"]
+
+[resource]
+script = ExtResource("1_script")
+id = "rover"
+display_name = "Roverstufe"
+description = "Grün mit dunkelgrünem Besatz"
+stage = "rover"
+order = 4
+emblem = ExtResource("2_emblem")
+shirt_color = Color(0.25, 0.48, 0.29, 1)
+trim_color = Color(0.1, 0.24, 0.15, 1)

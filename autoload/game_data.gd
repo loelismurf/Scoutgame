@@ -52,6 +52,7 @@ const CHAT_PATH: String = "res://data/balancing/chat.tres"
 const ROLES_DIR: String = "res://data/guilds/roles/"
 const LOGO_PARTS_PATH: String = "res://data/guilds/logo_parts.tres"
 const GARMENTS_DIR: String = "res://data/looks/garments/"
+const UNIFORMS_DIR: String = "res://data/looks/uniforms/"
 const LOOK_OPTIONS_PATH: String = "res://data/looks/options.tres"
 const DEFAULT_LOOK_PATH: String = "res://data/looks/default_look.tres"
 const BLOCKED_WORDS_PATH: String = "res://data/moderation/blocked_words.tres"
@@ -117,6 +118,7 @@ var _camp_templates: Dictionary = {}
 var _camp_duties: Dictionary = {}
 var _roles: Dictionary = {}
 var _garments: Dictionary = {}
+var _uniforms: Dictionary = {}
 
 
 func _ready() -> void:
@@ -144,6 +146,7 @@ func reload() -> void:
 	default_look = load(DEFAULT_LOOK_PATH) as CharacterLook
 	_roles = _load_by_id(ROLES_DIR)
 	_garments = _load_by_id(GARMENTS_DIR)
+	_uniforms = _load_by_id(UNIFORMS_DIR)
 	_items = _load_by_id(ITEMS_DIR)
 	homes = HomeCatalog.new(get_item)
 	_recipes = _load_by_id(RECIPES_DIR)
@@ -494,6 +497,19 @@ func get_garments_for(slot: StringName) -> Array[GarmentData]:
 		if garment.slot == slot:
 			result.append(garment)
 	result.sort_custom(func(a: GarmentData, b: GarmentData) -> bool: return a.order < b.order)
+	return result
+
+
+## Uniform einer Stufe per ID (data/looks/uniforms/).
+func get_uniform(id: String) -> UniformData:
+	return _uniforms.get(id) as UniformData
+
+
+## Alle Uniformen in Anzeige-Reihenfolge.
+func get_all_uniforms() -> Array[UniformData]:
+	var result: Array[UniformData] = []
+	result.assign(_uniforms.values())
+	result.sort_custom(func(a: UniformData, b: UniformData) -> bool: return a.order < b.order)
 	return result
 
 
