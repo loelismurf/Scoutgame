@@ -1,6 +1,23 @@
 [gd_resource type="Resource" script_class="KnotData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data_types/knot_data.gd" id="1_knot"]
+[ext_resource type="Script" path="res://scripts/data_types/knot_rope.gd" id="2_rope"]
+
+[sub_resource type="Resource" id="rope_0"]
+script = ExtResource("2_rope")
+path = PackedVector3Array(-15, 50, 0, 30, 50, 0, 45, 50, -1, 59, 49.5, 0.5, 70, 45, 2, 80, 36, 1.5, 89, 25, 0, 99, 24, 0, 106, 36, -1, 107, 50, -1, 106, 64, -1, 98, 76, 0, 87, 74, 0.5, 79, 63.5, 1, 70, 45, 1, 65, 37, 1, 58, 18, 0.5)
+tight_path = PackedVector3Array(-15, 50, 0, 36.83, 50, 0, 54.35, 50, -1, 66.3, 49.71, 0.5, 72.9, 47.32, 2, 78.21, 42.01, 1.5, 84.71, 32.92, 0, 92.94, 30.57, 0, 97.6, 39.76, -1, 97.65, 50, -1, 97.6, 60.24, -1, 92.06, 69.26, 0, 83.18, 65.99, 0.5, 77.64, 57.65, 1, 72.9, 47.32, 1, 69.72, 42.36, 1, 62.37, 25.45, 0.5)
+start_reach = 1
+color = Color(0.27, 0.56, 0.8, 1)
+width = 3.6
+
+[sub_resource type="Resource" id="rope_1"]
+script = ExtResource("2_rope")
+path = PackedVector3Array(165, 64, 0, 118, 64, 0, 86, 64, 0, 70, 63.5, 0, 54, 60, 0, 45, 50, 0, 54, 40, 0, 70, 36.5, 0, 86, 36, 0, 118, 36, 0)
+tight_path = PackedVector3Array(165, 64, 0, 111.06, 61.78, 0, 81.72, 58.25, 0, 72.67, 57.73, 0, 62.11, 56.46, 0, 54.35, 50, 0, 62.11, 43.54, 0, 72.67, 42.27, 0, 81.72, 41.75, 0, 111.06, 38.22, 0)
+start_reach = 1
+color = Color(0.85, 0.33, 0.16, 1)
+width = 6.0
 
 [resource]
 script = ExtResource("1_knot")
@@ -8,11 +25,14 @@ id = "weberknoten"
 display_name = "Weberknoten"
 order_index = 5
 use_text = "Ungleich dicke Seile oder Schnüre verbinden."
-prop = 3
-rope_start = Vector2(0.08, 0.6)
-points = PackedVector2Array(0.7, 0.55, 0.6, 0.3, 0.55, 0.4, 0.9, 0.45, 0.45, 0.62)
-point_labels = Array[String](["um die Bucht", "unter sich selbst", "Bucht im dicken Seil", "festziehen", "von unten durch"])
-order = PackedInt32Array(2, 4, 0, 1, 3)
-step_texts = Array[String](["Leg eine Bucht ins dicke Seil.", "Das dünne Ende von unten durch die Bucht.", "Einmal um die ganze Bucht herum.", "Unter sich selbst durchstecken.", "Festziehen."])
+prop = 0
+prop_width = 22.0
+ropes = Array[ExtResource("2_rope")]([SubResource("rope_0"), SubResource("rope_1")])
+points = PackedVector2Array(118, 36, 75, 91, 58, 18, 98, 76, 99, 24)
+point_labels = Array[String](["Bucht im dicken Seil", "festziehen", "unter sich selbst", "hinten herum", "von unten durch"])
+order = PackedInt32Array(0, 4, 3, 2, 1)
+step_ropes = PackedInt32Array(1, 0, 0, 0, -1)
+step_reaches = PackedInt32Array(9, 7, 11, 16, 0)
+step_texts = Array[String](["Leg mit dem dicken Seil eine Bucht.", "Führ das dünne Ende von unten durch die Bucht herauf.", "Geh hinten um beide Teile der Bucht herum.", "Steck das Ende vorne unter dem eigenen Seil durch, nicht durch die Bucht.", "Zieh an den langen Seilen fest."])
 reward_xp = 25
 reward_skills = Array[String](["handwerk"])

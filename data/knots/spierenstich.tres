@@ -1,6 +1,23 @@
 [gd_resource type="Resource" script_class="KnotData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data_types/knot_data.gd" id="1_knot"]
+[ext_resource type="Script" path="res://scripts/data_types/knot_rope.gd" id="2_rope"]
+
+[sub_resource type="Resource" id="rope_0"]
+script = ExtResource("2_rope")
+path = PackedVector3Array(-15, 44, 0, 75, 44, 0, 88, 44, 0, 106, 44, 0, 117, 46, 0.5, 122, 56, 1, 115, 66, 0.5, 104, 69, 0, 93, 66, -0.5, 88, 56, -1, 88, 44, -1, 91, 34, 0, 99, 31, 0.5, 105, 36, 1, 106, 44, 1, 106, 56, 1, 104, 69, -1, 103, 84, 0)
+tight_path = PackedVector3Array(-15, 45.2, 0, 60, 45.2, 0, 79.95, 45.2, 0, 91.65, 45.2, 0, 98.8, 46.8, 0.5, 102.05, 54.8, 1, 97.5, 62.8, 0.5, 90.35, 65.2, 0, 83.2, 62.8, -0.5, 79.95, 54.8, -1, 79.95, 45.2, -1, 81.9, 37.2, 0, 87.1, 34.8, 0.5, 91, 38.8, 1, 91.65, 45.2, 1, 91.65, 54.8, 1, 90.35, 65.2, -1, 89.7, 77.2, 0)
+start_reach = 1
+color = Color(0.27, 0.56, 0.8, 1)
+width = 3.8
+
+[sub_resource type="Resource" id="rope_1"]
+script = ExtResource("2_rope")
+path = PackedVector3Array(165, 56, 0, 75, 56, 0, 62, 56, 0, 44, 56, 0, 33, 54, 0.5, 28, 44, 1, 35, 34, 0.5, 46, 31, 0, 57, 34, -0.5, 62, 44, -1, 62, 56, -1, 59, 66, 0, 51, 69, 0.5, 45, 64, 1, 44, 56, 1, 44, 44, 1, 46, 31, -1, 47, 16, 0)
+tight_path = PackedVector3Array(165, 54.8, 0, 90, 54.8, 0, 70.05, 54.8, 0, 58.35, 54.8, 0, 51.2, 53.2, 0.5, 47.95, 45.2, 1, 52.5, 37.2, 0.5, 59.65, 34.8, 0, 66.8, 37.2, -0.5, 70.05, 45.2, -1, 70.05, 54.8, -1, 68.1, 62.8, 0, 62.9, 65.2, 0.5, 59, 61.2, 1, 58.35, 54.8, 1, 58.35, 45.2, 1, 59.65, 34.8, -1, 60.3, 22.8, 0)
+start_reach = 2
+color = Color(0.85, 0.33, 0.16, 1)
+width = 3.8
 
 [resource]
 script = ExtResource("1_knot")
@@ -8,11 +25,14 @@ id = "spierenstich"
 display_name = "Spierenstich"
 order_index = 4
 use_text = "Zwei Seile verbinden, auch rutschige."
-prop = 3
-rope_start = Vector2(0.08, 0.45)
-points = PackedVector2Array(0.5, 0.38, 0.62, 0.62, 0.88, 0.5, 0.3, 0.3, 0.4, 0.58)
-point_labels = Array[String](["neben das andere Seil", "um das andere Seil", "zusammenschieben", "zweites Ende", "durch die eigene Schlaufe"])
-order = PackedInt32Array(0, 1, 4, 3, 2)
-step_texts = Array[String](["Leg dein Ende neben das andere Seil.", "Führ es einmal um das andere Seil.", "Durch die eigene Schlaufe – ein Überhandknoten.", "Jetzt das zweite Ende genauso um dein Seil.", "Beide Knoten zusammenschieben."])
+prop = 0
+prop_width = 22.0
+ropes = Array[ExtResource("2_rope")]([SubResource("rope_0"), SubResource("rope_1")])
+points = PackedVector2Array(99, 31, 103, 84, 75, 91, 47, 16, 51, 69, 117, 46)
+point_labels = Array[String](["um beide Seile", "durch die blaue Schlaufe", "zusammenziehen", "durch die rote Schlaufe", "rot um beide Seile", "neben das rote Seil"])
+order = PackedInt32Array(5, 0, 1, 4, 3, 2)
+step_ropes = PackedInt32Array(0, 0, 0, 1, 1, -1)
+step_reaches = PackedInt32Array(4, 12, 17, 12, 17, 0)
+step_texts = Array[String](["Leg das blaue Ende neben das rote Seil.", "Führ es vorne hinunter und hinten um beide Seile wieder herauf.", "Steck es von vorne durch die eigene Schlaufe. Das ist ein Überhandknoten um das rote Seil.", "Mach mit dem roten Ende dasselbe um das blaue Seil: vorne herum und hinten zurück.", "Steck auch das rote Ende durch die eigene Schlaufe.", "Zieh an den langen Seilen, bis die beiden Knoten zusammenrutschen."])
 reward_xp = 25
 reward_skills = Array[String](["handwerk"])

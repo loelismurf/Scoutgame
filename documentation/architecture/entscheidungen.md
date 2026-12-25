@@ -1133,3 +1133,11 @@ Vorlage für neue Einträge:
   Git holen und sie selten erhöht wird.
 - Alternativen: Meldung als RPC (versteht sich gerade bei verschiedenen Fassungen nicht); nur die Versionsnummer vergleichen.
 - Folgen: Host und Mitspieler brauchen denselben Stand. Reine Zahlen in `data/` dürfen abweichen, dort gilt der Server.
+
+## E-086: Knoten werden mit echten Seilwegen gezeichnet, nicht mit Bildern
+- Datum: 2026-12-25
+- Entscheid: Jedes Seil eines Knotens hat einen Weg mit Höhe. Das Brett zeichnet daraus drüber, drunter und hinter der Stange. Ein Test
+  vergleicht jede Kreuzung mit dem echten Knoten.
+- Kontext: Das alte Brett verband frei gesetzte Punkte mit einer Linie. Daraus entstand kein richtiger Knoten, die Anleitung war falsch.
+- Alternativen: Fotos oder Zeichnungen aus dem Netz (Rechte, kein Mitmachen); eigene Fotos pro Schritt (viel Aufwand, nicht prüfbar).
+- Folgen: Ein neuer Knoten braucht einen Weg in `tools/data/make_knot_data.py` und seine Kreuzungsfolge im Test.

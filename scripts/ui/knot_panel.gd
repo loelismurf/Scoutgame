@@ -1,5 +1,6 @@
 # Knotenfenster (Knotentafel): links die Knotenkunde (8 Knoten, der Reihe nach), rechts das Brett.
-# Die Anleitung zum aktuellen Schritt steht über dem Brett; «Tipp» lässt den richtigen Punkt blinken.
+# Die Anleitung zum aktuellen Schritt steht über dem Brett; «Tipp» lässt den richtigen Punkt blinken und zeigt das
+# nächste Stück Seil blass voraus.
 class_name KnotPanel
 extends MenuPanel
 
@@ -10,7 +11,7 @@ var _knot: KnotData
 
 
 func _ready() -> void:
-	panel_width = 860.0
+	panel_width = 900.0
 	super._ready()
 	set_title("Knotentafel")
 	var row := HBoxContainer.new()
@@ -23,7 +24,7 @@ func _ready() -> void:
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(right)
 	_step_label = make_label("", 18)
-	_step_label.custom_minimum_size = Vector2(0, 54)
+	_step_label.custom_minimum_size = Vector2(0, 80)
 	right.add_child(_step_label)
 	_board = KnotBoard.new()
 	_board.size_flags_vertical = Control.SIZE_EXPAND_FILL

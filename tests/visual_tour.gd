@@ -6,7 +6,7 @@
 # Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
 # Mit -- --grafik=ultra (oder hoch, sehr_niedrig …) gilt dieses Grafikprofil; die echten Einstellungen
 # bleiben unberührt (eigene Datei user://tour/settings.cfg).
-# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, natur, dorf, heim, bauheim, wegmarken, orte, lager, truhe, figuren, bewegungen, tiere, effekte, fenster, licht, geschichte, entdeckungen, kompass, tagesplan, abbauen) nur diesen
+# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, natur, dorf, heim, bauheim, wegmarken, orte, lager, truhe, figuren, bewegungen, tiere, effekte, fenster, licht, geschichte, entdeckungen, kompass, knoten, tagesplan, abbauen) nur diesen
 # Teil (schneller beim Prüfen einzelner Fenster).
 # Mit -- --fps misst die Tour an jedem Aussichtspunkt die Bildrate (ohne VSync, nach dem Nachladen der Welt).
 extends Node
@@ -144,6 +144,10 @@ func _run() -> void:
 		await _tour_compass_puzzle(state)
 		get_tree().quit()
 		return
+	if _only == "knoten":
+		await _tour_knots()
+		get_tree().quit()
+		return
 	if _only == "tagesplan":
 		await _tour_schedules()
 		get_tree().quit()
@@ -275,17 +279,7 @@ func _run() -> void:
 	_hud.close_panel()
 
 	# Minispiele (Block C): Knotentafel, Karte, Kompass.
-	var knot_table: Node3D = _node("Interactables/KnotTableHeim")
-	await _teleport(knot_table.global_position + Vector3(0, 0.1, 1.6))
-	Events.knots_requested.emit()
-	var knot_panel: KnotPanel = _main.get_node("HUD/Root/Menus/KnotPanel")
-	knot_panel.select_knot("mastwurf")
-	var mastwurf: KnotData = GameData.get_knot("mastwurf")
-	knot_panel.get_board().choose_point(mastwurf.order[0])
-	knot_panel.get_board().choose_point(mastwurf.order[1])
-	knot_panel.get_board().show_hint = true
-	await _save("32_knotentafel")
-	_hud.close_panel()
+	await _tour_knots()
 	state.inventory.add("kompass", 1)
 	state.quest_log.load_from_dict({"active": {"main_3_1": {"step": 1, "progress": 0}}})
 	await _view(Vector3(-150, 0, -50), Vector3(-0.9, 0, 0.5), "33_kompass_fuchsenwald")
@@ -1222,3 +1216,20 @@ func _save(file_name: String) -> void:
 func _frames(count: int) -> void:
 	for i: int in count:
 		await get_tree().process_frame
+
+
+# Knotentafel mitten im Knüpfen, mit Tipp. Alle Knoten Schritt für Schritt: tests/art/knot_sheet.gd.
+func _tour_knots() -> void:
+	await _teleport(_node("Interactables/KnotTableHeim").global_position + Vector3(0, 0.1, 1.6))
+	Events.knots_requested.emit()
+	var knot_panel: KnotPanel = _main.get_node("HUD/Root/Menus/KnotPanel")
+	var board: KnotBoard = knot_panel.get_board()
+	for id: String in ["mastwurf", "samariterknoten"]:
+		knot_panel.select_knot(id)
+		var knot: KnotData = GameData.get_knot(id)
+		for step: int in knot.order.size() - 2:
+			board.choose_point(knot.order[step])
+		board.skip_animation()
+		board.show_hint = true
+		await _save("32_knotentafel_" + id)
+	_hud.close_panel()

@@ -8,7 +8,13 @@ Stand: 2026-12-25. Konzept: `documentation/konzept/05-quest-system.md` (Lernmiss
 An der **Knotentafel** beim Pfadiheim (`scenes/interactables/knot_table.tscn`, Klasse `KnotTable`) öffnet
 sich das Knotenfenster (`KnotPanel`). Links stehen die 8 Knoten der Knotenkunde, rechts das Brett
 (`KnotBoard`): Man führt das Seilende Punkt für Punkt – die Anleitung zum aktuellen Schritt steht darüber,
-«Tipp» lässt den richtigen Punkt blinken, ein falscher Punkt lässt das Brett wackeln.
+«Tipp» lässt den richtigen Punkt blinken und zeigt das nächste Stück Seil blass voraus, ein falscher Punkt lässt
+das Brett wackeln.
+
+**Die Knoten sind echt (E-086):** Jedes Seil (`KnotRope`) hat einen festen Weg aus Punkten mit x, y und Höhe. Ein Schritt lässt das
+Seil auf diesem Weg bis zum nächsten Punkt wachsen. Wo sich zwei Seile kreuzen, liegt das mit der grösseren Höhe vorne; Stangen
+haben ebenfalls eine Höhe, das Seil läuft davor oder dahinter durch. Beim Festziehen gleitet der Weg in `tight_path` über.
+`tests/unit/test_knot_shapes.gd` prüft entlang jedes Seils, ob jede Kreuzung zum echten Knoten passt.
 
 | Knoten | Brett | Wofür |
 |---|---|---|
@@ -103,8 +109,9 @@ Treffern ist das Lied gelungen. Aufgabe «Ein Lied fürs Feuer». Alle Melodien 
 - Angeln, Bogen, Musik: `data/balancing/leisure.tres` (Wartezeit bis zum Biss, Zeit zum Anschlagen, Spannung, Ringe und Punkte, Zittern,
   Genauigkeit im Takt). Alle Werte sind im Inspector erklärt. Fische: `data/fish/`, Lieder: `data/songs/`.
 
-- Knoten: `data/knots/*.tres` – Punkte, Texte, Reihenfolge (`order`), XP und Fähigkeiten.
-  Startdaten einmalig mit `tools/data/make_knot_data.py` erzeugt (nicht erneut laufen lassen).
+- Knoten: XP (`reward_xp`) und Fähigkeiten (`reward_skills`) direkt in `data/knots/*.tres`. Wege der Seile, Schritte und Texte stehen
+  in `tools/data/make_knot_data.py`; das Skript darf jederzeit erneut laufen und behält XP und Fähigkeiten. Danach
+  `tests/art/knot_sheet.gd` starten: Es speichert von jedem Knoten ein Bild mit allen Schritten.
 - Karte: `data/map/tannental_map.tres` – Ausschnitt, Auflösung, Raster, Höhenlinien-Abstand, Ortsnamen,
   Quest-Ziele an/aus (`show_quest_targets`), Wimpel der endlosen Geschichte an/aus (`show_story_sites`),
   Figuren an/aus (`show_npcs`).

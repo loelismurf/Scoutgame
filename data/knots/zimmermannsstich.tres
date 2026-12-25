@@ -1,6 +1,15 @@
 [gd_resource type="Resource" script_class="KnotData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data_types/knot_data.gd" id="1_knot"]
+[ext_resource type="Script" path="res://scripts/data_types/knot_rope.gd" id="2_rope"]
+
+[sub_resource type="Resource" id="rope_0"]
+script = ExtResource("2_rope")
+path = PackedVector3Array(165, 49, 0, 114, 49, 0, 103, 49, 0, 95, 47, -1, 55, 47, -1, 46, 54, 0, 54, 61, 1, 75, 62, 1, 92, 62, 1, 104, 62, 1, 112, 57, 1.5, 115, 49, 1.5, 111, 40, 0.5, 105, 41, -0.5, 103, 49, -1, 101, 55, 1.7, 98, 62, 2, 94, 66.5, 1.5, 90, 62, 0.1, 86, 57.5, 1.2, 82, 62, 2, 78, 66.5, 1.5, 74, 62, 0.1, 70, 57.5, 1.2, 66, 62, 2, 62, 69, 1.5, 59, 76, 1.5)
+tight_path = PackedVector3Array(167.77, 50.75, 0, 106.35, 50.75, 0, 100.3, 50.75, 0, 95, 49.25, -1, 55, 49.25, -1, 48.8, 54.5, 0, 54, 59.75, 1, 75, 60.5, 1, 92, 60.5, 1, 100.85, 60.5, 1, 105.25, 56.75, 1.5, 106.9, 50.75, 1.5, 104.7, 44, 0.5, 101.4, 44.75, -0.5, 100.3, 50.75, -1, 99.2, 55.25, 1.7, 97.55, 60.5, 2, 94, 63.88, 1.5, 90, 60.5, 0.1, 86, 57.12, 1.2, 82, 60.5, 2, 78, 63.88, 1.5, 74, 60.5, 0.1, 70, 57.12, 1.2, 66, 60.5, 2, 62, 65.75, 1.5, 59, 71, 1.5)
+start_reach = 1
+color = Color(0.27, 0.56, 0.8, 1)
+width = 3.4
 
 [resource]
 script = ExtResource("1_knot")
@@ -9,10 +18,13 @@ display_name = "Zimmermannsstich"
 order_index = 6
 use_text = "Baumstämme ziehen, Bünde lösen sich leicht wieder."
 prop = 1
-rope_start = Vector2(0.1, 0.65)
-points = PackedVector2Array(0.62, 0.55, 0.48, 0.66, 0.88, 0.48, 0.45, 0.4, 0.4, 0.52)
-point_labels = Array[String](["um das eigene Seil", "eindrehen", "anziehen", "um den Stamm", "eindrehen"])
-order = PackedInt32Array(3, 0, 1, 4, 2)
-step_texts = Array[String](["Führ das Seil um den Stamm.", "Einmal um das stehende Seil.", "Das Ende dreimal um sich selbst eindrehen.", "Weiter eindrehen …", "Anziehen – je fester man zieht, desto besser hält er."])
+prop_width = 44.0
+ropes = Array[ExtResource("2_rope")]([SubResource("rope_0")])
+points = PackedVector2Array(86, 57.5, 111, 40, 75, 91, 59, 76, 75, 62)
+point_labels = Array[String](["darunter zurück", "über das lange Seil", "anziehen", "weiter eindrehen", "um den Stamm"])
+order = PackedInt32Array(4, 1, 0, 3, 2)
+step_ropes = PackedInt32Array(0, 0, 0, 0, -1)
+step_reaches = PackedInt32Array(7, 12, 19, 26, 0)
+step_texts = Array[String](["Führ das Seil hinten um den Stamm und vorne zurück.", "Leg das Ende über das lange Seil.", "Geh unter dem langen Seil zurück und dreh das Ende um sein eigenes Seil.", "Dreh noch zweimal weiter, immer dem Stamm entlang.", "Zieh am langen Seil. Der Stamm klemmt die Windungen fest."])
 reward_xp = 30
 reward_skills = Array[String](["handwerk", "baukunst"])

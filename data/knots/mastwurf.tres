@@ -1,6 +1,15 @@
 [gd_resource type="Resource" script_class="KnotData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data_types/knot_data.gd" id="1_knot"]
+[ext_resource type="Script" path="res://scripts/data_types/knot_rope.gd" id="2_rope"]
+
+[sub_resource type="Resource" id="rope_0"]
+script = ExtResource("2_rope")
+path = PackedVector3Array(-15, 58, 1, 50, 57.5, 1, 69, 56.5, 1, 86, 57.5, 1, 93, 64, 0, 85, 71, -1, 65, 72.5, -1, 57, 69, 0, 62, 63.5, 1.5, 70, 56, 2, 80, 44, 2, 88, 35, 1.5, 93, 29, 0, 85, 25, -1, 65, 27, -1, 57, 35, 0, 64, 42, 1, 80, 44, 1, 100, 44, 1, 130, 44, 1)
+tight_path = PackedVector3Array(-15, 58, 1, 50, 55.19, 1, 69, 53.65, 1, 86, 54.45, 1, 93, 59.57, 0, 85, 64.62, -1, 65, 65.94, -1, 57, 63.64, 0, 62, 58.8, 1.5, 70, 53.32, 2, 80, 45.94, 2, 88, 39.58, 1.5, 93, 34.36, 0, 85, 31.61, -1, 65, 33.38, -1, 57, 39.2, 0, 64, 44.54, 1, 80, 45.94, 1, 100, 45.4, 1, 130, 44.23, 1)
+start_reach = 1
+color = Color(0.27, 0.56, 0.8, 1)
+width = 4.2
 
 [resource]
 script = ExtResource("1_knot")
@@ -9,10 +18,13 @@ display_name = "Mastwurf"
 order_index = 3
 use_text = "Seil an einem Pfahl oder Baum befestigen, Bünde beginnen."
 prop = 1
-rope_start = Vector2(0.1, 0.3)
-points = PackedVector2Array(0.62, 0.7, 0.45, 0.35, 0.62, 0.48, 0.88, 0.62, 0.45, 0.62)
-point_labels = Array[String](["unter der Kreuzung", "um den Pfahl", "überkreuzen", "festziehen", "zweite Runde"])
+prop_width = 22.0
+ropes = Array[ExtResource("2_rope")]([SubResource("rope_0")])
+points = PackedVector2Array(130, 44, 57, 69, 93, 29, 75, 91, 57, 35)
+point_labels = Array[String](["unter dem schrägen Seil", "um den Pfahl", "schräg darüber", "festziehen", "nochmals hinten herum"])
 order = PackedInt32Array(1, 2, 4, 0, 3)
-step_texts = Array[String](["Leg das Seil um den Pfahl.", "Vorne über das eigene Seil kreuzen.", "Ein zweites Mal um den Pfahl.", "Unter der Kreuzung hindurchstecken.", "Festziehen – das Seil hält jetzt am Pfahl."])
+step_ropes = PackedInt32Array(0, 0, 0, 0, -1)
+step_reaches = PackedInt32Array(7, 12, 15, 19, 0)
+step_texts = Array[String](["Führ das Seil vorne über den Pfahl und hinten herum zurück.", "Kreuze vorne schräg nach oben über das eigene Seil.", "Geh in derselben Richtung nochmals hinten um den Pfahl.", "Steck das Ende vorne unter dem schrägen Seil durch.", "Zieh an beiden Enden. Das schräge Seil klemmt sie am Pfahl fest."])
 reward_xp = 25
 reward_skills = Array[String](["handwerk", "baukunst"])

@@ -1,6 +1,14 @@
 [gd_resource type="Resource" script_class="KnotData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data_types/knot_data.gd" id="1_knot"]
+[ext_resource type="Script" path="res://scripts/data_types/knot_rope.gd" id="2_rope"]
+
+[sub_resource type="Resource" id="rope_0"]
+script = ExtResource("2_rope")
+path = PackedVector3Array(-15, 89.9, -0.4, 53.75, 89.9, -0.4, 69.9, 89.5, -0.4, 84.35, 89.9, -0.4, 90.3, 92.5, -1, 83.5, 95.3, -1.6, 66.5, 95.9, -1.6, 59.7, 94.5, -1, 63.95, 92.3, -0.1, 70.75, 89.3, 0.2, 79.25, 84.5, 0.2, 86.05, 80.9, -0.1, 90.3, 78.5, -1, 83.5, 76.9, -1.6, 66.5, 77.7, -1.6, 59.7, 80.9, -1, 65.65, 83.7, -0.4, 79.25, 84.5, -0.4, 96.25, 84.5, -0.4, 92, 80, 0.5, 87, 61, 0.5, 87, 57, 2, 87, 43, 2, 87, 40, 0, 84, 39, -2, 66, 39, -2, 63, 40, 0, 63, 43, 2, 63, 57, 2, 63, 61, 0, 66, 62, -2, 84, 62, -2, 90.5, 64.5, 0, 90.5, 57, 2, 90.5, 43, 2, 90.5, 36.5, 0, 84, 35.5, -2, 66, 35.5, -2, 59.5, 36.5, 0, 59.5, 43, 2, 59.5, 57, 2, 59.5, 64.5, 0, 66, 65.5, -2, 84, 65.5, -2, 94, 68, 0, 94, 57, 2, 94, 43, 2, 94, 33, 0, 84, 32, -2, 66, 32, -2, 56, 33, 0, 56, 43, 2, 56, 57, 2, 56, 68, 0, 66, 69, -2, 84, 69, -2, 95, 69, -1, 98.5, 69.5, 0, 98.5, 50, 0, 98.5, 31, 0, 94.5, 28, 0, 75, 28, 0, 55.5, 28, 0, 51.5, 31, 0, 51.5, 50, 0, 51.5, 69.5, 0, 55.5, 72.5, 0, 75, 72.5, 0, 101.7, 72.7, 0, 101.7, 50, 0, 101.7, 27.8, 0, 97.7, 24.8, 0, 75, 24.8, 0, 52.3, 24.8, 0, 48.3, 27.8, 0, 48.3, 50, 0, 48.3, 72.7, 0, 52.3, 75.7, 0, 75, 75.7, 0, 104, 76, 0, 125.83, 68.75, 1.6, 125.38, 54.5, 1.6, 125.83, 41.75, 1.6, 128.75, 36.5, 1, 131.9, 42.5, 0.4, 132.57, 57.5, 0.4, 131, 63.5, 1, 128.53, 59.75, 1.9, 125.15, 53.75, 2.2, 119.75, 46.25, 2.2, 115.7, 40.25, 1.9, 113, 36.5, 1, 111.2, 42.5, 0.4, 112.1, 57.5, 0.4, 115.7, 63.5, 1, 118.85, 58.25, 1.6, 119.75, 46.25, 1.6, 119.75, 31.25, 1.6, 119.75, 14, 1.6)
+start_reach = 1
+color = Color(0.27, 0.56, 0.8, 1)
+width = 2.5
 
 [resource]
 script = ExtResource("1_knot")
@@ -8,11 +16,14 @@ id = "kreuzbund"
 display_name = "Kreuzbund"
 order_index = 8
 use_text = "Zwei Stangen über Kreuz verbinden – für Lagerbauten."
-prop = 4
-rope_start = Vector2(0.15, 0.15)
-points = PackedVector2Array(0.62, 0.65, 0.85, 0.85, 0.62, 0.35, 0.4, 0.4, 0.5, 0.82, 0.38, 0.65)
-point_labels = Array[String](["hinter der Senkrechten", "Mastwurf zum Schluss", "über die Querstange", "Mastwurf", "würgen", "unter die Querstange"])
-order = PackedInt32Array(3, 2, 0, 5, 4, 1)
-step_texts = Array[String](["Beginn mit einem Mastwurf an der senkrechten Stange.", "Über die Querstange.", "Hinter der senkrechten Stange durch.", "Unter die Querstange (dreimal wiederholen).", "Zwei Würgeschläge zwischen den Stangen.", "Mit einem Mastwurf abschliessen."])
+prop = 2
+prop_width = 16.0
+ropes = Array[ExtResource("2_rope")]([SubResource("rope_0")])
+points = PackedVector2Array(119.75, 14, 104, 76, 92, 80, 63, 40, 84, 62, 87, 40, 95, 69)
+point_labels = Array[String](["Mastwurf zum Schluss", "würgen", "Mastwurf", "hinten durch", "hinunter und zurück", "vorne hinauf", "noch zwei Runden"])
+order = PackedInt32Array(2, 5, 3, 4, 6, 1, 0)
+step_ropes = PackedInt32Array(0, 0, 0, 0, 0, 0, 0)
+step_reaches = PackedInt32Array(19, 23, 26, 31, 56, 79, 98)
+step_texts = Array[String](["Beginn mit einem Mastwurf an der senkrechten Stange, unter der Querstange.", "Führ das Seil vorne über die Querstange hinauf.", "Geh oben hinter der senkrechten Stange durch.", "Vorne über die Querstange hinunter und unten hinter der senkrechten Stange zurück. Das ist eine Runde.", "Mach noch zwei Runden, Seil neben Seil, immer straff.", "Jetzt zwei Würgeschläge: zwischen den Stangen um die Seile herum, kräftig anziehen.", "Schliess mit einem Mastwurf an der Querstange ab."])
 reward_xp = 40
 reward_skills = Array[String](["handwerk", "baukunst"])

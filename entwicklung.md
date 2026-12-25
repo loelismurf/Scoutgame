@@ -3,7 +3,7 @@
 Arbeitsliste zum [Entwicklungsplan](documentation/konzept/09-entwicklungsplan.md). Nach jedem erledigten
 Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar, wo es weitergeht.
 
-**Nächster offener Punkt:** Spieltest der ganzen Geschichte (Kapitel 1–7) mit echten Personen, dabei Geräusche anhören und Baukosten messen, Mengen der Stufen-Abzeichen (E-075) prüfen;
+**Nächster offener Punkt:** Spieltest der ganzen Geschichte (Kapitel 1–7) mit echten Personen, dabei Geräusche anhören, Knotentafel (E-086) mit einem echten Seil nachknüpfen und Baukosten messen, Mengen der Stufen-Abzeichen (E-075) prüfen;
 danach «Server-Betrieb» aus dem Ausbau zur Alpha ([Plan](documentation/multiplayer/server-moderation-plan.md), Schritt 2: Zutritt). Moderation ist zurückgestellt, die Exe kommt auf Ansage. Block E ist programmiert (E-036, E-037); Block D ist programmiert; Spielspass-Test 2 und Tag
 `v0.2-slice` siehe unten.
 **Grafik:** Auftrag 0 (Blender-Werkzeuge, E-040), Auftrag 1 (Stil-Test, 10 Objekte, E-044), Auftrag 2 (Licht und Atmosphäre, E-056) und
@@ -387,3 +387,4 @@ Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
 | 2026-12-25 | Spielstände auf dem Server sicher (E-080): zweite Kopie jeder Datei, Rettung aus Kopie und Journal-Archiv, Mitspieler verlieren beim Absturz nichts mehr, vollständige Sicherung, `--list-backups` und `--restore=…`; keine Altersgruppen, Moderation zurückgestellt (E-081) → [Persistenz](documentation/architecture/persistenz.md) | GUT 535/535, Rauchtest, Netzwerk-Test und neuer Absturz-Test (`tests/network/server_crash.ps1`) bestanden |
 | 2026-12-25 | Konto bleibt bei neuer Server-Adresse (E-082): Ausweis des Servers in `server.json`, geprüft bei jedem Beitreten → [Netzwerk](documentation/multiplayer/netzwerk.md) | GUT 543/543, Rauchtest, Netzwerk-Test, Absturz- und Umzugs-Test bestanden |
 | 2026-12-25 | Persönliche Truhe, nichts geht bei vollem Rucksack verloren (E-083); Steuerung einstellbar, Tastennamen in Texten stimmen immer (E-084); Meldung bei falscher Spielversion (E-085); `tests/run_all.ps1` prüft alles parallel mit eigenem Benutzerordner | GUT 562/562, Rauchtest, Netzwerk-Test (auch mit alter Version) und Absturz-Test bestanden, Truhen und Fenster im Bild geprüft |
+| 2026-12-25 | Knoten richtig geknüpft (E-086): Das Brett zeichnet echte Seilwege mit drüber, drunter und hinter der Stange, alle 8 Knoten mit neuen Schritten und Texten, «Tipp» zeigt das nächste Stück Seil → [Minispiele](documentation/gameplay/minispiele.md) | GUT 567/567 und Rauchtest bestanden (neu `test_knot_shapes.gd`: jede Kreuzung geprüft), alle Schritte im Bild geprüft (`tests/art/knot_sheet.gd`) |
