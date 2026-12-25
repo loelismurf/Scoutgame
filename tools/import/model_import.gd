@@ -19,6 +19,7 @@ extends EditorScenePostImport
 const PALETTE_MATERIAL_NAME: String = "palette"
 const PALETTE_MATERIAL: Material = preload("res://assets/materials/palette.tres")
 const PALETTE_MESH_SCRIPT: Script = preload("res://scripts/world/palette_mesh.gd")
+const SURFACE_SHADER: Shader = preload("res://assets/materials/surface.gdshader")
 const MODEL_MATERIALS_DIR: String = "res://assets/materials/models/"
 
 
@@ -49,7 +50,7 @@ func _use_game_materials(mesh: Mesh) -> void:
 			push_error("%s: Material «%s» fehlt (%s)" % [get_source_file(), material.resource_name, path])
 
 
-# Nur für Materialien, die sRGB erwarten. Eigene Shader (Laub, Boden, Haut) brauchen die Werte unverändert.
+# Nur für Materialien, die sRGB erwarten (auch surface.gdshader). Die anderen eigenen Shader (Laub, Boden, Haut) brauchen die Werte unverändert.
 # Mehrere Objekte können dasselbe Netz benutzen, darum merkt sich das Netz, dass es schon umgerechnet ist.
 # «_surfaces» enthält die fertigen Daten samt Detailstufen. add_surface_from_arrays würde die Detailstufen verlieren.
 func _store_colors_as_srgb(mesh: ArrayMesh) -> void:
@@ -59,9 +60,8 @@ func _store_colors_as_srgb(mesh: ArrayMesh) -> void:
 	var surfaces: Array = mesh.get(&"_surfaces")
 	for index: int in surfaces.size():
 		var surface: Dictionary = surfaces[index]
-		var material := mesh.surface_get_material(index) as BaseMaterial3D
 		var format: int = surface["format"]
-		if material == null or not material.vertex_color_is_srgb or not format & Mesh.ARRAY_FORMAT_COLOR:
+		if not _wants_srgb(mesh.surface_get_material(index)) or not format & Mesh.ARRAY_FORMAT_COLOR:
 			continue
 		var count: int = surface["vertex_count"]
 		var stride: int = RenderingServer.mesh_surface_get_format_attribute_stride(format, count)
@@ -73,6 +73,12 @@ func _store_colors_as_srgb(mesh: ArrayMesh) -> void:
 				data[at + channel] = _to_srgb(data[at + channel])
 		surface["attribute_data"] = data
 	mesh.set(&"_surfaces", surfaces)
+
+
+static func _wants_srgb(material: Material) -> bool:
+	if material is BaseMaterial3D:
+		return (material as BaseMaterial3D).vertex_color_is_srgb
+	return material is ShaderMaterial and (material as ShaderMaterial).shader == SURFACE_SHADER
 
 
 static func _to_srgb(value: int) -> int:

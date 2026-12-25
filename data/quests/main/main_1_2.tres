@@ -4,15 +4,23 @@
 [ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_objective"]
 [ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="3_talk_objective"]
 [ext_resource type="Script" path="res://scripts/quests/objectives/go_to_objective.gd" id="4_go_to_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/craft_objective.gd" id="5_craft_objective"]
+[ext_resource type="Resource" path="res://data/items/hebel_ast.tres" id="6_hebel"]
 
 [sub_resource type="Resource" id="Objective_0"]
 script = ExtResource("3_talk_objective")
 description = "Bring das Lagerbuch zur Eule beim Pfadiheim"
 npc_id = "npc_eule"
 
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("5_craft_objective")
+description = "Stell an der Werkbank einen Hebel her (2 Holz, Totholz liegt am Waldrand)"
+item = ExtResource("6_hebel")
+amount = 1
+
 [sub_resource type="Resource" id="Objective_1"]
 script = ExtResource("4_go_to_objective")
-description = "Drück die klemmende Tür des Pfadiheims auf"
+description = "Heble die klemmende Tür des Pfadiheims auf"
 location_id = "falkennest_verwildert"
 
 [resource]
@@ -22,10 +30,10 @@ title = "Die Eule"
 description = "Margrit «Eule» Brunner war die letzte Leiterin der Abteilung Falkennest."
 category = "main"
 giver_npc_id = ""
-offer_text = "Im Lagerbuch steht ein Name: Margrit «Eule» Brunner. Bring ihr das Buch zum alten Pfadiheim am Waldrand."
-completion_text = "Mein altes Lagerbuch! Weisst du was? Im Heim liegt noch mein Halstuch. Die Tür klemmt, aber du schaffst das."
-objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
-required_quests = Array[String](["main_1_1"])
+offer_text = "Im Lagerbuch steht ein Name: Margrit «Eule» Brunner. Bring ihr das Buch zum alten Pfadiheim am Waldrand. Drinnen liegt noch ihr Halstuch, doch die Tür klemmt seit Jahren. Mit blossen Händen geht da nichts, mit einem langen Hebel schon."
+completion_text = "Es knarrt, es kracht, und die Tür springt auf. Dein erstes selbst gemachtes Werkzeug hat gehalten!"
+objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_2"), SubResource("Objective_1")])
+required_quests = Array[String](["main_1_weg"])
 auto_start = true
 repeatable = false
 reward_xp = 60

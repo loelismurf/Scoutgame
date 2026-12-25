@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://l02aavsjjl6k"
-path="res://.godot/imported/karte.png-e9829876cd387d4dbdcac3a8a1ae40b0.ctex"
+path.bptc="res://.godot/imported/karte.png-e9829876cd387d4dbdcac3a8a1ae40b0.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/karte.png"
-dest_files=["res://.godot/imported/karte.png-e9829876cd387d4dbdcac3a8a1ae40b0.ctex"]
+dest_files=["res://.godot/imported/karte.png-e9829876cd387d4dbdcac3a8a1ae40b0.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0

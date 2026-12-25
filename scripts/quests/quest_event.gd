@@ -16,6 +16,8 @@ const VILLAGE_VISITED: StringName = &"village_visited"
 const CAMP_FIELD_CHANGED: StringName = &"camp_field_changed"
 ## Minispiel geschafft; target_id z. B. «knot:mastwurf».
 const MINIGAME_DONE: StringName = &"minigame_done"
+## Die gesuchte Stelle auf der Karte angeklickt; target_id = MapObjective.mark_id.
+const MAP_MARKED: StringName = &"map_marked"
 
 ## Art des Ereignisses (eine der Konstanten oben).
 var type: StringName

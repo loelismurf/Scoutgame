@@ -1,10 +1,10 @@
 [gd_resource type="Resource" script_class="LogoParts" format=3]
 
 [ext_resource type="Script" path="res://scripts/data_types/logo_parts.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/icons/logo/stern.png" id="stern"]
-[ext_resource type="Texture2D" path="res://assets/icons/logo/tanne.png" id="tanne"]
-[ext_resource type="Texture2D" path="res://assets/icons/logo/berge.png" id="berge"]
-[ext_resource type="Texture2D" path="res://assets/icons/logo/tannzapfen.png" id="tannzapfen"]
+[ext_resource type="Texture2D" path="res://assets/icons/logo/stern.svg" id="stern"]
+[ext_resource type="Texture2D" path="res://assets/icons/logo/tanne.svg" id="tanne"]
+[ext_resource type="Texture2D" path="res://assets/icons/logo/berge.svg" id="berge"]
+[ext_resource type="Texture2D" path="res://assets/icons/logo/tannzapfen.svg" id="tannzapfen"]
 
 [resource]
 script = ExtResource("1_script")

@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/map_objective.gd" id="3_map_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/go_to_objective.gd" id="4_go_to_objective"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("3_map_objective")
+description = "Öffne die Karte (M) und klick auf das Wegkreuz: dort, wo sich die Felder D4, E4, D5 und E5 berühren"
+mark_id = "wegkreuz_falkennest"
+map_position = Vector2(0, 2)
+tolerance = 35.0
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("4_go_to_objective")
+description = "Geh auf der Strasse nach Norden bis zum Wegkreuz"
+location_id = "wegkreuz_falkennest"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("4_go_to_objective")
+description = "Folge dem Wegweiser zum Falkenhügel und schau dich um"
+marker_delay_seconds = 60.0
+location_id = "aussichtspunkt"
+
+[resource]
+script = ExtResource("1_quest")
+id = "main_1_weg"
+title = "Der Weg zum Falkennest"
+description = "Im Lagerbuch klebt eine alte Karte des Tals."
+category = "main"
+giver_npc_id = ""
+offer_text = "Im Lagerbuch klebt eine alte Karte. Ein Wegkreuz ist eingekreist, daneben steht: «Hier treffen sich D4, E4, D5 und E5. Dann dem Wegweiser zum Falkenhügel nach.» Die Buchstaben stehen oben auf der Karte, die Zahlen links."
+completion_text = "Von hier oben siehst du über das ganze Tal. Und gleich im Westen steht es: das alte Pfadiheim Falkennest!"
+objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
+required_quests = Array[String](["main_1_1"])
+auto_start = true
+repeatable = false
+reward_xp = 60
+reward_skills = Array[String](["orientierung"])
+reward_batzen = 0

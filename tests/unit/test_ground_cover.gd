@@ -32,7 +32,7 @@ func test_every_layer_has_a_shape() -> void:
 	for file: String in ResourceLoader.list_directory(GroundCover.LAYER_FOLDER):
 		var layer: CoverLayer = load(GroundCover.LAYER_FOLDER + file)
 		var mesh: ArrayMesh = CoverMeshes.build(layer.shape)
-		var triangles: int = mesh.surface_get_array_len(0) / 3
+		var triangles: int = mesh.surface_get_array_index_len(0) / 3
 		assert_between(triangles, 1, 60, "%s: wenige Dreiecke, denn es gibt Zehntausende davon" % file)
 		assert_gt(layer.in_meadow + layer.in_forest + layer.on_stones, 0.0, "%s wächst irgendwo" % file)
 		assert_eq(layer.shape == CoverLayer.Shape.FLOWER, not layer.petals.is_empty(), "%s: Blütenfarben" % file)

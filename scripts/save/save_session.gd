@@ -161,9 +161,16 @@ func load_game() -> void:
 		clock.total_minutes = float(world["clock_minutes"])
 	if player != null and player_data.has("position"):
 		player.restore_transform(player_data["position"], player_data["rotation_y"])
+	elif player != null and arrival_point() != null:
+		player.restore_transform(arrival_point().global_position, arrival_point().global_rotation.y)  # neues Abenteuer
 	_restoring = false
 	# Wiederhergestellten Stand gleich speichern und das abgearbeitete Journal archivieren.
 	save_game()
+
+
+## Hier beginnen neue Spielerinnen und Spieler: am Bahnhof. null, wenn nichts gespeichert wird (Tests) – dann gilt der Startplatz.
+func arrival_point() -> Node3D:
+	return get_tree().get_first_node_in_group(GameWorld.ARRIVAL_GROUP) as Node3D if _store != null else null
 
 
 static func _merge_buildings(buildings: Dictionary, entries: Array) -> void:
@@ -465,7 +472,12 @@ func _write_player(player_id: int, now: String) -> bool:
 	return _store.write_json("players/%s.json" % state.account_id, player_data)
 
 
-func _choose_root() -> String:
+## Gibt es auf diesem Computer schon ein Abenteuer? (Startmenü: «Weiterspielen»)
+static func has_saved_game() -> bool:
+	return FileAccess.file_exists(_choose_root().path_join("world.json"))
+
+
+static func _choose_root() -> String:
 	if not root_override.is_empty():
 		return root_override
 	# Eigener Ordner, z. B. für einen zweiten Server auf demselben Rechner: «-- --save-dir=user://welt2»

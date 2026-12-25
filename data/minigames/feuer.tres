@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="FireGameData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/fire_game_data.gd" id="1_game"]
+[ext_resource type="Script" path="res://scripts/data_types/fire_step.gd" id="2_step"]
+
+[sub_resource type="Resource" id="Step_0"]
+script = ExtResource("2_step")
+id = "dickes_holz"
+display_name = "Dickes Holz auflegen"
+description = "Das dicke Holz liegt locker obenauf. So kommt genug Luft dazu."
+explanation = "Dickes Holz fängt nicht von selbst an zu brennen. Zuerst braucht es dünne Ästchen darunter."
+needs = Array[String](["aestchen"])
+
+[sub_resource type="Resource" id="Step_1"]
+script = ExtResource("2_step")
+id = "laub"
+display_name = "Dürres Laub wegräumen"
+description = "Rund um die Feuerstelle ist der Boden jetzt frei. So kann kein Funke das Laub anzünden."
+
+[sub_resource type="Resource" id="Step_2"]
+script = ExtResource("2_step")
+id = "nasse_aeste"
+display_name = "Grüne, nasse Äste holen"
+explanation = "Frische, nasse Äste rauchen nur. Zum Feuern nimmst du trockenes Totholz."
+is_wrong = true
+
+[sub_resource type="Resource" id="Step_3"]
+script = ExtResource("2_step")
+id = "wasser"
+display_name = "Wasser bereitstellen"
+description = "Der Kübel steht in Griffweite. Damit löschst du das Feuer am Schluss auch wieder."
+
+[sub_resource type="Resource" id="Step_4"]
+script = ExtResource("2_step")
+id = "anzuenden"
+display_name = "Zunder anzünden"
+description = "Der Zunder glimmt! Puste vorsichtig, bis das Holz brennt. Halte die Glut im grünen Bereich."
+explanation = "Noch nicht! Schau nochmals: Ist der Platz sauber, steht Wasser bereit, und liegt das Holz richtig?"
+needs = Array[String](["dickes_holz", "wasser"])
+
+[sub_resource type="Resource" id="Step_5"]
+script = ExtResource("2_step")
+id = "steine"
+display_name = "Steinkreis schliessen"
+description = "Der Steinkreis ist zu. Er hält die Glut dort, wo sie hingehört."
+explanation = "Hier liegt noch dürres Laub. Räum zuerst den Platz."
+needs = Array[String](["laub"])
+
+[sub_resource type="Resource" id="Step_6"]
+script = ExtResource("2_step")
+id = "zunder"
+display_name = "Zunder in die Mitte legen"
+description = "Trockenes Gras und feine Späne: Das fängt als Erstes Feuer."
+explanation = "Zuerst muss der Steinkreis geschlossen sein."
+needs = Array[String](["steine"])
+
+[sub_resource type="Resource" id="Step_7"]
+script = ExtResource("2_step")
+id = "aestchen"
+display_name = "Dünne Ästchen aufstellen"
+description = "Die Ästchen stehen wie ein kleines Tipi über dem Zunder."
+explanation = "Die Ästchen kommen über den Zunder. Der fehlt noch."
+needs = Array[String](["zunder"])
+
+[resource]
+script = ExtResource("1_game")
+steps = Array[ExtResource("2_step")]([SubResource("Step_0"), SubResource("Step_1"), SubResource("Step_2"), SubResource("Step_3"), SubResource("Step_4"), SubResource("Step_5"), SubResource("Step_6"), SubResource("Step_7")])
+glow_start = 0.25
+glow_rise = 0.45
+glow_fall = 0.3
+good_glow = Vector2(0.45, 0.8)
+hold_seconds = 4.0

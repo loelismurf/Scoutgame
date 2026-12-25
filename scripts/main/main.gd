@@ -6,7 +6,7 @@ extends Node3D
 const GROUP: StringName = &"main_scene"
 
 @onready var _player: Player = $Player
-@onready var _hud: CanvasLayer = $HUD
+@onready var _hud: Hud = $HUD
 
 
 func _enter_tree() -> void:
@@ -25,3 +25,15 @@ func _ready() -> void:
 	_player.process_mode = Node.PROCESS_MODE_DISABLED
 	_hud.hide()
 	_hud.process_mode = Node.PROCESS_MODE_DISABLED
+
+
+## Vom Ladebild aufgerufen, sobald die Welt steht: beim ersten Mal die Einleitung, sonst gleich losspielen.
+func start_playing() -> void:
+	if ArrivalIntro.should_play(_player):
+		var intro := ArrivalIntro.new()
+		intro.player = _player
+		intro.finished.connect(_hud.start_key_hints)
+		add_child(intro)
+	else:
+		Events.cutscene_toggled.emit(false)
+		_hud.start_key_hints()

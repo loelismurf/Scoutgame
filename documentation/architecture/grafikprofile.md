@@ -13,6 +13,31 @@ Technik: [E-023](entscheidungen.md).
 | **Hoch** (Standard) | Forward+ | 650 m | 100 % | bis 75 m | 4 Stufen, 160 m, weich | + indirektes Licht, volumetrischer Nebel | MSAA 2× |
 | **Ultra** | Forward+ | 900 m | 100 % | bis 110 m | 4 Stufen, 200 m, weich, Gras wirft Schatten | + globale Beleuchtung (SDFGI) | MSAA 4× + TAA |
 
+### Grosse Bildschirme (2K, 4K) und Feinstruktur (E-079)
+
+| Profil | Feinstruktur bis (`near_detail_reach`) | Dichte Kleinkram (`cover_density`) | 3D höchstens (`sharp_lines`) |
+|---|---|---|---|
+| Mittel | 14 m | 1,0 | 1080 Zeilen |
+| Hoch | 24 m | 1,0 | 1080 Zeilen |
+| Ultra | 38 m | 1,4 | 1260 Zeilen |
+
+- **Auffüllen:** Ist das Fenster höher als `sharp_lines`, rechnet die Grafikkarte die 3D-Welt kleiner, und FSR 2 füllt auf. Schrift,
+  Fenster und Symbole haben immer die volle Auflösung. Ausschalten: Fenster «Grafik», «2K und 4K mit FSR auffüllen».
+- **Feinstruktur:** Boden (`terrain.gdshader`), Holz, Stein, Putz, Dächer und Stoff (`surface.gdshader`) und Laub (`foliage.gdshader`)
+  zeigen in der Nähe eine zweite, viel feinere Lage. Stärke pro Material: `detail_repeat`, `detail_color`, `detail_normal` in
+  `assets/materials/models/*.tres`.
+- **Eigene Shader und Bewegung:** Nie `POSITION` schreiben, sondern `VERTEX`. Sonst kennt FSR 2 die Bewegung nicht, und die Fläche verschmiert.
+
+Gemessen am 2026-12-25 (RTX 3060, stehend am Bahnhof / auf der Wiese, Bilder pro Sekunde, Bildschirm ohne V-Sync):
+
+| Profil | Full HD | 2K | 4K | 4K vor E-079 |
+|---|---|---|---|---|
+| Hoch | 72 / 86 | 65 / 70 | 58 / 59 | 43 / 42 |
+| Ultra | 41 / 44 | 38 / 43 | 38 / 38 | 24 / 25 |
+| Niedrig (Compatibility) | 254 / 291 | 214 / 232 | 149 / 152 | nicht gemessen |
+
+In Full HD kostet das Mehr an Details Bilder: vorher Hoch 88 / 103, Ultra 55 / 57. Grösster Posten ist das Gras.
+
 Die Berge am Horizont (Fernlandschaft) sind in jedem Profil sichtbar; die Sichtweite bestimmt, wie weit
 Zonen mit Bäumen und Häusern geladen werden. Gras und Blumen haben zusätzlich eine eigene, kurze Sichtweite
 (× `detail_distance_factor`).
@@ -38,7 +63,7 @@ stehend / mit 25 m/s durch die Welt): Sehr niedrig 704 / 740 Bilder pro Sekunde,
 
 ## Was ein Profil einstellt
 
-- **Bild:** Render-Auflösung (FSR möglich), MSAA, FXAA, TAA, Detailstufen (`mesh_lod_threshold`),
+- **Bild:** Render-Auflösung (FSR 2), MSAA, FXAA, TAA, Detailstufen (`mesh_lod_threshold`),
   Schattenkarte und Weichzeichnung, Bildrate, V-Sync.
 - **Welt** (sobald `GameWorld` sich anmeldet): Sichtweite und Bewuchs des WorldStreamers, Schatten der
   Sonne (Stufen, Distanz, Halbschatten), Nebel, SSAO, SSIL, SDFGI, Leuchten, volumetrischer Nebel.

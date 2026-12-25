@@ -7,7 +7,7 @@
 extends SceneTree
 
 const MODELS: String = "res://assets/models/items/"
-const SIZE: int = 256
+const SIZE: int = 512
 ## Blickrichtung: schräg von vorne oben; der Gegenstand liegt diagonal im Bild wie bei den gemalten Icons.
 const VIEW := Vector3(0.62, 0.42, -1.0)
 ## Werkzeuge mit langem Stiel zeigen ihren Kopf von der Seite.

@@ -47,8 +47,18 @@ func test_logo_parts_can_be_drawn() -> void:
 		assert_true(symbol.length() == 1 or parts.symbol_pictures.has(symbol), "Symbol «%s» hat ein Bild" % symbol)
 
 
+# In 4K zeichnet Godot die Oberfläche dreimal so gross: Ein Symbol von 80 Punkten braucht 240 Bildpunkte.
+func test_icons_are_sharp_enough_for_4k() -> void:
+	for folder: String in ICON_DIRS:
+		for file: String in ResourceLoader.list_directory(folder):
+			assert_gte((load(folder + file) as Texture2D).get_width(), 256, folder + file)
+	assert_gte((load("res://assets/textures/ui/title.webp") as Texture2D).get_width(), 3840, "Hintergrund des Startmenüs")
+
+
 func test_icons_have_transparent_corners() -> void:
 	for folder: String in ICON_DIRS:
 		for file: String in ResourceLoader.list_directory(folder):
 			var image: Image = (load(folder + file) as Texture2D).get_image()
+			if image.is_compressed():
+				image.decompress()
 			assert_lt(image.get_pixel(0, 0).a, 0.05, folder + file)

@@ -57,6 +57,25 @@ static func remember_garments(garment_ids: Array[String]) -> void:
 	_write(profile)
 
 
+## Tastenhinweise, die man schon gesehen oder befolgt hat (KeyHints).
+static func get_known_hints() -> Array[String]:
+	var result: Array[String] = []
+	for hint_id: Variant in load_profile().get("known_hints", []):
+		if hint_id is String:
+			result.append(hint_id)
+	return result
+
+
+static func remember_hint(hint_id: String) -> void:
+	var known: Array[String] = get_known_hints()
+	if hint_id in known:
+		return
+	known.append(hint_id)
+	var profile: Dictionary = load_profile()
+	profile["known_hints"] = known
+	_write(profile)
+
+
 static func get_access_key(server: String) -> String:
 	return String(load_profile().get("server_keys", {}).get(server, ""))
 

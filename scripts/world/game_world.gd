@@ -12,6 +12,8 @@ class_name GameWorld
 extends Node3D
 
 const GROUP: StringName = &"game_world"
+## Hier beginnt ein neues Abenteuer (Marker3D in der Weltszene; seine Blickrichtung gilt auch für die Figur).
+const ARRIVAL_GROUP: StringName = &"arrival_point"
 ## Nur wer so nah am Boden ist (Meter), steht auf dem Weg und nicht auf einem Steg darüber.
 const PATH_LIFT_REACH: float = 0.3
 const SNAP_GROUP: StringName = &"snap_to_ground"
@@ -67,6 +69,12 @@ func get_environment() -> Environment:
 		world_environment.environment = world_environment.environment.duplicate()
 		_own_environment = true
 	return world_environment.environment
+
+
+## Wie fertig ist die Landschaft bis «distance» Meter um die Figur? 0–1 (für das Ladebild).
+func ready_share(distance: float) -> float:
+	var share: float = streamer.loaded_share(distance)
+	return share if share < 1.0 or not cover.is_busy() else 0.99
 
 
 ## Punkt auf dem Boden (für Tests, Teleport, Spawn).

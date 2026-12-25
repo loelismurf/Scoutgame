@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c7qk873688i6m"
-path="res://.godot/imported/garn.png-c3fb0a6825e207b1937db79403840bf8.ctex"
+path.bptc="res://.godot/imported/garn.png-c3fb0a6825e207b1937db79403840bf8.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/garn.png"
-dest_files=["res://.godot/imported/garn.png-c3fb0a6825e207b1937db79403840bf8.ctex"]
+dest_files=["res://.godot/imported/garn.png-c3fb0a6825e207b1937db79403840bf8.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0

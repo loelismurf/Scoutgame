@@ -21,6 +21,7 @@ extends CanvasLayer
 @onready var _message_text: Label = %MessageText
 @onready var _message_timer: Timer = %MessageTimer
 @onready var _fps_label: Label = %FpsLabel
+@onready var _controls_label: Label = $Root/ControlsLabel
 @onready var _inventory_panel: InventoryPanel = %InventoryPanel
 @onready var _dialog_panel: DialogPanel = %DialogPanel
 @onready var _crafting_panel: CraftingPanel = %CraftingPanel
@@ -37,6 +38,7 @@ var _interact_key_name: String = ""
 # Das gerade offene Menüfenster oder null.
 var _open_panel: MenuPanel = null
 var _knot_panel: KnotPanel
+var _fire_panel: FirePanel
 var _map_panel: MapPanel
 var _camp_panel: CampPanel
 var _guild_panel: GuildPanel
@@ -50,6 +52,8 @@ var _home_panel: HomePanel
 var _book_panel: BookPanel
 var _chat_box: ChatBox
 var _village_guide: VillageGuide
+var _key_hints: KeyHints
+var _status_display: StatusDisplay
 
 
 func _ready() -> void:
@@ -75,6 +79,36 @@ func _ready() -> void:
 	_chat_box = ChatBox.new()
 	_chat_box.name = "ChatBox"
 	_fps_label.get_parent().add_child(_chat_box)
+	_add_key_hints()
+	Graphics.settings_changed.connect(_show_fps_label)
+	_show_fps_label()
+	Events.cutscene_toggled.connect(func(is_running: bool) -> void: visible = not is_running)
+
+
+## Ab jetzt Tastenhinweise für Neue zeigen (main.gd, sobald man spielen kann).
+func start_key_hints() -> void:
+	_key_hints.start()
+
+
+# Bildrate nur auf Wunsch (Fenster «Grafik»); Uhrzeit und Energie rücken sonst nach oben.
+func _show_fps_label() -> void:
+	_fps_label.visible = Graphics.show_fps
+	_status_display.offset_top = 40.0 if Graphics.show_fps else 12.0
+
+
+# Hinweise unten links. F1 blendet stattdessen die Zeile mit allen Tasten ein.
+func _add_key_hints() -> void:
+	_controls_label.hide()
+	_key_hints = KeyHints.new()
+	_key_hints.name = "KeyHints"
+	_key_hints.player = player
+	_key_hints.add_theme_stylebox_override("panel", _prompt_label.get_theme_stylebox("normal"))
+	_controls_label.get_parent().add_child(_key_hints)
+	_key_hints.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE)
+	_key_hints.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_key_hints.offset_left = 16.0
+	_key_hints.offset_top = -46.0  # wächst nach oben, so hoch wie der Text
+	_key_hints.offset_bottom = -46.0
 
 
 ## Das Chatfenster (für Tests).
@@ -95,6 +129,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("chat_open") and _open_panel == null and not player.is_building():
 		_chat_box.open()
+	elif event.is_action_pressed("toggle_key_help"):
+		_controls_label.visible = not _controls_label.visible
 	elif event.is_action_pressed("toggle_inventory"):
 		_toggle_panel(_inventory_panel)
 	elif event.is_action_pressed("toggle_journal"):
@@ -130,6 +166,7 @@ func _unhandled_input(event: InputEvent) -> void:
 # Energie, Batzen, Uhrzeit oben rechts unter der FPS-Anzeige; Atemvorrat unten in der Mitte (nur beim Tauchen).
 func _add_status_display() -> void:
 	var status := StatusDisplay.new()
+	_status_display = status
 	status.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	status.offset_left = -200.0
 	status.offset_right = -16.0
@@ -162,6 +199,9 @@ func _add_minigame_panels() -> void:
 	_knot_panel = KnotPanel.new()
 	_knot_panel.name = "KnotPanel"
 	menus.add_child(_knot_panel)
+	_fire_panel = FirePanel.new()
+	_fire_panel.name = "FirePanel"
+	menus.add_child(_fire_panel)
 	_map_panel = MapPanel.new()
 	_map_panel.name = "MapPanel"
 	menus.add_child(_map_panel)
@@ -206,7 +246,7 @@ func _add_minigame_panels() -> void:
 	Events.look_requested.connect(open_panel.bind(_look_panel))
 	_pause_menu_panel.sound_requested.connect(open_panel.bind(_sound_panel))
 	_pause_menu_panel.look_requested.connect(open_panel.bind(_look_panel))
-	for panel: MenuPanel in [_knot_panel, _map_panel, _camp_panel, _guild_panel, _project_panel, _group_panel,
+	for panel: MenuPanel in [_knot_panel, _fire_panel, _map_panel, _camp_panel, _guild_panel, _project_panel, _group_panel,
 			_look_panel, _sound_panel, _song_panel, _archery_panel, _home_panel, _book_panel]:
 		panel.close_requested.connect(close_panel)
 	Events.songs_requested.connect(func() -> void:
@@ -215,6 +255,9 @@ func _add_minigame_panels() -> void:
 	Events.archery_requested.connect(func(archery_range: Node3D) -> void:
 		open_panel(_archery_panel)
 		_archery_panel.open_range(archery_range as ArcheryRange, player))
+	Events.fire_requested.connect(func(fire: Node3D) -> void:
+		_fire_panel.open_fire(fire as Campfire)
+		open_panel(_fire_panel))
 	Events.knots_requested.connect(open_panel.bind(_knot_panel))
 	Events.camp_requested.connect(open_panel.bind(_camp_panel))
 	Events.project_requested.connect(func(project_site: Node3D) -> void:

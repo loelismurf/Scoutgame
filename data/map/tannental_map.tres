@@ -1,12 +1,12 @@
 [gd_resource type="Resource" script_class="MapData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data_types/map_data.gd" id="1_map"]
-[ext_resource type="Texture2D" path="res://assets/icons/map/aussicht.png" id="aussicht"]
-[ext_resource type="Texture2D" path="res://assets/icons/map/berg.png" id="berg"]
-[ext_resource type="Texture2D" path="res://assets/icons/map/feuer.png" id="feuer"]
-[ext_resource type="Texture2D" path="res://assets/icons/map/lager.png" id="lager"]
-[ext_resource type="Texture2D" path="res://assets/icons/map/wald.png" id="wald"]
-[ext_resource type="Texture2D" path="res://assets/icons/map/wasser.png" id="wasser"]
+[ext_resource type="Texture2D" path="res://assets/icons/map/aussicht.svg" id="aussicht"]
+[ext_resource type="Texture2D" path="res://assets/icons/map/berg.svg" id="berg"]
+[ext_resource type="Texture2D" path="res://assets/icons/map/feuer.svg" id="feuer"]
+[ext_resource type="Texture2D" path="res://assets/icons/map/lager.svg" id="lager"]
+[ext_resource type="Texture2D" path="res://assets/icons/map/wald.svg" id="wald"]
+[ext_resource type="Texture2D" path="res://assets/icons/map/wasser.svg" id="wasser"]
 
 [resource]
 script = ExtResource("1_map")

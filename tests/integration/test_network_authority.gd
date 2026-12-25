@@ -43,8 +43,10 @@ func _ground(x: float, z: float) -> Vector3:
 	return (_main.get_node("World") as GameWorld).ground_position(Vector3(x, 0.0, z), 0.1)
 
 
-# Gast läuft ehrlich zu einem Punkt: so lange warten, wie man mit Renn-Tempo bräuchte.
+# Gast läuft ehrlich vom Platz vor dem Pfadiheim zu einem Punkt: so lange warten, wie man mit Renn-Tempo bräuchte.
+# (Neue Gäste kommen am Bahnhof an, das wäre für den Test zu weit weg.)
 func _walk_to(peer_id: int, target: Vector3) -> void:
+	_sync.server_teleport(peer_id, _ground(1.8, 9.8), 0.0)
 	await wait_seconds(1.3)
 	assert_true(_sync.accept_position(peer_id, target), "ehrliches Laufen wird angenommen")
 
@@ -115,6 +117,12 @@ func test_guest_is_saved_on_leave_and_restored_with_key() -> void:
 	assert_eq(_guest_count("fasern", GUEST + 1), gathered)
 	assert_eq(Server.get_state(GUEST + 1).account_id, account["account_id"])
 	assert_almost_eq(Server.get_player_node(GUEST + 1).global_position.x, -9.5, 0.01)
+
+
+func test_new_guest_arrives_at_station_like_everyone() -> void:
+	_sync.server_add_player(GUEST, "Dachs", "")
+	var arrival: Node3D = get_tree().get_first_node_in_group(GameWorld.ARRIVAL_GROUP) as Node3D
+	assert_lt(Server.get_player_node(GUEST).global_position.distance_to(arrival.global_position), 4.0)
 
 
 func test_same_key_twice_is_rejected() -> void:

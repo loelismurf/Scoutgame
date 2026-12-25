@@ -40,6 +40,10 @@ func _physics_process(delta: float) -> void:
 	match _phase:
 		"warten":
 			if _state_received and _phase_time > 1.0 and player != null:
+				# Neue Gäste kommen am Bahnhof an. Die Probe beginnt vor dem Pfadiheim, dort ist alles in der Nähe
+				# (der Server erlaubt den Sprung an diesen Platz immer, siehe PlayerSync.accept_position).
+				var world := get_tree().get_first_node_in_group(GameWorld.GROUP) as GameWorld
+				player.restore_transform(world.ground_position(Vector3(0.0, 0.0, 8.0), 0.1), 0.0)
 				_point = _find_full_nettle(player.global_position)
 				_fibers_before = Client.get_state().inventory.count("fasern")
 				_set_phase("laufen" if _point != null else "schummeln")

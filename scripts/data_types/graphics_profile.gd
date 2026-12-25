@@ -26,6 +26,10 @@ const COMPATIBILITY: String = "gl_compatibility"
 @export_range(0.1, 3.0, 0.05) var detail_distance_factor: float = 0.0
 ## So weit um die Kamera liegt dichter Kleinkram am Boden: Gras, Klee, Kiesel, Laub (data/world/cover/). 0 = aus.
 @export_range(0.0, 200.0, 1.0, "suffix:m") var cover_distance: float = 0.0
+## Menge dieses Kleinkrams: 1 = wie in data/world/cover/ angegeben, 2 = doppelt so dicht.
+@export_range(0.1, 3.0, 0.05) var cover_density: float = 1.0
+## Bis hierhin zeigen Boden, Holz, Stein, Putz und Laub zusätzlich eine feine Struktur. 0 = aus.
+@export_range(0.0, 100.0, 1.0, "suffix:m") var near_detail_reach: float = 0.0
 ## Nebel-Dichte (Entfernungsnebel); kleiner = weitere Sicht.
 @export_range(0.0, 0.02, 0.0001) var fog_density: float = 0.0
 ## Detailstufen von Modellen: grösser = früher vereinfacht (Godot mesh_lod_threshold).
@@ -70,5 +74,8 @@ const COMPATIBILITY: String = "gl_compatibility"
 @export var taa: bool = false
 ## Vorgeschlagene Render-Auflösung (1.0 = volle Auflösung). Der Spieler kann sie selbst ändern.
 @export_range(0.5, 1.0, 0.05) var resolution_scale: float = 1.0
-## Hochskalieren bei kleinerer Auflösung: FSR (Forward+) statt einfacher Vergrösserung.
+## Höchstens so viele Bildzeilen rechnet die Grafikkarte für die 3D-Welt; grössere Bildschirme (2K, 4K) füllt FSR scharf auf.
+## Fenster, Schrift und Symbole haben immer die volle Auflösung. 0 = keine Grenze. Der Spieler kann die Grenze ausschalten.
+@export_range(0, 4320, 90, "suffix:px") var sharp_lines: int = 0
+## Hochskalieren bei kleinerer Auflösung: FSR 2 (Forward+) statt einfacher Vergrösserung.
 @export var use_fsr: bool = false

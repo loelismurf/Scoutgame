@@ -40,6 +40,21 @@ Die gemalten Bilder aus Grafik-Auftrag 14 in den Fenstern, auf der Karte und an 
 python tools/blender/build_models.py make_signs --import
 ```
 
+Kartenmarkierungen und Logo-Symbole sind **Vektorgrafik** (SVG): Formen und Farben stehen in `tools/icons/build_vector_icons.py`.
+
+```powershell
+python tools/icons/build_vector_icons.py
+```
+
+Das Bild hinter Startmenü und Ladebild ist ein 4K-Foto aus dem Spiel. Nach grösseren Änderungen am Dorf neu aufnehmen:
+
+```powershell
+& "D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe" --path . -s tools/icons/render_title_picture.gd
+```
+
+**Grössen:** Gegenstände, Bauten, Aussehen, Fähigkeiten und Stufen-Abzeichen 512 px, runde Abzeichen 256 px (mehr steckt nicht in den
+gemalten Blättern). In 4K zeichnet Godot die Oberfläche dreimal so gross.
+
 Einzelne Icons macht `tools/textures/build_icons.py`. In Fenstern zeigt `IconView.create(bild, grösse)` ein Bild an.
 
 - Neue Muster und Symbole immer **hinten anhängen**: Gespeicherte Logos merken sich die Nummer.

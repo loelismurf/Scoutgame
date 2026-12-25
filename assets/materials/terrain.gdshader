@@ -68,6 +68,18 @@ uniform float far_start = 25.0;
 uniform float far_end = 90.0;
 uniform float far_scale = 0.3;
 
+group_uniforms Naehe;
+// Feine Struktur direkt vor der Kamera: dieselbe Schicht noch einmal, viel kleiner. So bleibt der Boden auch in 4K scharf.
+// Reichweite: near_detail_reach (Grafikprofil, setzt Graphics). 0 = aus.
+global uniform float near_detail_reach;
+uniform float near_scale = 5.7;
+uniform float near_color : hint_range(0.0, 2.0) = 0.65;
+uniform float near_normal : hint_range(0.0, 2.0) = 0.7;
+// Gegen Wiederholung: In Flecken von ungefähr dieser Grösse (Meter) liegt die Kachel gedreht und verschoben. 0 = aus.
+uniform float shuffle_size = 4.0;
+// Drehung der zweiten Lage (Cosinus und Sinus von 127°).
+const vec2 SHUFFLE_TURN = vec2(-0.6018, 0.7986);
+
 varying vec3 world_position;
 varying vec3 world_normal;
 varying vec4 weights_low;
@@ -88,16 +100,24 @@ void vertex() {
 		weights_low = vec4(equal(layers, ivec4(only_layer)));
 		weights_high = vec4(equal(layers + 4, ivec4(only_layer)));
 	}
-	// POSITION muss immer gesetzt werden, sobald der Shader es verwendet (bei view_offset = 0 unverändert).
-	vec3 view_position = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	view_position -= normalize(view_position) * min(view_offset, length(view_position) * 0.5);
-	POSITION = PROJECTION_MATRIX * vec4(view_position, 1.0);
+	// Über VERTEX statt POSITION: Nur so kennt FSR 2 und TAA die Bewegung der Fläche, sonst verschmiert der Weg beim Laufen.
+	if (view_offset > 0.0) {
+		vec3 view_position = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		view_position -= normalize(view_position) * min(view_offset, length(view_position) * 0.5);
+		VERTEX = (inverse(MODELVIEW_MATRIX) * vec4(view_position, 1.0)).xyz;
+	}
 }
 
 
 // Eine Ebene des Stapels mit festen Ableitungen lesen (nötig, weil nicht jedes Pixel jede Schicht liest).
 vec4 read_layer(sampler2DArray stack, vec2 uv, float layer, vec2 ddx, vec2 ddy) {
 	return textureGrad(stack, vec3(uv, layer), ddx, ddy);
+}
+
+
+// Dreht einen Punkt der Bodenebene für die zweite Lage.
+vec2 turned(vec2 point) {
+	return vec2(point.x * SHUFFLE_TURN.x - point.y * SHUFFLE_TURN.y, point.x * SHUFFLE_TURN.y + point.y * SHUFFLE_TURN.x);
 }
 
 
@@ -121,6 +141,13 @@ void fragment() {
 	vec2 side_z_dx = dFdx(side_z);
 	vec2 side_z_dy = dFdy(side_z);
 
+	// Anteil der gedrehten Lage: schmale Übergänge zwischen grossen Flecken, damit meist nur eine Lage gelesen wird.
+	float shuffle = 0.0;
+	if (shuffle_size > 0.0) {
+		shuffle = smoothstep(0.46, 0.54, texture(macro_noise, top / (shuffle_size * 5.0)).r);
+	}
+	int best_layer = 0;
+
 	// 1. Jede vorhandene Schicht lesen und ihren «Wert» für die Höhen-Mischung berechnen.
 	vec4 colors[8];
 	vec4 details[8];
@@ -135,10 +162,29 @@ void fragment() {
 		vec2 uv = top / size;
 		vec2 dx = top_dx / size;
 		vec2 dy = top_dy / size;
-		vec4 color = read_layer(albedo_height, uv, float(i), dx, dy);
-		vec4 detail = read_layer(normal_roughness, uv, float(i), dx, dy);
-		// Normal-Map-Ausschlag in Welt-Richtung (von oben projiziert: x → x, Bild-oben → −z).
-		vec3 bump = vec3(detail.x * 2.0 - 1.0, 0.0, -(detail.y * 2.0 - 1.0));
+		vec4 color = vec4(0.0);
+		vec4 detail = vec4(0.5, 0.5, 0.0, 0.0);
+		vec3 bump = vec3(0.0);
+		float first = i == cliff_layer ? 1.0 : 1.0 - shuffle;
+		if (first > 0.0) {
+			color = read_layer(albedo_height, uv, float(i), dx, dy);
+			detail = read_layer(normal_roughness, uv, float(i), dx, dy);
+			// Normal-Map-Ausschlag in Welt-Richtung (von oben projiziert: x → x, Bild-oben → −z).
+			bump = vec3(detail.x * 2.0 - 1.0, 0.0, -(detail.y * 2.0 - 1.0));
+		}
+		if (first < 1.0) {
+			vec2 uv_turned = turned(uv) + vec2(0.37, 0.71);
+			vec2 dx_turned = turned(dx);
+			vec2 dy_turned = turned(dy);
+			vec4 color_turned = read_layer(albedo_height, uv_turned, float(i), dx_turned, dy_turned);
+			vec4 detail_turned = read_layer(normal_roughness, uv_turned, float(i), dx_turned, dy_turned);
+			// Den Ausschlag zurückdrehen, sonst käme das Licht aus der falschen Richtung.
+			vec2 lean = vec2(detail_turned.x * 2.0 - 1.0, -(detail_turned.y * 2.0 - 1.0));
+			vec2 lean_back = vec2(lean.x * SHUFFLE_TURN.x + lean.y * SHUFFLE_TURN.y, -lean.x * SHUFFLE_TURN.y + lean.y * SHUFFLE_TURN.x);
+			color = mix(color_turned, color, first);
+			detail.zw = mix(detail_turned.zw, detail.zw, first);
+			bump = mix(vec3(lean_back.x, 0.0, lean_back.y), bump, first);
+		}
 		if (i == cliff_layer) {
 			// Fels zusätzlich von den Seiten lesen und nach Hangrichtung mischen.
 			vec4 color_x = read_layer(albedo_height, side_x / size, float(i), side_x_dx / size, side_x_dy / size);
@@ -159,7 +205,10 @@ void fragment() {
 		colors[i] = color;
 		details[i] = vec4(bump, detail.w);
 		values[i] = weights[i] + color.a * height_influence;
-		best = max(best, values[i]);
+		if (values[i] > best) {
+			best = values[i];
+			best_layer = i;
+		}
 	}
 
 	// 2. Höhen-Mischung: Nur Schichten nahe am besten Wert zählen → natürliche Ränder statt Verlauf.
@@ -180,6 +229,33 @@ void fragment() {
 	total = max(total, 0.0001);
 	albedo /= total;
 	bump_sum /= total;
+
+	// Nähe: die stärkste Schicht noch einmal klein, als Helligkeit und Ausschlag dazu. Der Fels braucht die Seitenansicht.
+	if (distance_to_camera < near_detail_reach) {
+		float near = 1.0 - smoothstep(near_detail_reach * 0.4, near_detail_reach, distance_to_camera);
+		vec2 plane = top;
+		vec2 plane_dx = top_dx;
+		vec2 plane_dy = top_dy;
+		vec3 across = vec3(1.0, 0.0, 0.0);
+		vec3 along = vec3(0.0, 0.0, -1.0);
+		if (best_layer == cliff_layer && tri.y < max(tri.x, tri.z)) {
+			bool from_x = tri.x > tri.z;
+			plane = from_x ? side_x : side_z;
+			plane_dx = from_x ? side_x_dx : side_z_dx;
+			plane_dy = from_x ? side_x_dy : side_z_dy;
+			across = from_x ? vec3(0.0, 0.0, sign(base_normal.x)) : vec3(sign(base_normal.z), 0.0, 0.0);
+			along = vec3(0.0, 1.0, 0.0);
+		}
+		float fine_scale = near_scale / max(layer_size[best_layer], 0.01);
+		vec2 fine_uv = plane * fine_scale + vec2(0.19, 0.43);
+		vec4 fine = read_layer(albedo_height, fine_uv, float(best_layer), plane_dx * fine_scale, plane_dy * fine_scale);
+		vec2 fine_lean = read_layer(normal_roughness, fine_uv, float(best_layer), plane_dx * fine_scale, plane_dy * fine_scale).xy * 2.0 - 1.0;
+		// Die kleinste Mipmap-Stufe ist die mittlere Farbe der Schicht: Davon weicht die Feinstruktur nach oben und unten ab.
+		float middle = dot(textureLod(albedo_height, vec3(0.5, 0.5, float(best_layer)), 10.0).rgb, vec3(0.333));
+		float lift = dot(fine.rgb, vec3(0.333)) / max(middle, 0.01) - 1.0;
+		albedo *= 1.0 + clamp(lift, -0.8, 1.2) * near_color * near;
+		bump_sum += (across * fine_lean.x + along * fine_lean.y) * near_normal * near;
+	}
 
 	// 3. Grossflächige Helligkeits-Flecken und Farbanpassung.
 	float macro = texture(macro_noise, world_position.xz / macro_size).r;

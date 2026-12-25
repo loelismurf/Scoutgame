@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ceh73eedou2pw"
-path="res://.godot/imported/hair_wuschel.png-5fac4befc7a531c4033f480af6b87ecb.ctex"
+path.bptc="res://.godot/imported/hair_wuschel.png-5fac4befc7a531c4033f480af6b87ecb.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/looks/hair_wuschel.png"
-dest_files=["res://.godot/imported/hair_wuschel.png-5fac4befc7a531c4033f480af6b87ecb.ctex"]
+dest_files=["res://.godot/imported/hair_wuschel.png-5fac4befc7a531c4033f480af6b87ecb.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0

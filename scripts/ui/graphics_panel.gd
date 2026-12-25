@@ -16,6 +16,8 @@ var _scale_slider: HSlider
 var _scale_label: Label
 var _fps_button: OptionButton
 var _vsync_box: CheckBox
+var _show_fps_box: CheckBox
+var _upscaling_box: CheckBox
 
 
 func _ready() -> void:
@@ -53,6 +55,11 @@ func refresh() -> void:
 	scale_row.add_child(_scale_label)
 	add_content(scale_row)
 
+	_upscaling_box = CheckBox.new()
+	_upscaling_box.text = "2K und 4K mit FSR auffüllen (viel schneller, fast gleich scharf)"
+	_upscaling_box.toggled.connect(Graphics.set_use_upscaling)
+	add_content(_upscaling_box)
+
 	var fps_row := HBoxContainer.new()
 	fps_row.add_child(_make_fixed_label("Bildrate höchstens"))
 	_fps_button = OptionButton.new()
@@ -67,6 +74,10 @@ func refresh() -> void:
 	_vsync_box.text = "V-Sync (kein Bildreissen, an den Bildschirm gekoppelt)"
 	_vsync_box.toggled.connect(Graphics.set_vsync)
 	add_content(_vsync_box)
+	_show_fps_box = CheckBox.new()
+	_show_fps_box.text = "Bildrate oben rechts anzeigen"
+	_show_fps_box.toggled.connect(Graphics.set_show_fps)
+	add_content(_show_fps_box)
 	_show_values()
 
 
@@ -95,6 +106,9 @@ func _show_values() -> void:
 		if int(_fps_button.get_item_metadata(index)) == Graphics.max_fps:
 			_fps_button.select(index)
 	_vsync_box.set_pressed_no_signal(Graphics.vsync)
+	_upscaling_box.set_pressed_no_signal(Graphics.use_upscaling)
+	_upscaling_box.disabled = profile.sharp_lines <= 0
+	_show_fps_box.set_pressed_no_signal(Graphics.show_fps)
 
 
 func _make_fixed_label(text: String) -> Label:

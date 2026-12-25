@@ -14,7 +14,7 @@ Ziel: «Man bewegt sich flüssig durch ein kleines Gelände.»
 | `scripts/interaction/interactable.gd` | Macht ein Objekt «benutzbar» |
 | `scripts/interaction/interactor.gd` | Wählt das beste benutzbare Objekt in Reichweite |
 | `scripts/interaction/info_sign.gd`, `lantern.gd` | Zwei Beispielobjekte (Infotafel, Laterne) |
-| `scripts/ui/hud.gd` + `scenes/ui/hud.tscn` | Hinweis «[E] Tafel lesen», Meldungsfenster, Steuerungshilfe, FPS, Menüfenster (Esc = Pausenmenü) |
+| `scripts/ui/hud.gd` + `scenes/ui/hud.tscn` | Hinweis «[E] Tafel lesen», Meldungsfenster, Tastenhinweise ([Einstieg](einstieg.md)), Bildrate auf Wunsch, Menüfenster (Esc = Pausenmenü) |
 | `autoload/events.gd` | Globale Signale (Meldungen, Fenster offen/zu, Dialog, Werkbank, Baumodus) |
 | `scenes/world/tannental.tscn` | Spielwelt 1 × 1 km ([Welt und Zonen](../architecture/welt-und-zonen.md)) |
 | `tests/smoke_test.gd` | Automatischer Rauchtest der ganzen Szene |
@@ -146,7 +146,7 @@ Die Skript-Standardwerte in `scripts/data_types/` sind absichtlich 0: Alle echte
 ## Spielwelt
 
 Das frühere Testgelände (CSG-Klötze, 120 × 120 m) ist in Block C durch die Welt «Tannental» ersetzt worden:
-Startplatz am Wegkreuz, Pfadiheim Falkennest geradeaus, Falkenhügel mit Aussicht rechts, Fuchsenwald links,
+Neue Spielerinnen und Spieler kommen am Bahnhof an ([Einstieg](einstieg.md)). Beim Wegkreuz (Testszenen, Sturz): Pfadiheim Falkennest geradeaus, Falkenhügel mit Aussicht rechts, Fuchsenwald links,
 Lindwil im Süden. Karte und Aufbau: [Welt und Zonen](../architecture/welt-und-zonen.md).
 
 ## Automatischer Test

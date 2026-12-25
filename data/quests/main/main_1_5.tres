@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_objective"]
 [ext_resource type="Script" path="res://scripts/quests/objectives/collect_objective.gd" id="3_collect_objective"]
 [ext_resource type="Resource" path="res://data/items/holz.tres" id="4_holz"]
-[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="5_interact_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/minigame_objective.gd" id="5_minigame_objective"]
 [ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="6_talk_objective"]
 
 [sub_resource type="Resource" id="Objective_0"]
@@ -14,9 +14,9 @@ item = ExtResource("4_holz")
 amount = 4
 
 [sub_resource type="Resource" id="Objective_1"]
-script = ExtResource("5_interact_objective")
-description = "Zünde das Feuer in der Feuerschale an"
-interaction_id = "feuerschale_falkennest"
+script = ExtResource("5_minigame_objective")
+description = "Bereite die Feuerschale vor und mach Feuer"
+minigame_id = "fire:feuerschale_falkennest"
 
 [sub_resource type="Resource" id="Objective_2"]
 script = ExtResource("6_talk_objective")

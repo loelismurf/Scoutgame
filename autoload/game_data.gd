@@ -29,6 +29,7 @@ const KNOTS_DIR: String = "res://data/knots/"
 const FISH_DIR: String = "res://data/fish/"
 const SONGS_DIR: String = "res://data/songs/"
 const LEISURE_PATH: String = "res://data/balancing/leisure.tres"
+const FIRE_GAME_PATH: String = "res://data/minigames/feuer.tres"
 const DISCOVERIES_DIR: String = "res://data/discoveries/"
 const CAMP_TEMPLATES_DIR: String = "res://data/camps/templates/"
 const CAMP_TYPES_DIR: String = "res://data/camps/activity_types/"
@@ -77,6 +78,8 @@ var home_config: HomeConfig
 var homes: HomeCatalog
 ## Angeln, Bogenschiessen, Musik
 var leisure: LeisureConfig
+## Feuer-Minispiel: Handgriffe und Glut
+var fire_game: FireGameData
 ## Spielgruppen, Begleiter, Koop-Mission
 var groups: GroupConfig
 ## Chat, Schnellchat, Emotes, Moderation
@@ -132,6 +135,7 @@ func reload() -> void:
 	guilds = load(GUILDS_PATH) as GuildConfig
 	projects = load(PROJECTS_PATH) as ProjectConfig
 	home_config = load(HOMES_PATH) as HomeConfig
+	fire_game = load(FIRE_GAME_PATH) as FireGameData
 	groups = load(GROUPS_PATH) as GroupConfig
 	chat = load(CHAT_PATH) as ChatConfig
 	logo_parts = load(LOGO_PARTS_PATH) as LogoParts

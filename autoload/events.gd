@@ -29,6 +29,10 @@ signal crafting_requested(station_id: String, station_name: String, source: Node
 @warning_ignore("unused_signal")
 signal knots_requested
 
+## Eine Feuerstelle (Campfire) soll für eine Aufgabe vorbereitet werden – das Feuer-Minispiel soll sich öffnen.
+@warning_ignore("unused_signal")
+signal fire_requested(fire: Node3D)
+
 ## Jemand steht am Schiessstand (ArcheryRange) – das Bogenschiessen soll beginnen.
 @warning_ignore("unused_signal")
 signal archery_requested(archery_range: Node3D)
@@ -72,3 +76,7 @@ signal look_changed
 ## Kurze Meldung für alle Spieler an diesem Bildschirm (z. B. «Anna ist dabei.»).
 @warning_ignore("unused_signal")
 signal system_message(text: String)
+
+## Ladebild oder Einleitung laufen (true) oder sind vorbei (false): Figur und Kamera warten, das HUD ist unsichtbar.
+@warning_ignore("unused_signal")
+signal cutscene_toggled(is_running: bool)

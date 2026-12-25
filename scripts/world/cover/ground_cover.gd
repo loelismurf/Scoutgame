@@ -8,8 +8,15 @@ class_name GroundCover
 extends Node3D
 
 const PATCH_SIZE: float = 16.0
+## Nach so vielen Metern Weg wird geprüft, welche Flecken nah genug sind.
+const CHECK_STEP: float = 4.0
+## Unter diesem mittleren Bewuchs lohnt sich ein Fleck nicht.
+const LEAST_GROWTH: float = 0.012
 const SHADER: Shader = preload("res://assets/materials/ground_cover.gdshader")
+const DETAIL: Texture2D = preload("res://assets/textures/models/micro_detail.png")
 const LAYER_FOLDER: String = "res://data/world/cover/"
+## Dichter als so vielfach wird es nie (GraphicsProfile.cover_density).
+const MAX_DENSITY: float = 3.0
 const MAX_BLOCKERS: int = 16
 const MAX_WALKERS: int = 4
 const WALKER_REACH: float = 0.55
@@ -24,6 +31,8 @@ class ZoneCover:
 	var images: Dictionary = {}
 	var low: float = 0.0
 	var high: float = 0.0
+	## Pro Fleck ein Bildpunkt: mittlerer Bewuchs (Wiese, Wald, steinig).
+	var patches: Image
 
 
 var streamer: WorldStreamer
@@ -33,18 +42,19 @@ var distance: float = 60.0:
 		if value != distance:
 			distance = value
 			clear()
-## Dichte 0–1 (Bewuchs-Dichte des Grafikprofils).
+## Dichte: 1 = wie in data/world/cover/ angegeben (Grafikprofil: Bewuchs × Kleinkram).
 var density: float = 1.0:
 	set(value):
-		density = value
+		density = clampf(value, 0.0, MAX_DENSITY)
 		for index: int in _meshes.size():
-			_meshes[index].visible_instance_count = int(_meshes[index].instance_count * density)
+			_meshes[index].visible_instance_count = _visible_count(_meshes[index])
 
 var _layers: Array[CoverLayer] = []
 var _meshes: Array[MultiMesh] = []
 var _zones: Dictionary[Vector2i, ZoneCover] = {}
 var _patches: Dictionary[Vector2i, Array] = {}  # Fleck → MultiMeshInstance3D pro Sorte (null = zu weit weg)
 var _last_patch: Vector2i = Vector2i.MAX
+var _last_check: Vector2 = Vector2.INF
 var _is_dirty: bool = true
 var _blocker_timer: float = 0.0
 
@@ -76,6 +86,13 @@ static func pieces_per_square_meter() -> float:
 	return total
 
 
+## Rechnet der Bewuchs noch an einer Zone, oder muss er noch Flecken auslegen? (für das Ladebild)
+func is_busy() -> bool:
+	if not is_processing() or distance <= 0.0:
+		return false
+	return _is_dirty or _zones.values().any(func(zone: ZoneCover) -> bool: return zone.task >= 0)
+
+
 ## Alles wegräumen; im nächsten Bild entsteht es neu.
 func clear() -> void:
 	for patch: Array in _patches.values():
@@ -90,9 +107,9 @@ func _process(delta: float) -> void:
 		return
 	_finish_zones()
 	var here := Vector2(camera.global_position.x, camera.global_position.z)
-	var patch := Vector2i((here / PATCH_SIZE).floor())
-	if patch != _last_patch or _is_dirty:
-		_last_patch = patch
+	if here.distance_squared_to(_last_check) > CHECK_STEP * CHECK_STEP or _is_dirty:
+		_last_check = here
+		_last_patch = Vector2i((here / PATCH_SIZE).floor())
 		_is_dirty = false
 		_update_patches(here)
 	_update_walkers()
@@ -130,7 +147,28 @@ func _request_zone(zone: Vector2i) -> void:
 	var cover := ZoneCover.new()
 	_zones[zone] = cover
 	var sampler: TerrainSampler = streamer.sampler
-	cover.task = WorkerThreadPool.add_task(func() -> void: cover.images = CoverMap.build(sampler.for_thread(), result), false, "Bodenbewuchs")
+	cover.task = WorkerThreadPool.add_task(_build_images.bind(cover, sampler, result), false, "Bodenbewuchs")
+
+
+# Läuft in einem Nebenfaden.
+static func _build_images(cover: ZoneCover, sampler: TerrainSampler, result: Dictionary) -> void:
+	var images: Dictionary = CoverMap.build(sampler.for_thread(), result)
+	var small: Image = (images.cover as Image).duplicate()
+	var target: int = roundi(small.get_width() / CoverMap.PIXELS_PER_METER / PATCH_SIZE)
+	while small.get_width() > target:  # immer halbieren, so zählt jeder Bildpunkt mit
+		small.resize(small.get_width() / 2, small.get_height() / 2, Image.INTERPOLATE_BILINEAR)
+	cover.patches = small
+	cover.images = images
+
+
+## Kann diese Sorte in diesem Fleck überhaupt wachsen? Leere Flecken werden gar nicht erst gezeichnet.
+func _can_grow(layer: CoverLayer, key: Vector2i, zone: Vector2i) -> bool:
+	var spot := Vector2i((Vector2(key) * PATCH_SIZE - streamer.world_data.zone_rect(zone).position) / PATCH_SIZE)
+	var image: Image = _zones[zone].patches
+	if spot.x < 0 or spot.y < 0 or spot.x >= image.get_width() or spot.y >= image.get_height():
+		return true
+	var ground: Color = image.get_pixelv(spot)
+	return ground.r * layer.in_meadow + ground.g * layer.in_forest + ground.b * layer.on_stones > LEAST_GROWTH
 
 
 func _finish_zones() -> void:
@@ -162,6 +200,7 @@ func _make_materials(zone: Vector2i, cover: ZoneCover) -> void:
 	for layer: CoverLayer in _layers:
 		var material := ShaderMaterial.new()
 		material.shader = SHADER
+		material.set_shader_parameter(&"detail_texture", DETAIL)
 		material.set_shader_parameter(&"height_map", height_map)
 		material.set_shader_parameter(&"cover_map", cover_map)
 		material.set_shader_parameter(&"zone_origin", data.zone_rect(zone).position)
@@ -216,9 +255,11 @@ func _update_patches(here: Vector2) -> void:
 			empty.resize(_layers.size())
 			_patches[key] = empty
 		for index: int in _layers.size():
-			# Eine halbe Fleckbreite Vorrat: Zwischen zwei Prüfungen läuft die Kamera höchstens einen Fleck weit.
-			var is_near: bool = wanted[key] < distance * _layers[index].reach + PATCH_SIZE
+			# Etwas Vorrat, denn bis zur nächsten Prüfung läuft die Kamera CHECK_STEP Meter weit.
+			var is_near: bool = wanted[key] < distance * _layers[index].reach + CHECK_STEP * 1.5
 			var node: MultiMeshInstance3D = _patches[key][index]
+			if is_near and node == null and not _can_grow(_layers[index], key, zone):
+				continue
 			if is_near and node == null:
 				_patches[key][index] = _add_patch(key, index, _zones[zone])
 			elif not is_near and node != null:
@@ -248,20 +289,24 @@ func _zone_of_patch(key: Vector2i) -> Vector2i:
 	return streamer.world_data.zone_of(Vector3((key.x + 0.5) * PATCH_SIZE, 0.0, (key.y + 0.5) * PATCH_SIZE))
 
 
+func _visible_count(mesh: MultiMesh) -> int:
+	return int(mesh.instance_count * density / MAX_DENSITY)
+
+
 # Zufällige Stellen in einem Fleck, für alle Flecken dieselben. Gemischt, damit «visible_instance_count» überall ausdünnt.
 func _scatter_mesh(layer: CoverLayer, index: int) -> MultiMesh:
 	var mesh := MultiMesh.new()
 	mesh.transform_format = MultiMesh.TRANSFORM_3D
 	mesh.use_custom_data = true
 	mesh.mesh = CoverMeshes.build(layer.shape)
-	mesh.instance_count = int(layer.per_square_meter * PATCH_SIZE * PATCH_SIZE)
+	mesh.instance_count = int(layer.per_square_meter * PATCH_SIZE * PATCH_SIZE * MAX_DENSITY)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7000 + index
 	for number: int in mesh.instance_count:
 		var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(layer.size.x, layer.size.y))
 		mesh.set_instance_transform(number, Transform3D(basis, Vector3(rng.randf(), 0.0, rng.randf()) * PATCH_SIZE))
 		mesh.set_instance_custom_data(number, Color(rng.randf(), rng.randf(), rng.randf(), rng.randf()))
-	mesh.visible_instance_count = int(mesh.instance_count * density)
+	mesh.visible_instance_count = _visible_count(mesh)
 	return mesh
 
 

@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="IntroData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/intro_data.gd" id="1_intro"]
+[ext_resource type="Script" path="res://scripts/data_types/intro_shot.gd" id="2_shot"]
+
+[sub_resource type="Resource" id="Shot_valley"]
+script = ExtResource("2_shot")
+text = "Ein Sommer im Tannental. Weit weg von der Stadt, mitten zwischen Wald, See und Bergen."
+seconds = 6.5
+from_position = Vector3(30, 42, 250)
+from_target = Vector3(0, 2, 110)
+to_position = Vector3(14, 30, 225)
+to_target = Vector3(0, 2, 115)
+
+[sub_resource type="Resource" id="Shot_hut"]
+script = ExtResource("2_shot")
+text = "Oben im Tal steht das alte Pfadiheim Falkennest. Seit dem grossen Unwetter vor 30 Jahren ist es zu."
+seconds = 6.5
+from_position = Vector3(26, 20, 26)
+from_target = Vector3(0, 5, -22)
+to_position = Vector3(12, 12, 12)
+to_target = Vector3(0, 5, -22)
+
+[sub_resource type="Resource" id="Shot_arrival"]
+script = ExtResource("2_shot")
+text = "Du bist gerade in Lindwil aus dem Zug gestiegen. Im Dorf wartet deine Grosstante Vreni auf dich."
+seconds = 7.0
+from_position = Vector3(16, 14, 224)
+from_target = Vector3(0, 2, 200)
+to_position = Vector3(6, 6, 200)
+to_target = Vector3(0, 2, 160)
+ends_at_player = true
+
+[resource]
+script = ExtResource("1_intro")
+shots = Array[ExtResource("2_shot")]([SubResource("Shot_valley"), SubResource("Shot_hut"), SubResource("Shot_arrival")])
+quest_id = "main_1_1"
+start_radius = 6.0
+fade_seconds = 0.4

@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ciqbutctqauft"
-path="res://.godot/imported/wolf_troubadour.png-598b03a33181639cee8e6d176fa99e2e.ctex"
+path.bptc="res://.godot/imported/wolf_troubadour.png-598b03a33181639cee8e6d176fa99e2e.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/wolf_troubadour.png"
-dest_files=["res://.godot/imported/wolf_troubadour.png-598b03a33181639cee8e6d176fa99e2e.ctex"]
+dest_files=["res://.godot/imported/wolf_troubadour.png-598b03a33181639cee8e6d176fa99e2e.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0

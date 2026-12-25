@@ -28,6 +28,8 @@ TEXT_FIELDS = ["display_name", "description", "greeting", "title", "offer_text",
                "offer_patterns", "completion_patterns", "description_patterns", "label_patterns",
                "wanderer_names", "wanderer_greetings", "reference_phrase",
                "stage_names",
+               # Ladebild (data/balancing/loading.tres)
+               "tips",
                # Wissensfragen (data/knowledge/)
                "question", "answers", "explanation"]
 # Muster im Code, deren Text angezeigt wird

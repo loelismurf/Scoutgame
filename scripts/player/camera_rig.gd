@@ -56,6 +56,7 @@ func _ready() -> void:
 	_capture_mouse()
 	Events.menu_toggled.connect(_on_menu_toggled)
 	Events.build_mode_changed.connect(_on_build_mode_changed)
+	Events.cutscene_toggled.connect(func(is_running: bool) -> void: _menu_open = is_running)
 
 
 func _unhandled_input(event: InputEvent) -> void:

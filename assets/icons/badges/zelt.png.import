@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ca66xilsy5cnx"
-path="res://.godot/imported/zelt.png-d2d4f80c016654a763f67561eab1caee.ctex"
+path.bptc="res://.godot/imported/zelt.png-d2d4f80c016654a763f67561eab1caee.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/badges/zelt.png"
-dest_files=["res://.godot/imported/zelt.png-d2d4f80c016654a763f67561eab1caee.ctex"]
+dest_files=["res://.godot/imported/zelt.png-d2d4f80c016654a763f67561eab1caee.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0

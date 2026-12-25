@@ -86,6 +86,7 @@ func _ready() -> void:
 	_carry_for_story()
 	_animator.struck.connect(_on_struck)
 	Events.menu_toggled.connect(func(is_open: bool) -> void: _controls_enabled = not is_open)
+	Events.cutscene_toggled.connect(func(is_running: bool) -> void: _controls_enabled = not is_running)
 
 
 # Was eine laufende Aufgabe in die Hand gibt (QuestData.carried_item, z. B. die Sternenlaterne).

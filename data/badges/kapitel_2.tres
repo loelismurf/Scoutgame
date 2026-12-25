@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BadgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/badge_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/badges/kochtopf.png" id="icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = "kapitel_2"
+display_name = "Ein Dach über dem Kopf"
+description = "Kapitel 2 der Geschichte abgeschlossen."
+category = "geschichte"
+stat = "story_chapter"
+amount = 2
+secret = false
+order = 2
+icon = ExtResource("icon")

@@ -1,4 +1,5 @@
-# Startmenü: allein spielen, ein Spiel für andere öffnen (Host) oder einem Spiel beitreten.
+# Startmenü mit drei Seiten: Start, «Gemeinsam spielen» (Host oder beitreten) und Einstellungen.
+# In die Welt führt das Ladebild (scripts/ui/loading_screen.gd).
 #
 # Ohne Menü starten (praktisch zum Testen, Werte in data/balancing/network.tres):
 #   -- --solo                     allein spielen
@@ -11,11 +12,16 @@
 class_name StartMenu
 extends Control
 
-const MAIN_SCENE: String = "res://scenes/main/main.tscn"
+## Seiten des Menüs.
+const PAGE_START: int = 0
+const PAGE_TOGETHER: int = 1
+const PAGE_SETTINGS: int = 2
 const ERROR_COLOR := Color(0.75, 0.15, 0.1)
-const BACKGROUND: Texture2D = preload("res://assets/textures/ui/valley_map.png")
+const BACKGROUND: Texture2D = preload("res://assets/textures/ui/title.webp")
 const GAME_THEME: String = "res://assets/ui/game_theme.tres"
 
+var _pages: Array[VBoxContainer] = []
+var _name_box: VBoxContainer
 var _name_edit: LineEdit
 var _address_edit: LineEdit
 var _port_spin: SpinBox
@@ -35,6 +41,8 @@ func _ready() -> void:
 		return  # Szenenwechsel läuft
 	_build_ui()
 	var error_text: String = problem if problem != "-" else Network.last_error
+	if not error_text.is_empty():
+		show_page(PAGE_TOGETHER)
 	_show_status(error_text, not error_text.is_empty())
 	Network.last_error = ""
 
@@ -111,46 +119,100 @@ func _build_ui() -> void:
 	panel.add_child(margin)
 	var box := VBoxContainer.new()
 	box.custom_minimum_size = Vector2(420, 0)
-	box.add_theme_constant_override("separation", 10)
+	box.add_theme_constant_override("separation", 12)
 	margin.add_child(box)
 
 	var title := Label.new()
 	title.text = "Abenteuer im Tannental"
-	title.add_theme_font_size_override("font_size", 30)
+	title.add_theme_font_size_override("font_size", 34)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
 
-	box.add_child(_make_hint("Dein Spielname (kein echter Name):"))
 	_name_edit = LineEdit.new()
 	_name_edit.max_length = NameFilter.MAX_LENGTH
 	_name_edit.placeholder_text = "z. B. Fuchs"
 	_name_edit.text = Network.player_name
-	box.add_child(_name_edit)
+	for build_page: Callable in [_build_start_page, _build_together_page, _build_settings_page]:
+		var page := VBoxContainer.new()
+		page.add_theme_constant_override("separation", 10)
+		box.add_child(page)
+		_pages.append(page)
+		build_page.call(page)
 
-	box.add_child(_make_button("Allein spielen", _on_solo_pressed))
-	box.add_child(HSeparator.new())
+	_status_label = Label.new()
+	_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_status_label.hide()
+	box.add_child(_status_label)
+	show_page(PAGE_START)
 
-	box.add_child(_make_hint("Gemeinsam spielen (Port für Host und Beitreten):"))
+
+## Zeigt eine Seite des Menüs (PAGE_START, PAGE_TOGETHER, PAGE_SETTINGS).
+func show_page(index: int) -> void:
+	for i: int in _pages.size():
+		_pages[i].visible = i == index
+	# Den Namen braucht man beim ersten Mal und beim gemeinsamen Spielen; danach steht er nicht mehr im Weg.
+	var asks_name: bool = index == PAGE_TOGETHER or (index == PAGE_START and not SaveSession.has_saved_game())
+	_name_box.visible = asks_name
+	_name_box.reparent(_pages[index if asks_name else PAGE_START])
+	_name_box.get_parent().move_child(_name_box, 0)
+	_status_label.hide()
+
+
+# Erste Seite: das Wichtigste zuerst.
+func _build_start_page(page: VBoxContainer) -> void:
+	_name_box = VBoxContainer.new()
+	_name_box.add_child(_make_hint("Wie heisst du im Spiel? (kein echter Name)"))
+	_name_box.add_child(_name_edit)
+	page.add_child(_name_box)
+	var play: Button = _make_button("Weiterspielen", _on_solo_pressed)
+	if not SaveSession.has_saved_game():
+		play.text = "Abenteuer beginnen"
+	play.name = "PlayButton"
+	play.custom_minimum_size = Vector2(0, 56)
+	play.add_theme_font_size_override("font_size", 24)
+	page.add_child(play)
+	page.add_child(_make_button("Gemeinsam spielen", show_page.bind(PAGE_TOGETHER)))
+	page.add_child(_make_button("Aussehen", _on_look_pressed))
+	page.add_child(_make_button("Einstellungen", show_page.bind(PAGE_SETTINGS)))
+	page.add_child(_make_button("Beenden", get_tree().quit))
+
+
+# Gemeinsam spielen: oben ein Spiel öffnen, darunter beitreten. Den Port braucht fast niemand, er ist eingeklappt.
+func _build_together_page(page: VBoxContainer) -> void:
+	page.add_child(HSeparator.new())
+	page.add_child(_make_hint("Freunde zu dir einladen:"))
+	page.add_child(_make_button("Spiel für andere öffnen", _on_host_pressed))
+	page.add_child(HSeparator.new())
+	page.add_child(_make_hint("Bei Freunden mitspielen:"))
+	_address_edit = LineEdit.new()
+	_address_edit.placeholder_text = "Adresse, z. B. 192.168.1.20"
+	page.add_child(_address_edit)
+	page.add_child(_make_button("Beitreten", _on_join_pressed))
+	page.add_child(HSeparator.new())
 	_port_spin = SpinBox.new()
 	_port_spin.min_value = 1024
 	_port_spin.max_value = 65535
 	_port_spin.value = Network.config.default_port
-	box.add_child(_port_spin)
-	box.add_child(_make_button("Spiel für andere öffnen", _on_host_pressed))
+	_port_spin.hide()
+	var advanced := CheckBox.new()
+	advanced.text = "Anderen Port verwenden"
+	advanced.toggled.connect(_on_port_toggled)
+	page.add_child(advanced)
+	page.add_child(_port_spin)
+	page.add_child(_make_button("Zurück", show_page.bind(PAGE_START)))
 
-	_address_edit = LineEdit.new()
-	_address_edit.placeholder_text = "Adresse des Hosts, z. B. 192.168.1.20"
-	box.add_child(_address_edit)
-	box.add_child(_make_button("Beitreten", _on_join_pressed))
-	box.add_child(HSeparator.new())
-	box.add_child(_make_button("Aussehen (Figur und Kleider)", _on_look_pressed))
-	box.add_child(_make_button("Grafik-Einstellungen", _on_graphics_pressed))
-	box.add_child(_make_button("Ton-Einstellungen", _on_sound_pressed))
-	box.add_child(_make_button("Beenden", get_tree().quit))
 
-	_status_label = Label.new()
-	_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(_status_label)
+func _build_settings_page(page: VBoxContainer) -> void:
+	page.add_child(_make_button("Grafik", _on_graphics_pressed))
+	page.add_child(_make_button("Ton", _on_sound_pressed))
+	page.add_child(_make_button("Zurück", show_page.bind(PAGE_START)))
+
+
+# Ausgeschaltet gilt wieder der übliche Port.
+func _on_port_toggled(is_on: bool) -> void:
+	_port_spin.visible = is_on
+	if not is_on:
+		_port_spin.value = Network.config.default_port
 
 
 func _make_hint(text: String) -> Label:
@@ -168,6 +230,7 @@ func _make_button(text: String, action: Callable) -> Button:
 
 func _show_status(text: String, is_error: bool) -> void:
 	_status_label.text = text
+	_status_label.visible = not text.is_empty()
 	if is_error:
 		_status_label.add_theme_color_override("font_color", ERROR_COLOR)
 	else:
@@ -243,4 +306,4 @@ func _add_window(panel: MenuPanel) -> void:
 
 
 func _enter_game() -> void:
-	get_tree().change_scene_to_file(MAIN_SCENE)
+	LoadingScreen.enter_world(get_tree())

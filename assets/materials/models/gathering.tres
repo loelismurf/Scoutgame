@@ -3,8 +3,11 @@
 [ext_resource type="Shader" path="res://assets/materials/foliage.gdshader" id="1_shader"]
 [ext_resource type="Texture2D" path="res://assets/textures/models/gathering_atlas.png" id="2_texture"]
 
+[ext_resource type="Texture2D" path="res://assets/textures/models/micro_detail.png" id="tex_detail"]
+
 [resource]
 resource_name = "gathering"
 shader = ExtResource("1_shader")
 shader_parameter/albedo_texture = ExtResource("2_texture")
 shader_parameter/wind_strength = 0.12
+shader_parameter/detail_texture = ExtResource("tex_detail")

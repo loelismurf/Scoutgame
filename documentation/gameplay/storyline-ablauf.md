@@ -27,7 +27,7 @@ Entdeckungsorte in der Welt ([Endlose Geschichte](endlose-geschichte.md), E-039)
 
 **Geprüft wurde:**
 
-- Alle 31 Hauptaufgaben sind sauber verkettet (`required_quests` zeigt immer auf die vorige Aufgabe,
+- Alle 32 Hauptaufgaben sind sauber verkettet (`required_quests` zeigt immer auf die vorige Aufgabe,
   alle mit `auto_start`), die sieben Kapitel-Dateien listen sie vollständig.
 - Jeder Ort, jede Figur, jeder Gegenstand und jede Baute, die eine Aufgabe braucht, existiert in der Welt
   bzw. in `data/` (Vreni, Eule, Imhof, Gisler, Rüegg, Bauer Zbinden; Estrichkiste, Heimtür, Leiter, Feuerschale,
@@ -56,7 +56,7 @@ Entdeckungsorte in der Welt ([Endlose Geschichte](endlose-geschichte.md), E-039)
 
 ```
 Kapitel 1 «Das Lagerbuch»
-  1.1 Ankunft in Lindwil ─► 1.2 Die Eule ─► 1.3 Ein verwildertes Heim ─► 1.4 Die Taufe ─► 1.5 Feuer im Kamin
+  1.1 Ankunft in Lindwil ─► 1.1b Der Weg zum Falkennest ─► 1.2 Die Eule ─► 1.3 Ein verwildertes Heim ─► 1.4 Die Taufe ─► 1.5 Feuer im Kamin
                                                                             │
 Kapitel 2 «Ein Dach über dem Kopf»                                          ▼
   2.1 Das Dach flicken ─► 2.2 Das Dorf hilft mit ─► 2.3 Eine Feuerstelle fürs Heim
@@ -87,6 +87,8 @@ Orte: **Lindwil** = Dorf im Süden, **Pfadiheim / Falkennest** = am Waldrand nö
 
 #### 1.1 Ankunft in Lindwil (`main_1_1`)
 
+Man startet am Bahnhof mit Blick aufs Dorf, nach einer kurzen Einleitung ([Einstieg](einstieg.md)).
+
 | # | Was tun | Wo |
 |---|---|---|
 | 1 | Ins Dorf Lindwil gehen | Dorfplatz Lindwil |
@@ -96,12 +98,23 @@ Orte: **Lindwil** = Dorf im Süden, **Pfadiheim / Falkennest** = am Waldrand nö
 
 Belohnung: 60 XP, Orientierung, 10 Batzen. Abzeichen «Ankunft» (erste erledigte Aufgabe).
 
+#### 1.1b Der Weg zum Falkennest (`main_1_weg`)
+
+| # | Was tun | Wo |
+|---|---|---|
+| 1 | Karte (M) öffnen und das Wegkreuz anklicken: wo sich D4, E4, D5 und E5 berühren. Daneben geklickt: «Such weiter im Norden» | Karte |
+| 2 | Auf der Strasse nach Norden zum Wegkreuz gehen | Wegkreuz |
+| 3 | Dem Wegweiser zum Falkenhügel folgen (Markierung erst nach 60 s) | Aussichtspunkt Falkenhügel |
+
+Belohnung: 60 XP, Orientierung. Alte Spielstände, die schon bei der Eule sind, überspringen diese Aufgabe.
+
 #### 1.2 Die Eule (`main_1_2`)
 
 | # | Was tun | Wo |
 |---|---|---|
 | 1 | Das Lagerbuch der Eule bringen | Eule, beim Pfadiheim |
-| 2 | Die klemmende Tür des Heims aufdrücken → man betritt die **Story-Instanz** (eigene Kopie des verwilderten Heims) | Heimtür |
+| 2 | An der Werkbank einen **Hebel** herstellen (2 Holz), das erste eigene Werkzeug | Werkbank beim Heim |
+| 3 | Die klemmende Tür des Heims aufhebeln (ohne Hebel im Rucksack klemmt sie) → man betritt die **Story-Instanz** (eigene Kopie des verwilderten Heims) | Heimtür |
 
 Belohnung: 60 XP, Team.
 
@@ -130,7 +143,7 @@ Ab hier ist die Nebenaufgabe **Knotenkunde** (Eule) freigeschaltet.
 | # | Was tun | Wo |
 |---|---|---|
 | 1 | 4 Holz schlagen | Bäume und Totholz rund ums Heim |
-| 2 | Das Feuer in der Feuerschale anzünden | Feuerschale vor dem Heim |
+| 2 | **Feuer-Minispiel:** Platz räumen, Steine, Wasser, Zunder, Ästchen, Holz, anzünden, Glut anblasen ([Minispiele](minispiele.md)) | Feuerschale vor dem Heim |
 | 3 | Sich zur Eule ans Feuer setzen (mit ihr sprechen) | Eule |
 
 Belohnung: 80 XP, Überleben, 15 Batzen.
@@ -483,10 +496,10 @@ Nichts davon blockiert das Durchspielen. Es sind Unterschiede zum Konzept
 |---|---|---|---|---|
 | 1 | Kapitel 4–7 | 7 Kapitel | ✅ erledigt | Länge und Schwierigkeit im Spieltest messen. |
 | 2 | Wohnort der Eule | Altersheim in Lindwil | sitzt beim Pfadiheim | Konzept anpassen oder bewusst so lassen (einfacher zu spielen). |
-| 3 | Kapitel 1 hat 6 Aufgaben | eigene Aufgabe «Der Weg zum Falkennest» (Karte lesen, Landmarke, Aussichtspunkt, Schnellreise) | fehlt; Karte lesen kommt erst in Kapitel 3, Aussichtspunkt ist Nebenaufgabe | Entweder Konzept nachführen oder Aufgabe ergänzen. |
-| 4 | Klemmende Tür | Hebel aus einem Ast herstellen (erstes Werkzeug) | Tür einfach aufdrücken | Das erste selbst hergestellte Werkzeug fehlt im Ablauf von Kapitel 1. |
-| 5 | Feuer anzünden | Minispiel (Steine legen, Wasser bereitstellen) | einfache Interaktion | Feuer-Sicherheit ist nur im Auftragstext erwähnt. |
-| 6 | Abzeichen pro Kapitel | Abzeichen «Das Lagerbuch» nach Kapitel 1 | nur «Kapitel 3» vorhanden | Abzeichen `kapitel_1` (`stat = story_chapter`, Schwelle 1) in `data/badges/` ergänzen. |
+| 3 | Kapitel 1 hat 6 Aufgaben | eigene Aufgabe «Der Weg zum Falkennest» | ✅ erledigt (E-077); nur die Schnellreise fehlt | Schnellreise als eigenes System. |
+| 4 | Klemmende Tür | Hebel aus einem Ast herstellen | ✅ erledigt (E-077) | – |
+| 5 | Feuer anzünden | Minispiel (Steine legen, Wasser bereitstellen) | ✅ erledigt (E-077) | – |
+| 6 | Abzeichen pro Kapitel | Abzeichen «Das Lagerbuch» nach Kapitel 1 | ✅ erledigt, alle sieben Kapitel haben eines (`data/badges/kapitel_*.tres`) | – |
 | 7 | Erste eigene Baute | Sitzbank als erste Aufgabe von Kapitel 2 | Sitzbank ist Nebenaufgabe, erste Baute ist die Feuerstelle (2.3) | Passt so; Konzept-Zeitplan nachführen. |
 | 8 | Kompass-Rätsel | Richtung mit dem Kompass finden | ✅ erledigt (Block «Welt füllen»): keine Zielmarkierung bei Wegzeichen 2 und 3, Peilungsmarke auf dem Kompass, Markierung erst nach 180 s als Hilfe | – |
 | 9 | Story-Instanz mit Freunden | Freunde ins verwilderte Heim einladen | jede Person hat ihre eigene Instanz | Im Code als «später» vermerkt (`story_instances.gd`). |

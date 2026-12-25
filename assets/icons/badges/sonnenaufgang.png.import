@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c8iyglituujvn"
-path="res://.godot/imported/sonnenaufgang.png-b73bf7ec3ffc166f3f75f7a71decc25c.ctex"
+path.bptc="res://.godot/imported/sonnenaufgang.png-b73bf7ec3ffc166f3f75f7a71decc25c.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/badges/sonnenaufgang.png"
-dest_files=["res://.godot/imported/sonnenaufgang.png-b73bf7ec3ffc166f3f75f7a71decc25c.ctex"]
+dest_files=["res://.godot/imported/sonnenaufgang.png-b73bf7ec3ffc166f3f75f7a71decc25c.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0

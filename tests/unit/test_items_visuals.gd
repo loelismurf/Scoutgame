@@ -9,7 +9,7 @@ func test_every_item_has_an_icon_and_a_model() -> void:
 		assert_not_null(item.icon, item.id + " hat ein Icon")
 		assert_not_null(item.model, item.id + " hat ein Modell")
 		if item.icon != null:
-			assert_eq(item.icon.get_size(), Vector2(256, 256), item.id + ": Grösse des Icons")
+			assert_eq(item.icon.get_size(), Vector2(512, 512), item.id + ": Grösse des Icons")
 
 
 func test_item_models_have_no_collision() -> void:

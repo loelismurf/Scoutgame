@@ -8,7 +8,7 @@ class_name Minimap
 extends Control
 
 const CONFIG: MinimapConfig = preload("res://data/map/minimap.tres")
-const TARGET_ICON: Texture2D = preload("res://assets/icons/map/ziel.png")
+const TARGET_ICON: Texture2D = preload("res://assets/icons/map/ziel.svg")
 const FRAME_COLOR: Color = Color(0.93, 0.88, 0.76)
 const FRAME_EDGE: Color = Color(0.3, 0.2, 0.12)
 const INK: Color = Color(0.15, 0.12, 0.1)

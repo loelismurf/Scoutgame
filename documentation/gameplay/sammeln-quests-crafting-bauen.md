@@ -114,6 +114,7 @@ Alle Dateien sind Godot-Ressourcen (`.tres`) und lassen sich im Inspektor bearbe
 | Bringen | `deliver_objective.gd` | man mit den Gegenständen mit der Figur spricht (sie werden abgegeben) |
 | Sprechen | `talk_objective.gd` | man mit der Figur spricht |
 | Ort erreichen | `go_to_objective.gd` | man einen `QuestLocation`-Bereich betritt |
+| Karte lesen | `map_objective.gd` | man die gesuchte Stelle auf der Karte anklickt ([Minispiele](minispiele.md)) |
 | Benutzen | `interact_objective.gd` | man ein Objekt mit passender `interaction_id` benutzt (optional mit `required_tool` im Rucksack) |
 | Herstellen | `craft_objective.gd` | man genug davon an der Werkbank hergestellt hat |
 | Bauen | `build_objective.gd` | man das Gebäude gebaut hat |

@@ -164,6 +164,14 @@ func is_loaded_at(position: Vector3) -> bool:
 	return _zones.has(world_data.zone_of(position))
 
 
+## Anteil der Zonen bis «distance» Meter um die Spieler, die schon stehen (0–1).
+func loaded_share(distance: float) -> float:
+	var wanted: Array[Vector2i] = _zones_near(_focus_positions(), minf(distance, load_distance), 0)
+	if not _started or wanted.is_empty():
+		return 0.0
+	return float(wanted.filter(func(zone: Vector2i) -> bool: return _zones.has(zone)).size()) / wanted.size()
+
+
 func loaded_zones() -> Array[Vector2i]:
 	return _zones.keys()
 

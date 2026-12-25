@@ -84,7 +84,44 @@ func test_2_chapter_1_arrival() -> void:
 	Server.player_notified.disconnect(collect)
 	await _talk("Vreni")
 	assert_true(_quests().is_completed("main_1_1"))
-	assert_true(_quests().is_active("main_1_2"), "die nächste Hauptaufgabe beginnt von selbst")
+	assert_true(_quests().is_active("main_1_weg"), "die nächste Hauptaufgabe beginnt von selbst")
+
+
+func test_2b_the_way_with_the_old_map() -> void:
+	var notices: Array[String] = []
+	var collect := func(_id: int, text: String) -> void: notices.append(text)
+	Server.player_notified.connect(collect)
+	var panel: MapPanel = _main.get_node("HUD/Root/Menus/MapPanel")
+	panel.click(Vector2(0, 100))
+	assert_eq(_quests().get_step("main_1_weg"), 0, "Lindwil ist nicht das Wegkreuz")
+	assert_has(notices, "Noch nicht ganz: Such weiter im Norden.")
+	panel.click(Vector2(-150, 10))
+	assert_has(notices, "Noch nicht ganz: Such weiter im Osten.")
+	Server.player_notified.disconnect(collect)
+	var goal := GameData.get_quest("main_1_weg").objectives[0] as MapObjective
+	var field: Vector2 = (goal.map_position - GameData.map.area_min) / GameData.map.grid_spacing
+	assert_almost_eq(field.x, 4.0, 0.1, "zwischen den Spalten D und E")
+	assert_almost_eq(field.y, 4.0, 0.1, "zwischen den Zeilen 4 und 5")
+	(_main.get_node("HUD") as Hud).open_panel(panel)
+	await wait_until(panel.is_ready, 30.0)
+	await wait_process_frames(4)
+	assert_lte(panel.size.y, panel.get_viewport_rect().size.y, "die Karte passt ohne Rollen ins Fenster")
+	var picture: TextureRect = panel._texture_rect
+	assert_almost_eq(picture.size.x, panel._map_size, 1.0)
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = MapImage.to_map(GameData.map, Vector3(12, 0, -8)) * picture.size
+	picture.gui_input.emit(press)
+	(_main.get_node("HUD") as Hud).close_panel()
+	assert_eq(_quests().get_step("main_1_weg"), 1, "Wegkreuz gefunden")
+	assert_eq(panel.quest_targets().size(), 1, "und auf der Karte markiert")
+	assert_false(Server.request_mark_map(PLAYER_ID, Vector2(0, 2)).ok, "jetzt sucht keine Aufgabe mehr")
+	await _reach("WegkreuzLocation")
+	assert_eq(_quests().get_step("main_1_weg"), 2)
+	await _reach("LookoutLocation")
+	assert_true(_quests().is_completed("main_1_weg"))
+	assert_true(_quests().is_active("main_1_2"), "jetzt zur Eule")
 
 
 func test_3_story_instance() -> void:
@@ -93,7 +130,16 @@ func test_3_story_instance() -> void:
 	var door := _node("HeimTuer") as InstanceDoor
 	var outside: Vector3 = door.global_position
 	await _go_to(door)
-	assert_true(Server.request_use_door(PLAYER_ID, door).ok, "Tür aufgedrückt")
+	assert_false(Server.request_use_door(PLAYER_ID, door).ok, "ohne Hebel klemmt die Tür")
+	_state().inventory.add("holz", 2)
+	await _go_to(_node("Werkbank"))
+	assert_true(Server.request_craft(PLAYER_ID, "hebel_ast").ok, "das erste eigene Werkzeug")
+	assert_eq(_quests().get_step("main_1_2"), 2)
+	var markers: QuestMarkers = _main.get_node("QuestMarkers")
+	assert_eq(markers.find_targets(_quests().get_current_objective("main_1_2")), [door] as Array[Node3D], "die Tür ist markiert")
+	await _go_to(door)
+	assert_true(Server.request_use_door(PLAYER_ID, door).ok, "Tür aufgehebelt")
+	assert_eq(_state().inventory.count("hebel_ast"), 1, "den Hebel behält man")
 	await wait_physics_frames(4)
 	assert_true(StoryInstances.is_instance_position(_player.global_position), "Spieler ist in der Instanz")
 	assert_true(_quests().is_active("main_1_3"), "drinnen geht es weiter")
@@ -143,11 +189,44 @@ func test_5_chapter_1_completes() -> void:
 			Server.request_gather(PLAYER_ID, point)
 		GameData.rules.hit_interval_seconds = hit_interval
 	assert_eq(_quests().get_step("main_1_5"), 1, "genug Holz geholt")
-	assert_true((await _use(_node("Feuerschale"))).ok)
+	var fire := _node("Feuerschale") as Campfire
+	await _go_to(fire)
+	assert_true(fire.is_needed())
+	assert_false(Server.request_light_fire(PLAYER_ID, fire, PackedInt32Array([4])).ok, "ohne Vorbereitung brennt nichts")
+	(fire.get_node("Interactable") as Interactable).interact(_player)
+	var panel: FirePanel = _main.get_node("HUD/Root/Menus/FirePanel")
+	assert_true(panel.visible, "das Feuer-Minispiel öffnet sich")
+	assert_eq(_quests().get_step("main_1_5"), 1, "benutzen allein genügt nicht")
+	var ids: Array = GameData.fire_game.steps.map(func(step: FireStep) -> String: return step.id)
+	assert_false(panel.choose(ids.find("anzuenden")), "nicht vor der Vorbereitung anzünden")
+	assert_false(panel.choose(ids.find("nasse_aeste")), "nasse Äste rauchen nur")
+	for id: String in ["laub", "steine", "zunder", "aestchen", "dickes_holz"]:
+		assert_true(panel.choose(ids.find(id)), id)
+	assert_false(panel.choose(ids.find("anzuenden")), "zuerst Wasser bereitstellen")
+	assert_true(panel.choose(ids.find("wasser")))
+	assert_true(panel.choose(ids.find("anzuenden")))
+	for i: int in 600:
+		panel.tend(0.05, panel.get_embers().glow < 0.6)
+	assert_true(fire.is_lit, "die Feuerschale brennt")
+	assert_eq(_quests().get_step("main_1_5"), 2)
+	(_main.get_node("HUD") as Hud).close_panel()
 	await _talk("Eule")
 	assert_true(_quests().is_completed("main_1_5"))
 	assert_eq(_state().progression.get_stat("story_chapter"), 1, "Kapitel 1 abgeschlossen")
+	assert_true(_state().progression.has_badge("kapitel_1"), "Abzeichen «Das Lagerbuch»")
 	assert_true(_quests().is_active("main_2_1"), "Kapitel 2 beginnt")
+
+
+func test_5b_old_saves_skip_the_new_quest() -> void:
+	var before: Dictionary = _quests().to_dict()
+	_quests().load_from_dict({"active": {"main_1_2": {"step": 1, "progress": 0}}, "completed": ["main_1_1"]})
+	Server.start_story(PLAYER_ID)
+	assert_false(_quests().is_active("main_1_weg"), "wer schon bei der Eule ist, muss nicht zurück")
+	_quests().load_from_dict({"completed": ["main_1_1"]})
+	Server.start_story(PLAYER_ID)
+	assert_true(_quests().is_active("main_1_weg"))
+	assert_false(_quests().is_active("main_1_2"))
+	_quests().load_from_dict(before)
 
 
 func test_6_later_chapters_chain() -> void:

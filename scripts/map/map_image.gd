@@ -80,6 +80,11 @@ static func to_map(map: MapData, position: Vector3) -> Vector2:
 		(position.z - map.area_min.y) / (map.area_max.y - map.area_min.y))
 
 
+## Punkt auf der Karte (0–1) → Weltposition (x = Osten, y = Süden).
+static func from_map(map: MapData, point: Vector2) -> Vector2:
+	return map.area_min + point * (map.area_max - map.area_min)
+
+
 ## Kompassrichtung in Grad (0 = Norden = −z, 90 = Osten = +x) von «from» nach «to».
 static func bearing(from: Vector3, to: Vector3) -> float:
 	return fposmod(rad_to_deg(atan2(to.x - from.x, -(to.z - from.z))), 360.0)

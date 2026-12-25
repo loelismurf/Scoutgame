@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://druy5fruex676"
-path="res://.godot/imported/fliegenpilz.png-0984663833c404fbd80de430fde40cbc.ctex"
+path.bptc="res://.godot/imported/fliegenpilz.png-0984663833c404fbd80de430fde40cbc.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/badges/fliegenpilz.png"
-dest_files=["res://.godot/imported/fliegenpilz.png-0984663833c404fbd80de430fde40cbc.ctex"]
+dest_files=["res://.godot/imported/fliegenpilz.png-0984663833c404fbd80de430fde40cbc.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0

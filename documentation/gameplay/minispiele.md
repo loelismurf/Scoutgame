@@ -1,4 +1,4 @@
-# Minispiele: Knoten, Karte, Kompass, Angeln, Bogen und Musik
+# Minispiele: Knoten, Feuer, Karte, Kompass, Angeln, Bogen und Musik
 
 Stand: 2026-12-25. Konzept: `documentation/konzept/05-quest-system.md` (Lernmissionen) und
 `03-spielsysteme.md` (Minispiele).
@@ -31,6 +31,20 @@ Woche, wie bei Jobs) und meldet das Quest-Ereignis `minigame_done` mit `knot:<id
 `"knot:*"` (irgendeiner), `amount` = wie oft. Beispiel: Nebenaufgabe «Knotenkunde» der Eule
 (`data/quests/side/side_knotenkunde.tres`, nach der Taufe).
 
+## 1b. Feuer machen (Feuerschale)
+
+In Kapitel 1 («Feuer im Kamin») öffnet die Feuerschale das Fenster `FirePanel`:
+
+1. **Vorbereiten:** Handgriffe anklicken. Die Reihenfolge ist nur so weit fest wie nötig: Wasser darf früh oder spät kommen,
+   aber vor dem Anzünden. Passt ein Handgriff nicht, erklärt das Spiel, warum. Nasse Äste taugen nie.
+2. **Glut anblasen:** «Pusten» gedrückt halten und die Glut im grünen Bereich halten. Verlieren kann man nicht, es dauert nur länger.
+
+Danach prüft der Server Abstand und Reihenfolge (`Client.light_fire` → `Server.request_light_fire`) und meldet `minigame_done` mit
+`fire:<quest_interaction_id>`. Das Anblasen läuft nur am eigenen Bildschirm. Ohne passende Aufgabe zündet man ein Feuer wie bisher einfach an.
+
+**Veränderbar** in `data/minigames/feuer.tres`: Handgriffe und Texte (`steps`, `needs` = was vorher erledigt sein muss), `glow_rise`,
+`glow_fall`, `good_glow` (grüner Bereich) und `hold_seconds`. Ein neuer Handgriff braucht für sein Bild eine Zeile in `FireBoard`.
+
 ## 2. Karte (Taste M)
 
 `MapPanel` hat zwei Ansichten: «Tannental» und «Ganzes Land» (`data/map/world_map.tres`, mit allen Dörfern, E-057). Es zeigt eine Wanderkarte des Tals: Farben wie auf einer Landeskarte (Wiese, Wald, Fels, Schnee,
@@ -43,6 +57,12 @@ mit Namen ([Endlose Geschichte](endlose-geschichte.md)). Blaue Punkte mit Namen 
 
 Das Bild wird **aus dem Gelände gezeichnet** (`MapImage.build`, gleiche Daten wie die 3D-Welt), beim
 ersten Öffnen im Hintergrund. Ändert sich das Gelände in `data/world/`, stimmt die Karte automatisch.
+
+Die Karte passt sich der Fensterhöhe an (`MapPanel._fit_map`, 300 bis 600 Punkte), damit man nie scrollen muss.
+
+**Karte lesen (Zieltyp `map`, `MapObjective`):** Eine Aufgabe kann verlangen, eine Stelle auf der Karte anzuklicken. In der Quest-Datei
+stehen `map_position` (x = Osten, y = Süden) und `tolerance` (so viele Meter daneben zählt noch). Der Server prüft den Klick
+(`Server.request_mark_map`) und nennt bei einem Fehlgriff die Himmelsrichtung. Beispiel: `data/quests/main/main_1_weg.tres`.
 
 ## 3. Kompass
 

@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bha4ke8ooqqxk"
-path="res://.godot/imported/wanderhose_kurz.png-db496f8afba4d61b5dae3ec09a531c00.ctex"
+path.bptc="res://.godot/imported/wanderhose_kurz.png-db496f8afba4d61b5dae3ec09a531c00.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/looks/wanderhose_kurz.png"
-dest_files=["res://.godot/imported/wanderhose_kurz.png-db496f8afba4d61b5dae3ec09a531c00.ctex"]
+dest_files=["res://.godot/imported/wanderhose_kurz.png-db496f8afba4d61b5dae3ec09a531c00.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0

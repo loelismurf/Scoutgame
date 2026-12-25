@@ -1,0 +1,86 @@
+[gd_resource type="Resource" script_class="KeyHintConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/key_hint_config.gd" id="1_config"]
+[ext_resource type="Script" path="res://scripts/data_types/key_hint_data.gd" id="2_hint"]
+
+[sub_resource type="Resource" id="Hint_walk"]
+script = ExtResource("2_hint")
+id = "walk"
+text = "%s: gehen  ·  Maus: umschauen"
+actions = Array[StringName]([&"move_forward", &"move_left", &"move_back", &"move_right"])
+practice_seconds = 1.5
+max_seconds = 0.0
+
+[sub_resource type="Resource" id="Hint_sprint"]
+script = ExtResource("2_hint")
+id = "sprint"
+text = "%s gedrückt halten: rennen"
+actions = Array[StringName]([&"sprint"])
+practice_seconds = 1.0
+max_seconds = 20.0
+
+[sub_resource type="Resource" id="Hint_jump"]
+script = ExtResource("2_hint")
+id = "jump"
+text = "%s: springen"
+actions = Array[StringName]([&"jump"])
+practice_seconds = 0.0
+max_seconds = 15.0
+
+[sub_resource type="Resource" id="Hint_help"]
+script = ExtResource("2_hint")
+id = "help"
+text = "%s: alle Tasten anzeigen"
+actions = Array[StringName]([&"toggle_key_help"])
+practice_seconds = 0.0
+max_seconds = 10.0
+
+[sub_resource type="Resource" id="Hint_water"]
+script = ExtResource("2_hint")
+id = "water"
+text = "%s: auftauchen und abtauchen"
+actions = Array[StringName]([&"jump", &"dive"])
+practice_seconds = 0.5
+max_seconds = 20.0
+needs_water = true
+
+[sub_resource type="Resource" id="Hint_inventory"]
+script = ExtResource("2_hint")
+id = "inventory"
+text = "%s: Rucksack öffnen"
+actions = Array[StringName]([&"toggle_inventory"])
+practice_seconds = 0.0
+max_seconds = 20.0
+needs_items = true
+
+[sub_resource type="Resource" id="Hint_journal"]
+script = ExtResource("2_hint")
+id = "journal"
+text = "%s: Tagebuch mit deinen Aufgaben"
+actions = Array[StringName]([&"toggle_journal"])
+practice_seconds = 0.0
+max_seconds = 20.0
+needs_items = true
+
+[sub_resource type="Resource" id="Hint_map"]
+script = ExtResource("2_hint")
+id = "map"
+text = "%s: Karte öffnen"
+actions = Array[StringName]([&"toggle_map"])
+practice_seconds = 0.0
+max_seconds = 40.0
+needs_quest = "main_1_weg"
+
+[sub_resource type="Resource" id="Hint_build"]
+script = ExtResource("2_hint")
+id = "build"
+text = "%s: Baumenü öffnen"
+actions = Array[StringName]([&"toggle_build_menu"])
+practice_seconds = 0.0
+max_seconds = 40.0
+needs_quest = "main_2_3"
+
+[resource]
+script = ExtResource("1_config")
+hints = Array[ExtResource("2_hint")]([SubResource("Hint_walk"), SubResource("Hint_sprint"), SubResource("Hint_jump"), SubResource("Hint_help"), SubResource("Hint_water"), SubResource("Hint_inventory"), SubResource("Hint_journal"), SubResource("Hint_map"), SubResource("Hint_build")])
+pause_seconds = 3.0

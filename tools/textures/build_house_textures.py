@@ -19,7 +19,8 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_model_textures as mt  # noqa: E402
 
-SIZE: int = 1024
+SIZE: int = 2048
+DETAIL: float = SIZE / 1024            # Halmlängen und Stärke der Normalen gelten für 1024 Pixel
 ROOF_ROWS: int = 8
 TILE_COLUMNS: int = 8
 SLATE_COLUMNS: int = 6
@@ -78,9 +79,10 @@ def plaster() -> Surface:
     strokes = 0.5 * noise(14, 26, 1) + 0.35 * noise(40, 64, 2) + 0.25 * noise(150, 150, 3)
     patches = smooth(0.35, 0.8, noise(5, 5, 4) + 0.4 * noise(23, 23, 5))
     cracks = np.exp(-(np.abs(noise(7, 6, 6) + 0.25 * noise(40, 40, 7)) / 0.012) ** 2) * smooth(0.25, 0.7, noise(4, 4, 8))
-    value = 1.0 + 0.045 * strokes - 0.045 * patches - 0.16 * cracks
+    sand = 0.6 * noise(420, 420, 31) + 0.4 * noise(900, 900, 32)      # Sandkörner im Kalk
+    value = 1.0 + 0.045 * strokes - 0.045 * patches - 0.16 * cracks + 0.035 * sand
     warm = 1.0 - patches[..., None] * np.array([0.0, 0.01, 0.03])
-    height = 0.5 + 0.12 * strokes - 0.10 * patches - 0.5 * cracks
+    height = 0.5 + 0.12 * strokes - 0.10 * patches - 0.5 * cracks + 0.035 * sand
     return base * value[..., None] * warm, height, (1.0, 0.9)
 
 
@@ -100,7 +102,7 @@ def roof_tiles() -> Surface:
     dome = np.sqrt(np.clip(1.0 - (across * 2) ** 2, 0.0, 1.0))
     shadow = np.where(below, 0.52, 1.0) * (1.0 - 0.45 * smooth(0.40, 0.5, np.abs(across)))
     edge = np.exp(-((up - lip - 0.045) / 0.035) ** 2) * ~below
-    worn = 0.5 * noise(60, 24, 9) + 0.5 * noise(170, 90, 10)
+    worn = 0.45 * noise(60, 24, 9) + 0.4 * noise(170, 90, 10) + 0.35 * noise(620, 520, 33)      # zuletzt: poröser Ton
     dirt = smooth(0.25, 0.85, noise(6, 6, 11) + 0.4 * noise(40, 40, 12))
     value = shadow * (0.80 + 0.26 * dome) * (1.0 + 0.09 * worn + 0.16 * edge - 0.18 * dirt)
     height = 0.75 * dome + 0.18 * (1.0 - up) + 0.04 * worn - 0.45 * below
@@ -130,7 +132,7 @@ def slate() -> Surface:
     ragged = 0.03 * noise(48, 8, 13)
     gap = 1.0 - smooth(0.012, 0.05, seam)
     low = 1.0 - smooth(0.02, 0.07, up + ragged)
-    rough = 0.5 * noise(90, 40, 14) + 0.5 * noise(220, 160, 15)
+    rough = 0.45 * noise(90, 40, 14) + 0.4 * noise(220, 160, 15) + 0.35 * noise(260, 900, 34)    # zuletzt: Spaltflächen
     lichen = smooth(0.42, 0.62, noise(18, 18, 16) + 0.55 * noise(70, 70, 17)) * smooth(-0.1, 0.5, noise(4, 4, 18))
     value = (1.0 + 0.10 * rough) * (1.0 - 0.55 * np.maximum(gap, low)) * (1.0 + 0.10 * np.exp(-((up - 0.10) / 0.04) ** 2))
     rgb = rgb * value[..., None]
@@ -163,7 +165,7 @@ def cobble() -> Surface:
     stone = smooth(0.05, 0.20, border)
     dome = smooth(0.05, 0.55, border)
     tones = colors[rng.integers(3, len(colors), COBBLES * COBBLES)] * rng.uniform(0.88, 1.08, (COBBLES * COBBLES, 1))
-    grain = 0.5 * noise(120, 120, 20) + 0.5 * noise(300, 300, 21)
+    grain = 0.45 * noise(120, 120, 20) + 0.4 * noise(300, 300, 21) + 0.4 * noise(850, 850, 35)   # zuletzt: Körner im Stein
     moss = smooth(0.0, 0.7, noise(6, 6, 22))[..., None]
     joint = np.array([0.36, 0.31, 0.22]) * (1 - moss) + np.array([0.33, 0.38, 0.16]) * moss
     rgb = tones[owner] * (0.82 + 0.22 * dome + 0.08 * grain)[..., None]
@@ -179,20 +181,21 @@ def straw() -> Surface:
     height = np.zeros((SIZE, SIZE))
     count = 4200
     for i in range(count):
-        length, width = int(rng.uniform(90, 230)), rng.uniform(4.0, 7.5)
-        lean, bend = rng.normal(0, 0.20), rng.normal(0, 0.0006)
+        length, width = int(rng.uniform(90, 230) * DETAIL), rng.uniform(4.0, 7.5) * DETAIL
+        lean, bend = rng.normal(0, 0.20), rng.normal(0, 0.0006) / DETAIL
         x, y = rng.uniform(0, SIZE), rng.integers(0, SIZE)
         t = np.arange(length)
         center = x + t * lean + bend * (t - length / 2) ** 2
-        taper = np.clip(np.minimum(t + 4, (length - t)) / 26.0, 0.15, 1.0)
-        reach = np.arange(-5, 6)
+        taper = np.clip(np.minimum(t + 4, (length - t)) / (26.0 * DETAIL), 0.15, 1.0)
+        reach = np.arange(-int(5 * DETAIL), int(5 * DETAIL) + 1)
         px = np.round(center[:, None] + reach[None, :]).astype(int)
         side = (px - center[:, None]) / (width * taper[:, None] / 2)
         hit = np.abs(side) < 1.0
         py = np.repeat(((y + t) % SIZE)[:, None], len(reach), 1)[hit]
         level = i / count
         tone = colors[int(np.clip(rng.normal(0.35 + 0.35 * level, 0.22), 0, 1) * (len(colors) - 1))]
-        light = (0.62 + 0.42 * level) * (1.0 - 0.38 * np.abs(side[hit]) ** 2 - 0.10 * side[hit])
+        fibre = 1.0 + 0.10 * np.sin(side[hit] * 7.0 + i)        # Längsrillen im Halm
+        light = fibre * (0.62 + 0.42 * level) * (1.0 - 0.38 * np.abs(side[hit]) ** 2 - 0.10 * side[hit])
         rgb[py, px[hit] % SIZE] = tone * light[:, None]
         height[py, px[hit] % SIZE] = 0.7 * level + 0.3 * (1 - side[hit] ** 2)
     return rgb, height, (1.0, 0.85)
@@ -214,7 +217,7 @@ def main() -> None:
         make, saturation, tint, contrast, strength = SURFACES[name]
         rgb, height, roughness = make()
         rgb = mt.grade(np.clip(rgb, 0.0, 1.0).astype(np.float32), saturation, tint, contrast)
-        mt.save_surface(name, rgb, mt.blur(height.astype(np.float32), 1), strength, roughness)
+        mt.save_surface(name, rgb, mt.blur(height.astype(np.float32), 1), strength * DETAIL, roughness)
 
 
 if __name__ == "__main__":

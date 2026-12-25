@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cralw7uq4abbx"
-path="res://.godot/imported/fish_whitefish.png-f502c45494a5b784f99f6ce4d5f9d3d5.ctex"
+path.bptc="res://.godot/imported/fish_whitefish.png-f502c45494a5b784f99f6ce4d5f9d3d5.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/fish_whitefish.png"
-dest_files=["res://.godot/imported/fish_whitefish.png-f502c45494a5b784f99f6ce4d5f9d3d5.ctex"]
+dest_files=["res://.godot/imported/fish_whitefish.png-f502c45494a5b784f99f6ce4d5f9d3d5.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0

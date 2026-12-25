@@ -1,4 +1,4 @@
-# Macht aus den gemalten Bildern Icons mit durchsichtigem Hintergrund, 256 × 256 Pixel.
+# Macht aus den gemalten Bildern Icons mit durchsichtigem Hintergrund, 512 × 512 Pixel.
 # Läuft IN Blender (wegen numpy). Ohne Angabe werden alle gebaut, sonst nur die genannten:
 #
 #   & "D:\Programme\Blender\blender.exe" --background --factory-startup --python tools/textures/build_icons.py -- zopf holz
@@ -18,7 +18,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_model_textures as mt  # noqa: E402
 
-SIZE: int = 256
+SIZE: int = 512
 MARGIN: float = 0.05                    # freier Rand um das Motiv, Anteil der Icongrösse
 TARGET: Path = mt.REPO_ROOT / "assets" / "icons"
 SOURCES: dict[str, str] = {"gegenstaende": "items", "2d": "ui"}
@@ -173,9 +173,9 @@ def write_png(target: Path, pixels: np.ndarray) -> None:
     image.save()
     bpy.data.images.remove(image)
     settings = target.with_name(target.name + ".import")
-    if not settings.exists():               # verlustfrei, mit Mipmaps: Icons werden verschieden gross gezeigt
+    if not settings.exists():               # für die Grafikkarte komprimiert (BC7), mit Mipmaps: Icons werden verschieden gross gezeigt
         settings.write_text('[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[params]\n\n'
-                            "compress/mode=0\nmipmaps/generate=true\nprocess/fix_alpha_border=true\ndetect_3d/compress_to=0\n",
+                            "compress/mode=2\ncompress/high_quality=true\nmipmaps/generate=true\nprocess/fix_alpha_border=true\ndetect_3d/compress_to=0\n",
                             encoding="utf-8", newline="\n")
 
 

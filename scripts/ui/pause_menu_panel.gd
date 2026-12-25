@@ -34,6 +34,7 @@ const CONTROLS: Array[Array] = [
 	["Bauen abbrechen", [&"build_cancel"]],
 	["Eigenes Gebäude abbauen", [&"dismantle"]],
 	["Kamera zoomen", [&"camera_zoom_in", &"camera_zoom_out"]],
+	["Alle Tasten ein- und ausblenden", [&"toggle_key_help"]],
 	["Menü / Fenster schliessen", [&"release_mouse"]],
 ]
 

@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dj5yjld47q6j7"
-path="res://.godot/imported/wolf_spielen.png-207a4ee3aaaf5f36821646c20fa6941d.ctex"
+path.bptc="res://.godot/imported/wolf_spielen.png-207a4ee3aaaf5f36821646c20fa6941d.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/wolf_spielen.png"
-dest_files=["res://.godot/imported/wolf_spielen.png-207a4ee3aaaf5f36821646c20fa6941d.ctex"]
+dest_files=["res://.godot/imported/wolf_spielen.png-207a4ee3aaaf5f36821646c20fa6941d.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0

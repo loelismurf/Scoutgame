@@ -90,6 +90,7 @@ Nach Kapitel 6 wird er dünner (`thins_after_quest`, `thin_share`). Gelände: `t
 
 Zusätzlich zu den Pflanzen der Streu-Schichten liegt rund um die Kamera **Kleinkram**: Gras, Klee, Blümchen, Kiesel, Zweige
 und Laub ([E-059](entscheidungen.md)). Auf einer Wiese sind es rund 22 Stück pro Quadratmeter, vorher waren es 0,16.
+Seit E-079 kommen direkt vor der Kamera kurzes Gras, feine Steinchen, Nadeln und Waldkraut dazu: rund 60 Stück pro Quadratmeter.
 
 - Der Boden ist in Flecken von 16 × 16 m geteilt. Alle Flecken benutzen dieselbe Liste zufälliger Stellen.
 - `CoverMap` rechnet pro Zone zwei kleine Karten: die Höhe und was wo wächst (Wiese, Wald, Steine). Auf Wegen, Plätzen, im
@@ -99,7 +100,7 @@ und Laub ([E-059](entscheidungen.md)). Auf einer Wiese sind es rund 22 Stück pr
 | Was | Wo |
 |---|---|
 | Sorten (Menge, Grösse, Farbe, Standort) | `data/world/cover/*.tres` (`CoverLayer`) |
-| Sichtweite | `cover_distance` im Grafikprofil (22 m bis 110 m) |
+| Sichtweite und Dichte | `cover_distance` (22 m bis 110 m) und `cover_density` im Grafikprofil |
 | Code | `scripts/world/cover/`, `assets/materials/ground_cover.gdshader` |
 
 ## Aufbau

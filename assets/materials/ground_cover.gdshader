@@ -33,6 +33,12 @@ uniform vec4 walkers[4];
 uniform vec4 blockers[16];
 uniform int blocker_count = 0;
 
+// Feine Struktur auf Halmen, Kieseln und Laub direkt vor der Kamera (Reichweite aus dem Grafikprofil).
+uniform sampler2D detail_texture : hint_default_white, filter_linear_mipmap, repeat_enable;
+global uniform float near_detail_reach;
+
+varying float across;
+varying vec2 fine_uv;
 varying vec3 tint;
 varying vec3 soft_normal;
 
@@ -40,51 +46,68 @@ void vertex() {
 	vec3 spot = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 	vec2 cells = vec2(textureSize(height_map, 0));
 	vec2 uv = (spot.xz - zone_origin) / zone_size;
-	spot.y = textureLod(height_map, (uv * (cells - 1.0) + 0.5) / cells, 0.0).r;
-	vec4 cover = textureLod(cover_map, uv, 0.0);
-	float patches = textureLod(macro_noise, spot.xz / 23.0, 0.0).r;
-	float amount = dot(cover.rgb, likes);
-	amount *= mix(1.0, smoothstep(0.45, 0.62, patches), patchiness);
-	amount *= 1.0 - smoothstep(snow_height - 8.0, snow_height, spot.y);
-	for (int i = 0; i < blocker_count; i++) {
-		amount *= smoothstep(blockers[i].z - 0.3, blockers[i].z + 0.3, distance(spot.xz, blockers[i].xy));
-	}
-	// Weiter weg stehen weniger Stücke; die letzten schrumpfen weich weg.
-	float far = distance(spot, CAMERA_POSITION_WORLD) / reach;
+	// Weiter weg stehen weniger Stücke; die letzten schrumpfen weich weg. Was ganz fehlt, kostet hier nichts mehr.
+	float far = distance(spot.xz, CAMERA_POSITION_WORLD.xz) / reach;
 	float room = 1.0 - smoothstep(0.55, 1.0, far + (INSTANCE_CUSTOM.y - 0.5) * 0.35);
-	float grown = smoothstep(0.0, 0.18, amount - INSTANCE_CUSTOM.x * 0.95) * room;
-
-	mat3 turn = mat3(MODEL_MATRIX);
-	vec3 local = turn * VERTEX * grown;
-	float meadow = cover.a * smoothstep(0.3, 0.7, patches);
-	local.y *= 1.0 + grows_tall * meadow;
-	float tip = UV.x;
-	if (sway > 0.0) {
-		float wave = sin(TIME * 1.3 + spot.x * 0.35 + spot.z * 0.27) + 0.4 * sin(TIME * 3.7 + spot.x * 1.9 + spot.z * 1.3);
-		local.xz += vec2(1.0, 0.6) * wave * sway * 0.35 * tip * tip * grown;
-		for (int i = 0; i < 4; i++) {
-			vec2 away = spot.xz - walkers[i].xz;
-			float close = (1.0 - smoothstep(0.15, walkers[i].w, length(away))) * step(0.01, walkers[i].w);
-			close *= 1.0 - smoothstep(0.5, 1.2, abs(spot.y - walkers[i].y));
-			local.xz += normalize(away + 0.001) * close * 0.28 * tip;
-			local.y *= 1.0 - close * 0.65;
+	vec4 cover = textureLod(cover_map, uv, 0.0);
+	float amount = dot(cover.rgb, likes);
+	if (room <= 0.0 || amount <= INSTANCE_CUSTOM.x * 0.95) {
+		VERTEX = vec3(0.0);
+	} else {
+		spot.y = textureLod(height_map, (uv * (cells - 1.0) + 0.5) / cells, 0.0).r;
+		float patches = textureLod(macro_noise, spot.xz / 23.0, 0.0).r;
+		amount *= mix(1.0, smoothstep(0.45, 0.62, patches), patchiness);
+		amount *= 1.0 - smoothstep(snow_height - 8.0, snow_height, spot.y);
+		for (int i = 0; i < blocker_count; i++) {
+			amount *= smoothstep(blockers[i].z - 0.3, blockers[i].z + 0.3, distance(spot.xz, blockers[i].xy));
 		}
-	}
-	VERTEX = (inverse(MODEL_MATRIX) * vec4(spot + local, 1.0)).xyz;
-	// Beleuchtet wie der Boden darunter, sonst flimmern die Halme.
-	soft_normal = (VIEW_MATRIX * vec4(normalize(mix(vec3(0.0, 1.0, 0.0), normalize(turn * NORMAL), 0.25)), 0.0)).xyz;
+		float grown = smoothstep(0.0, 0.18, amount - INSTANCE_CUSTOM.x * 0.95) * room;
 
-	vec3 color = mix(color_a, color_b, INSTANCE_CUSTOM.z);
-	color = mix(color, dry_color, likes.r * 0.8 * smoothstep(dry_height - 6.0, dry_height + 6.0, spot.y) * step(0.001, sway));
-	float macro = textureLod(macro_noise, spot.xz / macro_size, 0.0).r;
-	color *= mix(1.0 - macro_strength, 1.0 + macro_strength, macro);
-	color *= mix(0.62, 1.12, tip);  // am Boden dunkler
-	tint = mix(color, petals[int(INSTANCE_CUSTOM.w * 3.99)], UV.y);
+		mat3 turn = mat3(MODEL_MATRIX);
+		vec3 local = turn * VERTEX * grown;
+		across = UV2.x;
+		fine_uv = VERTEX.xz * 4.0 + vec2(VERTEX.y * 0.9, VERTEX.y * 0.4) + INSTANCE_CUSTOM.xy;
+		float meadow = cover.a * smoothstep(0.3, 0.7, patches);
+		local.y *= 1.0 + grows_tall * meadow;
+		float tip = UV.x;
+		if (sway > 0.0) {
+			float wave = sin(TIME * 1.3 + spot.x * 0.35 + spot.z * 0.27) + 0.4 * sin(TIME * 3.7 + spot.x * 1.9 + spot.z * 1.3);
+			local.xz += vec2(1.0, 0.6) * wave * sway * 0.35 * tip * tip * grown;
+			for (int i = 0; i < 4; i++) {
+				vec2 away = spot.xz - walkers[i].xz;
+				float close = (1.0 - smoothstep(0.15, walkers[i].w, length(away))) * step(0.01, walkers[i].w);
+				close *= 1.0 - smoothstep(0.5, 1.2, abs(spot.y - walkers[i].y));
+				local.xz += normalize(away + 0.001) * close * 0.28 * tip;
+				local.y *= 1.0 - close * 0.65;
+			}
+		}
+		VERTEX = (inverse(MODEL_MATRIX) * vec4(spot + local, 1.0)).xyz;
+		// Beleuchtet wie der Boden darunter, sonst flimmern die Halme.
+		soft_normal = (VIEW_MATRIX * vec4(normalize(mix(vec3(0.0, 1.0, 0.0), normalize(turn * NORMAL), 0.25)), 0.0)).xyz;
+
+		vec3 color = mix(color_a, color_b, INSTANCE_CUSTOM.z);
+		color = mix(color, dry_color, likes.r * 0.8 * smoothstep(dry_height - 6.0, dry_height + 6.0, spot.y) * step(0.001, sway));
+		float macro = textureLod(macro_noise, spot.xz / macro_size, 0.0).r;
+		color *= mix(1.0 - macro_strength, 1.0 + macro_strength, macro);
+		color *= mix(0.62, 1.12, tip);  // am Boden dunkler
+		tint = mix(color, petals[int(INSTANCE_CUSTOM.w * 3.99)], UV.y);
+	}
 }
 
 void fragment() {
-	ALBEDO = tint;
+	vec3 color = tint;
+	vec2 fine_dx = dFdx(fine_uv);
+	vec2 fine_dy = dFdy(fine_uv);
+	float away = length(VERTEX);
+	if (away < near_detail_reach) {
+		float near = 1.0 - smoothstep(near_detail_reach * 0.4, near_detail_reach, away);
+		float fine = textureGrad(detail_texture, fine_uv, fine_dx, fine_dy).b - 0.5;
+		// Halm: helle Rippe in der Mitte, dunklere Ränder. Bei Kieseln und Laub ist across = 0, dort wirkt nur die Struktur.
+		float edge = min(abs(across), 1.0);  // am Rand rechnet MSAA über die Kante hinaus
+		color *= 1.0 + near * (fine * 0.7 - 0.28 * edge * edge + 0.14 * (1.0 - smoothstep(0.0, 0.22, edge)) * step(0.001, edge));
+	}
+	ALBEDO = color;
 	ROUGHNESS = 0.95;
-	BACKLIGHT = tint * 0.25;
+	BACKLIGHT = color * 0.25;
 	NORMAL = normalize(soft_normal);  // beide Seiten eines Halms gleich hell
 }

@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bhsxxjk4ojbl6"
-path="res://.godot/imported/pfadi_velo.png-f4819f88a22a9a64ca55de1f51a7fb87.ctex"
+path.bptc="res://.godot/imported/pfadi_velo.png-f4819f88a22a9a64ca55de1f51a7fb87.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/pfadi_velo.png"
-dest_files=["res://.godot/imported/pfadi_velo.png-f4819f88a22a9a64ca55de1f51a7fb87.ctex"]
+dest_files=["res://.godot/imported/pfadi_velo.png-f4819f88a22a9a64ca55de1f51a7fb87.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0

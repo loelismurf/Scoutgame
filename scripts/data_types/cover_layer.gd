@@ -4,7 +4,7 @@ class_name CoverLayer
 extends Resource
 
 ## Form, gebaut in CoverMeshes.
-enum Shape { GRASS, GRASS_SIMPLE, CLOVER, FLOWER, PEBBLE, TWIG, LEAF }
+enum Shape { GRASS, GRASS_SIMPLE, CLOVER, FLOWER, PEBBLE, TWIG, LEAF, GRASS_SHORT }
 
 @export var shape: Shape = Shape.GRASS
 ## Stück pro Quadratmeter bei voller Bewuchs-Dichte.

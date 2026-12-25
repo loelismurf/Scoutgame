@@ -22,7 +22,15 @@ func test_higher_profiles_never_show_less() -> void:
 			assert_gte(profile.view_distance, previous.view_distance, "%s: Sichtweite" % profile.id)
 			assert_gte(profile.vegetation_density, previous.vegetation_density, "%s: Bewuchs" % profile.id)
 			assert_gte(profile.shadow_distance, previous.shadow_distance, "%s: Schatten" % profile.id)
+			assert_gte(profile.near_detail_reach, previous.near_detail_reach, "%s: Feinstruktur" % profile.id)
+			assert_gte(profile.cover_density, previous.cover_density, "%s: Kleinkram" % profile.id)
 		previous = profile
+
+
+func test_forward_plus_profiles_fill_up_big_screens() -> void:
+	for profile: GraphicsProfile in Graphics.profiles():
+		var expected: bool = profile.renderer == GraphicsProfile.FORWARD_PLUS
+		assert_eq(profile.use_fsr and profile.sharp_lines >= 1080, expected, profile.id)
 
 
 func test_weak_pcs_use_compatibility_and_top_profiles_forward_plus() -> void:

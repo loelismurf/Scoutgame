@@ -42,6 +42,7 @@ var _time_key: String = ""
 
 
 func _ready() -> void:
+	Events.cutscene_toggled.connect(func(is_running: bool) -> void: visible = not is_running)
 	add_to_group(GROUP)
 	Client.quests_changed.connect(_on_changed)
 	Client.inventory_changed.connect(_on_changed)
@@ -139,6 +140,14 @@ func find_targets(objective: QuestObjective) -> Array[Node3D]:
 		for location: QuestLocation in tree.get_nodes_in_group(QuestLocation.GROUP):
 			if location.location_id == (objective as GoToObjective).location_id:
 				result.append(location)
+		for door: InstanceDoor in tree.get_nodes_in_group(InstanceDoor.GROUP):
+			if not door.is_exit() and door.instance_id == (objective as GoToObjective).location_id:
+				result.append(door)
+	elif objective is MinigameObjective:
+		for interactable: Interactable in tree.get_nodes_in_group(Interactable.GROUP):
+			if not interactable.interaction_id.is_empty() \
+					and FireGameData.PREFIX + interactable.interaction_id == (objective as MinigameObjective).minigame_id:
+				result.append(interactable)
 	elif objective is CraftObjective:
 		for station: CraftingStation in tree.get_nodes_in_group(CraftingStation.GROUP):
 			if GameData.get_recipes_for_station(station.station_id).any(

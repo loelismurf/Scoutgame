@@ -30,6 +30,7 @@
 [ext_resource type="Script" path="res://scripts/world/sky_controller.gd" id="35_sky"]
 [ext_resource type="Resource" path="res://data/npcs/npc_vreni.tres" id="36_vreni"]
 [ext_resource type="PackedScene" path="res://scenes/story/story_door.tscn" id="37_story_door"]
+[ext_resource type="Resource" path="res://data/items/hebel_ast.tres" id="hebel_ast"]
 [ext_resource type="Script" path="res://scripts/story/story_instances.gd" id="38_instances"]
 [ext_resource type="PackedScene" path="res://scenes/story/falkennest_verwildert.tscn" id="39_verwildert"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_waymark.tscn" id="40_waymark"]
@@ -430,6 +431,7 @@ label_text = "Estrich-Kiste"
 position = Vector3(0, 0, -21.7)
 instance_id = "falkennest_verwildert"
 required_quest = "main_1_2"
+required_item = ExtResource("hebel_ast")
 closed_text = "Die Tür ist offen – drinnen ist das Heim, wie alle es kennen."
 
 [node name="HeimLeiter" parent="Interactables" instance=ExtResource("41_ladder") groups=["snap_to_ground"]]
@@ -739,6 +741,15 @@ position = Vector3(6, 0.4, 5)
 mesh = SubResource("BoxMesh_zone_post")
 script = ExtResource("palette_mesh")
 swatch = &"holz_dunkel"
+
+[node name="WegkreuzLocation" type="Area3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(0, 0, 2)
+metadata/ground_offset = 1.5
+script = ExtResource("17_quest_location")
+location_id = "wegkreuz_falkennest"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WegkreuzLocation"]
+shape = SubResource("BoxShape3D_lookout_area")
 
 [node name="LookoutLocation" type="Area3D" parent="." groups=["snap_to_ground"]]
 position = Vector3(26, 0, -11)
@@ -1639,3 +1650,7 @@ data = ExtResource("an_eagle")
 count = 1
 radius = 36.0
 appear_distance = 260.0
+
+[node name="ArrivalPoint" type="Marker3D" parent="." groups=["arrival_point", "snap_to_ground"]]
+position = Vector3(0, 0, 189)
+metadata/ground_offset = 0.15

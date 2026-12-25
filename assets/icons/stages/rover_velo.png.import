@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bbioa3sirnjc7"
-path="res://.godot/imported/rover_velo.png-9976a73436ed83dea68e431f6e3cc740.ctex"
+path.bptc="res://.godot/imported/rover_velo.png-9976a73436ed83dea68e431f6e3cc740.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/rover_velo.png"
-dest_files=["res://.godot/imported/rover_velo.png-9976a73436ed83dea68e431f6e3cc740.ctex"]
+dest_files=["res://.godot/imported/rover_velo.png-9976a73436ed83dea68e431f6e3cc740.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0

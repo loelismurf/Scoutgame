@@ -6,7 +6,8 @@
 //   Grün = Helligkeit (innen in der Krone dunkler als aussen)
 //   Blau = 0: gekreuzte Karte (Busch, Blume); sie verschwindet, wenn man genau auf ihre Kante schaut
 shader_type spatial;
-render_mode cull_disabled, diffuse_burley, specular_disabled;
+// alpha_to_coverage: Mit MSAA werden die Blattränder glatt statt zackig.
+render_mode cull_disabled, diffuse_burley, specular_disabled, alpha_to_coverage;
 
 uniform sampler2D albedo_texture : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform vec3 tint : source_color = vec3(1.0);
@@ -21,6 +22,12 @@ uniform float variation : hint_range(0.0, 0.5) = 0.14;
 uniform vec2 near_fade = vec2(1.5, 4.0);
 // Gilt erst ab dieser Höhe über dem Boden (von–bis): Gras, Blumen und Setzlinge bleiben auch von nahem da.
 uniform vec2 near_fade_height = vec2(1.2, 1.8);
+
+// Feine Adern und Flecken auf den Blättern direkt vor der Kamera (micro_detail.png, Reichweite aus dem Grafikprofil).
+uniform sampler2D detail_texture : hint_default_white, filter_linear_mipmap, repeat_enable;
+uniform float detail_repeat = 14.0;
+uniform float detail_color : hint_range(0.0, 2.0) = 0.6;
+global uniform float near_detail_reach;
 
 varying float brightness;
 varying float height_above_ground;
@@ -53,9 +60,19 @@ void fragment() {
 			discard;
 		}
 	}
+	vec2 fine_uv = UV * detail_repeat;
+	vec2 fine_dx = dFdx(fine_uv);
+	vec2 fine_dy = dFdy(fine_uv);
+	float away = length(VERTEX);
+	if (away < near_detail_reach) {
+		float fine = textureGrad(detail_texture, fine_uv, fine_dx, fine_dy).b - 0.5;
+		color.rgb *= 1.0 + fine * detail_color * (1.0 - smoothstep(near_detail_reach * 0.5, near_detail_reach, away));
+	}
 	ALBEDO = color.rgb * tint * brightness;
 	ALPHA = color.a;
 	ALPHA_SCISSOR_THRESHOLD = alpha_scissor;
+	ALPHA_ANTIALIASING_EDGE = 0.3;
+	ALPHA_TEXTURE_COORDINATE = UV * vec2(textureSize(albedo_texture, 0));
 	// Die Normalen zeigen aus der Krone heraus; Blattrückseiten sollen gleich hell sein wie Vorderseiten.
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
 	ROUGHNESS = 0.9;

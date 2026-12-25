@@ -4,11 +4,10 @@
 #   & "D:\Programme\Blender\blender.exe" --background --factory-startup --python tools/textures/build_2d_art.py
 #
 # Ergebnis:  assets/icons/badges/<motiv>.png       64 Abzeichen (4 Blätter zu 4 × 4)
-#            assets/icons/map/<name>.png           8 Kartenmarkierungen
-#            assets/icons/logo/<motiv>.png         weisse Symbole für Abteilungslogos (aus den Wimpelmustern)
 #            assets/textures/ui/                   Tagebuchseiten und die Talkarte für das Startmenü
 #            assets/textures/models/signs.png      fünf Holzschilder untereinander (für make_signs.py)
 #            tools/blender/props/sign_outlines.json   Umriss jedes Schilds, gemessen im Bild
+# Kartenmarkierungen und Logo-Symbole sind Vektorgrafik: tools/icons/build_vector_icons.py.
 # Einzelne Icons (Fähigkeiten, Wetter, Emotes …) macht build_icons.py.
 
 import json
@@ -24,10 +23,8 @@ import build_model_textures as mt  # noqa: E402
 SOURCE: Path = mt.IMAGES / "2d"
 ICONS: Path = mt.REPO_ROOT / "assets" / "icons"
 UI: Path = mt.REPO_ROOT / "assets" / "textures" / "ui"
-BADGE_SIZE: int = 160
-MARKER_SIZE: int = 96
-SYMBOL_SIZE: int = 128
-PAGE_SIZE: int = 768
+BADGE_SIZE: int = 256        # so gross ist ein Abzeichen im gemalten Blatt, mehr steckt nicht drin
+PAGE_SIZE: int = 1024
 ## Motive der vier Abzeichen-Blätter, zeilenweise.
 BADGES: tuple[str, ...] = (
     "blatt kompass holzhammer malkasten handschlag kochtopf sanitaetstasche lagerfeuer "
@@ -38,8 +35,6 @@ BADGES: tuple[str, ...] = (
     "schneeflocke regenwolke regenbogen wind glocke notizbuch schlafmatte bergsee",
     "fuchs steinbock forelle biene erdbeeren heidelbeeren feder eichenblatt "
     "pfeife seil tasse mundharmonika waldhuette kanu steinmaennchen velo")
-MARKERS: tuple[str, ...] = ("ziel", "fundort", "wald", "wasser", "lager", "berg", "feuer", "aussicht")
-SYMBOLS: dict[str, tuple[int, int]] = {"tanne": (1, 3), "stern": (2, 0), "berge": (2, 1), "tannzapfen": (2, 3)}   # Zeile, Spalte
 SIGNS: tuple[str, ...] = ("falkennest", "baeckerei", "laden", "zur_linde", "bahnhof_lindwil")
 SIGN_ROW: tuple[int, int] = (1024, 320)         # ein Schild im Atlas
 
@@ -80,37 +75,6 @@ def badges() -> None:
             rgb = mt.fill(np.where(known[y0:y1, x0:x1, None], rgb, 0), known[y0:y1, x0:x1])
             square[y0 - top:y1 - top, x0 - left:x1 - left] = np.dstack([rgb, alpha[y0:y1, x0:x1]])
             bi.write_png(ICONS / "badges" / f"{name}.png", shrink(square, BADGE_SIZE))
-
-
-def markers() -> None:
-    picture = bi.clean_alpha(mt.load(SOURCE / "map_markers_2d.png"))
-    labels, sizes = bi.regions(picture[..., 3] > 0.3)
-    found = []
-    for number in np.argsort(sizes[1:])[::-1][:len(MARKERS)] + 1:
-        ys, xs = np.nonzero(labels == number)
-        found.append((ys.mean(), xs.mean(), number))
-    middle = np.mean([f[0] for f in found])
-    found.sort(key=lambda f: (f[0] > middle, f[1]))
-    bi.SIZE = MARKER_SIZE
-    for name, (_y, _x, number) in zip(MARKERS, found):
-        only = picture.copy()
-        only[..., 3] = np.where(mt.grow(labels == number, 2), picture[..., 3], 0)
-        bi.write_png(ICONS / "map" / f"{name}.png", bi.fit(only))
-
-
-def symbols() -> None:
-    """Weisse Zeichen aus den unteren Wimpeln; der Schein rundherum fällt weg."""
-    picture = mt.load(SOURCE / "pennant_patterns_2d.png")
-    light = picture[..., :3].mean(axis=2)
-    height, width = light.shape
-    bi.SIZE = SYMBOL_SIZE
-    for name, (row, column) in SYMBOLS.items():
-        top, left = int(height * (0.06 + 0.31 * row)), int(width * (0.03 + 0.2375 * column))
-        part = light[top:top + int(height * 0.27), left:left + int(width * 0.23)]
-        mask = np.clip((part - 0.72) / 0.16, 0, 1)
-        labels, sizes = bi.regions(mask > 0.1)
-        mask = np.where(sizes[labels] < 60, 0, mask)
-        bi.write_png(ICONS / "logo" / f"{name}.png", bi.fit(np.dstack([np.ones(part.shape + (3,), dtype=np.float32), mask])))
 
 
 def pages() -> None:
@@ -156,7 +120,5 @@ def signs() -> None:
 
 if __name__ == "__main__":
     badges()
-    markers()
-    symbols()
     pages()
     signs()

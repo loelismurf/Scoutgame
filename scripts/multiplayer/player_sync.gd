@@ -97,6 +97,11 @@ func _ready() -> void:
 # Abfragen
 # --------------------------------------------------------------------------------------------
 
+## Darf man losspielen? Als Client erst, wenn der Server geantwortet und den Startort geschickt hat.
+func is_welcomed() -> bool:
+	return Network.is_server() or _welcomed
+
+
 ## Anzeigenamen aller Spieler, die gerade da sind (inklusive der eigenen Figur).
 func get_player_names() -> Array[String]:
 	var result: Array[String] = []
@@ -333,7 +338,10 @@ func server_add_player(peer_id: int, wanted_name: String, access_key: String) ->
 	if save_session == null:
 		Server.restore_player(peer_id, account_id, {})
 	var start_position: Vector3 = saved.get("position", _next_spawn_position())
-	var start_yaw: float = saved.get("rotation_y", 0.0)
+	var arrival: Node3D = save_session.arrival_point() if save_session != null else null
+	if arrival != null and not saved.has("position"):
+		start_position = _spawn_place(arrival.global_position)
+	var start_yaw: float = saved.get("rotation_y", arrival.global_rotation.y if arrival != null else 0.0)
 	_joined[peer_id] = {"position": start_position, "yaw": start_yaw, "time": _now(),
 		"account_id": account_id}
 	avatar.set_target(start_position, start_yaw)
@@ -496,9 +504,13 @@ func _announce(text: String) -> void:
 
 # Freier Platz im Kreis um den Startpunkt (Platz 0 hat der Host).
 func _next_spawn_position() -> Vector3:
+	return _spawn_place(_spawn_point)
+
+
+func _spawn_place(center: Vector3) -> Vector3:
 	var slot: int = (_joined.size() + 1) % SPAWN_RING_SLOTS
 	var angle: float = TAU * slot / SPAWN_RING_SLOTS
-	return _spawn_point + Vector3(sin(angle), 0.0, cos(angle)) * SPAWN_RING_RADIUS
+	return center + Vector3(sin(angle), 0.0, cos(angle)) * SPAWN_RING_RADIUS
 
 
 func _now() -> float:

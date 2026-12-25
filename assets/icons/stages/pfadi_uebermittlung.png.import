@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c6gdqsrpvyink"
-path="res://.godot/imported/pfadi_uebermittlung.png-11cc70420e08cc0b8d6c2d3fe49ade49.ctex"
+path.bptc="res://.godot/imported/pfadi_uebermittlung.png-11cc70420e08cc0b8d6c2d3fe49ade49.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/pfadi_uebermittlung.png"
-dest_files=["res://.godot/imported/pfadi_uebermittlung.png-11cc70420e08cc0b8d6c2d3fe49ade49.ctex"]
+dest_files=["res://.godot/imported/pfadi_uebermittlung.png-11cc70420e08cc0b8d6c2d3fe49ade49.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0

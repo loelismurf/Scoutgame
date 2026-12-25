@@ -8,5 +8,5 @@ number = 1
 id = "kapitel_1"
 title = "Das Lagerbuch"
 summary = "Ankommen, die Eule kennenlernen, das Heim finden und den Pfadinamen erhalten."
-quest_ids = Array[String](["main_1_1", "main_1_2", "main_1_3", "main_1_4", "main_1_5"])
+quest_ids = Array[String](["main_1_1", "main_1_weg", "main_1_2", "main_1_3", "main_1_4", "main_1_5"])
 completion_text = "Das Falkennest ist wieder offen. Und du hast jetzt einen Pfadinamen."

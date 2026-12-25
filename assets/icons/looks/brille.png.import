@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c11t0t4d5kacv"
-path="res://.godot/imported/brille.png-797955a14d6f13bb1be895bc8d491bdb.ctex"
+path.bptc="res://.godot/imported/brille.png-797955a14d6f13bb1be895bc8d491bdb.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/looks/brille.png"
-dest_files=["res://.godot/imported/brille.png-797955a14d6f13bb1be895bc8d491bdb.ctex"]
+dest_files=["res://.godot/imported/brille.png-797955a14d6f13bb1be895bc8d491bdb.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0

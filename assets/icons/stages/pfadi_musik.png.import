@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://5rd5fy4yq7rv"
-path="res://.godot/imported/pfadi_musik.png-a165a84d9a7f2bf8cef773d5ae2c6cec.ctex"
+path.bptc="res://.godot/imported/pfadi_musik.png-a165a84d9a7f2bf8cef773d5ae2c6cec.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/pfadi_musik.png"
-dest_files=["res://.godot/imported/pfadi_musik.png-a165a84d9a7f2bf8cef773d5ae2c6cec.ctex"]
+dest_files=["res://.godot/imported/pfadi_musik.png-a165a84d9a7f2bf8cef773d5ae2c6cec.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0

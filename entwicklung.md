@@ -166,7 +166,7 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
   «Aussehen», im Koop sichtbar ([Aussehen](documentation/gameplay/aussehen.md))
 - [x] Grafik-Auftrag 2 – Licht und Atmosphäre (E-056): Wasser mit Wellen und Tiefe, nasser Boden, Farbstimmung nach Tageszeit,
   Umriss um Benutzbares; Farben im Compatibility-Renderer berichtigt ([Licht](documentation/grafik/licht.md))
-- [ ] Kleider im Laden kaufen (Konzept: 60–400 Batzen); bis dahin sind alle frei wählbar
+- [x] Kleider im Laden kaufen (E-073)
 - [ ] Stil-Test auf Referenz-PC – Meilenstein M4 (am Schluss, Schaukasten `tests/art/kit_showcase.tscn`)
 - [x] Welt: Lindwil, Fuchsenwald, Pfadiheim, Lagerwiese (ca. 1 × 1 km), Zonen-Streaming, Himmel/Licht (4 Wo.) –
   Welt «Tannental» aus Daten (`data/world/tannental.tres`), 4 × 4 Zonen, Fernlandschaft, Bach und See, Wald als
@@ -239,6 +239,8 @@ Sammelgüter und – am wichtigsten – Spielspass-Test 1 mit echten Personen.
 - [x] Einfache Tagespläne für 2–3 NPCs – ausgebaut auf 7 Figuren mit Wochentags- und Regenvarianten, Marktstand
   am Mittwoch, Figuren auf der Karte → [Alltagssysteme](documentation/gameplay/alltagssysteme.md) Abschnitt 7, E-043
 - [~] Gebietseigene Sammelgüter mit Verwendung – Pilze und Kräuter mit Rezepten sind drin (E-067), weitere pro Gebiet offen
+- [x] Kapitel 1 nach Konzept ergänzt: Karte lesen, Hebel für die Heimtür, Feuer-Minispiel (E-077)
+- [x] Abzeichen für Kapitel 1 und 2
 - [ ] Spielspass-Test 1 nachholen (5 Personen, Kapitel 1–3)
 
 ### Open World, Dörfer, Bewegung und Landschaft (Wunsch Entwickler, 2026-12-24)
@@ -269,7 +271,7 @@ Beschreibung und Werte: [Ressourcen abbauen](documentation/gameplay/ressourcen-a
 ### Bauen an drei Orten (Wunsch Entwickler, E-046)
 Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
 - [x] Heutiges Bausystem und Zielbild dokumentiert
-- [ ] Grundlage: Art der Bauzone, erlaubte Orte pro Bauplan, `can_place`, Obergrenzen, Baumenü nach Ort
+- [~] Grundlage: Art der Bauzone, erlaubte Orte pro Bauplan, Prüfung auf dem Server und Obergrenzen sind drin (E-069); offen: Baumenü zeigt nur, was am Ort möglich ist
 - [x] Lager: Lagerfelder, Lagerbauten, Abschluss erst nach vollständigem Abbau (E-069)
 - [x] Grundstück: Stelle wählen, einebnen, roden, automatischer Weg – in jedem Dorf im offenen Land statt in Lindwil (E-066)
 - [x] Eigenheim Stufe 2 und 3: Etappen, drei Ausbauten, Umziehen, Dekoration; Kosten neu festlegen (E-047) → frei bauen statt Stufen (E-066); Kosten im Spieltest messen
@@ -278,6 +280,8 @@ Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
   neue Dörfer, wenn alle voll sind
 
 ### Ausbau zur Alpha
+- [x] Erster Eindruck: Ladebild, Ankunft am Bahnhof mit Einleitung, Tastenhinweise, Startmenü → [Einstieg](documentation/gameplay/einstieg.md), E-078
+- [x] Grafik für 2K und 4K: Vektorsymbole, schärfere Icons, Feinstruktur in den Shadern, FSR 2 → [Grafikprofile](documentation/architecture/grafikprofile.md), E-079
 - [ ] Server-Betrieb & Moderation komplett (2 Wo.)
 - [ ] Abteilungen komplett: alle Rollen, Kleingruppen, Kalender, Abstimmungen (2 Wo.)
 - [~] Neue Gebiete: Alp Sonnenegg, Schlucht mit Hängebrücke und Nebeltal sind drin; offen: Spiegelsee
@@ -371,3 +375,6 @@ Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
 | 2026-12-25 | Geräusche und Schläge im Takt (E-071); Angeln, Bogenschiessen, Musik am Feuer; Kleider im Laden (E-073); Kapitel 4–7 mit Wolfsrudel, Hängebrücke des Tals (E-074), Nebeltal, Ruine Hohenfels und Sternenlager (E-072); behoben: «!» über ausgeblendeten Figuren, Begleiter und Geschichte blendeten dieselbe Figur gegeneinander ein | GUT 480/480, Rauchtest und Netzwerktest bestanden, Bilder in beiden Renderern geprüft; «Hoch» 107–150 FPS (1920 × 1080); Geräusche nur gemessen, nicht angehört |
 | 2026-12-25 | Abzeichen der vier Stufen (E-075): 111 Abzeichen mit Aufgabenlisten, 112 Wissensfragen, neue Zähler (Strecke, Schwimmen, Sterne, Wetter, Tiere, Leute, Mahlzeiten …), Album nach Stufe und Pfad, 111 Bilder; behoben: Mithilfe bei Bauprojekten wurde nie gezählt, «Mit angepackt» war nicht verdienbar → [Abzeichen](documentation/gameplay/abzeichen.md) | GUT 496/496, Rauchtest und Netzwerktest bestanden, Album im Bild geprüft; Mengen noch nicht mit Personen gespielt |
 | 2026-12-25 | Freischaltungen wirken (E-076): `required_skill`/`required_level` bei Rezepten, Abbauschritten und Quests, Prüfung auf dem Server, Hinweise in Kochfenster, Landschaft und Gespräch, Meldung beim Aufstieg aus den Daten → [Alltagssysteme](documentation/gameplay/alltagssysteme.md#freischaltungen-e-076) | GUT 499/499, Rauchtest und Netzwerktest bestanden |
+| 2026-12-25 | Kapitel 1 ergänzt (E-077): Aufgabe «Der Weg zum Falkennest» mit Kartenklick (Zieltyp `map`), selbst gemachter Hebel für die Heimtür, Feuer-Minispiel (`data/minigames/feuer.tres`); alte Spielstände überspringen die neue Aufgabe; Abzeichen für Kapitel 1 und 2; Karte passt sich der Fensterhöhe an; Arbeitsliste berichtigt → [Minispiele](documentation/gameplay/minispiele.md) | GUT 504/504, Rauchtest und Netzwerktest bestanden, Karte und Feuerfenster im Bild geprüft |
+| 2026-12-25 | Erster Eindruck (E-078): Ladebild bis die Landschaft steht, Start am Bahnhof mit Einleitung, Tastenhinweise statt Tastenzeile (F1 zeigt alle), Bildrate nur auf Wunsch, Startmenü mit drei Seiten → [Einstieg](documentation/gameplay/einstieg.md) | GUT 515/515, Rauchtest und Netzwerktest bestanden, ganzer Ablauf im Bild geprüft |
+| 2026-12-25 | Grafik für 2K und 4K (E-079): Karten- und Logozeichen als SVG, Icons 512 px, Haus- und Rindentexturen doppelt so fein, Feinstruktur auf Boden, Holz, Stein und Laub, vier neue Sorten Kleinkram, Titelbild in 4K, FSR 2 → [Grafikprofile](documentation/architecture/grafikprofile.md) | GUT 518/518, Rauchtest und Netzwerktest bestanden, Bilder in 4K stehend und laufend geprüft; Bildrate gemessen (RTX 3060) |

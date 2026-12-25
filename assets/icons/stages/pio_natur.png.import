@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c8nkpm2wwrmvl"
-path="res://.godot/imported/pio_natur.png-f3fd73492e926e0fbc84ad0ff35d5408.ctex"
+path.bptc="res://.godot/imported/pio_natur.png-f3fd73492e926e0fbc84ad0ff35d5408.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/pio_natur.png"
-dest_files=["res://.godot/imported/pio_natur.png-f3fd73492e926e0fbc84ad0ff35d5408.ctex"]
+dest_files=["res://.godot/imported/pio_natur.png-f3fd73492e926e0fbc84ad0ff35d5408.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0

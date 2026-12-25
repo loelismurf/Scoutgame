@@ -180,6 +180,17 @@ func tie_knot(knot_id: String, sequence: PackedInt32Array) -> void:
 	_simple_action(&"knot", [knot_id, sequence])
 
 
+## Feuer gemacht (FirePanel): die Handgriffe in ihrer Reihenfolge an den Server. Die Flamme brennt sofort.
+func light_fire(fire: Campfire, sequence: PackedInt32Array) -> void:
+	fire.light()
+	_simple_action(&"fire", [_path_of(fire), sequence])
+
+
+## Eine Stelle auf der Karte angeklickt (x = Osten, y = Süden).
+func mark_map(place: Vector2) -> void:
+	_simple_action(&"map_mark", [place])
+
+
 ## Wissensfrage aus dem Pfadi-Pass beantworten: Nummer der gewählten Antwort.
 func answer(question_id: String, choice: int) -> void:
 	_simple_action(&"answer", [question_id, choice])
@@ -487,6 +498,15 @@ func _run_action(player_id: int, action: StringName, args: Array) -> RequestResu
 					or (args[1] as PackedInt32Array).size() > 32:
 				return refused
 			return Server.request_tie_knot(player_id, args[0], args[1])
+		&"fire":
+			if args.size() != 2 or not args[0] is NodePath or not args[1] is PackedInt32Array \
+					or (args[1] as PackedInt32Array).size() > 32:
+				return refused
+			return Server.request_light_fire(player_id, resolve(args[0]) as Campfire, args[1])
+		&"map_mark":
+			if args.size() != 1 or not args[0] is Vector2 or not (args[0] as Vector2).is_finite():
+				return refused
+			return Server.request_mark_map(player_id, args[0])
 		&"answer":
 			if args.size() != 2 or not args[0] is String or not args[1] is int:
 				return refused

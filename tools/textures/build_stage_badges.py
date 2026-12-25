@@ -1,4 +1,4 @@
-# Zeichnet die Bilder der Stufen-Abzeichen nach assets/icons/stages/ (ein Bild pro Abzeichen, 160 px).
+# Zeichnet die Bilder der Stufen-Abzeichen nach assets/icons/stages/ (ein Bild pro Abzeichen, 512 px).
 #
 #   python tools/textures/build_stage_badges.py      (braucht Pillow)
 #   danach Godot einmal mit «--headless --import» starten
@@ -17,7 +17,7 @@ import stage_badges_content as content  # noqa: E402
 
 ICONS = ROOT / "assets" / "icons"
 OUT = ICONS / "stages"
-SIZE = 160
+SIZE = 512
 BIG = SIZE * 4      # gross zeichnen, dann verkleinern: glatte Kanten
 CREAM = (246, 232, 206, 255)
 STITCH = (255, 246, 222, 255)
@@ -72,7 +72,7 @@ def shape(draw, stage, scale, fill):
 def star(draw, x, y, radius):
     points = [(x + r * math.sin(i * math.pi / 5), y - r * math.cos(i * math.pi / 5))
               for i in range(10) for r in [radius if i % 2 == 0 else radius * 0.45]]
-    draw.polygon(points, fill=(255, 214, 74, 255), outline=(120, 76, 16, 255), width=6)
+    draw.polygon(points, fill=(255, 214, 74, 255), outline=(120, 76, 16, 255), width=round(BIG * 0.009))
 
 
 def motif(path, size):
@@ -114,7 +114,7 @@ def write_import(path):
     settings = path.with_name(path.name + ".import")
     if not settings.exists():
         settings.write_text('[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[params]\n\n'
-                            'compress/mode=0\nmipmaps/generate=true\n', encoding="utf-8")
+                            'compress/mode=2\ncompress/high_quality=true\nmipmaps/generate=true\n', encoding="utf-8")
 
 
 def main():

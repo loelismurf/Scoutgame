@@ -57,6 +57,20 @@ func test_profile_suggests_its_resolution() -> void:
 	assert_almost_eq(get_tree().root.scaling_3d_scale, Graphics.resolution_scale, 0.001)
 
 
+func test_big_screens_are_filled_up_with_fsr() -> void:
+	if Graphics.running_renderer() != GraphicsProfile.FORWARD_PLUS:
+		pass_test("FSR gibt es nur mit Forward+")
+		return
+	Graphics.set_profile("hoch")
+	var lines: int = Graphics.current_profile().sharp_lines
+	assert_almost_eq(Graphics.effective_scale(1080), 1.0, 0.001, "Full HD bleibt voll")
+	assert_almost_eq(Graphics.effective_scale(2160), lines / 2160.0, 0.001, "4K wird aufgefüllt")
+	Graphics.set_use_upscaling(false)
+	assert_almost_eq(Graphics.effective_scale(2160), 1.0, 0.001, "ausgeschaltet: jeder Bildpunkt")
+	Graphics.load_settings()
+	assert_false(Graphics.use_upscaling, "gespeichert")
+
+
 func test_other_renderer_is_written_for_the_next_start() -> void:
 	Graphics.set_profile("niedrig")
 	var override: ConfigFile = ConfigFile.new()

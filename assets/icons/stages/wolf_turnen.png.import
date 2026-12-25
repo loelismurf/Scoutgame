@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bmm2d1q77ainx"
-path="res://.godot/imported/wolf_turnen.png-37e6706bc4f1888601ea02fbf09437ad.ctex"
+path.bptc="res://.godot/imported/wolf_turnen.png-37e6706bc4f1888601ea02fbf09437ad.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/wolf_turnen.png"
-dest_files=["res://.godot/imported/wolf_turnen.png-37e6706bc4f1888601ea02fbf09437ad.ctex"]
+dest_files=["res://.godot/imported/wolf_turnen.png-37e6706bc4f1888601ea02fbf09437ad.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0

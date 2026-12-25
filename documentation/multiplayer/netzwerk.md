@@ -6,9 +6,9 @@ Beim Start erscheint das **Startmenü** (`scenes/ui/start_menu.tscn`):
 
 | Knopf | Was passiert |
 |---|---|
-| **Allein spielen** | Lokaler Server im selben Programm, niemand kann beitreten (wie bisher) |
-| **Spiel für andere öffnen** | Dieses Programm ist Server **und** spielt mit (Host). Andere treten über die IP-Adresse dieses Rechners bei |
-| **Beitreten** | Mit einem Host verbinden: Adresse (z. B. `192.168.1.20`) und Port eingeben |
+| **Abenteuer beginnen** / **Weiterspielen** | Allein: lokaler Server im selben Programm, niemand kann beitreten |
+| **Gemeinsam spielen** → **Spiel für andere öffnen** | Dieses Programm ist Server **und** spielt mit (Host). Andere treten über die IP-Adresse dieses Rechners bei |
+| **Gemeinsam spielen** → **Beitreten** | Mit einem Host verbinden: Adresse (z. B. `192.168.1.20`) eingeben. Der Port steht unter «Anderen Port verwenden» |
 
 - Der **Spielname** wird nur auf diesem Rechner gemerkt (`user://profile.json`). Der Server prüft ihn
   (`NameFilter`): 3–16 Zeichen, nur Buchstaben, Ziffern, Leerzeichen, `-` und `_`, keine langen

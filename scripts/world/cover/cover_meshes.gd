@@ -1,4 +1,5 @@
 # Baut die kleinen Formen für GroundCover: Grasbüschel, Klee, Blümchen, Kiesel, Zweig und Blatt.
+# UV2.x: quer über den Halm, −1 am linken und 1 am rechten Rand (dort wird er dunkler, in der Mitte liegt die helle Rippe).
 # UV: x = Höhe im Halm (0 = am Boden, 1 = Spitze; dort wiegt der Wind), y = 1 für Blütenblätter. Keine Eckfarben: Die gehen
 # im Compatibility-Renderer verloren, sobald ein MultiMesh eigene Werte pro Stück hat.
 class_name CoverMeshes
@@ -17,6 +18,9 @@ static func build(shape: CoverLayer.Shape) -> ArrayMesh:
 		CoverLayer.Shape.GRASS_SIMPLE:
 			for index: int in 6:
 				_blade(tool, rng, 0.26, Vector2(0.16, 0.32), 0.022, false)
+		CoverLayer.Shape.GRASS_SHORT:
+			for index: int in 6:
+				_blade(tool, rng, 0.13, Vector2(0.05, 0.16), 0.008, false)
 		CoverLayer.Shape.CLOVER:
 			for index: int in 4:
 				_clover(tool, rng)
@@ -30,10 +34,12 @@ static func build(shape: CoverLayer.Shape) -> ArrayMesh:
 			_stick(tool, Vector3(0.03, 0.018, 0.01), Vector3(0.12, 0.03, -0.08), 0.006)
 		CoverLayer.Shape.LEAF:
 			_leaf(tool)
+	tool.index()
 	return tool.commit()
 
 
-static func _corner(tool: SurfaceTool, at: Vector3, normal: Vector3, tip: float, petal: float = 0.0) -> void:
+static func _corner(tool: SurfaceTool, at: Vector3, normal: Vector3, tip: float, petal: float, across: float) -> void:
+	tool.set_uv2(Vector2(across, 0.0))
 	tool.set_uv(Vector2(tip, petal))
 	tool.set_normal(normal)
 	tool.add_vertex(at)
@@ -43,12 +49,13 @@ static func _triangle(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, tip
 	var normal: Vector3 = (c - a).cross(b - a).normalized()
 	if normal.y < 0.0:
 		normal = -normal
-	_corner(tool, a, normal, tips.x, petal)
-	_corner(tool, b, normal, tips.y, petal)
-	_corner(tool, c, normal, tips.z, petal)
+	_corner(tool, a, normal, tips.x, petal, 0.0)
+	_corner(tool, b, normal, tips.y, petal, 0.0)
+	_corner(tool, c, normal, tips.z, petal, 0.0)
 
 
-# Ein Halm: unten breit, oben spitz, nach aussen gebogen. bent = zwei Stücke statt einem.
+# Ein Halm: unten breit, oben spitz, nach aussen gebogen. bent = zwei Stücke statt einem. Alle Ecken eines Halms haben dieselbe
+# Normale; so teilen sich die Dreiecke ihre Ecken (index() in build), und die Grafikkarte rechnet nur halb so viele.
 static func _blade(tool: SurfaceTool, rng: RandomNumberGenerator, spread: float, height: Vector2, half: float, bent: bool) -> void:
 	var out := Vector3.FORWARD.rotated(Vector3.UP, rng.randf() * TAU)
 	var root: Vector3 = out * rng.randf() * spread
@@ -56,13 +63,18 @@ static func _blade(tool: SurfaceTool, rng: RandomNumberGenerator, spread: float,
 	var side: Vector3 = Vector3.UP.cross(out).rotated(Vector3.UP, rng.randf_range(-0.8, 0.8)) * half
 	var lean: float = tall * rng.randf_range(0.15, 0.6)
 	var tip: Vector3 = root + Vector3.UP * tall + out * lean
-	if not bent:
-		_triangle(tool, root - side, root + side, tip, Vector3(0, 0, 1))
-		return
+	var normal: Vector3 = (Vector3.UP * lean - out * tall).normalized()
+	if normal.y < 0.0:
+		normal = -normal
 	var middle: Vector3 = root + Vector3.UP * tall * 0.58 + out * lean * 0.3
-	_triangle(tool, root - side, root + side, middle - side * 0.8, Vector3(0, 0, 0.58))
-	_triangle(tool, root + side, middle + side * 0.8, middle - side * 0.8, Vector3(0, 0.58, 0.58))
-	_triangle(tool, middle - side * 0.8, middle + side * 0.8, tip, Vector3(0.58, 0.58, 1))
+	# Ecke: Ort, Höhe im Halm, quer
+	var corners: Array[Array] = [[root - side, 0.0, -1.0], [root + side, 0.0, 1.0], [tip, 1.0, 0.0]]
+	if bent:
+		var left: Array = [middle - side * 0.8, 0.58, -1.0]
+		var right: Array = [middle + side * 0.8, 0.58, 1.0]
+		corners = [corners[0], corners[1], left, corners[1], right, left, left, right, corners[2]]
+	for corner: Array in corners:
+		_corner(tool, corner[0], normal, corner[1], 0.0, corner[2])
 
 
 # Drei Blättchen auf einem kurzen Stiel.

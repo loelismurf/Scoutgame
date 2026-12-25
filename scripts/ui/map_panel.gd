@@ -6,13 +6,17 @@
 class_name MapPanel
 extends MenuPanel
 
-const MAP_SIZE: float = 600.0
-const TARGET_ICON: Texture2D = preload("res://assets/icons/map/ziel.png")
-const SITE_ICON: Texture2D = preload("res://assets/icons/map/fundort.png")
+## So gross ist die Karte höchstens und mindestens (Punkte); dazwischen richtet sie sich nach der Fensterhöhe.
+const MAX_SIZE: float = 600.0
+const MIN_SIZE: float = 300.0
+const TARGET_ICON: Texture2D = preload("res://assets/icons/map/ziel.svg")
+const SITE_ICON: Texture2D = preload("res://assets/icons/map/fundort.svg")
 const PLACE_ICON_SIZE: float = 22.0
 const MARK_SIZE: float = 30.0
 const INK_COLOR: Color = Color(0.15, 0.12, 0.1)
 
+var _map_size: float = MAX_SIZE
+var _frame: Control
 var _texture_rect: TextureRect
 var _overlay: Control
 var _status: Label
@@ -24,10 +28,14 @@ var _shows_all: bool = false
 var _valley_button: Button
 var _land_button: Button
 var _guide_button: Button
+# Zuletzt angeklickte Stelle in der Welt, solange eine Aufgabe eine Stelle auf der Karte sucht (MapObjective).
+var _clicked: Vector2 = Vector2.INF
+# Diese Aufgabe steht über der Karte, nach einem Fehlgriff mit einem Hinweis.
+var _task_label: Label
 
 
 func _ready() -> void:
-	panel_width = MAP_SIZE + 48.0
+	panel_width = MAX_SIZE + 48.0
 	super._ready()
 	set_title("Karte – Tannental")
 	var row := HBoxContainer.new()
@@ -40,22 +48,37 @@ func _ready() -> void:
 	_guide_button.toggle_mode = true
 	_guide_button.pressed.connect(func() -> void: VillageGuide.of(self).toggle())
 	row.add_child(_guide_button)
-	var frame := Control.new()
-	frame.custom_minimum_size = Vector2(MAP_SIZE, MAP_SIZE)
-	add_content(frame)
+	_task_label = make_label("", 16)
+	add_content(_task_label)
+	_frame = Control.new()
+	_frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_frame.custom_minimum_size = Vector2(MAX_SIZE, MAX_SIZE)
+	add_content(_frame)
 	_texture_rect = TextureRect.new()
 	_texture_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_texture_rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_texture_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	frame.add_child(_texture_rect)
+	_texture_rect.gui_input.connect(_on_map_input)
+	_frame.add_child(_texture_rect)
 	_overlay = Control.new()
 	_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_overlay.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_overlay.draw.connect(_draw_overlay)
-	frame.add_child(_overlay)
+	_frame.add_child(_overlay)
 	_status = make_label("Die Karte wird gezeichnet …", 15)
 	add_content(_status)
+	_content.minimum_size_changed.connect(_fit_map)
+	get_viewport().size_changed.connect(_fit_map)
+	_fit_map()
+
+
+# Macht die Karte so gross, dass sie samt Knöpfen und Texten ohne Rollen ins Fenster passt.
+func _fit_map() -> void:
+	var others: float = _content.get_combined_minimum_size().y - _frame.custom_minimum_size.y
+	_map_size = clampf(floorf(get_viewport_rect().size.y - SCREEN_MARGIN - others), MIN_SIZE, MAX_SIZE)
+	_frame.custom_minimum_size = Vector2(_map_size, _map_size)
+	_overlay.queue_redraw()
 
 
 func _view_button(row: Container, text: String, all: bool) -> Button:
@@ -83,6 +106,14 @@ func _map() -> MapData:
 
 
 func refresh() -> void:
+	var goal: MapObjective = find_map_objective()
+	_task_label.visible = goal != null
+	if goal == null:
+		_clicked = Vector2.INF
+	else:
+		_task_label.text = tr(goal.description)
+		if _clicked != Vector2.INF:
+			_task_label.text = tr("Noch nicht ganz: Such weiter %s.") % goal.direction_from(_clicked) + "\n" + _task_label.text
 	_texture_rect.texture = _pictures.get(_map())
 	if _texture_rect.texture == null:
 		_status.text = "Die Karte wird gezeichnet …"
@@ -93,6 +124,30 @@ func refresh() -> void:
 	var guide: VillageGuide = VillageGuide.of(self)
 	_guide_button.set_pressed_no_signal(guide != null and guide.is_active)
 	_overlay.queue_redraw()
+
+
+## Die Aufgabe, die gerade eine Stelle auf der Karte sucht (null = keine).
+func find_map_objective() -> MapObjective:
+	var state: PlayerState = Client.get_state()
+	if state != null:
+		for quest_id: String in state.quest_log.get_active_ids():
+			if state.quest_log.get_current_objective(quest_id) is MapObjective:
+				return state.quest_log.get_current_objective(quest_id) as MapObjective
+	return null
+
+
+func _on_map_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and is_ready():
+		click(MapImage.from_map(_map(), event.position / _map_size))
+
+
+## Auf eine Stelle der Karte klicken (Weltposition; auch für Tests). Ohne passende Aufgabe passiert nichts.
+func click(place: Vector2) -> void:
+	if find_map_objective() == null:
+		return
+	_clicked = place
+	Client.mark_map(place)
+	refresh()
 
 
 ## Ist das Kartenbild fertig? (für Tests)
@@ -125,16 +180,16 @@ func _draw_overlay() -> void:
 	var map: MapData = _map()
 	var font: Font = get_theme_default_font()
 	var area: Vector2 = map.area_max - map.area_min
-	var scale: float = MAP_SIZE / area.x
+	var scale: float = _map_size / area.x
 	# Raster mit Buchstaben (West → Ost) und Zahlen (Nord → Süd).
 	var columns: int = ceili(area.x / map.grid_spacing)
 	var rows: int = ceili(area.y / map.grid_spacing)
 	for index: int in columns + 1:
 		var x: float = index * map.grid_spacing * scale
-		_overlay.draw_line(Vector2(x, 0), Vector2(x, MAP_SIZE), Color(0.2, 0.25, 0.45, 0.35), 1.0)
+		_overlay.draw_line(Vector2(x, 0), Vector2(x, _map_size), Color(0.2, 0.25, 0.45, 0.35), 1.0)
 	for index: int in rows + 1:
 		var y: float = index * map.grid_spacing * scale
-		_overlay.draw_line(Vector2(0, y), Vector2(MAP_SIZE, y), Color(0.2, 0.25, 0.45, 0.35), 1.0)
+		_overlay.draw_line(Vector2(0, y), Vector2(_map_size, y), Color(0.2, 0.25, 0.45, 0.35), 1.0)
 	for index: int in columns:
 		_overlay.draw_string(font, Vector2((index + 0.5) * map.grid_spacing * scale - 5, 16),
 			char(65 + index), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.2, 0.25, 0.45))
@@ -143,7 +198,7 @@ func _draw_overlay() -> void:
 			str(index + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.2, 0.25, 0.45))
 	# Ortsnamen
 	for place: String in map.labels:
-		var point: Vector2 = MapImage.to_map(map, Vector3(map.labels[place].x, 0, map.labels[place].y)) * MAP_SIZE
+		var point: Vector2 = MapImage.to_map(map, Vector3(map.labels[place].x, 0, map.labels[place].y)) * _map_size
 		var width: float = font.get_string_size(place, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 		_overlay.draw_string_outline(font, point - Vector2(width * 0.5, 0), place, HORIZONTAL_ALIGNMENT_LEFT,
 			-1, 15, 4, Color(1, 1, 1, 0.8))
@@ -159,9 +214,20 @@ func _draw_overlay() -> void:
 		_draw_story_sites(map, font)
 	if map.show_quest_targets:
 		_draw_quest_targets(map, font)
+	_draw_clicked(map)
 	_draw_guide(map)
 	_draw_player(map)
 	_draw_scale_and_north(map, scale, font)
+
+
+# Kreuz an der zuletzt angeklickten Stelle.
+func _draw_clicked(map: MapData) -> void:
+	if _clicked == Vector2.INF or find_map_objective() == null:
+		return
+	var point: Vector2 = MapImage.to_map(map, Vector3(_clicked.x, 0, _clicked.y)) * _map_size
+	for arm: Vector2 in [Vector2(7, 7), Vector2(7, -7)]:
+		_overlay.draw_line(point - arm, point + arm, Color.WHITE, 6.0, true)
+		_overlay.draw_line(point - arm, point + arm, Color(0.75, 0.15, 0.1), 3.0, true)
 
 
 # Das nächste Dorf (Taste N oder Knopf): Ring darum und eine Linie dorthin.
@@ -170,9 +236,9 @@ func _draw_guide(map: MapData) -> void:
 	var player: Node3D = get_tree().get_first_node_in_group(Player.LOCAL_GROUP) as Node3D
 	if guide == null or guide.village == null or player == null:
 		return
-	var whole := Rect2(0, 0, MAP_SIZE, MAP_SIZE)
-	var from: Vector2 = MapImage.to_map(map, player.global_position) * MAP_SIZE
-	var to: Vector2 = MapImage.to_map(map, Vector3(guide.village.center.x, 0, guide.village.center.y)) * MAP_SIZE
+	var whole := Rect2(0, 0, _map_size, _map_size)
+	var from: Vector2 = MapImage.to_map(map, player.global_position) * _map_size
+	var to: Vector2 = MapImage.to_map(map, Vector3(guide.village.center.x, 0, guide.village.center.y)) * _map_size
 	if not whole.has_point(from):
 		return
 	if whole.has_point(to):
@@ -188,13 +254,13 @@ func _draw_guide(map: MapData) -> void:
 # Besuchte Dörfer mit Namen, die anderen als blasser Punkt.
 func _draw_villages(map: MapData, font: Font) -> void:
 	for mark: Dictionary in village_marks():
-		var point: Vector2 = MapImage.to_map(map, mark["position"]) * MAP_SIZE
+		var point: Vector2 = MapImage.to_map(map, mark["position"]) * _map_size
 		var known: bool = mark["known"]
 		_overlay.draw_circle(point, 4.5 if known else 3.0, Color(0.75, 0.2, 0.12) if known else Color(0.35, 0.28, 0.22, 0.8))
 		_overlay.draw_circle(point, 4.5 if known else 3.0, Color.WHITE, false, 1.0)
 		if known:
 			var width: float = font.get_string_size(mark["label"], HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
-			var place := Vector2(clampf(point.x - width * 0.5, 2.0, MAP_SIZE - width - 2.0), point.y - 7.0)
+			var place := Vector2(clampf(point.x - width * 0.5, 2.0, _map_size - width - 2.0), point.y - 7.0)
 			_overlay.draw_string_outline(font, place, mark["label"], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 4, Color(1, 1, 1, 0.8))
 			_overlay.draw_string(font, place, mark["label"], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, INK_COLOR)
 
@@ -224,11 +290,11 @@ func _draw_npcs(map: MapData, font: Font) -> void:
 	# darunter hin – wo zuerst Platz ist. Ist nirgends Platz (viele Figuren auf einem Fleck), bleibt es beim Punkt.
 	var used: Array[Rect2] = []
 	for place: String in map.labels:
-		var place_point: Vector2 = MapImage.to_map(map, Vector3(map.labels[place].x, 0, map.labels[place].y)) * MAP_SIZE
+		var place_point: Vector2 = MapImage.to_map(map, Vector3(map.labels[place].x, 0, map.labels[place].y)) * _map_size
 		var place_width: float = font.get_string_size(place, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 		used.append(Rect2(place_point + Vector2(-place_width * 0.5, -13), Vector2(place_width, 16)))
 	for npc: Npc in npc_positions():
-		var point: Vector2 = MapImage.to_map(map, npc.global_position) * MAP_SIZE
+		var point: Vector2 = MapImage.to_map(map, npc.global_position) * _map_size
 		_overlay.draw_circle(point, 4.0, color)
 		_overlay.draw_circle(point, 4.0, Color.WHITE, false, 1.5)
 		var name_text: String = npc.data.display_name
@@ -265,7 +331,7 @@ func _draw_quest_targets(map: MapData, font: Font) -> void:
 	var number: int = 0
 	for target: Vector3 in quest_targets():
 		number += 1
-		var point: Vector2 = MapImage.to_map(map, target) * MAP_SIZE
+		var point: Vector2 = MapImage.to_map(map, target) * _map_size
 		_draw_mark(TARGET_ICON, point - Vector2(0, MARK_SIZE * 0.48), MARK_SIZE)  # die Spitze zeigt auf das Ziel
 		_overlay.draw_string_outline(font, point + Vector2(12, -14), str(number), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 4, Color(1, 1, 1, 0.8))
 		_overlay.draw_string(font, point + Vector2(12, -14), str(number), HORIZONTAL_ALIGNMENT_LEFT, -1, 16,
@@ -296,14 +362,14 @@ func quest_targets() -> Array[Vector3]:
 func _draw_story_sites(map: MapData, font: Font) -> void:
 	for mark: Dictionary in story_site_marks():
 		var map_point: Vector2 = MapImage.to_map(map, mark["position"]).clamp(Vector2.ZERO, Vector2.ONE)
-		var foot: Vector2 = map_point * MAP_SIZE
+		var foot: Vector2 = map_point * _map_size
 		_draw_mark(SITE_ICON, foot, MARK_SIZE * 0.85)
 		var text: String = mark["label"] if mark["known"] else "?"
 		var size: int = 14 if mark["known"] else 17
 		# Name rechts von der Markierung – oder links, wenn er sonst über den Kartenrand hinausragt.
 		var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 		var place := foot + Vector2(14, 5)
-		if place.x + width > MAP_SIZE:
+		if place.x + width > _map_size:
 			place.x = foot.x - 14 - width
 		_overlay.draw_string_outline(font, place, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 4,
 			Color(1, 1, 1, 0.8))
@@ -337,8 +403,8 @@ func _draw_player(map: MapData) -> void:
 	var position: Vector3 = player.global_position
 	if StoryInstances.is_instance_position(position):
 		return
-	var point: Vector2 = MapImage.to_map(map, position) * MAP_SIZE
-	if not Rect2(0, 0, MAP_SIZE, MAP_SIZE).has_point(point):
+	var point: Vector2 = MapImage.to_map(map, position) * _map_size
+	if not Rect2(0, 0, _map_size, _map_size).has_point(point):
 		return  # ausserhalb dieser Karte, siehe «Ganzes Land»
 	var heading: float = 0.0
 	if camera != null:
@@ -353,13 +419,13 @@ func _draw_player(map: MapData) -> void:
 
 
 func _draw_scale_and_north(map: MapData, scale: float, font: Font) -> void:
-	var origin := Vector2(MAP_SIZE - 150, MAP_SIZE - 24)
+	var origin := Vector2(_map_size - 150, _map_size - 24)
 	var length: float = map.scale_bar * scale
 	_overlay.draw_rect(Rect2(origin, Vector2(length, 6)), Color(0.15, 0.12, 0.1))
 	_overlay.draw_rect(Rect2(origin, Vector2(length * 0.5, 6)), Color.WHITE)
 	_overlay.draw_string(font, origin + Vector2(0, -6), "0 – %d m" % map.scale_bar, HORIZONTAL_ALIGNMENT_LEFT, -1,
 		13, Color(0.15, 0.12, 0.1))
-	var north := Vector2(MAP_SIZE - 30, 44)
+	var north := Vector2(_map_size - 30, 44)
 	_overlay.draw_colored_polygon(PackedVector2Array([north + Vector2(0, -22), north + Vector2(-9, 6),
 		north + Vector2(9, 6)]), Color(0.15, 0.12, 0.1))
 	_overlay.draw_string(font, north + Vector2(-6, 26), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 18,

@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c2mqaaxcxtnsj"
-path="res://.godot/imported/farbe.png-9a03ed7e4ca9a7c64b1345c3be31e5da.ctex"
+path.bptc="res://.godot/imported/farbe.png-9a03ed7e4ca9a7c64b1345c3be31e5da.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/farbe.png"
-dest_files=["res://.godot/imported/farbe.png-9a03ed7e4ca9a7c64b1345c3be31e5da.ctex"]
+dest_files=["res://.godot/imported/farbe.png-9a03ed7e4ca9a7c64b1345c3be31e5da.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0

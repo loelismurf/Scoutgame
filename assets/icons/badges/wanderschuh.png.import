@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://maywra5rm0ep"
-path="res://.godot/imported/wanderschuh.png-49da76f1117cabf44429aae1d27e6bea.ctex"
+path.bptc="res://.godot/imported/wanderschuh.png-49da76f1117cabf44429aae1d27e6bea.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/badges/wanderschuh.png"
-dest_files=["res://.godot/imported/wanderschuh.png-49da76f1117cabf44429aae1d27e6bea.ctex"]
+dest_files=["res://.godot/imported/wanderschuh.png-49da76f1117cabf44429aae1d27e6bea.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0

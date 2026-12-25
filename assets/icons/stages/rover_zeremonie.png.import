@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c7cnmu7bdu8yn"
-path="res://.godot/imported/rover_zeremonie.png-33f989de2f6d245f7c65f4fb4eb1f966.ctex"
+path.bptc="res://.godot/imported/rover_zeremonie.png-33f989de2f6d245f7c65f4fb4eb1f966.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/rover_zeremonie.png"
-dest_files=["res://.godot/imported/rover_zeremonie.png-33f989de2f6d245f7c65f4fb4eb1f966.ctex"]
+dest_files=["res://.godot/imported/rover_zeremonie.png-33f989de2f6d245f7c65f4fb4eb1f966.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0

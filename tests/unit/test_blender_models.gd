@@ -7,6 +7,7 @@ extends GutTest
 
 const MODELS_DIR: String = "res://assets/models/"
 const REFERENCE_FIGURE: String = "res://assets/models/reference/ref_figure_170.glb"
+const SURFACE_SHADER: Shader = preload("res://assets/materials/surface.gdshader")
 const PALETTE_MATERIAL: Material = preload("res://assets/materials/palette.tres")
 const FIGURE_HEIGHT: float = 1.70
 const TOLERANCE: float = 0.01
@@ -63,6 +64,9 @@ func test_painted_colors_are_stored_as_srgb() -> void:
 			var mesh: Mesh = (node as MeshInstance3D).mesh
 			for surface: int in mesh.get_surface_count():
 				var material := mesh.surface_get_material(surface) as BaseMaterial3D
+				var painted := mesh.surface_get_material(surface) as ShaderMaterial
+				if painted != null and painted.shader == SURFACE_SHADER:
+					assert_true(mesh.has_meta(&"srgb_colors"), "%s, Material «%s»: Eckpunktfarben als sRGB" % [path, painted.resource_name])
 				if material != null and material.vertex_color_use_as_albedo:
 					assert_true(material.vertex_color_is_srgb and mesh.has_meta(&"srgb_colors"),
 						"%s, Material «%s»: Eckpunktfarben als sRGB" % [path, material.resource_name])

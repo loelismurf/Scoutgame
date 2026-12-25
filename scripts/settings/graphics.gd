@@ -21,6 +21,8 @@ const SECTION: String = "graphics"
 ## Erster Start: dieses Profil auf Forward+, bzw. das zweite auf dem Compatibility-Renderer.
 const FIRST_START_PROFILE: String = "hoch"
 const FIRST_START_PROFILE_COMPATIBILITY: String = "niedrig"
+## Nachschärfen beim Auffüllen: 0 = stark, 2 = kaum.
+const FSR_SHARPNESS: float = 0.3
 ## Auswahl für die Bildrate (0 = unbegrenzt).
 const FPS_CHOICES: Array[int] = [30, 60, 90, 120, 144, 0]
 
@@ -31,6 +33,10 @@ var renderer_override_path: String = RENDERER_OVERRIDE_PATH
 var resolution_scale: float = 1.0
 var max_fps: int = 0
 var vsync: bool = true
+## Bildrate oben rechts anzeigen?
+var show_fps: bool = false
+## 3D-Bild auf grossen Bildschirmen mit FSR auffüllen (GraphicsProfile.sharp_lines)? Aus = immer jeden Bildpunkt rechnen.
+var use_upscaling: bool = true
 
 var _profiles: Array[GraphicsProfile] = []
 var _profile: GraphicsProfile
@@ -39,6 +45,7 @@ var _world: GameWorld = null
 
 func _ready() -> void:
 	load_settings()
+	get_tree().root.size_changed.connect(_apply_resolution)
 
 
 ## Alle Profile, vom niedrigsten zum höchsten.
@@ -84,6 +91,8 @@ func load_settings() -> void:
 	resolution_scale = clampf(float(file.get_value(SECTION, "resolution_scale", _profile.resolution_scale)), 0.5, 1.0)
 	max_fps = int(file.get_value(SECTION, "max_fps", 0))
 	vsync = bool(file.get_value(SECTION, "vsync", true))
+	show_fps = bool(file.get_value(SECTION, "show_fps", false))
+	use_upscaling = bool(file.get_value(SECTION, "use_upscaling", true))
 	if not has_file:
 		resolution_scale = _profile.resolution_scale
 	apply()
@@ -96,6 +105,8 @@ func save_settings() -> void:
 	file.set_value(SECTION, "resolution_scale", resolution_scale)
 	file.set_value(SECTION, "max_fps", max_fps)
 	file.set_value(SECTION, "vsync", vsync)
+	file.set_value(SECTION, "show_fps", show_fps)
+	file.set_value(SECTION, "use_upscaling", use_upscaling)
 	file.save(settings_path)
 	_write_renderer_override()
 
@@ -126,6 +137,23 @@ func set_vsync(enabled: bool) -> void:
 	_changed()
 
 
+func set_show_fps(enabled: bool) -> void:
+	show_fps = enabled
+	_changed()
+
+
+func set_use_upscaling(enabled: bool) -> void:
+	use_upscaling = enabled
+	_changed()
+
+
+## Anteil der Bildpunkte pro Richtung, den die Grafikkarte bei diesem Fenster wirklich rechnet.
+func effective_scale(window_lines: int) -> float:
+	if not use_upscaling or not _can_use_fsr() or _profile.sharp_lines <= 0 or window_lines <= _profile.sharp_lines:
+		return resolution_scale
+	return clampf(minf(resolution_scale, float(_profile.sharp_lines) / window_lines), 0.33, 1.0)
+
+
 ## Die Welt meldet sich an (scripts/world/game_world.gd); bei jeder Änderung wird sie neu eingestellt.
 func register_world(world: GameWorld) -> void:
 	_world = world
@@ -142,13 +170,10 @@ func apply() -> void:
 	if _profile == null:
 		return
 	var viewport: Viewport = get_tree().root
-	viewport.scaling_3d_scale = resolution_scale
-	viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if _profile.use_fsr and resolution_scale < 1.0 \
-		and running_renderer() == GraphicsProfile.FORWARD_PLUS else Viewport.SCALING_3D_MODE_BILINEAR
-	viewport.msaa_3d = _msaa_mode(_profile.msaa)
+	_apply_resolution()
 	viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if _profile.fxaa else Viewport.SCREEN_SPACE_AA_DISABLED
-	viewport.use_taa = _profile.taa
 	viewport.mesh_lod_threshold = _profile.mesh_lod_threshold
+	RenderingServer.global_shader_parameter_set(&"near_detail_reach", _profile.near_detail_reach)
 	RenderingServer.directional_shadow_atlas_set_size(_profile.shadow_atlas_size, true)
 	RenderingServer.directional_soft_shadow_filter_set_quality(_profile.soft_shadow_quality as RenderingServer.ShadowQuality)
 	RenderingServer.positional_soft_shadow_filter_set_quality(_profile.soft_shadow_quality as RenderingServer.ShadowQuality)
@@ -156,6 +181,25 @@ func apply() -> void:
 	if DisplayServer.get_name() != "headless":
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
 	_apply_world()
+
+
+# Auch nach jeder Änderung der Fenstergrösse: Erst dort zeigt sich, ob 2K oder 4K gebraucht wird.
+func _apply_resolution() -> void:
+	if _profile == null:
+		return
+	var viewport: Window = get_tree().root
+	var share: float = effective_scale(viewport.size.y)
+	viewport.scaling_3d_scale = share
+	var fills_up: bool = _can_use_fsr() and share < 1.0
+	viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2 if fills_up else Viewport.SCALING_3D_MODE_BILINEAR
+	viewport.fsr_sharpness = FSR_SHARPNESS
+	# FSR 2 glättet die Kanten selbst, MSAA und TAA wären doppelte Arbeit.
+	viewport.msaa_3d = Viewport.MSAA_DISABLED if fills_up else _msaa_mode(_profile.msaa)
+	viewport.use_taa = _profile.taa and not fills_up
+
+
+func _can_use_fsr() -> bool:
+	return _profile.use_fsr and running_renderer() == GraphicsProfile.FORWARD_PLUS
 
 
 func _changed() -> void:
@@ -173,7 +217,7 @@ func _apply_world() -> void:
 	streamer.set_load_distance(_profile.view_distance)
 	streamer.set_vegetation_density(_profile.vegetation_density)
 	if _world.cover != null:
-		_world.cover.density = _profile.vegetation_density
+		_world.cover.density = _profile.vegetation_density * _profile.cover_density
 		_world.cover.distance = _profile.cover_distance
 	var sun: DirectionalLight3D = _world.sun
 	if sun != null:

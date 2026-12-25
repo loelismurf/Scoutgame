@@ -8,7 +8,7 @@ extends SceneTree
 
 const BUILDINGS: String = "res://data/buildings/"
 const TARGET: String = "res://assets/icons/buildings/"
-const SIZE: int = 256
+const SIZE: int = 512
 ## Bauten, deren Szene anders heisst als der Bauplan (unter scenes/buildings/).
 const SCENES: Dictionary[String, String] = {"lagerzelt": "camp/tent_2p", "gruppenzelt": "camp/tent_group",
 	"lagertor": "camp/camp_gate", "fahnenmast": "camp/flagpole", "wimpelkette": "camp/pennant_line",

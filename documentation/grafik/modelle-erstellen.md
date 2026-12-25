@@ -351,7 +351,7 @@ Bildertour mit `--nur=requisiten`.
 
 ### Gegenstände und Icons
 
-Zu jedem Gegenstand gehören ein **Icon** (`assets/icons/items/<id>.png`, 256 × 256) und ein **Modell**
+Zu jedem Gegenstand gehören ein **Icon** (`assets/icons/items/<id>.png`, 512 × 512) und ein **Modell**
 (`assets/models/items/<id>.glb`). Beide stehen in der Gegenstandsdatei `data/items/<id>.tres` (Felder `icon`, `model`).
 Fenster zeigen das Icon mit `ItemIcon.create(item, size)`. Bilder: [Ergebnis](gegenstaende_ergebnis/fenster_und_stube.jpg),
 Bildertour mit `--nur=gegenstaende`.

@@ -486,6 +486,8 @@ func request_use_door(player_id: int, door: InstanceDoor) -> RequestResult:
 		return RequestResult.failure("Unbekannte Instanz.")
 	if not door.required_quest.is_empty() and not state.quest_log.is_active(door.required_quest):
 		return _fail(player_id, door.closed_text)
+	if door.required_item != null and state.inventory.count(door.required_item.id) == 0:
+		return _fail(player_id, tr("Werkzeug benötigt: %s") % door.required_item.display_name)
 	var outside: Vector3 = _player_nodes[player_id].global_position
 	var spawn: Transform3D = instances.open_for(player_id, door.instance_id, outside,
 		door.global_rotation.y + PI)
@@ -519,6 +521,47 @@ func request_tie_knot(player_id: int, knot_id: String, sequence: PackedInt32Arra
 	grant_xp(player_id, xp, knot.reward_skills)
 	_process_quest_event(player_id, QuestEvent.new(QuestEvent.MINIGAME_DONE, "knot:" + knot.id))
 	return RequestResult.success()
+
+
+## Feuer-Minispiel: Der Spieler hat die Feuerstelle in dieser Reihenfolge vorbereitet (Indizes in FireGameData.steps).
+func request_light_fire(player_id: int, fire: Campfire, sequence: PackedInt32Array) -> RequestResult:
+	if get_state(player_id) == null or fire == null:
+		return RequestResult.failure("Hier ist keine Feuerstelle.")
+	if not _is_near(player_id, fire.global_position, GameData.rules.max_use_distance):
+		return _fail(player_id, "Das ist zu weit weg.")
+	if not GameData.fire_game.is_correct(sequence):
+		return _fail(player_id, "So brennt das Feuer nicht – versuch es nochmals.")
+	_process_quest_event(player_id,
+		QuestEvent.new(QuestEvent.MINIGAME_DONE, FireGameData.PREFIX + fire.quest_interaction_id))
+	return RequestResult.success()
+
+
+## Karte lesen: Der Spieler hat diese Stelle angeklickt (x = Osten, y = Süden). Zählt nur, wenn eine Aufgabe danach fragt.
+func request_mark_map(player_id: int, place: Vector2) -> RequestResult:
+	var state: PlayerState = get_state(player_id)
+	if state == null:
+		return RequestResult.failure("Unbekannter Spieler.")
+	var direction: String = ""
+	for quest_id: String in state.quest_log.get_active_ids():
+		var objective := state.quest_log.get_current_objective(quest_id) as MapObjective
+		if objective == null:
+			continue
+		if objective.is_hit(place):
+			_notify(player_id, "Gefunden! Die Stelle ist jetzt auf deiner Karte markiert.")
+			_process_quest_event(player_id, QuestEvent.new(QuestEvent.MAP_MARKED, objective.mark_id))
+			_reach_places_around(player_id)
+			return RequestResult.success()
+		direction = objective.direction_from(place)
+	if direction.is_empty():
+		return RequestResult.failure("Gerade sucht keine Aufgabe eine Stelle auf der Karte.")
+	return _fail(player_id, tr("Noch nicht ganz: Such weiter %s.") % direction)
+
+
+# Wer schon am nächsten Ziel steht, soll nicht zuerst hinaus- und wieder hineinlaufen müssen.
+func _reach_places_around(player_id: int) -> void:
+	for location: QuestLocation in get_tree().get_nodes_in_group(QuestLocation.GROUP):
+		if location.overlaps_body(_player_nodes[player_id]):
+			_process_quest_event(player_id, QuestEvent.new(QuestEvent.LOCATION_REACHED, location.location_id))
 
 
 ## Eine Wissensfrage (data/knowledge/) beantworten. Falsch geraten kostet nichts, man darf gleich nochmals.
@@ -944,11 +987,20 @@ func start_story(player_id: int) -> void:
 	if state == null:
 		return
 	for quest: QuestData in GameData.get_all_quests():
-		if quest.auto_start and state.quest_log.can_accept(quest) and state.quest_log.accept(quest):
+		if quest.auto_start and not _is_story_past(state.quest_log, quest) and state.quest_log.can_accept(quest) and state.quest_log.accept(quest):
 			_notify(player_id, tr("Neue Hauptaufgabe: %s") % quest.title)
 			player_message.emit(player_id, quest.title, quest.offer_text)
 			_process_quest_event(player_id, QuestEvent.new(QuestEvent.INVENTORY_CHANGED))
 	endless.continue_for(player_id)
+
+
+# Nachträglich eingefügte Hauptaufgaben überspringen, wenn ein alter Spielstand schon weiter ist.
+func _is_story_past(quest_log: QuestLog, quest: QuestData) -> bool:
+	for later: QuestData in GameData.get_all_quests():
+		if later.auto_start and quest.id in later.required_quests \
+				and (quest_log.is_active(later.id) or quest_log.is_completed(later.id)):
+			return true
+	return false
 
 
 ## Figur an einen Ort versetzen (Story-Instanz). Der Server bestimmt; Mitspieler werden mitgeteilt.

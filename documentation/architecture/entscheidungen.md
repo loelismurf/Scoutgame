@@ -1056,3 +1056,27 @@ Vorlage für neue Einträge:
 - Alternativen: Texte behalten und zusätzlich prüfen (dann verspricht das Spiel wieder Dinge, die es nicht gibt).
 - Folgen: Fähigkeiten ohne vorhandene Inhalte zeigen vorerst keine Freischaltung. Hauptgeschichte, gute Taten, Jobs und Lager bleiben
   ohne Stufe spielbar. Der Nebellauf braucht Orientierung 4 statt 7 wie im Konzept, sonst käme er erst nach der Geschichte.
+
+## E-077: Kapitel 1 lehrt Karte, Werkzeug und Feuer durch Tun
+- Datum: 2026-12-25
+- Entscheid: Neue Aufgabe `main_1_weg` (Stelle über Rasterfelder auf der Karte finden), selbst gemachter Hebel für die Heimtür, Feuer-Minispiel
+  mit begründeter Reihenfolge. Der Server prüft Kartenklick, Hebel und Reihenfolge; das Anblasen der Glut ist reine Darstellung.
+- Alternativen: alle Aufgaben neu nummerieren (hätte Spielstände, Abzeichen und Chat-Freigabe verschoben).
+- Folgen: Alte Spielstände überspringen die eingefügte Aufgabe (`Server._is_story_past`). Das gilt auch für künftig eingefügte Hauptaufgaben.
+
+## E-078: Neue Spielerinnen und Spieler kommen am Bahnhof an, die Welt erscheint erst fertig
+- Datum: 2026-12-25
+- Entscheid: Ladebild bis die nahe Landschaft steht, kurze Einleitung, Start am Bahnhof mit Blick aufs Dorf, Tastenhinweise einzeln statt
+  einer langen Zeile. Die Szene wird im Hauptthread in kleinen Schritten gelesen.
+- Alternativen: `ResourceLoader.load_threaded_request` (beim Testen blieb der Start in 1 von 12 Läufen hängen, Ursache nicht gefunden);
+  den Startplatz in `main.tscn` verschieben (fast alle Tests und die Rücksetzung nach einem Sturz hängen daran).
+- Folgen: Der Start dauert bis zur fertigen Welt etwa 8 Sekunden (Entwickler-PC). Der alte Platz vor dem Pfadiheim bleibt für Stürze und Tests.
+
+## E-079: Schärfe für 2K und 4K: mehr Struktur in der Nähe, FSR 2 statt aller Bildpunkte
+- Datum: 2026-12-25
+- Entscheid: Flache Zeichen (Karte, Logos) sind Vektorgrafik, gemalte Icons werden aus den Quellen grösser gerechnet. Nahe Flächen bekommen
+  eine feine zweite Lage im Shader, Wege und Wiesen wiederholen sich nicht mehr sichtbar. Auf grossen Bildschirmen füllt FSR 2 auf.
+- Alternativen: alle gemalten Bilder als Vektoren (Malerei wird dabei flach und verliert Details); überall zehnmal so viele Dreiecke und
+  Bildpunkte (4K lief schon vorher nur mit 43 Bildern pro Sekunde).
+- Folgen: 4K läuft schneller als vorher, Full HD etwas langsamer. Beim Laufen ist das aufgefüllte Bild etwas weicher als im Stehen.
+  Bodentexturen, runde Abzeichen und Figuren sind durch ihre Quellen begrenzt.

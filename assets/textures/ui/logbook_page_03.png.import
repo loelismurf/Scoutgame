@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d24m0c4iu2yo4"
-path="res://.godot/imported/logbook_page_03.png-ac0a95e6a7ab69c786b46d8765328622.ctex"
+path.bptc="res://.godot/imported/logbook_page_03.png-ac0a95e6a7ab69c786b46d8765328622.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/ui/logbook_page_03.png"
-dest_files=["res://.godot/imported/logbook_page_03.png-ac0a95e6a7ab69c786b46d8765328622.ctex"]
+dest_files=["res://.godot/imported/logbook_page_03.png-ac0a95e6a7ab69c786b46d8765328622.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
