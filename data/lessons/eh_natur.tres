@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="LessonData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/lesson_data.gd" id="1_lesson"]
+[ext_resource type="Script" path="res://scripts/data_types/lesson_step.gd" id="2_step"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2_step")
+kind = 1
+prompt = "Du findest eine Zecke am Bein. Was machst du?"
+options = Array[String](["Mit einer Pinzette ganz nah an der Haut fassen", "Langsam und gerade herausziehen", "Die Stelle desinfizieren", "Datum aufschreiben und die Stelle beobachten"])
+explanation = "Je schneller sie weg ist, desto besser. Kein Öl, kein Leim. Wird die Stelle grösser und rot: zum Arzt."
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Wie beugst du Zecken vor?"
+options = Array[String](["Lange Hosen, Zeckenspray und am Abend den Körper absuchen", "Barfuss durchs hohe Gras laufen", "Viel Zucker essen"])
+explanation = "Zecken sitzen in Gräsern und Büschen. Sie mögen Kniekehlen, Achseln und den Haaransatz."
+
+[sub_resource type="Resource" id="step_3"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Nach einem Wespenstich schwillt das Gesicht an, und das Atmen fällt schwer. Was tust du?"
+options = Array[String](["Sofort 144 rufen und ein Notfallmedikament geben, falls die Person eines dabei hat", "Abwarten bis morgen", "Einen Spaziergang machen"])
+explanation = "Das ist eine allergische Reaktion und lebensgefährlich. Frag vor jedem Lager, wer Allergien hat."
+
+[sub_resource type="Resource" id="step_4"]
+script = ExtResource("2_step")
+kind = 1
+prompt = "Jemand ist am Ertrinken. Was machst du?"
+options = Array[String](["Um Hilfe rufen und alarmieren", "Etwas zuwerfen, das schwimmt, oder einen Ast hinhalten", "Nur ausgebildete Personen gehen ins Wasser", "An Land: Atmung prüfen und warm halten"])
+explanation = "Wer ertrinkt, klammert sich fest. Darum hilfst du vom Ufer aus."
+
+[sub_resource type="Resource" id="step_5"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Was gehört in jede Gruppenapotheke?"
+options = Array[String](["Handschuhe, Kompressen, Binden, Pflaster, Desinfektion, Pinzette und Rettungsdecke", "Taschenmesser, Schnur und Landjäger", "Nur Hustensirup"])
+explanation = "Kontrolliere vor jedem Anlass Inhalt und Ablaufdaten. Medikamente gibst du nie ohne Erlaubnis der Eltern ab."
+
+[resource]
+script = ExtResource("1_lesson")
+id = "eh_natur"
+topic = "erste_hilfe"
+display_name = "Zecken, Stiche, Baden"
+order_index = 6
+intro = "Die meisten Tiere tun dir nichts. Und bei den anderen weisst du, was zu tun ist."
+steps = Array[ExtResource("2_step")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3"), SubResource("step_4"), SubResource("step_5")])
+reward_xp = 30
+reward_skills = Array[String](["erste_hilfe"])

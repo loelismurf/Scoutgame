@@ -16,6 +16,7 @@ safety_hint_id = "kraeuter"
 [resource]
 script = ExtResource("1_harvest")
 id = "wiesenkraeuter"
+find_text = "Kräuter auf der Wiese"
 first_step = SubResource("Pick")
 regrow_seconds = 600.0
 hit_effect = &"leaves"

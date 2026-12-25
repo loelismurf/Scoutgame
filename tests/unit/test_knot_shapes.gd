@@ -12,12 +12,24 @@ const CROSSINGS: Dictionary = {
 	"weberknoten": ["UOOUUOUO", "OUOUUO"],
 	"zimmermannsstich": ["UOUOUOUOUOUOUO"],
 	"palstek": ["OUUOOUOUUOUOOU"],
+	"flaschenknoten": ["UOOUUOUOOU"],  # die Bucht geht unter dem langen Seil durch und über den Rand des Auges
+	"fuhrmannsknoten": ["OUOOOUUUOUUOOU"],  # O U O und U O U: dreimal verdreht, dann die Bucht
+	"brezelknoten": ["UOUOUO" + "UOUOUO"],  # zwei gleiche halbe Schläge
+	"doppelter_achter": ["OOUUOOUUOOUUOOUU" + "UUOOUUOOUUOOUUOO"],  # der Achter, überall mit zwei Seilen
+	"ankerknoten": ["UOOU"],  # beide Enden unter dem Querstück
+	"prusikknoten": ["UOUOUO" + "OUOUOU", "OUOU" + "UOUO"],  # links und rechts je zwei Windungen ums Hauptseil
+	"spannerknoten": ["UOOUUOUOOUOUUOUOOUUOUOUOUO"],
 }
 # V = vor der Stange durch, H = hinten durch. Zuerst die senkrechte, dann die waagrechte Stange.
 const POLES: Dictionary = {
 	"mastwurf": ["VHVHV"],  # immer in derselben Richtung herum
 	"zimmermannsstich": ["HVV"],
-	"kreuzbund": ["VHVHV" + "HHHHHH" + "VVVV", "VVVVVV" + "HHHH" + "VHVHV"],
+	"brezelknoten": ["VH"],
+	"ankerknoten": ["VH" + "HV"],
+	"spannerknoten": ["VH"],
+	"kreisbund": ["VHVHV" + "HHHHHHHH" + "VVVV", "VVVVVVVV" + "HHHH" + "VH"],  # vier Runden, zwei Würgeschläge, Brezel
+	"kreuzbund": ["VHVHV" + "VHVHVHVHVHVH" + "VVVV", "VVVVVV" + "HHHH" + "VH"],  # vorne schräg über beide, hinten nur um die Senkrechte
+	"dreibeinbund": ["VHVHV" + "HVHVHV", "HVHVHV" + "HV", "VHVHVH" + "HVH"],  # abwechselnd vor und hinter den Stangen
 }
 
 
@@ -41,11 +53,21 @@ func test_ropes_never_touch_at_a_crossing() -> void:
 func test_ropes_run_in_front_of_or_behind_the_poles() -> void:
 	for knot: KnotData in GameData.get_all_knots():
 		var poles: Array[Dictionary] = knot.get_poles()
+		if knot.id in ["parallelbund", "schiefer_parallelbund"]:
+			continue  # um beide Stangen gewickelt: siehe test_parallel_lashings_wrap_both_poles
 		assert_eq(poles.size(), POLES.get(knot.id, []).size(), knot.id)
 		for tight: bool in [false, true]:
 			for index: int in poles.size():
 				assert_eq(_read_pole(_lines(knot, tight)[0], poles[index]), POLES[knot.id][index],
 					"%s, Stange %d, festgezogen: %s" % [knot.id, index, tight])
+
+
+func test_parallel_lashings_wrap_both_poles() -> void:
+	for id: String in ["parallelbund", "schiefer_parallelbund"]:
+		var knot: KnotData = GameData.get_knot(id)
+		for pole: Dictionary in knot.get_poles():
+			var sides: String = "".join(_lines(knot, false).map(func(line: PackedVector3Array) -> String: return _read_pole(line, pole)))
+			assert_gt(sides.count("VHV"), 3, "%s: mehrmals vorne und hinten herum" % id)
 
 
 func test_steps_lead_the_rope_to_the_points() -> void:
@@ -99,7 +121,7 @@ func _read_pole(line: PackedVector3Array, pole: Dictionary) -> String:
 	var last: String = ""
 	for point: Vector3 in line:
 		var side: String = ""
-		if (pole.rect as Rect2).has_point(Vector2(point.x, point.y)):
+		if KnotData.is_on_pole(pole, Vector2(point.x, point.y)):
 			side = "V" if point.z > pole.height else "H"
 		if side != last:
 			text += side

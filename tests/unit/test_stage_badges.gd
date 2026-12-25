@@ -56,6 +56,8 @@ func _is_possible(task: BadgeTask) -> bool:
 		"weathers_seen": GameData.list_resource_files("res://data/weather/").size(),
 		"animals_seen": GameData.list_resource_files("res://data/animals/").size(),
 		"people_met": GameData.get_all_npcs().size()}
+	for topic: String in LessonData.TOPICS:
+		limits[LessonData.TOPIC_COUNTER + topic] = GameData.get_lessons(topic).size()
 	if limits.has(task.stat):
 		return task.amount <= limits[task.stat]
 	if task.stat in PLAIN_STATS:

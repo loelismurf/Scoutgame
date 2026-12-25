@@ -9,6 +9,7 @@
 [resource]
 script = ExtResource("1_gather_source_data")
 id = "totholz"
+find_text = "Totholz am Boden im Wald"
 prompt_text = "Totholz zerlegen"
 item = ExtResource("2_holz")
 amount = 2

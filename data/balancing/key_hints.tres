@@ -71,6 +71,15 @@ practice_seconds = 0.0
 max_seconds = 40.0
 needs_quest = "main_1_weg"
 
+[sub_resource type="Resource" id="Hint_look"]
+script = ExtResource("2_hint")
+id = "look"
+text = "%s: umsehen, ohne zu gehen – mit freiem Mauszeiger"
+actions = Array[StringName]([&"toggle_free_look"])
+practice_seconds = 0.0
+max_seconds = 15.0
+needs_quest = "main_1_weg"
+
 [sub_resource type="Resource" id="Hint_build"]
 script = ExtResource("2_hint")
 id = "build"
@@ -82,5 +91,5 @@ needs_quest = "main_2_3"
 
 [resource]
 script = ExtResource("1_config")
-hints = Array[ExtResource("2_hint")]([SubResource("Hint_walk"), SubResource("Hint_sprint"), SubResource("Hint_jump"), SubResource("Hint_help"), SubResource("Hint_water"), SubResource("Hint_inventory"), SubResource("Hint_journal"), SubResource("Hint_map"), SubResource("Hint_build")])
+hints = Array[ExtResource("2_hint")]([SubResource("Hint_walk"), SubResource("Hint_sprint"), SubResource("Hint_jump"), SubResource("Hint_help"), SubResource("Hint_water"), SubResource("Hint_inventory"), SubResource("Hint_journal"), SubResource("Hint_map"), SubResource("Hint_look"), SubResource("Hint_build")])
 pause_seconds = 3.0

@@ -27,11 +27,12 @@ func _ready() -> void:
 	_hud.process_mode = Node.PROCESS_MODE_DISABLED
 
 
-## Vom Ladebild aufgerufen, sobald die Welt steht: beim ersten Mal die Einleitung, sonst gleich losspielen.
+## Vom Ladebild aufgerufen, sobald die Welt steht: beim ersten Mal die Einleitung und die Anleitung, sonst gleich losspielen.
 func start_playing() -> void:
 	if ArrivalIntro.should_play(_player):
 		var intro := ArrivalIntro.new()
 		intro.player = _player
+		intro.finished.connect(_hud.open_guide)
 		intro.finished.connect(_hud.start_key_hints)
 		add_child(intro)
 	else:

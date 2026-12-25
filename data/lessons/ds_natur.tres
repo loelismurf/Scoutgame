@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="LessonData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/lesson_data.gd" id="1_lesson"]
+[ext_resource type="Script" path="res://scripts/data_types/lesson_step.gd" id="2_step"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Was machst du mit deinem Abfall?"
+options = Array[String](["Alles wieder mitnehmen", "Vergraben", "Ins Feuer werfen"])
+explanation = "Ein Zigarettenstummel vergiftet viele Liter Wasser, eine Aludose liegt Hunderte Jahre."
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Du findest ein Rehkitz allein im Gras. Was tust du?"
+options = Array[String](["Nicht berühren und leise weggehen", "Mit nach Hause nehmen", "Streicheln"])
+explanation = "Die Mutter ist in der Nähe. Riecht das Kitz nach Mensch, nimmt sie es vielleicht nicht mehr an."
+
+[sub_resource type="Resource" id="step_3"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Welche Wege nimmst du in einer Wildruhezone?"
+options = Array[String](["Nur die markierten Wege", "Keine, sie sind alle offen", "Quer durch den Wald"])
+explanation = "Vor allem im Winter kostet Flucht die Tiere Kraft, die ihnen nachher fehlt."
+
+[sub_resource type="Resource" id="step_4"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Was darfst du pflücken?"
+options = Array[String](["Kleine Mengen, die du kennst und die nicht geschützt sind", "Alles, was schön ist", "Ganze Sträucher"])
+explanation = "Eine Handvoll reicht. Und essen darfst du nur, was du sicher kennst."
+
+[sub_resource type="Resource" id="step_5"]
+script = ExtResource("2_step")
+kind = 1
+prompt = "Ihr brecht das Lager ab. Was gehört dazu?"
+options = Array[String](["Material abbauen und versorgen", "Löcher zuschütten und Grasziegel einsetzen", "In einer Reihe über den Platz gehen und alles auflesen", "Dem Landbesitzer danke sagen"])
+explanation = "Der beste Lagerplatz ist einer, dem man nichts mehr ansieht."
+
+[resource]
+script = ExtResource("1_lesson")
+id = "ds_natur"
+topic = "draussen"
+display_name = "Zu Gast in der Natur"
+order_index = 7
+intro = "Der Wald ist das Zuhause von vielen. Wir sind nur zu Besuch."
+steps = Array[ExtResource("2_step")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3"), SubResource("step_4"), SubResource("step_5")])
+reward_xp = 30
+reward_skills = Array[String](["orientierung", "ueberleben"])

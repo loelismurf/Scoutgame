@@ -1,11 +1,15 @@
 # Minikarte unten rechts: rund, Norden ist immer oben, der Pfeil in der Mitte zeigt die Blickrichtung.
 # Zoomen mit Bild hoch / Bild runter oder den Knöpfen + und −. Taste N oder der Dorf-Knopf zeigt das nächste Dorf
-# (VillageGuide). Aufgabenziele und das nächste Dorf stehen als Pfeil am Rand, solange sie ausserhalb liegen.
+# (VillageGuide). Taste H blendet sie aus und ein. Ist der Mauszeiger frei (Umsehen mit V), öffnet ein Klick die grosse
+# Karte, und das Mausrad zoomt. Aufgabenziele und das nächste Dorf stehen als Pfeil am Rand, solange sie ausserhalb liegen.
 #
 # Das Kartenbild zeichnet MapImage im Hintergrund aus dem Gelände, immer nur für die Umgebung der Figur.
 # Einstellungen: data/map/minimap.tres. Wird vom HUD im Code erzeugt. Liest nur – ändert nichts.
 class_name Minimap
 extends Control
+
+## Klick auf die Karte: Das HUD öffnet die grosse Karte.
+signal map_requested
 
 const CONFIG: MinimapConfig = preload("res://data/map/minimap.tres")
 const TARGET_ICON: Texture2D = preload("res://assets/icons/map/ziel.svg")
@@ -43,12 +47,15 @@ func _ready() -> void:
 	var total := Vector2(CONFIG.size, CONFIG.size + TEXT_HEIGHT)
 	custom_minimum_size = total
 	size = total
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	tooltip_text = "Karte öffnen"
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_add_button("+", Vector2(-20, CONFIG.size - 62), "Näher", change_zoom.bind(-1))
 	_add_button("−", Vector2(-20, CONFIG.size - 32), "Weiter", change_zoom.bind(1))
 	_village_button = _add_button("⌂", Vector2(-20, 6), "Nächstes Dorf zeigen", func() -> void: VillageGuide.of(self).toggle())
 	_village_button.toggle_mode = true
+	_add_button("×", Vector2(CONFIG.size - 24, 0), "Minikarte ausblenden", Graphics.set_show_minimap.bind(false))
 	Events.menu_toggled.connect(func(is_open: bool) -> void: _menu_open = is_open)
 	Events.build_mode_changed.connect(func(is_active: bool) -> void: _is_building = is_active)
 
@@ -74,6 +81,27 @@ func _add_button(text: String, place: Vector2, hint: String, action: Callable) -
 	button.pressed.connect(action)
 	add_child(button)
 	return button
+
+
+func _gui_input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if click == null or not click.pressed:
+		return
+	match click.button_index:
+		MOUSE_BUTTON_LEFT:
+			map_requested.emit()
+		MOUSE_BUTTON_WHEEL_UP:
+			change_zoom(-1)
+		MOUSE_BUTTON_WHEEL_DOWN:
+			change_zoom(1)
+		_:
+			return
+	accept_event()
+
+
+# Nur der runde Teil reagiert auf die Maus.
+func _has_point(point: Vector2) -> bool:
+	return point.distance_to(Vector2.ONE * CONFIG.size * 0.5) <= CONFIG.size * 0.5
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -109,7 +137,7 @@ func is_ready() -> bool:
 
 func _process(delta: float) -> void:
 	var player: Player = get_tree().get_first_node_in_group(Player.LOCAL_GROUP) as Player
-	visible = player != null and not _menu_open and not StoryInstances.is_instance_position(player.global_position)
+	visible = player != null and Graphics.show_minimap and not _menu_open and not StoryInstances.is_instance_position(player.global_position)
 	_take_picture()
 	if not visible:
 		return

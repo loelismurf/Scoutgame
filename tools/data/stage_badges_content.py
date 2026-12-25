@@ -60,8 +60,11 @@ STATS = {
     "mastwurf": ("knot:mastwurf", "Den Mastwurf knüpfen"),
     "palstek": ("knot:palstek", "Den Palstek knüpfen"),
     "kreuzbund": ("knot:kreuzbund", "Den Kreuzbund knüpfen"),
-    "spierenstich": ("knot:spierenstich", "Den Spierenstich knüpfen"),
-    "zimmermannsstich": ("knot:zimmermannsstich", "Den Zimmermannsstich knüpfen"),
+    "spierenstich": ("knot:spierenstich", "Den Spierenstich (Fischer) knüpfen"),
+    "zimmermannsstich": ("knot:zimmermannsstich", "Den Maurerknoten knüpfen"),
+    "kurs_eh": ("lessons_erste_hilfe", "Kurse in Erster Hilfe am Übungsposten machen"),
+    "kurs_ue": ("lessons_uebermitteln", "Kurse im Übermitteln am Übungsposten machen"),
+    "kurs_ds": ("lessons_draussen", "Kurse zu Draussen sein am Übungsposten machen"),
     "lieder": ("songs_learned", "Verschiedene Lieder lernen"),
     "musik": ("songs_played", "Am Feuer Musik machen"),
     "bogen": ("archery_rounds", "Eine Runde Bogenschiessen"),
@@ -297,7 +300,7 @@ STEPS = {
          " | fuss 15000 : 15 Kilometer wandern (Meter zu Fuss) | ?druckverband | ?wunde | ?zecke | ?sonnenstich | ?seitenlage | ?fairplay | ?giftpflanzen | ?geschuetzt | abfall_bach : Etwas für die Umwelt tun: Abfall einsammeln"
          " | ?baeume | ?gewitter | ?versprechen | musik 3 : Lieder anstimmen | ?weltpfadi | basteln 10 : Etwas schnitzen und werken | naehen 3 : Stoff gestalten | spez_pfadi 3"),
         ("3. Etappe: Verantwortung übernehmen", "Selbst Verantwortung tragen und anderen etwas beibringen.",
-         "nach_pfadi_2 | ?feuer_ohne | ?feuer_loeschen | ?knoten_wozu | knoten_neu 9 : Alle Knoten der Knotentafel können | ?morsearten | seilbruecke 2 | ?seilkunde | ?lagerplatz | ?werkzeugpflege"
+         "nach_pfadi_2 | ?feuer_ohne | ?feuer_loeschen | ?knoten_wozu | knoten_neu 12 : Zwölf verschiedene Knoten und Bünde können | ?morsearten | seilbruecke 2 | ?seilkunde | ?lagerplatz | ?werkzeugpflege"
          " | ?essbar | sammeln 200 : Aus der Natur sammeln, was die Küche und der Bau brauchen | ?lebensmittel | ?verbrennungsgrade | ?transport | ?ueberwachen | kompass | ?einschneiden | ?azimut"
          " | nebellauf : Einen Weg ohne Hilfe finden: Orientierungslauf im Nebel | ?kroki | ?spiel_anpassen | tee 3 | ?naturgefahren | ?wetterregeln | ?polarstern | ?sternbilder"
          " | rudel : Jüngeren etwas beibringen: einen Samstag mit dem Rudel leiten | ?stille | ?gesetz_sinn | gute_tat 10 : Anderen eine Freude machen: gute Taten | planen 2 : Lager selbst planen | basteln 20 : Eigene Werkideen umsetzen | spez_pfadi 5"),
@@ -364,7 +367,7 @@ _THEME_TASKS = {
         "fuss 40000 | schwimmen 600 | bogen 15 | punkte 32 | nebellauf : An einem Orientierungslauf teilnehmen",
         "fuss 100000 | schwimmen 1500 | bogen 30 | punkte 38 | talrand"),
     "ueberleben": ("Mit wenig Hilfsmitteln draussen zurechtkommen.",
-        "?essbar | ?biwak | ?feuer_ohne | ?gewitter | ?naturgefahren | ?keine_spuren | beil : Eigenes Werkzeug herstellen: ein Beil | beeren 10 | pilze 10 | fackel 2 : Feuer transportieren: Fackeln herstellen | regen 5 | schlafsack",
+        "kurs_ds 7 | ?essbar | ?biwak | ?feuer_ohne | ?gewitter | ?naturgefahren | ?keine_spuren | beil : Eigenes Werkzeug herstellen: ein Beil | beeren 10 | pilze 10 | fackel 2 : Feuer transportieren: Fackeln herstellen | regen 5 | schlafsack",
         "?wetter_ausruestung | sammeln 300 | fische 10 | bratfisch 3 | regen 15 | feuerabend 25 | nachtwanderung | essen 20",
         "sammeln 800 | regen 40 | essen 60 | gipfel | talrand | rast 20 | nebellauf"),
     "velo": (_VELO,
@@ -392,11 +395,11 @@ _THEME_TASKS = {
         "?foto_recht | leute 15 | doerfer 10 | kapitel 4 | post 4",
         "leute 18 | doerfer 25 | kapitel 7 | geschichten 1 | post 10"),
     "samariterei": ("Bei Verletzungen richtig helfen und Unfälle verhüten.",
-        "?unfall | ?alarmieren | ?seitenlage | ?druckverband | ?wunde | ?verbrennung | ?zecke | ?sanikasten | samariterknoten | sanitaet 1 | tee 1 : Für Kranke einen Kräutertee kochen",
+        "?unfall | ?alarmieren | ?seitenlage | ?druckverband | ?wunde | ?verbrennung | ?zecke | ?sanikasten | kurs_eh 6 | samariterknoten | sanitaet 1 | tee 1 : Für Kranke einen Kräutertee kochen",
         "?verbrennungsgrade | ?transport | ?ueberwachen | sanitaet 2 | einkauf 2 | gute_tat 15",
         "?alpines_notsignal | sanitaet 4 | noa : Bei einer Suche helfen: Noa finden | gute_tat 40 | einkauf 5"),
     "uebermittlung": ("Botschaften senden, auch geheime.",
-        "?morsen | ?morsearten | ?sos | ?funken | ?geheimschrift | ?wegzeichen | post 1 : Eine Nachricht überbringen: Post ins Nachbardorf | gesten 5 : Sich ohne Worte verständigen",
+        "?morsen | ?morsearten | ?sos | ?funken | ?geheimschrift | ?wegzeichen | kurs_ue 6 | post 1 : Eine Nachricht überbringen: Post ins Nachbardorf | gesten 5 : Sich ohne Worte verständigen",
         "?alpines_notsignal | post 4 | gruss 50 | doerfer 6 | wegweiser",
         "?daten | post 12 | gruss 120 | doerfer 20 | grat : Ein Lichtsignal tragen: die Laterne über den Grat"),
     "karte": ("Sich überall zurechtfinden.",

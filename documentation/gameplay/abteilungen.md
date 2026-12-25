@@ -5,8 +5,8 @@ Stand: Block D. Konzept: [Vereinssystem 5.2–5.5](../konzept/04-vereinssystem.m
 ## Im Spiel
 
 - **Abteilungswiese** westlich der Hauptstrasse (Weg bei z = 44): Abteilungstafel, Materiallager und vier
-  Lagerplätze (Fuchs, Dachs, Reh, Luchs). Das Fenster geht auch überall mit **G** auf.
-- **Gründen** (ab Kapitel 2 der Geschichte): Name, Logo aus Bausteinen (Form, Muster, Symbol, 3 Farben),
+  Lagerplätze (Fuchs, Dachs, Reh, Luchs). Eine Vereinstafel steht in jedem Dorf (E-093). Das Fenster geht auch überall mit **G** auf.
+- **Gründen** (nach der Ausbildung, Kapitel 1): Name, Logo aus Bausteinen (Form, Muster, Symbol, 3 Farben),
   2 Krawattenfarben, Schwerpunkt, offen/auf Anfrage, kurze Beschreibung aus Textbausteinen oder eigenem
   Text. Kein Bild-Upload.
 - **Beitreten** über das Verzeichnis: offene Abteilungen direkt, sonst als Anfrage an die Leitung. Jede Person

@@ -10,6 +10,8 @@ extends Node
 
 ## Profil, Auflösung oder Bildrate haben sich geändert.
 signal settings_changed
+## Minikarte ein- oder ausgeblendet.
+signal minimap_toggled
 
 const PROFILES_DIR: String = "res://data/graphics/"
 const SETTINGS_PATH: String = "user://settings.cfg"
@@ -35,6 +37,8 @@ var max_fps: int = 0
 var vsync: bool = true
 ## Bildrate oben rechts anzeigen?
 var show_fps: bool = false
+## Minikarte unten rechts anzeigen?
+var show_minimap: bool = true
 ## 3D-Bild auf grossen Bildschirmen mit FSR auffüllen (GraphicsProfile.sharp_lines)? Aus = immer jeden Bildpunkt rechnen.
 var use_upscaling: bool = true
 
@@ -92,6 +96,7 @@ func load_settings() -> void:
 	max_fps = int(file.get_value(SECTION, "max_fps", 0))
 	vsync = bool(file.get_value(SECTION, "vsync", true))
 	show_fps = bool(file.get_value(SECTION, "show_fps", false))
+	show_minimap = bool(file.get_value(SECTION, "show_minimap", true))
 	use_upscaling = bool(file.get_value(SECTION, "use_upscaling", true))
 	if not has_file:
 		resolution_scale = _profile.resolution_scale
@@ -106,6 +111,7 @@ func save_settings() -> void:
 	file.set_value(SECTION, "max_fps", max_fps)
 	file.set_value(SECTION, "vsync", vsync)
 	file.set_value(SECTION, "show_fps", show_fps)
+	file.set_value(SECTION, "show_minimap", show_minimap)
 	file.set_value(SECTION, "use_upscaling", use_upscaling)
 	file.save(settings_path)
 	_write_renderer_override()
@@ -140,6 +146,12 @@ func set_vsync(enabled: bool) -> void:
 func set_show_fps(enabled: bool) -> void:
 	show_fps = enabled
 	_changed()
+
+
+func set_show_minimap(enabled: bool) -> void:
+	show_minimap = enabled
+	save_settings()  # am 3D-Bild ändert sich nichts
+	minimap_toggled.emit()
 
 
 func set_use_upscaling(enabled: bool) -> void:

@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="LessonData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/lesson_data.gd" id="1_lesson"]
+[ext_resource type="Script" path="res://scripts/data_types/lesson_step.gd" id="2_step"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2_step")
+kind = 1
+prompt = "Fuss umgeknickt! Die Regel heisst PECH. Was bedeuten die Buchstaben?"
+options = Array[String](["P – Pause machen, nicht weitergehen", "E – Eis oder etwas Kaltes auflegen", "C – Compression: elastisch einbinden", "H – Hochlagern"])
+explanation = "Pause, Eis, Compression, Hochlagern. Leg Eis nie direkt auf die Haut."
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Woran merkst du, dass etwas gebrochen sein könnte?"
+options = Array[String](["Starke Schmerzen, Schwellung, und die Stelle sieht krumm aus", "Die Person hat Hunger", "Der Schuh ist nass"])
+explanation = "Im Zweifel behandelst du es wie einen Bruch: nicht bewegen, polstern, ruhigstellen, alarmieren."
+
+[sub_resource type="Resource" id="step_3"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Du spürst beim Wandern eine heisse Stelle an der Ferse. Was machst du?"
+options = Array[String](["Sofort anhalten und ein Blasenpflaster aufkleben", "Schneller gehen", "Die Schuhe enger schnüren"])
+explanation = "Vor der Blase ist die beste Zeit! Trockene Socken und eingelaufene Schuhe helfen auch."
+
+[sub_resource type="Resource" id="step_4"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Die Blase ist schon da und zu. Was tust du?"
+options = Array[String](["Zu lassen und gepolstert abkleben", "Aufstechen und die Haut abziehen", "Mit Sand einreiben"])
+explanation = "Die Haut über der Blase schützt vor Keimen. Ist sie offen: reinigen, desinfizieren, abdecken."
+
+[sub_resource type="Resource" id="step_5"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Wie trägst du mit wenig Leuten jemanden, der nicht gehen kann, sicher weg?"
+options = Array[String](["Zu zweit auf den verschränkten Händen oder auf einer Blache mit Stangen", "An den Armen ziehen", "Auf den Schultern rennen"])
+explanation = "Tragt nur so weit wie nötig, macht Pausen und sprecht mit der Person. Bei Verdacht auf eine Rückenverletzung wird nicht bewegt."
+
+[resource]
+script = ExtResource("1_lesson")
+id = "eh_unterwegs"
+topic = "erste_hilfe"
+display_name = "Fuss umgeknickt, Blasen"
+order_index = 4
+intro = "Unterwegs passiert es schnell: ein falscher Tritt oder ein neuer Schuh."
+steps = Array[ExtResource("2_step")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3"), SubResource("step_4"), SubResource("step_5")])
+reward_xp = 30
+reward_skills = Array[String](["erste_hilfe"])

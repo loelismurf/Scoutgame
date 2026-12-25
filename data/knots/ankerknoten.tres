@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="KnotData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knot_data.gd" id="1_knot"]
+[ext_resource type="Script" path="res://scripts/data_types/knot_rope.gd" id="2_rope"]
+
+[sub_resource type="Resource" id="rope_0"]
+script = ExtResource("2_rope")
+path = PackedVector3Array(67, 112, 0, 67, 86, 0, 67, 70, -0.2, 67, 58, 0.6, 67, 42, 1, 65, 27, 0, 60, 42, -1, 54, 58, 0, 55, 68, 0.8, 67, 71, 1.4, 83, 71, 1.4, 95, 68, 0.8, 96, 58, 0, 90, 42, -1, 85, 27, 0, 83, 42, 1, 83, 58, 0.6, 83, 70, -0.2, 83, 94, 0)
+tight_path = PackedVector3Array(68.6, 112, 0, 68.6, 83.68, 0, 68.6, 60.5, -0.2, 68.6, 53.06, 0.6, 68.6, 42, 1, 67, 27, 0, 63, 42, -1, 58.2, 53.06, 0, 59, 59.26, 0.8, 68.6, 61.12, 1.4, 81.4, 61.12, 1.4, 91, 59.26, 0.8, 91.8, 53.06, 0, 87, 42, -1, 83, 27, 0, 81.4, 42, 1, 81.4, 53.06, 0.6, 81.4, 60.5, -0.2, 81.4, 94, 0)
+start_reach = 1
+color = Color(0.27, 0.56, 0.8, 1)
+width = 4.0
+
+[resource]
+script = ExtResource("1_knot")
+id = "ankerknoten"
+display_name = "Anker"
+order_index = 10
+use_text = "Eine Schlaufe an einer Stange befestigen. Beide Enden müssen gleich stark ziehen."
+needs = Array[String]([])
+prop = 6
+prop_width = 18.0
+prop_x = 75.0
+is_lashing = false
+tighten_step = -1
+ropes = Array[ExtResource("2_rope")]([SubResource("rope_0")])
+points = PackedVector2Array(85, 27, 118, 84, 65, 27, 95, 68, 83, 94, 54, 58)
+point_labels = Array[String](["hinten hinauf", "festziehen", "vorne hinauf", "vorne hinüber", "vorne hinunter, unter dem Querstück", "hinten hinunter"])
+order = PackedInt32Array(2, 5, 3, 0, 4, 1)
+step_ropes = PackedInt32Array(0, 0, 0, 0, 0, -1)
+step_reaches = PackedInt32Array(5, 7, 11, 14, 18, 0)
+step_texts = Array[String](["Führ das Seil vorne über die Stange hinauf.", "Hinten geht es wieder hinunter.", "Leg es vorne quer über das erste Seil auf die andere Seite.", "Jetzt hinter der Stange hinauf.", "Vorne hinunter und unter dem Querstück durch, neben das erste Seil.", "Zieh an beiden Enden gleich stark."])
+reward_xp = 25
+reward_skills = Array[String](["handwerk"])

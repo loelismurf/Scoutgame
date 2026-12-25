@@ -7,6 +7,8 @@ Unten rechts liegt eine runde Minikarte. Mit **N** zeigt sie den Weg zum nächst
 | Aktion | Tastatur/Maus | Gamepad | Eingabebelegung |
 |---|---|---|---|
 | Nächstes Dorf zeigen (ein/aus) | N, Haus-Knopf an der Minikarte oder «Nächstes Dorf zeigen» auf der Karte (M) | rechten Stick drücken | `next_village` |
+| Minikarte ein- und ausblenden | H (auch im Fenster «Grafik») | – | `toggle_minimap` |
+| Umsehen, ohne zu gehen (freier Mauszeiger) | V, rechte Maustaste dreht die Kamera | – | `toggle_free_look` |
 | Minikarte näher / weiter | Bild hoch / Bild runter (beim Bauen: Geschoss wechseln), Num + / −, Knöpfe + und − | – | `minimap_zoom_in`, `minimap_zoom_out` |
 
 - Fünf Zoomstufen: 45, 90, 180, 360 und 720 m vom Mittelpunkt bis zum Rand. Norden ist immer oben.

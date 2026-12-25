@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="GuideData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/guide_data.gd" id="1_guide"]
+[ext_resource type="Script" path="res://scripts/data_types/guide_page.gd" id="2_page"]
+[ext_resource type="Texture2D" path="res://assets/icons/badges/wegweiser.png" id="i_wegweiser"]
+[ext_resource type="Texture2D" path="res://assets/icons/badges/notizbuch.png" id="i_notizbuch"]
+[ext_resource type="Texture2D" path="res://assets/icons/badges/holzhammer.png" id="i_holzhammer"]
+[ext_resource type="Texture2D" path="res://assets/icons/badges/knoten.png" id="i_knoten"]
+[ext_resource type="Texture2D" path="res://assets/icons/badges/waldhuette.png" id="i_waldhuette"]
+
+[sub_resource type="Resource" id="Page_0"]
+script = ExtResource("2_page")
+title = "Willkommen im Tannental"
+text = "Lindwil und das Tal rundherum sind dein Übungsgelände und der Treffpunkt für alle. Hier lernst du in Ruhe alles, was du als Pfadi brauchst.\n\nBist du damit fertig, geht die Absperrung an den Strassen auf, und das ganze Land steht dir offen."
+icon = ExtResource("i_wegweiser")
+
+[sub_resource type="Resource" id="Page_1"]
+script = ExtResource("2_page")
+title = "Aufgaben"
+text = "Oben links steht, was gerade zu tun ist. Ein blaues ▼ zeigt das Ziel, ein gelbes ! jemanden mit einer neuen Aufgabe.\n\n{key:interact}: ansprechen und benutzen\n{key:toggle_journal}: Tagebuch mit allen Aufgaben\n{key:toggle_map}: Karte"
+icon = ExtResource("i_notizbuch")
+
+[sub_resource type="Resource" id="Page_2"]
+script = ExtResource("2_page")
+title = "Sammeln, herstellen, bauen"
+text = "Holz, Steine und Beeren liegen in der Natur. An der Werkbank wird daraus Werkzeug und Material. Fahr im Rucksack über ein Ding, dann siehst du, woher es kommt.\n\n{key:toggle_inventory}: Rucksack\n{key:toggle_build_menu}: Baumenü"
+icon = ExtResource("i_holzhammer")
+
+[sub_resource type="Resource" id="Page_3"]
+script = ExtResource("2_page")
+title = "Das macht man in der Pfadi"
+text = "Knoten knüpfen, Feuer machen, Erste Hilfe, Morsen, Karten lesen: Üben kannst du das an der Knotentafel und am Übungsposten. Beide stehen beim Pfadiheim und in jedem Dorf.\n\n{key:toggle_profile}: Pfadi-Pass mit Rang und Abzeichen"
+icon = ExtResource("i_knoten")
+
+[sub_resource type="Resource" id="Page_4"]
+script = ExtResource("2_page")
+title = "Und danach?"
+text = "Zieh los in die anderen Dörfer. Gründe mit anderen eine Abteilung oder tritt einer bei, und baut euer eigenes Pfadiheim, wo es euch gefällt. In jedem Dorf haben mehrere Platz.\n\n{key:next_village}: nächstes Dorf zeigen\n{key:toggle_guild}: Abteilung"
+icon = ExtResource("i_waldhuette")
+
+[resource]
+script = ExtResource("1_guide")
+pages = Array[ExtResource("2_page")]([SubResource("Page_0"), SubResource("Page_1"), SubResource("Page_2"), SubResource("Page_3"), SubResource("Page_4")])

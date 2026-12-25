@@ -13,6 +13,8 @@ signal changed
 var _active: Dictionary = {}
 # IDs der abgeschlossenen Quests.
 var _completed: Array[String] = []
+# Wiederholbare Quests mit Wartezeit: quest_id → Zeitpunkt (ServerTime.now), ab dem es sie wieder gibt.
+var _ready_at: Dictionary[String, int] = {}
 
 
 func is_active(quest_id: String) -> bool:
@@ -51,9 +53,16 @@ func get_current_objective(quest_id: String) -> QuestObjective:
 	return quest.objectives[step]
 
 
+## Sekunden, bis es eine wiederholbare Quest wieder gibt (0 = jetzt).
+func seconds_until_ready(quest_id: String) -> int:
+	return maxi(_ready_at.get(quest_id, 0) - ServerTime.now(), 0)
+
+
 ## Darf die Quest jetzt angenommen werden? (nicht schon aktiv/erledigt, Vorbedingungen erfüllt)
 func can_accept(quest: QuestData) -> bool:
 	if is_active(quest.id) or (is_completed(quest.id) and not quest.repeatable):
+		return false
+	if seconds_until_ready(quest.id) > 0:
 		return false
 	for required_id: String in quest.required_quests:
 		if not is_completed(required_id):
@@ -91,6 +100,8 @@ func handle_event(event: QuestEvent, inventory: Inventory) -> Array[String]:
 	for quest_id: String in finished:
 		_active.erase(quest_id)
 		var quest: QuestData = GameData.get_quest(quest_id)
+		if quest.cooldown_minutes > 0:
+			_ready_at[quest_id] = ServerTime.now() + quest.cooldown_minutes * 60
 		# Erfundene Quests merkt sich der Faden der Geschichte (StoryThread) – sonst würde die Liste endlos.
 		if not quest.repeatable and not quest.generated and quest_id not in _completed:
 			_completed.append(quest_id)
@@ -118,9 +129,9 @@ func _advance(quest_id: String, event: QuestEvent, inventory: Inventory) -> bool
 	return true
 
 
-## Für den Spielstand: {"active": {quest_id: {"step", "progress"}}, "completed": [quest_id, …]}
+## Für den Spielstand: {"active": {quest_id: {"step", "progress"}}, "completed": [quest_id, …], "ready_at": {quest_id: Zeit}}
 func to_dict() -> Dictionary:
-	return {"active": _active.duplicate(true), "completed": _completed.duplicate()}
+	return {"active": _active.duplicate(true), "completed": _completed.duplicate(), "ready_at": _ready_at.duplicate()}
 
 
 ## Stellt das Tagebuch aus einem gespeicherten Stand wieder her. Quests, die es in data/quests/ nicht
@@ -128,6 +139,11 @@ func to_dict() -> Dictionary:
 func load_from_dict(data: Dictionary) -> void:
 	_active.clear()
 	_completed.clear()
+	_ready_at.clear()
+	var ready_at: Dictionary = data.get("ready_at", {})
+	for quest_id: Variant in ready_at:
+		if int(ready_at[quest_id]) > ServerTime.now():  # Abgelaufenes braucht niemand mehr
+			_ready_at[String(quest_id)] = int(ready_at[quest_id])
 	var active: Dictionary = data.get("active", {})
 	for quest_id: String in active:
 		var quest: QuestData = GameData.get_quest(quest_id)

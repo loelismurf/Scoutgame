@@ -6,7 +6,7 @@ extends Resource
 ## So weit ausserhalb des Dorfs (Meter ab Dorfrand) darf die Mitte eines Grundstücks noch liegen.
 @export var village_reach: float = 60.0
 ## Höchstens so viele Pfadiheime und Eigenheime stehen in einem Dorf.
-@export var clubs_per_village: int = 2
+@export var clubs_per_village: int = 4
 @export var homes_per_village: int = 12
 ## Grösster Höhenunterschied, der eingeebnet wird.
 @export var max_height_difference: float = 4.0

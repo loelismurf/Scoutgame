@@ -41,7 +41,7 @@ bei null und hat freien Chat erst nach Aufgabe 1.2.
 | Nebel, Regen | `data/weather/nebel.tres`, `data/weather/regen.tres` | `weight` viel grösser, z. B. 100 |
 
 **Empfohlene Reihenfolge:** A bis C, dann die Hauptgeschichte (E). Die übrigen Teile unterwegs prüfen, sobald sie frei sind: Knotenkunde nach
-Kapitel 1, Abteilung nach Kapitel 2, Dörfer nach 3.3. Q und R am Schluss.
+Kapitel 1, Abteilung nach Kapitel 1, Dörfer nach 3.3. Q und R am Schluss.
 
 ## Übersicht
 
@@ -67,7 +67,8 @@ Kapitel 1, Abteilung nach Kapitel 2, Dörfer nach 3.3. Q und R am Schluss.
 | R | [Mehrspieler, Gruppe und Chat](#r-mehrspieler-gruppe-und-chat) | 16 | | |
 | S | [Abzeichen und Fortschritt](#s-abzeichen-und-fortschritt) | 29 | | |
 | T | [Speichern](#t-speichern) | 3 | | |
-| | **Total** | **356** | | |
+| U | [Neu nach Spieltest 1](#u-neu-nach-spieltest-1) | 14 | | |
+| | **Total** | **370** | | |
 
 ## A. Start, Menüs und Einstellungen
 
@@ -153,7 +154,7 @@ Jede Aufgabe beginnt von selbst nach der vorigen. Zusätzlich bei jeder prüfen:
 | E4 | **1.3 Ein verwildertes Heim** | 1. Schneide die Brombeerranken zurück<br>2. Öffne die alte Truhe<br>3. Bring das Halstuch der Eule | 80 XP.<br>Truhe geht erst nach den Brombeeren | [1.3](../gameplay/storyline-ablauf.md#13-ein-verwildertes-heim-main_1_3) | ☐ | |
 | E5 | **1.4 Die Taufe** | 1. Sprich mit der Eule am Pfadiheim<br>2. Wähle deinen Pfadinamen | 60 XP, 1 × Pfadi-Krawatte.<br>Name nur einmal wählbar. Abzeichen «Pfadiname» | [1.4](../gameplay/storyline-ablauf.md#14-die-taufe-main_1_4) | ☐ | |
 | E6 | **1.5 Feuer im Kamin** | 1. Hole 4 Holz im Wald<br>2. Bereite die Feuerschale vor und mach Feuer<br>3. Setz dich zur Eule ans Feuer | 80 XP, 15 Batzen.<br>Falscher Handgriff wird erklärt, Glut anblasen klappt. Wimpel-Orte erscheinen danach | [1.5](../gameplay/storyline-ablauf.md#15-feuer-im-kamin-main_1_5) | ☐ | |
-| E7 | Kapitel 1 abgeschlossen | Schlusstext des Kapitels lesen, Pfadi-Pass (P) öffnen | Abzeichen «Das Lagerbuch» | [Kapitel](../gameplay/hauptgeschichte.md#2-die-kapitel) | ☐ | |
+| E7 | Kapitel 1 abgeschlossen (nach 1.6, siehe U4) | Schlusstext des Kapitels lesen, Pfadi-Pass (P) öffnen | Abzeichen «Das Lagerbuch» | [Kapitel](../gameplay/hauptgeschichte.md#2-die-kapitel) | ☐ | |
 
 ### Kapitel 2 – Ein Dach über dem Kopf
 
@@ -161,7 +162,7 @@ Jede Aufgabe beginnt von selbst nach der vorigen. Zusätzlich bei jeder prüfen:
 |---|---|---|---|---|---|---|
 | E8 | **2.1 Das Dach flicken** | 1. Stell 4 Bretter an der Werkbank her<br>2. Flick das Dach (Leiter beim Heim)<br>3. Erzähl es der Eule | 90 XP, 20 Batzen.<br>Leiter am Heim; danach sieht das Heim renoviert aus | [2.1](../gameplay/storyline-ablauf.md#21-das-dach-flicken-main_2_1) | ☐ | |
 | E9 | **2.2 Das Dorf hilft mit** | 1. Erzähl Frau Imhof vom Heim<br>2. Bring Bäcker Gisler 3 Beeren<br>3. Frag Förster Rüegg um Hilfe<br>4. Erzähl der Eule, wer alles hilft | 90 XP, 20 Batzen | [2.2](../gameplay/storyline-ablauf.md#22-das-dorf-hilft-mit-main_2_2) | ☐ | |
-| E10 | **2.3 Eine Feuerstelle fürs Heim** | 1. Bau eine Feuerstelle<br>2. Zeig sie der Eule | 90 XP, 25 Batzen, 1 × Kompass.<br>Kompassband erscheint, Abteilung gründen ist frei | [2.3](../gameplay/storyline-ablauf.md#23-eine-feuerstelle-fürs-heim-main_2_3) | ☐ | |
+| E10 | **2.3 Eine Feuerstelle fürs Heim** | 1. Bau eine Feuerstelle<br>2. Zeig sie der Eule | 90 XP, 25 Batzen, 1 × Kompass.<br>Kompassband erscheint | [2.3](../gameplay/storyline-ablauf.md#23-eine-feuerstelle-fürs-heim-main_2_3) | ☐ | |
 | E11 | Kapitel 2 abgeschlossen | Schlusstext des Kapitels lesen, Pfadi-Pass (P) öffnen | Abzeichen «Ein Dach über dem Kopf» | [Kapitel](../gameplay/hauptgeschichte.md#2-die-kapitel) | ☐ | |
 
 ### Kapitel 3 – Die Karte spricht
@@ -663,3 +664,24 @@ Das fehlt noch oder ist bewusst so. Bitte nicht als ❌ notieren.
 | Nr. im Plan | Was passiert | Wie nachstellen | Wichtigkeit |
 |---|---|---|---|
 | | | | |
+
+## U. Neu nach Spieltest 1
+
+Doku zu U1 bis U9: [Ausbildung und Kurse](../gameplay/ausbildung-und-kurse.md).
+
+| Nr. | Was tun | Erwartet | OK | Bemerkung |
+|---|---|---|---|---|
+| U1 | Neues Spiel, Einleitung ansehen | Danach Anleitung mit fünf Karten; auch im Pausenmenü | ☐ | |
+| U2 | Vor Abschluss von 1.6 auf einer Strasse aus dem Tal gehen | Absperrung mit Tafel, Hinweis, man kommt nicht weiter | ☐ | |
+| U3 | 1.6 Bereit fürs Abenteuer | Samariterknoten, Kurs, Eule; 80 XP, 20 Batzen | ☐ | |
+| U4 | Danach dieselbe Strasse | Absperrung weg, Kapitel 1 abgeschlossen, «Hinaus ins Land» läuft | ☐ | |
+| U5 | «Hinaus ins Land» spielen | Dorf, Vereinstafel, Kurs | ☐ | |
+| U6 | Je ein Dorf, einen Weiler und ein Alpdorf ansehen | Feuerstelle, Übungsposten, Vereins- und Knotentafel, nichts steht im Weg | ☐ | |
+| U7 | Alle 19 Kurse durchgehen | Texte stimmen, Zeichnungen passen, drei Abzeichen | ☐ | |
+| U8 | Morsetaste mit Maus und Leertaste | Kurz = Punkt, halten = Strich, Fehler beginnt neu | ☐ | |
+| U9 | Aufgaben der Leute im Dorf (Kurse, Höck) | Annehmbar, wiederholbar, je 40 XP | ☐ | |
+| U10 | V und H drücken | V: Mauszeiger frei, Figur steht; H: Minikarte weg und wieder da | ☐ | |
+| U11 | Im Rucksack und an der Werkbank über einen Rohstoff fahren | Es steht, woher er kommt | ☐ | |
+| U12 | Glocke putzen, Äste wegräumen, danach nochmals hingehen | Sichtbar sauber oder weg, kein [E], bis es die Aufgabe wieder gibt | ☐ | |
+| U13 | Alle 15 Knoten und 5 Bünde mit einem Seil nachknüpfen | Anleitung stimmt mit dem echten Knoten überein | ☐ | |
+| U14 | Pfadi-Pass, Wolf- und Pfadistufe | Echte Abzeichen, Zweisternwolf mit dem Original vergleichen | ☐ | |

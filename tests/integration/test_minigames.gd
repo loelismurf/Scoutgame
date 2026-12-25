@@ -38,10 +38,13 @@ func _go_to(target: Node3D) -> void:
 
 func test_1_knot_data_is_consistent() -> void:
 	var knots: Array[KnotData] = GameData.get_all_knots()
-	assert_eq(knots.size(), 9, "alle 9 Knoten der Knotenkunde")
+	assert_eq(knots.size(), 20, "15 Knoten und 5 Bünde")
+	assert_eq(knots.filter(func(knot: KnotData) -> bool: return knot.is_lashing).size(), 5, "davon 5 Bünde")
 	for index: int in knots.size():
 		var knot: KnotData = knots[index]
 		assert_eq(knot.order_index, index + 1, "%s: Reihenfolge" % knot.id)
+		for needed: String in knot.needs:
+			assert_true(GameData.get_knot(needed) != null and GameData.get_knot(needed).order_index < knot.order_index, "%s: Vorwissen steht weiter oben" % knot.id)
 		assert_eq(knot.point_labels.size(), knot.points.size(), "%s: jeder Punkt hat einen Text" % knot.id)
 		assert_eq(knot.step_texts.size(), knot.order.size(), "%s: jeder Schritt hat eine Anleitung" % knot.id)
 		var sorted: Array = Array(knot.order)
@@ -53,7 +56,7 @@ func test_2_tie_knots_at_the_table() -> void:
 	var order: PackedInt32Array = GameData.get_knot("samariterknoten").order
 	assert_false(Server.request_tie_knot(PLAYER_ID, "samariterknoten", order).ok, "nur an der Knotentafel")
 	await _go_to(_main.get_node("World/Interactables/KnotTableHeim"))
-	assert_false(Server.request_tie_knot(PLAYER_ID, "mastwurf", GameData.get_knot("mastwurf").order).ok,
+	assert_false(Server.request_tie_knot(PLAYER_ID, "kreuzbund", GameData.get_knot("kreuzbund").order).ok,
 		"Mastwurf erst nach den Knoten davor")
 	var wrong: PackedInt32Array = order.duplicate()
 	wrong.reverse()
@@ -69,15 +72,16 @@ func test_2_tie_knots_at_the_table() -> void:
 func test_3_all_knots_and_badge() -> void:
 	for knot: KnotData in GameData.get_all_knots():
 		assert_true(Server.request_tie_knot(PLAYER_ID, knot.id, knot.order).ok, knot.id)
-	assert_eq(_state().progression.get_stat("knots_learned"), 9)
-	assert_true(_state().progression.has_badge("knoten_8"), "Abzeichen für alle 9 Knoten")
+	assert_eq(_state().progression.get_stat("knots_learned"), 20)
+	assert_true(_state().progression.has_badge("knoten_8"), "Abzeichen für alle Knoten")
 
 
 func test_3b_learned_knots_stay_open() -> void:
 	var state := PlayerState.new(99, 10)
-	state.progression.add_stat("knot:spierenstich")
-	assert_true(Server.is_knot_unlocked(state, GameData.get_knot("spierenstich")), "schon gelernt, bleibt offen")
-	assert_false(Server.is_knot_unlocked(state, GameData.get_knot("freundschaftsknoten")), "Reihe gilt für neue Knoten")
+	state.progression.add_stat("knot:kreuzbund")
+	assert_true(Server.is_knot_unlocked(state, GameData.get_knot("kreuzbund")), "schon gelernt, bleibt offen")
+	assert_false(Server.is_knot_unlocked(state, GameData.get_knot("kreisbund")), "Bünde brauchen Mastwurf und Brezel")
+	assert_true(Server.is_knot_unlocked(state, GameData.get_knot("palstek")), "die meisten Knoten sind frei wählbar")
 
 
 func test_4_knot_panel_drives_the_board() -> void:

@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="KnotData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knot_data.gd" id="1_knot"]
+[ext_resource type="Script" path="res://scripts/data_types/knot_rope.gd" id="2_rope"]
+
+[sub_resource type="Resource" id="rope_0"]
+script = ExtResource("2_rope")
+path = PackedVector3Array(-15, 62, 0, 28, 62, 0, 50, 62, 0, 72, 62, 0.4, 93, 61, 0.4, 105, 50, 0, 102, 34, 0, 88, 28, 0, 70, 28, 0, 52, 34, 0, 48, 48, 0.6, 52, 63, 1.4, 62, 77, 0, 72, 76, -0.6, 74, 61, -1, 75, 44, 0.2, 75, 28, 1.2, 74, 13, 0.8, 80, 5.5, 0.6, 87, 13, 0.8, 88, 29, 1.2, 88, 44, 0.2, 88, 61, -1, 92, 76, -0.4, 108, 81, 0, 140, 81, 0)
+tight_path = PackedVector3Array(-15, 62, 0, 29.47, 61.63, 0, 55.46, 59.54, 0, 74.01, 57.78, 0.4, 88.53, 57.55, 0.4, 98.88, 50, 0, 96.97, 37.53, 0, 85.48, 33.83, 0, 72.07, 33.98, 0, 57.05, 37.27, 0, 53.96, 48.42, 0.6, 57.4, 60.16, 1.4, 64.98, 71.7, 0, 73.38, 69.72, -0.6, 75.38, 57.01, -1, 76.1, 46.32, 0.2, 75.81, 34.22, 1.2, 74.53, 18.2, 0.8, 79.85, 8.94, 0.6, 85.87, 17.91, 0.8, 85.4, 34.74, 1.2, 84.55, 46.18, 0.2, 84.75, 57.24, -1, 89.15, 70.43, -0.4, 105.48, 78.26, 0, 140, 81, 0)
+start_reach = 1
+color = Color(0.27, 0.56, 0.8, 1)
+width = 4.0
+
+[resource]
+script = ExtResource("1_knot")
+id = "flaschenknoten"
+display_name = "Päckli / Zauber / Flasche"
+order_index = 3
+use_text = "Päckli und Zeitungsbündel schnüren, Strickleitern knüpfen. Er steckt auch im Spanner."
+needs = Array[String]([])
+prop = 0
+prop_width = 22.0
+prop_x = 75.0
+is_lashing = false
+tighten_step = -1
+ropes = Array[ExtResource("2_rope")]([SubResource("rope_0")])
+points = PackedVector2Array(140, 81, 52, 34, 62, 77, 75, 91, 80, 5.5)
+point_labels = Array[String](["Rest liegen lassen", "Auge legen", "über das Seil", "festziehen", "Bucht durchs Auge"])
+order = PackedInt32Array(1, 2, 4, 0, 3)
+step_ropes = PackedInt32Array(0, 0, 0, 0, -1)
+step_reaches = PackedInt32Array(9, 12, 18, 25, 0)
+step_texts = Array[String](["Leg mit dem Seil ein Auge.", "Führ das Seil vorne über den Anfang hinunter.", "Zieh eine Bucht hinter dem Seil hinauf, von hinten durch das Auge.", "Der Rest des Seils bleibt unten. Oben schaut jetzt eine Schlaufe heraus.", "Zieh an der Schlaufe und an beiden Seilen. Ziehst du die Schlaufe heraus, ist der Knoten weg wie gezaubert."])
+reward_xp = 20
+reward_skills = Array[String](["handwerk"])

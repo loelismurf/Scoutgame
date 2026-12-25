@@ -13,6 +13,8 @@ signal controls_requested
 signal profile_requested
 ## «Aussehen» wurde gedrückt.
 signal look_requested
+## «Anleitung» wurde gedrückt.
+signal guide_requested
 
 ## Zeilen der Steuerungsübersicht: Bezeichnung → Aktionen aus der Eingabebelegung.
 const CONTROLS: Array[Array] = [
@@ -26,6 +28,8 @@ const CONTROLS: Array[Array] = [
 	["Tagebuch", [&"toggle_journal"]],
 	["Pfadi-Pass", [&"toggle_profile"]],
 	["Karte", [&"toggle_map"]],
+	["Umsehen, ohne zu gehen", [&"toggle_free_look"]],
+	["Minikarte ein- und ausblenden", [&"toggle_minimap"]],
 	["Minikarte: näher / weiter", [&"minimap_zoom_in", &"minimap_zoom_out"]],
 	["Nächstes Dorf zeigen", [&"next_village"]],
 	["Abteilung", [&"toggle_guild"]],
@@ -60,6 +64,10 @@ func refresh() -> void:
 	look.text = "Aussehen (Figur und Kleider)"
 	look.pressed.connect(look_requested.emit)
 	add_content(look)
+	var guide := Button.new()
+	guide.text = "Anleitung (Wie geht das Spiel?)"
+	guide.pressed.connect(guide_requested.emit)
+	add_content(guide)
 	var graphics := Button.new()
 	graphics.text = "Grafik-Einstellungen"
 	graphics.pressed.connect(graphics_requested.emit)

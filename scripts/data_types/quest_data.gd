@@ -36,6 +36,8 @@ extends Resource
 ## Wiederholbar (Jobs, gute Taten): taucht nach dem Abschluss wieder auf. Erfahrung nimmt bei häufiger
 ## Wiederholung in derselben Woche ab (Konzept 7.2, data/balancing/progression.tres).
 @export var repeatable: bool = false
+## Wiederholbar, aber erst wieder nach so vielen Minuten (echte Zeit), z. B. bis neue Äste auf dem Weg liegen. 0 = sofort.
+@export_range(0, 1440, 1, "suffix:min") var cooldown_minutes: int = 0
 ## Erfahrung beim Abschluss (zählt zum Pfadi-Rang und zu reward_skills, Konzept 8.2).
 @export var reward_xp: int = 0
 ## 1–3 Fähigkeiten (SkillData.id), auf die sich die XP verteilen.

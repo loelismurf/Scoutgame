@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_script")
-found_after_chapter = 2
+found_after_chapter = 1
 max_members = 30
 name_min_length = 3
 name_max_length = 24

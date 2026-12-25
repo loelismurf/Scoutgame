@@ -5,8 +5,8 @@ Stand: 2026-12-25. Konzept: `documentation/konzept/05-quest-system.md` (Lernmiss
 
 ## 1. Knoten (Knotentafel)
 
-An der **Knotentafel** beim Pfadiheim (`scenes/interactables/knot_table.tscn`, Klasse `KnotTable`) öffnet
-sich das Knotenfenster (`KnotPanel`). Links stehen die 9 Knoten der Knotenkunde, rechts das Brett
+An der **Knotentafel** beim Pfadiheim und in jedem Dorf (`scenes/interactables/knot_table.tscn`, Klasse `KnotTable`) öffnet
+sich das Knotenfenster (`KnotPanel`). Links stehen 15 Knoten und 5 Bünde (E-095), rechts das Brett
 (`KnotBoard`): Man führt das Seilende Punkt für Punkt – die Anleitung zum aktuellen Schritt steht darüber,
 «Tipp» lässt den richtigen Punkt blinken und zeigt das nächste Stück Seil blass voraus, ein falscher Punkt lässt
 das Brett wackeln.
@@ -18,20 +18,17 @@ haben ebenfalls eine Höhe, das Seil läuft davor oder dahinter durch. Beim Fest
 
 | Knoten | Brett | Wofür |
 |---|---|---|
-| Samariterknoten | zwei Seile | Seile verbinden, Dreieckstuch |
-| Achterknoten | frei | Stopper am Seilende |
-| Mastwurf | Pfahl | Seil an Pfahl/Baum, Bünde beginnen |
-| Freundschaftsknoten | zwei Tuchenden | Pfadikrawatte binden (E-090) |
-| Spierenstich | zwei Seile | rutschige Seile verbinden |
-| Weberknoten | zwei Seile | ungleich dicke Seile |
-| Zimmermannsstich | Pfahl | Stämme ziehen |
-| Palstek | frei | feste Schlaufe, Rettung |
-| Kreuzbund | zwei Stangen | Lagerbauten |
+| Samariterknoten, Weberknoten, Spierenstich / Fischer | zwei Seile | Seile verbinden |
+| Achterknoten, Doppelter Achter, Palstek / Rettungsschlinge | frei | Stopper, feste Schlaufe |
+| Päckli / Zauber / Flasche | Flasche | etwas anhängen |
+| Mastwurf, Maurer, Brezel / Schiffer, Anker, Prusik, Fuhrmann, Spanner | Pfahl oder Seil | festmachen und spannen |
+| Foulardknoten / Pfadiknopf | zwei Tuchenden | Pfadikrawatte binden (E-090) |
+| Kreuzbund, Kreisbund, Parallelbund, schiefer Parallelbund, Dreibeinbund | zwei oder drei Stangen | Lagerbauten |
 
 **Server-autoritativ:** Am Ende schickt das Fenster die geführte Reihenfolge
-(`Client.tie_knot` → `Server.request_tie_knot`). Der Server prüft: Knotentafel in der Nähe, vorheriger
-Knoten gelernt (Reihe; was man schon kann, bleibt offen), Reihenfolge richtig. Dann zählt er `knot:<id>` und beim ersten Mal
-`knots_learned` (Abzeichen «Knotenkönig/in» bei 9), gibt XP (weniger bei häufiger Wiederholung in derselben
+(`Client.tie_knot` → `Server.request_tie_knot`). Der Server prüft: Knotentafel in der Nähe, nötiges
+Vorwissen gelernt (`needs` im Knoten; was man schon kann, bleibt offen), Reihenfolge richtig. Dann zählt er `knot:<id>` und beim ersten Mal
+`knots_learned` (Abzeichen «Knotenkönig/in» bei 20), gibt XP (weniger bei häufiger Wiederholung in derselben
 Woche, wie bei Jobs) und meldet das Quest-Ereignis `minigame_done` mit `knot:<id>`.
 
 **Neuer Zieltyp `minigame`** (`MinigameObjective`): `minigame_id = "knot:mastwurf"` (bestimmter Knoten) oder
@@ -51,6 +48,10 @@ Danach prüft der Server Abstand und Reihenfolge (`Client.light_fire` → `Serve
 
 **Veränderbar** in `data/minigames/feuer.tres`: Handgriffe und Texte (`steps`, `needs` = was vorher erledigt sein muss), `glow_rise`,
 `glow_fall`, `good_glow` (grüner Bereich) und `hold_seconds`. Ein neuer Handgriff braucht für sein Bild eine Zeile in `FireBoard`.
+
+## 1c. Kurse am Übungsposten
+
+Erste Hilfe, Übermitteln und Draussen sein: [Ausbildung und Kurse](ausbildung-und-kurse.md#kurse-am-übungsposten).
 
 ## 2. Karte (Taste M)
 

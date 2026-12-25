@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BadgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/badge_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/badges/sanitaetstasche.png" id="icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = "kurse_erste_hilfe"
+display_name = "Kühler Kopf"
+description = "Alle Kurse in Erster Hilfe gemacht."
+category = "freizeit"
+stat = "lessons_erste_hilfe"
+amount = 6
+secret = false
+order = 31
+icon = ExtResource("icon")

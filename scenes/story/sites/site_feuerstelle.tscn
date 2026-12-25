@@ -1,35 +1,16 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_branches.tscn" id="1_branches"]
-[ext_resource type="PackedScene" path="res://scenes/world/nature/rock_small.tscn" id="2_rock"]
+[ext_resource type="PackedScene" path="res://assets/models/buildings/feuerstelle.glb" id="2_fire"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_pionier/kit_pionier_log_2m.tscn" id="3_log2"]
 
 [node name="SiteFeuerstelle" type="Node3D"]
 editor_description = "Ort der endlosen Geschichte (E-039). Kinder «Task» (Arbeitsstelle) und «WandererSpot» nicht umbenennen."
 
 [node name="Task" parent="." instance=ExtResource("1_branches")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.7)
 
-[node name="Ring1" parent="." instance=ExtResource("2_rock")]
-transform = Transform3D(0.35, 0, 0, 0, 0.35, 0, 0, 0, 0.35, 1, 0, 0)
-
-[node name="Ring2" parent="." instance=ExtResource("2_rock")]
-transform = Transform3D(0.2182, 0, -0.2736, 0, 0.35, 0, 0.2736, 0, 0.2182, 0.6235, 0, 0.7818)
-
-[node name="Ring3" parent="." instance=ExtResource("2_rock")]
-transform = Transform3D(-0.0779, 0, -0.3412, 0, 0.35, 0, 0.3412, 0, -0.0779, -0.2225, 0, 0.9749)
-
-[node name="Ring4" parent="." instance=ExtResource("2_rock")]
-transform = Transform3D(-0.3153, 0, -0.1519, 0, 0.35, 0, 0.1519, 0, -0.3153, -0.901, 0, 0.4339)
-
-[node name="Ring5" parent="." instance=ExtResource("2_rock")]
-transform = Transform3D(-0.3153, 0, 0.1519, 0, 0.35, 0, -0.1519, 0, -0.3153, -0.901, 0, -0.4339)
-
-[node name="Ring6" parent="." instance=ExtResource("2_rock")]
-transform = Transform3D(-0.0779, 0, 0.3412, 0, 0.35, 0, -0.3412, 0, -0.0779, -0.2225, 0, -0.9749)
-
-[node name="Ring7" parent="." instance=ExtResource("2_rock")]
-transform = Transform3D(0.2182, 0, 0.2736, 0, 0.35, 0, -0.2736, 0, 0.2182, 0.6235, 0, -0.7818)
+[node name="Feuerstelle" parent="." instance=ExtResource("2_fire")]
 
 [node name="SeatA" parent="." instance=ExtResource("3_log2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.4)

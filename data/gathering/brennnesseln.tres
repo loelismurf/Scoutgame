@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_gather_source_data")
 id = "brennnesseln"
+find_text = "Brennnesseln an Wegen und Waldrändern"
 prompt_text = "Fasern sammeln"
 item = ExtResource("2_fasern")
 amount = 2

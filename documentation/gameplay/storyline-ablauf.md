@@ -56,7 +56,7 @@ Entdeckungsorte in der Welt ([Endlose Geschichte](endlose-geschichte.md), E-039)
 
 ```
 Kapitel 1 «Das Lagerbuch»
-  1.1 Ankunft in Lindwil ─► 1.1b Der Weg zum Falkennest ─► 1.2 Die Eule ─► 1.3 Ein verwildertes Heim ─► 1.4 Die Taufe ─► 1.5 Feuer im Kamin
+  1.1 Ankunft in Lindwil ─► 1.1b Der Weg zum Falkennest ─► 1.2 Die Eule ─► 1.3 Ein verwildertes Heim ─► 1.4 Die Taufe ─► 1.5 Feuer im Kamin ─► 1.6 Bereit fürs Abenteuer
                                                                             │
 Kapitel 2 «Ein Dach über dem Kopf»                                          ▼
   2.1 Das Dach flicken ─► 2.2 Das Dorf hilft mit ─► 2.3 Eine Feuerstelle fürs Heim
@@ -147,7 +147,18 @@ Ab hier ist die Nebenaufgabe **Knotenkunde** (Eule) freigeschaltet.
 | 3 | Sich zur Eule ans Feuer setzen (mit ihr sprechen) | Eule |
 
 Belohnung: 80 XP, Überleben, 15 Batzen.
-**Kapitel 1 abgeschlossen:** «Das Falkennest ist wieder offen. Und du hast jetzt einen Pfadinamen.»
+
+#### 1.6 Bereit fürs Abenteuer (`main_1_6`)
+
+| # | Was tun | Wo |
+|---|---|---|
+| 1 | Samariterknoten knüpfen | Knotentafel neben dem Heim |
+| 2 | Einen Kurs machen ([Kurse](ausbildung-und-kurse.md)) | Übungsposten neben der Knotentafel |
+| 3 | Den Abschluss holen | Eule |
+
+Belohnung: 80 XP, Team und Handwerk, 20 Batzen. Bis hier bleibt man im Tannental, jetzt sind die Strassen offen.
+**Kapitel 1 abgeschlossen:** «Du hast einen Pfadinamen und deine Ausbildung geschafft. Die Strassen aus dem Tal sind offen!»
+Ab hier darf man eine **eigene Abteilung gründen** (`data/balancing/guilds.tres`: `found_after_chapter = 1`).
 
 ### Kapitel 2 – Ein Dach über dem Kopf
 
@@ -182,7 +193,6 @@ Belohnung: 90 XP, Team, Organisation, 20 Batzen.
 Belohnung: 90 XP, Baukunst, 25 Batzen, **Kompass** (ab jetzt erscheint der Kompass-Streifen
 oben auf dem Bildschirm).
 **Kapitel 2 abgeschlossen:** «Das Heim hat ein Dach, eine Feuerstelle und Freunde im Dorf.»
-Ab hier darf man eine **eigene Abteilung gründen** (`data/balancing/guilds.tres`: `found_after_chapter = 2`).
 
 ### Kapitel 3 – Die Karte spricht
 
@@ -483,7 +493,9 @@ Diese sind keine Hauptaufgaben, werden aber durch sie oder voneinander freigesch
 | Aufgaben auf der Alp ([Bauernhof](bauernhof.md)) | Familie Zbinden | sofort |
 | Markttag in Lindwil (wiederholbar) – **nur am Mittwoch** | Frau Imhof | sofort |
 | Samstag beim Rudel (wiederholbar) – **nur am Samstag von 14 bis 18 Uhr** | Mia | Kapitel 4 |
-| Abteilung gründen | Abteilungsfenster | Kapitel 2 |
+| Hinaus ins Land (anderes Dorf, Vereinstafel, Kurs) | beginnt von selbst | 1.6 Bereit fürs Abenteuer |
+| Kurse und Höck im Dorf (wiederholbar) | Leute in den Dörfern | sofort |
+| Abteilung gründen | Abteilungsfenster | Kapitel 1 |
 
 ---
 
@@ -496,7 +508,7 @@ Nichts davon blockiert das Durchspielen. Es sind Unterschiede zum Konzept
 |---|---|---|---|---|
 | 1 | Kapitel 4–7 | 7 Kapitel | ✅ erledigt | Länge und Schwierigkeit im Spieltest messen. |
 | 2 | Wohnort der Eule | Altersheim in Lindwil | sitzt beim Pfadiheim | Konzept anpassen oder bewusst so lassen (einfacher zu spielen). |
-| 3 | Kapitel 1 hat 6 Aufgaben | eigene Aufgabe «Der Weg zum Falkennest» | ✅ erledigt (E-077); nur die Schnellreise fehlt | Schnellreise als eigenes System. |
+| 3 | Kapitel 1 hat 6 Aufgaben (heute 7) | eigene Aufgabe «Der Weg zum Falkennest» | ✅ erledigt (E-077); nur die Schnellreise fehlt | Schnellreise als eigenes System. |
 | 4 | Klemmende Tür | Hebel aus einem Ast herstellen | ✅ erledigt (E-077) | – |
 | 5 | Feuer anzünden | Minispiel (Steine legen, Wasser bereitstellen) | ✅ erledigt (E-077) | – |
 | 6 | Abzeichen pro Kapitel | Abzeichen «Das Lagerbuch» nach Kapitel 1 | ✅ erledigt, alle sieben Kapitel haben eines (`data/badges/kapitel_*.tres`) | – |

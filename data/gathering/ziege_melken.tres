@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_gather_source_data")
 id = "ziege_melken"
+find_text = "Ziegen melken auf der Alp Sonnenegg"
 prompt_text = "Ziege melken"
 item = ExtResource("2_item")
 amount = 1

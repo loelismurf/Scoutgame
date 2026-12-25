@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="KnotData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knot_data.gd" id="1_knot"]
+[ext_resource type="Script" path="res://scripts/data_types/knot_rope.gd" id="2_rope"]
+
+[sub_resource type="Resource" id="rope_0"]
+script = ExtResource("2_rope")
+path = PackedVector3Array(75.1, 49.96, 3, 81, 47.5, 3, 85.32, 45, 0, 75, 43.5, -2, 63.69, 44, 0, 70, 46.2, 1.8, 80, 42.5, 1.8, 88.14, 40.5, 0, 75, 38.5, -2, 61.87, 37.1, 0, 75, 35.7, 2, 90.11, 34.5, 0, 75, 32.5, -2, 59.88, 31.1, 0, 75, 29.7, 2, 92.09, 28.5, 0, 75, 26.5, -2, 57.91, 25.1, 0, 75, 23.7, 2, 94.58, 22.5, 0, 73.4, 19.5, -3.5, 73.4, 38, -3.5, 73.4, 62, -3.5, 73.4, 80.5, -3.4, 75, 83.5, 0, 75, 78.5, 3.6, 75, 62, 4.2, 75, 38, 4.2, 75, 21.5, 3.6, 75.2, 16.5, 0, 76.6, 19.5, -3.5, 76.6, 38, -3.5, 76.6, 62, -3.5, 76.6, 80.5, -3.4, 78.2, 83.5, 0, 78.2, 78.5, 3.6, 78.2, 62, 4.2, 78.2, 38, 4.2, 78.2, 21.5, 3.6, 78.4, 16.5, 0, 94, 17.5, 0, 104, 34, 0, 114.84, 37, -1, 115.2, 43.5, 0, 110.88, 50, 1, 105.84, 56.5, 0, 108, 61.5, 0, 114.84, 63, -1, 122.4, 63.5, 0, 129.96, 63, -1, 136.8, 61.5, 0, 138.96, 56.5, 0, 133.92, 50, 1, 129.6, 43.5, 0, 129.96, 37, -1, 136.8, 25, 0, 141.12, 18.5, 0)
+start_reach = 1
+color = Color(0.27, 0.56, 0.8, 1)
+width = 2.3
+
+[sub_resource type="Resource" id="rope_1"]
+script = ExtResource("2_rope")
+path = PackedVector3Array(74.9, 50.04, 3, 69, 52.5, 3, 64.68, 55, 0, 75, 56.5, -2, 86.31, 56, 0, 80, 53.8, 1.8, 70, 57.5, 1.8, 61.87, 59.5, 0, 75, 61.5, -2, 88.14, 62.9, 0, 75, 64.3, 2, 59.88, 65.5, 0, 75, 67.5, -2, 90.11, 68.9, 0, 75, 70.3, 2, 57.91, 71.5, 0, 75, 73.5, -2, 92.09, 74.9, 0, 75, 76.3, 2, 55.42, 77.5, 0, 75, 79, -2, 56, 82.5, 0, 75, 87, 2, 98, 76, 0, 106, 66, 0, 114.84, 63, 1, 115.2, 56.5, 0, 110.88, 50, -1, 105.84, 43.5, 0, 108, 38.5, 0, 114.84, 37, 1, 122.4, 36.5, 0, 129.96, 37, 1, 136.8, 38.5, 0, 138.96, 43.5, 0, 133.92, 50, -1, 129.6, 56.5, 0, 129.96, 63, 1, 136.8, 75, 0, 141.12, 81.5, 0)
+start_reach = 1
+color = Color(0.27, 0.56, 0.8, 1)
+width = 2.3
+
+[resource]
+script = ExtResource("1_knot")
+id = "schiefer_parallelbund"
+display_name = "Schiefer Parallelbund"
+order_index = 19
+use_text = "Zwei Stangen in einem beliebigen Winkel zusammenbinden."
+needs = Array[String](["mastwurf", "samariterknoten"])
+prop = 4
+prop_width = 9.0
+prop_x = 75.0
+is_lashing = true
+tighten_step = -1
+ropes = Array[ExtResource("2_rope")]([SubResource("rope_0"), SubResource("rope_1")])
+points = PackedVector2Array(55.42, 77.5, 78.4, 16.5, 70, 57.5, 80, 42.5, 94.58, 22.5, 141.12, 81.5, 141.12, 18.5)
+point_labels = Array[String](["nach unten hinaus", "würgen", "Mastwurf, untere Hälfte", "Mastwurf, obere Hälfte", "nach oben hinaus", "Samariter beginnen", "Samariter zum Schluss"])
+order = PackedInt32Array(3, 2, 4, 0, 1, 5, 6)
+step_ropes = PackedInt32Array(0, 1, 0, 1, 0, 1, 0)
+step_reaches = PackedInt32Array(6, 6, 19, 19, 39, 39, 56)
+step_texts = Array[String](["Beginn in der Mitte des Seils mit einem Mastwurf genau auf dem Kreuz: zuerst oben herum …", "… dann unten herum. Beide Enden liegen unter dem schrägen Stück.", "Arbeite dich mit dem einen Ende nach oben hinaus, um beide Stangen.", "Dasselbe mit dem anderen Ende nach unten.", "Wickle zwischen den Stangen straff um den ganzen Bund. In echt dreimal.", "Hol das untere Ende daneben und leg es für den Samariter bereit.", "Schliess beide Enden mit einem Samariter."])
+reward_xp = 40
+reward_skills = Array[String](["handwerk", "baukunst"])

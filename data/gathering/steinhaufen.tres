@@ -8,6 +8,7 @@
 [resource]
 script = ExtResource("1_gather_source_data")
 id = "steinhaufen"
+find_text = "Steinhaufen neben den Wegen"
 prompt_text = "Steine abklopfen"
 item = ExtResource("2_stein")
 amount = 2

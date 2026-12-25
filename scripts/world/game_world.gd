@@ -35,6 +35,8 @@ const UNSTUCK_DEPTH: float = 6.0
 var cover: GroundCover
 
 var _own_environment: bool = false
+## Absperrungen des Übungsgeländes.
+var _tutorial_border: TutorialBorder
 
 
 func _ready() -> void:
@@ -55,6 +57,10 @@ func _ready() -> void:
 		var clear_radius: float = float(object.get_meta(&"keep_clear_radius", KEEP_CLEAR_RADIUS))
 		keep_clear.append(Vector3(object.global_position.x, object.global_position.z, clear_radius))
 	streamer.start(keep_clear)
+	_tutorial_border = TutorialBorder.new()
+	_tutorial_border.name = "TutorialBorder"
+	add_child(_tutorial_border)
+	_tutorial_border.setup(self)
 
 
 func _exit_tree() -> void:
@@ -123,6 +129,7 @@ func _keep_inside(character: Node3D) -> void:
 	var position: Vector3 = character.global_position
 	position.x = clampf(position.x, -limit, limit)
 	position.z = clampf(position.z, -limit, limit)
+	position = _hold_in_tutorial(character, position)
 	streamer.ensure_loaded_at(position)  # Boden sofort da – auch nach einem Sprung an einen fernen Ort
 	var ground: float = _ground_below(position)
 	if position.y < ground - STUCK_TOLERANCE and position.y > ground - UNSTUCK_DEPTH:
@@ -131,6 +138,22 @@ func _keep_inside(character: Node3D) -> void:
 			(character as CharacterBody3D).velocity.y = 0.0
 	if not position.is_equal_approx(character.global_position):
 		character.global_position = position
+
+
+# In der Ausbildung ist am Rand des Tannentals Schluss (data/balancing/tutorial.tres). Story-Instanzen und wer schon
+# weit draussen ist (alter Spielstand), bleiben, wo sie sind.
+func _hold_in_tutorial(character: Node3D, position: Vector3) -> Vector3:
+	var config: TutorialConfig = TutorialBorder.CONFIG
+	var distance: float = maxf(absf(position.x), absf(position.z))
+	if distance <= config.limit or distance > config.limit + config.reach or StoryInstances.is_instance_position(position):
+		return position
+	var is_own: bool = character.is_in_group(Player.LOCAL_GROUP)
+	var state: PlayerState = Client.get_state() if is_own else Server.get_state(Server.find_player_id(character))
+	if state == null or not config.holds(state.quest_log):
+		return position
+	if is_own:
+		_tutorial_border.remind()
+	return Vector3(clampf(position.x, -config.limit, config.limit), position.y, clampf(position.z, -config.limit, config.limit))
 
 
 # Höhe des Bodens; über einem Keller zählt der Kellerboden.

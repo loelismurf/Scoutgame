@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="LessonData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/lesson_data.gd" id="1_lesson"]
+[ext_resource type="Script" path="res://scripts/data_types/lesson_step.gd" id="2_step"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2_step")
+kind = 1
+prompt = "Das Zwiebelprinzip: Zieh dich von innen nach aussen an."
+options = Array[String](["Unterste Schicht: dünn, trägt Schweiss weg", "Mittlere Schicht: Faserpelz oder Wolle, hält warm", "Äusserste Schicht: Jacke gegen Wind und Regen"])
+explanation = "Mehrere dünne Schichten sind besser als eine dicke. Zieh eine aus, bevor du schwitzt."
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Wie schwer darf dein Rucksack höchstens sein?"
+options = Array[String](["Etwa ein Viertel deines Körpergewichts", "So schwer wie du", "Das spielt keine Rolle"])
+explanation = "Wiegst du 40 Kilo, sind das 10 Kilo. Für Jüngere darf es ruhig weniger sein."
+
+[sub_resource type="Resource" id="step_3"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Wohin packst du die schweren Sachen?"
+options = Array[String](["Nah an den Rücken, etwa auf Schulterhöhe", "Ganz unten aussen", "In die Seitentaschen"])
+explanation = "So zieht dich der Rucksack nicht nach hinten."
+
+[sub_resource type="Resource" id="step_4"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Was muss zuoberst liegen?"
+options = Array[String](["Regenjacke, Znüni und Apotheke", "Der Schlafsack", "Die Badehose"])
+explanation = "Was du schnell brauchst, kommt nach oben. Der Schlafsack gehört zuunterst."
+
+[sub_resource type="Resource" id="step_5"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Wie bleibt dein Schlafsack trocken?"
+options = Array[String](["In einem wasserdichten Sack im Rucksack", "Aussen angehängt", "Um den Bauch gebunden"])
+explanation = "Ein grosser Kehrichtsack tut es auch."
+
+[resource]
+script = ExtResource("1_lesson")
+id = "ds_ausruestung"
+topic = "draussen"
+display_name = "Kleider und Rucksack"
+order_index = 2
+intro = "Es gibt kein schlechtes Wetter, nur einen schlecht gepackten Rucksack."
+steps = Array[ExtResource("2_step")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3"), SubResource("step_4"), SubResource("step_5")])
+reward_xp = 30
+reward_skills = Array[String](["orientierung", "ueberleben"])

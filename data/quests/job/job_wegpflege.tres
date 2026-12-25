@@ -46,6 +46,7 @@ offer_text = "Nach dem letzten Wind liegen Äste auf dem Waldweg. Räum sie zur 
 completion_text = "Der Weg ist wieder frei, merci! Hier ist dein Lohn von der Gemeinde."
 objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2"), SubResource("Objective_3"), SubResource("Objective_4")])
 repeatable = true
+cooldown_minutes = 15
 reward_xp = 40
 reward_skills = Array[String](["ueberleben", "natur"])
 reward_batzen = 0

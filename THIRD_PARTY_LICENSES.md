@@ -5,7 +5,7 @@ Projekt kopiert wird. Ohne Eintrag kein Commit.
 
 Bevorzugte Lizenzen: CC0, MIT, CC-BY (Namensnennung nötig), OFL (Schriften).
 Nicht verwenden: «nur nicht-kommerziell» (CC-BY-NC), unklare Herkunft, KI-Bilder ohne geklärte Rechte,
-offizielle Logos/Abzeichen von PBS, WOSM oder WAGGGS.
+offizielle Logos von PBS, WOSM oder WAGGGS (Abzeichen: nur mit Erlaubnis, siehe Eintrag unten).
 
 | Inhalt | Pfad im Projekt | Quelle (URL) | Autor | Lizenz | Namensnennung nötig? | Datum geprüft |
 |---|---|---|---|---|---|---|
@@ -14,6 +14,7 @@ offizielle Logos/Abzeichen von PBS, WOSM oder WAGGGS.
 | eCamp v3 (Lagerplaner, läuft als eigener Docker-Dienst neben dem Spielserver; kein Code im Spiel) | (nicht im Repo; Klon ausserhalb, `ECAMP_SOURCE` in `server/.env`) | https://github.com/ecamp/ecamp3 | eCamp-Team und Mitwirkende | AGPL-3.0 (Quellcode muss Nutzenden angeboten werden, siehe `documentation/architecture/ecamp-integration.md` Abschnitt 7) | Name «eCamp» nur nach Absprache | 2026-12-20 |
 | Blender 5.3.1 (3D-Programm, erzeugt Modelle per Skript; nur Werkzeug, nicht im Spiel) | (nicht im Repo; erzeugte Dateien in `assets/models/`) | https://www.blender.org | Blender Foundation und Mitwirkende | GPL-3.0 für das Programm; erzeugte `.blend`/`.glb` gehören dem Projekt | nein | 2026-12-20 |
 | Konzeptbilder und daraus gerechnete Modelltexturen (Holz, Stein, Rinde, Laub, Pflanzen, Figur) | `documentation/grafik/bilder/`, `assets/textures/models/`, `assets/textures/effects/`, `assets/textures/ui/`, `assets/icons/` | Microsoft Copilot, Bilder vom Entwickler erzeugt | Entwickler mit KI-Werkzeug | Rechte vorhanden (bestätigt vom Entwickler, 2026-12-25) | offen | 2026-12-25 |
+| Abzeichen der Wolf- und Pfadistufe (Bilder) | `documentation/grafik/abzeichen/`, `assets/icons/stages/wolf_*.png`, `pfadi_*.png` | Vorlagen vom Entwickler geliefert | Pfadibewegung Schweiz (PBS) | Mit Erlaubnis (Angabe des Entwicklers, 2026-12-25; schriftlichen Beleg vor der Veröffentlichung ablegen) | offen | 2026-12-25 |
 | PostgreSQL (Docker-Image `postgres:18-alpine`, Datenbank für eCamp) | (nicht im Repo) | https://hub.docker.com/_/postgres | PostgreSQL Global Development Group | PostgreSQL License | nein | 2026-12-20 |
 | Bodentexturen Grass004, Ground076, Ground037, Rock051, Gravel023, Snow010A, Ground106, Ground081 (je Farbe, NormalGL, Rauheit, Höhe; zusammengepackt) | `assets/textures/terrain/` | https://ambientcg.com (z. B. https://ambientcg.com/view?id=Grass004) | ambientCG (Lennart Demes) | CC0 1.0 | nein | 2026-12-20 |
 | Schriften im GUT-Testfenster: Anonymous Pro, Courier Prime, Lobster Two | `addons/gut/fonts/` | mit GUT geliefert | Mark Simonson (Anonymous Pro), Alan Dague-Greene (Courier Prime), Pablo Impallari (Lobster Two) | SIL Open Font License 1.1 (`addons/gut/fonts/OFL.txt`) | nein | 2026-12-19 |

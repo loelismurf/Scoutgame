@@ -86,6 +86,7 @@ func _ready() -> void:
 	_carry_for_story()
 	_animator.struck.connect(_on_struck)
 	Events.menu_toggled.connect(func(is_open: bool) -> void: _controls_enabled = not is_open)
+	Events.free_look_changed.connect(func(is_active: bool) -> void: _controls_enabled = not is_active)
 	Events.cutscene_toggled.connect(func(is_running: bool) -> void: _controls_enabled = not is_running)
 
 

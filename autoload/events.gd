@@ -29,6 +29,10 @@ signal crafting_requested(station_id: String, station_name: String, source: Node
 @warning_ignore("unused_signal")
 signal knots_requested
 
+## Ein Übungsposten wurde benutzt – das Kursfenster zu diesem Thema soll sich öffnen.
+@warning_ignore("unused_signal")
+signal lessons_requested(topic: String)
+
 ## Eine Feuerstelle (Campfire) soll für eine Aufgabe vorbereitet werden – das Feuer-Minispiel soll sich öffnen.
 @warning_ignore("unused_signal")
 signal fire_requested(fire: Node3D)
@@ -72,6 +76,10 @@ signal chest_requested
 ## Die Bauvorschau wurde gestartet (true) oder beendet (false). Die Kamera rückt dann über die Schulter.
 @warning_ignore("unused_signal")
 signal build_mode_changed(is_active: bool)
+
+## Umsehen ohne zu gehen (Taste V): Die Figur steht still, der Mauszeiger ist frei – z. B. für die Minikarte.
+@warning_ignore("unused_signal")
+signal free_look_changed(is_active: bool)
 
 ## Das eigene Aussehen wurde geändert und im Profil gespeichert (ClientProfile.get_look).
 @warning_ignore("unused_signal")

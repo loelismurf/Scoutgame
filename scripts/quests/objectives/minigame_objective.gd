@@ -1,5 +1,5 @@
 # Zieltyp «minigame»: Ein Minispiel erfolgreich abschliessen, z. B. «knot:mastwurf» (bestimmter Knoten)
-# oder «knot:*» (irgendein Knoten). Zählt mit «amount» mehrere Male.
+# oder «knot:*» (irgendein Knoten). «lesson:eh_*» = irgendein Kurs in Erster Hilfe. Zählt mit «amount» mehrere Male.
 class_name MinigameObjective
 extends QuestObjective
 
@@ -12,7 +12,7 @@ func update_progress(progress: int, event: QuestEvent, _inventory: Inventory) ->
 	if event.type != QuestEvent.MINIGAME_DONE:
 		return progress
 	var matches: bool = event.target_id == minigame_id
-	if minigame_id.ends_with(":*"):
+	if minigame_id.ends_with("*"):
 		matches = event.target_id.begins_with(minigame_id.trim_suffix("*"))
 	return progress + 1 if matches else progress
 

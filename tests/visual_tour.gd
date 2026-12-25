@@ -6,7 +6,7 @@
 # Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
 # Mit -- --grafik=ultra (oder hoch, sehr_niedrig …) gilt dieses Grafikprofil; die echten Einstellungen
 # bleiben unberührt (eigene Datei user://tour/settings.cfg).
-# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, natur, dorf, heim, bauheim, wegmarken, orte, lager, truhe, figuren, bewegungen, tiere, effekte, fenster, licht, geschichte, entdeckungen, kompass, knoten, tagesplan, abbauen) nur diesen
+# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, natur, dorf, heim, bauheim, wegmarken, orte, lager, truhe, figuren, bewegungen, tiere, effekte, fenster, licht, geschichte, entdeckungen, kompass, knoten, tagesplan, abbauen, spieltest, ausbildung, anzeige, wege) nur diesen
 # Teil (schneller beim Prüfen einzelner Fenster).
 # Mit -- --fps misst die Tour an jedem Aussichtspunkt die Bildrate (ohne VSync, nach dem Nachladen der Welt).
 extends Node
@@ -62,6 +62,22 @@ func _run() -> void:
 		return
 	if _only == "bauen":
 		await _tour_projects(state)
+		get_tree().quit()
+		return
+	if _only == "spieltest":
+		await _tour_playtest()
+		get_tree().quit()
+		return
+	if _only == "ausbildung":
+		await _tour_training()
+		get_tree().quit()
+		return
+	if _only == "anzeige":
+		await _tour_display()
+		get_tree().quit()
+		return
+	if _only == "wege":
+		await _tour_paths()
 		get_tree().quit()
 		return
 	if _only == "truhe":
@@ -673,6 +689,92 @@ func _camera_shot(from: Vector3, target: Vector3, file_name: String) -> void:
 	_player.visible = true
 	_hud.visible = true
 	camera.queue_free()
+
+
+# Wege aus der Nähe: Erdweg, Kiesweg, Ende eines Weges, Dorfstrasse.
+func _tour_paths() -> void:
+	await _photo(Vector3(-2, 2.2, -8), Vector3(-8, 0.0, -15), "w1_heim")
+	await _photo(Vector3(-30, 1.9, -18.2), Vector3(-42, 0.0, -21), "w2_waldweg")
+	await _photo(Vector3(12, 1.8, -100), Vector3(4, 0.0, -112), "w3_wanderweg")
+	await _photo(Vector3(1.4, 1.9, 60), Vector3(1.2, 0.0, 50), "w4_vor_dem_dorf")
+	await _photo(Vector3(0, 30.0, 60), Vector3(-2, 0.0, 40), "w5_von_oben")
+
+
+# Pfadi-Pass mit Stufen, Knotentafel, Umsehen-Modus und Infotafel.
+func _tour_display() -> void:
+	var profile: ProfilePanel = _main.get_node("HUD/Root/Menus/ProfilePanel")
+	_hud.open_panel(profile)
+	for stage: String in ["wolf", "pfadi"]:
+		for badge: BadgeData in GameData.get_all_badges():
+			if badge.stage == stage:
+				Client.get_state().progression.raise_stat("badge:" + badge.id, 1)
+		profile.show_stage(stage)
+		await _save("u1_pass_" + stage)
+	profile.show_badge("pfadi_samariterei")
+	await _save("u2_samariterei")
+	_hud.open_panel(_main.get_node("HUD/Root/Menus/KnotPanel"))
+	await _save("u3_knoten")
+	_hud.close_panel()
+	_hud.set_free_look(true)
+	await _save("u4_umsehen")
+	_hud.set_free_look(false)
+	await _photo_near(_node("Interactables/HomeSign"), Vector3(1.0, 1.7, 2.6), 0.9, "u5_infotafel")
+
+
+# Ausbildung: Anleitung, Übungsposten, Kursfenster, Absperrung, Pfadi-Ecke in einem Dorf und in einem Weiler.
+func _tour_training() -> void:
+	_hud.open_guide()
+	await _save("t1_anleitung")
+	(_main.get_node("HUD/Root/Menus/GuidePanel") as GuidePanel).show_page(4)
+	await _save("t1_anleitung_ende")
+	await _photo_near(_node("Interactables/UebungspostenHeim"), _node("Interactables/UebungspostenHeim").global_basis * Vector3(1.4, 1.8, 4.5), 1.0, "t2_posten_heim")
+	var panel: LessonPanel = _main.get_node("HUD/Root/Menus/LessonPanel")
+	for shot: Array in [["eh_notfall", 0], ["ue_morsen", 5], ["ue_semaphor", 3], ["ue_geheimschrift", 3], ["ue_wegzeichen", 3], ["ds_planung", 2], ["ds_wetter", 2]]:
+		var lesson: LessonData = GameData.get_lesson(shot[0])
+		panel.open_topic(lesson.topic)
+		panel.start(lesson)
+		for index: int in shot[1]:
+			panel.give_answer(lesson.steps[index].right_answer())
+		if shot[1] > 0:
+			panel._show_step()
+		_hud.open_panel(panel)
+		await _save("t3_" + shot[0])
+	_hud.close_panel()
+	await _photo(Vector3(484, 3.0, -92), Vector3(497, 1.2, -92), "t4_absperrung")
+	var planner: WildPlanner = GameWorld.of(self).streamer.sampler.planner
+	var seen: Array[SettlementPlan.Kind] = []
+	for plan: SettlementPlan in planner.settlements_in(Rect2(-2500, -2500, 5000, 5000)):
+		if plan.founded_day > 0 or plan.kind in seen:
+			continue
+		seen.append(plan.kind)
+		await _teleport(Vector3(plan.center.x + 4.0, plan.height + 0.5, plan.center.y + 4.0))
+		await get_tree().create_timer(3.0).timeout
+		var fire := GameWorld.of(self).find_child("Dorffeuer", true, false) as Node3D
+		if fire == null:
+			continue
+		var middle := Vector3(plan.center.x, fire.global_position.y, plan.center.y)
+		await _camera_shot(middle + Vector3(0, 5.0, 0) - (fire.global_position - middle) * 0.3, fire.global_position, "t5_ecke_%d" % plan.kind)
+		await _camera_shot(middle + Vector3(0.1, 34.0, 0), middle, "t6_oben_%d" % plan.kind)
+
+
+# Punkte aus den Spieltests (documentation/spieltests/): Feuerstelle und versunkene Glocke.
+func _tour_playtest() -> void:
+	var fire: Node3D = _node("Interactables/Feuerschale")
+	await _photo_near(fire, Vector3(2.6, 1.7, 3.0), 0.2, "s1_feuerschale")
+	await _photo_near(fire, Vector3(6, 2.2, 6), 0.2, "s1_feuerschale_weit")
+	var bell := _node("Interactables/Seeglocke") as SunkenBell
+	var view: Vector3 = bell.global_basis * Vector3(0.2, 1.2, 1.5)
+	await _photo_near(bell, view, 0.6, "s2_glocke_schlamm")
+	bell._show_done(true, true)
+	await get_tree().create_timer(0.6).timeout
+	await _photo_near(bell, view, 0.6, "s2_glocke_wischen")
+	await get_tree().create_timer(4.0).timeout
+	await _photo_near(bell, view, 0.6, "s2_glocke_sauber")
+
+
+func _photo_near(node: Node3D, offset: Vector3, height: float, file_name: String) -> void:
+	await _teleport(node.global_position + Vector3(offset.x * 1.5, 0.3, offset.z * 1.5))
+	await _camera_shot(node.global_position + offset, node.global_position + Vector3(0, height, 0), file_name)
 
 
 # Wegmarken und Waldorte (Grafik-Auftrag 7c).

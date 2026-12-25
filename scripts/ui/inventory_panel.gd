@@ -63,7 +63,7 @@ func _make_slot(slot: Dictionary) -> Control:
 		item = ItemData.new()
 		item.display_name = String(slot["id"])
 		item.color = Color(0.5, 0.5, 0.5)
-	box.tooltip_text = "%s\n%s" % [item.display_name, item.description]
+	box.tooltip_text = ItemSources.tooltip(item)
 	var column := VBoxContainer.new()
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(column)

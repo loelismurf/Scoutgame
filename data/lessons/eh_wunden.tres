@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="LessonData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/lesson_data.gd" id="1_lesson"]
+[ext_resource type="Script" path="res://scripts/data_types/lesson_step.gd" id="2_step"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2_step")
+kind = 1
+prompt = "Eine kleine Schürfwunde. Was machst du?"
+options = Array[String](["Hände waschen und Handschuhe anziehen", "Wunde mit sauberem Wasser spülen", "Desinfizieren", "Mit Pflaster oder Verband abdecken"])
+explanation = "Zuerst sauber machen, dann abdecken. Handschuhe schützen euch beide."
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("2_step")
+kind = 1
+prompt = "Eine Wunde blutet stark. Wie machst du einen Druckverband?"
+options = Array[String](["Die Person hinlegen und die Wunde hochhalten", "Saubere Kompresse fest auf die Wunde drücken", "Mit einer Binde umwickeln", "Etwas Festes auf die Stelle legen und straff weiterwickeln"])
+explanation = "Der Druck stoppt die Blutung. Bei starker Blutung immer 144 alarmieren."
+
+[sub_resource type="Resource" id="step_3"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Ein Ast steckt tief in der Wunde. Was tust du?"
+options = Array[String](["Stecken lassen, polstern und 144 rufen", "Schnell herausziehen", "Abbrechen und weiterwandern"])
+explanation = "Der Gegenstand dichtet die Wunde ab. Ziehst du ihn heraus, kann es viel stärker bluten."
+
+[sub_resource type="Resource" id="step_4"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Nasenbluten! Was hilft?"
+options = Array[String](["Kopf nach vorne, Nasenflügel zudrücken, etwas Kühles in den Nacken", "Kopf in den Nacken legen", "Fest schnäuzen"])
+explanation = "Mit dem Kopf nach vorne läuft das Blut nicht in den Hals. Hört es nach etwa 20 Minuten nicht auf, muss man zum Arzt."
+
+[sub_resource type="Resource" id="step_5"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Wann musst du mit einer Wunde zum Arzt?"
+options = Array[String](["Wenn sie tief ist, klafft oder rot und heiss wird", "Bei jedem Kratzer", "Nie, alles heilt von selbst"])
+explanation = "Klaffende Wunden müssen innerhalb von wenigen Stunden versorgt werden. Denk auch an die Starrkrampf-Impfung."
+
+[resource]
+script = ExtResource("1_lesson")
+id = "eh_wunden"
+topic = "erste_hilfe"
+display_name = "Wunden und Blutungen"
+order_index = 3
+intro = "Beim Schnitzen abgerutscht oder auf dem Kies gestürzt: Das kommt in jedem Lager vor."
+steps = Array[ExtResource("2_step")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3"), SubResource("step_4"), SubResource("step_5")])
+reward_xp = 30
+reward_skills = Array[String](["erste_hilfe"])

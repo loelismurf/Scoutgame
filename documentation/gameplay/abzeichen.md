@@ -1,6 +1,6 @@
 # Abzeichen der vier Stufen
 
-Im Pfadi-Pass (Taste **P**) gibt es neben den allgemeinen Erfolgen ein Album pro Stufe. Entscheid: E-075.
+Im Pfadi-Pass (Taste **P**) gibt es neben den allgemeinen Erfolgen ein Album pro Stufe. Entscheid: E-075, echte Bilder für Wolf und Pfadi: E-091.
 
 | Stufe | Etappen | Spezabzeichen | Herkunft |
 |---|---|---|---|

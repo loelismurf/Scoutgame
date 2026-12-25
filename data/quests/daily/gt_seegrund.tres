@@ -36,6 +36,7 @@ offer_text = "Im Birkensee liegt Abfall am Grund. Wer gut taucht, holt ihn herau
 completion_text = "Jetzt sieht man wieder bis auf den Grund. Danke!"
 objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2"), SubResource("Objective_3")])
 repeatable = true
+cooldown_minutes = 20
 reward_xp = 25
 reward_skills = Array[String](["natur"])
 reward_batzen = 0

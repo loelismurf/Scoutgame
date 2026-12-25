@@ -54,17 +54,23 @@ amount = 1
 
 [sub_resource type="Resource" id="task_9"]
 script = ExtResource("2_task")
+text = "Kurse in Erster Hilfe am Übungsposten machen"
+stat = "lessons_erste_hilfe"
+amount = 6
+
+[sub_resource type="Resource" id="task_10"]
+script = ExtResource("2_task")
 text = "Den Samariterknoten knüpfen"
 stat = "knot:samariterknoten"
 amount = 1
 
-[sub_resource type="Resource" id="task_10"]
+[sub_resource type="Resource" id="task_11"]
 script = ExtResource("2_task")
 text = "Im Lager das Ämtli Sanität übernehmen"
 stat = "quest:aemtli_sanitaet"
 amount = 1
 
-[sub_resource type="Resource" id="task_11"]
+[sub_resource type="Resource" id="task_12"]
 script = ExtResource("2_task")
 text = "Für Kranke einen Kräutertee kochen"
 stat = "crafted:kraeutertee"
@@ -81,4 +87,4 @@ order = 2115
 stage = "pfadi"
 path = "spez"
 relation = "mitmenschen"
-tasks = Array[ExtResource("2_task")]([SubResource("task_1"), SubResource("task_2"), SubResource("task_3"), SubResource("task_4"), SubResource("task_5"), SubResource("task_6"), SubResource("task_7"), SubResource("task_8"), SubResource("task_9"), SubResource("task_10"), SubResource("task_11")])
+tasks = Array[ExtResource("2_task")]([SubResource("task_1"), SubResource("task_2"), SubResource("task_3"), SubResource("task_4"), SubResource("task_5"), SubResource("task_6"), SubResource("task_7"), SubResource("task_8"), SubResource("task_9"), SubResource("task_10"), SubResource("task_11"), SubResource("task_12")])

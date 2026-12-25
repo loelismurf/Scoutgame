@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="LessonData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/lesson_data.gd" id="1_lesson"]
+[ext_resource type="Script" path="res://scripts/data_types/lesson_step.gd" id="2_step"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Kleine weisse Haufenwolken. Was sagen sie?"
+options = Array[String](["Schönes Wetter", "In zehn Minuten schneit es", "Sturm"])
+picture = "wolke:haufen"
+explanation = "Schönwetterwolken. Wachsen sie am Nachmittag in die Höhe, wird es Zeit, aufzupassen."
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Feine Federwolken ziehen auf und werden dichter. Was kommt wohl?"
+options = Array[String](["In einem Tag oder zwei schlechteres Wetter", "Sofort ein Gewitter", "Eine Woche Sonne"])
+picture = "wolke:feder"
+explanation = "Sie sind oft die Vorboten einer Front."
+
+[sub_resource type="Resource" id="step_3"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Und diese hohe, dunkle Wolke mit Amboss?"
+options = Array[String](["Ein Gewitter – sofort Schutz suchen", "Nebel", "Schönes Wetter"])
+picture = "wolke:amboss"
+explanation = "Eine Gewitterwolke bringt Blitz, Hagel und Sturmböen."
+
+[sub_resource type="Resource" id="step_4"]
+script = ExtResource("2_step")
+kind = 2
+prompt = "Zwischen Blitz und Donner zählst du 9 Sekunden. Der Schall braucht etwa 3 Sekunden pro Kilometer. Wie viele Kilometer ist das Gewitter weg?"
+answer = "3"
+explanation = "9 geteilt durch 3. So nah besteht schon Gefahr: Bring dich jetzt in Sicherheit."
+
+[sub_resource type="Resource" id="step_5"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Kein Haus und kein Auto in der Nähe. Was tust du bei Gewitter?"
+options = Array[String](["Weg von Bäumen, Graten und Wasser, in einer Mulde mit geschlossenen Füssen kauern", "Unter den höchsten Baum stehen", "Baden gehen"])
+explanation = "Haltet untereinander Abstand, und legt Metallstangen weg. Wartet nach dem letzten Donner 30 Minuten."
+
+[resource]
+script = ExtResource("1_lesson")
+id = "ds_wetter"
+topic = "draussen"
+display_name = "Wolken und Gewitter"
+order_index = 4
+intro = "Wer den Himmel lesen kann, wird seltener nass."
+steps = Array[ExtResource("2_step")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3"), SubResource("step_4"), SubResource("step_5")])
+reward_xp = 30
+reward_skills = Array[String](["orientierung", "ueberleben"])

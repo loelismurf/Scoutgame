@@ -9,6 +9,7 @@ OBJECTIVES = {
     "talk": ("talk_objective", "npc_id"), "goto": ("go_to_objective", "location_id"), "interact": ("interact_objective", "interaction_id"),
     "collect": ("collect_objective", "item"), "deliver": ("deliver_objective", "item"), "craft": ("craft_objective", "item"),
     "build": ("build_objective", "building"), "minigame": ("minigame_objective", "minigame_id"),
+    "visit_village": ("visit_village_objective", "amount"),
     "project": ("project_objective", "building"), "sequence": ("sequence_objective", "interaction_ids"),
 }
 
@@ -21,7 +22,7 @@ def write_quest(category: str, quest_id: str, title: str, objectives: list, *, d
         script, field = OBJECTIVES[kind]
         more = rest.pop() if rest and isinstance(rest[-1], dict) else {}
         externals[kind] = ("Script", f"scripts/quests/objectives/{script}.gd")
-        value = f'"{target}"' if isinstance(target, str) else "Array[String]([" + ", ".join(f'"{t}"' for t in target) + "])"
+        value = f'"{target}"' if isinstance(target, str) else str(target) if isinstance(target, int) else "Array[String]([" + ", ".join(f'"{t}"' for t in target) + "])"
         if field in ("item", "building"):
             folder = "items" if field == "item" else "buildings"
             externals["r_" + target] = ("Resource", f"data/{folder}/{target}.tres")

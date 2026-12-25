@@ -15,6 +15,7 @@ signal zone_loaded(zone: Vector2i)
 signal zone_unloaded(zone: Vector2i)
 
 ## Entladen erst, wenn eine Zone so viel weiter weg ist als load_distance (verhindert Hin und Her).
+const PATH_SHADER: Shader = preload("res://assets/materials/terrain_path.gdshader")
 const UNLOAD_MARGIN: float = 64.0
 ## Fernboden liegt etwas tiefer, damit er nie durch den nahen Boden schimmert.
 const FAR_TERRAIN_DROP: float = 0.5
@@ -638,7 +639,9 @@ func _path_material() -> Material:
 		_path_material_cache = world_data.terrain_material
 		if world_data.terrain_material is ShaderMaterial:
 			var material: ShaderMaterial = world_data.terrain_material.duplicate() as ShaderMaterial
+			material.shader = PATH_SHADER
 			material.set_shader_parameter(&"view_offset", world_data.path_view_offset)
+			material.set_shader_parameter(&"earth_layer", world_data.ground_layer_index(&"weg"))
 			_path_material_cache = material
 	return _path_material_cache
 
@@ -655,6 +658,8 @@ static func _array_mesh(source: Dictionary) -> ArrayMesh:
 		arrays[Mesh.ARRAY_COLOR] = source.colors
 	if source.has("uvs"):
 		arrays[Mesh.ARRAY_TEX_UV] = source.uvs
+	if source.has("uvs2"):
+		arrays[Mesh.ARRAY_TEX_UV2] = source.uvs2
 	if source.has("custom0"):
 		arrays[Mesh.ARRAY_CUSTOM0] = source.custom0
 		flags = Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT

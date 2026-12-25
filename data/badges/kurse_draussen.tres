@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BadgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/badge_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/badges/rucksack.png" id="icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = "kurse_draussen"
+display_name = "Draussen zu Hause"
+description = "Alle Kurse zu Draussen sein gemacht."
+category = "freizeit"
+stat = "lessons_draussen"
+amount = 7
+secret = false
+order = 33
+icon = ExtResource("icon")

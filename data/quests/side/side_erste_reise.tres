@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/visit_village_objective.gd" id="visit_village"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="interact"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/minigame_objective.gd" id="minigame"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("visit_village")
+description = "Geh in ein anderes Dorf"
+amount = 1
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("interact")
+description = "Schau in einem Dorf auf die Vereinstafel"
+interaction_id = "vereinstafel"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("minigame")
+description = "Mach einen Kurs an einem Übungsposten"
+minigame_id = "lesson:*"
+
+[resource]
+script = ExtResource("quest")
+id = "side_erste_reise"
+title = "Hinaus ins Land"
+description = "Pfadi gibt es nicht nur in Lindwil."
+category = "side"
+offer_text = "Die Strassen aus dem Tal sind offen! Besuch das nächste Dorf. Mit {key:next_village} zeigt dir ein Pfeil den Weg. Auf der Vereinstafel siehst du, welche Abteilungen es gibt."
+completion_text = "So sieht es in jedem Dorf aus: Feuerstelle, Knotentafel, Übungsposten. Such dir mit deiner Gruppe eines aus und baut dort euer eigenes Pfadiheim."
+required_quests = Array[String](["main_1_6"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
+auto_start = true
+reward_xp = 70
+reward_skills = Array[String](["orientierung"])
+reward_batzen = 20

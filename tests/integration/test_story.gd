@@ -212,6 +212,11 @@ func test_5_chapter_1_completes() -> void:
 	(_main.get_node("HUD") as Hud).close_panel()
 	await _talk("Eule")
 	assert_true(_quests().is_completed("main_1_5"))
+	assert_true(_quests().is_active("main_1_6"), "zum Schluss der Ausbildung: Knoten und Kurs")
+	assert_false(_quests().is_active("main_2_1"))
+	for minigame: String in ["knot:samariterknoten", "lesson:eh_notfall"]:
+		Server._process_quest_event(PLAYER_ID, QuestEvent.new(QuestEvent.MINIGAME_DONE, minigame))
+	await _talk("Eule")
 	assert_eq(_state().progression.get_stat("story_chapter"), 1, "Kapitel 1 abgeschlossen")
 	assert_true(_state().progression.has_badge("kapitel_1"), "Abzeichen «Das Lagerbuch»")
 	assert_true(_quests().is_active("main_2_1"), "Kapitel 2 beginnt")

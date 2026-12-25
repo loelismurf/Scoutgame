@@ -25,6 +25,7 @@ const STORY_DIR: String = "res://data/story/"
 ## Bausteine der endlosen Geschichte (Geschichtenweber, E-039)
 const ENDLESS_DIR: String = "res://data/story/endless/"
 const WEAVER_PATH: String = "res://data/story/endless/weaver.tres"
+const LESSONS_DIR: String = "res://data/lessons/"
 const KNOTS_DIR: String = "res://data/knots/"
 const FISH_DIR: String = "res://data/fish/"
 const SONGS_DIR: String = "res://data/songs/"
@@ -110,6 +111,7 @@ var _shops: Dictionary = {}
 var _jobs: Dictionary = {}
 var _chapters: Array[StoryChapterData] = []
 var _knots: Dictionary = {}
+var _lessons: Dictionary = {}
 var _discoveries: Dictionary = {}
 var _fish: Dictionary = {}
 var _songs: Dictionary = {}
@@ -164,6 +166,7 @@ func reload() -> void:
 	_shops = _load_by_id(SHOPS_DIR)
 	_jobs = _load_by_id(JOBS_DIR)
 	_knots = _load_by_id(KNOTS_DIR)
+	_lessons = _load_by_id(LESSONS_DIR)
 	_discoveries = _load_by_id(DISCOVERIES_DIR)
 	_fish = _load_by_id(FISH_DIR)
 	_songs = _load_by_id(SONGS_DIR)
@@ -388,6 +391,21 @@ func register_camp_template(template: CampTemplate) -> bool:
 	return ok
 
 
+func get_lesson(id: String) -> LessonData:
+	return _lessons.get(id) as LessonData
+
+
+## Alle Kurse eines Themas der Reihe nach (leeres Thema = alle).
+func get_lessons(topic: String = "") -> Array[LessonData]:
+	var result: Array[LessonData] = []
+	for lesson: LessonData in _lessons.values():
+		if topic.is_empty() or lesson.topic == topic:
+			result.append(lesson)
+	result.sort_custom(func(a: LessonData, b: LessonData) -> bool:
+		return a.order_index < b.order_index if a.topic == b.topic else a.topic < b.topic)
+	return result
+
+
 func get_knot(id: String) -> KnotData:
 	return _knots.get(id) as KnotData
 
@@ -553,6 +571,11 @@ func get_all_quests() -> Array:
 
 func get_all_gather_sources() -> Array:
 	return _gather_sources.values()
+
+
+## Alles, was man in der freien Natur abbaut (data/harvest).
+func get_all_harvests() -> Array:
+	return _harvests.values()
 
 
 ## Alle Rezepte, die man an dieser Station herstellen kann (sortiert nach Name).

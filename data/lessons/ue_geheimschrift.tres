@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="LessonData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/lesson_data.gd" id="1_lesson"]
+[ext_resource type="Script" path="res://scripts/data_types/lesson_step.gd" id="2_step"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2_step")
+kind = 2
+prompt = "Rückwärts gelesen ergibt es Sinn: REUEFREGAL"
+answer = "LAGERFEUER"
+explanation = "Einfach, aber schnell durchschaut."
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("2_step")
+kind = 2
+prompt = "Jeder Buchstabe ist im Alphabet um eins weitergeschoben: aus A wurde B. Entschlüssle: XPMG"
+answer = "WOLF"
+explanation = "Schlüssel 1. Schon Cäsar schrieb so, er schob um drei Buchstaben."
+
+[sub_resource type="Resource" id="step_3"]
+script = ExtResource("2_step")
+kind = 2
+prompt = "Schieb um drei zurück, wie Cäsar: ZDOG"
+answer = "WALD"
+explanation = "Z wird W, D wird A, O wird L, G wird D."
+
+[sub_resource type="Resource" id="step_4"]
+script = ExtResource("2_step")
+kind = 2
+prompt = "Im Buchstabengitter steht zuerst die Zeile, dann die Spalte. Was heisst 12 45 42 22?"
+answer = "BURG"
+picture = "gitter:"
+explanation = "12 = B, 45 = U, 42 = R, 22 = G."
+
+[sub_resource type="Resource" id="step_5"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Was macht eine Geheimschrift wirklich sicher?"
+options = Array[String](["Dass nur ihr den Schlüssel kennt", "Dass sie bunt ist", "Dass man sie laut vorliest"])
+explanation = "Macht den Schlüssel vorher ab, und schreibt ihn nicht auf dieselbe Karte."
+
+[resource]
+script = ExtResource("1_lesson")
+id = "ue_geheimschrift"
+topic = "uebermitteln"
+display_name = "Geheimschriften"
+order_index = 5
+intro = "Diese Nachricht ist nur für dein Fähnli bestimmt. Damit niemand mitliest, wird sie verschlüsselt."
+steps = Array[ExtResource("2_step")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3"), SubResource("step_4"), SubResource("step_5")])
+reward_xp = 30
+reward_skills = Array[String](["team", "organisation"])

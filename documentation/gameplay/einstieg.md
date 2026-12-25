@@ -1,6 +1,6 @@
 # Einstieg: die ersten Minuten
 
-Startmenü → Figur gestalten → Ladebild → Einleitung → Bahnhof Lindwil mit Blick aufs Dorf → Tastenhinweise (E-078).
+Startmenü → Figur gestalten → Ladebild → Einleitung → Anleitung → Bahnhof Lindwil mit Blick aufs Dorf → Tastenhinweise (E-078).
 
 | Teil | Datei | Werte und Texte |
 |---|---|---|
@@ -9,6 +9,7 @@ Startmenü → Figur gestalten → Ladebild → Einleitung → Bahnhof Lindwil m
 | Ladebild mit Balken und Tipps | `scripts/ui/loading_screen.gd` | `data/balancing/loading.tres` |
 | Ankunftsort | Node `ArrivalPoint` in `scenes/world/tannental.tscn` | Position und Blickrichtung im Editor verschieben |
 | Einleitung mit Kamerafahrten | `scripts/story/arrival_intro.gd` | `data/intro/ankunft.tres` |
+| Anleitung in fünf Karten | `scripts/ui/guide_panel.gd` | `data/intro/anleitung.tres`, siehe [Ausbildung](ausbildung-und-kurse.md) |
 | Tastenhinweise | `scripts/ui/key_hints.gd` | `data/balancing/key_hints.tres` |
 | Test | `tests/integration/test_first_impression.gd` | – |
 

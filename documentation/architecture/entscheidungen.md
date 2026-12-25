@@ -1188,3 +1188,36 @@ Vorlage für neue Einträge:
 ![Freundschaftsknoten am Halstuch](../grafik/figuren_ergebnis/freundschaftsknoten.jpg)
 
 ![Freundschaftsknoten an der Knotentafel](../grafik/figuren_ergebnis/freundschaftsknoten_brett.jpg)
+
+## E-091: Die echten Abzeichen der PBS sind im Spiel
+- Datum: 2026-12-25
+- Entscheid (Entwickler): Wolf- und Pfadistufe zeigen die echten Abzeichen, die Erlaubnis dafür ist vorhanden. Das ersetzt den Bildteil von E-075.
+- Umsetzung: `tools/textures/build_stage_badges.py` schneidet 24 und 25 Spezabzeichen aus den Vorlagen in `documentation/grafik/abzeichen/`. Die
+  sechs Etappen sind nach den echten nachgezeichnet. Liegt dort ein Foto wie `wolf_etappe_3.jpg`, nimmt das Skript dieses.
+- Folgen: Die Ausnahme gilt nur für Abzeichen, nicht für Logos. Vor einer Veröffentlichung die Erlaubnis schriftlich ablegen. Pio und Rover behalten
+  eigene Zeichnungen.
+
+## E-092: Lindwil ist das Übungsgelände, danach geht die Welt auf
+- Datum: 2026-12-25
+- Entscheid (Entwickler): Das Tannental verlässt man erst nach der Ausbildung (Kapitel 1 mit der neuen Aufgabe 1.6).
+- Umsetzung: `GameWorld` hält Figuren in der Ausbildung 500 m um die Mitte, der Server rechnet mit. Eine Anleitung in fünf Karten erklärt den Anfang.
+- Alternativen: eigene kleine Tutorial-Karte (doppelte Arbeit, Lindwil wäre kein Treffpunkt mehr); nur ein Hinweis ohne Grenze (Neue verlaufen sich).
+- Folgen: Neue können Freunden erst nach der Ausbildung in andere Dörfer folgen. Alte Spielstände betrifft es nicht.
+
+## E-093: Vereinsleben in jedem Dorf statt nur in Lindwil
+- Datum: 2026-12-25
+- Entscheid: Jedes Dorf hat Feuerstelle, Übungsposten, Vereinstafel und Knotentafel sowie Platz für bis zu 4 Pfadiheime. Eine Abteilung gründet man schon
+  nach Kapitel 1. Das Falkennest bleibt Übungsheim und Treffpunkt.
+- Folgen: Lager plant man überall, aufgebaut werden sie weiter auf der Lagerwiese. Lagerfelder in den Dörfern wären ein eigener Schritt.
+
+## E-094: Kurse am Übungsposten statt nur Wissensfragen
+- Datum: 2026-12-25
+- Entscheid: Erste Hilfe, Übermitteln und Draussen sein sind 19 Kurse mit Schritten zum Mitmachen. Inhalte nach den Themen von thilo.scouts.ch, Texte und
+  Zeichnungen selbst gemacht.
+- Folgen: Neuer Datentyp `LessonData`, Quest-Ziel `lesson:<id>`. Die Texte zur Ersten Hilfe vor einer Veröffentlichung fachlich prüfen lassen.
+
+## E-095: Knotentafel mit 15 Knoten und 5 Bünden, frei nach Vorwissen
+- Datum: 2026-12-25
+- Entscheid (Entwickler): Namen und Auswahl nach dem Spieltest, der Kreuzbund richtig übers Kreuz.
+- Umsetzung: Ein Knoten verlangt nur, worauf er aufbaut (`needs`), nicht mehr alle davor. Stangen können gekreuzt, parallel oder als Dreibein liegen.
+- Folgen: «Knotenkönig/in» verlangt 20 statt 9, schon erhaltene Abzeichen bleiben.

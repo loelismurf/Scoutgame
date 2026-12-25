@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="LessonData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/lesson_data.gd" id="1_lesson"]
+[ext_resource type="Script" path="res://scripts/data_types/lesson_step.gd" id="2_step"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Was bedeutet diese Markierung?"
+options = Array[String](["Wanderweg: für alle, ohne besondere Ausrüstung", "Bergwanderweg", "Skipiste"])
+picture = "wandern:gelb"
+explanation = "Gelb heisst Wanderweg. Feste Schuhe sind trotzdem gut."
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Und diese?"
+options = Array[String](["Bergwanderweg: trittsicher, schwindelfrei, gute Schuhe", "Veloweg", "Spazierweg für Kinderwagen"])
+picture = "wandern:rot"
+explanation = "Weiss-Rot-Weiss: steil, schmal und manchmal ausgesetzt."
+
+[sub_resource type="Resource" id="step_3"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Und diese?"
+options = Array[String](["Alpinwanderweg: nur mit Erfahrung und Ausrüstung", "Weg zum See", "Gesperrt"])
+picture = "wandern:blau"
+explanation = "Weiss-Blau-Weiss führt durch Fels, Schnee oder über Gletscher. Nichts für den Samstagnachmittag."
+
+[sub_resource type="Resource" id="step_4"]
+script = ExtResource("2_step")
+kind = 2
+prompt = "Leistungskilometer: Pro 100 Meter Aufstieg zählst du einen Kilometer dazu. Wie viele Leistungskilometer sind 8 km mit 400 m Aufstieg?"
+answer = "12"
+explanation = "8 + 4 = 12. Bei steilem Abstieg kommt pro 150 Meter noch einer dazu."
+
+[sub_resource type="Resource" id="step_5"]
+script = ExtResource("2_step")
+kind = 2
+prompt = "Eine Gruppe schafft etwa 4 Leistungskilometer pro Stunde. Wie viele Stunden braucht ihr für 12, ohne Pausen?"
+answer = "3"
+explanation = "Dazu kommen Pausen und eine Reserve. Plant so, dass ihr lange vor der Dunkelheit da seid."
+
+[sub_resource type="Resource" id="step_6"]
+script = ExtResource("2_step")
+kind = 1
+prompt = "Was machst du vor dem Abmarsch?"
+options = Array[String](["Route auf der Karte wählen", "Zeit berechnen und Umkehrpunkt festlegen", "Wetterbericht prüfen", "Jemandem sagen, wohin ihr geht und wann ihr zurück seid"])
+explanation = "Weiss jemand Bescheid, wird man euch auch suchen, wenn ihr nicht zurückkommt."
+
+[resource]
+script = ExtResource("1_lesson")
+id = "ds_planung"
+topic = "draussen"
+display_name = "Eine Wanderung planen"
+order_index = 1
+intro = "Gut geplant ist halb gewandert. Heute rechnest du deine erste Tour aus."
+steps = Array[ExtResource("2_step")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3"), SubResource("step_4"), SubResource("step_5"), SubResource("step_6")])
+reward_xp = 30
+reward_skills = Array[String](["orientierung", "ueberleben"])

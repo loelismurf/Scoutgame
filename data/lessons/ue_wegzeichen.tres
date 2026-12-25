@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="LessonData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/lesson_data.gd" id="1_lesson"]
+[ext_resource type="Script" path="res://scripts/data_types/lesson_step.gd" id="2_step"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Was bedeutet dieses Zeichen?"
+options = Array[String](["Hier geht es lang", "Falscher Weg", "Ich bin nach Hause gegangen"])
+picture = "weg:pfeil"
+explanation = "Der Pfeil zeigt die Richtung. Leg ihn gut sichtbar an den Wegrand."
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Und dieses?"
+options = Array[String](["Falscher Weg, nicht hier durch", "Schatz vergraben", "Wasser in der Nähe"])
+picture = "weg:kreuz"
+explanation = "Ein Kreuz sperrt den Weg. Kehr um und such den Pfeil."
+
+[sub_resource type="Resource" id="step_3"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Dieses Zeichen steht am Schluss der Spur. Was heisst es?"
+options = Array[String](["Ende der Spur, Auftrag beendet", "Achtung, Loch!", "Hier warten"])
+picture = "weg:ende"
+explanation = "Kreis mit Punkt: Die Spur ist fertig, wir sind nach Hause gegangen."
+
+[sub_resource type="Resource" id="step_4"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Und was sagt dir dieses Zeichen?"
+options = Array[String](["Drei Schritte in Pfeilrichtung liegt eine Nachricht", "Noch drei Stunden", "Drei Leute sind hier"])
+picture = "weg:nachricht"
+explanation = "Die Zahl sind die Schritte, der Pfeil ist die Richtung."
+
+[sub_resource type="Resource" id="step_5"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Was machst du nach dem Spiel mit den Zeichen?"
+options = Array[String](["Wegräumen, damit niemand in die Irre läuft", "Liegen lassen", "Noch mehr davon legen"])
+explanation = "Und nie in Bäume ritzen: Kreide oder Äste genügen."
+
+[resource]
+script = ExtResource("1_lesson")
+id = "ue_wegzeichen"
+topic = "uebermitteln"
+display_name = "Wegzeichen"
+order_index = 6
+intro = "Mit Ästen, Steinen oder Kreide hinterlässt du Zeichen für die, die nach dir kommen."
+steps = Array[ExtResource("2_step")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3"), SubResource("step_4"), SubResource("step_5")])
+reward_xp = 30
+reward_skills = Array[String](["team", "organisation"])

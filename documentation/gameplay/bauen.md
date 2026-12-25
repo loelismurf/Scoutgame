@@ -273,7 +273,7 @@ Zusammen rund 1'165 Teile, etwa so viel wie die Hängebrücke im Konzept (1'200)
 
 | Stufe | Eigenheim | Vereinsheim |
 |---|---|---|
-| 1 | nach **Kapitel 1** | Abteilung gegründet (ab Kapitel 2) |
+| 1 | nach **Kapitel 1** | Abteilung gegründet (ab Kapitel 1) |
 | 2 | Baukunst 4, wie die Waldhütte | keine Fähigkeit nötig |
 | 3 | Stufe 2 voll ausgebaut | Stufe 2 voll ausgebaut |
 
@@ -299,7 +299,7 @@ Damit ein einzelnes neues Mitglied trotzdem nicht die Arbeit aller zerstören ka
 - Material aus dem Abbau von Dekoration geht ins **Materiallager** der Abteilung, nicht in den eigenen Rucksack.
 - Jedes Aufstellen, Abbauen und Umziehen steht im Protokoll der Abteilung.
 
-Wer solo spielt, kann ab Kapitel 2 allein eine Abteilung gründen und kommt so auch zu einem Vereinsheim. Das
+Wer solo spielt, kann ab Kapitel 1 allein eine Abteilung gründen und kommt so auch zu einem Vereinsheim. Das
 öffentliche Pfadiheim **Falkennest** bleibt Treffpunkt der Geschichte und ist keine Baufläche.
 
 ## 2.7 Lager / Camp

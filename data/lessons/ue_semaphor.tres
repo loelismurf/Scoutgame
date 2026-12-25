@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="LessonData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/lesson_data.gd" id="1_lesson"]
+[ext_resource type="Script" path="res://scripts/data_types/lesson_step.gd" id="2_step"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Vom A bis zum D wandert ein Arm hoch, der andere bleibt unten. Welcher Buchstabe ist das?"
+options = Array[String](["A", "D", "G"])
+picture = "semaphor:A"
+explanation = "A: Der Arm links im Bild ist auf der untersten schrägen Stufe."
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Welcher Buchstabe ist das?"
+options = Array[String](["D", "A", "R"])
+picture = "semaphor:D"
+explanation = "D: Ein Arm zeigt gerade nach oben."
+
+[sub_resource type="Resource" id="step_3"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Beide Arme waagrecht. Welcher Buchstabe ist das?"
+options = Array[String](["R", "T", "N"])
+picture = "semaphor:R"
+explanation = "R: beide Arme gerade zur Seite. Den erkennst du immer."
+
+[sub_resource type="Resource" id="step_4"]
+script = ExtResource("2_step")
+kind = 2
+prompt = "Lies das ganze Wort. Die ersten Buchstaben kennst du: R und A."
+answer = "RAD"
+picture = "semaphor:RAD"
+explanation = "R, A, D. Winke jeden Buchstaben klar und mach dazwischen eine kleine Pause."
+
+[sub_resource type="Resource" id="step_5"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Worauf achtest du beim Winken?"
+options = Array[String](["Arme strecken, ruhig stehen, heller Hintergrund", "So schnell wie möglich wedeln", "Hinter einem Baum stehen"])
+explanation = "Sauber geht vor schnell. Such dir einen Platz, wo man dich gut sieht."
+
+[resource]
+script = ExtResource("1_lesson")
+id = "ue_semaphor"
+topic = "uebermitteln"
+display_name = "Winken mit Semaphor"
+order_index = 3
+intro = "Zwei Flaggen, zwei Arme: So reden Leute über weite Distanz ohne Ton. Du siehst die Figur von vorne."
+steps = Array[ExtResource("2_step")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3"), SubResource("step_4"), SubResource("step_5")])
+reward_xp = 30
+reward_skills = Array[String](["team", "organisation"])

@@ -9,6 +9,11 @@ const DAY_START_HOUR: int = 4
 static var offset_seconds: int = 0
 
 
+## Sekunden seit 1970 (für Wartezeiten wie QuestData.cooldown_minutes).
+static func now() -> int:
+	return int(Time.get_unix_time_from_system()) + offset_seconds
+
+
 ## Laufende Nummer des Tages (seit 1970, Tageswechsel um 04:00 Ortszeit).
 static func day_index() -> int:
 	var local_seconds: int = int(Time.get_unix_time_from_system()) + offset_seconds \

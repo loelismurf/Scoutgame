@@ -109,7 +109,7 @@ func _process(delta: float) -> void:
 		if not is_equal_approx(_shown[index], target):
 			_shown[index] = move_toward(_shown[index], target, ROPE_SPEED * KnotGeometry.SUBDIVISIONS * delta)
 			moving = true
-	# Erst festziehen, wenn die Seile am Ziel sind.
+	# Erst festziehen, wenn die Seile am Ziel sind (auch beim Würgen eines Bundes, KnotData.tighten_step).
 	if not moving and _tightness < 1.0 and knot.is_tight_after(sequence.size()):
 		_tightness = move_toward(_tightness, 1.0, delta / TIGHTEN_SECONDS)
 		moving = true
@@ -152,8 +152,9 @@ func _draw() -> void:
 		_update_lines()
 		var lowest: float = -INF
 		for pole: Dictionary in knot.get_poles():
-			_draw_ropes(lowest, pole.height)
-			_draw_pole(pole.rect)
+			if pole.height > lowest:  # gleich hohe Stangen liegen nebeneinander, dazwischen ist kein Seil
+				_draw_ropes(lowest, pole.height)
+			_draw_pole(pole)
 			lowest = pole.height
 		_draw_ropes(lowest, INF)
 		_draw_points()
@@ -179,13 +180,17 @@ func _update_lines() -> void:
 		_lengths.append(lengths)
 
 
-func _draw_pole(rect: Rect2) -> void:
+func _draw_pole(pole: Dictionary) -> void:
+	var rect: Rect2 = pole.rect
+	var middle: Vector2 = _to_screen(KnotData.BOARD_SIZE * 0.5)
+	# Schiefe Stangen: um die Brettmitte gedreht zeichnen.
+	draw_set_transform(middle - middle.rotated(pole.turn), pole.turn)
 	var upright: bool = rect.size.y > rect.size.x
 	var from: Vector2 = _to_screen(rect.position)
 	var area := Rect2(from, _to_screen(rect.end) - from)
 	# Stangen reichen bis zum Rand, auch wenn das Fenster breiter ist als das Brett.
 	if upright:
-		area = Rect2(area.position.x, -5, area.size.x, size.y + 10)
+		area = Rect2(area.position.x, -60, area.size.x, size.y + 120)
 	else:
 		area = Rect2(-5, area.position.y, size.x + 10, area.size.y)
 	draw_rect(area, WOOD_COLOR)
@@ -195,6 +200,7 @@ func _draw_pole(rect: Rect2) -> void:
 		var strip_size: Vector2 = Vector2(area.size.x / 8.0, area.size.y) if upright else Vector2(area.size.x, area.size.y / 8.0)
 		draw_rect(Rect2(area.position + strip_size * (Vector2(strip, 0) if upright else Vector2(0, strip)), strip_size), shade)
 	draw_rect(area, WOOD_COLOR.darkened(0.55), false, 2.0)
+	draw_set_transform(Vector2.ZERO)
 
 
 # Alle Seilstücke zeichnen, deren Höhe zwischen «from_height» und «to_height» liegt.
@@ -282,17 +288,21 @@ func _draw_points() -> void:
 		if index in sequence:
 			continue
 		var center: Vector2 = _to_screen(knot.points[index])
-		var color := Color(0.3, 0.22, 0.14)
-		if show_hint and knot.is_next(sequence.size(), index):
-			color = Color(0.95, 0.5, 0.0).lerp(Color(1, 0.85, 0.2), 0.5 + 0.5 * sin(_hint_time * 8.0))
-		draw_circle(center, POINT_RADIUS, Color(1, 0.98, 0.9, 0.75))
-		draw_arc(center, POINT_RADIUS, 0, TAU, 32, color, 4.0, true)
 		var text: String = tr(knot.point_labels[index])
 		var plate: Rect2 = _find_label_place(center, font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE), taken)
 		taken.append(plate)
 		draw_rect(plate, Color(1, 0.98, 0.9, 0.85))
 		draw_string(font, plate.position + Vector2(4, font.get_ascent(LABEL_SIZE)), text,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE, TEXT_COLOR)
+	# Die Kreise zuletzt, damit kein Text einen Punkt verdeckt.
+	for index: int in knot.points.size():
+		if index in sequence:
+			continue
+		var color := Color(0.3, 0.22, 0.14)
+		if show_hint and knot.is_next(sequence.size(), index):
+			color = Color(0.95, 0.5, 0.0).lerp(Color(1, 0.85, 0.2), 0.5 + 0.5 * sin(_hint_time * 8.0))
+		draw_circle(_to_screen(knot.points[index]), POINT_RADIUS, Color(1, 0.98, 0.9, 0.75))
+		draw_arc(_to_screen(knot.points[index]), POINT_RADIUS, 0, TAU, 32, color, 4.0, true)
 
 
 # Platz für den Text: unter, über, rechts oder links vom Punkt – wo er am wenigsten verdeckt.

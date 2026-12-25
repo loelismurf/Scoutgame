@@ -1,4 +1,4 @@
-# Knotenfenster (Knotentafel): links die Knotenkunde (9 Knoten, der Reihe nach), rechts das Brett.
+# Knotenfenster (Knotentafel): links die Knotenkunde (15 Knoten und 5 Bünde), rechts das Brett.
 # Die Anleitung zum aktuellen Schritt steht über dem Brett; «Tipp» lässt den richtigen Punkt blinken und zeigt das
 # nächste Stück Seil blass voraus.
 class_name KnotPanel
@@ -7,19 +7,29 @@ extends MenuPanel
 var _board: KnotBoard
 var _step_label: Label
 var _list: VBoxContainer
+var _summary: Label
 var _knot: KnotData
 
 
 func _ready() -> void:
-	panel_width = 900.0
+	panel_width = 960.0
 	super._ready()
 	set_title("Knotentafel")
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 16)
 	add_content(row)
 	_list = VBoxContainer.new()
-	_list.custom_minimum_size = Vector2(250, 0)
-	row.add_child(_list)
+	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var left := VBoxContainer.new()
+	left.custom_minimum_size = Vector2(300, 0)
+	row.add_child(left)
+	_summary = make_label("", 15)
+	left.add_child(_summary)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.add_child(_list)
+	left.add_child(scroll)
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(right)
@@ -71,18 +81,32 @@ func _fill_list() -> void:
 	for child: Node in _list.get_children():
 		child.queue_free()
 	var learned: int = 0
+	var in_lashings: bool = false
+	_list.add_child(make_label("Knoten", 18))
 	for knot: KnotData in GameData.get_all_knots():
 		var times: int = Client.get_state().progression.get_stat("knot:" + knot.id)
 		learned += 1 if times > 0 else 0
+		if knot.is_lashing and not in_lashings:
+			in_lashings = true
+			_list.add_child(make_label("Bünde", 18))
 		var button := Button.new()
+		button.clip_text = true
+		button.tooltip_text = _tooltip(knot)
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		var mark: String = "✓ " if times > 0 else ("○ " if _is_unlocked(knot) else "🔒 ")
-		button.text = mark + knot.display_name
+		button.text = mark + tr(knot.display_name)
 		button.disabled = not _is_unlocked(knot)
 		button.pressed.connect(_select.bind(knot))
 		_list.add_child(button)
-	var summary := make_label(tr("%d von %d Knoten gelernt") % [learned, GameData.get_all_knots().size()], 15)
-	_list.add_child(summary)
+	_summary.text = tr("%d von %d gelernt") % [learned, GameData.get_all_knots().size()]
+
+
+# Wofür der Knoten gut ist, bei gesperrten zusätzlich, was man zuerst können muss.
+func _tooltip(knot: KnotData) -> String:
+	if _is_unlocked(knot):
+		return tr(knot.use_text)
+	var names: Array = knot.needs.map(func(id: String) -> String: return tr(GameData.get_knot(id).display_name))
+	return tr("Lerne zuerst: %s") % ", ".join(names)
 
 
 func _is_unlocked(knot: KnotData) -> bool:
@@ -111,5 +135,5 @@ func _update_step() -> void:
 
 
 func _on_finished(sequence: PackedInt32Array) -> void:
-	_step_label.text = tr("Geschafft! Der %s hält.") % _knot.display_name
+	_step_label.text = tr("Geschafft! %s: Das hält.") % tr(_knot.display_name)
 	Client.tie_knot(_knot.id, sequence)

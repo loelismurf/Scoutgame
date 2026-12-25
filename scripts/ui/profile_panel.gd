@@ -12,6 +12,7 @@ const MISSING_COLOR: Color = Color(0.45, 0.42, 0.36)
 const MISSING_BADGE: Color = Color(0.25, 0.2, 0.14, 0.28)
 const SKILL_ICON_SIZE: float = 34.0
 const BADGE_SIZE: float = 76.0
+const STRIP_SIZE: Vector2 = Vector2(BADGE_SIZE + 32.0, 42.0)
 const BADGE_COLUMNS: int = 5
 ## Höhe des Bereichs, der bei vielen Abzeichen scrollt.
 const LIST_HEIGHT: float = 430.0
@@ -304,6 +305,8 @@ func _badge_view(badge: BadgeData, title: String, tooltip: String, earned: bool)
 	view.custom_minimum_size = Vector2(BADGE_SIZE + 32.0, 0)
 	view.tooltip_text = tooltip
 	var picture: TextureRect = IconView.create(badge.icon, BADGE_SIZE)
+	if badge.icon.get_width() > badge.icon.get_height() * 2:  # Streifen der Pfadistufe: ganze Breite, weniger hoch
+		picture.custom_minimum_size = STRIP_SIZE
 	if not earned:
 		picture.modulate = Color(Color.BLACK, MISSING_BADGE.a) if badge.secret else MISSING_BADGE
 	view.add_child(picture)

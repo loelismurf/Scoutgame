@@ -144,6 +144,7 @@ func find_targets(objective: QuestObjective) -> Array[Node3D]:
 			if not door.is_exit() and door.instance_id == (objective as GoToObjective).location_id:
 				result.append(door)
 	elif objective is MinigameObjective:
+		result.append_array(_practice_places((objective as MinigameObjective).minigame_id))
 		for interactable: Interactable in tree.get_nodes_in_group(Interactable.GROUP):
 			if not interactable.interaction_id.is_empty() \
 					and FireGameData.PREFIX + interactable.interaction_id == (objective as MinigameObjective).minigame_id:
@@ -173,6 +174,18 @@ func _next_in_sequence(objective: SequenceObjective) -> Array[Node3D]:
 		for interactable: Interactable in get_tree().get_nodes_in_group(Interactable.GROUP):
 			if interactable.interaction_id == objective.interaction_ids[quest_log.get_progress(quest_id)]:
 				result.append(interactable)
+	return result
+
+
+# Knotentafeln und Übungsposten zu «knot:…» und «lesson:…».
+func _practice_places(minigame_id: String) -> Array[Node3D]:
+	var result: Array[Node3D] = []
+	if minigame_id.begins_with("knot:"):
+		for table: Node in get_tree().get_nodes_in_group(KnotTable.GROUP):
+			result.append(table as Node3D)
+	elif minigame_id.begins_with(LessonData.PREFIX):
+		for post: Node in get_tree().get_nodes_in_group(LessonPost.GROUP):
+			result.append(post as Node3D)
 	return result
 
 

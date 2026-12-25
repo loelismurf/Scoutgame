@@ -19,6 +19,7 @@ const ACTIONS: Dictionary[StringName, String] = {
 	&"move_forward": "Vorwärts gehen", &"move_back": "Rückwärts gehen", &"move_left": "Nach links gehen", &"move_right": "Nach rechts gehen",
 	&"sprint": "Rennen", &"jump": "Springen / auftauchen", &"dive": "Abtauchen", &"interact": "Benutzen / sprechen",
 	&"toggle_inventory": "Rucksack", &"toggle_journal": "Tagebuch", &"toggle_map": "Karte", &"toggle_profile": "Pfadi-Pass",
+	&"toggle_free_look": "Umsehen, ohne zu gehen", &"toggle_minimap": "Minikarte ein- und ausblenden",
 	&"next_village": "Nächstes Dorf zeigen", &"toggle_guild": "Abteilung", &"toggle_group": "Spielgruppe", &"chat_open": "Chat",
 	&"toggle_build_menu": "Baumenü", &"build_rotate": "Gebäude drehen", &"dismantle": "Gebäude abbauen",
 	&"build_level_up": "Bauen: Geschoss höher", &"build_level_down": "Bauen: Geschoss tiefer",

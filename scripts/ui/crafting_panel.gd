@@ -87,6 +87,13 @@ static func make_ingredient_label(amounts: Array[ItemAmount], inventory: Invento
 	for entry: ItemAmount in amounts:
 		parts.append(TranslationServer.translate("%s (hast %d)") % [entry.describe(), inventory.count(entry.item.id)])
 	var label: Label = panel.make_label("Braucht: " + " · ".join(parts), 14)
+	# Woher bekommt man die Zutaten? Für jede, die noch fehlt, eine Zeile.
+	var sources: PackedStringArray = []
+	for entry: ItemAmount in amounts:
+		if inventory.count(entry.item.id) < entry.amount:
+			sources.append("%s: %s" % [TranslationServer.translate(entry.item.display_name), " / ".join(ItemSources.lines_of(entry.item))])
+	label.tooltip_text = "\n".join(sources)
+	label.mouse_filter = Control.MOUSE_FILTER_PASS
 	if not inventory.has_all(amounts):
 		label.add_theme_color_override("font_color", MISSING_COLOR)
 	return label

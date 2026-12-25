@@ -7,6 +7,8 @@ class_name HarvestData
 extends Resource
 
 @export var id: String = ""
+## Wo man das findet, für die Anzeige beim Gegenstand (ItemSources), z. B. «Totholz am Boden im Wald».
+@export var find_text: String = ""
 ## Erster Schritt: Baum fällen, Stein abklopfen.
 @export var first_step: HarvestStep
 ## Zweiter Schritt am gefallenen Stamm. Leer = es bleibt nichts liegen (Steine).

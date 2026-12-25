@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_gather_source_data")
 id = "beerenstrauch"
+find_text = "Beerensträucher am Waldrand"
 prompt_text = "Beeren pflücken"
 item = ExtResource("2_beeren")
 amount = 3

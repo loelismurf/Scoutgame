@@ -18,7 +18,7 @@ CSV_PATH = os.path.join(ROOT, "localization", "texte.csv")
 LANGUAGES = ["de", "en", "fr", "it"]
 
 # Felder in .tscn/.tres, die angezeigt werden
-TEXT_FIELDS = ["display_name", "description", "greeting", "title", "offer_text", "completion_text", "use_text",
+TEXT_FIELDS = ["display_name", "description", "greeting", "title", "offer_text", "completion_text", "use_text", "find_text",
                "summary", "text", "message", "prompt_text", "label_text", "closed_text", "placeholder_text",
                "tooltip_text", "level_names", "rank_titles", "step_texts", "point_labels",
                "weekday_names", "slot_names", "body_names", "hair_names", "name_hint", "shapes", "patterns", "symbols", "focuses",
@@ -31,11 +31,14 @@ TEXT_FIELDS = ["display_name", "description", "greeting", "title", "offer_text",
                # Ladebild (data/balancing/loading.tres)
                "tips",
                # Wissensfragen (data/knowledge/)
-               "question", "answers", "explanation"]
+               "question", "answers", "explanation",
+               # Kurse am Übungsposten (data/lessons/) und Tafel an der Grenze des Übungsgeländes
+               "prompt", "options", "intro", "sign_text"]
 # Muster im Code, deren Text angezeigt wird
 CODE_PATTERNS = [
     r'\btr\(\s*"((?:[^"\\]|\\.)*)"',
     r'TranslationServer\.translate\(\s*"((?:[^"\\]|\\.)*)"',
+    r'\b_t\(\s*"((?:[^"\\]|\\.)*)"',
     r'\.text\s*=\s*"((?:[^"\\]|\\.)*)"',
     r'\.tooltip_text\s*=\s*"((?:[^"\\]|\\.)*)"',
     r'\.placeholder_text\s*=\s*"((?:[^"\\]|\\.)*)"',

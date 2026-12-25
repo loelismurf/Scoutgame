@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="LessonData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/lesson_data.gd" id="1_lesson"]
+[ext_resource type="Script" path="res://scripts/data_types/lesson_step.gd" id="2_step"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Jemand hat einen roten, heissen Kopf, Kopfweh und ihm ist schlecht. Was ist es?"
+options = Array[String](["Ein Sonnenstich", "Eine Unterkühlung", "Muskelkater"])
+explanation = "Zu viel Sonne auf Kopf und Nacken. Ein Hut beugt vor."
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("2_step")
+kind = 1
+prompt = "Was hilft bei Sonnenstich?"
+options = Array[String](["In den Schatten bringen", "Mit erhöhtem Oberkörper hinlegen", "Kopf und Nacken mit feuchten Tüchern kühlen", "Schluckweise trinken lassen"])
+explanation = "Bleib dabei. Wird die Person verwirrt oder schläfrig: 144."
+
+[sub_resource type="Resource" id="step_3"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Finger am heissen Kochtopf verbrannt. Was machst du?"
+options = Array[String](["Mindestens 10 Minuten unter fliessendes, kühles Wasser halten", "Butter oder Zahnpasta darauf streichen", "Eiswürfel direkt darauf pressen"])
+explanation = "Kühles, nicht eiskaltes Wasser. Hausmittel wie Butter machen es schlimmer. Grosse Verbrennungen gehören in Arzthände."
+
+[sub_resource type="Resource" id="step_4"]
+script = ExtResource("2_step")
+kind = 1
+prompt = "Jemand ist nass, schlottert und ist ganz blass. Was tust du?"
+options = Array[String](["Aus Wind und Regen bringen", "Nasse Kleider ausziehen", "In trockene Kleider, Schlafsack oder Rettungsdecke packen", "Warmen, süssen Tee geben"])
+explanation = "Langsam aufwärmen. Nicht reiben und nicht herumrennen lassen. Hört das Schlottern auf und wird die Person schläfrig, ist es ein Notfall."
+
+[sub_resource type="Resource" id="step_5"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Kleider haben Feuer gefangen. Was rufst du?"
+options = Array[String](["Stehen bleiben, hinlegen, wälzen!", "Renn, so schnell du kannst!", "Wirf die Arme hoch!"])
+explanation = "Rennen facht die Flammen an. Eine Decke oder Wasser hilft beim Löschen."
+
+[resource]
+script = ExtResource("1_lesson")
+id = "eh_hitze_kaelte"
+topic = "erste_hilfe"
+display_name = "Hitze und Kälte"
+order_index = 5
+intro = "Sonne, Feuer, Schnee und Regen: Der Körper mag keine Extreme."
+steps = Array[ExtResource("2_step")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3"), SubResource("step_4"), SubResource("step_5")])
+reward_xp = 30
+reward_skills = Array[String](["erste_hilfe"])

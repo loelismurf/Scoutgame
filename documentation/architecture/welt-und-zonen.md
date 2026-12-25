@@ -58,7 +58,7 @@ betroffenen Zonen im Hintergrund neu und tauschen sie aus, ohne dass Dorf oder L
 **Hinfinden:** Taste N zeigt das nächste Dorf auf Minikarte, Kompass und Karte ([Orientierung](../gameplay/orientierung.md)). Die Aufgabe
 «Über den Talrand» der Eule führt nach Kapitel 3 zum ersten Dorf.
 
-**In den Dörfern:** Stand mit Laden und Aufgaben (E-068), Grundstücke für Eigenheim und Pfadiheim (E-066). **Noch nicht drin:** Die Häuser
+**In den Dörfern:** Pfadi-Ecke mit Feuerstelle und Tafeln ([E-093](../gameplay/ausbildung-und-kurse.md)), Stand mit Laden und Aufgaben (E-068), Grundstücke für Eigenheim und Pfadiheim (E-066). **Noch nicht drin:** Die Häuser
 der Leute sind Kulisse, man kann sie nicht betreten.
 
 **Nebeltal** (Nordosten des Tannentals, Kapitel 6): Hinter der Hängebrücke führt der alte Weg über den Nebelgrat hinunter zum Bergsee und zur Ruine

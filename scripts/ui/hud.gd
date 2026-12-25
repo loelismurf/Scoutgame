@@ -8,6 +8,10 @@
 class_name Hud
 extends CanvasLayer
 
+## Abstand der Meldungen zur Minikarte und, wenn sie ausgeblendet ist, zum unteren Rand (Bildpunkte).
+const NOTIFICATION_GAP: float = 12.0
+const NOTIFICATION_BOTTOM: float = 90.0
+
 ## Die Spielerfigur (in scenes/main/main.tscn zugewiesen).
 @export var player: Player
 ## Der Interactor der Spielerfigur (für den Hinweis «[E] …»).
@@ -38,6 +42,8 @@ var _interact_key_name: String = ""
 # Das gerade offene Menüfenster oder null.
 var _open_panel: MenuPanel = null
 var _knot_panel: KnotPanel
+var _lesson_panel: LessonPanel
+var _guide_panel: GuidePanel
 var _fire_panel: FirePanel
 var _map_panel: MapPanel
 var _camp_panel: CampPanel
@@ -56,6 +62,9 @@ var _chat_box: ChatBox
 var _village_guide: VillageGuide
 var _key_hints: KeyHints
 var _status_display: StatusDisplay
+var _minimap: Minimap
+# Umsehen, ohne zu gehen (Taste V): Mauszeiger frei, Figur steht still.
+var _is_free_look: bool = false
 
 
 func _ready() -> void:
@@ -86,6 +95,11 @@ func _ready() -> void:
 	Graphics.settings_changed.connect(_show_fps_label)
 	_show_fps_label()
 	Events.cutscene_toggled.connect(func(is_running: bool) -> void: visible = not is_running)
+
+
+## Die Anleitung öffnen (beim ersten Start, nach der Einleitung).
+func open_guide() -> void:
+	open_panel(_guide_panel)
 
 
 ## Ab jetzt Tastenhinweise für Neue zeigen (main.gd, sobald man spielen kann).
@@ -142,6 +156,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		_toggle_panel(_profile_panel)
 	elif event.is_action_pressed("toggle_map"):
 		_toggle_panel(_map_panel)
+	elif event.is_action_pressed("toggle_minimap"):
+		Graphics.set_show_minimap(not Graphics.show_minimap)
+	elif event.is_action_pressed("toggle_free_look") and (_is_free_look or (_open_panel == null and not player.is_building())):
+		set_free_look(not _is_free_look)
+	elif event.is_action_pressed("release_mouse") and _is_free_look:
+		set_free_look(false)
 	elif event.is_action_pressed("next_village"):
 		_village_guide.toggle()
 	elif event.is_action_pressed("toggle_guild"):
@@ -202,6 +222,12 @@ func _add_minigame_panels() -> void:
 	_knot_panel = KnotPanel.new()
 	_knot_panel.name = "KnotPanel"
 	menus.add_child(_knot_panel)
+	_lesson_panel = LessonPanel.new()
+	_lesson_panel.name = "LessonPanel"
+	menus.add_child(_lesson_panel)
+	_guide_panel = GuidePanel.new()
+	_guide_panel.name = "GuidePanel"
+	menus.add_child(_guide_panel)
 	_fire_panel = FirePanel.new()
 	_fire_panel.name = "FirePanel"
 	menus.add_child(_fire_panel)
@@ -256,8 +282,9 @@ func _add_minigame_panels() -> void:
 	Events.look_requested.connect(open_panel.bind(_look_panel))
 	_pause_menu_panel.controls_requested.connect(open_panel.bind(_controls_panel))
 	_pause_menu_panel.sound_requested.connect(open_panel.bind(_sound_panel))
+	_pause_menu_panel.guide_requested.connect(open_panel.bind(_guide_panel))
 	_pause_menu_panel.look_requested.connect(open_panel.bind(_look_panel))
-	for panel: MenuPanel in [_knot_panel, _fire_panel, _map_panel, _camp_panel, _guild_panel, _project_panel, _group_panel,
+	for panel: MenuPanel in [_knot_panel, _lesson_panel, _guide_panel, _fire_panel, _map_panel, _camp_panel, _guild_panel, _project_panel, _group_panel,
 			_look_panel, _sound_panel, _song_panel, _archery_panel, _home_panel, _book_panel, _chest_panel, _controls_panel]:
 		panel.close_requested.connect(close_panel)
 	Events.songs_requested.connect(func() -> void:
@@ -269,6 +296,9 @@ func _add_minigame_panels() -> void:
 	Events.fire_requested.connect(func(fire: Node3D) -> void:
 		_fire_panel.open_fire(fire as Campfire)
 		open_panel(_fire_panel))
+	Events.lessons_requested.connect(func(topic: String) -> void:
+		_lesson_panel.open_topic(topic)
+		open_panel(_lesson_panel))
 	Events.knots_requested.connect(open_panel.bind(_knot_panel))
 	Events.camp_requested.connect(open_panel.bind(_camp_panel))
 	Events.project_requested.connect(func(project_site: Node3D) -> void:
@@ -311,6 +341,7 @@ func _add_minimap() -> void:
 	_village_guide.name = "VillageGuide"
 	add_child(_village_guide)
 	var minimap := Minimap.new()
+	_minimap = minimap
 	minimap.name = "Minimap"
 	_fps_label.get_parent().add_child(minimap)
 	minimap.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_KEEP_SIZE, 14)
@@ -318,6 +349,15 @@ func _add_minimap() -> void:
 	var row: float = (_fps_label.get_parent().get_node("ControlsLabel") as Control).size.y
 	minimap.offset_top -= row
 	minimap.offset_bottom -= row
+	minimap.map_requested.connect(func() -> void: open_panel(_map_panel))
+	Graphics.minimap_toggled.connect(_place_notifications)
+	_place_notifications()
+
+
+# Kurze Meldungen und Tipps stehen immer über der Minikarte.
+func _place_notifications() -> void:
+	var feed: Control = _fps_label.get_parent().get_node("NotificationFeed")
+	feed.offset_bottom = _minimap.offset_top - NOTIFICATION_GAP if Graphics.show_minimap else -NOTIFICATION_BOTTOM
 
 
 # Zeile mit allen Tasten (F1) und die Taste für «Benutzen» – auch nach einer Umbelegung richtig.
@@ -325,9 +365,9 @@ func _update_key_names() -> void:
 	_interact_key_name = InputNames.first_key("interact")
 	var keys: Array[String] = []
 	for action: StringName in [&"sprint", &"jump", &"interact", &"dive", &"toggle_inventory", &"toggle_journal", &"toggle_map",
-			&"next_village", &"toggle_build_menu", &"release_mouse", &"toggle_key_help"]:
+			&"next_village", &"toggle_free_look", &"toggle_minimap", &"toggle_build_menu", &"release_mouse", &"toggle_key_help"]:
 		keys.append(InputNames.first_key(action))
-	_controls_label.text = tr("%s gehen · %s rennen · %s springen · %s benutzen · %s abtauchen · %s Rucksack · %s Tagebuch · %s Karte · %s nächstes Dorf · %s Bauen · %s Menü · %s ausblenden") \
+	_controls_label.text = tr("%s gehen · %s rennen · %s springen · %s benutzen · %s abtauchen · %s Rucksack · %s Tagebuch · %s Karte · %s nächstes Dorf · %s umsehen · %s Minikarte · %s Bauen · %s Menü · %s ausblenden") \
 		% ([InputNames.walk_keys()] + keys)
 
 
@@ -341,7 +381,16 @@ func get_open_panel() -> MenuPanel:
 	return _open_panel
 
 
+## Umsehen, ohne zu gehen: Der Mauszeiger ist frei, rechte Maustaste halten dreht die Kamera.
+func set_free_look(is_active: bool) -> void:
+	if _is_free_look == is_active:
+		return
+	_is_free_look = is_active
+	Events.free_look_changed.emit(is_active)
+
+
 func open_panel(panel: MenuPanel) -> void:
+	set_free_look(false)
 	if _open_panel != null and _open_panel != panel:
 		_open_panel.hide()
 	_open_panel = panel
@@ -366,6 +415,10 @@ func _toggle_panel(panel: MenuPanel) -> void:
 
 
 func _update_prompt() -> void:
+	if _is_free_look:
+		_prompt_label.visible = true
+		_prompt_label.text = tr("Umsehen  ·  rechte Maustaste halten: Kamera drehen  ·  [%s]  weitergehen") % InputNames.first_key("toggle_free_look")
+		return
 	if player != null and player.is_building():
 		_prompt_label.visible = true
 		if _home_placer().is_active():

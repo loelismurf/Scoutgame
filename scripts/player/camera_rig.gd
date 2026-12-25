@@ -29,6 +29,9 @@ var _distance: float = 0.0
 var _skip_next_mouse_motion: bool = false
 # Bei offenem Menü braucht man die Maus für Knöpfe – dann dreht sich die Kamera nicht.
 var _menu_open: bool = false
+# Umsehen ohne zu gehen: Der Mauszeiger ist frei. Mit gedrückter rechter Maustaste dreht sich die Kamera.
+var _free_look: bool = false
+var _drag_start: Vector2 = Vector2.ZERO
 ## Beim Tauchen liegt die Figur waagrecht: Die Kamera schaut dann auf eine tiefere Stelle.
 var is_low: bool = false
 # Höhe des Punktes, auf den die Kamera schaut; zieht weich zwischen height und diving_height.
@@ -56,6 +59,7 @@ func _ready() -> void:
 	_capture_mouse()
 	Events.menu_toggled.connect(_on_menu_toggled)
 	Events.build_mode_changed.connect(_on_build_mode_changed)
+	Events.free_look_changed.connect(_on_free_look_changed)
 	Events.cutscene_toggled.connect(func(is_running: bool) -> void: _menu_open = is_running)
 
 
@@ -70,9 +74,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		var motion := event as InputEventMouseMotion
 		_rotate_by(motion.relative * deg_to_rad(config.mouse_sensitivity * Controls.mouse_factor))
+	elif _free_look and event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_RIGHT:
+		_drag_view(event.is_pressed())
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("release_mouse"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif event is InputEventMouseButton and event.is_pressed() and not mouse_captured:
+	elif event is InputEventMouseButton and event.is_pressed() and not mouse_captured and not _free_look:
 		# Klick ins Spielfenster fängt die Maus wieder ein.
 		_capture_mouse()
 		get_viewport().set_input_as_handled()
@@ -117,6 +124,24 @@ func _on_menu_toggled(is_open: bool) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	else:
 		_capture_mouse()
+
+
+func _on_free_look_changed(is_active: bool) -> void:
+	_free_look = is_active
+	if is_active:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif not _menu_open:
+		_capture_mouse()
+
+
+# Solange die rechte Maustaste gedrückt ist, dreht die Maus die Kamera; danach steht der Zeiger wieder am alten Ort.
+func _drag_view(is_pressed: bool) -> void:
+	if is_pressed:
+		_drag_start = get_viewport().get_mouse_position()
+		_capture_mouse()
+	elif Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		get_viewport().warp_mouse(_drag_start)
 
 
 func _on_build_mode_changed(is_active: bool) -> void:

@@ -64,7 +64,7 @@ def info_sign() -> None:
     for x in (-0.66, 0.66):
         pointed_post(part, x, 1.72, 0.12, rng)
         hs.wood_beam(part, NONE, (x - math.copysign(0.03, x), 0.0, 0.72), (x - math.copysign(0.24, x), 0.02, 0.95), (0.07, 0.05), WARM, rng, Vector((0, 1, 0)), 0.01, 1)
-    tilt = at(0, 0.105, 1.22) @ Matrix.Rotation(math.radians(-14), 4, "X")
+    tilt = at(0, 0.105, 1.22) @ Matrix.Rotation(math.radians(-3), 4, "X")
     width, height = 1.24, 0.744
     frame = pp.METAL_BLUE
     hs.box(part, (width, 0.022, height), tilt, WARM, rng)

@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/minigame_objective.gd" id="minigame"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("minigame")
+description = "Mach einen Kurs im Übermitteln am Übungsposten"
+minigame_id = "lesson:ue_*"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("talk")
+description = "Zeig dem Kind, was du kannst"
+npc_id = "dorf_kind"
+
+[resource]
+script = ExtResource("quest")
+id = "dorf_morsen"
+title = "Geheime Botschaft"
+description = "Ein Kind möchte Botschaften schicken, die sonst niemand versteht."
+category = "side"
+giver_npc_id = "dorf_kind"
+offer_text = "Meine Schwester liest immer meine Zettel! Lernst du etwas mit Morsen oder Geheimschrift und zeigst es mir?"
+completion_text = "Kurz, lang, kurz … Das versteht sie nie!"
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+repeatable = true
+reward_xp = 40
+reward_skills = Array[String](["team"])
+reward_batzen = 15

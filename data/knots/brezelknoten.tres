@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="KnotData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knot_data.gd" id="1_knot"]
+[ext_resource type="Script" path="res://scripts/data_types/knot_rope.gd" id="2_rope"]
+
+[sub_resource type="Resource" id="rope_0"]
+script = ExtResource("2_rope")
+path = PackedVector3Array(165, 38, 0, 128, 38, 0, 94, 38, 0, 75, 38, 1, 62, 45, 0, 75, 52, -1, 90, 52, 0, 103, 38, 1.4, 105, 27, 0.5, 99, 24, 0, 93, 38, -1.4, 94, 47.5, 1.2, 99, 56, 0.6, 114, 52, 0, 127, 38, 1.4, 129, 27, 0.5, 123, 24, 0, 117, 38, -1.4, 118, 47.5, 1.2, 123, 56, 0.6)
+tight_path = PackedVector3Array(165.13, 38.76, 0, 108.2, 38.76, 0, 89.5, 38.76, 0, 75, 38.76, 1, 62, 43.1, 0, 75, 47.44, -1, 87.3, 47.44, 0, 94.45, 38.76, 1.4, 95.55, 31.94, 0.5, 92.25, 30.08, 0, 88.95, 38.76, -1.4, 89.5, 44.65, 1.2, 92.25, 49.92, 0.6, 100.5, 47.44, 0, 107.65, 38.76, 1.4, 108.75, 31.94, 0.5, 105.45, 30.08, 0, 102.15, 38.76, -1.4, 102.7, 44.65, 1.2, 105.45, 49.92, 0.6)
+start_reach = 1
+color = Color(0.27, 0.56, 0.8, 1)
+width = 4.0
+
+[resource]
+script = ExtResource("1_knot")
+id = "brezelknoten"
+display_name = "Brezel / Schiffer"
+order_index = 5
+use_text = "Seilende an einem Ring, einem Ast oder einer Öse festmachen, Bünde abschliessen."
+needs = Array[String]([])
+prop = 1
+prop_width = 14.0
+prop_x = 75.0
+is_lashing = false
+tighten_step = -1
+ropes = Array[ExtResource("2_rope")]([SubResource("rope_0")])
+points = PackedVector2Array(75, 52, 123, 56, 105, 27, 75, 91, 129, 27, 99, 56)
+point_labels = Array[String](["um den Ast", "und wieder durch die Schlaufe", "über das lange Seil", "festziehen", "nochmals darüber", "hinten zurück, durch die Schlaufe"])
+order = PackedInt32Array(0, 2, 5, 4, 1, 3)
+step_ropes = PackedInt32Array(0, 0, 0, 0, 0, -1)
+step_reaches = PackedInt32Array(5, 8, 12, 15, 19, 0)
+step_texts = Array[String](["Führ das Ende vorne über den Ast und hinten zurück.", "Leg das Ende über das lange Seil.", "Geh hinter dem langen Seil zurück und durch die Schlaufe nach vorne: ein halber Schlag.", "Mach daneben dasselbe nochmals: über das lange Seil …", "… hinten zurück und durch die Schlaufe.", "Zieh fest und schieb beide Schläge zum Ast. Für mehr Halt brezelst du weiter."])
+reward_xp = 25
+reward_skills = Array[String](["handwerk", "baukunst"])

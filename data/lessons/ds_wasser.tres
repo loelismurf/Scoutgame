@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="LessonData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/lesson_data.gd" id="1_lesson"]
+[ext_resource type="Script" path="res://scripts/data_types/lesson_step.gd" id="2_step"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Wie gehst du ins Wasser?"
+options = Array[String](["Langsam, zuerst abkühlen", "Verschwitzt mit einem Kopfsprung", "Direkt nach einem grossen Essen"])
+explanation = "Der Körper muss sich an die Kälte gewöhnen."
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Darfst du in trübes, unbekanntes Wasser springen?"
+options = Array[String](["Nein, nie", "Ja, mit den Füssen voran", "Ja, wenn es heiss ist"])
+explanation = "Unter der Oberfläche können Steine und Äste liegen."
+
+[sub_resource type="Resource" id="step_3"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Wie schwimmst du weit hinaus?"
+options = Array[String](["Nie allein und mit einer Schwimmhilfe", "Allein, dann stört niemand", "Mit der Luftmatratze"])
+explanation = "Luftmatratzen sind keine Sicherheit, sie treiben ab."
+
+[sub_resource type="Resource" id="step_4"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Im Bach steigt das Wasser plötzlich und wird braun. Was tust du?"
+options = Array[String](["Sofort das Bachbett verlassen", "Weiterspielen", "Einen Damm bauen"])
+explanation = "Weiter oben kann es geregnet haben, oder ein Kraftwerk lässt Wasser ab."
+
+[sub_resource type="Resource" id="step_5"]
+script = ExtResource("2_step")
+kind = 1
+prompt = "Was braucht es, damit eine Gruppe baden darf?"
+options = Array[String](["Badestelle zuerst anschauen", "Jemand mit Rettungsausbildung ist dabei", "Paare bilden, die aufeinander achten", "Am Schluss alle zählen"])
+explanation = "Zu zweit im Auge behalten: So geht niemand verloren."
+
+[resource]
+script = ExtResource("1_lesson")
+id = "ds_wasser"
+topic = "draussen"
+display_name = "Am und im Wasser"
+order_index = 5
+intro = "Baden gehört zum Lager wie das Lagerfeuer. Mit ein paar Regeln bleibt es ein Spass."
+steps = Array[ExtResource("2_step")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3"), SubResource("step_4"), SubResource("step_5")])
+reward_xp = 30
+reward_skills = Array[String](["orientierung", "ueberleben"])

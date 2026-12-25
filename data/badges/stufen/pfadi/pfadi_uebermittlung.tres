@@ -42,11 +42,17 @@ amount = 1
 
 [sub_resource type="Resource" id="task_7"]
 script = ExtResource("2_task")
+text = "Kurse im Übermitteln am Übungsposten machen"
+stat = "lessons_uebermitteln"
+amount = 6
+
+[sub_resource type="Resource" id="task_8"]
+script = ExtResource("2_task")
 text = "Eine Nachricht überbringen: Post ins Nachbardorf"
 stat = "quest:dorf_post"
 amount = 1
 
-[sub_resource type="Resource" id="task_8"]
+[sub_resource type="Resource" id="task_9"]
 script = ExtResource("2_task")
 text = "Sich ohne Worte verständigen"
 stat = "emotes_used"
@@ -63,4 +69,4 @@ order = 2116
 stage = "pfadi"
 path = "spez"
 relation = "mitmenschen"
-tasks = Array[ExtResource("2_task")]([SubResource("task_1"), SubResource("task_2"), SubResource("task_3"), SubResource("task_4"), SubResource("task_5"), SubResource("task_6"), SubResource("task_7"), SubResource("task_8")])
+tasks = Array[ExtResource("2_task")]([SubResource("task_1"), SubResource("task_2"), SubResource("task_3"), SubResource("task_4"), SubResource("task_5"), SubResource("task_6"), SubResource("task_7"), SubResource("task_8"), SubResource("task_9")])

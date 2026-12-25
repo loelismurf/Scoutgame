@@ -44,6 +44,7 @@
 [ext_resource type="PackedScene" path="res://scenes/camp/camp_field.tscn" id="47_camp_field"]
 [ext_resource type="PackedScene" path="res://scenes/guilds/department_storage.tscn" id="48_storage"]
 [ext_resource type="PackedScene" path="res://scenes/guilds/guild_board.tscn" id="49_guild_board"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/lesson_post.tscn" id="lesson_post"]
 [ext_resource type="Script" path="res://scripts/guilds/neckerchief_painter.gd" id="50_painter"]
 [ext_resource type="PackedScene" path="res://scenes/coop/rope_bridge.tscn" id="51_rope_bridge"]
 [ext_resource type="Script" path="res://scripts/coop/companion_manager.gd" id="52_companions"]
@@ -240,7 +241,7 @@ message = "Geradeaus liegt das Pfadiheim Falkennest, rechts der Falkenhügel mit
 [node name="HomeSign" parent="Interactables" instance=ExtResource("8_sign") groups=["snap_to_ground"]]
 position = Vector3(5.2, 0, -16.5)
 title = "Pfadiheim Falkennest"
-message = "Das alte Pfadiheim am Waldrand. Hier treffen sich die Pfadis – die Tür ist offen, und am langen Tisch vor dem Kamin hat es Platz für alle."
+message = "Das Übungsheim am Waldrand, Treffpunkt für alle neuen Pfadis. Euer eigenes Pfadiheim baut ihr später im Dorf eurer Wahl."
 
 [node name="LookoutSign" parent="Interactables" instance=ExtResource("8_sign") groups=["snap_to_ground"]]
 position = Vector3(26, 0, -14.6)
@@ -469,6 +470,15 @@ prompt_text = "Wegzeichen ansehen"
 
 [node name="KnotTableHeim" parent="Interactables" instance=ExtResource("42_knot_table") groups=["snap_to_ground"]]
 position = Vector3(-8.5, 0, -19)
+
+[node name="UebungspostenHeim" parent="Interactables" instance=ExtResource("lesson_post") groups=["snap_to_ground"]]
+position = Vector3(-11.4, 0, -20.2)
+rotation_degrees = Vector3(0, 20, 0)
+
+[node name="UebungspostenDorf" parent="Interactables" instance=ExtResource("lesson_post") groups=["snap_to_ground"]]
+position = Vector3(8, 0, 124.5)
+rotation_degrees = Vector3(0, -90, 0)
+topic = "uebermitteln"
 
 [node name="CampBoardHeim" parent="Interactables" instance=ExtResource("43_camp_board") groups=["snap_to_ground"]]
 position = Vector3(13, 0, -15.5)

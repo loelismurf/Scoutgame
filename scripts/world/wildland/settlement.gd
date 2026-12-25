@@ -22,6 +22,19 @@ const TASK_SCENE: String = "res://scenes/interactables/task_point.tscn"
 const TRAIL_SIGN_SCENE: String = "res://scenes/world/landmarks/wegweiser.tscn"
 const SMOKE_SCENE: String = "res://scenes/effects/chimney_smoke.tscn"
 ## So viel Platz braucht der Marktstand rundherum (Meter).
+const FIRE_SCENE: String = "res://scenes/buildings/feuerstelle.tscn"
+const LESSON_SCENE: String = "res://scenes/interactables/lesson_post.tscn"
+## Vereinsleben in jedem Dorf (Szenen) und was grössere Dörfer zusätzlich haben.
+const SCOUT_CORNER: Array[String] = ["res://scenes/guilds/guild_board.tscn", "res://scenes/interactables/knot_table.tscn"]
+const SCOUT_CORNER_VILLAGE: Array[String] = ["res://scenes/interactables/rest_log.tscn", "res://scenes/camp/camp_board.tscn", "res://scenes/interactables/song_spot.tscn"]
+## Quest-Kennung der Feuerstelle im Dorf (Ziel «fire:vereinsfeuer»).
+const FIRE_ID: String = "vereinsfeuer"
+const CORNER_ROOM: float = 2.6
+## So weit weiter aussen wird gesucht, wenn auf dem Kreis kein Platz ist (Meter).
+const CORNER_RINGS: Array[float] = [0.0, 1.3, 2.6, 4.0, 5.5, 7.0]
+## Abstand zu den Wänden eines Hauses, und so viel mehr vor der Haustür.
+const HOUSE_ROOM: float = 1.8
+const DOOR_ROOM: float = 2.0
 const STALL_ROOM: float = 3.0
 ## Steht jemand so nah an einem Bauplatz, wartet das neue Haus, bis der Platz frei ist.
 const LOT_FREE_DISTANCE: float = 14.0
@@ -129,6 +142,7 @@ func _found() -> void:
 		_add_tree(rng, index)
 	_add_signs()
 	_add_market()
+	_add_scout_corner()
 	_add_people(rng)
 	_add_animals(rng)
 	_add_discovery()
@@ -154,6 +168,50 @@ func _add_market() -> void:
 	trader.position = stall.position - stall.basis.z * 0.1
 	trader.rotation.y = stall.rotation.y
 	add_child(trader)
+
+
+# Vereinsleben: Feuerstelle, Übungsposten, Vereinstafel, Knotentafel – überall dasselbe wie beim Übungsheim in Lindwil.
+func _add_scout_corner() -> void:
+	var radius: float = _stroll_radius() + 2.6
+	var fire: Vector2 = _next_to(_beside_roads(radius, 2.6, STALL_ROOM, TAU), radius)
+	var campfire := (load(FIRE_SCENE) as PackedScene).instantiate() as Campfire
+	campfire.name = "Dorffeuer"
+	campfire.quest_interaction_id = FIRE_ID
+	campfire.position = _local(fire)
+	add_child(campfire)
+	var post := (load(LESSON_SCENE) as PackedScene).instantiate() as LessonPost
+	post.name = "Uebungsposten"
+	var topics: Array = LessonData.TOPICS.keys()
+	post.topic = topics[posmod(hash(plan.id()), topics.size())]
+	var scenes: Array[String] = SCOUT_CORNER.duplicate()
+	if plan.kind == SettlementPlan.Kind.VILLAGE:
+		scenes.append_array(SCOUT_CORNER_VILLAGE)
+	var post_place: Vector2 = _next_to(fire, radius)
+	post.position = _local(post_place)
+	post.rotation.y = atan2(-post_place.x, -post_place.y)
+	add_child(post)
+	for scene_path: String in scenes:
+		_put(scene_path, _next_to(fire, radius), 0.0, true)
+
+
+# Der nächste freie Platz neben «anchor»: zuerst auf demselben Kreis, dann weiter aussen (kleine Weiler sind eng).
+func _next_to(anchor: Vector2, radius: float) -> Vector2:
+	for wider: float in CORNER_RINGS:
+		var place: Vector2 = Vector2.INF
+		for step: int in 19:
+			for side: float in [1.0, -1.0]:
+				var candidate: Vector2 = Vector2.from_angle(anchor.angle() + side * step * 0.17) * (radius + wider)
+				if place == Vector2.INF and _is_free(candidate):
+					place = candidate
+		if place != Vector2.INF:
+			_taken.append(place)
+			return place
+	return _beside_roads(radius, anchor.angle(), CORNER_ROOM, TAU)
+
+
+func _is_free(spot: Vector2) -> bool:
+	return _road_distance(spot) > config.road_width * 0.5 + 1.2 and _wall_distance(spot) > HOUSE_ROOM \
+		and _taken.all(func(other: Vector2) -> bool: return other.distance_to(spot) >= CORNER_ROOM)
 
 
 # Unsichtbare Arbeitsstelle für Quest-Ziele «interact» bei etwas, das schon da steht (Trog, Briefkasten).
@@ -389,6 +447,19 @@ func _road_distance(offset: Vector2) -> float:
 	var best: float = INF
 	for entrance: Vector2 in plan.entrances:
 		best = minf(best, Geometry2D.get_closest_point_to_segment(offset, Vector2.ZERO, entrance - plan.center).distance_to(offset))
+	return best
+
+
+# Abstand zur nächsten Hauswand; vor der Haustür (−Z) zählt es DOOR_ROOM weniger.
+func _wall_distance(offset: Vector2) -> float:
+	var best: float = INF
+	for lot: SettlementPlan.Lot in plan.lots:
+		var half: Vector2 = config.houses[lot.house].half_size
+		var local: Vector2 = (offset - (lot.place - plan.center)).rotated(lot.yaw)
+		var space: float = (local.abs() - half).max(Vector2.ZERO).length()
+		if local.y < -half.y and absf(local.x) < 1.6:
+			space -= DOOR_ROOM
+		best = minf(best, space)
 	return best
 
 

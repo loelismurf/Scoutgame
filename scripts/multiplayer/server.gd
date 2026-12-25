@@ -147,6 +147,12 @@ func get_player_ids() -> Array[int]:
 	return result
 
 
+## Welche Person steuert diese Figur? 0 = niemand.
+func find_player_id(player_node: Node3D) -> int:
+	var found: Variant = _player_nodes.find_key(player_node)
+	return found if found != null else 0
+
+
 ## Figur eines Spielers (eigene Figur oder RemotePlayer) oder null.
 func get_player_node(player_id: int) -> Node3D:
 	return _player_nodes.get(player_id)
@@ -404,6 +410,10 @@ func request_talk(player_id: int, npc: Npc) -> TalkResult:
 	if locked != null and finished.is_empty():
 		result.text += tr("\n\n(Für «%s» brauchst du %s.)") % [tr(locked.title),
 			GameData.skill_text(locked.required_skill, locked.required_level)]
+	var resting: QuestData = _resting_quest_of(state, npc_id)
+	if resting != null and finished.is_empty():
+		result.text += tr("\n\n(«%s»: Im Moment ist alles sauber. In etwa %d Minuten gibt es wieder etwas zu tun.)") % [tr(resting.title),
+			ceili(state.quest_log.seconds_until_ready(resting.id) / 60.0)]
 	var waiting: QuestData = _waiting_quest_of(state, npc_id)
 	if waiting != null and finished.is_empty():
 		result.text += tr("\n\n(«%s» gibt es nur %s – komm dann wieder.)") % [waiting.title,
@@ -501,7 +511,7 @@ func request_use_door(player_id: int, door: InstanceDoor) -> RequestResult:
 
 
 ## Knoten-Minispiel: Der Spieler hat das Seil in dieser Reihenfolge geführt (Punkt-Indizes).
-## Nur an einer Knotentafel; Knoten werden der Reihe nach gelernt (Knotenkunde).
+## Nur an einer Knotentafel; manche bauen auf anderen auf (KnotData.needs).
 func request_tie_knot(player_id: int, knot_id: String, sequence: PackedInt32Array) -> RequestResult:
 	var state: PlayerState = get_state(player_id)
 	var knot: KnotData = GameData.get_knot(knot_id)
@@ -510,7 +520,7 @@ func request_tie_knot(player_id: int, knot_id: String, sequence: PackedInt32Arra
 	if not _is_near_group(player_id, KnotTable.GROUP):
 		return _fail(player_id, "Knoten übst du an einer Knotentafel.")
 	if not is_knot_unlocked(state, knot):
-		return _fail(player_id, "Lerne zuerst die Knoten davor.")
+		return _fail(player_id, "Dieser Knoten baut auf anderen auf. Lerne zuerst diese.")
 	if not knot.is_correct(sequence):
 		return _fail(player_id, "Der Knoten hält nicht – versuch es nochmals.")
 	var first_time: bool = state.progression.get_stat("knot:" + knot.id) == 0
@@ -579,15 +589,33 @@ func request_answer(player_id: int, question_id: String, choice: int) -> Request
 	return RequestResult.success()
 
 
-## Ist ein Knoten lernbar? Der erste immer, die weiteren nach dem vorigen der Reihe. Was man schon kann, bleibt offen,
-## auch wenn später ein neuer Knoten davor in die Reihe kommt.
+## Kurs am Übungsposten (data/lessons/) abschliessen: Der Server prüft alle Antworten nochmals.
+func request_lesson(player_id: int, lesson_id: String, answers: PackedStringArray) -> RequestResult:
+	var state: PlayerState = get_state(player_id)
+	var lesson: LessonData = GameData.get_lesson(lesson_id)
+	if state == null or lesson == null:
+		return RequestResult.failure("Diesen Kurs gibt es nicht.")
+	if not _is_near_group(player_id, LessonPost.GROUP):
+		return _fail(player_id, "Kurse machst du an einem Übungsposten.")
+	if not lesson.is_solved_by(answers):
+		return _fail(player_id, "Da stimmt noch etwas nicht – versuch es nochmals.")
+	var key: String = LessonData.PREFIX + lesson.id
+	var first_time: bool = state.progression.get_stat(key) == 0
+	var xp: int = state.progression.repeat_xp(key, lesson.reward_xp, ServerTime.week_index(), first_time)
+	count_stats(player_id, {key: 1, "lessons_done": 1})
+	if first_time:
+		count_stats(player_id, {"lessons_learned": 1, LessonData.TOPIC_COUNTER + lesson.topic: 1})
+	_notify(player_id, tr("Kurs geschafft: %s") % tr(lesson.display_name))
+	grant_xp(player_id, xp, lesson.reward_skills)
+	_process_quest_event(player_id, QuestEvent.new(QuestEvent.MINIGAME_DONE, key))
+	return RequestResult.success()
+
+
+## Ist ein Knoten lernbar? Er braucht nur, worauf er aufbaut (KnotData.needs). Was man schon kann, bleibt offen.
 static func is_knot_unlocked(state: PlayerState, knot: KnotData) -> bool:
 	if state.progression.get_stat("knot:" + knot.id) > 0:
 		return true
-	for other: KnotData in GameData.get_all_knots():
-		if other.order_index == knot.order_index - 1:
-			return state.progression.get_stat("knot:" + other.id) > 0
-	return true
+	return knot.needs.all(func(needed: String) -> bool: return state.progression.get_stat("knot:" + needed) > 0)
 
 
 ## Pfadinamen wählen (Taufe bei der Eule). Nur Namen aus data/story/pfadinamen.tres, nur einmal.
@@ -614,7 +642,8 @@ func request_use_board(player_id: int, board: DeedBoard) -> TalkResult:
 	if state == null or board == null \
 			or not _is_near(player_id, board.global_position, GameData.rules.max_use_distance):
 		return null
-	state.deed_board.refill(ServerTime.day_index(), GameData.get_good_deed_pool(),
+	state.deed_board.refill(ServerTime.day_index(), GameData.get_good_deed_pool().filter(
+			func(quest: QuestData) -> bool: return state.quest_log.seconds_until_ready(quest.id) == 0),
 		state.quest_log.get_active_ids(), GameData.good_deeds,
 		hash(state.account_id) + ServerTime.day_index())
 	var result := TalkResult.new()
@@ -995,7 +1024,7 @@ func start_story(player_id: int) -> void:
 		return
 	for quest: QuestData in GameData.get_all_quests():
 		if quest.auto_start and not _is_story_past(state.quest_log, quest) and state.quest_log.can_accept(quest) and state.quest_log.accept(quest):
-			_notify(player_id, tr("Neue Hauptaufgabe: %s") % quest.title)
+			_notify(player_id, (tr("Neue Hauptaufgabe: %s") if quest.category == "main" else tr("Neue Aufgabe: %s")) % quest.title)
 			player_message.emit(player_id, quest.title, quest.offer_text)
 			_process_quest_event(player_id, QuestEvent.new(QuestEvent.INVENTORY_CHANGED))
 	endless.continue_for(player_id)
@@ -1099,6 +1128,14 @@ func _waiting_quest_of(state: PlayerState, npc_id: String) -> QuestData:
 		if quest.giver_npc_id == npc_id and quest.category != "daily" and quest.has_time_conditions() \
 				and state.progression.has_skill(quest.required_skill, quest.required_level) \
 				and state.quest_log.can_accept(quest) and not is_quest_available_now(quest):
+			return quest
+	return null
+
+
+# Eine wiederholbare Quest dieser Figur, die es erst nach einer Wartezeit wieder gibt (QuestData.cooldown_minutes).
+func _resting_quest_of(state: PlayerState, npc_id: String) -> QuestData:
+	for quest: QuestData in GameData.get_all_quests():
+		if quest.giver_npc_id == npc_id and state.quest_log.seconds_until_ready(quest.id) > 0:
 			return quest
 	return null
 

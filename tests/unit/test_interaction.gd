@@ -29,6 +29,7 @@ func test_chest_lid_opens_and_closes() -> void:
 	var mover: ChestLid = chest.get_node("LidMover") as ChestLid
 	mover.move_seconds = 0.05
 	mover.open_seconds = 0.2
+	(chest.get_node("Interactable") as Interactable).enabled = true  # sonst nur, wenn eine Aufgabe darauf wartet
 	(chest.get_node("Interactable") as Interactable).interact(_user)
 	# Auf den Zustand warten statt auf eine feste Zeit: Auf einem ausgelasteten PC dauert die Bewegung länger.
 	var is_open: Callable = func() -> bool: return absf(mover.lid.rotation.x - deg_to_rad(mover.open_angle)) < 0.01

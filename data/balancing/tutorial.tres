@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="TutorialConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tutorial_config.gd" id="1_config"]
+
+[resource]
+script = ExtResource("1_config")
+chapter_id = "kapitel_1"
+end_quest = "main_1_6"
+limit = 500.0
+reach = 15.0
+gates = Array[Vector2]([Vector2(-497, 54), Vector2(497, -95), Vector2(63, 497), Vector2(-31.6, -497)])
+sign_text = "Zuerst die Ausbildung"
+message = "Hier geht es ins offene Land. Schliess zuerst deine Ausbildung im Tannental ab – das Tagebuch ({key:toggle_journal}) zeigt, was noch fehlt."
+message_pause = 12.0

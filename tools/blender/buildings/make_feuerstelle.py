@@ -1,4 +1,5 @@
-# Feuerstelle: Steinring, Asche, verkohlte Scheite
+# Feuerstelle: festgetretener Erdkreis, Steinring, Asche und ein aufgestelltes Holzzelt – hoch genug, dass man sie
+# auch im hohen Gras und auf einem Weg von weitem erkennt
 # (Stil-Test, Bild documentation/grafik/bilder/stiltest/feuerstelle_concept.png).
 # Flamme und Licht gehören zur Szene scenes/buildings/feuerstelle.tscn (an- und ausschaltbar).
 #
@@ -19,11 +20,12 @@ AREA: str = "buildings"
 
 RING_RADIUS: float = 0.64       # Mitte der Steine (Kollision der Szene: Radius 0,8 m)
 STONES: int = 10
-STONE_SIZE: tuple[float, float, float] = (0.30, 0.42, 0.30)
+STONE_SIZE: tuple[float, float, float] = (0.32, 0.43, 0.40)
 LOG_LENGTH: float = 0.72
 LOG_RADIUS: float = 0.06
 SEED: int = 6
 
+EARTH: tuple = (0.50, 0.42, 0.34)
 ASH: tuple = (0.42, 0.40, 0.38)
 ASH_EDGE: tuple = (0.20, 0.18, 0.17)
 CHAR: tuple = (0.07, 0.06, 0.06)
@@ -46,6 +48,28 @@ def build() -> None:
     for k in range(14):
         points = [Vector((0, 0, 0.07)), rim[k], rim[(k + 1) % 14]]
         part.face(points, [(p.x, p.y) for p in points], "rock", [ASH, ASH_EDGE, ASH_EDGE])
+    # Festgetretener Erdkreis rundherum: hält Gras und Wegfläche vom Steinring fern.
+    earth = [(0.0, 0.05), (0.8, 0.05), (1.0, 0.035), (1.12, -0.12)]
+    for (inner, top), (outer, low) in zip(earth[1:], earth[2:]):
+        for k in range(24):
+            a, b = k / 24 * math.tau, (k + 1) / 24 * math.tau
+            points = [Vector((math.cos(a) * inner, math.sin(a) * inner, top)), Vector((math.cos(a) * outer, math.sin(a) * outer, low)),
+                      Vector((math.cos(b) * outer, math.sin(b) * outer, low)), Vector((math.cos(b) * inner, math.sin(b) * inner, top))]
+            part.face(points, [(p.x, p.y) for p in points], "rock", [EARTH] * 4)
+    for k in range(24):
+        a, b = k / 24 * math.tau, (k + 1) / 24 * math.tau
+        points = [Vector((math.cos(a) * 0.55, math.sin(a) * 0.55, 0.03)), Vector((math.cos(a) * 0.8, math.sin(a) * 0.8, 0.05)),
+                  Vector((math.cos(b) * 0.8, math.sin(b) * 0.8, 0.05)), Vector((math.cos(b) * 0.55, math.sin(b) * 0.55, 0.03))]
+        part.face(points, [(p.x, p.y) for p in points], "rock", [EARTH] * 4)
+    # Holzzelt: sieben Äste lehnen gegeneinander.
+    for k in range(7):
+        angle = k / 7 * math.tau + rng.uniform(-0.15, 0.15)
+        foot = Vector((math.cos(angle) * 0.36, math.sin(angle) * 0.36, 0.06))
+        tip = Vector((-math.cos(angle) * 0.05, -math.sin(angle) * 0.05, rng.uniform(0.66, 0.8)))
+        path = [foot.lerp(tip, s) for s in (0, 0.3, 0.7, 1)]
+        radius = rng.uniform(0.028, 0.042)
+        ms.tube(part, path, [radius * f for f in (1.1, 1.0, 0.9, 0.75)], 7, "bark_fir", tile=0.35,
+                colors=[CHAR, SCORCHED, FRESH, FRESH], caps=("wood_end", "wood_end"), bumps=0.12, rng=rng)
     # Drei Scheite übereinander: in der Mitte verkohlt, an den Enden noch hell.
     for angle, height, tilt in ((0.35, 0.12, 0.05), (1.5, 0.19, -0.08), (2.6, 0.13, 0.1)):
         direction = Vector((math.cos(angle), math.sin(angle), tilt)).normalized()

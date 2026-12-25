@@ -56,6 +56,7 @@ solid = true
 [resource]
 script = ExtResource("1_harvest")
 id = "baum"
+find_text = "Bäume fällen und den Stamm zerlegen"
 first_step = SubResource("Fell")
 fallen_step = SubResource("Saw")
 regrow_seconds = 300.0

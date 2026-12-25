@@ -93,7 +93,7 @@ main("main_2_1", "Das Dach flicken", "Durch das Dach des Heims regnet es herein.
      [("craft", "Stell 4 Bretter an der Werkbank her", {"item": "bretter", "amount": 4}),
       ("interact", "Flick das Dach (Leiter beim Heim)", {"interaction_id": "heim_dach"}),
       ("talk", "Erzähl es der Eule", {"npc_id": "npc_eule"})],
-     90, ["baukunst", "handwerk"], 20, ["main_1_5"])
+     90, ["baukunst", "handwerk"], 20, ["main_1_6"])
 main("main_2_2", "Das Dorf hilft mit", "Allein schafft man kein Heim – das ganze Dorf soll wissen, dass das Falkennest wieder lebt.",
      "Geh ins Dorf und erzähl, dass das Falkennest wieder offen ist. Bäcker Gisler freut sich bestimmt über ein paar Beeren.",
      "Frau Imhof bringt alte Vorhänge, Gisler backt fürs erste Treffen, und Rüegg hilft beim Holz. So geht Pfadi!",

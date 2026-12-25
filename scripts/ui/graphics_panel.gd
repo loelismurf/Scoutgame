@@ -17,6 +17,7 @@ var _scale_label: Label
 var _fps_button: OptionButton
 var _vsync_box: CheckBox
 var _show_fps_box: CheckBox
+var _show_minimap_box: CheckBox
 var _upscaling_box: CheckBox
 
 
@@ -78,6 +79,10 @@ func refresh() -> void:
 	_show_fps_box.text = "Bildrate oben rechts anzeigen"
 	_show_fps_box.toggled.connect(Graphics.set_show_fps)
 	add_content(_show_fps_box)
+	_show_minimap_box = CheckBox.new()
+	_show_minimap_box.text = "Minikarte unten rechts anzeigen"
+	_show_minimap_box.toggled.connect(Graphics.set_show_minimap)
+	add_content(_show_minimap_box)
 	_show_values()
 
 
@@ -109,6 +114,7 @@ func _show_values() -> void:
 	_upscaling_box.set_pressed_no_signal(Graphics.use_upscaling)
 	_upscaling_box.disabled = profile.sharp_lines <= 0
 	_show_fps_box.set_pressed_no_signal(Graphics.show_fps)
+	_show_minimap_box.set_pressed_no_signal(Graphics.show_minimap)
 
 
 func _make_fixed_label(text: String) -> Label:

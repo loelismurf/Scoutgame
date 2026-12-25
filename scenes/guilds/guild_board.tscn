@@ -33,6 +33,7 @@ shape = SubResource("BoxShape3D_board")
 position = Vector3(0, 1, 0.5)
 script = ExtResource("4_interactable")
 prompt_text = "Abteilungen ansehen"
+interaction_id = "vereinstafel"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
 shape = SubResource("SphereShape3D_reach")

@@ -42,13 +42,21 @@ def sunken_bell() -> None:
         pp.painted_tube(part, arch, 0.028, PATINA, 6)
     hs.ball(part, tilt @ Vector((0.05, -0.10, 0.02)), (0.085, 0.085, 0.10), "eisen", 8, 6)  # Klöppel
     hs.wood_beam(part, NONE, tilt @ Vector((-0.62, 0, 1.13)), tilt @ Vector((0.45, 0, 1.13)), (0.16, 0.18), WARM, rng, Vector((0, 1, 0)), 0.03, 3)
+    stage.box((-0.55, -0.75, 0), (0.55, 0.60, 0.95))
+    pp.finish(stage)
+
+
+def bell_bed() -> None:
+    """Schlammhügel und Steine: eigenes Modell, damit die Glocke darin schwingen kann."""
+    rng = random.Random(1788)
+    stage = bs.Stage("sunken_bell_bed")
+    part = stage.part
     heap = [(0.92, -0.05), (0.74, 0.02), (0.58, 0.06), (0.36, 0.09), (0.0, 0.10)]  # Schlammhügel
     pp.lathe(part, Matrix.Translation((0, 0.05, 0)) @ Matrix.Diagonal((1.05, 0.9, 1, 1)), heap, "plaster", 16, 1.2, MUD)
     for _ in range(9):
         angle, distance = rng.uniform(0, math.tau), rng.uniform(0.55, 1.0)
         size = rng.uniform(0.05, 0.14)
         hs.ball(part, Vector((math.cos(angle) * distance, math.sin(angle) * distance, size * 0.3)), (size, size * 0.8, size * 0.6), "stein", 7, 5)
-    stage.box((-0.55, -0.75, 0), (0.55, 0.60, 0.95))
     pp.finish(stage)
 
 
@@ -56,3 +64,5 @@ NONE: Matrix = Matrix()
 
 mx.new_scene()
 sunken_bell()
+mx.new_scene()
+bell_bed()

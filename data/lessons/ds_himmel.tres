@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="LessonData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/lesson_data.gd" id="1_lesson"]
+[ext_resource type="Script" path="res://scripts/data_types/lesson_step.gd" id="2_step"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2_step")
+kind = 1
+prompt = "Wie richtest du die Karte mit dem Kompass ein?"
+options = Array[String](["Karte flach hinlegen", "Kompass an den Kartenrand legen, der nach Norden zeigt", "Karte mit dem Kompass drehen, bis die Nadel nach Norden zeigt", "Gelände und Karte vergleichen"])
+explanation = "Jetzt liegt auf der Karte alles so, wie du es vor dir siehst."
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Wo steht die Sonne am Mittag?"
+options = Array[String](["Im Süden", "Im Norden", "Im Westen"])
+explanation = "Im Osten geht die Sonne auf, im Süden ist ihr Mittagslauf, im Westen geht sie unter."
+
+[sub_resource type="Resource" id="step_3"]
+script = ExtResource("2_step")
+kind = 1
+prompt = "Wie findest du nachts den Polarstern?"
+options = Array[String](["Den Grossen Wagen suchen", "Die hinteren beiden Kastensterne verbinden", "Diese Strecke fünfmal verlängern", "Dort steht der Polarstern, und darunter ist Norden"])
+explanation = "Er steht fast still, während sich alle anderen Sterne um ihn drehen."
+
+[sub_resource type="Resource" id="step_4"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Ein heller Punkt am Abendhimmel funkelt nicht. Was ist es wohl?"
+options = Array[String](["Ein Planet, zum Beispiel die Venus", "Ein Glühwürmchen", "Der Polarstern"])
+explanation = "Sterne funkeln, Planeten leuchten ruhig."
+
+[sub_resource type="Resource" id="step_5"]
+script = ExtResource("2_step")
+kind = 2
+prompt = "Wie viele Planeten kreisen um unsere Sonne?"
+answer = "8"
+explanation = "Merkur, Venus, Erde, Mars, Jupiter, Saturn, Uranus, Neptun."
+
+[sub_resource type="Resource" id="step_6"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Du hast dich verlaufen. Was machst du zuerst?"
+options = Array[String](["Anhalten, ruhig bleiben und zum letzten bekannten Punkt zurückgehen", "Schneller weitergehen", "Querfeldein abkürzen"])
+explanation = "Bleibt zusammen. Wird es dunkel, sucht ihr Schutz und macht euch bemerkbar."
+
+[resource]
+script = ExtResource("1_lesson")
+id = "ds_himmel"
+topic = "draussen"
+display_name = "Richtung finden"
+order_index = 6
+intro = "Auch ohne Handy weisst du, wo Norden ist."
+steps = Array[ExtResource("2_step")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3"), SubResource("step_4"), SubResource("step_5"), SubResource("step_6")])
+reward_xp = 30
+reward_skills = Array[String](["orientierung", "ueberleben"])

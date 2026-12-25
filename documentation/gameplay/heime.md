@@ -4,12 +4,12 @@ Stand: 2026-12-24. Entscheidung: [E-066](../architecture/entscheidungen.md). Üb
 
 ## Kurz gesagt
 
-- In **jedem Dorf im offenen Land** haben mehrere Pfadiheime und mehrere Eigenheime Platz (Obergrenze pro Dorf: 2 und 12).
+- In **jedem Dorf im offenen Land** haben mehrere Pfadiheime und mehrere Eigenheime Platz (Obergrenze pro Dorf: 4 und 12).
 - Es gibt **keine festen Bauplätze**, nur einen festen Platzbedarf: Pfadiheim 28 × 28 m, Eigenheim 16 × 16 m.
 - Jede Abteilung kann **ein** Pfadiheim haben, jede Person **ein** Eigenheim. Umziehen geht jederzeit, alles kommt mit.
 - Gebaut wird frei aus **558 Bauelementen** auf bis zu vier Geschossen: Keller, Erdgeschoss, Obergeschoss, Estrich.
 
-Lindwil ist von Hand gebaut und hat kein Bauland. Das Falkennest bleibt Treffpunkt der Geschichte.
+Lindwil ist von Hand gebaut und hat kein Bauland. Das Falkennest ist das Übungsheim und Treffpunkt für alle ([Ausbildung](ausbildung-und-kurse.md)).
 
 ## Ablauf
 

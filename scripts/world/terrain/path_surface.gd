@@ -76,8 +76,8 @@ func _band_height(entry: Dictionary, point: Vector2) -> float:
 	var c: float = _corner(entry, best + 1, strip)
 	var d: float = _corner(entry, best + 1, strip + 1)
 	if u + v <= 1.0:
-		return a + (c - a) * u + (b - a) * v + path.lift
-	return d + (c - d) * (1.0 - v) + (b - d) * (1.0 - u) + path.lift
+		return a + (c - a) * u + (b - a) * v
+	return d + (c - d) * (1.0 - v) + (b - d) * (1.0 - u)
 
 
 func _corner(entry: Dictionary, sample: int, side: int) -> float:
@@ -87,5 +87,5 @@ func _corner(entry: Dictionary, sample: int, side: int) -> float:
 		var samples: PackedVector2Array = entry.samples
 		var place: Vector2 = _sampler.pushed_off_paving(samples[sample] \
 			+ ZoneBuilder.band_side(samples, sample) * ZoneBuilder.band_offsets(_sampler, entry.path)[side])
-		heights[key] = ZoneBuilder.surface_height(_sampler, place.x, place.y)
+		heights[key] = ZoneBuilder.surface_height(_sampler, place.x, place.y) + ZoneBuilder.band_lift(entry.path, side)
 	return heights[key]

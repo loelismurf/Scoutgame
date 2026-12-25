@@ -110,7 +110,7 @@ gebraucht.
 
 | Mission | Spielmechanik | Anwendung im Spiel |
 |---|---|---|
-| **Knotenkunde** (Reihe mit 9 Knoten: Samariterknoten, Achterknoten, Mastwurf, Freundschaftsknoten, Spierenstich, Weberknoten, Zimmermannsstich, Palstek, Kreuzbund) | Knoten-Minispiel mit Seilführung; Tipp-Animation bei Bedarf | Seilbrücken, Zelte, Lagerbauten verlangen den passenden Knoten – falscher Knoten hält bei der Belastungsprobe nicht (lustiges Zusammenfallen, sofort neu versuchen) |
+| **Knotenkunde** (15 Knoten und 5 Bünde, siehe [Minispiele](../gameplay/minispiele.md)) | Knoten-Minispiel mit Seilführung; Tipp-Animation bei Bedarf | Seilbrücken, Zelte, Lagerbauten verlangen den passenden Knoten – falscher Knoten hält bei der Belastungsprobe nicht (lustiges Zusammenfallen, sofort neu versuchen) |
 | **Karte & Kompass** | Kartenansicht mit Raster, Massstab, Höhenlinien; Kompass als Werkzeug mit Peilung | Schatzsuchen, OL, Story-Kapitel 3, Nebel-Missionen ohne Wegmarker |
 | **Zelte aufstellen** | Zelt-Minispiel (Reihenfolge, Abspannen, Heringe im richtigen Winkel) | Lager; schlecht abgespannt = flattert nachts (Schlafbonus fehlt) |
 | **Feuer & Kochen** | Feuerstelle sicher vorbereiten, richtiges Holz, Kochspiel | Lager, Energie, Kochwettbewerbe |

@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="LessonData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/lesson_data.gd" id="1_lesson"]
+[ext_resource type="Script" path="res://scripts/data_types/lesson_step.gd" id="2_step"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Wo machst du ein Feuer?"
+options = Array[String](["In einer Feuerstelle, mindestens 5 Meter weg von Bäumen und Zelten", "Unter einer Tanne", "Mitten im trockenen Gras"])
+explanation = "Schau zuerst, ob ein Feuerverbot gilt. Bei Trockenheit bleibt das Feuer aus."
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("2_step")
+kind = 1
+prompt = "Bau ein Feuer auf."
+options = Array[String](["Zunder: Birkenrinde, trockenes Gras", "Dünne Zweige darüber", "Fingerdicke Äste als Pyramide", "Grosse Scheite nachlegen, wenn es brennt"])
+explanation = "Vom Kleinen zum Grossen, und immer mit Luft dazwischen."
+
+[sub_resource type="Resource" id="step_3"]
+script = ExtResource("2_step")
+kind = 1
+prompt = "Wie löschst du richtig?"
+options = Array[String](["Glut auseinanderziehen", "Mit Wasser übergiessen", "Umrühren und nochmals giessen", "Mit dem Handrücken prüfen, ob alles kalt ist"])
+explanation = "Erst wenn nichts mehr warm ist, geht ihr weg."
+
+[sub_resource type="Resource" id="step_4"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Wo stellst du dein Biwak auf?"
+options = Array[String](["Auf einer leicht erhöhten, ebenen Stelle ohne tote Äste darüber", "In einer Mulde", "Im trockenen Bachbett"])
+explanation = "In Mulden sammelt sich Wasser, und Bäche steigen schnell an."
+
+[sub_resource type="Resource" id="step_5"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Wo darfst du biwakieren?"
+options = Array[String](["Wo es erlaubt ist – frag zuerst die Leute, denen das Land gehört", "Überall", "Im Naturschutzgebiet"])
+explanation = "In Schutzgebieten und Wildruhezonen ist es verboten."
+
+[resource]
+script = ExtResource("1_lesson")
+id = "ds_feuer"
+topic = "draussen"
+display_name = "Feuer und Biwak"
+order_index = 3
+intro = "Ein Feuer wärmt, trocknet und kocht. Aber nur an der richtigen Stelle."
+steps = Array[ExtResource("2_step")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3"), SubResource("step_4"), SubResource("step_5")])
+reward_xp = 30
+reward_skills = Array[String](["orientierung", "ueberleben"])

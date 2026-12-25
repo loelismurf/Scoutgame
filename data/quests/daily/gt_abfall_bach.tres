@@ -36,6 +36,7 @@ offer_text = "Am Tannbach hat jemand Abfall liegen lassen. Sammle ihn ein!"
 completion_text = "Der Bach sieht wieder schön aus. Danke!"
 objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2"), SubResource("Objective_3")])
 repeatable = true
+cooldown_minutes = 20
 reward_xp = 20
 reward_skills = Array[String](["natur"])
 reward_batzen = 0

@@ -225,12 +225,12 @@ static func _weights_color(weights: PackedFloat32Array, first: int) -> Color:
 
 # Wege als Bänder knapp über dem Boden, Bäche als Wasserbänder. Ein Stück gehört zu der Zone,
 # in der seine Mitte liegt – so entsteht nichts doppelt.
-# - Wege, deren Farbe eine Bodenschicht ist (weg, kies …), zeichnet der Boden-Shader: In der Mitte
-#   100 % Wegschicht, am Rand (path_edge_width) genau der Boden darunter → der Weg geht weich über.
+# - Wege, deren Farbe eine Bodenschicht ist (weg, kies …), zeichnet terrain_path.gdshader. Er bekommt den Boden darunter und
+#   die Lage auf dem Weg und lässt den Rand unregelmässig in den Boden übergehen (höchstens path_edge_width weit).
 # - Andere Wege (z. B. Schienen «eisen») bekommen die Palettenfarbe.
 static func _paths(sampler: TerrainSampler, rect: Rect2) -> Dictionary:
 	var ground: Dictionary = {"vertices": PackedVector3Array(), "normals": PackedVector3Array(),
-		"colors": PackedColorArray(), "custom0": PackedFloat32Array()}
+		"colors": PackedColorArray(), "custom0": PackedFloat32Array(), "uvs": PackedVector2Array(), "uvs2": PackedVector2Array()}
 	var palette_paths: Dictionary = {"vertices": PackedVector3Array(), "normals": PackedVector3Array(), "uvs": PackedVector2Array()}
 	var water: Dictionary = {"vertices": PackedVector3Array(), "normals": PackedVector3Array(),
 		"uvs": PackedVector2Array(), "colors": PackedColorArray()}
@@ -310,17 +310,23 @@ static func _add_water_band(target: Dictionary, sampler: TerrainSampler, rect: R
 static func _add_ground_band(target: Dictionary, sampler: TerrainSampler, rect: Rect2, samples: PackedVector2Array,
 		path: TerrainPath, layer: int, look_cache: Dictionary) -> void:
 	var offsets: Array[float] = band_offsets(sampler, path)
-	var path_weights: PackedFloat32Array = PackedFloat32Array()
-	path_weights.resize(MAX_GROUND_LAYERS)
-	path_weights[layer] = 1.0
+	var length: float = 0.0
+	for i: int in samples.size() - 1:
+		length += samples[i].distance_to(samples[i + 1])
+	var travelled: float = 0.0
+	var kind := Vector2(path.width * 0.5, layer)
 	var vertices: PackedVector3Array = target.vertices
 	var normals: PackedVector3Array = target.normals
 	var colors: PackedColorArray = target.colors
 	var custom: PackedFloat32Array = target.custom0
+	var uvs: PackedVector2Array = target.uvs
+	var uvs2: PackedVector2Array = target.uvs2
 	var previous: Array = []  # Querschnitt beim vorherigen Stützpunkt
 	for i: int in samples.size():
 		# Seitenrichtung aus den Nachbarpunkten (an Knicken die Mitte beider Richtungen).
 		var side: Vector2 = band_side(samples, i)
+		if i > 0:
+			travelled += samples[i - 1].distance_to(samples[i])
 		var in_zone: bool = (i > 0 and rect.has_point((samples[i - 1] + samples[i]) * 0.5))
 		# Unter dem Pflaster eines Platzes kein Band; das letzte Stück endet bündig am Rand (pushed_off_paving).
 		if in_zone and sampler.is_paved(samples[i].x, samples[i].y) and sampler.is_paved(samples[i - 1].x, samples[i - 1].y):
@@ -330,11 +336,11 @@ static func _add_ground_band(target: Dictionary, sampler: TerrainSampler, rect: 
 			for j: int in offsets.size():
 				var point: Vector2 = sampler.pushed_off_paving(samples[i] + side * offsets[j])
 				var look: Dictionary = surface_look(sampler, point.x, point.y, look_cache)
-				var is_edge: bool = j == 0 or j == offsets.size() - 1
 				section.append({
-					"position": Vector3(point.x, surface_height(sampler, point.x, point.y) + path.lift, point.y),
+					"position": Vector3(point.x, surface_height(sampler, point.x, point.y) + band_lift(path, j), point.y),
 					"normal": look.normal,
-					"weights": look.weights if is_edge else path_weights})
+					"weights": look.weights,
+					"uv": Vector2(offsets[j], minf(travelled, length - travelled))})
 		if in_zone and not previous.is_empty():
 			for strip: int in offsets.size() - 1:
 				var a: Dictionary = previous[strip]
@@ -347,11 +353,15 @@ static func _add_ground_band(target: Dictionary, sampler: TerrainSampler, rect: 
 					colors.append(_weights_color(corner.weights, 0))
 					var extra: Color = _weights_color(corner.weights, 4)
 					custom.append_array([extra.r, extra.g, extra.b, extra.a])
+					uvs.append(corner.uv)
+					uvs2.append(kind)
 		previous = section
 	target.vertices = vertices
 	target.normals = normals
 	target.colors = colors
 	target.custom0 = custom
+	target.uvs = uvs
+	target.uvs2 = uvs2
 
 
 # Zwei Dreiecke für ein Viereck a-b (hinten) / c-d (vorne), so gedreht, dass sie nach oben zeigen.
@@ -395,6 +405,11 @@ static func band_offsets(sampler: TerrainSampler, path: TerrainPath) -> Array[fl
 	var half: float = path.width * 0.5
 	var edge: float = sampler.data.path_edge_width
 	return [-half - edge, -half, half, half + edge]
+
+
+## So hoch liegt der Punkt «index» des Querschnitts über dem Boden: aussen fast bündig, damit keine Stufe entsteht.
+static func band_lift(path: TerrainPath, index: int) -> float:
+	return path.lift if index == 1 or index == 2 else minf(path.lift, 0.02)
 
 
 ## Quer zum Weg am Stützpunkt i (Länge 1).

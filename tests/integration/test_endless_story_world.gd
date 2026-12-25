@@ -5,7 +5,7 @@ extends GutTest
 
 const MAIN_SCENE: PackedScene = preload("res://scenes/main/main.tscn")
 const PLAYER_ID: int = Server.LOCAL_PLAYER_ID
-const CHAPTER_1: Array[String] = ["main_1_1", "main_1_2", "main_1_3", "main_1_4", "main_1_5"]
+const CHAPTER_1: Array[String] = ["main_1_1", "main_1_2", "main_1_3", "main_1_4", "main_1_5", "main_1_6"]
 
 var _main: Node
 var _player: Player

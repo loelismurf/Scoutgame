@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="LessonData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/lesson_data.gd" id="1_lesson"]
+[ext_resource type="Script" path="res://scripts/data_types/lesson_step.gd" id="2_step"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2_step")
+kind = 1
+prompt = "Was machst du der Reihe nach?"
+options = Array[String](["Ansprechen und an den Schultern berühren", "Um Hilfe rufen und 144 alarmieren", "Atmung prüfen: sehen, hören, fühlen", "Atmet sie normal: in die Seitenlage bringen"])
+explanation = "Ansprechen, alarmieren, Atmung prüfen, handeln. Schick jemanden los, der einen Defibrillator holt."
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Warum die Seitenlage?"
+options = Array[String](["Damit die Atemwege frei bleiben, auch wenn die Person erbricht", "Damit die Person besser schläft", "Damit die Beine warm bleiben"])
+explanation = "In der Seitenlage kann alles aus dem Mund abfliessen. Prüf die Atmung weiter, bis die Sanität da ist."
+
+[sub_resource type="Resource" id="step_3"]
+script = ExtResource("2_step")
+kind = 1
+prompt = "Wie bringst du jemanden in die Seitenlage?"
+options = Array[String](["Neben die Person knien, den nahen Arm nach oben anwinkeln", "Den fernen Handrücken an die nahe Wange legen", "Das ferne Knie aufstellen und die Person zu dir drehen", "Kopf vorsichtig nach hinten neigen, Mund nach unten richten"])
+explanation = "So liegt die Person stabil. Deck sie zu und bleib bei ihr."
+
+[sub_resource type="Resource" id="step_4"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Die Person atmet nicht oder nur schnappend. Was tust du?"
+options = Array[String](["Sofort mit der Herzdruckmassage beginnen", "Warten, bis die Sanität kommt", "Wasser ins Gesicht spritzen"])
+explanation = "Drück fest und schnell in der Mitte der Brust, 100 bis 120 Mal pro Minute. Falsch ist nur, nichts zu tun."
+
+[sub_resource type="Resource" id="step_5"]
+script = ExtResource("2_step")
+kind = 2
+prompt = "Wer beatmen kann, wechselt ab: 30 Mal drücken, dann wie viele Male beatmen?"
+answer = "2"
+explanation = "30 zu 2. Traust du dich nicht zu beatmen, drückst du einfach ohne Pause weiter."
+
+[resource]
+script = ExtResource("1_lesson")
+id = "eh_bewusstlos"
+topic = "erste_hilfe"
+display_name = "Jemand reagiert nicht"
+order_index = 2
+intro = "Eine Person liegt am Boden und bewegt sich nicht. Jetzt zählt jede Minute."
+steps = Array[ExtResource("2_step")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3"), SubResource("step_4"), SubResource("step_5")])
+reward_xp = 30
+reward_skills = Array[String](["erste_hilfe"])

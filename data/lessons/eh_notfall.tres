@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="LessonData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/lesson_data.gd" id="1_lesson"]
+[ext_resource type="Script" path="res://scripts/data_types/lesson_step.gd" id="2_step"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2_step")
+kind = 1
+prompt = "In welcher Reihenfolge gehst du vor?"
+options = Array[String](["Rot: Schauen – was ist passiert, wer ist beteiligt?", "Gelb: Denken – welche Gefahr besteht für mich und andere?", "Grün: Handeln – sichern, alarmieren, helfen"])
+explanation = "Zuerst schauen, dann denken, dann handeln. Wer kopflos losrennt, bringt sich selbst in Gefahr."
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Was kommt immer zuerst?"
+options = Array[String](["Die eigene Sicherheit", "Fotos für die Versicherung", "Dem Verletzten etwas zu trinken geben"])
+explanation = "Nur wer selbst sicher ist, kann helfen. Sichere die Unfallstelle, bevor du näher gehst."
+
+[sub_resource type="Resource" id="step_3"]
+script = ExtResource("2_step")
+kind = 2
+prompt = "Welche Nummer hat die Sanität in der Schweiz?"
+answer = "144"
+explanation = "144 ist die Sanität. Sie sagt dir auch am Telefon, was du tun kannst."
+
+[sub_resource type="Resource" id="step_4"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Welche Nummern gehören zu Polizei und Feuerwehr?"
+options = Array[String](["117 Polizei, 118 Feuerwehr", "118 Polizei, 117 Feuerwehr", "145 Polizei, 1414 Feuerwehr"])
+explanation = "117 Polizei, 118 Feuerwehr. 112 geht in ganz Europa, 1414 ruft die Rega, 145 hilft bei Vergiftungen."
+
+[sub_resource type="Resource" id="step_5"]
+script = ExtResource("2_step")
+kind = 1
+prompt = "Was sagst du am Telefon? Bring die Fragen in eine gute Reihenfolge."
+options = Array[String](["Wo ist es passiert?", "Was ist passiert?", "Wie viele sind verletzt und wie schwer?", "Wer ruft an, und welche Nummer hast du?"])
+explanation = "Der Ort zuerst: Bricht die Verbindung ab, kommt trotzdem Hilfe. Und leg erst auf, wenn die Zentrale es sagt."
+
+[resource]
+script = ExtResource("1_lesson")
+id = "eh_notfall"
+topic = "erste_hilfe"
+display_name = "Im Notfall"
+order_index = 1
+intro = "Ein Unfall! Mit dem Ampelschema behältst du einen kühlen Kopf."
+steps = Array[ExtResource("2_step")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3"), SubResource("step_4"), SubResource("step_5")])
+reward_xp = 30
+reward_skills = Array[String](["erste_hilfe"])

@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/minigame_objective.gd" id="minigame"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("minigame")
+description = "Knüpf an der Knotentafel den Samariterknoten"
+minigame_id = "knot:samariterknoten"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("minigame")
+description = "Mach einen Kurs am Übungsposten"
+minigame_id = "lesson:*"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("talk")
+description = "Hol dir bei der Eule den Abschluss der Ausbildung"
+npc_id = "npc_eule"
+
+[resource]
+script = ExtResource("quest")
+id = "main_1_6"
+title = "Bereit fürs Abenteuer"
+description = "Zwei Dinge fehlen dir noch, dann stehen dir alle Wege offen."
+category = "main"
+offer_text = "Du hast gesucht, gebaut und Feuer gemacht. Jetzt noch ein Knoten und ein Kurs, dann ist deine Ausbildung fertig. Die Knotentafel und der Übungsposten stehen gleich neben dem Heim."
+completion_text = "Das wars, du bist bereit! Die Strassen aus dem Tal sind offen. In jedem Dorf gibt es Pfadis, und überall ist Platz für ein eigenes Heim. Mein Falkennest bleibt der Treffpunkt für alle."
+required_quests = Array[String](["main_1_5"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
+auto_start = true
+reward_xp = 80
+reward_skills = Array[String](["team", "handwerk"])
+reward_batzen = 20

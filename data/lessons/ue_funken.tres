@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="LessonData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/lesson_data.gd" id="1_lesson"]
+[ext_resource type="Script" path="res://scripts/data_types/lesson_step.gd" id="2_step"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2_step")
+kind = 1
+prompt = "Wie sprichst du richtig ins Funkgerät?"
+options = Array[String](["Zuhören, ob der Kanal frei ist", "Taste drücken und einen Moment warten", "Den Gegenüber rufen und den eigenen Namen sagen", "Kurz und deutlich sprechen", "Mit «Antworten» abschliessen und die Taste loslassen"])
+explanation = "Es kann immer nur jemand gleichzeitig reden. Darum: denken, drücken, warten, sprechen."
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Was heisst «Verstanden»?"
+options = Array[String](["Ich habe alles gehört und begriffen", "Ich bin einverstanden", "Ich mache Pause"])
+explanation = "Hast du etwas nicht verstanden, sagst du «Wiederholen»."
+
+[sub_resource type="Resource" id="step_3"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Du buchstabierst BIBER. Womit beginnst du?"
+options = Array[String](["Berta, Ida", "Bruno, Igel", "Banane, Insel"])
+explanation = "In der Schweiz sagt man: Anna, Berta, Cäsar, Daniel, Emil, Friedrich, Gustav, Heinrich, Ida, Jakob …"
+
+[sub_resource type="Resource" id="step_4"]
+script = ExtResource("2_step")
+kind = 2
+prompt = "Jemand buchstabiert: Zürich, Emil, Leopold, Theodor. Welches Wort ist es?"
+answer = "ZELT"
+explanation = "Von jedem Wort zählt der erste Buchstabe."
+
+[sub_resource type="Resource" id="step_5"]
+script = ExtResource("2_step")
+kind = 2
+prompt = "Und jetzt: Peter, Rosa, Ulrich, Sophie, Ida, Kaiser. Welcher Knoten ist es?"
+answer = "PRUSIK"
+explanation = "Den Prusik kannst du an der Knotentafel lernen."
+
+[resource]
+script = ExtResource("1_lesson")
+id = "ue_funken"
+topic = "uebermitteln"
+display_name = "Funken und Buchstabieren"
+order_index = 4
+intro = "Im Funk rauscht es. Klare Regeln helfen, dass alle dich verstehen."
+steps = Array[ExtResource("2_step")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3"), SubResource("step_4"), SubResource("step_5")])
+reward_xp = 30
+reward_skills = Array[String](["team", "organisation"])

@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="LessonData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/lesson_data.gd" id="1_lesson"]
+[ext_resource type="Script" path="res://scripts/data_types/lesson_step.gd" id="2_step"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Wie lang ist ein Strich im Vergleich zum Punkt?"
+options = Array[String](["Dreimal so lang", "Gleich lang", "Zehnmal so lang"])
+explanation = "Punkt 1, Strich 3. Zwischen zwei Zeichen ist 1 Pause, zwischen Buchstaben 3 und zwischen Wörtern 7."
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("2_step")
+kind = 3
+prompt = "Sende ein E: ein einziger Punkt."
+answer = "."
+explanation = "E ist der häufigste Buchstabe. Darum hat er das kürzeste Zeichen."
+
+[sub_resource type="Resource" id="step_3"]
+script = ExtResource("2_step")
+kind = 3
+prompt = "Sende ein T: ein einziger Strich."
+answer = "-"
+explanation = "E und T, kurz und lang: Damit fängt alles an."
+
+[sub_resource type="Resource" id="step_4"]
+script = ExtResource("2_step")
+kind = 3
+prompt = "Sende ein A: kurz, lang."
+answer = ".-"
+explanation = "Merkhilfe: a-TOM. Kurz, lang."
+
+[sub_resource type="Resource" id="step_5"]
+script = ExtResource("2_step")
+kind = 3
+prompt = "Sende ein N: lang, kurz."
+answer = "-."
+explanation = "Merkhilfe: NO-ra. Das N ist ein umgekehrtes A."
+
+[sub_resource type="Resource" id="step_6"]
+script = ExtResource("2_step")
+kind = 3
+prompt = "Und jetzt das berühmteste Zeichen der Welt, SOS: drei kurz, drei lang, drei kurz."
+answer = "... --- ..."
+explanation = "Dieses Notzeichen versteht man auf der ganzen Welt. Sende es nur im Ernstfall."
+
+[resource]
+script = ExtResource("1_lesson")
+id = "ue_morsen"
+topic = "uebermitteln"
+display_name = "Morsen: die ersten Zeichen"
+order_index = 1
+intro = "Mit kurz und lang schickst du Nachrichten durch Licht, Ton oder Klopfen. Halt die Taste kurz für einen Punkt und lang für einen Strich."
+steps = Array[ExtResource("2_step")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3"), SubResource("step_4"), SubResource("step_5"), SubResource("step_6")])
+reward_xp = 30
+reward_skills = Array[String](["team", "organisation"])

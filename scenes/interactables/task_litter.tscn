@@ -12,6 +12,7 @@ radius = 1.1
 
 [node name="TaskLitter" type="StaticBody3D"]
 script = ExtResource("1_task")
+clears_away = true
 
 [node name="Model" parent="." instance=ExtResource("m_model")]
 rotation_degrees = Vector3(0, 180, 0)

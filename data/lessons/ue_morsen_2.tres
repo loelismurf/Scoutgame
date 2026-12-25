@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="LessonData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/lesson_data.gd" id="1_lesson"]
+[ext_resource type="Script" path="res://scripts/data_types/lesson_step.gd" id="2_step"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2_step")
+kind = 2
+prompt = "Du siehst am anderen Ufer: — — / — — — / — — / — — —. Welches Wort ist es? M hat zwei Striche, O hat drei."
+answer = "MOMO"
+explanation = "M und O bestehen nur aus Strichen."
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("2_step")
+kind = 2
+prompt = "Du hörst: • — / • • • / —. Welches Wort wird gemorst? Ein S sind drei Punkte."
+answer = "AST"
+explanation = "Erst die Buchstaben aufschreiben, dann lesen."
+
+[sub_resource type="Resource" id="step_3"]
+script = ExtResource("2_step")
+kind = 3
+prompt = "Sende PFADI. P: kurz lang lang kurz, F: kurz kurz lang kurz, A: kurz lang, D: lang kurz kurz, I: kurz kurz."
+answer = ".--. ..-. .- -.. .."
+explanation = "Stark! Mit etwas Übung schaffst du es ohne Zettel."
+
+[sub_resource type="Resource" id="step_4"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Womit kannst du nachts über den See morsen?"
+options = Array[String](["Mit der Taschenlampe", "Mit einem Halstuch", "Mit einem Knoten"])
+explanation = "Licht reicht weit. Halt die Hand davor und lass das Licht kurz oder lang durch."
+
+[sub_resource type="Resource" id="step_5"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Du hast dich vertippt. Was sendest du?"
+options = Array[String](["Acht Punkte: Irrtum, ich wiederhole", "Nichts, das merkt keiner", "Nochmals SOS"])
+explanation = "Acht Punkte heissen «Irrtum». Danach sendest du das Wort nochmals."
+
+[resource]
+script = ExtResource("1_lesson")
+id = "ue_morsen_2"
+topic = "uebermitteln"
+display_name = "Morsen: ganze Wörter"
+order_index = 2
+intro = "Jetzt wird es schneller. Hör und schau genau hin."
+steps = Array[ExtResource("2_step")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3"), SubResource("step_4"), SubResource("step_5")])
+reward_xp = 30
+reward_skills = Array[String](["team", "organisation"])

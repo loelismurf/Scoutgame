@@ -32,4 +32,4 @@ Konzept: `documentation/konzept/` (Einstieg: `00-kurzfassung.md`), Entscheidunge
   oder realen Daten.
 - eCamp: nur der Spielserver spricht mit dem eCamp-Fork (Adapter in `scripts/guilds/camp/`);
   keinen eCamp-Code (AGPL) ins Spiel kopieren.
-- Keine offiziellen Logos oder Markenzeichen von PBS, WOSM, WAGGGS.
+- Keine offiziellen Logos oder Markenzeichen von PBS, WOSM, WAGGGS. Ausnahme: die Abzeichen der Wolf- und Pfadistufe (Erlaubnis vorhanden, E-091).

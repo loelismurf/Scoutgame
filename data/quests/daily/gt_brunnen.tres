@@ -26,6 +26,7 @@ offer_text = "Im Brunnen auf dem Dorfplatz schwimmt Laub. Fisch es heraus, damit
 completion_text = "So glänzt der Brunnen wieder."
 objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
 repeatable = true
+cooldown_minutes = 20
 reward_xp = 20
 reward_skills = Array[String](["team"])
 reward_batzen = 0
