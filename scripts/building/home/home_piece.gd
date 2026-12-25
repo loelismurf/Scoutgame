@@ -167,6 +167,8 @@ func _add_use() -> void:
 			add_to_group(KnotTable.GROUP)
 		"storage":
 			add_to_group(DepartmentRegistry.STORAGE_GROUP)
+		"chest":
+			add_to_group(ChestService.GROUP)
 	_interactable = Interactable.new()
 	_interactable.name = "Interactable"
 	_interactable.prompt_text = prompt
@@ -190,6 +192,7 @@ func _prompt_for(kind: String) -> String:
 		"camp": return tr("Lager planen")
 		"knots": return tr("Knoten üben")
 		"storage": return tr("Materiallager öffnen")
+		"chest": return tr("Truhe öffnen")
 		"read", "book": return tr("Lesen")
 		"climb": return tr("Klettern")
 		"craft": return tr("%s benutzen") % tr(element.display_name)
@@ -210,6 +213,7 @@ func _on_used(user: Node3D) -> void:
 		"camp": Events.camp_requested.emit()
 		"knots": Events.knots_requested.emit()
 		"storage": Events.guild_requested.emit("storage")
+		"chest": Events.chest_requested.emit()
 		"guild": Events.guild_requested.emit(GuildPanel.PAGE_MEMBERS if detail == "mitglieder" else GuildPanel.PAGE_OVERVIEW)
 		"read": Events.book_requested.emit("")
 		"book": Events.book_requested.emit(detail)

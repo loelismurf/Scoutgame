@@ -139,6 +139,7 @@
 [ext_resource type="Script" path="res://scripts/effects/cloud_layer.gd" id="cloud_layer"]
 [ext_resource type="Material" path="res://assets/materials/effects/cloud.tres" id="cloud_material"]
 [ext_resource type="Script" path="res://scripts/effects/effect_layer.gd" id="effect_layer"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/personal_chest.tscn" id="personal_chest"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_panorama"]
 render_priority = -100
@@ -291,7 +292,7 @@ rotation_degrees = Vector3(0, 90, 0)
 [node name="BuildZoneSign" parent="Interactables" instance=ExtResource("8_sign") groups=["snap_to_ground"]]
 position = Vector3(11.5, 0, 6.2)
 title = "Bauzone"
-message = "Hier darfst du bauen. Öffne mit B das Baumenü, wähle einen Bauplan und klicke an die gewünschte Stelle. Mit R drehst du das Gebäude."
+message = "Hier darfst du bauen. Öffne mit {key:toggle_build_menu} das Baumenü, wähle einen Bauplan und klicke an die gewünschte Stelle. Mit {key:build_rotate} drehst du das Gebäude."
 
 [node name="Imhof" parent="Interactables" instance=ExtResource("10_npc") groups=["snap_to_ground"]]
 position = Vector3(-16, 0, 101)
@@ -309,6 +310,14 @@ rotation_degrees = Vector3(0, -60, 0)
 
 [node name="DeedBoardDorf" parent="Interactables" instance=ExtResource("26_board") groups=["snap_to_ground"]]
 position = Vector3(8, 0, 121)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="TruheHeim" parent="Interactables" instance=ExtResource("personal_chest") groups=["snap_to_ground"]]
+position = Vector3(8.6, 0, -17)
+rotation_degrees = Vector3(0, -60, 0)
+
+[node name="TruheDorf" parent="Interactables" instance=ExtResource("personal_chest") groups=["snap_to_ground"]]
+position = Vector3(8.2, 0, 118.6)
 rotation_degrees = Vector3(0, -90, 0)
 
 [node name="RestLogFeuer" parent="Interactables" instance=ExtResource("27_rest_log") groups=["snap_to_ground"]]

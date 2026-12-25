@@ -50,6 +50,8 @@ var _archery_panel: ArcheryPanel
 var _song_panel: SongPanel
 var _home_panel: HomePanel
 var _book_panel: BookPanel
+var _chest_panel: ChestPanel
+var _controls_panel: ControlsPanel
 var _chat_box: ChatBox
 var _village_guide: VillageGuide
 var _key_hints: KeyHints
@@ -59,7 +61,8 @@ var _status_display: StatusDisplay
 func _ready() -> void:
 	_message_panel.hide()
 	_prompt_label.hide()
-	_interact_key_name = InputNames.first_key("interact")
+	_update_key_names()
+	Controls.changed.connect(_update_key_names)
 	Events.message_requested.connect(_on_message_requested)
 	Events.dialog_requested.connect(_on_dialog_requested)
 	Events.crafting_requested.connect(_on_crafting_requested)
@@ -230,6 +233,12 @@ func _add_minigame_panels() -> void:
 	_book_panel = BookPanel.new()
 	_book_panel.name = "BookPanel"
 	menus.add_child(_book_panel)
+	_chest_panel = ChestPanel.new()
+	_chest_panel.name = "ChestPanel"
+	menus.add_child(_chest_panel)
+	_controls_panel = ControlsPanel.new()
+	_controls_panel.name = "ControlsPanel"
+	menus.add_child(_controls_panel)
 	_home_panel.element_chosen.connect(func(element: HomeElementData) -> void:
 		close_panel()
 		_home_placer().start_piece(element))
@@ -243,11 +252,13 @@ func _add_minigame_panels() -> void:
 	Events.book_requested.connect(func(book_id: String) -> void:
 		_book_panel.show_book(book_id)
 		open_panel(_book_panel))
+	Events.chest_requested.connect(open_panel.bind(_chest_panel))
 	Events.look_requested.connect(open_panel.bind(_look_panel))
+	_pause_menu_panel.controls_requested.connect(open_panel.bind(_controls_panel))
 	_pause_menu_panel.sound_requested.connect(open_panel.bind(_sound_panel))
 	_pause_menu_panel.look_requested.connect(open_panel.bind(_look_panel))
 	for panel: MenuPanel in [_knot_panel, _fire_panel, _map_panel, _camp_panel, _guild_panel, _project_panel, _group_panel,
-			_look_panel, _sound_panel, _song_panel, _archery_panel, _home_panel, _book_panel]:
+			_look_panel, _sound_panel, _song_panel, _archery_panel, _home_panel, _book_panel, _chest_panel, _controls_panel]:
 		panel.close_requested.connect(close_panel)
 	Events.songs_requested.connect(func() -> void:
 		_song_panel.take_guitar(player)
@@ -309,6 +320,17 @@ func _add_minimap() -> void:
 	minimap.offset_bottom -= row
 
 
+# Zeile mit allen Tasten (F1) und die Taste für «Benutzen» – auch nach einer Umbelegung richtig.
+func _update_key_names() -> void:
+	_interact_key_name = InputNames.first_key("interact")
+	var keys: Array[String] = []
+	for action: StringName in [&"sprint", &"jump", &"interact", &"dive", &"toggle_inventory", &"toggle_journal", &"toggle_map",
+			&"next_village", &"toggle_build_menu", &"release_mouse", &"toggle_key_help"]:
+		keys.append(InputNames.first_key(action))
+	_controls_label.text = tr("%s gehen · %s rennen · %s springen · %s benutzen · %s abtauchen · %s Rucksack · %s Tagebuch · %s Karte · %s nächstes Dorf · %s Bauen · %s Menü · %s ausblenden") \
+		% ([InputNames.walk_keys()] + keys)
+
+
 ## Ist gerade eine Meldung sichtbar? (wird auch vom automatischen Test benutzt)
 func is_message_visible() -> bool:
 	return _message_panel.visible
@@ -349,7 +371,7 @@ func _update_prompt() -> void:
 		if _home_placer().is_active():
 			_prompt_label.text = _home_placer().prompt()
 			return
-		_prompt_label.text = "Klick: bauen  ·  R: drehen  ·  Rechtsklick/Esc: abbrechen"
+		_prompt_label.text = tr("Klick: bauen  ·  %s: drehen  ·  Rechtsklick/Esc: abbrechen") % InputNames.first_key("build_rotate")
 		var hint: String = (player.get_node("BuildPlacer") as BuildPlacer).missing_anchor_hint()
 		if not hint.is_empty():  # Baumhaus: erst einen passenden Baum suchen
 			_prompt_label.text = hint
@@ -364,7 +386,7 @@ func _update_prompt() -> void:
 
 func _on_message_requested(title: String, text: String) -> void:
 	_message_title.text = title
-	_message_text.text = text
+	_message_text.text = InputNames.fill(tr(text))
 	_message_panel.show()
 	_message_timer.start(message_duration)
 

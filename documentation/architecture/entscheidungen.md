@@ -1109,3 +1109,27 @@ Vorlage für neue Einträge:
   (Konzept: kein Login-Zwang).
 - Folgen: `server.json` ist geheim. Host, Server und Mitspieler brauchen dieselbe Spielversion. Die Verbindung selbst ist weiterhin
   unverschlüsselt.
+
+## E-083: Was nicht in den Rucksack passt, kommt in die persönliche Truhe
+- Datum: 2026-12-25
+- Entscheid: Jede Person hat eine Truhe (200 Plätze), erreichbar an jeder Truhe im Tal. Belohnungen, Geschichts-Gegenstände und Fische, die
+  nicht in den Rucksack passen, landen dort. Für sie wächst die Truhe notfalls über 200 Plätze hinaus.
+- Kontext: Bei vollem Rucksack gingen Belohnungen verloren, auch Lagerbuch und Halstuch; damit konnte die Geschichte stehen bleiben.
+- Alternativen: Briefkasten mit Abholfrist (ein Ort mehr, Verfall widerspricht den Designregeln); Aufgabe erst mit Platz abschliessen
+  (unterbricht mitten im Gespräch).
+- Folgen: Aufgaben und Rezepte zählen nur den Rucksack. Alte Spielstände bekommen eine leere Truhe.
+
+## E-084: Steuerung einstellbar, Tasten tauschen statt doppelt belegen
+- Datum: 2026-12-25
+- Entscheid: Mausempfindlichkeit, Drehtempo, Hoch/Runter umkehren und alle Tasten sind einstellbar, gespeichert pro Computer. Eine
+  vergebene Taste tauscht die beiden Aktionen. Texte nennen Tasten über `{key:aktion}`.
+- Alternativen: doppelte Belegung mit Warnung erlauben (Aktionen stören sich); Gamepad-Knöpfe auch umbelegen (später, falls gewünscht).
+- Folgen: Esc, Mausklicks, Mausrad und Gamepad-Knöpfe bleiben fest.
+
+## E-085: Beim Beitreten müssen Spielversion und Stand passen
+- Datum: 2026-12-25
+- Entscheid: Der Server meldet Version und Prüfsumme des Stands als einfaches Datenpaket. Passt es nicht, trennt der Client mit einer Meldung.
+- Kontext: Verschiedene Fassungen warteten beim Beitreten vergeblich. Die Versionsnummer allein genügt nicht, solange alle den Stand aus
+  Git holen und sie selten erhöht wird.
+- Alternativen: Meldung als RPC (versteht sich gerade bei verschiedenen Fassungen nicht); nur die Versionsnummer vergleichen.
+- Folgen: Host und Mitspieler brauchen denselben Stand. Reine Zahlen in `data/` dürfen abweichen, dort gilt der Server.

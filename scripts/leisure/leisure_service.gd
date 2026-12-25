@@ -147,7 +147,7 @@ func _land(player_id: int) -> RequestResult:
 	var is_record: bool = length > state.progression.get_stat("fish_length:" + fish.id)
 	var is_kept: bool = length >= fish.keep_from
 	if is_kept:
-		state.inventory.add(fish.item.id, 1)
+		state.inventory.add_or_overflow(fish.item.id, 1)
 		_server._process_quest_event(player_id, QuestEvent.new(QuestEvent.INVENTORY_CHANGED))
 	_server.count_stat(player_id, "fish:" + fish.id)
 	_server.count_stat(player_id, "fish_caught")

@@ -2,7 +2,7 @@
 #
 # Die eigentlichen Werte stehen in data/balancing/camera.tres (im Godot-Inspektor ändern).
 # Standardwerte hier bewusst neutral, damit alle Werte sichtbar in der .tres-Datei stehen.
-# Später werden Empfindlichkeit und «Y-Achse umkehren» zu Spieler-Optionen im Einstellungsmenü.
+# Im Fenster «Steuerung» macht man die Empfindlichkeit schneller oder langsamer (Faktor) und kehrt hoch/runter um: Controls.
 #
 # Benutzt von: scripts/player/camera_rig.gd
 class_name CameraConfig
@@ -37,8 +37,6 @@ extends Resource
 @export_range(0.0, 1.0, 0.01, "suffix:°/px") var mouse_sensitivity: float = 0.0
 ## Drehung pro Sekunde bei voll ausgelenktem rechtem Gamepad-Stick.
 @export_range(0.0, 500.0, 1.0, "suffix:°/s") var gamepad_sensitivity: float = 0.0
-## Hoch/Runter umkehren (manche Spieler bevorzugen das).
-@export var invert_y: bool = false
 
 @export_group("Nachführen")
 ## Wie weich die Kamera der Figur folgt. Höher = direkter, tiefer = «schwebender».

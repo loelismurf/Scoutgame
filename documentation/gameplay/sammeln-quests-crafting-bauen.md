@@ -193,9 +193,21 @@ gefährlich sein kann. Umgesetzt: Feuer anzünden (`feuer`), Schnitzen und Säge
 - **Neues Gebäude:** Szene in `scenes/buildings/` bauen (StaticBody3D mit Kollision), dann eine Datei in
   `data/buildings/` mit `scene`, `costs` und passender `footprint`.
 
+## Persönliche Truhe (E-083)
+
+Truhen stehen beim Pfadiheim, auf dem Dorfplatz von Lindwil und als Bauelement «Truhe» in Eigenheimen. Alle zeigen denselben Inhalt, und nur
+man selbst sieht ihn. Platz: `chest_slots` in `data/balancing/rules.tres` (200).
+
+- **Voller Rucksack:** Belohnungen, Geschichts-Gegenstände und gefangene Fische landen in der Truhe, mit Meldung. Dafür wächst sie notfalls
+  über 200 Plätze hinaus; selbst einlagern geht dann erst wieder, wenn Platz ist.
+- Beim Sammeln und Herstellen gilt weiter: Ohne Platz im Rucksack geht es nicht.
+- Aufgaben und Rezepte zählen nur, was im Rucksack ist.
+- Code: `scripts/inventory/chest_service.gd` (Server, prüft Menge und Nähe), `scripts/ui/chest_panel.gd` (Fenster).
+- **Weitere Truhe aufstellen:** `scenes/interactables/personal_chest.tscn` in die Welt ziehen, Gruppe `snap_to_ground`.
+- **Belohnung im Code geben:** `inventory.add_or_overflow(…)` statt `add(…)`, dann geht nichts verloren.
+
 ## Bekannte Grenzen (bewusst vereinfacht für Block A)
 
 - Sitzbank und Feuerstelle sind sofort fertig. Bauetappen und Mithelfen gibt es bei Bauprojekten
   ([Gemeinsames Bauen](gemeinsames-bauen.md)). Wo gebaut werden darf und was geplant ist: [Bauen](bauen.md).
-- Ist bei einer Quest-Belohnung der Rucksack voll, geht der Rest verloren (mit Meldung). Später: Briefkasten.
 - Symbole der Gegenstände sind Farbflächen; echte Symbole kommen mit dem Kunststil (Block C).

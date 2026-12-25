@@ -99,6 +99,10 @@ importieren – sonst melden die Tests «referenced non-existent resource». Das
 ```powershell
 & "D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe" --headless --path . -s addons/gut/gut_cmdln.gd
 ```
+**Alles auf einmal** (GUT und Rauchtest, mehrere Teile gleichzeitig, eigener Benutzerordner, rund 3 Minuten):
+```powershell
+.\tests\run_all.ps1
+```
 Im Editor geht es auch über das Panel «GUT» unten. Anleitung: [Tests schreiben](documentation/tutorials/tests-schreiben.md).
 
 **Zusammen spielen / Netzwerk testen:** Zwei Fenster auf einem Rechner öffnen (Host und Gast):

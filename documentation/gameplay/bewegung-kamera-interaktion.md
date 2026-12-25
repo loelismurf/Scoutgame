@@ -137,8 +137,18 @@ Physik-Ebene und Einstellungen der Area setzt `interactable.gd` automatisch.
 | `start_pitch_deg` / `min_pitch_deg` / `max_pitch_deg` | −20° / −70° / 25° | Neigung |
 | `mouse_sensitivity` | 0,15 °/px | Mausempfindlichkeit |
 | `gamepad_sensitivity` | 140 °/s | Stick-Empfindlichkeit |
-| `invert_y` | aus | Hoch/Runter umkehren |
 | `follow_smoothing` | 15 | Wie direkt die Kamera folgt |
+
+### Fenster «Steuerung» (Pause und Startmenü → Einstellungen)
+
+Jede Person stellt auf ihrem Computer selbst ein: Mausempfindlichkeit und Drehtempo am Gamepad (20–300 % der Werte oben), Hoch/Runter
+umkehren und alle Tasten. Ist eine Taste schon vergeben, tauschen die beiden Aktionen. Fest bleiben Esc, linke und rechte Maustaste,
+Mausrad und die Gamepad-Knöpfe. Gespeichert wird in `user://settings.cfg`, Abschnitt `[controls]`.
+
+- Code: `scripts/settings/controls.gd` (Autoload `Controls`), Fenster `scripts/ui/controls_panel.gd`.
+- **Neue Aktion umbelegbar machen:** in der Eingabebelegung des Projekts anlegen und in `Controls.ACTIONS` mit Namen eintragen.
+- **Taste in einem Text nennen:** nie «Drück M» schreiben, sondern `{key:toggle_map}`. `InputNames.fill()` setzt die echte Taste ein
+  (Meldungen, Gespräche und Aufgabentexte tun das schon).
 
 Die Skript-Standardwerte in `scripts/data_types/` sind absichtlich 0: Alle echten Werte stehen in den
 `.tres`-Dateien (siehe [E-014](../architecture/entscheidungen.md)).

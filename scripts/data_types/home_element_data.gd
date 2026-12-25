@@ -10,7 +10,7 @@ const SNAPS: Dictionary[String, Snap] = {"floor": Snap.FLOOR, "edge": Snap.EDGE,
 
 var category: String = ""
 var snap: Snap = Snap.FREE
-## Was man damit tun kann: "", "sit", "sleep", "lamp", "door", "look", "camp", "knots", "storage", "info", "read",
+## Was man damit tun kann: "", "sit", "sleep", "lamp", "door", "look", "camp", "knots", "storage", "chest", "info", "read",
 ## "climb", "book:<id>", "craft:<Station>", "guild:<Seite>".
 var use: String = ""
 ## Text, wenn use = "info".

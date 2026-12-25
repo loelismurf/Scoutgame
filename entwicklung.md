@@ -283,6 +283,10 @@ Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
 - [x] Erster Eindruck: Ladebild, Ankunft am Bahnhof mit Einleitung, Tastenhinweise, Startmenü → [Einstieg](documentation/gameplay/einstieg.md), E-078
 - [x] Grafik für 2K und 4K: Vektorsymbole, schärfere Icons, Feinstruktur in den Shadern, FSR 2 → [Grafikprofile](documentation/architecture/grafikprofile.md), E-079
 - [~] Server-Betrieb → [Plan](documentation/multiplayer/server-moderation-plan.md): Spielstände sicher (E-080) und Konto unabhängig von der Adresse (E-082) sind drin; offen: Zutritt, Dauerbetrieb
+- [x] Persönliche Truhe, Belohnungen gehen bei vollem Rucksack nicht mehr verloren → [Truhe](documentation/gameplay/sammeln-quests-crafting-bauen.md#persönliche-truhe-e-083), E-083
+- [x] Steuerung einstellbar → [Steuerung](documentation/gameplay/bewegung-kamera-interaktion.md), E-084
+- [x] Meldung bei falscher Spielversion → [Netzwerk](documentation/multiplayer/netzwerk.md), E-085
+- [ ] Schnellreise, Schenken und Tauschen (später, Entscheid Entwickler)
 - [ ] Moderation (zurückgestellt, E-081)
 - [ ] Exe ohne Godot, Windows und Server (erst auf Ansage des Entwicklers)
 - [ ] Abteilungen komplett: alle Rollen, Kleingruppen, Kalender, Abstimmungen (2 Wo.)
@@ -382,3 +386,4 @@ Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
 | 2026-12-25 | Grafik für 2K und 4K (E-079): Karten- und Logozeichen als SVG, Icons 512 px, Haus- und Rindentexturen doppelt so fein, Feinstruktur auf Boden, Holz, Stein und Laub, vier neue Sorten Kleinkram, Titelbild in 4K, FSR 2 → [Grafikprofile](documentation/architecture/grafikprofile.md) | GUT 518/518, Rauchtest und Netzwerktest bestanden, Bilder in 4K stehend und laufend geprüft; Bildrate gemessen (RTX 3060) |
 | 2026-12-25 | Spielstände auf dem Server sicher (E-080): zweite Kopie jeder Datei, Rettung aus Kopie und Journal-Archiv, Mitspieler verlieren beim Absturz nichts mehr, vollständige Sicherung, `--list-backups` und `--restore=…`; keine Altersgruppen, Moderation zurückgestellt (E-081) → [Persistenz](documentation/architecture/persistenz.md) | GUT 535/535, Rauchtest, Netzwerk-Test und neuer Absturz-Test (`tests/network/server_crash.ps1`) bestanden |
 | 2026-12-25 | Konto bleibt bei neuer Server-Adresse (E-082): Ausweis des Servers in `server.json`, geprüft bei jedem Beitreten → [Netzwerk](documentation/multiplayer/netzwerk.md) | GUT 543/543, Rauchtest, Netzwerk-Test, Absturz- und Umzugs-Test bestanden |
+| 2026-12-25 | Persönliche Truhe, nichts geht bei vollem Rucksack verloren (E-083); Steuerung einstellbar, Tastennamen in Texten stimmen immer (E-084); Meldung bei falscher Spielversion (E-085); `tests/run_all.ps1` prüft alles parallel mit eigenem Benutzerordner | GUT 562/562, Rauchtest, Netzwerk-Test (auch mit alter Version) und Absturz-Test bestanden, Truhen und Fenster im Bild geprüft |

@@ -65,6 +65,10 @@ signal book_requested(book_id: String)
 @warning_ignore("unused_signal")
 signal look_requested
 
+## Jemand steht vor einer Truhe – das Fenster mit der persönlichen Truhe soll sich öffnen.
+@warning_ignore("unused_signal")
+signal chest_requested
+
 ## Die Bauvorschau wurde gestartet (true) oder beendet (false). Die Kamera rückt dann über die Schulter.
 @warning_ignore("unused_signal")
 signal build_mode_changed(is_active: bool)

@@ -24,7 +24,7 @@ func refresh() -> void:
 	if _talk == null:
 		return
 	set_title(_talk.npc_name)
-	add_content(make_label(_talk.text))
+	add_content(make_label(InputNames.fill(_talk.text)))
 	for quest: QuestData in _talk.offers:
 		var button := Button.new()
 		button.text = tr("Aufgabe annehmen: %s") % quest.title

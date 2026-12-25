@@ -62,6 +62,8 @@ var departments: DepartmentRegistry = DepartmentRegistry.new(self)
 var projects: ProjectService = ProjectService.new(self)
 ## Pfadiheime und Eigenheime in den Dörfern: scripts/building/home/home_service.gd
 var homes: HomeService = HomeService.new(self)
+## Persönliche Truhe: scripts/inventory/chest_service.gd
+var chests: ChestService = ChestService.new(self)
 ## Spielgruppen (Block D): scripts/coop/group_service.gd
 var groups: GroupService = GroupService.new(self)
 ## Chat und Moderation (Block D): scripts/chat/chat_service.gd
@@ -102,6 +104,8 @@ func register_player(player_id: int, player_node: Node3D) -> void:
 		return  # Zustand bleibt erhalten, z. B. nach einem Szenenwechsel
 	var state := PlayerState.new(player_id, GameData.rules.backpack_slots)
 	state.inventory.changed.connect(func() -> void: inventory_changed.emit(player_id))
+	state.inventory.overflowed.connect(func(item_id: String, amount: int) -> void: chests.keep(player_id, item_id, amount))
+	state.chest.changed.connect(func() -> void: inventory_changed.emit(player_id))
 	state.quest_log.changed.connect(func() -> void: quests_changed.emit(player_id))
 	state.progression.changed.connect(func() -> void: progression_changed.emit(player_id))
 	state.needs.changed.connect(func() -> void: needs_changed.emit(player_id))
@@ -1186,7 +1190,6 @@ func _notify_objective_results(player_id: int, steps_before: Dictionary) -> void
 
 
 func _grant_rewards(player_id: int, quest: QuestData) -> void:
-	var inventory: Inventory = get_state(player_id).inventory
 	var state: PlayerState = get_state(player_id)
 	var first_time: bool = state.progression.get_stat("quest:" + quest.id) == 0
 	var xp: int = quest.reward_xp
@@ -1210,11 +1213,8 @@ func _grant_rewards(player_id: int, quest: QuestData) -> void:
 		count_stat(player_id, "quest:" + quest.id)
 	count_stat(player_id, "quests_completed")
 	for reward: ItemAmount in quest.reward_items:
-		if inventory.add(reward.item.id, reward.amount):
-			_notify(player_id, "+%s" % reward.describe())
-		else:
-			# Bekannte Grenze im Prototyp: Ohne Truhe gibt es noch keinen Ausweichplatz.
-			_notify(player_id, tr("Kein Platz im Rucksack für %s!") % reward.describe())
+		_notify(player_id, "+%s" % reward.describe())
+		state.inventory.add_or_overflow(reward.item.id, reward.amount)
 	for garment: GarmentData in quest.reward_garments:
 		if get_state(player_id).wardrobe.add(garment.id):
 			_notify(player_id, tr("Neu im Kleiderschrank: %s") % tr(garment.display_name))

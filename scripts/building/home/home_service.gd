@@ -80,7 +80,7 @@ func request_stake(player_id: int, data: HomePlotData, placement: Transform3D) -
 		var plot: HomePlot = _server._spawn_building(container, data, placement, Uuid.v4(), owner_text)
 		plot.set_project(project)
 		_server.building_spawned.emit(plot, data)
-		_notify(player_id, _tr("Grundstück in %s abgesteckt. Mit [B] beginnst du zu bauen.") % site.village.name)
+		_notify(player_id, _tr("Grundstück in %s abgesteckt. Mit [{key:toggle_build_menu}] beginnst du zu bauen.") % site.village.name)
 	if department != null:
 		_server.departments.record_home(department.id, _tr("Das Pfadiheim steht jetzt in %s.") % site.village.name, _server.display_name_of(player_id))
 	return RequestResult.success()

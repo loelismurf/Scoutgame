@@ -8,7 +8,7 @@
 # Der SpringArm3D verhindert, dass die Kamera in Wände oder Hügel taucht: Trifft er etwas,
 # rückt die Kamera näher an die Figur.
 #
-# Alle Zahlenwerte kommen aus data/balancing/camera.tres.
+# Alle Zahlenwerte kommen aus data/balancing/camera.tres; Empfindlichkeit und Umkehren stellt man im Spiel ein (Controls).
 class_name CameraRig
 extends Node3D
 
@@ -69,7 +69,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_skip_next_mouse_motion = false
 			return
 		var motion := event as InputEventMouseMotion
-		_rotate_by(motion.relative * deg_to_rad(config.mouse_sensitivity))
+		_rotate_by(motion.relative * deg_to_rad(config.mouse_sensitivity * Controls.mouse_factor))
 	elif event.is_action_pressed("release_mouse"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseButton and event.is_pressed() and not mouse_captured:
@@ -85,7 +85,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	var stick: Vector2 = Input.get_vector("look_left", "look_right", "look_up", "look_down")
 	if stick != Vector2.ZERO and not _menu_open:
-		_rotate_by(stick * deg_to_rad(config.gamepad_sensitivity) * delta)
+		_rotate_by(stick * deg_to_rad(config.gamepad_sensitivity * Controls.gamepad_factor) * delta)
 
 	_apply_rotation()
 	_height = lerpf(_height, config.diving_height if is_low else config.height, _smooth_weight(config.zoom_smoothing * 0.3, delta))
@@ -134,7 +134,7 @@ func _capture_mouse() -> void:
 
 
 func _rotate_by(amount: Vector2) -> void:
-	var pitch_sign: float = -1.0 if config.invert_y else 1.0
+	var pitch_sign: float = -1.0 if Controls.invert_y else 1.0
 	_yaw -= amount.x
 	_pitch -= amount.y * pitch_sign
 	_pitch = clampf(_pitch, deg_to_rad(config.min_pitch_deg), deg_to_rad(config.max_pitch_deg))

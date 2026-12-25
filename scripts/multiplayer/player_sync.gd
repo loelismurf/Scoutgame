@@ -1,6 +1,7 @@
 # Tauscht Spielerfiguren über das Netzwerk aus (Block B, Woche 6). Hängt in scenes/main/main.tscn.
 #
 # Ablauf beim Beitreten:
+#   Server: meldet seine Spielversion (Network, GameVersion). Passt sie nicht, bricht der Client hier mit einer Meldung ab.
 #   Client: Verbindung steht → _ask_identity(zufällige Frage) an den Server
 #   Server: weist sich aus → _show_identity (ServerIdentity). Der Client weiss jetzt, welcher Server es ist,
 #           auch wenn sich die Adresse geändert hat, und sucht den passenden Zugangsschlüssel.
@@ -96,9 +97,9 @@ func _ready() -> void:
 			_names[multiplayer.get_unique_id()] = NameFilter.clean(Network.player_name, 1)
 			_send_look()
 	elif multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
-		_send_question()
+		_check_version()
 	else:
-		Network.connected_to_server.connect(_send_question, CONNECT_ONE_SHOT)
+		Network.connected_to_server.connect(_check_version, CONNECT_ONE_SHOT)
 
 
 # --------------------------------------------------------------------------------------------
@@ -291,6 +292,25 @@ func _broadcast_transforms() -> void:
 		transforms[multiplayer.get_unique_id()] = [player.global_position, player.get_yaw()]
 	for peer_id: int in _joined:
 		_receive_transforms.rpc_id(peer_id, transforms)
+
+
+# Zuerst muss feststehen, dass beide Programme zusammenpassen; sonst wartet man vergeblich auf Antworten.
+func _check_version() -> void:
+	if Network.server_version.is_empty():
+		var timer: Timer = Timer.new()
+		timer.one_shot = true
+		timer.wait_time = Network.config.version_wait_seconds
+		timer.timeout.connect(Network.server_version_received.emit)
+		add_child(timer)
+		timer.start()
+		await Network.server_version_received
+		timer.queue_free()
+	var problem: String = GameVersion.problem(Network.server_version)
+	if problem.is_empty():
+		_send_question()
+	else:
+		print("PlayerSync: %s" % problem)
+		Network.drop.call_deferred(problem)
 
 
 func _send_question() -> void:

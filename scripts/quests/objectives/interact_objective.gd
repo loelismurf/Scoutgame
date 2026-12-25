@@ -26,7 +26,7 @@ func is_missing_tool(inventory: Inventory) -> bool:
 
 func on_completed(inventory: Inventory) -> void:
 	if grant_item != null:
-		inventory.add(grant_item.id, grant_amount)
+		inventory.add_or_overflow(grant_item.id, grant_amount)  # ein voller Rucksack darf die Geschichte nicht aufhalten
 
 
 ## Zeigt, was man bekommen hat – sonst landet z. B. das Lagerbuch still im Rucksack.

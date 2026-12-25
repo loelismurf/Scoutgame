@@ -8,6 +8,8 @@ extends Resource
 @export_group("Rucksack")
 ## Anzahl Plätze im Rucksack (Konzept: 30, bessere Rucksäcke später bis 45).
 @export_range(0, 200) var backpack_slots: int = 0
+## Anzahl Plätze in der persönlichen Truhe. Belohnungen haben immer Platz, auch wenn sie voll ist.
+@export_range(0, 1000) var chest_slots: int = 0
 
 @export_group("Reichweiten (Prüfung durch den Server)")
 ## So weit darf eine Figur von einem Objekt entfernt sein, das sie benutzt (Sammeln, Sprechen …).

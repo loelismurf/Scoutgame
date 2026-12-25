@@ -49,6 +49,7 @@ CODE_PATTERNS = [
     r'add_item\(\s*"((?:[^"\\]|\\.)*)"',
     r'@export(?:_multiline)? var (?:title|message|prompt_text|label_text|closed_text|text)\s*:\s*String\s*=\s*"((?:[^"\\]|\\.)*)"',
     r'^\s*\[\s*"([^"]+)"\s*,\s*\[&',  # Tabellen wie CONTROLS im Pausenmenü: ["Gehen", [&"move_forward" …]]
+    r'&"\w+"\s*:\s*"([^"]+)"',  # Tabellen wie Controls.ACTIONS: &"jump": "Springen"
     r'\[\s*PAGE_\w+\s*,\s*"([^"]+)"\s*\]',  # Seiten-Reiter: [PAGE_LOG, "Protokoll"]
     r'\[\s*"([^"]+)"\s*,\s*(?:true|false)\s*\]',  # Knopf-Tabellen: ["Aufnehmen", true]
     r'\.text\s*=\s*"[^"]*"\s+if\s+.*\s+else\s+"((?:[^"\\]|\\.)*)"',  # x.text = "A" if … else "B"

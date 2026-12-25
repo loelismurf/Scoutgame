@@ -7,6 +7,8 @@ extends MenuPanel
 signal graphics_requested
 ## «Ton» wurde gedrückt.
 signal sound_requested
+## «Steuerung» wurde gedrückt.
+signal controls_requested
 ## «Pfadi-Pass» wurde gedrückt (auch für Gamepad-Spieler, die keine Taste P haben).
 signal profile_requested
 ## «Aussehen» wurde gedrückt.
@@ -67,6 +69,11 @@ func refresh() -> void:
 	sound.pressed.connect(sound_requested.emit)
 	add_content(sound)
 
+	var controls := Button.new()
+	controls.text = "Steuerung einstellen (Maus und Tasten)"
+	controls.pressed.connect(controls_requested.emit)
+	add_content(controls)
+
 	add_content(make_label("Steuerung (Maus und Tastatur, Gamepad geht auch)", 18))
 	var grid := GridContainer.new()
 	grid.columns = 2
@@ -92,11 +99,7 @@ func _make_cell(text: String) -> Label:
 
 func _describe_actions(actions: Array) -> String:
 	if actions.size() == 4:
-		# Gehen: nur die erste Taste jeder Richtung, z. B. «W A S D».
-		var keys: PackedStringArray = []
-		for action: StringName in actions:
-			keys.append(InputNames.first_key(action))
-		return " ".join(keys)
+		return InputNames.walk_keys()
 	var parts: PackedStringArray = []
 	for action: StringName in actions:
 		parts.append(InputNames.describe(action))

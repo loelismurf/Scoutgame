@@ -20,6 +20,9 @@ In PowerShell (im Projektordner):
 & "D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe" --headless --path . -s addons/gut/gut_cmdln.gd
 ```
 
+Schneller und ohne Berührung mit dem eigenen Profil: `.\tests\run_all.ps1` startet alle Tests in mehreren Programmen gleichzeitig, jedes mit
+eigenem Benutzerordner. GUT nie von Hand mehrfach gleichzeitig starten: Die Programme schreiben sonst in dasselbe `user://profile.json`.
+
 Welche Ordner durchsucht werden, steht in `.gutconfig.json` (zurzeit `tests/unit/`, Dateien mit `test_` am Anfang).
 
 ## Einen neuen Test schreiben

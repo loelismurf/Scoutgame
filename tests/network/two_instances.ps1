@@ -38,12 +38,20 @@ $hostProcess = Start-Process $Godot -ArgumentList ($common + @("--quit-after", "
 Start-Sleep -Seconds 2
 $clientProcess = Start-Process $Godot -ArgumentList ($common + $probeArgs) `
 	-RedirectStandardOutput $clientLog -NoNewWindow -PassThru
+# Gleichzeitig versucht es jemand mit einer alten Spielversion: Er muss sofort eine verständliche Meldung bekommen.
+$oldLog = Join-Path $temp "old_version.txt"
+$oldProcess = Start-Process $Godot -ArgumentList ($common + $probeArgs + @("--as-version=0.0.1")) `
+	-RedirectStandardOutput $oldLog -NoNewWindow -PassThru
+$oldProcess.WaitForExit()
 $clientProcess.WaitForExit()
 $hostProcess.WaitForExit()  # Host beendet sich nach ~30 s selbst (und speichert dabei)
 
 $hostText = Get-Content $hostLog -Raw -Encoding UTF8
 $clientText = Get-Content $clientLog -Raw -Encoding UTF8
+$oldText = Get-Content $oldLog -Raw -Encoding UTF8
 $checks = [ordered]@{
+	"Alte Version: Meldung"    = $oldText -match "PROBE: Getrennt – Der Server läuft mit Version .+, du hast 0\.0\.1"
+	"Alte Version: kein Konto" = $oldText -notmatch "Beigetreten als"
 	"Client ist beigetreten"   = $clientText -match "Beigetreten als «Dachs»"
 	"Client sieht den Host"    = $clientText -match "«Dachs» sieht «Fuchs»"
 	"Server sieht den Client"  = $hostText -match "Server sieht «Dachs»"

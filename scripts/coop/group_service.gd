@@ -91,7 +91,7 @@ func request_invite(player_id: int, target_id: int) -> RequestResult:
 	if members_of(player_id).size() >= config().max_size:
 		return _server._fail(player_id, TranslationServer.translate("Die Gruppe ist voll."))
 	_invites[target_id] = player_id
-	_server._notify(target_id, TranslationServer.translate("%s lädt dich in die Gruppe ein (Taste K).") % _server.display_name_of(player_id))
+	_server._notify(target_id, TranslationServer.translate("%s lädt dich in die Gruppe ein (Taste {key:toggle_group}).") % _server.display_name_of(player_id))
 	_server._notify(player_id, TranslationServer.translate("Einladung an %s geschickt.") % _server.display_name_of(target_id))
 	_changed([player_id, target_id])
 	return RequestResult.success()

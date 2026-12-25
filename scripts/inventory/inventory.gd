@@ -13,6 +13,8 @@ extends RefCounted
 
 ## Wird nach jeder Änderung gesendet.
 signal changed
+## Etwas passte nicht mehr hinein (add_or_overflow). Der Server legt es in die Truhe.
+signal overflowed(item_id: String, amount: int)
 
 # Jeder Platz ist entweder leer ({}) oder {"id": "holz", "count": 12}.
 var _slots: Array[Dictionary] = []
@@ -89,6 +91,39 @@ func add(item_id: String, amount: int) -> bool:
 	return true
 
 
+## Legt hinein, was Platz hat, und meldet den Rest mit «overflowed». Für alles, was nicht verloren gehen darf.
+func add_or_overflow(item_id: String, amount: int) -> void:
+	var fits: int = mini(amount, get_free_space(item_id))
+	if fits > 0:
+		add(item_id, fits)
+	if fits < amount:
+		overflowed.emit(item_id, amount - fits)
+
+
+## Legt alles hinein und macht dafür notfalls neue Plätze auf (Truhe: Belohnungen gehen nie verloren).
+func add_always(item_id: String, amount: int) -> void:
+	var max_stack: int = _max_stack(item_id)
+	if amount <= 0 or max_stack <= 0:
+		return
+	while get_free_space(item_id) < amount:
+		_slots.append({})
+	add(item_id, amount)
+
+
+## Ist gar nichts drin?
+func is_empty() -> bool:
+	return _slots.all(func(slot: Dictionary) -> bool: return slot.is_empty())
+
+
+## Inhalt nach Gegenstand: ID → Anzahl, in der Reihenfolge der Plätze (für Listen).
+func get_totals() -> Dictionary[String, int]:
+	var totals: Dictionary[String, int] = {}
+	for slot: Dictionary in _slots:
+		if not slot.is_empty():
+			totals[slot["id"]] = int(totals.get(slot["id"], 0)) + int(slot["count"])
+	return totals
+
+
 ## Nimmt Gegenstände heraus. Gibt false zurück (und ändert nichts), wenn nicht genug da ist.
 func remove(item_id: String, amount: int) -> bool:
 	if amount <= 0 or not has(item_id, amount):
@@ -127,6 +162,11 @@ func has_all(amounts: Array[ItemAmount]) -> bool:
 ## Für den Spielstand: nur IDs und Zahlen, z. B. {"slots": [{"id": "holz", "count": 12}, {}, …]}.
 func to_dict() -> Dictionary:
 	return {"slots": get_slots()}
+
+
+## Wie to_dict, aber ohne leere Plätze (Truhe: 200 meist leere Plätze sollen nicht jedes Mal mit).
+func to_compact_dict() -> Dictionary:
+	return {"slots": get_slots().filter(func(slot: Dictionary) -> bool: return not slot.is_empty())}
 
 
 ## Stellt den Rucksack aus einem gespeicherten Stand wieder her (ersetzt den bisherigen Inhalt).

@@ -40,6 +40,21 @@ static func describe(action: StringName) -> String:
 	return " / ".join(names) if not names.is_empty() else "?"
 
 
+## Die vier Tasten zum Gehen, z. B. «W A S D».
+static func walk_keys() -> String:
+	return " ".join([first_key(&"move_forward"), first_key(&"move_left"), first_key(&"move_back"), first_key(&"move_right")])
+
+
+## Setzt Tastennamen in Texte ein: «Öffne die Karte mit {key:toggle_map}.» → «… mit M.» So stimmen sie auch nach dem Umbelegen.
+static func fill(text: String) -> String:
+	var parts: PackedStringArray = text.split("{key:")
+	var result: String = parts[0]
+	for index: int in range(1, parts.size()):
+		var action: String = parts[index].get_slice("}", 0)
+		result += (first_key(action) if InputMap.has_action(action) else "?") + parts[index].trim_prefix(action + "}")
+	return result
+
+
 ## Nur die erste Taste (für kurze Hinweise wie «[E] Tafel lesen»).
 static func first_key(action: StringName) -> String:
 	for event: InputEvent in InputMap.action_get_events(action):
@@ -53,7 +68,12 @@ static func describe_event(event: InputEvent) -> String:
 	var key := event as InputEventKey
 	if key != null:
 		# Belegt ist die physische Taste (gleiche Position auf QWERTZ, QWERTY, AZERTY).
-		var keycode: Key = key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode
+		# Angezeigt wird, was auf der Taste steht: Die Taste links unten heisst auf einer Schweizer Tastatur «Y», nicht «Z».
+		var keycode: Key = key.keycode
+		if key.physical_keycode != KEY_NONE:
+			keycode = key.physical_keycode
+			if DisplayServer.get_name() != "headless":
+				keycode = DisplayServer.keyboard_get_label_from_physical(key.physical_keycode)
 		var english: String = OS.get_keycode_string(keycode)
 		return KEY_NAMES_DE.get(english, english)
 	var mouse := event as InputEventMouseButton

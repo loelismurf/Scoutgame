@@ -89,7 +89,7 @@ func get_state() -> PlayerState:
 		return Server.get_state(Server.LOCAL_PLAYER_ID)
 	if _mirror == null:
 		_mirror = PlayerState.new(multiplayer.get_unique_id(), GameData.rules.backpack_slots)
-		_mirror.inventory.changed.connect(inventory_changed.emit)
+		_mirror.inventory.changed.connect(inventory_changed.emit)  # wird nach der Truhe geladen, zeigt also beides
 		_mirror.quest_log.changed.connect(quests_changed.emit)
 		_mirror.progression.changed.connect(progression_changed.emit)
 		_mirror.needs.changed.connect(needs_changed.emit)
@@ -232,6 +232,11 @@ func project(action: String, site: BuildProject, args: Array = []) -> void:
 ## home("blueprint", Grundstück, "pfadiheim") · home("deposit", Grundstück, "holz") · home("leave", Grundstück).
 func home(action: String, instance: Node3D, value: String = "") -> void:
 	_simple_action(&"home", [action, _path_of(instance), value])
+
+
+## Persönliche Truhe: chest("deposit", "holz", 12) · chest("withdraw", "holz", 12) · chest("deposit_same").
+func chest(action: String, item_id: String = "", amount: int = 0) -> void:
+	_simple_action(&"chest", [action, item_id, amount])
 
 
 ## Spielgruppe: group("invite", [Spieler-ID]) · group("answer", [true]) · group("leave").
@@ -612,6 +617,14 @@ func _run_action(player_id: int, action: StringName, args: Array) -> RequestResu
 			if args.size() != 3 or not args[0] is String or not args[1] is NodePath or not args[2] is String:
 				return refused
 			return Server.homes.request_action(player_id, args[0], resolve(args[1]) as Node3D, args[2])
+		&"chest":
+			if args.size() != 3 or not args[0] is String or not args[1] is String or not args[2] is int:
+				return refused
+			match args[0]:
+				"deposit": return Server.chests.request_deposit(player_id, args[1], args[2])
+				"withdraw": return Server.chests.request_withdraw(player_id, args[1], args[2])
+				"deposit_same": return Server.chests.request_deposit_same(player_id)
+			return refused
 		&"pfadiname":
 			if args.size() != 1 or not args[0] is String:
 				return refused

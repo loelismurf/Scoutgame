@@ -12,7 +12,13 @@ func _ready() -> void:
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--join="):
 			target = argument.trim_prefix("--join=").split(":")
-	ClientProfile.path_override = "user://profile_netztest.json"  # echtes Profil bleibt unberührt
+	var profile: String = "user://profile_netztest.json"
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with("--as-version="):  # falsche Spielversion vortäuschen (two_instances.ps1)
+			GameVersion.version_override = argument.trim_prefix("--as-version=")
+			profile = "user://profile_netztest_version.json"
+	Network.connection_lost.connect(func(reason: String) -> void: print("PROBE: Getrennt – %s" % reason))
+	ClientProfile.path_override = profile  # echtes Profil bleibt unberührt
 	Network.player_name = "Dachs"
 	ClientProfile.set_look(CharacterLook.from_dict({"hair": "dutt"}))
 	var error_text: String = Network.start_client(target[0], int(target[1]))

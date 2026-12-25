@@ -55,11 +55,18 @@ dabei in `user://test_saves/net_host`, nie in den echten Spielstand.
 | `scripts/player/remote_player.gd` + `scenes/player/remote_player.tscn` | Figur eines anderen Spielers (ohne Kamera/Eingabe) |
 | `scripts/multiplayer/movement_check.gd` | Plausibilitätsprüfung der Bewegung |
 | `scripts/multiplayer/name_filter.gd` | Spielernamen prüfen |
+| `scripts/multiplayer/game_version.gd` | Passen Client und Server zusammen? |
 | `scripts/multiplayer/server_identity.gd` | Ausweis des Servers: feste Kennung, unabhängig von der Adresse |
 | `scripts/multiplayer/client_profile.gd` | Lokales Profil (Name, Aussehen, Zugangsschlüssel pro Server) |
 | `scripts/main/main.gd` | Reiner Server: eigene Figur und HUD abschalten |
 
-**Welcher Server ist das?** Zuerst stellt der Client eine zufällige Frage (`_ask_identity`), der Server unterschreibt sie mit seinem
+**Passt die Spielversion?** (E-085) Der Server meldet jedem sofort seine Version und einen Stand: eine Prüfsumme über die Netzwerk-Funktionen und
+die Kennungen der Spieldaten. Passt etwas nicht, trennt der Client und sagt, wer den neusten Stand braucht. Meldet der Server nichts
+(ältere Fassung), kommt die Meldung nach `version_wait_seconds` (`data/balancing/network.tres`). Die Version steht in den Projekteinstellungen
+(`application/config/version`) und wird von Hand erhöht, der Stand ändert sich von selbst. Ein neues Skript mit `@rpc` gehört in
+`GameVersion.NETWORK_SCRIPTS`; ein Test meldet, wenn es fehlt. Fassungen von vor dieser Prüfung zeigen selbst keine Meldung.
+
+**Welcher Server ist das?** Danach stellt der Client eine zufällige Frage (`_ask_identity`), der Server unterschreibt sie mit seinem
 Ausweis (`ServerIdentity`, Datei `server.json` im Speicherordner). Der Client merkt sich den Zugangsschlüssel unter der Kennung des
 Servers, nicht unter seiner Adresse. **Der Server darf also eine neue IP-Adresse, einen neuen Port oder einen neuen Rechner bekommen:**
 Speicherordner mitnehmen, starten, fertig. Kann sich ein Server nicht ausweisen, bricht der Client ab, ohne den Schlüssel zu senden.

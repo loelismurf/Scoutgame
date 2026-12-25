@@ -17,7 +17,7 @@ func _ready() -> void:
 
 func show_text(text: String) -> void:
 	var label := Label.new()
-	label.text = text
+	label.text = InputNames.fill(text)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	label.add_theme_font_size_override("font_size", 18)
 	label.add_theme_color_override("font_color", Color(1, 0.97, 0.88))

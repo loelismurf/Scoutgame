@@ -62,7 +62,7 @@ Dasselbe Muster gilt für Kauf, Verkauf, Spenden an die Abteilung und Beiträge 
 ```
 server_data/
 ├── world.json                  Weltzustand, Gemeinschaftsprojekte, Zeit
-├── players/<spieler-id>.json   Inventar, Fortschritt, Position
+├── players/<spieler-id>.json   Inventar, Truhe, Fortschritt, Position
 ├── departments/<id>.json       Abteilung, Rollen, Lager, Kalender
 ├── moderation.json             Chatsperren und Verwarnungen (pro Konto)
 ├── reports/<zeit>.json         Meldungen mit Zusammenhang (letzte 50 Nachrichten)

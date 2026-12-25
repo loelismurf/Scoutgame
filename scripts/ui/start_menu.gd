@@ -30,6 +30,7 @@ var _status_label: Label
 var _graphics_panel: GraphicsPanel = null
 var _look_panel: LookPanel = null
 var _sound_panel: SoundPanel = null
+var _controls_panel: ControlsPanel = null
 
 
 func _ready() -> void:
@@ -210,6 +211,7 @@ func _build_together_page(page: VBoxContainer) -> void:
 func _build_settings_page(page: VBoxContainer) -> void:
 	page.add_child(_make_button("Grafik", _on_graphics_pressed))
 	page.add_child(_make_button("Ton", _on_sound_pressed))
+	page.add_child(_make_button("Steuerung", _on_controls_pressed))
 	page.add_child(_make_button("Zurück", show_page.bind(PAGE_START)))
 
 
@@ -289,6 +291,14 @@ func _on_sound_pressed() -> void:
 		_add_window(_sound_panel)
 	_sound_panel.refresh()
 	_sound_panel.show()
+
+
+func _on_controls_pressed() -> void:
+	if _controls_panel == null:
+		_controls_panel = ControlsPanel.new()
+		_add_window(_controls_panel)
+	_controls_panel.refresh()
+	_controls_panel.show()
 
 
 func _on_look_pressed() -> void:

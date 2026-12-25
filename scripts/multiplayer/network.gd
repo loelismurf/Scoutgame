@@ -19,6 +19,8 @@ const CONFIG_PATH: String = "res://data/balancing/network.tres"
 signal connected_to_server
 ## Verbindung fehlgeschlagen oder abgebrochen – mit verständlichem Grund.
 signal connection_lost(reason: String)
+## Der Server hat seine Spielversion gemeldet (nur als Client).
+signal server_version_received
 ## Ein anderes Programm hat sich verbunden / getrennt (nur auf dem Server).
 signal peer_connected(peer_id: int)
 signal peer_disconnected(peer_id: int)
@@ -31,6 +33,8 @@ var player_name: String = ""
 var server_address: String = ""
 ## Grund, den der Server vor dem Trennen geschickt hat (z. B. «schon verbunden»).
 var disconnect_reason: String = ""
+## Als Client: Spielversion des Servers (GameVersion), leer, solange er nichts gemeldet hat.
+var server_version: Dictionary = {}
 ## Der letzte Verbindungsfehler als Text (das Startmenü zeigt ihn an).
 var last_error: String = ""
 
@@ -39,6 +43,8 @@ func _ready() -> void:
 	config = load(CONFIG_PATH) as NetworkConfig
 	assert(config != null, "Network: %s fehlt." % CONFIG_PATH)
 	multiplayer.peer_connected.connect(peer_connected.emit)
+	multiplayer.peer_connected.connect(_send_version)
+	(multiplayer as SceneMultiplayer).peer_packet.connect(_on_packet)
 	multiplayer.peer_disconnected.connect(peer_disconnected.emit)
 	multiplayer.connected_to_server.connect(connected_to_server.emit)
 	multiplayer.connection_failed.connect(_on_connection_failed)
@@ -82,6 +88,7 @@ func start_client(address: String, port: int) -> String:
 	mode = Mode.CLIENT
 	server_address = "%s:%d" % [address, port]
 	disconnect_reason = ""
+	server_version = {}
 	return ""
 
 
@@ -136,6 +143,21 @@ func _fail(text: String) -> String:
 	close()
 	last_error = text
 	return text
+
+
+# Der Server meldet jedem, der sich verbindet, seine Version. Absichtlich als einfaches Datenpaket und nicht als RPC:
+# RPCs verstehen sich nur, wenn beide Programme genau dieselben Funktionen haben – also gerade dann nicht, wenn es darauf ankommt.
+func _send_version(peer_id: int) -> void:
+	if mode == Mode.HOST or mode == Mode.DEDICATED:
+		(multiplayer as SceneMultiplayer).send_bytes(GameVersion.to_bytes(GameVersion.own()), peer_id)
+
+
+func _on_packet(peer_id: int, bytes: PackedByteArray) -> void:
+	if mode != Mode.CLIENT or peer_id != 1 or not server_version.is_empty():
+		return
+	server_version = GameVersion.from_bytes(bytes)
+	if not server_version.is_empty():
+		server_version_received.emit()
 
 
 func _on_connection_failed() -> void:

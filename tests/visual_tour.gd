@@ -6,7 +6,7 @@
 # Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
 # Mit -- --grafik=ultra (oder hoch, sehr_niedrig …) gilt dieses Grafikprofil; die echten Einstellungen
 # bleiben unberührt (eigene Datei user://tour/settings.cfg).
-# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, natur, dorf, heim, bauheim, wegmarken, orte, lager, figuren, bewegungen, tiere, effekte, fenster, licht, geschichte, entdeckungen, kompass, tagesplan, abbauen) nur diesen
+# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, natur, dorf, heim, bauheim, wegmarken, orte, lager, truhe, figuren, bewegungen, tiere, effekte, fenster, licht, geschichte, entdeckungen, kompass, tagesplan, abbauen) nur diesen
 # Teil (schneller beim Prüfen einzelner Fenster).
 # Mit -- --fps misst die Tour an jedem Aussichtspunkt die Bildrate (ohne VSync, nach dem Nachladen der Welt).
 extends Node
@@ -62,6 +62,10 @@ func _run() -> void:
 		return
 	if _only == "bauen":
 		await _tour_projects(state)
+		get_tree().quit()
+		return
+	if _only == "truhe":
+		await _tour_chest(state)
 		get_tree().quit()
 		return
 	if _only == "geschichte":
@@ -800,6 +804,24 @@ func _free_photo(from: Vector3, target: Vector3, file_name: String, seconds: flo
 	_player.visible = true
 	_hud.visible = true
 	camera.queue_free()
+
+
+# Persönliche Truhen am Pfadiheim und im Dorf, das Fenster dazu und das Fenster «Steuerung».
+func _tour_chest(state: PlayerState) -> void:
+	await _photo(Vector3(3.5, 2.2, -11.5), Vector3(8.0, 0.8, -17), "t1_truhe_heim")
+	await _photo(Vector3(2.5, 2.2, 116.5), Vector3(8.2, 0.6, 118.6), "t2_truhe_dorf")
+	for item_id: String in ["holz", "seil", "bretter", "kompass", "beeren", "brot"]:
+		state.inventory.add(item_id, 1 if item_id == "kompass" else 24)
+	for item_id: String in ["holz", "stein", "stoff", "naegel", "wimpel"]:
+		state.chest.add(item_id, 60)
+	var chest: Node3D = _node("Interactables/TruheHeim")
+	await _shot_at("Interactables/TruheHeim", chest.global_basis.z * 1.5, "t3_vor_der_truhe")
+	_hud.open_panel(_main.get_node("HUD/Root/Menus/ChestPanel") as MenuPanel)
+	await _save("t4_fenster_truhe")
+	_hud.open_panel(_main.get_node("HUD/Root/Menus/ControlsPanel") as MenuPanel)
+	await _save("t5_fenster_steuerung")
+	_hud.open_panel(_main.get_node("HUD/Root/Menus/PauseMenuPanel") as MenuPanel)
+	await _save("t6_pause")
 
 
 # Fenster mit gemalten Bildern (Grafik-Auftrag 14) und die Schilder an den Häusern.

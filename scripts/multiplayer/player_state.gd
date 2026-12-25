@@ -1,4 +1,4 @@
-# Alles, was der Server über EINEN Spieler weiss: Rucksack, Quests und Fortschritt (Rang, Batzen …).
+# Alles, was der Server über EINEN Spieler weiss: Rucksack, Truhe, Quests und Fortschritt (Rang, Batzen …).
 # Gespeichert wird dieser Zustand von SaveSession (scripts/save/save_session.gd).
 class_name PlayerState
 extends RefCounted
@@ -8,6 +8,8 @@ var player_id: int
 ## Dauerhafte Spieler-ID (UUID v4, Persistenzmodell 2). Unter dieser ID wird gespeichert.
 var account_id: String = ""
 var inventory: Inventory
+## Persönliche Truhe. Überall derselbe Inhalt, egal welche Truhe man öffnet (ChestService).
+var chest: Inventory
 var quest_log: QuestLog
 var progression: Progression
 var needs: Needs
@@ -28,6 +30,7 @@ var blocked: Array[String] = []
 func _init(id: int, backpack_slots: int) -> void:
 	player_id = id
 	inventory = Inventory.new(backpack_slots)
+	chest = Inventory.new(GameData.rules.chest_slots)
 	quest_log = QuestLog.new()
 	progression = Progression.new(GameData.progression)
 	needs = Needs.new()
@@ -39,7 +42,7 @@ func _init(id: int, backpack_slots: int) -> void:
 
 ## Für den Spielstand und das Journal (ohne Position – die speichert SaveSession separat).
 func to_dict() -> Dictionary:
-	return {"inventory": inventory.to_dict(), "quests": quest_log.to_dict(), "progression": progression.to_dict(),
+	return {"inventory": inventory.to_dict(), "chest": chest.to_compact_dict(), "quests": quest_log.to_dict(), "progression": progression.to_dict(),
 		"needs": needs.to_dict(), "deed_board": deed_board.to_dict(),
 		"camp": camp.to_dict(), "story_thread": story_thread.to_dict(), "wardrobe": wardrobe.to_dict(),
 		"pfadiname": pfadiname, "muted": muted.duplicate(), "blocked": blocked.duplicate()}
@@ -48,6 +51,7 @@ func to_dict() -> Dictionary:
 func load_from_dict(data: Dictionary) -> void:
 	# Lager zuerst: Es macht Vorlagen aus eCamp oder Exporten bekannt, deren Missionen im Tagebuch stehen.
 	camp.load_from_dict(data.get("camp", {}))
+	chest.load_from_dict(data.get("chest", {}))
 	inventory.load_from_dict(data.get("inventory", {}))
 	quest_log.load_from_dict(data.get("quests", {}))
 	progression.load_from_dict(data.get("progression", {}))
