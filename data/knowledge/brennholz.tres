@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "brennholz"
+question = "Woran erkennst du gutes Brennholz?"
+answers = Array[String](["Es ist trocken und bricht mit einem Knacken", "Es ist grün und lässt sich gut biegen", "Es ist schwer und fühlt sich feucht an"])
+correct = 0
+explanation = "Totes, trockenes Holz knackt beim Brechen. Lebende Äste lässt man am Baum."

@@ -140,6 +140,7 @@ func _add_points(player_id: int, project: Dictionary, points: int) -> void:
 	entry["name"] = _server.display_name_of(player_id)
 	entry["points"] = int(entry["points"]) + points
 	project["contributions"][account_id] = entry
+	_server.count_stat(player_id, "community_contributions")
 
 
 func _finish_stage(player_id: int, site: BuildProject, building: BuildingData, project: Dictionary, stage: BuildStageData) -> void:

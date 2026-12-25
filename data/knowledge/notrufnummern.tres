@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "notrufnummern"
+question = "Welche Nummer hat in der Schweiz der Sanitätsnotruf?"
+answers = Array[String](["117", "144", "118"])
+correct = 1
+explanation = "117 ist die Polizei, 118 die Feuerwehr, 1414 die Rega und 112 der europäische Notruf."

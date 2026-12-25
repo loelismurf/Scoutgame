@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "biwak"
+question = "Was schützt im Biwak am besten vor der Kälte von unten?"
+answers = Array[String](["Der nackte Boden", "Eine nasse Blache", "Eine dicke Schicht trockenes Laub oder eine Matte"])
+correct = 2
+explanation = "Über den Boden verliert man in der Nacht am meisten Wärme."

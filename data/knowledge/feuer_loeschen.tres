@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "feuer_loeschen"
+question = "Wann ist ein Lagerfeuer wirklich gelöscht?"
+answers = Array[String](["Wenn man keine Flammen mehr sieht", "Wenn Asche und Glut nass und kalt sind", "Wenn Laub darüber liegt"])
+correct = 1
+explanation = "Glut kann stundenlang weiterglimmen. Wasser darauf, umrühren und mit dem Handrücken in der Nähe die Wärme prüfen."

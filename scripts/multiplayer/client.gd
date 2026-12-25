@@ -180,6 +180,11 @@ func tie_knot(knot_id: String, sequence: PackedInt32Array) -> void:
 	_simple_action(&"knot", [knot_id, sequence])
 
 
+## Wissensfrage aus dem Pfadi-Pass beantworten: Nummer der gewählten Antwort.
+func answer(question_id: String, choice: int) -> void:
+	_simple_action(&"answer", [question_id, choice])
+
+
 ## Angeln: fish("cast", Stelle im Wasser) · fish("hook") beim Biss · fish("land") · fish("stop").
 func fish(action: String, spot: Vector3 = Vector3.ZERO) -> void:
 	_simple_action(&"fish", [action, spot])
@@ -482,6 +487,10 @@ func _run_action(player_id: int, action: StringName, args: Array) -> RequestResu
 					or (args[1] as PackedInt32Array).size() > 32:
 				return refused
 			return Server.request_tie_knot(player_id, args[0], args[1])
+		&"answer":
+			if args.size() != 2 or not args[0] is String or not args[1] is int:
+				return refused
+			return Server.request_answer(player_id, args[0], args[1])
 		&"fish":
 			if args.size() != 2 or not args[0] is String or not args[1] is Vector3 or not (args[1] as Vector3).is_finite():
 				return refused

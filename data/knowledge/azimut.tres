@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "azimut"
+question = "Was ist ein Azimut?"
+answers = Array[String](["Der Winkel zwischen Norden und deinem Ziel", "Die Entfernung zum Ziel", "Die Höhe eines Berges"])
+correct = 0
+explanation = "Gemessen wird im Uhrzeigersinn: Osten hat 90 Grad, Süden 180."

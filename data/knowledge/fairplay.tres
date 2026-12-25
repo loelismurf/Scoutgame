@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "fairplay"
+question = "Du merkst, dass du beim Fangen berührt wurdest, aber niemand hat es gesehen. Was ist fair?"
+answers = Array[String](["Es von selbst sagen", "Weiterspielen und schweigen", "Behaupten, das Spiel sei zu Ende"])
+correct = 0
+explanation = "Ein Spiel macht nur Spass, wenn sich alle aufeinander verlassen können."

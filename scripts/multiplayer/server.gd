@@ -72,6 +72,8 @@ var leisure: LeisureService = LeisureService.new(self)
 var endless: EndlessStory = EndlessStory.new(self)
 ## Lagerplaner mit eCamp (Block E): scripts/guilds/camp/ecamp_link.gd – startet bei Bedarf die Docker-Dienste
 var ecamp: EcampLink
+## Strecke, Schwimmen, Sterne, Wetter, Tiere (Zähler für Abzeichen): scripts/progression/activity_tracker.gd
+var activity: ActivityTracker
 # Regeln der Abteilungen (Wahlen, inaktive Leitung) regelmässig prüfen.
 var _department_timer: Timer
 
@@ -80,6 +82,8 @@ func _ready() -> void:
 	ecamp = EcampLink.new()
 	ecamp.name = "Ecamp"
 	add_child(ecamp)
+	activity = ActivityTracker.new(self)
+	add_child(activity)
 	departments.changed.connect(department_changed.emit)
 	_department_timer = Timer.new()
 	_department_timer.wait_time = 60.0
@@ -121,6 +125,7 @@ func remove_player(player_id: int) -> void:
 	groups.forget(player_id)
 	chat.forget(player_id)
 	leisure.forget(player_id)
+	activity.forget(player_id)
 	var companions: CompanionManager = companion_manager()
 	if companions != null:
 		companions.release(player_id)
@@ -273,6 +278,7 @@ func reset() -> void:
 	departments.clear()
 	groups.clear()
 	chat.clear()
+	activity.clear()
 
 
 ## Anzeigename eines Spielers: Pfadiname, sonst der gewählte Spielername.
@@ -312,7 +318,7 @@ func request_gather(player_id: int, point: GatherPoint) -> RequestResult:
 	point.deplete()
 	gather_point_depleted.emit(point)
 	_notify(player_id, tr("+%d %s") % [source.amount, source.item.display_name])
-	count_stat(player_id, "gathered", source.amount)
+	count_stats(player_id, {"gathered": source.amount, "gathered:" + source.item.id: source.amount})
 	_spend_energy(player_id, "gather")
 	_process_quest_event(player_id, QuestEvent.new(QuestEvent.INVENTORY_CHANGED))
 	return RequestResult.success()
@@ -343,7 +349,7 @@ func request_harvest(player_id: int, spot_id: String) -> RequestResult:
 		return RequestResult.success()  # Schössling: gibt nichts
 	state.inventory.add(step.item.id, amount)
 	_notify(player_id, tr("+%d %s") % [amount, step.item.display_name])
-	count_stat(player_id, "gathered", amount)
+	count_stats(player_id, {"gathered": amount, "gathered:" + step.item.id: amount})
 	_spend_energy(player_id, "gather")
 	_process_quest_event(player_id, QuestEvent.new(QuestEvent.INVENTORY_CHANGED))
 	return RequestResult.success()
@@ -355,6 +361,7 @@ func request_talk(player_id: int, npc: Npc) -> TalkResult:
 	if state == null or not _is_near(player_id, npc.global_position, GameData.rules.max_use_distance):
 		return null
 	var npc_id: String = npc.data.id
+	count_first(player_id, "talked:" + npc_id, "people_met")
 	var finished: Array[QuestData] = _process_quest_event(player_id,
 		QuestEvent.new(QuestEvent.NPC_TALKED, npc_id))
 	share_with_group(player_id, QuestEvent.new(QuestEvent.NPC_TALKED, npc_id))
@@ -493,7 +500,7 @@ func request_tie_knot(player_id: int, knot_id: String, sequence: PackedInt32Arra
 	var first_time: bool = state.progression.get_stat("knot:" + knot.id) == 0
 	var xp: int = state.progression.repeat_xp("knot:" + knot.id, knot.reward_xp, ServerTime.week_index(),
 		first_time)
-	count_stat(player_id, "knot:" + knot.id)
+	count_stats(player_id, {"knot:" + knot.id: 1, "knots_tied": 1})
 	if first_time:
 		count_stat(player_id, "knots_learned")
 		_notify(player_id, tr("Neuer Knoten gelernt: %s") % knot.display_name)
@@ -501,6 +508,17 @@ func request_tie_knot(player_id: int, knot_id: String, sequence: PackedInt32Arra
 		_notify(player_id, tr("%s geknüpft") % knot.display_name)
 	grant_xp(player_id, xp, knot.reward_skills)
 	_process_quest_event(player_id, QuestEvent.new(QuestEvent.MINIGAME_DONE, "knot:" + knot.id))
+	return RequestResult.success()
+
+
+## Eine Wissensfrage (data/knowledge/) beantworten. Falsch geraten kostet nichts, man darf gleich nochmals.
+func request_answer(player_id: int, question_id: String, choice: int) -> RequestResult:
+	var knowledge: KnowledgeData = GameData.get_knowledge(question_id)
+	if get_state(player_id) == null or knowledge == null or choice < 0 or choice >= knowledge.answers.size():
+		return RequestResult.failure("Diese Frage gibt es nicht.")
+	if choice != knowledge.correct:
+		return _fail(player_id, "Das stimmt noch nicht – überleg nochmals.")
+	raise_stat(player_id, BadgeTask.KNOWLEDGE_PREFIX + question_id, 1)
 	return RequestResult.success()
 
 
@@ -570,6 +588,7 @@ func request_rest(player_id: int, spot: Node3D) -> RequestResult:
 	var gained: float = 0.0
 	for need: NeedData in GameData.get_all_needs():
 		gained += state.needs.change(need.id, need.rest_amount)
+	count_stat(player_id, "rests")
 	if gained <= 0.0:
 		_notify(player_id, "Du bist ausgeruht.")
 	else:
@@ -599,6 +618,7 @@ func request_eat(player_id: int, item_id: String) -> RequestResult:
 	state.inventory.remove(item_id, 1)
 	state.needs.change("energy", item.energy)
 	_notify(player_id, tr("%s gegessen: +%d Energie") % [item.display_name, item.energy])
+	count_stat(player_id, "meals")
 	_process_quest_event(player_id, QuestEvent.new(QuestEvent.INVENTORY_CHANGED))
 	return RequestResult.success()
 
@@ -669,7 +689,7 @@ func request_sell(player_id: int, shop_id: String, item_id: String, amount: int)
 	var earned: int = Settlement.sell_price(get_tree(), shop, item, get_player_node(player_id).global_position) * amount
 	state.progression.add_batzen(earned)
 	_notify(player_id, tr("Verkauft: %d %s für %d Batzen") % [amount, item.display_name, earned])
-	_check_badges(player_id)
+	count_stat(player_id, "sold", amount)  # prüft auch die Abzeichen
 	return RequestResult.success()
 
 
@@ -729,7 +749,9 @@ func request_craft(player_id: int, recipe_id: String) -> RequestResult:
 		state.inventory.remove(ingredient.item.id, ingredient.amount)
 	state.inventory.add(recipe.result.item.id, recipe.result.amount)
 	_notify(player_id, tr("Hergestellt: %s") % recipe.result.describe())
-	count_stat(player_id, "crafted", recipe.result.amount)
+	count_stats(player_id, {"crafted": recipe.result.amount, "crafted:" + recipe.result.item.id: recipe.result.amount,
+		"crafted_at:" + recipe.station_id: 1})
+	count_first(player_id, "recipe:" + recipe.id, "recipes_made")
 	_spend_energy(player_id, "craft")
 	_process_quest_event(player_id,
 		QuestEvent.new(QuestEvent.ITEM_CRAFTED, recipe.result.item.id, recipe.result.amount))
@@ -789,7 +811,7 @@ func request_build(player_id: int, building_id: String, placement: Transform3D) 
 		camps.fields.on_built(player_id, instance, zone as CampField)
 	building_spawned.emit(instance, building)
 	_notify(player_id, tr("Gebaut: %s") % building.display_name)
-	count_stat(player_id, "built")
+	count_stats(player_id, {"built": 1, "built:" + building.id: 1})
 	_spend_energy(player_id, "build")
 	var event := QuestEvent.new(QuestEvent.BUILDING_BUILT, building.id)
 	event.in_camp = zone is CampField
@@ -879,6 +901,22 @@ func count_stat(player_id: int, key: String, amount: int = 1) -> void:
 		return
 	state.progression.add_stat(key, amount)
 	_check_badges(player_id)
+
+
+## Mehrere Zähler auf einmal erhöhen: {Zähler: Menge}.
+func count_stats(player_id: int, amounts: Dictionary) -> void:
+	var state: PlayerState = get_state(player_id)
+	if state == null or amounts.is_empty():
+		return
+	state.progression.add_stats(amounts)
+	_check_badges(player_id)
+
+
+## Etwas zum ersten Mal erlebt: merkt sich «key» und erhöht dann «counter» (z. B. «talked:npc_eule» → «people_met»).
+func count_first(player_id: int, key: String, counter: String) -> void:
+	var state: PlayerState = get_state(player_id)
+	if state != null and state.progression.get_stat(key) == 0:
+		count_stats(player_id, {key: 1, counter: 1})
 
 
 ## Einen Zähler auf mindestens diesen Wert setzen (z. B. erreichtes Story-Kapitel).
@@ -1025,7 +1063,10 @@ func _closed_job_of(npc_id: String) -> JobData:
 
 func _check_badges(player_id: int) -> void:
 	for badge: BadgeData in get_state(player_id).progression.award_badges(GameData.get_all_badges()):
-		_notify(player_id, tr("Abzeichen verdient: %s") % badge.display_name)
+		var badge_name: String = tr(badge.display_name)
+		if badge.stage != "":
+			badge_name = "%s (%s)" % [badge_name, tr(BadgeData.stage_name(badge.stage))]
+		_notify(player_id, tr("Abzeichen verdient: %s") % badge_name)
 		badge_earned.emit(player_id, badge)
 
 

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "lawinen"
+question = "Wo erfährst du, wie gross die Lawinengefahr heute ist?"
+answers = Array[String](["Im Lawinenbulletin", "Im Kochbuch", "Auf der Wanderkarte"])
+correct = 0
+explanation = "Die Gefahr wird in fünf Stufen angegeben. Schon bei Stufe 3 heisst es für die meisten: auf der Piste bleiben."

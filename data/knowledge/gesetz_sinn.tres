@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "gesetz_sinn"
+question = "Wozu gibt es das Pfadigesetz?"
+answers = Array[String](["Als gemeinsame Haltung, an der wir uns orientieren", "Als Liste von Strafen", "Als Regeln für Wettkämpfe"])
+correct = 0
+explanation = "Es sagt nicht, was verboten ist, sondern was wir gemeinsam anstreben."

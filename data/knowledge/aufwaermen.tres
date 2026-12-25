@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "aufwaermen"
+question = "Warum wärmst du dich vor dem Sport auf?"
+answers = Array[String](["Damit man schneller müde wird", "Damit sich Muskeln und Sehnen weniger leicht verletzen", "Damit die Schuhe warm werden"])
+correct = 1
+explanation = "Ein paar Minuten lockeres Laufen und Bewegen genügen."

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "leiten"
+question = "Du leitest eine Gruppe mit schnellen und langsamen Leuten. Wie wanderst du?"
+answers = Array[String](["Die Schnellen gehen allein voraus", "Alle rennen", "Das Tempo richtet sich nach den Langsamsten"])
+correct = 2
+explanation = "So bleibt die Gruppe zusammen und alle kommen an."

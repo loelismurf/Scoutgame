@@ -67,6 +67,7 @@ Das **Abzeichen-Album** ist das zentrale Langzeitziel für Sammler (Start: ca. 6
 | Gemeinschaft | Gemeinschaftsprojekte, Mentoring («Gotte/Götti»), Partnerabteilung |
 | Freizeit | Fischerkönig/in, OL-Bestzeit, Bogenschiessen 100 Punkte |
 | Geheim | Versteckte, lustige Abzeichen («Im Regen getanzt») |
+| Stufen | Etappen und Spezabzeichen für Wolf, Pfadi, Pio und Rover, mit Aufgabenlisten ([umgesetzt](../gameplay/abzeichen.md)) |
 
 Abzeichen können am Hemd/Pulli angeordnet werden (max. 12 sichtbar).
 

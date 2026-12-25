@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "spiel_erklaeren"
+question = "Wie erklärst du ein neues Spiel am besten?"
+answers = Array[String](["Alle Regeln zehn Minuten lang vorlesen", "Kurz erklären, einmal vormachen, Fragen beantworten", "Sofort anfangen und nachher erklären"])
+correct = 1
+explanation = "Kurz und mit Beispiel verstehen es alle am schnellsten."

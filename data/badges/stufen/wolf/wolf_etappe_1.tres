@@ -1,0 +1,186 @@
+[gd_resource type="Resource" script_class="BadgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/badge_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data_types/badge_task.gd" id="2_task"]
+[ext_resource type="Texture2D" path="res://assets/icons/stages/wolf_etappe_1.png" id="icon"]
+
+[sub_resource type="Resource" id="task_1"]
+script = ExtResource("2_task")
+text = "Wissen, worauf man beim Feuern achtet"
+stat = "wissen:feuer_regeln"
+amount = 1
+
+[sub_resource type="Resource" id="task_2"]
+script = ExtResource("2_task")
+text = "Wissen, was im Rudel gilt"
+stat = "wissen:wolfsgesetz"
+amount = 1
+
+[sub_resource type="Resource" id="task_3"]
+script = ExtResource("2_task")
+text = "Den Samariterknoten knüpfen"
+stat = "knot:samariterknoten"
+amount = 1
+
+[sub_resource type="Resource" id="task_4"]
+script = ExtResource("2_task")
+text = "Den Weberknoten knüpfen"
+stat = "knot:weberknoten"
+amount = 1
+
+[sub_resource type="Resource" id="task_5"]
+script = ExtResource("2_task")
+text = "Beim Lagerbau aktiv mithelfen und etwas bauen"
+stat = "built"
+amount = 1
+
+[sub_resource type="Resource" id="task_6"]
+script = ExtResource("2_task")
+text = "Die Himmelsrichtungen kennen"
+stat = "wissen:himmelsrichtungen"
+amount = 1
+
+[sub_resource type="Resource" id="task_7"]
+script = ExtResource("2_task")
+text = "Die Zeichen auf der Karte kennen"
+stat = "wissen:kartenzeichen"
+amount = 1
+
+[sub_resource type="Resource" id="task_8"]
+script = ExtResource("2_task")
+text = "Eine Geheimschrift entschlüsseln"
+stat = "wissen:geheimschrift"
+amount = 1
+
+[sub_resource type="Resource" id="task_9"]
+script = ExtResource("2_task")
+text = "Das internationale Notsignal kennen"
+stat = "wissen:sos"
+amount = 1
+
+[sub_resource type="Resource" id="task_10"]
+script = ExtResource("2_task")
+text = "Auch im Lager auf Hygiene achten"
+stat = "wissen:hygiene"
+amount = 1
+
+[sub_resource type="Resource" id="task_11"]
+script = ExtResource("2_task")
+text = "Die Seitenlage kennen"
+stat = "wissen:seitenlage"
+amount = 1
+
+[sub_resource type="Resource" id="task_12"]
+script = ExtResource("2_task")
+text = "Wissen, wozu ein Druckverband dient"
+stat = "wissen:druckverband"
+amount = 1
+
+[sub_resource type="Resource" id="task_13"]
+script = ExtResource("2_task")
+text = "Die wichtigsten Notfallnummern kennen"
+stat = "wissen:notrufnummern"
+amount = 1
+
+[sub_resource type="Resource" id="task_14"]
+script = ExtResource("2_task")
+text = "Nasenbluten behandeln"
+stat = "wissen:nasenbluten"
+amount = 1
+
+[sub_resource type="Resource" id="task_15"]
+script = ExtResource("2_task")
+text = "Wissen, was in die Apotheke gehört"
+stat = "wissen:sanikasten"
+amount = 1
+
+[sub_resource type="Resource" id="task_16"]
+script = ExtResource("2_task")
+text = "Erklären, was Recycling ist"
+stat = "wissen:recycling"
+amount = 1
+
+[sub_resource type="Resource" id="task_17"]
+script = ExtResource("2_task")
+text = "Wissen, was Lebewesen brauchen"
+stat = "wissen:lebewesen"
+amount = 1
+
+[sub_resource type="Resource" id="task_18"]
+script = ExtResource("2_task")
+text = "Wissen, wie man sich auf Wanderungen verhält"
+stat = "wissen:wandern"
+amount = 1
+
+[sub_resource type="Resource" id="task_19"]
+script = ExtResource("2_task")
+text = "Ein Spiel gut erklären"
+stat = "wissen:spiel_erklaeren"
+amount = 1
+
+[sub_resource type="Resource" id="task_20"]
+script = ExtResource("2_task")
+text = "Mit drei verschiedenen Gesten eine lustige Nummer vorführen"
+stat = "emotes_used"
+amount = 3
+
+[sub_resource type="Resource" id="task_21"]
+script = ExtResource("2_task")
+text = "In der Outdoorküche mithelfen"
+stat = "crafted_at:feuerstelle"
+amount = 1
+
+[sub_resource type="Resource" id="task_22"]
+script = ExtResource("2_task")
+text = "Den Grossen Wagen finden"
+stat = "wissen:grosser_wagen"
+amount = 1
+
+[sub_resource type="Resource" id="task_23"]
+script = ExtResource("2_task")
+text = "Drei Leute aus dem Tal beim Namen kennen"
+stat = "people_met"
+amount = 3
+
+[sub_resource type="Resource" id="task_24"]
+script = ExtResource("2_task")
+text = "Wissen, warum Pfadis eine Uniform tragen"
+stat = "wissen:uniform"
+amount = 1
+
+[sub_resource type="Resource" id="task_25"]
+script = ExtResource("2_task")
+text = "Die Bedeutung des Pfadigrusses kennen"
+stat = "wissen:gruss_sinn"
+amount = 1
+
+[sub_resource type="Resource" id="task_26"]
+script = ExtResource("2_task")
+text = "Die Stufen der Pfadi kennen"
+stat = "wissen:stufen"
+amount = 1
+
+[sub_resource type="Resource" id="task_27"]
+script = ExtResource("2_task")
+text = "Ein Nachbardorf besuchen"
+stat = "villages"
+amount = 1
+
+[sub_resource type="Resource" id="task_28"]
+script = ExtResource("2_task")
+text = "Spezabzeichen der Wolfstufe verdienen"
+stat = "spez:wolf"
+amount = 2
+
+[resource]
+script = ExtResource("1_script")
+id = "wolf_etappe_1"
+display_name = "Jungwolf"
+icon = ExtResource("icon")
+description = "Der erste Schritt auf der Spur: das Rudel und die Grundlagen kennenlernen."
+category = "stufen"
+order = 1001
+stage = "wolf"
+path = "etappe"
+relation = ""
+tasks = Array[ExtResource("2_task")]([SubResource("task_1"), SubResource("task_2"), SubResource("task_3"), SubResource("task_4"), SubResource("task_5"), SubResource("task_6"), SubResource("task_7"), SubResource("task_8"), SubResource("task_9"), SubResource("task_10"), SubResource("task_11"), SubResource("task_12"), SubResource("task_13"), SubResource("task_14"), SubResource("task_15"), SubResource("task_16"), SubResource("task_17"), SubResource("task_18"), SubResource("task_19"), SubResource("task_20"), SubResource("task_21"), SubResource("task_22"), SubResource("task_23"), SubResource("task_24"), SubResource("task_25"), SubResource("task_26"), SubResource("task_27"), SubResource("task_28")])

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "werkzeugpflege"
+question = "Was machst du nach dem Gebrauch mit dem Beil?"
+answers = Array[String](["Reinigen, trocknen, leicht einölen, Schutz darauf", "Im Gras liegen lassen", "Ins Wasser stellen"])
+correct = 0
+explanation = "Auch Seile und Blachen werden nur trocken versorgt, sonst schimmeln sie."

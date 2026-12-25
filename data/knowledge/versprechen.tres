@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "versprechen"
+question = "Wer entscheidet, ob du das Pfadiversprechen ablegst?"
+answers = Array[String](["Meine Leitung", "Die Mehrheit der Gruppe", "Ich selbst, wenn ich bereit bin"])
+correct = 2
+explanation = "Ein Versprechen gilt nur, wenn man es freiwillig gibt."

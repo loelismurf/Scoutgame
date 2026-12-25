@@ -1,5 +1,8 @@
 # Pfadi-Pass (Taste P): Pfadi-Rang mit Titel, Batzen, die zehn Fähigkeiten und das Abzeichen-Album.
-# Liest nur den eigenen Zustand (Client.get_state().progression) – ändert nichts.
+# Liest den eigenen Zustand (Client.get_state().progression). Nur Wissensfragen schickt er an den Server (Client.answer).
+#
+# Reiter: «Übersicht» (Fähigkeiten, Erfolge, Fischbuch) und je einer pro Stufe. Dort stehen zuerst die Etappen,
+# dann die Spezabzeichen nach Beziehung. Ein Klick auf ein Abzeichen zeigt seine Aufgaben mit dem Fortschritt.
 class_name ProfilePanel
 extends MenuPanel
 
@@ -12,6 +15,18 @@ const BADGE_SIZE: float = 76.0
 const BADGE_COLUMNS: int = 5
 ## Höhe des Bereichs, der bei vielen Abzeichen scrollt.
 const LIST_HEIGHT: float = 430.0
+const DETAIL_ICON_SIZE: float = 110.0
+## Name des Etappen-Pfads je Stufe und der Beziehungen (Bereiche der Spezabzeichen).
+const STEP_TITLES: Dictionary[String, String] = {"wolf": "Die Spur", "pfadi": "Entwicklungspfad",
+	"pio": "Unternehmungspfad", "rover": "Wegstrecke"}
+const RELATION_TITLES: Dictionary[String, String] = {"koerper": "Körper", "persoenlichkeit": "Persönlichkeit",
+	"umwelt": "Umwelt", "mitmenschen": "Mitmenschen", "spirituelles": "Spirituelles"}
+
+# Gewählter Reiter ("" = Übersicht), offenes Abzeichen und offene Wissensfrage (IDs, "" = keine).
+var _stage: String = ""
+var _open_badge: String = ""
+var _open_question: String = ""
+var _scroll: ScrollContainer
 
 
 func _ready() -> void:
@@ -23,7 +38,30 @@ func _ready() -> void:
 			refresh())
 
 
+## Einen Reiter zeigen: "" = Übersicht, sonst eine Stufe aus BadgeData.STAGES.
+func show_stage(stage: String) -> void:
+	_stage = stage
+	_open_badge = ""
+	_open_question = ""
+	_redraw_from_top()
+
+
+## Die Aufgaben eines Stufen-Abzeichens zeigen ("" = zurück zum Album).
+func show_badge(badge_id: String) -> void:
+	_open_badge = badge_id
+	_open_question = ""
+	_redraw_from_top()
+
+
+func _redraw_from_top() -> void:
+	if _scroll != null:
+		_scroll.scroll_vertical = 0
+	refresh()
+
+
 func refresh() -> void:
+	# Der Pass wird auch neu gezeichnet, während man darin liest: an derselben Stelle bleiben.
+	var scrolled: int = _scroll.scroll_vertical if _scroll != null else 0
 	clear_content()
 	var progression: Progression = Client.get_state().progression
 	var pfadiname: String = Client.get_state().pfadiname
@@ -43,12 +81,38 @@ func refresh() -> void:
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(0, LIST_HEIGHT)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_add_tabs()
 	add_content(scroll)
+	_scroll = scroll
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.add_theme_constant_override("separation", 6)
 	scroll.add_child(list)
+	if _open_badge != "":
+		_fill_badge(list, progression, GameData.get_badge(_open_badge))
+	elif _stage != "":
+		_fill_stage(list, progression)
+	else:
+		_fill_overview(list, progression)
+	scroll.set_deferred(&"scroll_vertical", scrolled)
 
+
+func _add_tabs() -> void:
+	var tabs := HBoxContainer.new()
+	tabs.name = "Tabs"
+	for stage: String in [""] + BadgeData.STAGES:
+		var tab := Button.new()
+		tab.text = BadgeData.stage_name(stage) if stage != "" else "Übersicht"
+		tab.toggle_mode = true
+		tab.button_pressed = stage == _stage
+		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tab.pressed.connect(show_stage.bind(stage))
+		tabs.add_child(tab)
+	add_content(tabs)
+
+
+# Übersicht: Fähigkeiten, allgemeine Erfolge, Fischbuch.
+func _fill_overview(list: VBoxContainer, progression: Progression) -> void:
 	list.add_child(make_label("Fähigkeiten", 20))
 	var skills := GridContainer.new()
 	skills.columns = 2
@@ -62,13 +126,10 @@ func refresh() -> void:
 		skills.add_child(_cell(text, EARNED_COLOR, _next_unlock(skill, progression.skill_level(skill.id))))
 	list.add_child(skills)
 
-	var all_badges: Array[BadgeData] = GameData.get_all_badges()
+	var all_badges: Array[BadgeData] = _badges_of("", "")
 	list.add_child(HSeparator.new())
-	list.add_child(make_label(tr("Abzeichen (%d von %d)") % [progression.badges.size(), all_badges.size()], 20))
-	var album := GridContainer.new()
-	album.columns = BADGE_COLUMNS
-	album.add_theme_constant_override("h_separation", 10)
-	album.add_theme_constant_override("v_separation", 10)
+	list.add_child(make_label(tr("Erfolge (%d von %d)") % [_count_earned(all_badges, progression), all_badges.size()], 20))
+	var album: GridContainer = _album()
 	for badge: BadgeData in all_badges:
 		var earned: bool = progression.has_badge(badge.id)
 		if badge.secret and not earned:
@@ -77,6 +138,136 @@ func refresh() -> void:
 			album.add_child(_badge_view(badge, badge.display_name, badge.description, earned))
 	list.add_child(album)
 	_add_fish_book(list, progression)
+
+
+func _album() -> GridContainer:
+	var album := GridContainer.new()
+	album.columns = BADGE_COLUMNS
+	album.add_theme_constant_override("h_separation", 10)
+	album.add_theme_constant_override("v_separation", 10)
+	return album
+
+
+func _badges_of(stage: String, path: String) -> Array[BadgeData]:
+	return GameData.get_all_badges().filter(func(badge: BadgeData) -> bool:
+		return badge.stage == stage and badge.path == path)
+
+
+func _count_earned(badges: Array[BadgeData], progression: Progression) -> int:
+	return badges.filter(func(badge: BadgeData) -> bool: return progression.has_badge(badge.id)).size()
+
+
+# Album einer Stufe: Etappen, dann Spezabzeichen nach Beziehung.
+func _fill_stage(list: VBoxContainer, progression: Progression) -> void:
+	var steps: Array[BadgeData] = _badges_of(_stage, "etappe")
+	list.add_child(make_label("%s (%d/%d)" % [tr(STEP_TITLES[_stage]), _count_earned(steps, progression), steps.size()], 20))
+	_add_stage_album(list, progression, steps)
+	list.add_child(HSeparator.new())
+	var spez: Array[BadgeData] = _badges_of(_stage, "spez")
+	list.add_child(make_label("%s (%d/%d)" % [tr("Spezabzeichen"), _count_earned(spez, progression), spez.size()], 20))
+	for relation: String in BadgeData.RELATIONS:
+		list.add_child(make_label(RELATION_TITLES[relation], 16))
+		_add_stage_album(list, progression, spez.filter(func(badge: BadgeData) -> bool: return badge.relation == relation))
+
+
+func _add_stage_album(list: VBoxContainer, progression: Progression, badges: Array[BadgeData]) -> void:
+	var album: GridContainer = _album()
+	for badge: BadgeData in badges:
+		var earned: bool = progression.has_badge(badge.id)
+		var title: String = tr(badge.display_name)
+		if not earned:
+			title += "\n%d/%d" % [badge.tasks_done(progression), badge.tasks.size()]
+		var view: VBoxContainer = _badge_view(badge, title, badge.description, earned)
+		# Unsichtbarer Knopf über dem Bild: öffnet die Aufgaben (auch mit Tastatur und Gamepad).
+		var picture: TextureRect = view.get_child(0)
+		var button := Button.new()
+		button.name = "Open"
+		button.flat = true
+		button.tooltip_text = badge.description
+		button.set_anchors_preset(Control.PRESET_FULL_RECT)
+		button.pressed.connect(show_badge.bind(badge.id))
+		picture.add_child(button)
+		if not earned:
+			picture.modulate = Color(1, 1, 1, 0.4)
+		album.add_child(view)
+	list.add_child(album)
+
+
+# Ein Abzeichen mit allen Aufgaben.
+func _fill_badge(list: VBoxContainer, progression: Progression, badge: BadgeData) -> void:
+	var back := Button.new()
+	back.text = "Zurück zum Album"
+	back.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	back.pressed.connect(show_badge.bind(""))
+	list.add_child(back)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 14)
+	head.add_child(IconView.create(badge.icon, DETAIL_ICON_SIZE))
+	var texts := VBoxContainer.new()
+	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	texts.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	texts.add_child(make_label("%s (%s)" % [tr(badge.display_name), tr(BadgeData.stage_name(badge.stage))], 22))
+	texts.add_child(make_label(badge.description, 15))
+	var state_text: String = tr("Verdient!") if progression.has_badge(badge.id) \
+		else tr("Aufgaben erfüllt: %d von %d") % [badge.tasks_done(progression), badge.tasks.size()]
+	texts.add_child(make_label(state_text, 16))
+	head.add_child(texts)
+	list.add_child(head)
+	list.add_child(HSeparator.new())
+	for task: BadgeTask in badge.tasks:
+		_add_task(list, progression, task)
+
+
+func _add_task(list: VBoxContainer, progression: Progression, task: BadgeTask) -> void:
+	var value: int = mini(progression.get_stat(task.stat), task.amount)
+	var done: bool = value >= task.amount
+	var row := HBoxContainer.new()
+	row.name = "Task_" + task.stat.validate_node_name()
+	var text: Label = make_label(("✓ " if done else "○ ") + tr(task.text), 16)
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.add_theme_color_override("font_color", EARNED_COLOR if done else MISSING_COLOR)
+	row.add_child(text)
+	list.add_child(row)
+	var question_id: String = task.question_id()
+	if question_id == "":
+		if task.amount > 1:
+			var count: Label = make_label("%d/%d" % [value, task.amount], 16)
+			count.autowrap_mode = TextServer.AUTOWRAP_OFF
+			row.add_child(count)
+		return
+	if not done:
+		var ask := Button.new()
+		ask.text = "Frage"
+		ask.name = "Ask"
+		ask.pressed.connect(func() -> void:
+			_open_question = question_id if _open_question != question_id else ""
+			refresh())
+		row.add_child(ask)
+	if _open_question == question_id:
+		_add_question(list, GameData.get_knowledge(question_id), done)
+
+
+# Die offene Frage unter ihrer Aufgabe; nach der richtigen Antwort steht dort die Erklärung.
+func _add_question(list: VBoxContainer, knowledge: KnowledgeData, answered: bool) -> void:
+	var margin := MarginContainer.new()
+	margin.name = "Question"
+	margin.add_theme_constant_override("margin_left", 24)
+	margin.add_theme_constant_override("margin_bottom", 10)
+	list.add_child(margin)
+	var box := VBoxContainer.new()
+	margin.add_child(box)
+	box.add_child(make_label(knowledge.question, 17))
+	if answered:
+		box.add_child(make_label("✓ " + tr(knowledge.answers[knowledge.correct]), 16))
+		box.add_child(make_label(knowledge.explanation, 15))
+		return
+	for index: int in knowledge.answers.size():
+		var button := Button.new()
+		button.text = knowledge.answers[index]
+		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.pressed.connect(Client.answer.bind(knowledge.id, index))
+		box.add_child(button)
 
 
 # Fischbuch: gefangene Arten mit grösstem Fang; die übrigen als Schatten.

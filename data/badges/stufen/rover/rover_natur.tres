@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="BadgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/badge_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data_types/badge_task.gd" id="2_task"]
+[ext_resource type="Texture2D" path="res://assets/icons/stages/rover_natur.png" id="icon"]
+
+[sub_resource type="Resource" id="task_1"]
+script = ExtResource("2_task")
+text = "Verschiedene Tierarten beobachten"
+stat = "animals_seen"
+amount = 13
+
+[sub_resource type="Resource" id="task_2"]
+script = ExtResource("2_task")
+text = "Pilze sammeln"
+stat = "gathered:pilze"
+amount = 50
+
+[sub_resource type="Resource" id="task_3"]
+script = ExtResource("2_task")
+text = "Kräuter sammeln"
+stat = "gathered:kraeuter"
+amount = 80
+
+[sub_resource type="Resource" id="task_4"]
+script = ExtResource("2_task")
+text = "Mit dem Förster Wege pflegen"
+stat = "job:wegpflege"
+amount = 8
+
+[sub_resource type="Resource" id="task_5"]
+script = ExtResource("2_task")
+text = "Verschiedene Fischarten fangen"
+stat = "fish_species"
+amount = 5
+
+[sub_resource type="Resource" id="task_6"]
+script = ExtResource("2_task")
+text = "Auf dem Bauernhof im Stall helfen"
+stat = "job:stalldienst"
+amount = 6
+
+[resource]
+script = ExtResource("1_script")
+id = "rover_natur"
+display_name = "Natur"
+icon = ExtResource("icon")
+description = "Pflanzen und Tiere kennen und achten."
+category = "stufen"
+order = 4119
+stage = "rover"
+path = "spez"
+relation = "umwelt"
+tasks = Array[ExtResource("2_task")]([SubResource("task_1"), SubResource("task_2"), SubResource("task_3"), SubResource("task_4"), SubResource("task_5"), SubResource("task_6")])

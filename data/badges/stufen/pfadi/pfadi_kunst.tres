@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="BadgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/badge_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data_types/badge_task.gd" id="2_task"]
+[ext_resource type="Texture2D" path="res://assets/icons/stages/pfadi_kunst.png" id="icon"]
+
+[sub_resource type="Resource" id="task_1"]
+script = ExtResource("2_task")
+text = "Sicher mit Werkzeug umgehen"
+stat = "wissen:werkzeug"
+amount = 1
+
+[sub_resource type="Resource" id="task_2"]
+script = ExtResource("2_task")
+text = "Werkzeug und Material pflegen"
+stat = "wissen:werkzeugpflege"
+amount = 1
+
+[sub_resource type="Resource" id="task_3"]
+script = ExtResource("2_task")
+text = "Das richtige Werkzeug wählen"
+stat = "wissen:saege_axt"
+amount = 1
+
+[sub_resource type="Resource" id="task_4"]
+script = ExtResource("2_task")
+text = "Aus Holz und Naturmaterial etwas herstellen"
+stat = "crafted_at:werkbank"
+amount = 10
+
+[sub_resource type="Resource" id="task_5"]
+script = ExtResource("2_task")
+text = "Aus Stoff etwas herstellen"
+stat = "crafted_at:naehtisch"
+amount = 5
+
+[sub_resource type="Resource" id="task_6"]
+script = ExtResource("2_task")
+text = "Den Platz beim Heim gestalten: eine Sitzbank"
+stat = "built:sitzbank"
+amount = 1
+
+[sub_resource type="Resource" id="task_7"]
+script = ExtResource("2_task")
+text = "Einen Anlass schmücken: eine Wimpelkette"
+stat = "built:wimpelkette"
+amount = 1
+
+[sub_resource type="Resource" id="task_8"]
+script = ExtResource("2_task")
+text = "Ein Vogelhaus aufhängen"
+stat = "quest:gt_vogelhaus"
+amount = 1
+
+[resource]
+script = ExtResource("1_script")
+id = "pfadi_kunst"
+display_name = "Kunst"
+icon = ExtResource("icon")
+description = "Mit den Händen gestalten und Dinge flicken."
+category = "stufen"
+order = 2102
+stage = "pfadi"
+path = "spez"
+relation = "persoenlichkeit"
+tasks = Array[ExtResource("2_task")]([SubResource("task_1"), SubResource("task_2"), SubResource("task_3"), SubResource("task_4"), SubResource("task_5"), SubResource("task_6"), SubResource("task_7"), SubResource("task_8")])

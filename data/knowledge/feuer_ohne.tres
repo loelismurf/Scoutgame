@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "feuer_ohne"
+question = "Womit bekommst du ohne Zündholz und Feuerzeug Funken?"
+answers = Array[String](["Mit einem Feuerstahl", "Mit zwei nassen Steinen aus dem Bach", "Mit einer Kerze"])
+correct = 0
+explanation = "Die Funken vom Feuerstahl fängt man mit feinem, trockenem Zunder auf."

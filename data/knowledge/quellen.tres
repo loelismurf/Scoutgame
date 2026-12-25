@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "quellen"
+question = "Du hörst eine unglaubliche Nachricht. Was tust du vor dem Weitererzählen?"
+answers = Array[String](["Sofort allen schicken", "Prüfen, woher sie kommt und ob andere sie bestätigen", "Noch etwas dazuerfinden"])
+correct = 1
+explanation = "Mindestens zwei unabhängige Quellen sind eine gute Regel."

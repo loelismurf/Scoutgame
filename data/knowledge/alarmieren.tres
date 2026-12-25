@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "alarmieren"
+question = "Was muss die Notrufzentrale zuerst wissen?"
+answers = Array[String](["Wie das Wetter gestern war", "Welche Schuhe du trägst", "Wo es passiert ist und was geschehen ist"])
+correct = 2
+explanation = "Wo, was, wer, wann, wie viele. Erst auflegen, wenn die Zentrale es sagt."

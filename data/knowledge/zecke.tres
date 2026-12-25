@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "zecke"
+question = "Wie entfernst du eine Zecke?"
+answers = Array[String](["Mit Öl beträufeln und warten", "Mit den Fingern zerdrücken", "Mit einer Pinzette nahe an der Haut gerade herausziehen"])
+correct = 2
+explanation = "Stelle desinfizieren, Datum notieren und beobachten. Bei Rötung oder Fieber zur Ärztin."

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "gewitter"
+question = "Ein Gewitter kommt, und du bist im Freien. Was ist richtig?"
+answers = Array[String](["Unter den höchsten Baum stehen", "Weg von einzelnen Bäumen, Gipfeln und Wasser", "Schnell noch baden"])
+correct = 1
+explanation = "Am sichersten ist ein Haus oder ein Auto. Sonst in einer Mulde mit geschlossenen Füssen kauern."

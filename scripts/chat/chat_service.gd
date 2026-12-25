@@ -95,7 +95,11 @@ func request_quick(player_id: int, channel: String, index: int) -> RequestResult
 func request_emote(player_id: int, emote_id: String) -> RequestResult:
 	if _server.get_state(player_id) == null or not config().emotes.has(emote_id):
 		return RequestResult.failure("")
-	return _send(player_id, "local", KIND_EMOTE, emote_id)
+	var result: RequestResult = _send(player_id, "local", KIND_EMOTE, emote_id)
+	if result.ok:
+		_server.count_stat(player_id, "emotes_sent")
+		_server.count_first(player_id, "emote:" + emote_id, "emotes_used")
+	return result
 
 
 func can_free_chat(state: PlayerState) -> bool:

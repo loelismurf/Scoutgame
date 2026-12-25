@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "lichtjahr"
+question = "Was misst man in Lichtjahren?"
+answers = Array[String](["Zeit", "Helligkeit", "Entfernungen"])
+correct = 2
+explanation = "Es ist die Strecke, die das Licht in einem Jahr zurücklegt: rund 9,5 Billionen Kilometer."

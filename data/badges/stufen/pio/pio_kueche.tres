@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="BadgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/badge_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data_types/badge_task.gd" id="2_task"]
+[ext_resource type="Texture2D" path="res://assets/icons/stages/pio_kueche.png" id="icon"]
+
+[sub_resource type="Resource" id="task_1"]
+script = ExtResource("2_task")
+text = "Wissen, was wann reif ist"
+stat = "wissen:saison"
+amount = 1
+
+[sub_resource type="Resource" id="task_2"]
+script = ExtResource("2_task")
+text = "Essbare Wildpflanzen sicher bestimmen"
+stat = "wissen:essbar"
+amount = 1
+
+[sub_resource type="Resource" id="task_3"]
+script = ExtResource("2_task")
+text = "Über dem Feuer kochen"
+stat = "crafted_at:feuerstelle"
+amount = 30
+
+[sub_resource type="Resource" id="task_4"]
+script = ExtResource("2_task")
+text = "Im Backofen backen"
+stat = "crafted_at:backofen"
+amount = 10
+
+[sub_resource type="Resource" id="task_5"]
+script = ExtResource("2_task")
+text = "Verschiedene Rezepte ausprobieren"
+stat = "recipes_made"
+amount = 12
+
+[sub_resource type="Resource" id="task_6"]
+script = ExtResource("2_task")
+text = "Eine Pilzpfanne kochen"
+stat = "crafted:pilzpfanne"
+amount = 3
+
+[sub_resource type="Resource" id="task_7"]
+script = ExtResource("2_task")
+text = "Selbst gefangenen Fisch braten"
+stat = "crafted:bratfisch"
+amount = 3
+
+[sub_resource type="Resource" id="task_8"]
+script = ExtResource("2_task")
+text = "Im Lager das Ämtli Küche übernehmen"
+stat = "quest:aemtli_kueche"
+amount = 2
+
+[resource]
+script = ExtResource("1_script")
+id = "pio_kueche"
+display_name = "Küche"
+icon = ExtResource("icon")
+description = "Für die ganze Gruppe etwas Gutes kochen."
+category = "stufen"
+order = 3101
+stage = "pio"
+path = "spez"
+relation = "persoenlichkeit"
+tasks = Array[ExtResource("2_task")]([SubResource("task_1"), SubResource("task_2"), SubResource("task_3"), SubResource("task_4"), SubResource("task_5"), SubResource("task_6"), SubResource("task_7"), SubResource("task_8")])

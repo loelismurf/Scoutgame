@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "velo_sicher"
+question = "Was prüfst du vor jeder Velofahrt?"
+answers = Array[String](["Bremsen, Licht und Reifen", "Nur die Farbe", "Den Preis"])
+correct = 0
+explanation = "Und auf den Kopf gehört ein Helm."

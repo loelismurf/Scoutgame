@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "alpines_notsignal"
+question = "Wie gibst du in den Bergen das Notsignal?"
+answers = Array[String](["Ein Zeichen pro Stunde", "Ohne Pause pfeifen", "Sechs Zeichen pro Minute, dann eine Minute Pause"])
+correct = 2
+explanation = "Die Antwort sind drei Zeichen pro Minute. Gerufen, gepfiffen oder geblinkt gilt gleich viel."

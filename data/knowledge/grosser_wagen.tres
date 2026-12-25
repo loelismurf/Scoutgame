@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "grosser_wagen"
+question = "Aus wie vielen hellen Sternen besteht der Grosse Wagen?"
+answers = Array[String](["Aus sieben", "Aus drei", "Aus zwanzig"])
+correct = 0
+explanation = "Vier Sterne bilden den Kasten, drei die Deichsel."

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "sonnenstich"
+question = "Wie beugst du einem Sonnenstich vor?"
+answers = Array[String](["Möglichst wenig trinken", "Kopf bedecken, viel trinken, über Mittag in den Schatten", "Eine Winterjacke anziehen"])
+correct = 1
+explanation = "Kopfweh und Übelkeit nach viel Sonne: sofort in den Schatten und den Kopf kühlen."

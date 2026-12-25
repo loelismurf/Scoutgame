@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "menuplan"
+question = "Was gehört zu einem ausgewogenen Lagermenü?"
+answers = Array[String](["Nur Süsses", "Jeden Tag dasselbe", "Gemüse, etwas Sättigendes und Eiweiss"])
+correct = 2
+explanation = "Zuerst nach Allergien fragen, dann die Mengen berechnen."

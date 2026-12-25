@@ -198,6 +198,7 @@ func request_song(player_id: int, song_id: String, hit_count: int) -> RequestRes
 		return _server._fail(player_id, "Das war noch etwas holprig – versuch es nochmals.")
 	var first_time: bool = state.progression.get_stat("song:" + song_id) == 0
 	_server.raise_stat(player_id, "song:" + song_id, share)
+	_server.count_stat(player_id, "songs_played")
 	if first_time:
 		_server.count_stat(player_id, "songs_learned")
 	_server.grant_xp(player_id, state.progression.repeat_xp("song:" + song_id, song.reward_xp, ServerTime.week_index(), first_time), MUSIC_SKILLS)

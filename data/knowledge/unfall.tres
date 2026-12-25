@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "unfall"
+question = "Du kommst als Erstes zu einem Unfall. Was tust du zuerst?"
+answers = Array[String](["Die verletzte Person sofort wegtragen", "Überblick verschaffen und mich selbst schützen", "Fotos machen"])
+correct = 1
+explanation = "Schauen, denken, handeln. Dann Hilfe rufen und erste Hilfe leisten."

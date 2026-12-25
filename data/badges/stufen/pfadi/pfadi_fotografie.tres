@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="BadgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/badge_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data_types/badge_task.gd" id="2_task"]
+[ext_resource type="Texture2D" path="res://assets/icons/stages/pfadi_fotografie.png" id="icon"]
+
+[sub_resource type="Resource" id="task_1"]
+script = ExtResource("2_task")
+text = "Mit Licht fotografieren"
+stat = "wissen:foto_licht"
+amount = 1
+
+[sub_resource type="Resource" id="task_2"]
+script = ExtResource("2_task")
+text = "Beim Fotografieren Rücksicht nehmen"
+stat = "wissen:foto_recht"
+amount = 1
+
+[sub_resource type="Resource" id="task_3"]
+script = ExtResource("2_task")
+text = "Motive finden: besondere Orte entdecken"
+stat = "discoveries"
+amount = 4
+
+[sub_resource type="Resource" id="task_4"]
+script = ExtResource("2_task")
+text = "Motive finden: Tierarten beobachten"
+stat = "animals_seen"
+amount = 6
+
+[sub_resource type="Resource" id="task_5"]
+script = ExtResource("2_task")
+text = "Eine Landschaft einfangen: am Aussichtspunkt"
+stat = "location:aussichtspunkt"
+amount = 1
+
+[sub_resource type="Resource" id="task_6"]
+script = ExtResource("2_task")
+text = "Eine Nachtaufnahme versuchen (Minuten unter klarem Nachthimmel)"
+stat = "stars_min"
+amount = 5
+
+[resource]
+script = ExtResource("1_script")
+id = "pfadi_fotografie"
+display_name = "Fotografie"
+icon = ExtResource("icon")
+description = "Gute Motive finden und den richtigen Moment abwarten."
+category = "stufen"
+order = 2113
+stage = "pfadi"
+path = "spez"
+relation = "mitmenschen"
+tasks = Array[ExtResource("2_task")]([SubResource("task_1"), SubResource("task_2"), SubResource("task_3"), SubResource("task_4"), SubResource("task_5"), SubResource("task_6")])

@@ -166,5 +166,7 @@ func test_progression_data_is_complete() -> void:
 		for skill_id: String in quest.reward_skills:
 			assert_not_null(GameData.get_skill(skill_id), "%s: Fähigkeit %s existiert" % [quest.id, skill_id])
 	for badge: BadgeData in GameData.get_all_badges():
+		if not badge.tasks.is_empty():
+			continue  # Stufen-Abzeichen: tests/unit/test_stage_badges.gd
 		assert_false(badge.stat.is_empty(), "%s: hat einen Zähler" % badge.id)
 		assert_gt(badge.amount, 0, "%s: Ziel grösser als 0" % badge.id)

@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="BadgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/badge_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data_types/badge_task.gd" id="2_task"]
+[ext_resource type="Texture2D" path="res://assets/icons/stages/wolf_tierfreund.png" id="icon"]
+
+[sub_resource type="Resource" id="task_1"]
+script = ExtResource("2_task")
+text = "Sich im Wald richtig verhalten"
+stat = "wissen:waldknigge"
+amount = 1
+
+[sub_resource type="Resource" id="task_2"]
+script = ExtResource("2_task")
+text = "Verschiedene Tierarten beobachten"
+stat = "animals_seen"
+amount = 5
+
+[sub_resource type="Resource" id="task_3"]
+script = ExtResource("2_task")
+text = "Eier einsammeln"
+stat = "gathered:ei"
+amount = 3
+
+[sub_resource type="Resource" id="task_4"]
+script = ExtResource("2_task")
+text = "Das Pferd Nero putzen"
+stat = "quest:side_nero"
+amount = 1
+
+[resource]
+script = ExtResource("1_script")
+id = "wolf_tierfreund"
+display_name = "Tierfreund/in"
+icon = ExtResource("icon")
+description = "Tiere kennen und gut zu ihnen schauen."
+category = "stufen"
+order = 1115
+stage = "wolf"
+path = "spez"
+relation = "umwelt"
+tasks = Array[ExtResource("2_task")]([SubResource("task_1"), SubResource("task_2"), SubResource("task_3"), SubResource("task_4")])

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "pfadigesetz"
+question = "Was gehört zum Pfadigesetz?"
+answers = Array[String](["Immer als Erste am Ziel sein", "Sorge tragen zur Natur und allem Leben", "Nie um Hilfe bitten"])
+correct = 1
+explanation = "Das Pfadigesetz beschreibt, wie wir miteinander und mit der Natur umgehen wollen."

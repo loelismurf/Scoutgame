@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "lagerplatz"
+question = "Wo steht die Latrine im Lager?"
+answers = Array[String](["Neben der Küche", "Direkt am Bach", "Weit weg von Küche und Wasser"])
+correct = 2
+explanation = "Auch das Feuer braucht Abstand zu den Zelten."

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "erziehung_ohne_druck"
+question = "Ein Wölfli schafft den Knoten nicht. Was hilft?"
+answers = Array[String](["Vor allen ausschimpfen", "Zusammen nochmals langsam probieren und den kleinen Fortschritt loben", "Den Knoten selbst machen und nichts sagen"])
+correct = 1
+explanation = "Lernen soll Spass machen. Jede und jeder hat ein eigenes Tempo."

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "verbrennungsgrade"
+question = "Woran erkennst du eine Verbrennung zweiten Grades?"
+answers = Array[String](["Die Haut ist nur leicht gerötet", "Man spürt gar nichts und sieht nichts", "Es bilden sich Blasen"])
+correct = 2
+explanation = "Blasen nie öffnen. Grosse oder tiefe Verbrennungen gehören in ärztliche Hände."

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "sanikasten"
+question = "Was gehört in die Taschenapotheke?"
+answers = Array[String](["Hammer, Nägel, Schnur", "Pflaster, Verband, Desinfektionsmittel, Pinzette", "Salz, Pfeffer, Zucker"])
+correct = 1
+explanation = "Dazu Handschuhe und eine Rettungsdecke. Medikamente gibt nur die Leitung in Absprache mit den Eltern."

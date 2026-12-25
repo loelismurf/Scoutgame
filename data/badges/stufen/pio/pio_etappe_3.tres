@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="BadgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/badge_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data_types/badge_task.gd" id="2_task"]
+[ext_resource type="Texture2D" path="res://assets/icons/stages/pio_etappe_3.png" id="icon"]
+
+[sub_resource type="Resource" id="task_1"]
+script = ExtResource("2_task")
+text = "Das Abzeichen «Unternehmen» haben"
+stat = "badge:pio_etappe_2"
+amount = 1
+
+[sub_resource type="Resource" id="task_2"]
+script = ExtResource("2_task")
+text = "Über den Talrand hinaus wandern"
+stat = "quest:scout_talrand"
+amount = 1
+
+[sub_resource type="Resource" id="task_3"]
+script = ExtResource("2_task")
+text = "Die Laterne über den Grat tragen"
+stat = "quest:main_7_4"
+amount = 1
+
+[sub_resource type="Resource" id="task_4"]
+script = ExtResource("2_task")
+text = "Anderen Kulturen offen begegnen"
+stat = "wissen:andere_kultur"
+amount = 1
+
+[sub_resource type="Resource" id="task_5"]
+script = ExtResource("2_task")
+text = "Wissen, was gute Leitung ausmacht"
+stat = "wissen:leiten"
+amount = 1
+
+[sub_resource type="Resource" id="task_6"]
+script = ExtResource("2_task")
+text = "Fremde Dörfer besuchen"
+stat = "villages"
+amount = 15
+
+[sub_resource type="Resource" id="task_7"]
+script = ExtResource("2_task")
+text = "Ein Lager erleben"
+stat = "camps_done"
+amount = 5
+
+[sub_resource type="Resource" id="task_8"]
+script = ExtResource("2_task")
+text = "Ein grosses Bauprojekt mit abschliessen"
+stat = "projects_built"
+amount = 2
+
+[sub_resource type="Resource" id="task_9"]
+script = ExtResource("2_task")
+text = "Gute Taten vom Brett erledigen"
+stat = "good_deeds"
+amount = 25
+
+[sub_resource type="Resource" id="task_10"]
+script = ExtResource("2_task")
+text = "Am Feuer Musik machen"
+stat = "songs_played"
+amount = 10
+
+[sub_resource type="Resource" id="task_11"]
+script = ExtResource("2_task")
+text = "Spezabzeichen der Piostufe verdienen"
+stat = "spez:pio"
+amount = 12
+
+[resource]
+script = ExtResource("1_script")
+id = "pio_etappe_3"
+display_name = "Horizont"
+icon = ExtResource("icon")
+description = "Über das eigene Tal hinausschauen und andere mitnehmen."
+category = "stufen"
+order = 3003
+stage = "pio"
+path = "etappe"
+relation = ""
+tasks = Array[ExtResource("2_task")]([SubResource("task_1"), SubResource("task_2"), SubResource("task_3"), SubResource("task_4"), SubResource("task_5"), SubResource("task_6"), SubResource("task_7"), SubResource("task_8"), SubResource("task_9"), SubResource("task_10"), SubResource("task_11")])

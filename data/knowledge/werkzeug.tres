@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "werkzeug"
+question = "Wie schnitzt du sicher?"
+answers = Array[String](["Im Gehen", "Auf den Daumen zu", "Im Sitzen, immer weg vom Körper"])
+correct = 2
+explanation = "Um dich herum sollte eine Armlänge Platz sein. Wer nicht schnitzt, klappt das Messer zu."

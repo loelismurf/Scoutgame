@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "theater"
+question = "Wie spielst du, damit dich alle verstehen?"
+answers = Array[String](["Laut und deutlich, zum Publikum gedreht", "Mit dem Rücken zum Publikum", "Möglichst schnell und leise"])
+correct = 0
+explanation = "Bei der Pantomime sagt der Körper alles, ganz ohne Worte."

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "eis"
+question = "Wann betrittst du einen zugefrorenen See?"
+answers = Array[String](["Sobald er weiss aussieht", "Nur wenn er offiziell freigegeben ist", "Wenn andere auch darauf sind"])
+correct = 1
+explanation = "Eis ist nicht überall gleich dick."

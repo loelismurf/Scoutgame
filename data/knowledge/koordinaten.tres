@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "koordinaten"
+question = "Wozu brauchst du Koordinaten?"
+answers = Array[String](["Um das Wetter vorherzusagen", "Um einen Punkt auf der Karte genau anzugeben", "Um die Uhrzeit abzulesen"])
+correct = 1
+explanation = "Mit Koordinaten finden dich im Notfall auch die Rettungskräfte."

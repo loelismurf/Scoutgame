@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "keine_spuren"
+question = "Ihr brecht euer Lager ab. Wie sieht der Platz danach aus?"
+answers = Array[String](["Der Abfall liegt ordentlich in einer Ecke", "Mindestens so sauber wie vorher", "Die Feuerstelle glüht noch für die Nächsten"])
+correct = 1
+explanation = "Die Welt ein wenig besser zurücklassen, als man sie angetroffen hat."

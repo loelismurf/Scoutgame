@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "jamboree"
+question = "Was ist ein Jamboree?"
+answers = Array[String](["Ein besonders schwieriger Knoten", "Ein grosses Treffen von Pfadis aus der ganzen Welt", "Ein Zelt für acht Personen"])
+correct = 1
+explanation = "Das erste World Jamboree fand 1920 in London statt."

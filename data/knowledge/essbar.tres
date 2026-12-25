@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "essbar"
+question = "Mit welcher giftigen Pflanze wird Bärlauch oft verwechselt?"
+answers = Array[String](["Mit der Brennnessel", "Mit dem Gänseblümchen", "Mit dem Maiglöckchen"])
+correct = 2
+explanation = "Bärlauch riecht nach Knoblauch. Haftet der Geruch schon an den Fingern, hilft diese Probe aber nicht mehr."

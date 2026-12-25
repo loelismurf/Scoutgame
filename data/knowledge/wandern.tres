@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "wandern"
+question = "Was gehört auf jeder Wanderung in den Rucksack?"
+answers = Array[String](["Genug zu trinken und Regenschutz", "Ein Kopfkissen", "Drei Paar Turnschuhe"])
+correct = 0
+explanation = "Dazu kommen Sonnenschutz, etwas zu essen und die Taschenapotheke."

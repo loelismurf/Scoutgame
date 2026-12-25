@@ -1,0 +1,65 @@
+# Abzeichen der vier Stufen
+
+Im Pfadi-Pass (Taste **P**) gibt es neben den allgemeinen Erfolgen ein Album pro Stufe. Entscheid: E-075.
+
+| Stufe | Etappen | Spezabzeichen | Herkunft |
+|---|---|---|---|
+| Wolfstufe | «Die Spur»: Jungwolf, Sternwolf, Zweisternwolf | 24 | Büchlein der Pfadi |
+| Pfadistufe | «Entwicklungspfad»: 1. bis 3. Etappe | 25 | Büchlein der Pfadi |
+| Piostufe | «Unternehmungspfad»: Aufbruch, Unternehmen, Horizont | 25 | neu für das Spiel |
+| Roverstufe | «Wegstrecke»: Unterwegs, Engagement, Weitergeben | 25 | neu für das Spiel |
+
+## Wie es funktioniert
+
+- Jedes Abzeichen hat eine Liste von Aufgaben. Sind alle erfüllt, gibt es das Abzeichen. Ein Klick darauf zeigt die Liste.
+- Eine Aufgabe gehört zu einem **Zähler** auf dem Server, z. B. `crafted_at:feuerstelle` ≥ 5. Dieselbe Tat zählt für alle Stufen.
+- **Wissensaufgaben** sind Fragen mit drei Antworten. Der Server prüft (`Server.request_answer`). Falsch antworten kostet nichts.
+- Keine Stufe ist gesperrt, und nichts verfällt. Etappen verlangen die Etappe davor und einige Spezabzeichen der Stufe.
+- Zähler, die es vorher nicht gab, beginnen in alten Spielständen bei null (z. B. Strecke, Mahlzeiten, geknüpfte Knoten).
+
+Die Aufgaben folgen den Themen der Büchlein, sind aber in eigenen Worten geschrieben und auf das Spiel übertragen. Was es im Tal
+nicht gibt, hat einen Ersatz: Velo → Strecke zu Fuss und Wissen, Computer → Lager planen, Fotografie → Motive entdecken.
+Zwei alte Namen sind ersetzt: «Eskimo» heisst «Schnee», «Troubadour/Freund:in Gottes» heisst «Troubadour».
+
+## Werte und Texte ändern
+
+| Was | Wo |
+|---|---|
+| Aufgaben, Mengen, Fragen, Namen aller Stufen-Abzeichen | `tools/data/stage_badges_content.py`, danach die Skripte unten |
+| Eine einzelne Menge ausprobieren | `data/badges/stufen/<stufe>/*.tres` im Inspektor (das Skript überschreibt es wieder) |
+| Wann Schwimmen, Tauchen, Sterne oder Wetter zählen | `data/balancing/activity.tres` |
+| Farben, Formen, Motive der Bilder | `tools/textures/build_stage_badges.py` |
+
+```
+python tools/data/make_stage_badges.py            # Abzeichen und Fragen schreiben
+python tools/textures/build_stage_badges.py       # Bilder zeichnen (braucht Pillow)
+python tools/i18n/extract_texts.py                # Übersetzungstabelle nachführen
+```
+
+Danach das Projekt einmal in Godot öffnen, damit neue Bilder importiert werden.
+
+## Zähler
+
+| Zähler | Zählt |
+|---|---|
+| `gathered`, `gathered:<ding>` | Gesammeltes |
+| `crafted`, `crafted:<ding>`, `crafted_at:<station>`, `recipes_made` | Hergestelltes, verschiedene Rezepte |
+| `built`, `built:<bau>`, `projects_built`, `community_contributions` | Bauten, Projekte, Mithilfe |
+| `knots_learned`, `knots_tied`, `knot:<knoten>` | Knoten |
+| `songs_learned`, `songs_played`, `fish_caught`, `fish_species`, `archery_rounds`, `archery_best` | Freizeit |
+| `quests_completed`, `quest:<id>`, `good_deeds`, `jobs_done`, `job:<id>`, `story_chapter`, `stories_completed` | Aufgaben und Geschichte |
+| `camps_planned`, `camps_done`, `coop_missions` | Lager, Seilbrücke |
+| `people_met`, `emotes_sent`, `emotes_used`, `emote:<id>` | Leute und Gesten |
+| `discoveries`, `villages`, `location:<ort>`, `discovery:<id>` | Orte |
+| `rests`, `meals`, `sold` | Rast, Essen, Verkauf |
+| `walked_m`, `swum_m`, `snow_m`, `dived_s`, `stars_min`, `rain_min`, `fire_night_min`, `weathers_seen`, `animals_seen` | Unterwegs (`scripts/progression/activity_tracker.gd`) |
+| `wissen:<frage>` | Richtig beantwortete Frage |
+| `spez:<stufe>`, `badge:<id>` | Verdiente Abzeichen |
+
+`activity_tracker.gd` schaut jede Sekunde auf die Position jeder Figur. Sprünge an einen anderen Ort und Innenräume zählen nicht.
+Geschrieben wird alle 15 Sekunden; wer dazwischen das Spiel verlässt, verliert höchstens diese Sekunden.
+
+## Tests
+
+`tests/unit/test_stage_badges.gd` prüft auch, dass es zu jeder Aufgabe im Spiel etwas gibt und die Menge erreichbar ist.
+`tests/integration/test_activity_tracker.gd` prüft die Zähler von unterwegs in der echten Welt.

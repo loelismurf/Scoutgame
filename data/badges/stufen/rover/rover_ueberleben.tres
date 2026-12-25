@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="BadgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/badge_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data_types/badge_task.gd" id="2_task"]
+[ext_resource type="Texture2D" path="res://assets/icons/stages/rover_ueberleben.png" id="icon"]
+
+[sub_resource type="Resource" id="task_1"]
+script = ExtResource("2_task")
+text = "Material in der Natur sammeln"
+stat = "gathered"
+amount = 800
+
+[sub_resource type="Resource" id="task_2"]
+script = ExtResource("2_task")
+text = "Bei Regen draussen sein (Minuten)"
+stat = "rain_min"
+amount = 40
+
+[sub_resource type="Resource" id="task_3"]
+script = ExtResource("2_task")
+text = "Etwas Selbstgemachtes oder Gesammeltes essen"
+stat = "meals"
+amount = 60
+
+[sub_resource type="Resource" id="task_4"]
+script = ExtResource("2_task")
+text = "Auf dem Gipfel des Grauhorns stehen"
+stat = "discovery:grauhorn_gipfel"
+amount = 1
+
+[sub_resource type="Resource" id="task_5"]
+script = ExtResource("2_task")
+text = "Über den Talrand hinaus wandern"
+stat = "quest:scout_talrand"
+amount = 1
+
+[sub_resource type="Resource" id="task_6"]
+script = ExtResource("2_task")
+text = "Unterwegs eine Rast machen"
+stat = "rests"
+amount = 20
+
+[sub_resource type="Resource" id="task_7"]
+script = ExtResource("2_task")
+text = "Den Orientierungslauf im Nebel schaffen"
+stat = "quest:scout_nebellauf"
+amount = 1
+
+[resource]
+script = ExtResource("1_script")
+id = "rover_ueberleben"
+display_name = "Überleben in der Natur"
+icon = ExtResource("icon")
+description = "Mit wenig Hilfsmitteln draussen zurechtkommen."
+category = "stufen"
+order = 4108
+stage = "rover"
+path = "spez"
+relation = "koerper"
+tasks = Array[ExtResource("2_task")]([SubResource("task_1"), SubResource("task_2"), SubResource("task_3"), SubResource("task_4"), SubResource("task_5"), SubResource("task_6"), SubResource("task_7")])

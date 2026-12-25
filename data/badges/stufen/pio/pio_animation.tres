@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="BadgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/badge_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data_types/badge_task.gd" id="2_task"]
+[ext_resource type="Texture2D" path="res://assets/icons/stages/pio_animation.png" id="icon"]
+
+[sub_resource type="Resource" id="task_1"]
+script = ExtResource("2_task")
+text = "Den Sinn des Pfadigesetzes erklären"
+stat = "wissen:gesetz_sinn"
+amount = 1
+
+[sub_resource type="Resource" id="task_2"]
+script = ExtResource("2_task")
+text = "Nachts am Feuer sitzen (Minuten)"
+stat = "fire_night_min"
+amount = 30
+
+[sub_resource type="Resource" id="task_3"]
+script = ExtResource("2_task")
+text = "Unter klarem Nachthimmel draussen sein (Minuten)"
+stat = "stars_min"
+amount = 20
+
+[sub_resource type="Resource" id="task_4"]
+script = ExtResource("2_task")
+text = "Gute Taten vom Brett erledigen"
+stat = "good_deeds"
+amount = 15
+
+[sub_resource type="Resource" id="task_5"]
+script = ExtResource("2_task")
+text = "Kapitel der Geschichte abschliessen"
+stat = "story_chapter"
+amount = 4
+
+[resource]
+script = ExtResource("1_script")
+id = "pio_animation"
+display_name = "Animation Spirituelle"
+icon = ExtResource("icon")
+description = "Stille Momente erleben und über das Wichtige nachdenken."
+category = "stufen"
+order = 3122
+stage = "pio"
+path = "spez"
+relation = "spirituelles"
+tasks = Array[ExtResource("2_task")]([SubResource("task_1"), SubResource("task_2"), SubResource("task_3"), SubResource("task_4"), SubResource("task_5")])

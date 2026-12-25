@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "andere_kultur"
+question = "Jemand in deiner Gruppe isst aus religiösen Gründen etwas nicht. Was tust du?"
+answers = Array[String](["Darüber Witze machen", "Nachfragen und beim Kochen Rücksicht nehmen", "Es trotzdem heimlich hineinmischen"])
+correct = 1
+explanation = "Fragen ist erlaubt. So lernt man voneinander."

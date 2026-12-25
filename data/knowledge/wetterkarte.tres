@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "wetterkarte"
+question = "Was bedeutet ein H auf der Wetterkarte?"
+answers = Array[String](["Hagel", "Hochdruckgebiet, meist freundliches Wetter", "Hitzewarnung"])
+correct = 1
+explanation = "Ein T steht für ein Tiefdruckgebiet mit eher unbeständigem Wetter."

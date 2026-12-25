@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "rueckblick"
+question = "Wozu dient ein Rückblick nach einem Lager?"
+answers = Array[String](["Um Schuldige zu finden", "Um Zeit bis zum Znacht zu füllen", "Um festzuhalten, was gut war und was man nächstes Mal anders macht"])
+correct = 2
+explanation = "Mit einem kurzen Rückblick wird das nächste Vorhaben besser."

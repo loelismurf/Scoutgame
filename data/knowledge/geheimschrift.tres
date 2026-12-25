@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "geheimschrift"
+question = "Jeder Buchstabe ist um eins im Alphabet nach hinten verschoben. Was heisst QGBEJ?"
+answers = Array[String](["PFADI", "WOLFI", "LAGER"])
+correct = 0
+explanation = "Q wird zu P, G zu F und so weiter. Solche Schriften benutzte schon Caesar."

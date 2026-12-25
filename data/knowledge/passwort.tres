@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "passwort"
+question = "Welches Passwort ist am sichersten?"
+answers = Array[String](["Ein langer Satz, den nur ich kenne", "123456", "Mein Geburtsdatum"])
+correct = 0
+explanation = "Und für jeden Dienst ein eigenes."

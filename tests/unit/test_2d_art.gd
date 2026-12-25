@@ -2,7 +2,7 @@
 extends GutTest
 
 const ICON_DIRS: Array[String] = ["res://assets/icons/badges/", "res://assets/icons/map/", "res://assets/icons/logo/",
-		"res://assets/icons/buildings/"]
+		"res://assets/icons/buildings/", "res://assets/icons/stages/"]
 
 
 func test_skills_badges_and_weather_have_pictures() -> void:

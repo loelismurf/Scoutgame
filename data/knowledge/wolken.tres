@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "wolken"
+question = "Eine Wolke türmt sich hoch auf und sieht oben aus wie ein Amboss. Was kündigt sie an?"
+answers = Array[String](["Tagelang schönes Wetter", "Nebel am Morgen", "Ein Gewitter"])
+correct = 2
+explanation = "Das ist ein Kumulonimbus."

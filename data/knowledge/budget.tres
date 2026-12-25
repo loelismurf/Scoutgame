@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "budget"
+question = "Was ist ein Budget?"
+answers = Array[String](["Eine Tasche für Münzen", "Ein Plan für Einnahmen und Ausgaben", "Eine Rechnung vom Laden"])
+correct = 1
+explanation = "Eine kleine Reserve für Unvorhergesehenes gehört immer dazu."

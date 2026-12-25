@@ -1,0 +1,168 @@
+[gd_resource type="Resource" script_class="BadgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/badge_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data_types/badge_task.gd" id="2_task"]
+[ext_resource type="Texture2D" path="res://assets/icons/stages/wolf_etappe_2.png" id="icon"]
+
+[sub_resource type="Resource" id="task_1"]
+script = ExtResource("2_task")
+text = "Das Abzeichen «Jungwolf» haben"
+stat = "badge:wolf_etappe_1"
+amount = 1
+
+[sub_resource type="Resource" id="task_2"]
+script = ExtResource("2_task")
+text = "Verschiedene Feuerarten kennen"
+stat = "wissen:feuer_arten"
+amount = 1
+
+[sub_resource type="Resource" id="task_3"]
+script = ExtResource("2_task")
+text = "Gutes Brennholz erkennen"
+stat = "wissen:brennholz"
+amount = 1
+
+[sub_resource type="Resource" id="task_4"]
+script = ExtResource("2_task")
+text = "Brennholz sammeln"
+stat = "gathered:holz"
+amount = 20
+
+[sub_resource type="Resource" id="task_5"]
+script = ExtResource("2_task")
+text = "Vier verschiedene Knoten können"
+stat = "knots_learned"
+amount = 4
+
+[sub_resource type="Resource" id="task_6"]
+script = ExtResource("2_task")
+text = "Wissen, wie Morsen funktioniert"
+stat = "wissen:morsen"
+amount = 1
+
+[sub_resource type="Resource" id="task_7"]
+script = ExtResource("2_task")
+text = "Einen guten Zeltplatz finden"
+stat = "wissen:zeltplatz"
+amount = 1
+
+[sub_resource type="Resource" id="task_8"]
+script = ExtResource("2_task")
+text = "Ein Zelt aufstellen"
+stat = "built:lagerzelt"
+amount = 1
+
+[sub_resource type="Resource" id="task_9"]
+script = ExtResource("2_task")
+text = "Ein Biwak vorbereiten"
+stat = "wissen:biwak"
+amount = 1
+
+[sub_resource type="Resource" id="task_10"]
+script = ExtResource("2_task")
+text = "Ein Kroki verstehen"
+stat = "wissen:kroki"
+amount = 1
+
+[sub_resource type="Resource" id="task_11"]
+script = ExtResource("2_task")
+text = "Eine Wunde versorgen"
+stat = "wissen:wunde"
+amount = 1
+
+[sub_resource type="Resource" id="task_12"]
+script = ExtResource("2_task")
+text = "Einen Zeckenbiss behandeln"
+stat = "wissen:zecke"
+amount = 1
+
+[sub_resource type="Resource" id="task_13"]
+script = ExtResource("2_task")
+text = "Einem Sonnenstich vorbeugen"
+stat = "wissen:sonnenstich"
+amount = 1
+
+[sub_resource type="Resource" id="task_14"]
+script = ExtResource("2_task")
+text = "Wissen, was bei einem Unfall zu tun ist"
+stat = "wissen:unfall"
+amount = 1
+
+[sub_resource type="Resource" id="task_15"]
+script = ExtResource("2_task")
+text = "Eine Sportart ausprobieren: Bogenschiessen"
+stat = "archery_rounds"
+amount = 1
+
+[sub_resource type="Resource" id="task_16"]
+script = ExtResource("2_task")
+text = "Giftige Pflanzen kennen"
+stat = "wissen:giftpflanzen"
+amount = 1
+
+[sub_resource type="Resource" id="task_17"]
+script = ExtResource("2_task")
+text = "Geschützte Pflanzen achten"
+stat = "wissen:geschuetzt"
+amount = 1
+
+[sub_resource type="Resource" id="task_18"]
+script = ExtResource("2_task")
+text = "Bäume und Sträucher erkennen"
+stat = "wissen:baeume"
+amount = 1
+
+[sub_resource type="Resource" id="task_19"]
+script = ExtResource("2_task")
+text = "Sich bei Gewitter richtig verhalten"
+stat = "wissen:gewitter"
+amount = 1
+
+[sub_resource type="Resource" id="task_20"]
+script = ExtResource("2_task")
+text = "Auf die Mitmenschen achten: gute Taten"
+stat = "good_deeds"
+amount = 3
+
+[sub_resource type="Resource" id="task_21"]
+script = ExtResource("2_task")
+text = "Ein Lied anstimmen"
+stat = "songs_played"
+amount = 1
+
+[sub_resource type="Resource" id="task_22"]
+script = ExtResource("2_task")
+text = "Wissen, wo auf der Welt es Pfadi gibt"
+stat = "wissen:weltpfadi"
+amount = 1
+
+[sub_resource type="Resource" id="task_23"]
+script = ExtResource("2_task")
+text = "Einen Stock schnitzen"
+stat = "crafted:wanderstock"
+amount = 1
+
+[sub_resource type="Resource" id="task_24"]
+script = ExtResource("2_task")
+text = "Etwas aus Stoff gestalten"
+stat = "crafted_at:naehtisch"
+amount = 1
+
+[sub_resource type="Resource" id="task_25"]
+script = ExtResource("2_task")
+text = "Spezabzeichen der Wolfstufe verdienen"
+stat = "spez:wolf"
+amount = 8
+
+[resource]
+script = ExtResource("1_script")
+id = "wolf_etappe_2"
+display_name = "Sternwolf"
+icon = ExtResource("icon")
+description = "Der zweite Schritt auf der Spur: mehr können und anderen etwas zeigen."
+category = "stufen"
+order = 1002
+stage = "wolf"
+path = "etappe"
+relation = ""
+tasks = Array[ExtResource("2_task")]([SubResource("task_1"), SubResource("task_2"), SubResource("task_3"), SubResource("task_4"), SubResource("task_5"), SubResource("task_6"), SubResource("task_7"), SubResource("task_8"), SubResource("task_9"), SubResource("task_10"), SubResource("task_11"), SubResource("task_12"), SubResource("task_13"), SubResource("task_14"), SubResource("task_15"), SubResource("task_16"), SubResource("task_17"), SubResource("task_18"), SubResource("task_19"), SubResource("task_20"), SubResource("task_21"), SubResource("task_22"), SubResource("task_23"), SubResource("task_24"), SubResource("task_25")])

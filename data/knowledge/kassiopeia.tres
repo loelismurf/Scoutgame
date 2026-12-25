@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "kassiopeia"
+question = "Wie sieht das Sternbild Kassiopeia aus?"
+answers = Array[String](["Wie ein Kreis", "Wie ein Pfeil", "Wie ein W"])
+correct = 2
+explanation = "Je nach Jahreszeit steht das W auf dem Kopf und wird zum M."

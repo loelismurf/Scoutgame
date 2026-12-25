@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "projekt_planen"
+question = "Was kommt bei einem Vorhaben zuerst?"
+answers = Array[String](["Gemeinsam das Ziel festlegen", "Das Material einkaufen", "Das Schlussfest"])
+correct = 0
+explanation = "Ziel, Schritte, Zuständige, Termin: In dieser Reihenfolge geht am wenigsten vergessen."

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "foto_recht"
+question = "Du möchtest ein Bild von einem Freund veröffentlichen. Was tust du?"
+answers = Array[String](["Vorher fragen", "Sofort hochladen", "Seinen vollen Namen dazuschreiben"])
+correct = 0
+explanation = "Alle haben ein Recht am eigenen Bild."

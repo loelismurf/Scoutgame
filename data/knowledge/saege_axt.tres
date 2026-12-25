@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "saege_axt"
+question = "Du willst ein Brett genau auf Mass kürzen. Was nimmst du?"
+answers = Array[String](["Die Axt", "Die Säge", "Den Hammer"])
+correct = 1
+explanation = "Die Säge schneidet genau, die Axt spaltet."

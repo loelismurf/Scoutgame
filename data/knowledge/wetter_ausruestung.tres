@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "wetter_ausruestung"
+question = "Was tust du, wenn für den Nachmittag in den Bergen Gewitter gemeldet sind?"
+answers = Array[String](["Früh losgehen und am Mittag zurück sein oder verschieben", "Erst am Nachmittag starten", "Die Regenjacke zu Hause lassen"])
+correct = 0
+explanation = "Umkehren ist keine Schande. Der Berg steht morgen noch."

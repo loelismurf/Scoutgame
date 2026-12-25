@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="BadgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/badge_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data_types/badge_task.gd" id="2_task"]
+[ext_resource type="Texture2D" path="res://assets/icons/stages/pfadi_meteorologie.png" id="icon"]
+
+[sub_resource type="Resource" id="task_1"]
+script = ExtResource("2_task")
+text = "Wolken deuten"
+stat = "wissen:wolken"
+amount = 1
+
+[sub_resource type="Resource" id="task_2"]
+script = ExtResource("2_task")
+text = "Wetterregeln kennen"
+stat = "wissen:wetterregeln"
+amount = 1
+
+[sub_resource type="Resource" id="task_3"]
+script = ExtResource("2_task")
+text = "Eine Wetterkarte lesen"
+stat = "wissen:wetterkarte"
+amount = 1
+
+[sub_resource type="Resource" id="task_4"]
+script = ExtResource("2_task")
+text = "Sich bei Gewitter richtig verhalten"
+stat = "wissen:gewitter"
+amount = 1
+
+[sub_resource type="Resource" id="task_5"]
+script = ExtResource("2_task")
+text = "Verschiedenes Wetter draussen erleben"
+stat = "weathers_seen"
+amount = 4
+
+[sub_resource type="Resource" id="task_6"]
+script = ExtResource("2_task")
+text = "Bei Regen draussen sein (Minuten)"
+stat = "rain_min"
+amount = 5
+
+[resource]
+script = ExtResource("1_script")
+id = "pfadi_meteorologie"
+display_name = "Meteorologie"
+icon = ExtResource("icon")
+description = "Das Wetter beobachten und selbst vorhersagen."
+category = "stufen"
+order = 2118
+stage = "pfadi"
+path = "spez"
+relation = "umwelt"
+tasks = Array[ExtResource("2_task")]([SubResource("task_1"), SubResource("task_2"), SubResource("task_3"), SubResource("task_4"), SubResource("task_5"), SubResource("task_6")])

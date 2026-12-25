@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "baderegeln"
+question = "Welche Baderegel ist richtig?"
+answers = Array[String](["Mit vollem Bauch sofort losschwimmen", "Nie überhitzt ins Wasser springen und nie allein weit hinausschwimmen", "In trübe Gewässer einen Kopfsprung machen"])
+correct = 1
+explanation = "Unbekanntes Gewässer kann Hindernisse verbergen."

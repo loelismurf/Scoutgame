@@ -16,6 +16,7 @@ const GATHERING_DIR: String = "res://data/gathering/"
 const SAFETY_HINTS_DIR: String = "res://data/safety_hints/"
 const SKILLS_DIR: String = "res://data/skills/"
 const BADGES_DIR: String = "res://data/badges/"
+const KNOWLEDGE_DIR: String = "res://data/knowledge/"
 const NEEDS_DIR: String = "res://data/needs/"
 const SHOPS_DIR: String = "res://data/shops/"
 const JOBS_DIR: String = "res://data/jobs/"
@@ -97,6 +98,7 @@ var _gather_sources: Dictionary = {}
 var _safety_hints: Dictionary = {}
 var _skills: Dictionary = {}
 var _badges: Dictionary = {}
+var _knowledge: Dictionary = {}
 var _needs: Dictionary = {}
 var _shops: Dictionary = {}
 var _jobs: Dictionary = {}
@@ -147,6 +149,7 @@ func reload() -> void:
 	_safety_hints = _load_by_id(SAFETY_HINTS_DIR)
 	_skills = _load_by_id(SKILLS_DIR)
 	_badges = _load_by_id(BADGES_DIR)
+	_knowledge = _load_by_id(KNOWLEDGE_DIR)
 	_needs = _load_by_id(NEEDS_DIR)
 	_shops = _load_by_id(SHOPS_DIR)
 	_jobs = _load_by_id(JOBS_DIR)
@@ -232,6 +235,11 @@ func get_all_songs() -> Array[SongData]:
 
 func get_skill(id: String) -> SkillData:
 	return _skills.get(id) as SkillData
+
+
+## Wissensfrage zu einer Abzeichen-Aufgabe.
+func get_knowledge(id: String) -> KnowledgeData:
+	return _knowledge.get(id) as KnowledgeData
 
 
 func get_badge(id: String) -> BadgeData:

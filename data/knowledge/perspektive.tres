@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "perspektive"
+question = "Wie zeichnest du einen Berg, der weit weg ist?"
+answers = Array[String](["Grösser und dunkler", "Kleiner und blasser als das, was nah ist", "Gleich gross wie den Baum daneben"])
+correct = 1
+explanation = "So entsteht auf dem flachen Papier Tiefe."

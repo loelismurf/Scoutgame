@@ -1,0 +1,78 @@
+[gd_resource type="Resource" script_class="BadgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/badge_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data_types/badge_task.gd" id="2_task"]
+[ext_resource type="Texture2D" path="res://assets/icons/stages/pfadi_natur.png" id="icon"]
+
+[sub_resource type="Resource" id="task_1"]
+script = ExtResource("2_task")
+text = "Bäume und Sträucher erkennen"
+stat = "wissen:baeume"
+amount = 1
+
+[sub_resource type="Resource" id="task_2"]
+script = ExtResource("2_task")
+text = "Giftige Pflanzen kennen"
+stat = "wissen:giftpflanzen"
+amount = 1
+
+[sub_resource type="Resource" id="task_3"]
+script = ExtResource("2_task")
+text = "Spuren von Tieren lesen"
+stat = "wissen:spuren"
+amount = 1
+
+[sub_resource type="Resource" id="task_4"]
+script = ExtResource("2_task")
+text = "Sich im Wald richtig verhalten"
+stat = "wissen:waldknigge"
+amount = 1
+
+[sub_resource type="Resource" id="task_5"]
+script = ExtResource("2_task")
+text = "Wissen, worauf man beim Feuern achtet"
+stat = "wissen:feuer_regeln"
+amount = 1
+
+[sub_resource type="Resource" id="task_6"]
+script = ExtResource("2_task")
+text = "Verschiedene Tierarten beobachten"
+stat = "animals_seen"
+amount = 6
+
+[sub_resource type="Resource" id="task_7"]
+script = ExtResource("2_task")
+text = "Kräuter sammeln"
+stat = "gathered:kraeuter"
+amount = 10
+
+[sub_resource type="Resource" id="task_8"]
+script = ExtResource("2_task")
+text = "Wilde Früchte sammeln: Beeren"
+stat = "gathered:beeren"
+amount = 10
+
+[sub_resource type="Resource" id="task_9"]
+script = ExtResource("2_task")
+text = "Einen Waldeinsatz leisten: Wege pflegen"
+stat = "job:wegpflege"
+amount = 1
+
+[sub_resource type="Resource" id="task_10"]
+script = ExtResource("2_task")
+text = "Auf dem Bauernhof im Stall helfen"
+stat = "job:stalldienst"
+amount = 1
+
+[resource]
+script = ExtResource("1_script")
+id = "pfadi_natur"
+display_name = "Natur"
+icon = ExtResource("icon")
+description = "Pflanzen und Tiere kennen und achten."
+category = "stufen"
+order = 2119
+stage = "pfadi"
+path = "spez"
+relation = "umwelt"
+tasks = Array[ExtResource("2_task")]([SubResource("task_1"), SubResource("task_2"), SubResource("task_3"), SubResource("task_4"), SubResource("task_5"), SubResource("task_6"), SubResource("task_7"), SubResource("task_8"), SubResource("task_9"), SubResource("task_10")])

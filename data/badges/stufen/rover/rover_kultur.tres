@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="BadgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/badge_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data_types/badge_task.gd" id="2_task"]
+[ext_resource type="Texture2D" path="res://assets/icons/stages/rover_kultur.png" id="icon"]
+
+[sub_resource type="Resource" id="task_1"]
+script = ExtResource("2_task")
+text = "Fremde Dörfer besuchen"
+stat = "villages"
+amount = 35
+
+[sub_resource type="Resource" id="task_2"]
+script = ExtResource("2_task")
+text = "Verschiedene Leute kennenlernen"
+stat = "people_met"
+amount = 18
+
+[sub_resource type="Resource" id="task_3"]
+script = ExtResource("2_task")
+text = "Verschiedene Rezepte ausprobieren"
+stat = "recipes_made"
+amount = 18
+
+[sub_resource type="Resource" id="task_4"]
+script = ExtResource("2_task")
+text = "Wimpel für ein Dorffest liefern"
+stat = "quest:dorf_wimpel"
+amount = 2
+
+[sub_resource type="Resource" id="task_5"]
+script = ExtResource("2_task")
+text = "Eine ganze Geschichte des Tals erleben"
+stat = "stories_completed"
+amount = 1
+
+[resource]
+script = ExtResource("1_script")
+id = "rover_kultur"
+display_name = "Kultur und Internationales"
+icon = ExtResource("icon")
+description = "Andere Orte, Menschen und Bräuche kennenlernen."
+category = "stufen"
+order = 4124
+stage = "rover"
+path = "spez"
+relation = "spirituelles"
+tasks = Array[ExtResource("2_task")]([SubResource("task_1"), SubResource("task_2"), SubResource("task_3"), SubResource("task_4"), SubResource("task_5")])

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "lebensmittel"
+question = "Wie lagerst du im Lager Milch und Käse?"
+answers = Array[String](["In der Sonne", "Kühl, im Schatten und gut verschlossen", "Offen neben dem Abfall"])
+correct = 1
+explanation = "Auch vor Tieren sollten Vorräte geschützt sein."

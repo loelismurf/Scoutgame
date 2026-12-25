@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="BadgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/badge_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data_types/badge_task.gd" id="2_task"]
+[ext_resource type="Texture2D" path="res://assets/icons/stages/wolf_spielen.png" id="icon"]
+
+[sub_resource type="Resource" id="task_1"]
+script = ExtResource("2_task")
+text = "Erklären, was faires Spiel ist"
+stat = "wissen:fairplay"
+amount = 1
+
+[sub_resource type="Resource" id="task_2"]
+script = ExtResource("2_task")
+text = "Ein Spiel gut erklären"
+stat = "wissen:spiel_erklaeren"
+amount = 1
+
+[sub_resource type="Resource" id="task_3"]
+script = ExtResource("2_task")
+text = "Mit Gesten grüssen und spielen"
+stat = "emotes_sent"
+amount = 5
+
+[sub_resource type="Resource" id="task_4"]
+script = ExtResource("2_task")
+text = "Geschicklichkeit üben: Knoten"
+stat = "knots_tied"
+amount = 3
+
+[resource]
+script = ExtResource("1_script")
+id = "wolf_spielen"
+display_name = "Spielen"
+icon = ExtResource("icon")
+description = "Fair spielen und andere mitnehmen."
+category = "stufen"
+order = 1104
+stage = "wolf"
+path = "spez"
+relation = "koerper"
+tasks = Array[ExtResource("2_task")]([SubResource("task_1"), SubResource("task_2"), SubResource("task_3"), SubResource("task_4")])

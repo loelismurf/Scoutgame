@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "transport"
+question = "Jemand ist vom Baum gefallen und hat starke Rückenschmerzen. Was gilt?"
+answers = Array[String](["Schnell ins Zelt tragen", "Nicht bewegen und auf die Rettung warten", "Aufstehen und gehen lassen"])
+correct = 1
+explanation = "Bei Verdacht auf eine Rückenverletzung nur bewegen, wenn Lebensgefahr droht."

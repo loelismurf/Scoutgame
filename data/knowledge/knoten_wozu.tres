@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "knoten_wozu"
+question = "Welcher Knoten macht eine feste Schlaufe, die sich nicht zuzieht?"
+answers = Array[String](["Der Palstek", "Der Samariterknoten", "Der Kreuzbund"])
+correct = 0
+explanation = "Der Samariterknoten verbindet zwei gleich dicke Seile, der Kreuzbund zwei Hölzer."

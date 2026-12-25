@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "massstab"
+question = "Auf der Karte 1:25'000 misst du 4 cm. Wie weit ist das in Wirklichkeit?"
+answers = Array[String](["4 Kilometer", "250 Meter", "1 Kilometer"])
+correct = 2
+explanation = "1 cm entspricht 250 m, 4 cm sind also 1000 m."

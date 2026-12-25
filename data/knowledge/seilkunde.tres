@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "seilkunde"
+question = "Welches Seil ist aus Naturfasern?"
+answers = Array[String](["Ein Nylonseil", "Ein Drahtseil", "Ein Hanfseil"])
+correct = 2
+explanation = "Naturfasern verrotten, wenn sie nass bleiben. Kunstfasern sind stärker, schmelzen aber bei Reibung."

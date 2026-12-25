@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "geschuetzt"
+question = "Du findest eine geschützte Blume. Was tust du?"
+answers = Array[String](["Einen kleinen Strauss pflücken", "Anschauen, vielleicht fotografieren, stehen lassen", "Sie ausgraben und im Garten einpflanzen"])
+correct = 1
+explanation = "Geschützte Pflanzen darf man weder pflücken noch ausgraben."

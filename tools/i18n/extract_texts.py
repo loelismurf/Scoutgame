@@ -27,7 +27,9 @@ TEXT_FIELDS = ["display_name", "description", "greeting", "title", "offer_text",
                "title_patterns", "keepsakes", "intro_patterns", "teaser_patterns", "finale_patterns",
                "offer_patterns", "completion_patterns", "description_patterns", "label_patterns",
                "wanderer_names", "wanderer_greetings", "reference_phrase",
-               "stage_names"]
+               "stage_names",
+               # Wissensfragen (data/knowledge/)
+               "question", "answers", "explanation"]
 # Muster im Code, deren Text angezeigt wird
 CODE_PATTERNS = [
     r'\btr\(\s*"((?:[^"\\]|\\.)*)"',

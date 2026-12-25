@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "morsearten"
+question = "Womit kannst du in der Nacht lautlos morsen?"
+answers = Array[String](["Mit einer Pfeife", "Mit einer Trommel", "Mit einer Taschenlampe"])
+correct = 2
+explanation = "Morsen geht mit Licht, Ton, Flaggen oder elektrischen Impulsen."

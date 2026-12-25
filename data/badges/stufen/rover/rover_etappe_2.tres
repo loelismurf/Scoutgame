@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="BadgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/badge_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data_types/badge_task.gd" id="2_task"]
+[ext_resource type="Texture2D" path="res://assets/icons/stages/rover_etappe_2.png" id="icon"]
+
+[sub_resource type="Resource" id="task_1"]
+script = ExtResource("2_task")
+text = "Das Abzeichen «Unterwegs» haben"
+stat = "badge:rover_etappe_1"
+amount = 1
+
+[sub_resource type="Resource" id="task_2"]
+script = ExtResource("2_task")
+text = "Gute Taten vom Brett erledigen"
+stat = "good_deeds"
+amount = 50
+
+[sub_resource type="Resource" id="task_3"]
+script = ExtResource("2_task")
+text = "Mit dem Förster Wege pflegen"
+stat = "job:wegpflege"
+amount = 5
+
+[sub_resource type="Resource" id="task_4"]
+script = ExtResource("2_task")
+text = "Bei einem Bauprojekt mithelfen"
+stat = "community_contributions"
+amount = 25
+
+[sub_resource type="Resource" id="task_5"]
+script = ExtResource("2_task")
+text = "Im Lager das Ämtli Sanität übernehmen"
+stat = "quest:aemtli_sanitaet"
+amount = 3
+
+[sub_resource type="Resource" id="task_6"]
+script = ExtResource("2_task")
+text = "Energieformen vergleichen"
+stat = "wissen:energie"
+amount = 1
+
+[sub_resource type="Resource" id="task_7"]
+script = ExtResource("2_task")
+text = "Nachrichten prüfen"
+stat = "wissen:quellen"
+amount = 1
+
+[sub_resource type="Resource" id="task_8"]
+script = ExtResource("2_task")
+text = "Eine verletzte Person überwachen"
+stat = "wissen:ueberwachen"
+amount = 1
+
+[sub_resource type="Resource" id="task_9"]
+script = ExtResource("2_task")
+text = "Den Seegrund aufräumen"
+stat = "quest:gt_seegrund"
+amount = 3
+
+[sub_resource type="Resource" id="task_10"]
+script = ExtResource("2_task")
+text = "Das Sternenlager mitfeiern"
+stat = "quest:main_7_5"
+amount = 1
+
+[sub_resource type="Resource" id="task_11"]
+script = ExtResource("2_task")
+text = "Spezabzeichen der Roverstufe verdienen"
+stat = "spez:rover"
+amount = 6
+
+[resource]
+script = ExtResource("1_script")
+id = "rover_etappe_2"
+display_name = "Engagement"
+icon = ExtResource("icon")
+description = "Die eigenen Fähigkeiten für andere einsetzen."
+category = "stufen"
+order = 4002
+stage = "rover"
+path = "etappe"
+relation = ""
+tasks = Array[ExtResource("2_task")]([SubResource("task_1"), SubResource("task_2"), SubResource("task_3"), SubResource("task_4"), SubResource("task_5"), SubResource("task_6"), SubResource("task_7"), SubResource("task_8"), SubResource("task_9"), SubResource("task_10"), SubResource("task_11")])

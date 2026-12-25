@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "sternbilder"
+question = "Drei Sterne in einer Reihe bilden einen Gürtel. Welches Wintersternbild ist das?"
+answers = Array[String](["Der Schwan", "Der Kleine Bär", "Orion"])
+correct = 2
+explanation = "Orion sieht man in den Winternächten gut im Süden."

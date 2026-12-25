@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "daten"
+question = "Jemand Unbekanntes fragt im Chat nach deiner Adresse. Was tust du?"
+answers = Array[String](["Nichts verraten und es einer erwachsenen Person sagen", "Die Adresse schicken", "Nach seiner Adresse fragen und dann tauschen"])
+correct = 0
+explanation = "Auch im Spiel gilt: keine echten Namen, Adressen oder Telefonnummern."

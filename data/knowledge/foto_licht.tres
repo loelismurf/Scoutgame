@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "foto_licht"
+question = "Wo steht die Sonne, damit dein Porträt gut beleuchtet ist?"
+answers = Array[String](["Direkt hinter der Person", "Schräg hinter dir", "Es muss dunkel sein"])
+correct = 1
+explanation = "Gegen die Sonne wird das Gesicht dunkel. Als Scherenschnitt kann das aber schön sein."

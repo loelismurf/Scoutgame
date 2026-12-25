@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="BadgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/badge_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data_types/badge_task.gd" id="2_task"]
+[ext_resource type="Texture2D" path="res://assets/icons/stages/wolf_kochen.png" id="icon"]
+
+[sub_resource type="Resource" id="task_1"]
+script = ExtResource("2_task")
+text = "Auch im Lager auf Hygiene achten"
+stat = "wissen:hygiene"
+amount = 1
+
+[sub_resource type="Resource" id="task_2"]
+script = ExtResource("2_task")
+text = "Über dem Feuer kochen"
+stat = "crafted_at:feuerstelle"
+amount = 3
+
+[sub_resource type="Resource" id="task_3"]
+script = ExtResource("2_task")
+text = "Verschiedene Rezepte ausprobieren"
+stat = "recipes_made"
+amount = 3
+
+[resource]
+script = ExtResource("1_script")
+id = "wolf_kochen"
+display_name = "Kochen"
+icon = ExtResource("icon")
+description = "In der Küche mithelfen."
+category = "stufen"
+order = 1117
+stage = "wolf"
+path = "spez"
+relation = "mitmenschen"
+tasks = Array[ExtResource("2_task")]([SubResource("task_1"), SubResource("task_2"), SubResource("task_3")])

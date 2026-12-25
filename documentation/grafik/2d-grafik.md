@@ -20,6 +20,11 @@ Die gemalten Bilder aus Grafik-Auftrag 14 in den Fenstern, auf der Karte und an 
 | Talkarte | Startmenü und Infotafeln | – |
 | Holzschilder | Bäckerei, Laden, Gasthaus «Zur Linde», Pfadiheim (nach dem Renovieren), Bahnhof | `SIGNS` in `tools/world/make_world.py` |
 
+## Abzeichen der vier Stufen
+
+111 Bilder in `assets/icons/stages/`, gezeichnet von `tools/textures/build_stage_badges.py` aus vorhandenen Motiven. Form = Stufe
+(Wolf rund, Pfadi Rechteck, Pio Sechseck, Rover Raute), Farbe = Beziehung. Mehr: [Abzeichen](../gameplay/abzeichen.md).
+
 ## Ein Abzeichen mit Bild anlegen
 
 64 Motive liegen in `assets/icons/badges/`, 23 davon sind vergeben. Neues Abzeichen: Datei in `data/badges/` kopieren,

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "feuer_regeln"
+question = "Es ist seit Wochen trocken und es windet stark. Was machst du mit dem Lagerfeuer?"
+answers = Array[String](["Ein besonders grosses Feuer machen, damit es nicht ausgeht", "Kein Feuer machen und das Feuerverbot prüfen", "Das Feuer direkt am Waldrand machen"])
+correct = 1
+explanation = "Bei Trockenheit und Wind fliegen Funken weit. Ob Feuer erlaubt ist, sagt dir der Kanton."

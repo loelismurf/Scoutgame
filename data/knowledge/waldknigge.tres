@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "waldknigge"
+question = "Du siehst ein Rehkitz allein im Gras. Was tust du?"
+answers = Array[String](["Nicht anfassen und leise weggehen", "Es streicheln", "Es mit nach Hause nehmen"])
+correct = 0
+explanation = "Die Mutter ist meist in der Nähe. Riecht das Kitz nach Mensch, nimmt sie es vielleicht nicht mehr an."

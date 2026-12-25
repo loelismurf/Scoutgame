@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="BadgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/badge_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data_types/badge_task.gd" id="2_task"]
+[ext_resource type="Texture2D" path="res://assets/icons/stages/rover_etappe_3.png" id="icon"]
+
+[sub_resource type="Resource" id="task_1"]
+script = ExtResource("2_task")
+text = "Das Abzeichen «Engagement» haben"
+stat = "badge:rover_etappe_2"
+amount = 1
+
+[sub_resource type="Resource" id="task_2"]
+script = ExtResource("2_task")
+text = "Einen Samstag mit dem Wolfsrudel leiten"
+stat = "quest:side_rudelsamstag"
+amount = 5
+
+[sub_resource type="Resource" id="task_3"]
+script = ExtResource("2_task")
+text = "Ein Lager planen und starten"
+stat = "camps_planned"
+amount = 8
+
+[sub_resource type="Resource" id="task_4"]
+script = ExtResource("2_task")
+text = "Ein Lager erleben"
+stat = "camps_done"
+amount = 8
+
+[sub_resource type="Resource" id="task_5"]
+script = ExtResource("2_task")
+text = "Jüngere ohne Druck fördern"
+stat = "wissen:erziehung_ohne_druck"
+amount = 1
+
+[sub_resource type="Resource" id="task_6"]
+script = ExtResource("2_task")
+text = "Wissen, was gute Leitung ausmacht"
+stat = "wissen:leiten"
+amount = 1
+
+[sub_resource type="Resource" id="task_7"]
+script = ExtResource("2_task")
+text = "Ein Vorhaben gemeinsam auswerten"
+stat = "wissen:rueckblick"
+amount = 1
+
+[sub_resource type="Resource" id="task_8"]
+script = ExtResource("2_task")
+text = "Ein grosses Bauprojekt mit abschliessen"
+stat = "projects_built"
+amount = 4
+
+[sub_resource type="Resource" id="task_9"]
+script = ExtResource("2_task")
+text = "Zu zweit die Seilbrücke am Tannbach meistern"
+stat = "coop_missions"
+amount = 5
+
+[sub_resource type="Resource" id="task_10"]
+script = ExtResource("2_task")
+text = "Eine ganze Geschichte des Tals erleben"
+stat = "stories_completed"
+amount = 1
+
+[sub_resource type="Resource" id="task_11"]
+script = ExtResource("2_task")
+text = "Spezabzeichen der Roverstufe verdienen"
+stat = "spez:rover"
+amount = 12
+
+[resource]
+script = ExtResource("1_script")
+id = "rover_etappe_3"
+display_name = "Weitergeben"
+icon = ExtResource("icon")
+description = "Was man selbst gelernt hat, an die Nächsten weitergeben."
+category = "stufen"
+order = 4003
+stage = "rover"
+path = "etappe"
+relation = ""
+tasks = Array[ExtResource("2_task")]([SubResource("task_1"), SubResource("task_2"), SubResource("task_3"), SubResource("task_4"), SubResource("task_5"), SubResource("task_6"), SubResource("task_7"), SubResource("task_8"), SubResource("task_9"), SubResource("task_10"), SubResource("task_11")])

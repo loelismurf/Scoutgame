@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "geschichte"
+question = "Wo fand 1907 das erste Pfadilager statt?"
+answers = Array[String](["Auf der Insel Brownsea in England", "Im Schweizer Nationalpark", "Auf dem Eiffelturm"])
+correct = 0
+explanation = "Robert Baden-Powell probierte dort mit rund zwanzig Jungen aus, was daraus werden könnte."

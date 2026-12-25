@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "hygiene"
+question = "Wann wäschst du dir im Lager sicher die Hände?"
+answers = Array[String](["Nach dem WC und vor dem Essen", "Nur am Abreisetag", "Nur wenn es regnet"])
+correct = 0
+explanation = "Saubere Hände verhindern die meisten Lagerkrankheiten."

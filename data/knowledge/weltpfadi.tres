@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "weltpfadi"
+question = "In wie vielen Ländern gibt es Pfadis?"
+answers = Array[String](["In über 170", "Nur in Europa", "In genau 20"])
+correct = 0
+explanation = "Pfadi gibt es fast überall. Nur in wenigen Ländern ist sie verboten oder unbekannt."

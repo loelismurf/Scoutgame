@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "polarstern"
+question = "Wie findest du den Polarstern?"
+answers = Array[String](["Es ist immer der hellste Stern", "Die hintere Kante des Grossen Wagens fünfmal verlängern", "Er steht genau im Süden"])
+correct = 1
+explanation = "Der Polarstern zeigt Norden."

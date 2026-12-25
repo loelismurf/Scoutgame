@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "feuer_arten"
+question = "Wie ist ein Pyramidenfeuer aufgebaut?"
+answers = Array[String](["Die Hölzer stehen schräg zusammen wie ein Tipi", "Ein einzelner dicker Stamm liegt flach am Boden", "Nasses Laub deckt das Holz ganz zu"])
+correct = 0
+explanation = "In der Pyramide bekommt das Feuer viel Luft: Es brennt schnell und hell."

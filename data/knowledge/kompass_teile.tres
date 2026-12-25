@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "kompass_teile"
+question = "Was zeigt die Magnetnadel des Kompasses?"
+answers = Array[String](["Den kürzesten Weg nach Hause", "Die Richtung nach magnetisch Nord", "Die Höhe über Meer"])
+correct = 1
+explanation = "Metall und Magnete in der Nähe lenken die Nadel ab."

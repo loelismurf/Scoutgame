@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "uniform"
+question = "Warum tragen Pfadis Hemd und Krawatte?"
+answers = Array[String](["Damit man sieht, dass alle dazugehören und gleich viel zählen", "Damit niemand friert", "Damit man die Reichsten erkennt"])
+correct = 0
+explanation = "Mit der gleichen Kleidung spielt es keine Rolle, wer sich was leisten kann."

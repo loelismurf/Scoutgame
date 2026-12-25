@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="BadgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/badge_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data_types/badge_task.gd" id="2_task"]
+[ext_resource type="Texture2D" path="res://assets/icons/stages/wolf_turnen.png" id="icon"]
+
+[sub_resource type="Resource" id="task_1"]
+script = ExtResource("2_task")
+text = "Wissen, warum man sich aufwärmt"
+stat = "wissen:aufwaermen"
+amount = 1
+
+[sub_resource type="Resource" id="task_2"]
+script = ExtResource("2_task")
+text = "Zu Fuss unterwegs (Meter)"
+stat = "walked_m"
+amount = 3000
+
+[sub_resource type="Resource" id="task_3"]
+script = ExtResource("2_task")
+text = "Zielen üben: Bogenschiessen"
+stat = "archery_rounds"
+amount = 1
+
+[resource]
+script = ExtResource("1_script")
+id = "wolf_turnen"
+display_name = "Turnen"
+icon = ExtResource("icon")
+description = "Sich viel bewegen."
+category = "stufen"
+order = 1101
+stage = "wolf"
+path = "spez"
+relation = "koerper"
+tasks = Array[ExtResource("2_task")]([SubResource("task_1"), SubResource("task_2"), SubResource("task_3")])

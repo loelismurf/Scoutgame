@@ -142,6 +142,13 @@ func add_stat(key: String, amount: int = 1) -> void:
 	changed.emit()
 
 
+## Mehrere Zähler mit nur einer Änderungsmeldung erhöhen.
+func add_stats(amounts: Dictionary) -> void:
+	for key: String in amounts:
+		stats[key] = stats.get(key, 0) + int(amounts[key])
+	changed.emit()
+
+
 ## Zähler auf mindestens diesen Wert setzen (z. B. erreichtes Story-Kapitel).
 func raise_stat(key: String, value: int) -> void:
 	if value > stats.get(key, 0):
@@ -160,10 +167,19 @@ func has_badge(badge_id: String) -> bool:
 ## Prüft alle Abzeichen und vergibt die neu verdienten. Gibt sie zurück (für Meldungen).
 func award_badges(all_badges: Array) -> Array[BadgeData]:
 	var earned: Array[BadgeData] = []
-	for badge: BadgeData in all_badges:
-		if not has_badge(badge.id) and get_stat(badge.stat) >= badge.amount:
+	var found: bool = true
+	while found:  # Ein Abzeichen kann das nächste auslösen: Etappen zählen Spezabzeichen.
+		found = false
+		for badge: BadgeData in all_badges:
+			if has_badge(badge.id) or not badge.is_reached(self):
+				continue
 			badges.append(badge.id)
 			earned.append(badge)
+			stats["badge:" + badge.id] = 1
+			if badge.path == "spez":
+				var key: String = "spez:" + badge.stage
+				stats[key] = get_stat(key) + 1
+			found = true
 	if not earned.is_empty():
 		changed.emit()
 	return earned

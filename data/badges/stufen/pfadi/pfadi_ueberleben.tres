@@ -1,0 +1,90 @@
+[gd_resource type="Resource" script_class="BadgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/badge_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data_types/badge_task.gd" id="2_task"]
+[ext_resource type="Texture2D" path="res://assets/icons/stages/pfadi_ueberleben.png" id="icon"]
+
+[sub_resource type="Resource" id="task_1"]
+script = ExtResource("2_task")
+text = "Essbare Wildpflanzen sicher bestimmen"
+stat = "wissen:essbar"
+amount = 1
+
+[sub_resource type="Resource" id="task_2"]
+script = ExtResource("2_task")
+text = "Ein Biwak vorbereiten"
+stat = "wissen:biwak"
+amount = 1
+
+[sub_resource type="Resource" id="task_3"]
+script = ExtResource("2_task")
+text = "Wissen, wie Feuer ohne Zündholz geht"
+stat = "wissen:feuer_ohne"
+amount = 1
+
+[sub_resource type="Resource" id="task_4"]
+script = ExtResource("2_task")
+text = "Sich bei Gewitter richtig verhalten"
+stat = "wissen:gewitter"
+amount = 1
+
+[sub_resource type="Resource" id="task_5"]
+script = ExtResource("2_task")
+text = "Gefahren in der Natur kennen"
+stat = "wissen:naturgefahren"
+amount = 1
+
+[sub_resource type="Resource" id="task_6"]
+script = ExtResource("2_task")
+text = "In der Natur keine Spuren hinterlassen"
+stat = "wissen:keine_spuren"
+amount = 1
+
+[sub_resource type="Resource" id="task_7"]
+script = ExtResource("2_task")
+text = "Eigenes Werkzeug herstellen: ein Beil"
+stat = "crafted:beil"
+amount = 1
+
+[sub_resource type="Resource" id="task_8"]
+script = ExtResource("2_task")
+text = "Beeren sammeln"
+stat = "gathered:beeren"
+amount = 10
+
+[sub_resource type="Resource" id="task_9"]
+script = ExtResource("2_task")
+text = "Pilze sammeln"
+stat = "gathered:pilze"
+amount = 10
+
+[sub_resource type="Resource" id="task_10"]
+script = ExtResource("2_task")
+text = "Feuer transportieren: Fackeln herstellen"
+stat = "crafted:fackel"
+amount = 2
+
+[sub_resource type="Resource" id="task_11"]
+script = ExtResource("2_task")
+text = "Bei Regen draussen sein (Minuten)"
+stat = "rain_min"
+amount = 5
+
+[sub_resource type="Resource" id="task_12"]
+script = ExtResource("2_task")
+text = "Einen Schlafsack nähen"
+stat = "crafted:schlafsack"
+amount = 1
+
+[resource]
+script = ExtResource("1_script")
+id = "pfadi_ueberleben"
+display_name = "Überleben in der Natur"
+icon = ExtResource("icon")
+description = "Mit wenig Hilfsmitteln draussen zurechtkommen."
+category = "stufen"
+order = 2108
+stage = "pfadi"
+path = "spez"
+relation = "koerper"
+tasks = Array[ExtResource("2_task")]([SubResource("task_1"), SubResource("task_2"), SubResource("task_3"), SubResource("task_4"), SubResource("task_5"), SubResource("task_6"), SubResource("task_7"), SubResource("task_8"), SubResource("task_9"), SubResource("task_10"), SubResource("task_11"), SubResource("task_12")])

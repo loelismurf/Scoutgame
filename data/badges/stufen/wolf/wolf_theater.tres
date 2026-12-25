@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="BadgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/badge_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data_types/badge_task.gd" id="2_task"]
+[ext_resource type="Texture2D" path="res://assets/icons/stages/wolf_theater.png" id="icon"]
+
+[sub_resource type="Resource" id="task_1"]
+script = ExtResource("2_task")
+text = "Wissen, worauf es auf der Bühne ankommt"
+stat = "wissen:theater"
+amount = 1
+
+[sub_resource type="Resource" id="task_2"]
+script = ExtResource("2_task")
+text = "Verschiedene Gesten vorführen"
+stat = "emotes_used"
+amount = 4
+
+[sub_resource type="Resource" id="task_3"]
+script = ExtResource("2_task")
+text = "Publikum suchen: Leute kennenlernen"
+stat = "people_met"
+amount = 3
+
+[resource]
+script = ExtResource("1_script")
+id = "wolf_theater"
+display_name = "Theater"
+icon = ExtResource("icon")
+description = "Vor anderen etwas vorspielen."
+category = "stufen"
+order = 1108
+stage = "wolf"
+path = "spez"
+relation = "persoenlichkeit"
+tasks = Array[ExtResource("2_task")]([SubResource("task_1"), SubResource("task_2"), SubResource("task_3")])

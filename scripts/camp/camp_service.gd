@@ -177,6 +177,7 @@ func request_start(player_id: int) -> RequestResult:
 	_server.player_message.emit(player_id, template.title,
 		tr("Motto: «%s». Das Lager findet auf der %s statt. Erster Programmpunkt: %s.") % [
 			template.motto, template.location, _block_title(template, state.camp.current_block())])
+	_server.count_stat(player_id, "camps_planned")
 	fields.settle(player_id)
 	_start_duties(player_id)
 	_start_current_block(player_id)

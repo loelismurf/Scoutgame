@@ -1041,3 +1041,10 @@ Vorlage für neue Einträge:
 - Entscheid: Die Hängebrücke steht einmal pro Welt, gehört der Welt und wird vom Server angelegt. Ist sie fertig, gilt das Ziel für alle.
 - Alternativen: eine Brücke pro Person (dann liefe man durch die Luft der anderen).
 - Folgen: Wer später in eine Welt kommt, baut sie nicht mehr selbst. Das Material reicht für eine Person allein.
+
+## E-075: Abzeichen der vier Stufen mit Aufgabenlisten
+- Datum: 2026-12-25
+- Entscheid: 111 Abzeichen (Etappen und Spezabzeichen für Wolf, Pfadi, Pio, Rover) mit Aufgaben aus Zählern und Wissensfragen. Texte in eigenen Worten,
+  Bilder selbst gezeichnet: Form und Farbe lehnen sich an die echten Abzeichen an, Vorlagen der PBS sind nicht im Spiel.
+- Alternativen: nur ein Zähler pro Abzeichen (zu wenig nah an den Büchlein); die Originalbilder verwenden (Rechte nicht geklärt).
+- Folgen: Inhalte stehen in einer Python-Tabelle und werden als `.tres` erzeugt. Pio- und Roverstufe sind erfunden und sollten mit Leitenden geprüft werden.

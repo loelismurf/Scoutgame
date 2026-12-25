@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "einschneiden"
+question = "Du peilst zwei bekannte Gipfel an und zeichnest die Linien auf die Karte. Was findest du heraus?"
+answers = Array[String](["Meinen eigenen Standort", "Die Höhe der Gipfel", "Die Uhrzeit"])
+correct = 0
+explanation = "Das ist Rückwärtseinschneiden: Wo sich die Linien kreuzen, stehst du."

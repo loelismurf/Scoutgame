@@ -3,12 +3,12 @@
 Arbeitsliste zum [Entwicklungsplan](documentation/konzept/09-entwicklungsplan.md). Nach jedem erledigten
 Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar, wo es weitergeht.
 
-**Nächster offener Punkt:** Spieltest der ganzen Geschichte (Kapitel 1–7) mit echten Personen, dabei Geräusche anhören und Baukosten messen;
+**Nächster offener Punkt:** Spieltest der ganzen Geschichte (Kapitel 1–7) mit echten Personen, dabei Geräusche anhören und Baukosten messen, Mengen der Stufen-Abzeichen (E-075) prüfen;
 danach «Server-Betrieb & Moderation» aus dem Ausbau zur Alpha. Block E ist programmiert (E-036, E-037); Block D ist programmiert; Spielspass-Test 2 und Tag
 `v0.2-slice` siehe unten.
 **Grafik:** Auftrag 0 (Blender-Werkzeuge, E-040), Auftrag 1 (Stil-Test, 10 Objekte, E-044), Auftrag 2 (Licht und Atmosphäre, E-056) und
 Aufträge 3 (Vegetation, E-045), 4 (Sammelstellen), 5 (Bausätze), 6 (Bauten, E-048), 7 (Orte, E-049 bis E-051), 8 (Requisiten), 9 (Gegenstände), 10 (Leute im Dorf, E-052, und Aussehen der Spielfigur, E-055), 11 (Bewegungen), 12 (Tiere, E-053), 13 (Effekte, E-054) und 14 (2D-Grafik) umgesetzt.
-Damit sind alle Aufträge 0–14 umgesetzt. **Geräusche (E-071), Angeln, Bogen und Musik, Kleider im Laden (E-073) und die Kapitel 4–7 (E-072, E-074) sind drin. Als Nächstes: die ganze Geschichte mit echten Personen spielen, Geräusche anhören, dann Server-Betrieb und Moderation.** Bilder:
+Damit sind alle Aufträge 0–14 umgesetzt. **Abzeichen der vier Stufen (E-075), Geräusche (E-071), Angeln, Bogen und Musik, Kleider im Laden (E-073) und die Kapitel 4–7 (E-072, E-074) sind drin. Als Nächstes: die ganze Geschichte mit echten Personen spielen, Geräusche anhören, dann Server-Betrieb und Moderation.** Bilder:
 ([Copilot-Auftrag](documentation/grafik/copilot-auftrag-objekte.md)). Vor einer Veröffentlichung: Rechte der Copilot-Bilder klären.
 **Am Schluss gesammelt (macht der Entwickler):** Stil-Test M4 auf dem Referenz-PC (Schaukasten `tests/art/kit_showcase.tscn`),
 Test auf echtem schwachem PC ([Ablauf](documentation/spieltests/schwacher-pc.md)),
@@ -179,6 +179,7 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
   [Welt und Zonen](documentation/architecture/welt-und-zonen.md#bodenschichten-und-texturen))
 - [x] Alltagssysteme: Fähigkeiten, Pfadi-Rang, 20 Abzeichen, Batzen, 2 Jobs, Läden, Gute-Tat-Brett,
       Energie (Bedürfnis-System E-008), Spielzeit & Wetter (4 Wo.)
+  - [x] Abzeichen der vier Stufen: 12 Etappen, 99 Spezabzeichen, 112 Wissensfragen (E-075) → [Abzeichen](documentation/gameplay/abzeichen.md)
   - [x] Fähigkeiten (10), Pfadi-Rang mit Titeln, 20 Abzeichen, Batzen – `Progression`, Pfadi-Pass (P),
     Quest-Belohnungen mit XP/Batzen ([Alltagssysteme](documentation/gameplay/alltagssysteme.md))
   - [x] 2 Jobs (Bäckerei, Wegpflege), 2 Läden, Gute-Tat-Brett (7 gute Taten), Energie – Jobs/gute Taten als
@@ -367,3 +368,4 @@ Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
 | 2026-12-24 | Pfadiheime und Eigenheime in jedem erzeugten Dorf (E-066): `TerrainLot`, `HomeService`, `HomeRules`, `HomePlacer`, Heim-Fenster, 558 Bauelemente, 16 Raumarten, 11 Bilderbücher, 3 Baupläne; Falkennest: Treppe und Nähtisch behoben → [Heime](documentation/gameplay/heime.md) | GUT 408/408 (nach dem Zusammenführen mit den Umbauten 432/432), Rauchtest und Netzwerktest bestanden (auch mit 572 Bauten beim Beitritt), Bildertour `--nur=bauheim` und `--nur=heim` geprüft |
 | 2026-12-24 | Rezepte an Feuerstelle, Backofen und Nähtisch, Pilze und Kräuter (E-067); Marktstände, gesuchte Ware und acht Aufgaben in den Dörfern (E-068); Lagerfelder mit Pflicht zum Abbau (E-069); Ultra schneller (E-070) → [Bauen](documentation/gameplay/bauen.md), [Lager](documentation/gameplay/lager.md) | GUT 449/449, Smoke- und Netzwerktest bestanden; Alp Ultra 64 FPS (vorher 43) |
 | 2026-12-25 | Geräusche und Schläge im Takt (E-071); Angeln, Bogenschiessen, Musik am Feuer; Kleider im Laden (E-073); Kapitel 4–7 mit Wolfsrudel, Hängebrücke des Tals (E-074), Nebeltal, Ruine Hohenfels und Sternenlager (E-072); behoben: «!» über ausgeblendeten Figuren, Begleiter und Geschichte blendeten dieselbe Figur gegeneinander ein | GUT 480/480, Rauchtest und Netzwerktest bestanden, Bilder in beiden Renderern geprüft; «Hoch» 107–150 FPS (1920 × 1080); Geräusche nur gemessen, nicht angehört |
+| 2026-12-25 | Abzeichen der vier Stufen (E-075): 111 Abzeichen mit Aufgabenlisten, 112 Wissensfragen, neue Zähler (Strecke, Schwimmen, Sterne, Wetter, Tiere, Leute, Mahlzeiten …), Album nach Stufe und Pfad, 111 Bilder; behoben: Mithilfe bei Bauprojekten wurde nie gezählt, «Mit angepackt» war nicht verdienbar → [Abzeichen](documentation/gameplay/abzeichen.md) | GUT 496/496, Rauchtest und Netzwerktest bestanden, Album im Bild geprüft; Mengen noch nicht mit Personen gespielt |

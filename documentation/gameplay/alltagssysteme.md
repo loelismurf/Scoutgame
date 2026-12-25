@@ -19,11 +19,12 @@ Jeder Spieler hat im Server-Zustand (`PlayerState.progression`, Klasse
 | `stats` | **Zähler** für Abzeichen, z. B. `quests_completed`, `gathered`, `good_deeds`, `discoveries` (Entdeckungsorte, [Welt und Zonen](../architecture/welt-und-zonen.md#entdeckungsorte-und-sammelstellen-in-der-ganzen-welt)) |
 | `badges` | IDs der verdienten **Abzeichen** |
 
-Der Server vergibt Fortschritt nur über vier Funktionen in `scripts/multiplayer/server.gd`:
+Der Server vergibt Fortschritt nur über diese Funktionen in `scripts/multiplayer/server.gd`:
 
 - `grant_xp(player_id, menge, fähigkeiten)` – dieselbe XP zählt zum Rang *und* (aufgeteilt) zu den Fähigkeiten.
 - `grant_batzen(player_id, menge)`
 - `count_stat(player_id, zähler, menge)` – Zähler erhöhen («noch eine gute Tat»).
+- `count_stats(player_id, {zähler: menge})` – mehrere Zähler auf einmal; `count_first(player_id, merker, zähler)` – nur beim ersten Mal.
 - `raise_stat(player_id, zähler, wert)` – Zähler auf mindestens einen Wert setzen («Kapitel 2 erreicht»).
 
 Nach jeder dieser Funktionen prüft der Server alle Abzeichen. Ist ein Zähler gross genug, gibt es das
@@ -34,7 +35,7 @@ Automatisch gezählt werden schon: `quests_completed`, `quest:<id>`, `gathered`,
 
 Anzeige: **Pfadi-Pass** (Taste **P** oder im Pausenmenü) – Rang mit Titel, Fortschrittsbalken, Batzen,
 alle Fähigkeiten mit Stufe (Maus darüber: nächste Freischaltung) und das Abzeichen-Album.
-Geheime Abzeichen zeigen «???», bis man sie hat.
+Geheime Abzeichen zeigen «???», bis man sie hat. Die Abzeichen der vier Stufen haben Aufgabenlisten: [Abzeichen](abzeichen.md).
 
 ### Werte zum Verändern
 

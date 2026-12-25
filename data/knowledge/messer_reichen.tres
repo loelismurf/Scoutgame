@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="KnowledgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/knowledge_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "messer_reichen"
+question = "Wie gibst du ein Sackmesser weiter?"
+answers = Array[String](["Zugeklappt", "Offen, mit der Klinge voraus", "Ich werfe es"])
+correct = 0
+explanation = "Und wer es bekommt, sagt danke: So weiss man, dass es sicher in der Hand liegt."
