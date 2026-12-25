@@ -1,6 +1,6 @@
 # Bauen: heute und Zielbild
 
-Stand: 2026-12-21. Entscheidung: [E-046](../architecture/entscheidungen.md).
+Stand: 2026-12-25. Entscheidung: [E-046](../architecture/entscheidungen.md).
 
 - **Teil 1** beschreibt, was im Spiel **ist**.
 - **Teil 2** beschreibt, was **werden soll**: Eigenheim, Vereinsheim und Lager, dazu Dörfer, die von
@@ -33,14 +33,29 @@ steckt man ein eigenes Grundstück ab: [Pfadiheime und Eigenheime](heime.md).
 
 ## 1.2 Was man bauen kann
 
-| Bau | Kosten | Grundfläche | Besonderes |
-|---|---|---|---|
-| Sitzbank | 6 Holz, 2 Bretter | 1,8 × 0,7 m | sofort fertig |
-| Feuerstelle | 10 Steine, 4 Holz | 1,6 × 1,6 m | sofort fertig |
-| Waldhütte | 60 Holz, 20 Bretter, 10 Seile, 6 Steine | 5,4 × 5,4 m | 4 Etappen, Baukunst Stufe 4, gemeinsam ([Gemeinsames Bauen](gemeinsames-bauen.md)) |
+| Bau | Kosten | Grundfläche | Wo | Besonderes |
+|---|---|---|---|---|
+| Sitzbank | 6 Holz, 2 Bretter | 1,8 × 0,7 m | Bauzone, Lagerfeld | sofort fertig |
+| Feuerstelle | 10 Steine, 4 Holz | 1,6 × 1,6 m | Bauzone, Lagerfeld | sofort fertig, zum Kochen |
+| Nähtisch | 4 Holz, 4 Bretter, 2 Nägel | 1,6 × 0,9 m | Bauzone | sofort fertig, für Blachen, Decken und Wimpel |
+| Waldhütte | 60 Holz, 20 Bretter, 10 Seile, 6 Steine | 5,4 × 5,4 m | Bauzone | 4 Etappen, Baukunst Stufe 4 |
+| Baumhaus | 80 Holz, 40 Bretter, 20 Seile, 10 Nägel | 4,4 × 4,4 m | Baumhaus-Baum | 4 Etappen, Baukunst Stufe 6 |
+| Aussichtsturm | 120 Holz, 60 Bretter, 30 Seile, 20 Steine | 5,2 × 5,2 m | Bauzone | 5 Etappen, Baukunst Stufe 8 |
+| Zweierzelt | 2 Blachen, 4 Zeltpflöcke | 2,1 × 2,4 m | Lagerfeld | sofort fertig |
+| Gruppenzelt | 4 Blachen, 8 Zeltpflöcke, 1 Seil | 7 × 7 m | Lagerfeld | sofort fertig |
+| Lagertor | 8 Holz, 2 Seile | 4,4 × 0,6 m | Lagerfeld | sofort fertig |
+| Fahnenmast | 4 Holz, 1 Seil, 1 Wimpel | 0,8 × 0,8 m | Lagerfeld | sofort fertig |
+| Wimpelkette | 2 Holz, 1 Seil, 2 Wimpel | 5,3 × 0,4 m | Lagerfeld | sofort fertig |
+| Lagertisch | 4 Bretter, 4 Nägel | 2 × 1,8 m | Lagerfeld | sofort fertig |
+| Eigenheim (Grundstück) | 6 Holz, 2 Seile | 16 × 16 m | Dorf im offenen Land | danach Teil für Teil ([Heime](heime.md)) |
+| Pfadiheim (Grundstück) | 10 Holz, 4 Seile | 28 × 28 m | Dorf im offenen Land | für die Abteilung ([Heime](heime.md)) |
+| Hängebrücke | 10 Holz, 14 Bretter, 6 Seile, 8 Steine, 6 Nägel | 22 × 3 m | feste Stelle an der Schlucht | 3 Etappen, Bau des ganzen Tals, nicht im Baumenü |
 
-Das Baumenü (B) zeigt überall alle drei, auch wenn man gerade nicht in einer Bauzone steht. Jeder Bau ist in
-jeder Bauzone erlaubt.
+Bauten mit Etappen baut man allein oder zusammen: [Gemeinsames Bauen](gemeinsames-bauen.md). «Lagerfeld» heisst: nur auf dem
+eigenen Lagerfeld, solange das Lager läuft (siehe 1.4).
+
+Das Baumenü (B) zeigt überall alle Bauten ausser der Hängebrücke, auch wenn sie am Ort, wo man gerade steht, nicht erlaubt sind.
+Wo ein Bau stehen darf, legt `allowed_in` in `data/buildings/*.tres` fest.
 
 ## 1.3 Ablauf
 

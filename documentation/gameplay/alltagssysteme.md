@@ -157,7 +157,7 @@ Zwei Bretter (beim Pfadiheim und auf dem Dorfplatz) zeigen dieselben, persönlic
 | Wert | Datei |
 |---|---|
 | Anzahl Zettel (Start, pro Tag, höchstens), Batzen pro Tat | `data/balancing/good_deeds.tres` |
-| Aufgaben-Pool (7 Stück) | `data/quests/daily/*.tres` (Kategorie `daily`, `repeatable`) |
+| Aufgaben-Pool (10 Stück) | `data/quests/daily/*.tres` (Kategorie `daily`, `repeatable`) |
 | Wiederholungs-Faktoren, Entdeckerbonus | `data/balancing/progression.tres` |
 
 **Neue gute Tat:** Datei in `data/quests/daily/` mit vorhandenen Zieltypen; braucht sie eine neue Stelle in der
