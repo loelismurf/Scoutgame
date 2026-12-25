@@ -48,6 +48,6 @@ stunden)` (0 = aufheben); gespeichert in `moderation.json`. Ein Moderationsfenst
 
 ## Noch nicht drin
 
-- Privatnachrichten (brauchen Freundesliste und Altersgruppe), Altersgruppe beim ersten Start.
+- Privatnachrichten und Moderationswerkzeuge (zurückgestellt, E-081). Altersgruppen gibt es nicht.
 - Moderationsfenster, Kontosperre.
 - Wortlisten für Schweizerdeutsch und weitere Sprachen ausbauen.

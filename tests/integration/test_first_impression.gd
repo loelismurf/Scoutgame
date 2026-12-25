@@ -13,11 +13,11 @@ var _hud: Hud
 
 func before_each() -> void:
 	_remove(ROOT)
-	DirAccess.remove_absolute(PROFILE)
 	Server.reset()
 	SaveSession.enabled = true
 	SaveSession.root_override = ROOT
 	ClientProfile.path_override = PROFILE
+	ClientProfile.delete()
 
 
 func after_each() -> void:
@@ -25,10 +25,10 @@ func after_each() -> void:
 		_main.free()
 	SaveSession.root_override = ""
 	SaveSession.enabled = false
+	ClientProfile.delete()
 	ClientProfile.path_override = ""
 	Server.reset()
 	_remove(ROOT)
-	DirAccess.remove_absolute(PROFILE)
 
 
 func _open() -> void:

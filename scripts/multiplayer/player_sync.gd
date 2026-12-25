@@ -1,7 +1,10 @@
 # Tauscht Spielerfiguren über das Netzwerk aus (Block B, Woche 6). Hängt in scenes/main/main.tscn.
 #
 # Ablauf beim Beitreten:
-#   Client: Verbindung steht → _hello(Name, Zugangsschlüssel) an den Server
+#   Client: Verbindung steht → _ask_identity(zufällige Frage) an den Server
+#   Server: weist sich aus → _show_identity (ServerIdentity). Der Client weiss jetzt, welcher Server es ist,
+#           auch wenn sich die Adresse geändert hat, und sucht den passenden Zugangsschlüssel.
+#   Client: _hello(Name, Zugangsschlüssel) an den Server
 #   Server: Schlüssel → Konto (SaveSession; neu: neues Konto und neuer Schlüssel), Name prüfen
 #           (NameFilter), RemotePlayer-Figur anlegen, gespeicherten Stand laden. Antwort _welcome
 #           (wer schon da ist, wo du stehst, dein Schlüssel), dann Rucksack/Quests (Client) und
@@ -16,7 +19,7 @@
 #   merkt es sich, solange der Spieler da ist, und schickt es allen (_show_look). Gespeichert ist es nur im
 #   Profil des Spielers (ClientProfile).
 #
-# Der Server schickt einem Client erst etwas, NACHDEM dieser _hello gesendet hat – dann ist dessen
+# Der Server schickt einem Client erst etwas, NACHDEM dieser _ask_identity gesendet hat – dann ist dessen
 # Hauptszene sicher geladen (RPCs brauchen auf beiden Seiten denselben Node-Pfad).
 # Im Solo-Spiel tut diese Datei nichts.
 class_name PlayerSync
@@ -59,6 +62,11 @@ var _looks: Dictionary = {}
 # { peer_id: { "position": Vector3, "yaw": float, "time": float, "account_id": String } }
 var _joined: Dictionary = {}
 var _welcomed: bool = false
+# Nur beim Client: die gestellte Frage und die geprüfte Kennung des Servers.
+var _question: PackedByteArray = PackedByteArray()
+var _server_id: String = ""
+# Nur auf dem Server: Clients, die schon gefragt haben (eine Antwort pro Verbindung, Unterschreiben kostet Rechenzeit).
+var _asked: Dictionary[int, bool] = {}
 var _spawn_point: Vector3 = Vector3.ZERO
 var _max_speed: float = 0.0
 var _send_timer: Timer
@@ -88,9 +96,9 @@ func _ready() -> void:
 			_names[multiplayer.get_unique_id()] = NameFilter.clean(Network.player_name, 1)
 			_send_look()
 	elif multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
-		_send_hello()
+		_send_question()
 	else:
-		Network.connected_to_server.connect(_send_hello, CONNECT_ONE_SHOT)
+		Network.connected_to_server.connect(_send_question, CONNECT_ONE_SHOT)
 
 
 # --------------------------------------------------------------------------------------------
@@ -285,13 +293,27 @@ func _broadcast_transforms() -> void:
 		_receive_transforms.rpc_id(peer_id, transforms)
 
 
-func _send_hello() -> void:
-	_hello.rpc_id(1, Network.player_name, ClientProfile.get_access_key(Network.server_address))
+func _send_question() -> void:
+	_question = ServerIdentity.new_question()
+	_ask_identity.rpc_id(1, _question)
 
 
 # --------------------------------------------------------------------------------------------
 # Nachrichten an den Server
 # --------------------------------------------------------------------------------------------
+
+@rpc("any_peer", "call_remote", "reliable")
+func _ask_identity(question: PackedByteArray) -> void:
+	var peer_id: int = multiplayer.get_remote_sender_id()
+	if not multiplayer.is_server() or _asked.has(peer_id):
+		return
+	_asked[peer_id] = true
+	var identity: ServerIdentity = save_session.get_identity() if save_session != null else null
+	if identity == null:
+		_show_identity.rpc_id(peer_id, "", PackedByteArray())
+	else:
+		_show_identity.rpc_id(peer_id, identity.public_key(), identity.sign_question(question))
+
 
 @rpc("any_peer", "call_remote", "reliable")
 func _hello(wanted_name: String, access_key: String) -> void:
@@ -322,6 +344,9 @@ func _submit_look(look: Dictionary) -> void:
 ## Gibt false zurück, wenn er abgewiesen wurde.
 func server_add_player(peer_id: int, wanted_name: String, access_key: String) -> bool:
 	if _joined.has(peer_id):
+		return false
+	if save_session != null and not save_session.accepts_players():
+		_reject(peer_id, "Der Server kann gerade nicht speichern. Bitte später noch einmal versuchen.")
 		return false
 	var account: Dictionary = _resolve_account(access_key)
 	var account_id: String = account["account_id"]
@@ -396,11 +421,24 @@ func _reject(peer_id: int, reason: String) -> void:
 # Nachrichten an die Clients
 # --------------------------------------------------------------------------------------------
 
+# Ein Server ohne Ausweis (er speichert gerade nichts) schickt "" – dann gilt wie früher die Adresse.
+@rpc("authority", "call_remote", "reliable")
+func _show_identity(public_key: String, signature: PackedByteArray) -> void:
+	if _question.is_empty():
+		return  # nicht gefragt oder schon beantwortet
+	_server_id = ServerIdentity.verified_id(public_key, _question, signature)
+	_question.clear()
+	if _server_id.is_empty() and not public_key.is_empty():
+		Network.drop.call_deferred("Der Server konnte sich nicht ausweisen. Dein Zugangsschlüssel wurde nicht gesendet.")
+		return
+	_hello.rpc_id(1, Network.player_name, ClientProfile.get_access_key(_server_id, Network.server_address))
+
+
 @rpc("authority", "call_remote", "reliable")
 func _welcome(names: Dictionary, start_position: Vector3, start_yaw: float, access_key: String) -> void:
 	_welcomed = true
 	if not access_key.is_empty():
-		ClientProfile.set_access_key(Network.server_address, access_key)
+		ClientProfile.set_access_key(_server_id, Network.server_address, access_key)
 	if player != null:
 		player.restore_transform(start_position, start_yaw)
 	var own_id: int = multiplayer.get_unique_id()
@@ -466,6 +504,7 @@ func _correct_position(valid_position: Vector3) -> void:
 
 func _on_peer_disconnected(peer_id: int) -> void:
 	if Network.is_server():
+		_asked.erase(peer_id)
 		server_remove_player(peer_id)
 
 

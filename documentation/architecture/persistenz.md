@@ -67,8 +67,13 @@ server_data/
 ├── moderation.json             Chatsperren und Verwarnungen (pro Konto)
 ├── reports/<zeit>.json         Meldungen mit Zusammenhang (letzte 50 Nachrichten)
 ├── chat/<datum>.jsonl          Chatprotokoll, nach 30 Tagen gelöscht
-├── journal/<datum>.jsonl       Fortlaufendes Journal (eine Zeile pro Buchung)
-└── backups/<datum>/            Tägliche Kopien, 7 Tage aufbewahrt
+├── accounts.json               Konten: Zugangsschlüssel (nur als Hash) → Spieler-ID
+├── server.json                 Ausweis des Servers, geheim (nicht weitergeben)
+├── journal/current.jsonl       Journal seit dem letzten Speichern (eine Zeile pro Buchung)
+├── journal/archive/            Abgearbeitete Journale, rund 7 Tage Spielzeit
+├── backups/<datum>/            Tägliche Kopien, 7 Tage aufbewahrt
+├── damaged/                    Beschädigte Dateien
+└── before_restore/<zeit>/      Stand vor dem Zurückspielen einer Sicherung
 ```
 
 - Jede Datei hat `save_version` und `last_transaction_id`.
@@ -121,7 +126,9 @@ Tauschgeschäfte oder Bau-Beiträge.
 | `scripts/save/save_session.gd` | Was gespeichert wird und wann; Laden mit Journal (Node in `scenes/main/main.tscn`) |
 | `scripts/save/save_migrations.gd` | Alte Spielstände auf die aktuelle `save_version` bringen |
 | `data/balancing/save.tres` | `autosave_seconds` (60), `backup_days` (7) |
-| `tests/unit/test_save_store.gd`, `tests/integration/test_save_load.gd` | Tests inkl. Absturz |
+| `scripts/save/save_commands.gd` | Startbefehle `--list-backups` und `--restore=…` |
+| `tests/unit/test_save_store.gd`, `tests/integration/test_save_load.gd`, `test_save_safety.gd` | Tests inkl. Absturz und beschädigter Dateien |
+| `tests/network/server_crash.ps1` | Echter Server wird abgeschossen, beschädigt und zieht um, der Mitspieler hat danach noch alles |
 
 **Speicherort:** `user://server_data/` – unter Windows
 `%APPDATA%\Godot\app_userdata\Scoutgame – Abenteuer im Tannental\server_data\`.
@@ -157,4 +164,57 @@ geht sofort als `buildings_changed` ins Journal (neuer Stand ersetzt den alten b
 Spielgruppen, Begleitungen und die Übungs-Seilbrücke werden bewusst nicht gespeichert.
 
 **Noch nicht umgesetzt:** Tausch.
+
+## 9. Sichere Daten auf dem Server
+
+Gilt für reine Server, Hosts und das Solo-Spiel.
+
+**Jede Datei hat Kopien.** Beim Lesen gilt die erste, die heil ist:
+
+| Reihenfolge | Kopie | Alter |
+|---|---|---|
+| 1 | `datei.json` | höchstens 60 s |
+| 2 | `datei.json.tmp` | ein Speichern, das vor dem Umbenennen abbrach |
+| 3 | `datei.json.bak` | die Version vor dem letzten Speichern |
+| 4 | `backups/<tag>/datei.json` | bis 7 Tage, neuste zuerst |
+
+Stammt der Inhalt aus einer älteren Kopie, kommen alle Buchungen seither aus `journal/archive/` dazu. Rucksack, Quests, Bauten,
+Abteilungen und Konten sind darum auch nach einer beschädigten Datei auf dem letzten Stand. Position, Tageszeit und Nachwachszeiten
+stammen aus der Kopie. Die beschädigte Datei liegt zum Nachschauen in `damaged/`.
+
+**Gibt es von Welt, Konten oder Ausweis gar keine heile Kopie,** wird nichts gespeichert und niemand hereingelassen; ein reiner Server beendet
+sich mit einer Fehlermeldung. So wird nie eine leere Welt über die alten Daten geschrieben.
+
+**Nach einem Absturz** übernimmt der Server beim Start auch die Buchungen der Mitspieler in deren Dateien.
+
+**Tägliche Sicherung** (`backups/<tag>/`): Welt, Konten, Ausweis, Sperren, alle Spieler und Abteilungen, beim ersten Speichern des Tages.
+Anzahl Tage: `backup_days` in `data/balancing/save.tres`.
+
+### Sicherung zurückspielen
+
+Server zuerst beenden. Nach einem Absturz zwei Minuten warten, sonst hält der Befehl den Server für laufend.
+
+```powershell
+& "D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe" --headless --path . -- --list-backups
+```
+```powershell
+& "D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe" --headless --path . -- --restore=2026-12-24
+```
+
+Läuft der Server mit `--save-dir=…`, dieselbe Option auch hier angeben. Der bisherige Stand wandert nach `before_restore/<zeit>/`.
+Konten, Sperren und Ausweis bleiben auf dem heutigen Stand, damit niemand ausgesperrt wird. Wer erst nach dem Tag der Sicherung dazukam,
+beginnt neu. `before_restore/` und `damaged/` räumt das Spiel nicht selbst auf.
+
+### Server umziehen
+
+Server beenden, den ganzen Speicherordner auf den neuen Rechner kopieren und dort starten. Alle behalten ihr Konto, auch mit neuer
+Adresse. Danach nur noch einen der beiden laufen lassen: Zwei Server mit demselben Ausweis hätten zwei verschiedene Spielstände.
+Wer den Ordner hat, kann sich als dieser Server ausgeben, also nicht weitergeben.
+
+### Was das nicht abdeckt
+
+- Eine kaputte Festplatte: Alle Kopien liegen auf demselben Laufwerk.
+- Einen Stromausfall im selben Augenblick: Die letzten Buchungen können noch im Zwischenspeicher von Windows sein.
+- Einen Wechsel der Adresse, bevor jemand das erste Mal mit dieser Version beigetreten ist: Alte Profile kennen nur die Adresse.
+- Einen verlorenen Zugangsschlüssel: Er liegt nur beim Mitspieler (`profile.json`, ebenfalls mit `.bak`).
 

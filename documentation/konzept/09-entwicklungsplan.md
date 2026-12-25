@@ -89,7 +89,7 @@ Block C beginnt.
 | Spielerabteilungen (einfach) | 2 | Gründen, Beitreten, Rollen Leitung/Mitglied, Lagerplatz mit Bauzone, Materiallager, Inaktivitätsregeln |
 | Gemeinsames Bauen | 2 | Waldhütte mit Etappen, Mithelfen, Beitragsliste |
 | Gruppenquests | 2 | Spielgruppen, Koop-Mission Seilbrücke am Bach, NPC-Begleiter für Solo |
-| Chat & Moderation | 2 | Kanäle, Wort-/Datenfilter, Spam-Schutz, Schnellchat, Emotes, Melden/Blockieren/Stummschalten, Altersgruppe, Moderationsliste |
+| Chat & Moderation | 2 | Kanäle, Wort-/Datenfilter, Spam-Schutz, Schnellchat, Emotes, Melden/Blockieren/Stummschalten, Moderationsliste (zurückgestellt, E-081) |
 | Lasttest & Spielspass-Test 2 | 1 | 8–12 Spieler auf einem Server; Test mit neuen Personen |
 
 ## 10.6 Phase 4 – Alpha (22 Wochen)

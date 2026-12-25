@@ -30,7 +30,7 @@ Alles, was diese vier Punkte nicht direkt stützt, gehört **nicht** in die erst
 | **Abteilungen** | Gründen/Beitreten, alle 5 Rollen, Kleingruppen, Materiallager, Kalender, Chronik, Abstimmungen |
 | **Lager** | Lagerplanung mit eCamp-Fork (Oberfläche im Spiel + Browser), Budget im Spiel, Wochenendlager + Zeltlager, Lagerbauten, Lagerchronik; Solo-Lager mit Lagervorlagen der NPC-Abteilung |
 | **Kommunikation** | Freier Chat (Umgebung, Gruppe, Abteilung, Privatnachrichten eingeschränkt) mit Wort-/Datenfilter und Spam-Schutz, Schnellchat, Emotes |
-| **Sicherheit** | Zielgruppe ab 12, Altersgruppe statt Geburtsdatum, Melden mit Chat-Kontext, Blockieren, Stummschalten, Moderationswerkzeuge, Chatprotokoll 30 Tage, keine Personendaten |
+| **Sicherheit** | Zielgruppe ab 12, keine Altersabfrage (E-081), Melden mit Chat-Kontext, Blockieren, Stummschalten, Moderationswerkzeuge, Chatprotokoll 30 Tage, keine Personendaten |
 | **Charakter** | Editor mit Grundauswahl, ca. 40 Kleidungsstücke, Krawatte, Abzeichen am Hemd |
 | **Technik** | Grafikprofile Niedrig–Ultra (Forward+), Speichern mit Versionierung und Backups, Barrierefreiheits-Grundoptionen |
 | **Sprache** | Deutsch (Texte bereits über Übersetzungsdateien, damit weitere Sprachen später möglich sind) |

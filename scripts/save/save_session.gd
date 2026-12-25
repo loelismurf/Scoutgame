@@ -11,7 +11,11 @@
 #
 # Mitspieler (Block B, Woche 7): Beim Beitreten bekommt jeder ein Konto (accounts.json: nur der
 # SHA-256-Wert seines Zugangsschlüssels → Spieler-ID). PlayerSync ruft load_player beim Kommen und
-# save_player beim Gehen auf; alle 60 s werden alle Anwesenden gespeichert.
+# save_player beim Gehen auf; alle 60 s werden alle Anwesenden gespeichert. Nach einem Absturz bekommen beim
+# nächsten Start auch die Dateien der Mitspieler ihre Buchungen aus dem Journal (_save_absent_players).
+#
+# Beschädigte Dateien: SaveStore liefert die neuste heile Kopie, hier kommen die Buchungen seither dazu
+# (_entries_for). Fehlt von Welt oder Konten jede Kopie, wird nichts gespeichert und niemand hereingelassen.
 class_name SaveSession
 extends Node
 
@@ -35,6 +39,8 @@ var _config: SaveConfig
 var _local_account_id: String = ""
 # SHA-256(Zugangsschlüssel) → { "account_id", "created" }. Den Schlüssel selbst kennt nur der Client.
 var _accounts: Dictionary = {}
+# Ausweis des Servers, erst angelegt, wenn er gebraucht wird (nie im Solo-Spiel).
+var _identity: ServerIdentity = null
 # Konten, deren Spielstand von einer neueren Version stammt – werden nicht überschrieben.
 var _blocked_accounts: Dictionary = {}
 # Transaktions-ID der letzten Buchung, die im Speicher angewendet ist.
@@ -49,6 +55,8 @@ var _flush_queued: bool = false
 var _restoring: bool = false
 # Gesperrt, wenn der Stand von einer neueren Spielversion stammt (sonst ginge er verloren).
 var _saving_blocked: bool = false
+# Falsch, wenn Buchungen von Mitspielern noch nicht in ihren Dateien stehen – dann bleibt das Journal liegen.
+var _journal_applied: bool = true
 var _autosave_timer: Timer
 
 
@@ -60,7 +68,7 @@ func _ready() -> void:
 		return
 	_config = load(CONFIG_PATH) as SaveConfig
 	assert(_config != null, "SaveSession: %s fehlt." % CONFIG_PATH)
-	_store = SaveStore.new(_choose_root())
+	_store = SaveStore.new(choose_root())
 	load_game()
 	Server.inventory_changed.connect(_on_player_changed)
 	Server.quests_changed.connect(_on_player_changed)
@@ -87,6 +95,7 @@ func _exit_tree() -> void:
 	# Figur und Welt sind hier noch vorhanden.
 	if _store != null:
 		save_game()
+		_store.clear_running()
 
 
 func get_root() -> String:
@@ -95,6 +104,12 @@ func get_root() -> String:
 
 func get_local_account_id() -> String:
 	return _local_account_id
+
+
+## Darf jemand beitreten? Nicht, wenn nichts gespeichert wird: Der Client bekäme einen neuen Zugangsschlüssel und
+## verlöre damit den Weg zu seinem alten Spielstand.
+func accepts_players() -> bool:
+	return not _saving_blocked
 
 
 ## Für den Absturz-Test: ab jetzt nichts mehr speichern (wie ein abgestürztes Spiel).
@@ -112,7 +127,13 @@ func load_game() -> void:
 	_restoring = true
 	var world_raw: Dictionary = _store.read_json("world.json")
 	if SaveMigrations.is_too_new(world_raw):
-		_block_saving()
+		_block_too_new()
+		_restoring = false
+		return
+	var accounts_raw: Dictionary = _store.read_json(ACCOUNTS_FILE)
+	var identity_raw: Dictionary = _store.read_json(ServerIdentity.FILE)
+	if _store.lost.has("world.json") or _store.lost.has(ACCOUNTS_FILE) or _store.lost.has(ServerIdentity.FILE):
+		_block_damaged()
 		_restoring = false
 		return
 	var world: Dictionary = SaveMigrations.migrate(world_raw)
@@ -120,10 +141,19 @@ func load_game() -> void:
 	if _local_account_id.is_empty():
 		_local_account_id = Uuid.v4()  # erster Start: neue Spieler-ID (vom Server erzeugt)
 
-	_accounts = _store.read_json(ACCOUNTS_FILE).get("accounts", {})
+	_accounts = accounts_raw.get("accounts", {})
+	var accounts_changed: bool = _store.recovered.has(ACCOUNTS_FILE)
+	for entry: Dictionary in _entries_for(ACCOUNTS_FILE, accounts_raw):
+		if entry.has("accounts"):
+			_accounts.merge(entry["accounts"], true)
+			accounts_changed = true
 	var player_data: Dictionary = _read_player(_local_account_id)
 	if player_data.get("too_new", false):
-		_block_saving()
+		_block_too_new()
+		_restoring = false
+		return
+	if player_data.get("lost", false):
+		_block_damaged()
 		_restoring = false
 		return
 
@@ -133,9 +163,13 @@ func load_game() -> void:
 	var departments: Dictionary = {}
 	for file_path: String in _store.list_json("departments"):
 		var department_data: Dictionary = _store.read_json(file_path)
+		var department_id: String = file_path.get_file().get_basename()
+		if _store.recovered.has(file_path) or _store.lost.has(file_path):
+			for entry: Dictionary in _entries_for(file_path, department_data):
+				department_data = (entry.get("departments", {}) as Dictionary).get(department_id, department_data)
 		if department_data.has("id"):
 			departments[department_data["id"]] = department_data
-	for entry: Dictionary in _entries_after(journal, String(world.get("last_transaction_id", ""))):
+	for entry: Dictionary in _entries_for("world.json", world):
 		departments.merge(entry.get("departments", {}), true)
 		_merge_buildings(buildings, entry.get("buildings_added", []))
 		_merge_buildings(buildings, entry.get("buildings_changed", []))  # neuer Stand ersetzt den alten
@@ -164,6 +198,17 @@ func load_game() -> void:
 	elif player != null and arrival_point() != null:
 		player.restore_transform(arrival_point().global_position, arrival_point().global_rotation.y)  # neues Abenteuer
 	_restoring = false
+	_report_recovered()
+	_journal_applied = _save_absent_players(journal)
+	if accounts_changed:
+		_journal_applied = _write_accounts() and _journal_applied
+	_identity = ServerIdentity.from_dict(identity_raw) if not identity_raw.is_empty() else null
+	if _identity != null and _store.recovered.has(ServerIdentity.FILE):
+		_store.write_json(ServerIdentity.FILE, _identity.to_dict())
+	if Network.is_online():
+		get_identity()  # jetzt schon: Das Erzeugen dauert einen Moment und soll niemanden beim Spielen stören
+	if _store.recovered.has(MODERATION_FILE):
+		_on_moderation_changed()
 	# Wiederhergestellten Stand gleich speichern und das abgearbeitete Journal archivieren.
 	save_game()
 
@@ -182,22 +227,66 @@ static func _merge_buildings(buildings: Dictionary, entries: Array) -> void:
 # Gespeicherter Stand eines Kontos, Journal danach schon angewendet:
 # { "state": {…}, "position": Vector3, "rotation_y": float } – Position nur, wenn gespeichert.
 # { "too_new": true }, wenn die Datei von einer neueren Spielversion stammt.
+# { "lost": true }, wenn sie beschädigt ist und weder Kopien noch Journal etwas hergeben.
 func _read_player(account_id: String) -> Dictionary:
-	var raw: Dictionary = _store.read_json("players/%s.json" % account_id)
+	var relative: String = "players/%s.json" % account_id
+	var raw: Dictionary = _store.read_json(relative)
 	if SaveMigrations.is_too_new(raw):
 		return {"too_new": true}
 	var data: Dictionary = SaveMigrations.migrate(raw)
 	var state: Dictionary = data.get("state", {})
-	for entry: Dictionary in _entries_after(_store.read_journal(), String(data.get("last_transaction_id", ""))):
+	for entry: Dictionary in _entries_for(relative, data):
 		var players: Dictionary = entry.get("players", {})
 		if players.has(account_id):
 			state = players[account_id]
+	if state.is_empty() and _store.lost.has(relative):
+		return {"lost": true}
 	var result: Dictionary = {"state": state}
 	var saved_position: Array = data.get("position", [])
 	if saved_position.size() == 3:
 		result["position"] = Vector3(saved_position[0], saved_position[1], saved_position[2])
 		result["rotation_y"] = float(data.get("rotation_y", 0.0))
 	return result
+
+
+# Buchungen, die in einer Datei noch fehlen. Normalerweise nur die im aktuellen Journal; stammt der Inhalt aus
+# einer älteren Kopie, auch die inzwischen archivierten.
+func _entries_for(relative: String, data: Dictionary) -> Array[Dictionary]:
+	var entries: Array[Dictionary] = []
+	if _store.recovered.has(relative) or _store.lost.has(relative):
+		entries = _store.read_archive(String(data.get("saved_at", "")))
+	entries.append_array(_store.read_journal())
+	return _entries_after(entries, String(data.get("last_transaction_id", "")))
+
+
+# Nach einem Absturz: Buchungen von Mitspielern in ihre Dateien übernehmen. Sie sind beim Start nicht da, und das
+# Journal wandert gleich ins Archiv. Gibt false zurück, wenn etwas nicht geschrieben werden konnte.
+func _save_absent_players(journal: Array[Dictionary]) -> bool:
+	var account_ids: Dictionary[String, bool] = {}
+	for entry: Dictionary in journal:
+		for account_id: String in entry.get("players", {}):
+			if account_id != _local_account_id:
+				account_ids[account_id] = true
+	var ok: bool = true
+	for account_id: String in account_ids:
+		var saved: Dictionary = _read_player(account_id)
+		if saved.get("too_new", false) or saved.get("lost", false):
+			ok = false
+			continue
+		var data: Dictionary = _player_file(account_id, saved["state"], Time.get_datetime_string_from_system(true))
+		if saved.has("position"):
+			var position: Vector3 = saved["position"]
+			data["position"] = [position.x, position.y, position.z]
+			data["rotation_y"] = saved["rotation_y"]
+		ok = _store.write_json("players/%s.json" % account_id, data) and ok
+	return ok
+
+
+func _report_recovered() -> void:
+	if _store.recovered.is_empty():
+		return
+	Events.message_requested.emit.call_deferred("Spielstand gerettet",
+		"Ein Teil deines Spielstands war beschädigt. Er wurde aus einer Kopie wiederhergestellt.")
 
 
 # Buchungen NACH der Buchung «last_tx». Ist sie nicht im Journal, sind alle Buchungen neuer.
@@ -218,9 +307,24 @@ func _restore_gather_points(saved: Dictionary) -> void:
 			point.deplete_for(float(saved[point_path]))
 
 
-func _block_saving() -> void:
+# Es wird nichts gespeichert, damit nichts überschrieben wird. Ein reiner Server beendet sich: Er soll nicht
+# stundenlang laufen, ohne dass jemand merkt, dass nichts gespeichert wird.
+func _block_saving(reason: String) -> void:
 	_saving_blocked = true
-	push_error("SaveSession: Der Spielstand stammt von einer neueren Spielversion – es wird nicht gespeichert.")
+	push_error("SaveSession: %s – es wird nicht gespeichert." % reason)
+	if Network.mode == Network.Mode.DEDICATED:
+		get_tree().quit.call_deferred(1)
+
+
+func _block_damaged() -> void:
+	_block_saving("Der Spielstand in %s ist beschädigt, und es gibt keine heile Kopie" % ProjectSettings.globalize_path(_store.root))
+	Events.message_requested.emit.call_deferred("Spielstand nicht geladen",
+		"Dein Spielstand ist beschädigt, und es gibt keine heile Kopie. Damit nichts überschrieben wird, " +
+		"wird jetzt nichts gespeichert.")
+
+
+func _block_too_new() -> void:
+	_block_saving("Der Spielstand stammt von einer neueren Spielversion")
 	Events.message_requested.emit.call_deferred("Spielstand nicht geladen",
 		"Dein Spielstand stammt von einer neueren Version des Spiels. Damit er nicht verloren geht, " +
 		"wird in dieser Version nichts gespeichert.")
@@ -229,6 +333,15 @@ func _block_saving() -> void:
 # --------------------------------------------------------------------------------------------
 # Mitspieler (Server)
 # --------------------------------------------------------------------------------------------
+
+## Ausweis dieses Servers, beim ersten Mal neu angelegt. null, wenn nichts gespeichert wird.
+func get_identity() -> ServerIdentity:
+	if _identity == null and _store != null and not _saving_blocked:
+		var created: ServerIdentity = ServerIdentity.create()
+		if _store.write_json(ServerIdentity.FILE, created.to_dict()):
+			_identity = created
+	return _identity
+
 
 ## Zugangsschlüssel → Konto. Unbekannter oder leerer Schlüssel: neues Konto mit neuem Schlüssel.
 ## Gibt { "account_id", "access_key" } zurück (der Schlüssel geht an den Client zurück).
@@ -239,13 +352,24 @@ func resolve_account(access_key: String) -> Dictionary:
 			return {"account_id": String(known["account_id"]), "access_key": access_key}
 	var new_key: String = Crypto.new().generate_random_bytes(16).hex_encode()
 	var account_id: String = Uuid.v4()
-	_accounts[new_key.sha256_text()] = {
-		"account_id": account_id,
-		"created": Time.get_datetime_string_from_system(true),
-	}
+	var now: String = Time.get_datetime_string_from_system(true)
+	var account: Dictionary = {"account_id": account_id, "created": now}
+	_accounts[new_key.sha256_text()] = account
 	if _store != null and not _saving_blocked:
-		_store.write_json(ACCOUNTS_FILE, {"save_version": SaveStore.SAVE_VERSION, "accounts": _accounts})
+		# Auch ins Journal: Ist accounts.json einmal beschädigt, fehlt das neuste Konto sonst in der Kopie.
+		var entry: Dictionary = {"tx": Uuid.v4(), "time": now, "accounts": {new_key.sha256_text(): account}}
+		_store.append_journal(entry)
+		_last_transaction_id = entry["tx"]
+		_write_accounts()
 	return {"account_id": account_id, "access_key": new_key}
+
+
+func _write_accounts() -> bool:
+	return _store.write_json(ACCOUNTS_FILE, {
+		"save_version": SaveStore.SAVE_VERSION,
+		"saved_at": Time.get_datetime_string_from_system(true),
+		"accounts": _accounts,
+	})
 
 
 ## Gespeicherten Stand eines Mitspielers in den Server laden (beim Beitreten).
@@ -254,6 +378,10 @@ func load_player(peer_id: int, account_id: String) -> Dictionary:
 	var saved: Dictionary = _read_player(account_id) if _store != null else {}
 	if saved.get("too_new", false):
 		push_error("SaveSession: Spielstand von %s stammt von einer neueren Version – wird nicht überschrieben." % account_id)
+		_blocked_accounts[account_id] = true
+		saved = {}
+	elif saved.get("lost", false):
+		push_error("SaveSession: Spielstand von %s ist beschädigt, ohne heile Kopie – wird nicht überschrieben." % account_id)
 		_blocked_accounts[account_id] = true
 		saved = {}
 	_restoring = true
@@ -384,7 +512,7 @@ func flush_journal() -> void:
 	var players: Dictionary = {}
 	for player_id: int in _dirty_players:
 		var state: PlayerState = Server.get_state(player_id)
-		if state != null and not state.account_id.is_empty():
+		if state != null and not state.account_id.is_empty() and not _blocked_accounts.has(state.account_id):
 			players[state.account_id] = state.to_dict()
 	var entry: Dictionary = {
 		"tx": Uuid.v4(),
@@ -413,6 +541,7 @@ func save_game() -> bool:
 	if _store == null or _saving_blocked:
 		return false
 	flush_journal()
+	_store.mark_running()
 	var now: String = Time.get_datetime_string_from_system(true)
 	_store.make_daily_backup(now.substr(0, 10), _config.backup_days)
 
@@ -422,6 +551,8 @@ func save_game() -> bool:
 	for department: Department in Server.departments.get_all():
 		var department_data: Dictionary = department.to_dict()
 		department_data["save_version"] = SaveStore.SAVE_VERSION
+		department_data["saved_at"] = now
+		department_data["last_transaction_id"] = _last_transaction_id
 		ok = _store.write_json("departments/%s.json" % department.id, department_data) and ok
 
 	var world_data: Dictionary = {
@@ -438,7 +569,7 @@ func save_game() -> bool:
 	if clock != null:
 		world_data["clock_minutes"] = clock.total_minutes
 	ok = _store.write_json("world.json", world_data) and ok
-	if ok:
+	if ok and _journal_applied:
 		_store.archive_journal("%s_%d" % [now.replace(":", "-"), Time.get_ticks_msec()])
 	return ok
 
@@ -457,13 +588,7 @@ func _write_player(player_id: int, now: String) -> bool:
 	var state: PlayerState = Server.get_state(player_id)
 	if state == null or state.account_id.is_empty() or _blocked_accounts.has(state.account_id):
 		return true
-	var player_data: Dictionary = {
-		"save_version": SaveStore.SAVE_VERSION,
-		"last_transaction_id": _last_transaction_id,
-		"player_id": state.account_id,
-		"saved_at": now,
-		"state": state.to_dict(),
-	}
+	var player_data: Dictionary = _player_file(state.account_id, state.to_dict(), now)
 	var player_node: Node3D = Server.get_player_node(player_id)
 	if player_node != null and player_node.is_inside_tree():
 		var position: Vector3 = Server.position_for_save(player_id)
@@ -472,12 +597,25 @@ func _write_player(player_id: int, now: String) -> bool:
 	return _store.write_json("players/%s.json" % state.account_id, player_data)
 
 
+func _player_file(account_id: String, state: Dictionary, now: String) -> Dictionary:
+	return {
+		"save_version": SaveStore.SAVE_VERSION,
+		"last_transaction_id": _last_transaction_id,
+		"player_id": account_id,
+		"saved_at": now,
+		"state": state,
+	}
+
+
 ## Gibt es auf diesem Computer schon ein Abenteuer? (Startmenü: «Weiterspielen»)
 static func has_saved_game() -> bool:
-	return FileAccess.file_exists(_choose_root().path_join("world.json"))
+	var world_file: String = choose_root().path_join("world.json")
+	return FileAccess.file_exists(world_file) or FileAccess.file_exists(world_file + SaveStore.TMP_SUFFIX) \
+		or FileAccess.file_exists(world_file + SaveStore.PREVIOUS_SUFFIX)
 
 
-static func _choose_root() -> String:
+## Speicherordner dieses Programms (Standard, Test oder «--save-dir»).
+static func choose_root() -> String:
 	if not root_override.is_empty():
 		return root_override
 	# Eigener Ordner, z. B. für einen zweiten Server auf demselben Rechner: «-- --save-dir=user://welt2»

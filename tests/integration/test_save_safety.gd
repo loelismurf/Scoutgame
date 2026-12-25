@@ -1,0 +1,155 @@
+# Sichere Spielstände auf dem Server: Absturz mit Mitspielern und beschädigte Dateien, mit der echten Hauptszene.
+extends GutTest
+
+const MAIN_SCENE: PackedScene = preload("res://scenes/main/main.tscn")
+const ROOT: String = "user://test_saves/save_safety"
+const GUEST: int = 77
+
+var _main: Node
+
+
+func before_each() -> void:
+	SaveStore.delete_recursive(ROOT)
+	SaveSession.root_override = ROOT
+	Server.reset()
+
+
+func after_each() -> void:
+	if _main != null:
+		_stop()
+
+
+func after_all() -> void:
+	SaveSession.root_override = ""
+	SaveStore.delete_recursive(ROOT)
+
+
+func _start() -> void:
+	_main = MAIN_SCENE.instantiate()
+	add_child(_main)
+	await wait_physics_frames(3)
+
+
+func _stop() -> void:
+	remove_child(_main)
+	_main.free()
+	_main = null
+	Server.reset()
+
+
+func _crash() -> void:
+	await wait_process_frames(2)  # die Buchung wird am Ende des Bildes geschrieben
+	_session().simulate_crash()
+	_stop()
+
+
+func _session() -> SaveSession:
+	return _main.get_node("SaveSession")
+
+
+func _join(key: String) -> bool:
+	return (_main.get_node("PlayerSync") as PlayerSync).server_add_player(GUEST, "Dachs", key)
+
+
+func _guest_wood() -> int:
+	return Server.get_state(GUEST).inventory.count("holz")
+
+
+func _give_wood(player_id: int, amount: int) -> void:
+	Server.get_state(player_id).inventory.add("holz", amount)
+	Server.inventory_changed.emit(player_id)
+	await wait_process_frames(2)
+
+
+func _damage(relative: String) -> void:
+	var text: String = FileAccess.get_file_as_string(ROOT.path_join(relative))
+	var file := FileAccess.open(ROOT.path_join(relative), FileAccess.WRITE)
+	file.store_string(text.left(text.length() / 2))
+	file.close()
+
+
+func test_guest_loses_nothing_when_the_server_crashes() -> void:
+	await _start()
+	var key: String = _session().resolve_account("")["access_key"]
+	assert_true(_join(key))
+	await _give_wood(GUEST, 7)
+	await _crash()
+
+	await _start()  # der Gast ist beim Neustart nicht da
+	assert_true(_join(key))
+	assert_eq(_guest_wood(), 7, "Holz des Gasts aus dem Journal")
+
+
+func test_damaged_files_are_rebuilt_without_loss() -> void:
+	await _start()
+	var account: Dictionary = _session().resolve_account("")
+	_join(account["access_key"])
+	await _give_wood(GUEST, 3)
+	await _give_wood(Server.LOCAL_PLAYER_ID, 4)
+	assert_true(_session().save_game())
+	await _give_wood(GUEST, 2)
+	await _give_wood(Server.LOCAL_PLAYER_ID, 1)
+	assert_true(_session().save_game(), "die Buchungen liegen jetzt im Archiv")
+	var local_id: String = _session().get_local_account_id()
+	await _crash()
+	for relative: String in ["world.json", "accounts.json", "players/%s.json" % account["account_id"],
+			"players/%s.json" % local_id]:
+		_damage(relative)
+
+	await _start()
+	assert_eq(_session().get_local_account_id(), local_id)
+	assert_eq(Server.get_state(Server.LOCAL_PLAYER_ID).inventory.count("holz"), 5, "ältere Kopie und Archiv zusammen")
+	assert_eq(_session().resolve_account(account["access_key"])["account_id"], account["account_id"], "Konto ist noch bekannt")
+	_join(account["access_key"])
+	assert_eq(_guest_wood(), 5)
+	assert_push_error_count(4, "je Datei eine Meldung")
+
+
+func test_newest_account_survives_a_damaged_account_file() -> void:
+	await _start()
+	_session().resolve_account("")
+	var newest: Dictionary = _session().resolve_account("")  # steht nicht in der .bak-Kopie
+	await _crash()
+	_damage("accounts.json")
+	await _start()
+	assert_eq(_session().resolve_account(newest["access_key"])["account_id"], newest["account_id"])
+	assert_push_error("beschädigt")
+	_stop()
+	await _start()  # die gerettete Datei ist gleich wieder heil geschrieben
+	assert_eq(_session().resolve_account(newest["access_key"])["account_id"], newest["account_id"])
+	assert_push_error_count(1)
+
+
+func test_server_keeps_its_identity_even_from_a_damaged_file() -> void:
+	await _start()
+	assert_false(FileAccess.file_exists(ROOT.path_join(ServerIdentity.FILE)), "allein spielen braucht keinen Ausweis")
+	var before: String = _session().get_identity().public_key()
+	await _crash()
+	_damage(ServerIdentity.FILE)
+	await _start()
+	assert_eq(_session().get_identity().public_key(), before)
+	assert_push_error("beschädigt")
+
+
+func test_nothing_is_overwritten_when_no_copy_is_left() -> void:
+	DirAccess.make_dir_recursive_absolute(ROOT)
+	var file := FileAccess.open(ROOT.path_join("world.json"), FileAccess.WRITE)
+	file.store_string('{"kaputt')
+	file.close()
+	await _start()
+	assert_push_error("world.json ist beschädigt")
+	assert_push_error("es wird nicht gespeichert")
+	assert_false(_join(""), "niemand bekommt ein Konto, das nicht gespeichert wird")
+	assert_false(_session().save_game())
+	_stop()
+	assert_eq(FileAccess.get_file_as_string(ROOT.path_join("world.json")), '{"kaputt', "Datei unverändert")
+
+
+func test_restore_command_refuses_a_running_game() -> void:
+	await _start()
+	_session().save_game()
+	var day: String = Time.get_datetime_string_from_system(true).substr(0, 10)
+	assert_eq(SaveCommands.run(["--restore=" + day]), 1, "das Spiel läuft noch")
+	_stop()
+	assert_eq(SaveCommands.run(["--restore=" + day]), 0)
+	assert_eq(SaveCommands.run(["--server"]), SaveCommands.NOTHING)

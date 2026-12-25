@@ -334,7 +334,7 @@ Abstürzen, Wiederherstellung von Bauprojekten, Konflikte) steht in
 - **Später:** Bei vielen Spielern Umstieg auf eine Datenbank (SQLite pro Server, später ggf. PostgreSQL)
   hinter derselben `SaveManager`-Schnittstelle, sodass Spiellogik nicht angepasst werden muss.
 - **Accounts in der Alpha:** Nur Spielername + vom Server erzeugter Zugangsschlüssel, lokal gespeichert.
-  Keine E-Mail, kein echter Name; vom Alter nur die Altersgruppe (12–15 / 16+). Geschlossener Testerkreis.
+  Keine E-Mail, kein echter Name; kein Alter (E-081). Geschlossener Testerkreis.
 - **Chatprotokolle:** Serverseitig 30 Tage aufbewahrt (nur für Meldungen und Moderation), dann automatisch gelöscht.
 - **Später (vor öffentlichem Start):** Richtiges Account-System mit Passwort-Hashing, Elternzustimmung
   für Kinder, Datenschutzerklärung gemäss Schweizer DSG (und DSGVO, falls Spieler aus der EU).

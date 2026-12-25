@@ -27,7 +27,7 @@ var config: NetworkConfig
 var mode: Mode = Mode.NONE
 ## Gewünschter Spielername (Startmenü oder «--name=…»). Der Server prüft und kürzt ihn.
 var player_name: String = ""
-## Als Client: «Adresse:Port» des Servers (das Profil merkt sich pro Server einen Zugangsschlüssel).
+## Als Client: «Adresse:Port» des Servers (Anzeige und alte Profile; das Konto hängt an der Kennung, siehe ServerIdentity).
 var server_address: String = ""
 ## Grund, den der Server vor dem Trennen geschickt hat (z. B. «schon verbunden»).
 var disconnect_reason: String = ""
@@ -89,6 +89,12 @@ func start_client(address: String, port: int) -> String:
 func ensure_started() -> void:
 	if mode == Mode.NONE:
 		start_solo()
+
+
+## Als Client die Verbindung von sich aus trennen und den Grund im Startmenü zeigen.
+func drop(reason: String) -> void:
+	_fail(reason)
+	connection_lost.emit(last_error)
 
 
 ## Verbindung schliessen und zurück zum Solo-Zustand (z. B. zurück ins Startmenü).

@@ -14,7 +14,7 @@
 
 | # | Entscheidung | Warum | Status | Kapitel |
 |---|---|---|---|---|
-| 1 | **Freier Chat ab dem Vertical Slice**, mit Kanälen, serverseitigen Wort- und Datenfiltern, Spam-Schutz, Melden mit Kontext, Moderation; kein Welt-Chat; Privatnachrichten für 12–15 nur in der Abteilung | Kommunikation ist zentral für Gemeinschaft; Schutz für Zielgruppe ab 12 | entschieden | [4](03-spielsysteme.md) |
+| 1 | **Freier Chat ab dem Vertical Slice**, mit Kanälen, serverseitigen Wort- und Datenfiltern, Spam-Schutz, Melden mit Kontext, Moderation; kein Welt-Chat; vorerst keine Privatnachrichten (E-081) | Kommunikation ist zentral für Gemeinschaft; Schutz für Zielgruppe ab 12 | entschieden | [4](03-spielsysteme.md) |
 | 2 | **Bedürfnis-System** mit zuerst nur «Energie», später erweiterbar (Hunger, Spass, Gemeinschaft …) wie in Lebenssimulationen; kein Tod, kein Verfall offline | Einfach starten, später ausbauen | entschieden | [4](03-spielsysteme.md) |
 | 3 | **«Man muss arbeiten» = Arbeit ist die Hauptquelle für Spielgeld** – keine Miete, kein Verhungern | Alltag als Spielinhalt, ohne Zwang; gute Taten bleiben unbezahlt | vorgeschlagen | [4](03-spielsysteme.md) |
 | 4 | **Stufen auf zwei Ebenen:** Spieler wählen Pfadi-/Pio-/Roverstufe; Biber, Wölfe und inklusive Gruppe sind NPC-Gruppen, die Spieler **leiten** | Keine Altersabfrage nötig; Leitungserlebnis als Spielinhalt | **bestätigt** | [5](04-vereinssystem.md) |

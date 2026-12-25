@@ -10,8 +10,8 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	ClientProfile.delete()
 	ClientProfile.path_override = ""
-	DirAccess.remove_absolute(PROFILE)
 
 
 func _figure() -> PlayerVisual:

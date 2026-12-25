@@ -87,6 +87,136 @@ func test_daily_backups_are_limited() -> void:
 	assert_true(FileAccess.file_exists(_store.path("backups/2026-12-04/world.json")))
 
 
+# --- Beschädigte Dateien -----------------------------------------------------------------------
+
+func _damage(relative: String) -> void:
+	var file := FileAccess.open(_store.path(relative), FileAccess.WRITE)
+	file.store_string('{"v": 9, "halb')
+	file.close()
+
+
+func test_damaged_file_falls_back_to_the_previous_version() -> void:
+	_store.write_json("world.json", {"v": 1})
+	_store.write_json("world.json", {"v": 2})
+	_damage("world.json")
+	assert_eq(int(_store.read_json("world.json").get("v", 0)), 1, "die Version vor dem letzten Speichern")
+	assert_push_error("beschädigt")
+	assert_true(_store.recovered.has("world.json"))
+	assert_eq(DirAccess.get_files_at(_store.path(SaveStore.DAMAGED_DIR)).size(), 1, "die beschädigte Datei ist aufgehoben")
+	# Neu schreiben darf die heile Kopie nicht durch die beschädigte Datei ersetzen.
+	_store.write_json("world.json", {"v": 3})
+	_damage("world.json")
+	assert_eq(int(_store.read_json("world.json").get("v", 0)), 1)
+	assert_push_error("beschädigt")
+
+
+func test_new_file_has_a_copy_at_once() -> void:
+	_store.write_json("world.json", {"v": 1})
+	_damage("world.json")
+	assert_eq(int(_store.read_json("world.json").get("v", 0)), 1)
+	assert_push_error("beschädigt")
+
+
+func test_damaged_file_falls_back_to_the_newest_backup() -> void:
+	_store.write_json("accounts.json", {"v": 1})
+	_store.write_json("world.json", {})
+	_store.make_daily_backup("2026-12-01", 7)
+	_store.write_json("accounts.json", {"v": 2})
+	_store.make_daily_backup("2026-12-02", 7)
+	_damage("accounts.json")
+	_damage("accounts.json.bak")
+	assert_eq(int(_store.read_json("accounts.json").get("v", 0)), 2)
+	assert_push_error("beschädigt")
+
+
+func test_damaged_file_without_copy_is_reported_as_lost() -> void:
+	_damage("world.json")
+	assert_eq(_store.read_json("world.json"), {})
+	assert_push_error("beschädigt")
+	assert_true(_store.lost.has("world.json"))
+	assert_true(FileAccess.file_exists(_store.path("world.json")), "bleibt liegen")
+
+
+func test_archive_gives_only_entries_since_a_time() -> void:
+	for stamp: String in ["2026-12-19T10-00-00_1", "2026-12-19T10-01-00_2", "2026-12-19T10-02-00_3"]:
+		_store.append_journal({"tx": stamp})
+		_store.archive_journal(stamp)
+	assert_eq(_store.read_archive("2026-12-19T10:01:00").size(), 2)
+	assert_eq(_store.read_archive("").size(), 3)
+
+
+# --- Sicherung zurückspielen --------------------------------------------------------------------
+
+func _write_all(version: int) -> void:
+	for relative: String in ["world.json", "accounts.json", "moderation.json", "players/a.json", "departments/d.json"]:
+		_store.write_json(relative, {"v": version})
+
+
+func test_backup_contains_every_file() -> void:
+	_write_all(1)
+	_store.make_daily_backup("2026-12-01", 7)
+	for relative: String in ["world.json", "accounts.json", "moderation.json", "players/a.json", "departments/d.json"]:
+		assert_true(FileAccess.file_exists(_store.path("backups/2026-12-01").path_join(relative)), relative)
+
+
+func test_backup_never_copies_a_damaged_file() -> void:
+	_write_all(1)
+	_write_all(2)
+	_damage("players/a.json")
+	_store.make_daily_backup("2026-12-01", 7)
+	var copy: Variant = SaveStore.parse_dictionary(
+		FileAccess.get_file_as_string(_store.path("backups/2026-12-01/players/a.json")))
+	assert_eq(int(copy["v"]), 1, "die heile Vorversion statt der beschädigten Datei")
+
+
+func test_restore_brings_back_the_day_and_keeps_todays_state() -> void:
+	_write_all(1)
+	_store.make_daily_backup("2026-12-01", 7)
+	_write_all(2)
+	_store.write_json("players/neu.json", {"v": 2})
+	_store.append_journal({"tx": "spaeter"})
+	assert_eq(_store.restore_backup("2026-12-01"), "")
+	for relative: String in ["world.json", "players/a.json", "departments/d.json"]:
+		assert_eq(int(_store.read_json(relative)["v"]), 1, relative)
+	assert_eq(int(_store.read_json("accounts.json")["v"]), 2, "neuere Konten bleiben, sonst wären sie ausgesperrt")
+	assert_eq(_store.read_journal().size(), 0, "spätere Buchungen gelten nicht mehr")
+	assert_false(_store.has_file("players/neu.json"))
+	var aside: String = _store.path(SaveStore.BEFORE_RESTORE_DIR)
+	aside = aside.path_join(DirAccess.get_directories_at(aside)[0])
+	assert_true(FileAccess.file_exists(aside.path_join("players/neu.json")), "der heutige Stand ist aufgehoben")
+	assert_true(FileAccess.file_exists(aside.path_join("journal/current.jsonl")))
+
+
+func test_restore_replaces_damaged_accounts() -> void:
+	_write_all(1)
+	_store.make_daily_backup("2026-12-01", 7)
+	_damage("accounts.json")
+	assert_eq(_store.restore_backup("2026-12-01"), "")
+	assert_eq(int(_store.read_json("accounts.json")["v"]), 1)
+
+
+func test_restore_of_an_old_backup_keeps_departments() -> void:
+	_write_all(2)
+	DirAccess.make_dir_recursive_absolute(_store.path("backups/2026-11-01"))
+	DirAccess.copy_absolute(_store.path("world.json"), _store.path("backups/2026-11-01/world.json"))
+	assert_eq(_store.restore_backup("2026-11-01"), "")
+	assert_eq(int(_store.read_json("departments/d.json")["v"]), 2, "fehlten in alten Sicherungen")
+
+
+func test_restore_of_an_unknown_day_changes_nothing() -> void:
+	_write_all(1)
+	assert_ne(_store.restore_backup("2020-01-01"), "")
+	assert_eq(int(_store.read_json("world.json")["v"]), 1)
+
+
+func test_running_game_is_noticed() -> void:
+	assert_false(_store.is_running(120.0))
+	_store.mark_running()
+	assert_true(_store.is_running(120.0))
+	_store.clear_running()
+	assert_false(_store.is_running(120.0))
+
+
 func test_migration_rejects_newer_versions() -> void:
 	assert_true(SaveMigrations.is_too_new({"save_version": SaveStore.SAVE_VERSION + 1}))
 	assert_eq(SaveMigrations.migrate({"save_version": SaveStore.SAVE_VERSION + 1}), {})

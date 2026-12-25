@@ -23,7 +23,7 @@ func after_all() -> void:
 	remove_child(_main)
 	_main.free()
 	Server.reset()
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(PROFILE))
+	ClientProfile.delete()
 	ClientProfile.path_override = ""
 
 

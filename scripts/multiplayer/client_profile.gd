@@ -1,6 +1,6 @@
 # Was dieser Rechner sich als Spieler merkt (Konzept 9.7 «Accounts in der Alpha»):
 # den Spielernamen, das Aussehen der Figur und pro Server den Zugangsschlüssel, den der Server beim ersten
-# Beitreten vergibt.
+# Beitreten vergibt («server_keys»: Kennung des Servers → Schlüssel; ältere Einträge: Adresse → Schlüssel).
 # Keine E-Mail, kein Passwort, kein echter Name. Datei: user://profile.json
 class_name ClientProfile
 extends RefCounted
@@ -12,10 +12,7 @@ static var path_override: String = ""
 
 
 static func load_profile() -> Dictionary:
-	if not FileAccess.file_exists(_path()):
-		return {}
-	var parsed: Variant = SaveStore.parse_dictionary(FileAccess.get_file_as_string(_path()))
-	return parsed if parsed is Dictionary else {}
+	return SaveStore.new(_path().get_base_dir()).read_json(_path().get_file())
 
 
 static func get_player_name() -> String:
@@ -76,22 +73,36 @@ static func remember_hint(hint_id: String) -> void:
 	_write(profile)
 
 
-static func get_access_key(server: String) -> String:
-	return String(load_profile().get("server_keys", {}).get(server, ""))
+## Zugangsschlüssel für einen Server. Die Adresse zählt nur, wenn es zur Kennung noch keinen Eintrag gibt
+## (Profile von früher).
+static func get_access_key(server_id: String, address: String) -> String:
+	var keys: Dictionary = load_profile().get("server_keys", {})
+	if not server_id.is_empty() and keys.has(server_id):
+		return String(keys[server_id])
+	return String(keys.get(address, ""))
 
 
-static func set_access_key(server: String, key: String) -> void:
+static func set_access_key(server_id: String, address: String, key: String) -> void:
 	var profile: Dictionary = load_profile()
 	var keys: Dictionary = profile.get("server_keys", {})
-	keys[server] = key
+	keys[server_id if not server_id.is_empty() else address] = key
+	# Alter Eintrag ist übernommen. Ein ANDERER Schlüssel unter dieser Adresse gehört zu einem anderen Server und bleibt.
+	if not server_id.is_empty() and keys.get(address, "") == key:
+		keys.erase(address)
 	profile["server_keys"] = keys
 	_write(profile)
 
 
 static func _write(profile: Dictionary) -> void:
-	var file := FileAccess.open(_path(), FileAccess.WRITE)
-	if file != null:
-		file.store_string(JSON.stringify(profile, "\t"))
+	# Sicher schreiben: Im Profil stehen die Zugangsschlüssel. Ohne sie findet kein Server den Spielstand wieder.
+	SaveStore.new(_path().get_base_dir()).write_json(_path().get_file(), profile)
+
+
+## Für Tests: Profil samt Sicherheitskopie löschen.
+static func delete() -> void:
+	for suffix: String in ["", SaveStore.TMP_SUFFIX, SaveStore.PREVIOUS_SUFFIX]:
+		if FileAccess.file_exists(_path() + suffix):
+			DirAccess.remove_absolute(_path() + suffix)
 
 
 static func _path() -> String:

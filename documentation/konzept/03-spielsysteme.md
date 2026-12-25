@@ -200,7 +200,7 @@ Tanzen). Der Schnellchat bleibt nützlich für Gamepad-Spieler und Spieler, die 
 | Umgebung | Spieler im Umkreis von ca. 30 m | an |
 | Gruppe | Mitglieder der aktuellen Spielgruppe | an |
 | Abteilung / Kleingruppe | Mitglieder der Abteilung bzw. Kleingruppe | an |
-| Privatnachricht | Nur zwischen Freunden oder Mitgliedern derselben Abteilung | an für 16+, für 12–15 nur Abteilung |
+| Privatnachricht | Zurückgestellt, bis Moderation ansteht (E-081) | – |
 | Welt (alle auf dem Server) | – | **nicht vorhanden** (schwer zu moderieren, wenig Nutzen bei 12 Spielern) |
 
 **Schutzmassnahmen im Chat (alle Nachrichten laufen über den Server)**
@@ -211,14 +211,13 @@ Tanzen). Der Schnellchat bleibt nützlich für Gamepad-Spieler und Spieler, die 
 | Filter für persönliche Daten | Telefonnummern, E-Mail-Adressen, Links, Social-Media-Namen und Adressmuster werden blockiert; Hinweis an den Absender: «Teile keine persönlichen Daten» |
 | Spam-Schutz | Max. Länge 200 Zeichen, max. 5 Nachrichten pro 10 Sekunden, Wiederholungen werden zusammengefasst |
 | Neue Spieler | Freier Chat erst nach dem Einstiegs-Tutorial (ca. 15 Min.); vorher nur Schnellchat |
-| Einstellungen | Jeder Kanal einzeln abschaltbar, «nur Schnellchat»-Modus, Filter für 12–15 nicht abschaltbar |
+| Einstellungen | Jeder Kanal einzeln abschaltbar, «nur Schnellchat»-Modus, Filter nicht abschaltbar |
 | Melden | Meldung enthält automatisch die letzten 50 Chatnachrichten des Kanals als Kontext |
 | Protokoll | Chatnachrichten werden 30 Tage auf dem Server gespeichert (nur für Meldungen/Moderation), danach gelöscht. Steht in der Datenschutzerklärung |
 | Moderation | Moderationsliste für Meldungen, Werkzeuge: verwarnen, Chat sperren (Stunden/Tage), Konto sperren. In der Alpha moderiert der Projektinhaber selbst |
 
-**Alter:** Zielgruppe ab 12 Jahren. Beim ersten Start wird nur die **Altersgruppe** abgefragt
-(12–15 oder 16+), nicht das Geburtsdatum. Die Altersgruppe bestimmt die Standard-Einstellungen
-(z. B. Privatnachrichten). Vor einem öffentlichen Start muss rechtlich geklärt werden, ob für 12–15-Jährige
+**Alter:** Zielgruppe ab 12 Jahren. Das Spiel fragt weder Alter noch Altersgruppe ab, für alle gelten dieselben
+Einstellungen (E-081). Vor einem öffentlichen Start muss rechtlich geklärt werden, ob für 12–15-Jährige
 eine Einwilligung der Eltern nötig ist (Schweizer DSG, DSGVO bei Spielern aus der EU).
 
 Weitere Grundfunktionen ab dem ersten Multiplayer-Test:

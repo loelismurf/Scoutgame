@@ -9,6 +9,7 @@
 #   -- --join=Adresse[:Port]      beitreten, z. B. --join=192.168.1.20
 #   -- --name=Name                Spielername (sonst der zuletzt im Menü eingegebene)
 #   -- --profile=Name             eigenes Profil (z. B. zwei Clients auf einem Rechner)
+#   -- --list-backups, --restore=JJJJ-MM-TT   Sicherungen zeigen oder zurückspielen (SaveCommands)
 class_name StartMenu
 extends Control
 
@@ -32,6 +33,10 @@ var _sound_panel: SoundPanel = null
 
 
 func _ready() -> void:
+	var exit_code: int = SaveCommands.run(OS.get_cmdline_user_args())
+	if exit_code != SaveCommands.NOTHING:
+		get_tree().quit(exit_code)
+		return
 	var profile: String = _argument_value(OS.get_cmdline_user_args(), "--profile")
 	if profile.is_valid_identifier():
 		ClientProfile.path_override = "user://profile_%s.json" % profile

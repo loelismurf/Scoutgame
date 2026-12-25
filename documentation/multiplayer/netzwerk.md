@@ -30,6 +30,7 @@ Nach `--` folgen die Optionen des Spiels:
 | `--join=Adresse[:Port]` | Beitreten |
 | `--name=Name` | Spielername |
 | `--save-dir=user://ordner` | Anderer Speicherordner (z. B. für einen zweiten Server) |
+| `--list-backups`, `--restore=JJJJ-MM-TT` | Sicherungen zeigen oder zurückspielen, danach endet das Programm ([Anleitung](../architecture/persistenz.md#sicherung-zurückspielen)) |
 
 Beispiel reiner Server:
 ```powershell
@@ -54,10 +55,16 @@ dabei in `user://test_saves/net_host`, nie in den echten Spielstand.
 | `scripts/player/remote_player.gd` + `scenes/player/remote_player.tscn` | Figur eines anderen Spielers (ohne Kamera/Eingabe) |
 | `scripts/multiplayer/movement_check.gd` | Plausibilitätsprüfung der Bewegung |
 | `scripts/multiplayer/name_filter.gd` | Spielernamen prüfen |
+| `scripts/multiplayer/server_identity.gd` | Ausweis des Servers: feste Kennung, unabhängig von der Adresse |
 | `scripts/multiplayer/client_profile.gd` | Lokales Profil (Name, Aussehen, Zugangsschlüssel pro Server) |
 | `scripts/main/main.gd` | Reiner Server: eigene Figur und HUD abschalten |
 
-**Beitreten:** Der Client sendet `_hello(Name)`. Der Server prüft den Namen, gibt dem neuen Spieler einen
+**Welcher Server ist das?** Zuerst stellt der Client eine zufällige Frage (`_ask_identity`), der Server unterschreibt sie mit seinem
+Ausweis (`ServerIdentity`, Datei `server.json` im Speicherordner). Der Client merkt sich den Zugangsschlüssel unter der Kennung des
+Servers, nicht unter seiner Adresse. **Der Server darf also eine neue IP-Adresse, einen neuen Port oder einen neuen Rechner bekommen:**
+Speicherordner mitnehmen, starten, fertig. Kann sich ein Server nicht ausweisen, bricht der Client ab, ohne den Schlüssel zu senden.
+
+**Beitreten:** Der Client sendet `_hello(Name, Zugangsschlüssel)`. Der Server prüft den Namen, gibt dem neuen Spieler einen
 freien Platz im Kreis um den Startpunkt, legt eine `RemotePlayer`-Figur an, antwortet mit `_welcome`
 (wer ist schon da, wo stehst du) und meldet allen anderen `_player_joined`. Vorher schickt der Server einem
 Client nichts – so ist dessen Hauptszene sicher geladen (RPCs brauchen auf beiden Seiten denselben Node).

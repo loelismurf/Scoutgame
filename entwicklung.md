@@ -4,12 +4,12 @@ Arbeitsliste zum [Entwicklungsplan](documentation/konzept/09-entwicklungsplan.md
 Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar, wo es weitergeht.
 
 **Nächster offener Punkt:** Spieltest der ganzen Geschichte (Kapitel 1–7) mit echten Personen, dabei Geräusche anhören und Baukosten messen, Mengen der Stufen-Abzeichen (E-075) prüfen;
-danach «Server-Betrieb & Moderation» aus dem Ausbau zur Alpha. Block E ist programmiert (E-036, E-037); Block D ist programmiert; Spielspass-Test 2 und Tag
+danach «Server-Betrieb» aus dem Ausbau zur Alpha ([Plan](documentation/multiplayer/server-moderation-plan.md), Schritt 2: Zutritt). Moderation ist zurückgestellt, die Exe kommt auf Ansage. Block E ist programmiert (E-036, E-037); Block D ist programmiert; Spielspass-Test 2 und Tag
 `v0.2-slice` siehe unten.
 **Grafik:** Auftrag 0 (Blender-Werkzeuge, E-040), Auftrag 1 (Stil-Test, 10 Objekte, E-044), Auftrag 2 (Licht und Atmosphäre, E-056) und
 Aufträge 3 (Vegetation, E-045), 4 (Sammelstellen), 5 (Bausätze), 6 (Bauten, E-048), 7 (Orte, E-049 bis E-051), 8 (Requisiten), 9 (Gegenstände), 10 (Leute im Dorf, E-052, und Aussehen der Spielfigur, E-055), 11 (Bewegungen), 12 (Tiere, E-053), 13 (Effekte, E-054) und 14 (2D-Grafik) umgesetzt.
-Damit sind alle Aufträge 0–14 umgesetzt. **Abzeichen der vier Stufen (E-075), Geräusche (E-071), Angeln, Bogen und Musik, Kleider im Laden (E-073) und die Kapitel 4–7 (E-072, E-074) sind drin. Als Nächstes: die ganze Geschichte mit echten Personen spielen, Geräusche anhören, dann Server-Betrieb und Moderation.** Bilder:
-([Copilot-Auftrag](documentation/grafik/copilot-auftrag-objekte.md)). Vor einer Veröffentlichung: Rechte der Copilot-Bilder klären.
+Damit sind alle Aufträge 0–14 umgesetzt. **Abzeichen der vier Stufen (E-075), Geräusche (E-071), Angeln, Bogen und Musik, Kleider im Laden (E-073) und die Kapitel 4–7 (E-072, E-074) sind drin. Als Nächstes: die ganze Geschichte mit echten Personen spielen, Geräusche anhören, dann Server-Betrieb.** Bilder:
+([Copilot-Auftrag](documentation/grafik/copilot-auftrag-objekte.md)). Die Rechte an den Copilot-Bildern sind vorhanden (Entwickler, 2026-12-25).
 **Am Schluss gesammelt (macht der Entwickler):** Stil-Test M4 auf dem Referenz-PC (Schaukasten `tests/art/kit_showcase.tscn`),
 Test auf echtem schwachem PC ([Ablauf](documentation/spieltests/schwacher-pc.md)),
 Test mit 5 Personen ([Ablauf](documentation/spieltests/README.md)), danach Übergabe mit Tag `v0.1-prototyp`.
@@ -282,7 +282,9 @@ Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
 ### Ausbau zur Alpha
 - [x] Erster Eindruck: Ladebild, Ankunft am Bahnhof mit Einleitung, Tastenhinweise, Startmenü → [Einstieg](documentation/gameplay/einstieg.md), E-078
 - [x] Grafik für 2K und 4K: Vektorsymbole, schärfere Icons, Feinstruktur in den Shadern, FSR 2 → [Grafikprofile](documentation/architecture/grafikprofile.md), E-079
-- [ ] Server-Betrieb & Moderation komplett (2 Wo.)
+- [~] Server-Betrieb → [Plan](documentation/multiplayer/server-moderation-plan.md): Spielstände sicher (E-080) und Konto unabhängig von der Adresse (E-082) sind drin; offen: Zutritt, Dauerbetrieb
+- [ ] Moderation (zurückgestellt, E-081)
+- [ ] Exe ohne Godot, Windows und Server (erst auf Ansage des Entwicklers)
 - [ ] Abteilungen komplett: alle Rollen, Kleingruppen, Kalender, Abstimmungen (2 Wo.)
 - [~] Neue Gebiete: Alp Sonnenegg, Schlucht mit Hängebrücke und Nebeltal sind drin; offen: Spiegelsee
 - [x] Story-Kapitel 4–7 mit Wolfsrudel, Hängebrücke, Nebeltal und Sternenlager → [Storyline](documentation/gameplay/storyline-ablauf.md), E-072, E-074
@@ -378,3 +380,5 @@ Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
 | 2026-12-25 | Kapitel 1 ergänzt (E-077): Aufgabe «Der Weg zum Falkennest» mit Kartenklick (Zieltyp `map`), selbst gemachter Hebel für die Heimtür, Feuer-Minispiel (`data/minigames/feuer.tres`); alte Spielstände überspringen die neue Aufgabe; Abzeichen für Kapitel 1 und 2; Karte passt sich der Fensterhöhe an; Arbeitsliste berichtigt → [Minispiele](documentation/gameplay/minispiele.md) | GUT 504/504, Rauchtest und Netzwerktest bestanden, Karte und Feuerfenster im Bild geprüft |
 | 2026-12-25 | Erster Eindruck (E-078): Ladebild bis die Landschaft steht, Start am Bahnhof mit Einleitung, Tastenhinweise statt Tastenzeile (F1 zeigt alle), Bildrate nur auf Wunsch, Startmenü mit drei Seiten → [Einstieg](documentation/gameplay/einstieg.md) | GUT 515/515, Rauchtest und Netzwerktest bestanden, ganzer Ablauf im Bild geprüft |
 | 2026-12-25 | Grafik für 2K und 4K (E-079): Karten- und Logozeichen als SVG, Icons 512 px, Haus- und Rindentexturen doppelt so fein, Feinstruktur auf Boden, Holz, Stein und Laub, vier neue Sorten Kleinkram, Titelbild in 4K, FSR 2 → [Grafikprofile](documentation/architecture/grafikprofile.md) | GUT 518/518, Rauchtest und Netzwerktest bestanden, Bilder in 4K stehend und laufend geprüft; Bildrate gemessen (RTX 3060) |
+| 2026-12-25 | Spielstände auf dem Server sicher (E-080): zweite Kopie jeder Datei, Rettung aus Kopie und Journal-Archiv, Mitspieler verlieren beim Absturz nichts mehr, vollständige Sicherung, `--list-backups` und `--restore=…`; keine Altersgruppen, Moderation zurückgestellt (E-081) → [Persistenz](documentation/architecture/persistenz.md) | GUT 535/535, Rauchtest, Netzwerk-Test und neuer Absturz-Test (`tests/network/server_crash.ps1`) bestanden |
+| 2026-12-25 | Konto bleibt bei neuer Server-Adresse (E-082): Ausweis des Servers in `server.json`, geprüft bei jedem Beitreten → [Netzwerk](documentation/multiplayer/netzwerk.md) | GUT 543/543, Rauchtest, Netzwerk-Test, Absturz- und Umzugs-Test bestanden |

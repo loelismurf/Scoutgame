@@ -1080,3 +1080,32 @@ Vorlage für neue Einträge:
   Bildpunkte (4K lief schon vorher nur mit 43 Bildern pro Sekunde).
 - Folgen: 4K läuft schneller als vorher, Full HD etwas langsamer. Beim Laufen ist das aufgefüllte Bild etwas weicher als im Stehen.
   Bodentexturen, runde Abzeichen und Figuren sind durch ihre Quellen begrenzt.
+
+## E-080: Beschädigte Spielstände werden aus Kopie und Journal gerettet, nie überschrieben
+- Datum: 2026-12-25
+- Entscheid: Jede Datei behält ihre Vorversion (`.bak`). Beim Lesen gilt die neuste heile Kopie, die Buchungen seither kommen aus dem
+  Journal-Archiv dazu. Die tägliche Sicherung umfasst alle Dateien und lässt sich per Startbefehl zurückspielen. Ohne heile Kopie
+  speichert das Spiel nichts, ein reiner Server beendet sich.
+- Kontext: Eine beschädigte Datei galt als leer und wurde überschrieben. Konten und Abteilungen fehlten in den Sicherungen. Nach einem
+  Absturz verloren Mitspieler, was seit dem letzten Speichern (bis 60 s) dazugekommen war.
+- Alternativen: SQLite (sicherer beim Schreiben, aber neue Abhängigkeit und nicht mehr von Hand lesbar; bleibt für später im Konzept);
+  häufiger ganz speichern (mehr Last, löst beschädigte Dateien nicht).
+- Folgen: Doppelter Platz pro Datei. Wer eine einzelne Datei absichtlich löscht, bekommt sie aus der Kopie zurück; zum Neuanfangen den
+  ganzen Ordner löschen.
+
+## E-081: Keine Altersgruppen, Moderation zurückgestellt
+- Datum: 2026-12-25
+- Entscheid (Entwickler): Das Spiel fragt kein Alter und keine Altersgruppe ab, alle haben dieselben Einstellungen. Moderationswerkzeuge
+  werden vorerst nicht gebaut. Ersetzt den Punkt Altersgruppe in der Entscheidung zum freien Chat und in E-031.
+- Folgen: Filter, Stummschalten, Blockieren und Melden gelten für alle gleich. Privatnachrichten bleiben weg, bis Moderation wieder ansteht.
+
+## E-082: Das Konto hängt am Ausweis des Servers, nicht an seiner Adresse
+- Datum: 2026-12-25
+- Entscheid: Jeder Server hat ein Schlüsselpaar in `server.json`. Beim Beitreten unterschreibt er eine zufällige Frage des Clients, der
+  daraus die feste Kennung kennt und den passenden Zugangsschlüssel sendet. Einträge alter Profile (nach Adresse) gelten weiter, bis
+  sie beim ersten Beitreten übernommen sind.
+- Kontext: Mit einer neuen IP-Adresse bekamen alle ein neues Konto, der alte Stand war nicht mehr erreichbar.
+- Alternativen: eine blosse Nummer als Kennung (jeder könnte sie nachmachen und Zugangsschlüssel einsammeln); Konten mit Passwort
+  (Konzept: kein Login-Zwang).
+- Folgen: `server.json` ist geheim. Host, Server und Mitspieler brauchen dieselbe Spielversion. Die Verbindung selbst ist weiterhin
+  unverschlüsselt.
