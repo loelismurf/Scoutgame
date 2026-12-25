@@ -154,12 +154,42 @@ func test_safety_hint_references_exist() -> void:
 
 
 
+func test_skill_requirements_are_valid() -> void:
+	assert_eq(GameData.unlocks_at("natur", 3), "Pilze sammeln, Aufgabe «Pilze für die Älplermagronen»")
+	assert_eq(GameData.unlocks_at("baukunst", 4), "Waldhütte")
+	assert_eq(GameData.unlocks_at("natur", 2), "", "keine leeren Versprechen")
+	for content: Resource in GameData.get_all_recipes() + GameData.get_all_buildings() + GameData.get_all_quests():
+		var skill_id: String = content.get("required_skill")
+		if not skill_id.is_empty():
+			assert_not_null(GameData.get_skill(skill_id), "%s: Fähigkeit %s existiert" % [content.get("id"), skill_id])
+
+
+# Niemand soll eine Aufgabe annehmen können, deren Gegenstand er noch nicht beschaffen kann.
+func test_quests_never_need_locked_items() -> void:
+	for quest: QuestData in GameData.get_all_quests():
+		if quest.category in ["main", "daily", "job", "camp"]:
+			assert_eq(quest.required_skill, "", "%s: ohne Stufe spielbar" % quest.id)
+		for objective: QuestObjective in quest.objectives:
+			var item: ItemData = objective.get("item") as ItemData
+			if item == null:
+				continue
+			var is_sold: bool = GameData.get_all_shops().any(func(shop: ShopData) -> bool: return item in shop.items_for_sale)
+			if is_sold and not objective is CraftObjective:
+				continue
+			var locks: Array = GameData.get_all_recipes().filter(func(recipe: RecipeData) -> bool: return recipe.result.item == item)
+			if item.id == "pilze":
+				locks.append((load("res://data/harvest/waldpilze.tres") as HarvestData).first_step)
+			if locks.is_empty():
+				continue
+			assert_true(locks.any(func(lock: Resource) -> bool:
+				return lock.get("required_skill") == "" or (lock.get("required_skill") == quest.required_skill \
+					and lock.get("required_level") <= quest.required_level)), "%s: %s ist beschaffbar" % [quest.id, item.id])
+
+
 func test_progression_data_is_complete() -> void:
 	# Konzept 8.2: zehn Fähigkeiten; Quests verteilen ihre XP auf 1–3 davon.
 	assert_not_null(GameData.progression)
 	assert_eq(GameData.get_all_skills().size(), 10, "zehn Fähigkeiten")
-	for skill: SkillData in GameData.get_all_skills():
-		assert_eq(skill.unlock_levels.size(), skill.unlock_texts.size(), "%s: Freischaltungen vollständig" % skill.id)
 	for quest: QuestData in GameData.get_all_quests():
 		assert_gt(quest.reward_xp, 0, "%s: gibt Erfahrung" % quest.id)
 		assert_between(quest.reward_skills.size(), 1, 3, "%s: 1–3 Fähigkeiten" % quest.id)

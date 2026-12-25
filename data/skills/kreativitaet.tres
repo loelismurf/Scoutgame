@@ -9,6 +9,4 @@ id = "kreativitaet"
 display_name = "Kreativität"
 description = "Gestalten, Dekorieren, Fotografieren und Musik."
 order = 3
-unlock_levels = Array[int]([2, 5, 8])
-unlock_texts = Array[String](["Farbmischer für Kleidung", "Eigene Wimpel-Designs", "Bühnenbau für Feste"])
 icon = ExtResource("icon")

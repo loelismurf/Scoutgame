@@ -34,3 +34,5 @@ display_name = "Angelrute machen"
 station_id = "werkbank"
 ingredients = Array[ExtResource("2_item_amount")]([SubResource("Need_0"), SubResource("Need_1"), SubResource("Need_2")])
 result = SubResource("Result")
+required_skill = "handwerk"
+required_level = 2

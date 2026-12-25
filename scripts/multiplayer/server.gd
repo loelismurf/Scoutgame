@@ -308,6 +308,8 @@ func request_gather(player_id: int, point: GatherPoint) -> RequestResult:
 	if not _is_near(player_id, point.global_position, GameData.rules.max_use_distance):
 		return _fail(player_id, "Das ist zu weit weg.")
 	var source: GatherSourceData = point.source
+	if not state.progression.has_skill(source.required_skill, source.required_level):
+		return _fail(player_id, tr("Dafür brauchst du %s.") % GameData.skill_text(source.required_skill, source.required_level))
 	if not state.inventory.can_add(source.item.id, source.amount):
 		return _fail(player_id, "Dein Rucksack ist voll.")
 	if source.is_hard_work() and not _may_hit(player_id):
@@ -338,6 +340,8 @@ func request_harvest(player_id: int, spot_id: String) -> RequestResult:
 	var place: Vector3 = field.work_position(spot_id, player_node.global_position)
 	if not _is_near(player_id, place, GameData.rules.max_use_distance):
 		return _fail(player_id, "Das ist zu weit weg.")
+	if not state.progression.has_skill(step.required_skill, step.required_level):
+		return _fail(player_id, tr("Dafür brauchst du %s.") % GameData.skill_text(step.required_skill, step.required_level))
 	var amount: int = field.current_amount(spot_id)
 	if amount > 0 and not state.inventory.can_add(step.item.id, amount):
 		return _fail(player_id, "Dein Rucksack ist voll.")
@@ -392,6 +396,10 @@ func request_talk(player_id: int, npc: Npc) -> TalkResult:
 	if closed_job != null and finished.is_empty():
 		result.text += tr("\n\n(%s: Schichten von %d bis %d Uhr.)") % [closed_job.display_name,
 			closed_job.open_from_hour, closed_job.open_to_hour]
+	var locked: QuestData = _locked_quest_of(state, npc_id)
+	if locked != null and finished.is_empty():
+		result.text += tr("\n\n(Für «%s» brauchst du %s.)") % [tr(locked.title),
+			GameData.skill_text(locked.required_skill, locked.required_level)]
 	var waiting: QuestData = _waiting_quest_of(state, npc_id)
 	if waiting != null and finished.is_empty():
 		result.text += tr("\n\n(«%s» gibt es nur %s – komm dann wieder.)") % [waiting.title,
@@ -417,6 +425,8 @@ func request_accept_quest(player_id: int, quest_id: String) -> RequestResult:
 	if job != null and not job.is_open_at(current_hour()):
 		return _fail(player_id, tr("%s: Schichten gibt es von %d bis %d Uhr.") % [job.display_name,
 			job.open_from_hour, job.open_to_hour])
+	if not state.progression.has_skill(quest.required_skill, quest.required_level):
+		return _fail(player_id, tr("Dafür brauchst du %s.") % GameData.skill_text(quest.required_skill, quest.required_level))
 	if not is_quest_available_now(quest):
 		return _fail(player_id, tr("«%s» gibt es nur %s.") % [quest.title, quest.conditions_text()])
 	if not state.quest_log.accept(quest):
@@ -741,6 +751,8 @@ func request_craft(player_id: int, recipe_id: String) -> RequestResult:
 		return RequestResult.failure("Unbekanntes Rezept.")
 	if not _is_near_station(player_id, recipe.station_id):
 		return _fail(player_id, "Dafür brauchst du eine Werkstation in der Nähe.")
+	if not state.progression.has_skill(recipe.required_skill, recipe.required_level):
+		return _fail(player_id, tr("Dafür brauchst du %s.") % GameData.skill_text(recipe.required_skill, recipe.required_level))
 	if not state.inventory.has_all(recipe.ingredients):
 		return _fail(player_id, "Dir fehlt Material.")
 	if not state.inventory.can_add(recipe.result.item.id, recipe.result.amount):
@@ -774,11 +786,8 @@ func request_build(player_id: int, building_id: String, placement: Transform3D) 
 	var problem: String = BuildRules.check_placement(container, building, placement)
 	if not problem.is_empty():
 		return _fail(player_id, problem)
-	if not building.required_skill.is_empty() \
-			and state.progression.skill_level(building.required_skill) < building.required_level:
-		var skill: SkillData = GameData.get_skill(building.required_skill)
-		return _fail(player_id, tr("Dafür brauchst du %s Stufe %d.") % [skill.display_name if skill != null else building.required_skill,
-			building.required_level])
+	if not state.progression.has_skill(building.required_skill, building.required_level):
+		return _fail(player_id, tr("Dafür brauchst du %s.") % GameData.skill_text(building.required_skill, building.required_level))
 	var owner_text: String = Permissions.player_owner(state.account_id)
 	var zone: BuildZone = BuildRules.zone_for(get_tree(), building, placement)
 	if zone != null and not zone.plot_id.is_empty():
@@ -880,7 +889,7 @@ func grant_xp(player_id: int, amount: int, skill_ids: Array[String] = []) -> voi
 	for entry: Array in result.skills:
 		var skill: SkillData = GameData.get_skill(entry[0])
 		var skill_name: String = skill.display_name if skill != null else String(entry[0])
-		var unlock: String = skill.unlock_at(entry[1]) if skill != null else ""
+		var unlock: String = GameData.unlocks_at(entry[0], entry[1])
 		_notify(player_id, tr("%s Stufe %d%s") % [skill_name, entry[1], (" – neu: " + unlock) if unlock != "" else ""])
 	_check_badges(player_id)
 
@@ -1029,7 +1038,17 @@ func is_quest_available_now(quest: QuestData) -> bool:
 func _waiting_quest_of(state: PlayerState, npc_id: String) -> QuestData:
 	for quest: QuestData in GameData.get_all_quests():
 		if quest.giver_npc_id == npc_id and quest.category != "daily" and quest.has_time_conditions() \
+				and state.progression.has_skill(quest.required_skill, quest.required_level) \
 				and state.quest_log.can_accept(quest) and not is_quest_available_now(quest):
+			return quest
+	return null
+
+
+# Eine Quest dieser Figur, für die nur noch die Fähigkeitsstufe fehlt – für den Hinweis.
+func _locked_quest_of(state: PlayerState, npc_id: String) -> QuestData:
+	for quest: QuestData in GameData.get_all_quests():
+		if quest.giver_npc_id == npc_id and state.quest_log.can_accept(quest) \
+				and not state.progression.has_skill(quest.required_skill, quest.required_level):
 			return quest
 	return null
 
@@ -1153,7 +1172,8 @@ func _grant_rewards(player_id: int, quest: QuestData) -> void:
 func _get_offers(state: PlayerState, npc_id: String) -> Array[QuestData]:
 	var offers: Array[QuestData] = []
 	for quest: QuestData in GameData.get_all_quests():
-		if quest.giver_npc_id != npc_id or quest.category == "daily" or not state.quest_log.can_accept(quest):
+		if quest.giver_npc_id != npc_id or quest.category == "daily" or not state.quest_log.can_accept(quest) \
+				or not state.progression.has_skill(quest.required_skill, quest.required_level):
 			continue
 		var job: JobData = GameData.get_job_of_quest(quest.id)
 		if (job == null or job.is_open_at(current_hour())) and is_quest_available_now(quest):

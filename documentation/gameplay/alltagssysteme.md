@@ -28,7 +28,8 @@ Der Server vergibt Fortschritt nur über diese Funktionen in `scripts/multiplaye
 - `raise_stat(player_id, zähler, wert)` – Zähler auf mindestens einen Wert setzen («Kapitel 2 erreicht»).
 
 Nach jeder dieser Funktionen prüft der Server alle Abzeichen. Ist ein Zähler gross genug, gibt es das
-Abzeichen und eine Meldung. Fähigkeiten-Aufstiege melden die neue Freischaltung («Baukunst Stufe 4 – neu: Waldhütte»).
+Abzeichen und eine Meldung. Fähigkeiten-Aufstiege melden die neue Freischaltung («Baukunst Stufe 4 – neu: Waldhütte»), siehe
+[Freischaltungen](#freischaltungen-e-076).
 
 Automatisch gezählt werden schon: `quests_completed`, `quest:<id>`, `gathered`, `crafted`, `built`,
 `location:<ort>`, `rank`, `skill:<id>`, `batzen_earned`.
@@ -42,11 +43,35 @@ Geheime Abzeichen zeigen «???», bis man sie hat. Die Abzeichen der vier Stufen
 | Datei | Was |
 |---|---|
 | `data/balancing/progression.tres` | Rang-Formel (`rank_xp_base` 100, `rank_xp_step` 75, `rank_xp_max` 2000), Titel alle 5 Ränge, Fähigkeits-Formel (60 + 40 × Stufe), Höchststufe 10, Startgeld 20 Batzen |
-| `data/skills/*.tres` | Die 10 Fähigkeiten: Name, Beschreibung, Freischaltungen (Stufe → Text) |
+| `data/skills/*.tres` | Die 10 Fähigkeiten: Name, Beschreibung, Reihenfolge |
 | `data/badges/*.tres` | Die Abzeichen: Zähler (`stat`), Ziel (`amount`), Kategorie, geheim ja/nein |
 | `data/quests/**/*.tres` | Pro Quest: `reward_xp`, `reward_skills` (1–3 IDs), `reward_batzen` |
 
 **Neues Abzeichen** = neue Datei in `data/badges/` mit einem vorhandenen Zähler – kein Code nötig.
+
+### Freischaltungen (E-076)
+
+| Fähigkeit | Stufe | Neu |
+|---|---|---|
+| Naturkenntnisse | 3 | Pilze sammeln, Aufgabe «Pilze für die Älplermagronen» |
+| Handwerk | 2 | Beil, Pickel, Angelrute herstellen |
+| | 4 | Schlafsack nähen |
+| Kochen | 2 | Gemüsesuppe, Rührei, Pilzpfanne, Suppen-Aufgabe im Dorf |
+| | 4 | Brot, Guetzli und Zopf backen |
+| Orientierung | 3 / 4 | Nachtwanderung / Nebel-Orientierungslauf |
+| Baukunst | 4 / 6 / 8 | Waldhütte / Baumhaus / Aussichtsturm |
+
+**So funktioniert es:** Die Bedingung steht beim Inhalt selbst, in `required_skill` (ID der Fähigkeit) und
+`required_level`. Diese Felder gibt es bei Rezepten (`data/recipes/`), Bauplänen (`data/buildings/`), Abbauschritten
+(`data/harvest/`, `data/gathering/`) und Quests. Der Server prüft sie bei jeder Anfrage; Kochfenster, Hinweis in der
+Landschaft und Figuren sagen, welche Stufe fehlt. `GameData.unlocks_at()` baut daraus die Meldung beim Aufstieg und
+den Hinweis im Pfadi-Pass. Wer eine Stufe ändert, muss also nirgends einen Text anpassen.
+
+**Regeln (von Tests geprüft):** Hauptgeschichte, gute Taten, Jobs und Lager verlangen nie eine Stufe. Eine Aufgabe
+verlangt nie einen Gegenstand, den man noch nicht beschaffen kann. Jedes Dorf hat schon für Anfänger eine Aufgabe.
+
+Noch ohne Freischaltung: Kreativität, Teamfähigkeit, Erste Hilfe, Überleben und Organisation. Ihre Inhalte aus dem
+Konzept (8.2) gibt es noch nicht; der Pfadi-Pass zeigt dort nur die Beschreibung.
 
 ### Fairness-Regeln (fest)
 

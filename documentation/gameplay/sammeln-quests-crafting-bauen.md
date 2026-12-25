@@ -98,7 +98,7 @@ Alle Dateien sind Godot-Ressourcen (`.tres`) und lassen sich im Inspektor bearbe
 | `data/items/` | Gegenstände | `display_name`, `max_stack`, `color` (Platzhalter fürs Symbol), Preise |
 | `data/gathering/` | Was ein Sammelpunkt gibt | `item`, `amount`, `respawn_seconds` (Standard 300 = 5 Min.), `hits_by_hand`, `hits_with_tool`, `tools` |
 | `data/harvest/` | Bäume und Steine der Landschaft | Schläge, Ertrag, Wachstum → [Ressourcen abbauen](ressourcen-abbauen.md) |
-| `data/recipes/` | Werkbank-Rezepte | `ingredients`, `result`, `station_id` |
+| `data/recipes/` | Werkbank-Rezepte | `ingredients`, `result`, `station_id`, `required_skill`, `required_level` |
 | `data/buildings/` | Baupläne | `costs`, `scene`, `footprint` (Grösse der Grundfläche für die Platzprüfung) |
 | `data/npcs/` | Figuren | `display_name`, `greeting`, `model`, `held_item` |
 | `data/safety_hints/` | Sicherheitshinweise (Konzept 6) | `title`, `text`; Rezepte verweisen mit `safety_hint_id`, die Feuerstelle ebenso |

@@ -9,6 +9,4 @@ id = "kochen"
 display_name = "Kochen"
 description = "Kochen am Feuer und Menüs planen."
 order = 5
-unlock_levels = Array[int]([2, 4, 7])
-unlock_texts = Array[String](["Rezepte am Lagerfeuer", "Backofen-Rezepte", "Lagerküche für grosse Gruppen"])
 icon = ExtResource("icon")

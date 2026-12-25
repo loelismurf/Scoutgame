@@ -13,6 +13,7 @@ const NPCS_DIR: String = "res://data/npcs/"
 const ANIMALS_DIR: String = "res://data/animals/"
 const QUESTS_DIR: String = "res://data/quests/"
 const GATHERING_DIR: String = "res://data/gathering/"
+const HARVEST_DIR: String = "res://data/harvest/"
 const SAFETY_HINTS_DIR: String = "res://data/safety_hints/"
 const SKILLS_DIR: String = "res://data/skills/"
 const BADGES_DIR: String = "res://data/badges/"
@@ -95,6 +96,7 @@ var _npcs: Dictionary = {}
 var _animals: Dictionary = {}
 var _quests: Dictionary = {}
 var _gather_sources: Dictionary = {}
+var _harvests: Dictionary = {}
 var _safety_hints: Dictionary = {}
 var _skills: Dictionary = {}
 var _badges: Dictionary = {}
@@ -146,6 +148,7 @@ func reload() -> void:
 	_animals = _load_by_id(ANIMALS_DIR)
 	_quests = _load_by_id(QUESTS_DIR)
 	_gather_sources = _load_by_id(GATHERING_DIR)
+	_harvests = _load_by_id(HARVEST_DIR)
 	_safety_hints = _load_by_id(SAFETY_HINTS_DIR)
 	_skills = _load_by_id(SKILLS_DIR)
 	_badges = _load_by_id(BADGES_DIR)
@@ -428,6 +431,42 @@ func get_all_skills() -> Array[SkillData]:
 		result.append(skill)
 	result.sort_custom(func(a: SkillData, b: SkillData) -> bool: return a.order < b.order)
 	return result
+
+
+## Was eine Fähigkeit freischaltet: Stufe → Namen der Inhalte. Kommt aus required_skill und required_level der
+## Rezepte, Baupläne, Sammelstellen und Quests – so verspricht das Spiel nur, was es wirklich gibt.
+func unlocks_of(skill_id: String) -> Dictionary[int, PackedStringArray]:
+	var unlocks: Dictionary[int, PackedStringArray] = {}
+	var steps: Array = _gather_sources.values()
+	for harvest: HarvestData in _harvests.values():
+		steps.append_array([harvest.first_step, harvest.fallen_step])
+	for content: Resource in _recipes.values() + _buildings.values() + steps + _quests.values():
+		if content == null or content.get(&"required_skill") != skill_id:
+			continue
+		var level: int = content.get(&"required_level")
+		var names: PackedStringArray = unlocks.get(level, PackedStringArray())
+		names.append(_unlock_name(content))
+		unlocks[level] = names
+	return unlocks
+
+
+## Freischaltungen auf genau dieser Stufe als Text, z. B. «Beil machen, Pickel machen» (leer = keine).
+func unlocks_at(skill_id: String, level: int) -> String:
+	return ", ".join(unlocks_of(skill_id).get(level, PackedStringArray()))
+
+
+## Bedingung als Text, z. B. «Handwerk Stufe 2».
+func skill_text(skill_id: String, level: int) -> String:
+	var skill: SkillData = get_skill(skill_id)
+	return tr("%s Stufe %d") % [tr(skill.display_name) if skill != null else skill_id, level]
+
+
+func _unlock_name(content: Resource) -> String:
+	if content is HarvestStep:
+		return tr((content as HarvestStep).prompt_text)
+	if content is QuestData:
+		return tr("Aufgabe «%s»") % tr((content as QuestData).title)
+	return tr(content.get(&"display_name"))
 
 
 ## Alle Abzeichen in Anzeige-Reihenfolge.

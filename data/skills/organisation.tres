@@ -9,6 +9,4 @@ id = "organisation"
 display_name = "Organisation"
 description = "Lager planen, Leitungsaufgaben, Kalender."
 order = 8
-unlock_levels = Array[int]([2, 5, 8])
-unlock_texts = Array[String](["Wochenendlager planen", "Zeltlager", "Gemeinschaftslager"])
 icon = ExtResource("icon")

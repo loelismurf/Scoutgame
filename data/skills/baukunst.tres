@@ -9,6 +9,4 @@ id = "baukunst"
 display_name = "Baukunst"
 description = "Bauen, Pionierbauten und Gemeinschaftsprojekte."
 order = 9
-unlock_levels = Array[int]([2, 4, 6, 8, 10])
-unlock_texts = Array[String](["Unterstand", "Waldhütte", "Baumhaus", "Aussichtsturm", "Hängebrücke (privat)"])
 icon = ExtResource("icon")

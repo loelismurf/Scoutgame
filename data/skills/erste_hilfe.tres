@@ -9,6 +9,4 @@ id = "erste_hilfe"
 display_name = "Erste Hilfe"
 description = "Erste-Hilfe-Szenarien und Sanitäts-Ämtli."
 order = 6
-unlock_levels = Array[int]([3, 5, 8])
-unlock_texts = Array[String](["Sanitätstasche", "Sanitätsposten im Lager", "Ausbildungs-Szenarien für andere"])
 icon = ExtResource("icon")

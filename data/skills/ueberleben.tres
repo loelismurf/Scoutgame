@@ -9,6 +9,4 @@ id = "ueberleben"
 display_name = "Überleben in der Natur"
 description = "Wandern, Wetter, Biwak und Feuer."
 order = 7
-unlock_levels = Array[int]([3, 5, 8])
-unlock_texts = Array[String](["Biwak-Schlafplatz", "Wanderlager", "Gratwanderung"])
 icon = ExtResource("icon")

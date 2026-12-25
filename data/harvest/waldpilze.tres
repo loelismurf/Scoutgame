@@ -12,6 +12,8 @@ item = ExtResource("i_pilze")
 amount = 2
 hand_move = &"gather"
 safety_hint_id = "pilze"
+required_skill = "natur"
+required_level = 3
 
 [resource]
 script = ExtResource("1_harvest")

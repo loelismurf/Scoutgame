@@ -22,3 +22,5 @@ display_name = "Brot backen"
 station_id = "backofen"
 ingredients = Array[ExtResource("2_item_amount")]([SubResource("Resource_1")])
 result = SubResource("Resource_2")
+required_skill = "kochen"
+required_level = 4

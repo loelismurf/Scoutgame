@@ -33,3 +33,5 @@ repeatable = true
 reward_xp = 30
 reward_skills = Array[String](["natur"])
 reward_batzen = 20
+required_skill = "natur"
+required_level = 3

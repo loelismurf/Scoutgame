@@ -67,6 +67,11 @@ func skill_level(skill_id: String) -> int:
 	return _skill_level_and_rest(skill_xp.get(skill_id, 0)).x
 
 
+## Ist die Stufe hoch genug? Ohne Fähigkeit ("") gibt es keine Bedingung.
+func has_skill(skill_id: String, level: int) -> bool:
+	return skill_id.is_empty() or skill_level(skill_id) >= level
+
+
 ## (XP in der aktuellen Stufe, XP bis zur nächsten; auf der Höchststufe (0, 0))
 func skill_progress(skill_id: String) -> Vector2i:
 	var result: Vector2i = _skill_level_and_rest(skill_xp.get(skill_id, 0))

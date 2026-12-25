@@ -138,6 +138,16 @@ func test_4_night_hike_only_at_night() -> void:
 	await _go_to(eule)
 	var talk: TalkResult = Server.request_talk(PLAYER_ID, eule)
 	assert_does_not_have(_offer_ids(talk), "scout_nachtwanderung", "am Nachmittag nicht")
+	assert_string_contains(talk.text, "Orientierung Stufe 3", "die Eule sagt, was noch fehlt")
+	_clock.set_time(WEDNESDAY, 23.0)
+	await _go_to(eule)
+	assert_does_not_have(_offer_ids(Server.request_talk(PLAYER_ID, eule)), "scout_nachtwanderung", "Stufe fehlt")
+	assert_false(Server.request_accept_quest(PLAYER_ID, "scout_nachtwanderung").ok, "Server lehnt ab")
+	_state().progression.add_xp(240, ["orientierung"])
+	_clock.set_time(WEDNESDAY, 14.0)
+	await _go_to(eule)
+	talk = Server.request_talk(PLAYER_ID, eule)
+	assert_does_not_have(_offer_ids(talk), "scout_nachtwanderung", "am Nachmittag nicht")
 	assert_string_contains(talk.text, "von 22 bis 6 Uhr")
 	_clock.set_time(WEDNESDAY, 23.0)
 	await _go_to(eule)  # Tagesplan: abends ist die Eule vor dem Heim
@@ -149,6 +159,7 @@ func test_4_night_hike_only_at_night() -> void:
 
 func test_5_fog_run_only_in_fog_and_without_marker() -> void:
 	_state().quest_log.load_from_dict({"completed": ["main_3_2"]})
+	_state().progression.add_xp(420, ["orientierung"])
 	var eule: Npc = _npc("Eule")
 	_clock.set_time(WEDNESDAY, 12.0)
 	await _go_to(eule)

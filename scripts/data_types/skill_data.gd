@@ -1,4 +1,6 @@
 # Eine Fähigkeit (Konzept 8.2), z. B. Naturkenntnisse. Dateien: data/skills/*.tres.
+# Was eine Stufe freischaltet, steht beim Inhalt selbst (required_skill und required_level bei Rezept, Bauplan,
+# Sammelstelle und Quest); GameData.unlocks_at() sammelt es für die Anzeige.
 # Fähigkeiten schalten Inhalte frei – sie machen niemanden stärker als andere (Fairness-Regel).
 class_name SkillData
 extends Resource
@@ -10,12 +12,3 @@ extends Resource
 @export_multiline var description: String = ""
 ## Reihenfolge in der Anzeige.
 @export var order: int = 0
-## Freischaltungen: Stufe → Text (gleich lange Listen).
-@export var unlock_levels: Array[int] = []
-@export var unlock_texts: Array[String] = []
-
-
-## Text der Freischaltung auf genau dieser Stufe (leer = keine).
-func unlock_at(level: int) -> String:
-	var index: int = unlock_levels.find(level)
-	return unlock_texts[index] if index >= 0 and index < unlock_texts.size() else ""

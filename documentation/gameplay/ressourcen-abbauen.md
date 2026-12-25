@@ -19,7 +19,7 @@ Nach einer Weile wächst dort ein kleiner Baum, der in vier Grössen wieder ausg
 | Totholz zerlegen (Sammelstelle) | 2 Holz | 6 | 3 | nach 5 Min. |
 | Steinhaufen abklopfen (Sammelstelle) | 2 Steine | 8 | 4 | nach 5 Min. |
 
-Ein Schlag dauert 0,7 Sekunden. **Beil** und **Pickel** stellt man an der Werkbank her (je 2 Holz und 3 Steine).
+Ein Schlag dauert 0,7 Sekunden. **Beil** und **Pickel** stellt man an der Werkbank her (je 2 Holz und 3 Steine, ab Handwerk Stufe 2).
 Werkzeug nützt sich nicht ab. Beeren und Brennnesseln pflückt man weiterhin mit einem Griff.
 
 ### Wachstum

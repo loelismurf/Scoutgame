@@ -22,6 +22,9 @@ extends Resource
 @export_multiline var completion_text: String = ""
 ## Diese Quests müssen vorher abgeschlossen sein (IDs).
 @export var required_quests: Array[String] = []
+## Fähigkeit und Stufe, die es zum Annehmen braucht (Konzept 8.2, SkillData.id). Leer = keine; Hauptaufgaben nie.
+@export var required_skill: String = ""
+@export_range(1, 10) var required_level: int = 1
 ## Die Ziele, der Reihe nach.
 @export var objectives: Array[QuestObjective] = []
 ## Belohnung beim Abschluss.

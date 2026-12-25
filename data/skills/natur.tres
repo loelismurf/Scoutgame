@@ -9,6 +9,4 @@ id = "natur"
 display_name = "Naturkenntnisse"
 description = "Pflanzen, Tiere und Spuren kennen. Wächst mit dem Naturbuch, Förster-Aufträgen und Tierbeobachtung."
 order = 0
-unlock_levels = Array[int]([3, 5, 7, 10])
-unlock_texts = Array[String](["Pilze sammeln", "Alter von Spuren erkennen", "Seltene Tiere sichtbar", "Meisterprüfung «Naturführer/in»"])
 icon = ExtResource("icon")

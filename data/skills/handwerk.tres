@@ -9,6 +9,4 @@ id = "handwerk"
 display_name = "Handwerk"
 description = "Werkbank, Reparaturen und Werkzeuge."
 order = 2
-unlock_levels = Array[int]([2, 4, 6, 9])
-unlock_texts = Array[String](["Werkzeugrezepte", "Möbel", "Feine Holzarbeiten (Deko)", "Meisterstücke"])
 icon = ExtResource("icon")

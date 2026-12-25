@@ -32,3 +32,5 @@ reward_xp = 70
 reward_skills = Array[String](["orientierung", "ueberleben"])
 reward_batzen = 15
 only_weathers = Array[String](["nebel"])
+required_skill = "orientierung"
+required_level = 4

@@ -31,3 +31,5 @@ reward_skills = Array[String](["orientierung", "natur"])
 reward_batzen = 15
 only_from_hour = 22
 only_to_hour = 6
+required_skill = "orientierung"
+required_level = 3

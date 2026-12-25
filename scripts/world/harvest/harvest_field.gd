@@ -471,7 +471,10 @@ func _move_cursor() -> void:
 	if not _cursor.enabled:
 		return
 	_cursor.global_position = work_position(_cursor_spot_id, player.global_position) + Vector3.UP * 0.8
-	var prompt: String = tr(current_step(_cursor_spot_id).prompt_text)
+	var step: HarvestStep = current_step(_cursor_spot_id)
+	var prompt: String = tr(step.prompt_text)
+	if not Client.get_state().progression.has_skill(step.required_skill, step.required_level):
+		prompt = tr("%s – braucht %s") % [prompt, GameData.skill_text(step.required_skill, step.required_level)]
 	var progress: float = progress_of(_cursor_spot_id)
 	_cursor.prompt_text = prompt if progress <= 0.0 else tr("%s  (%d %%)") % [prompt, roundi(progress * 100.0)]
 

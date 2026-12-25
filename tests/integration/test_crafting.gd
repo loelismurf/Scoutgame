@@ -44,6 +44,13 @@ func _fill(recipe_id: String) -> void:
 		_inventory.add(ingredient.item.id, ingredient.amount)
 
 
+# Eine Fähigkeit auf genau diese Stufe bringen.
+func _learn(skill_id: String, level: int) -> void:
+	var progression: Progression = Server.get_state(PLAYER_ID).progression
+	while progression.skill_level(skill_id) < level:
+		progression.add_xp(progression.skill_progress(skill_id).y - progression.skill_progress(skill_id).x, [skill_id])
+
+
 func test_fire_is_lit_first_and_then_used_for_cooking() -> void:
 	var fire: Campfire = _main.get_node("World/Interactables/Feuerschale")
 	fire.is_lit = false
@@ -68,10 +75,28 @@ func test_soup_is_cooked_at_the_fire_only() -> void:
 	await wait_physics_frames(2)
 	assert_false(Server.request_craft(PLAYER_ID, "gemuesesuppe").ok, "ohne Feuerstelle geht es nicht")
 	await _stand_at(_main.get_node("World/Interactables/Feuerschale"))
+	assert_false(Server.request_craft(PLAYER_ID, "gemuesesuppe").ok, "Kochen Stufe 1 reicht noch nicht")
+	assert_eq(_inventory.count("gemuese"), GameData.get_recipe("gemuesesuppe").ingredients.filter(
+		func(entry: ItemAmount) -> bool: return entry.item.id == "gemuese")[0].amount, "abgelehnt kostet nichts")
+	_learn("kochen", 2)
 	assert_true(Server.request_craft(PLAYER_ID, "gemuesesuppe").ok)
 	assert_eq(_inventory.count("gemuesesuppe"), 1)
 	assert_eq(_inventory.count("gemuese"), 0, "die Zutaten sind verbraucht")
 	assert_true(Server.request_eat(PLAYER_ID, "gemuesesuppe").ok, "und sie lässt sich essen")
+
+
+func test_locked_recipe_shows_what_is_missing() -> void:
+	_fill("gemuesesuppe")
+	var panel: CraftingPanel = _main.find_children("*", "CraftingPanel", true, false)[0]
+	var recipe: RecipeData = GameData.get_recipe("gemuesesuppe")
+	for level: int in [1, 2]:
+		_learn("kochen", level)
+		var row: Control = panel._make_recipe_row(recipe, _inventory)
+		var texts: Array = row.find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text)
+		var button: Button = row.find_children("*", "Button", true, false)[0]
+		assert_eq(button.disabled, level == 1)
+		assert_eq("Braucht Kochen Stufe 2 (du: 1)" in texts, level == 1)
+		row.free()
 
 
 func test_wool_becomes_yarn_and_a_blanket_at_the_sewing_table() -> void:
@@ -97,6 +122,11 @@ func test_mushrooms_and_herbs_grow_in_the_landscape() -> void:
 		var spot: HarvestSpot = spots[0]
 		_player.restore_transform(world.ground_position(spot.transform.origin + Vector3(0, 0, 0.8), 0.1), 0.0)
 		await wait_physics_frames(3)
+		if entry[2] == "pilze":
+			assert_false(Server.request_harvest(PLAYER_ID, spot.id).ok, "Pilze erst ab Naturkenntnisse Stufe 3")
+			assert_eq(_inventory.count("pilze"), 0)
+			assert_eq(field.phase_of(spot.id), HarvestField.Phase.STANDING, "bleiben stehen")
+			_learn("natur", 3)
 		assert_true(Server.request_harvest(PLAYER_ID, spot.id).ok)
 		assert_eq(_inventory.count(entry[2]), 2, "ein Griff genügt")
 		assert_eq(field.phase_of(spot.id), HarvestField.Phase.GONE)

@@ -83,7 +83,10 @@ func test_every_village_trades_and_pays_more_for_what_it_wants() -> void:
 		await _stand_at(trader)
 		var talk: TalkResult = Server.request_talk(Server.LOCAL_PLAYER_ID, trader)
 		assert_false(talk.shop_id.is_empty(), "%s: hat einen Laden" % village.plan.name)
-		assert_gt(talk.offers.size(), 1, "%s: hat Aufgaben" % village.plan.name)
+		assert_gt(talk.offers.size(), 0, "%s: hat schon für Anfänger eine Aufgabe" % village.plan.name)
+		var all_quests: Array = GameData.get_all_quests().filter(
+			func(quest: QuestData) -> bool: return quest.giver_npc_id == trader.data.id)
+		assert_gt(all_quests.size(), 1, "%s: mit höheren Stufen gibt es mehr" % village.plan.name)
 		var wanted: ItemData = Settlement.wanted_item(village.plan, village.config)
 		state.inventory.add(wanted.id, 1)
 		var before: int = state.progression.batzen

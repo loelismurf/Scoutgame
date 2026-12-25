@@ -69,9 +69,8 @@ func show_info(building: BuildingData) -> void:
 	else:
 		_info.add_child(_make_materials(_needed_material(building), state.inventory, building.is_project()))
 	if not building.required_skill.is_empty():
-		var skill: SkillData = GameData.get_skill(building.required_skill)
-		var need: Label = make_label(tr("Braucht %s Stufe %d (du: %d)") % [skill.display_name if skill != null else building.required_skill,
-			building.required_level, state.progression.skill_level(building.required_skill)], 14)
+		var need: Label = make_label(tr("Braucht %s (du: %d)") % [GameData.skill_text(building.required_skill, building.required_level),
+			state.progression.skill_level(building.required_skill)], 14)
 		if not _has_skill(building):
 			need.add_theme_color_override("font_color", CraftingPanel.MISSING_COLOR)
 		_info.add_child(need)
@@ -168,8 +167,7 @@ func _has_plot(data: HomePlotData) -> bool:
 
 
 func _has_skill(building: BuildingData) -> bool:
-	return building.required_skill.is_empty() \
-		or Client.get_state().progression.skill_level(building.required_skill) >= building.required_level
+	return Client.get_state().progression.has_skill(building.required_skill, building.required_level)
 
 
 # Gegenstand-Id → Menge, für einfache Bauten und für alle Etappen zusammen.

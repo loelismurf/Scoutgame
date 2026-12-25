@@ -20,6 +20,9 @@ extends Resource
 @export var tool_move: StringName = &""
 ## Optional: Sicherheitshinweis beim ersten Mal (ID aus data/safety_hints/, z. B. «pilze»).
 @export var safety_hint_id: String = ""
+## Fähigkeit und Stufe, die es dafür braucht (Konzept 8.2, SkillData.id). Leer = von Anfang an möglich.
+@export var required_skill: String = ""
+@export_range(1, 10) var required_level: int = 1
 
 
 ## So viele Schläge braucht jemand mit diesem Rucksack.

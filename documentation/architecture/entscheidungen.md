@@ -1048,3 +1048,11 @@ Vorlage für neue Einträge:
   Bilder selbst gezeichnet: Form und Farbe lehnen sich an die echten Abzeichen an, Vorlagen der PBS sind nicht im Spiel.
 - Alternativen: nur ein Zähler pro Abzeichen (zu wenig nah an den Büchlein); die Originalbilder verwenden (Rechte nicht geklärt).
 - Folgen: Inhalte stehen in einer Python-Tabelle und werden als `.tres` erzeugt. Pio- und Roverstufe sind erfunden und sollten mit Leitenden geprüft werden.
+
+## E-076: Freischaltungen stehen beim Inhalt, nicht bei der Fähigkeit
+- Datum: 2026-12-25
+- Entscheid: Rezepte, Abbauschritte und Quests bekommen wie Baupläne `required_skill` und `required_level`. Meldung und Pfadi-Pass
+  sammeln die Freischaltungen daraus; die von Hand gepflegten Texte in `data/skills/` sind weg.
+- Alternativen: Texte behalten und zusätzlich prüfen (dann verspricht das Spiel wieder Dinge, die es nicht gibt).
+- Folgen: Fähigkeiten ohne vorhandene Inhalte zeigen vorerst keine Freischaltung. Hauptgeschichte, gute Taten, Jobs und Lager bleiben
+  ohne Stufe spielbar. Der Nebellauf braucht Orientierung 4 statt 7 wie im Konzept, sonst käme er erst nach der Geschichte.

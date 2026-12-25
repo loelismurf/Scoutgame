@@ -316,9 +316,12 @@ func _badge_view(badge: BadgeData, title: String, tooltip: String, earned: bool)
 
 # Nächste Freischaltung einer Fähigkeit als Hinweis (Tooltip).
 func _next_unlock(skill: SkillData, level: int) -> String:
-	for index: int in skill.unlock_levels.size():
-		if skill.unlock_levels[index] > level and index < skill.unlock_texts.size():
-			return tr("Stufe %d: %s") % [skill.unlock_levels[index], skill.unlock_texts[index]]
+	var unlocks: Dictionary[int, PackedStringArray] = GameData.unlocks_of(skill.id)
+	var levels: Array[int] = unlocks.keys()
+	levels.sort()
+	for unlock_level: int in levels:
+		if unlock_level > level:
+			return tr("Stufe %d: %s") % [unlock_level, ", ".join(unlocks[unlock_level])]
 	return skill.description
 
 

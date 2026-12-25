@@ -66,9 +66,15 @@ func _make_recipe_row(recipe: RecipeData, inventory: Inventory) -> Control:
 	row.add_child(texts)
 	texts.add_child(make_label(tr("%s  →  %s") % [recipe.display_name, recipe.result.describe()], 18))
 	texts.add_child(make_ingredient_label(recipe.ingredients, inventory, self))
+	var unlocked: bool = Client.get_state().progression.has_skill(recipe.required_skill, recipe.required_level)
+	if not unlocked:
+		var need: Label = make_label(tr("Braucht %s (du: %d)") % [GameData.skill_text(recipe.required_skill, recipe.required_level),
+			Client.get_state().progression.skill_level(recipe.required_skill)], 14)
+		need.add_theme_color_override("font_color", MISSING_COLOR)
+		texts.add_child(need)
 	var button := Button.new()
 	button.text = "Herstellen"
-	button.disabled = not inventory.has_all(recipe.ingredients)
+	button.disabled = not unlocked or not inventory.has_all(recipe.ingredients)
 	button.pressed.connect(_on_craft_pressed.bind(recipe))
 	row.add_child(button)
 	return row

@@ -49,6 +49,9 @@ Jede Quest verteilt ihre XP anteilig auf 1–3 Fähigkeiten (in der Questdatei f
 | **Organisation** | Lagerplanung, Leitungsmissionen, Kalender | 2: Wochenendlager planen · 5: Zeltlager · 8: Gemeinschaftslager |
 | **Baukunst** | Bauen, Pionierbauten, Gemeinschaftsprojekte | 2: Unterstand · 4: Waldhütte · 6: Baumhaus · 8: Aussichtsturm · 10: Hängebrücke (privat) |
 
+Die Tabelle ist das Zielbild. Was heute wirklich freigeschaltet wird, steht in
+[Alltagssysteme](../gameplay/alltagssysteme.md#freischaltungen-e-076).
+
 **Fairness-Regel:** Freischaltungen erweitern, *was* man tun kann – nicht, *wie gut* man es im Vergleich zu
 anderen tut. Es gibt keine Prozentboni auf Geschwindigkeit, Ertrag oder Lohn durch Fähigkeiten
 (Ausnahme: Job-Stufen geben leicht mehr Lohn, siehe unten).

@@ -9,6 +9,4 @@ id = "team"
 display_name = "Teamfähigkeit"
 description = "Gemeinsam mit anderen Spielern oder Figuren etwas schaffen, mithelfen, anderen etwas beibringen."
 order = 4
-unlock_levels = Array[int]([3, 5, 8])
-unlock_texts = Array[String](["Gruppenmarkierungen", "Spezielle Gruppenspiele", "Gemeinschaftsprojekte koordinieren"])
 icon = ExtResource("icon")
