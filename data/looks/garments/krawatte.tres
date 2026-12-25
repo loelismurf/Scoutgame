@@ -10,4 +10,4 @@ display_name = "Krawatte (Halstuch)"
 icon = ExtResource("2_icon")
 slot = &"hals"
 order = 29
-mesh_names = Array[String](["Neckerchief", "NeckerchiefRing"])
+mesh_names = Array[String](["Neckerchief"])

@@ -297,7 +297,7 @@ STEPS = {
          " | fuss 15000 : 15 Kilometer wandern (Meter zu Fuss) | ?druckverband | ?wunde | ?zecke | ?sonnenstich | ?seitenlage | ?fairplay | ?giftpflanzen | ?geschuetzt | abfall_bach : Etwas für die Umwelt tun: Abfall einsammeln"
          " | ?baeume | ?gewitter | ?versprechen | musik 3 : Lieder anstimmen | ?weltpfadi | basteln 10 : Etwas schnitzen und werken | naehen 3 : Stoff gestalten | spez_pfadi 3"),
         ("3. Etappe: Verantwortung übernehmen", "Selbst Verantwortung tragen und anderen etwas beibringen.",
-         "nach_pfadi_2 | ?feuer_ohne | ?feuer_loeschen | ?knoten_wozu | knoten_neu 8 : Alle Knoten der Knotentafel können | ?morsearten | seilbruecke 2 | ?seilkunde | ?lagerplatz | ?werkzeugpflege"
+         "nach_pfadi_2 | ?feuer_ohne | ?feuer_loeschen | ?knoten_wozu | knoten_neu 9 : Alle Knoten der Knotentafel können | ?morsearten | seilbruecke 2 | ?seilkunde | ?lagerplatz | ?werkzeugpflege"
          " | ?essbar | sammeln 200 : Aus der Natur sammeln, was die Küche und der Bau brauchen | ?lebensmittel | ?verbrennungsgrade | ?transport | ?ueberwachen | kompass | ?einschneiden | ?azimut"
          " | nebellauf : Einen Weg ohne Hilfe finden: Orientierungslauf im Nebel | ?kroki | ?spiel_anpassen | tee 3 | ?naturgefahren | ?wetterregeln | ?polarstern | ?sternbilder"
          " | rudel : Jüngeren etwas beibringen: einen Samstag mit dem Rudel leiten | ?stille | ?gesetz_sinn | gute_tat 10 : Anderen eine Freude machen: gute Taten | planen 2 : Lager selbst planen | basteln 20 : Eigene Werkideen umsetzen | spez_pfadi 5"),

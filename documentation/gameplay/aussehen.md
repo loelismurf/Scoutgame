@@ -36,7 +36,7 @@ mit der Vorschau. Wählbar sind 5 Uniformen, 3 Staturen, 6 Gesichter, 6 Augenfar
 | Hände, Füsse | einzelne Finger und Zehen, Knöchel, Nägel, Handlinien | `player_sculpt.py` (`Hand`, `foot`, `nail_plate`) |
 | Haut | Poren, leichte Rötung und Schatten | `player_skin.gdshader`, Werte in `models/player_skin.tres` |
 | Haare | Strähnen mit Spitzen, Glanz entlang der Haare | `player_hair.py`, `models/player_hair.tres` |
-| Kleider | Webmuster, Maschen, Falten, Knöpfe mit Rand, Kragen, gerolltes Halstuch mit Knoten | `player_clothes.py`, `player_clothes.gdshader` |
+| Kleider | Webmuster, Maschen, Falten, Knöpfe mit Rand, Kragen, gerolltes Halstuch mit Freundschaftsknoten (E-090) | `player_clothes.py`, `scarf_knot.py`, `player_clothes.gdshader` |
 
 Diese Feinheiten sind für alle gleich und nicht einstellbar. Die `.py`-Dateien liegen in `tools/blender/lib/` und `tools/textures/`.
 

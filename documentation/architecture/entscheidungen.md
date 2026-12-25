@@ -1174,3 +1174,17 @@ Vorlage für neue Einträge:
 - Kontext: Das alte Brett verband frei gesetzte Punkte mit einer Linie. Daraus entstand kein richtiger Knoten, die Anleitung war falsch.
 - Alternativen: Fotos oder Zeichnungen aus dem Netz (Rechte, kein Mitmachen); eigene Fotos pro Schritt (viel Aufwand, nicht prüfbar).
 - Folgen: Ein neuer Knoten braucht einen Weg in `tools/data/make_knot_data.py` und seine Kreuzungsfolge im Test.
+
+## E-090: Die Pfadikrawatte trägt einen Freundschaftsknoten
+- Datum: 2026-12-25
+- Entscheid (Entwickler): Das Halstuch ist mit dem Freundschaftsknoten gebunden statt mit einem Lederring, und man lernt ihn an der
+  Knotentafel.
+- Umsetzung: `scarf_knot.py` modelliert den Knoten nach einem Foto des echten Knotens (vorne verflochtenes Viereck, hinten ein Kreuz), für
+  die Spielfigur und alle sechs Leute mit Halstuch. Auf dem Brett ist er der vierte Knoten, nach dem Mastwurf: So bleibt die Aufgabe «Knotenkunde»
+  gleich lang. Wer spätere Knoten schon kann, behält sie offen.
+- Folgen: Neun Knoten; «Knotenkönig/in» und «Alle Knoten der Knotentafel können» verlangen neun statt acht, schon erhaltene Abzeichen
+  bleiben. Budget NPC 16'500 statt 16'000 Dreiecke (Eule 16'374).
+
+![Freundschaftsknoten am Halstuch](../grafik/figuren_ergebnis/freundschaftsknoten.jpg)
+
+![Freundschaftsknoten an der Knotentafel](../grafik/figuren_ergebnis/freundschaftsknoten_brett.jpg)

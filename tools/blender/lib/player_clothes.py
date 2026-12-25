@@ -11,6 +11,7 @@ import numpy as np
 import person_gear as gear
 import player_sculpt as sculpt
 import player_shape as ps
+import scarf_knot
 from house_shapes import paint
 from player_kit import CELLS, CLOTHES, EMBLEM, TRIM, WHITE_CELL, WRIST_FREE, Piece, PlayerKit, Zone, cell, denser
 
@@ -827,9 +828,9 @@ def backpacks(kit: PlayerKit) -> list[Piece]:
 # ------------------------------------------------------------------------------------------ Halstuch und Kleinigkeiten
 
 def neckerchief(kit: PlayerKit, material: str) -> list[Piece]:
-    """Gerolltes Halstuch mit Wickelfalten, zwei Zipfeln und Dreieck im Rücken. Der geflochtene Lederring ist ein eigenes Netz:
+    """Gerolltes Halstuch mit Wickelfalten, Freundschaftsknoten (scarf_knot.py), zwei Zipfeln und Dreieck im Rücken.
     Das Tuch färbt die Abteilung (NeckerchiefPainter)."""
-    cloth, ring = Piece(kit, "Neckerchief", material).zone(kit.torso_zone()), Piece(kit, "NeckerchiefRing", CLOTHES).zone(kit.torso_zone())
+    cloth = Piece(kit, "Neckerchief", material).zone(kit.torso_zone())
     top, drop, count, sides = float(kit.torso_ys[0]) + 12, 34.0, 73, 14
     turns = math.pi / 2 + np.linspace(0, math.tau, count)
     front = np.maximum(np.sin(turns), 0) ** 2.5
@@ -851,19 +852,22 @@ def neckerchief(kit: PlayerKit, material: str) -> list[Piece]:
     rows = np.array(rows)
     cloth.grid(rows, np.zeros((*rows.shape[:2], 2)), flip=_points_inward(kit, rows))
 
-    knot = kit.surface(top + drop + 6, math.pi / 2, 12.0)
+    knot = kit.surface(top + drop + 6, math.pi / 2, 11.0)
+    for rows, shade in scarf_knot.strands(middle - knot, 6, 20, 0.45):
+        rows = rows + knot
+        cloth.grid(rows, np.zeros((*rows.shape[:2], 2)), shade, caps=(True, True), flip=_points_inward(kit, rows))
     for lean in (-1, 1):                                        # Zipfel: aussen Saum, dazwischen Längsfalten
         rows = []
-        for down in np.linspace(0, 88, 16):
-            y = knot[1] + down
-            wide = float(np.interp(down, [0, 8, 24, 48, 68, 84, 88], [4.5, 6.5, 11.5, 14.5, 9.5, 2.2, 0.8]))
-            deep = float(np.interp(down, [0, 12, 50, 88], [4.6, 3.6, 2.6, 0.9]))
+        for down in np.linspace(0, 82, 16):
+            y = knot[1] + scarf_knot.END[1] + down
+            wide = float(np.interp(down, [0, 8, 24, 48, 64, 78, 82], [5.2, 7.0, 11.5, 14.0, 9.5, 2.2, 0.8]))
+            deep = float(np.interp(down, [0, 12, 50, 82], [4.0, 3.6, 2.6, 0.9]))
             base = float(kit.surface(y, math.pi / 2, 7.5)[2])
-            x0 = knot[0] + lean * (3 + down * 0.17) + 0.8 * math.sin(down * 0.09 + lean)
+            x0 = knot[0] + lean * (scarf_knot.END[0] + down * 0.12) + 0.8 * math.sin(down * 0.09 + lean)
             row = []
             for b in np.linspace(0, math.tau, 29):
                 c, d = math.cos(b), math.sin(b)
-                fold = 1.25 * math.sin(c * 7.5 + lean + down * 0.02) * float(np.interp(down, [0, 20, 88], [1.2, 1.0, 0.15])) * (1 - abs(c) ** 6)
+                fold = 1.25 * math.sin(c * 7.5 + lean + down * 0.02) * float(np.interp(down, [0, 20, 82], [1.2, 1.0, 0.15])) * (1 - abs(c) ** 6)
                 hem = 0.7 * math.exp(-((abs(c) - 0.86) / 0.07) ** 2) * float(np.interp(down, [15, 30], [0, 1]))
                 row.append((x0 + c * wide, y + 1.5 * math.sin(c * 3), base + (d * (deep + hem) + fold if d >= 0 else d * 1.0)))
             rows.append(row)
@@ -881,21 +885,7 @@ def neckerchief(kit: PlayerKit, material: str) -> list[Piece]:
             rows.append(row)
         rows = np.array(rows)
         cloth.grid(rows, np.zeros((*rows.shape[:2], 2)), flip=inside)
-
-    part = ms.Part()                                            # drei geflochtene Lederriemen, darunter ein Futter
-    kit.name = CLOTHES
-    for strap in range(3):
-        for level in (-6.0, 0.0, 6.0):
-            path, tones = [], []
-            for a in np.linspace(0, math.tau, 27):
-                wave = a * 4 + strap * math.tau / 3
-                r = 11.6 + 1.1 * math.cos(wave * 2)
-                path.append((knot[0] + math.cos(a) * r, knot[1] + 1 + level + 2.6 * math.sin(wave), knot[2] + math.sin(a) * r * 0.72))
-            kit.tube(part, path, [1.75] * 27, paint(0.34 + 0.04 * strap, 0.20 + 0.025 * strap, 0.11), 5)
-    ring.absorb(part)
-    core = np.array([kit.ring(knot[1] + d, knot[0], w, knot[2] + w * 0.72, -(knot[2] - w * 0.72), 24) for d, w in ((-10, 9.5), (-9, 11), (11, 11), (12, 9.5))])
-    ring.grid(core, np.full((4, 25, 2), WHITE_CELL), paint(0.20, 0.12, 0.07), caps=(True, True))
-    return [cloth, ring]
+    return [cloth]
 
 
 def _points_inward(kit: PlayerKit, rows: np.ndarray) -> bool:

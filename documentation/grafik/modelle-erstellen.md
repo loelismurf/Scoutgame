@@ -38,6 +38,7 @@ Prüfung: GUT-Tests (Budgets, Pivot, Material) und Schaukasten tests/art/model_s
 | `tools/blender/lib/figure.py` | Figuren: Körper aus Querschnitten, Skelett, Animationen |
 | `tools/blender/lib/person_sheet.py` | Liest ein Konzeptblatt mit drei Ansichten: Umrisse, Masse, Umfärben, Textur aus drei Blickrichtungen |
 | `tools/blender/lib/person.py`, `person_gear.py` | Baut aus dem Blatt eine Person; Halstuch, Hut, Bäckermütze, Brille, Feldstecher, Zopf |
+| `tools/blender/lib/scarf_knot.py` | Freundschaftsknoten am Halstuch, für Spielfigur und Leute (E-090) |
 | `tools/blender/lib/figure_moves.py` | Fortbewegung aller Figuren (stehen, gehen, rennen, springen), auch gebückt für Ältere |
 | `tools/blender/lib/figure_actions.py`, `body_pose.py` | Tätigkeiten und Gesten; `BodyPose` beugt Arme und Beine so, dass Hand oder Fuss an einem Ort ist |
 | `tools/textures/build_model_textures.py` | Macht aus den Konzeptbildern kachelbare Texturen und den Laub-Atlas. Nur einzelne: ` -- rubble rope` anhängen |
@@ -118,7 +119,7 @@ englisch wie der übrige Code; die Spalte «Bilder» nennt den passenden Ordner 
 | `props` | `requisiten/` | Requisiten (Kiste, Eimer, Laterne, Anschlagbretter, Holzofen …) | 2'000; Kletterwand, Futterkrippe, Ofen 3'000 |
 | `vehicles` | `orte/`, `requisiten/` | Zug, Kanu, Ruderboot | 10'000 |
 | `items` | `gegenstaende/` | Gegenstände (Werkzeuge: Pivot am Griff, sonst unten in der Mitte) | 1'500; einzelne bis 2'700 |
-| `characters` | `figuren/` | Spielerfigur, Kleidung; NPCs (`npc_…`) | 15'000; NPCs 16'000; Spielfigur eigenes Budget |
+| `characters` | `figuren/` | Spielerfigur, Kleidung; NPCs (`npc_…`) | 15'000; NPCs 16'500; Spielfigur eigenes Budget |
 | `animals` | `tiere/` | Tiere (`animal_…`) | 8'000; kleine Tiere 3'000 |
 | `reference` | – | Referenzfigur, Massstab-Hilfen (nicht im Spiel) | 2'000 |
 

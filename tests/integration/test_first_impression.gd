@@ -24,7 +24,7 @@ func after_each() -> void:
 	if is_instance_valid(_main):
 		_main.free()
 	SaveSession.root_override = ""
-	SaveSession.enabled = false
+	SaveSession.enabled = true
 	ClientProfile.delete()
 	ClientProfile.path_override = ""
 	Server.reset()

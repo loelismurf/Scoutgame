@@ -7,6 +7,7 @@ from collections.abc import Callable
 import figure as fg
 import model_shapes as ms
 import numpy as np
+import scarf_knot
 from house_shapes import paint
 from person import Person
 
@@ -20,8 +21,16 @@ def both(*extras: Extra) -> Extra:
     return lambda person: [entry for extra in extras for entry in extra(person)]
 
 
+def _knot_strand(p: Person, part: ms.Part, rows: np.ndarray, shade: np.ndarray, color: ms.Color) -> None:
+    for i in range(rows.shape[0] - 1):
+        for k in range(rows.shape[1] - 1):
+            cells = [(i, k), (i, k + 1), (i + 1, k + 1), (i + 1, k)]
+            part.face([p.point(*rows[c]) for c in cells], [p.uv("white", 0.5, 0.5)] * 4, p.name,
+                      [tuple(channel * shade[c] for channel in color) for c in cells])
+
+
 def neckerchief(color: ms.Color, drop: float = 34.0) -> Extra:
-    """Halstuch: Rolle um den Kragen, zwei Zipfel mit Lederring vorn, Dreieck auf dem Rücken."""
+    """Halstuch: Rolle um den Kragen, Freundschaftsknoten (scarf_knot.py), zwei Zipfel, Dreieck auf dem Rücken."""
     def build(p: Person) -> list:
         part = ms.Part()
         top = p.torso_rows[0][0] + 12
@@ -32,17 +41,16 @@ def neckerchief(color: ms.Color, drop: float = 34.0) -> Extra:
             path.append(p.surface(top + drop * front, angle, 4.0))
             radii.append(6.8 - 2.0 * front)
         p.tube(part, path, radii, color)
-        knot = p.surface(top + drop + 6, math.pi / 2, 7.0)
+        knot = p.surface(top + drop + 6, math.pi / 2, 8.0)
+        for rows, shade in scarf_knot.strands(np.array(path) - knot, 2, 6):
+            _knot_strand(p, part, rows + knot, shade, color)
         for lean in (-1, 1):
             rings = []
-            for down, wide, deep in ((0, 5, 5), (18, 11, 5), (44, 15, 5), (66, 10, 4), (86, 1, 1)):
-                y = knot[1] + down
+            for down, wide, deep in ((0, 5, 4), (16, 10, 5), (40, 14, 5), (60, 10, 4), (78, 1, 1)):
+                y = knot[1] + scarf_knot.END[1] + down
                 front = p.surface(y, math.pi / 2, 6.0)[2]
-                rings.append(p.ring(y, knot[0] + lean * (3 + down * 0.17), wide, front + deep, -(front - deep), 10))
+                rings.append(p.ring(y, knot[0] + lean * (scarf_knot.END[0] + down * 0.12), wide, front + deep, -(front - deep), 10))
             p.loft(part, rings, color)
-        ring = [p.ring(knot[1] + d, knot[0], w, knot[2] + w * 0.7, -(knot[2] - w * 0.7), 10)
-                for d, w in ((-8, 9), (-5, 12), (7, 12), (10, 9))]
-        p.loft(part, ring, LEATHER)
         rows = 5                                                    # Dreieck hinten, folgt dem Rücken
         for i in range(rows):
             for k in range(6):

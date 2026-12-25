@@ -32,7 +32,7 @@ amount = 1
 script = ExtResource("2_task")
 text = "Alle Knoten der Knotentafel können"
 stat = "knots_learned"
-amount = 8
+amount = 9
 
 [sub_resource type="Resource" id="task_6"]
 script = ExtResource("2_task")

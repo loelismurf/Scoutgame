@@ -6,7 +6,7 @@ Stand: 2026-12-25. Konzept: `documentation/konzept/05-quest-system.md` (Lernmiss
 ## 1. Knoten (Knotentafel)
 
 An der **Knotentafel** beim Pfadiheim (`scenes/interactables/knot_table.tscn`, Klasse `KnotTable`) öffnet
-sich das Knotenfenster (`KnotPanel`). Links stehen die 8 Knoten der Knotenkunde, rechts das Brett
+sich das Knotenfenster (`KnotPanel`). Links stehen die 9 Knoten der Knotenkunde, rechts das Brett
 (`KnotBoard`): Man führt das Seilende Punkt für Punkt – die Anleitung zum aktuellen Schritt steht darüber,
 «Tipp» lässt den richtigen Punkt blinken und zeigt das nächste Stück Seil blass voraus, ein falscher Punkt lässt
 das Brett wackeln.
@@ -21,6 +21,7 @@ haben ebenfalls eine Höhe, das Seil läuft davor oder dahinter durch. Beim Fest
 | Samariterknoten | zwei Seile | Seile verbinden, Dreieckstuch |
 | Achterknoten | frei | Stopper am Seilende |
 | Mastwurf | Pfahl | Seil an Pfahl/Baum, Bünde beginnen |
+| Freundschaftsknoten | zwei Tuchenden | Pfadikrawatte binden (E-090) |
 | Spierenstich | zwei Seile | rutschige Seile verbinden |
 | Weberknoten | zwei Seile | ungleich dicke Seile |
 | Zimmermannsstich | Pfahl | Stämme ziehen |
@@ -29,8 +30,8 @@ haben ebenfalls eine Höhe, das Seil läuft davor oder dahinter durch. Beim Fest
 
 **Server-autoritativ:** Am Ende schickt das Fenster die geführte Reihenfolge
 (`Client.tie_knot` → `Server.request_tie_knot`). Der Server prüft: Knotentafel in der Nähe, vorheriger
-Knoten gelernt (Reihe), Reihenfolge richtig. Dann zählt er `knot:<id>` und beim ersten Mal
-`knots_learned` (Abzeichen «Knotenkönig/in» bei 8), gibt XP (weniger bei häufiger Wiederholung in derselben
+Knoten gelernt (Reihe; was man schon kann, bleibt offen), Reihenfolge richtig. Dann zählt er `knot:<id>` und beim ersten Mal
+`knots_learned` (Abzeichen «Knotenkönig/in» bei 9), gibt XP (weniger bei häufiger Wiederholung in derselben
 Woche, wie bei Jobs) und meldet das Quest-Ereignis `minigame_done` mit `knot:<id>`.
 
 **Neuer Zieltyp `minigame`** (`MinigameObjective`): `minigame_id = "knot:mastwurf"` (bestimmter Knoten) oder

@@ -1,4 +1,4 @@
-# Knotenfenster (Knotentafel): links die Knotenkunde (8 Knoten, der Reihe nach), rechts das Brett.
+# Knotenfenster (Knotentafel): links die Knotenkunde (9 Knoten, der Reihe nach), rechts das Brett.
 # Die Anleitung zum aktuellen Schritt steht über dem Brett; «Tipp» lässt den richtigen Punkt blinken und zeigt das
 # nächste Stück Seil blass voraus.
 class_name KnotPanel

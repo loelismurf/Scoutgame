@@ -579,8 +579,11 @@ func request_answer(player_id: int, question_id: String, choice: int) -> Request
 	return RequestResult.success()
 
 
-## Ist ein Knoten lernbar? Der erste immer, die weiteren nach dem vorigen der Reihe.
+## Ist ein Knoten lernbar? Der erste immer, die weiteren nach dem vorigen der Reihe. Was man schon kann, bleibt offen,
+## auch wenn später ein neuer Knoten davor in die Reihe kommt.
 static func is_knot_unlocked(state: PlayerState, knot: KnotData) -> bool:
+	if state.progression.get_stat("knot:" + knot.id) > 0:
+		return true
 	for other: KnotData in GameData.get_all_knots():
 		if other.order_index == knot.order_index - 1:
 			return state.progression.get_stat("knot:" + other.id) > 0

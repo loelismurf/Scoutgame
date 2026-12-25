@@ -7,10 +7,10 @@
 script = ExtResource("1_script")
 id = "knoten_8"
 display_name = "Knotenkönig/in"
-description = "Alle 8 Knoten geknüpft."
+description = "Alle 9 Knoten geknüpft."
 category = "freizeit"
 stat = "knots_learned"
-amount = 8
+amount = 9
 secret = false
 order = 16
 icon = ExtResource("icon")

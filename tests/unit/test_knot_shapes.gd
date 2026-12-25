@@ -7,6 +7,7 @@ const CROSSINGS: Dictionary = {
 	"samariterknoten": ["UOUUOU", "OUOOUO"],  # UOU|UOU: beide Teile auf derselben Seite, sonst wäre es ein Altweiberknoten
 	"achterknoten": ["OUOUOUOU"],
 	"mastwurf": ["UOOU"],  # beide Enden unter dem schrägen Seil
+	"freundschaftsknoten": ["UOOUOUOOU", "UOOUUUOOU"],  # vorne UO|OU: jeder Teil einmal drüber, einmal drunter; hinten kreuzt Rot vor Gelb
 	"spierenstich": ["UUOOUOOUUOOU", "UUOOUOOUUOOU"],
 	"weberknoten": ["UOOUUOUO", "OUOUUO"],
 	"zimmermannsstich": ["UOUOUOUOUOUOUO"],

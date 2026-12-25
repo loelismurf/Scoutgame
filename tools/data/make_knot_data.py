@@ -1,4 +1,4 @@
-# Zeichnet die 8 Knoten der Knotenkunde und schreibt data/knots/*.tres. Darf jederzeit erneut laufen:
+# Zeichnet die 9 Knoten der Knotenkunde und schreibt data/knots/*.tres. Darf jederzeit erneut laufen:
 #
 #   python tools/data/make_knot_data.py
 #
@@ -18,6 +18,8 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 PROPS = {"none": 0, "pole": 1, "two_poles": 2}
 BLUE = (0.27, 0.56, 0.80)
 RED = (0.85, 0.33, 0.16)
+SCARF_RED = (0.78, 0.14, 0.18)
+SCARF_YELLOW = (0.95, 0.76, 0.14)
 TIGHTEN = -1  # Schritt ohne Seilende: festziehen
 TIGHTEN_POINT = (75, 91)
 
@@ -62,6 +64,25 @@ ACHTER = [(-15, 50, 0), (32, 50, 1), (50, 54, 0), (66, 61, -1), (82, 72, 0), (99
 MASTWURF = [(-15, 58, 1), (50, 57.5, 1), (69, 56.5, 1), (86, 57.5, 1), (93, 64, 0), (85, 71, -1), (65, 72.5, -1),
             (57, 69, 0), (62, 63.5, 1.5), (70, 56, 2), (80, 44, 2), (88, 35, 1.5), (93, 29, 0), (85, 25, -1),
             (65, 27, -1), (57, 35, 0), (64, 42, 1), (80, 44, 1), (100, 44, 1), (130, 44, 1)]
+
+# --- Freundschaftsknoten (Halstuch): Jedes Ende läuft wie ein Z – vorne, hinten zurück, vorne. Vorne sind die vier Teile
+# verflochten, hinten liegt ein Kreuz. Gezeichnet wie getragen: die langen Teile oben, die Zipfel unten.
+def hang(path):
+    """Um 45° drehen: aus «von unten nach oben» und «von links nach rechts» wird «von oben nach schräg unten»."""
+    return [(75 + (y - x) * 0.7071, 47 + (x + y) * 0.7071, z) for x, y, z in path]
+
+
+def scarf(a, turn, end):
+    red = [(a, -80, 0), (a, -34, 0), (a, -a, -0.5), (a, 0, 0.3), (a, a, 1), (a - 1, turn - 3, 0), (a * 0.55, turn, -1),
+           (2.5, a, -2), (-2.5, -a, -2), (-a * 0.55, -turn, -1), (1 - a, 3 - turn, 0), (-a, -a, 1), (-a, 0, 0.3),
+           (-a, a, -0.5), (-a, end, 0)]
+    yellow = [(-80, -a, 0), (-34, -a, 0), (-a, -a, -0.5), (0, -a, 0.3), (a, -a, 1), (turn - 3, 1 - a, 0),
+              (turn, -a * 0.55, -1.5), (a, -2.5, -3), (-a, 2.5, -3), (-turn, a * 0.55, -1.5), (3 - turn, a - 1, 0),
+              (-a, a, 1), (0, a, 0.3), (a, a, -0.5), (end, a, 0)]
+    return hang(red), hang(yellow)
+
+
+SCARF_LOOSE, SCARF_TIGHT = scarf(12.5, 27, 45), scarf(6.3, 14.5, 38)
 
 # --- Spierenstich: Jedes Ende macht einen Überhandknoten um das andere Seil.
 SPIEREN_BLUE = [(-15, 44, 0), (75, 44, 0), (88, 44, 0), (106, 44, 0), (117, 46, 0.5), (122, 56, 1), (115, 66, 0.5),
@@ -174,6 +195,20 @@ KNOTS = [
          (0, 15, "nochmals hinten herum", "Geh in derselben Richtung nochmals hinten um den Pfahl."),
          (0, 19, "unter dem schrägen Seil", "Steck das Ende vorne unter dem schrägen Seil durch."),
          (TIGHTEN, 0, "festziehen", "Zieh an beiden Enden. Das schräge Seil klemmt sie am Pfahl fest."),
+     ]},
+    {"id": "freundschaftsknoten", "name": "Freundschaftsknoten", "xp": 25, "skills": ["handwerk"],
+     "tighten_point": (130, 88),
+     "use": "Die Pfadikrawatte binden, ganz ohne Ring.",
+     "ropes": [rope(SCARF_LOOSE[0], 1, SCARF_RED, 6.0, SCARF_TIGHT[0]),
+               rope(SCARF_LOOSE[1], 1, SCARF_YELLOW, 6.0, SCARF_TIGHT[1])],
+     "steps": [
+         (0, 6, "Bogen", "Leg das rote Ende nach unten und mach einen Bogen nach hinten."),
+         (0, 9, "hinten hinauf", "Führ das rote Ende hinten wieder hinauf."),
+         (0, 14, "vorne hinunter", "Hol es nach vorne und leg es neben das erste Stück. Das rote Ende liegt jetzt wie ein Z."),
+         (1, 6, "darunter, dann darüber", "Führ das gelbe Ende unter dem ersten roten Teil durch und über den zweiten."),
+         (1, 9, "hinten um alles herum", "Geh mit dem gelben Ende hinten um alles herum zurück."),
+         (1, 14, "darüber, dann darunter", "Leg es vorne über den ersten roten Teil und steck es unter dem zweiten durch."),
+         (TIGHTEN, 0, "festziehen", "Zieh langsam an allen vier Teilen. Vorne entsteht ein geflochtenes Viereck: der Freundschaftsknoten."),
      ]},
     {"id": "spierenstich", "name": "Spierenstich", "xp": 25, "skills": ["handwerk"],
      "use": "Zwei Seile verbinden, auch rutschige.",
