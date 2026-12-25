@@ -287,5 +287,36 @@ func test_placer_and_panel() -> void:
 	assert_true(_player.is_building())
 	await wait_physics_frames(5)
 	assert_ne(placer.prompt(), "")
+	var minimap := hud.find_child("Minimap", true, false) as Minimap
+	var zoom: int = minimap.zoom
+	await _press_key(KEY_PAGEUP)
+	assert_eq(placer.level, 1, "Bild hoch wechselt beim Bauen das Geschoss …")
+	assert_eq(minimap.zoom, zoom, "… und zoomt nicht die Minikarte")
 	placer.stop()
 	assert_false(_player.is_building())
+	await _press_key(KEY_PAGEUP)
+	assert_eq(minimap.zoom, zoom - 1, "ohne Bauen zoomt dieselbe Taste")
+
+
+func _press_key(key: Key) -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventKey.new()
+		event.physical_keycode = key
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		await wait_process_frames(2)
+
+
+func test_build_menu_moves_an_existing_plot_for_free() -> void:
+	var hud := _main.get_node("HUD") as Hud
+	var menu := hud.get_node("Root/Menus/BuildMenuPanel") as BuildMenuPanel
+	var data: BuildingData = GameData.get_building("grundstueck_pfadiheim")
+	for cost: ItemAmount in data.costs:
+		var inventory: Inventory = Client.get_state().inventory
+		inventory.remove(cost.item.id, inventory.count(cost.item.id))
+	assert_true(menu.can_start(data), "Umziehen kostet nichts")
+	hud.open_panel(menu)
+	(menu.find_child("grundstueck_pfadiheim", true, false) as Button).pressed.emit()
+	var placer := _player.get_node("HomePlacer") as HomePlacer
+	assert_eq(placer.mode(), HomePlacer.Mode.STAKE)
+	placer.stop()

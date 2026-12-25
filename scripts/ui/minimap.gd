@@ -33,6 +33,7 @@ var _task_radius: float = 0.0
 var _picture_radius: float = 0.0
 var _image: Image
 var _menu_open: bool = false
+var _is_building: bool = false
 var _villages: Array[VillageGuide.Village] = []
 var _village_timer: float = 0.0
 var _village_button: Button
@@ -49,6 +50,7 @@ func _ready() -> void:
 	_village_button = _add_button("⌂", Vector2(-20, 6), "Nächstes Dorf zeigen", func() -> void: VillageGuide.of(self).toggle())
 	_village_button.toggle_mode = true
 	Events.menu_toggled.connect(func(is_open: bool) -> void: _menu_open = is_open)
+	Events.build_mode_changed.connect(func(is_active: bool) -> void: _is_building = is_active)
 
 
 func _add_button(text: String, place: Vector2, hint: String, action: Callable) -> Button:
@@ -75,7 +77,10 @@ func _add_button(text: String, place: Vector2, hint: String, action: Callable) -
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not visible or _is_building_home():
+	if not visible:
+		return
+	# Beim Bauen wechseln Bild hoch / Bild runter das Geschoss (HomePlacer). Num + / − zoomen weiterhin.
+	if _is_building and (event.is_action("build_level_up") or event.is_action("build_level_down")):
 		return
 	if event.is_action_pressed("minimap_zoom_in"):
 		change_zoom(-1)
@@ -84,13 +89,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	else:
 		return
 	get_viewport().set_input_as_handled()
-
-
-# Beim Bauen am eigenen Heim wechseln Bild auf und Bild ab das Geschoss (HomePlacer).
-func _is_building_home() -> bool:
-	var player: Node = get_tree().get_first_node_in_group(Player.LOCAL_GROUP)
-	var placer := player.get_node_or_null("HomePlacer") as HomePlacer if player != null else null
-	return placer != null and placer.is_active()
 
 
 ## Näher (−1) oder weiter (+1).

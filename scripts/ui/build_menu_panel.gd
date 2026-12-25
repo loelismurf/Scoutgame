@@ -64,7 +64,10 @@ func show_info(building: BuildingData) -> void:
 	_info.add_child(make_label(building.description, 14))
 	if building.is_project():
 		_info.add_child(make_label(tr("Baustelle in %d Etappen – das Material bringt ihr nach und nach:") % building.stages.size(), 14))
-	_info.add_child(_make_materials(_needed_material(building), state.inventory, building.is_project()))
+	if building is HomePlotData and _has_plot(building as HomePlotData):
+		_info.add_child(make_label("Dein Grundstück steht schon. Ein Klick aufs Bild zieht damit um – das kostet nichts.", 14))
+	else:
+		_info.add_child(_make_materials(_needed_material(building), state.inventory, building.is_project()))
 	if not building.required_skill.is_empty():
 		var skill: SkillData = GameData.get_skill(building.required_skill)
 		var need: Label = make_label(tr("Braucht %s Stufe %d (du: %d)") % [skill.display_name if skill != null else building.required_skill,
@@ -76,9 +79,6 @@ func show_info(building: BuildingData) -> void:
 		_info.add_child(make_label(building.anchor_hint, 14))
 	if not building.is_allowed_in(BuildZone.Kind.PUBLIC):
 		_info.add_child(make_label("Lagerbau: nur auf deinem Lagerfeld, solange das Lager läuft. Am Schluss baust du ihn ab und bekommst alles zurück.", 14))
-	if building is HomePlotData:
-		_info.add_child(make_label("Du hast schon ein Grundstück: Mit einem Klick ziehst du um, kostenlos und mit allem, was darauf steht."
-			if _moves_house(building) else "Geh in ein Dorf im offenen Land und such dir die Stelle selbst aus.", 14))
 
 
 ## Bauplan, dessen Angaben gerade zu sehen sind (null = keiner).
@@ -88,7 +88,9 @@ func shown_building() -> BuildingData:
 
 ## Reicht alles, um diesen Bau zu beginnen? Der Server prüft es beim Bauen noch einmal.
 func can_start(building: BuildingData) -> bool:
-	return _has_skill(building) and (Client.get_state().inventory.has_all(building.costs) or _moves_house(building))
+	if building is HomePlotData and _has_plot(building as HomePlotData):
+		return true
+	return _has_skill(building) and Client.get_state().inventory.has_all(building.costs)
 
 
 func _sorted_buildings() -> Array:
@@ -155,10 +157,7 @@ func _choose(building: BuildingData) -> void:
 
 
 # Steht schon ein Grundstück dieser Art? Dann zieht man damit um (kostenlos).
-func _moves_house(building: BuildingData) -> bool:
-	var data := building as HomePlotData
-	if data == null:
-		return false
+func _has_plot(data: HomePlotData) -> bool:
 	var owner_text: String = Permissions.player_owner(Client.get_state().account_id)
 	if data.kind == HomePlotData.Kind.CLUB:
 		var department: Department = Client.get_department()

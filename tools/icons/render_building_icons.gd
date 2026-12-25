@@ -1,5 +1,5 @@
 # Fotografiert Bauten (data/buildings/) mit durchsichtigem Hintergrund – für die Bilder im Baumenü.
-# Bauprojekte erscheinen fertig gebaut, Grundstücke mit dem fertigen Heim aus ihrem Bauplan.
+# Bauprojekte erscheinen fertig gebaut, Grundstücke (grundstueck_…) mit dem Haus aus dem gleichnamigen Bauplan.
 #
 #   godot --path . -s tools/icons/render_building_icons.gd -- [<id> …]
 #
@@ -9,8 +9,6 @@ extends SceneTree
 const BUILDINGS: String = "res://data/buildings/"
 const TARGET: String = "res://assets/icons/buildings/"
 const SIZE: int = 256
-## Grundstück → Bauplan (data/heim/blueprints/), der darauf fotografiert wird.
-const PLOTS: Dictionary[String, String] = {"grundstueck_eigenheim": "eigenheim", "grundstueck_pfadiheim": "pfadiheim"}
 ## Bauten, deren Szene anders heisst als der Bauplan (unter scenes/buildings/).
 const SCENES: Dictionary[String, String] = {"lagerzelt": "camp/tent_2p", "gruppenzelt": "camp/tent_group",
 	"lagertor": "camp/camp_gate", "fahnenmast": "camp/flagpole", "wimpelkette": "camp/pennant_line",
@@ -21,6 +19,7 @@ const BRIDGE_PIECE_LENGTH: float = 0.42
 ## Blickrichtung: schräg von vorne oben.
 const VIEW := Vector3(0.75, 0.5, -1.0)
 const MARGIN: float = 0.03
+const PLOT_PREFIX: String = "grundstueck_"
 
 
 func _initialize() -> void:
@@ -36,10 +35,10 @@ func _run() -> void:
 	var camera: Camera3D = viewport.get_node("Camera")
 	await process_frame
 	for id: String in ids:
-		if not PLOTS.has(id) and _scene_of(id) == null:
+		if not id.begins_with(PLOT_PREFIX) and _scene_of(id) == null:
 			push_error("Keine Szene für " + id)
 			continue
-		var model: Node3D = _model_of(id)
+		var model: Node3D = _home_of(id.trim_prefix(PLOT_PREFIX)) if id.begins_with(PLOT_PREFIX) else _model_of(id)
 		viewport.add_child(model)
 		var bounds: AABB = ArtStandards.mesh_bounds(model)
 		camera.position = bounds.get_center() + VIEW.normalized() * 30.0
@@ -58,8 +57,6 @@ func _run() -> void:
 func _model_of(id: String) -> Node3D:
 	if id == "haengebruecke":
 		return _short_bridge()
-	if PLOTS.has(id):
-		return _home_from_blueprint(PLOTS[id])
 	var building: Node3D = _scene_of(id).instantiate()
 	var model: Node3D = building.get_node("Model")
 	building.remove_child(model)
@@ -85,24 +82,25 @@ func _add_part(parent: Node3D, model: String, position: Vector3) -> void:
 	parent.add_child(part)
 
 
-# Nur das Haus selbst: ohne Keller, Möbel und Garten (sonst wird das Haus auf dem Bild zu klein).
-func _home_from_blueprint(blueprint: String) -> Node3D:
-	var catalog := HomeCatalog.new(func(_id: String) -> ItemData: return null)
+# Haus aus einem Heim-Bauplan, ohne Keller, Zaun und Garten. Erst hier geladen: Beim Start dieses Skripts gibt es GameData noch nicht.
+func _home_of(blueprint_id: String) -> Node3D:
+	var catalog: RefCounted = root.get_node("GameData").homes
+	var piece_script: GDScript = load("res://scripts/building/home/home_piece.gd")
 	var home := Node3D.new()
-	for entry: Array in catalog.blueprints[blueprint].pieces:
-		var element: HomeElementData = catalog.get_element(entry[0])
-		if float(entry[2]) < 0.0 or not element.is_structure() or element.is_fence():
+	var pieces: Array = catalog.blueprints[blueprint_id].pieces
+	var house := Rect2()  # Grundriss: alle Teile des Rohbaus
+	for entry: Array in pieces:
+		var element: Resource = catalog.get_element(entry[0])
+		if element.is_structure() and not element.is_fence():
+			house = house.expand(Vector2(entry[1], entry[3]))
+	for entry: Array in pieces:
+		if entry[2] < -0.5 or not house.grow(1.5).has_point(Vector2(entry[1], entry[3])):
 			continue
-		var model: HomeCatalog.Model = catalog.model_of(element)
-		var piece := MeshInstance3D.new()
-		piece.mesh = model.mesh
-		piece.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(entry[4])), Vector3(entry[1], entry[2], entry[3]))
+		var piece := Node3D.new()
+		piece.position = Vector3(entry[1], entry[2], entry[3])
+		piece.rotation_degrees.y = entry[4]
+		piece_script.add_meshes(piece, catalog.get_element(entry[0]))
 		home.add_child(piece)
-		for index: int in model.leaves.size():
-			var leaf := MeshInstance3D.new()
-			leaf.mesh = model.leaves[index]
-			leaf.position = model.hinges[index]
-			piece.add_child(leaf)
 	return home
 
 

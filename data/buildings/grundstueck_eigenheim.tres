@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://scripts/data_types/item_amount.gd" id="2_amount"]
 [ext_resource type="Resource" path="res://data/items/holz.tres" id="3_holz"]
 [ext_resource type="Resource" path="res://data/items/seil.tres" id="4_seil"]
-[ext_resource type="Texture2D" path="res://assets/icons/buildings/grundstueck_eigenheim.png" id="icon"]
+[ext_resource type="Texture2D" path="res://assets/icons/buildings/grundstueck_eigenheim.png" id="5_icon"]
 
 [sub_resource type="Resource" id="Holz"]
 script = ExtResource("2_amount")
@@ -21,8 +21,8 @@ script = ExtResource("1_plot")
 kind = 1
 cells = 8
 id = "grundstueck_eigenheim"
-display_name = "Eigenheim-Platz"
+display_name = "Eigenheim"
 description = "Dein eigenes Stück Land in einem Dorf: 16 × 16 Meter. Pflöcke setzen, dann Teil für Teil bauen."
+icon = ExtResource("5_icon")
 costs = Array[ExtResource("2_amount")]([SubResource("Holz"), SubResource("Seil")])
-icon = ExtResource("icon")
 footprint = Vector3(16, 2, 16)

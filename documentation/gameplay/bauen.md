@@ -94,7 +94,7 @@ Werte: `data/buildings/*.tres` (`costs`, `allowed_in`), `data/camps/camp_rules.t
 
 **Baumenü:** Jede Baute ist eine Kachel mit Bild. Fährt man mit der Maus darüber oder wählt sie mit dem Gamepad, zeigt das Infofeld
 Name, Beschreibung und Material mit dem eigenen Vorrat. Auf dem Touchscreen öffnet der kleine Knopf «i» dasselbe Feld, ohne zu bauen (E-060).
-Neues Bild: `godot --path . -s tools/icons/render_building_icons.gd` fotografiert die Modelle.
+Neues Bild: `godot --path . -s tools/icons/render_building_icons.gd` fotografiert die Modelle, bei Grundstücken das Haus aus dem Bauplan.
 
 Gespeichert wird pro Gebäude in `world.json`: `object_id`, `building_id`, `owner`, `access`, `position`,
 `rotation_y`, `project`. Ein Gebäude merkt sich also den Besitzer, aber **nicht, zu welchem Zweck es gebaut

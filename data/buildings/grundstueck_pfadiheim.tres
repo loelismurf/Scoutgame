@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://scripts/data_types/item_amount.gd" id="2_amount"]
 [ext_resource type="Resource" path="res://data/items/holz.tres" id="3_holz"]
 [ext_resource type="Resource" path="res://data/items/seil.tres" id="4_seil"]
-[ext_resource type="Texture2D" path="res://assets/icons/buildings/grundstueck_pfadiheim.png" id="icon"]
+[ext_resource type="Texture2D" path="res://assets/icons/buildings/grundstueck_pfadiheim.png" id="5_icon"]
 
 [sub_resource type="Resource" id="Holz"]
 script = ExtResource("2_amount")
@@ -21,8 +21,8 @@ script = ExtResource("1_plot")
 kind = 0
 cells = 14
 id = "grundstueck_pfadiheim"
-display_name = "Pfadiheim-Platz"
-description = "28 × 28 Meter für das Heim deiner Abteilung. Alle Mitglieder bauen mit – vom Keller bis zum Estrich."
+display_name = "Pfadiheim"
+description = "Grundstück von 28 × 28 Metern für das Heim deiner Abteilung. Alle Mitglieder bauen mit – vom Keller bis zum Estrich."
+icon = ExtResource("5_icon")
 costs = Array[ExtResource("2_amount")]([SubResource("Holz"), SubResource("Seil")])
-icon = ExtResource("icon")
 footprint = Vector3(28, 2, 28)
