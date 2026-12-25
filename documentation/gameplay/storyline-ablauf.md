@@ -454,14 +454,14 @@ Belohnung: 300 XP, 60 Batzen, **Lager-T-Shirt**.
 
 | Kapitel | Aufgaben | XP | Batzen | Gegenstände |
 |---|---|---|---|---|
-| 1 | 5 | 340 | 25 | Lagerbuch, Halstuch (abgegeben), Pfadi-Krawatte |
+| 1 | 6 | 400 | 25 | Lagerbuch, Halstuch (abgegeben), Pfadi-Krawatte |
 | 2 | 3 | 270 | 65 | Kompass |
 | 3 | 5 | 550 | 120 | 2 Milch |
 | 4 | 5 | 530 | 110 | Armband |
 | 5 | 4 | 510 | 120 | Seil, Material |
 | 6 | 4 | 520 | 115 | – |
 | 7 | 5 | 850 | 190 | Lager-T-Shirt |
-| **Total** | **31** | **3570** | **745** | |
+| **Total** | **32** | **3630** | **745** | |
 
 ---
 
