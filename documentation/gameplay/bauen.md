@@ -25,8 +25,11 @@ einer Stelle nicht geht. Der Server prüft mit denselben Regeln:
 | Wo es zu steil ist (grosse Bauten dürfen etwas mehr Höhenunterschied unter sich haben) | `max_tilt_base`, `max_tilt_per_meter` |
 | Direkt bei Figuren, Tafeln, Sammelstellen und auf der Festwiese der Geschichte | `object_gap` |
 | In der Dorfmitte und wo ein Dorf noch Häuser plant | `village_center_gap` |
-| Auf Grundstücken, im Lager von jemand anderem, auf anderen Bauten und Bäumen | – |
+| Auf fremden Grundstücken und Abteilungsplätzen, im Lager von jemand anderem, auf anderen Bauten und Bäumen | – |
 
+- **Wo man darf (E-098):** auf öffentlichem Land, auf dem eigenen Eigenheim-Grundstück, beim Pfadiheim der Abteilung, der man beigetreten ist,
+  und auf deren Platz. Auf dem Grundstück: Taste B, dann «Andere Bauten». Der Bau gehört dann zum Heim, und wer dort bauen darf, darf ihn auch
+  abbauen. Vor einem Umzug räumt man sie weg.
 - **Obergrenze:** 30 Bauten pro Person und 30 pro Abteilung (`max_buildings`). Heime und Lagerbauten zählen nicht.
 - **Für die Abteilung bauen:** Haken im Baumenü, sichtbar für alle Rollen mit `can_build`. Der Bau gehört dann der Abteilung.
 - **Abteilungsplätze:** Die vier Plätze auf der Abteilungswiese bleiben als Fahnenplätze. Was dort steht, gehört immer der Abteilung.

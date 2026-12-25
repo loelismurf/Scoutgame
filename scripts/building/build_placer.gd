@@ -124,7 +124,8 @@ func _update_placement() -> void:
 		return
 	var camp: CampState = Client.get_state().camp
 	var reach: float = GameData.camp_rules.stake_reach if _building.is_camp_site else GameData.rules.max_build_distance
-	var found: String = CampGround.build_problem(camp, _building, _placement)
+	var is_on_plot: bool = BuildRules.plot_for(get_tree(), _building, _placement) != null
+	var found: String = "" if is_on_plot else CampGround.build_problem(camp, _building, _placement)
 	if found.is_empty() and global_position.distance_to(point) > reach:
 		found = "Das ist zu weit weg."
 	if found.is_empty():

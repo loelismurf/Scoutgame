@@ -2,8 +2,8 @@
 # Bauvorschau (grün/rot) – beide prüfen also genau dasselbe.
 #
 # Es gibt keine festen Bauzonen (Entscheid E-096): Gebaut wird überall, wo das Gelände passt und niemand gestört wird.
-# Nicht gebaut wird auf Wegen und Plätzen, im Wasser, am Steilhang, in der Dorfmitte, wo das Dorf Häuser plant, auf
-# Grundstücken und in fremden Lagern. Rund um Figuren, Tafeln und Sammelstellen bleibt etwas Platz.
+# Nicht gebaut wird auf Wegen und Plätzen, im Wasser, am Steilhang, in der Dorfmitte, wo das Dorf Häuser plant und in
+# fremden Lagern. Private Flächen (E-098): nur das eigene Eigenheim sowie Pfadiheim und Platz der eigenen Abteilung. Rund um Figuren, Tafeln und Sammelstellen bleibt etwas Platz.
 class_name BuildRules
 extends RefCounted
 
@@ -43,7 +43,7 @@ static func check_placement(context: Node3D, building: BuildingData, placement: 
 		return _check_anchor(context.get_tree(), building, placement)
 	var problem: String = check_ground(context, building, placement)
 	if problem.is_empty():
-		problem = _check_neighbours(context.get_tree(), building, placement, account_id, moving)
+		problem = _check_owners(context.get_tree(), building, placement, account_id, moving)
 	if problem.is_empty() and building.is_camp_site:
 		problem = _check_trees(context.get_tree(), building, placement)
 	if problem.is_empty() and _is_blocked(context.get_world_3d(), building, placement, moving):
@@ -177,14 +177,43 @@ static func _check_village(sampler: TerrainSampler, rect: Rect2) -> String:
 	return ""
 
 
-# Grundstücke und fremde Lager.
-static func _check_neighbours(tree: SceneTree, building: BuildingData, placement: Transform3D, account_id: String, moving: Node3D) -> String:
+## Das Grundstück, auf dem das ganze Gebäude liegt (oder null = öffentliches Land).
+static func plot_for(tree: SceneTree, building: BuildingData, placement: Transform3D) -> HomePlot:
+	for plot: HomePlot in tree.get_nodes_in_group(HomePlot.GROUP):
+		if plot.rect().grow(0.01).encloses(footprint_rect(building, placement)):
+			return plot
+	return null
+
+
+## Bauten aus dem Baumenü (keine Heim-Teile), die auf diese Fläche ragen.
+static func objects_in(tree: SceneTree, area: Rect2) -> Array[Node3D]:
+	var result: Array[Node3D] = []
+	for container: Node in tree.get_nodes_in_group(CONTAINER_GROUP):
+		for node: Node in container.get_children():
+			var building: BuildingData = GameData.get_building(String(node.get_meta(&"building_id", "")))
+			if building != null and not node is HomePlot and not node is HomePiece and not node.is_queued_for_deletion() \
+					and footprint_rect(building, (node as Node3D).global_transform).intersects(area):
+				result.append(node as Node3D)
+	return result
+
+
+# Wem gehört die Fläche? Öffentliches Land ist frei, Grundstücke und Abteilungsplätze nur für die eigenen Leute.
+static func _check_owners(tree: SceneTree, building: BuildingData, placement: Transform3D, account_id: String, moving: Node3D) -> String:
 	var rect: Rect2 = footprint_rect(building, placement)
 	for plot: HomePlot in tree.get_nodes_in_group(HomePlot.GROUP):
+		if plot.rect().grow(0.01).encloses(rect):
+			var problem: String = _check_plot(plot, building, placement, account_id)
+			if not problem.is_empty():
+				return problem
+			continue
 		if plot.rect().intersects(rect):
-			return "Das ist ein Grundstück. Dort baut man mit den Teilen fürs Heim."
+			return "Das muss ganz auf dem Grundstück stehen oder ganz daneben."
 		if plot.rect().grow(GameData.home_config.falloff).intersects(rect):  # zieht das Heim weg, ändert sich hier der Boden
 			return "Zu nah an einem Grundstück."
+	var own: Department = Server.departments.of_account(account_id) if not account_id.is_empty() else null
+	for zone: BuildZone in tree.get_nodes_in_group(BuildZone.GROUP):
+		if (own == null or own.plot_id != zone.plot_id) and _touches_zone(zone, building, placement):
+			return "Hier baut nur die Abteilung, der dieser Lagerplatz gehört."
 	for site: CampSite in tree.get_nodes_in_group(CampSite.GROUP):
 		if site == moving or String(site.get_meta(&"owner", "")) == Permissions.camp_owner(account_id):
 			continue
@@ -192,6 +221,24 @@ static func _check_neighbours(tree: SceneTree, building: BuildingData, placement
 		if plan != null and footprint_rect(plan, site.global_transform).intersects(rect):
 			return "Hier steht das Lager von jemand anderem."
 	return ""
+
+
+static func _check_plot(plot: HomePlot, building: BuildingData, placement: Transform3D, account_id: String) -> String:
+	if not HomeService.may_build(plot, account_id):
+		return "Dieses Grundstück gehört jemand anderem."
+	if not building.is_free():
+		return "Das gehört in ein Lager, nicht auf ein Grundstück."
+	for point: Vector2 in _probe_points(building, placement):
+		if plot.is_dug(HomeGrid.cell_of(plot.cells(), point.x - plot.global_position.x, point.y - plot.global_position.z)):
+			return "Hier ist der Keller im Weg."
+	return ""
+
+
+static func _touches_zone(zone: BuildZone, building: BuildingData, placement: Transform3D) -> bool:
+	for point: Vector2 in _probe_points(building, placement):
+		if zone.contains_point(Vector3(point.x, zone.global_position.y, point.y)):
+			return true
+	return false
 
 
 # Für den grossen Lagerplatz sagt der Hinweis, wie viele Bäume im Weg stehen.

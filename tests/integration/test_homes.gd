@@ -284,6 +284,11 @@ func test_placer_and_panel() -> void:
 		panel.page = page
 		panel.refresh()
 		await wait_process_frames(2)
+	panel.page = "build"
+	panel.refresh()
+	(panel.find_child("Objects", true, false) as Button).pressed.emit()
+	assert_is(hud.get_open_panel(), BuildMenuPanel, "«Andere Bauten» öffnet das Baumenü")
+	Events.home_requested.emit(_plot)
 	assert_gt(HomePanel.matching("sofa", 0).size(), 3, "Suche")
 	panel.element_chosen.emit(GameData.homes.get_element("heim_hecke"))
 	var placer := _player.get_node("HomePlacer") as HomePlacer

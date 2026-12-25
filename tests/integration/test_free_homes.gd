@@ -167,3 +167,55 @@ func test_a_building_nearby_blocks_the_plot() -> void:
 	var bench: BuildingData = GameData.get_building("sitzbank")
 	Server._spawn_building(_main.get_node("World/Buildings"), bench, spot.translated(Vector3(11, 0, 0)), Uuid.v4(), "player:du")
 	assert_string_contains(HomeRules.check_site(get_tree(), _home, spot).problem, "steht schon")
+
+
+func _object(spot: Transform3D) -> RequestResult:
+	for cost: ItemAmount in GameData.get_building("sitzbank").costs:
+		Server.get_state(ME).inventory.add(cost.item.id, cost.amount)
+	_player.global_position = spot.origin + Vector3(0, 0.1, -2)
+	await wait_physics_frames(4)
+	return Server.request_build(ME, "sitzbank", spot)
+
+
+# E-098: Bauten aus dem Baumenü gehen auf öffentlichem Land, beim eigenen Heim und beim Heim der eigenen Abteilung.
+func test_objects_on_own_and_joined_plots_only() -> void:
+	var plot: HomePlot = await _stake(Vector2(700, -900), 40.0, false)
+	await _go(plot.global_position.x, plot.global_position.z)
+	var inside := Transform3D(Basis(), plot.global_position + Vector3(3, 0, 3))
+	var bench_of := func() -> Array[Node3D]: return BuildRules.objects_in(get_tree(), plot.rect())
+
+	assert_true((await _object(inside)).ok, "beim eigenen Eigenheim")
+	assert_eq(String(bench_of.call()[0].get_meta(&"owner")), "player:ich")
+	var on_fence := Transform3D(Basis(), plot.global_position + Vector3(_home.side() * 0.5, 0, -3))
+	assert_false((await _object(on_fence)).ok, "nicht halb auf dem Zaun")
+	var cell: Vector2 = HomeGrid.cell_center(plot.cells(), HomeGrid.cell_of(plot.cells(), 3.0, 3.0))
+	var under := Transform3D(Basis(), plot.from_grid(Vector3(cell.x, HomeGrid.floor_y(0), cell.y)))
+	var floors: Array = GameData.homes.all_elements().filter(func(element: HomeElementData) -> bool:
+		return element.snap == HomeElementData.Snap.FLOOR and not plot.slots_of(element, under).is_empty())
+	assert_string_contains(HomeRules.check_piece(plot, floors[0], under), "steht schon", "kein Boden über der Bank")
+	assert_false(Server.homes.request_action(ME, "leave", plot, null).ok, "zuerst den Garten räumen")
+	assert_true(Client.may_modify(bench_of.call()[0]))
+	assert_true(Server.request_dismantle(ME, bench_of.call()[0]).ok)
+	await wait_physics_frames(3)
+
+	plot.set_meta(&"owner", "player:fremd")
+	assert_string_contains((await _object(inside)).message, "jemand anderem", "fremdes Eigenheim")
+
+	var club := Department.new()
+	club.id = "abt9"
+	club.name = "Pfadi Test"
+	club.members = {"du": {"name": "Du", "role": "abteilungsleitung", "joined_at": 0}}
+	Server.departments.restore(club.to_dict())
+	plot.set_meta(&"owner", "department:abt9")
+	assert_string_contains((await _object(inside)).message, "jemand anderem", "Verein, dem man nicht beigetreten ist")
+	club.members["ich"] = {"name": "Ich", "role": "mitglied", "joined_at": 0}
+	Server.departments.restore(club.to_dict())
+	assert_true((await _object(inside)).ok, "Verein, dem man beigetreten ist")
+	assert_eq(String(bench_of.call()[0].get_meta(&"owner")), "department:abt9", "gehört dem Verein")
+	assert_true(Server.request_dismantle(ME, bench_of.call()[0]).ok, "jedes Mitglied räumt wieder auf")
+
+
+func test_foreign_department_places_are_closed() -> void:
+	var zone: BuildZone = get_tree().get_first_node_in_group(BuildZone.GROUP)
+	var spot := Transform3D(Basis(), _world.ground_position(zone.global_position + Vector3(2, 0, 2)))
+	assert_string_contains(BuildRules.check_placement(_player, GameData.get_building("sitzbank"), spot, "niemand"), "Abteilung")

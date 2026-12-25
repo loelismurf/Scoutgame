@@ -344,8 +344,8 @@ func may_modify(building: Node3D) -> bool:
 		return false  # Grundstücke verwaltet das Heim-Fenster
 	if building is HomePiece:
 		return HomeService.may_build((building as HomePiece).plot, get_state().account_id)
-	return building != null and Permissions.can_modify(
-		String(building.get_meta(&"owner", Permissions.OWNER_WORLD)), get_state().account_id)
+	return building != null and HomeService.may_remove(
+		building, GameData.get_building(String(building.get_meta(&"building_id", ""))), get_state().account_id)
 
 
 # --------------------------------------------------------------------------------------------

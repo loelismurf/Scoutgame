@@ -10,6 +10,8 @@ extends MenuPanel
 ## Ein Bauteil wurde gewählt – das HUD startet die Vorschau.
 signal element_chosen(element: HomeElementData)
 signal demolish_chosen
+## Bänke, Feuerstellen und andere Bauten: das gewöhnliche Baumenü.
+signal objects_chosen
 signal move_chosen(data: HomePlotData)
 
 const PAGES: Dictionary[String, String] = {"build": "Bauen", "rooms": "Räume", "stage": "Ausbau", "plans": "Baupläne", "store": "Material"}
@@ -111,6 +113,12 @@ func _add_catalog() -> void:
 	demolish.text = "Abbauen"
 	demolish.pressed.connect(demolish_chosen.emit)
 	tools.add_child(demolish)
+	var objects := Button.new()
+	objects.name = "Objects"
+	objects.text = "Andere Bauten"
+	objects.tooltip_text = tr("Sitzbank, Feuerstelle, Nähtisch und mehr für den Garten")
+	objects.pressed.connect(objects_chosen.emit)
+	tools.add_child(objects)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	add_content(row)

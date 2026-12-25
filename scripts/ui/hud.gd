@@ -272,6 +272,9 @@ func _add_minigame_panels() -> void:
 		close_panel()
 		_home_placer().start_demolish())
 	_home_panel.move_chosen.connect(_on_building_chosen)
+	_home_panel.objects_chosen.connect(func() -> void:
+		close_panel()
+		open_panel(_build_menu_panel))
 	Events.home_requested.connect(func(plot: Node3D) -> void:
 		_home_panel.open_plot(plot as HomePlot)
 		open_panel(_home_panel))

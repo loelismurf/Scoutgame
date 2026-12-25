@@ -47,7 +47,8 @@ Klick setzt ein Teil, R dreht, Bild auf / Bild ab wechselt das Geschoss (die Min
 Gemessen an je 150 zufälligen Stellen: Ein Eigenheim passt an gut der Hälfte (im Tannental 61 %), ein Pfadiheim an 20 % (im Tannental 48 %).
 Bäume sind nicht mitgezählt. Grund für ein Nein ist fast immer das Gefälle.
 
-Umgekehrt baut man mit dem normalen Baumenü nicht näher als 6 m an ein Grundstück. Orte der endlosen Geschichte rücken an den Rand, wenn dort
+Mit dem normalen Baumenü (Sitzbank, Feuerstelle …) baut man auf dem eigenen Grundstück oder dem der eigenen Abteilung («Andere Bauten» im
+Heim-Fenster), nie auf einem fremden. Von aussen bleiben 6 m Abstand zum Zaun. Orte der endlosen Geschichte rücken an den Rand, wenn dort
 inzwischen ein Heim steht.
 
 ## Bauregeln
@@ -81,6 +82,7 @@ Vieles lässt sich benutzen:
 | Abstecken und umziehen | Rolle mit `can_choose_plot` (`data/guilds/roles/`) | Besitzer |
 | Bauen, abbauen, einrichten, ausbauen | alle Mitglieder | Besitzer |
 | Material | Rucksack und Materiallager der Abteilung | Rucksack und Lager des Heims |
+| Andere Bauten aufstellen und abbauen | alle Mitglieder | Besitzer |
 | Abreissen | nie, nur umziehen | aufgeben, wenn es leer ist |
 
 Abgebautes landet zu 100 % im Lager. Arbeiten am Pfadiheim stehen im Protokoll, Bau, Umzug und neue Räume in der Chronik. Auf dem Schild

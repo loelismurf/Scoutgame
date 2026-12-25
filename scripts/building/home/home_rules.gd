@@ -290,12 +290,8 @@ static func _is_line_open(tree: SceneTree, sampler: TerrainSampler, line: Packed
 # Bäume muss man zuerst fällen; Häuser, Dinge des Dorfs und andere Bauten bleiben stehen.
 static func _check_obstacles(tree: SceneTree, rect: Rect2, site: Site, moving: HomePlot) -> String:
 	var around: Rect2 = rect.grow(GameData.home_config.falloff)  # auch auf der Böschung verändert sich der Boden
-	for container: Node in tree.get_nodes_in_group(BuildRules.CONTAINER_GROUP):
-		for node: Node in container.get_children():
-			var other: BuildingData = GameData.get_building(String(node.get_meta(&"building_id", "")))
-			if other != null and not node is HomePlot and not node is HomePiece and not node.is_queued_for_deletion() \
-					and BuildRules.footprint_rect(other, (node as Node3D).global_transform).intersects(around):
-				return "Hier steht schon etwas."
+	if not BuildRules.objects_in(tree, around).is_empty():
+		return "Hier steht schon etwas."
 	var middle := Vector3(rect.get_center().x, site.height, rect.get_center().y)
 	for thing: Node in _things_in(tree, Vector3(around.size.x, THING_HEIGHT, around.size.y), Transform3D(Basis(), middle), moving):
 		if not thing is Settlement:
@@ -398,6 +394,10 @@ static func _check_structure(plot: HomePlot, element: HomeElementData, placement
 			if slot.begins_with("f") and element.snap != HomeElementData.Snap.FLOOR:
 				return "Darüber muss der Boden offen sein – zuerst die Bodenplatte abbauen."
 			return "Hier ist schon etwas gebaut."
+	if level <= 0:  # Bänke und Feuerstellen auf dem Rasen bleiben stehen
+		var area: Rect2 = BuildRules.footprint_rect(element, placement).grow(-0.05)
+		if not BuildRules.objects_in(plot.get_tree(), area).is_empty():
+			return "Hier steht schon etwas."
 	match element.snap:
 		HomeElementData.Snap.FLOOR:
 			if level == HomeGrid.CELLAR:

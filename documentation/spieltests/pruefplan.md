@@ -61,7 +61,7 @@ Kapitel 1, Abteilung nach Kapitel 1, Dörfer nach 3.3. Q und R am Schluss.
 | L | [Läden, Energie und Truhe](#l-läden-energie-und-truhe) | 12 | | |
 | M | [Entdecken und Tiere](#m-entdecken-und-tiere) | 24 | | |
 | N | [Zeit, Wetter und Leute](#n-zeit-wetter-und-leute) | 13 | | |
-| O | [Dörfer, Eigenheim und Pfadiheim](#o-dörfer-eigenheim-und-pfadiheim) | 26 | | |
+| O | [Dörfer, Eigenheim und Pfadiheim](#o-dörfer-eigenheim-und-pfadiheim) | 28 | | |
 | P | [Lager](#p-lager) | 22 | | |
 | Q | [Abteilung](#q-abteilung) | 11 | | |
 | R | [Mehrspieler, Gruppe und Chat](#r-mehrspieler-gruppe-und-chat) | 16 | | |
@@ -519,6 +519,8 @@ Lage = x/z in Metern (x: Osten, z: Süden).
 | O24 | Pfadiheim abstecken (Abteilung nötig, 10 Holz, 4 Seil) | 28 × 28 m, Schild mit Namen der Abteilung, Bezahlung auch aus dem Materiallager | [Rechte](../gameplay/heime.md#wer-darf-was) | ☐ | |
 | O25 | Eigenheim fern von jedem Dorf und im Tannental abstecken | Geht beides; ohne Strasse in der Nähe entsteht kein Weg | [Wo es nicht geht](../gameplay/heime.md#wo-es-nicht-geht) | ☐ | |
 | O26 | Neben Eule, Falkennest, Häusern von Lindwil und auf einem Laufweg versuchen | Ablehnung mit passendem Grund | [Wo es nicht geht](../gameplay/heime.md#wo-es-nicht-geht) | ☐ | |
+| O27 | Auf dem eigenen Grundstück B → «Andere Bauten» → Sitzbank | Steht im Garten, lässt sich wieder abbauen | [Wer darf was](../gameplay/heime.md#wer-darf-was) | ☐ | |
+| O28 | Sitzbank auf ein fremdes Grundstück oder das Pfadiheim einer fremden Abteilung setzen (zu zweit) | Rot: «Dieses Grundstück gehört jemand anderem.» | [Wer darf was](../gameplay/heime.md#wer-darf-was) | ☐ | |
 
 ## P. Lager
 

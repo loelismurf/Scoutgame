@@ -7,6 +7,7 @@ class_name HomeService
 extends RefCounted
 
 const LAMP_REACH: float = 5.0
+const OBJECTS_LEFT: String = "Zuerst Bänke, Feuerstellen und andere Bauten auf dem Grundstück abbauen."
 
 var _server: Node
 # «Abteilung:Konto» → Tag, an dem sein Bauen zuletzt ins Protokoll kam (höchstens ein Eintrag pro Tag).
@@ -28,6 +29,15 @@ static func plot_of(tree: SceneTree, owner_text: String) -> HomePlot:
 ## Darf dieses Konto auf dem Grundstück bauen? Beim Pfadiheim alle Mitglieder.
 static func may_build(plot: HomePlot, account_id: String) -> bool:
 	return plot != null and Permissions.can_help(plot.owner_text(), Permissions.ACCESS_OWNER, account_id)
+
+
+## Darf dieses Konto diesen Bau aus dem Baumenü abbauen? Auf dem Grundstück alle, die dort bauen dürfen.
+static func may_remove(instance: Node3D, building: BuildingData, account_id: String) -> bool:
+	var owner_text: String = String(instance.get_meta(&"owner", Permissions.OWNER_WORLD))
+	if Permissions.can_modify(owner_text, account_id):
+		return true
+	var plot: HomePlot = BuildRules.plot_for(instance.get_tree(), building, instance.global_transform) if building != null else null
+	return plot != null and plot.owner_text() == owner_text and may_build(plot, account_id)
 
 
 # --------------------------------------------------------------------------------------------
@@ -59,6 +69,8 @@ func request_stake(player_id: int, data: HomePlotData, placement: Transform3D) -
 	var old: HomePlot = plot_of(_tree(), owner_text)
 	if not _is_near_site(player_id, placement.origin):
 		return _fail(player_id, "Das ist zu weit weg.")
+	if old != null and not BuildRules.objects_in(_tree(), old.rect()).is_empty():
+		return _fail(player_id, OBJECTS_LEFT)
 	var site: HomeRules.Site = HomeRules.check_site(_tree(), data, placement, old)
 	if not site.problem.is_empty():
 		return _fail(player_id, site.problem)
@@ -205,6 +217,8 @@ func _give_up_plot(player_id: int, plot: HomePlot) -> RequestResult:
 		return _fail(player_id, "Ein Pfadiheim wird nicht abgerissen – es kann aber umziehen.")
 	if not plot.pieces.is_empty():
 		return _fail(player_id, "Zuerst alles abbauen, was auf dem Grundstück steht.")
+	if not BuildRules.objects_in(_tree(), plot.rect()).is_empty():
+		return _fail(player_id, OBJECTS_LEFT)
 	var back: Dictionary = _refund(plot.data().costs)
 	for item_id: String in plot.get_project().get("store", {}):
 		back[item_id] = int(back.get(item_id, 0)) + int(plot.get_project().store[item_id])
@@ -247,7 +261,7 @@ func _build_blueprint(player_id: int, plot: HomePlot, id: String) -> RequestResu
 	var blueprint: Dictionary = GameData.homes.blueprints.get(id, {})
 	if blueprint.is_empty() or int(blueprint.cells) > plot.cells():
 		return _fail(player_id, "Dieser Bauplan passt nicht auf das Grundstück.")
-	if not plot.pieces.is_empty():
+	if not plot.pieces.is_empty() or not BuildRules.objects_in(_tree(), plot.rect()).is_empty():
 		return _fail(player_id, "Ein fertiger Bauplan braucht ein leeres Grundstück.")
 	if not _pay(player_id, plot, amounts(GameData.homes.blueprint_costs(id, plot.stage(), GameData.home_config))):
 		return _fail(player_id, "Dir fehlt Material.")

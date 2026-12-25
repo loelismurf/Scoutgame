@@ -1241,3 +1241,10 @@ Vorlage für neue Einträge:
 - Alternativen: Heime nur in Dörfern lassen (feste Flächen durch die Hintertür); im Tannental sperren (gerade dort beginnt das Spiel).
 - Folgen: Weiterhin ein Heim pro Person und Abteilung. Auf einem Server mit vielen Leuten kann es im Tannental eng werden; dann `plot_gap`
   erhöhen.
+
+## E-098: Objekte nur auf öffentlichem Land, im eigenen Verein und beim Eigenheim
+- Datum: 2026-12-25
+- Entscheid (Entwickler): Bauten stehen nur auf öffentlichen Flächen, bei der Abteilung, der man beigetreten ist, und beim eigenen Eigenheim.
+- Umsetzung: `BuildRules` prüft den Besitzer der Fläche, gleich für Vorschau und Server. Auf einem Grundstück gehört der Bau zum Heim. Neu gehen
+  dort auch Sitzbank, Feuerstelle und die übrigen Bauten; vorher war es nur mit Heim-Teilen möglich. Lagerbauten bleiben draussen.
+- Folgen: Umziehen und Aufgeben verlangen, dass diese Bauten vorher abgebaut sind.

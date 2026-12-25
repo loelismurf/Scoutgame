@@ -36,7 +36,7 @@ func refresh() -> void:
 	clear_content()
 	_shown = null
 	_pinned = null
-	add_content(make_label("Gebaut wird überall, wo Platz ist: nicht auf Wegen, im Wasser oder am Steilhang. Baumhäuser brauchen einen Baumhaus-Baum.", 14))
+	add_content(make_label("Gebaut wird auf öffentlichem Land, bei deinem Eigenheim und bei deiner Abteilung: nicht auf Wegen, im Wasser oder am Steilhang. Baumhäuser brauchen einen Baumhaus-Baum.", 14))
 	_add_department_choice()
 	var grid := GridContainer.new()
 	grid.columns = COLUMNS

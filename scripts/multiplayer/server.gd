@@ -865,17 +865,20 @@ func request_build(player_id: int, building_id: String, placement: Transform3D, 
 	if not _is_near(player_id, placement.origin, GameData.rules.max_build_distance):
 		return _fail(player_id, "Das ist zu weit weg.")
 	var problem: String = BuildRules.check_placement(container, building, placement, state.account_id)
-	if problem.is_empty():
+	var plot: HomePlot = BuildRules.plot_for(get_tree(), building, placement)
+	if problem.is_empty() and plot == null:
 		problem = CampGround.build_problem(state.camp, building, placement)
 	if not problem.is_empty():
 		return _fail(player_id, problem)
 	if not state.progression.has_skill(building.required_skill, building.required_level):
 		return _fail(player_id, tr("Dafür brauchst du %s.") % GameData.skill_text(building.required_skill, building.required_level))
 	var owner_text: String = Permissions.player_owner(state.account_id)
-	var in_camp: bool = CampGround.takes(state.camp, building, placement)
+	var in_camp: bool = plot == null and CampGround.takes(state.camp, building, placement)
 	var zone: BuildZone = BuildRules.zone_for(get_tree(), building, placement)
 	if in_camp:
 		owner_text = Permissions.camp_owner(state.account_id)
+	elif plot != null:
+		owner_text = plot.owner_text()  # was auf dem Grundstück steht, gehört zum Heim
 	elif for_department or zone != null:
 		var department: Department = departments.of_account(state.account_id) if zone == null else departments.owner_of_plot(zone.plot_id)
 		var role: RoleData = GameData.get_role(department.role_of(state.account_id)) if department != null else null
@@ -930,7 +933,7 @@ func request_dismantle(player_id: int, instance: Node3D) -> RequestResult:
 	if not _is_near(player_id, instance.global_position, GameData.rules.max_build_distance):
 		return _fail(player_id, "Das ist zu weit weg.")
 	var owner_text: String = String(instance.get_meta(&"owner", Permissions.OWNER_WORLD))
-	if not Permissions.can_modify(owner_text, state.account_id):
+	if not HomeService.may_remove(instance, building, state.account_id):
 		return _fail(player_id, Permissions.explain_denial(owner_text))
 	if instance is BuildProject and _has_other_helpers(instance as BuildProject, state.account_id):
 		return _fail(player_id, tr("Hier haben andere mitgebaut – das reisst man nicht allein ab."))
