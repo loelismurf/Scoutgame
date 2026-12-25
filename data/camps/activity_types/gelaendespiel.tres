@@ -7,7 +7,7 @@
 
 [sub_resource type="Resource" id="Objective_0"]
 script = ExtResource("3_go_to_objective")
-description = "Finde den Posten am Waldrand (Karte!)"
+description = "Finde den Posten in der Umgebung (Karte!)"
 location_id = "camp_posten_wald"
 
 [sub_resource type="Resource" id="Objective_1"]
@@ -24,7 +24,7 @@ interaction_id = "camp_fahne"
 script = ExtResource("1_type")
 id = "gelaendespiel"
 display_name = "Geländespiel"
-description = "Im Wald ist ein Posten versteckt. Finde ihn und bring die Fahne zurück ins Lager!"
+description = "Rund ums Lager ist ein Posten versteckt. Finde ihn und bring die Fahne zurück ins Lager!"
 objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
 reward_xp = 60
 reward_skills = Array[String](["orientierung", "team"])

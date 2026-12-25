@@ -1,21 +1,23 @@
 # Pfadiheime und Eigenheime
 
-Stand: 2026-12-24. Entscheidung: [E-066](../architecture/entscheidungen.md). Übersicht über alle Bauorte: [Bauen](bauen.md).
+Stand: 2026-12-24. Entscheidungen: [E-066 und E-097](../architecture/entscheidungen.md). Übersicht über alle Bauorte: [Bauen](bauen.md).
 
 ## Kurz gesagt
 
-- In **jedem Dorf im offenen Land** haben mehrere Pfadiheime und mehrere Eigenheime Platz (Obergrenze pro Dorf: 4 und 12).
-- Es gibt **keine festen Bauplätze**, nur einen festen Platzbedarf: Pfadiheim 28 × 28 m, Eigenheim 16 × 16 m.
+- Heime stehen **überall im Land**, wo das Gelände passt: im Dorf, allein auf einer Wiese oder im Tannental.
+- Es gibt **keine festen Bauplätze** und keine Obergrenze pro Dorf, nur einen festen Platzbedarf: Pfadiheim 28 × 28 m, Eigenheim 16 × 16 m.
 - Jede Abteilung kann **ein** Pfadiheim haben, jede Person **ein** Eigenheim. Umziehen geht jederzeit, alles kommt mit.
 - Gebaut wird frei aus **558 Bauelementen** auf bis zu vier Geschossen: Keller, Erdgeschoss, Obergeschoss, Estrich.
 
-Lindwil ist von Hand gebaut und hat kein Bauland. Das Falkennest ist das Übungsheim und Treffpunkt für alle ([Ausbildung](ausbildung-und-kurse.md)).
+Das Falkennest ist das Übungsheim und Treffpunkt für alle ([Ausbildung](ausbildung-und-kurse.md)).
 
 ## Ablauf
 
-1. **Platz suchen.** In ein Dorf gehen, Baumenü (B) → «Platz suchen». Die Vorschau zeigt das ganze Grundstück, grün oder rot mit
-   Grund («Zu nah am Weg», «Hier ist es zu steil», «Zuerst roden» …). R dreht das Gartentor.
-2. **Abstecken.** Der Boden wird eben, vom Gartentor entsteht ein Weg zur nächsten Strasse. Bäume und Steine auf der Fläche muss man
+1. **Platz suchen.** Hingehen, wo es einem gefällt, Baumenü (B) → «Platz suchen». Die Vorschau zeigt das ganze Grundstück, grün oder rot mit
+   Grund («Zu nah am Weg», «Hier ist es zu steil», «Zuerst roden» …). Das Gartentor sucht sich
+   von selbst eine Seite mit Weg zur Strasse, R dreht es von Hand.
+2. **Abstecken.** Der Boden wird eben, vom Gartentor entsteht ein Weg zur nächsten Strasse, wenn eine in 70 m
+   Umkreis liegt. Sonst steht das Heim ohne Weg im Grünen. Bäume und Steine auf der Fläche muss man
    vorher abbauen. Auf dem Grundstück wächst danach nichts mehr nach.
 3. **Bauen.** Auf dem eigenen Grundstück öffnet B das Heim-Fenster:
 
@@ -30,6 +32,23 @@ Lindwil ist von Hand gebaut und hat kein Bauland. Das Falkennest ist das Übungs
 Klick setzt ein Teil, R dreht, Bild auf / Bild ab wechselt das Geschoss (die Minikarte zoomt so lange nur mit Num + / −), Rechtsklick oder Esc hört auf.
 
 **Ausbaustufen:** Erdgeschoss → Obergeschoss → Keller → Estrich.
+
+## Wo es nicht geht
+
+| Grund | Wert zum Verändern (`data/balancing/homes.tres`) |
+|---|---|
+| Mehr als 4 m Höhenunterschied auf der Fläche | `max_height_difference` |
+| Zu nah an Weg oder Bach, im See, an der Schlucht, auf Pflaster | `road_gap`, `falloff` |
+| Weniger als 6 m neben Häusern, Figuren, Tafeln, Sammelstellen, anderen Bauten und Lagern (so breit ist die Böschung) | `falloff` |
+| Zu nah am Nachbargrundstück oder auf seinem Weg | `plot_gap` |
+| In der Dorfmitte oder an Dorfhäusern, auch an geplanten | `center_gap`, `house_gap` |
+| Auf dem Laufweg einer Figur (nach ihrem Tagesplan) oder an einem Ort, wo eine Aufgabe wartet | – |
+
+Gemessen an je 150 zufälligen Stellen: Ein Eigenheim passt an gut der Hälfte (im Tannental 61 %), ein Pfadiheim an 20 % (im Tannental 48 %).
+Bäume sind nicht mitgezählt. Grund für ein Nein ist fast immer das Gefälle.
+
+Umgekehrt baut man mit dem normalen Baumenü nicht näher als 6 m an ein Grundstück. Orte der endlosen Geschichte rücken an den Rand, wenn dort
+inzwischen ein Heim steht.
 
 ## Bauregeln
 
@@ -71,7 +90,7 @@ steht der Name der Abteilung oder der Spielname, kein Freitext. Besuchen dürfen
 
 | Was | Wo |
 |---|---|
-| Heime pro Dorf, Abstände, Gefälle, Obergrenze Bauteile, Kosten der Ausbaustufen | `data/balancing/homes.tres` |
+| Abstände, Gefälle, Obergrenze Bauteile, Kosten der Ausbaustufen | `data/balancing/homes.tres` |
 | Grösse und Kosten der Grundstücke | `data/buildings/grundstueck_*.tres` |
 | Räume und was sie brauchen | `data/heim/rooms.json` |
 | Bilderbücher | `data/heim/books.json` |

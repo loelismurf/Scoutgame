@@ -28,5 +28,13 @@ extends Resource
 ## Anteil der Baukosten, den man beim Abbauen zurückbekommt (Konzept 3: 1.0 = alles –
 ## Experimentieren wird nicht bestraft).
 @export_range(0.0, 1.0, 0.05) var dismantle_refund_ratio: float = 0.0
-## So viele Bauten darf eine Person in den öffentlichen Bauzonen zusammen stehen haben (Platz für alle).
-@export_range(0, 100) var max_public_buildings: int = 0
+## So viele Bauten darf eine Person (und ebenso eine Abteilung) im Land stehen haben. Heime und Lagerbauten zählen nicht.
+@export_range(0, 200) var max_buildings: int = 0
+## Erlaubtes Gefälle unter einem Bau: fester Höhenunterschied plus so viel pro Meter Länge.
+@export_range(0.0, 2.0, 0.01, "suffix:m") var max_tilt_base: float = 0.0
+@export_range(0.0, 0.5, 0.01) var max_tilt_per_meter: float = 0.0
+## Abstand zu Wegen, zu Bach und Schlucht, zu Figuren, Tafeln und Sammelstellen, zur Dorfmitte.
+@export_range(0.0, 10.0, 0.1, "suffix:m") var path_gap: float = 0.0
+@export_range(0.0, 10.0, 0.1, "suffix:m") var water_gap: float = 0.0
+@export_range(0.0, 10.0, 0.1, "suffix:m") var object_gap: float = 0.0
+@export_range(0.0, 60.0, 0.5, "suffix:m") var village_center_gap: float = 0.0

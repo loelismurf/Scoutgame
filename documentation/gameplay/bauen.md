@@ -6,7 +6,7 @@ Stand: 2026-12-25. Entscheidung: [E-046](../architecture/entscheidungen.md).
 - **Teil 2** beschreibt, was **werden soll**: Eigenheim, Vereinsheim und Lager, dazu Dörfer, die von
   selbst entstehen. Die Dörfer (E-057) sowie Eigenheim und Vereinsheim (E-066) sind programmiert, beschrieben in
   [Pfadiheime und Eigenheime](heime.md). Wo dieser Teil davon abweicht, gilt `heime.md`: Statt drei fester Stufen baut man
-  frei aus Elementen auf bis zu vier Geschossen, und die Häuser sind begehbar. Das Lagerfeld (2.7) ist umgesetzt, siehe 1.4.
+  frei aus Elementen auf bis zu vier Geschossen, und die Häuser sind begehbar. Das Lager (2.7) steht frei im Land, siehe 1.4.
 - **Teil 3** nennt die Umsetzungsschritte und die offenen Fragen.
 
 ---
@@ -15,47 +15,48 @@ Stand: 2026-12-25. Entscheidung: [E-046](../architecture/entscheidungen.md).
 
 ## 1.1 Kurz gesagt
 
-Gebaut werden darf nur in **Bauzonen**. Davon gibt es sechs feste: zwei öffentliche für alle und vier, die je
-einer Abteilung gehören. Eine **persönliche Fläche** für einzelne Spieler gibt es nicht: Wer allein baut,
-teilt sich die zwei öffentlichen Zonen mit allen anderen. Ausnahme: das eigene [Grundstück im Dorf](heime.md).
+Gebaut wird **überall, wo Platz ist** (E-096). Feste Bauzonen gibt es nicht. Die Vorschau zeigt grün oder rot und sagt, warum es an
+einer Stelle nicht geht. Der Server prüft mit denselben Regeln:
 
-| Bauzone | Mitte (x/z) | Grösse | Wer darf bauen | Wem gehört der Bau |
-|---|---|---|---|---|
-| **Lagerwiese** (`BuildZone`) | 16 / 12 | 12 × 10 m | alle | dem Spieler |
-| **Bauparzellen am Waldrand** (`BuildZoneWaldrand`) | −86 / 46 | 22 × 14 m | alle | dem Spieler |
-| **Platz Fuchs** | −57 / 35 | 9,6 × 9,6 m | Abteilung, der der Platz gehört | der Abteilung |
-| **Platz Dachs** | −36 / 35 | 9,6 × 9,6 m | wie oben | der Abteilung |
-| **Platz Reh** | −57 / 57 | 9,6 × 9,6 m | wie oben | der Abteilung |
-| **Platz Luchs** | −36 / 57 | 9,6 × 9,6 m | wie oben | der Abteilung |
+| Nicht erlaubt | Wert zum Verändern (`data/balancing/rules.tres`) |
+|---|---|
+| Auf Wegen, Strassen und gepflasterten Plätzen | `path_gap` |
+| Im See, am Bach, an der Schlucht | `water_gap` |
+| Wo es zu steil ist (grosse Bauten dürfen etwas mehr Höhenunterschied unter sich haben) | `max_tilt_base`, `max_tilt_per_meter` |
+| Direkt bei Figuren, Tafeln, Sammelstellen und auf der Festwiese der Geschichte | `object_gap` |
+| In der Dorfmitte und wo ein Dorf noch Häuser plant | `village_center_gap` |
+| Auf Grundstücken, im Lager von jemand anderem, auf anderen Bauten und Bäumen | – |
 
-In Lindwil, beim Pfadiheim Falkennest und in der freien Landschaft kann man nicht bauen. In den Dörfern im offenen Land
-steckt man ein eigenes Grundstück ab: [Pfadiheime und Eigenheime](heime.md).
+- **Obergrenze:** 30 Bauten pro Person und 30 pro Abteilung (`max_buildings`). Heime und Lagerbauten zählen nicht.
+- **Für die Abteilung bauen:** Haken im Baumenü, sichtbar für alle Rollen mit `can_build`. Der Bau gehört dann der Abteilung.
+- **Abteilungsplätze:** Die vier Plätze auf der Abteilungswiese bleiben als Fahnenplätze. Was dort steht, gehört immer der Abteilung.
+- **Ausnahmen:** Baumhäuser brauchen einen Baumhaus-Baum. Eigenheim und Pfadiheim steckt man als Grundstück ab, auch überall im Land: [Heime](heime.md).
 
 ## 1.2 Was man bauen kann
 
 | Bau | Kosten | Grundfläche | Wo | Besonderes |
 |---|---|---|---|---|
-| Sitzbank | 6 Holz, 2 Bretter | 1,8 × 0,7 m | Bauzone, Lagerfeld | sofort fertig |
-| Feuerstelle | 10 Steine, 4 Holz | 1,6 × 1,6 m | Bauzone, Lagerfeld | sofort fertig, zum Kochen |
-| Nähtisch | 4 Holz, 4 Bretter, 2 Nägel | 1,6 × 0,9 m | Bauzone | sofort fertig, für Blachen, Decken und Wimpel |
-| Waldhütte | 60 Holz, 20 Bretter, 10 Seile, 6 Steine | 5,4 × 5,4 m | Bauzone | 4 Etappen, Baukunst Stufe 4 |
+| Sitzbank | 6 Holz, 2 Bretter | 1,8 × 0,7 m | überall | sofort fertig |
+| Feuerstelle | 10 Steine, 4 Holz | 1,6 × 1,6 m | überall | sofort fertig, zum Kochen |
+| Nähtisch | 4 Holz, 4 Bretter, 2 Nägel | 1,6 × 0,9 m | überall | sofort fertig, für Blachen, Decken und Wimpel |
+| Waldhütte | 60 Holz, 20 Bretter, 10 Seile, 6 Steine | 5,4 × 5,4 m | überall | 4 Etappen, Baukunst Stufe 4 |
 | Baumhaus | 80 Holz, 40 Bretter, 20 Seile, 10 Nägel | 4,4 × 4,4 m | Baumhaus-Baum | 4 Etappen, Baukunst Stufe 6 |
-| Aussichtsturm | 120 Holz, 60 Bretter, 30 Seile, 20 Steine | 5,2 × 5,2 m | Bauzone | 5 Etappen, Baukunst Stufe 8 |
-| Zweierzelt | 2 Blachen, 4 Zeltpflöcke | 2,1 × 2,4 m | Lagerfeld | sofort fertig |
-| Gruppenzelt | 4 Blachen, 8 Zeltpflöcke, 1 Seil | 7 × 7 m | Lagerfeld | sofort fertig |
-| Lagertor | 8 Holz, 2 Seile | 4,4 × 0,6 m | Lagerfeld | sofort fertig |
-| Fahnenmast | 4 Holz, 1 Seil, 1 Wimpel | 0,8 × 0,8 m | Lagerfeld | sofort fertig |
-| Wimpelkette | 2 Holz, 1 Seil, 2 Wimpel | 5,3 × 0,4 m | Lagerfeld | sofort fertig |
-| Lagertisch | 4 Bretter, 4 Nägel | 2 × 1,8 m | Lagerfeld | sofort fertig |
-| Eigenheim (Grundstück) | 6 Holz, 2 Seile | 16 × 16 m | Dorf im offenen Land | danach Teil für Teil ([Heime](heime.md)) |
-| Pfadiheim (Grundstück) | 10 Holz, 4 Seile | 28 × 28 m | Dorf im offenen Land | für die Abteilung ([Heime](heime.md)) |
+| Aussichtsturm | 120 Holz, 60 Bretter, 30 Seile, 20 Steine | 5,2 × 5,2 m | überall | 5 Etappen, Baukunst Stufe 8 |
+| Lagerplatz | nichts | 22 × 22 m | überall | Hier steht dein Lager, nur während eines Lagers (1.4) |
+| Zweierzelt | 2 Blachen, 4 Zeltpflöcke | 2,1 × 2,4 m | Lager | sofort fertig |
+| Gruppenzelt | 4 Blachen, 8 Zeltpflöcke, 1 Seil | 7 × 7 m | Lager | sofort fertig |
+| Lagertor | 8 Holz, 2 Seile | 4,4 × 0,6 m | Lager | sofort fertig |
+| Fahnenmast | 4 Holz, 1 Seil, 1 Wimpel | 0,8 × 0,8 m | Lager | sofort fertig |
+| Wimpelkette | 2 Holz, 1 Seil, 2 Wimpel | 5,3 × 0,4 m | Lager | sofort fertig |
+| Lagertisch | 4 Bretter, 4 Nägel | 2 × 1,8 m | Lager | sofort fertig |
+| Eigenheim (Grundstück) | 6 Holz, 2 Seile | 16 × 16 m | überall | danach Teil für Teil ([Heime](heime.md)) |
+| Pfadiheim (Grundstück) | 10 Holz, 4 Seile | 28 × 28 m | überall | für die Abteilung ([Heime](heime.md)) |
 | Hängebrücke | 10 Holz, 14 Bretter, 6 Seile, 8 Steine, 6 Nägel | 22 × 3 m | feste Stelle an der Schlucht | 3 Etappen, Bau des ganzen Tals, nicht im Baumenü |
 
-Bauten mit Etappen baut man allein oder zusammen: [Gemeinsames Bauen](gemeinsames-bauen.md). «Lagerfeld» heisst: nur auf dem
-eigenen Lagerfeld, solange das Lager läuft (siehe 1.4).
+Bauten mit Etappen baut man allein oder zusammen: [Gemeinsames Bauen](gemeinsames-bauen.md). «Lager» heisst: nur im
+Umkreis des eigenen Lagerplatzes, solange das Lager läuft (siehe 1.4).
 
-Das Baumenü (B) zeigt überall alle Bauten ausser der Hängebrücke, auch wenn sie am Ort, wo man gerade steht, nicht erlaubt sind.
-Wo ein Bau stehen darf, legt `allowed_in` in `data/buildings/*.tres` fest.
+Ob ein Bau frei steht oder zum Lager gehört, legt `allowed_in` in `data/buildings/*.tres` fest. Die Hängebrücke steht nicht im Baumenü.
 
 ## 1.3 Ablauf
 
@@ -65,9 +66,9 @@ B → Baumenü → Bauplan wählen
   → Klick → Client.build → Server.request_build
       → prüft der Reihe nach:
           1. höchstens 10 m entfernt
-          2. ganze Grundfläche in EINER Bauzone, Platz frei      (BuildRules.check_placement)
+          2. Gelände passt, niemand wird gestört, Platz frei      (BuildRules.check_placement)
           3. nötige Fähigkeitsstufe
-          4. Abteilungsplatz: Mitglied mit Rollenrecht can_build
+          4. für die Abteilung: Mitglied mit Rollenrecht can_build, Obergrenze
           5. Material im Rucksack
       → Material weg, Gebäude steht, wird gespeichert und an alle geschickt
 ```
@@ -78,25 +79,34 @@ B → Baumenü → Bauplan wählen
 - Abteilungsbauten: nur die Abteilungsleitung (`can_dismantle`).
 - Bauprojekte: nur, wenn niemand sonst mitgebaut hat.
 
-**Bauen auf dem Abteilungsplatz:** Alle Rollen ausser «Mitglied» dürfen etwas platzieren (`can_build` in
+**Bauen für die Abteilung:** Alle Rollen ausser «Mitglied» dürfen etwas platzieren (`can_build` in
 `data/guilds/roles/`). Mitglieder helfen an Baustellen mit.
 
 ## 1.4 Das Lager und das Bauen
 
-Mit dem Lagerstart teilt der Server ein **Lagerfeld** zu (12 × 12 m, vier Felder südlich der Lagerwiese). Darauf stellt man über das
-Baumenü Zweierzelt, Gruppenzelt, Lagertor, Fahnenmast, Wimpelkette, Lagertisch, Sitzbank und Feuerstelle auf. Nach dem letzten
-Programmpunkt geht nur noch Abbauen; das Lager endet erst auf einem leeren Feld. Das Material kommt zurück, und was nicht in den Rucksack
-passt, wartet bei Luca. Zelte und Küche der Falkennest (`CampSite`) bleiben Kulisse und verschwinden beim Schritt «Zelte abbauen».
+**Den Platz wählst du selbst.** Ein Lager beginnt mit der Aufgabe «Ein Platz für das Lager»: irgendwo im Land eine Stelle suchen, im
+Baumenü «Lagerplatz» wählen, setzen. Er braucht 22 × 22 m ohne Bäume und darf leicht geneigt sein. Stehen Bäume im Weg, sagt der
+Hinweis, wie viele. Erst danach beginnen Programm und Ämtli.
 
-Werte: `data/buildings/*.tres` (`costs`, `allowed_in`), `data/camps/camp_rules.tres` (`max_builds`, `depot_npc`),
-`data/balancing/rules.tres` (`max_public_buildings`). Technik: `scripts/camp/camp_fields.gd`, Entscheid E-069.
+- **Was dort steht** (`CampSite`): Zelte, Lagertor, Fahne, Küche, Knotentafel, Luca und Ayla. Alle sehen das Lager, benutzen kann es nur,
+  wem es gehört. Der Posten fürs Geländespiel und die Aussicht für die Nachtwanderung liegen in der Umgebung.
+- **Eigene Lagerbauten** stehen frei im Umkreis von 40 m, höchstens 14: Zweierzelt, Gruppenzelt, Lagertor, Fahnenmast, Wimpelkette,
+  Lagertisch, Sitzbank und Feuerstelle.
+- **Umziehen** geht, solange noch keine eigenen Lagerbauten stehen: «Lagerplatz» nochmals setzen.
+- **Pause:** Geht die Person, wird eingepackt. Kommt sie wieder, steht alles am selben Ort. Hat dort inzwischen jemand gebaut, rückt das
+  Lager auf den nächsten freien Fleck.
+- **Schluss:** Nach dem letzten Programmpunkt geht nur noch Abbauen. Das Lager endet erst, wenn alles weg ist. Das Material kommt zurück,
+  und was nicht in den Rucksack passt, wartet bei Luca.
+
+Werte: `data/buildings/*.tres` (`costs`, `allowed_in`), `data/camps/camp_rules.tres` (`stake_reach`, `max_height_difference`, `build_reach`,
+`max_builds`, `depot_npc`). Technik: `scripts/camp/camp_ground.gd`, `scripts/camp/camp_site.gd`, Entscheide E-069 und E-096.
 
 ## 1.5 Technik
 
 | Teil | Datei |
 |---|---|
 | Bauplan (Daten) | `scripts/data_types/building_data.gd`, `data/buildings/*.tres` |
-| Bauzone (Quader, `size`, `plot_id`) | `scripts/building/build_zone.gd` |
+| Platz einer Abteilung (Quader, `size`, `plot_id`) | `scripts/building/build_zone.gd` |
 | Regeln für Vorschau und Server | `scripts/building/build_rules.gd` |
 | Vorschau | `scripts/building/build_placer.gd` |
 | Baumenü (Kacheln mit Bild) | `scripts/ui/build_menu_panel.gd` |
@@ -126,14 +136,13 @@ Veränderbare Werte: Kosten, Grundfläche und Stufe in `data/buildings/`, `max_b
    ihre Bauten nicht entfernen. Die Quests «Eine Bank fürs Falkennest» und «Eine Feuerstelle fürs Heim» brauchen aber
    freien Platz.
 3. **Lagerbauten bleiben stehen:** behoben (E-069, siehe 1.4).
-4. **Abteilungsplätze sind klein:** Eine Waldhütte füllt rund ein Drittel. Und es gibt nur vier Plätze.
+4. **Abteilungsplätze sind klein:** behoben (E-096), Abteilungen bauen überall.
 5. **Material von Abteilungsbauten** landet beim Abbauen im Rucksack der Abteilungsleitung, nicht im
    Materiallager.
 6. **Freigabe «alle» erlaubt auch das Abbauen:** behoben (E-069). Vorher: `Permissions.can_modify` lässt bei `access = all` jeden
    abbauen. Gemeint ist die Freigabe laut Kommentar in derselben Datei nur fürs Mithelfen. Möglich ist das
    heute bei einer Baustelle, an der sonst noch niemand etwas beigetragen hat.
-7. **Unebener Boden:** Das Gefälle prüft nur die Vorschau beim Client. Der Server prüft bloss, ob die
-   Grundfläche frei ist. In den flachen Bauzonen fällt das nicht auf, im Dorf schon.
+7. **Unebener Boden:** behoben (E-096). Vorschau und Server prüfen das Gefälle gleich.
 
 ---
 
@@ -144,9 +153,9 @@ Veränderbare Werte: Kosten, Grundfläche und Stufe in `data/buildings/`, `max_b
 | | **Eigenheim** | **Vereinsheim** | **Lager / Camp** |
 |---|---|---|---|
 | Wem gehört es | einem Spieler | der Abteilung (Verein) | dem Lager |
-| Wo | frei wählbare Stelle in einem Dorf | frei wählbare Stelle in einem Dorf | Lagerfeld auf der Lagerwiese |
+| Wo | frei wählbare Stelle in einem Dorf | frei wählbare Stelle in einem Dorf | frei wählbare Stelle im ganzen Land |
 | Wie viele | eines pro Spieler | eines pro Abteilung | eines pro laufendes Lager |
-| Grundstück | 16 × 16 m | 28 × 28 m | Lagerfeld |
+| Grundstück | 16 × 16 m | 28 × 28 m | 22 × 22 m, Lagerbauten rundherum |
 | Ausbau | 3 Stufen: Zelt, kleines Haus, grosses Haus | dieselben 3 Stufen, grösser | Zelte, Küche, Lagertor, Fahnenmast … |
 | Wer baut | der Besitzer, Helfende nach Freigabe | **alle Mitglieder dürfen alles** | die Teilnehmenden |
 | Wie lange | dauerhaft | dauerhaft | **nur bis zum Lagerabschluss, dann Abbau** |
@@ -304,36 +313,13 @@ Wer solo spielt, kann ab Kapitel 1 allein eine Abteilung gründen und kommt so a
 
 ## 2.7 Lager / Camp
 
-**Im Spiel**
+**Im Spiel**, beschrieben in 1.4. Heute ist ein Lager immer das Lager **eines** Spielers mit NPC-Teilnehmenden. Gemeinsame Lager mehrerer
+Spieler sind ein eigener Schritt; dann dürfen alle Teilnehmenden aufstellen und abbauen.
 
-1. Mit dem Lagerstart bekommt das Lager ein eigenes **Lagerfeld** auf der Lagerwiese.
-2. Während des Lagers bauen die Teilnehmenden dort Lagerbauten auf: Zelte, Kochstelle, Lagertor, Fahnenmast,
-   Bänke. Andere Spieler sehen sie, können sie aber nicht ändern.
-3. Nach dem letzten Programmpunkt beginnt der **Abbau**. Die Aufgabe zählt mit: «Lagerbauten abbauen: 3 von 7».
-4. **Das Lager lässt sich erst abschliessen, wenn nichts mehr steht.** Das Material kommt zurück. Danach ist das
-   Feld wieder frei.
+## 2.8 Was mit den früheren Bauzonen passiert ist
 
-**Regeln**
-
-- Auf dem Lagerfeld kann man nur bauen, solange das Lager läuft. In der Abbauphase geht nur noch Abbauen.
-- Abbauen dürfen alle Teilnehmenden, egal wer etwas aufgestellt hat.
-- Ein Lager darf pausieren (kein Verfall bei Abwesenheit). Damit ein pausiertes Lager kein Feld besetzt, wird
-  es **eingepackt**, sobald niemand vom Lager online ist, und beim nächsten Einloggen gleich wieder aufgestellt,
-  auch auf einem anderen freien Feld. Positionen werden deshalb relativ zum Feld gespeichert.
-- Ist der Rucksack beim Abbauen voll, darf das den Abschluss nicht blockieren. Der Rest geht ins Materiallager
-  oder wartet auf den Spieler.
-
-Heute ist ein Lager immer das Lager **eines** Spielers mit NPC-Teilnehmenden. Die Regeln oben gelten ab dem
-ersten Tag für mehrere Teilnehmende, auch wenn gemeinsame Lager erst später kommen.
-
-## 2.8 Was mit den heutigen Bauzonen passiert
-
-| Heute | Vorschlag |
-|---|---|
-| Bauzone Lagerwiese | Bleibt als kleiner **Übungsplatz** für die Quests, mit Obergrenze pro Spieler. Die Lagerfelder kommen daneben |
-| Bauparzellen am Waldrand | Bleiben für die gemeinsame Waldhütte, mit Obergrenze pro Spieler |
-| Vier Abteilungsplätze | Bestehende bleiben. Neue Abteilungen bauen ihr Vereinsheim im Dorf, damit fällt die Grenze von vier Abteilungen weg |
-| Schon gebaute Objekte | Bleiben stehen, kein Spielstand geht verloren |
+Zwei öffentliche Bauzonen und vier Lagerfelder sind weg (E-096). Was dort gebaut wurde, bleibt stehen. Ein Lager, das auf einem alten Feld
+lief, steht beim nächsten Laden auf der Zeltwiese im Tannental, das Material seiner Lagerbauten kommt zurück.
 
 ---
 
@@ -345,14 +331,13 @@ Das bestehende System wird **erweitert, nicht ersetzt**. Vorschau, Server-Anfrag
 
 | Baustein | Änderung |
 |---|---|
-| `BuildZone` | Neues Feld `kind`: `practice`, `home`, `guild`, `camp` |
 | `BuildingData` | Neues Feld `allowed_in`: wo der Bau erlaubt ist. Das Baumenü zeigt nur, was am aktuellen Ort geht |
 | `BuildRules` | Prüfung für Grundstücke: Dorf voll, Wege, Wasser, Sperrflächen, Höhenunterschied, Nachbarn. Gilt für Vorschau **und** Server |
 | `Permissions` | Neue Prüfung `can_place` an derselben zentralen Stelle. Freigabe «alle» gilt nur noch fürs Mithelfen (Lücke 6) |
 | Rollen in `data/guilds/roles/` | `can_build` und `can_dismantle` für alle Rollen an |
 | **Dörfer** (neu, Server) | Liste der Dörfer und Grundstücke, gründet neue Dörfer, vergibt Plätze. Gespeichert in `world.json` |
 | **Weltänderungen** (neu) | Ebene Grundstücke und Wege als Zusatz zu `WorldData` (gefällte Bäume gibt es seit E-047 im `HarvestField`). Der Server schickt sie allen, betroffene Zonen werden neu aufgebaut |
-| `CampService` | Lagerfeld zuteilen, Lagerbauten zählen, Abschluss erst bei null, Einpacken und Aufstellen |
+| `CampService` | Lagerplatz setzen, Lagerbauten zählen, Abschluss erst bei null, Einpacken und Aufstellen |
 | `data/balancing/building.tres` (neu) | Dorfgrössen, Abstände, Grundstücksgrössen, erlaubter Höhenunterschied, Obergrenzen |
 
 **Warum das gut passt:** Das Gelände wird schon heute aus Daten berechnet, auf Server und Clients gleich. Ebene Flächen
@@ -368,7 +353,7 @@ darauf stehen. Das ist das grösste technische Risiko und wird zuerst mit einem 
 Jeder Schritt ist für sich spielbar und getestet.
 
 1. **Grundlage:** `kind`, `allowed_in`, `can_place`, Obergrenzen, Baumenü nach Ort. Schliesst die Lücken 2, 5 und 6.
-2. **Lager:** Lagerfelder, erste Lagerbauten, Abbau als Pflicht. Schliesst Lücke 3.
+2. **Lager:** Lagerplatz, erste Lagerbauten, Abbau als Pflicht. Schliesst Lücke 3.
 3. **Grundstück in Lindwil:** Stelle wählen, einebnen, roden, Weg, Zelt. Hier zeigt sich das technische Risiko.
 4. **Eigenheim Stufe 2 und 3:** Etappen, Ausbauten, Umziehen, Dekoration. Dazu die Kosten neu festlegen (siehe 2.5).
 5. **Vereinsheim:** dieselbe Mechanik mit grösserem Grundstück und den Rechten aus 2.6.
@@ -388,8 +373,8 @@ Neue Dörfer kommen zuletzt, weil Lindwil für die ersten 20 Häuser und 2 Verei
 - Stufe 3 geht erst, wenn alle drei Ausbauten fertig sind.
 - Fremde können auf einem Grundstück weder bauen noch abbauen, auch bei Freigabe «alle».
 - Jedes Mitglied darf am Vereinsheim bauen und abbauen, das Heim selbst bleibt erhalten.
-- Lagerabschluss mit stehenden Bauten geht nicht, danach ist das Lagerfeld leer und das Material zurück.
-- Pausiertes Lager wird eingepackt und auf einem anderen Feld gleich aufgestellt.
+- Lagerabschluss mit stehenden Bauten geht nicht, danach ist der Platz leer und das Material zurück.
+- Pausiertes Lager wird eingepackt und am selben Ort wieder aufgestellt.
 - Spielstand von heute lädt ohne Verlust.
 
 ## 3.4 Entschieden und offen
@@ -403,4 +388,3 @@ Vereinsmitglieder dürfen alles. Kosten aus dem Balancing.
 | Frage | Empfehlung |
 |---|---|
 | Was, wenn alle Dörfer voll sind? | Welt vergrössern, wenn es so weit ist. Häuser von lange Abwesenden wegräumen widerspräche der Regel «Gebäude verfallen nie» |
-| Lager neben dem Vereinsheim statt auf der Lagerwiese? | Später. Das Konzept sieht es fürs Wochenendlager vor |

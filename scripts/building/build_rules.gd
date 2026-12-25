@@ -1,5 +1,9 @@
 # Regeln «Darf hier gebaut werden?». Benutzt vom Server (verbindliche Prüfung) und von der
 # Bauvorschau (grün/rot) – beide prüfen also genau dasselbe.
+#
+# Es gibt keine festen Bauzonen (Entscheid E-096): Gebaut wird überall, wo das Gelände passt und niemand gestört wird.
+# Nicht gebaut wird auf Wegen und Plätzen, im Wasser, am Steilhang, in der Dorfmitte, wo das Dorf Häuser plant, auf
+# Grundstücken und in fremden Lagern. Rund um Figuren, Tafeln und Sammelstellen bleibt etwas Platz.
 class_name BuildRules
 extends RefCounted
 
@@ -7,8 +11,17 @@ extends RefCounted
 const CONTAINER_GROUP: StringName = &"building_container"
 ## Physik-Ebenen, die einen Bauplatz blockieren: 1 «world» und 2 «player».
 const BLOCKING_LAYERS: int = 1 | 2
-## Die Prüfbox schwebt so hoch über dem Boden, damit der Boden selbst nicht als Hindernis zählt.
+## Die Prüfbox schwebt so hoch über dem Boden, damit Unebenheiten nicht als Hindernis zählen.
 const GROUND_CLEARANCE: float = 0.05
+## So weit darf die gemeldete Höhe vom Boden abweichen.
+const HEIGHT_TOLERANCE: float = 0.6
+## Abstand der Punkte, an denen der Boden geprüft wird.
+const PROBE_STEP: float = 1.5
+## Der grosse Lagerplatz kommt mit einem gröberen Raster aus (enger als der schmalste Weg samt Abstand).
+const CAMP_PROBE_STEP: float = 2.5
+## So viele Treffer schaut die Platzprüfung an (der Boden selbst zählt mit).
+const MAX_HITS: int = 32
+const PROBLEM_BLOCKED: String = "Hier ist kein Platz."
 
 
 ## Das Gebäude, zu dem ein Node gehört (z. B. die Sitzfläche einer Bank), oder null.
@@ -23,19 +36,19 @@ static func find_building(node: Node) -> Node3D:
 
 
 ## Gibt "" zurück, wenn gebaut werden darf, sonst den Grund auf Deutsch.
-static func check_placement(context: Node3D, building: BuildingData, placement: Transform3D) -> String:
+## account_id: wer baut (im eigenen Lager darf man). moving: dieser Bau zieht um, sein alter Platz zählt nicht als belegt.
+static func check_placement(context: Node3D, building: BuildingData, placement: Transform3D, account_id: String = "",
+		moving: Node3D = null) -> String:
 	if not building.anchor.is_empty():
 		return _check_anchor(context.get_tree(), building, placement)
-	var zone: BuildZone = zone_for(context.get_tree(), building, placement)
-	if zone == null:
-		return "Hier darf nicht gebaut werden – nur in einer Bauzone." \
-			if building.is_allowed_in(BuildZone.Kind.PUBLIC) else "Das stellt man nur auf einem Lagerfeld auf."
-	if not building.is_allowed_in(zone.kind):
-		return "Das gehört nicht auf ein Lagerfeld." if zone.kind == BuildZone.Kind.CAMP \
-			else "Das stellt man nur auf einem Lagerfeld auf."
-	if _is_blocked(context.get_world_3d(), building, placement):
-		return "Hier ist kein Platz."
-	return ""
+	var problem: String = check_ground(context, building, placement)
+	if problem.is_empty():
+		problem = _check_neighbours(context.get_tree(), building, placement, account_id, moving)
+	if problem.is_empty() and building.is_camp_site:
+		problem = _check_trees(context.get_tree(), building, placement)
+	if problem.is_empty() and _is_blocked(context.get_world_3d(), building, placement, moving):
+		problem = PROBLEM_BLOCKED
+	return problem
 
 
 # Gebäude mit festem Bauplatz (Baumhaus): Platz und Drehung gibt der BuildAnchor vor. Die Prüfbox entfällt,
@@ -50,31 +63,168 @@ static func _check_anchor(tree: SceneTree, building: BuildingData, placement: Tr
 	return ""
 
 
-## Die Bauzone, in der das ganze Gebäude liegt (oder null): Alle vier Ecken der Grundfläche müssen darin sein.
+## Der Teil der Prüfung, der nur Gelände und Dorfplan braucht (geht auch, wenn die Zone nicht geladen ist).
+static func check_ground(context: Node3D, building: BuildingData, placement: Transform3D) -> String:
+	var world: GameWorld = GameWorld.of(context)
+	if world == null or world.streamer.sampler == null or not placement.is_finite() \
+			or StoryInstances.is_instance_position(placement.origin):
+		return "Hier kann man nicht bauen."
+	var rules: GameRules = GameData.rules
+	var sampler: TerrainSampler = world.streamer.sampler
+	var origin: Vector3 = placement.origin
+	if maxf(absf(origin.x), absf(origin.z)) > world.streamer.world_data.half_extent() - building.footprint.length():
+		return "Hier ist die Welt zu Ende."
+	if absf(origin.y - sampler.height_at(origin.x, origin.z)) > HEIGHT_TOLERANCE:
+		return "Das muss auf dem Boden stehen."
+	var low: float = INF
+	var high: float = -INF
+	for point: Vector2 in _probe_points(building, placement):
+		var height: float = sampler.height_at(point.x, point.y)
+		low = minf(low, height)
+		high = maxf(high, height)
+		if sampler.is_under_lake(point.x, point.y, height, rules.water_gap * 0.3):
+			return "Hier ist es zu nass."
+		if sampler.gorge_clearance(point.x, point.y) < rules.water_gap:
+			return "Zu nah an der Schlucht."
+		if sampler.is_paved(point.x, point.y):
+			return "Auf dem Platz baut man nicht."
+		var clearance: Array = sampler.path_clearance(point.x, point.y)
+		if clearance[1] and clearance[0] < rules.water_gap:
+			return "Hier ist es zu nass."
+		if not clearance[1] and clearance[0] < rules.path_gap:
+			return "Hier geht ein Weg durch."
+	if high - low > _allowed_difference(building):
+		return "Hier ist es zu steil."
+	var on_plot: bool = zone_for(context.get_tree(), building, placement) != null  # der Abteilungsplatz ist selbst so ein Punkt
+	for spot: Vector3 in sampler.keep_clear:
+		if not on_plot and _distance_to(building, placement, Vector2(spot.x, spot.y)) < minf(spot.z, rules.object_gap):
+			return "Hier braucht es Platz für die Leute."
+	return _check_village(sampler, footprint_rect(building, placement))
+
+
+## Steht hier schon ein Bau von jemand anderem? allowed_owner: dessen Bauten zählen nicht.
+static func is_built_on(container: Node3D, building: BuildingData, placement: Transform3D, allowed_owner: String = "") -> bool:
+	var rect: Rect2 = footprint_rect(building, placement)
+	for node: Node in container.get_children():
+		var other: BuildingData = GameData.get_building(String(node.get_meta(&"building_id", "")))
+		if other == null or node.is_queued_for_deletion() or node is HomePiece \
+				or (not allowed_owner.is_empty() and String(node.get_meta(&"owner", "")) == allowed_owner):
+			continue
+		var area: Rect2 = (node as HomePlot).rect() if node is HomePlot else footprint_rect(other, (node as Node3D).global_transform)
+		if area.intersects(rect):
+			return true
+	return false
+
+
+## Fläche des Gebäudes in der Welt (x, z), auch gedreht ganz darin.
+static func footprint_rect(building: BuildingData, placement: Transform3D) -> Rect2:
+	var side: Vector3 = placement.basis.x.normalized() * building.footprint.x * 0.5
+	var deep: Vector3 = placement.basis.z.normalized() * building.footprint.z * 0.5
+	var reach := Vector2(absf(side.x) + absf(deep.x), absf(side.z) + absf(deep.z))
+	return Rect2(Vector2(placement.origin.x, placement.origin.z) - reach, reach * 2.0)
+
+
+## Der Platz einer Abteilung, auf dem das ganze Gebäude liegt (oder null).
 static func zone_for(tree: SceneTree, building: BuildingData, placement: Transform3D) -> BuildZone:
 	var half_x: float = building.footprint.x * 0.5
 	var half_z: float = building.footprint.z * 0.5
-	var corners: Array[Vector3] = [
-		placement * Vector3(-half_x, 0.0, -half_z), placement * Vector3(half_x, 0.0, -half_z),
-		placement * Vector3(-half_x, 0.0, half_z), placement * Vector3(half_x, 0.0, half_z),
-	]
 	for zone: BuildZone in tree.get_nodes_in_group(BuildZone.GROUP):
 		var all_inside: bool = true
-		for corner: Vector3 in corners:
-			if not zone.contains_point(corner):
-				all_inside = false
-				break
+		for corner: Vector3 in [Vector3(-half_x, 0, -half_z), Vector3(half_x, 0, -half_z), Vector3(-half_x, 0, half_z), Vector3(half_x, 0, half_z)]:
+			all_inside = all_inside and zone.contains_point(placement * corner)
 		if all_inside:
 			return zone
 	return null
 
 
-static func _is_blocked(world: World3D, building: BuildingData, placement: Transform3D) -> bool:
+# Rasterpunkte über der ganzen Grundfläche, Ränder eingeschlossen.
+static func _probe_points(building: BuildingData, placement: Transform3D) -> PackedVector2Array:
+	var points: PackedVector2Array = []
+	var step: float = CAMP_PROBE_STEP if building.is_camp_site else PROBE_STEP
+	var columns: int = maxi(1, ceili(building.footprint.x / step))
+	var rows: int = maxi(1, ceili(building.footprint.z / step))
+	for column: int in columns + 1:
+		for row: int in rows + 1:
+			var point: Vector3 = placement * Vector3(building.footprint.x * (float(column) / columns - 0.5), 0.0,
+				building.footprint.z * (float(row) / rows - 0.5))
+			points.append(Vector2(point.x, point.z))
+	return points
+
+
+# Ein grosser Bau darf etwas mehr Gefälle unter sich haben als eine Bank. Am Lagerplatz steht jedes Ding für sich.
+static func _allowed_difference(building: BuildingData) -> float:
+	if building.is_camp_site:
+		return GameData.camp_rules.max_height_difference
+	return GameData.rules.max_tilt_base + GameData.rules.max_tilt_per_meter * maxf(building.footprint.x, building.footprint.z)
+
+
+# Abstand eines Punkts von der (gedrehten) Grundfläche.
+static func _distance_to(building: BuildingData, placement: Transform3D, point: Vector2) -> float:
+	var local: Vector3 = placement.affine_inverse() * Vector3(point.x, placement.origin.y, point.y)
+	return Vector2(maxf(absf(local.x) - building.footprint.x * 0.5, 0.0), maxf(absf(local.z) - building.footprint.z * 0.5, 0.0)).length()
+
+
+# Dörfer im offenen Land: Mitte und geplante Häuser bleiben frei, auch wenn sie noch nicht gebaut sind.
+static func _check_village(sampler: TerrainSampler, rect: Rect2) -> String:
+	if sampler.planner == null:
+		return ""
+	for plan: SettlementPlan in sampler.planner.settlements_in(rect.grow(80.0)):
+		if plan.center.clamp(rect.position, rect.end).distance_to(plan.center) < GameData.rules.village_center_gap:
+			return "Zu nah an der Dorfmitte."
+		for lot: SettlementPlan.Lot in plan.lots:
+			if rect.grow(1.0).intersects(HomeRules._house_bounds(lot, sampler.planner.config.houses[lot.house])):
+				return "Hier braucht das Dorf Platz für ein Haus."
+	return ""
+
+
+# Grundstücke und fremde Lager.
+static func _check_neighbours(tree: SceneTree, building: BuildingData, placement: Transform3D, account_id: String, moving: Node3D) -> String:
+	var rect: Rect2 = footprint_rect(building, placement)
+	for plot: HomePlot in tree.get_nodes_in_group(HomePlot.GROUP):
+		if plot.rect().intersects(rect):
+			return "Das ist ein Grundstück. Dort baut man mit den Teilen fürs Heim."
+		if plot.rect().grow(GameData.home_config.falloff).intersects(rect):  # zieht das Heim weg, ändert sich hier der Boden
+			return "Zu nah an einem Grundstück."
+	for site: CampSite in tree.get_nodes_in_group(CampSite.GROUP):
+		if site == moving or String(site.get_meta(&"owner", "")) == Permissions.camp_owner(account_id):
+			continue
+		var plan: BuildingData = GameData.get_building(String(site.get_meta(&"building_id", "")))
+		if plan != null and footprint_rect(plan, site.global_transform).intersects(rect):
+			return "Hier steht das Lager von jemand anderem."
+	return ""
+
+
+# Für den grossen Lagerplatz sagt der Hinweis, wie viele Bäume im Weg stehen.
+static func _check_trees(tree: SceneTree, building: BuildingData, placement: Transform3D) -> String:
+	var field: HarvestField = tree.get_first_node_in_group(HarvestField.GROUP) as HarvestField
+	if field == null:
+		return ""
+	var trees: int = 0
+	for spot: HarvestSpot in field.spots_near(placement.origin, building.footprint.length() * 0.5 + 1.0):
+		var place := Vector2(spot.transform.origin.x, spot.transform.origin.z)
+		if spot.data.id.begins_with("baum") and field.phase_of(spot.id) == HarvestField.Phase.STANDING \
+				and _distance_to(building, placement, place) < 0.5:
+			trees += 1
+	return "" if trees == 0 else TranslationServer.translate("Hier stehen %d Bäume im Weg. Such eine Lichtung oder fälle sie.") % trees
+
+
+static func _is_blocked(world: World3D, building: BuildingData, placement: Transform3D, moving: Node3D) -> bool:
 	var box := BoxShape3D.new()
 	box.size = building.footprint
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = box
-	query.collision_mask = BLOCKING_LAYERS
+	query.collision_mask = 1 if building.is_camp_site else BLOCKING_LAYERS
 	query.transform = placement.translated_local(
 		Vector3(0.0, building.footprint.y * 0.5 + GROUND_CLEARANCE, 0.0))
-	return not world.direct_space_state.intersect_shape(query, 1).is_empty()
+	for hit: Dictionary in world.direct_space_state.intersect_shape(query, MAX_HITS):
+		if not _is_terrain(hit) and (moving == null or not moving.is_ancestor_of(hit["collider"])):
+			return true
+	return false
+
+
+# Der Boden zählt nicht als Hindernis (sein Gefälle prüft check_ground), Baumstämme im selben Körper schon.
+static func _is_terrain(hit: Dictionary) -> bool:
+	var body := hit["collider"] as CollisionObject3D
+	if body == null or not body.is_in_group(WorldStreamer.GROUND_GROUP):
+		return false
+	return body.shape_owner_get_shape(body.shape_find_owner(hit["shape"]), 0) is ConcavePolygonShape3D

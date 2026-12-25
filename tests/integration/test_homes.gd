@@ -67,13 +67,16 @@ func _find_site(plan: SettlementPlan, data: HomePlotData, moving: HomePlot = nul
 	for spot: Vector2 in spots:
 		for turn: int in 4:
 			var placement: Transform3D = HomeRules.snap_site(data, Vector3(spot.x, 0, spot.y), turn)
+			var site := HomeRules.Site.new()
+			HomeRules.check_land(_world.streamer.sampler, data, placement, site, [])
 			var problem: String = HomeRules.check_site(get_tree(), data, placement, moving).problem
-			if problem.is_empty() or problem.begins_with("Zuerst roden"):
+			if not site.path.is_empty() and (problem.is_empty() or problem.begins_with("Zuerst roden")):
 				await _go(Vector3(spot.x, 0, spot.y))
 				for tree: HarvestSpot in Server.harvest_field().spots_near(placement.origin, data.side()):
 					Server.harvest_field()._set_state(tree.id, {"phase": HarvestField.Phase.CLEARED, "stage": 0, "time_left": 600.0, "yaw": 0.0, "position": tree.transform.origin})
 				await wait_physics_frames(3)
-				if HomeRules.check_site(get_tree(), data, placement, moving).problem.is_empty():
+				site = HomeRules.check_site(get_tree(), data, placement, moving)
+				if site.problem.is_empty() and not site.path.is_empty():
 					return placement
 	return Transform3D()
 
@@ -87,9 +90,9 @@ func _found_department() -> Department:
 	return Server.departments.get_department("abt1")
 
 
-func test_1_needs_a_village_and_a_department() -> void:
+func test_1_needs_space_and_a_department() -> void:
 	await _go(Vector3(0, 0, 0))
-	assert_false(Server.request_build(ME, _home.id, Transform3D(Basis(), _player.global_position)).ok, "nicht im Tannental")
+	assert_false(Server.request_build(ME, _home.id, Transform3D(Basis(), _player.global_position)).ok, "nicht auf dem Weg beim Falkennest")
 	assert_false(Server.request_build(ME, _club.id, Transform3D(Basis(), _player.global_position)).ok, "ohne Abteilung kein Pfadiheim")
 
 

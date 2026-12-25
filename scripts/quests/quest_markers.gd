@@ -1,7 +1,7 @@
 # Quest-Markierungen in der Welt – damit niemand ratlos herumirrt:
 #   «!» (gelb) über Figuren, die eine neue Quest anbieten,
 #   «▼» (blau) mit Entfernung über dem Ziel des aktuellen Quest-Schritts
-#       (Figur, Objekt, Ort, Werkbank oder Bauzone).
+#       (Figur, Objekt, Ort, Werkbank oder Lager).
 # Form UND Farbe unterscheiden sich (farbenblind-freundlich, Konzept Kapitel 4 «Barrierefreiheit»).
 #
 # Liest nur den Quest-Stand des lokalen Spielers – ändert nichts. Sammelziele bekommen keine
@@ -161,7 +161,7 @@ func find_targets(objective: QuestObjective) -> Array[Node3D]:
 			var instance: Node3D = Server.find_building(build["id"])
 			if instance != null:
 				result.append(instance)
-	return result
+	return result.filter(func(target: Node3D) -> bool: return not CampSite.is_foreign(target))
 
 
 # Der nächste richtige Stein (sichtbar erst nach der Wartezeit des Rätsels).
@@ -189,15 +189,13 @@ func _practice_places(minigame_id: String) -> Array[Node3D]:
 	return result
 
 
-# Wo man für dieses Ziel bauen kann: auf dem eigenen Lagerfeld oder in den öffentlichen Bauzonen.
+# Lagerbauten: Das Ziel ist das eigene Lager. Alles andere baut man, wo man will – da gibt es nichts zu markieren.
 func _build_places(objective: BuildObjective) -> Array[Node3D]:
 	var result: Array[Node3D] = []
-	for zone: BuildZone in get_tree().get_nodes_in_group(BuildZone.GROUP):
-		if objective.in_camp:
-			if zone is CampField and (zone as CampField).number == Client.get_state().camp.field:
-				result.append(zone)
-		elif zone.kind == BuildZone.Kind.PUBLIC and objective.building.is_allowed_in(zone.kind):
-			result.append(zone)
+	if objective.in_camp and not objective.building.is_camp_site:
+		for site: CampSite in get_tree().get_nodes_in_group(CampSite.GROUP):
+			if site.is_mine():
+				result.append(site)
 	return result
 
 

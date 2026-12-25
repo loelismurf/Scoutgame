@@ -2,7 +2,7 @@
 #   1. Lager auswählen   2. Programm festlegen   3. Material vorbereiten   4. Lager starten
 #   5. Aktivität durchführen (Block → Mission)   6. Lager abschliessen   7. Fortschritt speichern
 # Alle Anfragen kommen über Server.camps (Client → handle_action → hier). Geplant wird an der
-# Lagerplanungs-Tafel (CampBoard); das Lager selbst findet auf der Lagerwiese statt (CampSite).
+# Lagerplanungs-Tafel (CampBoard); wo das Lager steht, wählt man danach frei (CampGround, CampSite).
 # Block E: Ist der Lagerplaner (eCamp, Server.ecamp) erreichbar, bietet die Tafel auch die eigenen
 # eCamp-Lager an, und die Planung wird beim Lagerstart dort gespeichert. Dazu kommen Ämtli (wer macht Küche,
 # Feuer, Material, Sanität) und das Lagerbudget (CampBudget): Es muss aufgehen, der Überschuss geht am
@@ -10,15 +10,15 @@
 class_name CampService
 extends RefCounted
 
-## Lagerfelder und Lagerbauten
-var fields: CampFields
+## Lagerplatz und Lagerbauten
+var ground: CampGround
 
 var _server: Node
 
 
 func _init(server: Node) -> void:
 	_server = server
-	fields = CampFields.new(server)
+	ground = CampGround.new(server)
 
 
 func _state(player_id: int) -> PlayerState:
@@ -175,12 +175,10 @@ func request_start(player_id: int) -> RequestResult:
 		_server.ecamp.save_plan(player_id)  # läuft im Hintergrund; das Lager wartet nicht darauf
 	_server._notify(player_id, tr("Das %s beginnt!") % template.title)
 	_server.player_message.emit(player_id, template.title,
-		tr("Motto: «%s». Das Lager findet auf der %s statt. Erster Programmpunkt: %s.") % [
-			template.motto, template.location, _block_title(template, state.camp.current_block())])
+		tr("Motto: «%s». Wo es steht, entscheidest du: Such einen Platz und wähle im Baumenü «Lagerplatz». Erster Programmpunkt: %s.") % [
+			template.motto, _block_title(template, state.camp.current_block())])
 	_server.count_stat(player_id, "camps_planned")
-	fields.settle(player_id)
-	_start_duties(player_id)
-	_start_current_block(player_id)
+	_accept(player_id, GameData.camp_rules.site_quest)  # Programm und Ämtli beginnen, sobald das Lager steht
 	return RequestResult.success()
 
 
@@ -201,6 +199,11 @@ func _start_duties(player_id: int) -> void:
 func on_quest_completed(player_id: int, quest: QuestData) -> void:
 	var state: PlayerState = _state(player_id)
 	if state == null or quest.category != "camp" or not state.camp.is_active():
+		return
+	if quest.id == GameData.camp_rules.site_quest:
+		if state.camp.phase == CampState.RUNNING:
+			_start_duties(player_id)
+			_start_current_block(player_id)
 		return
 	for duty_id: String in state.camp.own_duties():
 		var duty: CampDutyData = GameData.get_camp_duty(duty_id)
@@ -223,7 +226,7 @@ func on_quest_completed(player_id: int, quest: QuestData) -> void:
 		if state.camp.builds.is_empty():
 			_finish(player_id, template)
 		else:
-			_start_teardown(player_id)  # es steht noch etwas: Ein Lager endet erst auf einem leeren Feld
+			_start_teardown(player_id)  # es steht noch etwas: Ein Lager endet erst, wenn alles abgebaut ist
 
 
 ## Nach dem Laden: Läuft ein Lager, muss seine Mission im Tagebuch stehen (Schritt 7).
@@ -232,8 +235,10 @@ func resume(player_id: int) -> void:
 	if state == null:
 		return
 	var template: CampTemplate = state.camp.template()
-	state.camp.set_field(0)  # die Nummer im Spielstand kann inzwischen jemand anderem gehören
-	fields.settle(player_id)
+	if state.camp.phase == CampState.RUNNING and not state.camp.has_place():
+		_accept(player_id, GameData.camp_rules.site_quest)
+		return
+	ground.settle(player_id)
 	if state.camp.phase == CampState.RUNNING and template != null:
 		_start_current_block(player_id)
 		# Eigene Ämtli wieder eintragen, falls sie fehlen (schon erledigte bleiben erledigt).
@@ -248,7 +253,7 @@ func resume(player_id: int) -> void:
 # Abbau: Die Aufgabe weiss gleich, wie viele Lagerbauten noch stehen.
 func _start_teardown(player_id: int) -> void:
 	_accept(player_id, GameData.camp_rules.teardown_quest)
-	fields.report(player_id)
+	ground.report(player_id)
 
 
 func _start_current_block(player_id: int) -> void:
@@ -302,7 +307,7 @@ func _finish(player_id: int, template: CampTemplate) -> void:
 	var titles: Array[String] = []
 	for block: Dictionary in state.camp.sorted_program():
 		titles.append(_block_title(template, block))
-	fields.leave(player_id)
+	ground.leave(player_id)
 	# Nicht erledigte Ämtli fallen weg (keine Strafe) – das Lager ist vorbei.
 	for duty_id: String in state.camp.own_duties():
 		var duty: CampDutyData = GameData.get_camp_duty(duty_id)

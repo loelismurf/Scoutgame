@@ -38,6 +38,11 @@ func _node(path: String) -> Node3D:
 	return _main.get_node("World/" + path)
 
 
+# Etwas auf dem eigenen Lagerplatz.
+func _camp_node(path: String) -> Node3D:
+	return get_tree().get_first_node_in_group(CampSite.GROUP).get_node(path)
+
+
 func _go_to(target: Node3D) -> void:
 	_player.global_position = target.global_position + target.global_basis.z * 1.3 + Vector3(0, 0.1, 0)
 	_player.velocity = Vector3.ZERO
@@ -51,7 +56,7 @@ func _use(target: Node3D) -> RequestResult:
 
 
 func _talk(npc_name: String) -> void:
-	var npc := _node("Interactables/" + npc_name) as Npc
+	var npc := _camp_node(npc_name) as Npc
 	await _go_to(npc)
 	Server.request_talk(PLAYER_ID, npc)
 
@@ -103,6 +108,11 @@ func test_3_and_4_material_and_start() -> void:
 	assert_eq(_state().progression.batzen, batzen - _camp().contribution + int(budget["food"]),
 		"Lagerbeitrag bezahlt, Lebensmittel aus der Lagerkasse zurück")
 	assert_eq(int(_camp().budget["balance"]), int(budget["balance"]), "Budget beim Start festgehalten")
+	assert_true(_state().quest_log.is_active("camp_platz"), "zuerst einen Platz suchen")
+	var middle: Vector3 = (_main.get_node("World") as GameWorld).ground_position(Vector3(23.5, 0, 47))
+	_player.global_position = middle + Vector3(0, 0.1, -13)
+	await wait_physics_frames(3)
+	assert_true(Server.request_build(PLAYER_ID, "lagerplatz", Transform3D(Basis(), middle)).ok)
 	assert_true(_state().quest_log.is_active("aemtli_material"), "eigenes Ämtli wird eine Aufgabe")
 	assert_false(_state().quest_log.is_active("aemtli_kueche"), "Küche macht Ayla")
 	assert_eq(_camp().phase, CampState.RUNNING)
@@ -110,12 +120,12 @@ func test_3_and_4_material_and_start() -> void:
 	assert_eq(_state().inventory.count("seil"), 2, "Seile bleiben im Rucksack")
 	assert_true(_state().quest_log.is_active("camp_%s_zmittag" % TEMPLATE), "erster Block ist eine Mission")
 	await wait_process_frames(2)
-	assert_true((_node("CampSite") as CampSite).visible, "Zelte stehen auf der Lagerwiese")
-	assert_true(_node("CampSite/Gate").can_process(), "das Lagertor hat eine Kollision")
+	assert_true(_camp_node("Tents").visible, "Zelte stehen")
+	assert_true(_camp_node("Gate").can_process(), "das Lagertor hat eine Kollision")
 
 
 func test_5_do_activities() -> void:
-	assert_true((await _use(_node("CampSite/Kochstelle"))).ok)
+	assert_true((await _use(_camp_node("Kochstelle"))).ok)
 	await _talk("Ayla")
 	assert_true(_state().quest_log.is_completed("camp_%s_zmittag" % TEMPLATE) \
 		or _camp().block_index == 1, "Zmittag geschafft")
@@ -137,17 +147,17 @@ func test_7a_save_in_the_middle_of_the_camp() -> void:
 
 func test_6_finish_camp() -> void:
 	# Geländespiel
-	var location: Node3D = _node("CampSite/PostenLocation")
+	var location: Node3D = _camp_node("PostenLocation")
 	_player.global_position = location.global_position + Vector3(0, 0.5, 0)
 	_player.reset_physics_interpolation()
 	await wait_physics_frames(6)
-	assert_true((await _use(_node("CampSite/Posten"))).ok)
-	assert_true((await _use(_node("CampSite/Fahne"))).ok)
+	assert_true((await _use(_camp_node("Posten"))).ok)
+	assert_true((await _use(_camp_node("Fahne"))).ok)
 	assert_eq(_camp().block_index, 2, "Geländespiel geschafft")
 	# Ämtli Material: Materialzelt ordnen, dann Luca Bescheid geben (zusammen mit dem Knotenkurs)
-	assert_true((await _use(_node("CampSite/Materialzelt"))).ok)
+	assert_true((await _use(_camp_node("Materialzelt"))).ok)
 	# Knotenkurs: zwei Knoten an der Knotentafel, dann zu Luca
-	await _go_to(_node("Interactables/KnotTableHeim"))
+	await _go_to(_camp_node("KnotTable"))
 	var knot: KnotData = GameData.get_knot("samariterknoten")
 	assert_true(Server.request_tie_knot(PLAYER_ID, knot.id, knot.order).ok)
 	assert_true(Server.request_tie_knot(PLAYER_ID, knot.id, knot.order).ok)
@@ -157,8 +167,8 @@ func test_6_finish_camp() -> void:
 	assert_false(_state().quest_log.is_active("aemtli_material"))
 	assert_true(_state().quest_log.is_active("camp_abbau"))
 	var batzen: int = _state().progression.batzen
-	assert_true((await _use(_node("CampSite/Zelte"))).ok)
-	assert_true((await _use(_node("CampSite/Aufraeumen"))).ok)
+	assert_true((await _use(_camp_node("Zelte"))).ok)
+	assert_true((await _use(_camp_node("Aufraeumen"))).ok)
 	await _talk("Luca")
 	assert_eq(_camp().phase, "", "Lager abgeschlossen")
 	assert_eq(_camp().chronicle.size(), 1, "Eintrag in der Lagerchronik")
@@ -169,9 +179,7 @@ func test_6_finish_camp() -> void:
 	assert_true(_state().progression.has_badge("erstes_lager"))
 	assert_true(_state().progression.has_badge("lager_wochenende_falkennest"), "Lagerabzeichen")
 	await wait_process_frames(2)
-	assert_false((_node("CampSite") as CampSite).visible, "Lagerwiese wieder leer")
-	assert_false(_node("CampSite/Gate").can_process(), "unsichtbares Lagertor steht niemandem im Weg")
-	assert_true(_node("CampSite/PostenLocation").can_process(), "der Ort des Postens meldet weiter")
+	assert_eq(get_tree().get_nodes_in_group(CampSite.GROUP).size(), 0, "Platz geräumt")
 
 
 func test_7b_chronicle_and_badges_survive_saving() -> void:

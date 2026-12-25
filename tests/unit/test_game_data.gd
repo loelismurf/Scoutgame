@@ -41,7 +41,8 @@ func test_quests_follow_design_rules() -> void:
 			if objective is CollectObjective:
 				collect_count += 1
 			assert_false(objective.description.is_empty(), "%s: jedes Ziel hat einen Text" % quest.id)
-		assert_gte(types.size(), 2, "%s: mindestens zwei Zieltypen" % quest.id)
+		if quest.id != GameData.camp_rules.site_quest:  # nur der Auftakt des Lagers: einen Platz suchen
+			assert_gte(types.size(), 2, "%s: mindestens zwei Zieltypen" % quest.id)
 		assert_lte(collect_count, 1, "%s: höchstens ein Sammelziel" % quest.id)
 
 
@@ -71,6 +72,8 @@ func test_recipes_and_buildings_are_complete() -> void:
 		assert_not_null(building.icon, "%s: hat ein Bild fürs Baumenü" % building.id)
 		if not building is HomePlotData:  # Grundstücke entstehen ohne Szene (HomePlot)
 			assert_not_null(building.scene, "%s: hat eine Szene" % building.id)
+		if building.is_camp_site:  # der Lagerplatz gehört zum Lager, bezahlt ist er schon
+			continue
 		if not building.is_project():
 			assert_gt(building.costs.size(), 0, "%s: hat Baukosten" % building.id)
 			continue

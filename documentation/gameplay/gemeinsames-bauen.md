@@ -8,9 +8,9 @@ Stand: Block D, erweitert mit Grafik-Auftrag 6 (Aussichtsturm, Baumhaus). Konzep
 
 | Bau | Baukunst | Wo | Etappen | Material |
 |---|---|---|---|---|
-| Waldhütte | 4 | Bauzone | 4 | 60 Holz, 20 Bretter, 10 Seil, 6 Stein |
+| Waldhütte | 4 | überall | 4 | 60 Holz, 20 Bretter, 10 Seil, 6 Stein |
 | Baumhaus | 6 | Baumhaus-Baum | 4 | 80 Holz, 40 Bretter, 20 Seil, 10 Nägel |
-| Aussichtsturm | 8 | Bauzone | 5 | 120 Holz, 60 Bretter, 30 Seil, 20 Stein |
+| Aussichtsturm | 8 | überall | 5 | 120 Holz, 60 Bretter, 30 Seil, 20 Stein |
 | Hängebrücke (Bau des ganzen Tals) | – | feste Stelle an der Schlucht | 3 | 8 Stein, 10 Holz, 6 Seil, 14 Bretter, 6 Nägel |
 
 Das Material von Baumhaus und Turm entspricht dem [Konzept](../konzept/07-belohnung-fortschritt-ressourcen.md).
@@ -18,9 +18,9 @@ Auf den **Aussichtsturm** führen Treppen (Plattform auf 8,3 m), ins **Baumhaus*
 
 ## Im Spiel
 
-1. **Baustelle einrichten:** Im Baumenü (B) ein Bauprojekt wählen und in einer Bauzone platzieren – auf den
-   **Bauparzellen am Waldrand** (westlich der Abteilungswiese) oder auf dem **Lagerplatz der eigenen
-   Abteilung**. Das **Baumhaus** braucht keine Bauzone, dafür einen **Baumhaus-Baum** (dicker Stamm, breite
+1. **Baustelle einrichten:** Im Baumenü (B) ein Bauprojekt wählen und an einer freien,
+   ebenen Stelle platzieren, für sich oder mit dem Haken «Für … bauen» für die
+   Abteilung. Das **Baumhaus** braucht einen **Baumhaus-Baum** (dicker Stamm, breite
    Astgabel; vier Stück im Fuchsenwald): Die Vorschau rastet dort ein, pro Baum ist Platz für ein Baumhaus.
    Zum Einrichten braucht es Baukunst (Tabelle oben); mithelfen kann man ohne Stufe.
 2. **Etappen:** bei der Waldhütte Fundament → Rahmen → Wände → Dach. Jede Etappe braucht zuerst ihr Material (an der Baustelle

@@ -126,7 +126,7 @@ func get_dismantle_target() -> Node3D:
 	if _interactor.current_target == null:
 		return null
 	var building: Node3D = BuildRules.find_building(_interactor.current_target)
-	return building if Client.may_modify(building) else null
+	return building if not building is CampSite and Client.may_modify(building) else null
 
 
 func _physics_process(delta: float) -> void:

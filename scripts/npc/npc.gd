@@ -37,6 +37,8 @@ var is_walking: bool = false
 # Der Platz, an dem die Figur in der Welt steht (für Einträge ohne spot_id).
 var _home: Transform3D
 var _spots: Dictionary[String, NpcSpot] = {}
+# Strecken des Tagesplans, einmal ausgerechnet (daily_routes).
+var _routes: Array[PackedVector2Array] = []
 var _animator: FigureAnimator = null
 # Mit wem die Figur gerade spricht (sie schaut ihn an).
 var _talking_to: Node3D = null
@@ -163,6 +165,42 @@ func follow_schedule() -> void:
 	global_transform = pose
 	if jumped:
 		reset_physics_interpolation()
+
+
+## Alle Strecken (x, z), die diese Figur nach ihrem Tagesplan geht. Dort darf kein Heim stehen.
+func daily_routes() -> Array[PackedVector2Array]:
+	if not _routes.is_empty() or data == null or data.schedule == null or _home == Transform3D():
+		return _routes
+	var known: Dictionary = {}
+	for weather: String in _schedule_weathers():
+		for weekday: int in 7:
+			for start: NpcScheduleEntry in data.schedule.entries:
+				var state: Dictionary = data.schedule.state_at(weekday, start.from_hour, weather, weather)
+				if state.is_empty():
+					continue
+				var entry: NpcScheduleEntry = state["entry"]
+				var stops: Array[String] = [(state["previous"] as NpcScheduleEntry).spot_id]
+				stops.append_array(entry.via)
+				stops.append(entry.spot_id)
+				if known.has(stops):
+					continue
+				known[stops] = true
+				var line: PackedVector2Array = []
+				for stop: String in stops:
+					var place: Vector3 = _spot_transform(stop).origin
+					line.append(Vector2(place.x, place.z))
+				_routes.append(line)
+	return _routes
+
+
+# Jedes Wetter, das im Tagesplan vorkommt, und «irgendein anderes».
+func _schedule_weathers() -> Array[String]:
+	var result: Array[String] = [""]
+	for entry: NpcScheduleEntry in data.schedule.entries:
+		for weather: String in entry.only_weathers:
+			if weather not in result:
+				result.append(weather)
+	return result
 
 
 # Lage eines Treffpunkts (leer oder unbekannt = der eigene Platz in der Welt).

@@ -42,25 +42,25 @@ def activity_type(type_id, name, desc, objectives, xp, skills):
           + "\n\n" + "\n\n".join(subs) + "\n\n" + "\n".join(body) + "\n")
 
 
-activity_type("gelaendespiel", "Geländespiel", "Im Wald ist ein Posten versteckt. Finde ihn und bring die Fahne zurück ins Lager!",
-              [("go_to", "Finde den Posten am Waldrand (Karte!)", {"location_id": "camp_posten_wald"}),
+activity_type("gelaendespiel", "Geländespiel", "Rund ums Lager ist ein Posten versteckt. Finde ihn und bring die Fahne zurück ins Lager!",
+              [("go_to", "Finde den Posten in der Umgebung (Karte!)", {"location_id": "camp_posten_wald"}),
                ("interact", "Hol das Zeichen beim Posten", {"interaction_id": "camp_posten"}),
                ("interact", "Bring es zur Lagerfahne", {"interaction_id": "camp_fahne"})],
               60, ["orientierung", "team"])
-activity_type("lagerbau", "Lagerbau", "Der Lagerplatz braucht eine Sitzbank am Feuer. Bau sie in der Bauzone auf der Lagerwiese.",
-              [("build", "Bau eine Sitzbank in der Bauzone", {"building": "sitzbank"}),
+activity_type("lagerbau", "Lagerbau", "Der Lagerplatz braucht eine Sitzbank am Feuer. Bau sie dort, wo es dir gefällt.",
+              [("build", "Bau in deinem Lager eine Sitzbank", {"building": "sitzbank"}),
                ("talk", "Zeig Luca die Bank", {"npc_id": "npc_luca"})],
               70, ["baukunst", "handwerk"])
 activity_type("kochen", "Kochen", "Zmittag für alle! An der Kochstelle wird gekocht – Ayla hilft.",
               [("interact", "Koch an der Kochstelle", {"interaction_id": "camp_kochstelle"}),
                ("talk", "Ruf Ayla zum Essen", {"npc_id": "npc_ayla"})],
               50, ["kochen", "team"])
-activity_type("knotenkurs", "Knotenkurs", "Luca will zwei Knoten von dir sehen – an der Knotentafel beim Heim.",
+activity_type("knotenkurs", "Knotenkurs", "Luca will zwei Knoten von dir sehen – an der Knotentafel im Lager.",
               [("minigame", "Knüpf zwei Knoten an der Knotentafel", {"minigame_id": "knot:*", "amount": 2}),
                ("talk", "Zeig Luca deine Knoten", {"npc_id": "npc_luca"})],
               50, ["handwerk"])
-activity_type("nachtwanderung", "Nachtwanderung", "Mit Fackel auf den Falkenhügel – von dort sieht man die Sterne.",
-              [("go_to", "Wandere zur Aussicht auf dem Falkenhügel", {"location_id": "aussichtspunkt"}),
+activity_type("nachtwanderung", "Nachtwanderung", "Mit Fackel auf die höchste Stelle der Umgebung – von dort sieht man die Sterne.",
+              [("go_to", "Wandere zur Aussicht in der Nähe des Lagers", {"location_id": "camp_aussicht"}),
                ("talk", "Erzähl Ayla, was du gesehen hast", {"npc_id": "npc_ayla"})],
               60, ["natur", "orientierung"])
 

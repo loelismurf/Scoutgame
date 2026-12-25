@@ -8,7 +8,7 @@
 
 [sub_resource type="Resource" id="Objective_Field"]
 script = ExtResource("5_cleared")
-description = "Bau alles auf deinem Lagerfeld ab"
+description = "Bau deine Lagerbauten ab"
 
 [sub_resource type="Resource" id="Objective_0"]
 script = ExtResource("3_interact_objective")
@@ -32,8 +32,8 @@ title = "Lager abbauen"
 description = "Zum Schluss gehört der Platz wieder der Natur."
 category = "camp"
 giver_npc_id = ""
-offer_text = "Zuerst dein Lagerfeld, dann die Zelte der Falkennest, dann aufräumen – so, dass man nicht merkt, dass hier ein Lager war."
-completion_text = "Sauber! Die Wiese sieht aus, als wäre nie jemand da gewesen."
+offer_text = "Zuerst deine eigenen Lagerbauten, dann die Zelte der Falkennest, dann aufräumen – so, dass man nicht merkt, dass hier ein Lager war."
+completion_text = "Sauber! Der Platz sieht aus, als wäre nie jemand da gewesen."
 objectives = Array[ExtResource("2_objective")]([SubResource("Objective_Field"), SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
 required_quests = Array[String]([])
 auto_start = false

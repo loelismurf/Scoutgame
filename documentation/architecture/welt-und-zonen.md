@@ -18,7 +18,7 @@ das Spiel das **offene Land** selbst: Hügel, Wälder, Seen, Strassen und Dörfe
      │                          │  (0/−24) · Falkenhügel   │
      │   ← Waldweg ─────────────┼──● Wegkreuz/Start (0/6)  │
      │   Fuchsbau (−260/40)     │  Lagerwiese Birkenried   │
-     │                          │  (Bauzone 16/12)         │
+     │                          │  (16/12)                 │
      │                     Lindwil (Dorfplatz 0/115)       │  Birkensee (210/95): Steg, Bootsverleih,
      │                          │  Dorfstrasse ↓           │  Badeplatz, Volleyballfeld, Spielwiese (112/126)
      │ ═════════════════ Bahnhof (0/199) · Bahnlinie z = 212 ════════════════ │
@@ -51,8 +51,8 @@ gibt es mit mehr `zones` (grösseres Land) oder kleinerem `cell_size` (dichter).
 Ansicht «Ganzes Land»; Dörfer sind dort Punkte, besuchte tragen ihren Namen. Diese Dörfer zählen als `villages` und nicht
 für die Abzeichen der festen Entdeckungsorte.
 
-**Grundstücke (E-066):** In jedem Dorf kann man Pfadiheime und Eigenheime abstecken ([Heime](../gameplay/heime.md)). Der `TerrainSampler` kennt
-sie als `TerrainLot` (ebene Fläche mit Übergang und eigenem Weg, ohne Bewuchs). `WorldStreamer.set_lot` und `remove_lot` bauen die
+**Grundstücke (E-066, E-097):** Im ganzen Land, auch im Tannental, kann man Pfadiheime und Eigenheime abstecken ([Heime](../gameplay/heime.md)). Der `TerrainSampler` kennt
+sie als `TerrainLot` (ebene Fläche mit Übergang und eigenem Weg, falls eine Strasse in der Nähe ist, ohne Bewuchs). `WorldStreamer.set_lot` und `remove_lot` bauen die
 betroffenen Zonen im Hintergrund neu und tauschen sie aus, ohne dass Dorf oder Leute verschwinden.
 
 **Hinfinden:** Taste N zeigt das nächste Dorf auf Minikarte, Kompass und Karte ([Orientierung](../gameplay/orientierung.md)). Die Aufgabe
@@ -125,7 +125,7 @@ Seit E-079 kommen direkt vor der Kamera kurzes Gras, feine Steinchen, Nadeln und
 
 ### Zwei Schichten
 
-1. **Spielobjekte** (Figuren, Tafeln, Sammelstellen, Bauzone, Quest-Orte, Gebäude der Spieler) sind
+1. **Spielobjekte** (Figuren, Tafeln, Sammelstellen, Quest-Orte, Gebäude der Spieler) sind
    **immer geladen** und haben feste Pfade wie `World/GatherPoints/Totholz1`. Netzwerk, Speichern und Quests
    finden sie darüber. Nodes in der Gruppe `snap_to_ground` setzt `GameWorld` beim Start auf den Boden
    (Meta-Wert `ground_offset` hebt sie an, z. B. den Quest-Ort auf dem Falkenhügel). An ihrer Stelle wachsen
@@ -142,7 +142,7 @@ Seit E-079 kommen direkt vor der Kamera kurzes Gras, feine Steinchen, Nadeln und
 
 Höhe an einem Punkt = Grundhöhe + Anstiege (`TerrainRamp`) + Hügel/Mulden (`TerrainHill`) − Bachrinnen +
 Rauschen (`FastNoiseLite`, neben Wegen geglättet), danach **ebene Flächen** (`TerrainPad`) weich
-eingeblendet. Ebene Flächen sind exakt flach – darauf stehen Häuser, die Bauzone und der Start.
+eingeblendet. Ebene Flächen sind exakt flach – darauf stehen Häuser und der Start.
 
 Der Boden ist ein Raster mit 2 m Abstand, jedes Feld zwei Dreiecke. Jeder Rasterpunkt hat eine **weiche
 Normale** aus den vier Nachbarhöhen (auch über Zonengrenzen hinweg), deshalb wirkt der Boden rund statt kantig.
@@ -265,7 +265,7 @@ Alles in `data/world/tannental.tres` (im Godot-Inspector aufklappbar):
 | Feinheit des Bodens | `grid_step` (2 m) | kleiner = mehr Dreiecke |
 
 Nach einer Änderung das Spiel neu starten; der Test `tests/unit/test_world_terrain.gd` prüft u. a., dass
-alle ebenen Flächen und die Bauzone flach sind.
+alle ebenen Flächen flach sind.
 
 Häuser versetzen: in `tools/world/make_world.py` die Liste `model_houses` (Lage der **Türseite**, Blickrichtung, Masse).
 `tests/integration/test_world_streaming.gd` prüft danach, dass kein Haus eine Figur oder ein Spielobjekt verdeckt.
@@ -314,4 +314,4 @@ Welches Paket zu welcher Schicht gehört, steht oben in `tools/world/build_terra
 - Die Bodenschichten haben 2 m Auflösung (Rasterpunkte); feinere Muster (z. B. ein schmaler Trampelpfad)
   brauchen ein eigenes Weg-Band.
 - Alte Spielstände aus dem Testgelände: Sammelstellen-Zeiten gehen verloren (anderer Pfad), die Figur wird
-  bei Bedarf aus dem Boden geholt; Gebäude in der Bauzone bleiben (gleiche Stelle).
+  bei Bedarf aus dem Boden geholt; Gebäude auf ebenen Flächen bleiben (gleiche Stelle).

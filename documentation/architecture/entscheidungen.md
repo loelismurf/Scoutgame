@@ -1221,3 +1221,23 @@ Vorlage für neue Einträge:
 - Entscheid (Entwickler): Namen und Auswahl nach dem Spieltest, der Kreuzbund richtig übers Kreuz.
 - Umsetzung: Ein Knoten verlangt nur, worauf er aufbaut (`needs`), nicht mehr alle davor. Stangen können gekreuzt, parallel oder als Dreibein liegen.
 - Folgen: «Knotenkönig/in» verlangt 20 statt 9, schon erhaltene Abzeichen bleiben.
+
+## E-096: Frei bauen und lagern statt fester Flächen
+- Datum: 2026-12-25
+- Entscheid (Entwickler): Keine fest definierten Bauflächen. Ersetzt die öffentlichen Bauzonen (E-046) und die vier Lagerfelder (E-069) und
+  den Schluss von E-093.
+- Umsetzung: `BuildRules` prüft Gelände, Wege, Wasser, Dorfplan, Spielobjekte und Nachbarn, gleich für Vorschau und Server. Der Lagerplatz ist
+  ein Bau (`lagerplatz`), den man selbst setzt; `CampGround` stellt ihn auf und packt ihn ein, `CampState.place` merkt sich den Ort. Abteilungen
+  bauen mit einem Haken im Baumenü überall.
+- Alternativen: Lagerfelder in jedem Dorf (wieder feste Flächen); gar keine Regeln (Wege und Aufgaben würden zugebaut).
+- Folgen: 30 Bauten pro Person als Obergrenze statt 8 in Zonen. Heime blieben hier noch an Dörfer gebunden, seit E-097 nicht mehr.
+
+## E-097: Eigenheim und Pfadiheim überall im Land
+- Datum: 2026-12-25
+- Entscheid (Entwickler): Heime stehen frei, wo das Gelände passt, auch im Tannental. Dorf, Strassenanschluss und Obergrenze pro Dorf (E-066, E-093)
+  sind keine Bedingung mehr. Der Lagerplatz darf 5 m statt 3 m Höhenunterschied haben.
+- Umsetzung: `HomeRules` prüft neu auch Figuren, Laufwege, Schlucht, Pflaster, Häuser und Bauten samt der Böschung von 6 m. Der Weg zur Strasse
+  entsteht, wenn eine in 70 m Umkreis liegt. Orte der endlosen Geschichte weichen Grundstücken aus (`StorySites.place_of`).
+- Alternativen: Heime nur in Dörfern lassen (feste Flächen durch die Hintertür); im Tannental sperren (gerade dort beginnt das Spiel).
+- Folgen: Weiterhin ein Heim pro Person und Abteilung. Auf einem Server mit vielen Leuten kann es im Tannental eng werden; dann `plot_gap`
+  erhöhen.

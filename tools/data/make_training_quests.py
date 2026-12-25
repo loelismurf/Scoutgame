@@ -18,7 +18,7 @@ write_quest("side", "side_erste_reise", "Hinaus ins Land", [
     ("minigame", "Mach einen Kurs an einem Übungsposten", "lesson:*"),
 ], description="Pfadi gibt es nicht nur in Lindwil.",
     offer="Die Strassen aus dem Tal sind offen! Besuch das nächste Dorf. Mit {key:next_village} zeigt dir ein Pfeil den Weg. Auf der Vereinstafel siehst du, welche Abteilungen es gibt.",
-    completion="So sieht es in jedem Dorf aus: Feuerstelle, Knotentafel, Übungsposten. Such dir mit deiner Gruppe eines aus und baut dort euer eigenes Pfadiheim.",
+    completion="So sieht es in jedem Dorf aus: Feuerstelle, Knotentafel, Übungsposten. Such dir mit deiner Gruppe einen schönen Platz, hier oder sonst wo im Land, und baut dort euer eigenes Pfadiheim.",
     required=["main_1_6"], xp=70, skills=["orientierung"], batzen=20, auto_start=True)
 
 for quest_id, title, giver, objectives, description, offer, completion, skills in [

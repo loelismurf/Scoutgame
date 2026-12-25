@@ -3,8 +3,7 @@
 # So funktioniert es:
 # - Dieser Node steht in der Welt genau dort, wo das Gebäude hinkommt (Position und Drehung).
 # - Der Bauplan nennt in «anchor» die Art des Platzes (data/buildings/baumhaus.tres → "baumhaus_baum").
-# - Die Bauvorschau rastet am nächsten freien Platz ein, und BuildRules erlaubt den Bau nur dort –
-#   dafür braucht es keine Bauzone.
+# - Die Bauvorschau rastet am nächsten freien Platz ein, und BuildRules erlaubt den Bau nur dort.
 #
 # Benutzt von: scenes/world/nature/tree_treehouse.tscn
 class_name BuildAnchor

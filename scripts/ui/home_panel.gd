@@ -235,7 +235,7 @@ func _add_stages() -> void:
 		_add_offer(tr(config.stage_names[index]), _cost_text(costs), "Ausbauen", stage == plot.stage() + 1 and _has_all(costs),
 			Client.home.bind("stage", plot))
 	add_content(make_label(tr("%d von %d Bauteilen") % [plot.pieces.size(), config.max_pieces(plot.data().kind)], 14))
-	_add_offer("Umziehen", "In einen anderen Garten oder ein anderes Dorf – alles kommt mit. Geh zuerst zum neuen Platz und öffne dort das Baumenü.",
+	_add_offer("Umziehen", "Irgendwohin im Land – alles kommt mit. Geh zuerst zum neuen Platz und öffne dort das Baumenü.",
 		"Platz suchen", true, func() -> void: move_chosen.emit(plot.data()))
 	if plot.data().kind == HomePlotData.Kind.HOME:
 		_add_offer("Grundstück aufgeben", "Geht nur, wenn nichts mehr darauf steht.", "Aufgeben", plot.pieces.is_empty(), func() -> void:

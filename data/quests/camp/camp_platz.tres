@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="2_objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/build_objective.gd" id="3_build_objective"]
+[ext_resource type="Resource" path="res://data/buildings/lagerplatz.tres" id="4_place"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("3_build_objective")
+description = "Such irgendwo im Land einen Platz und stell dein Lager auf (Baumenü: «Lagerplatz»)"
+building = ExtResource("4_place")
+in_camp = true
+
+[resource]
+script = ExtResource("1_quest")
+id = "camp_platz"
+title = "Ein Platz für das Lager"
+description = "Wo euer Lager steht, entscheidest du. Eine Wiese, eine Lichtung, ein Seeufer: einigermassen eben und ohne Bäume."
+category = "camp"
+giver_npc_id = ""
+offer_text = "Wo euer Lager steht, entscheidest du."
+completion_text = "Hier bleiben wir! Die Zelte stehen, das Lager kann beginnen."
+objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0")])
+required_quests = Array[String]([])
+auto_start = false
+repeatable = true
+reward_xp = 20
+reward_skills = Array[String](["orientierung", "organisation"])
+reward_batzen = 0

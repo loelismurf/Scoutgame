@@ -15,7 +15,7 @@ func _ready() -> void:
 
 
 func _on_building_spawned(instance: Node3D, _building: BuildingData) -> void:
-	if instance is HomePlot:
+	if instance is HomePlot or instance is CampSite:
 		return
 	if instance is HomePiece:  # nur das Sichtbare wächst, die Kollision ist sofort richtig
 		instance = instance.get_node(^"Mesh") as Node3D

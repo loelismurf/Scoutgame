@@ -103,12 +103,12 @@ func test_quest_banner_on_completion() -> void:
 
 
 func test_building_pops_to_full_size() -> void:
-	var zone: Node3D = _main.get_node("World/BuildZone")
-	_player.global_position = zone.global_position + Vector3(0, 0.1, 3)
+	var spot: Vector3 = (_main.get_node("World") as GameWorld).ground_position(Vector3(16, 0, 12))
+	_player.global_position = spot + Vector3(0, 0.1, 3)
 	Server.get_state(Server.LOCAL_PLAYER_ID).inventory.add("holz", 6)
 	Server.get_state(Server.LOCAL_PLAYER_ID).inventory.add("bretter", 2)
 	await wait_physics_frames(2)
-	assert_true(Server.request_build(Server.LOCAL_PLAYER_ID, "sitzbank", zone.global_transform).ok)
+	assert_true(Server.request_build(Server.LOCAL_PLAYER_ID, "sitzbank", Transform3D(Basis(), spot)).ok)
 	var bench: Node3D = _main.get_node("World/Buildings").get_child(-1)  # das jüngste Gebäude
 	assert_lt(bench.scale.x, 0.9, "startet klein")
 	await wait_seconds(0.7)

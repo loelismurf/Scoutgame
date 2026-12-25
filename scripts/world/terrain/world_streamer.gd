@@ -7,13 +7,15 @@
 # - Grundstücke der Spieler (set_lot) ändern den Boden im laufenden Spiel: Die betroffenen Zonen werden im Hintergrund neu
 #   gerechnet und dann ausgetauscht; Dorf, Leute und Häuser bleiben dabei stehen.
 # - Auf dem Server (auch Solo) zählen alle Spieler, damit Bauregeln überall die Umgebung kennen.
-# Spielobjekte (Figuren, Sammelstellen, Bauzonen …) sind NICHT Teil der Zonen – sie bleiben immer geladen.
+# Spielobjekte (Figuren, Sammelstellen …) sind NICHT Teil der Zonen – sie bleiben immer geladen.
 class_name WorldStreamer
 extends Node3D
 
 signal zone_loaded(zone: Vector2i)
 signal zone_unloaded(zone: Vector2i)
 
+## Körper mit dem Boden (und den Baumstämmen) einer Zone.
+const GROUND_GROUP: StringName = &"ground_bodies"
 ## Entladen erst, wenn eine Zone so viel weiter weg ist als load_distance (verhindert Hin und Her).
 const PATH_SHADER: Shader = preload("res://assets/materials/terrain_path.gdshader")
 const UNLOAD_MARGIN: float = 64.0
@@ -411,6 +413,7 @@ func _add_landscape(root: Node3D, zone: Vector2i, result: Dictionary) -> void:
 	root.add_child(_mesh_node("Terrain", _array_mesh(terrain), world_data.terrain_material))
 	var body: StaticBody3D = StaticBody3D.new()
 	body.name = "Collision"
+	body.add_to_group(GROUND_GROUP)
 	for faces: PackedVector3Array in result.collision:
 		_waiting_collision.append([body, faces])
 	var trunk_shapes: Dictionary[String, CollisionShape3D] = {}

@@ -67,7 +67,7 @@ func request_stake(player_id: int, data: HomePlotData, placement: Transform3D) -
 	placement.origin.y = site.height
 	var project: Dictionary = old.get_project().duplicate(true) if old != null else {"stage": 1, "rooms": {}, "store": {}}
 	project["name"] = sign_text
-	project["village"] = site.village.id()
+	project["village"] = site.village.id() if site.village != null else ""
 	project["path"] = Array(site.path).map(func(point: Vector2) -> Array: return [point.x, point.y])
 	if old != null:
 		old.move_to(placement)
@@ -75,14 +75,17 @@ func request_stake(player_id: int, data: HomePlotData, placement: Transform3D) -
 		_server.building_changed.emit(old)
 		for piece: HomePiece in old.pieces.values():
 			_server.building_changed.emit(piece)
-		_notify(player_id, _tr("Umgezogen nach %s – alles ist mitgekommen.") % site.village.name)
+		_notify(player_id, _tr("Umgezogen nach %s – alles ist mitgekommen.") % site.village.name if site.village != null
+			else _tr("Umgezogen – alles ist mitgekommen."))
 	else:
 		var plot: HomePlot = _server._spawn_building(container, data, placement, Uuid.v4(), owner_text)
 		plot.set_project(project)
 		_server.building_spawned.emit(plot, data)
-		_notify(player_id, _tr("Grundstück in %s abgesteckt. Mit [{key:toggle_build_menu}] beginnst du zu bauen.") % site.village.name)
+		_notify(player_id, _tr("Grundstück in %s abgesteckt. Mit [{key:toggle_build_menu}] beginnst du zu bauen.") % site.village.name if site.village != null
+			else _tr("Grundstück abgesteckt. Mit [{key:toggle_build_menu}] beginnst du zu bauen."))
 	if department != null:
-		_server.departments.record_home(department.id, _tr("Das Pfadiheim steht jetzt in %s.") % site.village.name, _server.display_name_of(player_id))
+		var text: String = _tr("Das Pfadiheim steht jetzt in %s.") % site.village.name if site.village != null else _tr("Das Pfadiheim hat einen neuen Platz.")
+		_server.departments.record_home(department.id, text, _server.display_name_of(player_id))
 	return RequestResult.success()
 
 
@@ -158,7 +161,7 @@ func request_piece(player_id: int, element: HomeElementData, placement: Transfor
 	placement = Transform3D(Basis(Vector3.UP, placement.basis.get_euler().y), placement.origin)
 	var plot: HomePlot = HomePlot.at(_tree(), placement.origin, 0.1)
 	if plot == null:
-		return _fail(player_id, "Das geht nur auf deinem Grundstück im Dorf.")
+		return _fail(player_id, "Das geht nur auf deinem Grundstück.")
 	if not may_build(plot, state.account_id):
 		return _fail(player_id, Permissions.explain_denial(plot.owner_text()))
 	if not _server._is_near(player_id, placement.origin, GameData.home_config.build_reach):

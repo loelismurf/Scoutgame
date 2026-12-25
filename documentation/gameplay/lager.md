@@ -6,7 +6,7 @@ Stand: Block C, Meilenstein **M5**; Lagerplaner und Kalender aus Block E (Abschn
 ## 1. NPC-Abteilung Falkennest
 
 Wer keiner Spielerabteilung angehört (gibt es ab Block D), ist automatisch Teil der **NPC-Abteilung
-Falkennest**: die Eule (Mentorin) sowie **Luca** und **Ayla** (NPC-Jugendliche) auf der Lagerwiese
+Falkennest**: die Eule (Mentorin) sowie **Luca** und **Ayla** (NPC-Jugendliche), im Tannental und im laufenden Lager
 (`data/npcs/npc_luca.tres`, `npc_ayla.tres`). Sie sind im Lager dabei und stehen in der Lagerchronik.
 
 ## 2. Die 7 Schritte (Prüfung M5: `tests/integration/test_camp.gd`)
@@ -16,9 +16,9 @@ Falkennest**: die Eule (Mentorin) sowie **Luca** und **Ayla** (NPC-Jugendliche) 
 | 1. Lager auswählen | Lagerplanungs-Tafel beim Pfadiheim → «Dieses Lager planen» | `CampService.request_select`, Vorlage aus `data/camps/templates/*.json` |
 | 2. Programm festlegen | Raster Lagertag × Block (Morgen, Nachmittag, Abend), Aktivität wählen und setzen; «Vorschlag übernehmen» | `request_set_block`, mindestens 3 Blöcke auf 2 Tage (`camp_rules.tres`) |
 | 3. Material vorbereiten | Materialliste: vorhanden / fehlt, rot und grün | `CampTemplate.material_for`, `CampService.missing_material` |
-| 4. Lager starten | Nur mit vollständigem Material; Lebensmittel gehen in die Lagerküche | `request_start`; Zelte, Fahne und Kochstelle erscheinen (`CampSite`) |
+| 4. Lager starten | Nur mit vollständigem Material; Lebensmittel gehen in die Lagerküche | `request_start`; `camp_platz`: einen Platz frei wählen, dort stehen dann Zelte, Fahne und Kochstelle (`CampSite`, [Bauen 1.4](bauen.md#14-das-lager-und-das-bauen)) |
 | 5. Aktivität durchführen | Jeder Block ist eine Mission im Tagebuch (Kategorie «camp») | Mission aus Aktivitätstyp (`data/camps/activity_types/`) |
-| 6. Lager abschliessen | Abbau (eigenes Lagerfeld, Zelte, Aufräumen, Verabschieden), Belohnung, Lagerabzeichen, Lagerchronik | Quest `camp_abbau`, `CampService._finish` |
+| 6. Lager abschliessen | Abbau (eigene Lagerbauten, Zelte, Aufräumen, Verabschieden), Belohnung, Lagerabzeichen, Lagerchronik | Quest `camp_abbau`, `CampService._finish` |
 | 7. Fortschritt speichern | Lager läuft nach dem Neustart an derselben Stelle weiter; Chronik und Abzeichen bleiben | `CampState` im Spielstand, `CampService.resume` beim Laden |
 
 Das Lager zählt in Programmblöcken, nicht in Echtzeit: Es geht nur weiter, wenn man spielt (Konzept:
@@ -37,12 +37,12 @@ Aktivitätstyp gilt, steht in der Aktivität (`activityType`) oder in der Zuordn
 
 | Aktivitätstyp | Mission |
 |---|---|
-| Geländespiel | Posten im Wald finden (Karte!), Zeichen holen, zur Lagerfahne bringen |
-| Lagerbau | Sitzbank auf dem eigenen Lagerfeld bauen, Luca zeigen ([Bauen 1.4](bauen.md#14-das-lager-und-das-bauen)) |
-| Zeltbau | Zweierzelt auf dem eigenen Lagerfeld aufstellen, Ayla zeigen |
+| Geländespiel | Posten in der Umgebung finden (Karte!), Zeichen holen, zur Lagerfahne bringen |
+| Lagerbau | Sitzbank im Lager bauen, Luca zeigen ([Bauen 1.4](bauen.md#14-das-lager-und-das-bauen)) |
+| Zeltbau | Zweierzelt im Lager aufstellen, Ayla zeigen |
 | Kochen | An der Kochstelle kochen, Ayla zum Essen rufen |
-| Knotenkurs | Zwei Knoten an der Knotentafel, Luca zeigen |
-| Nachtwanderung | Zur Aussicht auf dem Falkenhügel, Ayla erzählen |
+| Knotenkurs | Zwei Knoten an der Knotentafel im Lager, Luca zeigen |
+| Nachtwanderung | Zur höchsten Stelle der Umgebung, Ayla erzählen |
 
 ## 4. Was man in `data/` verändern kann
 

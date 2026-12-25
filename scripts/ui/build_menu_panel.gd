@@ -22,6 +22,9 @@ var _shown: BuildingData = null
 # Mit «i» (oder Klick auf etwas, das noch nicht geht) festgehalten: bleibt stehen, wenn die Maus weggeht.
 var _pinned: BuildingData = null
 
+## Haken «Für die Abteilung bauen»: Der nächste Bau gehört der Abteilung.
+var for_department: bool = false
+
 
 func _ready() -> void:
 	panel_width = COLUMNS * (TILE_SIZE.x + 8.0) + 24.0
@@ -33,7 +36,8 @@ func refresh() -> void:
 	clear_content()
 	_shown = null
 	_pinned = null
-	add_content(make_label("Gebaut wird in einer Bauzone oder im Lager auf deinem Lagerfeld – Baumhäuser an einem Baumhaus-Baum, Heime in jedem Dorf im offenen Land.", 14))
+	add_content(make_label("Gebaut wird überall, wo Platz ist: nicht auf Wegen, im Wasser oder am Steilhang. Baumhäuser brauchen einen Baumhaus-Baum.", 14))
+	_add_department_choice()
 	var grid := GridContainer.new()
 	grid.columns = COLUMNS
 	grid.add_theme_constant_override("h_separation", 8)
@@ -76,8 +80,8 @@ func show_info(building: BuildingData) -> void:
 		_info.add_child(need)
 	if not building.anchor_hint.is_empty():
 		_info.add_child(make_label(building.anchor_hint, 14))
-	if not building.is_allowed_in(BuildZone.Kind.PUBLIC):
-		_info.add_child(make_label("Lagerbau: nur auf deinem Lagerfeld, solange das Lager läuft. Am Schluss baust du ihn ab und bekommst alles zurück.", 14))
+	if building.is_for_camp() and not building.is_free() and not building.is_camp_site:
+		_info.add_child(make_label("Lagerbau: nur rund um dein Lager, solange es läuft. Am Schluss baust du ihn ab und bekommst alles zurück.", 14))
 
 
 ## Bauplan, dessen Angaben gerade zu sehen sind (null = keiner).
@@ -93,9 +97,27 @@ func can_start(building: BuildingData) -> bool:
 
 
 func _sorted_buildings() -> Array:
-	var buildings: Array = GameData.get_all_buildings().filter(func(building: BuildingData) -> bool: return not building.community)
-	buildings.sort_custom(func(a: BuildingData, b: BuildingData) -> bool: return a.display_name < b.display_name)
+	var buildings: Array = GameData.get_all_buildings().filter(func(building: BuildingData) -> bool: return not building.community and (not building.is_camp_site or Client.get_state().camp.phase == CampState.RUNNING))
+	buildings.sort_custom(func(a: BuildingData, b: BuildingData) -> bool:
+		if a.is_camp_site != b.is_camp_site:
+			return a.is_camp_site  # wer ein Lager hat, sucht zuerst das
+		return a.display_name < b.display_name)
 	return buildings
+
+
+# Nur wer für seine Abteilung bauen darf, sieht den Haken.
+func _add_department_choice() -> void:
+	var department: Department = Client.get_department()
+	var role: RoleData = GameData.get_role(department.role_of(Client.get_state().account_id)) if department != null else null
+	if role == null or not role.can_build:
+		for_department = false
+		return
+	var choice := CheckBox.new()
+	choice.name = "ForDepartment"
+	choice.text = tr("Für «%s» bauen (gehört dann der Abteilung)") % department.name
+	choice.button_pressed = for_department
+	choice.toggled.connect(func(on: bool) -> void: for_department = on)
+	add_content(choice)
 
 
 func _make_tile(building: BuildingData) -> Control:

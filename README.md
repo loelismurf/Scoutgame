@@ -20,7 +20,7 @@ einer Gemeinschaft werden – alleine oder mit anderen.
 | 5 – Ausbau | Feedback, Performance, neue Gebiete, weitere Plattformen | geplant |
 
 Spielbar ist die Welt **«Tannental»** (1 × 1 km, Zonen-Streaming): Pfadiheim Falkennest, Fuchsenwald mit
-Hochsitz und Fuchsbau, Lagerwiese mit Bauzone, Dorf Lindwil mit Bahnhof, Birkensee und Berge. Dazu Spielerfigur,
+Hochsitz und Fuchsbau, Lagerwiese, Dorf Lindwil mit Bahnhof, Birkensee und Berge. Dazu Spielerfigur,
 Third-Person-Kamera, benutzbare Objekte, Sammelpunkte, Rucksack, zwei Figuren mit drei Quests, Werkbank
 (5 Rezepte) und Bauen (Sitzbank, Feuerstelle). Fünf Grafikprofile von «Sehr niedrig» bis «Ultra» (Esc →
 Grafik-Einstellungen). Die Modelle sind noch stilisierte Platzhalter (siehe E-021).

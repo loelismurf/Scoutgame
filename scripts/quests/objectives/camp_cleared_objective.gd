@@ -1,10 +1,10 @@
-# Zieltyp «camp_cleared»: Auf dem eigenen Lagerfeld steht nichts mehr. Wer nichts gebaut hat, ist sofort fertig.
+# Zieltyp «camp_cleared»: Im eigenen Lager stehen keine Lagerbauten mehr. Wer nichts gebaut hat, ist sofort fertig.
 class_name CampClearedObjective
 extends QuestObjective
 
 
 func update_progress(progress: int, event: QuestEvent, _inventory: Inventory) -> int:
-	if event.type == QuestEvent.CAMP_FIELD_CHANGED:
+	if event.type == QuestEvent.CAMP_BUILDS_CHANGED:
 		return 1 if event.amount == 0 else 0
 	return progress
 

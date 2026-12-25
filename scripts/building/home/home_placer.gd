@@ -26,6 +26,8 @@ var _mode: Mode = Mode.OFF
 var _element: HomeElementData = null
 var _plot_data: HomePlotData = null
 var _turns: int = 0
+## Hat die Person das Gartentor selbst gedreht? Dann bleibt es so, auch ohne Weg.
+var _is_gate_chosen: bool = false
 var _placement: Transform3D = Transform3D()
 var _problem: String = ""
 var _target: HomePiece = null
@@ -61,6 +63,7 @@ func problem() -> String:
 func start_stake(data: HomePlotData) -> void:
 	_start(Mode.STAKE)
 	_plot_data = data
+	_is_gate_chosen = false
 	_problem = "…"
 	_ghost = _make_site_ghost(data)
 	add_child(_ghost)
@@ -93,6 +96,7 @@ func stop() -> void:
 
 func rotate_piece() -> void:
 	_turns += 1
+	_is_gate_chosen = true
 	_site_timer = 0.0
 
 
@@ -204,16 +208,17 @@ func _update_site() -> void:
 	var ahead: Vector3 = (-camera.global_basis.z * Vector3(1, 0, 1)).normalized()
 	var middle: Vector3 = global_position + ahead * (_plot_data.side() * 0.5 + 5.0)
 	var best: HomeRules.Site = null
-	for offset: int in 4:  # das Gartentor sucht sich selbst eine Seite mit Weg zur Strasse
+	for offset: int in 1 if _is_gate_chosen else 4:  # das Gartentor sucht sich selbst eine Seite mit Weg zur Strasse
 		var turn: int = (_turns + offset) % 4
 		var place: Transform3D = HomeRules.snap_site(_plot_data, middle, turn)
 		var site: HomeRules.Site = HomeRules.check_site(get_tree(), _plot_data, place, _own_plot())
-		if best == null or site.problem.is_empty():
+		if best == null or not site.path.is_empty():
 			best = site
 			_placement = place
-		if site.problem.is_empty():
+		if not site.path.is_empty():
 			_turns = turn
-			break
+		if not site.path.is_empty() or not site.problem.is_empty():
+			break  # gefunden, oder die Fläche selbst passt nicht – dann hilft auch Drehen nicht
 	_placement.origin.y = best.height if best.problem.is_empty() else world.ground_position(_placement.origin).y
 	_problem = best.problem
 	_ghost.global_transform = _placement
@@ -268,7 +273,7 @@ func _update_piece() -> void:
 	var plot: HomePlot = HomePlot.at(get_tree(), global_position, 8.0)
 	if plot == null:
 		_ghost.visible = false
-		_problem = "Das geht nur auf deinem Grundstück im Dorf."
+		_problem = "Das geht nur auf deinem Grundstück."
 		return
 	var found: bool = _aim_structure(plot) if _element.is_structure() else _aim_furniture()
 	_ghost.visible = found

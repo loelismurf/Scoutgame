@@ -3,7 +3,7 @@
 Arbeitsliste zum [Entwicklungsplan](documentation/konzept/09-entwicklungsplan.md). Nach jedem erledigten
 Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar, wo es weitergeht.
 
-**Nächster offener Punkt:** Neues aus Spieltest 1 von Hand prüfen ([Prüfplan Teil U](documentation/spieltests/pruefplan.md#u-neu-nach-spieltest-1)), Kurse zur Ersten Hilfe fachlich gegenlesen lassen, dann Spieltest der ganzen Geschichte (Kapitel 1–7) mit echten Personen, dabei Geräusche anhören, Knotentafel (E-089, E-095) mit einem echten Seil nachknüpfen und Baukosten messen, Mengen der Stufen-Abzeichen (E-075) prüfen (Liste zum Abhaken: [Prüfplan](documentation/spieltests/pruefplan.md));
+**Nächster offener Punkt:** Neues aus Spieltest 1 und das freie Bauen samt Heimen von Hand prüfen ([Prüfplan Teil U](documentation/spieltests/pruefplan.md#u-neu-nach-spieltest-1) und [Teil V](documentation/spieltests/pruefplan.md#v-frei-bauen-und-lagern), Heime O25 und O26), Kurse zur Ersten Hilfe fachlich gegenlesen lassen, dann Spieltest der ganzen Geschichte (Kapitel 1–7) mit echten Personen, dabei Geräusche anhören, Knotentafel (E-089, E-095) mit einem echten Seil nachknüpfen und Baukosten messen, Mengen der Stufen-Abzeichen (E-075) prüfen (Liste zum Abhaken: [Prüfplan](documentation/spieltests/pruefplan.md));
 danach «Server-Betrieb» aus dem Ausbau zur Alpha ([Plan](documentation/multiplayer/server-moderation-plan.md), Schritt 2: Zutritt). Moderation ist zurückgestellt, die Exe kommt auf Ansage. Block E ist programmiert (E-036, E-037); Block D ist programmiert; Spielspass-Test 2 und Tag
 `v0.2-slice` siehe unten.
 **Grafik:** Auftrag 0 (Blender-Werkzeuge, E-040), Auftrag 1 (Stil-Test, 10 Objekte, E-044), Auftrag 2 (Licht und Atmosphäre, E-056) und
@@ -271,8 +271,8 @@ Beschreibung und Werte: [Ressourcen abbauen](documentation/gameplay/ressourcen-a
 ### Bauen an drei Orten (Wunsch Entwickler, E-046)
 Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
 - [x] Heutiges Bausystem und Zielbild dokumentiert
-- [~] Grundlage: Art der Bauzone, erlaubte Orte pro Bauplan, Prüfung auf dem Server und Obergrenzen sind drin (E-069); offen: Baumenü zeigt nur, was am Ort möglich ist
-- [x] Lager: Lagerfelder, Lagerbauten, Abschluss erst nach vollständigem Abbau (E-069)
+- [x] Grundlage: überall bauen, wo Platz ist, gleiche Prüfung in Vorschau und Server, Obergrenzen (E-069, E-096)
+- [x] Lager: Platz frei wählbar, Lagerbauten, Abschluss erst nach vollständigem Abbau (E-069, E-096)
 - [x] Grundstück: Stelle wählen, einebnen, roden, automatischer Weg – in jedem Dorf im offenen Land statt in Lindwil (E-066)
 - [x] Eigenheim Stufe 2 und 3: Etappen, drei Ausbauten, Umziehen, Dekoration; Kosten neu festlegen (E-047) → frei bauen statt Stufen (E-066); Kosten im Spieltest messen
 - [x] Vereinsheim: dieselben drei Stufen auf grösserem Grundstück, alle Mitglieder dürfen alles → bis vier Geschosse, 558 Bauelemente (E-066)
@@ -397,3 +397,5 @@ Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
 | 2026-12-25 | Prüfplan für die Prüfung von Hand: alle Aufgaben, Rezepte, Bauten, Minispiele und Interaktionen als Tabellen mit Link zur Doku → [Prüfplan](documentation/spieltests/pruefplan.md) | Aus den Spieldaten zusammengestellt, Links geprüft; noch nicht durchgespielt |
 | 2026-12-25 | Doku an die Spieldaten angepasst: Summe der Hauptgeschichte (32 Aufgaben, 3630 XP), 10 gute Taten im Pool, alle Bauten in [Bauen 1.2](documentation/gameplay/bauen.md) | Mit `data/` verglichen; nur Doku, keine Tests nötig |
 | 2026-12-25 | Spieltest 1 umgesetzt ([ToDo](documentation/spieltests/01_ToDo_Test.md)): Ausbildung in Lindwil mit Grenze und Anleitung (E-092), Vereinsleben in jedem Dorf (E-093), 19 Kurse Erste Hilfe, Übermitteln, Draussen sein (E-094), 15 Knoten und 5 Bünde (E-095), echte Abzeichen (E-091), dazu Umsehen-Modus, Minikarte ausblendbar, Rohstoffherkunft, Wege, Glocke und Wegpflege → [Ausbildung und Kurse](documentation/gameplay/ausbildung-und-kurse.md) | GUT 589/589 und Rauchtest bestanden, Fenster, Dörfer und Absperrung im Bild geprüft. Offen: Durchspielen von Hand (Prüfplan Teil U) |
+| 2026-12-25 | Freies Bauen und Lagern (E-096): Bauzonen und Lagerfelder entfernt, Lagerplatz irgendwo im Land, Bauen für die Abteilung per Haken, Vorschau nennt den Grund → [Bauen](documentation/gameplay/bauen.md) | GUT 599/599, Rauchtest und Netzwerk-Test bestanden, Bilder geprüft; noch nicht von Hand gespielt |
+| 2026-12-25 | Eigenheim und Pfadiheim überall im Land, auch im Tannental, ohne Dorf- und Strassenpflicht (E-097); Lagerplatz mit 5 m statt 3 m Höhenunterschied → [Heime](documentation/gameplay/heime.md) | GUT 605/605 (neu `test_free_homes.gd`), Rauchtest und Netzwerk-Test bestanden, Bilder geprüft; noch nicht von Hand gespielt |

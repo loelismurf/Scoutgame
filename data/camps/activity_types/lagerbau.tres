@@ -8,7 +8,7 @@
 
 [sub_resource type="Resource" id="Objective_0"]
 script = ExtResource("3_build_objective")
-description = "Bau eine Sitzbank auf deinem Lagerfeld"
+description = "Bau in deinem Lager eine Sitzbank"
 building = ExtResource("4_sitzbank")
 in_camp = true
 
@@ -21,7 +21,7 @@ npc_id = "npc_luca"
 script = ExtResource("1_type")
 id = "lagerbau"
 display_name = "Lagerbau"
-description = "Der Lagerplatz braucht eine Sitzbank am Feuer. Bau sie auf deinem Lagerfeld."
+description = "Der Lagerplatz braucht eine Sitzbank am Feuer. Bau sie dort, wo es dir gefällt."
 objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
 reward_xp = 70
 reward_skills = Array[String](["baukunst", "handwerk"])

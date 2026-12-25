@@ -7,6 +7,9 @@ const OWNER: int = Server.LOCAL_PLAYER_ID
 const HELPER: int = 2
 const SMALL_HELPER: int = 3
 
+## Eine ebene Wiese am Waldrand.
+const MEADOW := Vector2(-86, 46)
+
 var _main: Node
 var _player: Player
 var _figures: Dictionary = {}
@@ -59,10 +62,8 @@ func _give_level(player_id: int, level: int) -> void:
 		progression.add_xp(50, skills)
 
 
-func _zone_center(zone_path: String) -> Vector3:
-	var world: GameWorld = _main.get_node("World")
-	var zone: Node3D = _main.get_node("World/" + zone_path)
-	return world.ground_position(zone.global_position)
+func _spot(place: Vector2 = MEADOW) -> Vector3:
+	return (_main.get_node("World") as GameWorld).ground_position(Vector3(place.x, 0, place.y))
 
 
 func _stand_near(position: Vector3) -> void:
@@ -74,8 +75,8 @@ func _stand_near(position: Vector3) -> void:
 	await wait_physics_frames(4)
 
 
-func _place_hut(zone_path: String = "BuildZoneWaldrand", offset: Vector3 = Vector3.ZERO) -> BuildProject:
-	var center: Vector3 = _zone_center(zone_path) + offset
+func _place_hut(place: Vector2 = MEADOW, offset: Vector3 = Vector3.ZERO) -> BuildProject:
+	var center: Vector3 = _spot(place) + offset
 	await _stand_near(center)
 	_give_level(OWNER, 4)
 	var result: RequestResult = Server.request_build(OWNER, "waldhuette", Transform3D(Basis(), center))
@@ -100,7 +101,7 @@ func _work_stage(player_id: int, site: BuildProject) -> void:
 
 
 func test_skill_level_needed() -> void:
-	var center: Vector3 = _zone_center("BuildZoneWaldrand")
+	var center: Vector3 = _spot()
 	await _stand_near(center)
 	Server.get_state(OWNER).progression.load_from_dict({})
 	assert_false(Server.request_build(OWNER, "waldhuette", Transform3D(Basis(), center)).ok, "Baukunst Stufe 4 nötig")

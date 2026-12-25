@@ -425,9 +425,9 @@ func _update_prompt() -> void:
 			_prompt_label.text = _home_placer().prompt()
 			return
 		_prompt_label.text = tr("Klick: bauen  ·  %s: drehen  ·  Rechtsklick/Esc: abbrechen") % InputNames.first_key("build_rotate")
-		var hint: String = (player.get_node("BuildPlacer") as BuildPlacer).missing_anchor_hint()
-		if not hint.is_empty():  # Baumhaus: erst einen passenden Baum suchen
-			_prompt_label.text = hint
+		var hint: String = (player.get_node("BuildPlacer") as BuildPlacer).problem()
+		if not hint.is_empty():  # warum es hier nicht geht
+			_prompt_label.text = "%s\n%s" % [tr(hint), _prompt_label.text]
 		return
 	var target: Interactable = interactor.current_target if interactor != null else null
 	_prompt_label.visible = target != null and _open_panel == null
@@ -472,5 +472,5 @@ func _on_building_chosen(building: BuildingData) -> void:
 	if building is HomePlotData:
 		_home_placer().start_stake(building as HomePlotData)
 		return
-	(player.get_node("BuildPlacer") as BuildPlacer).start(building)
+	(player.get_node("BuildPlacer") as BuildPlacer).start(building, _build_menu_panel.for_department)
 

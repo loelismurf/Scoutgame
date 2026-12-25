@@ -459,7 +459,7 @@ func _on_building_spawned(instance: Node3D, _building: BuildingData) -> void:
 
 # Lagerbauten stehen im Spielstand der Person (CampState.builds), nicht in dem der Welt.
 func _belongs_to_world(building: Dictionary) -> bool:
-	return not CampFields.is_camp_owner(String(building["owner"]))
+	return not CampGround.is_camp_owner(String(building["owner"]))
 
 
 func _on_building_removed(object_id: String) -> void:

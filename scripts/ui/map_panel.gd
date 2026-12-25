@@ -389,7 +389,7 @@ func story_site_marks() -> Array[Dictionary]:
 		var plan: Dictionary = weaver.describe(quest_id)
 		if plan.is_empty():
 			continue
-		var position: Vector2 = plan["position"]
+		var position: Vector2 = StorySites.place_of(get_tree(), plan["position"])
 		marks.append({"id": quest_id, "position": Vector3(position.x, 0, position.y),
 			"label": String(plan["values"]["Ort"]), "known": state.quest_log.is_active(quest_id)})
 	return marks

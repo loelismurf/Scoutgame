@@ -1,9 +1,9 @@
-# Ein Grundstück im Dorf: hier entsteht ein Pfadiheim oder ein Eigenheim. Es
-#   - ebnet den Boden ein und führt einen Weg zur Dorfstrasse (TerrainLot beim WorldStreamer),
+# Ein Grundstück irgendwo im Land: hier entsteht ein Pfadiheim oder ein Eigenheim. Es
+#   - ebnet den Boden ein und führt einen Weg zur nächsten Strasse, wenn eine da ist (TerrainLot beim WorldStreamer),
 #   - zeichnet seinen Rasen selbst, Feld für Feld – wo ein Kellerboden liegt, ist ein Loch mit Erdwänden,
 #   - kennt alle Bauteile (HomePiece), die darauf stehen, und welche Plätze sie belegen (HomeGrid).
 # Der Stand liegt als Meta «project» am Knoten (vom Server gesetzt, gespeichert, an Clients geschickt):
-#   {stage: Ausbaustufe, name: Schild, village: Dorf-ID, path: [[x, z], …], rooms: {Raum-ID: true}}
+#   {stage: Ausbaustufe, name: Schild, village: Dorf-ID oder "", path: [[x, z], …] oder leer, rooms: {Raum-ID: true}}
 # Die Drehung des Knotens sagt nur, wo das Gartentor ist (−Z). Das Raster liegt immer gleich.
 class_name HomePlot
 extends Node3D

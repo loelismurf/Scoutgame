@@ -68,12 +68,12 @@ func _gather(point_name: String) -> void:
 
 
 func _build_bench() -> void:
-	var zone: Node3D = _main.get_node("World/BuildZone")
+	var spot: Vector3 = (_main.get_node("World") as GameWorld).ground_position(Vector3(16, 0, 12))
 	_inventory().add("holz", 6)
 	_inventory().add("bretter", 2)
-	_player().restore_transform(zone.global_position + Vector3(0, 0.1, 3), 0.0)
+	_player().restore_transform(spot + Vector3(0, 0.1, 3), 0.0)
 	await wait_physics_frames(2)
-	assert_true(Server.request_build(Server.LOCAL_PLAYER_ID, "sitzbank", zone.global_transform).ok)
+	assert_true(Server.request_build(Server.LOCAL_PLAYER_ID, "sitzbank", Transform3D(Basis(), spot)).ok)
 
 
 func test_new_game_creates_save_files() -> void:

@@ -1,6 +1,6 @@
 # Durchspiel-Test: Lädt das echte Testgelände und spielt alle drei Quests über die Server-Anfragen
 # durch – genau so, wie es die Spielerfigur und die Fenster tun. Prüft dabei auch, dass der Server
-# unerlaubte Anfragen ablehnt (zu weit weg, Material fehlt, ausserhalb der Bauzone).
+# unerlaubte Anfragen ablehnt (zu weit weg, Material fehlt, auf dem Weg).
 extends GutTest
 
 const MAIN_SCENE: PackedScene = preload("res://scenes/main/main.tscn")
@@ -173,13 +173,12 @@ func test_4_sitzbank_quest() -> void:
 	assert_eq(_inventory().count("holz"), 7)
 	assert_eq(_quests().get_step("side_sitzbank"), 1, "2 Bretter hergestellt")
 
-	var zone: Node3D = _node("BuildZone")
-	await _go_to(zone, Vector3(0, 0.1, 3))
-	var outside := Transform3D(Basis(), zone.global_position + Vector3(0, 0, 8))
-	assert_false(Server.request_build(PLAYER_ID, "sitzbank", outside).ok, "ausserhalb der Bauzone abgelehnt")
-	var on_edge := Transform3D(Basis(), zone.global_position + Vector3(0, 0, 4.9))
-	assert_false(Server.request_build(PLAYER_ID, "sitzbank", on_edge).ok, "über den Rand ragend abgelehnt")
-	var inside := Transform3D(Basis(), zone.global_position)
+	var spot: Vector3 = (_main.get_node("World") as GameWorld).ground_position(Vector3(16, 0, 12))
+	_player.global_position = spot + Vector3(0, 0.1, 3)
+	await wait_physics_frames(4)
+	var on_path := Transform3D(Basis(), spot + Vector3(-7, 0, -2.6))
+	assert_false(Server.request_build(PLAYER_ID, "sitzbank", on_path).ok, "auf dem Weg abgelehnt")
+	var inside := Transform3D(Basis(), spot)
 	assert_true(Server.request_build(PLAYER_ID, "sitzbank", inside).ok)
 	assert_eq(_node("Buildings").get_children().filter(func(node: Node) -> bool: return node.get_meta(&"building_id") == "sitzbank").size(), 1, "Sitzbank steht in der Welt")
 	assert_eq(_inventory().count("holz"), 1, "6 Holz verbaut")

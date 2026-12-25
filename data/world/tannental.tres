@@ -178,7 +178,7 @@ falloff = 12
 
 [sub_resource type="Resource" id="Pad_3"]
 script = ExtResource("4_pad")
-name = "Lagerfelder"
+name = "Zeltwiese"
 center = Vector2(23.5, 47)
 radius = 19
 height = 0
@@ -442,18 +442,10 @@ swatch = &"weg"
 
 [sub_resource type="Resource" id="Path_4"]
 script = ExtResource("5_path")
-name = "Weg Lagerfelder"
+name = "Weg Zeltwiese"
 points = PackedVector2Array(1, 47, 5.5, 47)
 width = 2
 swatch = &"weg"
-
-[sub_resource type="Resource" id="Path_5"]
-script = ExtResource("5_path")
-name = "Weg bei den Lagerfeldern"
-points = PackedVector2Array(5, 47, 33, 47)
-width = 2
-swatch = &"weg"
-flattens_ground = false
 
 [sub_resource type="Resource" id="Path_6"]
 script = ExtResource("5_path")
@@ -1087,7 +1079,7 @@ relief_amplitude = 0.25
 ramps = Array[ExtResource("2_ramp")]([SubResource("Ramp_0"), SubResource("Ramp_1")])
 hills = Array[ExtResource("3_hill")]([SubResource("Hill_0"), SubResource("Hill_1"), SubResource("Hill_2"), SubResource("Hill_3"), SubResource("Hill_4"), SubResource("Hill_5"), SubResource("Hill_6"), SubResource("Hill_7"), SubResource("Hill_8"), SubResource("Hill_9"), SubResource("Hill_10")])
 pads = Array[ExtResource("4_pad")]([SubResource("Pad_0"), SubResource("Pad_1"), SubResource("Pad_2"), SubResource("Pad_3"), SubResource("Pad_4"), SubResource("Pad_5"), SubResource("Pad_6"), SubResource("Pad_7"), SubResource("Pad_8"), SubResource("Pad_9"), SubResource("Pad_10"), SubResource("Pad_11"), SubResource("Pad_12"), SubResource("Pad_13"), SubResource("Pad_14"), SubResource("Pad_15"), SubResource("Pad_16"), SubResource("Pad_17"), SubResource("Pad_18"), SubResource("Pad_19"), SubResource("Pad_20"), SubResource("Pad_21"), SubResource("Pad_22"), SubResource("Pad_23"), SubResource("Pad_24"), SubResource("Pad_25"), SubResource("Pad_26"), SubResource("Pad_27"), SubResource("Pad_28"), SubResource("Pad_29"), SubResource("Pad_30"), SubResource("Pad_31")])
-paths = Array[ExtResource("5_path")]([SubResource("Path_0"), SubResource("Path_1"), SubResource("Path_2"), SubResource("Path_3"), SubResource("Path_4"), SubResource("Path_5"), SubResource("Path_6"), SubResource("Path_7"), SubResource("Path_8"), SubResource("Path_9"), SubResource("Path_10"), SubResource("Path_11"), SubResource("Path_12"), SubResource("Path_13"), SubResource("Path_14"), SubResource("Path_15"), SubResource("Path_16"), SubResource("Path_17"), SubResource("Path_18"), SubResource("Path_19"), SubResource("Path_20"), SubResource("Path_21"), SubResource("Path_22"), SubResource("Path_23"), SubResource("Path_24"), SubResource("Path_25"), SubResource("Path_26"), SubResource("Path_27"), SubResource("Path_28"), SubResource("Path_29"), SubResource("Path_30"), SubResource("Path_31"), SubResource("Path_32"), SubResource("Path_33"), SubResource("Path_34"), SubResource("Path_35")])
+paths = Array[ExtResource("5_path")]([SubResource("Path_0"), SubResource("Path_1"), SubResource("Path_2"), SubResource("Path_3"), SubResource("Path_4"), SubResource("Path_6"), SubResource("Path_7"), SubResource("Path_8"), SubResource("Path_9"), SubResource("Path_10"), SubResource("Path_11"), SubResource("Path_12"), SubResource("Path_13"), SubResource("Path_14"), SubResource("Path_15"), SubResource("Path_16"), SubResource("Path_17"), SubResource("Path_18"), SubResource("Path_19"), SubResource("Path_20"), SubResource("Path_21"), SubResource("Path_22"), SubResource("Path_23"), SubResource("Path_24"), SubResource("Path_25"), SubResource("Path_26"), SubResource("Path_27"), SubResource("Path_28"), SubResource("Path_29"), SubResource("Path_30"), SubResource("Path_31"), SubResource("Path_32"), SubResource("Path_33"), SubResource("Path_34"), SubResource("Path_35")])
 gorges = Array[ExtResource("9_gorge")]([SubResource("Gorge_0")])
 meadows = Array[ExtResource("10_meadow")]([SubResource("Meadow_0"), SubResource("Meadow_1"), SubResource("Meadow_2")])
 terrain_material = ExtResource("7_terrain")

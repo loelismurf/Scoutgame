@@ -408,7 +408,7 @@ func _show_running(state: PlayerState) -> void:
 	if template == null:
 		return
 	set_title(tr("%s – «%s»") % [template.title, template.motto])
-	add_content(make_label(tr("Das Lager läuft auf der %s. Die Programmpunkte stehen im Tagebuch (J).") % template.location, 16))
+	add_content(make_label("Das Lager läuft. Den Platz wählst du im Baumenü, die Programmpunkte stehen im Tagebuch (J).", 16))
 	_add_tabs(RUNNING_TABS)
 	if _tab == TAB_CALENDAR:
 		var calendar := CampCalendar.new()

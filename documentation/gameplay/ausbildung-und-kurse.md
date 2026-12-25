@@ -28,9 +28,9 @@ weit draussen stehen, betrifft sie nicht. Beim Mehrspieler gilt sie für jede Pe
 | Weiler und Alpdorf | Feuerstelle, Übungsposten, Vereinstafel, Knotentafel |
 | Dorf | dazu Sitzstamm, Lagertafel, Leihgitarre |
 
-- **Pfadiheime:** höchstens 4 pro Dorf (`clubs_per_village`). Gründen kann man eine Abteilung nach der Ausbildung statt erst nach Kapitel 2.
+- **Pfadiheime:** so viele, wie Platz haben, im Dorf oder irgendwo im Land ([Heime](heime.md)). Gründen kann man eine Abteilung nach der Ausbildung statt erst nach Kapitel 2.
 - **Aufgaben der Leute im Dorf** (wiederholbar): Kurs in Erster Hilfe, Kurs im Übermitteln, Kurs zu Draussen sein, Höck am Dorffeuer.
-- **Noch nicht überall:** Planen kann man ein Lager in jedem Dorf, das Lager selbst steht weiter auf der Lagerwiese im Tannental.
+- **Lager:** planen in jedem Dorf mit Lagertafel, aufstellen, wo man will ([Bauen 1.4](bauen.md#14-das-lager-und-das-bauen)).
 
 ## Kurse am Übungsposten
 
@@ -57,7 +57,6 @@ und zählen für das Spezabzeichen Samariterei, Übermittlung oder Überleben in
 | Kurse ändern oder ergänzen | `tools/data/make_lessons.py`, danach laufen lassen und `python tools/i18n/extract_texts.py` |
 | Abschluss, erste Reise, Aufgaben im Dorf ändern | `tools/data/make_training_quests.py` |
 | Was in der Pfadi-Ecke steht | `SCOUT_CORNER` und `SCOUT_CORNER_VILLAGE` in `scripts/world/wildland/settlement.gd` |
-| Pfadiheime pro Dorf | `data/balancing/homes.tres`: `clubs_per_village` |
 
 ## Technik
 

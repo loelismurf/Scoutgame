@@ -12,7 +12,9 @@ const SIZE: int = 512
 ## Bauten, deren Szene anders heisst als der Bauplan (unter scenes/buildings/).
 const SCENES: Dictionary[String, String] = {"lagerzelt": "camp/tent_2p", "gruppenzelt": "camp/tent_group",
 	"lagertor": "camp/camp_gate", "fahnenmast": "camp/flagpole", "wimpelkette": "camp/pennant_line",
-	"lagertisch": "camp/picnic_table"}
+	"lagertisch": "camp/picnic_table", "lagerplatz": "../camp/camp_site"}
+## Was das Bild des Lagerplatzes zeigt.
+const CAMP_PARTS: Array[String] = ["Tents", "Gate", "PennantsLeft", "PennantsRight", "FlagPole", "PicnicTable1", "PicnicTable2"]
 ## Die Hängebrücke setzt sich erst in der Welt zusammen: So viele Stücke dieser Länge zeigt ihr Bild.
 const BRIDGE_PIECES: int = 7
 const BRIDGE_PIECE_LENGTH: float = 0.42
@@ -57,11 +59,24 @@ func _run() -> void:
 func _model_of(id: String) -> Node3D:
 	if id == "haengebruecke":
 		return _short_bridge()
+	if id == "lagerplatz":
+		return _camp()
 	var building: Node3D = _scene_of(id).instantiate()
 	var model: Node3D = building.get_node("Model")
 	building.remove_child(model)
 	building.free()
 	return model
+
+
+# Der Lagerplatz ohne Figuren und Posten. Die Klasse CampSite geht hier nicht: Dieses Skript läuft ohne Autoloads.
+func _camp() -> Node3D:
+	var camp: Node3D = _scene_of("lagerplatz").instantiate()
+	camp.set_script(null)
+	for child: Node in camp.get_children():
+		if not String(child.name) in CAMP_PARTS:
+			camp.remove_child(child)
+			child.free()
+	return camp
 
 
 # Die echte Hängebrücke ist zwanzig Meter lang und gäbe nur einen Strich: ein kurzes Stück zwischen zwei Toren.

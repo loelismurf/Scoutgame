@@ -29,7 +29,7 @@ Netzwerk-Anfragen (RPC) – die Prüfungen bleiben gleich.
 | `request_interact` | Abstand | Quest-Ereignis «benutzt» (Feuerschale, Tafel …) |
 | `request_reach_location` | Spieler steht wirklich im Bereich | Quest-Ereignis «Ort erreicht» |
 | `request_craft` | Werkbank in der Nähe, Zutaten vorhanden, Platz für Ergebnis | Zutaten weg, Ergebnis da |
-| `request_build` | Abstand, Bauzone, Platz frei, Material vorhanden | Material weg, Gebäude steht |
+| `request_build` | Abstand, Gelände und Nachbarn, Platz frei, Material vorhanden | Material weg, Gebäude steht |
 
 ## Überblick: Welche Datei macht was?
 
@@ -146,7 +146,7 @@ zwei verschiedene Zieltypen und höchstens ein Sammelziel.
 ### Orientierung: Markierungen und Tagebuch
 
 - **«!» (gelb)** über einer Figur: Sie hat eine Quest, die du jetzt annehmen kannst.
-- **«▼» (blau)** über dem Ziel des aktuellen Schritts – Figur, Objekt, Ort, Werkbank oder Bauzone. Ab 8 m
+- **«▼» (blau)** über dem Ziel des aktuellen Schritts – Figur, Objekt, Ort, Werkbank oder Lager. Ab 8 m
   Entfernung steht die Distanz darüber; das Zeichen ist auch durch Hindernisse sichtbar.
   Sammelziele haben keine Markierung (die Beschreibung sagt, wo man suchen soll).
 - Form und Farbe unterscheiden sich, damit auch farbenblinde Spielerinnen und Spieler sie auseinanderhalten.
@@ -177,8 +177,8 @@ gefährlich sein kann. Umgesetzt: Feuer anzünden (`feuer`), Schnitzen und Säge
    Feuerschale beim Pfadiheim anzünden → Rüegg berichten. Belohnung: 3 Bretter.
 2. **Der Blick vom Aussichtspunkt** (Eule, nach Quest 1): auf das Plateau steigen → Tafel lesen →
    der Eule erzählen. Belohnung: 2 Seile, 4 Fasern.
-3. **Eine Bank für die Bauzone** (Eule, nach Quest 2): 2 Bretter an der Werkbank herstellen →
-   Sitzbank in der Bauzone bauen → der Eule zeigen. Belohnung: 2 Zeltpflöcke, 4 Steine.
+3. **Eine Bank fürs Falkennest** (Eule, nach Quest 2): 2 Bretter an der Werkbank herstellen →
+   Sitzbank bauen, wo sie einem gefällt → der Eule zeigen. Belohnung: 2 Zeltpflöcke, 4 Steine.
 
 ## Wie man etwas Neues hinzufügt
 

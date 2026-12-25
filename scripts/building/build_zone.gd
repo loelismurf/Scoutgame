@@ -1,19 +1,15 @@
-# Eine Bauzone: Nur innerhalb solcher Bereiche darf gebaut werden (Konzept 4.3 «Bauen»).
-# Die Grösse wird im Inspektor festgelegt; die Zone ist ein Quader um ihren Mittelpunkt.
+# Der Platz einer Abteilung auf der Abteilungswiese (GuildPlot): Was hier gebaut wird, gehört der Abteilung.
+# Feste Bauzonen für alle gibt es nicht mehr – gebaut wird überall, wo Platz ist (BuildRules, Entscheid E-096).
+# Die Zone ist ein Quader um ihren Mittelpunkt.
 class_name BuildZone
 extends Node3D
 
-## Was für eine Zone das ist: öffentlich, Platz einer Abteilung (GuildPlot) oder Lagerfeld (CampField).
-enum Kind { PUBLIC, GUILD, CAMP }
-
-## Gruppe, über die die Bauregeln alle Zonen finden.
+## Gruppe, über die die Bauregeln alle Plätze finden.
 const GROUP: StringName = &"build_zones"
 
-## Breite (x), Höhe (y) und Tiefe (z) der Zone.
+## Breite (x), Höhe (y) und Tiefe (z) des Platzes.
 @export var size: Vector3 = Vector3(10, 6, 10)
-@export var kind: Kind = Kind.PUBLIC
-## Lagerplatz einer Abteilung (GuildPlot): Hier bauen nur Mitglieder der Abteilung, der dieser Platz
-## gehört, und das Gebäude gehört dann der Abteilung. Leer = öffentliche Bauzone.
+## Zu welchem Lagerplatz einer Abteilung (GuildPlot) er gehört.
 @export var plot_id: String = ""
 
 

@@ -1,16 +1,13 @@
-# Regeln für Pfadiheime und Eigenheime in den Dörfern (data/balancing/homes.tres).
+# Regeln für Pfadiheime und Eigenheime, die man überall im Land abstecken kann (data/balancing/homes.tres).
 class_name HomeConfig
 extends Resource
 
 @export_group("Grundstück")
-## So weit ausserhalb des Dorfs (Meter ab Dorfrand) darf die Mitte eines Grundstücks noch liegen.
+## So nah am Dorfrand (Meter) gehört ein Heim noch zum Dorf – nur für den Namen in Meldungen und Chronik.
 @export var village_reach: float = 60.0
-## Höchstens so viele Pfadiheime und Eigenheime stehen in einem Dorf.
-@export var clubs_per_village: int = 4
-@export var homes_per_village: int = 12
 ## Grösster Höhenunterschied, der eingeebnet wird.
 @export var max_height_difference: float = 4.0
-## Breite der Böschung rund ums Grundstück.
+## Breite der Böschung rund ums Grundstück. So weit bleiben auch Häuser, Figuren, Bauten und die Schlucht weg.
 @export var falloff: float = 6.0
 ## Abstand zu Wegen und Bächen, zu Dorfhäusern, zu anderen Grundstücken und zur Dorfmitte.
 @export var road_gap: float = 1.5
@@ -20,6 +17,7 @@ extends Resource
 ## Beim Abstecken darf man so weit von der Mitte des Grundstücks weg stehen.
 @export var stake_reach: float = 45.0
 ## Weg vom Gartentor zur Strasse: Breite, Bodenschicht und grösste Länge.
+## Ist keine Strasse so nah, steht das Heim ohne Weg im Grünen.
 @export var path_width: float = 1.6
 @export var path_swatch: StringName = &"weg"
 @export var path_max_length: float = 70.0
@@ -62,7 +60,3 @@ func max_stage() -> int:
 
 func max_pieces(kind: HomePlotData.Kind) -> int:
 	return club_max_pieces if kind == HomePlotData.Kind.CLUB else home_max_pieces
-
-
-func max_plots(kind: HomePlotData.Kind) -> int:
-	return clubs_per_village if kind == HomePlotData.Kind.CLUB else homes_per_village

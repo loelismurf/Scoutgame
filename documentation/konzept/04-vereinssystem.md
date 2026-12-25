@@ -26,7 +26,7 @@ Schweizer Pfadibewegung, bleibt aber **spielerisch, einfach und eigenständig**.
    (verhindert unangemessene Inhalte und Urheberrechtsprobleme).
 3. **Krawattenfarben** der Abteilung festlegen (erscheinen automatisch an allen Mitgliedern).
 4. Kurze Beschreibung (aus Textbausteinen + kurzer Freitext, gefiltert).
-5. Grundstück für das **Vereinsheim** wählen: frei in einem Dorf mit Platz (E-046, [Bauen](../gameplay/bauen.md)).
+5. Grundstück für das **Vereinsheim** wählen: frei im ganzen Land, wo das Gelände passt (E-097, [Bauen](../gameplay/bauen.md)).
 
 **Beitreten:** Über das Abteilungsverzeichnis (Filter: aktiv zu welchen Zeiten, Schwerpunkt Bauen/Abenteuer/
 Lager, offen/auf Anfrage) oder per Einladung. Jeder Spieler ist in **genau einer** Abteilung.

@@ -99,7 +99,7 @@ func test_treehouse_needs_a_treehouse_tree() -> void:
 	assert_string_contains(refused.message, "Baumhaus-Baum")
 	var turned: Transform3D = _tree.placement().rotated_local(Vector3.UP, 0.8)
 	assert_false(Server.request_build(PLAYER_ID, "baumhaus", turned).ok, "verdreht auch nicht")
-	assert_true(Server.request_build(PLAYER_ID, "baumhaus", _tree.placement()).ok, "genau am Baum, ohne Bauzone")
+	assert_true(Server.request_build(PLAYER_ID, "baumhaus", _tree.placement()).ok, "genau am Baum")
 	await wait_physics_frames(2)
 	assert_eq(String(_site().get_meta(&"owner")), Permissions.player_owner(Server.get_state(PLAYER_ID).account_id))
 	assert_false(Server.request_build(PLAYER_ID, "baumhaus", _tree.placement()).ok, "der Baum ist besetzt")
@@ -114,9 +114,9 @@ func test_preview_snaps_to_the_tree() -> void:
 	await _stand_at((_main.get_node("World") as GameWorld).ground_position(Vector3(0, 0, 8)))
 	placer.start(GameData.get_building("baumhaus"))
 	await wait_physics_frames(3)
-	assert_string_contains(placer.missing_anchor_hint(), "Baumhaus-Baum", "Hinweis, solange kein Baum da ist")
+	assert_string_contains(placer.problem(), "Baumhaus-Baum", "Hinweis, solange kein Baum da ist")
 	await _stand_at(_tree.to_global(Vector3(0, 0, -5)))
-	assert_eq(placer.missing_anchor_hint(), "")
+	assert_eq(placer.problem(), "")
 	assert_true((placer.get("_placement") as Transform3D).is_equal_approx(_tree.placement()), "rastet am Baum ein")
 	assert_true(placer.get("_valid"), "Bauen erlaubt")
 	placer.cancel()
@@ -151,8 +151,7 @@ func test_climb_up_and_down_the_ladder() -> void:
 
 
 func test_tower_can_be_climbed_to_the_platform() -> void:
-	var zone: Node3D = _main.get_node("World/BuildZoneWaldrand")
-	var center: Vector3 = (_main.get_node("World") as GameWorld).ground_position(zone.global_position)
+	var center: Vector3 = (_main.get_node("World") as GameWorld).ground_position(Vector3(-86, 0, 46))
 	await _stand_at(center + Vector3(-0.93, 0, -4))
 	assert_true(Server.request_build(PLAYER_ID, "aussichtsturm", Transform3D(Basis(), center)).ok)
 	var site: BuildProject = _site()

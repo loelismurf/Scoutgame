@@ -61,7 +61,7 @@ Kapitel 1, Abteilung nach Kapitel 1, Dörfer nach 3.3. Q und R am Schluss.
 | L | [Läden, Energie und Truhe](#l-läden-energie-und-truhe) | 12 | | |
 | M | [Entdecken und Tiere](#m-entdecken-und-tiere) | 24 | | |
 | N | [Zeit, Wetter und Leute](#n-zeit-wetter-und-leute) | 13 | | |
-| O | [Dörfer, Eigenheim und Pfadiheim](#o-dörfer-eigenheim-und-pfadiheim) | 24 | | |
+| O | [Dörfer, Eigenheim und Pfadiheim](#o-dörfer-eigenheim-und-pfadiheim) | 26 | | |
 | P | [Lager](#p-lager) | 22 | | |
 | Q | [Abteilung](#q-abteilung) | 11 | | |
 | R | [Mehrspieler, Gruppe und Chat](#r-mehrspieler-gruppe-und-chat) | 16 | | |
@@ -227,7 +227,7 @@ Jede Aufgabe beginnt von selbst nach der vorigen. Zusätzlich bei jeder prüfen:
 |---|---|---|---|---|---|---|---|
 | F1 | **Feuerholz fürs Falkennest** | Förster Rüegg<br>sofort | 1. Hole Holz im Wäldchen<br>2. Bring das Holz der Eule beim Pfadiheim<br>3. Zünde das Feuer in der Feuerschale an<br>4. Erzähl Förster Rüegg davon | 50 XP, 20 Batzen, 3 × Brett | [Test-Quests](../gameplay/sammeln-quests-crafting-bauen.md#die-drei-test-quests) | ☐ | |
 | F2 | **Den Überblick behalten** | Margrit «Eule» Brunner<br>nach «Feuerholz fürs Falkennest» | 1. Steig auf den Aussichtspunkt<br>2. Lies die Tafel auf dem Aussichtspunkt<br>3. Erzähl der Eule, was du gesehen hast | 60 XP, 10 Batzen, 2 × Seil, 4 × Fasern | [Test-Quests](../gameplay/sammeln-quests-crafting-bauen.md#die-drei-test-quests) | ☐ | |
-| F3 | **Eine Bank fürs Falkennest** | Margrit «Eule» Brunner<br>nach «Den Überblick behalten» | 1. Stelle an der Werkbank 2 Bretter her<br>2. Baue eine Sitzbank in der Bauzone<br>3. Zeig der Eule die neue Bank | 60 XP, 20 Batzen, 2 × Zeltpflock, 4 × Stein | [Test-Quests](../gameplay/sammeln-quests-crafting-bauen.md#die-drei-test-quests) | ☐ | |
+| F3 | **Eine Bank fürs Falkennest** | Margrit «Eule» Brunner<br>nach «Den Überblick behalten» | 1. Stelle an der Werkbank 2 Bretter her<br>2. Baue eine Sitzbank, wo sie dir gefällt<br>3. Zeig der Eule die neue Bank | 60 XP, 20 Batzen, 2 × Zeltpflock, 4 × Stein | [Test-Quests](../gameplay/sammeln-quests-crafting-bauen.md#die-drei-test-quests) | ☐ | |
 | F4 | **Knotenkunde** | Margrit «Eule» Brunner<br>nach «Die Taufe» | 1. Knüpfe an der Knotentafel einen Samariterknoten<br>2. Knüpfe einen Achterknoten<br>3. Knüpfe einen Mastwurf<br>4. Zeig der Eule deine Knoten | 60 XP, 10 Batzen, 2 × Seil | [Knoten](../gameplay/minispiele.md#1-knoten-knotentafel) | ☐ | |
 | F5 | **Seilbrücke am Tannbach** | Luca<br>nach «Knotenkunde» | 1. Baut die Seilbrücke über den Tannbach (4 Seile, 6 Holz): eine Person hält das Seil am Ostufer, eine knüpft am Westufer den Mastwurf<br>2. Erzähl Luca, wie es war | 80 XP, 25 Batzen, 2 × Zeltpflock | [Seilbrücke](../gameplay/gruppenquests.md#im-spiel) | ☐ | |
 | F6 | **Ein Lied fürs Feuer** | Ayla<br>sofort | 1. Spiel am Feuer beim Falkennest «Funken»<br>2. Spiel «Am Tannbach»<br>3. Frag Ayla, wie es geklungen hat | 50 XP, 10 Batzen | [Musik](../gameplay/minispiele.md#6-musik-am-feuer) | ☐ | |
@@ -357,13 +357,13 @@ Bei jedem Rezept prüfen: Zutaten verschwinden, Ergebnis kommt in den Rucksack, 
 
 ## J. Bauen
 
-Bauzonen: Lagerwiese und Bauparzellen am Waldrand. Lagerbauten gehen nur auf dem Lagerfeld eines laufenden Lagers (Teil P).
+Gebaut wird überall, wo Platz ist (Teil V). Lagerbauten gehen nur rund um das eigene Lager (Teil P).
 
 | Nr. | Was tun | Erwartet | Doku | OK | Bemerkung |
 |---|---|---|---|---|---|
 | J1 | B, Maus über eine Kachel | Name, Beschreibung und Material mit eigenem Vorrat | [Baumenü](../gameplay/bauen.md#15-technik) | ☐ | |
 | J2 | Bau wählen, bewegen, mit R drehen | Vorschau grün oder rot, Drehung in 15°-Schritten | [Ablauf](../gameplay/bauen.md#13-ablauf) | ☐ | |
-| J3 | Ausserhalb der Bauzone, auf einem anderen Bau und ohne Material klicken | Bauen wird abgelehnt, mit Grund | [Ablauf](../gameplay/bauen.md#13-ablauf) | ☐ | |
+| J3 | Auf dem Weg, am Hang, auf einem anderen Bau und ohne Material klicken | Bauen wird abgelehnt, mit Grund | [Ablauf](../gameplay/bauen.md#13-ablauf) | ☐ | |
 | J4 | Rechtsklick und Esc während der Vorschau | Bauen bricht ab, kein Material weg | [Ablauf](../gameplay/bauen.md#13-ablauf) | ☐ | |
 | J5 | Eigenen Bau mit X abbauen | Alles Material zurück | [Ablauf](../gameplay/bauen.md#13-ablauf) | ☐ | |
 
@@ -468,7 +468,7 @@ Lage = x/z in Metern (x: Osten, z: Süden).
 | M20 | **Igel** (19–7 Uhr) | Pfadiheim, Lindwil | Rollt sich ein | [Tiere](../gameplay/tiere.md#wie-sie-sich-verhalten) | ☐ | |
 | M21 | **Rotkehlchen, Eichhörnchen, Murmeltier** | Pfadiheim, Wald, Alp | Flüchten | [Tiere](../gameplay/tiere.md#wie-sie-sich-verhalten) | ☐ | |
 | M22 | **Huhn, Ente, Steinadler** | Alp, Birkensee, in der Luft | Bewegen sich natürlich | [Tiere](../gameplay/tiere.md#wie-sie-sich-verhalten) | ☐ | |
-| M23 | **Tafeln lesen** | Wegkreuz, Pfadiheim, Aussichtspunkt, Bauzone | Text passt zum Ort | [Interaktion](../gameplay/bewegung-kamera-interaktion.md#wie-interaktion-funktioniert) | ☐ | |
+| M23 | **Tafeln lesen** | Wegkreuz, Pfadiheim, Aussichtspunkt | Text passt zum Ort | [Interaktion](../gameplay/bewegung-kamera-interaktion.md#wie-interaktion-funktioniert) | ☐ | |
 | M24 | **Laternen** an und aus | beim Pfadiheim | Licht wechselt | [Interaktion](../gameplay/bewegung-kamera-interaktion.md#wie-interaktion-funktioniert) | ☐ | |
 
 ## N. Zeit, Wetter und Leute
@@ -496,7 +496,7 @@ Lage = x/z in Metern (x: Osten, z: Süden).
 | O1 | Mit N ein Dorf im offenen Land besuchen | Kein Ladebildschirm, Dorfname am Eingang, danach mit Namen auf der Karte | [Dörfer](../architecture/welt-und-zonen.md#offenes-land-und-dörfer) | ☐ | |
 | O2 | B → Eigenheim → «Platz suchen» (6 Holz, 2 Seil) | Grundstück 16 × 16 m, grün oder rot mit Grund | [Ablauf](../gameplay/heime.md#ablauf) | ☐ | |
 | O3 | Zu nah an Weg, Haus, Hang, Baum versuchen | Ablehnung mit passendem Grund | [Ablauf](../gameplay/heime.md#ablauf) | ☐ | |
-| O4 | Abstecken | Boden wird eben, Weg zur Strasse entsteht, Schild mit Spielname | [Ablauf](../gameplay/heime.md#ablauf) | ☐ | |
+| O4 | Abstecken | Boden wird eben, Weg zur Strasse entsteht (wenn eine in der Nähe ist), Schild mit Spielname | [Ablauf](../gameplay/heime.md#ablauf) | ☐ | |
 | O5 | B auf dem Grundstück: Seiten Bauen, Räume, Ausbau, Baupläne, Material | Alle fünf Seiten funktionieren, Suche findet Elemente | [Ablauf](../gameplay/heime.md#ablauf) | ☐ | |
 | O6 | Boden, Wand, Tür, Dach, Treppe und Möbel setzen, R, Bild auf/ab | Einrasten im Raster, Möbel frei, Geschoss wechselt | [Bauregeln](../gameplay/heime.md#bauregeln) | ☐ | |
 | O7 | Wand ohne Boden, Dach ohne Wand | Wird abgelehnt | [Bauregeln](../gameplay/heime.md#bauregeln) | ☐ | |
@@ -514,9 +514,11 @@ Lage = x/z in Metern (x: Osten, z: Süden).
 | O19 | Im Heim benutzen: **Lagerregal** | Materiallager der Abteilung | [Räume](../gameplay/heime.md#räume) | ☐ | |
 | O20 | Im Heim benutzen: **Truhe** | Persönliche Truhe | [Räume](../gameplay/heime.md#räume) | ☐ | |
 | O21 | Im Heim benutzen: **Leiter, Tür** | Klettern, Tür geht von selbst auf | [Räume](../gameplay/heime.md#räume) | ☐ | |
-| O22 | «Umziehen» in ein anderes Dorf | Alles kommt mit, alter Platz wird frei | [Ablauf](../gameplay/heime.md#ablauf) | ☐ | |
+| O22 | «Umziehen» an einen anderen Ort | Alles kommt mit, alter Platz wird frei | [Ablauf](../gameplay/heime.md#ablauf) | ☐ | |
 | O23 | Leeres Eigenheim aufgeben | Grundstück ist weg, neues möglich | [Rechte](../gameplay/heime.md#wer-darf-was) | ☐ | |
 | O24 | Pfadiheim abstecken (Abteilung nötig, 10 Holz, 4 Seil) | 28 × 28 m, Schild mit Namen der Abteilung, Bezahlung auch aus dem Materiallager | [Rechte](../gameplay/heime.md#wer-darf-was) | ☐ | |
+| O25 | Eigenheim fern von jedem Dorf und im Tannental abstecken | Geht beides; ohne Strasse in der Nähe entsteht kein Weg | [Wo es nicht geht](../gameplay/heime.md#wo-es-nicht-geht) | ☐ | |
+| O26 | Neben Eule, Falkennest, Häusern von Lindwil und auf einem Laufweg versuchen | Ablehnung mit passendem Grund | [Wo es nicht geht](../gameplay/heime.md#wo-es-nicht-geht) | ☐ | |
 
 ## P. Lager
 
@@ -529,30 +531,30 @@ Tafel «Lager planen» beim Pfadiheim. Einmal ganz durchspielen.
 | P3 | Materialliste ansehen und auffüllen | Rot und grün stimmen; ohne Material kein Start | [7 Schritte](../gameplay/lager.md#2-die-7-schritte-prüfung-m5-testsintegrationtest_campgd) | ☐ | |
 | P4 | Ämtli verteilen | Höchstens 2 pro Person, selbst mindestens 1 | [Ämtli und Budget](../gameplay/lager.md#6-ämtli-lagerbudget-und-eigene-vorlagen-block-e-e-037) | ☐ | |
 | P5 | Budget: Beitrag ändern | Muss aufgehen; kleiner Überschuss ist «fair» | [Ämtli und Budget](../gameplay/lager.md#6-ämtli-lagerbudget-und-eigene-vorlagen-block-e-e-037) | ☐ | |
-| P6 | «Lager starten» | Zelte und Fahne erscheinen, eigenes Lagerfeld ist frei zum Bauen | [7 Schritte](../gameplay/lager.md#2-die-7-schritte-prüfung-m5-testsintegrationtest_campgd) | ☐ | |
+| P6 | «Lager starten» | Aufgabe «Ein Platz für das Lager»; nach dem Setzen stehen Zelte, Küche, Luca und Ayla dort | [7 Schritte](../gameplay/lager.md#2-die-7-schritte-prüfung-m5-testsintegrationtest_campgd) | ☐ | |
 
 ### Programmpunkte und Ämtli
 
 | Nr. | Aufgabe | Schritte | Belohnung | Doku | OK | Bemerkung |
 |---|---|---|---|---|---|---|
-| P7 | **Geländespiel** | 1. Finde den Posten am Waldrand (Karte!)<br>2. Hol das Zeichen beim Posten<br>3. Bring es zur Lagerfahne | 60 XP | [Aktivitäten](../gameplay/lager.md#3-lagervorlage-im-ecamp-format) | ☐ | |
+| P7 | **Geländespiel** | 1. Finde den Posten in der Umgebung (Karte!)<br>2. Hol das Zeichen beim Posten<br>3. Bring es zur Lagerfahne | 60 XP | [Aktivitäten](../gameplay/lager.md#3-lagervorlage-im-ecamp-format) | ☐ | |
 | P8 | **Knotenkurs** | 1. Knüpf zwei Knoten an der Knotentafel<br>2. Zeig Luca deine Knoten | 50 XP | [Aktivitäten](../gameplay/lager.md#3-lagervorlage-im-ecamp-format) | ☐ | |
 | P9 | **Kochen** | 1. Koch an der Kochstelle<br>2. Ruf Ayla zum Essen | 50 XP | [Aktivitäten](../gameplay/lager.md#3-lagervorlage-im-ecamp-format) | ☐ | |
-| P10 | **Lagerbau** | 1. Bau eine Sitzbank auf deinem Lagerfeld<br>2. Zeig Luca die Bank | 70 XP | [Aktivitäten](../gameplay/lager.md#3-lagervorlage-im-ecamp-format) | ☐ | |
-| P11 | **Nachtwanderung** | 1. Wandere zur Aussicht auf dem Falkenhügel<br>2. Erzähl Ayla, was du gesehen hast | 60 XP | [Aktivitäten](../gameplay/lager.md#3-lagervorlage-im-ecamp-format) | ☐ | |
-| P12 | **Zeltbau** | 1. Stell ein Zweierzelt auf dein Lagerfeld<br>2. Zeig Ayla dein Zelt | 70 XP | [Aktivitäten](../gameplay/lager.md#3-lagervorlage-im-ecamp-format) | ☐ | |
+| P10 | **Lagerbau** | 1. Bau in deinem Lager eine Sitzbank<br>2. Zeig Luca die Bank | 70 XP | [Aktivitäten](../gameplay/lager.md#3-lagervorlage-im-ecamp-format) | ☐ | |
+| P11 | **Nachtwanderung** | 1. Wandere zur Aussicht in der Nähe des Lagers<br>2. Erzähl Ayla, was du gesehen hast | 60 XP | [Aktivitäten](../gameplay/lager.md#3-lagervorlage-im-ecamp-format) | ☐ | |
+| P12 | **Zeltbau** | 1. Stell in deinem Lager ein Zweierzelt auf<br>2. Zeig Ayla dein Zelt | 70 XP | [Aktivitäten](../gameplay/lager.md#3-lagervorlage-im-ecamp-format) | ☐ | |
 | P13 | **Ämtli Feuer** | 1. Leg Feuerholz bei der Kochstelle bereit<br>2. Sag Luca, dass genug Holz da ist | 25 XP | [Ämtli und Budget](../gameplay/lager.md#6-ämtli-lagerbudget-und-eigene-vorlagen-block-e-e-037) | ☐ | |
 | P14 | **Ämtli Küche** | 1. Wasch das Lagergeschirr ab<br>2. Sag Ayla, dass die Küche sauber ist | 25 XP | [Ämtli und Budget](../gameplay/lager.md#6-ämtli-lagerbudget-und-eigene-vorlagen-block-e-e-037) | ☐ | |
 | P15 | **Ämtli Material** | 1. Ordne das Materialzelt<br>2. Melde Luca, was fehlt | 25 XP | [Ämtli und Budget](../gameplay/lager.md#6-ämtli-lagerbudget-und-eigene-vorlagen-block-e-e-037) | ☐ | |
 | P16 | **Ämtli Sanität** | 1. Prüf die Sanitätskiste<br>2. Zeig Ayla, wo das Pflaster ist | 25 XP | [Ämtli und Budget](../gameplay/lager.md#6-ämtli-lagerbudget-und-eigene-vorlagen-block-e-e-037) | ☐ | |
-| P17 | **Lager abbauen** | 1. Bau alles auf deinem Lagerfeld ab<br>2. Hilf der Falkennest, ihre Zelte abzubauen<br>3. Räum den Lagerplatz auf<br>4. Verabschiede dich von Luca | 40 XP | [Lagerfeld](../gameplay/bauen.md#14-das-lager-und-das-bauen) | ☐ | |
+| P17 | **Lager abbauen** | 1. Bau deine Lagerbauten ab<br>2. Hilf der Falkennest, ihre Zelte abzubauen<br>3. Räum den Lagerplatz auf<br>4. Verabschiede dich von Luca | 40 XP | [Lager](../gameplay/bauen.md#14-das-lager-und-das-bauen) | ☐ | |
 
 ### Abschluss
 
 | Nr. | Was tun | Erwartet | Doku | OK | Bemerkung |
 |---|---|---|---|---|---|
 | P18 | Mitten im Lager beenden und neu starten | Lager läuft an derselben Stelle weiter | [7 Schritte](../gameplay/lager.md#2-die-7-schritte-prüfung-m5-testsintegrationtest_campgd) | ☐ | |
-| P19 | Lager abschliessen, solange noch etwas steht | Geht nicht; erst nach vollständigem Abbau | [Lagerfeld](../gameplay/bauen.md#14-das-lager-und-das-bauen) | ☐ | |
+| P19 | Lager abschliessen, solange noch etwas steht | Geht nicht; erst nach vollständigem Abbau | [Lager](../gameplay/bauen.md#14-das-lager-und-das-bauen) | ☐ | |
 | P20 | Lager ganz abschliessen | Belohnung, Abzeichen «Erstes Lager» und «Die verschollene Expedition», Eintrag in der Lagerchronik | [7 Schritte](../gameplay/lager.md#2-die-7-schritte-prüfung-m5-testsintegrationtest_campgd) | ☐ | |
 | P21 | «Als Vorlage für Solo speichern» | Erscheint unter «Eigene Vorlagen» | [Ämtli und Budget](../gameplay/lager.md#6-ämtli-lagerbudget-und-eigene-vorlagen-block-e-e-037) | ☐ | |
 | P22 | Lagerplaner mit Docker (freiwillig): «Im Lagerplaner speichern» | Punkt ● statt ○, Lager erscheint in der Liste | [eCamp](../architecture/ecamp-integration.md#113-was-im-spiel-davon-ankommt-spielerisch) | ☐ | |
@@ -685,3 +687,17 @@ Doku zu U1 bis U9: [Ausbildung und Kurse](../gameplay/ausbildung-und-kurse.md).
 | U12 | Glocke putzen, Äste wegräumen, danach nochmals hingehen | Sichtbar sauber oder weg, kein [E], bis es die Aufgabe wieder gibt | ☐ | |
 | U13 | Alle 15 Knoten und 5 Bünde mit einem Seil nachknüpfen | Anleitung stimmt mit dem echten Knoten überein | ☐ | |
 | U14 | Pfadi-Pass, Wolf- und Pfadistufe | Echte Abzeichen, Zweisternwolf mit dem Original vergleichen | ☐ | |
+
+## V. Frei bauen und lagern
+
+Doku: [Bauen](../gameplay/bauen.md).
+
+| Nr. | Was tun | Erwartet | OK | Bemerkung |
+|---|---|---|---|---|
+| V1 | Sitzbank an fünf beliebigen Orten bauen, auch weit draussen | Geht überall, wo die Vorschau grün ist | ☐ | |
+| V2 | Vorschau auf Weg, Hang, Ufer, neben eine Tafel und in die Dorfmitte halten | Rot, und der Hinweis sagt, warum | ☐ | |
+| V3 | Lager starten und an drei verschiedenen Orten aufstellen (je ein Lager oder umziehen) | Zelte, Tisch und Figuren stehen sauber auf dem Boden | ☐ | |
+| V4 | Lagerplatz in den Wald halten | Hinweis nennt die Zahl der Bäume; nach dem Fällen geht es | ☐ | |
+| V5 | Geländespiel und Nachtwanderung an einem steilen Ort | Posten und Aussicht sind zu Fuss erreichbar | ☐ | |
+| V6 | Baumenü mit Haken «Für … bauen» | Bau gehört der Abteilung, andere Mitglieder können helfen | ☐ | |
+| V7 | Zu zweit: ins Lager der anderen Person gehen | Man sieht alles, kann aber nichts benutzen, bauen oder abbauen | ☐ | |

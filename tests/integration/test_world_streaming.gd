@@ -41,7 +41,7 @@ func test_far_away_zones_load_and_old_ones_unload() -> void:
 
 
 func test_gameplay_objects_stand_on_the_ground() -> void:
-	for path: String in ["GatherPoints/Steine1", "Interactables/LookoutSign", "BuildZone", "Interactables/Eule"]:
+	for path: String in ["GatherPoints/Steine1", "Interactables/LookoutSign", "Interactables/Eule"]:
 		var node: Node3D = _world.get_node(path)
 		var ground: float = _streamer.height_at(node.global_position.x, node.global_position.z)
 		assert_almost_eq(node.global_position.y, ground, 0.01, "%s steht auf dem Boden" % path)

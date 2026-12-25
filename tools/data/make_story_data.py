@@ -103,7 +103,7 @@ main("main_2_2", "Das Dorf hilft mit", "Allein schafft man kein Heim – das gan
       ("talk", "Erzähl der Eule, wer alles hilft", {"npc_id": "npc_eule"})],
      90, ["team", "organisation"], 20, ["main_2_1"])
 main("main_2_3", "Eine Feuerstelle fürs Heim", "Zu einem Pfadiheim gehört eine richtige Feuerstelle.",
-     "Bau in der Bauzone bei der Lagerwiese eine Feuerstelle aus Steinen. Mit B öffnest du das Baumenü.",
+     "Bau eine Feuerstelle aus Steinen, wo es dir gefällt. Nur nicht auf dem Weg. Mit B öffnest du das Baumenü.",
      "Eine Feuerstelle, ein Dach, Freunde im Dorf – das Falkennest hat wieder ein Zuhause.",
      [("build", "Bau eine Feuerstelle", {"building": "feuerstelle"}),
       ("talk", "Zeig sie der Eule", {"npc_id": "npc_eule"})],

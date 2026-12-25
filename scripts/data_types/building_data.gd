@@ -2,7 +2,7 @@
 class_name BuildingData
 extends Resource
 
-const IN_BUILD_ZONE: int = 1
+const IN_THE_OPEN: int = 1
 const IN_CAMP: int = 2
 
 ## Eindeutiger Schlüssel, z. B. «sitzbank». Nie ändern.
@@ -17,13 +17,15 @@ const IN_CAMP: int = 2
 @export var scene: PackedScene
 ## Grundfläche und Höhe (Breite x, Höhe y, Tiefe z) für die Prüfung «ist da Platz?».
 @export var footprint: Vector3 = Vector3.ONE
-## Art des festen Bauplatzes (BuildAnchor.kind), z. B. «baumhaus_baum». Leer = irgendwo in einer Bauzone.
+## Art des festen Bauplatzes (BuildAnchor.kind), z. B. «baumhaus_baum». Leer = überall, wo Platz ist.
 @export var anchor: String = ""
 ## Hinweis, wenn kein solcher Platz in der Nähe ist, z. B. «Ein Baumhaus braucht einen Baumhaus-Baum.».
 @export var anchor_hint: String = ""
 
-## Wo man das aufstellen darf. Bauzone = öffentliche Zonen und Abteilungsplätze.
-@export_flags("Bauzone", "Lagerfeld") var allowed_in: int = IN_BUILD_ZONE
+## Wofür das ist: überall im Land (bleibt stehen) und/oder als Lagerbau (nur beim eigenen Lager, wird am Schluss abgebaut).
+@export_flags("Überall", "Im Lager") var allowed_in: int = IN_THE_OPEN
+## Das ist der Lagerplatz selbst (CampSite).
+@export var is_camp_site: bool = false
 
 ## Bau des ganzen Tals: steht an einem festen Ort (CommunitySite) und nicht im Baumenü.
 @export var community: bool = false
@@ -41,9 +43,14 @@ func create_instance() -> Node3D:
 	return scene.instantiate()
 
 
-## Darf dieser Bau in dieser Art Zone stehen?
-func is_allowed_in(kind: BuildZone.Kind) -> bool:
-	return allowed_in & (IN_CAMP if kind == BuildZone.Kind.CAMP else IN_BUILD_ZONE) != 0
+## Darf man das überall aufstellen, auch ohne Lager?
+func is_free() -> bool:
+	return allowed_in & IN_THE_OPEN != 0
+
+
+## Gehört das zu einem Lager?
+func is_for_camp() -> bool:
+	return allowed_in & IN_CAMP != 0
 
 
 func is_project() -> bool:

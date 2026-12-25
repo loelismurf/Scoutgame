@@ -36,7 +36,7 @@ Diese sichtbare Veränderung ist das wichtigste erzählerische Mittel.
 | **Lindwil** (Dorf) | Holzhäuser, Brunnen, Dorfplatz, Laden, Bäckerei, Gemeindehaus, Bahnhof | Nebenmissionen, Jobs, Händler, Tagesaufgaben, sozialer Treffpunkt | Slice |
 | **Fuchsenwald** | Mischwald, Bach, Lichtungen, Fuchsbau, alter Hochsitz | Naturkunde, Spuren lesen, Sammeln, Orientierung, versteckte Orte | Slice |
 | **Pfadiheim «Falkennest»** | Altes Holzhaus am Waldrand, verwildert | Zentraler Treffpunkt, Hauptgeschichte, Abteilungssitz | Slice |
-| **Lagerwiese Birkenried** | Flache Wiese mit Bach und Feuerstelle | Gemeinsame Lager, Lagerbauten, Bauzone | Slice |
+| **Lagerwiese Birkenried** | Flache Wiese mit Bach und Feuerstelle | Gemeinsame Lager, Lagerbauten | Slice |
 | **Spiegelsee** | Bergsee mit Badeplatz, Steg, Bootsverleih | Angeln, Schwimmen, Kanu, Entspannen | Alpha |
 | **Alp Sonnenegg** | Bauernhof, Kühe, Ziegen, Käserei | Tierpflege, Jobs, Lieferungen | Alpha |
 | **Gratspitz & Wanderwege** | Bergpfade, Aussichtspunkte, Steinmänner | Wandern, Klettern, Orientierungsläufe | Alpha |
@@ -44,11 +44,9 @@ Diese sichtbare Veränderung ist das wichtigste erzählerische Mittel.
 | **Brunnstadt** | Kleine Stadt mit Altstadt, Markt, Bahnhof | Mehr NPCs, grössere Händler, Stadt-Quests | Ausbau |
 | **Nebeltal** | Abgelegenes Tal, Ruine «Hohenfels», Tropfsteinhöhle | Besondere Abenteuer, Story-Finale | Ausbau |
 
-**Bauzonen:** Gebaut werden darf nur an ausgewiesenen Orten: **Eigenheim** und **Vereinsheim** an einer
-freien Stelle in einem Dorf (ist es voll, entsteht automatisch ein neues), **Lagerbauten** auf der Lagerwiese (nur während des
-Lagers), dazu die Bauparzellen am Waldrand und bestimmte Baumhaus-Bäume. Details:
-[Bauen](../gameplay/bauen.md), E-046. Der Wald selbst bleibt Natur. Das ist erzählerisch
-begründet (Förster Rüegg achtet darauf) und technisch nötig (Performance, Übersicht).
+**Bauen:** Gebaut wird überall, wo Platz ist: nicht auf Wegen, im Wasser, am Steilhang oder in der Dorfmitte. Auch das **Lager** steht,
+wo man will. **Eigenheim** und **Vereinsheim** gehören an eine freie Stelle in einem Dorf (ist es voll, entsteht automatisch ein neues),
+Baumhäuser an Baumhaus-Bäume. Eine Obergrenze pro Person hält die Landschaft frei. Details: [Bauen](../gameplay/bauen.md), E-046, E-096.
 
 ## 3.3 Die lebendige Welt
 

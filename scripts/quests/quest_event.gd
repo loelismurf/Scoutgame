@@ -12,8 +12,8 @@ const BUILDING_BUILT: StringName = &"building_built"
 const PFADINAME_CHOSEN: StringName = &"pfadiname_chosen"
 ## Ein Dorf im offenen Land betreten (auch, wenn man es schon kennt); target_id = Kennung des Dorfes.
 const VILLAGE_VISITED: StringName = &"village_visited"
-## Auf dem eigenen Lagerfeld wurde abgebaut; amount = wie viele Lagerbauten noch stehen.
-const CAMP_FIELD_CHANGED: StringName = &"camp_field_changed"
+## Im eigenen Lager wurde abgebaut; amount = wie viele Lagerbauten noch stehen.
+const CAMP_BUILDS_CHANGED: StringName = &"camp_builds_changed"
 ## Minispiel geschafft; target_id z. B. «knot:mastwurf».
 const MINIGAME_DONE: StringName = &"minigame_done"
 ## Die gesuchte Stelle auf der Karte angeklickt; target_id = MapObjective.mark_id.
@@ -25,7 +25,7 @@ var type: StringName
 var target_id: String
 ## Menge, z. B. Anzahl hergestellter Gegenstände.
 var amount: int
-## BUILDING_BUILT: auf einem Lagerfeld gebaut?
+## BUILDING_BUILT: im eigenen Lager gebaut?
 var in_camp: bool = false
 ## Von einem Gruppenmitglied geteilt: zählt nur für Gruppenquests (QuestData.group_mode ≠ «solo»).
 var group_only: bool = false

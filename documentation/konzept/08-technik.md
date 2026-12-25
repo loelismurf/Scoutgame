@@ -296,7 +296,7 @@ Client zeigt an. Der Client verändert wichtige Zustände nie selbst.
 | Welt-Instanz | 8–12 (Startwert, Lasttest in Phase 3) | Öffentliche Welt |
 | Story-Instanz | 1–4 | Story-Orte in persönlichem Zustand |
 
-Vereinsheime und Eigenheime stehen in den Dörfern der Welt-Instanz, nicht in eigenen Instanzen (E-046).
+Vereinsheime und Eigenheime stehen frei in der Welt-Instanz, nicht in eigenen Instanzen (E-046, E-097).
 
 **Alpha-Vereinfachung:** Ein Serverprogramm betreibt **eine** Welt (mit ihren Story-Instanzen).
 Mehrere Welten mit gemeinsamer Datenbank sind erst Phase 5.

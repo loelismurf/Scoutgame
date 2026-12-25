@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BuildingData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/building_data.gd" id="1_building_data"]
+[ext_resource type="PackedScene" path="res://scenes/camp/camp_site.tscn" id="scene"]
+[ext_resource type="Texture2D" path="res://assets/icons/buildings/lagerplatz.png" id="icon"]
+
+[resource]
+script = ExtResource("1_building_data")
+id = "lagerplatz"
+display_name = "Lagerplatz"
+description = "Hier steht dein Lager: Zelte, Küche, Fahne. Such dir irgendwo im Land eine schöne Stelle, 22 × 22 m, einigermassen eben und ohne Bäume."
+icon = ExtResource("icon")
+scene = ExtResource("scene")
+footprint = Vector3(22, 3, 22)
+allowed_in = 2
+is_camp_site = true

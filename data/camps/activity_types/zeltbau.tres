@@ -8,7 +8,7 @@
 
 [sub_resource type="Resource" id="Objective_0"]
 script = ExtResource("3_build_objective")
-description = "Stell ein Zweierzelt auf dein Lagerfeld"
+description = "Stell in deinem Lager ein Zweierzelt auf"
 building = ExtResource("4_lagerzelt")
 in_camp = true
 
@@ -21,7 +21,7 @@ npc_id = "npc_ayla"
 script = ExtResource("1_type")
 id = "zeltbau"
 display_name = "Zeltbau"
-description = "Ohne Zelt kein Lager! Stell auf deinem Lagerfeld ein Zweierzelt auf."
+description = "Ohne Zelt kein Lager! Stell in deinem Lager ein Zweierzelt auf."
 objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
 reward_xp = 70
 reward_skills = Array[String](["baukunst", "handwerk"])

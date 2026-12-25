@@ -35,7 +35,7 @@ icon = ExtResource("i_knoten")
 [sub_resource type="Resource" id="Page_4"]
 script = ExtResource("2_page")
 title = "Und danach?"
-text = "Zieh los in die anderen Dörfer. Gründe mit anderen eine Abteilung oder tritt einer bei, und baut euer eigenes Pfadiheim, wo es euch gefällt. In jedem Dorf haben mehrere Platz.\n\n{key:next_village}: nächstes Dorf zeigen\n{key:toggle_guild}: Abteilung"
+text = "Zieh los in die anderen Dörfer. Gründe mit anderen eine Abteilung oder tritt einer bei, und baut euer eigenes Pfadiheim, wo es euch gefällt: im Dorf, im Wald oder ganz für euch.\n\n{key:next_village}: nächstes Dorf zeigen\n{key:toggle_guild}: Abteilung"
 icon = ExtResource("i_waldhuette")
 
 [resource]

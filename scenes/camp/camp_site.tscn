@@ -15,6 +15,10 @@
 [ext_resource type="PackedScene" path="res://scenes/buildings/camp/pennant_line.tscn" id="14_pennants"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/camp/picnic_table.tscn" id="15_picnic"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/camp/flagpole.tscn" id="16_flagpole"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/knot_table.tscn" id="17_knots"]
+[ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="18_npc"]
+[ext_resource type="Resource" path="res://data/npcs/npc_luca.tres" id="19_luca"]
+[ext_resource type="Resource" path="res://data/npcs/npc_ayla.tres" id="20_ayla"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_area"]
 size = Vector3(10, 4, 10)
@@ -25,101 +29,125 @@ script = ExtResource("1_site")
 [node name="Tents" type="Node3D" parent="."]
 
 [node name="Tent0" parent="Tents" instance=ExtResource("11_tent")]
-position = Vector3(-8, 0, 11)
+position = Vector3(-8.5, 0, 8.5)
 rotation_degrees = Vector3(0, 20, 0)
 
 [node name="Tent1" parent="Tents" instance=ExtResource("11_tent")]
-position = Vector3(-2, 0, 12)
+position = Vector3(-5, 0, 9)
 rotation_degrees = Vector3(0, 0, 0)
 
 [node name="Tent2" parent="Tents" instance=ExtResource("11_tent")]
-position = Vector3(4, 0, 11)
+position = Vector3(-1.8, 0, 8.8)
 rotation_degrees = Vector3(0, -15, 0)
 
 [node name="TentGroup" parent="Tents" instance=ExtResource("12_group")]
-position = Vector3(1, 0, 18)
+position = Vector3(6.2, 0, 6.2)
 
 [node name="Gate" parent="." instance=ExtResource("13_gate")]
-position = Vector3(0, 0, -7)
+position = Vector3(0, 0, -10)
 
 [node name="PennantsLeft" parent="." instance=ExtResource("14_pennants")]
-position = Vector3(-5.4, 0, -7.2)
+position = Vector3(-5.4, 0, -10.2)
 
 [node name="PennantsRight" parent="." instance=ExtResource("14_pennants")]
-position = Vector3(5.4, 0, -7.2)
+position = Vector3(5.4, 0, -10.2)
 
 [node name="PicnicTable1" parent="." instance=ExtResource("15_picnic")]
-position = Vector3(-8.2, 0, 3.2)
+position = Vector3(-5.7, 0, 0.2)
 rotation_degrees = Vector3(0, 90, 0)
 
 [node name="PicnicTable2" parent="." instance=ExtResource("15_picnic")]
-position = Vector3(-8.2, 0, 6.4)
+position = Vector3(-5.7, 0, 3.4)
 rotation_degrees = Vector3(0, 84, 0)
 
 [node name="FlagPole" parent="." instance=ExtResource("16_flagpole")]
-position = Vector3(10, 0, 2)
+position = Vector3(9, 0, -5)
 
 [node name="Fahne" parent="." instance=ExtResource("10_point")]
-position = Vector3(10, 0, 2)
+position = Vector3(9, 0, -5)
 interaction_id = "camp_fahne"
 prompt_text = "Zur Lagerfahne bringen"
 label_text = "Lagerfahne"
 
 [node name="Kochstelle" parent="." instance=ExtResource("2_kitchen")]
-position = Vector3(-12, 0, 5)
+position = Vector3(-9.5, 0, 2)
 rotation_degrees = Vector3(0, 90, 0)
 interaction_id = "camp_kochstelle"
 prompt_text = "Kochen"
 label_text = "Kochstelle"
 
 [node name="Zelte" parent="." instance=ExtResource("3_crate")]
-position = Vector3(-5, 0, 9)
+position = Vector3(-3.2, 0, 6)
 interaction_id = "camp_zelte"
 prompt_text = "Zelte abbauen"
 label_text = "Zeltmaterial"
 
 [node name="Aufraeumen" parent="." instance=ExtResource("4_litter")]
-position = Vector3(8, 0, 10)
+position = Vector3(4, 0, -5)
 interaction_id = "camp_aufraeumen"
 prompt_text = "Aufräumen"
 label_text = "Abfall"
 
 [node name="Abwasch" parent="." instance=ExtResource("10_point")]
-position = Vector3(-11.5, 0, 6.5)
+position = Vector3(-9, 0, 3.6)
 interaction_id = "camp_abwasch"
 prompt_text = "Abwaschen"
 label_text = "Abwasch (Ämtli Küche)"
 
 [node name="Feuerholz" parent="." instance=ExtResource("9_woodpile")]
-position = Vector3(-12.2, 0, 9.4)
+position = Vector3(-9.7, 0, 5.6)
 rotation_degrees = Vector3(0, 90, 0)
 interaction_id = "camp_feuerholz"
 prompt_text = "Feuerholz bereitlegen"
 label_text = "Feuerholz (Ämtli Feuer)"
 
 [node name="Materialzelt" parent="." instance=ExtResource("3_crate")]
-position = Vector3(1, 0, 13.2)
+position = Vector3(1.4, 0, 6)
 interaction_id = "camp_materialzelt"
 prompt_text = "Material ordnen"
 label_text = "Materialzelt (Ämtli Material)"
 
 [node name="Sanikiste" parent="." instance=ExtResource("8_chest")]
-position = Vector3(7, 0, 6)
+position = Vector3(9.5, 0, 0)
 rotation_degrees = Vector3(0, -90, 0)
 interaction_id = "camp_sanikiste"
 prompt_text = "Sanitätskiste prüfen"
 label_text = "Sanitätskiste (Ämtli Sanität)"
 
-[node name="Posten" parent="." instance=ExtResource("5_waymark") groups=["snap_to_ground"]]
-position = Vector3(-56, 0, -42)
+[node name="Posten" parent="." instance=ExtResource("5_waymark")]
+position = Vector3(0, 0, 14)
 interaction_id = "camp_posten"
 prompt_text = "Posten-Zeichen holen"
 label_text = "Posten"
 
-[node name="PostenLocation" type="Area3D" parent="." groups=["snap_to_ground"]]
-position = Vector3(-56, 0, -42)
+[node name="PostenLocation" type="Area3D" parent="."]
+position = Vector3(0, 0, 14)
 script = ExtResource("7_location")
 location_id = "camp_posten_wald"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="PostenLocation"]
 shape = SubResource("BoxShape3D_area")
+
+[node name="AussichtLocation" type="Area3D" parent="."]
+position = Vector3(0, 0, 14)
+script = ExtResource("7_location")
+location_id = "camp_aussicht"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="AussichtLocation"]
+shape = SubResource("BoxShape3D_area")
+
+[node name="KnotTable" parent="." instance=ExtResource("17_knots")]
+position = Vector3(-8.5, 0, -7)
+rotation_degrees = Vector3(0, 35, 0)
+
+[node name="Luca" parent="." instance=ExtResource("18_npc")]
+position = Vector3(3, 0, 0.5)
+rotation_degrees = Vector3(0, 180, 0)
+data = ExtResource("19_luca")
+use_schedule = false
+
+[node name="Ayla" parent="." instance=ExtResource("18_npc")]
+position = Vector3(-3, 0, -3)
+rotation_degrees = Vector3(0, 180, 0)
+data = ExtResource("20_ayla")
+use_schedule = false

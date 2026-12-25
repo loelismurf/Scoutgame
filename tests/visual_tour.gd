@@ -6,7 +6,7 @@
 # Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
 # Mit -- --grafik=ultra (oder hoch, sehr_niedrig …) gilt dieses Grafikprofil; die echten Einstellungen
 # bleiben unberührt (eigene Datei user://tour/settings.cfg).
-# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, natur, dorf, heim, bauheim, wegmarken, orte, lager, truhe, figuren, bewegungen, tiere, effekte, fenster, licht, geschichte, entdeckungen, kompass, knoten, tagesplan, abbauen, spieltest, ausbildung, anzeige, wege) nur diesen
+# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, natur, dorf, heim, bauheim, wegmarken, orte, lager, truhe, figuren, bewegungen, tiere, effekte, fenster, licht, geschichte, entdeckungen, kompass, knoten, tagesplan, abbauen, spieltest, ausbildung, anzeige, wege, frei) nur diesen
 # Teil (schneller beim Prüfen einzelner Fenster).
 # Mit -- --fps misst die Tour an jedem Aussichtspunkt die Bildrate (ohne VSync, nach dem Nachladen der Welt).
 extends Node
@@ -172,6 +172,14 @@ func _run() -> void:
 		await _tour_harvest()
 		get_tree().quit()
 		return
+	if _only == "frei":
+		await _tour_free_building(state)
+		get_tree().quit()
+		return
+	if _only == "heimfrei":
+		await _tour_free_homes(state)
+		get_tree().quit()
+		return
 	if _only == "entdeckungen":
 		await _tour_discoveries()
 		get_tree().quit()
@@ -217,7 +225,7 @@ func _run() -> void:
 	await _save("06_baumenue")
 	_hud.close_panel()
 
-	await _teleport(_node("BuildZone").global_position + Vector3(0, 0.1, 6))
+	await _teleport((_main.get_node("World") as GameWorld).ground_position(Vector3(16, 0, 12)) + Vector3(0, 0.1, 6))
 	(_player.get_node("BuildPlacer") as BuildPlacer).start(GameData.get_building("feuerstelle"))
 	await _save("07_bauvorschau")
 
@@ -327,8 +335,9 @@ func _run() -> void:
 	await _save("35e_lagerbudget")
 	camp_panel.show_tab(CampPanel.TAB_PROGRAM)
 	_hud.close_panel()
-	state.camp.set_phase(CampState.RUNNING)
-	await _view(Vector3(16, 0, 2), Vector3(0, 0, 1), "36_lager_wiese")
+	_tour_stake(state, Vector2(23.5, 47))
+	await _view(Vector3(23.5, 0, 33), Vector3(0, 0, 1), "36_lager_wiese")
+	Server.camps.ground.leave(Server.LOCAL_PLAYER_ID)
 	state.camp.cancel()
 
 	await _tour_guilds(state)
@@ -344,14 +353,15 @@ func _tour_projects(state: PlayerState) -> void:
 	if state.account_id.is_empty():
 		state.account_id = "tour"
 	var world: GameWorld = _main.get_node("World")
-	var center: Vector3 = world.ground_position(_node("BuildZoneWaldrand").global_position)
+	var center: Vector3 = world.ground_position(Vector3(-86, 0, 46))
 	_player.restore_transform(center + Vector3(0, 0.2, -7.5), PI)
 	await _frames(20)
 	var skills: Array[String] = ["baukunst"]
 	while state.progression.skill_level("baukunst") < 4:
 		state.progression.add_xp(50, skills)
 	Server.request_build(Server.LOCAL_PLAYER_ID, "waldhuette", Transform3D(Basis(), center))
-	var site := get_tree().get_first_node_in_group(BuildProject.GROUP) as BuildProject
+	var site := get_tree().get_nodes_in_group(BuildProject.GROUP).filter(func(project: Node) -> bool:
+		return String(project.get_meta(&"building_id")) == "waldhuette")[0] as BuildProject
 	for stage_index: int in 2:
 		_tour_finish_stage(state, site)
 	state.inventory.add("bretter", 6)
@@ -369,7 +379,7 @@ func _tour_projects(state: PlayerState) -> void:
 	await _tour_large_projects(state, center)
 
 
-# Aussichtsturm (in der Bauzone) und Baumhaus (am Baumhaus-Baum): halb fertig und fertig.
+# Aussichtsturm (auf der Wiese) und Baumhaus (am Baumhaus-Baum): halb fertig und fertig.
 func _tour_large_projects(state: PlayerState, zone_center: Vector3) -> void:
 	var world: GameWorld = _main.get_node("World")
 	var skills: Array[String] = ["baukunst"]
@@ -383,7 +393,7 @@ func _tour_large_projects(state: PlayerState, zone_center: Vector3) -> void:
 	await _tour_complete(state, tower)
 	await _photo(Vector3(tower_at.x + 3, 1.7, tower_at.z - 13), Vector3(tower_at.x, 4.2, tower_at.z), "44_turm_fertig")
 	await _photo(Vector3(tower_at.x + 1.6, 9.9, tower_at.z + 1.6), Vector3(tower_at.x - 3, 9.0, tower_at.z - 14), "45_turm_aussicht")
-	# Der Baum schaut nach Süden zur Bauzone (+Z), die Leiter steht auf der Westseite.
+	# Der Baum schaut nach Süden (+Z), die Leiter steht auf der Westseite.
 	var house: BuildProject = await _tour_place(state, "baumhaus", tree.placement(), 2)
 	await _photo(Vector3(tree_at.x - 4, 1.7, tree_at.z + 9), Vector3(tree_at.x, 3.6, tree_at.z), "46_baumhaus_baustelle")
 	await _tour_complete(state, house)
@@ -669,7 +679,7 @@ func _find_land(sampler: TerrainSampler, village: SettlementPlan, data: HomePlot
 				var site := HomeRules.Site.new()
 				site.village = village
 				HomeRules.check_land(sampler, data, placement, site, others)
-				if site.problem.is_empty():
+				if not site.path.is_empty():
 					others.append(HomeRules.Neighbour.new(HomeRules.site_rect(data, placement), site.path))
 					placement.origin.y = site.height
 					return placement
@@ -1150,12 +1160,13 @@ func _tour_waymarks() -> void:
 
 # Lagerbauten (Grafik-Auftrag 6): Lagerplatz, Werkbank, Materiallager, Abteilungsplatz, Hängebrücke, Unterstand.
 func _tour_camp_buildings(state: PlayerState) -> void:
-	state.camp.set_phase(CampState.RUNNING)
-	await _photo(Vector3(12, 1.7, -4), Vector3(17, 1.4, 14), "l1_lagertor")
-	await _photo(Vector3(10.5, 1.7, 14), Vector3(3.5, 0.7, 17.5), "l2_kueche")
-	await _photo(Vector3(16, 1.7, 16), Vector3(15, 1.0, 28), "l3_zelte")
-	await _photo(Vector3(17.5, 1.6, 21), Vector3(20, 0.6, 24), "l3b_zelt_nah")
-	await _photo(Vector3(4.5, 1.7, 26), Vector3(20, 2.6, 13), "l4_lagerplatz")
+	_tour_stake(state, Vector2(23.5, 47))
+	await _photo(Vector3(20, 1.7, 31), Vector3(23.5, 1.4, 45), "l1_lagertor")
+	await _photo(Vector3(20, 1.7, 47), Vector3(13, 0.7, 50.5), "l2_kueche")
+	await _photo(Vector3(24, 1.7, 46), Vector3(22, 1.0, 56), "l3_zelte")
+	await _photo(Vector3(24, 1.6, 50), Vector3(21, 0.6, 56), "l3b_zelt_nah")
+	await _photo(Vector3(37, 5, 35), Vector3(23, 0.6, 48), "l4_lagerplatz")
+	Server.camps.ground.leave(Server.LOCAL_PLAYER_ID)
 	state.camp.cancel()
 	await _photo(Vector3(3.6, 1.6, -19), Vector3(6.8, 0.7, -20.5), "l5_werkbank")
 	if state.account_id.is_empty():
@@ -1335,3 +1346,104 @@ func _tour_knots() -> void:
 		board.show_hint = true
 		await _save("32_knotentafel_" + id)
 	_hud.close_panel()
+
+
+# Ein laufendes Lager an einer beliebigen Stelle.
+func _tour_stake(state: PlayerState, place: Vector2) -> void:
+	if state.account_id.is_empty():
+		state.account_id = "tour"
+	var template: CampTemplate = GameData.get_camp_template("wochenendlager_falkennest")
+	state.camp.start_planning(template)
+	state.camp.set_program(template.suggested_program)
+	state.camp.set_phase(CampState.RUNNING)
+	var middle: Vector3 = (_main.get_node("World") as GameWorld).ground_position(Vector3(place.x, 0, place.y))
+	state.camp.set_place({"id": "tour_lager", "x": middle.x, "y": middle.y, "z": middle.z, "turn": 0.0})
+	Server.camps.resume(Server.LOCAL_PLAYER_ID)
+
+
+# Freies Bauen (E-096): Lagerplatz als Vorschau, wo es nicht geht, ein Lager und eine Bank irgendwo im offenen Land.
+func _tour_free_building(state: PlayerState) -> void:
+	var world: GameWorld = _main.get_node("World")
+	_tour_stake(state, Vector2(23.5, 47))
+	Server.camps.ground.leave(Server.LOCAL_PLAYER_ID)
+	state.camp.place = {}
+	for item_id: String in ["holz", "bretter", "stein", "blache", "zeltpflock"]:
+		state.inventory.add(item_id, 20)
+	_hud.open_panel(_main.get_node("HUD/Root/Menus/BuildMenuPanel") as Control)
+	await _save("f0_baumenue")
+	_hud.close_panel()
+	var plan: BuildingData = GameData.get_building("lagerplatz")
+	var spot := Vector3.INF
+	for index: int in 400:
+		var x: float = 700 + (index % 20) * 40
+		var z: float = -900 + floorf(index / 20.0) * 90
+		var here: Vector3 = world.ground_position(Vector3(x, 0, z))
+		var tilt: float = absf(world.streamer.height_at(x - 10.0, z) - world.streamer.height_at(x + 10.0, z))
+		if tilt > 3.4 and world.streamer.sampler.is_tree_free(x, z) and BuildRules.check_ground(_player, plan, Transform3D(Basis(), here)).is_empty():
+			_player.restore_transform(here + Vector3(0, 0.2, -13), PI)
+			await _frames(30)
+			if BuildRules.check_placement(_player, plan, Transform3D(Basis(), here), state.account_id).is_empty():
+				spot = here
+				break
+	print("Lager im offenen Land: ", spot)
+	var placer := _player.get_node("BuildPlacer") as BuildPlacer
+	placer.start(plan)
+	await _frames(40)
+	await _save("f1_vorschau")
+	placer.cancel()
+	print("Setzen: ", Server.request_build(Server.LOCAL_PLAYER_ID, "lagerplatz", Transform3D(Basis(), spot)).message)
+	await _frames(40)
+	var flat := Vector3(spot.x, 0, spot.z)  # _photo misst Höhen ab dem Boden
+	await _photo(flat + Vector3(14, 6, -14), flat, "f2_lager_offen")
+	await _photo(flat + Vector3(1, 1.8, -7), flat + Vector3(0, 1, 4), "f3_lager_innen")
+	var site: Node3D = get_tree().get_first_node_in_group(CampSite.GROUP)
+	var post: Vector3 = (site.get_node("Posten") as Node3D).global_position
+	post.y = 0.0
+	await _photo(post + Vector3(3, 2, -4), post + Vector3(0, 0.6, 0), "f4_posten")
+	_player.restore_transform(world.ground_position(Vector3(0, 0, 14)) + Vector3(0, 0.2, 0), 0.0)
+	placer.start(GameData.get_building("sitzbank"))
+	await _frames(40)
+	await _save("f5_auf_dem_weg")
+	placer.cancel()
+
+
+# Heime ohne Dorf (E-097): eines im Tannental, ein Pfadiheim allein im offenen Land.
+func _tour_free_homes(state: PlayerState) -> void:
+	var world: GameWorld = _main.get_node("World")
+	var sampler: TerrainSampler = world.streamer.sampler
+	state.account_id = "tour"
+	for part: Array in [["grundstueck_eigenheim", "eigenheim", Vector2(-300, -300), 23.0, "player:tour", "q1_tannental"],
+			["grundstueck_pfadiheim", "pfadiheim", Vector2(700, -900), 40.0, "player:nachbar", "q2_offen"]]:
+		var data := GameData.get_building(part[0]) as HomePlotData
+		for index: int in 900:
+			var spot: Vector2 = part[2] + Vector2(index % 30, floorf(index / 30.0)) * part[3]
+			var placement: Transform3D = HomeRules.snap_site(data, Vector3(spot.x, 0, spot.y), index % 4)
+			var site := HomeRules.Site.new()
+			HomeRules.check_land(sampler, data, placement, site, [])
+			if not site.problem.is_empty() or not sampler.is_tree_free(spot.x, spot.y) or site.path.is_empty() == (index % 2 == 0 and part[1] == "eigenheim"):
+				continue
+			await _teleport(world.ground_position(Vector3(spot.x, 0.0, spot.y), 0.3))
+			await _frames(60)
+			site = HomeRules.check_site(get_tree(), data, placement)
+			if not site.problem.is_empty():
+				continue
+			if part[1] == "eigenheim":
+				var placer := _player.get_node("HomePlacer") as HomePlacer
+				placer.start_stake(data)
+				await _frames(40)
+				await _save("q0_abstecken")
+				placer.stop()
+			placement.origin.y = site.height
+			var plot: HomePlot = Server._spawn_building(get_tree().get_first_node_in_group(BuildRules.CONTAINER_GROUP), data, placement, Uuid.v4(), part[4])
+			plot.set_project({"stage": 4, "name": "Bei Biber", "village": "", "rooms": {}, "store": {},
+				"path": Array(site.path).map(func(point: Vector2) -> Array: return [point.x, point.y])})
+			for entry: Array in GameData.homes.blueprints[part[1]].pieces:
+				Server.homes._place(plot, GameData.homes.get_element(entry[0]), HomeService.blueprint_place(plot, entry))
+			while world.streamer.is_refreshing():
+				await _frames(5)
+			await _frames(90)
+			var turned := Basis(Vector3.UP, plot.global_rotation.y)
+			var far: float = data.side()
+			await _camera_shot(plot.from_grid(turned * Vector3(far * 0.7, far * 0.35, -far * 1.1)), plot.from_grid(Vector3(0, 1.5, 0)), part[5] + "_vorn")
+			await _camera_shot(plot.from_grid(turned * Vector3(-far * 0.9, far * 0.7, far * 0.9)), plot.from_grid(Vector3.ZERO), part[5] + "_hinten")
+			break

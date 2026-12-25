@@ -7,13 +7,18 @@ extends RefCounted
 const PROBE_STEP: float = 4.0
 ## Strassenpunkte, zu denen ein Weg versucht wird, liegen so dicht.
 const ROAD_PROBE: float = 3.0
+## So hoch ist der Quader (um die Mitte des Bodens), in dem nach Häusern, Zäunen und Tafeln gesucht wird.
+const THING_HEIGHT: float = 12.0
+const MAX_HITS: int = 256
 
 
 # Ergebnis der Prüfung eines Platzes.
 class Site:
 	var problem: String = ""
+	## Dorf in der Nähe (null = keines).
 	var village: SettlementPlan = null
 	var height: float = 0.0
+	## Weg zur nächsten Strasse (leer = keine in der Nähe).
 	var path: PackedVector2Array = []
 
 
@@ -31,35 +36,30 @@ class Neighbour:
 # Grundstück
 # --------------------------------------------------------------------------------------------
 
-## Prüft einen Platz für ein Grundstück. moving: dieses Grundstück zieht um (sein alter Platz zählt nicht als belegt).
+## Prüft einen Platz für ein Grundstück. Gebaut wird im ganzen Land, wo das Gelände passt (E-097).
+## moving: dieses Grundstück zieht um (sein alter Platz zählt nicht als belegt).
 static func check_site(tree: SceneTree, data: HomePlotData, placement: Transform3D, moving: HomePlot = null) -> Site:
 	var site := Site.new()
 	var world: GameWorld = tree.get_first_node_in_group(GameWorld.GROUP) as GameWorld
-	var config: HomeConfig = GameData.home_config
-	if world == null or world.streamer.sampler == null or world.streamer.sampler.planner == null:
-		return _refuse(site, "Hier gibt es kein Bauland.")
+	if world == null or world.streamer.sampler == null or StoryInstances.is_instance_position(placement.origin):
+		site.problem = "Hier kann man nicht bauen."
+		return site
 	var sampler: TerrainSampler = world.streamer.sampler
-	var middle := Vector2(placement.origin.x, placement.origin.z)
+	var rect: Rect2 = site_rect(data, placement)
 	site.height = placement.origin.y
-	site.village = _village_near(sampler.planner, middle, config.village_reach)
-	if site.village == null:
-		return _refuse(site, "Bauland gibt es nur in den Dörfern im offenen Land.")
-	var clock: WorldClock = tree.get_first_node_in_group(WorldClock.GROUP) as WorldClock
-	if (clock.day() if clock != null else 0) < site.village.founded_day:
-		return _refuse(site, "Dieses Dorf ist noch nicht gegründet.")
+	site.village = _village_near(sampler.planner, rect.get_center(), GameData.home_config.village_reach)
 	var others: Array[Neighbour] = []
-	var neighbours: int = 0
 	for plot: HomePlot in tree.get_nodes_in_group(HomePlot.GROUP):
-		if plot == moving:
-			continue
-		others.append(Neighbour.new(plot.rect(), _path_of(plot)))
-		if plot.data().kind == data.kind and String(plot.get_project().get("village", "")) == site.village.id():
-			neighbours += 1
-	if neighbours >= config.max_plots(data.kind):
-		return _refuse(site, "In diesem Dorf ist schon alles Bauland dieser Art vergeben.")
-	check_land(sampler, data, placement, site, others, _path_of(moving) if moving != null else PackedVector2Array())
+		if plot != moving:
+			others.append(Neighbour.new(plot.rect(), _path_of(plot)))
+	site.problem = _check_ground(sampler, site, rect, others, _path_of(moving) if moving != null else PackedVector2Array())
 	if site.problem.is_empty():
-		site.problem = _check_obstacles(tree, site_rect(data, placement), site)
+		site.problem = _check_people(tree, rect)
+	if site.problem.is_empty():
+		site.problem = _check_obstacles(tree, rect, site, moving)
+	if site.problem.is_empty():
+		site.path = _find_path(sampler, rect, -placement.basis.z, others,
+			func(line: PackedVector2Array) -> bool: return _is_line_open(tree, sampler, line, moving))
 	return site
 
 
@@ -68,16 +68,12 @@ static func site_rect(data: HomePlotData, placement: Transform3D) -> Rect2:
 	return Rect2(placement.origin.x - half, placement.origin.z - half, half * 2.0, half * 2.0)
 
 
-## Der Teil der Prüfung, der nur Gelände und Dorfplan braucht (geht auch, wenn das Dorf nicht geladen ist).
-## own_path: Weg des Grundstücks, das umzieht – der zählt nicht.
-static func check_land(sampler: TerrainSampler, data: HomePlotData, placement: Transform3D, site: Site, others: Array[Neighbour],
-		own_path: PackedVector2Array = PackedVector2Array()) -> void:
+## Der Teil der Prüfung, der nur Gelände und Dorfplan braucht (geht auch, wenn die Gegend nicht geladen ist).
+static func check_land(sampler: TerrainSampler, data: HomePlotData, placement: Transform3D, site: Site, others: Array[Neighbour]) -> void:
 	var rect: Rect2 = site_rect(data, placement)
-	site.problem = _check_ground(sampler, site, rect, others, own_path)
+	site.problem = _check_ground(sampler, site, rect, others, PackedVector2Array())
 	if site.problem.is_empty():
-		site.path = _find_path(sampler, site.village, rect, -placement.basis.z, others)
-		if site.path.is_empty():
-			site.problem = "Von hier führt kein Weg zur Strasse – drehen oder näher hin."
+		site.path = _find_path(sampler, rect, -placement.basis.z, others)
 
 
 static func make_path(points: PackedVector2Array) -> TerrainPath:
@@ -96,12 +92,10 @@ static func snap_site(data: HomePlotData, point: Vector3, turn: int) -> Transfor
 		Vector3(snappedf(point.x - offset, HomeGrid.CELL) + offset, point.y, snappedf(point.z - offset, HomeGrid.CELL) + offset))
 
 
-static func _refuse(site: Site, problem: String) -> Site:
-	site.problem = problem
-	return site
-
-
+# Das Dorf, zu dem ein Platz gehört (null = er liegt für sich allein). Nur für Namen in Meldungen und Chronik.
 static func _village_near(planner: WildPlanner, middle: Vector2, reach: float) -> SettlementPlan:
+	if planner == null:
+		return null
 	var best: SettlementPlan = null
 	for plan: SettlementPlan in planner.settlements_in(Rect2(middle, Vector2.ZERO).grow(reach + 60.0)):
 		var distance: float = plan.center.distance_to(middle)
@@ -112,25 +106,26 @@ static func _village_near(planner: WildPlanner, middle: Vector2, reach: float) -
 
 static func _check_ground(sampler: TerrainSampler, site: Site, rect: Rect2, others: Array[Neighbour], own_path: PackedVector2Array) -> String:
 	var config: HomeConfig = GameData.home_config
-	var plan: SettlementPlan = site.village
-	if plan.center.clamp(rect.position, rect.end).distance_to(plan.center) < config.center_gap:
-		return "Zu nah an der Dorfmitte."
+	var limit: float = sampler.data.half_extent() - config.falloff
+	if not Rect2(-limit, -limit, limit * 2.0, limit * 2.0).encloses(rect):
+		return "Hier ist die Welt zu Ende."
 	for other: Neighbour in others:
 		if other.rect.grow(config.plot_gap).intersects(rect):
 			return "Zu nah am Nachbargrundstück."
 		if _line_distance(other.path, rect) < config.path_width * 0.5 + config.road_gap:
 			return "Hier geht der Weg der Nachbarn durch."
-	for lot: SettlementPlan.Lot in plan.lots:  # auch Häuser, die das Dorf erst später baut
-		var house: VillageHouse = sampler.planner.config.houses[lot.house]
-		if rect.grow(config.house_gap).intersects(_house_bounds(lot, house)):
-			return "Zu nah an einem Haus im Dorf."
-		if _line_distance([lot.place, plan.center], rect) < 0.1:
-			return "Das versperrt dem Dorf den Weg zur Mitte."
+	var problem: String = _check_villages(sampler, rect)
+	if not problem.is_empty():
+		return problem
 	for path: TerrainPath in sampler.paths_in(rect.grow(12.0)):
 		if not own_path.is_empty() and path.points == own_path:
 			continue
 		if _line_distance(path.points, rect) < path.width * 0.5 + config.road_gap:
 			return "Zu nah am Bach." if path.is_water else "Zu nah am Weg."
+	for spot: Vector3 in sampler.keep_clear:  # die Böschung darf Figuren und Tafeln nicht den Boden wegziehen
+		var point := Vector2(spot.x, spot.y)
+		if point.clamp(rect.position, rect.end).distance_to(point) < maxf(spot.z, config.falloff):
+			return "Hier braucht es Platz für die Leute."
 	var low: float = INF
 	var high: float = -INF
 	var sum: float = 0.0
@@ -140,11 +135,13 @@ static func _check_ground(sampler: TerrainSampler, site: Site, rect: Rect2, othe
 		for row: int in steps + 1:
 			var x: float = rect.position.x + rect.size.x * column / steps
 			var z: float = rect.position.y + rect.size.y * row / steps
-			if not sampler.is_wild(x, z):
-				return "Bauland gibt es nur in den Dörfern im offenen Land."
 			var height: float = sampler.height_at(x, z)
 			if sampler.is_under_lake(x, z, height, 0.6):
 				return "Hier ist es zu nass."
+			if sampler.gorge_clearance(x, z) < config.falloff:
+				return "Zu nah an der Schlucht."
+			if sampler.is_paved(x, z):
+				return "Auf dem Platz baut man nicht."
 			low = minf(low, height)
 			high = maxf(high, height)
 			sum += height
@@ -152,6 +149,42 @@ static func _check_ground(sampler: TerrainSampler, site: Site, rect: Rect2, othe
 	if high - low > config.max_height_difference:
 		return "Hier ist es zu steil."
 	site.height = snappedf(sum / count, 0.05)
+	return ""
+
+
+# Dörfer im offenen Land behalten ihre Mitte, ihre Häuser (auch die geplanten) und die Wege dazwischen.
+static func _check_villages(sampler: TerrainSampler, rect: Rect2) -> String:
+	if sampler.planner == null:
+		return ""
+	var config: HomeConfig = GameData.home_config
+	for plan: SettlementPlan in sampler.planner.settlements_in(rect.grow(80.0)):
+		if plan.center.clamp(rect.position, rect.end).distance_to(plan.center) < config.center_gap:
+			return "Zu nah an der Dorfmitte."
+		for lot: SettlementPlan.Lot in plan.lots:
+			if rect.grow(config.house_gap).intersects(_house_bounds(lot, sampler.planner.config.houses[lot.house])):
+				return "Zu nah an einem Haus im Dorf."
+			if _line_distance([lot.place, plan.center], rect) < 0.1:
+				return "Das versperrt dem Dorf den Weg zur Mitte."
+	return ""
+
+
+# Plätze der Abteilungen, Orte laufender Geschichten und die Laufwege der Figuren bleiben frei.
+static func _check_people(tree: SceneTree, rect: Rect2) -> String:
+	var config: HomeConfig = GameData.home_config
+	for zone: BuildZone in tree.get_nodes_in_group(BuildZone.GROUP):
+		var half: float = maxf(zone.size.x, zone.size.z) * 0.5
+		if Rect2(zone.global_position.x - half, zone.global_position.z - half, half * 2.0, half * 2.0).grow(config.falloff).intersects(rect):
+			return "Zu nah am Platz einer Abteilung."
+	for sites: Node in tree.get_nodes_in_group(StorySites.GROUP):
+		for story_site: Node in sites.get_children():
+			if story_site is Node3D and not story_site.is_queued_for_deletion() \
+					and rect.grow(StorySites.PLOT_GAP).has_point(Vector2((story_site as Node3D).position.x, (story_site as Node3D).position.z)):
+				return "Hier wartet noch eine Aufgabe."
+	for npc: Node in tree.get_nodes_in_group(Npc.GROUP):
+		if npc is Npc:
+			for route: PackedVector2Array in (npc as Npc).daily_routes():
+				if _line_distance(route, rect) < config.road_gap:
+					return "Hier gehen die Leute durch."
 	return ""
 
 
@@ -186,17 +219,29 @@ static func _line_distance(points: PackedVector2Array, rect: Rect2) -> float:
 	return best
 
 
-# Kürzester gerader Weg vom Gartentor zu einer Strasse oder zur Dorfmitte, der niemandem durch den Garten geht.
-static func _find_path(sampler: TerrainSampler, plan: SettlementPlan, rect: Rect2, out: Vector3, others: Array[Neighbour]) -> PackedVector2Array:
+# Kürzester gerader Weg vom Gartentor zu einer Strasse oder Dorfmitte, der niemandem durch den Garten geht. Leer = keine
+# in der Nähe; dann steht das Heim ohne Weg im Grünen. is_open: zusätzliche Prüfung in der geladenen Welt.
+static func _find_path(sampler: TerrainSampler, rect: Rect2, out: Vector3, others: Array[Neighbour], is_open: Callable = Callable()) -> PackedVector2Array:
 	var config: HomeConfig = GameData.home_config
 	var ahead := Vector2(out.x, out.z)
 	var gate: Vector2 = rect.get_center() + ahead * rect.size.x * 0.5
-	var goals: PackedVector2Array = [plan.center]
-	for path: TerrainPath in sampler.planner.features_in(rect.grow(config.path_max_length)).paths:
-		for index: int in path.points.size() - 1:
-			var pieces: int = maxi(1, ceili(path.points[index].distance_to(path.points[index + 1]) / ROAD_PROBE))
-			for piece: int in pieces:
-				goals.append(path.points[index].lerp(path.points[index + 1], float(piece) / pieces))
+	var area: Rect2 = rect.grow(config.path_max_length)
+	var plans: Array[SettlementPlan] = []
+	if sampler.planner != null:
+		plans = sampler.planner.settlements_in(area)
+	var goals: PackedVector2Array = []
+	for plan: SettlementPlan in plans:
+		goals.append(plan.center)
+	var garden_paths: Array = sampler.lots.values().map(func(lot: TerrainLot) -> TerrainPath: return lot.path)
+	var streams: Array[TerrainPath] = []
+	for path: TerrainPath in sampler.paths_in(area):
+		if path.is_water:
+			streams.append(path)
+		elif not path in garden_paths:
+			for index: int in path.points.size() - 1:
+				var pieces: int = maxi(1, ceili(path.points[index].distance_to(path.points[index + 1]) / ROAD_PROBE))
+				for piece: int in pieces:
+					goals.append(path.points[index].lerp(path.points[index + 1], float(piece) / pieces))
 	var sorted: Array[Vector2] = []
 	for goal: Vector2 in goals:
 		var way: Vector2 = goal - gate
@@ -205,31 +250,59 @@ static func _find_path(sampler: TerrainSampler, plan: SettlementPlan, rect: Rect
 	sorted.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_squared_to(gate) < b.distance_squared_to(gate))
 	for goal: Vector2 in sorted:
 		var line: PackedVector2Array = [gate, goal]
-		if _is_path_free(sampler, plan, line, others):
+		if _is_path_free(sampler, plans, streams, line, others) and (not is_open.is_valid() or is_open.call(line)):
 			return line
 	return PackedVector2Array()
 
 
-static func _is_path_free(sampler: TerrainSampler, plan: SettlementPlan, line: PackedVector2Array, others: Array[Neighbour]) -> bool:
+static func _is_path_free(sampler: TerrainSampler, plans: Array[SettlementPlan], streams: Array[TerrainPath], line: PackedVector2Array,
+		others: Array[Neighbour]) -> bool:
 	var config: HomeConfig = GameData.home_config
 	var room: float = config.path_width * 0.5 + 0.4
 	for other: Neighbour in others:
 		if _line_distance(line, other.rect) < room:
 			return false
-	for lot: SettlementPlan.Lot in plan.lots:
-		if _line_distance(line, _house_bounds(lot, sampler.planner.config.houses[lot.house])) < room:
-			return false
+	for plan: SettlementPlan in plans:
+		for lot: SettlementPlan.Lot in plan.lots:
+			if _line_distance(line, _house_bounds(lot, sampler.planner.config.houses[lot.house])) < room:
+				return false
+	for stream: TerrainPath in streams:
+		for index: int in stream.points.size() - 1:
+			if Geometry2D.segment_intersects_segment(line[0], line[1], stream.points[index], stream.points[index + 1]) != null:
+				return false
 	for step: int in 9:
 		var point: Vector2 = line[0].lerp(line[1], step / 8.0)
-		if sampler.is_under_lake(point.x, point.y, sampler.height_at(point.x, point.y), 0.2):
+		if sampler.is_under_lake(point.x, point.y, sampler.height_at(point.x, point.y), 0.2) or sampler.gorge_clearance(point.x, point.y) < room:
 			return false
 	return true
 
 
-# Bäume muss man zuerst fällen; Dinge des Dorfs und andere Bauten bleiben stehen.
-static func _check_obstacles(tree: SceneTree, rect: Rect2, site: Site) -> String:
-	var field: HarvestField = tree.get_first_node_in_group(HarvestField.GROUP) as HarvestField
+# Steht auf dem Weg vom Gartentor ein Haus, ein Zaun oder ein Bau?
+static func _is_line_open(tree: SceneTree, sampler: TerrainSampler, line: PackedVector2Array, moving: HomePlot) -> bool:
+	var from := Vector3(line[0].x, sampler.height_at(line[0].x, line[0].y) + 1.2, line[0].y)
+	var to := Vector3(line[1].x, sampler.height_at(line[1].x, line[1].y) + 1.2, line[1].y)
+	if from.distance_to(to) < 0.5:
+		return true
+	var size := Vector3(GameData.home_config.path_width, 1.6, from.distance_to(to))
+	return _things_in(tree, size, Transform3D(Basis.looking_at(to - from), (from + to) * 0.5), moving).is_empty()
+
+
+# Bäume muss man zuerst fällen; Häuser, Dinge des Dorfs und andere Bauten bleiben stehen.
+static func _check_obstacles(tree: SceneTree, rect: Rect2, site: Site, moving: HomePlot) -> String:
+	var around: Rect2 = rect.grow(GameData.home_config.falloff)  # auch auf der Böschung verändert sich der Boden
+	for container: Node in tree.get_nodes_in_group(BuildRules.CONTAINER_GROUP):
+		for node: Node in container.get_children():
+			var other: BuildingData = GameData.get_building(String(node.get_meta(&"building_id", "")))
+			if other != null and not node is HomePlot and not node is HomePiece and not node.is_queued_for_deletion() \
+					and BuildRules.footprint_rect(other, (node as Node3D).global_transform).intersects(around):
+				return "Hier steht schon etwas."
 	var middle := Vector3(rect.get_center().x, site.height, rect.get_center().y)
+	for thing: Node in _things_in(tree, Vector3(around.size.x, THING_HEIGHT, around.size.y), Transform3D(Basis(), middle), moving):
+		if not thing is Settlement:
+			return "Hier steht schon etwas."
+	for thing: Node in _things_in(tree, Vector3(rect.size.x, THING_HEIGHT, rect.size.y), Transform3D(Basis(), middle), moving):
+		return "Hier steht schon etwas."
+	var field: HarvestField = tree.get_first_node_in_group(HarvestField.GROUP) as HarvestField
 	if field != null:
 		var trees: int = 0
 		for spot: HarvestSpot in field.spots_near(middle, rect.size.length() * 0.5 + 1.0):
@@ -238,19 +311,43 @@ static func _check_obstacles(tree: SceneTree, rect: Rect2, site: Site) -> String
 				trees += 1
 		if trees > 0:
 			return TranslationServer.translate("Zuerst roden: Hier stehen noch %d Bäume.") % trees
+	return ""
+
+
+# Feste Dinge in diesem Quader, ohne Boden, Bäume und Heime. Was zu einem Dorf gehört, kommt als Settlement zurück.
+static func _things_in(tree: SceneTree, size: Vector3, placement: Transform3D, moving: HomePlot) -> Array[Node]:
 	var box := BoxShape3D.new()
-	box.size = Vector3(rect.size.x, 6.0, rect.size.y)
+	box.size = size
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = box
 	query.collision_mask = 1
-	query.transform = Transform3D(Basis(), middle + Vector3.UP * 2.0)
-	for hit: Dictionary in tree.root.world_3d.direct_space_state.intersect_shape(query, 64):
-		var node: Node = hit.collider
-		while node != null:
-			if node is Settlement or (node.has_meta(&"object_id") and not node is HomePlot and not node is HomePiece):
-				return "Hier steht schon etwas."
-			node = node.get_parent()
-	return ""
+	query.transform = placement
+	var ignored: Array[RID] = []
+	for body: Node in tree.get_nodes_in_group(WorldStreamer.GROUND_GROUP):
+		ignored.append((body as CollisionObject3D).get_rid())
+	if moving != null:
+		for piece: HomePiece in moving.pieces.values():
+			ignored.append(piece.get_rid())
+	query.exclude = ignored
+	var result: Array[Node] = []
+	for hit: Dictionary in tree.root.world_3d.direct_space_state.intersect_shape(query, MAX_HITS):
+		var thing: Node = hit.collider
+		var is_home: bool = false
+		for node: Node in _parents_of(hit.collider):
+			is_home = is_home or node is HomePlot or node is HomePiece
+			if node is Settlement:
+				thing = node
+		if not is_home:
+			result.append(thing)
+	return result
+
+
+static func _parents_of(node: Node) -> Array[Node]:
+	var result: Array[Node] = []
+	while node != null:
+		result.append(node)
+		node = node.get_parent()
+	return result
 
 
 # --------------------------------------------------------------------------------------------

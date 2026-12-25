@@ -3,7 +3,7 @@ class_name BuildObjective
 extends QuestObjective
 
 @export var building: BuildingData
-## Zählt nur auf dem eigenen Lagerfeld (Lagerbauten).
+## Zählt nur im eigenen Lager (Lagerbauten).
 @export var in_camp: bool = false
 
 

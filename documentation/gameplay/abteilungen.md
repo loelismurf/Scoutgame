@@ -75,7 +75,7 @@ Ein neuer Lagerplatz: Eintrag in `plots` von `guilds.tres` und ein `GuildPlot` m
 
 ## Pfadiheim der Abteilung
 
-Jede Abteilung kann in einem Dorf im offenen Land ein eigenes Pfadiheim abstecken und mit allen Mitgliedern bauen. Bezahlt wird aus
+Jede Abteilung kann irgendwo im Land ein eigenes Pfadiheim abstecken und mit allen Mitgliedern bauen. Bezahlt wird aus
 Rucksack und Materiallager: [Pfadiheime und Eigenheime](heime.md).
 
 ## Noch nicht drin (später)

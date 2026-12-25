@@ -31,7 +31,7 @@ Entdeckungsorte in der Welt ([Endlose Geschichte](endlose-geschichte.md), E-039)
   alle mit `auto_start`), die sieben Kapitel-Dateien listen sie vollständig.
 - Jeder Ort, jede Figur, jeder Gegenstand und jede Baute, die eine Aufgabe braucht, existiert in der Welt
   bzw. in `data/` (Vreni, Eule, Imhof, Gisler, Rüegg, Bauer Zbinden; Estrichkiste, Heimtür, Leiter, Feuerschale,
-  Werkbank, Bauzone, Wegzeichen 1–3 mit Ortsbereich, Alp, Schweinetrog, Inschrift an der Brücke; Story-Instanz mit Brombeeren, Truhe, Ausgang).
+  Werkbank, Wegzeichen 1–3 mit Ortsbereich, Alp, Schweinetrog, Inschrift an der Brücke; Story-Instanz mit Brombeeren, Truhe, Ausgang).
 - Die Kompass-Rätsel stimmen mit der Welt überein: Wegzeichen 1 → 2 liegt bei **222°** (122 m),
   Wegzeichen 2 → 3 bei **47°** (309 m). Auch die Minikarte verrät das Ziel nicht.
 - Material reicht: Holz und Steine gibt es überall in der Landschaft ([Ressourcen abbauen](ressourcen-abbauen.md)),
@@ -187,7 +187,7 @@ Belohnung: 90 XP, Team, Organisation, 20 Batzen.
 
 | # | Was tun | Wo |
 |---|---|---|
-| 1 | Eine Feuerstelle bauen (Baumenü mit B; kostet 10 Steine + 4 Holz) | Bauzone beim Heim |
+| 1 | Eine Feuerstelle bauen (Baumenü mit B; kostet 10 Steine + 4 Holz) | wo du willst, nur nicht auf dem Weg |
 | 2 | Sie der Eule zeigen | Eule |
 
 Belohnung: 90 XP, Baukunst, 25 Batzen, **Kompass** (ab jetzt erscheint der Kompass-Streifen

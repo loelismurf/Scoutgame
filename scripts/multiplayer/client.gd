@@ -145,11 +145,11 @@ func craft(recipe_id: String) -> void:
 		_finish(&"craft", Server.request_craft(Server.LOCAL_PLAYER_ID, recipe_id).ok, recipe_id)
 
 
-func build(building_id: String, placement: Transform3D) -> void:
+func build(building_id: String, placement: Transform3D, for_department: bool = false) -> void:
 	if is_remote():
-		_rpc_build.rpc_id(1, building_id, placement, _own_position())
+		_rpc_build.rpc_id(1, building_id, placement, _own_position(), for_department)
 	else:
-		_finish(&"build", Server.request_build(Server.LOCAL_PLAYER_ID, building_id, placement).ok,
+		_finish(&"build", Server.request_build(Server.LOCAL_PLAYER_ID, building_id, placement, for_department).ok,
 			building_id)
 
 
@@ -380,8 +380,8 @@ func _rpc_craft(recipe_id: String, reported_position: Vector3) -> void:
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _rpc_build(building_id: String, placement: Transform3D, reported_position: Vector3) -> void:
-	handle_build(_sender(), building_id, placement, reported_position)
+func _rpc_build(building_id: String, placement: Transform3D, reported_position: Vector3, for_department: bool) -> void:
+	handle_build(_sender(), building_id, placement, reported_position, for_department)
 
 
 ## Kleinere Anfragen (Rasten, Essen, Laden, Brett) teilen sich einen RPC. Der Server prüft die Werte
@@ -726,11 +726,11 @@ func handle_craft(peer_id: int, recipe_id: String, reported_position: Vector3) -
 
 
 func handle_build(peer_id: int, building_id: String, placement: Transform3D,
-		reported_position: Vector3) -> bool:
+		reported_position: Vector3, for_department: bool = false) -> bool:
 	if not _accept_request(peer_id, reported_position):
 		_answer(peer_id, &"build", false, NodePath())
 		return false
-	var ok: bool = Server.request_build(peer_id, building_id, placement).ok
+	var ok: bool = Server.request_build(peer_id, building_id, placement, for_department).ok
 	_answer(peer_id, &"build", ok, NodePath())
 	return ok
 

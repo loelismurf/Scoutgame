@@ -9,7 +9,7 @@ var rect: Rect2 = Rect2()
 var height: float = 0.0
 ## Breite der Böschung rundherum.
 var falloff: float = 6.0
-## Weg vom Gartentor zur Dorfstrasse (null = keiner).
+## Weg vom Gartentor zur Strasse (null = keiner).
 var path: TerrainPath = null
 
 

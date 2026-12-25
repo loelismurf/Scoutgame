@@ -1,7 +1,7 @@
 # Wurzel einer Spielwelt (z. B. scenes/world/tannental.tscn).
 #
 # Die Welt hat zwei Schichten:
-# - Spielobjekte (Figuren, Schilder, Sammelstellen, Bauzonen, Quest-Orte, Gebäude der Spieler): immer
+# - Spielobjekte (Figuren, Schilder, Sammelstellen, Quest-Orte, Gebäude der Spieler): immer
 #   geladen, feste Namen – Netzwerk, Speichern und Quests finden sie über ihren Pfad.
 # - Landschaft (Boden, Wege, Bäume, Häuser): wird vom WorldStreamer in Zonen geladen und entladen.
 #

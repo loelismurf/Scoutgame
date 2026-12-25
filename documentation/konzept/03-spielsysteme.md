@@ -16,7 +16,7 @@ Die Spalte «Version» zeigt, wann das System erstmals spielbar sein soll.
 | 7 | **Dialoge** | NPC-Gespräche mit Auswahlmöglichkeiten | Prototyp |
 | 8 | **NPC-Verhalten** | Tagesplan, einfache Bewegung, Reaktionen | Prototyp (einfach) |
 | 9 | **Zeit & Wetter** | Spielzeit, Wochentage, Wetter, Licht | Prototyp (Zeit), Slice (Wetter) |
-| 10 | **Bauen** | Baupläne, Bauzonen, Bau in Etappen, gemeinsames Bauen | Prototyp (einfach) |
+| 10 | **Bauen** | Baupläne, freie Platzwahl, Bau in Etappen, gemeinsames Bauen | Prototyp (einfach) |
 | 11 | **Fähigkeiten & Fortschritt** | 10 Fähigkeiten, Pfadi-Erfahrung, Freischaltungen | Slice |
 | 12 | **Abzeichen** | Abzeichen-Album als Langzeitziel | Slice |
 | 13 | **Wirtschaft & Arbeit** | Batzen, Jobs, Läden, Preise | Slice |
@@ -89,13 +89,13 @@ Die sechs Schritte aus dem Briefing werden direkt abgebildet:
 | 1. Projekt auswählen | Baumenü zeigt bekannte und gesperrte Baupläne (gesperrte mit Hinweis, wie man sie bekommt) |
 | 2. Bauplan erhalten | Durch Quest, Fähigkeitsstufe, Kauf (Batzen) oder Abteilungsfortschritt |
 | 3. Material sammeln | Materialliste mit Haken; fehlendes Material wird auf Wunsch als Ziel auf der Karte markiert |
-| 4. Bauplatz finden | Nur in Bauzonen. Platzierungsvorschau grün/rot, Raster mit Feinjustierung, Drehung in 15°-Schritten |
+| 4. Bauplatz finden | Überall, wo Platz ist (E-096). Platzierungsvorschau grün/rot, Raster mit Feinjustierung, Drehung in 15°-Schritten |
 | 5. Bauen | Projekt wird als «Baustelle» platziert. Material wird in Etappen eingebracht (Fundament → Wände → Dach). Jede Etappe hat eine kurze Tätigkeit (Hämmern, Seil knüpfen). Andere Spieler können mithelfen |
 | 6. Nutzen | Fertiges Gebäude schaltet Funktionen frei (Hütte = Schlafplatz/Schnellreise, Feuerstelle = Kochen) |
 
 - **Gebäude verfallen nie** und werden nie zerstört, wenn jemand offline ist.
 - **Drei Orte zum Bauen** (E-046, [Bauen](../gameplay/bauen.md)): Eigenheim (eines pro Spieler) und Vereinsheim
-  (eines pro Abteilung) in einem Dorf, je in drei Stufen vom Zelt bis zum grossen Haus, Lager (nur bis zum Lagerabschluss, dann Abbau).
+  (eines pro Abteilung) überall im Land (E-097), je in drei Stufen vom Zelt bis zum grossen Haus, Lager (nur bis zum Lagerabschluss, dann Abbau).
 - **Limits:** Eigenheim-Grundstück (Grösse begrenzt, Anzahl Bauteile begrenzt, z. B. 150),
   Abteilungsgelände (z. B. 600 Bauteile). Limits stehen in einer Konfigurationsdatei.
 - **Abbauen** gibt 100 % des Materials zurück – Experimentieren wird nicht bestraft.
@@ -177,7 +177,7 @@ Freizeitaktivitäten sind wichtige Inhalte, keine Beigabe. Sie sollen auch ohne 
 ### Multiplayer und soziale Interaktion
 
 - **Welt-Instanzen** mit 8–12 Spielern (Startwert, wird in Lasttests überprüft).
-- **Vereinsheim in der offenen Welt:** Das Heim einer Abteilung steht in einem Dorf und ist für alle sichtbar;
+- **Vereinsheim in der offenen Welt:** Das Heim einer Abteilung steht irgendwo im Land und ist für alle sichtbar;
   bauen dürfen dort nur die Mitglieder (E-046, ersetzt die frühere Idee einer eigenen Abteilungs-Instanz).
 - **Spontane Gruppe:** Einladen per Klick auf einen Spieler → gemeinsame Quests, geteilte Questziele,
   Gruppenmarker auf der Karte.

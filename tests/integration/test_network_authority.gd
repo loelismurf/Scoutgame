@@ -141,11 +141,11 @@ func test_unknown_key_gets_a_new_account() -> void:
 
 
 func test_guest_may_not_dismantle_others_buildings() -> void:
-	var zone: Node3D = _main.get_node("World/BuildZone")
+	var spot: Vector3 = _ground(16, 12)
 	var bench: Node3D = Server.restore_building({
 		"object_id": Uuid.v4(), "building_id": "sitzbank",
 		"owner": Permissions.player_owner(_save.get_local_account_id()),
-		"position": [zone.global_position.x, zone.global_position.y, zone.global_position.z],
+		"position": [spot.x, spot.y, spot.z],
 	})
 	assert_not_null(bench)
 	_sync.server_add_player(GUEST, "Dachs", "")

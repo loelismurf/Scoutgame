@@ -10,6 +10,8 @@ const RUNNING: String = "running"
 const TEARDOWN: String = "teardown"
 ## Platzhalter für «man selbst» in der Ämtli-Verteilung (sonst steht dort ein NPC-Name).
 const ME: String = "@ich"
+## Mitte der früheren Lagerfelder (für alte Spielstände).
+const OLD_FIELDS := Vector2(23.5, 47.0)
 
 var template_id: String = ""
 var phase: String = ""
@@ -32,9 +34,9 @@ var contribution: int = 0
 ## Beim Lagerstart festgehaltenes Budget (CampBudget.calculate) – für den Abschluss.
 var budget: Dictionary = {}
 
-## Lagerbauten: Nummer des zugeteilten Lagerfelds (0 = keins, der Server teilt es beim Spielstart neu zu).
-var field: int = 0
-## Was auf dem Feld steht, gemessen ab der Feldmitte: {id, building, x, y, z, turn}
+## Lagerplatz: {id, x, y, z, turn}, frei gewählt. Leer = noch keiner gesetzt (CampGround).
+var place: Dictionary = {}
+## Eigene Lagerbauten, gemessen ab der Mitte des Lagerplatzes: {id, building, x, y, z, turn}
 var builds: Array[Dictionary] = []
 ## Lagerkiste: Material aus dem Abbau, das nicht in den Rucksack passte (Gegenstand-ID → Menge).
 var depot: Dictionary = {}
@@ -124,6 +126,7 @@ func start_planning(template: CampTemplate) -> void:
 		duties[duty.id] = ME if duty.default_assignee.is_empty() else duty.default_assignee
 	contribution = GameData.camp_rules.contribution_default
 	budget = {}
+	place = {}
 	changed.emit()
 
 
@@ -194,8 +197,12 @@ func advance_block() -> void:
 	changed.emit()
 
 
-func set_field(number: int) -> void:
-	field = number
+func has_place() -> bool:
+	return not place.is_empty()
+
+
+func set_place(new_place: Dictionary) -> void:
+	place = new_place
 	changed.emit()
 
 
@@ -254,6 +261,7 @@ func _clear_plan() -> void:
 	duties_done.clear()
 	contribution = 0
 	budget = {}
+	place = {}
 	builds.clear()
 
 
@@ -261,7 +269,7 @@ func to_dict() -> Dictionary:
 	return {"template_id": template_id, "phase": phase, "program": program.duplicate(true),
 		"block_index": block_index, "chronicle": chronicle.duplicate(true), "template_data": template_data.duplicate(true),
 		"duties": duties.duplicate(), "duties_done": duties_done.duplicate(), "contribution": contribution, "budget": budget.duplicate(true),
-		"field": field, "builds": builds.duplicate(true), "depot": depot.duplicate(),
+		"place": place.duplicate(), "builds": builds.duplicate(true), "depot": depot.duplicate(),
 		"ecamp": {"camp_id": ecamp_camp_id, "template_id": ecamp_template_id, "online": ecamp_online,
 			"offers": ecamp_offers.duplicate(true)}}
 
@@ -290,7 +298,12 @@ func load_from_dict(data: Dictionary) -> void:
 		duties_done.append(String(duty_id))
 	contribution = int(data.get("contribution", 0))
 	budget = data.get("budget", {}) if data.get("budget") is Dictionary else {}
-	field = int(data.get("field", 0))
+	place = {}
+	var saved_place: Dictionary = data.get("place", {}) if data.get("place") is Dictionary else {}
+	if not saved_place.is_empty():
+		place = {"id": String(saved_place.get("id", ""))}
+		for key: String in ["x", "y", "z", "turn"]:
+			place[key] = float(saved_place.get(key, 0.0))
 	builds.clear()
 	for build: Variant in data.get("builds", []):
 		if build is Dictionary:
@@ -301,6 +314,8 @@ func load_from_dict(data: Dictionary) -> void:
 	var saved_depot: Dictionary = data.get("depot", {}) if data.get("depot") is Dictionary else {}
 	for item_id: Variant in saved_depot:
 		depot[String(item_id)] = int(saved_depot[item_id])
+	if place.is_empty():
+		_leave_old_field()
 	var ecamp: Dictionary = data.get("ecamp", {}) if data.get("ecamp") is Dictionary else {}
 	ecamp_camp_id = String(ecamp.get("camp_id", ""))
 	ecamp_template_id = String(ecamp.get("template_id", ""))
@@ -313,6 +328,21 @@ func load_from_dict(data: Dictionary) -> void:
 	_register_offers()
 	template()
 	changed.emit()
+
+
+# Spielstand aus der Zeit der festen Lagerfelder: Ein laufendes Lager steht danach auf der Zeltwiese im Tannental, das Material
+# der alten Lagerbauten wartet bei Luca.
+func _leave_old_field() -> void:
+	if not phase in [RUNNING, TEARDOWN]:
+		return
+	if phase == TEARDOWN or block_index > 0 or not builds.is_empty():
+		place = {"id": Uuid.v4(), "x": OLD_FIELDS.x, "y": 0.0, "z": OLD_FIELDS.y, "turn": 0.0}
+	for build: Dictionary in builds:
+		var plan: BuildingData = GameData.get_building(build["building"])
+		if plan != null:
+			for cost: ItemAmount in plan.costs:
+				depot[cost.item.id] = int(depot.get(cost.item.id, 0)) + cost.amount
+	builds.clear()
 
 
 func _register_offers() -> void:

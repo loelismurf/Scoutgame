@@ -18,7 +18,16 @@ extends Resource
 @export var completion_skills: Array[String] = ["team", "organisation"]
 ## Quest für den Abbau am Schluss.
 @export var teardown_quest: String = "camp_abbau"
-## So viele Lagerbauten haben auf einem Lagerfeld Platz.
+## Aufgabe, mit der ein Lager beginnt: einen Platz suchen.
+@export var site_quest: String = "camp_platz"
+## Bauplan des Lagerplatzes.
+@export var site_building: String = "lagerplatz"
+## So weit weg darf man den Lagerplatz setzen, und so uneben darf er sein (Höhenunterschied auf der ganzen Fläche).
+@export var stake_reach: float = 25.0
+@export var max_height_difference: float = 3.0
+## So weit um die Mitte des Lagerplatzes stehen eigene Lagerbauten.
+@export var build_reach: float = 40.0
+## So viele Lagerbauten darf ein Lager haben.
 @export var max_builds: int = 14
 ## Bei wem das Lagermaterial wartet, das nach dem Abbau nicht in den Rucksack passt.
 @export var depot_npc: String = "npc_luca"
@@ -39,7 +48,7 @@ extends Resource
 @export var contribution_default: int = 10
 ## Zustupf vom Dorf (fixe Einnahme).
 @export var village_subsidy: int = 20
-## Platzmiete für die Lagerwiese pro Lagertag.
+## Platzmiete pro Lagertag.
 @export var rent_per_day: int = 10
 ## Bastel- und Spielmaterial pro geplantem Programmblock.
 @export var program_cost_per_block: int = 2

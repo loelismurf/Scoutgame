@@ -19,7 +19,7 @@ amount = 2
 
 [sub_resource type="Resource" id="Resource_2"]
 script = ExtResource("6_build_objective")
-description = "Baue eine Sitzbank in der Bauzone"
+description = "Baue eine Sitzbank, wo sie dir gefällt"
 building = ExtResource("5_sitzbank")
 
 [sub_resource type="Resource" id="Resource_3"]
@@ -44,7 +44,7 @@ title = "Eine Bank fürs Falkennest"
 description = "Am Falkennest fehlt ein Platz zum Ausruhen."
 category = "side"
 giver_npc_id = "npc_eule"
-offer_text = "Wer arbeitet, soll sich auch setzen können. Stell an der Werkbank Bretter her und bau in der Bauzone eine Sitzbank."
+offer_text = "Wer arbeitet, soll sich auch setzen können. Stell an der Werkbank Bretter her und bau eine Sitzbank an einem Platz, der dir gefällt."
 completion_text = "Wunderbar! Das Falkennest wird langsam wieder ein Zuhause."
 required_quests = Array[String](["scout_aussicht"])
 objectives = Array[ExtResource("2_quest_objective")]([SubResource("Resource_1"), SubResource("Resource_2"), SubResource("Resource_3")])

@@ -22,6 +22,8 @@ const REFRESH_SECONDS: float = 5.0
 ## Spurensuche: so viele Fussspuren führen zum Ort, und wie weit sie auseinander liegen (Meter).
 const TRACK_STEPS: int = 34
 const TRACK_STEP_LENGTH: float = 0.7
+## So weit (Meter) bleibt ein Ort vom Zaun eines Grundstücks weg.
+const PLOT_GAP: float = 8.0
 
 var _refresh_queued: bool = false
 
@@ -58,6 +60,11 @@ func refresh() -> void:
 			child.name = String(child.name) + "_alt"  # Name sofort frei für einen neuen Ort
 	for quest_id: String in wanted:
 		var site: Node3D = get_node_or_null(quest_id) as Node3D
+		if site != null and place_of(get_tree(), GameData.story_weaver.describe(quest_id)["position"]) \
+				.distance_to(Vector2(site.position.x, site.position.z)) > 0.5:  # Grundstück erst später geladen
+			site.queue_free()
+			site.name = quest_id + "_alt"
+			site = null
 		if site == null:
 			site = _build_site(quest_id)
 			if site == null:
@@ -68,6 +75,20 @@ func refresh() -> void:
 ## Ort zu einer Quest-ID (oder null) – für Tests und Kartenanzeige.
 func get_site(quest_id: String) -> Node3D:
 	return get_node_or_null(quest_id) as Node3D
+
+
+## Lage eines Orts (x, z): Der Weber kennt die Grundstücke der Spieler nicht – liegt sein Platz in einem, rückt der Ort
+## an dessen Rand. Alle Programme kennen dieselben Grundstücke, also kommt überall dasselbe heraus.
+static func place_of(tree: SceneTree, point: Vector2) -> Vector2:
+	for plot: Node in tree.get_nodes_in_group(HomePlot.GROUP):
+		var area: Rect2 = (plot as HomePlot).rect().grow(PLOT_GAP)
+		if area.has_point(point):
+			var away: Vector2 = point - area.get_center()
+			if absf(away.x) > absf(away.y):
+				point.x = area.end.x if away.x > 0.0 else area.position.x
+			else:
+				point.y = area.end.y if away.y > 0.0 else area.position.y
+	return point
 
 
 func _wanted_sites() -> Dictionary:
@@ -90,7 +111,7 @@ func _build_site(quest_id: String) -> Node3D:
 		return null
 	var root := Node3D.new()
 	root.name = quest_id
-	var point: Vector2 = plan["position"]
+	var point: Vector2 = place_of(get_tree(), plan["position"])
 	root.position = _ground(Vector3(point.x, 0.0, point.y))
 	# Jeder Ort schaut in eine andere Richtung
 	root.rotation.y = fposmod(float(hash(quest_id)), 360.0) * PI / 180.0

@@ -6,7 +6,7 @@
 # build_cancel (Rechtsklick) oder Esc abbrechen.
 #
 # Gebäude mit festem Bauplatz (BuildingData.anchor, z. B. das Baumhaus) rasten am nächsten passenden
-# Platz ein; ist keiner in der Nähe, meldet missing_anchor_hint() das ans HUD.
+# Platz ein. Geht es an einer Stelle nicht, sagt problem() dem HUD, warum.
 #
 # Gestartet vom Baumenü (scripts/ui/build_menu_panel.gd) über start(). Hängt als Kind an der Spielerfigur.
 class_name BuildPlacer
@@ -16,10 +16,10 @@ extends Node3D
 const ROTATION_STEP_DEG: float = 15.0
 ## Raster, auf das die Position einrastet.
 const GRID_SIZE: float = 0.25
-## Steilerer Boden gilt als ungeeignet (1.0 = ganz flach, 0.9 ≈ 25°).
-const MIN_FLOOR_NORMAL_Y: float = 0.9
 ## Abstand zwischen Figur und Gebäuderand.
 const GAP_TO_PLAYER: float = 1.5
+## Die Prüfung des grossen Lagerplatzes ist teuer: nur in jedem sovielten Physik-Schritt.
+const CAMP_CHECK_FRAMES: int = 6
 
 var _building: BuildingData = null
 var _ghost: Node3D = null
@@ -27,6 +27,8 @@ var _ghost_meshes: Array[MeshInstance3D] = []
 var _rotation_deg: float = 0.0
 var _placement := Transform3D()
 var _valid: bool = false
+var _problem: String = ""
+var _for_department: bool = false
 var _valid_material: StandardMaterial3D = _make_ghost_material(Color(0.3, 0.9, 0.4, 0.6))
 var _invalid_material: StandardMaterial3D = _make_ghost_material(Color(0.95, 0.25, 0.2, 0.6))
 
@@ -43,12 +45,13 @@ func get_building() -> BuildingData:
 	return _building
 
 
-## Startet die Vorschau für ein Gebäude.
-func start(building: BuildingData) -> void:
+## Startet die Vorschau für ein Gebäude. for_department = true: Der Bau gehört der Abteilung.
+func start(building: BuildingData, for_department: bool = false) -> void:
 	cancel()
 	_building = building
+	_for_department = for_department
 	_rotation_deg = 0.0
-	_ghost = building.scene.instantiate()
+	_ghost = CampSite.make_preview(building.scene) if building.is_camp_site else building.scene.instantiate()
 	_ghost.process_mode = Node.PROCESS_MODE_DISABLED  # Vorschau tut nichts, sie zeigt nur
 	_ghost.top_level = true
 	_ghost.visible = false  # bis die erste Stelle berechnet ist
@@ -57,11 +60,9 @@ func start(building: BuildingData) -> void:
 	Events.build_mode_changed.emit(true)
 
 
-## Hinweis fürs HUD, wenn das Gebäude einen festen Bauplatz braucht und keiner in der Nähe ist (sonst "").
-func missing_anchor_hint() -> String:
-	if is_active() and not _building.anchor.is_empty() and not _ghost.visible:
-		return _building.anchor_hint
-	return ""
+## Warum hier nicht gebaut werden kann ("" = es geht).
+func problem() -> String:
+	return _problem if is_active() else ""
 
 
 func cancel() -> void:
@@ -71,6 +72,7 @@ func cancel() -> void:
 	_ghost = null
 	_ghost_meshes.clear()
 	_building = null
+	_problem = ""
 
 
 func _physics_process(_delta: float) -> void:
@@ -95,7 +97,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _try_build() -> void:
 	if not _valid:
 		return
-	Client.build(_building.id, _placement)
+	Client.build(_building.id, _placement, _for_department)
 
 
 # Antwort des Servers: gebaut → Vorschau beenden. Abgelehnt → Vorschau bleibt (Meldung kommt vom Server).
@@ -111,24 +113,28 @@ func _update_placement() -> void:
 	var hit: Dictionary = _raycast_down_in_front()
 	_ghost.visible = not hit.is_empty()
 	if hit.is_empty():
-		_set_valid(false)
+		_judge("Hier kann man nicht bauen.")
 		return
 	var point: Vector3 = hit["position"]
 	point.x = snappedf(point.x, GRID_SIZE)
 	point.z = snappedf(point.z, GRID_SIZE)
 	_placement = Transform3D(Basis(Vector3.UP, deg_to_rad(_rotation_deg)), point)
 	_ghost.global_transform = _placement
+	if _building.is_camp_site and Engine.get_physics_frames() % CAMP_CHECK_FRAMES != 0:
+		return
+	var camp: CampState = Client.get_state().camp
+	var reach: float = GameData.camp_rules.stake_reach if _building.is_camp_site else GameData.rules.max_build_distance
+	var found: String = CampGround.build_problem(camp, _building, _placement)
+	if found.is_empty() and global_position.distance_to(point) > reach:
+		found = "Das ist zu weit weg."
+	if found.is_empty():
+		found = BuildRules.check_placement(self, _building, _placement, Client.get_state().account_id, _moving_site(camp))
+	_judge(found)
 
-	var flat_enough: bool = (hit["normal"] as Vector3).y >= MIN_FLOOR_NORMAL_Y
-	var near_enough: bool = global_position.distance_to(point) <= GameData.rules.max_build_distance
-	var rules_ok: bool = BuildRules.check_placement(self, _building, _placement).is_empty()
-	_set_valid(flat_enough and near_enough and rules_ok and _field_ok())
 
-
-# Auf einem Lagerfeld baut man nur im eigenen, laufenden Lager.
-func _field_ok() -> bool:
-	var field := BuildRules.zone_for(get_tree(), _building, _placement) as CampField
-	return field == null or CampFields.build_problem(Client.get_state().camp, field).is_empty()
+# Der eigene Lagerplatz, wenn er gerade umzieht (oder null).
+func _moving_site(camp: CampState) -> Node3D:
+	return Server.find_building(String(camp.place["id"])) if _building.is_camp_site and camp.has_place() else null
 
 
 # Gebäude mit festem Bauplatz: am nächsten passenden Platz in Reichweite einrasten.
@@ -137,11 +143,11 @@ func _snap_to_anchor() -> void:
 		get_tree(), _building.anchor, global_position, GameData.rules.max_build_distance)
 	_ghost.visible = anchor != null
 	if anchor == null:
-		_set_valid(false)
+		_judge(_building.anchor_hint)
 		return
 	_placement = anchor.placement()
 	_ghost.global_transform = _placement
-	_set_valid(BuildRules.check_placement(self, _building, _placement).is_empty())
+	_judge(BuildRules.check_placement(self, _building, _placement))
 
 
 # Punkt vor der Figur suchen und von oben senkrecht auf den Boden «fallen lassen».
@@ -161,15 +167,16 @@ func _raycast_down_in_front() -> Dictionary:
 	var beside_player: Vector3 = camera.global_position + forward * forward.dot(to_player)
 	beside_player.y = global_position.y
 	var distance: float = GAP_TO_PLAYER + maxf(_building.footprint.x, _building.footprint.z) * 0.5
-	var above: Vector3 = beside_player + forward * distance + Vector3.UP * 3.0
-	var query := PhysicsRayQueryParameters3D.create(above, above + Vector3.DOWN * 8.0, 1)
+	var above: Vector3 = beside_player + forward * distance + Vector3.UP * (3.0 + distance * 0.3)
+	var query := PhysicsRayQueryParameters3D.create(above, above + Vector3.DOWN * (8.0 + distance * 0.6), 1)
 	return get_world_3d().direct_space_state.intersect_ray(query)
 
 
-func _set_valid(value: bool) -> void:
-	_valid = value
+func _judge(found: String) -> void:
+	_problem = found
+	_valid = found.is_empty()
 	for mesh: MeshInstance3D in _ghost_meshes:
-		mesh.material_override = _valid_material if value else _invalid_material
+		mesh.material_override = _valid_material if _valid else _invalid_material
 
 
 # Macht aus der Gebäude-Szene eine reine Vorschau: keine Kollision, durchsichtiges Material.

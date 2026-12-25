@@ -19,7 +19,6 @@
 [ext_resource type="Resource" path="res://data/npcs/npc_eule.tres" id="12_eule"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/workbench.tscn" id="13_workbench"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/feuerstelle.tscn" id="14_fire"]
-[ext_resource type="Script" path="res://scripts/building/build_zone.gd" id="15_build_zone"]
 [ext_resource type="Script" path="res://scripts/world/quest_location.gd" id="17_quest_location"]
 [ext_resource type="PackedScene" path="res://scenes/world/common/gather_totholz.tscn" id="18_totholz"]
 [ext_resource type="PackedScene" path="res://scenes/world/common/gather_steinhaufen.tscn" id="19_steine"]
@@ -37,11 +36,9 @@
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_ladder.tscn" id="41_ladder"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/knot_table.tscn" id="42_knot_table"]
 [ext_resource type="PackedScene" path="res://scenes/camp/camp_board.tscn" id="43_camp_board"]
-[ext_resource type="PackedScene" path="res://scenes/camp/camp_site.tscn" id="44_camp_site"]
 [ext_resource type="Resource" path="res://data/npcs/npc_luca.tres" id="45_luca"]
 [ext_resource type="Resource" path="res://data/npcs/npc_ayla.tres" id="46_ayla"]
 [ext_resource type="PackedScene" path="res://scenes/guilds/guild_plot.tscn" id="47_guild_plot"]
-[ext_resource type="PackedScene" path="res://scenes/camp/camp_field.tscn" id="47_camp_field"]
 [ext_resource type="PackedScene" path="res://scenes/guilds/department_storage.tscn" id="48_storage"]
 [ext_resource type="PackedScene" path="res://scenes/guilds/guild_board.tscn" id="49_guild_board"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/lesson_post.tscn" id="lesson_post"]
@@ -169,13 +166,6 @@ fog_density = 0.0018
 fog_aerial_perspective = 0.6
 fog_sky_affect = 0.4
 
-[sub_resource type="PlaneMesh" id="PlaneMesh_build_zone"]
-material = ExtResource("build_ground")
-size = Vector2(12, 10)
-
-[sub_resource type="BoxMesh" id="BoxMesh_zone_post"]
-size = Vector3(0.15, 0.8, 0.15)
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_story_area"]
 size = Vector3(14, 4, 14)
 
@@ -289,11 +279,6 @@ rotation_degrees = Vector3(0, 90, 0)
 [node name="Schiessstand2" parent="Interactables" instance=ExtResource("archery_range") groups=["snap_to_ground"]]
 position = Vector3(106.5, 0, 119.4)
 rotation_degrees = Vector3(0, 90, 0)
-
-[node name="BuildZoneSign" parent="Interactables" instance=ExtResource("8_sign") groups=["snap_to_ground"]]
-position = Vector3(11.5, 0, 6.2)
-title = "Bauzone"
-message = "Hier darfst du bauen. Öffne mit {key:toggle_build_menu} das Baumenü, wähle einen Bauplan und klicke an die gewünschte Stelle. Mit {key:build_rotate} drehst du das Gebäude."
 
 [node name="Imhof" parent="Interactables" instance=ExtResource("10_npc") groups=["snap_to_ground"]]
 position = Vector3(-16, 0, 101)
@@ -669,97 +654,10 @@ rotation_degrees = Vector3(0, 282, 0)
 position = Vector3(96, 0, -60)
 rotation_degrees = Vector3(0, 329, 0)
 
-[node name="CampSite" parent="." instance=ExtResource("44_camp_site") groups=["snap_to_ground"]]
-position = Vector3(16, 0, 12)
-
-[node name="CampField1" parent="." instance=ExtResource("47_camp_field")]
-position = Vector3(15.5, 0, 39.8)
-number = 1
-
-[node name="CampField2" parent="." instance=ExtResource("47_camp_field")]
-position = Vector3(29.5, 0, 39.8)
-number = 2
-
-[node name="CampField3" parent="." instance=ExtResource("47_camp_field")]
-position = Vector3(15.5, 0, 54.2)
-rotation_degrees = Vector3(0, 180, 0)
-number = 3
-
-[node name="CampField4" parent="." instance=ExtResource("47_camp_field")]
-position = Vector3(29.5, 0, 54.2)
-rotation_degrees = Vector3(0, 180, 0)
-number = 4
-
 [node name="Buildings" type="Node3D" parent="." groups=["building_container"]]
 
 [node name="StorySites" type="Node3D" parent="."]
 script = ExtResource("90_story_sites")
-
-[node name="BuildZoneWaldrand" type="Node3D" parent="." groups=["snap_to_ground"]]
-position = Vector3(-86, 0, 46)
-script = ExtResource("15_build_zone")
-size = Vector3(22, 7, 14)
-
-[node name="Ground" type="MeshInstance3D" parent="BuildZoneWaldrand"]
-transform = Transform3D(1.833, 0, 0, 0, 1, 0, 0, 0, 1.4, 0, 0.008, 0)
-mesh = SubResource("PlaneMesh_build_zone")
-
-[node name="Post1" type="MeshInstance3D" parent="BuildZoneWaldrand"]
-position = Vector3(-11, 0.4, -7)
-mesh = SubResource("BoxMesh_zone_post")
-script = ExtResource("palette_mesh")
-swatch = &"holz_dunkel"
-
-[node name="Post2" type="MeshInstance3D" parent="BuildZoneWaldrand"]
-position = Vector3(11, 0.4, -7)
-mesh = SubResource("BoxMesh_zone_post")
-script = ExtResource("palette_mesh")
-swatch = &"holz_dunkel"
-
-[node name="Post3" type="MeshInstance3D" parent="BuildZoneWaldrand"]
-position = Vector3(-11, 0.4, 7)
-mesh = SubResource("BoxMesh_zone_post")
-script = ExtResource("palette_mesh")
-swatch = &"holz_dunkel"
-
-[node name="Post4" type="MeshInstance3D" parent="BuildZoneWaldrand"]
-position = Vector3(11, 0.4, 7)
-mesh = SubResource("BoxMesh_zone_post")
-script = ExtResource("palette_mesh")
-swatch = &"holz_dunkel"
-
-[node name="BuildZone" type="Node3D" parent="." groups=["snap_to_ground"]]
-position = Vector3(16, 0, 12)
-script = ExtResource("15_build_zone")
-size = Vector3(12, 6, 10)
-
-[node name="Ground" type="MeshInstance3D" parent="BuildZone"]
-position = Vector3(0, 0.008, 0)
-mesh = SubResource("PlaneMesh_build_zone")
-
-[node name="Post1" type="MeshInstance3D" parent="BuildZone"]
-position = Vector3(-6, 0.4, -5)
-mesh = SubResource("BoxMesh_zone_post")
-script = ExtResource("palette_mesh")
-swatch = &"holz_dunkel"
-
-[node name="Post2" type="MeshInstance3D" parent="BuildZone"]
-position = Vector3(6, 0.4, -5)
-mesh = SubResource("BoxMesh_zone_post")
-script = ExtResource("palette_mesh")
-swatch = &"holz_dunkel"
-
-[node name="Post3" type="MeshInstance3D" parent="BuildZone"]
-position = Vector3(-6, 0.4, 5)
-mesh = SubResource("BoxMesh_zone_post")
-script = ExtResource("palette_mesh")
-swatch = &"holz_dunkel"
-
-[node name="Post4" type="MeshInstance3D" parent="BuildZone"]
-position = Vector3(6, 0.4, 5)
-mesh = SubResource("BoxMesh_zone_post")
-script = ExtResource("palette_mesh")
-swatch = &"holz_dunkel"
 
 [node name="WegkreuzLocation" type="Area3D" parent="." groups=["snap_to_ground"]]
 position = Vector3(0, 0, 2)

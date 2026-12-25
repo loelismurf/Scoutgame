@@ -4,7 +4,7 @@
 # Besitzer (Feld «owner» jedes Objekts):
 #   player:<Spieler-ID>     – der Besitzer; andere nur nach Freigabe (Feld «access»)
 #   department:<Abteilung>  – nach Rollenrechten der Abteilung (Vereinssystem 5.5, data/guilds/roles/)
-#   camp:<Spieler-ID>       – das laufende Lager dieser Person (Lagerbauten auf einem Lagerfeld)
+#   camp:<Spieler-ID>       – das laufende Lager dieser Person (Lagerplatz und Lagerbauten)
 #   world                   – nur der Server selbst (Gemeinschaftsprojekte, Story)
 #
 # Freigabe (Feld «access»): «owner» = nur der Besitzer (Standard) · «department» = die Abteilung des
