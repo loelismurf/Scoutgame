@@ -9,6 +9,8 @@ face = 1
 skin = 2
 hair = "wuschel"
 hair_color = 2
+eyes = 0
+uniform = "pfadi"
 garments = Dictionary[StringName, String]({
 &"hals": "krawatte",
 &"oberteil": "pfadihemd_lang",

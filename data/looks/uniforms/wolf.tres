@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UniformData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/uniform_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/stages/wolf_etappe_1.png" id="2_emblem"]
+
+[resource]
+script = ExtResource("1_script")
+id = "wolf"
+display_name = "Wolfstufe"
+description = "Türkisblau mit dunkelblauem Besatz"
+stage = "wolf"
+order = 0
+emblem = ExtResource("2_emblem")
+shirt_color = Color(0.13, 0.58, 0.66, 1)
+trim_color = Color(0.07, 0.27, 0.38, 1)

@@ -3,9 +3,15 @@
 [ext_resource type="Shader" path="res://assets/materials/player_skin.gdshader" id="1_shader"]
 [ext_resource type="Texture2D" path="res://assets/textures/models/player_faces.png" id="2_faces"]
 [ext_resource type="Texture2D" path="res://assets/textures/models/player_faces_mask.png" id="3_mask"]
+[ext_resource type="Texture2D" path="res://assets/textures/models/player_faces_normal.png" id="4_normal"]
+[ext_resource type="Texture2D" path="res://assets/textures/models/player_skin_detail.png" id="5_detail"]
+[ext_resource type="Texture2D" path="res://assets/textures/models/player_skin_normal.png" id="6_pores"]
 
 [resource]
 resource_name = "player_skin"
 shader = ExtResource("1_shader")
 shader_parameter/face_texture = ExtResource("2_faces")
 shader_parameter/face_mask = ExtResource("3_mask")
+shader_parameter/face_normal = ExtResource("4_normal")
+shader_parameter/skin_detail = ExtResource("5_detail")
+shader_parameter/skin_normal = ExtResource("6_pores")

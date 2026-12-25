@@ -29,6 +29,7 @@ var _port_spin: SpinBox
 var _status_label: Label
 var _graphics_panel: GraphicsPanel = null
 var _look_panel: LookPanel = null
+var _creator: CharacterCreator = null
 var _sound_panel: SoundPanel = null
 var _controls_panel: ControlsPanel = null
 
@@ -156,8 +157,10 @@ func _build_ui() -> void:
 func show_page(index: int) -> void:
 	for i: int in _pages.size():
 		_pages[i].visible = i == index
-	# Den Namen braucht man beim ersten Mal und beim gemeinsamen Spielen; danach steht er nicht mehr im Weg.
-	var asks_name: bool = index == PAGE_TOGETHER or (index == PAGE_START and not SaveSession.has_saved_game())
+	# Beim ersten Mal fragt der CharacterCreator nach dem Namen. Später braucht man ihn beim gemeinsamen Spielen und
+	# für ein neues Abenteuer; sonst steht er nicht im Weg.
+	var asks_name: bool = ClientProfile.has_look() \
+		and (index == PAGE_TOGETHER or (index == PAGE_START and not SaveSession.has_saved_game()))
 	_name_box.visible = asks_name
 	_name_box.reparent(_pages[index if asks_name else PAGE_START])
 	_name_box.get_parent().move_child(_name_box, 0)
@@ -249,13 +252,41 @@ func _remember_name() -> void:
 	ClientProfile.set_player_name(Network.player_name)
 
 
+# Wer noch keine Figur hat, gestaltet zuerst eine. Danach geht es mit «action» weiter.
+func _with_character(action: Callable) -> void:
+	if ClientProfile.has_look():
+		action.call()
+		return
+	if _creator == null:
+		_creator = CharacterCreator.new()
+		_creator.name = "CharacterCreator"
+		_add_window(_creator)
+	for connection: Dictionary in _creator.finished.get_connections():
+		_creator.finished.disconnect(connection["callable"])
+	_creator.finished.connect(func(player_name: String) -> void:
+		_name_edit.text = player_name
+		show_page(PAGE_START if _pages[PAGE_START].visible else PAGE_TOGETHER)
+		action.call())
+	_creator.start_name = _name_edit.text
+	_creator.refresh()
+	_creator.show()
+
+
 func _on_solo_pressed() -> void:
+	_with_character(_start_solo)
+
+
+func _start_solo() -> void:
 	_remember_name()
 	Network.start_solo()
 	_enter_game()
 
 
 func _on_host_pressed() -> void:
+	_with_character(_start_hosting)
+
+
+func _start_hosting() -> void:
 	_remember_name()
 	var error_text: String = Network.start_host(int(_port_spin.value))
 	if error_text.is_empty():
@@ -265,11 +296,15 @@ func _on_host_pressed() -> void:
 
 
 func _on_join_pressed() -> void:
-	_remember_name()
-	var address: String = _address_edit.text.strip_edges()
-	if address.is_empty():
+	if _address_edit.text.strip_edges().is_empty():
 		_show_status("Bitte die Adresse des Hosts eingeben.", true)
 		return
+	_with_character(_start_joining)
+
+
+func _start_joining() -> void:
+	_remember_name()
+	var address: String = _address_edit.text.strip_edges()
 	var error_text: String = Network.start_client(address, int(_port_spin.value))
 	if error_text.is_empty():
 		_enter_game()

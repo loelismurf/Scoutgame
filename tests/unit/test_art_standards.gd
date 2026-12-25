@@ -20,7 +20,7 @@ func test_budget_lookup_uses_longest_prefix() -> void:
 	assert_eq(_budgets.budget_for("res://scenes/ui/hud.tscn"), -1, "Oberfläche hat kein Budget")
 	assert_eq(_budgets.budget_for(MODELS_DIR + "vegetation/tree_birch.glb"), 8000, "Baum aus Blender")
 	assert_eq(_budgets.budget_for(MODELS_DIR + "vegetation/fern.glb"), 1500, "Pflanze aus Blender")
-	assert_eq(_budgets.budget_for(MODELS_DIR + "characters/npc_gisler.glb"), 10000, "NPC aus Blender")
+	assert_eq(_budgets.budget_for(MODELS_DIR + "characters/npc_gisler.glb"), 16000, "NPC aus Blender")
 
 
 func test_all_models_stay_within_triangle_budget() -> void:

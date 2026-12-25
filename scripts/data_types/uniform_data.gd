@@ -1,0 +1,29 @@
+# Farben und Zeichen des Pfadihemds einer Stufe. Dateien: data/looks/uniforms/*.tres.
+#
+# Reine Darstellung: Jede Person wählt frei und kann jederzeit wechseln, die Wahl schaltet nichts frei.
+# Gezeigt wird sie auf Kleidern mit «is_uniform» (GarmentData), eingefärbt von assets/materials/player_uniform.gdshader.
+class_name UniformData
+extends Resource
+
+## Eindeutiger Schlüssel. Nie ändern (steht in gespeicherten Aussehen).
+@export var id: String = ""
+@export var display_name: String = ""
+@export_multiline var description: String = ""
+## Stufe wie bei den Abzeichen: wolf, pfadi, pio oder rover.
+@export var stage: String = ""
+## Reihenfolge in der Auswahl.
+@export var order: int = 0
+## Rundes oder eckiges Zeichen am linken Ärmel.
+@export var emblem: Texture2D
+
+@export_group("Farben")
+@export var shirt_color: Color = Color(0.71, 0.576, 0.398)
+## Besatz: Schulterklappen, Taschenklappen, Bund und Namensstreifen.
+@export var trim_color: Color = Color(0.45, 0.3, 0.18)
+## Muster: Passe über den Schultern und zwei Streifen an den Ärmeln.
+@export var has_pattern: bool = false
+@export var pattern_color: Color = Color(0.35, 0.07, 0.08)
+
+@export_group("Zusätze")
+## Weitere Netze im Modell, die nur diese Uniform trägt, z. B. Uniform_Cord (Schulterschnur).
+@export var extra_meshes: Array[String] = []

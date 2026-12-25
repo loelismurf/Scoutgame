@@ -11,6 +11,9 @@ extends Resource
 @export var skin: int = 0
 @export var hair: String = ""
 @export var hair_color: int = 0
+@export var eyes: int = 0
+## Uniform der Stufe (UniformData.id). Man sieht sie, wenn die Figur ein Pfadihemd trägt.
+@export var uniform: String = ""
 ## Platz → id des Kleidungsstücks. Fehlt ein Platz, ist er leer.
 @export var garments: Dictionary[StringName, String] = {}
 
@@ -19,7 +22,8 @@ func to_dict() -> Dictionary:
 	var worn: Dictionary = {}
 	for slot: StringName in garments:
 		worn[String(slot)] = garments[slot]
-	return {"body": body, "face": face, "skin": skin, "hair": hair, "hair_color": hair_color, "garments": worn}
+	return {"body": body, "face": face, "skin": skin, "hair": hair, "hair_color": hair_color, "eyes": eyes,
+		"uniform": uniform, "garments": worn}
 
 
 static func from_dict(data: Dictionary) -> CharacterLook:
@@ -31,6 +35,9 @@ static func from_dict(data: Dictionary) -> CharacterLook:
 	look.hair_color = _index(data.get("hair_color"), options.hair_colors.size(), look.hair_color)
 	if data.get("hair") is String and data["hair"] in options.hair_ids:
 		look.hair = data["hair"]
+	look.eyes = _index(data.get("eyes"), options.eye_colors.size(), look.eyes)
+	if data.get("uniform") is String and GameData.get_uniform(data["uniform"]) != null:
+		look.uniform = data["uniform"]
 	if not data.get("garments") is Dictionary:
 		return look
 	var worn: Dictionary = data["garments"]

@@ -126,6 +126,61 @@ func test_figures_have_their_own_colors() -> void:
 	assert_ne(tone.call(first), tone.call(second))
 
 
+func _color(figure: PlayerVisual, mesh_name: String, parameter: StringName) -> Variant:
+	return (_mesh(figure, mesh_name).material_override as ShaderMaterial).get_shader_parameter(parameter)
+
+
+func test_every_stage_has_a_uniform() -> void:
+	var stages: Array[String] = []
+	var figure: PlayerVisual = _figure()
+	for uniform: UniformData in GameData.get_all_uniforms():
+		stages.append(uniform.stage)
+		assert_not_null(uniform.emblem, uniform.id)
+		assert_false(uniform.display_name.is_empty(), uniform.id)
+		for mesh_name: String in uniform.extra_meshes:
+			assert_not_null(_mesh(figure, mesh_name), "%s: Netz %s" % [uniform.id, mesh_name])
+	for stage: String in BadgeData.STAGES:
+		assert_true(stage in stages, stage)
+	assert_not_null(GameData.get_uniform(GameData.default_look.uniform))
+
+
+func test_uniform_colors_the_scout_shirt() -> void:
+	var figure: PlayerVisual = _figure()
+	var other: PlayerVisual = _figure()
+	figure.look = CharacterLook.from_dict({"uniform": "pio_rot"})
+	other.look = CharacterLook.from_dict({"uniform": "wolf"})
+	assert_eq(_color(figure, "pfadihemd_lang", &"shirt_color"), GameData.get_uniform("pio_rot").shirt_color)
+	assert_eq(_color(figure, "pfadihemd_lang", &"pattern_strength"), 1.0, "extra Design")
+	assert_eq(_color(other, "pfadihemd_kurz", &"shirt_color"), GameData.get_uniform("wolf").shirt_color)
+	assert_eq(_color(other, "pfadihemd_lang", &"pattern_strength"), 0.0)
+	assert_true(_mesh(figure, "Uniform_Cord").visible, "Schulterschnur der Pios")
+	assert_false(_mesh(other, "Uniform_Cord").visible)
+	assert_true(_mesh(other, "Uniform_Emblem").visible)
+	other.look = CharacterLook.from_dict({"uniform": "wolf", "garments": {"oberteil": "tshirt"}})
+	assert_false(_mesh(other, "Uniform_Emblem").visible, "nur am Pfadihemd")
+	assert_false(_mesh(other, "Uniform_Trim").visible)
+
+
+func test_uniform_and_eyes_survive_saving_and_foreign_values() -> void:
+	var look: CharacterLook = CharacterLook.from_dict({"uniform": "rover", "eyes": 3})
+	var again: CharacterLook = CharacterLook.from_dict(JSON.parse_string(JSON.stringify(look.to_dict())))
+	assert_eq([again.uniform, again.eyes], ["rover", 3])
+	var foreign: CharacterLook = CharacterLook.from_dict({"uniform": "general", "eyes": 99})
+	assert_eq([foreign.uniform, foreign.eyes], [GameData.default_look.uniform, 0], "fremd oder alt")
+
+
+func test_choosing_a_uniform_puts_on_the_shirt() -> void:
+	var look: CharacterLook = CharacterLook.from_dict({"garments": {"oberteil": "tshirt"}})
+	ClientProfile.set_look(look)
+	var panel := LookPanel.new()
+	add_child_autofree(panel)
+	panel.refresh()
+	panel._show_uniforms()
+	(panel.find_child("Uniform_rover", true, false) as Button).pressed.emit()
+	assert_eq(panel.get_look().uniform, "rover")
+	assert_eq(panel.get_look().garments[&"oberteil"], "pfadihemd_lang")
+
+
 func test_window_saves_when_it_closes() -> void:
 	var panel := LookPanel.new()
 	add_child_autofree(panel)

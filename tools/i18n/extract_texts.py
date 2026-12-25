@@ -40,6 +40,7 @@ CODE_PATTERNS = [
     r'\.tooltip_text\s*=\s*"((?:[^"\\]|\\.)*)"',
     r'\.placeholder_text\s*=\s*"((?:[^"\\]|\\.)*)"',
     r'make_label\(\s*"((?:[^"\\]|\\.)*)"',
+    r'_add_(?:group|swatches)\(\s*"((?:[^"\\]|\\.)*)"',
     r'_short_label\(\s*"((?:[^"\\]|\\.)*)"',
     r'set_title\(\s*"((?:[^"\\]|\\.)*)"',
     r'failure\(\s*"((?:[^"\\]|\\.)*)"',

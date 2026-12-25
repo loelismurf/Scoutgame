@@ -11,7 +11,7 @@ sich das Knotenfenster (`KnotPanel`). Links stehen die 8 Knoten der Knotenkunde,
 «Tipp» lässt den richtigen Punkt blinken und zeigt das nächste Stück Seil blass voraus, ein falscher Punkt lässt
 das Brett wackeln.
 
-**Die Knoten sind echt (E-086):** Jedes Seil (`KnotRope`) hat einen festen Weg aus Punkten mit x, y und Höhe. Ein Schritt lässt das
+**Die Knoten sind echt (E-089):** Jedes Seil (`KnotRope`) hat einen festen Weg aus Punkten mit x, y und Höhe. Ein Schritt lässt das
 Seil auf diesem Weg bis zum nächsten Punkt wachsen. Wo sich zwei Seile kreuzen, liegt das mit der grösseren Höhe vorne; Stangen
 haben ebenfalls eine Höhe, das Seil läuft davor oder dahinter durch. Beim Festziehen gleitet der Weg in `tight_path` über.
 `tests/unit/test_knot_shapes.gd` prüft entlang jedes Seils, ob jede Kreuzung zum echten Knoten passt.

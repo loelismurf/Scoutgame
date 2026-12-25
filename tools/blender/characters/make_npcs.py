@@ -51,13 +51,13 @@ PEOPLE: dict[str, Look] = {
     "npc_zbinden_kid": Look("npc/npc_zbinden_kid_concept", 1.28, Face(185, 49, (99, 143), -12)),
     # Wölfli aus dem Dorf (Kapitel 4): dasselbe Kind, anders gefärbt und mit anderem Haar, alle mit gelbem Halstuch
     "npc_mia": Look("npc/npc_zbinden_kid_concept", 1.24, Face(185, 49, (99, 143), -12), recolor=[
-        ((-10, 30), (0.46, 0.22, 0.10), 0.30, (0, 190)), ((170, 280), (0.62, 0.20, 0.24), 0.30, (190, 620))],
+        ((-10, 30), (0.46, 0.22, 0.10), 0.30, (0, 190))],
         extras=gear.both(gear.neckerchief(WOLF_SCARF), gear.hair_tail(PONYTAIL))),
     "npc_jonas": Look("npc/npc_zbinden_kid_concept", 1.32, Face(185, 49, (99, 143), -12), recolor=[
-        ((-10, 30), (0.20, 0.13, 0.09), 0.30, (0, 190)), ((170, 280), (0.20, 0.42, 0.30), 0.30, (190, 620))],
+        ((-10, 30), (0.20, 0.13, 0.09), 0.30, (0, 190))],
         extras=gear.neckerchief(WOLF_SCARF)),
     "npc_noa": Look("npc/npc_zbinden_kid_concept", 1.20, Face(185, 49, (99, 143), -12), recolor=[
-        ((-10, 30), (0.72, 0.54, 0.28), 0.30, (0, 190)), ((170, 280), (0.62, 0.46, 0.16), 0.30, (190, 620))],
+        ((-10, 30), (0.72, 0.54, 0.28), 0.30, (0, 190))],
         extras=gear.both(gear.neckerchief(WOLF_SCARF), gear.hair_tail(BRAID, 0.12))),
     "npc_station_master": Look("npc/npc_station_master_concept", 1.78, Face(203, 49, (122, 167), -16, hair_depth=0.0)),
     "npc_innkeeper": Look("npc/npc_shopkeeper_concept", 1.75, Face(166, 45, (87, 127), -25)),

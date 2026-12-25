@@ -31,6 +31,11 @@ static func get_look() -> CharacterLook:
 	return CharacterLook.from_dict(saved if saved is Dictionary else {})
 
 
+## Hat diese Person ihre Figur schon einmal gestaltet? Sonst zeigt das Startmenü den CharacterCreator.
+static func has_look() -> bool:
+	return load_profile().get("look") is Dictionary
+
+
 static func set_look(look: CharacterLook) -> void:
 	var profile: Dictionary = load_profile()
 	profile["look"] = look.to_dict()

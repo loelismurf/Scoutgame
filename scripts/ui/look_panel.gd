@@ -1,13 +1,13 @@
-# Fenster «Aussehen»: Statur, Gesicht, Haare und Kleider wählen, links dreht sich die Figur als Vorschau.
+# Fenster «Aussehen»: Statur, Gesicht, Haare, Uniform und Kleider wählen, links dreht sich die Figur als Vorschau.
 #
 # Erreichbar vom Startmenü und vom Pausenmenü. Jede Wahl wirkt sofort auf die Vorschau. Beim Schliessen wird
 # sie im Profil dieses Rechners gespeichert (ClientProfile), und die eigene Figur und die Mitspieler erfahren es
-# (Events.look_changed). Auswahl: data/looks/options.tres und data/looks/garments/.
+# (Events.look_changed). Auswahl: data/looks/options.tres, data/looks/uniforms/ und data/looks/garments/.
+# Beim ersten Mal führt CharacterCreator (character_creator.gd) mit denselben Seiten Schritt für Schritt durch die Wahl.
 class_name LookPanel
 extends MenuPanel
 
 const FIGURE: PackedScene = preload("res://scenes/player/player_visual.tscn")
-const PREVIEW_SIZE := Vector2i(250, 470)
 const PICTURE_SIZE: float = 78.0
 const SWATCH_SIZE := Vector2(46, 46)
 ## Drehung der Vorschau pro Bildpunkt Mausweg und pro Klick auf einen Pfeil.
@@ -16,12 +16,24 @@ const TURN_PER_CLICK: float = PI / 4.0
 ## Kleider, die man noch nicht hat, sind blass.
 const LOCKED_TINT: Color = Color(1, 1, 1, 0.38)
 const START_TURN: float = PI - 0.35
+## Kamera der Vorschau je Ausschnitt: Höhe und Abstand in Metern.
+const VIEW_BODY := Vector2(0.92, 4.75)
+const VIEW_CHEST := Vector2(1.24, 2.5)
+const VIEW_HEAD := Vector2(1.51, 1.35)
+const VIEW_SECONDS: float = 0.35
+const UNIFORM_SIZE := Vector2(250, 84)
+
+## Auch Kleider zeigen, die man noch nicht hat (blass, mit Hinweis, woher man sie bekommt).
+var shows_locked: bool = true
+## Grösse der Vorschau.
+var preview_size := Vector2i(250, 470)
 
 var _look: CharacterLook
 var _figure: PlayerVisual
 var _wardrobe: Wardrobe
 var _choices: VBoxContainer
 var _is_changed: bool = false
+var _camera: Camera3D
 
 
 func _ready() -> void:
@@ -44,17 +56,7 @@ func refresh() -> void:
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.add_theme_constant_override("separation", 12)
 	columns.add_child(right)
-	var tabs := HFlowContainer.new()
-	right.add_child(tabs)
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	right.add_child(scroll)
-	_choices = VBoxContainer.new()
-	_choices.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_choices.add_theme_constant_override("separation", 10)
-	scroll.add_child(_choices)
-	_add_tabs(tabs)
+	_build_side(right)
 
 
 ## Das Aussehen, das gerade gezeigt wird (für Tests).
@@ -66,12 +68,31 @@ func get_look() -> CharacterLook:
 # Auswahl
 # --------------------------------------------------------------------------------------------
 
+# Rechte Seite: oben die Reiter, darunter die Auswahl. CharacterCreator zeigt hier stattdessen Schritte.
+func _build_side(right: VBoxContainer) -> void:
+	var tabs := HFlowContainer.new()
+	right.add_child(tabs)
+	_add_choice_area(right)
+	_add_tabs(tabs)
+
+
+func _add_choice_area(right: VBoxContainer) -> void:
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	right.add_child(scroll)
+	_choices = VBoxContainer.new()
+	_choices.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_choices.add_theme_constant_override("separation", 10)
+	scroll.add_child(_choices)
+
 func _add_tabs(tabs: HFlowContainer) -> void:
 	var group := ButtonGroup.new()
 	var options: LookOptions = GameData.look_options
 	_add_tab(tabs, group, tr("Körper"), _show_body)
 	_add_tab(tabs, group, tr("Gesicht"), _show_faces)
 	_add_tab(tabs, group, tr("Haare"), _show_hair)
+	_add_tab(tabs, group, tr("Uniform"), _show_uniforms)
 	for index: int in options.slots.size():
 		_add_tab(tabs, group, options.slot_names[index], _show_garments.bind(options.slots[index]))
 	(tabs.get_child(0) as Button).button_pressed = true
@@ -96,6 +117,7 @@ func _clear_choices() -> void:
 
 
 func _show_body() -> void:
+	_focus(VIEW_BODY)
 	var options: LookOptions = GameData.look_options
 	var shapes: HFlowContainer = _add_group("Statur")
 	var group := ButtonGroup.new()
@@ -107,16 +129,19 @@ func _show_body() -> void:
 
 
 func _show_faces() -> void:
+	_focus(VIEW_HEAD)
 	var options: LookOptions = GameData.look_options
 	var faces: HFlowContainer = _add_group("Gesicht")
 	var group := ButtonGroup.new()
 	for index: int in options.face_icons.size():
 		var button: Button = _make_picture(options.face_icons[index], tr("Gesicht %d") % (index + 1))
 		_add_choice(faces, group, button, index == _look.face, func() -> void: _look.face = index)
+	_add_swatches("Augenfarbe", options.eye_colors, _look.eyes, func(index: int) -> void: _look.eyes = index)
 	_choices.add_child(make_label("Hautton und Haare wählst du bei «Körper» und «Haare».", 15))
 
 
 func _show_hair() -> void:
+	_focus(VIEW_HEAD)
 	var options: LookOptions = GameData.look_options
 	_add_swatches("Haarfarbe", options.hair_colors, _look.hair_color, func(index: int) -> void: _look.hair_color = index)
 	var styles: HFlowContainer = _add_group("Frisur")
@@ -127,7 +152,67 @@ func _show_hair() -> void:
 		_add_choice(styles, group, button, hair_id == _look.hair, func() -> void: _look.hair = hair_id)
 
 
+# Farben der Stufe. Wer gerade kein Pfadihemd trägt, bekommt eines, sonst sähe man die Wahl nicht.
+func _show_uniforms() -> void:
+	_focus(VIEW_CHEST)
+	var uniforms: HFlowContainer = _add_group("Uniform deiner Stufe")
+	var group := ButtonGroup.new()
+	for uniform: UniformData in GameData.get_all_uniforms():
+		var button := Button.new()
+		button.name = "Uniform_" + uniform.id
+		button.custom_minimum_size = UNIFORM_SIZE
+		button.theme_type_variation = &"PictureButton"
+		button.tooltip_text = uniform.description
+		button.add_child(_make_uniform_sign(uniform))
+		_add_choice(uniforms, group, button, uniform.id == _look.uniform, _choose_uniform.bind(uniform.id))
+	_choices.add_child(make_label("Du kannst die Stufe jederzeit wechseln. Sie ändert nur dein Aussehen.", 15))
+
+
+func _choose_uniform(uniform_id: String) -> void:
+	_look.uniform = uniform_id
+	var worn: GarmentData = GameData.get_garment(_look.garments.get(&"oberteil", ""))
+	if worn == null or not worn.is_uniform:
+		_look.wear(&"oberteil", GameData.default_look.garments[&"oberteil"])
+
+
+# Inhalt eines Knopfs: Zeichen der Stufe, Name und die Farben des Hemds.
+func _make_uniform_sign(uniform: UniformData) -> Control:
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 10)
+	row.add_theme_constant_override("separation", 10)
+	var emblem := TextureRect.new()
+	emblem.texture = uniform.emblem
+	emblem.custom_minimum_size = Vector2(58, 58)
+	emblem.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	emblem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	emblem.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	emblem.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(emblem)
+	var column := VBoxContainer.new()
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(column)
+	column.add_child(make_label(uniform.display_name, 17))
+	var colors := HBoxContainer.new()
+	colors.add_theme_constant_override("separation", 0)
+	colors.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(colors)
+	var shown: Array[Color] = [uniform.shirt_color, uniform.trim_color]
+	if uniform.has_pattern:
+		shown.append(uniform.pattern_color)
+	for index: int in shown.size():
+		var field := ColorRect.new()
+		field.color = shown[index]
+		field.custom_minimum_size = Vector2(70 if index == 0 else 30, 16)
+		field.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		colors.add_child(field)
+	return row
+
+
 func _show_garments(slot: StringName) -> void:
+	_focus(VIEW_HEAD if slot in [&"kopf", &"augen"] else VIEW_BODY)
 	var options: LookOptions = GameData.look_options
 	var garments: HFlowContainer = _add_group(options.slot_names[options.slots.find(slot)])
 	var group := ButtonGroup.new()
@@ -139,6 +224,8 @@ func _show_garments(slot: StringName) -> void:
 		_add_choice(garments, group, nothing, worn.is_empty(), _look.wear.bind(slot, ""))
 	var has_locked: bool = false
 	for garment: GarmentData in GameData.get_garments_for(slot):
+		if not shows_locked and not _wardrobe.has(garment.id):
+			continue
 		var button: Button = _make_picture(garment.icon, garment.display_name)
 		_add_choice(garments, group, button, worn == garment.id, _look.wear.bind(slot, garment.id))
 		if not _wardrobe.has(garment.id):
@@ -191,6 +278,10 @@ func _add_swatches(title: String, colors: Array[Color], chosen: int, choose: Cal
 		field.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 7)
 		button.add_child(field)
 		button.tooltip_text = "%s %d" % [tr(title), index + 1]
+		if colors[index].a == 0.0:  # durchsichtig = keine eigene Farbe
+			button.theme_type_variation = &""
+			button.text = "Auto"
+			button.tooltip_text = "Passend zum Gesicht"
 		_add_choice(flow, group, button, index == chosen, choose.bind(index))
 
 
@@ -224,11 +315,11 @@ func _add_choice(parent: Control, group: ButtonGroup, button: Button, is_chosen:
 func _make_preview() -> Control:
 	var box := VBoxContainer.new()
 	var container := SubViewportContainer.new()
-	container.custom_minimum_size = PREVIEW_SIZE
+	container.custom_minimum_size = preview_size
 	container.gui_input.connect(_on_preview_input)
 	box.add_child(container)
 	var viewport := SubViewport.new()
-	viewport.size = PREVIEW_SIZE
+	viewport.size = preview_size
 	viewport.own_world_3d = true
 	viewport.transparent_bg = true
 	viewport.msaa_3d = Viewport.MSAA_4X
@@ -238,10 +329,10 @@ func _make_preview() -> Control:
 	_figure.look = _look
 	_figure.rotation.y = START_TURN
 	viewport.add_child(_figure)
-	var camera := Camera3D.new()
-	camera.fov = 24.0
-	camera.position = Vector3(0, 0.92, 4.75)
-	viewport.add_child(camera)
+	_camera = Camera3D.new()
+	_camera.fov = 24.0
+	_camera.position = Vector3(0, VIEW_BODY.x, VIEW_BODY.y)
+	viewport.add_child(_camera)
 
 	var arrows := HBoxContainer.new()
 	arrows.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -253,6 +344,16 @@ func _make_preview() -> Control:
 		button.pressed.connect(func() -> void: _figure.rotation.y += turn[1])
 		arrows.add_child(button)
 	return box
+
+
+# Bewegt die Kamera der Vorschau weich zu einem Ausschnitt (VIEW_…).
+func _focus(view: Vector2) -> void:
+	var target := Vector3(0, view.x, view.y)
+	if not _camera.is_inside_tree() or _camera.position.is_equal_approx(target):
+		_camera.position = target
+		return
+	var tween: Tween = _camera.create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.tween_property(_camera, ^"position", target, VIEW_SECONDS)
 
 
 func _add_light(viewport: SubViewport) -> void:

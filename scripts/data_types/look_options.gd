@@ -9,6 +9,8 @@ extends Resource
 ## Gesichter in der Reihenfolge der Textur player_faces.png (3 Spalten).
 @export var face_icons: Array[Texture2D] = []
 @export var skin_colors: Array[Color] = []
+## Augenfarben. Die erste ist durchsichtig (Deckkraft 0) = so, wie das Gesicht gemalt ist.
+@export var eye_colors: Array[Color] = []
 ## Frisuren: id (Netz «Hair_<id>» im Modell), Name und Bild.
 @export var hair_ids: Array[String] = []
 @export var hair_names: Array[String] = []
