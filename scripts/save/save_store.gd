@@ -8,6 +8,7 @@
 #   journal/archive/…           abgearbeitete Journale
 #   accounts.json, departments/ Konten (Zugangsschlüssel → Spieler-ID) und Abteilungen
 #   server.json                 Ausweis des Servers (geheim, siehe ServerIdentity)
+#   access.json                 Einladungscode (siehe ServerAccess)
 #   backups/<JJJJ-MM-TT>/       tägliche Kopien aller Dateien oben
 #   damaged/                    beschädigte Dateien, zum Nachschauen aufgehoben
 #   before_restore/<zeit>/      der Stand, der vor dem Zurückspielen einer Sicherung galt
@@ -34,7 +35,7 @@ const BEFORE_RESTORE_DIR: String = "before_restore"
 const BACKUP_INFO_FILE: String = "backup.json"
 ## Gibt es nur, solange gespielt wird. Schützt davor, einen laufenden Server zurückzusetzen.
 const RUNNING_FILE: String = "running.txt"
-const SINGLE_FILES: Array[String] = ["world.json", "accounts.json", "moderation.json", "server.json"]
+const SINGLE_FILES: Array[String] = ["world.json", "accounts.json", "moderation.json", "server.json", "access.json"]
 const FILE_DIRS: Array[String] = ["players", "departments"]
 
 var root: String
@@ -290,6 +291,25 @@ func _copy_all_to(target_dir: String) -> bool:
 	if DirAccess.rename_absolute(tmp_dir, target_dir) != OK:
 		delete_recursive(tmp_dir)
 		return false
+	return true
+
+
+## Den heutigen Stand (ohne Journal und ohne ältere Sicherungen) in einen eigenen Ordner kopieren, für BackupMirror.
+func copy_current_to(target_dir: String) -> bool:
+	delete_recursive(target_dir)
+	return _copy_all_to(target_dir)
+
+
+## Ordner mit allem Inhalt kopieren. false, sobald eine Datei fehlt oder nicht gleich gross ankommt.
+static func copy_tree(source_dir: String, target_dir: String) -> bool:
+	if not DirAccess.dir_exists_absolute(source_dir) or DirAccess.make_dir_recursive_absolute(target_dir) != OK:
+		return false
+	for file_name: String in DirAccess.get_files_at(source_dir):
+		if not _copy_file(source_dir.path_join(file_name), target_dir.path_join(file_name)):
+			return false
+	for dir_name: String in DirAccess.get_directories_at(source_dir):
+		if not copy_tree(source_dir.path_join(dir_name), target_dir.path_join(dir_name)):
+			return false
 	return true
 
 

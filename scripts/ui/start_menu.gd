@@ -7,6 +7,7 @@
 #   -- --host[=Port]              Spiel öffnen und mitspielen
 #   -- --server[=Port]            nur Server, ohne eigene Figur (geht auch mit --headless)
 #   -- --join=Adresse[:Port]      beitreten, z. B. --join=192.168.1.20
+#   -- --invite=Code              Einladungscode, nur beim ersten Beitreten nötig (Server: --open, --new-invite, siehe ServerAccess)
 #   -- --name=Name                Spielername (sonst der zuletzt im Menü eingegebene)
 #   -- --profile=Name             eigenes Profil (z. B. zwei Clients auf einem Rechner)
 #   -- --list-backups, --restore=JJJJ-MM-TT   Sicherungen zeigen oder zurückspielen (SaveCommands)
@@ -25,6 +26,7 @@ var _pages: Array[VBoxContainer] = []
 var _name_box: VBoxContainer
 var _name_edit: LineEdit
 var _address_edit: LineEdit
+var _invite_edit: LineEdit
 var _port_spin: SpinBox
 var _status_label: Label
 var _graphics_panel: GraphicsPanel = null
@@ -75,9 +77,13 @@ func _start_from_command_line(arguments: PackedStringArray) -> String:
 	elif _has_flag(arguments, "--join"):
 		var target: PackedStringArray = _argument_value(arguments, "--join").split(":")
 		var port: int = int(target[1]) if target.size() > 1 else default_port
+		Network.invite_code = _argument_value(arguments, "--invite")
 		error_text = Network.start_client(target[0], port)
 	if error_text == "":
 		_enter_game.call_deferred()
+	elif Network.last_error == error_text and _has_flag(arguments, "--server"):
+		printerr("FEHLER: %s" % error_text)  # ein Server ohne Fenster kann niemanden fragen
+		get_tree().quit(1)
 	return error_text
 
 
@@ -195,7 +201,13 @@ func _build_together_page(page: VBoxContainer) -> void:
 	page.add_child(_make_hint("Bei Freunden mitspielen:"))
 	_address_edit = LineEdit.new()
 	_address_edit.placeholder_text = "Adresse, z. B. 192.168.1.20"
+	_address_edit.text = Network.server_address.get_slice(":", 0)  # nach einer Absage nicht alles neu tippen
 	page.add_child(_address_edit)
+	_invite_edit = LineEdit.new()
+	_invite_edit.placeholder_text = "Einladungscode (nur beim ersten Mal)"
+	_invite_edit.max_length = 20
+	_invite_edit.text = Network.invite_code
+	page.add_child(_invite_edit)
 	page.add_child(_make_button("Beitreten", _on_join_pressed))
 	page.add_child(HSeparator.new())
 	_port_spin = SpinBox.new()
@@ -305,6 +317,7 @@ func _on_join_pressed() -> void:
 func _start_joining() -> void:
 	_remember_name()
 	var address: String = _address_edit.text.strip_edges()
+	Network.invite_code = _invite_edit.text.strip_edges()
 	var error_text: String = Network.start_client(address, int(_port_spin.value))
 	if error_text.is_empty():
 		_enter_game()

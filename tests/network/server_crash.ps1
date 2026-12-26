@@ -44,7 +44,7 @@ $save = (Join-Path $temp "save").Replace("\", "/")
 $common = @("--headless", "--max-fps", "60", "--path", $project)
 
 function Start-GameServer([string]$Log) {
-	Start-Process $Godot -ArgumentList ($common + @("--", "--server=$Port", "--no-ecamp", "--save-dir=$save")) `
+	Start-Process $Godot -ArgumentList ($common + @("--", "--server=$Port", "--open", "--no-ecamp", "--save-dir=$save")) `
 		-RedirectStandardOutput $Log -RedirectStandardError "$Log.err" -NoNewWindow -PassThru
 }
 function Start-Probe([string]$Log) {

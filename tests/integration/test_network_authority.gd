@@ -181,3 +181,27 @@ func test_look_is_checked_and_shown() -> void:
 	assert_eq(figure.look.garments[&"kopf"], "cap")
 	assert_eq(figure.look.garments[&"oberteil"], GameData.default_look.garments[&"oberteil"], "Unbekanntes wird Standard")
 	assert_false(_sync.accept_look(GUEST, {}), "zu schnell hintereinander")
+
+
+func test_new_guests_need_the_invite_code() -> void:
+	_save.open_access([])
+	var access: ServerAccess = _save.get_access()
+	assert_false(_sync.server_add_player(GUEST, "Dachs", ""), "ohne Code")
+	assert_false(_sync.server_add_player(GUEST, "Dachs", "", "falsch22"), "falscher Code")
+	assert_null(Server.get_state(GUEST))
+	assert_true(_sync.server_add_player(GUEST, "Dachs", "", access.shown_code()))
+	assert_true(FileAccess.file_exists(ROOT + "/" + ServerAccess.FILE), "der Code übersteht einen Neustart")
+
+
+func test_known_guests_come_back_without_a_code() -> void:
+	var account: Dictionary = _save.resolve_account("")
+	_save.open_access([])
+	_save.get_access().renew()
+	assert_true(_sync.server_add_player(GUEST, "Dachs", account["access_key"]))
+
+
+func test_open_flag_is_only_for_this_run() -> void:
+	_save.open_access(["--open"])
+	assert_true(_sync.server_add_player(GUEST, "Dachs", ""))
+	_save.open_access([])
+	assert_true(_save.get_access().invite_required)

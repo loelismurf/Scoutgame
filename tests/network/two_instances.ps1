@@ -13,9 +13,11 @@ param(
 
 # Anführungszeichen: Der Projektpfad kann Leerzeichen enthalten, Start-Process setzt selbst keine.
 $project = '"{0}"' -f (Resolve-Path (Join-Path $PSScriptRoot "..\.."))
-$hostArgs = @("--path", $project, "--", "--host=$Port", "--name=Fuchs", "--save-dir=user://test_saves/net_host")
-$clientArgs = @("--path", $project, "--", "--join=127.0.0.1:$Port", "--name=Dachs", "--profile=netztest_gui")
+$hostArgs = @("--path", $project, "--", "--host=$Port", "--invite-code=FUCHS234", "--name=Fuchs", "--save-dir=user://test_saves/net_host")
+$clientArgs = @("--path", $project, "--", "--join=127.0.0.1:$Port", "--invite=fuch-s234", "--name=Dachs", "--profile=netztest_gui")
 $probeArgs = @("--path", $project, "res://tests/network/client_probe.tscn", "--", "--join=127.0.0.1:$Port")
+# Jeder Lauf mit neuem Profil: Der Host hat auch einen neuen Spielstand, also braucht der Client den Code.
+$invite = @("--invite=fuch-s234", "--probe-profile=lauf")
 
 if ($Gui) {
 	Start-Process $Godot -ArgumentList (@("--position", "40,60", "--resolution", "900x560") + $hostArgs)
@@ -36,22 +38,30 @@ $common = @("--headless", "--max-fps", "60")
 $hostProcess = Start-Process $Godot -ArgumentList ($common + @("--quit-after", "3000") + $hostArgs + @("--no-ecamp")) `
 	-RedirectStandardOutput $hostLog -NoNewWindow -PassThru
 Start-Sleep -Seconds 2
-$clientProcess = Start-Process $Godot -ArgumentList ($common + $probeArgs) `
+$clientProcess = Start-Process $Godot -ArgumentList ($common + $probeArgs + $invite) `
 	-RedirectStandardOutput $clientLog -NoNewWindow -PassThru
 # Gleichzeitig versucht es jemand mit einer alten Spielversion: Er muss sofort eine verständliche Meldung bekommen.
 $oldLog = Join-Path $temp "old_version.txt"
 $oldProcess = Start-Process $Godot -ArgumentList ($common + $probeArgs + @("--as-version=0.0.1")) `
 	-RedirectStandardOutput $oldLog -NoNewWindow -PassThru
+# Und jemand mit falschem Einladungscode.
+$strangerLog = Join-Path $temp "stranger.txt"
+$strangerProcess = Start-Process $Godot -ArgumentList ($common + $probeArgs + @("--invite=falsch22", "--probe-profile=fremd")) `
+	-RedirectStandardOutput $strangerLog -NoNewWindow -PassThru
 $oldProcess.WaitForExit()
+$strangerProcess.WaitForExit()
 $clientProcess.WaitForExit()
 $hostProcess.WaitForExit()  # Host beendet sich nach ~30 s selbst (und speichert dabei)
 
 $hostText = Get-Content $hostLog -Raw -Encoding UTF8
 $clientText = Get-Content $clientLog -Raw -Encoding UTF8
+$strangerText = Get-Content $strangerLog -Raw -Encoding UTF8
 $oldText = Get-Content $oldLog -Raw -Encoding UTF8
 $checks = [ordered]@{
 	"Alte Version: Meldung"    = $oldText -match "PROBE: Getrennt – Der Server läuft mit Version .+, du hast 0\.0\.1"
 	"Alte Version: kein Konto" = $oldText -notmatch "Beigetreten als"
+	"Falscher Code: Meldung"   = $strangerText -match "PROBE: Getrennt – Dieser Einladungscode stimmt nicht"
+	"Falscher Code: kein Konto" = $strangerText -notmatch "Beigetreten als"
 	"Client ist beigetreten"   = $clientText -match "Beigetreten als «Dachs»"
 	"Client sieht den Host"    = $clientText -match "«Dachs» sieht «Fuchs»"
 	"Server sieht den Client"  = $hostText -match "Server sieht «Dachs»"

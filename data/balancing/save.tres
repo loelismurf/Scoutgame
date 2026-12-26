@@ -6,3 +6,4 @@
 script = ExtResource("1_save_config")
 autosave_seconds = 60.0
 backup_days = 7
+mirror_minutes = 30.0

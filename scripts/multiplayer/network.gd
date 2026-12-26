@@ -31,6 +31,8 @@ var mode: Mode = Mode.NONE
 var player_name: String = ""
 ## Als Client: «Adresse:Port» des Servers (Anzeige und alte Profile; das Konto hängt an der Kennung, siehe ServerIdentity).
 var server_address: String = ""
+## Als Client: eingegebener Einladungscode (nur beim ersten Beitreten nötig, siehe ServerAccess).
+var invite_code: String = ""
 ## Grund, den der Server vor dem Trennen geschickt hat (z. B. «schon verbunden»).
 var disconnect_reason: String = ""
 ## Als Client: Spielversion des Servers (GameVersion), leer, solange er nichts gemeldet hat.
@@ -71,6 +73,10 @@ func start_host(port: int, dedicated: bool = false) -> String:
 	var error: Error = peer.create_server(port, config.max_clients + (1 if dedicated else 0))
 	if error != OK:
 		return _fail(tr("Port %d ist nicht verfügbar (%s).") % [port, error_string(error)])
+	error = peer.host.dtls_server_setup(_server_tls())
+	if error != OK:
+		peer.close()
+		return _fail(tr("Die verschlüsselte Verbindung liess sich nicht einrichten (%s).") % error_string(error))
 	multiplayer.multiplayer_peer = peer
 	mode = Mode.DEDICATED if dedicated else Mode.HOST
 	print("Server läuft auf Port %d (%s)." % [port, mode_name()])
@@ -84,6 +90,12 @@ func start_client(address: String, port: int) -> String:
 	var error: Error = peer.create_client(address, port)
 	if error != OK:
 		return _fail(tr("Verbindung zu %s:%d nicht möglich (%s).") % [address, port, error_string(error)])
+	# «unsafe» heisst: verschlüsselt, aber ohne amtlich beglaubigtes Zertifikat (das hat ein Rechner zu Hause nicht).
+	# Ob es der richtige Server ist, prüft danach sein Ausweis (ServerIdentity).
+	error = peer.host.dtls_client_setup(address, TLSOptions.client_unsafe())
+	if error != OK:
+		peer.close()
+		return _fail(tr("Die verschlüsselte Verbindung liess sich nicht einrichten (%s).") % error_string(error))
 	multiplayer.multiplayer_peer = peer
 	mode = Mode.CLIENT
 	server_address = "%s:%d" % [address, port]
@@ -138,6 +150,13 @@ func mode_name() -> String:
 # --------------------------------------------------------------------------------------------
 # Intern
 # --------------------------------------------------------------------------------------------
+
+# Schlüssel für die Verschlüsselung (DTLS), bei jedem Start neu. Er wird nie gespeichert.
+func _server_tls() -> TLSOptions:
+	var crypto := Crypto.new()
+	var key: CryptoKey = crypto.generate_rsa(ServerIdentity.KEY_BITS)
+	return TLSOptions.server(key, crypto.generate_self_signed_certificate(key, "CN=scoutgame"))
+
 
 func _fail(text: String) -> String:
 	close()

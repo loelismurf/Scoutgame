@@ -41,6 +41,10 @@ var _local_account_id: String = ""
 var _accounts: Dictionary = {}
 # Ausweis des Servers, erst angelegt, wenn er gebraucht wird (nie im Solo-Spiel).
 var _identity: ServerIdentity = null
+# Zweite Kopie auf einem anderen Gerät, null = nicht gewünscht.
+var _mirror: BackupMirror = null
+# Einladungscode. null im Solo-Spiel: Dort kann niemand beitreten.
+var _access: ServerAccess = null
 # Konten, deren Spielstand von einer neueren Version stammt – werden nicht überschrieben.
 var _blocked_accounts: Dictionary = {}
 # Transaktions-ID der letzten Buchung, die im Speicher angewendet ist.
@@ -70,7 +74,11 @@ func _ready() -> void:
 	_config = load(CONFIG_PATH) as SaveConfig
 	assert(_config != null, "SaveSession: %s fehlt." % CONFIG_PATH)
 	_store = SaveStore.new(choose_root())
+	var mirror_target: String = BackupMirror.wanted_target(OS.get_cmdline_user_args())
 	load_game()
+	if not mirror_target.is_empty() and not _saving_blocked:
+		_mirror = BackupMirror.new(_store, mirror_target, _config.mirror_minutes, _config.backup_days)
+		_mirror.start()
 	Server.inventory_changed.connect(_on_player_changed)
 	Server.quests_changed.connect(_on_player_changed)
 	Server.progression_changed.connect(_on_player_changed)
@@ -97,6 +105,10 @@ func _exit_tree() -> void:
 	# Figur und Welt sind hier noch vorhanden.
 	if _store != null:
 		save_game()
+		if _mirror != null:  # den letzten Stand auch noch aufs andere Gerät
+			_mirror.finish()
+			_mirror.start()
+			_mirror.finish()
 		_store.clear_running()
 
 
@@ -220,6 +232,7 @@ func load_game() -> void:
 		_store.write_json(ServerIdentity.FILE, _identity.to_dict())
 	if Network.is_online():
 		get_identity()  # jetzt schon: Das Erzeugen dauert einen Moment und soll niemanden beim Spielen stören
+		open_access(OS.get_cmdline_user_args())
 	if _store.recovered.has(MODERATION_FILE):
 		_on_moderation_changed()
 	# Wiederhergestellten Stand gleich speichern und das abgearbeitete Journal archivieren.
@@ -354,6 +367,37 @@ func get_identity() -> ServerIdentity:
 		if _store.write_json(ServerIdentity.FILE, created.to_dict()):
 			_identity = created
 	return _identity
+
+
+## Einladungscode laden oder beim ersten Mal erzeugen. «--open» gilt nur für dieses Mal und wird nicht gespeichert.
+func open_access(arguments: PackedStringArray) -> void:
+	_access = ServerAccess.from_dict(_store.read_json(ServerAccess.FILE) if _store != null else {})
+	var stored: bool = _access.invite_required
+	_access.apply_arguments(arguments)
+	var wanted: bool = _access.invite_required
+	_access.invite_required = stored
+	save_access()
+	_access.invite_required = wanted
+	if _access.invite_required:
+		print("Einladungscode für neue Leute: %s" % _access.shown_code())
+	else:
+		print("Der Server ist offen: Neue Leute brauchen keinen Einladungscode.")
+
+
+## Einladungscode dieses Servers (Pausenmenü). null, wenn niemand beitreten kann.
+func get_access() -> ServerAccess:
+	return _access
+
+
+func save_access() -> void:
+	if _access != null and _store != null and not _saving_blocked:
+		_store.write_json(ServerAccess.FILE, _access.to_dict())
+
+
+## Darf diese Person herein? Mit Konto immer, sonst nur mit dem Einladungscode.
+func may_enter(access_key: String, invite_code: String) -> bool:
+	var has_account: bool = not access_key.is_empty() and _accounts.has(access_key.sha256_text())
+	return _access == null or has_account or _access.admits(invite_code)
 
 
 ## Zugangsschlüssel → Konto. Unbekannter oder leerer Schlüssel: neues Konto mit neuem Schlüssel.
@@ -599,6 +643,8 @@ func save_game() -> bool:
 	ok = _store.write_json("world.json", world_data) and ok
 	if ok and _journal_applied:
 		_store.archive_journal("%s_%d" % [now.replace(":", "-"), Time.get_ticks_msec()])
+	if ok and _mirror != null:
+		_mirror.tick()
 	return ok
 
 

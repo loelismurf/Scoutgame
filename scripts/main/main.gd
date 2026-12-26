@@ -20,6 +20,7 @@ func _ready() -> void:
 		Server.ecamp.autostart(Network.mode, OS.get_cmdline_user_args())
 	if Network.has_local_player():
 		return
+	add_child(ServerWatch.new(SaveSession.choose_root()))
 	Server.unregister_player(_player.player_id)
 	_player.hide()
 	_player.process_mode = Node.PROCESS_MODE_DISABLED

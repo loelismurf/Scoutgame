@@ -1260,3 +1260,19 @@ Vorlage für neue Einträge:
 - Alternativen: Pferd als blosses Fahrzeug ohne Pflege (verfehlt den Wunsch); Pflege nach Uhrzeit (Zwang, täglich zu spielen).
 - Folgen: Der `WildPlanner` hält pro Dorf eine ebene Fläche für den Stall frei; Bauten und Heime halten Abstand. Ein Heim aus einem alten Spielstand
   kann im Weg stehen. `horses` ist neu im Spielstand der Welt, `tack` beim Konto; alte Spielstände laden weiter.
+
+## E-100: Einladungscode und verschlüsselte Verbindung
+- Datum: 2026-12-26
+- Entscheid: Neue Leute brauchen einen Einladungscode, wer schon ein Konto hat, nie. Die Verbindung läuft über DTLS.
+- Umsetzung: `ServerAccess` (ein Code pro Server, 8 gut lesbare Zeichen, `access.json`), Prüfung vor dem Anlegen des Kontos, ein Versuch pro
+  Verbindung. DTLS mit selbst erstelltem Zertifikat, neu bei jedem Start.
+- Alternativen: Kontosperren und Einladungen pro Person (gehört zur zurückgestellten Moderation); Passwort pro Person (Login-Zwang).
+- Folgen: Der Code ist von Anfang an eingeschaltet, der Host kann ihn ausschalten. Ältere Fassungen können nicht mehr beitreten.
+
+## E-101: Dauerbetrieb mit Skript statt Windows-Dienst
+- Datum: 2026-12-26
+- Entscheid: `server/run_server.ps1` überwacht den Server: Neustart nach Absturz oder Stillstand, Aufgeben nach mehreren Abbrüchen kurz nach dem Start.
+- Umsetzung: Zweite Kopie mit `BackupMirror` (Thread, erst vollständig, dann tauschen). Sauberes Beenden über `stop.txt` (`ServerWatch`), weil
+  ein Programm ohne Fenster unter Windows kein Signal bekommt. eCamp-Datenbank täglich mit `pg_dump`.
+- Alternativen: Windows-Dienst (braucht ein Zusatzprogramm); Docker (Server-Export wartet auf Ansage).
+- Folgen: Das Skript läuft nur unter Windows. Für Linux kommt es mit dem Server-Export.

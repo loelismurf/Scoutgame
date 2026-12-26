@@ -17,6 +17,10 @@ func _ready() -> void:
 		if argument.begins_with("--as-version="):  # falsche Spielversion vortäuschen (two_instances.ps1)
 			GameVersion.version_override = argument.trim_prefix("--as-version=")
 			profile = "user://profile_netztest_version.json"
+		elif argument.begins_with("--invite="):
+			Network.invite_code = argument.trim_prefix("--invite=")
+		elif argument.begins_with("--probe-profile="):  # mehrere Proben gleichzeitig
+			profile = "user://profile_netztest_%s.json" % argument.trim_prefix("--probe-profile=")
 	Network.connection_lost.connect(func(reason: String) -> void: print("PROBE: Getrennt – %s" % reason))
 	ClientProfile.path_override = profile  # echtes Profil bleibt unberührt
 	Network.player_name = "Dachs"

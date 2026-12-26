@@ -26,7 +26,7 @@ $serverLog = Join-Path $temp "server.txt"
 # Sicherheitsnetz: ohne Fenster läuft Godot schneller als 60 Bilder/s; normal beendet das Skript den Server.
 $serverFrames = ($Seconds + 120 + 2 * $Bots) * 300
 $server = Start-Process $Godot -ArgumentList ($common + @("--quit-after", "$serverFrames", "--",
-	"--server=$Port", "--stats", "--save-dir=user://test_saves/load_host")) `
+	"--server=$Port", "--open", "--stats", "--save-dir=user://test_saves/load_host")) `
 	-RedirectStandardOutput $serverLog -RedirectStandardError (Join-Path $temp "server_err.txt") -NoNewWindow -PassThru
 Start-Sleep -Seconds 4
 

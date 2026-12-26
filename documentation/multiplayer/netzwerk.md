@@ -16,6 +16,10 @@ Beim Start erscheint das **Startmenü** (`scenes/ui/start_menu.tscn`):
 - **Im Heimnetz:** Die Adresse des Hosts steht unter Windows in `ipconfig` («IPv4-Adresse»). Beim ersten
   Öffnen fragt die Windows-Firewall – «Private Netzwerke» erlauben.
 - **Über das Internet:** Am Router den UDP-Port (Standard **24680**) zum Host-Rechner weiterleiten.
+- **Einladungscode** (E-100): Wer zum ersten Mal kommt, braucht den Code des Servers. Der Host findet ihn im Pausenmenü (Esc) unter
+  «Freunde einladen» und kann ihn dort kopieren, erneuern oder ausschalten. Ein reiner Server schreibt ihn beim Start in die Ausgabe.
+  Wer schon ein Konto hat, kommt immer ohne Code herein, auch nach einem neuen Code.
+- **Ohne Aufsicht laufen lassen:** [Dauerbetrieb](dauerbetrieb.md).
 
 ### Ohne Menü starten (Kommandozeile)
 
@@ -29,6 +33,9 @@ Nach `--` folgen die Optionen des Spiels:
 | `--server[=Port]` | Nur Server, ohne eigene Figur – geht auch mit `--headless` |
 | `--join=Adresse[:Port]` | Beitreten |
 | `--name=Name` | Spielername |
+| `--invite=Code` | Als Gast: Einladungscode, nur beim ersten Beitreten nötig |
+| `--open`, `--new-invite`, `--invite-code=FUCHS234` | Als Host/Server: dieses Mal ohne Code · neuen Code erzeugen · diesen Code verwenden |
+| `--backup-copy=E:/ordner` | Zweite Kopie der Spielstände auf ein anderes Gerät ([Dauerbetrieb](dauerbetrieb.md)) |
 | `--save-dir=user://ordner` | Anderer Speicherordner (z. B. für einen zweiten Server) |
 | `--list-backups`, `--restore=JJJJ-MM-TT` | Sicherungen zeigen oder zurückspielen, danach endet das Programm ([Anleitung](../architecture/persistenz.md#sicherung-zurückspielen)) |
 
@@ -57,6 +64,7 @@ dabei in `user://test_saves/net_host`, nie in den echten Spielstand.
 | `scripts/multiplayer/name_filter.gd` | Spielernamen prüfen |
 | `scripts/multiplayer/game_version.gd` | Passen Client und Server zusammen? |
 | `scripts/multiplayer/server_identity.gd` | Ausweis des Servers: feste Kennung, unabhängig von der Adresse |
+| `scripts/multiplayer/server_access.gd` | Einladungscode (Datei `access.json` im Speicherordner) |
 | `scripts/multiplayer/client_profile.gd` | Lokales Profil (Name, Aussehen, Zugangsschlüssel pro Server) |
 | `scripts/main/main.gd` | Reiner Server: eigene Figur und HUD abschalten |
 
@@ -71,7 +79,11 @@ Ausweis (`ServerIdentity`, Datei `server.json` im Speicherordner). Der Client me
 Servers, nicht unter seiner Adresse. **Der Server darf also eine neue IP-Adresse, einen neuen Port oder einen neuen Rechner bekommen:**
 Speicherordner mitnehmen, starten, fertig. Kann sich ein Server nicht ausweisen, bricht der Client ab, ohne den Schlüssel zu senden.
 
-**Beitreten:** Der Client sendet `_hello(Name, Zugangsschlüssel)`. Der Server prüft den Namen, gibt dem neuen Spieler einen
+**Verschlüsselung:** Die ganze Verbindung läuft über DTLS, mit einem neuen Schlüssel bei jedem Start. Mitlesen im selben WLAN oder unterwegs geht
+nicht mehr. Grenze: Der Client kann das Zertifikat eines Rechners zu Hause nicht amtlich prüfen. Wer sich aktiv zwischen beide
+Programme schaltet und alles weiterreicht, fällt nicht auf. Fassungen von vor E-100 können nicht mehr beitreten und melden, dass der Server nicht antwortet.
+
+**Beitreten:** Der Client sendet `_hello(Name, Zugangsschlüssel, Einladungscode)`. Pro Verbindung gilt nur ein Versuch. Der Server prüft den Namen, gibt dem neuen Spieler einen
 freien Platz im Kreis um den Startpunkt, legt eine `RemotePlayer`-Figur an, antwortet mit `_welcome`
 (wer ist schon da, wo stehst du) und meldet allen anderen `_player_joined`. Vorher schickt der Server einem
 Client nichts – so ist dessen Hauptszene sicher geladen (RPCs brauchen auf beiden Seiten denselben Node).

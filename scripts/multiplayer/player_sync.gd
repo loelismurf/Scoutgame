@@ -5,7 +5,7 @@
 #   Client: Verbindung steht → _ask_identity(zufällige Frage) an den Server
 #   Server: weist sich aus → _show_identity (ServerIdentity). Der Client weiss jetzt, welcher Server es ist,
 #           auch wenn sich die Adresse geändert hat, und sucht den passenden Zugangsschlüssel.
-#   Client: _hello(Name, Zugangsschlüssel) an den Server
+#   Client: _hello(Name, Zugangsschlüssel, Einladungscode) an den Server. Den Code brauchen nur neue Leute (ServerAccess).
 #   Server: Schlüssel → Konto (SaveSession; neu: neues Konto und neuer Schlüssel), Name prüfen
 #           (NameFilter), RemotePlayer-Figur anlegen, gespeicherten Stand laden. Antwort _welcome
 #           (wer schon da ist, wo du stehst, dein Schlüssel), dann Rucksack/Quests (Client) und
@@ -68,6 +68,8 @@ var _question: PackedByteArray = PackedByteArray()
 var _server_id: String = ""
 # Nur auf dem Server: Clients, die schon gefragt haben (eine Antwort pro Verbindung, Unterschreiben kostet Rechenzeit).
 var _asked: Dictionary[int, bool] = {}
+# Nur auf dem Server: Clients, die sich schon vorgestellt haben (ein Versuch pro Verbindung, damit niemand Codes durchprobiert).
+var _greeted: Dictionary[int, bool] = {}
 var _spawn_point: Vector3 = Vector3.ZERO
 var _max_speed: float = 0.0
 var _send_timer: Timer
@@ -336,10 +338,12 @@ func _ask_identity(question: PackedByteArray) -> void:
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _hello(wanted_name: String, access_key: String) -> void:
-	if not multiplayer.is_server():
+func _hello(wanted_name: String, access_key: String, invite_code: String) -> void:
+	var peer_id: int = multiplayer.get_remote_sender_id()
+	if not multiplayer.is_server() or _greeted.has(peer_id):
 		return
-	server_add_player(multiplayer.get_remote_sender_id(), wanted_name, access_key)
+	_greeted[peer_id] = true
+	server_add_player(peer_id, wanted_name, access_key, invite_code)
 
 
 @rpc("any_peer", "call_remote", "unreliable_ordered")
@@ -362,11 +366,16 @@ func _submit_look(look: Dictionary) -> void:
 
 ## Nur Server: einen Mitspieler anmelden (öffentlich, damit Tests es ohne Netzwerk prüfen können).
 ## Gibt false zurück, wenn er abgewiesen wurde.
-func server_add_player(peer_id: int, wanted_name: String, access_key: String) -> bool:
+func server_add_player(peer_id: int, wanted_name: String, access_key: String, invite_code: String = "") -> bool:
 	if _joined.has(peer_id):
 		return false
 	if save_session != null and not save_session.accepts_players():
 		_reject(peer_id, "Der Server kann gerade nicht speichern. Bitte später noch einmal versuchen.")
+		return false
+	if save_session != null and not save_session.may_enter(access_key, invite_code):
+		_reject(peer_id, "Dieser Einladungscode stimmt nicht. Frag die Person, die den Server betreibt."
+			if not invite_code.is_empty() else
+			"Für diesen Server brauchst du beim ersten Mal einen Einladungscode. Frag die Person, die ihn betreibt.")
 		return false
 	var account: Dictionary = _resolve_account(access_key)
 	var account_id: String = account["account_id"]
@@ -452,7 +461,8 @@ func _show_identity(public_key: String, signature: PackedByteArray) -> void:
 	if _server_id.is_empty() and not public_key.is_empty():
 		Network.drop.call_deferred("Der Server konnte sich nicht ausweisen. Dein Zugangsschlüssel wurde nicht gesendet.")
 		return
-	_hello.rpc_id(1, Network.player_name, ClientProfile.get_access_key(_server_id, Network.server_address))
+	_hello.rpc_id(1, Network.player_name, ClientProfile.get_access_key(_server_id, Network.server_address),
+		Network.invite_code)
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -526,6 +536,7 @@ func _correct_position(valid_position: Vector3) -> void:
 func _on_peer_disconnected(peer_id: int) -> void:
 	if Network.is_server():
 		_asked.erase(peer_id)
+		_greeted.erase(peer_id)
 		server_remove_player(peer_id)
 
 

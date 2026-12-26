@@ -82,6 +82,7 @@ func refresh() -> void:
 	controls.pressed.connect(controls_requested.emit)
 	add_content(controls)
 
+	_add_invite()
 	add_content(make_label("Steuerung (Maus und Tastatur, Gamepad geht auch)", 18))
 	var grid := GridContainer.new()
 	grid.columns = 2
@@ -96,6 +97,46 @@ func refresh() -> void:
 	quit.text = "Spiel beenden"
 	quit.pressed.connect(get_tree().quit)
 	add_content(quit)
+
+
+# Nur für den Host: Einladungscode zeigen, kopieren, erneuern oder ausschalten.
+func _add_invite() -> void:
+	var sync := get_tree().get_first_node_in_group(PlayerSync.GROUP) as PlayerSync
+	var session: SaveSession = sync.save_session if sync != null else null
+	var access: ServerAccess = session.get_access() if session != null else null
+	if access == null:
+		return
+	add_content(make_label("Freunde einladen", 18))
+	var required := CheckBox.new()
+	required.text = "Neue Leute brauchen einen Einladungscode"
+	required.button_pressed = access.invite_required
+	required.toggled.connect(func(is_on: bool) -> void:
+		access.invite_required = is_on
+		session.save_access()
+		refresh.call_deferred())
+	add_content(required)
+	if not access.invite_required:
+		return
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	var code := Label.new()
+	code.name = "InviteCode"
+	code.text = access.shown_code()
+	code.add_theme_font_size_override("font_size", 24)
+	row.add_child(code)
+	var copy := Button.new()
+	copy.text = "Kopieren"
+	copy.pressed.connect(func() -> void: DisplayServer.clipboard_set(access.shown_code()))
+	row.add_child(copy)
+	var renew := Button.new()
+	renew.text = "Neuer Code"
+	renew.pressed.connect(func() -> void:
+		access.renew()
+		session.save_access()
+		refresh.call_deferred())
+	row.add_child(renew)
+	add_content(row)
+	add_content(make_label("Wer schon einmal hier war, braucht keinen Code mehr.", 14))
 
 
 # Tabellenzelle ohne Zeilenumbruch (in einem Raster hätte ein Umbruch keine Breite zum Messen).
