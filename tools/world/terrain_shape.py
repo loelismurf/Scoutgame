@@ -14,6 +14,7 @@ HILLS = [  # name, x, z, radius, height, water_level (None = kein See)
     ('Seedamm Mitte', 190, 163, 44, 5, None),
     ('Seedamm Ost', 232, 162, 44, 5, None),
     ('Seedamm Suedost', 272, 152, 45, 4, None),
+    ('Spiegelsee', -385, -128, 78, -10, -2.6),      # am Fuss des Grauhorns, spiegelbildlich zum Birkensee aufgebaut
     ('Fuchsenhubel', -150, -230, 80, 22, None),
     ('Grauhorn', -260, -430, 190, 60, None),
     ('Falkenstock', 200, -470, 220, 75, None),
@@ -23,7 +24,7 @@ HILLS = [  # name, x, z, radius, height, water_level (None = kein See)
     # Die Hügel ausserhalb des Tannentals erfindet das Spiel selbst (WildPlanner, data/world/wildland.tres).
 ]
 # So viel tiefer ist die Mitte eines Sees, innerhalb BASIN_SHARE des Radius (TerrainHill.basin_depth).
-LAKE_BASINS = {'Birkensee': 5.0, 'Nebeltal': 2.0}
+LAKE_BASINS = {'Birkensee': 5.0, 'Spiegelsee': 4.0, 'Nebeltal': 2.0}
 BASIN_SHARE = 0.62
 RAMPS = [  # name, direction, start, end, height
     ('Anstieg Nord', (0, -1), 150, 500, 70),

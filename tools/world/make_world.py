@@ -108,6 +108,9 @@ ALP = (-62, 36.0, -330)         # Alp Sonnenegg: Mitte des Hofplatzes (x, y, z)
 RUIN = (378, 44.0, -404)        # Ruine Hohenfels im Nebeltal: Mitte des Hofs (x, y, z)
 SHORE_Y = -2.4                  # Seeufer: Bootsverleih und Volleyballfeld
 SWIM = (166, -2.9, 137)         # Badeplatz (x, y, z)
+MIRROR = (-385, -2.6, -128)     # Spiegelsee: Mitte (x, z) und Wasserspiegel (y); MIRROR_SHORE = Höhe des Ufers
+MIRROR_SHORE = -1.8
+MIRROR_SWIM = (-368.5, -2.3, -72)
 TRACK_Z, SIDING_Z = 212, 216.5  # Hauptgleis und Abstellgleis
 RAIL_ZONE = 512                 # so weit nach Westen und Osten liegen Gleise mit Schwellen
 
@@ -136,6 +139,8 @@ pads = [  # name, x, z, radius, height, falloff
     ('Badeplatz', SWIM[0], SWIM[2], 6, SWIM[1], 5),
     ('Spielwiese', 112, 126, 15, SHORE_Y, 10),
     ('Saegerei', 60, 119, 7, VILLAGE_Y, 8),
+    ('Spiegelsee Verleih', -322, -112, 6, MIRROR_SHORE, 7),
+    ('Spiegelsee Badeplatz', MIRROR_SWIM[0], MIRROR_SWIM[2], 6, MIRROR_SWIM[1], 6),
     ('Hohenfels', RUIN[0], RUIN[2], 11, RUIN[1], 9),
 ]
 # Lichtungen und Weiden im Wald: Name, Mitte (x, z), halbe Breite und halbe Länge
@@ -144,6 +149,7 @@ meadows = [
     ('Rehlichtung', -178, -98, 26, 20),
     ('Nebeltal', 399, -420, 34, 28),
     ('Reitstall', -50, 134, 13, 14),
+    ('Spiegelsee', -364, -100, 62, 62),
 ]
 # Hügel, Anstiege und Schlucht stehen in terrain_shape.py (auch das Blender-Skript der Schlucht braucht sie).
 hills, ramps = HILLS, RAMPS
@@ -160,6 +166,8 @@ path('Weg Falkenhuegel', [(2, -4), (12, -8), (21, -10)], 2.5)
 path('Weg Lagerwiese', [(4, 8), (11, 10)], 2.5)
 path('Weg Zeltwiese', [(1, 47), (5.5, 47)], 2.0)
 path('Waldweg', [(-6, -14), (-40, -20), (-90, -40), (-150, -55), (-196, -60), (-236, -12), (-256, 34)], 2.5)
+path('Weg Spiegelsee', [(-196, -60), (-222, -84), (-262, -102), (-300, -118), (-329, -125)], 2.0)
+path('Weg Badeplatz Spiegelsee', [(-300, -118), (-322, -92), (-342, -72), (-362, -66)], 1.8)
 path('Wanderweg Nord', [(12, -22), (18, -60), (8, -120), (-30, -180), (-70, -250), (-120, -300)], 2.0)
 path('Gasse West', [(0, 112), (-44, 114)], 3.0, 'kies')
 path('Gasse Ost', [(0, 108), (46, 106)], 3.0, 'kies')
@@ -226,7 +234,7 @@ for entry in model_houses:
 # Grundflächen ohne Gras (x, z, halbe Breite, halbe Tiefe): alle Häuser oben und diese hier
 bare_areas = [house_center(entry) + ((entry[5], entry[6]) if entry[4] in 'ns' else (entry[6], entry[5])) for entry in model_houses]
 bare_areas += [(-50, 140.4, 5.2, 2.7),                                   # Reitstall (scenes/horses/horse_stable.tscn)
-               (0, -26, 5.0, 4.0), (60, 119, 5.0, 3.4), (147, 111, 2.6, 2.2)]                       # Pfadiheim, Sägerei, Bootsverleih
+               (0, -26, 5.0, 4.0), (60, 119, 5.0, 3.4), (147, 111, 2.6, 2.2), (-322, -112, 2.6, 2.2)]                       # Pfadiheim, Sägerei, Bootsverleih
 bare_areas += [(ALP[0] + x, ALP[2] + z, half, half) for x, z, half in ((-13, -3, 4.2), (2.5, -12, 4.4), (14, -2, 3.4), (6.5, 13, 2.0))]
 
 scatter = [
@@ -571,6 +579,13 @@ swim = Placer('Badeplatz', *SWIM, math.atan2(-(210 - SWIM[0]), -(95 - SWIM[2])))
 swim.part(PLACES + 'swim_area.glb', (0, 0, 0), node='Ufer')
 swim.part(PLACES + 'swim_rope.glb', (0, -3.2 - SWIM[1], -13), node='Absperrseil')
 
+# Spiegelsee: gleicher Aufbau, von Osten her
+Placer('SpiegelseeSteg', -329.5, MIRROR[1] + 0.35, -125, math.pi).part(PLACES + 'lake_jetty.glb', (0, 0, 0), node='Steg')
+Placer('SpiegelseeVerleih', -322, MIRROR_SHORE, -112, FACING['w']).part(PLACES + 'boat_rental.glb', (0, 0, 0), node='Haus')
+mirror_swim = Placer('SpiegelseeBad', *MIRROR_SWIM, math.atan2(-(MIRROR[0] - MIRROR_SWIM[0]), -(MIRROR[2] - MIRROR_SWIM[2])))
+mirror_swim.part(PLACES + 'swim_area.glb', (0, 0, 0), node='Ufer')
+mirror_swim.part(PLACES + 'swim_rope.glb', (0, MIRROR[1] - MIRROR_SWIM[1], -13), node='Absperrseil')
+
 # Requisiten (Auftrag 8). Jede Gruppe: Name, Höhe des Platzes, dann (Name, Modell, x, z, Blickrichtung in Grad
 # [0 = Norden, 90 = Westen, 180 = Süden, −90 = Osten], optional Neigung nach hinten, optional Höhe über dem Boden)
 BOATS = 'res://assets/models/vehicles/'
@@ -611,6 +626,11 @@ decoration = [
         ('Paddel1', 'paddle', 146.2, 113.75, 180, 9),
         ('Paddel2', 'paddle', 146.6, 113.75, 180, 9),
         ('Laterne', 'lantern', 161.9, 99.2, 0, 0, -2.65 - SHORE_Y),
+    ]),
+    ('RequisitenSpiegelsee', MIRROR_SHORE, [
+        ('Sammelstelle', 'trash_bins', -318.6, -117.6, -60),
+        ('Paddel1', 'paddle', -321.2, -114.75, 0, 9),
+        ('Paddel2', 'paddle', -321.6, -114.75, 0, 9),
     ]),
     ('Spielwiese', SHORE_Y, [
         ('TorWest', 'football_goal', 101.5, 129, -90),

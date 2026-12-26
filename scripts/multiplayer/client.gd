@@ -42,6 +42,8 @@ signal safety_changed
 signal horses_changed
 ## Pferde draussen (wartend oder unter einer Figur) haben sich verändert
 signal horse_world_changed
+## Kanus auf dem Wasser oder ihre Besatzung haben sich geändert.
+signal boat_world_changed
 
 # Nur als Client: Kopie des eigenen Zustands, wie der Server ihn zuletzt geschickt hat.
 var _mirror: PlayerState = null
@@ -56,6 +58,7 @@ var _group_view: Dictionary = {"members": [], "invite": {}}
 var _safety_view: Dictionary = {"muted": [], "blocked": []}
 var _horse_view: Dictionary = {"mine": [], "offers": [], "riding": ""}
 var _horse_world: Array = []
+var _boat_world: Array = []
 
 
 func _ready() -> void:
@@ -74,6 +77,7 @@ func _ready() -> void:
 	Server.chat.safety_changed.connect(_on_server_safety_changed)
 	Server.horses.changed.connect(_on_server_horses_changed)
 	Server.horses.world_changed.connect(_on_server_horse_world_changed)
+	Server.boats.world_changed.connect(_on_server_boat_world_changed)
 	Network.connected_to_server.connect(func() -> void: _mirror = null)
 
 
@@ -255,6 +259,24 @@ func chest(action: String, item_id: String = "", amount: int = 0) -> void:
 ## Pferde (scripts/horses/horse_service.gd): horse("mount", [Pferde-ID]) · horse("care", [Pferde-ID, "food"]) · horse("dismount").
 func horse(action: String, args: Array = []) -> void:
 	_simple_action(&"horse", [action, args])
+
+
+## Kanus (scripts/boats/boat_service.gd): boat("rent", [Verleih-ID]) · boat("board", [Kanu-ID]) · boat("leave").
+func boat(action: String, args: Array = []) -> void:
+	_simple_action(&"boat", [action, args])
+
+
+## Alle Kanus auf dem Wasser: [{id, dock, owner, driver, passenger, position, yaw, next}].
+func get_boat_world() -> Array:
+	return Server.boats.world_view() if not is_remote() else _boat_world
+
+
+## Das Kanu, in dem man gerade sitzt (leer = in keinem).
+func get_own_boat() -> Dictionary:
+	for entry: Dictionary in get_boat_world():
+		if my_id() in [entry["driver"], entry["passenger"]]:
+			return entry
+	return {}
 
 
 ## Eigene Pferde, Miete, Beteiligungen und Inserate: {mine, offers, riding} – siehe HorseService.view_for.
@@ -570,6 +592,16 @@ func _run_horse_action(player_id: int, action: String, args: Array) -> RequestRe
 func _run_action(player_id: int, action: StringName, args: Array) -> RequestResult:
 	var refused := RequestResult.failure("Ungültige Anfrage.")
 	match action:
+		&"boat":
+			if args.size() != 2 or not args[0] is String or not args[1] is Array:
+				return refused
+			var details: Array = args[1]
+			var has_id: bool = details.size() == 1 and details[0] is String
+			match String(args[0]):
+				"rent" when has_id: return Server.boats.request_rent(player_id, details[0])
+				"board" when has_id: return Server.boats.request_board(player_id, details[0])
+				"leave" when details.is_empty(): return Server.boats.request_leave(player_id)
+			return refused
 		&"horse":
 			if args.size() != 2 or not args[0] is String or not args[1] is Array:
 				return refused
@@ -982,6 +1014,18 @@ func _on_server_horse_world_changed() -> void:
 		_receive_horse_world.rpc(Server.horses.world_view())
 
 
+func _on_server_boat_world_changed() -> void:
+	boat_world_changed.emit()
+	if Network.is_online() and Network.is_server():
+		_receive_boat_world.rpc(Server.boats.world_view())
+
+
+## Server: Kanus an einen neuen Mitspieler schicken.
+func push_boats(peer_id: int) -> void:
+	if peer_id in multiplayer.get_peers():
+		_receive_boat_world.rpc_id(peer_id, Server.boats.world_view())
+
+
 ## Server: Pferde an einen neuen Mitspieler schicken.
 func push_horses(peer_id: int) -> void:
 	if peer_id in multiplayer.get_peers():
@@ -1041,6 +1085,12 @@ func _receive_horses(view: Dictionary) -> void:
 func _receive_horse_world(world: Array) -> void:
 	_horse_world = world
 	horse_world_changed.emit()
+
+
+@rpc("authority", "call_remote", "reliable")
+func _receive_boat_world(world: Array) -> void:
+	_boat_world = world
+	boat_world_changed.emit()
 
 
 @rpc("authority", "call_remote", "reliable")

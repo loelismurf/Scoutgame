@@ -161,6 +161,13 @@ func raise_stat(key: String, value: int) -> void:
 		changed.emit()
 
 
+## Bestzeit: Zähler nur setzen, wenn der Wert kleiner ist (oder es noch keinen gibt).
+func lower_stat(key: String, value: int) -> void:
+	if not stats.has(key) or value < stats[key]:
+		stats[key] = value
+		changed.emit()
+
+
 func get_stat(key: String) -> int:
 	return stats.get(key, 0)
 

@@ -63,6 +63,8 @@ var _leap_timer: float = 0.0
 var _holding_interact: bool = false
 # Lenkt das Pferd, solange die Figur reitet (null = zu Fuss).
 var _riding: RidingControl = null
+# Lenkt das Kanu, solange die Figur darin sitzt.
+var _boating: BoatControl = null
 @onready var _collision: CollisionShape3D = $CollisionShape3D
 @onready var _walking_shape: Shape3D = _collision.shape
 @onready var _walking_shape_height: float = _collision.position.y
@@ -118,7 +120,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("interact") and is_riding() and _controls_enabled and not is_building():
 		Client.horse("dismount")
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("call_horse") and _controls_enabled and not is_building() and not is_riding():
+	elif event.is_action_pressed("interact") and is_boating() and _controls_enabled:
+		Client.boat("leave")
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("call_horse") and _controls_enabled and not is_building() and not is_riding() and not is_boating():
 		_call_horse()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("interact") and _controls_enabled and not is_building():
@@ -148,6 +153,10 @@ func _physics_process(delta: float) -> void:
 		_riding.ride(delta, _controls_enabled, _jump_buffer_timer > 0.0, _gravity)
 		_check_fall_reset()
 		return
+	if is_boating():
+		_camera_rig.is_low = false
+		_boating.paddle(delta, _controls_enabled)
+		return
 	if is_climbing():
 		_climb(delta)
 		return
@@ -174,6 +183,36 @@ func _physics_process(delta: float) -> void:
 ## Sitzt die Figur auf einem Pferd?
 func is_riding() -> bool:
 	return _riding != null
+
+
+## Sitzt die Figur in einem Kanu?
+func is_boating() -> bool:
+	return _boating != null
+
+
+## Lenkung des Kanus, z. B. für die Anzeige (null = an Land oder im Wasser).
+func get_boat_control() -> BoatControl:
+	return _boating
+
+
+## Ein- oder aussteigen, so wie es der Server sagt (BoatWorld). entry leer = in keinem Kanu.
+func set_boat(entry: Dictionary, canoe: Canoe) -> void:
+	if is_boating() and (entry.is_empty() or _boating.canoe != canoe):
+		_boating = null
+		velocity = Vector3.ZERO
+		_interactor.set_active(true)
+		_camera_rig.follow_rider(null)
+	if entry.is_empty() or canoe == null:
+		return
+	if not is_boating():
+		stand_up()
+		_climb_points.clear()
+		stop_performing()
+		_is_swimming = false
+		_boating = BoatControl.new(self, canoe)
+		_interactor.set_active(false)
+		_camera_rig.follow_rider(_visual)
+	_boating.show_entry(entry)
 
 
 ## Lenkung des Pferdes, z. B. für die Anzeige (null = zu Fuss).
@@ -335,7 +374,7 @@ func perform(move: StringName, tool: ItemData = null, seconds: float = 0.0) -> v
 
 ## Wie perform, aber nur hier (z. B. Emotes: Die Chat-Nachricht erreicht die anderen ohnehin).
 func show_move(move: StringName, tool: ItemData = null, seconds: float = 0.0) -> void:
-	if not is_riding() and (not _is_sitting or move in FigureMoves.SITTING):
+	if not is_riding() and not is_boating() and (not _is_sitting or move in FigureMoves.SITTING):
 		_animator.perform(move, tool, seconds)
 
 

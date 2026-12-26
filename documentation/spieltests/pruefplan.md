@@ -655,13 +655,12 @@ Das fehlt noch oder ist bewusst so. Bitte nicht als ❌ notieren.
 |---|---|
 | Brot, Guetzli und Zopf selbst backen | Der Backofen steht nur im eigenen Heim |
 | Fähigkeiten Kreativität, Team, Erste Hilfe, Überleben, Organisation | Schalten noch nichts frei |
-| Abteilungskasse | Füllt sich, Ausgeben geht noch nicht |
 | Baumenü | Zeigt auch Bauten, die am Ort nicht erlaubt sind |
 | Laternen im Mehrspieler | Zustand wird nicht geteilt |
 | Tiere im Mehrspieler | Stehen bei jeder Person an einem anderen Ort |
 | Begleiter | Gehen gerade auf das Ziel zu, ohne Hindernisse zu umgehen |
 | Spielgruppe, Begleitung, Seilbrücke | Sind nach einem Neustart weg |
-| Schnellreise, Schenken und Tauschen, Kanu, Fotomodus, Hintergrundmusik | Noch nicht im Spiel |
+| Schnellreise, Schenken und Tauschen, Fotomodus, Hintergrundmusik | Noch nicht im Spiel |
 
 ## Gefundene Fehler
 

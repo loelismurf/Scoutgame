@@ -16,6 +16,7 @@ das Spiel das **offene Land** selbst: Hügel, Wälder, Seen, Strassen und Dörfe
      │                          │   Wanderweg Nord ↑       │
      │   Hochsitz (−203/−69)    │  Pfadiheim Falkennest    │
      │                          │  (0/−24) · Falkenhügel   │
+     │ Spiegelsee (−385/−128)   │                          │
      │   ← Waldweg ─────────────┼──● Wegkreuz/Start (0/6)  │
      │   Fuchsbau (−260/40)     │  Lagerwiese Birkenried   │
      │                          │  (16/12)                 │

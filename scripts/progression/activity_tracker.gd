@@ -2,7 +2,7 @@
 #
 # Jede Sekunde schaut er auf die Position jeder Figur und sammelt Bruchteile («_open»). Alle flush_seconds
 # kommen die ganzen Zahlen in die Zähler des Spielers. Zähler:
-#   walked_m, swum_m, snow_m, ridden_m     Meter zu Fuss, im Wasser, im Schnee, auf dem Pferd
+#   walked_m, swum_m, snow_m, ridden_m, canoe_m     Meter zu Fuss, im Wasser, im Schnee, auf dem Pferd, im Kanu
 #   dived_s                                Sekunden unter Wasser
 #   stars_min, rain_min, fire_night_min    Minuten unter klarem Nachthimmel, im Regen, nachts am Feuer
 #   weathers_seen, animals_seen            verschiedene Wetter und Tierarten
@@ -79,6 +79,11 @@ func _observe_movement(player_id: int, world: GameWorld, place: Vector3, seconds
 	if riding_speed > 0.0:
 		if distance <= riding_speed * seconds * 1.5:
 			_add(player_id, "ridden_m", distance)
+		return
+	var boat_speed: float = _server.boats.speed_limit(player_id)
+	if boat_speed > 0.0:
+		if distance <= boat_speed * seconds * 1.5:
+			_add(player_id, "canoe_m", distance)
 		return
 	if distance > config.max_speed * seconds:
 		return

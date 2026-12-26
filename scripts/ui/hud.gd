@@ -215,6 +215,16 @@ func _add_status_display() -> void:
 	riding.offset_top = -112.0
 	riding.offset_bottom = -20.0
 	_fps_label.get_parent().add_child(riding)
+	var boat := BoatDisplay.new()
+	boat.name = "BoatDisplay"
+	boat.player = player
+	boat.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	boat.offset_left = -270.0
+	boat.offset_right = 270.0
+	boat.offset_top = -120.0
+	boat.offset_bottom = -20.0
+	boat.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_fps_label.get_parent().add_child(boat)
 	var fishing := FishingDisplay.new()
 	fishing.name = "FishingDisplay"
 	fishing.fishing = player.fishing

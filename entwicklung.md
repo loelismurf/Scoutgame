@@ -290,14 +290,14 @@ Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
 - [ ] Moderation (zurückgestellt, E-081)
 - [ ] Exe ohne Godot, Windows und Server (erst auf Ansage des Entwicklers)
 - [x] Abteilungen komplett: alle Rollen, Kleingruppen, Kalender, Abstimmungen, Kasse mit zweiter Zustimmung (E-102, [Abteilungen](documentation/gameplay/abteilungen.md))
-- [~] Neue Gebiete: Alp Sonnenegg, Schlucht mit Hängebrücke und Nebeltal sind drin; offen: Spiegelsee
+- [x] Neue Gebiete: Alp Sonnenegg, Schlucht mit Hängebrücke, Nebeltal und Spiegelsee (E-103)
 - [x] Story-Kapitel 4–7 mit Wolfsrudel, Hängebrücke, Nebeltal und Sternenlager → [Storyline](documentation/gameplay/storyline-ablauf.md), E-072, E-074
 - [x] Endlose Geschichte (Wunsch Entwickler): Geschichtenweber erfindet nach dem letzten Kapitel endlos
   Geschichten in 3 Episoden, ab Kapitel 1 immer 3 Entdeckungsorte mit Wimpel in der Welt und auf der Karte,
   erlebte Geschichten im Tagebuch (E-039,
   [Endlose Geschichte](documentation/gameplay/endlose-geschichte.md))
 - [x] Kleider im Laden und als Belohnung → [Aussehen](documentation/gameplay/aussehen.md), E-073
-- [~] Freizeit & Charakter: Angeln, Bogenschiessen und Musik am Feuer sind drin ([Minispiele](documentation/gameplay/minispiele.md)); offen: Fotomodus, Kanu
+- [~] Freizeit & Charakter: Angeln, Bogenschiessen und Musik am Feuer sind drin ([Minispiele](documentation/gameplay/minispiele.md)); [Kanu](documentation/gameplay/kanu.md) auch (E-103); offen: Fotomodus
 - [ ] Qualität & Alpha-Start: Performance, Barrierefreiheit, Feedback-Formular, 20–40 Testpersonen (2 Wo.)
 - [ ] Meilenstein M7, Tag `v0.3-alpha`
 
@@ -404,3 +404,4 @@ Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
 | 2026-12-26 | Nebel-Shader `fog_sheet.gdshader`: globales Uniform `daylight` als `vec4` wie in den anderen Shadern (Godot meldete im Editor einen Typfehler) | Alle 23 Shader im Editor-Modus (Forward+) ohne Fehler übersetzt; GUT nicht ausgeführt |
 | 2026-12-26 | Server-Betrieb fertig: Einladungscode und verschlüsselte Verbindung (E-100), Dauerbetrieb mit Neustart, zweiter Kopie und eCamp-Sicherung (E-101) → [Dauerbetrieb](documentation/multiplayer/dauerbetrieb.md) | Netzwerk-, Absturz- und neuer Dauerbetrieb-Test mit echten Programmen bestanden. Sicherung der eCamp-Datenbank und Netzlaufwerk nicht ausprobiert |
 | 2026-12-26 | Abteilungen komplett (E-102): Kleingruppen mit Ziel, Kiste, Gruppenbuch und Chat; Kalender mit Erinnerung; Abstimmungen über Fragen, Bauten und Auflösung; Einkauf aus der Kasse; zweite Zustimmung | `test_department_life.gd`, `test_guilds.gd` |
+| 2026-12-26 | Spiegelsee mit Steg, Verleih und Badeplatz; Kanu allein und zu zweit auf beiden Seen, Rundkurs mit Bojen, Aufgabe «Rund um die Bojen» (E-103) | `test_boats.gd`, Bildertour `--nur=see` |

@@ -1289,3 +1289,12 @@ Vorlage für neue Einträge:
 - Auflösen löscht nichts: Bauten gehen an alle, Heim und Lager müssen vorher leer sein.
 - Alternativen: Batzen frei auszahlen (lädt zum Missbrauch ein); Abstimmung mit Mindestbeteiligung (blockiert bei Ferien).
 - Folgen: Abteilungsabzeichen, Partnerschaften und Phasen bleiben für später.
+
+## E-103: Spiegelsee im Tannental, Kanu nach dem Vorbild des Reitens
+
+- Datum: 2026-12-26
+- Entscheid: Der Spiegelsee liegt im Nordwesten des bestehenden Tannentals, am Fuss des Grauhorns, und benutzt die Modelle vom Birkensee.
+- Entscheid: Wer steuert, bewegt die eigene Figur; das Kanu hängt daran. Die zweite Person folgt dem Kanu. Der Server prüft Tempo, Plätze und Bojen.
+- Mieten werden nicht gespeichert: Ein Kanu ist geliehen, 10 Batzen sind kein Verlust, und nach einem Neustart liegt nichts herum.
+- Alternativen: Kanu als eigener Körper auf dem Server (ruckelt bei Verzögerung); Spiegelsee im offenen Land (zu weit weg für neue Spielende).
+- Folgen: Wer genau dort frei gebaut hat, findet seinen Bau am Ufer oder im See. Vor der Alpha ist das vertretbar.

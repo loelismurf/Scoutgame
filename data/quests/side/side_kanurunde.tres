@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/minigame_objective.gd" id="minigame"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("minigame")
+description = "Miete ein Kanu und paddle eine Runde um alle Bojen (Birkensee oder Spiegelsee)"
+minigame_id = "canoe:round"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("talk")
+description = "Erzähl dem Bootsverleiher davon"
+npc_id = "npc_boat_renter"
+
+[resource]
+script = ExtResource("quest")
+id = "side_kanurunde"
+title = "Rund um die Bojen"
+description = "Der Bootsverleiher hat einen Rundkurs für Kanus ausgelegt."
+category = "side"
+giver_npc_id = "npc_boat_renter"
+offer_text = "Ich habe Bojen gesetzt, hier und drüben am Spiegelsee unter dem Grauhorn. Fahr sie der Reihe nach ab, die nächste trägt immer die Fahne. Zu zweit geht es schneller, aber allein lernst du steuern. Die Schwimmweste bleibt an, auch bei den Guten!"
+completion_text = "Eine ganze Runde, und trocken bist du auch noch! Warst du schon am Spiegelsee? Früh am Morgen paddelst du dort mitten durch die Berge."
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+reward_xp = 50
+reward_skills = Array[String](["natur", "orientierung"])
+reward_batzen = 20

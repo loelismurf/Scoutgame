@@ -404,6 +404,8 @@ func request_mount(player_id: int, horse_id: String) -> RequestResult:
 		return _fail(player_id, NOT_YOURS)
 	if is_riding(player_id):
 		return RequestResult.failure("Du sitzt schon auf einem Pferd.")
+	if not _server.boats.boat_of(player_id).is_empty():
+		return RequestResult.failure("Steig zuerst aus dem Kanu.")
 	if _is_ridden(horse_id):
 		return _fail(player_id, _tr("%s ist gerade unterwegs.") % record.horse_name)
 	if not _is_reachable(player_id, horse_id):

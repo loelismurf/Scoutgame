@@ -53,6 +53,7 @@ const CHAT_PATH: String = "res://data/balancing/chat.tres"
 const HORSES_DIR: String = "res://data/horses/"
 const TACK_DIR: String = "res://data/tack/"
 const RIDING_PATH: String = "res://data/balancing/riding.tres"
+const BOATS_PATH: String = "res://data/balancing/boats.tres"
 const ROLES_DIR: String = "res://data/guilds/roles/"
 const GOALS_DIR: String = "res://data/guilds/goals/"
 const LOGO_PARTS_PATH: String = "res://data/guilds/logo_parts.tres"
@@ -92,6 +93,8 @@ var groups: GroupConfig
 var chat: ChatConfig
 ## Reiten: Gangarten, Pflege, Miete, Reitbeteiligung (Rassen: get_all_breeds, Zubehör: get_all_tack)
 var riding: RidingConfig
+## Kanu: Miete, Tempo, Rundkurs
+var boats: BoatConfig
 var logo_parts: LogoParts
 ## Aussehen der Spielfigur: Auswahl und Standard (Kleider: get_all_garments)
 var look_options: LookOptions
@@ -158,6 +161,7 @@ func reload() -> void:
 	_roles = _load_by_id(ROLES_DIR)
 	_goals = _load_by_id(GOALS_DIR)
 	riding = load(RIDING_PATH) as RidingConfig
+	boats = load(BOATS_PATH) as BoatConfig
 	_breeds = _load_by_id(HORSES_DIR)
 	_tack = _load_by_id(TACK_DIR)
 	_garments = _load_by_id(GARMENTS_DIR)

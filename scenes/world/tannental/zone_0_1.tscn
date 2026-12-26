@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="palette_mesh"]
+[ext_resource type="PackedScene" path="res://assets/models/places/lake_jetty.glb" id="2_lake_jetty"]
+[ext_resource type="PackedScene" path="res://assets/models/places/boat_rental.glb" id="3_boat_rental"]
+[ext_resource type="PackedScene" path="res://assets/models/places/swim_area.glb" id="4_swim_area"]
+[ext_resource type="PackedScene" path="res://assets/models/places/swim_rope.glb" id="5_swim_rope"]
+[ext_resource type="PackedScene" path="res://assets/models/props/trash_bins.glb" id="6_trash_bins"]
+[ext_resource type="PackedScene" path="res://assets/models/props/paddle.glb" id="7_paddle"]
+
+[node name="Zone_0_1" type="Node3D"]
+editor_description = "Von Hand gesetzte Gebäude und Dekoration der Zone 0/1 (erzeugt mit tools/world/make_world.py – Lage in Metern, Welt-Koordinaten)."
+
+[node name="SpiegelseeSteg" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -329.5, -2.25, -125)
+
+[node name="Steg" parent="SpiegelseeSteg" instance=ExtResource("2_lake_jetty")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="SpiegelseeVerleih" type="Node3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -322, -1.8, -112)
+
+[node name="Haus" parent="SpiegelseeVerleih" instance=ExtResource("3_boat_rental")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="SpiegelseeBad" type="Node3D" parent="."]
+transform = Transform3D(0.9592, 0, 0.2826, 0, 1, 0, -0.2826, 0, 0.9592, -368.5, -2.3, -72)
+
+[node name="Ufer" parent="SpiegelseeBad" instance=ExtResource("4_swim_area")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Absperrseil" parent="SpiegelseeBad" instance=ExtResource("5_swim_rope")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, -13)
+
+[node name="RequisitenSpiegelsee" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -318.6, -1.8, -117.6)
+
+[node name="Sammelstelle" parent="RequisitenSpiegelsee" instance=ExtResource("6_trash_bins")]
+transform = Transform3D(0.5, 0, -0.866, 0, 1, 0, 0.866, 0, 0.5, 0, 0, 0)
+
+[node name="Paddel1" parent="RequisitenSpiegelsee" instance=ExtResource("7_paddle")]
+transform = Transform3D(1, 0, 0, 0, 0.9877, -0.1564, 0, 0.1564, 0.9877, -2.6, 0, 2.85)
+
+[node name="Paddel2" parent="RequisitenSpiegelsee" instance=ExtResource("7_paddle")]
+transform = Transform3D(1, 0, 0, 0, 0.9877, -0.1564, 0, 0.1564, 0.9877, -3, 0, 2.85)

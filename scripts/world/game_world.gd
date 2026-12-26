@@ -115,6 +115,11 @@ func water_depth_at(position: Vector3) -> float:
 	return streamer.sampler.lake_level_at(position.x, position.z) - position.y
 
 
+## Wasserspiegel des Sees an diesem Ort; −INF, wenn hier kein See ist.
+func water_level_at(position: Vector3) -> float:
+	return -INF if StoryInstances.is_instance_position(position) else streamer.sampler.lake_level_at(position.x, position.z)
+
+
 ## Die Welt, in der dieser Knoten steht (null = es gibt keine, z. B. im Schaukasten).
 static func of(node: Node) -> GameWorld:
 	return node.get_tree().get_first_node_in_group(GROUP) as GameWorld if node.is_inside_tree() else null

@@ -59,6 +59,8 @@
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_litter.tscn" id="32_task_litter"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_signpost.tscn" id="33_task_signpost"]
 [ext_resource type="Script" path="res://scripts/world/discovery_spot.gd" id="d_spot"]
+[ext_resource type="Script" path="res://scripts/boats/boat_dock.gd" id="boat_dock"]
+[ext_resource type="Resource" path="res://data/discoveries/spiegelsee.tres" id="d_spiegelsee"]
 [ext_resource type="Resource" path="res://data/discoveries/hochsitz.tres" id="d_hochsitz"]
 [ext_resource type="Resource" path="res://data/discoveries/fuchsbau.tres" id="d_fuchsbau"]
 [ext_resource type="Resource" path="res://data/discoveries/fuchsenhubel.tres" id="d_fuchsenhubel"]
@@ -521,6 +523,28 @@ position = Vector3(143, 0, 108)
 rotation_degrees = Vector3(0, -60, 0)
 data = ExtResource("npc_boat_renter")
 
+[node name="KanuBirkensee" type="Node3D" parent="Interactables" groups=["snap_to_ground"]]
+position = Vector3(148.2, 0, 103.6)
+rotation_degrees = Vector3(0, -70, 0)
+script = ExtResource("boat_dock")
+dock_id = "birkensee"
+lake_name = "Birkensee"
+launch = Vector2(166.5, 98)
+launch_degrees = -90.0
+step_off = Vector3(158.5, 0.75, 98)
+course = PackedVector2Array(176.2, 82.7, 203.8, 59.5, 237.6, 71.9, 243.8, 107.3, 216.2, 130.5, 182.4, 118.1)
+
+[node name="KanuSpiegelsee" type="Node3D" parent="Interactables" groups=["snap_to_ground"]]
+position = Vector3(-321.5, 0, -119.4)
+rotation_degrees = Vector3(0, 70, 0)
+script = ExtResource("boat_dock")
+dock_id = "spiegelsee"
+lake_name = "Spiegelsee"
+launch = Vector2(-345.5, -125)
+launch_degrees = 90.0
+step_off = Vector3(-337.5, 0.75, -125)
+course = PackedVector2Array(-349.3, -141.0, -378.4, -165.4, -414.1, -152.4, -420.7, -115.0, -391.6, -90.6, -355.9, -103.6)
+
 [node name="AbfallSee1" parent="Interactables" instance=ExtResource("32_task_litter") groups=["snap_to_ground"]]
 position = Vector3(164, 0, 103)
 rotation_degrees = Vector3(0, 20, 0)
@@ -953,6 +977,12 @@ script = ExtResource("d_spot")
 discovery = ExtResource("d_birkensee_steg")
 radius = 8.0
 
+[node name="Spiegelsee" type="Area3D" parent="Discoveries" groups=["snap_to_ground"]]
+position = Vector3(-320, 0, -123)
+script = ExtResource("d_spot")
+discovery = ExtResource("d_spiegelsee")
+radius = 9.0
+
 [node name="BirkenseeGlocke" type="Area3D" parent="Discoveries" groups=["snap_to_ground"]]
 position = Vector3(201, 0, 101)
 script = ExtResource("d_spot")
@@ -1328,7 +1358,8 @@ destinations = Dictionary[String, Vector2]({
 position = Vector3(-88, 0, -42.4)
 destinations = Dictionary[String, Vector2]({
 "Falkennest": Vector2(0, -22),
-"Hochsitz": Vector2(-203, -69)
+"Hochsitz": Vector2(-203, -69),
+"Spiegelsee": Vector2(-322, -123)
 })
 
 [node name="Wegkreuz" parent="Wegmarken" instance=ExtResource("lm_wayside_cross") groups=["snap_to_ground"]]

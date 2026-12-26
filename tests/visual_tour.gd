@@ -6,7 +6,7 @@
 # Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
 # Mit -- --grafik=ultra (oder hoch, sehr_niedrig …) gilt dieses Grafikprofil; die echten Einstellungen
 # bleiben unberührt (eigene Datei user://tour/settings.cfg).
-# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, natur, dorf, heim, bauheim, wegmarken, orte, lager, truhe, figuren, bewegungen, tiere, effekte, fenster, licht, geschichte, entdeckungen, kompass, knoten, tagesplan, abbauen, spieltest, ausbildung, anzeige, wege, frei, reiten) nur diesen
+# Mit -- --nur=abteilungen (oder see, bauen, koop, gelaende, natur, dorf, heim, bauheim, wegmarken, orte, lager, truhe, figuren, bewegungen, tiere, effekte, fenster, licht, geschichte, entdeckungen, kompass, knoten, tagesplan, abbauen, spieltest, ausbildung, anzeige, wege, frei, reiten) nur diesen
 # Teil (schneller beim Prüfen einzelner Fenster).
 # Mit -- --fps misst die Tour an jedem Aussichtspunkt die Bildrate (ohne VSync, nach dem Nachladen der Welt).
 extends Node
@@ -58,6 +58,10 @@ func _run() -> void:
 	await _frames(30)
 	if _only == "abteilungen":
 		await _tour_guilds(state)
+		get_tree().quit()
+		return
+	if _only == "see":
+		await _tour_lake()
 		get_tree().quit()
 		return
 	if _only == "bauen":
@@ -516,6 +520,33 @@ func _tour_guilds(state: PlayerState) -> void:
 	_hud.close_panel()
 	await _view(Vector3(-46, 0, 52), Vector3(-0.5, 0, -1), "39_abteilungswiese")
 	Server.departments.request_leave(Server.LOCAL_PLAYER_ID)
+
+
+# Spiegelsee und Kanu (E-103)
+func _tour_lake() -> void:
+	await _photo(Vector3(-333, 4.0, -138), Vector3(-330, -1.0, -118), "see1_steg")
+	await _photo(Vector3(-355, 3.0, -58), Vector3(-374, -1.0, -84), "see2_badeplatz")
+	var dock: BoatDock = _main.get_node("World/Interactables/KanuSpiegelsee")
+	await _teleport(dock.global_position + Vector3(1, 0.2, 1))
+	Client.boat("rent", ["spiegelsee"])
+	await _frames(40)
+	await _save("see4_kanu_ruhig")
+	Input.action_press("move_forward")
+	for index: int in 3:
+		await _frames(35)
+		var here: Vector3 = _player.global_position
+		_player.visible = true
+		var camera := Camera3D.new()
+		_main.add_child(camera)
+		camera.look_at_from_position(here + [Vector3(1.5, 1.6, -3.2), Vector3(-3.6, 1.2, -0.6), Vector3(1.6, 1.5, 3.4)][index], here + Vector3(0, 0.6, 0))
+		camera.make_current()
+		_hud.visible = false
+		await _save("see5_paddeln%d" % index)
+		_hud.visible = true
+		camera.queue_free()
+	await _save("see6_fahrt")
+	Input.action_release("move_forward")
+	Client.boat("leave")
 
 
 # Endlose Geschichte (E-039): alle Hauptaufgaben erledigt → eine Episode und drei Entdeckungsorte.
