@@ -6,7 +6,7 @@
 # Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
 # Mit -- --grafik=ultra (oder hoch, sehr_niedrig …) gilt dieses Grafikprofil; die echten Einstellungen
 # bleiben unberührt (eigene Datei user://tour/settings.cfg).
-# Mit -- --nur=abteilungen (oder hilfen, foto, sammeln, see, bauen, koop, gelaende, natur, dorf, heim, bauheim, wegmarken, orte, lager, truhe, figuren, bewegungen, tiere, effekte, fenster, licht, geschichte, entdeckungen, kompass, knoten, tagesplan, abbauen, spieltest, ausbildung, anzeige, wege, frei, reiten) nur diesen
+# Mit -- --nur=abteilungen (oder leistung, hilfen, foto, sammeln, see, bauen, koop, gelaende, natur, dorf, heim, bauheim, wegmarken, orte, lager, truhe, figuren, bewegungen, tiere, effekte, fenster, licht, geschichte, entdeckungen, kompass, knoten, tagesplan, abbauen, spieltest, ausbildung, anzeige, wege, frei, reiten) nur diesen
 # Teil (schneller beim Prüfen einzelner Fenster).
 # Mit -- --fps misst die Tour an jedem Aussichtspunkt die Bildrate (ohne VSync, nach dem Nachladen der Welt).
 extends Node
@@ -58,6 +58,10 @@ func _run() -> void:
 	await _frames(30)
 	if _only == "abteilungen":
 		await _tour_guilds(state)
+		get_tree().quit()
+		return
+	if _only == "leistung":
+		await _tour_performance()
 		get_tree().quit()
 		return
 	if _only == "hilfen":
@@ -1461,12 +1465,36 @@ func _view(position: Vector3, look: Vector3, file_name: String) -> void:
 
 
 func _print_fps(label: String) -> void:
-	const SAMPLE: int = 200
+	const SAMPLE: int = 90
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
-	await _frames(200)  # fertig nachladen
+	await _frames(120)  # fertig nachladen
 	var start: int = Time.get_ticks_usec()
 	await _frames(SAMPLE)
-	print("%s: %.0f FPS" % [label, SAMPLE * 1_000_000.0 / (Time.get_ticks_usec() - start)])
+	# Die Bildrate stimmt nur, wenn sonst nichts die Grafikkarte braucht. Zeichenaufrufe und Dreiecke stimmen immer.
+	print("%s: %.0f FPS · %d Zeichenaufrufe · %.2f Mio. Dreiecke · Spiel %.1f ms · Physik %.1f ms · %d Knoten" % [label,
+		SAMPLE * 1_000_000.0 / (Time.get_ticks_usec() - start),
+		Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+		Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1_000_000.0,
+		Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
+		Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
+		Performance.get_monitor(Performance.OBJECT_NODE_COUNT)])
+
+
+# Leistung an den teuersten Orten, eine Zeile pro Ort. Profil wählen: --profil=hoch
+func _tour_performance() -> void:
+	_measure_fps = true
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with("--profil="):
+			Graphics.settings_path = "user://settings_tour.cfg"
+			Graphics.set_profile(argument.trim_prefix("--profil="))
+	print("Profil: ", Graphics.current_profile().id)
+	await _view(Vector3(0, 0, 30), Vector3(0, 0, 1), "leistung_dorf")
+	await _view(Vector3(4, 0, 70), Vector3(0, 0, -1), "leistung_dorf_vom_bahnhof")
+	await _view(Vector3(0, 0, -20), Vector3(0, 0, 1), "leistung_pfadiheim")
+	await _view(Vector3(-150, 0, -40), Vector3(-1, 0, 0), "leistung_wald")
+	await _view(Vector3(120, 0, 40), Vector3(1, 0, 0), "leistung_birkensee")
+	await _view(Vector3(-320, 0, -150), Vector3(-1, 0, 0), "leistung_spiegelsee")
+	DirAccess.remove_absolute("user://settings_tour.cfg")
 
 
 # Ressourcen abbauen: Baum steht, fällt, liegt, Strunk, vier Wachstumsgrössen.

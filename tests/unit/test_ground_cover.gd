@@ -65,3 +65,18 @@ func test_better_profiles_show_more() -> void:
 	for profile: GraphicsProfile in Graphics.profiles():
 		assert_gt(profile.cover_distance, previous, profile.id)
 		previous = profile.cover_distance
+
+
+# Die Stufen lassen nur Stücke weg, die der Shader dort ohnehin ausblendet (Rechnung wie in ground_cover.gdshader).
+func test_levels_never_drop_a_visible_piece() -> void:
+	for step: int in 60:
+		var share: float = step * 0.02
+		var part: float = 1.0 - float(GroundCover._level_for(share)) / GroundCover.LEVELS
+		for number: int in 21:
+			var chance: float = number / 20.0
+			var room: float = 1.0 - smoothstep(0.55, 1.0, share + (chance - 0.5) * GroundCover.FADE_SPREAD)
+			if room > 0.001:
+				assert_lte(chance, part, "Anteil %.2f, Zufallszahl %.2f" % [share, chance])
+	assert_eq(GroundCover._level_for(0.0), 0)
+	assert_eq(GroundCover._level_for(1.2), GroundCover.LEVELS - 1)
+	assert_true(GroundCover.SHADER.code.contains("* %.2f)" % GroundCover.FADE_SPREAD), "gleiche Zahl im Shader")

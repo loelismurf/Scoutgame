@@ -42,10 +42,15 @@ const SCAN_FRAMES: int = 15
 @export_range(0.0, 1.0, 0.05) var vegetation_density: float = 1.0
 ## Schatten für Gras und Blumen (teuer, wirkt aber satter).
 @export var small_plant_shadows: bool = false
+## Weiter weg wirft das Fernbild eines Baums den Schatten statt des vollen Modells (Grafikprofil).
+@export_range(10.0, 200.0, 5.0) var detailed_shadow_distance: float = 40.0
 ## Sichtweite von Gras und Blumen × Faktor (Grafikprofil).
 @export_range(0.1, 3.0, 0.05) var detail_distance_factor: float = 1.0
 ## So weit herum liegt die grobe Fernlandschaft.
 @export_range(500.0, 4000.0, 50.0, "suffix:m") var far_distance: float = 1500.0
+
+# Teile der nahen Stufe eines Baums (siehe _add_scatter).
+enum ShadowPart { ALL, NEAR, FAR, FAR_SHADOW }
 
 var sampler: TerrainSampler
 
@@ -484,25 +489,39 @@ func _add_scatter(root: Node3D, result: Dictionary, trunk_shapes: Dictionary[Str
 			spot.transform = transforms[i]
 			spot.shape = trunk_shapes.get(ids[i])
 			spots.append(spot)
-		for stage: MeshBaker.Stage in _layer_stages[int(parts[0])][int(parts[1])]:
+		var has_shadow: bool = small_plant_shadows or not layer.follows_vegetation_setting
+		var stages: Array = _layer_stages[int(parts[0])][int(parts[1])]
+		var drawn: Array[MultiMesh] = []
+		for stage: MeshBaker.Stage in stages:
 			var multimesh: MultiMesh = MultiMesh.new()
 			multimesh.transform_format = MultiMesh.TRANSFORM_3D
 			multimesh.mesh = stage.mesh
 			multimesh.instance_count = transforms.size()
 			multimesh.buffer = result.buffers[key]
-			var instance: MultiMeshInstance3D = MultiMeshInstance3D.new()
-			instance.name = "%s_%s_%d" % [layer.name, key.replace(":", "_"), int(stage.begin)]
-			instance.position = center
-			instance.multimesh = multimesh
-			instance.set_meta(&"own_distance", layer.visibility_distance)
-			instance.set_meta(&"stage_begin", stage.begin)
-			instance.set_meta(&"stage_end", stage.end)
-			_apply_visibility(instance)
-			if layer.follows_vegetation_setting and not small_plant_shadows:
-				instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			root.add_child(instance)
+			drawn.append(multimesh)
 			for i: int in ids.size():  # jede Stufe (nah, Fernbild) zeichnet das Objekt mit
 				spots[first_spot + i].add_drawing(multimesh, i, center)
+		for index: int in stages.size():
+			var node_name: String = "%s_%s_%d" % [layer.name, key.replace(":", "_"), int(stages[index].begin)]
+			var sets: Array[Array] = [[drawn[index], ShadowPart.ALL, has_shadow]]
+			if has_shadow and index == 0 and stages.size() > 1:
+				# Nahe Stufe eines Baums: vorne mit eigenem Schatten, weiter hinten wirft ihn das Fernbild.
+				sets = [[drawn[0], ShadowPart.NEAR, true], [drawn[0], ShadowPart.FAR, false], [drawn[-1], ShadowPart.FAR_SHADOW, true]]
+			for part: Array in sets:
+				var instance: MultiMeshInstance3D = MultiMeshInstance3D.new()
+				instance.name = node_name + ["", "", "_fern", "_schatten"][part[1]]
+				instance.position = center
+				instance.multimesh = part[0]
+				instance.set_meta(&"own_distance", layer.visibility_distance)
+				instance.set_meta(&"stage_begin", stages[index].begin)
+				instance.set_meta(&"stage_end", stages[index].end)
+				instance.set_meta(&"shadow_part", part[1])
+				if not part[2]:
+					instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				elif part[1] == ShadowPart.FAR_SHADOW:
+					instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+				_apply_visibility(instance)
+				root.add_child(instance)
 	return spots
 
 
@@ -519,6 +538,15 @@ func _apply_visibility(instance: MultiMeshInstance3D) -> void:
 		instance.visibility_range_end = limit
 		instance.visibility_range_end_margin = 10.0
 		instance.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+	match int(instance.get_meta(&"shadow_part", ShadowPart.ALL)):
+		ShadowPart.NEAR:
+			if detailed_shadow_distance < instance.visibility_range_end:
+				instance.visibility_range_end = detailed_shadow_distance
+				instance.visibility_range_end_margin = 0.0
+				instance.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+		ShadowPart.FAR, ShadowPart.FAR_SHADOW:
+			instance.visible = detailed_shadow_distance < instance.visibility_range_end
+			instance.visibility_range_begin = detailed_shadow_distance
 
 
 # Sichtweite eines Streu-Blocks: eigene Weite der Schicht × Profil-Faktor, sonst die Ladeweite.

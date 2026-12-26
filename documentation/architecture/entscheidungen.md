@@ -1326,3 +1326,12 @@ Vorlage für neue Einträge:
 - Entscheid: Rückmeldungen schreibt der Server in `feedback.jsonl` im Speicherordner, ohne Name und Konto. Der Datenfilter prüft den Text.
 - Alternativen: Formular im Web (fremder Dienst, Datenschutz).
 - Folgen: Wer den Server betreibt, liest die Datei selbst. Beim Solo-Spiel liegt sie auf dem eigenen Computer und muss von Hand geschickt werden.
+
+## E-107: Weniger Dreiecke bei gleichem Bild
+
+- Datum: 2026-12-26
+- Anlass: Mit «Hoch» lagen fünf von sechs gemessenen Orten über dem Budget von 5 Millionen Dreiecken (bis 7,5). Gras und Baumschatten waren die grössten Posten.
+- Entscheid: Der Kleinkram am Boden bekommt kleinere Flecken für kurze Reichweiten, knappe Hüllen und vier Stufen gegen den Rand der Sichtweite.
+- Entscheid: Bäume weiter weg als `detailed_shadow_distance` (Grafikprofil) werfen den Schatten ihres Fernbilds.
+- Ergebnis: 19 bis 36 % weniger Dreiecke, im Vergleich der Bilder kein Unterschied. Ein Ort (Pfadiheim, 5,07) liegt knapp über dem Budget.
+- Alternativen: weniger Gras oder kürzere Schatten (man sieht es); automatische Detailstufen von Godot (bei Nadelkarten entstehen Löcher).

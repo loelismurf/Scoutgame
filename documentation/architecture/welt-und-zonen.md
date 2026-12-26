@@ -93,7 +93,9 @@ Zusätzlich zu den Pflanzen der Streu-Schichten liegt rund um die Kamera **Klein
 und Laub ([E-059](entscheidungen.md)). Auf einer Wiese sind es rund 22 Stück pro Quadratmeter, vorher waren es 0,16.
 Seit E-079 kommen direkt vor der Kamera kurzes Gras, feine Steinchen, Nadeln und Waldkraut dazu: rund 60 Stück pro Quadratmeter.
 
-- Der Boden ist in Flecken von 16 × 16 m geteilt. Alle Flecken benutzen dieselbe Liste zufälliger Stellen.
+- Der Boden ist in Flecken von 16 × 16 m geteilt, bei Sorten mit kurzer Reichweite 8 × 8 m. Alle Flecken einer Sorte benutzen
+  dieselbe Liste zufälliger Stellen. Am Rand der Sichtweite nehmen sie eine kürzere Liste ohne die Stücke, die der Shader dort
+  ohnehin ausblendet (E-107).
 - `CoverMap` rechnet pro Zone zwei kleine Karten: die Höhe und was wo wächst (Wiese, Wald, Steine). Auf Wegen, Plätzen, im
   Wasser und in Häusern wächst nichts.
 - Der Shader stellt jedes Stück auf die richtige Höhe, bewegt es im Wind und biegt es vor Füssen zur Seite.

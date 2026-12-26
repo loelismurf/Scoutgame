@@ -226,6 +226,7 @@ func _apply_world() -> void:
 	var streamer: WorldStreamer = _world.streamer
 	streamer.small_plant_shadows = _profile.small_plant_shadows
 	streamer.detail_distance_factor = _profile.detail_distance_factor
+	streamer.detailed_shadow_distance = _profile.detailed_shadow_distance
 	streamer.set_load_distance(_profile.view_distance)
 	streamer.set_vegetation_density(_profile.vegetation_density)
 	if _world.cover != null:

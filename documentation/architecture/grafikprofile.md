@@ -38,6 +38,20 @@ Gemessen am 2026-12-25 (RTX 3060, stehend am Bahnhof / auf der Wiese, Bilder pro
 
 In Full HD kostet das Mehr an Details Bilder: vorher Hoch 88 / 103, Ultra 55 / 57. Grösster Posten ist das Gras.
 
+Gemessen am 2026-12-26 nach E-107, Dreiecke im Bild in Millionen (Budget: Niedrig 2, sonst 5). Diese Zahlen hängen nicht vom Computer ab:
+
+| Ort | Hoch vorher | Hoch | Niedrig |
+|---|---|---|---|
+| Weg zum Dorf | 6,03 | 4,56 | 1,22 |
+| Vom Bahnhof ins Dorf | 5,11 | 4,16 | 1,16 |
+| Pfadiheim | 6,30 | 5,07 | 1,49 |
+| Wald | 7,52 | 4,85 | 1,30 |
+| Birkensee | 4,46 | 3,48 | 0,83 |
+| Spiegelsee | 6,68 | 4,57 | 1,27 |
+
+Die Bildraten sind seither nicht neu gemessen (die Grafikkarte war mit anderem belegt). Selbst messen, wenn sonst nichts läuft:
+`tests/visual_tour.tscn -- --nur=leistung --profil=hoch`
+
 Die Berge am Horizont (Fernlandschaft) sind in jedem Profil sichtbar; die Sichtweite bestimmt, wie weit
 Zonen mit Bäumen und Häusern geladen werden. Gras und Blumen haben zusätzlich eine eigene, kurze Sichtweite
 (× `detail_distance_factor`).

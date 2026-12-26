@@ -49,6 +49,8 @@ const COMPATIBILITY: String = "gl_compatibility"
 @export_range(0, 5) var soft_shadow_quality: int = 0
 ## Grösse der Sonne für weiche Halbschatten (Forward+; 0 = aus).
 @export_range(0.0, 3.0, 0.05, "suffix:°") var sun_angular_size: float = 0.0
+## Bis hierhin wirft ein Baum den Schatten seines vollen Modells, weiter weg den seines Fernbilds (viel weniger Dreiecke).
+@export_range(10.0, 200.0, 5.0, "suffix:m") var detailed_shadow_distance: float = 40.0
 ## Werfen Gras und Blumen Schatten? (teuer)
 @export var small_plant_shadows: bool = false
 
