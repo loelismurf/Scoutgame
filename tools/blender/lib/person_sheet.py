@@ -69,6 +69,7 @@ class View:
         self.rgb = rgb[top:bottom, left:right]
         self.offset = (left, top)
         self.center: float = 0.0
+        self.hair: np.ndarray | None = None      # Haaranteil je Bildpunkt (nur bei umgefärbten Haaren)
 
     def scale_to(self, height: int) -> None:
         width = round(self.rgb.shape[1] * height / self.rgb.shape[0])
@@ -86,6 +87,11 @@ class View:
     def color(self, x: np.ndarray, y: np.ndarray) -> np.ndarray:
         height, width = self.mask.shape
         return mt.sample(self.rgb, np.clip(x + self.center, 0, width - 1.01), np.clip(y, 0, height - 1.01))
+
+
+    def hair_at(self, x: np.ndarray, y: np.ndarray) -> np.ndarray:
+        height, width = self.mask.shape
+        return mt.sample(self.hair[..., None], np.clip(x + self.center, 0, width - 1.01), np.clip(y, 0, height - 1.01))[..., 0]
 
 
 class PersonSheet:
@@ -188,11 +194,14 @@ class PersonSheet:
             same_tone.append((distance < tolerance) & view.mask & (np.arange(len(light)) < rows[1])[:, None])
         if rows[0] == 0:
             shares = self._hair_shares(lights, same_tone)
+            for view, share in zip((self.front, self.side, self.back), shares):
+                view.hair = share.astype(np.float32)
         usual = float(np.median(np.concatenate([light[share > 0.8] for light, share in zip(lights, shares)])))
         power = 0.45 if max(color) > usual * 1.5 else 1.0       # Aufhellen verstärkt sonst jede Falte
+        brightest = 1.45 if rows[0] == 0 else 1.8                # am Haaransatz liegt helle Haut darunter: kein weisser Rand
         for view, share in zip((self.front, self.side, self.back), shares):
             light = np.maximum(view.rgb.max(axis=2), 0.02)
-            new = np.array(color) * np.clip(light / usual, 0.25, 1.8)[..., None] ** power
+            new = np.array(color) * np.clip(light / usual, 0.25, brightest)[..., None] ** power
             view.rgb = np.clip(view.rgb * (1 - share[..., None]) + new * share[..., None], 0, 1).astype(np.float32)
 
     def _hair_shares(self, lights: list[np.ndarray], same_tone: list[np.ndarray]) -> list[np.ndarray]:
@@ -206,8 +215,22 @@ class PersonSheet:
             white = (view.rgb.min(axis=2) > 0.60) & shrink(view.mask, 14) & self._eye_area(view)
             hair &= ~mt.grow(mt.grow(white, 3) & hair, 12, hair)
             hair = shrink(mt.grow(hair, 5), 5) & view.mask      # Glanzlichter gehören dazu
+            strands = (light < limit * 1.12) & view.mask & self._strand_area(view)   # dünne Strähnen neben dem Gesicht
+            hair |= mt.grow(strands, 1)
+            rim = view.mask & ~shrink(view.mask, 8)             # Rand am Scheitel: mit dem Papier gemischt, darum zu hell
+            rim[int(self.height * 0.04):] = False
+            hair |= rim
+            if view is self.back:                               # von hinten ist oben alles Haar
+                hair[:int(self.height * 0.10)] |= view.mask[:int(self.height * 0.10)]
             shares.append(np.clip(mt.blur(mt.grow(hair, 1).astype(np.float32), 1), 0, 1) * view.mask)
         return shares
+
+    def _strand_area(self, view: View) -> np.ndarray:
+        """Neben dem Gesicht: vorn ausserhalb der Augen, seitlich zwischen Ohr und Auge."""
+        y, x = np.mgrid[:view.mask.shape[0], :view.mask.shape[1]] / self.height
+        x = x - view.center / self.height
+        across = {id(self.front): np.abs(x) > 0.056, id(self.side): (x > 0.006) & (x < 0.04)}.get(id(view), np.zeros_like(view.mask))
+        return across & (y > 0.08) & (y < 0.172)
 
     def _eye_area(self, view: View) -> np.ndarray:
         """Wo Augen sein können (Anteile der Körperhöhe). Ohrringe und Glanz auf dem Haar liegen ausserhalb."""
@@ -275,5 +298,19 @@ class PersonSheet:
         middle = px.mean(axis=1, keepdims=True)
         px = middle + (px - middle) * inset
         colors = [self.front.color(px, py), self.back.color(-px, py), self.side.color(pz, py)]
+        if temples > 0 and self.front.hair is not None:
+            colors[2] = self._hair_over_temples(colors[2], px, py, pz, temples)
         total = np.maximum(sum(weights), 1e-6)
         return sum(c * (w / total)[..., None] for c, w in zip(colors, weights))
+
+    def _hair_over_temples(self, color: np.ndarray, px: np.ndarray, py: np.ndarray, pz: np.ndarray, temples: float) -> np.ndarray:
+        """Zeigt die Vorderansicht an der Schläfe Haar und die Seitenansicht Haut, gewinnt das Haar: Die Strähnen kommen
+        von etwas weiter hinten aus der Seitenansicht. Sonst bleibt zwischen beiden ein Hautstreifen."""
+        wanted = self.front.hair_at(px, py) * np.clip((temples + 4 - py) / 8.0, 0, 1)
+        missing = wanted * np.clip((1 - self.side.hair_at(pz, py)) * 3, 0, 1)
+        shift = np.zeros(len(py))                               # je Zeile gleich weit, sonst reissen die Strähnen
+        for step in range(60, 0, -4):
+            enough = np.where(missing > 0.5, self.side.hair_at(pz - step, py) > 0.95, True).all(axis=1)
+            shift = np.where(enough, step, shift)
+        shift = smooth(np.where((missing > 0.5).any(axis=1) & (shift == 0), 60, shift), 6)[:, None]
+        return color * (1 - missing[..., None]) + self.side.color(pz - shift, py) * missing[..., None]

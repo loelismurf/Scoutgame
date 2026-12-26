@@ -1486,6 +1486,7 @@ func _tour_performance() -> void:
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--profil="):
 			Graphics.settings_path = "user://settings_tour.cfg"
+			Graphics.renderer_override_path = "user://graphics_override_tour.cfg"  # die echte Einstellung bleibt unberührt
 			Graphics.set_profile(argument.trim_prefix("--profil="))
 	print("Profil: ", Graphics.current_profile().id)
 	await _view(Vector3(0, 0, 30), Vector3(0, 0, 1), "leistung_dorf")
@@ -1495,6 +1496,7 @@ func _tour_performance() -> void:
 	await _view(Vector3(120, 0, 40), Vector3(1, 0, 0), "leistung_birkensee")
 	await _view(Vector3(-320, 0, -150), Vector3(-1, 0, 0), "leistung_spiegelsee")
 	DirAccess.remove_absolute("user://settings_tour.cfg")
+	DirAccess.remove_absolute("user://graphics_override_tour.cfg")
 
 
 # Ressourcen abbauen: Baum steht, fällt, liegt, Strunk, vier Wachstumsgrössen.

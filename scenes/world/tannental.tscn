@@ -191,6 +191,7 @@ position = Vector3(0, 60, 0)
 rotation_degrees = Vector3(-38, 40, 0)
 light_color = Color(1, 0.93, 0.8, 1)
 shadow_enabled = true
+shadow_normal_bias = 1.0
 directional_shadow_max_distance = 150.0
 
 [node name="Clock" type="Node" parent="."]

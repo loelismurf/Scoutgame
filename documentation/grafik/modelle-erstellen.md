@@ -417,6 +417,8 @@ vorn auf den Körper. Regeln für weitere Figuren:
 - **Umfärben** (`recolor`): Ort auf der Kleidung, neue Farbe, Toleranz, Zeilen von/bis. Die Falten bleiben erhalten.
   - **Haare:** Zeilen ab 0 angeben. Dann werden nur Haare und Brauen gefärbt, Haut und Augen bleiben: `_hair_shares` in
     `person_sheet.py` trennt dunkles Haar und helle Haut selbst. Das setzt dunkles Haar im Blatt voraus.
+    An der Schläfe gewinnt das Haar: Zeigt die Vorderansicht dort Haar und die Seitenansicht Haut, holt `_hair_over_temples` die
+    Strähnen von weiter hinten.
   - **Kleider:** Der Ort muss auf der Figur liegen. Daneben misst er Papierweiss und färbt Falsches (so entstanden fleckige Hosen).
 - **Zubehör** (`extras`): Funktionen aus `person_gear.py`.
 - Einzeln bauen: Umgebungsvariable `PEOPLE=npc_luca` setzen, dann `python tools/blender/build_models.py npcs --import`.
