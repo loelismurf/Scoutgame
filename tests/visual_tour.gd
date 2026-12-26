@@ -495,6 +495,24 @@ func _tour_guilds(state: PlayerState) -> void:
 	Server.departments.record_building(Server.departments.of_account(account).id, "Waldhütte", helpers)
 	guild_panel.show_page(GuildPanel.PAGE_LOG)
 	await _save("38b_abteilung_chronik")
+	# Kleingruppe mit Ziel, Termin, Abstimmung und Einkauf (E-102)
+	var life: DepartmentLife = Server.departments.life
+	var me: int = Server.LOCAL_PLAYER_ID
+	var department: Department = Server.departments.of_account(account)
+	guild_panel.show_page(GuildPanel.PAGE_GROUPS)
+	await _save("38c_kleingruppe_gruenden")
+	life.request_found_subgroup(me, {"name": "Adler", "term": "Fähnli", "symbol": 1, "color": 2})
+	life.request_goal(me, department.subgroup_of(account), "gute_taten")
+	life.request_weekday(me, department.subgroup_of(account), 5)
+	Server.count_stat(me, "good_deeds", 5)
+	life.request_event(me, "Bautag", GuildLifePages.unix_for(1, 19))
+	life.request_poll(me, "Wohin geht das nächste Lager?", ["Auf die Alp", "An den See"])
+	life.request_build_poll(me, "aussichtsturm")
+	department.cash = 300
+	life.request_spend(me, DepartmentLife.items_to_buy()[0].id, 3)
+	for page: Array in [[GuildPanel.PAGE_GROUPS, "38d_kleingruppen"], [GuildPanel.PAGE_CALENDAR, "38e_kalender"], [GuildPanel.PAGE_POLLS, "38f_abstimmungen"]]:
+		guild_panel.show_page(page[0])
+		await _save(page[1])
 	_hud.close_panel()
 	await _view(Vector3(-46, 0, 52), Vector3(-0.5, 0, -1), "39_abteilungswiese")
 	Server.departments.request_leave(Server.LOCAL_PLAYER_ID)

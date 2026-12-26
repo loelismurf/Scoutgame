@@ -109,7 +109,7 @@ func _sorted_buildings() -> Array:
 func _add_department_choice() -> void:
 	var department: Department = Client.get_department()
 	var role: RoleData = GameData.get_role(department.role_of(Client.get_state().account_id)) if department != null else null
-	if role == null or not role.can_build:
+	if role == null or not role.can_build and department.approved_builds.is_empty():
 		for_department = false
 		return
 	var choice := CheckBox.new()

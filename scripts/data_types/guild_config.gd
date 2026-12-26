@@ -38,3 +38,29 @@ extends Resource
 @export var election_min_membership_days: int = 14
 ## So lange läuft eine Abstimmung.
 @export var vote_days: int = 3
+
+@export_group("Kleingruppen")
+@export var max_subgroups: int = 6
+@export var max_subgroup_members: int = 8
+## Wie eine Kleingruppe heissen kann (Konzept 5.4).
+@export var subgroup_terms: Array[String] = []
+
+@export_group("Kalender")
+@export var max_events: int = 20
+@export var max_events_ahead_days: int = 60
+## Vorlagen für Termine.
+@export var event_titles: Array[String] = []
+## So viele Minuten vorher erinnert das Spiel alle Anwesenden.
+@export var event_reminder_minutes: int = 15
+## So lange bleibt ein vergangener Termin stehen.
+@export var event_keep_hours: int = 3
+
+@export_group("Abstimmungen und Kasse")
+@export var max_open_polls: int = 5
+@export var poll_text_max_length: int = 80
+## So lange bleibt ein Ergebnis sichtbar.
+@export var poll_keep_days: int = 7
+## Gibt es niemanden für die zweite Zustimmung, geht es nach so vielen Stunden mit eigener Bestätigung.
+@export var consent_wait_hours: int = 24
+## Das zweite Entfernen innert so vieler Tage braucht eine zweite Zustimmung.
+@export var removal_window_days: int = 7

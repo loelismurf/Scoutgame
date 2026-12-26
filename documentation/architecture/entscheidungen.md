@@ -1276,3 +1276,16 @@ Vorlage für neue Einträge:
   ein Programm ohne Fenster unter Windows kein Signal bekommt. eCamp-Datenbank täglich mit `pg_dump`.
 - Alternativen: Windows-Dienst (braucht ein Zusatzprogramm); Docker (Server-Export wartet auf Ansage).
 - Folgen: Das Skript läuft nur unter Windows. Für Linux kommt es mit dem Server-Export.
+
+## E-102: Kleingruppen, Kalender, Abstimmungen und zweite Zustimmung
+
+- Datum: 2026-12-26
+- Entscheid: Das Vereinsleben kommt in eine eigene Klasse (`DepartmentLife`) neben dem Register. Alles liegt in der Datei der Abteilung.
+- Ziele der Kleingruppen zählen die vorhandenen Fortschrittszähler (`count_stats`), ohne Zeitlimit und ohne Rangliste.
+- Termine laufen in echter Zeit (man verabredet sich zum Spielen), der Gruppentag in Spielzeit.
+- Ein Ja zu einem Bau ist eine einmalige Bauerlaubnis für alle Mitglieder. Damit können auch Mitglieder ohne Rolle etwas anstossen.
+- Geld ausgeben braucht zwei Personen, ausser im Wochenbudget der Materialverantwortung. Kleine Abteilungen blockiert das nicht:
+  Nach 24 Stunden bestätigt man selbst, wenn sonst niemand Aktives zustimmen kann.
+- Auflösen löscht nichts: Bauten gehen an alle, Heim und Lager müssen vorher leer sein.
+- Alternativen: Batzen frei auszahlen (lädt zum Missbrauch ein); Abstimmung mit Mindestbeteiligung (blockiert bei Ferien).
+- Folgen: Abteilungsabzeichen, Partnerschaften und Phasen bleiben für später.

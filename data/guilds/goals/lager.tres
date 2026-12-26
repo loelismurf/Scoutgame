@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="SubgroupGoal" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/subgroup_goal.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "lager"
+display_name = "Lagerfans"
+description = "Führt zusammen 3 Lager durch."
+stat = "camps_done"
+amount = 3
+cash_reward = 120

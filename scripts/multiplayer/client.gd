@@ -291,7 +291,7 @@ func coop(bridge: RopeBridge, action: String) -> void:
 
 
 ## Chat: chat("text", Kanal, "Hallo") · chat("quick", Kanal, 2) · chat("emote", "", "winken").
-## Kanäle: «local», «group», «department».
+## Kanäle: «local», «group», «department», «subgroup».
 func chat(kind: String, channel: String, payload: Variant) -> void:
 	_simple_action(&"chat", [kind, channel, payload])
 
@@ -486,6 +486,11 @@ func _run_guild_action(player_id: int, action: String, args: Array) -> RequestRe
 		"remove": [TYPE_STRING, TYPE_STRING], "role": [TYPE_INT, TYPE_STRING, TYPE_STRING],
 		"settings": [TYPE_INT, TYPE_DICTIONARY], "deposit": [TYPE_STRING, TYPE_INT],
 		"withdraw": [TYPE_STRING, TYPE_INT], "plot": [TYPE_STRING], "election": [], "vote": [TYPE_STRING],
+		"sub_found": [TYPE_DICTIONARY], "sub_join": [TYPE_STRING], "sub_leave": [], "sub_goal": [TYPE_STRING, TYPE_STRING],
+		"sub_day": [TYPE_STRING, TYPE_INT], "sub_chest": [TYPE_STRING, TYPE_INT], "sub_dissolve": [TYPE_STRING],
+		"event": [TYPE_STRING, TYPE_INT], "event_answer": [TYPE_STRING, TYPE_BOOL], "event_going": [TYPE_STRING, TYPE_BOOL],
+		"event_remove": [TYPE_STRING], "poll": [TYPE_STRING, TYPE_ARRAY], "poll_build": [TYPE_STRING], "poll_dissolve": [],
+		"poll_vote": [TYPE_STRING, TYPE_INT], "spend": [TYPE_STRING, TYPE_INT], "consent": [TYPE_STRING, TYPE_BOOL],
 	}
 	if not types.has(action) or args.size() != (types[action] as Array).size():
 		return refused
@@ -505,6 +510,23 @@ func _run_guild_action(player_id: int, action: String, args: Array) -> RequestRe
 		"plot": return registry.request_choose_plot(player_id, args[0])
 		"election": return registry.request_start_election(player_id)
 		"vote": return registry.request_vote(player_id, args[0])
+		"sub_found": return registry.life.request_found_subgroup(player_id, args[0])
+		"sub_join": return registry.life.request_join_subgroup(player_id, args[0])
+		"sub_leave": return registry.life.request_leave_subgroup(player_id)
+		"sub_goal": return registry.life.request_goal(player_id, args[0], args[1])
+		"sub_day": return registry.life.request_weekday(player_id, args[0], args[1])
+		"sub_chest": return registry.life.request_chest(player_id, args[0], args[1])
+		"sub_dissolve": return registry.life.request_dissolve_subgroup(player_id, args[0])
+		"event": return registry.life.request_event(player_id, args[0], args[1])
+		"event_answer": return registry.life.request_answer_event(player_id, args[0], args[1])
+		"event_going": return registry.life.request_going(player_id, args[0], args[1])
+		"event_remove": return registry.life.request_remove_event(player_id, args[0])
+		"poll": return registry.life.request_poll(player_id, args[0], args[1])
+		"poll_build": return registry.life.request_build_poll(player_id, args[0])
+		"poll_dissolve": return registry.life.request_dissolve_poll(player_id)
+		"poll_vote": return registry.life.request_poll_vote(player_id, args[0], args[1])
+		"spend": return registry.life.request_spend(player_id, args[0], args[1])
+		"consent": return registry.life.request_consent(player_id, args[0], args[1])
 	return refused
 
 

@@ -20,3 +20,15 @@ extends Resource
 @export var can_dismantle: bool = false
 ## Materiallager ohne Tageslimit
 @export var unlimited_withdraw: bool = false
+## Kleingruppe gründen und die eigene leiten
+@export var can_lead_subgroup: bool = false
+## Alle Kleingruppen verwalten (Ziel, Tag, auflösen)
+@export var can_manage_subgroups: bool = false
+## Termine direkt eintragen und Vorschläge annehmen (alle anderen schlagen vor)
+@export var can_add_events: bool = false
+## Material aus der Abteilungskasse kaufen (mit zweiter Zustimmung, ausser im eigenen Budget)
+@export var can_spend: bool = false
+## Vorschlagen, ein Mitglied zu entfernen (die Abteilungsleitung entscheidet)
+@export var can_propose_removal: bool = false
+## Batzen pro Woche, die diese Rolle ohne zweite Zustimmung ausgeben darf
+@export var weekly_budget: int = 0

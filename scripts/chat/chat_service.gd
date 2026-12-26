@@ -1,12 +1,12 @@
 # Chat auf dem Server (Konzept 3: Kommunikation und Sicherheit). Jede Nachricht läuft hier durch:
 #   prüfen (Einstieg, Sperre, Länge, Spam) → persönliche Daten blockieren → Wörter ausblenden →
 #   an die richtigen Leute verteilen (ohne Stummgeschaltete und Blockierte) → protokollieren.
-# Kanäle: «local» (Umgebung, 30 m), «group» (Spielgruppe), «department» (Abteilung). Kein Welt-Chat.
+# Kanäle: «local» (Umgebung, 30 m), «group» (Spielgruppe), «department» (Abteilung), «subgroup» (Kleingruppe). Kein Welt-Chat.
 # Dazu Schnellchat, Emotes, Stummschalten, Blockieren und Melden. Werte: data/balancing/chat.tres.
 class_name ChatService
 extends RefCounted
 
-const CHANNELS: Array[String] = ["local", "group", "department"]
+const CHANNELS: Array[String] = ["local", "group", "department", "subgroup"]
 const KIND_TEXT: String = "text"
 const KIND_QUICK: String = "quick"
 const KIND_EMOTE: String = "emote"
@@ -160,6 +160,8 @@ func recipients_for(player_id: int, channel: String) -> Array[int]:
 				for other: int in _server.get_player_ids():
 					if department.members.has(_server.get_state(other).account_id):
 						candidates.append(other)
+		"subgroup":
+			candidates = _server.departments.life.online_subgroup(player_id)
 	var sender: PlayerState = _server.get_state(player_id)
 	var result: Array[int] = []
 	for other: int in candidates:

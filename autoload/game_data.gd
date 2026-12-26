@@ -54,6 +54,7 @@ const HORSES_DIR: String = "res://data/horses/"
 const TACK_DIR: String = "res://data/tack/"
 const RIDING_PATH: String = "res://data/balancing/riding.tres"
 const ROLES_DIR: String = "res://data/guilds/roles/"
+const GOALS_DIR: String = "res://data/guilds/goals/"
 const LOGO_PARTS_PATH: String = "res://data/guilds/logo_parts.tres"
 const GARMENTS_DIR: String = "res://data/looks/garments/"
 const UNIFORMS_DIR: String = "res://data/looks/uniforms/"
@@ -124,6 +125,7 @@ var _camp_types: Dictionary = {}
 var _camp_templates: Dictionary = {}
 var _camp_duties: Dictionary = {}
 var _roles: Dictionary = {}
+var _goals: Dictionary = {}
 var _breeds: Dictionary = {}
 var _tack: Dictionary = {}
 var _garments: Dictionary = {}
@@ -154,6 +156,7 @@ func reload() -> void:
 	look_options = load(LOOK_OPTIONS_PATH) as LookOptions
 	default_look = load(DEFAULT_LOOK_PATH) as CharacterLook
 	_roles = _load_by_id(ROLES_DIR)
+	_goals = _load_by_id(GOALS_DIR)
 	riding = load(RIDING_PATH) as RidingConfig
 	_breeds = _load_by_id(HORSES_DIR)
 	_tack = _load_by_id(TACK_DIR)
@@ -289,6 +292,19 @@ func get_job(id: String) -> JobData:
 
 func get_role(id: String) -> RoleData:
 	return _roles.get(id) as RoleData
+
+
+## Gemeinsames Ziel einer Kleingruppe.
+func get_goal(id: String) -> SubgroupGoal:
+	return _goals.get(id) as SubgroupGoal
+
+
+func get_all_goals() -> Array[SubgroupGoal]:
+	var result: Array[SubgroupGoal] = []
+	for goal: SubgroupGoal in _goals.values():
+		result.append(goal)
+	result.sort_custom(func(a: SubgroupGoal, b: SubgroupGoal) -> bool: return a.display_name < b.display_name)
+	return result
 
 
 ## Alle Rollen, Abteilungsleitung zuerst.

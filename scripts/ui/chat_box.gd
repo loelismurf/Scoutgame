@@ -10,9 +10,10 @@ const LINE_SECONDS: float = 25.0
 const BUBBLE_SECONDS: float = 6.0
 const EMOTE_ICON_SIZE: int = 40
 const SETTINGS_PATH: String = "user://settings.cfg"
-const CHANNEL_NAMES: Dictionary = {"local": "Umgebung", "group": "Gruppe", "department": "Abteilung", "system": "Info"}
+const CHANNEL_NAMES: Dictionary = {"local": "Umgebung", "group": "Gruppe", "department": "Abteilung", "subgroup": "Kleingruppe", "system": "Info"}
 const CHANNEL_COLORS: Dictionary = {
 	"local": Color(1, 1, 1), "group": Color(0.7, 1.0, 0.65), "department": Color(1.0, 0.85, 0.45),
+	"subgroup": Color(0.6, 0.9, 1.0),
 }
 
 ## Offen = Eingabe sichtbar, Steuerung der Figur pausiert. Öffnen/Schliessen (Enter/Esc) steuert das HUD.

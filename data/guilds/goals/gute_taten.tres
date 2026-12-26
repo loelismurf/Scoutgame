@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="SubgroupGoal" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/subgroup_goal.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "gute_taten"
+display_name = "Helfende Hände"
+description = "Vollbringt zusammen 12 gute Taten."
+stat = "good_deeds"
+amount = 12
+cash_reward = 60

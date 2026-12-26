@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="SubgroupGoal" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/subgroup_goal.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "angeln"
+display_name = "Am Wasser"
+description = "Fangt zusammen 20 Fische."
+stat = "fish_caught"
+amount = 20
+cash_reward = 40

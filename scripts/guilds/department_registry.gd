@@ -22,12 +22,16 @@ const CHRONICLE_MILESTONE: String = "meilenstein"
 ## Für Tests: feste «jetzt»-Zeit (Sekunden). −1 = Systemzeit.
 var now_override: int = -1
 
+## Kleingruppen, Kalender, Abstimmungen und Kasse
+var life: DepartmentLife
+
 var _server: Node
 var _departments: Dictionary = {}
 
 
 func _init(server: Node) -> void:
 	_server = server
+	life = DepartmentLife.new(self, server)
 
 
 func now() -> int:
@@ -61,7 +65,7 @@ func of_account(account_id: String) -> Department:
 func directory() -> Array[Department]:
 	var result: Array[Department] = []
 	for department: Department in _departments.values():
-		if not department.is_dormant(now(), config().dormant_days):
+		if not department.dissolved and not department.is_dormant(now(), config().dormant_days):
 			result.append(department)
 	return result
 
@@ -122,7 +126,8 @@ func touch(account_id: String) -> void:
 ## Regelmässig (Server-Takt): Wahlen auswerten, Regeln für inaktive Leitung anwenden.
 func tick() -> void:
 	for department: Department in _departments.values():
-		if _apply_rules(department):
+		var rules_changed: bool = _apply_rules(department)
+		if life.tick(department) or rules_changed:
 			_changed(department)
 
 
@@ -214,7 +219,7 @@ func request_found(player_id: int, settings: Dictionary) -> RequestResult:
 
 func is_name_taken(name: String) -> bool:
 	for department: Department in _departments.values():
-		if department.name.to_lower() == name.strip_edges().to_lower():
+		if not department.dissolved and department.name.to_lower() == name.strip_edges().to_lower():
 			return true
 	return false
 
@@ -223,6 +228,8 @@ func request_join(player_id: int, department_id: String) -> RequestResult:
 	var state: PlayerState = _server.get_state(player_id)
 	var department: Department = get_department(department_id)
 	if state == null or department == null:
+		return RequestResult.failure(TranslationServer.translate("Diese Abteilung gibt es nicht."))
+	if department.dissolved:
 		return RequestResult.failure(TranslationServer.translate("Diese Abteilung gibt es nicht."))
 	if of_account(state.account_id) != null:
 		return _fail(player_id, TranslationServer.translate("Du bist schon in einer Abteilung. Jede Person ist in genau einer."))
@@ -283,6 +290,7 @@ func request_leave(player_id: int) -> RequestResult:
 	var account_id: String = _account(player_id)
 	_log(department, TranslationServer.translate("%s ist ausgetreten.") % department.member_name(account_id))
 	department.members.erase(account_id)
+	life.forget_member(department, account_id)
 	department.election.get("voters", []).erase(account_id)
 	_apply_rules(department)
 	_changed(department)
@@ -292,16 +300,27 @@ func request_leave(player_id: int) -> RequestResult:
 ## Mitglied entfernen: nur die Abteilungsleitung, mit Begründung (im Protokoll für alle sichtbar).
 func request_remove(player_id: int, account_id: String, reason: String) -> RequestResult:
 	var department: Department = _own_department(player_id)
-	if department == null or not _can(player_id, department, "can_remove_members"):
+	if department == null or not (_can(player_id, department, "can_remove_members") or _can(player_id, department, "can_propose_removal")):
 		return _fail(player_id, TranslationServer.translate("Das darf nur die Abteilungsleitung."))
 	if account_id == _account(player_id) or not department.has_member(account_id):
 		return RequestResult.failure(TranslationServer.translate("Dieses Mitglied kannst du nicht entfernen."))
 	if reason.strip_edges().length() < 5 or not TextFilter.text_problem(reason).is_empty():
 		return _fail(player_id, TranslationServer.translate("Bitte eine freundliche Begründung angeben."))
-	_log(department, TranslationServer.translate("%s wurde entfernt. Begründung: %s") % [department.member_name(account_id), reason.strip_edges()])
-	department.members.erase(account_id)
-	_changed(department)
+	if department.role_of(account_id) == Department.ROLE_LEADER:
+		return _fail(player_id, TranslationServer.translate("Die Abteilungsleitung kann man nicht entfernen, nur neu wählen."))
+	if not _can(player_id, department, "can_remove_members") or life.needs_consent_to_remove(department):
+		return life.propose_removal(player_id, department, account_id, reason.strip_edges())
+	remove_member(department, account_id, reason.strip_edges())
 	return RequestResult.success()
+
+
+## Entfernen ausführen (geprüft ist schon alles: hier oder mit der zweiten Zustimmung in DepartmentLife).
+func remove_member(department: Department, account_id: String, reason: String) -> void:
+	_log(department, TranslationServer.translate("%s wurde entfernt. Begründung: %s") % [department.member_name(account_id), reason])
+	department.members.erase(account_id)
+	department.removals.append(now())
+	life.forget_member(department, account_id)
+	_changed(department)
 
 
 # --------------------------------------------------------------------------------------------

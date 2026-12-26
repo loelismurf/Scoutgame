@@ -37,8 +37,24 @@ var log: Array = []
 var chronicle: Array = []
 ## Zähler für die Chronik: {camps, buildings}
 var stats: Dictionary = {}
-## Abteilungskasse in Batzen (Block E: Überschuss aus dem Lagerbudget). Ausgeben kommt mit «Abteilungen komplett».
+## Abteilungskasse in Batzen (Überschuss aus dem Lagerbudget, Ziele der Kleingruppen). Ausgeben: DepartmentLife.
 var cash: int = 0
+## Kleingruppen (DepartmentLife): ID → {name, term, symbol, color, lead, members, goal, chest, weekday, book}
+var subgroups: Dictionary = {}
+## Termine: [{id, title, at, by, by_name, proposed, going, reminded}] (at: echte Zeit, Unix-Sekunden)
+var events: Array = []
+## Abstimmungen: [{id, kind, topic, options, voters, votes, by, ends_at, result, data}] (result −1 = läuft noch)
+var polls: Array = []
+## Wartet auf eine zweite Zustimmung: [{id, kind, by, by_name, at, text, data}]
+var consents: Array = []
+## Von der Abteilung beschlossene Bauten, die jedes Mitglied beginnen darf: Bauplan-ID → Anzahl
+var approved_builds: Dictionary = {}
+## Konto-ID → {week, amount}: Ausgaben ohne zweite Zustimmung
+var spent: Dictionary = {}
+## Wann Mitglieder entfernt wurden (für das Vier-Augen-Prinzip)
+var removals: Array = []
+## Aufgelöst: niemand ist mehr dabei, der Name ist frei. Die Datei bleibt liegen.
+var dissolved: bool = false
 var version: int = 0
 
 
@@ -88,6 +104,14 @@ func is_dormant(now: int, dormant_days: int) -> bool:
 	return active_members(now, dormant_days).is_empty()
 
 
+## ID der Kleingruppe eines Mitglieds oder "".
+func subgroup_of(account_id: String) -> String:
+	for subgroup_id: String in subgroups:
+		if account_id in subgroups[subgroup_id]["members"]:
+			return subgroup_id
+	return ""
+
+
 ## Eintrag in die Chronik (kind: siehe DepartmentRegistry.CHRONICLE_…).
 func add_chronicle(now: int, text: String, kind: String, max_entries: int) -> void:
 	chronicle.append({"time": now, "text": text, "kind": kind})
@@ -112,7 +136,10 @@ func to_dict() -> Dictionary:
 		"founder_name": founder_name, "members": members.duplicate(true), "join_requests": join_requests.duplicate(true),
 		"storage": storage.duplicate(), "withdrawals": withdrawals.duplicate(true), "plot_id": plot_id,
 		"election": election.duplicate(true), "log": log.duplicate(true), "chronicle": chronicle.duplicate(true),
-		"cash": cash, "stats": stats.duplicate(), "version": version}
+		"cash": cash, "stats": stats.duplicate(), "version": version, "subgroups": subgroups.duplicate(true),
+		"events": events.duplicate(true), "polls": polls.duplicate(true), "consents": consents.duplicate(true),
+		"approved_builds": approved_builds.duplicate(), "spent": spent.duplicate(true), "removals": removals.duplicate(),
+		"dissolved": dissolved}
 
 
 static func from_dict(data: Dictionary) -> Department:
@@ -138,5 +165,13 @@ static func from_dict(data: Dictionary) -> Department:
 	department.cash = int(data.get("cash", 0))
 	for stat: String in data.get("stats", {}):
 		department.stats[stat] = int(data["stats"][stat])
+	department.subgroups = data.get("subgroups", {})
+	department.events = data.get("events", [])
+	department.polls = data.get("polls", [])
+	department.consents = data.get("consents", [])
+	department.approved_builds = data.get("approved_builds", {})
+	department.spent = data.get("spent", {})
+	department.removals = data.get("removals", [])
+	department.dissolved = bool(data.get("dissolved", false))
 	department.version = int(data.get("version", 0))
 	return department

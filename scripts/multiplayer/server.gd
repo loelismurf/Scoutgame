@@ -883,6 +883,7 @@ func request_build(player_id: int, building_id: String, placement: Transform3D, 
 	if not state.progression.has_skill(building.required_skill, building.required_level):
 		return _fail(player_id, tr("Dafür brauchst du %s.") % GameData.skill_text(building.required_skill, building.required_level))
 	var owner_text: String = Permissions.player_owner(state.account_id)
+	var approved_for: String = ""  # Abteilung, deren Beschluss diesen Bau erlaubt (DepartmentLife)
 	var in_camp: bool = plot == null and CampGround.takes(state.camp, building, placement)
 	var zone: BuildZone = BuildRules.zone_for(get_tree(), building, placement)
 	if in_camp:
@@ -895,7 +896,9 @@ func request_build(player_id: int, building_id: String, placement: Transform3D, 
 		if role == null:
 			return _fail(player_id, tr("Hier baut nur die Abteilung, der dieser Lagerplatz gehört.") if zone != null else tr("Du bist in keiner Abteilung."))
 		if not role.can_build:
-			return _fail(player_id, tr("Als %s kannst du für die Abteilung noch nicht bauen – frag deine Leitung.") % role.display_name)
+			if not departments.life.may_build(department, building.id):
+				return _fail(player_id, tr("Als %s kannst du für die Abteilung noch nicht bauen – schlag den Bau zur Abstimmung vor.") % role.display_name)
+			approved_for = department.id
 		owner_text = Permissions.department_owner(department.id)
 	if not in_camp and _count_buildings(owner_text) >= GameData.rules.max_buildings:
 		return _fail(player_id, tr("Es stehen schon %d Bauten im Land, mehr geht nicht. Bau zuerst etwas ab.") % GameData.rules.max_buildings)
@@ -903,6 +906,8 @@ func request_build(player_id: int, building_id: String, placement: Transform3D, 
 		return _fail(player_id, "Dir fehlt Material.")
 	for cost: ItemAmount in building.costs:
 		state.inventory.remove(cost.item.id, cost.amount)
+	if not approved_for.is_empty():
+		departments.life.use_approval(approved_for, building.id)
 	var instance: Node3D = _spawn_building(container, building, placement, Uuid.v4(), owner_text)
 	if instance is BuildProject:
 		(instance as BuildProject).set_project(ProjectService.new_project())
@@ -999,6 +1004,7 @@ func count_stat(player_id: int, key: String, amount: int = 1) -> void:
 	if state == null:
 		return
 	state.progression.add_stat(key, amount)
+	departments.life.record_stats(player_id, {key: amount})
 	_check_badges(player_id)
 
 
@@ -1008,6 +1014,7 @@ func count_stats(player_id: int, amounts: Dictionary) -> void:
 	if state == null or amounts.is_empty():
 		return
 	state.progression.add_stats(amounts)
+	departments.life.record_stats(player_id, amounts)
 	_check_badges(player_id)
 
 

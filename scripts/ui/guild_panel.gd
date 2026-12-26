@@ -11,6 +11,9 @@ const PAGE_OVERVIEW: String = "overview"
 const PAGE_MEMBERS: String = "members"
 const PAGE_STORAGE: String = "storage"
 const PAGE_LOG: String = "log"
+const PAGE_GROUPS: String = "groups"
+const PAGE_CALENDAR: String = "calendar"
+const PAGE_POLLS: String = "polls"
 const PAGE_SETTINGS: String = "settings"
 const ACTIVE: Color = Color(0.25, 0.5, 0.2)
 ## Symbol je Art von Chronik-Eintrag (DepartmentRegistry.CHRONICLE_…)
@@ -21,6 +24,8 @@ const INACTIVE: Color = Color(0.45, 0.4, 0.35)
 var page: String = ""
 ## Entwurf für Gründen und Einstellungen (wird erst mit «Gründen»/«Speichern» an den Server geschickt).
 var draft: Dictionary = {}
+## Seiten Kleingruppen, Kalender und Abstimmungen
+var _life: GuildLifePages
 
 
 func _ready() -> void:
@@ -30,6 +35,7 @@ func _ready() -> void:
 	Client.department_changed.connect(_refresh_if_visible)
 	Client.inventory_changed.connect(_refresh_if_visible)
 	reset_draft()
+	_life = GuildLifePages.new(self)
 
 
 func _refresh_if_visible() -> void:
@@ -54,13 +60,13 @@ func refresh() -> void:
 	var pages: Array = [[PAGE_DIRECTORY, "Verzeichnis"], [PAGE_FOUND, "Gründen"]]
 	if department != null:
 		pages = [[PAGE_OVERVIEW, "Übersicht"], [PAGE_MEMBERS, "Mitglieder"], [PAGE_STORAGE, "Lager"],
-			[PAGE_LOG, "Protokoll"], [PAGE_DIRECTORY, "Verzeichnis"]]
+			[PAGE_GROUPS, "Kleingruppen"], [PAGE_CALENDAR, "Kalender"], [PAGE_POLLS, "Abstimmungen"], [PAGE_LOG, "Protokoll"], [PAGE_DIRECTORY, "Verzeichnis"]]
 		if _can(department, "can_edit_settings"):
 			pages.append([PAGE_SETTINGS, "Einstellungen"])
 	var page_ids: Array = pages.map(func(entry: Array) -> String: return entry[0])
 	if not page in page_ids:
 		page = pages[0][0]
-	var tabs := HBoxContainer.new()
+	var tabs := HFlowContainer.new()
 	for entry: Array in pages:
 		var tab := Button.new()
 		tab.text = entry[1]
@@ -76,6 +82,9 @@ func refresh() -> void:
 		PAGE_OVERVIEW: _show_overview(department)
 		PAGE_MEMBERS: _show_members(department)
 		PAGE_STORAGE: _show_storage(department)
+		PAGE_GROUPS: _life.show_groups(department)
+		PAGE_CALENDAR: _life.show_calendar(department)
+		PAGE_POLLS: _life.show_polls(department)
 		PAGE_LOG: _show_log(department)
 		PAGE_SETTINGS: _show_editor(false)
 
@@ -309,13 +318,14 @@ func _show_members(department: Department) -> void:
 			roles.item_selected.connect(func(index: int) -> void:
 				Client.guild("role", [department.version, account_id, String(roles.get_item_metadata(index))]))
 			row.add_child(roles)
-		if account_id != own_id and _can(department, "can_remove_members"):
+		if account_id != own_id and department.role_of(account_id) != Department.ROLE_LEADER \
+				and (_can(department, "can_remove_members") or _can(department, "can_propose_removal")):
 			var reason := LineEdit.new()
 			reason.placeholder_text = tr("Begründung")
 			reason.custom_minimum_size = Vector2(150, 0)
 			row.add_child(reason)
 			var remove := Button.new()
-			remove.text = "Entfernen"
+			remove.text = "Entfernen" if _can(department, "can_remove_members") else "Entfernen vorschlagen"
 			remove.pressed.connect(func() -> void: Client.guild("remove", [account_id, reason.text]))
 			row.add_child(remove)
 		scroll.get_child(0).add_child(row)

@@ -289,7 +289,7 @@ Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
 - [ ] Schnellreise, Schenken und Tauschen (später, Entscheid Entwickler)
 - [ ] Moderation (zurückgestellt, E-081)
 - [ ] Exe ohne Godot, Windows und Server (erst auf Ansage des Entwicklers)
-- [ ] Abteilungen komplett: alle Rollen, Kleingruppen, Kalender, Abstimmungen (2 Wo.)
+- [x] Abteilungen komplett: alle Rollen, Kleingruppen, Kalender, Abstimmungen, Kasse mit zweiter Zustimmung (E-102, [Abteilungen](documentation/gameplay/abteilungen.md))
 - [~] Neue Gebiete: Alp Sonnenegg, Schlucht mit Hängebrücke und Nebeltal sind drin; offen: Spiegelsee
 - [x] Story-Kapitel 4–7 mit Wolfsrudel, Hängebrücke, Nebeltal und Sternenlager → [Storyline](documentation/gameplay/storyline-ablauf.md), E-072, E-074
 - [x] Endlose Geschichte (Wunsch Entwickler): Geschichtenweber erfindet nach dem letzten Kapitel endlos
@@ -403,3 +403,4 @@ Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
 | 2026-12-26 | Reitmodus (E-099): Stall in jedem Dorf, 8 Rassen kaufen oder mieten, Pflege, Reitbeteiligung für beide Seiten, 64 Stücke Zubehör, vier Gangarten und Sprung mit Figur im Sattel; Pferd neu und viel feiner modelliert → [Reiten](documentation/gameplay/reiten.md) | GUT 622/622, Rauchtest und Netzwerk-Test bestanden, Bilder geprüft. Renderer-Test liest eine fehlende Zeile `rendering_method` neu als Standardwert; altes Pferde-Material und -Bild entfernt. Noch nicht von Hand und nicht zu zweit geritten |
 | 2026-12-26 | Nebel-Shader `fog_sheet.gdshader`: globales Uniform `daylight` als `vec4` wie in den anderen Shadern (Godot meldete im Editor einen Typfehler) | Alle 23 Shader im Editor-Modus (Forward+) ohne Fehler übersetzt; GUT nicht ausgeführt |
 | 2026-12-26 | Server-Betrieb fertig: Einladungscode und verschlüsselte Verbindung (E-100), Dauerbetrieb mit Neustart, zweiter Kopie und eCamp-Sicherung (E-101) → [Dauerbetrieb](documentation/multiplayer/dauerbetrieb.md) | Netzwerk-, Absturz- und neuer Dauerbetrieb-Test mit echten Programmen bestanden. Sicherung der eCamp-Datenbank und Netzlaufwerk nicht ausprobiert |
+| 2026-12-26 | Abteilungen komplett (E-102): Kleingruppen mit Ziel, Kiste, Gruppenbuch und Chat; Kalender mit Erinnerung; Abstimmungen über Fragen, Bauten und Auflösung; Einkauf aus der Kasse; zweite Zustimmung | `test_department_life.gd`, `test_guilds.gd` |
