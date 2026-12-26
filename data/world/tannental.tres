@@ -38,10 +38,20 @@
 [ext_resource type="PackedScene" path="res://scenes/world/nature/stream_stones.tscn" id="s_stream_stones"]
 [ext_resource type="PackedScene" path="res://scenes/world/nature/waldpilze.tscn" id="s_waldpilze"]
 [ext_resource type="PackedScene" path="res://scenes/world/nature/wiesenkraeuter.tscn" id="s_wiesenkraeuter"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/schilf.tscn" id="s_schilf"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/tannzapfen.tscn" id="s_tannzapfen"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/heublumen.tscn" id="s_heublumen"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/bergkristall.tscn" id="s_bergkristall"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/harz.tscn" id="s_harz"]
 [ext_resource type="Resource" path="res://data/harvest/baum.tres" id="h_baum"]
 [ext_resource type="Resource" path="res://data/harvest/feldstein.tres" id="h_feldstein"]
 [ext_resource type="Resource" path="res://data/harvest/waldpilze.tres" id="h_waldpilze"]
 [ext_resource type="Resource" path="res://data/harvest/wiesenkraeuter.tres" id="h_wiesenkraeuter"]
+[ext_resource type="Resource" path="res://data/harvest/schilf.tres" id="h_schilf"]
+[ext_resource type="Resource" path="res://data/harvest/tannzapfen.tres" id="h_tannzapfen"]
+[ext_resource type="Resource" path="res://data/harvest/heublumen.tres" id="h_heublumen"]
+[ext_resource type="Resource" path="res://data/harvest/bergkristall.tres" id="h_bergkristall"]
+[ext_resource type="Resource" path="res://data/harvest/harz.tres" id="h_harz"]
 
 [sub_resource type="FastNoiseLite" id="Noise_ground"]
 seed = 7
@@ -1129,6 +1139,92 @@ in_wildland = 2
 seed = 42
 harvest = ExtResource("h_wiesenkraeuter")
 
+[sub_resource type="Resource" id="Scatter_21"]
+script = ExtResource("6_scatter")
+name = "Schilfbuendel"
+scenes = Array[PackedScene]([ExtResource("s_schilf")])
+area = Rect2(-512, -512, 1024, 1024)
+spacing = 13
+noise_threshold = -1
+min_scale = 0.9
+max_scale = 1.2
+collision_radius = 0
+clearance = 2.5
+max_slope = 40
+visibility_distance = 80
+in_wildland = 3
+seed = 43
+lake_depth = Vector2(0.05, 0.55)
+harvest = ExtResource("h_schilf")
+
+[sub_resource type="Resource" id="Scatter_22"]
+script = ExtResource("6_scatter")
+name = "Tannzapfen"
+scenes = Array[PackedScene]([ExtResource("s_tannzapfen")])
+area = Rect2(-512, -512, 500, 1024)
+spacing = 36
+noise_threshold = -0.35
+min_scale = 0.9
+max_scale = 1.25
+collision_radius = 0
+clearance = 1.5
+max_slope = 35
+visibility_distance = 60
+on_meadows = 1
+in_wildland = 1
+seed = 44
+harvest = ExtResource("h_tannzapfen")
+
+[sub_resource type="Resource" id="Scatter_23"]
+script = ExtResource("6_scatter")
+name = "Heublumen"
+scenes = Array[PackedScene]([ExtResource("s_heublumen")])
+area = Rect2(-220, -400, 230, 260)
+spacing = 24
+noise_threshold = -1
+min_scale = 0.9
+max_scale = 1.25
+collision_radius = 0
+clearance = 1.5
+max_slope = 35
+visibility_distance = 70
+grows_in_snow = false
+on_meadows = 2
+seed = 45
+harvest = ExtResource("h_heublumen")
+
+[sub_resource type="Resource" id="Scatter_24"]
+script = ExtResource("6_scatter")
+name = "Bergkristalle"
+scenes = Array[PackedScene]([ExtResource("s_bergkristall")])
+area = Rect2(-20, -420, 220, 190)
+spacing = 34
+noise_threshold = -1
+min_scale = 0.9
+max_scale = 1.3
+collision_radius = 0
+clearance = 2
+max_slope = 55
+visibility_distance = 70
+seed = 46
+harvest = ExtResource("h_bergkristall")
+
+[sub_resource type="Resource" id="Scatter_25"]
+script = ExtResource("6_scatter")
+name = "Harzstuempfe"
+scenes = Array[PackedScene]([ExtResource("s_harz")])
+area = Rect2(300, -512, 212, 220)
+spacing = 28
+noise_threshold = -1
+min_scale = 0.9
+max_scale = 1.15
+collision_radius = 0
+clearance = 2.5
+max_slope = 40
+visibility_distance = 90
+seed = 47
+harvest = ExtResource("h_harz")
+
 [resource]
 script = ExtResource("1_world")
 size = 1024
@@ -1152,4 +1248,4 @@ meadows = Array[ExtResource("10_meadow")]([SubResource("Meadow_0"), SubResource(
 terrain_material = ExtResource("7_terrain")
 water_material = ExtResource("8_water")
 forest_layer_name = "Fuchsenwald"
-scatter_layers = Array[ExtResource("6_scatter")]([SubResource("Scatter_0"), SubResource("Scatter_1"), SubResource("Scatter_2"), SubResource("Scatter_3"), SubResource("Scatter_4"), SubResource("Scatter_5"), SubResource("Scatter_6"), SubResource("Scatter_7"), SubResource("Scatter_8"), SubResource("Scatter_9"), SubResource("Scatter_10"), SubResource("Scatter_11"), SubResource("Scatter_12"), SubResource("Scatter_13"), SubResource("Scatter_14"), SubResource("Scatter_15"), SubResource("Scatter_16"), SubResource("Scatter_17"), SubResource("Scatter_18"), SubResource("Scatter_19"), SubResource("Scatter_20")])
+scatter_layers = Array[ExtResource("6_scatter")]([SubResource("Scatter_0"), SubResource("Scatter_1"), SubResource("Scatter_2"), SubResource("Scatter_3"), SubResource("Scatter_4"), SubResource("Scatter_5"), SubResource("Scatter_6"), SubResource("Scatter_7"), SubResource("Scatter_8"), SubResource("Scatter_9"), SubResource("Scatter_10"), SubResource("Scatter_11"), SubResource("Scatter_12"), SubResource("Scatter_13"), SubResource("Scatter_14"), SubResource("Scatter_15"), SubResource("Scatter_16"), SubResource("Scatter_17"), SubResource("Scatter_18"), SubResource("Scatter_19"), SubResource("Scatter_20"), SubResource("Scatter_21"), SubResource("Scatter_22"), SubResource("Scatter_23"), SubResource("Scatter_24"), SubResource("Scatter_25")])

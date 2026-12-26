@@ -238,7 +238,7 @@ Sammelgüter und – am wichtigsten – Spielspass-Test 1 mit echten Personen.
   Nebel-Orientierungslauf (Nebel) → [Alltagssysteme 6](documentation/gameplay/alltagssysteme.md#quests-nur-zu-bestimmten-zeiten), E-042
 - [x] Einfache Tagespläne für 2–3 NPCs – ausgebaut auf 7 Figuren mit Wochentags- und Regenvarianten, Marktstand
   am Mittwoch, Figuren auf der Karte → [Alltagssysteme](documentation/gameplay/alltagssysteme.md) Abschnitt 7, E-043
-- [~] Gebietseigene Sammelgüter mit Verwendung – Pilze und Kräuter mit Rezepten sind drin (E-067), weitere pro Gebiet offen
+- [x] Gebietseigene Sammelgüter mit Verwendung – Pilze und Kräuter (E-067); Schilf, Tannzapfen, Heublumen, Bergkristall und Harz (E-104)
 - [x] Kapitel 1 nach Konzept ergänzt: Karte lesen, Hebel für die Heimtür, Feuer-Minispiel (E-077)
 - [x] Abzeichen für Kapitel 1 und 2
 - [ ] Spielspass-Test 1 nachholen (5 Personen, Kapitel 1–3)
@@ -276,8 +276,8 @@ Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
 - [x] Grundstück: Stelle wählen, einebnen, roden, automatischer Weg – in jedem Dorf im offenen Land statt in Lindwil (E-066)
 - [x] Eigenheim Stufe 2 und 3: Etappen, drei Ausbauten, Umziehen, Dekoration; Kosten neu festlegen (E-047) → frei bauen statt Stufen (E-066); Kosten im Spieltest messen
 - [x] Vereinsheim: dieselben drei Stufen auf grösserem Grundstück, alle Mitglieder dürfen alles → bis vier Geschosse, 558 Bauelemente (E-066)
-- [~] Neue Dörfer: 92 Dörfer entstehen und wachsen von selbst, mit Strassen und Karte (E-057), Grundstücke darin (E-066); offen:
-  neue Dörfer, wenn alle voll sind
+- [x] Neue Dörfer: 92 Dörfer entstehen und wachsen von selbst, mit Strassen und Karte (E-057), Grundstücke darin (E-066). Weitere Dörfer,
+  wenn alle voll sind, braucht es nicht mehr: Heime stehen frei, wo das Gelände passt (E-097, E-104)
 
 ### Ausbau zur Alpha
 - [x] Erster Eindruck: Ladebild, Ankunft am Bahnhof mit Einleitung, Tastenhinweise, Startmenü → [Einstieg](documentation/gameplay/einstieg.md), E-078
@@ -405,3 +405,4 @@ Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
 | 2026-12-26 | Server-Betrieb fertig: Einladungscode und verschlüsselte Verbindung (E-100), Dauerbetrieb mit Neustart, zweiter Kopie und eCamp-Sicherung (E-101) → [Dauerbetrieb](documentation/multiplayer/dauerbetrieb.md) | Netzwerk-, Absturz- und neuer Dauerbetrieb-Test mit echten Programmen bestanden. Sicherung der eCamp-Datenbank und Netzlaufwerk nicht ausprobiert |
 | 2026-12-26 | Abteilungen komplett (E-102): Kleingruppen mit Ziel, Kiste, Gruppenbuch und Chat; Kalender mit Erinnerung; Abstimmungen über Fragen, Bauten und Auflösung; Einkauf aus der Kasse; zweite Zustimmung | `test_department_life.gd`, `test_guilds.gd` |
 | 2026-12-26 | Spiegelsee mit Steg, Verleih und Badeplatz; Kanu allein und zu zweit auf beiden Seen, Rundkurs mit Bojen, Aufgabe «Rund um die Bojen» (E-103) | `test_boats.gd`, Bildertour `--nur=see` |
+| 2026-12-26 | Fünf Sammelgüter, die es nur in ihrem Gebiet gibt, mit fünf Rezepten; «neue Dörfer, wenn alle voll sind» abgeschlossen (E-104) | Tests zu Ernte, Modellen und Daten, Bildertour `--nur=sammeln` |

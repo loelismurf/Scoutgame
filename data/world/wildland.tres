@@ -32,6 +32,8 @@
 [ext_resource type="Resource" path="res://data/items/ei.tres" id="i_ei"]
 [ext_resource type="Resource" path="res://data/items/fackel.tres" id="i_fackel"]
 [ext_resource type="Resource" path="res://data/items/wanderstock.tres" id="i_wanderstock"]
+[ext_resource type="Resource" path="res://data/items/schilfmatte.tres" id="i_schilfmatte"]
+[ext_resource type="Resource" path="res://data/items/zapfenkranz.tres" id="i_zapfenkranz"]
 [ext_resource type="Resource" path="res://data/npcs/dorf_bauer.tres" id="p_dorf_bauer"]
 [ext_resource type="Resource" path="res://data/npcs/dorf_baeuerin.tres" id="p_dorf_baeuerin"]
 [ext_resource type="Resource" path="res://data/npcs/dorf_wanderer.tres" id="p_dorf_wanderer"]
@@ -157,4 +159,4 @@ village_animals = Array[ExtResource("4_animal")]([ExtResource("a_chicken"), ExtR
 alpine_animals = Array[ExtResource("4_animal")]([ExtResource("a_cow"), ExtResource("a_goat"), ExtResource("a_pig"), ExtResource("a_chicken")])
 village_pets = Array[ExtResource("4_animal")]([ExtResource("a_cat")])
 traders = Array[ExtResource("3_npc")]([ExtResource("p_dorf_hofladen"), ExtResource("p_dorf_markt"), ExtResource("p_dorf_alpladen")])
-wanted_items = Array[ExtResource("5_item")]([ExtResource("i_wolldecke"), ExtResource("i_beerenkompott"), ExtResource("i_pilzpfanne"), ExtResource("i_schlafsack"), ExtResource("i_wimpel"), ExtResource("i_milch"), ExtResource("i_wolle"), ExtResource("i_kraeutertee"), ExtResource("i_blache"), ExtResource("i_ei"), ExtResource("i_fackel"), ExtResource("i_wanderstock")])
+wanted_items = Array[ExtResource("5_item")]([ExtResource("i_wolldecke"), ExtResource("i_beerenkompott"), ExtResource("i_pilzpfanne"), ExtResource("i_schlafsack"), ExtResource("i_wimpel"), ExtResource("i_milch"), ExtResource("i_wolle"), ExtResource("i_kraeutertee"), ExtResource("i_blache"), ExtResource("i_ei"), ExtResource("i_fackel"), ExtResource("i_wanderstock"), ExtResource("i_schilfmatte"), ExtResource("i_zapfenkranz")])

@@ -1298,3 +1298,12 @@ Vorlage für neue Einträge:
 - Mieten werden nicht gespeichert: Ein Kanu ist geliehen, 10 Batzen sind kein Verlust, und nach einem Neustart liegt nichts herum.
 - Alternativen: Kanu als eigener Körper auf dem Server (ruckelt bei Verzögerung); Spiegelsee im offenen Land (zu weit weg für neue Spielende).
 - Folgen: Wer genau dort frei gebaut hat, findet seinen Bau am Ufer oder im See. Vor der Alpha ist das vertretbar.
+
+## E-104: Sammelgüter, die es nur in ihrem Gebiet gibt; keine nachgegründeten Dörfer
+
+- Datum: 2026-12-26
+- Entscheid: Fünf neue Streuschichten mit `HarvestData`: Schilf (alle Seen), Tannzapfen (Wälder), Heublumen (Alp Sonnenegg), Bergkristall
+  (Tannbachschlucht), Harz (Nebeltal). Jedes hat ein Rezept: Schilfmatte, Zapfenkranz, Heublumentee, Kristallanhänger, Harzfackeln.
+- Entscheid: Keine geschützten Pflanzen beim Namen. Beim Schilf sagt der Text, dass man nur wenig nimmt.
+- Entscheid: «Neue Dörfer, wenn alle voll sind» entfällt. Seit E-097 stehen Heime frei im Gelände, ein Dorf kann also nicht mehr voll werden.
+- Folgen: Ein Grund, die Gebiete wieder zu besuchen. Alles wächst nach, nichts läuft ab.

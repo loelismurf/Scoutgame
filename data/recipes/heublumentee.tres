@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/recipe_data.gd" id="1_recipe_data"]
+[ext_resource type="Script" path="res://scripts/data_types/item_amount.gd" id="2_item_amount"]
+[ext_resource type="Resource" path="res://data/items/heublumen.tres" id="i_heublumen"]
+[ext_resource type="Resource" path="res://data/items/heublumentee.tres" id="i_heublumentee"]
+
+[sub_resource type="Resource" id="Zutat_1"]
+script = ExtResource("2_item_amount")
+item = ExtResource("i_heublumen")
+amount = 2
+
+[sub_resource type="Resource" id="Ergebnis"]
+script = ExtResource("2_item_amount")
+item = ExtResource("i_heublumentee")
+amount = 1
+
+[resource]
+script = ExtResource("1_recipe_data")
+id = "heublumentee"
+display_name = "Heublumentee aufgiessen"
+station_id = "feuerstelle"
+ingredients = Array[ExtResource("2_item_amount")]([SubResource("Zutat_1")])
+result = SubResource("Ergebnis")

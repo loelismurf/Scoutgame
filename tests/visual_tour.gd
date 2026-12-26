@@ -6,7 +6,7 @@
 # Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
 # Mit -- --grafik=ultra (oder hoch, sehr_niedrig …) gilt dieses Grafikprofil; die echten Einstellungen
 # bleiben unberührt (eigene Datei user://tour/settings.cfg).
-# Mit -- --nur=abteilungen (oder see, bauen, koop, gelaende, natur, dorf, heim, bauheim, wegmarken, orte, lager, truhe, figuren, bewegungen, tiere, effekte, fenster, licht, geschichte, entdeckungen, kompass, knoten, tagesplan, abbauen, spieltest, ausbildung, anzeige, wege, frei, reiten) nur diesen
+# Mit -- --nur=abteilungen (oder sammeln, see, bauen, koop, gelaende, natur, dorf, heim, bauheim, wegmarken, orte, lager, truhe, figuren, bewegungen, tiere, effekte, fenster, licht, geschichte, entdeckungen, kompass, knoten, tagesplan, abbauen, spieltest, ausbildung, anzeige, wege, frei, reiten) nur diesen
 # Teil (schneller beim Prüfen einzelner Fenster).
 # Mit -- --fps misst die Tour an jedem Aussichtspunkt die Bildrate (ohne VSync, nach dem Nachladen der Welt).
 extends Node
@@ -58,6 +58,10 @@ func _run() -> void:
 	await _frames(30)
 	if _only == "abteilungen":
 		await _tour_guilds(state)
+		get_tree().quit()
+		return
+	if _only == "sammeln":
+		await _tour_regional_goods()
 		get_tree().quit()
 		return
 	if _only == "see":
@@ -520,6 +524,21 @@ func _tour_guilds(state: PlayerState) -> void:
 	_hud.close_panel()
 	await _view(Vector3(-46, 0, 52), Vector3(-0.5, 0, -1), "39_abteilungswiese")
 	Server.departments.request_leave(Server.LOCAL_PLAYER_ID)
+
+
+# Sammelgüter der Gebiete (E-104): je eine Stelle, dazu wie viele es im Umkreis von 120 m gibt
+func _tour_regional_goods() -> void:
+	var field: HarvestField = _main.get_node("World/Harvest")
+	var places: Dictionary[String, Vector3] = {"schilf": Vector3(-350, 0, -90), "tannzapfen": Vector3(-180, 0, -10), "heublumen": Vector3(-90, 0, -300),
+		"bergkristall": Vector3(60, 0, -310), "harz": Vector3(390, 0, -410)}
+	for id: String in places:
+		await _teleport((_main.get_node("World") as GameWorld).ground_position(places[id], 0.3))
+		await _frames(60)
+		var spots: Array[HarvestSpot] = field.spots_near(_player.global_position, 120.0).filter(func(spot: HarvestSpot) -> bool: return spot.data.id == id)
+		print("%s: %d Stellen im Umkreis" % [id, spots.size()])
+		if not spots.is_empty():
+			var at: Vector3 = spots[0].transform.origin
+			await _photo(Vector3(at.x + 1.4, 1.5, at.z + 1.6), Vector3(at.x, 0.3, at.z), "sg_" + id)
 
 
 # Spiegelsee und Kanu (E-103)

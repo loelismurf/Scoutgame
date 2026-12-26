@@ -284,20 +284,32 @@ scatter = [
      -0.35, 0.9, 1.25, 0.0, 2.0, 35, False, 70, True, 41),
     ('Wiesenkraeuter', ['nature/wiesenkraeuter'], (-12, -200, 524, 712), 38.0,
      0.0, 0.9, 1.3, 0.0, 1.5, 30, False, 70, True, 42),
+    # Gebietseigene Sammelgüter (E-104)
+    ('Schilfbuendel', ['nature/schilf'], (-512, -512, 1024, 1024), 13.0,
+     -1.0, 0.9, 1.2, 0.0, 2.5, 40, False, 80, True, 43, (0.05, 0.55), False),
+    ('Tannzapfen', ['nature/tannzapfen'], (-512, -512, 500, 1024), 36.0,
+     -0.35, 0.9, 1.25, 0.0, 1.5, 35, False, 60, True, 44),
+    ('Heublumen', ['nature/heublumen'], (-220, -400, 230, 260), 24.0,
+     -1.0, 0.9, 1.25, 0.0, 1.5, 35, False, 70, True, 45),
+    ('Bergkristalle', ['nature/bergkristall'], (-20, -420, 220, 190), 34.0,
+     -1.0, 0.9, 1.3, 0.0, 2.0, 55, False, 70, True, 46),
+    ('Harzstuempfe', ['nature/harz'], (300, -512, 212, 220), 28.0,
+     -1.0, 0.9, 1.15, 0.0, 2.5, 40, False, 90, True, 47),
 ]
 
 # Auf Lichtungen: Diese Schichten wachsen dort nicht (1) oder nur dort (2), alle anderen überall
-ON_MEADOWS = {'Fuchsenwald': 1, 'Bergwald': 1, 'Buesche': 1, 'Farn': 1, 'Totholz': 1, 'Baumstruenke': 1, 'Waldboden': 1, 'Weideblumen': 2, 'Waldpilze': 1}
-NOT_IN_SNOW = ('Buesche', 'Gras', 'Blumen', 'Farn', 'Waldboden', 'Alpenblumen', 'Waldpilze', 'Wiesenkraeuter')
+ON_MEADOWS = {'Fuchsenwald': 1, 'Bergwald': 1, 'Buesche': 1, 'Farn': 1, 'Totholz': 1, 'Baumstruenke': 1, 'Waldboden': 1, 'Weideblumen': 2, 'Waldpilze': 1, 'Tannzapfen': 1, 'Heublumen': 2}
+NOT_IN_SNOW = ('Buesche', 'Gras', 'Blumen', 'Farn', 'Waldboden', 'Alpenblumen', 'Waldpilze', 'Wiesenkraeuter', 'Heublumen')
 
 # Diese Schichten wachsen auch im offenen Land: 1 = in den Wäldern, 2 = ausserhalb, 3 = überall
 IN_WILDLAND = {'Fuchsenwald': 1, 'Feldgehoelze': 2, 'Buesche': 3, 'Gras': 3, 'Blumen': 2, 'Farn': 1, 'Feldsteine': 3, 'Totholz': 1,
                'Baumstruenke': 1, 'Waldboden': 1, 'Findlinge': 3, 'Schilf': 3, 'Seerosen': 3, 'Uferkiesel': 3,
-               'Waldpilze': 1, 'Wiesenkraeuter': 2}
+               'Waldpilze': 1, 'Wiesenkraeuter': 2, 'Schilfbuendel': 3, 'Tannzapfen': 1}
 
 # Abbaubare Schichten → Datei in data/harvest/ (E-047)
 harvest = {'Fuchsenwald': 'baum', 'Bergwald': 'baum', 'Feldgehoelze': 'baum', 'Birkenried': 'baum', 'Dorfbaeume': 'baum',
-           'Feldsteine': 'feldstein', 'Waldpilze': 'waldpilze', 'Wiesenkraeuter': 'wiesenkraeuter'}
+           'Feldsteine': 'feldstein', 'Waldpilze': 'waldpilze', 'Wiesenkraeuter': 'wiesenkraeuter',
+           'Schilfbuendel': 'schilf', 'Tannzapfen': 'tannzapfen', 'Heublumen': 'heublumen', 'Bergkristalle': 'bergkristall', 'Harzstuempfe': 'harz'}
 
 
 def world_tres():

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/icons/items/schilf.png" id="icon"]
+[ext_resource type="PackedScene" path="res://assets/models/items/schilf.glb" id="model"]
+
+[resource]
+script = ExtResource("1_item")
+id = "schilf"
+display_name = "Schilf"
+description = "Lange, zähe Halme vom Seeufer. Schilf steht oft unter Schutz: nur ein Bündel schneiden und die Nester in Ruhe lassen."
+icon = ExtResource("icon")
+model = ExtResource("model")
+color = Color(0.66, 0.68, 0.36, 1)
+category = "material"
+buy_price = 0
+sell_price = 1
+energy = 0

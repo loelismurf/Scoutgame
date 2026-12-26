@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/icons/items/kristallanhaenger.png" id="icon"]
+[ext_resource type="PackedScene" path="res://assets/models/items/kristallanhaenger.glb" id="model"]
+
+[resource]
+script = ExtResource("1_item")
+id = "kristallanhaenger"
+display_name = "Kristallanhänger"
+description = "Ein Bergkristall an einer geflochtenen Schnur. Ein schönes Geschenk."
+icon = ExtResource("icon")
+model = ExtResource("model")
+color = Color(0.8, 0.88, 0.94, 1)
+category = "decoration"
+buy_price = 0
+sell_price = 14
+energy = 0

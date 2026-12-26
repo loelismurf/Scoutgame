@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/recipe_data.gd" id="1_recipe_data"]
+[ext_resource type="Script" path="res://scripts/data_types/item_amount.gd" id="2_item_amount"]
+[ext_resource type="Resource" path="res://data/items/holz.tres" id="i_holz"]
+[ext_resource type="Resource" path="res://data/items/fasern.tres" id="i_fasern"]
+[ext_resource type="Resource" path="res://data/items/harz.tres" id="i_harz"]
+[ext_resource type="Resource" path="res://data/items/fackel.tres" id="i_fackel"]
+
+[sub_resource type="Resource" id="Zutat_1"]
+script = ExtResource("2_item_amount")
+item = ExtResource("i_holz")
+amount = 1
+
+[sub_resource type="Resource" id="Zutat_2"]
+script = ExtResource("2_item_amount")
+item = ExtResource("i_fasern")
+amount = 1
+
+[sub_resource type="Resource" id="Zutat_3"]
+script = ExtResource("2_item_amount")
+item = ExtResource("i_harz")
+amount = 1
+
+[sub_resource type="Resource" id="Ergebnis"]
+script = ExtResource("2_item_amount")
+item = ExtResource("i_fackel")
+amount = 3
+
+[resource]
+script = ExtResource("1_recipe_data")
+id = "harzfackel"
+display_name = "Harzfackeln machen"
+station_id = "werkbank"
+ingredients = Array[ExtResource("2_item_amount")]([SubResource("Zutat_1"), SubResource("Zutat_2"), SubResource("Zutat_3")])
+result = SubResource("Ergebnis")

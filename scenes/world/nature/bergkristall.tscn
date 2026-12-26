@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/gathering/gather_bergkristall.glb" id="model"]
+
+[node name="Bergkristall" type="Node3D"]
+editor_description = "Bergkristall zum Sammeln (HarvestField). Modell: tools/blender/gathering/make_gather_regional.py"
+
+[node name="Model" parent="." instance=ExtResource("model")]

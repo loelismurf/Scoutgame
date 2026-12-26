@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="HarvestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/harvest_data.gd" id="1_harvest"]
+[ext_resource type="Script" path="res://scripts/data_types/harvest_step.gd" id="2_step"]
+[ext_resource type="Resource" path="res://data/items/tannzapfen.tres" id="i_item"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/tannzapfen_leer.tscn" id="picked"]
+
+[sub_resource type="Resource" id="Pick"]
+script = ExtResource("2_step")
+prompt_text = "Tannzapfen auflesen"
+item = ExtResource("i_item")
+amount = 3
+hand_move = &"gather"
+
+[resource]
+script = ExtResource("1_harvest")
+id = "tannzapfen"
+find_text = "Tannzapfen im Fuchsenwald und in den Wäldern des offenen Landes"
+first_step = SubResource("Pick")
+regrow_seconds = 600.0
+hit_effect = &"leaves"
+stump_scene = ExtResource("picked")

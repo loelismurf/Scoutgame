@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/recipe_data.gd" id="1_recipe_data"]
+[ext_resource type="Script" path="res://scripts/data_types/item_amount.gd" id="2_item_amount"]
+[ext_resource type="Resource" path="res://data/items/bergkristall.tres" id="i_bergkristall"]
+[ext_resource type="Resource" path="res://data/items/garn.tres" id="i_garn"]
+[ext_resource type="Resource" path="res://data/items/kristallanhaenger.tres" id="i_kristallanhaenger"]
+
+[sub_resource type="Resource" id="Zutat_1"]
+script = ExtResource("2_item_amount")
+item = ExtResource("i_bergkristall")
+amount = 1
+
+[sub_resource type="Resource" id="Zutat_2"]
+script = ExtResource("2_item_amount")
+item = ExtResource("i_garn")
+amount = 1
+
+[sub_resource type="Resource" id="Ergebnis"]
+script = ExtResource("2_item_amount")
+item = ExtResource("i_kristallanhaenger")
+amount = 1
+
+[resource]
+script = ExtResource("1_recipe_data")
+id = "kristallanhaenger"
+display_name = "Kristall fassen"
+station_id = "naehtisch"
+ingredients = Array[ExtResource("2_item_amount")]([SubResource("Zutat_1"), SubResource("Zutat_2")])
+result = SubResource("Ergebnis")
