@@ -35,7 +35,10 @@ func open_fire(fire: Campfire) -> void:
 	_done.clear()
 	_embers = null
 	_board.embers = null
-	_board.good_glow = GameData.fire_game.good_glow
+	_board.good_glow = Accessibility.fire_game().good_glow
+	_blow.toggle_mode = Accessibility.toggle_holds
+	_blow.text = tr("Pusten (ein und aus)") if Accessibility.toggle_holds else tr("Pusten (gedrückt halten)")
+	_blow.button_pressed = false
 	_board.done_ids.clear()
 	_blow.hide()
 	_choices.show()
@@ -65,7 +68,7 @@ func choose(index: int) -> bool:
 	(_choices.get_child(index) as Button).disabled = true
 	Sounds.play(&"rustle")
 	if data.is_complete(_done):
-		_embers = FireEmbers.new(data)
+		_embers = FireEmbers.new(Accessibility.fire_game())
 		_board.embers = _embers
 		_choices.hide()
 		_blow.show()

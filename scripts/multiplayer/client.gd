@@ -261,6 +261,11 @@ func horse(action: String, args: Array = []) -> void:
 	_simple_action(&"horse", [action, args])
 
 
+## Rückmeldung an den Server; details: {profile, fps, place}.
+func feedback(kind: String, text: String, details: Dictionary) -> void:
+	_simple_action(&"feedback", [kind, text, details])
+
+
 ## Diese Tierarten sind auf einem Bild. Das Bild selbst bleibt auf diesem Computer.
 func photo(animals: Array[String]) -> void:
 	_simple_action(&"photo", [animals])
@@ -597,6 +602,10 @@ func _run_horse_action(player_id: int, action: String, args: Array) -> RequestRe
 func _run_action(player_id: int, action: StringName, args: Array) -> RequestResult:
 	var refused := RequestResult.failure("Ungültige Anfrage.")
 	match action:
+		&"feedback":
+			if args.size() == 3 and args[0] is String and args[1] is String and args[2] is Dictionary:
+				return Server.feedback.request_send(player_id, args[0], args[1], args[2])
+			return refused
 		&"photo":
 			return Server.photos.request_photo(player_id, args[0]) if args.size() == 1 and args[0] is Array else refused
 		&"boat":

@@ -53,6 +53,7 @@ const CHAT_PATH: String = "res://data/balancing/chat.tres"
 const HORSES_DIR: String = "res://data/horses/"
 const TACK_DIR: String = "res://data/tack/"
 const RIDING_PATH: String = "res://data/balancing/riding.tres"
+const FEEDBACK_PATH: String = "res://data/balancing/feedback.tres"
 const PHOTO_PATH: String = "res://data/balancing/photo.tres"
 const BOATS_PATH: String = "res://data/balancing/boats.tres"
 const ROLES_DIR: String = "res://data/guilds/roles/"
@@ -98,6 +99,8 @@ var riding: RidingConfig
 var boats: BoatConfig
 ## Fotomodus: Kamera, Tiere erkennen, Album
 var photo: PhotoConfig
+## Rückmeldungen: Arten und Grenzen
+var feedback: FeedbackConfig
 var logo_parts: LogoParts
 ## Aussehen der Spielfigur: Auswahl und Standard (Kleider: get_all_garments)
 var look_options: LookOptions
@@ -166,6 +169,7 @@ func reload() -> void:
 	riding = load(RIDING_PATH) as RidingConfig
 	boats = load(BOATS_PATH) as BoatConfig
 	photo = load(PHOTO_PATH) as PhotoConfig
+	feedback = load(FEEDBACK_PATH) as FeedbackConfig
 	_breeds = _load_by_id(HORSES_DIR)
 	_tack = _load_by_id(TACK_DIR)
 	_garments = _load_by_id(GARMENTS_DIR)

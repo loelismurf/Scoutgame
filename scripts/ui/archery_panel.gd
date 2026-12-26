@@ -98,7 +98,7 @@ func _start_round() -> void:
 	for arrow: Node3D in _arrows:
 		arrow.queue_free()
 	_arrows.clear()
-	_aim = ArcheryAim.new(GameData.leisure)
+	_aim = ArcheryAim.new(Accessibility.leisure())
 	_pause = PAUSE_SECONDS
 	_again.hide()
 	_update_text()
@@ -129,10 +129,12 @@ func _input(event: InputEvent) -> void:
 	if not is_shot_key or event.is_echo():
 		return
 	get_viewport().set_input_as_handled()
-	if event.is_pressed() and _pause <= 0.0:
+	# Mit umgeschalteten Haltetasten: einmal drücken spannt, nochmals drücken schiesst.
+	var is_release: bool = event.is_pressed() and _aim.held >= 0.0 if Accessibility.toggle_holds else event.is_released()
+	if event.is_pressed() and _pause <= 0.0 and _aim.held < 0.0:
 		_aim.held = 0.0
 		Sounds.play_at(&"bow_draw", _player.global_position + Vector3.UP * 1.4)
-	elif event.is_released() and _aim.held >= 0.0:
+	elif is_release and _aim.held >= 0.0:
 		var hit: Vector2 = _aim.hit_for(_aim_point)
 		_aim.held = -1.0
 		shoot(hit)

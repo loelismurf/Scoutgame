@@ -114,7 +114,7 @@ func _physics_process(delta: float) -> void:
 			if _time >= CAST_SECONDS:
 				_float.visible = true
 				_set_phase(Phase.WAITING)
-				Client.fish("cast", _spot)
+				Client.fish("cast_relaxed" if Accessibility.relaxed else "cast", _spot)
 				Sounds.play_at(&"float_plop", _spot)
 				_ring()
 		Phase.WAITING, Phase.BITE:
@@ -147,7 +147,7 @@ func _process(_delta: float) -> void:
 
 
 func _fight(delta: float) -> void:
-	var is_reeling: bool = Input.is_action_pressed("interact")
+	var is_reeling: bool = Accessibility.is_held(&"interact")
 	_player.keep_performing(FigureMoves.FISH_REEL if is_reeling else FigureMoves.FISH_WAIT, GameData.leisure.rod)
 	_reel_timer -= delta
 	if _reel_timer <= 0.0:
@@ -175,7 +175,7 @@ func _on_request_finished(action: StringName, ok: bool, _target: Variant) -> voi
 	if action != &"fish":
 		return
 	if phase == Phase.BITE and ok:
-		fight = FishFight.new(GameData.leisure, _strength)
+		fight = FishFight.new(Accessibility.leisure(), _strength)
 		_set_phase(Phase.FIGHT)
 	elif phase == Phase.WAITING and not ok:
 		stop()
@@ -204,6 +204,7 @@ func _on_fishing_event(event: StringName, data: Dictionary) -> void:
 func _set_phase(value: Phase) -> void:
 	phase = value
 	_time = 0.0
+	Accessibility.release(&"interact")
 	_cursor.enabled = false
 	_player.look_past_figure(is_active())
 	phase_changed.emit(value)

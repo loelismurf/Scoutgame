@@ -256,14 +256,20 @@ func _draw_people(_middle: Vector2, here: Vector2) -> void:
 	var sync: PlayerSync = get_tree().get_first_node_in_group(PlayerSync.GROUP) as PlayerSync
 	if sync != null:
 		for peer_id: int in sync.get_avatar_ids():
-			_draw_dot(sync.get_avatar(peer_id), here, FRIEND_COLOR, 4.5)
+			_draw_dot(sync.get_avatar(peer_id), here, FRIEND_COLOR, 4.5, true)
 
 
-func _draw_dot(figure: Node3D, here: Vector2, color: Color, dot_size: float) -> void:
+func _draw_dot(figure: Node3D, here: Vector2, color: Color, dot_size: float, is_friend: bool = false) -> void:
 	if figure == null or not figure.is_visible_in_tree():
 		return
 	var place: Vector2 = _flat(figure.global_position)
-	if _is_inside(place, here):
+	if _is_inside(place, here) and is_friend:  # Mitspieler sind Rauten, Leute aus dem Tal Punkte
+		var spot: Vector2 = to_minimap(place, here)
+		for rim: float in [2.8, 1.0]:
+			var reach: float = dot_size + rim
+			draw_colored_polygon(PackedVector2Array([spot + Vector2(0, -reach), spot + Vector2(reach, 0), spot + Vector2(0, reach), spot + Vector2(-reach, 0)]),
+				Color.WHITE if rim > 2.0 else color)
+	elif _is_inside(place, here):
 		draw_circle(to_minimap(place, here), dot_size + 1.0, Color.WHITE)
 		draw_circle(to_minimap(place, here), dot_size, color)
 

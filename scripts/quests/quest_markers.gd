@@ -46,6 +46,7 @@ func _ready() -> void:
 	add_to_group(GROUP)
 	Client.quests_changed.connect(_on_changed)
 	Client.inventory_changed.connect(_on_changed)
+	Accessibility.changed.connect(_on_changed)
 	refresh.call_deferred()  # erst, wenn die ganze Welt bereit ist
 
 
@@ -232,7 +233,7 @@ func _add_marker(target: Node3D, is_target: bool) -> void:
 	label.outline_modulate = Color(0.1, 0.07, 0.04)
 	label.font_size = 96
 	label.outline_size = 24
-	label.pixel_size = 0.0007
+	label.pixel_size = 0.0007 * Accessibility.text_size
 	label.fixed_size = true  # bleibt aus jeder Entfernung gleich gross
 	label.no_depth_test = is_target  # Ziele sieht man auch durch Hindernisse hindurch
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED

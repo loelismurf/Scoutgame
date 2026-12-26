@@ -1315,3 +1315,14 @@ Vorlage für neue Einträge:
 - Entscheid: Das Programm meldet dem Server nur die Tierarten im Bild. Der Server prüft, ob sie dort leben und ob es ihre Tageszeit ist.
 - Begründung: Bilder zu teilen brauchte Moderation und Speicherplatz; Tiere bewegt ohnehin jedes Programm selbst (E-053).
 - Folgen: Fotowettbewerb und Lagerbuch-Fotos aus dem Konzept (3, 4) gibt es nicht im Spiel. Höchstens 100 Bilder, gelöscht wird nur von Hand.
+
+## E-106: Bedienungshilfen und Rückmeldungen ohne fremden Dienst
+
+- Datum: 2026-12-26
+- Entscheid: Ein Autoload `Accessibility` hält Schriftgrösse, «Entspannte Minispiele» und umgeschaltete Haltetasten. Die Schrift wächst über
+  `content_scale_factor` des Fensters, darum wachsen Knöpfe und Abstände mit.
+- Entscheid: «Entspannt» ändert nur Tempo und Zeitfenster. Belohnung und Ziele bleiben gleich.
+- Entscheid: Farben sind nie das einzige Zeichen: Mitspieler sind auf der Minikarte Rauten, der gute Bereich beim Angeln hat Randstriche.
+- Entscheid: Rückmeldungen schreibt der Server in `feedback.jsonl` im Speicherordner, ohne Name und Konto. Der Datenfilter prüft den Text.
+- Alternativen: Formular im Web (fremder Dienst, Datenschutz).
+- Folgen: Wer den Server betreibt, liest die Datei selbst. Beim Solo-Spiel liegt sie auf dem eigenen Computer und muss von Hand geschickt werden.

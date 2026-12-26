@@ -6,7 +6,7 @@
 # Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
 # Mit -- --grafik=ultra (oder hoch, sehr_niedrig …) gilt dieses Grafikprofil; die echten Einstellungen
 # bleiben unberührt (eigene Datei user://tour/settings.cfg).
-# Mit -- --nur=abteilungen (oder foto, sammeln, see, bauen, koop, gelaende, natur, dorf, heim, bauheim, wegmarken, orte, lager, truhe, figuren, bewegungen, tiere, effekte, fenster, licht, geschichte, entdeckungen, kompass, knoten, tagesplan, abbauen, spieltest, ausbildung, anzeige, wege, frei, reiten) nur diesen
+# Mit -- --nur=abteilungen (oder hilfen, foto, sammeln, see, bauen, koop, gelaende, natur, dorf, heim, bauheim, wegmarken, orte, lager, truhe, figuren, bewegungen, tiere, effekte, fenster, licht, geschichte, entdeckungen, kompass, knoten, tagesplan, abbauen, spieltest, ausbildung, anzeige, wege, frei, reiten) nur diesen
 # Teil (schneller beim Prüfen einzelner Fenster).
 # Mit -- --fps misst die Tour an jedem Aussichtspunkt die Bildrate (ohne VSync, nach dem Nachladen der Welt).
 extends Node
@@ -58,6 +58,10 @@ func _run() -> void:
 	await _frames(30)
 	if _only == "abteilungen":
 		await _tour_guilds(state)
+		get_tree().quit()
+		return
+	if _only == "hilfen":
+		await _tour_accessibility()
 		get_tree().quit()
 		return
 	if _only == "foto":
@@ -528,6 +532,22 @@ func _tour_guilds(state: PlayerState) -> void:
 	_hud.close_panel()
 	await _view(Vector3(-46, 0, 52), Vector3(-0.5, 0, -1), "39_abteilungswiese")
 	Server.departments.request_leave(Server.LOCAL_PLAYER_ID)
+
+
+# Bedienungshilfen und Rückmeldung (E-106): Fenster in normaler und grösster Schrift
+func _tour_accessibility() -> void:
+	var size_before: float = Accessibility.text_size
+	Accessibility.settings_path = "user://settings_tour.cfg"
+	for size_choice: float in [1.0, 1.5]:
+		Accessibility.set_text_size(size_choice)
+		for panel_name: String in ["AccessibilityPanel", "FeedbackPanel", "GuildPanel", "AlbumPanel", "MapPanel", "PauseMenuPanel"]:
+			_hud.open_panel(_main.get_node("HUD/Root/Menus/" + panel_name))
+			await _frames(10)
+			await _save("bh_%d_%s" % [roundi(size_choice * 100), panel_name])
+		_hud.close_panel()
+		await _save("bh_%d_spiel" % roundi(size_choice * 100))
+	Accessibility.set_text_size(size_before)
+	DirAccess.remove_absolute("user://settings_tour.cfg")
 
 
 # Fotomodus und Album (E-105). Die Bilder der Tour liegen in einem eigenen Ordner und werden danach gelöscht.

@@ -10,6 +10,8 @@ signal close_requested
 
 ## So viel Platz bleibt über und unter dem Inhalt für Titel und Rahmen. Ist der Inhalt höher, kann man rollen.
 const SCREEN_MARGIN: float = 130.0
+## So viel Platz bleibt links und rechts zusammen.
+const SIDE_MARGIN: float = 40.0
 
 ## Breite des Fensters.
 @export var panel_width: float = 560.0
@@ -87,5 +89,10 @@ func _build_frame() -> void:
 
 # Das Fenster ist so hoch wie sein Inhalt, aber nie höher als der Bildschirm.
 func _fit_height() -> void:
-	var room: float = get_viewport_rect().size.y - SCREEN_MARGIN
-	_frame_scroll.custom_minimum_size.y = minf(_content.get_combined_minimum_size().y, room)
+	var screen: Vector2 = get_viewport_rect().size
+	_frame_scroll.custom_minimum_size.y = minf(_content.get_combined_minimum_size().y, screen.y - SCREEN_MARGIN)
+	# Mit grosser Schrift kann ein Fenster breiter sein als der Bildschirm: Dann rollt man auch seitwärts.
+	var wide: float = minf(panel_width, screen.x - SIDE_MARGIN)
+	custom_minimum_size.x = wide
+	var is_too_wide: bool = _content.get_combined_minimum_size().x > screen.x - SIDE_MARGIN * 2.0
+	_frame_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if is_too_wide else ScrollContainer.SCROLL_MODE_DISABLED

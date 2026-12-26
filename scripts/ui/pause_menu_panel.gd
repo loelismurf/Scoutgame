@@ -17,6 +17,10 @@ signal look_requested
 signal guide_requested
 ## «Fotoalbum» wurde gedrückt.
 signal album_requested
+## «Bedienungshilfen» wurde gedrückt.
+signal accessibility_requested
+## «Rückmeldung» wurde gedrückt.
+signal feedback_requested
 
 ## Zeilen der Steuerungsübersicht: Bezeichnung → Aktionen aus der Eingabebelegung.
 const CONTROLS: Array[Array] = [
@@ -88,6 +92,14 @@ func refresh() -> void:
 	controls.text = "Steuerung einstellen (Maus und Tasten)"
 	controls.pressed.connect(controls_requested.emit)
 	add_content(controls)
+	var help := Button.new()
+	help.text = "Bedienungshilfen (Schriftgrösse, entspannte Minispiele)"
+	help.pressed.connect(accessibility_requested.emit)
+	add_content(help)
+	var feedback := Button.new()
+	feedback.text = "Rückmeldung geben"
+	feedback.pressed.connect(feedback_requested.emit)
+	add_content(feedback)
 
 	_add_invite()
 	add_content(make_label("Steuerung (Maus und Tastatur, Gamepad geht auch)", 18))

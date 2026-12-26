@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FeedbackConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/feedback_config.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+kinds = Dictionary[String, String]({
+"fehler": "Etwas geht nicht",
+"schwierig": "Das war schwierig oder unklar",
+"idee": "Ich habe eine Idee",
+"lob": "Das hat Spass gemacht"
+})
+min_length = 5
+max_length = 1000
+pause_seconds = 20.0
+max_file_bytes = 2000000

@@ -127,8 +127,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		_call_horse()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("interact") and _controls_enabled and not is_building():
-		_holding_interact = true
-		_use_target()
+		if Accessibility.toggle_holds and _holding_interact and _is_repeating_target():
+			_holding_interact = false  # zweites Drücken hört auf
+			Accessibility.release(&"interact")
+		else:
+			_holding_interact = true
+			_use_target()
+			if not _is_repeating_target():  # sprechen, öffnen: nichts, was weiterläuft
+				_holding_interact = false
+				Accessibility.release(&"interact")
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("dismantle") and _controls_enabled and not is_building():
 		var building: Node3D = get_dismantle_target()
@@ -298,7 +305,7 @@ func _call_horse() -> void:
 
 # Im Wasser gibt es keine Schwerkraft: Auftrieb und Tasten bestimmen, ob die Figur steigt oder sinkt.
 func _swim(depth: float, delta: float) -> void:
-	var wants_down: bool = _controls_enabled and Input.is_action_pressed("dive")
+	var wants_down: bool = _controls_enabled and Accessibility.is_held(&"dive")
 	var wants_up: bool = _controls_enabled and Input.is_action_pressed("jump")
 	var rise: float = _swimmer.vertical_speed(depth, wants_down, wants_up)
 	velocity.y = move_toward(velocity.y, rise, config.water_acceleration * 2.0 * delta)
@@ -513,9 +520,16 @@ func _use_target() -> void:
 	_interactor.try_interact()
 
 
+# Ist das Ziel eine Arbeit, die man mit gehaltener Taste fortsetzt?
+func _is_repeating_target() -> bool:
+	return _interactor.current_target != null and _interactor.current_target.repeat_seconds > 0.0
+
+
 func _repeat_interaction(delta: float) -> void:
 	_repeat_timer = maxf(_repeat_timer - delta, 0.0)
-	_holding_interact = _holding_interact and Input.is_action_pressed("interact")
+	_holding_interact = _holding_interact and Accessibility.is_held(&"interact")
+	if Accessibility.toggle_holds and _interactor.current_target == null and not fishing.is_active():
+		Accessibility.release(&"interact")  # fertig oder weggegangen: Die nächste Arbeit beginnt neu
 	if _holding_interact and _controls_enabled and not is_building() and _repeat_timer <= 0.0 \
 			and _interactor.current_target != null and _interactor.current_target.repeat_seconds > 0.0:
 		_use_target()
@@ -582,7 +596,11 @@ func _move_horizontally(delta: float) -> void:
 		input_vector = Vector2.ZERO
 	var direction: Vector3 = _camera_rig.get_move_direction(input_vector)
 
-	var sprinting: bool = Input.is_action_pressed("sprint") and _controls_enabled
+	var sprinting: bool = Accessibility.is_held(&"sprint") and _controls_enabled
+	if input_vector == Vector2.ZERO:
+		Accessibility.release(&"sprint")
+	if not _is_swimming:
+		Accessibility.release(&"dive")
 	var speed: float = config.sprint_speed if sprinting else config.walk_speed
 	if _is_swimming:
 		speed = _swimmer.horizontal_speed(sprinting)

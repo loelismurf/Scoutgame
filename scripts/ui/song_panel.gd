@@ -62,7 +62,7 @@ func refresh() -> void:
 
 
 func start(song: SongData) -> void:
-	play = SongPlay.new(song, GameData.leisure)
+	play = SongPlay.new(song, Accessibility.leisure())
 	_board.play = play
 	_status.text = tr("%s – %s") % [tr(song.display_name), tr(song.description)]
 
@@ -98,7 +98,7 @@ func _process(delta: float) -> void:
 		_player.keep_performing(FigureMoves.PLAY_GUITAR if _player.is_sitting() else FigureMoves.PLAY_GUITAR_GROUND, GameData.leisure.guitar)
 	if play == null:
 		return
-	play.advance(delta)
+	play.advance(delta * Accessibility.song_speed())
 	if play.is_over():
 		_finish()
 

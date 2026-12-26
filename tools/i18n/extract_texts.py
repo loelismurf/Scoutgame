@@ -37,7 +37,7 @@ TEXT_FIELDS = ["display_name", "description", "greeting", "title", "offer_text",
                "prompt", "options", "intro", "sign_text"]
 # Muster im Code, deren Text angezeigt wird
 CODE_PATTERNS = [
-    r'\btr\(\s*"((?:[^"\\]|\\.)*)"',
+    r'\b_?tr\(\s*"((?:[^"\\]|\\.)*)"',
     r'TranslationServer\.translate\(\s*"((?:[^"\\]|\\.)*)"',
     r'_(?:confirm_)?button\(\s*"((?:[^"\\]|\\.)*)"',
     r'_(?:line|number)\(\s*"\w+"\s*,[^"\n]*"((?:[^"\\]|\\.)*)"',
@@ -62,6 +62,8 @@ CODE_PATTERNS = [
     r'\[\s*PAGE_\w+\s*,\s*"([^"]+)"\s*\]',  # Seiten-Reiter: [PAGE_LOG, "Protokoll"]
     r'\[\s*"([^"]+)"\s*,\s*(?:true|false)\s*\]',  # Knopf-Tabellen: ["Aufnehmen", true]
     r'\.text\s*=\s*"[^"]*"\s+if\s+.*\s+else\s+"((?:[^"\\]|\\.)*)"',  # x.text = "A" if … else "B"
+    r'\b_switch\(\s*"\w+"\s*,\s*"((?:[^"\\]|\\.)*)"',
+    r'\b_switch\(\s*"\w+"\s*,\s*"[^"]*"\s*,\s*"((?:[^"\\]|\\.)*)"',
 ]
 SKIP_CODE = ["art_palette.gd", "art_standards.gd", "/debug/"]
 
@@ -105,8 +107,8 @@ def from_resources():
             continue
         with open(path, encoding="utf-8") as handle:
             content = handle.read()
-        # Lagerplätze und Emotes: Die Texte sind die Werte des Wörterbuchs
-        for table in re.findall(r'^(?:plots|emotes) = \{(.*?)\n\}', content, re.MULTILINE | re.DOTALL):
+        # Lagerplätze, Emotes und Arten der Rückmeldung: Die Texte sind die Werte des Wörterbuchs
+        for table in re.findall(r'^(?:plots|emotes|kinds) = (?:Dictionary\[[^\n]*?\]\()?\{(.*?)\n\}', content, re.MULTILINE | re.DOTALL):
             for value in re.findall(r':\s*"((?:[^"\\]|\\.)*)"', table):
                 found.append((unescape(value), "!" + rel))
         for match in field_pattern.finditer(content):

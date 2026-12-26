@@ -74,6 +74,8 @@ var horses: HorseService = HorseService.new(self)
 var boats: BoatService = BoatService.new(self)
 ## Fotografierte Tiere (E-105): scripts/photo/photo_service.gd
 var photos: PhotoService = PhotoService.new(self)
+## Rückmeldungen (E-106): scripts/feedback/feedback_service.gd
+var feedback: FeedbackService = FeedbackService.new(self)
 ## Angeln, Bogenschiessen, Musik: scripts/leisure/leisure_service.gd
 var leisure: LeisureService = LeisureService.new(self)
 ## Endlose Geschichte und Entdeckungsorte (E-039)
@@ -147,6 +149,7 @@ func remove_player(player_id: int) -> void:
 	leisure.forget(player_id)
 	horses.forget(player_id)
 	boats.forget(player_id)
+	feedback.forget(player_id)
 	activity.forget(player_id)
 	var companions: CompanionManager = companion_manager()
 	if companions != null:

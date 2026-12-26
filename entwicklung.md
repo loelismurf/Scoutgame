@@ -298,7 +298,7 @@ Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
   [Endlose Geschichte](documentation/gameplay/endlose-geschichte.md))
 - [x] Kleider im Laden und als Belohnung → [Aussehen](documentation/gameplay/aussehen.md), E-073
 - [x] Freizeit & Charakter: Angeln, Bogenschiessen und Musik am Feuer sind drin ([Minispiele](documentation/gameplay/minispiele.md)); [Kanu](documentation/gameplay/kanu.md) und [Fotomodus](documentation/gameplay/fotografieren.md) auch (E-103, E-105)
-- [ ] Qualität & Alpha-Start: Performance, Barrierefreiheit, Feedback-Formular, 20–40 Testpersonen (2 Wo.)
+- [~] Qualität & Alpha-Start: [Bedienungshilfen und Rückmeldung](documentation/gameplay/bedienungshilfen.md) sind drin (E-106); offen: Leistung, 20–40 Testpersonen (2 Wo.)
 - [ ] Meilenstein M7, Tag `v0.3-alpha`
 
 ---
@@ -407,3 +407,4 @@ Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
 | 2026-12-26 | Spiegelsee mit Steg, Verleih und Badeplatz; Kanu allein und zu zweit auf beiden Seen, Rundkurs mit Bojen, Aufgabe «Rund um die Bojen» (E-103) | `test_boats.gd`, Bildertour `--nur=see` |
 | 2026-12-26 | Fünf Sammelgüter, die es nur in ihrem Gebiet gibt, mit fünf Rezepten; «neue Dörfer, wenn alle voll sind» abgeschlossen (E-104) | Tests zu Ernte, Modellen und Daten, Bildertour `--nur=sammeln` |
 | 2026-12-26 | Fotomodus (Taste O) mit freier Kamera, Album auf dem eigenen Computer, Naturkunde-Album mit 16 Tierarten, zwei Aufgaben bei Förster Rüegg (E-105) | `test_photo.gd`, Bildertour `--nur=foto` |
+| 2026-12-26 | Bedienungshilfen (Schriftgrösse, entspannte Minispiele, Haltetasten umschalten, Formen statt nur Farben) und Rückmeldung an den Server (E-106) | `test_accessibility.gd`, Bildertour `--nur=hilfen` |

@@ -34,6 +34,7 @@ var _look_panel: LookPanel = null
 var _creator: CharacterCreator = null
 var _sound_panel: SoundPanel = null
 var _controls_panel: ControlsPanel = null
+var _accessibility_panel: AccessibilityPanel = null
 
 
 func _ready() -> void:
@@ -227,6 +228,7 @@ func _build_settings_page(page: VBoxContainer) -> void:
 	page.add_child(_make_button("Grafik", _on_graphics_pressed))
 	page.add_child(_make_button("Ton", _on_sound_pressed))
 	page.add_child(_make_button("Steuerung", _on_controls_pressed))
+	page.add_child(_make_button("Bedienungshilfen", _on_accessibility_pressed))
 	page.add_child(_make_button("Zurück", show_page.bind(PAGE_START)))
 
 
@@ -347,6 +349,14 @@ func _on_controls_pressed() -> void:
 		_add_window(_controls_panel)
 	_controls_panel.refresh()
 	_controls_panel.show()
+
+
+func _on_accessibility_pressed() -> void:
+	if _accessibility_panel == null:
+		_accessibility_panel = AccessibilityPanel.new()
+		_add_window(_accessibility_panel)
+	_accessibility_panel.refresh()
+	_accessibility_panel.show()
 
 
 func _on_look_pressed() -> void:

@@ -50,6 +50,8 @@ func request_fish(player_id: int, action: String, spot: Vector3) -> RequestResul
 	match action:
 		"cast":
 			return _cast(player_id, spot)
+		"cast_relaxed":  # Bedienungshilfe: Der Biss wartet länger, sonst ist alles gleich
+			return _cast(player_id, spot, Accessibility.CONFIG.bite_time)
 		"hook":
 			return _hook(player_id)
 		"land":
@@ -60,7 +62,7 @@ func request_fish(player_id: int, action: String, spot: Vector3) -> RequestResul
 	return RequestResult.failure("Ungültige Anfrage.")
 
 
-func _cast(player_id: int, spot: Vector3) -> RequestResult:
+func _cast(player_id: int, spot: Vector3, bite_factor: float = 1.0) -> RequestResult:
 	var state: PlayerState = _server.get_state(player_id)
 	var player: Node3D = _server.get_player_node(player_id)
 	if state == null or player == null:
@@ -77,7 +79,7 @@ func _cast(player_id: int, spot: Vector3) -> RequestResult:
 		return _server._fail(player_id, "Hier beisst heute nichts.")
 	_cast_count += 1
 	_casts[player_id] = {
-		"number": _cast_count, "phase": Phase.WAITING, "fish": fish, "since": _now(),
+		"number": _cast_count, "phase": Phase.WAITING, "fish": fish, "since": _now(), "window": config().bite_seconds * bite_factor,
 		"length": roundi(lerpf(fish.length.x, fish.length.y, pow(randf(), SMALL_FISH_POWER))),
 	}
 	var wait: float = randf_range(config().bite_wait.x, config().bite_wait.y)
@@ -114,8 +116,8 @@ func _on_bite_time(player_id: int, number: int) -> void:
 		return
 	cast.phase = Phase.BITTEN
 	cast.since = _now()
-	fishing_event.emit(player_id, BITE, {"window": config().bite_seconds, "strength": (cast.fish as FishData).strength})
-	_server.get_tree().create_timer(config().bite_seconds + NETWORK_SLACK).timeout.connect(_on_bite_over.bind(player_id, number))
+	fishing_event.emit(player_id, BITE, {"window": cast.window, "strength": (cast.fish as FishData).strength})
+	_server.get_tree().create_timer(float(cast.window) + NETWORK_SLACK).timeout.connect(_on_bite_over.bind(player_id, number))
 
 
 func _on_bite_over(player_id: int, number: int) -> void:
