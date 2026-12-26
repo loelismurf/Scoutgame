@@ -49,7 +49,19 @@ Gemessen am 2026-12-26 nach E-107, Dreiecke im Bild in Millionen (Budget: Niedri
 | Birkensee | 4,46 | 3,48 | 0,83 |
 | Spiegelsee | 6,68 | 4,57 | 1,27 |
 
-Die Bildraten sind seither nicht neu gemessen (die Grafikkarte war mit anderem belegt). Selbst messen, wenn sonst nichts läuft:
+Bilder pro Sekunde am 2026-12-26 nach E-107 (RTX 3060, 1920 × 1080, ohne V-Sync, stehend, ohne andere Spiele; «Hoch» zweimal gemessen):
+
+| Ort | Sehr niedrig | Niedrig | Mittel | Hoch | Ultra |
+|---|---|---|---|---|---|
+| Weg zum Dorf | 261 | 271 | 113 | 77 / 72 | 40 |
+| Vom Bahnhof ins Dorf | 261 | 153 | 147 | 89 / 86 | 43 |
+| Pfadiheim | 196 | 135 | 142 | 87 / 86 | 45 |
+| Wald | 268 | 303 | 96 | 79 / 79 | 46 |
+| Birkensee | 410 | 361 | 175 | 101 / 99 | 50 |
+| Spiegelsee | 272 | 263 | 125 | 84 / 84 | 49 |
+
+«Sehr niedrig» und «Niedrig» laufen mit Compatibility. Ein Lauf misst nur 90 Bilder pro Ort; einzelne Werte schwanken darum. Mit der
+Tabelle vom 2026-12-25 sind sie nicht direkt vergleichbar (andere Standorte). Selbst messen, wenn sonst nichts läuft:
 `tests/visual_tour.tscn -- --nur=leistung --profil=hoch`
 
 Die Berge am Horizont (Fernlandschaft) sind in jedem Profil sichtbar; die Sichtweite bestimmt, wie weit

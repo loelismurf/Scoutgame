@@ -199,7 +199,7 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
 - [x] Gemeinsames Bauen: Waldhütte mit Etappen, Mithelfen, Beitragsliste (2 Wo.) → [Gemeinsames Bauen](documentation/gameplay/gemeinsames-bauen.md), E-029
 - [x] Gruppenquests: Spielgruppen, Koop-Mission Seilbrücke, NPC-Begleiter (2 Wo.) → [Gruppenquests](documentation/gameplay/gruppenquests.md), E-030
 - [x] Chat & Moderation: Kanäle, Wort-/Datenfilter, Spam-Schutz, Schnellchat, Emotes, Melden/Blockieren (2 Wo.) → [Chat und Moderation](documentation/gameplay/chat-und-moderation.md), E-031
-- [x] Lasttest 8–12 Spieler – 12 Bots stabil, Server bis 4,6 ms pro Bild (2026-12-20; am 2026-12-26 neben einem anderen Spiel über der Grenze, ohne andere Programme wiederholen) → [Lasttest](documentation/spieltests/lasttest.md), E-032
+- [x] Lasttest 8–12 Spieler – 12 Bots stabil, Server bis 4,6 ms pro Bild (2026-12-20; am 2026-12-26 über der Grenze, auch ohne andere Spiele: Ruckler beim Beitreten, noch zu beheben) → [Lasttest](documentation/spieltests/lasttest.md), E-032
 - [ ] Spielspass-Test 2 – Meilenstein M6 (am Schluss gesammelt, macht der Entwickler)
 - [ ] Tag `v0.2-slice`
 
@@ -300,7 +300,7 @@ Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
   [Endlose Geschichte](documentation/gameplay/endlose-geschichte.md))
 - [x] Kleider im Laden und als Belohnung → [Aussehen](documentation/gameplay/aussehen.md), E-073
 - [x] Freizeit & Charakter: Angeln, Bogenschiessen und Musik am Feuer sind drin ([Minispiele](documentation/gameplay/minispiele.md)); [Kanu](documentation/gameplay/kanu.md) und [Fotomodus](documentation/gameplay/fotografieren.md) auch (E-103, E-105)
-- [~] Qualität & Alpha-Start: [Bedienungshilfen und Rückmeldung](documentation/gameplay/bedienungshilfen.md) sind drin (E-106); Leistung: 19 bis 36 % weniger Dreiecke (E-107); offen: Bildrate auf Referenz-PC und schwachem PC, 20–40 Testpersonen (2 Wo.)
+- [~] Qualität & Alpha-Start: [Bedienungshilfen und Rückmeldung](documentation/gameplay/bedienungshilfen.md) sind drin (E-106); Leistung: 19 bis 36 % weniger Dreiecke (E-107); auf dem Entwickler-PC in Full HD «Hoch» 72 bis 101, «Ultra» 40 bis 50 Bilder pro Sekunde; offen: Bildrate auf schwachem PC, 20–40 Testpersonen (2 Wo.)
 - [ ] Meilenstein M7, Tag `v0.3-alpha`
 
 ---
@@ -413,3 +413,4 @@ Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
 | 2026-12-26 | Gras und Baumschatten sparsamer gezeichnet, Messung `--nur=leistung` (E-107) | `test_ground_cover.gd`, Bildvergleich vorher/nachher, Profile Hoch und Niedrig |
 | 2026-12-26 | Figuren: Hautstreifen an den Schläfen, braune Reste am Scheitel und das orange Halstuch am Kragen von Imhof und Wanderin sind weg (7 Figuren neu gebaut); helle Punkte am Ohr der Spielfigur durch kleineren Schattenabstand der Sonne behoben | 55 Tests zu Modellen und Figuren, Köpfe von sechs Seiten vorher/nachher im Bild. Offen: Eule hat eine einzelne braune Strähne an der Wange |
 | 2026-12-26 | Gesamtprüfung: Dauerbetrieb robuster (Beenden wirkt auch während des Starts, ein geöffnetes Tagebuch verhindert keinen Neustart mehr), Lasttest-Skript läuft in Ordnern mit Leerzeichen und hängt nicht mehr, Prüfplan Teil X (20 Punkte) | GUT 665/665 (663 im Gesamtlauf, 2 nach angepasster Erwartung einzeln), Rauchtest, Zwei-Fenster-, Absturz- und Dauerbetrieb-Test (3-mal) bestanden. Lasttest: 12/12 Bots, aber Server zu langsam, `main` ebenso → [Lasttest](documentation/spieltests/lasttest.md) |
+| 2026-12-26 | Lasttest und Bildrate ohne andere Spiele neu gemessen | Lasttest: 12/12 Bots, Server beim Beitreten bis 134 ms, danach 9 bis 13 ms, «Server flüssig» nicht bestanden → [Lasttest](documentation/spieltests/lasttest.md). Bildrate Full HD: → [Grafikprofile](documentation/architecture/grafikprofile.md) |

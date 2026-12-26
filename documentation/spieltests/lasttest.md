@@ -59,8 +59,22 @@ im Spiel verteilt sich das. Ein Ansatz für später: Welt-Stand in Teilen schick
 | Speicher Server | 1256 MB | 1282 MB |
 
 Bots, Verbindungen, Chat und Skripte waren in Ordnung. Die Neuerungen E-100 bis E-107 sind kaum die Ursache, `main` liegt ähnlich.
-Offen ist, wie viel das andere Programm ausmachte: Test ohne andere Programme wiederholen. Bleibt es über 16 ms, untersuchen; ebenso, warum
-der Server heute sechsmal so viel Speicher braucht wie am 2026-12-20 (seither ist die Welt stark gewachsen).
+Der Server braucht heute sechsmal so viel Speicher wie am 2026-12-20 (seither ist die Welt stark gewachsen). Der Grund ist nicht untersucht.
+
+**2026-12-26, Wiederholung ohne das andere Spiel, 12 Bots, 60 Sekunden: «Server flüssig» wieder NICHT BESTANDEN**
+
+| Abschnitt | Gemeldete Rechenzeit (Durchschnitt je 5 s) | Bilder pro Sekunde |
+|---|---|---|
+| Bots treten bei | bis 134 ms | 58 bis 118 |
+| Alle 12 da, erste 15 Sekunden | 118, 116, 50 ms | 58, 68, 131 |
+| Alle 12 da, danach | 9 bis 13 ms | 141 bis 145 |
+| Rund um Sekunde 65 | 41 ms (Spitze 162 ms) | 145 |
+
+Das andere Spiel war also nicht der Grund. Teuer sind das Beitreten und die Sekunden danach. Die Spitze um Sekunde 65 passt zeitlich zum Speichern
+alle 60 Sekunden; belegt ist das nicht.
+
+**Achtung, Messwert:** `rechenzeit_ms` ist strenger als gedacht. Godot meldet unter `TIME_PROCESS` das **langsamste** Bild der letzten Sekunde, kein
+einzelnes Bild. Der «Durchschnitt» ist also ein Durchschnitt der Spitzen, und die Grenze von 16 ms prüft Ruckler, nicht die mittlere Last.
 
 ## Grenzen
 
