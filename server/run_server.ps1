@@ -33,7 +33,11 @@ $running = Join-Path $SaveDir "running.txt"
 function Write-Log([string]$Text) {
 	$line = "{0} {1}" -f (Get-Date -Format "yyyy-MM-dd HH:mm:ss"), $Text
 	Write-Host $line
-	Add-Content -Path (Join-Path $logs "dauerbetrieb.txt") -Value $line -Encoding UTF8
+	# Liest gerade jemand das Tagebuch, scheitert das Schreiben: kurz warten. Notfalls fehlt eine Zeile, aber nie der Neustart.
+	foreach ($attempt in 1..10) {
+		try { Add-Content -Path (Join-Path $logs "dauerbetrieb.txt") -Value $line -Encoding UTF8; return }
+		catch { Start-Sleep -Milliseconds 100 }
+	}
 }
 
 # Lagerplaner: einmal pro Tag die Datenbank in eine Datei schreiben. Läuft eCamp nicht, passiert nichts.
@@ -82,7 +86,8 @@ try {
 		$hung = $false
 		while (-not $process.WaitForExit(5000)) {
 			Backup-Ecamp
-			$lastSign = if (Test-Path $running) { (Get-Item $running).LastWriteTime } else { $started }
+			$sign = Get-Item $running -ErrorAction SilentlyContinue  # kann jederzeit verschwinden (Server beendet sich)
+			$lastSign = if ($null -ne $sign) { $sign.LastWriteTime } else { $started }
 			if ($lastSign -lt $started) { $lastSign = $started }
 			if (((Get-Date) - $lastSign).TotalMinutes -gt $HangMinutes) {
 				Write-Log "Der Server meldet sich nicht mehr und wird neu gestartet."
@@ -98,7 +103,7 @@ try {
 			Write-Log "$quickCrashes Abbrüche kurz nach dem Start. Ich versuche es nicht weiter, bitte das Protokoll ansehen."
 			exit 1
 		}
-		Get-ChildItem $logs -Filter "server_*" | Sort-Object LastWriteTime -Descending | Select-Object -Skip 40 | Remove-Item
+		Get-ChildItem $logs -Filter "server_*" | Sort-Object LastWriteTime -Descending | Select-Object -Skip 40 | Remove-Item -ErrorAction SilentlyContinue
 		Start-Sleep -Seconds ([Math]::Min(2 * [Math]::Pow(2, $quickCrashes), 60))
 	}
 } finally {

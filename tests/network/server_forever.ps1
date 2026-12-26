@@ -34,7 +34,11 @@ try {
 	# Nur das Kind dieses Tests abschiessen.
 	$child = Get-CimInstance Win32_Process -Filter "ParentProcessId=$($watcher.Id)" | Where-Object { $_.Name -like "Godot*" } | Select-Object -First 1
 	Remove-Item (Join-Path $save "running.txt")
+	# Jemand hat das Tagebuch gerade offen (gesperrt): Der Wächter muss trotzdem neu starten.
+	$reader = [System.IO.File]::Open($diary, "Open", "Read", "None")
 	taskkill /PID $child.ProcessId /T /F | Out-Null
+	Start-Sleep -Milliseconds 5500
+	$reader.Close()
 	$checks["Nach dem Absturz neu gestartet"] = (Wait-Until { ([regex]::Matches((Read-Diary), "Server gestartet")).Count -eq 2 } 30) `
 		-and (Wait-Until { Test-Path (Join-Path $save "running.txt") } 40)
 	& "$server\stop_server.ps1" -SaveDir $save | Out-Null

@@ -14,9 +14,9 @@ einer Gemeinschaft werden – alleine oder mit anderen.
 | Phase | Inhalt | Status |
 |---|---|---|
 | 1 – Konzept und Planung | Game Design Document, Architektur, Plan | abgeschlossen |
-| 2 – Spielbarer Prototyp | Kleine Welt, Charakter, Quests, Inventar, Crafting | **in Arbeit** – Block A, Wochen 1–4 umgesetzt |
-| 3 – Vertical Slice | Dorf, Wald, Pfadiheim, erste Koop-Mission, Abteilungen | geplant |
-| 4 – Alpha (PC) | Stabiler Multiplayer, Persistenz, Abteilungen, Bauen | geplant |
+| 2 – Spielbarer Prototyp | Kleine Welt, Charakter, Quests, Inventar, Crafting | programmiert, Test mit 5 Personen offen |
+| 3 – Vertical Slice | Dorf, Wald, Pfadiheim, erste Koop-Mission, Abteilungen | programmiert, Spielspass-Test 2 offen |
+| 4 – Alpha (PC) | Stabiler Multiplayer, Persistenz, Abteilungen, Bauen | **in Arbeit** – programmiert bis auf Zurückgestelltes, siehe [entwicklung.md](entwicklung.md) |
 | 5 – Ausbau | Feedback, Performance, neue Gebiete, weitere Plattformen | geplant |
 
 Spielbar ist die Welt **«Tannental»** (1 × 1 km, Zonen-Streaming): Pfadiheim Falkennest, Fuchsenwald mit

@@ -3,12 +3,14 @@
 Arbeitsliste zum [Entwicklungsplan](documentation/konzept/09-entwicklungsplan.md). Nach jedem erledigten
 Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar, wo es weitergeht.
 
-**Nächster offener Punkt:** Neues aus Spieltest 1 und das freie Bauen samt Heimen von Hand prüfen ([Prüfplan Teil U](documentation/spieltests/pruefplan.md#u-neu-nach-spieltest-1) und [Teil V](documentation/spieltests/pruefplan.md#v-frei-bauen-und-lagern), Heime O25 bis O28), Reiten und Ställe ([Teil W](documentation/spieltests/pruefplan.md#w-reiten-und-ställe)), Kurse zur Ersten Hilfe fachlich gegenlesen lassen, dann Spieltest der ganzen Geschichte (Kapitel 1–7) mit echten Personen, dabei Geräusche anhören, Knotentafel (E-089, E-095) mit einem echten Seil nachknüpfen und Baukosten messen, Mengen der Stufen-Abzeichen (E-075) prüfen (Liste zum Abhaken: [Prüfplan](documentation/spieltests/pruefplan.md));
-danach «Server-Betrieb» aus dem Ausbau zur Alpha ([Plan](documentation/multiplayer/server-moderation-plan.md), Schritt 2: Zutritt). Moderation ist zurückgestellt, die Exe kommt auf Ansage. Block E ist programmiert (E-036, E-037); Block D ist programmiert; Spielspass-Test 2 und Tag
-`v0.2-slice` siehe unten.
+**Nächster offener Punkt:** Programmiert ist alles, was nicht zurückgestellt ist. Als Nächstes prüft der Entwickler von Hand:
+[Prüfplan](documentation/spieltests/pruefplan.md) Teile U bis X und Heime O25 bis O28; Kurse zur Ersten Hilfe fachlich gegenlesen lassen; dann die ganze
+Geschichte (Kapitel 1–7) mit echten Personen spielen, dabei Geräusche anhören, die Knotentafel (E-089, E-095) mit einem echten Seil nachknüpfen,
+Baukosten messen und Mengen der Stufen-Abzeichen (E-075) prüfen.
+**Zurückgestellt (Entscheid Entwickler):** Moderation (E-081), Exe und Server-Export, Schnellreise, Schenken und Tauschen.
 **Grafik:** Auftrag 0 (Blender-Werkzeuge, E-040), Auftrag 1 (Stil-Test, 10 Objekte, E-044), Auftrag 2 (Licht und Atmosphäre, E-056) und
 Aufträge 3 (Vegetation, E-045), 4 (Sammelstellen), 5 (Bausätze), 6 (Bauten, E-048), 7 (Orte, E-049 bis E-051), 8 (Requisiten), 9 (Gegenstände), 10 (Leute im Dorf, E-052, und Aussehen der Spielfigur, E-055), 11 (Bewegungen), 12 (Tiere, E-053), 13 (Effekte, E-054) und 14 (2D-Grafik) umgesetzt.
-Damit sind alle Aufträge 0–14 umgesetzt. **Feinere Spielfigur (E-087), Hände und Ohren der Leute im Dorf (E-088), Figur gestalten und Uniform pro Stufe (E-086), Abzeichen der vier Stufen (E-075), Geräusche (E-071), Angeln, Bogen und Musik, Kleider im Laden (E-073) und die Kapitel 4–7 (E-072, E-074) sind drin. Als Nächstes: die ganze Geschichte mit echten Personen spielen, Geräusche anhören, dann Server-Betrieb.** Bilder:
+Damit sind alle Aufträge 0–14 umgesetzt. **Feinere Spielfigur (E-087), Hände und Ohren der Leute im Dorf (E-088), Figur gestalten und Uniform pro Stufe (E-086), Abzeichen der vier Stufen (E-075), Geräusche (E-071), Angeln, Bogen und Musik, Kleider im Laden (E-073) und die Kapitel 4–7 (E-072, E-074) sind drin.** Bilder:
 ([Copilot-Auftrag](documentation/grafik/copilot-auftrag-objekte.md)). Die Rechte an den Copilot-Bildern sind vorhanden (Entwickler, 2026-12-25).
 **Am Schluss gesammelt (macht der Entwickler):** Stil-Test M4 auf dem Referenz-PC (Schaukasten `tests/art/kit_showcase.tscn`),
 Test auf echtem schwachem PC ([Ablauf](documentation/spieltests/schwacher-pc.md)),
@@ -197,7 +199,7 @@ Vorgezogen vor den Spielspass-Test (Entscheid 2026-12-19, E-017) – hängt kaum
 - [x] Gemeinsames Bauen: Waldhütte mit Etappen, Mithelfen, Beitragsliste (2 Wo.) → [Gemeinsames Bauen](documentation/gameplay/gemeinsames-bauen.md), E-029
 - [x] Gruppenquests: Spielgruppen, Koop-Mission Seilbrücke, NPC-Begleiter (2 Wo.) → [Gruppenquests](documentation/gameplay/gruppenquests.md), E-030
 - [x] Chat & Moderation: Kanäle, Wort-/Datenfilter, Spam-Schutz, Schnellchat, Emotes, Melden/Blockieren (2 Wo.) → [Chat und Moderation](documentation/gameplay/chat-und-moderation.md), E-031
-- [x] Lasttest 8–12 Spieler – 12 Bots stabil, Server bis 4,6 ms pro Bild → [Lasttest](documentation/spieltests/lasttest.md), E-032
+- [x] Lasttest 8–12 Spieler – 12 Bots stabil, Server bis 4,6 ms pro Bild (2026-12-20; am 2026-12-26 neben einem anderen Spiel über der Grenze, ohne andere Programme wiederholen) → [Lasttest](documentation/spieltests/lasttest.md), E-032
 - [ ] Spielspass-Test 2 – Meilenstein M6 (am Schluss gesammelt, macht der Entwickler)
 - [ ] Tag `v0.2-slice`
 
@@ -410,3 +412,4 @@ Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
 | 2026-12-26 | Bedienungshilfen (Schriftgrösse, entspannte Minispiele, Haltetasten umschalten, Formen statt nur Farben) und Rückmeldung an den Server (E-106) | `test_accessibility.gd`, Bildertour `--nur=hilfen` |
 | 2026-12-26 | Gras und Baumschatten sparsamer gezeichnet, Messung `--nur=leistung` (E-107) | `test_ground_cover.gd`, Bildvergleich vorher/nachher, Profile Hoch und Niedrig |
 | 2026-12-26 | Figuren: Hautstreifen an den Schläfen, braune Reste am Scheitel und das orange Halstuch am Kragen von Imhof und Wanderin sind weg (7 Figuren neu gebaut); helle Punkte am Ohr der Spielfigur durch kleineren Schattenabstand der Sonne behoben | 55 Tests zu Modellen und Figuren, Köpfe von sechs Seiten vorher/nachher im Bild. Offen: Eule hat eine einzelne braune Strähne an der Wange |
+| 2026-12-26 | Gesamtprüfung: Dauerbetrieb robuster (Beenden wirkt auch während des Starts, ein geöffnetes Tagebuch verhindert keinen Neustart mehr), Lasttest-Skript läuft in Ordnern mit Leerzeichen und hängt nicht mehr, Prüfplan Teil X (20 Punkte) | GUT 665/665 (663 im Gesamtlauf, 2 nach angepasster Erwartung einzeln), Rauchtest, Zwei-Fenster-, Absturz- und Dauerbetrieb-Test (3-mal) bestanden. Lasttest: 12/12 Bots, aber Server zu langsam, `main` ebenso → [Lasttest](documentation/spieltests/lasttest.md) |

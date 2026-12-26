@@ -16,7 +16,7 @@ param(
 	[int]$Port = 24691
 )
 
-$project = Resolve-Path (Join-Path $PSScriptRoot "..\..")
+$project = '"{0}"' -f (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path  # Anführungszeichen: Der Ordner kann Leerzeichen enthalten
 $temp = Join-Path $env:TEMP "scoutgame_lasttest"
 New-Item -ItemType Directory -Force $temp | Out-Null
 Get-ChildItem $temp -Filter "*.txt" | Remove-Item -Force
@@ -38,9 +38,13 @@ for ($i = 1; $i -le $Bots; $i++) {
 		-RedirectStandardOutput $log -RedirectStandardError (Join-Path $temp "bot${i}_err.txt") -NoNewWindow -PassThru
 	Start-Sleep -Milliseconds 700
 }
-foreach ($bot in $botProcesses) { $bot.WaitForExit() }
+# Hängt ein Bot, endet der Test trotzdem («Alle Bots fertig» schlägt dann fehl).
+$deadline = (Get-Date).AddSeconds($Seconds + 90)
+foreach ($bot in $botProcesses) {
+	if (-not $bot.WaitForExit([Math]::Max(0, [int]($deadline - (Get-Date)).TotalMilliseconds))) { taskkill /PID $bot.Id /T /F | Out-Null }
+}
 Start-Sleep -Seconds 6  # letzte STATS-Zeile abwarten
-if (-not $server.HasExited) { Stop-Process -Id $server.Id -Force }  # nur den eigenen Testserver
+if (-not $server.HasExited) { taskkill /PID $server.Id /T /F | Out-Null }  # nur den eigenen Testserver
 
 $serverText = Get-Content $serverLog -Raw -Encoding UTF8
 $stats = [regex]::Matches($serverText, "STATS: t=(\d+) spieler=(\d+) spitze_spieler=(\d+) bilder_s=(\d+) rechenzeit_ms=([\d.]+) spitze_ms=([\d.]+) speicher_mb=(\d+)")

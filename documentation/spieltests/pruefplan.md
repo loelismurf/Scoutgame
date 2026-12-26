@@ -1,6 +1,6 @@
 # Prüfplan: alles, was man im Spiel tun kann
 
-Stand: 2026-12-25. Liste zum Abhaken für die Prüfung von Hand. Quelle sind die Spieldaten (`data/`), die Szenen und die
+Stand: 2026-12-26. Liste zum Abhaken für die Prüfung von Hand. Quelle sind die Spieldaten (`data/`), die Szenen und die
 Doku. Der Plan selbst ist nicht durchgespielt: Was nicht wie erwartet läuft, kann ein Fehler im Spiel oder im Plan sein.
 
 **So geht es:** Schritt ausführen, mit «Erwartet» vergleichen, ☐ durch ✅ (gut), ❌ (Fehler) oder ➖ (nicht geprüft) ersetzen.
@@ -68,7 +68,10 @@ Kapitel 1, Abteilung nach Kapitel 1, Dörfer nach 3.3. Q und R am Schluss.
 | S | [Abzeichen und Fortschritt](#s-abzeichen-und-fortschritt) | 29 | | |
 | T | [Speichern](#t-speichern) | 3 | | |
 | U | [Neu nach Spieltest 1](#u-neu-nach-spieltest-1) | 14 | | |
-| | **Total** | **370** | | |
+| V | [Frei bauen und lagern](#v-frei-bauen-und-lagern) | 7 | | |
+| W | [Reiten und Ställe](#w-reiten-und-ställe) | 12 | | |
+| X | [Kanu, Fotos, Bedienungshilfen und Abteilungen](#x-kanu-fotos-bedienungshilfen-und-abteilungen) | 20 | | |
+| | **Total** | **413** | | |
 
 ## A. Start, Menüs und Einstellungen
 
@@ -721,3 +724,28 @@ Doku: [Reiten](../gameplay/reiten.md).
 | W10 | Absteigen, weggehen, mit F rufen | Das Pferd kommt; zu weit weg sagt ein Hinweis, warum nicht | ☐ | |
 | W11 | Zu zweit reiten, Inserat der anderen Person annehmen | Man sieht Pferd, Zubehör und Bewegung der anderen Person | ☐ | |
 | W12 | Speichern, beenden, laden | Pferd, Name, Zubehör und Beteiligung sind noch da | ☐ | |
+
+## X. Kanu, Fotos, Bedienungshilfen und Abteilungen
+
+| Nr. | Was tun | Erwartet | Doku | OK | Bemerkung |
+|---|---|---|---|---|---|
+| X1 | Spiegelsee suchen: vom Hochsitz dem Weg nach Westen folgen | Steg, Kanu-Verleih und Badeplatz; der Ort zählt als Entdeckung | [Kanu](../gameplay/kanu.md) | ☐ | |
+| X2 | Kanu mieten, paddeln, beim Steg aussteigen | 10 Batzen; W/S vor und zurück, A/D drehen; am Steg ist das Kanu zurückgegeben | [Kanu](../gameplay/kanu.md) | ☐ | |
+| X3 | Alle sechs Bojen der Reihe nach abfahren | Nächste Boje orange mit Fahne; Zeit läuft; nach der ersten Runde 30 XP und eigene Bestzeit | [Kanu](../gameplay/kanu.md) | ☐ | |
+| X4 | Zu zweit: zweite Person schwimmt ans Kanu und drückt E | Sitzt vorne, zusammen schneller; bei beiden ruckelt nichts | [Kanu](../gameplay/kanu.md) | ☐ | |
+| X5 | Schilf, Tannzapfen, Heublumen, Bergkristall und Harz suchen | Schilf an Seen, Zapfen im Wald, Heublumen auf der Alp Sonnenegg, Kristall in der Tannbachschlucht, Harz im Nebeltal | [Sammeln](../gameplay/sammeln-quests-crafting-bauen.md) | ☐ | |
+| X6 | Die Rezepte dazu herstellen: Schilfmatte, Zapfenkranz, Heublumentee, Kristallanhänger, Harzfackeln | Jedes gelingt; Bild und Text passen | [Sammeln](../gameplay/sammeln-quests-crafting-bauen.md) | ☐ | |
+| X7 | Mit O die Kamera nehmen, zoomen, Figur mit E verstecken, Bild machen | Bild liegt im Fotoalbum; keine Anzeige und kein gelber Rand auf dem Bild | [Fotografieren](../gameplay/fotografieren.md) | ☐ | |
+| X8 | Verschiedene Tiere fotografieren, Naturkunde-Album öffnen | Neues Tier: 10 XP und ein Text dazu; ein verdecktes oder winziges Tier zählt nicht | [Fotografieren](../gameplay/fotografieren.md) | ☐ | |
+| X9 | Bei Förster Rüegg «Mit der Kamera auf der Pirsch» und «Ein Reh in der Dämmerung» | Beide lassen sich abschliessen | [Fotografieren](../gameplay/fotografieren.md) | ☐ | |
+| X10 | Esc → Bedienungshilfen: Schrift auf 150 %, alle Fenster öffnen | Alles lesbar; was nicht passt, lässt sich rollen; nach einem Neustart noch so | [Bedienungshilfen](../gameplay/bedienungshilfen.md) | ☐ | |
+| X11 | «Entspannte Minispiele» einschalten: angeln, Lied, Bogen, Feuer | Spürbar langsamer und gutmütiger, gleiche Belohnung | [Bedienungshilfen](../gameplay/bedienungshilfen.md) | ☐ | |
+| X12 | «Haltetasten umschalten» einschalten: rennen, Baum fällen, tauchen, angeln | Einmal drücken ein, nochmals aus; beim Stehenbleiben hört das Rennen auf | [Bedienungshilfen](../gameplay/bedienungshilfen.md) | ☐ | |
+| X13 | Esc → Rückmeldung geben, einmal normal und einmal mit einer Telefonnummer | Erstes wird verdankt und steht in `feedback.jsonl` im Speicherordner, zweites abgelehnt | [Bedienungshilfen](../gameplay/bedienungshilfen.md) | ☐ | |
+| X14 | Abteilung: Kleingruppe gründen, Leitung und Ziel wählen | Fortschritt aller Mitglieder zählt zusammen | [Abteilungen](../gameplay/abteilungen.md) | ☐ | |
+| X15 | Abteilung: Termin eintragen, andere Person klickt «Ich bin dabei» | Alle Mitglieder sehen den Termin; 15 Minuten vorher erinnert das Spiel | [Abteilungen](../gameplay/abteilungen.md) | ☐ | |
+| X16 | Abteilung: Abstimmung über einen Bau, danach bauen | Bei Ja darf ein Mitglied einmal bauen | [Abteilungen](../gameplay/abteilungen.md) | ☐ | |
+| X17 | Abteilung: Geld ausgeben, das eine zweite Zustimmung braucht | Erst nach der zweiten Person geht das Geld weg | [Abteilungen](../gameplay/abteilungen.md) | ☐ | |
+| X18 | Mehrspieler: ohne, mit falschem und mit richtigem Einladungscode beitreten | Nur mit dem richtigen; beim zweiten Mal braucht es keinen Code mehr | [Netzwerk](../multiplayer/netzwerk.md) | ☐ | |
+| X19 | Eule, Imhof, Mia, Jonas, Noa und Rover von der Seite ansehen | Keine Hautstreifen im Haar, kein oranger Kragen | [Aussehen](../gameplay/aussehen.md) | ☐ | |
+| X20 | Bildrate (Grafik-Einstellungen) im Dorf, im Wald und am See notieren, wenn sonst nichts läuft | «Hoch» 60 oder mehr; Schatten der Bäume springen beim Gehen nicht auffällig | [Grafikprofile](../architecture/grafikprofile.md) | ☐ | |
