@@ -18,6 +18,8 @@ enum Fright {
 
 @export var id: String = ""
 @export var display_name: String = ""
+## Wissenswertes fürs Naturkunde-Album, sichtbar nach dem ersten Foto.
+@export_multiline var fact: String = ""
 @export var model: PackedScene
 @export var home: Home = Home.LAND
 

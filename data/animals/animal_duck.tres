@@ -7,6 +7,7 @@
 script = ExtResource("1_animal_data")
 id = "animal_duck"
 display_name = "Ente"
+fact = "Das Gefieder der Ente bleibt trocken, weil sie es einfettet. Brot tut Enten nicht gut, sie finden genug im See."
 model = ExtResource("model")
 home = 1
 walk_speed = 0.4

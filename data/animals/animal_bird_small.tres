@@ -7,6 +7,7 @@
 script = ExtResource("1_animal_data")
 id = "animal_bird_small"
 display_name = "Rotkehlchen"
+fact = "Das Rotkehlchen singt auch im Winter und oft noch in der Dämmerung. Beide, Männchen und Weibchen, haben die rote Brust."
 model = ExtResource("model")
 walk_speed = 0.3
 run_speed = 6.5

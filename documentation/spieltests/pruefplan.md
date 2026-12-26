@@ -660,7 +660,7 @@ Das fehlt noch oder ist bewusst so. Bitte nicht als ❌ notieren.
 | Tiere im Mehrspieler | Stehen bei jeder Person an einem anderen Ort |
 | Begleiter | Gehen gerade auf das Ziel zu, ohne Hindernisse zu umgehen |
 | Spielgruppe, Begleitung, Seilbrücke | Sind nach einem Neustart weg |
-| Schnellreise, Schenken und Tauschen, Fotomodus, Hintergrundmusik | Noch nicht im Spiel |
+| Schnellreise, Schenken und Tauschen, Hintergrundmusik | Noch nicht im Spiel |
 
 ## Gefundene Fehler
 

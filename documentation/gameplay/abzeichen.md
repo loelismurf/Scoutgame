@@ -18,7 +18,7 @@ Im Pfadi-Pass (Taste **P**) gibt es neben den allgemeinen Erfolgen ein Album pro
 - Zähler, die es vorher nicht gab, beginnen in alten Spielständen bei null (z. B. Strecke, Mahlzeiten, geknüpfte Knoten).
 
 Die Aufgaben folgen den Themen der Büchlein, sind aber in eigenen Worten geschrieben und auf das Spiel übertragen. Was es im Tal
-nicht gibt, hat einen Ersatz: Velo → Strecke zu Fuss und Wissen, Computer → Lager planen, Fotografie → Motive entdecken.
+nicht gibt, hat einen Ersatz: Velo → Strecke zu Fuss und Wissen, Computer → Lager planen, Fotografie → Motive entdecken und Tiere im [Fotomodus](fotografieren.md) aufnehmen.
 Zwei alte Namen sind ersetzt: «Eskimo» heisst «Schnee», «Troubadour/Freund:in Gottes» heisst «Troubadour».
 
 ## Werte und Texte ändern

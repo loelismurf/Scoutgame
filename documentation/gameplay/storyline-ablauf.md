@@ -491,6 +491,8 @@ Diese sind keine Hauptaufgaben, werden aber durch sie oder voneinander freigesch
 | Über den Talrand (ein Dorf im offenen Land besuchen) | Eule | 3.3 Das dritte Zeichen |
 | Die versunkene Glocke (tauchen) | Bootsverleiher | sofort |
 | Rund um die Bojen ([Kanu](kanu.md)) | Bootsverleiher | sofort |
+| Mit der Kamera auf der Pirsch ([Fotografieren](fotografieren.md)) | Förster Rüegg | sofort |
+| Ein Reh in der Dämmerung | Förster Rüegg | nach «Mit der Kamera auf der Pirsch» |
 | Aufgaben auf der Alp ([Bauernhof](bauernhof.md)) | Familie Zbinden | sofort |
 | Markttag in Lindwil (wiederholbar) – **nur am Mittwoch** | Frau Imhof | sofort |
 | Samstag beim Rudel (wiederholbar) – **nur am Samstag von 14 bis 18 Uhr** | Mia | Kapitel 4 |

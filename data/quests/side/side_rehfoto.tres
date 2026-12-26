@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/minigame_objective.gd" id="minigame"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("minigame")
+description = "Fotografiere ein Reh (17 bis 10 Uhr)"
+minigame_id = "photo:animal_deer"
+amount = 1
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("talk")
+description = "Zeig Förster Rüegg die Bilder"
+npc_id = "npc_rueegg"
+
+[resource]
+script = ExtResource("quest")
+id = "side_rehfoto"
+title = "Ein Reh in der Dämmerung"
+description = "Rehe zeigen sich erst am Abend. Der Förster hätte gern ein Bild."
+category = "side"
+giver_npc_id = "npc_rueegg"
+offer_text = "Rehe kommen erst am Abend aus dem Wald, so ab fünf. Wer rennt, sieht nur noch den weissen Spiegel davonhüpfen. Setz dich hin, warte und zoom heran."
+completion_text = "Wunderbar ruhig, das Tier hat dich gar nicht bemerkt. Genau so geht das: Wer Geduld hat, muss niemanden stören."
+required_quests = Array[String](["side_tierfotos"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+reward_xp = 60
+reward_skills = Array[String](["natur", "kreativitaet"])
+reward_batzen = 20

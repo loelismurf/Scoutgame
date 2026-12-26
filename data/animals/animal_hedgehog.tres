@@ -7,6 +7,7 @@
 script = ExtResource("1_animal_data")
 id = "animal_hedgehog"
 display_name = "Igel"
+fact = "Ein Igel hat mehrere tausend Stacheln. Den Winter verschläft er unter Laub, darum lässt man im Garten gern einen Haufen liegen."
 model = ExtResource("model")
 walk_speed = 0.16
 run_speed = 0.4

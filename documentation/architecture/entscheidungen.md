@@ -1307,3 +1307,11 @@ Vorlage für neue Einträge:
 - Entscheid: Keine geschützten Pflanzen beim Namen. Beim Schilf sagt der Text, dass man nur wenig nimmt.
 - Entscheid: «Neue Dörfer, wenn alle voll sind» entfällt. Seit E-097 stehen Heime frei im Gelände, ein Dorf kann also nicht mehr voll werden.
 - Folgen: Ein Grund, die Gebiete wieder zu besuchen. Alles wächst nach, nichts läuft ab.
+
+## E-105: Fotos bleiben auf dem eigenen Computer
+
+- Datum: 2026-12-26
+- Entscheid: Der Fotomodus speichert Bilder in `user://photos/`. Sie gehen nie an den Server und lassen sich im Spiel nicht verschicken.
+- Entscheid: Das Programm meldet dem Server nur die Tierarten im Bild. Der Server prüft, ob sie dort leben und ob es ihre Tageszeit ist.
+- Begründung: Bilder zu teilen brauchte Moderation und Speicherplatz; Tiere bewegt ohnehin jedes Programm selbst (E-053).
+- Folgen: Fotowettbewerb und Lagerbuch-Fotos aus dem Konzept (3, 4) gibt es nicht im Spiel. Höchstens 100 Bilder, gelöscht wird nur von Hand.

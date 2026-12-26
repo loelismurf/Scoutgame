@@ -45,4 +45,5 @@ sieht dein Mitspieler das Reh vielleicht an einer anderen Stelle.
 ## Noch offen
 
 - **Töne** (Muhen, Bellen, Vogelstimmen): Die Bewegung `call` ist da, es fehlen Tondateien.
-- **Aufgaben:** Naturkunde-Album und Fotografieren aus dem Konzept. Aufgaben auf dem Hof gibt es: [Bauernhof](bauernhof.md).
+
+Fotografieren und Naturkunde-Album: [Fotografieren](fotografieren.md). Aufgaben auf dem Hof: [Bauernhof](bauernhof.md).

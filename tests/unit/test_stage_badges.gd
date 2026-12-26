@@ -54,6 +54,7 @@ func _is_possible(task: BadgeTask) -> bool:
 		"songs_learned": GameData.get_all_songs().size(), "story_chapter": 7,
 		"discoveries": GameData.list_resource_files("res://data/discoveries/").size(),
 		"weathers_seen": GameData.list_resource_files("res://data/weather/").size(),
+		"animals_photographed": GameData.list_resource_files("res://data/animals/").size(),
 		"animals_seen": GameData.list_resource_files("res://data/animals/").size(),
 		"people_met": GameData.get_all_npcs().size()}
 	for topic: String in LessonData.TOPICS:

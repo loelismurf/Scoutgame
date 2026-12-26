@@ -305,6 +305,16 @@ def ui_click(rng): return modes([(900, 1, 0.010), (1700, 0.35, 0.006)], 0.08)
 def ui_open(rng): return band(noise(rng, 0.22), 900, 5200) * swell(0.22, 1.6)
 def ui_close(rng): return band(noise(rng, 0.18), 600, 3400) * swell(0.18, 1.6)
 def ui_refused(rng): return modes([(196, 1, 0.05), (185, 0.7, 0.05)], 0.3)
+def camera(rng):
+    """Verschluss einer Kamera: zweimal ein kurzes, trockenes Klicken."""
+    out = np.zeros(int(RATE * 0.22))
+    for start, loud in ((0.0, 1.0), (0.075, 0.7)):
+        click = band(noise(rng, 0.03), 1200, 7000) * np.exp(-times(0.03) / 0.006)
+        at = int(RATE * start)
+        out[at:at + len(click)] += click * loud
+    return out
+
+
 def notice(rng): return modes([(740, 1, 0.05), (1110, 0.4, 0.035)], 0.3)
 
 
@@ -449,7 +459,7 @@ SOUNDS = {
     'line_cast': (line_cast, 2, 0.6), 'float_plop': (float_plop, 2, 0.6), 'fish_bite': (fish_bite, 1, 0.8), 'reel': (reel_turn, 2, 0.5),
     'bow_draw': (bow_draw, 1, 0.5), 'bow_release': (bow_release, 2, 0.8), 'arrow_hit': (arrow_hit, 3, 0.8),
     'guitar_g': (guitar(98.0), 1, 0.8), 'guitar_d': (guitar(146.8), 1, 0.8), 'guitar_a': (guitar(220.0), 1, 0.8), 'guitar_e': (guitar(329.6), 1, 0.8),
-    'ui_click': (ui_click, 1, 0.4), 'ui_open': (ui_open, 1, 0.35), 'ui_close': (ui_close, 1, 0.3), 'ui_refused': (ui_refused, 1, 0.5), 'notice': (notice, 1, 0.4),
+    'ui_click': (ui_click, 1, 0.4), 'ui_open': (ui_open, 1, 0.35), 'ui_close': (ui_close, 1, 0.3), 'ui_refused': (ui_refused, 1, 0.5), 'notice': (notice, 1, 0.4), 'camera': (camera, 1, 0.45),
     'quest_new': (melody([(G, 0, 0.8), (C2, 1, 1)], 0.16), 1, 0.6),
     'quest_done': (melody([(C, 0, 0.8), (E, 1, 0.8), (G, 2, 0.9), (C2, 3, 1)], 0.13, 1.4), 1, 0.7),
     'badge': (melody([(G, 0, 0.8), (G, 1, 0.8), (C2, 2, 1), (E2, 3, 1), (G2, 5, 1), (E2, 5, 0.6), (C2, 5, 0.6)], 0.14, 1.9), 1, 0.75),

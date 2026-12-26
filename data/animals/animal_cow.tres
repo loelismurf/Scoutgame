@@ -7,6 +7,7 @@
 script = ExtResource("1_animal_data")
 id = "animal_cow"
 display_name = "Kuh"
+fact = "Eine Kuh frisst am Tag bis zu 80 Kilogramm Gras und kaut es zweimal. Dafür liegt sie viele Stunden und käut wieder."
 model = ExtResource("model")
 walk_speed = 0.7
 run_speed = 2.2

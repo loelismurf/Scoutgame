@@ -72,6 +72,8 @@ var chat: ChatService = ChatService.new(self)
 var horses: HorseService = HorseService.new(self)
 ## Kanus: mieten, zu zweit fahren, Rundkurs (E-103): scripts/boats/boat_service.gd
 var boats: BoatService = BoatService.new(self)
+## Fotografierte Tiere (E-105): scripts/photo/photo_service.gd
+var photos: PhotoService = PhotoService.new(self)
 ## Angeln, Bogenschiessen, Musik: scripts/leisure/leisure_service.gd
 var leisure: LeisureService = LeisureService.new(self)
 ## Endlose Geschichte und Entdeckungsorte (E-039)

@@ -7,6 +7,7 @@
 script = ExtResource("1_animal_data")
 id = "animal_fox"
 display_name = "Fuchs"
+fact = "Der Fuchs hört eine Maus unter dem Schnee. Er lebt im Wald, auf dem Feld und auch mitten in der Stadt."
 model = ExtResource("model")
 walk_speed = 0.8
 run_speed = 6.0

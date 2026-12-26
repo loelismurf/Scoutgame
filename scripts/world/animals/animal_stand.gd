@@ -19,6 +19,7 @@ var _time_left: float = 0.0
 
 
 func _ready() -> void:
+	add_to_group(PhotoSubjects.GROUP)
 	var model := data.model.instantiate() as Node3D
 	model.scale = Vector3.ONE * animal_size
 	add_child(model)

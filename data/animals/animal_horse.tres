@@ -7,6 +7,7 @@
 script = ExtResource("1_animal_data")
 id = "animal_horse"
 display_name = "Pferd"
+fact = "Pferde können im Stehen dösen. An den Ohren siehst du, wohin sie gerade hören."
 model = ExtResource("model")
 walk_speed = 1.0
 run_speed = 5.5

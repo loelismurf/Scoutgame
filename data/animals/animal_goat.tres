@@ -7,6 +7,7 @@
 script = ExtResource("1_animal_data")
 id = "animal_goat"
 display_name = "Ziege"
+fact = "Ziegen klettern besser als fast alle anderen Tiere auf der Alp. Ihre Hufe haben harte Ränder und weiche Ballen."
 model = ExtResource("model")
 walk_speed = 0.7
 run_speed = 4.0

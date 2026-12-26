@@ -68,6 +68,7 @@ func setup(animal_data: AnimalData, world: GameWorld, center: Vector3, radius: f
 
 
 func _ready() -> void:
+	add_to_group(PhotoSubjects.GROUP)
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # bewegt sich in _process
 	_model = data.model.instantiate() as Node3D
 	_model.scale = Vector3.ONE * size

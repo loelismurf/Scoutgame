@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://scripts/debug/server_stats.gd" id="11_server_stats"]
 [ext_resource type="Script" path="res://scripts/horses/horse_world.gd" id="12_horse_world"]
 [ext_resource type="Script" path="res://scripts/boats/boat_world.gd" id="13_boat_world"]
+[ext_resource type="Script" path="res://scripts/photo/photo_mode.gd" id="14_photo"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("8_main")
@@ -55,6 +56,10 @@ player_sync = NodePath("../PlayerSync")
 script = ExtResource("13_boat_world")
 player = NodePath("../Player")
 player_sync = NodePath("../PlayerSync")
+
+[node name="PhotoMode" type="CanvasLayer" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("14_photo")
+player = NodePath("../Player")
 
 [node name="ServerStats" type="Node" parent="."]
 script = ExtResource("11_server_stats")

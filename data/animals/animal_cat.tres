@@ -7,6 +7,7 @@
 script = ExtResource("1_animal_data")
 id = "animal_cat"
 display_name = "Katze"
+fact = "Katzen landen fast immer auf den Pfoten, weil sie sich im Fallen drehen. Im Dunkeln sehen sie viel besser als wir."
 model = ExtResource("model")
 walk_speed = 0.55
 run_speed = 4.0

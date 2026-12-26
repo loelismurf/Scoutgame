@@ -23,7 +23,7 @@ TEXT_FIELDS = ["display_name", "description", "greeting", "title", "offer_text",
                "tooltip_text", "level_names", "rank_titles", "step_texts", "point_labels",
                "weekday_names", "slot_names", "body_names", "hair_names", "name_hint", "shapes", "patterns", "symbols", "focuses",
                "description_snippets", "activity", "say", "pet_text", "work_text", "anchor_hint",
-               "gait_names", "subgroup_terms", "event_titles",
+               "gait_names", "fact", "subgroup_terms", "event_titles",
                # Endlose Geschichte (data/story/endless/)
                "title_patterns", "keepsakes", "intro_patterns", "teaser_patterns", "finale_patterns",
                "offer_patterns", "completion_patterns", "description_patterns", "label_patterns",

@@ -6,7 +6,7 @@
 # Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
 # Mit -- --grafik=ultra (oder hoch, sehr_niedrig …) gilt dieses Grafikprofil; die echten Einstellungen
 # bleiben unberührt (eigene Datei user://tour/settings.cfg).
-# Mit -- --nur=abteilungen (oder sammeln, see, bauen, koop, gelaende, natur, dorf, heim, bauheim, wegmarken, orte, lager, truhe, figuren, bewegungen, tiere, effekte, fenster, licht, geschichte, entdeckungen, kompass, knoten, tagesplan, abbauen, spieltest, ausbildung, anzeige, wege, frei, reiten) nur diesen
+# Mit -- --nur=abteilungen (oder foto, sammeln, see, bauen, koop, gelaende, natur, dorf, heim, bauheim, wegmarken, orte, lager, truhe, figuren, bewegungen, tiere, effekte, fenster, licht, geschichte, entdeckungen, kompass, knoten, tagesplan, abbauen, spieltest, ausbildung, anzeige, wege, frei, reiten) nur diesen
 # Teil (schneller beim Prüfen einzelner Fenster).
 # Mit -- --fps misst die Tour an jedem Aussichtspunkt die Bildrate (ohne VSync, nach dem Nachladen der Welt).
 extends Node
@@ -58,6 +58,10 @@ func _run() -> void:
 	await _frames(30)
 	if _only == "abteilungen":
 		await _tour_guilds(state)
+		get_tree().quit()
+		return
+	if _only == "foto":
+		await _tour_photo()
 		get_tree().quit()
 		return
 	if _only == "sammeln":
@@ -524,6 +528,42 @@ func _tour_guilds(state: PlayerState) -> void:
 	_hud.close_panel()
 	await _view(Vector3(-46, 0, 52), Vector3(-0.5, 0, -1), "39_abteilungswiese")
 	Server.departments.request_leave(Server.LOCAL_PLAYER_ID)
+
+
+# Fotomodus und Album (E-105). Die Bilder der Tour liegen in einem eigenen Ordner und werden danach gelöscht.
+func _tour_photo() -> void:
+	PhotoAlbum.folder = "user://photos_tour/"
+	for herd: AnimalHerd in get_tree().get_nodes_in_group(AnimalHerd.GROUP):
+		if herd.data.id == "animal_cow":
+			await _teleport(herd.global_position + Vector3(0, 0.5, 6))
+			herd.update_now()
+			await _frames(30)
+			break
+	var mode: PhotoMode = _main.get_node("PhotoMode")
+	for shot: int in 3:
+		mode.start()
+		await _frames(5)
+		var cow: Node3D = get_tree().get_nodes_in_group(PhotoSubjects.GROUP).filter(func(node: Node) -> bool: return node is Animal and (node as Animal).data.id == "animal_cow")[shot]
+		var way: Vector3 = cow.global_position + Vector3.UP * 0.8 - get_viewport().get_camera_3d().global_position
+		mode._yaw = atan2(-way.x, -way.z)
+		mode._pitch = atan2(way.y, Vector2(way.x, way.z).length())
+		mode._zoom(-20.0 * shot)
+		await _frames(5)
+		await mode.take_photo()
+		await _frames(40)
+		if shot < 2:
+			await _save("fo%d_sucher" % shot)
+		mode.stop()
+	var panel: AlbumPanel = _main.get_node("HUD/Root/Menus/AlbumPanel")
+	_hud.open_panel(panel)
+	await _save("fo3_album")
+	panel._open_file = PhotoAlbum.entries()[0]["file"]
+	panel.refresh()
+	await _save("fo4_bild")
+	panel._show_page("tiere")
+	await _save("fo5_naturkunde")
+	for entry: Dictionary in PhotoAlbum.entries():
+		PhotoAlbum.remove(entry["file"])
 
 
 # Sammelgüter der Gebiete (E-104): je eine Stelle, dazu wie viele es im Umkreis von 120 m gibt

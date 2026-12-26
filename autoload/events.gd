@@ -99,3 +99,6 @@ signal system_message(text: String)
 ## Ladebild oder Einleitung laufen (true) oder sind vorbei (false): Figur und Kamera warten, das HUD ist unsichtbar.
 @warning_ignore("unused_signal")
 signal cutscene_toggled(is_running: bool)
+## Fotomodus starten (Taste O oder Knopf im Album).
+@warning_ignore("unused_signal")
+signal photo_mode_requested

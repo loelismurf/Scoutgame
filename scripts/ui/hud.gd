@@ -59,6 +59,7 @@ var _book_panel: BookPanel
 var _chest_panel: ChestPanel
 var _stable_panel: StablePanel
 var _controls_panel: ControlsPanel
+var _album_panel: AlbumPanel
 var _chat_box: ChatBox
 var _village_guide: VillageGuide
 var _key_hints: KeyHints
@@ -163,6 +164,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		set_free_look(not _is_free_look)
 	elif event.is_action_pressed("release_mouse") and _is_free_look:
 		set_free_look(false)
+	elif event.is_action_pressed("toggle_photo") and _open_panel == null and not player.is_building():
+		set_free_look(false)
+		Events.photo_mode_requested.emit()
 	elif event.is_action_pressed("next_village"):
 		_village_guide.toggle()
 	elif event.is_action_pressed("toggle_guild"):
@@ -288,6 +292,9 @@ func _add_minigame_panels() -> void:
 	_controls_panel = ControlsPanel.new()
 	_controls_panel.name = "ControlsPanel"
 	menus.add_child(_controls_panel)
+	_album_panel = AlbumPanel.new()
+	_album_panel.name = "AlbumPanel"
+	menus.add_child(_album_panel)
 	_home_panel.element_chosen.connect(func(element: HomeElementData) -> void:
 		close_panel()
 		_home_placer().start_piece(element))
@@ -313,11 +320,12 @@ func _add_minigame_panels() -> void:
 		open_panel(_stable_panel))
 	Events.look_requested.connect(open_panel.bind(_look_panel))
 	_pause_menu_panel.controls_requested.connect(open_panel.bind(_controls_panel))
+	_pause_menu_panel.album_requested.connect(open_panel.bind(_album_panel))
 	_pause_menu_panel.sound_requested.connect(open_panel.bind(_sound_panel))
 	_pause_menu_panel.guide_requested.connect(open_panel.bind(_guide_panel))
 	_pause_menu_panel.look_requested.connect(open_panel.bind(_look_panel))
 	for panel: MenuPanel in [_knot_panel, _lesson_panel, _guide_panel, _fire_panel, _map_panel, _camp_panel, _guild_panel, _project_panel, _group_panel,
-			_look_panel, _sound_panel, _song_panel, _archery_panel, _home_panel, _book_panel, _chest_panel, _stable_panel, _controls_panel]:
+			_look_panel, _sound_panel, _song_panel, _archery_panel, _home_panel, _book_panel, _chest_panel, _stable_panel, _controls_panel, _album_panel]:
 		panel.close_requested.connect(close_panel)
 	Events.songs_requested.connect(func() -> void:
 		_song_panel.take_guitar(player)

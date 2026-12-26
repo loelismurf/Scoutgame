@@ -7,6 +7,7 @@
 script = ExtResource("1_animal_data")
 id = "animal_marmot"
 display_name = "Murmeltier"
+fact = "Pfeift ein Murmeltier, verschwinden alle im Bau. Den Winter verschläft die ganze Familie eng beisammen."
 model = ExtResource("model")
 walk_speed = 0.35
 run_speed = 2.8

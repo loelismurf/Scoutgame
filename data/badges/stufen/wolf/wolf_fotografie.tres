@@ -18,8 +18,8 @@ amount = 2
 
 [sub_resource type="Resource" id="task_3"]
 script = ExtResource("2_task")
-text = "Motive finden: Tierarten beobachten"
-stat = "animals_seen"
+text = "Verschiedene Tierarten fotografieren"
+stat = "animals_photographed"
 amount = 3
 
 [resource]

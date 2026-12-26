@@ -261,6 +261,11 @@ func horse(action: String, args: Array = []) -> void:
 	_simple_action(&"horse", [action, args])
 
 
+## Diese Tierarten sind auf einem Bild. Das Bild selbst bleibt auf diesem Computer.
+func photo(animals: Array[String]) -> void:
+	_simple_action(&"photo", [animals])
+
+
 ## Kanus (scripts/boats/boat_service.gd): boat("rent", [Verleih-ID]) · boat("board", [Kanu-ID]) · boat("leave").
 func boat(action: String, args: Array = []) -> void:
 	_simple_action(&"boat", [action, args])
@@ -592,6 +597,8 @@ func _run_horse_action(player_id: int, action: String, args: Array) -> RequestRe
 func _run_action(player_id: int, action: StringName, args: Array) -> RequestResult:
 	var refused := RequestResult.failure("Ungültige Anfrage.")
 	match action:
+		&"photo":
+			return Server.photos.request_photo(player_id, args[0]) if args.size() == 1 and args[0] is Array else refused
 		&"boat":
 			if args.size() != 2 or not args[0] is String or not args[1] is Array:
 				return refused

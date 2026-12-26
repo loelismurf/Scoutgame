@@ -53,6 +53,7 @@ const CHAT_PATH: String = "res://data/balancing/chat.tres"
 const HORSES_DIR: String = "res://data/horses/"
 const TACK_DIR: String = "res://data/tack/"
 const RIDING_PATH: String = "res://data/balancing/riding.tres"
+const PHOTO_PATH: String = "res://data/balancing/photo.tres"
 const BOATS_PATH: String = "res://data/balancing/boats.tres"
 const ROLES_DIR: String = "res://data/guilds/roles/"
 const GOALS_DIR: String = "res://data/guilds/goals/"
@@ -95,6 +96,8 @@ var chat: ChatConfig
 var riding: RidingConfig
 ## Kanu: Miete, Tempo, Rundkurs
 var boats: BoatConfig
+## Fotomodus: Kamera, Tiere erkennen, Album
+var photo: PhotoConfig
 var logo_parts: LogoParts
 ## Aussehen der Spielfigur: Auswahl und Standard (Kleider: get_all_garments)
 var look_options: LookOptions
@@ -162,6 +165,7 @@ func reload() -> void:
 	_goals = _load_by_id(GOALS_DIR)
 	riding = load(RIDING_PATH) as RidingConfig
 	boats = load(BOATS_PATH) as BoatConfig
+	photo = load(PHOTO_PATH) as PhotoConfig
 	_breeds = _load_by_id(HORSES_DIR)
 	_tack = _load_by_id(TACK_DIR)
 	_garments = _load_by_id(GARMENTS_DIR)
@@ -621,8 +625,14 @@ func get_all_npcs() -> Array:
 	return _npcs.values()
 
 
-func get_all_animals() -> Array:
-	return _animals.values()
+func get_animal(id: String) -> AnimalData:
+	return _animals.get(id) as AnimalData
+
+
+func get_all_animals() -> Array[AnimalData]:
+	var result: Array[AnimalData] = []
+	result.assign(_animals.values())
+	return result
 
 
 func get_all_quests() -> Array:

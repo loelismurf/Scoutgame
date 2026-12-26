@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PhotoConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/photo_config.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+reach = 7.0
+move_speed = 3.0
+min_fov = 16.0
+max_fov = 80.0
+fov_step = 4.0
+ground_gap = 0.25
+animal_distance = 45.0
+animal_min_size = 0.06
+edge = 0.04
+first_photo_xp = 10
+album_size = 100

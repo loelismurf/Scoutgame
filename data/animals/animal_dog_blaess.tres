@@ -7,6 +7,7 @@
 script = ExtResource("1_animal_data")
 id = "animal_dog_blaess"
 display_name = "Bläss"
+fact = "Appenzeller Sennenhunde halten die Herde zusammen. Bläss heissen viele wegen des weissen Streifens im Gesicht."
 model = ExtResource("model")
 walk_speed = 0.9
 run_speed = 4.5

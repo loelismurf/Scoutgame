@@ -15,6 +15,8 @@ signal profile_requested
 signal look_requested
 ## «Anleitung» wurde gedrückt.
 signal guide_requested
+## «Fotoalbum» wurde gedrückt.
+signal album_requested
 
 ## Zeilen der Steuerungsübersicht: Bezeichnung → Aktionen aus der Eingabebelegung.
 const CONTROLS: Array[Array] = [
@@ -31,6 +33,7 @@ const CONTROLS: Array[Array] = [
 	["Umsehen, ohne zu gehen", [&"toggle_free_look"]],
 	["Minikarte ein- und ausblenden", [&"toggle_minimap"]],
 	["Minikarte: näher / weiter", [&"minimap_zoom_in", &"minimap_zoom_out"]],
+	["Fotografieren", [&"toggle_photo"]],
 	["Nächstes Dorf zeigen", [&"next_village"]],
 	["Abteilung", [&"toggle_guild"]],
 	["Spielgruppe", [&"toggle_group"]],
@@ -64,6 +67,10 @@ func refresh() -> void:
 	look.text = "Aussehen (Figur und Kleider)"
 	look.pressed.connect(look_requested.emit)
 	add_content(look)
+	var album := Button.new()
+	album.text = "Fotoalbum"
+	album.pressed.connect(album_requested.emit)
+	add_content(album)
 	var guide := Button.new()
 	guide.text = "Anleitung (Wie geht das Spiel?)"
 	guide.pressed.connect(guide_requested.emit)

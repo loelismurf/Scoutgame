@@ -190,6 +190,16 @@ func is_boating() -> bool:
 	return _boating != null
 
 
+## Benutzen aus- und wieder einschalten (Fotomodus: kein gelber Rand um das, was vor einem steht).
+func set_interaction(is_on: bool) -> void:
+	_interactor.set_active(is_on and not is_riding() and not is_boating())
+
+
+## Die Kamera der Figur.
+func get_camera_rig() -> CameraRig:
+	return _camera_rig
+
+
 ## Lenkung des Kanus, z. B. für die Anzeige (null = an Land oder im Wasser).
 func get_boat_control() -> BoatControl:
 	return _boating

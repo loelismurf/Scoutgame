@@ -7,6 +7,7 @@
 script = ExtResource("1_animal_data")
 id = "animal_eagle"
 display_name = "Steinadler"
+fact = "Ein Steinadler hat eine Spannweite von gut zwei Metern. Er spart Kraft und lässt sich von warmer Luft hochtragen."
 model = ExtResource("model")
 home = 2
 walk_speed = 0.5
