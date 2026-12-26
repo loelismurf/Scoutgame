@@ -1221,6 +1221,8 @@ Vorlage für neue Einträge:
 - Entscheid (Entwickler): Namen und Auswahl nach dem Spieltest, der Kreuzbund richtig übers Kreuz.
 - Umsetzung: Ein Knoten verlangt nur, worauf er aufbaut (`needs`), nicht mehr alle davor. Stangen können gekreuzt, parallel oder als Dreibein liegen.
 - Folgen: «Knotenkönig/in» verlangt 20 statt 9, schon erhaltene Abzeichen bleiben.
+- Nachtrag 2026-12-26 (Entwickler): Bei der Brezel ist der zweite halbe Schlag gegengleich zum ersten: zuerst hinter dem langen Seil durch, dann vorne
+  darüber. Das gilt überall, wo abgebrezelt wird (auch bei den Bünden und beim Spanner).
 
 ## E-096: Frei bauen und lagern statt fester Flächen
 - Datum: 2026-12-25
