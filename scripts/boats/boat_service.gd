@@ -1,4 +1,4 @@
-# Kanus auf dem Server (E-103): mieten, einsteigen, aussteigen, zurückgeben, Rundkurs. Zugriff: Server.boats.
+# Kanus auf dem Server (E-105): mieten, einsteigen, aussteigen, zurückgeben, Rundkurs. Zugriff: Server.boats.
 #
 # Wie beim Reiten bewegt das Programm der steuernden Person die eigene Figur, der Server prüft das Tempo (PlayerSync) und
 # merkt sich, wer in welchem Kanu sitzt. Kanus sind geliehen und stehen darum in keinem Spielstand.

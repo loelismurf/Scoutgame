@@ -38,7 +38,7 @@ Gemessen am 2026-12-25 (RTX 3060, stehend am Bahnhof / auf der Wiese, Bilder pro
 
 In Full HD kostet das Mehr an Details Bilder: vorher Hoch 88 / 103, Ultra 55 / 57. Grösster Posten ist das Gras.
 
-Gemessen am 2026-12-26 nach E-107, Dreiecke im Bild in Millionen (Budget: Niedrig 2, sonst 5). Diese Zahlen hängen nicht vom Computer ab:
+Gemessen am 2026-12-26 nach E-109, Dreiecke im Bild in Millionen (Budget: Niedrig 2, sonst 5). Diese Zahlen hängen nicht vom Computer ab:
 
 | Ort | Hoch vorher | Hoch | Niedrig |
 |---|---|---|---|
@@ -49,7 +49,7 @@ Gemessen am 2026-12-26 nach E-107, Dreiecke im Bild in Millionen (Budget: Niedri
 | Birkensee | 4,46 | 3,48 | 0,83 |
 | Spiegelsee | 6,68 | 4,57 | 1,27 |
 
-Bilder pro Sekunde am 2026-12-26 nach E-107 (RTX 3060, 1920 × 1080, ohne V-Sync, stehend, ohne andere Spiele; «Hoch» zweimal gemessen):
+Bilder pro Sekunde am 2026-12-26 nach E-109 (RTX 3060, 1920 × 1080, ohne V-Sync, stehend, ohne andere Spiele; «Hoch» zweimal gemessen):
 
 | Ort | Sehr niedrig | Niedrig | Mittel | Hoch | Ultra |
 |---|---|---|---|---|---|

@@ -13,8 +13,8 @@ Entscheide des Entwicklers vom 2026-12-25:
 |---|---|---|---|
 | 1 | **Spielstände sicher** | Vollständige Sicherung, Rettung beschädigter Dateien, Zurückspielen | erledigt |
 | 2a | **Konto bleibt bei neuer Adresse** | Ausweis des Servers (E-082) | erledigt |
-| 2b | **Zutritt** | Prüfung der Spielversion (E-085), Einladungscode und verschlüsselte Verbindung (E-100) → [Netzwerk](netzwerk.md) | erledigt |
-| 3 | **Dauerbetrieb** | Neustart nach Absturz, Kopie der Sicherungen auf ein zweites Gerät, Sicherung der eCamp-Datenbank (E-101) → [Dauerbetrieb](dauerbetrieb.md) | erledigt |
+| 2b | **Zutritt** | Prüfung der Spielversion (E-085), Einladungscode und verschlüsselte Verbindung (E-102) → [Netzwerk](netzwerk.md) | erledigt |
+| 3 | **Dauerbetrieb** | Neustart nach Absturz, Kopie der Sicherungen auf ein zweites Gerät, Sicherung der eCamp-Datenbank (E-103) → [Dauerbetrieb](dauerbetrieb.md) | erledigt |
 | – | Moderation, Kontosperren, Privatnachrichten | siehe unten | zurückgestellt |
 | – | Exe und Server-Export | Windows und Linux | auf Ansage |
 

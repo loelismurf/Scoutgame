@@ -70,11 +70,11 @@ var groups: GroupService = GroupService.new(self)
 var chat: ChatService = ChatService.new(self)
 ## Pferde: kaufen, pflegen, reiten, Reitbeteiligung (E-099): scripts/horses/horse_service.gd
 var horses: HorseService = HorseService.new(self)
-## Kanus: mieten, zu zweit fahren, Rundkurs (E-103): scripts/boats/boat_service.gd
+## Kanus: mieten, zu zweit fahren, Rundkurs (E-105): scripts/boats/boat_service.gd
 var boats: BoatService = BoatService.new(self)
-## Fotografierte Tiere (E-105): scripts/photo/photo_service.gd
+## Fotografierte Tiere (E-107): scripts/photo/photo_service.gd
 var photos: PhotoService = PhotoService.new(self)
-## Rückmeldungen (E-106): scripts/feedback/feedback_service.gd
+## Rückmeldungen (E-108): scripts/feedback/feedback_service.gd
 var feedback: FeedbackService = FeedbackService.new(self)
 ## Angeln, Bogenschiessen, Musik: scripts/leisure/leisure_service.gd
 var leisure: LeisureService = LeisureService.new(self)

@@ -515,7 +515,7 @@ func _tour_guilds(state: PlayerState) -> void:
 	Server.departments.record_building(Server.departments.of_account(account).id, "Waldhütte", helpers)
 	guild_panel.show_page(GuildPanel.PAGE_LOG)
 	await _save("38b_abteilung_chronik")
-	# Kleingruppe mit Ziel, Termin, Abstimmung und Einkauf (E-102)
+	# Kleingruppe mit Ziel, Termin, Abstimmung und Einkauf (E-104)
 	var life: DepartmentLife = Server.departments.life
 	var me: int = Server.LOCAL_PLAYER_ID
 	var department: Department = Server.departments.of_account(account)
@@ -538,7 +538,7 @@ func _tour_guilds(state: PlayerState) -> void:
 	Server.departments.request_leave(Server.LOCAL_PLAYER_ID)
 
 
-# Bedienungshilfen und Rückmeldung (E-106): Fenster in normaler und grösster Schrift
+# Bedienungshilfen und Rückmeldung (E-108): Fenster in normaler und grösster Schrift
 func _tour_accessibility() -> void:
 	var size_before: float = Accessibility.text_size
 	Accessibility.settings_path = "user://settings_tour.cfg"
@@ -554,7 +554,7 @@ func _tour_accessibility() -> void:
 	DirAccess.remove_absolute("user://settings_tour.cfg")
 
 
-# Fotomodus und Album (E-105). Die Bilder der Tour liegen in einem eigenen Ordner und werden danach gelöscht.
+# Fotomodus und Album (E-107). Die Bilder der Tour liegen in einem eigenen Ordner und werden danach gelöscht.
 func _tour_photo() -> void:
 	PhotoAlbum.folder = "user://photos_tour/"
 	for herd: AnimalHerd in get_tree().get_nodes_in_group(AnimalHerd.GROUP):
@@ -590,7 +590,7 @@ func _tour_photo() -> void:
 		PhotoAlbum.remove(entry["file"])
 
 
-# Sammelgüter der Gebiete (E-104): je eine Stelle, dazu wie viele es im Umkreis von 120 m gibt
+# Sammelgüter der Gebiete (E-106): je eine Stelle, dazu wie viele es im Umkreis von 120 m gibt
 func _tour_regional_goods() -> void:
 	var field: HarvestField = _main.get_node("World/Harvest")
 	var places: Dictionary[String, Vector3] = {"schilf": Vector3(-350, 0, -90), "tannzapfen": Vector3(-180, 0, -10), "heublumen": Vector3(-90, 0, -300),
@@ -605,7 +605,7 @@ func _tour_regional_goods() -> void:
 			await _photo(Vector3(at.x + 1.4, 1.5, at.z + 1.6), Vector3(at.x, 0.3, at.z), "sg_" + id)
 
 
-# Spiegelsee und Kanu (E-103)
+# Spiegelsee und Kanu (E-105)
 func _tour_lake() -> void:
 	await _photo(Vector3(-333, 4.0, -138), Vector3(-330, -1.0, -118), "see1_steg")
 	await _photo(Vector3(-355, 3.0, -58), Vector3(-374, -1.0, -84), "see2_badeplatz")

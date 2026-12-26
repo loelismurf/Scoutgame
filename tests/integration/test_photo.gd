@@ -1,4 +1,4 @@
-# Fotomodus (E-105): Kamera im Umkreis, Tiere erkennen, Album auf dem Computer, Zählen auf dem Server, Aufgaben.
+# Fotomodus (E-107): Kamera im Umkreis, Tiere erkennen, Album auf dem Computer, Zählen auf dem Server, Aufgaben.
 extends GutTest
 
 const MAIN_SCENE: PackedScene = preload("res://scenes/main/main.tscn")

@@ -1,6 +1,6 @@
 # Bedienungshilfen und Rückmeldung
 
-Entscheidung: [E-106](../architecture/entscheidungen.md). Beides steht im Pausenmenü (Esc), die Bedienungshilfen auch im Startmenü unter «Einstellungen».
+Entscheidung: [E-108](../architecture/entscheidungen.md). Beides steht im Pausenmenü (Esc), die Bedienungshilfen auch im Startmenü unter «Einstellungen».
 
 ## Bedienungshilfen
 

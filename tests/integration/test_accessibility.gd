@@ -1,4 +1,4 @@
-# Bedienungshilfen und Rückmeldung (E-106).
+# Bedienungshilfen und Rückmeldung (E-108).
 extends GutTest
 
 const ME: int = 1

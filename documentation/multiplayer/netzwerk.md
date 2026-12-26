@@ -16,7 +16,7 @@ Beim Start erscheint das **Startmenü** (`scenes/ui/start_menu.tscn`):
 - **Im Heimnetz:** Die Adresse des Hosts steht unter Windows in `ipconfig` («IPv4-Adresse»). Beim ersten
   Öffnen fragt die Windows-Firewall – «Private Netzwerke» erlauben.
 - **Über das Internet:** Am Router den UDP-Port (Standard **24680**) zum Host-Rechner weiterleiten.
-- **Einladungscode** (E-100): Wer zum ersten Mal kommt, braucht den Code des Servers. Der Host findet ihn im Pausenmenü (Esc) unter
+- **Einladungscode** (E-102): Wer zum ersten Mal kommt, braucht den Code des Servers. Der Host findet ihn im Pausenmenü (Esc) unter
   «Freunde einladen» und kann ihn dort kopieren, erneuern oder ausschalten. Ein reiner Server schreibt ihn beim Start in die Ausgabe.
   Wer schon ein Konto hat, kommt immer ohne Code herein, auch nach einem neuen Code.
 - **Ohne Aufsicht laufen lassen:** [Dauerbetrieb](dauerbetrieb.md).
@@ -81,7 +81,7 @@ Speicherordner mitnehmen, starten, fertig. Kann sich ein Server nicht ausweisen,
 
 **Verschlüsselung:** Die ganze Verbindung läuft über DTLS, mit einem neuen Schlüssel bei jedem Start. Mitlesen im selben WLAN oder unterwegs geht
 nicht mehr. Grenze: Der Client kann das Zertifikat eines Rechners zu Hause nicht amtlich prüfen. Wer sich aktiv zwischen beide
-Programme schaltet und alles weiterreicht, fällt nicht auf. Fassungen von vor E-100 können nicht mehr beitreten und melden, dass der Server nicht antwortet.
+Programme schaltet und alles weiterreicht, fällt nicht auf. Fassungen von vor E-102 können nicht mehr beitreten und melden, dass der Server nicht antwortet.
 
 **Beitreten:** Der Client sendet `_hello(Name, Zugangsschlüssel, Einladungscode)`. Pro Verbindung gilt nur ein Versuch. Der Server prüft den Namen, gibt dem neuen Spieler einen
 freien Platz im Kreis um den Startpunkt, legt eine `RemotePlayer`-Figur an, antwortet mit `_welcome`

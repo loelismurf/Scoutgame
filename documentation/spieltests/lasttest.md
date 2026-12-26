@@ -51,14 +51,14 @@ im Spiel verteilt sich das. Ein Ansatz für später: Welt-Stand in Teilen schick
 
 **2026-12-26, 12 Bots, 45 bis 60 Sekunden, gleicher Rechner, daneben lief ein anderes Spiel: «Server flüssig» NICHT BESTANDEN**
 
-| Messwert | Stand vor E-100 (`main`) | Stand E-107 |
+| Messwert | Stand vor E-102 (`main`) | Stand E-109 |
 |---|---|---|
 | Rechenzeit pro Bild, alle 12 da, schlechtester Abschnitt | 88 ms | 90 ms (zweiter Lauf 65 ms) |
 | Rechenzeit in ruhigen Abschnitten | 6 bis 19 ms | 13 bis 26 ms |
 | Leerlauf ohne Spieler, beide Server gleichzeitig | rund 5 ms | rund 5 ms |
 | Speicher Server | 1256 MB | 1282 MB |
 
-Bots, Verbindungen, Chat und Skripte waren in Ordnung. Die Neuerungen E-100 bis E-107 sind kaum die Ursache, `main` liegt ähnlich.
+Bots, Verbindungen, Chat und Skripte waren in Ordnung. Die Neuerungen E-102 bis E-109 sind kaum die Ursache, `main` liegt ähnlich.
 Der Server braucht heute sechsmal so viel Speicher wie am 2026-12-20 (seither ist die Welt stark gewachsen). Der Grund ist nicht untersucht.
 
 **2026-12-26, Wiederholung ohne das andere Spiel, 12 Bots, 60 Sekunden: «Server flüssig» wieder NICHT BESTANDEN**

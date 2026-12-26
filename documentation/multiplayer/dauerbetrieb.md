@@ -1,4 +1,4 @@
-# Server im Dauerbetrieb (E-101)
+# Server im Dauerbetrieb (E-103)
 
 Für einen Rechner, auf dem der Server ohne Aufsicht läuft. Zum Spielen am Abend reicht «Spiel für andere öffnen».
 

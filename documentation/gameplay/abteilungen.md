@@ -32,7 +32,7 @@ Stand: Block D. Konzept: [Vereinssystem 5.2–5.5](../konzept/04-vereinssystem.m
   ([Lager 6](lager.md#6-ämtli-lagerbudget-und-eigene-vorlagen-block-e-e-037)) und die Belohnungen der Gruppenziele kommen hierher.
   Ausgeben: siehe [Kasse und zweite Zustimmung](#kasse-und-zweite-zustimmung).
 
-## Kleingruppen, Kalender, Abstimmungen (E-102)
+## Kleingruppen, Kalender, Abstimmungen (E-104)
 
 ### Kleingruppen
 - Leitungen gründen sie: Art (Fähnli, Equipe, Rotte), Name, Symbol, Farbe. Höchstens 6 Gruppen mit je 8 Personen;

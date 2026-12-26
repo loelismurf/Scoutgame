@@ -1,5 +1,5 @@
 # Das Fotoalbum auf diesem Computer: Bilder und ihre Beschriftung in user://photos/. Nichts davon geht an den Server
-# oder an andere Leute (E-105). Bilder verschwinden nur, wenn man sie selbst löscht.
+# oder an andere Leute (E-107). Bilder verschwinden nur, wenn man sie selbst löscht.
 class_name PhotoAlbum
 extends RefCounted
 

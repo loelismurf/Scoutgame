@@ -1,4 +1,4 @@
-# Sammelgüter der Gebiete und was man daraus macht (E-104). Pivot unten in der Mitte.
+# Sammelgüter der Gebiete und was man daraus macht (E-106). Pivot unten in der Mitte.
 #
 # Ausführen: python tools/blender/build_models.py make_regional --import
 

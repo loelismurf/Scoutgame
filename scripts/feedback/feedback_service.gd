@@ -1,4 +1,4 @@
-# Rückmeldungen von Testpersonen auf dem Server: eine Zeile JSON pro Rückmeldung in feedback.jsonl im Speicherordner (E-106).
+# Rückmeldungen von Testpersonen auf dem Server: eine Zeile JSON pro Rückmeldung in feedback.jsonl im Speicherordner (E-108).
 #
 # Es steht nicht dabei, wer geschrieben hat: kein Name, kein Konto, kein genauer Ort. Persönliche Daten im Text lehnt der
 # TextFilter ab. Nichts geht an einen fremden Dienst; wer den Server betreibt, liest die Datei. Grenzen: data/balancing/feedback.tres.

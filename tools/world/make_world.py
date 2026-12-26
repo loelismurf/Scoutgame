@@ -284,7 +284,7 @@ scatter = [
      -0.35, 0.9, 1.25, 0.0, 2.0, 35, False, 70, True, 41),
     ('Wiesenkraeuter', ['nature/wiesenkraeuter'], (-12, -200, 524, 712), 38.0,
      0.0, 0.9, 1.3, 0.0, 1.5, 30, False, 70, True, 42),
-    # Gebietseigene Sammelgüter (E-104)
+    # Gebietseigene Sammelgüter (E-106)
     ('Schilfbuendel', ['nature/schilf'], (-512, -512, 1024, 1024), 13.0,
      -1.0, 0.9, 1.2, 0.0, 2.5, 40, False, 80, True, 43, (0.05, 0.55), False),
     ('Tannzapfen', ['nature/tannzapfen'], (-512, -512, 500, 1024), 36.0,

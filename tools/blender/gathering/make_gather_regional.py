@@ -1,4 +1,4 @@
-# Sammelgüter, die es nur in bestimmten Gebieten gibt (E-104): Schilf am See, Tannzapfen im Wald, Heublumen auf der Alp,
+# Sammelgüter, die es nur in bestimmten Gebieten gibt (E-106): Schilf am See, Tannzapfen im Wald, Heublumen auf der Alp,
 # Bergkristalle bei der Schlucht, Harz im Nebeltal.
 #
 # Objekte jeder Sammelstelle (wie in make_gather_plants.py):

@@ -1,4 +1,4 @@
-# Kanu (E-103): mieten, paddeln, zu zweit, Rundkurs, aussteigen und zurückgeben, Zähler, Ufer.
+# Kanu (E-105): mieten, paddeln, zu zweit, Rundkurs, aussteigen und zurückgeben, Zähler, Ufer.
 extends GutTest
 
 const MAIN_SCENE: PackedScene = preload("res://scenes/main/main.tscn")

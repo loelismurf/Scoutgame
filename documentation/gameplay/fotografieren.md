@@ -1,6 +1,6 @@
 # Fotografieren
 
-Mit **O** nimmt man die Kamera hervor, auch über «Esc → Fotoalbum → Fotografieren». Entscheid: E-105.
+Mit **O** nimmt man die Kamera hervor, auch über «Esc → Fotoalbum → Fotografieren». Entscheid: E-107.
 
 ## So spielt es sich
 

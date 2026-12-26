@@ -1261,7 +1261,7 @@ Vorlage für neue Einträge:
 - Folgen: Der `WildPlanner` hält pro Dorf eine ebene Fläche für den Stall frei; Bauten und Heime halten Abstand. Ein Heim aus einem alten Spielstand
   kann im Weg stehen. `horses` ist neu im Spielstand der Welt, `tack` beim Konto; alte Spielstände laden weiter.
 
-## E-100: Einladungscode und verschlüsselte Verbindung
+## E-102: Einladungscode und verschlüsselte Verbindung
 - Datum: 2026-12-26
 - Entscheid: Neue Leute brauchen einen Einladungscode, wer schon ein Konto hat, nie. Die Verbindung läuft über DTLS.
 - Umsetzung: `ServerAccess` (ein Code pro Server, 8 gut lesbare Zeichen, `access.json`), Prüfung vor dem Anlegen des Kontos, ein Versuch pro
@@ -1269,7 +1269,7 @@ Vorlage für neue Einträge:
 - Alternativen: Kontosperren und Einladungen pro Person (gehört zur zurückgestellten Moderation); Passwort pro Person (Login-Zwang).
 - Folgen: Der Code ist von Anfang an eingeschaltet, der Host kann ihn ausschalten. Ältere Fassungen können nicht mehr beitreten.
 
-## E-101: Dauerbetrieb mit Skript statt Windows-Dienst
+## E-103: Dauerbetrieb mit Skript statt Windows-Dienst
 - Datum: 2026-12-26
 - Entscheid: `server/run_server.ps1` überwacht den Server: Neustart nach Absturz oder Stillstand, Aufgeben nach mehreren Abbrüchen kurz nach dem Start.
 - Umsetzung: Zweite Kopie mit `BackupMirror` (Thread, erst vollständig, dann tauschen). Sauberes Beenden über `stop.txt` (`ServerWatch`), weil
@@ -1277,7 +1277,7 @@ Vorlage für neue Einträge:
 - Alternativen: Windows-Dienst (braucht ein Zusatzprogramm); Docker (Server-Export wartet auf Ansage).
 - Folgen: Das Skript läuft nur unter Windows. Für Linux kommt es mit dem Server-Export.
 
-## E-102: Kleingruppen, Kalender, Abstimmungen und zweite Zustimmung
+## E-104: Kleingruppen, Kalender, Abstimmungen und zweite Zustimmung
 
 - Datum: 2026-12-26
 - Entscheid: Das Vereinsleben kommt in eine eigene Klasse (`DepartmentLife`) neben dem Register. Alles liegt in der Datei der Abteilung.
@@ -1290,7 +1290,7 @@ Vorlage für neue Einträge:
 - Alternativen: Batzen frei auszahlen (lädt zum Missbrauch ein); Abstimmung mit Mindestbeteiligung (blockiert bei Ferien).
 - Folgen: Abteilungsabzeichen, Partnerschaften und Phasen bleiben für später.
 
-## E-103: Spiegelsee im Tannental, Kanu nach dem Vorbild des Reitens
+## E-105: Spiegelsee im Tannental, Kanu nach dem Vorbild des Reitens
 
 - Datum: 2026-12-26
 - Entscheid: Der Spiegelsee liegt im Nordwesten des bestehenden Tannentals, am Fuss des Grauhorns, und benutzt die Modelle vom Birkensee.
@@ -1299,7 +1299,7 @@ Vorlage für neue Einträge:
 - Alternativen: Kanu als eigener Körper auf dem Server (ruckelt bei Verzögerung); Spiegelsee im offenen Land (zu weit weg für neue Spielende).
 - Folgen: Wer genau dort frei gebaut hat, findet seinen Bau am Ufer oder im See. Vor der Alpha ist das vertretbar.
 
-## E-104: Sammelgüter, die es nur in ihrem Gebiet gibt; keine nachgegründeten Dörfer
+## E-106: Sammelgüter, die es nur in ihrem Gebiet gibt; keine nachgegründeten Dörfer
 
 - Datum: 2026-12-26
 - Entscheid: Fünf neue Streuschichten mit `HarvestData`: Schilf (alle Seen), Tannzapfen (Wälder), Heublumen (Alp Sonnenegg), Bergkristall
@@ -1308,7 +1308,7 @@ Vorlage für neue Einträge:
 - Entscheid: «Neue Dörfer, wenn alle voll sind» entfällt. Seit E-097 stehen Heime frei im Gelände, ein Dorf kann also nicht mehr voll werden.
 - Folgen: Ein Grund, die Gebiete wieder zu besuchen. Alles wächst nach, nichts läuft ab.
 
-## E-105: Fotos bleiben auf dem eigenen Computer
+## E-107: Fotos bleiben auf dem eigenen Computer
 
 - Datum: 2026-12-26
 - Entscheid: Der Fotomodus speichert Bilder in `user://photos/`. Sie gehen nie an den Server und lassen sich im Spiel nicht verschicken.
@@ -1316,7 +1316,7 @@ Vorlage für neue Einträge:
 - Begründung: Bilder zu teilen brauchte Moderation und Speicherplatz; Tiere bewegt ohnehin jedes Programm selbst (E-053).
 - Folgen: Fotowettbewerb und Lagerbuch-Fotos aus dem Konzept (3, 4) gibt es nicht im Spiel. Höchstens 100 Bilder, gelöscht wird nur von Hand.
 
-## E-106: Bedienungshilfen und Rückmeldungen ohne fremden Dienst
+## E-108: Bedienungshilfen und Rückmeldungen ohne fremden Dienst
 
 - Datum: 2026-12-26
 - Entscheid: Ein Autoload `Accessibility` hält Schriftgrösse, «Entspannte Minispiele» und umgeschaltete Haltetasten. Die Schrift wächst über
@@ -1327,7 +1327,7 @@ Vorlage für neue Einträge:
 - Alternativen: Formular im Web (fremder Dienst, Datenschutz).
 - Folgen: Wer den Server betreibt, liest die Datei selbst. Beim Solo-Spiel liegt sie auf dem eigenen Computer und muss von Hand geschickt werden.
 
-## E-107: Weniger Dreiecke bei gleichem Bild
+## E-109: Weniger Dreiecke bei gleichem Bild
 
 - Datum: 2026-12-26
 - Anlass: Mit «Hoch» lagen fünf von sechs gemessenen Orten über dem Budget von 5 Millionen Dreiecken (bis 7,5). Gras und Baumschatten waren die grössten Posten.

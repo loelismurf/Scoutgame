@@ -240,7 +240,7 @@ Sammelgüter und – am wichtigsten – Spielspass-Test 1 mit echten Personen.
   Nebel-Orientierungslauf (Nebel) → [Alltagssysteme 6](documentation/gameplay/alltagssysteme.md#quests-nur-zu-bestimmten-zeiten), E-042
 - [x] Einfache Tagespläne für 2–3 NPCs – ausgebaut auf 7 Figuren mit Wochentags- und Regenvarianten, Marktstand
   am Mittwoch, Figuren auf der Karte → [Alltagssysteme](documentation/gameplay/alltagssysteme.md) Abschnitt 7, E-043
-- [x] Gebietseigene Sammelgüter mit Verwendung – Pilze und Kräuter (E-067); Schilf, Tannzapfen, Heublumen, Bergkristall und Harz (E-104)
+- [x] Gebietseigene Sammelgüter mit Verwendung – Pilze und Kräuter (E-067); Schilf, Tannzapfen, Heublumen, Bergkristall und Harz (E-106)
 - [x] Kapitel 1 nach Konzept ergänzt: Karte lesen, Hebel für die Heimtür, Feuer-Minispiel (E-077)
 - [x] Abzeichen für Kapitel 1 und 2
 - [ ] Spielspass-Test 1 nachholen (5 Personen, Kapitel 1–3)
@@ -279,28 +279,28 @@ Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
 - [x] Eigenheim Stufe 2 und 3: Etappen, drei Ausbauten, Umziehen, Dekoration; Kosten neu festlegen (E-047) → frei bauen statt Stufen (E-066); Kosten im Spieltest messen
 - [x] Vereinsheim: dieselben drei Stufen auf grösserem Grundstück, alle Mitglieder dürfen alles → bis vier Geschosse, 558 Bauelemente (E-066)
 - [x] Neue Dörfer: 92 Dörfer entstehen und wachsen von selbst, mit Strassen und Karte (E-057), Grundstücke darin (E-066). Weitere Dörfer,
-  wenn alle voll sind, braucht es nicht mehr: Heime stehen frei, wo das Gelände passt (E-097, E-104)
+  wenn alle voll sind, braucht es nicht mehr: Heime stehen frei, wo das Gelände passt (E-097, E-106)
 
 ### Ausbau zur Alpha
 - [x] Erster Eindruck: Ladebild, Ankunft am Bahnhof mit Einleitung, Tastenhinweise, Startmenü → [Einstieg](documentation/gameplay/einstieg.md), E-078
 - [x] Grafik für 2K und 4K: Vektorsymbole, schärfere Icons, Feinstruktur in den Shadern, FSR 2 → [Grafikprofile](documentation/architecture/grafikprofile.md), E-079
-- [x] Server-Betrieb → [Plan](documentation/multiplayer/server-moderation-plan.md): Spielstände sicher (E-080), Konto unabhängig von der Adresse (E-082), Einladungscode und Verschlüsselung (E-100), Dauerbetrieb (E-101)
+- [x] Server-Betrieb → [Plan](documentation/multiplayer/server-moderation-plan.md): Spielstände sicher (E-080), Konto unabhängig von der Adresse (E-082), Einladungscode und Verschlüsselung (E-102), Dauerbetrieb (E-103)
 - [x] Persönliche Truhe, Belohnungen gehen bei vollem Rucksack nicht mehr verloren → [Truhe](documentation/gameplay/sammeln-quests-crafting-bauen.md#persönliche-truhe-e-083), E-083
 - [x] Steuerung einstellbar → [Steuerung](documentation/gameplay/bewegung-kamera-interaktion.md), E-084
 - [x] Meldung bei falscher Spielversion → [Netzwerk](documentation/multiplayer/netzwerk.md), E-085
 - [ ] Schnellreise, Schenken und Tauschen (später, Entscheid Entwickler)
 - [ ] Moderation (zurückgestellt, E-081)
 - [ ] Exe ohne Godot, Windows und Server (erst auf Ansage des Entwicklers)
-- [x] Abteilungen komplett: alle Rollen, Kleingruppen, Kalender, Abstimmungen, Kasse mit zweiter Zustimmung (E-102, [Abteilungen](documentation/gameplay/abteilungen.md))
-- [x] Neue Gebiete: Alp Sonnenegg, Schlucht mit Hängebrücke, Nebeltal und Spiegelsee (E-103)
+- [x] Abteilungen komplett: alle Rollen, Kleingruppen, Kalender, Abstimmungen, Kasse mit zweiter Zustimmung (E-104, [Abteilungen](documentation/gameplay/abteilungen.md))
+- [x] Neue Gebiete: Alp Sonnenegg, Schlucht mit Hängebrücke, Nebeltal und Spiegelsee (E-105)
 - [x] Story-Kapitel 4–7 mit Wolfsrudel, Hängebrücke, Nebeltal und Sternenlager → [Storyline](documentation/gameplay/storyline-ablauf.md), E-072, E-074
 - [x] Endlose Geschichte (Wunsch Entwickler): Geschichtenweber erfindet nach dem letzten Kapitel endlos
   Geschichten in 3 Episoden, ab Kapitel 1 immer 3 Entdeckungsorte mit Wimpel in der Welt und auf der Karte,
   erlebte Geschichten im Tagebuch (E-039,
   [Endlose Geschichte](documentation/gameplay/endlose-geschichte.md))
 - [x] Kleider im Laden und als Belohnung → [Aussehen](documentation/gameplay/aussehen.md), E-073
-- [x] Freizeit & Charakter: Angeln, Bogenschiessen und Musik am Feuer sind drin ([Minispiele](documentation/gameplay/minispiele.md)); [Kanu](documentation/gameplay/kanu.md) und [Fotomodus](documentation/gameplay/fotografieren.md) auch (E-103, E-105)
-- [~] Qualität & Alpha-Start: [Bedienungshilfen und Rückmeldung](documentation/gameplay/bedienungshilfen.md) sind drin (E-106); Leistung: 19 bis 36 % weniger Dreiecke (E-107); auf dem Entwickler-PC in Full HD «Hoch» 72 bis 101, «Ultra» 40 bis 50 Bilder pro Sekunde; offen: Bildrate auf schwachem PC, 20–40 Testpersonen (2 Wo.)
+- [x] Freizeit & Charakter: Angeln, Bogenschiessen und Musik am Feuer sind drin ([Minispiele](documentation/gameplay/minispiele.md)); [Kanu](documentation/gameplay/kanu.md) und [Fotomodus](documentation/gameplay/fotografieren.md) auch (E-105, E-107)
+- [~] Qualität & Alpha-Start: [Bedienungshilfen und Rückmeldung](documentation/gameplay/bedienungshilfen.md) sind drin (E-108); Leistung: 19 bis 36 % weniger Dreiecke (E-109); auf dem Entwickler-PC in Full HD «Hoch» 72 bis 101, «Ultra» 40 bis 50 Bilder pro Sekunde; offen: Bildrate auf schwachem PC, 20–40 Testpersonen (2 Wo.)
 - [ ] Meilenstein M7, Tag `v0.3-alpha`
 
 ---
@@ -404,13 +404,13 @@ Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
 | 2026-12-25 | Objekte nur auf öffentlichem Land, beim eigenen Eigenheim und bei der eigenen Abteilung (E-098); Sitzbank, Feuerstelle und andere Bauten gehen neu auch auf dem eigenen Grundstück («Andere Bauten» im Heim-Fenster) → [Bauen](documentation/gameplay/bauen.md) | GUT 607/607, Rauchtest und Netzwerk-Test bestanden; noch nicht von Hand gespielt |
 | 2026-12-26 | Reitmodus (E-099): Stall in jedem Dorf, 8 Rassen kaufen oder mieten, Pflege, Reitbeteiligung für beide Seiten, 64 Stücke Zubehör, vier Gangarten und Sprung mit Figur im Sattel; Pferd neu und viel feiner modelliert → [Reiten](documentation/gameplay/reiten.md) | GUT 622/622, Rauchtest und Netzwerk-Test bestanden, Bilder geprüft. Renderer-Test liest eine fehlende Zeile `rendering_method` neu als Standardwert; altes Pferde-Material und -Bild entfernt. Noch nicht von Hand und nicht zu zweit geritten |
 | 2026-12-26 | Nebel-Shader `fog_sheet.gdshader`: globales Uniform `daylight` als `vec4` wie in den anderen Shadern (Godot meldete im Editor einen Typfehler) | Alle 23 Shader im Editor-Modus (Forward+) ohne Fehler übersetzt; GUT nicht ausgeführt |
-| 2026-12-26 | Server-Betrieb fertig: Einladungscode und verschlüsselte Verbindung (E-100), Dauerbetrieb mit Neustart, zweiter Kopie und eCamp-Sicherung (E-101) → [Dauerbetrieb](documentation/multiplayer/dauerbetrieb.md) | Netzwerk-, Absturz- und neuer Dauerbetrieb-Test mit echten Programmen bestanden. Sicherung der eCamp-Datenbank und Netzlaufwerk nicht ausprobiert |
-| 2026-12-26 | Abteilungen komplett (E-102): Kleingruppen mit Ziel, Kiste, Gruppenbuch und Chat; Kalender mit Erinnerung; Abstimmungen über Fragen, Bauten und Auflösung; Einkauf aus der Kasse; zweite Zustimmung | `test_department_life.gd`, `test_guilds.gd` |
-| 2026-12-26 | Spiegelsee mit Steg, Verleih und Badeplatz; Kanu allein und zu zweit auf beiden Seen, Rundkurs mit Bojen, Aufgabe «Rund um die Bojen» (E-103) | `test_boats.gd`, Bildertour `--nur=see` |
-| 2026-12-26 | Fünf Sammelgüter, die es nur in ihrem Gebiet gibt, mit fünf Rezepten; «neue Dörfer, wenn alle voll sind» abgeschlossen (E-104) | Tests zu Ernte, Modellen und Daten, Bildertour `--nur=sammeln` |
-| 2026-12-26 | Fotomodus (Taste O) mit freier Kamera, Album auf dem eigenen Computer, Naturkunde-Album mit 16 Tierarten, zwei Aufgaben bei Förster Rüegg (E-105) | `test_photo.gd`, Bildertour `--nur=foto` |
-| 2026-12-26 | Bedienungshilfen (Schriftgrösse, entspannte Minispiele, Haltetasten umschalten, Formen statt nur Farben) und Rückmeldung an den Server (E-106) | `test_accessibility.gd`, Bildertour `--nur=hilfen` |
-| 2026-12-26 | Gras und Baumschatten sparsamer gezeichnet, Messung `--nur=leistung` (E-107) | `test_ground_cover.gd`, Bildvergleich vorher/nachher, Profile Hoch und Niedrig |
+| 2026-12-26 | Server-Betrieb fertig: Einladungscode und verschlüsselte Verbindung (E-102), Dauerbetrieb mit Neustart, zweiter Kopie und eCamp-Sicherung (E-103) → [Dauerbetrieb](documentation/multiplayer/dauerbetrieb.md) | Netzwerk-, Absturz- und neuer Dauerbetrieb-Test mit echten Programmen bestanden. Sicherung der eCamp-Datenbank und Netzlaufwerk nicht ausprobiert |
+| 2026-12-26 | Abteilungen komplett (E-104): Kleingruppen mit Ziel, Kiste, Gruppenbuch und Chat; Kalender mit Erinnerung; Abstimmungen über Fragen, Bauten und Auflösung; Einkauf aus der Kasse; zweite Zustimmung | `test_department_life.gd`, `test_guilds.gd` |
+| 2026-12-26 | Spiegelsee mit Steg, Verleih und Badeplatz; Kanu allein und zu zweit auf beiden Seen, Rundkurs mit Bojen, Aufgabe «Rund um die Bojen» (E-105) | `test_boats.gd`, Bildertour `--nur=see` |
+| 2026-12-26 | Fünf Sammelgüter, die es nur in ihrem Gebiet gibt, mit fünf Rezepten; «neue Dörfer, wenn alle voll sind» abgeschlossen (E-106) | Tests zu Ernte, Modellen und Daten, Bildertour `--nur=sammeln` |
+| 2026-12-26 | Fotomodus (Taste O) mit freier Kamera, Album auf dem eigenen Computer, Naturkunde-Album mit 16 Tierarten, zwei Aufgaben bei Förster Rüegg (E-107) | `test_photo.gd`, Bildertour `--nur=foto` |
+| 2026-12-26 | Bedienungshilfen (Schriftgrösse, entspannte Minispiele, Haltetasten umschalten, Formen statt nur Farben) und Rückmeldung an den Server (E-108) | `test_accessibility.gd`, Bildertour `--nur=hilfen` |
+| 2026-12-26 | Gras und Baumschatten sparsamer gezeichnet, Messung `--nur=leistung` (E-109) | `test_ground_cover.gd`, Bildvergleich vorher/nachher, Profile Hoch und Niedrig |
 | 2026-12-26 | Figuren: Hautstreifen an den Schläfen, braune Reste am Scheitel und das orange Halstuch am Kragen von Imhof und Wanderin sind weg (7 Figuren neu gebaut); helle Punkte am Ohr der Spielfigur durch kleineren Schattenabstand der Sonne behoben | 55 Tests zu Modellen und Figuren, Köpfe von sechs Seiten vorher/nachher im Bild. Offen: Eule hat eine einzelne braune Strähne an der Wange |
 | 2026-12-26 | Gesamtprüfung: Dauerbetrieb robuster (Beenden wirkt auch während des Starts, ein geöffnetes Tagebuch verhindert keinen Neustart mehr), Lasttest-Skript läuft in Ordnern mit Leerzeichen und hängt nicht mehr, Prüfplan Teil X (20 Punkte) | GUT 665/665 (663 im Gesamtlauf, 2 nach angepasster Erwartung einzeln), Rauchtest, Zwei-Fenster-, Absturz- und Dauerbetrieb-Test (3-mal) bestanden. Lasttest: 12/12 Bots, aber Server zu langsam, `main` ebenso → [Lasttest](documentation/spieltests/lasttest.md) |
 | 2026-12-26 | Lasttest und Bildrate ohne andere Spiele neu gemessen | Lasttest: 12/12 Bots, Server beim Beitreten bis 134 ms, danach 9 bis 13 ms, «Server flüssig» nicht bestanden → [Lasttest](documentation/spieltests/lasttest.md). Bildrate Full HD: → [Grafikprofile](documentation/architecture/grafikprofile.md) |

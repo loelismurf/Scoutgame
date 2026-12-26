@@ -1,6 +1,6 @@
 # Kanu und Spiegelsee
 
-Auf dem Birkensee und dem Spiegelsee kann man allein oder zu zweit Kanu fahren. Entscheid: E-103.
+Auf dem Birkensee und dem Spiegelsee kann man allein oder zu zweit Kanu fahren. Entscheid: E-105.
 
 ## So spielt es sich
 

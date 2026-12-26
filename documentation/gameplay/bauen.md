@@ -174,7 +174,7 @@ Für alle drei gelten dieselben Grundsätze:
 
 > **Stand 2026-12-24 (E-057):** Das Spiel erzeugt im offenen Land 92 Dörfer, die mit den Spieltagen gegründet werden und wachsen
 > ([Welt und Zonen](../architecture/welt-und-zonen.md#offenes-land-und-dörfer)). Noch offen ist der Teil unten, der die
-> **Spieler** betrifft. Dörfer müssen nicht mehr nachgegründet werden: Heime stehen frei, wo das Gelände passt (E-097, E-104, [Heime](heime.md)).
+> **Spieler** betrifft. Dörfer müssen nicht mehr nachgegründet werden: Heime stehen frei, wo das Gelände passt (E-097, E-106, [Heime](heime.md)).
 
 Lindwil ist das erste Dorf. Wird es voll, **gründet der Server automatisch ein neues Dorf** in der offenen Welt.
 
