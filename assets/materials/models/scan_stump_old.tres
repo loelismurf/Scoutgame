@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/surface.gdshader" id="shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/models/micro_detail.png" id="detail"]
+[ext_resource type="Texture2D" path="res://assets/textures/models/scan_stump_old_albedo.jpg" id="albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/models/scan_stump_old_normal.jpg" id="normal"]
+[ext_resource type="Texture2D" path="res://assets/textures/models/scan_stump_old_orm.jpg" id="orm"]
+
+[resource]
+resource_name = "scan_stump_old"
+shader = ExtResource("shader")
+shader_parameter/detail_texture = ExtResource("detail")
+shader_parameter/albedo_texture = ExtResource("albedo")
+shader_parameter/normal_texture = ExtResource("normal")
+shader_parameter/orm_texture = ExtResource("orm")
+shader_parameter/detail_repeat = Vector2(9, 9)
+shader_parameter/detail_color = 0.5
+shader_parameter/detail_normal = 0.5

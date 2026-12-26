@@ -1,0 +1,22 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/effects/cloud_volume.gdshader" id="1_shader"]
+
+[sub_resource type="FastNoiseLite" id="Noise_shape"]
+noise_type = 0
+seed = 7
+frequency = 0.045
+fractal_octaves = 4
+fractal_gain = 0.48
+
+[sub_resource type="NoiseTexture3D" id="Shape"]
+width = 64
+height = 64
+depth = 64
+seamless = true
+noise = SubResource("Noise_shape")
+
+[resource]
+render_priority = -101
+shader = ExtResource("1_shader")
+shader_parameter/shape_noise = SubResource("Shape")

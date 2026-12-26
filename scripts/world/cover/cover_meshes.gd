@@ -6,7 +6,13 @@ class_name CoverMeshes
 extends RefCounted
 
 
-static func build(shape: CoverLayer.Shape) -> ArrayMesh:
+## Gibt es von dieser Form eine einfachere für weiter weg?
+static func has_simple(shape: CoverLayer.Shape) -> bool:
+	return shape in [CoverLayer.Shape.GRASS, CoverLayer.Shape.PEBBLE, CoverLayer.Shape.TWIG]
+
+
+## simple: weniger Dreiecke bei gleichem Umriss, für Stücke ab GroundCover.SIMPLE_FROM Metern.
+static func build(shape: CoverLayer.Shape, simple: bool = false) -> ArrayMesh:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var rng := RandomNumberGenerator.new()
@@ -14,7 +20,7 @@ static func build(shape: CoverLayer.Shape) -> ArrayMesh:
 	match shape:
 		CoverLayer.Shape.GRASS:
 			for index: int in 9:
-				_blade(tool, rng, 0.17, Vector2(0.14, 0.33), 0.011, true)
+				_blade(tool, rng, 0.17, Vector2(0.14, 0.33), 0.014 if simple else 0.011, not simple)
 		CoverLayer.Shape.GRASS_SIMPLE:
 			for index: int in 6:
 				_blade(tool, rng, 0.26, Vector2(0.16, 0.32), 0.022, false)
@@ -28,10 +34,11 @@ static func build(shape: CoverLayer.Shape) -> ArrayMesh:
 			for index: int in 2:
 				_flower(tool, rng)
 		CoverLayer.Shape.PEBBLE:
-			_pebble(tool, rng)
+			_pebble(tool, rng, simple)
 		CoverLayer.Shape.TWIG:
 			_stick(tool, Vector3(-0.17, 0.012, 0.0), Vector3(0.16, 0.02, 0.03), 0.009)
-			_stick(tool, Vector3(0.03, 0.018, 0.01), Vector3(0.12, 0.03, -0.08), 0.006)
+			if not simple:
+				_stick(tool, Vector3(0.03, 0.018, 0.01), Vector3(0.12, 0.03, -0.08), 0.006)
 		CoverLayer.Shape.LEAF:
 			_leaf(tool)
 	tool.index()
@@ -103,7 +110,7 @@ static func _flower(tool: SurfaceTool, rng: RandomNumberGenerator) -> void:
 		_triangle(tool, head, head + a, head + b, Vector3(0.7, 1, 1), 1.0)
 
 
-static func _pebble(tool: SurfaceTool, rng: RandomNumberGenerator) -> void:
+static func _pebble(tool: SurfaceTool, rng: RandomNumberGenerator, simple: bool) -> void:
 	var rim: PackedVector3Array = []
 	for index: int in 6:
 		var out := Vector3.FORWARD.rotated(Vector3.UP, index * TAU / 6.0)
@@ -112,6 +119,9 @@ static func _pebble(tool: SurfaceTool, rng: RandomNumberGenerator) -> void:
 	for index: int in 6:
 		var a: Vector3 = rim[index]
 		var b: Vector3 = rim[(index + 1) % 6]
+		if simple:
+			_triangle(tool, a, b, top, Vector3(0.1, 0.1, 1))
+			continue
 		var c: Vector3 = a * 0.6 + Vector3.UP * 0.028
 		var d: Vector3 = b * 0.6 + Vector3.UP * 0.028
 		_triangle(tool, a, b, c, Vector3(0.1, 0.1, 0.8))

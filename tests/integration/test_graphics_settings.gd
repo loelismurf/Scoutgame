@@ -81,6 +81,56 @@ func test_other_renderer_is_written_for_the_next_start() -> void:
 	assert_false(FileAccess.file_exists(Graphics.renderer_override_path), "Standard-Renderer braucht keine Datei")
 
 
+func test_single_values_are_saved_on_top_of_the_profile() -> void:
+	Graphics.set_profile("hoch")
+	var base: float = Graphics.find_profile("hoch").view_distance
+	assert_false(Graphics.is_customized())
+	Graphics.set_value(&"view_distance", 400.0)
+	assert_true(Graphics.is_custom_value(&"view_distance"))
+	assert_eq(Graphics.find_profile("hoch").view_distance, base, "das Profil selbst bleibt, wie es ist")
+	Graphics.load_settings()
+	assert_eq(Graphics.current_profile().id, "hoch")
+	assert_almost_eq(Graphics.current_profile().view_distance, 400.0, 0.01, "gespeichert")
+	Graphics.set_value(&"view_distance", base)
+	assert_false(Graphics.is_customized(), "wieder wie im Profil")
+
+
+func test_reset_and_choosing_a_profile_drop_single_values() -> void:
+	Graphics.set_profile("hoch")
+	Graphics.set_value(&"ssao", false)
+	Graphics.reset_values()
+	assert_true(Graphics.current_profile().ssao)
+	Graphics.set_value(&"ssao", false)
+	Graphics.set_profile("hoch")
+	assert_true(Graphics.current_profile().ssao)
+	Graphics.load_settings()
+	assert_false(Graphics.is_customized())
+
+
+func test_broken_values_from_the_file_are_ignored() -> void:
+	Graphics.set_profile("hoch")
+	var file := ConfigFile.new()
+	file.load(Graphics.settings_path)
+	file.set_value(Graphics.CUSTOM_SECTION, "view_distance", "weit")
+	file.set_value(Graphics.CUSTOM_SECTION, "gibt_es_nicht", 3)
+	file.set_value(Graphics.CUSTOM_SECTION, "cover_distance", 99999.0)
+	file.save(Graphics.settings_path)
+	Graphics.load_settings()
+	assert_eq(Graphics.current_profile().view_distance, Graphics.find_profile("hoch").view_distance)
+	assert_almost_eq(Graphics.current_profile().cover_distance, GraphicsOptionList.main().find(&"cover_distance").highest, 0.01, "auf das Höchste begrenzt")
+
+
+## Godot bereitet Shader beim Start nur für die Kantenglättung vor, die in den Projekteinstellungen steht.
+func test_antialiasing_is_written_for_the_next_start() -> void:
+	if Graphics.running_renderer() != GraphicsProfile.FORWARD_PLUS:
+		pass_test("betrifft nur Forward+")
+		return
+	Graphics.set_profile("mittel")
+	var override := ConfigFile.new()
+	assert_eq(override.load(Graphics.renderer_override_path), OK)
+	assert_eq(int(override.get_value("rendering", "anti_aliasing/quality/msaa_3d")), int(get_tree().root.msaa_3d))
+
+
 func test_profile_changes_the_world() -> void:
 	SaveSession.enabled = false
 	_main = MAIN_SCENE.instantiate()

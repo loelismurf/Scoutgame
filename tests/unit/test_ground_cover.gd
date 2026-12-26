@@ -38,6 +38,13 @@ func test_every_layer_has_a_shape() -> void:
 		assert_eq(layer.shape == CoverLayer.Shape.FLOWER, not layer.petals.is_empty(), "%s: Blütenfarben" % file)
 
 
+func test_simple_shapes_have_fewer_triangles() -> void:
+	for shape: CoverLayer.Shape in CoverLayer.Shape.values():
+		if CoverMeshes.has_simple(shape):
+			var full: int = CoverMeshes.build(shape).surface_get_array_index_len(0)
+			assert_lt(CoverMeshes.build(shape, true).surface_get_array_index_len(0), full, str(shape))
+
+
 func test_grass_on_the_meadow_but_not_on_ways_and_in_houses() -> void:
 	var zone := Vector2i(2, 2)
 	var images: Dictionary = _images(zone)

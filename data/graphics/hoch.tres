@@ -14,6 +14,7 @@ vegetation_density = 1.0
 detail_distance_factor = 1.0
 cover_distance = 75.0
 cover_density = 1.0
+cover_thinning = 0.6
 near_detail_reach = 24.0
 fog_density = 0.0018
 effects_amount = 1.0

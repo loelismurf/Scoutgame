@@ -10,8 +10,15 @@ extends Node3D
 const PATCH_SIZE: float = 16.0
 ## Nach so vielen Metern Weg wird geprüft, welche Flecken nah genug sind.
 const CHECK_STEP: float = 4.0
-## Unter diesem mittleren Bewuchs lohnt sich ein Fleck nicht.
+## Unter diesem Bewuchs lohnt sich ein Fleck nicht.
 const LEAST_GROWTH: float = 0.012
+## Jede Sorte gibt es in mehreren Dichten. Ein Fleck nimmt die kleinste, die für seinen Bewuchs reicht: Auf einer Wiese rechnet
+## die Grafikkarte dann nicht Tausende Kiesel, die dort gar nicht liegen.
+const GROWTH_LEVELS: Array[float] = [0.06, 0.15, 0.3, 0.6, 1.0]
+## Ein weit entfernter Fleck enthält nur den Anteil der Stücke, die dort noch zu sehen sind.
+const FAR_SHARES: Array[float] = [0.35, 0.65, 1.0]
+## Ab dieser Entfernung (Meter) genügen einfachere Halme und Kiesel.
+const SIMPLE_FROM: float = 8.0
 const SHADER: Shader = preload("res://assets/materials/ground_cover.gdshader")
 const DETAIL: Texture2D = preload("res://assets/textures/models/micro_detail.png")
 const LAYER_FOLDER: String = "res://data/world/cover/"
@@ -31,8 +38,9 @@ class ZoneCover:
 	var images: Dictionary = {}
 	var low: float = 0.0
 	var high: float = 0.0
-	## Pro Fleck ein Bildpunkt: mittlerer Bewuchs (Wiese, Wald, steinig).
-	var patches: Image
+	## Pro Fleck der stärkste Bewuchs (Wiese, Wald, steinig), Zeile für Zeile.
+	var peaks: PackedVector3Array = []
+	var patches_per_side: int = 0
 
 
 var streamer: WorldStreamer
@@ -42,15 +50,24 @@ var distance: float = 60.0:
 		if value != distance:
 			distance = value
 			clear()
+## Wie früh der Kleinkram mit der Entfernung dünner wird (GraphicsProfile.cover_thinning).
+var thinning: float = 0.0:
+	set(value):
+		if value != thinning:
+			thinning = value
+			for zone: ZoneCover in _zones.values():
+				for material: ShaderMaterial in zone.materials:
+					material.set_shader_parameter(&"thinning", thinning)
+			clear()
 ## Dichte: 1 = wie in data/world/cover/ angegeben (Grafikprofil: Bewuchs × Kleinkram).
 var density: float = 1.0:
 	set(value):
 		density = clampf(value, 0.0, MAX_DENSITY)
-		for index: int in _meshes.size():
-			_meshes[index].visible_instance_count = _visible_count(_meshes[index])
+		for mesh: MultiMesh in _meshes.values():
+			mesh.visible_instance_count = _visible_count(mesh)
 
 var _layers: Array[CoverLayer] = []
-var _meshes: Array[MultiMesh] = []
+var _meshes: Dictionary[Vector4i, MultiMesh] = {}  # (Sorte, Dichtestufe, einfach?, Anteil in der Ferne) → Stellen; entsteht beim ersten Gebrauch
 var _zones: Dictionary[Vector2i, ZoneCover] = {}
 var _patches: Dictionary[Vector2i, Array] = {}  # Fleck → MultiMeshInstance3D pro Sorte (null = zu weit weg)
 var _last_patch: Vector2i = Vector2i.MAX
@@ -65,8 +82,6 @@ func _ready() -> void:
 		return
 	for file: String in ResourceLoader.list_directory(LAYER_FOLDER):
 		_layers.append(load(LAYER_FOLDER + file) as CoverLayer)
-	for index: int in _layers.size():
-		_meshes.append(_scatter_mesh(_layers[index], index))
 	streamer.zone_loaded.connect(_on_zone_loaded)
 	streamer.zone_unloaded.connect(_on_zone_unloaded)
 
@@ -153,22 +168,36 @@ func _request_zone(zone: Vector2i) -> void:
 # Läuft in einem Nebenfaden.
 static func _build_images(cover: ZoneCover, sampler: TerrainSampler, result: Dictionary) -> void:
 	var images: Dictionary = CoverMap.build(sampler.for_thread(), result)
-	var small: Image = (images.cover as Image).duplicate()
-	var target: int = roundi(small.get_width() / CoverMap.PIXELS_PER_METER / PATCH_SIZE)
-	while small.get_width() > target:  # immer halbieren, so zählt jeder Bildpunkt mit
-		small.resize(small.get_width() / 2, small.get_height() / 2, Image.INTERPOLATE_BILINEAR)
-	cover.patches = small
+	_find_peaks(cover, images.cover)
 	cover.images = images
 
 
-## Kann diese Sorte in diesem Fleck überhaupt wachsen? Leere Flecken werden gar nicht erst gezeichnet.
-func _can_grow(layer: CoverLayer, key: Vector2i, zone: Vector2i) -> bool:
+# Der stärkste Bewuchs in jedem Fleck, gelesen aus einem verkleinerten Bild (ein Bildpunkt pro 2 m).
+static func _find_peaks(cover: ZoneCover, picture: Image) -> void:
+	const METERS: int = 2
+	var side: int = roundi(picture.get_width() / CoverMap.PIXELS_PER_METER)
+	var small: Image = picture.duplicate()
+	while small.get_width() > side / METERS:  # immer halbieren, so zählt jeder Bildpunkt mit
+		small.resize(small.get_width() / 2, small.get_height() / 2, Image.INTERPOLATE_BILINEAR)
+	cover.patches_per_side = roundi(side / PATCH_SIZE)
+	cover.peaks.resize(cover.patches_per_side * cover.patches_per_side)
+	var bytes: PackedByteArray = small.get_data()
+	var width: int = small.get_width()
+	var pixels: int = int(PATCH_SIZE) / METERS
+	for y: int in small.get_height():
+		for x: int in width:
+			var at: int = (y * width + x) * 4
+			var patch: int = mini(y / pixels, cover.patches_per_side - 1) * cover.patches_per_side + mini(x / pixels, cover.patches_per_side - 1)
+			cover.peaks[patch] = cover.peaks[patch].max(Vector3(bytes[at], bytes[at + 1], bytes[at + 2]) / 255.0)
+
+
+## So stark wächst diese Sorte an der besten Stelle des Flecks (0 = gar nicht). Leere Flecken werden gar nicht erst gezeichnet.
+func _growth_in(layer: CoverLayer, key: Vector2i, zone: Vector2i) -> float:
 	var spot := Vector2i((Vector2(key) * PATCH_SIZE - streamer.world_data.zone_rect(zone).position) / PATCH_SIZE)
-	var image: Image = _zones[zone].patches
-	if spot.x < 0 or spot.y < 0 or spot.x >= image.get_width() or spot.y >= image.get_height():
-		return true
-	var ground: Color = image.get_pixelv(spot)
-	return ground.r * layer.in_meadow + ground.g * layer.in_forest + ground.b * layer.on_stones > LEAST_GROWTH
+	var side: int = _zones[zone].patches_per_side
+	if spot.x < 0 or spot.y < 0 or spot.x >= side or spot.y >= side:
+		return 1.0
+	return _zones[zone].peaks[spot.y * side + spot.x].dot(Vector3(layer.in_meadow, layer.in_forest, layer.on_stones))
 
 
 func _finish_zones() -> void:
@@ -208,6 +237,7 @@ func _make_materials(zone: Vector2i, cover: ZoneCover) -> void:
 		material.set_shader_parameter(&"likes", Vector3(layer.in_meadow, layer.in_forest, layer.on_stones))
 		material.set_shader_parameter(&"patchiness", layer.patchiness)
 		material.set_shader_parameter(&"reach", distance * layer.reach)
+		material.set_shader_parameter(&"thinning", thinning)
 		material.set_shader_parameter(&"grows_tall", layer.grows_tall)
 		material.set_shader_parameter(&"sway", layer.sway)
 		material.set_shader_parameter(&"color_a", layer.color_a)
@@ -258,18 +288,24 @@ func _update_patches(here: Vector2) -> void:
 			# Etwas Vorrat, denn bis zur nächsten Prüfung läuft die Kamera CHECK_STEP Meter weit.
 			var is_near: bool = wanted[key] < distance * _layers[index].reach + CHECK_STEP * 1.5
 			var node: MultiMeshInstance3D = _patches[key][index]
-			if is_near and node == null and not _can_grow(_layers[index], key, zone):
+			if not is_near:
+				if node != null:
+					node.queue_free()
+					_patches[key][index] = null
 				continue
-			if is_near and node == null:
-				_patches[key][index] = _add_patch(key, index, _zones[zone])
-			elif not is_near and node != null:
-				node.queue_free()
-				_patches[key][index] = null
+			var growth: float = _growth_in(_layers[index], key, zone)
+			if growth <= LEAST_GROWTH:
+				continue
+			if node == null:
+				node = _add_patch(key, index, _zones[zone])
+				_patches[key][index] = node
+			# Bis zur nächsten Prüfung kommt die Kamera höchstens CHECK_STEP Meter (und etwas) näher.
+			var share: float = share_at((wanted[key] - CHECK_STEP * 1.5) / (distance * _layers[index].reach), thinning)
+			node.multimesh = _mesh_for(index, growth, wanted[key] > SIMPLE_FROM, share)
 
 
 func _add_patch(key: Vector2i, index: int, zone: ZoneCover) -> MultiMeshInstance3D:
 	var node := MultiMeshInstance3D.new()
-	node.multimesh = _meshes[index]
 	node.material_override = zone.materials[index]
 	node.position = Vector3(key.x * PATCH_SIZE, 0.0, key.y * PATCH_SIZE)
 	node.custom_aabb = AABB(Vector3(-0.5, zone.low - 0.5, -0.5), Vector3(PATCH_SIZE + 1.0, zone.high - zone.low + 2.0, PATCH_SIZE + 1.0))
@@ -293,19 +329,42 @@ func _visible_count(mesh: MultiMesh) -> int:
 	return int(mesh.instance_count * density / MAX_DENSITY)
 
 
+## Anteil der Stücke, die in dieser Entfernung (0–1 der Reichweite) noch zu sehen sind. Gleiche Formel wie «room» im Shader.
+static func share_at(far: float, thin: float) -> float:
+	return clampf((1.175 - far) / (0.35 + thin * 0.5), 0.0, 1.0)
+
+
+# Die Stellen für eine Sorte: Dichtestufe passend zum Bewuchs, aus der Ferne mit einfacherer Form.
+func _mesh_for(index: int, growth: float, simple: bool, share: float) -> MultiMesh:
+	var level: int = 0
+	while level < GROWTH_LEVELS.size() - 1 and GROWTH_LEVELS[level] < growth:
+		level += 1
+	var far_level: int = 0
+	while far_level < FAR_SHARES.size() - 1 and FAR_SHARES[far_level] < share:
+		far_level += 1
+	var key := Vector4i(index, level, int(simple and CoverMeshes.has_simple(_layers[index].shape)), far_level)
+	if not _meshes.has(key):
+		_meshes[key] = _scatter_mesh(_layers[index], key)
+	return _meshes[key]
+
+
 # Zufällige Stellen in einem Fleck, für alle Flecken dieselben. Gemischt, damit «visible_instance_count» überall ausdünnt.
-func _scatter_mesh(layer: CoverLayer, index: int) -> MultiMesh:
+# INSTANCE_CUSTOM.x sagt, ab welchem Bewuchs ein Stück erscheint; eine Dichtestufe enthält nur Stücke bis zu ihrem Wert.
+# INSTANCE_CUSTOM.y sagt, bis zu welcher Entfernung es zu sehen ist; für ferne Flecken fehlen die übrigen ganz.
+func _scatter_mesh(layer: CoverLayer, key: Vector4i) -> MultiMesh:
+	var level: float = GROWTH_LEVELS[key.y]
+	var share: float = FAR_SHARES[key.w]
 	var mesh := MultiMesh.new()
 	mesh.transform_format = MultiMesh.TRANSFORM_3D
 	mesh.use_custom_data = true
-	mesh.mesh = CoverMeshes.build(layer.shape)
-	mesh.instance_count = int(layer.per_square_meter * PATCH_SIZE * PATCH_SIZE * MAX_DENSITY)
+	mesh.mesh = CoverMeshes.build(layer.shape, key.z == 1)
+	mesh.instance_count = int(layer.per_square_meter * PATCH_SIZE * PATCH_SIZE * MAX_DENSITY * level * share)
 	var rng := RandomNumberGenerator.new()
-	rng.seed = 7000 + index
+	rng.seed = 7000 + key.x
 	for number: int in mesh.instance_count:
 		var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(layer.size.x, layer.size.y))
 		mesh.set_instance_transform(number, Transform3D(basis, Vector3(rng.randf(), 0.0, rng.randf()) * PATCH_SIZE))
-		mesh.set_instance_custom_data(number, Color(rng.randf(), rng.randf(), rng.randf(), rng.randf()))
+		mesh.set_instance_custom_data(number, Color(rng.randf() * level, rng.randf() * share, rng.randf(), rng.randf()))
 	mesh.visible_instance_count = _visible_count(mesh)
 	return mesh
 

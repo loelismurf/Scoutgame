@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/foliage.gdshader" id="shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/models/micro_detail.png" id="detail"]
+[ext_resource type="Texture2D" path="res://assets/textures/models/scan_moss_albedo.png" id="albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/models/scan_moss_normal.jpg" id="normal"]
+
+[resource]
+resource_name = "scan_moss"
+shader = ExtResource("shader")
+shader_parameter/detail_texture = ExtResource("detail")
+shader_parameter/albedo_texture = ExtResource("albedo")
+shader_parameter/normal_texture = ExtResource("normal")
+shader_parameter/normal_amount = 0.6
+shader_parameter/wind_strength = 0.08
+shader_parameter/detail_color = 0.3
+shader_parameter/backlight_color = Color(0.1, 0.13, 0.04, 1)
+shader_parameter/tint = Color(1.15, 1.2, 1, 1)

@@ -18,6 +18,9 @@ uniform sampler2D depth_texture : hint_depth_texture, filter_nearest, repeat_dis
 uniform sampler2D screen_texture : hint_screen_texture, filter_linear, repeat_disable;
 #endif
 
+// Spiegelung von Ufer, Bäumen und Steg: Schritte pro Bildpunkt (Grafikprofil). 0 = nur der Himmel spiegelt sich.
+global uniform int water_mirror_steps;
+
 group_uniforms Tiefe;
 /** So viel Licht jeder Farbe geht pro Meter Wasser verloren. */
 uniform vec3 absorption = vec3(0.60, 0.19, 0.18);
@@ -89,6 +92,47 @@ vec3 view_point(mat4 inverse_projection, vec2 uv, float depth) {
 	return point.xyz / point.w;
 }
 
+#if CURRENT_RENDERER != RENDERER_COMPATIBILITY
+// Verfolgt den gespiegelten Blick durchs Bild, bis er auf etwas trifft. rgb = Farbe dort, a = Treffer (0 = Himmel).
+vec4 mirror(vec3 from, vec3 course, mat4 projection, mat4 inverse_projection, float grain) {
+	float reach = 0.35;
+	float before = 0.0;
+	float travelled = reach * (0.5 + grain);
+	for (int i = 0; i < water_mirror_steps; i++) {
+		vec3 point = from + course * travelled;
+		vec4 clip = projection * vec4(point, 1.0);
+		vec2 uv = clip.xy / clip.w * 0.5 + 0.5;
+		if (clip.w <= 0.0 || any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) {
+			return vec4(0.0);
+		}
+		float solid = view_point(inverse_projection, uv, textureLod(depth_texture, uv, 0.0).r).z;
+		float behind = solid - point.z;
+		if (behind > 0.0 && behind < max(reach * 1.6, 0.4)) {
+			// Treffer: zwischen den letzten zwei Punkten genauer suchen.
+			float low = before;
+			float high = travelled;
+			for (int k = 0; k < 5; k++) {
+				float middle = (low + high) * 0.5;
+				point = from + course * middle;
+				clip = projection * vec4(point, 1.0);
+				uv = clip.xy / clip.w * 0.5 + 0.5;
+				if (view_point(inverse_projection, uv, textureLod(depth_texture, uv, 0.0).r).z > point.z) {
+					high = middle;
+				} else {
+					low = middle;
+				}
+			}
+			vec2 rim = smoothstep(vec2(0.0), vec2(0.08), uv) * smoothstep(vec2(0.0), vec2(0.08), 1.0 - uv);
+			return vec4(textureLod(screen_texture, uv, 0.0).rgb, rim.x * rim.y);
+		}
+		before = travelled;
+		reach *= 1.22;
+		travelled += reach;
+	}
+	return vec4(0.0);
+}
+#endif
+
 void fragment() {
 	float calm = 1.0 / (1.0 + length(VERTEX) / calm_distance);
 	vec2 slope;
@@ -130,6 +174,7 @@ void fragment() {
 	foam = max(foam, (1.0 - smoothstep(0.0, foam_depth, deep + (slope.x + slope.y) * 0.4 + 0.03 * sin(TIME * 1.1 + UV.y * 3.0))) * 0.4) * edge;
 	float glancing = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 5.0);
 	vec3 place = (INV_VIEW_MATRIX * vec4(ground, 1.0)).xyz;
+	float mirrored = 0.0; // Anteil des Himmels, der hinter gespiegelten Bäumen verschwindet
 	float net = caustics(place.xz) * smoothstep(0.05, 0.6, deep) * exp(-deep * 0.35) * caustic_light;
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 	float covered = 1.0 - dot(passes, vec3(0.3, 0.45, 0.25));
@@ -140,7 +185,18 @@ void fragment() {
 	ALBEDO = mix(deep_color * (1.0 - passes), foam_color, foam);
 	EMISSION = below * passes * (1.0 - foam) * (1.0 - glancing);
 	ALPHA = edge;
+	if (water_mirror_steps > 0 && foam < 0.9) {
+		// Für die Spiegelung ist das Wasser ruhiger als für den Glanz, sonst zerfällt das Bild der Bäume.
+		vec3 calm_normal = normalize(mix(mix(upright, up, is_stream), NORMAL, 0.12));
+		vec3 course = reflect(-VIEW, calm_normal);
+		float grain = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
+		vec4 seen = mirror(VERTEX, course, PROJECTION_MATRIX, INV_PROJECTION_MATRIX, grain);
+		// Als eigenes Leuchten statt über RADIANCE: Das würde die globale Beleuchtung (SDFGI) wieder überschreiben.
+		float share = 0.02 + 0.98 * pow(1.0 - clamp(dot(calm_normal, VIEW), 0.0, 1.0), 5.0);
+		mirrored = seen.a * (1.0 - foam);
+		EMISSION = EMISSION * (1.0 - share * mirrored) + seen.rgb * share * mirrored;
+	}
 #endif
 	ROUGHNESS = mix(0.06, 0.6, foam);
-	SPECULAR = 0.5;
+	SPECULAR = 0.5 * (1.0 - mirrored);
 }

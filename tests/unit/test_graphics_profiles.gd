@@ -27,10 +27,11 @@ func test_higher_profiles_never_show_less() -> void:
 		previous = profile
 
 
+## Ultra rechnet schon bei 1080 Zeilen etwas weniger und lässt FSR 2 auffüllen: schärferes Laub als mit MSAA und TAA (E-100).
 func test_forward_plus_profiles_fill_up_big_screens() -> void:
 	for profile: GraphicsProfile in Graphics.profiles():
 		var expected: bool = profile.renderer == GraphicsProfile.FORWARD_PLUS
-		assert_eq(profile.use_fsr and profile.sharp_lines >= 1080, expected, profile.id)
+		assert_eq(profile.use_fsr and profile.sharp_lines >= (720 if profile.id == "ultra" else 1080), expected, profile.id)
 
 
 func test_weak_pcs_use_compatibility_and_top_profiles_forward_plus() -> void:
@@ -40,6 +41,12 @@ func test_weak_pcs_use_compatibility_and_top_profiles_forward_plus() -> void:
 		assert_eq(Graphics.find_profile(profile_id).renderer, GraphicsProfile.FORWARD_PLUS, profile_id)
 	var ultra: GraphicsProfile = Graphics.find_profile("ultra")
 	assert_true(ultra.sdfgi and ultra.volumetric_fog and ultra.ssao, "Ultra zeigt alle Effekte")
+
+
+func test_ultra_is_only_offered_on_pcs() -> void:
+	for profile: GraphicsProfile in Graphics.profiles():
+		assert_true(Graphics.is_offered(profile, false), "%s auf dem PC" % profile.id)
+		assert_eq(Graphics.is_offered(profile, true), profile.id != "ultra", "%s auf Android" % profile.id)
 
 
 func test_first_start_profiles_exist() -> void:
@@ -53,4 +60,41 @@ func test_project_renderer_constant_matches_project_file() -> void:
 	# Godot schreibt Standardwerte nicht in die Datei: Fehlt die Zeile, gilt «forward_plus».
 	var renderer: String = project.get_value("rendering", "renderer/rendering_method", GraphicsProfile.FORWARD_PLUS)
 	assert_eq(renderer, Graphics.PROJECT_RENDERER)
+	assert_eq(int(project.get_value("rendering", "anti_aliasing/quality/msaa_3d", 0)), int(Graphics.PROJECT_MSAA), "Kantenglättung")
 	assert_eq(project.get_value("application", "config/project_settings_override"), Graphics.RENDERER_OVERRIDE_PATH)
+
+
+## Das Fenster «Grafik» zeigt jeden Wert des Profils; neue Werte brauchen einen Eintrag in graphics_options.tres.
+func test_every_profile_value_can_be_changed() -> void:
+	# earth_tint gehört zur gescannten Natur, resolution_scale hat einen eigenen Regler.
+	var fixed: Array[String] = ["id", "display_name", "description", "order", "desktop_only", "earth_tint", "resolution_scale"]
+	for entry: Dictionary in (GraphicsProfile as Script).get_script_property_list():
+		if entry.usage & PROPERTY_USAGE_STORAGE and entry.name not in fixed:
+			assert_not_null(GraphicsOptionList.main().find(entry.name), "%s fehlt in graphics_options.tres" % entry.name)
+
+
+func test_options_fit_all_profiles() -> void:
+	for option: GraphicsOption in GraphicsOptionList.main().options:
+		assert_false(option.label.is_empty() or option.group.is_empty() or option.hint.is_empty(), "%s: Texte" % option.property)
+		assert_eq(option.choices.size(), option.choice_names.size(), "%s: Namen" % option.property)
+		for profile: GraphicsProfile in Graphics.profiles():
+			var value: Variant = profile.get(option.property)
+			assert_not_null(value, "%s gibt es im Profil" % option.property)
+			if option.is_slider():
+				assert_between(float(value), option.lowest, option.highest, "%s in %s" % [option.property, profile.id])
+
+
+## Mit V-Sync steht jedes Bild gleich lang, darum muss die Grenze zum Bildschirm passen.
+func test_frame_limit_fits_the_screen() -> void:
+	for example: Array in [[60, 60.0, 0], [60, 59.94, 0], [60, 75.0, 0], [60, 100.0, 50], [60, 120.0, 60], [60, 144.0, 72], [60, 165.0, 55], [60, 240.0, 60], [30, 60.0, 30], [0, 144.0, 0]]:
+		assert_eq(Graphics.engine_limit(example[0], example[1], true), example[2], "%d bei %d Hz" % [example[0], example[1]])
+	assert_eq(Graphics.engine_limit(60, 144.0, false), 60, "ohne V-Sync genau der gewählte Wert")
+	assert_eq(Graphics.engine_limit(60, -1.0, true), 60, "Bildschirm unbekannt")
+
+
+func test_effect_scenes_are_prepared_while_loading() -> void:
+	var config: LoadingConfig = load("res://data/balancing/loading.tres")
+	var paths: Array[String] = ShaderWarmup.scene_paths(config.warm_folders)
+	assert_gt(paths.size(), 0)
+	for path: String in paths:
+		assert_true(ResourceLoader.exists(path), path)

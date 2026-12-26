@@ -1,0 +1,108 @@
+[gd_resource type="Resource" script_class="NatureSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/nature_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://scripts/data_types/scatter_layer.gd" id="2_layer"]
+[ext_resource type="PackedScene" path="res://assets/models/scans/scan_sapling.glb" id="s_sapling"]
+[ext_resource type="PackedScene" path="res://assets/models/scans/scan_fern.glb" id="s_fern"]
+[ext_resource type="PackedScene" path="res://assets/models/scans/scan_grass.glb" id="s_grass"]
+[ext_resource type="PackedScene" path="res://assets/models/scans/scan_rock_small.glb" id="s_rock_small"]
+
+[ext_resource type="PackedScene" path="res://assets/models/scans/scan_branch.glb" id="s_branch"]
+[ext_resource type="PackedScene" path="res://assets/models/scans/scan_branch_thick.glb" id="s_branch_thick"]
+
+[sub_resource type="Resource" id="Layer_branches"]
+script = ExtResource("2_layer")
+name = "Fallholz"
+scenes = Array[PackedScene]([ExtResource("s_branch"), ExtResource("s_branch"), ExtResource("s_branch_thick")])
+area = Rect2(-512, -512, 500, 1024)
+spacing = 11.0
+noise_threshold = -0.4
+min_scale = 0.4
+max_scale = 0.9
+clearance = 1.5
+max_slope = 35.0
+follows_vegetation_setting = true
+visibility_distance = 90.0
+grows_in_snow = false
+on_meadows = 1
+in_wildland = 1
+seed = 64
+
+[sub_resource type="Resource" id="Layer_sapling"]
+script = ExtResource("2_layer")
+name = "Jungwuchs"
+scenes = Array[PackedScene]([ExtResource("s_sapling")])
+area = Rect2(-512, -512, 500, 1024)
+spacing = 7.0
+noise_threshold = -0.3
+min_scale = 0.45
+max_scale = 1.35
+clearance = 1.5
+max_slope = 38.0
+follows_vegetation_setting = true
+visibility_distance = 170.0
+grows_in_snow = false
+on_meadows = 1
+in_wildland = 1
+seed = 61
+
+[sub_resource type="Resource" id="Layer_fern"]
+script = ExtResource("2_layer")
+name = "Farndickicht"
+scenes = Array[PackedScene]([ExtResource("s_fern"), ExtResource("s_fern"), ExtResource("s_grass")])
+area = Rect2(-512, -512, 500, 1024)
+spacing = 1.9
+noise_threshold = -0.35
+min_scale = 0.6
+max_scale = 1.5
+clearance = 0.7
+max_slope = 40.0
+follows_vegetation_setting = true
+visibility_distance = 65.0
+grows_in_snow = false
+on_meadows = 1
+in_wildland = 1
+seed = 62
+
+[sub_resource type="Resource" id="Layer_stones"]
+script = ExtResource("2_layer")
+name = "Waldsteine"
+scenes = Array[PackedScene]([ExtResource("s_rock_small")])
+area = Rect2(-512, -512, 500, 1024)
+spacing = 9.0
+noise_threshold = -0.4
+min_scale = 0.35
+max_scale = 1.1
+clearance = 0.8
+max_slope = 45.0
+follows_vegetation_setting = true
+visibility_distance = 80.0
+grows_in_snow = false
+on_meadows = 1
+in_wildland = 1
+seed = 63
+
+[resource]
+script = ExtResource("1_set")
+models = Dictionary[String, String]({
+"bush_hazel": "scan_bush_hazel",
+"bush_round": "scan_bush_round",
+"fern": "scan_fern",
+"grass_tuft": "scan_grass",
+"grass_tuft_dry": "scan_flowers",
+"moss_patch": "scan_moss",
+"rock_large": "scan_rock_large",
+"rock_small": "scan_rock_small",
+"tree_beech_old": "scan_tree_beech_old",
+"tree_birch": "scan_tree_birch",
+"tree_larch": "scan_tree_larch",
+"tree_leaf": "scan_tree_leaf",
+"tree_maple": "scan_tree_maple",
+"tree_pine": "scan_tree_pine",
+"tree_pine_tall": "scan_tree_pine_tall",
+"tree_stump": "scan_stump",
+"tree_stump_broken": "scan_stump",
+"tree_stump_fungus": "scan_stump_old",
+"tree_treehouse": "scan_tree_treehouse"
+})
+extra_layers = Array[ExtResource("2_layer")]([SubResource("Layer_sapling"), SubResource("Layer_fern"), SubResource("Layer_stones"), SubResource("Layer_branches")])

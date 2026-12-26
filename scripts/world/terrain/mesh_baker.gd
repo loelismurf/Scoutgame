@@ -49,6 +49,9 @@ static func bake(scene: PackedScene) -> Array[Stage]:
 
 # Fasst Teile zu einem Mesh zusammen, eine Fläche pro Material.
 static func _merge(root: Node, parts: Array) -> ArrayMesh:
+	# Scans bestehen pro Stufe aus einem Teil. Unverändert übernommen behalten sie die Detailstufen aus dem Import.
+	if parts.size() == 1 and root.scene_file_path.begins_with(NatureSet.MODEL_FOLDER):
+		return (parts[0] as MeshInstance3D).mesh as ArrayMesh
 	var mesh: ArrayMesh = ArrayMesh.new()
 	var palette_tool: SurfaceTool = null
 	var other_tools: Dictionary[Material, SurfaceTool] = {}

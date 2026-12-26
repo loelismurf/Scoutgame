@@ -1032,6 +1032,7 @@ common/physics_interpolation=true
 
 [rendering]
 
+anti_aliasing/quality/msaa_3d=1
 textures/default_filters/anisotropic_filtering_level=4
 
 [shader_globals]
@@ -1040,9 +1041,29 @@ daylight={
 "type": "color",
 "value": Color(1, 1, 1, 1)
 }
+ground_relief_steps={
+"type": "int",
+"value": 0
+}
+earth_tint={
+"type": "vec3",
+"value": Vector3(1, 1, 1)
+}
+leaf_glow={
+"type": "float",
+"value": 0.0
+}
 near_detail_reach={
 "type": "float",
 "value": 25.0
+}
+water_mirror_steps={
+"type": "int",
+"value": 0
+}
+wet_gloss={
+"type": "float",
+"value": 0.0
 }
 wetness={
 "type": "float",

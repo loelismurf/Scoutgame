@@ -10,6 +10,9 @@ shader_type spatial;
 render_mode cull_disabled, diffuse_burley, specular_disabled, alpha_to_coverage;
 
 uniform sampler2D albedo_texture : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
+// Nur für Zweige aus Scans (Profil Ultra): Normalen der einzelnen Blätter. 0 = aus.
+uniform sampler2D normal_texture : hint_normal, filter_linear_mipmap, repeat_disable;
+uniform float normal_amount : hint_range(0.0, 2.0) = 0.0;
 uniform vec3 tint : source_color = vec3(1.0);
 uniform float alpha_scissor : hint_range(0.0, 1.0) = 0.4;
 // Licht, das durch die Blätter scheint (Gegenlicht).
@@ -28,6 +31,8 @@ uniform sampler2D detail_texture : hint_default_white, filter_linear_mipmap, rep
 uniform float detail_repeat = 14.0;
 uniform float detail_color : hint_range(0.0, 2.0) = 0.6;
 global uniform float near_detail_reach;
+// So stark scheint die Sonne durchs Blatt (Grafikprofil, 0 = nur backlight_color).
+global uniform float leaf_glow;
 
 varying float brightness;
 varying float height_above_ground;
@@ -75,6 +80,10 @@ void fragment() {
 	ALPHA_TEXTURE_COORDINATE = UV * vec2(textureSize(albedo_texture, 0));
 	// Die Normalen zeigen aus der Krone heraus; Blattrückseiten sollen gleich hell sein wie Vorderseiten.
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
+	if (normal_amount > 0.0) {
+		NORMAL_MAP = texture(normal_texture, UV).xyz;
+		NORMAL_MAP_DEPTH = normal_amount;
+	}
 	ROUGHNESS = 0.9;
-	BACKLIGHT = backlight_color;
+	BACKLIGHT = backlight_color + ALBEDO * vec3(1.0, 1.15, 0.5) * leaf_glow;
 }

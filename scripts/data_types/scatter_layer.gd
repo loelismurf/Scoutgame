@@ -60,6 +60,12 @@ enum InWildland {
 @export var floats: bool = false
 
 
+## Gras, Farn, Blumen: klein und nur aus der Nähe zu sehen (Büsche gehören nicht dazu).
+func is_small_plant() -> bool:
+	const FARTHEST: float = 100.0
+	return follows_vegetation_setting and visibility_distance > 0.0 and visibility_distance <= FARTHEST
+
+
 ## Gehört die Schicht an oder in einen See?
 func grows_in_lake() -> bool:
 	return lake_depth != Vector2.ZERO

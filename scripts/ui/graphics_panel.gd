@@ -1,4 +1,5 @@
-# Fenster «Grafik»: Profil (Sehr niedrig … Ultra), Render-Auflösung, Bildrate, V-Sync.
+# Fenster «Grafik»: Profil (Sehr niedrig … Ultra), Render-Auflösung, Bildrate, V-Sync und darunter jede Einstellung einzeln.
+# Die einzelnen Einstellungen kommen aus data/balancing/graphics_options.tres, nach Gruppen zum Aufklappen.
 # Jede Änderung gilt sofort und wird gespeichert (Autoload Graphics, user://settings.cfg).
 # Ein Profil mit anderem Renderer wirkt erst nach einem Neustart – das Fenster sagt das an.
 class_name GraphicsPanel
@@ -9,12 +10,18 @@ const RENDERER_NAMES: Dictionary[String, String] = {
 	GraphicsProfile.COMPATIBILITY: "Compatibility (für schwache PCs)",
 }
 
+const CHANGED_COLOR: Color = Color(0.6, 0.25, 0.1)
+
+var _open_groups: Dictionary[String, bool] = {}
+var _reset_button: Button
+var _option_box: VBoxContainer
 var _profile_button: OptionButton
 var _description: Label
 var _restart_hint: Label
 var _scale_slider: HSlider
 var _scale_label: Label
 var _fps_button: OptionButton
+var _fps_hint: Label
 var _vsync_box: CheckBox
 var _show_fps_box: CheckBox
 var _show_minimap_box: CheckBox
@@ -67,13 +74,19 @@ func refresh() -> void:
 	for fps: int in Graphics.FPS_CHOICES:
 		_fps_button.add_item("unbegrenzt" if fps == 0 else tr("%d Bilder/s") % fps)
 		_fps_button.set_item_metadata(_fps_button.item_count - 1, fps)
-	_fps_button.item_selected.connect(func(index: int) -> void: Graphics.set_max_fps(int(_fps_button.get_item_metadata(index))))
+	_fps_button.item_selected.connect(func(index: int) -> void:
+		Graphics.set_max_fps(int(_fps_button.get_item_metadata(index)))
+		_show_fps_hint())
 	fps_row.add_child(_fps_button)
 	add_content(fps_row)
+	_fps_hint = make_label("", 15)
+	add_content(_fps_hint)
 
 	_vsync_box = CheckBox.new()
 	_vsync_box.text = "V-Sync (kein Bildreissen, an den Bildschirm gekoppelt)"
-	_vsync_box.toggled.connect(Graphics.set_vsync)
+	_vsync_box.toggled.connect(func(is_on: bool) -> void:
+		Graphics.set_vsync(is_on)
+		_show_fps_hint())
 	add_content(_vsync_box)
 	_show_fps_box = CheckBox.new()
 	_show_fps_box.text = "Bildrate oben rechts anzeigen"
@@ -83,6 +96,17 @@ func refresh() -> void:
 	_show_minimap_box.text = "Minikarte unten rechts anzeigen"
 	_show_minimap_box.toggled.connect(Graphics.set_show_minimap)
 	add_content(_show_minimap_box)
+	add_content(HSeparator.new())
+	add_content(make_label("Einzelne Einstellungen", 18))
+	add_content(make_label("Das Profil ist nur der Ausgangspunkt. Geändertes ist farbig.", 15))
+	_reset_button = Button.new()
+	_reset_button.text = "Auf Werte des Profils zurücksetzen"
+	_reset_button.pressed.connect(func() -> void:
+		Graphics.reset_values()
+		_show_values())
+	add_content(_reset_button)
+	_option_box = VBoxContainer.new()
+	add_content(_option_box)
 	_show_values()
 
 
@@ -101,7 +125,7 @@ func _show_values() -> void:
 	for index: int in _profile_button.item_count:
 		if _profile_button.get_item_metadata(index) == profile.id:
 			_profile_button.select(index)
-	_description.text = tr("%s\nRenderer: %s") % [profile.description, RENDERER_NAMES.get(profile.renderer, profile.renderer)]
+	_description.text = tr("%s\nRenderer: %s") % [tr(profile.description) + ("\n" + tr("Mit eigenen Änderungen.") if Graphics.is_customized() else ""), RENDERER_NAMES.get(profile.renderer, profile.renderer)]
 	_restart_hint.text = "Dieses Profil braucht einen anderen Renderer – er wird nach einem Neustart des Spiels aktiv." \
 		if Graphics.needs_restart() else ""
 	_restart_hint.visible = Graphics.needs_restart()
@@ -111,10 +135,134 @@ func _show_values() -> void:
 		if int(_fps_button.get_item_metadata(index)) == Graphics.max_fps:
 			_fps_button.select(index)
 	_vsync_box.set_pressed_no_signal(Graphics.vsync)
+	_show_fps_hint()
 	_upscaling_box.set_pressed_no_signal(Graphics.use_upscaling)
 	_upscaling_box.disabled = profile.sharp_lines <= 0
 	_show_fps_box.set_pressed_no_signal(Graphics.show_fps)
 	_show_minimap_box.set_pressed_no_signal(Graphics.show_minimap)
+	_reset_button.disabled = not Graphics.is_customized()
+	_show_options()
+
+
+# Mit V-Sync passt sich die Bildrate dem Bildschirm an; dann steht hier, was wirklich gilt.
+func _show_fps_hint() -> void:
+	var limit: int = Graphics.shown_limit()
+	_fps_hint.visible = Graphics.max_fps > 0 and limit > 0 and limit != Graphics.max_fps
+	_fps_hint.text = tr("Passend zu deinem Bildschirm sind es %d Bilder pro Sekunde, damit es gleichmässig läuft.") % limit
+
+
+# Alle Einstellungen neu aufbauen: pro Gruppe ein Knopf zum Aufklappen, darunter ihre Zeilen.
+func _show_options() -> void:
+	for child: Node in _option_box.get_children():
+		_option_box.remove_child(child)
+		child.queue_free()
+	var rows: Dictionary[String, VBoxContainer] = {}
+	for option: GraphicsOption in GraphicsOptionList.main().options:
+		if not rows.has(option.group):
+			rows[option.group] = _add_group(option.group)
+		rows[option.group].add_child(_make_option_row(option))
+
+
+func _add_group(group: String) -> VBoxContainer:
+	var rows := VBoxContainer.new()
+	rows.visible = _open_groups.get(group, false)
+	var button := Button.new()
+	button.toggle_mode = true
+	button.button_pressed = rows.visible
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.text = group
+	button.toggled.connect(func(is_open: bool) -> void:
+		_open_groups[group] = is_open
+		rows.visible = is_open)
+	_option_box.add_child(button)
+	_option_box.add_child(rows)
+	return rows
+
+
+func _make_option_row(option: GraphicsOption) -> Control:
+	var value: Variant = Graphics.current_profile().get(option.property)
+	var is_usable: bool = Graphics.can_change(option)
+	var row := HBoxContainer.new()
+	row.name = String(option.property)
+	row.tooltip_text = "%s %s" % [tr(option.hint), _cost_text(option.cost)]
+	row.modulate.a = 1.0 if is_usable else 0.5
+	var label: Label = _make_fixed_label(option.label)
+	label.custom_minimum_size.x = 260.0
+	if Graphics.is_custom_value(option.property):
+		label.add_theme_color_override("font_color", CHANGED_COLOR)
+	row.add_child(label)
+	if option.is_slider():
+		_add_slider(row, option, value, is_usable)
+	elif not option.choices.is_empty():
+		_add_choice(row, option, value, is_usable)
+	else:
+		var box := CheckBox.new()
+		box.button_pressed = value
+		box.disabled = not is_usable
+		box.toggled.connect(_set_option.bind(option.property))
+		row.add_child(box)
+	for child: Control in row.get_children():
+		child.tooltip_text = row.tooltip_text
+	return row
+
+
+func _cost_text(cost: GraphicsOption.Cost) -> String:
+	match cost:
+		GraphicsOption.Cost.LITTLE:
+			return tr("Kostet wenig Leistung.")
+		GraphicsOption.Cost.SOME:
+			return tr("Kostet Leistung.")
+		GraphicsOption.Cost.MUCH:
+			return tr("Kostet viel Leistung.")
+	return ""
+
+
+func _add_slider(row: HBoxContainer, option: GraphicsOption, value: float, is_usable: bool) -> void:
+	var number: Label = _make_fixed_label("")
+	number.custom_minimum_size.x = 72.0
+	number.text = option.text_of(value)
+	var slider := HSlider.new()
+	slider.min_value = option.lowest
+	slider.max_value = option.highest
+	slider.step = option.step
+	slider.value = value
+	slider.editable = is_usable
+	slider.scrollable = false  # sonst verstellt das Mausrad Werte beim Blättern
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	slider.value_changed.connect(func(new_value: float) -> void: number.text = option.text_of(new_value))
+	# Mit der Maus gilt der Wert beim Loslassen (manche Werte bauen die Landschaft neu), mit Tasten oder Gamepad beim Weitergehen.
+	slider.drag_ended.connect(func(has_changed: bool) -> void:
+		if has_changed:
+			_set_option(slider.value, option.property))
+	slider.focus_exited.connect(func() -> void:
+		if is_inside_tree() and not is_equal_approx(slider.value, snappedf(value, option.step)):
+			_set_option.call_deferred(slider.value, option.property))
+	row.add_child(slider)
+	row.add_child(number)
+
+
+func _add_choice(row: HBoxContainer, option: GraphicsOption, value: Variant, is_usable: bool) -> void:
+	var button := OptionButton.new()
+	button.disabled = not is_usable
+	for index: int in option.choices.size():
+		button.add_item(option.choice_names[index])
+		button.set_item_metadata(index, option.choices[index])
+	var chosen: int = option.choices.find(value)
+	if chosen < 0:  # Das Profil benutzt einen Wert zwischen den Angeboten.
+		chosen = button.item_count
+		button.add_item(option.text_of(value))
+		button.set_item_metadata(chosen, value)
+	button.select(chosen)
+	button.item_selected.connect(func(index: int) -> void: _set_option(button.get_item_metadata(index), option.property))
+	row.add_child(button)
+
+
+func _set_option(value: Variant, property: StringName) -> void:
+	if value == Graphics.current_profile().get(property):
+		return
+	Graphics.set_value(property, value)
+	_show_values.call_deferred()
 
 
 func _make_fixed_label(text: String) -> Label:

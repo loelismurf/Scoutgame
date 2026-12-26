@@ -11,7 +11,10 @@ Technik: [E-023](entscheidungen.md).
 | **Niedrig** | Compatibility | 300 m | 50 % | bis 38 m | 1 Stufe, 60 m | – | MSAA 2× |
 | **Mittel** | Forward+ | 450 m | 75 % | bis 55 m | 2 Stufen, 100 m | Umgebungsverdeckung, Leuchten | FXAA |
 | **Hoch** (Standard) | Forward+ | 650 m | 100 % | bis 75 m | 4 Stufen, 160 m, weich | + indirektes Licht, volumetrischer Nebel | MSAA 2× |
-| **Ultra** | Forward+ | 900 m | 100 % | bis 110 m | 4 Stufen, 200 m, weich, Gras wirft Schatten | + globale Beleuchtung (SDFGI) | MSAA 4× + TAA |
+| **Ultra** | Forward+ | 900 m | 100 % | bis 95 m | 4 Stufen, 160 m, weich, Gras wirft Schatten | + globale Beleuchtung (SDFGI), gescannte Natur, räumliche Wolken, Spiegelungen, Pfützen, Bodenrelief | FSR 2 (ab 810 Zeilen) |
+
+«Ultra» braucht eine Grafikkarte wie die RTX 3060 und fehlt auf Android (`desktop_only`, E-100). Was es zusätzlich zeigt:
+[Umgebung im Profil Ultra](../grafik/ultra-umgebung.md).
 
 ### Grosse Bildschirme (2K, 4K) und Feinstruktur (E-079)
 
@@ -19,7 +22,7 @@ Technik: [E-023](entscheidungen.md).
 |---|---|---|---|
 | Mittel | 14 m | 1,0 | 1080 Zeilen |
 | Hoch | 24 m | 1,0 | 1080 Zeilen |
-| Ultra | 38 m | 1,4 | 1260 Zeilen |
+| Ultra | 38 m | 1,25 | 810 Zeilen (vor E-100: 1260) |
 
 - **Auffüllen:** Ist das Fenster höher als `sharp_lines`, rechnet die Grafikkarte die 3D-Welt kleiner, und FSR 2 füllt auf. Schrift,
   Fenster und Symbole haben immer die volle Auflösung. Ausschalten: Fenster «Grafik», «2K und 4K mit FSR auffüllen».
@@ -28,7 +31,7 @@ Technik: [E-023](entscheidungen.md).
   `assets/materials/models/*.tres`.
 - **Eigene Shader und Bewegung:** Nie `POSITION` schreiben, sondern `VERTEX`. Sonst kennt FSR 2 die Bewegung nicht, und die Fläche verschmiert.
 
-Gemessen am 2026-12-25 (RTX 3060, stehend am Bahnhof / auf der Wiese, Bilder pro Sekunde, Bildschirm ohne V-Sync):
+Gemessen am 2026-12-25, vor E-100 (neue Werte für Ultra: [Umgebung im Profil Ultra](../grafik/ultra-umgebung.md#bildrate)) (RTX 3060, stehend am Bahnhof / auf der Wiese, Bilder pro Sekunde, Bildschirm ohne V-Sync):
 
 | Profil | Full HD | 2K | 4K | 4K vor E-079 |
 |---|---|---|---|---|
@@ -45,9 +48,54 @@ Zonen mit Bäumen und Häusern geladen werden. Gras und Blumen haben zusätzlich
 «Kleinkram am Boden» (`cover_distance`) ist dichtes Gras, Klee, Kiesel und Laub rund um die Kamera
 ([Welt und Zonen](welt-und-zonen.md#kleinkram-am-boden)). Gemessen am 2026-12-24 (RTX 3060, 1920 × 1080, auf der Wiese
 stehend / mit 25 m/s durch die Welt): Sehr niedrig 704 / 740 Bilder pro Sekunde, Niedrig 453 / 485, Hoch 161 / 156, Ultra 76 / 69.
-«Mittel» ist nicht gemessen. Beim Erscheinen einer neuen Zone dauern einzelne Bilder bis rund 40 ms.
+«Mittel» ist nicht gemessen. Aktuelle Werte für Hoch und Ultra: [Umgebung im Profil Ultra](../grafik/ultra-umgebung.md#bildrate).
 
 **Erster Start:** «Hoch» – oder «Niedrig», wenn Godot nur den Compatibility-Renderer starten konnte.
+
+## Alles einzeln einstellbar (E-101)
+
+Ein Profil ist nur der Ausgangspunkt. Im Fenster «Grafik» stehen darunter 49 Einstellungen in sechs Gruppen zum Aufklappen. Jede Änderung gilt
+sofort und wird gespeichert. Geändertes ist farbig, und ein Knopf stellt die Werte des Profils wieder her. Wählt man ein Profil neu, sind die
+eigenen Werte ebenfalls weg.
+
+- **Welche Einstellungen es gibt:** `data/balancing/graphics_options.tres` (Name, Erklärung, Grenzen, Kosten). Ein neuer Wert in
+  `graphics_profile.gd` braucht dort einen Eintrag, sonst schlägt `test_graphics_profiles.gd` fehl. Das Fenster zeigt ihn dann von selbst.
+- **Im Code:** `Graphics.current_profile()` liefert das Profil samt eigenen Werten. Die Dateien in `data/graphics/` bleiben unverändert.
+
+## Bildratengrenze (E-101)
+
+Voreingestellt sind höchstens 60 Bilder pro Sekunde, zur Wahl stehen 30 bis 240 oder unbegrenzt. Mit V-Sync passt `Graphics.engine_limit()` die
+Zahl an den Bildschirm an, weil sonst manche Bilder doppelt so lange stehen wie andere:
+
+| Bildschirm | 60 Hz | 75 Hz | 100 Hz | 120 Hz | 144 Hz | 165 Hz | 240 Hz |
+|---|---|---|---|---|---|---|---|
+| Gewählt 60, es läuft mit | 60 | 75 | 50 | 60 | 72 | 55 | 60 |
+
+Weicht die Zahl ab, steht das im Fenster. Ohne V-Sync gilt genau der gewählte Wert.
+
+## Shader werden vor dem Spiel vorbereitet (E-101)
+
+Ein Shader, der erst beim ersten Zeichnen übersetzt wird, hält das Bild kurz an. Drei Dinge verhindern das:
+
+1. `ShaderWarmup` (`scripts/effects/shader_warmup.gd`) zeigt hinter dem Ladebild jedes Material der Welt einmal winzig klein, dazu alle Pflanzen in
+   jeder Detailstufe, Effekte, Fische und Wasserpflanzen. Neue Effekte in `scenes/effects/` sind von selbst dabei (`warm_folders` in
+   `data/balancing/loading.tres`).
+2. Godot bereitet Shader nur für die Kantenglättung vor, die beim Programmstart gilt. Darum schreibt `Graphics` sie in
+   `user://graphics_override.cfg`. Wechselt man Profil oder MSAA im laufenden Spiel, kann es bis zum nächsten Start einzelne Stocker geben.
+3. Beim Export der Exe die Option **Shader Baker** (`shader_baker/enabled`) einschalten. Dann liegen die Shader schon übersetzt im Spiel, und auch
+   der erste Start ist schnell. Eine Export-Vorlage gibt es noch nicht.
+
+Nachmessen (nach neuen Materialien oder Effekten). `Flaeche` und `ZEICHNEN` müssen nach dem Laden überall 0 sein; `Feinschliff` läuft im Hintergrund und
+stört nicht:
+
+```powershell
+& "D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe" --path . res://tests/shader_probe.tscn -- --grafik=hoch
+```
+
+Die Messung liest die Kantenglättung aus der echten Startdatei. Für ein anderes Profil das Spiel vorher einmal mit diesem Profil starten.
+
+**Neue Zonen** ruckelten ebenfalls, aber nicht wegen der Shader: Eine Zone kam mit allen Bäumen und bis zu 900 Stämmen in einem einzigen Bild in die Welt.
+`WorldStreamer` verteilt sie jetzt auf viele Bilder (`DRAWINGS_PER_PART`, `TRUNKS_PER_PART`). Die Zone, in der jemand steht, ist weiterhin sofort vollständig.
 
 ## Dateien
 
@@ -58,8 +106,10 @@ stehend / mit 25 m/s durch die Welt): Sehr niedrig 704 / 740 Bilder pro Sekunde,
 | `scripts/settings/graphics.gd` | Autoload `Graphics`: laden, speichern, anwenden |
 | `scripts/ui/graphics_panel.gd` | Fenster «Grafik» (Startmenü und Pausenmenü) |
 | `data/balancing/graphics.tres` | Lichtausgleich für den Compatibility-Renderer (unverändert) |
-| `user://settings.cfg` | Wahl des Spielers: Profil, Render-Auflösung, Bildrate, V-Sync |
-| `user://graphics_override.cfg` | Nur wenn das Profil einen anderen Renderer braucht als `project.godot` |
+| `data/balancing/graphics_options.tres` | Alle einzeln einstellbaren Werte mit Erklärung und Grenzen |
+| `scripts/effects/shader_warmup.gd` | Shader hinter dem Ladebild vorbereiten |
+| `user://settings.cfg` | Wahl des Spielers: Profil, eigene Werte, Render-Auflösung, Bildrate, V-Sync |
+| `user://graphics_override.cfg` | Renderer und Kantenglättung für den nächsten Start, wenn sie von `project.godot` abweichen |
 
 ## Was ein Profil einstellt
 
@@ -75,7 +125,7 @@ stehend / mit 25 m/s durch die Welt): Sehr niedrig 704 / 740 Bilder pro Sekunde,
 Godot wählt den Renderer beim Programmstart. Wählt der Spieler ein Profil mit anderem Renderer, schreibt
 `Graphics` die Datei `user://graphics_override.cfg` (Godot liest sie über
 `application/config/project_settings_override`), und das Fenster zeigt «nach einem Neustart aktiv».
-Beim Wechsel zurück auf Forward+ wird die Datei gelöscht.
+Entsprechen Renderer und Kantenglättung wieder `project.godot`, wird die Datei gelöscht.
 
 Notfall (z. B. Spiel startet auf einem alten PC nicht): die Datei löschen oder mit
 `--rendering-method gl_compatibility` starten.

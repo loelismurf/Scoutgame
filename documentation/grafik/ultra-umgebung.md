@@ -1,0 +1,88 @@
+# Umgebung im Profil Ultra
+
+Entscheid: [E-100](../architecture/entscheidungen.md). Ultra zeigt die Natur viel feiner als die anderen Profile. Es ändert nur das Aussehen:
+Standorte, Kollision, Fällen und Nachwachsen sind in allen Profilen gleich, damit alle dieselbe Welt haben.
+
+![Vorher links, nachher rechts](ultra_ergebnis/vorher_nachher.jpg)
+![Waldboden](ultra_ergebnis/waldboden.jpg)
+
+## Was neu ist
+
+| Was | Wo | Wert im Profil (`data/graphics/ultra.tres`) |
+|---|---|---|
+| Bäume, Büsche, Farn, Gras, Steine und Strünke aus Scans | `assets/models/scans/`, Zuordnung in `data/world/nature_scans.tres` | `scanned_nature` |
+| Unterholz: junge Tannen, dichter Farn, Steine, Fallholz (ohne Kollision) | `extra_layers` in `data/world/nature_scans.tres` | `scanned_nature` |
+| Sonne scheint durchs Laub | `foliage.gdshader`, `ground_cover.gdshader` | `leaf_glow` |
+| Räumliche Wolken statt gemalter | `cloud_volume.gdshader`, `scripts/effects/cloud_volume.gd` | `cloud_steps` |
+| Ufer, Bäume und Steg spiegeln sich im Wasser | `water.gdshader`, Funktion `mirror` | `water_mirror_steps` |
+| Pfützen bei Regen | `puddles.gdshaderinc` | `wet_gloss` |
+| Boden mit echter Tiefe vor der Kamera | `terrain.gdshaderinc`, Gruppe «Relief» | `ground_relief_steps` |
+| Licht: hellere Sonne, Himmelslicht in den Schatten, ACES-Farben | `scripts/settings/graphics.gd`, `sky_controller.gd` | `sun_factor`, `bounce_energy`, `exposure`, `tonemap` |
+
+In den anderen Profilen sind diese Werte 0 oder aus.
+
+## Bildrate
+
+Ziel sind 60 Bilder pro Sekunde (E-101). Gemessen am 2026-12-26 (RTX 3060, 1920 × 1080, ohne V-Sync und ohne Bildratengrenze, stehend, Landschaft fertig
+geladen). «Ultra vorher» ist der Stand vor E-100; er rechnete jeden Bildpunkt mit MSAA 4× und TAA. Heute rechnet Ultra 810 Zeilen, und FSR 2 füllt auf 1080
+auf. Ein Teil des Gewinns kommt daher.
+
+| Ort | Ultra vorher | Ultra | Hoch |
+|---|---|---|---|
+| See am Mittag | 57 | 96 | 118 |
+| See am Abend | 68 | 88 | 112 |
+| Wald im Gegenlicht | 40 | 70 | 80 |
+| Wiese | 49 | 84 | 112 |
+| Dorfplatz im Regen | 54 | 90 | 122 |
+| Dorfplatz | 50 | 80 | 106 |
+| Waldboden | – | 77 | 82 |
+| Alte Buche | – | 73 | 76 |
+| Ufer | – | 99 | 137 |
+
+Der See am Abend ist heute um 21:00 statt 20:18 Uhr gemessen. Unterwegs dauern einzelne Bilder länger, wenn eine neue Zone dazukommt.
+
+**GTX 1070 und 1080 mit «Hoch»:** Nicht gemessen, nur geschätzt. Nach veröffentlichten Vergleichen ist die 1070 rund 4 bis 40 % langsamer als die RTX 3060, die 1080
+etwa gleich schnell. Für die engste Stelle (alte Buche, 76) ergibt das auf der 1070 rund 54 bis 73, auf der 1080 rund 60 bis 75. Der Grafikspeicher ist
+kein Problem («Hoch» braucht rund 1,2 GB). Reicht es nicht, im Fenster «Grafik» zuerst «Schatten bis» und «Bodengras: Reichweite» senken.
+
+Gebremst haben vor allem die Dreiecke, nicht die Effekte. Diese drei Dinge halten sie klein:
+
+- **Detailstufen:** Bäume haben drei Stufen (nah, ab 30 m flache Zweige, ab 85 m Fernbild), Farn und Gras auch (9 m und 22 m). Die Entfernungen gelten
+  × `detail_distance_factor` (Ultra: 0,9). Das ist der wirksamste Regler im Wald: Mit 1,3 waren es dort 58 statt 70 Bilder pro Sekunde.
+- **Kleine Blöcke:** `PlantBlocks` stellt Gras, Farn und Blumen nur rund um die Kamera auf (`plant_block`, in Ultra 16 m). Für die ganze geladene
+  Welt wären es mehr als 65'536 Zeichenblöcke; so viele kann Godot höchstens verwalten.
+- **Einfachere Schatten:** Bäume werfen den Schatten ihrer nächsten, gröberen Stufe (`simple_tree_shadows`).
+- **Dichtestufen am Boden:** `GroundCover` rechnet pro Fleck nur so viele Stücke, wie dort wachsen können, und in der Ferne weniger (`cover_thinning`). Das hilft auch «Hoch».
+
+## Modelle neu bauen
+
+Die Scans stammen von Poly Haven (CC0, siehe `THIRD_PARTY_LICENSES.md`). Die Rohdaten (rund 910 MB) liegen **nicht** im Projekt. Man braucht sie nur, um
+Zweigbilder und Kleinmodelle neu zu backen: jedes Modell als glTF mit 2K-Texturen in einen eigenen Ordner `<Rohdaten>/<Name>/` laden.
+
+```powershell
+& "D:\Programme\Blender\blender.exe" --background --factory-startup --python tools/blender/scans/bake_twigs.py -- <Rohdaten> leaf
+& "D:\Programme\Blender\blender.exe" --background --factory-startup --python tools/blender/scans/make_scan_trees.py -- scan_tree_pine
+& "D:\Programme\Blender\blender.exe" --background --factory-startup --python tools/blender/scans/make_scan_props.py -- <Rohdaten> scan_fern
+& "D:\Programme\Blender\blender.exe" --background --factory-startup --python tools/blender/scans/make_scan_veterans.py
+```
+
+- `bake_twigs.py` (`fir` oder `leaf`) fotografiert echte Zweige für den Atlas.
+- `make_scan_trees.py` baut aus diesen Zweigen einen Baum; Höhe, Umfang und Anzahl Äste stehen oben in `TREES`. Rohdaten braucht es dafür nicht.
+- `make_scan_props.py` verkleinert Felsen, Strünke, Farn, Gras, Moos und Äste; die Liste heisst `PROPS`.
+- `make_scan_veterans.py` baut die alte Buche und die Bäume mit Baumhaus.
+
+Farbton und Wind stehen in `assets/materials/models/scan_*.tres` und lassen sich im Inspector ändern.
+
+## Noch gemalt
+
+Stehendes Totholz, umgestürzter Stamm, Pilze, Brombeeren, Schilf und Blumenwiese. Dafür passte kein Scan, oder das
+Spiel braucht die genaue Form (Kollision, Hinweis einer Aufgabe). Häuser und Figuren sind ebenfalls unverändert.
+
+## Prüfen
+
+- `tests/unit/test_nature_set.gd`: Ersatzmodelle vorhanden, Bäume gleich hoch, gleiche Stämme mit und ohne Scans.
+- Bildertour an neun Orten:
+
+```powershell
+& "D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe" --path . res://tests/visual_tour.tscn -- --out=C:/Temp/ultra --grafik=ultra --nur=ultra --groesse=1920x1080 --fps
+```

@@ -1260,3 +1260,32 @@ Vorlage für neue Einträge:
 - Alternativen: Pferd als blosses Fahrzeug ohne Pflege (verfehlt den Wunsch); Pflege nach Uhrzeit (Zwang, täglich zu spielen).
 - Folgen: Der `WildPlanner` hält pro Dorf eine ebene Fläche für den Stall frei; Bauten und Heime halten Abstand. Ein Heim aus einem alten Spielstand
   kann im Weg stehen. `horses` ist neu im Spielstand der Welt, `tack` beim Konto; alte Spielstände laden weiter.
+
+## E-100: Profil Ultra mit gescannter Natur, ab RTX 3060 und nur auf dem PC
+- Datum: 2026-12-26
+- Entscheid (Entwickler): Ultra soll bei der Umgebung in Richtung ARK gehen, mit viel mehr Details und Shadern. Dafür darf es eine RTX 3060 verlangen und
+  fehlt auf Android.
+- Umsetzung: Bäume, Büsche, Farn, Gras und Steine aus Scans von Poly Haven (CC0), dazu Unterholz, räumliche Wolken, Spiegelungen, Pfützen, Bodenrelief und
+  neues Licht. Alles hängt an Werten im Grafikprofil; die übrigen Profile behalten den gemalten Stil (E-034).
+- Alternativen: Nur die Regler von Ultra hochdrehen (kaum sichtbar); den Stil überall wechseln (zu schwer für Android und schwache PCs).
+- Folgen: Rund 115 MB mehr im Projekt. Ultra und die übrigen Profile sehen deutlich verschieden aus. Standorte und Kollision bleiben gleich, darum
+  können alle zusammen spielen. Im Wald sind es auf der RTX 3060 seit E-101 rund 70 Bilder pro Sekunde
+  ([Umgebung im Profil Ultra](../grafik/ultra-umgebung.md)).
+
+## E-101: 60 Bilder pro Sekunde, alles einstellbar, Shader vorbereitet – und weiterhin Godot
+- Datum: 2026-12-26
+- Entscheid (Entwickler): 60 Bilder pro Sekunde genügen, wichtig ist ein ruhiger Lauf. Jede Grafik-Einstellung ist einzeln wählbar, Profile sind nur Vorgaben.
+  Shader dürfen nicht erst im Spiel übersetzt werden. Der Entwickler will gewarnt werden, wenn ein Wechsel der Engine sinnvoll wird.
+- Umsetzung: Bildratengrenze 60, an den Bildschirm angepasst; Einstellungen aus `data/balancing/graphics_options.tres`; `ShaderWarmup` hinter dem Ladebild;
+  neue Zonen kommen über viele Bilder verteilt in die Welt ([Grafikprofile](grafikprofile.md)).
+- Engine: Es bleibt bei Godot. Unreal liefe nicht von selbst flüssiger: Gebremst haben Menge und Aufbau unserer Szenen, und das liess sich beheben. Ein
+  Wechsel hiesse, Spiellogik, Netzwerk, Oberfläche und Tests neu zu schreiben.
+- **Warnzeichen für einen Wechsel.** Trifft eines zu, wird es dem Entwickler von sich aus gemeldet:
+  1. Ultra oder «Hoch» fällt auf der Zielkarte unter 60 Bilder pro Sekunde, und Sparen bei Dreiecken, Schatten und Dichte hilft nicht mehr.
+  2. Das Ziel wird Fotorealismus bis zum Horizont (Film-Modelle ohne eigene Detailstufen, wie mit Nanite und Lumen in Unreal), und Android sowie schwache
+     PCs fallen weg.
+  3. Die Welt wird so gross oder voll, dass Godots Grenzen greifen (65'536 Zeichenblöcke gleichzeitig, Positionen über etwa 8 km vom Ursprung).
+  4. Viel mehr Personen in einer Welt, als ein Godot-Server trägt (geplant sind kleine Gruppen).
+  5. Eine nötige Plattform oder Funktion fehlt in Godot, und kein vertretbarer Umweg ist in Sicht (z. B. Konsolen ohne Partnerfirma).
+  6. Ein Fehler der Engine blockiert uns, und mehrere Godot-Versionen beheben ihn nicht.
+- Folgen: Vor einem Wechsel immer zuerst einen kleinen Versuch (eine Waldszene, eine Mechanik) in der anderen Engine bauen und messen.

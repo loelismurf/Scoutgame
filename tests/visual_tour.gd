@@ -6,8 +6,9 @@
 # Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
 # Mit -- --grafik=ultra (oder hoch, sehr_niedrig …) gilt dieses Grafikprofil; die echten Einstellungen
 # bleiben unberührt (eigene Datei user://tour/settings.cfg).
-# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, natur, dorf, heim, bauheim, wegmarken, orte, lager, truhe, figuren, bewegungen, tiere, effekte, fenster, licht, geschichte, entdeckungen, kompass, knoten, tagesplan, abbauen, spieltest, ausbildung, anzeige, wege, frei, reiten) nur diesen
+# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, natur, dorf, heim, bauheim, wegmarken, orte, lager, truhe, figuren, bewegungen, tiere, effekte, fenster, licht, geschichte, entdeckungen, kompass, knoten, tagesplan, abbauen, spieltest, ausbildung, anzeige, wege, frei, reiten, ultra) nur diesen
 # Teil (schneller beim Prüfen einzelner Fenster).
+# Mit -- --groesse=1920x1080 ist das Bild genau so gross, auch wenn der Bildschirm kleiner ist (für vergleichbare Bildraten).
 # Mit -- --fps misst die Tour an jedem Aussichtspunkt die Bildrate (ohne VSync, nach dem Nachladen der Welt).
 extends Node
 
@@ -32,6 +33,12 @@ func _ready() -> void:
 			_only = arg.trim_prefix("--nur=")
 		elif arg.begins_with("--grafik="):
 			profile_id = arg.trim_prefix("--grafik=")
+		elif arg.begins_with("--groesse="):
+			var size: PackedStringArray = arg.trim_prefix("--groesse=").split("x")
+			get_window().mode = Window.MODE_WINDOWED
+			get_window().borderless = true
+			get_window().size = Vector2i(int(size[0]), int(size[1]))
+			get_window().position = Vector2i.ZERO
 		elif arg == "--fps":
 			_measure_fps = true
 	DirAccess.make_dir_recursive_absolute(_out_dir)
@@ -138,6 +145,10 @@ func _run() -> void:
 		return
 	if _only == "fenster":
 		await _tour_windows(Client.get_state())
+		get_tree().quit()
+		return
+	if _only == "ultra":
+		await _tour_ultra()
 		get_tree().quit()
 		return
 	if _only == "licht":
@@ -1082,6 +1093,26 @@ func _tour_light() -> void:
 		await _shot_at(spot[0], Vector3(0.9, 0.1, 1.1), spot[1])
 
 
+# Vergleichsorte für das Profil Ultra (E-100): See, Wald, Dorf, Wiese und Himmel bei verschiedenem Licht. Mit --fps auch die Bildrate.
+func _tour_ultra() -> void:
+	var sky: SkyController = _main.get_node("World/Sky")
+	for shot: Array in [
+			["u1_see_mittag", 12.0, "sonnig", Vector3(150, 3.0, 98), Vector3(200, -4.0, 95)],
+			["u2_see_abend", 21.0, "sonnig", Vector3(150, 2.0, 98), Vector3(200, 6.0, 80)],
+			["u3_wald_gegenlicht", 9.0, "sonnig", Vector3(-118, 1.7, -45), Vector3(-90, 7.0, -48)],
+			["u4_wiese", 15.0, "leicht_bewoelkt", Vector3(16, 1.7, 2), Vector3(10, 5.0, 40)],
+			["u5_dorfplatz_regen", 12.0, "regen", Vector3(4, 1.6, 100), Vector3(-8, 1.0, 120)],
+			["u6_dorfplatz", 10.0, "sonnig", Vector3(4, 1.7, 142), Vector3(-6, 5, 110)],
+			["u7_waldboden", 13.0, "sonnig", Vector3(-150, 1.3, -60), Vector3(-157, 0.3, -56)],
+			["u8_alte_buche", 11.0, "sonnig", Vector3(-110, 1.7, -72), Vector3(-122, 7.0, -60)],
+			["u9_ufer", 17.0, "sonnig", Vector3(152, 1.6, 92), Vector3(260, 4.0, 60)]]:
+		_clock.set_time(0, shot[1])
+		_clock.force_weather(shot[2])
+		sky.settle_wetness()
+		sky.update_now()
+		await _photo(shot[3], shot[4], shot[0])
+
+
 # Tiere (Grafik-Auftrag 12): jede Herde aus der Nähe, zu ihrer Tageszeit.
 func _tour_animals() -> void:
 	for node: Node in _main.get_node("World/Tiere").get_children():
@@ -1335,7 +1366,11 @@ func _view(position: Vector3, look: Vector3, file_name: String) -> void:
 func _print_fps(label: String) -> void:
 	const SAMPLE: int = 200
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
-	await _frames(200)  # fertig nachladen
+	var world: GameWorld = _main.get_node("World")
+	var latest: int = Time.get_ticks_msec() + 40000
+	while world.ready_share(world.streamer.load_distance) < 1.0 and Time.get_ticks_msec() < latest:
+		await get_tree().process_frame
+	await _frames(100)
 	var start: int = Time.get_ticks_usec()
 	await _frames(SAMPLE)
 	print("%s: %.0f FPS" % [label, SAMPLE * 1_000_000.0 / (Time.get_ticks_usec() - start)])

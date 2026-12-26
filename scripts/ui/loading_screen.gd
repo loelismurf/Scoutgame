@@ -3,8 +3,9 @@
 # Ablauf:
 #   1. Die Teile der Welt werden nacheinander gelesen, der Balken läuft dabei mit.
 #   2. Szenenwechsel. Das Ladebild hängt an der Wurzel des Baums und überlebt ihn.
-#   3. Es wartet, bis Boden, Häuser und Bewuchs rund um die Figur stehen (WorldStreamer), und blendet dann aus.
-#   4. Danach übernimmt die Hauptszene (main.gd, start_playing): Einleitung oder gleich losspielen.
+#   3. Es wartet, bis Boden, Häuser und Bewuchs rund um die Figur stehen (WorldStreamer), bevor es weitergeht.
+#   4. Shader für alles, was erst später auftaucht, werden vorbereitet (ShaderWarmup).
+#   5. Danach übernimmt die Hauptszene (main.gd, start_playing): Einleitung oder gleich losspielen.
 # Werte und Tipps: data/balancing/loading.tres.
 class_name LoadingScreen
 extends CanvasLayer
@@ -16,6 +17,8 @@ const BACKGROUND: Texture2D = preload("res://assets/textures/ui/title.webp")
 const GAME_THEME: Theme = preload("res://assets/ui/game_theme.tres")
 ## Anteil des Balkens für das Lesen der Szene; der Rest gehört der Landschaft.
 const SCENE_SHARE: float = 0.4
+## Ab hier zählt der Balken die Vorbereitung der Shader.
+const WORLD_SHARE: float = 0.8
 ## So lange wird am Stück gelesen, dann kommt ein Bild dazwischen.
 const STEP_MSEC: int = 30
 ## Der Wechsel zur Welt hält das Bild kurz an. Vorher müssen Balken und Text sicher gezeichnet sein.
@@ -80,6 +83,14 @@ func _run() -> void:
 	if main == null:  # Verbindung verloren: wieder im Startmenü
 		queue_free()
 		return
+	_title.text = "Bäume, Licht und Schatten werden vorbereitet …"
+	var warmup := ShaderWarmup.new()
+	main.add_child(warmup)
+	await warmup.run(main, CONFIG, func(done: float) -> void: _show_progress(WORLD_SHARE + done * (1.0 - WORLD_SHARE)))
+	main = _main_scene()
+	if main == null:
+		queue_free()
+		return
 	main.call(&"start_playing")
 	set_process_input(false)
 	var tween: Tween = create_tween()
@@ -116,6 +127,8 @@ static func _dependencies(scene_path: String) -> Array[String]:
 # Wartet auf die Landschaft (höchstens max_wait_seconds) und beim Beitreten vorher auf den Server. Antwortet er nicht, gibt
 # Godot nach etwa einer halben Minute auf, und PlayerSync wechselt ins Startmenü – dann ist die Hauptszene weg.
 func _wait_for_world() -> void:
+	var streamer: WorldStreamer = (get_tree().get_first_node_in_group(GameWorld.GROUP) as GameWorld).streamer
+	streamer.is_hurrying = true
 	var latest: int = Time.get_ticks_msec() + int(CONFIG.max_wait_seconds * 1000.0)
 	while _main_scene() != null:
 		var is_connected: bool = (get_tree().get_first_node_in_group(PlayerSync.GROUP) as PlayerSync).is_welcomed()
@@ -123,8 +136,9 @@ func _wait_for_world() -> void:
 		if is_connected:
 			var world: GameWorld = get_tree().get_first_node_in_group(GameWorld.GROUP) as GameWorld
 			var done: float = world.ready_share(CONFIG.ready_distance)
-			_show_progress(SCENE_SHARE + done * (1.0 - SCENE_SHARE))
+			_show_progress(SCENE_SHARE + done * (WORLD_SHARE - SCENE_SHARE))
 			if done >= 1.0 or Time.get_ticks_msec() >= latest:
+				streamer.is_hurrying = false
 				return
 		else:
 			latest = Time.get_ticks_msec() + int(CONFIG.max_wait_seconds * 1000.0)

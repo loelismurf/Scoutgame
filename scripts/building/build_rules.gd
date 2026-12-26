@@ -271,7 +271,7 @@ static func _is_blocked(world: World3D, building: BuildingData, placement: Trans
 	return false
 
 
-# Der Boden zählt nicht als Hindernis (sein Gefälle prüft check_ground), Baumstämme im selben Körper schon.
+# Der Boden zählt nicht als Hindernis (sein Gefälle prüft check_ground), Baumstämme in derselben Gruppe schon.
 static func _is_terrain(hit: Dictionary) -> bool:
 	var body := hit["collider"] as CollisionObject3D
 	if body == null or not body.is_in_group(WorldStreamer.GROUND_GROUP):

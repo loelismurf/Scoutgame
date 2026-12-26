@@ -7,6 +7,7 @@
 import sys
 from pathlib import Path
 
+import atlas_cells
 import bpy
 import numpy as np
 from mathutils import Vector
@@ -22,9 +23,12 @@ IMAGE_HEIGHT: int = 1024
 SAMPLES: int = 12
 
 
-def add_far_stage(near: list[bpy.types.Object], name: str, width: float, height: float, far_from: float) -> None:
-    """Rendert das Fernbild und fügt das Objekt «Far» hinzu. Ab «far_from» Metern ersetzt es die nahen Teile."""
-    _render(near, name, width, height)
+def add_far_stage(near: list[bpy.types.Object], name: str, width: float, height: float, far_from: float,
+                  bark_shade: float = 1.0) -> None:
+    """Rendert das Fernbild und fügt das Objekt «Far» hinzu. Ab «far_from» Metern ersetzt es die nahen Teile.
+
+    bark_shade < 1: Stamm und Äste dunkler, weil sie im Schatten der Krone liegen (das Fernbild kennt keinen Schatten)."""
+    _render(near, name, width, height, bark_shade)
     part = ms.Part()
 
     def outward(point: Vector) -> Vector:
@@ -43,7 +47,7 @@ def add_far_stage(near: list[bpy.types.Object], name: str, width: float, height:
         obj["visible_to"] = far_from
 
 
-def _render(objects: list[bpy.types.Object], name: str, width: float, height: float) -> None:
+def _render(objects: list[bpy.types.Object], name: str, width: float, height: float, bark_shade: float) -> None:
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.samples = SAMPLES
@@ -57,7 +61,7 @@ def _render(objects: list[bpy.types.Object], name: str, width: float, height: fl
     scene.render.image_settings.color_mode = "RGBA"
     for obj in objects:
         for slot in obj.material_slots:
-            _show_unlit(slot.material)
+            _show_unlit(slot.material, bark_shade)
 
     camera = bpy.data.objects.new("ImpostorCamera", bpy.data.cameras.new("ImpostorCamera"))
     scene.collection.objects.link(camera)
@@ -90,10 +94,11 @@ def _render(objects: list[bpy.types.Object], name: str, width: float, height: fl
     texture_import.write_import_settings(target, is_normal=False, has_alpha=True)
 
 
-def _show_unlit(material: bpy.types.Material) -> None:
+def _show_unlit(material: bpy.types.Material, bark_shade: float) -> None:
     """Zeigt im Blender-Material die Textur × Vertex-Farbe ohne Licht (Licht kommt im Spiel dazu)."""
-    is_leaf = material.name in ("foliage", "plants")
-    image_name = f"{material.name}_atlas.png" if is_leaf else f"{material.name}_albedo.png"
+    atlas = atlas_cells.SHARED_ATLAS.get(material.name, material.name)
+    is_leaf = (TEXTURES / f"{atlas}_atlas.png").exists()
+    image_name = f"{atlas}_atlas.png" if is_leaf else f"{material.name}_albedo.png"
     material.use_nodes = True
     tree = material.node_tree
     tree.nodes.clear()
@@ -115,6 +120,7 @@ def _show_unlit(material: bpy.types.Material) -> None:
     else:
         tree.links.new(color.outputs["Color"], multiply.inputs[1])
     emission = tree.nodes.new("ShaderNodeEmission")
+    emission.inputs["Strength"].default_value = 1.0 if is_leaf else bark_shade
     tree.links.new(multiply.outputs[0], emission.inputs["Color"])
     mix = tree.nodes.new("ShaderNodeMixShader")
     tree.links.new(tree.nodes.new("ShaderNodeBsdfTransparent").outputs[0], mix.inputs[1])

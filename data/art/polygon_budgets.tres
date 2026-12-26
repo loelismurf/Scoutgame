@@ -33,6 +33,7 @@ max_triangles = Dictionary[String, int]({
 "res://assets/models/props/game_feeder": 3000,
 "res://assets/models/props/oven_bakery": 3000,
 "res://assets/models/reference/": 2000,
+"res://assets/models/scans/": 8000,
 "res://assets/models/vegetation/": 1500,
 "res://assets/models/vegetation/tree_": 8000,
 "res://assets/models/vehicles/": 10000,
