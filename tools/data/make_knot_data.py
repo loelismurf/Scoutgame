@@ -130,15 +130,15 @@ PALSTEK = [(-15, 50, 0), (30, 50, 0), (45, 50, 1), (59, 50.5, -0.5), (70, 55, -2
 
 # --- Bausteine -----------------------------------------------------------------------------------------------------------
 
-def half_hitches(origin, turn, size, count=2, base=0.0):
-    """Halbe Schläge um ein gerades Seilstück («abbrezeln»). «origin» liegt auf diesem Stück beim Pfosten; die Schläge
-    wandern davon weg. turn = (sx, sy): Richtung weg vom Pfosten und Seite, von der das Ende kommt (je 1 oder -1)."""
-    result = []
-    for number in range(count):
-        u = number * 24
-        for du, dv, z in [(2, 14, 0), (15, 0, 1.4), (17, -11, 0.5), (11, -14, 0), (5, 0, -1.4), (6, 9.5, 1.2), (11, 18, 0.6)]:
-            result.append((origin[0] + (u + du) * size * turn[0], origin[1] + dv * size * turn[1], base + z))
-    return result
+def half_hitches(origin, turn, size):
+    """Zwei gegengleiche halbe Schläge um ein gerades Seilstück («abbrezeln»). «origin» liegt auf diesem Stück beim
+    Pfosten; die Schläge wandern davon weg. turn = (sx, sy): Richtung weg vom Pfosten und Seite, von der das Ende kommt
+    (je 1 oder -1). Der erste Schlag geht zuerst über das Seil, der zweite zuerst dahinter durch."""
+    first = [(2, 14, 0), (15, 0, 1.4), (17, -11, 0.5), (11, -14, 0), (5, 0, -1.4), (6, 9.5, 1.2), (11, 18, 0.6)]
+    mirror = 40  # doppelter Abstand der Spiegelachse zwischen den Schlägen
+    second = [(mirror - du, dv, z) for du, dv, z in reversed(first)]
+    second[-1] = (mirror + 5, 19, -0.6)  # das lose Ende schaut unter der Schlaufe hervor
+    return [(origin[0] + du * size * turn[0], origin[1] + dv * size * turn[1], z) for du, dv, z in first + second]
 
 
 def spread(value, middle, inner, outer, end, factor, near):
@@ -175,7 +175,7 @@ FUHRMANN = [(-15, 90, 0), (48, 90, 0), (66, 84, 0.6), (75, 76, 1), (82, 69, 0), 
             (75, 29, 0), (56, 28.5, 1), (38, 27, 0.5), (31, 22.5, 0), (38, 18, 0.5), (58, 18.5, 1), (75, 19, 0),
             (93, 19, -1), (112, 18, 0), (124, 28, 0), (125, 60, 0), (130, 78, 0), (142, 86, 0)]
 
-# --- Brezel (Schifferknoten): einmal um den Ast, dann zwei halbe Schläge um das lange Seil.
+# --- Brezel (Schifferknoten): einmal um den Ast, dann zwei gegengleiche halbe Schläge um das lange Seil.
 BREZEL = [(165, 38, 0), (128, 38, 0), (94, 38, 0), (75, 38, 1), (62, 45, 0), (75, 52, -1)] + half_hitches((88, 38), (1, 1), 1.0)
 
 
@@ -271,7 +271,7 @@ def frapping(turns):
 
 
 def end_on_crossbar():
-    """Brezel: um die Querstange, dann zwei halbe Schläge um das eigene Seil."""
+    """Brezel: um die Querstange, dann zwei gegengleiche halbe Schläge um das eigene Seil."""
     return [(104, 82, 0), (124, 83, 0), (138, 78, 0.6), (142, 64, 1.4), (142, 50, 2), (139, 36, 1.2), (135, 34, 0.6), (131, 40, 0), (130, 50, 0), (130, 60, 0)] \
         + half_hitches((131, 83), (-1, -1), 0.55)
 
@@ -539,8 +539,8 @@ KNOTS = [
          (0, 5, "um den Ast", "Führ das Ende vorne über den Ast und hinten zurück."),
          (0, 8, "über das lange Seil", "Leg das Ende über das lange Seil."),
          (0, 12, "hinten zurück, durch die Schlaufe", "Geh hinter dem langen Seil zurück und durch die Schlaufe nach vorne: ein halber Schlag."),
-         (0, 15, "nochmals darüber", "Mach daneben dasselbe nochmals: über das lange Seil …"),
-         (0, 19, "und wieder durch die Schlaufe", "… hinten zurück und durch die Schlaufe."),
+         (0, 16, "gegengleich: hinten durch", "Der zweite Schlag ist gegengleich: Geh daneben zuerst hinter dem langen Seil durch …"),
+         (0, 19, "darüber und durch die Schlaufe", "… dann vorne darüber zurück und durch die Schlaufe."),
          (TIGHTEN, 0, "festziehen", "Zieh fest und schieb beide Schläge zum Ast. Für mehr Halt brezelst du weiter."),
      ]},
     {"id": "doppelter_achter", "name": "Doppelter Achter", "xp": 30, "skills": ["handwerk"],

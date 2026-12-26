@@ -14,11 +14,11 @@ const CROSSINGS: Dictionary = {
 	"palstek": ["OUUOOUOUUOUOOU"],
 	"flaschenknoten": ["UOOUUOUOOU"],  # die Bucht geht unter dem langen Seil durch und über den Rand des Auges
 	"fuhrmannsknoten": ["OUOOOUUUOUUOOU"],  # O U O und U O U: dreimal verdreht, dann die Bucht
-	"brezelknoten": ["UOUOUO" + "UOUOUO"],  # zwei gleiche halbe Schläge
+	"brezelknoten": ["OUUO" + "UOUO" + "OUOU"],  # langes Seil, dann zwei gegengleiche halbe Schläge
 	"doppelter_achter": ["OOUUOOUUOOUUOOUU" + "UUOOUUOOUUOOUUOO"],  # der Achter, überall mit zwei Seilen
 	"ankerknoten": ["UOOU"],  # beide Enden unter dem Querstück
 	"prusikknoten": ["UOUOUO" + "OUOUOU", "OUOU" + "UOUO"],  # links und rechts je zwei Windungen ums Hauptseil
-	"spannerknoten": ["UOOUUOUOOUOUUOUOOUUOUOUOUO"],
+	"spannerknoten": ["UOOUUOUOOUOU" + "OUUO" + "OU" + "UOUO" + "OUOU"],  # Flaschenknoten mit Schlaufe, dann die Brezel
 }
 # V = vor der Stange durch, H = hinten durch. Zuerst die senkrechte, dann die waagrechte Stange.
 const POLES: Dictionary = {
