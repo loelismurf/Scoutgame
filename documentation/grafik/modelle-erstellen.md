@@ -485,6 +485,8 @@ Copilot-Bild: `lib/farm_shapes.py` enthält ihre Masse, und `tools/textures/pain
 | `tools/blender/lib/animal_moves.py` | Bewegungen: Beine werden über den Boden geführt, darum rutschen die Füsse nicht |
 | `tools/blender/lib/animal.py` | Setzt alles zusammen und exportiert nach `assets/models/animals/` |
 
+Das Pferd hat seit E-099 ein eigenes, feineres Werkzeug (`tools/blender/horse/`): [Reiten, Abschnitt 7](../gameplay/reiten.md#7-modelle-und-bilder-neu-bauen).
+
 Bauen: `python tools/blender/build_models.py animals --import`. Ein einzelnes Tier: vorher `ANIMALS=cow` als
 Umgebungsvariable setzen. Die Ausgabe «Schritt pro Umlauf» gehört nach `data/animals/*.tres` (`walk_stride`, `run_stride`).
 

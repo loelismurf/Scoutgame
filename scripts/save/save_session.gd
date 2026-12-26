@@ -50,6 +50,7 @@ var _dirty_players: Dictionary = {}
 var _pending_buildings: Array[Dictionary] = []
 var _pending_removed: Array[String] = []
 var _dirty_departments: Dictionary = {}
+var _dirty_horses: Dictionary[String, bool] = {}
 var _changed_buildings: Dictionary = {}
 var _flush_queued: bool = false
 var _restoring: bool = false
@@ -78,6 +79,7 @@ func _ready() -> void:
 	Server.building_removed.connect(_on_building_removed)
 	Server.department_changed.connect(_on_department_changed)
 	Server.building_changed.connect(_on_building_changed)
+	Server.horses.record_changed.connect(_on_horse_changed)
 	Server.chat.safety_changed.connect(_on_player_changed)
 	Server.chat.logged.connect(_on_chat_logged)
 	Server.chat.reported.connect(_on_chat_reported)
@@ -169,7 +171,15 @@ func load_game() -> void:
 				department_data = (entry.get("departments", {}) as Dictionary).get(department_id, department_data)
 		if department_data.has("id"):
 			departments[department_data["id"]] = department_data
+	var horses: Dictionary = {}  # Pferde-ID → Daten
+	for horse: Dictionary in world.get("horses", []):
+		horses[horse.get("id", "")] = horse
 	for entry: Dictionary in _entries_for("world.json", world):
+		for horse_id: String in entry.get("horses", {}):
+			if entry["horses"][horse_id] == null:
+				horses.erase(horse_id)  # verkauft oder zurückgegeben
+			else:
+				horses[horse_id] = entry["horses"][horse_id]
 		departments.merge(entry.get("departments", {}), true)
 		_merge_buildings(buildings, entry.get("buildings_added", []))
 		_merge_buildings(buildings, entry.get("buildings_changed", []))  # neuer Stand ersetzt den alten
@@ -184,6 +194,9 @@ func load_game() -> void:
 	Server.departments.clear()
 	for department_data: Dictionary in departments.values():
 		Server.departments.restore(department_data)
+	Server.horses.clear()
+	for horse: Dictionary in horses.values():
+		Server.horses.restore(horse)
 	Server.restore_player(Server.LOCAL_PLAYER_ID, _local_account_id, player_data.get("state", {}))
 	for building: Dictionary in buildings.values():
 		Server.restore_building(building)
@@ -483,6 +496,13 @@ func _on_department_changed(department_id: String) -> void:
 	_queue_flush()
 
 
+func _on_horse_changed(horse_id: String) -> void:
+	if _restoring or _store == null:
+		return
+	_dirty_horses[horse_id] = true
+	_queue_flush()
+
+
 func _queue_flush() -> void:
 	if not _flush_queued:
 		_flush_queued = true
@@ -493,11 +513,12 @@ func _queue_flush() -> void:
 func flush_journal() -> void:
 	_flush_queued = false
 	if _store == null or _saving_blocked or (_dirty_players.is_empty() and _pending_buildings.is_empty()
-			and _pending_removed.is_empty() and _dirty_departments.is_empty() and _changed_buildings.is_empty()):
+			and _pending_removed.is_empty() and _dirty_departments.is_empty() and _changed_buildings.is_empty() and _dirty_horses.is_empty()):
 		_dirty_players.clear()
 		_pending_buildings.clear()
 		_pending_removed.clear()
 		_dirty_departments.clear()
+		_dirty_horses.clear()
 		return
 	var changed_buildings: Array[Dictionary] = []
 	for object_id: String in _changed_buildings:
@@ -509,6 +530,10 @@ func flush_journal() -> void:
 		var department: Department = Server.departments.get_department(department_id)
 		if department != null:
 			departments[department_id] = department.to_dict()
+	var horses: Dictionary = {}
+	for horse_id: String in _dirty_horses:
+		var horse: HorseRecord = Server.horses.get_record(horse_id)
+		horses[horse_id] = horse.to_dict() if horse != null else null
 	var players: Dictionary = {}
 	for player_id: int in _dirty_players:
 		var state: PlayerState = Server.get_state(player_id)
@@ -522,6 +547,7 @@ func flush_journal() -> void:
 		"buildings_removed": _pending_removed.duplicate(),
 		"departments": departments,
 		"buildings_changed": changed_buildings,
+		"horses": horses,
 	}
 	_store.append_journal(entry)
 	_last_transaction_id = entry["tx"]
@@ -530,6 +556,7 @@ func flush_journal() -> void:
 	_pending_removed.clear()
 	_dirty_departments.clear()
 	_changed_buildings.clear()
+	_dirty_horses.clear()
 
 
 # --------------------------------------------------------------------------------------------
@@ -562,6 +589,7 @@ func save_game() -> bool:
 		"saved_at": now,
 		"buildings": Server.get_buildings_data().filter(_belongs_to_world),
 		"gather_points": _collect_gather_points(),
+		"horses": Server.horses.get_all_data(),
 	}
 	if Server.harvest_field() != null:
 		world_data["harvested"] = Server.harvest_field().pack_all()

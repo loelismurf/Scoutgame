@@ -138,6 +138,7 @@
 [ext_resource type="Material" path="res://assets/materials/effects/cloud.tres" id="cloud_material"]
 [ext_resource type="Script" path="res://scripts/effects/effect_layer.gd" id="effect_layer"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/personal_chest.tscn" id="personal_chest"]
+[ext_resource type="PackedScene" path="res://scenes/horses/horse_stable.tscn" id="horse_stable"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_panorama"]
 render_priority = -100
@@ -301,6 +302,12 @@ rotation_degrees = Vector3(0, -90, 0)
 [node name="TruheHeim" parent="Interactables" instance=ExtResource("personal_chest") groups=["snap_to_ground"]]
 position = Vector3(8.6, 0, -17)
 rotation_degrees = Vector3(0, -60, 0)
+
+[node name="Reitstall" parent="Interactables" instance=ExtResource("horse_stable") groups=["snap_to_ground"]]
+position = Vector3(-50, 0, 135)
+rotation_degrees = Vector3(0, 180, 0)
+stable_id = "lindwil"
+village = "Lindwil"
 
 [node name="TruheDorf" parent="Interactables" instance=ExtResource("personal_chest") groups=["snap_to_ground"]]
 position = Vector3(8.2, 0, 118.6)

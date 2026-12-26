@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/schabracke_rot.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "schabracke_rot"
+display_name = "Schabracke Alpenrose"
+description = "Eckige Satteldecke in kräftigem Rot."
+icon = ExtResource("icon")
+category = "pad"
+order = 2
+price = 18
+slots = Array[StringName]([&"pad"])
+effects = Dictionary[StringName, float]({
+&"clean": 0.1
+})
+meshes = Array[String](["pad_square"])
+color = Color(0.639, 0.165, 0.204, 1)
+trim_color = Color(0.941, 0.91, 0.863, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

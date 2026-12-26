@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RidingConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/riding_config.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+gait_speeds = PackedFloat32Array(1.9, 4.4, 7.6, 11.5)
+gait_names = Array[String](["Schritt", "Trab", "Galopp", "Renngalopp"])
+gait_strides = PackedFloat32Array(1.066, 2.488, 3.163, 3.819)
+villager_names = Array[String](["Lena", "Reto", "Mirjam", "Urs", "Selina", "Beat", "Noemi", "Köbi", "Ladina", "Jonas"])
+horse_names = Array[String](["Luna", "Nero", "Bella", "Moritz", "Flocke", "Sirius", "Heidi", "Bläss", "Pirat", "Zora", "Kobold", "Alma", "Fuego", "Nebel", "Fiona", "Max", "Rubin", "Tessa", "Artos", "Mira", "Falk", "Hexe", "Odin", "Stella"])
+stable_tack = Array[String](["sattel_schule", "satteldecke_rund", "trense_schule"])
+starter_tack = Array[String](["halfter_rot"])

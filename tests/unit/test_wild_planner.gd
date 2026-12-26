@@ -68,6 +68,23 @@ func test_houses_stand_apart_and_beside_the_roads() -> void:
 				assert_gt(gap, minf(half.x, half.y) + minf(other_half.x, other_half.y), "%s: Häuser stehen nicht ineinander" % village.name)
 
 
+func test_every_village_has_room_for_a_stable() -> void:
+	for village: SettlementPlan in _villages:
+		var room: float = WildPlanner.STABLE_RADIUS
+		for lot: SettlementPlan.Lot in village.lots:
+			assert_gt(lot.place.distance_to(village.stable_place), room, "%s: Stall neben den Häusern" % village.name)
+		for entrance: Vector2 in village.entrances:
+			var nearest: Vector2 = Geometry2D.get_closest_point_to_segment(village.stable_place, village.center, entrance)
+			assert_gt(nearest.distance_to(village.stable_place), room, "%s: Stall neben der Strasse" % village.name)
+		assert_lt(village.stable_place.distance_to(village.center), village.radius + 10.0, village.name)
+	var sampler := TerrainSampler.new(_data)
+	for index: int in range(0, _villages.size(), 8):
+		var place: Vector2 = _villages[index].stable_place
+		for turn: int in 8:
+			var spot: Vector2 = place + Vector2.from_angle(turn * TAU / 8.0) * 9.0
+			assert_almost_eq(sampler.height_at(spot.x, spot.y), _villages[index].height, 0.05, "%s: Stall steht eben" % _villages[index].name)
+
+
 ## Vom Tannental aus muss man jedes Dorf auf Strassen erreichen.
 func test_roads_reach_every_village() -> void:
 	var by_name: Dictionary[String, SettlementPlan] = {}

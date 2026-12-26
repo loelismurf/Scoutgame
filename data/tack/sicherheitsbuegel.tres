@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/sicherheitsbuegel.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "sicherheitsbuegel"
+display_name = "Sicherheitssteigbügel"
+description = "Der Bügel geht auf, wenn der Fuss hängen bleibt."
+icon = ExtResource("icon")
+category = "rider"
+order = 6
+price = 40
+slots = Array[StringName]([])
+effects = Dictionary[StringName, float]({
+&"jump": 0.05,
+&"bond": 0.05
+})
+meshes = Array[String](["safety_stirrup"])
+color = Color(0.78, 0.78, 0.8, 1)
+trim_color = Color(0.761, 0.227, 0.165, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

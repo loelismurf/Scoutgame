@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/pad_western.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "pad_western"
+display_name = "Westernpad"
+description = "Dicker Filz, der Druck vom Rücken nimmt."
+icon = ExtResource("icon")
+category = "pad"
+order = 5
+price = 32
+slots = Array[StringName]([&"pad"])
+effects = Dictionary[StringName, float]({
+&"recover": 0.15
+})
+meshes = Array[String](["pad_western"])
+color = Color(0.69, 0.439, 0.235, 1)
+trim_color = Color(0.184, 0.435, 0.439, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

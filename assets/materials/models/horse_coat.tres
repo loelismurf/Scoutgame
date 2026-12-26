@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/horse_coat.gdshader" id="shader"]
+
+[resource]
+resource_name = "horse_coat"
+shader = ExtResource("shader")
+shader_parameter/blaze = 1.0

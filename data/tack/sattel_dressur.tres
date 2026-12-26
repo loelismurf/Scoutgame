@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/sattel_dressur.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "sattel_dressur"
+display_name = "Dressursattel"
+description = "Tiefer Sitz und lange Blätter für feine Hilfen."
+icon = ExtResource("icon")
+category = "saddle"
+order = 6
+price = 170
+slots = Array[StringName]([&"saddle"])
+effects = Dictionary[StringName, float]({
+&"turn": 0.2
+})
+meshes = Array[String](["saddle_dressage"])
+color = Color(0.102, 0.09, 0.094, 1)
+trim_color = Color(0.055, 0.047, 0.051, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

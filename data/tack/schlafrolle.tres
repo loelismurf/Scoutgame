@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/schlafrolle.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "schlafrolle"
+display_name = "Schlafrolle"
+description = "Wolldecke, straff gerollt und hinter dem Sattel festgeschnallt."
+icon = ExtResource("icon")
+category = "bags"
+order = 3
+price = 30
+slots = Array[StringName]([&"roll"])
+effects = Dictionary[StringName, float]({
+&"recover": 0.1
+})
+meshes = Array[String](["bed_roll"])
+color = Color(0.482, 0.541, 0.353, 1)
+trim_color = Color(0.294, 0.196, 0.133, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

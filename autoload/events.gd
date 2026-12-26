@@ -73,6 +73,13 @@ signal look_requested
 @warning_ignore("unused_signal")
 signal chest_requested
 
+
+## Stall öffnen (scripts/horses/horse_stable.gd). stable: HorseStable.
+@warning_ignore("unused_signal")
+signal stable_requested(stable: Node3D)
+## Das eigene Pferd, neben dem man steht, pflegen oder satteln.
+signal horse_care_requested(horse_id: String)
+
 ## Die Bauvorschau wurde gestartet (true) oder beendet (false). Die Kamera rückt dann über die Schulter.
 @warning_ignore("unused_signal")
 signal build_mode_changed(is_active: bool)

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/wurzelbuerste.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "wurzelbuerste"
+display_name = "Wurzelbürste"
+description = "Harte Borsten für Beine und Hufe."
+icon = ExtResource("icon")
+category = "care"
+order = 3
+price = 7
+slots = Array[StringName]([])
+effects = Dictionary[StringName, float]({
+&"groom": 0.1,
+&"hoof_care": 0.1
+})
+meshes = Array[String](["tool_brush"])
+color = Color(0.725, 0.541, 0.329, 1)
+trim_color = Color(0.427, 0.29, 0.141, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

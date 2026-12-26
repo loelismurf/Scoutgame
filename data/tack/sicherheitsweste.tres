@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/sicherheitsweste.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "sicherheitsweste"
+display_name = "Sicherheitsweste"
+description = "Polstert Rücken und Rippen im Gelände."
+icon = ExtResource("icon")
+category = "rider"
+order = 2
+price = 60
+slots = Array[StringName]([])
+effects = Dictionary[StringName, float]({
+&"jump": 0.08
+})
+meshes = Array[String](["rider_vest"])
+color = Color(0.141, 0.204, 0.298, 1)
+trim_color = Color(0.541, 0.122, 0.157, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

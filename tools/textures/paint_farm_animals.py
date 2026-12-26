@@ -1,12 +1,12 @@
-# Malt die Blätter mit drei Ansichten für Schwein, Pferd und Katze (documentation/grafik/bilder/tiere/animal_*_concept.png).
-# Für die übrigen Tiere gibt es gemalte Konzeptbilder; diese drei entstehen aus ihren Massen (tools/blender/lib/farm_shapes.py).
+# Malt die Blätter mit drei Ansichten für Schwein und Katze (documentation/grafik/bilder/tiere/animal_*_concept.png).
+# Für die übrigen Tiere gibt es gemalte Konzeptbilder; diese zwei entstehen aus ihren Massen (tools/blender/lib/farm_shapes.py).
 # Die Struktur des Fells stammt aus den eigenen Bildern von Kuh und Fuchs, damit alle Tiere gleich gemalt aussehen.
 #
 # Läuft IN Blender (wegen numpy):
 #
 #   & "D:\Programme\Blender\blender.exe" --background --factory-startup --python tools/textures/paint_farm_animals.py
 #
-# Danach die Modelle bauen: ANIMALS=animal_pig,animal_horse,animal_cat python tools/blender/build_models.py animals --import
+# Danach die Modelle bauen: ANIMALS=animal_pig,animal_cat python tools/blender/build_models.py animals --import
 
 import math
 import sys
@@ -406,5 +406,5 @@ def cat() -> None:
 
 
 if __name__ == "__main__":
-    for paint in (pig, horse, cat):
+    for paint in (pig, cat):  # Pferd: seit E-099 aus tools/blender/horse/
         paint()

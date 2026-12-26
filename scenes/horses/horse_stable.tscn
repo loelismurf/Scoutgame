@@ -1,0 +1,173 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/places/horse_stable.glb" id="barn"]
+[ext_resource type="Script" path="res://scripts/horses/horse_stable.gd" id="script"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_zaun/kit_zaun_fence_2m.tscn" id="fence"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_zaun/kit_zaun_post.tscn" id="post"]
+[ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="npc"]
+[ext_resource type="Resource" path="res://data/npcs/stallmeister.tres" id="keeper"]
+[ext_resource type="PackedScene" path="res://assets/models/props/hay_bale.glb" id="hay_bale"]
+[ext_resource type="PackedScene" path="res://assets/models/props/feed_trough.glb" id="feed_trough"]
+[ext_resource type="PackedScene" path="res://assets/models/props/wheelbarrow.glb" id="wheelbarrow"]
+[ext_resource type="PackedScene" path="res://assets/models/props/pitchfork.glb" id="pitchfork"]
+[ext_resource type="PackedScene" path="res://assets/models/props/bucket.glb" id="bucket"]
+[ext_resource type="PackedScene" path="res://assets/models/props/lantern_post.glb" id="lantern_post"]
+
+[node name="HorseStable" type="Node3D"]
+editor_description = "Pferdestall mit Weide und Stallmeister. Vorderseite +Z. Braucht eine ebene Fläche mit 10 m Radius."
+script = ExtResource("script")
+
+[node name="Gebaeude" parent="." instance=ExtResource("barn")]
+position = Vector3(0, 0, -5.4)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Weide" type="Node3D" parent="."]
+
+[node name="Zaun0" parent="Weide" instance=ExtResource("fence")]
+position = Vector3(-6, 0, 0.8)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Zaun1" parent="Weide" instance=ExtResource("fence")]
+position = Vector3(-6, 0, 6.8)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Zaun2" parent="Weide" instance=ExtResource("fence")]
+position = Vector3(-4, 0, 0.8)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Zaun3" parent="Weide" instance=ExtResource("fence")]
+position = Vector3(-4, 0, 6.8)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Zaun4" parent="Weide" instance=ExtResource("fence")]
+position = Vector3(-2, 0, 0.8)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Zaun5" parent="Weide" instance=ExtResource("fence")]
+position = Vector3(-2, 0, 6.8)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Zaun6" parent="Weide" instance=ExtResource("fence")]
+position = Vector3(0, 0, 0.8)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Zaun7" parent="Weide" instance=ExtResource("fence")]
+position = Vector3(0, 0, 6.8)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Zaun8" parent="Weide" instance=ExtResource("fence")]
+position = Vector3(-7, 0, 1.8)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Zaun9" parent="Weide" instance=ExtResource("fence")]
+position = Vector3(1, 0, 1.8)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Zaun10" parent="Weide" instance=ExtResource("fence")]
+position = Vector3(-7, 0, 3.8)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Zaun11" parent="Weide" instance=ExtResource("fence")]
+position = Vector3(1, 0, 3.8)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Zaun12" parent="Weide" instance=ExtResource("fence")]
+position = Vector3(-7, 0, 5.8)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Zaun13" parent="Weide" instance=ExtResource("fence")]
+position = Vector3(1, 0, 5.8)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Pfosten0" parent="Weide" instance=ExtResource("post")]
+position = Vector3(-7, 0, 0.8)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Pfosten1" parent="Weide" instance=ExtResource("post")]
+position = Vector3(-7, 0, 2.8)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Pfosten2" parent="Weide" instance=ExtResource("post")]
+position = Vector3(-7, 0, 4.8)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Pfosten3" parent="Weide" instance=ExtResource("post")]
+position = Vector3(-7, 0, 6.8)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Pfosten4" parent="Weide" instance=ExtResource("post")]
+position = Vector3(-5, 0, 0.8)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Pfosten5" parent="Weide" instance=ExtResource("post")]
+position = Vector3(-5, 0, 6.8)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Pfosten6" parent="Weide" instance=ExtResource("post")]
+position = Vector3(-3, 0, 0.8)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Pfosten7" parent="Weide" instance=ExtResource("post")]
+position = Vector3(-3, 0, 6.8)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Pfosten8" parent="Weide" instance=ExtResource("post")]
+position = Vector3(-1, 0, 0.8)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Pfosten9" parent="Weide" instance=ExtResource("post")]
+position = Vector3(-1, 0, 6.8)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Pfosten10" parent="Weide" instance=ExtResource("post")]
+position = Vector3(1, 0, 0.8)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Pfosten11" parent="Weide" instance=ExtResource("post")]
+position = Vector3(1, 0, 2.8)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Pfosten12" parent="Weide" instance=ExtResource("post")]
+position = Vector3(1, 0, 4.8)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Pfosten13" parent="Weide" instance=ExtResource("post")]
+position = Vector3(1, 0, 6.8)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Trog" parent="Weide" instance=ExtResource("feed_trough")]
+position = Vector3(-3, 0, 6.1)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="HeuWeide" parent="Weide" instance=ExtResource("hay_bale")]
+position = Vector3(-6.2, 0, 1.7)
+rotation_degrees = Vector3(0, 20, 0)
+
+[node name="Heu1" parent="." instance=ExtResource("hay_bale")]
+position = Vector3(6.4, 0, -2.6)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Heu2" parent="." instance=ExtResource("hay_bale")]
+position = Vector3(6.5, 0, -1.3)
+rotation_degrees = Vector3(0, 80, 0)
+
+[node name="Heu3" parent="." instance=ExtResource("hay_bale")]
+position = Vector3(6.45, 0.5, -2.0)
+rotation_degrees = Vector3(0, 95, 0)
+
+[node name="Karre" parent="." instance=ExtResource("wheelbarrow")]
+position = Vector3(5.6, 0, 0.6)
+rotation_degrees = Vector3(0, -35, 0)
+
+[node name="Eimer" parent="." instance=ExtResource("bucket")]
+position = Vector3(2.45, 0, -2.2)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Laterne" parent="." instance=ExtResource("lantern_post")]
+position = Vector3(2.4, 0, 6.6)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Stallmeister" parent="." instance=ExtResource("npc")]
+position = Vector3(3.4, 0, 1.6)
+data = ExtResource("keeper")
+use_schedule = false

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/abschwitzdecke.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "abschwitzdecke"
+display_name = "Abschwitzdecke"
+description = "Leitet nach dem Ritt die Feuchtigkeit weg."
+icon = ExtResource("icon")
+category = "blanket"
+order = 3
+price = 35
+slots = Array[StringName]([&"blanket"])
+effects = Dictionary[StringName, float]({
+&"recover": 0.2
+})
+meshes = Array[String](["blanket"])
+color = Color(0.553, 0.231, 0.231, 1)
+trim_color = Color(0.902, 0.863, 0.796, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

@@ -23,6 +23,7 @@ const TRAIL_SIGN_SCENE: String = "res://scenes/world/landmarks/wegweiser.tscn"
 const SMOKE_SCENE: String = "res://scenes/effects/chimney_smoke.tscn"
 ## So viel Platz braucht der Marktstand rundherum (Meter).
 const FIRE_SCENE: String = "res://scenes/buildings/feuerstelle.tscn"
+const STABLE_SCENE: String = "res://scenes/horses/horse_stable.tscn"
 const LESSON_SCENE: String = "res://scenes/interactables/lesson_post.tscn"
 ## Vereinsleben in jedem Dorf (Szenen) und was grössere Dörfer zusätzlich haben.
 const SCOUT_CORNER: Array[String] = ["res://scenes/guilds/guild_board.tscn", "res://scenes/interactables/knot_table.tscn"]
@@ -123,6 +124,7 @@ func _found() -> void:
 		_building_site = null
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(plan.id())
+	_add_stable()
 	match plan.kind:
 		SettlementPlan.Kind.VILLAGE:
 			_put(PLACES + "lw_plaza.glb", Vector2.ZERO, 0.0)
@@ -170,6 +172,18 @@ func _add_market() -> void:
 	add_child(trader)
 
 
+# Der Pferdestall am Dorfrand; seinen Platz hält der WildPlanner frei.
+func _add_stable() -> void:
+	var stable := (load(STABLE_SCENE) as PackedScene).instantiate() as HorseStable
+	stable.name = "Stall"
+	stable.stable_id = plan.id()
+	stable.village = plan.name
+	var offset: Vector2 = plan.stable_place - plan.center
+	stable.position = Vector3(offset.x, 0.0, offset.y)
+	stable.rotation.y = plan.stable_yaw
+	add_child(stable)
+
+
 # Vereinsleben: Feuerstelle, Übungsposten, Vereinstafel, Knotentafel – überall dasselbe wie beim Übungsheim in Lindwil.
 func _add_scout_corner() -> void:
 	var radius: float = _stroll_radius() + 2.6
@@ -210,7 +224,7 @@ func _next_to(anchor: Vector2, radius: float) -> Vector2:
 
 
 func _is_free(spot: Vector2) -> bool:
-	return _road_distance(spot) > config.road_width * 0.5 + 1.2 and _wall_distance(spot) > HOUSE_ROOM \
+	return _road_distance(spot) > config.road_width * 0.5 + 1.2 and _wall_distance(spot) > HOUSE_ROOM and _stable_distance(spot) > 0.5 \
 		and _taken.all(func(other: Vector2) -> bool: return other.distance_to(spot) >= CORNER_ROOM)
 
 
@@ -301,7 +315,7 @@ func _add_tree(rng: RandomNumberGenerator, index: int) -> void:
 	var spot: Vector2 = Vector2.INF
 	for attempt: int in 12:
 		var candidate: Vector2 = Vector2.from_angle(rng.randf() * TAU + index * 2.1) * radius
-		if _road_distance(candidate) > 3.0 and _lot_distance(candidate) > 5.5:
+		if _road_distance(candidate) > 3.0 and _stable_distance(candidate) > 3.0 and _lot_distance(candidate) > 5.5:
 			spot = candidate
 			break
 	if spot != Vector2.INF:
@@ -357,7 +371,7 @@ func _add_animals(rng: RandomNumberGenerator) -> void:
 			break
 		var spot: Vector2 = Vector2.from_angle(rng.randf() * TAU) * (plan.radius - 2.0)
 		var is_crowded: bool = pastures.any(func(other: Vector2) -> bool: return other.distance_to(spot) < PASTURE_RADIUS * 2.0)
-		if is_crowded or _road_distance(spot) < 8.0 or _lot_distance(spot) < 13.0:
+		if is_crowded or _stable_distance(spot) < PASTURE_RADIUS or _road_distance(spot) < 8.0 or _lot_distance(spot) < 13.0:
 			continue
 		var kind: AnimalData = kinds[(first + pastures.size()) % kinds.size()]
 		_add_herd("Herde%d" % (pastures.size() + 1), kind, rng.randi_range(config.herd_size.x, config.herd_size.y), spot, PASTURE_RADIUS)
@@ -430,7 +444,7 @@ func _beside_roads(radius: float, turn: float, room: float = 0.0, arc: float = 1
 	var best_space: float = -INF
 	for step: int in roundi(arc / 0.17):
 		var candidate: Vector2 = Vector2.from_angle(turn + step * 0.17) * radius
-		var space: float = minf(_road_distance(candidate), 4.0)
+		var space: float = minf(minf(_road_distance(candidate), _stable_distance(candidate)), 4.0)
 		if room > 0.0:
 			space = minf(space, _lot_distance(candidate) - 5.5)
 			for other: Vector2 in _taken:
@@ -461,6 +475,11 @@ func _wall_distance(offset: Vector2) -> float:
 			space -= DOOR_ROOM
 		best = minf(best, space)
 	return best
+
+
+# Abstand zum Rand des Stallplatzes.
+func _stable_distance(offset: Vector2) -> float:
+	return (plan.stable_place - plan.center).distance_to(offset) - WildPlanner.STABLE_RADIUS
 
 
 func _lot_distance(offset: Vector2) -> float:

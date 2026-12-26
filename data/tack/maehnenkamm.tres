@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/maehnenkamm.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "maehnenkamm"
+display_name = "Mähnenkamm"
+description = "Für Mähne und Schweif, immer von unten nach oben."
+icon = ExtResource("icon")
+category = "care"
+order = 4
+price = 5
+slots = Array[StringName]([])
+effects = Dictionary[StringName, float]({
+&"groom": 0.1,
+&"bond": 0.03
+})
+meshes = Array[String](["tool_comb"])
+color = Color(0.725, 0.737, 0.761, 1)
+trim_color = Color(0.478, 0.184, 0.165, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

@@ -57,6 +57,7 @@ var _song_panel: SongPanel
 var _home_panel: HomePanel
 var _book_panel: BookPanel
 var _chest_panel: ChestPanel
+var _stable_panel: StablePanel
 var _controls_panel: ControlsPanel
 var _chat_box: ChatBox
 var _village_guide: VillageGuide
@@ -205,6 +206,15 @@ func _add_status_display() -> void:
 	breath.offset_top = -170.0
 	breath.offset_bottom = -140.0
 	_fps_label.get_parent().add_child(breath)
+	var riding := RidingDisplay.new()
+	riding.name = "RidingDisplay"
+	riding.player = player
+	riding.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	riding.offset_left = -250.0
+	riding.offset_right = 250.0
+	riding.offset_top = -112.0
+	riding.offset_bottom = -20.0
+	_fps_label.get_parent().add_child(riding)
 	var fishing := FishingDisplay.new()
 	fishing.name = "FishingDisplay"
 	fishing.fishing = player.fishing
@@ -262,6 +272,9 @@ func _add_minigame_panels() -> void:
 	_chest_panel = ChestPanel.new()
 	_chest_panel.name = "ChestPanel"
 	menus.add_child(_chest_panel)
+	_stable_panel = StablePanel.new()
+	_stable_panel.name = "StablePanel"
+	menus.add_child(_stable_panel)
 	_controls_panel = ControlsPanel.new()
 	_controls_panel.name = "ControlsPanel"
 	menus.add_child(_controls_panel)
@@ -282,13 +295,19 @@ func _add_minigame_panels() -> void:
 		_book_panel.show_book(book_id)
 		open_panel(_book_panel))
 	Events.chest_requested.connect(open_panel.bind(_chest_panel))
+	Events.stable_requested.connect(func(stable: Node3D) -> void:
+		_stable_panel.open_stable(stable as HorseStable)
+		open_panel(_stable_panel))
+	Events.horse_care_requested.connect(func(horse_id: String) -> void:
+		_stable_panel.open_horse(horse_id)
+		open_panel(_stable_panel))
 	Events.look_requested.connect(open_panel.bind(_look_panel))
 	_pause_menu_panel.controls_requested.connect(open_panel.bind(_controls_panel))
 	_pause_menu_panel.sound_requested.connect(open_panel.bind(_sound_panel))
 	_pause_menu_panel.guide_requested.connect(open_panel.bind(_guide_panel))
 	_pause_menu_panel.look_requested.connect(open_panel.bind(_look_panel))
 	for panel: MenuPanel in [_knot_panel, _lesson_panel, _guide_panel, _fire_panel, _map_panel, _camp_panel, _guild_panel, _project_panel, _group_panel,
-			_look_panel, _sound_panel, _song_panel, _archery_panel, _home_panel, _book_panel, _chest_panel, _controls_panel]:
+			_look_panel, _sound_panel, _song_panel, _archery_panel, _home_panel, _book_panel, _chest_panel, _stable_panel, _controls_panel]:
 		panel.close_requested.connect(close_panel)
 	Events.songs_requested.connect(func() -> void:
 		_song_panel.take_guitar(player)
@@ -436,6 +455,8 @@ func _update_prompt() -> void:
 	_prompt_label.visible = target != null and _open_panel == null
 	if target != null:
 		_prompt_label.text = tr("[%s]  %s") % [_interact_key_name, target.prompt_text]
+		if target.get_parent() is WaitingHorse:
+			_prompt_label.text += tr("   ·   [%s]  Pflegen und satteln") % InputNames.first_key("call_horse")
 		if player != null and player.get_dismantle_target() != null:
 			_prompt_label.text += tr("   ·   [%s]  Abbauen") % InputNames.first_key("dismantle")
 

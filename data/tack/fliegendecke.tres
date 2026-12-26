@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/fliegendecke.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "fliegendecke"
+display_name = "Fliegendecke"
+description = "Feines Netz über Rücken und Hals gegen Bremsen."
+icon = ExtResource("icon")
+category = "blanket"
+order = 5
+price = 42
+slots = Array[StringName]([&"blanket", &"neck"])
+effects = Dictionary[StringName, float]({
+&"bond": 0.1,
+&"clean": 0.1
+})
+meshes = Array[String](["blanket", "neck_cover"])
+color = Color(0.839, 0.863, 0.878, 1)
+trim_color = Color(0.561, 0.651, 0.706, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

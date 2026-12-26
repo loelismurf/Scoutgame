@@ -61,6 +61,11 @@ var _is_swimming: bool = false
 var _leap_timer: float = 0.0
 # «Benutzen» wurde im Spiel gedrückt und ist noch unten.
 var _holding_interact: bool = false
+# Lenkt das Pferd, solange die Figur reitet (null = zu Fuss).
+var _riding: RidingControl = null
+@onready var _collision: CollisionShape3D = $CollisionShape3D
+@onready var _walking_shape: Shape3D = _collision.shape
+@onready var _walking_shape_height: float = _collision.position.y
 # Ausgeholter Schlag: was passiert, wenn er sitzt, und wohin die Figur dabei schaut. Weggehen bricht ihn ab.
 var _strike: Callable = Callable()
 var _work_place: Vector3
@@ -110,6 +115,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact") and fishing.is_active():
 		fishing.press()
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("interact") and is_riding() and _controls_enabled and not is_building():
+		Client.horse("dismount")
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("call_horse") and _controls_enabled and not is_building() and not is_riding():
+		_call_horse()
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("interact") and _controls_enabled and not is_building():
 		_holding_interact = true
 		_use_target()
@@ -132,6 +143,11 @@ func get_dismantle_target() -> Node3D:
 func _physics_process(delta: float) -> void:
 	_repeat_interaction(delta)
 	_update_jump_timers(delta)
+	if is_riding():
+		_camera_rig.is_low = false
+		_riding.ride(delta, _controls_enabled, _jump_buffer_timer > 0.0, _gravity)
+		_check_fall_reset()
+		return
 	if is_climbing():
 		_climb(delta)
 		return
@@ -153,6 +169,82 @@ func _physics_process(delta: float) -> void:
 	_face_work(delta)
 	move_and_slide()
 	_check_fall_reset()
+
+
+## Sitzt die Figur auf einem Pferd?
+func is_riding() -> bool:
+	return _riding != null
+
+
+## Lenkung des Pferdes, z. B. für die Anzeige (null = zu Fuss).
+func get_riding() -> RidingControl:
+	return _riding
+
+
+func get_visual() -> PlayerVisual:
+	return _visual
+
+
+## Auf- oder absteigen, so wie es der Server sagt (HorseWorld). entry aus Client.get_horse_world(), leer = zu Fuss.
+func set_horse(entry: Dictionary) -> void:
+	if is_riding() and _riding.record.id == entry.get("id", ""):
+		_riding.figure.refresh(entry)
+		return
+	if is_riding():
+		_get_off()
+	var record: HorseRecord = Client.get_horse(entry["id"]) if not entry.is_empty() else null
+	if record == null:
+		return
+	stand_up()
+	_climb_points.clear()
+	stop_performing()
+	_riding = RidingControl.new(self, RiderFigure.mount(_visual, entry), record)
+	var body := CapsuleShape3D.new()
+	body.radius = GameData.riding.body_radius
+	body.height = GameData.riding.body_height
+	_collision.shape = body
+	_collision.position.y = body.height * 0.5
+	_interactor.set_active(false)
+	_camera_rig.follow_rider(_visual)
+
+
+## Pflege, Zubehör oder Vertrauen des Pferdes haben sich geändert.
+func refresh_horse() -> void:
+	if is_riding():
+		var record: HorseRecord = Client.get_horse(_riding.record.id)
+		if record != null:
+			_riding.record = record
+
+
+func _get_off() -> void:
+	_riding.figure.leave()
+	_riding = null
+	_collision.shape = _walking_shape
+	_collision.position.y = _walking_shape_height
+	_interactor.set_active(true)
+	_camera_rig.follow_rider(null)
+	velocity = Vector3.ZERO
+	# Abgestiegen wird links, wie auf dem Reitplatz; ist dort eine Wand, eben rechts.
+	for side: float in [-1.0, 1.0]:
+		var step: Vector3 = _visual.global_basis.x * side * GameData.riding.dismount_step
+		if not test_move(global_transform, step):
+			global_position += step
+			return
+
+
+# Steht das eigene Pferd schon da, öffnet sich seine Pflege. Sonst ein Pfiff: Es kommt an einen freien Platz neben der Figur.
+func _call_horse() -> void:
+	var horses := get_tree().get_first_node_in_group(HorseWorld.GROUP) as HorseWorld
+	var near: String = horses.own_horse_near(global_position) if horses != null else ""
+	if not near.is_empty():
+		Events.horse_care_requested.emit(near)
+		return
+	var world: GameWorld = GameWorld.of(self)
+	if world == null or Client.get_horses()["mine"].is_empty():
+		Events.system_message.emit(tr("Du hast kein Pferd. Im Stall kannst du eines kaufen oder mieten."))
+		return
+	var place: Vector3 = global_position + _visual.global_basis.x * GameData.riding.call_distance
+	Client.horse("call", [world.ground_position(place)])
 
 
 # Im Wasser gibt es keine Schwerkraft: Auftrieb und Tasten bestimmen, ob die Figur steigt oder sinkt.
@@ -243,7 +335,7 @@ func perform(move: StringName, tool: ItemData = null, seconds: float = 0.0) -> v
 
 ## Wie perform, aber nur hier (z. B. Emotes: Die Chat-Nachricht erreicht die anderen ohnehin).
 func show_move(move: StringName, tool: ItemData = null, seconds: float = 0.0) -> void:
-	if not _is_sitting or move in FigureMoves.SITTING:
+	if not is_riding() and (not _is_sitting or move in FigureMoves.SITTING):
 		_animator.perform(move, tool, seconds)
 
 

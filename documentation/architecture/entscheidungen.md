@@ -1248,3 +1248,15 @@ Vorlage für neue Einträge:
 - Umsetzung: `BuildRules` prüft den Besitzer der Fläche, gleich für Vorschau und Server. Auf einem Grundstück gehört der Bau zum Heim. Neu gehen
   dort auch Sitzbank, Feuerstelle und die übrigen Bauten; vorher war es nur mit Heim-Teilen möglich. Lagerbauten bleiben draussen.
 - Folgen: Umziehen und Aufgeben verlangen, dass diese Bauten vorher abgebaut sind.
+
+## E-099: Reiten mit eigenen Pferden, Miete und Reitbeteiligung
+- Datum: 2026-12-26
+- Entscheid (Entwickler): Richtiger Reitmodus, Pferde kaufen, mieten, pflegen und zur Reitbeteiligung ausschreiben, ein Stall in jedem Dorf, mindestens
+  40 Stücke Zubehör, Pferde realistischer und viel feiner.
+- Umsetzung: `HorseService` auf dem Server entscheidet alles; das Angebot der Ställe folgt aus ihrer Kennung und wird nicht gespeichert. Pflege nimmt nur
+  durch gerittene Meter ab, nie durch Zeit (kein Verfall bei Abwesenheit). Beiträge fallen nur an Tagen an, an denen man reitet. Auf ein Inserat
+  meldet sich nach einer Weile jemand aus dem Dorf, damit es auch allein funktioniert. Das Pferd ist aus Körperformen neu gebaut (Budget 30'000
+  Dreiecke), Fell und Zeichnung rechnet ein Shader.
+- Alternativen: Pferd als blosses Fahrzeug ohne Pflege (verfehlt den Wunsch); Pflege nach Uhrzeit (Zwang, täglich zu spielen).
+- Folgen: Der `WildPlanner` hält pro Dorf eine ebene Fläche für den Stall frei; Bauten und Heime halten Abstand. Ein Heim aus einem alten Spielstand
+  kann im Weg stehen. `horses` ist neu im Spielstand der Welt, `tack` beim Konto; alte Spielstände laden weiter.

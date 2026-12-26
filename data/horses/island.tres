@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="HorseBreed" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/horse_breed.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/horses/island.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "island"
+display_name = "Islandpferd"
+description = "Klein, zäh und dick bemähnt. Läuft bei jedem Wetter, am liebsten den ganzen Tag."
+icon = ExtResource("icon")
+order = 3
+price = 360
+speed = 0.95
+stamina = 1.4
+agility = 1.1
+jump = 0.85
+size = 0.89
+coat_color = Color(0.706, 0.541, 0.345, 1)
+mane_color = Color(0.227, 0.173, 0.133, 1)
+patches = 0.0
+has_blaze = false
+dapples = 0.0
+socks = 0.0

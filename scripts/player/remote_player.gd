@@ -15,6 +15,7 @@ var display_name: String = ""
 var _smoothing: float = 10.0
 var _target_yaw: float = 0.0
 var _has_position: bool = false
+var _name_height: float = 0.0
 
 @onready var _visual: PlayerVisual = $Visual
 @onready var _animator: FigureAnimator = $Visual/Animator
@@ -24,6 +25,7 @@ var _has_position: bool = false
 func _ready() -> void:
 	add_to_group(HomePlot.VISITOR_GROUP)
 	_visual.top_level = true
+	_name_height = _name_label.position.y
 	visible = false  # erst zeigen, wenn die erste Position bekannt ist
 
 
@@ -61,6 +63,19 @@ func show_look(data: Dictionary) -> void:
 ## Tätigkeit oder Geste zeigen (Namen in FigureMoves).
 func show_move(move: StringName, tool: ItemData = null, seconds: float = 0.0) -> void:
 	_animator.perform(move, tool, seconds)
+
+
+## Reitet der Mitspieler? entry aus Client.get_horse_world(), leer = zu Fuss.
+func set_horse(entry: Dictionary) -> void:
+	var rider: RiderFigure = RiderFigure.of(_visual)
+	if rider != null and rider.horse_id == entry.get("id", ""):
+		rider.refresh(entry)
+		return
+	if rider != null:
+		rider.leave()
+	if not entry.is_empty():
+		RiderFigure.mount(_visual, entry)
+	_name_label.position.y = _name_height + (HorseVisual.SEAT.y - RiderFigure.HIP_HEIGHT if not entry.is_empty() else 0.0)
 
 
 func has_position() -> bool:

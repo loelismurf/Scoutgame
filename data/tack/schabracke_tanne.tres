@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/schabracke_tanne.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "schabracke_tanne"
+display_name = "Schabracke Tannental"
+description = "Tannengrün mit goldener Kordel, genäht im Dorf."
+icon = ExtResource("icon")
+category = "pad"
+order = 3
+price = 24
+slots = Array[StringName]([&"pad"])
+effects = Dictionary[StringName, float]({
+&"clean": 0.1,
+&"bond": 0.05
+})
+meshes = Array[String](["pad_square"])
+color = Color(0.184, 0.365, 0.227, 1)
+trim_color = Color(0.847, 0.698, 0.29, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

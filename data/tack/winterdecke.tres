@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/winterdecke.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "winterdecke"
+display_name = "Winterdecke"
+description = "Dick gefüttert für Nächte im Schnee."
+icon = ExtResource("icon")
+category = "blanket"
+order = 6
+price = 80
+slots = Array[StringName]([&"blanket"])
+effects = Dictionary[StringName, float]({
+&"recover": 0.3
+})
+meshes = Array[String](["blanket_thick"])
+color = Color(0.141, 0.188, 0.29, 1)
+trim_color = Color(0.69, 0.541, 0.235, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

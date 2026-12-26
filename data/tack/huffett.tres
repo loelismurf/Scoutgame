@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/huffett.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "huffett"
+display_name = "Huffett"
+description = "Hält das Horn geschmeidig."
+icon = ExtResource("icon")
+category = "care"
+order = 8
+price = 12
+slots = Array[StringName]([])
+effects = Dictionary[StringName, float]({
+&"hoof_care": 0.15,
+&"hooves": 0.1
+})
+meshes = Array[String](["tool_tin"])
+color = Color(0.247, 0.42, 0.227, 1)
+trim_color = Color(0.847, 0.698, 0.29, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/zaum_western.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "zaum_western"
+display_name = "Westernzaum"
+description = "Ohne Nasenriemen, dafür mit Rosetten an den Backen."
+icon = ExtResource("icon")
+category = "bridle"
+order = 5
+price = 42
+slots = Array[StringName]([&"bridle"])
+effects = Dictionary[StringName, float]({
+&"turn": 0.08,
+&"bond": 0.05
+})
+meshes = Array[String](["bridle_western"])
+color = Color(0.522, 0.314, 0.165, 1)
+trim_color = Color(0.357, 0.2, 0.094, 1)
+metal_color = Color(0.82, 0.698, 0.353, 1)

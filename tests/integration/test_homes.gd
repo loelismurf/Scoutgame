@@ -226,7 +226,8 @@ func test_7_use_things() -> void:
 func test_8_build_and_dismantle_by_hand() -> void:
 	var sofa: HomeElementData = GameData.homes.get_element("heim_sofa_rot")
 	await _go(_plot.global_position + Vector3(11, 0, -11))
-	var place := Transform3D(Basis(), _plot.from_grid(Vector3(9.0, 0, -9.0)))
+	# Quer zum Grundstück: Neben dem Sofa steht der Fahnenmast, egal wie das Grundstück gedreht ist.
+	var place := Transform3D(_plot.global_basis.rotated(Vector3.UP, PI * 0.5), _plot.from_grid(Vector3(9.0, 0, -9.0)))
 	Server._states[OTHER] = PlayerState.new(OTHER, 30)
 	Server.get_state(OTHER).account_id = "fremd"
 	Server._player_nodes[OTHER] = _player

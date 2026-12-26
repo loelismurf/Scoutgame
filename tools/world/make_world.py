@@ -122,6 +122,7 @@ pads = [  # name, x, z, radius, height, falloff
     ('Zeltwiese', 23.5, 47, 19, 0, 9),
     ('Falkenhuegel', 26, -11, 6, 7.5, 8),
     ('Dorfplatz', 0, 115, 22, VILLAGE_Y, 18),
+    ('Reitstall', -50, 135, 10.5, VILLAGE_Y, 14),
     ('Bahnhof', 0, 205, 16, STATION_Y, 16),
     ('Hochsitz', -203, -69, 4, 0.5, 10),
     ('Fuchsbau', -260, 40, 4, 0, 10),
@@ -142,6 +143,7 @@ meadows = [
     ('Alpweide', -66, -312, 62, 50),
     ('Rehlichtung', -178, -98, 26, 20),
     ('Nebeltal', 399, -420, 34, 28),
+    ('Reitstall', -50, 134, 13, 14),
 ]
 # Hügel, Anstiege und Schlucht stehen in terrain_shape.py (auch das Blender-Skript der Schlucht braucht sie).
 hills, ramps = HILLS, RAMPS
@@ -188,6 +190,7 @@ path('Weg Schlucht', [(-60, -275), (-20, -292), (20, -312), (57.8, -322)], 1.8)
 path('Alter Weg', [(80, -322), (110, -316), (140, -304), (190, -298), (250, -296), (310, -302), (340, -318), (354, -345), (367, -371), (378, -391)], 1.4)
 path('Weg Bergsee', [(379, -389), (390, -396), (396, -408)], 1.2)
 path('Weg Abteilungswiese', [(0, 44), (-14, 45), (-28, 46)], 2.5)
+path('Weg Reitstall', [(-44, 114), (-46.6, 125)], 2.5, 'kies')
 path('Weg Bauparzellen', [(-66, 46), (-74, 46)], 2.5)
 path('Zugang Altersheim', [(0, 158), (-9, 158)], 2.5, 'kies')
 path('Zugang Hotel', [(0, 172), (11.5, 172)], 2.5, 'kies')
@@ -222,7 +225,8 @@ for entry in model_houses:
 
 # Grundflächen ohne Gras (x, z, halbe Breite, halbe Tiefe): alle Häuser oben und diese hier
 bare_areas = [house_center(entry) + ((entry[5], entry[6]) if entry[4] in 'ns' else (entry[6], entry[5])) for entry in model_houses]
-bare_areas += [(0, -26, 5.0, 4.0), (60, 119, 5.0, 3.4), (147, 111, 2.6, 2.2)]                       # Pfadiheim, Sägerei, Bootsverleih
+bare_areas += [(-50, 140.4, 5.2, 2.7),                                   # Reitstall (scenes/horses/horse_stable.tscn)
+               (0, -26, 5.0, 4.0), (60, 119, 5.0, 3.4), (147, 111, 2.6, 2.2)]                       # Pfadiheim, Sägerei, Bootsverleih
 bare_areas += [(ALP[0] + x, ALP[2] + z, half, half) for x, z, half in ((-13, -3, 4.2), (2.5, -12, 4.4), (14, -2, 3.4), (6.5, 13, 2.0))]
 
 scatter = [

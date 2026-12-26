@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/fliegenmaske.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "fliegenmaske"
+display_name = "Fliegenmaske"
+description = "Netz vor den Augen. Das Pferd sieht hindurch."
+icon = ExtResource("icon")
+category = "straps"
+order = 2
+price = 20
+slots = Array[StringName]([&"ears"])
+effects = Dictionary[StringName, float]({
+&"bond": 0.08
+})
+meshes = Array[String](["fly_mask"])
+color = Color(0.227, 0.247, 0.267, 1)
+trim_color = Color(0.416, 0.478, 0.518, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

@@ -50,5 +50,7 @@ func test_first_start_profiles_exist() -> void:
 func test_project_renderer_constant_matches_project_file() -> void:
 	var project: ConfigFile = ConfigFile.new()
 	assert_eq(project.load("res://project.godot"), OK)
-	assert_eq(project.get_value("rendering", "renderer/rendering_method"), Graphics.PROJECT_RENDERER)
+	# Godot schreibt Standardwerte nicht in die Datei: Fehlt die Zeile, gilt «forward_plus».
+	var renderer: String = project.get_value("rendering", "renderer/rendering_method", GraphicsProfile.FORWARD_PLUS)
+	assert_eq(renderer, Graphics.PROJECT_RENDERER)
 	assert_eq(project.get_value("application", "config/project_settings_override"), Graphics.RENDERER_OVERRIDE_PATH)

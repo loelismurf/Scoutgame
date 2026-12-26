@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/sattel_schule.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "sattel_schule"
+display_name = "Schulsattel"
+description = "Gebraucht, aber gut gefettet. Damit darf man galoppieren."
+icon = ExtResource("icon")
+category = "saddle"
+order = 1
+price = 40
+slots = Array[StringName]([&"saddle"])
+effects = Dictionary[StringName, float]({
+&"bond": 0.05
+})
+meshes = Array[String](["saddle_allround"])
+color = Color(0.431, 0.29, 0.188, 1)
+trim_color = Color(0.294, 0.196, 0.133, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

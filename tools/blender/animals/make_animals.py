@@ -1,4 +1,4 @@
-# Die 16 Tiere des Tannentals aus den Konzeptblättern (bilder/tiere). Gebaut von lib/animal.py.
+# Die Tiere des Tannentals aus den Konzeptblättern (bilder/tiere). Gebaut von lib/animal.py. Das Pferd: horse/make_horse.py.
 # Einzelnes Tier bauen: Umgebungsvariable ANIMALS=animal_fox (mehrere mit Komma).
 #
 # Alle Zahlen sind Bildpunkte im Konzeptblatt (1536 × 1024). Körper und Beine: Querschnitte aus der Seitenansicht
@@ -357,12 +357,6 @@ def pig() -> Animal:
                        [path(shape["tail_path"], TAIL, mirrored=False), front(shape["ears_front"], EAR)])
 
 
-def horse() -> Animal:
-    shape = farm_shapes.HORSE
-    return from_shapes(shape, Style(walk_seconds=1.35, run_seconds=0.62, run=1.25, eat=(-92, 66, -5), call=16),
-                       [side(shape["tail_side"], TAIL), side(shape["mane"], ["Neck", "Head"]), path(shape["ears_path"], EAR)])
-
-
 def cat() -> Animal:
     shape = farm_shapes.CAT
     return from_shapes(shape, Style(walk_seconds=0.7, run_seconds=0.38, run=1.6, eat=(-70, 26, -22), rest="sit", call=10),
@@ -372,7 +366,7 @@ def cat() -> Animal:
 ANIMALS = {"animal_cow": cow, "animal_goat": goat, "animal_sheep": sheep, "animal_deer": deer, "animal_fox": fox,
            "animal_dog_blaess": dog_blaess, "animal_hedgehog": hedgehog, "animal_squirrel": squirrel, "animal_marmot": marmot,
            "animal_chicken": chicken, "animal_duck": duck, "animal_bird_small": bird_small, "animal_eagle": eagle,
-           "animal_pig": pig, "animal_horse": horse, "animal_cat": cat}
+           "animal_pig": pig, "animal_cat": cat}
 
 if __name__ == "__main__":
     wanted = [n for n in os.environ.get("ANIMALS", "").split(",") if n] or list(ANIMALS)

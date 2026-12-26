@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/hufkratzer.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "hufkratzer"
+display_name = "Hufkratzer"
+description = "Holt Steine und Erde aus dem Huf, immer von hinten nach vorn."
+icon = ExtResource("icon")
+category = "care"
+order = 7
+price = 6
+slots = Array[StringName]([])
+effects = Dictionary[StringName, float]({
+&"hoof_care": 0.25
+})
+meshes = Array[String](["tool_pick"])
+color = Color(0.702, 0.149, 0.18, 1)
+trim_color = Color(0.78, 0.78, 0.8, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

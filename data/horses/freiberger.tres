@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="HorseBreed" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/horse_breed.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/horses/freiberger.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "freiberger"
+display_name = "Freiberger"
+description = "Aus dem Jura, die Schweizer Pferderasse. Gutmütig, trittsicher und nie aus der Ruhe zu bringen."
+icon = ExtResource("icon")
+order = 1
+price = 320
+speed = 0.96
+stamina = 1.25
+agility = 1.0
+jump = 0.95
+size = 1.0
+coat_color = Color(0.42, 0.22, 0.125, 1)
+mane_color = Color(0.09, 0.063, 0.051, 1)
+patches = 0.0
+has_blaze = true
+dapples = 0.0
+socks = 0.2

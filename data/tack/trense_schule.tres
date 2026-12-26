@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/trense_schule.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "trense_schule"
+display_name = "Einfache Trense"
+description = "Kopfstück, Gebiss und Zügel. Mehr braucht es nicht."
+icon = ExtResource("icon")
+category = "bridle"
+order = 3
+price = 20
+slots = Array[StringName]([&"bridle"])
+effects = Dictionary[StringName, float]({
+&"turn": 0.05
+})
+meshes = Array[String](["bridle_english"])
+color = Color(0.353, 0.22, 0.133, 1)
+trim_color = Color(0.353, 0.22, 0.133, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

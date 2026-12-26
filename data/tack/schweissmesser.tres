@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/schweissmesser.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "schweissmesser"
+display_name = "Schweissmesser"
+description = "Streift nach dem Waschen das Wasser ab."
+icon = ExtResource("icon")
+category = "care"
+order = 5
+price = 8
+slots = Array[StringName]([])
+effects = Dictionary[StringName, float]({
+&"groom": 0.1,
+&"recover": 0.05
+})
+meshes = Array[String](["tool_scraper"])
+color = Color(0.78, 0.78, 0.8, 1)
+trim_color = Color(0.541, 0.353, 0.196, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

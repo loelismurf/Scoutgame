@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/futtereimer.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "futtereimer"
+display_name = "Futtereimer"
+description = "Für Hafer, Rüebli und Mash."
+icon = ExtResource("icon")
+category = "care"
+order = 11
+price = 11
+slots = Array[StringName]([])
+effects = Dictionary[StringName, float]({
+&"feed": 0.15
+})
+meshes = Array[String](["tool_bucket"])
+color = Color(0.184, 0.435, 0.561, 1)
+trim_color = Color(0.78, 0.78, 0.8, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

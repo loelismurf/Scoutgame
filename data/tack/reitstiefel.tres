@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/reitstiefel.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "reitstiefel"
+display_name = "Reitstiefel"
+description = "Glatte Sohle und kleiner Absatz: So bleibt niemand im Bügel hängen."
+icon = ExtResource("icon")
+category = "rider"
+order = 5
+price = 70
+slots = Array[StringName]([])
+effects = Dictionary[StringName, float]({
+&"turn": 0.05,
+&"stamina": 0.05
+})
+meshes = Array[String](["rider_boots"])
+color = Color(0.098, 0.09, 0.094, 1)
+trim_color = Color(0.227, 0.227, 0.259, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

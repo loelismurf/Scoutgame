@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/halfter_gruen.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "halfter_gruen"
+display_name = "Stallhalfter grün"
+description = "Zum Führen, Putzen und für die Weide. Damit geht das Pferd im Schritt."
+icon = ExtResource("icon")
+category = "bridle"
+order = 2
+price = 8
+slots = Array[StringName]([&"bridle"])
+effects = Dictionary[StringName, float]({})
+meshes = Array[String](["halter"])
+color = Color(0.176, 0.416, 0.263, 1)
+trim_color = Color(0.176, 0.416, 0.263, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

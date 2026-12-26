@@ -13,6 +13,7 @@ const HAIR_PREFIX: String = "Hair_"
 const UNIFORM_PREFIX: String = "Uniform_"
 const EMBLEM_MESH: String = "Uniform_Emblem"
 const UNIFORM_MESHES: Array[String] = ["Uniform_Trim", EMBLEM_MESH]
+const HEAD_SLOT: StringName = &"kopf"
 const FACE_COLUMNS: int = 3
 const SKIN_MATERIAL: ShaderMaterial = preload("res://assets/materials/models/player_skin.tres")
 const HAIR_MATERIAL: StandardMaterial3D = preload("res://assets/materials/models/player_hair.tres")
@@ -25,6 +26,13 @@ var look: CharacterLook:
 	set(value):
 		look = value
 		if is_node_ready():
+			_dress()
+
+## Mit Reithelm: Hüte sind weg, das Haar liegt flach.
+var wears_helmet: bool = false:
+	set(value):
+		wears_helmet = value
+		if is_node_ready() and look != null:
 			_dress()
 
 var _skin: ShaderMaterial = SKIN_MATERIAL.duplicate() as ShaderMaterial
@@ -58,7 +66,7 @@ func _dress() -> void:
 	var tucked: bool = false
 	for garment_id: String in look.garments.values():
 		var garment: GarmentData = GameData.get_garment(garment_id)
-		if garment == null:
+		if garment == null or (wears_helmet and garment.slot == HEAD_SLOT):
 			continue
 		worn.append_array(garment.get_mesh_names())
 		hidden.append_array(garment.hides)
@@ -67,6 +75,8 @@ func _dress() -> void:
 			worn.append_array(_paint_uniform().extra_meshes)
 		flat_hair = maxf(flat_hair, garment.flattens_hair)
 		tucked = tucked or garment.tucks_trousers
+	if wears_helmet:
+		flat_hair = 1.0
 	for mesh: MeshInstance3D in _get_meshes():
 		var mesh_name: String = mesh.name
 		mesh.visible = not mesh_name in hidden if mesh_name.begins_with(BODY_PREFIX) else mesh_name in worn

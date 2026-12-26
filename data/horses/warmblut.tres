@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="HorseBreed" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/horse_breed.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/horses/warmblut.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "warmblut"
+display_name = "Schweizer Warmblut"
+description = "Sportlich und elegant. Trabt mit langen Schritten und springt am höchsten."
+icon = ExtResource("icon")
+order = 6
+price = 620
+speed = 1.08
+stamina = 1.0
+agility = 1.05
+jump = 1.25
+size = 1.05
+coat_color = Color(0.29, 0.141, 0.082, 1)
+mane_color = Color(0.071, 0.051, 0.043, 1)
+patches = 0.0
+has_blaze = true
+dapples = 0.0
+socks = 0.25

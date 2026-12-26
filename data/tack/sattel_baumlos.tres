@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/sattel_baumlos.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "sattel_baumlos"
+display_name = "Baumloser Sattel"
+description = "Passt sich jedem Rücken an, weil kein Holz drinsteckt."
+icon = ExtResource("icon")
+category = "saddle"
+order = 4
+price = 120
+slots = Array[StringName]([&"saddle"])
+effects = Dictionary[StringName, float]({
+&"bond": 0.2,
+&"turn": 0.05
+})
+meshes = Array[String](["saddle_treeless"])
+color = Color(0.478, 0.322, 0.188, 1)
+trim_color = Color(0.227, 0.149, 0.094, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

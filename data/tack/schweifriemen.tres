@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/schweifriemen.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "schweifriemen"
+display_name = "Schweifriemen"
+description = "Damit der Sattel bergab nicht nach vorn rutscht."
+icon = ExtResource("icon")
+category = "straps"
+order = 5
+price = 22
+slots = Array[StringName]([&"crupper"])
+effects = Dictionary[StringName, float]({
+&"stamina": 0.05
+})
+meshes = Array[String](["crupper"])
+color = Color(0.29, 0.165, 0.094, 1)
+trim_color = Color(0.29, 0.165, 0.094, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

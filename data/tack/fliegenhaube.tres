@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/fliegenhaube.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "fliegenhaube"
+display_name = "Fliegenhaube"
+description = "Gehäkelte Haube: Mücken bleiben draussen, Geräusche auch."
+icon = ExtResource("icon")
+category = "straps"
+order = 1
+price = 16
+slots = Array[StringName]([&"ears"])
+effects = Dictionary[StringName, float]({
+&"bond": 0.05
+})
+meshes = Array[String](["ear_bonnet"])
+color = Color(0.153, 0.329, 0.541, 1)
+trim_color = Color(0.153, 0.329, 0.541, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

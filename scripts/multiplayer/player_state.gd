@@ -20,6 +20,8 @@ var camp: CampState
 var story_thread: StoryThread
 ## Kleider, die dieser Person gehören.
 var wardrobe: Wardrobe
+## Gekauftes Zubehör fürs Reiten (TackData.id). Gehört der Person, nicht dem Pferd.
+var tack: Array[String] = []
 ## Pfadiname aus der Taufe (Kapitel 1), leer bis dahin.
 var pfadiname: String = ""
 ## Stummgeschaltete und blockierte Spieler (Konto-IDs). Blockieren wirkt in beide Richtungen.
@@ -44,13 +46,14 @@ func _init(id: int, backpack_slots: int) -> void:
 func to_dict() -> Dictionary:
 	return {"inventory": inventory.to_dict(), "chest": chest.to_compact_dict(), "quests": quest_log.to_dict(), "progression": progression.to_dict(),
 		"needs": needs.to_dict(), "deed_board": deed_board.to_dict(),
-		"camp": camp.to_dict(), "story_thread": story_thread.to_dict(), "wardrobe": wardrobe.to_dict(),
+		"camp": camp.to_dict(), "story_thread": story_thread.to_dict(), "wardrobe": wardrobe.to_dict(), "tack": tack.duplicate(),
 		"pfadiname": pfadiname, "muted": muted.duplicate(), "blocked": blocked.duplicate()}
 
 
 func load_from_dict(data: Dictionary) -> void:
 	# Lager zuerst: Es macht Vorlagen aus eCamp oder Exporten bekannt, deren Missionen im Tagebuch stehen.
 	camp.load_from_dict(data.get("camp", {}))
+	tack.assign(data.get("tack", []).filter(func(tack_id: Variant) -> bool: return tack_id is String and GameData.get_tack(tack_id) != null))
 	chest.load_from_dict(data.get("chest", {}))
 	inventory.load_from_dict(data.get("inventory", {}))
 	quest_log.load_from_dict(data.get("quests", {}))

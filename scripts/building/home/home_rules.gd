@@ -160,6 +160,8 @@ static func _check_villages(sampler: TerrainSampler, rect: Rect2) -> String:
 	for plan: SettlementPlan in sampler.planner.settlements_in(rect.grow(80.0)):
 		if plan.center.clamp(rect.position, rect.end).distance_to(plan.center) < config.center_gap:
 			return "Zu nah an der Dorfmitte."
+		if plan.stable_place.clamp(rect.position, rect.end).distance_to(plan.stable_place) < WildPlanner.STABLE_RADIUS + config.house_gap:
+			return "Zu nah am Pferdestall."
 		for lot: SettlementPlan.Lot in plan.lots:
 			if rect.grow(config.house_gap).intersects(_house_bounds(lot, sampler.planner.config.houses[lot.house])):
 				return "Zu nah an einem Haus im Dorf."

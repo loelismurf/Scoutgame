@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/hufschuhe.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "hufschuhe"
+display_name = "Hufschuhe"
+description = "Turnschuhe für Pferde: griffig auf Asphalt und Fels."
+icon = ExtResource("icon")
+category = "legs"
+order = 7
+price = 65
+slots = Array[StringName]([&"hooves"])
+effects = Dictionary[StringName, float]({
+&"hooves": 0.4
+})
+meshes = Array[String](["hoof_boots"])
+color = Color(0.188, 0.212, 0.227, 1)
+trim_color = Color(0.753, 0.29, 0.165, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

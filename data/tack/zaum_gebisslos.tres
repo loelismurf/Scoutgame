@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/zaum_gebisslos.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "zaum_gebisslos"
+display_name = "Gebissloser Zaum"
+description = "Lenkt über die Nase statt über das Maul."
+icon = ExtResource("icon")
+category = "bridle"
+order = 6
+price = 48
+slots = Array[StringName]([&"bridle"])
+effects = Dictionary[StringName, float]({
+&"bond": 0.2
+})
+meshes = Array[String](["bridle_bitless"])
+color = Color(0.235, 0.145, 0.09, 1)
+trim_color = Color(0.431, 0.29, 0.188, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

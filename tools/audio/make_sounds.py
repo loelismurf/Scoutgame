@@ -43,6 +43,33 @@ def step_wood(rng):
     return out
 
 
+def hoof_soft(rng):
+    """Huf auf Gras und Erde: dumpf, mit etwas aufgeworfener Erde."""
+    out = np.zeros(int(0.34 * RATE))
+    base = rng.uniform(62, 78)
+    put(out, modes([(base, 1, 0.045), (base * 1.9, 0.5, 0.024)], 0.25), 0)
+    put(out, band(noise(rng, 0.2), 180, 1500) * decay(0.2, 0.022), 0.004, 0.5)
+    put(out, band(noise(rng, 0.2), 900, 4200) * decay(0.2, 0.03, 0.01), 0.03, 0.10)
+    return out
+
+
+def hoof_hard(rng):
+    """Huf auf Kies, Stein oder Holz: ein helles Klappern."""
+    out = np.zeros(int(0.3 * RATE))
+    base = rng.uniform(430, 560)
+    put(out, modes([(base, 1, 0.014), (base * 2.1, 0.55, 0.009), (base * 3.6, 0.25, 0.005), (base * 0.42, 0.7, 0.022)], 0.2), 0)
+    put(out, band(noise(rng, 0.1), 700, 5200) * decay(0.1, 0.008), 0, 0.35)
+    return out
+
+
+def horse_snort(rng):
+    """Schnauben durch flatternde Nüstern."""
+    seconds = 0.85
+    flutter = 0.55 + 0.45 * np.sign(np.sin(2 * np.pi * np.cumsum(np.linspace(34, 19, int(seconds * RATE))) / RATE))
+    flutter = np.convolve(flutter, np.ones(160) / 160, mode="same")
+    return band(noise(rng, seconds), 160, 2600) * decay(seconds, 0.16, 0.05)[:len(flutter)] * flutter
+
+
 def step_water(rng):
     out = band(noise(rng, 0.5), 350, 3800) * decay(0.5, 0.07, 0.02)
     for _ in range(9):
@@ -414,6 +441,7 @@ def underwater_loop(rng):
 # Name → (Funktion, Anzahl Varianten, Spitzenpegel)
 SOUNDS = {
     'step_grass': (step_grass, 5, 0.5), 'step_gravel': (step_gravel, 5, 0.55), 'step_wood': (step_wood, 4, 0.6), 'step_water': (step_water, 4, 0.6),
+    'hoof_soft': (hoof_soft, 5, 0.75), 'hoof_hard': (hoof_hard, 5, 0.6), 'horse_snort': (horse_snort, 3, 0.6),
     'chop_wood': (chop_wood, 5, 0.9), 'tree_fall': (tree_fall, 2, 0.95), 'stone_hit': (stone_hit, 5, 0.8), 'stone_break': (stone_break, 2, 0.85),
     'saw': (saw_stroke, 4, 0.6), 'hammer': (hammer_hit, 4, 0.8), 'rustle': (rustle, 4, 0.55), 'pick_up': (pick_up, 3, 0.5),
     'craft_done': (craft_done, 1, 0.7), 'coins': (coins, 3, 0.5), 'eat': (eat, 2, 0.5), 'door': (door, 1, 0.7),

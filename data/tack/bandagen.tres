@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/bandagen.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "bandagen"
+display_name = "Bandagen"
+description = "Elastische Wickel für alle vier Beine. Aufwickeln will geübt sein."
+icon = ExtResource("icon")
+category = "legs"
+order = 4
+price = 16
+slots = Array[StringName]([&"front_legs", &"hind_legs"])
+effects = Dictionary[StringName, float]({
+&"stamina": 0.05
+})
+meshes = Array[String](["bandages"])
+color = Color(0.478, 0.184, 0.353, 1)
+trim_color = Color(0.937, 0.902, 0.918, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/reithandschuhe.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "reithandschuhe"
+display_name = "Reithandschuhe"
+description = "Damit die Zügel nicht durch die Finger rutschen."
+icon = ExtResource("icon")
+category = "rider"
+order = 3
+price = 15
+slots = Array[StringName]([])
+effects = Dictionary[StringName, float]({
+&"turn": 0.05
+})
+meshes = Array[String](["rider_gloves"])
+color = Color(0.353, 0.22, 0.133, 1)
+trim_color = Color(0.231, 0.141, 0.086, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

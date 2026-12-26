@@ -77,6 +77,15 @@ var carried: ItemData = null:
 		if is_node_ready() and _tool == null:
 			HandItem.give(model, _usual_item())
 
+## Auf einem Pferd: Die Figur geht nicht selbst. Haltung und Ort bestimmt RiderFigure.
+var is_riding: bool = false:
+	set(value):
+		is_riding = value
+		_steps.set_physics_process(not value)
+		stop_action()
+		_velocity = Vector3.ZERO
+		_play(IDLE, 1.0)
+
 var _action: StringName = &""
 var _action_left: float = 0.0
 var _tool: ItemData = null
@@ -113,6 +122,8 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	var moved: Vector3 = _figure.global_position - _last_position
 	_last_position = _figure.global_position
+	if is_riding:
+		return
 	var world: GameWorld = GameWorld.of(self)
 	_water_depth = world.water_depth_at(_figure.global_position) if world != null else -INF
 	_stand_on_path(delta)
@@ -210,6 +221,8 @@ func get_current() -> StringName:
 ## Tätigkeit oder Geste (FigureMoves). tool: Gegenstand in der Hand. seconds: Dauer, 0 = einmal durchspielen.
 ## Wer dieselbe Tätigkeit noch macht, macht sie einfach weiter. Weggehen bricht ab.
 func perform(move: StringName, tool: ItemData = null, seconds: float = 0.0) -> void:
+	if is_riding:
+		return
 	if not _player.has_animation(move):
 		push_warning("FigureAnimator: Bewegung «%s» fehlt." % move)
 		return

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/reithelm.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "reithelm"
+display_name = "Reithelm"
+description = "Dein eigener Helm. Ohne bekommst du im Stall einen geliehenen."
+icon = ExtResource("icon")
+category = "rider"
+order = 1
+price = 35
+slots = Array[StringName]([])
+effects = Dictionary[StringName, float]({
+&"jump": 0.05
+})
+meshes = Array[String](["rider_helmet"])
+color = Color(0.106, 0.106, 0.125, 1)
+trim_color = Color(0.227, 0.227, 0.259, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

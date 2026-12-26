@@ -9,6 +9,10 @@ import figure as fg
 
 Point = tuple[float, float]
 
+## So lange bleibt ein Fuss im Trab und im ruhigen Galopp am Boden (Anteil am Umlauf).
+TROT_GROUND: float = 0.42
+CANTER_GROUND: float = 0.40
+
 
 def wave(t: float, shift: float = 0.0) -> float:
     return math.sin(2 * math.pi * (t + shift))
@@ -56,7 +60,12 @@ class Style:
     call: float = 14.0              # Kopf heben beim Rufen
     hop: bool = False               # Vogel hüpft statt zu gehen
     bob: float = 9.0                # Vogel nickt beim Gehen
-    extra: tuple[str, ...] = ()     # wag, stand, swim, fly, glide
+    extra: tuple[str, ...] = ()     # wag, stand, swim, fly, glide, trot, canter, leap (Reiten)
+    trot: float = 0.95              # Schrittlänge im Trab und im ruhigen Galopp (nur mit trot, canter)
+    canter: float = 1.15
+    trot_seconds: float = 0.62
+    canter_seconds: float = 0.72
+    run_tail: float = 12.0          # Schweif beim Rennen (Grad; negativ = nach hinten weg)
 
 
 @dataclass
@@ -160,7 +169,43 @@ class AnimalMoves:
         pose.feet = {n: self.step(t + s, style.run * length, style.lift * 1.9 * length, style.fold * 1.6, ground)
                      for n, s in shifts.items()}
         pose.turns = {"Neck": (-8 + 5 * wave(t, 0.6), 0, 0), "Head": (6 - 4 * wave(t, 0.6), 0, 0),
-                      **self.tail(t, 4, 12), **self.ears(-14)}
+                      **self.tail(t, 4, style.run_tail), **self.ears(-14)}
+        return pose
+
+    def trot(self, t: float) -> Pose:
+        """Zweitakt: Die Beine einer Diagonale treten gleichzeitig auf, dazwischen schwebt das Tier kurz."""
+        style, length = self.style, self.length
+        shifts = {"HindL": 0.0, "FrontR": 0.01, "HindR": 0.5, "FrontL": 0.51}
+        pose = Pose((0.0, length * (0.032 * wave(2 * t, 0.43) - 0.02)), 1.0 * wave(2 * t), -1.0 * wave(2 * t))
+        pose.feet = {n: self.step(t + s, style.trot * length, style.lift * 1.7 * length, style.fold * 1.7, TROT_GROUND)
+                     for n, s in shifts.items()}
+        pose.turns = {"Neck": (3 + 1.5 * wave(2 * t, 0.2), 0, 0), "Head": (-5 - 1.5 * wave(2 * t, 0.2), 0, 0),
+                      **self.tail(t, 6, style.run_tail * 0.5), **self.ears(2 * wave(2 * t))}
+        return pose
+
+    def canter(self, t: float) -> Pose:
+        """Dreitakt (Linksgalopp): hinten rechts, dann hinten links mit vorn rechts, zuletzt vorn links, danach Schwebephase."""
+        style, length = self.style, self.length
+        shifts = {"HindR": 0.0, "HindL": -0.20, "FrontR": -0.22, "FrontL": -0.42}
+        pose = Pose((0.0, length * (0.045 * wave(t, 0.02) - 0.03)), 5.0 * wave(t, 0.30), -3.0 * wave(t, 0.38))
+        pose.feet = {n: self.step(t + s, style.canter * length, style.lift * 1.8 * length, style.fold * 1.6, CANTER_GROUND)
+                     for n, s in shifts.items()}
+        pose.turns = {"Neck": (-2 + 5 * wave(t, 0.6), 0, 0), "Head": (1 - 4 * wave(t, 0.6), 0, 0),
+                      **self.tail(t, 4, style.run_tail * 0.8), **self.ears(-6)}
+        return pose
+
+    def leap(self, t: float) -> Pose:
+        """Sprung über ein Hindernis: vorn anziehen, strecken, hinten nachziehen, vorn landen. Hoch und weit bewegt es das Spiel."""
+        style, length = self.style, self.length
+        lean = 15 * hold(min(t / 0.5, 1.0), 0.35, 0.6) - 13 * hold(min(max((t - 0.45) / 0.55, 0), 1), 0.5, 0.4)
+        tuck, trail = hold(min(t / 0.72, 1.0), 0.35, 0.3), hold(min(max((t - 0.12) / 0.86, 0), 1), 0.3, 0.25)
+        pose = Pose((0.0, 0.0), lean, 4 * tuck)
+        reach = 0.25 * length * soft((t - 0.55) / 0.3) * soft((1 - t) / 0.12)
+        for letter, late in (("L", 0.0), ("R", 0.04)):
+            pose.feet[f"Front{letter}"] = (0.10 * length * tuck + reach, (0.42 - late) * length * tuck, -95 * tuck)
+            pose.feet[f"Hind{letter}"] = (-0.38 * length * trail, (0.30 - late) * length * trail, -80 * trail)
+        pose.turns = {"Neck": (-14 * hold(t, 0.35, 0.35), 0, 0), "Head": (6 * hold(t, 0.35, 0.35), 0, 0),
+                      **self.tail(t, 2, style.run_tail * hold(t)), **self.ears(8 * hold(t))}
         return pose
 
     def _bird_walk(self, t: float, stride: float, ground: float) -> Pose:
@@ -334,7 +379,9 @@ class AnimalMoves:
                  "call": (1.4, self.call)}
         extras = {"wag": ("wag-loop", 2.0, self.wag), "stand": ("stand-loop", 4.0, lambda t: self.upright(t, 52)),
                   "swim": ("swim-loop", 2.4, self.swim), "glide": ("glide-loop", 5.0, self.glide),
-                  "fly": ("fly-loop", 0.3 if self.length < 0.12 else 0.9, self.fly)}
+                  "fly": ("fly-loop", 0.3 if self.length < 0.12 else 0.9, self.fly),
+                  "trot": ("trot-loop", style.trot_seconds, self.trot), "canter": ("canter-loop", style.canter_seconds, self.canter),
+                  "leap": ("leap", 1.0, self.leap)}
         for name in style.extra:
             label, seconds, pose_at = extras[name]
             moves[label] = (seconds, pose_at)
@@ -344,6 +391,9 @@ class AnimalMoves:
         walk_ground, run_ground = (0.6, 0.45) if self.bird else (0.64, 0.36 if style.bound else 0.42)
         print("[animal] Schritt pro Umlauf: gehen %.3f m, rennen %.3f m" % (
             style.walk * self.length / walk_ground, style.run * self.length / run_ground))
+        if "trot" in style.extra:
+            print("[model_export] Schritt pro Umlauf: Trab %.3f m, ruhiger Galopp %.3f m" % (
+                style.trot * self.length / TROT_GROUND, style.canter * self.length / CANTER_GROUND))
 
     def _small(self, _pose_at) -> tuple[str, ...]:
         if self.style.rest != "curl":

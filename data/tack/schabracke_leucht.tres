@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/schabracke_leucht.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "schabracke_leucht"
+display_name = "Leuchtschabracke"
+description = "Mit Leuchtstreifen: In der Dämmerung sieht man dich von weitem."
+icon = ExtResource("icon")
+category = "pad"
+order = 7
+price = 38
+slots = Array[StringName]([&"pad"])
+effects = Dictionary[StringName, float]({
+&"glow": 1.0,
+&"clean": 0.05
+})
+meshes = Array[String](["pad_square"])
+color = Color(0.894, 0.878, 0.173, 1)
+trim_color = Color(0.957, 0.957, 0.957, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

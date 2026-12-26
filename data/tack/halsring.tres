@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/halsring.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "halsring"
+display_name = "Halsring"
+description = "Ein Ring aus Seil. Mit viel Vertrauen lenkt er ganz allein."
+icon = ExtResource("icon")
+category = "straps"
+order = 6
+price = 14
+slots = Array[StringName]([&"neck"])
+effects = Dictionary[StringName, float]({
+&"bond": 0.15
+})
+meshes = Array[String](["neck_ring"])
+color = Color(0.788, 0.659, 0.416, 1)
+trim_color = Color(0.788, 0.659, 0.416, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

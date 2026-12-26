@@ -65,6 +65,9 @@ func test_village_stands_with_people_and_is_discovered() -> void:
 				assert_false(npc.data.greeting.contains("%s"), "Gruss mit Dorfname: " + npc.data.greeting)
 				assert_almost_eq(npc.global_position.y, plan.height, 0.4, "steht auf dem Boden")
 		assert_gte(people, 2, "%s: Leute" % plan.name)
+		var stable: HorseStable = village.get_node("Stall")
+		assert_eq(stable.stable_id, plan.id(), "%s: Pferdestall" % plan.name)
+		assert_almost_eq(_world.ground_position(stable.global_position).y, stable.global_position.y, 0.1, "%s: Stall steht auf dem Boden" % plan.name)
 	assert_eq(Server.get_state(Server.LOCAL_PLAYER_ID).progression.get_stat("villages") - before, 3, "drei Dörfer entdeckt")
 	assert_eq(quests.get_step("scout_talrand"), 1, "Aufgabe «Über den Talrand»: Dorf besucht")
 

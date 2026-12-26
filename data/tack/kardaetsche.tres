@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/kardaetsche.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "kardaetsche"
+display_name = "Kardätsche"
+description = "Weiche Bürste, die das Fell zum Glänzen bringt."
+icon = ExtResource("icon")
+category = "care"
+order = 2
+price = 9
+slots = Array[StringName]([])
+effects = Dictionary[StringName, float]({
+&"groom": 0.2
+})
+meshes = Array[String](["tool_brush"])
+color = Color(0.541, 0.353, 0.196, 1)
+trim_color = Color(0.847, 0.78, 0.604, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

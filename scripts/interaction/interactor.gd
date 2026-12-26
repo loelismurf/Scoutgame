@@ -33,6 +33,13 @@ func _physics_process(_delta: float) -> void:
 
 
 ## Benutzt das aktuell gewählte Objekt – falls es eines gibt.
+## Ausschalten, z. B. beim Reiten: Vom Sattel aus benutzt man nichts.
+func set_active(is_active: bool) -> void:
+	set_physics_process(is_active)
+	if not is_active:
+		current_target = null
+
+
 func try_interact() -> void:
 	if current_target != null:
 		# Die Figur (der Eltern-Node) ist die «benutzende» Person.

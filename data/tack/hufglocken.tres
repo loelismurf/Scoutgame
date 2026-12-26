@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/hufglocken.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "hufglocken"
+display_name = "Hufglocken"
+description = "Gummiglocken schützen Ballen und Eisen."
+icon = ExtResource("icon")
+category = "legs"
+order = 6
+price = 14
+slots = Array[StringName]([&"hooves"])
+effects = Dictionary[StringName, float]({
+&"hooves": 0.15
+})
+meshes = Array[String](["bell_boots"])
+color = Color(0.137, 0.137, 0.165, 1)
+trim_color = Color(0.541, 0.541, 0.565, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

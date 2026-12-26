@@ -6,7 +6,7 @@
 # Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
 # Mit -- --grafik=ultra (oder hoch, sehr_niedrig …) gilt dieses Grafikprofil; die echten Einstellungen
 # bleiben unberührt (eigene Datei user://tour/settings.cfg).
-# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, natur, dorf, heim, bauheim, wegmarken, orte, lager, truhe, figuren, bewegungen, tiere, effekte, fenster, licht, geschichte, entdeckungen, kompass, knoten, tagesplan, abbauen, spieltest, ausbildung, anzeige, wege, frei) nur diesen
+# Mit -- --nur=abteilungen (oder bauen, koop, gelaende, natur, dorf, heim, bauheim, wegmarken, orte, lager, truhe, figuren, bewegungen, tiere, effekte, fenster, licht, geschichte, entdeckungen, kompass, knoten, tagesplan, abbauen, spieltest, ausbildung, anzeige, wege, frei, reiten) nur diesen
 # Teil (schneller beim Prüfen einzelner Fenster).
 # Mit -- --fps misst die Tour an jedem Aussichtspunkt die Bildrate (ohne VSync, nach dem Nachladen der Welt).
 extends Node
@@ -74,6 +74,10 @@ func _run() -> void:
 		return
 	if _only == "anzeige":
 		await _tour_display()
+		get_tree().quit()
+		return
+	if _only == "reiten":
+		await _tour_riding(state)
 		get_tree().quit()
 		return
 	if _only == "wege":
@@ -702,6 +706,59 @@ func _camera_shot(from: Vector3, target: Vector3, file_name: String) -> void:
 
 
 # Wege aus der Nähe: Erdweg, Kiesweg, Ende eines Weges, Dorfstrasse.
+# Stall in Lindwil und in einem Dorf im offenen Land, danach ein Ritt in allen Gangarten.
+func _tour_riding(state: PlayerState) -> void:
+	state.account_id = "tour"
+	state.progression.batzen = 5000
+	var stable: Node3D = _node("Interactables/Reitstall")
+	_teleport(stable.global_position + stable.global_basis * Vector3(3.4, 0.2, 4.0))
+	await _frames(60)
+	var place: Transform3D = stable.global_transform
+	await _camera_shot(place * Vector3(7, 4.5, 14), place * Vector3(-0.5, 1.0, -1), "reiten_01_stall")
+	await _camera_shot(place * Vector3(3.5, 2.0, 3.2), place * Vector3(0.6, 1.3, -4), "reiten_02_boxen")
+	await _camera_shot(place * Vector3(-3, 2.2, 10.5), place * Vector3(-3, 0.9, 3), "reiten_03_weide")
+	Server.horses.request_buy(Server.LOCAL_PLAYER_ID, "lindwil/sale/0")
+	var record: HorseRecord = Server.horses.records_of(state.account_id)[0]
+	for tack_id: String in ["sattel_vielseitig", "trense_schule", "schabracke_tanne", "satteltaschen"]:
+		Server.horses.request_buy_tack(Server.LOCAL_PLAYER_ID, tack_id)
+		Server.horses.request_equip(Server.LOCAL_PLAYER_ID, record.id, tack_id)
+	await _frames(5)
+	var panel := _hud.find_child("StablePanel", true, false) as StablePanel
+	for page: String in StablePanel.PAGES:
+		panel.open_stable(stable as HorseStable)
+		panel.page = page
+		_hud.open_panel(panel)
+		await _frames(12)
+		await _save("reiten_fenster_" + page)
+	_hud.close_panel()
+	Server.horses.request_mount(Server.LOCAL_PLAYER_ID, record.id)
+	_teleport((_main.get_node("World") as GameWorld).ground_position(Vector3(0.5, 0, 30), 0.1))
+	_player.get_visual().rotation.y = PI
+	await _frames(120)
+	await _save("reiten_04_im_sattel")
+	Input.action_press("move_forward")
+	for gait: String in ["schritt", "trab", "galopp", "renngalopp"]:
+		await _frames(150)
+		await _save("reiten_05_" + gait)
+		Input.action_press("sprint")
+		await _frames(2)
+		Input.action_release("sprint")
+	Input.action_release("move_forward")
+	Server.horses.request_dismount(Server.LOCAL_PLAYER_ID)
+	await _frames(40)
+	await _save("reiten_06_abgestiegen")
+	# Ställe in einem Dorf, einem Weiler und einem Alpdorf im offenen Land
+	var planner: WildPlanner = (_main.get_node("World") as GameWorld).streamer.sampler.planner
+	var plans: Array[SettlementPlan] = planner.settlements_in(Rect2(-2560, -2560, 5120, 5120))
+	for kind: SettlementPlan.Kind in SettlementPlan.Kind.values():
+		var plan: SettlementPlan = plans.filter(func(entry: SettlementPlan) -> bool: return entry.kind == kind and entry.founded_day == 0)[0]
+		var spot := Vector3(plan.stable_place.x, plan.height, plan.stable_place.y)
+		var yard := Transform3D(Basis(Vector3.UP, plan.stable_yaw), spot)
+		_teleport(yard * Vector3(6, 0.3, 12))
+		await _frames(240)
+		await _camera_shot(yard * Vector3(13, 10, 22), yard * Vector3(0, 0, -2), "reiten_07_dorf_%d" % kind)
+
+
 func _tour_paths() -> void:
 	await _photo(Vector3(-2, 2.2, -8), Vector3(-8, 0.0, -15), "w1_heim")
 	await _photo(Vector3(-30, 1.9, -18.2), Vector3(-42, 0.0, -21), "w2_waldweg")

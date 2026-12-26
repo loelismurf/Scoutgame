@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/knotenhalfter.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "knotenhalfter"
+display_name = "Knotenhalfter mit Zügeln"
+description = "Aus Seil geknüpft. Wer Knoten kann, hat gleich doppelt Freude daran."
+icon = ExtResource("icon")
+category = "bridle"
+order = 7
+price = 26
+slots = Array[StringName]([&"bridle"])
+effects = Dictionary[StringName, float]({
+&"bond": 0.12
+})
+meshes = Array[String](["bridle_rope"])
+color = Color(0.184, 0.435, 0.561, 1)
+trim_color = Color(0.847, 0.788, 0.647, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

@@ -23,6 +23,9 @@ var radius: float = 40.0
 var founded_day: int = 0
 ## Bauplätze in der Reihenfolge, in der sie bebaut werden.
 var lots: Array[Lot] = []
+## Mitte des Pferdestalls (HorseStable) und Drehung: Seine Vorderseite (+Z) schaut zur Dorfmitte.
+var stable_place: Vector2 = Vector2.ZERO
+var stable_yaw: float = 0.0
 ## Nachbardörfer mit direkter Strasse: Name → Mitte.
 var neighbours: Dictionary[String, Vector2] = {}
 ## Hier kommen die Strassen ins Dorf (Punkte am Dorfrand).

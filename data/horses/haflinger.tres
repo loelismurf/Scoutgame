@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="HorseBreed" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/horse_breed.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/horses/haflinger.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "haflinger"
+display_name = "Haflinger"
+description = "Fuchs mit heller Mähne aus den Bergen. Klein, kräftig und immer hungrig."
+icon = ExtResource("icon")
+order = 2
+price = 300
+speed = 0.93
+stamina = 1.3
+agility = 1.05
+jump = 0.9
+size = 0.93
+coat_color = Color(0.659, 0.396, 0.184, 1)
+mane_color = Color(0.902, 0.827, 0.659, 1)
+patches = 0.0
+has_blaze = true
+dapples = 0.0
+socks = 0.0

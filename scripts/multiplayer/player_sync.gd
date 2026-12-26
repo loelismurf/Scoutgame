@@ -159,7 +159,7 @@ func accept_position(peer_id: int, new_position: Vector3, yaw: float = NAN) -> b
 	var entry: Dictionary = _joined[peer_id]
 	var now: float = _now()
 	var plausible: bool = MovementCheck.is_plausible(entry["position"], new_position,
-		now - float(entry["time"]), _max_speed, Network.config)
+		now - float(entry["time"]), maxf(_max_speed, Server.horses.speed_limit(peer_id)), Network.config)
 	# Nach einem Sturz über den Weltrand setzt sich die Figur selbst an ihren Startplatz zurück.
 	var respawned: bool = new_position.distance_to(_spawn_point) \
 		<= SPAWN_RING_RADIUS + Network.config.distance_tolerance
@@ -398,6 +398,7 @@ func server_add_player(peer_id: int, wanted_name: String, access_key: String) ->
 		for other_id: int in _looks:
 			_show_look.rpc_id(peer_id, other_id, _looks[other_id])
 	Client.push_state(peer_id)
+	Client.push_horses(peer_id)
 	var clock: WorldClock = get_tree().get_first_node_in_group(WorldClock.GROUP) as WorldClock
 	if clock != null and peer_id in multiplayer.get_peers():
 		clock.send_time_to(peer_id)

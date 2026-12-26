@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/satteltaschen.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "satteltaschen"
+display_name = "Satteltaschen"
+description = "Zwei grosse Taschen: Beim Pferd kommst du überall an deine Truhe."
+icon = ExtResource("icon")
+category = "bags"
+order = 1
+price = 90
+slots = Array[StringName]([&"bags"])
+effects = Dictionary[StringName, float]({
+&"chest": 1.0
+})
+meshes = Array[String](["saddle_bags"])
+color = Color(0.416, 0.271, 0.153, 1)
+trim_color = Color(0.294, 0.196, 0.133, 1)
+metal_color = Color(0.82, 0.698, 0.353, 1)

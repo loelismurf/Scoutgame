@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/sattel_wander.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "sattel_wander"
+display_name = "Wanderreitsattel"
+description = "Breite Auflage und Holzbügel für lange Tage im Sattel."
+icon = ExtResource("icon")
+category = "saddle"
+order = 8
+price = 190
+slots = Array[StringName]([&"saddle"])
+effects = Dictionary[StringName, float]({
+&"stamina": 0.25
+})
+meshes = Array[String](["saddle_trail"])
+color = Color(0.333, 0.208, 0.125, 1)
+trim_color = Color(0.541, 0.416, 0.267, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

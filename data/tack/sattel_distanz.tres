@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/sattel_distanz.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "sattel_distanz"
+display_name = "Distanzsattel"
+description = "Leicht gebaut für Ritte über viele Kilometer."
+icon = ExtResource("icon")
+category = "saddle"
+order = 10
+price = 230
+slots = Array[StringName]([&"saddle"])
+effects = Dictionary[StringName, float]({
+&"stamina": 0.2,
+&"speed": 0.05
+})
+meshes = Array[String](["saddle_trail"])
+color = Color(0.145, 0.141, 0.153, 1)
+trim_color = Color(0.71, 0.282, 0.165, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

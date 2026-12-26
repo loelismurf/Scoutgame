@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/streichkappen.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "streichkappen"
+display_name = "Streichkappen"
+description = "Kurze Kappen am Fesselkopf für springende Pferde."
+icon = ExtResource("icon")
+category = "legs"
+order = 3
+price = 18
+slots = Array[StringName]([&"hind_legs"])
+effects = Dictionary[StringName, float]({
+&"jump": 0.04
+})
+meshes = Array[String](["boots_fetlock"])
+color = Color(0.353, 0.22, 0.133, 1)
+trim_color = Color(0.169, 0.094, 0.063, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

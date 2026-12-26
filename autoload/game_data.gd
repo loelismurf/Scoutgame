@@ -50,6 +50,9 @@ const PROJECTS_PATH: String = "res://data/balancing/projects.tres"
 const HOMES_PATH: String = "res://data/balancing/homes.tres"
 const GROUPS_PATH: String = "res://data/balancing/groups.tres"
 const CHAT_PATH: String = "res://data/balancing/chat.tres"
+const HORSES_DIR: String = "res://data/horses/"
+const TACK_DIR: String = "res://data/tack/"
+const RIDING_PATH: String = "res://data/balancing/riding.tres"
 const ROLES_DIR: String = "res://data/guilds/roles/"
 const LOGO_PARTS_PATH: String = "res://data/guilds/logo_parts.tres"
 const GARMENTS_DIR: String = "res://data/looks/garments/"
@@ -86,6 +89,8 @@ var fire_game: FireGameData
 var groups: GroupConfig
 ## Chat, Schnellchat, Emotes, Moderation
 var chat: ChatConfig
+## Reiten: Gangarten, Pflege, Miete, Reitbeteiligung (Rassen: get_all_breeds, Zubehör: get_all_tack)
+var riding: RidingConfig
 var logo_parts: LogoParts
 ## Aussehen der Spielfigur: Auswahl und Standard (Kleider: get_all_garments)
 var look_options: LookOptions
@@ -119,6 +124,8 @@ var _camp_types: Dictionary = {}
 var _camp_templates: Dictionary = {}
 var _camp_duties: Dictionary = {}
 var _roles: Dictionary = {}
+var _breeds: Dictionary = {}
+var _tack: Dictionary = {}
 var _garments: Dictionary = {}
 var _uniforms: Dictionary = {}
 
@@ -147,6 +154,9 @@ func reload() -> void:
 	look_options = load(LOOK_OPTIONS_PATH) as LookOptions
 	default_look = load(DEFAULT_LOOK_PATH) as CharacterLook
 	_roles = _load_by_id(ROLES_DIR)
+	riding = load(RIDING_PATH) as RidingConfig
+	_breeds = _load_by_id(HORSES_DIR)
+	_tack = _load_by_id(TACK_DIR)
 	_garments = _load_by_id(GARMENTS_DIR)
 	_uniforms = _load_by_id(UNIFORMS_DIR)
 	_items = _load_by_id(ITEMS_DIR)
@@ -515,6 +525,36 @@ func get_garments_for(slot: StringName) -> Array[GarmentData]:
 		if garment.slot == slot:
 			result.append(garment)
 	result.sort_custom(func(a: GarmentData, b: GarmentData) -> bool: return a.order < b.order)
+	return result
+
+
+## Pferderasse per ID (data/horses/).
+func get_breed(id: String) -> HorseBreed:
+	return _breeds.get(id) as HorseBreed
+
+
+## Alle Rassen in Anzeige-Reihenfolge.
+func get_all_breeds() -> Array[HorseBreed]:
+	var result: Array[HorseBreed] = []
+	result.assign(_breeds.values())
+	result.sort_custom(func(a: HorseBreed, b: HorseBreed) -> bool: return a.order < b.order)
+	return result
+
+
+## Sattel, Zaum, Putzzeug … per ID (data/tack/).
+func get_tack(id: String) -> TackData:
+	return _tack.get(id) as TackData
+
+
+## Alles Zubehör in Anzeige-Reihenfolge; category leer = alles.
+func get_all_tack(category: String = "") -> Array[TackData]:
+	var result: Array[TackData] = []
+	for tack: TackData in _tack.values():
+		if category.is_empty() or tack.category == category:
+			result.append(tack)
+	var categories: Array = TackData.CATEGORIES.keys()
+	result.sort_custom(func(a: TackData, b: TackData) -> bool:
+		return a.order < b.order if a.category == b.category else categories.find(a.category) < categories.find(b.category))
 	return result
 
 

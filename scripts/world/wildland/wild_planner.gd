@@ -16,6 +16,10 @@ const PLAZA_RADIUS: float = 13.5
 const PLAZA_LIFT: float = 0.1
 ## Häuser stehen in Ringen um die Mitte: So viele Meter liegen sie hinter dem ersten Ring.
 const RING_GAPS: Array[float] = [0.0, 17.0, 9.0]
+## Platz für den Pferdestall am Dorfrand: Radius und so viele Meter weiter innen oder aussen als der Rand des Dorfes.
+const STABLE_RADIUS: float = 10.5
+const STABLE_FALLOFF: float = 16.0
+const STABLE_RINGS: Array[float] = [-11.0, -5.0, 1.0, 7.0]
 const SITE_TRIES: int = 14
 const LAKE_TRIES: int = 24
 ## So viele Meter darf das Ufer eines Sees rundherum höchstens steigen und fallen.
@@ -142,6 +146,7 @@ func features_in(rect: Rect2) -> Dictionary:
 		var plan: SettlementPlan = village_in(cell)
 		if plan != null and _touches(rect, plan.center, plan.radius + PAD_FALLOFF):
 			pads.append(_pad_of(plan))
+			pads.append(_stable_pad_of(settlement_in(cell)))
 		for road: TerrainPath in roads_from(cell):
 			if _bounds(road.points).grow(road.width).intersects(rect):
 				paths.append(road)
@@ -246,6 +251,38 @@ static func _pad_of(plan: SettlementPlan) -> TerrainPad:
 	return pad
 
 
+static func _stable_pad_of(plan: SettlementPlan) -> TerrainPad:
+	var pad := TerrainPad.new()
+	pad.name = "Stall " + plan.name
+	pad.center = plan.stable_place
+	pad.radius = STABLE_RADIUS
+	pad.height = plan.height
+	pad.falloff = STABLE_FALLOFF
+	return pad
+
+
+# Der Pferdestall kommt an den Dorfrand: möglichst nah an der Mitte, aber neben Strassen und Häusern.
+func _place_stable(plan: SettlementPlan, roads: Array[TerrainPath]) -> void:
+	var best_room: float = -INF
+	for ring: float in STABLE_RINGS:
+		for step: int in 72:
+			var out: Vector2 = Vector2.from_angle(step * TAU / 72.0)
+			var place: Vector2 = plan.center + out * (plan.radius + ring)
+			var room: float = INF
+			for road: TerrainPath in roads:
+				for index: int in road.points.size() - 1:
+					var closest: Vector2 = Geometry2D.get_closest_point_to_segment(place, road.points[index], road.points[index + 1])
+					room = minf(room, closest.distance_to(place) - road.width * 0.5 - STABLE_RADIUS)
+			for lot: SettlementPlan.Lot in plan.lots:
+				room = minf(room, lot.place.distance_to(place) - config.houses[lot.house].half_size.length() - STABLE_RADIUS)
+			if room > best_room:
+				best_room = room
+				plan.stable_place = place
+				plan.stable_yaw = atan2(-out.x, -out.y)
+		if best_room >= 0.5:
+			return
+
+
 # Verteilt die Häuser in Ringen um die Mitte, Tür zum Platz, mit Abstand zu Strassen und Nachbarhäusern.
 func _lay_out(plan: SettlementPlan) -> void:
 	var rng: RandomNumberGenerator = _rng(plan.cell, 2)
@@ -282,6 +319,7 @@ func _lay_out(plan: SettlementPlan) -> void:
 				plan.lots.append(lot)
 				stock.remove_at(index)
 				break
+	_place_stable(plan, roads)
 
 
 func _house_stock(plan: SettlementPlan, rng: RandomNumberGenerator, wanted: int) -> Array[int]:

@@ -36,6 +36,10 @@ var _drag_start: Vector2 = Vector2.ZERO
 var is_low: bool = false
 # Höhe des Punktes, auf den die Kamera schaut; zieht weich zwischen height und diving_height.
 var _height: float = 0.0
+# Beim Reiten: Die Kamera ist höher, weiter weg und schwenkt von selbst hinter das Pferd (null = zu Fuss).
+var _rider: Node3D = null
+# Sekunden, seit jemand die Kamera selbst gedreht hat.
+var _untouched: float = 0.0
 # Seitliche Verschiebung (Schulterblick im Baumodus); _shoulder zieht weich zu _shoulder_target.
 var _shoulder: float = 0.0
 var _shoulder_target: float = 0.0
@@ -94,14 +98,30 @@ func _process(delta: float) -> void:
 	if stick != Vector2.ZERO and not _menu_open:
 		_rotate_by(stick * deg_to_rad(config.gamepad_sensitivity * Controls.gamepad_factor) * delta)
 
+	_trail_rider(delta)
 	_apply_rotation()
-	_height = lerpf(_height, config.diving_height if is_low else config.height, _smooth_weight(config.zoom_smoothing * 0.3, delta))
+	var height: float = config.diving_height if is_low else config.height if _rider == null else GameData.riding.camera_height
+	_height = lerpf(_height, height, _smooth_weight(config.zoom_smoothing * 0.3, delta))
+	var distance: float = _distance if _rider == null else _distance + GameData.riding.camera_extra_distance
 	_spring_arm.spring_length = lerpf(
-		_spring_arm.spring_length, _distance, _smooth_weight(config.zoom_smoothing, delta))
+		_spring_arm.spring_length, distance, _smooth_weight(config.zoom_smoothing, delta))
 	_shoulder = lerpf(_shoulder, _shoulder_target, _smooth_weight(config.zoom_smoothing, delta))
 	_spring_arm.position.x = _shoulder
 	global_position = global_position.lerp(
 		_get_target_point(), _smooth_weight(config.follow_smoothing, delta))
+
+
+## Einer reitenden Figur folgen (ihr Visual, das die Richtung vorgibt) – oder wieder normal (null).
+func follow_rider(rider: Node3D) -> void:
+	_rider = rider
+	_untouched = 0.0
+
+
+# Wer die Kamera nicht selbst dreht, sieht nach kurzer Zeit wieder dorthin, wohin das Pferd läuft.
+func _trail_rider(delta: float) -> void:
+	_untouched += delta
+	if _rider != null and _untouched > GameData.riding.camera_pause_seconds:
+		_yaw = lerp_angle(_yaw, _rider.global_rotation.y, _smooth_weight(GameData.riding.camera_turn_speed, delta))
 
 
 ## Springt sofort hinter die Figur (nach dem Laden eines Spielstands), Blick in Richtung «yaw».
@@ -159,6 +179,7 @@ func _capture_mouse() -> void:
 
 
 func _rotate_by(amount: Vector2) -> void:
+	_untouched = 0.0
 	var pitch_sign: float = -1.0 if Controls.invert_y else 1.0
 	_yaw -= amount.x
 	_pitch -= amount.y * pitch_sign

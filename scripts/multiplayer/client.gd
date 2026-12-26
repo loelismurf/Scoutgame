@@ -38,6 +38,10 @@ signal group_changed
 signal chat_received(entry: Dictionary)
 ## Wen man stummgeschaltet/blockiert hat, hat sich geändert
 signal safety_changed
+## Eigene Pferde, Beteiligungen oder Inserate haben sich verändert
+signal horses_changed
+## Pferde draussen (wartend oder unter einer Figur) haben sich verändert
+signal horse_world_changed
 
 # Nur als Client: Kopie des eigenen Zustands, wie der Server ihn zuletzt geschickt hat.
 var _mirror: PlayerState = null
@@ -50,6 +54,8 @@ var _department_public: Dictionary = {}
 var _department_push_queued: bool = false
 var _group_view: Dictionary = {"members": [], "invite": {}}
 var _safety_view: Dictionary = {"muted": [], "blocked": []}
+var _horse_view: Dictionary = {"mine": [], "offers": [], "riding": ""}
+var _horse_world: Array = []
 
 
 func _ready() -> void:
@@ -66,6 +72,8 @@ func _ready() -> void:
 	Server.groups.changed.connect(_on_server_group_changed)
 	Server.chat.delivered.connect(_on_server_chat)
 	Server.chat.safety_changed.connect(_on_server_safety_changed)
+	Server.horses.changed.connect(_on_server_horses_changed)
+	Server.horses.world_changed.connect(_on_server_horse_world_changed)
 	Network.connected_to_server.connect(func() -> void: _mirror = null)
 
 
@@ -242,6 +250,29 @@ func home(action: String, instance: Node3D, value: String = "") -> void:
 ## Persönliche Truhe: chest("deposit", "holz", 12) · chest("withdraw", "holz", 12) · chest("deposit_same").
 func chest(action: String, item_id: String = "", amount: int = 0) -> void:
 	_simple_action(&"chest", [action, item_id, amount])
+
+
+## Pferde (scripts/horses/horse_service.gd): horse("mount", [Pferde-ID]) · horse("care", [Pferde-ID, "food"]) · horse("dismount").
+func horse(action: String, args: Array = []) -> void:
+	_simple_action(&"horse", [action, args])
+
+
+## Eigene Pferde, Miete, Beteiligungen und Inserate: {mine, offers, riding} – siehe HorseService.view_for.
+func get_horses() -> Dictionary:
+	return Server.horses.view_for(Server.LOCAL_PLAYER_ID) if not is_remote() else _horse_view
+
+
+## Eines meiner Pferde (null = keines mit dieser ID).
+func get_horse(horse_id: String) -> HorseRecord:
+	for data: Dictionary in get_horses()["mine"]:
+		if data["id"] == horse_id:
+			return HorseRecord.from_dict(data)
+	return null
+
+
+## Alle Pferde, die draussen stehen oder geritten werden – siehe HorseService.world_view.
+func get_horse_world() -> Array:
+	return Server.horses.world_view() if not is_remote() else _horse_world
 
 
 ## Spielgruppe: group("invite", [Spieler-ID]) · group("answer", [true]) · group("leave").
@@ -477,9 +508,50 @@ func _run_guild_action(player_id: int, action: String, args: Array) -> RequestRe
 	return refused
 
 
+# Anfragen rund ums Pferd prüfen (Typen) und an Server.horses weitergeben.
+func _run_horse_action(player_id: int, action: String, args: Array) -> RequestResult:
+	var refused := RequestResult.failure("Ungültige Anfrage.")
+	var horses: HorseService = Server.horses
+	var types: Dictionary = {
+		"buy": [TYPE_STRING], "rent": [TYPE_STRING], "take_share": [TYPE_STRING], "join_share": [TYPE_STRING],
+		"sell": [TYPE_STRING], "rename": [TYPE_STRING, TYPE_STRING], "offer": [TYPE_STRING, TYPE_ARRAY, TYPE_INT],
+		"withdraw_offer": [TYPE_STRING], "end": [TYPE_STRING], "care": [TYPE_STRING, TYPE_STRING], "buy_tack": [TYPE_STRING],
+		"equip": [TYPE_STRING, TYPE_STRING], "unequip": [TYPE_STRING, TYPE_STRING], "mount": [TYPE_STRING], "dismount": [],
+		"stable": [TYPE_STRING], "call": [TYPE_VECTOR3],
+	}
+	if not types.has(action) or args.size() != (types[action] as Array).size() or Server.get_state(player_id) == null:
+		return refused
+	for index: int in args.size():
+		if typeof(args[index]) != types[action][index]:
+			return refused
+	match action:
+		"buy": return horses.request_buy(player_id, args[0])
+		"rent": return horses.request_rent(player_id, args[0])
+		"take_share": return horses.request_take_share(player_id, args[0])
+		"join_share": return horses.request_join_share(player_id, args[0])
+		"sell": return horses.request_sell(player_id, args[0])
+		"rename": return horses.request_rename(player_id, args[0], args[1])
+		"offer": return horses.request_offer(player_id, args[0], args[1], args[2])
+		"withdraw_offer": return horses.request_withdraw_offer(player_id, args[0])
+		"end": return horses.request_end(player_id, args[0])
+		"care": return horses.request_care(player_id, args[0], args[1])
+		"buy_tack": return horses.request_buy_tack(player_id, args[0])
+		"equip": return horses.request_equip(player_id, args[0], args[1])
+		"unequip": return horses.request_unequip(player_id, args[0], args[1])
+		"mount": return horses.request_mount(player_id, args[0])
+		"dismount": return horses.request_dismount(player_id)
+		"stable": return horses.request_stable(player_id, args[0])
+		"call": return horses.request_call(player_id, args[0])
+	return refused
+
+
 func _run_action(player_id: int, action: StringName, args: Array) -> RequestResult:
 	var refused := RequestResult.failure("Ungültige Anfrage.")
 	match action:
+		&"horse":
+			if args.size() != 2 or not args[0] is String or not args[1] is Array:
+				return refused
+			return _run_horse_action(player_id, args[0], args[1])
 		&"harvest":
 			if args.size() != 1 or not args[0] is String:
 				return refused
@@ -874,6 +946,27 @@ func _on_server_group_changed(player_ids: Array[int]) -> void:
 			_receive_group.rpc_id(player_id, Server.groups.view_for(player_id))
 
 
+func _on_server_horses_changed(player_ids: Array[int]) -> void:
+	for player_id: int in player_ids:
+		if not is_remote() and player_id == Server.LOCAL_PLAYER_ID:
+			horses_changed.emit()
+		elif _is_remote_peer(player_id) and player_id in multiplayer.get_peers():
+			_receive_horses.rpc_id(player_id, Server.horses.view_for(player_id))
+
+
+func _on_server_horse_world_changed() -> void:
+	horse_world_changed.emit()
+	if Network.is_online() and Network.is_server():
+		_receive_horse_world.rpc(Server.horses.world_view())
+
+
+## Server: Pferde an einen neuen Mitspieler schicken.
+func push_horses(peer_id: int) -> void:
+	if peer_id in multiplayer.get_peers():
+		_receive_horses.rpc_id(peer_id, Server.horses.view_for(peer_id))
+		_receive_horse_world.rpc_id(peer_id, Server.horses.world_view())
+
+
 func _on_server_department_changed(_department_id: String) -> void:
 	if not is_remote():
 		department_changed.emit()
@@ -914,6 +1007,18 @@ func _receive_state(data: Dictionary, account_id: String) -> void:
 	get_state().load_from_dict(data)
 	if first:
 		print("Client: Zustand vom Server erhalten (%d Quests aktiv)." % get_state().quest_log.get_active_ids().size())
+
+
+@rpc("authority", "call_remote", "reliable")
+func _receive_horses(view: Dictionary) -> void:
+	_horse_view = view
+	horses_changed.emit()
+
+
+@rpc("authority", "call_remote", "reliable")
+func _receive_horse_world(world: Array) -> void:
+	_horse_world = world
+	horse_world_changed.emit()
 
 
 @rpc("authority", "call_remote", "reliable")

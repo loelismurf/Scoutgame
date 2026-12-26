@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/reitpad.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "reitpad"
+display_name = "Reitpad"
+description = "Weiches Kissen ohne festen Baum. Man spürt jede Bewegung des Pferdes."
+icon = ExtResource("icon")
+category = "saddle"
+order = 2
+price = 55
+slots = Array[StringName]([&"saddle"])
+effects = Dictionary[StringName, float]({
+&"bond": 0.15
+})
+meshes = Array[String](["saddle_bareback"])
+color = Color(0.216, 0.345, 0.29, 1)
+trim_color = Color(0.165, 0.137, 0.125, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

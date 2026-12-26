@@ -68,6 +68,8 @@ var chests: ChestService = ChestService.new(self)
 var groups: GroupService = GroupService.new(self)
 ## Chat und Moderation (Block D): scripts/chat/chat_service.gd
 var chat: ChatService = ChatService.new(self)
+## Pferde: kaufen, pflegen, reiten, Reitbeteiligung (E-099): scripts/horses/horse_service.gd
+var horses: HorseService = HorseService.new(self)
 ## Angeln, Bogenschiessen, Musik: scripts/leisure/leisure_service.gd
 var leisure: LeisureService = LeisureService.new(self)
 ## Endlose Geschichte und Entdeckungsorte (E-039)
@@ -92,6 +94,11 @@ func _ready() -> void:
 	_department_timer.timeout.connect(departments.tick)
 	add_child(_department_timer)
 	_department_timer.start()
+	var horse_timer := Timer.new()
+	horse_timer.wait_time = 1.0
+	horse_timer.timeout.connect(func() -> void: horses.tick(horse_timer.wait_time))
+	add_child(horse_timer)
+	horse_timer.start()
 
 
 # --------------------------------------------------------------------------------------------
@@ -129,6 +136,7 @@ func remove_player(player_id: int) -> void:
 	groups.forget(player_id)
 	chat.forget(player_id)
 	leisure.forget(player_id)
+	horses.forget(player_id)
 	activity.forget(player_id)
 	var companions: CompanionManager = companion_manager()
 	if companions != null:
@@ -288,6 +296,7 @@ func reset() -> void:
 	departments.clear()
 	groups.clear()
 	chat.clear()
+	horses.clear()
 	activity.clear()
 
 
@@ -502,6 +511,7 @@ func request_use_door(player_id: int, door: InstanceDoor) -> RequestResult:
 		return _fail(player_id, door.closed_text)
 	if door.required_item != null and state.inventory.count(door.required_item.id) == 0:
 		return _fail(player_id, tr("Werkzeug benötigt: %s") % door.required_item.display_name)
+	horses.force_dismount(player_id)  # Pferde warten vor der Tür
 	var outside: Vector3 = _player_nodes[player_id].global_position
 	var spawn: Transform3D = instances.open_for(player_id, door.instance_id, outside,
 		door.global_rotation.y + PI)

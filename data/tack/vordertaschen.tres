@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/vordertaschen.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "vordertaschen"
+display_name = "Vordertaschen"
+description = "Für Rüebli, Wasserflasche und Karte."
+icon = ExtResource("icon")
+category = "bags"
+order = 2
+price = 38
+slots = Array[StringName]([&"front_bags"])
+effects = Dictionary[StringName, float]({
+&"feed": 0.15
+})
+meshes = Array[String](["pommel_bags"])
+color = Color(0.357, 0.416, 0.271, 1)
+trim_color = Color(0.243, 0.29, 0.184, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

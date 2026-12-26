@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/gamaschen.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "gamaschen"
+display_name = "Gamaschen vorn"
+description = "Schützen die Sehnen, wenn ein Hinterhuf anschlägt."
+icon = ExtResource("icon")
+category = "legs"
+order = 1
+price = 28
+slots = Array[StringName]([&"front_legs"])
+effects = Dictionary[StringName, float]({
+&"jump": 0.05,
+&"hooves": 0.05
+})
+meshes = Array[String](["boots_front"])
+color = Color(0.165, 0.165, 0.18, 1)
+trim_color = Color(0.784, 0.784, 0.8, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

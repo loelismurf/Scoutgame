@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/trense_schwarz.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "trense_schwarz"
+display_name = "Schwarze Trense"
+description = "Feines Leder mit hellem Stirnriemen."
+icon = ExtResource("icon")
+category = "bridle"
+order = 4
+price = 38
+slots = Array[StringName]([&"bridle"])
+effects = Dictionary[StringName, float]({
+&"turn": 0.12
+})
+meshes = Array[String](["bridle_english"])
+color = Color(0.094, 0.086, 0.09, 1)
+trim_color = Color(0.851, 0.851, 0.871, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

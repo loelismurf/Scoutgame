@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://scripts/multiplayer/player_sync.gd" id="9_player_sync"]
 [ext_resource type="Script" path="res://scripts/multiplayer/world_sync.gd" id="10_world_sync"]
 [ext_resource type="Script" path="res://scripts/debug/server_stats.gd" id="11_server_stats"]
+[ext_resource type="Script" path="res://scripts/horses/horse_world.gd" id="12_horse_world"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("8_main")
@@ -42,6 +43,11 @@ save_session = NodePath("../SaveSession")
 
 [node name="WorldSync" type="Node" parent="." node_paths=PackedStringArray("player_sync")]
 script = ExtResource("10_world_sync")
+player_sync = NodePath("../PlayerSync")
+
+[node name="HorseWorld" type="Node3D" parent="." node_paths=PackedStringArray("player", "player_sync")]
+script = ExtResource("12_horse_world")
+player = NodePath("../Player")
 player_sync = NodePath("../PlayerSync")
 
 [node name="ServerStats" type="Node" parent="."]

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/ausreitdecke.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "ausreitdecke"
+display_name = "Ausreitdecke"
+description = "Hält beim Reiten die Kruppe warm."
+icon = ExtResource("icon")
+category = "blanket"
+order = 1
+price = 40
+slots = Array[StringName]([&"back"])
+effects = Dictionary[StringName, float]({
+&"recover": 0.1,
+&"clean": 0.1
+})
+meshes = Array[String](["quarter_sheet"])
+color = Color(0.188, 0.322, 0.478, 1)
+trim_color = Color(0.863, 0.863, 0.863, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

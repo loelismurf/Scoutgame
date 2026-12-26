@@ -67,7 +67,7 @@ func request_deposit_same(player_id: int) -> RequestResult:
 
 
 func _is_at_chest(player_id: int) -> bool:
-	return _server.get_state(player_id) != null and _server._is_near_group(player_id, GROUP)
+	return _server.get_state(player_id) != null and (_server._is_near_group(player_id, GROUP) or _server.horses.has_chest_near(player_id))
 
 
 func _tr(text: String) -> String:

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/martingal.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "martingal"
+display_name = "Martingal"
+description = "Gabelförmige Riemen, die den Zügel ruhig halten."
+icon = ExtResource("icon")
+category = "straps"
+order = 4
+price = 34
+slots = Array[StringName]([&"chest"])
+effects = Dictionary[StringName, float]({
+&"turn": 0.1
+})
+meshes = Array[String](["martingale"])
+color = Color(0.235, 0.145, 0.09, 1)
+trim_color = Color(0.235, 0.145, 0.09, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

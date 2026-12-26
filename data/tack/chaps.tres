@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/chaps.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "chaps"
+display_name = "Chaps"
+description = "Lederstulpen für besseren Halt am Sattel."
+icon = ExtResource("icon")
+category = "rider"
+order = 4
+price = 32
+slots = Array[StringName]([])
+effects = Dictionary[StringName, float]({
+&"stamina": 0.05
+})
+meshes = Array[String](["rider_chaps"])
+color = Color(0.235, 0.145, 0.09, 1)
+trim_color = Color(0.431, 0.29, 0.188, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

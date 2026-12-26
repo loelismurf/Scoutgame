@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/schabracke_blau.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "schabracke_blau"
+display_name = "Schabracke Bergsee"
+description = "Eckige Satteldecke aus Baumwolle. Saugt den Schweiss auf."
+icon = ExtResource("icon")
+category = "pad"
+order = 1
+price = 18
+slots = Array[StringName]([&"pad"])
+effects = Dictionary[StringName, float]({
+&"clean": 0.1
+})
+meshes = Array[String](["pad_square"])
+color = Color(0.153, 0.329, 0.541, 1)
+trim_color = Color(0.91, 0.894, 0.855, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

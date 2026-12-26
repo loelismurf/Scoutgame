@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="HorseBreed" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/horse_breed.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/horses/tinker.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "tinker"
+display_name = "Tinker"
+description = "Geschecktes Zugpferd mit viel Behang. Lässt sich von nichts erschrecken."
+icon = ExtResource("icon")
+order = 4
+price = 340
+speed = 0.9
+stamina = 1.15
+agility = 0.9
+jump = 0.9
+size = 1.0
+coat_color = Color(0.137, 0.11, 0.102, 1)
+mane_color = Color(0.847, 0.824, 0.784, 1)
+patches = 0.3
+has_blaze = true
+dapples = 0.0
+socks = 0.45

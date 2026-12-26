@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/lammfell.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "lammfell"
+display_name = "Lammfellunterlage"
+description = "Weich, warm und druckfrei."
+icon = ExtResource("icon")
+category = "pad"
+order = 6
+price = 45
+slots = Array[StringName]([&"pad"])
+effects = Dictionary[StringName, float]({
+&"bond": 0.1,
+&"stamina": 0.05
+})
+meshes = Array[String](["pad_fleece"])
+color = Color(0.914, 0.875, 0.776, 1)
+trim_color = Color(0.914, 0.875, 0.776, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

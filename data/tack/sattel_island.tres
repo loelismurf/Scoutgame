@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/sattel_island.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "sattel_island"
+display_name = "Islandsattel"
+description = "Flach und lang, damit die Schulter frei bleibt."
+icon = ExtResource("icon")
+category = "saddle"
+order = 5
+price = 150
+slots = Array[StringName]([&"saddle"])
+effects = Dictionary[StringName, float]({
+&"stamina": 0.15,
+&"bond": 0.05
+})
+meshes = Array[String](["saddle_icelandic"])
+color = Color(0.18, 0.129, 0.106, 1)
+trim_color = Color(0.09, 0.071, 0.063, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

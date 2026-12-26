@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/stalldecke.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "stalldecke"
+display_name = "Stalldecke"
+description = "Aus Jute und Wolle wie früher."
+icon = ExtResource("icon")
+category = "blanket"
+order = 7
+price = 48
+slots = Array[StringName]([&"blanket"])
+effects = Dictionary[StringName, float]({
+&"recover": 0.15,
+&"clean": 0.15
+})
+meshes = Array[String](["blanket_thick"])
+color = Color(0.541, 0.455, 0.314, 1)
+trim_color = Color(0.353, 0.173, 0.133, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

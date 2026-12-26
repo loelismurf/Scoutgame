@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/tack_data.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tack/schwamm.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "schwamm"
+display_name = "Schwamm"
+description = "Für Augen und Nüstern. Ganz sanft."
+icon = ExtResource("icon")
+category = "care"
+order = 6
+price = 4
+slots = Array[StringName]([])
+effects = Dictionary[StringName, float]({
+&"groom": 0.05
+})
+meshes = Array[String](["tool_sponge"])
+color = Color(0.886, 0.722, 0.29, 1)
+trim_color = Color(0.886, 0.722, 0.29, 1)
+metal_color = Color(0.78, 0.78, 0.8, 1)

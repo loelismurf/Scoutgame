@@ -703,3 +703,22 @@ Doku: [Bauen](../gameplay/bauen.md).
 | V5 | Geländespiel und Nachtwanderung an einem steilen Ort | Posten und Aussicht sind zu Fuss erreichbar | ☐ | |
 | V6 | Baumenü mit Haken «Für … bauen» | Bau gehört der Abteilung, andere Mitglieder können helfen | ☐ | |
 | V7 | Zu zweit: ins Lager der anderen Person gehen | Man sieht alles, kann aber nichts benutzen, bauen oder abbauen | ☐ | |
+
+## W. Reiten und Ställe
+
+Doku: [Reiten](../gameplay/reiten.md).
+
+| Nr. | Was tun | Erwartet | OK | Bemerkung |
+|---|---|---|---|---|
+| W1 | Reitstall in Lindwil besuchen (westlich vom Dorfplatz, hinter der Gasse) | Weide, Boxen, Stallmeister; ansprechen öffnet das Fenster | ☐ | |
+| W2 | Je ein Dorf, einen Weiler und ein Alpdorf ansehen | Stall am Dorfrand, eben, nichts steckt ineinander | ☐ | |
+| W3 | Pferd mieten und in allen vier Gangarten reiten | Tempo, Bewegung und Hufschlag passen zusammen, Hufe rutschen nicht | ☐ | |
+| W4 | Über einen Zaun oder Stamm springen, bergauf und durch einen Bach reiten | Flüssig, die Figur bleibt im Sattel | ☐ | |
+| W5 | Pferd kaufen, Sattel und Trense kaufen und anlegen | Vorher nur Schritt, danach Galopp | ☐ | |
+| W6 | Lange reiten, dann füttern, putzen, Hufe auskratzen | Balken sinken beim Reiten, Pferd wird sichtbar schmutzig und wieder sauber | ☐ | |
+| W7 | Jede Abteilung der Sattelkammer ansehen | Bilder und Vorschau stimmen, Zubehör liegt sauber am Pferd | ☐ | |
+| W8 | Reitbeteiligung werden, an einem falschen und einem richtigen Tag aufsteigen | Falscher Tag: Hinweis mit dem nächsten Reittag. Richtiger Tag: Beitrag | ☐ | |
+| W9 | Eigenes Pferd ausschreiben und einen Tag warten | Jemand aus dem Dorf meldet sich und zahlt an den Reittagen | ☐ | |
+| W10 | Absteigen, weggehen, mit F rufen | Das Pferd kommt; zu weit weg sagt ein Hinweis, warum nicht | ☐ | |
+| W11 | Zu zweit reiten, Inserat der anderen Person annehmen | Man sieht Pferd, Zubehör und Bewegung der anderen Person | ☐ | |
+| W12 | Speichern, beenden, laden | Pferd, Name, Zubehör und Beteiligung sind noch da | ☐ | |

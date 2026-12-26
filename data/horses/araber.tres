@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="HorseBreed" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/horse_breed.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/icons/horses/araber.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+id = "araber"
+display_name = "Araber"
+description = "Schimmel aus der Wüste: leicht, feurig und schneller als alle anderen."
+icon = ExtResource("icon")
+order = 8
+price = 760
+speed = 1.16
+stamina = 1.2
+agility = 1.1
+jump = 1.0
+size = 0.97
+coat_color = Color(0.851, 0.835, 0.812, 1)
+mane_color = Color(0.761, 0.741, 0.714, 1)
+patches = 0.0
+has_blaze = false
+dapples = 0.15
+socks = 0.0
