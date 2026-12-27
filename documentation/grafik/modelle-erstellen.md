@@ -119,7 +119,7 @@ englisch wie der übrige Code; die Spalte «Bilder» nennt den passenden Ordner 
 | `props` | `requisiten/` | Requisiten (Kiste, Eimer, Laterne, Anschlagbretter, Holzofen …) | 2'000; Kletterwand, Futterkrippe, Ofen 3'000 |
 | `vehicles` | `orte/`, `requisiten/` | Zug, Kanu, Ruderboot | 10'000 |
 | `items` | `gegenstaende/` | Gegenstände (Werkzeuge: Pivot am Griff, sonst unten in der Mitte) | 1'500; einzelne bis 2'700 |
-| `characters` | `figuren/` | Spielerfigur, Kleidung; NPCs (`npc_…`) | 15'000; NPCs 50'000; Spielfigur eigenes Budget |
+| `characters` | `figuren/` | Spielerfigur, Kleidung; NPCs (`npc_…`) | 15'000; NPCs 16'500; Spielfigur eigenes Budget |
 | `animals` | `tiere/` | Tiere (`animal_…`) | 8'000; kleine Tiere 3'000 |
 | `reference` | – | Referenzfigur, Massstab-Hilfen (nicht im Spiel) | 2'000 |
 
@@ -403,41 +403,33 @@ vorn auf den Körper. Regeln für weitere Figuren:
   Werte am Node `Animator` in `scenes/player/player_visual.tscn`.
 - Färbbare Teile sind eigene Objekte mit der Eigenschaft `swatch` (Halstuch). Der Import macht daraus ein `PaletteMesh`.
 
-#### Leute im Dorf (Auftrag 10)
+#### Leute im Dorf (E-115, E-116)
 
-`tools/blender/characters/make_npcs.py` baut alle Leute: die Kleider aus ihrem Konzeptblatt, Kopf, Haare und Hände aus dem Baukasten der
-Spielfigur (E-114). Ein Eintrag in `PEOPLE` genügt:
+Jede Person besteht aus zwei Einträgen mit demselben Namen:
 
 ```python
-"npc_gubler": Look("npc/npc_rueegg_concept", 1.78, Face(160), extras=gear.glasses(DARK, 12.0, 8.5, 0.65), head=HeadLook(
-    5, FAIR, GREY, BLUE, "gescheitelt", age=0.8, jaw=0.98, nose=1.12, long=1.10, neck=1.12)),
+# tools/blender/humans/people.py: Körper und Gesicht (Alter, Geschlecht, Gewicht, Gesichtsform, Lächeln, Hautbild)
+"npc_eule": Body(0.80, 0.10, 0.52, shape={"head/head-oval": 0.4}, smile=0.55, skin="old_f", brows=4)
+# tools/blender/characters/make_npcs.py: Grösse, Hautton, Frisur, Haarfarbe, Kleider mit Farbe, Halstuch, Bart, Schürze, Hut
+"npc_eule": Outfit(1.62, FAIR, "braid", SILVER, [top("longsleeve", paint(0.38, 0.20, 0.27), knit=True), slacks(…), shoes()], paint(0.58, 0.13, 0.11), …)
 ```
 
-- **Blatt:** 1024 × 1024 mit drei Ansichten nebeneinander: vorn, Seite (schaut nach rechts), hinten. `PersonSheet` findet Figur,
-  Achseln, Schritt und Hände selbst und legt die drei Bilder weich ineinander.
-- **Von Hand gemessen** wird nur das Kinn im Blatt (`Face`), in Bildpunkten ab Scheitel. Der gemalte Kopf fällt weg.
-- **Kopf** (`HeadLook` in `lib/person_head.py`): Gesicht (0–5), Haut, Haare, Augen, Frisur. Alles Weitere ist freiwillig:
+- **Haare, Kleider und Schuhe** sind Fotovorlagen aus dem MakeHuman-Paket (`tools/blender/humans/wear/`). Jeder Punkt eines Stücks hängt an drei Punkten des
+  Körpers, darum passt es ohne Nacharbeit auf jede Person, auch auf Kinder (Klasse `Wear` in `lib/human.py`). Das Bild speichert nur, wie viel heller oder
+  dunkler der Stoff an einer Stelle ist; die Farbe wählt man frei: `top("jacket", Jacke, Hemd)`, `jeans(…)`, `slacks(…)`, `skirt(…)`, `shoes("hiking", …)`.
+- **Halstuch, Brille, Hüte, Rucksack und Fernglas** kommen aus dem Baukasten der Spielfigur. `lay_over` hebt sie über die Kleider, `under_hat` entfernt Haare im Hut.
+- **Bart** (`beard="stubble"`, `"moustache"` oder `"full"`, Länge `beard_long` in Metern): acht dünne Schichten über der Haut, jede zeigt einen Schnitt durch die Haare.
+- **Aussehen von Stoff, Haar und Bart:** Regler in `assets/materials/models/human_wear_*.tres`, `human_hair_*.tres` und `human_beard.tres` (Falten, Fäden, Glanz, Dichte).
+- **Neues Stück:** Eintrag in `PIECES` (`humans/build_wear.py`), dann `tools/textures/build_human_wear.py`; beide brauchen das Paket «makehuman_system_assets».
+- **Nur Kleidung oder Frisur ändern:** `PEOPLE=npc_eule` setzen, dann `python tools/blender/build_models.py npcs --import` (rund 15 Sekunden).
+- **Körper oder Gesicht ändern:** zuerst `tools/blender/humans/build_bodies.py`. Das braucht MPFB und das Paket «makehuman_system_assets»;
+  der Aufruf steht oben im Skript. Für alles andere braucht es diese beiden nicht.
+- **Dreiecke:** `MOST` in `make_npcs.py` begrenzt die Teile aus dem Baukasten; erlaubt sind 55'000 pro Person.
+- **Ansehen:** Fotostudio für Gesicht, Profil, ganze Figur und Rücken:
 
-| Wert | Wirkung |
-|---|---|
-| `age` | 0 bis 1: Falten (`player_age.png`), schwerere Nase und Ohren, Hängebäckchen |
-| `jaw`, `nose`, `long`, `neck` | Kiefer, Nase, Länge der unteren Gesichtshälfte, Hals (1.0 = wie die Spielfigur) |
-| `full` | volle Wangen in Pixeln |
-| `smile`, `eye_size` | Mundwinkel, Grösse der Augen |
-| `beard` | `stoppeln`, `schnauz` oder `vollbart` |
-| `hat` | Haare liegen unter der Kopfbedeckung flach an |
-
-- **Kopfgrösse:** folgt aus der Körpergrösse (`head_share`), Kinder haben verhältnismässig grössere Köpfe.
-- **Materialien:** `npc_<name>_skin.tres` und `npc_<name>_hair.tres` schreibt das Skript selbst. Farben darum in `make_npcs.py` ändern, nicht dort.
-- **Umfärben** (`recolor`): Ort auf der Kleidung, neue Farbe, Toleranz, Zeilen von/bis. Die Falten bleiben erhalten. Der Ort muss auf der
-  Figur liegen. Daneben misst er Papierweiss und färbt Falsches (so entstanden fleckige Hosen).
-- **Zubehör** (`extras`): Funktionen aus `person_gear.py`. Hüte und Brillen rechnen in Pixeln der Spielfigur und passen darum auf jeden Kopf.
-- Einzeln bauen: Umgebungsvariable `PEOPLE=npc_luca` setzen, dann `python tools/blender/build_models.py npcs --import`.
-- Ansehen: `<godot> --path . res://tests/art/people_studio.tscn -- --out=<Ordner> --only=npc_luca` (Gesicht, Profil, ganze Figur, von hinten).
-
-**Blätter und Namen passen nicht immer zusammen.** `npc_eule_concept` zeigt einen Vogel, andere Blätter eine andere Person als
-ihr Dateiname. Welche Figur welches Blatt nutzt, steht in `PEOPLE` (z. B. Eule ← `npc_zbinden_mother`, Imhof ← `npc_carer`,
-Gisler ← `npc_innkeeper`, Rüegg ← `npc_gubler`, Gubler ← `npc_rueegg`). Nicht verwendet: `npc_eule`, `npc_wolf_kids`, `npc_beaver_kids`.
+```powershell
+D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe --path . res://tests/art/people_studio.tscn -- --out=C:/Temp/leute --only=npc_eule
+```
 
 **Im Spiel:** `NpcData` (`data/npcs/`) hat `model` und `held_item` (Gegenstand in der Hand).
 Schwimmen und Tauchen stehen in `tools/blender/lib/figure_water.py`. Nester, Melk- und Schurplatz baut `gathering/make_gather_farm.py`.
@@ -480,7 +472,8 @@ Bogenschiessen, Paddeln, Ballspiele, Instrumente, Tragen, Schlafen. Sie kommen z
 #### Spielfigur mit Kleidern und Frisuren (Auftrag 10, zweiter Teil)
 
 `make_player.py` baut Körper, 11 Frisuren und 35 Kleidungsstücke in ein Modell. Die Formen stehen in `lib/player_shape.py` (Kopf),
-`player_kit.py` (Körper), `player_sculpt.py` (Hände, Füsse, Ohren, Muskeln, E-087), `player_clothes.py` und `player_hair.py`, die Texturen macht `tools/textures/build_player_textures.py`.
+`player_kit.py` (Schnitt-Körper für Kleider und Haare), `player_clothes.py` und `player_hair.py`; `human.py` zieht sie dem
+realistischen Körper aus `tools/blender/humans/` an (E-115). Texturen: `tools/textures/build_player_textures.py` (Kleider, Haare), `build_human_skins.py` (Haut, Augen).
 Die Hauttextur speichert nur Helligkeit und Abweichung vom Hautton, darum passt jedes Gesicht zu jeder Hautfarbe.
 Bedienung und eigene Kleider: [Aussehen der Spielfigur](../gameplay/aussehen.md).
 

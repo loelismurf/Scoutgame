@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/human_wear.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/models/human_wear_shirt.jpg" id="2_texture"]
+[ext_resource type="Texture2D" path="res://assets/textures/models/human_wear_shirt_normal.jpg" id="3_normal"]
+[ext_resource type="Texture2D" path="res://assets/textures/models/player_weave_normal.png" id="4_normal"]
+
+[resource]
+resource_name = "human_wear_shirt"
+shader = ExtResource("1_shader")
+shader_parameter/cloth_texture = ExtResource("2_texture")
+shader_parameter/cloth_normal = ExtResource("3_normal")
+shader_parameter/thread_normal = ExtResource("4_normal")

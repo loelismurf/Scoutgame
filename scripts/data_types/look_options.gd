@@ -6,8 +6,11 @@ extends Resource
 ## Statur: Name und Stärke (0 = schmal, 1 = kräftig).
 @export var body_names: Array[String] = []
 @export var body_shapes: Array[float] = []
-## Gesichter in der Reihenfolge der Textur player_faces.png (3 Spalten).
+## Gesichter: Bild für die Auswahl, Hautbild und Nummer der Brauen (1–12 in human_brows.png). Die Form liegt im Modell als
+## «face_1», «face_2» … (tools/blender/humans/people.py, FACES).
 @export var face_icons: Array[Texture2D] = []
+@export var face_skins: Array[ShaderMaterial] = []
+@export var face_brows: Array[int] = []
 @export var skin_colors: Array[Color] = []
 ## Augenfarben. Die erste ist durchsichtig (Deckkraft 0) = so, wie das Gesicht gemalt ist.
 @export var eye_colors: Array[Color] = []

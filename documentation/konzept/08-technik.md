@@ -227,6 +227,7 @@ Umgesetzt in Block C, aktuelle Werte: [Grafikprofile](../architecture/grafikprof
 | **Max** | Forward+ | 4 Stufen, sehr weich | 1100 m | 100 % + Grasschatten | alles aus Ultra, dichter und weiter | etwa ab RTX 4070, nur PC (E-113) |
 
 ### Zielbild Kunststil: detailliert-stilisiert (E-034)
+- **Seither geändert:** Die Natur in Ultra (E-100), alle Menschen und die Oberflächen der Häuser (E-115) sind realistisch.
 - **Zielbild:** Richtung Valheim / Breath of the Wild, mit deutlich weniger Details. Stilisierte Formen,
   gemalt wirkende Texturen, Figuren mit Skelett und Animationen.
 - **Wirkung durch Licht und Atmosphäre:** globale Beleuchtung, volumetrischer Nebel, Himmel und Tageszeit,

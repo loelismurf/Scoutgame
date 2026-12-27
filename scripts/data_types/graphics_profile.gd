@@ -42,6 +42,9 @@ const COMPATIBILITY: String = "gl_compatibility"
 @export_range(0.0, 0.02, 0.0001) var fog_density: float = 0.0
 ## Detailstufen von Modellen: grösser = früher vereinfacht (Godot mesh_lod_threshold).
 @export_range(0.0, 8.0, 0.1) var mesh_lod_threshold: float = 0.0
+## Genauigkeit der Menschen: 1 = jede Falte, Poren und Stoffgewebe. Kleiner = dieselben Figuren mit weniger Dreiecken; unter
+## 0.75 auch ohne Poren und Gewebe (figure_detail in human_skin.gdshader und player_clothes.gdshader).
+@export_range(0.05, 1.0, 0.05) var figure_detail: float = 1.0
 
 ## Menge der Partikel (Rauch, Funken, Blätter, Regenringe): 1 = alle.
 @export_range(0.1, 1.0, 0.05) var effects_amount: float = 1.0

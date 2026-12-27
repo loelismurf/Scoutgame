@@ -1074,6 +1074,10 @@ leaf_glow={
 "type": "float",
 "value": 0.0
 }
+figure_detail={
+"type": "float",
+"value": 1.0
+}
 natural_colors={
 "type": "float",
 "value": 0.0

@@ -73,6 +73,16 @@ bleibt darum weniger Reserve.
 
 Beim Rennen mit 12 m/s in «Hoch»: 2 von 1201 Bildern über 25 ms, das längste 29 ms.
 
+Mit den Foto-Häusern und realistischen Menschen (E-115) bleibt es dabei: Hoch 90 bis 143, Ultra 68 bis 100 FPS an denselben neun Orten.
+
+**Leute im Dorf (E-116):** gemessen vor 12 Personen, gleicher PC, stehend. «Max» bleibt auf der RTX 3060 teils unter 60.
+
+| | Mittel | Hoch | Ultra | Max |
+|---|---|---|---|---|
+| tiefster und höchster Wert (FPS) | 138–204 | 100–147 | 73–106 | 39–63 |
+
+Nach dem Laden wird in «Hoch» kein Shader mehr im Spiel übersetzt (`shader_probe`: überall 0).
+
 **Beim Rennen** (vor E-113, `tests/run_probe.tscn`, 12 m/s, 24 Sekunden, Grenze 60, vorher 30 Sekunden):
 
 | | Bilder über 25 ms | längstes Bild |
@@ -117,8 +127,8 @@ Farbton und Wind stehen in `assets/materials/models/scan_*.tres` und lassen sich
 ## Noch gemalt
 
 Stehendes Totholz, umgestürzter Stamm, Pilze, Brombeeren, Schilf und Blumenwiese. Dafür passte kein Scan, oder das
-Spiel braucht die genaue Form (Kollision, Hinweis einer Aufgabe). Häuser behalten ihre Modelle und bekommen natürliche Farben. Die Leute im Dorf
-haben seit E-114 denselben modellierten Kopf wie die Spielfigur ([Modelle erstellen](modelle-erstellen.md)).
+Spiel braucht die genaue Form (Kollision, Hinweis einer Aufgabe). Häuser behalten ihre Modelle und bekommen natürliche Farben. Die Menschen
+sind nicht mehr gemalt (E-115, E-116).
 
 ## Prüfen
 

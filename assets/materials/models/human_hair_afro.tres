@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/human_hair.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/models/human_hair_afro.png" id="2_texture"]
+
+[resource]
+resource_name = "human_hair_afro"
+shader = ExtResource("1_shader")
+shader_parameter/hair_texture = ExtResource("2_texture")

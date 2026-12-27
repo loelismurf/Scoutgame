@@ -46,16 +46,7 @@ def scalp(angle: float, way: float, lift: float = 0.0) -> np.ndarray:
     return point + away / max(np.linalg.norm(away), 1e-6) * lift
 
 
-HEAD_SCALE: float = 0.92                         # Kopf im Verhältnis zum Konzeptbild: Dort ist er wie bei Zeichentrickfiguren zu gross
-HEAD_PIVOT = np.array([0.0, 132.0, 0.0])         # Kiefergelenk: Hier bleibt der Kopf am Hals
 EYE_SHRINK: float = 0.24                         # Augen im Konzeptbild sind rund ein Viertel zu gross
-
-
-def head_fit(p: np.ndarray) -> np.ndarray:
-    """Verkleinert Kopf, Haare und Hüte zum Hals hin. Weiter unten (lange Haare, Zöpfe) läuft es bis auf nichts aus."""
-    fade = float(np.clip((178.0 - p[1]) / 46.0, 0, 1))
-    fade = fade * fade * (3 - 2 * fade)
-    return p + (HEAD_PIVOT - p) * (1 - HEAD_SCALE) * fade
 
 
 def eye_source(x: np.ndarray, y) -> tuple[np.ndarray, np.ndarray]:
@@ -69,11 +60,3 @@ def face_angle(t: np.ndarray) -> np.ndarray:
     """Waagrechte Stelle in der Gesichtstextur (0–1) → Winkel ab vorn (−π bis π). Vorn liegt mehr Auflösung."""
     tau = 2 * t - 1
     return math.pi * (0.35 * tau + 0.65 * tau ** 3)
-
-
-def beard_area(x: np.ndarray, y: np.ndarray) -> np.ndarray:
-    """Wo ein Bart wächst (0–1): Oberlippe, Kinn, Kiefer und Koteletten, ohne die Lippen."""
-    ax, y = np.abs(x), np.asarray(y, dtype=float)
-    top = np.interp(ax, [0, 9, 13, 18, 25, 32, 38, 44], [104.2, 104.4, 105.5, 110.5, 108.0, 99.0, 86.0, 76.0])
-    lips = ((ax / 12.5) ** 2 + ((y - 113.4) / 4.4) ** 2) ** 0.5
-    return np.clip((y - top) / 1.6, 0, 1) * np.clip((lips - 0.92) / 0.18, 0, 1)

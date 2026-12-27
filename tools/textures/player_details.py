@@ -242,48 +242,10 @@ def sharpen_face(rgb: np.ndarray, marks: np.ndarray, xs: np.ndarray, ys: np.ndar
     usual = float(np.median(redness[(ys > 40) & (ys < 60) & (np.abs(xs) < 60)]))
     lips = mouth * ramp(redness / usual, 1.035, 1.12)
     lines = np.sin(xs * 2.7 + 1.1 * np.sin(ys * 0.45) + 0.8 * np.sin(xs * 0.7))
-    rgb = rgb * (1 - lips * 0.05 * ramp(lines, 0.2, 1.0))[..., None] * (1 - lips[..., None] * np.array([0.0, 0.10, 0.08]))
-    high += lips * 0.25 * lines
+    rgb = rgb * (1 - lips * 0.09 * ramp(lines, 0.2, 1.0))[..., None] * (1 - lips[..., None] * np.array([0.0, 0.10, 0.08]))
+    high += lips * 0.7 * lines
     marks = np.dstack([raw, cover * (1 - lashes), iris_mask])
     return rgb.astype(np.float32), marks.astype(np.float32), high.astype(np.float32)
-
-
-# Falten einer Gesichtshälfte: Punkte (x, y) wie in player_shape.py, Breite, Tiefe
-WRINKLES: list[tuple[list[tuple[float, float]], float, float]] = [
-    ([(0, 45.5), (10, 44.5), (21, 46.5)], 0.75, 0.55), ([(0, 52.0), (9, 50.5), (19, 52.0), (26, 55.0)], 0.80, 0.80),
-    ([(0, 58.0), (8, 56.8), (17, 57.5), (25, 60.5)], 0.75, 0.65), ([(3.6, 62.0), (4.4, 66.0), (3.8, 70.5)], 0.70, 0.75),
-    ([(31, 76.5), (35, 74.5), (38.5, 71.5)], 0.55, 0.65), ([(31.5, 78.5), (36, 78.5), (40, 77.5)], 0.55, 0.75),
-    ([(31, 80.5), (35, 82.5), (38.5, 85.5)], 0.55, 0.60), ([(10, 83.0), (15, 86.6), (21, 87.4), (28, 84.5)], 0.90, 0.80),
-    ([(12, 87.5), (18, 90.6), (26, 89.5)], 0.80, 0.45), ([(10.8, 97.5), (14.5, 102.0), (17.6, 108.0), (18.6, 114.5), (17.6, 119.0)], 1.15, 1.30),
-    ([(14.0, 115.0), (15.6, 119.5), (15.2, 125.0)], 0.90, 0.85), ([(25, 99.0), (27.5, 105.0), (27.0, 112.0)], 0.80, 0.40),
-    ([(0, 120.8), (6, 121.0), (10, 123.0)], 0.90, 0.40)]
-
-
-def wrinkles(xs: np.ndarray, ys: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """Falten als Höhe (negativ, in Bildpunkten) und Schatten (0–1). Die zweite Gesichtshälfte weicht leicht ab."""
-    rng = np.random.default_rng(21)
-    high, dark = np.zeros(xs.shape, dtype=np.float32), np.zeros(xs.shape, dtype=np.float32)
-    for side in (-1, 1):
-        for points, wide, deep in WRINKLES:
-            line = np.array(points, dtype=float)
-            line[1:] += rng.uniform(-0.6, 0.6, line[1:].shape)
-            line[:, 0] *= side
-            lengths = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))])
-            fine = np.linspace(0, lengths[-1], 14)
-            line = np.stack([np.interp(fine, lengths, line[:, i]) for i in (0, 1)], axis=1)
-            line[1:-1] = line[1:-1] * 0.5 + (line[:-2] + line[2:]) * 0.25
-            nearest, along = np.full(xs.shape, 1e9), np.zeros(xs.shape)
-            for i, (a, b) in enumerate(zip(line, line[1:])):
-                step = b - a
-                t = np.clip(((xs - a[0]) * step[0] + (ys - a[1]) * step[1]) / float(step @ step), 0, 1)
-                distance = np.hypot(xs - a[0] - t * step[0], ys - a[1] - t * step[1])
-                closer = distance < nearest
-                nearest, along = np.where(closer, distance, nearest), np.where(closer, (i + t) / (len(line) - 1), along)
-            begins = 1.0 if points[0][0] == 0 else ramp(along, 0.0, 0.18)          # Querfalten gehen über die Mitte
-            fade = begins * (1 - ramp(along, 0.75, 1.0))
-            high -= deep * fade * (np.exp(-(nearest / wide) ** 2) - 0.45 * np.exp(-((nearest - 2.4 * wide) / (1.4 * wide)) ** 2)) * 2.6
-            dark = np.maximum(dark, deep * fade * np.exp(-(nearest / (wide * 1.1)) ** 2) * 0.75)
-    return high.astype(np.float32), np.clip(dark, 0, 1).astype(np.float32)
 
 
 # ------------------------------------------------------------------------------------------ Kacheln

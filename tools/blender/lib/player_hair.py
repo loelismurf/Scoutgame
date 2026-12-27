@@ -51,9 +51,8 @@ def under_hat(point: np.ndarray) -> np.ndarray:
 class Strands:
     """Legt Strähnen in ein Netz."""
 
-    def __init__(self, piece: Piece, seed: int, finest: int = 4) -> None:
-        """finest: höchstens so viele dünne Nebensträhnen je Strähne (weniger = weniger Dreiecke)."""
-        self.piece, self.rng, self.finest = piece, random.Random(seed), finest
+    def __init__(self, piece: Piece, seed: int) -> None:
+        self.piece, self.rng = piece, random.Random(seed)
 
     def cap(self, lift: float = 3.0, shade: float = 0.72, line: Callable[[float], float] = hairline, fringe: bool = True) -> None:
         """Dünne Haube auf der Kopfhaut. fringe: feine Härchen am Haaransatz, damit der Rand nicht wie abgeschnitten wirkt."""
@@ -73,7 +72,6 @@ class Strands:
              least: int = 4, finer: int = 4, fray: float | None = None) -> None:
         """Eine Strähne. path: Punkte vom Ansatz zur Spitze; least: mindestens so viele Stufen.
         finer: Die Strähne besteht aus einem schmaleren Kern und so vielen dünnen Nebensträhnen, die leicht auseinanderlaufen."""
-        finer = min(finer, self.finest)
         # Stumpfe Enden (Zöpfe, zum Haargummi gezogen) fransen kaum aus, spitze ganz.
         fray = float(np.clip(1.15 - tip * 1.6, 0.25, 1)) if fray is None else fray
         path = sculpt.spline(path, len(path) * 3) if len(path) > 2 else np.array(path, dtype=float)

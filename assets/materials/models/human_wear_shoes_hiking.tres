@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/human_wear.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/models/human_wear_shoes_hiking.jpg" id="2_texture"]
+[ext_resource type="Texture2D" path="res://assets/textures/models/player_weave_normal.png" id="3_normal"]
+
+[resource]
+resource_name = "human_wear_shoes_hiking"
+shader = ExtResource("1_shader")
+shader_parameter/cloth_texture = ExtResource("2_texture")
+shader_parameter/thread_normal = ExtResource("3_normal")
+shader_parameter/roughness_base = 0.55
+shader_parameter/thread_strength = 0.0
+shader_parameter/fuzz = 0.0

@@ -84,6 +84,18 @@ lowest = 0.0
 highest = 8.0
 step = 0.5
 
+[sub_resource type="Resource" id="figure_detail"]
+script = ExtResource("2_option")
+property = &"figure_detail"
+group = "Sichtweite und Natur"
+label = "Genauigkeit der Menschen"
+hint = "Ab 75 % mit Poren und Stoffgewebe. Tiefer = einfachere Figuren, das ist schneller."
+cost = 2
+lowest = 0.05
+highest = 1.0
+step = 0.05
+unit = "%"
+
 [sub_resource type="Resource" id="scanned_nature"]
 script = ExtResource("2_option")
 property = &"scanned_nature"
@@ -534,4 +546,4 @@ choice_names = Array[String](["Forward+ (volle Effekte)", "Compatibility (für s
 
 [resource]
 script = ExtResource("1_list")
-options = Array[ExtResource("2_option")]([SubResource("view_distance"), SubResource("vegetation_density"), SubResource("detail_distance_factor"), SubResource("cover_distance"), SubResource("cover_density"), SubResource("cover_thinning"), SubResource("mesh_lod_threshold"), SubResource("scanned_nature"), SubResource("plant_block"), SubResource("near_detail_reach"), SubResource("ground_relief_steps"), SubResource("effects_amount"), SubResource("shadows_enabled"), SubResource("shadow_distance"), SubResource("shadow_splits"), SubResource("shadow_atlas_size"), SubResource("soft_shadow_quality"), SubResource("sun_angular_size"), SubResource("small_plant_shadows"), SubResource("simple_tree_shadows"), SubResource("sdfgi"), SubResource("bounce_energy"), SubResource("ssao"), SubResource("ssil"), SubResource("glow"), SubResource("volumetric_fog"), SubResource("volumetric_fog_density"), SubResource("volumetric_length"), SubResource("volumetric_anisotropy"), SubResource("cloud_steps"), SubResource("water_mirror_steps"), SubResource("wet_gloss"), SubResource("leaf_glow"), SubResource("exposure"), SubResource("tonemap"), SubResource("tonemap_white"), SubResource("sun_factor"), SubResource("ambient_factor"), SubResource("saturation_factor"), SubResource("natural_colors"), SubResource("sky_grey"), SubResource("fog_density"), SubResource("aerial_perspective"), SubResource("fog_sun_scatter"), SubResource("sharp_lines"), SubResource("use_fsr"), SubResource("msaa"), SubResource("fxaa"), SubResource("taa"), SubResource("renderer")])
+options = Array[ExtResource("2_option")]([SubResource("view_distance"), SubResource("vegetation_density"), SubResource("detail_distance_factor"), SubResource("cover_distance"), SubResource("cover_density"), SubResource("cover_thinning"), SubResource("mesh_lod_threshold"), SubResource("figure_detail"), SubResource("scanned_nature"), SubResource("plant_block"), SubResource("near_detail_reach"), SubResource("ground_relief_steps"), SubResource("effects_amount"), SubResource("shadows_enabled"), SubResource("shadow_distance"), SubResource("shadow_splits"), SubResource("shadow_atlas_size"), SubResource("soft_shadow_quality"), SubResource("sun_angular_size"), SubResource("small_plant_shadows"), SubResource("simple_tree_shadows"), SubResource("sdfgi"), SubResource("bounce_energy"), SubResource("ssao"), SubResource("ssil"), SubResource("glow"), SubResource("volumetric_fog"), SubResource("volumetric_fog_density"), SubResource("volumetric_length"), SubResource("volumetric_anisotropy"), SubResource("cloud_steps"), SubResource("water_mirror_steps"), SubResource("wet_gloss"), SubResource("leaf_glow"), SubResource("exposure"), SubResource("tonemap"), SubResource("tonemap_white"), SubResource("sun_factor"), SubResource("ambient_factor"), SubResource("saturation_factor"), SubResource("natural_colors"), SubResource("sky_grey"), SubResource("fog_density"), SubResource("aerial_perspective"), SubResource("fog_sun_scatter"), SubResource("sharp_lines"), SubResource("use_fsr"), SubResource("msaa"), SubResource("fxaa"), SubResource("taa"), SubResource("renderer")])

@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="LessonData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/lesson_data.gd" id="1_lesson"]
+[ext_resource type="Script" path="res://scripts/data_types/lesson_step.gd" id="2_step"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Aus wie vielen Signalen besteht jede Zahl?"
+options = Array[String](["Immer aus fünf", "Aus so vielen, wie die Zahl gross ist", "Aus höchstens vier"])
+explanation = "1 bis 5: so viele Punkte wie die Zahl, dann mit Strichen auf fünf auffüllen. 6 bis 9: Striche zählen und fünf dazurechnen, dann mit Punkten auffüllen. 0: fünf Striche."
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("2_step")
+kind = 3
+prompt = "Sende eine 3: drei Punkte, dann zwei Striche."
+exam_prompt = "Sende 3."
+answer = "...--"
+explanation = "Punkt zum E, Punkt zum I, Punkt zum S, Strich zum V, Strich zur 3."
+
+[sub_resource type="Resource" id="step_3"]
+script = ExtResource("2_step")
+kind = 3
+prompt = "Sende eine 7: fünf und zwei, also zwei Striche, dann drei Punkte."
+exam_prompt = "Sende 7."
+answer = "--..."
+explanation = "Strich zum T, Strich zum M, Punkt zum G, Punkt zum Z, Punkt zur 7."
+
+[sub_resource type="Resource" id="step_4"]
+script = ExtResource("2_step")
+kind = 2
+prompt = "Spiel die Zahl ab. Zähl die Punkte am Anfang: Welche Zahl ist es?"
+exam_prompt = "Welche Zahl wird gesendet?"
+answer = "4"
+received = "....-"
+explanation = "Punkt zum E, Punkt zum I, Punkt zum S, Punkt zum H, Strich zur 4."
+
+[sub_resource type="Resource" id="step_5"]
+script = ExtResource("2_step")
+kind = 2
+prompt = "Diese beginnt mit Strichen. Zähl sie und rechne fünf dazu."
+exam_prompt = "Welche Zahl wird gesendet?"
+answer = "8"
+received = "---.."
+explanation = "Drei Striche: 5 + 3 = 8."
+
+[sub_resource type="Resource" id="step_6"]
+script = ExtResource("2_step")
+kind = 2
+prompt = "Um wie viel Uhr trefft ihr euch? Es sind zwei Ziffern."
+exam_prompt = "Um wie viel Uhr trefft ihr euch?"
+answer = "19"
+received = ".---- ----."
+explanation = "1 und 9, also um 19 Uhr."
+
+[sub_resource type="Resource" id="step_7"]
+script = ExtResource("2_step")
+kind = 3
+prompt = "Sende 144, die Nummer der Sanität. Die 1 ist ein Punkt und vier Striche, die 4 sind vier Punkte und ein Strich."
+exam_prompt = "Sende die Nummer der Sanität."
+answer = ".---- ....- ....-"
+explanation = "1, 4, 4. Diese Nummer kennst du jetzt in zwei Sprachen."
+
+[resource]
+script = ExtResource("1_lesson")
+id = "ue_morsen_zahlen"
+topic = "uebermitteln"
+display_name = "Morsen: Zahlen"
+order_index = 4
+intro = "Zahlen brauchst du für Uhrzeiten, Koordinaten und Telefonnummern. Sie folgen einer einfachen Regel."
+sheet = "morsebaum"
+steps = Array[ExtResource("2_step")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3"), SubResource("step_4"), SubResource("step_5"), SubResource("step_6"), SubResource("step_7")])
+reward_xp = 30
+reward_skills = Array[String](["team", "organisation"])

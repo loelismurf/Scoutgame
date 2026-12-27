@@ -20,13 +20,6 @@ uniform vec2 face = vec2(0.0, 0.0);
 /** Stärke der Hautporen im Relief. */
 uniform float pore_strength : hint_range(0.0, 2.0) = 0.55;
 
-/** Falten und Bartfläche (player_age.png): Rot/Grün = Relief, Blau = Schatten in den Falten, Deckkraft = Bart. Nur bei Dorfleuten. */
-uniform sampler2D age_texture : hint_default_transparent, filter_linear_mipmap_anisotropic, repeat_disable;
-/** Alter: 0 = glatt, 1 = tiefe Falten. */
-uniform float age : hint_range(0.0, 1.0) = 0.0;
-/** Bartschatten in Haarfarbe: 0 = rasiert, 1 = dicht (unter einem Bart). */
-uniform float stubble : hint_range(0.0, 1.0) = 0.0;
-
 /** 1,4 aus build_player_textures.py: Forward+ rechnet linear, der Compatibility-Renderer in sRGB. Brauen ebenso. */
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 const float GAIN = 1.4;
@@ -85,12 +78,6 @@ void fragment() {
 		float iris_light = max(stored.r, max(stored.g, stored.b)) * IRIS_GAIN;
 		color = mix(color, min(iris_light, 1.3) * eye_color.rgb, mask.b * eye_color.a);
 		relief = texture(face_normal, UV).rgb;
-		if (age + stubble > 0.0) {
-			vec4 old = texture(age_texture, UV / CELL - face);
-			color *= 1.0 - old.b * age * DETAIL * vec3(0.30, 0.48, 0.52);
-			color = mix(color, hair_color * 0.55, old.a * stubble);
-			relief.xy += (old.rg - 0.5) * age;
-		}
 	} else {
 		color = COLOR.rgb * TONE_GAIN * skin_color;
 		nail = part > 1.5 ? 1.0 : 0.0;

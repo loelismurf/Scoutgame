@@ -7,4 +7,3 @@
 resource_name = "npc_zbinden_kid"
 shader = ExtResource("1_shader")
 shader_parameter/albedo_texture = ExtResource("2_albedo")
-shader_parameter/skin_calm = 0.0

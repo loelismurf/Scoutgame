@@ -28,7 +28,7 @@
 | 12 | **Godot statt Unity**, obwohl Unity-Kosten kein Hindernis wären | Szenen und Daten als Text → ideal für Vibe Coding und Git | **bestätigt** | [9](08-technik.md) |
 | 13 | **Solo-Spiel = lokaler Server** mit derselben Spiellogik | Multiplayer nicht nachträglich anflanschen | vorgeschlagen | [9](08-technik.md) |
 | 14 | **Mittelgrosse Zonen-Welt** (MVP ca. 2 × 2 km) | Machbar in Godot, mit Inhalten füllbar | vorgeschlagen | [9](08-technik.md) |
-| 15 | **Detailliert-stilisierter Look** (Richtung Valheim / Breath of the Wild) mit Texturen, Animationen und starkem Licht, verbindliche [Produktionsstandards](../architecture/produktionsstandards.md) | Wirkung durch Licht und Atmosphäre statt Detailmenge, für ein kleines Team erreichbar | **entschieden** | [9](08-technik.md) |
+| 15 | **Detailliert-stilisierter Look** (Richtung Valheim / Breath of the Wild) mit Texturen, Animationen und starkem Licht; Menschen, Haus-Oberflächen und die Natur in Ultra realistisch (E-100, E-115), verbindliche [Produktionsstandards](../architecture/produktionsstandards.md) | Wirkung durch Licht und Atmosphäre statt Detailmenge, für ein kleines Team erreichbar | **entschieden** | [9](08-technik.md) |
 | 16 | **Journal-basierte Persistenz** mit IDs, Besitzrechten und Transaktionen | Kein Verlust von Gegenständen bei Abstürzen, Bauprojekte rekonstruierbar | vorgeschlagen | [Persistenzmodell](../architecture/persistenz.md) |
 | 17 | **Spielspass-Tests** mit 5 fremden Personen nach Block A und D | Spass lässt sich nicht im Konzept beweisen | vorgeschlagen | [10](09-entwicklungsplan.md) |
 | 18 | **Lager-Durchstich** mit lokaler Vorlage, bevor eCamp angebunden wird | Ein Lager muss funktionieren, bevor die Planung ausgebaut wird | vorgeschlagen | [10](09-entwicklungsplan.md) |

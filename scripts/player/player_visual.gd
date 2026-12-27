@@ -2,7 +2,8 @@
 # gewählten Aussehen gehören, und färbt Haut, Augen, Haare und Uniform.
 #
 # Im Modell liegen alle Kleider und Frisuren als eigene Netze am selben Skelett. Blend Shapes darin:
-# sturdy (Statur), under_hat (Haare unter dem Hut), in_boots (Hosenbeine im Stiefel). Siehe tools/blender/lib/player_kit.py.
+# sturdy (Statur), face_1 … (Gesicht), under_hat (Haare unter dem Hut), in_boots (Hosenbeine im Stiefel).
+# Siehe tools/blender/characters/make_player.py.
 class_name PlayerVisual
 extends Node3D
 
@@ -14,9 +15,14 @@ const UNIFORM_PREFIX: String = "Uniform_"
 const EMBLEM_MESH: String = "Uniform_Emblem"
 const UNIFORM_MESHES: Array[String] = ["Uniform_Trim", EMBLEM_MESH]
 const HEAD_SLOT: StringName = &"kopf"
-const FACE_COLUMNS: int = 3
-const SKIN_MATERIAL: ShaderMaterial = preload("res://assets/materials/models/player_skin.tres")
-const HAIR_MATERIAL: ShaderMaterial = preload("res://assets/materials/models/player_hair.tres")
+const EYES_MESH: String = "Body_Eyes"
+const BROWS_MESH: String = "Body_Brows"
+const FACE_SHAPE: String = "face_%d"
+## Felder pro Zeile in human_brows.png.
+const BROW_COLUMNS: int = 4
+const SKIN_MATERIAL: ShaderMaterial = preload("res://assets/materials/models/human_skin.tres")
+const EYES_MATERIAL: ShaderMaterial = preload("res://assets/materials/models/human_eyes.tres")
+const BROWS_MATERIAL: ShaderMaterial = preload("res://assets/materials/models/human_brows.tres")
 const SHIRT_MATERIAL: ShaderMaterial = preload("res://assets/materials/models/player_uniform.tres")
 const TRIM_MATERIAL: StandardMaterial3D = preload("res://assets/materials/models/player_uniform_trim.tres")
 const EMBLEM_MATERIAL: StandardMaterial3D = preload("res://assets/materials/models/player_uniform_emblem.tres")
@@ -36,7 +42,10 @@ var wears_helmet: bool = false:
 			_dress()
 
 var _skin: ShaderMaterial = SKIN_MATERIAL.duplicate() as ShaderMaterial
-var _hair: ShaderMaterial = HAIR_MATERIAL.duplicate() as ShaderMaterial
+var _eyes: ShaderMaterial = EYES_MATERIAL.duplicate() as ShaderMaterial
+var _brows: ShaderMaterial = BROWS_MATERIAL.duplicate() as ShaderMaterial
+## Haarnetz → eigenes Material dieser Figur. Jede Frisur hat ihr eigenes Bild, darum entsteht es erst beim Tragen.
+var _hair: Dictionary[MeshInstance3D, ShaderMaterial] = {}
 var _shirt: ShaderMaterial = SHIRT_MATERIAL.duplicate() as ShaderMaterial
 var _trim: StandardMaterial3D = TRIM_MATERIAL.duplicate() as StandardMaterial3D
 var _emblem: StandardMaterial3D = EMBLEM_MATERIAL.duplicate() as StandardMaterial3D
@@ -44,10 +53,12 @@ var _emblem: StandardMaterial3D = EMBLEM_MATERIAL.duplicate() as StandardMateria
 
 func _ready() -> void:
 	for mesh: MeshInstance3D in _get_meshes():
-		if mesh.name.begins_with(BODY_PREFIX):
+		if mesh.name == EYES_MESH:
+			mesh.material_override = _eyes
+		elif mesh.name == BROWS_MESH:
+			mesh.material_override = _brows
+		elif mesh.name.begins_with(BODY_PREFIX):
 			mesh.material_override = _skin
-		elif mesh.name.begins_with(HAIR_PREFIX):
-			mesh.material_override = _hair
 		elif mesh.name.begins_with(UNIFORM_PREFIX):
 			mesh.material_override = _emblem if mesh.name == EMBLEM_MESH else _trim
 		elif _is_uniform_shirt(mesh.name):
@@ -83,13 +94,35 @@ func _dress() -> void:
 		_set_shape(mesh, &"sturdy", options.body_shapes[look.body])
 		_set_shape(mesh, &"under_hat", flat_hair)
 		_set_shape(mesh, &"in_boots", 1.0 if tucked else 0.0)
+		if mesh_name.begins_with(BODY_PREFIX):
+			for face: int in options.face_skins.size():
+				_set_shape(mesh, FACE_SHAPE % (face + 1), 1.0 if face == look.face else 0.0)
 	var hair_color: Color = options.hair_colors[look.hair_color]
-	_hair.set_shader_parameter(&"hair_color", hair_color)
-	_skin.set_shader_parameter(&"hair_color", hair_color)
+	_dye_hair(hair_color)
+	_brows.set_shader_parameter(&"hair_color", hair_color)
 	_skin.set_shader_parameter(&"skin_color", options.skin_colors[look.skin])
-	_skin.set_shader_parameter(&"eye_color", options.eye_colors[look.eyes])
+	_eyes.set_shader_parameter(&"eye_color", options.eye_colors[look.eyes])
+	_paint_face(options)
+
+
+func _dye_hair(color: Color) -> void:
+	for mesh: MeshInstance3D in _get_meshes():
+		if not mesh.visible or not mesh.name.begins_with(HAIR_PREFIX):
+			continue
+		if not _hair.has(mesh):
+			_hair[mesh] = mesh.mesh.surface_get_material(0).duplicate() as ShaderMaterial
+			mesh.material_override = _hair[mesh]
+		_hair[mesh].set_shader_parameter(&"hair_color", color)
+
+
+# Hautbild und Brauen des gewählten Gesichts. Die Form setzt _dress über die Blend Shapes.
+func _paint_face(options: LookOptions) -> void:
+	var source: ShaderMaterial = options.face_skins[look.face]
+	for texture: StringName in [&"skin_texture", &"skin_normal"]:
+		_skin.set_shader_parameter(texture, source.get_shader_parameter(texture))
+	var field: int = options.face_brows[look.face] - 1
 	@warning_ignore("integer_division")
-	_skin.set_shader_parameter(&"face", Vector2(look.face % FACE_COLUMNS, look.face / FACE_COLUMNS))
+	_brows.set_shader_parameter(&"brow_field", Vector2(field % BROW_COLUMNS, field / BROW_COLUMNS))
 
 
 # Färbt Hemd, Besatz und Zeichen in den Farben der gewählten Stufe.

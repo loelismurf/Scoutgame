@@ -83,7 +83,7 @@ def _wrap(name: str, x_front: np.ndarray, x_back: np.ndarray, y: np.ndarray, pie
             color = denser(denser(color, 0), 1)
         points = denser(denser(points, 0), 1, closed=True)
         x_front, x_back = (denser(denser(x[..., None], 0), 1)[..., 0] for x in (x_front, x_back))
-        y = denser(y[:, None], 0)[:, 0]
+        y = denser(denser(y[..., None], 0), 1)[..., 0] if y.ndim == 2 else denser(y[:, None], 0)[:, 0]
     half = (points.shape[1] - 1) // 2
     for part, view, x in ((slice(0, half + 1), "f", x_front), (slice(half, None), "b", x_back)):
         if not name:
@@ -479,7 +479,7 @@ def bottoms(kit: PlayerKit) -> list[Piece]:
         pieces.append(piece)
     skirt = Piece(kit, "wanderrock", CLOTHES).zone(_skirt_zone(kit, 585))
     ys = np.concatenate([[WAIST_Y], np.linspace(410, 590, 13)])
-    points = np.array([kit.torso(y, -2) if y < 412 else _skirt_ring(kit, y, 0, 0.50) for y in ys])
+    points = np.array([kit.torso(y, -2) if y < 412 else _skirt_ring(kit, y, 0, 0.58) for y in ys])
     across, _ = _across(28)
     v = np.interp(ys, [WAIST_Y, 590], [0.012, 0.985])
     x = 0.5 + np.interp(v, [0, 1], [0.335, 0.485])[:, None] * across[None, :]
@@ -508,12 +508,17 @@ def _hips(kit: PlayerKit, piece: Piece, name: str, spec: Bottom) -> None:
     ys = np.linspace(WAIST_Y, split + 5, 9)
     wide = [9.0, 9.0, 3.0] if name == "latzhose" else [-2.5, -2.5, 0.0]      # die Latzhose sitzt über dem Hemd
     points = np.array([kit.torso(y, float(np.interp(y, [WAIST_Y, 422, 462], wide))) for y in ys])
+    # Schritt: Der Saum hängt in der Mitte tiefer, sonst sieht man zwischen den Beinen hindurch.
+    sag = 14 * np.clip(1 - np.abs(points[..., 0]) / 34, 0, 1)
+    points[..., 1] += sag * np.clip((ys - split + 22) / 27, 0, 1)[:, None]
     across, _ = _across(28)
     v = np.interp(ys, [WAIST_Y, split], [spec.waist, spec.crotch])
     waist_half = 0.30 if name != "latzhose" else 0.40
     x = 0.5 + np.interp(v, [spec.waist, spec.crotch], [waist_half if spec.end > 600 else 0.40, spec.outer[0]])[:, None] * across[None, :]
     piece.zone(kit.torso_zone())
-    _wrap(name, x, x, v, piece, points, caps=(True, True))
+    # Im Bild beginnt am Schritt der dunkle Spalt zwischen den Beinen: In der Mitte bleibt der Ausschnitt darüber.
+    seen = v[:, None] - (0.055 if spec.end > 600 else 0.09) * sag / 14 * np.clip((ys - split + 40) / 45, 0, 1)[:, None]
+    _wrap(name, x, x, seen, piece, points, caps=(True, False))      # unten offen: Ein Boden sähe wie ein dunkler Fleck aus
 
 
 def _trouser_leg(kit: PlayerKit, piece: Piece, name: str, spec: Bottom, side: int) -> None:
@@ -725,7 +730,8 @@ def _cap(kit: PlayerKit) -> Piece:
         for a in angles:
             start = ps.scalp(math.degrees(a), 1.06 - 0.16 * (0.5 + 0.5 * math.sin(a)) - 0.02, 6.5)
             out = 40 * math.sin(a) ** 0.8 * t
-            row.append(start + (0, 3 + 9 * t ** 1.4 + 7 * math.cos(a) ** 2 * t, out))
+            tucked = np.array([0, -9.0, -1.0]) if t == 0 else 0.0   # der Ansatz steckt in der Mütze
+            row.append(start + (0, 3 + 9 * t ** 1.4 + 7 * math.cos(a) ** 2 * t, out) + tucked)
         points.append(row)
         uvs.append(np.stack([0.5 + 0.47 * np.cos(angles) * (0.94 + 0.06 * t), 0.735 + 0.20 * t + 0.03 * np.cos(angles) ** 2], axis=1))
     points, uvs = np.array(points), np.array(uvs)

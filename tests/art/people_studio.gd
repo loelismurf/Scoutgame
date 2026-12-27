@@ -1,5 +1,5 @@
 # Fotostudio für die Leute im Dorf: stellt die Modelle npc_*.glb vor grauem Hintergrund auf und speichert Bilder.
-# Zum Prüfen nach Änderungen an tools/blender/characters/make_npcs.py oder tools/blender/lib/person*.py.
+# Zum Prüfen nach Änderungen an tools/blender/characters/make_npcs.py oder tools/blender/lib/human.py.
 #
 #   <godot> --path . res://tests/art/people_studio.tscn -- --out=<Ordner>
 #   … --only=npc_luca,npc_eule   nur diese Personen

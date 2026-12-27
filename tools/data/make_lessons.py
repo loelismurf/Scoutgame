@@ -3,18 +3,23 @@
 #   python tools/data/make_lessons.py
 #
 # Inhalte in eigenen Worten nach den Themen von thilo.scouts.ch (Erste Hilfe, Übermitteln, Draussen sein).
-# Schritte: wahl(Frage, richtige Antwort, falsche …), folge(Auftrag, 1., 2., 3. …), text(Frage, Lösung), morsen(Auftrag, Wort).
+# Schritte: wahl(Frage, richtige Antwort, falsche …), folge(Auftrag, 1., 2., 3. …), text(Frage, Lösung), morsen(Auftrag, Wort),
+# empfangen(Auftrag, Wort): Das Wort wird mit Lampe und Ton vorgespielt; lesen=… bei text() zeigt die Zeichen zum
+# Übersetzen, beim Üben kann man sie anklicken.
 # Der letzte Wert jedes Schritts ist die Erklärung, die nach der richtigen Antwort erscheint; bild=… siehe LessonPicture.
+# pruefung=… ist die Aufgabe im Prüfungsmodus (nur Kurse in SHEETS): ohne Hinweise, welche Zeichen es sind.
 import json
 import os
+import re
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "lessons")
 MORSE = dict(zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ", (".- -... -.-. -.. . ..-. --. .... .. .--- -.- .-.. -- -. --- .--. --.- .-. ... - ..- ...- .-- -..- -.-- --..").split()))
+MORSE.update(zip("1234567890", ".---- ..--- ...-- ....- ..... -.... --... ---.. ----. -----".split()))
 XP = 30
 
 
-def step(kind, prompt, explanation, options=(), answer="", bild=""):
-    return {"kind": kind, "prompt": prompt, "explanation": explanation, "options": list(options), "answer": answer, "picture": bild}
+def step(kind, prompt, explanation, options=(), answer="", bild="", pruefung="", received="", shown=""):
+    return {"kind": kind, "prompt": prompt, "exam_prompt": pruefung, "received": received, "shown": shown, "explanation": explanation, "options": list(options), "answer": answer, "picture": bild}
 
 
 def wahl(frage, *rest, bild=""):
@@ -25,17 +30,44 @@ def folge(auftrag, *rest, bild=""):
     return step(1, auftrag, rest[-1], options=rest[:-1], bild=bild)
 
 
-def text(frage, loesung, erklaerung, bild=""):
-    return step(2, frage, erklaerung, answer=loesung, bild=bild)
+def text(frage, loesung, erklaerung, bild="", pruefung="", signal="", lesen=""):
+    return step(2, frage, erklaerung, answer=loesung, bild=bild, pruefung=pruefung, received=zeichen(signal), shown=zeichen(lesen))
 
 
-def morsen(auftrag, wort, erklaerung):
-    return step(3, auftrag, erklaerung, answer=" ".join(MORSE[letter] for letter in wort))
+def zeichen(wort):
+    return " ".join(MORSE[letter] for letter in wort)
 
+
+def empfangen(auftrag, wort, erklaerung, pruefung=""):
+    """Nur Lampe und Ton: Man muss selbst herausfinden, was gesendet wird."""
+    return text(auftrag, wort, erklaerung, pruefung=pruefung, signal=wort)
+
+
+def weg(buchstabe):
+    """Der Weg auf der Morsekarte in Worten: «Strich zum T, Punkt zum N»."""
+    names = {code: letter for letter, code in MORSE.items()}
+    names.update({"..--": "Ü", ".-.-": "Ä", "---.": "Ö", "----": "CH"})
+    code = MORSE[buchstabe]
+    return ", ".join("%s %s %s" % ("Punkt" if code[n] == "." else "Strich", "zur" if names[code[:n + 1]].isdigit() else "zum", names[code[:n + 1]]) for n in range(len(code)))
+
+
+def morsen(auftrag, wort, erklaerung, pruefung=""):
+    return step(3, auftrag, erklaerung, answer=zeichen(wort), pruefung=pruefung or "Sende %s." % wort)
+
+
+def merkwort(wort):
+    """Merkwort zum Morsen: Silben mit O sind lang, alle anderen kurz. Darum ist das O immer gross und fett."""
+    return re.sub("[Oo]", "[b]O[/b]", wort)
+
+
+LANG = "[b]O[/b]"  # das O in den Erklärungen, fett wie im Merkwort
 
 EH = ("erste_hilfe", ["erste_hilfe"])
 UE = ("uebermitteln", ["team", "organisation"])
 DS = ("draussen", ["orientierung", "ueberleben"])
+
+# Kurse, bei denen man eine Karte ansehen und drucken kann (PrintSheet.SHEETS).
+SHEETS = {"ue_morsen": "morsebaum", "ue_morsen_2": "morsebaum", "ue_morsen_empfangen": "morsebaum", "ue_morsen_zahlen": "morsebaum", "ue_flaggen": "morsebaum"}
 
 LESSONS = [
     # --- Erste Hilfe -------------------------------------------------------------------------------------------------
@@ -116,16 +148,47 @@ LESSONS = [
              "Punkt 1, Strich 3. Zwischen zwei Zeichen ist 1 Pause, zwischen Buchstaben 3 und zwischen Wörtern 7."),
         morsen("Sende ein E: ein einziger Punkt.", "E", "E ist der häufigste Buchstabe. Darum hat er das kürzeste Zeichen."),
         morsen("Sende ein T: ein einziger Strich.", "T", "E und T, kurz und lang: Damit fängt alles an."),
-        morsen("Sende ein A: kurz, lang.", "A", "Merkhilfe: a-TOM. Kurz, lang."),
-        morsen("Sende ein N: lang, kurz.", "N", "Merkhilfe: NO-ra. Das N ist ein umgekehrtes A."),
-        morsen("Und jetzt das berühmteste Zeichen der Welt, SOS: drei kurz, drei lang, drei kurz.", "SOS", "Dieses Notzeichen versteht man auf der ganzen Welt. Sende es nur im Ernstfall."),
+        morsen("Sende ein A: kurz, lang.", "A", "Merkhilfe: Zu jedem Buchstaben gibt es ein Merkwort, das mit ihm beginnt. Jede Silbe ist ein Zeichen: "
+               "mit %s lang, ohne %s kurz.\n%s = kurz, lang = A" % (LANG, LANG, merkwort("a-TOM"))),
+        morsen("Sende ein N: lang, kurz.", "N", "Merkhilfe: %s. Nur die erste Silbe hat ein %s, also lang, kurz. Das N ist ein umgekehrtes A." % (merkwort("NO-ra"), LANG)),
+        morsen("Und jetzt das berühmteste Zeichen der Welt, SOS: drei kurz, drei lang, drei kurz.", "SOS", "Dieses Notzeichen versteht man auf der ganzen Welt. Sende es nur im Ernstfall.", pruefung="Sende das internationale Notzeichen."),
     ]),
     (UE, "ue_morsen_2", "Morsen: ganze Wörter", "Jetzt wird es schneller. Hör und schau genau hin.", [
-        text("Du siehst am anderen Ufer: — — / — — — / — — / — — —. Welches Wort ist es? M hat zwei Striche, O hat drei.", "MOMO", "M und O bestehen nur aus Strichen."),
-        text("Du hörst: • — / • • • / —. Welches Wort wird gemorst? Ein S sind drei Punkte.", "AST", "Erst die Buchstaben aufschreiben, dann lesen."),
+        text("Am anderen Ufer blinkt es. Klick die Zeichen der Reihe nach an: Welches Wort ist es? M hat zwei Striche, O hat drei.", "MOMO", "M und O bestehen nur aus Strichen.", pruefung="Am anderen Ufer blinkt es. Welches Wort ist es?", lesen="MOMO"),
+        text("Und welches Wort ist das? Ein S sind drei Punkte.", "AST", "Erst die Buchstaben aufschreiben, dann lesen.", pruefung="Und welches Wort ist das?", lesen="AST"),
         morsen("Sende PFADI. P: kurz lang lang kurz, F: kurz kurz lang kurz, A: kurz lang, D: lang kurz kurz, I: kurz kurz.", "PFADI", "Stark! Mit etwas Übung schaffst du es ohne Zettel."),
+        text("Klick die Zeichen an und schau auf die Morsekarte: Bei einem Punkt folgst du der gestrichelten Linie, bei einem Strich der ausgezogenen. Welcher Buchstabe ist es?", "C",
+             "Strich zum T, Punkt zum N, Strich zum K, Punkt zum C. Druck dir die Karte aus: In A6 passt sie in die Tasche der Pfadiuniform.", pruefung="Welcher Buchstabe ist es?", lesen="C"),
         wahl("Womit kannst du nachts über den See morsen?", "Mit der Taschenlampe", "Mit einem Halstuch", "Mit einem Knoten", "Licht reicht weit. Halt die Hand davor und lass das Licht kurz oder lang durch."),
         wahl("Du hast dich vertippt. Was sendest du?", "Acht Punkte: Irrtum, ich wiederhole", "Nichts, das merkt keiner", "Nochmals SOS", "Acht Punkte heissen «Irrtum». Danach sendest du das Wort nochmals."),
+    ]),
+    (UE, "ue_morsen_empfangen", "Morsen: empfangen", "Jetzt hörst und schaust du zu. Drück auf «Abspielen»: Kurz ist ein Punkt, lang ein Strich. Auf der Morsekarte leuchtet der Weg zum Zeichen auf.", [
+        empfangen("Spiel das Zeichen ab. Welcher Buchstabe wird gesendet?", "N", "%s." % weg("N")),
+        empfangen("Welcher Buchstabe ist das?", "S", "%s." % weg("S")),
+        empfangen("Und dieser?", "K", "%s." % weg("K")),
+        empfangen("Nun ein ganzes Wort. Schreib jeden Buchstaben auf, sobald er fertig ist.", "TAG", "T, A, G. Nach jedem Buchstaben kommt eine längere Pause.", pruefung="Welches Wort wird gesendet?"),
+        empfangen("Eine Nachricht von der Lagerleitung: Wo trefft ihr euch?", "WALD", "W, A, L, D. Wer mitschreibt, muss sich nichts merken."),
+    ]),
+    (UE, "ue_morsen_zahlen", "Morsen: Zahlen", "Zahlen brauchst du für Uhrzeiten, Koordinaten und Telefonnummern. Sie folgen einer einfachen Regel.", [
+        wahl("Aus wie vielen Signalen besteht jede Zahl?", "Immer aus fünf", "Aus so vielen, wie die Zahl gross ist", "Aus höchstens vier",
+             "1 bis 5: so viele Punkte wie die Zahl, dann mit Strichen auf fünf auffüllen. 6 bis 9: Striche zählen und fünf dazurechnen, dann mit Punkten auffüllen. 0: fünf Striche."),
+        morsen("Sende eine 3: drei Punkte, dann zwei Striche.", "3", "%s." % weg("3")),
+        morsen("Sende eine 7: fünf und zwei, also zwei Striche, dann drei Punkte.", "7", "%s." % weg("7")),
+        empfangen("Spiel die Zahl ab. Zähl die Punkte am Anfang: Welche Zahl ist es?", "4", "%s." % weg("4"), pruefung="Welche Zahl wird gesendet?"),
+        empfangen("Diese beginnt mit Strichen. Zähl sie und rechne fünf dazu.", "8", "Drei Striche: 5 + 3 = 8.", pruefung="Welche Zahl wird gesendet?"),
+        empfangen("Um wie viel Uhr trefft ihr euch? Es sind zwei Ziffern.", "19", "1 und 9, also um 19 Uhr.", pruefung="Um wie viel Uhr trefft ihr euch?"),
+        morsen("Sende 144, die Nummer der Sanität. Die 1 ist ein Punkt und vier Striche, die 4 sind vier Punkte und ein Strich.", "144", "1, 4, 4. Diese Nummer kennst du jetzt in zwei Sprachen.", pruefung="Sende die Nummer der Sanität."),
+    ]),
+    (UE, "ue_flaggen", "Morsen mit Flaggen", "Am Tag und auf Sichtweite morst du mit zwei Flaggen, ganz ohne Ton und Strom. Die Morsekarte (Knopf oben) hilft dir beim Lesen.", [
+        wahl("Drüben kreist jemand mit einer Flagge über dem Kopf. Was heisst das?", "Achtung, ich möchte dir etwas senden", "Hilfe, eine Wespe!", "Ich bin fertig",
+             "So meldest du dich an. Kreise so lange, bis die andere Seite das Zeichen zurückgibt.", bild="flagge:o"),
+        wahl("Eine Flagge geht hoch. Was ist das?", "Ein Punkt", "Ein Strich", "Das Wortende", "Eine Flagge = Punkt (kurz).", bild="flagge:."),
+        wahl("Und zwei Flaggen?", "Ein Strich", "Zwei Punkte", "Ein Fehler", "Zwei Flaggen = Strich (lang). Nimm die Flaggen nach jedem Zeichen herunter.", bild="flagge:-"),
+        text("Welchen Buchstaben siehst du? Klick die Figuren an, dann zeigt die Morsekarte den Weg.", "A", "Punkt, Strich: %s. Die Silbe mit %s ist lang, also zwei Flaggen." % (merkwort("a-TOM"), LANG), bild="flagge:.-", pruefung="Welchen Buchstaben siehst du?", lesen="A"),
+        text("Und welches Wort ist das? Zwischen den Buchstaben ist eine kleine Pause.", "TEAM", "T, E, A, M. Am Ende des Wortes hältst du die Flaggen senkrecht übereinander.", bild="flagge:- . .- --", lesen="TEAM"),
+        folge("Wie übermittelst du eine Nachricht?", "Mit der Flagge kreisen, bis die andere Seite auch kreist", "Einen Buchstaben senden und auf die Antwort warten",
+              "Kommt ein Punkt: weiter. Kommt ein Strich: den Buchstaben nochmals senden", "Am Wortende die Flaggen senkrecht übereinander halten",
+              "Buchstabe um Buchstabe mit Antwort: So geht nichts verloren.", bild="flagge:o|"),
     ]),
     (UE, "ue_semaphor", "Winken mit Semaphor", "Zwei Flaggen, zwei Arme: So reden Leute über weite Distanz ohne Ton. Du siehst die Figur von vorne.", [
         wahl("Vom A bis zum D wandert ein Arm hoch, der andere bleibt unten. Welcher Buchstabe ist das?", "A", "D", "G", "A: Der Arm links im Bild ist auf der untersten schrägen Stufe.", bild="semaphor:A"),
@@ -141,6 +204,15 @@ LESSONS = [
         wahl("Du buchstabierst BIBER. Womit beginnst du?", "Berta, Ida", "Bruno, Igel", "Banane, Insel", "In der Schweiz sagt man: Anna, Berta, Cäsar, Daniel, Emil, Friedrich, Gustav, Heinrich, Ida, Jakob …"),
         text("Jemand buchstabiert: Zürich, Emil, Leopold, Theodor. Welches Wort ist es?", "ZELT", "Von jedem Wort zählt der erste Buchstabe."),
         text("Und jetzt: Peter, Rosa, Ulrich, Sophie, Ida, Kaiser. Welcher Knoten ist es?", "PRUSIK", "Den Prusik kannst du an der Knotentafel lernen."),
+    ]),
+    (UE, "ue_icao", "ICAO-Alphabet", "Piloten, Schiffe und Rettungsdienste buchstabieren auf der ganzen Welt gleich: Jeder Buchstabe hat ein Wort.", [
+        wahl("Warum gibt es neben Anna, Berta und Cäsar noch das ICAO-Alphabet?", "Damit man sich auf der ganzen Welt versteht", "Weil es kürzer ist", "Damit es geheim bleibt",
+             "ICAO ist die Internationale Zivilluftfahrt-Organisation. Schau dir die Wörter an: Das erste Zeichen ist immer der Buchstabe.", bild="icao:"),
+        wahl("Du buchstabierst WALD. Was sagst du?", "Whiskey, Alfa, Lima, Delta", "Wilhelm, Anna, Leopold, Daniel", "Whiskey, Alfa, Lima, Tango", "Alfa schreibt man hier mit f, damit es alle richtig aussprechen.", bild="icao:"),
+        text("Du hörst: Charlie, Alfa, Mike, Papa. Welches Wort ist es?", "CAMP", "C, A, M, P. Von jedem Wort zählt der erste Buchstabe."),
+        text("Und jetzt: Kilo, November, Oscar, Tango, Echo, November. Welches Wort ist es?", "KNOTEN", "Schreib beim Zuhören gleich mit, dann geht kein Buchstabe verloren."),
+        wahl("Welches Wort steht für Q?", "Quebec", "Quelle", "Quartett", "Quebec ist eine Provinz in Kanada."),
+        wahl("Auch Zahlen spricht man im Funk besonders aus. Was heisst «Niner»?", "9", "0", "5", "Aus «nine» wird «niner» und aus «three» wird «tree». So verwechselt sie im Rauschen niemand."),
     ]),
     (UE, "ue_geheimschrift", "Geheimschriften", "Diese Nachricht ist nur für dein Fähnli bestimmt. Damit niemand mitliest, wird sie verschlüsselt.", [
         text("Rückwärts gelesen ergibt es Sinn: REUEFREGAL", "LAGERFEUER", "Einfach, aber schnell durchschaut."),
@@ -228,15 +300,18 @@ def main():
         for index, item in enumerate(steps, 1):
             parts += ['[sub_resource type="Resource" id="step_%d"]' % index, 'script = ExtResource("2_step")', "kind = %d" % item["kind"],
                       "prompt = " + quote(item["prompt"])]
+            if item["exam_prompt"] and lesson_id in SHEETS:
+                parts.append("exam_prompt = " + quote(item["exam_prompt"]))
             if item["options"]:
                 assert len(set(item["options"])) == len(item["options"]) >= 3, lesson_id
                 parts.append("options = Array[String]([%s])" % ", ".join(quote(option) for option in item["options"]))
-            for key in ("answer", "picture"):
+            for key in ("answer", "received", "shown", "picture"):
                 if item[key]:
                     parts.append("%s = %s" % (key, quote(item[key])))
             parts.append("explanation = %s\n" % quote(item["explanation"]))
         parts += ["[resource]", 'script = ExtResource("1_lesson")', "id = " + quote(lesson_id), "topic = " + quote(topic), "display_name = " + quote(name),
                   "order_index = %d" % numbers[topic], "intro = " + quote(intro),
+                  *(["sheet = " + quote(SHEETS[lesson_id])] if lesson_id in SHEETS else []),
                   'steps = Array[ExtResource("2_step")]([%s])' % ", ".join('SubResource("step_%d")' % (n + 1) for n in range(len(steps))),
                   "reward_xp = %d" % XP, "reward_skills = Array[String]([%s])" % ", ".join(quote(skill) for skill in skills), ""]
         with open(os.path.join(OUT, lesson_id + ".tres"), "w", encoding="utf-8", newline="\n") as handle:

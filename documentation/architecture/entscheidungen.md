@@ -448,6 +448,8 @@ Vorlage für neue Einträge:
   er bleibt in Phase 5+ und wird dann neu bewertet.
 
 ## E-034: Kunststil detailliert-stilisiert statt Low-Poly mit Farbpalette
+
+> Geändert durch E-100 (Natur in Ultra) und E-115 (Menschen, Oberflächen der Häuser).
 - Datum: 2026-12-19 (auf main als E-013/E-014 eingetragen, beim Zusammenführen am 2026-12-20 neu nummeriert)
 - Status: angenommen (Entscheid Projektinhaber)
 - Kontext: Gewünscht ist ein Look in Richtung Valheim / Breath of the Wild, auch wenn das Spiel deutlich weniger
@@ -1401,6 +1403,8 @@ Vorlage für neue Einträge:
 
 ## E-113: Schöne Grafik in Hoch, Ultra und Max, vereinfachte nur in Mittel und tiefer
 
+> Die Masse der Spielfigur sind ersetzt durch E-115.
+
 - Datum: 2026-12-27 (E-111 und E-112 sind in anderen Arbeitszweigen vergeben)
 - Anlass: Der Entwickler fand die Grafik «wieder stark verschlechtert». Verloren war nichts: Die gescannten Bäume gab es nur im Profil Ultra, eingestellt war
   «Hoch» mit den gemalten Pflanzen.
@@ -1413,22 +1417,53 @@ Vorlage für neue Einträge:
 - Alternativen: «Hoch» gemalt lassen und nur den Standard auf «Ultra» stellen (dann hätten schwächere Karten gar keine schöne Stufe); neue Texturen für alles
   (viel Handarbeit, doppelter Speicher).
 - Folgen: «Hoch» bleibt auf der RTX 3060 überall über 85 Bildern pro Sekunde, weil es wie «Ultra» 810 Zeilen rechnet und FSR 2 auffüllt
-  ([Messwerte](../grafik/ultra-umgebung.md#bildrate)). Diese Stufe war vorher in voller Auflösung etwas schärfer. Die Leute im Dorf folgten in E-114.
+  ([Messwerte](../grafik/ultra-umgebung.md#bildrate)). Diese Stufe war vorher in voller Auflösung etwas schärfer. Die Leute im Dorf sind weiterhin nach den gemalten Bildern gebaut und
+  wirken neben der Umgebung noch wie Trickfiguren.
 
-## E-114: Leute im Dorf mit dem Kopf der Spielfigur
+## E-114: Karten zum Drucken sind SVG-Dateien, gedruckt wird über den Browser
+
+- Datum: 2026-12-27 (E-112 ist in einem anderen Arbeitszweig vergeben)
+- Anlass: Der Morsebaum soll im Kurs zu sehen sein und als A6-Karte in die Tasche der Pfadiuniform passen.
+- Entscheid: Eine SVG-Datei in `assets/print/` ist Vorlage für beides. Godot wandelt sie nicht um (`importer="keep"`), sonst fehlt das Original im
+  fertigen Spiel. `PrintSheet` zeichnet daraus das Bild im Fenster und schreibt SVG und Druckseite nach `user://druck/`.
+- Entscheid: Drucken öffnet die Druckseite im Browser, denn Godot kann nicht drucken. Die Seite enthält alles selbst und braucht kein Internet.
+- Entscheid: Die Texte in der SVG sind Umrisse. Godot zeigt keinen SVG-Text an, und die Karte sieht so auf jedem Computer gleich aus.
+- Alternativen: Grafik der Pfadi Lachen übernehmen (Rechte unklar, kein SVG); PNG (unscharf beim Drucken); PDF (im Spiel nicht anzeigbar).
+- Folgen: Texte auf der Karte lassen sich nicht über `texte.csv` übersetzen; für andere Sprachen braucht es eine eigene Datei.
+
+## E-115: Realistische Menschen und Häuser mit Foto-Oberflächen, für alle Profile dieselben Figuren
 
 - Datum: 2026-12-27
-- Anlass: Nach E-113 wirkten die 20 Dorfleute neben Umgebung und Spielfigur wie Trickfiguren: Kopf ein Fünftel der Körpergrösse, gemalte Riesenaugen.
-- Entscheid: Kopf, Ohren, Hals, Haare und Haut kommen aus dem Baukasten der Spielfigur, für jede Person anders geformt (`HeadLook`: Kiefer, Nase, Alter,
-  Bart, Frisur, Farben). Die Kleider kommen weiterhin aus dem Konzeptblatt; daran und an Hut, Brille, Bart und Halstuch bleibt jede Person erkennbar.
-- Entscheid: Falten und Bartschatten sind eine gemeinsame Textur (`player_age.png`), wie stark sie wirken, steht im Material.
-- Entscheid: Budget NPC 50'000 statt 16'500 Dreiecke. Von weitem zeichnet Godot die automatisch erzeugten einfacheren Stufen.
-- Alternativen: ganze Figur aus der Spielfigur mit deren Kleidern (dann fehlten Schürzen, Uniform und Strickjacken); ein Menschen-Generator wie
-  MakeHuman (Download und neuer Stil, nicht nötig).
-- Messung (RTX 3060, Full HD, vor zwölf Personen im Dorf und Lager): Hoch 96 bis 151, Mittel 138 bis 211 Bilder pro Sekunde. Die schwerste Figur
-  (Rüegg) hat 44'527 Dreiecke. Nach dem Laden wird kein Shader mehr übersetzt.
-- Behoben: Beim frischen Import wurden die Eckenfarben der Dorfleute doppelt umgerechnet, Halstücher und Hüte waren zu dunkel (`model_import.gd`).
-- Folgen: Haarfarben lassen sich nicht mehr im Blatt umfärben, sondern stehen in `HeadLook`. Mia, Jonas und Noa haben neu eigene Gesichter und
-  verschiedenfarbige Pullover. Die Gesichter gehen auf die sechs Gesichter der Spielfigur zurück; für mehr Vielfalt bräuchte es neue Gesichtsblätter.
+- Entscheid (Entwickler): Häuser und Figuren sollen näher an ARK kommen. Alle Menschen (Spielfigur und Dorfleute) sind realistisch; Hoch und Ultra
+  zeigen sie voll, schwächere Profile dieselben Figuren mit weniger Details. Freie Vorlagen dürfen dafür geladen werden.
+- Ersetzt: den gemalten Stil der Figuren aus E-034, die Körper und Gesichter aus E-087 und die Figuren aus E-088. Kleider, Frisuren, Bewegungen
+  und das Baukasten-Prinzip bleiben. Tiere, Gegenstände und Bausätze behalten ihren Stil.
+- Umsetzung Figuren: Körper und Gesichter rechnet MakeHuman (über die Blender-Erweiterung MPFB) einmal aus; das Projekt enthält nur das Ergebnis
+  (`tools/blender/humans/bodies/`). `tools/blender/lib/human.py` überträgt Kleider und Haare aus dem Baukasten auf jeden Körper.
+- Umsetzung Häuser: Putz, Bretter, Ziegel, Schiefer und Pflaster kommen aus Fotos (Poly Haven), mit gleichen Namen und gleicher Einteilung.
+  Kein Haus-Modell wurde geändert. Der Shader legt Flecken, Regenspuren und Schmutz am Sockel darüber (`weathering`).
+- Umsetzung schwache Profile: neuer Wert `figure_detail` im Grafikprofil, auch einzeln einstellbar.
+- Haut unter den Kleidern entsteht nie: Weder Netz noch Bild davon kommen ins Spiel.
+- Zusammen mit E-113: Dessen Kopfmasse entfallen, weil die Köpfe jetzt aus MakeHuman kommen; der Haar-Shader gilt für die Spielfigur weiter. Die
+  gedämpften Farben (`natural_colors`) gelten nur für gemalte Texturen, Foto-Oberflächen haben `painted = 0`.
+- Alternativen: fertige Figuren kaufen (eigene Kleider und Uniformen passen nicht); zwei Sätze Figuren, realistisch und gemalt (doppelte Arbeit bei
+  jeder Änderung).
+- Folgen: Eine Person im Dorf hat rund 43'000 bis 53'000 statt 16'000 Dreiecke, das Budget steigt auf 55'000. Die Bildrate blieb in Hoch und Ultra praktisch gleich
+  ([Messung](../grafik/ultra-umgebung.md#bildrate)). Die Konzeptblätter der Dorfleute dienen nur noch als Vorlage für Kleidung und Farben.
 
-![Luca, Eule und Rüegg vorher (oben) und nachher (unten)](../grafik/figuren_ergebnis/dorfleute_vorher_nachher.jpg)
+![Leute im Dorf](../grafik/figuren_ergebnis/leute_realistisch.jpg)
+
+## E-116: Haare, Kleider und Schuhe der Menschen aus Fotovorlagen
+
+- Datum: 2026-12-27
+- Entscheid (Entwickler): Die Menschen aus E-115 und ein zweiter Entwurf waren noch zu wenig realistisch; das Beste herausholen.
+- Umsetzung: Körper und Haut aus E-115 bleiben. Die 20 Dorfleute tragen neu Haare, Kleider und Schuhe aus demselben freien MakeHuman-Paket (CC0) statt
+  der Stücke aus dem Baukasten, dazu Bärte aus dünnen Schichten und Schürzen, die über die Kleider fallen. Die Farben bleiben frei wählbar.
+- Spielfigur: 7 von 11 Frisuren kommen aus den Fotovorlagen, Locken, Zöpfe und Dutt bleiben aus Strähnen. Uniform und Kleider bleiben aus dem Baukasten, weil es dafür
+  keine Vorlage gibt und die Farben der Stufen stimmen müssen.
+- Haut: Das durchscheinende Licht ist schwächer; vorher hatte die Wange einen roten Fleck mit harter Kante.
+- Verworfen: der zweite Entwurf (gemalte Kleider mit den Köpfen der Spielfigur, Commit `28e09ef`).
+- Alternativen: Kleider von Hand modellieren (viel Arbeit pro Person, trotzdem weniger echt); fertige Figuren kaufen (siehe E-115).
+- Folgen: Eine Person hat rund 27'000 bis 53'000 Dreiecke, das Budget von 55'000 bleibt.
+
+![Alle Dorfleute](../grafik/figuren_ergebnis/leute_fotovorlagen.jpg)

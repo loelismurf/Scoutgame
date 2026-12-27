@@ -3,11 +3,16 @@
 #
 #   <godot> --path . res://tests/art/look_studio.tscn -- --out=<Ordner>
 #   … --only=uniform,kopf   nur diese Reihen (haare, uniform, uniform_nah, augen_farbe, gemischt, nah, ein Platz wie kopf
-#                          oder dialog = alle Schritte von «Gestalte deine Figur»)
+#                          dialog = alle Schritte von «Gestalte deine Figur», leute = alle Dorfleute,
+#                          bilder = Knopfbilder der Gesichter und Frisuren nach assets/icons/looks/, danach --import)
 extends Node3D
 
 const FIGURE: PackedScene = preload("res://scenes/player/player_visual.tscn")
 const COLUMNS: int = 6
+const ICON_SIZE: int = 192
+## Frisur (Nummer in options.tres) auf dem Bild jedes Gesichts.
+const ICON_HAIR: Array[int] = [1, 6, 2, 7, 0, 10, 3, 5, 1, 9]
+const PEOPLE_FOLDER: String = "res://assets/models/characters/"
 
 var _folder: String = "user://"
 var _only: PackedStringArray = []
@@ -40,6 +45,8 @@ func _ready() -> void:
 	await _photograph_everything()
 	await _photograph_close()
 	await _photograph_dialog()
+	await _photograph_people()
+	await _photograph_icons()
 	get_tree().quit()
 
 
@@ -47,7 +54,7 @@ func _photograph_everything() -> void:
 	var options: LookOptions = GameData.look_options
 	var hair: Array[Dictionary] = []
 	for index: int in options.hair_ids.size():
-		hair.append({"hair": options.hair_ids[index], "face": index % 6, "skin": index % 7, "hair_color": index % 10,
+		hair.append({"hair": options.hair_ids[index], "face": index % options.face_skins.size(), "skin": index % 7, "hair_color": index % 10,
 			"garments": _worn({"ruecken": "", "hals": "", "oberteil": "tshirt"})})
 	await _photograph(hair, 1.50, 0.42, "haare")
 	var uniforms: Array[Dictionary] = []
@@ -129,6 +136,95 @@ func _photograph_dialog() -> void:
 		if step < 4:
 			(creator.find_child("NextButton", true, false) as Button).pressed.emit()
 	layer.queue_free()
+
+
+# Alle Dorfleute: je fünf von vorn und von hinten, dazu das Gesicht.
+func _photograph_people() -> void:
+	if not "leute" in _only:
+		return
+	var files: Array[String] = []
+	for file: String in ResourceLoader.list_directory(PEOPLE_FOLDER):
+		if file.begins_with("npc_") and file.ends_with(".glb"):
+			files.append(file)
+	for start: int in range(0, files.size(), 5):
+		var figures: Array[Node3D] = []
+		for file: String in files.slice(start, start + 5):
+			var figure := (load(PEOPLE_FOLDER + file) as PackedScene).instantiate() as Node3D
+			add_child(figure)
+			figure.position.x = (figures.size() - 2) * 0.9
+			var player := figure.find_child("AnimationPlayer", true, false) as AnimationPlayer
+			player.play(player.get_animation_list()[0] if not player.has_animation("idle") else &"idle")
+			figures.append(figure)
+		for view: Array in [["vorn", PI - 0.25], ["hinten", -0.7]]:
+			for figure: Node3D in figures:
+				figure.rotation.y = view[1]
+			_camera.position = Vector3(0, 0.95, 2.55 / 2.0 / tan(deg_to_rad(11.0)))
+			await _save("leute%d_%s" % [start, view[0]])
+		for index: int in figures.size():
+			var head := figures[index].find_child("Skeleton3D", true, false) as Skeleton3D
+			var place: Vector3 = head.global_transform * head.get_bone_global_pose(head.find_bone("Head")).origin + Vector3(0, 0.09, 0)
+			figures[index].rotation.y = PI - 0.35
+			_camera.position = place + Vector3(0, 0, 0.42 / 2.0 / tan(deg_to_rad(11.0)))
+			await _save("nah_" + files[start + index].get_basename())
+		for figure: Node3D in figures:
+			figure.free()
+
+
+# Bilder für die Knöpfe im Fenster «Aussehen»: So zeigt der Knopf genau das, was die Figur nachher trägt.
+func _photograph_icons() -> void:
+	if not "bilder" in _only:
+		return
+	var options: LookOptions = GameData.look_options
+	var room := SubViewport.new()
+	room.size = Vector2i.ONE * ICON_SIZE * 4
+	room.transparent_bg = true
+	room.own_world_3d = true
+	room.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(room)
+	var world := WorldEnvironment.new()
+	world.environment = Environment.new()
+	world.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	world.environment.ambient_light_color = Color(0.85, 0.88, 0.95)
+	world.environment.ambient_light_energy = 0.9
+	room.add_child(world)
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-35, 28, 0)
+	sun.light_energy = 1.2
+	room.add_child(sun)
+	var camera := Camera3D.new()
+	camera.fov = 14.0
+	room.add_child(camera)
+	var plain: Dictionary = _worn({"ruecken": "", "hals": "", "kopf": "", "oberteil": "tshirt"})
+	for index: int in options.face_icons.size():
+		var look := {"face": index, "skin": index % 5, "hair": options.hair_ids[ICON_HAIR[index]], "hair_color": index % 7, "garments": plain}
+		await _save_icon(room, camera, look, Vector3(0, 1.555, 0), 0.30, PI - 0.2, options.face_icons[index].resource_path)
+	for index: int in options.hair_ids.size():
+		var look := {"face": 1, "skin": 1, "hair": options.hair_ids[index], "hair_color": 2, "garments": plain}
+		await _save_icon(room, camera, look, Vector3(0, 1.52, 0), 0.42, PI - 0.75, options.hair_icons[index].resource_path)
+	room.free()
+
+
+func _save_icon(room: SubViewport, camera: Camera3D, look: Dictionary, middle: Vector3, size: float, turn: float, path: String) -> void:
+	var figure := FIGURE.instantiate() as PlayerVisual
+	figure.look = CharacterLook.from_dict(look)
+	figure.rotation.y = turn
+	room.add_child(figure)
+	camera.position = middle + Vector3(0, 0, size / 2.0 / tan(deg_to_rad(camera.fov / 2.0)))
+	for _frame: int in 8:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var picture: Image = room.get_texture().get_image()
+	picture.convert(Image.FORMAT_RGBA8)
+	picture.resize(ICON_SIZE, ICON_SIZE, Image.INTERPOLATE_LANCZOS)
+	picture.save_png(ProjectSettings.globalize_path(path))
+	figure.free()
+
+
+func _save(photo_name: String) -> void:
+	for _frame: int in 8:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [_folder, photo_name])
 
 
 func _worn(changes: Dictionary) -> Dictionary:

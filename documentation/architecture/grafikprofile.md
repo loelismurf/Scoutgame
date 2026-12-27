@@ -18,6 +18,15 @@ Technik: [E-023](entscheidungen.md).
 «Ultra» ist für Karten wie die RTX 3060 gedacht, «Max» etwa ab RTX 4070. Was die drei zusätzlich zeigen:
 [Umgebung ab Hoch](../grafik/ultra-umgebung.md).
 
+### Genauigkeit der Menschen (E-115)
+
+Alle Profile zeigen dieselben Figuren. `figure_detail` sagt, wie genau: Hoch und Ultra 1,0, Mittel 0,7, Niedrig 0,5, Sehr niedrig 0,35.
+
+- Kleiner heisst: Godot nimmt früher eine einfachere Stufe des Modells (`FigureAnimator.set_detail`).
+- Unter 0,75 entfallen Poren, Lichtstreuung in der Haut und Stoffgewebe (`human_skin.gdshader`, `player_clothes.gdshader`).
+- Bei 0,1 verschwanden im Versuch dünne Teile wie Bärte, darum ist 0,35 der kleinste Wert der Profile.
+- Im Fenster «Grafik» heisst der Wert «Genauigkeit der Menschen».
+
 ### Grosse Bildschirme (2K, 4K) und Feinstruktur (E-079)
 
 | Profil | Feinstruktur bis (`near_detail_reach`) | Dichte Kleinkram (`cover_density`) | 3D höchstens (`sharp_lines`) |

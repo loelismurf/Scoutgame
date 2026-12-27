@@ -34,7 +34,7 @@ TEXT_FIELDS = ["display_name", "description", "greeting", "title", "offer_text",
                # Wissensfragen (data/knowledge/)
                "question", "answers", "explanation",
                # Kurse am Übungsposten (data/lessons/) und Tafel an der Grenze des Übungsgeländes
-               "prompt", "options", "intro", "sign_text",
+               "prompt", "exam_prompt", "options", "intro", "sign_text",
                # Einzelne Grafik-Einstellungen (data/balancing/graphics_options.tres)
                "group", "label", "hint", "choice_names"]
 # Muster im Code, deren Text angezeigt wird

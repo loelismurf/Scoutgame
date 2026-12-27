@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="LessonData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/lesson_data.gd" id="1_lesson"]
+[ext_resource type="Script" path="res://scripts/data_types/lesson_step.gd" id="2_step"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2_step")
+kind = 2
+prompt = "Spiel das Zeichen ab. Welcher Buchstabe wird gesendet?"
+answer = "N"
+received = "-."
+explanation = "Strich zum T, Punkt zum N."
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("2_step")
+kind = 2
+prompt = "Welcher Buchstabe ist das?"
+answer = "S"
+received = "..."
+explanation = "Punkt zum E, Punkt zum I, Punkt zum S."
+
+[sub_resource type="Resource" id="step_3"]
+script = ExtResource("2_step")
+kind = 2
+prompt = "Und dieser?"
+answer = "K"
+received = "-.-"
+explanation = "Strich zum T, Punkt zum N, Strich zum K."
+
+[sub_resource type="Resource" id="step_4"]
+script = ExtResource("2_step")
+kind = 2
+prompt = "Nun ein ganzes Wort. Schreib jeden Buchstaben auf, sobald er fertig ist."
+exam_prompt = "Welches Wort wird gesendet?"
+answer = "TAG"
+received = "- .- --."
+explanation = "T, A, G. Nach jedem Buchstaben kommt eine längere Pause."
+
+[sub_resource type="Resource" id="step_5"]
+script = ExtResource("2_step")
+kind = 2
+prompt = "Eine Nachricht von der Lagerleitung: Wo trefft ihr euch?"
+answer = "WALD"
+received = ".-- .- .-.. -.."
+explanation = "W, A, L, D. Wer mitschreibt, muss sich nichts merken."
+
+[resource]
+script = ExtResource("1_lesson")
+id = "ue_morsen_empfangen"
+topic = "uebermitteln"
+display_name = "Morsen: empfangen"
+order_index = 3
+intro = "Jetzt hörst und schaust du zu. Drück auf «Abspielen»: Kurz ist ein Punkt, lang ein Strich. Auf der Morsekarte leuchtet der Weg zum Zeichen auf."
+sheet = "morsebaum"
+steps = Array[ExtResource("2_step")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3"), SubResource("step_4"), SubResource("step_5")])
+reward_xp = 30
+reward_skills = Array[String](["team", "organisation"])

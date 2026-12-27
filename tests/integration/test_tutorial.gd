@@ -106,6 +106,189 @@ func test_lesson_window_solves_a_whole_course() -> void:
 		assert_true(progression.has_badge(badge), badge)
 
 
+# Merkwörter zum Morsen: Silbe mit O = lang, ohne O = kurz. Das O ist immer fett und passt zum gesendeten Zeichen.
+func test_morse_words_show_every_o_in_bold() -> void:
+	var words := RegEx.create_from_string("(?:\\[/?b\\]|\\p{L})+(?:-(?:\\[/?b\\]|\\p{L})+)+")
+	var found: int = 0
+	for lesson: LessonData in GameData.get_lessons("uebermitteln"):
+		for step: LessonStep in lesson.steps:
+			var hit: RegExMatch = words.search(step.explanation)
+			if hit == null or not ("[b]O" in hit.get_string() or step.explanation.begins_with("Merkhilfe")):
+				continue
+			var word: String = hit.get_string()
+			var code: String = ""
+			for syllable: String in word.split("-"):
+				code += "-" if "[b]O[/b]" in syllable else "."
+			assert_eq(code, step.picture.get_slice(":", 1) if step.kind == LessonStep.Kind.TEXT else step.answer, word)
+			assert_false("o" in word.replace("[b]O[/b]", "").to_lower(), "jedes O ist fett: " + word)
+			found += 1
+	assert_eq(found, 3, "A und N, dazu A mit Flaggen")
+	var panel: LessonPanel = _main.get_node("HUD/Root/Menus/LessonPanel")
+	var label: RichTextLabel = panel.make_rich_label("a-T[b]O[/b]M")
+	add_child_autofree(label)
+	assert_eq(label.get_parsed_text(), "a-TOM", "die Auszeichnung selbst sieht man nicht")
+
+
+# Morsebaum: im Fenster zu sehen, und zum Drucken genau A6.
+func test_morse_tree_is_shown_and_printed_in_a6() -> void:
+	var panel: LessonPanel = _main.get_node("HUD/Root/Menus/LessonPanel")
+	var with_sheet: Array[LessonData] = GameData.get_lessons().filter(func(lesson: LessonData) -> bool: return not lesson.sheet.is_empty())
+	assert_eq(with_sheet.size(), 5, "die fünf Morsekurse")
+	for lesson: LessonData in with_sheet:
+		panel.start(lesson)
+		panel.show_sheet(true)
+		assert_true(panel._card.visible, "beim Üben steht die Karte neben der Aufgabe")
+		panel.give_answer(lesson.steps[0].right_answer())
+		panel._show_step()
+		assert_true(panel._card.visible, "sie bleibt bei der nächsten Aufgabe")
+		panel.start(lesson, true)
+		assert_false(panel._card.visible, "in der Prüfung nicht")
+		panel.show_sheet(true)
+		assert_false(panel._card.visible, "auch nicht auf Umwegen")
+		for step: LessonStep in lesson.steps:
+			if step.kind == LessonStep.Kind.MORSE:
+				assert_does_not_match_code(step)
+	panel.start(GameData.get_lesson("eh_notfall"), true)
+	assert_false(panel.exam, "ohne Karte gibt es keine Prüfung")
+	var texture: Texture2D = PrintSheet.texture("morsebaum")
+	assert_almost_eq(texture.get_size().aspect(), 148.0 / 105.0, 0.01)
+	var folder: String = "user://test_druck/"
+	var page: String = PrintSheet.write_files("morsebaum", folder)
+	var html: String = FileAccess.get_file_as_string(page)
+	assert_string_contains(html, 'width="148mm" height="105mm"')
+	assert_eq(FileAccess.get_file_as_string(folder + "morsebaum_a6.svg"), FileAccess.get_file_as_string("res://assets/print/morsebaum_a6.svg"))
+	for file: String in DirAccess.get_files_at(folder):
+		DirAccess.remove_absolute(folder + file)
+	DirAccess.remove_absolute(folder)
+
+
+# In der Prüfung verrät die Aufgabe nicht, was kurz und was lang ist.
+func assert_does_not_match_code(step: LessonStep) -> void:
+	assert_false(step.exam_prompt.is_empty(), step.prompt)
+	for hint: String in ["kurz", "lang", "Punkt", "Strich"]:
+		assert_false(hint in step.exam_prompt, step.exam_prompt)
+
+
+func test_exam_is_remembered_by_the_server() -> void:
+	await _go_to((_main.get_node("World/Interactables/UebungspostenHeim") as Node3D).global_position + Vector3(1.0, 0, 0.6))
+	var panel: LessonPanel = _main.get_node("HUD/Root/Menus/LessonPanel")
+	var progression: Progression = Server.get_state(PLAYER_ID).progression
+	var lesson: LessonData = GameData.get_lesson("ue_morsen")
+	var before: int = progression.get_stat("lesson:ue_morsen")  # ein früherer Test kann den Kurs schon gelöst haben
+	for as_exam: bool in [false, true]:
+		assert_eq(progression.get_stat("exam:ue_morsen"), 0)
+		panel.start(lesson, as_exam)
+		for step: LessonStep in lesson.steps:
+			panel.give_answer(step.right_answer())
+	assert_eq(progression.get_stat("exam:ue_morsen"), 1, "nur die Prüfung zählt als Prüfung")
+	assert_eq(progression.get_stat("lesson:ue_morsen"), before + 2, "beides zählt als Kurs")
+	var first_aid: LessonData = GameData.get_lesson("eh_notfall")
+	Server.request_lesson(PLAYER_ID, first_aid.id, first_aid.right_answers(), true)
+	assert_eq(progression.get_stat("exam:eh_notfall"), 0, "ohne Karte keine Prüfung")
+
+
+# Vorspielen: Punkt und Strich dauern richtig lang, und der Weg auf der Karte führt zum gesendeten Zeichen.
+func test_morse_is_played_and_lights_up_the_way() -> void:
+	var parts: Array[Dictionary] = MorsePlayback.timeline(".- .", MorsePlayback.CONFIG)
+	assert_eq(parts.map(func(part: Dictionary) -> String: return part["path"]), [".", ".", ".-", ".-", ".", "."])
+	assert_almost_eq(parts[2]["seconds"] / parts[0]["seconds"], 3.0, 0.01, "Strich = drei Punkte")
+	assert_true(parts[3]["done"], "nach dem Strich ist das A fertig")
+	var panel: LessonPanel = _main.get_node("HUD/Root/Menus/LessonPanel")
+	var lesson: LessonData = GameData.get_lesson("ue_morsen_empfangen")
+	panel.start(lesson)
+	var playback: MorsePlayback = _playback(panel)
+	panel.show()
+	playback.start()
+	panel.hide()
+	assert_false(playback.is_playing(), "Fenster zu: Ton aus")
+	playback.start()
+	assert_true(panel._card.visible, "beim Üben geht die Karte auf")
+	assert_true(playback.is_lit)
+	assert_eq(panel._morse_card.path, "-")
+	for index: int in 40:
+		playback._process(0.1)
+	assert_false(playback.is_playing())
+	assert_eq(panel._morse_card.path, "-.", "der Weg zum N bleibt stehen")
+	assert_true(panel._morse_card.done)
+	panel.start(lesson, true)
+	_playback(panel).start()
+	assert_false(panel._card.visible, "in der Prüfung nur Lampe und Ton")
+	panel.start(GameData.get_lesson("ue_morsen_zahlen"), true)
+	panel.give_answer(panel.current_step().right_answer())
+	panel._show_step()
+	assert_null(_playback(panel), "in der Prüfung wird nichts vorgemacht, was man senden soll")
+
+
+func _playback(panel: LessonPanel) -> MorsePlayback:
+	for child: Node in panel._task.get_children():
+		if child is MorsePlayback:
+			return child
+	return null
+
+
+# Jedes Zeichen der Kurse steht auf der Karte, und beim Morsen wächst der Weg mit.
+func test_every_sent_sign_has_its_place_on_the_card() -> void:
+	for lesson: LessonData in GameData.get_lessons("uebermitteln"):
+		for step: LessonStep in lesson.steps:
+			for letter: String in step.morse_code().split(" ", false):
+				assert_true(MorseTree.PLACES.has(letter), "%s: %s" % [lesson.id, letter])
+			assert_true(step.received.is_empty() or step.shown.is_empty(), "abspielen oder anklicken")
+			if step.kind != LessonStep.Kind.MORSE and not step.morse_code().is_empty():
+				var read: String = ""
+				for letter: String in step.morse_code().split(" "):
+					read += MorseTree.PLACES[letter][0]
+				assert_eq(read, step.answer, "gespielt wird, was die Lösung ist")
+	var panel: LessonPanel = _main.get_node("HUD/Root/Menus/LessonPanel")
+	var sos: LessonData = GameData.get_lesson("ue_morsen")
+	panel.start(sos)
+	panel.show_sheet(true)
+	for expected: Array in [[2, "..", false], [3, "...", true], [4, "-", false], [9, "...", true]]:
+		panel._show_key_path(sos.steps[5], expected[0])
+		assert_eq([panel._morse_card.path, panel._morse_card.done], [expected[1], expected[2]])
+
+
+# Selber morsen: Die Karte ist beim Üben offen und leuchtet schon beim Drücken. Übersetzen: Zeichen und Figuren anklicken.
+func test_card_follows_the_key_and_the_clicked_signs() -> void:
+	var panel: LessonPanel = _main.get_node("HUD/Root/Menus/LessonPanel")
+	var morse: LessonData = GameData.get_lesson("ue_morsen")
+	panel.start(morse)
+	assert_false(panel._card.visible, "am Anfang sieht man die Kursliste")
+	for index: int in 3:
+		panel.give_answer(morse.steps[index].right_answer())
+	panel._show_step()
+	assert_true(panel._card.visible, "zum Morsen geht die Karte von allein auf")
+	var key: MorseKey = _task_child(panel, func(child: Node) -> bool: return child is MorseKey)
+	key.add_sign(".")
+	assert_eq(panel._morse_card.path, ".")
+	key.button_down.emit()
+	assert_eq([panel._morse_card.path, panel._morse_card.lit], ["..", true], "kurz gedrückt: Punkt")
+	key._process(MorseKey.DASH_SECONDS + 0.01)
+	assert_eq([panel._morse_card.path, panel._morse_card.lit], [".-", true], "lang gedrückt: Strich")
+	panel._toggle.pressed.emit()
+	panel._show_step()
+	assert_false(panel._card.visible, "selbst ausgeblendet bleibt ausgeblendet")
+	panel._toggle.pressed.emit()
+	panel.start(GameData.get_lesson("ue_morsen_2"))
+	assert_null(_playback(panel), "beim Übersetzen wird nicht abgespielt")
+	var signs: MorseSigns = _task_child(panel, func(child: Node) -> bool: return child is MorseSigns)
+	signs.pick(4)  # «-- --- -- ---»: zweiter Strich des O
+	assert_eq([panel._morse_card.path, panel._morse_card.done], ["--", false])
+	signs.pick(5)
+	assert_eq([panel._morse_card.path, panel._morse_card.done], ["---", true])
+	var flags: LessonData = GameData.get_lesson("ue_flaggen")
+	panel.start(flags)
+	for index: int in 4:
+		panel.give_answer(flags.steps[index].right_answer())
+	panel._show_step()
+	var picture: LessonPicture = _task_child(panel, func(child: Node) -> bool: return child is LessonPicture)
+	picture.pick(5)  # «- . .- --»: Strich des A
+	assert_eq([panel._morse_card.path, panel._morse_card.done], [".-", true])
+
+
+func _task_child(panel: LessonPanel, matches: Callable) -> Node:
+	return panel._task.get_children().filter(matches).front()
+
+
 func test_guide_opens_after_the_intro_and_from_the_pause_menu() -> void:
 	var hud := _main.get_node("HUD") as Hud
 	hud.open_guide()

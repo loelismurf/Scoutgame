@@ -21,7 +21,11 @@ const PALETTE_MATERIAL: Material = preload("res://assets/materials/palette.tres"
 const PALETTE_MESH_SCRIPT: Script = preload("res://scripts/world/palette_mesh.gd")
 const SURFACE_SHADER: Shader = preload("res://assets/materials/surface.gdshader")
 const CLOTHES_SHADER: Shader = preload("res://assets/materials/player_clothes.gdshader")
-const VILLAGER_SHADER: Shader = preload("res://assets/materials/villager.gdshader")
+const SKIN_SHADER: Shader = preload("res://assets/materials/human_skin.gdshader")
+const BROWS_SHADER: Shader = preload("res://assets/materials/human_brows.gdshader")
+const WEAR_SHADER: Shader = preload("res://assets/materials/human_wear.gdshader")
+const HAIR_SHADER: Shader = preload("res://assets/materials/human_hair.gdshader")
+const BEARD_SHADER: Shader = preload("res://assets/materials/human_beard.gdshader")
 const MODEL_MATERIALS_DIR: String = "res://assets/materials/models/"
 
 
@@ -52,7 +56,7 @@ func _use_game_materials(mesh: Mesh) -> void:
 			push_error("%s: Material «%s» fehlt (%s)" % [get_source_file(), material.resource_name, path])
 
 
-# Nur für Materialien, die sRGB erwarten (auch surface.gdshader, player_clothes.gdshader und villager.gdshader). Die anderen eigenen Shader (Laub, Boden, Haut) brauchen die Werte unverändert.
+# Nur für Materialien, die sRGB erwarten (auch surface, player_clothes, human_skin, human_brows, human_wear, human_hair und human_beard). Die anderen eigenen Shader (Laub, Boden) brauchen die Werte unverändert.
 # Mehrere Objekte können dasselbe Netz benutzen, darum merkt sich das Netz, dass es schon umgerechnet ist.
 # «_surfaces» enthält die fertigen Daten samt Detailstufen. add_surface_from_arrays würde die Detailstufen verlieren.
 func _store_colors_as_srgb(mesh: ArrayMesh) -> void:
@@ -80,7 +84,7 @@ func _store_colors_as_srgb(mesh: ArrayMesh) -> void:
 static func _wants_srgb(material: Material) -> bool:
 	if material is BaseMaterial3D:
 		return (material as BaseMaterial3D).vertex_color_is_srgb
-	return material is ShaderMaterial and (material as ShaderMaterial).shader in [SURFACE_SHADER, CLOTHES_SHADER, VILLAGER_SHADER]
+	return material is ShaderMaterial and (material as ShaderMaterial).shader in [SURFACE_SHADER, CLOTHES_SHADER, SKIN_SHADER, BROWS_SHADER, WEAR_SHADER, HAIR_SHADER, BEARD_SHADER]
 
 
 static func _to_srgb(value: int) -> int:
