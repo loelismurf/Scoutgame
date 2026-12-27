@@ -35,11 +35,21 @@ GATHERING: dict[str, tuple[int, int, int]] = {
 DECOR_GRID: tuple[int, int] = (1, 1)
 DECOR: dict[str, tuple[int, int, int]] = {"geraniums": (0, 0, 1)}
 
+## scan_fir_atlas.png und scan_leaf_atlas.png (Profil Ultra, tools/blender/scans/bake_twigs.py): echte Zweige, je 2 × 2 Felder.
+SCAN_GRID: tuple[int, int] = (2, 2)
+SCAN_FIR: dict[str, tuple[int, int, int]] = {"fir_top_a": (0, 0, 1), "fir_top_b": (1, 0, 1), "fir_side_a": (0, 1, 1), "fir_side_b": (1, 1, 1)}
+SCAN_LEAF: dict[str, tuple[int, int, int]] = {"leaf_a": (0, 0, 1), "leaf_b": (1, 0, 1), "oval_a": (0, 1, 1), "oval_b": (1, 1, 1)}
+
+## Eingefärbte Materialien ohne eigenen Atlas: Material → Atlas, dessen Bild sie benutzen.
+SHARED_ATLAS: dict[str, str] = {"scan_larch": "scan_fir", "scan_beech": "scan_leaf", "scan_maple": "scan_leaf", "scan_birch": "scan_leaf"}
+
 ## Materialname → (Raster, Felder). Der Atlas heisst immer <Materialname>_atlas.png.
 SHEETS: dict[str, tuple[tuple[int, int], dict[str, tuple[int, int, int]]]] = {
     "plants": (PLANTS_GRID, PLANTS),
     "gathering": (GATHERING_GRID, GATHERING),
     "decor": (DECOR_GRID, DECOR),
+    "scan_fir": (SCAN_GRID, SCAN_FIR),
+    "scan_leaf": (SCAN_GRID, SCAN_LEAF),
 }
 
 

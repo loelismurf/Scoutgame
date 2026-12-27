@@ -1,0 +1,526 @@
+[gd_resource type="Resource" script_class="GraphicsOptionList" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/graphics_option_list.gd" id="1_list"]
+[ext_resource type="Script" path="res://scripts/data_types/graphics_option.gd" id="2_option"]
+
+[sub_resource type="Resource" id="view_distance"]
+script = ExtResource("2_option")
+property = &"view_distance"
+group = "Sichtweite und Natur"
+label = "Sichtweite"
+hint = "So weit werden Bäume, Häuser und Zonen gezeigt."
+cost = 2
+lowest = 200.0
+highest = 1200.0
+step = 50.0
+unit = "m"
+
+[sub_resource type="Resource" id="vegetation_density"]
+script = ExtResource("2_option")
+property = &"vegetation_density"
+group = "Sichtweite und Natur"
+label = "Bewuchs"
+hint = "Menge von Gras, Blumen und Büschen. Bäume bleiben immer gleich."
+cost = 2
+lowest = 0.0
+highest = 1.0
+step = 0.05
+unit = "%"
+
+[sub_resource type="Resource" id="detail_distance_factor"]
+script = ExtResource("2_option")
+property = &"detail_distance_factor"
+group = "Sichtweite und Natur"
+label = "Feine Modelle"
+hint = "Bis zu welcher Entfernung Pflanzen und Bäume fein gezeichnet werden."
+cost = 3
+lowest = 0.3
+highest = 2.0
+step = 0.1
+unit = "%"
+
+[sub_resource type="Resource" id="cover_distance"]
+script = ExtResource("2_option")
+property = &"cover_distance"
+group = "Sichtweite und Natur"
+label = "Bodengras: Reichweite"
+hint = "So weit um dich wachsen dichtes Gras, Klee, Kiesel und Laub."
+cost = 3
+lowest = 0.0
+highest = 150.0
+step = 5.0
+unit = "m"
+
+[sub_resource type="Resource" id="cover_density"]
+script = ExtResource("2_option")
+property = &"cover_density"
+group = "Sichtweite und Natur"
+label = "Bodengras: Dichte"
+hint = "Menge dieses Kleinkrams."
+cost = 3
+lowest = 0.2
+highest = 2.0
+step = 0.05
+unit = "%"
+
+[sub_resource type="Resource" id="cover_thinning"]
+script = ExtResource("2_option")
+property = &"cover_thinning"
+group = "Sichtweite und Natur"
+label = "Bodengras: in der Ferne dünner"
+hint = "Höher = schneller."
+lowest = 0.0
+highest = 1.0
+step = 0.1
+unit = "%"
+
+[sub_resource type="Resource" id="mesh_lod_threshold"]
+script = ExtResource("2_option")
+property = &"mesh_lod_threshold"
+group = "Sichtweite und Natur"
+label = "Modelle vereinfachen"
+hint = "Höher = Modelle werden früher einfacher, das ist schneller."
+lowest = 0.0
+highest = 8.0
+step = 0.5
+
+[sub_resource type="Resource" id="scanned_nature"]
+script = ExtResource("2_option")
+property = &"scanned_nature"
+group = "Sichtweite und Natur"
+label = "Realistische Natur"
+hint = "Bäume, Farn und Steine nach echten Vorlagen statt gemalt."
+cost = 3
+forward_plus_only = true
+desktop_only = true
+
+[sub_resource type="Resource" id="plant_block"]
+script = ExtResource("2_option")
+property = &"plant_block"
+group = "Sichtweite und Natur"
+label = "Pflanzen in Blöcken von"
+hint = "Kleine Blöcke passen zur realistischen Natur, grosse schonen den Prozessor."
+choices = [16, 32, 64]
+choice_names = Array[String](["16 m", "32 m", "64 m"])
+
+[sub_resource type="Resource" id="near_detail_reach"]
+script = ExtResource("2_option")
+property = &"near_detail_reach"
+group = "Sichtweite und Natur"
+label = "Feinstruktur bis"
+hint = "Feine Oberfläche auf Boden, Holz, Stein und Laub."
+cost = 1
+lowest = 0.0
+highest = 60.0
+step = 2.0
+unit = "m"
+
+[sub_resource type="Resource" id="ground_relief_steps"]
+script = ExtResource("2_option")
+property = &"ground_relief_steps"
+group = "Sichtweite und Natur"
+label = "Bodenrelief"
+hint = "Steine und Erde bekommen in der Nähe echte Tiefe."
+cost = 1
+choices = [0, 8, 14, 24]
+choice_names = Array[String](["Aus", "Einfach", "Fein", "Sehr fein"])
+forward_plus_only = true
+
+[sub_resource type="Resource" id="effects_amount"]
+script = ExtResource("2_option")
+property = &"effects_amount"
+group = "Sichtweite und Natur"
+label = "Funken, Rauch, Blätter"
+hint = "Menge der Teilchen."
+cost = 1
+lowest = 0.1
+highest = 1.0
+step = 0.1
+unit = "%"
+
+[sub_resource type="Resource" id="shadows_enabled"]
+script = ExtResource("2_option")
+property = &"shadows_enabled"
+group = "Schatten"
+label = "Schatten der Sonne"
+hint = "Bäume, Häuser und Figuren werfen Schatten."
+cost = 3
+
+[sub_resource type="Resource" id="shadow_distance"]
+script = ExtResource("2_option")
+property = &"shadow_distance"
+group = "Schatten"
+label = "Schatten bis"
+hint = "Weiter weg gibt es keine Schatten mehr. Je weiter, desto gröber werden sie."
+cost = 2
+lowest = 20.0
+highest = 400.0
+step = 10.0
+unit = "m"
+
+[sub_resource type="Resource" id="shadow_splits"]
+script = ExtResource("2_option")
+property = &"shadow_splits"
+group = "Schatten"
+label = "Schattenstufen"
+hint = "Mehr Stufen = nah und fern scharf."
+cost = 2
+choices = [1, 2, 4]
+choice_names = Array[String](["1", "2", "4"])
+
+[sub_resource type="Resource" id="shadow_atlas_size"]
+script = ExtResource("2_option")
+property = &"shadow_atlas_size"
+group = "Schatten"
+label = "Schattenschärfe"
+hint = "Feinere Schattenkanten. Braucht Grafikspeicher."
+cost = 1
+choices = [1024, 2048, 4096, 8192]
+choice_names = Array[String](["Niedrig", "Mittel", "Hoch", "Sehr hoch"])
+
+[sub_resource type="Resource" id="soft_shadow_quality"]
+script = ExtResource("2_option")
+property = &"soft_shadow_quality"
+group = "Schatten"
+label = "Weiche Ränder"
+hint = "Ränder der Schatten werden weicher statt stufig."
+cost = 1
+choices = [0, 1, 2, 3, 4, 5]
+choice_names = Array[String](["Hart", "Sehr einfach", "Einfach", "Mittel", "Weich", "Sehr weich"])
+
+[sub_resource type="Resource" id="sun_angular_size"]
+script = ExtResource("2_option")
+property = &"sun_angular_size"
+group = "Schatten"
+label = "Halbschatten"
+hint = "Schatten werden weiter weg vom Gegenstand weicher."
+cost = 1
+lowest = 0.0
+highest = 2.0
+step = 0.1
+unit = "°"
+forward_plus_only = true
+
+[sub_resource type="Resource" id="small_plant_shadows"]
+script = ExtResource("2_option")
+property = &"small_plant_shadows"
+group = "Schatten"
+label = "Schatten von Gras und Farn"
+hint = "Auch kleine Pflanzen werfen Schatten."
+cost = 2
+
+[sub_resource type="Resource" id="simple_tree_shadows"]
+script = ExtResource("2_option")
+property = &"simple_tree_shadows"
+group = "Schatten"
+label = "Einfachere Baumschatten"
+hint = "An = schneller. Nur für die realistische Natur gedacht."
+
+[sub_resource type="Resource" id="sdfgi"]
+script = ExtResource("2_option")
+property = &"sdfgi"
+group = "Licht und Effekte"
+label = "Globale Beleuchtung"
+hint = "Licht prallt von Boden und Wänden ab."
+cost = 2
+forward_plus_only = true
+desktop_only = true
+
+[sub_resource type="Resource" id="bounce_energy"]
+script = ExtResource("2_option")
+property = &"bounce_energy"
+group = "Licht und Effekte"
+label = "Stärke der globalen Beleuchtung"
+hint = "So stark hellt Licht, das von Boden und Wänden zurückkommt, die Umgebung auf."
+lowest = 0.0
+highest = 4.0
+step = 0.1
+unit = "%"
+forward_plus_only = true
+desktop_only = true
+
+[sub_resource type="Resource" id="ssao"]
+script = ExtResource("2_option")
+property = &"ssao"
+group = "Licht und Effekte"
+label = "Dunkle Ecken"
+hint = "Schatten in Ecken und unter Gegenständen (SSAO)."
+cost = 1
+forward_plus_only = true
+
+[sub_resource type="Resource" id="ssil"]
+script = ExtResource("2_option")
+property = &"ssil"
+group = "Licht und Effekte"
+label = "Indirektes Licht"
+hint = "Farbiges Licht von nahen Flächen (SSIL)."
+cost = 1
+forward_plus_only = true
+
+[sub_resource type="Resource" id="glow"]
+script = ExtResource("2_option")
+property = &"glow"
+group = "Licht und Effekte"
+label = "Leuchten"
+hint = "Lichthof um Laternen und Sonne."
+cost = 1
+forward_plus_only = true
+
+[sub_resource type="Resource" id="volumetric_fog"]
+script = ExtResource("2_option")
+property = &"volumetric_fog"
+group = "Licht und Effekte"
+label = "Lichtstrahlen und Dunst"
+hint = "Räumlicher Nebel."
+cost = 1
+forward_plus_only = true
+
+[sub_resource type="Resource" id="volumetric_fog_density"]
+script = ExtResource("2_option")
+property = &"volumetric_fog_density"
+group = "Licht und Effekte"
+label = "Dunst: Dichte"
+hint = "Mehr Dunst zwischen den Bäumen, dafür weniger klare Sicht."
+lowest = 0.0
+highest = 0.02
+step = 0.001
+forward_plus_only = true
+
+[sub_resource type="Resource" id="volumetric_length"]
+script = ExtResource("2_option")
+property = &"volumetric_length"
+group = "Licht und Effekte"
+label = "Dunst: Reichweite"
+hint = "Bis hierhin wird der Dunst räumlich gerechnet."
+lowest = 16.0
+highest = 300.0
+step = 4.0
+unit = "m"
+forward_plus_only = true
+
+[sub_resource type="Resource" id="volumetric_anisotropy"]
+script = ExtResource("2_option")
+property = &"volumetric_anisotropy"
+group = "Licht und Effekte"
+label = "Dunst: Strahlen zur Sonne"
+hint = "Hoch: Der Dunst leuchtet vor allem gegen die Sonne."
+lowest = 0.0
+highest = 0.9
+step = 0.1
+unit = "%"
+forward_plus_only = true
+
+[sub_resource type="Resource" id="cloud_steps"]
+script = ExtResource("2_option")
+property = &"cloud_steps"
+group = "Licht und Effekte"
+label = "Wolken"
+hint = "Gemalt oder räumlich."
+cost = 1
+choices = [0, 12, 20, 32]
+choice_names = Array[String](["Gemalt", "Räumlich, einfach", "Räumlich, fein", "Räumlich, sehr fein"])
+forward_plus_only = true
+
+[sub_resource type="Resource" id="water_mirror_steps"]
+script = ExtResource("2_option")
+property = &"water_mirror_steps"
+group = "Licht und Effekte"
+label = "Spiegelung im Wasser"
+hint = "Ufer und Bäume spiegeln sich."
+cost = 1
+choices = [0, 16, 28, 48]
+choice_names = Array[String](["Nur Himmel", "Einfach", "Fein", "Sehr fein"])
+forward_plus_only = true
+
+[sub_resource type="Resource" id="wet_gloss"]
+script = ExtResource("2_option")
+property = &"wet_gloss"
+group = "Licht und Effekte"
+label = "Pfützen bei Regen"
+hint = "Bei Regen bilden sich glänzende Pfützen auf dem Boden."
+cost = 1
+lowest = 0.0
+highest = 1.0
+step = 0.1
+unit = "%"
+forward_plus_only = true
+
+[sub_resource type="Resource" id="leaf_glow"]
+script = ExtResource("2_option")
+property = &"leaf_glow"
+group = "Licht und Effekte"
+label = "Sonne durchs Laub"
+hint = "Blätter leuchten, wenn die Sonne dahinter steht."
+lowest = 0.0
+highest = 2.0
+step = 0.1
+unit = "%"
+
+[sub_resource type="Resource" id="exposure"]
+script = ExtResource("2_option")
+property = &"exposure"
+group = "Farben und Helligkeit"
+label = "Helligkeit"
+hint = "Helligkeit des ganzen Bildes."
+lowest = 0.5
+highest = 2.0
+step = 0.05
+unit = "%"
+forward_plus_only = true
+
+[sub_resource type="Resource" id="tonemap"]
+script = ExtResource("2_option")
+property = &"tonemap"
+group = "Farben und Helligkeit"
+label = "Farbkurve"
+hint = "So werden sehr helle und dunkle Stellen auf dem Bildschirm dargestellt."
+choices = [2, 3]
+choice_names = Array[String](["Weich", "Kräftig wie im Kino"])
+forward_plus_only = true
+
+[sub_resource type="Resource" id="tonemap_white"]
+script = ExtResource("2_option")
+property = &"tonemap_white"
+group = "Farben und Helligkeit"
+label = "Zeichnung in hellen Stellen"
+hint = "Hoch: Wolken und Schnee behalten Einzelheiten, das Bild wird etwas flauer."
+lowest = 1.0
+highest = 16.0
+step = 0.5
+forward_plus_only = true
+
+[sub_resource type="Resource" id="sun_factor"]
+script = ExtResource("2_option")
+property = &"sun_factor"
+group = "Farben und Helligkeit"
+label = "Sonnenlicht"
+hint = "Helligkeit der direkten Sonne."
+lowest = 0.5
+highest = 2.0
+step = 0.05
+unit = "%"
+
+[sub_resource type="Resource" id="ambient_factor"]
+script = ExtResource("2_option")
+property = &"ambient_factor"
+group = "Farben und Helligkeit"
+label = "Licht in den Schatten"
+hint = "Hoch: Schatten werden heller."
+lowest = 0.5
+highest = 2.5
+step = 0.05
+unit = "%"
+
+[sub_resource type="Resource" id="saturation_factor"]
+script = ExtResource("2_option")
+property = &"saturation_factor"
+group = "Farben und Helligkeit"
+label = "Farbkraft"
+hint = "Tief: blassere Farben, hoch: kräftigere."
+lowest = 0.5
+highest = 1.5
+step = 0.01
+unit = "%"
+
+[sub_resource type="Resource" id="sky_grey"]
+script = ExtResource("2_option")
+property = &"sky_grey"
+group = "Farben und Helligkeit"
+label = "Himmel weniger blau"
+hint = "Macht das Licht des Himmels neutraler, damit Schatten nicht blau wirken."
+lowest = 0.0
+highest = 1.0
+step = 0.05
+unit = "%"
+
+[sub_resource type="Resource" id="fog_density"]
+script = ExtResource("2_option")
+property = &"fog_density"
+group = "Farben und Helligkeit"
+label = "Nebel in der Ferne"
+hint = "Mehr Nebel verdeckt die Ferne."
+lowest = 0.0
+highest = 0.01
+step = 0.0002
+
+[sub_resource type="Resource" id="aerial_perspective"]
+script = ExtResource("2_option")
+property = &"aerial_perspective"
+group = "Farben und Helligkeit"
+label = "Ferne in Himmelsfarbe"
+hint = "Berge in der Ferne nehmen die Farbe des Himmels an."
+lowest = 0.0
+highest = 1.0
+step = 0.1
+unit = "%"
+
+[sub_resource type="Resource" id="fog_sun_scatter"]
+script = ExtResource("2_option")
+property = &"fog_sun_scatter"
+group = "Farben und Helligkeit"
+label = "Sonnenschein im Nebel"
+hint = "Nebel leuchtet in Richtung der Sonne heller."
+lowest = 0.0
+highest = 1.0
+step = 0.02
+unit = "%"
+
+[sub_resource type="Resource" id="sharp_lines"]
+script = ExtResource("2_option")
+property = &"sharp_lines"
+group = "Kanten und Auflösung"
+label = "3D-Bild höchstens"
+hint = "Mehr Zeilen = schärfer. Grössere Bildschirme füllt FSR 2 auf."
+cost = 3
+choices = [720, 810, 900, 1080, 1260, 1440, 0]
+choice_names = Array[String](["720 Zeilen", "810 Zeilen", "900 Zeilen", "1080 Zeilen", "1260 Zeilen", "1440 Zeilen", "Keine Grenze"])
+unit = "Zeilen"
+forward_plus_only = true
+
+[sub_resource type="Resource" id="use_fsr"]
+script = ExtResource("2_option")
+property = &"use_fsr"
+group = "Kanten und Auflösung"
+label = "FSR 2"
+hint = "Füllt kleinere Bilder scharf auf und glättet Kanten."
+forward_plus_only = true
+
+[sub_resource type="Resource" id="msaa"]
+script = ExtResource("2_option")
+property = &"msaa"
+group = "Kanten und Auflösung"
+label = "Kantenglättung MSAA"
+hint = "Wirkt nur, solange FSR 2 nicht auffüllt."
+cost = 2
+choices = [0, 2, 4, 8]
+choice_names = Array[String](["Aus", "2-fach", "4-fach", "8-fach"])
+
+[sub_resource type="Resource" id="fxaa"]
+script = ExtResource("2_option")
+property = &"fxaa"
+group = "Kanten und Auflösung"
+label = "Kantenglättung FXAA"
+hint = "Günstig, etwas weicher."
+cost = 1
+
+[sub_resource type="Resource" id="taa"]
+script = ExtResource("2_option")
+property = &"taa"
+group = "Kanten und Auflösung"
+label = "Kantenglättung TAA"
+hint = "Ruhige Kanten über mehrere Bilder. Wirkt nur, solange FSR 2 nicht auffüllt."
+cost = 1
+forward_plus_only = true
+
+[sub_resource type="Resource" id="renderer"]
+script = ExtResource("2_option")
+property = &"renderer"
+group = "Technik"
+label = "Renderer"
+hint = "Forward+ kann alle Effekte. Compatibility läuft auch auf alten PCs. Gilt nach einem Neustart."
+choices = ["forward_plus", "gl_compatibility"]
+choice_names = Array[String](["Forward+ (volle Effekte)", "Compatibility (für schwache PCs)"])
+
+[resource]
+script = ExtResource("1_list")
+options = Array[ExtResource("2_option")]([SubResource("view_distance"), SubResource("vegetation_density"), SubResource("detail_distance_factor"), SubResource("cover_distance"), SubResource("cover_density"), SubResource("cover_thinning"), SubResource("mesh_lod_threshold"), SubResource("scanned_nature"), SubResource("plant_block"), SubResource("near_detail_reach"), SubResource("ground_relief_steps"), SubResource("effects_amount"), SubResource("shadows_enabled"), SubResource("shadow_distance"), SubResource("shadow_splits"), SubResource("shadow_atlas_size"), SubResource("soft_shadow_quality"), SubResource("sun_angular_size"), SubResource("small_plant_shadows"), SubResource("simple_tree_shadows"), SubResource("sdfgi"), SubResource("bounce_energy"), SubResource("ssao"), SubResource("ssil"), SubResource("glow"), SubResource("volumetric_fog"), SubResource("volumetric_fog_density"), SubResource("volumetric_length"), SubResource("volumetric_anisotropy"), SubResource("cloud_steps"), SubResource("water_mirror_steps"), SubResource("wet_gloss"), SubResource("leaf_glow"), SubResource("exposure"), SubResource("tonemap"), SubResource("tonemap_white"), SubResource("sun_factor"), SubResource("ambient_factor"), SubResource("saturation_factor"), SubResource("sky_grey"), SubResource("fog_density"), SubResource("aerial_perspective"), SubResource("fog_sun_scatter"), SubResource("sharp_lines"), SubResource("use_fsr"), SubResource("msaa"), SubResource("fxaa"), SubResource("taa"), SubResource("renderer")])

@@ -1221,6 +1221,8 @@ Vorlage für neue Einträge:
 - Entscheid (Entwickler): Namen und Auswahl nach dem Spieltest, der Kreuzbund richtig übers Kreuz.
 - Umsetzung: Ein Knoten verlangt nur, worauf er aufbaut (`needs`), nicht mehr alle davor. Stangen können gekreuzt, parallel oder als Dreibein liegen.
 - Folgen: «Knotenkönig/in» verlangt 20 statt 9, schon erhaltene Abzeichen bleiben.
+- Nachtrag 2026-12-26 (Entwickler): Bei der Brezel ist der zweite halbe Schlag gegengleich zum ersten: zuerst hinter dem langen Seil durch, dann vorne
+  darüber. Das gilt überall, wo abgebrezelt wird (auch bei den Bünden und beim Spanner).
 
 ## E-096: Frei bauen und lagern statt fester Flächen
 - Datum: 2026-12-25
@@ -1260,6 +1262,35 @@ Vorlage für neue Einträge:
 - Alternativen: Pferd als blosses Fahrzeug ohne Pflege (verfehlt den Wunsch); Pflege nach Uhrzeit (Zwang, täglich zu spielen).
 - Folgen: Der `WildPlanner` hält pro Dorf eine ebene Fläche für den Stall frei; Bauten und Heime halten Abstand. Ein Heim aus einem alten Spielstand
   kann im Weg stehen. `horses` ist neu im Spielstand der Welt, `tack` beim Konto; alte Spielstände laden weiter.
+
+## E-100: Profil Ultra mit gescannter Natur, ab RTX 3060 und nur auf dem PC
+- Datum: 2026-12-26
+- Entscheid (Entwickler): Ultra soll bei der Umgebung in Richtung ARK gehen, mit viel mehr Details und Shadern. Dafür darf es eine RTX 3060 verlangen und
+  fehlt auf Android.
+- Umsetzung: Bäume, Büsche, Farn, Gras und Steine aus Scans von Poly Haven (CC0), dazu Unterholz, räumliche Wolken, Spiegelungen, Pfützen, Bodenrelief und
+  neues Licht. Alles hängt an Werten im Grafikprofil; die übrigen Profile behalten den gemalten Stil (E-034).
+- Alternativen: Nur die Regler von Ultra hochdrehen (kaum sichtbar); den Stil überall wechseln (zu schwer für Android und schwache PCs).
+- Folgen: Rund 115 MB mehr im Projekt. Ultra und die übrigen Profile sehen deutlich verschieden aus. Standorte und Kollision bleiben gleich, darum
+  können alle zusammen spielen. Im Wald sind es auf der RTX 3060 seit E-101 rund 70 Bilder pro Sekunde
+  ([Umgebung im Profil Ultra](../grafik/ultra-umgebung.md)).
+
+## E-101: 60 Bilder pro Sekunde, alles einstellbar, Shader vorbereitet – und weiterhin Godot
+- Datum: 2026-12-26
+- Entscheid (Entwickler): 60 Bilder pro Sekunde genügen, wichtig ist ein ruhiger Lauf. Jede Grafik-Einstellung ist einzeln wählbar, Profile sind nur Vorgaben.
+  Shader dürfen nicht erst im Spiel übersetzt werden. Der Entwickler will gewarnt werden, wenn ein Wechsel der Engine sinnvoll wird.
+- Umsetzung: Bildratengrenze 60, an den Bildschirm angepasst; Einstellungen aus `data/balancing/graphics_options.tres`; `ShaderWarmup` hinter dem Ladebild;
+  neue Zonen kommen über viele Bilder verteilt in die Welt ([Grafikprofile](grafikprofile.md)).
+- Engine: Es bleibt bei Godot. Unreal liefe nicht von selbst flüssiger: Gebremst haben Menge und Aufbau unserer Szenen, und das liess sich beheben. Ein
+  Wechsel hiesse, Spiellogik, Netzwerk, Oberfläche und Tests neu zu schreiben.
+- **Warnzeichen für einen Wechsel.** Trifft eines zu, wird es dem Entwickler von sich aus gemeldet:
+  1. Ultra oder «Hoch» fällt auf der Zielkarte unter 60 Bilder pro Sekunde, und Sparen bei Dreiecken, Schatten und Dichte hilft nicht mehr.
+  2. Das Ziel wird Fotorealismus bis zum Horizont (Film-Modelle ohne eigene Detailstufen, wie mit Nanite und Lumen in Unreal), und Android sowie schwache
+     PCs fallen weg.
+  3. Die Welt wird so gross oder voll, dass Godots Grenzen greifen (65'536 Zeichenblöcke gleichzeitig, Positionen über etwa 8 km vom Ursprung).
+  4. Viel mehr Personen in einer Welt, als ein Godot-Server trägt (geplant sind kleine Gruppen).
+  5. Eine nötige Plattform oder Funktion fehlt in Godot, und kein vertretbarer Umweg ist in Sicht (z. B. Konsolen ohne Partnerfirma).
+  6. Ein Fehler der Engine blockiert uns, und mehrere Godot-Versionen beheben ihn nicht.
+- Folgen: Vor einem Wechsel immer zuerst einen kleinen Versuch (eine Waldszene, eine Mechanik) in der anderen Engine bauen und messen.
 
 ## E-102: Einladungscode und verschlüsselte Verbindung
 - Datum: 2026-12-26
@@ -1327,11 +1358,12 @@ Vorlage für neue Einträge:
 - Alternativen: Formular im Web (fremder Dienst, Datenschutz).
 - Folgen: Wer den Server betreibt, liest die Datei selbst. Beim Solo-Spiel liegt sie auf dem eigenen Computer und muss von Hand geschickt werden.
 
-## E-109: Weniger Dreiecke bei gleichem Bild
+## E-109: Sparen beim Zeichnen nur einmal lösen (Fassung aus E-100/E-101)
 
 - Datum: 2026-12-26
-- Anlass: Mit «Hoch» lagen fünf von sechs gemessenen Orten über dem Budget von 5 Millionen Dreiecken (bis 7,5). Gras und Baumschatten waren die grössten Posten.
-- Entscheid: Der Kleinkram am Boden bekommt kleinere Flecken für kurze Reichweiten, knappe Hüllen und vier Stufen gegen den Rand der Sichtweite.
-- Entscheid: Bäume weiter weg als `detailed_shadow_distance` (Grafikprofil) werfen den Schatten ihres Fernbilds.
-- Ergebnis: 19 bis 36 % weniger Dreiecke, im Vergleich der Bilder kein Unterschied. Ein Ort (Pfadiheim, 5,07) liegt knapp über dem Budget.
-- Alternativen: weniger Gras oder kürzere Schatten (man sieht es); automatische Detailstufen von Godot (bei Nadelkarten entstehen Löcher).
+- Anlass: Zwei Arbeiten haben gleichzeitig Gras und Baumschatten sparsamer gemacht: eine für alle Profile, die andere zusammen mit der gescannten
+  Natur in Ultra. Beide Lösungen greifen an denselben Stellen ein.
+- Entscheid: Es gilt die Fassung aus E-100/E-101 (Dichtestufen in `GroundCover`, `simple_tree_shadows`, `PlantBlocks`). Eigene Flecken von 8 m und
+  `detailed_shadow_distance` entfallen.
+- Behalten: die Messung `--nur=leistung` in der Bildertour.
+- Alternativen: beide Lösungen verbinden (doppelte Stufen, schwer zu verstehen).

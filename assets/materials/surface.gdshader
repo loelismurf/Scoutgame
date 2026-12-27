@@ -21,10 +21,20 @@ uniform float detail_color : hint_range(0.0, 2.0) = 0.5;
 uniform float detail_normal : hint_range(0.0, 2.0) = 0.5;
 global uniform float near_detail_reach;
 
+group_uniforms Naesse;
+// Liegt im Freien und wird bei Regen nass (Pflaster). 0 = bleibt trocken, z. B. alles in Häusern.
+uniform float gets_wet : hint_range(0.0, 1.0) = 0.0;
+global uniform float wetness;
+#include "res://assets/materials/puddles.gdshaderinc"
+
 varying float view_distance;
+varying vec3 world_position;
+varying float faces_up;
 
 void vertex() {
 	view_distance = length((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
+	world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	faces_up = normalize(mat3(MODEL_MATRIX) * NORMAL).y;
 	// Die Eckfarben sind sRGB gespeichert (tools/import/model_import.gd).
 	if (!OUTPUT_IS_SRGB) {
 		COLOR.rgb = mix(pow((COLOR.rgb + vec3(0.055)) * (1.0 / 1.055), vec3(2.4)), COLOR.rgb * (1.0 / 12.92),
@@ -45,6 +55,13 @@ void fragment() {
 		color *= 1.0 + fine.b * detail_color * near;
 		bump.xy += fine.rg * detail_normal * near;
 		roughness = clamp(roughness - fine.b * 0.15 * near, 0.0, 1.0);
+	}
+	float wet = gets_wet * wetness * min(wet_gloss, 1.0);
+	if (wet > 0.0) {
+		float puddle = puddle_share(world_position.xz, faces_up, wetness) * gets_wet;
+		color *= 1.0 - wet * 0.3 - puddle * 0.3;
+		roughness = mix(mix(roughness, 0.35, wet * 0.8), 0.05, puddle);
+		bump.xy = mix(bump.xy, vec2(0.5), puddle);
 	}
 	ALBEDO = color;
 	AO = orm.r;

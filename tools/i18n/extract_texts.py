@@ -34,7 +34,9 @@ TEXT_FIELDS = ["display_name", "description", "greeting", "title", "offer_text",
                # Wissensfragen (data/knowledge/)
                "question", "answers", "explanation",
                # Kurse am Übungsposten (data/lessons/) und Tafel an der Grenze des Übungsgeländes
-               "prompt", "options", "intro", "sign_text"]
+               "prompt", "options", "intro", "sign_text",
+               # Einzelne Grafik-Einstellungen (data/balancing/graphics_options.tres)
+               "group", "label", "hint", "choice_names"]
 # Muster im Code, deren Text angezeigt wird
 CODE_PATTERNS = [
     r'\b_?tr\(\s*"((?:[^"\\]|\\.)*)"',
@@ -113,6 +115,8 @@ def from_resources():
                 found.append((unescape(value), "!" + rel))
         for match in field_pattern.finditer(content):
             raw = match.group(2)
+            if "SubResource(" in raw:
+                continue  # Liste von Bausteinen, keine Texte
             if raw.startswith('"') and not raw.rstrip().endswith('"'):
                 # mehrzeiliger Text: bis zum schliessenden Anführungszeichen weiterlesen
                 start = match.start(2)

@@ -19,7 +19,6 @@ mesh_lod_threshold = 4.0
 shadows_enabled = false
 shadow_splits = 1
 shadow_distance = 40
-detailed_shadow_distance = 20.0
 shadow_atlas_size = 1024
 soft_shadow_quality = 0
 msaa = 0

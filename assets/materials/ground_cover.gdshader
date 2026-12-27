@@ -15,6 +15,8 @@ uniform float zone_size = 256.0;
 uniform vec3 likes = vec3(1.0, 0.0, 0.0);
 uniform float patchiness = 0.0;
 uniform float reach = 30.0;
+// Wie früh es mit der Entfernung dünner wird (Grafikprofil: cover_thinning). Gleiche Formel wie GroundCover.share_at.
+uniform float thinning = 0.0;
 uniform float grows_tall = 0.0;
 uniform float sway = 0.0;
 uniform vec3 color_a : source_color = vec3(0.3, 0.45, 0.15);
@@ -36,6 +38,7 @@ uniform int blocker_count = 0;
 // Feine Struktur auf Halmen, Kieseln und Laub direkt vor der Kamera (Reichweite aus dem Grafikprofil).
 uniform sampler2D detail_texture : hint_default_white, filter_linear_mipmap, repeat_enable;
 global uniform float near_detail_reach;
+global uniform float leaf_glow;
 
 varying float across;
 varying vec2 fine_uv;
@@ -48,7 +51,7 @@ void vertex() {
 	vec2 uv = (spot.xz - zone_origin) / zone_size;
 	// Weiter weg stehen weniger Stücke; die letzten schrumpfen weich weg. Was ganz fehlt, kostet hier nichts mehr.
 	float far = distance(spot.xz, CAMERA_POSITION_WORLD.xz) / reach;
-	float room = 1.0 - smoothstep(0.55, 1.0, far + (INSTANCE_CUSTOM.y - 0.5) * 0.35);
+	float room = 1.0 - smoothstep(0.55, 1.0, far + (INSTANCE_CUSTOM.y - 0.5) * 0.35 + INSTANCE_CUSTOM.y * thinning * 0.5);
 	vec4 cover = textureLod(cover_map, uv, 0.0);
 	float amount = dot(cover.rgb, likes);
 	if (room <= 0.0 || amount <= INSTANCE_CUSTOM.x * 0.95) {
@@ -108,6 +111,6 @@ void fragment() {
 	}
 	ALBEDO = color;
 	ROUGHNESS = 0.95;
-	BACKLIGHT = color * 0.25;
+	BACKLIGHT = color * (0.25 + 0.5 * leaf_glow);
 	NORMAL = normalize(soft_normal);  // beide Seiten eines Halms gleich hell
 }

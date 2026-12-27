@@ -1,7 +1,9 @@
 # Autoload «Graphics»: Grafikprofil und Bildeinstellungen des Spielers laden, speichern und anwenden.
 #
 # - Profile: data/graphics/*.tres (GraphicsProfile). Hier nur Logik, keine Werte.
-# - Einstellungen des Spielers: user://settings.cfg (Profil, Auflösung, Bildrate, V-Sync).
+# - Ein Profil ist nur ein Ausgangspunkt: Jeder Wert lässt sich einzeln ändern (set_value, GraphicsOptionList). Die Änderungen liegen
+#   in _custom; _profile ist das gewählte Profil samt Änderungen. Wählt man ein Profil neu, sind sie wieder weg.
+# - Einstellungen des Spielers: user://settings.cfg (Profil, eigene Werte, Auflösung, Bildrate, V-Sync).
 # - Renderer: Godot wählt ihn beim Programmstart. Deshalb schreibt ein Profilwechsel mit anderem Renderer die
 #   Datei user://graphics_override.cfg (project.godot: application/config/project_settings_override);
 #   aktiv ist er nach einem Neustart. Mit --rendering-method auf der Kommandozeile lässt er sich übersteuern.
@@ -19,21 +21,29 @@ const RENDERER_OVERRIDE_PATH: String = "user://graphics_override.cfg"
 ## Renderer laut project.godot (rendering/renderer/rendering_method) – dafür braucht es keine Override-Datei.
 ## Ein Test prüft, dass beide Angaben übereinstimmen.
 const PROJECT_RENDERER: String = GraphicsProfile.FORWARD_PLUS
+## Kantenglättung laut project.godot (rendering/anti_aliasing/quality/msaa_3d). Godot bereitet beim Start nur für diese Stufe Shader
+## vor; mit einer anderen würden sie erst beim Zeichnen übersetzt, und das Bild stockt.
+const PROJECT_MSAA: Viewport.MSAA = Viewport.MSAA_2X
 const SECTION: String = "graphics"
+## Abschnitt der einzeln geänderten Werte.
+const CUSTOM_SECTION: String = "graphics_custom"
 ## Erster Start: dieses Profil auf Forward+, bzw. das zweite auf dem Compatibility-Renderer.
 const FIRST_START_PROFILE: String = "hoch"
 const FIRST_START_PROFILE_COMPATIBILITY: String = "niedrig"
 ## Nachschärfen beim Auffüllen: 0 = stark, 2 = kaum.
 const FSR_SHARPNESS: float = 0.3
 ## Auswahl für die Bildrate (0 = unbegrenzt).
-const FPS_CHOICES: Array[int] = [30, 60, 90, 120, 144, 0]
+const FPS_CHOICES: Array[int] = [30, 40, 60, 75, 90, 120, 144, 165, 240, 0]
+## Ab Werk 60: gleichmässige Bilder statt schwankender Bildrate, dazu weniger Lärm und Strom.
+const FIRST_FPS_LIMIT: int = 60
 
 ## Für Tests: andere Dateien, damit die echten Einstellungen unberührt bleiben.
 var settings_path: String = SETTINGS_PATH
 var renderer_override_path: String = RENDERER_OVERRIDE_PATH
 
 var resolution_scale: float = 1.0
-var max_fps: int = 0
+## Höchstens so viele Bilder pro Sekunde (0 = unbegrenzt). Was die Engine bekommt, rechnet engine_limit().
+var max_fps: int = FIRST_FPS_LIMIT
 var vsync: bool = true
 ## Bildrate oben rechts anzeigen?
 var show_fps: bool = false
@@ -44,12 +54,15 @@ var use_upscaling: bool = true
 
 var _profiles: Array[GraphicsProfile] = []
 var _profile: GraphicsProfile
+var _custom: Dictionary[StringName, Variant] = {}
 var _world: GameWorld = null
 
 
 func _ready() -> void:
 	load_settings()
-	get_tree().root.size_changed.connect(_apply_resolution)
+	get_tree().root.size_changed.connect(_on_window_resized)
+	if FileAccess.file_exists(settings_path):
+		_write_renderer_override()
 
 
 ## Alle Profile, vom niedrigsten zum höchsten.
@@ -57,9 +70,16 @@ func profiles() -> Array[GraphicsProfile]:
 	if _profiles.is_empty():
 		for file: String in ResourceLoader.list_directory(PROFILES_DIR):
 			if file.ends_with(".tres"):
-				_profiles.append(load(PROFILES_DIR + file) as GraphicsProfile)
+				var profile := load(PROFILES_DIR + file) as GraphicsProfile
+				if is_offered(profile, OS.has_feature("mobile")):
+					_profiles.append(profile)
 		_profiles.sort_custom(func(a: GraphicsProfile, b: GraphicsProfile) -> bool: return a.order < b.order)
 	return _profiles
+
+
+## Gibt es dieses Profil auf diesem Gerät? «Ultra» braucht eine Grafikkarte wie die RTX 3060 und fehlt auf Android.
+static func is_offered(profile: GraphicsProfile, is_mobile: bool) -> bool:
+	return not (is_mobile and profile.desktop_only)
 
 
 func find_profile(profile_id: String) -> GraphicsProfile:
@@ -69,8 +89,61 @@ func find_profile(profile_id: String) -> GraphicsProfile:
 	return null
 
 
+## Das gewählte Profil samt den einzeln geänderten Werten.
 func current_profile() -> GraphicsProfile:
 	return _profile
+
+
+## Hat der Spieler einzelne Werte geändert?
+func is_customized() -> bool:
+	return not _custom.is_empty()
+
+
+func is_custom_value(property: StringName) -> bool:
+	return _custom.has(property)
+
+
+## Einen einzelnen Wert ändern (GraphicsProfile). Entspricht er dem Profil, gilt er nicht mehr als geändert.
+func set_value(property: StringName, value: Variant) -> void:
+	if not _store_custom(property, value):
+		push_warning("Graphics: %s = %s geht nicht." % [property, value])
+		return
+	_build_profile(_profile.id)
+	_changed()
+
+
+## Alle einzeln geänderten Werte zurück auf das Profil.
+func reset_values() -> void:
+	_custom.clear()
+	_build_profile(_profile.id)
+	_changed()
+
+
+## Lässt sich diese Einstellung hier ändern? (Android: ohne die teuren; Compatibility: nur, was dieser Renderer kann)
+func can_change(option: GraphicsOption) -> bool:
+	return not (option.desktop_only and OS.has_feature("mobile")) \
+		and not (option.forward_plus_only and _profile.renderer != GraphicsProfile.FORWARD_PLUS)
+
+
+func _store_custom(property: StringName, value: Variant) -> bool:
+	var option: GraphicsOption = GraphicsOptionList.main().find(property)
+	if option == null or (option.desktop_only and OS.has_feature("mobile")):
+		return false
+	var cleaned: Variant = option.cleaned(value)
+	if cleaned == null:
+		return false
+	_custom[property] = cleaned
+	return true
+
+
+# Setzt _profile neu zusammen: Kopie des Profils, darüber die eigenen Werte. Die Datei in data/graphics/ bleibt unberührt.
+func _build_profile(profile_id: String) -> void:
+	var base: GraphicsProfile = find_profile(profile_id)
+	_profile = base.duplicate() as GraphicsProfile
+	for property: StringName in _custom.keys():
+		_profile.set(property, _custom[property])
+		if _profile.get(property) == base.get(property):
+			_custom.erase(property)
 
 
 ## Renderer, mit dem das Spiel gerade läuft.
@@ -89,11 +162,14 @@ func load_settings() -> void:
 	var has_file: bool = file.load(settings_path) == OK
 	var fallback: String = FIRST_START_PROFILE_COMPATIBILITY if running_renderer() == GraphicsProfile.COMPATIBILITY \
 		else FIRST_START_PROFILE
-	_profile = find_profile(String(file.get_value(SECTION, "profile", fallback)))
-	if _profile == null:
-		_profile = find_profile(fallback)
+	var wanted: String = String(file.get_value(SECTION, "profile", fallback))
+	_custom.clear()
+	if file.has_section(CUSTOM_SECTION):
+		for property: String in file.get_section_keys(CUSTOM_SECTION):
+			_store_custom(property, file.get_value(CUSTOM_SECTION, property))
+	_build_profile(wanted if find_profile(wanted) != null else fallback)
 	resolution_scale = clampf(float(file.get_value(SECTION, "resolution_scale", _profile.resolution_scale)), 0.5, 1.0)
-	max_fps = int(file.get_value(SECTION, "max_fps", 0))
+	max_fps = maxi(int(file.get_value(SECTION, "fps_limit", FIRST_FPS_LIMIT)), 0)
 	vsync = bool(file.get_value(SECTION, "vsync", true))
 	show_fps = bool(file.get_value(SECTION, "show_fps", false))
 	show_minimap = bool(file.get_value(SECTION, "show_minimap", true))
@@ -108,22 +184,27 @@ func save_settings() -> void:
 	file.load(settings_path)  # die Lautstärken stehen in derselben Datei
 	file.set_value(SECTION, "profile", _profile.id)
 	file.set_value(SECTION, "resolution_scale", resolution_scale)
-	file.set_value(SECTION, "max_fps", max_fps)
+	file.set_value(SECTION, "fps_limit", max_fps)
 	file.set_value(SECTION, "vsync", vsync)
 	file.set_value(SECTION, "show_fps", show_fps)
 	file.set_value(SECTION, "show_minimap", show_minimap)
 	file.set_value(SECTION, "use_upscaling", use_upscaling)
+	if file.has_section(CUSTOM_SECTION):
+		file.erase_section(CUSTOM_SECTION)
+	for property: StringName in _custom:
+		file.set_value(CUSTOM_SECTION, property, _custom[property])
 	file.save(settings_path)
 	_write_renderer_override()
 
 
-## Profil wählen. Übernimmt dessen vorgeschlagene Auflösung; speichert und wendet sofort an.
+## Profil wählen. Verwirft einzeln geänderte Werte und übernimmt die vorgeschlagene Auflösung; speichert und wendet sofort an.
 func set_profile(profile_id: String) -> void:
 	var profile: GraphicsProfile = find_profile(profile_id)
 	if profile == null:
 		push_warning("Graphics: Profil «%s» gibt es nicht." % profile_id)
 		return
-	_profile = profile
+	_custom.clear()
+	_build_profile(profile_id)
 	resolution_scale = profile.resolution_scale
 	_changed()
 
@@ -186,13 +267,42 @@ func apply() -> void:
 	viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if _profile.fxaa else Viewport.SCREEN_SPACE_AA_DISABLED
 	viewport.mesh_lod_threshold = _profile.mesh_lod_threshold
 	RenderingServer.global_shader_parameter_set(&"near_detail_reach", _profile.near_detail_reach)
+	RenderingServer.global_shader_parameter_set(&"ground_relief_steps", _profile.ground_relief_steps)
+	RenderingServer.global_shader_parameter_set(&"leaf_glow", _profile.leaf_glow)
+	RenderingServer.global_shader_parameter_set(&"earth_tint", Vector3(_profile.earth_tint.r, _profile.earth_tint.g, _profile.earth_tint.b))
+	RenderingServer.global_shader_parameter_set(&"wet_gloss", _profile.wet_gloss)
+	RenderingServer.global_shader_parameter_set(&"water_mirror_steps", _profile.water_mirror_steps)
 	RenderingServer.directional_shadow_atlas_set_size(_profile.shadow_atlas_size, true)
 	RenderingServer.directional_soft_shadow_filter_set_quality(_profile.soft_shadow_quality as RenderingServer.ShadowQuality)
 	RenderingServer.positional_soft_shadow_filter_set_quality(_profile.soft_shadow_quality as RenderingServer.ShadowQuality)
-	Engine.max_fps = max_fps
+	Engine.max_fps = engine_limit(max_fps, DisplayServer.screen_get_refresh_rate(), vsync)
 	if DisplayServer.get_name() != "headless":
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
 	_apply_world()
+
+
+## Bildratengrenze für die Engine. Mit V-Sync muss sie zum Bildschirm passen, sonst stehen Bilder abwechselnd kurz und lang da und es
+## ruckelt trotz hoher Bildrate. Es gilt die nächste passende Bildrate: 60 wird bei 144 Hz zu 72 (jedes zweite Bild), bei 100 Hz zu 50.
+## 0 = V-Sync genügt.
+static func engine_limit(wanted: int, refresh_rate: float, with_vsync: bool) -> int:
+	if wanted <= 0 or not with_vsync or refresh_rate <= 0.0:
+		return wanted
+	var frames_per_picture: int = maxi(roundi(refresh_rate / wanted), 1)
+	return 0 if frames_per_picture == 1 else roundi(refresh_rate / frames_per_picture)
+
+
+## So viele Bilder pro Sekunde zeigt das Spiel höchstens (0 = unbegrenzt), nach Anpassung an den Bildschirm.
+func shown_limit() -> int:
+	var limit: int = engine_limit(max_fps, DisplayServer.screen_get_refresh_rate(), vsync)
+	return limit if limit > 0 or not vsync else maxi(roundi(DisplayServer.screen_get_refresh_rate()), 0)
+
+
+# Ein grösseres Fenster kann von MSAA auf FSR wechseln; dann soll auch der nächste Start dafür Shader vorbereiten.
+func _on_window_resized() -> void:
+	var before: Viewport.MSAA = get_tree().root.msaa_3d
+	_apply_resolution()
+	if get_tree().root.msaa_3d != before and FileAccess.file_exists(settings_path):
+		_write_renderer_override()
 
 
 # Auch nach jeder Änderung der Fenstergrösse: Erst dort zeigt sich, ob 2K oder 4K gebraucht wird.
@@ -215,8 +325,8 @@ func _can_use_fsr() -> bool:
 
 
 func _changed() -> void:
+	apply()  # zuerst: save_settings() merkt sich die Kantenglättung, die jetzt gilt
 	save_settings()
-	apply()
 	settings_changed.emit()
 
 
@@ -225,12 +335,14 @@ func _apply_world() -> void:
 		return
 	var streamer: WorldStreamer = _world.streamer
 	streamer.small_plant_shadows = _profile.small_plant_shadows
+	streamer.simple_tree_shadows = _profile.simple_tree_shadows
+	streamer.set_scanned_nature(_profile.scanned_nature)
 	streamer.detail_distance_factor = _profile.detail_distance_factor
-	streamer.detailed_shadow_distance = _profile.detailed_shadow_distance
 	streamer.set_load_distance(_profile.view_distance)
-	streamer.set_vegetation_density(_profile.vegetation_density)
+	streamer.set_vegetation_density(_profile.vegetation_density, _profile.plant_block)
 	if _world.cover != null:
 		_world.cover.density = _profile.vegetation_density * _profile.cover_density
+		_world.cover.thinning = _profile.cover_thinning
 		_world.cover.distance = _profile.cover_distance
 	var sun: DirectionalLight3D = _world.sun
 	if sun != null:
@@ -244,19 +356,29 @@ func _apply_world() -> void:
 		environment.ssao_enabled = _profile.ssao
 		environment.ssil_enabled = _profile.ssil
 		environment.sdfgi_enabled = _profile.sdfgi
+		environment.sdfgi_energy = _profile.bounce_energy
 		environment.glow_enabled = _profile.glow
 		environment.volumetric_fog_enabled = _profile.volumetric_fog
 		environment.volumetric_fog_density = _profile.volumetric_fog_density
+		environment.volumetric_fog_anisotropy = _profile.volumetric_anisotropy
+		environment.volumetric_fog_length = _profile.volumetric_length
+		environment.tonemap_mode = _profile.tonemap as Environment.ToneMapper
+		environment.tonemap_exposure = _profile.exposure
+		environment.tonemap_white = _profile.tonemap_white
+		environment.fog_aerial_perspective = _profile.aerial_perspective
+		environment.fog_sun_scatter = _profile.fog_sun_scatter
 
 
-# Renderer-Wahl für den nächsten Start. Entspricht er project.godot, braucht es keine Datei.
+# Renderer und Kantenglättung für den nächsten Start. Entsprechen beide project.godot, braucht es keine Datei.
 func _write_renderer_override() -> void:
-	if _profile.renderer == PROJECT_RENDERER:
+	var msaa: Viewport.MSAA = get_tree().root.msaa_3d
+	if _profile.renderer == PROJECT_RENDERER and msaa == PROJECT_MSAA:
 		if FileAccess.file_exists(renderer_override_path):
 			DirAccess.remove_absolute(renderer_override_path)
 		return
 	var file: ConfigFile = ConfigFile.new()
 	file.set_value("rendering", "renderer/rendering_method", _profile.renderer)
+	file.set_value("rendering", "anti_aliasing/quality/msaa_3d", msaa)
 	file.save(renderer_override_path)
 
 

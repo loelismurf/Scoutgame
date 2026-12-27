@@ -261,6 +261,10 @@ Sammelgüter und – am wichtigsten – Spielspass-Test 1 mit echten Personen.
 - [x] Storyline abgeglichen, Kapitel 3 um zwei Aufgaben ergänzt → [Storyline](documentation/gameplay/storyline-ablauf.md), E-065
 - [x] Verwendung für Milch, Eier und Wolle in Rezepten (E-067)
 - [x] Bildrate auf «Ultra» bei der Alp verbessert, 64 statt 43 Bilder pro Sekunde (E-070)
+- [x] Profil Ultra mit gescannter Natur, neuem Licht und neuen Shadern (E-100)
+- [x] 60 Bilder pro Sekunde in Ultra und Hoch, Bildratengrenze, jede Grafik-Einstellung einzeln, Shader vor dem Spiel vorbereitet (E-101)
+- [ ] «Hoch» auf einer echten GTX 1070 oder 1080 messen (bisher nur geschätzt)
+- [ ] Beim ersten Export der Exe: Option «Shader Baker» einschalten ([Grafikprofile](documentation/architecture/grafikprofile.md#shader-werden-vor-dem-spiel-vorbereitet-e-101))
 
 ### Ressourcen abbauen (Wunsch Entwickler, E-047)
 Beschreibung und Werte: [Ressourcen abbauen](documentation/gameplay/ressourcen-abbauen.md).
@@ -300,7 +304,7 @@ Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
   [Endlose Geschichte](documentation/gameplay/endlose-geschichte.md))
 - [x] Kleider im Laden und als Belohnung → [Aussehen](documentation/gameplay/aussehen.md), E-073
 - [x] Freizeit & Charakter: Angeln, Bogenschiessen und Musik am Feuer sind drin ([Minispiele](documentation/gameplay/minispiele.md)); [Kanu](documentation/gameplay/kanu.md) und [Fotomodus](documentation/gameplay/fotografieren.md) auch (E-105, E-107)
-- [~] Qualität & Alpha-Start: [Bedienungshilfen und Rückmeldung](documentation/gameplay/bedienungshilfen.md) sind drin (E-108); Leistung: 19 bis 36 % weniger Dreiecke (E-109); auf dem Entwickler-PC in Full HD «Hoch» 72 bis 101, «Ultra» 40 bis 50 Bilder pro Sekunde; offen: Bildrate auf schwachem PC, 20–40 Testpersonen (2 Wo.)
+- [~] Qualität & Alpha-Start: [Bedienungshilfen und Rückmeldung](documentation/gameplay/bedienungshilfen.md) sind drin (E-108); Leistung: Ultra und Hoch über 60 Bilder pro Sekunde (E-101); auf dem Entwickler-PC in Full HD «Hoch» 72 bis 101, «Ultra» 40 bis 50 Bilder pro Sekunde; offen: Bildrate auf schwachem PC, 20–40 Testpersonen (2 Wo.)
 - [ ] Meilenstein M7, Tag `v0.3-alpha`
 
 ---
@@ -404,6 +408,9 @@ Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
 | 2026-12-25 | Objekte nur auf öffentlichem Land, beim eigenen Eigenheim und bei der eigenen Abteilung (E-098); Sitzbank, Feuerstelle und andere Bauten gehen neu auch auf dem eigenen Grundstück («Andere Bauten» im Heim-Fenster) → [Bauen](documentation/gameplay/bauen.md) | GUT 607/607, Rauchtest und Netzwerk-Test bestanden; noch nicht von Hand gespielt |
 | 2026-12-26 | Reitmodus (E-099): Stall in jedem Dorf, 8 Rassen kaufen oder mieten, Pflege, Reitbeteiligung für beide Seiten, 64 Stücke Zubehör, vier Gangarten und Sprung mit Figur im Sattel; Pferd neu und viel feiner modelliert → [Reiten](documentation/gameplay/reiten.md) | GUT 622/622, Rauchtest und Netzwerk-Test bestanden, Bilder geprüft. Renderer-Test liest eine fehlende Zeile `rendering_method` neu als Standardwert; altes Pferde-Material und -Bild entfernt. Noch nicht von Hand und nicht zu zweit geritten |
 | 2026-12-26 | Nebel-Shader `fog_sheet.gdshader`: globales Uniform `daylight` als `vec4` wie in den anderen Shadern (Godot meldete im Editor einen Typfehler) | Alle 23 Shader im Editor-Modus (Forward+) ohne Fehler übersetzt; GUT nicht ausgeführt |
+| 2026-12-26 | Profil Ultra von Grund auf neu (E-100): gescannte Bäume, Farn, Gras und Steine, dichtes Unterholz, räumliche Wolken, Spiegelungen, Pfützen, Bodenrelief, neues Licht; ab RTX 3060, nicht auf Android → [Umgebung im Profil Ultra](documentation/grafik/ultra-umgebung.md) | GUT 629/629, Rauchtest und Netzwerk-Test bestanden, Profilwechsel im laufenden Spiel und Bilder in Ultra, Hoch und Niedrig geprüft; noch nicht von Hand gespielt, auf Android nicht getestet |
+| 2026-12-26 | Ultra und Hoch ruhig bei 60 Bildern pro Sekunde (E-101): Bildratengrenze passend zum Bildschirm, 49 Einstellungen einzeln, Shader hinter dem Ladebild vorbereitet, neue Zonen über viele Bilder verteilt; alte Buche, Baumhaus-Bäume, Moos und Fallholz neu; Warnzeichen für einen Engine-Wechsel → [Grafikprofile](documentation/architecture/grafikprofile.md) | GUT 637/637, Rauchtest und Netzwerk-Test bestanden; Ultra 70–99, Hoch 76–137 Bilder pro Sekunde (RTX 3060, Full HD); nach dem Laden keine Shader mehr übersetzt. Nicht auf GTX 1070/1080 und Android getestet, noch nicht von Hand gespielt |
+| 2026-12-26 | Brezel / Schiffer: zweiter halber Schlag gegengleich zum ersten, auch am Schluss der Bünde und beim Spanner; Anleitung angepasst (Nachtrag E-095) → [Minispiele](documentation/gameplay/minispiele.md) | GUT 622/622, Rauchtest bestanden, Bilder geprüft |
 | 2026-12-26 | Server-Betrieb fertig: Einladungscode und verschlüsselte Verbindung (E-102), Dauerbetrieb mit Neustart, zweiter Kopie und eCamp-Sicherung (E-103) → [Dauerbetrieb](documentation/multiplayer/dauerbetrieb.md) | Netzwerk-, Absturz- und neuer Dauerbetrieb-Test mit echten Programmen bestanden. Sicherung der eCamp-Datenbank und Netzlaufwerk nicht ausprobiert |
 | 2026-12-26 | Abteilungen komplett (E-104): Kleingruppen mit Ziel, Kiste, Gruppenbuch und Chat; Kalender mit Erinnerung; Abstimmungen über Fragen, Bauten und Auflösung; Einkauf aus der Kasse; zweite Zustimmung | `test_department_life.gd`, `test_guilds.gd` |
 | 2026-12-26 | Spiegelsee mit Steg, Verleih und Badeplatz; Kanu allein und zu zweit auf beiden Seen, Rundkurs mit Bojen, Aufgabe «Rund um die Bojen» (E-105) | `test_boats.gd`, Bildertour `--nur=see` |

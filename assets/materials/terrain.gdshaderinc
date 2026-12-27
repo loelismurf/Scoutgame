@@ -55,6 +55,10 @@ uniform float brightness : hint_range(0.0, 2.0) = 1.0;
 group_uniforms Naesse;
 // Nässe der Welt (0 = trocken, 1 = nass), setzt der SkyController bei Regen.
 global uniform float wetness;
+// Farbfaktor für Sand und Erde (Grafikprofil: earth_tint).
+global uniform vec3 earth_tint;
+uniform int sand_layer : hint_range(-1, 7) = 4;
+#include "res://assets/materials/puddles.gdshaderinc"
 // So dunkel und so glatt wird ganz nasser Boden.
 uniform float wet_darkness : hint_range(0.0, 1.0) = 0.38;
 uniform float wet_roughness : hint_range(0.0, 1.0) = 0.5;
@@ -80,6 +84,13 @@ uniform float near_normal : hint_range(0.0, 2.0) = 0.7;
 uniform float shuffle_size = 4.0;
 // Drehung der zweiten Lage (Cosinus und Sinus von 127°).
 const vec2 SHUFFLE_TURN = vec2(-0.6018, 0.7986);
+
+group_uniforms Relief;
+// Steine und Wurzeln ragen direkt vor der Kamera wirklich heraus: So viele Schritte sucht der Blick die Oberfläche (Grafikprofil).
+global uniform int ground_relief_steps;
+// So tief (Meter) liegen die Mulden, und bis zu dieser Entfernung sieht man sie.
+uniform float relief_depth = 0.07;
+uniform float relief_reach = 16.0;
 
 #ifdef TERRAIN_PATH
 group_uniforms Wege;
@@ -211,6 +222,39 @@ void fragment() {
 	weights[path_layer] += path_share;
 #endif
 
+	// Relief: Dem Blick in die Mulden der stärksten Schicht folgen und den Boden dort lesen, wo er sie trifft.
+	if (ground_relief_steps > 0 && distance_to_camera < relief_reach && base_normal.y > 0.7) {
+		int main_layer = 0;
+		for (int i = 1; i < LAYERS; i++) {
+			main_layer = weights[i] > weights[main_layer] ? i : main_layer;
+		}
+		float tile = max(layer_size[main_layer], 0.01);
+#ifdef TERRAIN_PATH
+		tile *= main_layer == path_layer ? path_grain : 1.0;
+#endif
+		vec3 look = (world_position - CAMERA_POSITION_WORLD) / distance_to_camera;
+		// Flacher Blick: nicht weiter als das Dreifache der Tiefe schieben, sonst verschmiert das Bild.
+		vec2 slide = look.xz / max(-look.y, 0.33) * relief_depth * (1.0 - smoothstep(relief_reach * 0.5, relief_reach, distance_to_camera));
+		float before = 0.0;
+		vec2 start = top;
+		for (int i = 1; i <= ground_relief_steps; i++) {
+			float depth = float(i) / float(ground_relief_steps);
+			vec2 spot = (start + slide * depth) / tile;
+			vec2 place = shuffle > 0.5 ? turned(spot) + vec2(0.37, 0.71) : spot;
+			vec2 place_dx = shuffle > 0.5 ? turned(top_dx / tile) : top_dx / tile;
+			vec2 place_dy = shuffle > 0.5 ? turned(top_dy / tile) : top_dy / tile;
+			float hollow = 1.0 - read_layer(albedo_height, place, float(main_layer), place_dx, place_dy).a;
+			if (hollow <= depth) {
+				// Zwischen den letzten zwei Schritten geschätzt, sonst sieht man Stufen.
+				float gap = depth - hollow;
+				top = start + slide * mix(depth, depth - 1.0 / float(ground_relief_steps), gap / max(gap + before, 0.0001));
+				break;
+			}
+			before = hollow - depth;
+			top = start + slide * depth;
+		}
+	}
+
 	// 1. Jede vorhandene Schicht lesen und ihren «Wert» für die Höhen-Mischung berechnen.
 	vec4 colors[8];
 	vec4 details[8];
@@ -267,7 +311,7 @@ void fragment() {
 			vec4 far_color = read_layer(albedo_height, uv * far_scale, float(i), dx * far_scale, dy * far_scale);
 			color.rgb = mix(color.rgb, far_color.rgb, far_mix * 0.5);
 		}
-		color.rgb *= layer_tint[i];
+		color.rgb *= layer_tint[i] * (i == sand_layer ? earth_tint : vec3(1.0));
 		colors[i] = color;
 		details[i] = vec4(bump, detail.w);
 		values[i] = weights[i] + color.a * height_influence;
@@ -349,8 +393,11 @@ void fragment() {
 	vec3 normal = normalize(base_normal + bump_sum * normal_strength);
 	// 4. Nasser Boden ist dunkler und glänzt; Mulden (macro) mehr als Buckel.
 	float wet = wetness * mix(1.0, 0.7, macro);
-	ALBEDO = clamp(albedo * (1.0 - wet * wet_darkness), 0.0, 1.0);
+	float puddle = puddle_share(world_position.xz, base_normal.y, wetness);
+	normal = normalize(mix(normal, base_normal, puddle));
+	ALBEDO = clamp(albedo * (1.0 - wet * wet_darkness) * (1.0 - puddle * 0.45), 0.0, 1.0);
 	ROUGHNESS = mix(clamp(roughness_sum / total * roughness_scale, least_roughness, 1.0), wet_roughness, wet * 0.8);
-	SPECULAR = mix(specular_amount, 0.4, wet);
+	ROUGHNESS = mix(ROUGHNESS, 0.05, puddle);
+	SPECULAR = mix(mix(specular_amount, 0.4, wet), 0.5, puddle);
 	NORMAL = normalize((VIEW_MATRIX * vec4(normal, 0.0)).xyz);
 }

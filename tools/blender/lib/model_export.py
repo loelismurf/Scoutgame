@@ -195,11 +195,12 @@ def _is_helper(name: str) -> bool:
 
 # ---------------------------------------------------------------------------------------------- Export
 
-def export_model(name: str, area: str, has_shape_keys: bool = False) -> Path:
+def export_model(name: str, area: str, has_shape_keys: bool = False, lods: bool = True) -> Path:
     """Speichert assets/models/source/<name>.blend und exportiert assets/models/<area>/<name>.glb.
 
     Gibt den Pfad der .glb-Datei zurück. Beim ersten Export entsteht auch die Godot-Importdatei (.glb.import),
     die das gemeinsame Palettenmaterial einsetzt.
+    lods: Godot soll beim Import einfachere Stufen rechnen (bei Blattkarten aus: dort entstehen Löcher).
     has_shape_keys: Formen (Blend Shapes) mitnehmen; Blender kann dann keine Modifikatoren anwenden.
     """
     if not re.fullmatch(r"[a-z0-9]+(_[a-z0-9]+)*", name):
@@ -225,12 +226,12 @@ def export_model(name: str, area: str, has_shape_keys: bool = False) -> Path:
         export_lights=False,
         export_extras=True,  # Sichtweiten der Fernstufen (impostor.py)
     )
-    write_import_settings(glb_path)
+    write_import_settings(glb_path, lods)
     print(f"[model_export] {glb_path.relative_to(REPO_ROOT).as_posix()}: {triangle_count()} Dreiecke")
     return glb_path
 
 
-def write_import_settings(glb_path: Path) -> None:
+def write_import_settings(glb_path: Path, lods: bool = True) -> None:
     """Legt die Godot-Importdatei an, falls sie fehlt. Godot ergänzt beim nächsten Import den Rest selbst.
 
     Das Nachbearbeitungsskript setzt das gemeinsame Palettenmaterial ein (Material mit Namen «palette»).
@@ -244,7 +245,8 @@ def write_import_settings(glb_path: Path) -> None:
         'importer_version=1\n'
         'type="PackedScene"\n\n'
         "[params]\n\n"
-        f'import_script/path="{POST_IMPORT_SCRIPT}"\n',
+        f'import_script/path="{POST_IMPORT_SCRIPT}"\n'
+        + ("" if lods else "meshes/generate_lods=false\n"),
         encoding="utf-8",
         newline="\n",
     )

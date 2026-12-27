@@ -31,8 +31,10 @@ const COLLISION_PIECES: int = 4
 const MAX_GROUND_LAYERS: int = 8
 
 
-## Ganze Zone berechnen. detailed = false: nur grober Boden für die Fernansicht.
-static func build(sampler: TerrainSampler, zone: Vector2i, detailed: bool, vegetation_density: float) -> Dictionary:
+## Ganze Zone berechnen. detailed = false: nur grober Boden für die Fernansicht. plant_block: Kantenlänge der Blöcke, in denen
+## Gras und Farn zusammen gezeichnet werden (GraphicsProfile.plant_block). extra_layers: Unterholz nur fürs Auge (NatureSet).
+static func build(sampler: TerrainSampler, zone: Vector2i, detailed: bool, vegetation_density: float,
+		plant_block: float = CHUNK_SIZE, extra_layers: Array[ScatterLayer] = []) -> Dictionary:
 	var data: WorldData = sampler.data
 	var rect: Rect2 = data.zone_rect(zone)
 	var step: float = data.grid_step if detailed else data.far_grid_step
@@ -43,7 +45,7 @@ static func build(sampler: TerrainSampler, zone: Vector2i, detailed: bool, veget
 		var grid: Dictionary = {"heights": heights, "rect": rect, "step": step}
 		result.collision = _collision_pieces(result.terrain, _lot_cells(sampler, rect, step))
 		result.paths = _paths(sampler, rect)
-		result.merge(_scatter(sampler, rect, vegetation_density, grid))
+		result.merge(_scatter(sampler, rect, vegetation_density, grid, plant_block, extra_layers))
 	return result
 
 
@@ -433,16 +435,19 @@ static func resample(points: PackedVector2Array) -> PackedVector2Array:
 
 # Streu-Objekte: ein Kandidat pro Rasterzelle (Zellgrösse = spacing), zufällig verschoben, aber für
 # dieselbe Zelle immer gleich. Dadurch passt der Bewuchs über Zonengrenzen hinweg zusammen.
-static func _scatter(sampler: TerrainSampler, rect: Rect2, vegetation_density: float, grid: Dictionary) -> Dictionary:
+static func _scatter(sampler: TerrainSampler, rect: Rect2, vegetation_density: float, grid: Dictionary, plant_block: float,
+		extra_layers: Array[ScatterLayer]) -> Dictionary:
 	var data: WorldData = sampler.data
 	var instances: Dictionary = {}  # "Schicht:Szene:BlockX:BlockZ" → Array[Transform3D]
+	var plants: Dictionary[Vector2i, PackedStringArray] = {}  # Block in der Welt → Schlüssel der kleinen Pflanzen darin
 	var spot_ids: Dictionary = {}  # wie «instances», nur abbaubare Schichten: feste Kennung pro Objekt
 	var colliders: Array[Vector4] = []  # x, y, z, Radius
 	var collider_ids: PackedStringArray = []  # Kennung zu jedem Stamm (leer = nicht abbaubar)
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	var has_lake: bool = not sampler.lakes_in(rect).is_empty()
-	for layer_index: int in data.scatter_layers.size():
-		var layer: ScatterLayer = data.scatter_layers[layer_index]
+	var layers: Array[ScatterLayer] = data.scatter_layers + extra_layers
+	for layer_index: int in layers.size():
+		var layer: ScatterLayer = layers[layer_index]
 		if layer.scenes.is_empty():
 			continue
 		if layer.grows_in_lake() and not has_lake:
@@ -453,6 +458,7 @@ static func _scatter(sampler: TerrainSampler, rect: Rect2, vegetation_density: f
 		var area: Rect2 = rect if in_wild else layer.area.intersection(rect)
 		if area.size.x <= 0.0 or area.size.y <= 0.0:
 			continue
+		var block: float = plant_block if layer.is_small_plant() else CHUNK_SIZE
 		var density: float = vegetation_density if layer.follows_vegetation_setting else 1.0
 		for cell_z: int in range(int(floor(area.position.y / layer.spacing)), int(ceil(area.end.y / layer.spacing))):
 			for cell_x: int in range(int(floor(area.position.x / layer.spacing)), int(ceil(area.end.x / layer.spacing))):
@@ -481,10 +487,15 @@ static func _scatter(sampler: TerrainSampler, rect: Rect2, vegetation_density: f
 					continue
 				if layer.floats:
 					height = sampler.lake_level_at(x, z)
-				var chunk: Vector2i = Vector2i(int((x - rect.position.x) / CHUNK_SIZE), int((z - rect.position.y) / CHUNK_SIZE))
+				var chunk: Vector2i = Vector2i(int((x - rect.position.x) / block), int((z - rect.position.y) / block))
 				var key: String = "%d:%d:%d:%d" % [layer_index, scene_index, chunk.x, chunk.y]
 				if not instances.has(key):
 					instances[key] = []
+					if layer.is_small_plant():
+						var place: Vector2i = Vector2i((rect.position / block).round()) + chunk
+						if not plants.has(place):
+							plants[place] = PackedStringArray()
+						plants[place].append(key)
 				var basis: Basis = Basis(Vector3.UP, yaw).scaled(Vector3.ONE * size)
 				(instances[key] as Array).append(Transform3D(basis, Vector3(x, height, z)))
 				var spot_id: String = ""
@@ -501,7 +512,7 @@ static func _scatter(sampler: TerrainSampler, rect: Rect2, vegetation_density: f
 	for key: String in instances:
 		centers[key] = _center_of(instances[key])
 		buffers[key] = _instance_buffer(instances[key], centers[key])
-	return {"scatter": instances, "centers": centers, "buffers": buffers, "spot_ids": spot_ids, "colliders": colliders, "collider_ids": collider_ids}
+	return {"scatter": instances, "plants": plants, "centers": centers, "buffers": buffers, "spot_ids": spot_ids, "colliders": colliders, "collider_ids": collider_ids}
 
 
 # Der Node eines Blocks steht in dessen Mitte: Die Sichtweite wird ab dieser Stelle gemessen.
