@@ -323,6 +323,7 @@ func _make_preview() -> Control:
 	viewport.own_world_3d = true
 	viewport.transparent_bg = true
 	viewport.msaa_3d = Viewport.MSAA_4X
+	viewport.mesh_lod_threshold = 0.0  # volles Modell, sonst schaut die Haut durch Haare und Kragen
 	container.add_child(viewport)
 	_add_light(viewport)
 	_figure = FIGURE.instantiate() as PlayerVisual

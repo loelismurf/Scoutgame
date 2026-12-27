@@ -81,6 +81,14 @@ Mit den Foto-Häusern und realistischen Menschen (E-115) bleibt es dabei: Hoch 9
 |---|---|---|---|---|
 | tiefster und höchster Wert (FPS) | 138–204 | 100–147 | 73–106 | 39–63 |
 
+**Tiere mit Fell, neue Oberflächen, Haare aus Strähnen (E-118):** gleicher PC, stehend, tiefster und höchster Wert in FPS.
+
+| | Hoch | Ultra | Max |
+|---|---|---|---|
+| Umgebung (9 Orte) | 86–134 | 66–93 | nicht gemessen |
+| Dorf (12 Orte) | 107–146 | 75–98 | nicht gemessen |
+| vor Personen (Ultra 12, Max 11 Orte) | nicht gemessen | 75–103 | 38–62 |
+
 Nach dem Laden wird in «Hoch» kein Shader mehr im Spiel übersetzt (`shader_probe`: überall 0).
 
 **Beim Rennen** (vor E-113, `tests/run_probe.tscn`, 12 m/s, 24 Sekunden, Grenze 60, vorher 30 Sekunden):

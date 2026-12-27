@@ -179,6 +179,9 @@ func _photograph_icons() -> void:
 	room.size = Vector2i.ONE * ICON_SIZE * 4
 	room.transparent_bg = true
 	room.own_world_3d = true
+	room.msaa_3d = Viewport.MSAA_4X
+	room.mesh_lod_threshold = 0.0  # volles Modell, sonst schaut die Haut durch Haare und Kragen
+	RenderingServer.global_shader_parameter_set(&"figure_detail", 1.0)
 	room.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(room)
 	var world := WorldEnvironment.new()

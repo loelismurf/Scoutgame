@@ -304,7 +304,7 @@ def duck() -> Animal:
         Style(walk=1.1, run=1.9, walk_seconds=0.7, run_seconds=0.4, lift=0.32, eat=(-60, -14, -20), rest="crouch", call=14,
               extra=("swim", "fly")),
         tail=[(560, 610), (500, 630), (445, 638)],
-        eye=Eye((948, 248), 10, (52, 34, 22), open=0.92, tilt=4), dye=coats.duck, head=0.80, fur=0.0, is_bird=True, triangles=6000, belly=744, float_line=668,
+        eye=Eye((948, 248), 10, (52, 34, 22), open=0.92, tilt=4), dye=coats.duck, head=0.80, fur=0.0, is_bird=True, triangles=6000, belly=744, float_line=645,
         wing=Wing((870, 480, 60), 565, 250, coats.DUCK_WING, 5))
 
 

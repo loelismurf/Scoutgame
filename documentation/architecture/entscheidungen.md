@@ -1497,3 +1497,7 @@ Vorlage für neue Einträge:
 - Grenze: Die Gesichter stammen weiter aus einem Hautbild mit wenig Auflösung, und es gibt keine Mimik mit Falten wie bei MetaHuman. Ganz gleich gut wird es damit nicht.
 - Folgen: Die Budgets steigen, zum Beispiel Personen auf 72'000 und Gegenstände auf 6'000 Dreiecke (`data/art/polygon_budgets.tres`).
 - Noch im alten Stil: Büsche, Blumen und Schilf aus gemalten Karten, Bäume in «Mittel» und tiefer, die Bilder auf Fisch, Gitarre und Karte, die Formen von Zug und Heim-Möbeln.
+- Bildrate (RTX 3060, Full HD): Ultra 66 bis 103, Hoch 86 bis 146 FPS. Max liegt vor Personen bei 38 bis 62 ([Messung](../grafik/ultra-umgebung.md#bildrate)).
+
+![Leute mit Strähnen](../grafik/figuren_ergebnis/leute_straehnen.jpg)
+![Gegenstände](../grafik/gegenstaende_ergebnis/gegenstaende_realistisch.jpg)

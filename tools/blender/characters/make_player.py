@@ -23,6 +23,7 @@ import numpy as np  # noqa: E402
 import people  # noqa: E402
 import player_clothes as clothes  # noqa: E402
 import player_hair as hair  # noqa: E402
+from mathutils import Vector  # noqa: E402
 from player_kit import PlayerKit  # noqa: E402
 
 HEIGHT: float = 1.70
@@ -31,6 +32,8 @@ HANGING = ("wanderrock", "baeckerschuerze")      # Rock und Schürze folgen nich
 # Abstand zur Haut in Metern, damit Schichten übereinander passen
 GAPS: dict[str, float] = {"tops": 0.007, "bottoms": 0.005, "shoes": 0.004, "hats": 0.009, "gear": 0.013, "scarf": 0.015, "small": 0.003,
                           "hair": 0.003}
+
+SKIN_BELOW_HAIR: float = 0.0015                  # so tief liegt die Haut mindestens unter der Frisur (Meter)
 
 # Frisur der Spielfigur → Fotovorlage in tools/blender/humans/wear/. Die übrigen kommen aus lib/player_hair.py.
 PHOTO_HAIR: dict[str, str] = {"kurz": "short", "gescheitelt": "side", "wuschel": "messy", "bob": "bob", "wellen": "long",
@@ -57,12 +60,37 @@ def photo_hair(name: str, body: hm.Body, shirt: mx.bpy.types.Object) -> mx.bpy.t
     return obj
 
 
+def room_under_hair(body: hm.Body) -> np.ndarray:
+    """Wie weit darf die Haut je Punkt nach aussen, bis sie an die engste Frisur stösst? Wo keine liegt: unbegrenzt."""
+    base = body.points["body"]
+    out, room = hm.normals(base), np.full(len(base), np.inf)
+    head = np.nonzero((hm.share("Head") > 0.5) & ~hm.TOPOLOGY["ears"])[0]
+    for style in PHOTO_HAIR.values():
+        obj = hm.Wear("hair_" + style).build(body, "human_hair_" + style, {-1: (1.0, 1.0, 1.0)})
+        if style in ("side", "bob"):
+            hm.clear_eyes(obj, body)
+        tree = hm.tree_of([obj])
+        for index in head:
+            far = tree.ray_cast(Vector(base[index] - out[index] * 0.004), Vector(out[index]), 0.05)[3]
+            if far is not None:
+                room[index] = min(room[index], far - 0.004 - SKIN_BELOW_HAIR)
+        mx.bpy.data.objects.remove(obj)
+    faces = [[int(i) for i in face if i >= 0] for face in hm.TOPOLOGY["body_faces"]]
+    for _ in range(2):                                        # auch die Nachbarn am Haaransatz, sonst sticht die Fläche dazwischen durch
+        wider = room.copy()
+        for face in faces:
+            wider[face] = np.minimum(wider[face], room[face].min() + 0.0015)
+        room = wider
+    return room
+
+
 def face_shapes(body: hm.Body) -> dict[str, dict[str, np.ndarray]]:
     """Verschobene Punkte je Gesicht: Nur das Gesicht ändert sich. Schädel, Ohren und Hals bleiben, damit Haare und Hüte passen."""
     base = body.points["body"]
     head = hm.share("Head") > 0.95
     eyes, crown = body.points["eyes"].mean(0), body.height
     result: dict[str, dict[str, np.ndarray]] = {key: {} for key in hm.PARTS}
+    out, room = hm.normals(base), room_under_hair(body)
     for index in range(len(people.FACES)):
         face = hm.Body(f"face_{index + 1}", HEIGHT)
         a, b = face.points["body"][head], base[head]
@@ -74,7 +102,9 @@ def face_shapes(body: hm.Body) -> dict[str, dict[str, np.ndarray]]:
                 forward = np.clip((own[:, 1] - (eyes[1] - 0.075)) / 0.045, 0, 1)
                 below = np.clip((crown - 0.035 - own[:, 2]) / 0.04, 0, 1)
                 mask = forward * forward * (3 - 2 * forward) * below * np.clip((hm.share("Head") - 0.5) / 0.45, 0, 1) * ~hm.TOPOLOGY["ears"]
-                moved = own + (moved - own) * mask[:, None]
+                move = (moved - own) * mask[:, None]
+                away = (move * out).sum(1)
+                moved = own + move + out * np.minimum(room - away, 0)[:, None]      # nicht durch die Frisur stossen
             result[key][f"face_{index + 1}"] = moved
     return result
 
@@ -82,7 +112,9 @@ def face_shapes(body: hm.Body) -> dict[str, dict[str, np.ndarray]]:
 def kind_of(group: str, name: str) -> str:
     if name == "sandalen":
         return "sandals"
-    return "trousers" if group == "bottoms" and name not in HANGING else ""
+    if name in HANGING:
+        return ""
+    return {"bottoms": "trousers", "tops": "top"}.get(group, "")
 
 
 def build() -> None:

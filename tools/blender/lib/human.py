@@ -454,6 +454,77 @@ class Fitting:
             p += move
         return p
 
+    def lay_shoulders(self, p: np.ndarray, edges: np.ndarray, gap: np.ndarray, weights: np.ndarray) -> np.ndarray:
+        """Rumpf und Ärmel sind zwei Netze. An der Schulter liegen beide glatt auf dem Körper, der Ärmel knapp aussen:
+        So entsteht eine Naht, statt dass sich die Netze durchdringen."""
+        p, size = p.copy(), self.tall / 1.70
+        skin = self.body.points["body"]
+        faces = [tuple(int(i) for i in row if i >= 0) for row in TOPOLOGY["body_faces"]]
+        tree, out = BVHTree.FromPolygons([Vector(q) for q in skin], faces), normals(skin)
+        links = np.array([(face[i - 1], face[i]) for face in faces for i in range(len(face))])
+        for _ in range(6):                                    # weiche Richtungen, sonst drückt sich jeder Muskel durch den Stoff
+            total = out.copy()
+            np.add.at(total, links[:, 0], out[links[:, 1]])
+            np.add.at(total, links[:, 1], out[links[:, 0]])
+            out = total / np.linalg.norm(total, axis=1, keepdims=True)
+        degree = np.maximum(np.bincount(edges.ravel(), minlength=len(p)), 1)[:, None]
+        for side in ("Left", "Right"):
+            joint = self.body.joints[side + "UpperArm_head"]
+            arm = weights[:, [BONES.index(side + bone) for bone in ("UpperArm", "LowerArm", "Hand")]].sum(1)
+            near = np.clip((0.128 * size - np.linalg.norm(p - joint, axis=1)) / (0.045 * size), 0, 1)
+            near *= np.clip((p[:, 2] - joint[2] + 0.075 * size) / (0.04 * size), 0, 1)         # die Achselhöhle bleibt
+            near = near * near * (3 - 2 * near)
+            for island in connected(len(p), [tuple(edge) for edge in edges]):
+                if len(island) < 400 or near[island].max() < 0.5:
+                    continue                                  # Knöpfe, Taschen und Kragen folgen ihrem eigenen Platz
+                lift = float(np.median(gap[island])) + (0.0025 if np.median(arm[island]) > 0.5 else 0.0)
+                for index in island[near[island] > 0]:
+                    place, _, face, _ = tree.find_nearest(Vector(p[index]))
+                    ids = list(faces[face])
+                    share_of = 1 / (np.linalg.norm(skin[ids] - np.array(place), axis=1) + 0.002)
+                    up = (out[ids] * share_of[:, None]).sum(0)
+                    p[index] += (np.array(place) + up / np.linalg.norm(up) * lift - p[index]) * near[index]
+                inside = np.zeros(len(p))
+                inside[island] = near[island]
+                for _ in range(3):
+                    total = np.zeros_like(p)
+                    np.add.at(total, edges[:, 0], p[edges[:, 1]])
+                    np.add.at(total, edges[:, 1], p[edges[:, 0]])
+                    p += (total / degree - p) * 0.5 * inside[:, None]
+        return p
+
+    def tuck_under_collar(self, p: np.ndarray, edges: np.ndarray, weights: np.ndarray) -> np.ndarray:
+        """Der Rand des Rumpfs verschwindet rundum unter dem Kragen (eigenes Netz am Hals)."""
+        p = p.copy()
+        islands = sorted(connected(len(p), [tuple(edge) for edge in edges]), key=len, reverse=True)
+        neck = self.body.joints["Neck_head"]
+        arm = weights[:, [BONES.index(side + bone) for side in ("Left", "Right") for bone in ("UpperArm", "LowerArm", "Hand")]].sum(1)
+        collars = [i for i in islands[1:] if len(i) >= 400 and arm[i].mean() < 0.3 and np.linalg.norm(p[i].mean(0) - neck) < 0.12]
+        if not collars:
+            return p
+        trunk, collar = islands[0], p[collars[0]]
+        middle = (collar[:, :2].min(0) + collar[:, :2].max(0)) / 2
+
+        def polar(points: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+            away = points[:, :2] - middle
+            return np.arctan2(away[:, 0], away[:, 1]), np.linalg.norm(away, axis=1)
+
+        angles, radii = polar(collar)
+        for index in trunk:
+            angle, radius = (value[0] for value in polar(p[index][None]))
+            if radius > radii.max() + 0.03:
+                continue
+            beside = np.abs((angles - angle + np.pi) % (2 * np.pi) - np.pi) < 0.14
+            if not beside.any():
+                continue
+            low = collar[beside, 2].min()
+            level = beside & (np.abs(collar[:, 2] - max(p[index, 2], low)) < 0.012)
+            most = radii[level if level.any() else beside].max() - 0.004
+            share_in = np.clip((p[index, 2] - low + 0.002) / 0.006, 0, 1)
+            if radius > most and share_in > 0:
+                p[index, :2] = middle + (p[index, :2] - middle) * (1 + (most / radius - 1) * share_in)
+        return p
+
     def pull_in(self, p: np.ndarray, most: float, regions: list[str]) -> np.ndarray:
         """Legt abstehende Riemen an. Die Sohle (unterhalb des Fussrückens) bleibt."""
         p = p.copy()
@@ -561,7 +632,7 @@ def coordinates(data) -> np.ndarray:
 def refit(obj: bpy.types.Object, main: Fitting, sturdy: Fitting | None = None, gap: float = 0.005, hangs: bool = False,
           skin_weights: bool = False, kind: str = "", start: str = "Basis") -> bpy.types.Object:
     """Zieht ein Teil des Baukastens einer Figur an. sturdy: zweiter Körper für die Form «sturdy».
-    kind: «trousers» oder «sandals» brauchen eine eigene Behandlung.
+    kind: «trousers», «top» oder «sandals» brauchen eine eigene Behandlung.
     start: Form des Baukastens, die als Grundform gilt (Dorfleute mit Hut: «under_hat», in Stiefeln: «in_boots»)."""
     mesh = obj.data
     own = read_weights(obj)
@@ -576,6 +647,8 @@ def refit(obj: bpy.types.Object, main: Fitting, sturdy: Fitting | None = None, g
     gaps = gap + np.clip(main.old.lift(old["Basis"], regions) * (0.8 if hangs else 0.55), 0, 0.016)
     flat = main.fit(old["Basis"], own, hangs)
     base = main.push_out(flat, edges, gaps, regions)
+    if kind == "top":
+        base = main.tuck_under_collar(main.lay_shoulders(base, edges, gaps, own), edges, own)
     if kind == "sandals":
         base = np.where((flat[:, 2] < 0.024)[:, None], flat, main.pull_in(base, 0.009, regions))
     if kind == "trousers":                                    # Saum der Hüfte und Ansatz der Beine liegen eng übereinander
@@ -600,6 +673,8 @@ def refit(obj: bpy.types.Object, main: Fitting, sturdy: Fitting | None = None, g
             shapes[name] = main.push_out(main.fit(points, own, hangs), edges, np.full(len(points), min(gap, 0.002)), regions, 1)
     if sturdy is not None:
         shapes["sturdy"] = sturdy.push_out(sturdy.fit(old["Basis"], own, hangs), edges, gaps, regions)
+        if kind == "top":
+            shapes["sturdy"] = sturdy.tuck_under_collar(sturdy.lay_shoulders(shapes["sturdy"], edges, gaps, own), edges, own)
     if mesh.shape_keys:
         obj.shape_key_clear()
     mesh.vertices.foreach_set("co", base.astype(np.float32).ravel())
@@ -774,7 +849,8 @@ def clear_eyes(hair: bpy.types.Object, body: Body) -> None:
     border = 1.95 * unit * high * high * (3 - 2 * high) * ahead                # so weit aussen beginnen die Haare in dieser Höhe
     side = p[:, 0] * sign
     moved = np.where((side > -1.7 * unit) & (side < border * 1.25), border + 0.2 * side, side)
-    moved = np.where(border > 0, moved, side)
+    fade = np.clip(high / 0.45, 0, 1)                          # oben an der Stirn sanft beginnen, sonst reisst der Scheitel auf
+    moved = np.where(border > 0, side + (moved - side) * fade * fade * (3 - 2 * fade), side)
     p[:, 1] -= np.maximum(moved - side, 0) * 0.35
     p[:, 0] = moved * sign
     hair.data.vertices.foreach_set("co", p.astype(np.float32).ravel())

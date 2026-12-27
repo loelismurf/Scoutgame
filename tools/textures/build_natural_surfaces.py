@@ -113,18 +113,19 @@ def bark_fir() -> Surface:
 
 def bark_beech() -> Surface:
     """Buche und Ahorn: glatt und silbergrau, waagrechte Runzeln, Flechten und feine Risse."""
-    wrinkle = warp(fractal(5, 90, 1, 3, 0.7), np.zeros((SIZE, SIZE)), fractal(4, 6, 6) * 14)
+    # Die Runzeln kommen nur stellenweise vor, sonst sieht der Stamm geringelt aus.
+    wrinkle = warp(fractal(9, 60, 1, 3, 0.7), np.zeros((SIZE, SIZE)), fractal(4, 6, 6) * 22) * smooth(0.0, 1.6, fractal(4, 4, 51, 3))
     fine = 0.6 * fractal(90, 90, 8, 4, 0.85) + 0.4 * noise(300, 800, 12)
     broad = fractal(3, 3, 14, 4)
     warts = smooth(1.9, 2.6, fractal(46, 60, 19, 2))
     cracks = np.exp(-(np.abs(fractal(9, 3, 23, 4)) / 0.035) ** 2) * smooth(0.6, 1.3, fractal(4, 3, 28))
-    color = mix(rgb(118, 114, 106), rgb(158, 154, 145), smooth(-1.3, 1.3, broad + 0.35 * wrinkle))
+    color = mix(rgb(118, 114, 106), rgb(158, 154, 145), smooth(-1.3, 1.3, broad + 0.10 * wrinkle))
     color = mix(color, rgb(116, 124, 96), smooth(0.4, 1.8, fractal(4, 5, 33, 5)) * 0.45)             # grüner Algenbelag
     spots = smooth(0.95, 1.15, fractal(11, 9, 41, 5, 0.7))
     color = mix(color, rgb(186, 188, 178), spots * 0.6)
     color = mix(color, rgb(78, 72, 64), np.clip(warts * 0.5 + cracks * 0.75, 0, 1))
-    height = 0.5 + 0.045 * wrinkle + 0.022 * fine + 0.03 * broad + 0.05 * spots + 0.10 * warts - 0.22 * cracks
-    return color * (1 + 0.045 * fine + 0.03 * wrinkle)[..., None], height, 26.0, (0.95, 0.8), (2048, 2048)
+    height = 0.5 + 0.018 * wrinkle + 0.022 * fine + 0.03 * broad + 0.05 * spots + 0.10 * warts - 0.22 * cracks
+    return color * (1 + 0.055 * fine + 0.015 * wrinkle)[..., None], height, 26.0, (0.95, 0.8), (2048, 2048)
 
 
 def bark_birch() -> Surface:

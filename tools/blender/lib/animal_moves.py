@@ -342,7 +342,7 @@ class AnimalMoves:
         """Auf dem Wasser: Der Ursprung liegt auf der Wasserlinie. Die Füsse paddeln darunter."""
         pose = Pose((0.0, -self.float_line + 0.01 * self.length * wave(t)), 1.5 * wave(t, 0.2), 0.0)
         for name, shift in (("HindL", 0.0), ("HindR", 0.5)):
-            pose.free[name] = (18 * wave(2 * t + shift), 0.0, -40 + 25 * wave(2 * t + shift, 0.2))
+            pose.free[name] = (-58 + 16 * wave(2 * t + shift), 0.0, -55 + 25 * wave(2 * t + shift, 0.2))
         pose.turns = {"Neck": (3 * wave(t), 0, 6 * wave(t, 0.3)), "Head": (-2 * wave(t), 0, 8 * wave(t, 0.3)),
                       "Tail1": (0, 0, 5 * wave(3 * t)), "Hips": (pose.hips, 1.5 * wave(t), 0)}
         return pose

@@ -40,12 +40,12 @@ SHORT: dict = {"sleeve": ((0.31, 0.17), (0.35, 0.30), (0.395, 0.425)), "sleeve_h
 TOPS: dict[str, Top] = {
     "pfadihemd_kurz": Top(neck=0.11, armpit=0.45, **SHORT),
     "pfadihemd_lang": Top(neck=0.11),
-    "tshirt": Top(neck=0.08, armpit=0.43, half=(0.285, 0.31), ease=1.0, collar="crew", collar_at=(0.05, 0.09), **SHORT),
-    "tshirt_lager": Top(neck=0.08, armpit=0.43, half=(0.285, 0.31), ease=1.0, collar="crew", collar_at=(0.05, 0.09), **SHORT),
-    "pulli_strick": Top(neck=0.09, half=(0.285, 0.29), ease=6.0, hem=414, collar="crew", collar_at=(0.04, 0.11), cuff=15),
+    "tshirt": Top(neck=0.08, armpit=0.43, half=(0.285, 0.31), ease=1.0, collar="crew", collar_at=(0.098, 0.121), **SHORT),
+    "tshirt_lager": Top(neck=0.08, armpit=0.43, half=(0.285, 0.31), ease=1.0, collar="crew", collar_at=(0.098, 0.121), **SHORT),
+    "pulli_strick": Top(neck=0.09, half=(0.285, 0.29), ease=6.0, hem=414, collar="crew", collar_at=(0.088, 0.128), cuff=15),
     "faserpelz": Top(neck=0.17, armpit=0.46, half=(0.27, 0.27), ease=7.0, hem=424, collar="stand", collar_at=(0.03, 0.15), cuff=16),
-    "regenjacke": Top(neck=0.235, armpit=0.50, half=(0.265, 0.29), sleeve=((0.31, 0.32), (0.39, 0.62), (0.425, 0.92)),
-                      ease=8.0, hem=436, collar="hood", collar_at=(0.13, 0.22), cuff=17),
+    "regenjacke": Top(neck=0.300, armpit=0.50, half=(0.265, 0.29), sleeve=((0.31, 0.32), (0.39, 0.62), (0.425, 0.92)),
+                      ease=8.0, hem=436, collar="hood", collar_at=(0.13, 0.22), cuff=17),  # neck: unter den Kordelstoppern
     "windjacke": Top(neck=0.12, half=(0.28, 0.28), ease=7.0, hem=424, collar="stand", collar_at=(0.02, 0.11), cuff=15),
     "gilet": Top(neck=0.14, armpit=0.44, half=(0.42, 0.485), sleeve=None, ease=7.0, hem=424, collar="stand",
                  collar_at=(0.02, 0.12)),
@@ -313,13 +313,25 @@ def _sleeve(kit: PlayerKit, piece: Piece, name: str, top: Top, side: int, color:
         for view, where in (("f", side), ("b", -side)):       # von hinten gesehen liegt der Arm auf der anderen Seite
             x = 0.5 + where * middle_x[:, None] + half[:, None] * across[None, :] * np.cos(tilt)[:, None]
             y = middle_y[:, None] - where * half[:, None] * across[None, :] * np.sin(tilt)[:, None] * size[0] / size[1]
-            halves[view] = cell(name, view, x, y)
+            halves[view] = cell(name, view, x, _below_shoulder(name, view, x, y))
         piece.grid(points[:, :15], halves["f"][:, :15], color)
         piece.grid(points[:, 14:], halves["b"][:, 14:], color)
     else:
         piece.grid(points, np.full((len(s), 29, 2), WHITE_CELL), color)
     inner = np.array([points[-1], kit.arm_ring(side, end - 0.05, radius[-1] * 0.80, 28)])
     piece.grid(inner, np.full((2, 29, 2), WHITE_CELL), INSIDE)
+
+
+def _below_shoulder(name: str, view: str, x: np.ndarray, y: np.ndarray) -> np.ndarray:
+    """Schiebt die Zeilen des Ärmels so weit nach unten, dass sie oben nicht neben den Umriss des Kleids im Bild greifen."""
+    outline = np.array(CELLS[name][view if view in CELLS[name] else "f"]["outline"])
+    rows = np.linspace(0, 1, len(outline))
+    used = rows < 0.5                                         # darunter wird der Umriss wieder schmaler
+    wide = np.maximum.accumulate(np.minimum(0.5 - outline[used, 0], outline[used, 1] - 0.5)) + np.arange(used.sum()) * 1e-6
+    first = np.interp(np.abs(x - 0.5) + 0.025, wide, rows[used])
+    top, end = y.min(axis=0, keepdims=True), y.max(axis=0, keepdims=True)
+    first = np.clip(first, top, top + (end - top) * 0.6)
+    return first + (y - top) * (end - first) / (end - top)
 
 
 def _creases(points: np.ndarray, s: np.ndarray, side: int, is_long: bool) -> np.ndarray:
@@ -389,6 +401,10 @@ def _collar(kit: PlayerKit, piece: Piece, name: str, top: Top, color: ms.Color) 
             side = np.stack([rows[:5, end], rows[:4:-1][:5, end][:5] if len(rows) >= 10 else rows[-5:, end][::-1]], axis=1)
             look = np.repeat(uvs[:5, order[end]][:, None], 2, axis=1)
             piece.grid(side, look, tuple(np.array(color) * 0.8), flip=turned)
+    elif name and top.collar == "crew":                      # rundum der gestrickte Bund aus der Mitte des Bildes, hin und her gespiegelt
+        points, shade, v = denser(denser(points, 0), 1, closed=True), denser(denser(shade, 0), 1), denser(v[:, None], 0)[:, 0]
+        x = 0.5 + 0.03 * (np.arange(points.shape[1]) % 2 * 2 - 1)
+        piece.grid(points[::-1], cell(name, "f", x[None, :], np.repeat(v[::-1, None], len(x), axis=1)), shade[::-1])
     else:
         _wrap(name, x, x, v[::-1], piece, points[::-1], shade[::-1])
     if top.collar == "hood":
@@ -399,11 +415,12 @@ def _hood(kit: PlayerKit, piece: Piece, name: str, neck_y: float) -> None:
     """Heruntergeklappte Kapuze: ein weicher Wulst um den Nacken, hinten dick, vorn schmal."""
     rows, uvs = [], []
     for k in range(25):
-        a = math.radians(-232 + k / 24 * 284)                 # vorn offen
+        a = math.radians(-222 + k / 24 * 264)                 # vorn offen
+        end = 0.15 + 0.85 * min(k, 24 - k, 4) / 4             # die Enden laufen spitz unter den Kragen
         back = max(-math.sin(a), 0.0) ** 1.2
         middle = kit.surface(neck_y + 14 + 14 * back, a, 9 + 9 * back)
         away = np.array([math.cos(a), 0, math.sin(a)])
-        thick, tall = 6 + 13 * back, 9 + 21 * back
+        thick, tall = (6 + 13 * back) * end, (9 + 21 * back) * end
         ring = [middle + away * math.cos(b) * thick + np.array([0, -math.sin(b) * tall, 0]) for b in np.linspace(0, math.tau, 13)]
         rows.append(ring)
         uvs.append([(0.5 + 0.30 * (k / 12 - 1), 0.14 + 0.09 * math.cos(b)) for b in np.linspace(0, math.tau, 13)])
