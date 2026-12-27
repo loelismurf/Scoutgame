@@ -1,10 +1,9 @@
-# Zubehör für Figuren aus lib/person.py: Halstuch, Hüte, Brille, Fernglas, Zopf (läuft IN Blender).
+# Zubehör für Figuren aus lib/person.py: Halstuch, Hüte, Brille, Fernglas (läuft IN Blender).
 # Jede Funktion gibt eine Liste (Part, Gewichte) zurück; mehrere verbindet both(). Masse in Bildpixeln.
 
 import math
 from collections.abc import Callable
 
-import figure as fg
 import model_shapes as ms
 import numpy as np
 import scarf_knot
@@ -63,59 +62,114 @@ def neckerchief(color: ms.Color, drop: float = 34.0) -> Extra:
     return build
 
 
-def hat(color: ms.Color, band: ms.Color, brim: float, tall: float, y: float, half: float, center: float = -4.0,
-        tilt: float = 5.0) -> Extra:
-    """Filzhut: y = Höhe der Krempe (ab Scheitel des Bildes), half = halbe Weite, brim = Breite der Krempe."""
+def _around_head(p: Person, part: ms.Part, rows: list[tuple[float, float]], color: ms.Color, y: float, tilt: float = 5.0,
+                 caps: tuple[bool, bool] = (False, False), change: Callable[[np.ndarray, float], np.ndarray] | None = None) -> None:
+    """Ringe um den Kopf, von oben nach unten: (Höhe über Zeile y, Pixel weiter als der Schädel)."""
+    rings = [p.head.skull_ring(y - up, grow, tilt) for up, grow in rows]
+    if change is not None:
+        rings = [change(ring, up) for ring, (up, _) in zip(rings, rows)]
+    p.head.loft(part, rings, color, caps=caps)
+
+
+def hat(color: ms.Color, band: ms.Color, brim: float = 26.0, tall: float = 50.0, y: float = 56.0) -> Extra:
+    """Filzhut: brim = Breite der Krempe, tall = Höhe, y = Zeile der Krempe (Pixel der Spielfigur, Augen bei 78)."""
     def build(p: Person) -> list:
         part = ms.Part()
 
-        def ring(up: float, wide: float, bend: float = 0.0) -> np.ndarray:
-            shape = p.ring(y - up, 0, wide, wide * 1.12 + center, wide * 1.12 - center, 24)
-            shape[:, 1] -= shape[:, 2] * math.tan(math.radians(tilt)) + bend * np.abs(shape[:, 0]) / wide
-            return shape
-        crown = [ring(tall, half * 0.40), ring(tall * 1.02, half * 0.62), ring(tall * 0.92, half * 0.80),
-                 ring(tall * 0.5, half * 0.93), ring(tall * 0.30, half * 0.98)]
-        p.loft(part, crown, color, caps=(True, False))
-        p.loft(part, [ring(tall * 0.31, half * 1.0), ring(tall * 0.05, half * 1.03)], band, caps=(False, False))
-        p.loft(part, [ring(tall * 0.05, half), ring(1.5, half + brim * 0.5, 3), ring(0, half + brim, 7),
-                      ring(-3, half + brim, 7), ring(-2, half + brim * 0.5, 3), ring(-2, half * 0.8)], color, caps=(False, False))
+        def bend(ring: np.ndarray, up: float) -> np.ndarray:
+            if up < 2:                                            # Krempe seitlich leicht hochgebogen
+                ring[:, 1] -= 5.0 * np.clip((np.abs(ring[:, 0]) - 44) / 30, 0, 1) ** 1.5
+            else:                                                 # Kniff in der Krone
+                ring[:, 1] += 5.0 * np.exp(-(ring[:, 0] / 9.0) ** 2) * np.clip((up / tall - 0.85) / 0.1, 0, 1)
+            return ring
+        _around_head(p, part, [(tall * 0.97, -36), (tall, -24), (tall * 0.96, -13), (tall * 0.80, -5), (tall * 0.5, 1.5), (tall * 0.28, 4.0)],
+                     color, y, caps=(True, False), change=bend)
+        _around_head(p, part, [(tall * 0.29, 4.8), (tall * 0.04, 6.0)], band, y)
+        _around_head(p, part, [(tall * 0.05, 5), (1.5, 5 + brim * 0.5), (0, 5 + brim), (-1.6, 5 + brim), (-0.8, 5 + brim * 0.5), (-1, -1)], color, y, change=bend)
         return [(part, HEAD)]
     return build
 
 
-def baker_cap(y: float, half: float) -> Extra:
+def _visor(p: Person, part: ms.Part, color: ms.Color, y: float, start: float, reach: float, drop: float, tilt: float) -> None:
+    """Schirm vorn an einer Mütze: gewölbt, mit etwas Dicke."""
+    angles = np.linspace(math.radians(24), math.radians(156), 15)
+    base = p.head.skull_ring(y, start, tilt, 96)
+    turn = np.linspace(0, math.tau, 97)
+    inner = np.stack([np.interp(angles, turn, base[:, i]) for i in range(3)], axis=1)
+    out = np.sin((angles - angles[0]) / (angles[-1] - angles[0]) * math.pi) ** 0.6
+    top = []
+    for t in np.linspace(0, 1, 5):
+        row = inner.copy()
+        row[:, 0] *= 1 + 0.05 * t * out
+        row[:, 2] += reach * t * out
+        row[:, 1] += drop * t ** 1.4 * out
+        top.append(row)
+    shell = top + [row + (0, 1.6, 0) for row in reversed(top)]
+    for i in range(len(shell) - 1):
+        for k in range(len(angles) - 1):
+            cells = [shell[i][k], shell[i][k + 1], shell[i + 1][k + 1], shell[i + 1][k]]
+            part.face([p.head.point(*c) for c in cells], [p.uv("white", 0.5, 0.5)] * 4, p.name, color)
+
+
+def peaked_cap(color: ms.Color, band: ms.Color, visor: ms.Color, y: float = 58.0) -> Extra:
+    """Dienstmütze: gerader Bund, breiter flacher Teller, Schirm und Kordel."""
+    def build(p: Person) -> list:
+        part = ms.Part()
+        _around_head(p, part, [(49, -34), (50, -16), (49, 2), (46, 11), (42, 13), (36, 11), (26, 6), (17, 4.5)], color, y, 7.0, (True, False))
+        _around_head(p, part, [(17.5, 5.2), (0, 5.2), (-0.5, 1)], band, y, 7.0)
+        _around_head(p, part, [(18.5, 5.0), (18.2, 6.4), (16.8, 6.4), (16.5, 5.0)], paint(0.72, 0.56, 0.22), y, 7.0)
+        _visor(p, part, visor, y, 4.5, 21, 10, 7.0)
+        return [(part, HEAD)]
+    return build
+
+
+def flat_cap(color: ms.Color, y: float = 57.0) -> Extra:
+    """Schiebermütze: niedrig, vorn über den kurzen Schirm gezogen."""
+    def build(p: Person) -> list:
+        part = ms.Part()
+
+        def forward(ring: np.ndarray, up: float) -> np.ndarray:
+            front = np.clip(ring[:, 2] / 50, 0, 1)
+            ring[:, 2] += 7.0 * front * np.clip(up / 12, 0, 1)
+            ring[:, 1] += 7.0 * front * np.clip((up - 8) / 30, 0, 1)
+            return ring
+        _around_head(p, part, [(50, -36), (49.5, -22), (46, -9), (38, 2), (26, 8), (14, 9), (5, 6.5), (0, 4.5), (-1, 0)], color, y, 8.0, (True, False), forward)
+        _visor(p, part, color, y, 4.5, 15, 7, 8.0)
+        return [(part, HEAD)]
+    return build
+
+
+def baker_cap(y: float = 57.0) -> Extra:
     """Weisse Bäckermütze: Bund und weicher, gebauschter Deckel."""
     def build(p: Person) -> list:
         part = ms.Part()
-        white = paint(0.93, 0.91, 0.87)
-        rows = [(88, 0.35), (86, 0.75), (76, 1.08), (58, 1.20), (38, 1.12), (24, 0.99), (22, 1.03), (0, 1.03), (-1, 0.9)]
-        rings = []
-        for up, wide in rows:
-            shape = p.ring(y - up, 0, half * wide, half * wide * 1.15 - 6, half * wide * 1.15 + 6, 28)
-            fold = 1.0 + (0.045 * np.cos(np.linspace(0, math.tau * 9, 29)) if 24 < up < 86 else 0.0)
-            shape[:, 0] *= fold
-            shape[:, 2] *= fold
-            shape[:, 1] -= shape[:, 2] * 0.10
-            rings.append(shape)
-        p.loft(part, rings, white)
+
+        def folds(ring: np.ndarray, up: float) -> np.ndarray:
+            if 20 < up < 68:
+                ring[:, [0, 2]] *= (1.0 + 0.04 * np.cos(np.linspace(0, math.tau * 8, len(ring))))[:, None]
+            return ring
+        _around_head(p, part, [(69, -34), (68, -16), (62, 2), (50, 9), (36, 7), (22, 2.5), (20, 5), (0, 5), (-1, 0)], paint(0.90, 0.88, 0.84), y, 5.0, (True, False), folds)
         return [(part, HEAD)]
     return build
 
 
-def glasses(eye_y: float, eye_x: float, radius: float, color: ms.Color) -> Extra:
-    """Runde Brille vor den Augen mit Bügeln zu den Ohren."""
+def glasses(color: ms.Color, wide: float = 11.0, tall: float = 9.0, square: float = 0.8) -> Extra:
+    """Brille vor den Augen mit Bügeln zu den Ohren. square: 1 = rund, 0.6 = eckig."""
     def build(p: Person) -> list:
         part = ms.Part()
-        front = float(p.face_front[int(eye_y)]) + 7
+        front, eye = 57.0, 79.0
         for side in (-1, 1):
-            circle = [(side * eye_x + math.cos(k / 14 * math.tau) * radius, eye_y + math.sin(k / 14 * math.tau) * radius,
-                       front - 5 * abs(math.cos(k / 14 * math.tau)) * (1 if side * math.cos(k / 14 * math.tau) > 0 else 0))
-                      for k in range(15)]
-            p.tube(part, circle, [1.3] * 15, color, 5)
-            p.tube(part, [(side * (eye_x + radius), eye_y - 2, front - 5), (side * (p.face.half + 3), eye_y - 2, front - 30),
-                          (side * (p.face.half + 5), p.face.ear[0] + 6, p.face.ear_depth + 8)], [1.3] * 3, color, 5)
-        p.tube(part, [(-(eye_x - radius), eye_y, front), (0, eye_y - 4, front + 2), (eye_x - radius, eye_y, front)], [1.3] * 3,
-               color, 5)
+            rim = []
+            for k in range(17):
+                a = k / 16 * math.tau
+                x = side * 18.5 + math.copysign(abs(math.cos(a)) ** square, math.cos(a)) * wide
+                rim.append((x, eye - math.copysign(abs(math.sin(a)) ** square, math.sin(a)) * tall, front - 0.011 * x * x))
+            p.head.tube(part, rim, [0.95] * 17, color, 5)
+            hinge = 18.5 + wide
+            p.head.tube(part, [(side * hinge, eye - 2, front - 0.011 * hinge ** 2), (side * 42.5, eye - 3, 26), (side * 45, eye - 2, -2), (side * 44.5, eye + 7, -13)],
+                        [0.95] * 4, color, 5)
+        gap = 18.5 - wide
+        p.head.tube(part, [(-gap, eye - 2, front), (0, eye - 3.5, front + 2), (gap, eye - 2, front)], [0.95] * 3, color, 5)
         return [(part, HEAD)]
     return build
 
@@ -137,28 +191,4 @@ def binoculars(y: float) -> Extra:
             p.tube(part, strap, [3.0] * 5, LEATHER, 6)
         p.tube(part, [(-13, y - 2, front + 14), (13, y - 2, front + 14)], [5, 5], dark, 8)
         return [(part, CHEST)]
-    return build
-
-
-def hair_tail(stations: list[tuple[float, float, float, float]], waves: float = 0.0, soft: bool = True) -> Extra:
-    """Zopf, Pferdeschwanz oder Dutt am Hinterkopf: Stationen (y, z, halbe Breite, halbe Tiefe). waves: Flechtmuster."""
-    def build(p: Person) -> list:
-        part = ms.Part()
-        rings = []
-        ys = np.array([s[0] for s in stations], dtype=float)
-        count = max(int((ys[-1] - ys[0]) / 7), 8)
-        for y in np.linspace(ys[0], ys[-1], count):
-            z, wide, deep = (float(np.interp(y, ys, [s[i] for s in stations])) for i in (1, 2, 3))
-            bulge = 1.0 + waves * abs(math.sin((y - ys[0]) / 13.0 * math.pi / 2)) if waves else 1.0
-            shift = waves * 7 * math.sin((y - ys[0]) / 13.0 * math.pi) if waves else 0.0
-            rings.append(p.ring(y, shift, wide * bulge, z + deep * bulge, -(z - deep * bulge), 14))
-        p.loft(part, rings, (0.92, 0.92, 0.92), "hair")
-        low = p.face.chin + 20
-
-        def weights(point: ms.Vector) -> fg.Weights:
-            if not soft:
-                return {"Head": 1.0}
-            share = fg.blend(p.pixel_y(point), low - 30, low + 60)
-            return {"Head": 1 - share * 0.8, "Chest": share * 0.8}
-        return [(part, weights)]
     return build

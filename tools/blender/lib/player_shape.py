@@ -69,3 +69,11 @@ def face_angle(t: np.ndarray) -> np.ndarray:
     """Waagrechte Stelle in der Gesichtstextur (0–1) → Winkel ab vorn (−π bis π). Vorn liegt mehr Auflösung."""
     tau = 2 * t - 1
     return math.pi * (0.35 * tau + 0.65 * tau ** 3)
+
+
+def beard_area(x: np.ndarray, y: np.ndarray) -> np.ndarray:
+    """Wo ein Bart wächst (0–1): Oberlippe, Kinn, Kiefer und Koteletten, ohne die Lippen."""
+    ax, y = np.abs(x), np.asarray(y, dtype=float)
+    top = np.interp(ax, [0, 9, 13, 18, 25, 32, 38, 44], [104.2, 104.4, 105.5, 110.5, 108.0, 99.0, 86.0, 76.0])
+    lips = ((ax / 12.5) ** 2 + ((y - 113.4) / 4.4) ** 2) ** 0.5
+    return np.clip((y - top) / 1.6, 0, 1) * np.clip((lips - 0.92) / 0.18, 0, 1)

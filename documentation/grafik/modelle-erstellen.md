@@ -119,7 +119,7 @@ englisch wie der übrige Code; die Spalte «Bilder» nennt den passenden Ordner 
 | `props` | `requisiten/` | Requisiten (Kiste, Eimer, Laterne, Anschlagbretter, Holzofen …) | 2'000; Kletterwand, Futterkrippe, Ofen 3'000 |
 | `vehicles` | `orte/`, `requisiten/` | Zug, Kanu, Ruderboot | 10'000 |
 | `items` | `gegenstaende/` | Gegenstände (Werkzeuge: Pivot am Griff, sonst unten in der Mitte) | 1'500; einzelne bis 2'700 |
-| `characters` | `figuren/` | Spielerfigur, Kleidung; NPCs (`npc_…`) | 15'000; NPCs 16'500; Spielfigur eigenes Budget |
+| `characters` | `figuren/` | Spielerfigur, Kleidung; NPCs (`npc_…`) | 15'000; NPCs 50'000; Spielfigur eigenes Budget |
 | `animals` | `tiere/` | Tiere (`animal_…`) | 8'000; kleine Tiere 3'000 |
 | `reference` | – | Referenzfigur, Massstab-Hilfen (nicht im Spiel) | 2'000 |
 
@@ -405,23 +405,35 @@ vorn auf den Körper. Regeln für weitere Figuren:
 
 #### Leute im Dorf (Auftrag 10)
 
-`tools/blender/characters/make_npcs.py` baut alle Leute aus ihren Konzeptblättern. Ein Eintrag in `PEOPLE` genügt:
+`tools/blender/characters/make_npcs.py` baut alle Leute: die Kleider aus ihrem Konzeptblatt, Kopf, Haare und Hände aus dem Baukasten der
+Spielfigur (E-114). Ein Eintrag in `PEOPLE` genügt:
 
 ```python
-"npc_gubler": Look("npc/npc_rueegg_concept", 1.80, Face(…))
+"npc_gubler": Look("npc/npc_rueegg_concept", 1.78, Face(160), extras=gear.glasses(DARK, 12.0, 8.5, 0.65), head=HeadLook(
+    5, FAIR, GREY, BLUE, "gescheitelt", age=0.8, jaw=0.98, nose=1.12, long=1.10, neck=1.12)),
 ```
 
 - **Blatt:** 1024 × 1024 mit drei Ansichten nebeneinander: vorn, Seite (schaut nach rechts), hinten. `PersonSheet` findet Figur,
   Achseln, Schritt und Hände selbst und legt die drei Bilder weich ineinander.
-- **Von Hand gemessen** wird nur das Gesicht (`Face`): Kinn, halbe Kopfbreite, Ohr oben/unten, Nacken – in Bildpunkten ab Scheitel.
-- **Umfärben** (`recolor`): Ort auf der Kleidung, neue Farbe, Toleranz, Zeilen von/bis. Die Falten bleiben erhalten.
-  - **Haare:** Zeilen ab 0 angeben. Dann werden nur Haare und Brauen gefärbt, Haut und Augen bleiben: `_hair_shares` in
-    `person_sheet.py` trennt dunkles Haar und helle Haut selbst. Das setzt dunkles Haar im Blatt voraus.
-    An der Schläfe gewinnt das Haar: Zeigt die Vorderansicht dort Haar und die Seitenansicht Haut, holt `_hair_over_temples` die
-    Strähnen von weiter hinten.
-  - **Kleider:** Der Ort muss auf der Figur liegen. Daneben misst er Papierweiss und färbt Falsches (so entstanden fleckige Hosen).
-- **Zubehör** (`extras`): Funktionen aus `person_gear.py`.
+- **Von Hand gemessen** wird nur das Kinn im Blatt (`Face`), in Bildpunkten ab Scheitel. Der gemalte Kopf fällt weg.
+- **Kopf** (`HeadLook` in `lib/person_head.py`): Gesicht (0–5), Haut, Haare, Augen, Frisur. Alles Weitere ist freiwillig:
+
+| Wert | Wirkung |
+|---|---|
+| `age` | 0 bis 1: Falten (`player_age.png`), schwerere Nase und Ohren, Hängebäckchen |
+| `jaw`, `nose`, `long`, `neck` | Kiefer, Nase, Länge der unteren Gesichtshälfte, Hals (1.0 = wie die Spielfigur) |
+| `full` | volle Wangen in Pixeln |
+| `smile`, `eye_size` | Mundwinkel, Grösse der Augen |
+| `beard` | `stoppeln`, `schnauz` oder `vollbart` |
+| `hat` | Haare liegen unter der Kopfbedeckung flach an |
+
+- **Kopfgrösse:** folgt aus der Körpergrösse (`head_share`), Kinder haben verhältnismässig grössere Köpfe.
+- **Materialien:** `npc_<name>_skin.tres` und `npc_<name>_hair.tres` schreibt das Skript selbst. Farben darum in `make_npcs.py` ändern, nicht dort.
+- **Umfärben** (`recolor`): Ort auf der Kleidung, neue Farbe, Toleranz, Zeilen von/bis. Die Falten bleiben erhalten. Der Ort muss auf der
+  Figur liegen. Daneben misst er Papierweiss und färbt Falsches (so entstanden fleckige Hosen).
+- **Zubehör** (`extras`): Funktionen aus `person_gear.py`. Hüte und Brillen rechnen in Pixeln der Spielfigur und passen darum auf jeden Kopf.
 - Einzeln bauen: Umgebungsvariable `PEOPLE=npc_luca` setzen, dann `python tools/blender/build_models.py npcs --import`.
+- Ansehen: `<godot> --path . res://tests/art/people_studio.tscn -- --out=<Ordner> --only=npc_luca` (Gesicht, Profil, ganze Figur, von hinten).
 
 **Blätter und Namen passen nicht immer zusammen.** `npc_eule_concept` zeigt einen Vogel, andere Blätter eine andere Person als
 ihr Dateiname. Welche Figur welches Blatt nutzt, steht in `PEOPLE` (z. B. Eule ← `npc_zbinden_mother`, Imhof ← `npc_carer`,

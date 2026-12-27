@@ -112,7 +112,7 @@ Die Texturen lassen sich einzeln bauen: `-- faces`, `hair`, `tiles`, `clothes` o
 ## Noch offen
 
 - Verdiente Abzeichen am Hemd kommen später (das Zeichen am Ärmel zeigt nur die Stufe).
-- Die Leute im Dorf tragen noch ihre eigenen, gemalten Kleider, nicht die neuen Uniformfarben. Hände und Ohren sind auch bei ihnen
-  modelliert (E-088), Gesicht und Haare sind einfacher als bei der Spielfigur.
+- Die Leute im Dorf tragen noch ihre eigenen, gemalten Kleider, nicht die neuen Uniformfarben. Kopf, Haare und
+  Hände kommen aus dem Baukasten der Spielfigur (E-114), mit gröberen Haarsträhnen.
 - Die Bilder der Pfadihemden in der Kleiderauswahl und im Laden sind immer beige.
 - Die Gesichter sind gemalt, es gibt keine Mimik. Die Körperformen für Kinder und Erwachsene (`char_base_*`) sind nicht umgesetzt.

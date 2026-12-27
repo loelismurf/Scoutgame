@@ -1413,5 +1413,22 @@ Vorlage für neue Einträge:
 - Alternativen: «Hoch» gemalt lassen und nur den Standard auf «Ultra» stellen (dann hätten schwächere Karten gar keine schöne Stufe); neue Texturen für alles
   (viel Handarbeit, doppelter Speicher).
 - Folgen: «Hoch» bleibt auf der RTX 3060 überall über 85 Bildern pro Sekunde, weil es wie «Ultra» 810 Zeilen rechnet und FSR 2 auffüllt
-  ([Messwerte](../grafik/ultra-umgebung.md#bildrate)). Diese Stufe war vorher in voller Auflösung etwas schärfer. Die Leute im Dorf sind weiterhin nach den gemalten Bildern gebaut und
-  wirken neben der Umgebung noch wie Trickfiguren.
+  ([Messwerte](../grafik/ultra-umgebung.md#bildrate)). Diese Stufe war vorher in voller Auflösung etwas schärfer. Die Leute im Dorf folgten in E-114.
+
+## E-114: Leute im Dorf mit dem Kopf der Spielfigur
+
+- Datum: 2026-12-27
+- Anlass: Nach E-113 wirkten die 20 Dorfleute neben Umgebung und Spielfigur wie Trickfiguren: Kopf ein Fünftel der Körpergrösse, gemalte Riesenaugen.
+- Entscheid: Kopf, Ohren, Hals, Haare und Haut kommen aus dem Baukasten der Spielfigur, für jede Person anders geformt (`HeadLook`: Kiefer, Nase, Alter,
+  Bart, Frisur, Farben). Die Kleider kommen weiterhin aus dem Konzeptblatt; daran und an Hut, Brille, Bart und Halstuch bleibt jede Person erkennbar.
+- Entscheid: Falten und Bartschatten sind eine gemeinsame Textur (`player_age.png`), wie stark sie wirken, steht im Material.
+- Entscheid: Budget NPC 50'000 statt 16'500 Dreiecke. Von weitem zeichnet Godot die automatisch erzeugten einfacheren Stufen.
+- Alternativen: ganze Figur aus der Spielfigur mit deren Kleidern (dann fehlten Schürzen, Uniform und Strickjacken); ein Menschen-Generator wie
+  MakeHuman (Download und neuer Stil, nicht nötig).
+- Messung (RTX 3060, Full HD, vor zwölf Personen im Dorf und Lager): Hoch 96 bis 151, Mittel 138 bis 211 Bilder pro Sekunde. Die schwerste Figur
+  (Rüegg) hat 44'527 Dreiecke. Nach dem Laden wird kein Shader mehr übersetzt.
+- Behoben: Beim frischen Import wurden die Eckenfarben der Dorfleute doppelt umgerechnet, Halstücher und Hüte waren zu dunkel (`model_import.gd`).
+- Folgen: Haarfarben lassen sich nicht mehr im Blatt umfärben, sondern stehen in `HeadLook`. Mia, Jonas und Noa haben neu eigene Gesichter und
+  verschiedenfarbige Pullover. Die Gesichter gehen auf die sechs Gesichter der Spielfigur zurück; für mehr Vielfalt bräuchte es neue Gesichtsblätter.
+
+![Luca, Eule und Rüegg vorher (oben) und nachher (unten)](../grafik/figuren_ergebnis/dorfleute_vorher_nachher.jpg)

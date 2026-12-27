@@ -7,6 +7,7 @@
 #   player_weave_normal.png / player_knit_normal.png Gewebe und Maschen, kachelbar
 #   player_clothes_kind.png    je Kleidungsstück: Rot = Gewebe, Grün = Maschen, Blau = Glanz
 #   player_hair_normal.png     Relief der Haarsträhnen
+#   player_age.png         Alter und Bart für die Dorfleute: Rot/Grün = Relief der Falten, Blau = Schatten, Deckkraft = Bartfläche
 #   player_hair.png        helle Haarsträhnen, werden im Spiel in der Haarfarbe eingefärbt
 #   player_faces_mask.png  Blau = Iris, damit das Spiel die Augenfarbe wechseln kann
 #   player_clothes.png     alle Kleidungsstücke; wo welches liegt, steht in tools/blender/characters/player_cells.json
@@ -15,7 +16,7 @@
 #   assets/icons/looks/    Bilder der Gesichter, Frisuren und Kleider für das Fenster «Aussehen»
 #
 # Ausführen: "D:\Programme\Blender\blender.exe" --background --factory-startup --python tools/textures/build_player_textures.py
-# Nur einzelne Teile: am Ende « -- faces hair» anhängen (faces, hair, tiles, clothes, icons).
+# Nur einzelne Teile: am Ende « -- faces hair» anhängen (faces, age, hair, tiles, clothes, icons).
 
 import json
 import math
@@ -122,7 +123,7 @@ def _face(sheet: np.ndarray, middle: int, eye: int, chin: int, index: int) -> tu
     covered = np.maximum(covered, np.clip((0.93 - mt.luminance(ratio)) / 0.08, 0, 1) * (1 - ramp(ys, -44, -38)) * (1 - brow))[..., None]
     ratio = ratio * (1 - covered) + forehead * covered
     # Zum Rand hin in glatte Haut übergehen, damit der Hinterkopf keine Streifen bekommt.
-    side = ramp(np.abs(xs) - outline, -16, 2)[..., None]
+    side = ramp(np.abs(xs) - outline, -44, 0)[..., None]
     ratio = ratio * (1 - side) + np.array([0.95, 0.905, 0.865]) * side
     top = 1 - ramp(ys, -112, -80)
     ratio = ratio * (1 - top[..., None]) + np.array([0.95, 0.905, 0.865]) * top[..., None]
@@ -170,6 +171,20 @@ def _smaller_eyes(drawn: tuple, angles: np.ndarray, rows: np.ndarray, half: np.n
     rgb, marks, high = drawn
     return (mt.sample(rgb, at_x, at_y).astype(np.float32), mt.sample(marks, at_x, at_y).astype(np.float32),
             mt.sample(high[..., None], at_x, at_y)[..., 0].astype(np.float32))
+
+
+def build_age() -> None:
+    """Falten und Bartfläche, abgewickelt wie ein Gesicht. Wie stark sie wirken, sagt das Material (player_skin.gdshader)."""
+    wide, tall = ps.FACE_CELL[0] // 2, ps.FACE_CELL[1] // 2
+    angles = ps.face_angle((np.arange(wide) + 0.5) / wide)
+    rows = ps.FACE_TOP + (np.arange(tall) + 0.5) / tall * (ps.CHIN_Y - ps.FACE_TOP)
+    half = np.array([ps.head_size(y)[0] for y in rows])
+    x, y = np.sin(angles)[None, :] * half[:, None], np.repeat(rows[:, None], wide, axis=1)
+    front = np.abs(angles)[None, :] < 1.5
+    high, dark = details.wrinkles(x, y)
+    relief = details.normals(high * front, 1.0)
+    beard = ps.beard_area(x, y) * front * (1 - ramp(np.abs(angles), 1.12, 1.48))[None, :]
+    mt.save("player_age", np.dstack([relief[..., :2], dark * front, beard]).astype(np.float32), has_alpha=True)
 
 
 def _eyes(light: np.ndarray, xs: np.ndarray, ys: np.ndarray) -> list[tuple[float, float]]:
@@ -381,7 +396,7 @@ def build_icons() -> None:
         bi.write_png(ICONS / f"{name}.png", bi.fit(picture))
 
 
-STEPS = {"faces": build_faces, "hair": build_hair, "tiles": build_tiles, "clothes": build_clothes, "icons": build_icons}
+STEPS = {"faces": build_faces, "age": build_age, "hair": build_hair, "tiles": build_tiles, "clothes": build_clothes, "icons": build_icons}
 
 if __name__ == "__main__":
     wanted = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []

@@ -160,7 +160,7 @@ class PlayerKit(Person):
     """Körper und Skelett der Spielfigur samt Massen für alles, was sie trägt."""
 
     def __init__(self) -> None:
-        super().__init__("player", Look("char_base_teen_a_concept", 1.70, Face(ps.CHIN_Y, 42, (71, 104), -7, 11, 14)))
+        super().__init__("player", Look("char_base_teen_a_concept", 1.70, Face(ps.CHIN_Y)))
         self.piece: Piece | None = None
         self.extra_lift: float = 0.0
         self.build_torso()                       # misst torso_rows; add_grid unten baut dabei kein Netz
@@ -257,51 +257,20 @@ class PlayerKit(Person):
 
     def build_head_piece(self) -> Piece:
         piece = Piece(self, "Body_Head", SKIN).zone(self.head_zone())
-        sides = HEAD_SIDES
-        t = np.linspace(0, 1, sides + 1)
-        angles = ps.face_angle(t)
         ys = np.concatenate([[12.2, 13, 15, 18], np.linspace(23, 61, 9), np.linspace(64, 72, 6), np.linspace(73, 124, 56), np.linspace(126, 135.5, 8)])
-        points, uvs, shades = [], [], []
-        for y in ys:
-            half, front, back = ps.head_size(y)
-            c, s = np.sin(angles), np.cos(angles)            # Winkel 0 = vorn
-            x = np.sign(c) * np.abs(c) ** (2 / 2.1) * half
-            z = np.sign(s) * np.abs(s) ** (2 / 2.1) * np.where(s > 0, front, back)
-            z = z + sculpt.face_relief(x, y) * np.clip(s * 1.6, 0, 1)
-            shades.append(np.where(s > 0, sculpt.face_shade(x, y), 1.0))
-            points.append(np.stack([x, np.full_like(x, y), z], axis=1))
-            v = (y - ps.FACE_TOP) / (ps.CHIN_Y - ps.FACE_TOP)
-            uvs.append(np.stack([(3 + t * (ps.FACE_CELL[0] - 6)) / ps.FACE_ATLAS[0],
-                                 np.full_like(t, 1 - np.clip(v, 0.006, 0.994) * ps.FACE_CELL[1] / ps.FACE_ATLAS[1])], axis=1))
-        piece.grid(np.array(points), np.array(uvs), np.array(shades)[..., None], caps=(True, True), flip=True)
+        piece.grid(*head_skin(ys, HEAD_SIDES), caps=(True, True), flip=True)
         self._add_ears(piece)
         self._add_neck(piece)
         return piece
 
     def _add_ears(self, piece: Piece) -> None:
         points, faces, tones = sculpt.ear(EAR_TRIANGLES)
-        lean = math.radians(21)                              # hinten steht die Muschel vom Kopf ab
         for side in (-1, 1):
-            u, v, w = points.T
-            out = 40.2 + u * math.sin(lean) + w * math.cos(lean) - np.clip(v - 4, 0, 20) * 0.20
-            depth = 1.0 - u * math.cos(lean) + w * math.sin(lean) - v * 0.10
-            piece.clay(np.stack([side * out, 86.0 + v * 0.90, depth], axis=1), faces, tones)
+            piece.clay(ear_on_head(points, side), faces, tones)
 
     def _add_neck(self, piece: Piece) -> None:
         piece.zone(Zone(self.head_weights, self.torso_zone().shift))
-        sides = 48
-        angles = np.linspace(0, math.tau, sides + 1)
-        rows, tones = [], []
-        for y in np.linspace(106, 172, 20):
-            half, front, back = (float(np.interp(y, [108, 122, 138, 148, 156, 170], marks)) for marks in (
-                (21.5, 22.5, 23.5, 24.5, 26, 27), (17.5, 18, 17, 13.5, 10, 8), (24, 25.5, 26, 25.5, 25, 25)))
-            lift, shade = sculpt.neck_muscles(y, angles)
-            ring = self.ring(y, 0, half, front, back, sides)
-            ring[:, 0] += np.cos(angles) * lift
-            ring[:, 2] += np.sin(angles) * lift
-            rows.append(ring)
-            tones.append(sculpt.tinted(shade * float(np.interp(y, [108, 118, 134, 150], [0.62, 0.74, 0.95, 1.0]))))
-        piece.skin(np.array(rows), np.array(tones))
+        piece.skin(*neck_skin(np.linspace(106, 172, 20), 48))
 
     def build_limb_pieces(self) -> list[Piece]:
         arms, hands = Piece(self, "Body_Arms", SKIN), Piece(self, "Body_Hands", SKIN)
@@ -390,6 +359,50 @@ class PlayerKit(Person):
         ring[:, 0] += side * (np.interp(y, [760, 831], [65, 71]) + 5 * np.clip((ring[:, 2] + middle) / 80, 0, 1))
         ring[:, 2] += middle
         return ring
+
+
+def head_skin(ys: np.ndarray, sides: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Kopf mit Gesicht als Reihen ys × Ecken: Punkte, Texturkoordinaten im ersten Gesicht und Schatten."""
+    t = np.linspace(0, 1, sides + 1)
+    angles = ps.face_angle(t)
+    points, uvs, shades = [], [], []
+    for y in ys:
+        half, front, back = ps.head_size(y)
+        c, s = np.sin(angles), np.cos(angles)                # Winkel 0 = vorn
+        x = np.sign(c) * np.abs(c) ** (2 / 2.1) * half
+        z = np.sign(s) * np.abs(s) ** (2 / 2.1) * np.where(s > 0, front, back)
+        z = z + sculpt.face_relief(x, y) * np.clip(s * 1.6, 0, 1)
+        shades.append(np.where(s > 0, sculpt.face_shade(x, y), 1.0))
+        points.append(np.stack([x, np.full_like(x, y), z], axis=1))
+        v = (y - ps.FACE_TOP) / (ps.CHIN_Y - ps.FACE_TOP)
+        uvs.append(np.stack([(3 + t * (ps.FACE_CELL[0] - 6)) / ps.FACE_ATLAS[0],
+                             np.full_like(t, 1 - np.clip(v, 0.006, 0.994) * ps.FACE_CELL[1] / ps.FACE_ATLAS[1])], axis=1))
+    return np.array(points), np.array(uvs), np.array(shades)[..., None]
+
+
+def ear_on_head(points: np.ndarray, side: int) -> np.ndarray:
+    """Setzt die Ohrmuschel aus sculpt.ear an den Kopf."""
+    lean = math.radians(21)                                  # hinten steht die Muschel vom Kopf ab
+    u, v, w = points.T
+    out = 40.2 + u * math.sin(lean) + w * math.cos(lean) - np.clip(v - 4, 0, 20) * 0.20
+    depth = 1.0 - u * math.cos(lean) + w * math.sin(lean) - v * 0.10
+    return np.stack([side * out, 86.0 + v * 0.90, depth], axis=1)
+
+
+def neck_skin(ys: np.ndarray, sides: int) -> tuple[np.ndarray, np.ndarray]:
+    """Hals mit Muskeln als Reihen ys × Ecken: Punkte und Hautton."""
+    angles = np.linspace(0, math.tau, sides + 1)
+    rows, tones = [], []
+    for y in ys:
+        half, front, back = (float(np.interp(y, [108, 122, 138, 148, 156, 170], marks)) for marks in (
+            (21.5, 22.5, 23.5, 24.5, 26, 27), (17.5, 18, 17, 13.5, 10, 8), (24, 25.5, 26, 25.5, 25, 25)))
+        lift, shade = sculpt.neck_muscles(y, angles)
+        ring = Person.ring(y, 0, half, front, back, sides)
+        ring[:, 0] += np.cos(angles) * lift
+        ring[:, 2] += np.sin(angles) * lift
+        rows.append(ring)
+        tones.append(sculpt.tinted(shade * float(np.interp(y, [108, 118, 134, 150], [0.62, 0.74, 0.95, 1.0]))))
+    return np.array(rows), np.array(tones)
 
 
 def cell(name: str, view: str, x: np.ndarray, y: np.ndarray) -> np.ndarray:

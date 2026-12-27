@@ -2,7 +2,7 @@
 #
 # Jeder Körperteil ist ein Netz aus Reihen und Seiten (Kopf, Hals, Rumpf, Arme, Beine, Schuhe). Seine Masse kommen
 # aus den Umrissen von vorn und von der Seite, seine Farben aus allen drei Ansichten. Hände und Ohren sind modelliert (player_sculpt.py).
-# Alle Teile teilen sich eine Textur 1024 × 1024 (REGIONS). Zubehör (Hut, Halstuch, Stock) liegt auf dem weissen
+# Kopf, Ohren, Hals und Haare baut person_head.py. Die Kleider teilen sich eine Textur 1024 × 1024 (REGIONS). Zubehör (Hut, Halstuch, Stock) liegt auf dem weissen
 # Feld der Textur und bekommt seine Farbe über Eckenfarben.
 #
 # Knochennamen wie in lib/figure.py, darum passen alle Bewegungen aus lib/figure_moves.py auf jede Figur.
@@ -11,6 +11,7 @@ import math
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from functools import cache
+from typing import TYPE_CHECKING
 
 import bpy
 import figure as fg
@@ -22,17 +23,19 @@ import player_sculpt as sculpt
 from mathutils import Vector
 from person_sheet import PersonSheet, Recolor, mt, smooth
 
+if TYPE_CHECKING:
+    import person_head
+
 TEXTURE: int = 1024
 # Felder der Textur: Name → (x, y, Breite, Höhe) in Pixeln
 REGIONS: dict[str, tuple[int, int, int, int]] = {
-    "head": (0, 0, 768, 380), "torso": (0, 380, 768, 320), "leg-1": (0, 700, 384, 324), "leg1": (384, 700, 384, 324),
-    "arm-1": (768, 0, 256, 280), "arm1": (768, 280, 256, 280), "shoe-1": (768, 560, 256, 130),
-    "shoe1": (768, 690, 256, 130), "neck": (768, 820, 256, 60), "skin": (768, 880, 120, 70), "hair": (888, 880, 136, 70),
-    "white": (768, 950, 120, 74), "ear": (888, 950, 68, 74), "hand": (956, 950, 68, 74)}
-HEAD_SIDES, BODY_SIDES, LIMB_SIDES = 36, 28, 14
-EAR_TRIANGLES, HAND_TRIANGLES = 1000, 2400       # je Seite; die Spielfigur hat mehr (player_kit.py)
+    "torso": (0, 0, 768, 560), "leg-1": (0, 560, 384, 464), "leg1": (384, 560, 384, 464), "arm-1": (768, 0, 256, 330), "arm1": (768, 330, 256, 330),
+    "shoe-1": (768, 660, 256, 150), "shoe1": (768, 810, 256, 150), "white": (768, 960, 256, 64)}
+BODY_SIDES, LIMB_SIDES = 28, 14
+HAND_TRIANGLES: int = 2400                      # je Seite; die Spielfigur hat mehr (player_kit.py)
 HAND_SIZE, HAND_WIDTH = 90.0, 17.6               # Länge und halbe Breite der Hand, wie sie modelliert ist
-LIGHTER: float = 1.12                            # Hand und Ohr dürfen stellenweise so viel heller sein als die Hautfarbe (Nägel, Handfläche)
+NECK_DROP: float = 0.42                          # so weit rückt das Kinn zur Schulter hin (Anteil)
+SHOE_SIZE = np.array([0.84, 1.0, 0.88])          # Breite, Höhe, Länge im Verhältnis zum Blatt
 MATERIAL_FILE: str = """[gd_resource type="ShaderMaterial" format=3]
 
 [ext_resource type="Shader" path="res://assets/materials/villager.gdshader" id="1_shader"]
@@ -42,6 +45,7 @@ MATERIAL_FILE: str = """[gd_resource type="ShaderMaterial" format=3]
 resource_name = "{name}"
 shader = ExtResource("1_shader")
 shader_parameter/albedo_texture = ExtResource("2_albedo")
+shader_parameter/skin_calm = 0.0
 """
 
 
@@ -52,23 +56,10 @@ def sculpted_hand() -> tuple[tuple[np.ndarray, np.ndarray, np.ndarray], list[np.
     return hand.build(HAND_TRIANGLES), [plate[::2, ::2] for plate in hand.nails()]
 
 
-@cache
-def sculpted_ear() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    return sculpt.ear(EAR_TRIANGLES)
-
-
 @dataclass
 class Face:
-    """Masse des Kopfes in Bildpixeln ab Scheitel (y) und ab Körpermitte (x). Anteile gelten für fast alle Blätter."""
+    """Von Hand gemessen, in Bildpixeln ab Scheitel."""
     chin: float                     # Unterkante des Kinns
-    half: float                     # halbe Gesichtsbreite auf Augenhöhe, ohne Ohren
-    ear: tuple[float, float]        # Ohr von oben bis unten
-    ear_depth: float = -14.0        # Ohr in der Seitenansicht: Mitte ab Körperachse (negativ = hinten)
-    ear_width: float = 17.0         # so weit steht das Ohr seitlich ab
-    ear_long: float = 17.0          # halbe Breite des Ohrs von der Seite
-    neck: float = 0.0               # halbe Halsbreite (0 = aus dem Umriss)
-    skull: float = 0.0              # grösste Tiefe des Hinterkopfs (0 = unbegrenzt; für Zöpfe nötig)
-    hair_depth: float = 3.0         # so stark treten Haarsträhnen hervor (Pixel)
 
 
 @dataclass
@@ -80,16 +71,32 @@ class Look:
     recolor: list[Recolor] = field(default_factory=list)
     extras: Callable[["Person"], list] | None = None
     elder: bool = False
+    head: "person_head.HeadLook | None" = None
+    bare_legs: bool = False                      # Haut an den Beinen (Rock)
+    collar: float = 0.25                         # wo der Kragen beginnt: 0 = am gemalten Kinn, 1 = auf Schulterhöhe
 
 
 class Person:
     def __init__(self, name: str, look: Look) -> None:
         self.name, self.look, self.face = name, look, look.face
         self.sheet = PersonSheet(mt.IMAGES / "figuren" / (look.sheet + ".png"), look.recolor)
+        import person_head                                             # erst hier: person_head braucht Person aus dieser Datei
+        self.skin, self.hair = name + "_skin", name + "_hair"          # Materialien von Kopf und Händen
+        tall = 0.0
+        if look.head is not None:                                      # Kopf neu: Der gemalte ist wie bei Trickfiguren zu gross
+            share = person_head.head_share(look.height)
+            tall = share * (self.sheet.height - self.face.chin) / (1 - share)
         self.scale: float = look.height / self.sheet.height
+        self.chin: float = self.face.chin                              # Kinn und Scheitel des gebauten Kopfs in Bildpixeln
+        self.crown: float = 0.0
         self.texture = np.ones((TEXTURE, TEXTURE, 3), dtype=np.float32)
         self.parts: list[tuple[ms.Part, Callable[[Vector], fg.Weights], float]] = []
         self._measure_joints()
+        if look.head is not None:                                      # Der kleinere Kopf sitzt tiefer, sonst wäre der Hals zu lang
+            self.chin += NECK_DROP * max(self.shoulder_y - self.face.chin, 20)
+            self.crown = self.chin - tall
+            self.scale = look.height / (self.sheet.height - self.crown)
+        self.head = person_head.HeadFrame(self, look.head, tall) if look.head is not None else None
 
     # ------------------------------------------------------------------------------------ Umrechnen
 
@@ -155,14 +162,14 @@ class Person:
         return y
 
     def bones(self) -> fg.Bones:
-        p, j, chin = self.point, self.joints, self.face.chin
+        p, j, chin = self.point, self.joints, self.chin
         neck_y = chin + (self.shoulder_y - chin) * 0.45
         bones: fg.Bones = {
             "Hips": ("", p(0, self.hip_y, 0), p(0, self.waist_y, 0)),
             "Spine": ("Hips", p(0, self.waist_y, 0), p(0, (self.waist_y + self.shoulder_y) / 2, 0)),
             "Chest": ("Spine", p(0, (self.waist_y + self.shoulder_y) / 2, 0), p(0, neck_y, -6)),
             "Neck": ("Chest", p(0, neck_y, -6), p(0, chin - 14, -4)),
-            "Head": ("Neck", p(0, chin - 14, -4), p(0, 0, 0))}
+            "Head": ("Neck", p(0, chin - 14, -4), p(0, self.crown, 0))}
         for side, sign in (("Right", -1), ("Left", 1)):
             shoulder, elbow, wrist, tip = (j[side + key] for key in ("Shoulder", "Elbow", "Wrist", "Tip"))
             bones[side + "Shoulder"] = ("Chest", p(sign * 18, shoulder[1], -4), p(*shoulder, 0))
@@ -189,12 +196,12 @@ class Person:
         self.parts.append((part, weights, smooth_angle))
 
     def add_grid(self, region: str, grid: np.ndarray, weights: Callable[[Vector], fg.Weights], caps: tuple[bool, bool],
-                 use_side: bool = True, bumps: float = 0.0, side_from: float = 0.0, inset: float = 0.97, temples: float = 0.0) -> None:
-        """Netz (Reihen, Seiten + 1, xyz) mit gebackener Textur. bumps: helle Haarsträhnen treten hervor."""
-        pixels = self.sheet.bake(grid, REGIONS[region][2], REGIONS[region][3], use_side, side_from, inset, temples)
+                 use_side: bool = True, move: Callable[[np.ndarray], np.ndarray] | None = None, side_from: float = 0.0, inset: float = 0.97) -> None:
+        """Netz (Reihen, Seiten + 1, xyz) mit gebackener Textur. move: verschiebt das Netz nach dem Backen."""
+        pixels = self.sheet.bake(grid, REGIONS[region][2], REGIONS[region][3], use_side, side_from, inset)
         self._paint(region, pixels)
-        if bumps > 0:
-            grid = self._raise_strands(grid, pixels, bumps)
+        if move is not None:
+            grid = move(grid)
         part = ms.Part()
         rows, sides = grid.shape[0] - 1, grid.shape[1] - 1
         for i in range(rows):
@@ -211,27 +218,6 @@ class Person:
                           self.name)
         self.add(part, weights)
 
-    def _raise_strands(self, grid: np.ndarray, pixels: np.ndarray, bumps: float) -> np.ndarray:
-        light = mt.luminance(pixels)
-        fine, coarse = mt.blur(light, 3), mt.blur(light, 22)
-        ys = np.linspace(0, light.shape[0] - 1, grid.shape[0]).astype(int)
-        xs = np.linspace(0, light.shape[1] - 1, grid.shape[1]).astype(int)
-        lift = np.clip((fine - coarse)[np.ix_(ys, xs)] / np.maximum(coarse[np.ix_(ys, xs)], 0.12) * 3.0, -1, 1) * bumps
-        lift[:, -1] = lift[:, 0]
-        # Nur Haare: Haut ist deutlich gelbroter und heller als die Haarfarbe.
-        hair = self.texture_sample_hair()
-        distance = np.abs(pixels[np.ix_(ys, xs)] / np.maximum(light[np.ix_(ys, xs)][..., None], 0.03)
-                          - hair / max(mt.luminance(hair), 0.03)).max(axis=2)
-        lift *= np.clip(1.4 - distance * 2.0, 0, 1) * (light[np.ix_(ys, xs)] < mt.luminance(hair) * 1.9)
-        middle = np.array([0.0, self.face.chin * 0.5, 0.0])
-        away = grid - middle
-        away /= np.maximum(np.linalg.norm(away, axis=2, keepdims=True), 1e-6)
-        return grid + away * lift[..., None]
-
-    def texture_sample_hair(self) -> np.ndarray:
-        x, y = np.meshgrid(np.arange(-20, 21, 4), np.arange(18, 50, 4))
-        return np.median(self.sheet.back.color(x, y).reshape(-1, 3), axis=0)
-
     @staticmethod
     def ring(y: float, center: float, half: float, front: float, back: float, sides: int, square: float = 2.0,
              square_back: float = 0.0) -> np.ndarray:
@@ -244,94 +230,12 @@ class Person:
 
     # ------------------------------------------------------------------------------------ Körperteile
 
-    def build_head(self) -> None:
-        sheet, face = self.sheet, self.face
-        chin = int(face.chin)
-        half = np.minimum(-sheet.outline_left[:chin], sheet.outline_right[:chin]).astype(float)
-        half = (half + (sheet.outline_right[:chin] - sheet.outline_left[:chin]) / 2) / 2
-        front, back = sheet.depth_front[:chin].copy(), sheet.depth_back[:chin].copy()
-        rows = np.arange(chin)
-        # Seitenmitte des Kopfs liegt etwas vor der Körperachse; oben schliesst die Haube rund.
-        ear_top, ear_bottom = face.ear
-        jaw = face.half * np.sqrt(np.clip(1 - (np.clip((rows - ear_top) / (chin - ear_top), 0, 1)) ** 2.6, 0, 1))
-        into = np.clip((rows - (ear_top - 14)) / 18.0, 0, 1)
-        half = half * (1 - into) + np.maximum(jaw, 6) * into
-        edge = int(ear_top - 16)
-        half_back = np.where(rows < edge, half, half[edge] + (face.half * 0.72 - half[edge])
-                             * np.clip((rows - edge) / (chin - edge), 0, 1) ** 1.4)
-        # Nase: höchste Stelle über der Linie Brauen–Oberlippe
-        size = float(chin)
-        band = np.arange(int(ear_top), int(chin - size * 0.10))
-        chord = front[band[0]] + (front[band[-1]] - front[band[0]]) * (band - band[0]) / (band[-1] - band[0])
-        stick_out = front[band] - chord
-        nose_y = float(band[int(np.argmax(stick_out))])
-        nose = float(stick_out.max()) * 0.72
-        y0, y1 = int(nose_y - size * 0.13), int(nose_y + size * 0.055)
-        front[y0:y1] = np.minimum(front[y0:y1], np.linspace(front[y0], front[y1], y1 - y0))
-        front = smooth(front, 7)
-        if face.skull > 0:
-            back = np.minimum(back, face.skull)
-        back = smooth(back, 7)
-        under = np.clip((rows - (chin - size * 0.13)) / (size * 0.13), 0, 1)     # Kinn läuft nach unten zu
-        front = front * (1 - 0.30 * under ** 3)
-        nape = np.clip((rows - ear_bottom) / max(chin - ear_bottom, 1), 0, 1)
-        back = back * (1 - 0.55 * nape)
-        ys = np.concatenate([[0.5, 3, 7], np.linspace(12, chin - 1, 33)])
-        grid = []
-        for y in ys:
-            i = int(min(y, chin - 1))
-            flat = 1.0 if y >= 12 else 0.72
-            ring = self.ring(y, 0, max(half[i] * flat, 3), max(front[i] * flat, 3), max(back[i] * flat, 3), HEAD_SIDES, 2.15, 2.4)
-            away = (ring[:, 0] / (size * 0.078)) ** 2 + ((y - nose_y) / (size * 0.072)) ** 2
-            bump = nose * np.exp(-away ** 1.5)                  # rund, nicht spitz
-            ring[:, 2] += bump * (ring[:, 2] > 0)
-            behind = np.clip(-ring[:, 2] / max(back[i], 1), 0, 1) ** 0.7    # Haare hinter den Ohren sind breiter
-            ring[:, 0] *= 1 + behind * (max(half_back[i] / max(half[i], 1), 1.0) - 1)
-            grid.append(ring)
-        self.add_grid("head", np.array(grid), lambda p: {"Head": 1.0}, (True, True), bumps=face.hair_depth, temples=ear_top - 2)
-        self.nose_y, self.face_front = nose_y, front
-        self._build_neck(chin)
-        self._build_ears()
-
-    def _build_neck(self, chin: int) -> None:
-        sheet, face = self.sheet, self.face
-        neck = face.neck or min(-sheet.outline_left[chin + 4], sheet.outline_right[chin + 4], face.half * 0.62)
-        axis = -0.10 * face.half
-        ys = np.linspace(chin - 26, max(self.shoulder_y, chin + 30), 6)
-        grid = np.array([self.ring(y, 0, neck * (1 + 0.05 * i), neck * 0.86 + axis, neck * 0.95 - axis, 16)
-                         for i, y in enumerate(ys)])
-        self.skin = np.median(sheet.front.color(*np.meshgrid(np.arange(-12, 13, 3), np.arange(chin - 16, chin - 8, 2))).reshape(-1, 3), axis=0)
-        pixels = np.ones((8, 8, 3), dtype=np.float32) * self.skin * 0.93
-        self.add_grid("neck", grid, self.head_weights, (False, False))
-        self._paint("neck", pixels)
-        self._paint("skin", np.ones((8, 8, 3), dtype=np.float32) * self.skin)
-        x, y = np.meshgrid(np.linspace(-34, 34, 136), np.linspace(20, 62, 70))
-        self._paint("hair", sheet.back.color(x, y))
-
-    def _build_ears(self) -> None:
-        """Modellierte Ohrmuschel aus player_sculpt.py, auf Höhe, Länge und Breite aus Face gestreckt."""
-        face = self.face
-        top, bottom = face.ear
-        if face.ear_width <= 0:
-            return
-        x, y = np.meshgrid(np.linspace(-0.4, 0.4, 9) * face.ear_long + face.ear_depth, np.linspace(top + 8, bottom - 8, 12))
-        self._paint_skin("ear", self.sheet.side.color(x, y))
-        points, faces, tones = sculpted_ear()
-        u, v, w = (points - (9.0, 0.0, 0.0)).T                # u nach hinten, v nach unten, w vom Kopf weg
-        tall, wide = (bottom - top) / 36.0, face.ear_width / 17.0
-        long = face.ear_long * 0.62 / 10.0
-        lean = math.radians(24)                               # hinten steht die Muschel vom Kopf ab
-        out = face.half * 0.93 + (6.0 + u * math.sin(lean) + w * math.cos(lean)) * wide - np.clip(v - 4, 0, 20) * 0.18
-        depth = face.ear_depth - (u * math.cos(lean) - w * math.sin(lean)) * long - v * 0.10
-        for side in (-1, 1):
-            part = ms.Part()
-            self._skin_clay(part, "ear", np.stack([side * out, (top + bottom) / 2 + v * tall, depth], axis=1), faces, tones)
-            self.add(part, lambda p: {"Head": 1.0})
-
     def build_torso(self) -> None:
         sheet = self.sheet
         neck_row = int(self.face.chin) + int(np.argmin((sheet.outline_right - sheet.outline_left)[
             int(self.face.chin) - 12:int(self.face.chin) + 20])) - 12
+        if self.look.head is not None:                              # der gemalte dicke Hals fällt weg
+            neck_row = int(self.face.chin + max(self.shoulder_y - self.face.chin, 20) * self.look.collar)
         end = sheet.split + 5
         ys = np.concatenate([np.linspace(neck_row, sheet.armpit, 12), np.linspace(sheet.armpit + 8, end, 18)])
         runs_ = np.array([sheet.body_run(int(y)) for y in range(end + 1)])
@@ -356,8 +260,17 @@ class Person:
         middle = last.mean(axis=0)
         inner[:, [0, 2]] = middle[[0, 2]] + (last[:, [0, 2]] - middle[[0, 2]]) * 0.86
         inner[:, 1] -= 10
-        self.torso_rows = (ys, np.array(grid))
-        self.add_grid("torso", np.array([collar] + grid + [inner]), self.torso_weights, (True, True), use_side=False, inset=0.94)
+        close = None
+        if self.look.head is not None:
+            def close(rows: np.ndarray) -> np.ndarray:              # Kragen und Schultern laufen zum neuen, schlankeren Hals zusammen
+                rows, neck = rows.copy(), self.head.neck_half + 7.0
+                for row in rows:
+                    half = np.ptp(row[:, 0]) / 2
+                    share = np.clip((self.shoulder_y - row[:, 1].mean()) / max(self.shoulder_y - neck_row, 1), 0, 1) ** 1.9
+                    row[:, [0, 2]] *= 1 + (min(neck / half, 1) - 1) * share
+                return rows
+        self.torso_rows = (ys, close(np.array(grid)) if close else np.array(grid))
+        self.add_grid("torso", np.array([collar] + grid + [inner]), self.torso_weights, (True, True), use_side=False, inset=0.94, move=close)
 
     def build_leg(self, side: int) -> None:
         sheet = self.sheet
@@ -385,7 +298,9 @@ class Person:
             left, right = sheet.leg_run(max(i, int(self.shoe_y) + 3), side)
             shoe.append(self.ring(y, (left + right) / 2 * 0.5 + center * 0.5, (right - left) / 2, max(sheet.depth_front[i], 8),
                                   max(sheet.depth_back[i], 8), 18, 2.4))
-        self.add_grid(f"shoe{side}", np.array(shoe), self.leg_weights(name), (True, True))
+        middle = np.array([center, sheet.height, 0.0])          # gemalt sind die Schuhe klobig
+        self.add_grid(f"shoe{side}", np.array(shoe), self.leg_weights(name), (True, True),
+                      move=lambda grid: middle + (grid - middle) * SHOE_SIZE)
 
     def build_arm(self, side: int) -> None:
         name = "Right" if side < 0 else "Left"
@@ -426,13 +341,13 @@ class Person:
             flat = wrist + p[..., :1] * long * along - p[..., 2:] * wide * 1.2 * outward
             return np.concatenate([flat, p[..., 1:2] * wide], axis=-1)
 
-        if side < 0:                                          # Hautfarbe vom Handrücken im Blatt, für beide Hände gleich
+        if side < 0:                                          # Hautfarbe vom Handrücken im Blatt
             spot = wrist + along * size * 0.28
             x, y = np.meshgrid(np.arange(-7, 8, 2) + spot[0], np.arange(-9, 10, 2) + spot[1])
-            self._paint_skin("hand", self.sheet.front.color(x, y))
+            self._measure_skin(self.sheet.front.color(x, y))
         (points, faces, tones), nails = sculpted_hand()
         part = ms.Part()
-        self._skin_clay(part, "hand", place(points), faces, tones)
+        self._skin_clay(part, place(points), faces, tones)
         for plate in nails:
             rows, columns = plate.shape[:2]
             index = np.arange(rows * columns).reshape(rows, columns)
@@ -446,28 +361,25 @@ class Person:
             bulge = world[index[middle, columns // 2]] - world[index[middle, [0, -1]]].mean(axis=0)
             if normal @ bulge < 0:                            # der Nagel wölbt sich nach aussen
                 triangles = triangles[:, ::-1]
-            self._skin_faces(part, "hand", place(flat), triangles, np.repeat(sculpt.NAIL[None, :] / sculpt.TONE_GAIN, len(flat), axis=0))
+            self._skin_faces(part, place(flat), triangles, np.repeat(sculpt.NAIL[None, :] / sculpt.TONE_GAIN, len(flat), axis=0), sculpt.NAIL_UV)
         self.add(part, lambda p: {name + "Hand": 1.0})
 
-    def _paint_skin(self, region: str, samples: np.ndarray) -> None:
-        """Eine Hautfarbe aus dem Blatt: Mittel ohne die dunkelsten Stellen (gemalte Schatten)."""
+    def _measure_skin(self, samples: np.ndarray) -> None:
+        """Gemalte Hautfarbe: Mittel ohne die dunkelsten Stellen (Schatten)."""
         colors = samples.reshape(-1, 3)
         light = mt.luminance(colors)
-        color = np.median(colors[light >= np.quantile(light, 0.25)], axis=0)
-        # Alle drei Anteile gleich stark aufhellen: Stösst nur Rot an die Grenze, wird die Haut gelb.
-        self._paint(region, np.ones((8, 8, 3), dtype=np.float32) * color * min(LIGHTER, 1 / float(color.max())))
+        self.painted_skin = np.median(colors[light >= np.quantile(light, 0.25)], axis=0)
 
-    def _skin_clay(self, part: ms.Part, region: str, points: np.ndarray, faces: np.ndarray, tones: np.ndarray) -> None:
+    def _skin_clay(self, part: ms.Part, points: np.ndarray, faces: np.ndarray, tones: np.ndarray) -> None:
         """Geschlossenes Teil aus player_sculpt.py; dreht die Aussenseite nach aussen (gespiegelte Körperseite)."""
         a, b, c = (np.array([tuple(self.point(*p)) for p in points])[faces[:, i]] for i in range(3))
-        self._skin_faces(part, region, points, faces if float((a * np.cross(b, c)).sum()) > 0 else faces[:, ::-1], tones)
+        self._skin_faces(part, points, faces if float((a * np.cross(b, c)).sum()) > 0 else faces[:, ::-1], tones)
 
-    def _skin_faces(self, part: ms.Part, region: str, points: np.ndarray, faces: np.ndarray, tones: np.ndarray) -> None:
-        """Die Hautfarbe kommt aus dem Feld region, Schatten, Rötung und helle Stellen aus den Eckenfarben."""
-        shades = np.clip(tones * sculpt.TONE_GAIN / sculpt.SKIN_TONE / LIGHTER, 0, 1)
-        uv = self.uv(region, 0.5, 0.5)
+    def _skin_faces(self, part: ms.Part, points: np.ndarray, faces: np.ndarray, tones: np.ndarray, base: float = sculpt.SKIN_UV) -> None:
+        """Haut mit Poren (player_skin.gdshader): Schatten, Rötung und helle Stellen aus den Eckenfarben."""
         for order in faces:
-            part.face([self.point(*points[i]) for i in order], [uv] * 3, self.name, [tuple(map(float, shades[i])) for i in order])
+            corners = points[order]
+            part.face([self.point(*c) for c in corners], sculpt.skin_uvs(corners, base), self.skin, [tuple(map(float, tones[i])) for i in order])
 
     # ------------------------------------------------------------------------------------ Zubehör
 
@@ -481,26 +393,20 @@ class Person:
         away = np.array([point[0] - ring[:, 0].mean(), 0.0, point[2]])
         return point + away / max(np.linalg.norm(away), 1e-6) * lift
 
-    def loft(self, part: ms.Part, rings: list[np.ndarray], color: ms.Color = ms.WHITE, region: str = "white",
-             caps: tuple[bool, bool] = (True, True)) -> None:
-        """Freies Netz aus Ringen (von oben nach unten). region «hair» nimmt die Haarstruktur, sonst zählt nur color."""
+    def loft(self, part: ms.Part, rings: list[np.ndarray], color: ms.Color = ms.WHITE, caps: tuple[bool, bool] = (True, True)) -> None:
+        """Freies Netz aus Ringen (von oben nach unten) in einer Farbe."""
         sides = len(rings[0]) - 1
-
-        def uv(row: int, k: int) -> tuple[float, float]:
-            if region == "white":
-                return self.uv(region, 0.5, 0.5)
-            return self.uv(region, 0.5 + 0.5 * math.cos(k / sides * math.tau), 0.05 + 0.9 * (row % 4) / 3)
-
+        uv = self.uv("white", 0.5, 0.5)
         for i in range(len(rings) - 1):
             for k in range(sides):
                 cells = [(i, k), (i, k + 1), (i + 1, k + 1), (i + 1, k)]
-                part.face([self.point(*rings[r][c]) for r, c in cells], [uv(*c) for c in cells], self.name, color)
+                part.face([self.point(*rings[r][c]) for r, c in cells], [uv] * 4, self.name, color)
         for row, wanted in ((0, caps[0]), (len(rings) - 1, caps[1])):
             if wanted:
                 order = list(range(sides))
                 if row == 0:
                     order.reverse()
-                part.face([self.point(*rings[row][k]) for k in order], [uv(row, k) for k in order], self.name, color)
+                part.face([self.point(*rings[row][k]) for k in order], [uv] * sides, self.name, color)
 
     def tube(self, part: ms.Part, path: list, radii: list[float], color: ms.Color, sides: int = 8) -> None:
         first = len(part.uvs)
@@ -514,7 +420,7 @@ class Person:
         return self.sheet.height - point.z / self.scale
 
     def head_weights(self, point: Vector) -> fg.Weights:
-        chin = self.face.chin
+        chin = self.chin
         return fg.chain_weights(-self.pixel_y(point), ["Chest", "Neck", "Head"], [-(chin + 22), -(chin - 8)], 9)
 
     def torso_weights(self, point: Vector) -> fg.Weights:
@@ -544,9 +450,25 @@ class Person:
 
     # ------------------------------------------------------------------------------------ Zusammenbau
 
+    def _natural_skin(self, wanted: tuple[float, float, float]) -> None:
+        """Gemalte Haut an Armen, Hals und Beinen bekommt den Hautton von Kopf und Händen; Licht und Schatten bleiben."""
+        painted = self.painted_skin
+        places = [("arm-1", 0.35, 1.0), ("arm1", 0.35, 1.0), ("torso", 0.0, 0.25)]                    # Feld, von, bis (Anteil der Höhe)
+        if self.look.bare_legs:
+            places += [("leg-1", 0.0, 1.0), ("leg1", 0.0, 1.0)]
+        for region, first, last in places:
+            x, y, width, height = REGIONS[region]
+            area = self.texture[y + int(height * first):y + int(height * last), x:x + width]
+            light = np.maximum(area.max(axis=2, keepdims=True), 0.02)
+            distance = np.abs(area / light - painted / painted.max()).max(axis=2, keepdims=True)
+            share = np.clip((0.15 - distance) / 0.05, 0, 1) * np.clip((light / painted.max() - 0.42) / 0.15, 0, 1)
+            new = np.array(wanted) * np.clip(light / painted.max(), 0.72, 1.08)
+            area[:] = area * (1 - share) + new * share
+
     def build(self) -> bpy.types.Object:
-        self.build_head()
         self.build_torso()
+        import person_head
+        person_head.build(self, self.look.head)
         for side in (-1, 1):
             self.build_leg(side)
             self.build_arm(side)
@@ -560,12 +482,12 @@ class Person:
             fg.bind(obj, rig, weights)
             objects.append(obj)
         fg.join("Body", objects)
+        self._natural_skin(self.look.head.skin)
         x, y, width, height = REGIONS["white"]
         self.texture[y:y + height, x:x + width] = 1.0
         mt.save(self.name, self.texture)
         material = mx.REPO_ROOT / "assets" / "materials" / "models" / f"{self.name}.tres"
-        if not material.exists():
-            material.write_text(MATERIAL_FILE.format(name=self.name), encoding="utf-8", newline="\n")
+        material.write_text(MATERIAL_FILE.format(name=self.name), encoding="utf-8", newline="\n")
         slope = self.joints["LeftAlong"]
         arm_angle = math.degrees(math.atan2(abs(slope[0]), slope[1]))
         moves.add_all(rig, moves.hanging_arms(arm_angle, self.look.elder), self.look.elder)

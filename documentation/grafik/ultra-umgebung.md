@@ -118,7 +118,7 @@ Farbton und Wind stehen in `assets/materials/models/scan_*.tres` und lassen sich
 
 Stehendes Totholz, umgestürzter Stamm, Pilze, Brombeeren, Schilf und Blumenwiese. Dafür passte kein Scan, oder das
 Spiel braucht die genaue Form (Kollision, Hinweis einer Aufgabe). Häuser behalten ihre Modelle und bekommen natürliche Farben. Die Leute im Dorf
-haben einen echten Hautton (`villager.gdshader`), ihre Gesichter sind aber weiterhin gemalt.
+haben seit E-114 denselben modellierten Kopf wie die Spielfigur ([Modelle erstellen](modelle-erstellen.md)).
 
 ## Prüfen
 
