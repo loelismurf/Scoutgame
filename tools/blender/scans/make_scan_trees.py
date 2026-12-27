@@ -232,7 +232,7 @@ def build(name: str) -> None:
 
     near = stage(False)
     if has_far:
-        impostor.add_far_stage([near], name, width=tree.far_width, height=tree.height, far_from=far_from, bark_shade=0.35)
+        impostor.add_round_far_stage([near], name, width=tree.far_width, height=tree.height, far_from=far_from, bark_shade=0.35)
     middle = stage(True)
     near["visible_to"] = middle["visible_from"] = MID_FROM
     if has_far:

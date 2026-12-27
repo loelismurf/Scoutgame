@@ -1,6 +1,7 @@
 # Frisuren der Spielfigur (läuft IN Blender) nach dem Blatt char_hair_concept: eine dünne Haube auf der Kopfhaut und
 # darüber einzelne Strähnen. Eine Strähne ist ein flacher, spitz zulaufender Schlauch entlang eines Pfads.
-# Alles ist hell gefärbt; die Haarfarbe kommt im Spiel dazu (player_hair.tres).
+# Alles ist hell gefärbt; die Haarfarbe kommt im Spiel dazu (player_hair.gdshader). Eckenfarbe: Helligkeit, Weg zur Spitze, Abstand
+# vom Rand – daraus macht der Shader feine, auslaufende Spitzen.
 #
 # Neue Frisur: Funktion schreiben, die Strähnen in ein Piece legt, und in STYLES eintragen.
 
@@ -59,7 +60,7 @@ class Strands:
         rows = np.linspace(0, 1, 13)
         points = np.array([[ps.scalp(a, max(t, 0.02) * line(a), lift * (1 - 0.8 * t ** 4)) for a in angles] for t in rows])
         uvs = np.stack(np.broadcast_arrays(angles[None, :] / 360 * 5, -rows[:, None] * 0.8), axis=-1)
-        self.piece.grid(points, uvs, np.full((13, 57, 1), shade), caps=(True, False))
+        self.piece.grid(points, uvs, np.broadcast_to(np.array([shade, 0.0, 1.0]), (13, 57, 3)), caps=(True, False))
         for n in range(110 if fringe else 0):
             a = n / 110 * 360 + self.rng.uniform(-1.5, 1.5)
             end = line(a)
@@ -68,9 +69,11 @@ class Strands:
                       5.5, 1.3, 0.05, shade * 1.15, 1.0, 3, 0)
 
     def lock(self, path: list, width: float, thick: float, tip: float = 0.12, shade: float = 1.0, root: float = 0.55,
-             least: int = 4, finer: int = 4) -> None:
+             least: int = 4, finer: int = 4, fray: float | None = None) -> None:
         """Eine Strähne. path: Punkte vom Ansatz zur Spitze; least: mindestens so viele Stufen.
         finer: Die Strähne besteht aus einem schmaleren Kern und so vielen dünnen Nebensträhnen, die leicht auseinanderlaufen."""
+        # Stumpfe Enden (Zöpfe, zum Haargummi gezogen) fransen kaum aus, spitze ganz.
+        fray = float(np.clip(1.15 - tip * 1.6, 0.25, 1)) if fray is None else fray
         path = sculpt.spline(path, len(path) * 3) if len(path) > 2 else np.array(path, dtype=float)
         if finer > 0:
             along = path[-1] - path[0]
@@ -85,7 +88,7 @@ class Strands:
                 high = self.rng.uniform(0.15, 0.75) * thick * (0.4 + 0.6 * np.sin(np.clip(t * 1.2, 0, 1) * math.pi)) + self.rng.uniform(-0.1, 0.5) * thick * t ** 2
                 reach = self.rng.uniform(0.86, 1.05)
                 strand = path[0] + (path - path[0]) * reach + side * spread + out * high
-                self.lock(strand, width * self.rng.uniform(0.30, 0.48), thick * 0.50, tip * 0.25, shade * self.rng.uniform(0.88, 1.10), min(root, 0.75), least, 0)
+                self.lock(strand, width * self.rng.uniform(0.30, 0.48), thick * 0.50, tip * 0.25, shade * self.rng.uniform(0.88, 1.10), min(root, 0.75), least, 0, fray)
             width, thick, tip = width * 0.80, thick * 0.70, tip * 0.25
         length = float(np.linalg.norm(np.diff(path, axis=0), axis=1).sum())
         steps = int(np.clip(round(length / (6.0 if finer > 0 else 8.0)), least, 26))       # kurze Strähnen brauchen wenig Stufen (Budget)
@@ -105,14 +108,15 @@ class Strands:
         light = [0.78, 1.04, 1.04, 0.78, 0.78]
         if finer == 0:                                         # dünne Strähnen: zwei Flächen genügen, die Unterseite sieht niemand
             profile, light = [(1.0, -0.1), (0.0, 0.95), (-1.0, -0.1)], [0.80, 1.06, 0.80]
+        middle = [0.0, 1.0, 1.0, 0.0, 0.0] if finer > 0 else [0.0, 1.0, 0.0]
         start, tone = self.rng.random(), shade * self.rng.uniform(0.90, 1.06)
         reach = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))])
         points, uvs, shades = [], [], []
         for i in range(steps):
             points.append([path[i] + side[i] * a * width * size[i] * 0.5 + out[i] * b * thick * size[i] for a, b in profile])
             uvs.append([(start + k / 4 * width / 45, -reach[i] / 110) for k in range(len(profile))])
-            shades.append([[value * tone * (0.80 + 0.20 * min(t[i] * 3, 1))] for value in light])
-        self.piece.grid(np.array(points), np.array(uvs), np.clip(np.array(shades), 0, 1.1), caps=(finer > 0, finer > 0), flip=True)
+            shades.append([(value * tone * (0.80 + 0.20 * min(t[i] * 3, 1)), t[i] * fray, 1 - (1 - inner) * fray) for value, inner in zip(light, middle)])
+        self.piece.grid(np.array(points), np.array(uvs), np.clip(np.array(shades), 0, 1), caps=(finer > 0, finer > 0), flip=True)
 
     def nape(self, count: int, width: float = 13, thick: float = 4) -> None:
         """Kurze Strähnen am Hinterkopf bis zum Haaransatz im Nacken und um die Ohren."""
@@ -168,8 +172,8 @@ class Strands:
         b_axis = np.cross(up, a_axis)
         rows = [[middle + up * h + (a_axis * math.cos(a) + b_axis * math.sin(a)) * radius * r for a in np.linspace(0, math.tau, 13)]
                 for h, r in ((-tall, 0.8), (-tall * 0.8, 1.05), (tall * 0.8, 1.05), (tall, 0.8))]
-        self.piece.grid(np.array(rows), np.zeros((4, 13, 2)), np.full((4, 13, 1), 0.18))
-        self.piece.grid(np.array(rows), np.zeros((4, 13, 2)), np.full((4, 13, 1), 0.18), flip=True)
+        self.piece.grid(np.array(rows), np.zeros((4, 13, 2)), np.broadcast_to(np.array([0.18, 0.0, 1.0]), (4, 13, 3)))
+        self.piece.grid(np.array(rows), np.zeros((4, 13, 2)), np.broadcast_to(np.array([0.18, 0.0, 1.0]), (4, 13, 3)), flip=True)
 
     def parted(self, part: list[np.ndarray], tips: list[tuple[float, float]], lifts: tuple[float, float, float], width: float,
                thick: float, fall: Callable | None = None, **options) -> None:

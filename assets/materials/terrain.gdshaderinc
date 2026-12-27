@@ -57,6 +57,7 @@ group_uniforms Naesse;
 global uniform float wetness;
 // Farbfaktor für Sand und Erde (Grafikprofil: earth_tint).
 global uniform vec3 earth_tint;
+#include "res://assets/materials/natural_tones.gdshaderinc"
 uniform int sand_layer : hint_range(-1, 7) = 4;
 #include "res://assets/materials/puddles.gdshaderinc"
 // So dunkel und so glatt wird ganz nasser Boden.
@@ -388,7 +389,7 @@ void fragment() {
 	float macro = texture(macro_noise, world_position.xz / macro_size).r;
 	albedo *= mix(1.0 - macro_strength, 1.0 + macro_strength, macro);
 	float grey = dot(albedo, vec3(0.299, 0.587, 0.114));
-	albedo = mix(vec3(grey), albedo, saturation) * brightness;
+	albedo = natural_tones(mix(vec3(grey), albedo, saturation) * brightness);
 
 	vec3 normal = normalize(base_normal + bump_sum * normal_strength);
 	// 4. Nasser Boden ist dunkler und glänzt; Mulden (macro) mehr als Buckel.

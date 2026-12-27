@@ -749,3 +749,6 @@ Doku: [Reiten](../gameplay/reiten.md).
 | X18 | Mehrspieler: ohne, mit falschem und mit richtigem Einladungscode beitreten | Nur mit dem richtigen; beim zweiten Mal braucht es keinen Code mehr | [Netzwerk](../multiplayer/netzwerk.md) | ☐ | |
 | X19 | Eule, Imhof, Mia, Jonas, Noa und Rover von der Seite ansehen | Keine Hautstreifen im Haar, kein oranger Kragen | [Aussehen](../gameplay/aussehen.md) | ☐ | |
 | X20 | Bildrate (Grafik-Einstellungen) im Dorf, im Wald und am See notieren, wenn sonst nichts läuft | «Hoch» 60 oder mehr; Schatten der Bäume springen beim Gehen nicht auffällig | [Grafikprofile](../architecture/grafikprofile.md) | ☐ | |
+| X21 | Profile «Hoch», «Ultra» und «Max» nacheinander wählen, durch Wald und Dorf gehen | Überall gescannte Bäume und natürliche Farben; ferne Bäume wirken rund. «Mittel» ist sichtbar einfacher | [Grafikprofile](../architecture/grafikprofile.md) | ☐ | |
+| X22 | Am Dorfbrunnen und am Trog auf der Alp stehen bleiben | Wasser fällt, Ringe laufen nach aussen, es spritzt und plätschert leise | [Effekte](../grafik/effekte.md) | ☐ | |
+| X23 | Aussehen: alle Frisuren und Hüte durchprobieren, von allen Seiten ansehen | Haare laufen fein aus, keine Kopfhaut sichtbar, Hüte und Brillen sitzen | [Aussehen](../gameplay/aussehen.md) | ☐ | |

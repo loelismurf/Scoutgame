@@ -89,7 +89,8 @@ def fountain(part: ms.Part, rng: random.Random) -> None:
         ms.slab(part, (wall_width, 1.2 - wall_width, height - 0.01), at(side * (1.2 - wall_width / 2), middle, height / 2 - 0.005),
                 rng, 0.03, color=tone(rng))
     ends = [(-1.08, -0.48), (1.08, -0.48), (1.08, 0.48), (-1.08, 0.48)]
-    part.face([Vector((x, middle + y, 0.61)) for x, y in ends], ends, "water_basin")
+    part.face([Vector((x, middle + y, 0.61)) for x, y in ends], [(x, middle + y + 0.02) for x, y in ends], "water_basin")     # Abstand vom Strahl
+    part.face([Vector((x, middle + y, 0.12)) for x, y in ends], [(x / 1.2, y / 1.2) for x, y in ends], "rock", (0.42, 0.42, 0.40))
     ms.slab(part, (0.33, 0.33, 1.42), at(0, -0.5875, 0.71), rng, 0.035, color=tone(rng))      # Brunnenstock
     ms.slab(part, (0.40, 0.35, 0.12), at(0, -0.5875, 1.46), rng, 0.02, color=tone(rng))
     ms.slab(part, (0.30, 0.30, 0.10), at(0, -0.5875, 1.55), rng, 0.04, moss=0.7, color=tone(rng))
@@ -98,7 +99,8 @@ def fountain(part: ms.Part, rng: random.Random) -> None:
     first = len(part.uvs)
     ms.tube(part, spout, [0.03, 0.028, 0.028, 0.03], 7, mx.PALETTE_MATERIAL_NAME, caps=("", mx.PALETTE_MATERIAL_NAME))
     part.uvs[first:] = [iron] * (len(part.uvs) - first)
-    ms.tube(part, [Vector((0, y, z)) for y, z in ((-0.06, 1.17), (-0.03, 0.95), (-0.02, 0.61))], [0.018, 0.015, 0.022], 5,
+    ms.tube(part, [Vector((0, y, z)) for y, z in ((-0.06, 1.17), (-0.05, 1.10), (-0.04, 0.98), (-0.03, 0.84), (-0.02, 0.72), (-0.02, 0.60))],
+            [0.026, 0.025, 0.023, 0.024, 0.027, 0.034], 10,
             "water_basin")      # Wasserstrahl
     ms.mossy_foot(part, 0.12, 0.7)
 

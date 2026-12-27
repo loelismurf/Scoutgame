@@ -531,7 +531,7 @@ Placer('Pfadiheim', 0, 0.0, -26, FACING['s']).part('res://scenes/world/places/fa
 # Dorfplatz mit Pflaster, Brunnen und Bäumen
 plaza = Placer('Dorfplatz', 0, VILLAGE_Y, 115, 0)
 plaza.part(PLACES + 'lw_plaza.glb', (0, 0, 0), node='Pflaster')
-plaza.part(PLACES + 'lw_fountain.glb', (-8, 0, 0), FACING['e'], node='Brunnen')
+plaza.part('res://scenes/world/places/village_fountain.tscn', (-8, 0, 0), FACING['e'], node='Brunnen')
 for i, (tx, tz) in enumerate([(-12, -12), (-12, 12), (12, -14), (12, 14)]):
     plaza.part(NATURE + 'tree_leaf.tscn', (tx, 0, tz), node='Platzbaum%d' % i,
                extra_basis=basis((0, math.degrees(i * 0.9), 0), (0.7, 0.7, 0.7)))   # im Dorf kleiner als im Wald
@@ -563,7 +563,7 @@ Placer('Bachsteg', 47.8, BRIDGE_Y, -75, math.pi / 2).part(PLACES + 'footbridge_s
 alp = Placer('Alp', *ALP, 0)
 for node, model, ax, az, facing in (('Wohnhaus', 'alp_farmhouse', -13, -3, 200), ('Stall', 'alp_barn', 2.5, -12, 180), ('Kaeserei', 'alp_dairy', 14, -2, 125),
                                     ('Hofladen', 'alp_farm_shop', 6.5, 13, 95), ('Trog', 'alp_trough', 0.5, -1.5, 15)):
-    alp.part(PLACES + model + '.glb', (ax, 0, az), math.radians(facing), node=node)
+    alp.part('res://scenes/world/places/alp_trough.tscn' if model == 'alp_trough' else PLACES + model + '.glb', (ax, 0, az), math.radians(facing), node=node)
     smoke_from(alp, model, (ax, 0, az), math.radians(facing), node)
 for i in range(22):                 # Zaun im Halbkreis, offen beim Weg
     turn = math.radians(8 + i * 7.8)

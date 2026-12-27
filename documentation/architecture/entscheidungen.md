@@ -1386,3 +1386,20 @@ Vorlage für neue Einträge:
 - Alternativen: alle Zonen vorab berechnen und mitliefern (rund 1 GB, bei jeder Änderung der Welt neu); C++-Erweiterung für das Gelände (erst nötig, wenn
   das hier nicht reicht, siehe E-101); alle Bäume in 32-m-Blöcken (5300 statt 3300 Zeichenaufrufe, ruckelte wieder).
 - Folgen: 2 von 1441 Bildern über 25 ms auf derselben Strecke, das längste 30 statt 67 ms. Wer auf Kollision weit weg vom Spieler angewiesen ist, muss `height_at()` benutzen.
+
+## E-113: Schöne Grafik in Hoch, Ultra und Max, vereinfachte nur in Mittel und tiefer
+
+- Datum: 2026-12-27 (E-111 und E-112 sind in anderen Arbeitszweigen vergeben)
+- Anlass: Der Entwickler fand die Grafik «wieder stark verschlechtert». Verloren war nichts: Die gescannten Bäume gab es nur im Profil Ultra, eingestellt war
+  «Hoch» mit den gemalten Pflanzen.
+- Entscheid: Gescannte Natur, räumliche Wolken, Spiegelungen, Pfützen und Bodenrelief gehören zu «Hoch», «Ultra» und neu «Max». «Mittel» und tiefer bleiben
+  gemalt und einfach. Die drei oberen Profile gibt es nur auf dem PC (`desktop_only`); auf Android ist der erste Start darum «Mittel».
+- Entscheid: Natürliche Farben (`natural_colors`). Die gemalten Texturen sind bunter als echte Wiesen und Ziegel; der Shader dämpft sie in den oberen Profilen,
+  statt dass jede Textur doppelt vorliegt.
+- Entscheid: Ferne Bäume sind eine Fläche mit acht Ansichten und Relief statt zweier gekreuzter Platten (`far_tree.gdshader`).
+- Entscheid: Die Spielfigur verlässt die Zeichentrick-Masse des Konzeptbilds: Kopf 8 % und Augen rund 20 % kleiner, Hals breiter, Haare mit feinen Spitzen.
+- Alternativen: «Hoch» gemalt lassen und nur den Standard auf «Ultra» stellen (dann hätten schwächere Karten gar keine schöne Stufe); neue Texturen für alles
+  (viel Handarbeit, doppelter Speicher).
+- Folgen: «Hoch» bleibt auf der RTX 3060 überall über 85 Bildern pro Sekunde, weil es wie «Ultra» 810 Zeilen rechnet und FSR 2 auffüllt
+  ([Messwerte](../grafik/ultra-umgebung.md#bildrate)). Diese Stufe war vorher in voller Auflösung etwas schärfer. Die Leute im Dorf sind weiterhin nach den gemalten Bildern gebaut und
+  wirken neben der Umgebung noch wie Trickfiguren.

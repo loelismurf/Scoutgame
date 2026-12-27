@@ -59,3 +59,4 @@ taa = true
 resolution_scale = 1.0
 sharp_lines = 810
 use_fsr = true
+natural_colors = 0.8

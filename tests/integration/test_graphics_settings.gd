@@ -63,7 +63,7 @@ func test_big_screens_are_filled_up_with_fsr() -> void:
 		return
 	Graphics.set_profile("hoch")
 	var lines: int = Graphics.current_profile().sharp_lines
-	assert_almost_eq(Graphics.effective_scale(1080), 1.0, 0.001, "Full HD bleibt voll")
+	assert_almost_eq(Graphics.effective_scale(lines), 1.0, 0.001, "kleine Fenster bleiben voll")
 	assert_almost_eq(Graphics.effective_scale(2160), lines / 2160.0, 0.001, "4K wird aufgefüllt")
 	Graphics.set_use_upscaling(false)
 	assert_almost_eq(Graphics.effective_scale(2160), 1.0, 0.001, "ausgeschaltet: jeder Bildpunkt")
@@ -126,6 +126,7 @@ func test_antialiasing_is_written_for_the_next_start() -> void:
 		pass_test("betrifft nur Forward+")
 		return
 	Graphics.set_profile("mittel")
+	Graphics.set_value(&"msaa", 4)
 	var override := ConfigFile.new()
 	assert_eq(override.load(Graphics.renderer_override_path), OK)
 	assert_eq(int(override.get_value("rendering", "anti_aliasing/quality/msaa_3d")), int(get_tree().root.msaa_3d))

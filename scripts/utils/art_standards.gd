@@ -37,6 +37,8 @@ static func material_problems(root: Node3D) -> PackedStringArray:
 	if root is GeometryInstance3D:
 		geometry.append(root)
 	for node: Node in geometry:
+		if node is EffectParticles:
+			continue  # Effekte aus scenes/effects/ haben eigene Materialien
 		if node is MeshInstance3D and not node is PaletteMesh:
 			problems.append_array(_foreign_materials(node as MeshInstance3D))
 		elif not node is PaletteMesh:

@@ -1423,6 +1423,9 @@ func _photo(from: Vector3, target: Vector3, file_name: String) -> void:
 	camera.make_current()
 	_player.visible = false
 	_hud.visible = false
+	var latest: int = Time.get_ticks_msec() + 30000
+	while world.ready_share(world.streamer.load_distance) < 1.0 and Time.get_ticks_msec() < latest:
+		await get_tree().process_frame  # sonst fehlen ferne Bäume auf dem Bild
 	if _measure_fps:
 		await _print_fps(file_name)
 	await _save(file_name)

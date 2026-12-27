@@ -42,6 +42,8 @@ func _visit(plan: SettlementPlan) -> Settlement:
 		for village: Settlement in get_tree().get_nodes_in_group(Settlement.GROUP):
 			if village.plan.id() == plan.id():
 				await wait_physics_frames(20)
+				# Ein Haus pro gezeichnetem Bild: Auf einem ausgelasteten PC sind das weniger als Physik-Schritte.
+				await wait_until(func() -> bool: return village.house_count() >= plan.houses_on(_clock.day(), _planner.config), 5.0)
 				return village
 	gut.p("%s bei %s: geladen %s, Figur bei %s" % [plan.name, plan.center, _world.streamer.loaded_zones(), _player.global_position])
 	return null
