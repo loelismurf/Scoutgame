@@ -195,6 +195,34 @@ func test_camp_ends_only_when_all_is_taken_down() -> void:
 	assert_true((_main.get_node("World/Interactables/Luca") as Npc).visible, "Luca ist zurück")
 
 
+# Der Abfall im Lager: [E] gibt es nur, wenn das Aufräumen dran ist, und danach nicht mehr.
+func test_camp_spots_are_offered_only_when_needed() -> void:
+	_start_camp()
+	await _stake()
+	var site: CampSite = get_tree().get_first_node_in_group(CampSite.GROUP)
+	var litter: TaskSpot = site.get_node("Aufraeumen")
+	var button: Interactable = litter.get_node("Interactable")
+	assert_true((site.get_node("Materialzelt/Interactable") as Interactable).enabled, "das Ämtli ist dran")
+	assert_false(button.enabled, "Aufräumen kommt erst am Schluss")
+	_camp().set_phase(CampState.TEARDOWN)
+	Server.camps.resume(PLAYER_ID)
+	assert_false(button.enabled, "zuerst die Zelte")
+	Server._process_quest_event(PLAYER_ID, QuestEvent.new(QuestEvent.OBJECT_INTERACTED, "camp_zelte"))
+	assert_true(button.enabled, "jetzt ist der Abfall dran")
+	var owner_id: String = site.get_meta(&"owner")
+	site.set_meta(&"owner", "jemand")
+	Client.needs_changed.emit()
+	assert_false(button.enabled, "in einem fremden Lager nicht")
+	site.set_meta(&"owner", owner_id)
+	Client.needs_changed.emit()
+	assert_true(button.enabled)
+	Server._process_quest_event(PLAYER_ID, QuestEvent.new(QuestEvent.OBJECT_INTERACTED, "camp_aufraeumen"))
+	Client.needs_changed.emit()
+	assert_false(button.enabled, "aufgeräumt, also kein [E] mehr")
+	await wait_seconds(TaskSpot.CLEAR_SECONDS + 0.2)
+	assert_false(litter.visible, "der Abfall ist weg")
+
+
 func test_full_backpack_does_not_block_the_end() -> void:
 	_start_camp()
 	await _stake()

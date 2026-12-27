@@ -141,7 +141,10 @@ func _update() -> void:
 		for body: Node in node.find_children("*", "StaticBody3D", true, false):
 			body.process_mode = Node.PROCESS_MODE_DISABLED if tents_down else Node.PROCESS_MODE_INHERIT
 	for interactable: Node in find_children("*", "Interactable", true, false):
-		if not String((interactable as Interactable).interaction_id).is_empty():
+		# Arbeitsstellen entscheiden selbst: [E] nur, wenn gerade etwas zu tun ist, und nur im eigenen Lager.
+		if interactable.get_parent() is TaskSpot:
+			(interactable.get_parent() as TaskSpot).refresh()
+		elif not String((interactable as Interactable).interaction_id).is_empty():
 			(interactable as Interactable).enabled = mine
 	if mine != _was_mine:
 		_was_mine = mine

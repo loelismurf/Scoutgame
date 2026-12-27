@@ -140,6 +140,21 @@ setzen (das Werkzeug wird nicht verbraucht). Objekte mit eigener Wirkung (Tafel,
 weil dort ja immer etwas passiert – nur Interactables mit `quest_only = true` (setzt `TaskSpot` selbst) erklären sich.
 Test: `tests/integration/test_interaction_feedback.gd`.
 
+**Wann gibt es [E], und wann liegt etwas da?** Den Hinweis [E] zeigt eine Arbeitsstelle nur, wenn eine eigene Aufgabe genau auf
+sie wartet; im Lager nur im eigenen. In einer Spielgruppe gibt es ihn auch sonst, weil man anderen helfen kann. Die Meldungen
+oben sieht man darum vor allem in der Gruppe oder wenn ein Werkzeug fehlt. Was zu sehen ist, bestimmen zwei Schalter am `TaskSpot`:
+
+| Schalter | Ohne Aufgabe | Mit Aufgabe | Nach dem Benutzen | Beispiele |
+|---|---|---|---|---|
+| keiner | zu sehen | zu sehen | bleibt | Teigtisch, Ofen |
+| `clears_away` | zu sehen | alle Stücke, [E] nur am aktuellen | weg, bis es die Aufgabe wieder gibt (`cooldown_minutes` der Quest) | Äste, Abfall, Laub |
+| `only_when_needed` | unsichtbar | nur, wenn die Stelle gerade dran ist | weg | Ferkel, Steinplätze der Geschichte |
+
+`clears_away` ist in `task_branches.tscn` und `task_litter.tscn` schon eingeschaltet, gilt also für jede Stelle mit diesen Szenen.
+Beides gilt für jede Person einzeln: Massgebend ist das eigene Quest-Tagebuch, der Server prüft beim Benutzen selbst. Wer Abfall
+aufhebt, nimmt ihn den anderen nicht weg. Tests: `tests/integration/test_quest_items.gd` (zwei Personen),
+`test_camp_building.gd` (Abfall im Lager).
+
 Designregeln aus dem Konzept (Kapitel 6), geprüft durch `test_game_data.gd`: jede Quest hat mindestens
 zwei verschiedene Zieltypen und höchstens ein Sammelziel.
 

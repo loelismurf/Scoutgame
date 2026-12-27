@@ -161,7 +161,9 @@ Zwei Bretter (beim Pfadiheim und auf dem Dorfplatz) zeigen dieselben, persönlic
 | Wiederholungs-Faktoren, Entdeckerbonus | `data/balancing/progression.tres` |
 
 **Neue gute Tat:** Datei in `data/quests/daily/` mit vorhandenen Zieltypen; braucht sie eine neue Stelle in der
-Welt, eine `TaskSpot`-Szene mit passender `interaction_id` in `scenes/world/tannental.tscn` setzen.
+Welt, eine `TaskSpot`-Szene mit passender `interaction_id` in `scenes/world/tannental.tscn` setzen. Hebt man dort etwas auf
+oder räumt es weg, zusätzlich `clears_away = true` (bei Ästen und Abfall schon gesetzt)
+→ [Arbeitsstellen](sammeln-quests-crafting-bauen.md).
 
 ### Tests
 
