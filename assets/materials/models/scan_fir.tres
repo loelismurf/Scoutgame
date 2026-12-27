@@ -9,8 +9,8 @@
 resource_name = "scan_fir"
 shader = ExtResource("1_shader")
 shader_parameter/albedo_texture = ExtResource("2_texture")
-shader_parameter/tint = Color(1.2, 1.25, 0.9, 1)
-shader_parameter/backlight_color = Color(0.1, 0.13, 0.04, 1)
+shader_parameter/tint = Color(0.744, 0.775, 0.558, 1)
+shader_parameter/backlight_color = Color(0.06, 0.078, 0.024, 1)
 shader_parameter/wind_strength = 0.12
 shader_parameter/detail_texture = ExtResource("tex_detail")
 shader_parameter/detail_color = 0.25

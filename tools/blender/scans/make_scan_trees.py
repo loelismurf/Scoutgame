@@ -15,6 +15,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import grown_wood  # noqa: E402
 import impostor  # noqa: E402
 import model_export as mx  # noqa: E402
 import model_shapes as ms  # noqa: E402
@@ -25,8 +27,8 @@ AREA: str = "scans"
 UP: Vector = Vector((0, 0, 1))
 FAR_FROM: float = 85.0
 # Mittlere Stufe: dieselben Zweige, aber flach und ohne feine Äste. Ab so vielen Metern. Gemessen wird ab der Mitte eines
-# 64-m-Blocks: Weniger als 30 (× Faktor des Profils) würde man direkt vor der Kamera sehen.
-MID_FROM: float = 30.0
+# 32-m-Blocks (ZoneBuilder.NEAR_CHUNK_SIZE): Weniger als 30 (× Faktor des Profils) würde man direkt vor der Kamera sehen.
+MID_FROM: float = 34.0
 
 
 @dataclass
@@ -188,7 +190,7 @@ def leafy(part: ms.Part, tree: Leafy, rng: random.Random, coarse: bool = False) 
             length = tree.spread * rng.uniform(0.26, 0.46)
             tip = base + away * length
             tip.z = min(tip.z, dome(tip))
-            twig = branch(base, tip, thick * 0.30, thick * 0.10, 4, 0.05, fine)
+            twig = branch(base, tip, thick * 0.30, thick * 0.10, 3, 0.05, fine)
             tips.append((tip, away))
             tips.append((twig[2] + Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-0.3, 0.8))) * length * 0.35, away))
     if not is_bush:
@@ -215,12 +217,14 @@ def leafy(part: ms.Part, tree: Leafy, rng: random.Random, coarse: bool = False) 
 
 
 def build(name: str) -> None:
+    grown_wood.install()
     tree = TREES[name]
     mx.new_scene()
     far_from = getattr(tree, "far_from", FAR_FROM)
     has_far = tree.far_width > 0.0
 
     def stage(coarse: bool):
+        grown_wood.is_fine = not coarse
         part = ms.Part()    # gleicher Startwert: Beide Stufen haben dieselben Äste
         (fir if isinstance(tree, Fir) else leafy)(part, tree, random.Random(name), coarse)
         part.materials = [tree.leaves if m in ("scan_fir", "scan_leaf") else m for m in part.materials]

@@ -1369,3 +1369,20 @@ Vorlage für neue Einträge:
   `detailed_shadow_distance` entfallen.
 - Behalten: die Messung `--nur=leistung` in der Bildertour.
 - Alternativen: beide Lösungen verbinden (doppelte Stufen, schwer zu verstehen).
+
+## E-110: Flüssig rennen – Unbewegliches wird nicht interpoliert, Teures entsteht im Hintergrund oder gar nicht
+
+- Datum: 2026-12-27
+- Anlass: Beim Rennen ruckelte das Spiel stark, die Grafikkarte hatte dabei noch Luft. Gemessen mit `tests/run_probe.tscn` (Ultra, RTX 3060, Tempo eines
+  Pferdes): 153 von 1553 Bildern dauerten länger als 25 ms.
+- Ursache: Die Physik-Interpolation des Projekts galt auch für Bäume und Boden. Jeder neue Node kostete dadurch rund 0,4 ms; das allein belegte ein
+  Drittel des Hauptthreads. Dazu kam das Bauen der Nodes einer Zone im Hauptthread (rund 20 ms am Stück).
+- Entscheid: Alles, was sich nie bewegt, bekommt `PHYSICS_INTERPOLATION_MODE_OFF` (`WorldStreamer.STILL`). Neue unbewegliche Dinge in der Welt auch.
+- Entscheid: Die Nodes einer Landschaft baut der Hintergrund-Thread, der Hauptthread hängt sie nur ein.
+- Entscheid: Kollision von Boden und Stämmen nur bis `COLLISION_DISTANCE` (200 m), nahe Baumstufen nur bis `NEAR_TREES_DISTANCE` (160 m).
+- Entscheid: Während man spielt, rechnen höchstens 2 Threads an Zonen (hinter dem Ladebild 4).
+- Entscheid: In Ultra sind nahe Bäume in Stücke von 32 m geteilt, ihr Fernbild bleibt bei 64 m. Vorher stand ein Baum direkt vor der Kamera oft in der
+  vereinfachten Form da. Das Fernbild bleibt sichtbar, bis die nahen Bäume da sind; sonst wäre beim Nachladen ein Loch im Wald.
+- Alternativen: alle Zonen vorab berechnen und mitliefern (rund 1 GB, bei jeder Änderung der Welt neu); C++-Erweiterung für das Gelände (erst nötig, wenn
+  das hier nicht reicht, siehe E-101); alle Bäume in 32-m-Blöcken (5300 statt 3300 Zeichenaufrufe, ruckelte wieder).
+- Folgen: 2 von 1441 Bildern über 25 ms auf derselben Strecke, das längste 30 statt 67 ms. Wer auf Kollision weit weg vom Spieler angewiesen ist, muss `height_at()` benutzen.

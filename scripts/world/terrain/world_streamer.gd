@@ -1,7 +1,10 @@
 # Lädt die Welt in Zonen: Zonen in der Nähe eines Spielers werden geladen, entfernte wieder entladen.
 #
 # - Die Zone, in der ein Spieler steht, wird sofort geladen (er soll nie ins Leere fallen),
-#   Nachbarzonen im Hintergrund (WorkerThreadPool), höchstens eine fertige Zone pro Bild.
+#   Nachbarzonen im Hintergrund (WorkerThreadPool), höchstens eine fertige Zone pro Bild. Auch die Nodes der Landschaft
+#   entstehen dort; der Hauptthread hängt sie nur noch ein.
+# - Kollision gibt es nur nahe bei den Spielern (COLLISION_DISTANCE, ZoneCollision).
+# - Nichts davon bewegt sich, darum ist die Physik-Interpolation aus (STILL). Mit ihr kostet jeder neue Node rund 0,4 ms (E-110).
 # - Weit herum (far_distance) liegt eine grobe Fernlandschaft mit den Seen, auch über den Rand der Welt hinaus.
 # - Im offenen Land gehören auch die Dörfer zu den Zonen (Settlement); sie wachsen mit den Spieltagen.
 # - Grundstücke der Spieler (set_lot) ändern den Boden im laufenden Spiel: Die betroffenen Zonen werden im Hintergrund neu
@@ -29,6 +32,8 @@ const CACHE_LIMIT: int = 48
 ## So viele Zonen entstehen höchstens gleichzeitig im Hintergrund. Mehr wäre langsamer: Solange man aus dem Editor
 ## spielt, warten GDScript-Threads bei jedem Zugriff auf ein Objekt aufeinander.
 const ZONE_TASKS: int = 4
+## Während man spielt, sind es weniger, damit der Prozessor Luft für das Spiel hat.
+const ZONE_TASKS_PLAYING: int = 2
 ## So viele Stücke der Fernlandschaft entstehen gleichzeitig, sobald keine Zone mehr wartet.
 const FAR_TASKS: int = 4
 
@@ -36,8 +41,14 @@ const FAR_TASKS: int = 4
 const SCAN_FRAMES: int = 15
 ## So viele Zeichnungen (Baumgruppen mal Detailstufen) kommen pro Bild in die Welt.
 const DRAWINGS_PER_PART: int = 30
-## So viele Baumstämme (Kollision) kommen zusammen in die Welt. Viele auf einmal halten die Physik spürbar auf.
-const TRUNKS_PER_PART: int = 60
+## In Zonen bis zu dieser Entfernung (m) gibt es Boden und Stämme zum Anstossen.
+const COLLISION_DISTANCE: float = 200.0
+## In Zonen bis zu dieser Entfernung (m) gibt es die fein geteilten nahen Bäume (nur gescannte Natur). Muss grösser
+## sein als die Entfernung, ab der das Fernbild übernimmt, plus ein halber Block. Wächst mit detail_distance_factor.
+const NEAR_TREES_DISTANCE: float = 160.0
+## So lange (Mikrosekunden) dürfen nahe Bäume pro Bild höchstens entstehen, mindestens aber eine Gruppe.
+const NEAR_TREES_USEC: int = 1000
+const STILL: Node.PhysicsInterpolationMode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 
 @export var world_data: WorldData
 ## Zonen näher als diese Entfernung (m) werden geladen. Das Grafikprofil setzt den Wert.
@@ -68,27 +79,31 @@ var _far_tiles: Dictionary[Vector2i, MeshInstance3D] = {}
 var _far_lakes: Dictionary[Vector2i, Array] = {}
 var _far_tasks: Dictionary[Vector2i, int] = {}
 var _far_results: Dictionary[Vector2i, Dictionary] = {}
-# Bodenstücke, deren Kollision noch fehlt: [StaticBody3D, Dreiecke].
-var _waiting_collision: Array[Array] = []
+var _collisions: Dictionary[Vector2i, ZoneCollision] = {}
+# Zonen in der Nähe, deren Kollision noch nicht fertig ist – die nächste zuerst.
+var _wanted_collisions: Array[Vector2i] = []
+# Zonen, deren nahe Bäume noch fehlen: Aufträge für _add_near_group (Dictionary). Sie entstehen erst, wenn jemand in der Nähe ist.
+var _near_trees: Dictionary[Vector2i, Array] = {}
+var _waiting_near: Array[Dictionary] = []
 var _path_material_cache: Material = null
 var _tasks: Dictionary[Vector2i, int] = {}
 var _path_surface: PathSurface
-var _results: Dictionary[Vector2i, Dictionary] = {}
+var _results: Dictionary[Vector2i, Dictionary] = {}  # Zone → {"result", "landscape"}, fertig aus dem Hintergrund
 var _results_lock: Mutex = Mutex.new()
 # Geladene Zonen, deren Boden sich geändert hat.
 var _outdated: Dictionary[Vector2i, bool] = {}
 # Neue Zonen entstehen über mehrere Bilder verteilt, sonst ruckelt es beim Laufen:
-#   1. Bild: Node mit allem bauen (_built), 2. Bild: Boden und Stämme in die Welt, danach pro Bild ein Teil Stämme oder Bewuchs (_waiting_parts).
-var _built: Dictionary = {}  # {"zone", "result", "node"} oder leer
+#   1. Bild: Häuser der Zone laden (_built), 2. Bild: Boden in die Welt, danach pro Bild ein Teil Bewuchs (_waiting_parts).
+var _built: Dictionary = {}  # {"zone", "result", "node", "landscape"} oder leer
 var _waiting_parts: Array[Array] = []  # [Zonen-Node, Teil des Bewuchses]
 ## Hinter dem Ladebild darf es ruckeln: Jede Zone kommt am Stück in die Welt, dafür ist sie schneller da.
 var is_hurrying: bool = false
 var _layers: Array[ScatterLayer] = []  # alle Streu-Schichten, bei gescannter Natur samt dem zusätzlichen Unterholz
 var _layer_stages: Array[Array] = []  # pro Schicht und Szene: Liste von MeshBaker.Stage
+var _layer_scenes: Array[Array] = []  # pro Schicht: die Szenen, die das Spiel wirklich zeigt
 var _scanned_nature: bool = false
 # Gras, Farn und Blumen rund um die Kamera.
 var _plants: PlantBlocks
-var _trunk_shapes: Dictionary[float, CylinderShape3D] = {}
 
 static var _cache: Dictionary[String, Dictionary] = {}
 
@@ -105,6 +120,7 @@ func start(keep_clear: Array[Vector3]) -> void:
 	prepare()
 	sampler.keep_clear = keep_clear
 	_bake_layers()
+	_path_material()  # im Hintergrund wird es nur noch gelesen
 	_plants = PlantBlocks.new()
 	_plants.name = "Plants"
 	_plants.streamer = self
@@ -117,11 +133,11 @@ func start(keep_clear: Array[Vector3]) -> void:
 func _bake_layers() -> void:
 	_layers = world_data.scatter_layers + _extra_layers()
 	_layer_stages.clear()
+	_layer_scenes.clear()
 	for layer: ScatterLayer in _layers:
-		var stages: Array = []
-		for scene: PackedScene in layer.scenes:
-			stages.append(MeshBaker.bake(_shown_scene(scene)))
-		_layer_stages.append(stages)
+		var scenes: Array = layer.scenes.map(_shown_scene)
+		_layer_scenes.append(scenes)
+		_layer_stages.append(scenes.map(func(scene: PackedScene) -> Array: return MeshBaker.bake(scene)))
 
 
 func _extra_layers() -> Array[ScatterLayer]:
@@ -138,9 +154,12 @@ func _shown_scene(scene: PackedScene) -> PackedScene:
 func set_scanned_nature(enabled: bool) -> void:
 	if enabled == _scanned_nature:
 		return
-	_scanned_nature = enabled
+	NatureSet.main().show_placed(get_parent(), enabled)  # Bäume unter den Spielobjekten, z. B. die alte Buche
 	if not _started:
+		_scanned_nature = enabled
 		return
+	_stop_tasks()  # sie lesen die Schichten, die gleich ausgetauscht werden
+	_scanned_nature = enabled
 	_bake_layers()
 	_frames_to_scan = 0
 	for zone: Vector2i in _zones.keys():
@@ -153,20 +172,31 @@ func _process(_delta: float) -> void:
 
 
 func _exit_tree() -> void:
-	for zone: Vector2i in _tasks:
-		if _tasks[zone] >= 0:
-			WorkerThreadPool.wait_for_task_completion(_tasks[zone])
-	_tasks.clear()
+	_stop_tasks()
 	for zone: Vector2i in _far_tasks:
 		WorkerThreadPool.wait_for_task_completion(_far_tasks[zone])
 	_far_tasks.clear()
 	if not _built.is_empty():
-		_free_zone_node(_built.node)
-		_built = {}
+		_free_built_zone()
 	for entry: Array in _waiting_parts:
 		if is_instance_valid(entry[1]) and not (entry[1] as Node).is_inside_tree():
 			(entry[1] as Node).free()
 	_waiting_parts.clear()
+
+
+# Wartet auf alle Zonen, die gerade im Hintergrund entstehen, und wirft sie weg.
+func _stop_tasks() -> void:
+	for zone: Vector2i in _tasks:
+		WorkerThreadPool.wait_for_task_completion(_tasks[zone])
+	_tasks.clear()
+	for ready_zone: Dictionary in _results.values():
+		_free_landscape(ready_zone.landscape)
+	_results.clear()
+
+
+## Zeigt das Spiel gerade gescannte statt gemalte Natur?
+func shows_scans() -> bool:
+	return _scanned_nature
 
 
 ## Höhe des begehbaren Bodens an (x, z), auch wenn die Zone gerade nicht geladen ist.
@@ -235,6 +265,11 @@ func loaded_share(distance: float) -> float:
 
 # Steht die Zone samt allem Bewuchs?
 func _is_complete(zone: Vector2i) -> bool:
+	var misses_near_trees: bool = not _near_trees.get(zone, []).is_empty() and _distance_to_zone(_focus_positions(), zone) <= _near_trees_reach()
+	return _has_all_parts(zone) and _waiting_near.is_empty() and not misses_near_trees
+
+
+func _has_all_parts(zone: Vector2i) -> bool:
 	return _zones.has(zone) and not _waiting_parts.any(func(entry: Array) -> bool: return is_same(entry[0], _zones[zone]))
 
 
@@ -262,9 +297,9 @@ func ensure_loaded_at(position: Vector3) -> void:
 		if not _zones.has(zone):
 			_finish_zone(zone, _take_result_now(zone))
 		_add_all_parts(_zones[zone])
-		_add_all_collision(_zones[zone])  # wer hier steht, soll sofort Boden unter den Füssen haben
-	elif not _waiting_collision.is_empty():
-		_add_all_collision(_zones[zone])
+		_add_all_near_groups(zone)
+	if not _collisions[zone].is_complete():
+		_collisions[zone].complete()  # wer hier steht, soll sofort Boden unter den Füssen haben
 
 
 func set_load_distance(meters: float) -> void:
@@ -292,8 +327,10 @@ func _update() -> void:
 	var focus: Array[Vector3] = _focus_positions()
 	for position: Vector3 in focus:
 		ensure_loaded_at(position)
-	_add_next_collision()
+	_add_next_collision(is_hurrying)
 	_add_next_part()
+	if _waiting_parts.is_empty():
+		_add_next_near_groups()
 	_frames_to_scan -= 1
 	if not _built.is_empty():
 		var zone: Vector2i = _built.zone
@@ -309,13 +346,16 @@ func _update() -> void:
 		if not _tasks.has(zone):
 			_start_task(zone)
 	for zone: Vector2i in _zones_near(focus, load_distance, 0):
-		if _tasks.size() >= ZONE_TASKS:
+		if _tasks.size() >= (ZONE_TASKS if is_hurrying else ZONE_TASKS_PLAYING):
 			break
 		if not _zones.has(zone) and not _tasks.has(zone) and _built.get("zone") != zone:
 			_start_task(zone)
 	for zone: Vector2i in _zones.keys():
 		if _distance_to_zone(focus, zone) > load_distance + UNLOAD_MARGIN:
 			_unload_zone(zone)
+	_wanted_collisions = _zones_near(focus, minf(COLLISION_DISTANCE, load_distance), 0).filter(
+		func(zone: Vector2i) -> bool: return _collisions.has(zone) and not _collisions[zone].is_complete())
+	_order_near_trees(focus)
 	_update_far_landscape(focus)
 
 
@@ -375,73 +415,80 @@ func _start_task(zone: Vector2i) -> void:
 	var scene_path: String = _zone_scene_path(zone)
 	if ResourceLoader.exists(scene_path):
 		ResourceLoader.load_threaded_request(scene_path)
-	if _cache.has(_cache_key(zone)):
-		_store_result(zone, _cache[_cache_key(zone)])
-		_tasks[zone] = -1
-		return
+	var key: String = _cache_key(zone)
+	var cached: Dictionary = _cache.get(key, {})
 	var density: float = vegetation_density
 	var block: float = plant_block
 	var extra: Array[ScatterLayer] = _extra_layers()
-	var copy: TerrainSampler = sampler.for_thread()
-	var key: String = _cache_key(zone)
+	var copy: TerrainSampler = sampler.for_thread() if cached.is_empty() else null
 	_tasks[zone] = WorkerThreadPool.add_task(func() -> void:
-		var result: Dictionary = ZoneBuilder.build(copy, zone, true, density, block, extra)
-		result.key = key
-		_store_result(zone, result), false, "Zone %s" % zone)
-
-
-func _store_result(zone: Vector2i, result: Dictionary) -> void:
-	_results_lock.lock()
-	_results[zone] = result
-	_results_lock.unlock()
+		var result: Dictionary = cached
+		if result.is_empty():
+			result = ZoneBuilder.build(copy, zone, true, density, block, extra)
+			result.key = key
+		var landscape: Dictionary = _create_landscape(result)
+		_results_lock.lock()
+		_results[zone] = {"result": result, "landscape": landscape}
+		_results_lock.unlock(), false, "Zone %s" % zone)
 
 
 # must_have = false: leer, wenn der Boden sich seit dem Rechnen geändert hat (dann wird später neu gerechnet).
+# Ergebnis: {"result": von ZoneBuilder, "landscape": von _create_landscape}
 func _take_result_now(zone: Vector2i, must_have: bool = true) -> Dictionary:
-	if _tasks.has(zone) and _tasks[zone] >= 0:
+	if _tasks.has(zone):
 		WorkerThreadPool.wait_for_task_completion(_tasks[zone])
 	_tasks.erase(zone)
 	_results_lock.lock()
-	var result: Dictionary = _results.get(zone, {})
+	var ready_zone: Dictionary = _results.get(zone, {})
 	_results.erase(zone)
 	_results_lock.unlock()
 	var key: String = _cache_key(zone)
-	if not result.is_empty() and result.key != key:
-		result = {}
-	if result.is_empty():
-		result = _cache.get(key, {})
-	if result.is_empty() and must_have:
-		result = ZoneBuilder.build(sampler, zone, true, vegetation_density, plant_block, _extra_layers())
-		result.key = key
-	return result
+	if not ready_zone.is_empty() and ready_zone.result.key != key:
+		_free_landscape(ready_zone.landscape)
+		ready_zone = {}
+	if ready_zone.is_empty() and must_have:
+		var result: Dictionary = _cache.get(key, {})
+		if result.is_empty():
+			result = ZoneBuilder.build(sampler, zone, true, vegetation_density, plant_block, _extra_layers())
+			result.key = key
+		ready_zone = {"result": result, "landscape": _create_landscape(result)}
+	return ready_zone
 
 
 # Stellt höchstens eine fertige Zone auf. true = eine war fertig.
 func _finish_one_task() -> bool:
 	for zone: Vector2i in _tasks.keys():
-		var task: int = _tasks[zone]
-		if task >= 0 and not WorkerThreadPool.is_task_completed(task):
+		if not WorkerThreadPool.is_task_completed(_tasks[zone]):
 			continue
-		var result: Dictionary = _take_result_now(zone, false)
-		if not result.is_empty() and _zones.has(zone):
-			_finish_zone(zone, result)
-		elif not result.is_empty():
-			_built = {"zone": zone, "result": result, "node": _create_zone_node(zone, result)}
+		var ready_zone: Dictionary = _take_result_now(zone, false)
+		if not ready_zone.is_empty() and _zones.has(zone):
+			_finish_zone(zone, ready_zone)
+		elif not ready_zone.is_empty():
+			_built = ready_zone
+			_built.zone = zone
+			_built.node = _create_zone_node(zone)
 		return true
 	return false
 
 
 # Hängt die im letzten Bild gebaute Zone in die Welt. Hat sich seither etwas geändert (Grundstück, Profil), wird sie neu gerechnet.
 func _place_built_zone() -> void:
+	if _zones.has(_built.zone) or _built.result.key != _cache_key(_built.zone):
+		_free_built_zone()
+		return
 	var built: Dictionary = _built
 	_built = {}
-	if _zones.has(built.zone) or built.result.key != _cache_key(built.zone):
-		_free_zone_node(built.node)
-		return
-	_finish_zone(built.zone, built.result, built.node)
+	_finish_zone(built.zone, built, built.node)
 
 
-func _finish_zone(zone: Vector2i, result: Dictionary, built_node: Node3D = null) -> void:
+func _free_built_zone() -> void:
+	_built.node.free()
+	_free_landscape(_built.landscape)
+	_built = {}
+
+
+func _finish_zone(zone: Vector2i, ready_zone: Dictionary, built_node: Node3D = null) -> void:
+	var result: Dictionary = ready_zone.result
 	if _cache.size() >= CACHE_LIMIT:
 		_cache.erase(_cache.keys()[0])
 	_cache[result.key] = result
@@ -452,13 +499,17 @@ func _finish_zone(zone: Vector2i, result: Dictionary, built_node: Node3D = null)
 			if old.get_parent() != null:
 				_zones[zone].remove_child(old)
 			old.queue_free()
-		_add_landscape(_zones[zone], zone, result)
+		_add_landscape(zone, ready_zone.landscape)
 		_add_all_parts(_zones[zone])
-		_add_all_collision(_zones[zone])
+		if _distance_to_zone(_focus_positions(), zone) <= _near_trees_reach():
+			_add_all_near_groups(zone)
+		if _is_near_enough_to_collide(zone):
+			_collisions[zone].complete()
 	else:
-		var node: Node3D = built_node if built_node != null else _create_zone_node(zone, result)
-		add_child(node)
+		var node: Node3D = built_node if built_node != null else _create_zone_node(zone)
 		_zones[zone] = node
+		_add_landscape(zone, ready_zone.landscape)
+		add_child(node)
 	_plants.set_zone(zone, result)
 	_grounds[zone] = {"rect": result.rect, "terrain": result.terrain}
 	if _far_tiles.has(zone):
@@ -468,8 +519,13 @@ func _finish_zone(zone: Vector2i, result: Dictionary, built_node: Node3D = null)
 
 func _unload_zone(zone: Vector2i) -> void:
 	if _zones.has(zone):
-		_free_zone_node(_zones[zone])
+		for part: Node in _zones[zone].get_meta(&"landscape"):
+			if part.get_parent() == null:
+				part.queue_free()  # noch gar nicht in der Welt
+		_zones[zone].queue_free()
 		_zones.erase(zone)
+		_collisions.erase(zone)
+		_near_trees.erase(zone)
 		_harvest_spots.erase(zone)
 		_grounds.erase(zone)
 		_plants.remove_zone(zone)
@@ -479,22 +535,14 @@ func _unload_zone(zone: Vector2i) -> void:
 	zone_unloaded.emit(zone)
 
 
-# Samt den Teilen des Bewuchses, die noch gar nicht in der Welt sind.
-func _free_zone_node(node: Node3D) -> void:
-	for part: Node in node.get_meta(&"landscape"):
-		if is_instance_valid(part) and part.get_parent() == null:
-			part.queue_free()
-	node.queue_free()
-
-
 func _zone_scene_path(zone: Vector2i) -> String:
 	return world_data.zone_scene_pattern.format({"x": zone.x, "z": zone.y})
 
 
-func _create_zone_node(zone: Vector2i, result: Dictionary) -> Node3D:
+# Der Node einer Zone mit allem, was nicht aus Zahlen entsteht: von Hand gesetzte Häuser und die Dörfer im offenen Land.
+func _create_zone_node(zone: Vector2i) -> Node3D:
 	var root: Node3D = Node3D.new()
 	root.name = "Zone_%d_%d" % [zone.x, zone.y]
-	_add_landscape(root, zone, result)
 	var scene_path: String = _zone_scene_path(zone)
 	if ResourceLoader.exists(scene_path):
 		var scene: PackedScene = ResourceLoader.load_threaded_get(scene_path) as PackedScene \
@@ -503,7 +551,7 @@ func _create_zone_node(zone: Vector2i, result: Dictionary) -> Node3D:
 		if scene != null:
 			var places: Node = scene.instantiate()
 			if _scanned_nature:
-				NatureSet.main().replace_placed(places)
+				NatureSet.main().show_placed(places, true)
 			root.add_child(places)
 	if sampler.planner != null and sampler.is_wild(world_data.zone_rect(zone).get_center().x, world_data.zone_rect(zone).get_center().y):
 		for plan: SettlementPlan in sampler.planner.settlements_in(world_data.zone_rect(zone)):
@@ -512,47 +560,46 @@ func _create_zone_node(zone: Vector2i, result: Dictionary) -> Node3D:
 
 
 # Boden, Wege, Bäche und Bewuchs – alles, was aus Zahlen entsteht und bei einem neuen Grundstück ausgetauscht wird.
-func _add_landscape(root: Node3D, zone: Vector2i, result: Dictionary) -> void:
-	var before: Array[Node] = root.get_children()
-	var terrain: Dictionary = result.terrain
-	root.add_child(_mesh_node("Terrain", _array_mesh(terrain), world_data.terrain_material))
-	var body: StaticBody3D = StaticBody3D.new()
-	body.name = "Collision"
-	body.add_to_group(GROUND_GROUP)
-	for faces: PackedVector3Array in result.collision:
-		_waiting_collision.append([body, faces])
-	var parts: Array[Node3D] = []  # kommen nach und nach in die Welt
-	var trunk_shapes: Dictionary[String, CollisionShape3D] = {}
-	for i: int in result.colliders.size():
-		var trunk: Vector4 = result.colliders[i]
-		var shape: CollisionShape3D = CollisionShape3D.new()
-		shape.shape = _trunk_shape(trunk.w)
-		shape.position = Vector3(trunk.x, trunk.y + ZoneBuilder.TRUNK_HEIGHT * 0.5, trunk.z)
-		if i % TRUNKS_PER_PART == 0:
-			var trunks := StaticBody3D.new()
-			trunks.name = "Trunks%d" % (i / TRUNKS_PER_PART)
-			trunks.add_to_group(GROUND_GROUP)
-			parts.append(trunks)
-		parts.back().add_child(shape)
-		if not result.collider_ids[i].is_empty():
-			trunk_shapes[result.collider_ids[i]] = shape
-	root.add_child(body)
+# Läuft meistens im Hintergrund, darum hier nichts am Szenenbaum und an den Listen des Streamers ändern.
+# Ergebnis: {"nodes": sofort einhängen, "parts": nach und nach, "near_trees": wenn jemand in der Nähe ist, "collision", "spots"}
+func _create_landscape(result: Dictionary) -> Dictionary:
+	var nodes: Array[Node3D] = [_mesh_node("Terrain", _array_mesh(result.terrain), world_data.terrain_material)]
 	var paths: Dictionary = result.paths
 	if not (paths.ground.vertices as PackedVector3Array).is_empty():
 		var path_node: MeshInstance3D = _mesh_node("Paths", _array_mesh(paths.ground), _path_material())
 		path_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # sonst dunkler Strich am Rand
-		root.add_child(path_node)
+		nodes.append(path_node)
 	if not (paths.palette.vertices as PackedVector3Array).is_empty():
-		root.add_child(_mesh_node("Rails", _array_mesh(paths.palette), PaletteMesh.PALETTE_MATERIAL))
+		nodes.append(_mesh_node("Rails", _array_mesh(paths.palette), PaletteMesh.PALETTE_MATERIAL))
 	if not (paths.water.vertices as PackedVector3Array).is_empty():
-		root.add_child(_mesh_node("Streams", _array_mesh(paths.water), world_data.water_material))
-	_harvest_spots[zone] = _add_scatter(parts, result, trunk_shapes)
-	for part: Node3D in parts:
+		nodes.append(_mesh_node("Streams", _array_mesh(paths.water), world_data.water_material))
+	var parts: Array[Node3D] = []
+	var near_trees: Array[Dictionary] = []
+	var spots: Array[HarvestSpot] = _add_scatter(parts, near_trees, result)
+	var collision: ZoneCollision = ZoneCollision.create(result, spots)
+	nodes.append(collision)
+	return {"nodes": nodes, "parts": parts, "near_trees": near_trees, "collision": collision, "spots": spots}
+
+
+func _add_landscape(zone: Vector2i, landscape: Dictionary) -> void:
+	var root: Node3D = _zones[zone]
+	for node: Node3D in landscape.nodes:
+		root.add_child(node)
+	for part: Node3D in landscape.parts:
 		_waiting_parts.append([root, part])
-	root.set_meta(&"landscape", root.get_children().filter(func(child: Node) -> bool: return not child in before) + parts)
+	_collisions[zone] = landscape.collision
+	_harvest_spots[zone] = landscape.spots
+	_near_trees[zone] = landscape.near_trees
+	root.set_meta(&"landscape", landscape.nodes + landscape.parts)
 
 
-# Hängt den nächsten Teil (Baumstämme oder Bewuchs) in die Welt: ein Teil pro Bild.
+# Eine Landschaft, die doch niemand braucht.
+static func _free_landscape(landscape: Dictionary) -> void:
+	for node: Node3D in landscape.nodes + landscape.parts:
+		node.free()
+
+
+# Hängt den nächsten Teil Bewuchs in die Welt: ein Teil pro Bild.
 func _add_next_part() -> void:
 	while not _waiting_parts.is_empty():
 		var next: Array = _waiting_parts.pop_front()
@@ -570,51 +617,72 @@ func _add_all_parts(zone_node: Node3D) -> void:
 func _add_part(entry: Array) -> bool:
 	if not is_instance_valid(entry[0]) or not is_instance_valid(entry[1]) or entry[0].is_queued_for_deletion() or entry[1].is_queued_for_deletion():
 		return false
-	if not (entry[0] as Node).is_inside_tree():
-		_waiting_parts.push_front(entry)  # die Zone kommt erst im nächsten Bild in die Welt
-		return true
-	for drawing: Node in entry[1].get_children():
-		if drawing is MultiMeshInstance3D:
-			_apply_visibility(drawing)  # die Sichtweite kann sich seit dem Bauen geändert haben
+	for drawing: MultiMeshInstance3D in entry[1].get_children():
+		_apply_visibility(drawing)  # die Sichtweite kann sich seit dem Bauen geändert haben
 	(entry[0] as Node3D).add_child(entry[1])
 	return true
 
 
-# Die Kollision des Bodens kommt stückweise dazu: ein Stück pro Bild.
-func _add_next_collision() -> void:
-	while not _waiting_collision.is_empty():
-		var next: Array = _waiting_collision.pop_front()
-		if is_instance_valid(next[0]) and not (next[0] as Node).is_queued_for_deletion():
-			_add_ground_shape(next[0], next[1])
+# Bestellt die nahen Bäume der Zonen in der Nähe. Sie kommen erst, wenn ihr Fernbild (visibility_parent) schon in der Welt ist.
+func _order_near_trees(focus: Array[Vector3]) -> void:
+	for zone: Vector2i in _near_trees.keys():
+		if _distance_to_zone(focus, zone) <= _near_trees_reach() and _has_all_parts(zone):
+			_waiting_near.append_array(_near_trees[zone])
+			_near_trees.erase(zone)
+	if _waiting_near.size() > 1:  # die nächsten zuerst; sie stehen am Schluss der Liste
+		_waiting_near = _waiting_near.filter(func(order: Dictionary) -> bool: return is_instance_valid(order.far))
+		var distances: Dictionary = {}
+		for order: Dictionary in _waiting_near:
+			var place: Vector3 = order.far.position  # Zonen stehen im Ursprung, darum ist das der Ort in der Welt
+			distances[order.far] = focus.map(func(position: Vector3) -> float: return position.distance_squared_to(place)).min()
+		_waiting_near.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return distances[a.far] > distances[b.far])
+
+
+func _near_trees_reach() -> float:
+	return NEAR_TREES_DISTANCE * maxf(detail_distance_factor, 1.0)
+
+
+func _add_next_near_groups() -> void:
+	var start_time: int = Time.get_ticks_usec()
+	while not _waiting_near.is_empty():
+		_add_near_group(_waiting_near.pop_back())
+		if not is_hurrying and Time.get_ticks_usec() - start_time >= NEAR_TREES_USEC:
 			return
 
 
-# Alle fehlenden Stücke einer Zone sofort.
-func _add_all_collision(zone_node: Node3D) -> void:
-	var body: StaticBody3D = zone_node.get_node("Collision")
-	for index: int in range(_waiting_collision.size() - 1, -1, -1):
-		if is_same(_waiting_collision[index][0], body):
-			_add_ground_shape(body, _waiting_collision[index][1])
-			_waiting_collision.remove_at(index)
+# Alle nahen Bäume einer Zone sofort (dort, wo jemand steht).
+func _add_all_near_groups(zone: Vector2i) -> void:
+	for order: Dictionary in _near_trees.get(zone, []):
+		_add_near_group(order)
+	_near_trees.erase(zone)
 
 
-func _add_ground_shape(body: StaticBody3D, faces: PackedVector3Array) -> void:
-	var shape: ConcavePolygonShape3D = ConcavePolygonShape3D.new()
-	shape.set_faces(faces)
-	var ground: CollisionShape3D = CollisionShape3D.new()
-	ground.shape = shape
-	body.add_child(ground)
+# Kollision kommt stückweise dazu: ein Stück pro Bild, hinter dem Ladebild eine ganze Zone.
+func _add_next_collision(whole_zone: bool) -> void:
+	while not _wanted_collisions.is_empty():
+		var collision: ZoneCollision = _collisions.get(_wanted_collisions[0])
+		if collision == null or collision.is_complete():
+			_wanted_collisions.pop_front()
+			continue
+		if whole_zone:
+			collision.complete()
+		else:
+			collision.add_next()
+		return
+
+
+func _is_near_enough_to_collide(zone: Vector2i) -> bool:
+	return _distance_to_zone(_focus_positions(), zone) <= COLLISION_DISTANCE
 
 
 # Baut den Bewuchs einer Zone (ohne die kleinen Pflanzen, siehe PlantBlocks), in Teilen zu je DRAWINGS_PER_PART Zeichnungen.
 # Gibt die abbaubaren Objekte (HarvestSpot) zurück.
-func _add_scatter(parts_out: Array[Node3D], result: Dictionary, trunk_shapes: Dictionary[String, CollisionShape3D]) -> Array:
+func _add_scatter(parts_out: Array[Node3D], near_out: Array[Dictionary], result: Dictionary) -> Array[HarvestSpot]:
 	var spots: Array[HarvestSpot] = []
 	var scatter: Dictionary = result.scatter
-	var layers: Array[ScatterLayer] = _layers
 	for key: String in scatter:
 		var parts: PackedStringArray = key.split(":")
-		var layer: ScatterLayer = layers[int(parts[0])]
+		var layer: ScatterLayer = _layers[int(parts[0])]
 		if layer.is_small_plant():
 			continue
 		var transforms: Array = scatter[key]
@@ -625,17 +693,96 @@ func _add_scatter(parts_out: Array[Node3D], result: Dictionary, trunk_shapes: Di
 			var spot := HarvestSpot.new()
 			spot.id = ids[i]
 			spot.data = layer.harvest
-			spot.scene = _shown_scene(layer.scenes[int(parts[1])])
+			spot.scene = _layer_scenes[int(parts[0])][int(parts[1])]
 			spot.transform = transforms[i]
-			spot.shape = trunk_shapes.get(ids[i])
 			spots.append(spot)
-		if parts_out.is_empty() or parts_out.back() is StaticBody3D or parts_out.back().get_child_count() >= DRAWINGS_PER_PART:
+		if parts_out.is_empty() or parts_out.back().get_child_count() >= DRAWINGS_PER_PART:
 			parts_out.append(Node3D.new())
 			parts_out.back().name = "Bewuchs%d" % parts_out.size()
+			parts_out.back().physics_interpolation_mode = STILL
+		var stages: Array = _layer_stages[int(parts[0])][int(parts[1])]
+		if stages.size() > 1 and result.near_blocks.has(key):
+			_add_split_trees(parts_out.back(), near_out, result, key, spots.slice(first_spot))
+			continue
 		for multimesh: MultiMesh in add_drawings(parts_out.back(), result, key):
 			for i: int in ids.size():  # jede Stufe (nah, Fernbild) zeichnet das Objekt mit
 				spots[first_spot + i].add_drawing(multimesh, i, center)
 	return spots
+
+
+# Gescannte Bäume: das Fernbild für den ganzen Block. Die nahen Stufen kommen später dazu (Auftrag in near_out).
+func _add_split_trees(root: Node3D, near_out: Array[Dictionary], result: Dictionary, key: String, spots: Array[HarvestSpot]) -> void:
+	var parts: PackedStringArray = key.split(":")
+	var layer: ScatterLayer = _layers[int(parts[0])]
+	var stages: Array = _layer_stages[int(parts[0])][int(parts[1])]
+	var drawing: MultiMesh = _multimesh(stages.back().mesh, result.buffers[key])
+	var node: MultiMeshInstance3D = _drawing_node("Fern_" + key.replace(":", "_"), layer, drawing, result.centers[key], stages.back())
+	# Solange die nahen Bäume fehlen, zeigt auch ganz nah das Fernbild den Baum. Sonst wäre dort ein Loch im Wald.
+	node.set_meta(&"stage_begin", 0.0)
+	node.visibility_range_begin = 0.0
+	root.add_child(node)
+	for index: int in spots.size():
+		spots[index].add_drawing(drawing, index, result.centers[key])
+	near_out.append({"far": node, "layer": layer, "stages": stages, "blocks": result.near_blocks[key], "spots": spots})
+
+
+# Die nahen Stufen eines Baumblocks, in kleinen Stücken. Sie sind nur zu sehen, solange ihr Fernbild ausgeblendet ist
+# (visibility_parent). So wechselt der ganze Block auf einmal, ohne Lücke und ohne doppelte Bäume.
+func _add_near_group(order: Dictionary) -> void:
+	if not is_instance_valid(order.far) or not (order.far as Node).is_inside_tree():
+		return  # die Zone ist schon wieder weg
+	var layer: ScatterLayer = order.layer
+	var stages: Array = order.stages
+	var spots: Array[HarvestSpot] = order.spots
+	var group := Node3D.new()
+	group.physics_interpolation_mode = STILL
+	group.visibility_parent = NodePath("../%s" % order.far.name)
+	for block: Dictionary in order.blocks:
+		var drawings: Array[MultiMesh] = []
+		for stage: MeshBaker.Stage in stages:
+			drawings.append(_multimesh(stage.mesh, block.buffer))
+		for index: int in stages.size() - 1:
+			var shown := MeshBaker.Stage.new()
+			shown.begin = stages[index].begin
+			shown.end = stages[index].end if index < stages.size() - 2 else 0.0  # das Ende bestimmt das Fernbild
+			var node: MultiMeshInstance3D = _drawing_node("%s_%d" % [layer.name, index], layer, drawings[index], block.center, shown)
+			group.add_child(node)
+			if simple_tree_shadows:  # den Schatten wirft die nächstgröbere Stufe
+				node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				var shadow: MultiMeshInstance3D = _drawing_node("Schatten_%d" % index, layer, drawings[index + 1], block.center, shown)
+				shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+				group.add_child(shadow)
+		for index: int in block.numbers.size() if not spots.is_empty() else 0:
+			for drawing: MultiMesh in drawings:
+				spots[block.numbers[index]].add_drawing(drawing, index, block.center)
+	var far: MultiMeshInstance3D = order.far
+	far.get_parent().add_child(group)
+	far.set_meta(&"stage_begin", stages.back().begin)
+	_apply_visibility(far)
+
+
+func _multimesh(mesh: Mesh, buffer: PackedFloat32Array) -> MultiMesh:
+	var multimesh := MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.mesh = mesh
+	multimesh.instance_count = buffer.size() / 12
+	multimesh.buffer = buffer
+	return multimesh
+
+
+func _drawing_node(node_name: String, layer: ScatterLayer, multimesh: MultiMesh, center: Vector3, stage: MeshBaker.Stage) -> MultiMeshInstance3D:
+	var node := MultiMeshInstance3D.new()
+	node.physics_interpolation_mode = STILL
+	node.name = node_name
+	node.position = center
+	node.multimesh = multimesh
+	node.set_meta(&"own_distance", layer.visibility_distance)
+	node.set_meta(&"stage_begin", stage.begin)
+	node.set_meta(&"stage_end", stage.end)
+	# Die globale Beleuchtung (Ultra) hielte Kronen für massive Klötze: Im Wald käme kein Himmelslicht an.
+	node.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	_apply_visibility(node)
+	return node
 
 
 ## Zeichnet einen Streu-Block (Schlüssel in result.scatter) unter «root», ein MultiMesh pro Detailstufe.
@@ -646,21 +793,8 @@ func add_drawings(root: Node3D, result: Dictionary, key: String) -> Array[MultiM
 	var stages: Array = _layer_stages[int(parts[0])][int(parts[1])]
 	var nodes: Array[MultiMeshInstance3D] = []
 	for stage: MeshBaker.Stage in stages:
-		var multimesh: MultiMesh = MultiMesh.new()
-		multimesh.transform_format = MultiMesh.TRANSFORM_3D
-		multimesh.mesh = stage.mesh
-		multimesh.instance_count = result.scatter[key].size()
-		multimesh.buffer = result.buffers[key]
-		var instance: MultiMeshInstance3D = MultiMeshInstance3D.new()
-		instance.name = "%s_%s_%d" % [layer.name, key.replace(":", "_"), int(stage.begin)]
-		instance.position = result.centers[key]
-		instance.multimesh = multimesh
-		instance.set_meta(&"own_distance", layer.visibility_distance)
-		instance.set_meta(&"stage_begin", stage.begin)
-		instance.set_meta(&"stage_end", stage.end)
-		# Die globale Beleuchtung (Ultra) hielte Kronen für massive Klötze: Im Wald käme kein Himmelslicht an.
-		instance.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-		_apply_visibility(instance)
+		var multimesh: MultiMesh = _multimesh(stage.mesh, result.buffers[key])
+		var instance: MultiMeshInstance3D = _drawing_node("%s_%s_%d" % [layer.name, key.replace(":", "_"), int(stage.begin)], layer, multimesh, result.centers[key], stage)
 		# Gras und Farn werfen nur in der nächsten Stufe Schatten; weiter weg sieht man ihn nicht, er kostet aber gleich viel.
 		if layer.follows_vegetation_setting and (not small_plant_shadows or (layer.is_small_plant() and stage.begin > 0.0)):
 			instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -680,6 +814,7 @@ func _use_coarser_shadows(root: Node3D, nodes: Array[MultiMeshInstance3D]) -> vo
 		if visible_part.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 			continue
 		var shadow := MultiMeshInstance3D.new()
+		shadow.physics_interpolation_mode = STILL
 		shadow.name = "%s_Schatten" % visible_part.name
 		shadow.position = visible_part.position
 		shadow.multimesh = nodes[index + 1].multimesh
@@ -831,16 +966,6 @@ static func _lake_mesh(radius: float) -> ArrayMesh:
 	return _array_mesh({"vertices": vertices, "normals": normals, "colors": colors, "indices": indices})
 
 
-func _trunk_shape(radius: float) -> CylinderShape3D:
-	var key: float = snappedf(radius, 0.05)
-	if not _trunk_shapes.has(key):
-		var shape: CylinderShape3D = CylinderShape3D.new()
-		shape.radius = key
-		shape.height = ZoneBuilder.TRUNK_HEIGHT
-		_trunk_shapes[key] = shape
-	return _trunk_shapes[key]
-
-
 # Wege nutzen das Boden-Material, aber zur Kamera hin versetzt (Uniform «view_offset» im Boden-Shader).
 func _path_material() -> Material:
 	if _path_material_cache == null:
@@ -880,6 +1005,7 @@ static func _array_mesh(source: Dictionary) -> ArrayMesh:
 
 static func _mesh_node(node_name: String, mesh: Mesh, material: Material) -> MeshInstance3D:
 	var node: MeshInstance3D = MeshInstance3D.new()
+	node.physics_interpolation_mode = STILL
 	node.name = node_name
 	node.mesh = mesh
 	node.material_override = material

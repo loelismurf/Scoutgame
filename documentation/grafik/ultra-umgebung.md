@@ -21,25 +21,42 @@ Standorte, Kollision, Fällen und Nachwachsen sind in allen Profilen gleich, dam
 
 In den anderen Profilen sind diese Werte 0 oder aus.
 
+![Links vor, rechts nach der Nachbesserung vom 2026-12-27](ultra_ergebnis/nachgebessert.jpg)
+
+**Nachgebessert am 2026-12-27 (E-110):** Stämme und Äste sind rund und unregelmässig statt eckig, mit Rippen und Wurzeln am Fuss
+(`tools/blender/scans/grown_wood.py`). Nadeln und Laub sind dunkler (`tint` in `assets/materials/models/scan_*.tres`), Sonne und Schatten haben mehr
+Kontrast (`sun_factor`, `ambient_factor`), der Dunst ist dünner. Auch die von Hand gesetzten Bäume (alte Buche, Baumhaus, Dörfer) zeigen jetzt die Scans.
+Der See ist in allen Profilen etwas dunkler und weniger türkis (`assets/materials/water.tres`).
+
 ## Bildrate
 
 Ziel sind 60 Bilder pro Sekunde (E-101). Gemessen am 2026-12-26 (RTX 3060, 1920 × 1080, ohne V-Sync und ohne Bildratengrenze, stehend, Landschaft fertig
 geladen). «Ultra vorher» ist der Stand vor E-100; er rechnete jeden Bildpunkt mit MSAA 4× und TAA. Heute rechnet Ultra 810 Zeilen, und FSR 2 füllt auf 1080
 auf. Ein Teil des Gewinns kommt daher.
 
-| Ort | Ultra vorher | Ultra | Hoch |
-|---|---|---|---|
-| See am Mittag | 57 | 96 | 118 |
-| See am Abend | 68 | 88 | 112 |
-| Wald im Gegenlicht | 40 | 70 | 80 |
-| Wiese | 49 | 84 | 112 |
-| Dorfplatz im Regen | 54 | 90 | 122 |
-| Dorfplatz | 50 | 80 | 106 |
-| Waldboden | – | 77 | 82 |
-| Alte Buche | – | 73 | 76 |
-| Ufer | – | 99 | 137 |
+| Ort | vor E-100 | Ultra (26.12.) | Ultra (27.12., E-110) | Hoch (26.12.) |
+|---|---|---|---|---|
+| See am Mittag | 57 | 96 | 91 | 118 |
+| See am Abend | 68 | 88 | 85 | 112 |
+| Wald im Gegenlicht | 40 | 70 | 64 | 80 |
+| Wiese | 49 | 84 | 81 | 112 |
+| Dorfplatz im Regen | 54 | 90 | 86 | 122 |
+| Dorfplatz | 50 | 80 | 77 | 106 |
+| Waldboden | – | 77 | 65 | 82 |
+| Alte Buche | – | 73 | 63 | 76 |
+| Ufer | – | 99 | 96 | 137 |
 
-Der See am Abend ist heute um 21:00 statt 20:18 Uhr gemessen. Unterwegs dauern einzelne Bilder länger, wenn eine neue Zone dazukommt.
+Der See am Abend ist heute um 21:00 statt 20:18 Uhr gemessen. Seit dem 27.12. sind Stämme und Äste feiner; im Wald
+bleibt darum weniger Reserve.
+
+**Beim Rennen** (`tests/run_probe.tscn`, 12 m/s, 24 Sekunden, Grenze 60, vorher 30 Sekunden):
+
+| | Bilder über 25 ms | längstes Bild |
+|---|---|---|
+| Ultra vor E-110 | 153 von 1553 | 67 ms |
+| Ultra | 2 von 1441 | 30 ms |
+| Ultra mit Debugger (Start aus dem Editor) | 1 von 1439 | 28 ms |
+| Hoch | 2 von 1201 | 30 ms |
 
 **GTX 1070 und 1080 mit «Hoch»:** Nicht gemessen, nur geschätzt. Nach veröffentlichten Vergleichen ist die 1070 rund 4 bis 40 % langsamer als die RTX 3060, die 1080
 etwa gleich schnell. Für die engste Stelle (alte Buche, 76) ergibt das auf der 1070 rund 54 bis 73, auf der 1080 rund 60 bis 75. Der Grafikspeicher ist
@@ -47,7 +64,7 @@ kein Problem («Hoch» braucht rund 1,2 GB). Reicht es nicht, im Fenster «Grafi
 
 Gebremst haben vor allem die Dreiecke, nicht die Effekte. Diese drei Dinge halten sie klein:
 
-- **Detailstufen:** Bäume haben drei Stufen (nah, ab 30 m flache Zweige, ab 85 m Fernbild), Farn und Gras auch (9 m und 22 m). Die Entfernungen gelten
+- **Detailstufen:** Bäume haben drei Stufen (nah, ab 34 m flache Zweige, ab 85 m Fernbild; nahe Bäume in 32-m-Stücken, E-110), Farn und Gras auch (9 m und 22 m). Die Entfernungen gelten
   × `detail_distance_factor` (Ultra: 0,9). Das ist der wirksamste Regler im Wald: Mit 1,3 waren es dort 58 statt 70 Bilder pro Sekunde.
 - **Kleine Blöcke:** `PlantBlocks` stellt Gras, Farn und Blumen nur rund um die Kamera auf (`plant_block`, in Ultra 16 m). Für die ganze geladene
   Welt wären es mehr als 65'536 Zeichenblöcke; so viele kann Godot höchstens verwalten.

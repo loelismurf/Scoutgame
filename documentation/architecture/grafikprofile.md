@@ -111,7 +111,8 @@ stört nicht:
 Die Messung liest die Kantenglättung aus der echten Startdatei. Für ein anderes Profil das Spiel vorher einmal mit diesem Profil starten.
 
 **Neue Zonen** ruckelten ebenfalls, aber nicht wegen der Shader: Eine Zone kam mit allen Bäumen und bis zu 900 Stämmen in einem einzigen Bild in die Welt.
-`WorldStreamer` verteilt sie jetzt auf viele Bilder (`DRAWINGS_PER_PART`, `TRUNKS_PER_PART`). Die Zone, in der jemand steht, ist weiterhin sofort vollständig.
+`WorldStreamer` verteilt sie jetzt auf viele Bilder (`DRAWINGS_PER_PART`, Kollision siehe `ZoneCollision`). Die Zone, in der jemand steht, ist weiterhin sofort
+vollständig. Die grösste Bremse beim Rennen war aber die Physik-Interpolation unbeweglicher Nodes (E-110).
 
 ## Dateien
 

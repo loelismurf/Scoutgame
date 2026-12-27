@@ -9,3 +9,6 @@ resource_name = "water"
 shader = ExtResource("1_shader")
 shader_parameter/ripple_normal = ExtResource("2_ripples")
 shader_parameter/cells = ExtResource("3_cells")
+shader_parameter/absorption = Vector3(0.72, 0.3, 0.34)
+shader_parameter/deep_color = Color(0.09, 0.3, 0.31, 1)
+shader_parameter/caustic_light = 0.45

@@ -133,7 +133,10 @@ Seit E-079 kommen direkt vor der Kamera kurzes Gras, feine Steinchen, Nadeln und
    keine Bäume.
 2. **Landschaft** (Boden, Wege, Bach, Pflanzen, Häuser) lädt der `WorldStreamer` zonenweise:
    - Die Zone unter einem Spieler sofort (auch nach einem Sprung an einen fernen Ort).
-   - Nachbarzonen im Hintergrund (`WorkerThreadPool`), höchstens eine fertige Zone pro Bild.
+   - Nachbarzonen im Hintergrund (`WorkerThreadPool`), höchstens eine fertige Zone pro Bild. Auch die Nodes entstehen dort (E-110).
+   - Kollision (`zone_collision.gd`) nur bis 200 m um die Spieler, ein Stück pro Bild; wo jemand steht, sofort.
+   - Neue Dinge, die sich nie bewegen, brauchen `physics_interpolation_mode = OFF`, sonst kostet jeder Node rund 0,4 ms.
+   - Prüfen, ob es beim Rennen flüssig bleibt: `godot --path . res://tests/run_probe.tscn -- --grafik=ultra --tempo=12`
    - Entladen, wenn eine Zone mehr als `load_distance` + 64 m entfernt ist.
    - Auf dem Server (auch Solo) zählen alle Spieler – Bauen und Sammeln funktionieren überall.
    - Immer da: die grobe **Fernlandschaft** (32-m-Raster, auch 3 Zonen über den Rand hinaus mit Bergen)

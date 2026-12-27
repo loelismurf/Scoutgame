@@ -37,14 +37,19 @@ func replacement(scene: PackedScene) -> PackedScene:
 	return scene if path.is_empty() else load(path) as PackedScene
 
 
-## Von Hand gesetzte Bäume und Büsche unter «root»: Das gemalte Modell verschwindet, der Scan steht an derselben Stelle.
-func replace_placed(root: Node) -> void:
-	for node: Node in root.find_children("*", "Node3D", true, false):
+## Von Hand gesetzte Bäume und Büsche unter «root» (und «root» selbst): Mit scanned = true verschwindet das gemalte Modell und
+## der Scan steht an derselben Stelle, mit false ist es umgekehrt.
+func show_placed(root: Node, scanned: bool) -> void:
+	for node: Node in [root] + root.find_children("*", "Node3D", true, false):
 		var path: String = model_path(node.scene_file_path)
 		var painted: Node3D = node.get_node_or_null("Model") as Node3D
 		if path.is_empty() or painted == null:
 			continue
-		painted.visible = false
-		var scan: Node3D = (load(path) as PackedScene).instantiate() as Node3D
-		scan.name = "Scan"
-		node.add_child(scan)
+		painted.visible = not scanned
+		var scan: Node3D = node.get_node_or_null("Scan") as Node3D
+		if scan == null and scanned:
+			scan = (load(path) as PackedScene).instantiate() as Node3D
+			scan.name = "Scan"
+			node.add_child(scan)
+		elif scan != null:
+			scan.visible = scanned

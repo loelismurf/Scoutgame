@@ -50,6 +50,8 @@ var config: WildlandData
 var _houses: int = 0
 var _houses_at_load: int = 0
 var _is_founded: bool = false
+# Was von der Gründung noch fehlt; im Spiel ein Schritt pro Bild.
+var _steps: Array[Callable] = []
 var _building_site: Node3D = null
 # Stellen (Meter ab Dorfmitte), an denen schon etwas steht
 var _taken: Array[Vector2] = []
@@ -72,8 +74,14 @@ func _ready() -> void:
 	_houses_at_load = plan.houses_on(today(), config)
 
 
-# Pro Bild höchstens ein Haus, damit das Laden eines Dorfes nicht ruckelt.
+# Pro Bild höchstens ein Haus oder ein Schritt der Gründung, damit das Laden eines Dorfes nicht ruckelt.
 func _process(delta: float) -> void:
+	if _is_founded and not _steps.is_empty():
+		_next_step()
+		return
+	if not _is_founded and today() >= plan.founded_day:
+		_begin()
+		return
 	_check_timer -= delta
 	if _check_timer <= 0.0 and not grow(today()):
 		_check_timer = CHECK_SECONDS
@@ -96,7 +104,10 @@ func grow(day: int) -> bool:
 			_add_building_site()
 		return false
 	if not _is_founded:
-		_found()
+		_begin()
+	if not _steps.is_empty():
+		while not _steps.is_empty():
+			_next_step()
 		return true
 	if _houses >= plan.houses_on(day, config) or not _may_build(_houses):
 		return false
@@ -117,14 +128,26 @@ func _may_build(index: int) -> bool:
 	return true
 
 
-func _found() -> void:
+func _next_step() -> void:
+	_steps.pop_front().call()
+
+
+# Die Reihenfolge ist wichtig: Jeder Schritt belegt Plätze (_taken) und zieht Zufallszahlen, von denen die nächsten abhängen.
+func _begin() -> void:
 	_is_founded = true
 	if _building_site != null:
 		_building_site.queue_free()
 		_building_site = null
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(plan.id())
-	_add_stable()
+	_steps = [_add_stable, _add_middle.bind(rng)]
+	for index: int in 3 if plan.kind == SettlementPlan.Kind.VILLAGE else 1:
+		_steps.append(_add_tree.bind(rng, index))
+	_steps.append_array([_add_signs, _add_market, _add_scout_corner, _add_people.bind(rng), _add_animals.bind(rng), _add_discovery, _refresh_markers])
+
+
+# Brunnen oder Trog, Bank, Laterne und Briefkasten.
+func _add_middle(rng: RandomNumberGenerator) -> void:
 	match plan.kind:
 		SettlementPlan.Kind.VILLAGE:
 			_put(PLACES + "lw_plaza.glb", Vector2.ZERO, 0.0)
@@ -140,14 +163,9 @@ func _found() -> void:
 	var mailbox: Vector2 = _beside_roads(_stroll_radius() + 1.8, 3.4)
 	_put(PROPS + "mailbox.glb", mailbox, 0.0, true)
 	_add_task(mailbox, "dorf_briefkasten", "Briefe einwerfen", 1.3)
-	for index: int in 3 if plan.kind == SettlementPlan.Kind.VILLAGE else 1:
-		_add_tree(rng, index)
-	_add_signs()
-	_add_market()
-	_add_scout_corner()
-	_add_people(rng)
-	_add_animals(rng)
-	_add_discovery()
+
+
+func _refresh_markers() -> void:
 	var markers := get_tree().get_first_node_in_group(QuestMarkers.GROUP) as QuestMarkers
 	if markers != null:
 		markers.refresh.call_deferred()  # Aufgaben und Ziele in diesem Dorf
@@ -280,6 +298,7 @@ func _add_house(lot: SettlementPlan.Lot, index: int) -> void:
 	var data: VillageHouse = config.houses[lot.house]
 	var house := Node3D.new()
 	house.name = "Haus%02d" % index
+	house.physics_interpolation_mode = WorldStreamer.STILL
 	house.position = _local(lot.place - plan.center)
 	house.rotation.y = lot.yaw
 	add_child(house)
@@ -320,7 +339,11 @@ func _add_tree(rng: RandomNumberGenerator, index: int) -> void:
 			break
 	if spot != Vector2.INF:
 		_taken.append(spot)
-		_put(TREE_SCENE, spot, rng.randf() * TAU).scale = Vector3.ONE * rng.randf_range(0.6, 0.75)
+		var tree: Node3D = _put(TREE_SCENE, spot, rng.randf() * TAU)
+		tree.scale = Vector3.ONE * rng.randf_range(0.6, 0.75)
+		var world: GameWorld = GameWorld.of(self)
+		if world != null and world.streamer.shows_scans():
+			NatureSet.main().show_placed(tree, true)
 
 
 # Am Dorfeingang der Name, in der Mitte ein Wegweiser zu den Nachbarn.

@@ -13,6 +13,8 @@ from pathlib import Path
 
 TOOLS: Path = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOLS / "lib"))
+sys.path.insert(0, str(TOOLS / "scans"))
+import grown_wood  # noqa: E402
 import impostor  # noqa: E402
 import model_export as mx  # noqa: E402
 import model_shapes as ms  # noqa: E402
@@ -51,6 +53,7 @@ def scanned_crown(part: ms.Part, _cell: str, blobs: list[ps.Blob], card: float, 
 NAME: str = sys.argv[-1]
 paint_far, export = impostor.add_far_stage, mx.export_model
 ps.crown = scanned_crown
+grown_wood.install()
 impostor.add_far_stage = lambda near, name, **sizes: paint_far(near, f"scan_{name}", bark_shade=0.35, **sizes)
 mx.export_model = lambda name, _area: export(f"scan_{name}", "scans", lods=False)
 runpy.run_path(str(TOOLS / "vegetation" / f"make_{NAME}.py"))

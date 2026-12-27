@@ -11,13 +11,14 @@ const CHECK_STEP: float = 4.0
 ## So viel weiter weg als die Sichtweite darf ein Block sein, bevor er verschwindet (verhindert Hin und Her).
 const MARGIN: float = 16.0
 ## So viele Zeichnungen entstehen höchstens pro Bild.
-const DRAWINGS_PER_FRAME: int = 60
+const DRAWINGS_PER_FRAME: int = 40
 
 var streamer: WorldStreamer
 
 var _results: Dictionary[Vector2i, Dictionary] = {}  # Zone → Ergebnis von ZoneBuilder.build
 var _blocks: Dictionary[Vector2i, Node3D] = {}
 var _missing: Array[Vector2i] = []  # fehlende Blöcke, der nächste zuletzt
+var _started: Dictionary[Vector2i, PackedStringArray] = {}  # begonnene Blöcke → Schlüssel, die noch fehlen
 var _last_check: Vector2 = Vector2.INF
 
 
@@ -52,8 +53,10 @@ func _process(_delta: float) -> void:
 		_last_check = here
 		_check_blocks(here)
 	var made: int = 0
-	while not _missing.is_empty() and made < DRAWINGS_PER_FRAME:
-		made += _add_block(_missing.pop_back())
+	while made < DRAWINGS_PER_FRAME and not (_started.is_empty() and _missing.is_empty()):
+		if _started.is_empty():
+			_start_block(_missing.pop_back())
+		made += _add_drawings(_started.keys()[0])
 
 
 func _check_blocks(here: Vector2) -> void:
@@ -88,17 +91,28 @@ func _keys_of(block: Vector2i) -> PackedStringArray:
 	return result.plants.get(block, PackedStringArray()) if not result.is_empty() else PackedStringArray()
 
 
-func _add_block(block: Vector2i) -> int:
+func _start_block(block: Vector2i) -> void:
 	var root := Node3D.new()
-	var result: Dictionary = _results[_zone_of(block)]
-	for key: String in _keys_of(block):
-		streamer.add_drawings(root, result, key)
+	root.physics_interpolation_mode = WorldStreamer.STILL
 	add_child(root)
 	_blocks[block] = root
-	return root.get_child_count()
+	_started[block] = _keys_of(block).duplicate()
+
+
+# Die nächste Pflanzensorte eines begonnenen Blocks. Gibt die Zahl der neuen Zeichnungen zurück.
+func _add_drawings(block: Vector2i) -> int:
+	var keys: PackedStringArray = _started[block]
+	if keys.is_empty():
+		_started.erase(block)
+		return 0
+	var made: int = streamer.add_drawings(_blocks[block], _results[_zone_of(block)], keys[keys.size() - 1]).size()
+	keys.remove_at(keys.size() - 1)
+	_started[block] = keys
+	return made
 
 
 func _free_block(block: Vector2i) -> void:
 	if _blocks.has(block):
 		_blocks[block].queue_free()
 		_blocks.erase(block)
+		_started.erase(block)

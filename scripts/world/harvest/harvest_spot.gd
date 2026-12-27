@@ -10,8 +10,13 @@ var data: HarvestData
 var scene: PackedScene
 ## Standort in der Welt mit Drehung und voller Grösse.
 var transform: Transform3D
-## Stamm-Kollision oder null.
+## Stamm-Kollision oder null. Sie entsteht erst, wenn jemand in die Nähe kommt (ZoneCollision).
 var shape: CollisionShape3D
+
+var _is_solid: bool = true
+# So wurde das Objekt zuletzt gezeichnet (nur wenn es nicht mehr aussieht wie am Anfang).
+var _basis: Basis
+var _is_changed: bool = false
 
 # Hier wird das Objekt gezeichnet: Einträge [MultiMesh, Nummer darin, Mittelpunkt des Blocks].
 var _drawings: Array[Array] = []
@@ -19,16 +24,27 @@ var _drawings: Array[Array] = []
 
 func add_drawing(multimesh: MultiMesh, index: int, center: Vector3) -> void:
 	_drawings.append([multimesh, index, center])
+	if _is_changed:  # die Zeichnung kam erst, nachdem der Baum gefällt wurde
+		multimesh.set_instance_transform(index, Transform3D(_basis, transform.origin - center))
 
 
 ## Zeichnet das Objekt in dieser Grösse (0 = unsichtbar) und auf Wunsch leicht geneigt (Wackeln).
 func draw(scale: float, tilt: Basis = Basis.IDENTITY) -> void:
 	var basis: Basis = tilt * transform.basis.scaled(Vector3.ONE * maxf(scale, 0.0001))
+	_basis = basis
+	_is_changed = true
 	for drawing: Array in _drawings:
 		(drawing[0] as MultiMesh).set_instance_transform(drawing[1],
 			Transform3D(basis, transform.origin - (drawing[2] as Vector3)))
 
 
+## Der Stamm ist jetzt da. Ist der Baum schon gefällt, bleibt er durchlässig.
+func set_shape(node: CollisionShape3D) -> void:
+	shape = node
+	shape.disabled = not _is_solid
+
+
 func set_solid(solid: bool) -> void:
+	_is_solid = solid
 	if is_instance_valid(shape):
 		shape.set_deferred(&"disabled", not solid)

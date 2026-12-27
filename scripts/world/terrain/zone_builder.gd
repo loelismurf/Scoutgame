@@ -13,6 +13,9 @@ extends RefCounted
 
 ## Streu-Objekte werden in Blöcke dieser Grösse aufgeteilt (ein MultiMesh pro Block → bessere Sichtbarkeitsprüfung).
 const CHUNK_SIZE: float = 64.0
+## Bei gescannter Natur (Ultra) sind die nahen Bäume zusätzlich in kleinere Blöcke geteilt: Die Detailstufe gilt für den ganzen
+## Block, gemessen ab seiner Mitte. In grossen Blöcken stünde ein Baum direkt vor der Kamera oft in der vereinfachten Form da.
+const NEAR_CHUNK_SIZE: float = 32.0
 ## Abstand der Stützpunkte entlang eines Weges.
 const PATH_SAMPLE_STEP: float = 1.5
 ## So weit reicht die Wasserfläche eines Bachs auf jeder Seite ins Ufer.
@@ -26,7 +29,7 @@ const TOP_FLOW_SPEED: float = 4.0
 ## Höhe der Kollisions-Zylinder für Baumstämme.
 const TRUNK_HEIGHT: float = 4.0
 ## In so viele mal so viele Stücke ist die Kollision des Bodens geteilt.
-const COLLISION_PIECES: int = 4
+const COLLISION_PIECES: int = 8
 ## So viele Bodenschichten kann der Shader mischen (2 × 4 Kanäle).
 const MAX_GROUND_LAYERS: int = 8
 
@@ -516,10 +519,32 @@ static func _scatter(sampler: TerrainSampler, rect: Rect2, vegetation_density: f
 					collider_ids.append(spot_id)
 	var centers: Dictionary = {}
 	var buffers: Dictionary = {}
+	var near_blocks: Dictionary = {}  # wie «instances»: derselbe Block in kleinen Stücken (_near_blocks)
 	for key: String in instances:
 		centers[key] = _center_of(instances[key])
 		buffers[key] = _instance_buffer(instances[key], centers[key])
-	return {"scatter": instances, "plants": plants, "centers": centers, "buffers": buffers, "spot_ids": spot_ids, "colliders": colliders, "collider_ids": collider_ids}
+		if not extra_layers.is_empty() and not layers[int(key.get_slice(":", 0))].is_small_plant():
+			near_blocks[key] = _near_blocks(instances[key])
+	return {"near_blocks": near_blocks, "scatter": instances, "plants": plants, "centers": centers, "buffers": buffers, "spot_ids": spot_ids, "colliders": colliders, "collider_ids": collider_ids}
+
+
+# Ein Block in Stücken von NEAR_CHUNK_SIZE: [{"center", "buffer", "numbers": welche Objekte des Blocks}]
+static func _near_blocks(transforms: Array) -> Array[Dictionary]:
+	var pieces: Dictionary[Vector2i, Array] = {}
+	var numbers: Dictionary[Vector2i, PackedInt32Array] = {}
+	for index: int in transforms.size():
+		var place: Vector3 = transforms[index].origin
+		var key := Vector2i(floori(place.x / NEAR_CHUNK_SIZE), floori(place.z / NEAR_CHUNK_SIZE))
+		if not pieces.has(key):
+			pieces[key] = []
+			numbers[key] = PackedInt32Array()
+		pieces[key].append(transforms[index])
+		numbers[key].append(index)
+	var result: Array[Dictionary] = []
+	for key: Vector2i in pieces:
+		var center: Vector3 = _center_of(pieces[key])
+		result.append({"center": center, "buffer": _instance_buffer(pieces[key], center), "numbers": numbers[key]})
+	return result
 
 
 # Der Node eines Blocks steht in dessen Mitte: Die Sichtweite wird ab dieser Stelle gemessen.
