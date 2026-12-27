@@ -15,6 +15,7 @@ import house_shapes as hs
 import model_export as mx
 import model_shapes as ms
 import plant_shapes as ps
+import soft_shapes as soft
 from house_shapes import OUT, SIDEWAYS, UP, Opening, WindowStyle, Wood, paint
 from mathutils import Matrix, Vector
 
@@ -72,7 +73,8 @@ class Model:
             self.beam((at[0] - w / 2, y, top - thick / 2), (at[0] + w / 2, y, top - thick / 2), (d / count - 0.006, thick), wood, UP)
 
     def cyl(self, r: float, h: float, at, color: str, sides: int = 10, r2: float | None = None) -> None:
-        """Stehender Zylinder oder Kegelstumpf; at = Mitte der Unterseite."""
+        """Stehender Zylinder oder Kegelstumpf; at = Mitte der Unterseite. Ab 5 sides rund, also mit genug Ecken (E-119)."""
+        sides = sides if sides < 5 else max(sides, 24 if r > 0.12 else 16 if r > 0.02 else 10)
         wood, at = material_of(color), Vector(at)
         r2 = r if r2 is None else r2
         if wood is None:
@@ -81,6 +83,8 @@ class Model:
         ms.tube(self.part, [at, at + UP * h], [r, max(r2, 0.002)], sides, wood.material, colors=[wood.color] * 2, caps=(wood.material,) * 2)
 
     def ball(self, size, at, color: str, sides: int = 10, rings: int = 6) -> None:
+        if max(size) > 0.05:
+            sides, rings = (max(sides, 22), max(rings, 12)) if max(size) > 0.18 else (max(sides, 14), max(rings, 8))
         wood = material_of(color)
         if wood is None:
             hs.ball(self.part, Vector(at), size, color, sides, rings)
@@ -91,7 +95,26 @@ class Model:
             points = [source.points[i] for i in corners]
             self.part.face(points, [((p.x - p.y) / 1.2, (p.z + p.y * 0.3) / 1.2) for p in points], wood.material, wood.color)
 
+    def cushion(self, size, at, color: str, turn: float = 0.0, tilt: float = 0.0, puff: float = 0.10, round_edge: float = 0.45, seam: bool = True) -> None:
+        """Polster statt Quader; at = Mitte der Unterseite."""
+        frame = Matrix.Translation(Vector(at) + UP * size[2] / 2) @ Matrix.Rotation(turn, 4, "Z") @ Matrix.Rotation(tilt, 4, "X")
+        soft.cushion(self.part, size, frame, material_of(color), self.rng, puff, round_edge, seam)
+
+    def pillow(self, size, at, color: str, turn: float = 0.0, tilt: float = 0.0) -> None:
+        """Kissen; size: Breite, Tiefe, Dicke; at = Mitte. tilt: 0 = liegt flach, 90° = steht aufrecht."""
+        frame = Matrix.Translation(Vector(at)) @ Matrix.Rotation(turn, 4, "Z") @ Matrix.Rotation(tilt, 4, "X")
+        soft.pillow(self.part, size, frame, material_of(color), self.rng)
+
+    def sheet(self, w: float, h: float, top, color: str, turn: float = 0.0, amount: float = 0.012, folds: float = 22.0, phase: float = 0.0, fall: float = 0.0) -> None:
+        """Hängende Stoffbahn; top = Mitte der Oberkante."""
+        soft.sheet(self.part, w, h, Matrix.Translation(Vector(top)) @ Matrix.Rotation(turn, 4, "Z"), material_of(color), amount, folds, phase, 0.004, fall)
+
+    def garment(self, top, color: str, turn: float = 0.0, width: float = 0.42, height: float = 0.72, deep: float = 0.11) -> None:
+        """Hemd oder Jacke; top = Mitte des Kragens."""
+        soft.garment(self.part, Matrix.Translation(Vector(top)) @ Matrix.Rotation(turn, 4, "Z"), material_of(color), self.rng, width, height, deep, height * 0.70)
+
     def pipe(self, points, r: float, color: str, sides: int = 6) -> None:
+        sides = max(sides, 24) if r > 0.08 else max(sides, 10) if r > 0.012 else sides
         hs.pipe(self.part, points, r, color, sides)
 
     def quad(self, points, color: str) -> None:
@@ -513,7 +536,7 @@ def chair(m: Model, wood: str = "warm", seat: str = "", kind: str = "stuhl", h: 
                 m.box((0.03, 0.02, 0.42), (-w * 0.36 + i * w * 0.18, -0.20, h + 0.02), wood)
             m.box((w + 0.04, 0.035, 0.10), (0, -0.20, h + 0.43), wood)
         elif kind == "thron":
-            m.box((w, 0.04, 0.95), (0, -0.20, h), "stoff:" + (seat or "rot"))
+            m.cushion((w - 0.06, 0.05, 0.92), (0, -0.19, h + 0.01), "stoff:" + (seat or "rot"), puff=0.5)
             m.box((w + 0.16, 0.06, 0.10), (0, -0.20, 1.40), "messing")
             for x in (-1, 0, 1):
                 m.ball((0.10, 0.10, 0.13), (x * w / 2, -0.20, 1.55), "messing", 8, 5)
@@ -521,7 +544,7 @@ def chair(m: Model, wood: str = "warm", seat: str = "", kind: str = "stuhl", h: 
                     m.box((0.08, 0.42, 0.05), (x * w / 2, 0, 0.68), wood)
                     m.beam((x * w / 2, 0.17, h), (x * w / 2, 0.17, 0.69), (0.06, 0.06), wood)
     if seat:
-        m.box((w * 0.92, 0.38, 0.05), (0, 0.01, h), "stoff:" + seat)
+        m.cushion((w * 0.94, 0.40, 0.055), (0, 0.01, h - 0.002), "stoff:" + seat, puff=0.35, round_edge=0.8)
 
 
 @shape
@@ -539,7 +562,7 @@ def bench(m: Model, w: float = 1.6, wood: str = "warm", back: bool = False, cush
         for z in (0.62, 0.80):
             m.box((w, 0.03, 0.13), (0, -0.20, z), wood)
     if cushion:
-        m.box((w - 0.06, 0.34, 0.05), (0, 0, 0.45), "stoff:" + cushion)
+        m.cushion((w - 0.06, 0.35, 0.06), (0, 0, 0.449), "stoff:" + cushion, puff=0.22, round_edge=0.8)
 
 
 @shape
@@ -558,18 +581,19 @@ def sofa(m: Model, w: float = 1.9, color: str = "gruen", wood: str = "braun", pi
         for x in (-1, 1):
             for y in (-1, 1):
                 m.box((0.06, 0.06, 0.10), (x * (w / 2 - 0.08), y * 0.34, 0), wood)
-        m.box((w, 0.82, 0.20), (0, 0, 0.10), cover)
+        m.cushion((w - 0.06, 0.80, 0.21), (0, 0, 0.10), cover, puff=0.0, round_edge=0.25, seam=False)
+        m.cushion((w - 0.10, 0.15, 0.60), (0, -0.35, 0.26), cover, puff=0.05, round_edge=0.5)      # Rückwand
         for x in (-1, 1):
-            m.box((0.16, 0.84, 0.34), (x * (w / 2 - 0.08), 0, 0.28), cover)
-            m.ball((0.20, 0.88, 0.17), (x * (w / 2 - 0.08), 0, 0.62), cover, 10, 6)
+            m.cushion((0.15, 0.82, 0.46), (x * (w / 2 - 0.08), 0, 0.12), cover, puff=0.02, round_edge=0.35, seam=False)
+            m.cushion((0.21, 0.86, 0.17), (x * (w / 2 - 0.08), 0.005, 0.52), cover, puff=0.06, round_edge=0.92, seam=False)   # Armlehne, gerollt
         base = 0.30
     inner = w - (0.32 if kind != "palette" else 0.04)
     for i in range(seats):
         x = -inner / 2 + (i + 0.5) * inner / seats
-        m.box((inner / seats - 0.02, 0.62, 0.16), (x, 0.09, base), cover)
-        m.box((inner / seats - 0.02, 0.18, 0.46), (x, -0.29, base + 0.12), cover, tilt=0.16)
+        m.cushion((inner / seats - 0.008, 0.66, 0.17), (x, 0.09, base), cover, puff=0.16, round_edge=0.55)
+        m.cushion((inner / seats - 0.012, 0.17, 0.46), (x, -0.235, base + 0.14), cover, tilt=0.17, puff=0.24, round_edge=0.62)
     for i, name in enumerate(pillows):
-        m.box((0.36, 0.12, 0.34), ((-1) ** i * inner * 0.32, -0.12, base + 0.17), "stoff:" + name, 0.2 * (-1) ** i, 0.3)
+        m.pillow((0.42, 0.42, 0.17), ((-1) ** i * inner * 0.33, -0.07, base + 0.355), "stoff:" + name, 0.22 * (-1) ** i, math.radians(70))
     m.solid((-w / 2, -0.42, 0), (w / 2, 0.10, 0.46))
 
 
@@ -577,11 +601,10 @@ def sofa(m: Model, w: float = 1.9, color: str = "gruen", wood: str = "braun", pi
 def beanbag(m: Model, color: str = "rot", kind: str = "sack") -> None:
     """kind: sack (Sitzsack), kissen (flach), baumstrunk, ballen (Strohballen), moos."""
     if kind == "sack":
-        m.ball((0.85, 0.85, 0.52), (0, 0.04, 0.24), "stoff:" + color, 14, 8)
-        m.ball((0.66, 0.42, 0.66), (0, -0.20, 0.44), "stoff:" + color, 12, 8)
+        soft.beanbag(m.part, Matrix.Translation((0, 0.03, 0)), material_of("stoff:" + color), m.rng)
     elif kind == "kissen":
-        m.ball((0.62, 0.62, 0.20), (0, 0, 0.10), "stoff:" + color, 14, 6)
-        m.ball((0.06, 0.06, 0.03), (0, 0, 0.20), "stoff:weiss", 8, 4)
+        m.cushion((0.60, 0.60, 0.13), (0, 0, 0.012), "stoff:" + color, puff=0.30, round_edge=0.85)
+        m.ball((0.045, 0.045, 0.02), (0, 0, 0.172), "stoff:weiss", 8, 4)
     elif kind == "ballen":
         m.box((0.95, 0.48, 0.42), (0, 0, 0), "stroh")
         for x in (-0.25, 0.25):
@@ -708,9 +731,12 @@ def bed(m: Model, w: float = 0.95, wood: str = "warm", color: str = "blau", kind
     length = 2.0
 
     def mattress(z: float) -> None:
-        m.box((w - 0.08, length - 0.10, 0.14), (0, 0, z), "stoff:weiss")
-        m.box((w - 0.04, length * 0.62, 0.07), (0, 0.26, z + 0.12), "stoff:" + color)
-        m.box((w * 0.62, 0.34, 0.10), (0, -length / 2 + 0.26, z + 0.13), "stoff:weiss")
+        m.cushion((w - 0.08, length - 0.10, 0.15), (0, 0, z), "stoff:weiss", puff=0.05, round_edge=0.45)
+        hang = 0.13 if kind == "matratze" else 0.02          # im Bettgestell steckt die Decke zwischen Matratze und Brett
+        wide = w - 0.10 if kind != "matratze" else w - 0.06
+        soft.blanket(m.part, wide, length * 0.60, Matrix.Translation((0, 0.30, z + 0.145)), material_of("stoff:" + color), m.rng, hang)
+        soft.blanket(m.part, wide + 0.012, 0.17, Matrix.Translation((0, 0.30 - length * 0.30 + 0.07, z + 0.160)), material_of("stoff:weiss"), m.rng, hang)
+        m.pillow((min(w * 0.72, 0.68), 0.42, 0.16), (0, -length / 2 + 0.31, z + 0.215), "stoff:weiss", 0.03, 0.10)
 
     if kind == "matratze":
         mattress(0.02)
@@ -739,7 +765,7 @@ def bed(m: Model, w: float = 0.95, wood: str = "warm", color: str = "blau", kind
         m.box((w + 0.1, length + 0.1, 0.03), (0, 0, high + 0.03), "stoff:" + color)
         for y in (-1, 1):
             for x in (-1, 1):
-                m.box((0.06, 0.30, high - 0.15), (x * (w / 2 + 0.03), y * 0.82, 0.15), "stoff:" + color)
+                m.sheet(0.34, high - 0.12, (x * (w / 2 + 0.045), y * 0.80, high + 0.03), "stoff:" + color, x * -math.pi / 2, 0.024, 58.0)
     if kind == "hoch":
         m.board(w - 0.1, 0.55, 0.74, wood, at=(0, -0.65))
 
@@ -927,10 +953,7 @@ def drape(m: Model, w: float = 1.2, h: float = 1.6, color: str = "rot", kind: st
             m.ball((0.06, 0.06, 0.06), (x * (w / 2 + 0.09), 0.07, h / 2), "messing", 8, 4)
         wide = w * (0.26 if kind == "vorhang" else 0.5)
         for side in (-1, 1):
-            count = max(4, round(wide / 0.07))
-            for i in range(count):
-                x = side * (w / 2 - (i + 0.5) * wide / count)
-                m.box((wide / count + 0.004, 0.035, h - 0.02), (x, 0.055 + 0.022 * (i % 2), -h / 2), name)
+            m.sheet(wide + 0.01, h - 0.02, (side * (w / 2 - wide / 2), 0.07, h / 2 - 0.005), name, 0.0, 0.026, 62.0, side)
     elif kind == "wimpel":
         points = [Vector((-w / 2 + w * i / 12, 0.03, 0.10 - 0.18 * math.sin(math.pi * i / 12))) for i in range(13)]
         cs.rope(m.part, points, 0.007, 4)
@@ -942,13 +965,16 @@ def drape(m: Model, w: float = 1.2, h: float = 1.6, color: str = "rot", kind: st
             m.quad([a, b, tip], tone)
     else:
         m.pipe([(-w / 2 - 0.05, 0.03, h / 2), (w / 2 + 0.05, 0.03, h / 2)], 0.014, "holz_dunkel")
-        m.box((w, 0.012, h), (0, 0.03, -h / 2), name)
+        if kind != "quilt":
+            m.sheet(w, h, (0, 0.03, h / 2), name, 0.0, 0.010, 9.0)
+        else:
+            m.box((w, 0.012, h), (0, 0.03, -h / 2), name)
         if kind == "banner":
-            m.box((w, 0.016, h * 0.12), (0, 0.03, -h * 0.30), other)
+            m.box((w * 1.004, 0.034, h * 0.10), (0, 0.032, -h * 0.29), other)
             m.quad([(w * 0.25 * math.sin(k / 10 * math.tau * 3) * (1 if k % 2 else 0.45), 0.045, h * 0.12 + w * 0.25 * math.cos(k / 10 * math.tau * 3) * (1 if k % 2 else 0.45)) for k in range(0)] or
-                   [(0, 0.045, h * 0.32), (-w * 0.22, 0.045, h * 0.08), (0, 0.045, -h * 0.14), (w * 0.22, 0.045, h * 0.08)], other)
+                   [(0, 0.047, h * 0.32), (-w * 0.22, 0.047, h * 0.08), (0, 0.047, -h * 0.14), (w * 0.22, 0.047, h * 0.08)], other)
         elif kind == "fahne":
-            m.box((w * 0.5, 0.016, h), (w * 0.25, 0.03, -h / 2), other)
+            m.sheet(w * 0.5, h, (w * 0.25, 0.034, h / 2), other, 0.0, 0.010, 9.0, w * 0.25 * 9.0)
         else:
             for i in range(4):
                 for k in range(5):
@@ -996,9 +1022,7 @@ def hooks(m: Model, w: float = 1.0, wood: str = "warm", things: tuple = ()) -> N
         kind, _, color = things[i].partition(":")
         tone = "stoff:" + (color or "blau")
         if kind == "jacke":
-            m.box((0.30, 0.09, 0.56), (x, 0.09, -0.62), tone)
-            for s in (-1, 1):
-                m.box((0.09, 0.09, 0.50), (x + s * 0.18, 0.09, -0.62), tone, tilt=0.0)
+            m.garment((x, 0.085, 0.0), tone, 0.0, 0.36, 0.66, 0.12)
         elif kind == "krawatte":
             m.quad([(x + 0.10, 0.10, 0.0), (x - 0.10, 0.10, 0.0), (x - 0.03, 0.10, -0.42), (x + 0.03, 0.10, -0.42)], tone)
             m.box((0.16, 0.04, 0.05), (x, 0.09, -0.04), tone)
@@ -1020,7 +1044,7 @@ def hooks(m: Model, w: float = 1.0, wood: str = "warm", things: tuple = ()) -> N
             m.quad([(x + 0.05, 0.08, -0.12), (x - 0.05, 0.08, -0.12), (x - 0.02, 0.08, -0.52), (x + 0.05, 0.08, -0.52)], "stahl")
             m.box((0.12, 0.03, 0.12), (x, 0.08, -0.12), "warm")
         elif kind == "tuch":
-            m.box((0.22, 0.03, 0.44), (x, 0.08, -0.46), tone)
+            m.sheet(0.20, 0.46, (x, 0.085, 0.0), tone, 0.0, 0.020, 60.0)
 
 
 @shape
@@ -1199,11 +1223,28 @@ def parts(m: Model, p: tuple = (), solid: tuple = ()) -> None:
     ["b", farbe, w, d, h, x, y, z, drehung°?]  Quader          ["z", farbe, r, h, x, y, z, r2?]  Zylinder / Kegel
     ["k", farbe, w, d, h, x, y, z]             Kugel (z Mitte)  ["l", farbe, r, [[x, y, z], …]]   Rohr oder Seil
     ["d", farbe, [[r, z], …], x, y, z]         gedrehte Form    ["g", [felder], grösse, x, y, z]  Grün
+    ["p", farbe, w, d, h, x, y, z, drehung°?]  Polster          ["c", farbe, w, d, dicke, x, y, z, drehung°?, kipp°?]  Kissen (z Mitte)
+    ["s", farbe, w, h, x, y, z, falten?, drehung°?]  Stoffbahn (z Oberkante, falten in Metern)
+    ["u", farbe, w, l, h, x, y, z]             Wanne mit rundem Rand
+    ["h", farbe, x, y, z, drehung°?, w?, h?]   Kleidungsstück am Bügel (z Kragen)
+    ["t", [farben], w, durchhang, [x, y, z], [x, y, z]]  Hängematte zwischen zwei Punkten
     ["m", motiv, w, h, x, y, z]                Bild             ["o", farbe, r, dicke, x, y, z, "x"|"y"|"z"]  Ring um diese Achse"""
     for entry in p:
         kind, color, *v = entry
         if kind == "b":
             m.box(v[0:3], v[3:6], color, math.radians(v[6]) if len(v) > 6 else 0.0)
+        elif kind == "p":
+            m.cushion(v[0:3], v[3:6], color, math.radians(v[6]) if len(v) > 6 else 0.0)
+        elif kind == "c":
+            m.pillow(v[0:3], v[3:6], color, math.radians(v[6]) if len(v) > 6 else 0.0, math.radians(v[7]) if len(v) > 7 else 0.0)
+        elif kind == "s":
+            m.sheet(v[0], v[1], v[2:5], color, math.radians(v[6]) if len(v) > 6 else 0.0, v[5] if len(v) > 5 else 0.012, 40.0, v[2] * 7)
+        elif kind == "u":
+            _tub(m, color, v)
+        elif kind == "h":
+            m.garment(v[0:3], color, math.radians(v[3]) if len(v) > 3 else 0.0, *v[4:6])
+        elif kind == "t":
+            soft.hammock(m.part, v[0], (Vector(v[2]), Vector(v[3])), v[1], [material_of(name) for name in color])
         elif kind == "z":
             m.cyl(v[0], v[1], v[2:5], color, 14 if v[0] > 0.15 else 10, v[5] if len(v) > 5 else None)
         elif kind == "k":
@@ -1225,6 +1266,21 @@ def parts(m: Model, p: tuple = (), solid: tuple = ()) -> None:
             raise ValueError(f"Unbekannte Grundform «{kind}»")
     for low, high in solid:
         m.solid(low, high)
+
+
+def _tub(m: Model, color: str, v: list) -> None:
+    """Freistehende Badewanne: aussen bauchig, oben ein Wulst, innen glatt."""
+    rows = [(0.0, 0.0), (0.62, 0.0), (0.80, 0.05), (0.90, 0.25), (0.95, 0.60), (0.97, 0.90), (1.03, 0.94), (1.04, 0.98), (1.01, 1.0), (0.95, 0.99), (0.90, 0.92), (0.86, 0.60), (0.76, 0.24), (0.55, 0.14), (0.0, 0.13)]
+    source, sides = ms.Part(), 36
+    for (r0, h0), (r1, h1) in zip(rows, rows[1:]):
+        for k in range(sides):
+            corners = []
+            for r, h, a in ((r0, h0, k), (r0, h0, k + 1), (r1, h1, k + 1), (r1, h1, k)):
+                c, s = math.cos(a / sides * math.tau), math.sin(a / sides * math.tau)
+                corners.append(Vector((math.copysign(abs(c) ** 0.72, c) * r * v[0] / 2, math.copysign(abs(s) ** 0.72, s) * r * v[1] / 2, h * v[2])) + Vector(v[3:6]))
+            corners = corners[1:] if r0 == 0.0 else corners[:3] if r1 == 0.0 else corners
+            source.face(corners, [(0, 0)] * len(corners), "x")
+    cs.iron(m.part, source, color)
 
 
 def _picture_at(m: Model, motif: str, v: list) -> None:

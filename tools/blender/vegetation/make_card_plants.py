@@ -47,7 +47,7 @@ def build(name: str, plant: Plant) -> None:
     for k in range(plant.cards):
         shift = ps.around(rng.uniform(0, math.tau)) * plant.side * 0.05
         ps.crossed(part, [plant.cells[k % len(plant.cells)]], 1, plant.side * rng.uniform(0.97, 1.08), SINK * plant.side, plant.sway,
-                   turn=k / plant.cards * math.pi, at=shift, bend=0.10)
+                   turn=k / plant.cards * math.pi, at=shift, bend=0.10, painted=True)
     part.build(name.title().replace("_", ""))
     mx.export_model(name, AREA)
 

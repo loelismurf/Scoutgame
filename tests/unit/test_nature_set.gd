@@ -20,7 +20,7 @@ func test_every_replacement_exists_and_is_about_as_high() -> void:
 	for layer: ScatterLayer in (load("res://data/world/tannental.tres") as WorldData).scatter_layers:
 		for scene: PackedScene in layer.scenes:
 			painted_scenes[scene.resource_path.get_file().get_basename()] = scene
-	for placed: String in ["tree_beech_old", "tree_treehouse"]:  # stehen einzeln in Zonen, nicht als Streu
+	for placed: String in ["tree_beech_old", "tree_treehouse", "bush_blackberry_cut", "neophyte_balsam"]:  # stehen einzeln in Zonen, nicht als Streu
 		painted_scenes[placed] = load("res://scenes/world/nature/%s.tscn" % placed)
 	for painted_name: String in _set.models:
 		assert_true(painted_scenes.has(painted_name), "%s wächst in der Welt" % painted_name)

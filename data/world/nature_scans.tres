@@ -85,12 +85,18 @@ seed = 63
 [resource]
 script = ExtResource("1_set")
 models = Dictionary[String, String]({
+"bush_blackberry": "grown_bush_blackberry",
+"bush_blackberry_cut": "grown_bush_blackberry_cut",
 "bush_hazel": "scan_bush_hazel",
 "bush_round": "scan_bush_round",
 "fern": "scan_fern",
+"flowers_alpine": "grown_flowers_alpine",
+"flowers_meadow": "grown_flowers_meadow",
 "grass_tuft": "scan_grass",
 "grass_tuft_dry": "scan_flowers",
 "moss_patch": "scan_moss",
+"neophyte_balsam": "grown_neophyte_balsam",
+"reeds": "grown_reeds",
 "rock_large": "scan_rock_large",
 "rock_small": "scan_rock_small",
 "tree_beech_old": "scan_tree_beech_old",
@@ -103,6 +109,7 @@ models = Dictionary[String, String]({
 "tree_stump": "scan_stump",
 "tree_stump_broken": "scan_stump",
 "tree_stump_fungus": "scan_stump_old",
-"tree_treehouse": "scan_tree_treehouse"
+"tree_treehouse": "scan_tree_treehouse",
+"water_lily": "grown_water_lily"
 })
 extra_layers = Array[ExtResource("2_layer")]([SubResource("Layer_sapling"), SubResource("Layer_fern"), SubResource("Layer_stones"), SubResource("Layer_branches")])

@@ -89,6 +89,8 @@ Mit den Foto-Häusern und realistischen Menschen (E-115) bleibt es dabei: Hoch 9
 | Dorf (12 Orte) | 107–146 | 75–98 | nicht gemessen |
 | vor Personen (Ultra 12, Max 11 Orte) | nicht gemessen | 75–103 | 38–62 |
 
+**Gewachsene Pflanzen, weiche Möbel, neuer Zug (E-119):** gleicher PC, stehend, 9 Orte: Hoch 80–117, Ultra 64–91 FPS. Max ist nicht gemessen.
+
 Nach dem Laden wird in «Hoch» kein Shader mehr im Spiel übersetzt (`shader_probe`: überall 0).
 
 **Beim Rennen** (vor E-113, `tests/run_probe.tscn`, 12 m/s, 24 Sekunden, Grenze 60, vorher 30 Sekunden):
@@ -132,10 +134,11 @@ Zweigbilder und Kleinmodelle neu zu backen: jedes Modell als glTF mit 2K-Texture
 
 Farbton und Wind stehen in `assets/materials/models/scan_*.tres` und lassen sich im Inspector ändern.
 
-## Noch gemalt
+## Gewachsene Pflanzen
 
-Brombeeren, Büsche, Schilf und Blumenwiese aus Karten. Dafür passte kein Scan, oder das Spiel braucht die genaue Form (Kollision, Hinweis einer Aufgabe). Totholz, Stamm,
-Strünke, Felsen, Tiere, Gegenstände und Bauten haben seit E-118 natürliche Oberflächen. Ziel ist, auch den Rest zu ersetzen (E-117).
+Brombeeren, Blumen, Schilf, Springkraut und Seerosen sind weder Scan noch Karte: Sie wachsen aus einzelnen Blättern und Blüten (E-119, `grown_….glb`). Baupläne stehen in
+`tools/blender/lib/grown_plants.py`, Farbton und Wind in `assets/materials/models/plant_parts.tres`. Wie weit die genauen Stufen reichen, steht in `BUSH_STAGES` und `FLOWER_STAGES`
+(`lib/plant_growth.py`) und wird im Spiel mit `detail_distance_factor` des Grafikprofils vervielfacht.
 
 ## Prüfen
 

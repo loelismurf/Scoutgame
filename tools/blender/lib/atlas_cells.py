@@ -40,6 +40,15 @@ SCAN_GRID: tuple[int, int] = (2, 2)
 SCAN_FIR: dict[str, tuple[int, int, int]] = {"fir_top_a": (0, 0, 1), "fir_top_b": (1, 0, 1), "fir_side_a": (0, 1, 1), "fir_side_b": (1, 1, 1)}
 SCAN_LEAF: dict[str, tuple[int, int, int]] = {"leaf_a": (0, 0, 1), "leaf_b": (1, 0, 1), "oval_a": (0, 1, 1), "oval_b": (1, 1, 1)}
 
+## plant_parts_atlas.png (Material «plant_parts», 8 × 4 Felder, doppelt so hoch wie breit): einzelne Blätter, Blüten, Stängel und
+## Früchte (tools/textures/build_plant_parts.py). Daraus wachsen die Pflanzen in lib/plant_growth.py.
+PLANT_PARTS_GRID: tuple[int, int] = (8, 4)
+PLANT_PARTS: dict[str, tuple[int, int, int]] = {name: (k % 8, k // 8, 1) for k, name in enumerate((
+    "bramble", "nettle", "shrub", "balsam", "alpenrose", "gentian_leaf", "basal", "yarrow",
+    "reed", "geranium_leaf", "lily_pad", "stem_green", "stem_brown", "stem_red", "cattail", "blade",
+    "daisy", "buttercup", "harebell", "gentian", "alpenrose_flower", "geranium", "balsam_flower", "bramble_flower",
+    "umbel", "lily_petal", "berry", "blackberry", "panicle_reed", "panicle_grass", "thyme", "clover"))}
+
 ## Eingefärbte Materialien ohne eigenen Atlas: Material → Atlas, dessen Bild sie benutzen.
 SHARED_ATLAS: dict[str, str] = {"scan_larch": "scan_fir", "scan_beech": "scan_leaf", "scan_maple": "scan_leaf", "scan_birch": "scan_leaf"}
 
@@ -48,6 +57,7 @@ SHEETS: dict[str, tuple[tuple[int, int], dict[str, tuple[int, int, int]]]] = {
     "plants": (PLANTS_GRID, PLANTS),
     "gathering": (GATHERING_GRID, GATHERING),
     "decor": (DECOR_GRID, DECOR),
+    "plant_parts": (PLANT_PARTS_GRID, PLANT_PARTS),
     "scan_fir": (SCAN_GRID, SCAN_FIR),
     "scan_leaf": (SCAN_GRID, SCAN_LEAF),
 }

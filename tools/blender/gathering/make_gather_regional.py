@@ -17,7 +17,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 import house_shapes as hs  # noqa: E402
 import item_shapes as it  # noqa: E402
 import model_export as mx  # noqa: E402
+import grown_plants as gr  # noqa: E402
 import model_shapes as ms  # noqa: E402
+import plant_growth as pg  # noqa: E402
 import plant_shapes as ps  # noqa: E402
 import prop_shapes as pp  # noqa: E402
 from mathutils import Matrix, Vector  # noqa: E402
@@ -61,8 +63,7 @@ def crystal(part: ms.Part, foot: Vector, out: Vector, long: float, radius: float
 def reeds() -> None:
     full, cut = ms.Part(), ms.Part()
     rng = random.Random(1)
-    for k in range(5):
-        ps.crossed(full, [("reeds_a", "reeds_b")[k % 2]], 1, 1.55 * rng.uniform(0.92, 1.05), 0.08, 0.5, turn=k * 0.7, at=ps.around(k * 2.4) * 0.22 * math.sqrt(k / 4), bend=0.08)
+    gr.reeds(pg.Grower(21, 1.70, sway=0.5, part=full, reach=0.35), 20, 34)
     for k in range(26):
         place = ps.around(k * 2.4) * 0.34 * math.sqrt(k / 25)
         high = rng.uniform(0.14, 0.24)
@@ -85,12 +86,8 @@ def cones() -> None:
 
 def hay_flowers() -> None:
     full, cut = ms.Part(), ms.Part()
-    rng = random.Random(3)
-    cells = ["alpine_a", "meadow_a", "alpine_b", "meadow_b"]
-    for k in range(8):
-        ps.crossed(full, [cells[k % 4]], 1, 0.52 * rng.uniform(0.9, 1.1), 0.04, 0.45, turn=k * 0.8, at=ps.around(k * 2.4) * 0.24 * math.sqrt(k / 7), bend=0.08)
-    for k in range(8):
-        ps.crossed(cut, ["herbs_cut"], 1, 0.30, 0.02, 0.15, turn=k * 0.8, at=ps.around(k * 2.4) * 0.25 * math.sqrt(k / 7))
+    gr.meadow(pg.Grower(23, 0.62, sway=0.45, part=full, reach=0.28), 40, 1.5)
+    gr.stubble(pg.Grower(24, 0.12, sway=0.1, part=cut, reach=0.28), 90, 0.27)
     full.build("Full")
     cut.build("Depleted")
 
@@ -127,4 +124,4 @@ def resin() -> None:
 for name, make in {"gather_schilf": reeds, "gather_tannzapfen": cones, "gather_heublumen": hay_flowers, "gather_bergkristall": crystals, "gather_harz": resin}.items():
     mx.new_scene()
     make()
-    mx.export_model(name, AREA)
+    mx.export_model(name, AREA, lods=False)

@@ -83,9 +83,14 @@ def flower_box(part: ms.Part, rng: random.Random) -> None:
         ms.board(part, (depth - 0.05, 0.025, high - low), Matrix.Translation((side * 0.485, 0, low)) @ Matrix.Rotation(math.pi / 2, 4, "Z"), 3, rng, chamfer=0.004, color=tone(rng))
         ms.board(part, (0.06, 0.16, low + 0.01), ms.upright(side * 0.34, -0.03, 0), 1, rng, chamfer=0.02, color=tone(rng))
     ms.solid(part, (0.96, depth - 0.05, 0.02), Matrix.Translation((0, 0, high - 0.03)), "erde")
+    before = len(part.points)
     for i in range(6):          # Geranien in zwei Reihen
         place = Vector(((i % 3 - 1) * 0.27 + rng.uniform(-0.04, 0.04), -0.04 if i < 3 else 0.06, high - 0.02))
         ps.crossed(part, ["geraniums"], 1, rng.uniform(0.50, 0.60), 0.02, 0.4, turn=rng.uniform(-0.35, 0.35), at=place, bend=0.05 if i < 3 else -0.12)
+    leaves = part.points[before:]
+    middle = (min(p.y for p in leaves) + max(p.y for p in leaves)) / 2
+    for point in leaves:        # die Blätter hängen vorne und hinten gleich weit über, sonst sässe das Teil neben seinem Pivot
+        point.y -= middle
 
 
 PARTS: dict[str, Builder] = {

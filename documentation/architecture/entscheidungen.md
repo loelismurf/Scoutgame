@@ -1496,8 +1496,25 @@ Vorlage für neue Einträge:
 - Alternativen: MetaHuman für Erwachsene und MakeHuman für Kinder (zwei Stile nebeneinander); alle Menschen als MetaHuman (keine Kinder möglich).
 - Grenze: Die Gesichter stammen weiter aus einem Hautbild mit wenig Auflösung, und es gibt keine Mimik mit Falten wie bei MetaHuman. Ganz gleich gut wird es damit nicht.
 - Folgen: Die Budgets steigen, zum Beispiel Personen auf 72'000 und Gegenstände auf 6'000 Dreiecke (`data/art/polygon_budgets.tres`).
-- Noch im alten Stil: Büsche, Blumen und Schilf aus gemalten Karten, Bäume in «Mittel» und tiefer, die Bilder auf Fisch, Gitarre und Karte, die Formen von Zug und Heim-Möbeln.
+- Büsche, Blumen, Schilf, Zug und Heim-Möbel sind mit E-119 ersetzt; was noch fehlt, steht dort.
 - Bildrate (RTX 3060, Full HD): Ultra 66 bis 103, Hoch 86 bis 146 FPS. Max liegt vor Personen bei 38 bis 62 ([Messung](../grafik/ultra-umgebung.md#bildrate)).
 
 ![Leute mit Strähnen](../grafik/figuren_ergebnis/leute_straehnen.jpg)
 ![Gegenstände](../grafik/gegenstaende_ergebnis/gegenstaende_realistisch.jpg)
+
+## E-119: Pflanzen wachsen aus einzelnen Blättern, Weiches ist weich geformt
+
+- Datum: 2026-12-27
+- Entscheid: Der Rest aus E-118 wird ersetzt. Brombeeren, Wiesen- und Alpenblumen, Schilf, Springkraut und Seerosen bestehen in Hoch, Ultra und Max aus Stängeln, einzelnen Blättern,
+  Blüten und Früchten statt aus gemalten Karten. Das gilt in allen Profilen auch für Sammelstellen, Blumenkisten, Beete und Topfpflanzen.
+- Pflanzen: Blätter und Blüten sind gerechnet (`tools/textures/build_plant_parts.py`), Baupläne in `tools/blender/lib/grown_plants.py`. Streupflanzen haben drei Stufen für die Entfernung.
+- Heim-Möbel: Polster, Kissen, Decken, Vorhänge, Fahnen, Kleider und Hängematte haben runde Kanten, Nähte und Falten (`lib/soft_shapes.py`) statt harter Quader.
+- Zug: runde Front mit drei Scheiben, Dach mit Nähten und Lüftern, Drehgestelle mit Federn, Räder mit Spurkranz, gewölbte Puffer.
+- Neue Downloads, Plugins oder Dienste: keine.
+- Alternativen: Scans oder Fotos echter Pflanzen (Download nötig, meist zu viele Dreiecke); gemalte Karten behalten (von der Seite und von oben als Karten erkennbar).
+- Folgen: Die Budgets steigen, zum Beispiel Orte auf 42'000, Heim-Dateien auf 120'000 und der Zug auf 28'000 Dreiecke (`data/art/polygon_budgets.tres`).
+- Bildrate (RTX 3060, Full HD): Hoch 80 bis 117, Ultra 64 bis 91 FPS ([Messung](../grafik/ultra-umgebung.md#bildrate)).
+- Noch im alten Stil: Streupflanzen und Bäume in «Mittel» und tiefer (gewollt einfacher), Farn in einzelnen Bauten, Masken und Wandbilder im Heim, die Bilder auf Fisch, Gitarre und Karte.
+
+![Gewachsene Pflanzen](../grafik/vegetation_ergebnis/gewachsene_pflanzen.jpg)
+![Weiche Möbel](../grafik/bauten_ergebnis/heim_moebel_weich.jpg)

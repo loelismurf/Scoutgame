@@ -523,7 +523,36 @@ class Fitting:
             share_in = np.clip((p[index, 2] - low + 0.002) / 0.006, 0, 1)
             if radius > most and share_in > 0:
                 p[index, :2] = middle + (p[index, :2] - middle) * (1 + (most / radius - 1) * share_in)
-        return p
+        return self._lay_collar(p, edges, trunk, collars[0], (angles, radii))
+
+    def _lay_collar(self, p: np.ndarray, edges: np.ndarray, trunk: np.ndarray, collar: np.ndarray, place: tuple[np.ndarray, np.ndarray]) -> np.ndarray:
+        """Der umgelegte Kragen liegt überall auf dem Hemd auf, auch auf der schrägen Schulter: Was darin versinkt, wird angehoben."""
+        angles, radii = place
+        skin = self.body.points["body"]
+        faces = [tuple(int(i) for i in row if i >= 0) for row in TOPOLOGY["body_faces"]]
+        tree = BVHTree.FromPolygons([Vector(q) for q in skin], faces)
+        push = np.zeros_like(p)
+        for k, index in enumerate(collar):
+            beside = np.abs((angles - angles[k] + np.pi) % (2 * np.pi) - np.pi) < 0.12
+            if radii[k] < (radii[beside].min() + radii[beside].max()) / 2:
+                continue                                          # Innenseite am Hals
+            cloth = p[trunk[np.argmin(np.linalg.norm(p[trunk] - p[index], axis=1))]]
+            if np.linalg.norm(cloth - p[index]) > 0.03:
+                continue
+            out = np.array(tree.find_nearest(Vector(cloth))[1])
+            depth = 0.0045 - float((p[index] - cloth) @ out)
+            if 0 < depth < 0.02:
+                push[index] = out * depth
+        degree = np.maximum(np.bincount(edges.ravel(), minlength=len(p)), 1)[:, None]
+        for _ in range(4):                                        # Nachbarn gehen mit, sonst entstehen Zacken
+            total = np.zeros_like(p)
+            np.add.at(total, edges[:, 0], push[edges[:, 1]])
+            np.add.at(total, edges[:, 1], push[edges[:, 0]])
+            mean = total / degree
+            push = np.where((np.linalg.norm(mean, axis=1) > np.linalg.norm(push, axis=1))[:, None], mean, push)
+        inside = np.zeros((len(p), 1))
+        inside[collar] = 1.0
+        return p + push * inside
 
     def pull_in(self, p: np.ndarray, most: float, regions: list[str]) -> np.ndarray:
         """Legt abstehende Riemen an. Die Sohle (unterhalb des Fussrückens) bleibt."""

@@ -231,12 +231,12 @@ SILL, WAIST, HEAD, CREST = 0.95, 1.95, 3.15, 3.72
 def panel(part: ms.Part, points: list[Vector], swatch: str) -> None:
     """Fläche in Lackfarbe (PAINT) oder aus der Palette."""
     if swatch in PAINT:
-        part.face(points, [((p.x + p.y) / 3.0, p.z / 3.0) for p in points], "lacquer", PAINT[swatch])
+        part.face(points, [((p.x + p.y) / 3.0, p.z / 3.0) for p in points], "smooth", PAINT[swatch])
     else:
         part.face(points, [mx.swatch_uv(swatch)] * len(points), mx.PALETTE_MATERIAL_NAME)
 
 
-def pane(part: ms.Part, corners: list[Vector], frame_width: float = 0.07, trim: str = "holz_dunkel", deep: float = 0.05) -> None:
+def pane(part: ms.Part, corners: list[Vector], frame_width: float = 0.07, trim: str = "stoff_schwarz", deep: float = 0.05) -> None:
     """Fenster in einer Wand: Rahmen und zurückgesetztes Glas. corners: gegen den Uhrzeigersinn, von aussen gesehen."""
     normal = (corners[1] - corners[0]).cross(corners[3] - corners[0]).normalized()
     middle = sum(corners, Vector()) / 4
@@ -276,7 +276,10 @@ def car(rng: random.Random) -> ms.Part:
                     panel(part, wall(left, right, HEAD - 0.22, HEAD, -0.03), CREAM)
                     for edge in (left, right):
                         panel(part, wall(edge - 0.08, edge + 0.08, WAIST + 0.1, HEAD - 0.2, -0.02), CREAM)
-                hs.box(part, (1.3, 0.30, 0.05), Matrix.Translation(((a + b) / 2, side * (HALF + 0.08), 0.72)), WARM, rng, "eisen")
+                for low, out in ((0.72, 0.08), (0.42, 0.16)):      # Trittstufen an zwei Bügeln
+                    hs.box(part, (1.25, 0.26, 0.035), Matrix.Translation(((a + b) / 2, side * (HALF + out - 0.03), low)), WARM, rng, "stein_dunkel")
+                for shift in (-0.58, 0.58):
+                    hs.box(part, (0.035, 0.05, 0.42), Matrix.Translation(((a + b) / 2 + shift, side * (HALF + 0.05), 0.60)), WARM, rng, "eisen")
                 for shift in (-0.10, 0.10):
                     hs.box(part, (0.035, 0.05, 0.35), Matrix.Translation(((a + b) / 2 + shift, side * (HALF + 0.01), 1.75)), WARM, rng, "stahl")
                 continue
@@ -285,74 +288,136 @@ def car(rng: random.Random) -> ms.Part:
                 panel(part, wall(a, b, WAIST, WAIST + 0.14), CREAM)
                 pane(part, wall(a, b, WAIST + 0.14, HEAD - 0.20))
                 panel(part, wall(a, b, HEAD - 0.20, HEAD), CREAM)
-                hs.box(part, (b - a - 0.1, 0.03, 0.03), Matrix.Translation(((a + b) / 2, side * (HALF - 0.03), HEAD - 0.44)), WARM, rng, "holz_dunkel")
+                hs.box(part, (b - a - 0.1, 0.025, 0.025), Matrix.Translation(((a + b) / 2, side * (HALF - 0.03), HEAD - 0.44)), WARM, rng, "stahl")
             else:
                 panel(part, wall(a, b, WAIST, HEAD), CREAM)
-        hs.box(part, (nose - back, 0.03, 0.04), Matrix.Translation(((nose + back) / 2, side * (HALF + 0.01), WAIST)), WARM, rng, "holz_dunkel")
+        hs.box(part, (nose - back, 0.03, 0.04), Matrix.Translation(((nose + back) / 2, side * (HALF + 0.01), WAIST)), WARM, rng, "stahl")
         for x in (back + 3.0, nose - 2.2):      # Lüftungsgitter
             for k in range(4):
                 hs.box(part, (0.55, 0.03, 0.04), Matrix.Translation((x, side * (HALF + 0.005), 1.30 + 0.09 * k)), WARM, rng, "ziegel_dunkel")
-    # Front: im Grundriss leicht gerundet, oben zurückgeneigt
-    plan = [(-HALF, 0.0), (-0.86, 0.36), (0.0, 0.50), (0.86, 0.36), (HALF, 0.0)]
-    lean = {SILL - 0.12: -0.04, WAIST: 0.0, WAIST + 0.14: -0.03, HEAD - 0.12: -0.34, HEAD: -0.38}
+    # Front: im Grundriss gerundet, oben zurückgeneigt. Drei Frontfenster über je drei Streifen, dazwischen Säulen
+    turns = [k / 12 for k in range(13)]
+    plan = [(-math.cos(t * math.pi) * HALF, math.sin(t * math.pi) ** 0.75 * 0.50) for t in turns]
+    lean = {SILL - 0.12: -0.05, SILL + 0.25: 0.0, WAIST: 0.0, WAIST + 0.14: -0.03, HEAD - 0.12: -0.30, HEAD: -0.38}
     heights = list(lean)
 
-    def nose_at(i: int, z: float) -> Vector:
+    def nose_at(i: int, z: float, out: float = 0.0) -> Vector:
         y, x = plan[i]
-        return Vector((nose + x + (lean[z] if 0 < i < 4 else 0.0), y, z))
+        return Vector((nose + x * (1.0 + out) + lean[z] * min(x / 0.36, 1.0) + out, y * (1.0 + out), z))
 
-    for i in range(4):
+    for i in range(12):
         for low, high in zip(heights, heights[1:]):
             corners = [nose_at(i, low), nose_at(i + 1, low), nose_at(i + 1, high), nose_at(i, high)]
-            if low == WAIST + 0.14 and 0 < i < 3:
-                pane(part, corners, 0.08)
-            else:
-                panel(part, corners, BODY if high <= WAIST else CREAM)
-    for y in (-0.80, 0.80):                     # Scheinwerfer, oben in der Mitte ein dritter
-        lamp(part, Vector((nose + 0.30, y, 1.52)), 0.17, rng)
-    lamp(part, Vector((nose + 0.16, 0.0, HEAD + 0.20)), 0.13, rng)
-    for i in (1, 2):                            # Scheibenwischer
-        a, b = nose_at(i, WAIST + 0.14), nose_at(i + 1, HEAD - 0.12)
-        hs.pipe(part, [a.lerp(b, 0.12) + Vector((0.04, 0, 0)), a.lerp(b, 0.7) + Vector((0.05, 0, 0))], 0.012, "eisen", 4)
-    # Dach: flacher Bogen, vorne abgerundet
-    rows = [(back - 0.02, 1.0), (nose - 0.6, 1.0), (nose - 0.1, 0.93), (nose + 0.10, 0.72), (nose + 0.16, 0.35)]
-    arc = [(math.cos(k / 10 * math.pi) * (HALF + 0.05), math.sin(k / 10 * math.pi) * (CREST - HEAD)) for k in range(11)]
+            if low == WAIST + 0.14 and 2 <= i < 10:
+                continue
+            panel(part, corners, BODY if high <= WAIST else CREAM)
+    low, high = WAIST + 0.14, HEAD - 0.12
+    for first, last in ((2, 5), (5, 7), (7, 10)):
+        pane(part, [nose_at(first, low), nose_at(last, low), nose_at(last, high), nose_at(first, high)], 0.055, "stoff_schwarz", 0.02)
+    for i in range(12):                         # Zierleiste rund um die Front
+        hs.pipe(part, [nose_at(i, WAIST, 0.008), nose_at(i + 1, WAIST, 0.008)], 0.018, "stahl", 6)
+    for y in (-0.80, 0.80):                     # Scheinwerfer und Schlusslichter, oben in der Mitte ein dritter
+        lamp(part, Vector((nose + 0.43, y, 1.52)), 0.125, rng)
+        lamp(part, Vector((nose + 0.475, y * 0.66, 1.50)), 0.060, rng, "stoff_rot")
+    lamp(part, Vector((nose + 0.10, 0.0, HEAD + 0.17)), 0.115, rng)
+    for first, last in ((2, 5), (7, 10)):       # Scheibenwischer mit Arm und Blatt
+        a, b, d = nose_at(first, low, 0.02), nose_at(last, low, 0.02), nose_at(last, high, 0.02)
+        foot = a.lerp(b, 0.25)
+        tip = foot.lerp(d, 0.55)
+        hs.pipe(part, [foot, tip], 0.009, "stoff_schwarz", 5)
+        hs.pipe(part, [tip.lerp(foot, 0.35) + Vector((0.004, 0.02, -0.04)), tip + Vector((0.004, 0.03, 0.10))], 0.011, "stoff_schwarz", 5)
+    for side in (-1, 1):                        # Griffstangen und Rückspiegel am Führerstand
+        hs.pipe(part, [Vector((nose - 0.10, side * (HALF + 0.05), z)) for z in (1.15, 1.75, 2.35)], 0.014, "stahl", 8)
+        for z in (1.17, 2.33):
+            hs.pipe(part, [Vector((nose - 0.10, side * (HALF - 0.02), z)), Vector((nose - 0.10, side * (HALF + 0.05), z))], 0.012, "stahl", 6)
+        hs.pipe(part, [Vector((nose - 0.02, side * (HALF - 0.05), 2.90)), Vector((nose + 0.06, side * (HALF + 0.16), 2.88))], 0.010, "stoff_schwarz", 6)
+        hs.box(part, (0.035, 0.13, 0.24), Matrix.Translation((nose + 0.06, side * (HALF + 0.18), 2.76)), WARM, rng, "stoff_schwarz")
+    # Dach: flacher Bogen mit Quernähten, vorne abgerundet
+    ribs = [back - 0.02 + (nose - 0.6 - back) * k / 9 for k in range(10)]
+    rows = [(x, 1.0) for x in ribs] + [(nose - 0.32, 0.985), (nose - 0.1, 0.93), (nose + 0.04, 0.82), (nose + 0.12, 0.64), (nose + 0.16, 0.38)]
+    arc = [(math.cos(k / 18 * math.pi) * (HALF + 0.05), math.sin(k / 18 * math.pi) ** 0.85 * (CREST - HEAD)) for k in range(19)]
     sections = [[Vector((x, y * (0.55 + 0.45 * size), HEAD - 0.02 + z * size)) for y, z in arc] for x, size in rows]
     for a, b in zip(sections, sections[1:]):
-        for k in range(10):
+        for k in range(18):
             panel(part, [a[k], b[k], b[k + 1], a[k + 1]][::-1], DARK)
     panel(part, sections[-1], DARK)
     panel(part, sections[0][::-1], DARK)
+    for section in sections[1:9]:
+        hs.pipe(part, [p + Vector((0, 0, 0.004)) for p in section[1:-1]], 0.013, "stein_dunkel", 5)
+    for side in (-1, 1):                        # Regenrinne über den Fenstern
+        hs.pipe(part, [Vector((back, side * (HALF + 0.045), HEAD + 0.02)), Vector((nose - 0.12, side * (HALF + 0.045), HEAD + 0.02))], 0.022, "stein_dunkel", 6)
     panel(part, [Vector((back, y, z)) for y, z in ((HALF, SILL - 0.12), (-HALF, SILL - 0.12), (-HALF, HEAD), (HALF, HEAD))], CREAM)
-    for x in (back + 1.6, nose - 2.4):          # Dachaufbauten
-        hs.box(part, (1.5, 0.95, 0.18), Matrix.Translation((x, 0, CREST + 0.06)), WARM, rng, "rinde")
-    hs.turned(part, Vector((back + 5.4, 0, CREST - 0.05)), [(0.13, 0.0), (0.13, 0.12), (0.22, 0.14), (0.20, 0.22), (0.02, 0.26)], "rinde", 10)
-    # Untergestell, Drehgestelle, Räder, Puffer
+    for x in (back + 1.6, nose - 2.4):          # Dachaufbauten: Lüfter mit Lamellen
+        hs.box(part, (1.5, 0.95, 0.16), Matrix.Translation((x, 0, CREST + 0.05)), WARM, rng, "stein_dunkel")
+        hs.box(part, (1.42, 0.87, 0.03), Matrix.Translation((x, 0, CREST + 0.145)), WARM, rng, "stein")
+        for k in range(9):
+            for side in (-1, 1):
+                hs.box(part, (0.09, 0.02, 0.09), Matrix.Translation((x - 0.60 + k * 0.15, side * 0.48, CREST + 0.05)), WARM, rng, "stoff_schwarz")
+    for x in (back + 4.1, back + 5.4, back + 6.7):
+        hs.turned(part, Vector((x, 0, CREST - 0.05)), [(0.13, 0.0), (0.13, 0.10), (0.21, 0.12), (0.20, 0.19), (0.10, 0.23), (0.02, 0.24)], "stein_dunkel", 16)
+    hs.pipe(part, [Vector((nose - 0.9, 0.42, CREST - 0.08)), Vector((nose - 0.48, 0.42, CREST - 0.06))], 0.035, "messing", 10)      # Signalhorn
+    # Untergestell mit Kästen, Drehgestelle, Räder
     hs.box(part, (nose - back, 2.2, 0.24), Matrix.Translation(((nose + back) / 2, 0, 0.76)), WARM, rng, "eisen")
-    for x, size in ((-0.8, 1.5), (0.9, 1.1)):
-        hs.box(part, (size, 1.9, 0.42), Matrix.Translation((x, 0, 0.50)), WARM, rng, "eisen")
-    for center in (back + 2.0, nose - 1.7):
+    for x, size, deep in ((-1.15, 1.1, 1.9), (0.15, 1.2, 1.7), (1.30, 0.7, 1.9)):
+        hs.box(part, (size, deep, 0.42), Matrix.Translation((x, 0, 0.48)), WARM, rng, "eisen")
         for side in (-1, 1):
-            hs.box(part, (2.5, 0.12, 0.26), Matrix.Translation((center, side * 0.98, 0.50)), WARM, rng, "eisen")
-            for shift in (-0.78, 0.78):
-                wheel = Matrix.Translation((center + shift, side * 0.76, 0.40)) @ Matrix.Rotation(-side * math.pi / 2, 4, "X")
-                rim = [wheel @ Vector((math.cos(k / 14 * math.tau) * 0.40, math.sin(k / 14 * math.tau) * 0.40, 0.09)) for k in range(14)]
-                inner = [wheel @ Vector((math.cos(k / 14 * math.tau) * 0.40, math.sin(k / 14 * math.tau) * 0.40, -0.06)) for k in range(14)]
-                panel(part, rim, "eisen")
-                for k in range(14):
-                    n = (k + 1) % 14
-                    panel(part, [inner[k], inner[n], rim[n], rim[k]], "stahl")
-                hs.box(part, (0.26, 0.10, 0.26), Matrix.Translation((center + shift, side * 1.06, 0.44)), WARM, rng, "rinde")
+            hs.box(part, (size - 0.12, 0.02, 0.30), Matrix.Translation((x, side * (deep / 2 + 0.005), 0.48)), WARM, rng, "stein_dunkel")
+            hs.box(part, (0.10, 0.03, 0.025), Matrix.Translation((x, side * (deep / 2 + 0.02), 0.56)), WARM, rng, "stahl")
+    for center in (back + 2.0, nose - 1.7):
+        bogie(part, center, rng)
+    # Puffer mit gewölbtem Teller, Schraubenkupplung, Bremsschläuche, Bahnräumer
+    turn = Matrix.Rotation(math.pi / 2, 4, "Y")
     for y in (-0.78, 0.78):
-        hs.pipe(part, [Vector((nose + 0.2, y, 0.80)), Vector((nose + 0.70, y, 0.80))], 0.07, "eisen", 8)
-        hs.pipe(part, [Vector((nose + 0.70, y, 0.80)), Vector((nose + 0.76, y, 0.80))], 0.19, "stahl", 10)
-    hs.pipe(part, [Vector((nose + 0.3, 0, 0.78)), Vector((nose + 0.66, 0, 0.78)), Vector((nose + 0.66, 0, 0.60))], 0.04, "eisen", 6)
+        hs.pipe(part, [Vector((nose + 0.10, y, 0.86)), Vector((nose + 0.42, y, 0.86))], 0.095, "eisen", 14)
+        hs.pipe(part, [Vector((nose + 0.42, y, 0.86)), Vector((nose + 0.68, y, 0.86))], 0.060, "stahl", 14)
+        lathe(part, Matrix.Translation((nose + 0.66, y, 0.86)) @ turn, [(0.06, 0.0), (0.20, 0.015), (0.205, 0.045), (0.14, 0.065), (0.0, 0.072)], "stein_dunkel", 20)
+    for z in (0.80, 0.70, 0.60):
+        hs.pipe(part, [Vector((nose + 0.30, -0.05, z)), Vector((nose + 0.52, -0.05, z - 0.03)), Vector((nose + 0.52, 0.05, z - 0.03)), Vector((nose + 0.30, 0.05, z))], 0.020, "eisen", 6)
+    for y in (-0.32, 0.32):
+        hs.pipe(part, [Vector((nose + 0.32, y, 0.82)), Vector((nose + 0.50, y, 0.74)), Vector((nose + 0.52, y * 0.9, 0.52)), Vector((nose + 0.44, y * 0.8, 0.44))], 0.022, "stoff_schwarz", 7)
+    for i in range(1, 11):
+        a, b = nose_at(i, SILL - 0.12), nose_at(i + 1, SILL - 0.12)
+        a, b = a - Vector((0.10, 0, 0)), b - Vector((0.10, 0, 0))
+        down = Vector((0.03, 0, -0.50))
+        corners = [a + down, b + down, b, a]
+        panel(part, corners, "eisen")
+        panel(part, corners[::-1], "eisen")
     return part
 
 
-def lamp(part: ms.Part, at: Vector, radius: float, rng: random.Random) -> None:
-    hs.pipe(part, [at - Vector((0.10, 0, 0)), at + Vector((0.06, 0, 0))], radius, "messing", 12)
-    hs.ball(part, at + Vector((0.05, 0, 0)), (0.10, radius * 1.65, radius * 1.65), "papier", 10, 6)
+def lathe(part: ms.Part, frame: Matrix, rows: list[tuple[float, float]], swatch: str, sides: int) -> None:
+    """Gedrehte Form um die Z-Achse von frame; rows: (Radius, Höhe) von unten nach oben."""
+    source = ms.Part()
+    hs.turned(source, Vector((0, 0, 0)), rows, swatch, sides)
+    hs.merge(part, source, frame)
+
+
+def bogie(part: ms.Part, center: float, rng: random.Random) -> None:
+    """Drehgestell: Rahmen, zwei Achsen mit Spurkranzrädern, Achslager und Blattfedern."""
+    hs.box(part, (0.5, 1.9, 0.18), Matrix.Translation((center, 0, 0.56)), WARM, rng, "eisen")
+    for side in (-1, 1):
+        y = side * 1.02
+        hs.box(part, (2.5, 0.09, 0.16), Matrix.Translation((center, y, 0.62)), WARM, rng, "eisen")
+        for k in range(5):                      # Tragfeder über der Mitte
+            hs.box(part, (0.95 - 0.16 * k, 0.09, 0.022), Matrix.Translation((center, side * 1.12, 0.36 + 0.024 * k)), WARM, rng, "stein_dunkel")
+        hs.box(part, (0.12, 0.13, 0.20), Matrix.Translation((center, side * 1.11, 0.50)), WARM, rng, "eisen")
+        for shift in (-0.78, 0.78):
+            out = Matrix.Translation((center + shift, side * 0.74, 0.40)) @ Matrix.Rotation(-side * math.pi / 2, 4, "X")
+            # Rad von innen nach aussen: Spurkranz, Lauffläche, Felge, vertiefte Scheibe, Nabe
+            lathe(part, out, [(0.0, -0.075), (0.435, -0.075), (0.445, -0.055), (0.405, -0.030), (0.395, 0.065), (0.335, 0.070), (0.325, 0.030), (0.13, 0.015), (0.12, 0.085), (0.0, 0.09)], "stahl", 22)
+            hs.pipe(part, [out @ Vector((0, 0, -0.74)), out @ Vector((0, 0, 0.30))], 0.065, "eisen", 10)
+            hs.box(part, (0.24, 0.15, 0.24), Matrix.Translation((center + shift, side * 1.06, 0.42)), WARM, rng, "eisen")
+            lathe(part, Matrix.Translation((center + shift, side * 1.13, 0.42)) @ Matrix.Rotation(-side * math.pi / 2, 4, "X"), [(0.095, 0.0), (0.095, 0.04), (0.06, 0.055), (0.0, 0.058)], "stein_dunkel", 14)
+            for spring in (-0.17, 0.17):        # Schraubenfedern neben dem Achslager
+                lathe(part, Matrix.Translation((center + shift + spring, side * 1.06, 0.32)), [(0.045 if k % 2 else 0.060, 0.032 * k) for k in range(8)], "stein_dunkel", 7)
+            hs.box(part, (0.10, 0.10, 0.30), Matrix.Translation((center + shift - math.copysign(0.44, shift), side * 0.76, 0.42)), WARM, rng, "eisen")     # Bremsklotz
+
+
+def lamp(part: ms.Part, at: Vector, radius: float, rng: random.Random, glass: str = "papier") -> None:
+    """Lampe nach vorne (+X): Gehäuse mit Ring und gewölbtem Glas."""
+    turn = Matrix.Translation(at) @ Matrix.Rotation(math.pi / 2, 4, "Y")
+    lathe(part, turn, [(radius * 0.9, -0.22), (radius * 1.02, 0.0), (radius * 1.12, 0.035), (radius * 1.10, 0.060), (radius * 0.94, 0.062), (radius * 0.92, 0.030)], "stahl", 20)
+    lathe(part, turn, [(radius * 0.93, 0.030), (radius * 0.80, 0.048), (radius * 0.45, 0.060), (0.0, 0.064)], glass, 20)
 
 
 def train() -> None:

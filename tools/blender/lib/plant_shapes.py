@@ -6,6 +6,7 @@ import random
 from dataclasses import dataclass
 
 import model_shapes as ms
+import plant_growth as pg
 from mathutils import Vector
 
 UP: Vector = Vector((0, 0, 1))
@@ -139,8 +140,16 @@ def roots(part: ms.Part, radius: float, count: int, length: float, material: str
 # ---------------------------------------------------------------------------------------------- Kleine Pflanzen
 
 def crossed(part: ms.Part, cells: list[str], count: int, side: float, sink: float = 0.03, sway: float = 0.7, turn: float = 0.0,
-            shade: tuple[float, float] = (0.72, 1.08), at: Vector = Vector((0, 0, 0)), bend: float = 0.05) -> None:
-    """«count» gekreuzte Karten; side = Kantenlänge eines Atlas-Feldes in Metern (die Pflanze steht unten bündig)."""
+            shade: tuple[float, float] = (0.72, 1.08), at: Vector = Vector((0, 0, 0)), bend: float = 0.05, painted: bool = False) -> None:
+    """Kleine Pflanze; side = Kantenlänge eines Atlas-Feldes in Metern (die Pflanze steht unten bündig).
+    Wo plant_growth.TUFTS den Namen kennt, wächst eine Pflanze aus Blättern und Blüten (E-119), sonst entstehen «count» gekreuzte Karten.
+    painted: immer Karten (einfache Modelle für Mittel und tiefer)."""
+    if not painted and all(cell in pg.TUFTS for cell in cells):
+        kinds = list(dict.fromkeys(cells))[:count]
+        for i, cell in enumerate(kinds):
+            share = count // len(kinds) + (1 if i < count % len(kinds) else 0)
+            pg.tuft(part, cell, share, side, sink, sway, turn + i, at + around(turn + i * math.pi) * side * (0.10 if len(kinds) > 1 else 0.0))
+        return
     for k in range(count):
         across = around(turn + k / count * math.pi)
         lean = across.cross(UP) * bend * side
@@ -224,17 +233,21 @@ def mushroom(part: ms.Part, at: Vector, height: float, cap: float, color: ms.Col
 
 def chanterelle(part: ms.Part, at: Vector, height: float, radius: float, color: ms.Color, rng: random.Random) -> None:
     """Eierschwamm: Trichter mit gewelltem Rand."""
-    sides = 9
-    wave = [rng.uniform(0.85, 1.2) for _ in range(sides)]
+    sides = 18
+    rough = [rng.uniform(0.80, 1.24) for _ in range(6)]        # sechs Wellen, dazwischen weich
+    wave = [rough[k // 3] + (rough[(k // 3 + 1) % 6] - rough[k // 3]) * (0.0, 0.25, 0.75)[k % 3] for k in range(sides)]
     rows = []
-    for h, r, w in ((-0.1, 0.22, 0.0), (0.45, 0.26, 0.2), (0.88, 0.85, 1.0), (1.0, 1.0, 1.0), (0.82, 0.35, 0.3)):
+    for h, r, w in ((-0.1, 0.20, 0.0), (0.30, 0.23, 0.1), (0.62, 0.42, 0.4), (0.86, 0.80, 0.9), (0.97, 1.0, 1.0), (1.0, 0.94, 1.0), (0.82, 0.55, 0.5), (0.66, 0.16, 0.2)):
         rows.append([at + around(k / sides * math.tau) * radius * r * (1 + (wave[k] - 1) * w) + UP * height * (h + (wave[k] - 1) * 0.35 * w)
                      for k in range(sides)])
     dark = tuple(c * 0.72 for c in color)
-    shades = [dark, color, dark, color, dark]
-    for i in range(4):
+    pale = tuple(min(c * 1.12, 1.0) for c in color)
+    shades = [pale, pale, color, color, color, pale, color, dark]
+    for i in range(len(rows) - 1):
         for k in range(sides):
             n = (k + 1) % sides
-            part.face([rows[i][k], rows[i][n], rows[i + 1][n], rows[i + 1][k]], [(0.45, 0.5), (0.55, 0.5), (0.55, 0.6), (0.45, 0.6)], "wood_end",
-                      [shades[i], shades[i], shades[i + 1], shades[i + 1]])
-    part.face(rows[4], [(0.5, 0.5)] * sides, "wood_end", dark)
+            low, high = shades[i], shades[i + 1]
+            if 1 <= i <= 3 and k % 2:                              # Leisten, die am Stiel herablaufen
+                low, high = tuple(c * 0.80 for c in low), tuple(c * 0.80 for c in high)
+            part.face([rows[i][k], rows[i][n], rows[i + 1][n], rows[i + 1][k]], [(0.45, 0.5), (0.55, 0.5), (0.55, 0.6), (0.45, 0.6)], "smooth", [low, low, high, high])
+    part.face(rows[-1], [(0.5, 0.5)] * sides, "smooth", dark)

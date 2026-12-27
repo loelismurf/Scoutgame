@@ -32,6 +32,10 @@ Prüfung: GUT-Tests (Budgets, Pivot, Material) und Schaukasten tests/art/model_s
 | `tools/blender/lib/model_export.py` | Gemeinsame Hilfen für alle Modellskripte (läuft in Blender): leere Szene in Metern, Farbfelder der Palette, einfache Formen, Kollisionsbox, Export |
 | `tools/blender/lib/model_shapes.py` | Formen mit Texturen: Bretter, Stämme, Steine, Blattkarten (Klasse `Part`) |
 | `tools/blender/lib/plant_shapes.py` | Pflanzen: Nadelbaum (`Conifer`), Laubkrone aus Ballen (`Blob`, `crown`), Wurzeln, gekreuzte Karten, Moos, Baumpilze |
+| `tools/blender/lib/plant_growth.py` | Teile gewachsener Pflanzen (E-119): Blatt, Stängel, Blüte, Glocke, Frucht, Entfernungsstufen; `TUFTS` = kleine Pflanzen für Häuser und Beete |
+| `tools/blender/lib/grown_plants.py` | Baupläne ganzer Pflanzen: Brombeere, Wiese, Alpenblumen, Schilf, Springkraut, Seerose, Beerenstrauch, Nesseln, Kräuter |
+| `tools/blender/lib/soft_shapes.py` | Weiche Formen (E-119): Polster, Kissen, Stoffbahn, Bettdecke, Kleidungsstück, Sitzsack, Hängematte |
+| `tools/textures/build_plant_parts.py` | Blätter, Blüten und Stängel für die gewachsenen Pflanzen (Atlas `plant_parts`) |
 | `tools/blender/lib/atlas_cells.py` | Welche Pflanze liegt in welchem Feld der Laub-Atlanten |
 | `tools/blender/lib/house_model.py`, `house_shapes.py`, `annex_shapes.py` | Häuser: Wände mit Öffnungen, Fenster, Dächer, Anbauten |
 | `tools/blender/lib/impostor.py` | Fernbild für Bäume: zwei gekreuzte Flächen mit einem Foto des Modells |
@@ -115,12 +119,12 @@ englisch wie der übrige Code; die Spalte «Bilder» nennt den passenden Ordner 
 | Bereich | Bilder | Inhalt | Budget LOD 0 (Dreiecke) |
 |---|---|---|---|
 | `vegetation` | `vegetation/`, `stiltest/` | Bäume (`tree_…`), Büsche, Pflanzen, Steine | Bäume 8'000, Rest 1'500 |
-| `gathering` | `sammeln/` | Sammelstellen mit `Full`, `Depleted`, `Base` | 1'500 |
+| `gathering` | `sammeln/` | Sammelstellen mit `Full`, `Depleted`, `Base` | 8'000; Beerenstrauch 14'000 |
 | `kits` | `bausatz/` | Bausatz-Teile (ersetzen `scenes/buildings/kits/…` unter gleichem Namen) | 2'000 |
 | `buildings` | `bauten/`, grosse Teile aus `requisiten/` | Baubare Gebäude, Lagerbauten, Sägerei, Backofen, Kletterwand | 30'000 |
-| `places` | `orte/` | Dorfhäuser, Bahnhof, Alp, Landmarken | 30'000 |
+| `places` | `orte/` | Dorfhäuser, Bahnhof, Alp, Landmarken | 42'000 |
 | `props` | `requisiten/` | Requisiten (Kiste, Eimer, Laterne, Anschlagbretter, Holzofen …) | 2'000; Kletterwand, Futterkrippe, Ofen 3'000 |
-| `vehicles` | `orte/`, `requisiten/` | Zug, Kanu, Ruderboot | 10'000 |
+| `vehicles` | `orte/`, `requisiten/` | Zug, Kanu, Ruderboot | 10'000; Zug 28'000 |
 | `items` | `gegenstaende/` | Gegenstände (Werkzeuge: Pivot am Griff, sonst unten in der Mitte) | 1'500; einzelne bis 2'700 |
 | `characters` | `figuren/` | Spielerfigur, Kleidung; NPCs (`npc_…`) | 15'000; NPCs 16'500; Spielfigur eigenes Budget |
 | `animals` | `tiere/` | Tiere (`animal_…`) | 8'000; kleine Tiere 3'000 |
@@ -379,6 +383,7 @@ Bildertour mit `--nur=gegenstaende`.
 
 1. Feld in `atlas_cells.py` eintragen (`PLANTS`), Ausschnitt aus dem Konzeptblatt in `build_plant_atlas.py` (`VIEWS`).
 2. Kleine Pflanze (Busch, Blume, Gras): eine Zeile in der Tabelle `PLANTS` von `make_card_plants.py` genügt.
+   Für Hoch, Ultra und Max dazu einen Bauplan in `lib/grown_plants.py` schreiben, in `make_grown_plants.py` eintragen und in `data/world/nature_scans.tres` zuordnen.
    Baum: `make_tree_larch.py` (Nadelbaum) oder `make_tree_maple.py` (Laubbaum) kopieren und die Masse oben anpassen.
 3. Baum mit Fernbild: `assets/materials/models/<name>_far.tres` anlegen (Kopie von `tree_pine_far.tres`).
 4. Szene in `scenes/world/nature/` und Eintrag in den Streu-Schichten
