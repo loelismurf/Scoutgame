@@ -44,8 +44,8 @@ var wears_helmet: bool = false:
 var _skin: ShaderMaterial = SKIN_MATERIAL.duplicate() as ShaderMaterial
 var _eyes: ShaderMaterial = EYES_MATERIAL.duplicate() as ShaderMaterial
 var _brows: ShaderMaterial = BROWS_MATERIAL.duplicate() as ShaderMaterial
-## Haarnetz → eigenes Material dieser Figur. Jede Frisur hat ihr eigenes Bild, darum entsteht es erst beim Tragen.
-var _hair: Dictionary[MeshInstance3D, ShaderMaterial] = {}
+## Haarnetz → eigene Materialien dieser Figur (Frisur, Strähnen darüber). Sie entstehen erst beim Tragen.
+var _hair: Dictionary[MeshInstance3D, Array] = {}
 var _shirt: ShaderMaterial = SHIRT_MATERIAL.duplicate() as ShaderMaterial
 var _trim: StandardMaterial3D = TRIM_MATERIAL.duplicate() as StandardMaterial3D
 var _emblem: StandardMaterial3D = EMBLEM_MATERIAL.duplicate() as StandardMaterial3D
@@ -110,9 +110,13 @@ func _dye_hair(color: Color) -> void:
 		if not mesh.visible or not mesh.name.begins_with(HAIR_PREFIX):
 			continue
 		if not _hair.has(mesh):
-			_hair[mesh] = mesh.mesh.surface_get_material(0).duplicate() as ShaderMaterial
-			mesh.material_override = _hair[mesh]
-		_hair[mesh].set_shader_parameter(&"hair_color", color)
+			_hair[mesh] = []
+			for surface: int in mesh.mesh.get_surface_count():
+				var own := mesh.mesh.surface_get_material(surface).duplicate() as ShaderMaterial
+				mesh.set_surface_override_material(surface, own)
+				_hair[mesh].append(own)
+		for material: ShaderMaterial in _hair[mesh]:
+			material.set_shader_parameter(&"hair_color", color)
 
 
 # Hautbild und Brauen des gewählten Gesichts. Die Form setzt _dress über die Blend Shapes.

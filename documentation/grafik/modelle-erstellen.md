@@ -41,7 +41,10 @@ Prüfung: GUT-Tests (Budgets, Pivot, Material) und Schaukasten tests/art/model_s
 | `tools/blender/lib/scarf_knot.py` | Freundschaftsknoten am Halstuch, für Spielfigur und Leute (E-090) |
 | `tools/blender/lib/figure_moves.py` | Fortbewegung aller Figuren (stehen, gehen, rennen, springen), auch gebückt für Ältere |
 | `tools/blender/lib/figure_actions.py`, `body_pose.py` | Tätigkeiten und Gesten; `BodyPose` beugt Arme und Beine so, dass Hand oder Fuss an einem Ort ist |
-| `tools/textures/build_model_textures.py` | Macht aus den Konzeptbildern kachelbare Texturen und den Laub-Atlas. Nur einzelne: ` -- rubble rope` anhängen |
+| `tools/textures/build_natural_surfaces.py` | Holz, Rinde, Stein, Stoff, Seil, Metall und Leder als natürliche Oberflächen (E-118). Nur einzelne: ` -- rubble rope` anhängen |
+| `tools/textures/build_model_textures.py` | Laub-Atlas aus den Konzeptbildern und gemeinsame Helfer (laden, speichern, weichzeichnen) |
+| `tools/textures/build_human_details.py` | Haarsträhnen sowie Poren, Lippenrillen und Falten der Gesichter (E-118) |
+| `tools/blender/lib/human_strands.py` | Haare und Bärte aus einzelnen Strähnen, weiche Schatten in den Eckenfarben |
 | `tools/textures/build_house_textures.py` | Putz, Dachziegel, Schiefer und Pflastersteine aus den Bildern der Orte |
 | `tools/textures/build_plant_atlas.py` | Schneidet Büsche, Blumen, Schilf … aus den Konzeptblättern und baut Pflanzen-, Sammelstellen- und Schmuck-Atlas |
 | `tools/textures/build_character_texture.py` | Macht aus dem Konzeptblatt einer Figur ihre Textur (vorn und hinten) |
@@ -173,6 +176,10 @@ beim Import automatisch (`meshes/generate_lods`).
 
 Der **Name des Materials** im Modellskript entscheidet: `palette` = Farbfelder wie bisher, jeder andere Name =
 `assets/materials/models/<name>.tres`. Fehlt die Datei, meldet der Import einen Fehler.
+
+Seit E-118 rechnet `build_natural_surfaces.py` fast alle Oberflächen neu (`<name>_albedo.jpg`, `_normal.jpg`, `_orm.jpg`). Namen und Einteilung sind gleich geblieben, die
+Konzeptbilder in der Tabelle sind nur noch die Herkunft der Einteilung. Neu dazu: `metal`, `lacquer` (Farbanstrich), `leather`, `smooth` und `crystal`. In den Skripten wählt
+`"tinted"` selbst zwischen Lack, Metall und glatt, je nach Farbe.
 
 | Material | Textur aus | Verwendet für |
 |---|---|---|
@@ -418,13 +425,15 @@ Jede Person besteht aus zwei Einträgen mit demselben Namen:
   Körpers, darum passt es ohne Nacharbeit auf jede Person, auch auf Kinder (Klasse `Wear` in `lib/human.py`). Das Bild speichert nur, wie viel heller oder
   dunkler der Stoff an einer Stelle ist; die Farbe wählt man frei: `top("jacket", Jacke, Hemd)`, `jeans(…)`, `slacks(…)`, `skirt(…)`, `shoes("hiking", …)`.
 - **Halstuch, Brille, Hüte, Rucksack und Fernglas** kommen aus dem Baukasten der Spielfigur. `lay_over` hebt sie über die Kleider, `under_hat` entfernt Haare im Hut.
-- **Bart** (`beard="stubble"`, `"moustache"` oder `"full"`, Länge `beard_long` in Metern): acht dünne Schichten über der Haut, jede zeigt einen Schnitt durch die Haare.
-- **Aussehen von Stoff, Haar und Bart:** Regler in `assets/materials/models/human_wear_*.tres`, `human_hair_*.tres` und `human_beard.tres` (Falten, Fäden, Glanz, Dichte).
+- **Haare und Bart** (E-118): Über der Frisur und als Bart liegen einzelne Strähnen (`lib/human_strands.py`). Sie folgen den Haaren auf dem Foto, und am Haaransatz wachsen feine
+  Haare aus der Haut. Anzahl, Länge, Breite und Abstand je Frisur stehen in `STYLES`. Bart: `beard="stubble"`, `"moustache"` oder `"full"`, Länge `beard_long` in Metern.
+- **Augenfarbe:** `eyes=BLUE_EYES` (auch `GREEN_EYES`, `HAZEL_EYES`; ohne Angabe braun). **Falten:** `age` in `human_skin_<alter>_<f/m>.tres` (0 = keine, 1 = alt).
+- **Aussehen von Stoff, Haar und Bart:** Regler in `assets/materials/models/human_wear_*.tres`, `human_hair_*.tres`, `human_strands.tres` und `human_beard.tres` (Falten, Fäden, Glanz, Dichte).
 - **Neues Stück:** Eintrag in `PIECES` (`humans/build_wear.py`), dann `tools/textures/build_human_wear.py`; beide brauchen das Paket «makehuman_system_assets».
 - **Nur Kleidung oder Frisur ändern:** `PEOPLE=npc_eule` setzen, dann `python tools/blender/build_models.py npcs --import` (rund 15 Sekunden).
 - **Körper oder Gesicht ändern:** zuerst `tools/blender/humans/build_bodies.py`. Das braucht MPFB und das Paket «makehuman_system_assets»;
   der Aufruf steht oben im Skript. Für alles andere braucht es diese beiden nicht.
-- **Dreiecke:** `MOST` in `make_npcs.py` begrenzt die Teile aus dem Baukasten; erlaubt sind 55'000 pro Person.
+- **Dreiecke:** `MOST` in `make_npcs.py` begrenzt die Teile aus dem Baukasten; erlaubt sind 72'000 pro Person.
 - **Ansehen:** Fotostudio für Gesicht, Profil, ganze Figur und Rücken:
 
 ```powershell
@@ -481,14 +490,15 @@ Bedienung und eigene Kleider: [Aussehen der Spielfigur](../gameplay/aussehen.md)
 
 ![Tiere](tiere_ergebnis/tiere.jpg)
 
-Alle 16 Tiere entstehen mit einem Werkzeug aus ihrem Konzeptblatt (Seite, vorne, hinten). Für Schwein, Pferd und Katze gibt es kein
-Copilot-Bild: `lib/farm_shapes.py` enthält ihre Masse, und `tools/textures/paint_farm_animals.py` malt daraus das Blatt (in Blender ausführen).
+Alle 16 Tiere entstehen mit einem Werkzeug. Die Masse stammen aus ihrem Konzeptblatt, bei Schwein und Katze aus `lib/farm_shapes.py`. Fell, Federn, Nase, Hufe und Augen sind
+gerechnet (E-118). In Hoch, Ultra und Max steht das Fell in dünnen Schichten ab: Wert `fur_layers` im Grafikprofil, Code in `scripts/world/animals/animal_fur.gd`.
 
 | Datei | Aufgabe |
 |---|---|
 | `tools/blender/animals/make_animals.py` | Zahlen pro Tier: Körperquerschnitte, Beine, Gelenke (in Bildpunkten des Blatts) und Bewegungsstil |
 | `tools/blender/lib/animal_body.py` | Baut aus den Querschnitten eine geschlossene Haut mit Gewichten für die Knochen |
-| `tools/blender/lib/animal_sheet.py` | Überträgt die Farben des Blatts auf die Textur |
+| `tools/blender/animals/coats.py` | Farben und Muster des Fells oder Gefieders je Tier |
+| `tools/blender/lib/animal_coat.py` | Rechnet daraus Farbe, Relief und Länge der Haare als Textur |
 | `tools/blender/lib/animal_moves.py` | Bewegungen: Beine werden über den Boden geführt, darum rutschen die Füsse nicht |
 | `tools/blender/lib/animal.py` | Setzt alles zusammen und exportiert nach `assets/models/animals/` |
 

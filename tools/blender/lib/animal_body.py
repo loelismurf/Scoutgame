@@ -1,5 +1,5 @@
 # Baut Tierkörper aus «Schläuchen»: Jeder Schlauch ist eine Reihe von Querschnitten, abgelesen aus dem Konzeptblatt.
-# Alle Schläuche verschmelzen zu einer glatten Haut. Läuft IN Blender. Farbe: animal_sheet.py, Bewegung: animal_moves.py
+# Alle Schläuche verschmelzen zu einer glatten Haut. Läuft IN Blender. Farbe: animal_coat.py, Bewegung: animal_moves.py
 #
 # Masse in Bildpunkten des Blattes: s nach rechts in der Seitenansicht (= vorn beim Tier), y nach unten,
 # l seitlich ab Körpermitte. In allen drei Ansichten hat dieselbe Stelle dasselbe y.

@@ -5,6 +5,8 @@
 [ext_resource type="Texture2D" path="res://assets/textures/models/human_skin_old_f_normal.jpg" id="3_normal"]
 [ext_resource type="Texture2D" path="res://assets/textures/models/player_skin_detail.png" id="4_detail"]
 [ext_resource type="Texture2D" path="res://assets/textures/models/player_skin_normal.png" id="5_pores"]
+[ext_resource type="Texture2D" path="res://assets/textures/models/human_face_detail.png" id="6_face"]
+[ext_resource type="Texture2D" path="res://assets/textures/models/human_face_age.png" id="7_age"]
 
 [resource]
 resource_name = "human_skin_old_f"
@@ -13,3 +15,6 @@ shader_parameter/skin_texture = ExtResource("2_skin")
 shader_parameter/skin_normal = ExtResource("3_normal")
 shader_parameter/pore_detail = ExtResource("4_detail")
 shader_parameter/pore_normal = ExtResource("5_pores")
+shader_parameter/face_detail = ExtResource("6_face")
+shader_parameter/face_age = ExtResource("7_age")
+shader_parameter/age = 0.85

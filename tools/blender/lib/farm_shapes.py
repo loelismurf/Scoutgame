@@ -1,5 +1,5 @@
-# Masse der Hoftiere ohne eigenes Konzeptbild (Schwein, Pferd, Katze). Reine Zahlen, ohne Blender: Der Maler
-# (tools/textures/paint_farm_animals.py) zeichnet daraus das Blatt mit drei Ansichten, make_animals.py baut daraus das Modell.
+# Masse der Hoftiere ohne eigenes Konzeptbild (Schwein, Pferd, Katze). Reine Zahlen, ohne Blender: make_animals.py baut daraus
+# das Modell, die Farben stehen in animals/coats.py.
 #
 # Masse in Bildpunkten des Blattes, Aufbau der Zeilen wie in animal_body.py:
 #   side:  (s0, y0, s1, y1, halbe Breite)   front: (l0, y0, l1, y1, s, halbe Dicke)   path: (s, y, l, Radius)

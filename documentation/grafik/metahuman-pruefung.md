@@ -2,6 +2,9 @@
 
 Stand 2026-12-27, nur gelesen und nicht ausprobiert. Frage des Entwicklers: Liefert MetaHuman bessere Menschen als die heutigen (E-115, E-116)?
 
+**Entscheid (2026-12-27, E-118):** Alle Menschen kommen aus demselben Generator, und das ist MakeHuman, weil MetaHuman keine Kinder kennt. Die Probe unten entfällt. Die Prüfung
+bleibt hier als Grundlage, falls sich das ändert.
+
 **Ergebnis:** Ja, bei Erwachsenen sehr wahrscheinlich deutlich bessere Gesichter, Augen und Haare. Es ist erlaubt und technisch möglich, auch mit Godot. Zwei Punkte sind
 offen: Kinder und die Bildrate. Darum zuerst eine Probe mit einer Person, dann der Entscheid.
 

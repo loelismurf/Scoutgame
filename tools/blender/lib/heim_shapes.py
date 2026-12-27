@@ -29,12 +29,15 @@ WOODS: dict[str, Wood] = {
     "rot": hs.RED, "blau": hs.BLUE, "gruen": hs.GREEN, "gelb": hs.YELLOW,
     "weiss": Wood("planks_painted", paint(0.90, 0.88, 0.82)), "schwarz": Wood("planks_painted", paint(0.17, 0.17, 0.18)),
 }
+# Echte Farben und Stoffe sind matter als reine Farbtöne (E-118).
+MUTED: float = 0.80
 COLORS: dict[str, ms.Color] = {
     "rot": paint(0.66, 0.18, 0.17), "orange": paint(0.86, 0.47, 0.18), "gelb": paint(0.90, 0.72, 0.28), "gruen": paint(0.32, 0.47, 0.24),
     "blau": paint(0.24, 0.40, 0.62), "violett": paint(0.46, 0.30, 0.55), "rosa": paint(0.85, 0.55, 0.60), "braun": paint(0.44, 0.31, 0.22),
     "grau": paint(0.55, 0.55, 0.56), "weiss": paint(0.90, 0.88, 0.83), "beige": paint(0.80, 0.71, 0.55), "schwarz": paint(0.14, 0.14, 0.16),
     "tuerkis": paint(0.25, 0.60, 0.60), "beton": paint(0.62, 0.61, 0.58),
 }
+COLORS = {name: tuple(sum(color) / 3 + (part - sum(color) / 3) * MUTED for part in color) for name, color in COLORS.items()}
 SHAPES: dict[str, Callable] = {}
 
 

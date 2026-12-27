@@ -116,13 +116,14 @@ class Body:
             shown &= ~np.isin(CORNERS, list(hidden)).all(1)
         return self.mesh(name, "body", np.nonzero(shown)[0], material, color, None, shapes)
 
-    def face_parts(self, brows: int, hair_color: tuple = (1, 1, 1), shapes: dict[str, dict[str, np.ndarray]] | None = None) -> list[bpy.types.Object]:
+    def face_parts(self, brows: int, hair_color: tuple = (1, 1, 1), shapes: dict[str, dict[str, np.ndarray]] | None = None,
+                   eye_color: tuple = (1, 1, 1)) -> list[bpy.types.Object]:
         """Augen, Brauen und Wimpern. brows: Nummer der Brauen (1–12). Deckkraft der Eckenfarbe 1 = Haarfarbe, 0 = Wimpern."""
         shapes = shapes or {}
         whole = {key: np.arange(len(TOPOLOGY[key + "_faces"])) for key in PARTS[1:4]}
         row, column = divmod(brows - 1, 4)
         lash_row, lash_column = divmod(LASH_FIELD - 1, 4)
-        return [self.mesh("Body_Eyes", "eyes", whole["eyes"], EYES, shapes=shapes.get("eyes")),
+        return [self.mesh("Body_Eyes", "eyes", whole["eyes"], EYES, (*eye_color, 1.0), shapes=shapes.get("eyes")),
                 fg.join("Body_Brows", [
                     self.mesh("Body_Brows", "brows", whole["brows"], BROWS, (*hair_color, 1.0), (column, row), shapes.get("brows")),
                     self.mesh("Lashes", "lashes", whole["lashes"], BROWS, (1, 1, 1, 0.0), (lash_column, lash_row), shapes.get("lashes"))])]
@@ -763,6 +764,7 @@ def clear_eyes(hair: bpy.types.Object, body: Body) -> None:
     eye = np.abs(body.points["eyes"]).mean(0)
     unit = eye[0]
     p = coordinates(hair.data.vertices)
+    before = p.copy()
     high = np.clip((eye[2] + 2.3 * unit - p[:, 2]) / (1.7 * unit), 0, 1)
     ahead = np.clip((p[:, 1] - eye[1] + 0.9 * unit) / (0.6 * unit), 0, 1)
     front = (high > 0.4) & (ahead > 0.5)
@@ -776,6 +778,18 @@ def clear_eyes(hair: bpy.types.Object, body: Body) -> None:
     p[:, 1] -= np.maximum(moved - side, 0) * 0.35
     p[:, 0] = moved * sign
     hair.data.vertices.foreach_set("co", p.astype(np.float32).ravel())
+    # Flächen, die dabei stark gezogen wurden, sähen aus wie ein Brett an der Schläfe.
+    mesh = bmesh.new()
+    mesh.from_mesh(hair.data)
+    mesh.verts.index_update()
+
+    def is_torn(face: bmesh.types.BMFace) -> bool:
+        pairs = [(edge.verts[0].index, edge.verts[1].index) for edge in face.edges]
+        return any(np.linalg.norm(p[a] - p[b]) > 1.7 * np.linalg.norm(before[a] - before[b]) + 0.15 * unit for a, b in pairs)
+
+    bmesh.ops.delete(mesh, geom=[face for face in mesh.faces if is_torn(face)], context="FACES")
+    mesh.to_mesh(hair.data)
+    mesh.free()
     hair.data.update()
 
 

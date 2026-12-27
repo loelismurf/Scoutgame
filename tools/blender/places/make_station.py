@@ -231,7 +231,7 @@ SILL, WAIST, HEAD, CREST = 0.95, 1.95, 3.15, 3.72
 def panel(part: ms.Part, points: list[Vector], swatch: str) -> None:
     """Fläche in Lackfarbe (PAINT) oder aus der Palette."""
     if swatch in PAINT:
-        part.face(points, [((p.x + p.y) / 3.0, p.z / 3.0) for p in points], "plaster", PAINT[swatch])
+        part.face(points, [((p.x + p.y) / 3.0, p.z / 3.0) for p in points], "lacquer", PAINT[swatch])
     else:
         part.face(points, [mx.swatch_uv(swatch)] * len(points), mx.PALETTE_MATERIAL_NAME)
 

@@ -1476,8 +1476,24 @@ Vorlage für neue Einträge:
   ihren Stil behalten.
 - Neu gilt: Echte Proportionen, Oberflächen aus Fotos oder Scans, natürliche Farben. Schwächere Profile zeigen dasselbe Ziel mit weniger Details, keinen eigenen Stil.
 - Unverändert: Bildrate (E-101), Budgets, Namen und Pivots der Teile, nur freie Vorlagen, kindgerechte Inhalte. Karte, Symbole und Abzeichen sind Grafik, keine Welt, und bleiben.
-- Noch im alten Stil: Tiere, Gegenstände, Requisiten, Fahrzeuge, die Formen der Bausätze und Gebäude, ein Teil der Pflanzen und die ganze Natur in «Mittel» und tiefer. Sie werden
-  Schritt für Schritt ersetzt, das Spiel bleibt dabei spielbar.
-- Menschen: MetaHuman ist geprüft und möglich, aber noch nicht entschieden ([Prüfung](../grafik/metahuman-pruefung.md)).
+- Der Rest im alten Stil ist mit E-118 zum grössten Teil ersetzt; was noch fehlt, steht dort.
+- Menschen: MetaHuman ist geprüft und möglich ([Prüfung](../grafik/metahuman-pruefung.md)). Entschieden in E-118: alle Menschen aus MakeHuman.
 - Folgen: Der Aufwand für Inhalte steigt (Risiko 2). Warnzeichen 2 aus E-101 (Wechsel der Engine) trifft nicht zu, solange Android und schwache PCs Ziel bleiben und Modelle eigene
   Detailstufen haben.
+
+## E-118: Alle Menschen aus demselben Generator (MakeHuman), alles übrige realistisch
+
+- Datum: 2026-12-27
+- Entscheid (Entwickler): Alle Menschen sollen vom gleichen Generator kommen. Zuerst werden Tiere, Gegenstände, Requisiten und Bauten verbessert, dann die Menschen so nah wie möglich an
+  die Qualität von MetaHuman gebracht.
+- Generator: MakeHuman, weil MetaHuman keine Kinder kennt und Spielfigur und Wölfe Kinder sind. Unreal und Zusatzprogramme braucht es damit nicht.
+- Menschen: Haare und Bärte bestehen aus einzelnen Strähnen, die den Haaren auf der Fotovorlage folgen (`lib/human_strands.py`). Gesichtshaut in vierfacher Auflösung mit Poren,
+  Lippenrillen und Falten je nach Alter. Augen mit gewölbter Hornhaut und eigener Augenfarbe je Person. Weiche Schatten an Kragen, Kinn und Falten stecken in den Eckenfarben.
+- Tiere: Fell und Federn sind gerechnet statt gemalt (`lib/animal_coat.py`), in Hoch, Ultra und Max mit abstehendem Fell (`fur_layers`).
+- Oberflächen: Holz, Rinde, Stein, Stoff, Seil, Metall und Leder sind gerechnet oder stammen aus Fotos, die schon im Projekt sind (`build_natural_surfaces.py`). Sie gelten für
+  alle Gegenstände, Requisiten, Fahrzeuge, Bausätze und Gebäude. Runde Teile haben mehr Flächen (`finer` in `lib/prop_shapes.py`).
+- Neue Downloads, Plugins oder Dienste: keine.
+- Alternativen: MetaHuman für Erwachsene und MakeHuman für Kinder (zwei Stile nebeneinander); alle Menschen als MetaHuman (keine Kinder möglich).
+- Grenze: Die Gesichter stammen weiter aus einem Hautbild mit wenig Auflösung, und es gibt keine Mimik mit Falten wie bei MetaHuman. Ganz gleich gut wird es damit nicht.
+- Folgen: Die Budgets steigen, zum Beispiel Personen auf 72'000 und Gegenstände auf 6'000 Dreiecke (`data/art/polygon_budgets.tres`).
+- Noch im alten Stil: Büsche, Blumen und Schilf aus gemalten Karten, Bäume in «Mittel» und tiefer, die Bilder auf Fisch, Gitarre und Karte, die Formen von Zug und Heim-Möbeln.

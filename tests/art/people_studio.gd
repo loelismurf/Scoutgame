@@ -8,7 +8,7 @@ extends Node3D
 const FOLDER: String = "res://assets/models/characters/"
 ## Name → Kamera: Winkel ab vorn (Grad), Abstand (m), Höhe des Ziels (Anteil der Körpergrösse), Bewegung
 const SHOTS: Dictionary[String, Array] = {
-	"gesicht": [12.0, 1.05, 0.90, &"idle"], "profil": [80.0, 1.05, 0.90, &"idle"],
+	"nah": [20.0, 0.52, 0.925, &"idle"], "gesicht": [12.0, 1.05, 0.90, &"idle"], "profil": [80.0, 1.05, 0.90, &"idle"],
 	"ganz": [25.0, 3.6, 0.52, &"idle"], "hinten": [200.0, 3.6, 0.52, &"walk"]}
 
 var _folder: String = "user://"
@@ -24,6 +24,10 @@ func _ready() -> void:
 			_only = argument.trim_prefix("--only=").split(",")
 	DirAccess.make_dir_recursive_absolute(_folder)
 	RenderingServer.global_shader_parameter_set(&"natural_colors", 0.8)
+	RenderingServer.global_shader_parameter_set(&"figure_detail", 1.0)
+	# Wie im Profil Ultra: geglättet über mehrere Bilder, Licht dringt in die Haut
+	get_viewport().use_taa = true
+	RenderingServer.sub_surface_scattering_set_quality(RenderingServer.SUB_SURFACE_SCATTERING_QUALITY_HIGH)
 	_light()
 	add_child(_camera)
 	_camera.fov = 32.0
@@ -64,7 +68,7 @@ func _photograph(person: String) -> void:
 		moves.play(SHOTS[shot][3])
 		moves.seek(0.3, true)
 		moves.pause()
-		for frame: int in 4:
+		for frame: int in 20:
 			await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("%s/%s_%s.png" % [_folder, person, shot])
 	model.free()

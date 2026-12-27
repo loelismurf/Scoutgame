@@ -24,8 +24,13 @@ Alle Profile zeigen dieselben Figuren. `figure_detail` sagt, wie genau: Hoch und
 
 - Kleiner heisst: Godot nimmt früher eine einfachere Stufe des Modells (`FigureAnimator.set_detail`).
 - Unter 0,75 entfallen Poren, Lichtstreuung in der Haut und Stoffgewebe (`human_skin.gdshader`, `player_clothes.gdshader`).
+- Unter 0,75 entfallen auch die einzelnen Haarsträhnen, die Frisur darunter bleibt (`human_strands.gdshader`). Der Bart bleibt immer.
 - Bei 0,1 verschwanden im Versuch dünne Teile wie Bärte, darum ist 0,35 der kleinste Wert der Profile.
 - Im Fenster «Grafik» heisst der Wert «Genauigkeit der Menschen».
+
+### Fell der Tiere (E-118)
+
+`fur_layers` sagt, aus wie vielen dünnen Schichten das Fell naher Tiere besteht: Hoch 8, Ultra 14, Max 20, sonst 0 (glatt mit Fellbild). Im Fenster «Grafik» einstellbar.
 
 ### Grosse Bildschirme (2K, 4K) und Feinstruktur (E-079)
 

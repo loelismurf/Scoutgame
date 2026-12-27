@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "humans"))
 import figure as fg  # noqa: E402
 import human as hm  # noqa: E402
+import human_strands as hs  # noqa: E402
 import model_export as mx  # noqa: E402
 import numpy as np  # noqa: E402
 import people  # noqa: E402
@@ -45,10 +46,13 @@ def photo_hair(name: str, body: hm.Body, shirt: mx.bpy.types.Object) -> mx.bpy.t
         neck, p = body.joints["Neck_head"][2], hm.coordinates(obj.data.vertices)
         p[:, 2] = np.where(p[:, 2] < neck, neck + (p[:, 2] - neck) * 0.55, p[:, 2])
         obj.data.vertices.foreach_set("co", p.astype(np.float32).ravel())
+    is_long = style in ("braid", "ponytail", "long")
     if style in ("side", "bob"):
         hm.clear_eyes(obj, body)
-    elif style in ("braid", "ponytail", "long"):
+    elif is_long:
         hm.lay_over(obj, [shirt], 0.010, 0.08, spread=0.02)
+    # Strähnen über der Frisur; beide gehören zum selben Netz und werden gleich gefärbt
+    obj = hm.fg.join(obj.name, [obj, hs.over_hair(obj, style, body, (1.0, 1.0, 1.0))])
     hm.flatten_shape(obj, body, "under_hat")
     return obj
 
@@ -97,6 +101,7 @@ def build() -> None:
     objects = [main.skin("Body_Head", [hm.HEAD], shapes={"sturdy": strong, **faces["body"]})]
     objects += [main.skin(name, [piece], shapes={"sturdy": strong}) for name, piece in (
         ("Body_Arms", hm.ARMS), ("Body_Hands", hm.HANDS), ("Body_Legs", hm.LEGS), ("Body_Feet", hm.FEET))]
+    hs.shade(objects)                                          # Schatten um Nase, Ohren und Lider; mit Kleidern kommt der Rest vom Spiel
     objects += main.face_parts(1, shapes=faces)
 
     groups = [("tops", clothes.tops(kit)), ("shoes", clothes.shoes(kit)), ("hats", clothes.hats(kit)),

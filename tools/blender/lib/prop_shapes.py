@@ -18,7 +18,8 @@ STRAW: ms.Color = (1.0, 1.0, 1.0)
 METAL_GREEN: ms.Color = hs.paint(0.42, 0.47, 0.25)      # gestrichenes Blech: ms.LACQUERED
 # So viel feiner als angegeben werden runde Formen: glatte Umrisse statt Ecken (E-118).
 ROUND: int = 2
-SHARP: float = math.radians(50)
+SHARP: float = math.radians(50)       # stärkere Knicke sind echte Kanten
+ROUND_FROM: float = 0.0004             # Wölbungen unter 0,4 mm lohnen keine zusätzlichen Dreiecke
 METAL_BLUE: ms.Color = hs.paint(0.29, 0.43, 0.51)
 
 ms.LACQUERED += [METAL_GREEN, METAL_BLUE]
@@ -49,27 +50,30 @@ def _between(before: Vector, a: Vector, b: Vector, after: Vector) -> Vector:
     return (a + b) / 2 + lift(before, a, way) + lift(after, b, -way)
 
 
-def finer(rows: list[list[Vector]], closed: bool, across: bool = True) -> list[list[Vector]]:
-    """Doppelt so viele Reihen und (across) Spalten, auf weichen Kurven durch die gegebenen Punkte."""
-    if across:
-        result = []
-        for row in rows:
-            count, line = len(row), []
-            for j in range(count):
-                line.append(row[j])
-                if closed:
-                    line.append(_between(row[j - 1], row[j], row[(j + 1) % count], row[(j + 2) % count]))
-                elif j < count - 1:
-                    line.append(_between(row[max(j - 1, 0)], row[j], row[j + 1], row[min(j + 2, count - 1)]))
-            result.append(line)
-        rows = result
-    result = []
-    for i, row in enumerate(rows):
-        result.append(row)
-        if i < len(rows) - 1:
-            before, after = rows[max(i - 1, 0)], rows[min(i + 2, len(rows) - 1)]
-            result.append([_between(before[j], row[j], rows[i + 1][j], after[j]) for j in range(len(row))])
-    return result
+def _halved(line: list[Vector], closed: bool) -> list[Vector]:
+    """Die Punkte und dazwischen je ein neuer auf der weichen Kurve."""
+    count, result = len(line), []
+    for j in range(count if closed else count - 1):
+        before = line[j - 1] if closed or j > 0 else line[0]
+        after = line[(j + 2) % count] if closed else line[min(j + 2, count - 1)]
+        result += [line[j], _between(before, line[j], line[(j + 1) % count], after)]
+    return result if closed else result + [line[-1]]
+
+
+def finer(rows: list[list[Vector]], closed: bool) -> tuple[list[list[Vector]], int, int]:
+    """Verdoppelt Reihen und Spalten, aber nur in der Richtung, in der die Fläche wirklich rund ist.
+    Ergibt die neuen Reihen und wie viel feiner sie sind (Reihen, Spalten: 1 oder 2)."""
+    def is_round(lines: list[list[Vector]], ring: bool) -> bool:
+        size = len(lines[0])
+        return any((new[2 * j + 1] - (line[j] + line[(j + 1) % size]) / 2).length > ROUND_FROM
+                   for line in lines for new in [_halved(line, ring)] for j in range(size if ring else size - 1))
+    along = across = 1
+    if len(rows[0]) < 24 and is_round(rows, closed):        # ab 24 Spalten schon fein genug
+        rows, across = [_halved(row, closed) for row in rows], 2
+    columns = [list(column) for column in zip(*rows)]
+    if len(rows) > 2 and is_round(columns, False):
+        rows, along = [list(row) for row in zip(*[_halved(column, False) for column in columns])], 2
+    return rows, along, across
 
 
 def surface(part: ms.Part, rows: list[list[Vector]], material: str, tile: float = 1.0, color: ms.Color = ms.WHITE, closed: bool = False,
@@ -79,13 +83,12 @@ def surface(part: ms.Part, rows: list[list[Vector]], material: str, tile: float 
     fine: runde Verläufe feiner unterteilen (Knicke bleiben)."""
     count = len(rows[0])
     if fine and len(rows) * count <= 400:
-        is_round = count >= 24                  # schon fein genug rundum
-        rows = finer([[Vector(p) for p in row] for row in rows], closed, not is_round)
+        rows, along_step, step = finer([[Vector(p) for p in row] for row in rows], closed)
         if shade:
-            coarse, step = shade, 1 if is_round else 2
+            coarse = shade
 
             def shade(i: int, j: int) -> float:
-                return (coarse(i // 2, j // step) + coarse(-(-i // 2), -(-j // step) % count)) / 2
+                return (coarse(i // along_step, j // step) + coarse(-(-i // along_step), -(-j // step) % count)) / 2
     material = ms.tinted(color) if material == "tinted" else material
     swatch = material[1:] if material.startswith("@") else ""
     columns = len(rows[0])

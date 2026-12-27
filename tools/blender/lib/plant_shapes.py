@@ -214,11 +214,11 @@ def mushroom(part: ms.Part, at: Vector, height: float, cap: float, color: ms.Col
     thick = cap * stem
     under = tuple(c * 0.7 for c in PALE)
     ms.tube(part, [at + UP * height * h for h in (-0.1, 0.12, 0.6, 1.02)], [thick * f for f in (1.25, 1.2, 0.8, 0.75)], sides,
-            "bark_birch", tile=1.0, colors=[tuple(c * 0.75 for c in PALE)] + [PALE] * 3)
+            "smooth", tile=1.0, colors=[tuple(c * 0.75 for c in PALE)] + [PALE] * 3)
     rings = [(0.0, 0.30), (-0.10, 0.97), (0.06, 1.0), (0.32, 0.82), (0.52, 0.50), (0.60, 0.04)]     # (Höhe, Radius) mal cap
     points = [at + UP * (height + cap * z) for z, _r in rings]
     radii = [cap * r for _z, r in rings]
-    ms.tube(part, points[:2], radii[:2], sides, "bark_birch", tile=0.5, colors=[under, PALE])       # Lamellen
+    ms.tube(part, points[:2], radii[:2], sides, "smooth", tile=0.5, colors=[under, PALE])       # Lamellen
     ms.tube(part, points[1:], radii[1:], sides, "wood_end", tile=0.5, colors=[color] * 5)           # Hut
 
 

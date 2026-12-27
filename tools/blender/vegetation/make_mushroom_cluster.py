@@ -32,8 +32,8 @@ def add_spots(part: ms.Part, at: Vector, height: float, cap: float, rng: random.
         place = at + out * radius + ps.UP * (height + cap * lift)
         normal = (out * radius / cap * 1.1 + ps.UP * 0.8).normalized()
         size = cap * rng.uniform(0.07, 0.13)
-        ms.tube(part, [place - normal * size * 0.3, place + normal * size * 0.45], [size, size * 0.55], 5, "bark_birch", tile=1.0, colors=[PALE] * 2,
-                caps=("", "bark_birch"))
+        ms.tube(part, [place - normal * size * 0.3, place + normal * size * 0.45], [size, size * 0.55], 5, "smooth", tile=1.0, colors=[PALE] * 2,
+                caps=("", "smooth"))
 
 
 def build() -> None:

@@ -92,7 +92,7 @@ def blob(part: ms.Part, at, size: tuple[float, float, float], color: ms.Color, s
         r = max(math.sin(lift), 0.02)
         rows.append([frame @ (Vector(at) + Vector((math.cos(k / sides * math.tau) * r * size[0] / 2, math.sin(k / sides * math.tau) * r * size[1] / 2,
                                                    -math.cos(lift) * size[2] / 2))) for k in range(sides)])
-    pp.surface(part, rows, material, 0.4, color, closed=True, shade=lambda i, _j: dark + (1 - dark) * i / rings)
+    pp.surface(part, rows, material, 0.4, color, closed=True, shade=lambda i, _j: dark + (1 - dark) * i / rings, fine=False)
 
 
 def head(part: ms.Part, sections: list[tuple[float, float, float, float]], material: str = "rock", color: ms.Color = ms.WHITE, tile: float = 0.45,

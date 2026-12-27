@@ -7,8 +7,7 @@ Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar
 [Prüfplan](documentation/spieltests/pruefplan.md) Teile U bis X (neu X21 bis X24: Grafik, Brunnen, Frisuren, Leute im Dorf) und Heime O25 bis O28; Kurse zur Ersten Hilfe fachlich gegenlesen lassen; dann die ganze
 Geschichte (Kapitel 1–7) mit echten Personen spielen, dabei Geräusche anhören, die Knotentafel (E-089, E-095) mit einem echten Seil nachknüpfen,
 Baukosten messen und Mengen der Stufen-Abzeichen (E-075) prüfen.
-**Offener Entscheid:** MetaHuman-Probe mit einer Person ([Prüfung](documentation/grafik/metahuman-pruefung.md)).
-**Grafik, noch im alten Stil (E-117):** Tiere, Gegenstände, Requisiten, Fahrzeuge, Formen der Bausätze und Gebäude, einzelne Pflanzen, Natur in «Mittel» und tiefer.
+**Grafik, noch im alten Stil (E-118):** Büsche, Blumen und Schilf aus gemalten Karten, Bäume in «Mittel» und tiefer, Bilder auf Fisch, Gitarre und Karte, Formen von Zug und Heim-Möbeln.
 **Zurückgestellt (Entscheid Entwickler):** Moderation (E-081), Exe und Server-Export, Schnellreise, Schenken und Tauschen.
 **Grafik:** Auftrag 0 (Blender-Werkzeuge, E-040), Auftrag 1 (Stil-Test, 10 Objekte, E-044), Auftrag 2 (Licht und Atmosphäre, E-056) und
 Aufträge 3 (Vegetation, E-045), 4 (Sammelstellen), 5 (Bausätze), 6 (Bauten, E-048), 7 (Orte, E-049 bis E-051), 8 (Requisiten), 9 (Gegenstände), 10 (Leute im Dorf, E-052, und Aussehen der Spielfigur, E-055), 11 (Bewegungen), 12 (Tiere, E-053), 13 (Effekte, E-054) und 14 (2D-Grafik) umgesetzt.
