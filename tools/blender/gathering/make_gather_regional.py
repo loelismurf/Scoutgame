@@ -23,7 +23,7 @@ import prop_shapes as pp  # noqa: E402
 from mathutils import Matrix, Vector  # noqa: E402
 
 AREA: str = "gathering"
-SCALES: ms.Color = hs.paint(0.50, 0.33, 0.20)
+SCALES: ms.Color = hs.paint(0.74, 0.50, 0.29)  # hell genug für den dunklen Waldboden
 QUARTZ: ms.Color = hs.paint(0.95, 1.10, 1.25)
 RESIN: ms.Color = hs.paint(0.86, 0.55, 0.14)
 STRAW: ms.Color = hs.paint(0.72, 0.66, 0.40)
@@ -75,7 +75,7 @@ def cones() -> None:
     rng = random.Random(2)
     base, full = ms.Part(), ms.Part()
     for x, y, r in ((0, 0, 0.21), (0.14, 0.08, 0.13), (-0.13, -0.06, 0.13)):
-        ps.cushion(base, Vector((x, y, -0.02)), r, 0.035, rng, (0.62, 0.50, 0.34))
+        ps.cushion(base, Vector((x, y, -0.02)), r, 0.035, rng, (1.0, 0.92, 0.62))
     ps.crossed(base, ["fern"], 2, 0.24, sway=0.3, at=Vector((-0.19, 0.12, 0.0)))
     for x, y, turn, tilt in ((-0.10, -0.05, 0.4, 1.45), (0.06, -0.09, 2.2, 1.5), (0.10, 0.08, 4.0, 1.35), (-0.04, 0.10, 5.2, 1.5), (0.0, 0.0, 3.1, 0.5)):
         cone(full, Matrix.Translation((x, y, 0.045)) @ Matrix.Rotation(turn, 4, "Z") @ Matrix.Rotation(tilt, 4, "Y"), 0.125, 0.034)

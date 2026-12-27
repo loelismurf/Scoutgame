@@ -1338,6 +1338,8 @@ Vorlage für neue Einträge:
 - Entscheid: Keine geschützten Pflanzen beim Namen. Beim Schilf sagt der Text, dass man nur wenig nimmt.
 - Entscheid: «Neue Dörfer, wenn alle voll sind» entfällt. Seit E-097 stehen Heime frei im Gelände, ein Dorf kann also nicht mehr voll werden.
 - Folgen: Ein Grund, die Gebiete wieder zu besuchen. Alles wächst nach, nichts läuft ab.
+- Nachtrag 2026-12-27: Im dichten Unterholz fand man die Tannzapfen nicht. Rund um kleine Sammelstellen wächst darum keine Zier mehr
+  (`keeps_free` in der Streu-Schicht); die Zapfen sind grösser und heller. Gilt in allen Profilen.
 
 ## E-107: Fotos bleiben auf dem eigenen Computer
 

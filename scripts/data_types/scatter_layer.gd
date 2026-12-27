@@ -36,6 +36,8 @@ enum InWildland {
 @export_range(0.0, 50.0, 0.5, "suffix:m") var clearance: float = 3.0
 ## Hält Abstand zu den ebenen Flächen der Orte (Bäume, Büsche). Aus für Gras und Blumen.
 @export var avoids_pads: bool = true
+## So weit herum wachsen kein Farn, Gras und Unterholz, damit man das Objekt findet (0 = egal). Bäume und Steine stehen trotzdem dort.
+@export_range(0.0, 5.0, 0.1, "suffix:m") var keeps_free: float = 0.0
 ## Nicht auf steileren Hängen als diesem Winkel.
 @export_range(0.0, 90.0, 1.0, "suffix:°") var max_slope: float = 35.0
 ## Wächst auch über der Schneegrenze (WorldData.snow_height). Aus für Gras, Blumen, Farn und Pilze.
@@ -64,6 +66,11 @@ enum InWildland {
 func is_small_plant() -> bool:
 	const FARTHEST: float = 100.0
 	return follows_vegetation_setting and visibility_distance > 0.0 and visibility_distance <= FARTHEST
+
+
+## Reine Zier ohne Kollision und Ertrag? Sie darf je nach Grafikprofil fehlen und weicht Sammelstellen aus (keeps_free).
+func is_decoration() -> bool:
+	return collision_radius <= 0.0 and harvest == null
 
 
 ## Gehört die Schicht an oder in einen See?

@@ -41,31 +41,21 @@ Gemessen am 2026-12-25, vor E-100 (neue Werte für Ultra: [Umgebung im Profil Ul
 
 In Full HD kostet das Mehr an Details Bilder: vorher Hoch 88 / 103, Ultra 55 / 57. Grösster Posten ist das Gras.
 
-Gemessen am 2026-12-26 nach E-109, Dreiecke im Bild in Millionen (Budget: Niedrig 2, sonst 5). Diese Zahlen hängen nicht vom Computer ab:
-
-| Ort | Hoch vorher | Hoch | Niedrig |
-|---|---|---|---|
-| Weg zum Dorf | 6,03 | 4,56 | 1,22 |
-| Vom Bahnhof ins Dorf | 5,11 | 4,16 | 1,16 |
-| Pfadiheim | 6,30 | 5,07 | 1,49 |
-| Wald | 7,52 | 4,85 | 1,30 |
-| Birkensee | 4,46 | 3,48 | 0,83 |
-| Spiegelsee | 6,68 | 4,57 | 1,27 |
-
-Bilder pro Sekunde am 2026-12-26 nach E-109 (RTX 3060, 1920 × 1080, ohne V-Sync, stehend, ohne andere Spiele; «Hoch» zweimal gemessen):
+Gemessen am 2026-12-27, alles aus E-100 bis E-109 zusammen (RTX 3060, 1920 × 1080, ohne V-Sync und ohne Bildratengrenze, stehend).
+Bilder pro Sekunde / Dreiecke im Bild in Millionen:
 
 | Ort | Sehr niedrig | Niedrig | Mittel | Hoch | Ultra |
 |---|---|---|---|---|---|
-| Weg zum Dorf | 261 | 271 | 113 | 77 / 72 | 40 |
-| Vom Bahnhof ins Dorf | 261 | 153 | 147 | 89 / 86 | 43 |
-| Pfadiheim | 196 | 135 | 142 | 87 / 86 | 45 |
-| Wald | 268 | 303 | 96 | 79 / 79 | 46 |
-| Birkensee | 410 | 361 | 175 | 101 / 99 | 50 |
-| Spiegelsee | 272 | 263 | 125 | 84 / 84 | 49 |
+| Weg zum Dorf | 206 / 0,85 | 220 / 1,66 | 142 / 2,67 | 87 / 4,72 | 73 / 6,31 |
+| Vom Bahnhof ins Dorf | 306 / 0,51 | 236 / 1,39 | 138 / 2,38 | 87 / 3,69 | 75 / 5,16 |
+| Pfadiheim | 270 / 0,96 | 215 / 1,90 | 132 / 3,11 | 80 / 5,19 | 70 / 6,84 |
+| Wald | 402 / 0,65 | 272 / 1,45 | 91 / 2,87 | 75 / 5,51 | 59 / 8,18 |
+| Birkensee | 465 / 0,43 | 319 / 0,84 | 177 / 1,52 | 104 / 2,71 | 83 / 4,39 |
+| Spiegelsee | 472 / 0,88 | 262 / 1,73 | 95 / 2,80 | 77 / 5,19 | 72 / 6,25 |
 
-«Sehr niedrig» und «Niedrig» laufen mit Compatibility. Ein Lauf misst nur 90 Bilder pro Ort; einzelne Werte schwanken darum. Mit der
-Tabelle vom 2026-12-25 sind sie nicht direkt vergleichbar (andere Standorte). Selbst messen, wenn sonst nichts läuft:
-`tests/visual_tour.tscn -- --nur=leistung --profil=hoch`
+«Sehr niedrig» und «Niedrig» laufen mit Compatibility. Ein Lauf pro Profil, 90 Bilder pro Ort: Einzelne Werte schwanken um einige Bilder.
+Vor dem Zusammenführen lag Ultra an denselben Orten bei 40 bis 50. Selbst messen, wenn sonst nichts läuft:
+`tests/visual_tour.tscn -- --nur=leistung --profil=hoch --groesse=1920x1080`
 
 Die Berge am Horizont (Fernlandschaft) sind in jedem Profil sichtbar; die Sichtweite bestimmt, wie weit
 Zonen mit Bäumen und Häusern geladen werden. Gras und Blumen haben zusätzlich eine eigene, kurze Sichtweite

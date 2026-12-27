@@ -288,7 +288,7 @@ scatter = [
     ('Schilfbuendel', ['nature/schilf'], (-512, -512, 1024, 1024), 13.0,
      -1.0, 0.9, 1.2, 0.0, 2.5, 40, False, 80, True, 43, (0.05, 0.55), False),
     ('Tannzapfen', ['nature/tannzapfen'], (-512, -512, 500, 1024), 36.0,
-     -0.35, 0.9, 1.25, 0.0, 1.5, 35, False, 60, True, 44),
+     -0.35, 1.7, 2.1, 0.0, 1.5, 35, False, 60, True, 44),
     ('Heublumen', ['nature/heublumen'], (-220, -400, 230, 260), 24.0,
      -1.0, 0.9, 1.25, 0.0, 1.5, 35, False, 70, True, 45),
     ('Bergkristalle', ['nature/bergkristall'], (-20, -420, 220, 190), 34.0,
@@ -305,6 +305,9 @@ NOT_IN_SNOW = ('Buesche', 'Gras', 'Blumen', 'Farn', 'Waldboden', 'Alpenblumen', 
 IN_WILDLAND = {'Fuchsenwald': 1, 'Feldgehoelze': 2, 'Buesche': 3, 'Gras': 3, 'Blumen': 2, 'Farn': 1, 'Feldsteine': 3, 'Totholz': 1,
                'Baumstruenke': 1, 'Waldboden': 1, 'Findlinge': 3, 'Schilf': 3, 'Seerosen': 3, 'Uferkiesel': 3,
                'Waldpilze': 1, 'Wiesenkraeuter': 2, 'Schilfbuendel': 3, 'Tannzapfen': 1}
+
+# So weit herum (m) wächst kein Unterholz, damit man kleine Sammelstellen findet
+KEEPS_FREE = {'Tannzapfen': 1.3}
 
 # Abbaubare Schichten → Datei in data/harvest/ (E-047)
 harvest = {'Fuchsenwald': 'baum', 'Bergwald': 'baum', 'Feldgehoelze': 'baum', 'Birkenried': 'baum', 'Dorfbaeume': 'baum',
@@ -394,6 +397,8 @@ def world_tres():
             text += 'on_meadows = %d\n' % ON_MEADOWS[name]
         if name in IN_WILDLAND:
             text += 'in_wildland = %d\n' % IN_WILDLAND[name]
+        if name in KEEPS_FREE:
+            text += 'keeps_free = %s\n' % f(KEEPS_FREE[name])
         text += 'seed = %d\n' % seed
         if lake:
             text += 'lake_depth = %s\n' % v2(*lake[0]) + ('floats = true\n' if lake[1] else '')

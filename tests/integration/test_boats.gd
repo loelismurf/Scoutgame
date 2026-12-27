@@ -143,11 +143,12 @@ func test_course_lap() -> void:
 func test_metres_count_as_paddling() -> void:
 	_rent()
 	Server.activity.forget(ME)
+	var before: float = _state.progression.get_stat("canoe_m")  # frühere Tests sind schon gepaddelt
 	Server.activity.observe(ME, 1.0)
 	_player.global_position += Vector3(-3, 0, 0)
 	Server.activity.observe(ME, 1.0)
 	Server.activity.flush(ME)
-	assert_eq(_state.progression.get_stat("canoe_m"), 3)
+	assert_eq(_state.progression.get_stat("canoe_m") - before, 3)
 
 
 func test_client_rejects_nonsense() -> void:

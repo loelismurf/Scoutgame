@@ -77,7 +77,7 @@ Kapitel 1, Abteilung nach Kapitel 1, Dörfer nach 3.3. Q und R am Schluss.
 
 | Nr. | Was tun | Erwartet | Doku | OK | Bemerkung |
 |---|---|---|---|---|---|
-| A1 | Spiel zum ersten Mal starten | Startmenü mit «Abenteuer beginnen», «Gemeinsam spielen», «Einstellungen», «Beenden» | [Einstieg](../gameplay/einstieg.md#so-funktioniert-es) | ☐ | |
+| A1 | Spiel zum ersten Mal starten | Startmenü mit «Abenteuer beginnen», «Gemeinsam spielen», «Einstellungen», «Beenden» | [Einstieg](../gameplay/einstieg.md#so-funktioniert-es) | ✅ | |
 | A2 | «Abenteuer beginnen»: «Gestalte deine Figur» durchgehen (Name und Stufe, Körper, Gesicht, Haare, Kleider) | Fünf Schritte, Vorschau ändert sich sofort, «Zurück» und «Weiter» gehen, «Zufällig» würfelt | [Gestalte deine Figur](../gameplay/aussehen.md#gestalte-deine-figur) | ☐ | |
 | A3 | Alle 5 Uniformen anwählen | Wolf türkisblau, Pfadi beige, Pio beige und rot, Rover grün | [Uniform](../gameplay/aussehen.md#uniform-der-stufe-e-086) | ☐ | |
 | A4 | «Fertig» drücken | Ladebild mit Balken und Tipps, bis die Landschaft steht | [Einstieg](../gameplay/einstieg.md#so-funktioniert-es) | ☐ | |

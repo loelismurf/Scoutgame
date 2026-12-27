@@ -446,7 +446,10 @@ static func _scatter(sampler: TerrainSampler, rect: Rect2, vegetation_density: f
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	var has_lake: bool = not sampler.lakes_in(rect).is_empty()
 	var layers: Array[ScatterLayer] = data.scatter_layers + extra_layers
-	for layer_index: int in layers.size():
+	var free_spots: Array[Vector3] = []  # x, z, Umkreis: Hier wächst keine Zier, sonst fände man die Sammelstelle nicht
+	var order: Array = range(layers.size()).filter(func(index: int) -> bool: return layers[index].keeps_free > 0.0)
+	order.append_array(range(layers.size()).filter(func(index: int) -> bool: return layers[index].keeps_free <= 0.0))
+	for layer_index: int in order:
 		var layer: ScatterLayer = layers[layer_index]
 		if layer.scenes.is_empty():
 			continue
@@ -472,6 +475,8 @@ static func _scatter(sampler: TerrainSampler, rect: Rect2, vegetation_density: f
 				if keep >= density or not area.has_point(Vector2(x, z)):
 					continue
 				if not _may_grow(sampler, layer, x, z):
+					continue
+				if layer.is_decoration() and _is_kept_free(free_spots, x, z):
 					continue
 				var height: float = _grid_height(grid, x, z)
 				if not layer.grows_in_snow and height > data.snow_height:
@@ -504,6 +509,8 @@ static func _scatter(sampler: TerrainSampler, rect: Rect2, vegetation_density: f
 					if not spot_ids.has(key):
 						spot_ids[key] = PackedStringArray()
 					spot_ids[key].append(spot_id)
+				if layer.keeps_free > 0.0:
+					free_spots.append(Vector3(x, z, layer.keeps_free))
 				if layer.collision_radius > 0.0:
 					colliders.append(Vector4(x, height, z, layer.collision_radius * size))
 					collider_ids.append(spot_id)
@@ -538,6 +545,13 @@ static func _instance_buffer(transforms: Array, center: Vector3) -> PackedFloat3
 			buffer[at + 3] = origin[axis]
 			at += 4
 	return buffer
+
+
+static func _is_kept_free(spots: Array[Vector3], x: float, z: float) -> bool:
+	for spot: Vector3 in spots:
+		if absf(spot.x - x) < spot.z and absf(spot.y - z) < spot.z:
+			return true
+	return false
 
 
 static func _may_grow(sampler: TerrainSampler, layer: ScatterLayer, x: float, z: float) -> bool:

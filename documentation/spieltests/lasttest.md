@@ -73,6 +73,9 @@ Der Server braucht heute sechsmal so viel Speicher wie am 2026-12-20 (seither is
 Das andere Spiel war also nicht der Grund. Teuer sind das Beitreten und die Sekunden danach. Die Spitze um Sekunde 65 passt zeitlich zum Speichern
 alle 60 Sekunden; belegt ist das nicht.
 
+**2026-12-27, nach dem Zusammenführen mit dem neuen Weltlader (E-101):** gleiches Bild, etwas besser. Beitreten bis 123 ms, danach 61 und 29 ms,
+im ruhigen Betrieb 9 bis 12 ms, Speicher 1235 MB. «Server flüssig» weiterhin nicht bestanden.
+
 **Achtung, Messwert:** `rechenzeit_ms` ist strenger als gedacht. Godot meldet unter `TIME_PROCESS` das **langsamste** Bild der letzten Sekunde, kein
 einzelnes Bild. Der «Durchschnitt» ist also ein Durchschnitt der Spitzen, und die Grenze von 16 ms prüft Ruckler, nicht die mittlere Last.
 

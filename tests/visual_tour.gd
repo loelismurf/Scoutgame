@@ -555,7 +555,7 @@ func _tour_accessibility() -> void:
 	Accessibility.settings_path = "user://settings_tour.cfg"
 	for size_choice: float in [1.0, 1.5]:
 		Accessibility.set_text_size(size_choice)
-		for panel_name: String in ["AccessibilityPanel", "FeedbackPanel", "GuildPanel", "AlbumPanel", "MapPanel", "PauseMenuPanel"]:
+		for panel_name: String in ["AccessibilityPanel", "FeedbackPanel", "GraphicsPanel", "GuildPanel", "AlbumPanel", "MapPanel", "PauseMenuPanel"]:
 			_hud.open_panel(_main.get_node("HUD/Root/Menus/" + panel_name))
 			await _frames(10)
 			await _save("bh_%d_%s" % [roundi(size_choice * 100), panel_name])
@@ -1498,6 +1498,7 @@ func _view(position: Vector3, look: Vector3, file_name: String) -> void:
 func _print_fps(label: String) -> void:
 	const SAMPLE: int = 90
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = 0  # sonst misst man nur die Bildratengrenze (E-101)
 	var world: GameWorld = _main.get_node("World")
 	var latest: int = Time.get_ticks_msec() + 40000
 	while world.ready_share(world.streamer.load_distance) < 1.0 and Time.get_ticks_msec() < latest:
