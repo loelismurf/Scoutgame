@@ -49,6 +49,11 @@ PLANT_PARTS: dict[str, tuple[int, int, int]] = {name: (k % 8, k // 8, 1) for k, 
     "daisy", "buttercup", "harebell", "gentian", "alpenrose_flower", "geranium", "balsam_flower", "bramble_flower",
     "umbel", "lily_petal", "berry", "blackberry", "panicle_reed", "panicle_grass", "thyme", "clover"))}
 
+## Wandbilder im Heim (tools/textures/build_wall_pictures.py): Motive, 3 pro Reihe, Rand je Feld in Bildpunkten von 680 × 488
+WALL_PICTURES: tuple[str, ...] = ("berge", "see", "wald", "zelt", "sonne", "gruppe", "karte", "blume", "fuchs", "eule")
+WALL_PICTURES_GRID: tuple[int, int] = (3, 4)
+WALL_PICTURES_PAD: int = 4
+
 ## Eingefärbte Materialien ohne eigenen Atlas: Material → Atlas, dessen Bild sie benutzen.
 SHARED_ATLAS: dict[str, str] = {"scan_larch": "scan_fir", "scan_beech": "scan_leaf", "scan_maple": "scan_leaf", "scan_birch": "scan_leaf"}
 

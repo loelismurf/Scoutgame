@@ -195,12 +195,12 @@ def decorate(part: ms.Part, spots: list[Spot], rng: random.Random) -> None:
             size = rng.uniform(0.5, 1.5)
             at = spot.point(rng.uniform(1.7, 3.8), floor - 0.35 + size * 0.12)
             ms.stone(part, (size, size * 0.8, size * 0.65), Matrix.Translation(at) @ Matrix.Rotation(rng.random() * 6, 4, "Z"), rng, moss=0.8, color=ROCK)
-        if rng.random() < 0.7 and spot.depth > 2.0:
-            ps.crossed(part, ["fern"], 3, rng.uniform(0.6, 1.0), 0.1, 0.8, rng.random() * 3, at=spot.point(rng.uniform(4.0, 4.6), floor - 0.05))
+        if rng.random() < 0.45 and spot.depth > 2.0:
+            ps.crossed(part, ["fern"], 1, rng.uniform(0.6, 1.0), 0.1, 0.8, rng.random() * 3, at=spot.point(rng.uniform(4.0, 4.6), floor - 0.05))
         distance = rng.uniform(6.8, 11.0)
         if not (spot.head and abs(spot.out[0]) < 0.75):
-            cell = rng.choice(("fern", "alpine_a", "alpine_b", "meadow_a", "balsam_a", "fern"))
-            ps.crossed(part, [cell], 3, rng.uniform(0.45, 0.8), 0.05, 0.7, rng.random() * 3, at=spot.point(distance, spot.rim(distance) + 0.12))
+            cell = rng.choice(("fern", "alpine_a", "alpine_b", "meadow_a", "balsam_a", "alpine_b"))
+            ps.crossed(part, [cell], 1 if cell == "fern" else 2, rng.uniform(0.45, 0.8), 0.05, 0.7, rng.random() * 3, at=spot.point(distance, spot.rim(distance) + 0.12))
         if rng.random() < 0.22 and not spot.head:
             size = rng.uniform(0.7, 1.6)
             ms.stone(part, (size, size * 0.9, size * 0.7), Matrix.Translation(spot.point(distance, spot.rim(distance) + 0.1)), rng, moss=0.9, color=ROCK)

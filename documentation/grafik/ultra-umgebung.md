@@ -89,7 +89,10 @@ Mit den Foto-Häusern und realistischen Menschen (E-115) bleibt es dabei: Hoch 9
 | Dorf (12 Orte) | 107–146 | 75–98 | nicht gemessen |
 | vor Personen (Ultra 12, Max 11 Orte) | nicht gemessen | 75–103 | 38–62 |
 
-**Gewachsene Pflanzen, weiche Möbel, neuer Zug (E-119):** gleicher PC, stehend, 9 Orte: Hoch 80–117, Ultra 64–91 FPS. Max ist nicht gemessen.
+**Gewachsene Pflanzen, weiche Möbel, neuer Zug (E-119):** gleicher PC, stehend, 9 Orte: Hoch 80–117, Ultra 64–91 FPS.
+
+**Fische, Masken, Wandbilder, Farn an Bauten (E-120):** gleicher PC, stehend, 9 Orte: Hoch 85–124, Max 31–56 FPS (besserer Wert aus zwei Läufen).
+In einzelnen Läufen halbierte sich die Rate zeitweise. Ein ungestörter Lauf in «Hoch» war wieder normal, die Ursache ist nicht geklärt.
 
 Nach dem Laden wird in «Hoch» kein Shader mehr im Spiel übersetzt (`shader_probe`: überall 0).
 

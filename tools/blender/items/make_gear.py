@@ -1,5 +1,6 @@
 # Ausrüstung, Spiel und Andenken (Auftrag 9). Flächen mit viel Zeichnung (Karte, Postkarte, Gitarre, Fische …) tragen
-# das gerade gerückte Konzeptbild (Material item_pictures, siehe tools/textures/build_item_pictures.py).
+# ein Bildfeld (Material item_pictures, siehe tools/textures/build_item_pictures.py). Fische, Gitarre, Kompass und Kamera sind
+# seit E-120 richtige Formen; ihre Masse stehen in lib/item_plans.py.
 #
 # Ausführen: python tools/blender/build_models.py make_gear --import     (einzeln: Umgebungsvariable ITEMS=gitarre,karte)
 
@@ -11,7 +12,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 import camp_shapes as cs  # noqa: E402
+import food_shapes as food  # noqa: E402
 import house_shapes as hs  # noqa: E402
+import item_plans as plans  # noqa: E402
 import item_shapes as it  # noqa: E402
 import model_export as mx  # noqa: E402
 import model_shapes as ms  # noqa: E402
@@ -62,12 +65,25 @@ def abzeichen() -> None:
 def kompass() -> None:
     """Plattenkompass, liegt flach in der Hand (Pivot unten Mitte, Pfeil nach vorne)."""
     item = Item("kompass")
-    lying = Matrix(((1, 0, 0, 0), (0, 0, 1, -0.055), (0, -1, 0, 0.0035), (0, 0, 0, 1)))
-    outline = [(0.06, 0.0), (0.94, 0.0), (1.0, 0.03), (1.0, 0.97), (0.94, 1.0), (0.06, 1.0), (0.0, 0.97), (0.0, 0.03)]
-    it.cutout(item.part, "kompass", lying, (0.056, 0.110), outline, 0.005, hs.paint(0.86, 0.87, 0.86), hs.paint(0.80, 0.81, 0.80))
-    centre = at(0.0, -0.055 + 0.110 * (1 - 0.632), 0.0061)
-    it.turned(item.part, [(0.0245, 0.0), (0.0272, 0.0), (0.0275, 0.004), (0.0262, 0.0062), (0.0235, 0.0062), (0.0225, 0.0002)], DARK, 24, centre)
-    pp.disc(item.part, centre @ at(0, 0, 0.0052), 0.0238, "clear_glass", 16, 1.0, (0.95, 0.97, 1.0))
+    wide, long, center, radius = plans.COMPASS
+    lying = Matrix(((1, 0, 0, 0), (0, 0, 1, -long / 2), (0, -1, 0, 0.0025), (0, 0, 0, 1)))
+    corner = [(0.5 - math.cos(a) * 0.5, 0.5 - math.sin(a) * 0.5) for a in (0.0, 0.5, 1.0, math.pi / 2)]
+    near, far = 0.075 * wide / long, 0.075                  # runde Ecken im Bildfeld
+    outline = [(u * far * 2, v * near * 2) for u, v in corner] + [(1 - u * far * 2, v * near * 2) for u, v in corner[::-1]] \
+        + [(1 - u * far * 2, 1 - v * near * 2) for u, v in corner] + [(u * far * 2, 1 - v * near * 2) for u, v in corner[::-1]]
+    it.cutout(item.part, "kompass", lying, (wide, long), outline, 0.0036, hs.paint(0.80, 0.86, 0.85), hs.paint(0.76, 0.80, 0.79))
+    middle = at(0.0, -long / 2 + center, 0.0044)
+    it.turned(item.part, [(radius, 0.0), (radius + 0.0024, 0.0), (radius + 0.0026, 0.0034), (radius + 0.0014, 0.0050), (radius - 0.0002, 0.0050), (radius - 0.0006, 0.0004)], DARK, 24, middle)
+    for k in range(36):                                     # Riffelung am Drehring
+        pp.painted_box(item.part, (0.0014, 0.0012, 0.0030), middle @ Matrix.Rotation(k / 36 * math.tau, 4, "Z") @ at(0, radius + 0.0026, 0.0017), DARK)
+    turn = middle @ Matrix.Rotation(0.42, 4, "Z") @ at(0, 0, 0.0022)
+    for tip, color in ((0.0185, hs.paint(0.72, 0.10, 0.08)), (-0.0185, hs.paint(0.92, 0.92, 0.90))):
+        points = [turn @ Vector(p) for p in ((0, tip, 0), (-math.copysign(0.0028, tip), 0, 0), (math.copysign(0.0028, tip), 0, 0))]
+        item.part.face(points, [(0, 0), (0.01, 0), (0, 0.01)], "smooth", color)
+    it.turned(item.part, [(0.0022, -0.0018), (0.0022, 0.0006), (0.0010, 0.0014), (0.0, 0.0015)], hs.paint(0.72, 0.58, 0.28), 10, turn)
+    cord = [Vector((0.018, -long / 2 + 0.006, 0.0045)), Vector((0.020, -long / 2 - 0.006, 0.004)), Vector((0.010, -long / 2 - 0.028, 0.002)), Vector((-0.012, -long / 2 - 0.030, 0.002)),
+            Vector((-0.004, -long / 2 - 0.012, 0.003)), Vector((0.016, -long / 2 + 0.005, 0.0045))]
+    cs.rope(item.part, cord, 0.0011, 5)
     item.save()
 
 
@@ -87,20 +103,58 @@ def lagerbuch() -> None:
     item.save()
 
 
+def _camera_block(part: ms.Part, size: tuple[float, float, float], z: float, material: str, color: ms.Color, tile: float = 0.05) -> None:
+    """Gehäuseteil mit runden Schmalseiten; size: Breite, Tiefe, Höhe, z: Unterkante."""
+    wide, deep, high = size
+    ends = 8
+    ring = [Vector((wide / 2 - deep / 2 + math.cos(a) * deep / 2, math.sin(a) * deep / 2, 0)) for a in ((k / ends - 0.5) * math.pi for k in range(ends + 1))]
+    ring += [Vector((-p.x, -p.y, 0)) for p in ring]
+    bevel = min(0.0016, high / 4)
+    rows = []
+    for up, inset in ((0.0, bevel), (bevel, 0.0), (high - bevel, 0.0), (high, bevel)):
+        rows.append([Vector((p.x * (1 - inset * 2 / wide), p.y * (1 - inset * 2 / deep), z + up)) for p in ring])
+    source = ms.Part()
+    pp.surface(source, rows, material, tile, color, closed=True, fine=False)
+    source.face(rows[0][::-1], [(p.x / tile, p.y / tile) for p in rows[0][::-1]], material, color)
+    source.face(rows[-1], [(p.x / tile, p.y / tile) for p in rows[-1]], material, color)
+    it.outward(part, source, color)
+
+
 def kamera() -> None:
+    """Sucherkamera: Gehäuse mit Leder, Kappe aus Metall, Objektiv, Sucher, Auslöser und Räder."""
     item = Item("kamera")
-    wide, tall, deep = 0.130, 0.080, 0.045
-    it.cutout(item.part, "kamera", FRONT @ at(0, -deep / 2, 0), (wide, tall), [(0.02, 0.02), (0.98, 0.02), (0.98, 0.98), (0.02, 0.98)], 0.002, DARK)
-    pp.painted_box(item.part, (wide * 0.96, deep, tall * 0.66), at(0, 0, tall * 0.35), DARK)
-    pp.painted_box(item.part, (wide * 0.96, deep, tall * 0.28), at(0, 0, tall * 0.84), STEEL)
-    centre = at(-0.0005, deep / 2, tall * 0.39) @ Matrix.Rotation(-math.pi / 2, 4, "X")
-    centre = centre @ at(-0.0135, 0, 0)
-    it.turned(item.part, [(0.031, 0.0), (0.031, 0.010), (0.029, 0.012), (0.029, 0.022), (0.026, 0.026), (0.022, 0.026)], STEEL, 20, centre)
-    it.turned(item.part, [(0.014, 0.016), (0.022, 0.026)], DARK, 20, centre, flip=True)
-    pp.disc(item.part, centre @ at(0, 0, 0.0165), 0.0145, "tinted", 16, 0.4, hs.paint(0.10, 0.28, 0.32))
-    pp.disc(item.part, centre @ at(0, 0, 0.0185), 0.0155, "clear_glass", 16, 1.0, (0.75, 0.95, 1.0))
-    for x, r in ((0.045, 0.010), (-0.042, 0.009)):
-        it.turned(item.part, [(r, 0.0), (r, 0.007), (r - 0.001, 0.008), (0.0, 0.008)], STEEL, 14, at(x, 0, tall * 0.98))
+    wide, deep, chrome = 0.130, 0.036, hs.paint(0.76, 0.76, 0.75)
+    _camera_block(item.part, (wide, deep, 0.007), 0.0, "metal", chrome, 0.3)
+    _camera_block(item.part, (wide - 0.002, deep - 0.001, 0.045), 0.007, "leather", hs.paint(0.13, 0.12, 0.12), 0.16)
+    _camera_block(item.part, (wide, deep, 0.020), 0.052, "metal", chrome, 0.3)
+    front = at(0, deep / 2, 0) @ Matrix.Rotation(-math.pi / 2, 4, "X")        # Z zeigt nach vorne (+Y)
+    lens = front @ at(-0.004, -0.032, 0)
+    it.turned(item.part, [(0.0275, -0.001), (0.0275, 0.004), (0.0262, 0.005), (0.0235, 0.005)], chrome, 24, lens)
+    it.turned(item.part, [(0.0235, 0.004), (0.0235, 0.013), (0.0225, 0.014), (0.0225, 0.016)], DARK, 24, lens)
+    for k in range(40):                                     # gerändelter Ring für die Schärfe
+        pp.painted_box(item.part, (0.0016, 0.0010, 0.0070), lens @ Matrix.Rotation(k / 40 * math.tau, 4, "Z") @ at(0, 0.0236, 0.0085), DARK)
+    it.turned(item.part, [(0.0222, 0.015), (0.0222, 0.023), (0.0212, 0.0245), (0.0195, 0.0245)], chrome, 24, lens)
+    it.turned(item.part, [(0.0135, 0.0165), (0.0165, 0.0190), (0.0195, 0.0245)], hs.paint(0.09, 0.09, 0.10), 24, lens, flip=True)
+    rows = [[lens @ Vector((math.cos(k / 24 * math.tau) * r, math.sin(k / 24 * math.tau) * r, z)) for k in range(24)] for r, z in ((0.0138, 0.0166), (0.0100, 0.0186), (0.0052, 0.0198), (0.0004, 0.0202))]
+    pp.surface(item.part, rows, "smooth", 0.4, hs.paint(0.055, 0.075, 0.12), closed=True, fine=False)
+    for x, w, h, color in ((-0.043, 0.017, 0.011, hs.paint(0.07, 0.09, 0.12)), (0.030, 0.010, 0.008, hs.paint(0.07, 0.09, 0.12)), (0.050, 0.011, 0.008, hs.paint(0.72, 0.70, 0.62))):
+        frame = front @ at(x, -0.0625, 0)                   # Sucher, Messfenster, Lichtfenster
+        pp.painted_box(item.part, (w + 0.003, h + 0.003, 0.0024), frame, DARK)
+        pp.painted_box(item.part, (w, h, 0.0030), frame, color, "smooth")
+    for x, r, h in ((0.046, 0.0105, 0.0065), (-0.046, 0.0095, 0.0080), (0.018, 0.0080, 0.0050)):
+        it.turned(item.part, [(r, 0.0), (r, h - 0.001), (r - 0.001, h), (0.0, h)], chrome, 20, at(x, 0, 0.072))
+        for k in range(24):
+            pp.painted_box(item.part, (0.0010, 0.0010, h * 0.7), at(x, 0, 0.072 + h * 0.45) @ Matrix.Rotation(k / 24 * math.tau, 4, "Z") @ at(0, r, 0), chrome)
+    it.turned(item.part, [(0.0050, 0.0), (0.0050, 0.002), (0.0036, 0.0022), (0.0036, 0.0055), (0.0, 0.0060)], chrome, 14, at(0.031, 0.004, 0.072))
+    pp.painted_box(item.part, (0.020, 0.018, 0.0030), at(-0.014, 0, 0.0735), chrome)                   # Zubehörschuh
+    pp.painted_box(item.part, (0.014, 0.0185, 0.0020), at(-0.014, 0, 0.0745), DARK)
+    pp.painted_box(item.part, (0.012, 0.0010, 0.0050), at(-0.043, -deep / 2 - 0.0003, 0.0630), DARK)     # Einblick hinten
+    strap = [Vector((side * (wide / 2 + 0.002), 0, 0.060)) for side in (-1, 1)]
+    for side, spot in zip((-1, 1), strap):
+        hs.pipe(item.part, [spot + Vector((side * math.cos(a) * 0.004, 0, math.sin(a) * 0.004)) for a in (k / 10 * math.tau for k in range(11))], 0.0008, "stahl", 6)
+    hang = [strap[0] + Vector((-0.004, 0, -0.002)), Vector((-0.085, -0.010, 0.030)), Vector((-0.080, -0.030, 0.003)), Vector((-0.030, -0.045, 0.002)), Vector((0.035, -0.043, 0.002)),
+            Vector((0.082, -0.028, 0.003)), Vector((0.086, -0.010, 0.030)), strap[1] + Vector((0.004, 0, -0.002))]
+    pp.leather(item.part, hang, 0.009, Vector((0, 0.4, 1)).normalized())
     item.save()
 
 
@@ -215,27 +269,112 @@ def pfeil() -> None:
 def gitarre() -> None:
     """Gitarre, Vorderseite nach vorne; Pivot unten in der Mitte (steht angelehnt oder liegt auf den Knien)."""
     item = Item("gitarre")
-    wide, tall, deep = 0.475, 0.95, 0.095
-    # Umriss des Korpus im Bildfeld (u, v), nur die Vorderseite ohne den gemalten Rand
-    body = [(0.40, 0.445), (0.32, 0.47), (0.255, 0.515), (0.245, 0.565), (0.255, 0.61), (0.235, 0.66), (0.175, 0.73), (0.145, 0.80), (0.16, 0.88), (0.22, 0.935), (0.33, 0.962), (0.45, 0.965),
-            (0.60, 0.955), (0.73, 0.93), (0.815, 0.885), (0.838, 0.82), (0.80, 0.75), (0.735, 0.685), (0.71, 0.64), (0.715, 0.59), (0.72, 0.54), (0.68, 0.485), (0.60, 0.455), (0.53, 0.447)]
-    sides = hs.paint(0.42, 0.22, 0.11)
-    base = FRONT @ at(0, 0, 0)
-    it.cutout(item.part, "gitarre", base, (wide, tall), body[::-1], deep, sides, hs.paint(0.55, 0.31, 0.15))
-    neck = [(0.437, 0.165), (0.525, 0.165), (0.548, 0.50), (0.427, 0.50)]
-    front = -deep / 2 - 0.008
-    it.cutout(item.part, "gitarre", base @ at(0, front + 0.012, 0), (wide, tall), neck, 0.026, hs.paint(0.35, 0.19, 0.10))
-    head = [(0.405, 0.06), (0.45, 0.022), (0.545, 0.022), (0.585, 0.06), (0.56, 0.12), (0.527, 0.17), (0.435, 0.17), (0.425, 0.12)]
-    it.cutout(item.part, "gitarre", base @ at(0, front + 0.012, 0), (wide, tall), head, 0.016, hs.paint(0.35, 0.19, 0.10))
+    deep, top_y = 0.095, 0.0475
+    outline = plans.guitar_outline()
+    left, low, right, high = plans.GUITAR_AREA
+
+    def wood_uv(x: float, z: float) -> tuple[float, float]:
+        return it.picture_uv("holz_dunkel", min(max(x / 0.40 + 0.5, 0), 1), min(max(1 - z / 0.56, 0), 1))
+
+    def bulge(x: float, z: float) -> float:                 # der Boden ist leicht gewölbt
+        return 0.010 * max(0.0, 1 - (x / 0.17) ** 2) * max(0.0, 1 - ((z - 0.27) / 0.27) ** 2)
+    rings = [[(x * k, 0.27 + (z - 0.27) * k) for x, z in outline] for k in (1.0, 0.72, 0.42, 0.14)]
+    count = len(outline)
+    # vorne ist +Y; von vorne gesehen liegt +X links, das Bild läuft darum gespiegelt
+    for ring, inner in zip(rings, rings[1:] + [None]):
+        for face_y, is_front in ((top_y, True), (-top_y, False)):
+            def spot(p: tuple[float, float]) -> Vector:
+                return Vector((-p[0], face_y if is_front else face_y - bulge(*p), p[1]))
+
+            def uv(p: tuple[float, float]) -> tuple[float, float]:
+                return it.picture_uv("gitarre", (p[0] - left) / (right - left), (high - p[1]) / (high - low)) if is_front else wood_uv(*p)
+            quads = [ring] if inner is None else [[ring[k], ring[(k + 1) % count], inner[(k + 1) % count], inner[k]] for k in range(count)]
+            for corners in quads:
+                corners = corners if is_front else corners[::-1]
+                item.part.face([spot(p) for p in corners], [uv(p) for p in corners], "item_pictures")
+    way = 0.0
+    for k in range(count):                                  # Zargen
+        a, b = outline[k], outline[(k + 1) % count]
+        step = math.dist(a, b)
+        u0, u1 = (abs((way / 0.36) % 2 - 1), abs(((way + step) / 0.36) % 2 - 1))
+        way += step
+        corners = [Vector((-a[0], -top_y, a[1])), Vector((-b[0], -top_y, b[1])), Vector((-b[0], top_y, b[1])), Vector((-a[0], top_y, a[1]))]
+        item.part.face(corners, [it.picture_uv("holz_dunkel", x, y) for x, y in ((0.1, u0), (0.1, u1), (0.4, u1), (0.4, u0))], "item_pictures")
+    loop = [Vector((-x, 0, z)) for x, z in outline] + [Vector((-outline[0][0], 0, outline[0][1]))]
+    for y in (top_y - 0.0008, -top_y + 0.0008):
+        pp.painted_tube(item.part, [p + Vector((0, y, 0)) for p in loop], 0.0018, hs.paint(0.86, 0.80, 0.64), 4, "smooth")
+
+    nut, bridge = plans.GUITAR_NUT, plans.GUITAR_BRIDGE
+    ebony, bone = hs.paint(0.11, 0.075, 0.06), hs.paint(0.90, 0.86, 0.74)
+    board_top = top_y + 0.0068
+
+    def neck_wide(z: float) -> float:
+        return 0.0215 + (nut - z) * 0.0165
+    rows = []                                               # Hals: hinten rund, oben dünner
+    for z in (0.500, 0.530, 0.545, 0.60, 0.68, 0.76, nut):
+        half, thick = neck_wide(z), 0.020 + (nut - z) * 0.012 + (0.040 if z < 0.51 else 0.022 if z < 0.535 else 0.0)
+        rows.append([Vector((math.cos(a) * half, top_y + 0.001 - math.sin(a) * thick, z)) for a in (k / 10 * math.pi for k in range(11))])
+    for a, b in zip(rows, rows[1:]):
+        for k in range(10):
+            corners = [a[k], b[k], b[k + 1], a[k + 1]]
+            item.part.face(corners, [wood_uv(p.x * 2, p.z - 0.35) for p in corners], "item_pictures")
+    low_board = plans.GUITAR_HOLE[0] + plans.GUITAR_HOLE[1] + 0.012
+    ends = [(-neck_wide(low_board), low_board), (neck_wide(low_board), low_board), (neck_wide(nut), nut), (-neck_wide(nut), nut)]
+    front, back = [Vector((x, board_top, z)) for x, z in ends], [Vector((x, top_y - 0.001, z)) for x, z in ends]
+    item.part.face(front[::-1], [(p.x * 3, p.z * 3) for p in front[::-1]], "smooth", ebony)
+    for k in range(4):
+        n = (k + 1) % 4
+        item.part.face([front[k], front[n], back[n], back[k]], [(0, 0), (0.1, 0), (0.1, 0.02), (0, 0.02)], "smooth", ebony)
+    scale = nut - bridge
+    for k in range(1, 20):                                  # Bünde und Punkte
+        z = bridge + scale * 2 ** (-k / 12)
+        if z > low_board + 0.004:
+            pp.painted_box(item.part, (neck_wide(z) * 1.96, 0.0012, 0.0014), at(0, board_top + 0.0004, z), STEEL)
+        if k in (3, 5, 7, 9, 12, 15):
+            z = bridge + scale * (2 ** (-k / 12) + 2 ** (-(k - 1) / 12)) / 2
+            for x in ((-0.010, 0.010) if k == 12 else (0.0,)):
+                pp.disc(item.part, at(x, board_top + 0.0003, z) @ Matrix.Rotation(-math.pi / 2, 4, "X"), 0.0030, "smooth", 12, 0.1, bone)
+    pp.painted_box(item.part, (neck_wide(nut) * 2, 0.0095, 0.005), at(0, top_y + 0.0045, nut + 0.0022), bone, "smooth")
+
+    half = [(0.0215, 0.0), (0.024, 0.012), (0.034, 0.030), (0.0365, 0.120), (0.031, 0.140), (0.016, 0.146), (0.0, 0.142)]        # Kopfplatte, leicht nach hinten geneigt
+    plate = half + [(-x, z) for x, z in half[-2::-1]]
+    lean = at(0, top_y - 0.004, nut + 0.004) @ Matrix.Rotation(0.20, 4, "X")
+    for y, is_front in ((0.007, True), (-0.007, False)):
+        for tri in pp._triangles(plate):
+            corners = [plate[i] for i in (tri if not is_front else tri[::-1])]
+            item.part.face([lean @ Vector((x, y, z)) for x, z in corners], [wood_uv(x * 2, z * 2) for x, z in corners], "item_pictures")
+    for (x0, z0), (x1, z1) in zip(plate, plate[1:] + plate[:1]):
+        corners = [(x0, 0.007, z0), (x1, 0.007, z1), (x1, -0.007, z1), (x0, -0.007, z0)]
+        item.part.face([lean @ Vector(p) for p in corners], [wood_uv(p[0] * 2, p[2] * 2 + p[1]) for p in corners], "item_pictures")
+    posts = []
     for side in (-1, 1):
         for k in range(3):
-            spot = base @ Vector((side * 0.050 - 0.002, front + 0.012, tall * (0.955 - k * 0.042)))
-            hs.pipe(item.part, [spot - Vector((side * -0.012, 0, 0)), spot + Vector((side * -0.006, 0, 0))], 0.003, "stahl", 5)
-            it.blob(item.part, spot - Vector((side * 0.012, 0, 0)), (0.010, 0.008, 0.014), hs.paint(0.82, 0.80, 0.74), 6, 4)
-    for k in range(6):                      # Saiten vom Steg bis zum Sattel
-        x = (k - 2.5) * 0.0062
-        hs.pipe(item.part, [base @ Vector((x * 1.25 - 0.0075, -deep / 2 - 0.007, tall * 0.215)), base @ Vector((x - 0.0075, front - 0.004, tall * 0.832))], 0.0006, "stahl", 3)
-    pp.painted_box(item.part, (0.125, 0.008, 0.016), base @ at(-0.0055, -deep / 2 - 0.003, tall * 0.213), hs.paint(0.20, 0.12, 0.08))
+            z = 0.040 + k * 0.034
+            post = lean @ at(side * 0.021, 0.007, z) @ Matrix.Rotation(-math.pi / 2, 4, "X")
+            it.turned(item.part, [(0.0052, 0.0), (0.0052, 0.0014), (0.0030, 0.0018), (0.0030, 0.0085), (0.0, 0.0090)], STEEL, 12, post)
+            posts.append((side, k, lean @ Vector((side * 0.021, 0.012, z))))
+            hs.pipe(item.part, [lean @ Vector((side * 0.030, -0.002, z)), lean @ Vector((side * 0.047, -0.002, z))], 0.0017, "stahl", 6)
+            it.blob(item.part, (0, 0, 0), (0.0125, 0.0065, 0.0165), bone, 7, 5, 0.85, frame=lean @ at(side * 0.052, -0.002, z))
+            pp.painted_box(item.part, (0.011, 0.006, 0.013), lean @ at(side * 0.022, -0.0095, z), STEEL)
+
+    rows = []                                               # Steg mit Steckern und Stegeinlage
+    for z, y in ((-0.017, 0.0), (-0.015, 0.0045), (-0.004, 0.0085), (0.007, 0.0085), (0.015, 0.0035), (0.017, 0.0)):
+        rows.append([Vector((x, top_y - 0.0004 + y * k, bridge + z * (0.62 + 0.38 * k))) for x, k in ((-0.084, 0.05), (-0.076, 0.50), (-0.046, 1.0), (0.046, 1.0), (0.076, 0.50), (0.084, 0.05))])
+    source = ms.Part()
+    pp.surface(source, rows, "smooth", 0.2, ebony)
+    for corners in source.faces:
+        points = [source.points[i] for i in corners]
+        facing = (points[1] - points[0]).cross(points[2] - points[0])
+        points = points if facing.y > 0 else points[::-1]
+        item.part.face(points, [(p.x * 4, p.z * 4) for p in points], "smooth", ebony)
+    pp.painted_box(item.part, (0.074, 0.0070, 0.0026), at(0, top_y + 0.0095, bridge + 0.004), bone, "smooth")
+    order = [(1, 0), (1, 1), (1, 2), (-1, 2), (-1, 1), (-1, 0)]        # welche Saite an welcher Mechanik endet
+    for k in range(6):
+        near, away = (2.5 - k) * 0.0108, (2.5 - k) * 0.0068
+        it.turned(item.part, [(0.0026, 0.0), (0.0028, 0.0030), (0.0, 0.0044)], bone, 8, at(near, top_y + 0.0078, bridge - 0.007) @ Matrix.Rotation(-math.pi / 2, 4, "X"))
+        end = next(p for side, row, p in posts if (side, row) == order[k])
+        line = [Vector((near, top_y + 0.0085, bridge - 0.005)), Vector((near, top_y + 0.0134, bridge + 0.004)), Vector((away, board_top + 0.0030, nut + 0.002)), end]
+        pp.painted_tube(item.part, line, 0.00060 - 0.00006 * k, hs.paint(0.72, 0.56, 0.34) if k < 4 else hs.paint(0.80, 0.80, 0.80), 4, "metal")
     item.save()
 
 
@@ -256,28 +395,8 @@ def mundharmonika() -> None:
 
 
 def scarf_item(name: str, color: ms.Color, border: ms.Color) -> None:
-    """Gebundenes Halstuch: gerollter Ring, Knoten, zwei Zipfel und das Dreieck im Nacken (steht aufrecht)."""
     item = Item(name)
-    ring = []
-    for k in range(17):
-        a = math.pi * 1.5 + math.tau * (k / 16)
-        ring.append(Vector((math.cos(a) * 0.085, -0.02 + 0.03 * math.sin(a), 0.165 + math.sin(a) * 0.075)))
-    wide = [0.012 + 0.014 * math.sin(math.pi * k / 16) for k in range(17)]
-    ms.tube(item.part, ring, wide, 8, "cloth", tile=0.4, colors=[tuple(c * (0.94 + 0.06 * (k % 2)) for c in color) for k in range(17)])
-    edge = [p + Vector((0, 0.8 * w, 0.35 * w)) for p, w in zip(ring, wide)]
-    pp.painted_tube(item.part, edge, 0.0032, border, 5, "cloth")
-    it.blob(item.part, (0, 0.008, 0.088), (0.040, 0.034, 0.036), tuple(c * 1.05 for c in color), 9, 6, 0.8, "cloth")
-    pp.painted_tube(item.part, [(-0.018, 0.021, 0.096), (0.0, 0.028, 0.090), (0.016, 0.022, 0.078)], 0.0035, border, 5, "cloth")
-    for side in (-1, 1):                    # Zipfel
-        points = [Vector((side * 0.006, 0.010, 0.082)), Vector((side * 0.052, 0.014, 0.040)), Vector((side * 0.034, 0.016, 0.0)), Vector((side * 0.004, 0.018, 0.046))]
-        for order, light in ((points, 1.0), (points[::-1], 0.8)):
-            item.part.face(order, [(p.x / 0.4, p.z / 0.4) for p in order], "cloth", tuple(c * light for c in color))
-        pp.painted_tube(item.part, points[1:4], 0.0026, border, 4, "cloth")
-        pp.painted_tube(item.part, points[:2], 0.0026, border, 4, "cloth")
-    back = [Vector((-0.066, -0.004, 0.213)), Vector((0.066, -0.004, 0.213)), Vector((0.0, -0.012, 0.135))]
-    for order, light in ((back, 0.85), (back[::-1], 1.0)):
-        item.part.face(order, [(p.x / 0.4, p.z / 0.4) for p in order], "cloth", tuple(c * light for c in color))
-    pp.painted_tube(item.part, [back[0], back[2], back[1]], 0.0028, border, 4, "cloth")
+    food.scarf(item.part, color, border)
     item.save()
 
 
@@ -307,48 +426,96 @@ def wimpel() -> None:
     item.save()
 
 
-# Länge in Metern, Länge zu Höhe des ganzen Bildes, Körper im Bild: (u, v oben, v unten) von der Schnauze bis zur Schwanzwurzel
-FISH: dict[str, tuple[float, float, list[tuple[float, float, float]]]] = {
-    "fish_trout": (0.38, 2.44, [(0.01, 0.55, 0.66), (0.10, 0.33, 0.70), (0.25, 0.20, 0.76), (0.42, 0.19, 0.79), (0.58, 0.25, 0.76), (0.72, 0.34, 0.66), (0.82, 0.40, 0.62), (0.88, 0.42, 0.62)]),
-    "fish_perch": (0.30, 1.73, [(0.02, 0.58, 0.66), (0.12, 0.44, 0.76), (0.28, 0.29, 0.82), (0.42, 0.26, 0.82), (0.56, 0.33, 0.78), (0.70, 0.44, 0.67), (0.80, 0.49, 0.62), (0.86, 0.50, 0.62)]),
-    "fish_pike": (0.62, 3.48, [(0.02, 0.33, 0.42), (0.12, 0.17, 0.56), (0.26, 0.08, 0.62), (0.42, 0.09, 0.71), (0.58, 0.16, 0.72), (0.72, 0.26, 0.64), (0.82, 0.32, 0.50), (0.87, 0.32, 0.48)]),
-    "fish_whitefish": (0.36, 2.49, [(0.01, 0.50, 0.60), (0.10, 0.33, 0.66), (0.24, 0.23, 0.74), (0.42, 0.22, 0.79), (0.58, 0.28, 0.76), (0.72, 0.38, 0.62), (0.80, 0.42, 0.55), (0.85, 0.42, 0.54)]),
-    "fish_char": (0.38, 2.50, [(0.02, 0.52, 0.62), (0.10, 0.34, 0.68), (0.24, 0.24, 0.77), (0.42, 0.24, 0.80), (0.58, 0.31, 0.78), (0.72, 0.41, 0.68), (0.82, 0.46, 0.58), (0.86, 0.46, 0.58)]),
-}
-
-
 def fish(name: str) -> None:
-    """Fisch: gewölbter Körper mit dem Bild auf beiden Seiten, Flossen und Schwanz als flache Karte. Kopf nach vorne (+Y)."""
+    """Fisch: runder Körper, einzelne Flossen, Augen. Kopf nach vorne (+Y), Pivot unten in der Mitte."""
     item = Item(name)
-    long, ratio, body = FISH[name]
-    tall = long / ratio
+    plan = plans.FISH[name]
+    long = plan.body_long
+    drop = max(low for _, _, low, _ in plan.body) * long + 0.004
+    head_y = plan.long / 2
 
-    def spot(u: float, v: float, x: float) -> Vector:
-        return Vector((x, long * (0.5 - u), tall * (1 - v)))
-    card = [(0, 0), (1, 0), (1, 1), (0, 1)]
+    def skin(s: float, angle: float, side: int, lift: float = 0.0) -> Vector:
+        """Punkt auf der Haut; s: Maul bis Schwanzwurzel, angle: 0 = Rücken, 1 = Bauch."""
+        up, low, half = (value * long for value in plan.at(s))
+        a = angle * math.pi
+        z = math.cos(a) * (up if a < math.pi / 2 else low)
+        return Vector((side * (half + lift) * math.sin(a) ** 0.86, head_y - s * long, drop + z))
+
+    def face(corners: list[Vector], uvs: list[tuple[float, float]], out: Vector) -> None:
+        normal = (corners[1] - corners[0]).cross(corners[2] - corners[0])
+        order = range(len(corners)) if normal.dot(out) > 0 else range(len(corners) - 1, -1, -1)
+        item.part.face([corners[i] for i in order], [it.picture_uv(name, *uvs[i]) for i in order], "item_pictures")
+    places = [0.0, 0.012, 0.03, 0.055, 0.085, 0.12, 0.16, 0.205] + [0.205 + (1 - 0.205) * k / 14 for k in range(1, 15)]
+    turns = 14
     for side in (-1, 1):
-        points = [spot(u, v, side * 0.0006) for u, v in card]
-        order = [0, 1, 2, 3] if side < 0 else [3, 2, 1, 0]
-        item.part.face([points[i] for i in order], [it.picture_uv(name, *card[i]) for i in order], "item_pictures")
-        rows, uvs = [], []
-        for u, top, low in body:
-            half = (low - top) * tall * 0.5 * 0.62
-            line = [math.pi * k / 8 for k in range(9)]
-            rows.append([spot(u, (top + low) / 2 - math.cos(a) * (low - top) / 2, side * math.sin(a) * half) for a in line])
-            uvs.append([it.picture_uv(name, u, (top + low) / 2 - math.cos(a) * (low - top) / 2) for a in line])
-        for i in range(len(rows) - 1):
-            for j in range(8):
-                corners = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
-                if side < 0:
-                    corners.reverse()
-                corners = corners[::-1]
-                item.part.face([rows[a][b] for a, b in corners], [uvs[a][b] for a, b in corners], "item_pictures")
+        for s0, s1 in zip(places, places[1:]):
+            for k in range(turns):
+                spots = [(s0, k / turns), (s1, k / turns), (s1, (k + 1) / turns), (s0, (k + 1) / turns)]
+                corners = [skin(s, a, side) for s, a in spots]
+                keep = [i for i in range(4) if (corners[i] - corners[i - 1]).length > 1e-6]
+                middle = sum(corners, Vector()) / 4
+                face([corners[i] for i in keep], [(spots[i][0], spots[i][1] * plans.BODY_SHARE * 0.995) for i in keep], Vector((middle.x, 0, (middle.z - drop) * 0.4)))
+    tip = [skin(0.0, k / turns, side) for side, line in ((1, range(turns + 1)), (-1, range(turns - 1, 0, -1))) for k in line]
+    face(tip, [(0.004, 0.32)] * len(tip), Vector((0, 1, 0)))
+
+    def fin(tile: str, base: list[Vector], tops: list[Vector], bend: Vector) -> None:
+        """Flosse zwischen Ansatz und Spitze, von beiden Seiten sichtbar, leicht gebogen."""
+        number, steps = plans.FIN_TILES.index(tile), 3
+        columns = len(base)
+        table = [[base[c].lerp(tops[c], r / steps) + bend * math.sin(r / steps * math.pi * 0.5) * math.sin((c + 0.5) / columns * math.pi) for c in range(columns)] for r in range(steps + 1)]
+        for r in range(steps):
+            for c in range(columns - 1):
+                spots = [(r, c), (r, c + 1), (r + 1, c + 1), (r + 1, c)]
+                corners = [table[i][j] for i, j in spots]
+                uvs = [((number + 0.03 + 0.94 * j / (columns - 1)) / len(plans.FIN_TILES), 0.998 - (0.984 - plans.FIN_TOP) * i / steps) for i, j in spots]
+                for out in (Vector((1, 0.01, 0.02)), Vector((-1, -0.01, -0.02))):
+                    face(corners, uvs, out)
+    columns = 6
+    for fins, angle, way in ((plan.back, 0.0, 1), (plan.belly, 1.0, -1)):
+        for shape in fins:
+            base, tops = [], []
+            for c in range(columns):
+                t = c / (columns - 1)
+                foot = skin(shape.begin + (shape.end - shape.begin) * t, angle, 1) - Vector((0, 0, way * 0.004 * long / 0.33))
+                base.append(foot)
+                tops.append(foot + Vector((0, -shape.sweep * long * (0.75 + 0.45 * t), way * shape.high * long)))
+            fin(shape.tile, base, tops, Vector((0.006 * long, 0, 0)))
+    for shape in plan.pairs:
+        for side in (-1, 1):
+            base, tops = [], []
+            for c in range(columns):
+                t = c / (columns - 1)
+                foot = skin(shape.begin + (shape.end - shape.begin) * t, 0.80 if shape.begin < 0.3 else 0.90, side, -0.002)
+                base.append(foot)
+                spread = Vector((side * 0.62, -shape.sweep / shape.high - 0.35 * t, -0.62)).normalized()
+                tops.append(foot + spread * shape.high * long + Vector((0, -0.10 * shape.high * long * t, 0)))
+            fin(shape.tile, base, tops, Vector((side * 0.008 * long, 0, 0)))
+    out, half = plan.tail
+    base, tops = [], []
+    for c in range(9):
+        t = c / 8
+        z = 1 - 2 * t
+        base.append(skin(0.985, 0.0, 1).lerp(skin(0.985, 1.0, 1), t))
+        tops.append(Vector((0, head_y - long * (1.0 + out), drop + z * half * long)))
+    fin("tail", base, tops, Vector((0.012 * long, 0, 0)))
+
+    where, angle, radius = plan.eye
+    iris = {"fish_perch": hs.paint(0.72, 0.42, 0.12), "fish_pike": hs.paint(0.76, 0.60, 0.20), "fish_whitefish": hs.paint(0.82, 0.83, 0.80)}.get(name, hs.paint(0.66, 0.50, 0.22))
+    for side in (-1, 1):
+        middle = skin(where, angle, side)
+        ahead, over = skin(where - 0.01, angle, side) - skin(where + 0.01, angle, side), skin(where, angle - 0.03, side) - skin(where, angle + 0.03, side)
+        normal = ahead.cross(over).normalized()
+        normal = normal if normal.x * side > 0 else -normal
+        size = radius * long * 2
+        frame = Matrix.Translation(middle) @ normal.to_track_quat("Z", "Y").to_matrix().to_4x4()
+        it.blob(item.part, (0, 0, 0), (size, size, size * 0.55), iris, 8, 5, 0.8, "smooth", frame)
+        it.blob(item.part, (0, 0, size * 0.10), (size * 0.56, size * 0.56, size * 0.42), hs.paint(0.03, 0.03, 0.035), 7, 4, 1.0, "smooth", frame)
     item.save()
 
 
 ALL = {make.__name__: make for make in (karte, postkarte, dankeskarte, abzeichen, kompass, lagerbuch, kamera, trinkflasche, schlafsack, kochtopf, angelrute, bogen, pfeil, gitarre,
                                        mundharmonika, halstuch, halstuch_eule, pfadikrawatte, wimpel)}
-ALL.update({name: (lambda name=name: fish(name)) for name in FISH})
+ALL.update({name: (lambda name=name: fish(name)) for name in plans.FISH})
 wanted = [name for name in os.environ.get("ITEMS", "").split(",") if name]
 for name, make in ALL.items():
     if not wanted or name in wanted:

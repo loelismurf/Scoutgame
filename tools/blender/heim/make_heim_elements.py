@@ -2,9 +2,10 @@
 # (assets/models/heim/<datei>.glb). Jedes Element ist darin ein Objekt mit seiner id als Namen; Türblätter heissen <id>_leaf1.
 # Die Formen stehen in tools/blender/lib/heim_shapes.py.
 #
-# Ausführen: python tools/blender/build_models.py heim_elements --import
+# Ausführen: python tools/blender/build_models.py heim_elements --import     (einzeln: Umgebungsvariable HEIM=schmuck,buecher)
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -34,7 +35,10 @@ def build(element: dict) -> None:
         leaf.location = hinge
 
 
+wanted = [name for name in os.environ.get("HEIM", "").split(",") if name]
 for path in sorted(DATA_DIR.glob("*.json")):
+    if wanted and path.stem not in wanted:
+        continue
     mx.new_scene()
     for entry in json.loads(path.read_text(encoding="utf-8"))["elements"]:
         try:

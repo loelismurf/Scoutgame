@@ -1514,7 +1514,28 @@ Vorlage für neue Einträge:
 - Alternativen: Scans oder Fotos echter Pflanzen (Download nötig, meist zu viele Dreiecke); gemalte Karten behalten (von der Seite und von oben als Karten erkennbar).
 - Folgen: Die Budgets steigen, zum Beispiel Orte auf 42'000, Heim-Dateien auf 120'000 und der Zug auf 28'000 Dreiecke (`data/art/polygon_budgets.tres`).
 - Bildrate (RTX 3060, Full HD): Hoch 80 bis 117, Ultra 64 bis 91 FPS ([Messung](../grafik/ultra-umgebung.md#bildrate)).
-- Noch im alten Stil: Streupflanzen und Bäume in «Mittel» und tiefer (gewollt einfacher), Farn in einzelnen Bauten, Masken und Wandbilder im Heim, die Bilder auf Fisch, Gitarre und Karte.
+- Farn an Bauten, Masken, Wandbilder und die Bilder auf Gegenständen sind mit E-120 ersetzt. Streupflanzen und Bäume in «Mittel» und tiefer bleiben gewollt einfacher.
 
 ![Gewachsene Pflanzen](../grafik/vegetation_ergebnis/gewachsene_pflanzen.jpg)
 ![Weiche Möbel](../grafik/bauten_ergebnis/heim_moebel_weich.jpg)
+
+## E-120: Letzte gemalte Vorlagen ersetzt (Fische, Gitarre, Karte, Masken, Wandbilder)
+
+- Datum: 2026-12-27
+- Entscheid: Der Rest aus E-119 wird ersetzt. Diese Modelle tragen kein gemaltes Konzeptbild mehr.
+- Fische: runder Körper, einzelne Flossen, plastische Augen; Schuppen und Muster sind gerechnet. Gitarre, Kompass und Kamera sind ganz geformt, mit Saiten, Bünden, Nadel und Objektiv.
+- Karte: Die Wanderkarte zeigt das echte Tannental mit Höhenkurven, Wald, Wegen und Gewässern aus den Geländedaten.
+- Heim: Masken aus Pappmaché als geformte Gesichter. In den Rahmen hängen Fotos aus dem Spiel selbst, die Eule ist einzeln gerechnet, die Talkarte gezeichnet. Fell am Boden mit Zotteln.
+- Esswaren und Stoffe: Apfel, Brot, Zopf, Guetzli, Stoffrolle und die gebundenen Halstücher sind neu geformt, mit Farbe pro Punkt (`lib/food_shapes.py`).
+- Farn an Bauten, Sammelstellen, Wegmarken und in Töpfen hat einzelne Wedel.
+- Icons von Gegenständen ohne gemaltes Bild zeigen die heutigen Modelle.
+- Der Datengenerator der Heime (`tools/data/make_heim_elements.py`) stimmt wieder mit den Daten überein. Vorher hätte ein Lauf 14 von Hand nachgeführte Einträge überschrieben.
+- Neue Downloads, Plugins oder Dienste: keine.
+- Alternativen: Fotos aus dem Internet (Rechte klären, passt nicht zum Tal); gemalte Bilder behalten (von nahem als Karton erkennbar).
+- Folgen: Die Gitarre darf 8'000 Dreiecke haben (`data/art/polygon_budgets.tres`). Ändert sich das Gelände stark, muss die Karte neu gebaut werden.
+- Bildrate (RTX 3060, Full HD): Hoch 85 bis 124, Max 31 bis 56 FPS ([Messung](../grafik/ultra-umgebung.md#bildrate)).
+- Gewollt einfacher bleiben Streupflanzen und Bäume in «Mittel» und tiefer.
+- Offen: Schlicht geformt sind noch einzelne Gegenstände: Gemüsekorb, Taschenlampe, Taschenmesser, Gartenschere, Schlafsack, Farbkübel, Beeren, Heublumen und Harz.
+
+![Fische, Gitarre, Karte, Kompass und Kamera](../grafik/gegenstaende_ergebnis/fische_gitarre_karte.jpg)
+![Masken und Wandbilder](../grafik/bauten_ergebnis/masken_und_wandbilder.jpg)

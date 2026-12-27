@@ -17,7 +17,7 @@ from mathutils import Matrix, Vector
 AREA: str = "items"
 # Felder im Bild item_pictures.png, gleiche Reihenfolge wie CELLS in tools/textures/build_item_pictures.py.
 PICTURES: list[str] = ["fish_trout", "fish_perch", "fish_pike", "fish_whitefish", "fish_char", "postkarte", "dankeskarte", "abzeichen",
-                       "karte_a", "karte_b", "karte_c", "kompass", "lagerbuch", "wimpel", "gitarre", "kamera"]
+                       "karte_a", "karte_b", "karte_c", "kompass", "lagerbuch", "wimpel", "gitarre", "holz_dunkel"]
 PAD: float = 6 / 512
 BROWN_WOOD: ms.Color = hs.paint(0.88, 0.80, 0.70)
 STEEL: ms.Color = hs.paint(0.78, 0.79, 0.80)

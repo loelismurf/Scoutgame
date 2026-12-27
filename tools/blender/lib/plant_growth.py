@@ -333,6 +333,25 @@ def _balsam(g: Grower, side: float, many: int) -> None:
             g.flower("balsam_flower", foot.lerp(tip, 0.86 + 0.035 * m) + around(m * GOLDEN) * side * 0.06, around(m * GOLDEN, 0.3), 0.045 * side, 0.25)
 
 
+def _fern(g: Grower, side: float, many: int) -> None:
+    """Farn: gebogene Wedel mit zwei Reihen gefiederter Blättchen. many = 1: sparsam für viele Farne in einem Modell."""
+    count, pairs, bends = 4 + 2 * many if many > 1 else 4, 12 if many > 1 else 7, 2 if many > 1 else 1
+    for k in range(count):
+        out = around(k / count * math.tau + g.rng.uniform(-0.3, 0.3))
+        long, rise = side * g.rng.uniform(0.62, 0.86), g.rng.uniform(1.5, 2.3)
+        path = [g.middle + out * long * (0.06 + 0.78 * t) + UP * long * (rise * t - rise * 0.82 * t * t) for t in (0.0, 0.2, 0.4, 0.6, 0.8, 1.0)]
+        g.stem(path, (0.008 * side, 0.002 * side), "stem_green", 3)
+        across = out.cross(UP)
+        for m in range(pairs):
+            t = 0.16 + 0.80 * m / (pairs - 1)
+            size = long * (0.33 if many > 1 else 0.38) * math.sin(math.pi * min(0.30 + 0.72 * t, 0.985)) ** 0.8
+            for way in (-1, 1):
+                spot, along = along_path(path, min(t + 0.012 * way, 1.0))
+                g.leaf("yarrow", spot, across * way + along * 0.42, size, size * 0.42, 0.18, 0, UP, bends, always=m > pairs - 3)
+        spot, along = along_path(path, 0.97)
+        g.leaf("yarrow", spot, along, long * 0.10, long * 0.04, 0.1, 0, UP, 1)
+
+
 def _reeds(g: Grower, side: float, many: int) -> None:
     for k in range(2 * many):
         angle = k * GOLDEN
@@ -348,7 +367,7 @@ def _reeds(g: Grower, side: float, many: int) -> None:
 
 TUFTS: dict[str, object] = {
     "geraniums": _geranium, "dry_a": _dry, "dry_b": _dry, "balsam_a": _balsam, "balsam_b": _balsam, "reeds_a": _reeds, "reeds_b": _reeds,
-    "round_a": _twigs, "round_b": _twigs, "hazel_a": _twigs, "hazel_b": _twigs,
+    "fern": _fern, "round_a": _twigs, "round_b": _twigs, "hazel_a": _twigs, "hazel_b": _twigs,
     "grass": lambda g, side, many: _blades(g, 12 * many, side, 0.26, (0.45, 0.95)),
     "meadow_a": lambda g, side, many: _flowers(g, side, many, ("daisy", "buttercup", "harebell")),
     "meadow_b": lambda g, side, many: _flowers(g, side, many, ("buttercup", "daisy", "umbel")),

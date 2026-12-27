@@ -35,6 +35,12 @@ Prüfung: GUT-Tests (Budgets, Pivot, Material) und Schaukasten tests/art/model_s
 | `tools/blender/lib/plant_growth.py` | Teile gewachsener Pflanzen (E-119): Blatt, Stängel, Blüte, Glocke, Frucht, Entfernungsstufen; `TUFTS` = kleine Pflanzen für Häuser und Beete |
 | `tools/blender/lib/grown_plants.py` | Baupläne ganzer Pflanzen: Brombeere, Wiese, Alpenblumen, Schilf, Springkraut, Seerose, Beerenstrauch, Nesseln, Kräuter |
 | `tools/blender/lib/soft_shapes.py` | Weiche Formen (E-119): Polster, Kissen, Stoffbahn, Bettdecke, Kleidungsstück, Sitzsack, Hängematte |
+| `tools/blender/lib/item_plans.py` | Baupläne der Fische (Umriss, Flossen, Augen), Masse von Gitarre und Kompass (E-120); Modell und Bild lesen dieselben Zahlen |
+| `tools/blender/lib/food_shapes.py` | Apfel, Brot, Zopf, Guetzli, Stoffrolle und Halstuch mit Farbe pro Punkt (E-120) |
+| `tools/blender/lib/mask_shapes.py` | Masken aus Pappmaché (E-120): `FACES` beschreibt pro Maske Erhebungen, bemalte Flecken und Ohren |
+| `tools/textures/build_item_pictures.py`, `item_drawings.py` | Fischhaut, Flossen, Gitarrendecke und Kompassplatte gerechnet, dazu Karte und Postkarte (Atlas `item_pictures`) |
+| `tools/textures/build_hiking_map.py` | Wanderkarte aus dem echten Gelände des Spiels; Höhen, Wald und Wege liefert `tools/world/export_map_data.gd` |
+| `tools/textures/build_wall_pictures.py`, `build_owl_picture.py` | Fotos für die Bilderrahmen im Heim (Atlas `wall_pictures`); die Eule ist aus einzelnen Federn gerechnet |
 | `tools/textures/build_plant_parts.py` | Blätter, Blüten und Stängel für die gewachsenen Pflanzen (Atlas `plant_parts`) |
 | `tools/blender/lib/atlas_cells.py` | Welche Pflanze liegt in welchem Feld der Laub-Atlanten |
 | `tools/blender/lib/house_model.py`, `house_shapes.py`, `annex_shapes.py` | Häuser: Wände mit Öffnungen, Fenster, Dächer, Anbauten |
@@ -373,11 +379,16 @@ Bildertour mit `--nur=gegenstaende`.
   Hintergrund frei. Löcher im Motiv (Henkel) werden auch frei; soll Weiss bleiben, kommt der Name in `KEEP_WHITE`.
   Umgefärbte Fassungen (Pfadi-Krawatte, Eules Halstuch) stehen in `VARIANTS`.
 - **Icon ohne Bild:** `godot --path . -s tools/icons/render_item_icons.gd -- res://assets/icons/items <id>` fotografiert das
-  Modell (so entstanden Beil, Pickel, Apfel und Brot). Mit einem anderen Zielordner ist es auch ein Modell-Betrachter.
+  Modell (so entstanden zum Beispiel Beil, Pickel, Apfel und Brot). Nach Änderungen am Modell das Icon neu aufnehmen. Mit einem anderen Zielordner ist es auch ein Modell-Betrachter.
 - **Modelle:** `items/make_tools.py`, `make_goods.py`, `make_gear.py`; einzeln mit der Umgebungsvariable `ITEMS=beil,zopf`.
   Formen dazu in `lib/item_shapes.py`.
-- **Bild auf dem Modell:** Karte, Postkarte, Gitarre, Kompass und die Fische tragen das gerade gerückte Konzeptbild
-  (`tools/textures/build_item_pictures.py`, Material `item_pictures`).
+- **Bild auf dem Modell:** Karte, Postkarte, Gitarre, Kompass und die Fische tragen ein gerechnetes Bild oder ein Foto aus dem Spiel
+  (`tools/textures/build_item_pictures.py`, Material `item_pictures`). Fisch ändern oder ergänzen: Eintrag `FISH` in `lib/item_plans.py`,
+  Farben in `tools/textures/item_drawings.py`, dann zuerst das Bild und danach das Modell bauen.
+- **Wanderkarte:** Hat sich das Gelände geändert, neu bauen: `export_map_data.gd` (Godot), `build_hiking_map.py`, `build_item_pictures.py` (Blender).
+- **Wandbilder:** `tests/visual_tour.tscn -- --nur=wandbilder --grafik=max` fotografiert die Motive. Die Bilder liegen in
+  `documentation/grafik/bilder/wandbilder/`; danach `build_wall_pictures.py` laufen lassen.
+- **Nur eine Heim-Datei bauen:** Umgebungsvariable `HEIM=schmuck,verkleiden`.
 
 ### Neue Pflanze hinzufügen
 

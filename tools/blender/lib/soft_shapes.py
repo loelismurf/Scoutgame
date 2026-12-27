@@ -235,3 +235,30 @@ def hammock(part: ms.Part, width: float, ends: tuple[Vector, Vector], sag: float
     band = 4
     for i in range(0, along, band):
         surface(part, grid[i:i + band + 1], cloths[(i // band) % len(cloths)], back=True)
+
+
+def fleece(part: ms.Part, half_wide: float, half_long: float, cloth, rng: random.Random) -> None:
+    """Fell am Boden: geschwungener Umriss mit vier Läufen, darauf dichte Zotteln."""
+    def edge(a: float) -> float:
+        legs = max(0.0, math.cos(4 * (a - math.radians(52)) / 1.0) * 0.5 + 0.5) ** 3 if abs(math.sin(a)) > 0.35 else 0.0
+        return 0.80 + 0.26 * legs + 0.05 * math.sin(5 * a + 1) + 0.03 * math.sin(11 * a)
+
+    def spot(a: float, r: float) -> Vector:
+        return Vector((math.cos(a) * half_wide * edge(a) * r, math.sin(a) * half_long * edge(a) * r, 0.010 + 0.022 * (1 - r ** 4)))
+    turns, rings = 64, 6
+    grid = [[spot(k / turns * math.tau, 1 - i / rings) for k in range(turns + 1)] for i in range(rings + 1)]
+    surface(part, grid, cloth, lambda _i, _k: 0.80)
+    for ring in range(13):                         # Zotteln: aussen zuerst, jede liegt über der nächsten
+        r = 1.0 - ring / 13.0
+        count = max(6, int(120 * r))
+        for k in range(count):
+            a = (k + rng.uniform(0, 1)) / count * math.tau
+            foot = spot(a, max(r - 0.05, 0.0))
+            way = Vector((math.cos(a + rng.uniform(-0.7, 0.7)), math.sin(a + rng.uniform(-0.7, 0.7)), 0))
+            side = Vector((-way.y, way.x, 0)) * rng.uniform(0.012, 0.020)
+            long, lift = rng.uniform(0.07, 0.11), rng.uniform(0.010, 0.024)
+            middle, tip = foot + way * long * 0.5 + UP * lift, foot + way * long + UP * (lift * 0.2 - min(foot.z - 0.008, 0.012) * (r > 0.9))
+            tone = rng.uniform(0.88, 1.08)
+            root, bright = _shade(cloth, tone * 0.72), _shade(cloth, tone)
+            for points, tones in (((foot - side, foot + side, middle + side * 0.8, middle - side * 0.8), (root, root, bright, bright)), ((middle - side * 0.8, middle + side * 0.8, tip), (bright, bright, bright))):
+                part.face(list(points), [(p.x / TILE, p.y / TILE) for p in points], cloth.material, list(tones))

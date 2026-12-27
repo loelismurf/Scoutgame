@@ -9,9 +9,11 @@ import math
 import random
 from typing import Callable
 
+import atlas_cells
 import building_shapes as bs
 import camp_shapes as cs
 import house_shapes as hs
+import mask_shapes as masks
 import model_export as mx
 import model_shapes as ms
 import plant_shapes as ps
@@ -842,8 +844,7 @@ def rug(m: Model, w: float = 1.8, d: float = 1.2, colors: tuple = ("rot", "beige
             m.cyl(w / 2 * (1 - i / (len(colors) + 0.6)), 0.012 + i * 0.003, (0, 0, 0), "stoff:" + name, 24)
         return
     if kind == "fell":
-        for at, size in (((0, 0), (1.0, 1.3)), ((-0.42, 0.5), (0.4, 0.5)), ((0.42, 0.5), (0.4, 0.5)), ((-0.40, -0.5), (0.4, 0.5)), ((0.40, -0.5), (0.4, 0.5))):
-            m.ball((size[0], size[1], 0.05), (*at, 0.01), "stoff:" + colors[0], 12, 4)
+        soft.fleece(m.part, 0.62, 0.92, material_of("stoff:" + colors[0]), m.rng)
         return
     m.box((w, d, 0.012), (0, 0, 0), "stoff:" + colors[0])
     if kind == "rand":
@@ -864,43 +865,31 @@ def rug(m: Model, w: float = 1.8, d: float = 1.2, colors: tuple = ("rot", "beige
 
 # ---------------------------------------------------------------------------------------------- An der Wand (Ursprung hinten in der Mitte, y = 0 ist die Wand)
 
-MOTIFS: dict[str, list[tuple[str, list[tuple[float, float]]]]] = {
-    "berge": [("wasser_flach", [(0, 0), (1, 0), (1, 1), (0, 1)]), ("stein", [(0.0, 0.3), (0.55, 0.3), (0.28, 0.85)]), ("stein_hell", [(0.35, 0.3), (1.0, 0.3), (0.68, 0.72)]),
-              ("schnee", [(0.20, 0.68), (0.36, 0.68), (0.28, 0.85)]), ("gras", [(0, 0), (1, 0), (1, 0.32), (0, 0.32)])],
-    "see": [("eis", [(0, 0), (1, 0), (1, 1), (0, 1)]), ("gras_dunkel", [(0, 0.42), (1, 0.42), (1, 0.56), (0.6, 0.66), (0, 0.55)]), ("wasser", [(0, 0), (1, 0), (1, 0.44), (0, 0.44)]),
-            ("stoff_rot", [(0.35, 0.22), (0.62, 0.22), (0.68, 0.30), (0.30, 0.30)]), ("stoff_weiss", [(0.49, 0.32), (0.64, 0.32), (0.49, 0.62)])],
-    "wald": [("stoff_gelb", [(0, 0), (1, 0), (1, 1), (0, 1)]), ("nadeln", [(0.05, 0.2), (0.35, 0.2), (0.20, 0.85)]), ("gras_dunkel", [(0.30, 0.2), (0.68, 0.2), (0.49, 0.95)]),
-             ("nadeln", [(0.64, 0.2), (0.95, 0.2), (0.80, 0.78)]), ("erde", [(0, 0), (1, 0), (1, 0.22), (0, 0.22)])],
-    "zelt": [("wasser_tief", [(0, 0), (1, 0), (1, 1), (0, 1)]), ("stoff_gelb", [(0.72, 0.74), (0.80, 0.70), (0.88, 0.74), (0.86, 0.84), (0.76, 0.85)]), ("gras_dunkel", [(0, 0), (1, 0), (1, 0.28), (0, 0.28)]),
-             ("zeltplane", [(0.18, 0.2), (0.72, 0.2), (0.45, 0.68)]), ("stoff_schwarz", [(0.38, 0.2), (0.52, 0.2), (0.45, 0.5)])],
-    "sonne": [("stoff_orange", [(0, 0), (1, 0), (1, 1), (0, 1)]), ("stoff_gelb", [(0.5 + 0.2 * math.cos(k / 12 * math.tau), 0.52 + 0.2 * math.sin(k / 12 * math.tau)) for k in range(12)]),
-              ("gras_dunkel", [(0, 0), (1, 0), (1, 0.25), (0.5, 0.42), (0, 0.3)])],
-    "gruppe": [("hemd_beige", [(0, 0), (1, 0), (1, 1), (0, 1)])] + [part for i in range(4) for part in (
-        ("stoff_blau" if i % 2 else "stoff_gruen", [(0.08 + i * 0.22, 0.05), (0.26 + i * 0.22, 0.05), (0.24 + i * 0.22, 0.48), (0.10 + i * 0.22, 0.48)]),
-        ("haut_2" if i % 2 else "haut_4", [(0.17 + i * 0.22 + 0.06 * math.cos(k / 8 * math.tau), 0.60 + 0.10 * math.sin(k / 8 * math.tau)) for k in range(8)]))],
-    "karte": [("papier", [(0, 0), (1, 0), (1, 1), (0, 1)]), ("gras", [(0.08, 0.1), (0.6, 0.08), (0.55, 0.6), (0.1, 0.7)]), ("wasser", [(0.62, 0.15), (0.92, 0.2), (0.88, 0.55), (0.66, 0.5)]),
-              ("stein", [(0.3, 0.72), (0.7, 0.68), (0.5, 0.94)]), ("markierung_rot", [(0.40, 0.30), (0.46, 0.30), (0.46, 0.36), (0.40, 0.36)])],
-    "blume": [("stoff_weiss", [(0, 0), (1, 0), (1, 1), (0, 1)]), ("gras", [(0.47, 0.05), (0.53, 0.05), (0.53, 0.5), (0.47, 0.5)])] + [
-        ("stoff_violett", [(0.5 + math.cos(k / 6 * math.tau) * 0.10, 0.6 + math.sin(k / 6 * math.tau) * 0.10), (0.5 + math.cos(k / 6 * math.tau - 0.35) * 0.27, 0.6 + math.sin(k / 6 * math.tau - 0.35) * 0.27),
-                           (0.5 + math.cos(k / 6 * math.tau + 0.35) * 0.27, 0.6 + math.sin(k / 6 * math.tau + 0.35) * 0.27)]) for k in range(6)] + [("blume_gelb", [(0.44, 0.54), (0.56, 0.54), (0.56, 0.66), (0.44, 0.66)])],
-    "fuchs": [("gras", [(0, 0), (1, 0), (1, 1), (0, 1)]), ("stoff_orange", [(0.22, 0.88), (0.24, 0.45), (0.5, 0.14), (0.76, 0.45), (0.78, 0.88), (0.60, 0.70), (0.40, 0.70)]),
-              ("stoff_weiss", [(0.30, 0.42), (0.5, 0.14), (0.70, 0.42), (0.5, 0.36)]), ("stoff_schwarz", [(0.45, 0.14), (0.55, 0.14), (0.55, 0.21), (0.45, 0.21)]),
-              ("stoff_schwarz", [(0.36, 0.50), (0.42, 0.50), (0.42, 0.57), (0.36, 0.57)]), ("stoff_schwarz", [(0.58, 0.50), (0.64, 0.50), (0.64, 0.57), (0.58, 0.57)])],
-    "eule": [("wasser_tief", [(0, 0), (1, 0), (1, 1), (0, 1)]), ("holz_mittel", [(0.25, 0.1), (0.75, 0.1), (0.82, 0.6), (0.76, 0.9), (0.5, 0.78), (0.24, 0.9), (0.18, 0.6)])] + [
-        (color, [(x + r * math.cos(k / 10 * math.tau), 0.62 + r * math.sin(k / 10 * math.tau)) for k in range(10)]) for x in (0.37, 0.63) for color, r in (("stoff_gelb", 0.12), ("stoff_schwarz", 0.05))] +
-        [("stoff_orange", [(0.5, 0.40), (0.55, 0.52), (0.45, 0.52)])],
-}
-
-
 def _picture(m: Model, motif: str, w: float, h: float, y: float, z: float = 0.0) -> None:
-    for i, (color, points) in enumerate(MOTIFS[motif]):
-        m.quad([(w / 2 - x * w, y + i * 0.0012, z - h / 2 + v * h) for x, v in points], color)
+    """Foto aus dem Sammelbild «wall_pictures» (E-120), Mitte bei z."""
+    columns, rows = atlas_cells.WALL_PICTURES_GRID
+    number = atlas_cells.WALL_PICTURES.index(motif)
+    pad_u, pad_v = atlas_cells.WALL_PICTURES_PAD / 680, atlas_cells.WALL_PICTURES_PAD / 488
+    keep = min(w / h / 1.4, 1.0), min(h * 1.4 / w, 1.0)         # Ausschnitt in der Form des Rahmens, nie verzerrt
+    corners = [(0, 0), (1, 0), (1, 1), (0, 1)]
+    uvs = []
+    for u, v in corners:
+        u, v = 0.5 + (u - 0.5) * keep[0] * (1 - 2 * pad_u), 0.5 + (v - 0.5) * keep[1] * (1 - 2 * pad_v)
+        uvs.append(((number % columns + u) / columns, 1 - (number // columns + 1 - v) / rows))
+    m.part.face([Vector((w / 2 - u * w, y, z - h / 2 + v * h)) for u, v in corners], uvs, "wall_pictures")
 
 
 @shape
 def picture(m: Model, motif: str = "berge", w: float = 0.7, h: float = 0.5, wood: str = "braun") -> None:
-    m.box((w + 0.08, 0.03, h + 0.08), (0, 0.016, -h / 2 - 0.04), wood)
-    _picture(m, motif, w, h, 0.033)
+    """Gerahmtes Foto mit Passepartout; grosse Bilder füllen den Rahmen."""
+    edge, deep, mat = 0.034, 0.030, 0.045 if w < 1.0 else 0.0
+    m.box((w + 0.02, 0.010, h + 0.02), (0, 0.006, -h / 2 - 0.01), "papier")
+    for way in (-1, 1):
+        for size, at in (((w + 0.08, deep, edge), (0, deep / 2 + 0.002, way * (h / 2 + 0.040 - edge / 2) - edge / 2)), ((edge, deep, h + 0.08 - 2 * edge), (way * (w / 2 + 0.040 - edge / 2), deep / 2 + 0.002, -(h + 0.08) / 2 + edge))):
+            m.box(size, at, wood)
+        for size, at in (((w + 0.012, 0.007, 0.007), (0, 0.027, way * (h / 2 + 0.002) - 0.0035)), ((0.007, 0.007, h + 0.004), (way * (w / 2 + 0.002), 0.027, -h / 2 - 0.002))):
+            m.box(size, at, "messing")
+    _picture(m, motif, w - 2 * mat, h - 2 * mat, 0.0125)
 
 
 @shape
@@ -1048,27 +1037,9 @@ def hooks(m: Model, w: float = 1.0, wood: str = "warm", things: tuple = ()) -> N
 
 
 @shape
-def mask(m: Model, color: str = "stoff_orange", kind: str = "fuchs") -> None:
-    """Maske an der Wand. kind: fuchs, baer, eule, katze, mond, koenig."""
-    m.ball((0.30, 0.16, 0.34), (0, 0.05, 0), color, 14, 8)
-    for x in (-1, 1):
-        if kind in ("fuchs", "katze"):
-            m.part.face([Vector(p) for p in ((x * 0.03, 0.06, 0.12), (x * 0.14, 0.06, 0.08), (x * 0.13, 0.06, 0.26))][:: x], [mx.swatch_uv(color)] * 3, mx.PALETTE_MATERIAL_NAME)
-            m.part.face([Vector(p) for p in ((x * 0.03, 0.055, 0.12), (x * 0.14, 0.055, 0.08), (x * 0.13, 0.055, 0.26))][:: -x], [mx.swatch_uv(color)] * 3, mx.PALETTE_MATERIAL_NAME)
-        elif kind == "baer":
-            m.ball((0.10, 0.06, 0.10), (x * 0.12, 0.05, 0.15), color, 10, 5)
-        if kind == "eule":
-            m.ball((0.13, 0.05, 0.13), (x * 0.07, 0.115, 0.04), "papier", 12, 5)
-        m.ball((0.045, 0.03, 0.05), (x * 0.065, 0.13, 0.04), "stoff_schwarz", 8, 5)
-    if kind in ("fuchs", "baer", "katze"):
-        m.ball((0.12, 0.14, 0.10), (0, 0.13, -0.06), "stoff_weiss" if kind != "baer" else "holz_hell", 10, 6)
-        m.ball((0.04, 0.04, 0.03), (0, 0.20, -0.04), "stoff_schwarz", 8, 4)
-    elif kind == "eule":
-        m.ball((0.05, 0.08, 0.08), (0, 0.14, -0.03), "stoff_orange", 6, 4)
-    elif kind == "koenig":
-        for i in range(5):
-            m.box((0.055, 0.03, 0.10 + 0.04 * (i % 2)), (-0.12 + i * 0.06, 0.08, 0.14), "messing")
-        m.box((0.16, 0.05, 0.12), (0, 0.10, -0.20), "stoff_weiss")
+def mask(m: Model, kind: str = "fuchs") -> None:
+    """Maske aus Pappmaché an der Wand. kind: fuchs, baer, eule, katze, mond, koenig (siehe mask_shapes.FACES)."""
+    masks.mask(m.part, kind)
 
 
 # ---------------------------------------------------------------------------------------------- Licht, Pflanzen, Feuer
@@ -1162,10 +1133,10 @@ def plant(m: Model, cells: tuple = ("round_a",), size: float = 0.6, pot: str = "
             turn = k * math.tau / 3
             m.pipe([(0, 0, 0), (math.cos(turn) * r, math.sin(turn) * r, z + r * 1.4)], 0.006, "seil", 4)
     if kind == "vase":
-        hs.turned(m.part, Vector((0, 0, z)), [(r * 0.6, 0.0), (r, r * 0.8), (r * 0.5, r * 1.8), (r * 0.65, r * 2.1)], pot, 12)
+        hs.turned(m.part, Vector((0, 0, z)), [(r * 0.6, 0.0), (r, r * 0.8), (r * 0.5, r * 1.8), (r * 0.65, r * 2.1)], pot, 28)
         top = r * 1.9
     else:
-        hs.turned(m.part, Vector((0, 0, z)), [(r * 0.72, 0.0), (r, r * 1.4), (r * 1.12, r * 1.4), (r * 1.12, r * 1.65), (r * 0.9, r * 1.6)], pot, 14)
+        hs.turned(m.part, Vector((0, 0, z)), [(r * 0.72, 0.0), (r, r * 1.4), (r * 1.12, r * 1.4), (r * 1.12, r * 1.65), (r * 0.9, r * 1.6)], pot, 28)
         top = r * 1.45
         m.cyl(r * 0.92, 0.01, (0, 0, z + top), "erde", 12)
     ps.crossed(m.part, list(cells), count, size, 0.02, 0.2, 0.3, at=Vector((0, 0, z + top)))

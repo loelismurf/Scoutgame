@@ -11,6 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 import camp_shapes as cs  # noqa: E402
+import food_shapes as food  # noqa: E402
 import house_shapes as hs  # noqa: E402
 import item_shapes as it  # noqa: E402
 import model_export as mx  # noqa: E402
@@ -93,17 +94,7 @@ def seil() -> None:
 
 def stoff() -> None:
     item = Item("stoff")
-    color = hs.paint(0.58, 0.61, 0.43)
-    spiral = []
-    for k in range(29):
-        a, r = k / 28 * math.tau * 2.25, 0.010 + 0.050 * k / 28
-        spiral.append((math.cos(a) * r, math.sin(a) * r + 0.062))
-    spiral += [(0.075, 0.020), (0.115, 0.004), (0.165, 0.003)]
-    rows = [[Vector((x, y, max(z, 0.003))) for x, z in spiral] for y in (-0.15, 0.15)]
-    pp.surface(item.part, rows, "cloth", 0.5, color)
-    pp.surface(item.part, rows, "cloth", 0.5, tuple(c * 0.75 for c in color), flip=True)
-    for y in (-0.146, 0.146):               # Rolle innen nicht hohl
-        pp.disc(item.part, at(0, y, 0.062) @ Matrix.Rotation(-math.copysign(math.pi / 2, y), 4, "X"), 0.052, "cloth", 14, 0.5, tuple(c * 0.55 for c in color))
+    food.cloth_roll(item.part, hs.paint(0.58, 0.61, 0.43))
     item.save()
 
 
@@ -241,66 +232,28 @@ def pilze() -> None:
 
 
 def kekse() -> None:
-    rng = random.Random(108)
     item = Item("kekse")
-    for x, y, z, lean in ((-0.03, 0.0, 0.010, 0.0), (0.035, -0.012, 0.010, 0.05), (0.004, 0.012, 0.029, -0.12), (0.01, 0.052, 0.030, 1.0)):
-        frame = at(x, y, z) @ Matrix.Rotation(-lean, 4, "X") @ Matrix.Rotation(rng.uniform(0, 6), 4, "Z")
-        rings = [[frame @ Vector((math.cos(k / 13 * math.tau) * r * (1 + 0.05 * math.sin(k * 2.1)), math.sin(k / 13 * math.tau) * r * (1 + 0.05 * math.sin(k * 1.7)), h)) for k in range(13)]
-                 for r, h in ((0.030, -0.009), (0.036, -0.003), (0.034, 0.004), (0.022, 0.008), (0.001, 0.009))]
-        pp.surface(item.part, rings, "tinted", 0.2, hs.paint(0.80, 0.56, 0.29), closed=True, shade=lambda i, j: 0.75 + 0.07 * i)
-        pp.disc(item.part, frame @ at(0, 0, -0.009) @ Matrix.Rotation(math.pi, 4, "X"), 0.030, "tinted", 13, 0.2, hs.paint(0.62, 0.40, 0.18))
-        for _ in range(7):
-            a, r = rng.uniform(0, math.tau), rng.uniform(0.004, 0.026)
-            blob(item.part, (0, 0, 0), (0.008, 0.007, 0.006), hs.paint(0.26, 0.14, 0.08), 5, 3, 0.8, frame=frame @ at(math.cos(a) * r, math.sin(a) * r, 0.0075))
+    for number, (x, y, z, lean, turn) in enumerate(((-0.030, 0.0, 0.0050, 0.0, 0.4), (0.036, -0.012, 0.0055, 0.02, 2.0), (0.004, 0.012, 0.0190, -0.10, 4.1), (0.012, 0.056, 0.0290, 1.0, 5.0))):
+        food.cookie(item.part, at(x, y, z) @ Matrix.Rotation(-lean, 4, "X") @ Matrix.Rotation(turn, 4, "Z"), number)
     item.save()
 
 
 def zopf() -> None:
-    """Geflochtener Zopf: überlappende schräge Wülste, links und rechts abwechselnd."""
     item = Item("zopf")
-    count = 11
-    for k in range(count):
-        t = k / (count - 1)
-        y = -0.145 + 0.29 * t
-        wide = 0.060 * (0.55 + 0.45 * math.sin(math.pi * min(max(t, 0.06), 0.94)) ** 0.6)
-        side = 1 if k % 2 else -1
-        frame = at(side * wide * 0.33, y, 0.036 * (0.6 + wide * 6)) @ Matrix.Rotation(side * 0.62, 4, "Z") @ Matrix.Rotation(side * 0.18, 4, "Y")
-        size = (wide * 1.55, 0.064, 0.060 * (0.62 + wide * 6.2))
-        rows = []
-        for i in range(7):
-            lift = math.pi * i / 6
-            r = max(math.sin(lift), 0.02)
-            rows.append([frame @ Vector((math.cos(j / 10 * math.tau) * r * size[0] / 2, math.sin(j / 10 * math.tau) * r * size[1] / 2, -math.cos(lift) * size[2] / 2)) for j in range(10)])
-        pale, brown = hs.paint(0.90, 0.68, 0.36), hs.paint(0.66, 0.32, 0.09)
-        for i in range(6):                  # oben glänzend braun, an den Seiten heller
-            color = tuple(p + (b - p) * min(max(0.0, (i - 1) / 2.5), 1.0) for p, b in zip(pale, brown))
-            pp.surface(item.part, rows[i:i + 2], "tinted", 0.3, color, closed=True)
+    food.braid(item.part)
     item.save()
 
 
 def brot() -> None:
     item = Item("brot")
-    rows = []
-    for i in range(9):
-        t = -1 + 2 * i / 8
-        r = max(math.sqrt(max(1 - abs(t) ** 2.6, 0)), 0.03)
-        rows.append([Vector((math.cos(a) * 0.075 * r, t * 0.125, 0.004 + max(math.sin(a), -0.12) * 0.085 * r + 0.008)) for a in [k / 14 * math.tau for k in range(14)]][::-1])
-    pp.surface(item.part, rows, "tinted", 0.3, hs.paint(0.62, 0.36, 0.16), closed=True, shade=lambda i, j: 1.0 if 7 < j < 13 else 0.75)
-    for y in (-0.06, 0.0, 0.06):            # Einschnitte, hell und bemehlt
-        points = [Vector((x, y + x * 0.35, 0.0935 * math.sqrt(max(1 - (x / 0.078) ** 2, 0)) * math.sqrt(1 - (abs(y) / 0.125) ** 2.6) + 0.013)) for x in (-0.045, -0.022, 0, 0.022, 0.045)]
-        pp.painted_tube(item.part, points, 0.0055, hs.paint(0.92, 0.78, 0.54), 5)
+    food.loaf(item.part)
     item.save()
 
 
 def apfel() -> None:
     item = Item("apfel")
-    rows = [(0.001, 0.006), (0.014, 0.0), (0.028, 0.008), (0.037, 0.028), (0.039, 0.044), (0.033, 0.062), (0.020, 0.071), (0.009, 0.068), (0.001, 0.060)]
-    rings = [[Vector((math.cos(k / 14 * math.tau) * r, math.sin(k / 14 * math.tau) * r, z)) for k in range(14)] for r, z in rows]
-    red, yellow = hs.paint(0.76, 0.14, 0.12), hs.paint(0.86, 0.66, 0.22)
-    for i in range(8):
-        share = (0.35, 0.15, 0, 0, 0, 0.08, 0.3, 0.9)[i]
-        pp.surface(item.part, rings[i:i + 2], "tinted", 0.3, tuple(r + (y - r) * share for r, y in zip(red, yellow)), closed=True, shade=lambda _i, j: 1.0 if j % 3 else 0.85)
-    pp.painted_tube(item.part, [(0, 0, 0.060), (0.003, 0, 0.078), (0.008, 0, 0.088)], 0.0018, hs.paint(0.34, 0.22, 0.12), 5)
+    food.apple(item.part)
+    pp.painted_tube(item.part, [(0, 0, 0.060), (0.002, 0, 0.070), (0.005, 0.001, 0.080), (0.009, 0.001, 0.087)], 0.0015, hs.paint(0.34, 0.22, 0.12), 8)
     leaf(item.part, (0.004, 0, 0.078), (0.034, 0.012, 0.084), 0.017, lift=0.005)
     item.save()
 

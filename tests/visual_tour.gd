@@ -175,6 +175,10 @@ func _run() -> void:
 		await _tour_light()
 		get_tree().quit()
 		return
+	if _only == "wandbilder":
+		await _tour_wall_pictures()
+		get_tree().quit()
+		return
 	if _only == "tiere":
 		await _tour_animals()
 		get_tree().quit()
@@ -1324,6 +1328,144 @@ func _tour_animals() -> void:
 			animal.data.shy_distance = 0.0  # fürs Bild stillhalten
 		await get_tree().create_timer(1.5).timeout
 		await _animal_photo(herd.animals(), "t_" + String(herd.name).to_snake_case())
+
+
+# Fotos für die Bilder an der Wand im Heim (E-120). Ausgesuchte Bilder kommen nach documentation/grafik/bilder/wandbilder/,
+# daraus baut tools/textures/build_wall_pictures.py die Textur.
+func _tour_wall_pictures() -> void:
+	for label: Node in _main.find_children("*", "Label3D", true, false):
+		(label as Label3D).visible = false
+	var sky: SkyController = _main.get_node("World/Sky")
+	var set_light: Callable = func(hour: float, weather: String) -> void:
+		_clock.set_time(0, hour)
+		_clock.force_weather(weather)
+		sky.settle_wetness()
+		sky.update_now()
+	set_light.call(10.0, "leicht_bewoelkt")
+	await _photo(Vector3(-46, 4.0, -311), Vector3(-65, 2.0, -336), "berge_a")
+	await _photo(Vector3(-20, 6.0, -300), Vector3(-60, 14.0, -420), "berge_b")
+	await _photo(Vector3(60, 1.7, -300), Vector3(80, 8, -340), "berge_c")
+	set_light.call(16.0, "sonnig")
+	await _photo(Vector3(146, 2.4, 92), Vector3(178, 0.0, 104), "see_a")
+	await _photo(Vector3(150, 2.0, 98), Vector3(200, 3.0, 80), "see_b")
+	set_light.call(9.0, "sonnig")
+	await _photo(Vector3(-118, 1.7, -45), Vector3(-90, 7.0, -48), "wald_a")
+	await _photo(Vector3(-110, 1.7, -72), Vector3(-122, 5.0, -60), "wald_b")
+	for hour: float in [6.4, 6.9]:
+		set_light.call(hour, "leicht_bewoelkt")
+		await _photo(Vector3(150, 2.0, 98), Vector3(230, 9.0, 98), "sonne_see_%d" % int(hour * 10))
+		await _photo(Vector3(16, 1.7, 2), Vector3(60, 7.0, 2), "sonne_wiese_%d" % int(hour * 10))
+	set_light.call(11.0, "sonnig")
+	for flower: String in ["flowers_alpine", "flowers_meadow"]:
+		await _flower_photo(flower)
+	await _group_photo()
+	await _fox_photo()
+	set_light.call(22.0, "sonnig")
+	var tent := (load("res://scenes/buildings/camp/tent_2p.tscn") as PackedScene).instantiate() as Node3D
+	_main.add_child(tent)
+	tent.global_position = (_main.get_node("World") as GameWorld).ground_position(Vector3(110, 0, 40))
+	for spot: Array in [[Vector3(0, 0.55, 0), 1.6, 3.0], [Vector3(1.9, 0.5, 1.9), 2.6, 7.0]]:  # Lampe im Zelt, Laterne davor
+		var lamp := OmniLight3D.new()
+		lamp.light_color = Color(1.0, 0.68, 0.36)
+		lamp.light_energy = spot[1]
+		lamp.omni_range = spot[2]
+		tent.add_child(lamp)
+		lamp.position = spot[0]
+	for turn: int in 4:
+		var side: Vector3 = Vector3(0, 0, 5.4).rotated(Vector3.UP, turn * PI / 2.0 + 0.5)
+		await _photo(Vector3(110, 1.3, 40) + side, Vector3(110, 1.5, 40), "zelt_%d" % turn)
+	tent.queue_free()
+
+
+# Eine gewachsene Blume (E-119) von ganz nah auf der Wiese.
+func _flower_photo(flower: String) -> void:
+	var world := _main.get_node("World") as GameWorld
+	var place: Vector3 = world.ground_position(Vector3(16, 0, 10))
+	var plant := (load("res://assets/models/scans/grown_%s.glb" % flower) as PackedScene).instantiate() as Node3D
+	_main.add_child(plant)
+	plant.global_position = place
+	await _teleport(place + Vector3(0, 0.1, 6))
+	for turn: int in 3:
+		var camera := Camera3D.new()
+		camera.fov = 32.0
+		_main.add_child(camera)
+		camera.global_position = place + Vector3(0.9, 0.42, 0).rotated(Vector3.UP, turn * 2.1)
+		camera.look_at(place + Vector3.UP * 0.24)
+		camera.make_current()
+		_player.visible = false
+		_hud.visible = false
+		await _save("blume_%s_%d" % [flower, turn])
+		camera.queue_free()
+	plant.queue_free()
+	_player.visible = true
+	_hud.visible = true
+
+
+# Gruppenfoto vor dem Pfadiheim: Leute aus dem Dorf und vom Pfadiheim nebeneinander.
+func _group_photo() -> void:
+	var world := _main.get_node("World") as GameWorld
+	var middle: Vector3 = world.ground_position(Vector3(3, 0, -9))
+	await _teleport(middle + Vector3(0, 0.1, 9))
+	var people: Array[Node3D] = []
+	var row: PackedStringArray = ["npc_noa", "npc_ayla", "npc_eule", "npc_luca", "npc_mia", "npc_jonas"]
+	for index: int in row.size():
+		var person := (load("res://assets/models/characters/%s.glb" % row[index]) as PackedScene).instantiate() as Node3D
+		_main.add_child(person)
+		person.global_position = world.ground_position(middle + Vector3((index - 2.5) * 0.62, 0, -0.35 * (index % 2)))
+		person.rotation.y = PI + deg_to_rad((2.5 - index) * 5.0)
+		var moves := person.find_child("AnimationPlayer") as AnimationPlayer
+		if moves != null:
+			for animation: StringName in moves.get_animation_list():
+				if String(animation).contains("idle"):
+					moves.play(animation)
+					moves.seek(index * 0.7, true)
+					break
+		people.append(person)
+	var camera := Camera3D.new()
+	camera.fov = 38.0
+	_main.add_child(camera)
+	camera.global_position = middle + Vector3(0.4, 1.45, 5.2)
+	camera.look_at(middle + Vector3.UP * 0.95)
+	camera.make_current()
+	_player.visible = false
+	_hud.visible = false
+	await _frames(30)
+	await _save("gruppe")
+	_player.visible = true
+	_hud.visible = true
+	camera.queue_free()
+	for person: Node3D in people:
+		person.queue_free()
+
+
+# Fuchs am Waldrand, aus der Nähe.
+func _fox_photo() -> void:
+	var world := _main.get_node("World") as GameWorld
+	var fox := (load("res://assets/models/animals/animal_fox.glb") as PackedScene).instantiate() as Node3D
+	_main.add_child(fox)
+	var place: Vector3 = world.ground_position(Vector3(-66, 0, 56))
+	fox.global_position = place
+	var moves := fox.find_child("AnimationPlayer") as AnimationPlayer
+	for animation: StringName in moves.get_animation_list():
+		if String(animation).contains("idle"):
+			moves.play(animation)
+			break
+	await _teleport(place + Vector3(0, 0.1, 7))
+	_player.visible = false
+	_hud.visible = false
+	for turn: int in 8:
+		var camera := Camera3D.new()
+		camera.fov = 34.0
+		_main.add_child(camera)
+		var eye: Vector3 = place + Vector3(0, 0, 1.9).rotated(Vector3.UP, turn * PI / 4.0)
+		camera.global_position = world.ground_position(eye, 0.62)
+		camera.look_at(place + Vector3.UP * 0.32)
+		camera.make_current()
+		await _save("fuchs_%d" % turn)
+		camera.queue_free()
+	fox.queue_free()
+	_player.visible = true
+	_hud.visible = true
 
 
 func _animal_photo(animals: Array[Animal], picture: String) -> void:

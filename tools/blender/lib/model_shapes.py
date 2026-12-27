@@ -405,3 +405,19 @@ def leaf_card(part: Part, cell: str, path: list[Vector], across: Vector, width: 
             corners = [grid[i][k], grid[i][k + 1], grid[i + 1][k + 1], grid[i + 1][k]]
             part.face(corners, [uvs[i][k], uvs[i][k + 1], uvs[i + 1][k + 1], uvs[i + 1][k]], material,
                       [colors[i], colors[i], colors[i + 1], colors[i + 1]], [normal_at(p) for p in corners])
+
+
+def painted_grid(part: Part, grid: list[list[Vector]], colors: list[list[Color]], material: str, closed: bool = False, back: bool = False, tile: float = 0.5) -> None:
+    """Fläche aus Punktreihen mit eigener Farbe pro Punkt. closed: Reihe ist ein Ring, back: von beiden Seiten sichtbar."""
+    rows, columns = len(grid), len(grid[0])
+    for i in range(rows - 1):
+        for k in range(columns if closed else columns - 1):
+            n = (k + 1) % columns
+            spots = [(i, k), (i, n), (i + 1, n), (i + 1, k)]
+            points = [grid[a][b] for a, b in spots]
+            keep = [j for j in range(4) if (points[j] - points[j - 1]).length > 1e-6]
+            if len(keep) < 3:
+                continue
+            for order in (keep, keep[::-1]) if back else (keep,):
+                part.face([points[j] for j in order], [((points[j].x + points[j].y * 0.5) / tile, (points[j].z + points[j].y * 0.5) / tile) for j in order], material,
+                          [colors[spots[j][0]][spots[j][1]] for j in order])
