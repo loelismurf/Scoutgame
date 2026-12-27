@@ -49,6 +49,19 @@ auf. Ein Teil des Gewinns kommt daher.
 Der See am Abend ist heute um 21:00 statt 20:18 Uhr gemessen. Seit dem 27.12. sind Stämme und Äste feiner; im Wald
 bleibt darum weniger Reserve.
 
+Mit den neuen Häusern und Figuren (E-111, 27.12., gleiche Messung):
+
+| Ort | Ultra | Hoch |
+|---|---|---|
+| See am Mittag / am Abend | 93 / 86 | 114 / 108 |
+| Wald im Gegenlicht | 64 | 76 |
+| Wiese | 82 | 105 |
+| Dorfplatz / im Regen | 77 / 87 | 101 / 116 |
+| Waldboden / Alte Buche | 66 / 65 | 83 / 75 |
+| Ufer | 97 | 130 |
+
+Beim Rennen in Ultra blieben es 2 von 1441 Bildern über 25 ms (längstes 32 ms).
+
 **Beim Rennen** (`tests/run_probe.tscn`, 12 m/s, 24 Sekunden, Grenze 60, vorher 30 Sekunden):
 
 | | Bilder über 25 ms | längstes Bild |

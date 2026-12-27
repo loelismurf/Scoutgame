@@ -448,6 +448,8 @@ Vorlage für neue Einträge:
   er bleibt in Phase 5+ und wird dann neu bewertet.
 
 ## E-034: Kunststil detailliert-stilisiert statt Low-Poly mit Farbpalette
+
+> Geändert durch E-100 (Natur in Ultra) und E-111 (Menschen, Oberflächen der Häuser).
 - Datum: 2026-12-19 (auf main als E-013/E-014 eingetragen, beim Zusammenführen am 2026-12-20 neu nummeriert)
 - Status: angenommen (Entscheid Projektinhaber)
 - Kontext: Gewünscht ist ein Look in Richtung Valheim / Breath of the Wild, auch wenn das Spiel deutlich weniger
@@ -1386,3 +1388,23 @@ Vorlage für neue Einträge:
 - Alternativen: alle Zonen vorab berechnen und mitliefern (rund 1 GB, bei jeder Änderung der Welt neu); C++-Erweiterung für das Gelände (erst nötig, wenn
   das hier nicht reicht, siehe E-101); alle Bäume in 32-m-Blöcken (5300 statt 3300 Zeichenaufrufe, ruckelte wieder).
 - Folgen: 2 von 1441 Bildern über 25 ms auf derselben Strecke, das längste 30 statt 67 ms. Wer auf Kollision weit weg vom Spieler angewiesen ist, muss `height_at()` benutzen.
+
+## E-111: Realistische Menschen und Häuser mit Foto-Oberflächen, für alle Profile dieselben Figuren
+
+- Datum: 2026-12-27
+- Entscheid (Entwickler): Häuser und Figuren sollen näher an ARK kommen. Alle Menschen (Spielfigur und Dorfleute) sind realistisch; Hoch und Ultra
+  zeigen sie voll, schwächere Profile dieselben Figuren mit weniger Details. Freie Vorlagen dürfen dafür geladen werden.
+- Ersetzt: den gemalten Stil der Figuren aus E-034, die Körper und Gesichter aus E-087 und die Figuren aus E-088. Kleider, Frisuren, Bewegungen
+  und das Baukasten-Prinzip bleiben. Tiere, Gegenstände und Bausätze behalten ihren Stil.
+- Umsetzung Figuren: Körper und Gesichter rechnet MakeHuman (über die Blender-Erweiterung MPFB) einmal aus; das Projekt enthält nur das Ergebnis
+  (`tools/blender/humans/bodies/`). `tools/blender/lib/human.py` überträgt Kleider und Haare aus dem Baukasten auf jeden Körper.
+- Umsetzung Häuser: Putz, Bretter, Ziegel, Schiefer und Pflaster kommen aus Fotos (Poly Haven), mit gleichen Namen und gleicher Einteilung.
+  Kein Haus-Modell wurde geändert. Der Shader legt Flecken, Regenspuren und Schmutz am Sockel darüber (`weathering`).
+- Umsetzung schwache Profile: neuer Wert `figure_detail` im Grafikprofil, auch einzeln einstellbar.
+- Haut unter den Kleidern entsteht nie: Weder Netz noch Bild davon kommen ins Spiel.
+- Alternativen: fertige Figuren kaufen (eigene Kleider und Uniformen passen nicht); zwei Sätze Figuren, realistisch und gemalt (doppelte Arbeit bei
+  jeder Änderung).
+- Folgen: Eine Person im Dorf hat rund 43'000 bis 53'000 statt 16'000 Dreiecke, das Budget steigt auf 55'000. Die Bildrate blieb in Ultra gleich, in Hoch sank sie um höchstens 7 Bilder
+  ([Messung](../grafik/ultra-umgebung.md#bildrate)). Die Konzeptblätter der Dorfleute dienen nur noch als Vorlage für Kleidung und Farben.
+
+![Leute im Dorf](../grafik/figuren_ergebnis/leute_realistisch.jpg)

@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/human_brows.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/models/human_brows.png" id="2_texture"]
+
+[resource]
+resource_name = "human_brows"
+shader = ExtResource("1_shader")
+shader_parameter/brow_texture = ExtResource("2_texture")

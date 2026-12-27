@@ -27,21 +27,23 @@ mit der Vorschau. Wählbar sind 5 Uniformen, 3 Staturen, 6 Gesichter, 6 Augenfar
   ist als der Stoff, und wendet das auf die neue Farbe an. Falten und Nähte bleiben dadurch erhalten. Die Maske
   `player_uniform_mask.png` sagt, wo Stoff, Besatz und Muster liegen.
 
-## Feinheiten der Figur (E-087)
+## Körper, Gesicht und Oberflächen (E-111)
 
 | Teil | Was man sieht | Wo ändern |
 |---|---|---|
-| Gesicht | Lider, Wimpern, Brauenhaare, Iris mit Fasern, Lippenfalten, Nasenflügel | `player_details.py` (`sharpen_face`), `player_sculpt.py` (`face_relief`) |
-| Ohren, Hals | Ohrmuschel mit Falten, Halsmuskeln, Schlüsselbein | `player_sculpt.py` (`ear`, `neck_muscles`) |
-| Hände, Füsse | einzelne Finger und Zehen, Knöchel, Nägel, Handlinien | `player_sculpt.py` (`Hand`, `foot`, `nail_plate`) |
-| Haut | Poren, leichte Rötung und Schatten | `player_skin.gdshader`, Werte in `models/player_skin.tres` |
+| Körper, Gesichter | realistische Menschen, Alter, Statur und Gesichtsform | `tools/blender/humans/people.py` (`PLAYER`, `FACES`), dann `build_bodies.py` |
+| Haut | Poren, Falten, durchscheinendes Licht | `human_skin.gdshader`, Werte in `models/human_skin.tres` |
+| Augen, Brauen, Wimpern | feuchtes Auge mit Iris, Brauenhaare in der Haarfarbe | `human_eyes.gdshader`, `human_brows.gdshader` |
 | Haare | Strähnen mit Spitzen, Glanz entlang der Haare | `player_hair.py`, `models/player_hair.tres` |
-| Kleider | Webmuster, Maschen, Falten, Knöpfe mit Rand, Kragen, gerolltes Halstuch mit Freundschaftsknoten (E-090) | `player_clothes.py`, `scarf_knot.py`, `player_clothes.gdshader` |
+| Kleider | Webmuster, Maschen, Falten, Knöpfe, Kragen, gerolltes Halstuch mit Freundschaftsknoten (E-090) | `player_clothes.py`, `scarf_knot.py`, `player_clothes.gdshader` |
 
-Diese Feinheiten sind für alle gleich und nicht einstellbar. Die `.py`-Dateien liegen in `tools/blender/lib/` und `tools/textures/`.
+**So funktioniert es:** Kleider und Haare sind weiterhin für einen einfachen Schnitt-Körper gezeichnet (`player_kit.py`). `human.py` misst an
+Schnitt und Mensch dieselben Stellen (Knie, Schritt, Schulter, Kinn, Augen, Scheitel), zieht jedes Stück dazwischen passend und schiebt es vor
+die Haut. Darum passt jedes Kleidungsstück auf jeden Menschen. Das Hautbild speichert nur das Verhältnis zum mittleren Hautton, darum passt
+jedes Gesicht zu jeder Hautfarbe.
 
-**So funktioniert es:** Poren und Stofffäden stehen nicht in der grossen Textur, sondern in kleinen Kacheln, die der Shader
-wiederholt. So bleibt die Oberfläche auch ganz nah scharf. Schatten und Rötung der Haut stecken in den Farben der Eckpunkte.
+**Gesichter:** `options.tres` hat pro Gesicht drei Angaben: `face_icons` (Bild), `face_skins` (Haut) und `face_brows` (Brauen). Die Form ist die
+Verformung `face_1` bis `face_10` im Modell. Gespeicherte Aussehen behalten ihre Nummer, das Gesicht dazu ist aber neu.
 
 ## Gestalte deine Figur
 
@@ -66,7 +68,7 @@ Zum Testen nochmals zeigen: mit `--profile=neu` starten oder in `user://profile.
 
 **So funktioniert es:** `player.glb` enthält alle Kleider und Frisuren als eigene Netze am selben Skelett. `PlayerVisual`
 schaltet nur die getragenen sichtbar. Lange Ärmel und Hosen blenden Arme und Beine aus, damit keine Haut durch den Stoff
-schaut. Drei Verformungen (Blend Shapes) passen die Teile an: `sturdy` (Statur), `under_hat` (Haare liegen unter dem Hut
+schaut. Verformungen (Blend Shapes) passen die Teile an: `sturdy` (Statur), `face_1` bis `face_10` (Gesicht), `under_hat` (Haare liegen unter dem Hut
 flach) und `in_boots` (Hosenbeine stecken im Stiefel).
 
 **Speichern und Mehrspieler (E-055):** Das Aussehen liegt im Profil dieses Rechners (`user://profile.json`), nicht im
@@ -104,12 +106,12 @@ D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe --path . res://tests/art/
 
 Die dritte Zeile ist das Fotostudio: Es fotografiert alle Frisuren und Kleider von vorn und hinten (der Ordner muss
 schon bestehen). Mit `--only=uniform_nah,dialog` macht es nur diese Bilder, `--only=nah` zeigt Gesicht, Hände und Füsse von nahem.
-Die Texturen lassen sich einzeln bauen: `-- faces`, `hair`, `tiles`, `clothes` oder `icons` am Ende der ersten Zeile.
+`--only=leute` fotografiert alle Dorfleute, `--only=bilder` macht die Knopfbilder der Gesichter und Frisuren neu (danach `--import`).
+Die Texturen lassen sich einzeln bauen: `-- hair`, `tiles`, `clothes` oder `icons` am Ende der ersten Zeile.
 
 ## Noch offen
 
 - Verdiente Abzeichen am Hemd kommen später (das Zeichen am Ärmel zeigt nur die Stufe).
-- Die Leute im Dorf tragen noch ihre eigenen, gemalten Kleider, nicht die neuen Uniformfarben. Hände und Ohren sind auch bei ihnen
-  modelliert (E-088), Gesicht und Haare sind einfacher als bei der Spielfigur.
 - Die Bilder der Pfadihemden in der Kleiderauswahl und im Laden sind immer beige.
-- Die Gesichter sind gemalt, es gibt keine Mimik. Die Körperformen für Kinder und Erwachsene (`char_base_*`) sind nicht umgesetzt.
+- Es gibt keine Mimik: Die Gesichter lächeln leicht, blinzeln und sprechen aber nicht.
+- Kapuzen und Kragen: Das Stoffmuster ist am Hals etwas verzogen.

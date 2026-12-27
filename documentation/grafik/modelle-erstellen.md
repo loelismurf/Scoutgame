@@ -403,29 +403,22 @@ vorn auf den Körper. Regeln für weitere Figuren:
   Werte am Node `Animator` in `scenes/player/player_visual.tscn`.
 - Färbbare Teile sind eigene Objekte mit der Eigenschaft `swatch` (Halstuch). Der Import macht daraus ein `PaletteMesh`.
 
-#### Leute im Dorf (Auftrag 10)
+#### Leute im Dorf (E-111)
 
-`tools/blender/characters/make_npcs.py` baut alle Leute aus ihren Konzeptblättern. Ein Eintrag in `PEOPLE` genügt:
+Jede Person besteht aus zwei Einträgen mit demselben Namen:
 
 ```python
-"npc_gubler": Look("npc/npc_rueegg_concept", 1.80, Face(…))
+# tools/blender/humans/people.py: Körper und Gesicht (Alter, Geschlecht, Gewicht, Gesichtsform, Lächeln, Hautbild)
+"npc_eule": Body(0.80, 0.10, 0.52, shape={"head/head-oval": 0.4}, smile=0.55, skin="old_f", brows=4)
+# tools/blender/characters/make_npcs.py: Grösse, Hautton, Frisur, Haarfarbe, Kleider mit Farbe, Halstuch, Bart
+"npc_eule": Outfit(1.60, FAIR, "seitenzopf", SILVER, {"faserpelz": paint(0.36, 0.12, 0.18), …}, paint(0.60, 0.10, 0.09))
 ```
 
-- **Blatt:** 1024 × 1024 mit drei Ansichten nebeneinander: vorn, Seite (schaut nach rechts), hinten. `PersonSheet` findet Figur,
-  Achseln, Schritt und Hände selbst und legt die drei Bilder weich ineinander.
-- **Von Hand gemessen** wird nur das Gesicht (`Face`): Kinn, halbe Kopfbreite, Ohr oben/unten, Nacken – in Bildpunkten ab Scheitel.
-- **Umfärben** (`recolor`): Ort auf der Kleidung, neue Farbe, Toleranz, Zeilen von/bis. Die Falten bleiben erhalten.
-  - **Haare:** Zeilen ab 0 angeben. Dann werden nur Haare und Brauen gefärbt, Haut und Augen bleiben: `_hair_shares` in
-    `person_sheet.py` trennt dunkles Haar und helle Haut selbst. Das setzt dunkles Haar im Blatt voraus.
-    An der Schläfe gewinnt das Haar: Zeigt die Vorderansicht dort Haar und die Seitenansicht Haut, holt `_hair_over_temples` die
-    Strähnen von weiter hinten.
-  - **Kleider:** Der Ort muss auf der Figur liegen. Daneben misst er Papierweiss und färbt Falsches (so entstanden fleckige Hosen).
-- **Zubehör** (`extras`): Funktionen aus `person_gear.py`.
-- Einzeln bauen: Umgebungsvariable `PEOPLE=npc_luca` setzen, dann `python tools/blender/build_models.py npcs --import`.
-
-**Blätter und Namen passen nicht immer zusammen.** `npc_eule_concept` zeigt einen Vogel, andere Blätter eine andere Person als
-ihr Dateiname. Welche Figur welches Blatt nutzt, steht in `PEOPLE` (z. B. Eule ← `npc_zbinden_mother`, Imhof ← `npc_carer`,
-Gisler ← `npc_innkeeper`, Rüegg ← `npc_gubler`, Gubler ← `npc_rueegg`). Nicht verwendet: `npc_eule`, `npc_wolf_kids`, `npc_beaver_kids`.
+- **Kleider und Frisuren** sind die Stücke der Spielfigur (`data/looks/garments/`). `None` = Farbe wie gemalt, sonst wird der Stoff umgefärbt.
+- **Nur Kleidung oder Frisur ändern:** `PEOPLE=npc_eule` setzen, dann `python tools/blender/build_models.py npcs --import` (rund 15 Sekunden).
+- **Körper oder Gesicht ändern:** zuerst `tools/blender/humans/build_bodies.py`. Das braucht MPFB und das Paket «makehuman_system_assets»;
+  der Aufruf steht oben im Skript. Für alles andere braucht es diese beiden nicht.
+- **Dreiecke:** `MOST` in `make_npcs.py` begrenzt jedes Teil.
 
 **Im Spiel:** `NpcData` (`data/npcs/`) hat `model` und `held_item` (Gegenstand in der Hand).
 Schwimmen und Tauchen stehen in `tools/blender/lib/figure_water.py`. Nester, Melk- und Schurplatz baut `gathering/make_gather_farm.py`.
@@ -468,7 +461,8 @@ Bogenschiessen, Paddeln, Ballspiele, Instrumente, Tragen, Schlafen. Sie kommen z
 #### Spielfigur mit Kleidern und Frisuren (Auftrag 10, zweiter Teil)
 
 `make_player.py` baut Körper, 11 Frisuren und 35 Kleidungsstücke in ein Modell. Die Formen stehen in `lib/player_shape.py` (Kopf),
-`player_kit.py` (Körper), `player_sculpt.py` (Hände, Füsse, Ohren, Muskeln, E-087), `player_clothes.py` und `player_hair.py`, die Texturen macht `tools/textures/build_player_textures.py`.
+`player_kit.py` (Schnitt-Körper für Kleider und Haare), `player_clothes.py` und `player_hair.py`; `human.py` zieht sie dem
+realistischen Körper aus `tools/blender/humans/` an (E-111). Texturen: `tools/textures/build_player_textures.py` (Kleider, Haare), `build_human_skins.py` (Haut, Augen).
 Die Hauttextur speichert nur Helligkeit und Abweichung vom Hautton, darum passt jedes Gesicht zu jeder Hautfarbe.
 Bedienung und eigene Kleider: [Aussehen der Spielfigur](../gameplay/aussehen.md).
 

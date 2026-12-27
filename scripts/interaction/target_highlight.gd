@@ -7,6 +7,8 @@ class_name TargetHighlight
 extends Node
 
 const OUTLINE: Material = preload("res://assets/materials/interaction_outline.tres")
+## Für Menschen und Tiere (Netze am Skelett): gleiche Farbe, aber nur aussen herum.
+const FIGURE_OUTLINE: Material = preload("res://assets/materials/interaction_outline_figure.tres")
 const LEAF_SHADER: Shader = preload("res://assets/materials/foliage.gdshader")
 ## Mehr Netze als das: Das ist kein einzelner Gegenstand, sondern eine ganze Gruppe.
 const MAX_MESHES: int = 40
@@ -31,7 +33,7 @@ func _process(_delta: float) -> void:
 	if target != null:
 		_meshes = find_meshes(target, config.outline_max_size)
 		for mesh: MeshInstance3D in _meshes:
-			mesh.material_overlay = OUTLINE
+			mesh.material_overlay = OUTLINE if mesh.skin == null else FIGURE_OUTLINE
 
 
 ## Netze des Objekts, zu dem der Interactable gehört: seine eigenen Kinder oder die seines Eltern-Nodes.

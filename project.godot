@@ -1075,6 +1075,10 @@ leaf_glow={
 "type": "float",
 "value": 0.0
 }
+figure_detail={
+"type": "float",
+"value": 1.0
+}
 near_detail_reach={
 "type": "float",
 "value": 25.0

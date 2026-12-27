@@ -13,6 +13,8 @@ extends Node
 ## Der Schlag oder Griff einer Tätigkeit sitzt (FigureMoves.IMPACTS).
 signal struck(move: StringName)
 
+## Alle Figuren in der Welt; Graphics ruft hier set_detail auf.
+const MODELS_GROUP: StringName = &"figures"
 const IDLE: StringName = &"idle"
 const WALK: StringName = &"walk"
 const JOG: StringName = &"jog"
@@ -117,6 +119,14 @@ func _ready() -> void:
 	_steps.figure = _figure
 	_steps.step_length = stride_of(WALK) * 0.5
 	add_child(_steps)
+	add_to_group(MODELS_GROUP)
+	set_detail(Graphics.current_profile().figure_detail)
+
+
+## Genauigkeit der Figur (GraphicsProfile.figure_detail): Kleiner = Godot nimmt früher eine einfachere Stufe des Modells.
+func set_detail(detail: float) -> void:
+	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		mesh.lod_bias = detail
 
 
 func _physics_process(delta: float) -> void:

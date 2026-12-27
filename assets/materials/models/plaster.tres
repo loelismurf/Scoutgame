@@ -17,3 +17,4 @@ shader_parameter/normal_scale = 1.0
 shader_parameter/detail_repeat = Vector2(7, 7)
 shader_parameter/detail_color = 0.22
 shader_parameter/detail_normal = 0.5
+shader_parameter/weathering = 0.75

@@ -22,6 +22,7 @@ func test_higher_profiles_never_show_less() -> void:
 			assert_gte(profile.view_distance, previous.view_distance, "%s: Sichtweite" % profile.id)
 			assert_gte(profile.vegetation_density, previous.vegetation_density, "%s: Bewuchs" % profile.id)
 			assert_gte(profile.shadow_distance, previous.shadow_distance, "%s: Schatten" % profile.id)
+			assert_gte(profile.figure_detail, previous.figure_detail, "%s: Menschen" % profile.id)
 			assert_gte(profile.near_detail_reach, previous.near_detail_reach, "%s: Feinstruktur" % profile.id)
 			assert_gte(profile.cover_density, previous.cover_density, "%s: Kleinkram" % profile.id)
 		previous = profile

@@ -267,6 +267,8 @@ func apply() -> void:
 	viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if _profile.fxaa else Viewport.SCREEN_SPACE_AA_DISABLED
 	viewport.mesh_lod_threshold = _profile.mesh_lod_threshold
 	RenderingServer.global_shader_parameter_set(&"near_detail_reach", _profile.near_detail_reach)
+	RenderingServer.global_shader_parameter_set(&"figure_detail", _profile.figure_detail)
+	get_tree().call_group(FigureAnimator.MODELS_GROUP, &"set_detail", _profile.figure_detail)
 	RenderingServer.global_shader_parameter_set(&"ground_relief_steps", _profile.ground_relief_steps)
 	RenderingServer.global_shader_parameter_set(&"leaf_glow", _profile.leaf_glow)
 	RenderingServer.global_shader_parameter_set(&"earth_tint", Vector3(_profile.earth_tint.r, _profile.earth_tint.g, _profile.earth_tint.b))
