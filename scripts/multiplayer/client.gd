@@ -81,6 +81,19 @@ func _ready() -> void:
 	Network.connected_to_server.connect(func() -> void: _mirror = null)
 
 
+## Vergisst alles, was der letzte Server geschickt hat (nach «Spiel verlassen»).
+func reset() -> void:
+	_mirror = null
+	_dirty_peers.clear()
+	_department_data = {}
+	_department_public = {}
+	_group_view = {"members": [], "invite": {}}
+	_safety_view = {"muted": [], "blocked": []}
+	_horse_view = {"mine": [], "offers": [], "riding": ""}
+	_horse_world = []
+	_boat_world = []
+
+
 # --------------------------------------------------------------------------------------------
 # Eigener Zustand
 # --------------------------------------------------------------------------------------------

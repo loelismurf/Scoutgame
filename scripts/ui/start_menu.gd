@@ -1,4 +1,5 @@
-# Startmenü mit drei Seiten: Start, «Gemeinsam spielen» (Host oder beitreten) und Einstellungen.
+# Startmenü mit drei Seiten: Start, «Gemeinsam spielen» (beitreten) und Einstellungen.
+# Hierher führt auch «Spiel verlassen» im Pausenmenü. Einen Server startet man nur über die Kommandozeile (E-111).
 # In die Welt führt das Ladebild (scripts/ui/loading_screen.gd).
 #
 # Ohne Menü starten (praktisch zum Testen, Werte in data/balancing/network.tres):
@@ -22,6 +23,9 @@ const ERROR_COLOR := Color(0.75, 0.15, 0.1)
 const BACKGROUND: Texture2D = preload("res://assets/textures/ui/title.webp")
 const GAME_THEME: String = "res://assets/ui/game_theme.tres"
 
+# Die Kommandozeile gilt nur beim Programmstart. Sonst ginge es nach «Spiel verlassen» mit --solo oder --join gleich wieder los.
+static var _is_first_start: bool = true
+
 var _pages: Array[VBoxContainer] = []
 var _name_box: VBoxContainer
 var _name_edit: LineEdit
@@ -38,6 +42,16 @@ var _accessibility_panel: AccessibilityPanel = null
 
 
 func _ready() -> void:
+	if _is_first_start:
+		_is_first_start = false
+		_start_program()
+	else:
+		_forget_last_game()
+		_open_menu(Network.last_error)
+
+
+# Beim Programmstart: Kommandozeile auswerten, sonst das Menü zeigen.
+func _start_program() -> void:
 	var exit_code: int = SaveCommands.run(OS.get_cmdline_user_args())
 	if exit_code != SaveCommands.NOTHING:
 		get_tree().quit(exit_code)
@@ -49,8 +63,19 @@ func _ready() -> void:
 	var problem: String = _start_from_command_line(OS.get_cmdline_user_args())
 	if problem == "":
 		return  # Szenenwechsel läuft
+	_open_menu(problem if problem != "-" else Network.last_error)
+
+
+# Zurück aus einem Spiel: Die Welt ist schon weg, und SaveSession hat gespeichert. Jetzt die Verbindung trennen und den alten
+# Stand vergessen, damit nichts davon ins nächste Spiel gerät.
+func _forget_last_game() -> void:
+	Network.close()
+	Server.reset()
+	Client.reset()
+
+
+func _open_menu(error_text: String) -> void:
 	_build_ui()
-	var error_text: String = problem if problem != "-" else Network.last_error
 	if not error_text.is_empty():
 		show_page(PAGE_TOGETHER)
 	_show_status(error_text, not error_text.is_empty())
@@ -193,11 +218,8 @@ func _build_start_page(page: VBoxContainer) -> void:
 	page.add_child(_make_button("Beenden", get_tree().quit))
 
 
-# Gemeinsam spielen: oben ein Spiel öffnen, darunter beitreten. Den Port braucht fast niemand, er ist eingeklappt.
+# Gemeinsam spielen: einem Server beitreten. Den Port braucht fast niemand, er ist eingeklappt.
 func _build_together_page(page: VBoxContainer) -> void:
-	page.add_child(HSeparator.new())
-	page.add_child(_make_hint("Freunde zu dir einladen:"))
-	page.add_child(_make_button("Spiel für andere öffnen", _on_host_pressed))
 	page.add_child(HSeparator.new())
 	page.add_child(_make_hint("Bei Freunden mitspielen:"))
 	_address_edit = LineEdit.new()
@@ -296,22 +318,9 @@ func _start_solo() -> void:
 	_enter_game()
 
 
-func _on_host_pressed() -> void:
-	_with_character(_start_hosting)
-
-
-func _start_hosting() -> void:
-	_remember_name()
-	var error_text: String = Network.start_host(int(_port_spin.value))
-	if error_text.is_empty():
-		_enter_game()
-	else:
-		_show_status(error_text, true)
-
-
 func _on_join_pressed() -> void:
 	if _address_edit.text.strip_edges().is_empty():
-		_show_status("Bitte die Adresse des Hosts eingeben.", true)
+		_show_status("Bitte die Adresse des Servers eingeben.", true)
 		return
 	_with_character(_start_joining)
 

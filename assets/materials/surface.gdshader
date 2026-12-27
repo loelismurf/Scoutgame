@@ -26,6 +26,7 @@ group_uniforms Naesse;
 uniform float gets_wet : hint_range(0.0, 1.0) = 0.0;
 global uniform float wetness;
 #include "res://assets/materials/puddles.gdshaderinc"
+#include "res://assets/materials/natural_tones.gdshaderinc"
 
 varying float view_distance;
 varying vec3 world_position;
@@ -43,7 +44,7 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 color = texture(albedo_texture, UV).rgb * COLOR.rgb;
+	vec3 color = natural_tones(texture(albedo_texture, UV).rgb * COLOR.rgb);
 	vec3 bump = texture(normal_texture, UV).xyz;
 	vec3 orm = texture(orm_texture, UV).rgb;
 	float roughness = orm.g;

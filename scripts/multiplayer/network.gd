@@ -65,7 +65,7 @@ func start_solo() -> void:
 	mode = Mode.SOLO
 
 
-## Spiel für andere öffnen (mit eigener Figur) oder reinen Server starten. "" = gut, sonst Fehlertext.
+## Server mit eigener Figur (--host) oder reinen Server (--server) starten, nur über die Kommandozeile. "" = gut, sonst Fehlertext.
 func start_host(port: int, dedicated: bool = false) -> String:
 	close()
 	var peer := ENetMultiplayerPeer.new()

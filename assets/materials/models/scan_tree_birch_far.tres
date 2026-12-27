@@ -1,15 +1,14 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://assets/materials/foliage.gdshader" id="1_shader"]
+[ext_resource type="Shader" path="res://assets/materials/far_tree.gdshader" id="1_shader"]
 [ext_resource type="Texture2D" path="res://assets/textures/models/scan_tree_birch_far.png" id="2_texture"]
-[ext_resource type="Texture2D" path="res://assets/textures/models/micro_detail.png" id="tex_detail"]
+[ext_resource type="Texture2D" path="res://assets/textures/models/scan_tree_birch_far_normal.png" id="3_normal"]
 
 [resource]
 resource_name = "scan_tree_birch_far"
 shader = ExtResource("1_shader")
 shader_parameter/albedo_texture = ExtResource("2_texture")
+shader_parameter/normal_texture = ExtResource("3_normal")
 shader_parameter/tint = Color(1.16, 1.16, 0.76, 1)
+shader_parameter/width = 7.6
 shader_parameter/backlight_color = Color(0.06, 0.078, 0.024, 1)
-shader_parameter/wind_strength = 0.0
-shader_parameter/detail_texture = ExtResource("tex_detail")
-shader_parameter/detail_color = 0.25

@@ -1054,7 +1054,6 @@ common/physics_interpolation=true
 
 [rendering]
 
-anti_aliasing/quality/msaa_3d=1
 textures/default_filters/anisotropic_filtering_level=4
 
 [shader_globals]
@@ -1072,6 +1071,10 @@ earth_tint={
 "value": Vector3(1, 1, 1)
 }
 leaf_glow={
+"type": "float",
+"value": 0.0
+}
+natural_colors={
 "type": "float",
 "value": 0.0
 }

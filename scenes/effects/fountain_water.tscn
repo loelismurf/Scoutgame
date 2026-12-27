@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/effects/drop.tres" id="drop"]
+[ext_resource type="Script" path="res://scripts/effects/effect_particles.gd" id="script"]
+[ext_resource type="Script" path="res://scripts/audio/sound_source.gd" id="sound_source"]
+
+[sub_resource type="Gradient" id="Ramp"]
+offsets = PackedFloat32Array(0, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 0.75, 1, 1, 1, 0.55, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="RampTexture"]
+gradient = SubResource("Ramp")
+
+[sub_resource type="ParticleProcessMaterial" id="Process"]
+emission_shape = 1
+emission_sphere_radius = 0.035
+angle_min = -25
+angle_max = 25
+direction = Vector3(0, 1, 0)
+spread = 42
+initial_velocity_min = 0.5
+initial_velocity_max = 1.25
+gravity = Vector3(0, -7, 0)
+scale_min = 0.4
+scale_max = 1.0
+color_ramp = SubResource("RampTexture")
+
+[sub_resource type="QuadMesh" id="Quad"]
+material = ExtResource("drop")
+size = Vector2(0.016, 0.034)
+
+[node name="FountainWater" type="GPUParticles3D"]
+editor_description = "Spritzer und Plätschern, wo der Strahl eines Brunnens auftrifft. Den Strahl und die Ringe zeichnet water_basin.gdshader."
+cast_shadow = 0
+amount = 36
+lifetime = 0.34
+randomness = 0.5
+script = ExtResource("script")
+active_distance = 35.0
+visibility_aabb = AABB(-0.6, -0.3, -0.6, 1.2, 1, 1.2)
+process_material = SubResource("Process")
+draw_pass_1 = SubResource("Quad")
+
+[node name="Murmur" type="AudioStreamPlayer3D" parent="."]
+script = ExtResource("sound_source")
+sound_id = &"fountain"

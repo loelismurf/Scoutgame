@@ -1387,9 +1387,38 @@ Vorlage für neue Einträge:
   das hier nicht reicht, siehe E-101); alle Bäume in 32-m-Blöcken (5300 statt 3300 Zeichenaufrufe, ruckelte wieder).
 - Folgen: 2 von 1441 Bildern über 25 ms auf derselben Strecke, das längste 30 statt 67 ms. Wer auf Kollision weit weg vom Spieler angewiesen ist, muss `height_at()` benutzen.
 
-## E-111: Karten zum Drucken sind SVG-Dateien, gedruckt wird über den Browser
+## E-111: Server nur über die Kommandozeile, dafür «Spiel verlassen»
 
 - Datum: 2026-12-27
+- Anlass: Wer im Startmenü «Spiel für andere öffnen» wählte, kam nicht mehr ins Startmenü zurück und konnte weder die Figur dort ändern noch den
+  Server wechseln, ohne das Programm zu beenden.
+- Entscheid (Entwickler): Der Knopf fällt weg. Server starten mit `--server` oder `--host` (oder `server/run_server.ps1`).
+- Entscheid: Das Pausenmenü hat «Spiel verlassen». Es wechselt ins Startmenü; SaveSession speichert dabei wie beim Beenden. Das Startmenü trennt danach
+  die Verbindung und leert `Server` und `Client` (`reset()`), damit kein alter Stand ins nächste Spiel gerät.
+- Entscheid: Die Kommandozeile gilt nur beim Programmstart. Sonst ginge es mit `--solo` oder `--join` sofort wieder los.
+- Folgen: Neue Zustände in `Server`, `Client` oder ihren Diensten müssen in `reset()` geleert werden. Test mit echten Szenenwechseln:
+  `tests/leave_probe.tscn`, läuft in `run_all.ps1` mit.
+
+## E-113: Schöne Grafik in Hoch, Ultra und Max, vereinfachte nur in Mittel und tiefer
+
+- Datum: 2026-12-27 (E-111 und E-112 sind in anderen Arbeitszweigen vergeben)
+- Anlass: Der Entwickler fand die Grafik «wieder stark verschlechtert». Verloren war nichts: Die gescannten Bäume gab es nur im Profil Ultra, eingestellt war
+  «Hoch» mit den gemalten Pflanzen.
+- Entscheid: Gescannte Natur, räumliche Wolken, Spiegelungen, Pfützen und Bodenrelief gehören zu «Hoch», «Ultra» und neu «Max». «Mittel» und tiefer bleiben
+  gemalt und einfach. Die drei oberen Profile gibt es nur auf dem PC (`desktop_only`); auf Android ist der erste Start darum «Mittel».
+- Entscheid: Natürliche Farben (`natural_colors`). Die gemalten Texturen sind bunter als echte Wiesen und Ziegel; der Shader dämpft sie in den oberen Profilen,
+  statt dass jede Textur doppelt vorliegt.
+- Entscheid: Ferne Bäume sind eine Fläche mit acht Ansichten und Relief statt zweier gekreuzter Platten (`far_tree.gdshader`).
+- Entscheid: Die Spielfigur verlässt die Zeichentrick-Masse des Konzeptbilds: Kopf 8 % und Augen rund 20 % kleiner, Hals breiter, Haare mit feinen Spitzen.
+- Alternativen: «Hoch» gemalt lassen und nur den Standard auf «Ultra» stellen (dann hätten schwächere Karten gar keine schöne Stufe); neue Texturen für alles
+  (viel Handarbeit, doppelter Speicher).
+- Folgen: «Hoch» bleibt auf der RTX 3060 überall über 85 Bildern pro Sekunde, weil es wie «Ultra» 810 Zeilen rechnet und FSR 2 auffüllt
+  ([Messwerte](../grafik/ultra-umgebung.md#bildrate)). Diese Stufe war vorher in voller Auflösung etwas schärfer. Die Leute im Dorf sind weiterhin nach den gemalten Bildern gebaut und
+  wirken neben der Umgebung noch wie Trickfiguren.
+
+## E-114: Karten zum Drucken sind SVG-Dateien, gedruckt wird über den Browser
+
+- Datum: 2026-12-27 (E-112 ist in einem anderen Arbeitszweig vergeben)
 - Anlass: Der Morsebaum soll im Kurs zu sehen sein und als A6-Karte in die Tasche der Pfadiuniform passen.
 - Entscheid: Eine SVG-Datei in `assets/print/` ist Vorlage für beides. Godot wandelt sie nicht um (`importer="keep"`), sonst fehlt das Original im
   fertigen Spiel. `PrintSheet` zeichnet daraus das Bild im Fenster und schreibt SVG und Druckseite nach `user://druck/`.

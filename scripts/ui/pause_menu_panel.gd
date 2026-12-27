@@ -1,4 +1,5 @@
-# Pausenmenü (Esc): Weiterspielen, Pfadi-Pass, Aussehen, Grafik- und Ton-Einstellungen, Steuerungsübersicht, Spiel beenden.
+# Pausenmenü (Esc): Weiterspielen, Pfadi-Pass, Aussehen, Grafik- und Ton-Einstellungen, Steuerungsübersicht, Spiel verlassen
+# (zurück ins Startmenü) oder ganz beenden.
 # Die Welt läuft im Hintergrund weiter – wie später im Mehrspieler-Modus, wo man nicht anhalten kann.
 class_name PauseMenuPanel
 extends MenuPanel
@@ -112,10 +113,20 @@ func refresh() -> void:
 	add_content(grid)
 	add_content(make_label("Mit der Maus schaust du dich um. Das Spiel läuft im Hintergrund weiter.", 14))
 
+	var leave := Button.new()
+	leave.name = "LeaveButton"
+	leave.text = "Spiel verlassen (zurück ins Startmenü)"
+	leave.pressed.connect(_leave_game)
+	add_content(leave)
 	var quit := Button.new()
 	quit.text = "Spiel beenden"
 	quit.pressed.connect(get_tree().quit)
 	add_content(quit)
+
+
+# Mit der Hauptszene verschwindet auch SaveSession und speichert dabei. Aufgeräumt wird danach im Startmenü.
+func _leave_game() -> void:
+	get_tree().change_scene_to_file.call_deferred(PlayerSync.START_MENU_SCENE)
 
 
 # Nur für den Host: Einladungscode zeigen, kopieren, erneuern oder ausschalten.

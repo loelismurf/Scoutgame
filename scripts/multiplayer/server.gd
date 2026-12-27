@@ -300,8 +300,11 @@ func find_building(object_id: String) -> Node3D:
 	return null
 
 
-## Setzt alles zurück (für Tests).
+## Setzt alles zurück (nach «Spiel verlassen» und für Tests). Speichert nichts – das macht vorher SaveSession.
 func reset() -> void:
+	for player_id: int in _states:
+		leisure.forget(player_id)
+		feedback.forget(player_id)
 	_states.clear()
 	_last_hits.clear()
 	_last_villages.clear()

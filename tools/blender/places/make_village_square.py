@@ -18,7 +18,7 @@ from house_shapes import WARM  # noqa: E402
 from mathutils import Matrix, Vector  # noqa: E402
 
 AREA: str = "places"
-SANDSTONE: ms.Color = (0.74, 0.63, 0.45)
+SANDSTONE: ms.Color = (0.62, 0.59, 0.52)      # heller Kalkstein, etwas verwittert
 RADIUS: float = 1.55                    # Brunnenbecken aussen
 RIM: float = 0.72                       # Höhe des Beckenrandes
 WATER: float = 0.58
@@ -61,7 +61,7 @@ def block(part: ms.Part, size: tuple[float, float, float], at: tuple[float, floa
 
 
 def fountain() -> None:
-    """Runder Sandsteinbrunnen mit Säule, Kugel und einem Wasserstrahl nach vorne."""
+    """Runder Kalksteinbrunnen mit Säule, Kugel und einem Wasserstrahl nach vorne."""
     rng = random.Random(82)
     stage = bs.Stage("lw_fountain")
     part, sides = stage.part, 30
@@ -69,11 +69,12 @@ def fountain() -> None:
                  (RADIUS - 0.19, RIM), (RADIUS - 0.22, RIM - 0.03), (RADIUS - 0.22, 0.35)], sides, SANDSTONE)
     for k in range(10):                             # Fugen zwischen den Beckensteinen
         turn = Matrix.Rotation((k + 0.5) / 10 * math.tau, 4, "Z")
-        ms.solid(part, (0.012, 0.012, 0.55), turn @ Matrix.Translation((0, RADIUS - 0.004, 0.0)), "stein_dunkel")
-        ms.solid(part, (0.010, 0.26, 0.012), turn @ Matrix.Translation((0, RADIUS - 0.06, RIM - 0.010)), "stein_dunkel")
+        ms.solid(part, (0.008, 0.20, 0.012), turn @ Matrix.Translation((0, RADIUS - 0.08, RIM - 0.010)), "stein_dunkel")
     rim = [Vector((math.cos(k / sides * math.tau) * (RADIUS - 0.2), math.sin(k / sides * math.tau) * (RADIUS - 0.2), WATER)) for k in range(sides)]
-    part.face(rim, [(p.x, p.y) for p in rim], "water_basin")
     back = -0.62
+    hit = back + 0.62 + 0.09                        # hier trifft der Strahl auf (Blender y); auch in scenes/world/places/village_fountain.tscn
+    part.face(rim, [(p.x, p.y - hit) for p in rim], "water_basin")
+    part.face([Vector((p.x, p.y, 0.36)) for p in rim], [(p.x / 1.6, p.y / 1.6) for p in rim], "plaster", tuple(c * 0.55 for c in SANDSTONE))
     block(part, (0.72, 0.72, 0.62), (0, back, 0.35), rng, 0.03)
     block(part, (0.58, 0.58, 1.30), (0, back, 0.95), rng)
     for x in (-0.19, 0.19):                         # Zierleisten und Schild auf der Vorderseite
@@ -87,16 +88,8 @@ def fountain() -> None:
     ring = ms.Part()
     ms.tube(ring, [Vector((0, back + 0.29, 1.22)), Vector((0, back + 0.32, 1.22))], [0.09, 0.08], 10, "x", caps=("", "x"))
     cs.iron(part, ring, "messing")
-    stream = [Vector((0, back + 0.62 + 0.05 * t * t, 1.12 - (1.12 - WATER) * t)) for t in (0.0, 0.3, 0.6, 1.0)]
-    jet = ms.Part()
-    ms.tube(jet, stream, [0.018, 0.016, 0.018, 0.028], 6, "x")
-    cs.iron(part, jet, "eis")
-    ring_uv = mx.swatch_uv("wasser_flach")
-    for radius in (0.12, 0.22):                     # Wellenringe um den Strahl
-        points = [Vector((math.cos(k / 14 * math.tau), math.sin(k / 14 * math.tau), 0)) for k in range(14)]
-        for a, b in zip(points, points[1:] + points[:1]):
-            center = Vector((0, stream[-1].y, WATER + 0.004))
-            part.face([center + a * radius, center + b * radius, center + b * (radius - 0.02), center + a * (radius - 0.02)][::-1], [ring_uv] * 4, mx.PALETTE_MATERIAL_NAME)
+    stream = [Vector((0, back + 0.62 + 0.09 * t, 1.13 - (1.15 - WATER) * t * (0.35 + 0.65 * t))) for t in (0.0, 0.12, 0.25, 0.4, 0.55, 0.7, 0.85, 1.0)]
+    ms.tube(part, stream, [0.030, 0.029, 0.027, 0.026, 0.027, 0.029, 0.034, 0.042], 10, "water_basin")
     for k in range(8):                              # Kollision: Ring aus Quadern, Säule
         a, b = k / 8 * math.tau, (k + 1) / 8 * math.tau
         stage.hulls.append([Vector((math.cos(t) * r, math.sin(t) * r, z)) for t in (a, b) for r in (RADIUS + 0.05, RADIUS - 0.25) for z in (0, RIM)])

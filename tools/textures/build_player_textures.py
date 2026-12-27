@@ -154,7 +154,22 @@ def _face(sheet: np.ndarray, middle: int, eye: int, chin: int, index: int) -> tu
     gx, gy = gx * zoom + (zoom - 1) / 2, gy * zoom + (zoom - 1) / 2
     rgb = np.where(front, mt.sample(stored, gx, gy), plain).astype(np.float32)
     found = (mt.sample(marks, gx, gy) * front).astype(np.float32)
-    return details.sharpen_face(rgb, found, sheet_x.astype(np.float32), flat_y.astype(np.float32), _eyes(light, xs, ys), GAIN, index)
+    drawn = details.sharpen_face(rgb, found, sheet_x.astype(np.float32), flat_y.astype(np.float32), _eyes(light, xs, ys), GAIN, index)
+    return _smaller_eyes(drawn, angles, rows, half, body_x)
+
+
+def _smaller_eyes(drawn: tuple, angles: np.ndarray, rows: np.ndarray, half: np.ndarray, body_x: np.ndarray) -> tuple:
+    """Zieht Augen und Lider zur Pupille hin zusammen, gleich wie die Gesichtsform (ps.eye_source)."""
+    from_x, from_y = ps.eye_source(body_x, rows[:, None])
+    turn = np.arcsin(np.clip(from_x / np.interp(from_y, rows, half), -1, 1))
+    at_y = np.interp(from_y, rows, np.arange(len(rows)))
+    at_x = np.interp(turn, angles, np.arange(len(angles)))
+    still = (np.hypot(from_x - body_x, from_y - rows[:, None]) < 0.004) | (np.abs(angles)[None, :] > 1.4)
+    at_x = np.where(still, np.arange(len(angles))[None, :], at_x)
+    at_y = np.where(still, np.arange(len(rows))[:, None], at_y)
+    rgb, marks, high = drawn
+    return (mt.sample(rgb, at_x, at_y).astype(np.float32), mt.sample(marks, at_x, at_y).astype(np.float32),
+            mt.sample(high[..., None], at_x, at_y)[..., 0].astype(np.float32))
 
 
 def _eyes(light: np.ndarray, xs: np.ndarray, ys: np.ndarray) -> list[tuple[float, float]]:

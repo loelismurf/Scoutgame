@@ -7,9 +7,12 @@ Beim Start erscheint das **Startmenü** (`scenes/ui/start_menu.tscn`):
 | Knopf | Was passiert |
 |---|---|
 | **Abenteuer beginnen** / **Weiterspielen** | Allein: lokaler Server im selben Programm, niemand kann beitreten |
-| **Gemeinsam spielen** → **Spiel für andere öffnen** | Dieses Programm ist Server **und** spielt mit (Host). Andere treten über die IP-Adresse dieses Rechners bei |
-| **Gemeinsam spielen** → **Beitreten** | Mit einem Host verbinden: Adresse (z. B. `192.168.1.20`) eingeben. Der Port steht unter «Anderen Port verwenden» |
+| **Gemeinsam spielen** → **Beitreten** | Mit einem Server verbinden: Adresse (z. B. `192.168.1.20`) eingeben. Der Port steht unter «Anderen Port verwenden» |
 
+- **Einen Server starten** geht nur über die [Kommandozeile](#ohne-menü-starten-kommandozeile) (E-111): `--server` ohne eigene Figur, `--host`, wenn
+  man im selben Programm mitspielen will.
+- **Spiel verlassen** im Pausenmenü (Esc) speichert und führt zurück ins Startmenü. Dort kann man die Figur ändern, allein weiterspielen oder
+  einem anderen Server beitreten. Verlässt der Host sein Spiel, endet es für alle.
 - Der **Spielname** wird nur auf diesem Rechner gemerkt (`user://profile.json`). Der Server prüft ihn
   (`NameFilter`): 3–16 Zeichen, nur Buchstaben, Ziffern, Leerzeichen, `-` und `_`, keine langen
   Ziffernfolgen (Telefonnummern) und kein `@`. Sonst heisst die Figur «Pfadi 42».
@@ -29,7 +32,7 @@ Nach `--` folgen die Optionen des Spiels:
 |---|---|
 | `--solo` | Allein spielen |
 | `--spieltest` | Spieltest-Modus (allein, frischer Spielstand, Protokoll) |
-| `--host[=Port]` | Spiel öffnen und mitspielen |
+| `--host[=Port]` | Server starten und mitspielen: Andere treten über die IP-Adresse dieses Rechners bei |
 | `--server[=Port]` | Nur Server, ohne eigene Figur – geht auch mit `--headless` |
 | `--join=Adresse[:Port]` | Beitreten |
 | `--name=Name` | Spielername |
@@ -38,6 +41,8 @@ Nach `--` folgen die Optionen des Spiels:
 | `--backup-copy=E:/ordner` | Zweite Kopie der Spielstände auf ein anderes Gerät ([Dauerbetrieb](dauerbetrieb.md)) |
 | `--save-dir=user://ordner` | Anderer Speicherordner (z. B. für einen zweiten Server) |
 | `--list-backups`, `--restore=JJJJ-MM-TT` | Sicherungen zeigen oder zurückspielen, danach endet das Programm ([Anleitung](../architecture/persistenz.md#sicherung-zurückspielen)) |
+
+Die Optionen gelten nur beim Programmstart, nicht mehr nach «Spiel verlassen».
 
 Beispiel reiner Server:
 ```powershell

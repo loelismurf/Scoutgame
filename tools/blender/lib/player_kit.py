@@ -55,6 +55,7 @@ def denser(values: np.ndarray, axis: int, closed: bool = False) -> np.ndarray:
 class Zone:
     weights: Callable[[Vector], fg.Weights]
     shift: Shift
+    fit: Shift | None = None             # rückt fertige Punkte an ihren Platz (Kopf: ps.head_fit)
 
 
 class Piece:
@@ -138,6 +139,12 @@ class Piece:
         moved = {"sturdy": [zone.shift(p) for zone, p in zip(found, pixels)]}
         for name, shift in (shapes or {}).items():
             moved[name] = [shift(p) for p in pixels]
+        if any(zone.fit is not None for _, zone in self.zones):
+            def fitted(points: list) -> list:
+                return [zone.fit(p) if zone.fit is not None else p for zone, p in zip(found, points)]
+            pixels, moved = fitted(pixels), {name: fitted(points) for name, points in moved.items()}
+            for vertex, p in zip(obj.data.vertices, pixels):
+                vertex.co = self.kit.point(*p)
         obj.shape_key_add(name="Basis", from_mix=False)
         for name, targets in moved.items():
             if max(float(np.abs(a - b).max()) for a, b in zip(targets, pixels)) < 0.05:
@@ -181,7 +188,7 @@ class PlayerKit(Person):
     # ------------------------------------------------------------------ Zonen
 
     def head_zone(self) -> Zone:
-        return Zone(lambda p: {"Head": 1.0}, lambda p: p)
+        return Zone(lambda p: {"Head": 1.0}, lambda p: p, ps.head_fit)
 
     def torso_zone(self, weights: Callable | None = None) -> Zone:
         def shift(p: np.ndarray) -> np.ndarray:
@@ -287,7 +294,7 @@ class PlayerKit(Person):
         rows, tones = [], []
         for y in np.linspace(106, 172, 20):
             half, front, back = (float(np.interp(y, [108, 122, 138, 148, 156, 170], marks)) for marks in (
-                (20, 20.5, 21.5, 23, 25, 27), (17, 17, 16, 13, 10, 8), (23, 24, 25, 25, 25, 25)))
+                (21.5, 22.5, 23.5, 24.5, 26, 27), (17.5, 18, 17, 13.5, 10, 8), (24, 25.5, 26, 25.5, 25, 25)))
             lift, shade = sculpt.neck_muscles(y, angles)
             ring = self.ring(y, 0, half, front, back, sides)
             ring[:, 0] += np.cos(angles) * lift

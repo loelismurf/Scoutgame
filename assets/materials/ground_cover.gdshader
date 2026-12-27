@@ -39,6 +39,7 @@ uniform int blocker_count = 0;
 uniform sampler2D detail_texture : hint_default_white, filter_linear_mipmap, repeat_enable;
 global uniform float near_detail_reach;
 global uniform float leaf_glow;
+#include "res://assets/materials/natural_tones.gdshaderinc"
 
 varying float across;
 varying vec2 fine_uv;
@@ -93,7 +94,7 @@ void vertex() {
 		float macro = textureLod(macro_noise, spot.xz / macro_size, 0.0).r;
 		color *= mix(1.0 - macro_strength, 1.0 + macro_strength, macro);
 		color *= mix(0.62, 1.12, tip);  // am Boden dunkler
-		tint = mix(color, petals[int(INSTANCE_CUSTOM.w * 3.99)], UV.y);
+		tint = mix(natural_tones(color), petals[int(INSTANCE_CUSTOM.w * 3.99)], UV.y);
 	}
 }
 

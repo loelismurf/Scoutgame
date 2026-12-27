@@ -91,6 +91,8 @@ const COMPATIBILITY: String = "gl_compatibility"
 @export_range(0.2, 4.0, 0.05) var sun_factor: float = 1.0
 @export_range(0.2, 3.0, 0.05) var ambient_factor: float = 1.0
 @export_range(0.5, 1.5, 0.01) var saturation_factor: float = 1.0
+## Natürliche statt gemalte Farben bei Boden, Gras, Holz, Stein und Wasser (0 = wie gemalt, 1 = wie auf einem Foto).
+@export_range(0.0, 1.0, 0.05) var natural_colors: float = 0.0
 ## So viel Blau verliert der Himmel am Tag (0 = nichts). Sein Licht färbt alle Schatten; zu blau wirken sie unecht.
 @export_range(0.0, 1.0, 0.05) var sky_grey: float = 0.0
 ## Farbfaktor für Sand und Erde. Unter hellerer Sonne würde der Strand sonst weiss.

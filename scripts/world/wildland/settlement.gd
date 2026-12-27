@@ -21,6 +21,8 @@ const BOARD_SCENE: String = "res://scenes/interactables/deed_board.tscn"
 const TASK_SCENE: String = "res://scenes/interactables/task_point.tscn"
 const TRAIL_SIGN_SCENE: String = "res://scenes/world/landmarks/wegweiser.tscn"
 const SMOKE_SCENE: String = "res://scenes/effects/chimney_smoke.tscn"
+const FOUNTAIN_SCENE: String = "res://scenes/world/places/village_fountain.tscn"
+const TROUGH_SCENE: String = "res://scenes/world/places/alp_trough.tscn"
 ## So viel Platz braucht der Marktstand rundherum (Meter).
 const FIRE_SCENE: String = "res://scenes/buildings/feuerstelle.tscn"
 const STABLE_SCENE: String = "res://scenes/horses/horse_stable.tscn"
@@ -151,12 +153,12 @@ func _add_middle(rng: RandomNumberGenerator) -> void:
 	match plan.kind:
 		SettlementPlan.Kind.VILLAGE:
 			_put(PLACES + "lw_plaza.glb", Vector2.ZERO, 0.0)
-			_put(PLACES + "lw_fountain.glb", Vector2(0, 0), rng.randf() * TAU)
+			_put(FOUNTAIN_SCENE, Vector2(0, 0), rng.randf() * TAU)
 			_put(BOARD_SCENE, _beside_roads(_stroll_radius() + 1.8, 5.3), 0.0, true)
 			_add_task(Vector2.ZERO, "dorf_brunnen", "Laub herausfischen", 2.6)
 		_:
 			var trough: Vector2 = _beside_roads(3.4, 0.2)
-			_put(PLACES + "alp_trough.glb", trough, rng.randf() * TAU)
+			_put(TROUGH_SCENE, trough, rng.randf() * TAU)
 			_add_task(trough, "dorf_brunnen", "Laub herausfischen", 1.8)
 	_put(BENCH_SCENE, _beside_roads(_stroll_radius() - 2.0, 2.2), 0.0, true)
 	_put(PROPS + "lantern_post.glb", _beside_roads(_stroll_radius() + 1.6, 1.3), 0.0)

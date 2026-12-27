@@ -1,4 +1,4 @@
-# Fenster «Grafik»: Profil (Sehr niedrig … Ultra), Render-Auflösung, Bildrate, V-Sync und darunter jede Einstellung einzeln.
+# Fenster «Grafik»: Profil (Sehr niedrig … Max), Render-Auflösung, Bildrate, V-Sync und darunter jede Einstellung einzeln.
 # Die einzelnen Einstellungen kommen aus data/balancing/graphics_options.tres, nach Gruppen zum Aufklappen.
 # Jede Änderung gilt sofort und wird gespeichert (Autoload Graphics, user://settings.cfg).
 # Ein Profil mit anderem Renderer wirkt erst nach einem Neustart – das Fenster sagt das an.
