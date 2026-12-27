@@ -1386,3 +1386,15 @@ Vorlage für neue Einträge:
 - Alternativen: alle Zonen vorab berechnen und mitliefern (rund 1 GB, bei jeder Änderung der Welt neu); C++-Erweiterung für das Gelände (erst nötig, wenn
   das hier nicht reicht, siehe E-101); alle Bäume in 32-m-Blöcken (5300 statt 3300 Zeichenaufrufe, ruckelte wieder).
 - Folgen: 2 von 1441 Bildern über 25 ms auf derselben Strecke, das längste 30 statt 67 ms. Wer auf Kollision weit weg vom Spieler angewiesen ist, muss `height_at()` benutzen.
+
+## E-111: Server nur über die Kommandozeile, dafür «Spiel verlassen»
+
+- Datum: 2026-12-27
+- Anlass: Wer im Startmenü «Spiel für andere öffnen» wählte, kam nicht mehr ins Startmenü zurück und konnte weder die Figur dort ändern noch den
+  Server wechseln, ohne das Programm zu beenden.
+- Entscheid (Entwickler): Der Knopf fällt weg. Server starten mit `--server` oder `--host` (oder `server/run_server.ps1`).
+- Entscheid: Das Pausenmenü hat «Spiel verlassen». Es wechselt ins Startmenü; SaveSession speichert dabei wie beim Beenden. Das Startmenü trennt danach
+  die Verbindung und leert `Server` und `Client` (`reset()`), damit kein alter Stand ins nächste Spiel gerät.
+- Entscheid: Die Kommandozeile gilt nur beim Programmstart. Sonst ginge es mit `--solo` oder `--join` sofort wieder los.
+- Folgen: Neue Zustände in `Server`, `Client` oder ihren Diensten müssen in `reset()` geleert werden. Test mit echten Szenenwechseln:
+  `tests/leave_probe.tscn`, läuft in `run_all.ps1` mit.

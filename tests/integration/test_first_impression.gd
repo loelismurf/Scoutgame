@@ -166,6 +166,8 @@ func test_start_menu_pages() -> void:
 	menu.show_page(StartMenu.PAGE_TOGETHER)
 	assert_true(menu._name_box.is_visible_in_tree(), "mit Figur: Name beim gemeinsamen Spielen")
 	assert_false(menu._port_spin.is_visible_in_tree(), "Port ist eingeklappt")
+	for button: Node in menu.find_children("*", "Button", true, false):
+		assert_false((button as Button).text.contains("für andere"), "Server nur über die Kommandozeile (E-111)")
 
 
 func test_first_start_creates_a_character() -> void:

@@ -1,4 +1,4 @@
-﻿# Alle GUT-Tests und der Rauchtest, in mehreren Programmen gleichzeitig (rund 3 Minuten).
+﻿# Alle GUT-Tests, der Rauchtest und der Test zu «Spiel verlassen», in mehreren Programmen gleichzeitig (rund 3 Minuten).
 #
 #   .\tests\run_all.ps1            fünf Teile und der Rauchtest
 #   .\tests\run_all.ps1 -Parts 3   weniger gleichzeitig (schwächerer Computer)
@@ -41,6 +41,7 @@ foreach ($index in 0..($Parts - 1)) {
 	$processes += Start-Part "teil$index" @("-s", "addons/gut/gut_cmdln.gd", "-gconfig=", "-gtest=$($groups[$index] -join ',')", "-gexit")
 }
 $processes += Start-Part "rauchtest" @("res://tests/smoke_test.tscn")
+$processes += Start-Part "verlassen" @("res://tests/leave_probe.tscn", "--", "--no-ecamp")
 $processes | ForEach-Object { $_.WaitForExit() }
 
 $passed = 0
@@ -53,8 +54,10 @@ foreach ($index in 0..($Parts - 1)) {
 $smoke = (Get-Content (Join-Path $temp "rauchtest.txt") -Raw -Encoding UTF8) -match "ALLE TESTS BESTANDEN"
 Write-Output "GUT: $passed von $expected bestanden"
 Write-Output ("Rauchtest: " + $(if ($smoke) { "bestanden" } else { "FEHLGESCHLAGEN" }))
+$leave = (Get-Content (Join-Path $temp "verlassen.txt") -Raw -Encoding UTF8) -match "VERLASSEN-TEST BESTANDEN"
+Write-Output ("Spiel verlassen: " + $(if ($leave) { "bestanden" } else { "FEHLGESCHLAGEN" }))
 # Ein abgebrochener Teil meldet keine Fehler, darum zählt auch die Anzahl.
-if ($allOk -and $smoke -and $passed -eq $expected) {
+if ($allOk -and $smoke -and $leave -and $passed -eq $expected) {
 	Write-Output "ALLES BESTANDEN"
 	Remove-Item -Recurse -Force $temp
 } else { Write-Output "NICHT BESTANDEN - Protokolle in $temp"; exit 1 }
