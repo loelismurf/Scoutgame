@@ -34,17 +34,50 @@ weit draussen stehen, betrifft sie nicht. Beim Mehrspieler gilt sie für jede Pe
 
 ## Kurse am Übungsposten
 
-19 Kurse in drei Themen, nach den Themen von [thilo.scouts.ch](https://thilo.scouts.ch) in eigenen Worten geschrieben:
+23 Kurse in drei Themen, nach den Themen von [thilo.scouts.ch](https://thilo.scouts.ch) in eigenen Worten geschrieben:
 
 | Thema | Kurse |
 |---|---|
 | Erste Hilfe (6) | Im Notfall · Jemand reagiert nicht · Wunden und Blutungen · Fuss umgeknickt, Blasen · Hitze und Kälte · Zecken, Stiche, Baden |
-| Übermitteln (6) | Morsen: die ersten Zeichen · Morsen: ganze Wörter · Winken mit Semaphor · Funken und Buchstabieren · Geheimschriften · Wegzeichen |
+| Übermitteln (10) | Morsen: die ersten Zeichen · Morsen: ganze Wörter · Morsen: empfangen · Morsen: Zahlen · Morsen mit Flaggen · Winken mit Semaphor · Funken und Buchstabieren · ICAO-Alphabet · Geheimschriften · Wegzeichen |
 | Draussen sein (7) | Eine Wanderung planen · Kleider und Rucksack · Feuer und Biwak · Wolken und Gewitter · Am und im Wasser · Richtung finden · Zu Gast in der Natur |
 
-Ein Kurs hat fünf oder sechs Schritte: Antwort wählen, in die richtige Reihenfolge bringen, ein Wort oder eine Zahl eintippen, mit der Taste
+Ein Kurs hat fünf bis sieben Schritte: Antwort wählen, in die richtige Reihenfolge bringen, ein Wort oder eine Zahl eintippen, mit der Taste
 morsen (kurz drücken = Punkt, halten = Strich). Falsch kostet nichts. Jeder Posten kann alle Themen. Alle Kurse eines Themas geben ein Abzeichen
 und zählen für das Spezabzeichen Samariterei, Übermittlung oder Überleben in der Natur.
+
+**Merkhilfe beim Morsen:** Zu jedem Buchstaben gibt es ein Merkwort, das mit ihm beginnt. Jede Silbe ist ein Zeichen: Silbe mit O = lang, Silbe
+ohne O = kurz. a-T**O**M ist also kurz, lang (A), N**O**-ra lang, kurz (N). Das O steht immer fett. In `make_lessons.py` macht das `merkwort("a-TOM")`;
+in anderen Erklärungen geht Fettdruck mit `[b]…[/b]`.
+
+**Üben und Prüfung:** Die fünf Morsekurse haben zwei Modi, umschalten beginnt den Kurs neu.
+
+| | Üben | Prüfung |
+|---|---|---|
+| Morsekarte | bei jeder Aufgabe daneben einblendbar | keine: auswendig wissen oder ausgedruckt haben |
+| Aufgabentext | mit Hinweis, z. B. «Sende ein A: kurz, lang.» | ohne Hinweis, «Sende A.» |
+| Leuchtender Weg | ja, siehe unten | nein; beim Empfangen nur Lampe und Ton |
+| Falsche Antwort | nochmals probieren | nochmals probieren, am Schluss steht die Zahl der Fehlversuche |
+| Ergebnis | Kurs geschafft (✓) | Kurs geschafft und Prüfung bestanden (★) |
+
+Die Prüfung ist freiwillig, Abzeichen und Aufgaben brauchen sie nicht. Welche Kurse beide Modi haben, bestimmt `SHEETS` in `make_lessons.py`, den Text der
+Aufgabe in der Prüfung `pruefung="…"` beim Schritt.
+
+**Der leuchtende Weg (nur beim Üben):** Die Karte zeigt den Weg vom Start bis zum Zeichen. Gelb ist das laufende Signal, orange der bisherige Weg, grün mit
+Doppelring das fertige Zeichen. Nach der richtigen Antwort bleibt er stehen.
+
+| Aufgabe | So leuchtet der Weg |
+|---|---|
+| Selber morsen | von allein, schon während man die Taste drückt: zuerst die Linie für Punkt, nach 0,24 s die für Strich. Die Karte geht dazu auf |
+| Übersetzen (Zeichen stehen da) | man klickt Punkte und Striche selbst an, bei Flaggen die Figuren |
+| Empfangen (Zeichen sieht man nicht) | «Abspielen» mit Lampe und Ton; beim Selbermorsen macht der Knopf es vor |
+
+Wer die Karte selbst ausblendet, bei dem bleibt sie zu. Die Morsetaste piepst beim Drücken.
+
+**Morsekarte:** Sie zeigt den Morsebaum: vom Start aus bei Punkt der gestrichelten, bei Strich der ausgezogenen Linie
+folgen. «Drucken (A6)» speichert die Karte als SVG und als Druckseite in `user://druck/` und öffnet die Druckseite im Browser. Mit 100 % Skalierung
+wird sie genau A6 quer (148 × 105 mm) und passt in die Tasche der Pfadiuniform. Selbst gezeichnet nach dem Aufbau der Morsegrafik der
+[Pfadi Lachen](https://www.pfadilachen.ch/wiki/pfaditechnik/morsen/); von dort stammen auch die Regeln für das Morsen mit Flaggen.
 
 **Vor einer Veröffentlichung:** Die Texte zur Ersten Hilfe sollte jemand mit Ausbildung gegenlesen.
 
@@ -55,6 +88,9 @@ und zählen für das Spezabzeichen Samariterei, Übermittlung oder Überleben in
 | Grenze, Tafel und Hinweis der Ausbildung ändern | `data/balancing/tutorial.tres` |
 | Karten der Anleitung ändern | `data/intro/anleitung.tres` |
 | Kurse ändern oder ergänzen | `tools/data/make_lessons.py`, danach laufen lassen und `python tools/i18n/extract_texts.py` |
+| Morsebaum ändern | `PLACES` in `scripts/lessons/morse_tree.gd`, danach `tools/icons/build_morse_tree.gd` laufen lassen |
+| Tempo, Pausen, Tonhöhe und Lautstärke beim Abspielen | `data/balancing/morse.tres` |
+| Aufgabe zum Empfangen oder Übersetzen | `empfangen(…)` oder `text(…, lesen="WORT")` in `make_lessons.py` |
 | Abschluss, erste Reise, Aufgaben im Dorf ändern | `tools/data/make_training_quests.py` |
 | Was in der Pfadi-Ecke steht | `SCOUT_CORNER` und `SCOUT_CORNER_VILLAGE` in `scripts/world/wildland/settlement.gd` |
 
@@ -67,6 +103,9 @@ und zählen für das Spezabzeichen Samariterei, Übermittlung oder Überleben in
 | Anleitung | `scripts/ui/guide_panel.gd` |
 | Kurs, Schritt | `scripts/data_types/lesson_data.gd`, `lesson_step.gd` |
 | Fenster, Zeichnungen, Morsetaste | `scripts/ui/lesson_panel.gd`, `scripts/lessons/lesson_picture.gd`, `morse_key.gd` |
-| Prüfung | `Client.finish_lesson` → `Server.request_lesson`: Posten in der Nähe, alle Antworten richtig |
+| Karten zum Drucken | `scripts/lessons/print_sheet.gd` (`SHEETS`), Dateien in `assets/print/`; welche Kurse sie zeigen: `SHEETS` in `make_lessons.py` |
+| Abspielen, leuchtender Weg, Ton | `scripts/lessons/morse_playback.gd`, `morse_card.gd`, `morse_signs.gd`, `morse_tone.gd`, `morse_tree.gd` |
+| Üben und Prüfung | `LessonPanel.exam`, `LessonStep.exam_prompt`, Zähler `exam:<id>` (`LessonData.EXAM_PREFIX`) |
+| Kontrolle | `Client.finish_lesson` → `Server.request_lesson`: Posten in der Nähe, alle Antworten richtig |
 | Quest-Ziel | `minigame` mit `lesson:<id>`, `lesson:eh_*` oder `lesson:*` |
 | Tests | `tests/integration/test_tutorial.gd`, Bilder mit `--nur=ausbildung` |

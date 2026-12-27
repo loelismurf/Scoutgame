@@ -1,19 +1,11 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Texture2D" path="res://assets/textures/models/player_hair.png" id="1_albedo"]
-[ext_resource type="Texture2D" path="res://assets/textures/models/player_hair_normal.png" id="2_normal"]
+[ext_resource type="Shader" path="res://assets/materials/player_hair.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/models/player_hair.png" id="2_strands"]
+[ext_resource type="Texture2D" path="res://assets/textures/models/player_hair_normal.png" id="3_normal"]
 
 [resource]
 resource_name = "player_hair"
-vertex_color_use_as_albedo = true
-vertex_color_is_srgb = true
-albedo_texture = ExtResource("1_albedo")
-albedo_color = Color(0.36, 0.21, 0.11, 1)
-roughness = 0.68
-metallic_specular = 0.14
-normal_enabled = true
-normal_scale = 0.4
-normal_texture = ExtResource("2_normal")
-anisotropy_enabled = true
-anisotropy = -0.45
-texture_filter = 5
+shader = ExtResource("1_shader")
+shader_parameter/strand_texture = ExtResource("2_strands")
+shader_parameter/strand_normal = ExtResource("3_normal")

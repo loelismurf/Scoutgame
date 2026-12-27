@@ -46,6 +46,16 @@ def scalp(angle: float, way: float, lift: float = 0.0) -> np.ndarray:
     return point + away / max(np.linalg.norm(away), 1e-6) * lift
 
 
+EYE_SHRINK: float = 0.24                         # Augen im Konzeptbild sind rund ein Viertel zu gross
+
+
+def eye_source(x: np.ndarray, y) -> tuple[np.ndarray, np.ndarray]:
+    """Welche Stelle des grossäugigen Gesichts liegt bei (x, y)? Rund um die Augen wird es zur Pupille hin zusammengezogen."""
+    dx, dy = np.abs(x) - EYE_X, np.asarray(y, dtype=float) - EYE_Y - 0.2
+    grow = 1 + EYE_SHRINK * np.exp(-(np.hypot(dx, dy) / 13.0) ** 4)
+    return np.where(x < 0, -1.0, 1.0) * (EYE_X + dx * grow), EYE_Y + 0.2 + dy * grow
+
+
 def face_angle(t: np.ndarray) -> np.ndarray:
     """Waagrechte Stelle in der Gesichtstextur (0–1) → Winkel ab vorn (−π bis π). Vorn liegt mehr Auflösung."""
     tau = 2 * t - 1

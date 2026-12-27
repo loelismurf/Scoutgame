@@ -41,7 +41,14 @@ func _visit(plan: SettlementPlan) -> Settlement:
 		await wait_physics_frames(10)
 		for village: Settlement in get_tree().get_nodes_in_group(Settlement.GROUP):
 			if village.plan.id() == plan.id():
+				# Pro gezeichnetem Bild entsteht ein Haus. Ist der Computer ausgelastet, gibt es davon viel weniger als Physik-Schritte.
+				for wait: int in 60:
+					await wait_physics_frames(10)
+					if village._steps.is_empty() and village.house_count() >= plan.houses_on(_clock.day(), _planner.config):
+						break
 				await wait_physics_frames(20)
+				# Ein Haus pro gezeichnetem Bild: Auf einem ausgelasteten PC sind das weniger als Physik-Schritte.
+				await wait_until(func() -> bool: return village.house_count() >= plan.houses_on(_clock.day(), _planner.config), 5.0)
 				return village
 	gut.p("%s bei %s: geladen %s, Figur bei %s" % [plan.name, plan.center, _world.streamer.loaded_zones(), _player.global_position])
 	return null

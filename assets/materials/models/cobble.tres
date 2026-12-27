@@ -18,3 +18,4 @@ shader_parameter/detail_repeat = Vector2(8, 8)
 shader_parameter/detail_color = 0.5
 shader_parameter/detail_normal = 0.7
 shader_parameter/gets_wet = 1.0
+shader_parameter/painted = 0.0

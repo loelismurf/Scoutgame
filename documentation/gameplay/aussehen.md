@@ -27,14 +27,14 @@ mit der Vorschau. Wählbar sind 5 Uniformen, 3 Staturen, 6 Gesichter, 6 Augenfar
   ist als der Stoff, und wendet das auf die neue Farbe an. Falten und Nähte bleiben dadurch erhalten. Die Maske
   `player_uniform_mask.png` sagt, wo Stoff, Besatz und Muster liegen.
 
-## Körper, Gesicht und Oberflächen (E-111)
+## Körper, Gesicht und Oberflächen (E-115)
 
 | Teil | Was man sieht | Wo ändern |
 |---|---|---|
 | Körper, Gesichter | realistische Menschen, Alter, Statur und Gesichtsform | `tools/blender/humans/people.py` (`PLAYER`, `FACES`), dann `build_bodies.py` |
 | Haut | Poren, Falten, durchscheinendes Licht | `human_skin.gdshader`, Werte in `models/human_skin.tres` |
 | Augen, Brauen, Wimpern | feuchtes Auge mit Iris, Brauenhaare in der Haarfarbe | `human_eyes.gdshader`, `human_brows.gdshader` |
-| Haare | Strähnen mit Spitzen, Glanz entlang der Haare | `player_hair.py`, `models/player_hair.tres` |
+| Haare | Strähnen, die in einzelne Haare auslaufen; am Ansatz dunkler (E-113) | `player_hair.py`, `player_hair.gdshader` |
 | Kleider | Webmuster, Maschen, Falten, Knöpfe, Kragen, gerolltes Halstuch mit Freundschaftsknoten (E-090) | `player_clothes.py`, `scarf_knot.py`, `player_clothes.gdshader` |
 
 **So funktioniert es:** Kleider und Haare sind weiterhin für einen einfachen Schnitt-Körper gezeichnet (`player_kit.py`). `human.py` misst an

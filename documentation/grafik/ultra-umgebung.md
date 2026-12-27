@@ -1,10 +1,12 @@
-# Umgebung im Profil Ultra
+# Umgebung in den Profilen Hoch, Ultra und Max
 
-Entscheid: [E-100](../architecture/entscheidungen.md). Ultra zeigt die Natur viel feiner als die anderen Profile. Es ändert nur das Aussehen:
+Entscheide: [E-100](../architecture/entscheidungen.md), E-113. Diese drei Profile zeigen die Natur viel feiner als «Mittel» und tiefer. Das ändert nur das Aussehen:
 Standorte, Kollision, Fällen und Nachwachsen sind in allen Profilen gleich, damit alle dieselbe Welt haben.
 
 ![Vorher links, nachher rechts](ultra_ergebnis/vorher_nachher.jpg)
 ![Waldboden](ultra_ergebnis/waldboden.jpg)
+
+![Hoch vorher und nachher](ultra_ergebnis/hoch_vorher_nachher.jpg)
 
 ## Was neu ist
 
@@ -17,9 +19,14 @@ Standorte, Kollision, Fällen und Nachwachsen sind in allen Profilen gleich, dam
 | Ufer, Bäume und Steg spiegeln sich im Wasser | `water.gdshader`, Funktion `mirror` | `water_mirror_steps` |
 | Pfützen bei Regen | `puddles.gdshaderinc` | `wet_gloss` |
 | Boden mit echter Tiefe vor der Kamera | `terrain.gdshaderinc`, Gruppe «Relief» | `ground_relief_steps` |
+| Natürliche Farben: Wiese, Holz, Stein, Laub und Wasser weniger bunt | `natural_tones.gdshaderinc` | `natural_colors` |
+| Ferne Bäume rund statt aus gekreuzten Platten | `far_tree.gdshader`, `tools/blender/lib/impostor.py` | `scanned_nature` |
 | Licht: hellere Sonne, Himmelslicht in den Schatten, ACES-Farben | `scripts/settings/graphics.gd`, `sky_controller.gd` | `sun_factor`, `bounce_energy`, `exposure`, `tonemap` |
 
-In den anderen Profilen sind diese Werte 0 oder aus.
+In «Mittel» und tiefer sind diese Werte 0 oder aus.
+
+**Ferne Bäume:** Blender fotografiert jeden Baum aus acht Richtungen und dazu sein Relief. Im Spiel dreht sich eine einzige Fläche zur Kamera, wählt die
+passende Ansicht und wird mit dem Relief wie ein runder Baum beleuchtet. Kronenbreite in Metern: `width` in `assets/materials/models/scan_tree_*_far.tres`.
 
 ![Links vor, rechts nach der Nachbesserung vom 2026-12-27](ultra_ergebnis/nachgebessert.jpg)
 
@@ -49,20 +56,26 @@ auf. Ein Teil des Gewinns kommt daher.
 Der See am Abend ist heute um 21:00 statt 20:18 Uhr gemessen. Seit dem 27.12. sind Stämme und Äste feiner; im Wald
 bleibt darum weniger Reserve.
 
-Mit den neuen Häusern und Figuren (E-111, 27.12., gleiche Messung):
+**Stand E-113 (2026-12-27):** gleiche Orte, gleicher PC. «Hoch» rechnet neu 810 statt 1080 Zeilen und ist darum trotz schönerer Natur schneller.
+«Max» ist für stärkere Karten gedacht und läuft auf der RTX 3060 nicht flüssig.
 
-| Ort | Ultra | Hoch |
-|---|---|---|
-| See am Mittag / am Abend | 93 / 86 | 114 / 108 |
-| Wald im Gegenlicht | 64 | 76 |
-| Wiese | 82 | 105 |
-| Dorfplatz / im Regen | 77 / 87 | 101 / 116 |
-| Waldboden / Alte Buche | 66 / 65 | 83 / 75 |
-| Ufer | 97 | 130 |
+| Ort | Hoch | Ultra | Max |
+|---|---|---|---|
+| See am Mittag | 136 | 96 | 60 |
+| See am Abend | 122 | 93 | 49 |
+| Wald im Gegenlicht | 93 | 68 | 32 |
+| Wiese | 122 | 86 | 48 |
+| Dorfplatz im Regen | 130 | 92 | 51 |
+| Dorfplatz | 116 | 80 | 45 |
+| Waldboden | 92 | 68 | 33 |
+| Alte Buche | 88 | 67 | 30 |
+| Ufer | 139 | 101 | nicht gemessen |
 
-Beim Rennen in Ultra blieben es 2 von 1441 Bildern über 25 ms (längstes 32 ms).
+Beim Rennen mit 12 m/s in «Hoch»: 2 von 1201 Bildern über 25 ms, das längste 29 ms.
 
-**Beim Rennen** (`tests/run_probe.tscn`, 12 m/s, 24 Sekunden, Grenze 60, vorher 30 Sekunden):
+Mit den Foto-Häusern und realistischen Menschen (E-115) bleibt es dabei: Hoch 90 bis 143, Ultra 68 bis 100 FPS an denselben neun Orten.
+
+**Beim Rennen** (vor E-113, `tests/run_probe.tscn`, 12 m/s, 24 Sekunden, Grenze 60, vorher 30 Sekunden):
 
 | | Bilder über 25 ms | längstes Bild |
 |---|---|---|
@@ -106,7 +119,8 @@ Farbton und Wind stehen in `assets/materials/models/scan_*.tres` und lassen sich
 ## Noch gemalt
 
 Stehendes Totholz, umgestürzter Stamm, Pilze, Brombeeren, Schilf und Blumenwiese. Dafür passte kein Scan, oder das
-Spiel braucht die genaue Form (Kollision, Hinweis einer Aufgabe). Häuser und Figuren sind ebenfalls unverändert.
+Spiel braucht die genaue Form (Kollision, Hinweis einer Aufgabe). Häuser behalten ihre Modelle und bekommen natürliche Farben. Die Leute im Dorf
+haben einen echten Hautton (`villager.gdshader`), ihre Gesichter sind aber weiterhin gemalt.
 
 ## Prüfen
 

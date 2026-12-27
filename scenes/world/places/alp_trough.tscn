@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/places/alp_trough.glb" id="model"]
+[ext_resource type="PackedScene" path="res://scenes/effects/fountain_water.tscn" id="water"]
+
+[node name="AlpTrough" type="Node3D"]
+editor_description = "Brunnentrog mit fliessendem Wasser. Modell: tools/blender/places/make_alp.py"
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Water" parent="." instance=ExtResource("water")]
+position = Vector3(0.98, 0.78, 0)

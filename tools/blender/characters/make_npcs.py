@@ -168,9 +168,11 @@ class Wardrobe:
 
 
 def tint(obj: bpy.types.Object, color: Color) -> None:
+    """Färbt ein Teil ein. Als Helligkeit zählt nur Rot: Bei Haaren stehen in Grün und Blau andere Werte (player_hair.py)."""
     layer = obj.data.color_attributes["Color"].data
     for entry in layer:
-        entry.color = (entry.color[0] * color[0], entry.color[1] * color[1], entry.color[2] * color[2], 1.0)
+        light: float = entry.color[0]
+        entry.color = (light * color[0], light * color[1], light * color[2], 1.0)
 
 
 def make(name: str, outfit: Outfit, wardrobe: Wardrobe) -> None:

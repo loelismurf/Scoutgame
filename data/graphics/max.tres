@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="GraphicsProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/graphics_profile.gd" id="1_profile"]
+
+[resource]
+script = ExtResource("1_profile")
+id = "max"
+display_name = "Max"
+order = 5
+desktop_only = true
+renderer = "forward_plus"
+description = "Für sehr starke Grafikkarten (etwa ab RTX 4070), nur PC: wie Ultra, aber feiner, weiter und mit höherer Auflösung."
+view_distance = 1100
+vegetation_density = 1.0
+ground_relief_steps = 24
+plant_block = 16
+detail_distance_factor = 1.4
+cover_distance = 120.0
+cover_density = 1.5
+cover_thinning = 0.8
+near_detail_reach = 50.0
+fog_density = 0.0006
+effects_amount = 1.0
+scanned_nature = true
+mesh_lod_threshold = 0.7
+shadows_enabled = true
+shadow_splits = 4
+shadow_distance = 220
+shadow_atlas_size = 8192
+soft_shadow_quality = 4
+sun_angular_size = 0.6
+small_plant_shadows = true
+simple_tree_shadows = true
+ssao = true
+ssil = true
+sdfgi = true
+glow = true
+volumetric_fog = true
+volumetric_fog_density = 0.0025
+tonemap = 3
+exposure = 1.08
+tonemap_white = 8.0
+sun_factor = 1.7
+ambient_factor = 1.15
+bounce_energy = 1.2
+saturation_factor = 0.98
+sky_grey = 0.3
+earth_tint = Color(0.7, 0.64, 0.56, 1)
+aerial_perspective = 0.8
+fog_sun_scatter = 0.08
+volumetric_anisotropy = 0.7
+volumetric_length = 160.0
+leaf_glow = 0.8
+wet_gloss = 1.0
+water_mirror_steps = 48
+cloud_steps = 32
+msaa = 0
+taa = true
+resolution_scale = 1.0
+sharp_lines = 1440
+use_fsr = true
+natural_colors = 0.8

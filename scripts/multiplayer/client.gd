@@ -81,6 +81,19 @@ func _ready() -> void:
 	Network.connected_to_server.connect(func() -> void: _mirror = null)
 
 
+## Vergisst alles, was der letzte Server geschickt hat (nach «Spiel verlassen»).
+func reset() -> void:
+	_mirror = null
+	_dirty_peers.clear()
+	_department_data = {}
+	_department_public = {}
+	_group_view = {"members": [], "invite": {}}
+	_safety_view = {"muted": [], "blocked": []}
+	_horse_view = {"mine": [], "offers": [], "riding": ""}
+	_horse_world = []
+	_boat_world = []
+
+
 # --------------------------------------------------------------------------------------------
 # Eigener Zustand
 # --------------------------------------------------------------------------------------------
@@ -187,9 +200,9 @@ func use_door(door: InstanceDoor) -> void:
 	_simple_action(&"door", [_path_of(door)])
 
 
-## Kurs am Übungsposten fertig: alle Antworten an den Server.
-func finish_lesson(lesson_id: String, answers: PackedStringArray) -> void:
-	_simple_action(&"lesson", [lesson_id, answers])
+## Kurs am Übungsposten fertig: alle Antworten an den Server. exam = im Prüfungsmodus gelöst.
+func finish_lesson(lesson_id: String, answers: PackedStringArray, exam: bool = false) -> void:
+	_simple_action(&"lesson", [lesson_id, answers, exam])
 
 
 ## Knoten geknüpft: die geführte Reihenfolge an den Server.
@@ -646,10 +659,10 @@ func _run_action(player_id: int, action: StringName, args: Array) -> RequestResu
 				return refused
 			return Server.request_use_door(player_id, resolve(args[0]) as InstanceDoor)
 		&"lesson":
-			if args.size() != 2 or not args[0] is String or not args[1] is PackedStringArray \
-					or (args[1] as PackedStringArray).size() > 32:
+			if args.size() != 3 or not args[0] is String or not args[1] is PackedStringArray \
+					or (args[1] as PackedStringArray).size() > 32 or not args[2] is bool:
 				return refused
-			return Server.request_lesson(player_id, args[0], args[1])
+			return Server.request_lesson(player_id, args[0], args[1], args[2])
 		&"knot":
 			if args.size() != 2 or not args[0] is String or not args[1] is PackedInt32Array \
 					or (args[1] as PackedInt32Array).size() > 32:

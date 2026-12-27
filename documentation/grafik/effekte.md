@@ -11,6 +11,7 @@ Feuer, Rauch, Wolken, Gischt, Regen, Spuren und kurze Effekte beim Arbeiten (Gra
 | Feuer mit Funken und Rauch | Feuerstellen, Kamin im Pfadiheim, Fackeln, Laternen (nur Flamme) | `scenes/effects/fire.tscn`, `flame.tscn`, `FlickerLight` |
 | Kaminrauch | Häuser im Dorf, Alp, Pfadiheim | `chimney_smoke.tscn`, verteilt durch `make_world.py` (`CHIMNEYS`) |
 | Fliessendes Wasser | Bäche und Wasserfall: Muster und Schaum wandern so schnell wie das Wasser, im Gefälle schneller | `water.gdshader`, `waterfall.gdshader` ([Licht](licht.md)) |
+| Brunnen | Dorfplatz, Alp, Bausatz und neue Dörfer: Strahl fällt, Ringe laufen nach aussen, Spritzer und Plätschern (nur in der Nähe) | `water_basin.gdshader`, `scenes/effects/fountain_water.tscn`, `scenes/world/places/village_fountain.tscn`, Ton `data/sounds/fountain.tres` |
 | Unter Wasser | Farbe, Lichtstrahlen, Lichtnetz auf dem Grund, Luftblasen, Fische | `underwater.gdshader`, `StepEffects`, `LakeLife` ([Tauchen](../gameplay/schwimmen-und-tauchen.md)) |
 | Gischt | Wasserfall in der Tannbachschlucht | `waterfall_mist.tscn` |
 | Ziehende Wolken | Himmel, mehr bei schlechtem Wetter | `CloudLayer` (Knoten `Clouds`) |
@@ -41,6 +42,7 @@ Feuer, Rauch, Wolken, Gischt, Regen, Spuren und kurze Effekte beim Arbeiten (Gra
 | dass Spuren länger liegen bleiben | `track_seconds`, `track_count` am Knoten `Effects` |
 | mehr oder schnellere Wolken | `count`, `drift` am Knoten `Clouds` |
 | dass ein Tier andere Spuren macht | `track`, `track_size`, `track_step` in `data/animals/*.tres` |
+| dass Brunnenwasser schneller fällt oder stärkere Ringe wirft | `fall_speed`, `ring_strength` in `assets/materials/models/water_basin.tres` (Vorgaben im Shader) |
 | Rauch aus einem weiteren Haus | Eintrag in `CHIMNEYS` in `tools/world/make_world.py` |
 
 Bilder zur Kontrolle: Bildertour mit `--nur=effekte`.

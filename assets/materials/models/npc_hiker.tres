@@ -1,11 +1,9 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Texture2D" path="res://assets/textures/models/npc_hiker.png" id="1_albedo"]
+[ext_resource type="Shader" path="res://assets/materials/villager.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/models/npc_hiker.png" id="2_albedo"]
 
 [resource]
 resource_name = "npc_hiker"
-vertex_color_use_as_albedo = true
-vertex_color_is_srgb = true
-albedo_texture = ExtResource("1_albedo")
-roughness = 0.9
-texture_filter = 5
+shader = ExtResource("1_shader")
+shader_parameter/albedo_texture = ExtResource("2_albedo")

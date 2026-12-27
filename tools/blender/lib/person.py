@@ -33,17 +33,15 @@ HEAD_SIDES, BODY_SIDES, LIMB_SIDES = 36, 28, 14
 EAR_TRIANGLES, HAND_TRIANGLES = 1000, 2400       # je Seite; die Spielfigur hat mehr (player_kit.py)
 HAND_SIZE, HAND_WIDTH = 90.0, 17.6               # Länge und halbe Breite der Hand, wie sie modelliert ist
 LIGHTER: float = 1.12                            # Hand und Ohr dürfen stellenweise so viel heller sein als die Hautfarbe (Nägel, Handfläche)
-MATERIAL_FILE: str = """[gd_resource type="StandardMaterial3D" format=3]
+MATERIAL_FILE: str = """[gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Texture2D" path="res://assets/textures/models/{name}.png" id="1_albedo"]
+[ext_resource type="Shader" path="res://assets/materials/villager.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/models/{name}.png" id="2_albedo"]
 
 [resource]
 resource_name = "{name}"
-vertex_color_use_as_albedo = true
-vertex_color_is_srgb = true
-albedo_texture = ExtResource("1_albedo")
-roughness = 0.9
-texture_filter = 5
+shader = ExtResource("1_shader")
+shader_parameter/albedo_texture = ExtResource("2_albedo")
 """
 
 

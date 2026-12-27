@@ -300,8 +300,11 @@ func find_building(object_id: String) -> Node3D:
 	return null
 
 
-## Setzt alles zurück (für Tests).
+## Setzt alles zurück (nach «Spiel verlassen» und für Tests). Speichert nichts – das macht vorher SaveSession.
 func reset() -> void:
+	for player_id: int in _states:
+		leisure.forget(player_id)
+		feedback.forget(player_id)
 	_states.clear()
 	_last_hits.clear()
 	_last_villages.clear()
@@ -615,7 +618,8 @@ func request_answer(player_id: int, question_id: String, choice: int) -> Request
 
 
 ## Kurs am Übungsposten (data/lessons/) abschliessen: Der Server prüft alle Antworten nochmals.
-func request_lesson(player_id: int, lesson_id: String, answers: PackedStringArray) -> RequestResult:
+## exam = im Prüfungsmodus gelöst, das gibt es nur bei Kursen mit Karte.
+func request_lesson(player_id: int, lesson_id: String, answers: PackedStringArray, exam: bool = false) -> RequestResult:
 	var state: PlayerState = get_state(player_id)
 	var lesson: LessonData = GameData.get_lesson(lesson_id)
 	if state == null or lesson == null:
@@ -630,7 +634,11 @@ func request_lesson(player_id: int, lesson_id: String, answers: PackedStringArra
 	count_stats(player_id, {key: 1, "lessons_done": 1})
 	if first_time:
 		count_stats(player_id, {"lessons_learned": 1, LessonData.TOPIC_COUNTER + lesson.topic: 1})
-	_notify(player_id, tr("Kurs geschafft: %s") % tr(lesson.display_name))
+	if exam and not lesson.sheet.is_empty():
+		raise_stat(player_id, LessonData.EXAM_PREFIX + lesson.id, 1)
+		_notify(player_id, tr("Prüfung bestanden: %s") % tr(lesson.display_name))
+	else:
+		_notify(player_id, tr("Kurs geschafft: %s") % tr(lesson.display_name))
 	grant_xp(player_id, xp, lesson.reward_skills)
 	_process_quest_event(player_id, QuestEvent.new(QuestEvent.MINIGAME_DONE, key))
 	return RequestResult.success()

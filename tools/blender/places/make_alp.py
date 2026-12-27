@@ -254,7 +254,7 @@ def trough() -> None:
         part.face(disc[::-1] if side > 0 else disc, [(0.5 + p.y / radius / 2.1, 0.5 + (p.z - middle) / radius / 2.1) for p in disc], "wood_end")
         ms.slab(part, (0.62, 0.78, 0.40), Matrix.Translation((side * 1.02, 0, 0.12)), rng, 0.05, moss=0.8, color=hs.STONE, jitter=0.05)
     water = [Vector((-cut, -inner, top - 0.07)), Vector((cut, -inner, top - 0.07)), Vector((cut, inner, top - 0.07)), Vector((-cut, inner, top - 0.07))]
-    part.face(water, [(p.x, p.y) for p in water], "water_basin")
+    part.face(water, [(p.x - (half - 0.57), p.y) for p in water], "water_basin")     # Abstand vom Strahl
     hs.wood_beam(part, Matrix(), (half + 0.22, 0, -0.05), (half + 0.22, 0, 1.50), (0.24, 0.24), WARM, rng, OUT, 0.045)
     spout = [Vector((half + 0.28, 0, 1.22)), Vector((half - 0.42, 0, 1.16))]
     hs.wood_beam(part, Matrix(), spout[0], spout[1], (0.15, 0.05), WARM, rng, UP)
@@ -262,7 +262,7 @@ def trough() -> None:
         hs.wood_beam(part, Matrix(), spout[0] + Vector((0, side * 0.07, 0.05)), spout[1] + Vector((0, side * 0.07, 0.05)), (0.09, 0.03), WARM, rng, SIDEWAYS)
         cs.bolt(part, (half + 0.22, side * 0.12, 1.05), (0, side, 0), 0.028)
     fall = [Vector((half - 0.42 - 0.03 * k, 0, 1.18 - (0.03 * k * k))) for k in range(5)] + [Vector((half - 0.57, 0, top - 0.08))]
-    ms.tube(part, fall, [0.022] * 5 + [0.03], 6, "water_basin")
+    ms.tube(part, fall, [0.026] * 5 + [0.036], 10, "water_basin")
     stage.box((-half, -radius, 0.15), (half, radius, top))
     stage.box((half + 0.1, -0.12, 0), (half + 0.34, 0.12, 1.5))
     stage.build()

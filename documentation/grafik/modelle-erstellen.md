@@ -403,7 +403,7 @@ vorn auf den Körper. Regeln für weitere Figuren:
   Werte am Node `Animator` in `scenes/player/player_visual.tscn`.
 - Färbbare Teile sind eigene Objekte mit der Eigenschaft `swatch` (Halstuch). Der Import macht daraus ein `PaletteMesh`.
 
-#### Leute im Dorf (E-111)
+#### Leute im Dorf (E-115)
 
 Jede Person besteht aus zwei Einträgen mit demselben Namen:
 
@@ -462,7 +462,7 @@ Bogenschiessen, Paddeln, Ballspiele, Instrumente, Tragen, Schlafen. Sie kommen z
 
 `make_player.py` baut Körper, 11 Frisuren und 35 Kleidungsstücke in ein Modell. Die Formen stehen in `lib/player_shape.py` (Kopf),
 `player_kit.py` (Schnitt-Körper für Kleider und Haare), `player_clothes.py` und `player_hair.py`; `human.py` zieht sie dem
-realistischen Körper aus `tools/blender/humans/` an (E-111). Texturen: `tools/textures/build_player_textures.py` (Kleider, Haare), `build_human_skins.py` (Haut, Augen).
+realistischen Körper aus `tools/blender/humans/` an (E-115). Texturen: `tools/textures/build_player_textures.py` (Kleider, Haare), `build_human_skins.py` (Haut, Augen).
 Die Hauttextur speichert nur Helligkeit und Abweichung vom Hautton, darum passt jedes Gesicht zu jeder Hautfarbe.
 Bedienung und eigene Kleider: [Aussehen der Spielfigur](../gameplay/aussehen.md).
 

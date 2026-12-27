@@ -33,6 +33,9 @@ group_uniforms Naesse;
 uniform float gets_wet : hint_range(0.0, 1.0) = 0.0;
 global uniform float wetness;
 #include "res://assets/materials/puddles.gdshaderinc"
+#include "res://assets/materials/natural_tones.gdshaderinc"
+/** 1 = gemalte Textur, natural_colors dämpft sie. 0 = Foto-Oberfläche, sie ist schon natürlich (E-115). */
+uniform float painted : hint_range(0.0, 1.0) = 1.0;
 
 varying float view_distance;
 varying vec3 world_position;
@@ -80,6 +83,7 @@ void vertex() {
 
 void fragment() {
 	vec3 color = texture(albedo_texture, UV).rgb * COLOR.rgb;
+	color = mix(color, natural_tones(color), painted);
 	vec3 bump = texture(normal_texture, UV).xyz;
 	vec3 orm = texture(orm_texture, UV).rgb;
 	float roughness = orm.g;

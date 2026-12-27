@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="LessonData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/lesson_data.gd" id="1_lesson"]
+[ext_resource type="Script" path="res://scripts/data_types/lesson_step.gd" id="2_step"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Drüben kreist jemand mit einer Flagge über dem Kopf. Was heisst das?"
+options = Array[String](["Achtung, ich möchte dir etwas senden", "Hilfe, eine Wespe!", "Ich bin fertig"])
+picture = "flagge:o"
+explanation = "So meldest du dich an. Kreise so lange, bis die andere Seite das Zeichen zurückgibt."
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Eine Flagge geht hoch. Was ist das?"
+options = Array[String](["Ein Punkt", "Ein Strich", "Das Wortende"])
+picture = "flagge:."
+explanation = "Eine Flagge = Punkt (kurz)."
+
+[sub_resource type="Resource" id="step_3"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Und zwei Flaggen?"
+options = Array[String](["Ein Strich", "Zwei Punkte", "Ein Fehler"])
+picture = "flagge:-"
+explanation = "Zwei Flaggen = Strich (lang). Nimm die Flaggen nach jedem Zeichen herunter."
+
+[sub_resource type="Resource" id="step_4"]
+script = ExtResource("2_step")
+kind = 2
+prompt = "Welchen Buchstaben siehst du? Klick die Figuren an, dann zeigt die Morsekarte den Weg."
+exam_prompt = "Welchen Buchstaben siehst du?"
+answer = "A"
+shown = ".-"
+picture = "flagge:.-"
+explanation = "Punkt, Strich: a-T[b]O[/b]M. Die Silbe mit [b]O[/b] ist lang, also zwei Flaggen."
+
+[sub_resource type="Resource" id="step_5"]
+script = ExtResource("2_step")
+kind = 2
+prompt = "Und welches Wort ist das? Zwischen den Buchstaben ist eine kleine Pause."
+answer = "TEAM"
+shown = "- . .- --"
+picture = "flagge:- . .- --"
+explanation = "T, E, A, M. Am Ende des Wortes hältst du die Flaggen senkrecht übereinander."
+
+[sub_resource type="Resource" id="step_6"]
+script = ExtResource("2_step")
+kind = 1
+prompt = "Wie übermittelst du eine Nachricht?"
+options = Array[String](["Mit der Flagge kreisen, bis die andere Seite auch kreist", "Einen Buchstaben senden und auf die Antwort warten", "Kommt ein Punkt: weiter. Kommt ein Strich: den Buchstaben nochmals senden", "Am Wortende die Flaggen senkrecht übereinander halten"])
+picture = "flagge:o|"
+explanation = "Buchstabe um Buchstabe mit Antwort: So geht nichts verloren."
+
+[resource]
+script = ExtResource("1_lesson")
+id = "ue_flaggen"
+topic = "uebermitteln"
+display_name = "Morsen mit Flaggen"
+order_index = 5
+intro = "Am Tag und auf Sichtweite morst du mit zwei Flaggen, ganz ohne Ton und Strom. Die Morsekarte (Knopf oben) hilft dir beim Lesen."
+sheet = "morsebaum"
+steps = Array[ExtResource("2_step")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3"), SubResource("step_4"), SubResource("step_5"), SubResource("step_6")])
+reward_xp = 30
+reward_skills = Array[String](["team", "organisation"])

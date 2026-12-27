@@ -2,11 +2,11 @@
 extends GutTest
 
 
-func test_five_profiles_in_order() -> void:
+func test_six_profiles_in_order() -> void:
 	var ids: Array[String] = []
 	for profile: GraphicsProfile in Graphics.profiles():
 		ids.append(profile.id)
-	assert_eq(ids, ["sehr_niedrig", "niedrig", "mittel", "hoch", "ultra"] as Array[String])
+	assert_eq(ids, ["sehr_niedrig", "niedrig", "mittel", "hoch", "ultra", "max"] as Array[String])
 
 
 func test_higher_profiles_never_show_less() -> void:
@@ -28,31 +28,41 @@ func test_higher_profiles_never_show_less() -> void:
 		previous = profile
 
 
-## Ultra rechnet schon bei 1080 Zeilen etwas weniger und lässt FSR 2 auffüllen: schärferes Laub als mit MSAA und TAA (E-100).
+## Hoch und Ultra rechnen schon bei 1080 Zeilen etwas weniger und lassen FSR 2 auffüllen: schärferes Laub als mit MSAA und TAA (E-100).
 func test_forward_plus_profiles_fill_up_big_screens() -> void:
 	for profile: GraphicsProfile in Graphics.profiles():
 		var expected: bool = profile.renderer == GraphicsProfile.FORWARD_PLUS
-		assert_eq(profile.use_fsr and profile.sharp_lines >= (720 if profile.id == "ultra" else 1080), expected, profile.id)
+		assert_eq(profile.use_fsr and profile.sharp_lines >= (720 if profile.id in ["hoch", "ultra"] else 1080), expected, profile.id)
 
 
 func test_weak_pcs_use_compatibility_and_top_profiles_forward_plus() -> void:
 	assert_eq(Graphics.find_profile("sehr_niedrig").renderer, GraphicsProfile.COMPATIBILITY)
 	assert_eq(Graphics.find_profile("niedrig").renderer, GraphicsProfile.COMPATIBILITY)
-	for profile_id: String in ["mittel", "hoch", "ultra"]:
+	for profile_id: String in ["mittel", "hoch", "ultra", "max"]:
 		assert_eq(Graphics.find_profile(profile_id).renderer, GraphicsProfile.FORWARD_PLUS, profile_id)
 	var ultra: GraphicsProfile = Graphics.find_profile("ultra")
 	assert_true(ultra.sdfgi and ultra.volumetric_fog and ultra.ssao, "Ultra zeigt alle Effekte")
 
 
-func test_ultra_is_only_offered_on_pcs() -> void:
+## Die schöne, gescannte Natur gehört zu Hoch, Ultra und Max; Mittel und tiefer bleiben vereinfacht.
+func test_only_the_upper_profiles_show_scanned_nature() -> void:
+	for profile: GraphicsProfile in Graphics.profiles():
+		var beautiful: bool = profile.id in ["hoch", "ultra", "max"]
+		assert_eq(profile.scanned_nature, beautiful, "%s: gescannte Natur" % profile.id)
+		assert_eq(profile.natural_colors > 0.0, beautiful, "%s: natürliche Farben" % profile.id)
+
+
+func test_scanned_profiles_are_only_offered_on_pcs() -> void:
 	for profile: GraphicsProfile in Graphics.profiles():
 		assert_true(Graphics.is_offered(profile, false), "%s auf dem PC" % profile.id)
-		assert_eq(Graphics.is_offered(profile, true), profile.id != "ultra", "%s auf Android" % profile.id)
+		assert_eq(Graphics.is_offered(profile, true), profile.id not in ["hoch", "ultra", "max"], "%s auf Android" % profile.id)
 
 
 func test_first_start_profiles_exist() -> void:
 	assert_not_null(Graphics.find_profile(Graphics.FIRST_START_PROFILE))
 	assert_not_null(Graphics.find_profile(Graphics.FIRST_START_PROFILE_COMPATIBILITY))
+	var on_phone: String = Graphics.first_start_profile(GraphicsProfile.FORWARD_PLUS, true)
+	assert_true(Graphics.is_offered(Graphics.find_profile(on_phone), true), "auf Android gibt es das Startprofil")
 
 
 func test_project_renderer_constant_matches_project_file() -> void:

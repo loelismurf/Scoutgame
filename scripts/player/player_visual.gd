@@ -23,7 +23,7 @@ const BROW_COLUMNS: int = 4
 const SKIN_MATERIAL: ShaderMaterial = preload("res://assets/materials/models/human_skin.tres")
 const EYES_MATERIAL: ShaderMaterial = preload("res://assets/materials/models/human_eyes.tres")
 const BROWS_MATERIAL: ShaderMaterial = preload("res://assets/materials/models/human_brows.tres")
-const HAIR_MATERIAL: StandardMaterial3D = preload("res://assets/materials/models/player_hair.tres")
+const HAIR_MATERIAL: ShaderMaterial = preload("res://assets/materials/models/player_hair.tres")
 const SHIRT_MATERIAL: ShaderMaterial = preload("res://assets/materials/models/player_uniform.tres")
 const TRIM_MATERIAL: StandardMaterial3D = preload("res://assets/materials/models/player_uniform_trim.tres")
 const EMBLEM_MATERIAL: StandardMaterial3D = preload("res://assets/materials/models/player_uniform_emblem.tres")
@@ -45,7 +45,7 @@ var wears_helmet: bool = false:
 var _skin: ShaderMaterial = SKIN_MATERIAL.duplicate() as ShaderMaterial
 var _eyes: ShaderMaterial = EYES_MATERIAL.duplicate() as ShaderMaterial
 var _brows: ShaderMaterial = BROWS_MATERIAL.duplicate() as ShaderMaterial
-var _hair: StandardMaterial3D = HAIR_MATERIAL.duplicate() as StandardMaterial3D
+var _hair: ShaderMaterial = HAIR_MATERIAL.duplicate() as ShaderMaterial
 var _shirt: ShaderMaterial = SHIRT_MATERIAL.duplicate() as ShaderMaterial
 var _trim: StandardMaterial3D = TRIM_MATERIAL.duplicate() as StandardMaterial3D
 var _emblem: StandardMaterial3D = EMBLEM_MATERIAL.duplicate() as StandardMaterial3D
@@ -100,7 +100,7 @@ func _dress() -> void:
 			for face: int in options.face_skins.size():
 				_set_shape(mesh, FACE_SHAPE % (face + 1), 1.0 if face == look.face else 0.0)
 	var hair_color: Color = options.hair_colors[look.hair_color]
-	_hair.albedo_color = hair_color
+	_hair.set_shader_parameter(&"hair_color", hair_color)
 	_brows.set_shader_parameter(&"hair_color", hair_color)
 	_skin.set_shader_parameter(&"skin_color", options.skin_colors[look.skin])
 	_eyes.set_shader_parameter(&"eye_color", options.eye_colors[look.eyes])

@@ -14,6 +14,7 @@ explanation = "Punkt 1, Strich 3. Zwischen zwei Zeichen ist 1 Pause, zwischen Bu
 script = ExtResource("2_step")
 kind = 3
 prompt = "Sende ein E: ein einziger Punkt."
+exam_prompt = "Sende E."
 answer = "."
 explanation = "E ist der häufigste Buchstabe. Darum hat er das kürzeste Zeichen."
 
@@ -21,6 +22,7 @@ explanation = "E ist der häufigste Buchstabe. Darum hat er das kürzeste Zeiche
 script = ExtResource("2_step")
 kind = 3
 prompt = "Sende ein T: ein einziger Strich."
+exam_prompt = "Sende T."
 answer = "-"
 explanation = "E und T, kurz und lang: Damit fängt alles an."
 
@@ -28,20 +30,23 @@ explanation = "E und T, kurz und lang: Damit fängt alles an."
 script = ExtResource("2_step")
 kind = 3
 prompt = "Sende ein A: kurz, lang."
+exam_prompt = "Sende A."
 answer = ".-"
-explanation = "Merkhilfe: a-TOM. Kurz, lang."
+explanation = "Merkhilfe: Zu jedem Buchstaben gibt es ein Merkwort, das mit ihm beginnt. Jede Silbe ist ein Zeichen: mit [b]O[/b] lang, ohne [b]O[/b] kurz.\na-T[b]O[/b]M = kurz, lang = A"
 
 [sub_resource type="Resource" id="step_5"]
 script = ExtResource("2_step")
 kind = 3
 prompt = "Sende ein N: lang, kurz."
+exam_prompt = "Sende N."
 answer = "-."
-explanation = "Merkhilfe: NO-ra. Das N ist ein umgekehrtes A."
+explanation = "Merkhilfe: N[b]O[/b]-ra. Nur die erste Silbe hat ein [b]O[/b], also lang, kurz. Das N ist ein umgekehrtes A."
 
 [sub_resource type="Resource" id="step_6"]
 script = ExtResource("2_step")
 kind = 3
 prompt = "Und jetzt das berühmteste Zeichen der Welt, SOS: drei kurz, drei lang, drei kurz."
+exam_prompt = "Sende das internationale Notzeichen."
 answer = "... --- ..."
 explanation = "Dieses Notzeichen versteht man auf der ganzen Welt. Sende es nur im Ernstfall."
 
@@ -52,6 +57,7 @@ topic = "uebermitteln"
 display_name = "Morsen: die ersten Zeichen"
 order_index = 1
 intro = "Mit kurz und lang schickst du Nachrichten durch Licht, Ton oder Klopfen. Halt die Taste kurz für einen Punkt und lang für einen Strich."
+sheet = "morsebaum"
 steps = Array[ExtResource("2_step")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3"), SubResource("step_4"), SubResource("step_5"), SubResource("step_6")])
 reward_xp = 30
 reward_skills = Array[String](["team", "organisation"])
