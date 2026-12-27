@@ -84,7 +84,7 @@ Kapitel 1, Abteilung nach Kapitel 1, Dörfer nach 3.3. Q und R am Schluss.
 | A5 | Einleitung ansehen (zweiter Durchgang: mit einer Taste überspringen) | Drei Kamerafahrten mit je einem Satz, danach steht die Figur am Bahnhof | [Einstieg](../gameplay/einstieg.md#so-funktioniert-es) | ☐ | |
 | A6 | Tastenhinweise befolgen (gehen, rennen, springen …) | Immer nur ein Hinweis; er verschwindet, sobald man die Taste benutzt hat | [Einstieg](../gameplay/einstieg.md#so-funktioniert-es) | ☐ | |
 | A7 | F1 | Alle Tasten werden angezeigt | [Einstieg](../gameplay/einstieg.md#so-funktioniert-es) | ☐ | |
-| A8 | Esc | Pausenmenü mit Weiterspielen, Pfadi-Pass, Aussehen, Grafik, Ton, Steuerung, Beenden | [Rückmeldung](../gameplay/sammeln-quests-crafting-bauen.md#rückmeldung-damit-sich-sammeln-und-bauen-gut-anfühlen) | ☐ | |
+| A8 | Esc | Pausenmenü mit Weiterspielen, Pfadi-Pass, Aussehen, Grafik, Ton, Steuerung, Verlassen, Beenden | [Rückmeldung](../gameplay/sammeln-quests-crafting-bauen.md#rückmeldung-damit-sich-sammeln-und-bauen-gut-anfühlen) | ☐ | |
 | A9 | Grafik: alle 5 Profile wählen | Bild ändert sich; bei «Sehr niedrig» und «Niedrig» steht «nach einem Neustart aktiv» | [Grafikprofile](../architecture/grafikprofile.md#profile) | ☐ | |
 | A10 | Grafik: V-Sync, Bildrate anzeigen, FSR umschalten | Bildrate erscheint oben rechts, Einstellungen bleiben nach Neustart | [Grafikprofile](../architecture/grafikprofile.md#grosse-bildschirme-2k-4k-und-feinstruktur-e-079) | ☐ | |
 | A11 | Ton: jeden Regler bewegen | Lautstärke ändert sich hörbar | [Geräusche](../gameplay/geraeusche.md) | ☐ | |
@@ -588,7 +588,7 @@ Mit zwei Fenstern prüfen (siehe Vorbereitung). Freien Chat gibt es erst nach Au
 
 | Nr. | Was tun | Erwartet | Doku | OK | Bemerkung |
 |---|---|---|---|---|---|
-| R1 | «Spiel für andere öffnen», mit zweitem Fenster beitreten | Beide sehen sich mit Namen, Aussehen und Bewegung | [Netzwerk](../multiplayer/netzwerk.md#wie-startet-man-ein-gemeinsames-spiel) | ☐ | |
+| R1 | Host über die Kommandozeile starten (`--host`, siehe Vorbereitung), mit zweitem Fenster beitreten | Beide sehen sich mit Namen, Aussehen und Bewegung | [Netzwerk](../multiplayer/netzwerk.md#wie-startet-man-ein-gemeinsames-spiel) | ☐ | |
 | R2 | Falsche Adresse | Verständliche Fehlermeldung im Startmenü | [Netzwerk](../multiplayer/netzwerk.md#wie-startet-man-ein-gemeinsames-spiel) | ☐ | |
 | R3 | Host beendet das Spiel | Gast landet im Startmenü mit Grund | [Netzwerk](../multiplayer/netzwerk.md#wie-startet-man-ein-gemeinsames-spiel) | ☐ | |
 | R4 | Ungültiger Name (zu kurz, Telefonnummer) | Figur heisst «Pfadi …» | [Netzwerk](../multiplayer/netzwerk.md#wie-startet-man-ein-gemeinsames-spiel) | ☐ | |
@@ -604,6 +604,7 @@ Mit zwei Fenstern prüfen (siehe Vorbereitung). Freien Chat gibt es erst nach Au
 | R14 | 6 Nachrichten schnell, dieselbe zweimal | Bremse mit Hinweis; «×2» | [Chat](../gameplay/chat-und-moderation.md#im-spiel) | ☐ | |
 | R15 | ⚙: Kanal ausblenden, «Nur Schnellchat» | Wirkt sofort | [Chat](../gameplay/chat-und-moderation.md#im-spiel) | ☐ | |
 | R16 | Stumm, Blockieren, Melden | Nachrichten weg; Blockierte sehen sich nicht; Meldung wird bestätigt | [Chat](../gameplay/chat-und-moderation.md#im-spiel) | ☐ | |
+| R17 | Als Gast: Esc → «Spiel verlassen», im Startmenü «Aussehen» ändern, wieder beitreten | Startmenü ohne Neustart; der Host sieht danach das neue Aussehen, Rucksack und Aufgaben sind noch da | [Netzwerk](../multiplayer/netzwerk.md#wie-startet-man-ein-gemeinsames-spiel) | ☐ | |
 
 ## S. Abzeichen und Fortschritt
 
