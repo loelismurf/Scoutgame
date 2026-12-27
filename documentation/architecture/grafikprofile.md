@@ -118,7 +118,9 @@ Ein Shader, der erst beim ersten Zeichnen übersetzt wird, hält das Bild kurz a
 2. Godot bereitet Shader nur für die Kantenglättung vor, die beim Programmstart gilt. Darum schreibt `Graphics` sie in
    `user://graphics_override.cfg`. Wechselt man Profil oder MSAA im laufenden Spiel, kann es bis zum nächsten Start einzelne Stocker geben.
 3. Beim Export der Exe die Option **Shader Baker** (`shader_baker/enabled`) einschalten. Dann liegen die Shader schon übersetzt im Spiel, und auch
-   der erste Start ist schnell. Eine Export-Vorlage gibt es noch nicht.
+   der erste Start ist schnell. Eine Export-Vorlage gibt es noch nicht. Vorbereitet wird nur der Grafiktreiber aus `project.godot`.
+
+Das Ladebild wartet dafür höchstens 60 Sekunden (`max_warm_seconds` in `data/balancing/loading.tres`), meist sind es wenige.
 
 Nachmessen (nach neuen Materialien oder Effekten). `Flaeche` und `ZEICHNEN` müssen nach dem Laden überall 0 sein; `Feinschliff` läuft im Hintergrund und
 stört nicht:
@@ -144,8 +146,8 @@ vollständig. Die grösste Bremse beim Rennen war aber die Physik-Interpolation 
 | `data/balancing/graphics.tres` | Lichtausgleich für den Compatibility-Renderer (unverändert) |
 | `data/balancing/graphics_options.tres` | Alle einzeln einstellbaren Werte mit Erklärung und Grenzen |
 | `scripts/effects/shader_warmup.gd` | Shader hinter dem Ladebild vorbereiten |
-| `user://settings.cfg` | Wahl des Spielers: Profil, eigene Werte, Render-Auflösung, Bildrate, V-Sync |
-| `user://graphics_override.cfg` | Renderer und Kantenglättung für den nächsten Start, wenn sie von `project.godot` abweichen |
+| `user://settings.cfg` | Wahl des Spielers: Profil, eigene Werte, Grafiktreiber, Render-Auflösung, Bildrate, V-Sync |
+| `user://graphics_override.cfg` | Renderer, Grafiktreiber und Kantenglättung für den nächsten Start, wenn sie von `project.godot` abweichen |
 
 ## Was ein Profil einstellt
 
@@ -161,7 +163,31 @@ vollständig. Die grösste Bremse beim Rennen war aber die Physik-Interpolation 
 Godot wählt den Renderer beim Programmstart. Wählt der Spieler ein Profil mit anderem Renderer, schreibt
 `Graphics` die Datei `user://graphics_override.cfg` (Godot liest sie über
 `application/config/project_settings_override`), und das Fenster zeigt «nach einem Neustart aktiv».
-Entsprechen Renderer und Kantenglättung wieder `project.godot`, wird die Datei gelöscht.
+Entsprechen Renderer, Grafiktreiber und Kantenglättung wieder `project.godot`, wird die Datei gelöscht.
+
+### Grafiktreiber (E-122)
+
+Forward+ läuft unter Windows mit **Vulkan** (Standard) oder **Direct3D 12**. Gewählt wird im Fenster «Grafik», gültig ist es nach einem Neustart. Die Wahl
+geht über dieselbe Datei wie der Renderer (`rendering_device/driver.windows`). Profile mit Compatibility benutzen OpenGL, dort fehlt die Zeile.
+
+Kann die Grafikkarte kein Direct3D 12, startet Godot von selbst mit Vulkan, und das Fenster sagt es (`Graphics.driver_was_refused()`).
+
+Gemessen am 2026-12-27 (RTX 3060, 1920 × 1080, «Hoch», ohne V-Sync und ohne Bildratengrenze), Zeit pro Bild:
+
+| Ort | Vulkan | Direct3D 12 |
+|---|---|---|
+| Dorf, stehend | 9,5 ms | 8,4 ms |
+| Wald, stehend | 12,2 ms | 11,2 ms |
+| Lauf durch die Welt, Mitte | 6,8 ms | 6,6 ms |
+
+Der erste Start mit Direct3D 12 dauerte 22 bis 37 Sekunden, danach 8 (Vulkan: 11, danach 7 bis 9). Godot meldet mit Direct3D 12 deutlich mehr
+Grafikspeicher (3,7 statt 2,0 GB). Shader-Prüfung mit Direct3D 12: Nach dem Laden wird keiner mehr übersetzt.
+
+Mit einem bestimmten Treiber starten, ohne die Einstellung zu ändern:
+
+```powershell
+& "D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe" --path . --rendering-driver d3d12
+```
 
 Notfall (z. B. Spiel startet auf einem alten PC nicht): die Datei löschen oder mit
 `--rendering-method gl_compatibility` starten.

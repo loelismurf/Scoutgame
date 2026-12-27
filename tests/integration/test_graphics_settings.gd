@@ -132,6 +132,35 @@ func test_antialiasing_is_written_for_the_next_start() -> void:
 	assert_eq(int(override.get_value("rendering", "anti_aliasing/quality/msaa_3d")), int(get_tree().root.msaa_3d))
 
 
+## Der Grafiktreiber gilt erst beim nächsten Start; bis dahin steht er in derselben Datei wie der Renderer.
+func test_driver_is_saved_and_written_for_the_next_start() -> void:
+	Graphics.set_profile("hoch")
+	assert_eq(Graphics.driver, Graphics.PROJECT_DRIVER, "ab Werk")
+	Graphics.set_driver(Graphics.DIRECT3D_12)
+	var override := ConfigFile.new()
+	assert_eq(override.load(Graphics.renderer_override_path), OK, "Override-Datei geschrieben")
+	assert_eq(override.get_value("rendering", "rendering_device/driver.windows"), Graphics.DIRECT3D_12)
+	Graphics.load_settings()
+	assert_eq(Graphics.driver, Graphics.DIRECT3D_12, "gespeichert")
+	Graphics.set_profile("niedrig")
+	assert_false(Graphics.can_choose_driver(), "Compatibility benutzt OpenGL")
+	assert_false(Graphics.driver_needs_restart())
+	Graphics.set_profile("hoch")
+	assert_eq(Graphics.driver, Graphics.DIRECT3D_12, "ein anderes Profil lässt den Treiber stehen")
+	Graphics.set_driver(Graphics.VULKAN)
+	assert_false(FileAccess.file_exists(Graphics.renderer_override_path), "Vulkan ist der Standard und braucht keine Datei")
+
+
+func test_unknown_driver_is_ignored() -> void:
+	Graphics.set_profile("hoch")
+	var file := ConfigFile.new()
+	file.load(Graphics.settings_path)
+	file.set_value(Graphics.SECTION, "driver", "gibt_es_nicht")
+	file.save(Graphics.settings_path)
+	Graphics.load_settings()
+	assert_eq(Graphics.driver, Graphics.PROJECT_DRIVER)
+
+
 func test_profile_changes_the_world() -> void:
 	SaveSession.enabled = false
 	_main = MAIN_SCENE.instantiate()

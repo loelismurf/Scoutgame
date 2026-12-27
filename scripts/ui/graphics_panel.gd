@@ -10,6 +10,11 @@ const RENDERER_NAMES: Dictionary[String, String] = {
 	GraphicsProfile.COMPATIBILITY: "Compatibility (für schwache PCs)",
 }
 
+const DRIVER_NAMES: Dictionary[String, String] = {
+	Graphics.VULKAN: "Vulkan",
+	Graphics.DIRECT3D_12: "Direct3D 12 (oft schneller)",
+}
+
 const CHANGED_COLOR: Color = Color(0.6, 0.25, 0.1)
 
 var _open_groups: Dictionary[String, bool] = {}
@@ -26,6 +31,9 @@ var _vsync_box: CheckBox
 var _show_fps_box: CheckBox
 var _show_minimap_box: CheckBox
 var _upscaling_box: CheckBox
+var _driver_row: HBoxContainer
+var _driver_button: OptionButton
+var _driver_hint: Label
 
 
 func _ready() -> void:
@@ -47,6 +55,21 @@ func refresh() -> void:
 	_restart_hint = make_label("", 15)
 	_restart_hint.add_theme_color_override("font_color", Color(0.6, 0.25, 0.1))
 	add_content(_restart_hint)
+
+	_driver_row = HBoxContainer.new()
+	_driver_row.add_child(_make_fixed_label("Grafiktreiber"))
+	_driver_button = OptionButton.new()
+	for driver: String in Graphics.DRIVERS:
+		_driver_button.add_item(DRIVER_NAMES[driver])
+		_driver_button.set_item_metadata(_driver_button.item_count - 1, driver)
+	_driver_button.item_selected.connect(func(index: int) -> void:
+		Graphics.set_driver(String(_driver_button.get_item_metadata(index)))
+		_show_driver())
+	_driver_row.add_child(_driver_button)
+	add_content(_driver_row)
+	_driver_hint = make_label("", 15)
+	_driver_hint.add_theme_color_override("font_color", CHANGED_COLOR)
+	add_content(_driver_hint)
 
 	add_content(HSeparator.new())
 	var scale_row := HBoxContainer.new()
@@ -129,6 +152,7 @@ func _show_values() -> void:
 	_restart_hint.text = "Dieses Profil braucht einen anderen Renderer – er wird nach einem Neustart des Spiels aktiv." \
 		if Graphics.needs_restart() else ""
 	_restart_hint.visible = Graphics.needs_restart()
+	_show_driver()
 	_scale_slider.set_value_no_signal(Graphics.resolution_scale)
 	_scale_label.text = tr("%d %%") % roundi(Graphics.resolution_scale * 100.0)
 	for index: int in _fps_button.item_count:
@@ -142,6 +166,18 @@ func _show_values() -> void:
 	_show_minimap_box.set_pressed_no_signal(Graphics.show_minimap)
 	_reset_button.disabled = not Graphics.is_customized()
 	_show_options()
+
+
+# Gewählter Grafiktreiber, und ob er schon läuft.
+func _show_driver() -> void:
+	_driver_row.visible = Graphics.can_choose_driver()
+	_driver_button.select(Graphics.DRIVERS.find(Graphics.driver))
+	_driver_hint.text = ""
+	if Graphics.driver_was_refused():
+		_driver_hint.text = "Dieser Grafiktreiber geht auf deinem Computer nicht. Das Spiel läuft mit dem anderen."
+	elif Graphics.driver_needs_restart():
+		_driver_hint.text = "Der Grafiktreiber gilt nach einem Neustart des Spiels. Der erste Start damit dauert einmal länger."
+	_driver_hint.visible = not _driver_hint.text.is_empty()
 
 
 # Mit V-Sync passt sich die Bildrate dem Bildschirm an; dann steht hier, was wirklich gilt.

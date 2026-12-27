@@ -9,7 +9,7 @@ Im Projektordner (Pfad zur Godot-Datei anpassen):
 ```powershell
 & "D:\Programme\Godot\Godot_v4.8-stable_win64.exe" --path . --rendering-method gl_compatibility
 ```
-Auf PCs ohne Vulkan wechselt Godot ausserdem von selbst auf OpenGL.
+Auf PCs ohne Vulkan wechselt Godot ausserdem von selbst auf Direct3D 12 oder OpenGL.
 
 ## Was prüfen?
 

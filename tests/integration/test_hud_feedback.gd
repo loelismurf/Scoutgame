@@ -142,3 +142,34 @@ func test_gather_point_shows_depleted_state() -> void:
 	await wait_seconds(0.6)
 	assert_true(full.visible)
 	assert_false(depleted.visible, "nachgewachsen")
+
+
+## Ein geschlossenes Fenster baut nichts neu auf. Sonst ruckelt es bei jeder Entdeckung und bei jeder Erfahrung (E-122).
+func test_closed_windows_do_no_work_when_the_state_changes() -> void:
+	var menus: Node = _hud.get_node("Root/Menus")
+	assert_null(_hud.get_open_panel())
+	await wait_process_frames(2)
+	var built: Array[String] = []
+	var note: Callable = func(node: Node) -> void: built.append(String(menus.get_path_to(node)))
+	get_tree().node_added.connect(note)
+	for changed: Signal in [Client.progression_changed, Client.needs_changed, Client.inventory_changed, Client.quests_changed,
+			Client.horses_changed, Client.department_changed]:
+		changed.emit()
+		await wait_process_frames(2)
+		var inside: Array[String] = built.filter(func(path: String) -> bool: return not path.begins_with(".."))
+		assert_eq(inside.size(), 0, "%s baut Geschlossenes neu auf: %s" % [changed.get_name(), inside.slice(0, 5)])
+		built.clear()
+	get_tree().node_added.disconnect(note)
+
+
+## Beim Öffnen steht trotzdem der neuste Stand da.
+func test_knot_window_shows_new_progress_when_it_opens() -> void:
+	var panel: KnotPanel = _hud.get_node("Root/Menus/KnotPanel")
+	Events.knots_requested.emit()
+	await wait_process_frames(2)
+	var before: String = panel._summary.text
+	_hud.close_panel()
+	Server.get_state(Server.LOCAL_PLAYER_ID).progression.add_stat("knot:achterknoten")
+	Events.knots_requested.emit()
+	await wait_process_frames(2)
+	assert_ne(panel._summary.text, before, "der gelernte Knoten zählt")

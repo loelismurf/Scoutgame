@@ -52,7 +52,10 @@ func _ready() -> void:
 	_board.step_done.connect(func(_done: int) -> void: _update_step())
 	_board.mistake.connect(func() -> void: _step_label.text = "Hm, so hält das nicht. " + _current_step_text())
 	_board.finished.connect(_on_finished)
-	Client.progression_changed.connect(_fill_list)
+	# Geschlossen bleibt die Liste, wie sie ist: Neu füllen kostet Zeit und würde bei jeder Entdeckung ruckeln (E-122). Beim Öffnen macht es refresh().
+	Client.progression_changed.connect(func() -> void:
+		if visible:
+			_fill_list())
 
 
 func refresh() -> void:

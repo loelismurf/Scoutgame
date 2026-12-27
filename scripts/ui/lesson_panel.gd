@@ -48,7 +48,10 @@ func _ready() -> void:
 	_task.custom_minimum_size = Vector2(0, 420)
 	_task.add_theme_constant_override("separation", 8)
 	row.add_child(_task)
-	Client.progression_changed.connect(_fill_list)
+	# Geschlossen bleibt die Liste, wie sie ist: Neu füllen kostet Zeit und würde bei jeder Entdeckung ruckeln (E-122). Beim Öffnen macht es refresh().
+	Client.progression_changed.connect(func() -> void:
+		if visible:
+			_fill_list())
 
 
 ## Das Fenster zu einem Thema vorbereiten (vom HUD, bevor es aufgeht).

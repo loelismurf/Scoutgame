@@ -72,6 +72,7 @@ func test_project_renderer_constant_matches_project_file() -> void:
 	var renderer: String = project.get_value("rendering", "renderer/rendering_method", GraphicsProfile.FORWARD_PLUS)
 	assert_eq(renderer, Graphics.PROJECT_RENDERER)
 	assert_eq(int(project.get_value("rendering", "anti_aliasing/quality/msaa_3d", 0)), int(Graphics.PROJECT_MSAA), "Kantenglättung")
+	assert_eq(project.get_value("rendering", "rendering_device/driver.windows", Graphics.VULKAN), Graphics.PROJECT_DRIVER, "Grafiktreiber")
 	assert_eq(project.get_value("application", "config/project_settings_override"), Graphics.RENDERER_OVERRIDE_PATH)
 
 

@@ -7,6 +7,8 @@
 # - Renderer: Godot wählt ihn beim Programmstart. Deshalb schreibt ein Profilwechsel mit anderem Renderer die
 #   Datei user://graphics_override.cfg (project.godot: application/config/project_settings_override);
 #   aktiv ist er nach einem Neustart. Mit --rendering-method auf der Kommandozeile lässt er sich übersteuern.
+# - Grafiktreiber (nur Windows): Vulkan oder Direct3D 12, geht über dieselbe Datei und gilt auch erst nach einem Neustart (E-122).
+#   Kann die Grafikkarte kein Direct3D 12, startet Godot von selbst mit Vulkan. Kommandozeile: --rendering-driver d3d12
 # - Die Welt meldet sich mit register_world() an; dann gelten Sichtweite, Bewuchs, Schatten und Effekte.
 extends Node
 
@@ -24,6 +26,12 @@ const PROJECT_RENDERER: String = GraphicsProfile.FORWARD_PLUS
 ## Kantenglättung laut project.godot (rendering/anti_aliasing/quality/msaa_3d). Godot bereitet beim Start nur für diese Stufe Shader
 ## vor; mit einer anderen würden sie erst beim Zeichnen übersetzt, und das Bild stockt.
 const PROJECT_MSAA: Viewport.MSAA = Viewport.MSAA_DISABLED
+## Grafiktreiber, so wie Godot sie nennt.
+const VULKAN: String = "vulkan"
+const DIRECT3D_12: String = "d3d12"
+const DRIVERS: Array[String] = [VULKAN, DIRECT3D_12]
+## Grafiktreiber laut project.godot (rendering/rendering_device/driver.windows). Ein Test prüft auch das.
+const PROJECT_DRIVER: String = VULKAN
 const SECTION: String = "graphics"
 ## Abschnitt der einzeln geänderten Werte.
 const CUSTOM_SECTION: String = "graphics_custom"
@@ -50,6 +58,8 @@ var vsync: bool = true
 var show_fps: bool = false
 ## Minikarte unten rechts anzeigen?
 var show_minimap: bool = true
+## Gewünschter Grafiktreiber (DRIVERS). Welcher gerade läuft, sagt running_driver().
+var driver: String = PROJECT_DRIVER
 ## 3D-Bild auf grossen Bildschirmen mit FSR auffüllen (GraphicsProfile.sharp_lines)? Aus = immer jeden Bildpunkt rechnen.
 var use_upscaling: bool = true
 
@@ -152,6 +162,27 @@ func running_renderer() -> String:
 	return RenderingServer.get_current_rendering_method()
 
 
+## Grafiktreiber, mit dem das Spiel gerade läuft.
+func running_driver() -> String:
+	return RenderingServer.get_current_rendering_driver_name()
+
+
+## Gibt es hier eine Wahl? Nur unter Windows, und nur für Profile mit Forward+ (Compatibility benutzt OpenGL).
+func can_choose_driver() -> bool:
+	return OS.has_feature("windows") and _profile != null and _profile.renderer == GraphicsProfile.FORWARD_PLUS
+
+
+## Der gewählte Grafiktreiber gilt erst nach einem Neustart.
+func driver_needs_restart() -> bool:
+	return can_choose_driver() and running_driver() in DRIVERS and driver != running_driver() and not driver_was_refused()
+
+
+## Das Spiel wurde mit diesem Grafiktreiber gestartet, aber er ging nicht, und Godot hat den anderen genommen.
+func driver_was_refused() -> bool:
+	return can_choose_driver() and running_driver() in DRIVERS and driver != running_driver() \
+		and driver == ProjectSettings.get_setting_with_override(&"rendering/rendering_device/driver")
+
+
 ## Das gewählte Profil braucht einen anderen Renderer als den laufenden → Neustart nötig.
 func needs_restart() -> bool:
 	return _profile != null and _profile.renderer != running_renderer()
@@ -181,6 +212,9 @@ func load_settings() -> void:
 	show_fps = bool(file.get_value(SECTION, "show_fps", false))
 	show_minimap = bool(file.get_value(SECTION, "show_minimap", true))
 	use_upscaling = bool(file.get_value(SECTION, "use_upscaling", true))
+	driver = String(file.get_value(SECTION, "driver", PROJECT_DRIVER))
+	if not driver in DRIVERS:
+		driver = PROJECT_DRIVER
 	if not has_file:
 		resolution_scale = _profile.resolution_scale
 	apply()
@@ -196,6 +230,7 @@ func save_settings() -> void:
 	file.set_value(SECTION, "show_fps", show_fps)
 	file.set_value(SECTION, "show_minimap", show_minimap)
 	file.set_value(SECTION, "use_upscaling", use_upscaling)
+	file.set_value(SECTION, "driver", driver)
 	if file.has_section(CUSTOM_SECTION):
 		file.erase_section(CUSTOM_SECTION)
 	for property: StringName in _custom:
@@ -245,6 +280,15 @@ func set_show_minimap(enabled: bool) -> void:
 func set_use_upscaling(enabled: bool) -> void:
 	use_upscaling = enabled
 	_changed()
+
+
+## Grafiktreiber für den nächsten Start (DRIVERS). Am laufenden Bild ändert sich nichts.
+func set_driver(value: String) -> void:
+	if not value in DRIVERS:
+		push_warning("Graphics: Grafiktreiber «%s» gibt es nicht." % value)
+		return
+	driver = value
+	save_settings()
 
 
 ## Anteil der Bildpunkte pro Richtung, den die Grafikkarte bei diesem Fenster wirklich rechnet.
@@ -379,16 +423,17 @@ func _apply_world() -> void:
 		environment.fog_sun_scatter = _profile.fog_sun_scatter
 
 
-# Renderer und Kantenglättung für den nächsten Start. Entsprechen beide project.godot, braucht es keine Datei.
+# Renderer, Grafiktreiber und Kantenglättung für den nächsten Start. Entsprechen alle project.godot, braucht es keine Datei.
 func _write_renderer_override() -> void:
 	var msaa: Viewport.MSAA = get_tree().root.msaa_3d
-	if _profile.renderer == PROJECT_RENDERER and msaa == PROJECT_MSAA:
+	if _profile.renderer == PROJECT_RENDERER and msaa == PROJECT_MSAA and driver == PROJECT_DRIVER:
 		if FileAccess.file_exists(renderer_override_path):
 			DirAccess.remove_absolute(renderer_override_path)
 		return
 	var file: ConfigFile = ConfigFile.new()
 	file.set_value("rendering", "renderer/rendering_method", _profile.renderer)
 	file.set_value("rendering", "anti_aliasing/quality/msaa_3d", msaa)
+	file.set_value("rendering", "rendering_device/driver.windows", driver)
 	file.save(renderer_override_path)
 
 

@@ -1553,3 +1553,20 @@ Vorlage für neue Einträge:
 - Folgen: Der Gemüsekorb darf 9'000 Dreiecke haben (`data/art/polygon_budgets.tres`).
 
 ![Kleine Gegenstände](../grafik/gegenstaende_ergebnis/kleine_gegenstaende.jpg)
+
+## E-122: Direct3D 12 als wählbarer Grafiktreiber, geschlossene Fenster arbeiten nicht
+
+- Datum: 2026-12-27
+- Entscheid (Entwickler): Unter Windows ist im Fenster «Grafik» neben Vulkan auch Direct3D 12 wählbar. Es gilt nach einem Neustart.
+- Vulkan bleibt voreingestellt: Direct3D 12 ist erst auf einem PC gemessen (RTX 3060), und der erste Start dauert damit länger. Bestätigen andere PCs den
+  Gewinn, genügt zum Umstellen `rendering_device/driver.windows` in `project.godot` und `PROJECT_DRIVER` in `graphics.gd`.
+- Gemessen in «Hoch», Full HD, Zeit pro Bild: Dorf 9,5 → 8,4 ms, Wald 12,2 → 11,2 ms. Beide Treiber zeigten im Vergleich im Wald dasselbe Bild.
+- Ladebild: Shader dürfen bis zu 60 statt 30 Sekunden vorbereitet werden (`max_warm_seconds` in `data/balancing/loading.tres`), damit ein langsamer PC beim
+  ersten Start mit Direct3D 12 fertig wird und nicht im Spiel stockt. Ist alles bereit, geht es wie bisher sofort weiter.
+- Ruckler: Die Fenster «Knoten» und «Kurse» bauten ihre Listen bei jedem Fortschritt neu auf, auch geschlossen. Bei einer Entdeckung stand das Bild
+  darum 45 ms still, jetzt höchstens 19 ms. Regel: **Ein geschlossenes Fenster baut nichts neu auf**, `refresh()` holt beim Öffnen den neusten Stand.
+  `test_hud_feedback.gd` prüft das für alle Fenster.
+- Neue Downloads, Plugins oder Dienste: keine. Godot bringt Direct3D 12 mit.
+- Alternativen: Direct3D 12 sofort als Standard (zu wenig PCs geprüft), nur die Kommandozeile (findet niemand).
+- Folgen: Neue Shader und Effekte mit beiden Treibern prüfen ([Grafikprofile](grafikprofile.md#grafiktreiber-e-122)). Der Shader Baker beim Export
+  bereitet nur den Treiber aus `project.godot` vor.
