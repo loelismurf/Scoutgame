@@ -1,4 +1,4 @@
-# Die Tiere des Tannentals aus den Konzeptblättern (bilder/tiere). Gebaut von lib/animal.py. Das Pferd: horse/make_horse.py.
+# Die Tiere des Tannentals: Körperbau. Farben: coats.py. Gebaut von lib/animal.py. Das Pferd: horse/make_horse.py.
 # Einzelnes Tier bauen: Umgebungsvariable ANIMALS=animal_fox (mehrere mit Komma).
 #
 # Alle Zahlen sind Bildpunkte im Konzeptblatt (1536 × 1024). Körper und Beine: Querschnitte aus der Seitenansicht
@@ -8,13 +8,16 @@
 
 import os
 import sys
+from dataclasses import replace
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+sys.path[:0] = [str(Path(__file__).resolve().parents[1] / "lib"), str(Path(__file__).resolve().parent)]
 import animal  # noqa: E402
 import farm_shapes  # noqa: E402
+import coats  # noqa: E402
 from animal import Animal, Wing  # noqa: E402
 from animal_body import front, path, side  # noqa: E402
+from animal_coat import Eye  # noqa: E402
 from animal_moves import Style  # noqa: E402
 
 TRUNK = ["Hips", "Chest"]
@@ -27,7 +30,7 @@ EAR = ["Ear*"]
 
 
 def cow() -> Animal:
-    return Animal(0.00265, 826, (191, 1352), [
+    return Animal(0.00265, 826, [
         side([(422, 400, 430, 560, 62), (445, 335, 445, 600, 105), (500, 315, 500, 612, 128), (600, 320, 600, 612, 133),
               (700, 326, 700, 628, 132), (800, 318, 800, 614, 126), (880, 305, 880, 626, 112), (940, 295, 935, 622, 90),
               (985, 385, 972, 560, 55)], TRUNK),
@@ -50,12 +53,12 @@ def cow() -> Animal:
         [(520, 430), (800, 440), (925, 400), (1010, 290), (1165, 340)],
         {"Front": (57, [(870, 470), (846, 590), (858, 705), (878, 822)]), "Hind": (63, [(520, 460), (520, 570), (452, 690), (466, 822)])},
         Style(walk_seconds=1.5, run_seconds=0.8, run=1.0, bound=False, eat=(-88, 44, -13)),
-        tail=[(436, 345), (400, 450), (395, 715)], ears=[(990, 270, 52), (965, 275, 155)], eye=(1072, 276, 36.5, 278, 24),
-        covers=[(960, 258, 48, 48)], belly=626)
+        tail=[(436, 345), (400, 450), (395, 715)], ears=[(990, 270, 52), (965, 275, 155)],
+        eye=Eye((1064, 262), 8, (58, 36, 20), "wide", tilt=20), dye=coats.cow, foot="hoof", slim=0.90, muscles=1.0, fur=0.011, belly=626)
 
 
 def goat() -> Animal:
-    return Animal(0.00136, 880, (207, 1343), [
+    return Animal(0.00136, 880, [
         side([(436, 440, 455, 545, 45), (470, 390, 470, 620, 90), (520, 365, 520, 635, 108), (590, 354, 590, 630, 118),
               (700, 370, 700, 638, 118), (800, 362, 800, 626, 110), (870, 345, 870, 612, 98), (925, 350, 920, 572, 72),
               (948, 420, 938, 530, 42)], TRUNK),
@@ -79,12 +82,12 @@ def goat() -> Animal:
         [(540, 470), (800, 480), (900, 420), (985, 290), (1150, 330)],
         {"Front": (48, [(865, 500), (836, 610), (850, 710), (868, 876)]), "Hind": (50, [(540, 520), (555, 620), (452, 690), (465, 876)])},
         Style(walk_seconds=0.95, run_seconds=0.5, eat=(-98, 46, -14)),
-        tail=[(452, 418), (410, 395), (408, 338)], ears=[(970, 240, 52), (950, 178, 115)], eye=(1058, 262, 45, 263, 25),
-        covers=[(968, 212, 30, 48)], belly=636)
+        tail=[(452, 418), (410, 395), (408, 338)], ears=[(970, 240, 52), (950, 178, 115)],
+        eye=Eye((1050, 252), 9, (150, 104, 48), "wide", tilt=16), dye=coats.goat, foot="hoof", slim=0.84, muscles=1.0, head=0.95, fur=0.020, belly=636)
 
 
 def sheep() -> Animal:
-    return Animal(0.00145, 844, (200, 1350), [
+    return Animal(0.00145, 844, [
         side([(436, 450, 446, 580, 68), (470, 385, 470, 640, 112), (540, 342, 540, 660, 138), (640, 338, 640, 662, 148),
               (760, 348, 760, 666, 148), (880, 335, 880, 650, 138), (955, 345, 955, 625, 108), (1003, 410, 990, 580, 68)],
              TRUNK),
@@ -102,12 +105,12 @@ def sheep() -> Animal:
         [(540, 480), (800, 480), (930, 420), (985, 290), (1130, 335)],
         {"Front": (55, [(870, 560), (846, 650), (850, 725), (865, 840)]), "Hind": (58, [(520, 560), (540, 645), (482, 715), (500, 840)])},
         Style(walk_seconds=0.95, run_seconds=0.55, run=1.1, bound=False, eat=(-82, 40, -13)),
-        tail=[(455, 425), (415, 440), (410, 530)], ears=[(985, 266, 58), (962, 280, 160)], eye=(1040, 275, 39, 277, 24),
-        covers=[(925, 270, 50, 38)], belly=670, wool=0)
+        tail=[(455, 425), (415, 440), (410, 530)], ears=[(985, 266, 58), (962, 280, 160)],
+        eye=Eye((1034, 268), 9, (120, 88, 46), "wide", tilt=16), dye=coats.sheep, foot="hoof", slim=0.84, head=0.92, fur=0.030, curls=13.0, triangles=11000, belly=670, wool=0)
 
 
 def deer() -> Animal:
-    return Animal(0.00131, 938, (219, 1323), [
+    return Animal(0.00131, 938, [
         side([(438, 445, 448, 530, 32), (455, 418, 465, 545, 52), (490, 385, 498, 575, 82), (540, 363, 555, 590, 96),
               (600, 359, 610, 584, 101), (700, 370, 700, 592, 101), (780, 372, 780, 592, 94), (850, 367, 860, 580, 80),
               (902, 390, 902, 562, 60), (928, 445, 916, 538, 36)], TRUNK),
@@ -127,12 +130,12 @@ def deer() -> Animal:
         [(560, 450), (800, 460), (890, 420), (955, 250), (1110, 268)],
         {"Front": (43, [(860, 470), (830, 575), (826, 700), (850, 932)]), "Hind": (44, [(550, 480), (575, 590), (454, 692), (470, 932)])},
         Style(walk_seconds=1.0, run_seconds=0.5, run=1.5, eat=(-112, 52, -18), call=8),
-        tail=[(468, 450), (450, 490), (448, 530)], ears=[(952, 165, 60), (928, 70, 105)], eye=(1026, 213, 37.5, 217, 23),
-        covers=[(938, 178, 30, 28)], belly=590)
+        tail=[(468, 450), (450, 490), (448, 530)], ears=[(952, 165, 60), (928, 70, 105)],
+        eye=Eye((1016, 208), 11, (44, 26, 16), "wide", open=0.8, tilt=16), dye=coats.deer, foot="hoof", slim=0.86, muscles=1.0, head=0.92, fur=0.013, belly=590)
 
 
 def fox() -> Animal:
-    return Animal(0.00089, 845, (197, 1348), [
+    return Animal(0.00089, 845, [
         side([(538, 445, 548, 555, 45), (565, 415, 575, 595, 66), (620, 400, 630, 606, 90), (700, 398, 700, 592, 90),
               (780, 405, 780, 600, 88), (850, 402, 850, 604, 84), (920, 395, 920, 598, 78), (975, 420, 970, 578, 58),
               (1008, 470, 995, 545, 34)], TRUNK),
@@ -153,12 +156,12 @@ def fox() -> Animal:
         [(610, 480), (830, 480), (925, 430), (985, 330), (1150, 350)],
         {"Front": (47, [(905, 490), (876, 595), (882, 700), (912, 841)]), "Hind": (54, [(600, 480), (628, 590), (512, 698), (525, 841)])},
         Style(walk_seconds=0.75, run_seconds=0.42, run=1.5, eat=(-88, 34, -18)),
-        tail=[(556, 445), (468, 600), (378, 815)], ears=[(988, 245, 62), (998, 155, 90)], eye=(1050, 300, 38, 307, 25),
-        belly=600)
+        tail=[(556, 445), (468, 600), (378, 815)], ears=[(988, 245, 62), (998, 155, 90)],
+        eye=Eye((1050, 300), 9, (156, 98, 34), "tall", open=0.62, tilt=26), dye=coats.fox, foot="paw", slim=0.86, muscles=0.6, head=0.86, fur=0.018, belly=600)
 
 
 def dog_blaess() -> Animal:
-    return Animal(0.00106, 858, (195, 1352), [
+    return Animal(0.00106, 858, [
         side([(424, 440, 428, 530, 58), (450, 398, 455, 600, 102), (520, 360, 520, 615, 124), (600, 355, 600, 596, 127),
               (700, 358, 700, 606, 126), (800, 360, 800, 625, 124), (880, 345, 880, 625, 114), (955, 355, 948, 616, 94),
               (1015, 425, 1005, 578, 62), (1042, 475, 1028, 540, 33)], TRUNK),
@@ -178,12 +181,12 @@ def dog_blaess() -> Animal:
         [(560, 470), (820, 470), (930, 420), (990, 290), (1165, 270)],
         {"Front": (60, [(910, 500), (878, 612), (896, 722), (920, 854)]), "Hind": (74, [(520, 500), (550, 610), (432, 712), (455, 854)])},
         Style(walk_seconds=0.8, run_seconds=0.45, run=1.4, rest="sit", eat=(-84, 32, -17), extra=("wag",)),
-        tail=[(462, 405), (445, 280), (590, 260)], ears=[(970, 170, 55), (965, 300, 95)], eye=(1052, 228, 44.5, 232, 25),
-        belly=610)
+        tail=[(462, 405), (445, 280), (590, 260)], ears=[(970, 170, 55), (965, 300, 95)],
+        eye=Eye((1050, 226), 9.5, (72, 42, 20), tilt=14), dye=coats.dog_blaess, foot="paw", slim=0.80, muscles=0.8, head=0.84, fur=0.015, belly=610)
 
 
 def hedgehog() -> Animal:
-    return Animal(0.00042, 737, (222, 1318), [
+    return Animal(0.00042, 737, [
         side([(448, 540, 456, 610, 52), (475, 430, 485, 670, 122), (540, 365, 550, 685, 165), (640, 322, 640, 688, 185),
               (740, 312, 740, 690, 186), (840, 334, 840, 680, 170), (915, 358, 900, 645, 142), (960, 385, 945, 605, 108)],
              TRUNK),
@@ -199,12 +202,13 @@ def hedgehog() -> Animal:
         [(600, 560), (800, 560), (905, 540), (960, 520), (1090, 540)],
         {"Front": (78, [(822, 610), (806, 660), (814, 702), (830, 733)]), "Hind": (82, [(560, 610), (572, 660), (538, 702), (550, 733)])},
         Style(walk=1.0, run=1.4, walk_seconds=0.7, run_seconds=0.4, bound=False, lift=0.3, eat=(-12, -8, -6), rest="curl", call=8),
-        ears=[(898, 445, 105), (894, 400, 125)], eye=(984, 492, 52, 498, 26), covers=[], triangles=2100,
+        ears=[(898, 445, 105), (894, 400, 125)],
+        eye=Eye((1012, 488), 11, (26, 18, 14), open=0.9), dye=coats.hedgehog, fur=0.012, triangles=5000, texture=1024,
         spikes=lambda s, y, l: s < 950 and y < 640 - max(s - 640, 0) * 0.42, belly=685)
 
 
 def squirrel() -> Animal:
-    return Animal(0.00046, 848, (191, 1360), [
+    return Animal(0.00046, 848, [
         side([(530, 640, 545, 740, 45), (545, 580, 565, 765, 82), (590, 532, 625, 758, 112), (660, 497, 690, 735, 122),
               (750, 490, 760, 718, 116), (830, 492, 830, 716, 102), (900, 488, 900, 705, 90), (955, 505, 935, 688, 70),
               (995, 545, 965, 655, 42)], TRUNK),
@@ -223,12 +227,12 @@ def squirrel() -> Animal:
         [(640, 620), (840, 600), (920, 540), (960, 440), (1130, 460)],
         {"Front": (53, [(900, 600), (868, 685), (880, 770), (905, 843)]), "Hind": (100, [(625, 620), (650, 712), (528, 792), (560, 843)])},
         Style(walk=0.9, run=1.8, walk_seconds=0.5, run_seconds=0.36, lift=0.25, rest="sit_up", call=8),
-        tail=[(530, 700), (640, 450), (410, 390)], ears=[(950, 345, 76), (926, 170, 88)], eye=(1040, 407, 56, 413, 32),
-        triangles=2900, belly=720, fringe=13)
+        tail=[(530, 700), (640, 450), (410, 390)], ears=[(950, 345, 76), (926, 170, 88)],
+        eye=Eye((1036, 412), 17, (34, 22, 16), open=0.86), dye=coats.squirrel, foot="paw", head=0.88, fur=0.008, triangles=6000, texture=1024, belly=720)
 
 
 def marmot() -> Animal:
-    return Animal(0.00064, 764, (201, 1341), [
+    return Animal(0.00064, 764, [
         side([(464, 565, 480, 655, 58), (492, 500, 502, 695, 118), (560, 425, 570, 715, 152), (660, 368, 660, 710, 164),
               (760, 352, 760, 702, 162), (860, 348, 860, 688, 148), (935, 382, 928, 676, 122), (995, 445, 975, 636, 92),
               (1025, 505, 998, 588, 55)], TRUNK),
@@ -246,8 +250,8 @@ def marmot() -> Animal:
         {"Front": (66, [(925, 560), (890, 640), (898, 712), (920, 759)]), "Hind": (102, [(590, 580), (625, 660), (532, 728), (560, 759)])},
         Style(walk=0.9, run=1.5, walk_seconds=0.6, run_seconds=0.36, lift=0.25, eat=(-22, -4, -10), rest="crouch", call=20,
               extra=("stand",)),
-        tail=[(480, 600), (430, 640), (435, 720)], ears=[(928, 300, 74), (924, 262, 78)], eye=(1032, 300, 60, 303, 21),
-        triangles=2900, belly=705)
+        tail=[(480, 600), (430, 640), (435, 720)], ears=[(928, 300, 74), (924, 262, 78)],
+        eye=Eye((1040, 312), 9, (36, 24, 18), open=0.85), dye=coats.marmot, foot="paw", head=0.93, fur=0.015, triangles=6000, texture=1024, belly=705)
 
 
 def toes(ankle: tuple[float, float], l: float, tips: list[tuple], radius: float) -> list:
@@ -257,7 +261,7 @@ def toes(ankle: tuple[float, float], l: float, tips: list[tuple], radius: float)
 
 
 def chicken() -> Animal:
-    return Animal(0.00058, 866, (225, 1320), [
+    return Animal(0.00058, 866, [
         side([(560, 420, 565, 600, 55), (610, 375, 625, 670, 108), (680, 388, 690, 722, 150), (760, 388, 770, 738, 168),
               (840, 378, 850, 718, 168), (905, 372, 920, 675, 148), (965, 402, 965, 618, 112), (1000, 470, 992, 560, 58)],
              TRUNK),
@@ -266,6 +270,8 @@ def chicken() -> Animal:
         side([(1020, 228, 1008, 284, 28), (1042, 236, 1036, 281, 19), (1060, 254, 1056, 280, 10), (1069, 268, 1065, 281, 4)], HEAD),
         side([(926, 150, 940, 190, 9), (955, 141, 960, 190, 12), (985, 139, 985, 190, 12), (1013, 156, 1008, 190, 11),
               (1027, 172, 1020, 200, 8)], HEAD),
+        *(replace(path([(at, 176, 0, 10), (at - 3, 152, 0, 8), (at - 8, high, 0, 4)], HEAD, mirrored=False), like=4)
+          for at, high in ((938, 142), (958, 126), (980, 122), (1002, 130), (1022, 148))),
         path([(1003, 285, 16, 12), (1006, 315, 17, 16), (1008, 330, 17, 8)], HEAD),
         side([(630, 362, 630, 600, 72), (562, 278, 562, 578, 44), (506, 262, 512, 540, 30), (464, 322, 470, 488, 20),
               (444, 372, 446, 438, 9)], ["Hips", "Tail1"]),
@@ -275,11 +281,13 @@ def chicken() -> Animal:
         [(740, 560), (880, 520), (930, 420), (975, 270), (1066, 270)],
         {"Hind": (68, [(770, 630), (795, 715), (763, 832), (805, 862)])},
         Style(walk=1.1, run=2.0, walk_seconds=0.7, run_seconds=0.36, lift=0.32, eat=(-62, -10, -26), rest="crouch", call=16),
-        tail=[(630, 480), (540, 420), (460, 380)], eye=(988, 238, 36, 247, 24), triangles=2900, belly=735)
+        tail=[(630, 480), (540, 420), (460, 380)],
+        eye=Eye((994, 238), 9, (190, 96, 28), open=0.92, tilt=4), dye=coats.chicken, head=0.86, fur=0.0, is_bird=True, triangles=6000,
+        belly=735)
 
 
 def duck() -> Animal:
-    return Animal(0.0006, 864, (209, 1328), [
+    return Animal(0.0006, 864, [
         side([(445, 625, 450, 650, 34), (520, 562, 522, 685, 78), (600, 508, 600, 715, 122), (680, 457, 680, 738, 150),
               (760, 430, 760, 744, 165), (840, 422, 840, 740, 165), (910, 432, 918, 714, 150), (965, 450, 976, 680, 118),
               (1006, 490, 1010, 620, 74), (1022, 535, 1022, 580, 34)], TRUNK),
@@ -295,12 +303,13 @@ def duck() -> Animal:
         {"Hind": (70, [(765, 640), (778, 715), (727, 836), (800, 860)])},
         Style(walk=1.1, run=1.9, walk_seconds=0.7, run_seconds=0.4, lift=0.32, eat=(-60, -14, -20), rest="crouch", call=14,
               extra=("swim", "fly")),
-        tail=[(560, 610), (500, 630), (445, 638)], eye=(955, 252, 47, 254, 27), triangles=2500, belly=744, float_line=668,
-        wing=Wing((870, 480, 60), 565, 250, ((880, 470), (900, 560), (470, 555), (560, 610)), 5))
+        tail=[(560, 610), (500, 630), (445, 638)],
+        eye=Eye((948, 248), 10, (52, 34, 22), open=0.92, tilt=4), dye=coats.duck, head=0.80, fur=0.0, is_bird=True, triangles=6000, belly=744, float_line=668,
+        wing=Wing((870, 480, 60), 565, 250, coats.DUCK_WING, 5))
 
 
 def bird_small() -> Animal:
-    return Animal(0.00030, 814, (218, 1320), [
+    return Animal(0.00030, 814, [
         side([(565, 600, 575, 648, 45), (622, 522, 642, 658, 95), (690, 442, 710, 682, 138), (760, 372, 772, 698, 160),
               (828, 340, 835, 696, 166), (900, 340, 905, 688, 158), (958, 355, 958, 658, 134), (1000, 405, 1000, 580, 86),
               (1012, 445, 1012, 530, 46)], TRUNK),
@@ -315,12 +324,13 @@ def bird_small() -> Animal:
         {"Hind": (62, [(772, 640), (752, 705), (790, 801), (840, 812)])},
         Style(walk=1.6, run=2.4, walk_seconds=0.45, run_seconds=0.3, lift=0.3, eat=(-18, -14, -46), rest="crouch", hop=True, bob=2, call=16,
               extra=("fly",)),
-        tail=[(620, 620), (520, 690), (430, 728)], eye=(935, 311, 60, 316, 28), triangles=2300, belly=690, texture=512,
-        wing=Wing((850, 440, 60), 495, 230, ((860, 390), (900, 500), (570, 610), (640, 610)), 5))
+        tail=[(620, 620), (520, 690), (430, 728)],
+        eye=Eye((942, 304), 15, (24, 16, 12), open=0.94, tilt=4), dye=coats.bird_small, fur=0.0, is_bird=True, triangles=4500, belly=690, texture=1024,
+        wing=Wing((850, 440, 60), 495, 230, coats.ROBIN_WING, 5))
 
 
 def eagle() -> Animal:
-    return Animal(0.0011, 874, (218, 1328), [
+    return Animal(0.0011, 874, [
         side([(508, 625, 530, 672, 62), (562, 532, 602, 688, 102), (640, 462, 680, 700, 142), (718, 412, 760, 700, 166),
               (800, 365, 830, 680, 180), (880, 350, 890, 648, 180), (948, 355, 940, 615, 160), (1005, 385, 988, 578, 116),
               (1030, 425, 1012, 515, 66)], TRUNK),
@@ -337,30 +347,33 @@ def eagle() -> Animal:
         {"Hind": (72, [(820, 620), (795, 712), (805, 836), (855, 868)])},
         Style(walk=0.9, run=1.5, walk_seconds=0.9, run_seconds=0.6, lift=0.25, eat=(-45, -20, -30), rest="crouch", call=12,
               extra=("fly", "glide")),
-        tail=[(620, 680), (540, 760), (440, 845)], eye=(990, 190, 43, 195, 21), triangles=4500, belly=690, cut=411,
-        wing=Wing((900, 450, 60), 900, 330, ((950, 370), (960, 600), (470, 690), (640, 680)), 6))
+        tail=[(620, 680), (540, 760), (440, 845)],
+        eye=Eye((1000, 182), 8, (176, 120, 40), open=0.78, tilt=10), dye=coats.eagle, head=0.94, fur=0.0, is_bird=True, triangles=7000, belly=690,
+        wing=Wing((900, 450, 60), 900, 330, coats.EAGLE_WING, 6))
 
 
-def from_shapes(shape: dict, style: Style, extra: list) -> Animal:
-    """Hoftier ohne Konzeptbild: Masse aus lib/farm_shapes.py, Blatt aus tools/textures/paint_farm_animals.py."""
+def from_shapes(shape: dict, style: Style, extra: list, **look) -> Animal:
+    """Hoftier ohne Konzeptbild: Masse aus lib/farm_shapes.py."""
     front_at, front_leg = shape["front_leg"]
     hind_at, hind_leg = shape["hind_leg"]
     tubes = [side(shape["trunk"], TRUNK), side(shape["neck"], NECK), side(shape["head"], HEAD),
              side(front_leg, FRONT, at=front_at), side(hind_leg, HIND, at=hind_at)]
-    return Animal(shape["scale"], shape["ground"], farm_shapes.CENTERS, tubes + extra, shape["spine"], shape["joints"], style,
-                  tail=shape["tail"], ears=shape["ears"], eye=shape["eye"], belly=shape["belly"])
+    return Animal(shape["scale"], shape["ground"], tubes + extra, shape["spine"], shape["joints"], style,
+                  tail=shape["tail"], ears=shape["ears"], belly=shape["belly"], **look)
 
 
 def pig() -> Animal:
     shape = farm_shapes.PIG
     return from_shapes(shape, Style(walk_seconds=0.85, run_seconds=0.42, run=1.2, eat=(-34, 22, -10), call=10),
-                       [path(shape["tail_path"], TAIL, mirrored=False), front(shape["ears_front"], EAR)])
+                       [path(shape["tail_path"], TAIL, mirrored=False), front(shape["ears_front"], EAR)],
+                       eye=Eye((1166, 418), 8, (92, 74, 58), open=0.6, tilt=10), dye=coats.pig, foot="hoof", slim=0.92, muscles=0.5, fur=0.010, strands=(0.10, 0.05))
 
 
 def cat() -> Animal:
     shape = farm_shapes.CAT
     return from_shapes(shape, Style(walk_seconds=0.7, run_seconds=0.38, run=1.6, eat=(-70, 26, -22), rest="sit", call=10),
-                       [path(shape["tail_path"], TAIL, mirrored=False), front(shape["ears_front"], EAR)])
+                       [path(shape["tail_path"], TAIL, mirrored=False), front(shape["ears_front"], EAR)],
+                       eye=Eye((1052, 398), 13, (134, 142, 62), "tall", open=0.80, tilt=20), dye=coats.cat, foot="paw", slim=0.92, muscles=0.5, head=0.80, fur=0.010)
 
 
 ANIMALS = {"animal_cow": cow, "animal_goat": goat, "animal_sheep": sheep, "animal_deer": deer, "animal_fox": fox,

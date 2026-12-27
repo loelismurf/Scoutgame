@@ -107,17 +107,18 @@ def load(path: Path) -> np.ndarray:
     return pixels.reshape(height, width, 4)[::-1].copy()
 
 
-def save(name: str, pixels: np.ndarray, is_normal: bool = False, has_alpha: bool = False) -> None:
+def save(name: str, pixels: np.ndarray, is_normal: bool = False, has_alpha: bool = False, is_jpeg: bool = False) -> None:
+    """is_jpeg: viel kleinere Datei, für Reliefs mit feinem Rauschen (Fell)."""
     height, width = pixels.shape[:2]
     if pixels.shape[2] == 3:
         pixels = np.dstack([pixels, np.ones((height, width), dtype=np.float32)])
     image = bpy.data.images.new(name, width, height, alpha=has_alpha)
     image.alpha_mode = "STRAIGHT"
     image.pixels.foreach_set(np.clip(pixels[::-1], 0.0, 1.0).astype(np.float32).ravel())
-    path = TARGET / f"{name}.png"
+    path = TARGET / f"{name}.{'jpg' if is_jpeg else 'png'}"
     image.filepath_raw = str(path)
-    image.file_format = "PNG"
-    image.save()
+    image.file_format = "JPEG" if is_jpeg else "PNG"
+    image.save(quality=90)
     bpy.data.images.remove(image)
     write_import_settings(path, is_normal, has_alpha)
     print(f"[model_textures] {path.relative_to(REPO_ROOT).as_posix()}: {width} × {height}")

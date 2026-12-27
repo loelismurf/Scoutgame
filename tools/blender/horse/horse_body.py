@@ -127,7 +127,7 @@ class Part:
 def horse() -> animal.Animal:
     """Skelett und Bewegungen; die Schläuche geben den Knochen ihre Bereiche."""
     shape = farm_shapes.HORSE
-    return animal.Animal(shape["scale"], GROUND, farm_shapes.CENTERS, TUBES + [TAIL_CORE], shape["spine"], shape["joints"],
+    return animal.Animal(shape["scale"], GROUND, TUBES + [TAIL_CORE], shape["spine"], shape["joints"],
                          Style(walk_seconds=1.35, run_seconds=0.62, run=1.25, eat=(-92, 66, -5), call=16, run_tail=-32.0, extra=("trot", "canter", "leap")),
                          tail=shape["tail"], ears=shape["ears"], belly=562)
 

@@ -56,6 +56,8 @@ var _human_at: Vector3 = Vector3.INF
 var _frightened: bool = false
 var _walked: float = 0.0
 var _is_left_step: bool = false
+var _fur_reach: float = 0.0
+var _fur_layers: int = 0
 
 
 ## Vor dem Einfügen in den Baum aufrufen.
@@ -77,6 +79,7 @@ func _ready() -> void:
 	for mesh: Node in _model.find_children("*", "GeometryInstance3D", true, false):
 		if data.home != AnimalData.Home.SKY:
 			(mesh as GeometryInstance3D).visibility_range_end = MODEL_VIEW_DISTANCE
+	_fur_reach = AnimalFur.reach_of(_model) * size
 	if data.body_radius > 0.0:
 		_body = make_body(data, size)
 		add_child(_body)
@@ -110,6 +113,7 @@ func _process(delta: float) -> void:
 ## Der nächste Mensch (vom AnimalHerd mehrmals pro Sekunde). speed: wie schnell er sich bewegt.
 func notice_human(human: Vector3, speed: float) -> void:
 	_human_at = human
+	_update_fur(global_position.distance_to(human))
 	if data.home == AnimalData.Home.SKY:
 		return
 	var distance: float = global_position.distance_to(human)
@@ -122,6 +126,15 @@ func notice_human(human: Vector3, speed: float) -> void:
 	elif _is_greeting_near(distance) and state == State.PAUSE and _player.assigned_animation != data.greet_move:
 		_time_left = _rng.randf_range(data.pause_seconds.x, data.pause_seconds.y)
 		_play(data.greet_move)
+
+
+# Einzelne Haare nur bei Tieren in der Nähe. Der Rand ist breiter als eine Prüfung weit, damit das Fell nicht flackert.
+func _update_fur(distance: float) -> void:
+	var limit: float = _fur_reach * (1.15 if _fur_layers > 0 else 1.0)
+	var layers: int = Graphics.current_profile().fur_layers if distance < limit else 0
+	if layers != _fur_layers:
+		_fur_layers = layers
+		AnimalFur.put_on(_model, layers)
 
 
 ## Welche Bewegung läuft gerade?

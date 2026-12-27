@@ -18,6 +18,7 @@ detail_distance_factor = 0.75
 cover_distance = 70.0
 cover_density = 1.0
 cover_thinning = 1.0
+fur_layers = 8
 near_detail_reach = 28.0
 fog_density = 0.001
 effects_amount = 1.0

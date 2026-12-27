@@ -45,6 +45,8 @@ const COMPATIBILITY: String = "gl_compatibility"
 ## Genauigkeit der Menschen: 1 = jede Falte, Poren und Stoffgewebe. Kleiner = dieselben Figuren mit weniger Dreiecken; unter
 ## 0.75 auch ohne Poren und Gewebe (figure_detail in human_skin.gdshader und player_clothes.gdshader).
 @export_range(0.05, 1.0, 0.05) var figure_detail: float = 1.0
+## Fell der Tiere in der Nähe: So viele Schichten Haare liegen über der Haut (scripts/world/animals/animal_fur.gd). 0 = aus.
+@export_range(0, 32, 1) var fur_layers: int = 0
 
 ## Menge der Partikel (Rauch, Funken, Blätter, Regenringe): 1 = alle.
 @export_range(0.1, 1.0, 0.05) var effects_amount: float = 1.0

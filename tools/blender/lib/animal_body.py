@@ -14,7 +14,7 @@ import numpy as np
 from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 
-VOXEL: float = 3.0              # Feinheit der Haut in Bildpunkten
+VOXEL: float = 2.2              # Feinheit der Haut in Bildpunkten
 BETWEEN: int = 8                # Zwischenschritte von Querschnitt zu Querschnitt
 SIDES: int = 24
 
@@ -27,6 +27,7 @@ class Tube:
     mirrored: bool = False      # auch auf der anderen Seite (Beine, Ohren)
     faces_front: bool = False   # Farbe nur aus der Vorder- und Rückansicht (Ohren)
     borders: list[float] = field(default_factory=list)      # ab diesem Querschnitt übernimmt der nächste Knochen
+    like: int = -1              # zählt für die Farbe als dieser andere Schlauch (Zehen zum Bein, Muskeln zum Rumpf)
 
     @property
     def is_apart(self) -> bool:
@@ -63,6 +64,17 @@ def path(points: list[tuple], bones: list[str], mirrored: bool = True) -> Tube:
     first /= np.linalg.norm(first, axis=1, keepdims=True)
     second = np.cross(along, first)
     return Tube(np.hstack([data[:, :3], first * data[:, 3:], second * data[:, 3:]]), list(bones), mirrored)
+
+
+def knob(s: float, y: float, l: float, size: tuple[float, float, float], bone: str, like: int, tilt: float = 0.0) -> Tube:
+    """Eine Wölbung unter der Haut, beidseitig: Muskel oder Knochen. size: halbe Ausdehnung nach vorn, hoch und seitlich."""
+    turn = math.radians(tilt)
+    along, up = np.array([math.cos(turn), math.sin(turn), 0.0]), np.array([-math.sin(turn), math.cos(turn), 0.0])
+    rows = []
+    for t in (-0.85, -0.5, 0.0, 0.5, 0.85):
+        wide = math.sqrt(1 - t * t)
+        rows.append(np.concatenate([np.array([s, y, l]) + along * size[0] * t, up * size[1] * wide, [0, 0, size[2] * wide]]))
+    return Tube(np.array(rows), [bone], True, like=like)
 
 
 def refine(rows: np.ndarray) -> np.ndarray:
@@ -140,6 +152,7 @@ def build_skin(tubes: list[Tube], triangle_count: int, wool: int | None = None) 
                     np.vstack([skin.triangles, tail.triangles + len(skin.points)]),
                     np.concatenate([skin.tube_of, tail.tube_of]), skin.weights + tail.weights)
     skin.source = skin.points[:, :2].copy()
+    skin.tube_of = np.array([tube.like if tube.like >= 0 else i for i, tube in enumerate(tubes)])[skin.tube_of]
     return skin
 
 
@@ -157,7 +170,7 @@ def _melt(parts: list, triangle_count: int, wool: int | None) -> Skin:
     remesh = obj.modifiers.new("Remesh", "REMESH")
     remesh.mode, remesh.voxel_size, remesh.use_smooth_shade = "VOXEL", VOXEL / 100.0, True
     smooth = obj.modifiers.new("Smooth", "SMOOTH")
-    smooth.factor, smooth.iterations = 0.5, 8
+    smooth.factor, smooth.iterations = 0.5, 9
     _apply(obj)
     dense = KDTree(len(obj.data.vertices))
     dense_normals = [v.normal.copy() for v in obj.data.vertices]
@@ -197,11 +210,11 @@ def _apply(obj: bpy.types.Object) -> None:
 def _add_curls(work: bmesh.types.BMesh, rows: np.ndarray) -> None:
     """Locken: viele kleine Kugeln, die halb aus dem Körper schauen."""
     rng = random.Random(4)
-    for _ in range(420):
+    for _ in range(1300):
         row = rows[rng.randrange(len(rows))]
         angle = rng.uniform(0, 2 * math.pi)
         spot = (row[:3] + (row[3:6] * math.cos(angle) + row[6:] * math.sin(angle)) * 0.95) / 100.0
-        made = bmesh.ops.create_icosphere(work, subdivisions=2, radius=rng.uniform(0.17, 0.27))
+        made = bmesh.ops.create_icosphere(work, subdivisions=2, radius=rng.uniform(0.10, 0.17))
         bmesh.ops.translate(work, verts=made["verts"], vec=spot)
 
 
