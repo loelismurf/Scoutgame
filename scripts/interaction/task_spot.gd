@@ -58,6 +58,11 @@ func is_needed() -> bool:
 	return false
 
 
+## Nochmals prüfen, ob es hier etwas zu tun gibt (z. B. wenn das Lager rundherum jemand anderem gehört).
+func refresh() -> void:
+	_update(true)
+
+
 ## Hat man die Arbeit hier schon gemacht (und es gibt sie noch nicht wieder)?
 func is_done() -> bool:
 	return _is_done
@@ -94,7 +99,8 @@ func _update(animate: bool) -> void:
 	if done != _is_done or not animate:
 		_is_done = done
 		_show_done(done, animate)
-	_interactable.enabled = needed or (in_group and not (done and clears_away))
+	# In einem fremden Lager gibt es für einen selbst nichts zu tun.
+	_interactable.enabled = not CampSite.is_foreign(self) and (needed or (in_group and not (done and clears_away)))
 
 
 func _compute_done() -> bool:
