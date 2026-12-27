@@ -6,32 +6,46 @@
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2_step")
 kind = 2
-prompt = "Du siehst am anderen Ufer: — — / — — — / — — / — — —. Welches Wort ist es? M hat zwei Striche, O hat drei."
+prompt = "Am anderen Ufer blinkt es. Klick die Zeichen der Reihe nach an: Welches Wort ist es? M hat zwei Striche, O hat drei."
+exam_prompt = "Am anderen Ufer blinkt es. Welches Wort ist es?"
 answer = "MOMO"
+shown = "-- --- -- ---"
 explanation = "M und O bestehen nur aus Strichen."
 
 [sub_resource type="Resource" id="step_2"]
 script = ExtResource("2_step")
 kind = 2
-prompt = "Du hörst: • — / • • • / —. Welches Wort wird gemorst? Ein S sind drei Punkte."
+prompt = "Und welches Wort ist das? Ein S sind drei Punkte."
+exam_prompt = "Und welches Wort ist das?"
 answer = "AST"
+shown = ".- ... -"
 explanation = "Erst die Buchstaben aufschreiben, dann lesen."
 
 [sub_resource type="Resource" id="step_3"]
 script = ExtResource("2_step")
 kind = 3
 prompt = "Sende PFADI. P: kurz lang lang kurz, F: kurz kurz lang kurz, A: kurz lang, D: lang kurz kurz, I: kurz kurz."
+exam_prompt = "Sende PFADI."
 answer = ".--. ..-. .- -.. .."
 explanation = "Stark! Mit etwas Übung schaffst du es ohne Zettel."
 
 [sub_resource type="Resource" id="step_4"]
+script = ExtResource("2_step")
+kind = 2
+prompt = "Klick die Zeichen an und schau auf die Morsekarte: Bei einem Punkt folgst du der gestrichelten Linie, bei einem Strich der ausgezogenen. Welcher Buchstabe ist es?"
+exam_prompt = "Welcher Buchstabe ist es?"
+answer = "C"
+shown = "-.-."
+explanation = "Strich zum T, Punkt zum N, Strich zum K, Punkt zum C. Druck dir die Karte aus: In A6 passt sie in die Tasche der Pfadiuniform."
+
+[sub_resource type="Resource" id="step_5"]
 script = ExtResource("2_step")
 kind = 0
 prompt = "Womit kannst du nachts über den See morsen?"
 options = Array[String](["Mit der Taschenlampe", "Mit einem Halstuch", "Mit einem Knoten"])
 explanation = "Licht reicht weit. Halt die Hand davor und lass das Licht kurz oder lang durch."
 
-[sub_resource type="Resource" id="step_5"]
+[sub_resource type="Resource" id="step_6"]
 script = ExtResource("2_step")
 kind = 0
 prompt = "Du hast dich vertippt. Was sendest du?"
@@ -45,6 +59,7 @@ topic = "uebermitteln"
 display_name = "Morsen: ganze Wörter"
 order_index = 2
 intro = "Jetzt wird es schneller. Hör und schau genau hin."
-steps = Array[ExtResource("2_step")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3"), SubResource("step_4"), SubResource("step_5")])
+sheet = "morsebaum"
+steps = Array[ExtResource("2_step")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3"), SubResource("step_4"), SubResource("step_5"), SubResource("step_6")])
 reward_xp = 30
 reward_skills = Array[String](["team", "organisation"])

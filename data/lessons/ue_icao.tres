@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="LessonData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/lesson_data.gd" id="1_lesson"]
+[ext_resource type="Script" path="res://scripts/data_types/lesson_step.gd" id="2_step"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Warum gibt es neben Anna, Berta und Cäsar noch das ICAO-Alphabet?"
+options = Array[String](["Damit man sich auf der ganzen Welt versteht", "Weil es kürzer ist", "Damit es geheim bleibt"])
+picture = "icao:"
+explanation = "ICAO ist die Internationale Zivilluftfahrt-Organisation. Schau dir die Wörter an: Das erste Zeichen ist immer der Buchstabe."
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Du buchstabierst WALD. Was sagst du?"
+options = Array[String](["Whiskey, Alfa, Lima, Delta", "Wilhelm, Anna, Leopold, Daniel", "Whiskey, Alfa, Lima, Tango"])
+picture = "icao:"
+explanation = "Alfa schreibt man hier mit f, damit es alle richtig aussprechen."
+
+[sub_resource type="Resource" id="step_3"]
+script = ExtResource("2_step")
+kind = 2
+prompt = "Du hörst: Charlie, Alfa, Mike, Papa. Welches Wort ist es?"
+answer = "CAMP"
+explanation = "C, A, M, P. Von jedem Wort zählt der erste Buchstabe."
+
+[sub_resource type="Resource" id="step_4"]
+script = ExtResource("2_step")
+kind = 2
+prompt = "Und jetzt: Kilo, November, Oscar, Tango, Echo, November. Welches Wort ist es?"
+answer = "KNOTEN"
+explanation = "Schreib beim Zuhören gleich mit, dann geht kein Buchstabe verloren."
+
+[sub_resource type="Resource" id="step_5"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Welches Wort steht für Q?"
+options = Array[String](["Quebec", "Quelle", "Quartett"])
+explanation = "Quebec ist eine Provinz in Kanada."
+
+[sub_resource type="Resource" id="step_6"]
+script = ExtResource("2_step")
+kind = 0
+prompt = "Auch Zahlen spricht man im Funk besonders aus. Was heisst «Niner»?"
+options = Array[String](["9", "0", "5"])
+explanation = "Aus «nine» wird «niner» und aus «three» wird «tree». So verwechselt sie im Rauschen niemand."
+
+[resource]
+script = ExtResource("1_lesson")
+id = "ue_icao"
+topic = "uebermitteln"
+display_name = "ICAO-Alphabet"
+order_index = 8
+intro = "Piloten, Schiffe und Rettungsdienste buchstabieren auf der ganzen Welt gleich: Jeder Buchstabe hat ein Wort."
+steps = Array[ExtResource("2_step")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3"), SubResource("step_4"), SubResource("step_5"), SubResource("step_6")])
+reward_xp = 30
+reward_skills = Array[String](["team", "organisation"])

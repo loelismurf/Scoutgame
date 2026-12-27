@@ -683,8 +683,13 @@ Doku zu U1 bis U9: [Ausbildung und Kurse](../gameplay/ausbildung-und-kurse.md).
 | U4 | Danach dieselbe Strasse | Absperrung weg, Kapitel 1 abgeschlossen, «Hinaus ins Land» läuft | ☐ | |
 | U5 | «Hinaus ins Land» spielen | Dorf, Vereinstafel, Kurs | ☐ | |
 | U6 | Je ein Dorf, einen Weiler und ein Alpdorf ansehen | Feuerstelle, Übungsposten, Vereins- und Knotentafel, nichts steht im Weg | ☐ | |
-| U7 | Alle 19 Kurse durchgehen | Texte stimmen, Zeichnungen passen, drei Abzeichen | ☐ | |
+| U7 | Alle 23 Kurse durchgehen | Texte stimmen, Zeichnungen passen, drei Abzeichen | ☐ | |
 | U8 | Morsetaste mit Maus und Leertaste | Kurz = Punkt, halten = Strich, Fehler beginnt neu | ☐ | |
+| U8b | Kurs «Morsen: die ersten Zeichen», A und N senden | Merkhilfe erklärt die Silben, das O in a-T**O**M und N**O**-ra ist fett | ☐ | |
+| U8c | Morsekurs beim Üben, «Morsekarte zeigen», «Drucken (A6)», mit 100 % drucken | Browser öffnet sich, Karte misst 148 × 105 mm und ist gut lesbar | ☐ | |
+| U8d | Morsekurs im Modus «Prüfung», nur mit der ausgedruckten Karte | Keine Karte und keine Hinweise im Spiel, am Schluss Fehlversuche und ★ in der Liste | ☐ | |
+| U8e | «Morsen: empfangen» und «Morsen: Zahlen» üben: «Abspielen» drücken, selbst morsen | Lampe, Ton und Weg auf der Karte laufen gleichzeitig, beim Morsen leuchtet der Weg schon beim Drücken, Tempo angenehm, Ton nicht zu laut und ohne Knacken | ☐ | |
+| U8f | «Morsen: ganze Wörter» und «Morsen mit Flaggen» üben, Zeichen und Figuren anklicken | Die Karte zeigt den Weg bis zum angeklickten Zeichen | ☐ | |
 | U9 | Aufgaben der Leute im Dorf (Kurse, Höck) | Annehmbar, wiederholbar, je 40 XP | ☐ | |
 | U10 | V und H drücken | V: Mauszeiger frei, Figur steht; H: Minikarte weg und wieder da | ☐ | |
 | U11 | Im Rucksack und an der Werkbank über einen Rohstoff fahren | Es steht, woher er kommt | ☐ | |

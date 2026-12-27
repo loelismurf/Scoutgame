@@ -1386,3 +1386,14 @@ Vorlage für neue Einträge:
 - Alternativen: alle Zonen vorab berechnen und mitliefern (rund 1 GB, bei jeder Änderung der Welt neu); C++-Erweiterung für das Gelände (erst nötig, wenn
   das hier nicht reicht, siehe E-101); alle Bäume in 32-m-Blöcken (5300 statt 3300 Zeichenaufrufe, ruckelte wieder).
 - Folgen: 2 von 1441 Bildern über 25 ms auf derselben Strecke, das längste 30 statt 67 ms. Wer auf Kollision weit weg vom Spieler angewiesen ist, muss `height_at()` benutzen.
+
+## E-111: Karten zum Drucken sind SVG-Dateien, gedruckt wird über den Browser
+
+- Datum: 2026-12-27
+- Anlass: Der Morsebaum soll im Kurs zu sehen sein und als A6-Karte in die Tasche der Pfadiuniform passen.
+- Entscheid: Eine SVG-Datei in `assets/print/` ist Vorlage für beides. Godot wandelt sie nicht um (`importer="keep"`), sonst fehlt das Original im
+  fertigen Spiel. `PrintSheet` zeichnet daraus das Bild im Fenster und schreibt SVG und Druckseite nach `user://druck/`.
+- Entscheid: Drucken öffnet die Druckseite im Browser, denn Godot kann nicht drucken. Die Seite enthält alles selbst und braucht kein Internet.
+- Entscheid: Die Texte in der SVG sind Umrisse. Godot zeigt keinen SVG-Text an, und die Karte sieht so auf jedem Computer gleich aus.
+- Alternativen: Grafik der Pfadi Lachen übernehmen (Rechte unklar, kein SVG); PNG (unscharf beim Drucken); PDF (im Spiel nicht anzeigbar).
+- Folgen: Texte auf der Karte lassen sich nicht über `texte.csv` übersetzen; für andere Sprachen braucht es eine eigene Datei.

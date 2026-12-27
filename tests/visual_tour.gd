@@ -939,7 +939,7 @@ func _tour_training() -> void:
 	await _save("t1_anleitung_ende")
 	await _photo_near(_node("Interactables/UebungspostenHeim"), _node("Interactables/UebungspostenHeim").global_basis * Vector3(1.4, 1.8, 4.5), 1.0, "t2_posten_heim")
 	var panel: LessonPanel = _main.get_node("HUD/Root/Menus/LessonPanel")
-	for shot: Array in [["eh_notfall", 0], ["ue_morsen", 5], ["ue_semaphor", 3], ["ue_geheimschrift", 3], ["ue_wegzeichen", 3], ["ds_planung", 2], ["ds_wetter", 2]]:
+	for shot: Array in [["eh_notfall", 0], ["ue_morsen", 5], ["ue_flaggen", 0], ["ue_flaggen", 4], ["ue_flaggen", 5], ["ue_icao", 1], ["ue_semaphor", 3], ["ue_geheimschrift", 3], ["ue_wegzeichen", 3], ["ds_planung", 2], ["ds_wetter", 2]]:
 		var lesson: LessonData = GameData.get_lesson(shot[0])
 		panel.open_topic(lesson.topic)
 		panel.start(lesson)
@@ -948,7 +948,72 @@ func _tour_training() -> void:
 		if shot[1] > 0:
 			panel._show_step()
 		_hud.open_panel(panel)
-		await _save("t3_" + shot[0])
+		await _save("t3_%s_%d" % shot)
+	var morse: LessonData = GameData.get_lesson("ue_morsen")
+	_hud.close_panel()
+	panel.open_topic(morse.topic)
+	panel.start(morse)
+	_hud.open_panel(panel)
+	for index: int in 5:  # nach dem A und dem N: Merkhilfe mit fettem O
+		panel.give_answer(morse.steps[index].right_answer())
+		if index >= 3:
+			await _save("t3_merkhilfe_%d" % index)
+	panel.start(morse)
+	panel.give_answer(morse.steps[0].right_answer())
+	panel.show_sheet(true)
+	panel._show_step()
+	await _save("t3_morsekarte_ueben")
+	var flags: LessonData = GameData.get_lesson("ue_flaggen")
+	panel.start(flags)
+	for index: int in 5:
+		panel.give_answer(flags.steps[index].right_answer())
+	panel._show_step()
+	await _save("t3_morsekarte_flaggen")
+	panel.start(flags)
+	for index: int in 4:
+		panel.give_answer(flags.steps[index].right_answer())
+	panel._show_step()
+	for child: Node in panel._task.get_children():
+		if child is LessonPicture:
+			child.pick(5)
+	await _save("t3_flaggen_anklicken")
+	panel.start(GameData.get_lesson("ue_morsen_2"))
+	for child: Node in panel._task.get_children():
+		if child is MorseSigns:
+			child.pick(4)
+	await _save("t3_zeichen_anklicken")
+	panel.start(morse)
+	for index: int in 3:
+		panel.give_answer(morse.steps[index].right_answer())
+	panel._show_step()
+	for child: Node in panel._task.get_children():
+		if child is MorseKey:
+			child.add_sign(".")
+			child.holding.emit("-")
+	await _save("t3_selber_morsen")
+	var numbers: LessonData = GameData.get_lesson("ue_morsen_zahlen")
+	panel.start(numbers)
+	for index: int in 4:
+		panel.give_answer(numbers.steps[index].right_answer())
+	await _save("t3_zahlen_geloest")  # Weg zur 4, grün
+	panel._show_step()
+	for child: Node in panel._task.get_children():
+		if child is MorsePlayback:  # mitten in der 8, dritter Strich leuchtet
+			child.start()
+			child.set_process(false)
+			child._index = 4
+			child._enter()
+	await _save("t3_zahlen_empfangen")
+	panel.start(morse, true)
+	await _save("t3_pruefung_start")
+	for step: LessonStep in morse.steps.slice(0, 3):
+		panel.give_answer(step.right_answer())
+	panel._show_step()
+	await _save("t3_pruefung")
+	for step: LessonStep in morse.steps.slice(3):
+		panel.give_answer(step.right_answer())
+	Server.raise_stat(Server.LOCAL_PLAYER_ID, LessonData.EXAM_PREFIX + morse.id, 1)  # hier steht kein Posten: Stern von Hand
+	await _save("t3_pruefung_ende")
 	_hud.close_panel()
 	await _photo(Vector3(484, 3.0, -92), Vector3(497, 1.2, -92), "t4_absperrung")
 	var planner: WildPlanner = GameWorld.of(self).streamer.sampler.planner

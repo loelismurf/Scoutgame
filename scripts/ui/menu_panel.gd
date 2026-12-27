@@ -59,6 +59,19 @@ func make_label(text: String, font_size: int = 18) -> Label:
 	return label
 
 
+## Wie make_label, aber mit Auszeichnung im Text: [b]fett[/b].
+func make_rich_label(text: String, font_size: int = 18) -> RichTextLabel:
+	var label := RichTextLabel.new()
+	label.bbcode_enabled = true
+	label.fit_content = true
+	label.scroll_active = false
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.text = text
+	label.add_theme_font_size_override("normal_font_size", font_size)
+	label.add_theme_font_size_override("bold_font_size", font_size)
+	return label
+
+
 func _build_frame() -> void:
 	var layout := VBoxContainer.new()
 	layout.add_theme_constant_override("separation", 12)
