@@ -25,7 +25,7 @@ BLUEBERRY: ms.Color = hs.paint(0.24, 0.27, 0.42)
 RASPBERRY: ms.Color = hs.paint(0.72, 0.16, 0.24)
 LEAF: ms.Color = hs.paint(0.36, 0.50, 0.20)
 CRUST: ms.Color = hs.paint(0.74, 0.42, 0.15)
-SACKING: ms.Color = hs.paint(0.80, 0.66, 0.47)
+SACKING: ms.Color = hs.paint(0.72, 0.63, 0.50)
 
 
 def leaf(part: ms.Part, base, tip, wide: float, color: ms.Color = LEAF, lift: float = 0.0) -> None:
@@ -36,7 +36,7 @@ def leaf(part: ms.Part, base, tip, wide: float, color: ms.Color = LEAF, lift: fl
     for a, b in ((base, middle - side), (middle - side, tip), (tip, middle + side), (middle + side, base)):
         light = 1.0 if (a - base).length < 1e-6 or (b - tip).length < 1e-6 else 0.82
         for corners in ((a, b, middle), (b, a, middle)):
-            part.face(list(corners), [(0.1, 0.1), (0.2, 0.1), (0.15, 0.2)], "plaster", tuple(c * light for c in color))
+            part.face(list(corners), [(0.1, 0.1), (0.2, 0.1), (0.15, 0.2)], "smooth", tuple(c * light for c in color))
 
 
 def holz() -> None:
@@ -77,7 +77,7 @@ def fasern() -> None:
         for turn in (Vector((0, 0.0042, 0.001)), Vector((0, 0.001, 0.0042))):
             rows = [[p - turn * (0.3 if i in (0, 4) else 1), p + turn * (0.3 if i in (0, 4) else 1)] for i, p in enumerate(spots)]
             for flip in (False, True):
-                pp.surface(item.part, rows, "plaster", 0.3, tuple(c * light for c in straw), flip=flip)
+                pp.surface(item.part, rows, "tinted", 0.3, tuple(c * light for c in straw), flip=flip)
     cs.wrap(item.part, (0, 0, 0.045), (1, 0, 0), 0.024, 4, 0.0045)
     item.save()
 
@@ -121,7 +121,7 @@ def farbe() -> None:
     paint = hs.paint(0.62, 0.19, 0.17)
     it.turned(item.part, [(0.052, 0.0), (0.054, 0.003), (0.054, 0.108), (0.058, 0.111), (0.058, 0.116), (0.052, 0.117)], STEEL, 16)
     it.turned(item.part, [(0.052, 0.095), (0.052, 0.117)], tuple(c * 0.6 for c in STEEL), 16, flip=True)
-    pp.disc(item.part, at(0, 0, 0.098), 0.0525, "plaster", 16, 0.4, paint)
+    pp.disc(item.part, at(0, 0, 0.098), 0.0525, "tinted", 16, 0.4, paint)
     for turn, long in ((0.5, 0.040), (0.8, 0.022), (2.3, 0.030)):
         out = Vector((math.cos(turn), math.sin(turn), 0))
         pp.painted_tube(item.part, [out * 0.056 + Vector((0, 0, 0.117)), out * 0.0565 + Vector((0, 0, 0.117 - long))], 0.005, paint, 5)
@@ -147,7 +147,7 @@ def beeren() -> None:
                 blob(item.part, middle + out * 0.0095, (0.008, 0.008, 0.008), tuple(c * rng.uniform(0.9, 1.25) for c in RASPBERRY), 5, 3)
         else:
             blob(item.part, middle, (0.0245, 0.0245, 0.0225), BLUEBERRY, 9, 6, 0.6)
-            pp.disc(item.part, Matrix.Translation(middle + Vector((0, 0, 0.0114))), 0.0045, "plaster", 6, 0.2, tuple(c * 0.4 for c in BLUEBERRY))
+            pp.disc(item.part, Matrix.Translation(middle + Vector((0, 0, 0.0114))), 0.0045, "tinted", 6, 0.2, tuple(c * 0.4 for c in BLUEBERRY))
     leaf(item.part, (-0.012, -0.02, 0.03), (-0.045, -0.045, 0.035), 0.026, lift=0.004)
     leaf(item.part, (-0.02, -0.005, 0.03), (-0.058, 0.0, 0.026), 0.024, tuple(c * 0.85 for c in LEAF), lift=0.004)
     item.save()
@@ -159,11 +159,11 @@ def mehl() -> None:
     rings = [[Vector((math.cos(k / 14 * math.tau) * r * (1.03 if k % 2 else 0.97), math.sin(k / 14 * math.tau) * r * 0.82 * (1.03 if k % 2 else 0.97), z)) for k in range(14)] for r, z in rows]
     pp.surface(item.part, rings, "cloth", 0.5, SACKING, closed=True, shade=lambda i, j: 0.72 + 0.04 * min(i, 7) if j % 2 else 0.66 + 0.04 * min(i, 7))
     heap = [[Vector((math.cos(k / 14 * math.tau) * r, math.sin(k / 14 * math.tau) * r * 0.82, z)) for k in range(14)] for r, z in ((0.066, 0.143), (0.050, 0.160), (0.028, 0.176), (0.002, 0.182))]
-    pp.surface(item.part, heap, "plaster", 0.3, hs.paint(0.97, 0.95, 0.90), closed=True)
+    pp.surface(item.part, heap, "tinted", 0.3, hs.paint(0.97, 0.95, 0.90), closed=True)
     scoop = at(0.085, 0.055, 0.016) @ Matrix.Rotation(0.5, 4, "Z") @ Matrix.Rotation(1.05, 4, "Y")
     half = [[scoop @ Vector((math.cos(a) * 0.018, math.sin(a) * 0.020, z)) for a in [math.pi * (1.0 + k / 6) for k in range(7)]] for z in (-0.035, 0.03)]
     for flip in (False, True):
-        pp.surface(item.part, half, "plaster", 0.3, hs.paint(0.66, 0.44, 0.24), flip=flip)
+        pp.surface(item.part, half, "tinted", 0.3, hs.paint(0.66, 0.44, 0.24), flip=flip)
     it.stick(item.part, [scoop @ Vector((0, -0.008, z)) for z in (0.028, 0.045, 0.085)], [0.017, 0.006, 0.007], sides=7)
     item.save()
 
@@ -171,7 +171,7 @@ def mehl() -> None:
 def milch() -> None:
     item = Item("milch")
     it.turned(item.part, [(0.030, 0.0), (0.033, 0.004), (0.033, 0.085), (0.028, 0.104), (0.020, 0.122)], hs.paint(0.97, 0.95, 0.90), 14)
-    pp.disc(item.part, at(0, 0, 0.122), 0.020, "plaster", 14, 0.4, hs.paint(0.97, 0.95, 0.90))
+    pp.disc(item.part, at(0, 0, 0.122), 0.020, "tinted", 14, 0.4, hs.paint(0.97, 0.95, 0.90))
     pp.lathe(item.part, NONE, [(0.032, 0.0), (0.0355, 0.004), (0.0355, 0.086), (0.030, 0.108), (0.0215, 0.128), (0.0205, 0.148), (0.023, 0.152)], "clear_glass", 14, 1.0, (0.95, 0.97, 1.0))
     it.turned(item.part, [(0.0245, 0.150), (0.0255, 0.153), (0.0245, 0.162), (0.0, 0.164)], STEEL, 14)
     item.save()
@@ -187,21 +187,21 @@ def gemuese() -> None:
         a, b, s = rows[int(t)], rows[min(int(t) + 1, len(rows) - 1)], t - int(t)
         r, z = a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s
         points = [Vector((math.cos(k / sides * math.tau) * (r + (0.004 if (k + i) % 2 else -0.004)), math.sin(k / sides * math.tau) * (r + (0.004 if (k + i) % 2 else -0.004)), z + 0.008)) for k in range(sides + 1)]
-        ms.tube(item.part, points, [0.0085] * len(points), 5, "plaster", tile=0.3, colors=[tuple(c * (0.85 + 0.3 * (k % 2)) for c in weave) for k in range(sides + 1)])
+        ms.tube(item.part, points, [0.0085] * len(points), 5, "smooth", tile=0.3, colors=[tuple(c * (0.85 + 0.3 * (k % 2)) for c in weave) for k in range(sides + 1)])
     it.turned(item.part, [(0.08, 0.002), (0.118, 0.10)], tuple(c * 0.45 for c in weave), 14, flip=True)
-    pp.disc(item.part, at(0, 0, 0.085), 0.115, "plaster", 14, 0.4, hs.paint(0.20, 0.13, 0.08))
+    pp.disc(item.part, at(0, 0, 0.085), 0.115, "tinted", 14, 0.4, hs.paint(0.20, 0.13, 0.08))
     arc = [Vector((math.cos(a) * 0.126, 0, 0.115 + math.sin(a) * 0.150)) for a in [math.pi * k / 12 for k in range(13)]]
-    ms.tube(item.part, arc, [0.008] * 13, 6, "plaster", tile=0.3, colors=[tuple(c * (0.85 + 0.3 * (k % 2)) for c in weave) for k in range(13)])
+    ms.tube(item.part, arc, [0.008] * 13, 6, "smooth", tile=0.3, colors=[tuple(c * (0.85 + 0.3 * (k % 2)) for c in weave) for k in range(13)])
     for x, y, s in ((0.01, 0.055, 1.0), (0.045, 0.02, 0.9), (0.0, -0.03, 1.1), (0.03, -0.065, 0.9), (-0.02, 0.015, 0.95)):
         blob(item.part, (x, y, 0.120), (0.070 * s, 0.054 * s, 0.048 * s), hs.paint(0.70, 0.52, 0.30), 8, 5, 0.75)
     for k, (x, y) in enumerate(((-0.055, 0.045), (-0.062, 0.0), (-0.050, -0.045))):      # Rüebli mit Kraut
         low, high = Vector((x + 0.03, y, 0.095)), Vector((x - 0.055, y + 0.01, 0.165))
         axis = (high - low).normalized()
-        ms.tube(item.part, [low, low + axis * 0.05, high], [0.004, 0.013, 0.017], 7, "plaster", tile=0.3, colors=[hs.paint(0.90, 0.42, 0.10)] * 3, caps=("", "plaster"))
+        ms.tube(item.part, [low, low + axis * 0.05, high], [0.004, 0.013, 0.017], 7, "smooth", tile=0.3, colors=[hs.paint(0.90, 0.42, 0.10)] * 3, caps=("", "smooth"))
         for j in range(5):
             leaf(item.part, high, high + axis * 0.05 + Vector((rng.uniform(-0.03, 0.02), rng.uniform(-0.035, 0.035), rng.uniform(0.0, 0.03))), 0.016)
     low, high = Vector((0.055, 0.045, 0.10)), Vector((0.115, 0.035, 0.185))                # Lauch
-    ms.tube(item.part, [low, (low + high) / 2, high], [0.014, 0.013, 0.015], 8, "plaster", tile=0.3, colors=[hs.paint(0.92, 0.92, 0.80), hs.paint(0.72, 0.80, 0.50), hs.paint(0.40, 0.56, 0.25)])
+    ms.tube(item.part, [low, (low + high) / 2, high], [0.014, 0.013, 0.015], 8, "smooth", tile=0.3, colors=[hs.paint(0.92, 0.92, 0.80), hs.paint(0.72, 0.80, 0.50), hs.paint(0.40, 0.56, 0.25)])
     for j in range(5):
         leaf(item.part, high - (high - low) * 0.05, high + Vector((0.035 + 0.01 * (j % 2), (j - 2) * 0.022, 0.05 - 0.008 * abs(j - 2))), 0.022, hs.paint(0.34, 0.52, 0.24))
     item.save()
@@ -236,7 +236,7 @@ def pilze() -> None:
     yellow = hs.paint(0.93, 0.66, 0.16)     # Eierschwamm: Trichter mit welligem Rand
     rows = [[Vector((0.012 + math.cos(k / 14 * math.tau) * r * (1 + w * math.sin(k * 2.7)), 0.042 + math.sin(k / 14 * math.tau) * r * (1 + w * math.sin(k * 1.9)), z + w * 0.03 * math.sin(k * 2.2))) for k in range(14)]
             for r, z, w in ((0.007, 0.0, 0), (0.009, 0.015, 0), (0.014, 0.028, 0.05), (0.030, 0.040, 0.18), (0.027, 0.043, 0.18), (0.010, 0.036, 0.0), (0.001, 0.033, 0.0))]
-    pp.surface(item.part, rows, "plaster", 0.3, yellow, closed=True, shade=lambda i, j: (1.0 if j % 2 else 0.8) if i in (2, 3) else 0.95)
+    pp.surface(item.part, rows, "tinted", 0.3, yellow, closed=True, shade=lambda i, j: (1.0 if j % 2 else 0.8) if i in (2, 3) else 0.95)
     item.save()
 
 
@@ -247,8 +247,8 @@ def kekse() -> None:
         frame = at(x, y, z) @ Matrix.Rotation(-lean, 4, "X") @ Matrix.Rotation(rng.uniform(0, 6), 4, "Z")
         rings = [[frame @ Vector((math.cos(k / 13 * math.tau) * r * (1 + 0.05 * math.sin(k * 2.1)), math.sin(k / 13 * math.tau) * r * (1 + 0.05 * math.sin(k * 1.7)), h)) for k in range(13)]
                  for r, h in ((0.030, -0.009), (0.036, -0.003), (0.034, 0.004), (0.022, 0.008), (0.001, 0.009))]
-        pp.surface(item.part, rings, "plaster", 0.2, hs.paint(0.80, 0.56, 0.29), closed=True, shade=lambda i, j: 0.75 + 0.07 * i)
-        pp.disc(item.part, frame @ at(0, 0, -0.009) @ Matrix.Rotation(math.pi, 4, "X"), 0.030, "plaster", 13, 0.2, hs.paint(0.62, 0.40, 0.18))
+        pp.surface(item.part, rings, "tinted", 0.2, hs.paint(0.80, 0.56, 0.29), closed=True, shade=lambda i, j: 0.75 + 0.07 * i)
+        pp.disc(item.part, frame @ at(0, 0, -0.009) @ Matrix.Rotation(math.pi, 4, "X"), 0.030, "tinted", 13, 0.2, hs.paint(0.62, 0.40, 0.18))
         for _ in range(7):
             a, r = rng.uniform(0, math.tau), rng.uniform(0.004, 0.026)
             blob(item.part, (0, 0, 0), (0.008, 0.007, 0.006), hs.paint(0.26, 0.14, 0.08), 5, 3, 0.8, frame=frame @ at(math.cos(a) * r, math.sin(a) * r, 0.0075))
@@ -274,7 +274,7 @@ def zopf() -> None:
         pale, brown = hs.paint(0.90, 0.68, 0.36), hs.paint(0.66, 0.32, 0.09)
         for i in range(6):                  # oben glänzend braun, an den Seiten heller
             color = tuple(p + (b - p) * min(max(0.0, (i - 1) / 2.5), 1.0) for p, b in zip(pale, brown))
-            pp.surface(item.part, rows[i:i + 2], "plaster", 0.3, color, closed=True)
+            pp.surface(item.part, rows[i:i + 2], "tinted", 0.3, color, closed=True)
     item.save()
 
 
@@ -285,7 +285,7 @@ def brot() -> None:
         t = -1 + 2 * i / 8
         r = max(math.sqrt(max(1 - abs(t) ** 2.6, 0)), 0.03)
         rows.append([Vector((math.cos(a) * 0.075 * r, t * 0.125, 0.004 + max(math.sin(a), -0.12) * 0.085 * r + 0.008)) for a in [k / 14 * math.tau for k in range(14)]][::-1])
-    pp.surface(item.part, rows, "plaster", 0.3, hs.paint(0.62, 0.36, 0.16), closed=True, shade=lambda i, j: 1.0 if 7 < j < 13 else 0.75)
+    pp.surface(item.part, rows, "tinted", 0.3, hs.paint(0.62, 0.36, 0.16), closed=True, shade=lambda i, j: 1.0 if 7 < j < 13 else 0.75)
     for y in (-0.06, 0.0, 0.06):            # Einschnitte, hell und bemehlt
         points = [Vector((x, y + x * 0.35, 0.0935 * math.sqrt(max(1 - (x / 0.078) ** 2, 0)) * math.sqrt(1 - (abs(y) / 0.125) ** 2.6) + 0.013)) for x in (-0.045, -0.022, 0, 0.022, 0.045)]
         pp.painted_tube(item.part, points, 0.0055, hs.paint(0.92, 0.78, 0.54), 5)
@@ -299,7 +299,7 @@ def apfel() -> None:
     red, yellow = hs.paint(0.76, 0.14, 0.12), hs.paint(0.86, 0.66, 0.22)
     for i in range(8):
         share = (0.35, 0.15, 0, 0, 0, 0.08, 0.3, 0.9)[i]
-        pp.surface(item.part, rings[i:i + 2], "plaster", 0.3, tuple(r + (y - r) * share for r, y in zip(red, yellow)), closed=True, shade=lambda _i, j: 1.0 if j % 3 else 0.85)
+        pp.surface(item.part, rings[i:i + 2], "tinted", 0.3, tuple(r + (y - r) * share for r, y in zip(red, yellow)), closed=True, shade=lambda _i, j: 1.0 if j % 3 else 0.85)
     pp.painted_tube(item.part, [(0, 0, 0.060), (0.003, 0, 0.078), (0.008, 0, 0.088)], 0.0018, hs.paint(0.34, 0.22, 0.12), 5)
     leaf(item.part, (0.004, 0, 0.078), (0.034, 0.012, 0.084), 0.017, lift=0.005)
     item.save()
@@ -311,7 +311,7 @@ def ei() -> None:
     item = Item("ei")
     for x, y, turn, color in ((-0.026, 0.0, 0.5, (0.90, 0.72, 0.55)), (0.026, 0.004, 2.4, (0.94, 0.84, 0.70)), (0.0, 0.040, 4.1, (0.84, 0.62, 0.45))):
         place = at(x, y, 0.026) @ Matrix.Rotation(turn, 4, "Z") @ Matrix.Rotation(1.2, 4, "X") @ at(0, 0, -0.026)
-        pp.lathe(item.part, place, [(0.001, 0.0), (0.016, 0.005), (0.0225, 0.022), (0.019, 0.041), (0.010, 0.054), (0.001, 0.058)], "plaster", 14, 0.3, hs.paint(*color))
+        pp.lathe(item.part, place, [(0.001, 0.0), (0.016, 0.005), (0.0225, 0.022), (0.019, 0.041), (0.010, 0.054), (0.001, 0.058)], "tinted", 14, 0.3, hs.paint(*color))
     for _ in range(46):
         turn = rng.uniform(0, math.tau)
         spot = Vector((math.cos(turn) * rng.uniform(0.02, 0.062), 0.014 + math.sin(turn) * rng.uniform(0.02, 0.058), rng.uniform(0.002, 0.014)))
@@ -330,7 +330,7 @@ def wolle() -> None:
         size = rng.uniform(0.066, 0.082)
         ball = ms.Part()
         ms.stone(ball, (size, size * 0.95, size * 0.85), Matrix.Translation(spot) @ Matrix.Rotation(rng.uniform(0, 3), 4, "Z"), rng, detail=2, cuts=0)
-        pp.recolor(item.part, ball, tuple(c * rng.uniform(0.92, 1.0) for c in hs.paint(0.94, 0.90, 0.81)), "plaster", 0.12)
+        pp.recolor(item.part, ball, tuple(c * rng.uniform(0.92, 1.0) for c in hs.paint(0.94, 0.90, 0.81)), "tinted", 0.12)
     ring = [(math.cos(k / 14 * math.tau) * 0.080, 0.0, 0.054 + math.sin(k / 14 * math.tau) * 0.056) for k in range(15)]
     pp.painted_tube(item.part, ring, 0.003, hs.paint(0.66, 0.28, 0.20), 5)
     item.save()
@@ -421,14 +421,14 @@ def schlangenbrot() -> None:
         share = 0.5 + 0.5 * math.sin(a * 0.5 + 1.2) * 0.8
         colors.append(tuple(p + (b - p) * share for p, b in zip(pale, brown)))
         radii.append(0.0135 * min(1.0, 0.35 + 6 * min(t, 1 - t)))
-    ms.tube(item.part, spots, radii, 7, "plaster", tile=0.3, colors=colors, caps=("plaster", "plaster"))
+    ms.tube(item.part, spots, radii, 7, "smooth", tile=0.3, colors=colors, caps=("smooth", "smooth"))
     item.save()
 
 
 def _bowl(item: Item, color, filling, level: float = 0.046) -> None:
     it.turned(item.part, [(0.034, 0.0), (0.036, 0.006), (0.056, 0.022), (0.071, 0.048), (0.074, 0.060), (0.070, 0.0605)], color, 18)
     it.turned(item.part, [(0.070, 0.0605), (0.066, 0.046), (0.05, 0.024)], tuple(c * 0.8 for c in color), 18)
-    pp.disc(item.part, at(0, 0, level), 0.067, "plaster", 18, 0.4, filling)
+    pp.disc(item.part, at(0, 0, level), 0.067, "tinted", 18, 0.4, filling)
 
 
 def gemuesesuppe() -> None:
@@ -497,7 +497,7 @@ def pilzpfanne() -> None:
     rng = random.Random(137)
     item = Item("pilzpfanne")
     _pan(item)
-    pp.disc(item.part, at(0, 0, 0.0085), 0.072, "plaster", 18, 0.4, hs.paint(0.52, 0.33, 0.16))
+    pp.disc(item.part, at(0, 0, 0.0085), 0.072, "tinted", 18, 0.4, hs.paint(0.52, 0.33, 0.16))
     for k in range(13):                     # Pilzscheiben: Hut und Stiel
         a, r = k * 2.4, 0.057 * math.sqrt((k + 0.5) / 13)
         frame = at(math.cos(a) * r, math.sin(a) * r, 0.0125 + 0.003 * (k % 3)) @ Matrix.Rotation(rng.uniform(0, 6), 4, "Z") @ Matrix.Rotation(rng.uniform(-0.35, 0.35), 4, "X")
@@ -544,7 +544,7 @@ def kraeutertee() -> None:
     it.turned(item.part, [(0.0, 0.0), (0.034, 0.0), (0.038, 0.004), (0.039, 0.070)], white, 18)
     it.turned(item.part, [(0.039, 0.070), (0.0415, 0.0725), (0.039, 0.075), (0.0365, 0.0725)], blue, 18)
     it.turned(item.part, [(0.0365, 0.0725), (0.0360, 0.055)], tuple(c * 0.85 for c in white), 18)
-    pp.disc(item.part, at(0, 0, 0.062), 0.0365, "plaster", 18, 0.3, hs.paint(0.72, 0.56, 0.16))
+    pp.disc(item.part, at(0, 0, 0.062), 0.0365, "tinted", 18, 0.3, hs.paint(0.72, 0.56, 0.16))
     ear = [Vector((0.037 + math.sin(a) * 0.026, 0, 0.038 + math.cos(a) * 0.022)) for a in [math.pi * k / 8 for k in range(9)]]
     pp.painted_tube(item.part, ear, 0.0044, blue, 6)
     stem = [Vector((-0.010, 0.0, 0.060)), Vector((-0.018, 0.006, 0.085)), Vector((-0.022, 0.012, 0.106))]

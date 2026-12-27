@@ -15,8 +15,13 @@ from mathutils import Matrix, Vector
 AREA: str = "props"
 NONE: Matrix = Matrix()
 STRAW: ms.Color = (1.0, 1.0, 1.0)
-METAL_GREEN: ms.Color = hs.paint(0.42, 0.47, 0.25)
+METAL_GREEN: ms.Color = hs.paint(0.42, 0.47, 0.25)      # gestrichenes Blech: ms.LACQUERED
+# So viel feiner als angegeben werden runde Formen: glatte Umrisse statt Ecken (E-118).
+ROUND: int = 2
+SHARP: float = math.radians(50)
 METAL_BLUE: ms.Color = hs.paint(0.29, 0.43, 0.51)
+
+ms.LACQUERED += [METAL_GREEN, METAL_BLUE]
 
 
 def at(x: float, y: float, z: float) -> Matrix:
@@ -28,10 +33,60 @@ def finish(stage: bs.Stage, area: str = AREA) -> None:
     mx.export_model(stage.name, area)
 
 
+def _between(before: Vector, a: Vector, b: Vector, after: Vector) -> Vector:
+    """Punkt mitten zwischen a und b auf einer weichen Kurve. An einer echten Kante (Knick über 50 Grad) bleibt es gerade."""
+    way = b - a
+    if way.length < 1e-5:
+        return a.copy()
+
+    def lift(outer: Vector, inner: Vector, direction: Vector) -> Vector:
+        step = inner - outer
+        if step.length < 1e-5 or step.angle(direction) > SHARP:
+            return Vector((0, 0, 0))
+        slope = (step.normalized() + direction.normalized()).normalized() * way.length
+        # Neben einer kurzen Fase bleibt eine lange Strecke fast gerade, sonst bekäme jede Dose einen Bauch.
+        return (slope - direction) / 8 * min(1.0, step.length / way.length) ** 2
+    return (a + b) / 2 + lift(before, a, way) + lift(after, b, -way)
+
+
+def finer(rows: list[list[Vector]], closed: bool, across: bool = True) -> list[list[Vector]]:
+    """Doppelt so viele Reihen und (across) Spalten, auf weichen Kurven durch die gegebenen Punkte."""
+    if across:
+        result = []
+        for row in rows:
+            count, line = len(row), []
+            for j in range(count):
+                line.append(row[j])
+                if closed:
+                    line.append(_between(row[j - 1], row[j], row[(j + 1) % count], row[(j + 2) % count]))
+                elif j < count - 1:
+                    line.append(_between(row[max(j - 1, 0)], row[j], row[j + 1], row[min(j + 2, count - 1)]))
+            result.append(line)
+        rows = result
+    result = []
+    for i, row in enumerate(rows):
+        result.append(row)
+        if i < len(rows) - 1:
+            before, after = rows[max(i - 1, 0)], rows[min(i + 2, len(rows) - 1)]
+            result.append([_between(before[j], row[j], rows[i + 1][j], after[j]) for j in range(len(row))])
+    return result
+
+
 def surface(part: ms.Part, rows: list[list[Vector]], material: str, tile: float = 1.0, color: ms.Color = ms.WHITE, closed: bool = False,
-            flip: bool = False, shade=None) -> None:
+            flip: bool = False, shade=None, fine: bool = True) -> None:
     """Fläche durch Punktreihen (alle gleich lang). closed: letzte Spalte schliesst an die erste an. flip: andere Seite sichtbar.
-    material: Name oder «@farbe» für eine Palettenfarbe. shade(i, j): Helligkeit in Reihe i, Spalte j."""
+    material: Name oder «@farbe» für eine Palettenfarbe. shade(i, j): Helligkeit in Reihe i, Spalte j.
+    fine: runde Verläufe feiner unterteilen (Knicke bleiben)."""
+    count = len(rows[0])
+    if fine and len(rows) * count <= 400:
+        is_round = count >= 24                  # schon fein genug rundum
+        rows = finer([[Vector(p) for p in row] for row in rows], closed, not is_round)
+        if shade:
+            coarse, step = shade, 1 if is_round else 2
+
+            def shade(i: int, j: int) -> float:
+                return (coarse(i // 2, j // step) + coarse(-(-i // 2), -(-j // step) % count)) / 2
+    material = ms.tinted(color) if material == "tinted" else material
     swatch = material[1:] if material.startswith("@") else ""
     columns = len(rows[0])
     along = [0.0]
@@ -60,21 +115,25 @@ def surface(part: ms.Part, rows: list[list[Vector]], material: str, tile: float 
 def lathe(part: ms.Part, frame: Matrix, rows: list[tuple[float, float]], material: str, sides: int = 12, tile: float = 1.0,
           color: ms.Color = ms.WHITE, flip: bool = False) -> None:
     """Drehkörper um Z; rows: (Radius, Höhe) von unten nach oben. flip: Innenseite."""
+    sides *= ROUND
     rings = [[frame @ Vector((math.cos(k / sides * math.tau) * r, math.sin(k / sides * math.tau) * r, z)) for k in range(sides)] for r, z in rows]
     surface(part, rings, material, tile, color, closed=True, flip=flip)
 
 
 def disc(part: ms.Part, frame: Matrix, radius: float, material: str, sides: int = 12, tile: float = 1.0, color: ms.Color = ms.WHITE) -> None:
     """Runde Scheibe, schaut nach +Z der Lage."""
+    sides *= ROUND
     points = [Vector((math.cos(k / sides * math.tau) * radius, math.sin(k / sides * math.tau) * radius, 0)) for k in range(sides)]
+    material = ms.tinted(color) if material == "tinted" else material
     if material.startswith("@"):
         part.face([frame @ p for p in points], [mx.swatch_uv(material[1:])] * sides, mx.PALETTE_MATERIAL_NAME)
     else:
         part.face([frame @ p for p in points], [(p.x / tile, p.y / tile) for p in points], material, color)
 
 
-def recolor(part: ms.Part, source: ms.Part, color: ms.Color, material: str = "plaster", tile: float = 0.8) -> None:
+def recolor(part: ms.Part, source: ms.Part, color: ms.Color, material: str = "", tile: float = 0.8) -> None:
     """Übernimmt Formen eines anderen Teils mit einer freien Farbe (gestrichenes Blech, Leder, Stoff)."""
+    material = ms.tinted(color) if material in ("", "tinted") else material
     for corners in source.faces:
         points = [source.points[i] for i in corners]
         normal = (points[1] - points[0]).cross(points[-1] - points[0])
@@ -83,16 +142,16 @@ def recolor(part: ms.Part, source: ms.Part, color: ms.Color, material: str = "pl
         part.face(points, [(p[a] / tile, p[b] / tile) for p in points], material, color)
 
 
-def painted_box(part: ms.Part, size: tuple[float, float, float], frame: Matrix, color: ms.Color, material: str = "plaster") -> None:
+def painted_box(part: ms.Part, size: tuple[float, float, float], frame: Matrix, color: ms.Color, material: str = "") -> None:
     source = ms.Part()
     hs.box(source, size, frame, WARM, random.Random(1), "eisen")
     recolor(part, source, color, material)
 
 
-def painted_tube(part: ms.Part, points: list, radius: float, color: ms.Color, sides: int = 6, material: str = "plaster") -> None:
+def painted_tube(part: ms.Part, points: list, radius: float, color: ms.Color, sides: int = 6, material: str = "") -> None:
     source = ms.Part()
     points = [Vector(p) for p in points]
-    ms.tube(source, points, [radius] * len(points), sides, "x", caps=("x", "x"))
+    ms.tube(source, points, [radius] * len(points), sides * ROUND if radius > 0.004 else sides, "x", caps=("x", "x"))
     recolor(part, source, color, material)
 
 
@@ -106,6 +165,7 @@ def shape(part: ms.Part, frame: Matrix, outline: list[tuple[float, float]], thic
           back: bool = True, lying: bool = False) -> None:
     """Flache Form aus einem Umriss (x, z gegen den Uhrzeigersinn, von vorne gesehen), schaut nach −Y der Lage. Muss nicht konvex sein.
     material: Name oder «@farbe». lying: Maserung waagrecht statt senkrecht."""
+    material = ms.tinted(color) if material == "tinted" else material
     swatch = material[1:] if material.startswith("@") else ""
 
     def add(points: list[Vector], flat: list[tuple[float, float]], light: float) -> None:
@@ -184,8 +244,8 @@ def leather(part: ms.Part, points: list, width: float, across: Vector, color: ms
     points = [Vector(p) for p in points]
     side = across.normalized() * width / 2
     rows = [[p - side, p + side] for p in points]
-    surface(part, rows, "cloth", 0.6, color)
-    surface(part, rows, "cloth", 0.6, tuple(c * 0.8 for c in color), flip=True)
+    surface(part, rows, "leather", 0.3, color)
+    surface(part, rows, "leather", 0.3, tuple(c * 0.8 for c in color), flip=True)
 
 
 def small_roof(part: ms.Part, half: tuple[float, float], z: float, rise: float, rng: random.Random, trim: Wood) -> None:

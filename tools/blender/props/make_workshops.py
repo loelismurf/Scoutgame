@@ -64,7 +64,7 @@ def sawmill() -> None:
     gable = at(0, hy + 0.02, eave + 0.12) @ FRONT
     pp.shape(part, gable, [(-1.66, 0), (1.66, 0), (0, 1.38)], 0.05, "planks", WARM.color, 1.2, lying=True)
     peak = hs.paint(0.86, 0.62, 0.22)
-    for outline, material, color, lift in (([(-0.62, 0.10), (0.62, 0.10), (0.36, 0.42), (0.24, 0.32), (0.02, 0.68), (-0.20, 0.36), (-0.32, 0.46)], "plaster", peak, 0.030),
+    for outline, material, color, lift in (([(-0.62, 0.10), (0.62, 0.10), (0.36, 0.42), (0.24, 0.32), (0.02, 0.68), (-0.20, 0.36), (-0.32, 0.46)], "tinted", peak, 0.030),
                                            ([(-0.10, 0.50), (0.02, 0.42), (0.10, 0.52), (0.02, 0.68)], "@papier", ms.WHITE, 0.034)):
         pp.shape(part, gable @ at(0, -lift, 0), outline, 0.004, material, color, 0.8, back=False)
     for x in (-0.72, 0.74):
@@ -119,7 +119,7 @@ def sawmill() -> None:
     for center, r, tall in ((Vector((0.0, -0.75, 0)), 0.75, 0.28), (Vector((0.35, 0.35, 0)), 0.45, 0.12)):
         dust = [[center + Vector((math.cos(k / 12 * math.tau) * r * s * rng.uniform(0.92, 1.08), math.sin(k / 12 * math.tau) * r * 0.8 * s * rng.uniform(0.92, 1.08), tall * h)) for k in range(12)]
                 for s, h in ((1.0, 0.0), (0.72, 0.42), (0.36, 0.82), (0.05, 1.0))]
-        pp.surface(part, dust, "plaster", 0.5, hs.paint(0.86, 0.70, 0.42), closed=True)
+        pp.surface(part, dust, "tinted", 0.5, hs.paint(0.86, 0.70, 0.42), closed=True)
     stage.box((-0.70, -0.14, 0), (0.70, 0.14, 2.4))
     stage.box((-0.45, -1.7, 0), (0.45, 3.0, 0.20))
     stage.box((-0.42, 0.1, 0.2), (0.42, 2.85, 1.02))
@@ -161,13 +161,13 @@ def oven_bakery() -> None:
         p = rows[i][j]
         near = max(0.0, 1.0 - ((p.x / 0.42) ** 2 + ((p.z - base - 0.70) / 0.26) ** 2)) if p.y > 0.1 else 0.0
         return 1.0 - 0.62 * near
-    pp.surface(part, rows, "plaster", 1.6, clay, closed=True, shade=soot)
+    pp.surface(part, rows, "tinted", 1.6, clay, closed=True, shade=soot)
     # Ofentür mit Backsteinbogen, steht etwas vor der Kuppel
     front, sill, r_in, r_out, straight = 0.70, base + 0.085, 0.27, 0.40, 0.16
     arch = [(math.cos(a), math.sin(a)) for a in [math.pi * k / 10 for k in range(11)]]
     tunnel_in = [(r_in, sill)] + [(c * r_in, sill + straight + s * r_in) for c, s in arch] + [(-r_in, sill)]
     tunnel_out = [(r_out, sill)] + [(c * r_out, sill + straight + s * r_out) for c, s in arch] + [(-r_out, sill)]
-    pp.surface(part, [[Vector((x, y, z)) for x, z in tunnel_out] for y in (0.40, front - 0.004)], "plaster", 0.6, hs.paint(0.55, 0.30, 0.22), flip=True)
+    pp.surface(part, [[Vector((x, y, z)) for x, z in tunnel_out] for y in (0.40, front - 0.004)], "tinted", 0.6, hs.paint(0.55, 0.30, 0.22), flip=True)
     for k in range(15):                         # einzelne Backsteine
         if 2 <= k <= 12:
             a = math.pi * (k - 1.5) / 11
@@ -228,7 +228,7 @@ def dough_table() -> None:
         hs.wood_beam(part, NONE, (-0.66, -0.16 + 0.16 * k, 0.27), (0.66, -0.16 + 0.16 * k, 0.27), (0.15, 0.03), WARM, rng, UP, 0.006, 1)
     flour = [Vector((-0.12 + math.cos(a) * 0.36 * rng.uniform(0.8, 1.1), math.sin(a) * 0.25 * rng.uniform(0.8, 1.05), top + 0.002)) for a in [math.tau * k / 14 for k in range(14)]]
     part.face(flour, [mx.swatch_uv("papier")] * 14, mx.PALETTE_MATERIAL_NAME)
-    pp.lathe(part, at(-0.16, 0.02, top), [(0.13, 0.0), (0.150, 0.03), (0.135, 0.07), (0.08, 0.098), (0.0, 0.104)], "plaster", 12, 0.6, hs.paint(0.95, 0.87, 0.70))
+    pp.lathe(part, at(-0.16, 0.02, top), [(0.13, 0.0), (0.150, 0.03), (0.135, 0.07), (0.08, 0.098), (0.0, 0.104)], "tinted", 12, 0.6, hs.paint(0.95, 0.87, 0.70))
     pin = at(0.16, 0.10, top + 0.036) @ Matrix.Rotation(math.radians(24), 4, "Z") @ Matrix.Rotation(math.pi / 2, 4, "Y")
     pp.lathe(part, pin, [(0.0, -0.20), (0.012, -0.20), (0.014, -0.135), (0.034, -0.13), (0.034, 0.13), (0.014, 0.135), (0.012, 0.20), (0.0, 0.20)], "planks_fresh", 8, 0.8, (1.0, 0.85, 0.66))
     bowl = at(0.52, -0.10, top)

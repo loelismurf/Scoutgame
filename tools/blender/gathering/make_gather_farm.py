@@ -32,7 +32,7 @@ FLEECE: ms.Color = hs.paint(0.93, 0.89, 0.80)
 def oval(part: ms.Part, place: Matrix, radius: float, tall: float, color: ms.Color) -> None:
     """Ei: unten rund, oben spitzer."""
     rows = [(0.001, 0.0), (radius * 0.72, tall * 0.10), (radius, tall * 0.38), (radius * 0.82, tall * 0.70), (radius * 0.42, tall * 0.93), (0.001, tall)]
-    pp.lathe(part, place, rows, "plaster", 10, 0.3, color)
+    pp.lathe(part, place, rows, "tinted", 10, 0.3, color)
 
 
 def wisps(part: ms.Part, middle: Vector, wide: float, count: int, rng: random.Random) -> None:
@@ -52,7 +52,7 @@ def fleece(part: ms.Part, middle: Vector, wide: float, count: int, rng: random.R
         size = wide * rng.uniform(0.8, 1.0)
         ball = ms.Part()
         ms.stone(ball, (size, size * 0.95, size * 0.75), Matrix.Translation(spot) @ Matrix.Rotation(rng.uniform(0, 3), 4, "Z"), rng, detail=2, cuts=0)
-        pp.recolor(part, ball, tuple(c * rng.uniform(0.92, 1.0) for c in FLEECE), "plaster", 0.3)
+        pp.recolor(part, ball, tuple(c * rng.uniform(0.92, 1.0) for c in FLEECE), "tinted", 0.3)
 
 
 def tub(part: ms.Part, place: Matrix, radius: float, tall: float) -> None:
@@ -100,7 +100,7 @@ def milking() -> None:
         cs.log(base, stool @ Vector((math.cos(turn) * 0.15, math.sin(turn) * 0.15, 0.0)), stool @ Vector((math.cos(turn) * 0.09, math.sin(turn) * 0.09, 0.28)), 0.018, rng, 6)
     for part in (full, done):
         tub(part, at(-0.12, 0, 0), 0.155, 0.27)
-    pp.disc(done, at(-0.12, 0, 0.225), 0.128, "plaster", 14, 0.4, MILK)
+    pp.disc(done, at(-0.12, 0, 0.225), 0.128, "tinted", 14, 0.4, MILK)
     base.build("Base")
     full.build("Full")
     done.build("Depleted")

@@ -16,6 +16,7 @@ import bmesh
 import bpy
 import model_export as mx
 from mathutils import Matrix, Vector
+from mathutils import noise as math_noise
 
 ## Die Brettertextur zeigt 6 Bretter nebeneinander; eine Wiederholung ist so viele Meter hoch.
 PLANK_STRIPS: int = 6
@@ -26,6 +27,19 @@ RUBBLE_TILE: float = 2.0
 MOSS_TINT: tuple[float, float, float] = (0.55, 0.72, 0.24)
 
 Color = tuple[float, float, float]
+
+
+## Farben von gestrichenem Blech (prop_shapes.py trägt seine ein).
+LACQUERED: list[Color] = []
+
+
+def tinted(color: Color) -> str:
+    """Material für eine freie Farbe: gestrichenes Blech, blankes Metall (mittleres Grau) oder glatt (Obst, Keramik, Kunststoff)."""
+    if color in LACQUERED:
+        return "lacquer"
+    light = [max(c, 0.0) ** (1 / 2.2) for c in color]
+    is_grey = (max(light) - min(light)) / max(max(light), 0.01) < 0.22
+    return "metal" if is_grey and 0.24 < max(light) < 0.84 else "smooth"
 
 
 class Part:
@@ -42,6 +56,8 @@ class Part:
 
     def face(self, points: list[Vector], uvs: list[tuple[float, float]], material: str,
              colors: Color | list[Color] = WHITE, normals: list[Vector] | None = None) -> None:
+        if material == "tinted":
+            material = tinted(colors[0] if isinstance(colors, list) else colors)
         first = len(self.points)
         self.points.extend(Vector(p) for p in points)
         self.faces.append(tuple(range(first, first + len(points))))
@@ -264,6 +280,7 @@ def stone(part: Part, size: tuple[float, float, float], frame: Matrix, rng: rand
           cuts: int = 14, tile: float = 0.9, moss: float = 0.0, color: Color = WHITE) -> None:
     """Behauener Feldstein: eine Kugel, von der zufällige Ebenen Stücke abschneiden (klare Kanten wie im Bild).
     size: ganze Breite, Tiefe, Höhe; Ursprung = Mitte des Steins. moss: 0–1, Moos auf der Oberseite."""
+    detail += 1
     work = bmesh.new()
     bmesh.ops.create_icosphere(work, subdivisions=detail, radius=1.0)
     for _ in range(cuts):
@@ -273,6 +290,9 @@ def stone(part: Part, size: tuple[float, float, float], frame: Matrix, rng: rand
             beyond = vertex.co.dot(normal) - limit
             if beyond > 0.0:
                 vertex.co -= normal * beyond
+    shift = Vector((rng.uniform(0, 50), 0, 0))              # raue Bruchflächen statt glatter Schnitte
+    for vertex in work.verts:
+        vertex.co *= 1.0 + 0.045 * math_noise.noise(vertex.co * 2.6 + shift) + 0.022 * math_noise.noise(vertex.co * 6.5 + shift)
     low = [min(v.co[i] for v in work.verts) for i in range(3)]
     high = [max(v.co[i] for v in work.verts) for i in range(3)]
     for vertex in work.verts:  # genau auf das gewünschte Mass bringen

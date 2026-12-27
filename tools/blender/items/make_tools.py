@@ -22,7 +22,7 @@ from mathutils import Matrix, Vector  # noqa: E402
 from prop_shapes import NONE, at  # noqa: E402
 
 SIDE_ON: Matrix = Matrix.Rotation(math.pi / 2, 4, "Z")      # Umriss (x, z) liegt danach in der Ebene des Stiels, +x zeigt nach vorne (+Y)
-RAW_WOOD: ms.Color = hs.paint(0.82, 0.66, 0.48)
+RAW_WOOD: ms.Color = hs.paint(0.84, 0.77, 0.68)
 
 
 def beil() -> None:
@@ -51,7 +51,7 @@ def pickel() -> None:
 def hammer() -> None:
     item = Item("hammer")
     it.stick(item.part, [(0, 0, -0.11), (0, 0, -0.10), (0, 0, -0.03), (0, 0, 0.09), (0, 0, 0.215)], [0.013, 0.0175, 0.0165, 0.012, 0.0125])
-    steel = "plaster"
+    steel = "tinted"
     it.head(item.part, [(-0.012, 0.215, 0.014, 0.017), (0.012, 0.215, 0.014, 0.017), (0.024, 0.215, 0.010, 0.012), (0.042, 0.215, 0.010, 0.012), (0.046, 0.215, 0.0155, 0.017), (0.064, 0.215, 0.0155, 0.017)], steel, it.hs.paint(0.42, 0.42, 0.42))
     for side in (-1, 1):                    # Klaue
         rows = [(-0.012, 0.217, 0.013), (-0.045, 0.222, 0.010), (-0.075, 0.208, 0.006), (-0.095, 0.186, 0.002)]
@@ -70,14 +70,14 @@ def saege() -> None:
         teeth += [(x, low), (x + 0.0072, low + 0.008)]
     outline = blade[1:] + teeth[1:] + [(0.47, -0.022), (0.475, 0.006), (0.45, 0.022), blade[0]]
     frame = Matrix(((0, 1, 0, 0), (0, 0, -1, 0), (1, 0, 0, 0), (0, 0, 0, 1)))      # x → +Z, z → −Y (Zähne zeigen nach vorne)
-    pp.shape(item.part, frame, outline, 0.003, "plaster", STEEL, 0.6)
+    pp.shape(item.part, frame, outline, 0.003, "tinted", STEEL, 0.6)
     grip = [(-0.045, 0.052), (-0.052, 0.036), (-0.030, 0.018), (-0.034, -0.030), (-0.058, -0.048), (-0.050, -0.066), (-0.012, -0.062), (0.025, -0.052),
             (0.080, -0.050), (0.092, -0.030), (0.066, 0.004), (0.072, 0.030), (0.040, 0.046), (0.0, 0.058)]
     pp.shape(item.part, frame, grip, 0.024, "planks_fresh", it.BROWN_WOOD, 0.8)
     for side in (-1, 1):                    # Griffloch als dunkle Fläche auf beiden Seiten
         hole = [(-0.012, 0.030), (-0.010, -0.034), (0.020, -0.034), (0.030, 0.0), (0.022, 0.030)]
         shift = Matrix.Translation((side * 0.0125, 0, 0))
-        pp.shape(item.part, shift @ frame, hole, 0.001, "plaster", hs.paint(0.16, 0.09, 0.05))
+        pp.shape(item.part, shift @ frame, hole, 0.001, "tinted", hs.paint(0.16, 0.09, 0.05))
         for x, z in ((0.056, 0.026), (0.066, -0.034)):
             cs.bolt(item.part, shift @ frame @ Vector((x, 0, z)), (side, 0, 0), 0.007)
     item.save()
@@ -88,11 +88,11 @@ def gartenschere() -> None:
     frame = SIDE_ON
     for side in (-1, 1):
         points = [Vector((0, side * y, z)) for y, z in ((0.012, 0.045), (0.022, 0.025), (0.030, -0.01), (0.029, -0.05), (0.022, -0.085))]
-        it.ms.tube(item.part, points, [0.0075, 0.0095, 0.010, 0.0095, 0.008], 8, "plaster", tile=0.6, colors=[RED] * 5, caps=("plaster", "plaster"))
+        it.ms.tube(item.part, points, [0.0075, 0.0095, 0.010, 0.0095, 0.008], 8, "smooth", tile=0.6, colors=[RED] * 5, caps=("smooth", "smooth"))
     blade = [(-0.010, 0.040), (0.012, 0.044), (0.024, 0.080), (0.020, 0.112), (0.006, 0.142), (0.0, 0.120), (-0.006, 0.085)]
     hook = [(-0.012, 0.042), (0.008, 0.040), (-0.004, 0.072), (-0.006, 0.100), (0.004, 0.128), (-0.014, 0.116), (-0.022, 0.085)]
-    pp.shape(item.part, at(0.002, 0, 0) @ frame, blade, 0.004, "plaster", STEEL)
-    pp.shape(item.part, at(-0.003, 0, 0) @ frame, hook, 0.006, "plaster", hs.paint(0.40, 0.40, 0.40))
+    pp.shape(item.part, at(0.002, 0, 0) @ frame, blade, 0.004, "tinted", STEEL)
+    pp.shape(item.part, at(-0.003, 0, 0) @ frame, hook, 0.006, "tinted", hs.paint(0.40, 0.40, 0.40))
     for side in (-1, 1):
         cs.bolt(item.part, (side * 0.005, 0, 0.055), (side, 0, 0), 0.010)
     coil = [Vector((math.cos(k * 1.1) * 0.006, math.sin(k * 1.1) * 0.006, 0.0) ) + Vector((0, -0.014 + 0.028 * k / 18, 0.016)) for k in range(19)]
@@ -105,12 +105,12 @@ def taschenmesser() -> None:
     half, long = 0.011, 0.045
     capsule = [(math.cos(a) * half + 0, math.sin(a) * half + (long - half) * (1 if math.sin(a) >= 0 else -1)) for a in [math.tau * k / 14 + 0.01 for k in range(14)]]
     for side in (-1, 1):
-        pp.shape(item.part, at(side * 0.0068, 0, 0) @ SIDE_ON, capsule, 0.0055, "plaster", RED)
+        pp.shape(item.part, at(side * 0.0068, 0, 0) @ SIDE_ON, capsule, 0.0055, "tinted", RED)
         for z in (-0.033, 0.033):
             cs.bolt(item.part, (side * 0.0096, 0, z), (side, 0, 0), 0.003)
     inner = [(x * 0.92, z * 0.985) for x, z in capsule]
     for x in (-0.0025, 0.0025):
-        pp.shape(item.part, at(x, 0, 0) @ SIDE_ON, inner, 0.002, "plaster", STEEL)
+        pp.shape(item.part, at(x, 0, 0) @ SIDE_ON, inner, 0.002, "tinted", STEEL)
     hs.pipe(item.part, [Vector((0, math.cos(k / 10 * math.tau) * 0.006, 0.050 + math.sin(k / 10 * math.tau) * 0.006)) for k in range(11)], 0.0011, "stahl", 4)
     item.save()
 
@@ -154,10 +154,10 @@ def kochloeffel() -> None:
         s = i / 5
         rows.append([Vector((math.cos(k / 12 * math.tau) * 0.030 * s, -0.012 * (1 - s * s), 0.235 + math.sin(k / 12 * math.tau) * 0.042 * s)) for k in range(12)])
     rows[0] = [p + Vector((0.0004 * math.cos(k), 0, 0.0004 * math.sin(k))) for k, p in enumerate(rows[0])]
-    pp.surface(item.part, rows, "plaster", 0.5, hs.paint(0.62, 0.42, 0.24), closed=True, flip=True)
+    pp.surface(item.part, rows, "tinted", 0.5, hs.paint(0.62, 0.42, 0.24), closed=True, flip=True)
     outer = [[p + Vector((0, -0.005, 0)) for p in row] for row in rows]
-    pp.surface(item.part, outer, "plaster", 0.5, hs.paint(0.70, 0.49, 0.29), closed=True)
-    pp.surface(item.part, [outer[-1], rows[-1]], "plaster", 0.5, hs.paint(0.74, 0.53, 0.32), closed=True)
+    pp.surface(item.part, outer, "tinted", 0.5, hs.paint(0.70, 0.49, 0.29), closed=True)
+    pp.surface(item.part, [outer[-1], rows[-1]], "tinted", 0.5, hs.paint(0.74, 0.53, 0.32), closed=True)
     item.save()
 
 

@@ -8,7 +8,7 @@ render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_sc
 
 uniform sampler2D albedo_texture : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D normal_texture : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
-// Rot = Umgebungsverdeckung, Grün = Rauheit.
+// Rot = Umgebungsverdeckung, Grün = Rauheit, Blau = Metall.
 uniform sampler2D orm_texture : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float normal_scale : hint_range(0.0, 3.0) = 1.0;
 
@@ -109,6 +109,8 @@ void fragment() {
 	ALBEDO = color;
 	AO = orm.r;
 	ROUGHNESS = roughness;
+	// Nie ganz 1: In dunklen Räumen ohne Spiegelung bliebe Metall sonst schwarz.
+	METALLIC = orm.b * 0.85;
 	NORMAL_MAP = bump;
 	NORMAL_MAP_DEPTH = normal_scale;
 }

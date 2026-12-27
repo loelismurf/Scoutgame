@@ -40,7 +40,7 @@ def cone(part: ms.Part, frame: Matrix, long: float, wide: float, rows: int = 6, 
             foot, tip = at_ring(a, size * 0.50, long * low), at_ring(a, size * 1.08, long * (low + 0.21))
             light = tuple(c * (0.85 + 0.25 * ((k + row) % 3) / 2) for c in SCALES)
             for corners in ((foot, right, tip), (foot, tip, left)):
-                part.face(list(corners), [(0.1, 0.1), (0.2, 0.1), (0.15, 0.2)], "plaster", [core, light, tuple(c * 1.35 for c in light)] if corners[1] is right else [core, tuple(c * 1.35 for c in light), light])
+                part.face(list(corners), [(0.1, 0.1), (0.2, 0.1), (0.15, 0.2)], "smooth", [core, light, tuple(c * 1.35 for c in light)] if corners[1] is right else [core, tuple(c * 1.35 for c in light), light])
 
 
 def crystal(part: ms.Part, frame: Matrix, long: float, radius: float) -> None:
@@ -48,8 +48,8 @@ def crystal(part: ms.Part, frame: Matrix, long: float, radius: float) -> None:
         a, b = (Vector((math.cos(t) * radius, math.sin(t) * radius, 0)) for t in (k / 6 * math.tau, (k + 1) / 6 * math.tau))
         up, tip = Vector((0, 0, long * 0.72)), frame @ Vector((0, 0, long))
         light = tuple(c * (0.72 + 0.30 * ((k * 2) % 3) / 2) for c in QUARTZ)
-        part.face([frame @ a, frame @ b, frame @ (b + up), frame @ (a + up)], [(0.1, 0.1), (0.2, 0.1), (0.2, 0.3), (0.1, 0.3)], "plaster", light)
-        part.face([frame @ (a + up), frame @ (b + up), tip], [(0.1, 0.1), (0.2, 0.1), (0.15, 0.2)], "plaster", tuple(min(c * 1.12, 1.0) for c in light))
+        part.face([frame @ a, frame @ b, frame @ (b + up), frame @ (a + up)], [(0.1, 0.1), (0.2, 0.1), (0.2, 0.3), (0.1, 0.3)], "crystal", light)
+        part.face([frame @ (a + up), frame @ (b + up), tip], [(0.1, 0.1), (0.2, 0.1), (0.15, 0.2)], "crystal", tuple(min(c * 1.12, 1.0) for c in light))
 
 
 def schilf() -> None:
@@ -144,7 +144,7 @@ def zapfenkranz() -> None:
         wide = push.cross(along).normalized() * 0.006
         color = tuple(c * rng.uniform(0.7, 1.4) for c in NEEDLES)
         for corners in ((foot - wide, foot + wide, tip), (foot + wide, foot - wide, tip)):
-            item.part.face(list(corners), [(0.1, 0.1), (0.2, 0.1), (0.15, 0.2)], "plaster", color)
+            item.part.face(list(corners), [(0.1, 0.1), (0.2, 0.1), (0.15, 0.2)], "smooth", color)
     for k in range(5):
         a = math.pi / 2 + (k + 0.5) / 5 * math.tau
         cone(item.part, Matrix.Translation(middle + Vector((math.cos(a) * radius, 0.022, math.sin(a) * radius))) @ Matrix.Rotation(-math.pi / 2 + 0.5, 4, "X"), 0.050, 0.021, 4, 6)
@@ -173,7 +173,7 @@ def heublumentee() -> None:
     it.turned(item.part, [(0.0, 0.0), (0.034, 0.0), (0.038, 0.004), (0.039, 0.070)], white, 18)
     it.turned(item.part, [(0.039, 0.070), (0.0415, 0.0725), (0.039, 0.075), (0.0365, 0.0725)], green, 18)
     it.turned(item.part, [(0.0365, 0.0725), (0.0360, 0.055)], tuple(c * 0.85 for c in white), 18)
-    pp.disc(item.part, at(0, 0, 0.063), 0.0365, "plaster", 18, 0.3, hs.paint(0.80, 0.52, 0.12))
+    pp.disc(item.part, at(0, 0, 0.063), 0.0365, "tinted", 18, 0.3, hs.paint(0.80, 0.52, 0.12))
     ear = [Vector((0.037 + math.sin(a) * 0.026, 0, 0.038 + math.cos(a) * 0.022)) for a in [math.pi * k / 8 for k in range(9)]]
     pp.painted_tube(item.part, ear, 0.0044, green, 6)
     for x, y, color in ((-0.012, 0.010, hs.paint(0.90, 0.72, 0.20)), (0.012, -0.004, hs.paint(0.52, 0.38, 0.70)), (-0.006, -0.018, hs.paint(0.94, 0.92, 0.86))):

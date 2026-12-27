@@ -66,10 +66,10 @@ def wheelbarrow() -> None:
             a, b = here + (before - here).normalized() * cut, here + (after - here).normalized() * cut
             result += [a, (a + b) / 2 * 0.45 + here * 0.55, b]
         return [p + (Vector((p.x, p.y - center.y, 0)).normalized() * grow) + UP * lift for p in result]
-    pp.surface(part, [ring(0), ring(0.5), ring(1.0), ring(1.0, 0.022, -0.004), ring(1.0, 0.022, -0.02)], "plaster", 0.8, paint, closed=True)
+    pp.surface(part, [ring(0), ring(0.5), ring(1.0), ring(1.0, 0.022, -0.004), ring(1.0, 0.022, -0.02)], "tinted", 0.8, paint, closed=True)
     inner = [ring(0, -0.004, 0.008), ring(0.5, -0.006, 0.004), ring(1.0, 0.0, 0.0)]
-    pp.surface(part, inner, "plaster", 0.8, tuple(c * 0.75 for c in paint), closed=True, flip=True)
-    part.face(ring(0)[::-1], [(p.x, p.y) for p in ring(0)][::-1], "plaster", tuple(c * 0.6 for c in paint))
+    pp.surface(part, inner, "tinted", 0.8, tuple(c * 0.75 for c in paint), closed=True, flip=True)
+    part.face(ring(0)[::-1], [(p.x, p.y) for p in ring(0)][::-1], "smooth", tuple(c * 0.6 for c in paint))
     soil = ring(0.42, -0.004, 0.02)
     part.face(soil, [mx.swatch_uv("erde")] * len(soil), mx.PALETTE_MATERIAL_NAME)
     for _ in range(7):
@@ -157,7 +157,7 @@ def bell(part: ms.Part, top: Vector, size: float) -> None:
     spot = Matrix.Translation(top - UP * 0.21) @ Matrix.Diagonal((1.0, 0.86, 1.0, 1.0))
     r = size * 0.5
     bronze = hs.paint(0.62, 0.47, 0.26)
-    pp.lathe(part, spot, [(r * 1.10, -size), (r * 1.14, -size * 0.97), (r * 0.98, -size * 0.84), (r * 0.88, -size * 0.45), (r * 0.72, -size * 0.16), (r * 0.35, -0.01), (0.0, 0.0)], "plaster", 12, 0.6, bronze)
+    pp.lathe(part, spot, [(r * 1.10, -size), (r * 1.14, -size * 0.97), (r * 0.98, -size * 0.84), (r * 0.88, -size * 0.45), (r * 0.72, -size * 0.16), (r * 0.35, -0.01), (0.0, 0.0)], "tinted", 12, 0.6, bronze)
     pp.lathe(part, spot, [(r * 1.10, -size), (r * 0.8, -size * 0.6)], "@holz_dunkel", 12, flip=True)
     hs.ball(part, top - UP * (0.21 + size * 1.0), (r * 0.42, r * 0.42, r * 0.42), "eisen", 6, 4)
 

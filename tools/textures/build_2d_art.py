@@ -115,7 +115,43 @@ def signs() -> None:
                            round(float(tall - np.argmax(outline[::-1, c])) / width, 4)) for c in columns.tolist()]
     target = mt.REPO_ROOT / "tools" / "blender" / "props" / "sign_outlines.json"
     target.write_text(json.dumps(outlines) + "\n", encoding="utf-8", newline="\n")
-    mt.save("signs", atlas[..., :3])
+    _carved(atlas[..., :3])
+
+
+def _carved(painted: np.ndarray) -> None:
+    """Schilder aus echtem Holz (E-118): Die Schrift des gemalten Bilds ist die Vorlage, ausgefräst und dunkel gebeizt in
+    Bretter mit Foto-Maserung (Oberfläche planks aus build_photo_surfaces.py). Speichert Farbe, Normale und ORM."""
+    width, height = SIGN_ROW
+    wood = np.rot90(mt.load(mt.TARGET / "planks_albedo.png")[..., :3])       # Bretter liegen waagrecht
+    strip = wood.shape[0] // 6
+    light = mt.luminance(painted)
+    color, depth = np.zeros_like(painted), np.zeros(light.shape, dtype=np.float32)
+    for row, name in enumerate(SIGNS):
+        part = slice(row * height, (row + 1) * height)
+        tone = light[part]
+        # Schrift: viel dunkler (am Bahnhof heller) als das Holz rundum. Nur im mittleren Feld, dort sind keine Schrauben.
+        around = mt.blur(tone, 40)
+        is_light = name.startswith("bahnhof")
+        letters = np.clip(((tone - around) if is_light else (around - tone)) / 0.10 - 0.9, 0, 1)
+        field = np.zeros_like(tone)
+        field[int(height * 0.13):int(height * 0.84), int(width * 0.09):int(width * 0.91)] = 1
+        letters = np.clip(mt.blur(letters * field, 2) * 2.2 - 0.6, 0, 1)
+        start = (row * 2) % 6 * strip + 6
+        board = mt.resize(wood[start:start + strip * 2 - 12, :width * 2], width, height)
+        board = np.clip(board * np.array([1.18, 1.12, 1.04]), 0, 1)
+        ink = np.array([0.90, 0.87, 0.78]) if is_light else np.array([0.13, 0.085, 0.055])
+        edge = np.clip(mt.blur(letters, 3) - letters, 0, 1)[..., None]
+        color[part] = (board * (1 - 0.35 * edge)) * (1 - letters[..., None]) + ink * (0.8 + 0.5 * mt.luminance(board)[..., None]) * letters[..., None]
+        depth[part] = mt.luminance(board) * 0.10 - letters * (0.05 if is_light else 0.22)
+        y, x = np.indices(tone.shape)
+        for side in (0.045, 0.955):                                         # Schrauben
+            away = np.hypot(x - side * width, y - height * 0.47) / 11
+            head = np.clip((1.0 - away) * 6, 0, 1)
+            slot = (np.abs((x - side * width) * 0.8 + (y - height * 0.47) * 0.6) < 1.6) * head
+            metal = np.array([0.30, 0.29, 0.28]) * (1.1 - 0.5 * np.clip(away, 0, 1) - 0.6 * slot)[..., None]
+            color[part] = color[part] * (1 - head[..., None]) + metal * head[..., None]
+            depth[part] += head * 0.10 * (1 - 0.6 * slot)
+    mt.save_surface("signs", np.clip(color, 0, 1), depth, 9.0, (0.95, 0.72))
 
 
 if __name__ == "__main__":

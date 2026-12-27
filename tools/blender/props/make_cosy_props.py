@@ -114,7 +114,7 @@ def trash_items() -> None:
     red = hs.paint(0.68, 0.28, 0.22)
     rows = [(0.028, 0.0), (0.033, 0.008), (0.031, 0.040), (0.024, 0.062), (0.031, 0.085), (0.033, 0.112), (0.027, 0.122)]
     pp.lathe(part, can, [(r * 1.25, z * 1.2) for r, z in rows[:3]], "@stahl", 9)
-    pp.lathe(part, can, [(r * 1.25, z * 1.2) for r, z in rows[2:5]], "plaster", 9, 0.3, red)
+    pp.lathe(part, can, [(r * 1.25, z * 1.2) for r, z in rows[2:5]], "tinted", 9, 0.3, red)
     pp.lathe(part, can, [(r * 1.25, z * 1.2) for r, z in rows[4:]], "@stahl", 9)
     pp.disc(part, can @ at(0, 0, 0.143), 0.033, "@stein_hell", 9)
     pet = at(-0.24, 0.04, 0.038) @ Matrix.Rotation(0.5, 4, "Z") @ Matrix.Rotation(math.pi / 2, 4, "Y")
@@ -123,11 +123,11 @@ def trash_items() -> None:
     pp.lathe(part, pet, [(0.017, 0.188), (0.017, 0.212), (0.0, 0.213)], "@stoff_blau", 9)
     glass = at(0.20, -0.10, 0.042) @ Matrix.Rotation(2.4, 4, "Z") @ Matrix.Rotation(math.pi / 2, 4, "Y")
     green = hs.paint(0.24, 0.42, 0.16)
-    pp.lathe(part, glass, [(0.0, 0.0), (0.038, 0.0), (0.041, 0.012), (0.041, 0.125), (0.030, 0.155), (0.016, 0.170), (0.015, 0.205), (0.019, 0.208), (0.019, 0.222), (0.012, 0.223)], "plaster", 10, 0.6, green)
+    pp.lathe(part, glass, [(0.0, 0.0), (0.038, 0.0), (0.041, 0.012), (0.041, 0.125), (0.030, 0.155), (0.016, 0.170), (0.015, 0.205), (0.019, 0.208), (0.019, 0.222), (0.012, 0.223)], "tinted", 10, 0.6, green)
     crumple(part, Vector((-0.02, -0.14, 0.055)), Vector((0.075, 0.065, 0.055)), 3, PAPER)
     crumple(part, Vector((0.26, 0.14, 0.035)), Vector((0.05, 0.045, 0.035)), 8, hs.paint(0.90, 0.88, 0.82))
     bag = hs.paint(0.72, 0.78, 0.80)
-    crumple(part, Vector((-0.16, -0.24, 0.05)), Vector((0.13, 0.10, 0.05)), 14, bag, "plaster", 0.7)
+    crumple(part, Vector((-0.16, -0.24, 0.05)), Vector((0.13, 0.10, 0.05)), 14, bag, "tinted", 0.7)
     low = min(p.z for p in part.points)
     for p in part.points:
         p.z -= low

@@ -58,7 +58,7 @@ def feed_trough() -> None:
         spot = at(rng.uniform(-0.72, 0.72), rng.uniform(-0.10, 0.10), 0.275)
         color = hs.paint(*rng.choice(((0.76, 0.18, 0.14), (0.88, 0.48, 0.14), (0.86, 0.74, 0.40), (0.70, 0.32, 0.42))))
         r = rng.uniform(0.030, 0.045)
-        pp.lathe(part, spot, [(0.001, -r), (r * 0.8, -r * 0.6), (r, 0), (r * 0.8, r * 0.6), (0.001, r * 0.85)], "plaster", 8, 0.3, color)
+        pp.lathe(part, spot, [(0.001, -r), (r * 0.8, -r * 0.6), (r, 0), (r * 0.8, r * 0.6), (0.001, r * 0.85)], "tinted", 8, 0.3, color)
     stage.box((-long, -0.24, 0), (long, 0.24, 0.36))
     pp.finish(stage)
 

@@ -194,7 +194,7 @@ def _show_unlit(material: bpy.types.Material, bark_shade: float) -> None:
     """Zeigt im Blender-Material die Textur × Vertex-Farbe ohne Licht (Licht kommt im Spiel dazu)."""
     atlas = atlas_cells.SHARED_ATLAS.get(material.name, material.name)
     is_leaf = (TEXTURES / f"{atlas}_atlas.png").exists()
-    image_name = f"{atlas}_atlas.png" if is_leaf else f"{material.name}_albedo.png"
+    image_name = f"{atlas}_atlas.png" if is_leaf else next(TEXTURES.glob(f"{material.name}_albedo.*g")).name
     material.use_nodes = True
     tree = material.node_tree
     tree.nodes.clear()

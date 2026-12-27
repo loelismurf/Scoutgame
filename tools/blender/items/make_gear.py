@@ -34,7 +34,7 @@ def karte() -> None:
         up = Vector((0, 0, tall))
         it.picture(item.part, cell, [a + up, b + up, b, a])
         back = [b + up, a + up, a, b]
-        item.part.face(back[::-1], [(0, 0), (0.2, 0), (0.2, 0.4), (0, 0.4)], "plaster", PAPER)
+        item.part.face(back[::-1], [(0, 0), (0.2, 0), (0.2, 0.4), (0, 0.4)], "smooth", PAPER)
     item.save()
 
 
@@ -97,7 +97,7 @@ def kamera() -> None:
     centre = centre @ at(-0.0135, 0, 0)
     it.turned(item.part, [(0.031, 0.0), (0.031, 0.010), (0.029, 0.012), (0.029, 0.022), (0.026, 0.026), (0.022, 0.026)], STEEL, 20, centre)
     it.turned(item.part, [(0.014, 0.016), (0.022, 0.026)], DARK, 20, centre, flip=True)
-    pp.disc(item.part, centre @ at(0, 0, 0.0165), 0.0145, "plaster", 16, 0.4, hs.paint(0.10, 0.28, 0.32))
+    pp.disc(item.part, centre @ at(0, 0, 0.0165), 0.0145, "tinted", 16, 0.4, hs.paint(0.10, 0.28, 0.32))
     pp.disc(item.part, centre @ at(0, 0, 0.0185), 0.0155, "clear_glass", 16, 1.0, (0.75, 0.95, 1.0))
     for x, r in ((0.045, 0.010), (-0.042, 0.009)):
         it.turned(item.part, [(r, 0.0), (r, 0.007), (r - 0.001, 0.008), (0.0, 0.008)], STEEL, 14, at(x, 0, tall * 0.98))
@@ -249,7 +249,7 @@ def mundharmonika() -> None:
         rows = []
         for y, h in ((-0.5, 0.0), (-0.46, 0.004), (-0.2, 0.0075), (0.2, 0.0065), (0.46, 0.002), (0.5, 0.0)):
             rows.append([Vector((x * long, y * deep, z + side * h * k)) for x, k in ((-0.5, 0.0), (-0.44, 0.55), (-0.38, 1.0), (0.38, 1.0), (0.44, 0.55), (0.5, 0.0))])
-        pp.surface(item.part, rows, "plaster", 0.4, STEEL, flip=side < 0)
+        pp.surface(item.part, rows, "tinted", 0.4, STEEL, flip=side < 0)
     for side in (-1, 1):
         cs.bolt(item.part, (side * long * 0.455, 0, 0.0195), (0, 0, 1), 0.0035)
     item.save()

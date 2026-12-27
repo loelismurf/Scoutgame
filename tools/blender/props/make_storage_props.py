@@ -20,7 +20,7 @@ from house_shapes import SIDEWAYS, UP, WARM  # noqa: E402
 from mathutils import Vector  # noqa: E402
 from prop_shapes import NONE, at  # noqa: E402
 
-SACKING: ms.Color = hs.paint(0.86, 0.68, 0.42)
+SACKING: ms.Color = hs.paint(0.70, 0.61, 0.48)
 
 
 def barrel() -> None:
@@ -130,12 +130,12 @@ def mailbox() -> None:
     low, high, half, y0, y1 = 0.80, 1.20, 0.17, 0.05, 0.27
     arch = [(half * math.cos(a), high + 0.12 * math.sin(a)) for a in [math.pi * k / 8 for k in range(9)]]
     outline = [(-half, low), (half, low)] + arch
-    pp.shape(part, at(0, (y0 + y1) / 2, 0) @ hs.wall_frame("front", 0).to_3x3().to_4x4(), outline, y1 - y0, "plaster", paint)
+    pp.shape(part, at(0, (y0 + y1) / 2, 0) @ hs.wall_frame("front", 0).to_3x3().to_4x4(), outline, y1 - y0, "tinted", paint)
     roof = [Vector((x * 1.14, 0, z + 0.012)) for x, z in [(half, high - 0.04)] + arch + [(-half, high - 0.04)]]
-    pp.surface(part, [[p + Vector((0, y, 0)) for p in roof] for y in (y1 + 0.035, y0 - 0.02)], "plaster", 0.8, tuple(c * 1.1 for c in paint))
-    pp.surface(part, [[p + Vector((0, y, -0.012)) for p in roof] for y in (y1 + 0.035, y0 - 0.02)], "plaster", 0.8, tuple(c * 0.5 for c in paint), flip=True)
+    pp.surface(part, [[p + Vector((0, y, 0)) for p in roof] for y in (y1 + 0.035, y0 - 0.02)], "tinted", 0.8, tuple(c * 1.1 for c in paint))
+    pp.surface(part, [[p + Vector((0, y, -0.012)) for p in roof] for y in (y1 + 0.035, y0 - 0.02)], "tinted", 0.8, tuple(c * 0.5 for c in paint), flip=True)
     front = [p + Vector((0, y1 + 0.035, 0)) for p in roof]
-    pp.surface(part, [front, [p - Vector((0, 0, 0.014)) for p in front]], "plaster", 0.8, tuple(c * 0.7 for c in paint), flip=False)
+    pp.surface(part, [front, [p - Vector((0, 0, 0.014)) for p in front]], "tinted", 0.8, tuple(c * 0.7 for c in paint), flip=False)
     face = y1 + 0.006
     hs.box(part, (0.22, 0.006, 0.05), at(0, face, 1.125), WARM, rng, "stoff_schwarz")
     pp.painted_box(part, (0.25, 0.012, 0.055), at(0, face + 0.025, 1.165) @ ms.Matrix.Rotation(0.6, 4, "X"), tuple(c * 1.15 for c in paint))

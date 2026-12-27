@@ -44,7 +44,7 @@ def cone(part: ms.Part, frame: Matrix, long: float, wide: float, scale_rows: int
             foot, tip = at_ring(a, size * 0.50, long * low), at_ring(a, size * 1.08, long * (low + 0.21))
             light = tuple(c * (0.85 + 0.25 * ((k + row) % 3) / 2) for c in SCALES)
             for corners in ((foot, right, tip), (foot, tip, left)):
-                part.face(list(corners), [(0.1, 0.1), (0.2, 0.1), (0.15, 0.2)], "plaster", [core, light, tuple(c * 1.35 for c in light)] if corners[1] is right else [core, tuple(c * 1.35 for c in light), light])
+                part.face(list(corners), [(0.1, 0.1), (0.2, 0.1), (0.15, 0.2)], "smooth", [core, light, tuple(c * 1.35 for c in light)] if corners[1] is right else [core, tuple(c * 1.35 for c in light), light])
 
 
 def crystal(part: ms.Part, foot: Vector, out: Vector, long: float, radius: float) -> None:
@@ -54,8 +54,8 @@ def crystal(part: ms.Part, foot: Vector, out: Vector, long: float, radius: float
         a, b = (Vector((math.cos(t) * radius, math.sin(t) * radius, 0)) for t in (k / 6 * math.tau, (k + 1) / 6 * math.tau))
         up, tip = Vector((0, 0, long * 0.72)), frame @ Vector((0, 0, long))
         light = tuple(c * (0.72 + 0.30 * ((k * 2) % 3) / 2) for c in QUARTZ)
-        part.face([frame @ a, frame @ b, frame @ (b + up), frame @ (a + up)], [(0.1, 0.1), (0.2, 0.1), (0.2, 0.3), (0.1, 0.3)], "plaster", light)
-        part.face([frame @ (a + up), frame @ (b + up), tip], [(0.1, 0.1), (0.2, 0.1), (0.15, 0.2)], "plaster", tuple(min(c * 1.12, 1.0) for c in light))
+        part.face([frame @ a, frame @ b, frame @ (b + up), frame @ (a + up)], [(0.1, 0.1), (0.2, 0.1), (0.2, 0.3), (0.1, 0.3)], "crystal", light)
+        part.face([frame @ (a + up), frame @ (b + up), tip], [(0.1, 0.1), (0.2, 0.1), (0.15, 0.2)], "crystal", tuple(min(c * 1.12, 1.0) for c in light))
 
 
 def reeds() -> None:

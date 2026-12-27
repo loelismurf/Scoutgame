@@ -31,7 +31,7 @@ def sunken_bell() -> None:
     tilt = Matrix.Translation((0, 0.02, 0.10)) @ Matrix.Rotation(math.radians(28), 4, "X") @ Matrix.Rotation(0.4, 4, "Z")
     profile = [(0.56, 0.0), (0.58, 0.03), (0.545, 0.10), (0.475, 0.22), (0.415, 0.40), (0.385, 0.58), (0.375, 0.72), (0.345, 0.82), (0.26, 0.90), (0.12, 0.94), (0.0, 0.95)]
     for low, high, color in ((0, 3, BRONZE), (3, 7, PATINA), (7, 10, BRONZE)):
-        pp.lathe(part, tilt, profile[low:high + 1], "plaster", SIDES, 0.7, color)
+        pp.lathe(part, tilt, profile[low:high + 1], "tinted", SIDES, 0.7, color)
     pp.lathe(part, tilt, [(0.56, 0.0), (0.47, 0.02), (0.42, 0.20), (0.36, 0.42), (0.33, 0.70), (0.0, 0.84)], "@holz_dunkel", SIDES, flip=True)
     for radius, height in ((0.552, 0.085), (0.482, 0.21), (0.386, 0.60), (0.379, 0.71)):  # Zierringe
         ring = [tilt @ Vector((math.cos(a) * radius, math.sin(a) * radius, height)) for a in (math.tau * k / SIDES for k in range(SIDES + 1))]
@@ -52,7 +52,7 @@ def bell_bed() -> None:
     stage = bs.Stage("sunken_bell_bed")
     part = stage.part
     heap = [(0.92, -0.05), (0.74, 0.02), (0.58, 0.06), (0.36, 0.09), (0.0, 0.10)]  # Schlammhügel
-    pp.lathe(part, Matrix.Translation((0, 0.05, 0)) @ Matrix.Diagonal((1.05, 0.9, 1, 1)), heap, "plaster", 16, 1.2, MUD)
+    pp.lathe(part, Matrix.Translation((0, 0.05, 0)) @ Matrix.Diagonal((1.05, 0.9, 1, 1)), heap, "tinted", 16, 1.2, MUD)
     for _ in range(9):
         angle, distance = rng.uniform(0, math.tau), rng.uniform(0.55, 1.0)
         size = rng.uniform(0.05, 0.14)

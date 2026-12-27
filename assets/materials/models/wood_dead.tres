@@ -1,9 +1,9 @@
 [gd_resource type="ShaderMaterial" format=3]
 
 [ext_resource type="Shader" path="res://assets/materials/surface.gdshader" id="0_shader"]
-[ext_resource type="Texture2D" path="res://assets/textures/models/wood_dead_albedo.png" id="tex_albedo"]
-[ext_resource type="Texture2D" path="res://assets/textures/models/wood_dead_normal.png" id="tex_normal"]
-[ext_resource type="Texture2D" path="res://assets/textures/models/wood_dead_orm.png" id="tex_orm"]
+[ext_resource type="Texture2D" path="res://assets/textures/models/wood_dead_albedo.jpg" id="tex_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/models/wood_dead_normal.jpg" id="tex_normal"]
+[ext_resource type="Texture2D" path="res://assets/textures/models/wood_dead_orm.jpg" id="tex_orm"]
 [ext_resource type="Texture2D" path="res://assets/textures/models/micro_detail.png" id="tex_detail"]
 
 [resource]
@@ -15,5 +15,6 @@ shader_parameter/orm_texture = ExtResource("tex_orm")
 shader_parameter/detail_texture = ExtResource("tex_detail")
 shader_parameter/normal_scale = 1.0
 shader_parameter/detail_repeat = Vector2(14, 3)
-shader_parameter/detail_color = 0.6
+shader_parameter/detail_color = 0.36
 shader_parameter/detail_normal = 0.7
+shader_parameter/painted = 0.0
