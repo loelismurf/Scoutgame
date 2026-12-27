@@ -2,7 +2,7 @@
 
 Verbindliche Regeln für 3D-Modelle, Gebäude und Weltobjekte. Sie sorgen dafür, dass Inhalte zusammenpassen,
 flüssig laufen und von Mensch und KI nach demselben Muster erstellt werden können. Zielbild: Mittelklasse-PC
-(E-033) und detailliert-stilisierter Kunststil (E-034). Die 10 Objekte des Stil-Tests sind texturierte Modelle (E-044),
+(E-033) und realistischer Kunststil (E-117). Die 10 Objekte des Stil-Tests sind texturierte Modelle (E-044),
 alles andere sind noch Platzhalter mit Farbpalette.
 
 Stand: umgesetzt (Dezember 2026) – Palette, Bausätze und Budget-Prüfung sind im Projekt. Die Zahlen werden im
@@ -76,7 +76,7 @@ automatisch an.
 
 | Regel | Wert |
 |---|---|
-| Stil | Stilisierte Formen, gemalt wirkende Texturen; feine Details gehören in die Textur, nicht in die Geometrie |
+| Stil | Realistisch (E-117): echte Proportionen, Oberflächen aus Fotos oder Scans, natürliche Farben; feine Details gehören in die Textur, nicht in die Geometrie |
 | Farbleitfaden | `assets/textures/palette_main.png` mit benannten Farbfeldern: Holz (hell/mittel/dunkel/verwittert), Stein, Gras, Laub (4 Jahreszeiten), Wasser, Dächer, Stoffe (Abteilungsfarben), Haut, Haare, Metall. Alle Texturen verwenden diese Farbtöne |
 | Texturen | **Eine kachelbare Textur pro Oberfläche** (Holz, Stein, Rinde), von allen Bausätzen und Objekten geteilt; für Laub zwei gemeinsame Atlanten: 2'048 × 2'048 und 4'096 × 2'048 px (E-044, E-045) |
 | Einzelobjekte | Standard max. 1'024 px; wichtige Objekte (Pfadiheim, Figuren) max. 2'048 px |
@@ -102,7 +102,7 @@ automatisch an.
   bis die Welt in Block C neu gebaut wird.
 - Figuren haben ein eigenes Modell mit Textur (`NpcData.model`, E-052); die Palette färbt nur noch das Halstuch der Spielfigur.
 
-**Texturierte Modelle (E-034, E-044):** Gemalt wirkende Texturen ersetzen die Palette Objekt für Objekt. Umgesetzt
+**Texturierte Modelle (E-044, E-117):** Texturen ersetzen die Palette Objekt für Objekt. Umgesetzt
 sind `kit_holz` (alle 12 Teile), Tanne, Birke, Gras, Farn, kleiner Stein, Feuerstelle, Sitzbank und die Spielfigur.
 Materialliste und Farbwerte: [Modelle mit Blender erstellen](../grafik/modelle-erstellen.md#texturen-statt-palette-seit-dem-stil-test).
 Teile behalten Namen und Pivot, der Wechsel geht darum ohne Umbau.

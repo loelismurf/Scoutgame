@@ -449,7 +449,7 @@ Vorlage für neue Einträge:
 
 ## E-034: Kunststil detailliert-stilisiert statt Low-Poly mit Farbpalette
 
-> Geändert durch E-100 (Natur in Ultra) und E-115 (Menschen, Oberflächen der Häuser).
+> **Ersetzt durch E-117** (Ziel ist überall realistisch). Vorher schon geändert durch E-100 (Natur in Ultra) und E-115 (Menschen, Oberflächen der Häuser).
 - Datum: 2026-12-19 (auf main als E-013/E-014 eingetragen, beim Zusammenführen am 2026-12-20 neu nummeriert)
 - Status: angenommen (Entscheid Projektinhaber)
 - Kontext: Gewünscht ist ein Look in Richtung Valheim / Breath of the Wild, auch wenn das Spiel deutlich weniger
@@ -1437,7 +1437,7 @@ Vorlage für neue Einträge:
 - Entscheid (Entwickler): Häuser und Figuren sollen näher an ARK kommen. Alle Menschen (Spielfigur und Dorfleute) sind realistisch; Hoch und Ultra
   zeigen sie voll, schwächere Profile dieselben Figuren mit weniger Details. Freie Vorlagen dürfen dafür geladen werden.
 - Ersetzt: den gemalten Stil der Figuren aus E-034, die Körper und Gesichter aus E-087 und die Figuren aus E-088. Kleider, Frisuren, Bewegungen
-  und das Baukasten-Prinzip bleiben. Tiere, Gegenstände und Bausätze behalten ihren Stil.
+  und das Baukasten-Prinzip bleiben. Tiere, Gegenstände und Bausätze behalten ihren Stil (seit E-117 nicht mehr).
 - Umsetzung Figuren: Körper und Gesichter rechnet MakeHuman (über die Blender-Erweiterung MPFB) einmal aus; das Projekt enthält nur das Ergebnis
   (`tools/blender/humans/bodies/`). `tools/blender/lib/human.py` überträgt Kleider und Haare aus dem Baukasten auf jeden Körper.
 - Umsetzung Häuser: Putz, Bretter, Ziegel, Schiefer und Pflaster kommen aus Fotos (Poly Haven), mit gleichen Namen und gleicher Einteilung.
@@ -1467,3 +1467,17 @@ Vorlage für neue Einträge:
 - Folgen: Eine Person hat rund 27'000 bis 53'000 Dreiecke, das Budget von 55'000 bleibt.
 
 ![Alle Dorfleute](../grafik/figuren_ergebnis/leute_fotovorlagen.jpg)
+
+## E-117: Ziel ist überall realistisch, alle Comic-Vorgaben gestrichen
+
+- Datum: 2026-12-27
+- Entscheid (Entwickler): Alle Anforderungen an einen Comic- oder stilisierten Look fallen weg.
+- Ersetzt: E-034 (Zielbild Valheim / Breath of the Wild, vereinfachte Formen, gemalt wirkende Texturen) und in E-115 den Satz, dass Tiere, Gegenstände und Bausätze
+  ihren Stil behalten.
+- Neu gilt: Echte Proportionen, Oberflächen aus Fotos oder Scans, natürliche Farben. Schwächere Profile zeigen dasselbe Ziel mit weniger Details, keinen eigenen Stil.
+- Unverändert: Bildrate (E-101), Budgets, Namen und Pivots der Teile, nur freie Vorlagen, kindgerechte Inhalte. Karte, Symbole und Abzeichen sind Grafik, keine Welt, und bleiben.
+- Noch im alten Stil: Tiere, Gegenstände, Requisiten, Fahrzeuge, die Formen der Bausätze und Gebäude, ein Teil der Pflanzen und die ganze Natur in «Mittel» und tiefer. Sie werden
+  Schritt für Schritt ersetzt, das Spiel bleibt dabei spielbar.
+- Menschen: MetaHuman ist geprüft und möglich, aber noch nicht entschieden ([Prüfung](../grafik/metahuman-pruefung.md)).
+- Folgen: Der Aufwand für Inhalte steigt (Risiko 2). Warnzeichen 2 aus E-101 (Wechsel der Engine) trifft nicht zu, solange Android und schwache PCs Ziel bleiben und Modelle eigene
+  Detailstufen haben.

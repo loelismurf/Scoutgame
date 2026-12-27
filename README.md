@@ -23,7 +23,7 @@ Spielbar ist die Welt **«Tannental»** (1 × 1 km, Zonen-Streaming): Pfadiheim 
 Hochsitz und Fuchsbau, Lagerwiese, Dorf Lindwil mit Bahnhof, Birkensee und Berge. Dazu Spielerfigur,
 Third-Person-Kamera, benutzbare Objekte, Sammelpunkte, Rucksack, zwei Figuren mit drei Quests, Werkbank
 (5 Rezepte) und Bauen (Sitzbank, Feuerstelle). Sechs Grafikprofile von «Sehr niedrig» bis «Max» (Esc →
-Grafik-Einstellungen). Die Modelle sind noch stilisierte Platzhalter (siehe E-021).
+Grafik-Einstellungen). Ziel ist ein realistisches Aussehen; Menschen, Häuser und Natur sind so weit, Tiere und Gegenstände folgen (E-117).
 Details: [Welt und Zonen](documentation/architecture/welt-und-zonen.md) ·
 [Bewegung, Kamera und Interaktion](documentation/gameplay/bewegung-kamera-interaktion.md) ·
 [Sammeln, Quests, Crafting, Bauen](documentation/gameplay/sammeln-quests-crafting-bauen.md) ·
@@ -130,8 +130,7 @@ API-Vertragstests (Dienste müssen laufen):
 - **Modular:** Jedes Spielsystem hat eigene Ordner, eigene Dateien und eine dokumentierte Schnittstelle.
 - **Gute Grafik zuerst, schwache PCs als Zweitziel** ([E-021](documentation/architecture/entscheidungen.md)): Das Spiel
   soll auf aktuellen PCs richtig gut aussehen; das Grafikprofil «Niedrig» hält es auf schwachen PCs spielbar.
-- **Zielbild Kunststil:** detailliert-stilisiert in Richtung Valheim / Breath of the Wild, Ziel-Hardware
-  Mittelklasse-PC (E-033, E-034). Heute laufen stilisierte Platzhalter, die austauschbar sind.
+- **Zielbild Kunststil:** realistisch in Richtung ARK, Ziel-Hardware Mittelklasse-PC (E-033, E-117).
 - **Kein Pay-to-win, kein Login-Zwang, kindgerechte Sicherheit.**
 
 ## Lizenz

@@ -128,7 +128,7 @@ Farbton und Wind stehen in `assets/materials/models/scan_*.tres` und lassen sich
 
 Stehendes Totholz, umgestürzter Stamm, Pilze, Brombeeren, Schilf und Blumenwiese. Dafür passte kein Scan, oder das
 Spiel braucht die genaue Form (Kollision, Hinweis einer Aufgabe). Häuser behalten ihre Modelle und bekommen natürliche Farben. Die Menschen
-sind nicht mehr gemalt (E-115, E-116).
+sind nicht mehr gemalt (E-115, E-116). Ziel ist, auch den Rest zu ersetzen (E-117).
 
 ## Prüfen
 

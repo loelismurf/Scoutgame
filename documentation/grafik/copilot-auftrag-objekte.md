@@ -5,8 +5,10 @@ zu jedem Objekt die **Bildbeschreibung für Copilot**. Copilot erstellt nur die 
 Texturen, Icons, 2D-Grafik. **Claude Code** macht daraus Modelle, Texturen, Animationen und baut sie ins
 Godot-Projekt ein.
 
+> **Seit E-117 gilt der realistische Stil.** Die vorhandenen Bilder entstanden noch mit den alten Vorgaben. Neue Bilder ohne das alte Stilbild als Referenz erzeugen.
+
 Stand: Dezember 2026. Grundlage: Konzept (`documentation/konzept/`), Produktionsstandards, Entscheidungen
-E-034 (Kunststil detailliert-stilisiert), E-020 (Palette), E-021 (gute Grafik als Hauptziel, austauschbar) und
+E-117 (Kunststil realistisch), E-020 (Palette), E-021 (gute Grafik als Hauptziel, austauschbar) und
 der Stand des Godot-Projekts (Platzhalter-Szenen, Bausätze, Welt «Tannental»).
 
 ---
@@ -127,10 +129,10 @@ Englisch funktioniert am zuverlässigsten. Den **Stil-Block** hängst du an jede
 ### Stil-Block (an jede Vorlage anhängen)
 
 ```text
-Style: stylized 3D game art for a cozy open-world game set in a fictional Swiss pre-Alpine valley in late
-summer. Slightly exaggerated proportions, soft readable shapes and silhouettes, beveled edges, visible
-craftsmanship (slightly uneven planks, knots in the wood). Hand-painted textures with large color areas and
-gentle gradients, little noise. Warm natural colors: earthy browns, moss and fir greens, warm beige,
+Style: photorealistic 3D game art for an open-world game set in a fictional Swiss pre-Alpine valley in late
+summer. True-to-life proportions and dimensions, physically plausible materials with natural wear, visible
+craftsmanship (slightly uneven planks, knots in the wood). Photo-like surface detail, no outlines, no cartoon
+or painted look. Natural, slightly muted colors: earthy browns, moss and fir greens, warm beige,
 muted red and blue accents. Friendly and inviting, never dark or violent.
 No text, no logos, no watermark, no real brands, no real people. Do not imitate any existing game.
 ```
@@ -201,7 +203,7 @@ In the same style as the attached image.
 ```text
 Seamless tileable texture of <BESCHREIBUNG>, seen straight from above, orthographic, evenly lit,
 no shadows, no highlights, no perspective, square image. Use only colors from the attached color palette.
-Hand-painted stylized look, large readable shapes.
+Photorealistic surface, fine natural detail.
 ```
 
 Claude Code prüft die Nahtlosigkeit, rechnet auf 2048 px hoch und leitet Normal- und ORM-Karten ab.
@@ -222,13 +224,13 @@ Für einfache Gegenstände genügt dieses Bild auch als Vorlage für das 3D-Mode
 
 ```text
 Sprite sheet of <BESCHREIBUNG>, 4 by 4 grid of animation frames, centered in each cell,
-plain pure black background, soft hand-painted look, no text.
+plain pure black background, realistic look, no text.
 ```
 
 ### Z – 2D-Grafik (Karte, Schild, Abzeichen, Wimpel)
 
 ```text
-<BESCHREIBUNG>. Flat front view, hand-painted stylized look, warm natural colors, plain white background,
+<BESCHREIBUNG>. Flat front view, clean graphic look, warm natural colors, plain white background,
 square image. No real logos, no real place names, no watermark.
 ```
 
@@ -513,7 +515,7 @@ Vorlage **F**. Licht, Partikel und Shader baut Claude Code; die Bilder geben For
 
 | Name | Beschreibung für Copilot |
 |---|---|
-| `fire_sprite` | hand-painted campfire flames, looping animation frames |
+| `fire_sprite` | realistic campfire flames, looping animation frames |
 | `smoke_sprite` | soft grey smoke puffs, expanding and fading |
 | `spark_sprite` | small glowing orange sparks and embers |
 | `dust_sprite` | light brown dust clouds |
@@ -554,7 +556,7 @@ Bei Rohmodellen aus Tripo/Meshy oder Animationen aus Mixamo zusätzlich sagen, a
 
 | Regel | Wert |
 |---|---|
-| Kunststil | Detailliert-stilisiert (E-034); Konzeptbilder und Stilbild sind die Vorlage; Farben aus der Farbfamilie von `palette_main.png` |
+| Kunststil | Realistisch (E-117); Konzeptbilder geben Form und Farbe vor, nicht den Malstil |
 | Massstab, Achsen | 1 Einheit = 1 m, Y oben, Vorderseite −Z; Pivot unten Mitte, Türen/Tore an der Angel, Handgegenstände am Griff |
 | Platzhalter | Ersetzen unter **gleichem Namen, Pivot, Grundmass und Node-Pfaden** (InteractionArea, InteractionPoint, Kollision); Spiellogik nicht ändern |
 | Erzeugung | Kantige Objekte und Pflanzen prozedural: `tools/blender/<bereich>/make_<name>.py`, Masse als benannte Konstanten oben; Quelle `assets/models/source/<name>.blend`, Export `assets/models/<bereich>/<name>.glb` |
@@ -582,7 +584,7 @@ Bei Rohmodellen aus Tripo/Meshy oder Animationen aus Mixamo zusätzlich sagen, a
 
 ### 7.4 Aufträge ohne Bilder (nur Claude Code)
 
-- **Auftrag 0 – Werkzeuge:** Ordner, gemeinsames Blender-Export-Skript, Budgets nach E-034, Schaukasten,
+- **Auftrag 0 – Werkzeuge:** Ordner, gemeinsames Blender-Export-Skript, Budgets nach den Produktionsstandards, Schaukasten,
   Anleitung `documentation/grafik/modelle-erstellen.md`, Blender ins Entscheidungslog. **Erledigt** (E-040,
   [Anleitung](modelle-erstellen.md)); Ordnernamen der Bereiche siehe dort, Abschnitt 4.
 - **Auftrag 2 – Licht und Atmosphäre:** Tag/Nacht-Himmel (48 Minuten), Wetter-Voreinstellungen, Farbkorrektur,

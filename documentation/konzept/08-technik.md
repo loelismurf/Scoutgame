@@ -24,13 +24,13 @@ Stand der Lizenzinformationen: Dezember 2026 (vor einer Veröffentlichung erneut
    Erfüllt die Anforderung «ohne bestimmte Firma oder KI weiterentwickelbar» am besten.
 2. **Bearbeitbarkeit:** Szenen und Daten sind Textdateien – jede Änderung ist in Git sichtbar und rückgängig machbar.
 3. **Grafik und Leistung:** Leichtgewichtige Engine; der Forward+-Renderer bietet globale Beleuchtung,
-   volumetrischen Nebel und eigene Shader für einen detailliert-stilisierten Look (E-033, E-034).
+   volumetrischen Nebel und eigene Shader für einen realistischen Look (E-033, E-117).
 4. **Multiplayer:** Server-autoritatives Spiel mit eigenem Headless-Server ist mit Bordmitteln möglich –
    ohne kostenpflichtige Dienste.
 5. **Lernbarkeit:** GDScript ist Python-ähnlich, gut lesbar und ideal zum Selberlernen.
 
 **Ehrliche Schwäche:** Godot hat kein fertiges Open-World-Streaming wie Unreal. Das wird bewusst durch eine
-**mittelgrosse, in Zonen aufgeteilte Welt** gelöst (siehe 9.5). Für ein stilisiertes Spiel mit
+**mittelgrosse, in Zonen aufgeteilte Welt** gelöst (siehe 9.5). Für ein Spiel mit
 einer Welt von einigen Quadratkilometern ist das gut machbar. Eine «Skyrim-grosse» Welt ist nicht das Ziel.
 
 ### Nachtrag: Unity wäre kostenmässig auch möglich – warum trotzdem Godot?
@@ -47,7 +47,7 @@ trotzdem Godot, vor allem wegen der Entwicklung mit KI-Unterstützung («Vibe Co
 | Bekannte KI-Schwäche | Verwechslung von Godot-3- und Godot-4-Syntax → wird durch festgelegte Version und Tests abgefangen | Sehr gute KI-Kenntnisse von C# und Unity |
 | Open-World-Werkzeuge | Selbst bauen (Zonen) | Besser ausgestattet |
 
-Unitys grösster Vorteil (Open-World-Werkzeuge, Asset Store) ist bei einer mittelgrossen, stilisierten
+Unitys grösster Vorteil (Open-World-Werkzeuge, Asset Store) ist bei einer mittelgrossen
 Welt weniger wichtig als die bessere Bearbeitbarkeit durch Mensch und KI.
 
 **Version:** Festgelegt zu Beginn von Phase 2: **Godot 4.8 stable** (siehe E-013). Ursprünglicher Text: Zu Beginn von Phase 2 wird die dann aktuelle stabile
@@ -207,7 +207,7 @@ Ein neuer Zieltyp = neue Datei in `scripts/quests/objectives/`. Der Quest-Manage
   Umgebungsverdeckung, globale Beleuchtung, volumetrischer Nebel, dichter Bewuchs). Schwache PCs sind
   **Zweitziel**: Das Profil «Niedrig»/«Sehr niedrig» (Compatibility-Renderer) muss spielbar bleiben, darf aber
   deutlich schlichter aussehen.
-- Heute: stilisierte Platzhalter mit Farbpaletten-Textur. Alles ist austauschbar angelegt – Bausatz-Teile,
+- Alles ist austauschbar angelegt – Bausatz-Teile,
   Streu-Objekte (Bäume, Büsche) und das Bodenmaterial lassen sich durch detaillierte, texturierte Modelle
   ersetzen, ohne Code zu ändern (Produktionsstandards Abschnitt 3, WorldData).
 - Wenige Materialien und MultiMesh für Bewuchs bleiben wichtig – nicht wegen schwacher PCs, sondern damit
@@ -226,10 +226,9 @@ Umgesetzt in Block C, aktuelle Werte: [Grafikprofile](../architecture/grafikprof
 | **Ultra** | Forward+ | 4 Stufen, sehr weich | 900 m | 100 % + Grasschatten | + SDFGI, SSIL, feineres Relief | ab RTX 3060, nur PC (E-100) |
 | **Max** | Forward+ | 4 Stufen, sehr weich | 1100 m | 100 % + Grasschatten | alles aus Ultra, dichter und weiter | etwa ab RTX 4070, nur PC (E-113) |
 
-### Zielbild Kunststil: detailliert-stilisiert (E-034)
-- **Seither geändert:** Die Natur in Ultra (E-100), alle Menschen und die Oberflächen der Häuser (E-115) sind realistisch.
-- **Zielbild:** Richtung Valheim / Breath of the Wild, mit deutlich weniger Details. Stilisierte Formen,
-  gemalt wirkende Texturen, Figuren mit Skelett und Animationen.
+### Zielbild Kunststil: realistisch (E-117)
+- **Zielbild:** Richtung ARK: echte Proportionen, Oberflächen aus Fotos und Scans, natürliche Farben, Figuren mit
+  Skelett und Animationen. Schwächere Profile zeigen dasselbe mit weniger Details. Was noch im alten Stil ist, steht in E-117.
 - **Wirkung durch Licht und Atmosphäre:** globale Beleuchtung, volumetrischer Nebel, Himmel und Tageszeit,
   Gras und Bäume im Wind, Farbkorrektur. Das bringt mehr als zusätzliche Polygone.
 - **Gemeinsame Texturatlanten pro Bausatz** halten die Zahl der Materialien und Draw Calls klein und den
