@@ -12,10 +12,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 import camp_shapes as cs  # noqa: E402
 import food_shapes as food  # noqa: E402
+import gear_shapes as gear  # noqa: E402
 import house_shapes as hs  # noqa: E402
 import item_shapes as it  # noqa: E402
 import model_export as mx  # noqa: E402
 import model_shapes as ms  # noqa: E402
+import plant_growth as pg  # noqa: E402
 import prop_shapes as pp  # noqa: E402
 from house_shapes import WARM  # noqa: E402
 from item_shapes import STEEL, Item, blob  # noqa: E402
@@ -109,17 +111,9 @@ def naegel() -> None:
 
 def farbe() -> None:
     item = Item("farbe")
-    paint = hs.paint(0.62, 0.19, 0.17)
-    it.turned(item.part, [(0.052, 0.0), (0.054, 0.003), (0.054, 0.108), (0.058, 0.111), (0.058, 0.116), (0.052, 0.117)], STEEL, 16)
-    it.turned(item.part, [(0.052, 0.095), (0.052, 0.117)], tuple(c * 0.6 for c in STEEL), 16, flip=True)
-    pp.disc(item.part, at(0, 0, 0.098), 0.0525, "tinted", 16, 0.4, paint)
-    for turn, long in ((0.5, 0.040), (0.8, 0.022), (2.3, 0.030)):
-        out = Vector((math.cos(turn), math.sin(turn), 0))
-        pp.painted_tube(item.part, [out * 0.056 + Vector((0, 0, 0.117)), out * 0.0565 + Vector((0, 0, 0.117 - long))], 0.005, paint, 5)
-    lean = at(0.098, 0.03, 0.006) @ Matrix.Rotation(-0.42, 4, "Y")
-    hs.box(item.part, (0.036, 0.011, 0.034), lean @ at(0, 0, 0.018), WARM, random.Random(1), "ziegel")
-    pp.painted_box(item.part, (0.038, 0.013, 0.026), lean @ at(0, 0, 0.047), STEEL)
-    it.stick(item.part, [lean @ Vector((0, 0, z)) for z in (0.058, 0.075, 0.12, 0.155)], [0.012, 0.0065, 0.0075, 0.0085], sides=8)
+    color = hs.paint(0.62, 0.19, 0.17)
+    gear.paint_pot(item.part, color)
+    gear.paint_brush(item.part, at(0.098, 0.03, 0.004) @ Matrix.Rotation(-0.42, 4, "Y") @ Matrix.Rotation(math.pi / 2, 4, "Z"), color)
     item.save()
 
 
@@ -128,19 +122,15 @@ def beeren() -> None:
     item = Item("beeren")
     spots = [(0, 0, 0)] + [(math.cos(k * 1.047), math.sin(k * 1.047), 0) for k in range(6)] + [(0.55 * math.cos(k * 2.09 + 0.5), 0.55 * math.sin(k * 2.09 + 0.5), 0.8) for k in range(3)] + [(0.05, 0.02, 1.5)]
     for k, (x, y, z) in enumerate(spots):
-        red = k in (2, 5, 8, 10)
         middle = Vector((x * 0.0235, y * 0.0235, 0.0115 + z * 0.0165))
-        if red:
-            blob(item.part, middle, (0.021, 0.021, 0.025), RASPBERRY, 8, 5)
-            for j in range(14):             # Himbeere: kleine Kugeln
-                lift, turn = rng.uniform(-0.5, 1.2), rng.uniform(0, math.tau)
-                out = Vector((math.cos(turn) * math.cos(lift), math.sin(turn) * math.cos(lift), math.sin(lift)))
-                blob(item.part, middle + out * 0.0095, (0.008, 0.008, 0.008), tuple(c * rng.uniform(0.9, 1.25) for c in RASPBERRY), 5, 3)
+        tilt = Matrix.Rotation(math.atan2(y, x) + rng.uniform(-0.6, 0.6), 4, "Z") @ Matrix.Rotation(rng.uniform(0.4, 1.0) if z < 1 else 0.3, 4, "Y")
+        if k in (2, 5, 8):
+            food.raspberry(item.part, middle, 0.0235, tilt, k)
         else:
-            blob(item.part, middle, (0.0245, 0.0245, 0.0225), BLUEBERRY, 9, 6, 0.6)
-            pp.disc(item.part, Matrix.Translation(middle + Vector((0, 0, 0.0114))), 0.0045, "tinted", 6, 0.2, tuple(c * 0.4 for c in BLUEBERRY))
-    leaf(item.part, (-0.012, -0.02, 0.03), (-0.045, -0.045, 0.035), 0.026, lift=0.004)
-    leaf(item.part, (-0.02, -0.005, 0.03), (-0.058, 0.0, 0.026), 0.024, tuple(c * 0.85 for c in LEAF), lift=0.004)
+            food.blueberry(item.part, middle, 0.0245, tilt, k)
+    green = pg.Grower(5, 0.05, sway=0.0, part=item.part, shade=(0.85, 1.05), reach=0.05)
+    for base, way in (((-0.012, -0.020, 0.022), (-0.8, -0.7, 0.18)), ((-0.020, -0.004, 0.024), (-1.0, 0.15, 0.10)), ((-0.016, 0.012, 0.022), (-0.7, 0.8, 0.25))):
+        green.leaf("bramble", Vector(base), Vector(way), 0.044, 0.034, 0.25, 0.14, steps=4)
     item.save()
 
 
@@ -169,32 +159,35 @@ def milch() -> None:
 
 
 def gemuese() -> None:
-    rng = random.Random(106)
     item = Item("gemuese")
-    weave = hs.paint(0.62, 0.43, 0.24)
-    sides, rows = 20, [(0.085, 0.0), (0.105, 0.03), (0.120, 0.065), (0.128, 0.10), (0.130, 0.12)]
-    for i in range(len(rows) * 2 - 1):      # geflochtene Ringe: abwechselnd aussen und innen
-        t = i / (len(rows) * 2 - 2) * (len(rows) - 1)
-        a, b, s = rows[int(t)], rows[min(int(t) + 1, len(rows) - 1)], t - int(t)
-        r, z = a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s
-        points = [Vector((math.cos(k / sides * math.tau) * (r + (0.004 if (k + i) % 2 else -0.004)), math.sin(k / sides * math.tau) * (r + (0.004 if (k + i) % 2 else -0.004)), z + 0.008)) for k in range(sides + 1)]
-        ms.tube(item.part, points, [0.0085] * len(points), 5, "smooth", tile=0.3, colors=[tuple(c * (0.85 + 0.3 * (k % 2)) for c in weave) for k in range(sides + 1)])
-    it.turned(item.part, [(0.08, 0.002), (0.118, 0.10)], tuple(c * 0.45 for c in weave), 14, flip=True)
-    pp.disc(item.part, at(0, 0, 0.085), 0.115, "tinted", 14, 0.4, hs.paint(0.20, 0.13, 0.08))
-    arc = [Vector((math.cos(a) * 0.126, 0, 0.115 + math.sin(a) * 0.150)) for a in [math.pi * k / 12 for k in range(13)]]
-    ms.tube(item.part, arc, [0.008] * 13, 6, "smooth", tile=0.3, colors=[tuple(c * (0.85 + 0.3 * (k % 2)) for c in weave) for k in range(13)])
-    for x, y, s in ((0.01, 0.055, 1.0), (0.045, 0.02, 0.9), (0.0, -0.03, 1.1), (0.03, -0.065, 0.9), (-0.02, 0.015, 0.95)):
-        blob(item.part, (x, y, 0.120), (0.070 * s, 0.054 * s, 0.048 * s), hs.paint(0.70, 0.52, 0.30), 8, 5, 0.75)
-    for k, (x, y) in enumerate(((-0.055, 0.045), (-0.062, 0.0), (-0.050, -0.045))):      # Rüebli mit Kraut
-        low, high = Vector((x + 0.03, y, 0.095)), Vector((x - 0.055, y + 0.01, 0.165))
-        axis = (high - low).normalized()
-        ms.tube(item.part, [low, low + axis * 0.05, high], [0.004, 0.013, 0.017], 7, "smooth", tile=0.3, colors=[hs.paint(0.90, 0.42, 0.10)] * 3, caps=("", "smooth"))
-        for j in range(5):
-            leaf(item.part, high, high + axis * 0.05 + Vector((rng.uniform(-0.03, 0.02), rng.uniform(-0.035, 0.035), rng.uniform(0.0, 0.03))), 0.016)
-    low, high = Vector((0.055, 0.045, 0.10)), Vector((0.115, 0.035, 0.185))                # Lauch
-    ms.tube(item.part, [low, (low + high) / 2, high], [0.014, 0.013, 0.015], 8, "smooth", tile=0.3, colors=[hs.paint(0.92, 0.92, 0.80), hs.paint(0.72, 0.80, 0.50), hs.paint(0.40, 0.56, 0.25)])
-    for j in range(5):
-        leaf(item.part, high - (high - low) * 0.05, high + Vector((0.035 + 0.01 * (j % 2), (j - 2) * 0.022, 0.05 - 0.008 * abs(j - 2))), 0.022, hs.paint(0.34, 0.52, 0.24))
+    food.basket(item.part)
+    for number, (x, y, s, turn) in enumerate(((0.012, 0.062, 1.0, 0.4), (0.052, 0.012, 0.95, 1.7), (0.002, -0.022, 1.1, 0.1), (0.040, -0.062, 0.95, 2.4), (-0.024, 0.020, 0.9, 1.2))):
+        food.potato(item.part, Vector((x, y, 0.116)), (0.074 * s, 0.056 * s, 0.050 * s), turn, number)
+    green = pg.Grower(6, 0.3, sway=0.0, part=item.part, shade=(0.80, 1.05), reach=0.12)
+    for number, (x, y) in enumerate(((-0.055, 0.048), (-0.066, 0.002), (-0.052, -0.046))):        # Rüebli mit Kraut
+        low, high = Vector((x + 0.040, y, 0.092)), Vector((x - 0.052, y + 0.010, 0.158))
+        food.carrot(item.part, low, high, 0.0165, number)
+        way = (high - low).normalized()
+        for k in range(5):
+            out = way + Vector((green.rng.uniform(-0.3, 0.2), (k - 2) * 0.28, green.rng.uniform(0.0, 0.7)))
+            green.leaf("yarrow", high - way * 0.003, out, green.rng.uniform(0.070, 0.095), 0.034, 0.5, 0.10, steps=3)
+    low, high = Vector((0.050, 0.030, 0.098)), Vector((0.108, 0.052, 0.176))                      # Lauch
+    white, pale, leek = hs.paint(0.90, 0.90, 0.80), hs.paint(0.68, 0.78, 0.46), hs.paint(0.30, 0.47, 0.24)
+    line = [low.lerp(high, k / 6) for k in range(7)]
+    gear.limb(item.part, line, [(0.0125 + 0.0006 * k, 0.0125) for k in range(7)], Vector((0, 1, 0)), lambda _p, t, a: food.scaled(food.mix(white, pale, t * 1.3), 0.95 + 0.05 * math.cos(a * 7)), "smooth", 14)
+    way = (high - low).normalized()
+    for k in range(6):                                                                             # Blätter: lang, geknickt, blaugrün
+        side = Vector((0, 1, 0)) * ((k % 2) * 2 - 1)
+        start = low.lerp(high, 0.78 + 0.05 * k)
+        path = [start, start + way * 0.040 + side * 0.008, start + way * 0.070 + side * (0.026 + 0.004 * k), start + way * (0.085 + 0.004 * k) + side * (0.050 + 0.004 * k) - food.UP * 0.018]
+        grid, colors = [], []
+        for i, p in enumerate(gear.smooth_line(path, 1)):
+            t = i / 6
+            wide, fold = 0.0140 * (1 - t ** 3) + 0.0008, 0.004 * (1 - t)
+            across = way.cross(side).normalized()
+            grid.append([p + across * s * wide + side * fold * (1 - abs(s)) for s in (-1, -0.5, 0, 0.5, 1)])
+            colors.append([food.scaled(food.mix(pale, leek, 0.3 + 1.6 * t), 1.0 if s else 0.82) for s in (-1, -0.5, 0, 0.5, 1)])
+        ms.painted_grid(item.part, grid, colors, "smooth", False, back=True, tile=0.3)
     item.save()
 
 

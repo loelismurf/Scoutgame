@@ -82,6 +82,30 @@ class Part:
                         self.points[i] = self.points[i] + normal.normalized() * 0.0005
             seen.add(key)
 
+    def _soft_normals(self, smooth_angle: float) -> list[Vector]:
+        """Weiche Normalen für alle Ecken ohne eigene (Topf unter einer Pflanze): Mittel der Nachbarflächen, die flacher als der Winkel liegen."""
+        limit = math.cos(math.radians(smooth_angle))
+        flat: list[Vector] = []
+        around: dict[tuple, list[int]] = {}
+        for index, corners in enumerate(self.faces):
+            normal = Vector()
+            for i in range(1, len(corners) - 1):
+                normal += (self.points[corners[i]] - self.points[corners[0]]).cross(self.points[corners[i + 1]] - self.points[corners[0]])
+            flat.append(normal)
+            if self.normals[corners[0]] is None:
+                for corner in corners:
+                    around.setdefault(tuple(round(value, 4) for value in self.points[corner]), []).append(index)
+        result = [n if n is not None else Vector((0, 0, 0)) for n in self.normals]
+        for index, corners in enumerate(self.faces):
+            if self.normals[corners[0]] is not None or flat[index].length < 1e-12:
+                continue
+            own = flat[index].normalized()
+            for corner in corners:
+                near = [flat[k] for k in around[tuple(round(value, 4) for value in self.points[corner])] if flat[k].length > 0 and flat[k].normalized().dot(own) > limit]
+                total = sum(near, Vector())
+                result[corner] = total.normalized() if total.length > 0 else own
+        return result
+
     def build(self, name: str, smooth_angle: float = 40.0) -> bpy.types.Object:
         """Erzeugt das Objekt. Kanten flacher als «smooth_angle» Grad werden weich schattiert."""
         self._part_backs()
@@ -103,7 +127,7 @@ class Part:
         bpy.context.scene.collection.objects.link(obj)
         if custom:
             mesh.shade_smooth()
-            mesh.normals_split_custom_set([n if n is not None else Vector((0, 0, 0)) for n in self.normals])
+            mesh.normals_split_custom_set(self._soft_normals(smooth_angle))
         mesh.validate()
         return obj
 

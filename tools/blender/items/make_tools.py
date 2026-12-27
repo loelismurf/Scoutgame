@@ -11,6 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 import camp_shapes as cs  # noqa: E402
+import gear_shapes as gear  # noqa: E402
 import house_shapes as hs  # noqa: E402
 import item_shapes as it  # noqa: E402
 import model_export as mx  # noqa: E402
@@ -85,33 +86,13 @@ def saege() -> None:
 
 def gartenschere() -> None:
     item = Item("gartenschere")
-    frame = SIDE_ON
-    for side in (-1, 1):
-        points = [Vector((0, side * y, z)) for y, z in ((0.012, 0.045), (0.022, 0.025), (0.030, -0.01), (0.029, -0.05), (0.022, -0.085))]
-        it.ms.tube(item.part, points, [0.0075, 0.0095, 0.010, 0.0095, 0.008], 8, "smooth", tile=0.6, colors=[RED] * 5, caps=("smooth", "smooth"))
-    blade = [(-0.010, 0.040), (0.012, 0.044), (0.024, 0.080), (0.020, 0.112), (0.006, 0.142), (0.0, 0.120), (-0.006, 0.085)]
-    hook = [(-0.012, 0.042), (0.008, 0.040), (-0.004, 0.072), (-0.006, 0.100), (0.004, 0.128), (-0.014, 0.116), (-0.022, 0.085)]
-    pp.shape(item.part, at(0.002, 0, 0) @ frame, blade, 0.004, "tinted", STEEL)
-    pp.shape(item.part, at(-0.003, 0, 0) @ frame, hook, 0.006, "tinted", hs.paint(0.40, 0.40, 0.40))
-    for side in (-1, 1):
-        cs.bolt(item.part, (side * 0.005, 0, 0.055), (side, 0, 0), 0.010)
-    coil = [Vector((math.cos(k * 1.1) * 0.006, math.sin(k * 1.1) * 0.006, 0.0) ) + Vector((0, -0.014 + 0.028 * k / 18, 0.016)) for k in range(19)]
-    hs.pipe(item.part, [Vector((p.x, p.y, 0.016 + math.sin(k * 1.1) * 0.006)) for k, p in enumerate(coil)], 0.0012, "stahl", 4)
+    gear.shears(item.part, SIDE_ON)
     item.save()
 
 
 def taschenmesser() -> None:
     item = Item("taschenmesser")
-    half, long = 0.011, 0.045
-    capsule = [(math.cos(a) * half + 0, math.sin(a) * half + (long - half) * (1 if math.sin(a) >= 0 else -1)) for a in [math.tau * k / 14 + 0.01 for k in range(14)]]
-    for side in (-1, 1):
-        pp.shape(item.part, at(side * 0.0068, 0, 0) @ SIDE_ON, capsule, 0.0055, "tinted", RED)
-        for z in (-0.033, 0.033):
-            cs.bolt(item.part, (side * 0.0096, 0, z), (side, 0, 0), 0.003)
-    inner = [(x * 0.92, z * 0.985) for x, z in capsule]
-    for x in (-0.0025, 0.0025):
-        pp.shape(item.part, at(x, 0, 0) @ SIDE_ON, inner, 0.002, "tinted", STEEL)
-    hs.pipe(item.part, [Vector((0, math.cos(k / 10 * math.tau) * 0.006, 0.050 + math.sin(k / 10 * math.tau) * 0.006)) for k in range(11)], 0.0011, "stahl", 4)
+    gear.pocket_knife(item.part, SIDE_ON)
     item.save()
 
 
@@ -163,16 +144,7 @@ def kochloeffel() -> None:
 
 def taschenlampe() -> None:
     item = Item("taschenlampe")
-    ribs = []
-    for k in range(9):
-        z = -0.055 + k * 0.011
-        ribs += [(0.0165, z), (0.0165, z + 0.0075), (0.0155, z + 0.0085), (0.0155, z + 0.0105)]
-    it.turned(item.part, [(0.0, -0.075), (0.014, -0.075), (0.0165, -0.071), (0.0165, -0.058)] + ribs + [(0.0165, 0.075)], RED, 14)
-    it.turned(item.part, [(0.0165, 0.075), (0.018, 0.078), (0.019, 0.088), (0.029, 0.112), (0.031, 0.116), (0.031, 0.140), (0.028, 0.142)], DARK, 14)
-    it.turned(item.part, [(0.004, 0.120), (0.028, 0.142)], STEEL, 14, flip=True)
-    pp.disc(item.part, at(0, 0, 0.1385), 0.0275, "clear_glass", 14, 1.0, (0.9, 0.95, 1.0))
-    it.blob(item.part, (0, 0, 0.126), (0.009, 0.009, 0.009), hs.paint(1.0, 0.95, 0.75), 6, 3, 1.0)
-    pp.painted_box(item.part, (0.012, 0.006, 0.022), at(0, 0.017, 0.045), DARK)
+    gear.torch(item.part)
     item.save()
 
 

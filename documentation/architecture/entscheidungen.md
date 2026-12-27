@@ -1535,7 +1535,21 @@ Vorlage für neue Einträge:
 - Folgen: Die Gitarre darf 8'000 Dreiecke haben (`data/art/polygon_budgets.tres`). Ändert sich das Gelände stark, muss die Karte neu gebaut werden.
 - Bildrate (RTX 3060, Full HD): Hoch 85 bis 124, Max 31 bis 56 FPS ([Messung](../grafik/ultra-umgebung.md#bildrate)).
 - Gewollt einfacher bleiben Streupflanzen und Bäume in «Mittel» und tiefer.
-- Offen: Schlicht geformt sind noch einzelne Gegenstände: Gemüsekorb, Taschenlampe, Taschenmesser, Gartenschere, Schlafsack, Farbkübel, Beeren, Heublumen und Harz.
+- Die übrigen schlichten Gegenstände sind mit E-121 ersetzt.
 
 ![Fische, Gitarre, Karte, Kompass und Kamera](../grafik/gegenstaende_ergebnis/fische_gitarre_karte.jpg)
 ![Masken und Wandbilder](../grafik/bauten_ergebnis/masken_und_wandbilder.jpg)
+
+## E-121: Kleine Gegenstände rund geformt, weiche Schattierung neben Pflanzen
+
+- Datum: 2026-12-27
+- Entscheid: Taschenlampe, Taschenmesser, Gartenschere, Schlafsack und Farbkübel mit Pinsel sind neu geformt (`lib/gear_shapes.py`): runde Kanten, Riffelung, Klingen, Steppnähte, Rost und Farbläufe.
+  Gemüsekorb, Beeren, Heublumen und Harz ebenso (`lib/food_shapes.py`): wirklich gewobener Korb, Himbeeren aus einzelnen Kügelchen, Wiesenblumen aus den gewachsenen Pflanzen (E-119).
+- Schattierung: Trug ein Modell gewachsene Blätter, waren alle anderen Flächen darin kantig schattiert (Blumentöpfe, Steine, Rundholz). `Part.build` in `lib/model_shapes.py`
+  rechnet dort nun weiche Normalen. Die betroffenen Häuser, Orte, Sammelstellen und Requisiten sind neu gebaut; Form und Dreieckzahl sind gleich geblieben.
+- Das Taschenmesser trägt kein Kreuz und kein Markenzeichen.
+- Neue Downloads, Plugins oder Dienste: keine.
+- Alternativen: Scans fertiger Gegenstände (Download und Lizenz nötig, meist zu viele Dreiecke).
+- Folgen: Der Gemüsekorb darf 9'000 Dreiecke haben (`data/art/polygon_budgets.tres`).
+
+![Kleine Gegenstände](../grafik/gegenstaende_ergebnis/kleine_gegenstaende.jpg)

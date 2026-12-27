@@ -244,3 +244,123 @@ def scarf(part: ms.Part, color: ms.Color, border: ms.Color) -> None:
         grid.append(row)
         colors.append(tones)
     ms.painted_grid(part, grid, colors, "cloth", False, back=True, tile=0.4)
+
+
+def ball(part: ms.Part, middle: Vector, size: tuple[float, float, float], look, sides: int = 14, rings: int = 9, frame: Matrix = Matrix(), material: str = "smooth") -> None:
+    """Runde Form. look(Richtung) → (Faktor für den Radius, Farbe)."""
+    grid, colors = [], []
+    for i in range(rings + 1):
+        lift = math.pi * i / rings
+        row, tones = [], []
+        for k in range(sides):
+            a = k / sides * math.tau
+            out = Vector((math.cos(a) * max(math.sin(lift), 0.001), math.sin(a) * max(math.sin(lift), 0.001), -math.cos(lift)))
+            grow, color = look(out)
+            row.append(middle + frame.to_3x3() @ Vector((out.x * size[0], out.y * size[1], out.z * size[2])) * grow / 2)
+            tones.append(color)
+        grid.append(row)
+        colors.append(tones)
+    ms.painted_grid(part, grid, colors, material, True, tile=0.3)
+
+
+def blueberry(part: ms.Part, middle: Vector, size: float, tilt: Matrix, number: int) -> None:
+    """Heidelbeere mit Reif und sternförmiger Krone."""
+    skin, bloom, deep, frost = paint(0.12, 0.13, 0.25), paint(0.32, 0.37, 0.54), paint(0.06, 0.05, 0.10), Waves(f"reif{number}", 0.9)
+
+    def look(out: Vector) -> tuple[float, ms.Color]:
+        away = math.acos(max(min(out.z, 1.0), -1.0))                       # 0 = an der Krone
+        star = 0.34 + 0.09 * math.cos(5 * math.atan2(out.y, out.x))
+        crown = math.exp(-((away - star) / 0.13) ** 2)
+        inside = max(1 - away / 0.30, 0.0)
+        return 1 + 0.09 * crown - 0.20 * inside, mix(mix(skin, bloom, 0.42 + 0.60 * frost.at(out)), deep, 1.8 * inside + 0.4 * crown)
+    ball(part, middle, (size, size, size * 0.92), look, 20, 12, tilt)
+
+
+def raspberry(part: ms.Part, middle: Vector, size: float, tilt: Matrix, number: int) -> None:
+    """Himbeere aus vielen kleinen Kugeln."""
+    dark, light, count = paint(0.42, 0.04, 0.10), paint(0.80, 0.17, 0.25), 46
+    beads = []
+    for k in range(count):                                                 # gleichmässig verteilt (Goldener Winkel)
+        z = 1 - 2 * (k + 0.5) / count
+        beads.append(Vector((math.cos(k * 2.39996 + number) * math.sqrt(1 - z * z), math.sin(k * 2.39996 + number) * math.sqrt(1 - z * z), z)))
+
+    def look(out: Vector) -> tuple[float, ms.Color]:
+        near = min((out - bead).length for bead in beads) / 0.33
+        dome = math.sqrt(max(1 - near * near, 0.0))
+        return 0.84 + 0.18 * dome, mix(dark, light, dome * 1.1 - 0.1)
+    ball(part, middle, (size, size, size * 1.18), look, 34, 21, tilt)
+
+
+def potato(part: ms.Part, middle: Vector, size: tuple[float, float, float], turn: float, number: int) -> None:
+    lumps, spots = Waves(f"knolle{number}", 1.5), Waves(f"schale{number}", 0.45)
+    skin, brown = paint(0.74, 0.57, 0.34), paint(0.46, 0.31, 0.17)
+
+    def look(out: Vector) -> tuple[float, ms.Color]:
+        eye = max(spots.at(out) - 0.62, 0.0)
+        return 1 + 0.07 * lumps.at(out) - 0.12 * eye, mix(skin, brown, 0.22 + 0.35 * spots.at(out) + 1.6 * eye)
+    ball(part, middle, size, look, 16, 10, Matrix.Rotation(turn, 4, "Z"), "plaster")
+
+
+def basket(part: ms.Part) -> None:
+    """Weidenkorb, wirklich gewoben: Jede Rute läuft abwechselnd vor und hinter den Stäben durch. Rand und Henkel sind gedreht."""
+    willow, dark, tones = paint(0.66, 0.46, 0.26), paint(0.26, 0.16, 0.08), Waves("weide", 0.08)
+    profile = [(0.0, 0.086), (0.03, 0.106), (0.065, 0.119), (0.10, 0.127), (0.122, 0.129)]
+    rows, columns, stakes, high = 9, 54, 18, 0.118
+    grid, colors = [], []
+    for i in range(rows * 3 + 1):
+        z, row_number = 0.002 + high * i / (rows * 3), min(i // 3, rows - 1)
+        round_up = (0.0, 0.92, 0.92)[i % 3]                                # Rute ist rund, dazwischen eine Fuge
+        radius = plans.curve(profile, z)[0]
+        line, shades = [], []
+        for k in range(columns):
+            a = k / columns * math.tau
+            before = math.cos(stakes / 2 * a + math.pi * row_number)
+            p = Vector((math.cos(a), math.sin(a), 0)) * (radius + 0.0052 * round_up * (0.35 + 0.95 * before) + 0.0016 * round_up) + Vector((0, 0, z))
+            line.append(p)
+            shades.append(mix(dark, scaled(willow, 0.95 + 0.18 * tones.at(p) + (0.10 if row_number % 3 else -0.10)), round_up * (0.58 + 0.42 * before) + 0.05))
+        grid.append(line)
+        colors.append(shades)
+    ms.painted_grid(part, grid, colors, "smooth", True, tile=0.3)
+    inner = [[Vector((math.cos(k / 24 * math.tau) * r, math.sin(k / 24 * math.tau) * r, z)) for k in range(24)] for r, z in ((0.127, 0.120), (0.116, 0.086), (0.001, 0.084))]
+    ms.painted_grid(part, inner, [[scaled(willow, 0.45)] * 24, [dark] * 24, [dark] * 24], "smooth", True, tile=0.3)
+
+    def twisted(line: list[Vector], thick: float, turns: float) -> None:
+        for strand in range(2):
+            path = []
+            for i, p in enumerate(line):
+                way = (line[min(i + 1, len(line) - 1)] - line[max(i - 1, 0)]).normalized()
+                side = way.cross(UP if abs(way.z) < 0.9 else Vector((0, 1, 0))).normalized()
+                a = i / (len(line) - 1) * turns * math.tau + strand * math.pi
+                path.append(p + (side * math.cos(a) + side.cross(way) * math.sin(a)) * thick * 0.62)
+            ms.tube(part, path, [thick * 0.72] * len(path), 5, "smooth", tile=0.3, colors=[scaled(willow, 1.0 if strand else 0.78)] * len(path))
+    twisted([Vector((math.cos(k / 54 * math.tau) * 0.131, math.sin(k / 54 * math.tau) * 0.131, 0.122)) for k in range(55)], 0.0062, 13)
+    twisted([Vector((math.cos(a) * 0.129, 0, 0.112 + math.sin(a) * 0.155)) for a in (math.pi * k / 30 for k in range(31))], 0.0068, 7)
+
+
+def carrot(part: ms.Part, low: Vector, high: Vector, thick: float, number: int) -> None:
+    """Rüebli von der Spitze (low) bis zum Kraut (high), mit feinen Rillen."""
+    orange, dark, way = paint(0.88, 0.40, 0.09), paint(0.62, 0.24, 0.05), (high - low).normalized()
+    side = way.cross(UP).normalized()
+    over, rng = side.cross(way), random.Random(number)
+    grid, colors = [], []
+    for t in (0.0, 0.12, 0.28, 0.42, 0.56, 0.70, 0.82, 0.91, 0.97, 1.0, 0.995):
+        r = thick * (0.10 + 0.90 * min(t / 0.85, 1.0) ** 0.7) * (1.0 if t < 0.92 else 0.90 if t < 0.98 else 0.68 if t < 1.0 and t > 0.996 else 0.55) * rng.uniform(0.95, 1.04)
+        middle = low.lerp(high, t)
+        grid.append([middle + (side * math.cos(k / 12 * math.tau) + over * math.sin(k / 12 * math.tau)) * r for k in range(12)])
+        ring = mix(orange, dark, rng.choice((0.0, 0.0, 0.35, 0.1)))
+        colors.append([scaled(ring, 0.94 + 0.08 * (k % 2)) if t < 0.97 else mix(orange, paint(0.36, 0.42, 0.14), 0.7) for k in range(12)])
+    grid.append([low.lerp(high, 0.99)] * 12)
+    colors.append([paint(0.30, 0.36, 0.12)] * 12)
+    ms.painted_grid(part, grid, colors, "smooth", True, tile=0.3)
+
+
+def resin(part: ms.Part, middle: Vector, size: tuple[float, float, float], turn: float, number: int) -> None:
+    """Harztropfen: unten dunkler Bernstein, oben hell, mit auslaufender Nase nach +X der Lage."""
+    honey, amber, glow = paint(0.78, 0.40, 0.06), paint(0.34, 0.12, 0.02), paint(0.94, 0.68, 0.24)
+    swirl, dents = Waves(f"harz{number}", 0.8), Waves(f"beulen{number}", 1.7)
+
+    def look(out: Vector) -> tuple[float, ms.Color]:
+        nose = max(out.x, 0.0) ** 6 * (1 - max(out.z, 0) * 0.9)
+        tone = mix(amber, honey, 0.30 + 0.70 * out.z + 0.55 * swirl.at(out))
+        return 1 + 0.85 * nose + 0.16 * dents.at(out) + 0.03 * swirl.at(out), mix(tone, glow, 1.1 * (out.z - 0.62) + 0.45 * swirl.at(out))
+    ball(part, middle, size, look, 18, 11, Matrix.Rotation(turn, 4, "Z"))

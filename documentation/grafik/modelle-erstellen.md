@@ -36,7 +36,8 @@ Prüfung: GUT-Tests (Budgets, Pivot, Material) und Schaukasten tests/art/model_s
 | `tools/blender/lib/grown_plants.py` | Baupläne ganzer Pflanzen: Brombeere, Wiese, Alpenblumen, Schilf, Springkraut, Seerose, Beerenstrauch, Nesseln, Kräuter |
 | `tools/blender/lib/soft_shapes.py` | Weiche Formen (E-119): Polster, Kissen, Stoffbahn, Bettdecke, Kleidungsstück, Sitzsack, Hängematte |
 | `tools/blender/lib/item_plans.py` | Baupläne der Fische (Umriss, Flossen, Augen), Masse von Gitarre und Kompass (E-120); Modell und Bild lesen dieselben Zahlen |
-| `tools/blender/lib/food_shapes.py` | Apfel, Brot, Zopf, Guetzli, Stoffrolle und Halstuch mit Farbe pro Punkt (E-120) |
+| `tools/blender/lib/food_shapes.py` | Apfel, Brot, Zopf, Guetzli, Stoffrolle, Halstuch, Beeren, Gemüsekorb und Harz mit Farbe pro Punkt (E-120, E-121) |
+| `tools/blender/lib/gear_shapes.py` | Kleine Geräte mit runden Kanten (E-121): `plate` (Platte oder Klinge), `limb` (runder Strang), `wall` (Drehkörper mit Relief) |
 | `tools/blender/lib/mask_shapes.py` | Masken aus Pappmaché (E-120): `FACES` beschreibt pro Maske Erhebungen, bemalte Flecken und Ohren |
 | `tools/textures/build_item_pictures.py`, `item_drawings.py` | Fischhaut, Flossen, Gitarrendecke und Kompassplatte gerechnet, dazu Karte und Postkarte (Atlas `item_pictures`) |
 | `tools/textures/build_hiking_map.py` | Wanderkarte aus dem echten Gelände des Spiels; Höhen, Wald und Wege liefert `tools/world/export_map_data.gd` |

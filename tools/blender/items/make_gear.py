@@ -13,6 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 import camp_shapes as cs  # noqa: E402
 import food_shapes as food  # noqa: E402
+import gear_shapes as gear  # noqa: E402
 import house_shapes as hs  # noqa: E402
 import item_plans as plans  # noqa: E402
 import item_shapes as it  # noqa: E402
@@ -168,30 +169,8 @@ def trinkflasche() -> None:
 
 
 def schlafsack() -> None:
-    """Zusammengerollter Schlafsack, liegt quer (entlang X)."""
     item = Item("schlafsack")
-    blue, inner = hs.paint(0.25, 0.37, 0.50), hs.paint(0.76, 0.54, 0.22)
-    radius, half = 0.105, 0.20
-    rows = []
-    marks = [-1.0, -0.96, -0.72, -0.52, -0.48, -0.44, -0.2, 0, 0.2, 0.44, 0.48, 0.52, 0.72, 0.96, 1.0]
-    for x in marks:
-        tight = 0.84 if abs(abs(x) - 0.48) < 0.01 else (0.90 if abs(x) == 1.0 else (0.94 if abs(abs(x) - 0.48) < 0.05 else 1.0 - 0.035 * (abs(x) in (0.2, 0.72))))
-        rows.append([Vector((x * half, math.cos(k / 16 * math.tau) * radius * tight, radius * 0.95 + math.sin(k / 16 * math.tau) * radius * tight * 0.95)) for k in range(16)])
-    source = ms.Part()
-    pp.surface(source, rows, "cloth", 0.5, blue, closed=True)
-    source.face(rows[0][::-1], [(p.y, p.z) for p in rows[0]], "cloth", blue)
-    source.face(rows[-1], [(p.y, p.z) for p in rows[-1]], "cloth", blue)
-    it.outward(item.part, source, blue)
-    for side in (-1, 1):                    # Spirale der Stirnseite
-        x = side * (half + 0.001)
-        spiral = [(math.cos(k / 34 * math.tau * 2.6) * (0.010 + 0.080 * k / 34), math.sin(k / 34 * math.tau * 2.6) * (0.010 + 0.080 * k / 34)) for k in range(35)]
-        for shift, color in ((0.0, inner), (0.011, tuple(c * 0.6 for c in blue))):
-            pp.painted_tube(item.part, [Vector((x, y * (1 + shift * 4), radius * 0.95 + z * (1 + shift * 4))) for y, z in spiral], 0.0052 if shift == 0 else 0.003, color, 4, "cloth")
-    for x in (-0.48, 0.48):
-        ring = [[Vector((x * half + dx, math.cos(k / 16 * math.tau) * radius * 0.87, radius * 0.95 + math.sin(k / 16 * math.tau) * radius * 0.87 * 0.95)) for k in range(16)] for dx in (-0.012, 0.012)]
-        pp.surface(item.part, ring, "cloth", 0.4, DARK, closed=True)
-        pp.surface(item.part, ring, "cloth", 0.4, DARK, closed=True, flip=True)
-        pp.painted_box(item.part, (0.032, 0.012, 0.040), at(x * half, radius * 0.80, radius * 1.35) @ Matrix.Rotation(-0.45, 4, "X"), DARK)
+    gear.sleeping_bag(item.part)
     item.save()
 
 

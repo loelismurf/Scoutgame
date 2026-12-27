@@ -228,7 +228,7 @@ Umgesetzt in Block C, aktuelle Werte: [Grafikprofile](../architecture/grafikprof
 
 ### Zielbild Kunststil: realistisch (E-117)
 - **Zielbild:** Richtung ARK: echte Proportionen, Oberflächen aus Fotos und Scans, natürliche Farben, Figuren mit
-  Skelett und Animationen. Schwächere Profile zeigen dasselbe mit weniger Details. Was gewollt einfacher bleibt, steht in E-120.
+  Skelett und Animationen. Schwächere Profile zeigen dasselbe mit weniger Details. Was gewollt einfacher bleibt, steht in E-121.
 - **Wirkung durch Licht und Atmosphäre:** globale Beleuchtung, volumetrischer Nebel, Himmel und Tageszeit,
   Gras und Bäume im Wind, Farbkorrektur. Das bringt mehr als zusätzliche Polygone.
 - **Gemeinsame Texturatlanten pro Bausatz** halten die Zahl der Materialien und Draw Calls klein und den
