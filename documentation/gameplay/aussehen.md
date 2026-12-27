@@ -35,8 +35,11 @@ mit der Vorschau. Wählbar sind 5 Uniformen, 3 Staturen, 6 Gesichter, 6 Augenfar
 | Ohren, Hals | Ohrmuschel mit Falten, Halsmuskeln, Schlüsselbein | `player_sculpt.py` (`ear`, `neck_muscles`) |
 | Hände, Füsse | einzelne Finger und Zehen, Knöchel, Nägel, Handlinien | `player_sculpt.py` (`Hand`, `foot`, `nail_plate`) |
 | Haut | Poren, leichte Rötung und Schatten | `player_skin.gdshader`, Werte in `models/player_skin.tres` |
-| Haare | Strähnen mit Spitzen, Glanz entlang der Haare | `player_hair.py`, `models/player_hair.tres` |
+| Haare | Strähnen, die in einzelne Haare auslaufen; am Ansatz dunkler (E-113) | `player_hair.py`, `player_hair.gdshader` |
+| Masse von Kopf und Augen | natürlicher als im Konzeptbild (E-113): Kopf 8 % kleiner, Augen rund 20 % | `HEAD_SCALE`, `EYE_SHRINK` in `player_shape.py`; danach Gesichter und Figur neu bauen |
 | Kleider | Webmuster, Maschen, Falten, Knöpfe mit Rand, Kragen, gerolltes Halstuch mit Freundschaftsknoten (E-090) | `player_clothes.py`, `scarf_knot.py`, `player_clothes.gdshader` |
+
+![Links vorher, rechts mit E-113](../grafik/figuren_ergebnis/spielfigur_vorher_nachher.jpg)
 
 Diese Feinheiten sind für alle gleich und nicht einstellbar. Die `.py`-Dateien liegen in `tools/blender/lib/` und `tools/textures/`.
 

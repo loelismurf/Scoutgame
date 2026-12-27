@@ -135,6 +135,7 @@ Button/styles/hover = SubResource("StyleBoxFlat_button_hover")
 Button/styles/normal = SubResource("StyleBoxFlat_button")
 Button/styles/pressed = SubResource("StyleBoxFlat_button_pressed")
 Label/colors/font_color = Color(0.2, 0.14, 0.09, 1)
+RichTextLabel/colors/default_color = Color(0.2, 0.14, 0.09, 1)
 PictureButton/base_type = &"Button"
 PictureButton/styles/hover = SubResource("StyleBoxFlat_picture_hover")
 PictureButton/styles/normal = SubResource("StyleBoxFlat_picture")

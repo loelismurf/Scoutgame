@@ -8,6 +8,8 @@ extends Resource
 const PREFIX: String = "lesson:"
 ## Zähler «bestandene Kurse eines Themas», z. B. «lessons_erste_hilfe».
 const TOPIC_COUNTER: String = "lessons_"
+## Zähler «Prüfung bestanden» für Kurse mit Karte: «exam:ue_morsen».
+const EXAM_PREFIX: String = "exam:"
 ## Themen: Kennung → Titel auf dem Posten.
 const TOPICS: Dictionary[StringName, String] = {
 	&"erste_hilfe": "Erste Hilfe", &"uebermitteln": "Übermitteln", &"draussen": "Draussen sein"}
@@ -20,6 +22,9 @@ const TOPICS: Dictionary[StringName, String] = {
 ## Worum es geht (steht über dem ersten Schritt).
 @export_multiline var intro: String = ""
 @export var steps: Array[LessonStep] = []
+## Karte zum Ansehen und Drucken, z. B. «morsebaum» (PrintSheet.SHEETS). Leer = keine. Kurse mit Karte haben
+## einen Übungs- und einen Prüfungsmodus.
+@export var sheet: String = ""
 @export var reward_xp: int = 30
 @export var reward_skills: Array[String] = []
 

@@ -7,8 +7,8 @@ import math
 
 import numpy as np
 
-IRIS: float = 11.6                               # Halbmesser der Iris im Gesichterblatt
-PUPIL: float = 4.6
+IRIS: float = 10.4                               # Halbmesser der Iris im Gesichterblatt
+PUPIL: float = 3.7
 
 
 def ramp(values, start, end):
@@ -113,9 +113,9 @@ def _even_brows(brow: np.ndarray, xs: np.ndarray, ys: np.ndarray) -> np.ndarray:
     _, curve, inner, outer, tall = best
     x = np.abs(xs)
     s = np.clip((x - inner) / (outer - inner), 0, 1)
-    half = tall / 2 * np.interp(s, [0, 0.12, 0.45, 0.8, 1], [0.70, 0.98, 1.05, 0.72, 0.22])
+    half = tall / 2 * np.interp(s, [0, 0.12, 0.45, 0.8, 1], [0.42, 0.74, 0.86, 0.58, 0.16])
     inside = 1 - ramp(np.abs(ys - curve(np.clip(x, inner, outer))) / half, 0.62, 1.12)
-    return (inside * ramp(x, inner - 1.5, inner + 4) * (1 - ramp(x, outer - 3, outer + 1.5))).astype(np.float32)
+    return (inside * ramp(x, inner - 2, inner + 9) * (1 - ramp(x, outer - 3, outer + 1.5))).astype(np.float32)
 
 
 def sharpen_face(rgb: np.ndarray, marks: np.ndarray, xs: np.ndarray, ys: np.ndarray, eyes: list[tuple[float, float]], gain: float,
@@ -144,6 +144,8 @@ def sharpen_face(rgb: np.ndarray, marks: np.ndarray, xs: np.ndarray, ys: np.ndar
         near, far = np.quantile(row_x[columns], 0.015) - 0.8, np.quantile(row_x[columns], 0.985) + 0.8
         middle, half_wide = (near + far) / 2, (far - near) / 2
         tops, bottoms = (_smooth_lid((row_x[columns] - middle) / half_wide, edge, (row_x - middle) / half_wide) for edge in (tops, bottoms))
+        relaxed = np.clip(1 - ((row_x - middle) / half_wide) ** 2, 0, 1)
+        tops, bottoms = tops + 2.2 * relaxed, bottoms - 0.7 * relaxed    # entspannter Blick statt aufgerissener Augen
         meet = (tops + bottoms) / 2                            # an den Winkeln laufen die Lider zusammen
         reach = (row_x - middle) / half_wide
         close = np.sqrt(np.clip(1 - np.abs(reach) ** 5, 0, 1))
@@ -153,6 +155,11 @@ def sharpen_face(rgb: np.ndarray, marks: np.ndarray, xs: np.ndarray, ys: np.ndar
         rest = np.clip(raw * (np.abs(dx) < 36) * (np.abs(dy) < 21) * 1.5, 0, 1) * (1 - eye)
         rgb = rgb * (1 - rest[..., None]) + np.array([0.80, 0.64, 0.56]) / gain * rest[..., None]
         outline = np.maximum(outline, eye)
+        # Gemalter Lidschatten: rund um das Auge zur gewöhnlichen Haut hin beruhigen, etwas Schatten bleibt.
+        around = np.exp(-((dx / 34) ** 4 + ((dy + 3) / 20) ** 4)) * (1 - eye) * (1 - ramp(brow, 0.05, 0.3))
+        grey = rgb.mean(axis=2, keepdims=True)
+        calm = np.array([0.93, 0.83, 0.77]) / gain * np.clip(0.62 + 0.38 * grey / (0.843 / gain), 0.55, 1.05)
+        rgb = rgb * (1 - 0.75 * around[..., None]) + calm * 0.75 * around[..., None]
         ball = np.sqrt(np.clip(1 - reach ** 2 * 0.9, 0.0, 1))[None, :]
         under_lid = ramp(ys - tops[None, :], -0.5, 6.5)
         white = np.array([0.86, 0.83, 0.81])[None, None, :] * (0.62 + 0.38 * ball * (0.45 + 0.55 * under_lid))[..., None]
@@ -182,22 +189,22 @@ def sharpen_face(rgb: np.ndarray, marks: np.ndarray, xs: np.ndarray, ys: np.ndar
         within = np.exp(-(reach / 0.97) ** 12)[None, :]
         weight = np.interp((row_x - inner) / (outer - inner), [0, 0.5, 1], [0.50, 0.80, 0.85])[None, :]
         line = np.exp(-((ys - tops[None, :] + 0.6) / (1.25 * weight)) ** 2) * within
-        lashes = np.maximum(lashes, line * 0.88)
+        lashes = np.maximum(lashes, line * 0.62)
         wet = np.exp(-((ys - bottoms[None, :] - 0.4) / 0.8) ** 2) * within                                      # Wasserlinie
         tint = np.array([0.74, 0.55, 0.50]) / gain
         rgb = rgb * (1 - 0.45 * wet[..., None]) + tint * 0.45 * wet[..., None]
-        for n in range(34):
-            s = float(np.clip((n + rng.uniform(-0.3, 0.3)) / 33, 0, 1))
+        for n in range(40):
+            s = float(np.clip((n + rng.uniform(-0.3, 0.3)) / 39, 0, 1))
             x = inner + (outer - inner) * (0.06 + 0.94 * s)
             y = float(np.interp(x, row_x, tops)) - 0.4
-            long, lean = (1.8 + 2.9 * s ** 1.2) * rng.uniform(0.8, 1.15), (outer - inner) / abs(outer - inner) * (-0.2 + 1.35 * s)
-            lashes = np.maximum(lashes, 0.85 * _stroke(xs, ys, (x, y), (x + lean * long * 0.45, y - long * 0.25), (x + lean * long, y - long * 0.85), 0.62))
+            long, lean = (1.6 + 1.5 * s ** 1.2) * rng.uniform(0.8, 1.15), (outer - inner) / abs(outer - inner) * (-0.2 + 0.85 * s)
+            lashes = np.maximum(lashes, 0.62 * _stroke(xs, ys, (x, y), (x + lean * long * 0.45, y - long * 0.25), (x + lean * long, y - long * 0.85), 0.42))
         for n in range(20):
             s = 0.28 + 0.70 * (n + rng.uniform(-0.3, 0.3)) / 19
             x = inner + (outer - inner) * s
             y = float(np.interp(x, row_x, bottoms)) + 0.7
             long, lean = 1.7 * rng.uniform(0.7, 1.2), (outer - inner) / abs(outer - inner) * (0.7 * s)
-            lashes = np.maximum(lashes, 0.40 * _stroke(xs, ys, (x, y), (x + lean, y + long * 0.5), (x + lean * long * 0.8, y + long), 0.42))
+            lashes = np.maximum(lashes, 0.22 * _stroke(xs, ys, (x, y), (x + lean, y + long * 0.5), (x + lean * long * 0.8, y + long), 0.42))
         high += 1.6 * np.exp(-((ys - tops[None, :] + 1.5) / 1.6) ** 2) * within
     rgb = rgb * (1 - lashes[..., None]) + dark * lashes[..., None]
     raw = outline * (1 - lashes)                               # Wimpern zählen zur Haut, dort sind sie auch von weitem dunkel
@@ -212,7 +219,7 @@ def sharpen_face(rgb: np.ndarray, marks: np.ndarray, xs: np.ndarray, ys: np.ndar
             continue
         place = np.flatnonzero(half.ravel())
         inner, outer = np.abs(xs[half]).min(), np.abs(xs[half]).max()
-        for at in rng.choice(place, 420):
+        for at in rng.choice(place, 340):
             x, y = float(xs.flat[at]), float(ys.flat[at])
             s = (abs(x) - inner) / (outer - inner)
             angle = math.radians(np.interp(s, [0, 0.25, 0.6, 1], [72, 38, 14, -14]) + rng.normal(0, 9))
@@ -220,7 +227,7 @@ def sharpen_face(rgb: np.ndarray, marks: np.ndarray, xs: np.ndarray, ys: np.ndar
             step = np.array([math.cos(angle) * side, -math.sin(angle)]) * long
             tip = (x + step[0] * 0.6, y + step[1] * 0.6 + 0.5)
             hairs = np.maximum(hairs, rng.uniform(0.6, 1.0) * _stroke(xs, ys, (x - step[0] * 0.4, y - step[1] * 0.4), (x + step[0] * 0.15, y + step[1] * 0.2), tip, 0.62))
-    cover = np.maximum(core * 0.80, hairs)
+    cover = np.maximum(core * 0.52, hairs * 0.9)
     skin = np.array([0.95, 0.90, 0.86]) / gain
     shade = (0.56 - 0.20 * hairs + 0.04 * np.sin(xs * 2.3 + ys))[..., None]
     # Dort, wo die gemalte Braue lag, kommt zuerst Haut darunter, dann die gezeichneten Haare.

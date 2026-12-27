@@ -12,6 +12,7 @@ shader_type spatial;
 render_mode depth_draw_opaque, cull_back, diffuse_burley, specular_schlick_ggx;
 
 #include "res://assets/materials/water_waves.gdshaderinc"
+#include "res://assets/materials/natural_tones.gdshaderinc"
 
 uniform sampler2D depth_texture : hint_depth_texture, filter_nearest, repeat_disable;
 #if CURRENT_RENDERER != RENDERER_COMPATIBILITY
@@ -168,7 +169,10 @@ void fragment() {
 #endif
 	// Flacher Blick: Das Licht knickt nach unten, der Weg ist kürzer als die gerade Linie.
 	float path = min(along, deep * 1.9 + 0.05);
-	vec3 passes = exp(-absorption * (path + deep) * 0.6 * mix(1.0, stream_tint, is_stream));
+	// Bergsee statt Südsee: Mit natürlichen Farben schluckt das Wasser auch Grün und Blau, tief unten wird es dunkel.
+	vec3 swallows = mix(absorption, vec3(0.62, 0.54, 0.70), natural_colors);
+	vec3 deep_tone = mix(deep_color, vec3(0.020, 0.075, 0.072), natural_colors);
+	vec3 passes = exp(-swallows * (path + deep) * 0.6 * mix(1.0, stream_tint, is_stream));
 	float edge = smoothstep(0.0, 0.04, deep);
 
 	foam = max(foam, (1.0 - smoothstep(0.0, foam_depth, deep + (slope.x + slope.y) * 0.4 + 0.03 * sin(TIME * 1.1 + UV.y * 3.0))) * 0.4) * edge;
@@ -182,7 +186,7 @@ void fragment() {
 	ALPHA = clamp(max(covered, 0.22) + glancing * 0.4 + foam * 0.7, 0.0, 1.0) * edge;
 #else
 	vec3 below = texture(screen_texture, uv).rgb * (1.0 + net * 1.6);
-	ALBEDO = mix(deep_color * (1.0 - passes), foam_color, foam);
+	ALBEDO = mix(deep_tone * (1.0 - passes), foam_color, foam);
 	EMISSION = below * passes * (1.0 - foam) * (1.0 - glancing);
 	ALPHA = edge;
 	if (water_mirror_steps > 0 && foam < 0.9) {

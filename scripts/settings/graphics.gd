@@ -23,12 +23,13 @@ const RENDERER_OVERRIDE_PATH: String = "user://graphics_override.cfg"
 const PROJECT_RENDERER: String = GraphicsProfile.FORWARD_PLUS
 ## Kantenglättung laut project.godot (rendering/anti_aliasing/quality/msaa_3d). Godot bereitet beim Start nur für diese Stufe Shader
 ## vor; mit einer anderen würden sie erst beim Zeichnen übersetzt, und das Bild stockt.
-const PROJECT_MSAA: Viewport.MSAA = Viewport.MSAA_2X
+const PROJECT_MSAA: Viewport.MSAA = Viewport.MSAA_DISABLED
 const SECTION: String = "graphics"
 ## Abschnitt der einzeln geänderten Werte.
 const CUSTOM_SECTION: String = "graphics_custom"
-## Erster Start: dieses Profil auf Forward+, bzw. das zweite auf dem Compatibility-Renderer.
+## Erster Start: dieses Profil auf Forward+ (PC bzw. Android), das dritte auf dem Compatibility-Renderer.
 const FIRST_START_PROFILE: String = "hoch"
+const FIRST_START_PROFILE_MOBILE: String = "mittel"
 const FIRST_START_PROFILE_COMPATIBILITY: String = "niedrig"
 ## Nachschärfen beim Auffüllen: 0 = stark, 2 = kaum.
 const FSR_SHARPNESS: float = 0.3
@@ -77,7 +78,7 @@ func profiles() -> Array[GraphicsProfile]:
 	return _profiles
 
 
-## Gibt es dieses Profil auf diesem Gerät? «Ultra» braucht eine Grafikkarte wie die RTX 3060 und fehlt auf Android.
+## Gibt es dieses Profil auf diesem Gerät? «Hoch», «Ultra» und «Max» zeigen die gescannte Natur und fehlen auf Android.
 static func is_offered(profile: GraphicsProfile, is_mobile: bool) -> bool:
 	return not (is_mobile and profile.desktop_only)
 
@@ -156,12 +157,18 @@ func needs_restart() -> bool:
 	return _profile != null and _profile.renderer != running_renderer()
 
 
+## Profil beim ersten Start, oder wenn es das gespeicherte hier nicht gibt.
+static func first_start_profile(renderer: String, is_mobile: bool) -> String:
+	if renderer == GraphicsProfile.COMPATIBILITY:
+		return FIRST_START_PROFILE_COMPATIBILITY
+	return FIRST_START_PROFILE_MOBILE if is_mobile else FIRST_START_PROFILE
+
+
 ## Liest die Einstellungen (ohne Datei: Profil passend zum laufenden Renderer) und wendet sie an.
 func load_settings() -> void:
 	var file: ConfigFile = ConfigFile.new()
 	var has_file: bool = file.load(settings_path) == OK
-	var fallback: String = FIRST_START_PROFILE_COMPATIBILITY if running_renderer() == GraphicsProfile.COMPATIBILITY \
-		else FIRST_START_PROFILE
+	var fallback: String = first_start_profile(running_renderer(), OS.has_feature("mobile"))
 	var wanted: String = String(file.get_value(SECTION, "profile", fallback))
 	_custom.clear()
 	if file.has_section(CUSTOM_SECTION):
@@ -269,6 +276,7 @@ func apply() -> void:
 	RenderingServer.global_shader_parameter_set(&"near_detail_reach", _profile.near_detail_reach)
 	RenderingServer.global_shader_parameter_set(&"ground_relief_steps", _profile.ground_relief_steps)
 	RenderingServer.global_shader_parameter_set(&"leaf_glow", _profile.leaf_glow)
+	RenderingServer.global_shader_parameter_set(&"natural_colors", _profile.natural_colors)
 	RenderingServer.global_shader_parameter_set(&"earth_tint", Vector3(_profile.earth_tint.r, _profile.earth_tint.g, _profile.earth_tint.b))
 	RenderingServer.global_shader_parameter_set(&"wet_gloss", _profile.wet_gloss)
 	RenderingServer.global_shader_parameter_set(&"water_mirror_steps", _profile.water_mirror_steps)

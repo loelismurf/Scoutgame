@@ -46,6 +46,25 @@ def scalp(angle: float, way: float, lift: float = 0.0) -> np.ndarray:
     return point + away / max(np.linalg.norm(away), 1e-6) * lift
 
 
+HEAD_SCALE: float = 0.92                         # Kopf im Verhältnis zum Konzeptbild: Dort ist er wie bei Zeichentrickfiguren zu gross
+HEAD_PIVOT = np.array([0.0, 132.0, 0.0])         # Kiefergelenk: Hier bleibt der Kopf am Hals
+EYE_SHRINK: float = 0.24                         # Augen im Konzeptbild sind rund ein Viertel zu gross
+
+
+def head_fit(p: np.ndarray) -> np.ndarray:
+    """Verkleinert Kopf, Haare und Hüte zum Hals hin. Weiter unten (lange Haare, Zöpfe) läuft es bis auf nichts aus."""
+    fade = float(np.clip((178.0 - p[1]) / 46.0, 0, 1))
+    fade = fade * fade * (3 - 2 * fade)
+    return p + (HEAD_PIVOT - p) * (1 - HEAD_SCALE) * fade
+
+
+def eye_source(x: np.ndarray, y) -> tuple[np.ndarray, np.ndarray]:
+    """Welche Stelle des grossäugigen Gesichts liegt bei (x, y)? Rund um die Augen wird es zur Pupille hin zusammengezogen."""
+    dx, dy = np.abs(x) - EYE_X, np.asarray(y, dtype=float) - EYE_Y - 0.2
+    grow = 1 + EYE_SHRINK * np.exp(-(np.hypot(dx, dy) / 13.0) ** 4)
+    return np.where(x < 0, -1.0, 1.0) * (EYE_X + dx * grow), EYE_Y + 0.2 + dy * grow
+
+
 def face_angle(t: np.ndarray) -> np.ndarray:
     """Waagrechte Stelle in der Gesichtstextur (0–1) → Winkel ab vorn (−π bis π). Vorn liegt mehr Auflösung."""
     tau = 2 * t - 1

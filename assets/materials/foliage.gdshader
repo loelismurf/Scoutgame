@@ -33,9 +33,15 @@ uniform float detail_color : hint_range(0.0, 2.0) = 0.6;
 global uniform float near_detail_reach;
 // So stark scheint die Sonne durchs Blatt (Grafikprofil, 0 = nur backlight_color).
 global uniform float leaf_glow;
+#include "res://assets/materials/natural_tones.gdshaderinc"
 
 varying float brightness;
 varying float height_above_ground;
+
+/** Baumkronen ab dieser Entfernung (von–bis): Ihr Schatten kommt von einer einzigen Fläche mitten im Baum (far_tree.gdshader). */
+const vec2 FLAT_SHADOW = vec2(18.0, 32.0);
+/** So weit rückt ein Blatt fürs Licht aus der Krone heraus (Meter), damit die Schattengrenze rund wird statt gerade. */
+const float CROWN_REACH = 1.6;
 
 void vertex() {
 	vec3 base = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
@@ -73,13 +79,14 @@ void fragment() {
 		float fine = textureGrad(detail_texture, fine_uv, fine_dx, fine_dy).b - 0.5;
 		color.rgb *= 1.0 + fine * detail_color * (1.0 - smoothstep(near_detail_reach * 0.5, near_detail_reach, away));
 	}
-	ALBEDO = color.rgb * tint * brightness;
+	ALBEDO = natural_leaves(color.rgb * tint * brightness);
 	ALPHA = color.a;
 	ALPHA_SCISSOR_THRESHOLD = alpha_scissor;
 	ALPHA_ANTIALIASING_EDGE = 0.3;
 	ALPHA_TEXTURE_COORDINATE = UV * vec2(textureSize(albedo_texture, 0));
 	// Die Normalen zeigen aus der Krone heraus; Blattrückseiten sollen gleich hell sein wie Vorderseiten.
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
+	LIGHT_VERTEX = VERTEX + NORMAL * CROWN_REACH * smoothstep(FLAT_SHADOW.x, FLAT_SHADOW.y, away) * smoothstep(1.5, 4.0, height_above_ground);
 	if (normal_amount > 0.0) {
 		NORMAL_MAP = texture(normal_texture, UV).xyz;
 		NORMAL_MAP_DEPTH = normal_amount;

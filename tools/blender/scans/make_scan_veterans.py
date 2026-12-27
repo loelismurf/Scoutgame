@@ -51,7 +51,7 @@ def scanned_crown(part: ms.Part, _cell: str, blobs: list[ps.Blob], card: float, 
 
 
 NAME: str = sys.argv[-1]
-paint_far, export = impostor.add_far_stage, mx.export_model
+paint_far, export = impostor.add_round_far_stage, mx.export_model
 ps.crown = scanned_crown
 grown_wood.install()
 impostor.add_far_stage = lambda near, name, **sizes: paint_far(near, f"scan_{name}", bark_shade=0.35, **sizes)

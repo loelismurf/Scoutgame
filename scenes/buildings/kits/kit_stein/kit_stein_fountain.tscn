@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://assets/models/kits/kit_stein_fountain.glb" id="model"]
+[ext_resource type="PackedScene" path="res://scenes/effects/fountain_water.tscn" id="water"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(2.4, 0.7, 1.2)
@@ -12,6 +13,9 @@ size = Vector3(0.35, 1.6, 0.35)
 editor_description = "Dorfbrunnen: Steintrog 2,4 × 1,2 m mit Wasser und Brunnenstock."
 
 [node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Water" parent="." instance=ExtResource("water")]
+position = Vector3(0, 0.62, 0.02)
 
 [node name="Collision1" type="CollisionShape3D" parent="."]
 position = Vector3(0, 0.35, -0.1625)

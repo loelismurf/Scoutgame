@@ -11,6 +11,7 @@ import bmesh
 import bpy
 import numpy as np
 import openvdb
+import player_shape as ps
 
 SKIN_TILE: float = 26.0                          # so viele Pixel misst eine Wiederholung der Hautporen (player_skin_normal.png)
 SKIN_UV, NAIL_UV = 4.0, 8.0                      # UV-Bereiche, an denen player_skin.gdshader Haut und Nägel erkennt
@@ -335,16 +336,19 @@ def face_relief(x: np.ndarray, y: float) -> np.ndarray:
     z = z - 0.9 * _bump(ax, y, (13.2, 112.8), (1.7, 1.9))
     z = z - 1.2 * _bump(ax, y, (0, 120.3), (9, 1.9)) + 1.7 * _bump(ax, y, (0, 127.5), (8.5, 4.6))   # Kinn
     # Augen: Höhle, Augapfel, Lider und Lidfalte
+    z = z - 3.0 * _bump(ax, y, (17.5, 77.5), (11.5, 7.5), 2.4)
+    brow_y = y
+    ax, y = ps.eye_source(ax, y)
     ex = ax - 19.0
-    z = z - 3.3 * _bump(ax, y, (17.5, 77.5), (11.5, 7.5), 2.4)
     inside = (ex / 10.2) ** 2 + ((y - 78.2) / 5.6) ** 2
-    z = z + 2.9 * np.sqrt(np.clip(1 - inside, 0, 1))
-    upper, lower = 73.4 + 0.045 * ex ** 2, 82.6 - 0.033 * ex ** 2
+    z = z + 2.5 * np.sqrt(np.clip(1 - inside, 0, 1))
+    upper, lower = 74.1 + 0.045 * ex ** 2, 82.6 - 0.033 * ex ** 2
     open_x = np.exp(-(ex / 9.8) ** 6)
     z = z + 0.95 * np.exp(-((y - upper + 0.6) / 0.95) ** 2) * open_x + 0.55 * np.exp(-((y - lower - 0.5) / 0.9) ** 2) * open_x
     z = z - 0.75 * np.exp(-((y - upper + 2.7) / 0.8) ** 2) * open_x
     z = z - 0.5 * np.exp(-((y - lower - 2.8) / 1.2) ** 2) * open_x
     z = z - 0.9 * _bump(ax, y, (9.6, 79.2), (1.5, 1.5))                                               # Tränenkarunkel
+    ax, y = np.abs(x), brow_y
     # Brauenbogen, Schläfen, Wangenknochen, Wangen
     z = z + 1.5 * np.exp(-((ax - 19) / 13.0) ** 4) * np.exp(-((y - 66.5 - 0.004 * (ax - 19) ** 2) / 3.6) ** 2)
     z = z - 0.8 * _bump(ax, y, (0, 67), (4.5, 4.5))

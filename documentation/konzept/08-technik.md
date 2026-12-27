@@ -222,8 +222,9 @@ Umgesetzt in Block C, aktuelle Werte: [Grafikprofile](../architecture/grafikprof
 | **Sehr niedrig** | Compatibility (OpenGL) | aus | 200 m | 30 % | keine | Bürolaptop mit integrierter Grafik |
 | **Niedrig** | Compatibility | 1 Stufe | 300 m | 50 % | minimal | ältere integrierte Grafik |
 | **Mittel** | Forward+ (Vulkan) | 2 Stufen | 450 m | 75 % | SSAO, Leuchten | Einsteiger-Grafikkarte |
-| **Hoch** | Forward+ | 4 Stufen, weich | 650 m | 100 % | + SSIL, volumetrischer Nebel | Mittelklasse |
-| **Ultra** | Forward+ | 4 Stufen, sehr weich | 900 m | 100 % + Grasschatten | + SDFGI, gescannte Natur, räumliche Wolken, Spiegelungen, Pfützen | ab RTX 3060, nur PC (E-100) |
+| **Hoch** | Forward+ | 4 Stufen, weich | 650 m | 100 % | + gescannte Natur, räumliche Wolken, Spiegelungen, Pfützen, volumetrischer Nebel | Mittelklasse, nur PC (E-113) |
+| **Ultra** | Forward+ | 4 Stufen, sehr weich | 900 m | 100 % + Grasschatten | + SDFGI, SSIL, feineres Relief | ab RTX 3060, nur PC (E-100) |
+| **Max** | Forward+ | 4 Stufen, sehr weich | 1100 m | 100 % + Grasschatten | alles aus Ultra, dichter und weiter | etwa ab RTX 4070, nur PC (E-113) |
 
 ### Zielbild Kunststil: detailliert-stilisiert (E-034)
 - **Zielbild:** Richtung Valheim / Breath of the Wild, mit deutlich weniger Details. Stilisierte Formen,
@@ -234,7 +235,7 @@ Umgesetzt in Block C, aktuelle Werte: [Grafikprofile](../architecture/grafikprof
   Look einheitlich (Details in den [Produktionsstandards](../architecture/produktionsstandards.md)).
 - **Austauschbar:** Platzhalter und Bausatz-Teile behalten Namen und Pivot, damit bessere Modelle ohne
   Umbau eingesetzt werden können.
-- **Renderer (E-035):** Forward+ ist der Hauptrenderer für «Mittel» bis «Ultra». Der Compatibility-Renderer
+- **Renderer (E-035):** Forward+ ist der Hauptrenderer für «Mittel» bis «Max». Der Compatibility-Renderer
   bleibt als Rückfall für «Sehr niedrig» und «Niedrig», damit schwache PCs spielbar bleiben (E-021).
 
 

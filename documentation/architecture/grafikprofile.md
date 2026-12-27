@@ -10,19 +10,22 @@ Technik: [E-023](entscheidungen.md).
 | **Sehr niedrig** | Compatibility | 200 m | 30 % | bis 22 m | aus | – | – (Auflösung 75 %) |
 | **Niedrig** | Compatibility | 300 m | 50 % | bis 38 m | 1 Stufe, 60 m | – | MSAA 2× |
 | **Mittel** | Forward+ | 450 m | 75 % | bis 55 m | 2 Stufen, 100 m | Umgebungsverdeckung, Leuchten | FXAA |
-| **Hoch** (Standard) | Forward+ | 650 m | 100 % | bis 75 m | 4 Stufen, 160 m, weich | + indirektes Licht, volumetrischer Nebel | MSAA 2× |
-| **Ultra** | Forward+ | 900 m | 100 % | bis 95 m | 4 Stufen, 160 m, weich, Gras wirft Schatten | + globale Beleuchtung (SDFGI), gescannte Natur, räumliche Wolken, Spiegelungen, Pfützen, Bodenrelief | FSR 2 (ab 810 Zeilen) |
+| **Hoch** (Standard) | Forward+ | 650 m | 100 % | bis 70 m | 4 Stufen, 130 m, weich | + gescannte Natur, natürliche Farben, räumliche Wolken, Spiegelungen, Pfützen, Bodenrelief, volumetrischer Nebel | FSR 2 (ab 810 Zeilen) |
+| **Ultra** | Forward+ | 900 m | 100 % | bis 95 m | 4 Stufen, 160 m, weich, Gras wirft Schatten | + globale Beleuchtung (SDFGI), indirektes Licht, feineres Relief | FSR 2 (ab 810 Zeilen) |
+| **Max** | Forward+ | 1100 m | 100 % | bis 120 m | 4 Stufen, 220 m, sehr weich | alles aus Ultra, dichter, weiter und feiner | FSR 2 (ab 1440 Zeilen) |
 
-«Ultra» braucht eine Grafikkarte wie die RTX 3060 und fehlt auf Android (`desktop_only`, E-100). Was es zusätzlich zeigt:
-[Umgebung im Profil Ultra](../grafik/ultra-umgebung.md).
+**Schöne Grafik** gibt es ab «Hoch», «Mittel» und tiefer sind vereinfacht (E-113). «Hoch», «Ultra» und «Max» fehlen auf Android (`desktop_only`).
+«Ultra» ist für Karten wie die RTX 3060 gedacht, «Max» etwa ab RTX 4070. Was die drei zusätzlich zeigen:
+[Umgebung ab Hoch](../grafik/ultra-umgebung.md).
 
 ### Grosse Bildschirme (2K, 4K) und Feinstruktur (E-079)
 
 | Profil | Feinstruktur bis (`near_detail_reach`) | Dichte Kleinkram (`cover_density`) | 3D höchstens (`sharp_lines`) |
 |---|---|---|---|
 | Mittel | 14 m | 1,0 | 1080 Zeilen |
-| Hoch | 24 m | 1,0 | 1080 Zeilen |
+| Hoch | 28 m | 1,0 | 810 Zeilen (vor E-113: 1080) |
 | Ultra | 38 m | 1,25 | 810 Zeilen (vor E-100: 1260) |
+| Max | 50 m | 1,5 | 1440 Zeilen |
 
 - **Auffüllen:** Ist das Fenster höher als `sharp_lines`, rechnet die Grafikkarte die 3D-Welt kleiner, und FSR 2 füllt auf. Schrift,
   Fenster und Symbole haben immer die volle Auflösung. Ausschalten: Fenster «Grafik», «2K und 4K mit FSR auffüllen».
@@ -30,6 +33,8 @@ Technik: [E-023](entscheidungen.md).
   zeigen in der Nähe eine zweite, viel feinere Lage. Stärke pro Material: `detail_repeat`, `detail_color`, `detail_normal` in
   `assets/materials/models/*.tres`.
 - **Eigene Shader und Bewegung:** Nie `POSITION` schreiben, sondern `VERTEX`. Sonst kennt FSR 2 die Bewegung nicht, und die Fläche verschmiert.
+
+Neuste Werte (E-113): [Umgebung ab Hoch](../grafik/ultra-umgebung.md#bildrate).
 
 Gemessen am 2026-12-25, vor E-100 (neue Werte für Ultra: [Umgebung im Profil Ultra](../grafik/ultra-umgebung.md#bildrate)) (RTX 3060, stehend am Bahnhof / auf der Wiese, Bilder pro Sekunde, Bildschirm ohne V-Sync):
 
@@ -66,11 +71,11 @@ Zonen mit Bäumen und Häusern geladen werden. Gras und Blumen haben zusätzlich
 stehend / mit 25 m/s durch die Welt): Sehr niedrig 704 / 740 Bilder pro Sekunde, Niedrig 453 / 485, Hoch 161 / 156, Ultra 76 / 69.
 «Mittel» ist nicht gemessen. Aktuelle Werte für Hoch und Ultra: [Umgebung im Profil Ultra](../grafik/ultra-umgebung.md#bildrate).
 
-**Erster Start:** «Hoch» – oder «Niedrig», wenn Godot nur den Compatibility-Renderer starten konnte.
+**Erster Start:** «Hoch», auf Android «Mittel» – oder «Niedrig», wenn Godot nur den Compatibility-Renderer starten konnte.
 
 ## Alles einzeln einstellbar (E-101)
 
-Ein Profil ist nur der Ausgangspunkt. Im Fenster «Grafik» stehen darunter 49 Einstellungen in sechs Gruppen zum Aufklappen. Jede Änderung gilt
+Ein Profil ist nur der Ausgangspunkt. Im Fenster «Grafik» stehen darunter 50 Einstellungen in sechs Gruppen zum Aufklappen. Jede Änderung gilt
 sofort und wird gespeichert. Geändertes ist farbig, und ein Knopf stellt die Werte des Profils wieder her. Wählt man ein Profil neu, sind die
 eigenen Werte ebenfalls weg.
 
@@ -118,7 +123,7 @@ vollständig. Die grösste Bremse beim Rennen war aber die Physik-Interpolation 
 
 | Datei | Aufgabe |
 |---|---|
-| `data/graphics/*.tres` | Die fünf Profile (`GraphicsProfile`) – alle Werte hier ändern |
+| `data/graphics/*.tres` | Die sechs Profile (`GraphicsProfile`) – alle Werte hier ändern |
 | `scripts/data_types/graphics_profile.gd` | Beschreibung jedes Werts |
 | `scripts/settings/graphics.gd` | Autoload `Graphics`: laden, speichern, anwenden |
 | `scripts/ui/graphics_panel.gd` | Fenster «Grafik» (Startmenü und Pausenmenü) |
@@ -153,7 +158,7 @@ Notfall (z. B. Spiel startet auf einem alten PC nicht): die Datei löschen oder 
 
 ## Prüfen
 
-- `tests/unit/test_graphics_profiles.gd`: fünf Profile, aufsteigend, Renderer passend, `project.godot` stimmt.
+- `tests/unit/test_graphics_profiles.gd`: sechs Profile, aufsteigend, gescannte Natur nur ab «Hoch», Renderer passend, `project.godot` stimmt.
 - `tests/integration/test_graphics_settings.gd`: speichern/laden, Override-Datei, Wirkung auf die Welt
   (eigene Dateien in `user://test_graphics/`).
 - Bildertour mit Profil (echte Einstellungen bleiben unberührt):
