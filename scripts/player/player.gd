@@ -55,6 +55,8 @@ var _stand_up_position: Vector3
 var _seat: Transform3D
 # Zeit bis zum nächsten Schlag bei Arbeiten, die man mit gedrückter Taste wiederholt (Baum fällen …).
 var _repeat_timer: float = 0.0
+# Kleiderschrank, nach dem die Figur zuletzt angezogen wurde.
+var _dressed_from: Array[String] = []
 # Schwimmen und Tauchen; _leap_timer läuft, während die Figur aus dem Wasser springt.
 var _swimmer: Swimmer
 var _is_swimming: bool = false
@@ -83,7 +85,7 @@ func _ready() -> void:
 	add_to_group(LOCAL_GROUP)
 	_dress()
 	Events.look_changed.connect(_dress)
-	Client.progression_changed.connect(_dress)  # neues Kleidungsstück oder Spielstand geladen
+	Client.progression_changed.connect(_dress_if_new)
 	# Als Client entscheidet der entfernte Server – der lokale Server-Autoload bleibt leer.
 	Network.ensure_started()
 	if Network.is_server():
@@ -432,13 +434,22 @@ func _face_work(delta: float) -> void:
 			_turn_towards(towards.normalized(), delta)
 
 
+# Neues Kleidungsstück oder Spielstand geladen? Der Fortschritt ändert sich oft, der Kleiderschrank fast nie, und _dress liest das Profil
+# von der Festplatte.
+func _dress_if_new() -> void:
+	var state: PlayerState = Client.get_state()
+	if state == null or state.wardrobe.keeps_next_look or state.wardrobe.owned != _dressed_from:
+		_dress()
+
+
 # Zieht der Figur an, was im Profil steht und ihr gehört.
 func _dress() -> void:
 	var look: CharacterLook = Client.wearable_look()
 	if _visual.look == null or _visual.look.to_dict() != look.to_dict():
 		_visual.look = look
 	if Client.get_state() != null:
-		ClientProfile.remember_garments(Client.get_state().wardrobe.owned)
+		_dressed_from = Client.get_state().wardrobe.owned.duplicate()
+		ClientProfile.remember_garments(_dressed_from)
 
 
 ## Schulterblick beim Angeln ein- und ausschalten.

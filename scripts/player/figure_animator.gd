@@ -6,6 +6,8 @@
 # beim Anlaufen, Bremsen und in Kurven etwas hinein.
 # Steht die Figur tiefer im See, als sie gross ist, schwimmt sie – auch das sieht das Skript an ihrem Ort.
 # Auf Wegen hebt es das Modell auf die gezeichnete Wegfläche, die etwas über dem begehbaren Boden liegt.
+# Wer still steht, kostet fast nichts: Dann rechnet das Skript nicht weiter, bis sich etwas ändert, und ausserhalb des Bildes
+# hält auch die Animation an (E-123).
 # Die Animationen kommen aus dem Blender-Modell (tools/blender/characters/, Bewegungen: tools/blender/lib/figure_moves.py).
 class_name FigureAnimator
 extends Node
@@ -50,6 +52,12 @@ const TELEPORT_DISTANCE: float = 2.0
 const SMOOTHING: float = 12.0
 ## Erst nach so vielen Metern wird neu geschaut, ob die Figur auf einem Weg steht.
 const PATH_CHECK_DISTANCE: float = 0.1
+## Hat sich die Figur weniger bewegt (Meter), steht sie still.
+const STILL_DISTANCE: float = 0.001
+## So lange muss alles ruhig sein (Sekunden), bis das Rechnen aufhört. Bis dahin ist auch das Überblenden der Bewegung fertig.
+const SETTLE_SECONDS: float = 1.0
+## Reicht dieser Raum um die Figur ins Bild, läuft ihre Animation. Er ist grösser als sie, damit auch ihr Schatten stimmt.
+const WATCHED_SPACE: AABB = AABB(Vector3(-5.0, -1.0, -5.0), Vector3(10.0, 6.0, 10.0))
 
 ## Modell mit dem AnimationPlayer.
 @export var model: Node3D
@@ -70,6 +78,7 @@ const PATH_CHECK_DISTANCE: float = 0.1
 var rest_move: StringName = IDLE:
 	set(value):
 		rest_move = value
+		_wake_up()
 		if is_node_ready() and _tool == null:
 			HandItem.give(model, _usual_item())
 ## Was sie immer in der Hand hat, wenn sie gerade kein Werkzeug braucht (null = nichts). Im Sitzen legt sie es weg.
@@ -83,6 +92,7 @@ var carried: ItemData = null:
 var is_riding: bool = false:
 	set(value):
 		is_riding = value
+		_wake_up()
 		_steps.set_physics_process(not value)
 		stop_action()
 		_velocity = Vector3.ZERO
@@ -103,6 +113,10 @@ var _lean: Vector2 = Vector2.ZERO  # x = vor/zurück, y = seitlich (Bogenmass)
 var _water_depth: float = -INF
 var _dive_pitch: float = 0.0  # Neigung beim Tauchen (Bogenmass, positiv = Kopf hoch)
 var _dive_drop: float = 0.0
+# Steht still, und alles ist ausgeschwungen: Bis zur nächsten Änderung gibt es nichts zu rechnen.
+var _is_at_rest: bool = false
+var _calm_seconds: float = 0.0
+var _is_watched: bool = true
 var _last_phase: float = 0.0  # Stelle in der laufenden Tätigkeit beim letzten Bild (0–1)
 
 @onready var _figure: Node3D = get_parent() as Node3D
@@ -119,6 +133,13 @@ func _ready() -> void:
 	_steps.figure = _figure
 	_steps.step_length = stride_of(WALK) * 0.5
 	add_child(_steps)
+	if DisplayServer.get_name() != "headless":
+		var notifier := VisibleOnScreenNotifier3D.new()
+		notifier.aabb = WATCHED_SPACE
+		notifier.screen_entered.connect(set_watched.bind(true))
+		notifier.screen_exited.connect(set_watched.bind(false))
+		_is_watched = false  # bis sich der Wächter meldet
+		_figure.add_child.call_deferred(notifier)
 	add_to_group(MODELS_GROUP)
 	set_detail(Graphics.current_profile().figure_detail)
 
@@ -129,7 +150,36 @@ func set_detail(detail: float) -> void:
 		mesh.lod_bias = detail
 
 
+## Ist die Figur im Bild? Sonst hält ihre Animation an, solange sie still steht.
+func set_watched(is_watched: bool) -> void:
+	_is_watched = is_watched
+	_wake_up()
+
+
+# Wieder jeden Schritt rechnen, bis sie das nächste Mal zur Ruhe kommt.
+func _wake_up() -> void:
+	_is_at_rest = false
+	_calm_seconds = 0.0
+	if _steps != null:
+		_player.active = true
+		_steps.set_physics_process(not is_riding)
+
+
+func _rest_if_settled(delta: float) -> void:
+	var is_calm: bool = not is_performing() and not is_swimming() and _velocity.length_squared() < 0.0001 and _lean.length_squared() < 0.000001 \
+		and absf(_shown_lift - _path_lift) < 0.0005 and absf(_dive_pitch) < 0.001 and absf(_dive_drop) < 0.001
+	_calm_seconds = _calm_seconds + delta if is_calm else 0.0
+	_is_at_rest = _calm_seconds > SETTLE_SECONDS
+	if _is_at_rest:
+		_player.active = _is_watched
+		_steps.set_physics_process(false)
+
+
 func _physics_process(delta: float) -> void:
+	if _is_at_rest and not is_performing() and _figure.global_position.distance_squared_to(_last_position) < STILL_DISTANCE * STILL_DISTANCE:
+		return
+	if _is_at_rest:
+		_wake_up()
 	var moved: Vector3 = _figure.global_position - _last_position
 	_last_position = _figure.global_position
 	if is_riding:
@@ -149,6 +199,7 @@ func _physics_process(delta: float) -> void:
 	_lean_into((_velocity - before) / delta, delta)
 	update_animation(_velocity)
 	_watch_impact()
+	_rest_if_settled(delta)
 
 
 # Meldet den Moment, in dem Axt, Hammer oder Hand trifft, und lässt ihn klingen.

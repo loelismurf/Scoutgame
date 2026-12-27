@@ -80,6 +80,45 @@ func test_guest_loses_nothing_when_the_server_crashes() -> void:
 	assert_eq(_guest_wood(), 7, "Holz des Gasts aus dem Journal")
 
 
+## Alle 60 Sekunden schreibt ein eigener Thread. Was währenddessen passiert, darf nicht mit dem alten Journal im Archiv verschwinden.
+func test_saving_in_the_background_loses_nothing() -> void:
+	await _start()
+	var key: String = _session().resolve_account("")["access_key"]
+	_join(key)
+	Server.get_state(GUEST).inventory.add("holz", 5)
+	Server.inventory_changed.emit(GUEST)
+	_session().save_in_background()
+	Server.get_state(GUEST).inventory.add("holz", 2)  # während der Thread schreibt
+	Server.inventory_changed.emit(GUEST)
+	assert_true(_session().finish_saving())
+	var saved: Dictionary = SaveStore.new(ROOT).read_json("players/%s.json" % Server.get_state(GUEST).account_id)
+	assert_eq(JSON.stringify(saved).count('"holz"'), 1, "der Stand von vorher ist geschrieben")
+	await _crash()
+
+	await _start()
+	_join(key)
+	assert_eq(_guest_wood(), 7, "die späteren zwei stehen im Journal")
+	assert_true(_session().finish_saving(), "läuft nichts, ist nichts zu tun")
+
+
+## Kommt oder geht jemand, während der Thread schreibt, wartet das Spiel kurz, und beide Stände stimmen.
+func test_joining_and_leaving_while_saving() -> void:
+	await _start()
+	var key: String = _session().resolve_account("")["access_key"]
+	_join(key)
+	await _give_wood(GUEST, 3)
+	_session().save_in_background()
+	var other: Dictionary = _session().resolve_account("")
+	_session().save_in_background()
+	await _give_wood(GUEST, 1)
+	assert_true(_session().save_player(GUEST))
+	await _crash()
+	await _start()
+	assert_eq(_session().resolve_account(other["access_key"])["account_id"], other["account_id"])
+	_join(key)
+	assert_eq(_guest_wood(), 4)
+
+
 func test_damaged_files_are_rebuilt_without_loss() -> void:
 	await _start()
 	var account: Dictionary = _session().resolve_account("")

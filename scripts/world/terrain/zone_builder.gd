@@ -60,6 +60,21 @@ static func surface_height(sampler: TerrainSampler, x: float, z: float) -> float
 	return height
 
 
+## Wie surface_height(), aber aus den fertigen Ecken einer Zone (terrain.vertices). (x, z) muss in «rect» liegen.
+static func grid_height(vertices: PackedVector3Array, rect: Rect2, step: float, x: float, z: float) -> float:
+	var count: int = roundi(rect.size.x / step) + 1
+	var across: float = (x - rect.position.x) / step
+	var along: float = (z - rect.position.y) / step
+	var column: int = mini(int(across), count - 2)
+	var row: int = mini(int(along), count - 2)
+	var u: float = across - column
+	var v: float = along - row
+	var first: int = row * count + column
+	if u + v <= 1.0:
+		return vertices[first].y * (1.0 - u - v) + vertices[first + 1].y * u + vertices[first + count].y * v
+	return vertices[first + count + 1].y * (u + v - 1.0) + vertices[first + count].y * (1.0 - u) + vertices[first + 1].y * (1.0 - v)
+
+
 ## Normale und Bodenschicht-Anteile der Bodendreiecke an (x, z) – genau so, wie der Boden dort
 ## gezeichnet wird. «cache» (leer übergeben) spart Rechnung, wenn viele Punkte nahe beieinander liegen.
 ## Ergebnis: {"normal": Vector3, "weights": PackedFloat32Array}

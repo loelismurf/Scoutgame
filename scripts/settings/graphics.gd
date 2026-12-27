@@ -9,6 +9,8 @@
 #   aktiv ist er nach einem Neustart. Mit --rendering-method auf der Kommandozeile lässt er sich übersteuern.
 # - Grafiktreiber (nur Windows): Vulkan oder Direct3D 12, geht über dieselbe Datei und gilt auch erst nach einem Neustart (E-122).
 #   Kann die Grafikkarte kein Direct3D 12, startet Godot von selbst mit Vulkan. Kommandozeile: --rendering-driver d3d12
+# - Vollbild oder Fenster: gilt sofort (Fenster «Grafik», Taste F11 oder Alt+Enter). Dieselbe Datei sorgt dafür, dass das Spiel beim
+#   nächsten Mal gleich im Vollbild startet (E-123).
 # - Die Welt meldet sich mit register_world() an; dann gelten Sichtweite, Bewuchs, Schatten und Effekte.
 extends Node
 
@@ -16,6 +18,8 @@ extends Node
 signal settings_changed
 ## Minikarte ein- oder ausgeblendet.
 signal minimap_toggled
+## Zwischen Vollbild und Fenster gewechselt.
+signal fullscreen_toggled
 
 const PROFILES_DIR: String = "res://data/graphics/"
 const SETTINGS_PATH: String = "user://settings.cfg"
@@ -41,6 +45,10 @@ const FIRST_START_PROFILE_MOBILE: String = "mittel"
 const FIRST_START_PROFILE_COMPATIBILITY: String = "niedrig"
 ## Nachschärfen beim Auffüllen: 0 = stark, 2 = kaum.
 const FSR_SHARPNESS: float = 0.3
+## Shader für ausgeschnittene Blätter, und die Zeile, die ihnen weiche Ränder gibt (_apply_leaf_edges).
+const LEAF_SHADERS: Array[Shader] = [
+	preload("res://assets/materials/foliage.gdshader"), preload("res://assets/materials/far_tree.gdshader")]
+const SMOOTH_EDGES: String = "#define SMOOTH_EDGES\n"
 ## Auswahl für die Bildrate (0 = unbegrenzt).
 const FPS_CHOICES: Array[int] = [30, 40, 60, 75, 90, 120, 144, 165, 240, 0]
 ## Ab Werk 60: gleichmässige Bilder statt schwankender Bildrate, dazu weniger Lärm und Strom.
@@ -60,6 +68,8 @@ var show_fps: bool = false
 var show_minimap: bool = true
 ## Gewünschter Grafiktreiber (DRIVERS). Welcher gerade läuft, sagt running_driver().
 var driver: String = PROJECT_DRIVER
+## Vollbild statt Fenster?
+var fullscreen: bool = false
 ## 3D-Bild auf grossen Bildschirmen mit FSR auffüllen (GraphicsProfile.sharp_lines)? Aus = immer jeden Bildpunkt rechnen.
 var use_upscaling: bool = true
 
@@ -67,6 +77,8 @@ var _profiles: Array[GraphicsProfile] = []
 var _profile: GraphicsProfile
 var _custom: Dictionary[StringName, Variant] = {}
 var _world: GameWorld = null
+# Fenster oder maximiert: So geht es nach dem Vollbild weiter.
+var _mode_before: Window.Mode = Window.MODE_WINDOWED
 
 
 func _ready() -> void:
@@ -74,6 +86,15 @@ func _ready() -> void:
 	get_tree().root.size_changed.connect(_on_window_resized)
 	if FileAccess.file_exists(settings_path):
 		_write_renderer_override()
+
+
+# Überall im Spiel, auch im Startmenü und in Fenstern. Alt+Enter kennt man aus anderen Spielen; Enter allein öffnet den Chat.
+func _input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	var is_alt_enter: bool = key != null and key.pressed and not key.echo and key.alt_pressed and key.keycode == KEY_ENTER
+	if can_choose_fullscreen() and (is_alt_enter or event.is_action_pressed(&"toggle_fullscreen")):
+		set_fullscreen(not fullscreen)
+		get_viewport().set_input_as_handled()
 
 
 ## Alle Profile, vom niedrigsten zum höchsten.
@@ -212,6 +233,7 @@ func load_settings() -> void:
 	show_fps = bool(file.get_value(SECTION, "show_fps", false))
 	show_minimap = bool(file.get_value(SECTION, "show_minimap", true))
 	use_upscaling = bool(file.get_value(SECTION, "use_upscaling", true))
+	fullscreen = bool(file.get_value(SECTION, "fullscreen", false))
 	driver = String(file.get_value(SECTION, "driver", PROJECT_DRIVER))
 	if not driver in DRIVERS:
 		driver = PROJECT_DRIVER
@@ -230,6 +252,7 @@ func save_settings() -> void:
 	file.set_value(SECTION, "show_fps", show_fps)
 	file.set_value(SECTION, "show_minimap", show_minimap)
 	file.set_value(SECTION, "use_upscaling", use_upscaling)
+	file.set_value(SECTION, "fullscreen", fullscreen)
 	file.set_value(SECTION, "driver", driver)
 	if file.has_section(CUSTOM_SECTION):
 		file.erase_section(CUSTOM_SECTION)
@@ -277,6 +300,18 @@ func set_show_minimap(enabled: bool) -> void:
 	minimap_toggled.emit()
 
 
+func set_fullscreen(enabled: bool) -> void:
+	fullscreen = enabled
+	_apply_window()
+	save_settings()
+	fullscreen_toggled.emit()
+
+
+## Auf dem Handy füllt das Spiel den Bildschirm immer.
+func can_choose_fullscreen() -> bool:
+	return OS.has_feature("pc")
+
+
 func set_use_upscaling(enabled: bool) -> void:
 	use_upscaling = enabled
 	_changed()
@@ -314,6 +349,7 @@ func apply() -> void:
 	if _profile == null:
 		return
 	var viewport: Viewport = get_tree().root
+	_apply_window()
 	_apply_resolution()
 	viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if _profile.fxaa else Viewport.SCREEN_SPACE_AA_DISABLED
 	viewport.mesh_lod_threshold = _profile.mesh_lod_threshold
@@ -351,6 +387,25 @@ func shown_limit() -> int:
 	return limit if limit > 0 or not vsync else maxi(roundi(DisplayServer.screen_get_refresh_rate()), 0)
 
 
+# Schaltet das Fenster um, wenn es noch nicht zu «fullscreen» passt.
+func _apply_window() -> void:
+	if DisplayServer.get_name() == "headless" or not can_choose_fullscreen():
+		return
+	var window: Window = get_tree().root
+	if fullscreen == (window.mode in [Window.MODE_FULLSCREEN, Window.MODE_EXCLUSIVE_FULLSCREEN]):
+		return
+	if fullscreen:
+		_mode_before = window.mode
+		window.mode = Window.MODE_EXCLUSIVE_FULLSCREEN
+		return
+	window.mode = _mode_before
+	# Hat das Spiel schon im Vollbild begonnen, kennt Windows keine frühere Grösse: dann die aus project.godot, in der Mitte.
+	var screen: Rect2i = DisplayServer.screen_get_usable_rect(window.current_screen)
+	if window.mode == Window.MODE_WINDOWED and (window.size.x >= screen.size.x or window.size.y >= screen.size.y):
+		window.size = Vector2i(ProjectSettings.get_setting("display/window/size/viewport_width"), ProjectSettings.get_setting("display/window/size/viewport_height"))
+		window.move_to_center()
+
+
 # Ein grösseres Fenster kann von MSAA auf FSR wechseln; dann soll auch der nächste Start dafür Shader vorbereiten.
 func _on_window_resized() -> void:
 	var before: Viewport.MSAA = get_tree().root.msaa_3d
@@ -372,6 +427,20 @@ func _apply_resolution() -> void:
 	# FSR 2 glättet die Kanten selbst, MSAA und TAA wären doppelte Arbeit.
 	viewport.msaa_3d = Viewport.MSAA_DISABLED if fills_up else _msaa_mode(_profile.msaa)
 	viewport.use_taa = _profile.taa and not fills_up
+	# FSR 2 und TAA mitteln über mehrere Bilder und glätten so auch fest ausgeschnittene Blätter. Die gemalten Pflanzen («Mittel» und tiefer)
+	# bekämen damit in der Ferne dunkle Ränder.
+	var is_smoothed: bool = fills_up or viewport.use_taa
+	_apply_leaf_edges(viewport.msaa_3d != Viewport.MSAA_DISABLED or not is_smoothed or not _profile.scanned_nature)
+
+
+# Blätter mit weichem Rand oder fest ausgeschnitten (viel schneller), siehe leaf_edge.gdshaderinc. Die Dateien selbst bleiben, wie sie sind.
+func _apply_leaf_edges(smooth: bool) -> void:
+	for shader: Shader in LEAF_SHADERS:
+		var is_smooth: bool = shader.code.begins_with(SMOOTH_EDGES)
+		if smooth and not is_smooth:
+			shader.code = SMOOTH_EDGES + shader.code
+		elif is_smooth and not smooth:
+			shader.code = shader.code.trim_prefix(SMOOTH_EDGES)
 
 
 func _can_use_fsr() -> bool:
@@ -423,10 +492,10 @@ func _apply_world() -> void:
 		environment.fog_sun_scatter = _profile.fog_sun_scatter
 
 
-# Renderer, Grafiktreiber und Kantenglättung für den nächsten Start. Entsprechen alle project.godot, braucht es keine Datei.
+# Renderer, Grafiktreiber, Kantenglättung und Vollbild für den nächsten Start. Entsprechen alle project.godot, braucht es keine Datei.
 func _write_renderer_override() -> void:
 	var msaa: Viewport.MSAA = get_tree().root.msaa_3d
-	if _profile.renderer == PROJECT_RENDERER and msaa == PROJECT_MSAA and driver == PROJECT_DRIVER:
+	if _profile.renderer == PROJECT_RENDERER and msaa == PROJECT_MSAA and driver == PROJECT_DRIVER and not fullscreen:
 		if FileAccess.file_exists(renderer_override_path):
 			DirAccess.remove_absolute(renderer_override_path)
 		return
@@ -434,6 +503,8 @@ func _write_renderer_override() -> void:
 	file.set_value("rendering", "renderer/rendering_method", _profile.renderer)
 	file.set_value("rendering", "anti_aliasing/quality/msaa_3d", msaa)
 	file.set_value("rendering", "rendering_device/driver.windows", driver)
+	if fullscreen:
+		file.set_value("display", "window/size/mode", Window.MODE_EXCLUSIVE_FULLSCREEN)
 	file.save(renderer_override_path)
 
 

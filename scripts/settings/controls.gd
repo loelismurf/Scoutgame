@@ -24,6 +24,7 @@ const ACTIONS: Dictionary[StringName, String] = {
 	&"toggle_build_menu": "Baumenü", &"build_rotate": "Gebäude drehen", &"dismantle": "Gebäude abbauen",
 	&"build_level_up": "Bauen: Geschoss höher", &"build_level_down": "Bauen: Geschoss tiefer",
 	&"minimap_zoom_in": "Minikarte näher", &"minimap_zoom_out": "Minikarte weiter", &"toggle_key_help": "Alle Tasten anzeigen",
+	&"toggle_fullscreen": "Vollbild ein- und ausschalten",
 }
 ## Diese Tasten bleiben, wie sie sind: Esc schliesst Fenster, linke und rechte Maustaste und Mausrad bauen, klicken und zoomen.
 const FIXED_KEYS: Array[Key] = [KEY_ESCAPE]

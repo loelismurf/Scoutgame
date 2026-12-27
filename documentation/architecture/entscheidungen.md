@@ -1570,3 +1570,23 @@ Vorlage für neue Einträge:
 - Alternativen: Direct3D 12 sofort als Standard (zu wenig PCs geprüft), nur die Kommandozeile (findet niemand).
 - Folgen: Neue Shader und Effekte mit beiden Treibern prüfen ([Grafikprofile](grafikprofile.md#grafiktreiber-e-122)). Der Shader Baker beim Export
   bereitet nur den Treiber aus `project.godot` vor.
+
+## E-123: Vollbild, Speichern im Hintergrund, weniger Rechenarbeit für Prozessor und Grafikkarte
+
+- Datum: 2026-12-27
+- Entscheid (Entwickler): Das Spiel bekommt einen Vollbildmodus (F11, Alt+Enter oder Fenster «Grafik»). Voreingestellt bleibt das Fenster.
+- Speichern: Der ganze Stand alle 60 s wird in einem eigenen Thread geschrieben ([Persistenz](persistenz.md#speichern-im-hintergrund-e-123)). Das Bild
+  steht dabei 0,3 statt 10 bis 26 ms still (kleiner Spielstand). Buchungen, die in dieser Zeit entstehen, kommen direkt danach ins Journal.
+- Leute: Der Tagesplan wird einmal pro Spielminute ausgerechnet statt in jedem Physikschritt. Wer still steht, rechnet nicht weiter, und ausserhalb
+  des Bildes hält die Animation an. Dasselbe gilt für Tiere, solange sie an Ort bleiben.
+- Bodenhöhe: `WorldStreamer.height_at()` liest in geladenen Zonen die fertigen Dreiecke. Das Ergebnis ist dasselbe, ein Test vergleicht beide Wege.
+- Minikarte: Sie wird neu gezeichnet, wenn sich die Figur darauf sichtbar bewegt hat, sonst fünfmal pro Sekunde statt in jedem Bild.
+- Laub: Ab «Hoch» sind Blätter fest ausgeschnitten statt durchsichtig ([Grafikprofile](grafikprofile.md#fest-ausgeschnittenes-laub-e-123)). «Mittel» bleibt,
+  wie es war: Die gemalten Pflanzen bekämen in der Ferne dunklere Ränder.
+- Fertige Zonen: Im Arbeitsspeicher bleiben alle geladenen und 24 weitere (`CACHE_RESERVE`, je rund 5 MB). Vorher war in «Ultra» schon für die geladenen
+  zu wenig Platz, und beim Umkehren wurde neu gerechnet.
+- Gemessen (RTX 3060, Full HD, «Hoch», Vulkan): Zeit pro Bild im Wald 12,3 → 11,2 ms, im Dorf 9,7 → 9,3 ms, am See 8,6 → 8,1 ms.
+  Skripte pro Physikschritt 0,8 bis 0,9 → 0,3 ms, pro Bild rund 0,2 ms weniger.
+- **Weggelassen:** fertige Zonen auf der Festplatte. Das Laden wäre im Versuch rund 3 s kürzer. Eine Zone hängt aber von Gelände, Gebäuden, Pflanzendaten
+  und Code ab. Ein übersehener Unterschied ergäbe Bäume in Häusern oder bei Server und Mitspielern verschiedene Abbaustellen.
+- Neue Downloads, Plugins oder Dienste: keine.

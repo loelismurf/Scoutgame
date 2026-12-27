@@ -151,6 +151,33 @@ func test_driver_is_saved_and_written_for_the_next_start() -> void:
 	assert_false(FileAccess.file_exists(Graphics.renderer_override_path), "Vulkan ist der Standard und braucht keine Datei")
 
 
+## Vollbild gilt sofort, wird gespeichert, und das nächste Mal startet das Spiel gleich so.
+func test_fullscreen_is_saved_and_toggled_with_the_key() -> void:
+	Graphics.set_profile("hoch")
+	assert_false(Graphics.fullscreen, "ab Werk im Fenster")
+	watch_signals(Graphics)
+	var press := InputEventAction.new()
+	press.action = &"toggle_fullscreen"
+	press.pressed = true
+	Graphics._input(press)
+	assert_true(Graphics.fullscreen)
+	assert_signal_emitted(Graphics, "fullscreen_toggled")
+	var override := ConfigFile.new()
+	assert_eq(override.load(Graphics.renderer_override_path), OK)
+	assert_eq(int(override.get_value("display", "window/size/mode")), Window.MODE_EXCLUSIVE_FULLSCREEN)
+	Graphics.load_settings()
+	assert_true(Graphics.fullscreen, "gespeichert")
+	var enter := InputEventKey.new()
+	enter.keycode = KEY_ENTER
+	enter.pressed = true
+	Graphics._input(enter)
+	assert_true(Graphics.fullscreen, "Enter allein öffnet den Chat")
+	enter.alt_pressed = true
+	Graphics._input(enter)
+	assert_false(Graphics.fullscreen, "Alt+Enter wechselt zurück")
+	assert_false(FileAccess.file_exists(Graphics.renderer_override_path))
+
+
 func test_unknown_driver_is_ignored() -> void:
 	Graphics.set_profile("hoch")
 	var file := ConfigFile.new()
@@ -188,3 +215,21 @@ func _remove_test_files() -> void:
 	for file: String in ["settings.cfg", "graphics_override.cfg"]:
 		if FileAccess.file_exists(TEST_DIR + file):
 			DirAccess.remove_absolute(TEST_DIR + file)
+
+
+## Fest ausgeschnittene Blätter sind viel schneller, brauchen aber FSR 2 oder TAA, die ihren Rand glätten.
+func test_leaves_are_solid_when_the_picture_is_smoothed_over_time() -> void:
+	var leaves: Shader = Graphics.LEAF_SHADERS[0]  # über eine Variable: «LEAF_SHADERS[0].code» rechnet GDScript schon beim Übersetzen aus
+	Graphics.set_profile("hoch")
+	assert_false(leaves.code.begins_with(Graphics.SMOOTH_EDGES), "Hoch: FSR 2 oder TAA")
+	Graphics.set_value(&"msaa", 4)
+	Graphics.set_value(&"taa", false)
+	Graphics.set_use_upscaling(false)
+	assert_true(leaves.code.begins_with(Graphics.SMOOTH_EDGES), "MSAA glättet weiche Ränder")
+	Graphics.reset_values()
+	Graphics.set_profile("mittel")
+	assert_true(leaves.code.begins_with(Graphics.SMOOTH_EDGES), "Mittel: gemalte Pflanzen, meist ohne FSR 2 und TAA")
+	for shader: Shader in Graphics.LEAF_SHADERS:
+		assert_eq(shader.code.count(Graphics.SMOOTH_EDGES), 1, shader.resource_path)
+		assert_string_contains(shader.code, "#ifdef SMOOTH_EDGES")
+	Graphics.set_use_upscaling(true)

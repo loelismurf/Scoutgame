@@ -2,7 +2,12 @@
 // Bilder und Relief: tools/blender/lib/impostor.py (add_round_far_stage). Das Relief gibt dem flachen Bild eine runde Sonnen- und
 // Schattenseite. Im Schattenbild der Sonne dreht sich die Fläche zur Sonne, darum stimmt auch der Schatten am Boden.
 shader_type spatial;
+// SMOOTH_EDGES: weiche Blattränder, siehe leaf_edge.gdshaderinc.
+#ifdef SMOOTH_EDGES
 render_mode cull_disabled, diffuse_burley, specular_disabled, alpha_to_coverage;
+#else
+render_mode cull_disabled, diffuse_burley, specular_disabled;
+#endif
 
 uniform sampler2D albedo_texture : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D normal_texture : hint_normal, filter_linear_mipmap, repeat_disable;
@@ -18,6 +23,7 @@ uniform float variation : hint_range(0.0, 0.5) = 0.14;
 uniform float thickness : hint_range(0.0, 1.0) = 0.7;
 global uniform float leaf_glow;
 #include "res://assets/materials/natural_tones.gdshaderinc"
+#include "res://assets/materials/leaf_edge.gdshaderinc"
 
 /** Wie VIEW_COLUMNS und VIEW_ROWS in impostor.py. */
 const vec2 CELLS = vec2(4.0, 2.0);
@@ -79,10 +85,15 @@ void fragment() {
 	vec3 relief = textureGrad(normal_texture, at, dx, dy).xyz * 2.0 - 1.0;
 	relief.z = sqrt(max(1.0 - dot(relief.xy, relief.xy), 0.01));
 	ALBEDO = natural_leaves(color.rgb * tint * brightness);
-	ALPHA = color.a;
 	ALPHA_SCISSOR_THRESHOLD = alpha_scissor;
-	ALPHA_ANTIALIASING_EDGE = 0.3;
-	ALPHA_TEXTURE_COORDINATE = at * vec2(textureSize(albedo_texture, 0));
+	vec2 size = vec2(textureSize(albedo_texture, 0));
+#ifdef SMOOTH_EDGES
+	ALPHA = color.a;
+	ALPHA_ANTIALIASING_EDGE = LEAF_EDGE;
+	ALPHA_TEXTURE_COORDINATE = at * size;
+#else
+	ALPHA = IN_SHADOW_PASS ? color.a : solid_leaf(color.a, dx * size, dy * size);
+#endif
 	NORMAL = normalize(right_view * relief.x + up_view * relief.y + front_view * relief.z);
 	// Die Krone ist rund: Vorn liegt sie näher bei der Kamera als die Fläche. Sonst zöge ihr eigener Schatten eine gerade Linie.
 	LIGHT_VERTEX = VERTEX + (right_view * relief.x * 0.7 + front_view * relief.z) * reach;

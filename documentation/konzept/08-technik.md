@@ -238,6 +238,7 @@ Umgesetzt in Block C, aktuelle Werte: [Grafikprofile](../architecture/grafikprof
 - **Renderer (E-035):** Forward+ ist der Hauptrenderer für «Mittel» bis «Max». Der Compatibility-Renderer
   bleibt als Rückfall für «Sehr niedrig» und «Niedrig», damit schwache PCs spielbar bleiben (E-021).
 - **Grafiktreiber (E-122):** Forward+ läuft mit Vulkan; unter Windows ist auch Direct3D 12 wählbar.
+- **Vollbild (E-123):** F11, Alt+Enter oder im Fenster «Grafik»; voreingestellt ist das Fenster.
 
 
 Zusätzlich: Auflösungs-Skalierung (50–100 %, später FSR), FPS-Begrenzung, V-Sync.

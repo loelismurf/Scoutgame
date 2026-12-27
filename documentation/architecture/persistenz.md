@@ -79,6 +79,18 @@ server_data/
 - Jede Datei hat `save_version` und `last_transaction_id`.
 - Schreiben immer **atomar**: erst `datei.json.tmp`, dann umbenennen.
 
+### Speichern im Hintergrund (E-123)
+
+Alle 60 s schreibt `SaveSession.save_in_background()` den ganzen Stand in einem eigenen Thread. Vorher stand das Bild dabei 10 bis 26 ms still,
+fast nur wegen der Festplatte; jetzt sind es 0,3 ms.
+
+1. Der Hauptthread sammelt alles in einem Zug und kopiert es (`_collect_files`). Was danach passiert, gehört nicht mehr zu diesem Stand.
+2. Der Thread schreibt Sicherung, Dateien und zuletzt das Archiv des Journals (`_write_files`). Solange gehören ihm die Dateien.
+3. Neue Buchungen warten so lange im Speicher und kommen direkt danach ins Journal, sonst landeten sie mit dem alten Journal im Archiv.
+
+Jede andere Stelle, die liest oder schreibt (beitreten, verlassen, melden …), ruft zuerst `finish_saving()` und wartet damit die wenigen Millisekunden.
+Wer in `save_session.gd` einen neuen Zugriff auf `_store` einbaut, muss das ebenfalls tun. Beim Beenden speichert `save_game()` wie bisher und wartet.
+
 ### Ablauf beim Neustart nach einem Absturz
 
 1. Letzten gespeicherten Stand jeder Datei laden.
@@ -115,6 +127,7 @@ Tauschgeschäfte oder Bau-Beiträge.
 - Server während eines Bau-Beitrags beenden → Beitrag ist nach Neustart vorhanden, nicht doppelt.
 - Alte Spielstand-Version laden → Migration läuft, nichts geht verloren.
 - Versionskonflikt in einer Abteilung → zweite Änderung wird sauber abgelehnt.
+- Buchen, beitreten und verlassen, während im Hintergrund gespeichert wird → nach einem Absturz ist alles da (`test_save_safety.gd`).
 
 ---
 

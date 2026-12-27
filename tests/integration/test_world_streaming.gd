@@ -90,3 +90,21 @@ func test_world_edge_stops_the_player() -> void:
 	_player.restore_transform(edge, 0.0)
 	await wait_physics_frames(3)
 	assert_lt(_player.global_position.x, _streamer.world_data.half_extent(), "unsichtbare Grenze am Rand")
+
+
+## height_at liest bei geladenen Zonen die fertigen Dreiecke. Das muss überall dieselbe Höhe geben wie das Rechnen aus dem Gelände.
+func test_heights_are_the_same_from_the_loaded_ground() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var checked: int = 0
+	var worst: float = 0.0
+	for zone: Vector2i in _streamer.loaded_zones():
+		var rect: Rect2 = _streamer.zone_result(zone).rect
+		for i: int in 200:
+			var place: Vector2 = rect.position + Vector2(rng.randf(), rng.randf()) * rect.size
+			if i < 2:
+				place = rect.position + rect.size * (i * 0.999999)  # Ecken der Zone
+			worst = maxf(worst, absf(_streamer.height_at(place.x, place.y) - ZoneBuilder.surface_height(_streamer.sampler, place.x, place.y)))
+			checked += 1
+	assert_gt(checked, 100)
+	assert_lt(worst, 0.001)

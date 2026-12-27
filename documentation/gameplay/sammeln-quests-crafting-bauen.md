@@ -74,6 +74,7 @@ Netzwerk-Anfragen (RPC) – die Prüfungen bleiben gleich.
 | Nächstes Dorf zeigen | N | rechten Stick drücken | `next_village` ([Orientierung](orientierung.md)) |
 | Minikarte ein- und ausblenden | H | – | `toggle_minimap` |
 | Umsehen, ohne zu gehen | V | – | `toggle_free_look` |
+| Vollbild ein- und ausschalten | F11 oder Alt+Enter | – | `toggle_fullscreen` |
 | Minikarte zoomen | Bild hoch / Bild runter, Num + / − | – | `minimap_zoom_in`, `minimap_zoom_out` |
 | Gebäude drehen (15°) | R | rechte Schultertaste | `build_rotate` |
 | Gebäude platzieren | Linksklick | X / Quadrat | `build_confirm` |

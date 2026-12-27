@@ -4,6 +4,8 @@
 # Karte, und das Mausrad zoomt. Aufgabenziele und das nächste Dorf stehen als Pfeil am Rand, solange sie ausserhalb liegen.
 #
 # Das Kartenbild zeichnet MapImage im Hintergrund aus dem Gelände, immer nur für die Umgebung der Figur.
+# Neu gezeichnet wird nur, wenn sich die Figur auf der Karte sichtbar bewegt hat, sonst fünfmal pro Sekunde. Der Pfeil dreht sich als
+# eigener Knoten in jedem Bild mit (E-123).
 # Einstellungen: data/map/minimap.tres. Wird vom HUD im Code erzeugt. Liest nur – ändert nichts.
 class_name Minimap
 extends Control
@@ -25,6 +27,10 @@ const RIM: float = 9.0
 const TEXT_HEIGHT: float = 22.0
 ## Erst nach so vielen Bildern werden Dörfer in der Nähe neu geholt.
 const VILLAGE_SECONDS: float = 1.0
+## So oft werden Leute, Ziele und Text neu gezeichnet, auch wenn die Figur steht (Sekunden).
+const REDRAW_SECONDS: float = 0.2
+## Hat sich die Figur auf der Karte so weit bewegt (Pixel), wird sofort neu gezeichnet.
+const REDRAW_PIXELS: float = 0.25
 
 ## Zoomstufe (Nummer in MinimapConfig.radii).
 var zoom: int = CONFIG.start_zoom
@@ -41,6 +47,9 @@ var _is_building: bool = false
 var _villages: Array[VillageGuide.Village] = []
 var _village_timer: float = 0.0
 var _village_button: Button
+var _arrow: Node2D
+var _redraw_timer: float = 0.0
+var _drawn_at: Vector2 = Vector2.INF
 
 
 func _ready() -> void:
@@ -51,6 +60,10 @@ func _ready() -> void:
 	tooltip_text = "Karte öffnen"
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_arrow = Node2D.new()
+	_arrow.position = Vector2.ONE * CONFIG.size * 0.5
+	_arrow.draw.connect(_draw_arrow)
+	add_child(_arrow)
 	_add_button("+", Vector2(-20, CONFIG.size - 62), "Näher", change_zoom.bind(-1))
 	_add_button("−", Vector2(-20, CONFIG.size - 32), "Weiter", change_zoom.bind(1))
 	_village_button = _add_button("⌂", Vector2(-20, 6), "Nächstes Dorf zeigen", func() -> void: VillageGuide.of(self).toggle())
@@ -148,8 +161,13 @@ func _process(delta: float) -> void:
 		_villages = guide.villages_near(_flat(player.global_position))
 	if guide != null:
 		_village_button.set_pressed_no_signal(guide.is_active)
-	_order_picture(_flat(player.global_position))
-	queue_redraw()
+	var here: Vector2 = _flat(player.global_position)
+	_order_picture(here)
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	_arrow.rotation = deg_to_rad(MapImage.heading_of(-camera.global_basis.z)) if camera != null else 0.0
+	_redraw_timer -= delta
+	if _redraw_timer <= 0.0 or here.distance_to(_drawn_at) * _pixels_per_meter() > REDRAW_PIXELS:
+		queue_redraw()
 
 
 func _exit_tree() -> void:
@@ -167,6 +185,7 @@ func _take_picture() -> void:
 	_picture = ImageTexture.create_from_image(_image)
 	_picture_area = _task_area
 	_picture_radius = _task_radius
+	queue_redraw()
 
 
 # Bestellt ein neues Bild, wenn die Zoomstufe wechselt oder die Figur sich dem Bildrand nähert.
@@ -197,6 +216,8 @@ func _draw() -> void:
 	if player == null:
 		return
 	var here: Vector2 = _flat(player.global_position)
+	_drawn_at = here
+	_redraw_timer = REDRAW_SECONDS
 	var middle := Vector2.ONE * CONFIG.size * 0.5
 	draw_circle(middle + Vector2(0, 2), CONFIG.size * 0.5, Color(0, 0, 0, 0.35))
 	draw_circle(middle, CONFIG.size * 0.5, FRAME_EDGE)
@@ -208,7 +229,6 @@ func _draw() -> void:
 	_draw_people(middle, here)
 	_draw_targets(middle, here)
 	_draw_guide(middle, here)
-	_draw_arrow(middle)
 	_draw_text(middle)
 
 
@@ -229,7 +249,11 @@ func _draw_picture(middle: Vector2, here: Vector2) -> void:
 
 ## Punkt auf der Minikarte für einen Ort in der Welt, und ob er im Kreis liegt.
 func to_minimap(place: Vector2, here: Vector2) -> Vector2:
-	return Vector2.ONE * CONFIG.size * 0.5 + (place - here) / radius_m() * (CONFIG.size * 0.5 - RIM)
+	return Vector2.ONE * CONFIG.size * 0.5 + (place - here) * _pixels_per_meter()
+
+
+func _pixels_per_meter() -> float:
+	return (CONFIG.size * 0.5 - RIM) / radius_m()
 
 
 func _is_inside(place: Vector2, here: Vector2) -> bool:
@@ -311,15 +335,12 @@ func _draw_rim_arrow(middle: Vector2, direction: Vector2, color: Color) -> void:
 	draw_polyline(points, INK, 1.5, true)
 
 
-func _draw_arrow(middle: Vector2) -> void:
-	var camera: Camera3D = get_viewport().get_camera_3d()
-	var heading: float = deg_to_rad(MapImage.heading_of(-camera.global_basis.z)) if camera != null else 0.0
-	var points := PackedVector2Array()
-	for corner: Vector2 in [Vector2(0, -10), Vector2(7, 8), Vector2(0, 4), Vector2(-7, 8)]:
-		points.append(middle + corner.rotated(heading))
-	draw_colored_polygon(points, PLAYER_COLOR)
+# Zeichnet den Pfeil in seinen eigenen Knoten, einmal, nach Norden. Gedreht wird danach nur der Knoten.
+func _draw_arrow() -> void:
+	var points := PackedVector2Array([Vector2(0, -10), Vector2(7, 8), Vector2(0, 4), Vector2(-7, 8)])
+	_arrow.draw_colored_polygon(points, PLAYER_COLOR)
 	points.append(points[0])
-	draw_polyline(points, Color.WHITE, 1.5, true)
+	_arrow.draw_polyline(points, Color.WHITE, 1.5, true)
 
 
 func _draw_text(middle: Vector2) -> void:

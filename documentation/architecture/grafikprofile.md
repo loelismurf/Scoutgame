@@ -108,6 +108,25 @@ Zahl an den Bildschirm an, weil sonst manche Bilder doppelt so lange stehen wie 
 
 Weicht die Zahl ab, steht das im Fenster. Ohne V-Sync gilt genau der gewählte Wert.
 
+## Vollbild (E-123)
+
+**F11**, **Alt+Enter** oder «Vollbild» im Fenster «Grafik». Das Spiel merkt sich die Wahl; voreingestellt ist das Fenster. Die Taste lässt sich unter
+«Steuerung» ändern (`toggle_fullscreen`), Alt+Enter gilt immer.
+
+- Das Bild hat im Vollbild die Auflösung des Bildschirms. Ist er grösser als das Fenster, kostet das Bildrate; dagegen hilft die Render-Auflösung.
+- Damit das Spiel ohne Fensterwechsel startet, steht das Vollbild zusätzlich in `user://graphics_override.cfg` (`display/window/size/mode`).
+- Zurück im Fenster hat es wieder die vorherige Grösse. Begann das Spiel im Vollbild, gilt die Grösse aus `project.godot`.
+- Auf Android gibt es die Einstellung nicht (`Graphics.can_choose_fullscreen()`).
+
+## Fest ausgeschnittenes Laub (E-123)
+
+Blätter sind Bilder mit ausgeschnittenem Rand. Ist der Rand weich, zeichnet Godot das Laub ohne MSAA wie durchsichtiges Glas: jedes Blatt voll, auch die
+verdeckten. Ab «Hoch» (gescannte Pflanzen) sind die Blätter jetzt fest ausgeschnitten; FSR 2 oder TAA glätten den Rand über mehrere Bilder.
+Sonst bleibt der Rand weich. In «Mittel» wären feste Blätter im Wald 0,8 ms schneller, die gemalten Pflanzen bekämen in der Ferne aber dunklere Ränder.
+
+- `assets/materials/leaf_edge.gdshaderinc` enthält den Rand für `foliage.gdshader` und `far_tree.gdshader`. Wie dicht die Kronen wirken, bestimmt `LEAF_EDGE`.
+- `Graphics._apply_leaf_edges()` wählt die Art passend zu Glättung und Pflanzen, indem es die Zeile `#define SMOOTH_EDGES` vor den Shader setzt oder wegnimmt.
+
 ## Shader werden vor dem Spiel vorbereitet (E-101)
 
 Ein Shader, der erst beim ersten Zeichnen übersetzt wird, hält das Bild kurz an. Drei Dinge verhindern das:
@@ -146,8 +165,9 @@ vollständig. Die grösste Bremse beim Rennen war aber die Physik-Interpolation 
 | `data/balancing/graphics.tres` | Lichtausgleich für den Compatibility-Renderer (unverändert) |
 | `data/balancing/graphics_options.tres` | Alle einzeln einstellbaren Werte mit Erklärung und Grenzen |
 | `scripts/effects/shader_warmup.gd` | Shader hinter dem Ladebild vorbereiten |
-| `user://settings.cfg` | Wahl des Spielers: Profil, eigene Werte, Grafiktreiber, Render-Auflösung, Bildrate, V-Sync |
-| `user://graphics_override.cfg` | Renderer, Grafiktreiber und Kantenglättung für den nächsten Start, wenn sie von `project.godot` abweichen |
+| `assets/materials/leaf_edge.gdshaderinc` | Rand der Blätter, fest oder weich |
+| `user://settings.cfg` | Wahl des Spielers: Profil, eigene Werte, Grafiktreiber, Render-Auflösung, Bildrate, V-Sync, Vollbild |
+| `user://graphics_override.cfg` | Renderer, Grafiktreiber, Kantenglättung und Vollbild für den nächsten Start, wenn sie von `project.godot` abweichen |
 
 ## Was ein Profil einstellt
 
@@ -163,7 +183,7 @@ vollständig. Die grösste Bremse beim Rennen war aber die Physik-Interpolation 
 Godot wählt den Renderer beim Programmstart. Wählt der Spieler ein Profil mit anderem Renderer, schreibt
 `Graphics` die Datei `user://graphics_override.cfg` (Godot liest sie über
 `application/config/project_settings_override`), und das Fenster zeigt «nach einem Neustart aktiv».
-Entsprechen Renderer, Grafiktreiber und Kantenglättung wieder `project.godot`, wird die Datei gelöscht.
+Entsprechen Renderer, Grafiktreiber, Kantenglättung und Fenster wieder `project.godot`, wird die Datei gelöscht.
 
 ### Grafiktreiber (E-122)
 

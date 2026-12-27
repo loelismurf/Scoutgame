@@ -33,6 +33,8 @@ const MODEL_VIEW_DISTANCE: float = 110.0
 ## Anteil der Kreise, in denen ein Vogel mit den Flügeln schlägt statt zu gleiten.
 const FLAP_SHARE: float = 0.25
 const PET_REACH: float = 0.7
+## Reicht dieser Raum um das Tier ins Bild (Meter), läuft seine Animation. Sonst hält sie an, solange es an Ort bleibt (E-123).
+const WATCHED_SPACE: AABB = AABB(Vector3(-5.0, -1.0, -5.0), Vector3(10.0, 6.0, 10.0))
 const PET_TEXT_COLOR: Color = Color(1.0, 0.95, 0.8)
 
 var data: AnimalData
@@ -58,6 +60,8 @@ var _walked: float = 0.0
 var _is_left_step: bool = false
 var _fur_reach: float = 0.0
 var _fur_layers: int = 0
+var _is_watched: bool = true
+var _blend_left: float = 0.0
 
 
 ## Vor dem Einfügen in den Baum aufrufen.
@@ -85,6 +89,13 @@ func _ready() -> void:
 		add_child(_body)
 	if not data.pet_text.is_empty():
 		add_child(_make_petting())
+	if DisplayServer.get_name() != "headless":
+		var notifier := VisibleOnScreenNotifier3D.new()
+		notifier.aabb = WATCHED_SPACE
+		notifier.screen_entered.connect(set_watched.bind(true))
+		notifier.screen_exited.connect(set_watched.bind(false))
+		_is_watched = false  # bis sich der Wächter meldet
+		add_child(notifier)
 	rotation.y = _rng.randf() * TAU
 	if data.home == AnimalData.Home.SKY:
 		state = State.CIRCLE
@@ -96,7 +107,14 @@ func _ready() -> void:
 	_player.advance(_rng.randf() * 3.0)  # nicht alle im Gleichtakt
 
 
+## Ist das Tier im Bild?
+func set_watched(is_watched: bool) -> void:
+	_is_watched = is_watched
+
+
 func _process(delta: float) -> void:
+	_blend_left -= delta
+	_player.active = _is_watched or state != State.PAUSE or _blend_left > 0.0
 	match state:
 		State.PAUSE:
 			_pause(delta)
@@ -339,6 +357,7 @@ func _play(move: StringName, speed_scale: float = 1.0) -> void:
 	_player.speed_scale = speed_scale
 	if _player.assigned_animation != move:
 		_player.play(move, BLEND_SECONDS)
+		_blend_left = BLEND_SECONDS * 2.0
 		if not data.sound.is_empty() and _rng.randf() < data.sound_chance:
 			Sounds.play_at(data.sound, global_position + Vector3.UP)
 

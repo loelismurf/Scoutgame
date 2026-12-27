@@ -9,6 +9,7 @@ Unten rechts liegt eine runde Minikarte. Mit **N** zeigt sie den Weg zum nächst
 | Nächstes Dorf zeigen (ein/aus) | N, Haus-Knopf an der Minikarte oder «Nächstes Dorf zeigen» auf der Karte (M) | rechten Stick drücken | `next_village` |
 | Minikarte ein- und ausblenden | H (auch im Fenster «Grafik») | – | `toggle_minimap` |
 | Umsehen, ohne zu gehen (freier Mauszeiger) | V, rechte Maustaste dreht die Kamera | – | `toggle_free_look` |
+| Vollbild ein- und ausschalten | F11 oder Alt+Enter (auch im Fenster «Grafik») | – | `toggle_fullscreen` |
 | Minikarte näher / weiter | Bild hoch / Bild runter (beim Bauen: Geschoss wechseln), Num + / −, Knöpfe + und − | – | `minimap_zoom_in`, `minimap_zoom_out` |
 
 - Fünf Zoomstufen: 45, 90, 180, 360 und 720 m vom Mittelpunkt bis zum Rand. Norden ist immer oben.
@@ -21,7 +22,7 @@ Unten rechts liegt eine runde Minikarte. Mit **N** zeigt sie den Weg zum nächst
 
 | Datei | Aufgabe |
 |---|---|
-| `scripts/ui/minimap.gd` | Zeichnet die Minikarte; das Kartenbild rechnet ein Hintergrund-Thread |
+| `scripts/ui/minimap.gd` | Zeichnet die Minikarte neu, wenn sich die Figur darauf sichtbar bewegt hat, sonst fünfmal pro Sekunde (`REDRAW_SECONDS`); das Kartenbild rechnet ein Hintergrund-Thread |
 | `scripts/map/village_guide.gd` | Sucht das nächste Dorf und zeigt es an |
 | `data/map/minimap.tres` (`MinimapConfig`) | Alle Werte |
 

@@ -31,6 +31,7 @@ var _vsync_box: CheckBox
 var _show_fps_box: CheckBox
 var _show_minimap_box: CheckBox
 var _upscaling_box: CheckBox
+var _fullscreen_box: CheckBox
 var _driver_row: HBoxContainer
 var _driver_button: OptionButton
 var _driver_hint: Label
@@ -39,6 +40,9 @@ var _driver_hint: Label
 func _ready() -> void:
 	super()
 	set_title("Grafik")
+	Graphics.fullscreen_toggled.connect(func() -> void:
+		if visible:
+			_fullscreen_box.set_pressed_no_signal(Graphics.fullscreen))
 
 
 func refresh() -> void:
@@ -72,6 +76,11 @@ func refresh() -> void:
 	add_content(_driver_hint)
 
 	add_content(HSeparator.new())
+	_fullscreen_box = CheckBox.new()
+	_fullscreen_box.text = tr("Vollbild (Taste %s)") % InputNames.first_key(&"toggle_fullscreen")
+	_fullscreen_box.toggled.connect(Graphics.set_fullscreen)
+	_fullscreen_box.visible = Graphics.can_choose_fullscreen()
+	add_content(_fullscreen_box)
 	var scale_row := HBoxContainer.new()
 	scale_row.add_child(_make_fixed_label("Render-Auflösung"))
 	_scale_slider = HSlider.new()
@@ -160,6 +169,7 @@ func _show_values() -> void:
 			_fps_button.select(index)
 	_vsync_box.set_pressed_no_signal(Graphics.vsync)
 	_show_fps_hint()
+	_fullscreen_box.set_pressed_no_signal(Graphics.fullscreen)
 	_upscaling_box.set_pressed_no_signal(Graphics.use_upscaling)
 	_upscaling_box.disabled = profile.sharp_lines <= 0
 	_show_fps_box.set_pressed_no_signal(Graphics.show_fps)

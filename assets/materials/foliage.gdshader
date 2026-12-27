@@ -6,8 +6,12 @@
 //   Grün = Helligkeit (innen in der Krone dunkler als aussen)
 //   Blau = 0: gekreuzte Karte (Busch, Blume); sie verschwindet, wenn man genau auf ihre Kante schaut
 shader_type spatial;
-// alpha_to_coverage: Mit MSAA werden die Blattränder glatt statt zackig.
+// SMOOTH_EDGES: weiche Blattränder, siehe leaf_edge.gdshaderinc.
+#ifdef SMOOTH_EDGES
 render_mode cull_disabled, diffuse_burley, specular_disabled, alpha_to_coverage;
+#else
+render_mode cull_disabled, diffuse_burley, specular_disabled;
+#endif
 
 uniform sampler2D albedo_texture : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 // Nur für Zweige aus Scans (Profil Ultra): Normalen der einzelnen Blätter. 0 = aus.
@@ -34,6 +38,7 @@ global uniform float near_detail_reach;
 // So stark scheint die Sonne durchs Blatt (Grafikprofil, 0 = nur backlight_color).
 global uniform float leaf_glow;
 #include "res://assets/materials/natural_tones.gdshaderinc"
+#include "res://assets/materials/leaf_edge.gdshaderinc"
 
 varying float brightness;
 varying float height_above_ground;
@@ -58,6 +63,9 @@ void vertex() {
 
 void fragment() {
 	vec4 color = texture(albedo_texture, UV);
+	vec2 texel = UV * vec2(textureSize(albedo_texture, 0));
+	vec2 texel_dx = dFdx(texel);
+	vec2 texel_dy = dFdy(texel);
 	if (!IN_SHADOW_PASS) {  // Schatten bleiben ganz
 		float visible_part = max(smoothstep(near_fade.x, near_fade.y, length(VERTEX)),
 				1.0 - smoothstep(near_fade_height.x, near_fade_height.y, height_above_ground));
@@ -80,10 +88,14 @@ void fragment() {
 		color.rgb *= 1.0 + fine * detail_color * (1.0 - smoothstep(near_detail_reach * 0.5, near_detail_reach, away));
 	}
 	ALBEDO = natural_leaves(color.rgb * tint * brightness);
-	ALPHA = color.a;
 	ALPHA_SCISSOR_THRESHOLD = alpha_scissor;
-	ALPHA_ANTIALIASING_EDGE = 0.3;
-	ALPHA_TEXTURE_COORDINATE = UV * vec2(textureSize(albedo_texture, 0));
+#ifdef SMOOTH_EDGES
+	ALPHA = color.a;
+	ALPHA_ANTIALIASING_EDGE = LEAF_EDGE;
+	ALPHA_TEXTURE_COORDINATE = texel;
+#else
+	ALPHA = IN_SHADOW_PASS ? color.a : solid_leaf(color.a, texel_dx, texel_dy);
+#endif
 	// Die Normalen zeigen aus der Krone heraus; Blattrückseiten sollen gleich hell sein wie Vorderseiten.
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
 	LIGHT_VERTEX = VERTEX + NORMAL * CROWN_REACH * smoothstep(FLAT_SHADOW.x, FLAT_SHADOW.y, away) * smoothstep(1.5, 4.0, height_above_ground);

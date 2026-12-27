@@ -27,8 +27,11 @@ const FAR_TERRAIN_DROP: float = 0.5
 ## Netz einer Seefläche: Breite der Ringe (Meter) und Stücke rundherum.
 const LAKE_RING_WIDTH: float = 2.5
 const LAKE_SEGMENTS: int = 72
-## Zwischenspeicher fertig berechneter Zonen (z. B. für viele Tests nacheinander).
+## So viele fertig berechnete Zonen bleiben mindestens im Arbeitsspeicher (auch für viele Tests nacheinander).
 const CACHE_LIMIT: int = 48
+## So viele sind es neben den geladenen (Profil Max: rund 80): die, aus denen man eben kommt. Wer umkehrt, wartet nicht nochmals auf
+## die Rechnung (E-123).
+const CACHE_RESERVE: int = 24
 ## So viele Zonen entstehen höchstens gleichzeitig im Hintergrund. Mehr wäre langsamer: Solange man aus dem Editor
 ## spielt, warten GDScript-Threads bei jedem Zugriff auf ein Objekt aufeinander.
 const ZONE_TASKS: int = 4
@@ -199,9 +202,15 @@ func shows_scans() -> bool:
 	return _scanned_nature
 
 
-## Höhe des begehbaren Bodens an (x, z), auch wenn die Zone gerade nicht geladen ist.
+## Höhe des begehbaren Bodens an (x, z), auch wenn die Zone gerade nicht geladen ist. Steht die Zone, liest die Funktion die fertigen
+## Ecken ihrer Dreiecke, statt das Gelände neu zu rechnen (E-123). Das Ergebnis ist dasselbe.
 func height_at(x: float, z: float) -> float:
 	prepare()
+	var zone: Vector2i = world_data.zone_of(Vector3(x, 0.0, z))
+	if _grounds.has(zone) and not _outdated.has(zone):
+		var ground: Dictionary = _grounds[zone]
+		if (ground.rect as Rect2).has_point(Vector2(x, z)):
+			return ZoneBuilder.grid_height(ground.terrain.vertices, ground.rect, world_data.grid_step, x, z)
 	return ZoneBuilder.surface_height(sampler, x, z)
 
 
@@ -489,7 +498,8 @@ func _free_built_zone() -> void:
 
 func _finish_zone(zone: Vector2i, ready_zone: Dictionary, built_node: Node3D = null) -> void:
 	var result: Dictionary = ready_zone.result
-	if _cache.size() >= CACHE_LIMIT:
+	_cache.erase(result.key)  # eben gebraucht: hinten anstellen, die älteste fällt zuerst weg
+	if _cache.size() >= maxi(CACHE_LIMIT, _zones.size() + CACHE_RESERVE):
 		_cache.erase(_cache.keys()[0])
 	_cache[result.key] = result
 	_outdated.erase(zone)

@@ -6,6 +6,7 @@
 # ihres Plans. Wo sie gerade ist – am Ort oder unterwegs –, folgt allein aus Spieluhr und Wetter: Server und
 # Mitspieler rechnen dasselbe aus, nichts wird übertragen. Unterwegs geht sie gerade Strecken von Punkt zu
 # Punkt (Zwischenpunkte «via» führen um Häuser herum) und folgt dem Boden.
+# Ausgerechnet wird der Plan einmal pro Spielminute; dazwischen geht die Figur nur auf ihrem Weg weiter (E-123).
 class_name Npc
 extends StaticBody3D
 
@@ -37,6 +38,13 @@ var is_walking: bool = false
 # Der Platz, an dem die Figur in der Welt steht (für Einträge ohne spot_id).
 var _home: Transform3D
 var _spots: Dictionary[String, NpcSpot] = {}
+# Spielminute, für die der Plan zuletzt ausgerechnet wurde. −1 = im nächsten Schritt neu rechnen.
+var _planned_minute: int = -1
+var _planned_weather: WeatherData = null  # erzwungenes Wetter (Tests, Bildertour)
+# Weg zum Treffpunkt, die Lage dort, und wann (Spielminuten der Uhr) die Figur losgegangen ist.
+var _route: Array[Vector3] = []
+var _goal: Transform3D
+var _left_at: float = 0.0
 # Strecken des Tagesplans, einmal ausgerechnet (daily_routes).
 var _routes: Array[PackedVector2Array] = []
 var _animator: FigureAnimator = null
@@ -72,6 +80,7 @@ func set_away(reason: StringName, away: bool) -> void:
 	else:
 		_away_reasons.erase(reason)
 	visible = _away_reasons.is_empty()
+	_planned_minute = -1
 	process_mode = Node.PROCESS_MODE_INHERIT if visible else Node.PROCESS_MODE_DISABLED
 
 
@@ -97,8 +106,19 @@ func _show_model() -> void:
 
 func _physics_process(delta: float) -> void:
 	_face_listener(delta)
-	if use_schedule and data.schedule != null and _home != Transform3D():
+	if not use_schedule or data.schedule == null or _home == Transform3D():
+		return
+	var clock: WorldClock = _clock()
+	if clock == null:
+		return
+	if floori(clock.total_minutes) != _planned_minute or clock.forced_weather != _planned_weather:
 		follow_schedule()
+	elif is_walking:
+		_go_on(clock)
+
+
+func _clock() -> WorldClock:
+	return get_tree().get_first_node_in_group(WorldClock.GROUP) as WorldClock
 
 
 # Beim Sprechen dreht sich nur das Aussehen; Ort und Richtung der Figur bestimmt weiterhin der Tagesplan.
@@ -110,7 +130,8 @@ func _face_listener(delta: float) -> void:
 		else:
 			var offset: Vector3 = to_local(_talking_to.global_position)
 			yaw = atan2(offset.x, offset.z) + PI
-	_visual.rotation.y = lerp_angle(_visual.rotation.y, yaw, 1.0 - exp(-TURN_SPEED * delta))
+	if absf(angle_difference(_visual.rotation.y, yaw)) > 0.001:
+		_visual.rotation.y = lerp_angle(_visual.rotation.y, yaw, 1.0 - exp(-TURN_SPEED * delta))
 
 
 func _remember_home() -> void:
@@ -127,9 +148,11 @@ func current_greeting() -> String:
 
 ## Stellt die Figur dorthin, wo sie laut Tagesplan jetzt ist (am Ort oder unterwegs).
 func follow_schedule() -> void:
-	var clock: WorldClock = get_tree().get_first_node_in_group(WorldClock.GROUP) as WorldClock
+	var clock: WorldClock = _clock()
 	if clock == null:
 		return
+	_planned_minute = floori(clock.total_minutes)
+	_planned_weather = clock.forced_weather
 	var today: WeatherData = clock.weather()
 	var yesterday: WeatherData = clock.weather_of_day(clock.day() - 1)
 	var state: Dictionary = data.schedule.state_at(clock.weekday(), clock.hour(),
@@ -143,26 +166,32 @@ func follow_schedule() -> void:
 			_animator.rest_move = entry.move if not entry.move.is_empty() else FigureAnimator.IDLE
 		_name_label.text = data.display_name if entry.activity.is_empty() \
 			else "%s\n%s" % [data.display_name, tr(entry.activity)]
-	var route: Array[Vector3] = [_spot_transform((state["previous"] as NpcScheduleEntry).spot_id).origin]
+	_route = [_spot_transform((state["previous"] as NpcScheduleEntry).spot_id).origin]
 	for via_id: String in entry.via:
-		route.append(_spot_transform(via_id).origin)
-	var goal: Transform3D = _spot_transform(entry.spot_id)
-	route.append(goal.origin)
-	var walked: float = float(state["minutes"]) * clock.real_seconds_per_game_minute() * data.schedule.walk_speed
-	var pose: Transform3D = goal
+		_route.append(_spot_transform(via_id).origin)
+	_goal = _spot_transform(entry.spot_id)
+	_route.append(_goal.origin)
+	_left_at = clock.total_minutes - float(state["minutes"])
+	_go_on(clock)
+
+
+# Stellt die Figur dorthin, wo sie auf ihrem Weg jetzt ist, oder ans Ziel.
+func _go_on(clock: WorldClock) -> void:
+	var walked: float = (clock.total_minutes - _left_at) * clock.real_seconds_per_game_minute() * data.schedule.walk_speed
+	var place: Transform3D = _goal
 	is_walking = false
-	for index: int in route.size() - 1:
-		var from: Vector3 = route[index]
-		var to: Vector3 = route[index + 1]
+	for index: int in _route.size() - 1:
+		var from: Vector3 = _route[index]
+		var to: Vector3 = _route[index + 1]
 		var length: float = Vector2(to.x - from.x, to.z - from.z).length()
 		if walked < length:
 			var direction := Vector3(to.x - from.x, 0.0, to.z - from.z).normalized()
-			pose = Transform3D(Basis(Vector3.UP, atan2(direction.x, direction.z)), _ground(from.lerp(to, walked / length)))
+			place = Transform3D(Basis(Vector3.UP, atan2(direction.x, direction.z)), _ground(from.lerp(to, walked / length)))
 			is_walking = true
 			break
 		walked -= length
-	var jumped: bool = pose.origin.distance_to(global_position) > TELEPORT_DISTANCE
-	global_transform = pose
+	var jumped: bool = place.origin.distance_to(global_position) > TELEPORT_DISTANCE
+	global_transform = place
 	if jumped:
 		reset_physics_interpolation()
 

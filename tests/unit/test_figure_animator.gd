@@ -110,3 +110,33 @@ func test_feet_do_not_slide() -> void:
 			player.seek(from * length, true)
 			var after: Vector3 = skeleton.global_transform * skeleton.get_bone_global_pose(foot).origin
 			assert_almost_eq(after.z - before.z, animator.stride_of(gait) * 0.04, animator.stride_of(gait) * 0.012, "%s %s" % [figure, gait])
+
+
+## Wer still steht und nicht im Bild ist, kostet nichts – bis sich etwas ändert.
+func test_still_figures_out_of_sight_stop_their_animation() -> void:
+	var player := _visual.get_node("Model/AnimationPlayer") as AnimationPlayer
+	_animator.set_watched(false)
+	_animator._physics_process(0.1)
+	assert_true(player.active, "zuerst schwingt alles aus")
+	for i: int in 30:
+		_animator._physics_process(0.1)
+	assert_false(player.active, "steht still, niemand schaut hin")
+	_animator.set_watched(true)
+	assert_true(player.active, "kommt ins Bild")
+	for i: int in 30:
+		_animator._physics_process(0.1)
+	assert_true(player.active, "steht still, aber im Bild")
+	_animator.set_watched(false)
+	for i: int in 30:
+		_animator._physics_process(0.1)
+	_animator.perform(FigureMoves.WAVE)
+	_animator._physics_process(0.1)
+	assert_true(player.active, "winkt")
+	_animator.stop_action()
+	for i: int in 30:
+		_animator._physics_process(0.1)
+	assert_false(player.active)
+	_visual.position.x += 0.1
+	_animator._physics_process(0.1)
+	assert_true(player.active, "bewegt sich")
+	assert_ne(_animator.get_current(), FigureAnimator.IDLE)
