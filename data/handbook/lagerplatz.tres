@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HandbookPage" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/handbook_page.gd" id="1_page"]
+
+[resource]
+script = ExtResource("1_page")
+id = "lagerplatz"
+topic = "Draussen sein"
+title = "Lagerplatz und Lagerküche"
+order_index = 27
+text = "[b]Das Zelt[/b] steht auf einer flachen, leicht erhöhten Stelle. In Mulden sammelt sich Wasser, und von alten Bäumen können Äste fallen.\n\n[b]Der Platz:[/b] Die [b]Latrine[/b] ist weit weg von Küche und Wasser. Das Feuer braucht Abstand zu den Zelten.\n\n[b]Hygiene:[/b] Wasch dir nach dem WC und vor dem Essen die Hände. Das verhindert die meisten Lagerkrankheiten.\n\n[b]Vorräte:[/b] Milch und Käse lagerst du kühl, im Schatten und gut verschlossen, auch wegen der Tiere.\n\n[b]Menüplan:[/b] Frag zuerst nach Allergien und nach dem, was jemand nicht isst. Zu jedem Menü gehören Gemüse, etwas Sättigendes und Eiweiss. Dann rechnest du die Mengen aus.\n\n[b]Saison:[/b] Was gerade hier reif ist, braucht weniger Transport und Energie. Erdbeeren sind etwa von Mai bis Juli auf dem Feld reif."
+questions = Array[String](["zeltplatz", "lagerplatz", "hygiene", "lebensmittel", "menuplan", "saison"])

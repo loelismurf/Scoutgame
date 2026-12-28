@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="HandbookPage" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/handbook_page.gd" id="1_page"]
+
+[resource]
+script = ExtResource("1_page")
+id = "ue_morsen"
+topic = "Übermitteln"
+title = "Morsen: die ersten Zeichen"
+order_index = 7
+text = "Das Morsealphabet besteht nur aus [b]kurzen und langen Zeichen[/b], geschrieben als Punkt und Strich.\n\n[b]Die Längen:[/b] Ein Strich dauert dreimal so lang wie ein Punkt. Zwischen zwei Zeichen ist eine kurze Pause (1 Punkt), zwischen Buchstaben eine längere (3), zwischen Wörtern eine lange (7).\n\n[b]Kurze Zeichen für häufige Buchstaben:[/b] E ist ein einziger Punkt, T ein einziger Strich.\n\n[b]Merkwörter:[/b] Zu jedem Buchstaben gibt es ein Wort, das mit ihm beginnt. Silben mit O sind lang, alle anderen kurz. a-T[b]O[/b]M ist kurz, lang: das A. N[b]O[/b]-ra ist lang, kurz: das N.\n\n[b]SOS[/b] ist drei kurz, drei lang, drei kurz. Dieses Notzeichen versteht man auf der ganzen Welt. Sende es nur im Ernstfall."
+sheet = "morsebaum"
+questions = Array[String](["morsen", "sos"])

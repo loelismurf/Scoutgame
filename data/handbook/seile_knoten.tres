@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HandbookPage" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/handbook_page.gd" id="1_page"]
+
+[resource]
+script = ExtResource("1_page")
+id = "seile_knoten"
+topic = "Handwerk"
+title = "Seile und Knoten"
+order_index = 30
+text = "[b]Seile:[/b] Hanfseile sind aus Naturfasern. Sie verrotten, wenn sie nass bleiben. Seile aus Kunstfasern sind stärker, schmelzen aber bei Reibung.\n\n[b]Welcher Knoten wofür?[/b]\n•  [b]Samariterknoten:[/b] verbindet zwei gleich dicke Seile und liegt flach.\n•  [b]Palstek:[/b] macht eine feste Schlaufe, die sich nicht zuzieht.\n•  [b]Mastwurf:[/b] befestigt ein Seil an einer Stange. Mit ihm beginnt und endet fast jeder Bund.\n•  [b]Prusik:[/b] klemmt unter Zug an einem anderen Seil und lässt sich entlastet verschieben.\n•  [b]Kreuzbund:[/b] verbindet zwei Hölzer, die sich kreuzen.\n\nAlle Schritte findest du an der Knotentafel beim Pfadiheim. Dort kannst du sie auch ausdrucken."
+questions = Array[String](["knoten_wozu", "seilkunde"])

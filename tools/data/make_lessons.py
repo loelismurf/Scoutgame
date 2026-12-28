@@ -4,6 +4,7 @@
 #
 # Inhalte in eigenen Worten nach den Themen von thilo.scouts.ch (Erste Hilfe, Übermitteln, Draussen sein).
 # Schritte: wahl(Frage, richtige Antwort, falsche …), folge(Auftrag, 1., 2., 3. …), text(Frage, Lösung), morsen(Auftrag, Wort),
+# ampel(Auftrag, rot, gelb, grün): die Texte auf die Ampel ziehen,
 # empfangen(Auftrag, Wort): Das Wort wird mit Lampe und Ton vorgespielt; lesen=… bei text() zeigt die Zeichen zum
 # Übersetzen, beim Üben kann man sie anklicken.
 # Der letzte Wert jedes Schritts ist die Erklärung, die nach der richtigen Antwort erscheint; bild=… siehe LessonPicture.
@@ -28,6 +29,11 @@ def wahl(frage, *rest, bild=""):
 
 def folge(auftrag, *rest, bild=""):
     return step(1, auftrag, rest[-1], options=rest[:-1], bild=bild)
+
+
+def ampel(auftrag, *rest):
+    """Die Texte auf die Ampel ziehen: Rot ist immer 1, Gelb 2, Grün 3."""
+    return step(4, auftrag, rest[-1], options=rest[:-1])
 
 
 def text(frage, loesung, erklaerung, bild="", pruefung="", signal="", lesen=""):
@@ -72,15 +78,20 @@ SHEETS = {"ue_morsen": "morsebaum", "ue_morsen_2": "morsebaum", "ue_morsen_empfa
 LESSONS = [
     # --- Erste Hilfe -------------------------------------------------------------------------------------------------
     (EH, "eh_notfall", "Im Notfall", "Ein Unfall! Mit dem Ampelschema behältst du einen kühlen Kopf.", [
-        folge("In welcher Reihenfolge gehst du vor?", "Rot: Schauen – was ist passiert, wer ist beteiligt?", "Gelb: Denken – welche Gefahr besteht für mich und andere?",
-              "Grün: Handeln – sichern, alarmieren, helfen", "Zuerst schauen, dann denken, dann handeln. Wer kopflos losrennt, bringt sich selbst in Gefahr."),
+        ampel("Was gehört zu welcher Farbe? Zieh die Texte auf die Ampel.", "Schauen – was ist passiert, wer ist beteiligt?", "Denken – welche Gefahr besteht für mich und andere?",
+              "Handeln – sichern, alarmieren, helfen", "Rot: schauen. Gelb: denken. Grün: handeln. Wer kopflos losrennt, bringt sich selbst in Gefahr."),
         wahl("Was kommt immer zuerst?", "Die eigene Sicherheit", "Fotos für die Versicherung", "Dem Verletzten etwas zu trinken geben",
              "Nur wer selbst sicher ist, kann helfen. Sichere die Unfallstelle, bevor du näher gehst."),
         text("Welche Nummer hat die Sanität in der Schweiz?", "144", "144 ist die Sanität. Sie sagt dir auch am Telefon, was du tun kannst."),
         wahl("Welche Nummern gehören zu Polizei und Feuerwehr?", "117 Polizei, 118 Feuerwehr", "118 Polizei, 117 Feuerwehr", "145 Polizei, 1414 Feuerwehr",
              "117 Polizei, 118 Feuerwehr. 112 geht in ganz Europa, 1414 ruft die Rega, 145 hilft bei Vergiftungen."),
-        folge("Was sagst du am Telefon? Bring die Fragen in eine gute Reihenfolge.", "Wo ist es passiert?", "Was ist passiert?", "Wie viele sind verletzt und wie schwer?",
-              "Wer ruft an, und welche Nummer hast du?", "Der Ort zuerst: Bricht die Verbindung ab, kommt trotzdem Hilfe. Und leg erst auf, wenn die Zentrale es sagt."),
+        folge("Du rufst 144 an. Wie läuft das Gespräch ab?",
+              "Wo ist es passiert? Ortschaft, Strasse, Hausnummer, Stockwerk oder ein auffälliger Punkt",
+              "Wer ruft an? Dein Name und deine Nummer für Rückfragen",
+              "Was ist passiert? Kurz: Unfall, Brand, jemand ist krank, etwas läuft aus",
+              "Wie viele sind betroffen, und wie geht es ihnen? Ansprechbar, atmet normal, starke Blutung?",
+              "Warten auf Rückfragen! Nie von dir aus auflegen",
+              "Der Ort zuerst: Bricht die Verbindung ab, kommt trotzdem Hilfe. Viele Handys schicken den Standort automatisch mit. Das Gespräch ist erst fertig, wenn die Zentrale es sagt."),
     ]),
     (EH, "eh_bewusstlos", "Jemand reagiert nicht", "Eine Person liegt am Boden und bewegt sich nicht. Jetzt zählt jede Minute.", [
         folge("Was machst du der Reihe nach?", "Ansprechen und an den Schultern berühren", "Um Hilfe rufen und 144 alarmieren", "Atmung prüfen: sehen, hören, fühlen",
@@ -305,6 +316,8 @@ def main():
             if item["options"]:
                 assert len(set(item["options"])) == len(item["options"]) >= 3, lesson_id
                 parts.append("options = Array[String]([%s])" % ", ".join(quote(option) for option in item["options"]))
+            if item["kind"] == 4:
+                parts += ['targets = Array[String](["Rot", "Gelb", "Grün"])', "target_colors = PackedColorArray(0.86, 0.2, 0.16, 1, 0.96, 0.78, 0.16, 1, 0.3, 0.7, 0.3, 1)"]
             for key in ("answer", "received", "shown", "picture"):
                 if item[key]:
                     parts.append("%s = %s" % (key, quote(item[key])))

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HandbookPage" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/handbook_page.gd" id="1_page"]
+
+[resource]
+script = ExtResource("1_page")
+id = "ue_wegzeichen"
+topic = "Übermitteln"
+title = "Wegzeichen"
+order_index = 16
+text = "Mit Ästen, Steinen oder Kreide hinterlässt du Zeichen für alle, die nach dir kommen. Leg sie gut sichtbar an den Wegrand.\n\n•  [b]Pfeil:[/b] Hier geht es lang.\n•  [b]Kreuz:[/b] Diesen Weg nicht gehen. Kehr um und such den Pfeil.\n•  [b]Viereck mit Zahl und Pfeil:[/b] So viele Schritte in Pfeilrichtung liegt eine Nachricht.\n•  [b]Kreis mit Punkt:[/b] Ende der Spur, wir sind nach Hause gegangen.\n\nRäum die Zeichen nach dem Spiel weg, damit niemand in die Irre läuft. In Bäume ritzt man nie."
+pictures = Array[String](["weg:pfeil", "weg:kreuz", "weg:nachricht", "weg:ende"])
+captions = Array[String](["Hier lang", "Falscher Weg", "Nachricht", "Ende der Spur"])
+questions = Array[String](["wegzeichen"])

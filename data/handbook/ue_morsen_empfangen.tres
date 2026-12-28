@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HandbookPage" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/handbook_page.gd" id="1_page"]
+
+[resource]
+script = ExtResource("1_page")
+id = "ue_morsen_empfangen"
+topic = "Übermitteln"
+title = "Morsen: empfangen"
+order_index = 9
+text = "Empfangen ist schwieriger als Senden, denn du bestimmst das Tempo nicht.\n\n•  Leg Stift und Papier bereit. Wer mitschreibt, muss sich nichts merken.\n•  Schreib zuerst Punkte und Striche auf. Nach jedem Buchstaben kommt eine längere Pause: Dort machst du einen Schrägstrich.\n•  Such die Buchstaben erst nachher auf der Morsekarte.\n•  Hast du etwas verpasst, lass eine Lücke. Oft errätst du den Buchstaben aus dem Rest.\n\nZu zweit geht es leichter: Eine Person schaut und sagt «kurz» oder «lang», die andere schreibt."
+sheet = "morsebaum"

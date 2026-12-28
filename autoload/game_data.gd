@@ -26,6 +26,7 @@ const STORY_DIR: String = "res://data/story/"
 const ENDLESS_DIR: String = "res://data/story/endless/"
 const WEAVER_PATH: String = "res://data/story/endless/weaver.tres"
 const LESSONS_DIR: String = "res://data/lessons/"
+const HANDBOOK_DIR: String = "res://data/handbook/"
 const KNOTS_DIR: String = "res://data/knots/"
 const FISH_DIR: String = "res://data/fish/"
 const SONGS_DIR: String = "res://data/songs/"
@@ -127,6 +128,7 @@ var _jobs: Dictionary = {}
 var _chapters: Array[StoryChapterData] = []
 var _knots: Dictionary = {}
 var _lessons: Dictionary = {}
+var _handbook: Dictionary = {}
 var _discoveries: Dictionary = {}
 var _fish: Dictionary = {}
 var _songs: Dictionary = {}
@@ -192,6 +194,7 @@ func reload() -> void:
 	_jobs = _load_by_id(JOBS_DIR)
 	_knots = _load_by_id(KNOTS_DIR)
 	_lessons = _load_by_id(LESSONS_DIR)
+	_handbook = _load_by_id(HANDBOOK_DIR)
 	_discoveries = _load_by_id(DISCOVERIES_DIR)
 	_fish = _load_by_id(FISH_DIR)
 	_songs = _load_by_id(SONGS_DIR)
@@ -442,6 +445,26 @@ func get_lessons(topic: String = "") -> Array[LessonData]:
 	result.sort_custom(func(a: LessonData, b: LessonData) -> bool:
 		return a.order_index < b.order_index if a.topic == b.topic else a.topic < b.topic)
 	return result
+
+
+func get_handbook_page(id: String) -> HandbookPage:
+	return _handbook.get(id) as HandbookPage
+
+
+## Alle Seiten des Pfadibüchleins, von vorne nach hinten.
+func get_handbook_pages() -> Array[HandbookPage]:
+	var result: Array[HandbookPage] = []
+	result.assign(_handbook.values())
+	result.sort_custom(func(a: HandbookPage, b: HandbookPage) -> bool: return a.order_index < b.order_index)
+	return result
+
+
+## Die Seite, auf der die Antwort auf eine Wissensfrage steht (null = keine).
+func get_handbook_page_for(question_id: String) -> HandbookPage:
+	for page: HandbookPage in _handbook.values():
+		if question_id in page.questions:
+			return page
+	return null
 
 
 func get_knot(id: String) -> KnotData:

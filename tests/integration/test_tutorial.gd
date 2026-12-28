@@ -196,6 +196,7 @@ func test_morse_is_played_and_lights_up_the_way() -> void:
 	var panel: LessonPanel = _main.get_node("HUD/Root/Menus/LessonPanel")
 	var lesson: LessonData = GameData.get_lesson("ue_morsen_empfangen")
 	panel.start(lesson)
+	panel._show_step()  # nach der Theorie
 	var playback: MorsePlayback = _playback(panel)
 	panel.show()
 	playback.start()
@@ -269,6 +270,7 @@ func test_card_follows_the_key_and_the_clicked_signs() -> void:
 	assert_false(panel._card.visible, "selbst ausgeblendet bleibt ausgeblendet")
 	panel._toggle.pressed.emit()
 	panel.start(GameData.get_lesson("ue_morsen_2"))
+	panel._show_step()
 	assert_null(_playback(panel), "beim Übersetzen wird nicht abgespielt")
 	var signs: MorseSigns = _task_child(panel, func(child: Node) -> bool: return child is MorseSigns)
 	signs.pick(4)  # «-- --- -- ---»: zweiter Strich des O

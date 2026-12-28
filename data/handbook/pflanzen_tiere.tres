@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HandbookPage" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/handbook_page.gd" id="1_page"]
+
+[resource]
+script = ExtResource("1_page")
+id = "pflanzen_tiere"
+topic = "Draussen sein"
+title = "Pflanzen, Tiere, Umwelt"
+order_index = 29
+text = "[b]Pflanzen[/b] brauchen Licht, Wasser, Luft und Nährstoffe.\n\n[b]Bäume:[/b] Die Lärche ist unser einziger Nadelbaum, der im Herbst die Nadeln verliert. Vorher leuchtet sie goldgelb.\n\n[b]Giftig![/b] Die Tollkirsche ist sehr giftig. Bärlauch verwechselt man leicht mit dem giftigen Maiglöckchen. Bärlauch riecht nach Knoblauch, aber der Geruch haftet bald auch an den Fingern. Was du nicht sicher kennst, isst du nie.\n\n[b]Spuren:[/b] Ein Reh hinterlässt zwei längliche Hufhälften, ein Fuchs vier Zehen mit Krallen, ein Vogel drei lange Zehen.\n\n[b]Energie:[/b] Wasserkraft, Sonne und Wind erneuern sich von selbst. Öl und Gas gehen einmal aus.\n\n[b]Recycling:[/b] Aus altem Material entsteht neues. Darum sammelt man Glas, Alu, Papier und PET getrennt."
+questions = Array[String](["lebewesen", "baeume", "giftpflanzen", "essbar", "spuren", "energie", "recycling"])

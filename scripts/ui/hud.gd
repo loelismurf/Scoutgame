@@ -45,6 +45,7 @@ var _open_panel: MenuPanel = null
 var _is_talking: bool = false
 var _knot_panel: KnotPanel
 var _lesson_panel: LessonPanel
+var _handbook_panel: HandbookPanel
 var _guide_panel: GuidePanel
 var _fire_panel: FirePanel
 var _map_panel: MapPanel
@@ -254,6 +255,9 @@ func _add_minigame_panels() -> void:
 	_lesson_panel = LessonPanel.new()
 	_lesson_panel.name = "LessonPanel"
 	menus.add_child(_lesson_panel)
+	_handbook_panel = HandbookPanel.new()
+	_handbook_panel.name = "HandbookPanel"
+	menus.add_child(_handbook_panel)
 	_guide_panel = GuidePanel.new()
 	_guide_panel.name = "GuidePanel"
 	menus.add_child(_guide_panel)
@@ -337,7 +341,7 @@ func _add_minigame_panels() -> void:
 	_pause_menu_panel.sound_requested.connect(open_panel.bind(_sound_panel))
 	_pause_menu_panel.guide_requested.connect(open_panel.bind(_guide_panel))
 	_pause_menu_panel.look_requested.connect(open_panel.bind(_look_panel))
-	for panel: MenuPanel in [_knot_panel, _lesson_panel, _guide_panel, _fire_panel, _map_panel, _camp_panel, _guild_panel, _project_panel, _group_panel,
+	for panel: MenuPanel in [_knot_panel, _lesson_panel, _handbook_panel, _guide_panel, _fire_panel, _map_panel, _camp_panel, _guild_panel, _project_panel, _group_panel,
 			_look_panel, _sound_panel, _song_panel, _archery_panel, _home_panel, _book_panel, _chest_panel, _stable_panel, _controls_panel, _album_panel, _accessibility_panel, _feedback_panel]:
 		panel.close_requested.connect(close_panel)
 	Events.songs_requested.connect(func() -> void:
@@ -352,6 +356,9 @@ func _add_minigame_panels() -> void:
 	Events.lessons_requested.connect(func(topic: String) -> void:
 		_lesson_panel.open_topic(topic)
 		open_panel(_lesson_panel))
+	Events.handbook_requested.connect(func(page_id: String) -> void:
+		_handbook_panel.open_page(page_id)
+		open_panel(_handbook_panel))
 	Events.knots_requested.connect(func() -> void:
 		_knot_panel.end_exam()
 		open_panel(_knot_panel))

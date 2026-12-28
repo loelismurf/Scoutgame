@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HandbookPage" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/handbook_page.gd" id="1_page"]
+
+[resource]
+script = ExtResource("1_page")
+id = "ue_flaggen"
+topic = "Übermitteln"
+title = "Morsen mit Flaggen"
+order_index = 11
+text = "Am Tag und auf Sichtweite morst du mit zwei Flaggen.\n\n•  [b]Anmelden:[/b] Kreise mit einer Flagge über dem Kopf, bis die andere Seite auch kreist.\n•  [b]Punkt:[/b] eine Flagge hoch.\n•  [b]Strich:[/b] beide Flaggen hoch.\n•  Nimm die Flaggen nach jedem Zeichen herunter und warte nach jedem Buchstaben einen Moment.\n•  [b]Antwort:[/b] Nach jedem Buchstaben antwortet die andere Seite. Ein Punkt heisst «weiter», ein Strich heisst «nochmals».\n•  [b]Wortende:[/b] Halt die Flaggen senkrecht übereinander."
+pictures = Array[String](["flagge:.", "flagge:-"])
+captions = Array[String](["Punkt", "Strich"])
+sheet = "morsebaum"

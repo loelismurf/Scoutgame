@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HandbookPage" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/handbook_page.gd" id="1_page"]
+
+[resource]
+script = ExtResource("1_page")
+id = "computer"
+topic = "Übermitteln"
+title = "Computer und Internet"
+order_index = 18
+text = "[b]Was steckt drin?[/b] Der [b]Prozessor[/b] rechnet und führt Programme aus. Der [b]Arbeitsspeicher[/b] merkt sich, was gerade läuft. Die [b]Festplatte[/b] behält alles auch ohne Strom.\n\n[b]Passwörter:[/b] Am sichersten ist ein langer Satz, den nur du kennst. Nimm für jeden Dienst einen eigenen.\n\n[b]Deine Daten:[/b] Name, Adresse, Schule und Telefonnummer gehören nicht in einen Chat. Fragt jemand Unbekanntes danach, verrätst du nichts und erzählst es einer erwachsenen Person. Das gilt auch hier im Spiel."
+questions = Array[String](["computer_teile", "passwort", "daten"])

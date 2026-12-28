@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HandbookPage" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/handbook_page.gd" id="1_page"]
+
+[resource]
+script = ExtResource("1_page")
+id = "velo"
+topic = "Handwerk"
+title = "Rund ums Velo"
+order_index = 32
+text = "[b]Vor jeder Fahrt[/b] prüfst du Bremsen, Licht und Reifen. Auf den Kopf gehört ein Helm.\n\n[b]Schlauch flicken:[/b] Schlauch aufpumpen und ins Wasser halten. Dort, wo Blasen aufsteigen, ist das Loch. Trocknen, aufrauen, Leim auftragen, kurz warten und den Flicken anpressen."
+questions = Array[String](["velo_flicken", "velo_sicher"])

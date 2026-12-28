@@ -81,12 +81,23 @@ wird sie genau A6 quer (148 × 105 mm) und passt in die Tasche der Pfadiuniform.
 
 **Vor einer Veröffentlichung:** Die Texte zur Ersten Hilfe sollte jemand mit Ausbildung gegenlesen.
 
+## Theorie nachlesen: das Pfadibüchlein
+
+36 Seiten in fünf Kapiteln (Erste Hilfe, Übermitteln, Draussen sein, Handwerk, Pfadi). Man kommt auf drei Wegen hin: im Pausenmenü
+(«Pfadibüchlein»), am Übungsposten und im Pfadipass bei jeder Wissensfrage («Im Pfadibüchlein nachlesen»).
+
+- Jeder Kurs beginnt mit seiner Seite. Beim Üben führt «Theorie nachlesen» jederzeit zurück, bei der Prüfung nicht.
+- Jede der 112 Wissensfragen steht auf genau einer Seite. Fehlt eine, bricht `make_handbook.py` mit einer Meldung ab.
+- Aufgabenart **Zuordnen** (`LessonStep.Kind.ASSIGN`, `AssignBoard`): Die Felder stehen fest, zum Beispiel Rot 1, Gelb 2, Grün 3. Die
+  Texte zieht man mit der Maus darauf oder klickt zuerst die Karte und dann das Feld an.
+
 ## Werte und Texte ändern
 
 | Ich möchte … | Wo |
 |---|---|
 | Grenze, Tafel und Hinweis der Ausbildung ändern | `data/balancing/tutorial.tres` |
 | Karten der Anleitung ändern | `data/intro/anleitung.tres` |
+| Theorie ändern oder ergänzen | `tools/data/make_handbook.py`, danach laufen lassen und `python tools/i18n/extract_texts.py` |
 | Kurse ändern oder ergänzen | `tools/data/make_lessons.py`, danach laufen lassen und `python tools/i18n/extract_texts.py` |
 | Morsebaum ändern | `PLACES` in `scripts/lessons/morse_tree.gd`, danach `tools/icons/build_morse_tree.gd` laufen lassen |
 | Tempo, Pausen, Tonhöhe und Lautstärke beim Abspielen | `data/balancing/morse.tres` |

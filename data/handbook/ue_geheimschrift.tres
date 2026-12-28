@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HandbookPage" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/handbook_page.gd" id="1_page"]
+
+[resource]
+script = ExtResource("1_page")
+id = "ue_geheimschrift"
+topic = "Übermitteln"
+title = "Geheimschriften"
+order_index = 15
+text = "Eine Geheimschrift verändert einen Text nach einer Regel. Diese Regel ist der [b]Schlüssel[/b]. Sicher ist sie nur, wenn ihn niemand sonst kennt.\n\n[b]Rückwärts:[/b] LAGER wird REGAL. Schnell geschrieben, schnell durchschaut.\n\n[b]Verschieben:[/b] Jeder Buchstabe wandert im Alphabet um gleich viele Plätze. Beim Schlüssel 1 wird aus A ein B und aus WOLF XPMG. Zum Lesen schiebst du zurück. Schon Cäsar schrieb so, er schob um drei.\n\n[b]Buchstabengitter:[/b] Die Buchstaben stehen in einem Feld mit Nummern. Zuerst nennst du die Zeile, dann die Spalte: 12 ist das B."
+pictures = Array[String](["gitter:"])
+captions = Array[String]([""])
+questions = Array[String](["geheimschrift"])

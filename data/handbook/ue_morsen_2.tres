@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="HandbookPage" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/handbook_page.gd" id="1_page"]
+
+[resource]
+script = ExtResource("1_page")
+id = "ue_morsen_2"
+topic = "Übermitteln"
+title = "Morsen: ganze Wörter"
+order_index = 8
+text = "[b]Womit du morsen kannst:[/b] mit Licht, Ton, Flaggen oder Klopfen. Nachts geht es lautlos mit der [b]Taschenlampe[/b]. Halt die Hand davor und lass das Licht kurz oder lang durch.\n\n[b]So liest du die Morsekarte:[/b] Beginn beim Start. Bei einem Punkt folgst du der gestrichelten Linie, bei einem Strich der ausgezogenen. Wo du ankommst, steht der Buchstabe. Strich, Punkt, Strich, Punkt führt über T, N und K zum C.\n\n[b]Ganze Wörter:[/b] Schreib jeden Buchstaben sofort auf und lies erst am Schluss. Hast du dich vertippt, sendest du acht Punkte. Das heisst «Irrtum, ich wiederhole». Danach kommt das Wort nochmals."
+sheet = "morsebaum"
+questions = Array[String](["morsearten"])

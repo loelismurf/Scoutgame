@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HandbookPage" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/handbook_page.gd" id="1_page"]
+
+[resource]
+script = ExtResource("1_page")
+id = "ds_feuer"
+topic = "Draussen sein"
+title = "Feuer und Biwak"
+order_index = 21
+text = "[b]Darfst du?[/b] Prüf zuerst, ob ein Feuerverbot gilt. Bei Trockenheit und starkem Wind gibt es kein Feuer.\n\n[b]Wo?[/b] In einer Feuerstelle, mindestens 5 Meter weg von Bäumen und Zelten. Stell vorher Wasser bereit.\n\n[b]Holz:[/b] Gutes Brennholz ist trocken und bricht mit einem Knacken. Lebende Äste bleiben am Baum.\n\n[b]Aufbauen[/b] geht vom Kleinen zum Grossen: Zunder (Birkenrinde, trockenes Gras), dünne Zweige, fingerdicke Äste, dann Scheite. Beim [b]Pyramidenfeuer[/b] stehen die Hölzer schräg zusammen wie ein Tipi. Es bekommt viel Luft und brennt schnell und hell.\n\n[b]Ohne Zündholz[/b] gibt ein [b]Feuerstahl[/b] Funken. Fang sie mit feinem, trockenem Zunder auf.\n\n[b]Nie allein lassen:[/b] Wer weggeht, löscht das Feuer oder übergibt es jemandem, der dort bleibt.\n\n[b]Löschen:[/b] Glut auseinanderziehen, Wasser darauf, umrühren, nochmals Wasser. Gelöscht ist es erst, wenn Asche und Glut nass und kalt sind. Prüf es mit dem Handrücken in der Nähe.\n\n[b]Biwak:[/b] Such eine leicht erhöhte, ebene Stelle ohne tote Äste darüber, nie eine Mulde und nie ein Bachbett. Frag die Leute, denen das Land gehört. Gegen die Kälte von unten hilft eine dicke Schicht trockenes Laub oder eine Matte."
+questions = Array[String](["feuer_arten", "feuer_loeschen", "feuer_ohne", "feuer_regeln", "brennholz", "biwak"])

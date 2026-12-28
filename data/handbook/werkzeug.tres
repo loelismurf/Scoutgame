@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HandbookPage" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/handbook_page.gd" id="1_page"]
+
+[resource]
+script = ExtResource("1_page")
+id = "werkzeug"
+topic = "Handwerk"
+title = "Messer, Säge und Beil"
+order_index = 31
+text = "[b]Schnitzen:[/b] Setz dich hin, schnitz immer weg vom Körper und halt eine Armlänge Platz um dich herum. Wer nicht schnitzt, klappt das Messer zu. Weitergeben darfst du es nur [b]zugeklappt.[/b] Wer es bekommt, sagt danke.\n\n[b]Säge oder Beil?[/b] Die Säge schneidet genau auf Mass. Das Beil spaltet und fällt.\n\n[b]Richtig sägen:[/b] Eine Bügelsäge schneidet am besten mit langen, ruhigen Zügen. Drück beim Ziehen nur leicht, beim Zurückschieben gar nicht. Die Säge macht die Arbeit, nicht deine Kraft.\n\n[b]Richtig hacken:[/b] Steh breitbeinig und fest. Trifft das Beil daneben, landet es im Boden und nicht im Bein. Niemand steht näher als zwei Beillängen.\n\n[b]Pflege:[/b] Beil reinigen, trocknen, leicht einölen, Schutz darauf. Auch Seile und Blachen versorgt man nur trocken, sonst schimmeln sie."
+questions = Array[String](["werkzeug", "messer_reichen", "saege_axt", "werkzeugpflege"])

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HandbookPage" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/handbook_page.gd" id="1_page"]
+
+[resource]
+script = ExtResource("1_page")
+id = "berichten"
+topic = "Übermitteln"
+title = "Berichten und fotografieren"
+order_index = 17
+text = "[b]Eine gute Meldung[/b] beantwortet die W-Fragen: [b]wer, was, wo, wann, wie und warum.[/b] Das Wichtigste steht zuerst.\n\n[b]Stimmt das?[/b] Hörst du eine unglaubliche Nachricht, prüf sie, bevor du sie weitererzählst. Woher kommt sie? Bestätigen andere sie? Zwei Quellen, die nichts miteinander zu tun haben, sind eine gute Regel.\n\n[b]Gute Bilder:[/b] Steht die Sonne schräg hinter dir, ist das Gesicht vor dir gut beleuchtet. Gegen die Sonne wird es dunkel.\n\n[b]Recht am eigenen Bild:[/b] Frag immer, bevor du ein Bild von jemandem zeigst oder veröffentlichst."
+questions = Array[String](["w_fragen", "quellen", "foto_licht", "foto_recht"])

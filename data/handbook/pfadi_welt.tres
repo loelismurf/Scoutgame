@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HandbookPage" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/handbook_page.gd" id="1_page"]
+
+[resource]
+script = ExtResource("1_page")
+id = "pfadi_welt"
+topic = "Pfadi"
+title = "Pfadi in aller Welt"
+order_index = 33
+text = "[b]Wie es begann:[/b] 1907 führte Robert Baden-Powell mit rund zwanzig Jungen das erste Pfadilager durch, auf der Insel Brownsea in England. Heute gibt es Pfadis in über 170 Ländern.\n\n[b]Jamboree[/b] heisst das grosse Treffen von Pfadis aus der ganzen Welt. Das erste fand 1920 in London statt.\n\n[b]Die Stufen:[/b] Biber, Wolf, Pfadi, Pio, Rover. Die Biber gibt es nicht überall.\n\n[b]Der Gruss:[/b] Drei Finger sind gestreckt, der Daumen liegt über dem kleinen Finger. Die Stärkeren schützen die Schwächeren. Die Hand gibt man sich mit [b]links,[/b] der Seite des Herzens.\n\n[b]Hemd und Krawatte[/b] zeigen, dass alle dazugehören und gleich viel zählen, egal wer sich was leisten kann."
+questions = Array[String](["geschichte", "weltpfadi", "jamboree", "stufen", "gruss_sinn", "linke_hand", "uniform"])

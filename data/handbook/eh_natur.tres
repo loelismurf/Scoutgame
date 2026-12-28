@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HandbookPage" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/handbook_page.gd" id="1_page"]
+
+[resource]
+script = ExtResource("1_page")
+id = "eh_natur"
+topic = "Erste Hilfe"
+title = "Zecken, Stiche, Baden"
+order_index = 6
+text = "[b]Zecken[/b] sitzen in Gräsern und Büschen. Trag lange Hosen, nimm einen Zeckenspray und such am Abend Kniekehlen, Achseln und Haaransatz ab.\nFindest du eine: Mit einer Pinzette nahe an der Haut fassen und langsam gerade herausziehen. Kein Öl, kein Leim. Stelle desinfizieren, Datum notieren und beobachten. Bei einer wachsenden Rötung oder Fieber gehst du zur Ärztin.\n\n[b]Stiche[/b] kühlen. Schwillt das Gesicht an oder fällt das Atmen schwer, ist es eine allergische Reaktion: sofort 144 rufen und das Notfallmedikament geben, falls die Person eines dabei hat. Frag vor jedem Lager, wer Allergien hat.\n\n[b]Jemand ertrinkt:[/b] Um Hilfe rufen und alarmieren. Wirf etwas zu, das schwimmt, oder halt einen Ast hin. Ins Wasser gehen nur ausgebildete Personen, denn wer ertrinkt, klammert sich fest. An Land: Atmung prüfen und warm halten."
+questions = Array[String](["zecke"])

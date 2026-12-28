@@ -269,6 +269,15 @@ func _add_question(list: VBoxContainer, knowledge: KnowledgeData, answered: bool
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.pressed.connect(Client.answer.bind(knowledge.id, index))
 		box.add_child(button)
+	var page: HandbookPage = GameData.get_handbook_page_for(knowledge.id)
+	if page != null:
+		var read := Button.new()
+		read.name = "Read"
+		read.text = tr("Im Pfadibüchlein nachlesen: %s") % tr(page.title)
+		read.flat = true
+		read.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		read.pressed.connect(Events.handbook_requested.emit.bind(page.id))
+		box.add_child(read)
 
 
 # Fischbuch: gefangene Arten mit grösstem Fang; die übrigen als Schatten.

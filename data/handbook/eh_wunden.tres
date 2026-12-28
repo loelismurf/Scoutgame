@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HandbookPage" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/handbook_page.gd" id="1_page"]
+
+[resource]
+script = ExtResource("1_page")
+id = "eh_wunden"
+topic = "Erste Hilfe"
+title = "Wunden und Blutungen"
+order_index = 3
+text = "[b]Kleine Wunde:[/b] Hände waschen oder Handschuhe anziehen, mit sauberem Wasser reinigen, desinfizieren, sauber abdecken.\n\n[b]Starke Blutung:[/b] Die Person hinlegen und die Wunde hochhalten. Drück eine saubere Kompresse fest darauf. Wickle eine Binde darum, leg etwas Festes auf die Stelle und wickle straff weiter. Das ist ein [b]Druckverband[/b]. Er stoppt die Blutung. Alarmiere 144.\n\n[b]Etwas steckt in der Wunde:[/b] Stecken lassen, polstern, 144 rufen. Der Gegenstand dichtet die Wunde ab.\n\n[b]Nasenbluten:[/b] Kopf leicht nach vorne, Nasenflügel zusammendrücken, etwas Kühles in den Nacken. Nach hinten würde das Blut in den Hals laufen.\n\n[b]Zum Arzt[/b] musst du, wenn die Wunde tief ist, klafft oder nach ein paar Tagen rot und heiss wird.\n\n[b]In die Taschenapotheke gehören[/b] Handschuhe, Pflaster, Kompressen, Verband, Desinfektionsmittel, Pinzette und eine Rettungsdecke. Medikamente gibt nur die Leitung ab, und nur in Absprache mit den Eltern."
+questions = Array[String](["wunde", "druckverband", "nasenbluten", "sanikasten"])

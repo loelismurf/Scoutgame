@@ -303,8 +303,8 @@ Aufgaben, Figuren und Feuer
 - [ ] Feuer nicht allein lassen: Warnung, löschen oder Feuerwache übergeben
 
 Theorie
-- [ ] Erste Hilfe: Ampel mit festen Farben, Texte zuordnen; Notruf als Ablauf (Wo, Wer, Was, Wie viele, Warten)
-- [ ] Theorie zu den Fragen und Kursen zum Nachlesen
+- [x] Erste Hilfe: Ampel mit festen Farben, Texte zuordnen; Notruf als Ablauf (Wo, Wer, Was, Wie viele, Warten)
+- [x] Theorie zu den Fragen und Kursen zum Nachlesen: Pfadibüchlein mit 36 Seiten
 
 Bauen und Verein
 - [ ] Keine Vereinsräume im Eigenheim, grössere Bauplätze, Häkchen beim Erdgeschoss erst mit Haus
@@ -482,3 +482,4 @@ Werkzeuge, Bewegung, Geschichte
 | 2026-12-28 | Landschaft rechnet ein Kern in C++ (`native/`, nur Windows, sonst GDScript mit gleichem Ergebnis). Bodenbewuchs mit fertigen Listen pro Fleck, GDScript der Landschaft sparsamer, Ladebild wartet nicht mehr auf einzelne Flecken (E-124) → [Entscheid](documentation/architecture/entscheidungen.md) | GUT 715/715, Rauchtest und «Spiel verlassen» bestanden; 22 Zonen bitgleich mit vorher; RTX 3060, Full HD, Hoch: Laden 8,4–8,9 → 4,3–4,5 s, Dorf 9,2 → 7,6 ms und Wald 11,0 → 9,8 ms Grafikkarte pro Bild. Von Hand: Prüfplan X28 |
 | 2026-12-28 | Knoten nach Spieltest überarbeitet: Festziehen in Stufen, Karabiner und Stamm, Bünde richtig zusammengezogen. Anleitungen zum Drucken, Drucken der Morse-Karte behoben. Eule prüft einen Knoten. Figuren verweisen auf die laufende Aufgabe (`QuestObjective.reminder`, sonst aus der Beschreibung des Ziels) | Betroffene Tests bestanden (72), ganze Suite folgt am Schluss der Liste |
 | 2026-12-28 | Feuerschale verwittert bis Kapitel 1.5, danach mit Wassereimer; Eule sitzt am Feuer, man setzt sich dazu. Der Umriss liegt nicht mehr auf den Flammen (gelbe Rechtecke). Waldweg führt südlich am Feuer vorbei. Falkenhügel flacher. Figuren bleiben beim Sprechen stehen (`TalkService`). Laub schwimmt im Brunnen | Betroffene Tests bestanden; Steigung im Spiel gemessen: 33 Grad |
+| 2026-12-28 | Pfadibüchlein: Theorie zu allen 23 Kursen und 112 Wissensfragen, erreichbar im Pausenmenü, am Übungsposten und im Pfadipass. Erste Hilfe: Texte auf die Ampel ziehen, Notruf als Ablauf in fünf Schritten | Betroffene Tests bestanden, Fenster im Bild geprüft |

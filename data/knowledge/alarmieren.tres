@@ -8,4 +8,4 @@ id = "alarmieren"
 question = "Was muss die Notrufzentrale zuerst wissen?"
 answers = Array[String](["Wie das Wetter gestern war", "Welche Schuhe du trägst", "Wo es passiert ist und was geschehen ist"])
 correct = 2
-explanation = "Wo, was, wer, wann, wie viele. Erst auflegen, wenn die Zentrale es sagt."
+explanation = "Wo, wer, was, wie viele, dann warten. Erst auflegen, wenn die Zentrale es sagt."

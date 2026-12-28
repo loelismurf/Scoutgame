@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HandbookPage" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/handbook_page.gd" id="1_page"]
+
+[resource]
+script = ExtResource("1_page")
+id = "ds_natur"
+topic = "Draussen sein"
+title = "Zu Gast in der Natur"
+order_index = 25
+text = "Im Wald sind wir nur zu Besuch.\n\n•  [b]Abfall[/b] nimmst du immer wieder mit. Ein Zigarettenstummel vergiftet viele Liter Wasser, eine Aludose liegt Hunderte Jahre.\n•  [b]Ein Rehkitz allein im Gras[/b] ist nicht verlassen. Nicht anfassen und leise weggehen, die Mutter ist in der Nähe.\n•  [b]In Wildruhezonen[/b] bleibst du auf den markierten Wegen. Im Winter kostet die Flucht die Tiere viel Kraft.\n•  [b]Pflücken[/b] darfst du kleine Mengen von dem, was du kennst und was nicht geschützt ist. [b]Geschützte Blumen[/b] schaust du an, fotografierst sie vielleicht und lässt sie stehen.\n\n[b]Nach dem Lager[/b] ist der Platz mindestens so sauber wie vorher: Material versorgen, Löcher zuschütten, in einer Reihe über den Platz gehen und alles auflesen, dem Landbesitzer danke sagen."
+questions = Array[String](["waldknigge", "keine_spuren", "geschuetzt"])

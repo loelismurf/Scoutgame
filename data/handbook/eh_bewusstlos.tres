@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HandbookPage" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/handbook_page.gd" id="1_page"]
+
+[resource]
+script = ExtResource("1_page")
+id = "eh_bewusstlos"
+topic = "Erste Hilfe"
+title = "Jemand reagiert nicht"
+order_index = 2
+text = "Eine Person liegt am Boden. Geh immer gleich vor:\n\n•  [b]Ansprechen[/b] und an den Schultern berühren.\n•  Keine Antwort? Laut [b]um Hilfe rufen[/b] und [b]144[/b] alarmieren. Stell das Handy auf Lautsprecher.\n•  [b]Atmung prüfen:[/b] höchstens zehn Sekunden sehen, hören, fühlen.\n\n[b]Sie atmet normal: Seitenlage[/b]\nIn der Seitenlage bleiben die Atemwege frei, auch wenn die Person erbricht. Knie neben sie, winkle den nahen Arm nach oben an und leg den fernen Handrücken an die nahe Wange. Stell das ferne Knie auf und dreh sie zu dir. Neig den Kopf leicht nach hinten, der Mund zeigt nach unten. Prüf die Atmung weiter.\n\n[b]Sie atmet nicht oder schnappt nur: Herzdruckmassage[/b]\nDrück mit beiden Händen in der Mitte der Brust, etwa 5 Zentimeter tief, 100 bis 120 Mal pro Minute. Wer beatmen kann, wechselt ab: 30 Mal drücken, 2 Mal beatmen. Wer es nicht kann, drückt ohne Pause weiter. Schick jemanden, um einen Defibrillator zu holen. Er spricht mit dir und sagt, was zu tun ist.\n\nFalsch ist nur, nichts zu tun."
+questions = Array[String](["seitenlage"])

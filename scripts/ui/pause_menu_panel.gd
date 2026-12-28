@@ -77,6 +77,10 @@ func refresh() -> void:
 	album.text = "Fotoalbum"
 	album.pressed.connect(album_requested.emit)
 	add_content(album)
+	var handbook := Button.new()
+	handbook.text = "Pfadibüchlein (Theorie)"
+	handbook.pressed.connect(Events.handbook_requested.emit.bind(""))
+	add_content(handbook)
 	var guide := Button.new()
 	guide.text = "Anleitung (Wie geht das Spiel?)"
 	guide.pressed.connect(guide_requested.emit)

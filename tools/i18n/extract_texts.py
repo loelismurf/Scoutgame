@@ -19,7 +19,7 @@ LANGUAGES = ["de", "en", "fr", "it"]
 
 # Felder in .tscn/.tres, die angezeigt werden
 TEXT_FIELDS = ["display_name", "description", "reminder", "greeting", "title", "offer_text", "completion_text", "use_text", "find_text",
-               "summary", "text", "message", "prompt_text", "label_text", "closed_text", "placeholder_text",
+               "summary", "text", "captions", "targets", "message", "prompt_text", "label_text", "closed_text", "placeholder_text",
                "tooltip_text", "level_names", "rank_titles", "step_texts", "point_labels",
                "weekday_names", "slot_names", "body_names", "hair_names", "name_hint", "shapes", "patterns", "symbols", "focuses",
                "description_snippets", "activity", "say", "says", "pet_text", "work_text", "anchor_hint",

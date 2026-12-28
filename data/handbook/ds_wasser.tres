@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HandbookPage" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/handbook_page.gd" id="1_page"]
+
+[resource]
+script = ExtResource("1_page")
+id = "ds_wasser"
+topic = "Draussen sein"
+title = "Am und im Wasser"
+order_index = 23
+text = "[b]Baderegeln[/b]\n•  Kühl dich zuerst ab. Spring nie überhitzt und nie direkt nach einem grossen Essen ins Wasser.\n•  Spring nie in trübes oder unbekanntes Wasser. Darunter können Steine und Äste liegen.\n•  Schwimm nie allein weit hinaus und nimm eine Schwimmhilfe mit. Luftmatratzen treiben ab.\n\n[b]Mit einer Gruppe:[/b] Badestelle anschauen, jemand mit Rettungsausbildung ist dabei, Paare bilden, am Schluss alle zählen.\n\n[b]Bäche[/b] können sehr schnell anschwellen, auch wenn es weit oben regnet. Wird das Wasser braun oder steigt es, verlässt du das Bachbett sofort. Darum schläft man auch nie dort.\n\n[b]Eis[/b] ist nicht überall gleich dick. Betritt einen gefrorenen See nur, wenn er offiziell freigegeben ist."
+questions = Array[String](["baderegeln", "eis", "naturgefahren"])

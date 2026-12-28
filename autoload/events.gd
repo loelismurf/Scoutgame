@@ -37,6 +37,10 @@ signal knot_exam_requested(knot_id: String)
 @warning_ignore("unused_signal")
 signal lessons_requested(topic: String)
 
+## Jemand will etwas nachlesen – das Pfadibüchlein soll sich auf dieser Seite öffnen (leer = dort, wo man zuletzt las).
+@warning_ignore("unused_signal")
+signal handbook_requested(page_id: String)
+
 ## Eine Feuerstelle (Campfire) soll für eine Aufgabe vorbereitet werden – das Feuer-Minispiel soll sich öffnen.
 @warning_ignore("unused_signal")
 signal fire_requested(fire: Node3D)

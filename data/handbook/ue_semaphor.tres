@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="HandbookPage" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/handbook_page.gd" id="1_page"]
+
+[resource]
+script = ExtResource("1_page")
+id = "ue_semaphor"
+topic = "Übermitteln"
+title = "Winken mit Semaphor"
+order_index = 12
+text = "Beim Semaphor zeigt die Stellung beider Arme direkt einen Buchstaben. Die Figur im Buch siehst du von vorne.\n\nStell dir um die Figur eine Uhr mit acht Richtungen vor. Bei [b]A bis G[/b] steht nur ein Arm ab, der andere bleibt unten. Der Arm wandert dabei Stufe um Stufe hoch: A ganz unten schräg, D gerade nach oben, G auf der anderen Seite wieder unten. Danach kommen beide Arme dazu. Das [b]R[/b] erkennst du immer: beide Arme waagrecht.\n\n[b]Gut winken:[/b] Arme strecken, ruhig stehen, heller Hintergrund. Jeden Buchstaben klar zeigen und kurz halten. Sauber geht vor schnell."
+pictures = Array[String](["semaphor:A", "semaphor:D", "semaphor:R"])
+captions = Array[String](["A", "D", "R"])

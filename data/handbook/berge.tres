@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HandbookPage" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/handbook_page.gd" id="1_page"]
+
+[resource]
+script = ExtResource("1_page")
+id = "berge"
+topic = "Draussen sein"
+title = "In den Bergen"
+order_index = 28
+text = "[b]Alpines Notsignal:[/b] sechs Zeichen in einer Minute, dann eine Minute Pause, dann wieder sechs. Rufen, pfeifen oder blinken gilt gleich viel. Die Antwort sind drei Zeichen pro Minute.\n\n[b]Lawinen:[/b] Wie gross die Gefahr heute ist, steht im [b]Lawinenbulletin.[/b] Es gibt fünf Stufen: gering, mässig, erheblich, gross, sehr gross. Schon ab Stufe 3 bleiben die meisten auf der Piste."
+questions = Array[String](["alpines_notsignal", "lawinen"])

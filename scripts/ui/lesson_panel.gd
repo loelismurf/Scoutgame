@@ -3,6 +3,8 @@
 # Kurse mit Karte (Morsen) haben zwei Modi: Beim Üben steht die Karte neben der Aufgabe, und beim Abspielen und Morsen
 # leuchtet darauf der Weg zum Zeichen. Bei der Prüfung gibt es weder Karte noch Hinweise: Da muss man es wissen oder die
 # Karte ausgedruckt haben.
+# Vor der ersten Aufgabe steht die Theorie (HandbookPage mit der Kennung des Kurses). Beim Üben kann man sie jederzeit
+# nachlesen, bei der Prüfung nicht.
 class_name LessonPanel
 extends MenuPanel
 
@@ -79,7 +81,26 @@ func start(lesson: LessonData, as_exam: bool = false) -> void:
 	_answers = PackedStringArray()
 	_mistakes = 0
 	show_sheet(_card.visible)
-	_show_step()
+	if exam or theory() == null:
+		_show_step()
+	else:
+		show_theory()
+
+
+## Die Theorie zum laufenden Kurs (null = keine).
+func theory() -> HandbookPage:
+	return GameData.get_handbook_page(_lesson.id) if _lesson != null else null
+
+
+## Theorie zeigen; der Knopf darunter führt zur laufenden Aufgabe.
+func show_theory() -> void:
+	show_sheet(false)
+	_clear_task()
+	_task.add_child(make_label(tr("%s – Theorie") % tr(_lesson.display_name), 22))
+	if _answers.is_empty():
+		_task.add_child(make_label(_lesson.intro, 16))
+	HandbookPanel.add_page_to(_task, theory(), self)
+	_add_button(tr("Zu den Aufgaben") if _answers.is_empty() else tr("Zurück zur Aufgabe"), _show_step).grab_focus()
 
 
 ## Der laufende Schritt (null = Kurs fertig).
@@ -124,6 +145,11 @@ func _fill_list() -> void:
 			open_topic(other)
 			refresh())
 		_list.add_child(tab)
+	var book := Button.new()
+	book.text = "Pfadibüchlein"
+	book.tooltip_text = "Alle Theorie zum Nachlesen"
+	book.pressed.connect(func() -> void: Events.handbook_requested.emit(_lesson.id if _lesson != null else ""))
+	_list.add_child(book)
 	_list.add_child(HSeparator.new())
 	var lessons: Array[LessonData] = GameData.get_lessons(topic)
 	var done: int = lessons.filter(func(lesson: LessonData) -> bool: return _times(lesson) > 0).size()
@@ -151,8 +177,8 @@ func _show_step(remark: String = "") -> void:
 	_add_mode_row()
 	var step: LessonStep = current_step()
 	_task.add_child(make_label(tr("%s – Schritt %d von %d") % [tr(_lesson.display_name), _answers.size() + 1, _lesson.steps.size()], 15))
-	if _answers.is_empty():
-		_task.add_child(make_label(tr("Prüfung: Hier gibt es keine Karte und keine Hinweise. Du weisst es auswendig oder hast die Karte ausgedruckt.") if exam else _lesson.intro, 16))
+	if _answers.is_empty() and exam:
+		_task.add_child(make_label("Prüfung: Hier gibt es keine Karte und keine Hinweise. Du weisst es auswendig oder hast die Karte ausgedruckt.", 16))
 	_add_picture(step)
 	_task.add_child(make_label(step.exam_prompt if exam and not step.exam_prompt.is_empty() else step.prompt, 19))
 	if not remark.is_empty():
@@ -175,6 +201,8 @@ func _show_step(remark: String = "") -> void:
 			_add_text_field()
 		LessonStep.Kind.MORSE:
 			_add_morse_key(step)
+		LessonStep.Kind.ASSIGN:
+			_add_assign_board(step)
 
 
 func _show_solved(step: LessonStep) -> void:
@@ -207,11 +235,17 @@ func _show_solved(step: LessonStep) -> void:
 
 # Kurse mit Karte: oben zwischen Üben und Prüfung wählen (beginnt neu). Die Karte gibt es nur beim Üben.
 func _add_mode_row() -> void:
-	if _lesson.sheet.is_empty():
-		return
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	_task.add_child(row)
+	if not exam and theory() != null:
+		var read := Button.new()
+		read.name = "Theory"
+		read.text = "Theorie nachlesen"
+		read.pressed.connect(show_theory)
+		row.add_child(read)
+	if _lesson.sheet.is_empty():
+		return
 	for mode: Array in [[tr("Üben"), false], [tr("Prüfung"), true]]:
 		var button := Button.new()
 		button.text = mode[0]
@@ -331,7 +365,7 @@ func _add_button(text: String, action: Callable, wraps: bool = false) -> Button:
 func _shuffled(step: LessonStep) -> Array[String]:
 	var mixed: Array[String] = step.options.duplicate()
 	mixed.sort_custom(func(a: String, b: String) -> bool: return hash(a + step.prompt) < hash(b + step.prompt))
-	if step.kind == LessonStep.Kind.ORDER and mixed == step.options:
+	if step.kind in [LessonStep.Kind.ORDER, LessonStep.Kind.ASSIGN] and mixed == step.options:
 		mixed.reverse()
 	return mixed
 
@@ -356,6 +390,16 @@ func _fill_order(step: LessonStep) -> void:
 				give_answer("|".join(_order))
 			else:
 				_fill_order(step), true).set_meta(&"order", true)
+
+
+func _add_assign_board(step: LessonStep) -> void:
+	var board := AssignBoard.new()
+	board.name = "AssignBoard"
+	board.targets = step.targets
+	board.colors = step.target_colors
+	board.cards = _shuffled(step)
+	board.completed.connect(give_answer)
+	_task.add_child(board)
 
 
 func _add_text_field() -> void:

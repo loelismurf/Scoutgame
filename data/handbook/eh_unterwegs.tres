@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="HandbookPage" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/handbook_page.gd" id="1_page"]
+
+[resource]
+script = ExtResource("1_page")
+id = "eh_unterwegs"
+topic = "Erste Hilfe"
+title = "Fuss umgeknickt, Blasen"
+order_index = 4
+text = "[b]Umgeknickt oder geprellt: PECH[/b]\n•  [b]P[/b]ause machen, nicht weitergehen\n•  [b]E[/b]is oder etwas Kaltes auflegen, nie direkt auf die Haut\n•  [b]C[/b]ompression: elastisch einbinden\n•  [b]H[/b]ochlagern\n\n[b]Vielleicht gebrochen?[/b] Starke Schmerzen, eine Schwellung, eine krumme Stelle: Behandle es wie einen Bruch. Nicht bewegen, polstern, ruhigstellen, alarmieren.\n\n[b]Blasen:[/b] Spürst du eine heisse Stelle, halt sofort an und kleb ein Blasenpflaster darauf. Eine geschlossene Blase bleibt zu, denn die Haut schützt vor Keimen. Eine offene Blase reinigst, desinfizierst und deckst du ab. Trockene Socken und eingelaufene Schuhe beugen vor.\n\n[b]Jemanden tragen:[/b] Zu zweit geht es auf den verschränkten Händen, mit mehr Leuten auf einer Blache mit zwei Stangen. Tragt nur so weit wie nötig und macht Pausen."

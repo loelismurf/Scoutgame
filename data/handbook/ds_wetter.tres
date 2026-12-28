@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HandbookPage" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/handbook_page.gd" id="1_page"]
+
+[resource]
+script = ExtResource("1_page")
+id = "ds_wetter"
+topic = "Draussen sein"
+title = "Wolken und Gewitter"
+order_index = 22
+text = "[b]Wolken lesen[/b]\n•  [b]Haufenwolken,[/b] klein und weiss: schönes Wetter. Wachsen sie in die Höhe, pass auf.\n•  [b]Federwolken,[/b] die dichter werden: In ein bis zwei Tagen kommt schlechteres Wetter.\n•  [b]Gewitterwolke,[/b] hoch, dunkel und oben wie ein Amboss (Kumulonimbus): sofort Schutz suchen.\n\n[b]Wetterkarte:[/b] H ist ein Hochdruckgebiet mit meist freundlichem Wetter, T ein Tiefdruckgebiet mit unbeständigem Wetter.\n\n[b]Wetterregel:[/b] «Abendrot, Gutwetterbot» stimmt oft, weil unser Wetter meist aus Westen kommt. Sicher ist sie nicht.\n\n[b]Wie weit weg ist das Gewitter?[/b] Zähl die Sekunden zwischen Blitz und Donner und teil sie durch 3. Das sind die Kilometer. Bei 10 oder weniger Sekunden bist du in Gefahr.\n\n[b]Schutz bei Gewitter:[/b] Am besten in einem Haus oder Auto. Sonst weg von einzelnen Bäumen, Gipfeln und Wasser, in einer Mulde mit geschlossenen Füssen kauern und Abstand halten. Warte nach dem letzten Donner 30 Minuten."
+pictures = Array[String](["wolke:haufen", "wolke:feder", "wolke:amboss"])
+captions = Array[String](["Haufenwolken", "Federwolken", "Gewitterwolke"])
+questions = Array[String](["gewitter", "wolken", "wetterkarte", "wetterregeln"])

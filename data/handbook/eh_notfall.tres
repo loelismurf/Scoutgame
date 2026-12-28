@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HandbookPage" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/handbook_page.gd" id="1_page"]
+
+[resource]
+script = ExtResource("1_page")
+id = "eh_notfall"
+topic = "Erste Hilfe"
+title = "Im Notfall"
+order_index = 1
+text = "Bei einem Unfall hilft dir die Ampel. Sie bremst dich zuerst, damit du nicht kopflos losrennst.\n\n[b]1 Rot: Schauen.[/b] Was ist passiert? Wer ist beteiligt? Verschaff dir einen Überblick.\n[b]2 Gelb: Denken.[/b] Welche Gefahr besteht für dich, für die Verletzten und für andere? Deine eigene Sicherheit kommt zuerst.\n[b]3 Grün: Handeln.[/b] Unfallstelle sichern, alarmieren, erste Hilfe leisten.\n\n[b]Die Nummern in der Schweiz[/b]\n•  144 Sanität\n•  117 Polizei\n•  118 Feuerwehr\n•  1414 Rega (Rettung aus der Luft)\n•  145 Vergiftungen\n•  112 europäischer Notruf\n\n[b]So läuft der Anruf ab[/b]\n•  [b]Wo[/b] ist es passiert? Ortschaft, Strasse, Hausnummer, Stockwerk oder ein auffälliger Punkt. Viele Handys schicken den Standort automatisch mit.\n•  [b]Wer[/b] ruft an? Dein Name und deine Nummer, falls die Verbindung abbricht.\n•  [b]Was[/b] ist passiert? Kurz: Unfall, Brand, jemand ist krank, etwas läuft aus.\n•  [b]Wie viele[/b] sind betroffen, und wie geht es ihnen? Ansprechbar, atmet normal, starke Blutung?\n•  [b]Warten[/b] auf Rückfragen. Leg nie von dir aus auf. Die Zentrale sagt, wann das Gespräch fertig ist.\n\n[b]Bis die Rettung da ist[/b]\nBleib bei der Person, sprich mit ihr und halte sie warm. Achte darauf, ob sie wach ist und normal atmet. Hat sie nach einem Sturz starke Rückenschmerzen, bewegst du sie nicht, ausser es besteht Lebensgefahr."
+questions = Array[String](["unfall", "alarmieren", "notrufnummern", "ueberwachen", "transport"])

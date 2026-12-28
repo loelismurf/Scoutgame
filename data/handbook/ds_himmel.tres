@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HandbookPage" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/handbook_page.gd" id="1_page"]
+
+[resource]
+script = ExtResource("1_page")
+id = "ds_himmel"
+topic = "Draussen sein"
+title = "Richtung finden"
+order_index = 24
+text = "[b]Himmelsrichtungen:[/b] Schaust du nach Norden, ist Osten rechts, Westen links und Süden hinter dir. Auf der Karte ist Norden oben.\n\n[b]Mit der Sonne:[/b] Sie geht im Osten auf, steht am Mittag im Süden und geht im Westen unter.\n\n[b]Mit den Sternen:[/b] Der [b]Grosse Wagen[/b] hat sieben helle Sterne, vier im Kasten und drei in der Deichsel. Verlängere die hintere Kante des Kastens fünfmal, dann bist du beim [b]Polarstern.[/b] Darunter ist Norden. Gegenüber findest du [b]Kassiopeia,[/b] die wie ein W aussieht. Drei Sterne in einer Reihe sind der Gürtel des [b]Orion.[/b] Ihn siehst du im Winter im Süden.\n\n[b]Unser Sonnensystem[/b] hat acht Planeten: Merkur, Venus, Erde, Mars, Jupiter, Saturn, Uranus, Neptun. Jupiter ist der grösste. Planeten leuchten ruhig, Sterne funkeln.\n\nEin [b]Lichtjahr[/b] ist eine Entfernung: So weit kommt das Licht in einem Jahr, rund 9,5 Billionen Kilometer.\n\n[b]Verlaufen?[/b] Anhalten, ruhig und zusammen bleiben und zum letzten bekannten Punkt zurückgehen."
+questions = Array[String](["himmelsrichtungen", "polarstern", "grosser_wagen", "kassiopeia", "sternbilder", "planeten", "lichtjahr"])

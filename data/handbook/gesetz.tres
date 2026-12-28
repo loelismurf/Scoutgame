@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HandbookPage" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/handbook_page.gd" id="1_page"]
+
+[resource]
+script = ExtResource("1_page")
+id = "gesetz"
+topic = "Pfadi"
+title = "Gesetz und Versprechen"
+order_index = 34
+text = "[b]Das Pfadigesetz[/b] ist eine gemeinsame Haltung, an der wir uns orientieren. Es sagt nicht, was verboten ist, sondern was wir anstreben: zum Beispiel ehrlich sein, teilen, andere achten und Sorge tragen zur Natur und allem Leben.\n\n[b]Im Rudel[/b] schaut man zueinander. Kommt jemand Neues, zeigst du alles und nimmst das Kind mit ins Spiel.\n\n[b]Das Versprechen[/b] legst du ab, wenn du selbst bereit bist. Es gilt nur, wenn man es freiwillig gibt.\n\n[b]Stille Momente[/b] gehören dazu. Eine Kerze, ein Text oder der Sternenhimmel genügen, um nachzudenken und Erlebtes wirken zu lassen.\n\n[b]Religionen und Kulturen:[/b] Zu den grossen Religionen zählen Christentum, Islam, Hinduismus, Buddhismus und Judentum. Isst jemand etwas nicht, frag nach und nimm beim Kochen Rücksicht."
+questions = Array[String](["pfadigesetz", "gesetz_sinn", "wolfsgesetz", "versprechen", "stille", "religionen", "andere_kultur"])

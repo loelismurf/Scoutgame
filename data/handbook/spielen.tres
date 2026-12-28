@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HandbookPage" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/handbook_page.gd" id="1_page"]
+
+[resource]
+script = ExtResource("1_page")
+id = "spielen"
+topic = "Pfadi"
+title = "Spielen, singen, gestalten"
+order_index = 36
+text = "[b]Ein Spiel erklären:[/b] kurz erklären, einmal vormachen, Fragen beantworten.\n\n[b]Ein Spiel verkleiden:[/b] Eine kleine Geschichte macht aus einem bekannten Spiel ein neues. Im Piratenlager sind die Fänger die Hafenwache.\n\n[b]Fair spielen:[/b] Wurdest du berührt und niemand hat es gesehen, sagst du es von selbst.\n\n[b]Aufwärmen:[/b] Ein paar Minuten lockeres Laufen schützen Muskeln und Sehnen vor Verletzungen.\n\n[b]Musik:[/b] Im Viervierteltakt ist die [b]Eins[/b] der stärkste Schlag.\n\n[b]Theater:[/b] laut und deutlich sprechen, zum Publikum gedreht. Bei der Pantomime sagt der Körper alles.\n\n[b]Malen:[/b] Blau und Gelb geben Grün, Rot und Gelb Orange, Rot und Blau Violett. Was weit weg ist, malst du kleiner und blasser. So entsteht Tiefe."
+questions = Array[String](["spiel_erklaeren", "spiel_anpassen", "fairplay", "aufwaermen", "takt", "theater", "farben", "perspektive"])

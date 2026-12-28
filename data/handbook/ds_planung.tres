@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HandbookPage" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/handbook_page.gd" id="1_page"]
+
+[resource]
+script = ExtResource("1_page")
+id = "ds_planung"
+topic = "Draussen sein"
+title = "Eine Wanderung planen"
+order_index = 19
+text = "[b]Die Markierungen[/b]\n•  [b]Gelb:[/b] Wanderweg, ohne besondere Ausrüstung\n•  [b]Weiss-Rot-Weiss:[/b] Bergwanderweg, trittsicher und schwindelfrei, gute Schuhe\n•  [b]Weiss-Blau-Weiss:[/b] Alpinwanderweg, nur mit Erfahrung und Ausrüstung\n\n[b]Wie lange dauert es?[/b] Eine Gruppe geht im Flachen rund 4 Kilometer pro Stunde. 100 Meter Aufstieg zählen wie 1 Kilometer mehr. 8 km mit 400 m Aufstieg sind also 12 [b]Leistungskilometer[/b] oder 3 Stunden. Dazu kommen Pausen und eine Reserve.\n\n[b]Vor dem Abmarsch:[/b] Route wählen, Zeit und Umkehrpunkt festlegen, Wetterbericht prüfen und jemandem sagen, wohin ihr geht und wann ihr zurück seid.\n\n[b]Unterwegs[/b] richtet sich das Tempo nach den Langsamsten. So bleibt die Gruppe zusammen.\n\n[b]In den Rucksack[/b] gehören immer genug zu trinken und ein Regenschutz, dazu Sonnenschutz, etwas zu essen und die Taschenapotheke."
+pictures = Array[String](["wandern:gelb", "wandern:rot", "wandern:blau"])
+captions = Array[String](["Wanderweg", "Bergwanderweg", "Alpinwanderweg"])
+questions = Array[String](["marschzeit", "wandern", "leiten"])

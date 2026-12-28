@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HandbookPage" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/handbook_page.gd" id="1_page"]
+
+[resource]
+script = ExtResource("1_page")
+id = "eh_hitze_kaelte"
+topic = "Erste Hilfe"
+title = "Hitze und Kälte"
+order_index = 5
+text = "[b]Sonnenstich:[/b] roter, heisser Kopf, Kopfweh, Übelkeit. In den Schatten bringen, mit erhöhtem Oberkörper hinlegen, Kopf und Nacken mit feuchten Tüchern kühlen, schluckweise trinken lassen. Wird die Person schläfrig oder verwirrt: 144.\nVorbeugen: Kopf bedecken, viel trinken, über Mittag in den Schatten.\n\n[b]Verbrennungen[/b] gibt es in drei Graden:\n•  1. Grad: Die Haut ist rot und schmerzt.\n•  2. Grad: Es bilden sich [b]Blasen[/b]. Nie öffnen.\n•  3. Grad: Die Haut ist weiss, braun oder schwarz und tief verletzt.\nKühle eine kleine Verbrennung mindestens 10 Minuten mit lauwarmem bis kühlem, fliessendem Wasser. Eis, Butter und Mehl schaden. Grosse oder tiefe Verbrennungen gehören in ärztliche Hände.\n\n[b]Kleider brennen:[/b] stehen bleiben, hinlegen, wälzen. Rennen facht die Flammen an.\n\n[b]Unterkühlung:[/b] aus dem Wind bringen, nasse Kleider weg, trocken und warm einpacken, warmen süssen Tee geben. Nicht reiben, langsam aufwärmen. Hört das Schlottern auf und wird die Person schläfrig, ist es ein Notfall."
+questions = Array[String](["sonnenstich", "verbrennung", "verbrennungsgrade"])

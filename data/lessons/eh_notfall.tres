@@ -5,10 +5,12 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2_step")
-kind = 1
-prompt = "In welcher Reihenfolge gehst du vor?"
-options = Array[String](["Rot: Schauen – was ist passiert, wer ist beteiligt?", "Gelb: Denken – welche Gefahr besteht für mich und andere?", "Grün: Handeln – sichern, alarmieren, helfen"])
-explanation = "Zuerst schauen, dann denken, dann handeln. Wer kopflos losrennt, bringt sich selbst in Gefahr."
+kind = 4
+prompt = "Was gehört zu welcher Farbe? Zieh die Texte auf die Ampel."
+options = Array[String](["Schauen – was ist passiert, wer ist beteiligt?", "Denken – welche Gefahr besteht für mich und andere?", "Handeln – sichern, alarmieren, helfen"])
+targets = Array[String](["Rot", "Gelb", "Grün"])
+target_colors = PackedColorArray(0.86, 0.2, 0.16, 1, 0.96, 0.78, 0.16, 1, 0.3, 0.7, 0.3, 1)
+explanation = "Rot: schauen. Gelb: denken. Grün: handeln. Wer kopflos losrennt, bringt sich selbst in Gefahr."
 
 [sub_resource type="Resource" id="step_2"]
 script = ExtResource("2_step")
@@ -34,9 +36,9 @@ explanation = "117 Polizei, 118 Feuerwehr. 112 geht in ganz Europa, 1414 ruft di
 [sub_resource type="Resource" id="step_5"]
 script = ExtResource("2_step")
 kind = 1
-prompt = "Was sagst du am Telefon? Bring die Fragen in eine gute Reihenfolge."
-options = Array[String](["Wo ist es passiert?", "Was ist passiert?", "Wie viele sind verletzt und wie schwer?", "Wer ruft an, und welche Nummer hast du?"])
-explanation = "Der Ort zuerst: Bricht die Verbindung ab, kommt trotzdem Hilfe. Und leg erst auf, wenn die Zentrale es sagt."
+prompt = "Du rufst 144 an. Wie läuft das Gespräch ab?"
+options = Array[String](["Wo ist es passiert? Ortschaft, Strasse, Hausnummer, Stockwerk oder ein auffälliger Punkt", "Wer ruft an? Dein Name und deine Nummer für Rückfragen", "Was ist passiert? Kurz: Unfall, Brand, jemand ist krank, etwas läuft aus", "Wie viele sind betroffen, und wie geht es ihnen? Ansprechbar, atmet normal, starke Blutung?", "Warten auf Rückfragen! Nie von dir aus auflegen"])
+explanation = "Der Ort zuerst: Bricht die Verbindung ab, kommt trotzdem Hilfe. Viele Handys schicken den Standort automatisch mit. Das Gespräch ist erst fertig, wenn die Zentrale es sagt."
 
 [resource]
 script = ExtResource("1_lesson")

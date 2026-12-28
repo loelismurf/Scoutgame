@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HandbookPage" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/handbook_page.gd" id="1_page"]
+
+[resource]
+script = ExtResource("1_page")
+id = "ue_funken"
+topic = "Übermitteln"
+title = "Funken und Buchstabieren"
+order_index = 13
+text = "Am Funk kann immer nur jemand gleichzeitig reden. Darum: [b]denken, drücken, warten, sprechen.[/b]\n\n•  Hör zuerst, ob der Kanal frei ist.\n•  Drück die Taste und warte einen Moment.\n•  Ruf die andere Seite und sag, wer du bist.\n•  Sprich kurz und deutlich.\n•  Sag «Antworten» und lass die Taste los, sonst hörst du die Antwort nicht.\n\n[b]Verstanden[/b] heisst: Ich habe alles gehört und begriffen. [b]Wiederholen[/b] heisst: bitte nochmals.\n\n[b]Buchstabieren:[/b] Schwierige Wörter sagt man Buchstabe um Buchstabe. In der Schweiz zum Beispiel: Anna, Berta, Cäsar, Daniel, Emil, Friedrich, Gustav, Heinrich, Ida, Jakob, Kaiser, Leopold, Marie, Niklaus, Otto, Peter, Quasi, Rosa, Sophie, Theodor, Ulrich, Viktor, Wilhelm, Xaver, Yverdon, Zürich. Es zählt immer der erste Buchstabe."
+questions = Array[String](["funken"])

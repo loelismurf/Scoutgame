@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HandbookPage" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/handbook_page.gd" id="1_page"]
+
+[resource]
+script = ExtResource("1_page")
+id = "karte_kompass"
+topic = "Draussen sein"
+title = "Karte und Kompass"
+order_index = 26
+text = "[b]Massstab:[/b] 1:25'000 heisst, dass 1 cm auf der Karte 250 m in Wirklichkeit ist. 4 cm sind 1 Kilometer.\n\n[b]Zeichen:[/b] Wasser ist blau, ein Bach also eine dünne blaue Linie. Wald ist grün. [b]Höhenkurven[/b] verbinden Punkte auf gleicher Höhe. Liegen sie eng beieinander, ist es dort steil.\n\n[b]Koordinaten[/b] geben einen Punkt auf der Karte genau an. Damit finden dich im Notfall auch die Rettungskräfte.\n\n[b]Kompass:[/b] Die Magnetnadel zeigt nach magnetisch Nord. Metall und Magnete in der Nähe lenken sie ab.\n\n[b]Azimut[/b] ist der Winkel zwischen Norden und deinem Ziel, gemessen im Uhrzeigersinn: Osten 90 Grad, Süden 180, Westen 270.\n\n[b]Wo bin ich?[/b] Peil zwei bekannte Gipfel an und zeichne die Linien auf die Karte. Wo sie sich kreuzen, stehst du. Das heisst Rückwärtseinschneiden.\n\n[b]Kroki:[/b] eine einfache Skizze des Weges mit Norden, Abzweigungen und auffälligen Dingen am Weg."
+questions = Array[String](["massstab", "kartenzeichen", "hoehenkurven", "koordinaten", "kompass_teile", "azimut", "einschneiden", "kroki"])

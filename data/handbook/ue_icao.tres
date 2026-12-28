@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="HandbookPage" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/handbook_page.gd" id="1_page"]
+
+[resource]
+script = ExtResource("1_page")
+id = "ue_icao"
+topic = "Übermitteln"
+title = "ICAO-Alphabet"
+order_index = 14
+text = "Piloten, Schiffe und Rettungsdienste buchstabieren auf der ganzen Welt gleich. Die Tafel stammt von der Internationalen Zivilluftfahrt-Organisation (ICAO). So versteht man sich, auch wenn niemand die gleiche Sprache spricht.\n\nJeder Buchstabe hat ein englisches Wort: Alfa, Bravo, Charlie und so weiter bis Zulu. [b]WALD[/b] heisst also Whiskey, Alfa, Lima, Delta. Alfa schreibt man hier mit f, damit es alle richtig aussprechen. Q ist Quebec.\n\nAuch Zahlen spricht man besonders aus, damit man sie im Rauschen nicht verwechselt: 3 ist «tree», 9 ist «niner»."
+pictures = Array[String](["icao:"])
+captions = Array[String]([""])
