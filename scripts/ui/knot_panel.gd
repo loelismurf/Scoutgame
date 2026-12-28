@@ -1,6 +1,9 @@
 # Knotenfenster (Knotentafel): links die Knotenkunde (15 Knoten und 5 Bünde), rechts das Brett.
 # Die Anleitung zum aktuellen Schritt steht über dem Brett; «Tipp» lässt den richtigen Punkt blinken und zeigt das
-# nächste Stück Seil blass voraus.
+# nächste Stück Seil blass voraus. Drucken: eine Anleitung mit einem Bild pro Schritt (KnotPrint).
+#
+# Prüfung (start_exam): Eine Figur möchte einen Knoten sehen. Dann gibt es nur das Brett, keinen Tipp, und nach dem
+# ersten falschen Griff ist Schluss (Client.show_knot, KnotExamObjective).
 class_name KnotPanel
 extends MenuPanel
 
@@ -9,27 +12,29 @@ var _step_label: Label
 var _list: VBoxContainer
 var _summary: Label
 var _knot: KnotData
+var _left: VBoxContainer
+var _buttons: HBoxContainer
+var _exam: bool = false
 
 
 func _ready() -> void:
 	panel_width = 960.0
 	super._ready()
-	set_title("Knotentafel")
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 16)
 	add_content(row)
 	_list = VBoxContainer.new()
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var left := VBoxContainer.new()
-	left.custom_minimum_size = Vector2(300, 0)
-	row.add_child(left)
+	_left = VBoxContainer.new()
+	_left.custom_minimum_size = Vector2(300, 0)
+	row.add_child(_left)
 	_summary = make_label("", 15)
-	left.add_child(_summary)
+	_left.add_child(_summary)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.add_child(_list)
-	left.add_child(scroll)
+	_left.add_child(scroll)
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(right)
@@ -39,18 +44,14 @@ func _ready() -> void:
 	_board = KnotBoard.new()
 	_board.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right.add_child(_board)
-	var buttons := HBoxContainer.new()
-	right.add_child(buttons)
-	var hint := Button.new()
-	hint.text = "Tipp"
-	hint.pressed.connect(func() -> void: _board.show_hint = true)
-	buttons.add_child(hint)
-	var again := Button.new()
-	again.text = "Neu beginnen"
-	again.pressed.connect(func() -> void: _select(_knot))
-	buttons.add_child(again)
+	_buttons = HBoxContainer.new()
+	right.add_child(_buttons)
+	_add_button("Tipp", func() -> void: _board.show_hint = true)
+	_add_button("Neu beginnen", func() -> void: _select(_knot))
+	_add_button("Diesen Knoten drucken", func() -> void: KnotPrint.open([_knot] as Array[KnotData], self))
+	_add_button("Alle drucken", func() -> void: KnotPrint.open(GameData.get_all_knots(), self))
 	_board.step_done.connect(func(_done: int) -> void: _update_step())
-	_board.mistake.connect(func() -> void: _step_label.text = "Hm, so hält das nicht. " + _current_step_text())
+	_board.mistake.connect(_on_mistake)
 	_board.finished.connect(_on_finished)
 	# Geschlossen bleibt die Liste, wie sie ist: Neu füllen kostet Zeit und würde bei jeder Entdeckung ruckeln (E-122). Beim Öffnen macht es refresh().
 	Client.progression_changed.connect(func() -> void:
@@ -58,7 +59,32 @@ func _ready() -> void:
 			_fill_list())
 
 
+func _add_button(text: String, action: Callable) -> void:
+	var button := Button.new()
+	button.text = text
+	button.pressed.connect(action)
+	_buttons.add_child(button)
+
+
+## Prüfung: diesen Knoten ohne Tipp knüpfen. Danach das Fenster öffnen.
+func start_exam(knot_id: String) -> void:
+	_exam = true
+	_select(GameData.get_knot(knot_id))
+
+
+## Wieder die normale Knotentafel.
+func end_exam() -> void:
+	if _exam:
+		_exam = false
+		_select(_knot)
+
+
 func refresh() -> void:
+	set_title("Zeig, was du kannst" if _exam else "Knotentafel")
+	_left.visible = not _exam
+	_buttons.visible = not _exam
+	if _exam:
+		return
 	_fill_list()
 	if _knot == null or not _is_unlocked(_knot):
 		var knots: Array[KnotData] = GameData.get_all_knots()
@@ -131,12 +157,26 @@ func _update_step() -> void:
 	if _knot == null:
 		return
 	var done: int = _board.sequence.size()
-	if done == 0:
+	if _exam:
+		_step_label.text = tr("%s: Schritt %d von %d. Ein falscher Griff, und du übst zuerst nochmals an der Knotentafel.") % [
+			tr(_knot.display_name), mini(done + 1, _knot.order.size()), _knot.order.size()]
+	elif done == 0:
 		_step_label.text = tr("%s – %s\n%s") % [_knot.display_name, _knot.use_text, _current_step_text()]
 	elif not _board.is_finished():
 		_step_label.text = tr("Schritt %d/%d: %s") % [done + 1, _knot.order.size(), _current_step_text()]
 
 
+func _on_mistake() -> void:
+	if not _exam:
+		_step_label.text = tr("Hm, so hält das nicht.") + " " + tr(_current_step_text())
+		return
+	Client.show_knot(_knot.id, _board.sequence)  # unfertig, der Server sagt, was jetzt zu tun ist
+	close_requested.emit()
+
+
 func _on_finished(sequence: PackedInt32Array) -> void:
 	_step_label.text = tr("Geschafft! %s: Das hält.") % tr(_knot.display_name)
-	Client.tie_knot(_knot.id, sequence)
+	if _exam:
+		Client.show_knot(_knot.id, sequence)
+	else:
+		Client.tie_knot(_knot.id, sequence)

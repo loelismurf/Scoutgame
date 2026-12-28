@@ -73,6 +73,11 @@ var generated: bool = false
 const GROUP_SOLO: String = "solo"
 
 
+## Hat die Figur mit dieser Quest zu tun? (Sie vergibt sie, oder ein Ziel führt zu ihr.)
+func involves(npc_id: String) -> bool:
+	return giver_npc_id == npc_id or objectives.any(func(objective: QuestObjective) -> bool: return objective.involves(npc_id))
+
+
 ## Hat die Quest Bedingungen für Wochentag, Tageszeit oder Wetter?
 func has_time_conditions() -> bool:
 	return not only_weekdays.is_empty() or only_from_hour != only_to_hour or not only_weathers.is_empty()

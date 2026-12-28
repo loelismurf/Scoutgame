@@ -16,6 +16,8 @@ const VILLAGE_VISITED: StringName = &"village_visited"
 const CAMP_BUILDS_CHANGED: StringName = &"camp_builds_changed"
 ## Minispiel geschafft; target_id z. B. «knot:mastwurf».
 const MINIGAME_DONE: StringName = &"minigame_done"
+## Einer Figur einen Knoten gezeigt; target_id = KnotData.id, amount = 1 (hält) oder 0 (falscher Griff).
+const KNOT_SHOWN: StringName = &"knot_shown"
 ## Die gesuchte Stelle auf der Karte angeklickt; target_id = MapObjective.mark_id.
 const MAP_MARKED: StringName = &"map_marked"
 

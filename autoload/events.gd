@@ -29,6 +29,10 @@ signal crafting_requested(station_id: String, station_name: String, source: Node
 @warning_ignore("unused_signal")
 signal knots_requested
 
+## Eine Figur möchte sehen, wie man diesen Knoten knüpft (ohne Tipp) – das Knotenfenster öffnet sich als Prüfung.
+@warning_ignore("unused_signal")
+signal knot_exam_requested(knot_id: String)
+
 ## Ein Übungsposten wurde benutzt – das Kursfenster zu diesem Thema soll sich öffnen.
 @warning_ignore("unused_signal")
 signal lessons_requested(topic: String)

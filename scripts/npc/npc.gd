@@ -146,6 +146,11 @@ func current_greeting() -> String:
 	return data.greeting if says.is_empty() else says
 
 
+## Sagt die Figur gerade etwas Eigenes (Tageszeit, Szene) statt ihres üblichen Grusses?
+func has_special_greeting() -> bool:
+	return current_greeting() != data.greeting
+
+
 ## Stellt die Figur dorthin, wo sie laut Tagesplan jetzt ist (am Ort oder unterwegs).
 func follow_schedule() -> void:
 	var clock: WorldClock = _clock()

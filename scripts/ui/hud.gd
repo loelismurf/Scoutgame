@@ -350,7 +350,12 @@ func _add_minigame_panels() -> void:
 	Events.lessons_requested.connect(func(topic: String) -> void:
 		_lesson_panel.open_topic(topic)
 		open_panel(_lesson_panel))
-	Events.knots_requested.connect(open_panel.bind(_knot_panel))
+	Events.knots_requested.connect(func() -> void:
+		_knot_panel.end_exam()
+		open_panel(_knot_panel))
+	Events.knot_exam_requested.connect(func(knot_id: String) -> void:
+		_knot_panel.start_exam(knot_id)
+		open_panel(_knot_panel))
 	Events.camp_requested.connect(open_panel.bind(_camp_panel))
 	Events.project_requested.connect(func(project_site: Node3D) -> void:
 		_project_panel.open_site(project_site as BuildProject)

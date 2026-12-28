@@ -123,10 +123,7 @@ func find_targets(objective: QuestObjective) -> Array[Node3D]:
 		return result
 	var tree: SceneTree = get_tree()
 	if objective is TalkObjective or objective is DeliverObjective:
-		var npc_id: String = objective.get("npc_id")
-		for npc: Npc in tree.get_nodes_in_group(Npc.GROUP):
-			if npc.data.id == npc_id and npc.is_visible_in_tree():  # nicht das ausgeblendete Doppel (StoryPresence)
-				result.append(npc)
+		result.append_array(_npcs(objective.get("npc_id")))
 	elif objective is InteractObjective:
 		for interactable: Interactable in tree.get_nodes_in_group(Interactable.GROUP):
 			if interactable.interaction_id == (objective as InteractObjective).interaction_id:
@@ -144,6 +141,12 @@ func find_targets(objective: QuestObjective) -> Array[Node3D]:
 		for door: InstanceDoor in tree.get_nodes_in_group(InstanceDoor.GROUP):
 			if not door.is_exit() and door.instance_id == (objective as GoToObjective).location_id:
 				result.append(door)
+	elif objective is KnotExamObjective:
+		var exam := objective as KnotExamObjective
+		if exam.needs_practice(Client.get_state()):
+			result.append_array(_practice_places("knot:"))
+		else:
+			result.append_array(_npcs(exam.npc_id))
 	elif objective is MinigameObjective:
 		result.append_array(_practice_places((objective as MinigameObjective).minigame_id))
 		for interactable: Interactable in tree.get_nodes_in_group(Interactable.GROUP):
@@ -163,6 +166,14 @@ func find_targets(objective: QuestObjective) -> Array[Node3D]:
 			if instance != null:
 				result.append(instance)
 	return result.filter(func(target: Node3D) -> bool: return not CampSite.is_foreign(target))
+
+
+func _npcs(npc_id: String) -> Array[Node3D]:
+	var result: Array[Node3D] = []
+	for npc: Npc in get_tree().get_nodes_in_group(Npc.GROUP):
+		if npc.data.id == npc_id and npc.is_visible_in_tree():  # nicht das ausgeblendete Doppel (StoryPresence)
+			result.append(npc)
+	return result
 
 
 # Der nächste richtige Stein (sichtbar erst nach der Wartezeit des Rätsels).

@@ -13,5 +13,7 @@ var offers: Array[QuestData] = []
 var shop_id: String = ""
 ## Steht die Taufe an? Dann zeigt das Dialogfenster die Pfadinamen zur Auswahl.
 var choose_pfadiname: bool = false
+## Diesen Knoten soll man der Figur zeigen (KnotData.id, siehe KnotExamObjective). Leer = keinen.
+var knot_exam: String = ""
 ## NPC-Begleiter: «come» = Knopf «Komm mit!», «dismiss» = Knopf «Danke, du kannst zurück», sonst leer.
 var companion: String = ""

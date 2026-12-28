@@ -54,6 +54,8 @@ var _buildings_by_id: Dictionary = {}
 var _last_hits: Dictionary[int, int] = {}
 # player_id → Dorf, das er zuletzt betreten hat (für Quest-Ziele «visit_village»)
 var _last_villages: Dictionary[int, String] = {}
+# Welchen Knoten eine Figur gerade von wem sehen möchte (KnotExamObjective): Spieler-ID → KnotData.id.
+var _knot_exams: Dictionary[int, String] = {}
 ## Lager (Lager-Durchstich): scripts/camp/camp_service.gd
 var camps: CampService = CampService.new(self)
 ## Spielerabteilungen (Block D): scripts/guilds/department_registry.gd
@@ -414,6 +416,10 @@ func request_talk(player_id: int, npc: Npc) -> TalkResult:
 	result.offers = _get_offers(state, npc_id)
 	var naming: PfadinameObjective = _current_pfadiname_objective(state)
 	result.choose_pfadiname = naming != null and naming.npc_id == npc_id
+	var exam: KnotExamObjective = _current_knot_exam(state)
+	if exam != null and exam.npc_id == npc_id and not exam.needs_practice(state):
+		_knot_exams[player_id] = exam.knot_ids.pick_random()
+		result.knot_exam = _knot_exams[player_id]
 	var shop: ShopData = GameData.get_shop_of_npc(npc_id)
 	result.shop_id = shop.id if shop != null else ""
 	var companions: CompanionManager = companion_manager()
@@ -422,8 +428,15 @@ func request_talk(player_id: int, npc: Npc) -> TalkResult:
 			result.companion = "dismiss"
 		elif companions.owner_of(npc_id) < 0 and companions.companion_of(player_id) == null:
 			result.companion = "come"
+	var reminder: String = _reminder_of(state, npc_id)
 	if not finished.is_empty():
 		result.text = finished[-1].completion_text
+	elif not reminder.is_empty():
+		result.text = reminder
+		if not result.offers.is_empty():
+			result.text += "\n\n" + tr(result.offers[0].offer_text)
+		elif npc.has_special_greeting():
+			result.text += "\n\n" + tr(npc.current_greeting())
 	elif not result.offers.is_empty():
 		result.text = result.offers[0].offer_text
 	else:
@@ -562,6 +575,26 @@ func request_tie_knot(player_id: int, knot_id: String, sequence: PackedInt32Arra
 		_notify(player_id, tr("%s geknüpft") % knot.display_name)
 	grant_xp(player_id, xp, knot.reward_skills)
 	_process_quest_event(player_id, QuestEvent.new(QuestEvent.MINIGAME_DONE, "knot:" + knot.id))
+	return RequestResult.success()
+
+
+## Knotenprüfung: Der Spieler zeigt einer Figur den Knoten, den sie sich beim Ansprechen gewünscht hat.
+## Ein falscher Griff heisst: zuerst nochmals an der Knotentafel üben (KnotExamObjective).
+func request_show_knot(player_id: int, knot_id: String, sequence: PackedInt32Array) -> RequestResult:
+	var knot: KnotData = GameData.get_knot(knot_id)
+	if get_state(player_id) == null or knot == null or _knot_exams.get(player_id, "") != knot_id:
+		return RequestResult.failure("Diesen Knoten will gerade niemand sehen.")
+	var objective: KnotExamObjective = _current_knot_exam(get_state(player_id))
+	if objective == null or not _is_near_npc(player_id, objective.npc_id):
+		return _fail(player_id, "Dafür musst du bei der Figur sein.")
+	_knot_exams.erase(player_id)
+	var holds: bool = knot.is_correct(sequence)
+	var finished: Array[QuestData] = _process_quest_event(player_id, QuestEvent.new(QuestEvent.KNOT_SHOWN, knot_id, 1 if holds else 0))
+	if not holds:
+		return _fail(player_id, tr("So hält der %s nicht. Üb ihn nochmals an der Knotentafel und komm dann wieder.") % tr(knot.display_name))
+	_notify(player_id, tr("%s geknüpft") % tr(knot.display_name))
+	if not finished.is_empty():
+		player_message.emit(player_id, _npc_name(objective.npc_id), finished[0].completion_text)
 	return RequestResult.success()
 
 
@@ -1133,6 +1166,33 @@ func _current_pfadiname_objective(state: PlayerState) -> PfadinameObjective:
 		if objective != null:
 			return objective
 	return null
+
+
+func _current_knot_exam(state: PlayerState) -> KnotExamObjective:
+	for quest_id: String in state.quest_log.get_active_ids():
+		var objective := state.quest_log.get_current_objective(quest_id) as KnotExamObjective
+		if objective != null:
+			return objective
+	return null
+
+
+# Was die Figur zu einer laufenden Aufgabe sagt, mit der sie zu tun hat (leer = keine). Hauptaufgaben gehen vor.
+func _reminder_of(state: PlayerState, npc_id: String) -> String:
+	var found: QuestData = null
+	for quest_id: String in state.quest_log.get_active_ids():
+		var quest: QuestData = GameData.get_quest(quest_id)
+		if (found == null or (quest.category == "main" and found.category != "main")) and quest.involves(npc_id):
+			found = quest
+	if found == null:
+		return ""
+	var objective: QuestObjective = state.quest_log.get_current_objective(found.id)
+	var status: String = objective.get_status(state)
+	if not objective.reminder.is_empty() and status.is_empty():
+		return tr(objective.reminder)
+	if status.is_empty() and objective.get_required_amount() > 1:
+		status = "%d/%d" % [state.quest_log.get_progress(found.id), objective.get_required_amount()]
+	return tr("Wir sind noch an «%s». Als Nächstes: %s%s.") % [tr(found.title), tr(objective.description),
+		" (%s)" % status if not status.is_empty() else ""]
 
 
 # Letzte Hauptaufgabe eines Kapitels erledigt → Kapitel abgeschlossen (Zähler, Abzeichen, Text).

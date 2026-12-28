@@ -124,6 +124,11 @@ Alle Dateien sind Godot-Ressourcen (`.tres`) und lassen sich im Inspektor bearbe
 | Dorf besuchen | `visit_village_objective.gd` | man irgendein Dorf im offenen Land betritt |
 | Bau des Tals | `project_objective.gd` | die Baustelle des ganzen Tals (z. B. Hängebrücke) fertig ist |
 | Reihenfolge | `sequence_objective.gd` | man mehrere Stellen in der richtigen Reihenfolge benutzt; ein Fehler beginnt von vorn |
+| Knoten zeigen | `knot_exam_objective.gd` | man der Figur einen der Knoten ohne Tipp vorführt ([Minispiele](minispiele.md)) |
+
+**Hinweis der Figuren (`reminder`):** Wer in einem laufenden Schritt vorkommt oder die Aufgabe vergeben hat, sagt beim Ansprechen, was als
+Nächstes zu tun ist, statt des üblichen Grusses. Den Text legt `reminder` am Ziel fest; ohne eigenen Text baut ihn der Server aus der
+Beschreibung des Ziels. Hat die Figur gerade etwas Eigenes zu sagen (Tageszeit, Szene), hängt sie es an.
 
 **Rückmeldung beim Benutzen von Arbeitsstellen** (`TaskSpot`, z. B. Äste, Teigtisch, Abfall): Wer [E] drückt,
 sieht immer eine Meldung. Klappt es, steht «Erledigt: <Ziel>» rechts. Klappt es nicht, sagt der Server warum

@@ -113,6 +113,64 @@ func test_5_knotenkunde_quest() -> void:
 	assert_eq(_state().quest_log.get_step("side_knotenkunde"), 3, "drei Knoten geknüpft, jetzt zur Eule")
 
 
+func test_5b_show_the_eule_a_knot() -> void:
+	var eule: Npc = null
+	for npc: Npc in get_tree().get_nodes_in_group(Npc.GROUP):
+		if npc.data.id == "npc_eule" and npc.is_visible_in_tree():
+			eule = npc
+	await _go_to(eule)
+	var talk: TalkResult = Server.request_talk(PLAYER_ID, eule)
+	assert_has(["samariterknoten", "achterknoten", "mastwurf"], talk.knot_exam, "die Eule wählt einen der drei Knoten")
+	assert_string_contains(talk.text, "Zeig mal", "sie spricht von der laufenden Aufgabe, nicht vom Wetter")
+	var knot: KnotData = GameData.get_knot(talk.knot_exam)
+	var other: String = "mastwurf" if knot.id != "mastwurf" else "achterknoten"
+	assert_false(Server.request_show_knot(PLAYER_ID, other, GameData.get_knot(other).order).ok, "nur der gewünschte Knoten zählt")
+	var panel: KnotPanel = _main.get_node("HUD/Root/Menus/KnotPanel")
+	Events.knot_exam_requested.emit(knot.id)
+	await wait_process_frames(2)
+	assert_true(panel.visible)
+	assert_false(panel._buttons.visible, "kein Tipp in der Prüfung")
+	panel.get_board().choose_point(knot.order[-1])
+	assert_false(panel.visible, "ein falscher Griff beendet die Prüfung")
+	assert_eq(_state().quest_log.get_progress("side_knotenkunde"), KnotExamObjective.MUST_PRACTISE)
+
+	talk = Server.request_talk(PLAYER_ID, eule)
+	assert_eq(talk.knot_exam, "", "zuerst üben")
+	assert_string_contains(talk.text, "Knotentafel")
+	await _go_to(_main.get_node("World/Interactables/KnotTableHeim"))
+	Server.request_tie_knot(PLAYER_ID, knot.id, knot.order)
+	assert_eq(_state().quest_log.get_progress("side_knotenkunde"), 0, "geübt")
+	await _go_to(eule)
+	talk = Server.request_talk(PLAYER_ID, eule)
+	Events.knot_exam_requested.emit(talk.knot_exam)
+	await wait_process_frames(2)
+	for point: int in GameData.get_knot(talk.knot_exam).order:
+		panel.get_board().choose_point(point)
+	assert_true(_state().quest_log.is_completed("side_knotenkunde"), "geschafft")
+	(_main.get_node("HUD") as Hud).close_panel()
+	Events.knots_requested.emit()
+	await wait_process_frames(2)
+	assert_true(panel._buttons.visible, "danach ist es wieder die normale Knotentafel")
+	(_main.get_node("HUD") as Hud).close_panel()
+
+
+func test_5c_print_page_of_a_knot() -> void:
+	var knots: Array[KnotData] = [GameData.get_knot("palstek")]
+	var picture := Image.create_empty(12, 8, false, Image.FORMAT_RGB8)
+	var pictures: Array[Image] = []
+	for step: int in knots[0].order.size():
+		pictures.append(picture)
+	var folder: String = "user://test_druck/"
+	var page: String = KnotPrint.write_page(knots, [KnotPrint.section_html(knots[0], pictures)], folder)
+	var html: String = FileAccess.get_file_as_string(page)
+	assert_eq(html.count("<li>"), knots[0].order.size(), "jeder Schritt steht da")
+	assert_eq(html.count("data:image/jpeg"), knots[0].order.size(), "jeder Schritt hat ein Bild")
+	for text: String in knots[0].step_texts:
+		assert_string_contains(html, text.xml_escape())
+	DirAccess.remove_absolute(page)
+	DirAccess.remove_absolute(folder)
+
+
 func test_6_map_and_compass() -> void:
 	var small := GameData.map.duplicate() as MapData
 	small.resolution = 48

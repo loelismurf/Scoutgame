@@ -3,7 +3,7 @@
 Arbeitsliste zum [Entwicklungsplan](documentation/konzept/09-entwicklungsplan.md). Nach jedem erledigten
 Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar, wo es weitergeht.
 
-**Nächster offener Punkt:** Programmiert ist alles, was nicht zurückgestellt ist. Als Nächstes prüft der Entwickler von Hand:
+**Nächster offener Punkt:** Liste «Fehler und Wünsche aus dem Spieltest» (28.12.2026) weiter unten abarbeiten. Danach prüft der Entwickler von Hand:
 [Prüfplan](documentation/spieltests/pruefplan.md) Teile U bis X (neu X21 bis X28: Grafik, Brunnen, Frisuren, Leute im Dorf, Direct3D 12, Vollbild, Hänger, Laden) und Heime O25 bis O28; Kurse zur Ersten Hilfe fachlich gegenlesen lassen; dann die ganze
 Geschichte (Kapitel 1–7) mit echten Personen spielen, dabei Geräusche anhören, die Knotentafel (E-089, E-095) mit einem echten Seil nachknüpfen,
 Baukosten messen und Mengen der Stufen-Abzeichen (E-075) prüfen.
@@ -286,6 +286,46 @@ Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
 - [x] Neue Dörfer: 92 Dörfer entstehen und wachsen von selbst, mit Strassen und Karte (E-057), Grundstücke darin (E-066). Weitere Dörfer,
   wenn alle voll sind, braucht es nicht mehr: Heime stehen frei, wo das Gelände passt (E-097, E-106)
 
+### Fehler und Wünsche aus dem Spieltest (Entwickler, 2026-12-28)
+Knoten
+- [x] Alle gemeldeten Fehler an Knoten und Bünden; Festziehen erst, wenn der Knoten so weit ist; «zusammenziehen» statt «würgen»
+- [x] Knotentafel: Anleitung pro Knoten zum Drucken, mit Bild und Text zu jedem Schritt
+- [x] Morse-Karte: Knopf «Drucken» öffnet das Blatt auch, wenn der Benutzerordner einen Gedankenstrich enthält
+- [x] Eule prüft in «Knotenkunde» einen der drei Knoten; nach einem Fehler zuerst wieder an die Knotentafel
+
+Aufgaben, Figuren und Feuer
+- [x] Beteiligte Figuren verweisen auf die laufende Aufgabe statt auf ihren üblichen Gruss
+- [ ] Tante Vreni und Eule: eigene Hinweistexte in Kapitel 1
+- [ ] Figuren bleiben stehen, solange man mit ihnen spricht
+- [ ] Falkenhügel von vorne begehbar
+- [ ] Feuerschale: verwittert bis Kapitel 1.5, Weg führt daran vorbei, Wassereimer, keine gelben Rechtecke, Eule setzt sich dazu
+- [ ] Laub im Dorfbrunnen sichtbar und nur, wenn es eine Aufgabe dazu gibt
+- [ ] Feuer nicht allein lassen: Warnung, löschen oder Feuerwache übergeben
+
+Theorie
+- [ ] Erste Hilfe: Ampel mit festen Farben, Texte zuordnen; Notruf als Ablauf (Wo, Wer, Was, Wie viele, Warten)
+- [ ] Theorie zu den Fragen und Kursen zum Nachlesen
+
+Bauen und Verein
+- [ ] Keine Vereinsräume im Eigenheim, grössere Bauplätze, Häkchen beim Erdgeschoss erst mit Haus
+- [ ] Pfadiheim teurer und nur mit Verein; Vereinskasse und Vereinskiste
+- [ ] Baumenü zeigt, was am Ort gebaut werden kann
+
+Welt und Karte
+- [ ] Strassennetz durchgehend verbunden
+- [ ] Endlose Welt aus dem Seed, Dörfer entstehen auf dem Server, mit Weg dorthin und Dorfkern mit Werkbank
+- [ ] Karte zeigt nur, was man selbst oder der Verein gefunden hat
+- [ ] Weniger Wegpunkte, ruhigere Entfernungszahl, Gehen mit offener Karte
+
+Werkzeuge, Bewegung, Geschichte
+- [ ] Taschenlampe als Gegenstand
+- [ ] Fällen mit Axt und Säge als Geschicklichkeitsspiel, kleine Bäume von Hand, Holz und Dauer nach Grösse, Werkzeugstufen
+- [ ] Laufbewegung natürlicher
+- [ ] Taufe als eigene Szene im Lager
+- [ ] Befehle: nach Hause, nach Lindwil, zu Kollegen (mit Zustimmung)
+- [ ] Warnung beim Streicheln fremder Pferde
+- [ ] Lagerbuch liegt im Dachstock von Tante Vreni
+
 ### Ausbau zur Alpha
 - [x] Erster Eindruck: Ladebild, Ankunft am Bahnhof mit Einleitung, Tastenhinweise, Startmenü → [Einstieg](documentation/gameplay/einstieg.md), E-078
 - [x] Grafik für 2K und 4K: Vektorsymbole, schärfere Icons, Feinstruktur in den Shadern, FSR 2 → [Grafikprofile](documentation/architecture/grafikprofile.md), E-079
@@ -440,3 +480,4 @@ Zielbild, Schritte und offene Fragen: [Bauen](documentation/gameplay/bauen.md).
 | 2026-12-27 | Direct3D 12 als wählbarer Grafiktreiber im Fenster «Grafik», Vulkan bleibt voreingestellt; Shader werden beim ersten Start bis zu 60 Sekunden vorbereitet. Kein Ruckler mehr bei Entdeckungen: Geschlossene Fenster bauen ihre Listen nicht mehr neu auf (E-122) → [Entscheid](documentation/architecture/entscheidungen.md) | GUT 702/702, Rauchtest und «Spiel verlassen» bestanden; Shader-Prüfung in Hoch mit Direct3D 12: 0; RTX 3060, Full HD, Hoch: Wald 12,2 → 11,2 ms, Dorf 9,5 → 8,4 ms, längstes Bild beim Entdecken 45 → 19 ms. Von Hand: Prüfplan X25 |
 | 2026-12-27 | Vollbild mit F11, Alt+Enter oder im Fenster «Grafik». Gespeichert wird im Hintergrund, ohne dass das Bild stockt. Weniger Rechenarbeit für Leute, Tiere, Bodenhöhen, Minikarte und Laub (E-123) → [Entscheid](documentation/architecture/entscheidungen.md) | GUT 708/708, Rauchtest und «Spiel verlassen» bestanden; Shader-Prüfung in Hoch 0; RTX 3060, Full HD, Hoch, Vulkan: Wald 12,3 → 11,2 ms, Dorf 9,7 → 9,3 ms, Skripte pro Physikschritt 0,8 → 0,3 ms, Pause beim automatischen Speichern 10–26 → 0,3 ms. Von Hand: Prüfplan X26 und X27 |
 | 2026-12-28 | Landschaft rechnet ein Kern in C++ (`native/`, nur Windows, sonst GDScript mit gleichem Ergebnis). Bodenbewuchs mit fertigen Listen pro Fleck, GDScript der Landschaft sparsamer, Ladebild wartet nicht mehr auf einzelne Flecken (E-124) → [Entscheid](documentation/architecture/entscheidungen.md) | GUT 715/715, Rauchtest und «Spiel verlassen» bestanden; 22 Zonen bitgleich mit vorher; RTX 3060, Full HD, Hoch: Laden 8,4–8,9 → 4,3–4,5 s, Dorf 9,2 → 7,6 ms und Wald 11,0 → 9,8 ms Grafikkarte pro Bild. Von Hand: Prüfplan X28 |
+| 2026-12-28 | Knoten nach Spieltest überarbeitet: Festziehen in Stufen, Karabiner und Stamm, Bünde richtig zusammengezogen. Anleitungen zum Drucken, Drucken der Morse-Karte behoben. Eule prüft einen Knoten. Figuren verweisen auf die laufende Aufgabe (`QuestObjective.reminder`, sonst aus der Beschreibung des Ziels) | Betroffene Tests bestanden (72), ganze Suite folgt am Schluss der Liste |

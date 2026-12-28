@@ -32,6 +32,11 @@ func refresh() -> void:
 		add_content(button)
 	if _talk.choose_pfadiname:
 		_add_pfadiname_choice()
+	if not _talk.knot_exam.is_empty():
+		var show_knot := Button.new()
+		show_knot.text = tr("Knoten zeigen: %s") % tr(GameData.get_knot(_talk.knot_exam).display_name)
+		show_knot.pressed.connect(func() -> void: Events.knot_exam_requested.emit(_talk.knot_exam))
+		add_content(show_knot)
 	if _talk.companion == "come":
 		var come := Button.new()
 		come.text = tr("%s, kommst du mit?") % _talk.npc_name

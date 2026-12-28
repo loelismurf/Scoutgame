@@ -20,5 +20,9 @@ func on_completed(inventory: Inventory) -> void:
 	inventory.remove(item.id, amount)
 
 
+func involves(id: String) -> bool:
+	return id == npc_id
+
+
 func get_type_name() -> String:
 	return "deliver"

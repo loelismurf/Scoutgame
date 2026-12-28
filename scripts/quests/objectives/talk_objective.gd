@@ -12,5 +12,9 @@ func update_progress(progress: int, event: QuestEvent, _inventory: Inventory) ->
 	return progress
 
 
+func involves(id: String) -> bool:
+	return id == npc_id
+
+
 func get_type_name() -> String:
 	return "talk"

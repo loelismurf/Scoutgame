@@ -210,6 +210,11 @@ func tie_knot(knot_id: String, sequence: PackedInt32Array) -> void:
 	_simple_action(&"knot", [knot_id, sequence])
 
 
+## Einer Figur einen Knoten zeigen (KnotPanel als Prüfung): die gewählten Punkte, auch wenn einer falsch war.
+func show_knot(knot_id: String, sequence: PackedInt32Array) -> void:
+	_simple_action(&"show_knot", [knot_id, sequence])
+
+
 ## Feuer gemacht (FirePanel): die Handgriffe in ihrer Reihenfolge an den Server. Die Flamme brennt sofort.
 func light_fire(fire: Campfire, sequence: PackedInt32Array) -> void:
 	fire.light()
@@ -663,11 +668,12 @@ func _run_action(player_id: int, action: StringName, args: Array) -> RequestResu
 					or (args[1] as PackedStringArray).size() > 32 or not args[2] is bool:
 				return refused
 			return Server.request_lesson(player_id, args[0], args[1], args[2])
-		&"knot":
+		&"knot", &"show_knot":
 			if args.size() != 2 or not args[0] is String or not args[1] is PackedInt32Array \
 					or (args[1] as PackedInt32Array).size() > 32:
 				return refused
-			return Server.request_tie_knot(player_id, args[0], args[1])
+			return Server.request_tie_knot(player_id, args[0], args[1]) if action == &"knot" \
+				else Server.request_show_knot(player_id, args[0], args[1])
 		&"fire":
 			if args.size() != 2 or not args[0] is NodePath or not args[1] is PackedInt32Array \
 					or (args[1] as PackedInt32Array).size() > 32:
@@ -848,7 +854,7 @@ func _send_talk(peer_id: int, talk_result: TalkResult) -> void:
 		offer_ids.append(quest.id)
 	if peer_id in multiplayer.get_peers():
 		_receive_talk.rpc_id(peer_id, talk_result.npc_id, talk_result.npc_name, talk_result.text, offer_ids,
-			talk_result.shop_id, talk_result.choose_pfadiname, talk_result.companion)
+			talk_result.shop_id, talk_result.choose_pfadiname, talk_result.companion, talk_result.knot_exam)
 
 
 func handle_accept_quest(peer_id: int, quest_id: String, reported_position: Vector3) -> bool:
@@ -1169,8 +1175,9 @@ func _receive_quest_completed(quest_id: String) -> void:
 
 @rpc("authority", "call_remote", "reliable")
 func _receive_talk(npc_id: String, npc_name: String, text: String, offer_ids: PackedStringArray,
-		shop_id: String, choose_pfadiname: bool, companion: String) -> void:
+		shop_id: String, choose_pfadiname: bool, companion: String, knot_exam: String) -> void:
 	var talk_result := TalkResult.new()
+	talk_result.knot_exam = knot_exam if GameData.get_knot(knot_exam) != null else ""
 	talk_result.companion = companion
 	talk_result.shop_id = shop_id
 	talk_result.choose_pfadiname = choose_pfadiname

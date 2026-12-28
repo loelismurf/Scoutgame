@@ -13,7 +13,8 @@ das Brett wackeln.
 
 **Die Knoten sind echt (E-089):** Jedes Seil (`KnotRope`) hat einen festen Weg aus Punkten mit x, y und Höhe. Ein Schritt lässt das
 Seil auf diesem Weg bis zum nächsten Punkt wachsen. Wo sich zwei Seile kreuzen, liegt das mit der grösseren Höhe vorne; Stangen
-haben ebenfalls eine Höhe, das Seil läuft davor oder dahinter durch. Beim Festziehen gleitet der Weg in `tight_path` über.
+haben ebenfalls eine Höhe, das Seil läuft davor oder dahinter durch. Beim Festziehen gleitet der Weg in `tight_paths` über. Grössere
+Knoten ziehen sich in mehreren Stufen fest (ein Weg pro Stufe); der Knopf dafür erscheint erst, wenn der Knoten so weit ist.
 `tests/unit/test_knot_shapes.gd` prüft entlang jedes Seils, ob jede Kreuzung zum echten Knoten passt.
 
 | Knoten | Brett | Wofür |
@@ -34,6 +35,13 @@ Woche, wie bei Jobs) und meldet das Quest-Ereignis `minigame_done` mit `knot:<id
 **Neuer Zieltyp `minigame`** (`MinigameObjective`): `minigame_id = "knot:mastwurf"` (bestimmter Knoten) oder
 `"knot:*"` (irgendeiner), `amount` = wie oft. Beispiel: Nebenaufgabe «Knotenkunde» der Eule
 (`data/quests/side/side_knotenkunde.tres`, nach der Taufe).
+
+**Knoten vorführen** (`KnotExamObjective`): Eine Figur will einen von mehreren Knoten sehen. Im Gespräch erscheint der Knopf «Knoten
+zeigen: …», das Knotenfenster öffnet sich ohne Tipps. Ein falscher Punkt beendet die Prüfung; dann verlangt der Server zuerst eine
+Übung an der Knotentafel (`Client.show_knot` → `Server.request_show_knot`). Beispiel: letzter Schritt von «Knotenkunde».
+
+**Zum Ausdrucken** (`KnotPrint`): «Diesen Knoten drucken» und «Alle drucken» schreiben eine Seite mit Bild und Text zu jedem Schritt
+nach `user://` und öffnen sie im Browser. Ab `MANY_STEPS` Schritten stehen drei statt zwei Bilder nebeneinander.
 
 ## 1b. Feuer machen (Feuerschale)
 

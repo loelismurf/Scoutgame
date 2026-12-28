@@ -35,6 +35,9 @@ var show_hint: bool = false:
 		show_hint = value
 		queue_redraw()
 
+## Für den Ausdruck (KnotPrint): weisser Grund, keine Punkte und kein Rahmen.
+var for_print: bool = false
+
 var _shake: float = 0.0
 var _hint_time: float = 0.0
 # Wie weit jedes Seil gerade gezeichnet ist (Index auf der glatten Linie) und wie fest der Knoten ist: 0 = locker,
@@ -157,7 +160,7 @@ func _to_screen(point: Vector2) -> Vector2:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), BACKGROUND)
+	draw_rect(Rect2(Vector2.ZERO, size), Color.WHITE if for_print else BACKGROUND)
 	if knot != null:
 		_update_lines()
 		if knot.prop == KnotData.Prop.TRUNK:
@@ -169,6 +172,9 @@ func _draw() -> void:
 			_draw_pole(pole)
 			lowest = pole.height
 		_draw_ropes(lowest, INF)
+	if for_print:
+		return
+	if knot != null:
 		_draw_points()
 	draw_rect(Rect2(Vector2.ZERO, size), FRAME, false, 3.0)
 

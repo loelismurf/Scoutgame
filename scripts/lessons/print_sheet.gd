@@ -56,19 +56,36 @@ static func write_files(id: String, folder: String = FOLDER) -> String:
 	var page: String = PAGE.format({"title": TranslationServer.translate(title(id)), "svg": svg,
 		"button": TranslationServer.translate("Drucken"),
 		"hint": TranslationServer.translate("Skalierung 100 % oder «Tatsächliche Grösse» wählen, dann der gestrichelten Linie nach ausschneiden.")})
-	DirAccess.make_dir_recursive_absolute(folder)
-	var page_path: String = folder + source.get_file().get_basename() + ".html"
-	for entry: Array in [[folder + source.get_file(), svg], [page_path, page]]:
-		var file := FileAccess.open(entry[0], FileAccess.WRITE)
-		if file == null:
-			push_error("PrintSheet: Kann %s nicht schreiben." % entry[0])
-			return ""
-		file.store_string(entry[1])
-		file.close()
-	return page_path
+	if write_file(folder + source.get_file(), svg).is_empty():
+		return ""
+	return write_file(folder + source.get_file().get_basename() + ".html", page)
+
+
+## Schreibt eine Textdatei und gibt ihren Pfad zurück (leer = ging nicht).
+static func write_file(path: String, text: String) -> String:
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		push_error("PrintSheet: Kann %s nicht schreiben." % path)
+		return ""
+	file.store_string(text)
+	file.close()
+	return path
 
 
 static func open_for_printing(id: String) -> void:
-	var page_path: String = write_files(id)
-	if not page_path.is_empty():
-		OS.shell_open("file:///" + ProjectSettings.globalize_path(page_path).uri_encode().replace("%2F", "/").replace("%3A", ":"))
+	open_page(write_files(id))
+
+
+## Öffnet eine geschriebene Druckseite im Browser und sagt, was passiert ist.
+## Der Pfad geht so an Windows, wie er ist: Als Adresse (file:///…) findet Windows den Ordner nicht, weil im Namen des
+## Spiels ein Gedankenstrich steht.
+static func open_page(page_path: String) -> void:
+	if page_path.is_empty():
+		Events.system_message.emit(TranslationServer.translate("Die Druckseite liess sich nicht schreiben."))
+		return
+	var real_path: String = ProjectSettings.globalize_path(page_path)
+	if OS.shell_open(real_path) == OK:
+		Events.system_message.emit(TranslationServer.translate("Die Druckseite öffnet sich in deinem Browser."))
+	else:
+		Events.system_message.emit(TranslationServer.translate("Öffne diese Datei zum Drucken: %s") % real_path)
