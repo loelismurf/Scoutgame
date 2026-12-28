@@ -116,7 +116,7 @@ Gebremst haben vor allem die Dreiecke, nicht die Effekte. Diese drei Dinge halte
 - **Kleine Blöcke:** `PlantBlocks` stellt Gras, Farn und Blumen nur rund um die Kamera auf (`plant_block`, in Ultra 16 m). Für die ganze geladene
   Welt wären es mehr als 65'536 Zeichenblöcke; so viele kann Godot höchstens verwalten.
 - **Einfachere Schatten:** Bäume werfen den Schatten ihrer nächsten, gröberen Stufe (`simple_tree_shadows`).
-- **Dichtestufen am Boden:** `GroundCover` rechnet pro Fleck nur so viele Stücke, wie dort wachsen können, und in der Ferne weniger (`cover_thinning`). Das hilft auch «Hoch».
+- **Fertige Listen am Boden:** `GroundCover` gibt der Grafikkarte pro Fleck nur die Stücke, die dort wachsen, und in der Ferne weniger (`cover_thinning`, E-124). Das hilft allen Profilen.
 
 ## Modelle neu bauen
 

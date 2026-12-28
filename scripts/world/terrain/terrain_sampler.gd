@@ -53,6 +53,25 @@ class Tile:
 	var lots: Array[TerrainLot] = []
 
 
+# Der nächste Weg oder Bach bei einem Punkt. Wer viele Punkte rechnet, benutzt immer dasselbe Objekt: Eine neue Liste pro
+# Antwort wäre langsam, und Hintergrund-Threads warten beim Anlegen aufeinander.
+class NearestPath:
+	var edge: float = INF  # Abstand vom Rand (0 = auf dem Weg)
+	var is_water: bool = false
+
+	func look(paths: Array[Line], x: float, z: float, max_distance: float) -> void:
+		edge = INF
+		is_water = false
+		var here := Vector2(x, z)
+		for path: Line in paths:
+			if not path.bounds.grow(max_distance).has_point(here):
+				continue
+			var distance: float = TerrainSampler._distance_to(path, x, z) - path.width * 0.5
+			if distance < edge:
+				edge = distance
+				is_water = path.is_water
+
+
 var data: WorldData
 ## Punkte (x, z, Radius), an denen nichts gestreut wird (Sammelstellen, Figuren …). Vor dem Laden setzen.
 var keep_clear: Array[Vector3] = []:
@@ -186,9 +205,18 @@ func _core_rect() -> Rect2:
 	return Rect2(-_core, -_core, _core * 2.0, _core * 2.0)
 
 
-# Was rund um den Punkt liegt. Wird beim ersten Mal zusammengesucht und dann behalten.
+## In welchem Feld liegt der Punkt? Wer viele Punkte der Reihe nach rechnet, holt sich das Feld nur, wenn es wechselt (tile_for).
+static func tile_key(x: float, z: float) -> Vector2i:
+	return Vector2i(floori(x / TILE_SIZE), floori(z / TILE_SIZE))
+
+
+# Was rund um den Punkt liegt.
 func _tile(x: float, z: float) -> Tile:
-	var key := Vector2i(floori(x / TILE_SIZE), floori(z / TILE_SIZE))
+	return tile_for(tile_key(x, z))
+
+
+## Was in und um ein Feld liegt. Wird beim ersten Mal zusammengesucht und dann behalten.
+func tile_for(key: Vector2i) -> Tile:
 	_lock.lock()
 	var tile: Tile = _tiles.get(key)
 	_lock.unlock()
@@ -241,11 +269,11 @@ func _build_tile(key: Vector2i) -> Tile:
 
 
 ## Steht hier ein Spielobjekt, um das herum nichts wachsen soll?
-func is_kept_clear(x: float, z: float) -> bool:
-	for spot: Vector3 in _tile(x, z).keep_clear:
+func is_kept_clear_in(tile: Tile, x: float, z: float) -> bool:
+	for spot: Vector3 in tile.keep_clear:
 		if Vector2(x, z).distance_to(Vector2(spot.x, spot.y)) < spot.z:
 			return true
-	for lot: TerrainLot in _tile(x, z).lots:
+	for lot: TerrainLot in tile.lots:
 		if lot.distance_to(x, z) < LOT_CLEARANCE:
 			return true
 	return false
@@ -263,7 +291,11 @@ func is_soft_ground(x: float, z: float, height: float) -> bool:
 
 ## Höhe des Bodens an (x, z).
 func height_at(x: float, z: float) -> float:
-	var tile: Tile = _tile(x, z)
+	return height_in(_tile(x, z), x, z)
+
+
+## Wie height_at, wenn das Feld schon bekannt ist. Dieselbe Rechnung steht für ganze Zonen in native/src/land.cpp (Land::height).
+func height_in(tile: Tile, x: float, z: float) -> float:
 	var height: float = shape_height(data, x, z, tile.hills)
 	if planner != null:
 		height += planner.hills_at(x, z)
@@ -307,17 +339,9 @@ func slope_degrees_at(x: float, z: float) -> float:
 
 ## Abstand zum nächsten Weg oder Bach, gemessen vom Rand (0 = auf dem Weg). Zweiter Wert: ist es Wasser?
 func path_clearance(x: float, z: float, max_distance: float = 30.0) -> Array:
-	var best: float = INF
-	var water: bool = false
-	for path: Line in _tile(x, z).paths:
-		var grown: Rect2 = path.bounds.grow(max_distance)
-		if not grown.has_point(Vector2(x, z)):
-			continue
-		var edge: float = _distance_to(path, x, z) - path.width * 0.5
-		if edge < best:
-			best = edge
-			water = path.is_water
-	return [best, water]
+	var nearest := NearestPath.new()
+	nearest.look(_tile(x, z).paths, x, z, max_distance)
+	return [nearest.edge, nearest.is_water]
 
 
 ## Nächster Punkt (x, z) eines Bachs in der Nähe; INF, wenn keiner da ist.
@@ -346,8 +370,12 @@ func is_hard_path(x: float, z: float) -> bool:
 
 ## Abstand zum Rand der nächsten Schlucht (negativ = in der Schlucht).
 func gorge_clearance(x: float, z: float) -> float:
+	return gorge_clearance_in(_tile(x, z), x, z)
+
+
+func gorge_clearance_in(tile: Tile, x: float, z: float) -> float:
 	var best: float = INF
-	for gorge: Gorge in _tile(x, z).gorges:
+	for gorge: Gorge in tile.gorges:
 		if gorge.bounds.has_point(Vector2(x, z)):
 			best = minf(best, _nearest_on_line(gorge.points, x, z).x - gorge.source.rim_half_width)
 	return best
@@ -385,7 +413,11 @@ func pushed_off_paving(point: Vector2) -> Vector2:
 
 ## Liegt der Punkt unter dem Wasserspiegel eines Sees?
 func is_under_lake(x: float, z: float, height: float, margin: float = 0.0) -> bool:
-	for hill: TerrainHill in _tile(x, z).hills:
+	return is_under_lake_in(_tile(x, z), x, z, height, margin)
+
+
+func is_under_lake_in(tile: Tile, x: float, z: float, height: float, margin: float = 0.0) -> bool:
+	for hill: TerrainHill in tile.hills:
 		if hill.has_water and height < hill.water_level + margin \
 				and Vector2(x, z).distance_to(hill.center) < hill.radius:
 			return true
@@ -394,7 +426,11 @@ func is_under_lake(x: float, z: float, height: float, margin: float = 0.0) -> bo
 
 ## Wasserspiegel des Sees an diesem Punkt; −INF, wenn hier kein See ist.
 func lake_level_at(x: float, z: float) -> float:
-	for hill: TerrainHill in _tile(x, z).hills:
+	return lake_level_in(_tile(x, z), x, z)
+
+
+func lake_level_in(tile: Tile, x: float, z: float) -> float:
+	for hill: TerrainHill in tile.hills:
 		if hill.has_water and Vector2(x, z).distance_to(hill.center) < hill.radius:
 			return hill.water_level
 	return -INF
@@ -416,6 +452,10 @@ func is_forest(x: float, z: float) -> bool:
 
 ## Wald im offenen Land: über 0 = Wald, darunter offene Flur. Am Rand des Tannentals schliesst er an dessen Wälder an.
 func wild_forest(x: float, z: float) -> float:
+	return wild_forest_in(_tile(x, z), x, z)
+
+
+func wild_forest_in(tile: Tile, x: float, z: float) -> float:
 	if _wild == null or _wild.forest_noise == null:
 		return -1.0
 	var value: float = _wild.forest_noise.get_noise_2d(x, z) + edge_noise(x, z) * 0.3 - _wild.forest_threshold
@@ -423,19 +463,24 @@ func wild_forest(x: float, z: float) -> float:
 	if near > 0.0:
 		var wooded: bool = x < -_core or (z < -_core * 0.4)
 		value = lerpf(value, 0.35 if wooded else -0.35, near)
-	for pad: TerrainPad in _tile(x, z).pads:  # Dörfer stehen auf Lichtungen
+	for pad: TerrainPad in tile.pads:  # Dörfer stehen auf Lichtungen
 		var to_center: float = pad.center.distance_to(Vector2(x, z))
 		value = minf(value, lerpf(-0.4, 0.5, smoothstep(pad.radius * 0.9, pad.radius + pad.falloff + 10.0, to_center)))
-	for lot: TerrainLot in _tile(x, z).lots:
+	for lot: TerrainLot in tile.lots:
 		value = minf(value, lerpf(-0.4, 0.5, smoothstep(0.0, lot.falloff + 4.0, lot.distance_to(x, z))))
 	return value
 
 
 ## Wie stark ein Punkt zu einer Lichtung oder Weide gehört (0 = nein, 1 = ganz).
 func meadow_amount(x: float, z: float) -> float:
+	return meadow_amount_in(_tile(x, z), x, z, edge_noise(x, z))
+
+
+## Mit bekanntem Feld und schon gerechnetem Rauschen (edge_noise).
+func meadow_amount_in(tile: Tile, x: float, z: float, edge: float) -> float:
 	var amount: float = 0.0
-	for meadow: TerrainMeadow in _tile(x, z).meadows:
-		amount = maxf(amount, meadow.amount_at(x, z, edge_noise(x, z)))
+	for meadow: TerrainMeadow in tile.meadows:
+		amount = maxf(amount, meadow.amount_at(x, z, edge))
 	return amount
 
 
@@ -464,8 +509,17 @@ func is_tree_free(x: float, z: float) -> bool:
 func ground_weights(x: float, z: float, height: float, slope_degrees: float) -> PackedFloat32Array:
 	var weights: PackedFloat32Array = PackedFloat32Array()
 	weights.resize(data.ground_layers.size())
+	paint_ground(weights, _tile(x, z), NearestPath.new(), x, z, height, slope_degrees)
+	return weights
+
+
+## Wie ground_weights, schreibt aber in eine vorhandene Liste. Dieselbe Rechnung steht für ganze Zonen in
+## native/src/land.cpp (Land::paint_ground).
+func paint_ground(weights: PackedFloat32Array, tile: Tile, nearest: NearestPath, x: float, z: float, height: float,
+		slope_degrees: float) -> void:
+	weights.fill(0.0)
 	_paint(weights, _ground, 1.0)
-	_paint(weights, _forest_floor, forest_amount(x, z))
+	_paint(weights, _forest_floor, _forest_amount_in(tile, x, z))
 	var blend_h: float = data.ground_blend_height
 	var blend_a: float = data.ground_blend_angle
 	_paint(weights, _high_ground,
@@ -473,28 +527,38 @@ func ground_weights(x: float, z: float, height: float, slope_degrees: float) -> 
 	_paint(weights, _steep,
 		smoothstep(data.steep_angle - blend_a, data.steep_angle + blend_a, slope_degrees))
 	var snow: float = smoothstep(data.snow_height - blend_h, data.snow_height + blend_h, height)
-	snow *= 1.0 - smoothstep(data.steep_angle + 5.0, data.steep_angle + 15.0, slope_degrees)
+	if snow > 0.0:
+		snow *= 1.0 - smoothstep(data.steep_angle + 5.0, data.steep_angle + 15.0, slope_degrees)
 	_paint(weights, _snow, snow)
-	_paint(weights, _shore, shore_amount(x, z, height))
-	return weights
+	_paint(weights, _shore, _shore_amount_in(tile, nearest, x, z, height))
 
 
 ## Wie stark ein Punkt zum Wald gehört (0 = Wiese, 1 = Waldboden), mit weichem Waldrand.
 func forest_amount(x: float, z: float) -> float:
+	return _forest_amount_in(_tile(x, z), x, z)
+
+
+func _forest_amount_in(tile: Tile, x: float, z: float) -> float:
 	if _wild != null and is_wild(x, z):
-		return smoothstep(-0.05, 0.05, wild_forest(x, z))
+		return smoothstep(-0.05, 0.05, wild_forest_in(tile, x, z))
 	if _forest == null or not _forest.area.has_point(Vector2(x, z)):
 		return 0.0
-	return smoothstep(_forest.noise_threshold - 0.08, _forest.noise_threshold + 0.08, edge_noise(x, z)) * (1.0 - meadow_amount(x, z))
+	var edge: float = edge_noise(x, z)
+	return smoothstep(_forest.noise_threshold - 0.08, _forest.noise_threshold + 0.08, edge) * (1.0 - meadow_amount_in(tile, x, z, edge))
 
 
 ## Wie stark ein Punkt zum Ufer eines Baches oder Sees gehört (0 = trocken, 1 = Ufer).
 func shore_amount(x: float, z: float, height: float) -> float:
+	return _shore_amount_in(_tile(x, z), NearestPath.new(), x, z, height)
+
+
+func _shore_amount_in(tile: Tile, nearest: NearestPath, x: float, z: float, height: float) -> float:
 	var amount: float = 0.0
-	var clearance: Array = path_clearance(x, z, BANK_WIDTH + 2.0)
-	if clearance[1]:
-		amount = 1.0 - smoothstep(BANK_WIDTH - 1.0, BANK_WIDTH + 1.0, clearance[0])
-	for hill: TerrainHill in _tile(x, z).hills:
+	if not tile.paths.is_empty():
+		nearest.look(tile.paths, x, z, BANK_WIDTH + 2.0)
+		if nearest.is_water:
+			amount = 1.0 - smoothstep(BANK_WIDTH - 1.0, BANK_WIDTH + 1.0, nearest.edge)
+	for hill: TerrainHill in tile.hills:
 		if hill.has_water and Vector2(x, z).distance_to(hill.center) < hill.radius:
 			amount = maxf(amount, 1.0 - smoothstep(hill.water_level + 0.2, hill.water_level + 1.2, height))
 	return amount
@@ -568,7 +632,7 @@ func _nearest_on_line(points: PackedVector2Array, x: float, z: float) -> Vector2
 	return Vector2(best, best_along / maxf(walked, 0.001))
 
 
-func _distance_to(path: Line, x: float, z: float) -> float:
+static func _distance_to(path: Line, x: float, z: float) -> float:
 	var points: PackedVector2Array = path.points
 	var point: Vector2 = Vector2(x, z)
 	var best: float = INF

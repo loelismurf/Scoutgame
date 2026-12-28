@@ -1,0 +1,10 @@
+; Der Rechenkern in C++ (native/README.md). Fehlt er für ein System, rechnet das Spiel dasselbe mit GDScript.
+[configuration]
+
+entry_symbol = "scoutcore_init"
+compatibility_minimum = "4.8"
+reloadable = false
+
+[libraries]
+
+windows.x86_64 = "res://native/bin/scoutcore.windows.x86_64.dll"

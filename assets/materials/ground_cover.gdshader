@@ -1,7 +1,7 @@
 // Kleinkram am Boden (Gras, Klee, Blümchen, Kiesel, Zweige, Laub) rund um die Kamera.
 //
-// Jeder Fleck von 16 × 16 m benutzt dieselbe Liste von Stellen. Hier, auf der Grafikkarte, bekommt jedes Stück seine Höhe
-// aus der Höhenkarte der Zone und verschwindet, wo der Boden nicht passt (Weg, Pflaster, Haus) oder die Kamera zu weit weg ist.
+// Das Skript GroundCover gibt pro Fleck nur die Stücke her, die dort wachsen. Hier, auf der Grafikkarte, bekommt jedes seine Höhe
+// aus der Höhenkarte der Zone und verschwindet, wo ein neues Haus steht, Schnee liegt oder die Kamera zu weit weg ist.
 //   INSTANCE_CUSTOM = vier Zufallszahlen pro Stück; UV: x = Höhe im Halm (0 Boden, 1 Spitze), y = Blüte
 //   cover_map: Rot = Wiese, Grün = Wald, Blau = steinig, Alpha = ungemäht (Skript GroundCover)
 shader_type spatial;

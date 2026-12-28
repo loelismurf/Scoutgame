@@ -72,3 +72,47 @@ func test_better_profiles_show_more() -> void:
 	for profile: GraphicsProfile in Graphics.profiles():
 		assert_gt(profile.cover_distance, previous, profile.id)
 		previous = profile.cover_distance
+
+
+func test_lists_hold_every_piece_once_and_far_visible_ones_first() -> void:
+	var layer: CoverLayer = load("res://data/world/cover/gras_kurz.tres")
+	var whole: Array[PackedFloat32Array] = GroundCover._make_lists(layer, 7000, 1.0, 1.0, 1)
+	var quarters: Array[PackedFloat32Array] = GroundCover._make_lists(layer, 7000, 1.0, 1.0, 2)
+	assert_eq(whole[0].size() / GroundCover.NUMBERS_PER_PIECE, int(layer.per_square_meter * GroundCover.TILE_SIZE * GroundCover.TILE_SIZE))
+	var sum: int = 0
+	for part: int in 4:
+		var list: PackedFloat32Array = quarters[part]
+		sum += list.size()
+		var last: float = 0.0
+		var is_sorted: bool = true
+		var is_inside: bool = true
+		for at: int in range(0, list.size(), GroundCover.NUMBERS_PER_PIECE):
+			is_sorted = is_sorted and list[at + GroundCover.VANISHES] >= last - 0.00001
+			last = list[at + GroundCover.VANISHES]
+			is_inside = is_inside and Vector2i(int(list[at + 3] / 8.0), int(list[at + 11] / 8.0)) == Vector2i(part % 2, part / 2)
+		assert_true(is_sorted, "Teil %d: sortiert" % part)
+		assert_true(is_inside, "Teil %d: nur Stücke aus diesem Viertel" % part)
+	assert_eq(sum, whole[0].size(), "kein Stück doppelt oder verloren")
+
+
+func test_only_growing_pieces_are_drawn() -> void:
+	var layer: CoverLayer = load("res://data/world/cover/gras_kurz.tres")
+	var list: PackedFloat32Array = GroundCover._make_lists(layer, 7000, 1.0, 1.0, 1)[0]
+	var side: int = 64
+	var map: PackedByteArray = []
+	map.resize(side * side * 4)  # überall 0: nichts wächst
+	var bare: int = GroundCover.pick(list, map, side, Vector2.ZERO, Vector3(1, 0, 0)).size()
+	assert_lt(bare, list.size() / 100, "auf kahlem Boden (fast) nichts")
+	map.fill(255)
+	assert_eq(GroundCover.pick(list, map, side, Vector2.ZERO, Vector3(1, 0, 0)).size(), list.size(), "auf der Wiese alles")
+	map.fill(128)
+	var half: float = float(GroundCover.pick(list, map, side, Vector2.ZERO, Vector3(1, 0, 0)).size()) / list.size()
+	assert_between(half, 0.48, 0.58, "bei halbem Bewuchs etwa die Hälfte")
+
+
+func test_fewer_pieces_far_away() -> void:
+	var list: PackedFloat32Array = GroundCover._make_lists(load("res://data/world/cover/gras_weit.tres"), 7003, 1.0, 1.0, 1)[0]
+	var all: int = list.size() / GroundCover.NUMBERS_PER_PIECE
+	assert_eq(GroundCover._count_until(list, GroundCover.share_at(0.0, 1.0)), all, "nah: alle")
+	assert_between(GroundCover._count_until(list, GroundCover.share_at(0.75, 1.0)), 1, all - 1, "weiter weg: ein Teil")
+	assert_eq(GroundCover._count_until(list, GroundCover.share_at(1.2, 1.0)), 0, "ausser Reichweite: keines")

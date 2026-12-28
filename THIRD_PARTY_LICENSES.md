@@ -10,6 +10,7 @@ offizielle Logos von PBS, WOSM oder WAGGGS (Abzeichen: nur mit Erlaubnis, siehe 
 | Inhalt | Pfad im Projekt | Quelle (URL) | Autor | Lizenz | Namensnennung nötig? | Datum geprüft |
 |---|---|---|---|---|---|---|
 | Godot Engine | (Engine, nicht im Repo) | https://godotengine.org | Godot-Mitwirkende | MIT | im Spiel-Abspann | – |
+| Godot-Schnittstelle für Erweiterungen (`gdextension_interface.h`, unverändert aus Godot 4.8 ausgegeben) | `native/src/gdextension_interface.h` | https://godotengine.org | Godot-Mitwirkende | MIT (Text in der Datei) | wie Godot Engine | 2026-12-28 |
 | Open Sans (Schrift, in Godot eingebaut; Buchstaben als Umrisse im Morsebaum) | `assets/print/morsebaum_a6.svg` | https://github.com/googlefonts/opensans | The Open Sans Project Authors | SIL Open Font License 1.1 | nein (Schrift selbst liegt nicht bei) | 2026-12-27 |
 | GUT – Godot Unit Test 9.7.1 (Test-Framework, nur Entwicklung) | `addons/gut/` | https://github.com/bitwes/Gut/releases/tag/v9.7.1 | Tom «Butch» Wesley und Mitwirkende | MIT (`addons/gut/LICENSE.md`) | nein (Lizenztext bleibt im Ordner) | 2026-12-19 |
 | eCamp v3 (Lagerplaner, läuft als eigener Docker-Dienst neben dem Spielserver; kein Code im Spiel) | (nicht im Repo; Klon ausserhalb, `ECAMP_SOURCE` in `server/.env`) | https://github.com/ecamp/ecamp3 | eCamp-Team und Mitwirkende | AGPL-3.0 (Quellcode muss Nutzenden angeboten werden, siehe `documentation/architecture/ecamp-integration.md` Abschnitt 7) | Name «eCamp» nur nach Absprache | 2026-12-20 |

@@ -119,6 +119,7 @@ Scoutgame/
 │   ├── textures/  materials/  animations/  audio/  icons/  fonts/
 │
 ├── localization/                 Übersetzungen als CSV (de, später fr, it, en)
+├── native/                       Rechenkern der Landschaft in C++ (Zusatz, E-124)
 ├── addons/                       Nur geprüfte, kostenlose Plugins (z. B. Test-Framework)
 ├── tests/                        Automatische Tests und Datenprüfungen
 └── documentation/                Diese Dokumentation
@@ -239,6 +240,7 @@ Umgesetzt in Block C, aktuelle Werte: [Grafikprofile](../architecture/grafikprof
   bleibt als Rückfall für «Sehr niedrig» und «Niedrig», damit schwache PCs spielbar bleiben (E-021).
 - **Grafiktreiber (E-122):** Forward+ läuft mit Vulkan; unter Windows ist auch Direct3D 12 wählbar.
 - **Vollbild (E-123):** F11, Alt+Enter oder im Fenster «Grafik»; voreingestellt ist das Fenster.
+- **Rechenkern (E-124):** Die Landschaft rechnet ein kleiner Kern in C++ (`native/`). Fehlt er für ein System, rechnet GDScript dasselbe, nur langsamer.
 
 
 Zusätzlich: Auflösungs-Skalierung (50–100 %, später FSR), FPS-Begrenzung, V-Sync.

@@ -32,6 +32,10 @@ const TRUNK_HEIGHT: float = 4.0
 const COLLISION_PIECES: int = 8
 ## So viele Bodenschichten kann der Shader mischen (2 × 4 Kanäle).
 const MAX_GROUND_LAYERS: int = 8
+## Zahlen pro Streu-Objekt in der Liste von _find_spots.
+const SPOT_NUMBERS: int = 8
+## Kantenlänge der Quadrate (Meter), in denen freizuhaltende Stellen gesucht werden.
+const FREE_SQUARE: float = 8.0
 
 
 ## Ganze Zone berechnen. detailed = false: nur grober Boden für die Fernansicht. plant_block: Kantenlänge der Blöcke, in denen
@@ -41,14 +45,14 @@ static func build(sampler: TerrainSampler, zone: Vector2i, detailed: bool, veget
 	var data: WorldData = sampler.data
 	var rect: Rect2 = data.zone_rect(zone)
 	var step: float = data.grid_step if detailed else data.far_grid_step
-	var heights: PackedFloat32Array = _height_grid(sampler, rect, step)
+	var land: PackedFloat64Array = NativeCore.describe(sampler, rect, step)  # leer = GDScript rechnet
+	var heights: PackedFloat32Array = _height_grid(sampler, rect, step, land)
 	var result: Dictionary = {"zone": zone, "detailed": detailed, "rect": rect,
-		"terrain": _terrain(sampler, rect, step, heights, _lot_cells(sampler, rect, step) if detailed else {})}
+		"terrain": _terrain(sampler, rect, step, heights, _lot_cells(sampler, rect, step) if detailed else {}, land)}
 	if detailed:
-		var grid: Dictionary = {"heights": heights, "rect": rect, "step": step}
 		result.collision = _collision_pieces(result.terrain, _lot_cells(sampler, rect, step))
 		result.paths = _paths(sampler, rect)
-		result.merge(_scatter(sampler, rect, vegetation_density, grid, plant_block, extra_layers))
+		result.merge(_scatter(sampler, rect, vegetation_density, heights, step, plant_block, extra_layers, land))
 	return result
 
 
@@ -75,11 +79,12 @@ static func grid_height(vertices: PackedVector3Array, rect: Rect2, step: float, 
 	return vertices[first + count + 1].y * (u + v - 1.0) + vertices[first + count].y * (1.0 - u) + vertices[first + 1].y * (1.0 - v)
 
 
-## Normale und Bodenschicht-Anteile der Bodendreiecke an (x, z) – genau so, wie der Boden dort
+## Höhe, Normale und Bodenschicht-Anteile der Bodendreiecke an (x, z) – genau so, wie der Boden dort
 ## gezeichnet wird. «cache» (leer übergeben) spart Rechnung, wenn viele Punkte nahe beieinander liegen.
-## Ergebnis: {"normal": Vector3, "weights": PackedFloat32Array}
+## Ergebnis: {"height": wie surface_height, "normal": Vector3, "weights": PackedFloat32Array}
 static func surface_look(sampler: TerrainSampler, x: float, z: float, cache: Dictionary = {}) -> Dictionary:
 	var step: float = sampler.data.grid_step
+	var height: float = 0.0
 	var normal: Vector3 = Vector3.ZERO
 	var weights: PackedFloat32Array = PackedFloat32Array()
 	weights.resize(sampler.data.ground_layers.size())
@@ -89,11 +94,12 @@ static func surface_look(sampler: TerrainSampler, x: float, z: float, cache: Dic
 		if not cache.has(point):
 			cache[point] = _corner_look(sampler, point.x, point.y, step)
 		var look: Dictionary = cache[point]
+		height += look.height * share
 		normal += (look.normal as Vector3) * share
 		var corner_weights: PackedFloat32Array = look.weights
 		for i: int in weights.size():
 			weights[i] += corner_weights[i] * share
-	return {"normal": normal.normalized(), "weights": weights}
+	return {"height": height, "normal": normal.normalized(), "weights": weights}
 
 
 # Die drei Ecken des Bodendreiecks unter (x, z) mit ihrem Anteil (baryzentrisch): [[Vector2, float], …].
@@ -108,12 +114,12 @@ static func _triangle_corners(step: float, x: float, z: float) -> Array:
 		[Vector2(x0 + step, z0), 1.0 - v]]
 
 
-# Normale und Anteile an einem Rasterpunkt (gleiche Rechnung wie in _terrain).
+# Höhe, Normale und Anteile an einem Rasterpunkt (gleiche Rechnung wie in _terrain).
 static func _corner_look(sampler: TerrainSampler, x: float, z: float, step: float) -> Dictionary:
 	var normal: Vector3 = _normal_from_heights(step, sampler.height_at(x - step, z), sampler.height_at(x + step, z),
 		sampler.height_at(x, z - step), sampler.height_at(x, z + step))
 	var height: float = sampler.height_at(x, z)
-	return {"normal": normal, "weights": sampler.ground_weights(x, z, height, _slope_of(normal))}
+	return {"height": height, "normal": normal, "weights": sampler.ground_weights(x, z, height, _slope_of(normal))}
 
 
 # Weiche Normale aus den vier Nachbarhöhen (links, rechts, vorne, hinten) im Abstand «step».
@@ -125,57 +131,35 @@ static func _slope_of(normal: Vector3) -> float:
 	return rad_to_deg(acos(clampf(normal.y, -1.0, 1.0)))
 
 
-static func _height_grid(sampler: TerrainSampler, rect: Rect2, step: float) -> PackedFloat32Array:
+# Höhe an jedem Rasterpunkt. «land» (hier und unten): Ergebnis von NativeCore.describe; ist die Liste nicht leer, rechnet C++.
+static func _height_grid(sampler: TerrainSampler, rect: Rect2, step: float, land: PackedFloat64Array = []) -> PackedFloat32Array:
+	if not land.is_empty():
+		return NativeCore.height_grid(land, sampler, rect, step)
 	var count: int = int(round(rect.size.x / step)) + 1
 	var heights: PackedFloat32Array = PackedFloat32Array()
 	heights.resize(count * count)
+	var place: Vector2i = Vector2i.MAX
+	var tile: TerrainSampler.Tile = null
 	for row: int in count:
+		var z: float = rect.position.y + row * step
 		for column: int in count:
-			heights[row * count + column] = sampler.height_at(rect.position.x + column * step, rect.position.y + row * step)
+			var x: float = rect.position.x + column * step
+			var here: Vector2i = TerrainSampler.tile_key(x, z)
+			if here != place:
+				place = here
+				tile = sampler.tile_for(place)
+			heights[row * count + column] = sampler.height_in(tile, x, z)
 	return heights
 
 
 # Boden mit weichen Normalen: Jeder Rasterpunkt hat eine Normale und Bodenschicht-Anteile; die Dreiecke
 # übernehmen sie an ihren Ecken, die Grafikkarte blendet dazwischen weich über.
-static func _terrain(sampler: TerrainSampler, rect: Rect2, step: float, heights: PackedFloat32Array, open_cells: Dictionary = {}) -> Dictionary:
+static func _terrain(sampler: TerrainSampler, rect: Rect2, step: float, heights: PackedFloat32Array, open_cells: Dictionary = {},
+		land: PackedFloat64Array = []) -> Dictionary:
 	var count: int = int(round(rect.size.x / step)) + 1
-	# 1. Pro Rasterpunkt: Normale, Farbe (Schichten 0–3) und CUSTOM0 (Schichten 4–7).
-	var point_normals: PackedVector3Array = PackedVector3Array()
-	var point_colors: PackedColorArray = PackedColorArray()
-	var point_custom: PackedColorArray = PackedColorArray()
-	point_normals.resize(count * count)
-	point_colors.resize(count * count)
-	point_custom.resize(count * count)
-	for row: int in count:
-		for column: int in count:
-			var x: float = rect.position.x + column * step
-			var z: float = rect.position.y + row * step
-			var height: float = heights[row * count + column]
-			# Am Zonenrand liegen Nachbarn ausserhalb: dann direkt rechnen, damit die Ränder zusammenpassen.
-			var left: float = heights[row * count + column - 1] if column > 0 else sampler.height_at(x - step, z)
-			var right: float = heights[row * count + column + 1] if column < count - 1 else sampler.height_at(x + step, z)
-			var back: float = heights[(row - 1) * count + column] if row > 0 else sampler.height_at(x, z - step)
-			var front: float = heights[(row + 1) * count + column] if row < count - 1 else sampler.height_at(x, z + step)
-			var normal: Vector3 = _normal_from_heights(step, left, right, back, front)
-			var weights: PackedFloat32Array = sampler.ground_weights(x, z, height, _slope_of(normal))
-			point_normals[row * count + column] = normal
-			point_colors[row * count + column] = _weights_color(weights, 0)
-			point_custom[row * count + column] = _weights_color(weights, 4)
-	# 2. Ecken: eine pro Rasterpunkt, die Dreiecke teilen sie sich.
-	var vertices: PackedVector3Array = PackedVector3Array()
-	var custom: PackedFloat32Array = PackedFloat32Array()
-	vertices.resize(count * count)
-	custom.resize(count * count * 4)
-	for row: int in count:
-		for column: int in count:
-			var point: int = row * count + column
-			vertices[point] = Vector3(rect.position.x + column * step, heights[point], rect.position.y + row * step)
-			var extra: Color = point_custom[point]
-			custom[point * 4] = extra.r
-			custom[point * 4 + 1] = extra.g
-			custom[point * 4 + 2] = extra.b
-			custom[point * 4 + 3] = extra.a
-	# 3. Dreiecke: zwei pro Rasterfeld. Ecken a (0/0), b (1/0), c (0/1), d (1/1); Dreiecke a-b-c und b-d-c.
+	# 1. Pro Rasterpunkt: Lage, Normale, Farbe (Schichten 0–3) und CUSTOM0 (Schichten 4–7). Die Dreiecke teilen sich die Punkte.
+	var look: Array = _ground_look(sampler, rect, step, heights, land)
+	# 2. Dreiecke: zwei pro Rasterfeld. Ecken a (0/0), b (1/0), c (0/1), d (1/1); Dreiecke a-b-c und b-d-c.
 	var cells: int = count - 1
 	var indices: PackedInt32Array = PackedInt32Array()
 	indices.resize(cells * cells * 6)
@@ -193,7 +177,53 @@ static func _terrain(sampler: TerrainSampler, rect: Rect2, step: float, heights:
 			indices[index + 5] = a + count
 			index += 6
 	indices.resize(index)
-	return {"vertices": vertices, "normals": point_normals, "colors": point_colors, "custom0": custom, "indices": indices}
+	return {"vertices": look[0], "normals": look[1], "colors": look[2], "custom0": look[3], "indices": indices}
+
+
+# [Lagen, Normalen, Anteile der Schichten 0–3, Anteile der Schichten 4–7] aller Rasterpunkte.
+static func _ground_look(sampler: TerrainSampler, rect: Rect2, step: float, heights: PackedFloat32Array, land: PackedFloat64Array) -> Array:
+	if not land.is_empty():
+		return NativeCore.ground_look(land, sampler, rect, step, heights)
+	var count: int = int(round(rect.size.x / step)) + 1
+	var vertices: PackedVector3Array = PackedVector3Array()
+	var normals: PackedVector3Array = PackedVector3Array()
+	var colors: PackedColorArray = PackedColorArray()
+	var custom: PackedFloat32Array = PackedFloat32Array()
+	vertices.resize(count * count)
+	normals.resize(count * count)
+	colors.resize(count * count)
+	custom.resize(count * count * 4)
+	# Diese drei werden für jeden Punkt neu gefüllt statt neu angelegt.
+	var weights: PackedFloat32Array = PackedFloat32Array()
+	weights.resize(MAX_GROUND_LAYERS)
+	var nearest := TerrainSampler.NearestPath.new()
+	var tile: TerrainSampler.Tile = null
+	var place: Vector2i = Vector2i.MAX
+	for row: int in count:
+		var z: float = rect.position.y + row * step
+		for column: int in count:
+			var x: float = rect.position.x + column * step
+			var here: Vector2i = TerrainSampler.tile_key(x, z)
+			if here != place:
+				place = here
+				tile = sampler.tile_for(place)
+			var at: int = row * count + column
+			var height: float = heights[at]
+			# Am Zonenrand liegen Nachbarn ausserhalb: dann direkt rechnen, damit die Ränder zusammenpassen.
+			var left: float = heights[at - 1] if column > 0 else sampler.height_at(x - step, z)
+			var right: float = heights[at + 1] if column < count - 1 else sampler.height_at(x + step, z)
+			var back: float = heights[at - count] if row > 0 else sampler.height_at(x, z - step)
+			var front: float = heights[at + count] if row < count - 1 else sampler.height_at(x, z + step)
+			var normal: Vector3 = _normal_from_heights(step, left, right, back, front)
+			sampler.paint_ground(weights, tile, nearest, x, z, height, _slope_of(normal))
+			vertices[at] = Vector3(x, height, z)
+			normals[at] = normal
+			colors[at] = Color(weights[0], weights[1], weights[2], weights[3])
+			custom[at * 4] = weights[4]
+			custom[at * 4 + 1] = weights[5]
+			custom[at * 4 + 2] = weights[6]
+			custom[at * 4 + 3] = weights[7]
+	return [vertices, normals, colors, custom]
 
 
 # Felder, die zu einem Grundstück gehören: Dort zeichnet HomePlot den Boden selbst (Spalte, Zeile → true).
@@ -236,11 +266,10 @@ static func _collision_pieces(terrain: Dictionary, open_cells: Dictionary = {}) 
 
 # Vier Schicht-Anteile ab «first» als Farbe (r, g, b, a); fehlende Schichten sind 0.
 static func _weights_color(weights: PackedFloat32Array, first: int) -> Color:
-	var channels: Array[float] = [0.0, 0.0, 0.0, 0.0]
-	for i: int in 4:
-		if first + i < weights.size():
-			channels[i] = weights[first + i]
-	return Color(channels[0], channels[1], channels[2], channels[3])
+	var color := Color(0.0, 0.0, 0.0, 0.0)
+	for i: int in mini(4, weights.size() - first):
+		color[i] = weights[first + i]
+	return color
 
 
 # Wege als Bänder knapp über dem Boden, Bäche als Wasserbänder. Ein Stück gehört zu der Zone,
@@ -357,7 +386,7 @@ static func _add_ground_band(target: Dictionary, sampler: TerrainSampler, rect: 
 				var point: Vector2 = sampler.pushed_off_paving(samples[i] + side * offsets[j])
 				var look: Dictionary = surface_look(sampler, point.x, point.y, look_cache)
 				section.append({
-					"position": Vector3(point.x, surface_height(sampler, point.x, point.y) + band_lift(path, j), point.y),
+					"position": Vector3(point.x, look.height + band_lift(path, j), point.y),
 					"normal": look.normal,
 					"weights": look.weights,
 					"uv": Vector2(offsets[j], minf(travelled, length - travelled))})
@@ -451,87 +480,60 @@ static func resample(points: PackedVector2Array) -> PackedVector2Array:
 	return result
 
 
-# Streu-Objekte: ein Kandidat pro Rasterzelle (Zellgrösse = spacing), zufällig verschoben, aber für
-# dieselbe Zelle immer gleich. Dadurch passt der Bewuchs über Zonengrenzen hinweg zusammen.
-static func _scatter(sampler: TerrainSampler, rect: Rect2, vegetation_density: float, grid: Dictionary, plant_block: float,
-		extra_layers: Array[ScatterLayer]) -> Dictionary:
+# Streu-Objekte (Bäume, Steine, Gras …): Wo sie stehen, sagt _find_spots; hier werden sie nach Szene und Block sortiert.
+static func _scatter(sampler: TerrainSampler, rect: Rect2, vegetation_density: float, heights: PackedFloat32Array, step: float,
+		plant_block: float, extra_layers: Array[ScatterLayer], land: PackedFloat64Array = []) -> Dictionary:
 	var data: WorldData = sampler.data
 	var instances: Dictionary = {}  # "Schicht:Szene:BlockX:BlockZ" → Array[Transform3D]
 	var plants: Dictionary[Vector2i, PackedStringArray] = {}  # Block in der Welt → Schlüssel der kleinen Pflanzen darin
 	var spot_ids: Dictionary = {}  # wie «instances», nur abbaubare Schichten: feste Kennung pro Objekt
 	var colliders: Array[Vector4] = []  # x, y, z, Radius
 	var collider_ids: PackedStringArray = []  # Kennung zu jedem Stamm (leer = nicht abbaubar)
-	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	var has_lake: bool = not sampler.lakes_in(rect).is_empty()
+	var in_wild: bool = sampler.is_wild(rect.get_center().x, rect.get_center().y)
 	var layers: Array[ScatterLayer] = data.scatter_layers + extra_layers
-	var free_spots: Array[Vector3] = []  # x, z, Umkreis: Hier wächst keine Zier, sonst fände man die Sammelstelle nicht
+	var free_spots: PackedVector3Array = []  # x, z, Umkreis: Hier wächst keine Zier, sonst fände man die Sammelstelle nicht
 	var order: Array = range(layers.size()).filter(func(index: int) -> bool: return layers[index].keeps_free > 0.0)
 	order.append_array(range(layers.size()).filter(func(index: int) -> bool: return layers[index].keeps_free <= 0.0))
 	for layer_index: int in order:
 		var layer: ScatterLayer = layers[layer_index]
-		if layer.scenes.is_empty():
-			continue
-		if layer.grows_in_lake() and not has_lake:
-			continue
-		var in_wild: bool = sampler.is_wild(rect.get_center().x, rect.get_center().y)
-		if in_wild and layer.in_wildland == ScatterLayer.InWildland.NO:
+		if layer.scenes.is_empty() or (layer.grows_in_lake() and not has_lake) \
+				or (in_wild and layer.in_wildland == ScatterLayer.InWildland.NO):
 			continue
 		var area: Rect2 = rect if in_wild else layer.area.intersection(rect)
 		if area.size.x <= 0.0 or area.size.y <= 0.0:
 			continue
-		var block: float = plant_block if layer.is_small_plant() else CHUNK_SIZE
+		var is_small: bool = layer.is_small_plant()
+		var block: float = plant_block if is_small else CHUNK_SIZE
 		var density: float = vegetation_density if layer.follows_vegetation_setting else 1.0
-		for cell_z: int in range(int(floor(area.position.y / layer.spacing)), int(ceil(area.end.y / layer.spacing))):
-			for cell_x: int in range(int(floor(area.position.x / layer.spacing)), int(ceil(area.end.x / layer.spacing))):
-				rng.seed = hash(Vector3i(layer.seed, cell_x, cell_z))
-				var x: float = (cell_x + rng.randf()) * layer.spacing
-				var z: float = (cell_z + rng.randf()) * layer.spacing
-				var keep: float = rng.randf()
-				var scene_index: int = rng.randi_range(0, layer.scenes.size() - 1)
-				var yaw: float = rng.randf() * TAU
-				var size: float = rng.randf_range(layer.min_scale, layer.max_scale)
-				if keep >= density or not area.has_point(Vector2(x, z)):
-					continue
-				if not _may_grow(sampler, layer, x, z):
-					continue
-				if layer.is_decoration() and _is_kept_free(free_spots, x, z):
-					continue
-				var height: float = _grid_height(grid, x, z)
-				if not layer.grows_in_snow and height > data.snow_height:
-					continue
-				if layer.grows_in_lake():
-					var level: float = sampler.lake_level_at(x, z)
-					var depth: float = level - height
-					if depth < layer.lake_depth.x or depth > layer.lake_depth.y:
-						continue
-				elif sampler.is_under_lake(x, z, height, 0.3):
-					continue
-				if _grid_slope(grid, x, z) > layer.max_slope:
-					continue
-				if layer.floats:
-					height = sampler.lake_level_at(x, z)
-				var chunk: Vector2i = Vector2i(int((x - rect.position.x) / block), int((z - rect.position.y) / block))
-				var key: String = "%d:%d:%d:%d" % [layer_index, scene_index, chunk.x, chunk.y]
-				if not instances.has(key):
-					instances[key] = []
-					if layer.is_small_plant():
-						var place: Vector2i = Vector2i((rect.position / block).round()) + chunk
-						if not plants.has(place):
-							plants[place] = PackedStringArray()
-						plants[place].append(key)
-				var basis: Basis = Basis(Vector3.UP, yaw).scaled(Vector3.ONE * size)
-				(instances[key] as Array).append(Transform3D(basis, Vector3(x, height, z)))
-				var spot_id: String = ""
-				if layer.harvest != null:
-					spot_id = "%d:%d:%d" % [layer.seed, cell_x, cell_z]
-					if not spot_ids.has(key):
-						spot_ids[key] = PackedStringArray()
-					spot_ids[key].append(spot_id)
-				if layer.keeps_free > 0.0:
-					free_spots.append(Vector3(x, z, layer.keeps_free))
-				if layer.collision_radius > 0.0:
-					colliders.append(Vector4(x, height, z, layer.collision_radius * size))
-					collider_ids.append(spot_id)
+		var spots: PackedFloat64Array = _find_spots(sampler, layer, area, density, rect, heights, step, in_wild, free_spots, land)
+		var lists: Dictionary[Vector3i, Array] = {}  # Szene, Block → die Liste in «instances» (ein Text als Schlüssel wäre langsam)
+		for at: int in range(0, spots.size(), SPOT_NUMBERS):
+			var place := Vector3(spots[at + 2], spots[at + 3], spots[at + 4])
+			var size: float = spots[at + 7]
+			var group := Vector3i(int(spots[at + 5]), int((spots[at + 2] - rect.position.x) / block), int((spots[at + 4] - rect.position.y) / block))
+			if not lists.has(group):
+				lists[group] = []
+				var new_key: String = _group_key(layer_index, group)
+				instances[new_key] = lists[group]
+				if is_small:
+					var world_block: Vector2i = Vector2i((rect.position / block).round()) + Vector2i(group.y, group.z)
+					if not plants.has(world_block):
+						plants[world_block] = PackedStringArray()
+					plants[world_block].append(new_key)
+			lists[group].append(Transform3D(Basis(Vector3.UP, spots[at + 6]).scaled(Vector3.ONE * size), place))
+			var spot_id: String = ""
+			if layer.harvest != null:
+				var key: String = _group_key(layer_index, group)
+				spot_id = "%d:%d:%d" % [layer.seed, int(spots[at]), int(spots[at + 1])]
+				if not spot_ids.has(key):
+					spot_ids[key] = PackedStringArray()
+				spot_ids[key].append(spot_id)
+			if layer.keeps_free > 0.0:
+				free_spots.append(Vector3(place.x, place.z, layer.keeps_free))
+			if layer.collision_radius > 0.0:
+				colliders.append(Vector4(place.x, place.y, place.z, layer.collision_radius * size))
+				collider_ids.append(spot_id)
 	var centers: Dictionary = {}
 	var buffers: Dictionary = {}
 	var near_blocks: Dictionary = {}  # wie «instances»: derselbe Block in kleinen Stücken (_near_blocks)
@@ -541,6 +543,75 @@ static func _scatter(sampler: TerrainSampler, rect: Rect2, vegetation_density: f
 		if not extra_layers.is_empty() and not layers[int(key.get_slice(":", 0))].is_small_plant():
 			near_blocks[key] = _near_blocks(instances[key])
 	return {"near_blocks": near_blocks, "scatter": instances, "plants": plants, "centers": centers, "buffers": buffers, "spot_ids": spot_ids, "colliders": colliders, "collider_ids": collider_ids}
+
+
+static func _group_key(layer_index: int, group: Vector3i) -> String:
+	return "%d:%d:%d:%d" % [layer_index, group.x, group.y, group.z]
+
+
+# Wo steht etwas aus dieser Schicht? Ein Kandidat pro Rasterzelle (Zellgrösse = spacing), zufällig verschoben, aber für dieselbe
+# Zelle immer gleich. Dadurch passt der Bewuchs über Zonengrenzen hinweg zusammen.
+# Ergebnis: SPOT_NUMBERS Zahlen pro Objekt (Zelle x, Zelle z, x, Höhe, z, Szene, Drehung, Grösse).
+# Die Bedingungen stehen so geordnet, dass die billigen zuerst kommen; das Ergebnis hängt nicht von der Reihenfolge ab.
+static func _find_spots(sampler: TerrainSampler, layer: ScatterLayer, area: Rect2, density: float, rect: Rect2,
+		heights: PackedFloat32Array, step: float, in_wild: bool, free_spots: PackedVector3Array,
+		land: PackedFloat64Array = []) -> PackedFloat64Array:
+	if not land.is_empty():
+		return NativeCore.find_spots(land, sampler, layer, area, density, rect, heights, step, in_wild, free_spots)
+	var snow_height: float = sampler.data.snow_height
+	var spots: PackedFloat64Array = []
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	var spacing: float = layer.spacing
+	var last_scene: int = layer.scenes.size() - 1
+	var in_lake: bool = layer.grows_in_lake()
+	var free_squares: Dictionary[Vector2i, PackedVector3Array] = {}
+	if layer.is_decoration():
+		free_squares = _by_square(free_spots)
+	var nearest := TerrainSampler.NearestPath.new()
+	var tile: TerrainSampler.Tile = null
+	var tile_place: Vector2i = Vector2i.MAX
+	for cell_z: int in range(int(floor(area.position.y / spacing)), int(ceil(area.end.y / spacing))):
+		for cell_x: int in range(int(floor(area.position.x / spacing)), int(ceil(area.end.x / spacing))):
+			rng.seed = hash(Vector3i(layer.seed, cell_x, cell_z))
+			var x: float = (cell_x + rng.randf()) * spacing
+			var z: float = (cell_z + rng.randf()) * spacing
+			if rng.randf() >= density or not area.has_point(Vector2(x, z)):
+				continue
+			var scene_index: int = rng.randi_range(0, last_scene)
+			var here: Vector2i = TerrainSampler.tile_key(x, z)
+			if here != tile_place:
+				tile_place = here
+				tile = sampler.tile_for(here)
+			if not _may_grow(sampler, layer, tile, nearest, in_wild, x, z):
+				continue
+			if not free_squares.is_empty() and _is_kept_free(free_squares, x, z):
+				continue
+			var height: float = _grid_height(heights, rect, step, x, z)
+			if not layer.grows_in_snow and height > snow_height:
+				continue
+			if in_lake:
+				var depth: float = sampler.lake_level_in(tile, x, z) - height
+				if depth < layer.lake_depth.x or depth > layer.lake_depth.y:
+					continue
+			elif sampler.is_under_lake_in(tile, x, z, height, 0.3):
+				continue
+			if _grid_slope(heights, rect, step, x, z) > layer.max_slope:
+				continue
+			if layer.floats:
+				height = sampler.lake_level_in(tile, x, z)
+			var yaw: float = rng.randf() * TAU
+			var size: float = rng.randf_range(layer.min_scale, layer.max_scale)
+			var at: int = spots.size()
+			spots.resize(at + SPOT_NUMBERS)
+			spots[at] = cell_x
+			spots[at + 1] = cell_z
+			spots[at + 2] = x
+			spots[at + 3] = height
+			spots[at + 4] = z
+			spots[at + 5] = scene_index
+			spots[at + 6] = yaw
+			spots[at + 7] = size
+	return spots
 
 
 # Ein Block in Stücken von NEAR_CHUNK_SIZE: [{"center", "buffer", "numbers": welche Objekte des Blocks}]
@@ -576,68 +647,102 @@ static func _instance_buffer(transforms: Array, center: Vector3) -> PackedFloat3
 	buffer.resize(transforms.size() * 12)
 	var at: int = 0
 	for transform: Transform3D in transforms:
-		var basis: Basis = transform.basis
+		var x: Vector3 = transform.basis.x
+		var y: Vector3 = transform.basis.y
+		var z: Vector3 = transform.basis.z
 		var origin: Vector3 = transform.origin - center
-		for axis: int in 3:
-			buffer[at] = basis.x[axis]
-			buffer[at + 1] = basis.y[axis]
-			buffer[at + 2] = basis.z[axis]
-			buffer[at + 3] = origin[axis]
-			at += 4
+		# Zeile für Zeile ausgeschrieben: Eine Schleife über die drei Achsen braucht doppelt so lange.
+		buffer[at] = x.x
+		buffer[at + 1] = y.x
+		buffer[at + 2] = z.x
+		buffer[at + 3] = origin.x
+		buffer[at + 4] = x.y
+		buffer[at + 5] = y.y
+		buffer[at + 6] = z.y
+		buffer[at + 7] = origin.y
+		buffer[at + 8] = x.z
+		buffer[at + 9] = y.z
+		buffer[at + 10] = z.z
+		buffer[at + 11] = origin.z
+		at += 12
 	return buffer
 
 
-static func _is_kept_free(spots: Array[Vector3], x: float, z: float) -> bool:
+# Freizuhaltende Stellen nach Quadraten von FREE_SQUARE Metern. So muss eine Pflanze nur die Stellen neben sich prüfen.
+static func _by_square(spots: PackedVector3Array) -> Dictionary[Vector2i, PackedVector3Array]:
+	var squares: Dictionary[Vector2i, PackedVector3Array] = {}
 	for spot: Vector3 in spots:
+		var first := Vector2i((Vector2(spot.x - spot.z, spot.y - spot.z) / FREE_SQUARE).floor())
+		var last := Vector2i((Vector2(spot.x + spot.z, spot.y + spot.z) / FREE_SQUARE).floor())
+		for x: int in range(first.x, last.x + 1):
+			for y: int in range(first.y, last.y + 1):
+				var square := Vector2i(x, y)
+				if not squares.has(square):
+					squares[square] = PackedVector3Array()
+				squares[square].append(spot)
+	return squares
+
+
+static func _is_kept_free(squares: Dictionary[Vector2i, PackedVector3Array], x: float, z: float) -> bool:
+	var square := Vector2i(floori(x / FREE_SQUARE), floori(z / FREE_SQUARE))
+	if not squares.has(square):
+		return false
+	for spot: Vector3 in squares[square]:
 		if absf(spot.x - x) < spot.z and absf(spot.y - z) < spot.z:
 			return true
 	return false
 
 
-static func _may_grow(sampler: TerrainSampler, layer: ScatterLayer, x: float, z: float) -> bool:
-	var in_wild: bool = sampler.is_wild(x, z)
+# Passt der Ort zur Schicht? Wald oder Wiese, Abstand zu Plätzen, Wegen, Schluchten, Spielobjekten und Grundstücken.
+static func _may_grow(sampler: TerrainSampler, layer: ScatterLayer, tile: TerrainSampler.Tile, nearest: TerrainSampler.NearestPath,
+		in_wild: bool, x: float, z: float) -> bool:
 	if in_wild and layer.in_wildland != ScatterLayer.InWildland.ANYWHERE:
-		var forest: float = sampler.wild_forest(x, z)
+		var forest: float = sampler.wild_forest_in(tile, x, z)
 		if forest <= 0.0 if layer.in_wildland == ScatterLayer.InWildland.FOREST else forest > -0.06:
 			return false
-	if layer.noise_threshold > -1.0 and not (in_wild and layer.in_wildland == ScatterLayer.InWildland.FOREST) \
-			and sampler.edge_noise(x, z) <= layer.noise_threshold:
+	var needs_noise: bool = layer.noise_threshold > -1.0 and not (in_wild and layer.in_wildland == ScatterLayer.InWildland.FOREST)
+	var asks_meadow: bool = layer.on_meadows != ScatterLayer.OnMeadows.ALSO
+	var edge: float = sampler.edge_noise(x, z) if needs_noise or (asks_meadow and not tile.meadows.is_empty()) else 0.0
+	if needs_noise and edge <= layer.noise_threshold:
 		return false
-	if layer.on_meadows != ScatterLayer.OnMeadows.ALSO \
-			and sampler.is_meadow(x, z) != (layer.on_meadows == ScatterLayer.OnMeadows.ONLY):
+	if asks_meadow and (sampler.meadow_amount_in(tile, x, z, edge) > 0.5) != (layer.on_meadows == ScatterLayer.OnMeadows.ONLY):
 		return false
-	if layer.avoids_pads and sampler.pad_clearance(x, z) < layer.clearance:
+	var here := Vector2(x, z)
+	var clearance: float = layer.clearance
+	for pad: TerrainPad in tile.pads:
+		var away: float = here.distance_to(pad.center)
+		if (layer.avoids_pads and away - pad.radius < clearance) or (pad.paved_radius > 0.0 and away < pad.paved_radius):
+			return false
+	if not tile.gorges.is_empty() and sampler.gorge_clearance_in(tile, x, z) < clearance:
 		return false
-	if sampler.is_paved(x, z) or sampler.gorge_clearance(x, z) < layer.clearance:
-		return false
-	var path: Array = sampler.path_clearance(x, z, layer.clearance + 2.0)
-	if path[0] < (maxf(layer.clearance, TerrainSampler.BANK_WIDTH) if path[1] else layer.clearance):
-		return false
-	return not sampler.is_kept_clear(x, z)
+	if not tile.paths.is_empty():
+		nearest.look(tile.paths, x, z, clearance + 2.0)
+		if nearest.edge < (maxf(clearance, TerrainSampler.BANK_WIDTH) if nearest.is_water else clearance):
+			return false
+	return not sampler.is_kept_clear_in(tile, x, z)
 
 
-static func _grid_height(grid: Dictionary, x: float, z: float) -> float:
-	var rect: Rect2 = grid.rect
-	var step: float = grid.step
-	var heights: PackedFloat32Array = grid.heights
-	var count: int = int(round(rect.size.x / step)) + 1
+# Höhe aus dem fertigen Raster einer Zone.
+static func _grid_height(heights: PackedFloat32Array, rect: Rect2, step: float, x: float, z: float) -> float:
+	var count: int = roundi(rect.size.x / step) + 1
 	var gx: float = (x - rect.position.x) / step
 	var gz: float = (z - rect.position.y) / step
 	var column: int = clampi(int(gx), 0, count - 2)
 	var row: int = clampi(int(gz), 0, count - 2)
 	var u: float = gx - column
 	var v: float = gz - row
-	var h00: float = heights[row * count + column]
-	var h10: float = heights[row * count + column + 1]
-	var h01: float = heights[(row + 1) * count + column]
-	var h11: float = heights[(row + 1) * count + column + 1]
+	var at: int = row * count + column
+	var h10: float = heights[at + 1]
+	var h01: float = heights[at + count]
 	if u + v <= 1.0:
+		var h00: float = heights[at]
 		return h00 + (h10 - h00) * u + (h01 - h00) * v
+	var h11: float = heights[at + count + 1]
 	return h11 + (h01 - h11) * (1.0 - u) + (h10 - h11) * (1.0 - v)
 
 
-static func _grid_slope(grid: Dictionary, x: float, z: float) -> float:
-	var step: float = grid.step
-	var dx: float = _grid_height(grid, x + step * 0.5, z) - _grid_height(grid, x - step * 0.5, z)
-	var dz: float = _grid_height(grid, x, z + step * 0.5) - _grid_height(grid, x, z - step * 0.5)
+static func _grid_slope(heights: PackedFloat32Array, rect: Rect2, step: float, x: float, z: float) -> float:
+	var half: float = step * 0.5
+	var dx: float = _grid_height(heights, rect, step, x + half, z) - _grid_height(heights, rect, step, x - half, z)
+	var dz: float = _grid_height(heights, rect, step, x, z + half) - _grid_height(heights, rect, step, x, z - half)
 	return rad_to_deg(atan(Vector2(dx, dz).length() / step))

@@ -50,6 +50,7 @@ Details: [Welt und Zonen](documentation/architecture/welt-und-zonen.md) ·
 |---|---|---|
 | Game Engine | [Godot 4.x](https://godotengine.org) (Standard-Version, **nicht** .NET) | MIT |
 | Programmiersprache | GDScript (in Godot enthalten) | – |
+| Rechenkern neu bauen (nur bei Änderungen in `native/src`) | Visual Studio mit C++-Werkzeugen, [Anleitung](native/README.md) | Community-Ausgabe kostenlos |
 | Externer Code-Editor (optional) | Visual Studio Code + Erweiterung «godot-tools» | MIT |
 | 3D-Modelle und Animationen | [Blender](https://www.blender.org) | GPL (erzeugte Dateien gehören dir) |
 | Versionskontrolle | [Git](https://git-scm.com) | GPL |
@@ -90,7 +91,8 @@ Neu anfangen: Spiel schliessen, diesen Ordner löschen. Details: [Persistenzmode
 Den Pfad zur Godot-Datei bei Bedarf anpassen. Am Ende muss `ALLE TESTS BESTANDEN` stehen.
 
 **Nach dem Holen neuer Dateien** (Texturen, Modelle, z. B. nach `git pull` oder einem Merge) zuerst einmal
-importieren – sonst melden die Tests «referenced non-existent resource». Das Öffnen im Editor tut dasselbe.
+importieren – sonst melden die Tests «referenced non-existent resource», und der Rechenkern in C++ ([native/](native/README.md))
+bleibt ausgeschaltet. Das Öffnen im Editor tut dasselbe.
 ```powershell
 & "D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe" --headless --path . --import
 ```

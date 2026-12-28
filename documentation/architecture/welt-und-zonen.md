@@ -93,7 +93,10 @@ Zusätzlich zu den Pflanzen der Streu-Schichten liegt rund um die Kamera **Klein
 und Laub ([E-059](entscheidungen.md)). Auf einer Wiese sind es rund 22 Stück pro Quadratmeter, vorher waren es 0,16.
 Seit E-079 kommen direkt vor der Kamera kurzes Gras, feine Steinchen, Nadeln und Waldkraut dazu: rund 60 Stück pro Quadratmeter.
 
-- Der Boden ist in Flecken von 16 × 16 m geteilt. Alle Flecken benutzen dieselbe Liste zufälliger Stellen.
+- Der Boden ist in Flecken von 16 × 16 m geteilt, für die dichtesten Sorten (Reichweite bis 20 m) in Flecken von 8 × 8 m. Die zufälligen
+  Stellen wiederholen sich alle 16 m.
+- Für jeden Fleck und jede Sorte liegt eine fertige Liste der Stücke im Arbeitsspeicher, die dort wirklich wachsen, zusammen 6 bis 20 MB
+  ([E-124](entscheidungen.md)). Sie ist danach sortiert, wie weit man ein Stück sieht: In der Ferne zeichnet die Grafikkarte nur den Anfang der Liste.
 - `CoverMap` rechnet pro Zone zwei kleine Karten: die Höhe und was wo wächst (Wiese, Wald, Steine). Auf Wegen, Plätzen, im
   Wasser und in Häusern wächst nichts.
 - Der Shader stellt jedes Stück auf die richtige Höhe, bewegt es im Wind und biegt es vor Füssen zur Seite.
@@ -108,6 +111,7 @@ Seit E-079 kommen direkt vor der Kamera kurzes Gras, feine Steinchen, Nadeln und
 
 | Teil | Datei | Aufgabe |
 |---|---|---|
+| Rechenkern | `native/`, `scripts/world/terrain/native_core.gd` | Dieselbe Rechnung wie `terrain_sampler.gd` und `zone_builder.gd` in C++, mehr als zehnmal so schnell ([Anleitung](../../native/README.md)). Fehlt er, rechnet GDScript |
 | Welt-Szene | `scenes/world/tannental.tscn` | Licht, Himmel, Nebel, `Landscape` (WorldStreamer) und alle Spielobjekte |
 | Weltdaten | `data/world/tannental.tres` (`WorldData`) | Grösse, Zonen, Gelände, Wege, Bewuchs, Materialien |
 | Gelände-Bausteine | `scripts/data_types/terrain_*.gd`, `scatter_layer.gd` | Anstieg, Hügel/See, ebene Fläche, Weg/Bach, Schlucht, Streu-Schicht |
@@ -152,6 +156,9 @@ Der Boden ist ein Raster mit 2 m Abstand, jedes Feld zwei Dreiecke. Jeder Raster
 Normale** aus den vier Nachbarhöhen (auch über Zonengrenzen hinweg), deshalb wirkt der Boden rund statt kantig.
 `ZoneBuilder.surface_height()` liefert genau die Höhe dieser Dreiecke; `GameWorld.ground_position()` nutzt
 sie für Spawn, Tests und das Hochholen eingesteckter Figuren.
+
+**Eine Formel ändern:** Höhen, Bodenschichten und Standorte stehen zweimal da, in GDScript und in `native/src/land.cpp`. Beide müssen auf das
+letzte Bit gleich sein ([Anleitung](../../native/README.md#eine-formel-ändern)); `test_native_core.gd` prüft es. Werte in `data/` darf man frei ändern.
 
 ### Bodenschichten und Texturen
 

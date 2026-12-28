@@ -1590,3 +1590,34 @@ Vorlage für neue Einträge:
 - **Weggelassen:** fertige Zonen auf der Festplatte. Das Laden wäre im Versuch rund 3 s kürzer. Eine Zone hängt aber von Gelände, Gebäuden, Pflanzendaten
   und Code ab. Ein übersehener Unterschied ergäbe Bäume in Häusern oder bei Server und Mitspielern verschiedene Abbaustellen.
 - Neue Downloads, Plugins oder Dienste: keine.
+
+## E-124: Landschaft in C++ gerechnet, Bodenbewuchs mit fertigen Listen, kürzeres Laden
+
+- Datum: 2026-12-28
+- Entscheid (Entwickler): Die Rechnung der Landschaft bekommt einen Kern in C++ ([Anleitung](../../native/README.md)). E-110 hatte das zurückgestellt, bis es
+  nötig wäre. Nötig ist es für 60 Bilder pro Sekunde nicht, aber es verkürzt das Laden und entlastet schwächere Prozessoren.
+- **Kern als Zusatz:** Fehlt er oder passt er nicht, rechnet GDScript dasselbe. Darum läuft das Spiel weiter auf jedem System; gebaut ist er für Windows.
+  Beide Fassungen müssen auf das letzte Bit gleich sein, sonst stünden Bäume bei Mitspielern an verschiedenen Orten. `test_native_core.gd` vergleicht sie.
+- Der Kern rechnet Höhen, Bodenschichten, Standorte und Kleinkram am Boden. Wege, Bewuchskarten und alles andere bleiben GDScript.
+- **Ohne godot-cpp:** Der Kern spricht direkt mit der Schnittstelle, die Godot selbst ausgibt. Es kommt kein fremdes Projekt dazu, nur die Datei
+  `gdextension_interface.h` (MIT).
+- **GDScript sparsamer:** Der Zonenaufbau holt die Umgebung eines Punkts einmal statt sechs- bis achtmal und legt keine kleinen Listen mehr an.
+- **Bodenbewuchs:** Pro Fleck liegt eine sortierte Liste der Stücke im Arbeitsspeicher, die dort wachsen. Vorher rechnete die Grafikkarte alle Stellen und
+  liess die meisten wieder verschwinden. Dichte Sorten mit kurzer Reichweite haben Flecken von 8 m; das ändert E-109 in diesem Punkt.
+- **Laden:** Der Bewuchs wartet nicht mehr Bild für Bild auf 80 einzelne Listen.
+- Gemessen (RTX 3060, i7-14700KF, Full HD, Vulkan, aus Godot gestartet):
+
+  | | vorher | nachher |
+  |---|---|---|
+  | Eine Zone rechnen, Mittel aus 22 | 493 ms | 69 ms (nur GDScript: rund 300 ms) |
+  | Ladezeit «Hoch» | 8,4 bis 8,9 s | 4,3 bis 4,5 s (als Exe 3,8 s, ohne den Kern 4,9 s) |
+  | Bodenstücke, die die Grafikkarte rechnet (Dorf, «Hoch») | 322 000 | 124 000 |
+  | Grafikkarte pro Bild: Dorf, «Hoch» | 9,2 ms | 7,6 ms |
+  | Wald, «Hoch» | 11,0 ms | 9,8 ms |
+  | Dorf, «Mittel» | 7,0 ms | 6,0 ms |
+  | Wald, «Ultra» | 15,0 ms | 13,2 ms |
+
+- Aussehen: in «Mittel» gleich. In «Hoch» und «Ultra» stehen in der Ferne gleich viele, aber teils andere Halme (unter 1 % der Bildpunkte).
+- Alternativen: godot-cpp (viel Fremdcode für vier Funktionen); den Kern zur Pflicht machen (dann läuft ohne passenden Bau gar nichts); mehr Threads
+  (gemessen langsamer); eigener Thread fürs Zeichnen (gemessen kein Gewinn).
+- Folgen: Wer eine Formel der Landschaft ändert, ändert sie zweimal und baut den Kern neu. Beim Wechsel der Godot-Version den Test laufen lassen.

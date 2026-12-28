@@ -1,23 +1,26 @@
 # Dichter Kleinkram am Boden rund um die Kamera: Gras, Klee, Blümchen, Kiesel, Zweige, Laub (CoverLayer).
 #
-# Der Boden ist in Flecken von 16 × 16 m geteilt. Jede Sorte hat EINE Liste zufälliger Stellen (MultiMesh), die alle Flecken
-# benutzen; wo ein Stück steht und ob es dort wächst, rechnet die Grafikkarte aus den Karten der Zone (CoverMap,
-# ground_cover.gdshader). Darum kostet Laufen fast nichts: Es werden nur Flecken umgehängt.
-# Alles Teure ist verteilt: Karten und Stellen entstehen im Hintergrund, Flecken hängt der Hauptthread nur BUDGET_USEC lang pro Bild um.
+# Der Boden ist in Flecken geteilt. Für jeden Fleck und jede Sorte gibt es im Arbeitsspeicher eine fertige Liste der Stücke, die
+# dort wirklich wachsen (pick, im Hintergrund). Die Liste ist danach sortiert, bis zu welcher Entfernung ein Stück zu sehen ist:
+# Weit weg zeichnet die Grafikkarte nur ihren Anfang. Höhe, Farbe und Wind rechnet sie aus den Karten der Zone (CoverMap,
+# ground_cover.gdshader).
+# Alles Teure ist verteilt: Karten und Listen entstehen im Hintergrund, der Hauptthread stellt nur BUDGET_USEC lang pro Bild Flecken auf.
 # Reines Aussehen: Auf dem Server ohne Bild und im Test ohne Fenster passiert nichts.
 class_name GroundCover
 extends Node3D
 
-const PATCH_SIZE: float = 16.0
+## Kantenlänge eines Felds (Meter). Pro Sorte und Dichtestufe gibt es zufällige Stellen für ein Feld, die sich überall wiederholen.
+const TILE_SIZE: float = 16.0
+## Sorten, die höchstens so weit zu sehen sind (Meter), haben kleinere Flecken: ein Viertelfeld statt eines ganzen. Diese Sorten sind
+## sehr dicht; mit grossen Flecken würden viele Stücke gerechnet, die schon zu weit weg sind.
+const SMALL_PATCH_REACH: float = 20.0
 ## Nach so vielen Metern Weg wird geprüft, welche Flecken nah genug sind.
-const CHECK_STEP: float = 4.0
+const CHECK_STEP: float = 2.0
 ## Unter diesem Bewuchs lohnt sich ein Fleck nicht.
 const LEAST_GROWTH: float = 0.012
-## Jede Sorte gibt es in mehreren Dichten. Ein Fleck nimmt die kleinste, die für seinen Bewuchs reicht: Auf einer Wiese rechnet
-## die Grafikkarte dann nicht Tausende Kiesel, die dort gar nicht liegen.
+## Jede Sorte gibt es in mehreren Dichten. Ein Fleck nimmt die kleinste, die für seinen Bewuchs reicht: Auf einer Wiese muss dann
+## niemand Tausende Kiesel durchsehen, die dort gar nicht liegen.
 const GROWTH_LEVELS: Array[float] = [0.06, 0.15, 0.3, 0.6, 1.0]
-## Ein weit entfernter Fleck enthält nur den Anteil der Stücke, die dort noch zu sehen sind.
-const FAR_SHARES: Array[float] = [0.35, 0.65, 1.0]
 ## Ab dieser Entfernung (Meter) genügen einfachere Halme und Kiesel.
 const SIMPLE_FROM: float = 8.0
 const SHADER: Shader = preload("res://assets/materials/ground_cover.gdshader")
@@ -27,25 +30,58 @@ const LAYER_FOLDER: String = "res://data/world/cover/"
 const MAX_DENSITY: float = 3.0
 ## Zahlen pro Stück in MultiMesh.buffer: 12 für die Lage, 4 eigene.
 const NUMBERS_PER_PIECE: int = 16
+## An dieser Stelle steht, ab welchem Bewuchs ein Stück erscheint (INSTANCE_CUSTOM.x) …
+const GROWS_FROM: int = 12
+## … und hier, wie früh es mit der Entfernung verschwindet (INSTANCE_CUSTOM.y): 0 = zuletzt.
+const VANISHES: int = 13
 const MAX_BLOCKERS: int = 16
 const MAX_WALKERS: int = 4
 const WALKER_REACH: float = 0.55
 ## So oft wird nachgeschaut, ob neue Gebäude im Gras stehen (Sekunden).
 const BLOCKER_SECONDS: float = 0.5
-## So lange darf das Umhängen der Flecken pro Bild dauern (Mikrosekunden). Die nächsten Flecken kommen zuerst.
+## So lange darf das Aufstellen der Flecken pro Bild dauern (Mikrosekunden). Die nächsten Flecken kommen zuerst.
 const BUDGET_USEC: int = 1000
+## Hinter dem Ladebild darf es ruckeln, dafür ist der Bewuchs schneller da.
+const HURRY_USEC: int = 15000
+## So viele Aufträge rechnen gleichzeitig im Hintergrund, mit höchstens so vielen Flecken pro Auftrag.
+const TASKS: int = 3
+const PATCHES_PER_TASK: int = 24
 
 
 # Karten und Materialien einer Zone.
 class ZoneCover:
+	var corner: Vector2 = Vector2.ZERO
 	var materials: Array[ShaderMaterial] = []
 	var task: int = -1
 	var images: Dictionary = {}
 	var low: float = 0.0
 	var high: float = 0.0
-	## Pro Fleck der stärkste Bewuchs (Wiese, Wald, steinig), Zeile für Zeile.
+	## Bewuchskarte (CoverMap) als Zahlen: vier pro Bildpunkt, Zeile für Zeile. Daraus lesen die Hintergrund-Threads.
+	var map: PackedByteArray = []
+	var map_side: int = 0
+	## Pro Feld der stärkste Bewuchs (Wiese, Wald, steinig), Zeile für Zeile.
 	var peaks: PackedVector3Array = []
-	var patches_per_side: int = 0
+	var tiles_per_side: int = 0
+
+
+# Ein Fleck einer Sorte.
+class Patch:
+	var pieces: PackedFloat32Array = []  # was hier wächst, NUMBERS_PER_PIECE Zahlen pro Stück; was am weitesten zu sehen ist, zuerst
+	var node: MultiMeshInstance3D = null  # null = noch nicht aufgestellt, oder hier wächst nichts
+	var is_simple: bool = false
+
+
+# Auftrag für den Hintergrund: diese Flecken rechnen. Alle Listen haben einen Eintrag pro Fleck.
+class PickJob:
+	var keys: Array[Vector3i] = []
+	var zones: Array[ZoneCover] = []  # aus dieser Karte wird gelesen
+	var corners: PackedVector2Array = []  # Ecke des Felds auf der Karte (Bildpunkte)
+	var levels: PackedInt32Array = []  # Dichtestufe (GROWTH_LEVELS)
+	var parts: Array[Vector2i] = []  # (Teile pro Feldseite, welcher Teil davon)
+	var results: Array[PackedFloat32Array] = []
+	var lists: Dictionary[Vector3i, Array] = {}  # die gemeinsamen Stellen (_lists)
+	var density: float = 1.0
+	var task: int = -1
 
 
 var streamer: WorldStreamer
@@ -67,22 +103,25 @@ var thinning: float = 0.0:
 ## Dichte: 1 = wie in data/world/cover/ angegeben (Grafikprofil: Bewuchs × Kleinkram).
 var density: float = 1.0:
 	set(value):
-		density = clampf(value, 0.0, MAX_DENSITY)
-		for mesh: MultiMesh in _meshes.values():
-			mesh.visible_instance_count = _visible_count(mesh)
+		value = clampf(value, 0.0, MAX_DENSITY)
+		if value != density:
+			density = value
+			_lists = {}  # laufende Aufträge behalten die alten
+			clear()
 
 var _layers: Array[CoverLayer] = []
-var _meshes: Dictionary[Vector4i, MultiMesh] = {}  # (Sorte, Dichtestufe, einfach?, Anteil in der Ferne) → Stellen; entsteht beim ersten Gebrauch
 var _shapes: Dictionary[Vector2i, ArrayMesh] = {}  # (Form, einfach?) → Mesh
-var _mesh_tasks: Dictionary[Vector4i, int] = {}  # Stellen, die gerade im Hintergrund entstehen
-var _mesh_buffers: Dictionary[Vector4i, PackedFloat32Array] = {}
-var _buffers_lock: Mutex = Mutex.new()
-var _old_tasks: Array[int] = []  # rechnen noch an Zonen, die schon weg sind
+var _lists: Dictionary[Vector3i, Array] = {}  # (Sorte, Dichtestufe, Teile pro Feldseite) → Stellen (_make_lists); entstehen beim ersten Gebrauch
+var _lists_lock: Mutex = Mutex.new()
+var _jobs: Array[PickJob] = []
+var _old_tasks: Array[int] = []  # rechnen noch an etwas, das niemand mehr braucht
 var _zones: Dictionary[Vector2i, ZoneCover] = {}
-var _patches: Dictionary[Vector2i, Array] = {}  # Fleck → MultiMeshInstance3D pro Sorte (null = zu weit weg)
-var _wanted: Dictionary[Vector2i, float] = {}  # Fleck → Entfernung bei der letzten Prüfung
-var _waiting: Array[Vector2i] = []  # Flecken, die noch geprüft werden müssen, der nächste zuletzt
-var _last_patch: Vector2i = Vector2i.MAX
+# Schlüssel eines Flecks: Ort (gezählt in Flecken dieser Sorte) und Sorte.
+var _patches: Dictionary[Vector3i, Patch] = {}
+var _wanted: Dictionary[Vector3i, float] = {}  # Fleck → Entfernung bei der letzten Prüfung
+var _waiting: Array[Vector3i] = []  # Flecken, die noch geprüft werden müssen, der nächste zuletzt
+var _missing: Array[Vector3i] = []  # Flecken, die noch gerechnet werden müssen, der nächste zuerst
+var _picking: Dictionary[Vector3i, bool] = {}  # Flecken, die gerade gerechnet werden
 var _last_check: Vector2 = Vector2.INF
 var _is_dirty: bool = true
 var _blocker_timer: float = 0.0
@@ -102,7 +141,8 @@ func _exit_tree() -> void:
 	for zone: ZoneCover in _zones.values():
 		if zone.task >= 0:
 			WorkerThreadPool.wait_for_task_completion(zone.task)
-	for task: int in _old_tasks + _mesh_tasks.values():
+	clear()
+	for task: int in _old_tasks:
 		WorkerThreadPool.wait_for_task_completion(task)
 
 
@@ -119,15 +159,21 @@ static func pieces_per_square_meter() -> float:
 func is_busy() -> bool:
 	if not is_processing() or distance <= 0.0:
 		return false
-	return _is_dirty or not _waiting.is_empty() or not _mesh_tasks.is_empty() or _zones.values().any(func(zone: ZoneCover) -> bool: return zone.task >= 0)
+	return _is_dirty or not _waiting.is_empty() or not _missing.is_empty() or not _jobs.is_empty() or _zones.values().any(func(zone: ZoneCover) -> bool: return zone.task >= 0)
 
 
 ## Alles wegräumen; im nächsten Bild entsteht es neu.
 func clear() -> void:
-	for patch: Array in _patches.values():
+	for patch: Patch in _patches.values():
 		_free_patch(patch)
 	_patches.clear()
 	_waiting.clear()
+	_missing.clear()
+	_picking.clear()
+	for job: PickJob in _jobs:  # was noch gerechnet wird, gilt nicht mehr
+		if job.task >= 0:
+			_old_tasks.append(job.task)
+	_jobs.clear()
 	_is_dirty = true
 
 
@@ -136,14 +182,12 @@ func _process(delta: float) -> void:
 	if camera == null or distance <= 0.0:
 		return
 	_finish_zones()
-	_finish_meshes()
 	var here := Vector2(camera.global_position.x, camera.global_position.z)
 	if here.distance_squared_to(_last_check) > CHECK_STEP * CHECK_STEP or _is_dirty:
 		_last_check = here
-		_last_patch = Vector2i((here / PATCH_SIZE).floor())
 		_is_dirty = false
 		_check_patches(here)
-	_update_patches()
+	_update_patches(Time.get_ticks_usec() + (HURRY_USEC if streamer.is_hurrying else BUDGET_USEC))
 	_update_walkers()
 	_blocker_timer -= delta
 	if _blocker_timer <= 0.0:
@@ -165,8 +209,8 @@ func _on_zone_unloaded(zone: Vector2i) -> void:
 	if _zones[zone].task >= 0:
 		_old_tasks.append(_zones[zone].task)  # nicht warten, das hielte das Bild an
 	_zones.erase(zone)
-	for key: Vector2i in _patches.keys():
-		if _zone_of_patch(key) == zone:
+	for key: Vector3i in _patches.keys():
+		if _zone_of(key) == zone:
 			_free_patch(_patches[key])
 			_patches.erase(key)
 	_is_dirty = true
@@ -177,6 +221,7 @@ func _request_zone(zone: Vector2i) -> void:
 	if result.is_empty():
 		return
 	var cover := ZoneCover.new()
+	cover.corner = (result.rect as Rect2).position
 	_zones[zone] = cover
 	var sampler: TerrainSampler = streamer.sampler
 	cover.task = WorkerThreadPool.add_task(_build_images.bind(cover, sampler, result), false, "Bodenbewuchs")
@@ -186,32 +231,34 @@ func _request_zone(zone: Vector2i) -> void:
 static func _build_images(cover: ZoneCover, sampler: TerrainSampler, result: Dictionary) -> void:
 	var images: Dictionary = CoverMap.build(sampler.for_thread(), result)
 	_find_peaks(cover, images.cover)
+	cover.map = (images.cover as Image).get_data()
+	cover.map_side = (images.cover as Image).get_width()
 	cover.images = images
 
 
-# Der stärkste Bewuchs in jedem Fleck, gelesen aus einem verkleinerten Bild (ein Bildpunkt pro 2 m).
+# Der stärkste Bewuchs in jedem Feld, gelesen aus einem verkleinerten Bild (ein Bildpunkt pro 2 m).
 static func _find_peaks(cover: ZoneCover, picture: Image) -> void:
 	const METERS: int = 2
 	var side: int = roundi(picture.get_width() / CoverMap.PIXELS_PER_METER)
 	var small: Image = picture.duplicate()
 	while small.get_width() > side / METERS:  # immer halbieren, so zählt jeder Bildpunkt mit
 		small.resize(small.get_width() / 2, small.get_height() / 2, Image.INTERPOLATE_BILINEAR)
-	cover.patches_per_side = roundi(side / PATCH_SIZE)
-	cover.peaks.resize(cover.patches_per_side * cover.patches_per_side)
+	cover.tiles_per_side = roundi(side / TILE_SIZE)
+	cover.peaks.resize(cover.tiles_per_side * cover.tiles_per_side)
 	var bytes: PackedByteArray = small.get_data()
 	var width: int = small.get_width()
-	var pixels: int = int(PATCH_SIZE) / METERS
+	var pixels: int = int(TILE_SIZE) / METERS
 	for y: int in small.get_height():
 		for x: int in width:
 			var at: int = (y * width + x) * 4
-			var patch: int = mini(y / pixels, cover.patches_per_side - 1) * cover.patches_per_side + mini(x / pixels, cover.patches_per_side - 1)
-			cover.peaks[patch] = cover.peaks[patch].max(Vector3(bytes[at], bytes[at + 1], bytes[at + 2]) / 255.0)
+			var tile: int = mini(y / pixels, cover.tiles_per_side - 1) * cover.tiles_per_side + mini(x / pixels, cover.tiles_per_side - 1)
+			cover.peaks[tile] = cover.peaks[tile].max(Vector3(bytes[at], bytes[at + 1], bytes[at + 2]) / 255.0)
 
 
-## So stark wächst diese Sorte an der besten Stelle des Flecks (0 = gar nicht). Leere Flecken werden gar nicht erst gezeichnet.
-func _growth_in(layer: CoverLayer, key: Vector2i, zone: Vector2i) -> float:
-	var spot := Vector2i((Vector2(key) * PATCH_SIZE - streamer.world_data.zone_rect(zone).position) / PATCH_SIZE)
-	var side: int = _zones[zone].patches_per_side
+## So stark wächst diese Sorte an der besten Stelle des Felds (0 = gar nicht). Wo nichts wächst, muss man gar nicht erst rechnen.
+func _growth_in(layer: CoverLayer, key: Vector3i, zone: Vector2i) -> float:
+	var spot := Vector2i((_corner_of(key) - streamer.world_data.zone_rect(zone).position) / TILE_SIZE)
+	var side: int = _zones[zone].tiles_per_side
 	if spot.x < 0 or spot.y < 0 or spot.x >= side or spot.y >= side:
 		return 1.0
 	return _zones[zone].peaks[spot.y * side + spot.x].dot(Vector3(layer.in_meadow, layer.in_forest, layer.on_stones))
@@ -279,133 +326,249 @@ func _make_materials(zone: Vector2i, cover: ZoneCover) -> void:
 # Flecken
 # --------------------------------------------------------------------------------------------
 
+## Kantenlänge der Flecken dieser Sorte.
+func _patch_size(index: int) -> float:
+	return TILE_SIZE if distance * _layers[index].reach > SMALL_PATCH_REACH else TILE_SIZE * 0.5
+
+
+## Nordwestliche Ecke (x, z) eines Flecks.
+func _corner_of(key: Vector3i) -> Vector2:
+	return Vector2(key.x, key.y) * _patch_size(key.z)
+
+
+func _zone_of(key: Vector3i) -> Vector2i:
+	var middle: Vector2 = _corner_of(key) + Vector2.ONE * _patch_size(key.z) * 0.5
+	return streamer.world_data.zone_of(Vector3(middle.x, 0.0, middle.y))
+
+
 # Welche Flecken sind nah genug? Zu weit entfernte verschwinden, alle anderen kommen in die Warteschlange.
 func _check_patches(here: Vector2) -> void:
-	var steps: int = ceili(distance / PATCH_SIZE) + 1
 	_wanted.clear()
-	for x: int in range(_last_patch.x - steps, _last_patch.x + steps + 1):
-		for z: int in range(_last_patch.y - steps, _last_patch.y + steps + 1):
-			var corner := Vector2(x, z) * PATCH_SIZE
-			var away: float = here.clamp(corner, corner + Vector2.ONE * PATCH_SIZE).distance_to(here)
-			if away < distance:
-				_wanted[Vector2i(x, z)] = away
-	for key: Vector2i in _patches.keys():
+	for index: int in _layers.size():
+		var size: float = _patch_size(index)
+		# Etwas Vorrat, denn bis zur nächsten Prüfung läuft die Kamera CHECK_STEP Meter weit.
+		var reach: float = minf(distance * _layers[index].reach + CHECK_STEP * 1.5, distance)
+		var first := Vector2i(((here - Vector2.ONE * reach) / size).floor())
+		var last := Vector2i(((here + Vector2.ONE * reach) / size).floor())
+		for x: int in range(first.x, last.x + 1):
+			for z: int in range(first.y, last.y + 1):
+				var corner := Vector2(x, z) * size
+				var away: float = here.clamp(corner, corner + Vector2.ONE * size).distance_to(here)
+				if away < reach:
+					_wanted[Vector3i(x, z, index)] = away
+	for key: Vector3i in _patches.keys():
 		if not _wanted.has(key):
 			_free_patch(_patches[key])
 			_patches.erase(key)
+	_missing.clear()
 	_waiting = _wanted.keys()
-	_waiting.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return _wanted[a] > _wanted[b])
+	_waiting.sort_custom(func(a: Vector3i, b: Vector3i) -> bool: return _wanted[a] > _wanted[b])
 
 
-func _update_patches() -> void:
-	var end: int = Time.get_ticks_usec() + BUDGET_USEC
+func _update_patches(end: int) -> void:
+	_finish_jobs(end)
 	while not _waiting.is_empty() and Time.get_ticks_usec() < end:
-		_update_patch(_waiting.pop_back())
+		var key: Vector3i = _waiting.pop_back()
+		if _patches.has(key):
+			_show(key)
+		elif not _picking.has(key) and _can_grow(key):
+			_missing.append(key)
+	while not _missing.is_empty() and _jobs.size() < TASKS:
+		_start_job()
 
 
-func _update_patch(key: Vector2i) -> void:
-	var zone: Vector2i = _zone_of_patch(key)
-	if not streamer.world_data.zone_rect(zone).has_point((Vector2(key) + Vector2(0.5, 0.5)) * PATCH_SIZE):
-		return  # ausserhalb der Welt
+# Gibt es hier etwas zu rechnen? Die Karten der Zone müssen da sein, und die Sorte muss dort überhaupt wachsen.
+func _can_grow(key: Vector3i) -> bool:
+	var zone: Vector2i = _zone_of(key)
+	if not streamer.world_data.zone_rect(zone).has_point(_corner_of(key) + Vector2.ONE * _patch_size(key.z) * 0.5):
+		return false  # ausserhalb der Welt
 	if not _zones.has(zone):
 		_request_zone(zone)
-		return
-	if _zones[zone].materials.is_empty():
-		return
-	if not _patches.has(key):
-		var empty: Array = []
-		empty.resize(_layers.size())
-		_patches[key] = empty
-	for index: int in _layers.size():
-		# Etwas Vorrat, denn bis zur nächsten Prüfung läuft die Kamera CHECK_STEP Meter weit.
-		var is_near: bool = _wanted[key] < distance * _layers[index].reach + CHECK_STEP * 1.5
-		var node: MultiMeshInstance3D = _patches[key][index]
-		if not is_near:
-			if node != null:
-				node.queue_free()
-				_patches[key][index] = null
-			continue
-		var growth: float = _growth_in(_layers[index], key, zone)
-		if growth <= LEAST_GROWTH:
-			continue
-		# Bis zur nächsten Prüfung kommt die Kamera höchstens CHECK_STEP Meter (und etwas) näher.
-		var share: float = share_at((_wanted[key] - CHECK_STEP * 1.5) / (distance * _layers[index].reach), thinning)
-		var mesh: MultiMesh = _mesh_for(index, growth, _wanted[key] > SIMPLE_FROM, share)
-		if mesh == null:
-			continue  # entsteht noch; bis dahin bleibt der Fleck, wie er ist
-		if node == null:
-			node = _add_patch(key, index, _zones[zone])
-			_patches[key][index] = node
-		if node.multimesh != mesh:
-			node.multimesh = mesh
+		return false
+	return not _zones[zone].materials.is_empty() and _growth_in(_layers[key.z], key, zone) > LEAST_GROWTH
 
 
-func _add_patch(key: Vector2i, index: int, zone: ZoneCover) -> MultiMeshInstance3D:
+# --------------------------------------------------------------------------------------------
+# Listen: Was wächst in einem Fleck? (im Hintergrund)
+# --------------------------------------------------------------------------------------------
+
+func _start_job() -> void:
+	var job := PickJob.new()
+	job.lists = _lists
+	job.density = density
+	for key: Vector3i in _missing.slice(0, PATCHES_PER_TASK):
+		var zone: Vector2i = _zone_of(key)
+		if not _zones.has(zone):
+			continue
+		var growth: float = _growth_in(_layers[key.z], key, zone)
+		var level: int = 0
+		while level < GROWTH_LEVELS.size() - 1 and GROWTH_LEVELS[level] < growth:
+			level += 1
+		var parts: int = roundi(TILE_SIZE / _patch_size(key.z))
+		var tile_corner: Vector2 = Vector2(floori(float(key.x) / parts), floori(float(key.y) / parts)) * TILE_SIZE
+		job.keys.append(key)
+		job.zones.append(_zones[zone])
+		job.corners.append((tile_corner - _zones[zone].corner) * CoverMap.PIXELS_PER_METER)
+		job.levels.append(level)
+		job.parts.append(Vector2i(parts, posmod(key.y, parts) * parts + posmod(key.x, parts)))
+		_picking[key] = true
+	_missing = _missing.slice(PATCHES_PER_TASK)
+	if not job.keys.is_empty():
+		job.task = WorkerThreadPool.add_task(_run_job.bind(job), false, "Bodenbewuchs Flecken")
+		_jobs.append(job)
+
+
+# Läuft in einem Nebenfaden.
+func _run_job(job: PickJob) -> void:
+	for number: int in job.keys.size():
+		var index: int = job.keys[number].z
+		var layer: CoverLayer = _layers[index]
+		var parts: Vector2i = job.parts[number]
+		var source := Vector3i(index, job.levels[number], parts.x)
+		_lists_lock.lock()
+		if not job.lists.has(source):
+			job.lists[source] = _make_lists(layer, 7000 + index, GROWTH_LEVELS[source.y], job.density, parts.x)
+		var list: PackedFloat32Array = job.lists[source][parts.y]
+		_lists_lock.unlock()
+		job.results.append(pick(list, job.zones[number].map, job.zones[number].map_side, job.corners[number],
+			Vector3(layer.in_meadow, layer.in_forest, layer.on_stones)))
+
+
+# Zufällige Stellen in einem Feld, für alle Felder dieselben. Ergebnis: pro Teil des Felds eine Liste, sortiert nach VANISHES.
+# «level»: Eine Dichtestufe enthält nur Stücke, die bis zu diesem Bewuchs erscheinen.
+static func _make_lists(layer: CoverLayer, rng_seed: int, level: float, wanted_density: float, parts: int) -> Array[PackedFloat32Array]:
+	var most: int = int(layer.per_square_meter * TILE_SIZE * TILE_SIZE * MAX_DENSITY * level)
+	var count: int = int(most * wanted_density / MAX_DENSITY)
+	var buffer: PackedFloat32Array = []
+	buffer.resize(count * NUMBERS_PER_PIECE)
+	var order: PackedInt64Array = []  # vorn die Entfernung zum Sortieren, in den letzten 20 Bit die Nummer des Stücks
+	order.resize(count)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = rng_seed
+	for number: int in count:
+		var turn: float = rng.randf() * TAU
+		var scale: float = rng.randf_range(layer.size.x, layer.size.y)
+		var at: int = number * NUMBERS_PER_PIECE
+		# Zeile für Zeile: Drehung um die Hochachse mal Grösse, am Ende jeder Zeile der Ort.
+		buffer[at] = cos(turn) * scale
+		buffer[at + 2] = sin(turn) * scale
+		buffer[at + 3] = rng.randf() * TILE_SIZE
+		buffer[at + 5] = scale
+		buffer[at + 8] = -sin(turn) * scale
+		buffer[at + 10] = cos(turn) * scale
+		buffer[at + 11] = rng.randf() * TILE_SIZE
+		buffer[at + GROWS_FROM] = rng.randf() * level
+		buffer[at + VANISHES] = rng.randf()
+		buffer[at + 14] = rng.randf()
+		buffer[at + 15] = rng.randf()
+		order[number] = (int(buffer[at + VANISHES] * (1 << 30)) << 20) | number
+	order.sort()
+	var lists: Array[PackedFloat32Array] = []
+	lists.resize(parts * parts)
+	for entry: int in order:
+		var at: int = (entry & 0xFFFFF) * NUMBERS_PER_PIECE
+		var column: int = mini(int(buffer[at + 3] / TILE_SIZE * parts), parts - 1)
+		var row: int = mini(int(buffer[at + 11] / TILE_SIZE * parts), parts - 1)
+		lists[row * parts + column].append_array(buffer.slice(at, at + NUMBERS_PER_PIECE))
+	return lists
+
+
+## Behält aus einer Liste von Stellen die Stücke, die dort wachsen: Der Bewuchs auf der Karte muss grösser sein als GROWS_FROM.
+## map: vier Zahlen pro Bildpunkt (CoverMap), «side» Bildpunkte pro Zeile. corner: Ecke des Felds in Bildpunkten.
+## likes: wie gern die Sorte auf Wiese, im Wald und auf Steinen wächst. Gleich wie im Shader, nur ein wenig grosszügiger (SPARE).
+static func pick(list: PackedFloat32Array, map: PackedByteArray, side: int, corner: Vector2, likes: Vector3) -> PackedFloat32Array:
+	if NativeCore.is_ready():
+		return NativeCore.pick(list, map, side, corner, likes)
+	const SPARE: float = 0.004  # so ungenau mischt die Grafikkarte zwischen zwei Bildpunkten
+	var picked: PackedFloat32Array = []
+	for at: int in range(0, list.size(), NUMBERS_PER_PIECE):
+		# Bewuchs an dieser Stelle, weich gemischt aus vier Bildpunkten.
+		var x: float = clampf(corner.x + list[at + 3] * CoverMap.PIXELS_PER_METER - 0.5, 0.0, side - 1.0)
+		var y: float = clampf(corner.y + list[at + 11] * CoverMap.PIXELS_PER_METER - 0.5, 0.0, side - 1.0)
+		var column: int = mini(int(x), side - 2)
+		var row: int = mini(int(y), side - 2)
+		var u: float = x - column
+		var v: float = y - row
+		var a: int = (row * side + column) * 4
+		var c: int = a + side * 4
+		var growth: float = 0.0
+		for kind: int in 3:
+			growth += likes[kind] * lerpf(lerpf(map[a + kind], map[a + 4 + kind], u), lerpf(map[c + kind], map[c + 4 + kind], u), v) / 255.0
+		if growth > list[at + GROWS_FROM] * 0.95 - SPARE:
+			picked.append_array(list.slice(at, at + NUMBERS_PER_PIECE))
+	return picked
+
+
+# --------------------------------------------------------------------------------------------
+# Flecken aufstellen
+# --------------------------------------------------------------------------------------------
+
+# Was inzwischen zu weit weg ist oder zu einer entladenen Zone gehört, fällt weg.
+func _finish_jobs(end: int) -> void:
+	for index: int in range(_jobs.size() - 1, -1, -1):
+		var job: PickJob = _jobs[index]
+		if job.task >= 0:
+			if not WorkerThreadPool.is_task_completed(job.task):
+				continue
+			WorkerThreadPool.wait_for_task_completion(job.task)
+			job.task = -1
+		while not job.keys.is_empty() and Time.get_ticks_usec() < end:
+			var key: Vector3i = job.keys.pop_back()
+			var zone: ZoneCover = job.zones.pop_back()
+			var patch := Patch.new()
+			patch.pieces = job.results.pop_back()
+			_picking.erase(key)
+			if _wanted.has(key) and _zones.get(_zone_of(key)) == zone:
+				_patches[key] = patch
+				_show(key)
+		if job.keys.is_empty():
+			_jobs.remove_at(index)
+
+
+# Stellt einen Fleck auf oder passt ihn an: nahe die feine Form, weit weg nur die Stücke, die man dort noch sieht.
+func _show(key: Vector3i) -> void:
+	var patch: Patch = _patches[key]
+	if patch.pieces.is_empty():
+		return
+	var layer: CoverLayer = _layers[key.z]
+	var is_simple: bool = _wanted[key] > SIMPLE_FROM and CoverMeshes.has_simple(layer.shape)
+	if patch.node == null or patch.is_simple != is_simple:
+		patch.is_simple = is_simple
+		if patch.node == null:
+			patch.node = _add_node(key)
+		patch.node.multimesh = _make_multimesh(key, patch)
+	# Bis zur nächsten Prüfung kommt die Kamera höchstens CHECK_STEP Meter (und etwas) näher.
+	var share: float = share_at((_wanted[key] - CHECK_STEP * 1.5) / (distance * layer.reach), thinning)
+	var count: int = _count_until(patch.pieces, share)
+	patch.node.multimesh.visible_instance_count = count
+	patch.node.visible = count > 0
+
+
+func _add_node(key: Vector3i) -> MultiMeshInstance3D:
 	var node := MultiMeshInstance3D.new()
 	node.physics_interpolation_mode = WorldStreamer.STILL
-	node.material_override = zone.materials[index]
-	node.position = Vector3(key.x * PATCH_SIZE, 0.0, key.y * PATCH_SIZE)
-	node.custom_aabb = AABB(Vector3(-0.5, zone.low - 0.5, -0.5), Vector3(PATCH_SIZE + 1.0, zone.high - zone.low + 2.0, PATCH_SIZE + 1.0))
+	node.material_override = _zones[_zone_of(key)].materials[key.z]
+	var parts: int = roundi(TILE_SIZE / _patch_size(key.z))
+	node.position = Vector3(floori(float(key.x) / parts), 0.0, floori(float(key.y) / parts)) * TILE_SIZE
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	add_child(node)
 	return node
 
 
-static func _free_patch(patch: Array) -> void:
-	for node: Variant in patch:
-		if node != null:
-			(node as Node).queue_free()
-
-
-func _zone_of_patch(key: Vector2i) -> Vector2i:
-	return streamer.world_data.zone_of(Vector3((key.x + 0.5) * PATCH_SIZE, 0.0, (key.y + 0.5) * PATCH_SIZE))
-
-
-func _visible_count(mesh: MultiMesh) -> int:
-	return int(mesh.instance_count * density / MAX_DENSITY)
-
-
-## Anteil der Stücke, die in dieser Entfernung (0–1 der Reichweite) noch zu sehen sind. Gleiche Formel wie «room» im Shader.
-static func share_at(far: float, thin: float) -> float:
-	return clampf((1.175 - far) / (0.35 + thin * 0.5), 0.0, 1.0)
-
-
-# Die Stellen für eine Sorte: Dichtestufe passend zum Bewuchs, aus der Ferne mit einfacherer Form. null = entsteht noch.
-func _mesh_for(index: int, growth: float, simple: bool, share: float) -> MultiMesh:
-	var level: int = 0
-	while level < GROWTH_LEVELS.size() - 1 and GROWTH_LEVELS[level] < growth:
-		level += 1
-	var far_level: int = 0
-	while far_level < FAR_SHARES.size() - 1 and FAR_SHARES[far_level] < share:
-		far_level += 1
-	var key := Vector4i(index, level, int(simple and CoverMeshes.has_simple(_layers[index].shape)), far_level)
-	if not _meshes.has(key) and not _mesh_tasks.has(key):
-		_mesh_tasks[key] = WorkerThreadPool.add_task(_scatter.bind(_layers[index].per_square_meter, _layers[index].size, key), false, "Bodenbewuchs Stellen")
-	return _meshes.get(key)
-
-
-# Höchstens eine fertige Liste pro Bild übernehmen.
-func _finish_meshes() -> void:
-	for key: Vector4i in _mesh_tasks:
-		if not WorkerThreadPool.is_task_completed(_mesh_tasks[key]):
-			continue
-		WorkerThreadPool.wait_for_task_completion(_mesh_tasks[key])
-		_mesh_tasks.erase(key)
-		_buffers_lock.lock()
-		var buffer: PackedFloat32Array = _mesh_buffers[key]
-		_mesh_buffers.erase(key)
-		_buffers_lock.unlock()
-		var mesh := MultiMesh.new()
-		mesh.transform_format = MultiMesh.TRANSFORM_3D
-		mesh.use_custom_data = true
-		mesh.mesh = _shape_for(_layers[key.x].shape, key.z == 1)
-		mesh.instance_count = buffer.size() / NUMBERS_PER_PIECE
-		mesh.buffer = buffer
-		mesh.visible_instance_count = _visible_count(mesh)
-		_meshes[key] = mesh
-		_is_dirty = true
-		return
+# Die Hülle steht vor den Stellen fest, sonst rechnet Godot sie aus allen Stücken aus. Die Höhe kennt erst die Grafikkarte.
+func _make_multimesh(key: Vector3i, patch: Patch) -> MultiMesh:
+	var zone: ZoneCover = _zones[_zone_of(key)]
+	var size: float = _patch_size(key.z)
+	var corner: Vector2 = _corner_of(key) - Vector2(patch.node.position.x, patch.node.position.z)
+	var mesh := MultiMesh.new()
+	mesh.transform_format = MultiMesh.TRANSFORM_3D
+	mesh.use_custom_data = true
+	mesh.custom_aabb = AABB(Vector3(corner.x - 0.5, zone.low - 0.5, corner.y - 0.5), Vector3(size + 1.0, zone.high - zone.low + 2.0, size + 1.0))
+	mesh.mesh = _shape_for(_layers[key.z].shape, patch.is_simple)
+	mesh.instance_count = patch.pieces.size() / NUMBERS_PER_PIECE
+	mesh.buffer = patch.pieces
+	return mesh
 
 
 func _shape_for(shape: CoverLayer.Shape, simple: bool) -> ArrayMesh:
@@ -415,37 +578,27 @@ func _shape_for(shape: CoverLayer.Shape, simple: bool) -> ArrayMesh:
 	return _shapes[key]
 
 
-# Zufällige Stellen in einem Fleck, für alle Flecken dieselben. Gemischt, damit «visible_instance_count» überall ausdünnt.
-# INSTANCE_CUSTOM.x sagt, ab welchem Bewuchs ein Stück erscheint; eine Dichtestufe enthält nur Stücke bis zu ihrem Wert.
-# INSTANCE_CUSTOM.y sagt, bis zu welcher Entfernung es zu sehen ist; für ferne Flecken fehlen die übrigen ganz.
-# Läuft in einem Nebenfaden und schreibt eine fertige Zahlenliste; das ist viel schneller, als jedes Stück einzeln zu setzen.
-func _scatter(per_square_meter: float, size: Vector2, key: Vector4i) -> void:
-	var level: float = GROWTH_LEVELS[key.y]
-	var share: float = FAR_SHARES[key.w]
-	var count: int = int(per_square_meter * PATCH_SIZE * PATCH_SIZE * MAX_DENSITY * level * share)
-	var buffer: PackedFloat32Array = []
-	buffer.resize(count * NUMBERS_PER_PIECE)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 7000 + key.x
-	for number: int in count:
-		var turn: float = rng.randf() * TAU
-		var scale: float = rng.randf_range(size.x, size.y)
-		var at: int = number * NUMBERS_PER_PIECE
-		# Zeile für Zeile: Drehung um die Hochachse mal Grösse, am Ende jeder Zeile der Ort.
-		buffer[at] = cos(turn) * scale
-		buffer[at + 2] = sin(turn) * scale
-		buffer[at + 3] = rng.randf() * PATCH_SIZE
-		buffer[at + 5] = scale
-		buffer[at + 8] = -sin(turn) * scale
-		buffer[at + 10] = cos(turn) * scale
-		buffer[at + 11] = rng.randf() * PATCH_SIZE
-		buffer[at + 12] = rng.randf() * level
-		buffer[at + 13] = rng.randf() * share
-		buffer[at + 14] = rng.randf()
-		buffer[at + 15] = rng.randf()
-	_buffers_lock.lock()
-	_mesh_buffers[key] = buffer
-	_buffers_lock.unlock()
+static func _free_patch(patch: Patch) -> void:
+	if patch.node != null:
+		patch.node.queue_free()
+
+
+## Anteil der Stücke, die in dieser Entfernung (0–1 der Reichweite) noch zu sehen sind. Gleiche Formel wie «room» im Shader.
+static func share_at(far: float, thin: float) -> float:
+	return clampf((1.175 - far) / (0.35 + thin * 0.5), 0.0, 1.0)
+
+
+# So viele Stücke am Anfang der Liste sind bei diesem Anteil noch zu sehen (die Liste ist nach VANISHES sortiert: halbieren).
+static func _count_until(pieces: PackedFloat32Array, share: float) -> int:
+	var low: int = 0
+	var high: int = pieces.size() / NUMBERS_PER_PIECE
+	while low < high:
+		var middle: int = (low + high) / 2
+		if pieces[middle * NUMBERS_PER_PIECE + VANISHES] < share:
+			low = middle + 1
+		else:
+			high = middle
+	return low
 
 
 # --------------------------------------------------------------------------------------------
