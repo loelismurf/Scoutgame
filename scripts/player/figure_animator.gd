@@ -153,6 +153,7 @@ func _ready() -> void:
 	_player.play(IDLE)
 	HandItem.give(model, _usual_item())
 	_last_position = _figure.global_position
+	WorldPosition.follow(self)
 	_steps = StepEffects.new()
 	_steps.name = "StepEffects"
 	_steps.figure = _figure
@@ -167,6 +168,12 @@ func _ready() -> void:
 		_figure.add_child.call_deferred(notifier)
 	add_to_group(MODELS_GROUP)
 	set_detail(Graphics.current_profile().figure_detail)
+
+
+# Die Szene rückt nach (WorldPosition.follow).
+func shift_by(by: Vector3) -> void:
+	_last_position = WorldPosition.shifted(_last_position, by)
+	_path_checked_at = WorldPosition.shifted(_path_checked_at, by)
 
 
 ## Genauigkeit der Figur (GraphicsProfile.figure_detail): Kleiner = Godot nimmt früher eine einfachere Stufe des Modells.

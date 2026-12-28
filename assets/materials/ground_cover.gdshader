@@ -40,6 +40,7 @@ uniform sampler2D detail_texture : hint_default_white, filter_linear_mipmap, rep
 global uniform float near_detail_reach;
 global uniform float leaf_glow;
 #include "res://assets/materials/natural_tones.gdshaderinc"
+#include "res://assets/materials/world_pattern.gdshaderinc"
 
 varying float across;
 varying vec2 fine_uv;
@@ -59,7 +60,7 @@ void vertex() {
 		VERTEX = vec3(0.0);
 	} else {
 		spot.y = textureLod(height_map, (uv * (cells - 1.0) + 0.5) / cells, 0.0).r;
-		float patches = textureLod(macro_noise, spot.xz / 23.0, 0.0).r;
+		float patches = textureLod(macro_noise, spot.xz * per_meter(23.0), 0.0).r;
 		amount *= mix(1.0, smoothstep(0.45, 0.62, patches), patchiness);
 		amount *= 1.0 - smoothstep(snow_height - 8.0, snow_height, spot.y);
 		for (int i = 0; i < blocker_count; i++) {
@@ -75,7 +76,7 @@ void vertex() {
 		local.y *= 1.0 + grows_tall * meadow;
 		float tip = UV.x;
 		if (sway > 0.0) {
-			float wave = sin(TIME * 1.3 + spot.x * 0.35 + spot.z * 0.27) + 0.4 * sin(TIME * 3.7 + spot.x * 1.9 + spot.z * 1.3);
+			float wave = sin(TIME * 1.3 + dot(spot.xz, whole_waves(vec2(0.35, 0.27)))) + 0.4 * sin(TIME * 3.7 + dot(spot.xz, whole_waves(vec2(1.9, 1.3))));
 			local.xz += vec2(1.0, 0.6) * wave * sway * 0.35 * tip * tip * grown;
 			for (int i = 0; i < 4; i++) {
 				vec2 away = spot.xz - walkers[i].xz;
@@ -91,7 +92,7 @@ void vertex() {
 
 		vec3 color = mix(color_a, color_b, INSTANCE_CUSTOM.z);
 		color = mix(color, dry_color, likes.r * 0.8 * smoothstep(dry_height - 6.0, dry_height + 6.0, spot.y) * step(0.001, sway));
-		float macro = textureLod(macro_noise, spot.xz / macro_size, 0.0).r;
+		float macro = textureLod(macro_noise, spot.xz * per_meter(macro_size), 0.0).r;
 		color *= mix(1.0 - macro_strength, 1.0 + macro_strength, macro);
 		color *= mix(0.62, 1.12, tip);  // am Boden dunkler
 		tint = mix(natural_tones(color), petals[int(INSTANCE_CUSTOM.w * 3.99)], UV.y);

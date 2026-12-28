@@ -12,6 +12,7 @@ var _waiting: Dictionary[String, WaitingHorse] = {}
 
 
 func _ready() -> void:
+	WorldPosition.stay_at_zero(self)
 	add_to_group(GROUP)
 	Client.horse_world_changed.connect(refresh)
 	Client.horses_changed.connect(_refresh_rights)

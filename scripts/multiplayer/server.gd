@@ -246,13 +246,12 @@ func get_buildings_data() -> Array[Dictionary]:
 
 ## Ein Gebäude als speicherbare Daten (nur IDs und Zahlen).
 func describe_building(instance: Node3D) -> Dictionary:
-	var position: Vector3 = instance.global_position
 	return {
 		"object_id": String(instance.get_meta(&"object_id")),
 		"building_id": String(instance.get_meta(&"building_id")),
 		"owner": String(instance.get_meta(&"owner", Permissions.OWNER_WORLD)),
 		"access": String(instance.get_meta(&"access", Permissions.ACCESS_OWNER)),
-		"position": [position.x, position.y, position.z],
+		"position": WorldPosition.place_of(instance).to_list(),
 		"rotation_y": instance.global_rotation.y,
 		"project": (instance.get_meta(&"project") as Dictionary).duplicate(true) if instance.has_meta(&"project") else {},
 	}
@@ -271,11 +270,13 @@ func restore_building(data: Dictionary) -> Node3D:
 		return null
 	if find_building(object_id) != null:
 		return null
-	var saved_position: Array = data.get("position", [0, 0, 0])
-	var placement := Transform3D(Basis(Vector3.UP, float(data.get("rotation_y", 0.0))),
-		Vector3(saved_position[0], saved_position[1], saved_position[2]))
+	var place: WorldPosition = WorldPosition.from_list(data.get("position", [0, 0, 0]))
+	if place == null:
+		push_warning("Server: Ein Gebäude im Spielstand hat keinen gültigen Platz («%s»)." % object_id)
+		return null
+	var placement := Transform3D(Basis(Vector3.UP, float(data.get("rotation_y", 0.0))), place.scene())
 	var instance: Node3D = _spawn_building(container, building, placement, object_id,
-		String(data.get("owner", Permissions.OWNER_WORLD)))
+		String(data.get("owner", Permissions.OWNER_WORLD)), place)
 	instance.set_meta(&"access", String(data.get("access", Permissions.ACCESS_OWNER)))
 	if instance is BuildProject:
 		var project: Dictionary = data.get("project", {})
@@ -569,7 +570,7 @@ func request_use_door(player_id: int, door: InstanceDoor) -> RequestResult:
 	if not _is_near(player_id, door.global_position, GameData.rules.max_use_distance):
 		return _fail(player_id, "Das ist zu weit weg.")
 	if door.is_exit():
-		var back: Vector3 = instances.get_return_position(player_id)
+		var back: WorldPosition = instances.get_return_position(player_id)
 		var yaw: float = instances.get_return_yaw(player_id)
 		if instances.get_instance_of(player_id) == null:
 			return RequestResult.failure("Du bist in keiner Instanz.")
@@ -584,10 +585,10 @@ func request_use_door(player_id: int, door: InstanceDoor) -> RequestResult:
 		return _fail(player_id, tr("Werkzeug benötigt: %s") % door.required_item.display_name)
 	horses.force_dismount(player_id)  # Pferde warten vor der Tür
 	boats.force_leave(player_id)
-	var outside: Vector3 = _player_nodes[player_id].global_position
+	var outside: WorldPosition = WorldPosition.of(_player_nodes[player_id].global_position)
 	var spawn: Transform3D = instances.open_for(player_id, door.instance_id, outside,
 		door.global_rotation.y + PI)
-	teleport_player(player_id, spawn.origin, spawn.basis.get_euler().y)
+	teleport_player(player_id, WorldPosition.of(spawn.origin), spawn.basis.get_euler().y)
 	_process_quest_event(player_id, QuestEvent.new(QuestEvent.LOCATION_REACHED, door.instance_id))
 	return RequestResult.success()
 
@@ -653,7 +654,7 @@ func request_light_fire(player_id: int, fire: Campfire, sequence: PackedInt32Arr
 	return RequestResult.success()
 
 
-## Karte lesen: Der Spieler hat diese Stelle angeklickt (x = Osten, y = Süden). Zählt nur, wenn eine Aufgabe danach fragt.
+## Karte lesen: Der Spieler hat diese Stelle der Welt angeklickt (x = Osten, y = Süden). Zählt nur, wenn eine Aufgabe danach fragt.
 func request_mark_map(player_id: int, place: Vector2) -> RequestResult:
 	var state: PlayerState = get_state(player_id)
 	if state == null:
@@ -958,7 +959,9 @@ func request_craft(player_id: int, recipe_id: String) -> RequestResult:
 
 
 ## Ein Gebäude an einer Stelle bauen. for_department = true: Es gehört der eigenen Abteilung statt einem selbst.
-func request_build(player_id: int, building_id: String, placement: Transform3D, for_department: bool = false) -> RequestResult:
+## place: die genaue Stelle, falls die Anfrage von einem Mitspieler weit weg kommt (sonst die aus placement).
+func request_build(player_id: int, building_id: String, placement: Transform3D, for_department: bool = false,
+		place: WorldPosition = null) -> RequestResult:
 	var state: PlayerState = get_state(player_id)
 	var building: BuildingData = GameData.get_building(building_id)
 	var container: Node3D = get_tree().get_first_node_in_group(BuildRules.CONTAINER_GROUP)
@@ -967,7 +970,7 @@ func request_build(player_id: int, building_id: String, placement: Transform3D, 
 	if building is HomePlotData:
 		return homes.request_stake(player_id, building as HomePlotData, placement)
 	if building is HomeElementData:
-		return homes.request_piece(player_id, building as HomeElementData, placement)
+		return homes.request_piece(player_id, building as HomeElementData, placement, place)
 	if building.is_camp_site:
 		return camps.ground.request_stake(player_id, building, placement)
 	if not _is_near(player_id, placement.origin, GameData.rules.max_build_distance):
@@ -1006,7 +1009,7 @@ func request_build(player_id: int, building_id: String, placement: Transform3D, 
 		state.inventory.remove(cost.item.id, cost.amount)
 	if not approved_for.is_empty():
 		departments.life.use_approval(approved_for, building.id)
-	var instance: Node3D = _spawn_building(container, building, placement, Uuid.v4(), owner_text)
+	var instance: Node3D = _spawn_building(container, building, placement, Uuid.v4(), owner_text, place)
 	if instance is BuildProject:
 		(instance as BuildProject).set_project(ProjectService.new_project())
 		building_spawned.emit(instance, building)
@@ -1155,24 +1158,24 @@ func _is_story_past(quest_log: QuestLog, quest: QuestData) -> bool:
 	return false
 
 
-## Figur an einen Ort versetzen (Story-Instanz). Der Server bestimmt; Mitspieler werden mitgeteilt.
-func teleport_player(player_id: int, position: Vector3, yaw: float) -> void:
+## Figur an eine Stelle der Welt versetzen, egal wie weit weg. Der Server bestimmt; Mitspieler werden mitgeteilt.
+func teleport_player(player_id: int, place: WorldPosition, yaw: float) -> void:
 	var node: Node3D = _player_nodes.get(player_id)
 	if node is Player:
-		(node as Player).restore_transform(position, yaw)
+		(node as Player).restore_at(place, yaw)
 	var sync: PlayerSync = get_tree().get_first_node_in_group(PlayerSync.GROUP) as PlayerSync
 	if sync != null and player_id != LOCAL_PLAYER_ID:
-		sync.server_teleport(player_id, position, yaw)
+		sync.server_teleport(player_id, place, yaw)
 
 
 ## Wo die Figur gespeichert wird: in einer Instanz der Platz vor der Tür (die Instanz gibt es nach dem
 ## Laden nicht mehr).
-func position_for_save(player_id: int) -> Vector3:
+func position_for_save(player_id: int) -> WorldPosition:
 	var instances: StoryInstances = _instances()
 	if instances != null and instances.get_instance_of(player_id) != null:
 		return instances.get_return_position(player_id)
 	var node: Node3D = _player_nodes.get(player_id)
-	return node.global_position if node != null else Vector3.ZERO
+	return WorldPosition.of(node.global_position) if node != null else WorldPosition.new()
 
 
 ## Gruppenquests: Einzelaktionen (ansprechen, benutzen) zählen auch für Gruppenmitglieder in der Nähe
@@ -1432,14 +1435,16 @@ func _get_offers(state: PlayerState, npc_id: String) -> Array[QuestData]:
 
 # Setzt ein Gebäude in die Welt. object_id (UUID) und owner («player:<id>», Persistenzmodell 3)
 # kommen vom Server bzw. beim Laden aus dem Spielstand.
+# place: die genaue Stelle; ohne Angabe die aus placement.
 func _spawn_building(container: Node3D, building: BuildingData, placement: Transform3D,
-		object_id: String, owner_text: String) -> Node3D:
+		object_id: String, owner_text: String, place: WorldPosition = null) -> Node3D:
 	var instance: Node3D = building.create_instance()
 	instance.name = "%s_%s" % [building.id, object_id.substr(0, 8)]
 	instance.set_meta(&"object_id", object_id)
 	instance.set_meta(&"building_id", building.id)
 	instance.set_meta(&"owner", owner_text)
 	instance.transform = container.global_transform.affine_inverse() * placement
+	WorldPosition.pin(instance, place if place != null else WorldPosition.of(placement.origin))
 	container.add_child(instance)
 	_buildings_by_id[object_id] = instance
 	return instance

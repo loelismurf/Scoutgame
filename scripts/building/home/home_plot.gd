@@ -48,6 +48,7 @@ static func at(tree: SceneTree, point: Vector3, margin: float = 0.7) -> HomePlot
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	WorldPosition.follow(self)
 	_ground = Node3D.new()
 	_ground.name = "Ground"
 	_ground.top_level = true  # das Raster dreht sich nicht mit dem Gartentor
@@ -129,6 +130,11 @@ func gate_position(inside: float = 0.0) -> Vector3:
 	return global_position - global_basis.z * (side() * 0.5 - inside)
 
 
+## Dieselbe Stelle, genau und in der Welt (für die Heimreise von weit her).
+func world_gate(inside: float = 0.0) -> WorldPosition:
+	return WorldPosition.place_of(self).moved(gate_position(inside) - global_position)
+
+
 ## Liegt in diesem Feld ein Kellerboden?
 func is_dug(cell: Vector2i) -> bool:
 	return slots.has(HomeGrid.floor_slot(HomeGrid.CELLAR, cell))
@@ -160,12 +166,20 @@ func set_project(project: Dictionary) -> void:
 	_mark_dirty()
 
 
-func move_to(placement: Transform3D) -> void:
-	var shift: Vector3 = placement.origin - global_position
-	global_transform = placement
+## Zieht das ganze Grundstück samt Bauteilen um. place: die genaue Stelle; ohne Angabe die aus placement.
+func move_to(placement: Transform3D, place: WorldPosition = null) -> void:
+	var from: WorldPosition = WorldPosition.place_of(self)
+	var to: WorldPosition = place if place != null else WorldPosition.of(placement.origin)
+	WorldPosition.put(self, to, placement.basis)
 	for piece: HomePiece in pieces.values():
-		piece.global_position += shift
+		var old: WorldPosition = WorldPosition.place_of(piece)
+		WorldPosition.put(piece, WorldPosition.new(old.x + to.x - from.x, old.y + to.y - from.y, old.z + to.z - from.z), piece.global_basis)
 		piece.reset_physics_interpolation()
+
+
+# Die Szene rückt nach (WorldPosition.follow): Der Rasen hängt nicht am Grundstück und muss von Hand mit.
+func shift_by(_by: Vector3) -> void:
+	_ground.global_position = global_position
 
 
 func add_piece(piece: HomePiece) -> void:

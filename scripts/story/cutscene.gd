@@ -104,8 +104,8 @@ func _place_camera(shot: IntroShot, share: float) -> void:
 
 func _view(position: Vector3, target: Vector3) -> Transform3D:
 	var world: GameWorld = get_tree().get_first_node_in_group(GameWorld.GROUP) as GameWorld
-	var eye: Vector3 = world.ground_position(position, position.y)
-	return Transform3D(Basis.IDENTITY, eye).looking_at(world.ground_position(target, target.y))
+	var eye: Vector3 = world.ground_position(WorldPosition.scene_of(position), position.y)
+	return Transform3D(Basis.IDENTITY, eye).looking_at(world.ground_position(WorldPosition.scene_of(target), target.y))
 
 
 func _player_camera() -> Camera3D:

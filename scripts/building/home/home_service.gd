@@ -65,7 +65,8 @@ func request_stake(player_id: int, data: HomePlotData, placement: Transform3D) -
 	var turn: int = HomeGrid.turn_of(placement.basis.get_euler().y)
 	if turn < 0 or not placement.origin.is_finite():
 		return RequestResult.failure("Ungültige Anfrage.")
-	placement = HomeRules.snap_site(data, placement.origin, turn)
+	var place: WorldPosition = HomeRules.snap_place(data, WorldPosition.of(placement.origin))
+	placement = Transform3D(Basis(Vector3.UP, turn * PI * 0.5), place.scene())
 	var old: HomePlot = plot_of(_tree(), owner_text)
 	if not _is_near_site(player_id, placement.origin):
 		return _fail(player_id, "Das ist zu weit weg.")
@@ -79,13 +80,14 @@ func request_stake(player_id: int, data: HomePlotData, placement: Transform3D) -
 		if not problem.is_empty():
 			return _fail(player_id, problem)
 	placement.origin.y = site.height
+	place.y = site.height
 	var project: Dictionary = old.get_project().duplicate(true) if old != null else {"stage": 1, "rooms": {}, "store": {}}
 	project["cells"] = data.cells
 	project["name"] = sign_text
 	project["village"] = site.village.id() if site.village != null else ""
 	project["path"] = Array(site.path).map(WorldPosition.flat_to_list)
 	if old != null:
-		old.move_to(placement)
+		old.move_to(placement, place)
 		old.set_project(project)
 		_server.building_changed.emit(old)
 		for piece: HomePiece in old.pieces.values():
@@ -93,7 +95,7 @@ func request_stake(player_id: int, data: HomePlotData, placement: Transform3D) -
 		_notify(player_id, _tr("Umgezogen nach %s – alles ist mitgekommen.") % site.village.name if site.village != null
 			else _tr("Umgezogen – alles ist mitgekommen."))
 	else:
-		var plot: HomePlot = _server._spawn_building(container, data, placement, Uuid.v4(), owner_text)
+		var plot: HomePlot = _server._spawn_building(container, data, placement, Uuid.v4(), owner_text, place)
 		plot.set_project(project)
 		_server.building_spawned.emit(plot, data)
 		_notify(player_id, _tr("Grundstück in %s abgesteckt. Mit [{key:toggle_build_menu}] beginnst du zu bauen.") % site.village.name if site.village != null
@@ -172,7 +174,8 @@ func _deposit(player_id: int, plot: HomePlot, item_id: String) -> RequestResult:
 # Bauteile
 # --------------------------------------------------------------------------------------------
 
-func request_piece(player_id: int, element: HomeElementData, placement: Transform3D) -> RequestResult:
+## place: die genaue Stelle, wenn die Anfrage von einem Mitspieler kommt (sonst die aus placement).
+func request_piece(player_id: int, element: HomeElementData, placement: Transform3D, place: WorldPosition = null) -> RequestResult:
 	var state: PlayerState = _server.get_state(player_id)
 	if state == null or not placement.is_finite():
 		return RequestResult.failure("Ungültige Anfrage.")
@@ -190,7 +193,7 @@ func request_piece(player_id: int, element: HomeElementData, placement: Transfor
 	problem = _pay(player_id, _department_of(plot), plot, element.costs)
 	if not problem.is_empty():
 		return _fail(player_id, problem)
-	_place(plot, element, placement)
+	_place(plot, element, placement, place)
 	_log_work(player_id, plot)
 	_check_rooms(player_id, plot)
 	return RequestResult.success()
@@ -240,8 +243,8 @@ func _give_up_plot(player_id: int, plot: HomePlot) -> RequestResult:
 	return RequestResult.success()
 
 
-func _place(plot: HomePlot, element: HomeElementData, placement: Transform3D) -> void:
-	var piece: Node3D = _server._spawn_building(plot.get_parent(), element, placement, Uuid.v4(), plot.owner_text())
+func _place(plot: HomePlot, element: HomeElementData, placement: Transform3D, place: WorldPosition = null) -> void:
+	var piece: Node3D = _server._spawn_building(plot.get_parent(), element, placement, Uuid.v4(), plot.owner_text(), place)
 	_server.building_spawned.emit(piece, element)
 
 
@@ -278,7 +281,7 @@ func _build_blueprint(player_id: int, plot: HomePlot, id: String) -> RequestResu
 	_set_stage(plot, maxi(plot.stage(), int(blueprint.stage)))
 	_server.building_changed.emit(plot)
 	for entry: Array in blueprint.pieces:
-		_place(plot, GameData.homes.get_element(entry[0]), blueprint_place(plot, entry))
+		_place(plot, GameData.homes.get_element(entry[0]), blueprint_place(plot, entry), WorldPosition.place_of(plot).moved(_blueprint_way(plot, entry)))
 	_notify(player_id, _tr("Gebaut: %s") % _tr(blueprint.name))
 	_remember(plot, player_id, _tr("Das Heim ist gebaut: %s.") % _tr(blueprint.name))
 	_check_rooms(player_id, plot)
@@ -287,8 +290,16 @@ func _build_blueprint(player_id: int, plot: HomePlot, id: String) -> RequestResu
 
 ## Lage eines Eintrags [Element, x, y, z, Grad] aus einem Bauplan auf diesem Grundstück. Die Tür zeigt zum Gartentor.
 static func blueprint_place(plot: HomePlot, entry: Array) -> Transform3D:
-	var turned := Basis(Vector3.UP, HomeGrid.turn_of(plot.global_basis.get_euler().y) * PI * 0.5)
-	return Transform3D(turned * Basis(Vector3.UP, deg_to_rad(entry[4])), plot.from_grid(turned * Vector3(entry[1], entry[2], entry[3])))
+	return Transform3D(_blueprint_turn(plot) * Basis(Vector3.UP, deg_to_rad(entry[4])), plot.from_grid(_blueprint_way(plot, entry)))
+
+
+static func _blueprint_turn(plot: HomePlot) -> Basis:
+	return Basis(Vector3.UP, HomeGrid.turn_of(plot.global_basis.get_euler().y) * PI * 0.5)
+
+
+# Weg von der Mitte des Grundstücks zu diesem Bauteil.
+static func _blueprint_way(plot: HomePlot, entry: Array) -> Vector3:
+	return _blueprint_turn(plot) * Vector3(entry[1], entry[2], entry[3])
 
 
 # --------------------------------------------------------------------------------------------

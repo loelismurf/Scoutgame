@@ -140,6 +140,11 @@ func _init(world: WorldData, wild_planner: WildPlanner = null, start: Vector2 = 
 		forest_noise = LandNoise.from(_wild.forest_noise)
 
 
+## So viele Kacheln hat sich dieser Rechner schon gemerkt.
+func remembered_tiles() -> int:
+	return _tiles.size()
+
+
 ## Eigene Kopie für einen Hintergrund-Thread: gleiche Ergebnisse, aber die Threads warten nicht aufeinander.
 func for_thread() -> TerrainSampler:
 	return copy_at(origin)

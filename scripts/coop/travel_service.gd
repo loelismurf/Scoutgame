@@ -27,10 +27,10 @@ func request_home(player_id: int) -> RequestResult:
 		return refused
 	var plot: HomePlot = HomeService.plot_of(_server.get_tree(), Permissions.player_owner(_server.get_state(player_id).account_id))
 	if plot != null:
-		_go(player_id, plot.gate_position(-CONFIG.gate_distance), plot.global_rotation.y + PI)
+		_go(player_id, plot.world_gate(-CONFIG.gate_distance), plot.global_rotation.y + PI)
 		_server._notify(player_id, _tr("Willkommen zu Hause!"))
 	else:
-		_go(player_id, Vector3(CONFIG.first_home_place.x, 0.0, CONFIG.first_home_place.y), deg_to_rad(CONFIG.first_home_yaw))
+		_go(player_id, WorldPosition.new(CONFIG.first_home_place.x, 0.0, CONFIG.first_home_place.y), deg_to_rad(CONFIG.first_home_yaw))
 		_server._notify(player_id, _tr("Du wohnst bei Tante Vreni, bis du ein eigenes Haus baust."))
 	return RequestResult.success()
 
@@ -39,7 +39,7 @@ func request_village(player_id: int) -> RequestResult:
 	var refused: RequestResult = _check(player_id)
 	if refused != null:
 		return refused
-	_go(player_id, Vector3(CONFIG.village_place.x, 0.0, CONFIG.village_place.y), deg_to_rad(CONFIG.village_yaw))
+	_go(player_id, WorldPosition.new(CONFIG.village_place.x, 0.0, CONFIG.village_place.y), deg_to_rad(CONFIG.village_yaw))
 	_server._notify(player_id, _tr("Du bist auf dem Dorfplatz von Lindwil."))
 	return RequestResult.success()
 
@@ -63,7 +63,7 @@ func _visit(player_id: int, target_id: int) -> void:
 	if StoryInstances.is_instance_position(target.global_position):
 		_server._notify(player_id, _tr("%s ist gerade an einem Ort, an den du nicht mitkommen kannst.") % _server.display_name_of(target_id))
 		return
-	_go(player_id, _beside(target), 0.0, false)
+	_go(player_id, WorldPosition.of(_beside(target)), 0.0, false)
 	_server._notify(target_id, _tr("%s ist da!") % _server.display_name_of(player_id))
 
 
@@ -95,13 +95,13 @@ func _check(player_id: int) -> RequestResult:
 	return null
 
 
-func _go(player_id: int, place: Vector3, yaw: float, on_ground: bool = true) -> void:
+func _go(player_id: int, place: WorldPosition, yaw: float, on_ground: bool = true) -> void:
 	_last[player_id] = _now()
 	_server.horses.force_dismount(player_id)
 	_server.boats.force_leave(player_id)
 	var world := _server.get_tree().get_first_node_in_group(GameWorld.GROUP) as GameWorld
 	if world != null and on_ground:
-		place = world.ground_position(place, 0.1)
+		place = world.ground_at(place, 0.1)
 	_server.teleport_player(player_id, place, yaw)
 
 

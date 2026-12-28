@@ -74,7 +74,7 @@ func test_not_at_the_start_and_not_with_a_burning_fire() -> void:
 func test_a_visit_needs_a_yes() -> void:
 	_sync.server_add_player(GUEST, "Dachs", "")
 	var place: Vector3 = _world.ground_position(Vector3(4, 0, 100), 0.1)
-	_sync.server_teleport(GUEST, place, 0.0)
+	_sync.server_teleport(GUEST, WorldPosition.of(place), 0.0)
 	await wait_physics_frames(3)
 	ChatCommands.run("/besuch Luchs")
 	assert_true(Server.asks.view_of(GUEST).is_empty(), "niemand mit diesem Namen")

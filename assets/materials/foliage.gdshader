@@ -38,6 +38,7 @@ global uniform float near_detail_reach;
 // So stark scheint die Sonne durchs Blatt (Grafikprofil, 0 = nur backlight_color).
 global uniform float leaf_glow;
 #include "res://assets/materials/natural_tones.gdshaderinc"
+#include "res://assets/materials/world_pattern.gdshaderinc"
 #include "res://assets/materials/leaf_edge.gdshaderinc"
 
 varying float brightness;
@@ -53,11 +54,11 @@ void vertex() {
 	vec3 world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	height_above_ground = world.y - base.y;
 	// Zwei überlagerte Wellen: langsames Wiegen der ganzen Pflanze und schnelles Zittern der Blätter.
-	float sway = sin(TIME * wind_speed + base.x * 0.35 + base.z * 0.27);
-	float flutter = sin(TIME * wind_speed * 3.1 + world.x * 1.7 + world.z * 2.1 + world.y);
+	float sway = sin(TIME * wind_speed + dot(base.xz, whole_waves(vec2(0.35, 0.27))));
+	float flutter = sin(TIME * wind_speed * 3.1 + dot(world.xz, whole_waves(vec2(1.7, 2.1))) + world.y);
 	vec3 offset = vec3(1.0, 0.0, 0.6) * (sway * 0.75 + flutter * 0.25) * wind_strength * COLOR.r;
 	VERTEX += (inverse(mat3(MODEL_MATRIX)) * offset);
-	float plant = fract(sin(dot(base.xz, vec2(12.9898, 78.233))) * 43758.5453);
+	float plant = place_hash(base.xz, 4.0);
 	brightness = COLOR.g * (1.0 + (plant - 0.5) * 2.0 * variation);
 }
 

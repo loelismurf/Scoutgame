@@ -27,3 +27,13 @@ extends Resource
 @export var show_villages: bool = false
 ## Länge des Massstabs in Metern.
 @export var scale_bar: float = 100.0
+
+
+## Der Ausschnitt als Fläche in der Welt.
+func area() -> Rect2:
+	return Rect2(area_min, area_max - area_min)
+
+
+## Wo dieser Ort in der Szene liegt (labels sind Stellen der Welt).
+func label_place(place_name: String) -> Vector2:
+	return WorldPosition.flat_scene_of(labels[place_name])

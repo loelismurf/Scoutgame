@@ -40,6 +40,12 @@ var _site_timer: float = 0.0
 
 func _ready() -> void:
 	Client.request_finished.connect(_on_request_finished)
+	WorldPosition.follow(self)
+
+
+# Die Szene rückt nach (WorldPosition.follow).
+func shift_by(by: Vector3) -> void:
+	_placement.origin += by
 
 
 func is_active() -> bool:

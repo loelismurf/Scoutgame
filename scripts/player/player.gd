@@ -82,6 +82,7 @@ var _work_place: Vector3
 func _ready() -> void:
 	assert(config != null, "Player: Im Inspektor ist keine PlayerConfig zugewiesen.")
 	_respawn_position = global_position
+	WorldPosition.follow(self)
 	_swimmer = Swimmer.new(config)
 	_swimmer.breath_ran_out.connect(func() -> void:
 		Events.message_requested.emit(tr("Keine Luft mehr"), tr("Du steigst an die Oberfläche. Hol kurz Atem, dann kannst du weitertauchen.")))
@@ -353,7 +354,7 @@ func _call_horse() -> void:
 		Events.system_message.emit(tr("Du hast kein Pferd. Im Stall kannst du eines kaufen oder mieten."))
 		return
 	var place: Vector3 = global_position + _visual.global_basis.x * GameData.riding.call_distance
-	Client.horse("call", [world.ground_position(place)])
+	Client.horse("call", [WorldPosition.of(world.ground_position(place)).pack()])
 
 
 # Im Wasser gibt es keine Schwerkraft: Auftrieb und Tasten bestimmen, ob die Figur steigt oder sinkt.
@@ -640,7 +641,18 @@ func get_yaw() -> float:
 	return _visual.rotation.y
 
 
-## Figur an eine gespeicherte Stelle setzen (Laden eines Spielstands). Die Kamera springt mit.
+# Die Szene rückt nach (WorldPosition.follow).
+func shift_by(by: Vector3) -> void:
+	_respawn_position += by
+	_climb_position += by
+	_stand_up_position += by
+	_work_place += by
+	_seat.origin += by
+	for index: int in _climb_points.size():
+		_climb_points[index] += by
+
+
+## Figur an eine Stelle der Szene setzen. Die Kamera springt mit.
 func restore_transform(position: Vector3, yaw: float) -> void:
 	global_position = position
 	velocity = Vector3.ZERO
@@ -649,6 +661,14 @@ func restore_transform(position: Vector3, yaw: float) -> void:
 	_visual.rotation.y = yaw
 	reset_physics_interpolation()
 	_camera_rig.snap_to_target(yaw)
+
+
+## Figur an eine Stelle der Welt setzen, auch ans andere Ende: Die Szene rückt zuerst dorthin.
+func restore_at(place: WorldPosition, yaw: float) -> void:
+	var world: GameWorld = GameWorld.of(self)
+	if world != null:
+		world.bring_near(place)
+	restore_transform(place.scene(), yaw)
 
 
 ## Blickrichtung der Figur (waagrecht). Godot-Konvention: «vorne» ist -Z.

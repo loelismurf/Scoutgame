@@ -38,10 +38,18 @@ var _place: Vector3 = Vector3.ZERO
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	WorldPosition.follow(self)
 
 
 static func of(node: Node) -> VillageGuide:
 	return node.get_tree().get_first_node_in_group(GROUP) as VillageGuide if node.is_inside_tree() else null
+
+
+# Die Szene rückt nach (WorldPosition.follow).
+func shift_by(by: Vector3) -> void:
+	_place = WorldPosition.shifted(_place, by)
+	if village != null:
+		village.center = WorldPosition.flat_shifted(village.center, by)
 
 
 ## Schaltet die Anzeige ein oder aus.
@@ -82,18 +90,18 @@ func sign_place() -> Vector3:
 	return _place
 
 
-## Alle Dörfer in der Umgebung, die es heute schon gibt.
+## Alle Dörfer rund um diese Stelle der Szene, die es heute schon gibt.
 func villages_near(place: Vector2) -> Array[Village]:
 	var result: Array[Village] = []
 	for fixed: String in CONFIG.fixed_villages:
-		result.append(_village(fixed, fixed, CONFIG.fixed_villages[fixed], true))
+		result.append(_village(fixed, fixed, WorldPosition.flat_scene_of(CONFIG.fixed_villages[fixed]), true))
 	var world: GameWorld = GameWorld.of(self)
 	if world == null or world.streamer.sampler == null or world.streamer.sampler.planner == null:
 		return result
 	var clock: WorldClock = get_tree().get_first_node_in_group(WorldClock.GROUP) as WorldClock
 	var today: int = clock.day() if clock != null else 0
 	var state: PlayerState = Client.get_state()
-	for plan: SettlementPlan in world.streamer.sampler.planner.settlements_in(Rect2(place, Vector2.ZERO).grow(CONFIG.search_distance)):
+	for plan: SettlementPlan in world.streamer.sampler.settlements_in(Rect2(place, Vector2.ZERO).grow(CONFIG.search_distance)):
 		if plan.founded_day <= today:
 			var known: bool = state != null and state.progression.get_stat("discovery:" + plan.id()) > 0
 			result.append(_village(plan.id(), plan.name, plan.center, known))

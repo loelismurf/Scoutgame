@@ -29,6 +29,11 @@ func place() -> Vector3:
 	return transform.origin + Vector3(corner.x - WorldPosition.origin.x, 0.0, corner.y - WorldPosition.origin.y)
 
 
+## Feld (Seitenlänge «size»), in dem das Objekt steht, gezählt ab der Mitte der Welt. Es ändert sich nie, auch wenn die Szene nachrückt.
+func cell(size: float) -> Vector2i:
+	return Vector2i(floori((corner.x + transform.origin.x) / size), floori((corner.y + transform.origin.z) / size))
+
+
 func add_drawing(multimesh: MultiMesh, index: int, center: Vector3) -> void:
 	_drawings.append([multimesh, index, center])
 	if _is_changed:  # die Zeichnung kam erst, nachdem der Baum gefällt wurde

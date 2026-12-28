@@ -4,6 +4,8 @@ class_name FogLayer
 extends RefCounted
 
 const SIDE: int = ExploredMap.CHUNK + 2
+## So viele Bilder bleiben höchstens im Speicher, dann entstehen die sichtbaren neu (auf einmal sieht man rund 300).
+const KEPT_PICTURES: int = 1500
 
 # Block → [Bild, Stand der neun Blöcke, aus denen es entstand]
 var _pictures: Dictionary[Vector2i, Array] = {}
@@ -12,15 +14,17 @@ var _source: ExploredMap = null
 
 ## canvas: hierhin; view: sichtbarer Teil der Welt; scale: Bildpunkte pro Meter; origin: wo view.position auf canvas liegt.
 func draw(canvas: CanvasItem, explored: ExploredMap, view: Rect2, scale: float, origin: Vector2, color: Color) -> void:
-	if explored != _source:
+	if explored != _source or _pictures.size() > KEPT_PICTURES:
 		_pictures.clear()
 		_source = explored
 	var side: float = ExploredMap.CHUNK_METERS
-	for z: int in range(floori(view.position.y / side), ceili(view.end.y / side)):
-		for x: int in range(floori(view.position.x / side), ceili(view.end.x / side)):
+	var world: Vector2 = WorldPosition.origin
+	for z: int in range(floori((view.position.y + world.y) / side), ceili((view.end.y + world.y) / side)):
+		for x: int in range(floori((view.position.x + world.x) / side), ceili((view.end.x + world.x) / side)):
 			var chunk := Vector2i(x, z)
-			var from: Vector2 = (origin + (Vector2(chunk) * side - view.position) * scale).round()
-			var to: Vector2 = (origin + (Vector2(chunk + Vector2i.ONE) * side - view.position) * scale).round()
+			var area: Rect2 = ExploredMap.rect_of(chunk * ExploredMap.CHUNK, Vector2i.ONE * ExploredMap.CHUNK)
+			var from: Vector2 = (origin + (area.position - view.position) * scale).round()
+			var to: Vector2 = (origin + (area.end - view.position) * scale).round()
 			var rect := Rect2(from, to - from)
 			var state: int = _state_of(explored, chunk)
 			if state == 0:

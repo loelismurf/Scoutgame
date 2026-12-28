@@ -35,6 +35,12 @@ var _invalid_material: StandardMaterial3D = _make_ghost_material(Color(0.95, 0.2
 
 func _ready() -> void:
 	Client.request_finished.connect(_on_request_finished)
+	WorldPosition.follow(self)
+
+
+# Die Szene rückt nach (WorldPosition.follow).
+func shift_by(by: Vector3) -> void:
+	_placement.origin += by
 
 
 func is_active() -> bool:

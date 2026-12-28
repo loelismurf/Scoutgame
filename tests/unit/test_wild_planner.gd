@@ -144,6 +144,42 @@ func test_villages_are_exact_a_million_kilometres_away() -> void:
 		assert_lt((moved[index].center + step).distance_to(villages[index].center), 0.001)
 
 
+## Auf einer langen Reise vergisst der Planer, was weit hinter einem liegt. Beim Zurückkommen steht alles wieder gleich da.
+func test_far_land_is_forgotten_and_comes_back_the_same() -> void:
+	var planner := WildPlanner.new(_data)
+	var before: Array[SettlementPlan] = planner.settlements_in(Rect2(1000, 1000, 2000, 2000))
+	assert_gt(before.size(), 4)
+	var most: int = 0
+	for step: int in 260:
+		var place := WorldPosition.new(step * 400.0, 0.0, 2000.0)
+		planner.features_in(Rect2(place.x, place.z, 400, 400))
+		planner.forget_far([place])
+		most = maxi(most, planner.planned_cells())
+	assert_between(most, WildPlanner.KEEP_LIMIT / 2, WildPlanner.KEEP_LIMIT + 200, "nach 100 km ist das Gedächtnis nicht grösser")
+	assert_false(planner._villages.has(before[0].cell), "der Anfang der Reise ist vergessen")
+	var after: Array[SettlementPlan] = planner.settlements_in(Rect2(1000, 1000, 2000, 2000))
+	assert_eq(after.map(_facts), before.map(_facts), "und kommt genau gleich wieder")
+
+
+## Zwei Leute weit auseinander: Das Land bei beiden bleibt im Gedächtnis.
+func test_land_around_every_player_is_kept() -> void:
+	var planner := WildPlanner.new(_data)
+	var places: Array[WorldPosition] = [WorldPosition.new(3000.0, 0.0, 0.0), WorldPosition.new(900_000.0, 0.0, 0.0)]
+	for place: WorldPosition in places:
+		planner.village_in(planner.cell_of(place.x, place.z))
+	for step: int in 3000:  # viel Land weit weg von beiden
+		for row: int in 5:
+			planner.village_in(Vector2i(500 + step, 200 + row))
+	planner.forget_far(places)
+	assert_lt(planner.planned_cells(), 60)
+	for place: WorldPosition in places:
+		assert_true(planner._villages.has(planner.cell_of(place.x, place.z)))
+
+
+func _facts(village: SettlementPlan) -> Array:
+	return [village.name, village.center, village.height, village.lots.size(), village.neighbours, village.entrances]
+
+
 ## Jedes Abenteuer hat sein eigenes Land, und es hört nicht auf.
 func test_every_land_is_different_and_goes_on() -> void:
 	var here: Array[Vector2] = []

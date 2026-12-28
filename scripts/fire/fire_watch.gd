@@ -14,7 +14,7 @@ signal changed
 const CONFIG: FireWatchConfig = preload("res://data/balancing/fire_watch.tres")
 
 var _server: Node
-# Pfad → {place: Vector3, keeper: Spieler (0 = niemand), npc: Npc oder null, giver: wer es übergeben hat, seconds, away, warned}
+# Pfad → {place: WorldPosition, keeper: Spieler (0 = niemand), npc: Npc oder null, giver: wer es übergeben hat, seconds, away, warned}
 var _fires: Dictionary[String, Dictionary] = {}
 
 
@@ -58,7 +58,7 @@ func request_light(player_id: int, fire: Campfire) -> RequestResult:
 func light(player_id: int, fire: Campfire) -> void:
 	if is_burning(fire):
 		return
-	_fires[_path(fire)] = {"place": fire.global_position, "keeper": player_id, "npc": null, "giver": player_id, "seconds": 0.0,
+	_fires[_path(fire)] = {"place": WorldPosition.of(fire.global_position), "keeper": player_id, "npc": null, "giver": player_id, "seconds": 0.0,
 		"away": 0.0, "warned": false}
 	changed.emit()
 
@@ -102,7 +102,7 @@ func request_ask_player(player_id: int, fire: Campfire, target_id: int) -> Reque
 	var refused: RequestResult = _check_keeper(player_id, fire)
 	if refused != null:
 		return refused
-	if target_id == player_id or _distance(target_id, fire.global_position) > CONFIG.helper_radius:
+	if target_id == player_id or _distance(target_id, WorldPosition.of(fire.global_position)) > CONFIG.helper_radius:
 		return _server._fail(player_id, _tr("Diese Person ist nicht in der Nähe."))
 	return _server.asks.open(player_id, target_id, _tr("%s bittet dich, auf das Feuer aufzupassen.") % _server.display_name_of(player_id),
 		_hand_to_player.bind(player_id, _path(fire), target_id))
@@ -220,9 +220,9 @@ func _path(fire: Campfire) -> String:
 	return String(Client.path_of(fire))
 
 
-func _distance(player_id: int, place: Vector3) -> float:
+func _distance(player_id: int, place: WorldPosition) -> float:
 	var node: Node3D = _server.get_player_node(player_id)
-	return node.global_position.distance_to(place) if node != null else INF
+	return WorldPosition.of(node.global_position).distance_to(place) if node != null else INF
 
 
 func _tr(text: String) -> String:

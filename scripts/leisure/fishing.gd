@@ -43,6 +43,7 @@ var _reel_timer: float = 0.0
 func _ready() -> void:
 	_player = get_parent() as Player
 	top_level = true
+	WorldPosition.follow(self)
 	_create_cursor()
 	_float = FLOAT_SCENE.instantiate() as Node3D
 	_float.visible = false
@@ -225,6 +226,12 @@ func _create_cursor() -> void:
 	_cursor.add_child(shape)
 	add_child(_cursor)
 	_cursor.interacted.connect(func(_user: Node3D) -> void: start())
+
+
+# Die Szene rückt nach (WorldPosition.follow).
+func shift_by(by: Vector3) -> void:
+	_spot = WorldPosition.shifted(_spot, by)
+	_started_at = WorldPosition.shifted(_started_at, by)
 
 
 func _look_for_water() -> void:

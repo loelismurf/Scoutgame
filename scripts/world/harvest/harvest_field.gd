@@ -468,6 +468,7 @@ func _create_cursor() -> void:
 	_cursor = Interactable.new()
 	_cursor.name = "Cursor"
 	_cursor.enabled = false
+	_cursor.top_level = true  # nah an der Figur, darum in der Szene statt in der Welt gerechnet
 	_cursor.repeat_seconds = GameData.rules.hit_interval_seconds
 	_cursor.user_move = &""  # siehe Player.work_on
 	var shape := CollisionShape3D.new()
@@ -550,7 +551,7 @@ func _on_zone_loaded(zone: Vector2i) -> void:
 	_zone_spots[zone] = streamer.harvest_spots_of(zone)
 	for spot: HarvestSpot in _zone_spots[zone]:
 		_spots[spot.id] = spot
-		var cell: Vector2i = _cell_of(spot.place())
+		var cell: Vector2i = spot.cell(CELL_SIZE)
 		if not _cells.has(cell):
 			_cells[cell] = []
 		_cells[cell].append(spot)
@@ -562,7 +563,7 @@ func _on_zone_unloaded(zone: Vector2i) -> void:
 	for spot: HarvestSpot in _zone_spots.get(zone, []):
 		_clear_visual(spot.id)
 		_spots.erase(spot.id)
-		var cell: Vector2i = _cell_of(spot.place())
+		var cell: Vector2i = spot.cell(CELL_SIZE)
 		_cells[cell].erase(spot)
 		if _cells[cell].is_empty():
 			_cells.erase(cell)

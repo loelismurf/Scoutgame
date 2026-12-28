@@ -13,12 +13,13 @@ const NPC_SCENE: PackedScene = preload("res://scenes/npc/npc.tscn")
 const MODE_FOLLOW: String = "follow"
 const MODE_GO: String = "go"
 
-# npc_id → {owner: Spieler-ID, mode, target: Vector3, figure: Npc, home: Npc}
+# npc_id → {owner: Spieler-ID, mode, target: WorldPosition, figure: Npc, home: Npc}
 var _companions: Dictionary = {}
 
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	WorldPosition.stay_at_zero(self)
 	if Network.is_online() and Network.is_server():
 		var sync: PlayerSync = get_tree().get_first_node_in_group(PlayerSync.GROUP) as PlayerSync
 		if sync != null:
@@ -100,18 +101,18 @@ func release(player_id: int) -> void:
 func _apply(npc_id: String, owner: int, mode: String, target: Vector3) -> void:
 	_set_state(npc_id, owner, mode, target)
 	if Network.is_online() and Network.is_server():
-		_sync.rpc(npc_id, owner, mode, target)
+		_sync.rpc(npc_id, owner, mode, WorldPosition.of(target).pack())
 
 
 func _send_all(peer_id: int) -> void:
 	for npc_id: String in _companions:
 		var entry: Dictionary = _companions[npc_id]
-		_sync.rpc_id(peer_id, npc_id, int(entry["owner"]), String(entry["mode"]), entry["target"])
+		_sync.rpc_id(peer_id, npc_id, int(entry["owner"]), String(entry["mode"]), (entry["target"] as WorldPosition).pack())
 
 
 @rpc("authority", "call_remote", "reliable")
-func _sync(npc_id: String, owner: int, mode: String, target: Vector3) -> void:
-	_set_state(npc_id, owner, mode, target)
+func _sync(npc_id: String, owner: int, mode: String, target: PackedFloat64Array) -> void:
+	_set_state(npc_id, owner, mode, WorldPosition.from_list(target).scene())
 
 
 # --- Alle Programme: Figuren anlegen, bewegen ----------------------------------------------------
@@ -137,14 +138,14 @@ func _set_state(npc_id: String, owner: int, mode: String, target: Vector3) -> vo
 		_set_homes_away(npc_id, true)
 	_companions[npc_id]["owner"] = owner
 	_companions[npc_id]["mode"] = mode
-	_companions[npc_id]["target"] = target
+	_companions[npc_id]["target"] = WorldPosition.of(target)
 
 
 func _physics_process(delta: float) -> void:
 	for npc_id: String in _companions:
 		var entry: Dictionary = _companions[npc_id]
 		var figure: Npc = entry["figure"]
-		var goal: Vector3 = entry["target"]
+		var goal: Vector3 = (entry["target"] as WorldPosition).scene()
 		var stop_at: float = 0.3
 		if entry["mode"] == MODE_FOLLOW:
 			var owner_figure: Node3D = _owner_figure(int(entry["owner"]))

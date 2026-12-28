@@ -5,6 +5,8 @@
 shader_type spatial;
 render_mode depth_draw_opaque, cull_back, diffuse_burley, specular_schlick_ggx;
 
+#include "res://assets/materials/world_pattern.gdshaderinc"
+
 uniform sampler2D ripple_normal : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform vec3 water_color : source_color = vec3(0.16, 0.30, 0.29);
 uniform vec3 foam_color : source_color = vec3(0.86, 0.92, 0.93);
@@ -31,8 +33,8 @@ void vertex() {
 
 void fragment() {
 	// Fläche
-	vec2 a = texture(ripple_normal, world_position.xz / 0.9 + vec2(0.07, 0.04) * TIME).xy;
-	vec2 b = texture(ripple_normal, world_position.zx / 0.45 - vec2(0.05, 0.09) * TIME).xy;
+	vec2 a = texture(ripple_normal, world_position.xz * per_meter(0.9) + vec2(0.07, 0.04) * TIME).xy;
+	vec2 b = texture(ripple_normal, world_position.zx * per_meter(0.45) - vec2(0.05, 0.09) * TIME).xy;
 	vec2 slope = (a + b - 1.0) * ripple_strength;
 	vec2 from = vec2(UV.x, UV.y - 1.0);     // Blender zählt V von unten
 	float away = length(from);

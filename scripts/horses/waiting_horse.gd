@@ -63,7 +63,9 @@ func _ready() -> void:
 func refresh(entry: Dictionary) -> void:
 	visual.show_horse(entry["look"])
 	_label.text = entry["name"]
-	position = entry["position"]
+	var place: WorldPosition = WorldPosition.from_list(entry["position"])
+	position = place.scene()  # HorseWorld steht im Nullpunkt der Szene
+	WorldPosition.pin(self, place)
 	rotation.y = entry["yaw"]
 	refresh_rights()
 

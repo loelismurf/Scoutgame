@@ -24,11 +24,20 @@ func setup(material: ShaderMaterial, capacity: int) -> void:
 	multimesh.mesh = quad
 	multimesh.instance_count = capacity
 	multimesh.custom_aabb = EVERYWHERE
-	top_level = true
+	WorldPosition.stay_at_zero(self)
+	WorldPosition.follow(self)
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	for i: int in capacity:
 		multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.001), Vector3.DOWN * 1000.0))
+
+
+# Die Szene rückt nach (WorldPosition.follow).
+func shift_by(by: Vector3) -> void:
+	for i: int in multimesh.instance_count:
+		var mark: Transform3D = multimesh.get_instance_transform(i)
+		mark.origin += by
+		multimesh.set_instance_transform(i, mark)
 
 
 func _process(delta: float) -> void:

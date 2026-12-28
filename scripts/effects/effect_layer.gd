@@ -50,6 +50,8 @@ var _rings_due: float = 0.0
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	WorldPosition.stay_at_zero(self)
+	WorldPosition.follow(self)
 	tracks = GroundMarks.new()
 	tracks.name = "Tracks"
 	add_child(tracks)
@@ -73,6 +75,11 @@ func _ready() -> void:
 	add_child(ambience)
 	_leaves = FALLING_LEAVES.instantiate() as GPUParticles3D
 	add_child(_leaves)
+
+
+# Die Szene rückt nach (WorldPosition.follow).
+func shift_by(_by: Vector3) -> void:
+	EffectParticles.refill(_leaves)
 
 
 ## Der Effekt-Knoten der Welt (null = es gibt keinen, z. B. im Schaukasten).

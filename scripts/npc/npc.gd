@@ -84,6 +84,7 @@ var _away_reasons: Array[StringName] = []
 func _ready() -> void:
 	assert(data != null, "Npc %s: Keine NpcData zugewiesen." % name)
 	add_to_group(GROUP)
+	WorldPosition.follow(self)
 	_name_label.text = data.display_name
 	_interactable.prompt_text = tr("Mit %s sprechen") % data.display_name
 	_interactable.interacted.connect(_on_interacted)
@@ -187,6 +188,17 @@ func _face_listener(delta: float) -> void:
 			yaw = atan2(offset.x, offset.z) + PI
 	if absf(angle_difference(_visual.rotation.y, yaw)) > 0.001:
 		_visual.rotation.y = lerp_angle(_visual.rotation.y, yaw, 1.0 - exp(-TURN_SPEED * delta))
+
+
+# Die Szene rückt nach (WorldPosition.follow).
+func shift_by(by: Vector3) -> void:
+	if _home != Transform3D():
+		_home.origin += by
+	if _goal != Transform3D():
+		_goal.origin += by
+	for index: int in _route.size():
+		_route[index] += by
+	_routes.clear()
 
 
 func _remember_home() -> void:

@@ -23,7 +23,13 @@ var _last_human: Vector3 = Vector3.INF
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	WorldPosition.follow(self)
 	_check_timer = randf() * CHECK_SECONDS
+
+
+# Die Szene rückt nach (WorldPosition.follow).
+func shift_by(by: Vector3) -> void:
+	_last_human = WorldPosition.shifted(_last_human, by)
 
 
 func _process(delta: float) -> void:

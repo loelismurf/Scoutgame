@@ -18,7 +18,7 @@ const SLOT_SPACING: float = 80.0
 ## Instanz-ID → Szene (im Inspector eintragen).
 @export var instance_scenes: Dictionary[String, PackedScene] = {}
 
-# Spieler-ID → {"node": Node3D, "slot": int, "return": Vector3, "yaw": float}
+# Spieler-ID → {"node": Node3D, "slot": int, "return": WorldPosition, "yaw": float}
 var _by_player: Dictionary = {}
 # Kennung → Instanz, in der sie vorkommt (instance_with)
 var _contents: Dictionary[String, String] = {}
@@ -56,8 +56,8 @@ func get_instance_of(player_id: int) -> Node3D:
 
 
 ## Wohin der Spieler beim Verlassen zurückkommt (und was gespeichert wird, solange er drin ist).
-func get_return_position(player_id: int) -> Vector3:
-	return _by_player.get(player_id, {}).get("return", Vector3.ZERO)
+func get_return_position(player_id: int) -> WorldPosition:
+	return _by_player.get(player_id, {}).get("return", WorldPosition.new())
 
 
 func get_return_yaw(player_id: int) -> float:
@@ -65,7 +65,7 @@ func get_return_yaw(player_id: int) -> float:
 
 
 ## Server: Instanz für einen Spieler aufbauen. Gibt den Startpunkt (Marker «Spawn») zurück.
-func open_for(player_id: int, instance_id: String, return_position: Vector3, return_yaw: float) -> Transform3D:
+func open_for(player_id: int, instance_id: String, return_position: WorldPosition, return_yaw: float) -> Transform3D:
 	close_for(player_id)
 	var slot: int = _free_slot()
 	var instance: Node3D = _build(instance_id, slot)
@@ -104,7 +104,7 @@ func _build(instance_id: String, slot: int) -> Node3D:
 	var instance: Node3D = instance_scenes[instance_id].instantiate()
 	instance.name = "%s_%d" % [instance_id, slot]
 	add_child(instance)
-	instance.global_position = Vector3(slot * SLOT_SPACING, ALTITUDE, 0.0)
+	instance.position = Vector3(slot * SLOT_SPACING, ALTITUDE, 0.0)
 	return instance
 
 

@@ -3,6 +3,8 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
 
+#include "res://assets/materials/world_pattern.gdshaderinc"
+
 uniform sampler2D picture : source_color, filter_linear_mipmap, repeat_disable;
 uniform float speed : hint_range(0.0, 4.0) = 1.0;
 uniform float sway : hint_range(0.0, 0.3) = 0.07;
@@ -17,7 +19,7 @@ void vertex() {
 	vec3 front = cross(right, vec3(0.0, 1.0, 0.0));
 	mat4 facing = mat4(vec4(right * size.x, 0.0), vec4(0.0, size.y, 0.0, 0.0), vec4(front * size.z, 0.0), MODEL_MATRIX[3]);
 	MODELVIEW_MATRIX = VIEW_MATRIX * facing;
-	phase = fract(dot(MODEL_MATRIX[3].xyz, vec3(3.17, 1.73, 5.41))) * 40.0;
+	phase = place_hash(MODEL_MATRIX[3].xz, 32.0) * 40.0;
 }
 
 void fragment() {

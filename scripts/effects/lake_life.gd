@@ -33,6 +33,7 @@ class Shoal:
 	var speed: float
 	var spread: float
 	var offsets: Array[Vector3] = []
+	var node: MultiMeshInstance3D
 
 
 ## Schwärme pro See und Fische pro Schwarm.
@@ -53,6 +54,24 @@ var _weeds_open: int = 0
 var _rng := RandomNumberGenerator.new()
 var _timer: float = 0.0
 var _time: float = 0.0
+
+
+func _ready() -> void:
+	WorldPosition.stay_at_zero(self)
+	WorldPosition.follow(self)
+
+
+# Die Szene rückt nach (WorldPosition.follow).
+func shift_by(by: Vector3) -> void:
+	if _lake == null:
+		return
+	_lake = _lake.duplicate() as TerrainHill
+	_lake.center = WorldPosition.flat_shifted(_lake.center, by)
+	for shoal: Shoal in _shoals:
+		shoal.node.custom_aabb.position += by
+	for i: int in _weed_spots.size():
+		_weed_spots[i].origin += by
+	_show_weeds()
 
 
 func _process(delta: float) -> void:
@@ -95,8 +114,9 @@ func _choose_lake() -> void:
 			if distance < best_distance:
 				best = lake
 				best_distance = distance
-	if best != _lake:
-		_fill(best)
+	if best == null or _lake == null or best.center.distance_to(_lake.center) > 1.0:
+		if best != _lake:
+			_fill(best)
 
 
 func _fill(lake: TerrainHill) -> void:
@@ -108,7 +128,7 @@ func _fill(lake: TerrainHill) -> void:
 	_lake = lake
 	if lake == null:
 		return
-	_rng.seed = hash(lake.center)
+	_rng.seed = hash(Vector2i((lake.center + WorldPosition.origin).round()))
 	var amount: float = Graphics.current_profile().effects_amount
 	for i: int in ceili(shoals_per_lake * amount):
 		_shoals.append(_make_shoal(i))
@@ -134,6 +154,7 @@ func _make_shoal(index: int) -> Shoal:
 	for i: int in fish_per_shoal:
 		shoal.offsets.append(Vector3(_rng.randf_range(-1, 1), _rng.randf_range(-0.5, 0.5), _rng.randf_range(-1.4, 1.4)))
 	var node: MultiMeshInstance3D = _add(shoal.mesh, "Shoal%d" % index, null)
+	shoal.node = node
 	node.custom_aabb = AABB(Vector3(_lake.center.x, _lake.water_level - 20.0, _lake.center.y), Vector3.ZERO).grow(_lake.radius)
 	model.get_meta(&"root").free()
 	return shoal
@@ -154,6 +175,7 @@ func _add(mesh: MultiMesh, node_name: String, material: Material) -> MultiMeshIn
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(node)
+	WorldPosition.stay_at_zero(node)  # Fische und Pflanzen rücken in shift_by einzeln nach
 	return node
 
 
@@ -191,7 +213,7 @@ func _plant_some() -> void:
 		var turn: float = _rng.randf() * TAU
 		var size: float = _rng.randf_range(0.6, 1.5)
 		# In Gruppen: Wo das Rauschen tief ist, bleibt der Grund kahl.
-		if sampler.edge_noise(spot.x * 2.0, spot.y * 2.0) < -0.05:
+		if sampler.edge_noise(spot.x * 2.0 + WorldPosition.origin.x, spot.y * 2.0 + WorldPosition.origin.y) < -0.05:
 			continue
 		var ground: float = sampler.height_at(spot.x, spot.y)
 		var depth: float = _lake.water_level - ground
@@ -201,8 +223,12 @@ func _plant_some() -> void:
 		_weed_spots.append(Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * size), Vector3(spot.x, ground - 0.05, spot.y)))
 	if _weeds_open <= 0:
 		_weeds.instance_count = _weed_spots.size()
-		for i: int in _weed_spots.size():
-			_weeds.set_instance_transform(i, _weed_spots[i])
+		_show_weeds()
+
+
+func _show_weeds() -> void:
+	for i: int in _weeds.instance_count:
+		_weeds.set_instance_transform(i, _weed_spots[i])
 
 
 const WEED_HEIGHT: float = 1.6

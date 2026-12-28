@@ -31,11 +31,11 @@ var _canvas: Control
 var _status: Label
 var _view_buttons: Dictionary[View, Button] = {}
 var _guide_button: Button
-# Zuletzt angeklickte Stelle in der Welt, solange eine Aufgabe eine Stelle auf der Karte sucht (MapObjective).
+# Zuletzt angeklickte Stelle (Szene, x und z), solange eine Aufgabe eine Stelle auf der Karte sucht (MapObjective).
 var _clicked: Vector2 = Vector2.INF
 # Diese Aufgabe steht über der Karte, nach einem Fehlgriff mit einem Hinweis.
 var _task_label: Label
-# Ausschnitt: Mitte in der Welt (x, z) und Breite in Metern.
+# Ausschnitt: Mitte (Szene, x und z) und Breite in Metern.
 var _center: Vector2 = Vector2.ZERO
 var _meters: float = 800.0
 # Bleibt die Figur in der Mitte?
@@ -52,6 +52,7 @@ var _is_dragging: bool = false
 
 func _ready() -> void:
 	lets_walk = true
+	WorldPosition.follow(self)
 	panel_width = 590.0
 	super._ready()
 	set_title("Karte")
@@ -85,6 +86,12 @@ func _ready() -> void:
 	_content.minimum_size_changed.connect(_fit_map)
 	get_viewport().size_changed.connect(_fit_map)
 	_fit_map()
+
+
+# Die Szene rückt nach (WorldPosition.follow): Auf der Karte bleibt alles am gleichen Ort.
+func shift_by(by: Vector3) -> void:
+	_center = WorldPosition.flat_shifted(_center, by)
+	_clicked = WorldPosition.flat_shifted(_clicked, by)
 
 
 # Macht die Karte so gross, dass sie samt Knöpfen und Texten ohne Rollen ins Fenster passt.
@@ -121,8 +128,8 @@ func show_view(view: View) -> void:
 	_follows = view != View.VALLEY
 	match view:
 		View.VALLEY:
-			_center = (GameData.map.area_min + GameData.map.area_max) * 0.5
-			_meters = GameData.map.area_max.x - GameData.map.area_min.x
+			_center = _valley().get_center()
+			_meters = _valley().size.x
 		View.NEAR:
 			_meters = CONFIG.near_meters
 		View.LAND:
@@ -184,8 +191,7 @@ func _player_place() -> Vector2:
 
 func refresh() -> void:
 	if not _was_opened:  # zum ersten Mal: das Tal, wenn man darin steht, sonst die Umgebung
-		var valley := Rect2(GameData.map.area_min, GameData.map.area_max - GameData.map.area_min)
-		var is_away: bool = _player_place() != Vector2.INF and not valley.has_point(_player_place())
+		var is_away: bool = _player_place() != Vector2.INF and not _valley().has_point(_player_place())
 		show_view(View.NEAR if is_away else View.VALLEY)
 		return
 	var goal: MapObjective = find_map_objective()
@@ -195,7 +201,7 @@ func refresh() -> void:
 	else:
 		_task_label.text = tr(goal.description)
 		if _clicked != Vector2.INF:
-			_task_label.text = tr("Noch nicht ganz: Such weiter %s.") % goal.direction_from(_clicked) + "\n" + _task_label.text
+			_task_label.text = tr("Noch nicht ganz: Such weiter %s.") % goal.direction_from(_clicked + WorldPosition.origin) + "\n" + _task_label.text
 	for view: View in _view_buttons:
 		_view_buttons[view].set_pressed_no_signal(view == _view and (_follows or view == View.VALLEY))
 	var guide: VillageGuide = VillageGuide.of(self)
@@ -263,7 +269,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
-## Auf eine Stelle der Karte klicken (Weltposition; auch für Tests). Ohne passende Aufgabe passiert nichts.
+## Auf eine Stelle der Karte klicken (x, z in der Szene; auch für Tests). Ohne passende Aufgabe passiert nichts.
 func click(place: Vector2) -> void:
 	if find_map_objective() == null:
 		return
@@ -304,7 +310,7 @@ func _shows_valley() -> bool:
 
 
 func _valley() -> Rect2:
-	return Rect2(GameData.map.area_min, GameData.map.area_max - GameData.map.area_min)
+	return WorldPosition.rect_scene_of(GameData.map.area())
 
 
 # Ist in diesem Teil der Welt etwas zu sehen?
@@ -381,17 +387,18 @@ func _grid_spacing() -> float:
 func _draw_grid(font: Font) -> void:
 	var spacing: float = _grid_spacing()
 	var area: Rect2 = visible_area()
-	for column: int in range(ceili(area.position.x / spacing), floori(area.end.x / spacing) + 1):
-		var x: float = roundf(to_panel(Vector2(column * spacing, 0)).x)
+	var origin: Vector2 = WorldPosition.origin  # die Linien zählen ab der Mitte des Tannentals
+	for column: int in range(ceili((area.position.x + origin.x) / spacing), floori((area.end.x + origin.x) / spacing) + 1):
+		var x: float = roundf(to_panel(Vector2(column * spacing - origin.x, 0)).x)
 		_canvas.draw_line(Vector2(x, 0), Vector2(x, _map_size), Color(GRID_COLOR, 0.35), 1.0)
-	for row: int in range(ceili(area.position.y / spacing), floori(area.end.y / spacing) + 1):
-		var y: float = roundf(to_panel(Vector2(0, row * spacing)).y)
+	for row: int in range(ceili((area.position.y + origin.y) / spacing), floori((area.end.y + origin.y) / spacing) + 1):
+		var y: float = roundf(to_panel(Vector2(0, row * spacing - origin.y)).y)
 		_canvas.draw_line(Vector2(0, y), Vector2(_map_size, y), Color(GRID_COLOR, 0.35), 1.0)
 	var map: MapData = GameData.map
 	if spacing != map.grid_spacing:
 		return
 	for index: int in roundi(_valley().size.x / spacing):
-		var middle: Vector2 = to_panel(map.area_min + Vector2.ONE * (index + 0.5) * spacing)
+		var middle: Vector2 = to_panel(_valley().position + Vector2.ONE * (index + 0.5) * spacing)
 		if middle.x > 0.0 and middle.x < _map_size:
 			_draw_text(font, Vector2(middle.x - 5.0, 16.0), char(65 + index), 14, GRID_COLOR)
 		if middle.y > 0.0 and middle.y < _map_size:
@@ -405,9 +412,9 @@ func _draw_text(font: Font, place: Vector2, text: String, font_size: int, color:
 
 func _draw_labels(map: MapData, font: Font) -> void:
 	for place: String in map.labels:
-		if not is_known(map.labels[place]):
+		if not is_known(map.label_place(place)):
 			continue
-		var point: Vector2 = to_panel(map.labels[place])
+		var point: Vector2 = to_panel(map.label_place(place))
 		var width: float = font.get_string_size(place, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 		_draw_text(font, point - Vector2(width * 0.5, 0), place, 15, INK_COLOR)
 		if map.label_icons.has(place):
@@ -453,7 +460,7 @@ func village_marks() -> Array[Dictionary]:
 	var state: PlayerState = Client.get_state()
 	if world == null or world.streamer.sampler.planner == null:
 		return marks
-	for plan: SettlementPlan in world.streamer.sampler.planner.settlements_in(visible_area()):
+	for plan: SettlementPlan in world.streamer.sampler.settlements_in(visible_area()):
 		var is_visited: bool = state != null and state.progression.get_stat("discovery:" + plan.id()) > 0
 		if is_visited or is_known(plan.center):
 			marks.append({"position": Vector3(plan.center.x, 0, plan.center.y), "label": plan.name, "known": is_visited})
@@ -472,7 +479,7 @@ func _draw_npcs(map: MapData, font: Font) -> void:
 	var used: Array[Rect2] = []
 	for place: String in map.labels:
 		var place_width: float = font.get_string_size(place, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
-		used.append(Rect2(to_panel(map.labels[place]) + Vector2(-place_width * 0.5, -13), Vector2(place_width, 16)))
+		used.append(Rect2(to_panel(map.label_place(place)) + Vector2(-place_width * 0.5, -13), Vector2(place_width, 16)))
 	for npc: Npc in npc_positions():
 		var point: Vector2 = to_panel(Vector2(npc.global_position.x, npc.global_position.z))
 		_canvas.draw_circle(point, 4.0, color)
@@ -510,7 +517,7 @@ func _draw_quest_targets(font: Font) -> void:
 		_draw_text(font, edge + Vector2(12, -14), str(number), 16, Color(0.75, 0.15, 0.1))
 
 
-## Ziele laufender «Gehe zu»-Aufgaben als Weltpositionen (aus den Quest-Orten in der Welt).
+## Ziele laufender «Gehe zu»-Aufgaben (Lage der Quest-Orte in der Szene).
 ## Rätsel-Ziele erst, wenn die Quest-Markierungen sie freigeben (QuestObjective.marker_delay_seconds).
 func quest_targets() -> Array[Vector3]:
 	var targets: Array[Vector3] = []

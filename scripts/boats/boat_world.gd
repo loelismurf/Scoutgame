@@ -10,6 +10,7 @@ var _canoes: Dictionary[String, Canoe] = {}
 
 
 func _ready() -> void:
+	WorldPosition.stay_at_zero(self)
 	Client.boat_world_changed.connect(refresh)
 	player_sync.roster_changed.connect(refresh)
 	refresh.call_deferred()

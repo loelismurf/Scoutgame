@@ -154,12 +154,6 @@ vec4 read_layer(sampler2DArray stack, vec2 uv, float layer, vec2 ddx, vec2 ddy) 
 }
 
 
-// Dreht einen Punkt der Bodenebene für die zweite Lage.
-vec2 turned(vec2 point) {
-	return vec2(point.x * SHUFFLE_TURN.x - point.y * SHUFFLE_TURN.y, point.x * SHUFFLE_TURN.y + point.y * SHUFFLE_TURN.x);
-}
-
-
 void fragment() {
 	float weights[8] = float[](weights_low.r, weights_low.g, weights_low.b, weights_low.a,
 		weights_high.r, weights_high.g, weights_high.b, weights_high.a);
@@ -183,7 +177,7 @@ void fragment() {
 	// Anteil der gedrehten Lage: schmale Übergänge zwischen grossen Flecken, damit meist nur eine Lage gelesen wird.
 	float shuffle = 0.0;
 	if (shuffle_size > 0.0) {
-		shuffle = smoothstep(0.46, 0.54, texture(macro_noise, top / (shuffle_size * 5.0)).r);
+		shuffle = smoothstep(0.46, 0.54, texture(macro_noise, top * per_meter(shuffle_size * 5.0)).r);
 	}
 	int best_layer = 0;
 
@@ -193,8 +187,8 @@ void fragment() {
 	int path_layer = int(round(path_kind.y));
 	float across = path_place.x;
 	float middle_distance = length(vec2(across, max(path_half - path_place.y, 0.0)));
-	float noise_wide = texture(macro_noise, top / 11.0).r - 0.5;
-	float noise_fine = texture(macro_noise, top.yx / 2.3 + vec2(0.31, 0.17)).r - 0.5;
+	float noise_wide = texture(macro_noise, top * per_meter(11.0)).r - 0.5;
+	float noise_fine = texture(macro_noise, top.yx * per_meter(2.3) + vec2(0.31, 0.17)).r - 0.5;
 	float inside = path_half - middle_distance + noise_wide * edge_wobble * 2.0 + noise_fine * edge_fray * 2.0;
 	float path_share = smoothstep(-edge_blend * 0.5, edge_blend * 0.5, inside);
 	if (path_share < 0.02) {
@@ -238,12 +232,13 @@ void fragment() {
 		vec2 slide = look.xz / max(-look.y, 0.33) * relief_depth * (1.0 - smoothstep(relief_reach * 0.5, relief_reach, distance_to_camera));
 		float before = 0.0;
 		vec2 start = top;
+		// Die Lage, die hier zu sehen ist: gerade oder gedreht (siehe unten).
+		vec2 lay = shuffle > 0.5 ? per_meter_turned(tile, SHUFFLE_TURN) : vec2(per_meter(tile), 0.0);
+		vec2 place_dx = turn_point(top_dx, lay);
+		vec2 place_dy = turn_point(top_dy, lay);
 		for (int i = 1; i <= ground_relief_steps; i++) {
 			float depth = float(i) / float(ground_relief_steps);
-			vec2 spot = (start + slide * depth) / tile;
-			vec2 place = shuffle > 0.5 ? turned(spot) + vec2(0.37, 0.71) : spot;
-			vec2 place_dx = shuffle > 0.5 ? turned(top_dx / tile) : top_dx / tile;
-			vec2 place_dy = shuffle > 0.5 ? turned(top_dy / tile) : top_dy / tile;
+			vec2 place = turn_point(start + slide * depth, lay) + (shuffle > 0.5 ? vec2(0.37, 0.71) : vec2(0.0));
 			float hollow = 1.0 - read_layer(albedo_height, place, float(main_layer), place_dx, place_dy).a;
 			if (hollow <= depth) {
 				// Zwischen den letzten zwei Schritten geschätzt, sonst sieht man Stufen.
@@ -270,9 +265,10 @@ void fragment() {
 #ifdef TERRAIN_PATH
 		size *= i == path_layer ? path_grain : 1.0;
 #endif
-		vec2 uv = top / size;
-		vec2 dx = top_dx / size;
-		vec2 dy = top_dy / size;
+		float tiles = per_meter(size);
+		vec2 uv = top * tiles;
+		vec2 dx = top_dx * tiles;
+		vec2 dy = top_dy * tiles;
 		vec4 color = vec4(0.0);
 		vec4 detail = vec4(0.5, 0.5, 0.0, 0.0);
 		vec3 bump = vec3(0.0);
@@ -284,9 +280,10 @@ void fragment() {
 			bump = vec3(detail.x * 2.0 - 1.0, 0.0, -(detail.y * 2.0 - 1.0));
 		}
 		if (first < 1.0) {
-			vec2 uv_turned = turned(uv) + vec2(0.37, 0.71);
-			vec2 dx_turned = turned(dx);
-			vec2 dy_turned = turned(dy);
+			vec2 lay = per_meter_turned(size, SHUFFLE_TURN);
+			vec2 uv_turned = turn_point(top, lay) + vec2(0.37, 0.71);
+			vec2 dx_turned = turn_point(top_dx, lay);
+			vec2 dy_turned = turn_point(top_dy, lay);
 			vec4 color_turned = read_layer(albedo_height, uv_turned, float(i), dx_turned, dy_turned);
 			vec4 detail_turned = read_layer(normal_roughness, uv_turned, float(i), dx_turned, dy_turned);
 			// Den Ausschlag zurückdrehen, sonst käme das Licht aus der falschen Richtung.
@@ -298,10 +295,10 @@ void fragment() {
 		}
 		if (i == cliff_layer) {
 			// Fels zusätzlich von den Seiten lesen und nach Hangrichtung mischen.
-			vec4 color_x = read_layer(albedo_height, side_x / size, float(i), side_x_dx / size, side_x_dy / size);
-			vec4 color_z = read_layer(albedo_height, side_z / size, float(i), side_z_dx / size, side_z_dy / size);
-			vec4 detail_x = read_layer(normal_roughness, side_x / size, float(i), side_x_dx / size, side_x_dy / size);
-			vec4 detail_z = read_layer(normal_roughness, side_z / size, float(i), side_z_dx / size, side_z_dy / size);
+			vec4 color_x = read_layer(albedo_height, side_x * tiles, float(i), side_x_dx * tiles, side_x_dy * tiles);
+			vec4 color_z = read_layer(albedo_height, side_z * tiles, float(i), side_z_dx * tiles, side_z_dy * tiles);
+			vec4 detail_x = read_layer(normal_roughness, side_x * tiles, float(i), side_x_dx * tiles, side_x_dy * tiles);
+			vec4 detail_z = read_layer(normal_roughness, side_z * tiles, float(i), side_z_dx * tiles, side_z_dy * tiles);
 			vec3 bump_x = vec3(0.0, detail_x.y * 2.0 - 1.0, (detail_x.x * 2.0 - 1.0) * sign(base_normal.x));
 			vec3 bump_z = vec3((detail_z.x * 2.0 - 1.0) * sign(base_normal.z), detail_z.y * 2.0 - 1.0, 0.0);
 			color = color_x * tri.x + color * tri.y + color_z * tri.z;
@@ -309,7 +306,8 @@ void fragment() {
 			bump = bump_x * tri.x + bump * tri.y + bump_z * tri.z;
 		} else if (far_mix > 0.0) {
 			// In der Ferne: grössere Kachel beimischen (nur Farbe – die Normale sieht man dort kaum).
-			vec4 far_color = read_layer(albedo_height, uv * far_scale, float(i), dx * far_scale, dy * far_scale);
+			float far_tiles = per_meter(size / far_scale);
+			vec4 far_color = read_layer(albedo_height, top * far_tiles, float(i), top_dx * far_tiles, top_dy * far_tiles);
 			color.rgb = mix(color.rgb, far_color.rgb, far_mix * 0.5);
 		}
 		color.rgb *= layer_tint[i] * (i == sand_layer ? earth_tint : vec3(1.0));
@@ -357,7 +355,7 @@ void fragment() {
 			across = from_x ? vec3(0.0, 0.0, sign(base_normal.x)) : vec3(sign(base_normal.z), 0.0, 0.0);
 			along = vec3(0.0, 1.0, 0.0);
 		}
-		float fine_scale = near_scale / max(layer_size[best_layer], 0.01);
+		float fine_scale = per_meter(max(layer_size[best_layer], 0.01) / near_scale);
 		vec2 fine_uv = plane * fine_scale + vec2(0.19, 0.43);
 		vec4 fine = read_layer(albedo_height, fine_uv, float(best_layer), plane_dx * fine_scale, plane_dy * fine_scale);
 		vec2 fine_lean = read_layer(normal_roughness, fine_uv, float(best_layer), plane_dx * fine_scale, plane_dy * fine_scale).xy * 2.0 - 1.0;
@@ -386,7 +384,7 @@ void fragment() {
 #endif
 
 	// 3. Grossflächige Helligkeits-Flecken und Farbanpassung.
-	float macro = texture(macro_noise, world_position.xz / macro_size).r;
+	float macro = texture(macro_noise, world_position.xz * per_meter(macro_size)).r;
 	albedo *= mix(1.0 - macro_strength, 1.0 + macro_strength, macro);
 	float grey = dot(albedo, vec3(0.299, 0.587, 0.114));
 	albedo = natural_tones(mix(vec3(grey), albedo, saturation) * brightness);

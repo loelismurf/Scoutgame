@@ -11,17 +11,18 @@ const WARNING: String = "Dieses Pferd gehört dir nicht. Fass fremde Pferde nie 
 const ADVICE: String = "Gern! Geh langsam von vorn seitlich auf das Pferd zu und sprich es an. Lass es an deiner Hand riechen und streichle es am Hals. Stell dich nie direkt hinter ein Pferd."
 
 # Ort des Stalls → Tag, an dem man gefragt hat
-static var _asked: Dictionary[Vector3, int] = {}
+static var _asked: Dictionary[WorldPosition, int] = {}
 
 
 ## Im Stall um Erlaubnis fragen.
 static func ask_at(stable: HorseStable) -> void:
-	_asked[stable.global_position] = _today(stable)
+	_asked[WorldPosition.of(stable.global_position)] = _today(stable)
 
 
 static func is_allowed_at(place: Node3D) -> bool:
-	for stable_place: Vector3 in _asked:
-		if _asked[stable_place] == _today(place) and stable_place.distance_to(place.global_position) <= GameData.riding.petting_reach:
+	var here: WorldPosition = WorldPosition.of(place.global_position)
+	for stable_place: WorldPosition in _asked:
+		if _asked[stable_place] == _today(place) and stable_place.distance_to(here) <= GameData.riding.petting_reach:
 			return true
 	return false
 

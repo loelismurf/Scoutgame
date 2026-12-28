@@ -100,6 +100,10 @@ schaffen war (Renn-Tempo × Reserve + Toleranz; fallen ist immer erlaubt). Unmö
 Bei fremden Figuren springt der Körper sofort an die gemeldete Stelle (damit der Server mit der echten
 Position prüft), nur das Aussehen gleitet weich hinterher.
 
+**Stellen der Welt:** Jeder Rechner hat seinen eigenen Nullpunkt der Szene ([Welt und Zonen](../architecture/welt-und-zonen.md#genaue-stellen-in-der-endlosen-welt)).
+Übers Netz geht darum nie ein `Vector3` mit einem Ort, sondern immer `WorldPosition.of(ort).pack()` (drei Zahlen mit 64 Bit). Der Empfänger rechnet mit
+`WorldPosition.from_list(zahlen).scene()` in seine eigene Szene um. Richtungen und Abstände bleiben `Vector3`.
+
 **Aussehen:** Nach `_welcome` und nach jeder Änderung sendet der Client sein Aussehen (`_submit_look`). Der Server prüft es
 (`accept_look`), merkt es sich bis zum Abschied und schickt es allen (`_show_look`). Wer neu dazukommt, erhält alle bekannten.
 

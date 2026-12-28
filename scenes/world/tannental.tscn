@@ -698,7 +698,8 @@ rotation_degrees = Vector3(0, 282, 0)
 position = Vector3(96, 0, -60)
 rotation_degrees = Vector3(0, 329, 0)
 
-[node name="Buildings" type="Node3D" parent="." groups=["building_container"]]
+[node name="Buildings" type="Node3D" parent="." groups=["building_container", "stays_at_zero"]]
+top_level = true
 
 [node name="StorySites" type="Node3D" parent="."]
 script = ExtResource("90_story_sites")

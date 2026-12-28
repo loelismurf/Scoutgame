@@ -69,7 +69,7 @@ void fragment() {
 		reach = to_surface;
 	} else {
 		float below = max(water_level - target.y, 0.0);
-		float net = caustics(target.xz + SUN_LEAN * below) * exp(-below * 0.13);
+		float net = caustics(target.xz + SUN_LEAN * below, 1.0) * exp(-below * 0.13);
 		seen = scene_color(uv) * exp(-absorption * below * 0.5) * (1.0 + net * caustic_light * daylight.g);
 	}
 	vec3 passes = exp(-absorption * reach);
@@ -84,7 +84,7 @@ void fragment() {
 		}
 		vec3 spot = eye + look * distance_here;
 		float below = max(water_level - spot.y, 0.0);
-		shafts += caustics((spot.xz + SUN_LEAN * below) * 0.6) * exp(-below * 0.16 - distance_here * 0.10);
+		shafts += caustics(spot.xz + SUN_LEAN * below, 1.7) * exp(-below * 0.16 - distance_here * 0.10);
 	}
 	color += daylight.rgb * vec3(0.30, 0.50, 0.46) * shafts * light_shafts * 0.16;
 	// Heller Strich genau an der Wasserlinie.

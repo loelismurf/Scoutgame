@@ -1,7 +1,8 @@
 # Was von der Welt schon entdeckt ist: ein Bit pro Feld von 32 m. Der Rest liegt auf der Karte im Nebel.
 #
 # Die Felder sind in Blöcke von 32 × 32 zusammengefasst (rund 1 km, 128 Bytes). Gespeichert werden nur Blöcke, in denen schon
-# jemand war. Jede Person hat eine solche Karte (PlayerState.explored), jeder Verein auch (Department.explored).
+# jemand war. Gezählt werden sie ab der Mitte des Tannentals; wer hier fragt, meint Stellen der Szene (siehe WorldPosition).
+# Jede Person hat eine solche Karte (PlayerState.explored), jeder Verein auch (Department.explored).
 class_name ExploredMap
 extends RefCounted
 
@@ -20,7 +21,17 @@ var _chunk_versions: Dictionary[Vector2i, int] = {}
 
 
 static func cell_of(place: Vector2) -> Vector2i:
-	return Vector2i((place / CELL).floor())
+	return Vector2i(floori((place.x + WorldPosition.origin.x) / CELL), floori((place.y + WorldPosition.origin.y) / CELL))
+
+
+## Fläche eines Felds in der Szene.
+static func rect_of(cell: Vector2i, cells: Vector2i = Vector2i.ONE) -> Rect2:
+	return Rect2(cell.x * CELL - WorldPosition.origin.x, cell.y * CELL - WorldPosition.origin.y, cells.x * CELL, cells.y * CELL)
+
+
+# Das erste Feld, das nicht mehr zu einer Fläche gehört, die hier endet.
+static func _end_cell_of(place: Vector2) -> Vector2i:
+	return Vector2i(ceili((place.x + WorldPosition.origin.x) / CELL), ceili((place.y + WorldPosition.origin.y) / CELL))
 
 
 ## Deckt einen Kreis auf. true = etwas davon war neu.
@@ -30,7 +41,7 @@ func mark(place: Vector2, radius: float) -> bool:
 	var to: Vector2i = cell_of(place + Vector2.ONE * radius)
 	for z: int in range(from.y, to.y + 1):
 		for x: int in range(from.x, to.x + 1):
-			if ((Vector2(x, z) + Vector2.ONE * 0.5) * CELL).distance_to(place) <= radius:
+			if rect_of(Vector2i(x, z)).get_center().distance_to(place) <= radius:
 				_set_cell(Vector2i(x, z))
 	return version != before
 
@@ -39,7 +50,7 @@ func mark(place: Vector2, radius: float) -> bool:
 func mark_rect(rect: Rect2) -> bool:
 	var before: int = version
 	var from: Vector2i = cell_of(rect.position)
-	var to: Vector2i = Vector2i((rect.end / CELL).ceil())
+	var to: Vector2i = _end_cell_of(rect.end)
 	for z: int in range(from.y, to.y):
 		for x: int in range(from.x, to.x):
 			_set_cell(Vector2i(x, z))
@@ -54,7 +65,7 @@ func knows(place: Vector2) -> bool:
 ## Ist irgendetwas in diesem Rechteck entdeckt?
 func knows_any(rect: Rect2) -> bool:
 	var from: Vector2i = cell_of(rect.position)
-	var to: Vector2i = Vector2i((rect.end / CELL).ceil())
+	var to: Vector2i = _end_cell_of(rect.end)
 	if maxi(to.x - from.x, to.y - from.y) >= CHUNK:  # grosse Flächen: ein angefangener Block genügt
 		for z: int in range(floori(float(from.y) / CHUNK), ceili(float(to.y) / CHUNK)):
 			for x: int in range(floori(float(from.x) / CHUNK), ceili(float(to.x) / CHUNK)):

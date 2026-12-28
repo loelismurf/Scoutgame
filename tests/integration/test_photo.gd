@@ -54,7 +54,7 @@ func test_camera_stays_near_and_above_ground() -> void:
 
 func test_animals_in_the_picture_are_found() -> void:
 	assert_not_null(_herd)
-	Server.teleport_player(ME, _herd.global_position + Vector3(0, 1, 0), 0.0)
+	Server.teleport_player(ME, WorldPosition.of(_herd.global_position + Vector3(0, 1, 0)), 0.0)
 	await wait_physics_frames(20)
 	_herd.update_now()
 	await wait_physics_frames(2)
@@ -70,7 +70,7 @@ func test_animals_in_the_picture_are_found() -> void:
 
 
 func test_server_counts_kinds_once_and_moves_quests() -> void:
-	Server.teleport_player(ME, _herd.global_position + Vector3(0, 1, 0), 0.0)
+	Server.teleport_player(ME, WorldPosition.of(_herd.global_position + Vector3(0, 1, 0)), 0.0)
 	await wait_physics_frames(3)
 	var state: PlayerState = Server.get_state(ME)
 	state.quest_log.load_from_dict({"active": {"side_tierfotos": {"step": 0, "progress": 0}}})

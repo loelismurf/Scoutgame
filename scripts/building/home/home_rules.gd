@@ -89,9 +89,13 @@ static func make_path(points: PackedVector2Array) -> TerrainPath:
 
 ## Rastet die Mitte eines Grundstücks auf dem Bodenraster ein.
 static func snap_site(data: HomePlotData, point: Vector3, turn: int) -> Transform3D:
+	return Transform3D(Basis(Vector3.UP, turn * PI * 0.5), snap_place(data, WorldPosition.of(point)).scene())
+
+
+## Dasselbe für eine Stelle der Welt. Das Raster zählt ab der Mitte des Tannentals, damit alle Rechner auf denselben Punkt kommen.
+static func snap_place(data: HomePlotData, place: WorldPosition) -> WorldPosition:
 	var offset: float = fposmod(data.side() * 0.5, HomeGrid.CELL)
-	return Transform3D(Basis(Vector3.UP, turn * PI * 0.5),
-		Vector3(snappedf(point.x - offset, HomeGrid.CELL) + offset, point.y, snappedf(point.z - offset, HomeGrid.CELL) + offset))
+	return WorldPosition.new(snappedf(place.x - offset, HomeGrid.CELL) + offset, place.y, snappedf(place.z - offset, HomeGrid.CELL) + offset)
 
 
 # Das Dorf, zu dem ein Platz gehört (null = er liegt für sich allein). Nur für Namen in Meldungen und Chronik.

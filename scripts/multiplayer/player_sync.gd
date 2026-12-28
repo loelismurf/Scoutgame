@@ -65,7 +65,7 @@ var _looks: Dictionary = {}
 # Nur auf dem Server: wessen Lampe brennt: peer_id → Gegenstand
 var _lamps: Dictionary[int, String] = {}
 # Nur auf dem Server: Clients, die _hello geschickt haben → letzte geprüfte Position
-# { peer_id: { "position": Vector3, "yaw": float, "time": float, "account_id": String } }
+# { peer_id: { "position": WorldPosition, "yaw": float, "time": float, "account_id": String } }
 var _joined: Dictionary = {}
 var _welcomed: bool = false
 # Nur beim Client: die gestellte Frage und die geprüfte Kennung des Servers.
@@ -75,7 +75,7 @@ var _server_id: String = ""
 var _asked: Dictionary[int, bool] = {}
 # Nur auf dem Server: Clients, die sich schon vorgestellt haben (ein Versuch pro Verbindung, damit niemand Codes durchprobiert).
 var _greeted: Dictionary[int, bool] = {}
-var _spawn_point: Vector3 = Vector3.ZERO
+var _spawn_point: WorldPosition = WorldPosition.new()
 var _max_speed: float = 0.0
 var _send_timer: Timer
 
@@ -84,7 +84,7 @@ func _ready() -> void:
 	add_to_group(GROUP)
 	Network.ensure_started()
 	if player != null:
-		_spawn_point = player.global_position
+		_spawn_point = WorldPosition.of(player.global_position)
 	var player_config := load(PLAYER_CONFIG_PATH) as PlayerConfig
 	_max_speed = player_config.sprint_speed
 	if not Network.is_online():
@@ -161,19 +161,19 @@ func get_joined_peers() -> Array[int]:
 ## Nur Server: Position eines Mitspielers übernehmen, wenn sie plausibel ist (MovementCheck).
 ## Sonst bleibt die letzte gültige Position, und der Client wird zurückgesetzt. Auch Anfragen
 ## (Sammeln, Bauen …) schicken ihre Position mit – so prüft der Server mit dem aktuellen Stand.
-func accept_position(peer_id: int, new_position: Vector3, yaw: float = NAN) -> bool:
-	if not _joined.has(peer_id):
+func accept_position(peer_id: int, new_position: WorldPosition, yaw: float = NAN) -> bool:
+	if not _joined.has(peer_id) or new_position == null:
 		return false
 	var entry: Dictionary = _joined[peer_id]
 	var now: float = _now()
-	var plausible: bool = MovementCheck.is_plausible(entry["position"], new_position,
+	var plausible: bool = MovementCheck.is_plausible(Vector3.ZERO, new_position.minus(entry["position"]),
 		now - float(entry["time"]), maxf(_max_speed, maxf(Server.horses.speed_limit(peer_id), Server.boats.speed_limit(peer_id))), Network.config)
 	# Nach einem Sturz über den Weltrand setzt sich die Figur selbst an ihren Startplatz zurück.
 	var respawned: bool = new_position.distance_to(_spawn_point) \
 		<= SPAWN_RING_RADIUS + Network.config.distance_tolerance
 	if not plausible and not respawned:
 		if peer_id in multiplayer.get_peers():
-			_correct_position.rpc_id(peer_id, entry["position"])
+			_correct_position.rpc_id(peer_id, (entry["position"] as WorldPosition).pack())
 		return false
 	entry["position"] = new_position
 	if not is_nan(yaw):
@@ -184,24 +184,24 @@ func accept_position(peer_id: int, new_position: Vector3, yaw: float = NAN) -> b
 		print("PlayerSync: Server sieht «%s»." % _names.get(peer_id, "?"))
 	var avatar: RemotePlayer = _avatars.get(peer_id)
 	if avatar != null:
-		avatar.set_target(new_position, entry["yaw"])
+		avatar.set_target(new_position.scene(), entry["yaw"])
 	return true
 
 
 ## Nur Server: Mitspieler an einen Ort versetzen (Story-Instanz). Die Position gilt sofort als gültig,
 ## damit die Bewegungsprüfung den Sprung nicht zurücksetzt.
-func server_teleport(peer_id: int, position: Vector3, yaw: float) -> void:
+func server_teleport(peer_id: int, place: WorldPosition, yaw: float) -> void:
 	if not _joined.has(peer_id):
 		return
 	var entry: Dictionary = _joined[peer_id]
-	entry["position"] = position
+	entry["position"] = place
 	entry["yaw"] = yaw
 	entry["time"] = _now()
 	var avatar: RemotePlayer = _avatars.get(peer_id)
 	if avatar != null:
-		avatar.set_target(position, yaw)
+		avatar.set_target(place.scene(), yaw)
 	if peer_id in multiplayer.get_peers():
-		_correct_position.rpc_id(peer_id, position)
+		_correct_position.rpc_id(peer_id, place.pack())
 
 
 # --------------------------------------------------------------------------------------------
@@ -212,7 +212,7 @@ func _on_send_tick() -> void:
 	if Network.is_server():
 		_broadcast_transforms()
 	elif _welcomed and player != null:
-		_submit_transform.rpc_id(1, player.global_position, player.get_yaw())
+		_submit_transform.rpc_id(1, WorldPosition.of(player.global_position).pack(), player.get_yaw())
 
 
 func _on_player_performed(move: StringName, tool: ItemData, seconds: float) -> void:
@@ -340,9 +340,9 @@ func _broadcast_transforms() -> void:
 	var transforms: Dictionary = {}
 	for peer_id: int in _joined:
 		var entry: Dictionary = _joined[peer_id]
-		transforms[peer_id] = [entry["position"], entry["yaw"]]
+		transforms[peer_id] = [(entry["position"] as WorldPosition).pack(), entry["yaw"]]
 	if Network.has_local_player() and player != null:
-		transforms[multiplayer.get_unique_id()] = [player.global_position, player.get_yaw()]
+		transforms[multiplayer.get_unique_id()] = [WorldPosition.of(player.global_position).pack(), player.get_yaw()]
 	for peer_id: int in _joined:
 		_receive_transforms.rpc_id(peer_id, transforms)
 
@@ -398,9 +398,9 @@ func _hello(wanted_name: String, access_key: String, invite_code: String) -> voi
 
 
 @rpc("any_peer", "call_remote", "unreliable_ordered")
-func _submit_transform(new_position: Vector3, yaw: float) -> void:
+func _submit_transform(new_position: PackedFloat64Array, yaw: float) -> void:
 	if multiplayer.is_server():
-		accept_position(multiplayer.get_remote_sender_id(), new_position, yaw)
+		accept_position(multiplayer.get_remote_sender_id(), WorldPosition.from_list(new_position), yaw)
 
 
 @rpc("any_peer", "call_remote", "reliable")
@@ -448,18 +448,18 @@ func server_add_player(peer_id: int, wanted_name: String, access_key: String, in
 		else {}
 	if save_session == null:
 		Server.restore_player(peer_id, account_id, {})
-	var start_position: Vector3 = saved.get("position", _next_spawn_position())
+	var start_position: WorldPosition = saved.get("position", _spawn_place(_spawn_point))
 	var arrival: Node3D = save_session.arrival_point() if save_session != null else null
 	if arrival != null and not saved.has("position"):
-		start_position = _spawn_place(arrival.global_position)
+		start_position = _spawn_place(WorldPosition.of(arrival.global_position))
 	var start_yaw: float = saved.get("rotation_y", arrival.global_rotation.y if arrival != null else 0.0)
 	_joined[peer_id] = {"position": start_position, "yaw": start_yaw, "time": _now(),
 		"account_id": account_id}
-	avatar.set_target(start_position, start_yaw)
+	avatar.set_target(start_position.scene(), start_yaw)
 	if peer_id in multiplayer.get_peers():
 		var world: GameWorld = GameWorld.of(self)
 		var land: Dictionary = world.streamer.land.to_dict() if world != null else {}
-		_welcome.rpc_id(peer_id, _names, start_position, start_yaw, account["access_key"], land)
+		_welcome.rpc_id(peer_id, _names, start_position.pack(), start_yaw, account["access_key"], land)
 		for other_id: int in _joined:
 			if other_id != peer_id:
 				_player_joined.rpc_id(other_id, peer_id, clean_name)
@@ -531,14 +531,14 @@ func _show_identity(public_key: String, signature: PackedByteArray) -> void:
 
 
 @rpc("authority", "call_remote", "reliable")
-func _welcome(names: Dictionary, start_position: Vector3, start_yaw: float, access_key: String, land: Dictionary) -> void:
+func _welcome(names: Dictionary, start_position: PackedFloat64Array, start_yaw: float, access_key: String, land: Dictionary) -> void:
 	_welcomed = true
 	if GameWorld.of(self) != null:
 		GameWorld.of(self).set_land(LandKey.from_dict(land))  # zuerst das Land, dann der Platz darin
 	if not access_key.is_empty():
 		ClientProfile.set_access_key(_server_id, Network.server_address, access_key)
 	if player != null:
-		player.restore_transform(start_position, start_yaw)
+		player.restore_at(WorldPosition.from_list(start_position), start_yaw)
 	var own_id: int = multiplayer.get_unique_id()
 	_names = names
 	for peer_id: int in names:
@@ -570,7 +570,7 @@ func _receive_transforms(transforms: Dictionary) -> void:
 			continue
 		var data: Array = transforms[peer_id]
 		var first_sight: bool = not avatar.has_position()
-		avatar.set_target(data[0], data[1])
+		avatar.set_target(WorldPosition.from_list(data[0]).scene(), data[1])
 		if first_sight:
 			print("PlayerSync: «%s» sieht «%s»." % [_names.get(own_id, "?"), avatar.display_name])
 
@@ -596,9 +596,9 @@ func _rejected(reason: String) -> void:
 
 
 @rpc("authority", "call_remote", "reliable")
-func _correct_position(valid_position: Vector3) -> void:
+func _correct_position(valid_position: PackedFloat64Array) -> void:
 	if player != null:
-		player.restore_transform(valid_position, player.get_yaw())
+		player.restore_at(WorldPosition.from_list(valid_position), player.get_yaw())
 
 
 # --------------------------------------------------------------------------------------------
@@ -646,14 +646,10 @@ func _announce(text: String) -> void:
 
 
 # Freier Platz im Kreis um den Startpunkt (Platz 0 hat der Host).
-func _next_spawn_position() -> Vector3:
-	return _spawn_place(_spawn_point)
-
-
-func _spawn_place(center: Vector3) -> Vector3:
+func _spawn_place(center: WorldPosition) -> WorldPosition:
 	var slot: int = (_joined.size() + 1) % SPAWN_RING_SLOTS
 	var angle: float = TAU * slot / SPAWN_RING_SLOTS
-	return center + Vector3(sin(angle), 0.0, cos(angle)) * SPAWN_RING_RADIUS
+	return center.moved(Vector3(sin(angle), 0.0, cos(angle)) * SPAWN_RING_RADIUS)
 
 
 func _now() -> float:

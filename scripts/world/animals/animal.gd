@@ -75,6 +75,7 @@ func setup(animal_data: AnimalData, world: GameWorld, center: Vector3, radius: f
 
 func _ready() -> void:
 	add_to_group(PhotoSubjects.GROUP)
+	WorldPosition.follow(self)
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # bewegt sich in _process
 	_model = data.model.instantiate() as Node3D
 	_model.scale = Vector3.ONE * size
@@ -105,6 +106,14 @@ func _ready() -> void:
 		global_position = _random_place()
 		_start_pause()
 	_player.advance(_rng.randf() * 3.0)  # nicht alle im Gleichtakt
+
+
+# Die Szene rückt nach (WorldPosition.follow).
+func shift_by(by: Vector3) -> void:
+	home = WorldPosition.shifted(home, by)
+	_target = WorldPosition.shifted(_target, by)
+	_fly_from = WorldPosition.shifted(_fly_from, by)
+	_human_at = WorldPosition.shifted(_human_at, by)
 
 
 ## Ist das Tier im Bild?

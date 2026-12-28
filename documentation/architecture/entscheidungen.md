@@ -1745,9 +1745,14 @@ Vorlage für neue Einträge:
 - **Warum es einen Rand gab:** Godot speichert Orte mit 32 Bit. Nach 1650 km (40 Stunden im Galopp) sind die kleinsten Schritte 12 cm, die Figur zittert.
 - **Zwei Arten von Stellen** ([Welt und Zonen](welt-und-zonen.md#genaue-stellen-in-der-endlosen-welt)): in der Szene mit 32 Bit nahe bei der Figur, in der Welt mit
   64 Bit (`WorldPosition`). Ist die Figur weit gegangen, rückt die ganze Szene um ein Vielfaches von 4096 m zurück.
+- **Jeder Rechner hat seinen eigenen Nullpunkt.** Übers Netz und in den Spielstand gehen nur Stellen der Welt. So kann jemand 1600 km weit weg sein, während
+  andere im Tannental spielen. Eine Bewegung prüft der Server weiterhin, auch über einen Sprung des Nullpunkts hinweg.
+- **Man soll das Nachrücken nicht sehen.** Muster im Boden, Pfützen und Wellen sind darum so gerundet, dass sie in 4096 m ganzzahlig hineinpassen.
 - **Die Landschaft rechnet ab der Ecke jeder Zone.** Das Rauschen von Godot nimmt nur 32 Bit. Weiter als 8 km von der Mitte rechnet darum ein eigener Nachbau.
 - **Bestehende Abenteuer** behalten ihr Land. Rund ums Tannental weicht es um höchstens einen halben Millimeter ab, 50 km weit draussen können einzelne
   Häuser und Strassen anders liegen (dort war die alte Rechnung selbst schon ungenau).
+- **Fernes Land wird vergessen** (`WildPlanner.forget_far`, `MapTiles`, `FogLayer`). Kommt jemand zurück, entsteht es genau gleich noch einmal. Gespeichert
+  bleibt nur, was man selbst entdeckt oder verändert hat.
 - Alternativen: Godot mit 64 Bit selbst bauen (eigene Engine pflegen, langsamer, Grafikkarten rechnen trotzdem mit 32 Bit); alle Positionen im Spiel mit 64 Bit
   (Physik, Zeichnen und Animation von Godot nehmen sie nicht an); die Welt hinter dem Rand wiederholen (man fände dieselben Dörfer wieder).
 - Folgen: Wer eine Position speichert, verschickt oder aus `data/` liest, muss umrechnen.

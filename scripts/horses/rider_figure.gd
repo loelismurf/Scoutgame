@@ -85,6 +85,7 @@ func _sit_down(entry: Dictionary) -> void:
 	_hoofs.horse = horse
 	add_child(_hoofs)
 	_last_position = _visual.global_position
+	WorldPosition.follow(self)
 	_last_yaw = _visual.global_rotation.y
 	_follow(0.0)
 
@@ -120,6 +121,11 @@ func _put_on_helmet(piece: TackData) -> void:
 			# Das Netz ist aufrecht gebaut, der Kopfknochen hat seine eigene Drehung.
 			mesh.basis = _skeleton().get_bone_global_rest(_skeleton().find_bone("Head")).basis.inverse()
 			_helmet.add_child(mesh)
+
+
+# Die Szene rückt nach (WorldPosition.follow).
+func shift_by(by: Vector3) -> void:
+	_last_position = WorldPosition.shifted(_last_position, by)
 
 
 func _physics_process(delta: float) -> void:

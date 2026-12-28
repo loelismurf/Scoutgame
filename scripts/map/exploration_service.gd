@@ -55,7 +55,7 @@ func reveal(player_id: int, place: Vector2, radius: float) -> void:
 ## Deckt das ganze Tannental auf (alte Spielstände, Tests).
 func reveal_valley(player_id: int) -> void:
 	var state: PlayerState = _server.get_state(player_id)
-	var area := Rect2(GameData.map.area_min, GameData.map.area_max - GameData.map.area_min)
+	var area := WorldPosition.rect_scene_of(GameData.map.area())
 	if state != null and state.explored.mark_rect(area):
 		_renew(player_id)
 
@@ -82,12 +82,12 @@ func restore(player_id: int, data: Variant, has_played: bool, planner: WildPlann
 		return
 	state.explored.load_from_dict(data)
 	if data == null and has_played:
-		state.explored.mark_rect(Rect2(GameData.map.area_min, GameData.map.area_max - GameData.map.area_min))
+		state.explored.mark_rect(WorldPosition.rect_scene_of(GameData.map.area()))
 		for key: String in state.progression.stats:
 			var cell: Vector2i = SettlementPlan.cell_of(key.trim_prefix("discovery:"))
 			var village: SettlementPlan = planner.village_in(cell) if planner != null and cell != SettlementPlan.NO_CELL else null
 			if village != null:
-				state.explored.mark(village.center, CONFIG.reveal_radius)
+				state.explored.mark(WorldPosition.flat_scene_of(village.center), CONFIG.reveal_radius)
 	_renew(player_id)
 
 

@@ -112,14 +112,14 @@ func _receive_building_update(data: Dictionary) -> void:
 
 # Grundstück oder Bauteil: neuer Stand, nach einem Umzug auch ein neuer Ort.
 func _update_home(instance: Node3D, data: Dictionary) -> void:
-	var place: Array = data.get("position", [])
-	var placement := Transform3D(Basis(Vector3.UP, float(data.get("rotation_y", 0.0))), Vector3(place[0], place[1], place[2]))
+	var place: WorldPosition = WorldPosition.from_list(data.get("position", []))
+	var placement := Transform3D(Basis(Vector3.UP, float(data.get("rotation_y", 0.0))), place.scene())
 	if instance is HomePlot:
 		if not placement.is_equal_approx(instance.global_transform):
-			(instance as HomePlot).move_to(placement)
+			(instance as HomePlot).move_to(placement, place)
 		(instance as HomePlot).set_project(data.get("project", {}))
 	else:
-		instance.global_transform = placement
+		WorldPosition.put(instance, place, placement.basis)
 		instance.set_meta(HomePiece.META, data.get("project", {}))
 		(instance as HomePiece).refresh()
 

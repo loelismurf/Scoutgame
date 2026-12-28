@@ -21,7 +21,6 @@ var _paddlers: Array[PaddlerFigure] = [null, null]
 var _interactable: Interactable
 var _hull: Node3D
 var _time: float = randf() * 10.0
-var _resting: Transform3D
 
 
 static func create(id: String) -> Canoe:
@@ -57,10 +56,14 @@ func show_entry(entry: Dictionary, driver: PlayerVisual, passenger: PlayerVisual
 	_driver = driver
 	if entry.is_empty():
 		return
-	_resting = Transform3D(Basis(Vector3.UP, entry["yaw"]), entry["position"])
-	if not global_position.is_finite() or global_position.distance_to(_resting.origin) > 8.0 or driver == null:
-		_follow(_resting)
+	var place: WorldPosition = WorldPosition.from_list(entry["position"])
+	if not global_position.is_finite() or global_position.distance_to(place.scene()) > 8.0 or driver == null:
+		_follow(Transform3D(Basis(Vector3.UP, entry["yaw"]), place.scene()))
 		reset_physics_interpolation()
+	if driver == null:
+		WorldPosition.pin(self, place)
+	else:
+		remove_meta(WorldPosition.PLACE_META)  # es fährt; wo es steht, sagt die Figur
 	_interactable.enabled = entry["passenger"] == 0
 
 

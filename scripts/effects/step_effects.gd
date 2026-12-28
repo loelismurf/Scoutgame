@@ -37,6 +37,12 @@ var _bubble_timer: float = 0.0
 
 func _ready() -> void:
 	_last_position = figure.global_position
+	WorldPosition.follow(self)
+
+
+# Die Szene rückt nach (WorldPosition.follow).
+func shift_by(by: Vector3) -> void:
+	_last_position = WorldPosition.shifted(_last_position, by)
 
 
 func _physics_process(delta: float) -> void:

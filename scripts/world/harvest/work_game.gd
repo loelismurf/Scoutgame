@@ -42,9 +42,16 @@ var _good_seconds: float = 0.0
 
 func _ready() -> void:
 	_player = get_parent() as Player
+	WorldPosition.follow(self)
 	Events.menu_toggled.connect(func(is_open: bool) -> void:
 		if is_open:
 			stop())
+
+
+# Die Szene rückt nach (WorldPosition.follow).
+func shift_by(by: Vector3) -> void:
+	_place = WorldPosition.shifted(_place, by)
+	_started_at = WorldPosition.shifted(_started_at, by)
 
 
 func is_active() -> bool:

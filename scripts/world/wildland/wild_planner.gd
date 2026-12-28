@@ -42,6 +42,10 @@ const ROAD_REACH: int = LINK_REACH + 1
 const RAIL_PIECE: float = 256.0
 const RAIL_WIDTH: float = 5.0
 const RAIL_GAUGE: float = 1.5
+## So viele Felder rund um jede Figur bleiben im Gedächtnis (eine Strasse oder ein Nachbardorf braucht ihre Umgebung).
+const KEEP_REACH: int = 24
+## Aufgeräumt wird erst, wenn pro Figur so viele Felder geplant sind. Das sind rund 60 km Reise.
+const KEEP_LIMIT: int = 6000
 ## Namen wiederholen sich erst weit weg: Innerhalb eines Blocks von so vielen Feldern ist jeder einmalig, andere Blöcke haben Vorsilben.
 const NAME_BLOCK: int = 13
 const NAME_PREFIXES: Array[String] = ["", "Unter", "Hinter", "Alt", "Neu", "Vorder", "Gross", "Klein", "Hoch"]
@@ -102,6 +106,27 @@ func _base_height_in(cell: Vector2i, spot: Vector2) -> float:
 
 func cell_of(x: float, z: float) -> Vector2i:
 	return Vector2i(roundi(x / config.cell_size), roundi(z / config.cell_size))
+
+
+## Vergisst das Land, das von allen Figuren weit weg ist. Kommt jemand zurück, entsteht es genau gleich noch einmal.
+## Rechnet gerade ein anderer Thread, passiert nichts – der Nächste, der fragt, räumt auf.
+func forget_far(places: Array[WorldPosition]) -> void:
+	if planned_cells() <= KEEP_LIMIT * maxi(places.size(), 1) or not _lock.try_lock():
+		return
+	var centers: Array[Vector2i] = []
+	for place: WorldPosition in places:
+		centers.append(cell_of(place.x, place.z))
+	for memory: Dictionary in [_sites, _villages, _links, _laid_out, _roads, _lakes]:
+		for cell: Vector2i in memory.keys():
+			if not centers.any(func(center: Vector2i) -> bool: return maxi(absi(cell.x - center.x), absi(cell.y - center.y)) <= KEEP_REACH):
+				memory.erase(cell)
+	_rails.clear()
+	_lock.unlock()
+
+
+## So viele Felder sind geplant und im Gedächtnis.
+func planned_cells() -> int:
+	return _sites.size()
 
 
 # So weit liegt die Mitte des Feldes vom Nullpunkt «origin» weg.

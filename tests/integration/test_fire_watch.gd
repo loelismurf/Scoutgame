@@ -100,7 +100,7 @@ func test_a_figure_takes_over_and_stays() -> void:
 func test_a_friend_has_to_agree() -> void:
 	var sync: PlayerSync = _main.get_node("PlayerSync")
 	sync.server_add_player(GUEST, "Dachs", "")
-	sync.server_teleport(GUEST, _fire.global_position + Vector3(-2, 0.2, 0), 0.0)
+	sync.server_teleport(GUEST, WorldPosition.of(_fire.global_position + Vector3(-2, 0.2, 0)), 0.0)
 	_light()
 	Client.fire_watch("ask", _fire, GUEST)
 	assert_false(Server.asks.view_of(GUEST).is_empty(), "wird gefragt")

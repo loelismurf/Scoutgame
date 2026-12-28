@@ -175,6 +175,31 @@ Godot speichert Orte (`Vector3`) mit 32 Bit pro Zahl. Je weiter weg von der Mitt
 - Der **Dorfplaner** merkt sich Dörfer, Strassen und Seen ab der Mitte ihres Feldes. Wer fragt, gibt mit, ab welchem Nullpunkt er zählt.
 - Das **Rauschen** der Hügel kommt nahe der Mitte von Godot und weiter draussen aus `LandNoise`, einem Nachbau mit 64 Bit.
 
+#### Die Szene wandert mit
+
+Ist die eigene Figur mehr als 4096 m vom Nullpunkt der Szene weg, rückt `GameWorld` alles nach (`WorldShift.move_to`): Figuren, Häuser, Boden und
+Kamera gehen im selben Augenblick um ein Vielfaches von 4096 m zurück. Rund ums Tannental (2048 m) liegt der Nullpunkt immer am Anfang.
+Jeder Rechner macht das für sich, der Server weiss davon nichts: Übers Netz gehen nur Stellen der Welt.
+
+Wer etwas Neues baut, braucht davon meistens nichts zu wissen. Vier Fälle gibt es:
+
+| Fall | Was tun |
+|---|---|
+| Eine Stelle speichern, verschicken oder aus `data/` lesen | `WorldPosition.of(punkt).to_list()` und zurück `WorldPosition.from_list(liste).scene()`; feste Orte im Tannental `WorldPosition.scene_of(ort)` |
+| Ein Skript merkt sich eine Stelle über mehrere Bilder | `WorldPosition.follow(self)` in `_ready` und eine Funktion `shift_by(by)`, die «by» dazuzählt |
+| Ein Behälter für Dinge, die irgendwo in der Welt stehen | `WorldPosition.stay_at_zero(self)`: Er bleibt im Nullpunkt, seine Kinder rücken einzeln nach |
+| Etwas soll auch nach einer langen Reise auf den Millimeter gleich stehen (Gebäude) | `WorldPosition.pin(node, stelle)` |
+
+**Muster in Shadern**, die sich nach der Lage in der Welt richten (Bodenkacheln, Pfützen, Wellen, Wiegen im Wind), müssen in 4096 m ganzzahlig
+hineinpassen, sonst springen sie beim Nachrücken. Dafür gibt es `assets/materials/world_pattern.gdshaderinc` (`per_meter`, `whole_waves`,
+`place_hash`). Dauernde Partikel (Rauch, Regen) füllt `EffectParticles.refill` am neuen Ort sofort wieder auf.
+
+`test_world_shift.gd` prüft das für das ganze Spiel: Kein Ding verlässt seinen Ort in der Welt, und kein Skript behält eine alte Stelle. Schlägt dieser
+Test nach einer Änderung an, nennt er das Skript und die Variable. Meistens fehlt dort `follow`.
+
+**Grenze:** Ein Programm hat nur eine Szene. Spielen zwei Leute mehr als etwa 5000 km auseinander auf demselben Server, rechnet er die weiter
+entfernte Person gröber (halbe Meter). Auf ihrem eigenen Bildschirm bleibt trotzdem alles genau.
+
 Geprüft bis eine Million Kilometer weit draussen (`test_world_terrain.gd`, `test_native_core.gd`, `test_wild_planner.gd`). Genau bleibt es bis rund vier
 Millionen Kilometer.
 

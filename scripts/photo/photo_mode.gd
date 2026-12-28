@@ -186,7 +186,7 @@ static func place_name(position: Vector3) -> String:
 	var best: String = ""
 	var best_distance: float = NEAR_LABEL
 	for label: String in GameData.map.labels:
-		var distance: float = Vector2(position.x, position.z).distance_to(GameData.map.labels[label])
+		var distance: float = Vector2(position.x, position.z).distance_to(GameData.map.label_place(label))
 		if distance < best_distance:
 			best = label
 			best_distance = distance

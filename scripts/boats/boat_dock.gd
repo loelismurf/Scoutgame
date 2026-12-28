@@ -49,7 +49,7 @@ func _ready() -> void:
 
 
 func launch_position() -> Vector3:
-	return Vector3(launch.x, _water_level(), launch.y)
+	return WorldPosition.scene_of(Vector3(launch.x, _water_level(), launch.y))
 
 
 func launch_yaw() -> float:
@@ -57,12 +57,12 @@ func launch_yaw() -> float:
 
 
 func step_off_position() -> Vector3:
-	return Vector3(step_off.x, _water_level() + step_off.y, step_off.z)
+	return WorldPosition.scene_of(Vector3(step_off.x, _water_level() + step_off.y, step_off.z))
 
 
 func _water_level() -> float:
 	var world: GameWorld = GameWorld.of(self)
-	var level: float = world.water_level_at(Vector3(launch.x, 0.0, launch.y)) if world != null else -INF
+	var level: float = world.water_level_at(WorldPosition.scene_of(Vector3(launch.x, 0.0, launch.y))) if world != null else -INF
 	return level if is_finite(level) else global_position.y
 
 
@@ -71,7 +71,7 @@ func _place_buoys() -> void:
 		var buoy := Node3D.new()
 		buoy.name = "Boje%d" % (index + 1)
 		add_child(buoy)
-		buoy.global_position = Vector3(course[index].x, _water_level(), course[index].y)
+		buoy.global_position = WorldPosition.scene_of(Vector3(course[index].x, _water_level(), course[index].y))
 		var ball := SphereMesh.new()
 		ball.radius = 0.42
 		ball.height = 0.84

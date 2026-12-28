@@ -2,6 +2,8 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
 
+#include "res://assets/materials/world_pattern.gdshaderinc"
+
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 uniform sampler2D depth_texture : hint_depth_texture, filter_nearest, repeat_disable;
 uniform vec3 mist_color : source_color = vec3(0.86, 0.88, 0.9);
@@ -17,8 +19,9 @@ void vertex() {
 }
 
 void fragment() {
-	vec2 place = world_position.xz * 0.011;
-	float swirl = texture(noise, place + vec2(TIME * drift, 0.0)).r * 0.6 + texture(noise, place * 2.3 - vec2(0.0, TIME * drift * 1.7)).r * 0.4;
+	vec2 place = world_position.xz * per_meter(91.0);
+	vec2 finer = world_position.xz * per_meter(39.5);
+	float swirl = texture(noise, place + vec2(TIME * drift, 0.0)).r * 0.6 + texture(noise, finer - vec2(0.0, TIME * drift * 1.7)).r * 0.4;
 	float edge = 1.0 - smoothstep(0.28, 0.5, length(UV - vec2(0.5)) + (swirl - 0.5) * 0.25);
 	float near = smoothstep(6.0, 40.0, distance(CAMERA_POSITION_WORLD, world_position));
 	// Weicher Übergang, wo der Nebel an den Hang stösst.

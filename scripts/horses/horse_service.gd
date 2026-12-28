@@ -29,11 +29,11 @@ const NOT_YOURS: String = "Mit diesem Pferd hast du nichts zu tun."
 
 var _server: Node
 var _records: Dictionary[String, HorseRecord] = {}
-# Pferde draussen: horse_id → {rider: Spieler oder 0, by: wer es geholt hat, position, yaw}
+# Pferde draussen: horse_id → {rider: Spieler oder 0, by: wer es geholt hat, position (WorldPosition), yaw}
 var _out: Dictionary[String, Dictionary] = {}
 # Spieler → zuletzt gerittenes Pferd (für den Pfiff)
 var _last_ridden: Dictionary[int, String] = {}
-# Spieler → {place: Vector3, report: Sekunden seit der letzten Meldung}
+# Spieler → {place: WorldPosition, report: Sekunden seit der letzten Meldung}
 var _rides: Dictionary[int, Dictionary] = {}
 # Spieler → Zeitpunkt des letzten Handgriffs (ms)
 var _last_care: Dictionary[int, int] = {}
@@ -106,7 +106,7 @@ func world_view() -> Array[Dictionary]:
 		var record: HorseRecord = _records[horse_id]
 		var place: Dictionary = _out[horse_id]
 		result.append({"id": horse_id, "name": record.horse_name, "look": record.look(), "rider": place["rider"],
-			"position": place["position"], "yaw": place["yaw"], "helmet": _helmet_of(place["rider"])})
+			"position": (place["position"] as WorldPosition).to_list(), "yaw": place["yaw"], "helmet": _helmet_of(place["rider"])})
 	return result
 
 
@@ -416,7 +416,7 @@ func request_mount(player_id: int, horse_id: String) -> RequestResult:
 	var refused: RequestResult = _check_riding_day(player_id, record, account_id)
 	if refused != null:
 		return refused
-	var place: Dictionary = _out.get(horse_id, {"position": node.global_position, "yaw": float(node.call("get_yaw"))})
+	var place: Dictionary = _out.get(horse_id, {"position": WorldPosition.of(node.global_position), "yaw": float(node.call("get_yaw"))})
 	_out[horse_id] = {"rider": player_id, "by": player_id, "position": place["position"], "yaw": place["yaw"]}
 	_last_ridden[player_id] = horse_id
 	_rides[player_id] = {"place": place["position"], "report": 0.0}
@@ -433,7 +433,7 @@ func request_dismount(player_id: int) -> RequestResult:
 		return RequestResult.failure("Du sitzt auf keinem Pferd.")
 	var node: Node3D = _server.get_player_node(player_id)
 	if node != null and is_instance_valid(node) and node.is_inside_tree():
-		_out[horse_id]["position"] = node.global_position
+		_out[horse_id]["position"] = WorldPosition.of(node.global_position)
 		_out[horse_id]["yaw"] = float(node.call("get_yaw"))
 	_out[horse_id]["rider"] = 0
 	_rides.erase(player_id)
@@ -474,7 +474,7 @@ func request_call(player_id: int, place: Vector3) -> RequestResult:
 		return _fail(player_id, _tr("%s ist gerade unterwegs.") % record.horse_name)
 	var from: Vector3 = Vector3.INF
 	if _out.has(record.id):
-		from = _out[record.id]["position"]
+		from = (_out[record.id]["position"] as WorldPosition).scene()
 	else:
 		for stable: Node in _server.get_tree().get_nodes_in_group(HorseStable.GROUP):
 			var at: Vector3 = (stable as Node3D).global_position
@@ -483,7 +483,7 @@ func request_call(player_id: int, place: Vector3) -> RequestResult:
 	if not from.is_finite() or from.distance_to(node.global_position) > config.call_reach:
 		return _fail(player_id, _tr("%s hört dich hier nicht. Hol es beim nächsten Stall ab.") % record.horse_name)
 	var to_player: Vector3 = node.global_position - place
-	_out[record.id] = {"rider": 0, "by": player_id, "position": place, "yaw": atan2(-to_player.x, -to_player.z)}
+	_out[record.id] = {"rider": 0, "by": player_id, "position": WorldPosition.of(place), "yaw": atan2(-to_player.x, -to_player.z)}
 	_changed(record)
 	world_changed.emit()
 	return _done(player_id, _tr("%s kommt zu dir.") % record.horse_name)
@@ -519,11 +519,11 @@ func _observe_ride(player_id: int, seconds: float) -> void:
 		_rides.erase(player_id)
 		return
 	var ride: Dictionary = _rides[player_id]
-	var last: Vector3 = ride["place"]
-	var meters: float = Vector2(node.global_position.x - last.x, node.global_position.z - last.z).length()
-	ride["place"] = node.global_position
+	var here: WorldPosition = WorldPosition.of(node.global_position)
+	var meters: float = here.flat_distance_to(ride["place"])
+	ride["place"] = here
 	ride["report"] += seconds
-	_out[record.id]["position"] = node.global_position
+	_out[record.id]["position"] = here
 	_out[record.id]["yaw"] = float(node.call("get_yaw"))
 	if meters <= speed_limit(player_id) * seconds * 1.5 + 1.0:
 		var own_tack: Array[String] = _tack_of(player_id)
@@ -743,7 +743,7 @@ func _is_ridden(horse_id: String) -> bool:
 
 
 func _is_at_horse(player_id: int, horse_id: String) -> bool:
-	return _out.has(horse_id) and _server._is_near(player_id, _out[horse_id]["position"], GameData.riding.mount_reach)
+	return _out.has(horse_id) and _server._is_near(player_id, (_out[horse_id]["position"] as WorldPosition).scene(), GameData.riding.mount_reach)
 
 
 # Beim Pferd: draussen neben ihm oder, wenn es zu Hause ist, in irgendeinem Stall.

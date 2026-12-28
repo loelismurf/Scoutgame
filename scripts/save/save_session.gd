@@ -240,7 +240,7 @@ func load_game() -> void:
 	if clock != null and world.has("clock_minutes"):
 		clock.total_minutes = float(world["clock_minutes"])
 	if player != null and player_data.has("position"):
-		player.restore_transform(player_data["position"], player_data["rotation_y"])
+		player.restore_at(player_data["position"], player_data["rotation_y"])
 	elif player != null and arrival_point() != null:
 		player.restore_transform(arrival_point().global_position, arrival_point().global_rotation.y)  # neues Abenteuer
 	_restoring = false
@@ -294,7 +294,7 @@ static func _merge_buildings(buildings: Dictionary, entries: Array) -> void:
 
 
 # Gespeicherter Stand eines Kontos, Journal danach schon angewendet:
-# { "state": {…}, "position": Vector3, "rotation_y": float } – Position nur, wenn gespeichert.
+# { "state": {…}, "position": WorldPosition, "rotation_y": float } – Position nur, wenn gespeichert.
 # { "too_new": true }, wenn die Datei von einer neueren Spielversion stammt.
 # { "lost": true }, wenn sie beschädigt ist und weder Kopien noch Journal etwas hergeben.
 func _read_player(account_id: String) -> Dictionary:
@@ -313,9 +313,9 @@ func _read_player(account_id: String) -> Dictionary:
 	var result: Dictionary = {"state": state}
 	if data.has("explored"):
 		result["explored"] = data["explored"]
-	var saved_position: Array = data.get("position", [])
-	if saved_position.size() == 3:
-		result["position"] = Vector3(saved_position[0], saved_position[1], saved_position[2])
+	var saved_position: WorldPosition = WorldPosition.from_list(data.get("position"))
+	if saved_position != null:
+		result["position"] = saved_position
 		result["rotation_y"] = float(data.get("rotation_y", 0.0))
 	return result
 
@@ -352,8 +352,7 @@ func _save_absent_players(journal: Array[Dictionary]) -> bool:
 			continue
 		var data: Dictionary = _player_file(account_id, saved["state"], Time.get_datetime_string_from_system(true))
 		if saved.has("position"):
-			var position: Vector3 = saved["position"]
-			data["position"] = [position.x, position.y, position.z]
+			data["position"] = (saved["position"] as WorldPosition).to_list()
 			data["rotation_y"] = saved["rotation_y"]
 		if saved.has("explored"):
 			data["explored"] = saved["explored"]
@@ -781,8 +780,7 @@ func _describe_player(player_id: int, now: String) -> Dictionary:
 	player_data["explored"] = state.explored.to_dict()
 	var player_node: Node3D = Server.get_player_node(player_id)
 	if player_node != null and player_node.is_inside_tree():
-		var position: Vector3 = Server.position_for_save(player_id)
-		player_data["position"] = [position.x, position.y, position.z]
+		player_data["position"] = Server.position_for_save(player_id).to_list()
 		player_data["rotation_y"] = float(player_node.call("get_yaw"))
 	return player_data
 

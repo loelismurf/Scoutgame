@@ -195,7 +195,7 @@ func craft(recipe_id: String) -> void:
 
 func build(building_id: String, placement: Transform3D, for_department: bool = false) -> void:
 	if is_remote():
-		_rpc_build.rpc_id(1, building_id, placement, _own_position(), for_department)
+		_rpc_build.rpc_id(1, building_id, placement.basis, WorldPosition.of(placement.origin).pack(), _own_position(), for_department)
 	else:
 		_finish(&"build", Server.request_build(Server.LOCAL_PLAYER_ID, building_id, placement, for_department).ok,
 			building_id)
@@ -269,9 +269,9 @@ func travel(where: String, person: String = "") -> void:
 	_simple_action(&"travel", [where, person])
 
 
-## Eine Stelle auf der Karte angeklickt (x = Osten, y = Süden).
+## Eine Stelle auf der Karte angeklickt (x = Osten, y = Süden, in der Szene).
 func mark_map(place: Vector2) -> void:
-	_simple_action(&"map_mark", [place])
+	_simple_action(&"map_mark", [WorldPosition.of_flat(place).pack()])
 
 
 ## Wissensfrage aus dem Pfadi-Pass beantworten: Nummer der gewählten Antwort.
@@ -281,7 +281,7 @@ func answer(question_id: String, choice: int) -> void:
 
 ## Angeln: fish("cast", Stelle im Wasser) · fish("hook") beim Biss · fish("land") · fish("stop").
 func fish(action: String, spot: Vector3 = Vector3.ZERO) -> void:
-	_simple_action(&"fish", [action, spot])
+	_simple_action(&"fish", [action, WorldPosition.of(spot).pack()])
 
 
 ## Eine Runde Bogenschiessen: alle Treffer als Abstand von der Scheibenmitte.
@@ -489,48 +489,48 @@ func may_modify(building: Node3D) -> bool:
 # --------------------------------------------------------------------------------------------
 
 @rpc("any_peer", "call_remote", "reliable")
-func _rpc_gather(point_path: NodePath, quality: float, tool_id: String, reported_position: Vector3) -> void:
-	handle_gather(_sender(), point_path, reported_position, quality, tool_id)
+func _rpc_gather(point_path: NodePath, quality: float, tool_id: String, reported_position: PackedFloat64Array) -> void:
+	handle_gather(_sender(), point_path, WorldPosition.from_list(reported_position), quality, tool_id)
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _rpc_talk(npc_path: NodePath, reported_position: Vector3) -> void:
-	handle_talk(_sender(), npc_path, reported_position)
+func _rpc_talk(npc_path: NodePath, reported_position: PackedFloat64Array) -> void:
+	handle_talk(_sender(), npc_path, WorldPosition.from_list(reported_position))
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _rpc_accept_quest(quest_id: String, reported_position: Vector3) -> void:
-	handle_accept_quest(_sender(), quest_id, reported_position)
+func _rpc_accept_quest(quest_id: String, reported_position: PackedFloat64Array) -> void:
+	handle_accept_quest(_sender(), quest_id, WorldPosition.from_list(reported_position))
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _rpc_interact(interactable_path: NodePath, reported_position: Vector3) -> void:
-	handle_interact(_sender(), interactable_path, reported_position)
+func _rpc_interact(interactable_path: NodePath, reported_position: PackedFloat64Array) -> void:
+	handle_interact(_sender(), interactable_path, WorldPosition.from_list(reported_position))
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _rpc_craft(recipe_id: String, reported_position: Vector3) -> void:
-	handle_craft(_sender(), recipe_id, reported_position)
+func _rpc_craft(recipe_id: String, reported_position: PackedFloat64Array) -> void:
+	handle_craft(_sender(), recipe_id, WorldPosition.from_list(reported_position))
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _rpc_build(building_id: String, placement: Transform3D, reported_position: Vector3, for_department: bool) -> void:
-	handle_build(_sender(), building_id, placement, reported_position, for_department)
+func _rpc_build(building_id: String, turn: Basis, place: PackedFloat64Array, reported_position: PackedFloat64Array, for_department: bool) -> void:
+	handle_build(_sender(), building_id, turn, WorldPosition.from_list(place), WorldPosition.from_list(reported_position), for_department)
 
 
 ## Kleinere Anfragen (Rasten, Essen, Laden, Brett) teilen sich einen RPC. Der Server prüft die Werte
 ## in handle_action genau – sie kommen von einem fremden Programm.
 @rpc("any_peer", "call_remote", "reliable")
-func _rpc_action(action: StringName, args: Array, reported_position: Vector3) -> void:
-	handle_action(_sender(), action, args, reported_position)
+func _rpc_action(action: StringName, args: Array, reported_position: PackedFloat64Array) -> void:
+	handle_action(_sender(), action, args, WorldPosition.from_list(reported_position))
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _rpc_dismantle(building_path: NodePath, reported_position: Vector3) -> void:
-	handle_dismantle(_sender(), building_path, reported_position)
+func _rpc_dismantle(building_path: NodePath, reported_position: PackedFloat64Array) -> void:
+	handle_dismantle(_sender(), building_path, WorldPosition.from_list(reported_position))
 
 
-func handle_dismantle(peer_id: int, building_path: NodePath, reported_position: Vector3) -> bool:
+func handle_dismantle(peer_id: int, building_path: NodePath, reported_position: WorldPosition) -> bool:
 	if not _accept_request(peer_id, reported_position):
 		_answer(peer_id, &"dismantle", false, NodePath())
 		return false
@@ -540,7 +540,7 @@ func handle_dismantle(peer_id: int, building_path: NodePath, reported_position: 
 	return ok
 
 
-func handle_action(peer_id: int, action: StringName, args: Array, reported_position: Vector3) -> bool:
+func handle_action(peer_id: int, action: StringName, args: Array, reported_position: WorldPosition) -> bool:
 	if not _accept_request(peer_id, reported_position):
 		_answer(peer_id, action, false, NodePath())
 		return false
@@ -643,7 +643,7 @@ func _run_horse_action(player_id: int, action: String, args: Array) -> RequestRe
 		"sell": [TYPE_STRING], "rename": [TYPE_STRING, TYPE_STRING], "offer": [TYPE_STRING, TYPE_ARRAY, TYPE_INT],
 		"withdraw_offer": [TYPE_STRING], "end": [TYPE_STRING], "care": [TYPE_STRING, TYPE_STRING], "buy_tack": [TYPE_STRING],
 		"equip": [TYPE_STRING, TYPE_STRING], "unequip": [TYPE_STRING, TYPE_STRING], "mount": [TYPE_STRING], "dismount": [],
-		"stable": [TYPE_STRING], "call": [TYPE_VECTOR3],
+		"stable": [TYPE_STRING], "call": [TYPE_PACKED_FLOAT64_ARRAY],
 	}
 	if not types.has(action) or args.size() != (types[action] as Array).size() or Server.get_state(player_id) == null:
 		return refused
@@ -667,7 +667,9 @@ func _run_horse_action(player_id: int, action: String, args: Array) -> RequestRe
 		"mount": return horses.request_mount(player_id, args[0])
 		"dismount": return horses.request_dismount(player_id)
 		"stable": return horses.request_stable(player_id, args[0])
-		"call": return horses.request_call(player_id, args[0])
+		"call":
+			var place: WorldPosition = WorldPosition.from_list(args[0])
+			return horses.request_call(player_id, place.scene()) if place != null else refused
 	return refused
 
 
@@ -757,17 +759,15 @@ func _run_action(player_id: int, action: StringName, args: Array) -> RequestResu
 				"visit": return Server.travel.request_visit(player_id, args[1])
 			return refused
 		&"map_mark":
-			if args.size() != 1 or not args[0] is Vector2 or not (args[0] as Vector2).is_finite():
-				return refused
-			return Server.request_mark_map(player_id, args[0])
+			var marked: WorldPosition = WorldPosition.from_list(args[0]) if args.size() == 1 else null
+			return Server.request_mark_map(player_id, Vector2(marked.x, marked.z)) if marked != null else refused
 		&"answer":
 			if args.size() != 2 or not args[0] is String or not args[1] is int:
 				return refused
 			return Server.request_answer(player_id, args[0], args[1])
 		&"fish":
-			if args.size() != 2 or not args[0] is String or not args[1] is Vector3 or not (args[1] as Vector3).is_finite():
-				return refused
-			return Server.leisure.request_fish(player_id, args[0], args[1])
+			var spot: WorldPosition = WorldPosition.from_list(args[1]) if args.size() == 2 and args[0] is String else null
+			return Server.leisure.request_fish(player_id, args[0], spot.scene()) if spot != null else refused
 		&"archery":
 			if args.size() != 1 or not args[0] is PackedVector2Array or (args[0] as PackedVector2Array).size() > 20:
 				return refused
@@ -901,7 +901,7 @@ func _simple_action(action: StringName, args: Array) -> void:
 			_finish(action, result.ok, null)
 
 
-func handle_gather(peer_id: int, point_path: NodePath, reported_position: Vector3, quality: float = 1.0, tool_id: String = "") -> bool:
+func handle_gather(peer_id: int, point_path: NodePath, reported_position: WorldPosition, quality: float = 1.0, tool_id: String = "") -> bool:
 	if not _accept_request(peer_id, reported_position):
 		_answer(peer_id, &"gather", false, point_path)
 		return false
@@ -911,7 +911,7 @@ func handle_gather(peer_id: int, point_path: NodePath, reported_position: Vector
 	return ok
 
 
-func handle_talk(peer_id: int, npc_path: NodePath, reported_position: Vector3) -> bool:
+func handle_talk(peer_id: int, npc_path: NodePath, reported_position: WorldPosition) -> bool:
 	if not _accept_request(peer_id, reported_position):
 		return false
 	var npc := resolve(npc_path) as Npc
@@ -934,7 +934,7 @@ func _send_talk(peer_id: int, talk_result: TalkResult) -> void:
 			talk_result.shop_id, talk_result.choose_pfadiname, talk_result.companion, talk_result.knot_exam)
 
 
-func handle_accept_quest(peer_id: int, quest_id: String, reported_position: Vector3) -> bool:
+func handle_accept_quest(peer_id: int, quest_id: String, reported_position: WorldPosition) -> bool:
 	if not _accept_request(peer_id, reported_position):
 		_answer(peer_id, &"accept_quest", false, NodePath())
 		return false
@@ -943,7 +943,7 @@ func handle_accept_quest(peer_id: int, quest_id: String, reported_position: Vect
 	return ok
 
 
-func handle_interact(peer_id: int, interactable_path: NodePath, reported_position: Vector3) -> bool:
+func handle_interact(peer_id: int, interactable_path: NodePath, reported_position: WorldPosition) -> bool:
 	if not _accept_request(peer_id, reported_position):
 		_answer(peer_id, &"interact", false, interactable_path)
 		return false
@@ -954,7 +954,7 @@ func handle_interact(peer_id: int, interactable_path: NodePath, reported_positio
 	return ok
 
 
-func handle_craft(peer_id: int, recipe_id: String, reported_position: Vector3) -> bool:
+func handle_craft(peer_id: int, recipe_id: String, reported_position: WorldPosition) -> bool:
 	if not _accept_request(peer_id, reported_position):
 		_answer(peer_id, &"craft", false, NodePath())
 		return false
@@ -963,12 +963,12 @@ func handle_craft(peer_id: int, recipe_id: String, reported_position: Vector3) -
 	return ok
 
 
-func handle_build(peer_id: int, building_id: String, placement: Transform3D,
-		reported_position: Vector3, for_department: bool = false) -> bool:
+func handle_build(peer_id: int, building_id: String, turn: Basis, place: WorldPosition,
+		reported_position: WorldPosition, for_department: bool = false) -> bool:
 	if not _accept_request(peer_id, reported_position):
 		_answer(peer_id, &"build", false, NodePath())
 		return false
-	var ok: bool = Server.request_build(peer_id, building_id, placement, for_department).ok
+	var ok: bool = place != null and Server.request_build(peer_id, building_id, Transform3D(turn, place.scene()), for_department, place).ok
 	_answer(peer_id, &"build", ok, NodePath())
 	return ok
 
@@ -997,7 +997,7 @@ func push_state(peer_id: int) -> void:
 
 # Gilt die Anfrage? Nur von bekannten Mitspielern, und die mitgeschickte Position muss plausibel sein.
 # Abgelehnte Anfragen bekommen trotzdem eine Antwort (ok = false), damit kein Fenster ewig wartet.
-func _accept_request(peer_id: int, reported_position: Vector3) -> bool:
+func _accept_request(peer_id: int, reported_position: WorldPosition) -> bool:
 	if peer_id <= 1 or Server.get_state(peer_id) == null:
 		return false
 	var sync: PlayerSync = get_tree().get_first_node_in_group(PlayerSync.GROUP)
@@ -1171,7 +1171,7 @@ func _on_server_revealed(player_id: int, place: Vector2, radius: float) -> void:
 	if not is_remote() and player_id == Server.LOCAL_PLAYER_ID:
 		explored_changed.emit()
 	elif _is_remote_peer(player_id) and player_id in multiplayer.get_peers():
-		_receive_revealed.rpc_id(player_id, place, radius)
+		_receive_revealed.rpc_id(player_id, WorldPosition.of_flat(place).pack(), radius)
 
 
 ## Server: Die ganze Karte dieser Person ist neu. Danach kommen nur noch einzelne Stellen (_receive_revealed).
@@ -1275,8 +1275,8 @@ func _receive_explored(data: Dictionary) -> void:
 
 
 @rpc("authority", "call_remote", "reliable")
-func _receive_revealed(place: Vector2, radius: float) -> void:
-	_explored.mark(place, radius)
+func _receive_revealed(place: PackedFloat64Array, radius: float) -> void:
+	_explored.mark(WorldPosition.from_list(place).flat_scene(), radius)
 	explored_changed.emit()
 
 
@@ -1366,6 +1366,7 @@ func _path_of(node: Node) -> NodePath:
 	return scene_root.get_path_to(node) if scene_root != null else NodePath()
 
 
-func _own_position() -> Vector3:
+# Genaue Stelle der eigenen Figur, verpackt für den Server.
+func _own_position() -> PackedFloat64Array:
 	var own_player: Node3D = get_tree().get_first_node_in_group(Player.LOCAL_GROUP)
-	return own_player.global_position if own_player != null else Vector3.ZERO
+	return (WorldPosition.of(own_player.global_position) if own_player != null else WorldPosition.new()).pack()

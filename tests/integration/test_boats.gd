@@ -41,7 +41,7 @@ func before_each() -> void:
 	_state.account_id = "acc_me"
 	Server.get_state(FRIEND).account_id = "acc_friend"
 	_state.progression.batzen = 100
-	Server.teleport_player(ME, _dock.global_position + Vector3(0, 0.2, 1), 0.0)
+	Server.teleport_player(ME, WorldPosition.of(_dock.global_position + Vector3(0, 0.2, 1)), 0.0)
 	await wait_physics_frames(3)
 
 
@@ -67,9 +67,9 @@ func test_every_dock_lies_on_a_lake() -> void:
 
 
 func test_rent_paddle_and_return() -> void:
-	Server.teleport_player(ME, _dock.global_position + Vector3(40, 0, 0), 0.0)
+	Server.teleport_player(ME, WorldPosition.of(_dock.global_position + Vector3(40, 0, 0)), 0.0)
 	assert_false(_boats.request_rent(ME, "spiegelsee").ok, "nur beim Verleih")
-	Server.teleport_player(ME, _dock.global_position, 0.0)
+	Server.teleport_player(ME, WorldPosition.of(_dock.global_position), 0.0)
 	Client.boat("rent", ["spiegelsee"])
 	await wait_physics_frames(3)
 	assert_true(_player.is_boating())
@@ -93,7 +93,7 @@ func test_rent_paddle_and_return() -> void:
 
 func test_does_not_run_ashore() -> void:
 	var boat: Dictionary = _rent()
-	_player.restore_transform(boat["position"], -PI * 0.5)  # Richtung Ufer, neben dem Steg
+	_player.restore_transform((boat["position"] as WorldPosition).scene(), -PI * 0.5)  # Richtung Ufer, neben dem Steg
 	_player.global_position += Vector3(6, 0, 7)
 	Input.action_press("move_forward")
 	await wait_physics_frames(420)
@@ -105,9 +105,9 @@ func test_two_people_and_handing_over() -> void:
 	_state.progression.batzen = 100
 	var boat: Dictionary = _rent()
 	var id: String = _boats.boat_of(ME)
-	_friend.global_position = boat["position"] + Vector3(30, 0, 0)
+	_friend.global_position = (boat["position"] as WorldPosition).scene() + Vector3(30, 0, 0)
 	assert_false(_boats.request_board(FRIEND, id).ok, "zu weit weg")
-	_friend.global_position = boat["position"] + Vector3(2, 0, 0)
+	_friend.global_position = (boat["position"] as WorldPosition).scene() + Vector3(2, 0, 0)
 	assert_true(_boats.request_board(FRIEND, id).ok)
 	assert_eq(boat["passenger"], FRIEND)
 	assert_gt(_boats.speed_limit(FRIEND), 0.0)
@@ -116,7 +116,7 @@ func test_two_people_and_handing_over() -> void:
 	assert_eq(boat["driver"], FRIEND, "die zweite Person übernimmt")
 	_boats.force_leave(FRIEND)
 	assert_eq(_boats.world_view().size(), 1, "auf dem See bleibt es liegen")
-	_friend.global_position = boat["position"]
+	_friend.global_position = (boat["position"] as WorldPosition).scene()
 	assert_false(_boats.request_board(FRIEND, id).ok, "leer gehört es der mietenden Person")
 	_boats.tick(GameData.boats.idle_minutes * 60.0 + 1.0)
 	assert_true(_boats.world_view().is_empty(), "treibt zurück")

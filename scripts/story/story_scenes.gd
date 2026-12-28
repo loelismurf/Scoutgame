@@ -54,7 +54,7 @@ func _look() -> void:
 
 
 func _is_near(scene: StorySceneData) -> bool:
-	var away: Vector3 = player.global_position - scene.place
+	var away: Vector3 = player.global_position - WorldPosition.scene_of(scene.place)
 	return Vector2(away.x, away.z).length() <= scene.within
 
 

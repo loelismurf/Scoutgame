@@ -162,7 +162,7 @@ func test_3_story_instance() -> void:
 	await wait_physics_frames(4)
 	assert_true(StoryInstances.is_instance_position(_player.global_position), "Spieler ist in der Instanz")
 	assert_true(_quests().is_active("main_1_3"), "drinnen geht es weiter")
-	assert_true(Server.position_for_save(PLAYER_ID).distance_to(outside) < 3.0,
+	assert_true(Server.position_for_save(PLAYER_ID).scene().distance_to(outside) < 3.0,
 		"gespeichert wird der Platz vor der Tür")
 	var instance: Node3D = (_main.get_node("World/Instances") as StoryInstances).get_instance_of(PLAYER_ID)
 	assert_not_null(instance)

@@ -114,7 +114,7 @@ func _open_log() -> void:
 func _describe_position() -> String:
 	if player == null:
 		return "?"
-	var position: Vector3 = player.global_position
+	var position: WorldPosition = WorldPosition.of(player.global_position)
 	return "(%d, %d)" % [roundi(position.x), roundi(position.z)]
 
 

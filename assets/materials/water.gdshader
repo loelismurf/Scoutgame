@@ -179,7 +179,7 @@ void fragment() {
 	float glancing = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 5.0);
 	vec3 place = (INV_VIEW_MATRIX * vec4(ground, 1.0)).xyz;
 	float mirrored = 0.0; // Anteil des Himmels, der hinter gespiegelten Bäumen verschwindet
-	float net = caustics(place.xz) * smoothstep(0.05, 0.6, deep) * exp(-deep * 0.35) * caustic_light;
+	float net = caustics(place.xz, 1.0) * smoothstep(0.05, 0.6, deep) * exp(-deep * 0.35) * caustic_light;
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 	float covered = 1.0 - dot(passes, vec3(0.3, 0.45, 0.25));
 	ALBEDO = mix(mix(deep_color * vec3(1.6, 1.35, 1.25), deep_color, covered) + vec3(0.12, 0.16, 0.13) * net, foam_color, foam);

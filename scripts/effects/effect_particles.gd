@@ -15,6 +15,20 @@ func _ready() -> void:
 	_timer = randf() * CHECK_SECONDS
 	amount_ratio = Graphics.current_profile().effects_amount
 	set_process(not one_shot)
+	WorldPosition.follow(self)
+
+
+# Die Szene rückt nach (WorldPosition.follow).
+func shift_by(_by: Vector3) -> void:
+	refill(self)
+
+
+## Partikel fliegen frei durch die Szene und bleiben zurück, wenn sie nachrückt. Dauernde Effekte (Rauch, Regen) entstehen darum
+## am neuen Ort sofort wieder in voller Länge; ein kurzer Spritzer darf ausfallen.
+static func refill(particles: GPUParticles3D) -> void:
+	if particles.emitting and not particles.one_shot and particles.is_visible_in_tree():
+		particles.restart(true)
+		particles.request_particles_process(particles.lifetime)
 
 
 func _process(delta: float) -> void:

@@ -230,7 +230,7 @@ func test_server_refuses_cheating() -> void:
 	assert_false(Server.request_harvest(PLAYER_ID, "unsinn").ok)
 	_player.restore_transform(_player.global_position + Vector3(0, 0, 8), 0.0)
 	assert_false(Server.request_harvest(PLAYER_ID, tree.id).ok, "zu weit weg")
-	assert_false(Client.handle_action(GUEST, &"harvest", [tree.id, 1.0, ""], Vector3.ZERO), "unbekannter Gast")
+	assert_false(Client.handle_action(GUEST, &"harvest", [tree.id, 1.0, ""], WorldPosition.new()), "unbekannter Gast")
 
 
 func test_full_backpack_wastes_no_work() -> void:

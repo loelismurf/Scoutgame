@@ -23,6 +23,7 @@ uniform float variation : hint_range(0.0, 0.5) = 0.14;
 uniform float thickness : hint_range(0.0, 1.0) = 0.7;
 global uniform float leaf_glow;
 #include "res://assets/materials/natural_tones.gdshaderinc"
+#include "res://assets/materials/world_pattern.gdshaderinc"
 #include "res://assets/materials/leaf_edge.gdshaderinc"
 
 /** Wie VIEW_COLUMNS und VIEW_ROWS in impostor.py. */
@@ -70,7 +71,7 @@ void vertex() {
 	right_view = mat3(VIEW_MATRIX) * right;
 	up_view = mat3(VIEW_MATRIX) * vec3(0.0, 1.0, 0.0);
 	front_view = mat3(VIEW_MATRIX) * to_camera;
-	float plant = fract(sin(dot(base.xz, vec2(12.9898, 78.233))) * 43758.5453);
+	float plant = place_hash(base.xz, 4.0);
 	brightness = 1.0 + (plant - 0.5) * 2.0 * variation;
 }
 

@@ -136,10 +136,10 @@ func test_4_good_deed_board() -> void:
 
 
 func test_5_network_actions_reject_bad_values() -> void:
-	assert_false(Client.handle_action(PLAYER_ID, &"buy", ["baeckerei", "brot"], _player.global_position),
+	assert_false(Client.handle_action(PLAYER_ID, &"buy", ["baeckerei", "brot"], WorldPosition.of(_player.global_position)),
 		"falsche Anzahl Werte")
-	assert_false(Client.handle_action(PLAYER_ID, &"eat", [42], _player.global_position), "falscher Typ")
-	assert_false(Client.handle_action(PLAYER_ID, &"steal", [], _player.global_position), "unbekannt")
+	assert_false(Client.handle_action(PLAYER_ID, &"eat", [42], WorldPosition.of(_player.global_position)), "falscher Typ")
+	assert_false(Client.handle_action(PLAYER_ID, &"steal", [], WorldPosition.of(_player.global_position)), "unbekannt")
 
 
 func test_6_clock_weather_and_sky() -> void:

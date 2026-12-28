@@ -327,7 +327,7 @@ func _run() -> void:
 	_clock.set_time(3, 12.0)
 	var instances: StoryInstances = _node("Instances")
 	var spawn: Transform3D = instances.open_for(Server.LOCAL_PLAYER_ID, "falkennest_verwildert",
-		_player.global_position, 0.0)
+		WorldPosition.of(_player.global_position), 0.0)
 	_player.restore_transform(spawn.origin + Vector3(0.5, 0, 0.5), deg_to_rad(10.0))
 	await _frames(40)
 	await _save("30_heim_verwildert")
@@ -747,7 +747,8 @@ func _tour_scout_hut(state: PlayerState) -> void:
 	await _photo(Vector3(-3.6, 4.7, -23.2), Vector3(3.5, 3.6, -28.5), "h7_dachstube")
 	await _photo(Vector3(1.4, 1.9, -23.0), Vector3(4.3, 2.2, -28.0), "h8_treppe_unten")
 	var instances: StoryInstances = _node("Instances")
-	var spawn: Transform3D = instances.open_for(Server.LOCAL_PLAYER_ID, "falkennest_verwildert", _player.global_position, 0.0)
+	var spawn: Transform3D = instances.open_for(Server.LOCAL_PLAYER_ID, "falkennest_verwildert",
+		WorldPosition.of(_player.global_position), 0.0)
 	_player.restore_transform(spawn.origin + Vector3(0, 0, 0.4), deg_to_rad(10.0))
 	await _frames(40)
 	await _save("h6_verwildert")

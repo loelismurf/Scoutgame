@@ -17,7 +17,7 @@ var _server: Node
 var _check_timer: float = 0.0
 var _flush_timer: float = 0.0
 # Spieler → letzte Position
-var _last_places: Dictionary[int, Vector3] = {}
+var _last_places: Dictionary[int, WorldPosition] = {}
 # Spieler → {Zähler: angefangene Menge}
 var _open: Dictionary[int, Dictionary] = {}
 
@@ -69,12 +69,13 @@ func observe(player_id: int, seconds: float) -> void:
 
 
 func _observe_movement(player_id: int, world: GameWorld, place: Vector3, seconds: float) -> void:
-	var last: Vector3 = _last_places.get(player_id, place)
-	_last_places[player_id] = place
+	var here: WorldPosition = WorldPosition.of(place)
+	var last: WorldPosition = _last_places.get(player_id, here)
+	_last_places[player_id] = here
 	var depth: float = world.water_depth_at(place)
 	if depth >= config.dive_depth:
 		_add(player_id, "dived_s", seconds)
-	var distance: float = Vector2(place.x - last.x, place.z - last.z).length()
+	var distance: float = here.flat_distance_to(last)
 	var riding_speed: float = _server.horses.speed_limit(player_id)
 	if riding_speed > 0.0:
 		if distance <= riding_speed * seconds * 1.5:

@@ -43,27 +43,52 @@ func _ground(x: float, z: float) -> Vector3:
 	return (_main.get_node("World") as GameWorld).ground_position(Vector3(x, 0.0, z), 0.1)
 
 
+# Dasselbe als Stelle der Welt, wie sie ein Mitspieler meldet.
+func _at(x: float, z: float) -> WorldPosition:
+	return WorldPosition.of(_ground(x, z))
+
+
 # Gast läuft ehrlich vom Platz vor dem Pfadiheim zu einem Punkt: so lange warten, wie man mit Renn-Tempo bräuchte.
 # (Neue Gäste kommen am Bahnhof an, das wäre für den Test zu weit weg.)
 func _walk_to(peer_id: int, target: Vector3) -> void:
-	_sync.server_teleport(peer_id, _ground(1.8, 9.8), 0.0)
+	_sync.server_teleport(peer_id, _at(1.8, 9.8), 0.0)
 	await wait_seconds(1.3)
-	assert_true(_sync.accept_position(peer_id, target), "ehrliches Laufen wird angenommen")
+	assert_true(_sync.accept_position(peer_id, WorldPosition.of(target)), "ehrliches Laufen wird angenommen")
 
 
 func test_honest_guest_can_gather() -> void:
 	assert_true(_sync.server_add_player(GUEST, "Dachs", ""))
 	await _walk_to(GUEST, _ground(-9.5, 9.0))  # neben Nesseln5
 	assert_true(Client.handle_gather(GUEST, NodePath("World/GatherPoints/Nesseln5"),
-		_ground(-9.5, 9.0)))
+		_at(-9.5, 9.0)))
 	assert_gt(_guest_count("fasern"), 0, "Material liegt im Rucksack des Gasts")
 	assert_eq(Client.get_state().inventory.count("fasern"), 0, "nicht im Rucksack des Hosts")
+
+
+# Jeder Rechner hat seinen eigenen Nullpunkt der Szene. Der Host ist hier 1600 km weit weg, der Gast im Tannental.
+func test_guest_plays_at_home_while_the_host_is_far_away() -> void:
+	var world: GameWorld = _main.get_node("World")
+	var player: Player = _main.get_node("Player")
+	var target: WorldPosition = _at(-9.5, 9.0)
+	var start: WorldPosition = _at(1.8, 9.8)
+	player.restore_at(world.ground_at(WorldPosition.new(1_600_000.0, 0.0, 0.0), 0.1), 0.0)
+	await wait_physics_frames(3)
+	assert_gt(WorldPosition.origin.x, 1_500_000.0)
+	assert_true(_sync.server_add_player(GUEST, "Dachs", ""))
+	_sync.server_teleport(GUEST, start, 0.0)
+	await wait_seconds(1.3)
+	assert_true(_sync.accept_position(GUEST, target), "ehrliches Laufen wird angenommen")
+	assert_true(Client.handle_gather(GUEST, NodePath("World/GatherPoints/Nesseln5"), target))
+	assert_gt(_guest_count("fasern"), 0)
+	assert_lt(Server.position_for_save(GUEST).distance_to(target), 0.2, "gespeichert wird die Stelle im Tannental")
+	assert_false(Client.handle_gather(GUEST, NodePath("World/GatherPoints/Nesseln5"), WorldPosition.of(player.global_position)),
+		"der Sprung zum Host wird nicht geglaubt")
 
 
 func test_teleporting_guest_gets_nothing() -> void:
 	_sync.server_add_player(GUEST, "Dachs", "")
 	var at_stones := _ground(19, -17)  # 30 m vom Startplatz, sofort gemeldet
-	assert_false(Client.handle_gather(GUEST, NodePath("World/GatherPoints/Steine1"), at_stones))
+	assert_false(Client.handle_gather(GUEST, NodePath("World/GatherPoints/Steine1"), WorldPosition.of(at_stones)))
 	assert_eq(_guest_count("stein"), 0)
 	assert_true(Server.get_player_node(GUEST).global_position.distance_to(at_stones) > 10.0,
 		"der Server glaubt die Position nicht")
@@ -71,7 +96,7 @@ func test_teleporting_guest_gets_nothing() -> void:
 
 func test_far_away_requests_are_refused() -> void:
 	_sync.server_add_player(GUEST, "Dachs", "")
-	var here: Vector3 = Server.get_player_node(GUEST).global_position
+	var here: WorldPosition = WorldPosition.of(Server.get_player_node(GUEST).global_position)
 	assert_false(Client.handle_gather(GUEST, NodePath("World/GatherPoints/Totholz1"), here),
 		"Sammelpunkt zu weit weg")
 	assert_false(Client.handle_accept_quest(GUEST, "side_feuerholz", here),
@@ -80,9 +105,9 @@ func test_far_away_requests_are_refused() -> void:
 
 func test_missing_material_is_refused() -> void:
 	_sync.server_add_player(GUEST, "Dachs", "")
-	var here: Vector3 = Server.get_player_node(GUEST).global_position
+	var here: WorldPosition = WorldPosition.of(Server.get_player_node(GUEST).global_position)
 	assert_false(Client.handle_craft(GUEST, "brett", here))
-	assert_false(Client.handle_build(GUEST, "sitzbank", Transform3D(Basis(), here + Vector3(0, 0, -2)), here))
+	assert_false(Client.handle_build(GUEST, "sitzbank", Basis(), here.moved(Vector3(0, 0, -2)), here))
 	assert_eq(_guest_count("bretter"), 0, "kein Brett ohne Holz")
 	assert_false(Server.get_buildings_data().any(func(data: Dictionary) -> bool: return data["building_id"] == "sitzbank"),
 		"keine Bank ohne Material")
@@ -90,7 +115,7 @@ func test_missing_material_is_refused() -> void:
 
 func test_tricky_paths_and_unknown_senders_are_ignored() -> void:
 	_sync.server_add_player(GUEST, "Dachs", "")
-	var here: Vector3 = Server.get_player_node(GUEST).global_position
+	var here: WorldPosition = WorldPosition.of(Server.get_player_node(GUEST).global_position)
 	assert_null(Client.resolve(NodePath("../..")), "aus der Hauptszene hinaus geht nicht")
 	assert_null(Client.resolve(NodePath("/root/Server")), "absolute Pfade gehen nicht")
 	assert_false(Client.handle_gather(GUEST, NodePath("Player"), here), "falscher Objekttyp")
@@ -104,7 +129,7 @@ func test_guest_is_saved_on_leave_and_restored_with_key() -> void:
 	var account: Dictionary = _save.resolve_account("")
 	assert_true(_sync.server_add_player(GUEST, "Dachs", account["access_key"]))
 	await _walk_to(GUEST, _ground(-9.5, 9.0))
-	Client.handle_gather(GUEST, NodePath("World/GatherPoints/Nesseln5"), _ground(-9.5, 9.0))
+	Client.handle_gather(GUEST, NodePath("World/GatherPoints/Nesseln5"), _at(-9.5, 9.0))
 	var gathered: int = _guest_count("fasern")
 	assert_gt(gathered, 0)
 
@@ -151,12 +176,12 @@ func test_guest_may_not_dismantle_others_buildings() -> void:
 	_sync.server_add_player(GUEST, "Dachs", "")
 	await _walk_to(GUEST, _ground(14, 14))
 	var path: NodePath = _main.get_path_to(bench)
-	assert_false(Client.handle_dismantle(GUEST, path, _ground(14, 14)), "Bank des Hosts")
+	assert_false(Client.handle_dismantle(GUEST, path, _at(14, 14)), "Bank des Hosts")
 	assert_true(is_instance_valid(bench) and bench.is_inside_tree(), "Bank steht noch")
 	assert_eq(_guest_count("holz"), 0)
 
 	bench.set_meta(&"access", Permissions.ACCESS_ALL)  # Host gibt die Bank für alle frei
-	assert_false(Client.handle_dismantle(GUEST, path, _ground(14, 14)), "die Freigabe gilt fürs Mithelfen, nicht fürs Abbauen")
+	assert_false(Client.handle_dismantle(GUEST, path, _at(14, 14)), "die Freigabe gilt fürs Mithelfen, nicht fürs Abbauen")
 	assert_eq(_guest_count("holz"), 0)
 
 

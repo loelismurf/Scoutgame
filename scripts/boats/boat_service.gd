@@ -16,7 +16,7 @@ const EVENT_LAP: String = "canoe:round"
 const SIDE_STEP: float = 1.3
 
 var _server: Node
-# ID → {dock, owner (Konto), owner_name, driver, passenger (Spieler oder 0), position, yaw, next (Boje, −1 = noch nicht gestartet), started, idle}
+# ID → {dock, owner (Konto), owner_name, driver, passenger (Spieler oder 0), position (WorldPosition), yaw, next (Boje, −1 = noch nicht gestartet), started, idle}
 var _boats: Dictionary[String, Dictionary] = {}
 var _time: float = 0.0
 
@@ -34,7 +34,7 @@ func world_view() -> Array[Dictionary]:
 	for boat_id: String in _boats:
 		var boat: Dictionary = _boats[boat_id]
 		result.append({"id": boat_id, "dock": boat["dock"], "owner": boat["owner_name"], "driver": boat["driver"], "passenger": boat["passenger"],
-			"position": boat["position"], "yaw": boat["yaw"], "next": boat["next"]})
+			"position": _place(boat).to_list(), "yaw": boat["yaw"], "next": boat["next"]})
 	return result
 
 
@@ -67,8 +67,8 @@ func request_rent(player_id: int, dock_id: String) -> RequestResult:
 			_boats.erase(boat_id)
 	var place: Vector3 = _on_water(dock.launch_position())
 	_boats[Uuid.v4()] = {"dock": dock_id, "owner": state.account_id, "owner_name": _server.display_name_of(player_id), "driver": player_id,
-		"passenger": 0, "position": place, "yaw": dock.launch_yaw(), "next": -1, "started": 0.0, "idle": 0.0}
-	_server.teleport_player(player_id, place, dock.launch_yaw())
+		"passenger": 0, "position": WorldPosition.of(place), "yaw": dock.launch_yaw(), "next": -1, "started": 0.0, "idle": 0.0}
+	_server.teleport_player(player_id, WorldPosition.of(place), dock.launch_yaw())
 	_server._notify(player_id, _tr("Schwimmweste an und los! Zum Zurückgeben beim Steg aussteigen."))
 	world_changed.emit()
 	return RequestResult.success()
@@ -79,7 +79,7 @@ func request_board(player_id: int, boat_id: String) -> RequestResult:
 	var boat: Dictionary = _boats.get(boat_id, {})
 	if boat.is_empty() or not boat_of(player_id).is_empty() or _server.horses.is_riding(player_id):
 		return RequestResult.failure(_tr("Hier kannst du nicht einsteigen."))
-	if _place_of(player_id).distance_to(boat["position"]) > config().board_reach:
+	if _place_of(player_id).distance_to(_place(boat).scene()) > config().board_reach:
 		return _server._fail(player_id, _tr("Das ist zu weit weg."))
 	if boat["driver"] != 0 and boat["passenger"] != 0:
 		return _server._fail(player_id, _tr("Das Kanu ist voll."))
@@ -89,7 +89,7 @@ func request_board(player_id: int, boat_id: String) -> RequestResult:
 		boat["driver"] = player_id
 	else:
 		boat["passenger"] = player_id
-	_server.teleport_player(player_id, boat["position"], boat["yaw"])
+	_server.teleport_player(player_id, _place(boat), boat["yaw"])
 	world_changed.emit()
 	return RequestResult.success()
 
@@ -101,8 +101,9 @@ func request_leave(player_id: int) -> RequestResult:
 	var boat: Dictionary = _boats[boat_id]
 	_update_place(boat)
 	var dock: BoatDock = _dock(boat["dock"])
-	var at_dock: bool = dock != null and dock.launch_position().distance_to(boat["position"]) <= config().return_reach
-	var place: Vector3 = dock.step_off_position() if at_dock else boat["position"] + Basis(Vector3.UP, boat["yaw"]).x * SIDE_STEP
+	var at_dock: bool = dock != null and dock.launch_position().distance_to(_place(boat).scene()) <= config().return_reach
+	var place: WorldPosition = WorldPosition.of(dock.step_off_position()) if at_dock \
+		else _place(boat).moved(Basis(Vector3.UP, boat["yaw"]).x * SIDE_STEP)
 	_get_out(boat, player_id)
 	if at_dock and _is_empty(boat):
 		_boats.erase(boat_id)
@@ -153,7 +154,7 @@ func _check_course(boat: Dictionary) -> void:
 		return
 	var next: int = maxi(boat["next"], 0)
 	var buoy: Vector2 = dock.course[next % dock.course.size()]
-	if Vector2(boat["position"].x, boat["position"].z).distance_to(buoy) > config().buoy_radius:
+	if _place(boat).flat_distance_to(WorldPosition.new(buoy.x, 0.0, buoy.y)) > config().buoy_radius:
 		return
 	if next < dock.course.size():
 		if boat["next"] < 0:
@@ -197,8 +198,12 @@ func _get_out(boat: Dictionary, player_id: int) -> void:
 func _update_place(boat: Dictionary) -> void:
 	var node: Node3D = _server.get_player_node(boat["driver"]) if boat["driver"] != 0 else null
 	if node != null and is_instance_valid(node) and node.is_inside_tree():
-		boat["position"] = _on_water(node.global_position)
+		boat["position"] = WorldPosition.of(_on_water(node.global_position))
 		boat["yaw"] = float(node.call("get_yaw"))
+
+
+func _place(boat: Dictionary) -> WorldPosition:
+	return boat["position"]
 
 
 func _on_water(place: Vector3) -> Vector3:

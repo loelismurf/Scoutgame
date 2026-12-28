@@ -73,9 +73,21 @@ func _ready() -> void:
 	_village_button = _add_button("⌂", Vector2(-20, 6), "Nächstes Dorf zeigen", func() -> void: VillageGuide.of(self).toggle())
 	_village_button.toggle_mode = true
 	_add_button("×", Vector2(CONFIG.size - 24, 0), "Minikarte ausblenden", Graphics.set_show_minimap.bind(false))
+	WorldPosition.follow(self)
 	Events.menu_toggled.connect(func(is_open: bool) -> void: _menu_open = is_open)
 	Events.map_toggled.connect(func(is_open: bool) -> void: _menu_open = is_open)
 	Events.build_mode_changed.connect(func(is_active: bool) -> void: _is_building = is_active)
+
+
+# Die Szene rückt nach (WorldPosition.follow): Das Bild bleibt, nur seine Lage ändert sich.
+func shift_by(by: Vector3) -> void:
+	var way := Vector2(by.x, by.z)
+	_picture_area.position += way
+	_task_area.position += way
+	_drawn_at = WorldPosition.flat_shifted(_drawn_at, by)
+	for village: VillageGuide.Village in _villages:
+		village.center += way
+	queue_redraw()
 
 
 func _add_button(text: String, place: Vector2, hint: String, action: Callable) -> Button:
@@ -265,7 +277,7 @@ func _update_fog() -> void:
 	_fog_state = state
 	var from: Vector2i = ExploredMap.cell_of(_picture_area.position) - Vector2i.ONE
 	var size_in_cells: Vector2i = ExploredMap.cell_of(_picture_area.end) + Vector2i.ONE * 2 - from
-	_fog_area = Rect2(Vector2(from) * ExploredMap.CELL, Vector2(size_in_cells) * ExploredMap.CELL)
+	_fog_area = ExploredMap.rect_of(from, size_in_cells)
 	_fog = ImageTexture.create_from_image(explored.fog_image(from, size_in_cells))
 
 

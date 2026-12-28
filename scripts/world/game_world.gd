@@ -8,6 +8,9 @@
 # Spielobjekte in der Gruppe «snap_to_ground» werden beim Start auf den Boden gesetzt; an ihrer Stelle
 # wachsen keine Bäume. Mit der Meta-Angabe «ground_offset» steht ein Objekt höher (z. B. auf einer Plattform),
 # mit «keep_clear_radius» bleibt eine grössere Fläche frei (z. B. ein Gipfel mit Steinmann).
+#
+# Die Welt hat keinen Rand. Geht die eigene Figur weit weg, rückt die ganze Szene nach (WorldShift): Dann steht dieser Node nicht mehr im
+# Nullpunkt, und Stellen aus data/ müssen über WorldPosition.scene_of() in die Szene umgerechnet werden.
 class_name GameWorld
 extends Node3D
 
@@ -37,6 +40,10 @@ var _own_environment: bool = false
 var _tutorial_border: TutorialBorder
 
 
+func _enter_tree() -> void:
+	WorldPosition.origin = Vector2.ZERO  # jede Welt beginnt im Tannental
+
+
 func _ready() -> void:
 	add_to_group(GROUP)
 	cover = GroundCover.new()
@@ -64,6 +71,19 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	Graphics.unregister_world(self)
+	WorldPosition.origin = Vector2.ZERO
+
+
+func _process(_delta: float) -> void:
+	var player := get_tree().get_first_node_in_group(Player.LOCAL_GROUP) as Node3D
+	if player != null:
+		bring_near(WorldPosition.of(player.global_position))
+
+
+## Rückt die Szene nach, wenn diese Stelle der Welt weit von ihrem Nullpunkt liegt. Vor einem Sprung der eigenen Figur dorthin aufrufen,
+## dann steht sie danach genau.
+func bring_near(place: WorldPosition) -> void:
+	WorldShift.move_to(self, WorldShift.origin_for(place))
 
 
 ## Die Umgebung dieser Welt (eigene Kopie, damit die gespeicherte Szene unverändert bleibt).
@@ -90,6 +110,11 @@ func set_land(key: LandKey) -> void:
 ## Punkt auf dem Boden (für Tests, Teleport, Spawn).
 func ground_position(position: Vector3, lift: float = 0.0) -> Vector3:
 	return streamer.ground_position(position, lift)
+
+
+## Dasselbe für eine Stelle der Welt, auch weit weg von der Szene.
+func ground_at(place: WorldPosition, lift: float = 0.0) -> WorldPosition:
+	return WorldPosition.new(place.x, streamer.height_of(place) + lift, place.z)
 
 
 ## So viel höher als «position» liegt die gezeichnete Wegfläche. 0 abseits der Wege und über dem Boden (Brücke, Haus).
@@ -148,7 +173,8 @@ func _keep_inside(character: Node3D) -> void:
 # weit draussen ist (alter Spielstand), bleiben, wo sie sind.
 func _hold_in_tutorial(character: Node3D, position: Vector3) -> Vector3:
 	var config: TutorialConfig = TutorialBorder.CONFIG
-	var distance: float = maxf(absf(position.x), absf(position.z))
+	var place: WorldPosition = WorldPosition.of(position)
+	var distance: float = maxf(absf(place.x), absf(place.z))
 	if distance <= config.limit or distance > config.limit + config.reach or StoryInstances.is_instance_position(position):
 		return position
 	var is_own: bool = character.is_in_group(Player.LOCAL_GROUP)
@@ -157,7 +183,7 @@ func _hold_in_tutorial(character: Node3D, position: Vector3) -> Vector3:
 		return position
 	if is_own:
 		_tutorial_border.remind()
-	return Vector3(clampf(position.x, -config.limit, config.limit), position.y, clampf(position.z, -config.limit, config.limit))
+	return WorldPosition.new(clampf(place.x, -config.limit, config.limit), position.y, clampf(place.z, -config.limit, config.limit)).scene()
 
 
 # Höhe des Bodens; über einem Keller zählt der Kellerboden.

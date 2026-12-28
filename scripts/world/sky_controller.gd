@@ -64,8 +64,14 @@ func _ready() -> void:
 	_base_sky_fog = _environment.fog_sky_affect
 	_rain = _create_rain()
 	add_child(_rain)
+	WorldPosition.follow(self)
 	update_now()
 	settle_wetness()
+
+
+# Die Szene rückt nach (WorldPosition.follow).
+func shift_by(_by: Vector3) -> void:
+	EffectParticles.refill(_rain)
 
 
 func _process(delta: float) -> void:

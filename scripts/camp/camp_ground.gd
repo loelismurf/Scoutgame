@@ -27,10 +27,10 @@ static func is_camp_owner(owner_text: String) -> bool:
 	return owner_text.begins_with(Permissions.OWNER_CAMP_PREFIX)
 
 
-## Lage des Lagerplatzes in der Welt.
+## Lage des Lagerplatzes in der Szene (gespeichert ist die Stelle in der Welt).
 static func transform_of(camp: CampState) -> Transform3D:
 	return Transform3D(Basis(Vector3.UP, float(camp.place.get("turn", 0.0))),
-		Vector3(camp.place.get("x", 0.0), camp.place.get("y", 0.0), camp.place.get("z", 0.0)))
+		WorldPosition.new(camp.place.get("x", 0.0), camp.place.get("y", 0.0), camp.place.get("z", 0.0)).scene())
 
 
 ## Wird das ein Lagerbau (gehört zum Lager und wird am Schluss abgebaut)?
@@ -181,7 +181,8 @@ func _site_plan() -> BuildingData:
 
 
 func _place_at(spot: Transform3D, id: String) -> Dictionary:
-	return {"id": id, "x": spot.origin.x, "y": spot.origin.y, "z": spot.origin.z, "turn": spot.basis.get_euler().y}
+	var place: WorldPosition = WorldPosition.of(spot.origin)
+	return {"id": id, "x": place.x, "y": place.y, "z": place.z, "turn": spot.basis.get_euler().y}
 
 
 func _on_ground(spot: Transform3D) -> Transform3D:
@@ -206,7 +207,7 @@ func _put_up(state: PlayerState, build: Dictionary) -> bool:
 
 func _spawn(state: PlayerState, object_id: String, building_id: String, spot: Transform3D) -> void:
 	var instance: Node3D = _server.restore_building({"object_id": object_id, "building_id": building_id,
-		"owner": Permissions.camp_owner(state.account_id), "position": [spot.origin.x, spot.origin.y, spot.origin.z],
+		"owner": Permissions.camp_owner(state.account_id), "position": WorldPosition.of(spot.origin).to_list(),
 		"rotation_y": spot.basis.get_euler().y})
 	if instance != null:
 		_server.building_spawned.emit(instance, GameData.get_building(building_id))

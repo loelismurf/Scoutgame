@@ -36,6 +36,8 @@ const CACHE_LIMIT: int = 48
 ## So viele sind es neben den geladenen (Profil Max: rund 80): die, aus denen man eben kommt. Wer umkehrt, wartet nicht nochmals auf
 ## die Rechnung (E-123).
 const CACHE_RESERVE: int = 24
+## So viele Kacheln (64 m) merkt sich der Geländerechner höchstens, dann beginnt er neu. Das sind rund 16 Quadratkilometer.
+const SAMPLER_TILES: int = 4000
 ## So viele Zonen entstehen höchstens gleichzeitig im Hintergrund. Mehr wäre langsamer: Solange man aus dem Editor
 ## spielt, warten GDScript-Threads bei jedem Zugriff auf ein Objekt aufeinander.
 const ZONE_TASKS: int = 4
@@ -285,6 +287,15 @@ func height_at(x: float, z: float) -> float:
 	return ZoneBuilder.surface_height(sampler, x, z)
 
 
+## Höhe des begehbaren Bodens an einer Stelle der Welt, auch wenn sie weit weg von der Szene liegt.
+func height_of(place: WorldPosition) -> float:
+	prepare()
+	var origin: Vector2 = WorldShift.origin_for(place)
+	if origin == WorldPosition.origin:
+		return height_at(place.x - origin.x, place.z - origin.y)
+	return ZoneBuilder.surface_height(sampler.copy_at(origin), place.x - origin.x, place.z - origin.y)
+
+
 ## So viel höher als der begehbare Boden liegt hier die Wegfläche oder das Pflaster (0 = keins von beiden).
 func path_lift_at(x: float, z: float) -> float:
 	prepare()
@@ -422,6 +433,7 @@ func _update() -> void:
 	if _frames_to_scan > 0:
 		return
 	_frames_to_scan = SCAN_FRAMES
+	_forget_far_land(focus)
 	for zone: Vector2i in _outdated:
 		if not _tasks.has(zone):
 			_start_task(zone)
@@ -437,6 +449,17 @@ func _update() -> void:
 		func(zone: Vector2i) -> bool: return _collisions.has(zone) and not _collisions[zone].is_complete())
 	_order_near_trees(focus)
 	_update_far_landscape(focus)
+
+
+# Auf einer langen Reise soll sich nichts ansammeln. Der Geländerechner beginnt schon bei jedem Nachrücken der Szene neu; auf einem
+# Server ohne eigene Figur rückt sie nie nach, darum hier.
+func _forget_far_land(focus: Array[Vector3]) -> void:
+	if sampler.remembered_tiles() > SAMPLER_TILES:
+		follow_origin()
+	if sampler.planner != null:
+		var places: Array[WorldPosition] = []
+		places.assign(focus.map(WorldPosition.of))
+		sampler.planner.forget_far(places)
 
 
 # Zonen, die näher als «reach» bei einem der Punkte liegen – die nächsten zuerst.

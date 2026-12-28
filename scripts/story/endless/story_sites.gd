@@ -30,6 +30,7 @@ var _refresh_queued: bool = false
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	WorldPosition.stay_at_zero(self)
 	Server.quests_changed.connect(func(_player_id: int) -> void: queue_refresh())
 	Client.quests_changed.connect(queue_refresh)
 	var timer := Timer.new()
@@ -77,9 +78,10 @@ func get_site(quest_id: String) -> Node3D:
 	return get_node_or_null(quest_id) as Node3D
 
 
-## Lage eines Orts (x, z): Der Weber kennt die Grundstücke der Spieler nicht – liegt sein Platz in einem, rückt der Ort
+## Lage eines Orts in der Szene (x, z). point ist die Stelle der Welt aus dem Weber. Der Weber kennt die Grundstücke der Spieler nicht – liegt sein Platz in einem, rückt der Ort
 ## an dessen Rand. Alle Programme kennen dieselben Grundstücke, also kommt überall dasselbe heraus.
 static func place_of(tree: SceneTree, point: Vector2) -> Vector2:
+	point = WorldPosition.flat_scene_of(point)
 	for plot: Node in tree.get_nodes_in_group(HomePlot.GROUP):
 		var area: Rect2 = (plot as HomePlot).rect().grow(PLOT_GAP)
 		if area.has_point(point):
@@ -113,6 +115,7 @@ func _build_site(quest_id: String) -> Node3D:
 	root.name = quest_id
 	var point: Vector2 = place_of(get_tree(), plan["position"])
 	root.position = _ground(Vector3(point.x, 0.0, point.y))
+	WorldPosition.pin(root, WorldPosition.of(root.position))
 	# Jeder Ort schaut in eine andere Richtung
 	root.rotation.y = fposmod(float(hash(quest_id)), 360.0) * PI / 180.0
 
