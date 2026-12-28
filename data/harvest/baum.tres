@@ -14,31 +14,52 @@ script = ExtResource("2_step")
 prompt_text = "Baum fällen"
 item = ExtResource("i_holz")
 amount = 1
-tools = Array[ExtResource("3_item")]([ExtResource("i_beil")])
+tools = Array[ExtResource("3_item")]([ExtResource("i_beil"), ExtResource("i_saege")])
+needs_tool = true
 hits_by_hand = 16
-hits_with_tool = 8
-hand_move = &"push_tree"
-tool_move = &"fell"
+hits_with_tool = 6
+is_standing = true
 
 [sub_resource type="Resource" id="Saw"]
 script = ExtResource("2_step")
 prompt_text = "Stamm zerlegen"
 item = ExtResource("i_holz")
-amount = 3
+amount = 4
 tools = Array[ExtResource("3_item")]([ExtResource("i_beil"), ExtResource("i_saege")])
+needs_tool = true
 hits_by_hand = 12
-hits_with_tool = 6
+hits_with_tool = 5
+
+[sub_resource type="Resource" id="Pull"]
+script = ExtResource("2_step")
+prompt_text = "Schössling ausreissen"
+item = ExtResource("i_holz")
+amount = 0
+hand_move = &"gather"
+is_standing = true
+
+[sub_resource type="Resource" id="Break"]
+script = ExtResource("2_step")
+prompt_text = "Bäumchen abbrechen"
+item = ExtResource("i_holz")
+amount = 1
+hits_by_hand = 3
+hand_move = &"break_tree"
+is_standing = true
+sway = 32.0
 
 [sub_resource type="Resource" id="Growth_1"]
 script = ExtResource("4_growth")
 scale = 0.2
 yield_factor = 0.0
+own_step = SubResource("Pull")
 solid = false
 
 [sub_resource type="Resource" id="Growth_2"]
 script = ExtResource("4_growth")
-scale = 0.45
+scale = 0.4
 yield_factor = 0.35
+own_step = SubResource("Break")
 solid = false
 
 [sub_resource type="Resource" id="Growth_3"]
@@ -56,7 +77,7 @@ solid = true
 [resource]
 script = ExtResource("1_harvest")
 id = "baum"
-find_text = "Bäume fällen und den Stamm zerlegen"
+find_text = "Bäume fällen und den Stamm zerlegen, je grösser der Baum, desto mehr"
 first_step = SubResource("Fell")
 fallen_step = SubResource("Saw")
 regrow_seconds = 300.0
@@ -66,4 +87,5 @@ stump_scene = ExtResource("5_stump")
 hit_effect = &"leaves"
 finish_sound = &"tree_fall"
 trunk_share = 0.55
+size_power = 2.0
 height = 11.0

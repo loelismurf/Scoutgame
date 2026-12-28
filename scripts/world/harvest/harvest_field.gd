@@ -99,16 +99,19 @@ func current_step(spot_id: String) -> HarvestStep:
 		return null
 	match phase_of(spot_id):
 		Phase.STANDING:
-			return spot.data.first_step
+			var own_step: HarvestStep = _growth_of(spot_id).own_step if not spot.data.growth.is_empty() else null
+			return own_step if own_step != null else spot.data.first_step
 		Phase.FALLEN:
 			return spot.data.fallen_step
 	return null
 
 
-## Material, das der aktuelle Schritt gibt – junge Bäume geben weniger.
-func current_amount(spot_id: String) -> int:
+## Material, das der aktuelle Schritt mit diesem Werkzeug gibt: grosse Bäume mehr, junge weniger, ein gutes Werkzeug etwas mehr.
+func current_amount(spot_id: String, tool: ItemData = null) -> int:
 	var step: HarvestStep = current_step(spot_id)
-	return roundi(step.amount * _yield_factor(spot_id)) if step != null else 0
+	if step == null or _yield_factor(spot_id) <= 0.0:
+		return 0
+	return maxi(roundi(step.amount * _work_factor(spot_id) * (1.0 + (tool.bonus_yield if tool != null else 0.0))), 1)
 
 
 func progress_of(spot_id: String) -> float:
@@ -141,11 +144,11 @@ func spots_near(point: Vector3, radius: float) -> Array[HarvestSpot]:
 # Server: abbauen und nachwachsen
 # --------------------------------------------------------------------------------------------
 
-## Ein Schlag. «hits» = so viele Schläge braucht diese Person für einen ausgewachsenen Baum.
-## Gibt true zurück, wenn der Schritt damit fertig ist. Prüfungen macht vorher Server.request_harvest.
-func hit(spot_id: String, hits: int, from: Vector3) -> bool:
-	var needed: int = maxi(roundi(hits * _yield_factor(spot_id)), 1)
-	var progress: float = progress_of(spot_id) + 1.0 / needed
+## Ein Schlag. «hits» = so viele gute Schläge braucht diese Person für einen ausgewachsenen Baum der Grösse 1; quality 0–1: wie gut
+## er war. Gibt true zurück, wenn der Schritt damit fertig ist. Prüfungen macht vorher Server.request_harvest.
+func hit(spot_id: String, hits: float, from: Vector3, quality: float = 1.0) -> bool:
+	var needed: int = maxi(roundi(hits * _work_factor(spot_id)), 1)
+	var progress: float = progress_of(spot_id) + quality / needed
 	if progress < 0.999:
 		_progress[spot_id] = progress
 		show_hit(spot_id, progress)
@@ -181,8 +184,8 @@ func _finish_step(spot_id: String, from: Vector3) -> void:
 		_set_state(spot_id, state)
 		return
 	var stage: int = stage_of(spot_id)
-	var leaves_trunk: bool = spot.data.fallen_step != null \
-		and roundi(spot.data.fallen_step.amount * _yield_factor(spot_id)) > 0
+	var leaves_trunk: bool = spot.data.fallen_step != null and current_step(spot_id) == spot.data.first_step \
+		and roundi(spot.data.fallen_step.amount * _work_factor(spot_id)) > 0
 	# Der Baum fällt von der Person weg.
 	var away: Vector3 = _flat(spot.transform.origin - from)
 	_set_state(spot_id, {
@@ -328,7 +331,6 @@ func show_hit(spot_id: String, progress: float) -> void:
 	var spot: HarvestSpot = get_spot(spot_id)
 	if spot == null or phase_of(spot_id) == Phase.FALLEN and not _visuals.has(spot_id):
 		return
-	var axis: Vector3 = Vector3.RIGHT.rotated(Vector3.UP, randf() * TAU)
 	_burst_hit(spot, phase_of(spot_id))
 	var tween: Tween = _new_tween(spot_id)
 	if phase_of(spot_id) == Phase.FALLEN:
@@ -338,8 +340,19 @@ func show_hit(spot_id: String, progress: float) -> void:
 			trunk.position = rest + Vector3.UP * 0.06 * sin(t * PI), 0.0, 1.0, 0.16)
 		return
 	var scale: float = _scale_of(spot_id)
+	var axis: Vector3 = _sway_axis(spot)
+	var sway: float = deg_to_rad(current_step(spot_id).sway)
 	tween.tween_method(func(t: float) -> void:
-		spot.draw(scale, Basis(axis, 0.035 * sin(t * TAU) * (1.0 - t))), 0.0, 1.0, 0.3)
+		spot.draw(scale, Basis(axis, sway * sin(t * TAU) * (1.0 - t))), 0.0, 1.0, 0.3 + sway)
+
+
+# Das Bäumchen biegt sich von der eigenen Figur weg, wenn sie daran arbeitet, sonst irgendwohin.
+func _sway_axis(spot: HarvestSpot) -> Vector3:
+	var player := get_tree().get_first_node_in_group(Player.LOCAL_GROUP) as Player
+	var away: Vector3 = _flat(spot.transform.origin - player.global_position) if player != null else Vector3.ZERO
+	if away.length() < 0.1 or away.length() > REACH * 1.5:
+		return Vector3.RIGHT.rotated(Vector3.UP, randf() * TAU)
+	return Vector3.UP.cross(away.normalized())
 
 
 # Aussehen und Kollision an den Zustand anpassen. «before»: vorheriger Zustand (für die Animation).
@@ -475,6 +488,8 @@ func _move_cursor() -> void:
 	var prompt: String = tr(step.prompt_text)
 	if not Client.get_state().progression.has_skill(step.required_skill, step.required_level):
 		prompt = tr("%s – braucht %s") % [prompt, GameData.skill_text(step.required_skill, step.required_level)]
+	elif step.needs_tool and step.pick_tool(Client.get_state().inventory) == null:
+		prompt = tr("%s – braucht %s") % [prompt, step.tool_names()]
 	var progress: float = progress_of(_cursor_spot_id)
 	_cursor.prompt_text = prompt if progress <= 0.0 else tr("%s  (%d %%)") % [prompt, roundi(progress * 100.0)]
 
@@ -497,13 +512,19 @@ func _best_spot_for(player: Player) -> String:
 
 
 func _on_cursor_used(user: Node3D) -> void:
-	if not user is Player or _cursor_spot_id.is_empty():
-		return
-	_asked_spot_id = _cursor_spot_id
-	_asked_step = current_step(_asked_spot_id)
-	_asked_amount = current_amount(_asked_spot_id)
-	if _asked_step != null:
-		(user as Player).work_on(_asked_step, _cursor.global_position, Client.harvest.bind(_asked_spot_id))
+	var step: HarvestStep = current_step(_cursor_spot_id)
+	if user is Player and step != null:
+		var spot_id: String = _cursor_spot_id
+		(user as Player).work_on(step, _cursor.global_position, _strike.bind(spot_id),
+			func() -> bool: return current_step(spot_id) == step)
+
+
+# Der eigene Schlag sitzt: beim Server melden.
+func _strike(quality: float, tool_id: String, spot_id: String) -> void:
+	_asked_spot_id = spot_id
+	_asked_step = current_step(spot_id)
+	_asked_amount = current_amount(spot_id, GameData.get_item(tool_id) if not tool_id.is_empty() else null)
+	Client.harvest(spot_id, quality, tool_id)
 
 
 # Antwort des Servers auf den eigenen Schlag: War es der letzte, schwebt «+1 Holz» über der Stelle.
@@ -550,14 +571,29 @@ func _data_of(spot_id: String) -> HarvestData:
 	return _data_by_seed.get(spot_id.get_slice(":", 0).to_int())
 
 
-func _yield_factor(spot_id: String) -> float:
+# Die Wachstumsgrösse, in der dieses Objekt gerade steht (null = es wächst nicht in Stufen).
+func _growth_of(spot_id: String) -> GrowthStage:
 	var data: HarvestData = _data_of(spot_id)
-	return data.growth[stage_of(spot_id)].yield_factor if not data.growth.is_empty() else 1.0
+	return data.growth[stage_of(spot_id)] if not data.growth.is_empty() else null
+
+
+func _yield_factor(spot_id: String) -> float:
+	var growth: GrowthStage = _growth_of(spot_id)
+	return growth.yield_factor if growth != null else 1.0
 
 
 func _scale_of(spot_id: String) -> float:
-	var data: HarvestData = _data_of(spot_id)
-	return data.growth[stage_of(spot_id)].scale if not data.growth.is_empty() else 1.0
+	var growth: GrowthStage = _growth_of(spot_id)
+	return growth.scale if growth != null else 1.0
+
+
+# So viel Material und Arbeit steckt darin, verglichen mit einem ausgewachsenen Objekt der Grösse 1.
+func _work_factor(spot_id: String) -> float:
+	var spot: HarvestSpot = get_spot(spot_id)
+	var growth: GrowthStage = _growth_of(spot_id)
+	if growth != null and growth.own_step != null:
+		return 1.0
+	return _yield_factor(spot_id) * pow(spot.transform.basis.get_scale().y, spot.data.size_power)
 
 
 # Punkt auf dem Boden unter dem liegenden Baum, «share» der Baumhöhe vom Strunk entfernt.

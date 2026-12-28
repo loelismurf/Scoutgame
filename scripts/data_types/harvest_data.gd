@@ -14,6 +14,9 @@ extends Resource
 ## Zweiter Schritt am gefallenen Stamm. Leer = es bleibt nichts liegen (Steine).
 @export var fallen_step: HarvestStep
 
+## Wie stark Ertrag und Arbeit mit der Grösse wachsen: Grösse hoch diesen Wert (0 = überall gleich, 2 = doppelt so gross gibt viermal so viel).
+@export_range(0.0, 3.0, 0.1) var size_power: float = 0.0
+
 @export_group("Nachwachsen")
 ## So lange nach dem Abbauen erscheint der kleine Baum bzw. der neue Stein.
 @export_range(1.0, 7200.0, 1.0, "suffix:s") var regrow_seconds: float = 300.0

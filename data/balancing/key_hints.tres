@@ -89,7 +89,16 @@ practice_seconds = 0.0
 max_seconds = 40.0
 needs_quest = "main_2_3"
 
+[sub_resource type="Resource" id="Hint_lamp"]
+script = ExtResource("2_hint")
+id = "lamp"
+text = "%s: Taschenlampe ein- und ausschalten"
+actions = Array[StringName]([&"toggle_flashlight"])
+practice_seconds = 0.0
+max_seconds = 40.0
+needs_item = "taschenlampe"
+
 [resource]
 script = ExtResource("1_config")
-hints = Array[ExtResource("2_hint")]([SubResource("Hint_walk"), SubResource("Hint_sprint"), SubResource("Hint_jump"), SubResource("Hint_help"), SubResource("Hint_water"), SubResource("Hint_inventory"), SubResource("Hint_journal"), SubResource("Hint_map"), SubResource("Hint_look"), SubResource("Hint_build")])
+hints = Array[ExtResource("2_hint")]([SubResource("Hint_walk"), SubResource("Hint_sprint"), SubResource("Hint_jump"), SubResource("Hint_help"), SubResource("Hint_water"), SubResource("Hint_inventory"), SubResource("Hint_journal"), SubResource("Hint_map"), SubResource("Hint_look"), SubResource("Hint_build"), SubResource("Hint_lamp")])
 pause_seconds = 3.0

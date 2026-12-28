@@ -2,7 +2,7 @@
 extends GutTest
 
 const NPC_SCENE: PackedScene = preload("res://scenes/npc/npc.tscn")
-const WAYS: Array[StringName] = [FigureAnimator.IDLE, FigureAnimator.WALK, FigureAnimator.RUN, FigureAnimator.JUMP]
+const WAYS: Array[StringName] = [FigureAnimator.IDLE, FigureAnimator.WALK, FigureAnimator.JOG, FigureAnimator.RUN, FigureAnimator.JUMP, FigureAnimator.LEAP, FigureAnimator.LAND]
 const BONES: Array[String] = ["Hips", "Head", "LeftHand", "RightHand", "RightLowerArm", "RightFoot"]
 
 
@@ -84,7 +84,7 @@ func _check_model(scene: PackedScene, label: String) -> void:
 		assert_true(player.has_animation(move), "%s: Bewegung %s" % [label, move])
 		if player.has_animation(move):
 			var repeats: bool = player.get_animation(move).loop_mode != Animation.LOOP_NONE
-			assert_eq(repeats, move in FigureMoves.LOOPS + FigureMoves.IN_WATER or move in WAYS and move != FigureAnimator.JUMP, "%s: %s endlos?" % [label, move])
+			assert_eq(repeats, move in FigureMoves.LOOPS + FigureMoves.IN_WATER or move in WAYS and move not in FigureAnimator.IN_FLIGHT, "%s: %s endlos?" % [label, move])
 	model.free()
 
 

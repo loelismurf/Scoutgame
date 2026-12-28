@@ -1,4 +1,4 @@
-# Ressourcen abbauen (E-047): Baum fällen → Stamm zerlegen → vier Wachstumsgrössen, Steine abklopfen.
+# Ressourcen abbauen (E-047, E-128): Baum fällen → Stamm zerlegen → vier Wachstumsgrössen, Steine abklopfen, Bäumchen von Hand.
 # Alles läuft über Server.request_harvest – genau so, wie es die Spielerfigur tut.
 extends GutTest
 
@@ -7,6 +7,7 @@ const ROOT: String = "user://test_saves/harvest"
 const PLAYER_ID: int = Server.LOCAL_PLAYER_ID
 const TREE_SEED: String = "11:"
 const ROCK_SEED: String = "25:"
+const SAPLING_SEED: String = "48:"
 const GUEST: int = 77
 
 var _main: Node
@@ -72,25 +73,38 @@ func _hit(spot: HarvestSpot, times: int) -> void:
 		assert_true(Server.request_harvest(PLAYER_ID, spot.id).ok, "Schlag %d" % (i + 1))
 
 
+# So viele gute Schläge braucht dieser Schritt gerade.
+func _hits_needed(spot: HarvestSpot) -> int:
+	var step: HarvestStep = _field.current_step(spot.id)
+	var tool: ItemData = step.pick_tool(Server.get_state(PLAYER_ID).inventory)
+	return maxi(roundi(step.hits_for(tool) * _field._work_factor(spot.id)), 1)
+
+
+# Den nächsten Schritt ganz erledigen; ein Baum braucht dafür ein Beil.
 func _fell(spot: HarvestSpot) -> void:
-	_hit(spot, spot.data.first_step.hits_by_hand)
+	if _field.current_step(spot.id).needs_tool and _count("beil") == 0:
+		Server.get_state(PLAYER_ID).inventory.add("beil", 1)
+	_hit(spot, _hits_needed(spot))
 
 
 func test_felled_tree_falls_and_can_be_cut_up() -> void:
 	var tree: HarvestSpot = await _go_to_next(TREE_SEED)
 	assert_false(tree.shape.disabled, "stehender Baum: man stösst an den Stamm")
-	_hit(tree, tree.data.first_step.hits_by_hand - 1)
+	Server.get_state(PLAYER_ID).inventory.add("beil", 1)
+	_hit(tree, _hits_needed(tree) - 1)
 	assert_eq(_field.phase_of(tree.id), HarvestField.Phase.STANDING, "steht bis zum letzten Schlag")
 	assert_eq(_count("holz"), 0, "vorher gibt es nichts")
+	var first: int = _field.current_amount(tree.id)
 	_hit(tree, 1)
 	assert_eq(_field.phase_of(tree.id), HarvestField.Phase.FALLEN, "der Baum liegt")
-	assert_eq(_count("holz"), tree.data.first_step.amount)
+	assert_eq(_count("holz"), first)
 	await wait_physics_frames(3)
 	assert_true(tree.shape.disabled, "kein unsichtbarer Stamm mehr")
 
-	_hit(tree, tree.data.fallen_step.hits_by_hand)
+	var second: int = _field.current_amount(tree.id)
+	_hit(tree, _hits_needed(tree))
 	assert_eq(_field.phase_of(tree.id), HarvestField.Phase.GONE, "nur noch der Strunk")
-	assert_eq(_count("holz"), tree.data.first_step.amount + tree.data.fallen_step.amount)
+	assert_eq(_count("holz"), first + second)
 	assert_false(Server.request_harvest(PLAYER_ID, tree.id).ok, "am Strunk gibt es nichts mehr")
 
 
@@ -123,17 +137,80 @@ func test_young_tree_gives_less() -> void:
 	assert_eq(_count("holz"), before, "und kein Holz")
 
 
-func test_tool_halves_the_work() -> void:
+func test_big_trees_need_a_tool() -> void:
+	var tree: HarvestSpot = await _go_to_next(TREE_SEED)
+	assert_false(Server.request_harvest(PLAYER_ID, tree.id).ok, "nicht mit blossen Händen")
+	assert_eq(_field.progress_of(tree.id), 0.0)
+	await wait_physics_frames(2)
+	assert_string_contains((_player.get_node("Interactor") as Interactor).current_target.prompt_text, "Beil oder Säge")
+	Server.get_state(PLAYER_ID).inventory.add("saege", 1)
+	assert_true(Server.request_harvest(PLAYER_ID, tree.id).ok, "eine Säge geht auch")
+
+
+func test_bigger_trees_give_more_and_take_longer() -> void:
+	var small: HarvestSpot = await _go_to_next(TREE_SEED)
+	var big: HarvestSpot = small
+	for spot: HarvestSpot in _field.spots_near(_player.global_position, 150.0):
+		if spot.id.begins_with(TREE_SEED):
+			small = spot if spot.transform.basis.get_scale().y < small.transform.basis.get_scale().y else small
+			big = spot if spot.transform.basis.get_scale().y > big.transform.basis.get_scale().y else big
+	Server.get_state(PLAYER_ID).inventory.add("beil", 1)
+	assert_gt(_hits_needed(big), _hits_needed(small), "länger zum Fällen")
+	for tree: HarvestSpot in [small, big]:
+		_player.restore_transform(tree.transform.origin + Vector3(0, 0.1, 1.0), 0.0)
+		_fell(tree)
+	assert_gt(_field.current_amount(big.id), _field.current_amount(small.id), "mehr Holz")
+
+
+func test_better_tools_are_faster_and_give_a_little_more() -> void:
+	var tree: HarvestSpot = await _go_to_next(TREE_SEED)
+	var inventory: Inventory = Server.get_state(PLAYER_ID).inventory
+	inventory.add("beil", 1)
+	var hits: int = _hits_needed(tree)
+	inventory.add("beil_3", 1)
+	var best: ItemData = GameData.get_item("beil_3")
+	assert_eq(_field.current_step(tree.id).pick_tool(inventory), best, "das beste Werkzeug zuerst")
+	assert_eq(_field.current_step(tree.id).pick_tool(inventory, "saege"), best, "gewünschte Säge fehlt")
+	assert_lt(_hits_needed(tree), hits)
+	_fell(tree)
+	assert_gt(_field.current_amount(tree.id, best), _field.current_amount(tree.id), "etwas mehr Holz")
+	assert_true(best.is_kind_of(GameData.get_item("beil")) and best.level() == 3)
+	assert_false(best.is_kind_of(GameData.get_item("saege")))
+
+
+func test_poor_blows_count_less() -> void:
 	var tree: HarvestSpot = await _go_to_next(TREE_SEED)
 	Server.get_state(PLAYER_ID).inventory.add("beil", 1)
-	_hit(tree, tree.data.first_step.hits_with_tool)
-	assert_eq(_field.phase_of(tree.id), HarvestField.Phase.FALLEN)
-	assert_lt(tree.data.first_step.hits_with_tool, tree.data.first_step.hits_by_hand)
+	Server.request_harvest(PLAYER_ID, tree.id, 0.4)
+	var weak: float = _field.progress_of(tree.id)
+	Server.request_harvest(PLAYER_ID, tree.id, 50.0)
+	assert_almost_eq(_field.progress_of(tree.id) - weak, weak / 0.4, 0.001, "mehr als ein guter Schlag geht nicht")
+
+
+func test_saplings_are_broken_by_hand() -> void:
+	var sapling: HarvestSpot = await _go_to_next(SAPLING_SEED)
+	assert_lt(sapling.transform.basis.get_scale().y, 0.4)
+	_hit(sapling, sapling.data.first_step.hits_by_hand)
+	assert_eq(_field.phase_of(sapling.id), HarvestField.Phase.GONE)
+	assert_eq(_count("holz"), 1)
+	# Auch ein nachgewachsener kleiner Baum geht ohne Werkzeug, und es bleibt kein Stamm liegen.
+	var tree: HarvestSpot = await _go_to_next(TREE_SEED)
+	_fell(tree)
+	_player.restore_transform(_player.global_position + Vector3(0, 0, 4), 0.0)
+	_field.advance(tree.data.regrow_seconds)
+	_field.advance(tree.data.growth_seconds)
+	assert_eq(_field.stage_of(tree.id), 1)
+	assert_false(_field.current_step(tree.id).needs_tool)
+	_player.restore_transform(tree.transform.origin + Vector3(0, 0.1, 1.0), 0.0)
+	var before: int = _count("holz")
+	_hit(tree, _field.current_step(tree.id).hits_by_hand)
+	assert_eq(_field.phase_of(tree.id), HarvestField.Phase.GONE)
+	assert_eq(_count("holz"), before + 1)
 
 
 func test_rock_is_knocked_off_and_comes_back() -> void:
 	var rock: HarvestSpot = await _go_to_next(ROCK_SEED)
-	_fell(rock)
+	_hit(rock, rock.data.first_step.hits_by_hand)
 	assert_eq(_count("stein"), rock.data.first_step.amount)
 	assert_eq(_field.phase_of(rock.id), HarvestField.Phase.GONE)
 	_player.restore_transform(_player.global_position + Vector3(0, 0, 4), 0.0)
@@ -144,6 +221,7 @@ func test_rock_is_knocked_off_and_comes_back() -> void:
 
 func test_server_refuses_cheating() -> void:
 	var tree: HarvestSpot = await _go_to_next(TREE_SEED)
+	Server.get_state(PLAYER_ID).inventory.add("beil", 1)
 	GameData.rules.hit_interval_seconds = 0.7
 	assert_true(Server.request_harvest(PLAYER_ID, tree.id).ok)
 	assert_false(Server.request_harvest(PLAYER_ID, tree.id).ok, "zu schnell hintereinander")
@@ -152,36 +230,92 @@ func test_server_refuses_cheating() -> void:
 	assert_false(Server.request_harvest(PLAYER_ID, "unsinn").ok)
 	_player.restore_transform(_player.global_position + Vector3(0, 0, 8), 0.0)
 	assert_false(Server.request_harvest(PLAYER_ID, tree.id).ok, "zu weit weg")
-	assert_false(Client.handle_action(GUEST, &"harvest", [tree.id], Vector3.ZERO), "unbekannter Gast")
+	assert_false(Client.handle_action(GUEST, &"harvest", [tree.id, 1.0, ""], Vector3.ZERO), "unbekannter Gast")
 
 
 func test_full_backpack_wastes_no_work() -> void:
 	var tree: HarvestSpot = await _go_to_next(TREE_SEED)
 	var inventory: Inventory = Server.get_state(PLAYER_ID).inventory
+	inventory.add("beil", 1)
 	while inventory.can_add("stein", 1):
 		inventory.add("stein", mini(inventory.get_free_space("stein"), 99))
 	assert_false(Server.request_harvest(PLAYER_ID, tree.id).ok)
 	assert_eq(_field.progress_of(tree.id), 0.0)
 
 
-func test_holding_the_key_fells_the_tree_in_front() -> void:
+func _press(is_down: bool) -> void:
+	var event := InputEventAction.new()
+	event.action = &"interact"
+	event.pressed = is_down
+	Input.parse_input_event(event)
+
+
+func test_holding_the_key_breaks_the_sapling_in_front() -> void:
 	GameData.rules.hit_interval_seconds = 0.05
 	_stop()
 	await _start()  # Takt gilt ab dem Start
-	var tree: HarvestSpot = await _go_to_next(TREE_SEED)
+	var sapling: HarvestSpot = await _go_to_next(SAPLING_SEED)
 	var interactor := _player.get_node("Interactor") as Interactor
-	assert_not_null(interactor.current_target, "der Baum lässt sich benutzen")
-	assert_eq(interactor.current_target.prompt_text, "Baum fällen")
-	var press := InputEventAction.new()
-	press.action = &"interact"
-	press.pressed = true
-	Input.parse_input_event(press)
-	await wait_until(func() -> bool: return _field.phase_of(tree.id) != HarvestField.Phase.STANDING, 20.0)  # jeder Schlag braucht seine Bewegung
-	assert_eq(_field.phase_of(tree.id), HarvestField.Phase.FALLEN, "gedrückt halten genügt")
-	var release := InputEventAction.new()
-	release.action = &"interact"
-	Input.parse_input_event(release)
+	assert_not_null(interactor.current_target, "das Bäumchen lässt sich benutzen")
+	assert_eq(interactor.current_target.prompt_text, "Bäumchen abbrechen")
+	_press(true)
+	await wait_until(func() -> bool: return _field.phase_of(sapling.id) != HarvestField.Phase.STANDING, 20.0)  # jeder Griff braucht seine Bewegung
+	assert_eq(_field.phase_of(sapling.id), HarvestField.Phase.GONE, "gedrückt halten genügt")
+	_press(false)
 	await wait_physics_frames(3)
+
+
+## Beil: Ein Schlag im grünen Feld zählt ganz, daneben gar nicht.
+func test_axe_has_to_hit_the_target() -> void:
+	var tree: HarvestSpot = await _go_to_next(TREE_SEED)
+	Server.get_state(PLAYER_ID).inventory.add("beil", 1)
+	var work: WorkGame = _player.work_game
+	_press(true)
+	_press(false)
+	await wait_physics_frames(3)
+	assert_eq(work.phase, WorkGame.Phase.AIM, "zuerst zielt man")
+	assert_eq(_field.progress_of(tree.id), 0.0, "noch kein Schlag")
+	work.marker = work.target
+	work.press()
+	assert_eq(work.result, WorkGame.Result.GOOD)
+	await wait_until(func() -> bool: return work.phase == WorkGame.Phase.AIM, 3.0)
+	var after_hit: float = _field.progress_of(tree.id)
+	assert_almost_eq(after_hit, 1.0 / _hits_needed(tree), 0.001)
+	work.marker = work.target + 0.5
+	work.press()
+	assert_eq(work.result, WorkGame.Result.MISS)
+	await wait_until(func() -> bool: return work.phase == WorkGame.Phase.AIM, 3.0)
+	assert_eq(_field.progress_of(tree.id), after_hit, "daneben zählt nicht")
+	Input.action_press(&"move_back")
+	await wait_physics_frames(4)
+	Input.action_release(&"move_back")
+	assert_false(work.is_active(), "weggehen hört auf")
+
+
+## Säge: Beim Ziehen drücken, beim Stossen loslassen. Dauernd drücken klemmt.
+func test_saw_wants_the_right_rhythm() -> void:
+	var tree: HarvestSpot = await _go_to_next(TREE_SEED)
+	Server.get_state(PLAYER_ID).inventory.add("saege", 1)
+	var work: WorkGame = _player.work_game
+	_press(true)
+	await wait_until(func() -> bool: return work.result != WorkGame.Result.NONE, 5.0)
+	assert_eq(work.result, WorkGame.Result.MISS, "immer gedrückt: Die Säge klemmt")
+	assert_eq(_field.progress_of(tree.id), 0.0)
+	var started: int = Engine.get_physics_frames()
+	while _field.progress_of(tree.id) <= 0.0 and Engine.get_physics_frames() - started < 400:
+		_press(work.is_pulling)
+		await wait_physics_frames(1)
+	assert_gt(_field.progress_of(tree.id), 0.0, "im Takt frisst sich die Säge durch")
+	_press(false)
+	work.stop()
+	Server.get_state(PLAYER_ID).inventory.add("beil", 1)
+	_press(true)
+	_press(false)
+	await wait_physics_frames(3)
+	assert_eq(work.tool.id, "saege", "dasselbe Werkzeug wie vorher")
+	work.switch_tool()
+	assert_eq(work.tool.id, "beil")
+	work.stop()
 
 
 func test_nothing_grows_through_buildings() -> void:
@@ -205,7 +339,7 @@ func test_felled_tree_is_saved() -> void:
 	_stop()
 	await _start()
 	assert_eq(_field.phase_of(tree_id), HarvestField.Phase.FALLEN, "liegt nach dem Neustart noch da")
-	assert_eq(_count("holz"), 1)
+	assert_gt(_count("holz"), 0)
 
 
 func test_client_shows_what_the_server_reports() -> void:

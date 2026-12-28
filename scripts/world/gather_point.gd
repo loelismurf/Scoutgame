@@ -24,6 +24,8 @@ var _available: bool = true
 var _deplete_count: int = 0
 # Angefangene Arbeit (0–1) bei Punkten, die mehrere Schläge brauchen. Zählt nur auf dem Server.
 var _progress: float = 0.0
+# Das gäbe der eigene letzte Schlag (für den Text «+2 Holz»).
+var _asked_amount: int = 0
 # Laufender Nachwachs-Timer (für den Spielstand: wie lange noch?).
 var _respawn_timer: SceneTreeTimer = null
 
@@ -57,10 +59,15 @@ func is_available() -> bool:
 	return _available
 
 
-## Server: ein Schlag. «hits» = so viele braucht diese Person. Gibt true zurück, wenn es der letzte war.
-func hit(hits: int) -> bool:
-	_progress += 1.0 / hits
+## Server: ein Schlag. «hits» = so viele gute braucht diese Person, quality 0–1: wie gut er war. true = es war der letzte.
+func hit(hits: float, quality: float = 1.0) -> bool:
+	_progress += quality / maxf(roundf(hits), 1.0)
 	return _progress > 0.999
+
+
+## So viel gibt es hier mit diesem Werkzeug (null = von Hand).
+func amount_with(tool: ItemData) -> int:
+	return roundi(source.amount * (1.0 + (tool.bonus_yield if tool != null else 0.0)))
 
 
 ## Vom Server aufgerufen: Punkt ist leer und wächst nach respawn_seconds nach.
@@ -96,7 +103,13 @@ func _on_respawn_timer(deplete_number: int) -> void:
 
 func _on_interacted(user: Node3D) -> void:
 	if user is Player:
-		(user as Player).work_on(source, global_position, Client.gather.bind(self))
+		(user as Player).work_on(source, global_position, _strike, is_available)
+
+
+# Der eigene Schlag oder Griff sitzt: beim Server melden.
+func _strike(quality: float, tool_id: String) -> void:
+	_asked_amount = amount_with(GameData.get_item(tool_id) if not tool_id.is_empty() else null)
+	Client.gather(self, quality, tool_id)
 
 
 # Antwort des Servers auf das eigene Sammeln: «+2 Holz» über dem Punkt schweben lassen.
@@ -107,7 +120,7 @@ func _on_request_finished(action: StringName, ok: bool, target: Variant) -> void
 		_shake()
 	else:
 		Sounds.play(&"pick_up")
-		var text: String = tr("+%d %s") % [source.amount, source.item.display_name]
+		var text: String = tr("+%d %s") % [_asked_amount, source.item.display_name]
 		FloatingText.spawn(self, global_position + Vector3.UP * 1.2, text, GAIN_TEXT_COLOR)
 
 

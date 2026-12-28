@@ -8,10 +8,12 @@
 script = ExtResource("1_item")
 id = "beil"
 display_name = "Beil"
-description = "Selbst gemacht aus Holz und Stein. Damit fällst und zerlegst du Bäume doppelt so schnell. Geht nie kaputt."
+description = "Selbst gemacht aus Holz und Stein. Damit fällst und zerlegst du Bäume: im richtigen Moment zuschlagen. Geht nie kaputt."
 icon = ExtResource("icon")
 model = ExtResource("model")
 work_move = &"chop"
+standing_move = &"fell"
+work_game = "swing"
 work_sound = &"chop_wood"
 color = Color(0.62, 0.5, 0.36, 1)
 category = "tool"

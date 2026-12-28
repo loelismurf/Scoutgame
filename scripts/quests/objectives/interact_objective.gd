@@ -21,7 +21,7 @@ func update_progress(progress: int, event: QuestEvent, inventory: Inventory) -> 
 
 ## true, wenn ein Werkzeug verlangt ist und es nicht im Rucksack liegt.
 func is_missing_tool(inventory: Inventory) -> bool:
-	return required_tool != null and inventory.count(required_tool.id) == 0
+	return required_tool != null and inventory.best_tool(required_tool) == null
 
 
 func on_completed(inventory: Inventory) -> void:

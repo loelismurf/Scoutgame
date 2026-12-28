@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/item_data.gd" id="1_item"]
+[ext_resource type="Script" path="res://scripts/data_types/light_beam_data.gd" id="2_beam"]
+[ext_resource type="Texture2D" path="res://assets/icons/items/taschenlampe.png" id="icon"]
+[ext_resource type="PackedScene" path="res://assets/models/items/taschenlampe.glb" id="model"]
+
+[sub_resource type="Resource" id="Beam"]
+script = ExtResource("2_beam")
+color = Color(1, 0.95, 0.85, 1)
+energy = 8.0
+reach = 28.0
+angle = 28.0
+softness = 0.9
+tilt = 9.0
+has_shadows = true
+
+[resource]
+script = ExtResource("1_item")
+id = "taschenlampe"
+display_name = "Taschenlampe"
+description = "Leuchtet den Weg vor dir aus. Leuchte niemandem ins Gesicht: Das blendet."
+icon = ExtResource("icon")
+model = ExtResource("model")
+beam = SubResource("Beam")
+color = Color(0.7, 0.2, 0.2, 1)
+max_stack = 1
+category = "tool"
+buy_price = 25
+sell_price = 10

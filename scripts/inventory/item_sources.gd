@@ -52,6 +52,7 @@ static func _collect(item: ItemData) -> PackedStringArray:
 			_add(lines, _t("Sammeln: %s") % _t(source.find_text) + _tools_of([source]))
 	for harvest: HarvestData in GameData.get_all_harvests():
 		var steps: Array[HarvestStep] = [harvest.first_step, harvest.fallen_step]
+		steps.append_array(harvest.growth.map(func(stage: GrowthStage) -> HarvestStep: return stage.own_step))
 		steps = steps.filter(func(step: HarvestStep) -> bool: return step != null and step.item == item)
 		if not steps.is_empty():
 			_add(lines, _t("Sammeln: %s") % _t(harvest.find_text) + _tools_of(steps))
@@ -74,14 +75,15 @@ static func _collect(item: ItemData) -> PackedStringArray:
 	return lines
 
 
-# « – mit Beil oder Säge geht es schneller», wenn ein Werkzeug hilft.
+# « (schneller mit: Beil)», wenn ein Werkzeug hilft, « (nur mit: Beil, Säge)», wenn es eines braucht.
 static func _tools_of(steps: Array) -> String:
 	var names: PackedStringArray = []
 	for step: HarvestStep in steps:
 		for tool: ItemData in step.tools:
 			if not _t(tool.display_name) in names:
 				names.append(_t(tool.display_name))
-	return "" if names.is_empty() else _t(" (schneller mit: %s)") % ", ".join(names)
+	var is_needed: bool = steps.any(func(step: HarvestStep) -> bool: return step.needs_tool)
+	return "" if names.is_empty() else (_t(" (nur mit: %s)") if is_needed else _t(" (schneller mit: %s)")) % ", ".join(names)
 
 
 static func _add(lines: PackedStringArray, line: String) -> void:

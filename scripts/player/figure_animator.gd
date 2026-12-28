@@ -21,7 +21,19 @@ const IDLE: StringName = &"idle"
 const WALK: StringName = &"walk"
 const JOG: StringName = &"jog"
 const RUN: StringName = &"run"
+## Sprung aus dem Stand, Sprung im Laufen und die Landung im Stand (Haltungen: tools/blender/lib/figure_jumps.py).
 const JUMP: StringName = &"jump"
+const LEAP: StringName = &"leap"
+const LAND: StringName = &"land"
+const IN_FLIGHT: Array[StringName] = [JUMP, LEAP, LAND]
+## Wer ohne Absprung fällt, beginnt an dieser Stelle der Sprungbewegung (0–1): Die Beine suchen schon den Boden.
+const FALLS_FROM: float = 0.55
+## Schneller als bei diesem Verhältnis von Fallen zu Laufen geht es keinen Hang hinunter: Dann fällt die Figur.
+const FALL_STEEPNESS: float = 0.8
+## Ist die Figur in der Luft um so viel (m/s) langsamer gefallen als im freien Fall, steht sie wieder auf etwas.
+const LANDING_JOLT: float = 2.0
+## Überblendung beim Abspringen und Landen in Sekunden.
+const JUMP_BLEND: float = 0.08
 ## Bewegungen mit Schritten: Alle beginnen damit, dass der rechte Fuss aufsetzt.
 const GAITS: Array[StringName] = [WALK, JOG, RUN]
 ## Meter pro Schrittpaar, falls das Modell keine Angabe mitbringt (Eigenschaft «<bewegung>_stride» aus figure_moves.py).
@@ -67,7 +79,7 @@ const WATCHED_SPACE: AABB = AABB(Vector3(-5.0, -1.0, -5.0), Vector3(10.0, 6.0, 1
 @export var jog_from: float = 2.2
 ## Ab diesem Tempo (m/s) rennt die Figur.
 @export var run_from: float = 5.2
-## Ab diesem senkrechten Tempo (m/s) springt oder fällt sie. Höher als beim Bergauf- und Treppengehen.
+## Ab diesem senkrechten Tempo (m/s) springt oder fällt sie; das gilt dann bis zur Landung. Höher als beim Bergauf- und Treppengehen.
 @export var jump_from: float = 3.0
 ## Erst wenn sie so viel langsamer ist, wechselt sie zurück (sonst zappelt sie an der Grenze hin und her).
 @export var gait_margin: float = 0.3
@@ -88,6 +100,13 @@ var carried: ItemData = null:
 		if is_node_ready() and _tool == null:
 			HandItem.give(model, _usual_item())
 
+## Die eingeschaltete Lampe (null = aus). Sie kommt vor carried in die Hand.
+var lamp: ItemData = null:
+	set(value):
+		lamp = value
+		if is_node_ready() and _tool == null:
+			HandItem.give(model, _usual_item())
+
 ## Auf einem Pferd: Die Figur geht nicht selbst. Haltung und Ort bestimmt RiderFigure.
 var is_riding: bool = false:
 	set(value):
@@ -98,6 +117,8 @@ var is_riding: bool = false:
 		_velocity = Vector3.ZERO
 		_play(IDLE, 1.0)
 
+## Tempo der laufenden Tätigkeit (1 = wie im Modell).
+var action_speed: float = 1.0
 var _action: StringName = &""
 var _action_left: float = 0.0
 var _tool: ItemData = null
@@ -118,6 +139,10 @@ var _is_at_rest: bool = false
 var _calm_seconds: float = 0.0
 var _is_watched: bool = true
 var _last_phase: float = 0.0  # Stelle in der laufenden Tätigkeit beim letzten Bild (0–1)
+var _is_airborne: bool = false
+var _vertical: float = 0.0  # senkrechtes Tempo in diesem Schritt, nicht geglättet
+var _free_fall: float = 0.0  # so schnell wäre sie im freien Fall seit dem Absprung
+var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 @onready var _figure: Node3D = get_parent() as Node3D
 
@@ -193,13 +218,39 @@ func _physics_process(delta: float) -> void:
 			stop_action()
 	if moved.length() > TELEPORT_DISTANCE:
 		_velocity = Vector3.ZERO
+		_is_airborne = false
 		return
 	var before: Vector3 = _velocity
 	_velocity = _velocity.lerp(moved / delta, 1.0 - exp(-SMOOTHING * delta))
+	_vertical = moved.y / delta
+	_watch_landing(delta)
 	_lean_into((_velocity - before) / delta, delta)
 	update_animation(_velocity)
 	_watch_impact()
 	_rest_if_settled(delta)
+
+
+# In der Luft wird die Figur jeden Schritt schneller nach unten. Tut sie das nicht mehr, trägt sie etwas: Sie ist gelandet.
+# So stimmt es auch auf einer Kante, am Hang und für Mitspieler, von denen nur der Ort bekannt ist.
+func _watch_landing(delta: float) -> void:
+	if not _is_airborne:
+		return
+	_free_fall = minf(_free_fall - _gravity * delta, _vertical)
+	if _vertical > _free_fall + LANDING_JOLT:
+		_is_airborne = false
+		_velocity.y = _vertical
+		if not is_moving():
+			_play(LAND, 1.0, JUMP_BLEND)
+
+
+func _take_off(velocity: Vector3) -> void:
+	_is_airborne = true
+	_free_fall = _vertical
+	_steps.step_length = INF  # keine Schritte in der Luft
+	var move: StringName = LEAP if Vector2(velocity.x, velocity.z).length() >= jog_from else JUMP
+	_play(move, 1.0, JUMP_BLEND if velocity.y > 0.0 else blend_time)
+	if velocity.y < 0.0:
+		_player.seek(FALLS_FROM * _player.current_animation_length)
 
 
 # Meldet den Moment, in dem Axt, Hammer oder Hand trifft, und lässt ihn klingen.
@@ -306,6 +357,11 @@ func is_moving() -> bool:
 	return Vector2(_velocity.x, _velocity.z).length() >= walk_from
 
 
+## Stelle in der laufenden Tätigkeit (0–1).
+func action_share() -> float:
+	return _player.current_animation_position / _player.current_animation_length if get_current() == _action and _player.is_playing() else 0.0
+
+
 ## Restliche Sekunden der laufenden Tätigkeit.
 func action_time_left() -> float:
 	return _action_left if is_performing() else 0.0
@@ -319,25 +375,29 @@ func stop_action() -> void:
 
 
 func _usual_item() -> ItemData:
-	return null if rest_move in FigureMoves.SITTING else carried
+	return null if rest_move in FigureMoves.SITTING else lamp if lamp != null else carried
 
 
 ## Spielt die Bewegung, die zu diesem Tempo passt. Schritte laufen so schnell wie die Figur.
 func update_animation(velocity: Vector3) -> void:
 	var speed: float = Vector2(velocity.x, velocity.z).length()
 	if is_swimming() and _action != FigureMoves.CLIMB:
+		_is_airborne = false
 		stop_action()
 		_swim(speed)
 		return
 	if is_performing():
 		if speed < walk_from or _action in KEEPS_MOVING:
-			_play(_action, 1.0)
+			_play(_action, action_speed)
 			return
 		stop_action()
-	if absf(velocity.y) > jump_from:
-		_play(JUMP, 1.0)
-	elif speed < walk_from:
-		_play(rest_move, 1.0)
+	if not _is_airborne and (velocity.y > jump_from or velocity.y < -maxf(jump_from, speed * FALL_STEEPNESS)):
+		_take_off(velocity)
+	if _is_airborne:
+		return
+	if speed < walk_from:
+		if get_current() != LAND or not _player.is_playing():  # zuerst fertig landen
+			_play(rest_move, 1.0)
 	else:
 		var gait: StringName = gait_for(speed)
 		_steps.step_length = stride_of(gait) * 0.5
@@ -364,7 +424,7 @@ func gait_for(speed: float) -> StringName:
 	return JOG if speed >= jog_from - (gait_margin if current >= 1 else 0.0) else WALK
 
 
-func _play(animation: StringName, speed_scale: float) -> void:
+func _play(animation: StringName, speed_scale: float, blend: float = blend_time) -> void:
 	var before: StringName = get_current()
 	_player.speed_scale = speed_scale
 	if before == animation:
@@ -372,6 +432,6 @@ func _play(animation: StringName, speed_scale: float) -> void:
 	var phase: float = -1.0  # Stelle im Schrittpaar (0–1)
 	if before in GAITS and animation in GAITS and _player.is_playing():
 		phase = _player.current_animation_position / _player.current_animation_length
-	_player.play(animation, blend_time)
+	_player.play(animation, blend)
 	if phase >= 0.0:
 		_player.seek(phase * _player.current_animation_length)

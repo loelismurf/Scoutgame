@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/recipe_data.gd" id="1_recipe_data"]
+[ext_resource type="Script" path="res://scripts/data_types/item_amount.gd" id="2_item_amount"]
+[ext_resource type="Resource" path="res://data/items/beil_2.tres" id="i_beil_2"]
+[ext_resource type="Resource" path="res://data/items/holz.tres" id="i_holz"]
+[ext_resource type="Resource" path="res://data/items/harz.tres" id="i_harz"]
+[ext_resource type="Resource" path="res://data/items/bergkristall.tres" id="i_bergkristall"]
+[ext_resource type="Resource" path="res://data/items/beil_3.tres" id="i_beil_3"]
+
+[sub_resource type="Resource" id="Amount_beil_2"]
+script = ExtResource("2_item_amount")
+item = ExtResource("i_beil_2")
+amount = 1
+
+[sub_resource type="Resource" id="Amount_holz"]
+script = ExtResource("2_item_amount")
+item = ExtResource("i_holz")
+amount = 6
+
+[sub_resource type="Resource" id="Amount_harz"]
+script = ExtResource("2_item_amount")
+item = ExtResource("i_harz")
+amount = 3
+
+[sub_resource type="Resource" id="Amount_bergkristall"]
+script = ExtResource("2_item_amount")
+item = ExtResource("i_bergkristall")
+amount = 1
+
+[sub_resource type="Resource" id="Amount_beil_3"]
+script = ExtResource("2_item_amount")
+item = ExtResource("i_beil_3")
+amount = 1
+
+[resource]
+script = ExtResource("1_recipe_data")
+id = "beil_3"
+display_name = "Meisterbeil machen"
+safety_hint_id = "werkzeug"
+station_id = "werkbank"
+ingredients = Array[ExtResource("2_item_amount")]([SubResource("Amount_beil_2"), SubResource("Amount_holz"), SubResource("Amount_harz"), SubResource("Amount_bergkristall")])
+result = SubResource("Amount_beil_3")
+required_skill = "handwerk"
+required_level = 5

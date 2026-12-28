@@ -293,16 +293,19 @@ scatter = [
      -1.0, 0.9, 1.3, 0.0, 2.0, 55, False, 70, True, 46),
     ('Harzstuempfe', ['nature/harz'], (300, -512, 212, 220), 28.0,
      -1.0, 0.9, 1.15, 0.0, 2.5, 40, False, 90, True, 47),
+    # Junge Bäumchen, die man von Hand abbrechen kann (E-128): klein, darum ohne Stamm zum Anstossen
+    ('Jungbaeume', ['common/tree_pine', 'nature/tree_leaf', 'nature/tree_birch'], (-512, -512, 500, 1024), 19.0,
+     -0.35, 0.2, 0.34, 0.0, 1.5, 35, False, 120, True, 48),
 ]
 
 # Auf Lichtungen: Diese Schichten wachsen dort nicht (1) oder nur dort (2), alle anderen überall
-ON_MEADOWS = {'Fuchsenwald': 1, 'Bergwald': 1, 'Buesche': 1, 'Farn': 1, 'Totholz': 1, 'Baumstruenke': 1, 'Waldboden': 1, 'Weideblumen': 2, 'Waldpilze': 1, 'Tannzapfen': 1, 'Heublumen': 2}
+ON_MEADOWS = {'Fuchsenwald': 1, 'Bergwald': 1, 'Buesche': 1, 'Farn': 1, 'Totholz': 1, 'Baumstruenke': 1, 'Waldboden': 1, 'Weideblumen': 2, 'Waldpilze': 1, 'Tannzapfen': 1, 'Heublumen': 2, 'Jungbaeume': 1}
 NOT_IN_SNOW = ('Buesche', 'Gras', 'Blumen', 'Farn', 'Waldboden', 'Alpenblumen', 'Waldpilze', 'Wiesenkraeuter', 'Heublumen')
 
 # Diese Schichten wachsen auch im offenen Land: 1 = in den Wäldern, 2 = ausserhalb, 3 = überall
 IN_WILDLAND = {'Fuchsenwald': 1, 'Feldgehoelze': 2, 'Buesche': 3, 'Gras': 3, 'Blumen': 2, 'Farn': 1, 'Feldsteine': 3, 'Totholz': 1,
                'Baumstruenke': 1, 'Waldboden': 1, 'Findlinge': 3, 'Schilf': 3, 'Seerosen': 3, 'Uferkiesel': 3,
-               'Waldpilze': 1, 'Wiesenkraeuter': 2, 'Schilfbuendel': 3, 'Tannzapfen': 1}
+               'Waldpilze': 1, 'Wiesenkraeuter': 2, 'Schilfbuendel': 3, 'Tannzapfen': 1, 'Jungbaeume': 1}
 
 # So weit herum (m) wächst kein Unterholz, damit man kleine Sammelstellen findet
 KEEPS_FREE = {'Tannzapfen': 1.3}
@@ -310,7 +313,7 @@ KEEPS_FREE = {'Tannzapfen': 1.3}
 # Abbaubare Schichten → Datei in data/harvest/ (E-047)
 harvest = {'Fuchsenwald': 'baum', 'Bergwald': 'baum', 'Feldgehoelze': 'baum', 'Birkenried': 'baum', 'Dorfbaeume': 'baum',
            'Feldsteine': 'feldstein', 'Waldpilze': 'waldpilze', 'Wiesenkraeuter': 'wiesenkraeuter',
-           'Schilfbuendel': 'schilf', 'Tannzapfen': 'tannzapfen', 'Heublumen': 'heublumen', 'Bergkristalle': 'bergkristall', 'Harzstuempfe': 'harz'}
+           'Schilfbuendel': 'schilf', 'Tannzapfen': 'tannzapfen', 'Heublumen': 'heublumen', 'Bergkristalle': 'bergkristall', 'Harzstuempfe': 'harz', 'Jungbaeume': 'jungbaum'}
 
 
 def world_tres():

@@ -7,7 +7,7 @@ Entscheidung: [E-108](../architecture/entscheidungen.md). Beides steht im Pausen
 | Einstellung | Wirkung |
 |---|---|
 | Grösse von Schrift und Fenstern | 100, 115, 130 oder 150 %. Passt ein Fenster nicht mehr, kann man darin rollen |
-| Entspannte Minispiele | Angeln, Lieder, Bogen und Feuer laufen langsamer und verzeihen mehr; die Belohnung bleibt gleich |
+| Entspannte Minispiele | Angeln, Lieder, Bogen, Feuer, Fällen und Sägen laufen langsamer und verzeihen mehr; die Belohnung bleibt gleich |
 | Haltetasten umschalten | Rennen, Abtauchen, Arbeiten, Bogen spannen, Schnur einholen und Pusten: einmal drücken ein, nochmals drücken aus |
 
 Rennen schaltet sich aus, sobald die Figur stehen bleibt. Ein offenes Fenster schaltet alles aus.

@@ -13,6 +13,8 @@ extends CharacterBody3D
 
 ## Die Figur beginnt eine Tätigkeit. PlayerSync zeigt sie den Mitspielern.
 signal performed(move: StringName, tool: ItemData, seconds: float)
+## Die Lampe wurde ein- (Gegenstand) oder ausgeschaltet (null).
+signal lamp_switched(lamp: ItemData)
 
 ## Werte für Bewegung, Sprung und Interaktion.
 @export var config: PlayerConfig
@@ -35,6 +37,8 @@ const HOLD_RENEW_BEFORE: float = 0.3
 @onready var _interactor: Interactor = $Interactor
 ## Angeln (scripts/leisure/fishing.gd)
 @onready var fishing: Fishing = $Fishing
+## Arbeiten mit Beil und Säge
+var work_game: WorkGame
 
 # Schwerkraft aus den Projekteinstellungen (Physik → 3D), damit alle Körper gleich fallen.
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
@@ -83,6 +87,9 @@ func _ready() -> void:
 		Events.message_requested.emit(tr("Keine Luft mehr"), tr("Du steigst an die Oberfläche. Hol kurz Atem, dann kannst du weitertauchen.")))
 	_interactor.set_radius(config.interaction_radius)
 	add_to_group(LOCAL_GROUP)
+	work_game = WorkGame.new()
+	work_game.name = "WorkGame"
+	add_child(work_game)
 	_dress()
 	Events.look_changed.connect(_dress)
 	Client.progression_changed.connect(_dress_if_new)
@@ -92,6 +99,7 @@ func _ready() -> void:
 		Server.register_player(player_id, self)
 	Client.request_finished.connect(_on_request_finished)
 	Client.quests_changed.connect(_carry_for_story)
+	Client.inventory_changed.connect(_check_lamp)
 	_carry_for_story()
 	_animator.struck.connect(_on_struck)
 	Events.menu_toggled.connect(func(is_open: bool) -> void: _controls_enabled = not is_open)
@@ -110,6 +118,39 @@ func _carry_for_story() -> void:
 	_animator.carried = carried
 
 
+## Taschenlampe ein- oder ausschalten. Leuchten kann nur, was im Rucksack ist.
+func toggle_lamp() -> void:
+	if _animator.lamp != null:
+		_switch_lamp(null)
+		return
+	var state: PlayerState = Client.get_state()
+	for slot: Dictionary in state.inventory.get_slots() if state != null else [] as Array[Dictionary]:
+		var item: ItemData = GameData.get_item(slot.get("id", ""))
+		if item != null and item.beam != null:
+			_switch_lamp(item)
+			return
+	Events.system_message.emit(tr("Du hast keine Taschenlampe. Im Dorfladen kannst du eine kaufen."))
+
+
+## Leuchtet die eigene Lampe?
+func has_light() -> bool:
+	return _animator.lamp != null
+
+
+func _switch_lamp(lamp: ItemData) -> void:
+	_animator.lamp = lamp
+	HandLamp.switch(_visual, lamp, true)
+	Sounds.play(&"ui_click")
+	lamp_switched.emit(lamp)
+
+
+# Verkauft oder in die Kiste gelegt: Dann leuchtet sie nicht mehr.
+func _check_lamp() -> void:
+	var state: PlayerState = Client.get_state()
+	if _animator.lamp != null and (state == null or state.inventory.count(_animator.lamp.id) <= 0):
+		_switch_lamp(null)
+
+
 func _exit_tree() -> void:
 	if Server.get_player_node(player_id) == self:
 		Server.unregister_player(player_id)
@@ -118,6 +159,13 @@ func _exit_tree() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact") and fishing.is_active():
 		fishing.press()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("interact") and work_game.is_active():
+		_holding_interact = work_game.phase == WorkGame.Phase.SAW  # weiter gedrückt: Nach dem Fällen geht es gleich am Stamm weiter
+		work_game.press()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("switch_tool") and work_game.is_active():
+		work_game.switch_tool()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("interact") and is_riding() and _controls_enabled and not is_building():
 		Client.horse("dismount")
@@ -138,6 +186,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			if not _is_repeating_target():  # sprechen, öffnen: nichts, was weiterläuft
 				_holding_interact = false
 				Accessibility.release(&"interact")
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("toggle_flashlight") and _controls_enabled:
+		toggle_lamp()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("dismantle") and _controls_enabled and not is_building():
 		var building: Node3D = get_dismantle_target()
@@ -397,23 +448,54 @@ func show_move(move: StringName, tool: ItemData = null, seconds: float = 0.0) ->
 		_animator.perform(move, tool, seconds)
 
 
-## Ein Schlag oder Griff bei der Arbeit: mit dem passenden Werkzeug aus dem Rucksack, sonst von Hand.
-## place: Dorthin schaut die Figur. strike: Das passiert – beim Schlagen erst, wenn der Schlag sitzt.
-func work_on(step: HarvestStep, place: Vector3, strike: Callable) -> void:
+## Ein Schlag oder Griff bei der Arbeit: mit dem passenden Werkzeug aus dem Rucksack, sonst von Hand. Mit Beil und Säge beginnt
+## das Treffspiel (WorkGame). place: Dorthin schaut die Figur. on_strike(quality, tool_id): Das passiert, wenn der Schlag sitzt.
+## is_open(): Gibt es diese Arbeit noch?
+func work_on(step: HarvestStep, place: Vector3, on_strike: Callable, is_open: Callable) -> void:
 	var state: PlayerState = Client.get_state()
-	var tool: ItemData = step.best_tool(state.inventory) if state != null else null
+	var tool: ItemData = step.pick_tool(state.inventory, work_game.favourite()) if state != null else null
+	var tool_id: String = tool.id if tool != null else ""
+	if step.needs_tool and tool == null:
+		on_strike.call(0.0, "")  # der Server sagt, was fehlt
+		return
+	if tool != null and tool.work_game != "none":
+		if not work_game.is_active():
+			work_game.start(step, tool, place, on_strike, is_open)
+		return
 	var by_hand: bool = tool == null or tool.work_move.is_empty()
 	# Etwas länger als bis zum nächsten Schlag: Mit gedrückter Taste geht die Bewegung ohne Pause weiter.
 	var seconds: float = GameData.rules.hit_interval_seconds + HOLD_RENEW_BEFORE if step.is_hard_work() else 0.0
 	var move: StringName = step.hand_move
 	if not by_hand:
-		move = tool.work_move if step.tool_move.is_empty() else step.tool_move
+		move = tool.standing_move if step.is_standing and not tool.standing_move.is_empty() else tool.work_move
 	perform(move, tool, seconds)
 	_work_place = place
 	if step.is_hard_work() and _animator.is_performing(move) and FigureMoves.IMPACTS.has(move):
-		_strike = strike
+		_strike = func() -> void: on_strike.call(1.0, tool_id)
 	else:
-		strike.call()
+		on_strike.call(1.0, tool_id)
+
+
+## Ein einzelner Schlag (WorkGame): on_hit passiert, wenn er sitzt.
+func strike(move: StringName, tool: ItemData, place: Vector3, on_hit: Callable) -> void:
+	perform(move, tool)
+	_work_place = place
+	_strike = on_hit
+
+
+## Läuft ein Schlag noch? Beim Weggehen hört er auf.
+func is_striking() -> bool:
+	return _animator.is_performing() and _animator.action_time_left() > 0.0 and not _animator.is_performing(FigureMoves.AXE_READY)
+
+
+## Tempo der laufenden Tätigkeit (1 = wie im Modell).
+func set_work_speed(speed: float) -> void:
+	_animator.action_speed = speed
+
+
+## Stelle in der laufenden Tätigkeit (0–1), 0 solange sie noch nicht begonnen hat.
+func work_share(move: StringName) -> float:
+	return _animator.action_share() if _animator.is_performing(move) else 0.0
 
 
 func _on_struck(_move: StringName) -> void:
@@ -541,7 +623,7 @@ func _repeat_interaction(delta: float) -> void:
 	_holding_interact = _holding_interact and Accessibility.is_held(&"interact")
 	if Accessibility.toggle_holds and _interactor.current_target == null and not fishing.is_active():
 		Accessibility.release(&"interact")  # fertig oder weggegangen: Die nächste Arbeit beginnt neu
-	if _holding_interact and _controls_enabled and not is_building() and _repeat_timer <= 0.0 \
+	if _holding_interact and _controls_enabled and not is_building() and not work_game.is_active() and _repeat_timer <= 0.0 \
 			and _interactor.current_target != null and _interactor.current_target.repeat_seconds > 0.0:
 		_use_target()
 

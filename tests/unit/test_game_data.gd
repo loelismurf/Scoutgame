@@ -103,6 +103,9 @@ func test_harvest_data_is_complete() -> void:
 		if data.fallen_step != null:
 			_assert_step(data.fallen_step, data.id)
 			assert_gt(data.height, 0.0, "%s: Höhe für den liegenden Stamm" % data.id)
+		for stage: GrowthStage in data.growth:
+			if stage.own_step != null:
+				_assert_step(stage.own_step, data.id)
 		for i: int in range(1, data.growth.size()):
 			assert_gt(data.growth[i].scale, data.growth[i - 1].scale, "%s: jede Grösse ist grösser" % data.id)
 		if not data.growth.is_empty():
@@ -115,6 +118,22 @@ func _assert_step(step: HarvestStep, where: String) -> void:
 	assert_not_null(step.item, "%s: liefert einen Gegenstand" % where)
 	assert_false(step.prompt_text.is_empty(), "%s: hat einen Hinweistext" % where)
 	assert_lte(step.hits_with_tool, step.hits_by_hand, "%s: Werkzeug macht es nie langsamer" % where)
+	assert_true(FigureMoves.is_known(step.hand_move), "%s: Bewegung von Hand" % where)
+	assert_true(not step.needs_tool or not step.tools.is_empty(), "%s: braucht ein Werkzeug, nennt aber keines" % where)
+
+
+func test_tool_levels_get_better() -> void:
+	var levels: int = 0
+	for item: ItemData in GameData.get_all_items():
+		if item.upgrade_of == null:
+			continue
+		levels += 1
+		assert_gt(item.work_power, item.upgrade_of.work_power, "%s: schneller als die Stufe davor" % item.id)
+		assert_gt(item.bonus_yield, item.upgrade_of.bonus_yield, "%s: etwas mehr Material" % item.id)
+		assert_eq([item.work_move, item.standing_move, item.work_game], [item.upgrade_of.work_move, item.upgrade_of.standing_move, item.upgrade_of.work_game])
+		assert_true(GameData.get_all_recipes().any(func(recipe: RecipeData) -> bool: return recipe.result.item == item \
+			and recipe.ingredients.any(func(entry: ItemAmount) -> bool: return entry.item == item.upgrade_of)), "%s: aus der Stufe davor" % item.id)
+	assert_eq(levels, 6)
 
 
 ## Gesamtkosten der grossen Bauten wie im Konzept (07-belohnung-fortschritt-ressourcen.md).

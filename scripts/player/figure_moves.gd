@@ -5,8 +5,12 @@ extends RefCounted
 const CHOP: StringName = &"chop"
 ## Axt seitlich in einen stehenden Stamm (chop schlägt von oben auf Liegendes und auf Stein).
 const FELL: StringName = &"fell"
-## Ohne Werkzeug am Stamm rütteln.
-const PUSH_TREE: StringName = &"push_tree"
+## Mit dem Beil in beiden Händen breitbeinig dastehen und zielen (WorkGame).
+const AXE_READY: StringName = &"axe_ready"
+## Säge waagrecht an einem stehenden Stamm (saw sägt Liegendes). Die erste Hälfte zieht, die zweite stösst, wie bei saw.
+const SAW_TREE: StringName = &"saw_tree"
+## Ein Bäumchen von Hand umbiegen und abbrechen.
+const BREAK_TREE: StringName = &"break_tree"
 const HAMMER: StringName = &"hammer"
 const SAW: StringName = &"saw"
 const GATHER: StringName = &"gather"
@@ -46,18 +50,18 @@ const DIVE: StringName = &"dive"
 
 const IN_WATER: Array[StringName] = [SWIM, TREAD, DIVE]
 ## Laufen endlos, bis die Zeit um ist oder die Figur weitergeht.
-const LOOPS: Array[StringName] = [CHOP, HAMMER, SAW, GATHER, CLIMB, KNEAD, STIR, TALK, LOOK_OUT, SIT_GROUND, SIT_BENCH, DOZE, FELL, PUSH_TREE,
+const LOOPS: Array[StringName] = [CHOP, HAMMER, SAW, GATHER, CLIMB, KNEAD, STIR, TALK, LOOK_OUT, SIT_GROUND, SIT_BENCH, DOZE, FELL, AXE_READY, SAW_TREE, BREAK_TREE,
 	FISH_WAIT, FISH_REEL, BOW_AIM, PLAY_GUITAR, PLAY_GUITAR_GROUND]
 ## Laufen einmal ab.
 const GESTURES: Array[StringName] = [PICK_UP, PICK_BUSH, USE, WAVE, SALUTE, THUMBS_UP, CLAP, SHRUG, CHEER, POINT, DANCE, FISH_CAST, FISH_SHOW, BOW_SHOT]
 const SITTING: Array[StringName] = [SIT_GROUND, SIT_BENCH, DOZE, PLAY_GUITAR, PLAY_GUITAR_GROUND]
 ## Wann der Schlag oder Griff sitzt (0–1 der Bewegung). Dann klingt es, und erst dann zählt der Schlag.
 const IMPACTS: Dictionary[StringName, float] = {
-	CHOP: 0.62, FELL: 0.62, PUSH_TREE: 0.62, HAMMER: 0.62, SAW: 0.25, GATHER: 0.5, PICK_UP: 0.45, PICK_BUSH: 0.35,
+	CHOP: 0.62, FELL: 0.62, BREAK_TREE: 0.62, HAMMER: 0.62, SAW: 0.12, SAW_TREE: 0.12, GATHER: 0.5, PICK_UP: 0.45, PICK_BUSH: 0.35,
 }
 ## Geräusch ohne Werkzeug; mit Werkzeug gilt ItemData.work_sound.
 const SOUNDS: Dictionary[StringName, StringName] = {
-	CHOP: &"chop_wood", PUSH_TREE: &"rustle", HAMMER: &"hammer", SAW: &"saw", GATHER: &"rustle", PICK_BUSH: &"rustle",
+	CHOP: &"chop_wood", BREAK_TREE: &"rustle", HAMMER: &"hammer", SAW: &"saw", SAW_TREE: &"saw", GATHER: &"rustle", PICK_BUSH: &"rustle",
 }
 
 

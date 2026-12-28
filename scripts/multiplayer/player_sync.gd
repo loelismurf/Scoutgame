@@ -16,6 +16,7 @@
 #                    unmögliche Sprünge setzt er zurück (_correct_position).
 #   Server → alle:   Positionen aller Figuren (_receive_transforms).
 #   Tätigkeiten (Beil schwingen, klettern, sitzen): Client → Server (_submit_move) → alle anderen (_show_move).
+#   Taschenlampe ein/aus: Client → Server (_submit_lamp) → alle anderen (_show_lamp); wer dazukommt, erfährt, wessen Lampe brennt.
 #   Aussehen: Client → Server nach dem Beitreten und nach jeder Änderung (_submit_look). Der Server prüft es,
 #   merkt es sich, solange der Spieler da ist, und schickt es allen (_show_look). Gespeichert ist es nur im
 #   Profil des Spielers (ClientProfile).
@@ -42,6 +43,8 @@ const MOVES_PER_SECOND: float = 6.0
 const MAX_MOVE_SECONDS: float = 5.0
 ## So oft pro Sekunde nimmt der Server höchstens ein neues Aussehen an.
 const LOOKS_PER_SECOND: float = 4.0
+## So oft pro Sekunde lässt sich eine Lampe höchstens ein- und ausschalten.
+const LAMPS_PER_SECOND: float = 10.0
 
 ## Ein Spieler ist dazugekommen oder gegangen (für Anzeigen wie «Wer ist online?»).
 signal roster_changed
@@ -59,6 +62,8 @@ var _names: Dictionary = {}
 var _avatars: Dictionary = {}
 # Nur auf dem Server: geprüftes Aussehen aller Spieler (auch des Hosts): peer_id → CharacterLook.to_dict()
 var _looks: Dictionary = {}
+# Nur auf dem Server: wessen Lampe brennt: peer_id → Gegenstand
+var _lamps: Dictionary[int, String] = {}
 # Nur auf dem Server: Clients, die _hello geschickt haben → letzte geprüfte Position
 # { peer_id: { "position": Vector3, "yaw": float, "time": float, "account_id": String } }
 var _joined: Dictionary = {}
@@ -87,6 +92,7 @@ func _ready() -> void:
 	Network.peer_disconnected.connect(_on_peer_disconnected)
 	if player != null:
 		player.performed.connect(_on_player_performed)
+		player.lamp_switched.connect(_on_lamp_switched)
 		Events.look_changed.connect(_send_look)
 	Network.connection_lost.connect(_on_connection_lost)
 	_send_timer = Timer.new()
@@ -234,6 +240,51 @@ func accept_move(peer_id: int, move: StringName, tool_id: String, seconds: float
 	return true
 
 
+func _on_lamp_switched(lamp: ItemData) -> void:
+	var lamp_id: String = lamp.id if lamp != null else ""
+	if Network.is_server():
+		_broadcast_lamp(multiplayer.get_unique_id(), lamp_id)
+	elif _welcomed:
+		_submit_lamp.rpc_id(1, lamp_id)
+
+
+## Nur Server: Lampe eines Mitspielers prüfen, zeigen und weitergeben. Leuchten darf nur eine Lampe aus seinem Rucksack.
+func accept_lamp(peer_id: int, lamp_id: String) -> bool:
+	if not _joined.has(peer_id):
+		return false
+	var entry: Dictionary = _joined[peer_id]
+	if _now() - float(entry.get("lamp_at", -INF)) < 1.0 / LAMPS_PER_SECOND:
+		return false
+	var state: PlayerState = Server.get_state(peer_id)
+	if not lamp_id.is_empty() and (not _is_lamp(lamp_id) or state == null or state.inventory.count(lamp_id) <= 0):
+		return false
+	entry["lamp_at"] = _now()
+	_show_lamp_of(peer_id, lamp_id)
+	_broadcast_lamp(peer_id, lamp_id)
+	return true
+
+
+func _is_lamp(item_id: String) -> bool:
+	var item: ItemData = GameData.get_item(item_id)
+	return item != null and item.beam != null
+
+
+func _broadcast_lamp(from_id: int, lamp_id: String) -> void:
+	if lamp_id.is_empty():
+		_lamps.erase(from_id)
+	else:
+		_lamps[from_id] = lamp_id
+	for peer_id: int in _joined:
+		if peer_id != from_id and peer_id in multiplayer.get_peers():
+			_show_lamp.rpc_id(peer_id, from_id, lamp_id)
+
+
+func _show_lamp_of(peer_id: int, lamp_id: String) -> void:
+	var avatar: RemotePlayer = _avatars.get(peer_id)
+	if avatar != null:
+		avatar.show_lamp(GameData.get_item(lamp_id) if _is_lamp(lamp_id) else null)
+
+
 # Eigenes Aussehen bekannt machen: als Client beim Server, als Host direkt bei allen Mitspielern.
 func _send_look() -> void:
 	var look: Dictionary = (Client.wearable_look() if Network.is_server() else ClientProfile.get_look()).to_dict()
@@ -359,6 +410,12 @@ func _submit_move(move: StringName, tool_id: String, seconds: float) -> void:
 
 
 @rpc("any_peer", "call_remote", "reliable")
+func _submit_lamp(lamp_id: String) -> void:
+	if multiplayer.is_server():
+		accept_lamp(multiplayer.get_remote_sender_id(), lamp_id)
+
+
+@rpc("any_peer", "call_remote", "reliable")
 func _submit_look(look: Dictionary) -> void:
 	if multiplayer.is_server():
 		accept_look(multiplayer.get_remote_sender_id(), look)
@@ -408,6 +465,8 @@ func server_add_player(peer_id: int, wanted_name: String, access_key: String, in
 				_player_joined.rpc_id(other_id, peer_id, clean_name)
 		for other_id: int in _looks:
 			_show_look.rpc_id(peer_id, other_id, _looks[other_id])
+		for other_id: int in _lamps:
+			_show_lamp.rpc_id(peer_id, other_id, _lamps[other_id])
 	Client.push_state(peer_id)
 	Client.push_horses(peer_id)
 	Client.push_boats(peer_id)
@@ -428,6 +487,7 @@ func server_remove_player(peer_id: int) -> void:
 		save_session.save_player(peer_id)
 	_joined.erase(peer_id)
 	_looks.erase(peer_id)
+	_lamps.erase(peer_id)
 	Server.remove_player(peer_id)
 	for other_id: int in _joined:
 		if other_id in multiplayer.get_peers():
@@ -517,6 +577,11 @@ func _receive_transforms(transforms: Dictionary) -> void:
 @rpc("authority", "call_remote", "reliable")
 func _show_move(peer_id: int, move: StringName, tool_id: String, seconds: float) -> void:
 	_show_move_of(peer_id, move, tool_id, seconds)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _show_lamp(peer_id: int, lamp_id: String) -> void:
+	_show_lamp_of(peer_id, lamp_id)
 
 
 @rpc("authority", "call_remote", "reliable")

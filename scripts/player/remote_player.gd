@@ -65,6 +65,12 @@ func show_move(move: StringName, tool: ItemData = null, seconds: float = 0.0) ->
 	_animator.perform(move, tool, seconds)
 
 
+## Seine Lampe leuchtet (Gegenstand mit beam) oder ist aus (null).
+func show_lamp(lamp: ItemData) -> void:
+	_animator.lamp = lamp
+	HandLamp.switch(_visual, lamp, false)
+
+
 ## Reitet der Mitspieler? entry aus Client.get_horse_world(), leer = zu Fuss.
 func set_horse(entry: Dictionary) -> void:
 	var rider: RiderFigure = RiderFigure.of(_visual)

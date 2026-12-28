@@ -1669,3 +1669,30 @@ Vorlage für neue Einträge:
 - **Kartenbild in Stücken** statt eines Bildes fürs ganze Land: Gezeichnet wird nur, was zu sehen und entdeckt ist. Sonst ginge das bei 62 km nicht (E-126).
 - Alternativen: Nebel nur als Anzeige beim Client (jeder könnte ihn abschalten, und der Verein sähe nichts); feinere Felder (kaum sichtbar, viel mehr Daten).
 - Folgen: Neue Dinge auf der Karte müssen `MapPanel.is_known` fragen.
+
+## E-128: Fällen mit Beil und Säge als Geschicklichkeitsspiel, Werkzeugstufen, Holz nach Grösse
+
+- Datum: 2026-12-28
+- Entscheid (Entwickler, nach Spieltest): Grosse Bäume fällt man nur mit Beil oder Säge, und zwar mit einem kleinen Spiel. Kleine bricht man von Hand ab.
+  Ändert E-047 («von Hand geht alles»).
+- **Beil: im richtigen Moment zuschlagen.** Säge: beim Ziehen leicht drücken, beim Stossen entlasten. So lernt man nebenbei, wie man richtig sägt.
+- **Der Client spielt, der Server zählt.** Gemeldet wird die Güte des Schlags (0 bis 1). Der Server prüft Werkzeug, Nähe und Tempo und nimmt höchstens 1 an.
+  Wer schummelt, trifft einfach immer.
+- **Grösse zählt im Quadrat**, bei Dauer und Ertrag gleich. Grosse Bäume lohnen sich also nicht mehr pro Schlag, aber weniger Weg.
+- **Drei Stufen** für Beil, Säge und Pickel, hergestellt aus der vorherigen Stufe. Keine Abnützung.
+- **Junge Bäumchen** als eigene Pflanzenschicht, damit man ohne Werkzeug zum ersten Beil kommt (neben dem Totholz).
+- Bedienungshilfen: langsamerer Balken und breiteres Feld.
+- Alternativen: Treffspiel auf dem Server (jeder Schlag hinge von der Verbindung ab); Taste halten wie bisher (vom Entwickler abgelehnt).
+- Folgen: Wer noch kein Werkzeug hat, holt Holz bei Totholz und Bäumchen. Quests mit Holz bleiben so lösbar.
+
+## E-129: Springen vom Absprung bis zur Landung, natürlicheres Laufen, Taschenlampe
+
+- Datum: 2026-12-28
+- Entscheid (Entwickler, nach Spieltest): Laufen und Springen sollen natürlicher aussehen, und eine Taschenlampe soll den Weg beleuchten.
+- **Laufen:** Der Fuss setzt näher unter dem Körper auf, das Bein streckt sich beim Abstossen, die Hüfte steht höher. Die Handflächen zeigen nach innen.
+- **Springen:** Früher galt die Sprunghaltung nur über 3 m/s. Im höchsten Punkt lief die Figur darum in der Luft weiter. Jetzt gilt sie bis zur Landung,
+  und es gibt eigene Bewegungen für Standsprung, Schrittsprung und Landung.
+- **Landung aus der Bewegung erkannt**, nicht vom Körper gemeldet. So gilt es ohne neue Nachrichten auch für Mitspieler.
+- **Lampe als Eigenschaft eines Gegenstands** (`beam`), Licht am Körper statt an der Hand, Schatten nur bei der eigenen Lampe (Rechenzeit).
+- Alternativen: fertige Bewegungen aus Bewegungsaufnahmen (anderes Skelett, Lizenzen, und jede Figur müsste nachgebessert werden).
+- Folgen: Nach Änderungen an den Bewegungen alle Figuren neu bauen (`make_player`, `make_npcs`, `make_char_scout_teen`).

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="WorkGameConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/work_game_config.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+sweep_seconds = 1.2
+target_width = 0.2
+edge_width = 0.08
+target_range = Vector2(0.25, 0.85)
+edge_quality = 0.4
+saw_speed = 1.0
+saw_share = Vector2(0.6, 0.85)
+idle_seconds = 8.0

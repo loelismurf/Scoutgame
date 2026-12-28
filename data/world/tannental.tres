@@ -52,6 +52,7 @@
 [ext_resource type="Resource" path="res://data/harvest/heublumen.tres" id="h_heublumen"]
 [ext_resource type="Resource" path="res://data/harvest/bergkristall.tres" id="h_bergkristall"]
 [ext_resource type="Resource" path="res://data/harvest/harz.tres" id="h_harz"]
+[ext_resource type="Resource" path="res://data/harvest/jungbaum.tres" id="h_jungbaum"]
 
 [sub_resource type="FastNoiseLite" id="Noise_ground"]
 seed = 7
@@ -1190,6 +1191,24 @@ visibility_distance = 90
 seed = 47
 harvest = ExtResource("h_harz")
 
+[sub_resource type="Resource" id="Scatter_26"]
+script = ExtResource("6_scatter")
+name = "Jungbaeume"
+scenes = Array[PackedScene]([ExtResource("s_tree_pine"), ExtResource("s_tree_leaf"), ExtResource("s_tree_birch")])
+area = Rect2(-512, -512, 500, 1024)
+spacing = 19
+noise_threshold = -0.35
+min_scale = 0.2
+max_scale = 0.34
+collision_radius = 0
+clearance = 1.5
+max_slope = 35
+visibility_distance = 120
+on_meadows = 1
+in_wildland = 1
+seed = 48
+harvest = ExtResource("h_jungbaum")
+
 [resource]
 script = ExtResource("1_world")
 size = 1024
@@ -1213,4 +1232,4 @@ meadows = Array[ExtResource("10_meadow")]([SubResource("Meadow_0"), SubResource(
 terrain_material = ExtResource("7_terrain")
 water_material = ExtResource("8_water")
 forest_layer_name = "Fuchsenwald"
-scatter_layers = Array[ExtResource("6_scatter")]([SubResource("Scatter_0"), SubResource("Scatter_1"), SubResource("Scatter_2"), SubResource("Scatter_3"), SubResource("Scatter_4"), SubResource("Scatter_5"), SubResource("Scatter_6"), SubResource("Scatter_7"), SubResource("Scatter_8"), SubResource("Scatter_9"), SubResource("Scatter_10"), SubResource("Scatter_11"), SubResource("Scatter_12"), SubResource("Scatter_13"), SubResource("Scatter_14"), SubResource("Scatter_15"), SubResource("Scatter_16"), SubResource("Scatter_17"), SubResource("Scatter_18"), SubResource("Scatter_19"), SubResource("Scatter_20"), SubResource("Scatter_21"), SubResource("Scatter_22"), SubResource("Scatter_23"), SubResource("Scatter_24"), SubResource("Scatter_25")])
+scatter_layers = Array[ExtResource("6_scatter")]([SubResource("Scatter_0"), SubResource("Scatter_1"), SubResource("Scatter_2"), SubResource("Scatter_3"), SubResource("Scatter_4"), SubResource("Scatter_5"), SubResource("Scatter_6"), SubResource("Scatter_7"), SubResource("Scatter_8"), SubResource("Scatter_9"), SubResource("Scatter_10"), SubResource("Scatter_11"), SubResource("Scatter_12"), SubResource("Scatter_13"), SubResource("Scatter_14"), SubResource("Scatter_15"), SubResource("Scatter_16"), SubResource("Scatter_17"), SubResource("Scatter_18"), SubResource("Scatter_19"), SubResource("Scatter_20"), SubResource("Scatter_21"), SubResource("Scatter_22"), SubResource("Scatter_23"), SubResource("Scatter_24"), SubResource("Scatter_25"), SubResource("Scatter_26")])

@@ -318,9 +318,9 @@ Welt und Karte
 - [x] Weniger Wegpunkte, ruhigere Entfernungszahl, Gehen mit offener Karte → [Orientierung](documentation/gameplay/orientierung.md)
 
 Werkzeuge, Bewegung, Geschichte
-- [ ] Taschenlampe als Gegenstand
-- [ ] Fällen mit Axt und Säge als Geschicklichkeitsspiel, kleine Bäume von Hand, Holz und Dauer nach Grösse, Werkzeugstufen
-- [ ] Laufbewegung natürlicher
+- [x] Taschenlampe als Gegenstand, Taste L → [Taschenlampe](documentation/gameplay/bewegung-kamera-interaktion.md#taschenlampe), E-129
+- [x] Fällen mit Axt und Säge als Geschicklichkeitsspiel, kleine Bäume von Hand, Holz und Dauer nach Grösse, Werkzeugstufen → [Ressourcen abbauen](documentation/gameplay/ressourcen-abbauen.md), E-128
+- [x] Laufbewegung und Springen natürlicher (E-129)
 - [ ] Taufe als eigene Szene im Lager
 - [ ] Befehle: nach Hause, nach Lindwil, zu Kollegen (mit Zustimmung)
 - [ ] Warnung beim Streicheln fremder Pferde
@@ -486,3 +486,4 @@ Werkzeuge, Bewegung, Geschichte
 | 2026-12-28 | Bauen: Grundstücke je 8 m breiter (Pfadiheim 36 m, Eigenheim 24 m), Vereinsräume nur im Pfadiheim, Häkchen erst beim gebauten Geschoss. Pfadiheim kostet mehr und braucht die Vereinskasse, in die alle einzahlen; Vereinskiste auf dem Lagerplatz und am Gartentor. Baumenü nach Ort (E-125) | Betroffene Tests bestanden (`test_homes`, `test_free_homes`, `test_home_data`, `test_guilds`) |
 | 2026-12-28 | Endloses Land: Jedes Abenteuer würfelt seine eigene Zahl, 62 km in jede Richtung, Dörfer unregelmässig, alle über Strassen verbunden, Werkbank in jedem Dorf (E-126). Strassenbelag ohne Lücken, auch in der Ferne. Wegzeiger: höchstens drei, ruhige Zahl, «!» nur in der Nähe | Betroffene Tests bestanden, Strassen im Bild geprüft; Verbindung in 9 Ländern nachgerechnet |
 | 2026-12-28 | Karte mit Nebel über allem Unentdeckten (eigene Entdeckungen und die des Vereins), verschieben und zoomen, weitergehen mit offener Karte (E-127) | Betroffene Tests bestanden (neu `test_explored_map`, `test_map_fog`), Karte im Bild geprüft |
+| 2026-12-28 | Bäume fällen nur mit Beil oder Säge, als Geschicklichkeitsspiel (Balken treffen, im Takt ziehen); Bäumchen von Hand; Holz und Dauer nach Grösse; Werkzeuge in drei Stufen (E-128). Laufen, Springen und Landen neu animiert, alle Figuren neu gebaut (E-129). Taschenlampe mit Taste L, auch für Mitspieler sichtbar | Betroffene Tests bestanden (`test_harvest`, neu `test_hand_lamp`), Bewegungen und Licht im Bild geprüft |

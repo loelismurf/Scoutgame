@@ -47,6 +47,7 @@ class Skeleton:
         self.hand = {side: rest.place(side + "Hand") / self.scale for side in SIDES}
         self.ankle = {side: rest.place(side + "Foot") / self.scale for side in SIDES}
         self.turned = {name: rest.total(name) for name in self.head}
+        self.forearm = {side: (rest.place(side + "Hand") - rest.place(side + "LowerArm")).normalized() for side in SIDES}
 
 
 class BodyPose:
@@ -97,6 +98,24 @@ class BodyPose:
         lower = self.skeleton.turned[side + "LowerArm"]
         self.turns[side + "Hand"] = lower.inverted() @ euler(*wrist) @ lower \
             @ as_turn(self.skeleton.standing.get(side + "Hand", (0, 0, 0)))
+
+    def aim(self, side: str, tool: Point, edge: Point) -> None:
+        """Dreht die Hand so, dass das Werkzeug darin nach «tool» zeigt und seine Arbeitsseite nach «edge». Nach hand() aufrufen.
+        Im Stehen zeigt es nach vorn, die Arbeitsseite den Unterarm entlang nach unten (HandItem im Spiel)."""
+        frames = []
+        for along, towards in ((Vector((0, 1, 0)), self.skeleton.forearm[side]), (Vector(tool).normalized(), Vector(edge))):
+            across = along.cross(towards).normalized()
+            frames.append(Matrix((along, across, along.cross(across))).transposed())
+        turn = (frames[1] @ frames[0].inverted()).to_quaternion()
+        self.turns[side + "Hand"] = self.total(side + "LowerArm").inverted() @ turn @ self.skeleton.turned[side + "Hand"]
+
+    def roll_hand(self, side: str, angle: float) -> None:
+        """Dreht die Handfläche nach innen (Grad), verteilt auf Unterarm und Hand. Im Stehen zeigt sie nach vorn."""
+        k = self.skeleton
+        axis = (k.head[side + "Hand"] - k.head[side + "LowerArm"]).normalized()
+        half = Quaternion(axis, math.radians(-SIDES[side] * angle / 2))
+        self.turns[side + "LowerArm"] = self.turns.get(side + "LowerArm", Quaternion()) @ half
+        self.turns[side + "Hand"] = half @ self.turns.get(side + "Hand", Quaternion())
 
     def hand_blend(self, side: str, at: Point, share: float, elbow: Point | None = None, wrist: Point = (0, 0, 0)) -> None:
         """Wie hand, aber erst «share» (0–1) des Weges von der hängenden Hand zum Ziel."""

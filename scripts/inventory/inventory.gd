@@ -47,6 +47,16 @@ func count(item_id: String) -> int:
 	return total
 
 
+## Die beste Ausführung dieses Werkzeugs im Rucksack (null = keine dabei).
+func best_tool(kind: ItemData) -> ItemData:
+	var best: ItemData = null
+	for slot: Dictionary in _slots:
+		var item: ItemData = GameData.get_item(slot["id"]) if not slot.is_empty() else null
+		if item != null and item.is_kind_of(kind) and (best == null or item.level() > best.level()):
+			best = item
+	return best
+
+
 func has(item_id: String, amount: int) -> bool:
 	return count(item_id) >= amount
 

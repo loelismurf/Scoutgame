@@ -18,5 +18,7 @@ extends Resource
 @export var needs_quest: String = ""
 ## … etwas im Rucksack liegt.
 @export var needs_items: bool = false
+## … dieser Gegenstand im Rucksack ist (ID aus data/items/, leer = egal).
+@export var needs_item: String = ""
 ## … die Figur schwimmt.
 @export var needs_water: bool = false

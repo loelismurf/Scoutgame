@@ -55,12 +55,13 @@ def swing_share(t: float) -> float:
 
 
 def chop(p: BodyPose, t: float) -> None:
+    """Schlag auf etwas am Boden: breitbeinig, damit die Klinge nie ein Bein trifft, wenn sie abgleitet."""
     hit = swing_share(t)
-    p.hips(0, -0.02, -0.03 - 0.06 * hit)
-    p.lean(2 + 20 * hit, -14 + 20 * hit)
+    p.hips(0, -0.03, -0.11 - 0.10 * hit)
+    p.lean(4 + 26 * hit, -14 + 18 * hit)
     p.turn("Head", 10 * hit, 0, 8 - 10 * hit)
-    plant(p, 0.04)
-    grip = between((0.17, 0.05, 1.56), (0.02, 0.42, 0.96), hit)
+    plant(p, 0.20)
+    grip = between((0.17, 0.05, 1.50), (0.02, 0.44, 0.78), hit)
     p.hand("Right", grip, (0.9, -0.5, -0.4), (-15 - 60 * hit, 0, 0))
     p.hand("Left", (grip[0] - 0.09, grip[1] - 0.01, grip[2] - 0.09), (-0.8, -0.2, -0.8), (-15 - 30 * hit, 0, 0))
 
@@ -75,15 +76,35 @@ def hammer(p: BodyPose, t: float) -> None:
     p.hand("Left", (-0.08, 0.38, 0.92), (-0.8, -0.5, -0.4))
 
 
+def saw_reach(t: float) -> float:
+    """Sägezug: Die erste Hälfte zieht zum Körper (1 → 0), die zweite stösst zurück (0 → 1). WorkGame verlässt sich darauf."""
+    return 0.5 + 0.5 * math.cos(t * math.tau)
+
+
 def saw(p: BodyPose, t: float) -> None:
-    push = wave_of(t)
-    p.hips(0, -0.06, -0.12)
-    p.lean(30, -5 * push)
+    """Liegendes sägen: Die linke Hand hält das Holz, der ganze Oberkörper zieht mit."""
+    reach = saw_reach(t)
+    p.hips(0, -0.10 + 0.05 * reach, -0.14)
+    p.lean(28 + 8 * reach, -9 + 12 * reach)
     p.turn("Head", 8)
-    plant(p, 0.03)
-    p.foot("Left", (p.skeleton.ankle["Left"].x - 0.02, 0.20, p.skeleton.ankle["Left"].z))
-    p.hand("Right", (0.12, 0.34 + 0.11 * push, 0.80 - 0.03 * push), (0.5, -1, 0.3), (-48, 0, 0))
-    p.hand("Left", (-0.14, 0.44, 0.74), (-0.8, -0.6, 0))
+    plant(p, 0.06)
+    p.foot("Left", (p.skeleton.ankle["Left"].x - 0.04, 0.26, p.skeleton.ankle["Left"].z))
+    p.hand("Right", (0.12, 0.20 + 0.27 * reach, 0.84 - 0.06 * reach), (0.5, -1, 0.3))
+    p.aim("Right", (0, 1, -0.16), (0, 0, -1))
+    p.hand("Left", (-0.16, 0.44, 0.72), (-0.8, -0.6, 0))
+
+
+def saw_tree(p: BodyPose, t: float) -> None:
+    """Stehenden Baum sägen: tief in den Knien, das Blatt liegt waagrecht, die linke Hand stützt sich am Stamm."""
+    reach = saw_reach(t)
+    p.hips(0.02, -0.14 + 0.05 * reach, -0.20)
+    p.lean(26 + 8 * reach, -12 + 16 * reach)
+    p.turn("Head", 2, 0, 4)
+    plant(p, 0.10)
+    p.foot("Left", (p.skeleton.ankle["Left"].x - 0.06, 0.24, p.skeleton.ankle["Left"].z))
+    p.hand("Right", (0.20, 0.16 + 0.27 * reach, 0.80), (0.8, -0.9, 0.2))
+    p.aim("Right", (-0.18, 1, 0), (-1, 0, 0))
+    p.hand("Left", (-0.12, 0.42, 1.02), (-0.8, -0.6, -0.2), (55, 0, 0))
 
 
 def gather(p: BodyPose, t: float) -> None:
@@ -265,7 +286,7 @@ def dance(p: BodyPose, t: float) -> None:
 
 # Name → (Sekunden, Bewegung, Bildabstand)
 ACTIONS: dict[str, tuple[float, Action, int]] = {
-    "chop-loop": (0.7, chop, 2), "hammer-loop": (0.7, hammer, 2), "saw-loop": (0.7, saw, 3), "gather-loop": (0.8, gather, 3),
+    "chop-loop": (0.7, chop, 2), "hammer-loop": (0.7, hammer, 2), "saw-loop": (1.5, saw, 3), "saw_tree-loop": (1.5, saw_tree, 3), "gather-loop": (0.8, gather, 3),
     "pick_up": (1.0, pick_up, 3), "pick_bush": (1.4, pick_bush, 3), "use": (0.7, use, 3), "climb-loop": (1.0, climb, 3),
     "knead-loop": (1.2, knead, 4), "stir-loop": (1.6, stir, 4),
     "talk-loop": (4.0, talk, 5), "look_out-loop": (7.0, look_out, 7),

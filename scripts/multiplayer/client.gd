@@ -135,16 +135,17 @@ func get_state() -> PlayerState:
 # Anfragen (von Fenstern und Welt-Objekten)
 # --------------------------------------------------------------------------------------------
 
-func gather(point: GatherPoint) -> void:
+## Ein Schlag oder Griff an einem Sammelpunkt. quality (0–1): wie gut er war, tool_id: womit (WorkGame).
+func gather(point: GatherPoint, quality: float = 1.0, tool_id: String = "") -> void:
 	if is_remote():
-		_rpc_gather.rpc_id(1, _path_of(point), _own_position())
+		_rpc_gather.rpc_id(1, _path_of(point), quality, tool_id, _own_position())
 	else:
-		_finish(&"gather", Server.request_gather(Server.LOCAL_PLAYER_ID, point).ok, point)
+		_finish(&"gather", Server.request_gather(Server.LOCAL_PLAYER_ID, point, quality, tool_id).ok, point)
 
 
 ## Ein Schlag auf einen Baum oder Stein der Landschaft (Kennung aus HarvestField).
-func harvest(spot_id: String) -> void:
-	_simple_action(&"harvest", [spot_id])
+func harvest(spot_id: String, quality: float = 1.0, tool_id: String = "") -> void:
+	_simple_action(&"harvest", [spot_id, quality, tool_id])
 
 
 func talk(npc: Npc) -> void:
@@ -453,8 +454,8 @@ func may_modify(building: Node3D) -> bool:
 # --------------------------------------------------------------------------------------------
 
 @rpc("any_peer", "call_remote", "reliable")
-func _rpc_gather(point_path: NodePath, reported_position: Vector3) -> void:
-	handle_gather(_sender(), point_path, reported_position)
+func _rpc_gather(point_path: NodePath, quality: float, tool_id: String, reported_position: Vector3) -> void:
+	handle_gather(_sender(), point_path, reported_position, quality, tool_id)
 
 
 @rpc("any_peer", "call_remote", "reliable")
@@ -662,9 +663,9 @@ func _run_action(player_id: int, action: StringName, args: Array) -> RequestResu
 			Server.talks.end(player_id)
 			return null
 		&"harvest":
-			if args.size() != 1 or not args[0] is String:
+			if args.size() != 3 or not args[0] is String or not args[1] is float or not is_finite(args[1]) or not args[2] is String:
 				return refused
-			return Server.request_harvest(player_id, args[0])
+			return Server.request_harvest(player_id, args[0], args[1], args[2])
 		&"use_board":
 			if args.size() != 1 or not args[0] is NodePath:
 				return refused
@@ -845,12 +846,12 @@ func _simple_action(action: StringName, args: Array) -> void:
 			_finish(action, result.ok, null)
 
 
-func handle_gather(peer_id: int, point_path: NodePath, reported_position: Vector3) -> bool:
+func handle_gather(peer_id: int, point_path: NodePath, reported_position: Vector3, quality: float = 1.0, tool_id: String = "") -> bool:
 	if not _accept_request(peer_id, reported_position):
 		_answer(peer_id, &"gather", false, point_path)
 		return false
 	var point := resolve(point_path) as GatherPoint
-	var ok: bool = point != null and Server.request_gather(peer_id, point).ok
+	var ok: bool = point != null and is_finite(quality) and Server.request_gather(peer_id, point, quality, tool_id).ok
 	_answer(peer_id, &"gather", ok, point_path)
 	return ok
 

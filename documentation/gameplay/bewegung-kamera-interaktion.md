@@ -29,6 +29,8 @@ Ziel: «Man bewegt sich flüssig durch ein kleines Gelände.»
 | Springen | Leertaste | A / Kreuz | `jump` |
 | Abtauchen im Wasser | C oder Strg | B / Kreis | `dive` ([Schwimmen und Tauchen](schwimmen-und-tauchen.md)) |
 | Benutzen | E | X / Quadrat | `interact` |
+| Beil oder Säge wechseln (beim Fällen) | Q | – | `switch_tool` ([Ressourcen abbauen](ressourcen-abbauen.md)) |
+| Taschenlampe ein/aus | L | – | `toggle_flashlight` |
 | Kamera drehen | Maus | rechter Stick | `look_left`, `look_right`, `look_up`, `look_down` |
 | Zoom | Mausrad | Steuerkreuz hoch/runter | `camera_zoom_in`, `camera_zoom_out` |
 | Pausenmenü (gibt die Maus frei) | Esc | – | `release_mouse` |
@@ -62,6 +64,26 @@ Traben, darüber Rennen (`jog_from`, `run_from`). `gait_margin` verhindert, dass
 Die Animation läuft genau so schnell, dass die Füsse nicht rutschen: Die Schrittlänge steht im Modell. Beim Beschleunigen und in
 Kurven neigt sich die Figur. Die Bewegungen selbst stehen in `tools/blender/lib/figure_gaits.py`
 ([E-058](../architecture/entscheidungen.md)).
+
+**Springen** hat drei Bewegungen (`tools/blender/lib/figure_jumps.py`, E-129): Sprung aus dem Stand, Schrittsprung im Laufen und das
+Abfedern beim Landen. Vom Absprung bis zur Landung läuft genau eine davon. Der `FigureAnimator` merkt die Landung daran, dass die Figur
+nicht mehr so schnell fällt wie im freien Fall. Das stimmt auch am Hang, auf einer Kante und bei Mitspielern.
+
+## Taschenlampe
+
+Zu kaufen im Dorfladen (25 Batzen), ein und aus mit [L] oder im Rucksack. Die Figur hält sie vor sich, der Lichtkegel zeigt dorthin, wohin
+sie schaut. Er hängt am Körper und nicht an der Hand, sonst würde das Licht bei jedem Schritt zittern. Mitspieler sehen das Licht ebenfalls;
+der Server lässt nur Lampen leuchten, die im Rucksack sind.
+
+| Wert (`beam` in `data/items/taschenlampe.tres`) | Start | Wirkung |
+|---|---|---|
+| `energy`, `color` | 8, warmweiss | Helligkeit und Farbe |
+| `reach` / `angle` / `softness` | 28 m / 28° / 0,9 | Reichweite, halbe Öffnung, weicher Rand |
+| `tilt` | 9° | So viel zeigt der Kegel nach unten |
+| `has_shadows` | ja | Schatten im Licht der eigenen Lampe (nur wenn das Grafikprofil Schatten hat) |
+
+Eine weitere Lampe braucht keinen Code: einem Gegenstand das Feld `beam` geben. Skripte: `scripts/player/hand_lamp.gd` (Licht),
+`arm_hold.gd` (Armhaltung), `player_sync.gd` (Netzwerk).
 
 ## Wie die Kamera funktioniert
 

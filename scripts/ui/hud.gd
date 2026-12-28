@@ -244,6 +244,15 @@ func _add_status_display() -> void:
 	fishing.offset_top = -240.0
 	fishing.offset_bottom = -110.0
 	_fps_label.get_parent().add_child(fishing)
+	var work := WorkDisplay.new()
+	work.name = "WorkDisplay"
+	work.work = player.work_game
+	work.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	work.offset_left = -320.0
+	work.offset_right = 320.0
+	work.offset_top = -280.0
+	work.offset_bottom = -148.0
+	_fps_label.get_parent().add_child(work)
 
 
 # Knotenfenster, Karte, Kompass, Aussehen und weitere Fenster. Im Code erzeugt, damit hud.tscn klein bleibt.

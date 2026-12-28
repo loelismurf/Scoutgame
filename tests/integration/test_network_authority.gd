@@ -172,6 +172,22 @@ func test_moves_of_guests_are_checked() -> void:
 	assert_false(_sync.accept_move(GUEST, FigureMoves.WAVE, "", 0.0), "zu schnell hintereinander")
 
 
+func test_only_owned_lamps_shine() -> void:
+	assert_false(_sync.accept_lamp(GUEST, "taschenlampe"), "unbekannter Spieler")
+	_sync.server_add_player(GUEST, "Dachs", "")
+	var figure := _sync.get_avatar(GUEST).get_node("Visual") as Node3D
+	assert_false(_sync.accept_lamp(GUEST, "taschenlampe"), "nicht im Rucksack")
+	Server.get_state(GUEST).inventory.add("holz", 1)
+	assert_false(_sync.accept_lamp(GUEST, "holz"), "Holz leuchtet nicht")
+	Server.get_state(GUEST).inventory.add("taschenlampe", 1)
+	assert_true(_sync.accept_lamp(GUEST, "taschenlampe"))
+	assert_true(HandLamp.is_on(figure), "die anderen sehen das Licht")
+	assert_false(_sync.accept_lamp(GUEST, ""), "zu schnell hintereinander")
+	_sync._joined[GUEST].erase("lamp_at")
+	assert_true(_sync.accept_lamp(GUEST, ""))
+	assert_false(HandLamp.is_on(figure))
+
+
 func test_look_is_checked_and_shown() -> void:
 	assert_false(_sync.accept_look(GUEST, {}), "unbekannter Spieler")
 	_sync.server_add_player(GUEST, "Dachs", "")

@@ -422,7 +422,7 @@ vorn auf den Körper. Regeln für weitere Figuren:
 - Konzeptblatt 1024 × 1024, Figur ganz von vorn, Arme in A-Pose, einfarbiger Hintergrund.
 - Die Knochen heissen wie im Humanoid-Profil von Godot (`Hips`, `LeftUpperArm` …). So passen später auch
   Animationen aus Mixamo (Auftrag 11).
-- Animationen `idle`, `walk`, `run`, `jump` entstehen in `lib/figure_moves.py` aus Winkeln (`idle`, `stride`, `jump`).
+- Die Fortbewegung entsteht in `lib/figure_moves.py`: Schritte in `figure_gaits.py`, Springen und Landen in `figure_jumps.py`. `BodyPose.aim` richtet ein Werkzeug aus.
   `scripts/player/figure_animator.gd` wählt sie nach dem Tempo der Figur; Schwellen und Schrittlängen stehen als
   Werte am Node `Animator` in `scenes/player/player_visual.tscn`.
 - Färbbare Teile sind eigene Objekte mit der Eigenschaft `swatch` (Halstuch). Der Import macht daraus ein `PaletteMesh`.

@@ -1,4 +1,4 @@
-# Bewegungen für Freizeit und Forstarbeit (läuft IN Blender): Baum fällen, Baum rütteln, Angeln, Bogenschiessen, Gitarre.
+# Bewegungen für Freizeit und Forstarbeit (läuft IN Blender): Baum fällen, Bäumchen abbrechen, Angeln, Bogenschiessen, Gitarre.
 # Gleicher Aufbau wie figure_actions.py: Funktion t (0–1) → BodyPose, unten in ACTIONS eingetragen.
 # Der Schlag beim Fällen trifft bei t = 0.62, wie bei «chop» (FigureMoves.IMPACTS im Spiel).
 
@@ -45,15 +45,27 @@ def fell(p: BodyPose, t: float) -> None:
     p.hand("Left", (grip[0] - 0.05 - 0.05 * hit, grip[1] + 0.05 - 0.13 * hit, grip[2] - 0.05), (-0.6, -0.4, -0.9), (-62, -50, 0))
 
 
-def push_tree(p: BodyPose, t: float) -> None:
-    """Ohne Werkzeug: mit beiden Händen und dem ganzen Gewicht am Stamm rütteln."""
-    push = smooth((t - 0.30) / 0.32) if t < 0.72 else 1 - smooth((t - 0.72) / 0.28)
-    p.hips(0, -0.10 + 0.13 * push, -0.08 - 0.02 * push)
-    p.lean(16 + 10 * push)
-    p.turn("Head", -4 + 8 * push)
-    plant(p, 0.03, 0.16)
+def axe_ready(p: BodyPose, t: float) -> None:
+    """Breitbeinig bereit, das Beil in beiden Händen vor dem Körper: So wartet man auf den richtigen Moment."""
+    breath = wave_of(t)
+    p.hips(0, -0.02, -0.06 + 0.004 * breath)
+    p.lean(8 + breath, -8 + 1.5 * breath)
+    p.turn("Head", 4, 0, 6)
+    plant(p, 0.13, 0.06)
+    grip = (0.12, 0.30, 1.08 + 0.01 * breath)
+    p.hand("Right", grip, (0.9, -0.6, -0.4), (-12, 0, 0))
+    p.hand("Left", (grip[0] - 0.13, grip[1] + 0.04, grip[2] - 0.05), (-0.8, -0.4, -0.6), (-12, 0, 0))
+
+
+def break_tree(p: BodyPose, t: float) -> None:
+    """Bäumchen von Hand abbrechen: weit oben fassen, mit dem ganzen Gewicht umbiegen, nachgeben."""
+    bend = smooth((t - 0.22) / 0.40) if t < 0.70 else 1 - smooth((t - 0.70) / 0.30)
+    p.hips(0, -0.06 + 0.12 * bend, -0.06 - 0.16 * bend)
+    p.lean(10 + 34 * bend)
+    p.turn("Head", 2 + 8 * bend)
+    plant(p, 0.06, 0.17)
     for side, sign in SIDES.items():
-        p.hand(side, (0.11 * sign, 0.38 + 0.09 * push, 1.24 - 0.10 * sign), (0.9 * sign, -0.5, -0.6), (55, 0, 0))
+        p.hand(side, (0.05 * sign, 0.36 + 0.16 * bend, 1.36 - 0.10 * sign - 0.62 * bend), (0.9 * sign, -0.5, -0.5), (35 - 40 * bend, 0, 0))
 
 
 # ------------------------------------------------------------------------------------------------ Angeln
@@ -156,7 +168,7 @@ def play_guitar_ground(p: BodyPose, t: float) -> None:
 
 # Name → (Sekunden, Bewegung, Bildabstand)
 ACTIONS = {
-    "fell-loop": (0.7, fell, 2), "push_tree-loop": (0.7, push_tree, 2),
+    "fell-loop": (0.7, fell, 2), "axe_ready-loop": (2.4, axe_ready, 6), "break_tree-loop": (0.9, break_tree, 3),
     "fish_cast": (1.1, fish_cast, 2), "fish_wait-loop": (4.0, fish_wait, 8), "fish_reel-loop": (0.9, fish_reel, 2), "fish_show": (3.0, fish_show, 4),
     "bow_aim-loop": (3.0, bow_aim, 8), "bow_shot": (0.8, bow_shot, 2), "play_guitar-loop": (2.0, play_guitar, 3),
     "play_guitar_ground-loop": (2.0, play_guitar_ground, 3),

@@ -18,6 +18,7 @@ const MAX_FACTOR: float = 3.0
 const ACTIONS: Dictionary[StringName, String] = {
 	&"move_forward": "Vorwärts gehen", &"move_back": "Rückwärts gehen", &"move_left": "Nach links gehen", &"move_right": "Nach rechts gehen",
 	&"sprint": "Rennen", &"jump": "Springen / auftauchen", &"dive": "Abtauchen", &"interact": "Benutzen / sprechen", &"call_horse": "Pferd rufen",
+	&"switch_tool": "Beil oder Säge wechseln", &"toggle_flashlight": "Taschenlampe ein- und ausschalten",
 	&"toggle_inventory": "Rucksack", &"toggle_journal": "Tagebuch", &"toggle_map": "Karte", &"toggle_profile": "Pfadi-Pass",
 	&"toggle_free_look": "Umsehen, ohne zu gehen", &"toggle_minimap": "Minikarte ein- und ausblenden", &"toggle_photo": "Fotografieren",
 	&"next_village": "Nächstes Dorf zeigen", &"toggle_guild": "Abteilung", &"toggle_group": "Spielgruppe", &"chat_open": "Chat",

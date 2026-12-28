@@ -23,7 +23,7 @@ func refresh() -> void:
 			refresh.call_deferred())
 		sizes.add_child(button)
 	add_content(HSeparator.new())
-	_switch("Relaxed", "Entspannte Minispiele", "Angeln, Lieder, Bogen und Feuer laufen langsamer und verzeihen mehr. Die Belohnung bleibt gleich.",
+	_switch("Relaxed", "Entspannte Minispiele", "Angeln, Lieder, Bogen, Feuer, Fällen und Sägen laufen langsamer und verzeihen mehr. Die Belohnung bleibt gleich.",
 		Accessibility.relaxed, Accessibility.set_relaxed)
 	_switch("ToggleHolds", "Haltetasten umschalten", "Rennen, Abtauchen und Arbeiten: einmal drücken schaltet ein, nochmals drücken schaltet aus.",
 		Accessibility.toggle_holds, Accessibility.set_toggle_holds)

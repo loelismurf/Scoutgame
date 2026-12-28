@@ -37,12 +37,13 @@ class Gait:
     tilt: float                  # Absinken des Beckens auf der Schwungseite
     arm: float
     elbow: float
+    palm: float                  # So weit zeigt die Handfläche nach innen statt nach vorn (Grad)
 
 
-WALK = Gait(0.9, 1.15, 0.61, 0.29, 20, 42, 0.52, 0.05, 0.050, 0.016, 0.018, 0.70, 3, 7, 8, 3.5, 25, 16)
-JOG = Gait(0.667, 2.65, 0.29, 0.29, 10, 55, 0.45, 0.20, 0.070, 0.030, 0.012, 0.50, 9, 9, 13, 3.0, 36, 66)
-RUN = Gait(0.567, 4.0, 0.20, 0.31, 2, 62, 0.40, 0.36, 0.085, 0.036, 0.008, 0.38, 15, 11, 16, 3.0, 52, 80)
-ELDER_WALK = Gait(1.0, 0.86, 0.64, 0.22, 12, 30, 0.56, 0.025, 0.045, 0.010, 0.020, 0.85, 4, 5, 5, 3.0, 15, 18)
+WALK = Gait(0.9, 1.15, 0.61, 0.29, 20, 42, 0.52, 0.05, 0.040, 0.018, 0.018, 0.70, 3, 7, 8, 3.5, 25, 16, 45)
+JOG = Gait(0.667, 2.65, 0.29, 0.25, 8, 52, 0.42, 0.21, 0.050, 0.038, 0.012, 0.50, 9, 9, 13, 3.0, 34, 78, 70)
+RUN = Gait(0.567, 4.0, 0.20, 0.26, 2, 58, 0.38, 0.38, 0.055, 0.042, 0.008, 0.38, 16, 12, 17, 3.0, 50, 92, 75)
+ELDER_WALK = Gait(1.0, 0.86, 0.64, 0.22, 12, 30, 0.56, 0.025, 0.045, 0.010, 0.020, 0.85, 4, 5, 5, 3.0, 15, 18, 30)
 
 
 def _smooth(value: float) -> float:
@@ -101,4 +102,5 @@ def pose(p: BodyPose, gait: Gait, t: float) -> None:
         bent = gait.elbow / 80
         p.turn(side + "UpperArm", gait.arm * (swing - 0.28 * bent), sign * -5 * bent, 0)
         p.turn(side + "LowerArm", gait.elbow + (0.35 * gait.arm + 4) * lag, 0, sign * 14 * bent)
+        p.roll_hand(side, gait.palm)
         p.turn(side + "Hand", 6 * lag, 0, 0)

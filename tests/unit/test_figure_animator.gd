@@ -28,6 +28,37 @@ func test_animation_follows_speed() -> void:
 	assert_eq(_animator.get_current(), FigureAnimator.JUMP, "springt")
 
 
+## Ein ganzer Sprung: Die Bewegung hält auch im höchsten Punkt an, wo das senkrechte Tempo null ist.
+func test_one_move_from_take_off_to_landing() -> void:
+	for running: float in [0.0, 4.0]:
+		var seen: Array[StringName] = _jump(running, 0.0)
+		var wanted: Array[StringName] = [FigureAnimator.JUMP, FigureAnimator.LAND, FigureAnimator.IDLE]
+		if running > 0.0:
+			wanted = [FigureAnimator.LEAP, FigureAnimator.JOG]
+		assert_eq(seen, wanted, "mit %.0f m/s" % running)
+	assert_eq(_jump(4.0, 0.35), [FigureAnimator.LEAP, FigureAnimator.JOG] as Array[StringName], "einen Hang hinunter")
+
+
+# Springt mit 5 m/s ab und gibt zurück, welche Bewegungen der Reihe nach liefen. slope: Gefälle danach.
+func _jump(running: float, slope: float) -> Array[StringName]:
+	var step: float = 1.0 / 60.0
+	var vertical: float = 5.0
+	var place := Vector3.ZERO
+	var seen: Array[StringName] = []
+	for i: int in 110:
+		place += Vector3(0, vertical, -running) * step
+		vertical -= 9.8 * step
+		if place.y <= slope * place.z:  # auf dem Boden
+			place.y = slope * place.z
+			vertical = 0.0
+		_visual.global_position = place
+		_animator._physics_process(step)
+		(_visual.get_node("Model/AnimationPlayer") as AnimationPlayer).advance(step)
+		if i > 10 and (seen.is_empty() or seen.back() != _animator.get_current()):
+			seen.append(_animator.get_current())
+	return seen
+
+
 func test_loops_and_skeleton() -> void:
 	var player := _visual.get_node("Model/AnimationPlayer") as AnimationPlayer
 	for animation: StringName in [FigureAnimator.IDLE, FigureAnimator.WALK, FigureAnimator.JOG, FigureAnimator.RUN]:

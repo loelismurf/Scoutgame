@@ -17,6 +17,9 @@ extends Resource
 ## Bogen: Zittern und ruhige Zeit (Faktoren).
 @export var bow_sway: float = 1.0
 @export var bow_steady: float = 1.0
+## Fällen und Sägen: Tempo und grösseres Zielfeld (Faktoren).
+@export var work_speed: float = 1.0
+@export var work_width: float = 1.0
 ## Feuer: Glut ändert sich langsamer (Faktor), guter Bereich.
 @export var fire_speed: float = 1.0
 @export var fire_good_glow: Vector2 = Vector2(0.45, 0.8)

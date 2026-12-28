@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/icons/items/saege.png" id="icon"]
+[ext_resource type="PackedScene" path="res://assets/models/items/saege.glb" id="model"]
+[ext_resource type="Resource" path="res://data/items/saege.tres" id="before"]
+
+[resource]
+script = ExtResource("1_item")
+id = "saege_2"
+display_name = "Gute Säge"
+description = "Frisch geschliffen, mit verkeiltem Stiel. Arbeitet ein Drittel schneller als das einfache Werkzeug und gibt etwas mehr Material."
+icon = ExtResource("icon")
+model = ExtResource("model")
+work_move = &"saw"
+standing_move = &"saw_tree"
+work_game = "saw"
+work_sound = &"saw"
+color = Color(0.7, 0.72, 0.75, 1)
+category = "tool"
+buy_price = 0
+sell_price = 0
+upgrade_of = ExtResource("before")
+work_power = 1.35
+bonus_yield = 0.2

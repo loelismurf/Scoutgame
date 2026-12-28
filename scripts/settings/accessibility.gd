@@ -9,6 +9,7 @@ signal changed
 const SETTINGS_PATH: String = "user://settings.cfg"
 const SECTION: String = "accessibility"
 const CONFIG: AccessibilityConfig = preload("res://data/balancing/accessibility.tres")
+const WORK_GAME: WorkGameConfig = preload("res://data/balancing/work_game.tres")
 ## Diese Tasten hält man normalerweise gedrückt.
 const HOLD_ACTIONS: Array[StringName] = [&"sprint", &"dive", &"interact"]
 
@@ -21,6 +22,7 @@ var toggle_holds: bool = false
 var _on: Dictionary[StringName, bool] = {}
 var _leisure: LeisureConfig
 var _fire: FireGameData
+var _work: WorkGameConfig
 
 
 func _ready() -> void:
@@ -92,6 +94,18 @@ func fire_game() -> FireGameData:
 		_fire.glow_fall *= CONFIG.fire_speed
 		_fire.good_glow = CONFIG.fire_good_glow
 	return _fire
+
+
+## Werte für das Arbeiten mit Beil und Säge.
+func work_game() -> WorkGameConfig:
+	if not relaxed:
+		return WORK_GAME
+	if _work == null:
+		_work = WORK_GAME.duplicate() as WorkGameConfig
+		_work.sweep_seconds /= CONFIG.work_speed
+		_work.saw_speed *= CONFIG.work_speed
+		_work.target_width *= CONFIG.work_width
+	return _work
 
 
 func song_speed() -> float:

@@ -2,7 +2,7 @@
 #
 # Der Gegenstand hängt am Handknochen und macht jede Bewegung mit. Seine Lage wird einmal aus der Haltung im Stehen
 # bestimmt, damit er richtig herum liegt: Werkzeuge zeigen nach vorn mit der Schneide nach unten, aufrechte Gegenstände (ItemData.held_upright)
-# senkrecht nach oben, dafür hebt ArmHold den Unterarm. Die Modelle haben ihren Ursprung am Griff (tools/blender/items/make_tools.py).
+# senkrecht nach oben und Lampen (ItemData.beam) nach vorn; für beides hebt ArmHold den Unterarm. Die Modelle haben ihren Ursprung am Griff (tools/blender/items/make_tools.py).
 class_name HandItem
 extends BoneAttachment3D
 
@@ -14,6 +14,8 @@ const PLACES: Array[StringName] = [RIGHT, LEFT, HIPS]
 const LAP: Transform3D = Transform3D(Basis(Vector3(0.0, 0.0, 1.0), 0.88), Vector3(0.25, -0.04, -0.25))
 ## So weit vom Handgelenk liegt die Mitte der Faust (Meter, bei einer 1,70 m grossen Figur).
 const GRIP_DISTANCE: float = 0.085
+## Fehlen einem Stock im Stehen höchstens so viele Meter bis zum Boden, wandert die Faust am Stock entlang, bis er unten ansteht.
+const GROUND_GAP: float = 0.2
 
 var item: ItemData
 ## Das Modell in der Hand (Ursprung am Griff).
@@ -61,27 +63,44 @@ static func _put(model: Node3D, new_item: ItemData, hand: StringName) -> HandIte
 	skeleton.add_child(held)
 	held.bone_name = hand
 	held.thing = new_item.model.instantiate() as Node3D
-	held.thing.transform = LAP if hand == HIPS else _grip(model, skeleton, hand, new_item.held_upright)
+	held.thing.transform = LAP if hand == HIPS else _grip(model, skeleton, hand, new_item, _length_below(held.thing))
 	held.add_child(held.thing)
-	if new_item.held_upright:
+	if new_item.is_held_up():
 		skeleton.add_child(_arm_hold(model, skeleton, hand))
 	return held
 
 
-# Lage des Gegenstands im Raum des Handknochens.
-static func _grip(model: Node3D, skeleton: Skeleton3D, hand: StringName, upright: bool) -> Transform3D:
+# So weit reicht der Gegenstand unter den Griff (Meter).
+static func _length_below(thing: Node3D) -> float:
+	var lowest: float = 0.0
+	for mesh: MeshInstance3D in thing.find_children("*", "MeshInstance3D", true, false):
+		var place: Transform3D = mesh.transform
+		var parent: Node = mesh.get_parent()
+		while mesh != thing and parent is Node3D and parent != thing:
+			place = (parent as Node3D).transform * place
+			parent = parent.get_parent()
+		lowest = minf(lowest, (place * mesh.get_aabb()).position.y)
+	return -lowest
+
+
+# Lage des Gegenstands im Raum des Handknochens. below: so weit reicht er unter den Griff.
+static func _grip(model: Node3D, skeleton: Skeleton3D, hand: StringName, new_item: ItemData, below: float) -> Transform3D:
+	var upright: bool = new_item.held_upright
 	var bone: int = skeleton.find_bone(hand)
 	var elbow: int = skeleton.get_bone_parent(bone)
 	var turns: Dictionary[int, float] = {}
-	if upright:
+	if new_item.is_held_up():
 		turns = _arm_turns(skeleton, hand)
 	var wrist: Transform3D = _standing_pose(model, skeleton, bone, turns)
 	var along: Vector3 = (wrist.origin - _standing_pose(model, skeleton, elbow, turns).origin).normalized()
 	var up: Vector3 = Vector3.UP if upright else Vector3.FORWARD
-	var edge: Vector3 = Vector3.LEFT if upright else along      # Arbeitsseite des Werkzeugs (−Z im Modell)
+	var edge: Vector3 = Vector3.LEFT if upright else Vector3.DOWN if new_item.beam != null else along      # Arbeitsseite des Werkzeugs (−Z im Modell)
 	var side: Vector3 = up.cross(-edge).normalized()
 	var turned := Basis(side, up, side.cross(up))
-	return wrist.affine_inverse() * Transform3D(turned, wrist.origin + along * GRIP_DISTANCE)
+	var place: Vector3 = wrist.origin + along * GRIP_DISTANCE
+	if upright and absf(place.y - below) < GROUND_GAP:
+		place.y = below
+	return wrist.affine_inverse() * Transform3D(turned, place)
 
 
 # Lage eines Knochens im Skelett, wenn die Figur ruhig steht (erstes Bild der Animation «idle»).

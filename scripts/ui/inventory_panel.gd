@@ -29,6 +29,7 @@ func refresh() -> void:
 	for slot: Dictionary in state.inventory.get_slots():
 		grid.add_child(_make_slot(slot))
 	_add_food_buttons(state)
+	_add_lamp_button(state)
 
 
 # Für jedes Essen im Rucksack ein Knopf «… essen (+Energie)».
@@ -49,6 +50,23 @@ func _add_food_buttons(state: PlayerState) -> void:
 	if row.get_child_count() > 0:
 		add_content(make_label(tr("Energie %d – etwas essen?") % roundi(state.needs.value("energy")), 15))
 		add_content(row)
+
+
+# Wer eine Taschenlampe hat, kann sie auch hier einschalten.
+func _add_lamp_button(state: PlayerState) -> void:
+	var player := get_tree().get_first_node_in_group(Player.LOCAL_GROUP) as Player
+	var has_lamp: bool = state.inventory.get_slots().any(func(slot: Dictionary) -> bool:
+		var item: ItemData = GameData.get_item(slot.get("id", ""))
+		return item != null and item.beam != null)
+	if player == null or not has_lamp:
+		return
+	var button := Button.new()
+	button.text = tr("Taschenlampe ausschalten (%s)" if player.has_light() else "Taschenlampe einschalten (%s)") % InputNames.first_key("toggle_flashlight")
+	button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	button.pressed.connect(func() -> void:
+		player.toggle_lamp()
+		refresh())
+	add_content(button)
 
 
 func _make_slot(slot: Dictionary) -> Control:

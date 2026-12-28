@@ -71,6 +71,8 @@ func _fits(hint: KeyHintData) -> bool:
 		return false
 	if hint.needs_items and state.inventory.get_slots().all(func(slot: Dictionary) -> bool: return slot.is_empty()):
 		return false
+	if not hint.needs_item.is_empty() and state.inventory.count(hint.needs_item) <= 0:
+		return false
 	return not hint.needs_water or player.is_swimming()
 
 

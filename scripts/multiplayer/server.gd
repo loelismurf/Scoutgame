@@ -352,7 +352,7 @@ func display_name_of(player_id: int) -> String:
 # --------------------------------------------------------------------------------------------
 
 ## Sammeln an einem Sammelpunkt (Totholz, Steine …).
-func request_gather(player_id: int, point: GatherPoint) -> RequestResult:
+func request_gather(player_id: int, point: GatherPoint, quality: float = 1.0, tool_id: String = "") -> RequestResult:
 	var state: PlayerState = get_state(player_id)
 	if state == null:
 		return RequestResult.failure("Unbekannter Spieler.")
@@ -363,25 +363,29 @@ func request_gather(player_id: int, point: GatherPoint) -> RequestResult:
 	var source: GatherSourceData = point.source
 	if not state.progression.has_skill(source.required_skill, source.required_level):
 		return _fail(player_id, tr("Dafür brauchst du %s.") % GameData.skill_text(source.required_skill, source.required_level))
-	if not state.inventory.can_add(source.item.id, source.amount):
+	var tool: ItemData = source.pick_tool(state.inventory, tool_id)
+	if source.needs_tool and tool == null:
+		return _fail(player_id, tr("Dafür brauchst du %s.") % source.tool_names())
+	var amount: int = point.amount_with(tool)
+	if not state.inventory.can_add(source.item.id, amount):
 		return _fail(player_id, "Dein Rucksack ist voll.")
 	if source.is_hard_work() and not _may_hit(player_id):
 		return RequestResult.failure("Zu schnell.")
-	if not point.hit(source.hits_for(state.inventory)):
+	if not point.hit(source.hits_for(tool), clampf(quality, 0.0, 1.0)):
 		return RequestResult.success()  # noch nicht fertig
-	state.inventory.add(source.item.id, source.amount)
+	state.inventory.add(source.item.id, amount)
 	point.deplete()
 	gather_point_depleted.emit(point)
-	_notify(player_id, tr("+%d %s") % [source.amount, source.item.display_name])
-	count_stats(player_id, {"gathered": source.amount, "gathered:" + source.item.id: source.amount})
+	_notify(player_id, tr("+%d %s") % [amount, source.item.display_name])
+	count_stats(player_id, {"gathered": amount, "gathered:" + source.item.id: amount})
 	_spend_energy(player_id, "gather")
 	_process_quest_event(player_id, QuestEvent.new(QuestEvent.INVENTORY_CHANGED))
 	return RequestResult.success()
 
 
 ## Ein Schlag auf einen Baum, einen liegenden Stamm oder einen Stein der Landschaft (HarvestField).
-## Material gibt es erst mit dem letzten Schlag.
-func request_harvest(player_id: int, spot_id: String) -> RequestResult:
+## Material gibt es erst mit dem letzten Schlag. quality (0–1): wie gut er war (WorkGame), tool_id: womit (leer = bestes Werkzeug).
+func request_harvest(player_id: int, spot_id: String, quality: float = 1.0, tool_id: String = "") -> RequestResult:
 	var state: PlayerState = get_state(player_id)
 	var player_node: Node3D = get_player_node(player_id)
 	var field: HarvestField = harvest_field()
@@ -395,12 +399,15 @@ func request_harvest(player_id: int, spot_id: String) -> RequestResult:
 		return _fail(player_id, "Das ist zu weit weg.")
 	if not state.progression.has_skill(step.required_skill, step.required_level):
 		return _fail(player_id, tr("Dafür brauchst du %s.") % GameData.skill_text(step.required_skill, step.required_level))
-	var amount: int = field.current_amount(spot_id)
+	var tool: ItemData = step.pick_tool(state.inventory, tool_id)
+	if step.needs_tool and tool == null:
+		return _fail(player_id, tr("Dafür brauchst du %s.") % step.tool_names())
+	var amount: int = field.current_amount(spot_id, tool)
 	if amount > 0 and not state.inventory.can_add(step.item.id, amount):
 		return _fail(player_id, "Dein Rucksack ist voll.")
 	if not _may_hit(player_id):
 		return RequestResult.failure("Zu schnell.")
-	if not field.hit(spot_id, step.hits_for(state.inventory), player_node.global_position):
+	if not field.hit(spot_id, step.hits_for(tool), player_node.global_position, clampf(quality, 0.0, 1.0)):
 		return RequestResult.success()  # noch nicht fertig
 	if amount <= 0:
 		return RequestResult.success()  # Schössling: gibt nichts

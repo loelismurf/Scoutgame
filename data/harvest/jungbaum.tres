@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="HarvestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/harvest_data.gd" id="1_harvest"]
+[ext_resource type="Script" path="res://scripts/data_types/harvest_step.gd" id="2_step"]
+[ext_resource type="Resource" path="res://data/items/holz.tres" id="i_holz"]
+[ext_resource type="PackedScene" path="res://scenes/world/common/felled_stump.tscn" id="5_stump"]
+
+[sub_resource type="Resource" id="Break"]
+script = ExtResource("2_step")
+prompt_text = "Bäumchen abbrechen"
+item = ExtResource("i_holz")
+amount = 1
+hits_by_hand = 3
+hand_move = &"break_tree"
+is_standing = true
+sway = 32.0
+
+[resource]
+script = ExtResource("1_harvest")
+id = "jungbaum"
+find_text = "Junge Bäumchen im Wald, von Hand abbrechen"
+first_step = SubResource("Break")
+regrow_seconds = 900.0
+hit_effect = &"leaves"
+finish_sound = &"stone_break"
+stump_scene = ExtResource("5_stump")
+height = 3.3

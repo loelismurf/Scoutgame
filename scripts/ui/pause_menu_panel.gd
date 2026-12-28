@@ -31,6 +31,8 @@ const CONTROLS: Array[Array] = [
 	["Auftauchen (im Wasser)", [&"jump"]],
 	["Abtauchen (im Wasser)", [&"dive"]],
 	["Benutzen / sprechen", [&"interact"]],
+	["Beil oder Säge wechseln (beim Fällen)", [&"switch_tool"]],
+	["Taschenlampe ein- und ausschalten", [&"toggle_flashlight"]],
 	["Rucksack", [&"toggle_inventory"]],
 	["Tagebuch", [&"toggle_journal"]],
 	["Pfadi-Pass", [&"toggle_profile"]],
