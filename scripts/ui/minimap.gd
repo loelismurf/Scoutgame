@@ -50,6 +50,10 @@ var _village_button: Button
 var _arrow: Node2D
 var _redraw_timer: float = 0.0
 var _drawn_at: Vector2 = Vector2.INF
+# Nebel über dem Unentdeckten: Bild, sein Ausschnitt in der Welt und der Stand von ExploredMap, aus dem es entstand.
+var _fog: ImageTexture
+var _fog_area: Rect2
+var _fog_state: Array = []
 
 
 func _ready() -> void:
@@ -70,6 +74,7 @@ func _ready() -> void:
 	_village_button.toggle_mode = true
 	_add_button("×", Vector2(CONFIG.size - 24, 0), "Minikarte ausblenden", Graphics.set_show_minimap.bind(false))
 	Events.menu_toggled.connect(func(is_open: bool) -> void: _menu_open = is_open)
+	Events.map_toggled.connect(func(is_open: bool) -> void: _menu_open = is_open)
 	Events.build_mode_changed.connect(func(is_active: bool) -> void: _is_building = is_active)
 
 
@@ -243,8 +248,25 @@ func _draw_picture(middle: Vector2, here: Vector2) -> void:
 			uvs.append(((here + out * radius_m() - _picture_area.position) / _picture_area.size).clamp(Vector2.ZERO, Vector2.ONE))
 	if _picture == null:
 		draw_colored_polygon(points, MapImage.MEADOW)
-	else:
-		draw_polygon(points, PackedColorArray([Color.WHITE]), uvs, _picture)
+		return
+	draw_polygon(points, PackedColorArray([Color.WHITE]), uvs, _picture)
+	_update_fog()
+	for i: int in EDGE_POINTS:
+		uvs[i] = (here + Vector2.from_angle(TAU * i / EDGE_POINTS) * radius_m() - _fog_area.position) / _fog_area.size
+	draw_polygon(points, PackedColorArray([ExplorationService.CONFIG.fog_color]), uvs, _fog)
+
+
+# Ein Bildpunkt pro Feld, nur neu, wenn etwas entdeckt wurde oder das Kartenbild gewechselt hat.
+func _update_fog() -> void:
+	var explored: ExploredMap = Client.get_explored()
+	var state: Array = [explored, explored.version, _picture_area]
+	if state == _fog_state:
+		return
+	_fog_state = state
+	var from: Vector2i = ExploredMap.cell_of(_picture_area.position) - Vector2i.ONE
+	var size_in_cells: Vector2i = ExploredMap.cell_of(_picture_area.end) + Vector2i.ONE * 2 - from
+	_fog_area = Rect2(Vector2(from) * ExploredMap.CELL, Vector2(size_in_cells) * ExploredMap.CELL)
+	_fog = ImageTexture.create_from_image(explored.fog_image(from, size_in_cells))
 
 
 ## Punkt auf der Minikarte für einen Ort in der Welt, und ob er im Kreis liegt.
@@ -261,7 +283,7 @@ func _is_inside(place: Vector2, here: Vector2) -> bool:
 
 
 func _draw_village(middle: Vector2, here: Vector2, village: VillageGuide.Village) -> void:
-	if not _is_inside(village.center, here):
+	if not _is_inside(village.center, here) or not (village.is_known or Client.get_explored().knows(village.center)):
 		return
 	var point: Vector2 = to_minimap(village.center, here)
 	draw_rect(Rect2(point - Vector2(4, 3), Vector2(8, 6)), Color(0.75, 0.2, 0.12) if village.is_known else Color(0.4, 0.33, 0.27))
@@ -287,6 +309,8 @@ func _draw_dot(figure: Node3D, here: Vector2, color: Color, dot_size: float, is_
 	if figure == null or not figure.is_visible_in_tree():
 		return
 	var place: Vector2 = _flat(figure.global_position)
+	if not is_friend and not Client.get_explored().knows(place):
+		return
 	if _is_inside(place, here) and is_friend:  # Mitspieler sind Rauten, Leute aus dem Tal Punkte
 		var spot: Vector2 = to_minimap(place, here)
 		for rim: float in [2.8, 1.0]:

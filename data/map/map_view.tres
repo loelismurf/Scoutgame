@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="MapViewConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/map_view_config.gd" id="1_config"]
+
+[resource]
+script = ExtResource("1_config")
+reveal_radius = 110.0
+reveal_seconds = 1.0
+fog_color = Color(0.83, 0.84, 0.82, 1)
+near_meters = 1000.0
+land_meters = 5120.0
+closest_meters = 250.0
+widest_meters = 12000.0
+zoom_step = 1.25
+overview_from_meters = 2400.0
+tile_meters = 256.0
+overview_tile_meters = 1024.0
+tile_pixels = 128
+parallel_tiles = 2

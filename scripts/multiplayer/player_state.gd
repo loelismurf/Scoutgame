@@ -27,6 +27,9 @@ var pfadiname: String = ""
 ## Stummgeschaltete und blockierte Spieler (Konto-IDs). Blockieren wirkt in beide Richtungen.
 var muted: Array[String] = []
 var blocked: Array[String] = []
+## Was diese Person selbst entdeckt hat (Nebel auf der Karte). Steht wie die Position neben dem Zustand in der Spielerdatei
+## (SaveSession), damit nicht jede Buchung die ganze Karte mitschreibt.
+var explored: ExploredMap = ExploredMap.new()
 
 
 func _init(id: int, backpack_slots: int) -> void:

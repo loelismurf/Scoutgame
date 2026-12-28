@@ -62,7 +62,7 @@ Dasselbe Muster gilt für Kauf, Verkauf, Spenden an die Abteilung und Beiträge 
 ```
 server_data/
 ├── world.json                  Weltzustand, Gemeinschaftsprojekte, Zeit
-├── players/<spieler-id>.json   Inventar, Truhe, Fortschritt, Position
+├── players/<spieler-id>.json   Inventar, Truhe, Fortschritt, Position, Entdecktes auf der Karte (`explored`)
 ├── departments/<id>.json       Abteilung, Rollen, Lager, Kalender
 ├── moderation.json             Chatsperren und Verwarnungen (pro Konto)
 ├── reports/<zeit>.json         Meldungen mit Zusammenhang (letzte 50 Nachrichten)
@@ -155,7 +155,7 @@ Im Spieltest-Modus bekommt jede Testperson einen eigenen frischen Ordner unter `
 | Rucksack, Quests (ganzer Spielerzustand) | sofort nach jeder Änderung, eine Buchung pro Bild | `journal/current.jsonl` |
 | Neu gebaute Gebäude (Objekt-ID, Bauplan, Besitzer `player:<id>`, Freigabe `access`, Position, Drehung) | sofort | Journal (`buildings_added`) |
 | Abgebaute Gebäude (Objekt-ID) | sofort | Journal (`buildings_removed`) |
-| Alles inkl. Position, Blickrichtung, Nachwachszeiten der Sammelpunkte, gefällte Bäume und abgebaute Steine (`harvested`, nur Abweichungen) | alle 60 s und beim Beenden | `world.json`, `players/<id>.json` |
+| Alles inkl. Position, Blickrichtung, Entdecktes auf der Karte (`explored`, auch beim Verein in `departments/<id>.json`), Land (`land`), Nachwachszeiten der Sammelpunkte, gefällte Bäume und abgebaute Steine (`harvested`, nur Abweichungen) | alle 60 s und beim Beenden | `world.json`, `players/<id>.json` |
 
 Beispiel einer Journal-Zeile:
 `{"tx": "…uuid…", "time": "2026-12-19T09:15:04", "players": {"<spieler-id>": {"inventory": {…}, "quests": {…}}}, "buildings_added": []}`

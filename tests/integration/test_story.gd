@@ -91,7 +91,7 @@ func test_2b_the_way_with_the_old_map() -> void:
 	var notices: Array[String] = []
 	var collect := func(_id: int, text: String) -> void: notices.append(text)
 	Server.player_notified.connect(collect)
-	var panel: MapPanel = _main.get_node("HUD/Root/Menus/MapPanel")
+	var panel: MapPanel = _main.get_node("HUD/Root/SideMenus/MapPanel")
 	panel.click(Vector2(0, 100))
 	assert_eq(_quests().get_step("main_1_weg"), 0, "Lindwil ist nicht das Wegkreuz")
 	assert_has(notices, "Noch nicht ganz: Such weiter im Norden.")
@@ -106,13 +106,14 @@ func test_2b_the_way_with_the_old_map() -> void:
 	await wait_until(panel.is_ready, 30.0)
 	await wait_process_frames(4)
 	assert_lte(panel.size.y, panel.get_viewport_rect().size.y, "die Karte passt ohne Rollen ins Fenster")
-	var picture: TextureRect = panel._texture_rect
-	assert_almost_eq(picture.size.x, panel._map_size, 1.0)
-	var press := InputEventMouseButton.new()
-	press.button_index = MOUSE_BUTTON_LEFT
-	press.pressed = true
-	press.position = MapImage.to_map(GameData.map, Vector3(12, 0, -8)) * picture.size
-	picture.gui_input.emit(press)
+	assert_almost_eq(panel._canvas.size.x, panel._map_size, 1.0)
+	assert_true(panel.is_known(Vector2(300, 300)), "für diese Aufgabe liegt das ganze Tal offen da")
+	for is_down: bool in [true, false]:  # drücken und am selben Ort loslassen = Klick
+		var press := InputEventMouseButton.new()
+		press.button_index = MOUSE_BUTTON_LEFT
+		press.pressed = is_down
+		press.position = panel.to_panel(Vector2(12, -8))
+		panel._canvas.gui_input.emit(press)
 	(_main.get_node("HUD") as Hud).close_panel()
 	assert_eq(_quests().get_step("main_1_weg"), 1, "Wegkreuz gefunden")
 	assert_eq(panel.quest_targets().size(), 1, "und auf der Karte markiert")

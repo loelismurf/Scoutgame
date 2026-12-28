@@ -64,6 +64,7 @@ func _ready() -> void:
 	Events.menu_toggled.connect(_on_menu_toggled)
 	Events.build_mode_changed.connect(_on_build_mode_changed)
 	Events.free_look_changed.connect(_on_free_look_changed)
+	Events.map_toggled.connect(_on_map_toggled)
 	Events.cutscene_toggled.connect(func(is_running: bool) -> void: _menu_open = is_running)
 
 
@@ -140,10 +141,16 @@ func get_move_direction(input_vector: Vector2) -> Vector3:
 
 func _on_menu_toggled(is_open: bool) -> void:
 	_menu_open = is_open
-	if is_open:
+	if is_open or _free_look:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	else:
 		_capture_mouse()
+
+
+# Mit offener Karte ist die Maus frei wie beim Umsehen, und die Figur rückt neben die Karte.
+func _on_map_toggled(is_open: bool) -> void:
+	_on_free_look_changed(is_open)
+	_shoulder_target = config.map_shoulder_offset if is_open else 0.0
 
 
 func _on_free_look_changed(is_active: bool) -> void:

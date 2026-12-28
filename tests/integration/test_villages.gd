@@ -175,11 +175,17 @@ func test_villagers_stroll() -> void:
 
 
 func test_world_map_shows_visited_villages_by_name() -> void:
-	var panel: MapPanel = _main.get_node("HUD/Root/Menus/MapPanel")
+	var panel: MapPanel = _main.get_node("HUD/Root/SideMenus/MapPanel")
 	var plan: SettlementPlan = _find(SettlementPlan.Kind.ALP, true)
 	Server.get_state(Server.LOCAL_PLAYER_ID).progression.raise_stat("discovery:" + plan.id(), 1)
+	panel.show_view(MapPanel.View.LAND)
+	panel._follows = false
+	panel._center = plan.center
+	var hidden: int = panel.village_marks().size()
+	Server.exploration.reveal(Server.LOCAL_PLAYER_ID, plan.center, 2000.0)
 	var marks: Array[Dictionary] = panel.village_marks()
-	assert_gt(marks.size(), 60, "alle Dörfer auf der Karte")
+	assert_lt(hidden, 8, "nur die besuchten, der Rest liegt im Nebel")
+	assert_gt(marks.size(), 30, "aufgedeckte Dörfer auf der Karte")
 	var known: Array[Dictionary] = marks.filter(func(mark: Dictionary) -> bool: return mark["known"])
 	assert_true(known.any(func(mark: Dictionary) -> bool: return mark["label"] == plan.name), "besuchtes Dorf mit Namen")
 	assert_lt(known.size(), marks.size(), "die anderen noch ohne Namen")

@@ -44,6 +44,8 @@ signal horses_changed
 signal horse_world_changed
 ## Kanus auf dem Wasser oder ihre Besatzung haben sich geändert.
 signal boat_world_changed
+## Ein Stück der Karte ist aus dem Nebel aufgetaucht.
+signal explored_changed
 
 # Nur als Client: Kopie des eigenen Zustands, wie der Server ihn zuletzt geschickt hat.
 var _mirror: PlayerState = null
@@ -59,6 +61,7 @@ var _safety_view: Dictionary = {"muted": [], "blocked": []}
 var _horse_view: Dictionary = {"mine": [], "offers": [], "riding": ""}
 var _horse_world: Array = []
 var _boat_world: Array = []
+var _explored: ExploredMap = ExploredMap.new()
 
 
 func _ready() -> void:
@@ -78,6 +81,8 @@ func _ready() -> void:
 	Server.horses.changed.connect(_on_server_horses_changed)
 	Server.horses.world_changed.connect(_on_server_horse_world_changed)
 	Server.boats.world_changed.connect(_on_server_boat_world_changed)
+	Server.exploration.revealed.connect(_on_server_revealed)
+	Server.exploration.replaced.connect(push_explored)
 	Server.talks.held_changed.connect(_on_server_npc_held)
 	Network.connected_to_server.connect(func() -> void: _mirror = null)
 
@@ -93,6 +98,7 @@ func reset() -> void:
 	_horse_view = {"mine": [], "offers": [], "riding": ""}
 	_horse_world = []
 	_boat_world = []
+	_explored = ExploredMap.new()
 
 
 # --------------------------------------------------------------------------------------------
@@ -303,6 +309,11 @@ func boat(action: String, args: Array = []) -> void:
 ## Alle Kanus auf dem Wasser: [{id, dock, owner, driver, passenger, position, yaw, next}].
 func get_boat_world() -> Array:
 	return Server.boats.world_view() if not is_remote() else _boat_world
+
+
+## Was man auf der Karte sieht: eigene Entdeckungen und die des Vereins.
+func get_explored() -> ExploredMap:
+	return Server.exploration.view_of(Server.LOCAL_PLAYER_ID) if not is_remote() else _explored
 
 
 ## Das Kanu, in dem man gerade sitzt (leer = in keinem).
@@ -1076,6 +1087,21 @@ func push_boats(peer_id: int) -> void:
 		_receive_boat_world.rpc_id(peer_id, Server.boats.world_view())
 
 
+func _on_server_revealed(player_id: int, place: Vector2, radius: float) -> void:
+	if not is_remote() and player_id == Server.LOCAL_PLAYER_ID:
+		explored_changed.emit()
+	elif _is_remote_peer(player_id) and player_id in multiplayer.get_peers():
+		_receive_revealed.rpc_id(player_id, place, radius)
+
+
+## Server: Die ganze Karte dieser Person ist neu. Danach kommen nur noch einzelne Stellen (_receive_revealed).
+func push_explored(player_id: int) -> void:
+	if not is_remote() and player_id == Server.LOCAL_PLAYER_ID:
+		explored_changed.emit()
+	elif _is_remote_peer(player_id) and player_id in multiplayer.get_peers():
+		_receive_explored.rpc_id(player_id, Server.exploration.view_of(player_id).to_dict())
+
+
 ## Server: Pferde an einen neuen Mitspieler schicken.
 func push_horses(peer_id: int) -> void:
 	if peer_id in multiplayer.get_peers():
@@ -1148,6 +1174,18 @@ func _receive_npc_held(npc_path: NodePath, held: bool) -> void:
 func _receive_boat_world(world: Array) -> void:
 	_boat_world = world
 	boat_world_changed.emit()
+
+
+@rpc("authority", "call_remote", "reliable")
+func _receive_explored(data: Dictionary) -> void:
+	_explored.load_from_dict(data)
+	explored_changed.emit()
+
+
+@rpc("authority", "call_remote", "reliable")
+func _receive_revealed(place: Vector2, radius: float) -> void:
+	_explored.mark(place, radius)
+	explored_changed.emit()
 
 
 @rpc("authority", "call_remote", "reliable")

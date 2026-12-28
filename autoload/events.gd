@@ -16,6 +16,10 @@ signal message_requested(title: String, text: String)
 @warning_ignore("unused_signal")
 signal menu_toggled(is_open: bool)
 
+## Die Karte ist auf- oder zugegangen. Anders als bei menu_toggled geht die Figur weiter; nur der Mauszeiger ist frei (CameraRig).
+@warning_ignore("unused_signal")
+signal map_toggled(is_open: bool)
+
 ## Eine Figur hat geantwortet – das Dialogfenster soll das zeigen.
 @warning_ignore("unused_signal")
 signal dialog_requested(talk: TalkResult)

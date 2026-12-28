@@ -45,3 +45,5 @@ extends Resource
 @export_group("Bauen")
 ## Im Baumodus rückt die Kamera so weit nach rechts, damit die Figur die Vorschau nicht verdeckt.
 @export_range(0.0, 3.0, 0.1, "suffix:m") var build_shoulder_offset: float = 0.0
+## Dasselbe mit offener Karte: Sie liegt rechts, die Figur läuft links daneben.
+@export_range(0.0, 5.0, 0.1, "suffix:m") var map_shoulder_offset: float = 1.8

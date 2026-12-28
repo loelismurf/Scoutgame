@@ -56,6 +56,8 @@ var removals: Array = []
 ## Aufgelöst: niemand ist mehr dabei, der Name ist frei. Die Datei bleibt liegen.
 var dissolved: bool = false
 var version: int = 0
+## Was die Mitglieder zusammen entdeckt haben. Nicht in to_dict: Gespeichert und verschickt wird es getrennt (SaveSession, ExplorationService).
+var explored: ExploredMap = ExploredMap.new()
 
 
 func has_member(account_id: String) -> bool:

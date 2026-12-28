@@ -151,7 +151,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_chat_box.close()
 			get_viewport().set_input_as_handled()
 		return
-	if event.is_action_pressed("chat_open") and _open_panel == null and not player.is_building():
+	if event.is_action_pressed("chat_open") and (_open_panel == null or _open_panel.lets_walk) and not player.is_building():
 		_chat_box.open()
 	elif event.is_action_pressed("toggle_key_help"):
 		_controls_label.visible = not _controls_label.visible
@@ -266,7 +266,7 @@ func _add_minigame_panels() -> void:
 	menus.add_child(_fire_panel)
 	_map_panel = MapPanel.new()
 	_map_panel.name = "MapPanel"
-	menus.add_child(_map_panel)
+	_add_side_panel(_map_panel)
 	_camp_panel = CampPanel.new()
 	_camp_panel.name = "CampPanel"
 	menus.add_child(_camp_panel)
@@ -382,6 +382,23 @@ func _add_minigame_panels() -> void:
 	_fps_label.get_parent().add_child(compass)
 
 
+# Die Karte liegt rechts, damit man beim Gehen die Figur sieht.
+func _add_side_panel(panel: MenuPanel) -> void:
+	var side := MarginContainer.new()
+	side.name = "SideMenus"
+	side.set_anchors_preset(Control.PRESET_FULL_RECT)
+	side.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	side.add_theme_constant_override("margin_right", 12)
+	_profile_panel.get_parent().get_parent().add_child(side)
+	panel.size_flags_horizontal = Control.SIZE_SHRINK_END
+	panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	side.add_child(panel)
+	Events.map_toggled.connect(func(_is_open: bool) -> void: _place_notifications())
+	Events.cutscene_toggled.connect(func(is_running: bool) -> void:
+		if is_running and _open_panel == panel:
+			close_panel())
+
+
 # Bogen- und Liederfenster liegen unten in der Mitte, damit Scheibe und Figur frei bleiben.
 func _add_bottom_panels() -> void:
 	var bottom := MarginContainer.new()
@@ -426,7 +443,11 @@ func _add_minimap() -> void:
 # Kurze Meldungen und Tipps stehen immer über der Minikarte.
 func _place_notifications() -> void:
 	var feed: Control = _fps_label.get_parent().get_node("NotificationFeed")
-	feed.offset_bottom = _minimap.offset_top - NOTIFICATION_GAP if Graphics.show_minimap else -NOTIFICATION_BOTTOM
+	var is_map_open: bool = _open_panel == _map_panel
+	feed.offset_bottom = _minimap.offset_top - NOTIFICATION_GAP if Graphics.show_minimap and not is_map_open else -NOTIFICATION_BOTTOM
+	var aside: float = _map_panel.size.x + NOTIFICATION_GAP if is_map_open else 0.0
+	feed.offset_right = -16.0 - aside
+	feed.offset_left = feed.offset_right - 400.0
 
 
 # Zeile mit allen Tasten (F1) und die Taste für «Benutzen» – auch nach einer Umbelegung richtig.
@@ -462,21 +483,32 @@ func open_panel(panel: MenuPanel) -> void:
 	set_free_look(false)
 	if _open_panel != null and _open_panel != panel:
 		_open_panel.hide()
+		if _open_panel.lets_walk != panel.lets_walk:
+			_tell_open(_open_panel, false)
 	_open_panel = panel
 	panel.refresh()
 	panel.show()
-	Events.menu_toggled.emit(true)
+	_tell_open(panel, true)
 
 
 func close_panel() -> void:
 	if _open_panel == null:
 		return
+	var closed: MenuPanel = _open_panel
 	_open_panel.hide()
 	_open_panel = null
 	if _is_talking:
 		_is_talking = false
 		Client.end_talk()
-	Events.menu_toggled.emit(false)
+	_tell_open(closed, false)
+
+
+# Die Karte hält die Figur nicht an, alle anderen Fenster schon.
+func _tell_open(panel: MenuPanel, is_open: bool) -> void:
+	if panel.lets_walk:
+		Events.map_toggled.emit(is_open)
+	else:
+		Events.menu_toggled.emit(is_open)
 
 
 func _toggle_panel(panel: MenuPanel) -> void:

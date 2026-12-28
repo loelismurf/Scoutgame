@@ -7,7 +7,7 @@
 #              (mit Transaktions-ID) geschrieben – am Ende des Bildes, auch wenn mehrere Signale kommen.
 #   Alle 60 s und beim Beenden → ganzer Stand (inkl. Position, Sammelpunkte), Journal ins Archiv.
 #
-# Höchstens verloren gehen bei einem Absturz: Position und Nachwachszeiten der letzten 60 Sekunden.
+# Höchstens verloren gehen bei einem Absturz: Position, Nachwachszeiten und auf der Karte Entdecktes der letzten 60 Sekunden.
 #
 # Das Speichern alle 60 s schreibt in einem eigenen Thread, sonst steht das Bild 10 bis 30 ms still (E-123). Gesammelt wird der Stand
 # vorher, in einem Zug. Solange der Thread schreibt, gehören ihm die Dateien: Buchungen warten so lange (flush_journal), und wer selbst
@@ -190,12 +190,14 @@ func load_game() -> void:
 	var buildings: Dictionary = {}  # object_id → Daten
 	_merge_buildings(buildings, world.get("buildings", []))
 	var departments: Dictionary = {}
+	var explored_by_clubs: Dictionary = {}
 	for file_path: String in _store.list_json("departments"):
 		var department_data: Dictionary = _store.read_json(file_path)
 		var department_id: String = file_path.get_file().get_basename()
 		if _store.recovered.has(file_path) or _store.lost.has(file_path):
 			for entry: Dictionary in _entries_for(file_path, department_data):
 				department_data = (entry.get("departments", {}) as Dictionary).get(department_id, department_data)
+		explored_by_clubs[department_id] = department_data.get("explored")
 		if department_data.has("id"):
 			departments[department_data["id"]] = department_data
 	var horses: Dictionary = {}  # Pferde-ID → Daten
@@ -221,10 +223,14 @@ func load_game() -> void:
 	Server.departments.clear()
 	for department_data: Dictionary in departments.values():
 		Server.departments.restore(department_data)
+		var department: Department = Server.departments.get_department(department_data["id"])
+		if department != null:  # steht nur in der Datei, nicht im Journal
+			department.explored.load_from_dict(explored_by_clubs.get(department.id))
 	Server.horses.clear()
 	for horse: Dictionary in horses.values():
 		Server.horses.restore(horse)
 	Server.restore_player(Server.LOCAL_PLAYER_ID, _local_account_id, player_data.get("state", {}))
+	_restore_explored(Server.LOCAL_PLAYER_ID, player_data)
 	for building: Dictionary in buildings.values():
 		Server.restore_building(building)
 	_restore_gather_points(world.get("gather_points", {}))
@@ -305,6 +311,8 @@ func _read_player(account_id: String) -> Dictionary:
 	if state.is_empty() and _store.lost.has(relative):
 		return {"lost": true}
 	var result: Dictionary = {"state": state}
+	if data.has("explored"):
+		result["explored"] = data["explored"]
 	var saved_position: Array = data.get("position", [])
 	if saved_position.size() == 3:
 		result["position"] = Vector3(saved_position[0], saved_position[1], saved_position[2])
@@ -320,6 +328,12 @@ func _entries_for(relative: String, data: Dictionary) -> Array[Dictionary]:
 		entries = _store.read_archive(String(data.get("saved_at", "")))
 	entries.append_array(_store.read_journal())
 	return _entries_after(entries, String(data.get("last_transaction_id", "")))
+
+
+func _restore_explored(player_id: int, saved: Dictionary) -> void:
+	var world: GameWorld = GameWorld.of(self)
+	var planner: WildPlanner = world.streamer.sampler.planner if world != null and world.streamer.sampler != null else null
+	Server.exploration.restore(player_id, saved.get("explored"), not saved.get("state", {}).is_empty(), planner)
 
 
 # Nach einem Absturz: Buchungen von Mitspielern in ihre Dateien übernehmen. Sie sind beim Start nicht da, und das
@@ -341,6 +355,8 @@ func _save_absent_players(journal: Array[Dictionary]) -> bool:
 			var position: Vector3 = saved["position"]
 			data["position"] = [position.x, position.y, position.z]
 			data["rotation_y"] = saved["rotation_y"]
+		if saved.has("explored"):
+			data["explored"] = saved["explored"]
 		ok = _store.write_json("players/%s.json" % account_id, data) and ok
 	return ok
 
@@ -484,6 +500,7 @@ func load_player(peer_id: int, account_id: String) -> Dictionary:
 		saved = {}
 	_restoring = true
 	Server.restore_player(peer_id, account_id, saved.get("state", {}))
+	_restore_explored(peer_id, saved)
 	_restoring = false
 	return saved
 
@@ -722,6 +739,7 @@ func _collect_files() -> Dictionary[String, Dictionary]:
 		department_data["save_version"] = SaveStore.SAVE_VERSION
 		department_data["saved_at"] = now
 		department_data["last_transaction_id"] = _last_transaction_id
+		department_data["explored"] = department.explored.to_dict()
 		files["departments/%s.json" % department.id] = department_data
 
 	var world_data: Dictionary = {
@@ -760,6 +778,7 @@ func _describe_player(player_id: int, now: String) -> Dictionary:
 	if state == null or state.account_id.is_empty() or _blocked_accounts.has(state.account_id):
 		return {}
 	var player_data: Dictionary = _player_file(state.account_id, state.to_dict(), now)
+	player_data["explored"] = state.explored.to_dict()
 	var player_node: Node3D = Server.get_player_node(player_id)
 	if player_node != null and player_node.is_inside_tree():
 		var position: Vector3 = Server.position_for_save(player_id)

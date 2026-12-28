@@ -1654,3 +1654,18 @@ Vorlage für neue Einträge:
 - Alternativen: Dörfer speichern statt rechnen (Spielstand wächst, muss übertragen werden); Ursprung der Welt mit der Figur verschieben (wirklich endlos,
   aber jede Position in Spielstand, Netzwerk und Quests müsste umgerechnet werden).
 - Folgen: Bilder und Ortsangaben von Dörfern gelten nur für ein bestimmtes Land. Tests rechnen immer mit der Zahl 4711.
+
+## E-127: Nebel auf der Karte, gemeinsame Entdeckungen im Verein, Gehen mit offener Karte
+
+- Datum: 2026-12-28
+- Entscheid (Entwickler, nach Spieltest): Die Karte zeigt nur, was man selbst oder der Verein gefunden hat. Mit offener Karte kann man weitergehen.
+- **Ein Bit pro Feld von 32 m**, in Blöcken von 1 km (128 Bytes). Auch nach langem Spielen sind das wenige Kilobyte.
+- **Der Server deckt auf**, einmal pro Sekunde rund um jede Figur (110 m). Mitspieler bekommen nur die neuen Stellen. Gespeichert wird alle 60 s und nicht
+  im Journal, denn sonst schriebe jede Buchung die ganze Karte mit. Nach einem Absturz fehlt höchstens die letzte Minute.
+- **Eigene Karte und Vereinskarte getrennt:** Beim Beitritt kommt die eigene zur gemeinsamen dazu. Nach dem Austritt sieht man nur noch die eigene.
+- **Ausnahmen:** Ziele von Aufgaben stehen auch im Nebel, damit niemand stecken bleibt. Sucht eine Aufgabe eine Stelle auf der Karte, liegt das Tannental
+  offen da.
+- **Alte Spielstände** kennen das Tannental und die besuchten Dörfer schon.
+- **Kartenbild in Stücken** statt eines Bildes fürs ganze Land: Gezeichnet wird nur, was zu sehen und entdeckt ist. Sonst ginge das bei 62 km nicht (E-126).
+- Alternativen: Nebel nur als Anzeige beim Client (jeder könnte ihn abschalten, und der Verein sähe nichts); feinere Felder (kaum sichtbar, viel mehr Daten).
+- Folgen: Neue Dinge auf der Karte müssen `MapPanel.is_known` fragen.

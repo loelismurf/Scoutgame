@@ -1,11 +1,18 @@
-# Karte (Taste M): Wanderkarte des Tannentals mit Raster (A1 …), Massstab, Nordpfeil, Höhenlinien,
-# Ortsnamen, eigener Position, den Figuren (wo sie gerade sind), den Zielen laufender Aufgaben und den Orten
-# der endlosen Geschichte. Die gemalten Markierungen liegen in assets/icons/map/. Einstellungen: data/map/tannental_map.tres.
-# Oben wählt man zwischen dem Tannental und dem ganzen Land mit seinen Dörfern (data/map/world_map.tres).
-# Jedes Bild wird beim ersten Öffnen im Hintergrund gezeichnet (MapImage.build).
+# Karte (Taste M): Wanderkarte mit Raster, Massstab, Nordpfeil, Höhenlinien, Ortsnamen, eigener Position, den Figuren (wo sie gerade
+# sind), den Zielen laufender Aufgaben und den Orten der endlosen Geschichte. Die gemalten Markierungen liegen in assets/icons/map/.
+#
+# Gezeigt wird nur, was man selbst oder der Verein entdeckt hat, der Rest liegt im Nebel (E-127). Ausnahme: Sucht eine Aufgabe eine Stelle
+# auf der Karte (MapObjective), liegt das ganze Tannental offen da. Ziele von Aufgaben stehen auch über dem Nebel.
+#
+# Verschieben mit gedrückter linker Maustaste, zoomen mit dem Mausrad oder mit Bild hoch / Bild runter. Solange die Karte offen ist, kann
+# man weitergehen, schwimmen, reiten und paddeln (lets_walk). Nahe Ansicht: data/map/tannental_map.tres, Übersicht: world_map.tres,
+# Grössen und Nebel: map_view.tres. Das Bild zeichnen MapTiles und FogLayer.
 class_name MapPanel
 extends MenuPanel
 
+enum View { VALLEY, NEAR, LAND }
+
+const CONFIG: MapViewConfig = preload("res://data/map/map_view.tres")
 ## So gross ist die Karte höchstens und mindestens (Punkte); dazwischen richtet sie sich nach der Fensterhöhe.
 const MAX_SIZE: float = 600.0
 const MIN_SIZE: float = 300.0
@@ -14,59 +21,66 @@ const SITE_ICON: Texture2D = preload("res://assets/icons/map/fundort.svg")
 const PLACE_ICON_SIZE: float = 22.0
 const MARK_SIZE: float = 30.0
 const INK_COLOR: Color = Color(0.15, 0.12, 0.1)
+const GRID_COLOR: Color = Color(0.2, 0.25, 0.45)
+## Weiter bewegt = verschoben, sonst war es ein Klick (Bildpunkte).
+const DRAG_START: float = 5.0
 
 var _map_size: float = MAX_SIZE
 var _frame: Control
-var _texture_rect: TextureRect
-var _overlay: Control
+var _canvas: Control
 var _status: Label
-var _task_id: int = -1
-var _drawing: MapData = null  # Karte, deren Bild gerade entsteht
-var _image: Image
-var _pictures: Dictionary[MapData, Texture2D] = {}
-var _shows_all: bool = false
-var _valley_button: Button
-var _land_button: Button
+var _view_buttons: Dictionary[View, Button] = {}
 var _guide_button: Button
 # Zuletzt angeklickte Stelle in der Welt, solange eine Aufgabe eine Stelle auf der Karte sucht (MapObjective).
 var _clicked: Vector2 = Vector2.INF
 # Diese Aufgabe steht über der Karte, nach einem Fehlgriff mit einem Hinweis.
 var _task_label: Label
+# Ausschnitt: Mitte in der Welt (x, z) und Breite in Metern.
+var _center: Vector2 = Vector2.ZERO
+var _meters: float = 800.0
+# Bleibt die Figur in der Mitte?
+var _follows: bool = false
+var _view: View = View.VALLEY
+var _was_opened: bool = false
+var _tiles: MapTiles = MapTiles.new()
+var _fog: FogLayer = FogLayer.new()
+var _missing: int = -1
+# Wo die linke Maustaste gedrückt wurde (INF = nicht gedrückt), und ob daraus ein Verschieben wurde.
+var _press: Vector2 = Vector2.INF
+var _is_dragging: bool = false
 
 
 func _ready() -> void:
-	panel_width = MAX_SIZE + 48.0
+	lets_walk = true
+	panel_width = 590.0
 	super._ready()
-	set_title("Karte – Tannental")
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	set_title("Karte")
+	var row := HFlowContainer.new()
+	row.alignment = FlowContainer.ALIGNMENT_CENTER
 	add_content(row)
-	_valley_button = _view_button(row, "Tannental", false)
-	_land_button = _view_button(row, "Ganzes Land", true)
-	_guide_button = Button.new()
-	_guide_button.text = "Nächstes Dorf zeigen"
-	_guide_button.toggle_mode = true
+	_add_view_button(row, "Tannental", View.VALLEY)
+	_add_view_button(row, "Umgebung", View.NEAR)
+	_add_view_button(row, "Ganzes Land", View.LAND)
+	_guide_button = _add_button(row, "Nächstes Dorf")
+	_guide_button.tooltip_text = "Nächstes Dorf zeigen"
 	_guide_button.pressed.connect(func() -> void: VillageGuide.of(self).toggle())
-	row.add_child(_guide_button)
 	_task_label = make_label("", 16)
 	add_content(_task_label)
 	_frame = Control.new()
 	_frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_frame.custom_minimum_size = Vector2(MAX_SIZE, MAX_SIZE)
 	add_content(_frame)
-	_texture_rect = TextureRect.new()
-	_texture_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_texture_rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	_texture_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_texture_rect.gui_input.connect(_on_map_input)
-	_frame.add_child(_texture_rect)
-	_overlay = Control.new()
-	_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_overlay.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	_overlay.draw.connect(_draw_overlay)
-	_frame.add_child(_overlay)
+	_canvas = Control.new()
+	_canvas.name = "Kartenbild"
+	_canvas.clip_contents = true
+	_canvas.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_canvas.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_canvas.gui_input.connect(_on_map_input)
+	_canvas.draw.connect(_draw_map)
+	_frame.add_child(_canvas)
 	_status = make_label("Die Karte wird gezeichnet …", 15)
+	_status.tooltip_text = "Weitergehen geht auch mit offener Karte. Rechte Maustaste neben der Karte halten: umsehen."
+	_status.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_content(_status)
 	_content.minimum_size_changed.connect(_fit_map)
 	get_viewport().size_changed.connect(_fit_map)
@@ -78,34 +92,102 @@ func _fit_map() -> void:
 	var others: float = _content.get_combined_minimum_size().y - _frame.custom_minimum_size.y
 	_map_size = clampf(floorf(get_viewport_rect().size.y - SCREEN_MARGIN - others), MIN_SIZE, MAX_SIZE)
 	_frame.custom_minimum_size = Vector2(_map_size, _map_size)
-	_overlay.queue_redraw()
+	_canvas.queue_redraw()
 
 
-func _view_button(row: Container, text: String, all: bool) -> Button:
+func _add_view_button(row: Container, text: String, view: View) -> void:
+	_view_buttons[view] = _add_button(row, text)
+	_view_buttons[view].pressed.connect(show_view.bind(view))
+
+
+# Knöpfe nehmen keinen Fokus: Sonst drückte die Leertaste beim Gehen (springen) auch den Knopf.
+func _add_button(row: Container, text: String) -> Button:
 	var button := Button.new()
 	button.text = text
 	button.toggle_mode = true
-	button.button_pressed = all == _shows_all
-	button.pressed.connect(show_land.bind(all))
+	button.focus_mode = Control.FOCUS_NONE
 	row.add_child(button)
 	return button
 
 
-## Zeigt das ganze Land (true) oder das Tannental (false).
-func show_land(all: bool) -> void:
-	_shows_all = all
-	_valley_button.set_pressed_no_signal(not all)
-	_land_button.set_pressed_no_signal(all)
-	set_title("Karte – Ganzes Land" if all else "Karte – Tannental")
+# --------------------------------------------------------------------------------------------
+# Ausschnitt
+# --------------------------------------------------------------------------------------------
+
+## Springt zu einer der festen Ansichten: das Tannental, die Umgebung der Figur oder das ganze Land rund um sie.
+func show_view(view: View) -> void:
+	_was_opened = true
+	_view = view
+	_follows = view != View.VALLEY
+	match view:
+		View.VALLEY:
+			_center = (GameData.map.area_min + GameData.map.area_max) * 0.5
+			_meters = GameData.map.area_max.x - GameData.map.area_min.x
+		View.NEAR:
+			_meters = CONFIG.near_meters
+		View.LAND:
+			_meters = CONFIG.land_meters
+	if _follows and _player_place() != Vector2.INF:
+		_center = _player_place()
 	refresh()
 
 
-# Die Karte, die gerade zu sehen ist.
-func _map() -> MapData:
-	return GameData.world_map if _shows_all else GameData.map
+## Näher (−1) oder weiter (+1); was unter «around» liegt (Punkt auf der Karte), bleibt dort.
+func change_zoom(step: int, around: Vector2 = Vector2.INF) -> void:
+	var pivot: Vector2 = Vector2.ONE * _map_size * 0.5 if around == Vector2.INF or _follows else around
+	var place: Vector2 = to_world(pivot)
+	_meters = clampf(_meters * pow(CONFIG.zoom_step, step), CONFIG.closest_meters, CONFIG.widest_meters)
+	_center += place - to_world(pivot)
+	refresh()
 
+
+## Punkt auf der Karte (Bildpunkte ab links oben) für eine Stelle in der Welt (x, z).
+func to_panel(place: Vector2) -> Vector2:
+	return (place - _center) * _scale() + Vector2.ONE * _map_size * 0.5
+
+
+## Stelle in der Welt (x, z) unter einem Punkt der Karte.
+func to_world(point: Vector2) -> Vector2:
+	return (point - Vector2.ONE * _map_size * 0.5) / _scale() + _center
+
+
+## Der sichtbare Teil der Welt (x, z in Metern).
+func visible_area() -> Rect2:
+	return Rect2(_center - Vector2.ONE * _meters * 0.5, Vector2.ONE * _meters)
+
+
+# Bildpunkte pro Meter.
+func _scale() -> float:
+	return _map_size / _meters
+
+
+# 0 = nahe Ansicht, 1 = Übersicht.
+func _level() -> int:
+	return 1 if _meters >= CONFIG.overview_from_meters else 0
+
+
+# Namen und Raster der Ansicht, die gerade zu sehen ist.
+func _map() -> MapData:
+	return GameData.world_map if _level() == 1 else GameData.map
+
+
+func _player_place() -> Vector2:
+	var player: Node3D = get_tree().get_first_node_in_group(Player.LOCAL_GROUP) as Node3D
+	if player == null or StoryInstances.is_instance_position(player.global_position):
+		return Vector2.INF
+	return Vector2(player.global_position.x, player.global_position.z)
+
+
+# --------------------------------------------------------------------------------------------
+# Anzeige
+# --------------------------------------------------------------------------------------------
 
 func refresh() -> void:
+	if not _was_opened:  # zum ersten Mal: das Tal, wenn man darin steht, sonst die Umgebung
+		var valley := Rect2(GameData.map.area_min, GameData.map.area_max - GameData.map.area_min)
+		var is_away: bool = _player_place() != Vector2.INF and not valley.has_point(_player_place())
+		show_view(View.NEAR if is_away else View.VALLEY)
+		return
 	var goal: MapObjective = find_map_objective()
 	_task_label.visible = goal != null
 	if goal == null:
@@ -114,16 +196,21 @@ func refresh() -> void:
 		_task_label.text = tr(goal.description)
 		if _clicked != Vector2.INF:
 			_task_label.text = tr("Noch nicht ganz: Such weiter %s.") % goal.direction_from(_clicked) + "\n" + _task_label.text
-	_texture_rect.texture = _pictures.get(_map())
-	if _texture_rect.texture == null:
-		_status.text = "Die Karte wird gezeichnet …"
-		if _task_id < 0:
-			_start_drawing()
-	else:
-		_status.text = tr("Raster %d m · Höhenlinien alle %d m · M schliesst die Karte") % [_map().grid_spacing, _map().contour_interval]
+	for view: View in _view_buttons:
+		_view_buttons[view].set_pressed_no_signal(view == _view and (_follows or view == View.VALLEY))
 	var guide: VillageGuide = VillageGuide.of(self)
 	_guide_button.set_pressed_no_signal(guide != null and guide.is_active)
-	_overlay.queue_redraw()
+	_missing = -1
+	_canvas.queue_redraw()
+
+
+func _show_status() -> void:
+	if _world() == null:
+		_status.text = "Hier gibt es keine Karte."
+	elif _missing > 0:
+		_status.text = "Die Karte wird gezeichnet …"
+	else:
+		_status.text = tr("Raster %d m · Höhenlinien %d m · ziehen: verschieben · Mausrad: zoomen") % [_grid_spacing(), _map().contour_interval]
 
 
 ## Die Aufgabe, die gerade eine Stelle auf der Karte sucht (null = keine).
@@ -137,8 +224,43 @@ func find_map_objective() -> MapObjective:
 
 
 func _on_map_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and is_ready():
-		click(MapImage.from_map(_map(), event.position / _map_size))
+	var button := event as InputEventMouseButton
+	var motion := event as InputEventMouseMotion
+	if button != null and button.button_index == MOUSE_BUTTON_LEFT:
+		if button.pressed:
+			_press = button.position
+			_is_dragging = false
+		elif _press != Vector2.INF:
+			_press = Vector2.INF
+			if not _is_dragging:
+				click(to_world(button.position))
+	elif button != null and button.pressed and button.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		change_zoom(-1 if button.button_index == MOUSE_BUTTON_WHEEL_UP else 1, button.position)
+	elif motion != null and _press != Vector2.INF:
+		if not _is_dragging and motion.position.distance_to(_press) < DRAG_START:
+			return
+		if not _is_dragging:
+			_is_dragging = true
+			_follows = false
+			_view = View.NEAR
+			refresh()
+		_center -= motion.relative / _scale()
+		_canvas.queue_redraw()
+	else:
+		return
+	_canvas.accept_event()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not visible:
+		return
+	if event.is_action_pressed("minimap_zoom_in"):
+		change_zoom(-1)
+	elif event.is_action_pressed("minimap_zoom_out"):
+		change_zoom(1)
+	else:
+		return
+	get_viewport().set_input_as_handled()
 
 
 ## Auf eine Stelle der Karte klicken (Weltposition; auch für Tests). Ohne passende Aufgabe passiert nichts.
@@ -150,138 +272,197 @@ func click(place: Vector2) -> void:
 	refresh()
 
 
-## Ist das Kartenbild fertig? (für Tests)
+## Ist das Kartenbild im Ausschnitt fertig? (für Tests)
 func is_ready() -> bool:
-	return _texture_rect.texture != null
+	return _missing == 0
 
 
 func _process(_delta: float) -> void:
-	if _task_id >= 0 and WorkerThreadPool.is_task_completed(_task_id):
-		WorkerThreadPool.wait_for_task_completion(_task_id)
-		_task_id = -1
-		_pictures[_drawing] = ImageTexture.create_from_image(_image)
-		refresh()  # zeigt das Bild – oder beginnt mit dem anderen, falls man inzwischen gewechselt hat
-	if visible:
-		_overlay.queue_redraw()
-
-
-func _start_drawing() -> void:
-	var world: GameWorld = get_tree().get_first_node_in_group(GameWorld.GROUP) as GameWorld
-	var streamer: WorldStreamer = world.streamer if world != null else null
-	if streamer == null or streamer.sampler == null:
-		_status.text = "Hier gibt es keine Karte."
+	if not visible:
 		return
-	var sampler: TerrainSampler = streamer.sampler.for_thread()
-	_drawing = _map()
-	_task_id = WorkerThreadPool.add_task(func() -> void: _image = MapImage.build(sampler, _drawing))
+	if _follows and _player_place() != Vector2.INF:
+		_center = _player_place()
+	var world: GameWorld = _world()
+	if world != null:
+		_missing = _tiles.work(world.streamer, visible_area(), _level(), _is_shown)
+	_show_status()
+	_canvas.queue_redraw()
 
 
-func _draw_overlay() -> void:
+func _exit_tree() -> void:
+	_tiles.finish()
+
+
+func _world() -> GameWorld:
+	var world: GameWorld = GameWorld.of(self)
+	return world if world != null and world.streamer.sampler != null else null
+
+
+# Liegt das Tannental offen da, weil eine Aufgabe eine Stelle darauf sucht?
+func _shows_valley() -> bool:
+	return find_map_objective() != null
+
+
+func _valley() -> Rect2:
+	return Rect2(GameData.map.area_min, GameData.map.area_max - GameData.map.area_min)
+
+
+# Ist in diesem Teil der Welt etwas zu sehen?
+func _is_shown(rect: Rect2) -> bool:
+	return Client.get_explored().knows_any(rect) or (_shows_valley() and _valley().intersects(rect))
+
+
+## Liegt diese Stelle nicht im Nebel?
+func is_known(place: Vector2) -> bool:
+	return Client.get_explored().knows(place) or (_shows_valley() and _valley().has_point(place))
+
+
+# --------------------------------------------------------------------------------------------
+# Zeichnen (alles auf _canvas, von unten nach oben)
+# --------------------------------------------------------------------------------------------
+
+func _draw_map() -> void:
 	var map: MapData = _map()
 	var font: Font = get_theme_default_font()
-	var area: Vector2 = map.area_max - map.area_min
-	var scale: float = _map_size / area.x
-	# Raster mit Buchstaben (West → Ost) und Zahlen (Nord → Süd).
-	var columns: int = ceili(area.x / map.grid_spacing)
-	var rows: int = ceili(area.y / map.grid_spacing)
-	for index: int in columns + 1:
-		var x: float = index * map.grid_spacing * scale
-		_overlay.draw_line(Vector2(x, 0), Vector2(x, _map_size), Color(0.2, 0.25, 0.45, 0.35), 1.0)
-	for index: int in rows + 1:
-		var y: float = index * map.grid_spacing * scale
-		_overlay.draw_line(Vector2(0, y), Vector2(_map_size, y), Color(0.2, 0.25, 0.45, 0.35), 1.0)
-	for index: int in columns:
-		_overlay.draw_string(font, Vector2((index + 0.5) * map.grid_spacing * scale - 5, 16),
-			char(65 + index), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.2, 0.25, 0.45))
-	for index: int in rows:
-		_overlay.draw_string(font, Vector2(4, (index + 0.5) * map.grid_spacing * scale + 5),
-			str(index + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.2, 0.25, 0.45))
-	# Ortsnamen
-	for place: String in map.labels:
-		var point: Vector2 = MapImage.to_map(map, Vector3(map.labels[place].x, 0, map.labels[place].y)) * _map_size
-		var width: float = font.get_string_size(place, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
-		_overlay.draw_string_outline(font, point - Vector2(width * 0.5, 0), place, HORIZONTAL_ALIGNMENT_LEFT,
-			-1, 15, 4, Color(1, 1, 1, 0.8))
-		_overlay.draw_string(font, point - Vector2(width * 0.5, 0), place, HORIZONTAL_ALIGNMENT_LEFT, -1, 15,
-			Color(0.15, 0.12, 0.1))
-		if map.label_icons.has(place):
-			_draw_mark(map.label_icons[place], point - Vector2(0, 14 + PLACE_ICON_SIZE * 0.5), PLACE_ICON_SIZE)
-	if map.show_villages:
-		_draw_villages(map, font)
+	_canvas.draw_rect(Rect2(Vector2.ZERO, Vector2.ONE * _map_size), MapImage.MEADOW.lerp(CONFIG.fog_color, 0.5))
+	for level: int in [1, _level()] if _level() == 0 else [1]:  # solange die feinen Stücke fehlen, stehen die groben da
+		_draw_tiles(level)
+	_draw_fog()
+	_draw_grid(font)
+	_draw_labels(map, font)
+	if map.show_villages or _level() == 0:
+		_draw_villages(font)
 	if map.show_npcs:
 		_draw_npcs(map, font)
 	if map.show_story_sites:
-		_draw_story_sites(map, font)
+		_draw_story_sites(font)
 	if map.show_quest_targets:
-		_draw_quest_targets(map, font)
-	_draw_clicked(map)
-	_draw_guide(map)
-	_draw_player(map)
-	_draw_scale_and_north(map, scale, font)
+		_draw_quest_targets(font)
+	_draw_clicked()
+	_draw_guide()
+	_draw_player()
+	_draw_scale_and_north(font)
+
+
+func _draw_tiles(level: int) -> void:
+	var pictures: Dictionary[Vector3i, ImageTexture] = _tiles.pictures_in(visible_area(), level)
+	for key: Vector3i in pictures:
+		var rect: Rect2 = MapTiles.rect_of(key)
+		var from: Vector2 = to_panel(rect.position).round()
+		_canvas.draw_texture_rect(pictures[key], Rect2(from, to_panel(rect.end).round() - from), false)
+
+
+# Rund um das offene Tannental liegt der Nebel in vier Streifen, sonst überall.
+func _draw_fog() -> void:
+	var area: Rect2 = visible_area()
+	var parts: Array[Rect2] = [area]
+	if _shows_valley() and _valley().intersects(area):
+		var hole: Rect2 = _valley().intersection(area)
+		parts = [Rect2(area.position, Vector2(area.size.x, hole.position.y - area.position.y)),
+			Rect2(Vector2(area.position.x, hole.end.y), Vector2(area.size.x, area.end.y - hole.end.y)),
+			Rect2(Vector2(area.position.x, hole.position.y), Vector2(hole.position.x - area.position.x, hole.size.y)),
+			Rect2(Vector2(hole.end.x, hole.position.y), Vector2(area.end.x - hole.end.x, hole.size.y))]
+		for part: Rect2 in parts:
+			if part.has_area():
+				_canvas.draw_rect(Rect2(to_panel(part.position), part.size * _scale()), CONFIG.fog_color)
+		return
+	_fog.draw(_canvas, Client.get_explored(), area, _scale(), Vector2.ZERO, CONFIG.fog_color)
+
+
+# Rasterweite: im Tal die Planquadrate, sonst so weit, dass die Linien nicht zu eng stehen.
+func _grid_spacing() -> float:
+	for spacing: float in [GameData.map.grid_spacing, 500.0, 1000.0]:
+		if spacing * _scale() >= 45.0:
+			return spacing
+	return 2000.0
+
+
+# Im Tannental heissen die Planquadrate A1 bis H8 (Buchstaben von West nach Ost, Zahlen von Nord nach Süd).
+func _draw_grid(font: Font) -> void:
+	var spacing: float = _grid_spacing()
+	var area: Rect2 = visible_area()
+	for column: int in range(ceili(area.position.x / spacing), floori(area.end.x / spacing) + 1):
+		var x: float = roundf(to_panel(Vector2(column * spacing, 0)).x)
+		_canvas.draw_line(Vector2(x, 0), Vector2(x, _map_size), Color(GRID_COLOR, 0.35), 1.0)
+	for row: int in range(ceili(area.position.y / spacing), floori(area.end.y / spacing) + 1):
+		var y: float = roundf(to_panel(Vector2(0, row * spacing)).y)
+		_canvas.draw_line(Vector2(0, y), Vector2(_map_size, y), Color(GRID_COLOR, 0.35), 1.0)
+	var map: MapData = GameData.map
+	if spacing != map.grid_spacing:
+		return
+	for index: int in roundi(_valley().size.x / spacing):
+		var middle: Vector2 = to_panel(map.area_min + Vector2.ONE * (index + 0.5) * spacing)
+		if middle.x > 0.0 and middle.x < _map_size:
+			_draw_text(font, Vector2(middle.x - 5.0, 16.0), char(65 + index), 14, GRID_COLOR)
+		if middle.y > 0.0 and middle.y < _map_size:
+			_draw_text(font, Vector2(4.0, middle.y + 5.0), str(index + 1), 14, GRID_COLOR)
+
+
+func _draw_text(font: Font, place: Vector2, text: String, font_size: int, color: Color, outline: int = 4) -> void:
+	_canvas.draw_string_outline(font, place, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, outline, Color(1, 1, 1, 0.8))
+	_canvas.draw_string(font, place, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
+
+
+func _draw_labels(map: MapData, font: Font) -> void:
+	for place: String in map.labels:
+		if not is_known(map.labels[place]):
+			continue
+		var point: Vector2 = to_panel(map.labels[place])
+		var width: float = font.get_string_size(place, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+		_draw_text(font, point - Vector2(width * 0.5, 0), place, 15, INK_COLOR)
+		if map.label_icons.has(place):
+			_draw_mark(map.label_icons[place], point - Vector2(0, 14 + PLACE_ICON_SIZE * 0.5), PLACE_ICON_SIZE)
 
 
 # Kreuz an der zuletzt angeklickten Stelle.
-func _draw_clicked(map: MapData) -> void:
+func _draw_clicked() -> void:
 	if _clicked == Vector2.INF or find_map_objective() == null:
 		return
-	var point: Vector2 = MapImage.to_map(map, Vector3(_clicked.x, 0, _clicked.y)) * _map_size
+	var point: Vector2 = to_panel(_clicked)
 	for arm: Vector2 in [Vector2(7, 7), Vector2(7, -7)]:
-		_overlay.draw_line(point - arm, point + arm, Color.WHITE, 6.0, true)
-		_overlay.draw_line(point - arm, point + arm, Color(0.75, 0.15, 0.1), 3.0, true)
+		_canvas.draw_line(point - arm, point + arm, Color.WHITE, 6.0, true)
+		_canvas.draw_line(point - arm, point + arm, Color(0.75, 0.15, 0.1), 3.0, true)
 
 
 # Das nächste Dorf (Taste N oder Knopf): Ring darum und eine Linie dorthin.
-func _draw_guide(map: MapData) -> void:
+func _draw_guide() -> void:
 	var guide: VillageGuide = VillageGuide.of(self)
-	var player: Node3D = get_tree().get_first_node_in_group(Player.LOCAL_GROUP) as Node3D
-	if guide == null or guide.village == null or player == null:
+	if guide == null or guide.village == null or _player_place() == Vector2.INF:
 		return
-	var whole := Rect2(0, 0, _map_size, _map_size)
-	var from: Vector2 = MapImage.to_map(map, player.global_position) * _map_size
-	var to: Vector2 = MapImage.to_map(map, Vector3(guide.village.center.x, 0, guide.village.center.y)) * _map_size
-	if not whole.has_point(from):
-		return
-	if whole.has_point(to):
-		_overlay.draw_arc(to, 11.0, 0.0, TAU, 28, VillageGuide.COLOR, 3.0, true)
-	else:  # ausserhalb dieser Karte: Linie bis an den Rand
-		for step: int in range(100, 0, -1):
-			if whole.has_point(from.lerp(to, step / 100.0)):
-				to = from.lerp(to, step / 100.0)
-				break
-	_overlay.draw_dashed_line(from, to, VillageGuide.COLOR.darkened(0.25), 2.5, 9.0)
+	var to: Vector2 = to_panel(guide.village.center)
+	_canvas.draw_arc(to, 11.0, 0.0, TAU, 28, VillageGuide.COLOR, 3.0, true)
+	_canvas.draw_dashed_line(to_panel(_player_place()), to, VillageGuide.COLOR.darkened(0.25), 2.5, 9.0)
 
 
 # Besuchte Dörfer mit Namen, die anderen als blasser Punkt.
-func _draw_villages(map: MapData, font: Font) -> void:
+func _draw_villages(font: Font) -> void:
 	for mark: Dictionary in village_marks():
-		var point: Vector2 = MapImage.to_map(map, mark["position"]) * _map_size
+		var point: Vector2 = to_panel(Vector2(mark["position"].x, mark["position"].z))
 		var known: bool = mark["known"]
-		_overlay.draw_circle(point, 4.5 if known else 3.0, Color(0.75, 0.2, 0.12) if known else Color(0.35, 0.28, 0.22, 0.8))
-		_overlay.draw_circle(point, 4.5 if known else 3.0, Color.WHITE, false, 1.0)
+		_canvas.draw_circle(point, 4.5 if known else 3.0, Color(0.75, 0.2, 0.12) if known else Color(0.35, 0.28, 0.22, 0.8))
+		_canvas.draw_circle(point, 4.5 if known else 3.0, Color.WHITE, false, 1.0)
 		if known:
 			var width: float = font.get_string_size(mark["label"], HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
-			var place := Vector2(clampf(point.x - width * 0.5, 2.0, _map_size - width - 2.0), point.y - 7.0)
-			_overlay.draw_string_outline(font, place, mark["label"], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 4, Color(1, 1, 1, 0.8))
-			_overlay.draw_string(font, place, mark["label"], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, INK_COLOR)
+			_draw_text(font, Vector2(clampf(point.x - width * 0.5, 2.0, _map_size - width - 2.0), point.y - 7.0), mark["label"], 12, INK_COLOR)
 
 
-## Dörfer auf der Karte des Landes: je {position (Vector3), label (Name), known (true = schon besucht)}.
+## Entdeckte Dörfer im Ausschnitt: je {position (Vector3), label (Name), known (true = schon besucht)}.
 func village_marks() -> Array[Dictionary]:
 	var marks: Array[Dictionary] = []
-	var world: GameWorld = get_tree().get_first_node_in_group(GameWorld.GROUP) as GameWorld
+	var world: GameWorld = _world()
 	var state: PlayerState = Client.get_state()
-	if world == null or world.streamer.sampler == null or world.streamer.sampler.planner == null:
+	if world == null or world.streamer.sampler.planner == null:
 		return marks
-	var area := Rect2(GameData.world_map.area_min, GameData.world_map.area_max - GameData.world_map.area_min)
-	for plan: SettlementPlan in world.streamer.sampler.planner.settlements_in(area):
-		marks.append({"position": Vector3(plan.center.x, 0, plan.center.y), "label": plan.name,
-			"known": state != null and state.progression.get_stat("discovery:" + plan.id()) > 0})
+	for plan: SettlementPlan in world.streamer.sampler.planner.settlements_in(visible_area()):
+		var is_visited: bool = state != null and state.progression.get_stat("discovery:" + plan.id()) > 0
+		if is_visited or is_known(plan.center):
+			marks.append({"position": Vector3(plan.center.x, 0, plan.center.y), "label": plan.name, "known": is_visited})
 	return marks
 
 
 # Zeichnet eine Markierung mit der Mitte an diesem Punkt.
-func _draw_mark(icon: Texture2D, middle: Vector2, size: float) -> void:
-	_overlay.draw_texture_rect(icon, Rect2(middle - Vector2.ONE * size * 0.5, Vector2.ONE * size), false)
+func _draw_mark(icon: Texture2D, middle: Vector2, side: float) -> void:
+	_canvas.draw_texture_rect(icon, Rect2(middle - Vector2.ONE * side * 0.5, Vector2.ONE * side), false)
 
 
 func _draw_npcs(map: MapData, font: Font) -> void:
@@ -290,52 +471,43 @@ func _draw_npcs(map: MapData, font: Font) -> void:
 	# darunter hin – wo zuerst Platz ist. Ist nirgends Platz (viele Figuren auf einem Fleck), bleibt es beim Punkt.
 	var used: Array[Rect2] = []
 	for place: String in map.labels:
-		var place_point: Vector2 = MapImage.to_map(map, Vector3(map.labels[place].x, 0, map.labels[place].y)) * _map_size
 		var place_width: float = font.get_string_size(place, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
-		used.append(Rect2(place_point + Vector2(-place_width * 0.5, -13), Vector2(place_width, 16)))
+		used.append(Rect2(to_panel(map.labels[place]) + Vector2(-place_width * 0.5, -13), Vector2(place_width, 16)))
 	for npc: Npc in npc_positions():
-		var point: Vector2 = MapImage.to_map(map, npc.global_position) * _map_size
-		_overlay.draw_circle(point, 4.0, color)
-		_overlay.draw_circle(point, 4.0, Color.WHITE, false, 1.5)
+		var point: Vector2 = to_panel(Vector2(npc.global_position.x, npc.global_position.z))
+		_canvas.draw_circle(point, 4.0, color)
+		_canvas.draw_circle(point, 4.0, Color.WHITE, false, 1.5)
 		var name_text: String = npc.data.display_name
-		var size: Vector2 = Vector2(font.get_string_size(name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x, 13)
-		var corner := Vector2.INF
-		for offset: Vector2 in [Vector2(7, -7), Vector2(-7 - size.x, -7), Vector2(-size.x * 0.5, -20),
-				Vector2(-size.x * 0.5, 6), Vector2(7, -20), Vector2(7, 6)]:
-			var candidate := Rect2(point + offset, size)
+		var text_size: Vector2 = Vector2(font.get_string_size(name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x, 13)
+		for offset: Vector2 in [Vector2(7, -7), Vector2(-7 - text_size.x, -7), Vector2(-text_size.x * 0.5, -20),
+				Vector2(-text_size.x * 0.5, 6), Vector2(7, -20), Vector2(7, 6)]:
+			var candidate := Rect2(point + offset, text_size)
 			if not used.any(func(rect: Rect2) -> bool: return rect.intersects(candidate)):
-				corner = candidate.position
+				used.append(candidate)
+				_draw_text(font, candidate.position + Vector2(0, 11), name_text, 12, color, 3)
 				break
-		if corner == Vector2.INF:
-			continue
-		used.append(Rect2(corner, size))
-		var baseline: Vector2 = corner + Vector2(0, 11)
-		_overlay.draw_string_outline(font, baseline, name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 3,
-			Color(1, 1, 1, 0.8))
-		_overlay.draw_string(font, baseline, name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, color)
 
 
-## Figuren, die auf der Karte erscheinen: sichtbar und innerhalb des Kartenausschnitts.
+## Figuren, die auf der Karte erscheinen: im Ausschnitt und nicht im Nebel.
 func npc_positions() -> Array[Npc]:
 	var result: Array[Npc] = []
-	var map: MapData = _map()
+	var area: Rect2 = visible_area()
 	for npc: Npc in get_tree().get_nodes_in_group(Npc.GROUP):
-		var position := Vector2(npc.global_position.x, npc.global_position.z)
-		if npc.is_visible_in_tree() and position.x >= map.area_min.x and position.y >= map.area_min.y \
-				and position.x <= map.area_max.x and position.y <= map.area_max.y:
+		var place := Vector2(npc.global_position.x, npc.global_position.z)
+		if npc.is_visible_in_tree() and area.has_point(place) and is_known(place):
 			result.append(npc)
 	return result
 
 
-func _draw_quest_targets(map: MapData, font: Font) -> void:
+# Ziele ausserhalb des Ausschnitts stehen am Rand.
+func _draw_quest_targets(font: Font) -> void:
 	var number: int = 0
 	for target: Vector3 in quest_targets():
 		number += 1
-		var point: Vector2 = MapImage.to_map(map, target) * _map_size
-		_draw_mark(TARGET_ICON, point - Vector2(0, MARK_SIZE * 0.48), MARK_SIZE)  # die Spitze zeigt auf das Ziel
-		_overlay.draw_string_outline(font, point + Vector2(12, -14), str(number), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 4, Color(1, 1, 1, 0.8))
-		_overlay.draw_string(font, point + Vector2(12, -14), str(number), HORIZONTAL_ALIGNMENT_LEFT, -1, 16,
-			Color(0.75, 0.15, 0.1))
+		var point: Vector2 = to_panel(Vector2(target.x, target.z))
+		var edge: Vector2 = point.clamp(Vector2(14, 30), Vector2(_map_size - 26, _map_size - 4))
+		_draw_mark(TARGET_ICON, edge - Vector2(0, MARK_SIZE * 0.48), MARK_SIZE)  # die Spitze zeigt auf das Ziel
+		_draw_text(font, edge + Vector2(12, -14), str(number), 16, Color(0.75, 0.15, 0.1))
 
 
 ## Ziele laufender «Gehe zu»-Aufgaben als Weltpositionen (aus den Quest-Orten in der Welt).
@@ -358,22 +530,22 @@ func quest_targets() -> Array[Vector3]:
 	return targets
 
 
-# Jeder Ort mit der Markierung «Fundort» und seinem Namen (unentdeckt: «?»).
-func _draw_story_sites(map: MapData, font: Font) -> void:
+# Jeder Ort mit der Markierung «Fundort» und seinem Namen (unentdeckt: «?», und nur, wo kein Nebel mehr liegt).
+func _draw_story_sites(font: Font) -> void:
 	for mark: Dictionary in story_site_marks():
-		var map_point: Vector2 = MapImage.to_map(map, mark["position"]).clamp(Vector2.ZERO, Vector2.ONE)
-		var foot: Vector2 = map_point * _map_size
+		var place := Vector2(mark["position"].x, mark["position"].z)
+		if not mark["known"] and not is_known(place):
+			continue
+		var foot: Vector2 = to_panel(place)
 		_draw_mark(SITE_ICON, foot, MARK_SIZE * 0.85)
 		var text: String = mark["label"] if mark["known"] else "?"
-		var size: int = 14 if mark["known"] else 17
+		var font_size: int = 14 if mark["known"] else 17
 		# Name rechts von der Markierung – oder links, wenn er sonst über den Kartenrand hinausragt.
-		var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-		var place := foot + Vector2(14, 5)
-		if place.x + width > _map_size:
-			place.x = foot.x - 14 - width
-		_overlay.draw_string_outline(font, place, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 4,
-			Color(1, 1, 1, 0.8))
-		_overlay.draw_string(font, place, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, INK_COLOR)
+		var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+		var start := foot + Vector2(14, 5)
+		if start.x + width > _map_size:
+			start.x = foot.x - 14 - width
+		_draw_text(font, start, text, font_size, INK_COLOR)
 
 
 ## Orte der endlosen Geschichte, die für den eigenen Spieler in der Welt stehen (für Karte und Tests):
@@ -389,44 +561,32 @@ func story_site_marks() -> Array[Dictionary]:
 		var plan: Dictionary = weaver.describe(quest_id)
 		if plan.is_empty():
 			continue
-		var position: Vector2 = StorySites.place_of(get_tree(), plan["position"])
-		marks.append({"id": quest_id, "position": Vector3(position.x, 0, position.y),
+		var place: Vector2 = StorySites.place_of(get_tree(), plan["position"])
+		marks.append({"id": quest_id, "position": Vector3(place.x, 0, place.y),
 			"label": String(plan["values"]["Ort"]), "known": state.quest_log.is_active(quest_id)})
 	return marks
 
 
-func _draw_player(map: MapData) -> void:
-	var player: Node3D = get_tree().get_first_node_in_group(Player.LOCAL_GROUP) as Node3D
+func _draw_player() -> void:
+	if _player_place() == Vector2.INF:
+		return
+	var point: Vector2 = to_panel(_player_place())
 	var camera: Camera3D = get_viewport().get_camera_3d()
-	if player == null:
-		return
-	var position: Vector3 = player.global_position
-	if StoryInstances.is_instance_position(position):
-		return
-	var point: Vector2 = MapImage.to_map(map, position) * _map_size
-	if not Rect2(0, 0, _map_size, _map_size).has_point(point):
-		return  # ausserhalb dieser Karte, siehe «Ganzes Land»
-	var heading: float = 0.0
-	if camera != null:
-		heading = deg_to_rad(MapImage.heading_of(-camera.global_basis.z))
+	var heading: float = deg_to_rad(MapImage.heading_of(-camera.global_basis.z)) if camera != null else 0.0
 	var tip := Vector2(0, -14).rotated(heading)
 	var left := Vector2(-8, 9).rotated(heading)
 	var right := Vector2(8, 9).rotated(heading)
-	_overlay.draw_colored_polygon(PackedVector2Array([point + tip, point + left, point + right]),
-		Color(0.9, 0.2, 0.15))
-	_overlay.draw_polyline(PackedVector2Array([point + tip, point + left, point + right, point + tip]),
-		Color.WHITE, 2.0, true)
+	_canvas.draw_colored_polygon(PackedVector2Array([point + tip, point + left, point + right]), Color(0.9, 0.2, 0.15))
+	_canvas.draw_polyline(PackedVector2Array([point + tip, point + left, point + right, point + tip]), Color.WHITE, 2.0, true)
 
 
-func _draw_scale_and_north(map: MapData, scale: float, font: Font) -> void:
-	var origin := Vector2(_map_size - 150, _map_size - 24)
-	var length: float = map.scale_bar * scale
-	_overlay.draw_rect(Rect2(origin, Vector2(length, 6)), Color(0.15, 0.12, 0.1))
-	_overlay.draw_rect(Rect2(origin, Vector2(length * 0.5, 6)), Color.WHITE)
-	_overlay.draw_string(font, origin + Vector2(0, -6), "0 – %d m" % map.scale_bar, HORIZONTAL_ALIGNMENT_LEFT, -1,
-		13, Color(0.15, 0.12, 0.1))
+func _draw_scale_and_north(font: Font) -> void:
+	var meters: float = _grid_spacing()
+	var length: float = meters * _scale()
+	var origin := Vector2(_map_size - length - 16.0, _map_size - 18.0)
+	_canvas.draw_rect(Rect2(origin, Vector2(length, 6)), INK_COLOR)
+	_canvas.draw_rect(Rect2(origin, Vector2(length * 0.5, 6)), Color.WHITE)
+	_draw_text(font, origin + Vector2(0, -6), "0 – %d m" % meters, 13, INK_COLOR)
 	var north := Vector2(_map_size - 30, 44)
-	_overlay.draw_colored_polygon(PackedVector2Array([north + Vector2(0, -22), north + Vector2(-9, 6),
-		north + Vector2(9, 6)]), Color(0.15, 0.12, 0.1))
-	_overlay.draw_string(font, north + Vector2(-6, 26), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 18,
-		Color(0.15, 0.12, 0.1))
+	_canvas.draw_colored_polygon(PackedVector2Array([north + Vector2(0, -22), north + Vector2(-9, 6), north + Vector2(9, 6)]), INK_COLOR)
+	_draw_text(font, north + Vector2(-6, 26), "N", 18, INK_COLOR)

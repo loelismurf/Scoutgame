@@ -180,7 +180,7 @@ func test_6_map_and_compass() -> void:
 	assert_almost_eq(MapImage.bearing(Vector3.ZERO, Vector3(0, 0, -10)), 0.0, 0.01, "Norden = −z")
 	assert_almost_eq(MapImage.bearing(Vector3.ZERO, Vector3(10, 0, 0)), 90.0, 0.01, "Osten = +x")
 	assert_almost_eq(MapImage.heading_of(Vector3(0, 0, 1)), 180.0, 0.01, "Süden")
-	var panel: MapPanel = _main.get_node("HUD/Root/Menus/MapPanel")
+	var panel: MapPanel = _main.get_node("HUD/Root/SideMenus/MapPanel")
 	_state().quest_log.load_from_dict({"active": {"main_3_1": {"step": 1, "progress": 0}}})
 	assert_eq(panel.quest_targets().size(), 1, "das Wegzeichen ist auf der Karte markiert")
 	var compass: CompassStrip = _main.get_node("HUD").find_child("CompassStrip", true, false)
@@ -206,7 +206,7 @@ func test_7_bearings_in_chapter_3_match_the_world() -> void:
 
 func test_8_compass_puzzle_has_no_marker_until_the_hint() -> void:
 	var markers: QuestMarkers = _main.get_node("QuestMarkers")
-	var panel: MapPanel = _main.get_node("HUD/Root/Menus/MapPanel")
+	var panel: MapPanel = _main.get_node("HUD/Root/SideMenus/MapPanel")
 	var compass: CompassStrip = _main.get_node("HUD").find_child("CompassStrip", true, false)
 	_state().quest_log.load_from_dict({"active": {"main_3_2": {"step": 0, "progress": 0}}})
 	markers.refresh()

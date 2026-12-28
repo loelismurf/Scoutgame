@@ -314,8 +314,8 @@ Bauen und Verein
 Welt und Karte
 - [x] Strassennetz durchgehend verbunden → [Welt und Zonen](documentation/architecture/welt-und-zonen.md), E-126
 - [x] Endlose Welt aus dem Seed, Dörfer mit Weg dorthin und Dorfkern mit Werkbank (E-126)
-- [ ] Karte zeigt nur, was man selbst oder der Verein gefunden hat
-- [ ] Weniger Wegpunkte, ruhigere Entfernungszahl, Gehen mit offener Karte
+- [x] Karte zeigt nur, was man selbst oder der Verein gefunden hat → [Karte](documentation/gameplay/minispiele.md#2-karte-taste-m), E-127
+- [x] Weniger Wegpunkte, ruhigere Entfernungszahl, Gehen mit offener Karte → [Orientierung](documentation/gameplay/orientierung.md)
 
 Werkzeuge, Bewegung, Geschichte
 - [ ] Taschenlampe als Gegenstand
@@ -485,3 +485,4 @@ Werkzeuge, Bewegung, Geschichte
 | 2026-12-28 | Pfadibüchlein: Theorie zu allen 23 Kursen und 112 Wissensfragen, erreichbar im Pausenmenü, am Übungsposten und im Pfadipass. Erste Hilfe: Texte auf die Ampel ziehen, Notruf als Ablauf in fünf Schritten | Betroffene Tests bestanden, Fenster im Bild geprüft |
 | 2026-12-28 | Bauen: Grundstücke je 8 m breiter (Pfadiheim 36 m, Eigenheim 24 m), Vereinsräume nur im Pfadiheim, Häkchen erst beim gebauten Geschoss. Pfadiheim kostet mehr und braucht die Vereinskasse, in die alle einzahlen; Vereinskiste auf dem Lagerplatz und am Gartentor. Baumenü nach Ort (E-125) | Betroffene Tests bestanden (`test_homes`, `test_free_homes`, `test_home_data`, `test_guilds`) |
 | 2026-12-28 | Endloses Land: Jedes Abenteuer würfelt seine eigene Zahl, 62 km in jede Richtung, Dörfer unregelmässig, alle über Strassen verbunden, Werkbank in jedem Dorf (E-126). Strassenbelag ohne Lücken, auch in der Ferne. Wegzeiger: höchstens drei, ruhige Zahl, «!» nur in der Nähe | Betroffene Tests bestanden, Strassen im Bild geprüft; Verbindung in 9 Ländern nachgerechnet |
+| 2026-12-28 | Karte mit Nebel über allem Unentdeckten (eigene Entdeckungen und die des Vereins), verschieben und zoomen, weitergehen mit offener Karte (E-127) | Betroffene Tests bestanden (neu `test_explored_map`, `test_map_fog`), Karte im Bild geprüft |

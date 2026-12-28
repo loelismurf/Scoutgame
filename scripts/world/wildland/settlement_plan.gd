@@ -5,6 +5,9 @@ extends RefCounted
 
 enum Kind { HAMLET, VILLAGE, ALP }
 
+## Antwort von cell_of, wenn der Schlüssel zu keinem Dorf gehört.
+const NO_CELL: Vector2i = Vector2i.MAX
+
 ## Ein Bauplatz: welches Haus (Nummer in WildlandData.houses), Mitte und Drehung.
 class Lot:
 	var house: int = 0
@@ -37,6 +40,14 @@ var entrances: PackedVector2Array = []
 ## Eindeutiger Schlüssel, z. B. «dorf_3_-2» (Entdeckungen, Knotennamen).
 func id() -> String:
 	return "dorf_%d_%d" % [cell.x, cell.y]
+
+
+## Das Feld zu einem solchen Schlüssel.
+static func cell_of(village_id: String) -> Vector2i:
+	var parts: PackedStringArray = village_id.split("_")
+	if parts.size() != 3 or parts[0] != "dorf" or not parts[1].is_valid_int() or not parts[2].is_valid_int():
+		return NO_CELL
+	return Vector2i(int(parts[1]), int(parts[2]))
 
 
 ## So viele Häuser stehen an diesem Spieltag.

@@ -64,7 +64,7 @@ Erste Hilfe, Übermitteln und Draussen sein: [Ausbildung und Kurse](ausbildung-u
 
 ## 2. Karte (Taste M)
 
-`MapPanel` hat zwei Ansichten: «Tannental» und «Ganzes Land» (`data/map/world_map.tres`, mit allen Dörfern, E-057). Es zeigt eine Wanderkarte des Tals: Farben wie auf einer Landeskarte (Wiese, Wald, Fels, Schnee,
+`MapPanel` zeigt eine Wanderkarte: Farben wie auf einer Landeskarte (Wiese, Wald, Fels, Schnee,
 Wasser), Schummerung mit Licht von Nordwesten, Höhenlinien (jede fünfte dicker), Wege und Bäche, Raster
 mit Planquadraten (A–H, 1–8), Massstab, Nordpfeil, Ortsnamen, eigene Position (Pfeil in Blickrichtung) und
 die Ziele laufender «Gehe zu»-Aufgaben (rote Kreise, z. B. die Wegzeichen in Kapitel 3). Dazu kommen die
@@ -72,8 +72,26 @@ Orte der endlosen Geschichte als kleine Wimpel: unentdeckte nur mit «?», entde
 mit Namen ([Endlose Geschichte](endlose-geschichte.md)). Blaue Punkte mit Namen zeigen, wo die Figuren gerade sind
 (sie gehen nach ihrem [Tagesplan](alltagssysteme.md) umher).
 
-Das Bild wird **aus dem Gelände gezeichnet** (`MapImage.build`, gleiche Daten wie die 3D-Welt), beim
-ersten Öffnen im Hintergrund. Ändert sich das Gelände in `data/world/`, stimmt die Karte automatisch.
+**Ausschnitt:** Die Knöpfe zeigen das Tannental, die Umgebung (1 km, die Figur bleibt in der Mitte) oder das ganze Land (5 km). Mit gedrückter
+linker Maustaste verschiebt man, mit dem Mausrad oder Bild hoch / Bild runter zoomt man (250 m bis 12 km). Ab 2,4 km gilt die Übersicht mit den Dörfern.
+
+**Nebel (E-127):** Man sieht nur, was man selbst oder jemand aus dem Verein entdeckt hat; rund um jede Figur werden 110 m frei. Ortsnamen, Leute,
+Dörfer und Fundorte im Nebel fehlen auch, dasselbe gilt für die Minikarte. Ziele von Aufgaben stehen immer da. Sucht eine Aufgabe eine Stelle auf der
+Karte, liegt das ganze Tannental offen. Wer einen Verein verlässt, behält die eigenen Entdeckungen.
+
+**Gehen mit offener Karte:** Die Karte liegt rechts, die Figur läuft links daneben weiter; auch schwimmen, reiten und paddeln geht. Die rechte Maustaste
+neben der Karte dreht die Kamera. Alle anderen Fenster halten die Figur an (`MenuPanel.lets_walk`).
+
+| Teil | Datei |
+|---|---|
+| Fenster, Markierungen, Verschieben und Zoomen | `scripts/ui/map_panel.gd` |
+| Kartenbild in Stücken, im Hintergrund gezeichnet | `scripts/map/map_tiles.gd`, `map_image.gd` |
+| Was entdeckt ist (ein Bit pro Feld von 32 m) | `scripts/map/explored_map.gd`, gezeichnet von `fog_layer.gd` |
+| Server: wer deckt was auf, Karte des Vereins | `scripts/map/exploration_service.gd` |
+| Werte: Umkreis, Farbe des Nebels, Ausschnitte, Schärfe | `data/map/map_view.tres` |
+
+Das Bild wird **aus dem Gelände gezeichnet** (`MapImage.build`, gleiche Daten wie die 3D-Welt). Ändert sich das Gelände in `data/world/`,
+stimmt die Karte automatisch.
 
 Die Karte passt sich der Fensterhöhe an (`MapPanel._fit_map`, 300 bis 600 Punkte), damit man nie scrollen muss.
 

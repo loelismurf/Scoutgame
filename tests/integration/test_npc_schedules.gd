@@ -225,6 +225,9 @@ func test_6_map_shows_where_people_are() -> void:
 		if node is MapPanel:
 			map = node as MapPanel
 	assert_not_null(map, "Kartenfenster gefunden")
+	map.refresh()
+	assert_true(map.npc_positions().size() < 10, "im Nebel sieht man niemanden")
+	Server.exploration.reveal_valley(PLAYER_ID)
 	var names: Array[String] = []
 	for npc: Npc in map.npc_positions():
 		names.append(npc.data.id)

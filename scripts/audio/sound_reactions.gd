@@ -24,6 +24,7 @@ func _ready() -> void:
 	Client.quests_changed.connect(_on_progress)
 	Client.progression_changed.connect(_on_progress)
 	Events.menu_toggled.connect(func(is_open: bool) -> void: Sounds.play(&"ui_open" if is_open else &"ui_close"))
+	Events.map_toggled.connect(func(is_open: bool) -> void: Sounds.play(&"ui_open" if is_open else &"ui_close"))
 	Events.system_message.connect(func(_text: String) -> void: Sounds.play(&"notice"))
 
 

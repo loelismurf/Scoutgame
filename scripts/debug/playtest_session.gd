@@ -47,6 +47,7 @@ func _ready() -> void:
 	Events.dialog_requested.connect(_on_dialog_requested)
 	Events.crafting_requested.connect(_on_crafting_requested)
 	Events.menu_toggled.connect(_on_menu_toggled)
+	Events.map_toggled.connect(_on_menu_toggled)
 	Events.build_mode_changed.connect(_on_build_mode_changed)
 	write("Spieltest gestartet")
 

@@ -16,6 +16,9 @@ const SIDE_MARGIN: float = 40.0
 ## Breite des Fensters.
 @export var panel_width: float = 560.0
 
+## Kann man weitergehen, während dieses Fenster offen ist? (Karte)
+var lets_walk: bool = false
+
 var _title_label: Label
 var _content: VBoxContainer
 var _frame_scroll: ScrollContainer

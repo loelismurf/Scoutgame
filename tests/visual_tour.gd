@@ -347,7 +347,7 @@ func _run() -> void:
 	state.quest_log.load_from_dict({"active": {"main_3_1": {"step": 1, "progress": 0}}})
 	await _view(Vector3(-150, 0, -50), Vector3(-0.9, 0, 0.5), "33_kompass_fuchsenwald")
 	await _tour_compass_puzzle(state)
-	var map_panel: MapPanel = _main.get_node("HUD/Root/Menus/MapPanel")
+	var map_panel: MapPanel = _main.get_node("HUD/Root/SideMenus/MapPanel")
 	_hud.open_panel(map_panel)
 	while not map_panel.is_ready():
 		await _frames(5)
@@ -681,7 +681,7 @@ func _tour_endless(state: PlayerState) -> void:
 
 
 func _map_shot(file_name: String) -> void:
-	var map_panel: MapPanel = _main.get_node("HUD/Root/Menus/MapPanel")
+	var map_panel: MapPanel = _main.get_node("HUD/Root/SideMenus/MapPanel")
 	_hud.open_panel(map_panel)
 	while not map_panel.is_ready():
 		await _frames(5)
@@ -1247,7 +1247,7 @@ func _tour_windows(state: PlayerState) -> void:
 	_hud.open_panel(_main.get_node("HUD/Root/Menus/JournalPanel"))
 	await _save("w_tagebuch")
 	_hud.close_panel()
-	var map_panel: MapPanel = _main.get_node("HUD/Root/Menus/MapPanel")
+	var map_panel: MapPanel = _main.get_node("HUD/Root/SideMenus/MapPanel")
 	_hud.open_panel(map_panel)
 	while not map_panel.is_ready():
 		await _frames(5)
@@ -1666,7 +1666,7 @@ func _tour_schedules() -> void:
 	await _view(Vector3(-189, 0, -55), Vector3(-1, 0, -1), "38_foerster_hochsitz")
 	_clock.set_time(0, 12.5)
 	await _view(Vector3(0, 0, 0), Vector3(0, 0, -1), "39_vorher")
-	var map_panel: MapPanel = _main.get_node("HUD/Root/Menus/MapPanel")
+	var map_panel: MapPanel = _main.get_node("HUD/Root/SideMenus/MapPanel")
 	_hud.open_panel(map_panel)
 	while not map_panel.is_ready():
 		await _frames(5)

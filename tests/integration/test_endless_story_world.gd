@@ -36,7 +36,7 @@ func _thread() -> StoryThread:
 
 
 func _map() -> MapPanel:
-	return _main.get_node("HUD/Root/Menus/MapPanel") as MapPanel
+	return _main.get_node("HUD/Root/SideMenus/MapPanel") as MapPanel
 
 
 ## Wimpel auf der Karte: Quest-ID → «schon entdeckt?»
