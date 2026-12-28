@@ -13,12 +13,14 @@
 [sub_resource type="Resource" id="Resource_1"]
 script = ExtResource("4_collect_objective")
 description = "Hole Holz im Wäldchen"
+reminder = "Hol 5 Holz im Wäldchen und bring sie der Eule beim Pfadiheim. Totholz tut es auch."
 item = ExtResource("3_holz")
 amount = 5
 
 [sub_resource type="Resource" id="Resource_2"]
 script = ExtResource("5_deliver_objective")
 description = "Bring das Holz der Eule beim Pfadiheim"
+reminder = "Das ist gutes Holz. Bring es der Eule, sie wartet beim Pfadiheim."
 item = ExtResource("3_holz")
 amount = 5
 npc_id = "npc_eule"
@@ -26,6 +28,7 @@ npc_id = "npc_eule"
 [sub_resource type="Resource" id="Resource_3"]
 script = ExtResource("6_interact_objective")
 description = "Zünde das Feuer in der Feuerschale an"
+reminder = "Danke fürs Holz! Bring es gleich zur Feuerschale und zünd das Feuer an. Danach wartet der Förster sicher auf deinen Bericht."
 interaction_id = "feuerschale_falkennest"
 
 [sub_resource type="Resource" id="Resource_4"]
@@ -47,7 +50,7 @@ category = "side"
 giver_npc_id = "npc_rueegg"
 offer_text = "Die Eule im Falkennest will heute Abend ein Feuer machen, hat aber kein Holz. Fäll einen Baum im Wäldchen und zerleg den Stamm, oder nimm Totholz. Bring ihr das Holz – und lass den Strunk stehen, gell!"
 completion_text = "Gut gemacht! Wo ein Strunk steht, wächst bald ein neuer Baum. Hier, ein paar Bretter aus der Sägerei."
-required_quests = Array[String]([])
+required_quests = Array[String](["main_1_5"])
 objectives = Array[ExtResource("2_quest_objective")]([SubResource("Resource_1"), SubResource("Resource_2"), SubResource("Resource_3"), SubResource("Resource_4")])
 reward_items = Array[ExtResource("8_item_amount")]([SubResource("Resource_5")])
 reward_xp = 50

@@ -253,6 +253,9 @@ Zehn Figuren gehen nach einem Tagesplan durchs Tal. Unter dem Namen steht, was s
   [`Npc.follow_schedule`](../../scripts/npc/npc.gd)): am Ziel oder – kurz nach Beginn eines Eintrags – unterwegs
   dorthin (Gehgeschwindigkeit `walk_speed`, 1.3 m/s). Server und Mitspieler rechnen dasselbe aus, nichts geht
   übers Netz. Der Server prüft Nähe beim Ansprechen am selben Ort.
+- **Gespräche halten sie an:** Spricht jemand mit der Figur, bleibt sie stehen, bis alle Fenster zu sind
+  ([`TalkService`](../../scripts/npc/talk_service.gd), `Server.talks`). Der Host meldet das allen Mitspielern. Danach geht sie etwas
+  schneller (`Npc.CATCH_UP`), bis sie wieder im Plan ist. Wer mehr als 8 m weggeht, beendet das Gespräch auch.
 - Begleiter (Luca, Ayla als Koop-Hilfe) folgen der Spielfigur statt dem Plan.
 - **Marktstand:** `World/Markt` ([`TimedPresence`](../../scripts/world/timed_presence.gd)) zeigt seine Kinder nur am
   Mittwoch (`only_weekdays`, `from_hour`/`to_hour`). Taugt für alles, was nur zu bestimmten Zeiten dasteht.

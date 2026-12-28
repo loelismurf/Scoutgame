@@ -74,6 +74,8 @@ var chat: ChatService = ChatService.new(self)
 var horses: HorseService = HorseService.new(self)
 ## Kanus: mieten, zu zweit fahren, Rundkurs (E-105): scripts/boats/boat_service.gd
 var boats: BoatService = BoatService.new(self)
+## Gespräche: Wer angesprochen wird, bleibt stehen: scripts/npc/talk_service.gd
+var talks: TalkService = TalkService.new(self)
 ## Fotografierte Tiere (E-107): scripts/photo/photo_service.gd
 var photos: PhotoService = PhotoService.new(self)
 ## Rückmeldungen (E-108): scripts/feedback/feedback_service.gd
@@ -104,7 +106,9 @@ func _ready() -> void:
 	_department_timer.start()
 	var horse_timer := Timer.new()
 	horse_timer.wait_time = 1.0
-	horse_timer.timeout.connect(func() -> void: horses.tick(horse_timer.wait_time))
+	horse_timer.timeout.connect(func() -> void:
+		horses.tick(horse_timer.wait_time)
+		talks.tick())
 	add_child(horse_timer)
 	horse_timer.start()
 	var boat_timer := Timer.new()
@@ -151,6 +155,7 @@ func remove_player(player_id: int) -> void:
 	leisure.forget(player_id)
 	horses.forget(player_id)
 	boats.forget(player_id)
+	talks.end(player_id)
 	feedback.forget(player_id)
 	activity.forget(player_id)
 	var companions: CompanionManager = companion_manager()
@@ -316,6 +321,7 @@ func reset() -> void:
 	chat.clear()
 	horses.clear()
 	boats.clear()
+	talks.clear()
 	activity.clear()
 
 
@@ -403,6 +409,7 @@ func request_talk(player_id: int, npc: Npc) -> TalkResult:
 	if state == null or not _is_near(player_id, npc.global_position, GameData.rules.max_use_distance):
 		return null
 	var npc_id: String = npc.data.id
+	talks.begin(player_id, npc)
 	count_first(player_id, "talked:" + npc_id, "people_met")
 	var finished: Array[QuestData] = _process_quest_event(player_id,
 		QuestEvent.new(QuestEvent.NPC_TALKED, npc_id))

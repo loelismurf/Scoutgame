@@ -301,6 +301,11 @@ func is_performing(move: StringName = &"") -> bool:
 	return not _action.is_empty() and (move.is_empty() or _action == move)
 
 
+## Geht oder rennt die Figur gerade?
+func is_moving() -> bool:
+	return Vector2(_velocity.x, _velocity.z).length() >= walk_from
+
+
 ## Restliche Sekunden der laufenden Tätigkeit.
 func action_time_left() -> float:
 	return _action_left if is_performing() else 0.0

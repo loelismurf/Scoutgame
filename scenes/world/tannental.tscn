@@ -57,6 +57,8 @@
 [ext_resource type="PackedScene" path="res://scenes/interactables/song_spot.tscn" id="song_spot"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_branches.tscn" id="31_task_branches"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_litter.tscn" id="32_task_litter"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_leaves.tscn" id="task_leaves"]
+[ext_resource type="Script" path="res://scripts/story/story_presence.gd" id="story_presence"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_signpost.tscn" id="33_task_signpost"]
 [ext_resource type="Script" path="res://scripts/world/discovery_spot.gd" id="d_spot"]
 [ext_resource type="Script" path="res://scripts/boats/boat_dock.gd" id="boat_dock"]
@@ -271,6 +273,8 @@ metadata/ground_offset = 3.1
 [node name="Feuerschale" parent="Interactables" instance=ExtResource("14_fire") groups=["snap_to_ground"]]
 position = Vector3(-7, 0, -13.5)
 quest_interaction_id = "feuerschale_falkennest"
+ruined_until_quest = "main_1_5"
+ruined_until_step = 2
 
 [node name="Leihgitarre" parent="Interactables" instance=ExtResource("song_spot") groups=["snap_to_ground"]]
 position = Vector3(-9.6, 0, -11.4)
@@ -295,15 +299,15 @@ rotation_degrees = Vector3(0, -90, 0)
 data = ExtResource("25_gisler")
 
 [node name="DeedBoardHeim" parent="Interactables" instance=ExtResource("26_board") groups=["snap_to_ground"]]
-position = Vector3(9.5, 0, -13.5)
-rotation_degrees = Vector3(0, -60, 0)
+position = Vector3(3.7, 0, -11)
+rotation_degrees = Vector3(0, -90, 0)
 
 [node name="DeedBoardDorf" parent="Interactables" instance=ExtResource("26_board") groups=["snap_to_ground"]]
 position = Vector3(8, 0, 121)
 rotation_degrees = Vector3(0, -90, 0)
 
 [node name="TruheHeim" parent="Interactables" instance=ExtResource("personal_chest") groups=["snap_to_ground"]]
-position = Vector3(8.6, 0, -17)
+position = Vector3(7.6, 0, -17.4)
 rotation_degrees = Vector3(0, -60, 0)
 
 [node name="Reitstall" parent="Interactables" instance=ExtResource("horse_stable") groups=["snap_to_ground"]]
@@ -319,6 +323,10 @@ rotation_degrees = Vector3(0, -90, 0)
 [node name="RestLogFeuer" parent="Interactables" instance=ExtResource("27_rest_log") groups=["snap_to_ground"]]
 position = Vector3(-7, 0, -10.8)
 rotation_degrees = Vector3(0, 180, 0)
+
+[node name="RestLogEule" parent="Interactables" instance=ExtResource("27_rest_log") groups=["snap_to_ground"]]
+position = Vector3(-4.55, 0, -12.6)
+rotation_degrees = Vector3(0, -109.5, 0)
 
 [node name="BaeckereiTeig" parent="Interactables" instance=ExtResource("28_task_table") groups=["snap_to_ground"]]
 position = Vector3(-14, 0, 132)
@@ -404,12 +412,10 @@ interaction_id = "vogelhaus_dorfplatz"
 prompt_text = "Vogelhaus flicken"
 label_text = "Vogelhaus"
 
-[node name="BrunnenLaub" parent="Interactables" instance=ExtResource("32_task_litter") groups=["snap_to_ground"]]
-position = Vector3(-6.2, 0, 115)
-rotation_degrees = Vector3(0, 0, 0)
+[node name="BrunnenLaub" parent="Interactables" instance=ExtResource("task_leaves") groups=["snap_to_ground"]]
+position = Vector3(-8, 0, 115)
+rotation_degrees = Vector3(0, -90, 0)
 interaction_id = "brunnen_laub"
-prompt_text = "Laub herausfischen"
-label_text = "Laub"
 
 [node name="Lehnstuhl" parent="Interactables" instance=ExtResource("lehnstuhl") groups=["snap_to_ground"]]
 position = Vector3(-2, 0, -20.5)
@@ -476,8 +482,8 @@ rotation_degrees = Vector3(0, -90, 0)
 topic = "uebermitteln"
 
 [node name="CampBoardHeim" parent="Interactables" instance=ExtResource("43_camp_board") groups=["snap_to_ground"]]
-position = Vector3(13, 0, -15.5)
-rotation_degrees = Vector3(0, -30, 0)
+position = Vector3(3.7, 0, -7.6)
+rotation_degrees = Vector3(0, -90, 0)
 
 [node name="Luca" parent="Interactables" instance=ExtResource("10_npc") groups=["snap_to_ground"]]
 position = Vector3(5, 0, 12)
@@ -1064,6 +1070,29 @@ data = ExtResource("npc_noa")
 [node name="Geschichte" type="Node3D" parent="."]
 editor_description = "Orte der Hauptgeschichte ab Kapitel 4 (tools/world/make_story_places.py)"
 
+[node name="EuleAmFeuer" type="Node3D" parent="Geschichte" groups=["snap_to_ground"]]
+editor_description = "Kapitel 1.5: Die Eule sitzt am Feuer, das man gerade gemacht hat. Wer sie anspricht, setzt sich neben sie."
+position = Vector3(-4.55, 0, -12.6)
+rotation_degrees = Vector3(0, -109.5, 0)
+script = ExtResource("story_presence")
+from_quest = "main_1_5"
+from_step = 2
+until_quest = "main_1_5"
+lingers_within = 14.0
+replaces_npcs = Array[String](["npc_eule"])
+
+[node name="Eule" parent="Geschichte/EuleAmFeuer" node_paths=PackedStringArray("guest_seat") instance=ExtResource("10_npc") groups=["snap_to_ground"]]
+position = Vector3(0.5, 0, 0)
+data = ExtResource("12_eule")
+use_schedule = false
+pose = &"sit_bench"
+says = "Schön warm, gell? So sassen wir früher jeden Samstag hier."
+guest_seat = NodePath("../Platz")
+
+[node name="Platz" type="Marker3D" parent="Geschichte/EuleAmFeuer"]
+position = Vector3(-0.5, 0, 0)
+rotation_degrees = Vector3(0, 180, 0)
+
 [node name="Kapitel4" parent="Geschichte" instance=ExtResource("story_4")]
 
 [node name="Kapitel5" parent="Geschichte" instance=ExtResource("story_5")]
@@ -1235,8 +1264,8 @@ script = ExtResource("npc_spot")
 spot_id = "eule_aussicht"
 
 [node name="EuleFeuer" type="Marker3D" parent="NpcSpots"]
-position = Vector3(-4.5, 0, -12.6)
-rotation = Vector3(0, -2.0769, 0)
+position = Vector3(-4.72, 0, -12.13)
+rotation = Vector3(0, -1.9111, 0)
 script = ExtResource("npc_spot")
 spot_id = "eule_feuer"
 

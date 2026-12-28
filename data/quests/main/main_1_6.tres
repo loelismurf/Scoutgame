@@ -8,11 +8,13 @@
 [sub_resource type="Resource" id="Objective_0"]
 script = ExtResource("minigame")
 description = "Knüpf an der Knotentafel den Samariterknoten"
+reminder = "Ein Knoten fehlt dir noch: der Samariter. Die Knotentafel steht gleich dort vorne."
 minigame_id = "knot:samariterknoten"
 
 [sub_resource type="Resource" id="Objective_1"]
 script = ExtResource("minigame")
 description = "Mach einen Kurs am Übungsposten"
+reminder = "Der Knoten sitzt. Jetzt noch ein Kurs am Übungsposten, dann hast du alles beisammen."
 minigame_id = "lesson:*"
 
 [sub_resource type="Resource" id="Objective_2"]

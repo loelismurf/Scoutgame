@@ -174,43 +174,43 @@ basin_depth = 2
 
 [sub_resource type="Resource" id="Pad_0"]
 script = ExtResource("4_pad")
+name = "Falkenhuegel"
+center = Vector2(26, -11)
+radius = 5
+height = 7.5
+falloff = 20
+
+[sub_resource type="Resource" id="Pad_1"]
+script = ExtResource("4_pad")
 name = "Wegkreuz"
 center = Vector2(0, 6)
 radius = 9
 height = 0
 falloff = 10
 
-[sub_resource type="Resource" id="Pad_1"]
+[sub_resource type="Resource" id="Pad_2"]
 script = ExtResource("4_pad")
 name = "Pfadiheim"
 center = Vector2(0, -20)
-radius = 13
+radius = 9
 height = 0
-falloff = 10
+falloff = 16
 
-[sub_resource type="Resource" id="Pad_2"]
+[sub_resource type="Resource" id="Pad_3"]
 script = ExtResource("4_pad")
 name = "Lagerwiese"
 center = Vector2(16, 12)
-radius = 14
+radius = 9
 height = 0
-falloff = 12
+falloff = 14
 
-[sub_resource type="Resource" id="Pad_3"]
+[sub_resource type="Resource" id="Pad_4"]
 script = ExtResource("4_pad")
 name = "Zeltwiese"
 center = Vector2(23.5, 47)
 radius = 19
 height = 0
 falloff = 9
-
-[sub_resource type="Resource" id="Pad_4"]
-script = ExtResource("4_pad")
-name = "Falkenhuegel"
-center = Vector2(26, -11)
-radius = 6
-height = 7.5
-falloff = 8
 
 [sub_resource type="Resource" id="Pad_5"]
 script = ExtResource("4_pad")
@@ -473,28 +473,28 @@ swatch = &"weg"
 [sub_resource type="Resource" id="Path_2"]
 script = ExtResource("5_path")
 name = "Weg Falkenhuegel"
-points = PackedVector2Array(2, -4, 12, -8, 21, -10)
+points = PackedVector2Array(0, -3, 12, -8, 21, -10)
 width = 2.5
 swatch = &"weg"
 
 [sub_resource type="Resource" id="Path_3"]
 script = ExtResource("5_path")
 name = "Weg Lagerwiese"
-points = PackedVector2Array(4, 8, 11, 10)
+points = PackedVector2Array(0, 7, 4, 8, 11, 10)
 width = 2.5
 swatch = &"weg"
 
 [sub_resource type="Resource" id="Path_4"]
 script = ExtResource("5_path")
 name = "Weg Zeltwiese"
-points = PackedVector2Array(1, 47, 5.5, 47)
+points = PackedVector2Array(0.3, 47, 5.5, 47)
 width = 2
 swatch = &"weg"
 
 [sub_resource type="Resource" id="Path_5"]
 script = ExtResource("5_path")
 name = "Waldweg"
-points = PackedVector2Array(-6, -14, -40, -20, -90, -40, -150, -55, -196, -60, -236, -12, -256, 34)
+points = PackedVector2Array(0, -3, -10, -4, -24, -13, -40, -20, -90, -40, -150, -55, -196, -60, -236, -12, -256, 34)
 width = 2.5
 swatch = &"weg"
 
@@ -515,7 +515,7 @@ swatch = &"weg"
 [sub_resource type="Resource" id="Path_8"]
 script = ExtResource("5_path")
 name = "Wanderweg Nord"
-points = PackedVector2Array(12, -22, 18, -60, 8, -120, -30, -180, -70, -250, -120, -300)
+points = PackedVector2Array(0, -11, 4, -14.2, 10.4, -18.4, 13, -26, 18, -60, 8, -120, -30, -180, -70, -250, -120, -300)
 width = 2
 swatch = &"weg"
 
@@ -714,7 +714,7 @@ swatch = &"kies"
 [sub_resource type="Resource" id="Path_35"]
 script = ExtResource("5_path")
 name = "Weg Bauparzellen"
-points = PackedVector2Array(-66, 46, -74, 46)
+points = PackedVector2Array(-28, 46, -66, 46, -74, 46)
 width = 2.5
 swatch = &"weg"
 

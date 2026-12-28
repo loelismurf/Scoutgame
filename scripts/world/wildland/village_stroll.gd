@@ -1,5 +1,6 @@
 # Lässt eine Person im Dorf um den Platz spazieren: ein Stück gehen, stehen bleiben, weitergehen.
 # Wo sie gerade ist, folgt allein aus der Spieluhr – alle Mitspieler sehen sie am selben Ort (wie beim Tagesplan, Npc).
+# Spricht jemand mit ihr, bleibt sie stehen und geht danach etwas schneller weiter (Npc.own_minutes).
 class_name VillageStroll
 extends Node
 
@@ -32,8 +33,8 @@ func setup(npc: Npc, radius: float, start: float, seed_value: int) -> void:
 
 func _physics_process(_delta: float) -> void:
 	var clock: WorldClock = get_tree().get_first_node_in_group(WorldClock.GROUP) as WorldClock
-	if clock != null:
-		show_at(clock.total_minutes * clock.real_seconds_per_game_minute())
+	if clock != null and not _npc.is_held:
+		show_at(_npc.own_minutes(clock) * clock.real_seconds_per_game_minute())
 
 
 ## Stellt die Person dorthin, wo sie nach so vielen Sekunden ist.

@@ -41,6 +41,8 @@ const NOTIFICATION_BOTTOM: float = 90.0
 var _interact_key_name: String = ""
 # Das gerade offene Menüfenster oder null.
 var _open_panel: MenuPanel = null
+# Läuft ein Gespräch? Es endet erst, wenn alle Fenster zu sind (Dialog → Laden → zu).
+var _is_talking: bool = false
 var _knot_panel: KnotPanel
 var _lesson_panel: LessonPanel
 var _guide_panel: GuidePanel
@@ -460,6 +462,9 @@ func close_panel() -> void:
 		return
 	_open_panel.hide()
 	_open_panel = null
+	if _is_talking:
+		_is_talking = false
+		Client.end_talk()
 	Events.menu_toggled.emit(false)
 
 
@@ -503,6 +508,7 @@ func _on_message_requested(title: String, text: String) -> void:
 
 
 func _on_dialog_requested(talk: TalkResult) -> void:
+	_is_talking = true
 	_dialog_panel.show_talk(talk)
 	open_panel(_dialog_panel)
 

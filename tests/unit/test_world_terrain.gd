@@ -36,6 +36,24 @@ func test_build_zone_ground_is_flat() -> void:
 		assert_almost_eq(ZoneBuilder.surface_height(_sampler, zone.x + corner.x, zone.y + corner.y), 0.0, 0.001)
 
 
+func test_falkenhuegel_can_be_climbed_from_the_front() -> void:
+	var top := Vector2(26, -11)
+	for step: int in range(5, 15):  # Süden bis Westen (75 bis 210 Grad); im Osten fällt der Hügel steil ab
+		var direction := Vector2.from_angle(TAU * step / 24.0)
+		var steepest: float = 0.0
+		for meter: int in 26:
+			var place: Vector2 = top + direction * meter
+			steepest = maxf(steepest, _sampler.slope_degrees_at(place.x, place.y))
+		assert_lt(steepest, 43.0, "Richtung %d Grad" % (step * 15))  # Figuren schaffen 45 Grad
+	for path: TerrainPath in _data.paths:
+		if path.name != "Weg Falkenhuegel":
+			continue
+		for i: int in path.points.size() - 1:
+			for part: int in 10:
+				var place: Vector2 = path.points[i].lerp(path.points[i + 1], part / 10.0)
+				assert_lt(_sampler.slope_degrees_at(place.x, place.y), 36.0, "Weg bei %s" % place)
+
+
 func test_heights_are_deterministic() -> void:
 	var other: TerrainSampler = TerrainSampler.new(load(WORLD_PATH) as WorldData)
 	for point: Vector2 in [Vector2(-300, 120), Vector2(77, -401), Vector2(210, 95)]:

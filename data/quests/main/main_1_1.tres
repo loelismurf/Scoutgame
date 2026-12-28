@@ -20,6 +20,7 @@ npc_id = "npc_vreni"
 [sub_resource type="Resource" id="Objective_2"]
 script = ExtResource("5_interact_objective")
 description = "Räum die alte Kiste aus dem Estrich aus"
+reminder = "Da bist du ja endlich! Oben im Estrich steht noch eine alte Kiste. Räum sie doch aus – wer weiss, was da drin liegt."
 interaction_id = "estrich_kiste"
 grant_item = ExtResource("6_lagerbuch")
 

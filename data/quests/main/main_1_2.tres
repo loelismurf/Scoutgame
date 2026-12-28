@@ -15,12 +15,14 @@ npc_id = "npc_eule"
 [sub_resource type="Resource" id="Objective_2"]
 script = ExtResource("5_craft_objective")
 description = "Stell an der Werkbank einen Hebel her (2 Holz, Totholz liegt am Waldrand)"
+reminder = "Mein altes Lagerbuch! Mein Halstuch liegt noch im Heim, aber die Tür klemmt. Stell dir an der Werkbank hinter mir einen Hebel her: 2 Holz genügen, Totholz liegt am Waldrand."
 item = ExtResource("6_hebel")
 amount = 1
 
 [sub_resource type="Resource" id="Objective_1"]
 script = ExtResource("4_go_to_objective")
 description = "Heble die klemmende Tür des Pfadiheims auf"
+reminder = "Ein guter Hebel! Setz ihn am Türspalt des Heims an und drück kräftig."
 location_id = "falkennest_verwildert"
 
 [resource]

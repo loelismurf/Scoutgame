@@ -78,6 +78,7 @@ func _ready() -> void:
 	Server.horses.changed.connect(_on_server_horses_changed)
 	Server.horses.world_changed.connect(_on_server_horse_world_changed)
 	Server.boats.world_changed.connect(_on_server_boat_world_changed)
+	Server.talks.held_changed.connect(_on_server_npc_held)
 	Network.connected_to_server.connect(func() -> void: _mirror = null)
 
 
@@ -147,6 +148,11 @@ func talk(npc: Npc) -> void:
 	var talk_result: TalkResult = Server.request_talk(Server.LOCAL_PLAYER_ID, npc)
 	if talk_result != null:
 		Events.dialog_requested.emit(talk_result)
+
+
+## Das Gespräch ist zu Ende (Fenster geschlossen): Die Figur darf weitergehen.
+func end_talk() -> void:
+	_simple_action(&"end_talk", [])
 
 
 func accept_quest(quest_id: String) -> void:
@@ -640,6 +646,9 @@ func _run_action(player_id: int, action: StringName, args: Array) -> RequestResu
 			if args.size() != 2 or not args[0] is String or not args[1] is Array:
 				return refused
 			return _run_horse_action(player_id, args[0], args[1])
+		&"end_talk":
+			Server.talks.end(player_id)
+			return null
 		&"harvest":
 			if args.size() != 1 or not args[0] is String:
 				return refused
@@ -1055,6 +1064,11 @@ func _on_server_boat_world_changed() -> void:
 		_receive_boat_world.rpc(Server.boats.world_view())
 
 
+func _on_server_npc_held(npc: Npc, held: bool) -> void:
+	if Network.is_online() and Network.is_server():
+		_receive_npc_held.rpc(_path_of(npc), held)
+
+
 ## Server: Kanus an einen neuen Mitspieler schicken.
 func push_boats(peer_id: int) -> void:
 	if peer_id in multiplayer.get_peers():
@@ -1120,6 +1134,13 @@ func _receive_horses(view: Dictionary) -> void:
 func _receive_horse_world(world: Array) -> void:
 	_horse_world = world
 	horse_world_changed.emit()
+
+
+@rpc("authority", "call_remote", "reliable")
+func _receive_npc_held(npc_path: NodePath, held: bool) -> void:
+	var npc := resolve(npc_path) as Npc  # null = weit weg, hier nicht geladen
+	if npc != null:
+		npc.is_held = held
 
 
 @rpc("authority", "call_remote", "reliable")

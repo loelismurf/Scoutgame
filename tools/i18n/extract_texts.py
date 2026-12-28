@@ -18,11 +18,11 @@ CSV_PATH = os.path.join(ROOT, "localization", "texte.csv")
 LANGUAGES = ["de", "en", "fr", "it"]
 
 # Felder in .tscn/.tres, die angezeigt werden
-TEXT_FIELDS = ["display_name", "description", "greeting", "title", "offer_text", "completion_text", "use_text", "find_text",
+TEXT_FIELDS = ["display_name", "description", "reminder", "greeting", "title", "offer_text", "completion_text", "use_text", "find_text",
                "summary", "text", "message", "prompt_text", "label_text", "closed_text", "placeholder_text",
                "tooltip_text", "level_names", "rank_titles", "step_texts", "point_labels",
                "weekday_names", "slot_names", "body_names", "hair_names", "name_hint", "shapes", "patterns", "symbols", "focuses",
-               "description_snippets", "activity", "say", "pet_text", "work_text", "anchor_hint",
+               "description_snippets", "activity", "say", "says", "pet_text", "work_text", "anchor_hint",
                "gait_names", "fact", "subgroup_terms", "event_titles",
                # Endlose Geschichte (data/story/endless/)
                "title_patterns", "keepsakes", "intro_patterns", "teaser_patterns", "finale_patterns",

@@ -19,6 +19,7 @@ const BENCH_SCENE: String = "res://scenes/world/landmarks/rastbank.tscn"
 const MARKET_SCENE: String = "res://scenes/world/landmarks/marktstand.tscn"
 const BOARD_SCENE: String = "res://scenes/interactables/deed_board.tscn"
 const TASK_SCENE: String = "res://scenes/interactables/task_point.tscn"
+const LEAVES_SCENE: String = "res://scenes/interactables/task_leaves.tscn"
 const TRAIL_SIGN_SCENE: String = "res://scenes/world/landmarks/wegweiser.tscn"
 const SMOKE_SCENE: String = "res://scenes/effects/chimney_smoke.tscn"
 const FOUNTAIN_SCENE: String = "res://scenes/world/places/village_fountain.tscn"
@@ -153,13 +154,15 @@ func _add_middle(rng: RandomNumberGenerator) -> void:
 	match plan.kind:
 		SettlementPlan.Kind.VILLAGE:
 			_put(PLACES + "lw_plaza.glb", Vector2.ZERO, 0.0)
-			_put(FOUNTAIN_SCENE, Vector2(0, 0), rng.randf() * TAU)
+			var turn: float = rng.randf() * TAU
+			_put(FOUNTAIN_SCENE, Vector2.ZERO, turn)
+			_add_leaves(Vector2.ZERO, turn, false)
 			_put(BOARD_SCENE, _beside_roads(_stroll_radius() + 1.8, 5.3), 0.0, true)
-			_add_task(Vector2.ZERO, "dorf_brunnen", "Laub herausfischen", 2.6)
 		_:
 			var trough: Vector2 = _beside_roads(3.4, 0.2)
-			_put(TROUGH_SCENE, trough, rng.randf() * TAU)
-			_add_task(trough, "dorf_brunnen", "Laub herausfischen", 1.8)
+			var trough_turn: float = rng.randf() * TAU
+			_put(TROUGH_SCENE, trough, trough_turn)
+			_add_leaves(trough, trough_turn, true)
 	_put(BENCH_SCENE, _beside_roads(_stroll_radius() - 2.0, 2.2), 0.0, true)
 	_put(PROPS + "lantern_post.glb", _beside_roads(_stroll_radius() + 1.6, 1.3), 0.0)
 	var mailbox: Vector2 = _beside_roads(_stroll_radius() + 1.8, 3.4)
@@ -246,6 +249,20 @@ func _next_to(anchor: Vector2, radius: float) -> Vector2:
 func _is_free(spot: Vector2) -> bool:
 	return _road_distance(spot) > config.road_width * 0.5 + 1.2 and _wall_distance(spot) > HOUSE_ROOM and _stable_distance(spot) > 0.5 \
 		and _taken.all(func(other: Vector2) -> bool: return other.distance_to(spot) >= CORNER_ROOM)
+
+
+# Laub auf dem Wasser von Brunnen oder Trog, nur solange eine Aufgabe danach fragt. Gleich gedreht wie der Brunnen.
+func _add_leaves(offset: Vector2, yaw: float, is_trough: bool) -> void:
+	var leaves: TaskSpot = (load(LEAVES_SCENE) as PackedScene).instantiate()
+	leaves.name = "dorf_brunnen"
+	leaves.interaction_id = "dorf_brunnen"
+	leaves.only_when_needed = true
+	leaves.position = _local(offset)
+	leaves.rotation.y = yaw
+	if is_trough:
+		leaves.get_node(^"Model").free()
+		leaves.add_child((load(PROPS + "trough_leaves.glb") as PackedScene).instantiate())
+	add_child(leaves)
 
 
 # Unsichtbare Arbeitsstelle für Quest-Ziele «interact» bei etwas, das schon da steht (Trog, Briefkasten).

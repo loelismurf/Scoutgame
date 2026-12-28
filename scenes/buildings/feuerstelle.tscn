@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" path="res://scenes/effects/fire.tscn" id="3_fire"]
 [ext_resource type="Script" path="res://scripts/effects/flicker_light.gd" id="5_flicker"]
 [ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="4_interactable"]
+[ext_resource type="PackedScene" path="res://assets/models/props/bucket.glb" id="6_bucket"]
+[ext_resource type="PackedScene" path="res://assets/models/props/bucket_water.glb" id="7_water"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_ring"]
 height = 0.3
@@ -22,6 +24,14 @@ prompt_when_unlit = "Feuer anzünden"
 safety_hint_id = "feuer"
 
 [node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Bucket" type="Node3D" parent="."]
+position = Vector3(1.05, 0, 0.55)
+rotation_degrees = Vector3(0, 35, 0)
+
+[node name="Model" parent="Bucket" instance=ExtResource("6_bucket")]
+
+[node name="Water" parent="Bucket" instance=ExtResource("7_water")]
 
 [node name="Glow" parent="." instance=ExtResource("3_fire")]
 position = Vector3(0, 0.12, 0)

@@ -53,6 +53,7 @@ func _learn(skill_id: String, level: int) -> void:
 
 func test_fire_is_lit_first_and_then_used_for_cooking() -> void:
 	var fire: Campfire = _main.get_node("World/Interactables/Feuerschale")
+	Server.get_state(Server.LOCAL_PLAYER_ID).quest_log.load_from_dict({"completed": ["main_1_5"]})  # vorher ist sie verwittert
 	fire.is_lit = false
 	fire._apply_state()
 	await _stand_at(fire)

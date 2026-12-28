@@ -123,7 +123,7 @@ func test_no_outline_for_large_things_and_leaves() -> void:
 	(mesh.mesh as BoxMesh).size = Vector3.ONE
 	assert_eq(TargetHighlight.find_meshes(target, 4.5).size(), 1)
 	var leaves := ShaderMaterial.new()
-	leaves.shader = TargetHighlight.LEAF_SHADER
+	leaves.shader = TargetHighlight.CARD_SHADERS[0]
 	mesh.material_override = leaves
 	assert_eq(TargetHighlight.find_meshes(target, 4.5).size(), 0, "Blattkarten bekommen keinen Umriss")
 

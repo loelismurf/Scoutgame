@@ -9,11 +9,13 @@
 [sub_resource type="Resource" id="Objective_0"]
 script = ExtResource("3_interact_objective")
 description = "Schneide die Brombeerranken zurück"
+reminder = "Die Tür ist offen, sehr gut. Drinnen wuchern Brombeeren. Schneide sie zurück, dann kommst du an meine alte Truhe."
 interaction_id = "heim_brombeeren"
 
 [sub_resource type="Resource" id="Objective_1"]
 script = ExtResource("3_interact_objective")
 description = "Öffne die alte Truhe"
+reminder = "Die Ranken sind weg. In der alten Truhe im Heim muss mein Halstuch liegen."
 interaction_id = "heim_truhe"
 grant_item = ExtResource("4_halstuch_eule")
 

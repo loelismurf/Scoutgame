@@ -144,9 +144,14 @@ Ab hier ist die Nebenaufgabe **Knotenkunde** (Eule) freigeschaltet.
 |---|---|---|
 | 1 | 4 Holz schlagen | Bäume und Totholz rund ums Heim |
 | 2 | **Feuer-Minispiel:** Platz räumen, Steine, Wasser, Zunder, Ästchen, Holz, anzünden, Glut anblasen ([Minispiele](minispiele.md)) | Feuerschale vor dem Heim |
-| 3 | Sich zur Eule ans Feuer setzen (mit ihr sprechen) | Eule |
+| 3 | Sich zur Eule ans Feuer setzen (mit ihr sprechen) | Eule, sitzt auf dem Baumstamm am Feuer |
 
 Belohnung: 80 XP, Überleben, 15 Batzen.
+
+Bis hierhin ist die Feuerschale **verwittert** (Laub, Moos, Äste) und lässt sich nicht anzünden (`Campfire.ruined_until_quest`). Hat sie
+vorher gebrannt, geht sie für die Aufgabe aus. Sobald das Feuer brennt, sitzt die Eule daneben (`EuleAmFeuer` in `tannental.tscn`, eine
+`StoryPresence`); wer sie anspricht, setzt sich auf den freien Platz (`Npc.guest_seat`). «Feuerholz fürs Falkennest» von Förster Rüegg gibt
+es erst nach dieser Aufgabe.
 
 #### 1.6 Bereit fürs Abenteuer (`main_1_6`)
 

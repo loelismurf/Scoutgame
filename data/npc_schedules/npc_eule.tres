@@ -39,7 +39,7 @@ script = ExtResource("2_entry")
 from_hour = 20.0
 spot_id = "eule_feuer"
 activity = "erzählt am Feuer"
-move = &"talk"
+move = &"sit_bench"
 say = "Setz dich ans Feuer! Früher sassen hier jeden Abend zwanzig Pfadis und haben gesungen."
 
 [sub_resource type="Resource" id="Entry_5"]

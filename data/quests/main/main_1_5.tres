@@ -10,12 +10,14 @@
 [sub_resource type="Resource" id="Objective_0"]
 script = ExtResource("3_collect_objective")
 description = "Hole 4 Holz im Wald"
+reminder = "Für ein gutes Feuer brauchen wir 4 Holz. Trockenes Totholz liegt am Waldrand, oder du fällst einen Baum."
 item = ExtResource("4_holz")
 amount = 4
 
 [sub_resource type="Resource" id="Objective_1"]
 script = ExtResource("5_minigame_objective")
 description = "Bereite die Feuerschale vor und mach Feuer"
+reminder = "Schönes trockenes Holz! Bring es gleich zur Feuerschale neben uns. Räum zuerst das Laub weg, stell Wasser bereit und bau das Holz auf. Dann darfst du anzünden."
 minigame_id = "fire:feuerschale_falkennest"
 
 [sub_resource type="Resource" id="Objective_2"]

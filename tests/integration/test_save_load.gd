@@ -93,6 +93,7 @@ func test_everything_is_back_after_restart() -> void:
 	var rueegg: Node3D = _main.get_node("World/Interactables/Rueegg")
 	_player().restore_transform(rueegg.global_position + Vector3(0, 0.1, 1.5), 1.0)
 	await wait_physics_frames(2)
+	Server.get_state(Server.LOCAL_PLAYER_ID).quest_log.load_from_dict({"completed": ["main_1_5"]})
 	assert_true(Server.request_accept_quest(Server.LOCAL_PLAYER_ID, "side_feuerholz").ok)
 	var position_before: Vector3 = _player().global_position
 	await _stop()

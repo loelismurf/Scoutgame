@@ -1,7 +1,7 @@
 # Zeichnet einen hellen Umriss um das Objekt, das man gerade benutzen kann (Interactor.current_target).
 # Reine Darstellung. Farbe und Breite: assets/materials/interaction_outline.tres.
 #
-# Keinen Umriss bekommen Pflanzen aus Blattkarten (der Rand würde die ganze Karte füllen), Bäume und Steine der
+# Keinen Umriss bekommen Pflanzen und Flammen aus Bildkarten (der Rand würde die ganze Karte füllen), Bäume und Steine der
 # Landschaft (sie stecken gemeinsam in einem MultiMesh) und alles, was grösser ist als PlayerConfig.outline_max_size.
 class_name TargetHighlight
 extends Node
@@ -9,7 +9,8 @@ extends Node
 const OUTLINE: Material = preload("res://assets/materials/interaction_outline.tres")
 ## Für Menschen und Tiere (Netze am Skelett): gleiche Farbe, aber nur aussen herum.
 const FIGURE_OUTLINE: Material = preload("res://assets/materials/interaction_outline_figure.tres")
-const LEAF_SHADER: Shader = preload("res://assets/materials/foliage.gdshader")
+## Diese Shader zeichnen ein Bild auf eine flache Karte.
+const CARD_SHADERS: Array[Shader] = [preload("res://assets/materials/foliage.gdshader"), preload("res://assets/materials/effects/flame.gdshader")]
 ## Mehr Netze als das: Das ist kein einzelner Gegenstand, sondern eine ganze Gruppe.
 const MAX_MESHES: int = 40
 
@@ -54,13 +55,13 @@ static func find_meshes(target: Interactable, max_size: float) -> Array[MeshInst
 		result.append(mesh)
 	if bounds.get_longest_axis_size() > max_size:
 		return []
-	return result.filter(func(mesh: MeshInstance3D) -> bool: return not _has_leaves(mesh))
+	return result.filter(func(mesh: MeshInstance3D) -> bool: return not _is_card(mesh))
 
 
-static func _has_leaves(mesh: MeshInstance3D) -> bool:
+static func _is_card(mesh: MeshInstance3D) -> bool:
 	for surface: int in mesh.mesh.get_surface_count():
 		var material := mesh.get_active_material(surface) as ShaderMaterial
-		if material != null and material.shader == LEAF_SHADER:
+		if material != null and material.shader in CARD_SHADERS:
 			return true
 	return false
 

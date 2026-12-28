@@ -45,7 +45,8 @@ nach `user://` und öffnen sie im Browser. Ab `MANY_STEPS` Schritten stehen drei
 
 ## 1b. Feuer machen (Feuerschale)
 
-In Kapitel 1 («Feuer im Kamin») öffnet die Feuerschale das Fenster `FirePanel`:
+In Kapitel 1 («Feuer im Kamin») öffnet die Feuerschale das Fenster `FirePanel`. Vorher ist sie verwittert
+([Storyline 1.5](storyline-ablauf.md)). Neben jeder hergerichteten Feuerstelle steht ein Wassereimer.
 
 1. **Vorbereiten:** Handgriffe anklicken. Die Reihenfolge ist nur so weit fest wie nötig: Wasser darf früh oder spät kommen,
    aber vor dem Anzünden. Passt ein Handgriff nicht, erklärt das Spiel, warum. Nasse Äste taugen nie.

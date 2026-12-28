@@ -134,6 +134,7 @@ func test_path_surface_matches_the_drawn_path() -> void:
 func test_fire_and_chimneys_are_in_the_world() -> void:
 	var bowl: Node = _world.get_node("Interactables/Feuerschale")
 	assert_not_null(bowl.get_node("Glow").find_child("*", true, false), "Feuerschale hat Flammen")
+	Server.get_state(Server.LOCAL_PLAYER_ID).quest_log.load_from_dict({"completed": ["main_1_5"]})  # vorher ist sie verwittert
 	var was_lit: bool = bowl.is_lit
 	bowl._on_interactable_interacted(null)
 	assert_eq((bowl.get_node("Glow") as Node3D).visible, not was_lit, "Flammen gehen an und aus")

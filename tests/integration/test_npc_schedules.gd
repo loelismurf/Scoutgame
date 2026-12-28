@@ -144,6 +144,7 @@ func test_3_a_day_in_lindwil() -> void:
 	var talk: TalkResult = Server.request_talk(PLAYER_ID, gisler)
 	assert_not_null(talk, "auf der Bank am Dorfplatz ansprechbar")
 	assert_string_contains(talk.text, "Feierabend!")
+	Server.talks.end(PLAYER_ID)
 
 	_set_time(MONDAY, 15.0)
 	var shop: Vector3 = gisler.global_position  # vor der Bäckerei
@@ -151,6 +152,39 @@ func test_3_a_day_in_lindwil() -> void:
 	_set_time(MONDAY, 12.5)
 	assert_lt(_flat_distance(gisler.global_position, shop), 0.1, "bei Regen isst er in der Backstube")
 	_clock.forced_weather = null
+
+
+func test_3b_nobody_walks_off_during_a_talk() -> void:
+	var gisler: Npc = _npc("Gisler")
+	_set_time(MONDAY, 12.03)
+	assert_true(gisler.is_walking)
+	_player.global_position = gisler.global_position + Vector3(1.2, 0.1, 0)
+	await wait_physics_frames(2)
+	assert_not_null(Server.request_talk(PLAYER_ID, gisler))
+	var place: Vector3 = gisler.global_position
+	_clock.total_minutes += 10.0
+	await wait_physics_frames(3)
+	assert_almost_eq(gisler.global_position, place, Vector3.ONE * 0.05, "bleibt stehen, solange man spricht")
+	assert_false(gisler.is_walking)
+
+	Client.end_talk()
+	await wait_physics_frames(2)
+	assert_almost_eq(gisler.global_position, place, Vector3.ONE * 0.1, "geht von dort weiter und springt nicht")
+	assert_true(gisler.is_walking)
+	_clock.total_minutes += 21.0  # nach doppelt so langer Zeit ist der Rückstand aufgeholt
+	await wait_physics_frames(2)
+	assert_almost_eq(gisler.own_minutes(_clock), _clock.total_minutes, 0.01)
+	assert_lt(_flat_distance(gisler.global_position, _spot("brunnen_gisler")), 0.1)
+
+	# Weggehen beendet das Gespräch auch.
+	Server.request_talk(PLAYER_ID, gisler)
+	_player.global_position = gisler.global_position + Vector3(1.2, 0.1, 0)
+	await wait_physics_frames(2)
+	Server.request_talk(PLAYER_ID, gisler)
+	assert_true(gisler.is_held)
+	_player.global_position += Vector3(20, 0, 0)
+	Server.talks.tick()
+	assert_false(gisler.is_held)
 
 
 func test_4_market_on_wednesday() -> void:
@@ -167,6 +201,7 @@ func test_4_market_on_wednesday() -> void:
 	_player.global_position = imhof.global_position + Vector3(-1.8, 0.1, 0)
 	await wait_physics_frames(3)
 	assert_eq(Server.request_talk(PLAYER_ID, imhof).shop_id, "dorfladen", "der Laden kommt mit an den Markt")
+	Server.talks.end(PLAYER_ID)
 
 
 func test_5_weekend_and_evening() -> void:

@@ -17,7 +17,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/places/lw_house_c.glb" id="15_lw_house_c"]
 [ext_resource type="PackedScene" path="res://assets/models/places/lw_hotel_gubler.glb" id="16_lw_hotel_gubler"]
 [ext_resource type="PackedScene" path="res://assets/models/places/lw_plaza.glb" id="17_lw_plaza"]
-[ext_resource type="PackedScene" path="res://scenes/world/places/village_fountain.tscn" id="18_lw_fountain"]
+[ext_resource type="PackedScene" path="res://scenes/world/places/village_fountain.tscn" id="18_village_fountain"]
 [ext_resource type="PackedScene" path="res://scenes/world/nature/tree_leaf.tscn" id="19_tree_leaf"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_stein/kit_stein_wall_2m.tscn" id="20_kit_stein_wall_2m"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/kits/kit_stein/kit_stein_pillar.tscn" id="21_kit_stein_pillar"]
@@ -234,7 +234,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2, 115)
 [node name="Pflaster" parent="Dorfplatz" instance=ExtResource("17_lw_plaza")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="Brunnen" parent="Dorfplatz" instance=ExtResource("18_lw_fountain")]
+[node name="Brunnen" parent="Dorfplatz" instance=ExtResource("18_village_fountain")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -8, 0, 0)
 
 [node name="Platzbaum0" parent="Dorfplatz" instance=ExtResource("19_tree_leaf")]

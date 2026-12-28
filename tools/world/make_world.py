@@ -119,11 +119,13 @@ PAVED = {'Dorfplatz': 13.5, 'Alp Sonnenegg': 11, 'Volleyballfeld': 9}
 PAVED_LIFT = {'Dorfplatz': 0.1}   # so hoch liegt das Pflaster über dem Boden
 
 pads = [  # name, x, z, radius, height, falloff
+    # Der Hügel steht vor seinen Nachbarn: Was später kommt, gleicht aus. So bleiben Heim und Wiese eben und
+    # der Hügel ist von Westen und Süden begehbar (Weg höchstens 33 Grad; Figuren schaffen 45). Osten: Steilflanke mit Geländer.
+    ('Falkenhuegel', 26, -11, 5, 7.5, 20),
     ('Wegkreuz', 0, 6, 9, 0, 10),
-    ('Pfadiheim', 0, -20, 13, 0, 10),
-    ('Lagerwiese', 16, 12, 14, 0, 12),
+    ('Pfadiheim', 0, -20, 9, 0, 16),
+    ('Lagerwiese', 16, 12, 9, 0, 14),
     ('Zeltwiese', 23.5, 47, 19, 0, 9),
-    ('Falkenhuegel', 26, -11, 6, 7.5, 8),
     ('Dorfplatz', 0, 115, 22, VILLAGE_Y, 18),
     ('Reitstall', -50, 135, 10.5, VILLAGE_Y, 14),
     ('Bahnhof', 0, 205, 16, STATION_Y, 16),
@@ -162,13 +164,13 @@ def path(name, points, width, swatch='weg', water=False, depth=0.0, lift=0.1, fl
 
 path('Dorfstrasse', [(0, 6), (0, 40), (2, 80), (0, 110), (0, 150), (0, 196)], 4.0, 'kies')
 path('Weg Pfadiheim', [(0, 6), (0, -12)], 3.0)
-path('Weg Falkenhuegel', [(2, -4), (12, -8), (21, -10)], 2.5)
-path('Weg Lagerwiese', [(4, 8), (11, 10)], 2.5)
-path('Weg Zeltwiese', [(1, 47), (5.5, 47)], 2.0)
-path('Waldweg', [(-6, -14), (-40, -20), (-90, -40), (-150, -55), (-196, -60), (-236, -12), (-256, 34)], 2.5)
+path('Weg Falkenhuegel', [(0, -3), (12, -8), (21, -10)], 2.5)
+path('Weg Lagerwiese', [(0, 7), (4, 8), (11, 10)], 2.5)
+path('Weg Zeltwiese', [(0.3, 47), (5.5, 47)], 2.0)
+path('Waldweg', [(0, -3), (-10, -4), (-24, -13), (-40, -20), (-90, -40), (-150, -55), (-196, -60), (-236, -12), (-256, 34)], 2.5)
 path('Weg Spiegelsee', [(-196, -60), (-222, -84), (-262, -102), (-300, -118), (-329, -125)], 2.0)
 path('Weg Badeplatz Spiegelsee', [(-300, -118), (-322, -92), (-342, -72), (-362, -66)], 1.8)
-path('Wanderweg Nord', [(12, -22), (18, -60), (8, -120), (-30, -180), (-70, -250), (-120, -300)], 2.0)
+path('Wanderweg Nord', [(0, -11), (4, -14.2), (10.4, -18.4), (13, -26), (18, -60), (8, -120), (-30, -180), (-70, -250), (-120, -300)], 2.0)
 path('Gasse West', [(0, 112), (-44, 114)], 3.0, 'kies')
 path('Gasse Ost', [(0, 108), (46, 106)], 3.0, 'kies')
 path('Gasse Sued', [(0, 132), (30, 150)], 2.5, 'kies')
@@ -199,7 +201,7 @@ path('Alter Weg', [(80, -322), (110, -316), (140, -304), (190, -298), (250, -296
 path('Weg Bergsee', [(379, -389), (390, -396), (396, -408)], 1.2)
 path('Weg Abteilungswiese', [(0, 44), (-14, 45), (-28, 46)], 2.5)
 path('Weg Reitstall', [(-44, 114), (-46.6, 125)], 2.5, 'kies')
-path('Weg Bauparzellen', [(-66, 46), (-74, 46)], 2.5)
+path('Weg Bauparzellen', [(-28, 46), (-66, 46), (-74, 46)], 2.5)
 path('Zugang Altersheim', [(0, 158), (-9, 158)], 2.5, 'kies')
 path('Zugang Hotel', [(0, 172), (11.5, 172)], 2.5, 'kies')
 
@@ -692,7 +694,8 @@ NAME_ENDS = ['wil', 'hof', 'matt', 'berg', 'au', 'tal', 'dorf', 'hausen', 'boden
 villagers = ['dorf_bauer', 'dorf_baeuerin', 'dorf_wanderer', 'dorf_kind', 'dorf_nachbar']
 traders = ['dorf_hofladen', 'dorf_markt', 'dorf_alpladen']          # Reihenfolge wie SettlementPlan.Kind
 # Je Dorf ein gesuchter Gegenstand (besserer Preis). Nur was man sammelt oder herstellt, nichts aus dem Laden.
-WANTED = ['wolldecke', 'beerenkompott', 'pilzpfanne', 'schlafsack', 'wimpel', 'milch', 'wolle', 'kraeutertee', 'blache', 'ei', 'fackel', 'wanderstock']
+WANTED = ['wolldecke', 'beerenkompott', 'pilzpfanne', 'schlafsack', 'wimpel', 'milch', 'wolle', 'kraeutertee', 'blache', 'ei', 'fackel', 'wanderstock',
+          'schilfmatte', 'zapfenkranz']
 
 
 def wildland_tres():

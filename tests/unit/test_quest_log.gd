@@ -10,6 +10,7 @@ func before_each() -> void:
 	_log = QuestLog.new()
 	_inventory = Inventory.new(10)
 	_feuerholz = GameData.get_quest("side_feuerholz")
+	_log.load_from_dict({"completed": ["main_1_5"]})  # Feuer macht man zuerst mit der Eule
 
 
 func _event(type: StringName, target: String = "") -> QuestEvent:
