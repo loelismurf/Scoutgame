@@ -9,6 +9,11 @@ func _ready() -> void:
 	add_to_group(DepartmentRegistry.STORAGE_GROUP)
 
 
+## Dürfen die Mitglieder dieser Abteilung hier einlagern und entnehmen?
+func serves(_department: Department) -> bool:
+	return true
+
+
 func _on_interactable_interacted(user: Node3D) -> void:
 	if user is Player:
 		Events.guild_requested.emit("storage")

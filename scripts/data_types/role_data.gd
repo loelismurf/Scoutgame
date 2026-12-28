@@ -26,7 +26,7 @@ extends Resource
 @export var can_manage_subgroups: bool = false
 ## Termine direkt eintragen und Vorschläge annehmen (alle anderen schlagen vor)
 @export var can_add_events: bool = false
-## Material aus der Abteilungskasse kaufen (mit zweiter Zustimmung, ausser im eigenen Budget)
+## Material aus der Vereinskasse kaufen (mit zweiter Zustimmung, ausser im eigenen Budget)
 @export var can_spend: bool = false
 ## Vorschlagen, ein Mitglied zu entfernen (die Abteilungsleitung entscheidet)
 @export var can_propose_removal: bool = false

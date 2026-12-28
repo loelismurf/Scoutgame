@@ -405,13 +405,23 @@ func _apply_settings(department: Department, settings: Dictionary) -> void:
 # Materiallager und Lagerplatz
 # --------------------------------------------------------------------------------------------
 
+## Steht die Person bei einem Materiallager oder bei der Vereinskiste ihrer Abteilung?
+func is_at_storage(player_id: int, department: Department) -> bool:
+	for node: Node in _server.get_tree().get_nodes_in_group(STORAGE_GROUP):
+		if node is DepartmentStorage and not (node as DepartmentStorage).serves(department):
+			continue
+		if node is Node3D and _server._is_near(player_id, (node as Node3D).global_position, GameData.rules.max_use_distance):
+			return true
+	return false
+
+
 func request_deposit(player_id: int, item_id: String, amount: int) -> RequestResult:
 	var department: Department = _own_department(player_id)
 	var state: PlayerState = _server.get_state(player_id)
 	if department == null:
 		return RequestResult.failure(TranslationServer.translate("Du bist in keiner Abteilung."))
-	if not _server._is_near_group(player_id, STORAGE_GROUP):
-		return _fail(player_id, TranslationServer.translate("Das Materiallager steht auf dem Abteilungsgelände."))
+	if not is_at_storage(player_id, department):
+		return _fail(player_id, TranslationServer.translate("Geh zum Materiallager auf der Abteilungswiese oder zu eurer Vereinskiste."))
 	var item: ItemData = GameData.get_item(item_id)
 	if item == null or amount <= 0 or not state.inventory.has(item_id, amount):
 		return _fail(player_id, TranslationServer.translate("So viel hast du nicht dabei."))
@@ -427,8 +437,8 @@ func request_withdraw(player_id: int, item_id: String, amount: int) -> RequestRe
 	var state: PlayerState = _server.get_state(player_id)
 	if department == null:
 		return RequestResult.failure(TranslationServer.translate("Du bist in keiner Abteilung."))
-	if not _server._is_near_group(player_id, STORAGE_GROUP):
-		return _fail(player_id, TranslationServer.translate("Das Materiallager steht auf dem Abteilungsgelände."))
+	if not is_at_storage(player_id, department):
+		return _fail(player_id, TranslationServer.translate("Geh zum Materiallager auf der Abteilungswiese oder zu eurer Vereinskiste."))
 	var item: ItemData = GameData.get_item(item_id)
 	if item == null or amount <= 0 or int(department.storage.get(item_id, 0)) < amount:
 		return _fail(player_id, TranslationServer.translate("So viel liegt nicht im Lager."))
@@ -468,10 +478,38 @@ func request_choose_plot(player_id: int, plot_id: String) -> RequestResult:
 
 
 # --------------------------------------------------------------------------------------------
-# Abteilungskasse (Block E)
+# Vereinskasse (Block E)
 # --------------------------------------------------------------------------------------------
 
-## Batzen in die Abteilungskasse legen (z. B. Überschuss aus dem Lagerbudget). Steht im Protokoll.
+## Ein Mitglied zahlt eigene Batzen ein: bei der Vereinskiste, beim Materiallager oder am Pfadiheim.
+func request_donate(player_id: int, amount: int) -> RequestResult:
+	var department: Department = _own_department(player_id)
+	var state: PlayerState = _server.get_state(player_id)
+	if department == null:
+		return RequestResult.failure(TranslationServer.translate("Du bist in keiner Abteilung."))
+	if amount <= 0 or state.progression.batzen < amount:
+		return _fail(player_id, TranslationServer.translate("So viele Batzen hast du nicht."))
+	if not is_at_storage(player_id, department) and not _is_at_home(player_id, department):
+		return _fail(player_id, TranslationServer.translate("Einzahlen kannst du bei der Vereinskiste oder am Pfadiheim."))
+	state.progression.spend_batzen(amount)
+	add_cash(department, amount, TranslationServer.translate("%s zahlt %d Batzen in die Vereinskasse ein.") % [_server.display_name_of(player_id), amount])
+	return RequestResult.success()
+
+
+func _is_at_home(player_id: int, department: Department) -> bool:
+	var figure: Node3D = _server.get_player_node(player_id)
+	var plot: HomePlot = HomePlot.at(_server.get_tree(), figure.global_position, GameData.home_config.build_reach) if figure != null else null
+	return plot != null and plot.owner_text() == Permissions.department_owner(department.id)
+
+
+## Batzen ausgeben, die der Aufrufer schon geprüft hat (HomeService).
+func take_cash(department: Department, amount: int, text: String) -> void:
+	department.cash -= amount
+	_log(department, text)
+	_changed(department)
+
+
+## Batzen in die Vereinskasse legen (z. B. Überschuss aus dem Lagerbudget). Steht im Protokoll.
 func add_cash(department: Department, amount: int, text: String) -> void:
 	if department == null or amount <= 0:
 		return

@@ -1621,3 +1621,18 @@ Vorlage für neue Einträge:
 - Alternativen: godot-cpp (viel Fremdcode für vier Funktionen); den Kern zur Pflicht machen (dann läuft ohne passenden Bau gar nichts); mehr Threads
   (gemessen langsamer); eigener Thread fürs Zeichnen (gemessen kein Gewinn).
 - Folgen: Wer eine Formel der Landschaft ändert, ändert sie zweimal und baut den Kern neu. Beim Wechsel der Godot-Version den Test laufen lassen.
+
+## E-125: Pfadiheim aus der Vereinskasse, Vereinsräume nur im Verein, Baumenü nach Ort
+
+- Datum: 2026-12-28
+- Entscheid (Entwickler, nach Spieltest): Ein Pfadiheim ist ein gemeinsames Vorhaben. Es braucht eine Abteilung, kostet Batzen aus der **Vereinskasse** und
+  viel mehr Material. Alle zahlen ein und legen Material in die **Vereinskiste**.
+- **Gleiches Lager, zwei Zugänge:** Die Vereinskiste ist kein eigener Vorrat, sondern ein weiterer Zugang zum Materiallager der Abteilung. So bleiben
+  Tageslimit und Protokoll an einem Ort. «Abteilungskasse» heisst jetzt überall «Vereinskasse».
+- **Einzahlen ja, herausnehmen nein:** Batzen in der Kasse gehören der Abteilung. Ausgeben geht nur fürs Heim und über den Einkauf mit zweiter Zustimmung.
+- **Höckzimmer, Verkleidungsraum und Bilderbuch-Ecke** samt Möbeln nur im Pfadiheim. Alte Stücke im Eigenheim bleiben stehen (kein Verlust).
+- **Grundstücke 8 m breiter.** Alte behalten ihr Mass, denn daneben kann schon etwas stehen; beim Umziehen wachsen sie. Die Grösse steht darum im Spielstand
+  (`project.cells`). Damit jedes Dorf Platz behält, sind 6 statt 4 m Höhenunterschied erlaubt.
+- **Baumenü nach Ort:** Es zeigt nur, was dort geht. Der Nähtisch gehört neu aufs Grundstück oder den Abteilungsplatz.
+- Alternativen: eigene Kiste mit eigenem Inhalt (zwei Vorräte, die man verwechselt); alte Grundstücke sofort vergrössern (könnte Nachbarn überdecken).
+- Folgen: Wer allein spielt, gründet für ein Pfadiheim eine eigene Abteilung und spart länger. Die Preise sind geschätzt und im Spieltest zu prüfen.

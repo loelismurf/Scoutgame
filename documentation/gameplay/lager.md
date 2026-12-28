@@ -97,7 +97,7 @@ Strafe); die Lagerchronik zeigt, wer welches Ämtli hatte (✓ = erledigt).
 + Zustupf vom Dorf. Ausgaben = Platzmiete × Lagertage + Lebensmittel (Einkaufspreis) + Programm-Material
 × Blöcke. Das Lager startet nur, wenn das Budget aufgeht. Beim Start zahlt man den eigenen Beitrag und bekommt
 die mitgebrachten Lebensmittel aus der Lagerkasse zurück. Am Schluss geht der Überschuss in die
-Abteilungskasse (ohne Spielerabteilung: bleibt bei der Falkennest). Ist der Überschuss klein (≤ 15 Batzen),
+Vereinskasse (ohne Spielerabteilung: bleibt bei der Falkennest). Ist der Überschuss klein (≤ 15 Batzen),
 gibt es den Bonus «Faires Lagerbudget».
 
 Beispiel Wochenendlager Falkennest mit Vorschlag (4 Blöcke), Beitrag 10: Einnahmen 40 + 20 = 60, Ausgaben

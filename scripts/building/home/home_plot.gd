@@ -3,7 +3,7 @@
 #   - zeichnet seinen Rasen selbst, Feld für Feld – wo ein Kellerboden liegt, ist ein Loch mit Erdwänden,
 #   - kennt alle Bauteile (HomePiece), die darauf stehen, und welche Plätze sie belegen (HomeGrid).
 # Der Stand liegt als Meta «project» am Knoten (vom Server gesetzt, gespeichert, an Clients geschickt):
-#   {stage: Ausbaustufe, name: Schild, village: Dorf-ID oder "", path: [[x, z], …] oder leer, rooms: {Raum-ID: true}}
+#   {stage: Ausbaustufe, cells: Kantenlänge in Feldern, name: Schild, village: Dorf-ID oder "", path: [[x, z], …] oder leer, rooms: {Raum-ID: true}}
 # Die Drehung des Knotens sagt nur, wo das Gartentor ist (−Z). Das Raster liegt immer gleich.
 class_name HomePlot
 extends Node3D
@@ -11,6 +11,9 @@ extends Node3D
 ## Stand, Bauteile oder Räume haben sich geändert (für offene Fenster).
 signal changed
 
+const CLUB_CHEST: PackedScene = preload("res://scenes/guilds/club_chest.tscn")
+## So weit links vom Gartentor steht die Vereinskiste.
+const CHEST_BESIDE_GATE: float = 1.9
 const GROUP: StringName = &"home_plots"
 ## Figuren von Mitspielern und Leuten, für die Türen aufgehen.
 const VISITOR_GROUP: StringName = &"home_visitors"
@@ -27,6 +30,8 @@ var _ground_shape: CollisionShape3D
 var _pit: MeshInstance3D
 var _pit_body: StaticBody3D
 var _stakes: Node3D
+## Vereinskiste neben dem Gartentor (nur beim Pfadiheim).
+var _chest: ClubChest = null
 var _sign_label: Label3D
 var _vertices: PackedVector3Array = []
 var _look: Dictionary = {}
@@ -61,6 +66,10 @@ func _ready() -> void:
 	_pit_body.name = "Pit"
 	_ground.add_child(_pit_body)
 	_add_sign()
+	if data().kind == HomePlotData.Kind.CLUB:
+		_chest = CLUB_CHEST.instantiate() as ClubChest
+		_chest.owner_text = owner_text()
+		add_child(_chest)
 	if has_meta(META):
 		set_project(get_meta(META))
 
@@ -79,8 +88,13 @@ func data() -> HomePlotData:
 	return GameData.get_building(String(get_meta(&"building_id", ""))) as HomePlotData
 
 
+## Kantenlänge in Feldern. Alte Spielstände kennen keine Grösse: Dort bleibt es beim früheren Mass.
 func cells() -> int:
-	return data().cells
+	return int(get_project().get("cells", data().first_cells))
+
+
+func side() -> float:
+	return cells() * HomeGrid.CELL
 
 
 func owner_text() -> String:
@@ -97,7 +111,7 @@ func stage() -> int:
 
 ## Fläche in der Welt (x, z).
 func rect() -> Rect2:
-	var half: float = data().side() * 0.5
+	var half: float = side() * 0.5
 	return Rect2(global_position.x - half, global_position.z - half, half * 2.0, half * 2.0)
 
 
@@ -112,7 +126,7 @@ func from_grid(point: Vector3) -> Vector3:
 
 ## Mitte des Gartentors auf dem Rasen.
 func gate_position(inside: float = 0.0) -> Vector3:
-	return global_position - global_basis.z * (data().side() * 0.5 - inside)
+	return global_position - global_basis.z * (side() * 0.5 - inside)
 
 
 ## Liegt in diesem Feld ein Kellerboden?
@@ -122,8 +136,17 @@ func is_dug(cell: Vector2i) -> bool:
 
 ## Neuer Stand vom Server oder beim Laden. Verschiebt sich das Grundstück, kommen alle Bauteile mit.
 func set_project(project: Dictionary) -> void:
+	var old_cells: int = cells()
 	set_meta(META, project)
 	_sign_label.text = String(project.get("name", ""))
+	(get_node("Sign") as Node3D).position.z = -(side() * 0.5 - 0.5)
+	if _chest != null:
+		_chest.position = Vector3(-CHEST_BESIDE_GATE, 0, -(side() * 0.5 - 0.6))
+	if cells() != old_cells:
+		slots.clear()  # die Felder sind neu nummeriert
+		for piece: HomePiece in pieces.values():
+			for slot: String in slots_of(piece.element, piece.global_transform):
+				slots[slot] = piece
 	if not _register_lot():
 		changed.emit()  # nur Ausbau, Vorrat oder Räume – der Boden bleibt
 		return
@@ -314,11 +337,11 @@ func _draw_stakes() -> void:
 	_stakes = Node3D.new()
 	_stakes.name = "Stakes"
 	_ground.add_child(_stakes)
-	var half: float = data().side() * 0.5 - 0.15
+	var half: float = side() * 0.5 - 0.15
 	for turn: int in 4:
 		var out: Vector2i = HomeGrid.front(turn)
-		var side := Vector2(-out.y, out.x)
-		var corner: Vector2 = (Vector2(out) + side) * half
+		var along := Vector2(-out.y, out.x)
+		var corner: Vector2 = (Vector2(out) + along) * half
 		_add_box(_stakes, Vector3(0.09, 0.9, 0.09), Vector3(corner.x, 0.45, corner.y), &"holz_mittel")
 		var middle: Vector2 = Vector2(out) * half
 		_add_box(_stakes, Vector3(half * 2.0, 0.015, 0.015) if out.x == 0 else Vector3(0.015, 0.015, half * 2.0),
@@ -329,12 +352,12 @@ func _draw_stakes() -> void:
 func _add_sign() -> void:
 	var board := Node3D.new()
 	board.name = "Sign"
-	board.position = Vector3(1.7, 0, -(data().side() * 0.5 - 0.5))
+	board.position = Vector3(1.7, 0, -(side() * 0.5 - 0.5))
 	add_child(board)
 	for x: float in [-0.6, 0.6]:
 		_add_box(board, Vector3(0.08, 1.35, 0.08), Vector3(x, 0.67, 0), &"holz_dunkel")
 	_add_box(board, Vector3(1.4, 0.42, 0.05), Vector3(0, 1.1, 0), &"holz_hell")
-	for side: float in [-1.0, 1.0]:
+	for face: float in [-1.0, 1.0]:
 		var label := Label3D.new()
 		label.font_size = 64
 		label.pixel_size = 0.0026
@@ -343,11 +366,11 @@ func _add_sign() -> void:
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.modulate = Color(0.16, 0.11, 0.08)
 		label.double_sided = false
-		label.position = Vector3(0, 1.1, side * 0.03)
-		label.rotation.y = 0.0 if side > 0.0 else PI
+		label.position = Vector3(0, 1.1, face * 0.03)
+		label.rotation.y = 0.0 if face > 0.0 else PI
 		label.visibility_range_end = 40.0
 		board.add_child(label)
-		if side < 0.0:
+		if face < 0.0:
 			_sign_label = label
 		else:
 			label.name = "Back"

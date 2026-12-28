@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1_config")
-village_reach = 60.0
-max_height_difference = 4.0
+village_reach = 80.0
+max_height_difference = 6.0
 falloff = 6.0
 road_gap = 1.5
 house_gap = 2.0
@@ -33,6 +33,9 @@ stage_costs = Array[Dictionary]([{
 "holz": 20,
 "naegel": 20
 }])
+stage_levels = Array[int]([0, 1, -1, 2])
+club_stage_factor = 3.0
+club_stage_cash = 150
 stage_top_level = Array[int]([0, 1, 1, 2])
 cellar_stage = 3
 room_xp = 40

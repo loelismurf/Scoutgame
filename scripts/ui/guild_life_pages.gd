@@ -298,7 +298,7 @@ func _add_build_proposal(box: Node) -> void:
 
 func _add_purchase(box: Node, department: Department) -> void:
 	box.add_child(HSeparator.new())
-	box.add_child(_panel.make_label(_panel.tr("Einkaufen aus der Abteilungskasse (%d Batzen)") % department.cash, 17))
+	box.add_child(_panel.make_label(_panel.tr("Einkaufen aus der Vereinskasse (%d Batzen)") % department.cash, 17))
 	var row := HBoxContainer.new()
 	var picker := OptionButton.new()
 	for item: ItemData in DepartmentLife.items_to_buy():

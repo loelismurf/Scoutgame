@@ -540,7 +540,7 @@ func _run_guild_action(player_id: int, action: String, args: Array) -> RequestRe
 	var types: Dictionary = {
 		"found": [TYPE_DICTIONARY], "join": [TYPE_STRING], "answer": [TYPE_STRING, TYPE_BOOL], "leave": [],
 		"remove": [TYPE_STRING, TYPE_STRING], "role": [TYPE_INT, TYPE_STRING, TYPE_STRING],
-		"settings": [TYPE_INT, TYPE_DICTIONARY], "deposit": [TYPE_STRING, TYPE_INT],
+		"settings": [TYPE_INT, TYPE_DICTIONARY], "deposit": [TYPE_STRING, TYPE_INT], "donate": [TYPE_INT],
 		"withdraw": [TYPE_STRING, TYPE_INT], "plot": [TYPE_STRING], "election": [], "vote": [TYPE_STRING],
 		"sub_found": [TYPE_DICTIONARY], "sub_join": [TYPE_STRING], "sub_leave": [], "sub_goal": [TYPE_STRING, TYPE_STRING],
 		"sub_day": [TYPE_STRING, TYPE_INT], "sub_chest": [TYPE_STRING, TYPE_INT], "sub_dissolve": [TYPE_STRING],
@@ -562,6 +562,7 @@ func _run_guild_action(player_id: int, action: String, args: Array) -> RequestRe
 		"role": return registry.request_set_role(player_id, args[0], args[1], args[2])
 		"settings": return registry.request_update_settings(player_id, args[0], args[1])
 		"deposit": return registry.request_deposit(player_id, args[0], args[1])
+		"donate": return registry.request_donate(player_id, args[0])
 		"withdraw": return registry.request_withdraw(player_id, args[0], args[1])
 		"plot": return registry.request_choose_plot(player_id, args[0])
 		"election": return registry.request_start_election(player_id)

@@ -13,11 +13,13 @@ const GROUP: StringName = &"guild_plots"
 @onready var _flag_bottom: PaletteMesh = $Mast/Model/FlagBottom
 @onready var _sign_label: Label3D = $Sign/Label
 @onready var _interactable: Interactable = $Sign/Interactable
+@onready var _chest: ClubChest = $ClubChest
 
 
 func _ready() -> void:
 	add_to_group(GROUP)
 	($BuildZone as BuildZone).plot_id = plot_id  # hier baut nur die Abteilung, der der Platz gehört
+	_chest.plot_id = plot_id
 	Client.department_changed.connect(refresh)
 	refresh()
 
@@ -28,6 +30,7 @@ func refresh() -> void:
 	var plot_name: String = tr(String(GameData.guilds.plots.get(plot_id, plot_id)))
 	_flag_top.visible = not owner.is_empty()
 	_flag_bottom.visible = not owner.is_empty()
+	_chest.set_present(not owner.is_empty())
 	if owner.is_empty():
 		_sign_label.text = tr("%s\nfrei") % plot_name
 		_interactable.prompt_text = tr("Als Lagerplatz wählen")

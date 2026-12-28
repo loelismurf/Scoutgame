@@ -6,7 +6,7 @@
 # Block E: Ist der Lagerplaner (eCamp, Server.ecamp) erreichbar, bietet die Tafel auch die eigenen
 # eCamp-Lager an, und die Planung wird beim Lagerstart dort gespeichert. Dazu kommen Ämtli (wer macht Küche,
 # Feuer, Material, Sanität) und das Lagerbudget (CampBudget): Es muss aufgehen, der Überschuss geht am
-# Schluss in die Abteilungskasse.
+# Schluss in die Vereinskasse.
 class_name CampService
 extends RefCounted
 
@@ -337,7 +337,7 @@ func _finish(player_id: int, template: CampTemplate) -> void:
 		tr("Das %s ist vorbei. Es steht jetzt in deiner Lagerchronik (Lagerplanungs-Tafel).") % template.title)
 
 
-# Überschuss in die Abteilungskasse (sonst bleibt er bei der Falkennest); faires Budget gibt einen Bonus.
+# Überschuss in die Vereinskasse (sonst bleibt er bei der Falkennest); faires Budget gibt einen Bonus.
 func _settle_budget(player_id: int, template: CampTemplate, balance: int) -> void:
 	var rules: CampRules = GameData.camp_rules
 	var state: PlayerState = _state(player_id)
@@ -345,8 +345,8 @@ func _settle_budget(player_id: int, template: CampTemplate, balance: int) -> voi
 		if not state.account_id.is_empty() else null
 	if balance > 0 and department != null:
 		_server.departments.add_cash(department, balance, TranslationServer.translate(
-			"Überschuss aus dem %s: %d Batzen in die Abteilungskasse.") % [template.title, balance])
-		_server._notify(player_id, tr("%d Batzen Überschuss gehen in die Abteilungskasse.") % balance)
+			"Überschuss aus dem %s: %d Batzen in die Vereinskasse.") % [template.title, balance])
+		_server._notify(player_id, tr("%d Batzen Überschuss gehen in die Vereinskasse.") % balance)
 	elif balance > 0:
 		_server._notify(player_id, tr("%d Batzen Überschuss bleiben in der Kasse der Falkennest.") % balance)
 	if CampBudget.is_fair(balance, rules):

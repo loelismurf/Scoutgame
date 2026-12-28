@@ -22,6 +22,9 @@ var _shown: BuildingData = null
 # Mit «i» (oder Klick auf etwas, das noch nicht geht) festgehalten: bleibt stehen, wenn die Maus weggeht.
 var _pinned: BuildingData = null
 
+# Wo die Figur steht: Danach richtet sich, was es zu bauen gibt.
+var _place: BuildPlace.Kind = BuildPlace.Kind.OPEN
+
 ## Haken «Für die Abteilung bauen»: Der nächste Bau gehört der Abteilung.
 var for_department: bool = false
 
@@ -36,7 +39,9 @@ func refresh() -> void:
 	clear_content()
 	_shown = null
 	_pinned = null
-	add_content(make_label("Gebaut wird auf öffentlichem Land, bei deinem Eigenheim und bei deiner Abteilung: nicht auf Wegen, im Wasser oder am Steilhang. Baumhäuser brauchen einen Baumhaus-Baum.", 14))
+	var figure := get_tree().get_first_node_in_group(Player.LOCAL_GROUP) as Player
+	_place = BuildPlace.at(get_tree(), Client.get_state(), figure.global_position) if figure != null else BuildPlace.Kind.OPEN
+	add_content(make_label(BuildPlace.hint(_place), 14))
 	_add_department_choice()
 	var grid := GridContainer.new()
 	grid.columns = COLUMNS
@@ -71,7 +76,12 @@ func show_info(building: BuildingData) -> void:
 	if building is HomePlotData and _has_plot(building as HomePlotData):
 		_info.add_child(make_label("Dein Grundstück steht schon. Ein Klick aufs Bild zieht damit um – das kostet nichts.", 14))
 	else:
-		_info.add_child(_make_materials(_needed_material(building), state.inventory, building.is_project()))
+		var reason: String = _club_problem(building)
+		if not reason.is_empty():
+			var note: Label = make_label(reason, 14)
+			note.add_theme_color_override("font_color", CraftingPanel.MISSING_COLOR)
+			_info.add_child(note)
+		_info.add_child(_make_materials(_needed_material(building), building))
 	if not building.required_skill.is_empty():
 		var need: Label = make_label(tr("Braucht %s (du: %d)") % [GameData.skill_text(building.required_skill, building.required_level),
 			state.progression.skill_level(building.required_skill)], 14)
@@ -93,14 +103,18 @@ func shown_building() -> BuildingData:
 func can_start(building: BuildingData) -> bool:
 	if building is HomePlotData and _has_plot(building as HomePlotData):
 		return true
-	return _has_skill(building) and Client.get_state().inventory.has_all(building.costs)
+	return _has_skill(building) and _club_problem(building).is_empty() and building.costs.all(func(cost: ItemAmount) -> bool:
+		return _owned(cost.item.id, building) >= cost.amount)
 
 
 func _sorted_buildings() -> Array:
-	var buildings: Array = GameData.get_all_buildings().filter(func(building: BuildingData) -> bool: return not building.community and (not building.is_camp_site or Client.get_state().camp.phase == CampState.RUNNING))
+	var buildings: Array = GameData.get_all_buildings().filter(func(building: BuildingData) -> bool:
+		return BuildPlace.offers(_place, building, Client.get_state().camp))
 	buildings.sort_custom(func(a: BuildingData, b: BuildingData) -> bool:
 		if a.is_camp_site != b.is_camp_site:
 			return a.is_camp_site  # wer ein Lager hat, sucht zuerst das
+		if a.is_free() != b.is_free():
+			return b.is_free()  # was es nur hier gibt, steht vorne
 		return a.display_name < b.display_name)
 	return buildings
 
@@ -188,6 +202,31 @@ func _has_plot(data: HomePlotData) -> bool:
 	return HomeService.plot_of(get_tree(), owner_text) != null
 
 
+# Was dem Pfadiheim noch im Weg steht: keine Abteilung, falsche Rolle oder zu wenig in der Vereinskasse.
+func _club_problem(building: BuildingData) -> String:
+	var data := building as HomePlotData
+	if data == null or data.kind != HomePlotData.Kind.CLUB:
+		return ""
+	var department: Department = Client.get_department()
+	if department == null:
+		return "Ein Pfadiheim baut man nur als Abteilung. Gründe eine oder tritt einer bei – an der Abteilungstafel."
+	var role: RoleData = GameData.get_role(department.role_of(Client.get_state().account_id))
+	if role == null or not role.can_choose_plot:
+		return "Den Platz fürs Pfadiheim bestimmt die Leitung eurer Abteilung."
+	if department.cash < data.cash_cost:
+		return tr("Vereinskasse: %d von %d Batzen. Alle können bei der Vereinskiste einzahlen.") % [department.cash, data.cash_cost]
+	return ""
+
+
+# Fürs Pfadiheim zählt auch, was in der Vereinskiste liegt.
+func _owned(item_id: String, building: BuildingData) -> int:
+	var count: int = Client.get_state().inventory.count(item_id)
+	var data := building as HomePlotData
+	if data != null and data.kind == HomePlotData.Kind.CLUB and Client.get_department() != null:
+		count += int(Client.get_department().storage.get(item_id, 0))
+	return count
+
+
 func _has_skill(building: BuildingData) -> bool:
 	return Client.get_state().progression.has_skill(building.required_skill, building.required_level)
 
@@ -203,15 +242,15 @@ func _needed_material(building: BuildingData) -> Dictionary:
 
 
 # Bild, Name und «hast/braucht». Fehlendes ist rot – ausser bei Baustellen, dort bringt man es später.
-func _make_materials(needed: Dictionary, inventory: Inventory, later: bool) -> Control:
+func _make_materials(needed: Dictionary, building: BuildingData) -> Control:
 	var row := HFlowContainer.new()
 	row.add_theme_constant_override("h_separation", 18)
 	for item_id: String in needed:
 		var item: ItemData = GameData.get_item(item_id)
 		var label := Label.new()
 		label.add_theme_font_size_override("font_size", 16)
-		label.text = "%s %d/%d" % [tr(item.display_name), inventory.count(item_id), needed[item_id]]
-		if not later and inventory.count(item_id) < int(needed[item_id]):
+		label.text = "%s %d/%d" % [tr(item.display_name), _owned(item_id, building), needed[item_id]]
+		if not building.is_project() and _owned(item_id, building) < int(needed[item_id]):
 			label.add_theme_color_override("font_color", CraftingPanel.MISSING_COLOR)
 		var part: HBoxContainer = ItemIcon.with_label(item, MATERIAL_ICON_SIZE, label)
 		part.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN

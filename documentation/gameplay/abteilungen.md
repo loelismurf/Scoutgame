@@ -15,6 +15,8 @@ Stand: Block D. Konzept: [Vereinssystem 5.2–5.5](../konzept/04-vereinssystem.m
   Werkzeuge, keine Spielvorteile. Die Abteilungsleitung wird gewählt, nicht vergeben.
 - **Materiallager:** einlagern darf jedes Mitglied; entnehmen bis zum Tageslimit, Materialverantwortliche
   unbegrenzt. Jede Entnahme steht im Protokoll.
+- **Vereinskiste:** Zugang zum gleichen Lager auf dem eigenen Lagerplatz und neben dem Gartentor des Pfadiheims (`club_chest.gd`). Nur Mitglieder
+  können sie öffnen.
 - **Lagerplatz:** Abteilungs- oder Stufenleitung wählt ihn am Schild des Platzes. Danach weht dort der Wimpel
   in den Krawattenfarben, und das Schild zeigt den Namen.
 - **Krawatten:** Alle Mitglieder tragen das Halstuch in der ersten Krawattenfarbe der Abteilung.
@@ -28,7 +30,8 @@ Stand: Block D. Konzept: [Vereinssystem 5.2–5.5](../konzept/04-vereinssystem.m
   | ⛺ | Lager mit Titel, Motto, Lagerleitung | ein Mitglied schliesst ein Lager ab |
   | ⌂ | fertiger Bau mit allen Helfenden | Bau auf dem Abteilungsplatz oder für die Abteilung freigegeben |
   | ✦ | Meilenstein | 5, 10, 20, 30 Mitglieder (neue Höchstzahl) · 5., 10., 25., 50. Lager |
-- **Abteilungskasse:** Der Überschuss aus dem Lagerbudget eines Mitglieds
+- **Vereinskasse:** Jedes Mitglied kann eigene Batzen einzahlen (Seite «Lager» im Abteilungsfenster bei der Kiste, Seite «Material» am Pfadiheim).
+  Daraus bezahlt ihr Grundstück und Ausbau des Pfadiheims ([Kosten](heime.md#kosten)). Auch der Überschuss aus dem Lagerbudget eines Mitglieds
   ([Lager 6](lager.md#6-ämtli-lagerbudget-und-eigene-vorlagen-block-e-e-037)) und die Belohnungen der Gruppenziele kommen hierher.
   Ausgeben: siehe [Kasse und zweite Zustimmung](#kasse-und-zweite-zustimmung).
 
@@ -38,7 +41,7 @@ Stand: Block D. Konzept: [Vereinssystem 5.2–5.5](../konzept/04-vereinssystem.m
 - Leitungen gründen sie: Art (Fähnli, Equipe, Rotte), Name, Symbol, Farbe. Höchstens 6 Gruppen mit je 8 Personen;
   jedes Mitglied ist in höchstens einer.
 - **Gemeinsames Ziel:** Die Gruppenleitung wählt eine Vorlage, z. B. «Helfende Hände». Alles, was die Mitglieder tun, zählt.
-  Kein Zeitlimit. Belohnung: Batzen für die Abteilungskasse, Eintrag im Gruppenbuch und in der Chronik.
+  Kein Zeitlimit. Belohnung: Batzen für die Vereinskasse, Eintrag im Gruppenbuch und in der Chronik.
 - **Gruppenkiste** beim Materiallager, **Gruppentag** (Wochentag der Spielzeit), **Gruppenbuch** und ein eigener **Chatkanal**.
 - Aufgelöst wird sie von ihrer Leitung oder der Abteilungs- und Stufenleitung. Die Kiste kommt ins Materiallager.
 
@@ -84,7 +87,7 @@ Wer nicht abstimmt, wird nicht gezählt. Eine Wahl endet, wenn alle abgestimmt h
 | Text- und Datenfilter | `scripts/moderation/text_filter.gd` (auch für den Chat) |
 | Fenster | `scripts/ui/guild_panel.gd`, Logo: `scripts/ui/logo_view.gd` |
 | Welt | `scenes/guilds/guild_plot.tscn`, `department_storage.tscn`, `guild_board.tscn`; Krawatten: `scripts/guilds/neckerchief_painter.gd` |
-| Anfragen vom Client | `Client.guild("found" / "join" / "answer" / "leave" / "remove" / "role" / "settings" / "deposit" / "withdraw" / "plot" / "election" / "vote", […])` |
+| Anfragen vom Client | `Client.guild("found" / "join" / "answer" / "leave" / "remove" / "role" / "settings" / "deposit" / "donate" / "withdraw" / "plot" / "election" / "vote", […])` |
 | Speichern | `departments/<id>.json` (alle 60 s) und jede Änderung sofort im Journal |
 | Chronik-Einträge | `DepartmentRegistry.record_camp` (aus `CampService`), `record_building` (aus `ProjectService`), Meilensteine beim Beitritt |
 | Gruppenziele zählen | `Server.count_stat(s)` → `DepartmentLife.record_stats` |

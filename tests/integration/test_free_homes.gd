@@ -194,6 +194,8 @@ func test_objects_on_own_and_joined_plots_only() -> void:
 		return element.snap == HomeElementData.Snap.FLOOR and not plot.slots_of(element, under).is_empty())
 	assert_string_contains(HomeRules.check_piece(plot, floors[0], under), "steht schon", "kein Boden über der Bank")
 	assert_false(Server.homes.request_action(ME, "leave", plot, null).ok, "zuerst den Garten räumen")
+	_player.global_position = inside.origin + Vector3(0, 0.1, -2)
+	await wait_physics_frames(2)
 	assert_true(Client.may_modify(bench_of.call()[0]))
 	assert_true(Server.request_dismantle(ME, bench_of.call()[0]).ok)
 	await wait_physics_frames(3)

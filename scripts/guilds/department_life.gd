@@ -130,7 +130,7 @@ func request_chest(player_id: int, item_id: String, amount: int) -> RequestResul
 	var subgroup_id: String = department.subgroup_of(_registry._account(player_id)) if department != null else ""
 	if subgroup_id.is_empty():
 		return RequestResult.failure(_tr("Du bist in keiner Kleingruppe."))
-	if not _server._is_near_group(player_id, DepartmentRegistry.STORAGE_GROUP):
+	if not _registry.is_at_storage(player_id, department):
 		return _fail(player_id, _tr("Die Gruppenkiste steht beim Materiallager."))
 	var inventory: Inventory = _server.get_state(player_id).inventory
 	var chest: Dictionary = department.subgroups[subgroup_id]["chest"]
@@ -181,7 +181,7 @@ func _reach_goal(department: Department, subgroup: Dictionary, goal: SubgroupGoa
 	subgroup["goal"] = {}
 	department.cash += goal.cash_reward
 	_write_book(subgroup, _tr("Ziel «%s» erreicht – mit %s.") % [_tr(goal.display_name), ", ".join(names)])
-	var text: String = _tr("%s hat das Ziel «%s» erreicht. %d Batzen für die Abteilungskasse!") % [title_of(subgroup), _tr(goal.display_name), goal.cash_reward]
+	var text: String = _tr("%s hat das Ziel «%s» erreicht. %d Batzen für die Vereinskasse!") % [title_of(subgroup), _tr(goal.display_name), goal.cash_reward]
 	_registry._chronicle(department, text, DepartmentRegistry.CHRONICLE_MILESTONE)
 	_tell(department, text)
 
@@ -346,7 +346,7 @@ func request_build_poll(player_id: int, building_id: String) -> RequestResult:
 
 
 static func can_propose(building: BuildingData) -> bool:
-	return building != null and building.is_free() and not building.community and not building.is_camp_site \
+	return building != null and (building.is_free() or building.is_for_home()) and not building.community and not building.is_camp_site \
 		and not building is HomePlotData and not building is HomeElementData
 
 

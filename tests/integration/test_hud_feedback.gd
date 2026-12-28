@@ -54,16 +54,16 @@ func test_build_menu_shows_needs_on_hover_and_info_button() -> void:
 	await _press(&"toggle_build_menu")
 	var menu := _hud.get_open_panel() as BuildMenuPanel
 	assert_not_null(menu, "Baumenü ist offen")
-	var tile := menu.find_child("naehtisch", true, false) as Button
+	var tile := menu.find_child("feuerstelle", true, false) as Button
 	assert_not_null(tile, "ein Bild pro Bauplan")
 	assert_null(menu.shown_building())
 	tile.mouse_entered.emit()
-	assert_eq(menu.shown_building().id, "naehtisch", "Maus darüber: Bedarf sichtbar")
+	assert_eq(menu.shown_building().id, "feuerstelle", "Maus darüber: Bedarf sichtbar")
 	tile.mouse_exited.emit()
 	assert_null(menu.shown_building(), "Maus weg: wieder der Hinweis")
 	(tile.get_node("Info") as Button).pressed.emit()
 	tile.mouse_exited.emit()
-	assert_eq(menu.shown_building().id, "naehtisch", "«i» hält die Angaben fest (Touch)")
+	assert_eq(menu.shown_building().id, "feuerstelle", "«i» hält die Angaben fest (Touch)")
 	watch_signals(menu)
 	tile.pressed.emit()
 	assert_signal_not_emitted(menu, "building_chosen", "ohne Material wird nicht gebaut")

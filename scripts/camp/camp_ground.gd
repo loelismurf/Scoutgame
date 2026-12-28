@@ -35,7 +35,7 @@ static func transform_of(camp: CampState) -> Transform3D:
 
 ## Wird das ein Lagerbau (gehört zum Lager und wird am Schluss abgebaut)?
 static func takes(camp: CampState, building: BuildingData, placement: Transform3D) -> bool:
-	return building.is_for_camp() and camp.phase == CampState.RUNNING and _is_in_reach(camp, placement)
+	return building.is_for_camp() and camp.phase == CampState.RUNNING and is_in_reach(camp, placement.origin)
 
 
 ## Spricht das Lager gegen diesen Bau? Leer = nein, sonst der Grund. Gilt für Server und Bauvorschau.
@@ -44,7 +44,7 @@ static func build_problem(camp: CampState, building: BuildingData, placement: Tr
 		return _stake_problem(camp)
 	if takes(camp, building, placement):
 		return "Dein Lager ist voll." if camp.builds.size() >= GameData.camp_rules.max_builds else ""
-	if building.is_free():
+	if building.is_free() or not building.is_for_camp():
 		return ""
 	if camp.phase == CampState.TEARDOWN:
 		return "Jetzt wird abgebaut, nicht mehr aufgestellt."
@@ -61,8 +61,9 @@ static func _stake_problem(camp: CampState) -> String:
 	return "" if camp.builds.is_empty() else "Bau zuerst deine Lagerbauten ab, dann kannst du umziehen."
 
 
-static func _is_in_reach(camp: CampState, placement: Transform3D) -> bool:
-	var way: Vector3 = placement.origin - transform_of(camp).origin
+## Nah genug am Lagerplatz, um Lagerbauten aufzustellen?
+static func is_in_reach(camp: CampState, position: Vector3) -> bool:
+	var way: Vector3 = position - transform_of(camp).origin
 	return camp.has_place() and Vector2(way.x, way.z).length() <= GameData.camp_rules.build_reach
 
 

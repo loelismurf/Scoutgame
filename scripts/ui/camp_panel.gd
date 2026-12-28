@@ -343,7 +343,7 @@ func _show_budget(state: PlayerState) -> void:
 	var result := make_label(verdict, 16)
 	result.add_theme_color_override("font_color", BAD if balance < 0 else GOOD)
 	add_content(result)
-	add_content(make_label(tr("Beim Start zahlst du deinen Beitrag (%d Batzen). Die Lebensmittel bringst du mit – dafür bekommst du %d Batzen aus der Lagerkasse zurück. Der Überschuss geht am Schluss in die Abteilungskasse.") % [state.camp.contribution, int(budget["food"])], 13))
+	add_content(make_label(tr("Beim Start zahlst du deinen Beitrag (%d Batzen). Die Lebensmittel bringst du mit – dafür bekommst du %d Batzen aus der Lagerkasse zurück. Der Überschuss geht am Schluss in die Vereinskasse.") % [state.camp.contribution, int(budget["food"])], 13))
 
 
 func _add_planning_buttons(state: PlayerState, _template: CampTemplate) -> void:

@@ -307,9 +307,9 @@ Theorie
 - [x] Theorie zu den Fragen und Kursen zum Nachlesen: Pfadibüchlein mit 36 Seiten
 
 Bauen und Verein
-- [ ] Keine Vereinsräume im Eigenheim, grössere Bauplätze, Häkchen beim Erdgeschoss erst mit Haus
-- [ ] Pfadiheim teurer und nur mit Verein; Vereinskasse und Vereinskiste
-- [ ] Baumenü zeigt, was am Ort gebaut werden kann
+- [x] Keine Vereinsräume im Eigenheim, grössere Bauplätze, Häkchen beim Erdgeschoss erst mit Haus
+- [x] Pfadiheim teurer und nur mit Verein; Vereinskasse und Vereinskiste
+- [x] Baumenü zeigt, was am Ort gebaut werden kann
 
 Welt und Karte
 - [ ] Strassennetz durchgehend verbunden
@@ -483,3 +483,4 @@ Werkzeuge, Bewegung, Geschichte
 | 2026-12-28 | Knoten nach Spieltest überarbeitet: Festziehen in Stufen, Karabiner und Stamm, Bünde richtig zusammengezogen. Anleitungen zum Drucken, Drucken der Morse-Karte behoben. Eule prüft einen Knoten. Figuren verweisen auf die laufende Aufgabe (`QuestObjective.reminder`, sonst aus der Beschreibung des Ziels) | Betroffene Tests bestanden (72), ganze Suite folgt am Schluss der Liste |
 | 2026-12-28 | Feuerschale verwittert bis Kapitel 1.5, danach mit Wassereimer; Eule sitzt am Feuer, man setzt sich dazu. Der Umriss liegt nicht mehr auf den Flammen (gelbe Rechtecke). Waldweg führt südlich am Feuer vorbei. Falkenhügel flacher. Figuren bleiben beim Sprechen stehen (`TalkService`). Laub schwimmt im Brunnen | Betroffene Tests bestanden; Steigung im Spiel gemessen: 33 Grad |
 | 2026-12-28 | Pfadibüchlein: Theorie zu allen 23 Kursen und 112 Wissensfragen, erreichbar im Pausenmenü, am Übungsposten und im Pfadipass. Erste Hilfe: Texte auf die Ampel ziehen, Notruf als Ablauf in fünf Schritten | Betroffene Tests bestanden, Fenster im Bild geprüft |
+| 2026-12-28 | Bauen: Grundstücke je 8 m breiter (Pfadiheim 36 m, Eigenheim 24 m), Vereinsräume nur im Pfadiheim, Häkchen erst beim gebauten Geschoss. Pfadiheim kostet mehr und braucht die Vereinskasse, in die alle einzahlen; Vereinskiste auf dem Lagerplatz und am Gartentor. Baumenü nach Ort (E-125) | Betroffene Tests bestanden (`test_homes`, `test_free_homes`, `test_home_data`, `test_guilds`) |

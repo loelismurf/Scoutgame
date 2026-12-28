@@ -1,11 +1,13 @@
 # Pfadiheime und Eigenheime
 
-Stand: 2026-12-24. Entscheidungen: [E-066 und E-097](../architecture/entscheidungen.md). Übersicht über alle Bauorte: [Bauen](bauen.md).
+Stand: 2026-12-28. Entscheidungen: [E-066, E-097 und E-125](../architecture/entscheidungen.md). Übersicht über alle Bauorte: [Bauen](bauen.md).
 
 ## Kurz gesagt
 
 - Heime stehen **überall im Land**, wo das Gelände passt: im Dorf, allein auf einer Wiese oder im Tannental.
-- Es gibt **keine festen Bauplätze** und keine Obergrenze pro Dorf, nur einen festen Platzbedarf: Pfadiheim 28 × 28 m, Eigenheim 16 × 16 m.
+- Es gibt **keine festen Bauplätze** und keine Obergrenze pro Dorf, nur einen festen Platzbedarf: Pfadiheim 36 × 36 m, Eigenheim 24 × 24 m.
+  Ältere Grundstücke behalten ihre Grösse (28 und 16 m) und wachsen beim nächsten Umzug mit.
+- Ein Pfadiheim gibt es **nur mit Abteilung**. Es ist teuer: Alle zahlen in die Vereinskasse ein und bringen Material in die Vereinskiste.
 - Jede Abteilung kann **ein** Pfadiheim haben, jede Person **ein** Eigenheim. Umziehen geht jederzeit, alles kommt mit.
 - Gebaut wird frei aus **558 Bauelementen** auf bis zu vier Geschossen: Keller, Erdgeschoss, Obergeschoss, Estrich.
 
@@ -31,20 +33,34 @@ Das Falkennest ist das Übungsheim und Treffpunkt für alle ([Ausbildung](ausbil
 
 Klick setzt ein Teil, R dreht, Bild auf / Bild ab wechselt das Geschoss (die Minikarte zoomt so lange nur mit Num + / −), Rechtsklick oder Esc hört auf.
 
-**Ausbaustufen:** Erdgeschoss → Obergeschoss → Keller → Estrich.
+**Ausbaustufen:** Erdgeschoss → Obergeschoss → Keller → Estrich. Das Häkchen erscheint erst, wenn auf dem Geschoss ein Boden ringsum von
+Wänden umgeben ist (`HomeRooms.has_storey`), nicht schon beim Freischalten.
+
+## Kosten
+
+| | Eigenheim | Pfadiheim |
+|---|---|---|
+| Grundstück | 6 Holz, 2 Seile | 60 Holz, 40 Bretter, 40 Steine, 20 Nägel, 12 Seile und **400 Batzen** aus der Vereinskasse |
+| Jede Ausbaustufe | `stage_costs` | dreimal so viel (`club_stage_factor`) und **150 Batzen** (`club_stage_cash`) |
+| Bauteile | wie im Katalog | gleich |
+
+- **Vereinskasse:** Jedes Mitglied zahlt eigene Batzen ein, bei der Vereinskiste, beim Materiallager oder am Pfadiheim. Jede Einzahlung und jede
+  Ausgabe steht im Protokoll.
+- **Vereinskiste:** steht auf dem gewählten Lagerplatz der Abteilung und neben dem Gartentor des Pfadiheims. Was man hineinlegt, liegt im
+  Materiallager. Daraus und aus dem Rucksack wird gebaut.
 
 ## Wo es nicht geht
 
 | Grund | Wert zum Verändern (`data/balancing/homes.tres`) |
 |---|---|
-| Mehr als 4 m Höhenunterschied auf der Fläche | `max_height_difference` |
+| Mehr als 6 m Höhenunterschied auf der Fläche | `max_height_difference` |
 | Zu nah an Weg oder Bach, im See, an der Schlucht, auf Pflaster | `road_gap`, `falloff` |
 | Weniger als 6 m neben Häusern, Figuren, Tafeln, Sammelstellen, anderen Bauten und Lagern (so breit ist die Böschung) | `falloff` |
 | Zu nah am Nachbargrundstück oder auf seinem Weg | `plot_gap` |
 | In der Dorfmitte oder an Dorfhäusern, auch an geplanten | `center_gap`, `house_gap` |
 | Auf dem Laufweg einer Figur (nach ihrem Tagesplan) oder an einem Ort, wo eine Aufgabe wartet | – |
 
-Gemessen an je 150 zufälligen Stellen: Ein Eigenheim passt an gut der Hälfte (im Tannental 61 %), ein Pfadiheim an 20 % (im Tannental 48 %).
+Gemessen an je 150 zufälligen Stellen: Ein Eigenheim passt an 47 % (im Tannental 55 %), ein Pfadiheim an 27 % (im Tannental 42 %).
 Bäume sind nicht mitgezählt. Grund für ein Nein ist fast immer das Gefälle.
 
 Mit dem normalen Baumenü (Sitzbank, Feuerstelle …) baut man auf dem eigenen Grundstück oder dem der eigenen Abteilung («Andere Bauten» im
@@ -61,8 +77,10 @@ inzwischen ein Heim steht.
 ## Räume
 
 Ein Raum ist, was Wände und Türen umschliessen. Stehen die passenden Dinge darin, erkennt ihn das Spiel, meldet «Neuer Raum fertig» und
-gibt beim ersten Mal Erfahrung. Es gibt 16 Raumarten, darunter Höck- und Sitzungszimmer, Verkleidungsraum, Essraum, Küche,
-Bilderbuch-Ecke, Schlafraum, Bad, Werkstatt, Vorratskeller und Estrich.
+gibt beim ersten Mal Erfahrung. Es gibt 16 Raumarten, darunter Essraum, Küche, Schlafraum, Bad, Werkstatt, Vorratskeller und Estrich.
+**Höck- und Sitzungszimmer, Verkleidungsraum und Bilderbuch-Ecke gibt es nur im Pfadiheim** (`"club": true` in `rooms.json`). Die Möbel dazu
+(Sitzungstisch, Tafeln, Kostüme, Bilderbücher) stehen im Eigenheim nicht zur Wahl, und der Server lehnt sie ab. Was in alten Spielständen
+schon dort steht, bleibt.
 
 Vieles lässt sich benutzen:
 
@@ -92,8 +110,8 @@ steht der Name der Abteilung oder der Spielname, kein Freitext. Besuchen dürfen
 
 | Was | Wo |
 |---|---|
-| Abstände, Gefälle, Obergrenze Bauteile, Kosten der Ausbaustufen | `data/balancing/homes.tres` |
-| Grösse und Kosten der Grundstücke | `data/buildings/grundstueck_*.tres` |
+| Abstände, Gefälle, Obergrenze Bauteile, Kosten der Ausbaustufen, Aufschlag fürs Pfadiheim | `data/balancing/homes.tres` |
+| Grösse (`cells`, ein Feld = 2 m) und Kosten (`costs`, `cash_cost`) der Grundstücke | `data/buildings/grundstueck_*.tres` |
 | Räume und was sie brauchen | `data/heim/rooms.json` |
 | Bilderbücher | `data/heim/books.json` |
 | Bauelemente (Name, Kosten, Form, Nutzen) | `tools/data/make_heim_elements.py` → `data/heim/elements/` |

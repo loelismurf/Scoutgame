@@ -86,6 +86,7 @@ func _found_department() -> Department:
 	department.id = "abt1"
 	department.name = "Abteilung Falkenstein"
 	department.members = {"ich": {"name": "Ich", "role": "abteilungsleitung", "joined_at": 0}, "du": {"name": "Du", "role": "mitglied", "joined_at": 0}}
+	department.cash = _club.cash_cost
 	Server.departments.restore(department.to_dict())
 	return Server.departments.get_department("abt1")
 
@@ -101,10 +102,17 @@ func test_2_stake_out_in_a_village() -> void:
 	var plan: SettlementPlan = _village(0)
 	var placement: Transform3D = await _find_site(plan, _club)
 	var wood: int = Server.get_state(ME).inventory.count("holz")
+	Server.departments.get_department("abt1").cash = _club.cash_cost - 1
+	assert_false(Server.request_build(ME, _club.id, placement).ok, "die Vereinskasse reicht nicht")
+	assert_eq(Server.get_state(ME).inventory.count("holz"), wood, "dann wird auch kein Material genommen")
+	Server.departments.get_department("abt1").cash = _club.cash_cost + 5
 	var result: RequestResult = Server.request_build(ME, _club.id, placement)
 	assert_true(result.ok, "abstecken: %s" % [_messages.slice(-2)])
 	_plot = HomeService.plot_of(get_tree(), "department:abt1")
 	assert_not_null(_plot)
+	assert_eq(Server.departments.get_department("abt1").cash, 5, "bezahlt aus der Vereinskasse")
+	assert_eq(_plot.cells(), _club.cells)
+	assert_false(HomeRooms.has_storey(_plot, 0), "abgesteckt ist noch kein Erdgeschoss")
 	assert_lt(Server.get_state(ME).inventory.count("holz"), wood, "kostet Holz")
 	assert_eq(_plot.get_project().village, plan.id())
 	await _go(_plot.global_position)
@@ -172,10 +180,14 @@ func test_5_blueprint_costs_material_from_the_storage() -> void:
 	_plot.set_project(_plot.get_project().merged({"stage": 1}, true))
 	assert_false(Server.homes.request_action(ME, "blueprint", _plot, "pfadiheim").ok, "zu wenig Material")
 	var department: Department = Server.departments.get_department("abt1")
-	department.storage = GameData.homes.blueprint_costs("pfadiheim", 1, GameData.home_config).duplicate()
+	department.storage = GameData.homes.blueprint_costs("pfadiheim", 1, GameData.home_config, HomePlotData.Kind.CLUB).duplicate()
+	department.cash = GameData.homes.blueprint_cash("pfadiheim", 1, GameData.home_config, HomePlotData.Kind.CLUB)
 	assert_true(Server.homes.request_action(ME, "blueprint", _plot, "pfadiheim").ok, str(_messages.slice(-2)))
 	assert_eq(_plot.pieces.size(), GameData.homes.blueprints["pfadiheim"].pieces.size())
 	assert_eq(_plot.stage(), 4)
+	assert_eq(department.cash, 0, "die Ausbaustufen zahlt die Vereinskasse")
+	for level: int in GameData.home_config.stage_levels:
+		assert_true(HomeRooms.has_storey(_plot, level), "Geschoss %d steht" % level)
 	assert_true(_plot.get_project().rooms.has("verkleiden"), "Räume sind vermerkt")
 	assert_true(department.chronicle.any(func(entry: Dictionary) -> bool: return "Pfadiheim" in str(entry)), "Chronik")
 	await wait_physics_frames(5)
@@ -246,6 +258,58 @@ func test_8_build_and_dismantle_by_hand() -> void:
 	assert_ne(Server.departments.get_department("abt1").storage, before, "Material zurück im Lager")
 	assert_false(Server.request_dismantle(ME, _plot).ok, "ein Pfadiheim reisst man nicht ab")
 	Server.remove_player(OTHER)
+
+
+# Höckzimmer, Verkleidungsraum und Bilderbuch-Ecke gibt es nur im Verein.
+func test_8b_club_rooms_only_for_clubs() -> void:
+	var own: HomePlot = HomeService.plot_of(get_tree(), "player:ich")
+	var table: HomeElementData = GameData.homes.get_element("heim_sitzungstisch_warm")
+	assert_eq(HomeRules.check_piece(own, table, own.global_transform, false), "Das gibt es nur im Pfadiheim.")
+	assert_ne(HomeRules.check_piece(_plot, table, _plot.global_transform, false), "Das gibt es nur im Pfadiheim.")
+	var home_rooms: Array = GameData.homes.rooms_for(HomePlotData.Kind.HOME).map(func(room: Dictionary) -> String: return room.id)
+	for id: String in ["hoeck", "verkleiden", "bibliothek"]:
+		assert_does_not_have(home_rooms, id)
+	assert_true(HomePanel.matching("sitzungstisch", 0, HomePlotData.Kind.HOME).is_empty(), "steht nicht im Katalog")
+	assert_false(HomePanel.matching("sitzungstisch", 0, HomePlotData.Kind.CLUB).is_empty())
+
+
+# Alle zahlen ein: bei der Kiste neben dem Gartentor, aber nur Mitglieder.
+func test_8c_club_chest_takes_material_and_batzen() -> void:
+	var state: PlayerState = Server.get_state(ME)
+	var department: Department = Server.departments.get_department("abt1")
+	var chest: ClubChest = _plot.get_children().filter(func(node: Node) -> bool: return node is ClubChest)[0]
+	assert_true(chest.serves(department))
+	assert_false(chest.serves(Department.new()), "andere Abteilungen nicht")
+	await _go(chest.global_position + _plot.global_basis.z * 1.5)
+	state.progression.add_batzen(30)
+	var before: int = department.cash
+	var own: int = state.progression.batzen
+	assert_true(Server.departments.request_donate(ME, 20).ok, str(_messages.slice(-1)))
+	department = Server.departments.get_department("abt1")
+	assert_eq(department.cash, before + 20)
+	assert_eq(state.progression.batzen, own - 20)
+	assert_false(Server.departments.request_donate(ME, own).ok, "mehr als man hat")
+	assert_false(Server.departments.request_donate(ME, -5).ok, "nichts herausnehmen")
+	state.inventory.add("stein", 5)
+	assert_true(Server.departments.request_deposit(ME, "stein", 5).ok, str(_messages.slice(-1)))
+	await _go(_plot.global_position + Vector3(80, 0, 0))
+	assert_false(Server.departments.request_donate(ME, 1).ok, "nicht aus der Ferne")
+
+
+# Das Baumenü zeigt, was am Ort der Figur geht.
+func test_8d_build_menu_depends_on_the_place() -> void:
+	var tent: BuildingData = GameData.get_building("lagerzelt")
+	var sewing: BuildingData = GameData.get_building("naehtisch")
+	var bench: BuildingData = GameData.get_building("sitzbank")
+	var camp := CampState.new()
+	assert_eq(BuildPlace.at(get_tree(), Server.get_state(ME), _plot.global_position), BuildPlace.Kind.HOME)
+	assert_eq(BuildPlace.at(get_tree(), Server.get_state(ME), _plot.global_position + Vector3(60, 0, 0)), BuildPlace.Kind.OPEN)
+	for row: Array in [[BuildPlace.Kind.OPEN, false, false, true], [BuildPlace.Kind.CAMP, true, false, true], [BuildPlace.Kind.HOME, false, true, true]]:
+		assert_eq(BuildPlace.offers(row[0], tent, camp), row[1], "Zelt: Ort %d" % row[0])
+		assert_eq(BuildPlace.offers(row[0], sewing, camp), row[2], "Nähtisch: Ort %d" % row[0])
+		assert_eq(BuildPlace.offers(row[0], bench, camp), row[3], "Bank: Ort %d" % row[0])
+	var away := Transform3D(Basis(), _world.ground_position(_plot.global_position + Vector3(40, 0, 0)))
+	assert_ne(BuildRules._check_owners(get_tree(), sewing, away, "ich", null), "", "der Server lehnt den Nähtisch im Freien ab")
 
 
 func test_9_save_load_and_move() -> void:
@@ -320,6 +384,7 @@ func test_build_menu_moves_an_existing_plot_for_free() -> void:
 	var hud := _main.get_node("HUD") as Hud
 	var menu := hud.get_node("Root/Menus/BuildMenuPanel") as BuildMenuPanel
 	var data: BuildingData = GameData.get_building("grundstueck_pfadiheim")
+	await _go(_plot.global_position + Vector3(45, 0, 0))  # auf dem Grundstück selbst zeigt das Baumenü keine Grundstücke
 	for cost: ItemAmount in data.costs:
 		var inventory: Inventory = Client.get_state().inventory
 		inventory.remove(cost.item.id, inventory.count(cost.item.id))

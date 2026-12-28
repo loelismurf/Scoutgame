@@ -18,6 +18,8 @@ var info: String = ""
 ## Wofür es bei der Raumerkennung zählt (data/heim/rooms.json).
 var tags: PackedStringArray = []
 var is_solid: bool = true
+## Nur fürs Pfadiheim (Sitzungstisch, Kostüme, Bilderbücher).
+var club_only: bool = false
 ## Licht: Farbe (3), Reichweite, Stärke – leer = keines. light_at: Ort über dem Boden.
 var light: PackedFloat32Array = []
 var light_at: Vector3 = Vector3(0, 0.6, 0)
@@ -40,6 +42,11 @@ func half_storeys() -> int:
 ## Trennt dieses Teil zwei Räume?
 func divides_rooms() -> bool:
 	return snap == Snap.EDGE and half_storeys() == 2
+
+
+## Wand eines Hauses, auch ein Kniestock unter dem Dach (Geländer und Zäune nicht).
+func is_house_wall() -> bool:
+	return snap == Snap.EDGE and not is_fence()
 
 
 ## Zaun, Geländer, Mauer: steht im Garten direkt auf dem Rasen.

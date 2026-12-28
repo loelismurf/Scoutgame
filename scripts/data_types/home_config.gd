@@ -37,6 +37,11 @@ extends Resource
 @export var stage_names: Array[String] = []
 ## Material für den Schritt auf die nächste Stufe: Eintrag 0 = von Stufe 1 auf 2. Gegenstand → Menge.
 @export var stage_costs: Array[Dictionary] = []
+## Zu welchem Geschoss jede Ausbaustufe gehört (−1 = Keller) – für das Häkchen im Heim-Fenster.
+@export var stage_levels: Array[int] = [0, 1, -1, 2]
+## Ein Pfadiheim ist grösser: So viel Mal mehr Material und so viele Batzen aus der Vereinskasse kostet jede Stufe.
+@export var club_stage_factor: float = 3.0
+@export var club_stage_cash: int = 150
 ## Höchstes Geschoss pro Stufe (0 = EG, 1 = OG, 2 = Estrich) und ab welcher Stufe ein Keller erlaubt ist.
 @export var stage_top_level: Array[int] = []
 @export var cellar_stage: int = 3
@@ -52,6 +57,18 @@ func top_level(stage: int) -> int:
 
 func has_cellar(stage: int) -> bool:
 	return stage >= cellar_stage
+
+
+## Material für den Schritt von dieser Stufe auf die nächste: Gegenstand → Menge.
+func stage_cost(kind: HomePlotData.Kind, stage: int) -> Dictionary:
+	var result: Dictionary = {}
+	for item_id: String in stage_costs[stage - 1]:
+		result[item_id] = ceili(int(stage_costs[stage - 1][item_id]) * (club_stage_factor if kind == HomePlotData.Kind.CLUB else 1.0))
+	return result
+
+
+func stage_cash(kind: HomePlotData.Kind) -> int:
+	return club_stage_cash if kind == HomePlotData.Kind.CLUB else 0
 
 
 func max_stage() -> int:

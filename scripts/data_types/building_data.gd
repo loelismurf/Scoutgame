@@ -4,6 +4,7 @@ extends Resource
 
 const IN_THE_OPEN: int = 1
 const IN_CAMP: int = 2
+const AT_HOME: int = 4
 
 ## Eindeutiger Schlüssel, z. B. «sitzbank». Nie ändern.
 @export var id: String = ""
@@ -22,8 +23,9 @@ const IN_CAMP: int = 2
 ## Hinweis, wenn kein solcher Platz in der Nähe ist, z. B. «Ein Baumhaus braucht einen Baumhaus-Baum.».
 @export var anchor_hint: String = ""
 
-## Wofür das ist: überall im Land (bleibt stehen) und/oder als Lagerbau (nur beim eigenen Lager, wird am Schluss abgebaut).
-@export_flags("Überall", "Im Lager") var allowed_in: int = IN_THE_OPEN
+## Wofür das ist: überall im Land (bleibt stehen), als Lagerbau (nur beim eigenen Lager, wird am Schluss abgebaut) und/oder
+## auf dem eigenen Grundstück oder dem Platz der eigenen Abteilung.
+@export_flags("Überall", "Im Lager", "Beim Heim") var allowed_in: int = IN_THE_OPEN
 ## Das ist der Lagerplatz selbst (CampSite).
 @export var is_camp_site: bool = false
 
@@ -51,6 +53,11 @@ func is_free() -> bool:
 ## Gehört das zu einem Lager?
 func is_for_camp() -> bool:
 	return allowed_in & IN_CAMP != 0
+
+
+## Gehört das auf ein Grundstück?
+func is_for_home() -> bool:
+	return allowed_in & AT_HOME != 0
 
 
 func is_project() -> bool:

@@ -4,25 +4,45 @@
 [ext_resource type="Script" path="res://scripts/data_types/item_amount.gd" id="2_amount"]
 [ext_resource type="Resource" path="res://data/items/holz.tres" id="3_holz"]
 [ext_resource type="Resource" path="res://data/items/seil.tres" id="4_seil"]
+[ext_resource type="Resource" path="res://data/items/bretter.tres" id="6_bretter"]
+[ext_resource type="Resource" path="res://data/items/stein.tres" id="7_stein"]
+[ext_resource type="Resource" path="res://data/items/naegel.tres" id="8_naegel"]
 [ext_resource type="Texture2D" path="res://assets/icons/buildings/grundstueck_pfadiheim.png" id="5_icon"]
 
 [sub_resource type="Resource" id="Holz"]
 script = ExtResource("2_amount")
 item = ExtResource("3_holz")
-amount = 10
+amount = 60
 
 [sub_resource type="Resource" id="Seil"]
 script = ExtResource("2_amount")
 item = ExtResource("4_seil")
-amount = 4
+amount = 12
+
+[sub_resource type="Resource" id="Bretter"]
+script = ExtResource("2_amount")
+item = ExtResource("6_bretter")
+amount = 40
+
+[sub_resource type="Resource" id="Stein"]
+script = ExtResource("2_amount")
+item = ExtResource("7_stein")
+amount = 40
+
+[sub_resource type="Resource" id="Naegel"]
+script = ExtResource("2_amount")
+item = ExtResource("8_naegel")
+amount = 20
 
 [resource]
 script = ExtResource("1_plot")
 kind = 0
-cells = 14
+cells = 18
+first_cells = 14
+cash_cost = 400
 id = "grundstueck_pfadiheim"
 display_name = "Pfadiheim"
-description = "Grundstück von 28 × 28 Metern für das Heim deiner Abteilung. Alle Mitglieder bauen mit – vom Keller bis zum Estrich."
+description = "Grundstück von 36 × 36 Metern für das Heim deiner Abteilung. Alle Mitglieder zahlen in die Vereinskasse ein, bringen Material und bauen mit – vom Keller bis zum Estrich."
 icon = ExtResource("5_icon")
-costs = Array[ExtResource("2_amount")]([SubResource("Holz"), SubResource("Seil")])
-footprint = Vector3(28, 2, 28)
+costs = Array[ExtResource("2_amount")]([SubResource("Holz"), SubResource("Bretter"), SubResource("Stein"), SubResource("Naegel"), SubResource("Seil")])
+footprint = Vector3(36, 2, 36)

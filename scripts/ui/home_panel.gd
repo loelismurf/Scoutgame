@@ -34,7 +34,7 @@ func _init() -> void:
 func _ready() -> void:
 	super()
 	Client.request_finished.connect(func(action: StringName, _ok: bool, _target: Variant) -> void:
-		if visible and action == &"home":
+		if visible and action in [&"home", &"guild"]:
 			refresh())
 
 
@@ -94,6 +94,17 @@ func _cost_text(costs: Array[ItemAmount]) -> String:
 	return ", ".join(parts)
 
 
+# Material und dazu die Batzen aus der Vereinskasse (0 = keine).
+func _price_text(costs: Array[ItemAmount], cash: int) -> String:
+	if cash <= 0:
+		return _cost_text(costs)
+	return tr("%s, %d Batzen aus der Vereinskasse (%d da)") % [_cost_text(costs), cash, Client.get_department().cash]
+
+
+func _has_cash(cash: int) -> bool:
+	return cash <= 0 or Client.get_department().cash >= cash
+
+
 # --------------------------------------------------------------------------------------------
 # Bauen
 # --------------------------------------------------------------------------------------------
@@ -124,6 +135,8 @@ func _add_catalog() -> void:
 	add_content(row)
 	var categories: VBoxContainer = _scroll(row, 190.0)
 	for index: int in GameData.homes.categories.size():
+		if matching("", index, plot.data().kind).is_empty():
+			continue
 		var button := Button.new()
 		button.text = GameData.homes.categories[index].name
 		button.toggle_mode = true
@@ -149,7 +162,7 @@ func _add_catalog() -> void:
 func _fill_list() -> void:
 	for child: Node in _list.get_children():
 		child.queue_free()
-	var found: Array[HomeElementData] = matching(search, category)
+	var found: Array[HomeElementData] = matching(search, category, plot.data().kind)
 	for element: HomeElementData in found:
 		var button := Button.new()
 		button.text = element.display_name
@@ -165,15 +178,15 @@ func _fill_list() -> void:
 		_show_element(found[0])
 
 
-## Elemente zur Suche (über alle Kategorien) oder die der gewählten Kategorie.
-static func matching(text: String, in_category: int) -> Array[HomeElementData]:
+## Elemente zur Suche (über alle Kategorien) oder die der gewählten Kategorie. Vereinsmöbel gibt es nur im Pfadiheim.
+static func matching(text: String, in_category: int, kind: HomePlotData.Kind = HomePlotData.Kind.CLUB) -> Array[HomeElementData]:
 	var wanted: String = text.strip_edges().to_lower()
 	var result: Array[HomeElementData] = []
-	if wanted.is_empty():
-		result.assign(GameData.homes.categories[in_category].elements)
-		return result
-	for element: HomeElementData in GameData.homes.all_elements():
-		if TranslationServer.translate(element.display_name).to_lower().contains(wanted):
+	var elements: Array = GameData.homes.categories[in_category].elements if wanted.is_empty() else GameData.homes.all_elements()
+	for element: HomeElementData in elements:
+		if element.club_only and kind != HomePlotData.Kind.CLUB:
+			continue
+		if wanted.is_empty() or TranslationServer.translate(element.display_name).to_lower().contains(wanted):
 			result.append(element)
 	return result
 
@@ -205,7 +218,7 @@ func _add_rooms() -> void:
 	var box := HBoxContainer.new()
 	add_content(box)
 	var list: VBoxContainer = _scroll(box, 0.0)
-	for kind: Dictionary in GameData.homes.rooms:
+	for kind: Dictionary in GameData.homes.rooms_for(plot.data().kind):
 		var is_there: bool = rooms.any(func(room: HomeRooms.Room) -> bool: return kind.id in room.kinds)
 		var title: Label = make_label("%s  %s" % ["✔" if is_there else "○", tr(kind.name)], 18)
 		list.add_child(title)
@@ -237,11 +250,17 @@ func _add_stages() -> void:
 	for index: int in config.max_stage():
 		var stage: int = index + 1
 		if stage <= plot.stage():
-			add_content(make_label("✔  %s" % tr(config.stage_names[index]), 18))
+			# Das Häkchen gibt es erst, wenn dort wirklich etwas steht – nicht schon fürs leere Grundstück.
+			if HomeRooms.has_storey(plot, config.stage_levels[index]):
+				add_content(make_label("✔  %s" % tr(config.stage_names[index]), 18))
+			else:
+				add_content(make_label("○  %s" % (tr("%s – freigeschaltet, noch nicht gebaut") % tr(config.stage_names[index])), 18))
 			continue
-		var costs: Array[ItemAmount] = HomeService.amounts(config.stage_costs[index - 1])
-		_add_offer(tr(config.stage_names[index]), _cost_text(costs), "Ausbauen", stage == plot.stage() + 1 and _has_all(costs),
+		var costs: Array[ItemAmount] = HomeService.amounts(config.stage_cost(plot.data().kind, stage - 1))
+		var cash: int = config.stage_cash(plot.data().kind)
+		_add_offer(tr(config.stage_names[index]), _price_text(costs, cash), "Ausbauen", stage == plot.stage() + 1 and _has_all(costs) and _has_cash(cash),
 			Client.home.bind("stage", plot))
+	add_content(make_label("Ein Geschoss gilt als gebaut, sobald dort ein Boden ringsum von Wänden umgeben ist.", 14))
 	add_content(make_label(tr("%d von %d Bauteilen") % [plot.pieces.size(), config.max_pieces(plot.data().kind)], 14))
 	_add_offer("Umziehen", "Irgendwohin im Land – alles kommt mit. Geh zuerst zum neuen Platz und öffne dort das Baumenü.",
 		"Platz suchen", true, func() -> void: move_chosen.emit(plot.data()))
@@ -260,14 +279,17 @@ func _add_plans() -> void:
 		var blueprint: Dictionary = GameData.homes.blueprints[id]
 		if int(blueprint.cells) > plot.cells():
 			continue
-		var costs: Array[ItemAmount] = HomeService.amounts(GameData.homes.blueprint_costs(id, plot.stage(), GameData.home_config))
-		_add_offer(tr(blueprint.name), "%s\n%s" % [tr(blueprint.text), _cost_text(costs)], "Bauen", plot.pieces.is_empty() and _has_all(costs),
+		var costs: Array[ItemAmount] = HomeService.amounts(GameData.homes.blueprint_costs(id, plot.stage(), GameData.home_config, plot.data().kind))
+		var cash: int = GameData.homes.blueprint_cash(id, plot.stage(), GameData.home_config, plot.data().kind)
+		_add_offer(tr(blueprint.name), "%s\n%s" % [tr(blueprint.text), _price_text(costs, cash)], "Bauen", plot.pieces.is_empty() and _has_all(costs) and _has_cash(cash),
 			Client.home.bind("blueprint", plot, id), list)
 
 
 func _add_store() -> void:
 	add_content(make_label("Gebaut wird mit dem Rucksack und mit diesem Vorrat. Abgebautes landet hier." if plot.data().kind == HomePlotData.Kind.HOME
 		else "Gebaut wird mit dem Rucksack und mit dem Materiallager der Abteilung. Abgebautes landet dort.", 14))
+	if plot.data().kind == HomePlotData.Kind.CLUB:
+		add_content(CashBoxRow.new(Client.get_department(), Client.get_state().progression.batzen))
 	var ids: Dictionary = {}
 	for element: HomeElementData in GameData.homes.all_elements():
 		for cost: ItemAmount in element.costs:

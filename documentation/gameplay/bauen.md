@@ -41,7 +41,7 @@ einer Stelle nicht geht. Der Server prüft mit denselben Regeln:
 |---|---|---|---|---|
 | Sitzbank | 6 Holz, 2 Bretter | 1,8 × 0,7 m | überall | sofort fertig |
 | Feuerstelle | 10 Steine, 4 Holz | 1,6 × 1,6 m | überall | sofort fertig, zum Kochen |
-| Nähtisch | 4 Holz, 4 Bretter, 2 Nägel | 1,6 × 0,9 m | überall | sofort fertig, für Blachen, Decken und Wimpel |
+| Nähtisch | 4 Holz, 4 Bretter, 2 Nägel | 1,6 × 0,9 m | Heim | sofort fertig, für Blachen, Decken und Wimpel |
 | Waldhütte | 60 Holz, 20 Bretter, 10 Seile, 6 Steine | 5,4 × 5,4 m | überall | 4 Etappen, Baukunst Stufe 4 |
 | Baumhaus | 80 Holz, 40 Bretter, 20 Seile, 10 Nägel | 4,4 × 4,4 m | Baumhaus-Baum | 4 Etappen, Baukunst Stufe 6 |
 | Aussichtsturm | 120 Holz, 60 Bretter, 30 Seile, 20 Steine | 5,2 × 5,2 m | überall | 5 Etappen, Baukunst Stufe 8 |
@@ -52,14 +52,18 @@ einer Stelle nicht geht. Der Server prüft mit denselben Regeln:
 | Fahnenmast | 4 Holz, 1 Seil, 1 Wimpel | 0,8 × 0,8 m | Lager | sofort fertig |
 | Wimpelkette | 2 Holz, 1 Seil, 2 Wimpel | 5,3 × 0,4 m | Lager | sofort fertig |
 | Lagertisch | 4 Bretter, 4 Nägel | 2 × 1,8 m | Lager | sofort fertig |
-| Eigenheim (Grundstück) | 6 Holz, 2 Seile | 16 × 16 m | überall | danach Teil für Teil ([Heime](heime.md)) |
-| Pfadiheim (Grundstück) | 10 Holz, 4 Seile | 28 × 28 m | überall | für die Abteilung ([Heime](heime.md)) |
+| Eigenheim (Grundstück) | 6 Holz, 2 Seile | 24 × 24 m | überall | danach Teil für Teil ([Heime](heime.md)) |
+| Pfadiheim (Grundstück) | 60 Holz, 40 Bretter, 40 Steine, 20 Nägel, 12 Seile, 400 Batzen | 36 × 36 m | überall | nur mit Abteilung, aus der Vereinskasse ([Heime](heime.md)) |
 | Hängebrücke | 10 Holz, 14 Bretter, 6 Seile, 8 Steine, 6 Nägel | 22 × 3 m | feste Stelle an der Schlucht | 3 Etappen, Bau des ganzen Tals, nicht im Baumenü |
 
 Bauten mit Etappen baut man allein oder zusammen: [Gemeinsames Bauen](gemeinsames-bauen.md). «Lager» heisst: nur im
-Umkreis des eigenen Lagerplatzes, solange das Lager läuft (siehe 1.4).
+Umkreis des eigenen Lagerplatzes, solange das Lager läuft (siehe 1.4). «Heim» heisst: auf dem eigenen Grundstück, beim Pfadiheim der eigenen
+Abteilung oder auf ihrem Platz.
 
-Ob ein Bau frei steht oder zum Lager gehört, legt `allowed_in` in `data/buildings/*.tres` fest. Die Hängebrücke steht nicht im Baumenü.
+**Das Baumenü richtet sich nach dem Ort (E-125):** Beim Lager stehen die Lagerbauten zuvorderst, beim Heim der Nähtisch (und das Heim-Fenster mit
+allen Möbeln), im Freien gibt es Bauten für überall und die Grundstücke. Regeln: `scripts/building/build_place.gd`.
+
+Ob ein Bau frei steht, zum Lager oder zum Heim gehört, legt `allowed_in` in `data/buildings/*.tres` fest. Die Hängebrücke steht nicht im Baumenü.
 
 ## 1.3 Ablauf
 
@@ -158,7 +162,7 @@ Veränderbare Werte: Kosten, Grundfläche und Stufe in `data/buildings/`, `max_b
 | Wem gehört es | einem Spieler | der Abteilung (Verein) | dem Lager |
 | Wo | frei wählbare Stelle in einem Dorf | frei wählbare Stelle in einem Dorf | frei wählbare Stelle im ganzen Land |
 | Wie viele | eines pro Spieler | eines pro Abteilung | eines pro laufendes Lager |
-| Grundstück | 16 × 16 m | 28 × 28 m | 22 × 22 m, Lagerbauten rundherum |
+| Grundstück | 24 × 24 m | 36 × 36 m | 22 × 22 m, Lagerbauten rundherum |
 | Ausbau | 3 Stufen: Zelt, kleines Haus, grosses Haus | dieselben 3 Stufen, grösser | Zelte, Küche, Lagertor, Fahnenmast … |
 | Wer baut | der Besitzer, Helfende nach Freigabe | **alle Mitglieder dürfen alles** | die Teilnehmenden |
 | Wie lange | dauerhaft | dauerhaft | **nur bis zum Lagerabschluss, dann Abbau** |

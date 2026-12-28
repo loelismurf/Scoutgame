@@ -37,7 +37,7 @@ var log: Array = []
 var chronicle: Array = []
 ## Zähler für die Chronik: {camps, buildings}
 var stats: Dictionary = {}
-## Abteilungskasse in Batzen (Überschuss aus dem Lagerbudget, Ziele der Kleingruppen). Ausgeben: DepartmentLife.
+## Vereinskasse in Batzen (Überschuss aus dem Lagerbudget, Ziele der Kleingruppen). Ausgeben: DepartmentLife.
 var cash: int = 0
 ## Kleingruppen (DepartmentLife): ID → {name, term, symbol, color, lead, members, goal, chest, weekday, book}
 var subgroups: Dictionary = {}

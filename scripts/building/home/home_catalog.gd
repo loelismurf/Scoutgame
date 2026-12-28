@@ -23,7 +23,7 @@ class Model:
 
 ## Kategorien in Anzeige-Reihenfolge: [{key, name, elements: Array[HomeElementData]}]
 var categories: Array[Dictionary] = []
-## Raumarten: [{id, name, text, needs: {Merkmal: Anzahl}, level (wahlweise)}]
+## Raumarten: [{id, name, text, needs: {Merkmal: Anzahl}, level (wahlweise), club: true = nur im Pfadiheim}]
 var rooms: Array[Dictionary] = []
 ## Name jedes Merkmals, das eine Raumart verlangt.
 var tag_names: Dictionary = {}
@@ -57,6 +57,11 @@ func all_elements() -> Array[HomeElementData]:
 	return _elements.values()
 
 
+## Raumarten, die es in dieser Art Heim gibt.
+func rooms_for(kind: HomePlotData.Kind) -> Array[Dictionary]:
+	return rooms.filter(func(room: Dictionary) -> bool: return kind == HomePlotData.Kind.CLUB or not room.get("club", false))
+
+
 ## Das Modell eines Elements (leer, wenn es fehlt – das meldet ein Test).
 func model_of(element: HomeElementData) -> Model:
 	if not _loaded.has(element.category):
@@ -66,7 +71,7 @@ func model_of(element: HomeElementData) -> Model:
 
 
 ## Material für alle Teile eines Bauplans samt Ausbaustufen: Gegenstand → Menge.
-func blueprint_costs(id: String, from_stage: int, config: HomeConfig) -> Dictionary:
+func blueprint_costs(id: String, from_stage: int, config: HomeConfig, kind: HomePlotData.Kind = HomePlotData.Kind.HOME) -> Dictionary:
 	var total: Dictionary = {}
 	var blueprint: Dictionary = blueprints.get(id, {})
 	for entry: Array in blueprint.get("pieces", []):
@@ -75,8 +80,17 @@ func blueprint_costs(id: String, from_stage: int, config: HomeConfig) -> Diction
 			for cost: ItemAmount in element.costs:
 				total[cost.item.id] = int(total.get(cost.item.id, 0)) + cost.amount
 	for stage: int in range(from_stage, int(blueprint.get("stage", 1))):
-		for item_id: String in config.stage_costs[stage - 1]:
-			total[item_id] = int(total.get(item_id, 0)) + int(config.stage_costs[stage - 1][item_id])
+		var costs: Dictionary = config.stage_cost(kind, stage)
+		for item_id: String in costs:
+			total[item_id] = int(total.get(item_id, 0)) + int(costs[item_id])
+	return total
+
+
+## Batzen aus der Vereinskasse für die Ausbaustufen eines Bauplans.
+func blueprint_cash(id: String, from_stage: int, config: HomeConfig, kind: HomePlotData.Kind) -> int:
+	var total: int = 0
+	for stage: int in range(from_stage, int(blueprints.get(id, {}).get("stage", 1))):
+		total += config.stage_cash(kind)
 	return total
 
 
@@ -95,6 +109,7 @@ func _read_elements(file: String, item_of: Callable) -> void:
 		element.info = entry.get("info", "")
 		element.tags = PackedStringArray(entry.get("tags", []))
 		element.is_solid = entry.get("solid", true)
+		element.club_only = entry.get("club", false)
 		element.light = PackedFloat32Array(entry.get("light", []))
 		if entry.has("light_at"):
 			element.light_at = Vector3(entry.light_at[0], entry.light_at[1], entry.light_at[2])

@@ -355,6 +355,8 @@ static func _parents_of(node: Node) -> Array[Node]:
 ## Prüft ein Bauteil an einer Stelle auf dem Grundstück. solid_check = false: ohne Suche nach Möbeln im Weg (Baupläne).
 static func check_piece(plot: HomePlot, element: HomeElementData, placement: Transform3D, solid_check: bool = true) -> String:
 	var config: HomeConfig = GameData.home_config
+	if element.club_only and plot.data().kind != HomePlotData.Kind.CLUB:
+		return "Das gibt es nur im Pfadiheim."
 	var at: Vector3 = plot.to_grid(placement.origin)
 	var cells: int = plot.cells()
 	var half_side: float = cells * HomeGrid.CELL * 0.5

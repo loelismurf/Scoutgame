@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/guilds/club_chest.gd" id="1_chest"]
+[ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="2_interactable"]
+[ext_resource type="PackedScene" path="res://assets/models/props/treasure_chest.glb" id="3_model"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_reach"]
+radius = 1.1
+
+[sub_resource type="BoxShape3D" id="Shape_1"]
+size = Vector3(1, 0.54, 0.52)
+
+[node name="ClubChest" type="StaticBody3D"]
+editor_description = "Vereinskiste: Material und Batzen für die Abteilung. Vorderseite +Z."
+script = ExtResource("1_chest")
+
+[node name="Model" parent="." instance=ExtResource("3_model")]
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Label" type="Label3D" parent="."]
+position = Vector3(0, 1.0, 0)
+pixel_size = 0.004
+billboard = 1
+modulate = Color(1, 0.95, 0.8, 1)
+outline_size = 6
+font_size = 32
+text = "Vereinskiste"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.27, 0)
+shape = SubResource("Shape_1")
+
+[node name="Interactable" type="Area3D" parent="."]
+position = Vector3(0, 0.8, 0.3)
+script = ExtResource("2_interactable")
+prompt_text = "Vereinskiste öffnen"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
+shape = SubResource("SphereShape3D_reach")
+
+[connection signal="interacted" from="Interactable" to="." method="_on_interactable_interacted"]

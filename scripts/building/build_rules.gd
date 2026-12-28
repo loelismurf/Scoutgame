@@ -202,6 +202,9 @@ static func objects_in(tree: SceneTree, area: Rect2) -> Array[Node3D]:
 # Wem gehört die Fläche? Öffentliches Land ist frei, Grundstücke und Abteilungsplätze nur für die eigenen Leute.
 static func _check_owners(tree: SceneTree, building: BuildingData, placement: Transform3D, account_id: String, moving: Node3D) -> String:
 	var rect: Rect2 = footprint_rect(building, placement)
+	if building.is_for_home() and not building.is_free() and plot_for(tree, building, placement) == null \
+			and zone_for(tree, building, placement) == null:
+		return "Das baust du auf deinem Grundstück oder auf dem Platz deiner Abteilung."
 	for plot: HomePlot in tree.get_nodes_in_group(HomePlot.GROUP):
 		if plot.rect().grow(0.01).encloses(rect):
 			var problem: String = _check_plot(plot, building, placement, account_id)
@@ -228,7 +231,7 @@ static func _check_owners(tree: SceneTree, building: BuildingData, placement: Tr
 static func _check_plot(plot: HomePlot, building: BuildingData, placement: Transform3D, account_id: String) -> String:
 	if not HomeService.may_build(plot, account_id):
 		return "Dieses Grundstück gehört jemand anderem."
-	if not building.is_free():
+	if not building.is_free() and not building.is_for_home():
 		return "Das gehört in ein Lager, nicht auf ein Grundstück."
 	for point: Vector2 in _probe_points(building, placement):
 		if plot.is_dug(HomeGrid.cell_of(plot.cells(), point.x - plot.global_position.x, point.y - plot.global_position.z)):

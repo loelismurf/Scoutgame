@@ -244,7 +244,7 @@ func _show_overview(department: Department) -> void:
 	var head_row := HBoxContainer.new()
 	head_row.add_child(LogoView.new(department.logo, 96))
 	var plot_text: String = tr(String(cfg.plots.get(department.plot_id, ""))) if not department.plot_id.is_empty() else tr("noch keiner – auf der Abteilungswiese wählen")
-	var about := make_label(tr("%s\nSchwerpunkt: %s · %s · Mitglieder: %d\nLagerplatz: %s · Abteilungskasse: %d Batzen\nGegründet von %s") % [
+	var about := make_label(tr("%s\nSchwerpunkt: %s · %s · Mitglieder: %d\nLagerplatz: %s · Vereinskasse: %d Batzen\nGegründet von %s") % [
 		department.description, tr(department.focus), tr("offen") if department.open else tr("auf Anfrage"),
 		department.members.size(), plot_text, department.cash, department.founder_name], 15)
 	about.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -334,6 +334,8 @@ func _show_members(department: Department) -> void:
 
 func _show_storage(department: Department) -> void:
 	add_content(make_label(tr("Einlagern kann jedes Mitglied. Entnehmen: %d Sachen pro Tag (Materialverantwortung unbegrenzt). Alles steht im Protokoll.") % GameData.guilds.withdraw_daily_limit, 14))
+	add_content(CashBoxRow.new(department, Client.get_state().progression.batzen))
+	_add_home_goal(department)
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 18)
 	columns.add_child(_item_column(tr("Im Materiallager"), department.storage, "withdraw", tr("Nehmen")))
@@ -344,6 +346,18 @@ func _show_storage(department: Department) -> void:
 			backpack[slot["id"]] = state.inventory.count(slot["id"])
 	columns.add_child(_item_column(tr("Im Rucksack"), backpack, "deposit", tr("Einlagern")))
 	add_content(columns)
+
+
+# Solange es kein Pfadiheim gibt: Was dafür schon beisammen ist.
+func _add_home_goal(department: Department) -> void:
+	if HomeService.plot_of(get_tree(), Permissions.department_owner(department.id)) != null:
+		return
+	for building: BuildingData in GameData.get_all_buildings():
+		if building is HomePlotData and (building as HomePlotData).kind == HomePlotData.Kind.CLUB:
+			var parts: PackedStringArray = [tr("Batzen %d/%d") % [department.cash, (building as HomePlotData).cash_cost]]
+			for cost: ItemAmount in building.costs:
+				parts.append("%s %d/%d" % [tr(cost.item.display_name), int(department.storage.get(cost.item.id, 0)), cost.amount])
+			add_content(make_label(tr("Für das Grundstück eures Pfadiheims: %s") % " · ".join(parts), 14))
 
 
 func _item_column(title: String, items: Dictionary, action: String, verb: String) -> Control:

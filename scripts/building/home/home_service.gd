@@ -74,10 +74,13 @@ func request_stake(player_id: int, data: HomePlotData, placement: Transform3D) -
 	var site: HomeRules.Site = HomeRules.check_site(_tree(), data, placement, old)
 	if not site.problem.is_empty():
 		return _fail(player_id, site.problem)
-	if old == null and not _pay(player_id, null, data.costs):
-		return _fail(player_id, "Dir fehlt Material.")
+	if old == null:
+		var problem: String = _pay(player_id, department, null, data.costs, data.cash_cost, _tr("Grundstück fürs Pfadiheim"))
+		if not problem.is_empty():
+			return _fail(player_id, problem)
 	placement.origin.y = site.height
 	var project: Dictionary = old.get_project().duplicate(true) if old != null else {"stage": 1, "rooms": {}, "store": {}}
+	project["cells"] = data.cells
 	project["name"] = sign_text
 	project["village"] = site.village.id() if site.village != null else ""
 	project["path"] = Array(site.path).map(func(point: Vector2) -> Array: return [point.x, point.y])
@@ -133,8 +136,11 @@ func _raise_stage(player_id: int, plot: HomePlot) -> RequestResult:
 	var config: HomeConfig = GameData.home_config
 	if plot.stage() >= config.max_stage():
 		return _fail(player_id, "Das Heim ist schon ganz ausgebaut.")
-	if not _pay(player_id, plot, amounts(config.stage_costs[plot.stage() - 1])):
-		return _fail(player_id, "Dir fehlt Material.")
+	var kind: HomePlotData.Kind = plot.data().kind
+	var problem: String = _pay(player_id, _department_of(plot), plot, amounts(config.stage_cost(kind, plot.stage())), config.stage_cash(kind),
+		_tr(config.stage_names[plot.stage()]))
+	if not problem.is_empty():
+		return _fail(player_id, problem)
 	_set_stage(plot, plot.stage() + 1)
 	_server.building_changed.emit(plot)
 	var text: String = _tr("Ausgebaut: %s") % _tr(config.stage_names[plot.stage() - 1])
@@ -181,8 +187,9 @@ func request_piece(player_id: int, element: HomeElementData, placement: Transfor
 	var problem: String = HomeRules.check_piece(plot, element, placement)
 	if not problem.is_empty():
 		return _fail(player_id, problem)
-	if not _pay(player_id, plot, element.costs):
-		return _fail(player_id, "Dir fehlt Material.")
+	problem = _pay(player_id, _department_of(plot), plot, element.costs)
+	if not problem.is_empty():
+		return _fail(player_id, problem)
 	_place(plot, element, placement)
 	_log_work(player_id, plot)
 	_check_rooms(player_id, plot)
@@ -263,8 +270,11 @@ func _build_blueprint(player_id: int, plot: HomePlot, id: String) -> RequestResu
 		return _fail(player_id, "Dieser Bauplan passt nicht auf das Grundstück.")
 	if not plot.pieces.is_empty() or not BuildRules.objects_in(_tree(), plot.rect()).is_empty():
 		return _fail(player_id, "Ein fertiger Bauplan braucht ein leeres Grundstück.")
-	if not _pay(player_id, plot, amounts(GameData.homes.blueprint_costs(id, plot.stage(), GameData.home_config))):
-		return _fail(player_id, "Dir fehlt Material.")
+	var kind: HomePlotData.Kind = plot.data().kind
+	var problem: String = _pay(player_id, _department_of(plot), plot, amounts(GameData.homes.blueprint_costs(id, plot.stage(), GameData.home_config, kind)),
+		GameData.homes.blueprint_cash(id, plot.stage(), GameData.home_config, kind), _tr(blueprint.name))
+	if not problem.is_empty():
+		return _fail(player_id, problem)
 	_set_stage(plot, maxi(plot.stage(), int(blueprint.stage)))
 	_server.building_changed.emit(plot)
 	for entry: Array in blueprint.pieces:
@@ -303,13 +313,17 @@ static func amounts(costs: Dictionary) -> Array[ItemAmount]:
 	return result
 
 
-# Bezahlt aus Rucksack und Lager. false = es reicht nicht (dann wird nichts genommen).
-func _pay(player_id: int, plot: HomePlot, costs: Array[ItemAmount]) -> bool:
+# Bezahlt aus Rucksack und Lager, Batzen aus der Vereinskasse. Gibt den Grund zurück, wenn es nicht reicht (dann wird
+# nichts genommen). department = null: Eigenheim. plot = null: Das Grundstück entsteht erst.
+func _pay(player_id: int, department: Department, plot: HomePlot, costs: Array[ItemAmount], cash: int = 0, cash_text: String = "") -> String:
 	var inventory: Inventory = _server.get_state(player_id).inventory
-	var store: Dictionary = store_of(plot, _department_of(plot)) if plot != null else {}
+	var store: Dictionary = department.storage if department != null else store_of(plot, null) if plot != null else {}
 	for cost: ItemAmount in costs:
 		if inventory.count(cost.item.id) + int(store.get(cost.item.id, 0)) < cost.amount:
-			return false
+			return "Dir fehlt Material."
+	if cash > 0 and (department == null or department.cash < cash):
+		return _tr("Das kostet %d Batzen, in der Vereinskasse sind %d. Alle können einzahlen: bei der Vereinskiste oder am Pfadiheim.") % [
+			cash, department.cash if department != null else 0]
 	var from_store: Dictionary = {}
 	for cost: ItemAmount in costs:
 		var carried: int = mini(inventory.count(cost.item.id), cost.amount)
@@ -317,11 +331,14 @@ func _pay(player_id: int, plot: HomePlot, costs: Array[ItemAmount]) -> bool:
 			inventory.remove(cost.item.id, carried)
 		if cost.amount > carried:
 			from_store[cost.item.id] = carried - cost.amount
-	if not from_store.is_empty():
+	if department != null and not from_store.is_empty():
+		_server.departments.change_storage(department, from_store)
+	elif not from_store.is_empty():
 		_put_in_store(plot, from_store)
-		if plot.data().kind == HomePlotData.Kind.HOME:
-			_server.building_changed.emit(plot)
-	return true
+		_server.building_changed.emit(plot)
+	if cash > 0:
+		_server.departments.take_cash(department, cash, _tr("%s: %d Batzen aus der Vereinskasse.") % [cash_text, cash])
+	return ""
 
 
 # Legt Material ins Lager des Heims (negative Mengen = herausnehmen).

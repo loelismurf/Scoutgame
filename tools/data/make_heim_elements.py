@@ -4,7 +4,7 @@
 # Danach die Modelle bauen: python tools/blender/build_models.py heim_elements --import
 #
 # Ein Element hat: id, name, text, snap (wo es einrastet), size [Breite, Höhe, Tiefe], cost, shape (Bauart aus
-# tools/blender/lib/heim_shapes.py) und wahlweise use (was man damit tun kann), tags (für die Raumerkennung), light.
+# tools/blender/lib/heim_shapes.py) und wahlweise use (was man damit tun kann), tags (für die Raumerkennung), light, club (nur im Pfadiheim).
 #   snap: floor = Bodenfeld · edge = Feldkante · stairs = zwei Felder · roof = Dachfeld · ladder = ein Feld · eave = Traufkante · free = am Boden oder auf Möbeln ·
 #         wall = an der Wand · ceiling = an der Decke
 # Einzelne Elemente lassen sich danach auch von Hand im JSON ändern (dieses Skript überschreibt sie aber wieder).
@@ -13,6 +13,9 @@ import json
 from pathlib import Path
 
 TARGET = Path(__file__).resolve().parents[2] / "data" / "heim" / "elements"
+# Einrichtung für Höckzimmer, Verkleidungsraum und Bilderbuch-Ecke: nur im Pfadiheim (Eintrag «club»). Was auch in eine
+# Werkstatt oder ein gewöhnliches Regal gehört, gibt es überall.
+CLUB_TAGS = {"sitzungstisch", "tafel", "verkleiden", "bilderbuecher"}
 files: dict[str, dict] = {}
 current: list = []
 
@@ -26,6 +29,9 @@ def category(key: str, name: str) -> None:
 def add(id_: str, name: str, text: str, snap: str, size: tuple, shape: str, options: dict, cost: dict, **more) -> None:
     entry = {"id": "heim_" + id_, "name": name, "text": text, "snap": snap, "size": list(size), "cost": cost, "shape": [shape, options]}
     entry.update(more)
+    tags = set(more.get("tags", []))
+    if tags & CLUB_TAGS and not tags & {"werkstatt", "stauraum", "buecher"}:
+        entry["club"] = True
     current.append(entry)
 
 

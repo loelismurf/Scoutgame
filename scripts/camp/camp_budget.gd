@@ -6,7 +6,7 @@
 #
 # Das Budget muss aufgehen (Saldo ≥ 0), sonst startet das Lager nicht. Lebensmittel bringt man selbst mit –
 # die Lagerkasse zahlt sie beim Start zurück (wie Spesen im echten Lager). Der Überschuss geht am Schluss
-# in die Abteilungskasse; ein kleiner Überschuss gilt als faires Budget (Bonus).
+# in die Vereinskasse; ein kleiner Überschuss gilt als faires Budget (Bonus).
 class_name CampBudget
 extends RefCounted
 
