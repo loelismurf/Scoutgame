@@ -722,7 +722,7 @@ location_id = "aussichtspunkt"
 shape = SubResource("BoxShape3D_lookout_area")
 
 [node name="UnterstandFalkenhuegel" parent="." instance=ExtResource("b_shelter") groups=["snap_to_ground"]]
-position = Vector3(21.5, 0, -13)
+position = Vector3(29, 0, -13.4)
 rotation_degrees = Vector3(0, 170, 0)
 metadata/keep_clear_radius = 4.0
 

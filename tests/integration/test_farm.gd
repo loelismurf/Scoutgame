@@ -108,7 +108,16 @@ func test_tame_animals_can_be_petted() -> void:
 	herd.update_now()
 	await wait_physics_frames(3)
 	var horse: Animal = herd.animals()[0]
+	watch_signals(Events)
 	(horse.get_node("Streicheln") as Interactable).interact(_player)
+	assert_signal_emitted_with_parameters(Events, "message_requested", [HorseManners.TITLE, HorseManners.WARNING])
+	assert_ne(horse.current_move(), Animal.CALL, "fremde Pferde lässt man in Ruhe")
+	var stables: Array[Node] = get_tree().get_nodes_in_group(HorseStable.GROUP)
+	stables.sort_custom(func(a: Node3D, b: Node3D) -> bool:
+		return a.global_position.distance_to(horse.global_position) < b.global_position.distance_to(horse.global_position))
+	HorseManners.ask_at(stables[0])  # der Reitstall in Lindwil gibt die Erlaubnis bis hinauf zur Alp
+	(horse.get_node("Streicheln") as Interactable).interact(_player)
+	HorseManners.forget()
 	assert_eq(horse.current_move(), Animal.CALL)
 	assert_eq(horse.state, Animal.State.PAUSE)
 

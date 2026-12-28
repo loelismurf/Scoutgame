@@ -225,8 +225,10 @@ func test_6_map_shows_where_people_are() -> void:
 		if node is MapPanel:
 			map = node as MapPanel
 	assert_not_null(map, "Kartenfenster gefunden")
+	Server.get_state(PLAYER_ID).explored = ExploredMap.new()  # was die Tests vorher unterwegs aufgedeckt haben, zählt nicht
+	Server.exploration.clear()
 	map.refresh()
-	assert_true(map.npc_positions().size() < 10, "im Nebel sieht man niemanden")
+	assert_true(map.npc_positions().is_empty(), "im Nebel sieht man niemanden")
 	Server.exploration.reveal_valley(PLAYER_ID)
 	var names: Array[String] = []
 	for npc: Npc in map.npc_positions():

@@ -8,6 +8,9 @@ extends Node
 
 const PLACES: Array[Vector3] = [Vector3(4, 1.6, 100), Vector3(150, 3, 98), Vector3(-118, 1.7, -45), Vector3(16, 1.7, 2)]
 
+## Taufkreis im Fuchsenwald: Feuer, Fackeln und viele Lichter in der Nacht.
+const CIRCLE := Vector3(-100, 0, -101)
+
 var _counted: Dictionary[String, int] = {}
 var _longest: int = 0
 var _last: int = 0
@@ -58,6 +61,15 @@ func _run() -> void:
 	clock.set_time(0, 23.0)
 	await _frames(120)
 	_report("Nacht")
+	Client.get_state().inventory.add("taschenlampe", 1)
+	player.toggle_lamp()
+	await _frames(120)
+	_report("Taschenlampe")
+	Client.get_state().quest_log.load_from_dict({"active": {"main_1_4": {"step": 5, "progress": 0}}})
+	Client.quests_changed.emit()
+	player.restore_transform(world.ground_position(CIRCLE, 0.2), 0.0)
+	await _frames(150)
+	_report("Taufkreis")
 	tree.quit()
 
 

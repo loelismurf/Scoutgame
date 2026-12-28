@@ -79,7 +79,7 @@ func _physics_process(delta: float) -> void:
 				_set_phase("schummeln")
 		"schummeln":
 			_set_phase("schummeln_wartet")
-			Client._rpc_gather.rpc_id(1, CHEAT_POINT, CHEAT_POSITION)
+			Client._rpc_gather.rpc_id(1, CHEAT_POINT, 1.0, "", CHEAT_POSITION)
 
 
 func _on_request_finished(action: StringName, ok: bool, _target: Variant) -> void:

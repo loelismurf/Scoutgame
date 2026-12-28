@@ -107,7 +107,7 @@ try {
 		$server = Start-GameServer "$temp\server2.txt"
 		$null = Wait-Text "$temp\server2.txt" "Server läuft" 40
 		$checks["Weltdatei gerettet"] = Wait-Text "$temp\server2.txt" "world.json gerettet" 40
-		$checks["Kontendatei gerettet"] = (Read-Log "$temp\server2.txt") -match "accounts.json gerettet"
+		$checks["Kontendatei gerettet"] = Wait-Text "$temp\server2.txt" "accounts.json gerettet" 20
 		$probe = Start-Probe "$temp\probe2.txt"
 		$null = Wait-Text "$temp\probe2.txt" "Ehrlich gesammelt" 60
 		$checks["Fasern sind noch da ($fibers)"] = (Read-Log "$temp\probe2.txt") -match "Fasern $fibers →"

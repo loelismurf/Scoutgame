@@ -22,6 +22,6 @@ find_text = "Junge Bäumchen im Wald, von Hand abbrechen"
 first_step = SubResource("Break")
 regrow_seconds = 900.0
 hit_effect = &"leaves"
-finish_sound = &"stone_break"
+finish_sound = &"chop_wood"
 stump_scene = ExtResource("5_stump")
 height = 3.3

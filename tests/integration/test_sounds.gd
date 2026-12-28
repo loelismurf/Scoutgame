@@ -94,12 +94,10 @@ func test_volume_is_kept_next_to_graphics_settings() -> void:
 
 
 func test_strike_counts_on_impact() -> void:
-	var step: HarvestStep = (load("res://data/harvest/baum.tres") as HarvestData).first_step
-	Client.get_state().inventory.add("beil", 1)
 	await wait_physics_frames(30)
 	var strikes: Array[int] = [0]
 	watch_signals(Sounds)
-	_player.work_on(step, _player.global_position + Vector3(1, 0, 0), func() -> void: strikes[0] += 1)
+	_player.strike(FigureMoves.CHOP, GameData.get_item("beil"), _player.global_position + Vector3(1, 0, 0), func() -> void: strikes[0] += 1)
 	assert_eq(strikes[0], 0, "zuerst holt die Figur aus")
 	await wait_seconds(0.25)
 	assert_eq(strikes[0], 0)
@@ -110,9 +108,8 @@ func test_strike_counts_on_impact() -> void:
 
 
 func test_walking_away_cancels_the_strike() -> void:
-	var step: HarvestStep = (load("res://data/harvest/baum.tres") as HarvestData).first_step
 	var strikes: Array[int] = [0]
-	_player.work_on(step, _player.global_position + Vector3.RIGHT, func() -> void: strikes[0] += 1)
+	_player.strike(FigureMoves.CHOP, GameData.get_item("beil"), _player.global_position + Vector3.RIGHT, func() -> void: strikes[0] += 1)
 	Input.action_press("move_forward")
 	await wait_seconds(0.8)
 	Input.action_release("move_forward")

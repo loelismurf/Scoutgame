@@ -48,7 +48,7 @@ Füttern kostet 2 Batzen, Putzen und Hufe auskratzen nichts. Unter 15 % Futter o
 Pflege und Ausritte schaffen Vertrauen, und Vertrauen gibt mehr Ausdauer. Ein schmutziges Pferd sieht man auch.
 
 **Fremde Pferde streichelt man nicht einfach so.** Wer es bei einem Pferd versucht, das weder einem selbst gehört noch gemietet ist, liest zuerst eine Warnung.
-Erlaubnis gibt es im Fenster des Stalls («Darf ich die Pferde streicheln?»). Sie gilt bis zum Ende des Spieltags für die Pferde in der Nähe.
+Erlaubnis gibt es im Fenster des Stalls («Darf ich die Pferde streicheln?»). Sie gilt bis zum Ende des Spieltags für alle Pferde im Umkreis von 600 m, vom Stall in Lindwil also bis zur Alp.
 Der Hinweis steht in `scripts/horses/horse_manners.gd`. Welche Tiere eine Erlaubnis brauchen, sagt `needs_permission` in `data/animals/*.tres`.
 
 ## 4. Rassen und Sattelkammer
