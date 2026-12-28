@@ -2,6 +2,8 @@
 # Import-Cache und Editor-Daten (werden beim Öffnen automatisch neu erzeugt)
 .godot/
 .import/
+# Arbeitskopie des C++-Kerns (native/), die der Editor anlegt, solange er offen ist
+~*.dll
 # Exportierte Builds gehören nicht ins Repository
 /export/
 /builds/
