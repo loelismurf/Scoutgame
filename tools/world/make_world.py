@@ -15,8 +15,7 @@ from terrain_shape import GORGE, GORGE_ORIGIN, HILLS, LAKE_BASINS, RAMPS, shape_
 ROOT = sys.argv[1]
 WORLD_SIZE = 1024.0             # das Tannental
 ZONE_SIZE = 256.0
-WILD_ZONES = 8                  # so viele Zonen offenes Land auf jeder Seite
-WORLD_END = WORLD_SIZE / 2 + WILD_ZONES * ZONE_SIZE
+WILD_ZONES = 240                # so viele Zonen offenes Land auf jeder Seite; sie entstehen erst, wenn jemand hinkommt
 
 
 def write(rel, text):
@@ -178,11 +177,8 @@ path('Weg Birkensee', [(46, 106), (100, 102), (140, 98), (151, 98)], 2.0)
 path('Weg Badeplatz', [(140, 98), (138, 108), (142, 120), (155, 130), (162, 139)], 2.0)
 path('Weg Spielwiese', [(142, 120), (128, 124)], 1.8)
 path('Weg Saegerei', [(46, 106), (54, 109), (60, 113)], 3.0, 'kies')
-path('Bahndamm', [(-WORLD_END, 212), (WORLD_END, 212)], 5.0, 'kies')
+path('Bahndamm', [(-WORLD_SIZE / 2, 212), (WORLD_SIZE / 2, 212)], 5.0, 'kies')   # draussen führt ihn der WildPlanner weiter
 path('Abstellgleis', [(40, 216), (30, 216.5), (-31, 216.5)], 4.0, 'kies')
-for side, sx in (('West', -1), ('Ost', 1)):     # im offenen Land nur zwei Striche als Schienen
-    for rail, rz in (('Nord', TRACK_Z - 0.75), ('Sued', TRACK_Z + 0.75)):
-        path('Schiene %s %s' % (rail, side), [(sx * RAIL_ZONE, rz), (sx * WORLD_END, rz)], 0.12, 'eisen', lift=0.2, flattens=False)
 path('Tannbach', [(60, -500), (70, -300), (56, -160), (47, -60), (46, 0), (50, 40), (100, 72), (150, 86), (185, 92)],
      3.0, 'wasser', water=True, depth=1.2)
 
@@ -198,7 +194,7 @@ path('Weg Hirschlichtung', [(52.8, -75), (90, -72), (150, -58), (230, -78), (290
 path('Weg Alp', [(-70, -250), (-60, -275), (-64, -300), (-62, -309)], 2.0)
 path('Weg Schlucht', [(-60, -275), (-20, -292), (20, -312), (57.8, -322)], 1.8)
 path('Alter Weg', [(80, -322), (110, -316), (140, -304), (190, -298), (250, -296), (310, -302), (340, -318), (354, -345), (367, -371), (378, -391)], 1.4)
-path('Weg Bergsee', [(379, -389), (390, -396), (396, -408)], 1.2)
+path('Weg Bergsee', [(378, -391), (390, -396), (396, -408)], 1.2)
 path('Weg Abteilungswiese', [(0, 44), (-14, 45), (-28, 46)], 2.5)
 path('Weg Reitstall', [(-44, 114), (-46.6, 125)], 2.5, 'kies')
 path('Weg Bauparzellen', [(-28, 46), (-66, 46), (-74, 46)], 2.5)
@@ -702,7 +698,8 @@ def wildland_tres():
     ext = ['[ext_resource type="Script" path="res://scripts/data_types/%s.gd" id="%s"]' % pair for pair in
            (('wildland_data', '1_wild'), ('village_house', '2_house'), ('npc_data', '3_npc'), ('animal_data', '4_animal'), ('item_data', '5_item'))]
     subs = ['[sub_resource type="FastNoiseLite" id="Noise_hills"]\nseed = 23\nfrequency = 0.0021\nfractal_octaves = 3\nfractal_gain = 0.4\n',
-            '[sub_resource type="FastNoiseLite" id="Noise_forest"]\nseed = 41\nfrequency = 0.0042\nfractal_octaves = 2\n']
+            '[sub_resource type="FastNoiseLite" id="Noise_forest"]\nseed = 41\nfrequency = 0.0042\nfractal_octaves = 2\n',
+            '[sub_resource type="FastNoiseLite" id="Noise_region"]\nseed = 7\nfrequency = 0.00045\nfractal_octaves = 2\n']
     houses = []
     for model, half_x, half_z, once, valley, alps in village_houses:
         ext.append('[ext_resource type="PackedScene" path="%s%s.glb" id="m_%s"]' % (PLACES, model, model))
@@ -730,7 +727,7 @@ def wildland_tres():
 
     def names(words):
         return 'PackedStringArray(%s)' % ', '.join('"%s"' % w for w in words)
-    body = ('[resource]\nscript = ExtResource("1_wild")\nzones = %d\nhill_noise = SubResource("Noise_hills")\nforest_noise = SubResource("Noise_forest")\n'
+    body = ('[resource]\nscript = ExtResource("1_wild")\nzones = %d\nhill_noise = SubResource("Noise_hills")\nforest_noise = SubResource("Noise_forest")\nregion_noise = SubResource("Noise_region")\n'
             'houses = Array[ExtResource("2_house")]([%s])\nname_starts = %s\nname_ends = %s\ngates = PackedVector2Array(%s)\n'
             'villagers = Array[ExtResource("3_npc")]([%s])\nvillage_animals = %s\nalpine_animals = %s\nvillage_pets = %s\n'
             'traders = Array[ExtResource("3_npc")]([%s])\nwanted_items = Array[ExtResource("5_item")]([%s])\n'

@@ -70,6 +70,8 @@ var simple_tree_shadows: bool = false
 @export_range(500.0, 4000.0, 50.0, "suffix:m") var far_distance: float = 1500.0
 
 var sampler: TerrainSampler
+## Welches Land ums Tannental liegt. Ändern mit set_land().
+var land: LandKey = LandKey.new()
 
 var _started: bool = false
 var _frames_to_scan: int = 0
@@ -114,8 +116,40 @@ static var _cache: Dictionary[String, Dictionary] = {}
 ## Bereitet Höhenberechnung vor (Spielobjekte können danach auf den Boden gesetzt werden).
 func prepare() -> void:
 	if sampler == null:
-		sampler = TerrainSampler.new(world_data)
+		sampler = _new_sampler()
 		_path_surface = PathSurface.new(sampler)
+
+
+func _new_sampler() -> TerrainSampler:
+	return TerrainSampler.new(world_data, WildPlanner.new(world_data, land) if world_data.wildland != null else null)
+
+
+## Wechselt das Land ums Tannental (beim Laden eines Spielstands, beim Beitreten). Alles, was schon steht, entsteht neu.
+func set_land(key: LandKey) -> void:
+	if key.text() == land.text():
+		return
+	land = key
+	if sampler == null:
+		return
+	_stop_tasks()
+	_stop_far_tasks()
+	if not _built.is_empty():
+		_free_built_zone()
+	for zone: Vector2i in _zones.keys():
+		_unload_zone(zone)
+	for tile: Node in _far_tiles.values():
+		tile.queue_free()
+	_far_tiles.clear()
+	for lakes: Array in _far_lakes.values():
+		for lake: Node in lakes:
+			lake.queue_free()
+	_far_lakes.clear()
+	var before: TerrainSampler = sampler
+	sampler = _new_sampler()
+	sampler.keep_clear = before.keep_clear
+	sampler.set_lots(before.lots)
+	_path_surface = PathSurface.new(sampler)
+	_frames_to_scan = 0
 
 
 ## Startet das Laden. keep_clear: Punkte (x, z, Radius), an denen keine Bäume wachsen sollen.
@@ -176,9 +210,7 @@ func _process(_delta: float) -> void:
 
 func _exit_tree() -> void:
 	_stop_tasks()
-	for zone: Vector2i in _far_tasks:
-		WorkerThreadPool.wait_for_task_completion(_far_tasks[zone])
-	_far_tasks.clear()
+	_stop_far_tasks()
 	if not _built.is_empty():
 		_free_built_zone()
 	for entry: Array in _waiting_parts:
@@ -195,6 +227,13 @@ func _stop_tasks() -> void:
 	for ready_zone: Dictionary in _results.values():
 		_free_landscape(ready_zone.landscape)
 	_results.clear()
+
+
+func _stop_far_tasks() -> void:
+	for zone: Vector2i in _far_tasks:
+		WorkerThreadPool.wait_for_task_completion(_far_tasks[zone])
+	_far_tasks.clear()
+	_far_results.clear()
 
 
 ## Zeigt das Spiel gerade gescannte statt gemalte Natur?
@@ -417,7 +456,7 @@ func _cache_key(zone: Vector2i) -> String:
 	for lot: TerrainLot in sampler.lots_in(world_data.zone_rect(zone)):
 		lots.append(lot.fingerprint())
 	lots.sort()
-	return "%s|%d|%d|%.2f|%d|%s|%s" % [world_data.resource_path, zone.x, zone.y, vegetation_density, int(plant_block), _scanned_nature, ";".join(lots)]
+	return "%s|%s|%d|%d|%.2f|%d|%s|%s" % [world_data.resource_path, land.text(), zone.x, zone.y, vegetation_density, int(plant_block), _scanned_nature, ";".join(lots)]
 
 
 func _start_task(zone: Vector2i) -> void:
@@ -565,7 +604,7 @@ func _create_zone_node(zone: Vector2i) -> Node3D:
 			root.add_child(places)
 	if sampler.planner != null and sampler.is_wild(world_data.zone_rect(zone).get_center().x, world_data.zone_rect(zone).get_center().y):
 		for plan: SettlementPlan in sampler.planner.settlements_in(world_data.zone_rect(zone)):
-			root.add_child(Settlement.create(plan, world_data.wildland))
+			root.add_child(Settlement.create(plan, sampler.planner.config))
 	return root
 
 

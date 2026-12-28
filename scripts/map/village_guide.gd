@@ -1,5 +1,5 @@
-# Wegweiser zum nächsten Dorf (Taste N): sucht das nächste Dorf, zeigt es in der Welt mit Namen und Entfernung und
-# gibt es der Minikarte, dem Kompass und der Karte weiter. Reine Anzeige, der Server weiss nichts davon.
+# Wegweiser zum nächsten Dorf (Taste N): sucht das nächste Dorf und gibt es dem Zeiger auf dem Bildschirm (WaypointLayer), der Minikarte,
+# dem Kompass und der Karte weiter. Reine Anzeige, der Server weiss nichts davon.
 #
 # Steht man schon in einem Dorf, zeigt der Wegweiser das nächste andere. Dörfer, die man noch nie besucht hat, heissen
 # «Unbekanntes Dorf» – der Name kommt beim Ankommen. Einstellungen: data/map/minimap.tres.
@@ -32,25 +32,12 @@ var is_active: bool = false
 ## Das angezeigte Dorf (null = Anzeige aus oder kein Dorf in der Nähe).
 var village: Village = null
 
-var _label: Label3D
 var _timer: float = 0.0
+var _place: Vector3 = Vector3.ZERO
 
 
 func _ready() -> void:
 	add_to_group(GROUP)
-	_label = Label3D.new()
-	_label.modulate = COLOR
-	_label.outline_modulate = Color(0.1, 0.07, 0.04)
-	_label.font_size = 80
-	_label.outline_size = 22
-	_label.pixel_size = 0.0007
-	_label.fixed_size = true
-	_label.no_depth_test = true
-	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	_label.render_priority = 10
-	_label.visible = false
-	add_child(_label)
 
 
 static func of(node: Node) -> VillageGuide:
@@ -64,7 +51,6 @@ func toggle() -> void:
 	_timer = SEARCH_SECONDS
 	if is_active:
 		search()
-	_label.visible = village != null
 	changed.emit()
 
 
@@ -87,6 +73,13 @@ func search() -> void:
 			best = candidate
 			best_distance = distance_to_it
 	village = best
+	if village != null:
+		_place = GameWorld.of(self).ground_position(Vector3(village.center.x, 0, village.center.y)) + Vector3.UP * MARKER_HEIGHT
+
+
+## Hier zeigt der Zeiger hin: über die Dächer in der Dorfmitte.
+func sign_place() -> Vector3:
+	return _place
 
 
 ## Alle Dörfer in der Umgebung, die es heute schon gibt.
@@ -153,10 +146,3 @@ func _process(delta: float) -> void:
 	if _timer <= 0.0:
 		_timer = SEARCH_SECONDS
 		search()
-	_label.visible = village != null
-	if village == null:
-		return
-	var world: GameWorld = GameWorld.of(self)
-	var place := Vector3(village.center.x, 0, village.center.y)
-	_label.global_position = world.ground_position(place) + Vector3.UP * MARKER_HEIGHT
-	_label.text = "%s\n%d m\n▼" % [village.label(), roundi(distance() / 10.0) * 10]

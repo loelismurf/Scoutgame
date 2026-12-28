@@ -138,9 +138,8 @@ func test_1_wolf_pack() -> void:
 	assert_true((_main.get_node("World/Interactables/Mia") as Node3D).visible, "die Kinder sind wieder im Dorf")
 	# Wer sich nicht blicken lässt, bekommt auch kein «!» (sonst stünde es über der leeren Festwiese).
 	await wait_physics_frames(2)
-	for marker: Dictionary in (_main.get_node("QuestMarkers") as QuestMarkers)._markers:
-		if marker["target"] is Npc:
-			assert_true((marker["target"] as Npc).is_visible_in_tree(), "«!» über %s" % (marker["target"] as Npc).get_path())
+	for npc: Npc in (_main.get_node("QuestMarkers") as QuestMarkers).offers():
+		assert_true(npc.is_visible_in_tree(), "«!» über %s" % npc.get_path())
 	# Zwei Gründe, weg zu sein: Erst wenn keiner mehr gilt, steht die Figur wieder im Dorf.
 	var luca := _main.get_node("World/Interactables/Luca") as Npc
 	luca.set_away(&"companion", true)

@@ -38,6 +38,9 @@ static var enabled: bool = true
 ## Die lokale Spielerfigur (Position wird gespeichert).
 @export var player: Player
 
+# Land eines neuen Abenteuers, gewürfelt beim ersten Fragen danach (land_of_save) und beim Laden übernommen.
+static var _new_land: LandKey = null
+
 var _store: SaveStore = null
 var _config: SaveConfig
 var _local_account_id: String = ""
@@ -148,6 +151,10 @@ func simulate_crash() -> void:
 func load_game() -> void:
 	_restoring = true
 	var world_raw: Dictionary = _store.read_json("world.json")
+	var game_world: GameWorld = GameWorld.of(self)
+	if game_world != null:
+		game_world.set_land(_land_in(world_raw))
+	_new_land = null
 	if SaveMigrations.is_too_new(world_raw):
 		_block_too_new()
 		_restoring = false
@@ -245,6 +252,28 @@ func load_game() -> void:
 		_on_moderation_changed()
 	# Wiederhergestellten Stand gleich speichern und das abgearbeitete Journal archivieren.
 	save_game()
+
+
+## Welches Land zum Spielstand auf diesem Gerät gehört. Ein neues Abenteuer bekommt ein eigenes, noch nie gesehenes; Spielstände von
+## vor E-126 behalten das alte. Die Welt fragt beim Aufbauen danach; wer beitritt, bekommt es später vom Server.
+static func land_of_save() -> LandKey:
+	if not enabled or not Network.is_server():
+		return LandKey.new()
+	if not has_saved_game():
+		return _land_in({})
+	var json := JSON.new()  # meldet Fehler nicht selbst: Ist die Datei beschädigt, findet load_game eine heile Kopie
+	json.parse(FileAccess.get_file_as_string(choose_root().path_join("world.json")))
+	return _land_in(json.data if json.data is Dictionary else {"land": {}})
+
+
+static func _land_in(world: Dictionary) -> LandKey:
+	if world.has("land"):
+		return LandKey.from_dict(world["land"])
+	if not world.is_empty():
+		return LandKey.first()
+	if _new_land == null:  # Tests (eigener Ordner) brauchen immer dasselbe Land
+		_new_land = LandKey.random() if root_override.is_empty() else LandKey.new()
+	return _new_land
 
 
 ## Hier beginnen neue Spielerinnen und Spieler: am Bahnhof. null, wenn nichts gespeichert wird (Tests) – dann gilt der Startplatz.
@@ -704,6 +733,8 @@ func _collect_files() -> Dictionary[String, Dictionary]:
 		"gather_points": _collect_gather_points(),
 		"horses": Server.horses.get_all_data(),
 	}
+	if GameWorld.of(self) != null:
+		world_data["land"] = GameWorld.of(self).streamer.land.to_dict()
 	if Server.harvest_field() != null:
 		world_data["harvested"] = Server.harvest_field().pack_all()
 	var clock: WorldClock = get_tree().get_first_node_in_group(WorldClock.GROUP) as WorldClock

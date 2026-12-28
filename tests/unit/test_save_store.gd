@@ -243,6 +243,7 @@ func test_inventory_keeps_unknown_items() -> void:
 
 func test_quest_log_round_trip() -> void:
 	var quest_log := QuestLog.new()
+	quest_log.load_from_dict({"completed": ["main_1_5"]})  # zuerst muss man Feuer machen können
 	quest_log.accept(GameData.get_quest("side_feuerholz"))
 	var copy := QuestLog.new()
 	copy.load_from_dict(JSON.parse_string(JSON.stringify(quest_log.to_dict())))

@@ -31,22 +31,34 @@ Positionen in Metern (x/z). Die Figur startet am Wegkreuz (0/8).
 
 ## Offenes Land und Dörfer
 
-Der `WildPlanner` teilt das Land in Felder von 440 m und plant pro Feld höchstens ein Dorf, dazu die Strassen zwischen
-Nachbarfeldern und Seen. Mit den heutigen Werten entstehen **92 Dörfer**, alle mit eigenem Namen und Strassenanschluss:
+**Das Land ist praktisch endlos (E-126).** Es reicht 62 km in jede Richtung und entsteht erst dort, wo jemand hinkommt. Pro Quadratkilometer
+gibt es rund drei Dörfer, unregelmässig verteilt: dichte Gegenden und einsame.
 
-| Art | Anzahl | Wo | Was steht da |
-|---|---|---|---|
-| Dorf | 30 | im Tal | gepflasterter Platz mit Brunnen, 7–11 Häuser (auch Laden, Bäckerei, Gasthaus, Gemeindehaus) |
-| Weiler | 23 | im Tal | 4–6 Häuser um eine Strassenkreuzung |
-| Alpdorf | 39 | ab 48 m Höhe | Bauernhäuser, Ställe, Käserei, Kühe und Ziegen |
+| Art | Wo | Was steht da |
+|---|---|---|
+| Dorf | im Tal | gepflasterter Platz mit Brunnen, 7–11 Häuser (auch Laden, Bäckerei, Gasthaus, Gemeindehaus) |
+| Weiler | im Tal | 4–6 Häuser um eine Strassenkreuzung |
+| Alpdorf | ab 48 m Höhe | Bauernhäuser, Ställe, Käserei, Kühe und Ziegen |
 
-Dazu kommen 24 Seen. Der gleiche `seed` ergibt auf jedem Rechner dasselbe Land. Darum wird davon nichts gespeichert und
-nichts übertragen: Server und Mitspieler rechnen es selbst aus.
+**Jedes Abenteuer hat sein eigenes Land.** Ein neues würfelt eine Zahl (`LandKey.seed`), aus der alles gerechnet wird. Sie steht im Spielstand
+(`world.json`, `land`), und wer einem Server beitritt, bekommt sie von dort. Mehr wird nie gespeichert oder übertragen: Die gleiche Zahl ergibt auf
+jedem Rechner dasselbe Land. Das Tannental in der Mitte ist immer gleich. Spielstände von vor E-126 behalten ihre alten Dörfer (`LandKey.LAYOUT_GRID`).
+
+**So plant der `WildPlanner`:**
+
+1. Das Land ist in Felder von 440 m geteilt, pro Feld höchstens ein Dorf. Ob es eines gibt, sagt ein langsames Rauschen (`region_noise`). Die Stelle im
+   Feld ist zufällig, von mehreren gewinnt die flachste. Kommen sich zwei Dörfer näher als 200 m, bleibt eines weg.
+2. Strassen: Zwei Dörfer sind verbunden, wenn kein drittes näher bei beiden liegt. So hängen **immer alle Dörfer zusammen**, auch mit dem Tannental,
+   ohne dass jemand das ganze Netz kennen muss.
+3. Seen an tiefen Stellen, weg von Dörfern und Strassen. Die Bahnlinie läuft auf z = 212 bis ans Ende der Welt.
+4. Namen sind im weiten Umkreis einmalig: Blöcke von 13 × 13 Feldern haben eigene Vorsilben («Hinternusswil»).
+
+**Strassen ohne Lücken:** Die Wegfläche ist ein flaches Band über dem Boden. Wo dieser zwischen zwei Punkten höher ist, hebt `ZoneBuilder.band_raise` das
+Band an, sonst wüchse Gras hindurch. In der Ferne gehören die Strassen zum groben Boden (`_add_far_roads`).
 
 **Dörfer entstehen im Lauf des Spiels.** Am ersten Spieltag gibt es rund die Hälfte. Wo später eines hinkommt, steht eine
 Tafel an einem leeren Bauplatz. Bis Spieltag 14 werden alle gegründet. Jedes beginnt mit 3 Häusern, danach kommt pro Spieltag
-eines dazu, bis es fertig ist. Steht jemand auf einem Bauplatz, wartet das Haus. Danach ist das Land voll: Mehr Dörfer
-gibt es mit mehr `zones` (grösseres Land) oder kleinerem `cell_size` (dichter).
+eines dazu, bis es fertig ist. Steht jemand auf einem Bauplatz, wartet das Haus.
 
 **Entdecken:** Wer ein Dorf zum ersten Mal betritt, bekommt 15 XP und das Banner «Entdeckt!». Die Karte (M) hat dafür die
 Ansicht «Ganzes Land»; Dörfer sind dort Punkte, besuchte tragen ihren Namen. Diese Dörfer zählen als `villages` und nicht
@@ -59,7 +71,7 @@ betroffenen Zonen im Hintergrund neu und tauschen sie aus, ohne dass Dorf oder L
 **Hinfinden:** Taste N zeigt das nächste Dorf auf Minikarte, Kompass und Karte ([Orientierung](../gameplay/orientierung.md)). Die Aufgabe
 «Über den Talrand» der Eule führt nach Kapitel 3 zum ersten Dorf.
 
-**In den Dörfern:** Pfadi-Ecke mit Feuerstelle und Tafeln ([E-093](../gameplay/ausbildung-und-kurse.md)), Stand mit Laden und Aufgaben (E-068), Grundstücke für Eigenheim und Pfadiheim (E-066). **Noch nicht drin:** Die Häuser
+**In den Dörfern:** Dorfkern mit Werkbank für alle, Pfadi-Ecke mit Feuerstelle und Tafeln ([E-093](../gameplay/ausbildung-und-kurse.md)), Stand mit Laden und Aufgaben (E-068), Grundstücke für Eigenheim und Pfadiheim (E-066). **Noch nicht drin:** Die Häuser
 der Leute sind Kulisse, man kann sie nicht betreten.
 
 **Nebeltal** (Nordosten des Tannentals, Kapitel 6): Hinter der Hängebrücke führt der alte Weg über den Nebelgrat hinunter zum Bergsee und zur Ruine
@@ -70,6 +82,7 @@ Nach Kapitel 6 wird er dünner (`thins_after_quest`, `thin_share`). Gelände: `t
 | Teil | Datei |
 |---|---|
 | Werte | `data/world/wildland.tres` (`WildlandData`), erzeugt von `tools/world/make_world.py` |
+| Welches Land (Zahl und Art) | `scripts/world/wildland/land_key.gd`, gesetzt mit `WorldStreamer.set_land` |
 | Planung (Dörfer, Strassen, Seen, Namen) | `scripts/world/wildland/wild_planner.gd`, Ergebnis `settlement_plan.gd` |
 | Dorf aufstellen und wachsen lassen | `scripts/world/wildland/settlement.gd` |
 | Leute auf Spaziergang, Ortsschild | `village_stroll.gd`, `place_name_sign.gd` (gleicher Ordner) |
@@ -77,14 +90,15 @@ Nach Kapitel 6 wird er dünner (`thins_after_quest`, `thin_share`). Gelände: `t
 
 | Ich möchte … | Wert in `wildland.tres` |
 |---|---|
-| ein anderes Land | `seed` |
-| ein grösseres Land | `zones` (Zonen rund ums Tannental, heute 8); dazu den Ausschnitt in `data/map/world_map.tres` |
-| mehr Dörfer | `village_chance` (0–1), `cell_size` kleiner |
+| ein bestimmtes Land | in `world.json` des Spielstands `land.seed` (vor dem ersten Haus im offenen Land) |
+| ein grösseres Land | `zones` (Zonen rund ums Tannental, heute 240). Sehr weit draussen zittern Figuren (Rechengenauigkeit) |
+| mehr Dörfer | `village_chance` und `lonely_chance` (0–1), `cell_size` kleiner |
+| Dörfer regelmässiger oder wilder verteilt | `village_jitter`, `village_distance` |
 | grössere Dörfer | `village_houses`, `hamlet_houses` |
 | schnelleres Wachsen | `founded_share`, `last_founding_day`, `first_houses`, `days_per_house` |
 | höhere Hügel | `hill_amplitude` |
 
-`seed`, `cell_size` und `zones` nicht in einer laufenden Welt ändern: Die Dörfer liegen danach an anderen Orten. Achtung:
+`cell_size`, `village_jitter` und die Wahrscheinlichkeiten nicht in einer laufenden Welt ändern: Die Dörfer liegen danach an anderen Orten. Achtung:
 `make_world.py` überschreibt `wildland.tres`; bleibende Werte dort in `wildland_tres()` eintragen.
 
 ## Kleinkram am Boden

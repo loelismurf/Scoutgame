@@ -16,6 +16,17 @@ extends Resource
 ## Höhenlinien alle … Meter.
 @export var contour_interval: float = 10.0
 
+@export_group("Wegzeiger")
+## So viele Aufgaben haben gleichzeitig einen Zeiger «▼»: zuerst die Hauptgeschichte, dann in der Reihenfolge des Tagebuchs.
+@export_range(1, 20) var pointer_limit: int = 3
+## So oft werden das nächste Ziel und die Entfernung neu bestimmt. Seltener = ruhigere Zahl.
+@export_range(0.1, 5.0, 0.1, "suffix:s") var pointer_seconds: float = 0.4
+## Näher als das steht keine Entfernung mehr da, nur noch der Pfeil.
+@export_range(0.0, 50.0, 1.0, "suffix:m") var pointer_hide_distance: float = 8.0
+## Das «!» über Leuten mit einer neuen Aufgabe sieht man nur so weit, auf der Minikarte bis zu «offer_map_distance».
+@export_range(5.0, 200.0, 1.0, "suffix:m") var offer_distance: float = 32.0
+@export_range(5.0, 500.0, 5.0, "suffix:m") var offer_map_distance: float = 60.0
+
 @export_group("Nächstes Dorf")
 ## In diesem Umkreis wird nach Dörfern gesucht.
 @export_range(200.0, 5000.0, 50.0, "suffix:m") var search_distance: float = 2000.0

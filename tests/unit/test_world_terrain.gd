@@ -16,8 +16,8 @@ func test_world_has_four_by_four_zones() -> void:
 	assert_eq(_data.zone_count(), 4)
 	assert_eq(_data.zone_of(Vector3(-500, 0, -500)), Vector2i(0, 0))
 	assert_eq(_data.zone_of(Vector3(0, 0, 0)), Vector2i(2, 2))
-	assert_eq(_data.zone_of(Vector3(9999, 0, -9999)), Vector2i(11, -8), "ausserhalb: auf den Rand des offenen Landes begrenzt")
-	assert_eq(_data.half_extent(), 2560.0)
+	assert_eq(_data.zone_of(Vector3(999_999, 0, -999_999)), Vector2i(243, -240), "ausserhalb: auf den Rand des offenen Landes begrenzt")
+	assert_gt(_data.half_extent(), 60_000.0, "so weit läuft niemand, die Welt ist praktisch endlos")
 	assert_eq(_data.zone_rect(Vector2i(2, 2)), Rect2(0, 0, 256, 256))
 
 
@@ -250,3 +250,34 @@ func _normals_at_x(terrain: Dictionary, x: float) -> Dictionary:
 		if is_equal_approx(vertices[i].x, x):
 			result[snappedf(vertices[i].z, 0.01)] = normals[i]
 	return result
+
+
+## Eine Strasse darf nirgends aussehen, als höre sie auf: Der Boden ragt nicht durch die Wegfläche (ZoneBuilder.band_raise).
+func test_no_grass_grows_through_the_roads() -> void:
+	var surface := PathSurface.new(_sampler)
+	var roads: Array[TerrainPath] = _data.paths.filter(func(path: TerrainPath) -> bool: return not path.is_water)
+	roads.append_array(_sampler.planner.gate_roads())
+	for road: TerrainPath in roads:
+		var gaps: int = 0
+		var points: PackedVector2Array = ZoneBuilder.resample(road.points, 2.3)
+		for i: int in points.size():
+			for part: float in [-0.4, 0.0, 0.4]:
+				var spot: Vector2 = points[i] + ZoneBuilder.band_side(points, i) * road.width * part
+				gaps += int(surface.lift_at(spot.x, spot.y) <= 0.0)
+		assert_eq(gaps, 0, road.name)
+
+
+## In der Ferne sind die Strassen Teil des groben Bodens, sonst hörten sie am Rand der geladenen Zonen auf.
+func test_far_landscape_shows_the_roads() -> void:
+	var road: TerrainPath = _sampler.planner.gate_roads()[0]
+	var middle: Vector2 = road.points[road.points.size() / 2]
+	var zone: Vector2i = _data.zone_of(Vector3(middle.x, 0, middle.y))
+	var terrain: Dictionary = ZoneBuilder.build(_sampler, zone, false, 0.0).terrain
+	var plain: int = int(pow(_data.zone_size / _data.far_grid_step + 1.0, 2.0))
+	assert_gt((terrain.vertices as PackedVector3Array).size(), plain, "Bodenpunkte und dazu die Strasse")
+	assert_eq((terrain.normals as PackedVector3Array).size(), (terrain.vertices as PackedVector3Array).size())
+	assert_eq((terrain.custom0 as PackedFloat32Array).size(), (terrain.vertices as PackedVector3Array).size() * 4)
+	for index: int in terrain.indices:
+		assert_lt(index, (terrain.vertices as PackedVector3Array).size())
+		if index >= (terrain.vertices as PackedVector3Array).size():
+			break

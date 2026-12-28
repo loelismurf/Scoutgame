@@ -2,6 +2,8 @@
 extends GutTest
 
 const WORLD: String = "res://data/world/tannental.tres"
+## Geprüft wird das Land bis so weit (Meter) in jede Richtung.
+const HALF: float = 2560.0
 
 var _data: WorldData
 var _planner: WildPlanner
@@ -11,8 +13,7 @@ var _villages: Array[SettlementPlan]
 func before_all() -> void:
 	_data = load(WORLD)
 	_planner = WildPlanner.new(_data)
-	var half: float = _data.half_extent()
-	_villages = _planner.settlements_in(Rect2(-half, -half, half * 2.0, half * 2.0))
+	_villages = _planner.settlements_in(Rect2(-HALF, -HALF, HALF * 2.0, HALF * 2.0))
 
 
 func test_villages_all_over_the_land() -> void:
@@ -23,7 +24,6 @@ func test_villages_all_over_the_land() -> void:
 		quarters[Vector2i(village.center.sign())] = quarters.get(Vector2i(village.center.sign()), 0) + 1
 		kinds[village.kind] = kinds.get(village.kind, 0) + 1
 		assert_gt(maxf(absf(village.center.x), absf(village.center.y)) - village.radius, _data.size * 0.5, "%s liegt ausserhalb des Tannentals" % village.name)
-		assert_lt(maxf(absf(village.center.x), absf(village.center.y)) + village.radius, _data.half_extent(), "%s liegt in der Welt" % village.name)
 	assert_eq(quarters.size(), 4, "in jeder Himmelsrichtung")
 	for count: int in quarters.values():
 		assert_gt(count, 10)
@@ -85,33 +85,68 @@ func test_every_village_has_room_for_a_stable() -> void:
 			assert_almost_eq(sampler.height_at(spot.x, spot.y), _villages[index].height, 0.05, "%s: Stall steht eben" % _villages[index].name)
 
 
-## Vom Tannental aus muss man jedes Dorf auf Strassen erreichen.
+## Vom Tannental aus muss man jedes Dorf auf Strassen erreichen, in jedem Land.
 func test_roads_reach_every_village() -> void:
-	var by_name: Dictionary[String, SettlementPlan] = {}
+	for key: LandKey in [LandKey.new(), LandKey.new(7), LandKey.new(123_456_789), LandKey.first()]:
+		var planner := WildPlanner.new(_data, key)
+		assert_eq(planner.gate_roads().size(), _data.wildland.gates.size(), "%s: jede Strasse aus dem Tannental geht weiter" % key.text())
+		var links: Dictionary[Vector2i, Array] = {}
+		for x: int in range(-10, 11):
+			for z: int in range(-10, 11):
+				for road: TerrainPath in planner.roads_from(Vector2i(x, z)):
+					var from: Vector2i = planner._village_at(road.points[0]).cell
+					var to: Vector2i = planner._village_at(road.points[-1]).cell
+					links.get_or_add(from, []).append(to)
+					links.get_or_add(to, []).append(from)
+		var open: Array[Vector2i] = []
+		for road: TerrainPath in planner.gate_roads():
+			assert_true(_data.wildland.gates.has(road.points[0]), "beginnt genau am Rand")
+			open.append(planner._village_at(road.points[-1]).cell)
+		var reached: Dictionary[Vector2i, bool] = {}
+		while not open.is_empty():
+			var cell: Vector2i = open.pop_back()
+			if not reached.has(cell):
+				reached[cell] = true
+				open.append_array(links.get(cell, []))
+		var lost: PackedStringArray = []
+		for village: SettlementPlan in planner.settlements_in(Rect2(-HALF, -HALF, HALF * 2.0, HALF * 2.0)):
+			if not reached.has(village.cell):
+				lost.append(village.name)
+		assert_eq(lost.size(), 0, "%s: allein %s" % [key.text(), ", ".join(lost)])
+
+
+func test_neighbours_know_each_other() -> void:
 	for village: SettlementPlan in _villages:
-		by_name[village.name] = village
-	var gates: PackedVector2Array = _data.wildland.gates
-	assert_eq(_planner.gate_roads().size(), gates.size(), "jede Strasse aus dem Tannental geht weiter")
-	var open: Array[SettlementPlan] = []
-	for road: TerrainPath in _planner.gate_roads():
-		assert_true(gates.has(road.points[0]), "beginnt genau am Rand")
-		for village: SettlementPlan in _villages:
-			if village.center.distance_to(road.points[-1]) < village.radius:
-				open.append(village)
-	var reached: Dictionary[String, bool] = {}
-	while not open.is_empty():
-		var village: SettlementPlan = open.pop_back()
-		if reached.has(village.name):
-			continue
-		reached[village.name] = true
+		assert_gt(village.neighbours.size() + village.entrances.size(), 0, "%s hat eine Strasse" % village.name)
 		for neighbour: String in village.neighbours:
-			if by_name.has(neighbour):
-				open.append(by_name[neighbour])
-	var lost: PackedStringArray = []
-	for village: SettlementPlan in _villages:
-		if not reached.has(village.name):
-			lost.append(village.name)
-	assert_lt(lost.size(), 6, "fast alle hängen am Strassennetz; allein: %s" % ", ".join(lost))
+			var other: SettlementPlan = _planner._village_at(village.neighbours[neighbour])
+			assert_eq(other.name, neighbour)
+			assert_true(_planner.settlement_in(other.cell).neighbours.has(village.name), "%s und %s" % [village.name, neighbour])
+
+
+## Jedes Abenteuer hat sein eigenes Land, und es hört nicht auf.
+func test_every_land_is_different_and_goes_on() -> void:
+	var here: Array[Vector2] = []
+	for key: LandKey in [LandKey.new(1), LandKey.new(2)]:
+		var planner := WildPlanner.new(_data, key)
+		var near: Array[SettlementPlan] = planner.settlements_in(Rect2(600, 600, 3000, 3000))
+		assert_gt(near.size(), 10)
+		here.append(near[0].center)
+		var far: Array[SettlementPlan] = planner.settlements_in(Rect2(40_000, -40_000, 3000, 3000))
+		assert_gt(far.size(), 5, "auch 40 km weiter draussen")
+		assert_false(planner.features_in(Rect2(40_000, 200, 60, 60)).paths.is_empty(), "die Bahn fährt bis dorthin")
+	assert_ne(here[0], here[1])
+
+
+## Spielstände von vor E-126 behalten ihre Dörfer, sonst stünden Häuser der Spieler plötzlich im Wald.
+func test_old_saves_keep_their_land() -> void:
+	var planner := WildPlanner.new(_data, LandKey.first())
+	var villages: Array[SettlementPlan] = planner.settlements_in(Rect2(-HALF, -HALF, HALF * 2.0, HALF * 2.0)).filter(
+		func(plan: SettlementPlan) -> bool: return maxi(absi(plan.cell.x), absi(plan.cell.y)) <= 5)  # weiter draussen war damals nichts
+	assert_eq(villages.size(), 92)
+	var found: Array[SettlementPlan] = villages.filter(func(plan: SettlementPlan) -> bool: return plan.name == "Dachsdorf")
+	assert_eq(found.size(), 1)
+	assert_eq(found[0].center, Vector2(-1419, 116))
 
 
 func test_gates_meet_the_roads_of_the_valley() -> void:

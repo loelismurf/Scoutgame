@@ -72,6 +72,9 @@ func test_village_stands_with_people_and_is_discovered() -> void:
 				assert_false(npc.data.greeting.contains("%s"), "Gruss mit Dorfname: " + npc.data.greeting)
 				assert_almost_eq(npc.global_position.y, plan.height, 0.4, "steht auf dem Boden")
 		assert_gte(people, 2, "%s: Leute" % plan.name)
+		var bench := village.get_node("Werkbank") as CraftingStation
+		assert_almost_eq(bench.global_position.y, plan.height, 0.2, "%s: Werkbank im Dorfkern" % plan.name)
+		assert_gt(village._wall_distance(Vector2(bench.position.x, bench.position.z)), 1.0, "%s: nicht in einem Haus" % plan.name)
 		var stable: HorseStable = village.get_node("Stall")
 		assert_eq(stable.stable_id, plan.id(), "%s: Pferdestall" % plan.name)
 		assert_almost_eq(_world.ground_position(stable.global_position).y, stable.global_position.y, 0.1, "%s: Stall steht auf dem Boden" % plan.name)

@@ -302,15 +302,16 @@ func _draw_targets(middle: Vector2, here: Vector2) -> void:
 	var markers: QuestMarkers = get_tree().get_first_node_in_group(QuestMarkers.GROUP) as QuestMarkers
 	if markers == null:
 		return
-	for target: Vector3 in markers.positions(true):
-		var place: Vector2 = _flat(target)
+	for target: Node3D in markers.pointer_targets():
+		var place: Vector2 = _flat(target.global_position)
 		if _is_inside(place, here):
 			draw_texture_rect(TARGET_ICON, Rect2(to_minimap(place, here) - Vector2(11, 21), Vector2(22, 22)), false)
 		else:
 			_draw_rim_arrow(middle, place - here, TARGET_COLOR)
-	for offer: Vector3 in markers.positions(false):
-		if _is_inside(_flat(offer), here):
-			var point: Vector2 = to_minimap(_flat(offer), here) + Vector2(-3, -6)
+	for npc: Npc in markers.offers():
+		var place: Vector2 = _flat(npc.global_position)
+		if _is_inside(place, here) and place.distance_to(here) < CONFIG.offer_map_distance:
+			var point: Vector2 = to_minimap(place, here) + Vector2(-3, -6)
 			draw_string_outline(get_theme_default_font(), point, "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, 5, INK)
 			draw_string(get_theme_default_font(), point, "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, QuestMarkers.OFFER_COLOR)
 

@@ -97,3 +97,40 @@ func test_minimap_hides_behind_menus() -> void:
 	Events.menu_toggled.emit(false)
 	await wait_process_frames(2)
 	assert_true(_minimap.visible)
+
+
+func test_only_the_nearest_target_gets_a_pointer() -> void:
+	var markers: QuestMarkers = _main.get_node("QuestMarkers")
+	var layer: WaypointLayer = get_tree().get_first_node_in_group(WaypointLayer.GROUP) as WaypointLayer
+	var stations: Array[Node3D] = []
+	stations.assign(get_tree().get_nodes_in_group(CraftingStation.GROUP).slice(0, 3))
+	assert_gt(stations.size(), 1, "es gibt mehrere Werkplätze")
+	markers._goals = [stations]
+	for station: Node3D in stations:
+		_player.global_position = station.global_position + Vector3(1, 0.2, 0)
+		markers._find_nearest()
+		assert_eq(markers.pointer_targets(), [station] as Array[Node3D], "der Zeiger wechselt zum nächsten")
+	await wait_process_frames(2)
+	assert_eq(layer.pointers().size(), 1, "und steht einmal auf dem Bildschirm")
+	markers._goals = [[stations[0]], [stations[1]]]
+	markers._find_nearest()
+	assert_eq(markers.pointer_targets().size(), 2, "zwei Aufgaben, zwei Zeiger")
+	assert_eq(QuestMarkers._by_importance(["side_feuerholz", "main_1_2"] as Array[String]), ["main_1_2", "side_feuerholz"] as Array[String])
+	markers.refresh()
+
+
+func test_distance_moves_in_calm_steps() -> void:
+	assert_eq(WaypointLayer.distance_text(3.0), "", "wer davor steht, braucht keine Zahl")
+	assert_eq(WaypointLayer.distance_text(14.4), "14 m")
+	assert_eq(WaypointLayer.distance_text(133.0), "135 m")
+	assert_eq(WaypointLayer.distance_text(486.0), "490 m")
+	assert_eq(WaypointLayer.distance_text(1840.0), "1.8 km")
+
+
+func test_offers_are_only_visible_nearby() -> void:
+	var markers: QuestMarkers = _main.get_node("QuestMarkers")
+	markers.refresh()
+	assert_gt(markers.offers().size(), 0)
+	for label: Label3D in markers._offers:
+		assert_false(label.fixed_size, "wird mit der Entfernung kleiner")
+		assert_eq(label.visibility_range_end, CONFIG.offer_distance)

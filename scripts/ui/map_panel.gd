@@ -265,15 +265,15 @@ func _draw_villages(map: MapData, font: Font) -> void:
 			_overlay.draw_string(font, place, mark["label"], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, INK_COLOR)
 
 
-## Alle Dörfer im offenen Land: je {position (Vector3), label (Name), known (true = schon besucht)}.
+## Dörfer auf der Karte des Landes: je {position (Vector3), label (Name), known (true = schon besucht)}.
 func village_marks() -> Array[Dictionary]:
 	var marks: Array[Dictionary] = []
 	var world: GameWorld = get_tree().get_first_node_in_group(GameWorld.GROUP) as GameWorld
 	var state: PlayerState = Client.get_state()
 	if world == null or world.streamer.sampler == null or world.streamer.sampler.planner == null:
 		return marks
-	var half: float = world.streamer.world_data.half_extent()
-	for plan: SettlementPlan in world.streamer.sampler.planner.settlements_in(Rect2(-half, -half, half * 2.0, half * 2.0)):
+	var area := Rect2(GameData.world_map.area_min, GameData.world_map.area_max - GameData.world_map.area_min)
+	for plan: SettlementPlan in world.streamer.sampler.planner.settlements_in(area):
 		marks.append({"position": Vector3(plan.center.x, 0, plan.center.y), "label": plan.name,
 			"known": state != null and state.progression.get_stat("discovery:" + plan.id()) > 0})
 	return marks

@@ -9,6 +9,7 @@ const TILE_SIZE: float = 64.0
 var _sampler: TerrainSampler
 var _entries: Dictionary[TerrainPath, Dictionary] = {}  # Weg → path, samples, bounds, heights (Stützpunkt, Seite → Höhe)
 var _tiles: Dictionary[Vector2i, Array] = {}
+var _corners: Dictionary = {}  # Ecken der Bodendreiecke unter den Wegen → Höhe
 
 
 func _init(sampler: TerrainSampler) -> void:
@@ -41,8 +42,9 @@ func _entries_near(x: float, z: float) -> Array:
 				for point: Vector2 in path.points:
 					bounds = bounds.expand(point)
 				var heights: Dictionary[Vector2i, float] = {}
+				var raises: Dictionary[int, float] = {}
 				_entries[path] = {"path": path, "samples": ZoneBuilder.resample(path.points),
-					"bounds": bounds.grow(_half_width(path) + 1.0), "heights": heights}
+					"bounds": bounds.grow(_half_width(path) + 1.0), "heights": heights, "raises": raises}
 			entries.append(_entries[path])
 		_tiles[key] = entries
 	return _tiles[key]
@@ -71,13 +73,8 @@ func _band_height(entry: Dictionary, point: Vector2) -> float:
 	var offsets: Array[float] = ZoneBuilder.band_offsets(_sampler, path)
 	var strip: int = 0 if across < offsets[1] else (1 if across < offsets[2] else 2)
 	var v: float = clampf((across - offsets[strip]) / (offsets[strip + 1] - offsets[strip]), 0.0, 1.0)
-	var a: float = _corner(entry, best, strip)
-	var b: float = _corner(entry, best, strip + 1)
-	var c: float = _corner(entry, best + 1, strip)
-	var d: float = _corner(entry, best + 1, strip + 1)
-	if u + v <= 1.0:
-		return a + (c - a) * u + (b - a) * v
-	return d + (c - d) * (1.0 - v) + (b - d) * (1.0 - u)
+	return ZoneBuilder.on_quad(_corner(entry, best, strip), _corner(entry, best, strip + 1),
+		_corner(entry, best + 1, strip), _corner(entry, best + 1, strip + 1), u, v)
 
 
 func _corner(entry: Dictionary, sample: int, side: int) -> float:
@@ -87,5 +84,6 @@ func _corner(entry: Dictionary, sample: int, side: int) -> float:
 		var samples: PackedVector2Array = entry.samples
 		var place: Vector2 = _sampler.pushed_off_paving(samples[sample] \
 			+ ZoneBuilder.band_side(samples, sample) * ZoneBuilder.band_offsets(_sampler, entry.path)[side])
-		heights[key] = ZoneBuilder.surface_height(_sampler, place.x, place.y) + ZoneBuilder.band_lift(entry.path, side)
+		var raise: float = ZoneBuilder.band_raise(_sampler, entry.path, samples, sample, entry.raises, _corners)
+		heights[key] = ZoneBuilder.corner_height(_sampler, place, _corners) + ZoneBuilder.band_lift(entry.path, side, raise)
 	return heights[key]

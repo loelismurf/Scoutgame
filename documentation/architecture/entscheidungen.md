@@ -1636,3 +1636,21 @@ Vorlage für neue Einträge:
 - **Baumenü nach Ort:** Es zeigt nur, was dort geht. Der Nähtisch gehört neu aufs Grundstück oder den Abteilungsplatz.
 - Alternativen: eigene Kiste mit eigenem Inhalt (zwei Vorräte, die man verwechselt); alte Grundstücke sofort vergrössern (könnte Nachbarn überdecken).
 - Folgen: Wer allein spielt, gründet für ein Pfadiheim eine eigene Abteilung und spart länger. Die Preise sind geschätzt und im Spieltest zu prüfen.
+
+## E-126: Endloses Land mit eigener Zahl pro Abenteuer, Dörfer unregelmässig, Strassen immer verbunden
+
+- Datum: 2026-12-28
+- Entscheid (Entwickler, nach Spieltest): Die Welt soll nicht an einem festen Rand enden, sondern wie in Minecraft aus einer Zahl («seed») immer weiter
+  entstehen. Dörfer liegen eher zufällig, haben aber immer eine Strasse.
+- **Eigene Zahl pro Abenteuer** ([Welt und Zonen](welt-und-zonen.md)): gewürfelt beim ersten Start, gespeichert in `world.json`, vom Server an alle geschickt.
+  Das Tannental bleibt für alle gleich, denn dort spielt die Geschichte.
+- **62 km in jede Richtung** statt 2 km. Wirklich unendlich geht nicht: Weiter draussen reicht die Rechengenauigkeit der Engine nicht mehr für ruhige Figuren.
+- **Strassennetz:** relative Nachbarschaft statt «nach Osten und Süden». Das Netz enthält immer den kürzesten Baum über alle Dörfer, darum kann keines
+  abgeschnitten sein. Geprüft wird das für mehrere Länder.
+- **Lücken im Belag** waren der häufigste Grund, warum Strassen unterbrochen aussahen (rund 700 Stellen allein beim Tannental): Der Boden ragte durch die
+  Wegfläche. Das Band wird jetzt dort angehoben, und in der Ferne sind Strassen Teil des groben Bodens.
+- **Alte Spielstände** behalten ihre Dörfer an denselben Stellen. Dort kann schon ein Haus stehen.
+- **Dorfkern:** Jedes gegründete Dorf hat eine Werkbank, die alle benutzen dürfen.
+- Alternativen: Dörfer speichern statt rechnen (Spielstand wächst, muss übertragen werden); Ursprung der Welt mit der Figur verschieben (wirklich endlos,
+  aber jede Position in Spielstand, Netzwerk und Quests müsste umgerechnet werden).
+- Folgen: Bilder und Ortsangaben von Dörfern gelten nur für ein bestimmtes Land. Tests rechnen immer mit der Zahl 4711.

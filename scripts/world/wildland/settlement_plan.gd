@@ -19,6 +19,8 @@ var center: Vector2 = Vector2.ZERO
 var height: float = 0.0
 ## So weit ist der Boden eben.
 var radius: float = 40.0
+## Wer weichen muss, wenn sich zwei Dörfer zu nahe kommen: das mit dem kleineren Rang (0–1).
+var rank: float = 0.0
 ## Spieltag der Gründung (0 = von Anfang an da).
 var founded_day: int = 0
 ## Bauplätze in der Reihenfolge, in der sie bebaut werden.

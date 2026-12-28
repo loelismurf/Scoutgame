@@ -61,6 +61,11 @@ seed = 41
 frequency = 0.0042
 fractal_octaves = 2
 
+[sub_resource type="FastNoiseLite" id="Noise_region"]
+seed = 7
+frequency = 0.00045
+fractal_octaves = 2
+
 [sub_resource type="Resource" id="House_lw_house_a"]
 script = ExtResource("2_house")
 scene = ExtResource("m_lw_house_a")
@@ -147,9 +152,10 @@ in_alps = true
 
 [resource]
 script = ExtResource("1_wild")
-zones = 8
+zones = 240
 hill_noise = SubResource("Noise_hills")
 forest_noise = SubResource("Noise_forest")
+region_noise = SubResource("Noise_region")
 houses = Array[ExtResource("2_house")]([SubResource("House_lw_house_a"), SubResource("House_lw_house_b"), SubResource("House_lw_house_c"), SubResource("House_lw_house_aunt"), SubResource("House_lw_house_imhof"), SubResource("House_lw_shop"), SubResource("House_lw_bakery"), SubResource("House_lw_inn"), SubResource("House_lw_town_hall"), SubResource("House_alp_barn"), SubResource("House_alp_farmhouse"), SubResource("House_alp_dairy")])
 name_starts = PackedStringArray("Nuss", "Eschen", "Ahorn", "Hasel", "Linden", "Buchen", "Erlen", "Moos", "Stein", "Brunnen", "Hirsch", "Reh", "Dachs", "Amsel", "Specht", "Storchen", "Wiesen", "Sommer", "Winter", "Kirsch", "Kreuz", "Mühle", "Rosen", "Luchs", "Kessel", "Ober")
 name_ends = PackedStringArray("wil", "hof", "matt", "berg", "au", "tal", "dorf", "hausen", "boden", "rüti")

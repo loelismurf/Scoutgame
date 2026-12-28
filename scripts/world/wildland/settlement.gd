@@ -28,6 +28,8 @@ const TROUGH_SCENE: String = "res://scenes/world/places/alp_trough.tscn"
 const FIRE_SCENE: String = "res://scenes/buildings/feuerstelle.tscn"
 const STABLE_SCENE: String = "res://scenes/horses/horse_stable.tscn"
 const LESSON_SCENE: String = "res://scenes/interactables/lesson_post.tscn"
+## Der Dorfkern: An dieser Werkbank darf jeder herstellen, auch wer kein eigenes Grundstück hat.
+const WORKBENCH_SCENE: String = "res://scenes/interactables/workbench.tscn"
 ## Vereinsleben in jedem Dorf (Szenen) und was grössere Dörfer zusätzlich haben.
 const SCOUT_CORNER: Array[String] = ["res://scenes/guilds/guild_board.tscn", "res://scenes/interactables/knot_table.tscn"]
 const SCOUT_CORNER_VILLAGE: Array[String] = ["res://scenes/interactables/rest_log.tscn", "res://scenes/camp/camp_board.tscn", "res://scenes/interactables/song_spot.tscn"]
@@ -207,7 +209,7 @@ func _add_stable() -> void:
 	add_child(stable)
 
 
-# Vereinsleben: Feuerstelle, Übungsposten, Vereinstafel, Knotentafel – überall dasselbe wie beim Übungsheim in Lindwil.
+# Vereinsleben und Dorfkern: Feuerstelle, Werkbank, Übungsposten, Vereinstafel, Knotentafel – überall dasselbe wie beim Übungsheim in Lindwil.
 func _add_scout_corner() -> void:
 	var radius: float = _stroll_radius() + 2.6
 	var fire: Vector2 = _next_to(_beside_roads(radius, 2.6, STALL_ROOM, TAU), radius)
@@ -216,6 +218,7 @@ func _add_scout_corner() -> void:
 	campfire.quest_interaction_id = FIRE_ID
 	campfire.position = _local(fire)
 	add_child(campfire)
+	_put(WORKBENCH_SCENE, _next_to(fire, radius), 0.0, true).name = "Werkbank"
 	var post := (load(LESSON_SCENE) as PackedScene).instantiate() as LessonPost
 	post.name = "Uebungsposten"
 	var topics: Array = LessonData.TOPICS.keys()

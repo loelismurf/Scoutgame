@@ -18,6 +18,9 @@ const CHUNK_SIZE: float = 64.0
 const NEAR_CHUNK_SIZE: float = 32.0
 ## Abstand der Stützpunkte entlang eines Weges.
 const PATH_SAMPLE_STEP: float = 1.5
+## Strassen in der Fernlandschaft: Länge eines Stücks und Höhe über dem groben Boden (Meter).
+const FAR_ROAD_STEP: float = 8.0
+const FAR_ROAD_LIFT: float = 1.2
 ## So weit reicht die Wasserfläche eines Bachs auf jeder Seite ins Ufer.
 const WATER_OVERLAP: float = 0.8
 ## So voll ist das Bachbett (Anteil der Tiefe).
@@ -53,7 +56,54 @@ static func build(sampler: TerrainSampler, zone: Vector2i, detailed: bool, veget
 		result.collision = _collision_pieces(result.terrain, _lot_cells(sampler, rect, step))
 		result.paths = _paths(sampler, rect)
 		result.merge(_scatter(sampler, rect, vegetation_density, heights, step, plant_block, extra_layers, land))
+	else:
+		_add_far_roads(result.terrain, sampler, rect, step)
 	return result
+
+
+# Strassen in der Ferne, damit sie am Rand der geladenen Zonen nicht abbrechen: flache Bänder, die mit dem groben Boden zusammen
+# gezeichnet werden (gleiches Netz, gleiches Material).
+static func _add_far_roads(terrain: Dictionary, sampler: TerrainSampler, rect: Rect2, step: float) -> void:
+	var ground: PackedVector3Array = terrain.vertices
+	var vertices: PackedVector3Array = ground.duplicate()
+	var normals: PackedVector3Array = terrain.normals
+	var colors: PackedColorArray = terrain.colors
+	var custom: PackedFloat32Array = terrain.custom0
+	var indices: PackedInt32Array = terrain.indices
+	for path: TerrainPath in sampler.paths_in(rect):
+		var layer: int = sampler.data.ground_layer_index(path.swatch)
+		if path.is_water or layer < 0 or layer >= MAX_GROUND_LAYERS:
+			continue
+		var weights := PackedFloat32Array()
+		weights.resize(MAX_GROUND_LAYERS)
+		weights[layer] = 1.0
+		var samples: PackedVector2Array = resample(path.points, FAR_ROAD_STEP)
+		var last: int = -1  # erste Ecke des Querschnitts davor
+		for i: int in samples.size():
+			var here: Vector2 = samples[i]
+			if not rect.has_point(here):
+				# Eine Ecke noch auf den Rand gesetzt, sonst bliebe zwischen zwei Stücken Land eine Lücke.
+				var inside: bool = last >= 0 or (i + 1 < samples.size() and rect.has_point(samples[i + 1]))
+				here = here.clamp(rect.position, rect.end)
+				if not inside:
+					continue
+			var side: Vector2 = band_side(samples, i) * path.width * 0.5
+			for corner: Vector2 in [here - side, here + side]:
+				var place: Vector2 = corner.clamp(rect.position, rect.end)
+				vertices.append(Vector3(corner.x, grid_height(ground, rect, step, place.x, place.y) + FAR_ROAD_LIFT, corner.y))
+				normals.append(Vector3.UP)
+				colors.append(_weights_color(weights, 0))
+				var extra: Color = _weights_color(weights, 4)
+				custom.append_array([extra.r, extra.g, extra.b, extra.a])
+			var first: int = vertices.size() - 2
+			if last >= 0:
+				indices.append_array([last, last + 1, first, last + 1, first + 1, first])
+			last = first if rect.has_point(samples[i]) else -1
+	terrain.vertices = vertices
+	terrain.normals = normals
+	terrain.colors = colors
+	terrain.custom0 = custom
+	terrain.indices = indices
 
 
 ## Höhe der Bodendreiecke an (x, z) – gleich wie die sichtbare und begehbare Fläche.
@@ -91,7 +141,7 @@ static func surface_look(sampler: TerrainSampler, x: float, z: float, cache: Dic
 	for corner: Array in _triangle_corners(step, x, z):
 		var point: Vector2 = corner[0]
 		var share: float = corner[1]
-		if not cache.has(point):
+		if not cache.get(point) is Dictionary:  # leer oder erst die Höhe (corner_height)
 			cache[point] = _corner_look(sampler, point.x, point.y, step)
 		var look: Dictionary = cache[point]
 		height += look.height * share
@@ -371,6 +421,7 @@ static func _add_ground_band(target: Dictionary, sampler: TerrainSampler, rect: 
 	var uvs: PackedVector2Array = target.uvs
 	var uvs2: PackedVector2Array = target.uvs2
 	var previous: Array = []  # Querschnitt beim vorherigen Stützpunkt
+	var raises: Dictionary[int, float] = {}
 	for i: int in samples.size():
 		# Seitenrichtung aus den Nachbarpunkten (an Knicken die Mitte beider Richtungen).
 		var side: Vector2 = band_side(samples, i)
@@ -382,11 +433,12 @@ static func _add_ground_band(target: Dictionary, sampler: TerrainSampler, rect: 
 			in_zone = false
 		var section: Array = []
 		if in_zone or (i + 1 < samples.size() and rect.has_point((samples[i] + samples[i + 1]) * 0.5)):
+			var raise: float = band_raise(sampler, path, samples, i, raises, look_cache)
 			for j: int in offsets.size():
 				var point: Vector2 = sampler.pushed_off_paving(samples[i] + side * offsets[j])
 				var look: Dictionary = surface_look(sampler, point.x, point.y, look_cache)
 				section.append({
-					"position": Vector3(point.x, look.height + band_lift(path, j), point.y),
+					"position": Vector3(point.x, look.height + band_lift(path, j, raise), point.y),
 					"normal": look.normal,
 					"weights": look.weights,
 					"uv": Vector2(offsets[j], minf(travelled, length - travelled))})
@@ -456,9 +508,62 @@ static func band_offsets(sampler: TerrainSampler, path: TerrainPath) -> Array[fl
 	return [-half - edge, -half, half, half + edge]
 
 
-## So hoch liegt der Punkt «index» des Querschnitts über dem Boden: aussen fast bündig, damit keine Stufe entsteht.
-static func band_lift(path: TerrainPath, index: int) -> float:
-	return path.lift if index == 1 or index == 2 else minf(path.lift, 0.02)
+## So hoch liegt der Punkt «index» des Querschnitts über dem Boden: aussen fast bündig, damit keine Stufe entsteht. raise: band_raise.
+static func band_lift(path: TerrainPath, index: int, raise: float) -> float:
+	return path.lift + raise if index == 1 or index == 2 else minf(path.lift, 0.02)
+
+
+## So viel höher muss der Weg am Stützpunkt i liegen, damit der Boden nirgends durch ihn hindurchragt. Das Band ist eben, der Boden
+## darunter ein Netz aus Dreiecken: Über eine Kuppe käme sonst Gras durch, und die Strasse sähe unterbrochen aus.
+## raises merkt sich die Stücke eines Weges, heights die Ecken des Bodens (siehe corner_height); beide leer übergeben.
+static func band_raise(sampler: TerrainSampler, path: TerrainPath, samples: PackedVector2Array, i: int,
+		raises: Dictionary[int, float], heights: Dictionary) -> float:
+	var result: float = 0.0
+	for piece: int in [i - 1, i]:  # das Stück davor und das danach
+		if piece < 0 or piece >= samples.size() - 1:
+			continue
+		if not raises.has(piece):
+			raises[piece] = _piece_raise(sampler, path, samples, piece, heights)
+		result = maxf(result, raises[piece])
+	return result
+
+
+static func _piece_raise(sampler: TerrainSampler, path: TerrainPath, samples: PackedVector2Array, piece: int, heights: Dictionary) -> float:
+	var half: float = path.width * 0.5
+	var from: Vector2 = band_side(samples, piece) * half
+	var to: Vector2 = band_side(samples, piece + 1) * half
+	var corners: PackedVector2Array = [samples[piece] - from, samples[piece] + from, samples[piece + 1] - to, samples[piece + 1] + to]
+	var levels: PackedFloat32Array = []
+	for corner: Vector2 in corners:
+		levels.append(corner_height(sampler, corner, heights))
+	var result: float = 0.0
+	for row: int in 4:  # entlang
+		var u: float = row / 3.0
+		for column: int in 5:  # quer
+			var v: float = column / 4.0
+			var place: Vector2 = corners[0].lerp(corners[2], u).lerp(corners[1].lerp(corners[3], u), v)
+			result = maxf(result, corner_height(sampler, place, heights) - on_quad(levels[0], levels[1], levels[2], levels[3], u, v))
+	return result
+
+
+## Wie surface_height, aber die Ecken der Bodendreiecke werden in «heights» gemerkt (auch surface_look benutzt diesen Speicher).
+static func corner_height(sampler: TerrainSampler, place: Vector2, heights: Dictionary) -> float:
+	var result: float = 0.0
+	for corner: Array in _triangle_corners(sampler.data.grid_step, place.x, place.y):
+		var point: Vector2 = corner[0]
+		var known: Variant = heights.get(point)
+		if known == null:
+			known = sampler.height_at(point.x, point.y)
+			heights[point] = known
+		result += (known if known is float else known.height) * corner[1]
+	return result
+
+
+## Höhe auf dem Viereck a–b (hinten) / c–d (vorne) aus zwei Dreiecken. u: Anteil nach vorne, v: Anteil von a nach b.
+static func on_quad(a: float, b: float, c: float, d: float, u: float, v: float) -> float:
+	if u + v <= 1.0:
+		return a + (c - a) * u + (b - a) * v
+	return d + (c - d) * (1.0 - v) + (b - d) * (1.0 - u)
 
 
 ## Quer zum Weg am Stützpunkt i (Länge 1).
@@ -467,12 +572,12 @@ static func band_side(samples: PackedVector2Array, i: int) -> Vector2:
 	return Vector2(-direction.y, direction.x)
 
 
-## Ein Weg in Stücken von höchstens PATH_SAMPLE_STEP Metern.
-static func resample(points: PackedVector2Array) -> PackedVector2Array:
+## Ein Weg in Stücken von höchstens «step» Metern.
+static func resample(points: PackedVector2Array, step: float = PATH_SAMPLE_STEP) -> PackedVector2Array:
 	var result: PackedVector2Array = PackedVector2Array()
 	for i: int in points.size() - 1:
 		var length: float = points[i].distance_to(points[i + 1])
-		var pieces: int = maxi(1, int(ceil(length / PATH_SAMPLE_STEP)))
+		var pieces: int = maxi(1, int(ceil(length / step)))
 		for piece: int in pieces:
 			result.append(points[i].lerp(points[i + 1], float(piece) / pieces))
 	if points.size() > 0:

@@ -405,6 +405,10 @@ func _add_minimap() -> void:
 	_village_guide = VillageGuide.new()
 	_village_guide.name = "VillageGuide"
 	add_child(_village_guide)
+	var waypoints := WaypointLayer.new()
+	waypoints.name = "Waypoints"
+	_fps_label.get_parent().add_child(waypoints)
+	_fps_label.get_parent().move_child(waypoints, 0)  # hinter allen Anzeigen und Fenstern
 	var minimap := Minimap.new()
 	_minimap = minimap
 	minimap.name = "Minimap"

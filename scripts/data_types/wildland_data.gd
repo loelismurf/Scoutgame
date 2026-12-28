@@ -2,13 +2,15 @@
 # Datei: data/world/wildland.tres (WorldData.wildland). Gerechnet wird in WildPlanner.
 #
 # Nichts davon ist zufällig im Sinn von «jedes Mal anders»: Der gleiche «seed» ergibt auf jedem Rechner dieselbe
-# Landschaft. Darum muss sie weder gespeichert noch an die Mitspieler übertragen werden.
+# Landschaft. Darum muss sie weder gespeichert noch an die Mitspieler übertragen werden. Jedes Abenteuer hat seinen eigenen «seed»
+# (LandKey); der hier gilt für Tests und als Ausgangswert.
 class_name WildlandData
 extends Resource
 
 @export var seed: int = 4711
-## So viele Zonen reicht das offene Land auf jeder Seite über das Tannental hinaus.
-@export_range(0, 24) var zones: int = 8
+## So viele Zonen reicht das offene Land auf jeder Seite über das Tannental hinaus. 240 sind rund 62 km in jede Richtung; das Land
+## entsteht erst, wenn jemand hinkommt. Viel weiter draussen würden Figuren zittern (Rechengenauigkeit der Engine).
+@export_range(0, 400) var zones: int = 240
 
 @export_group("Gelände")
 ## Grosse Hügel und Täler (langsames Rauschen) und ihre Höhe.
@@ -16,7 +18,7 @@ extends Resource
 @export_range(0.0, 200.0, 1.0, "suffix:m") var hill_amplitude: float = 42.0
 ## Auf diesem Streifen hinter dem Rand des Tannentals gehen die Hügel weich los.
 @export_range(10.0, 1000.0, 10.0, "suffix:m") var blend_width: float = 260.0
-## Bahnlinie (z): Links und rechts davon bleibt das Land flach.
+## Bahnlinie (z), sie führt von einem Ende der Welt zum anderen. Links und rechts davon bleibt das Land flach.
 @export var rail_z: float = 212.0
 @export_range(0.0, 200.0, 1.0, "suffix:m") var rail_flat_width: float = 25.0
 @export_range(1.0, 500.0, 1.0, "suffix:m") var rail_blend_width: float = 170.0
@@ -29,8 +31,15 @@ extends Resource
 @export_group("Dörfer")
 ## Das Land ist in Felder dieser Grösse geteilt; in jedem hat höchstens ein Dorf Platz.
 @export_range(200.0, 2000.0, 10.0, "suffix:m") var cell_size: float = 440.0
-## Anteil der Felder mit Dorf (0–1).
-@export_range(0.0, 1.0, 0.01) var village_chance: float = 0.85
+## Anteil der Felder mit Dorf (0–1) in einer dicht besiedelten Gegend …
+@export_range(0.0, 1.0, 0.01) var village_chance: float = 0.95
+## … und in einer einsamen. Welche Gegend wie ist, sagt das langsame Rauschen «region_noise».
+@export_range(0.0, 1.0, 0.01) var lonely_chance: float = 0.35
+@export var region_noise: FastNoiseLite
+## So weit darf ein Dorf von der Mitte seines Feldes weg liegen (Anteil der Feldgrösse). Kleiner = regelmässiger.
+@export_range(0.0, 0.5, 0.01) var village_jitter: float = 0.44
+## Kommen sich zwei Dörfer näher als das, gibt es nur eines davon.
+@export_range(100.0, 1000.0, 10.0, "suffix:m") var village_distance: float = 200.0
 ## So weit bleiben Dörfer vom Tannental weg.
 @export_range(0.0, 500.0, 5.0, "suffix:m") var core_distance: float = 110.0
 ## Höher oben gibt es keine Dörfer; ab «alpine_height» sind es Alpdörfer mit Ställen.
@@ -61,6 +70,8 @@ extends Resource
 @export var road_swatch: StringName = &"kies"
 ## So weit darf eine Strasse seitlich ausweichen, um Steigungen zu umgehen.
 @export_range(0.0, 200.0, 1.0, "suffix:m") var road_wander: float = 38.0
+## Strassen im Raster (jedes Dorf nach Osten und Süden) statt nur zu den nächsten Nachbarn. Nur für alte Spielstände.
+@export var grid_roads: bool = false
 
 @export_group("Seen")
 @export_range(0.0, 1.0, 0.01) var lake_chance: float = 0.6
@@ -87,3 +98,25 @@ extends Resource
 @export var herds_per_village: Vector2i = Vector2i(2, 3)
 @export var herd_size: Vector2i = Vector2i(2, 4)
 
+
+## Dieselben Einstellungen für ein bestimmtes Land: anderer «seed», andere Hügel und Wälder.
+func for_land(key: LandKey) -> WildlandData:
+	var result: WildlandData = duplicate()
+	result.seed = key.seed
+	result.hill_noise = _shifted(hill_noise, key.seed - seed)
+	result.forest_noise = _shifted(forest_noise, key.seed - seed)
+	result.region_noise = _shifted(region_noise, key.seed - seed)
+	if key.layout == LandKey.LAYOUT_GRID:
+		result.village_chance = 0.85
+		result.lonely_chance = 0.85
+		result.village_jitter = 0.27
+		result.grid_roads = true
+	return result
+
+
+static func _shifted(noise: FastNoiseLite, by: int) -> FastNoiseLite:
+	if noise == null or by == 0:
+		return noise
+	var result: FastNoiseLite = noise.duplicate()
+	result.seed = noise.seed + by
+	return result

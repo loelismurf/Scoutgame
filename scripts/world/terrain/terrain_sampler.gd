@@ -119,8 +119,8 @@ func _init(world: WorldData, wild_planner: WildPlanner = null) -> void:
 		if layer.name == data.forest_layer_name:
 			_forest = layer
 	if data.wildland != null and data.wildland.zones > 0:
-		_wild = data.wildland
 		planner = wild_planner if wild_planner != null else WildPlanner.new(data)
+		_wild = planner.config
 
 
 ## Eigene Kopie für einen Hintergrund-Thread: gleiche Ergebnisse, aber die Threads warten nicht aufeinander.

@@ -1,8 +1,10 @@
-# Quest-Markierungen in der Welt – damit niemand ratlos herumirrt:
-#   «!» (gelb) über Figuren, die eine neue Quest anbieten,
-#   «▼» (blau) mit Entfernung über dem Ziel des aktuellen Quest-Schritts
-#       (Figur, Objekt, Ort, Werkbank oder Lager).
+# Quest-Markierungen – damit niemand ratlos herumirrt:
+#   «!» (gelb) über Figuren, die eine neue Quest anbieten. Nur in der Nähe zu sehen (offer_distance), denn wer im Dorf steht, hat
+#       schnell ein Dutzend davon um sich.
+#   «▼» (blau) mit Entfernung über dem Ziel des aktuellen Quest-Schritts (Figur, Objekt, Ort, Werkbank oder Lager).
+#       Gibt es davon mehrere (in jedem Dorf eine Werkbank), zeigt er auf das nächste. Höchstens pointer_limit Zeiger auf einmal.
 # Form UND Farbe unterscheiden sich (farbenblind-freundlich, Konzept Kapitel 4 «Barrierefreiheit»).
+# Gezeichnet werden die «▼» von WaypointLayer (scharfe Schrift auf dem Bildschirm), die Werte stehen in data/map/minimap.tres.
 #
 # Liest nur den Quest-Stand des lokalen Spielers – ändert nichts. Sammelziele bekommen keine
 # Markierung (es gibt viele Sammelpunkte, die Quest-Beschreibung sagt, wo sie liegen).
@@ -21,18 +23,20 @@ const GROUP: StringName = &"quest_markers"
 
 const OFFER_TEXT: String = "!"
 const OFFER_COLOR: Color = Color(1.0, 0.82, 0.2)
-const TARGET_TEXT: String = "▼"
 const TARGET_COLOR: Color = Color(0.45, 0.8, 1.0)
+const CONFIG: MinimapConfig = preload("res://data/map/minimap.tres")
 
-## Die Spielerfigur (für die Entfernungsanzeige).
+## Die Spielerfigur (für das nächste Ziel).
 @export var player: Node3D
 ## Höhe der Markierung über dem Ursprung des Ziels.
 @export var marker_height: float = 2.6
-## Ab dieser Entfernung wird die Distanz in Metern angezeigt.
-@export var show_distance_from: float = 8.0
 
-# Pro Markierung: {"label": Label3D, "target": Node3D, "is_target": bool}
-var _markers: Array[Dictionary] = []
+# Die «!» hängen direkt an ihren Figuren und verschwinden mit ihnen (z. B. wenn ein Dorf entladen wird).
+var _offers: Array[Label3D] = []
+# Pro laufender Aufgabe alles, was als Ziel zählt (z. B. alle Werkbänke). Gezeigt wird das nächste (_nearest).
+var _goals: Array[Array] = []
+var _nearest: Array[Node3D] = []
+var _nearest_timer: float = 0.0
 # Rätsel-Ziele: «Quest-ID:Schritt» → Zeitpunkt (ms), seit dem das Ziel aktuell ist.
 var _hidden_since: Dictionary[String, int] = {}
 # Rätsel-Ziele, deren Markierung noch wartet: «Quest-ID:Schritt» → Wartezeit (ms).
@@ -42,7 +46,7 @@ var _time_key: String = ""
 
 
 func _ready() -> void:
-	Events.cutscene_toggled.connect(func(is_running: bool) -> void: visible = not is_running)
+	Events.cutscene_toggled.connect(_on_cutscene_toggled)
 	add_to_group(GROUP)
 	Client.quests_changed.connect(_on_changed)
 	Client.inventory_changed.connect(_on_changed)
@@ -52,28 +56,70 @@ func _ready() -> void:
 
 ## Baut alle Markierungen neu auf (bei jeder Quest- oder Rucksack-Änderung).
 func refresh() -> void:
-	for marker: Dictionary in _markers:
-		(marker["label"] as Label3D).queue_free()
-	_markers.clear()
+	for label: Variant in _offers:
+		if is_instance_valid(label):
+			(label as Label3D).queue_free()
+	_offers.clear()
+	_goals.clear()
+	_waiting.clear()
+	_nearest.clear()
 	var state: PlayerState = Client.get_state()
 	if state == null:
 		return
-
-	var targets: Array[Node3D] = []
-	_waiting.clear()
-	for quest_id: String in state.quest_log.get_active_ids():
+	var wanted: Array[Node3D] = []  # wer selbst ein Ziel ist, braucht kein «!»
+	for quest_id: String in _by_importance(state.quest_log.get_active_ids()):
 		var objective: QuestObjective = state.quest_log.get_current_objective(quest_id)
 		if not is_revealed(quest_id, state.quest_log.get_step(quest_id), objective):
 			continue
-		for target: Node3D in find_targets(objective):
-			if not targets.has(target):
-				targets.append(target)
-	for target: Node3D in targets:
-		_add_marker(target, true)
-
+		var targets: Array[Node3D] = find_targets(objective)
+		wanted.append_array(targets)
+		if not targets.is_empty():
+			_goals.append(targets)
+	_find_nearest()
 	for npc: Npc in get_tree().get_nodes_in_group(Npc.GROUP):
-		if npc.is_visible_in_tree() and not targets.has(npc) and _has_offer(npc, state):
-			_add_marker(npc, false)
+		if npc.is_visible_in_tree() and not wanted.has(npc) and _has_offer(npc, state):
+			_add_offer(npc)
+
+
+# Die Hauptgeschichte zuerst: Sie verliert ihren Zeiger nie an eine Nebenaufgabe.
+static func _by_importance(quest_ids: Array[String]) -> Array[String]:
+	var result: Array[String] = []
+	for is_main: bool in [true, false]:
+		for quest_id: String in quest_ids:
+			if (GameData.get_quest(quest_id).category == "main") == is_main:
+				result.append(quest_id)
+	return result
+
+
+# Von allem, was als Ziel zählt, bekommt nur das nächste einen Zeiger.
+func _find_nearest() -> void:
+	_nearest_timer = CONFIG.pointer_seconds
+	_nearest.clear()
+	for goal: Array in _goals:
+		if _nearest.size() >= CONFIG.pointer_limit:
+			return
+		var best: Node3D = nearest_of(goal)
+		if best != null and not _nearest.has(best):
+			_nearest.append(best)
+
+
+## Das nächste dieser Ziele (null = keines ist gerade geladen).
+func nearest_of(targets: Array) -> Node3D:
+	var best: Node3D = null
+	var best_distance: float = INF
+	for target: Variant in targets:
+		if not is_instance_valid(target) or not (target as Node3D).is_inside_tree():  # z. B. ein Dorf, das nicht mehr geladen ist
+			continue
+		var distance: float = player.global_position.distance_squared_to((target as Node3D).global_position) if player != null else 0.0
+		if distance < best_distance:
+			best = target
+			best_distance = distance
+	return best
+
+
+## Alle Ziele, die gerade einen Zeiger haben.
+func pointer_targets() -> Array[Node3D]:
+	return _nearest.filter(func(target: Variant) -> bool: return is_instance_valid(target) and (target as Node3D).is_inside_tree())
 
 
 ## Darf das Ziel markiert werden? Bei Rätsel-Zielen erst nach der Wartezeit (siehe oben).
@@ -98,21 +144,15 @@ func reveal_now(quest_id: String, step: int) -> void:
 
 ## Anzahl Markierungen (für Tests): [Angebote, Ziele]
 func count_markers() -> Vector2i:
-	var result := Vector2i.ZERO
-	for marker: Dictionary in _markers:
-		if marker["is_target"]:
-			result.y += 1
-		else:
-			result.x += 1
-	return result
+	return Vector2i(offers().size(), pointer_targets().size())
 
 
-## Orte der Markierungen in der Welt (für die Minikarte): Ziele laufender Aufgaben oder neue Angebote.
-func positions(targets: bool) -> Array[Vector3]:
-	var result: Array[Vector3] = []
-	for marker: Dictionary in _markers:
-		if marker["is_target"] == targets and is_instance_valid(marker["target"]):
-			result.append((marker["target"] as Node3D).global_position)
+## Figuren mit einem «!».
+func offers() -> Array[Npc]:
+	var result: Array[Npc] = []
+	for label: Variant in _offers:
+		if is_instance_valid(label):
+			result.append((label as Label3D).get_parent())
 	return result
 
 
@@ -211,19 +251,12 @@ func _build_places(objective: BuildObjective) -> Array[Node3D]:
 	return result
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_check_waiting()
 	_check_time_window()
-	for marker: Dictionary in _markers:
-		var label := marker["label"] as Label3D
-		if not is_instance_valid(marker["target"]):  # z. B. ein Dorf, das nicht mehr geladen ist
-			label.hide()
-			continue
-		var target := marker["target"] as Node3D
-		label.global_position = _marker_position(target)
-		if marker["is_target"] and player != null:
-			var distance: float = player.global_position.distance_to(target.global_position)
-			label.text = TARGET_TEXT if distance < show_distance_from else tr("%d m\n%s") % [roundi(distance), TARGET_TEXT]
+	_nearest_timer -= delta
+	if _nearest_timer <= 0.0:
+		_find_nearest()
 
 
 # «!» nur für Neues: Wiederholbares leuchtet, bis man es einmal erledigt hat, Schichten (Jobs) nie.
@@ -237,35 +270,44 @@ func _has_offer(npc: Npc, state: PlayerState) -> bool:
 	return false
 
 
-func _add_marker(target: Node3D, is_target: bool) -> void:
+# Ein Schild in der Welt, so gross wie ein Kopf: Es wird mit der Entfernung kleiner und verschwindet dann ganz.
+func _add_offer(npc: Npc) -> void:
 	var label := Label3D.new()
-	label.text = TARGET_TEXT if is_target else OFFER_TEXT
-	label.modulate = TARGET_COLOR if is_target else OFFER_COLOR
+	label.text = OFFER_TEXT
+	label.modulate = OFFER_COLOR
 	label.outline_modulate = Color(0.1, 0.07, 0.04)
 	label.font_size = 96
 	label.outline_size = 24
-	label.pixel_size = 0.0007 * Accessibility.text_size
-	label.fixed_size = true  # bleibt aus jeder Entfernung gleich gross
-	label.no_depth_test = is_target  # Ziele sieht man auch durch Hindernisse hindurch
+	label.pixel_size = 0.0055 * Accessibility.text_size
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.render_priority = 10
-	# Text wächst nach oben – das Zeichen unten zeigt immer genau auf das Ziel.
 	label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	add_child(label)
-	label.global_position = _marker_position(target)
-	_markers.append({"label": label, "target": target, "is_target": is_target})
+	label.visibility_range_end = CONFIG.offer_distance
+	label.position = Vector3.UP * marker_height
+	label.visible = visible
+	npc.add_child(label)
+	_offers.append(label)
 
 
-func _marker_position(target: Node3D) -> Vector3:
+## Punkt über einem Ziel, auf den der Zeiger zeigt.
+func place_above(target: Node3D) -> Vector3:
 	# Interaktionsbereiche sitzen schon etwas über dem Boden – dann reicht weniger Höhe.
 	var height: float = marker_height
 	if target is Interactable:
 		height -= target.position.y
-	return target.global_position + Vector3.UP * height
+	return target.get_global_transform_interpolated().origin + Vector3.UP * height
 
 
 func _on_changed() -> void:
 	refresh.call_deferred()
+
+
+# In Filmszenen und auf Fotos stören die «!».
+func _on_cutscene_toggled(is_running: bool) -> void:
+	visible = not is_running
+	for label: Variant in _offers:
+		if is_instance_valid(label):
+			(label as Label3D).visible = visible
 
 
 # Ist die Wartezeit eines Rätsel-Ziels vorbei? Dann Markierung zeigen und einen Tipp melden.

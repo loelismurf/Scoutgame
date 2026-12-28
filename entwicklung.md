@@ -312,8 +312,8 @@ Bauen und Verein
 - [x] Baumenü zeigt, was am Ort gebaut werden kann
 
 Welt und Karte
-- [ ] Strassennetz durchgehend verbunden
-- [ ] Endlose Welt aus dem Seed, Dörfer entstehen auf dem Server, mit Weg dorthin und Dorfkern mit Werkbank
+- [x] Strassennetz durchgehend verbunden → [Welt und Zonen](documentation/architecture/welt-und-zonen.md), E-126
+- [x] Endlose Welt aus dem Seed, Dörfer mit Weg dorthin und Dorfkern mit Werkbank (E-126)
 - [ ] Karte zeigt nur, was man selbst oder der Verein gefunden hat
 - [ ] Weniger Wegpunkte, ruhigere Entfernungszahl, Gehen mit offener Karte
 
@@ -484,3 +484,4 @@ Werkzeuge, Bewegung, Geschichte
 | 2026-12-28 | Feuerschale verwittert bis Kapitel 1.5, danach mit Wassereimer; Eule sitzt am Feuer, man setzt sich dazu. Der Umriss liegt nicht mehr auf den Flammen (gelbe Rechtecke). Waldweg führt südlich am Feuer vorbei. Falkenhügel flacher. Figuren bleiben beim Sprechen stehen (`TalkService`). Laub schwimmt im Brunnen | Betroffene Tests bestanden; Steigung im Spiel gemessen: 33 Grad |
 | 2026-12-28 | Pfadibüchlein: Theorie zu allen 23 Kursen und 112 Wissensfragen, erreichbar im Pausenmenü, am Übungsposten und im Pfadipass. Erste Hilfe: Texte auf die Ampel ziehen, Notruf als Ablauf in fünf Schritten | Betroffene Tests bestanden, Fenster im Bild geprüft |
 | 2026-12-28 | Bauen: Grundstücke je 8 m breiter (Pfadiheim 36 m, Eigenheim 24 m), Vereinsräume nur im Pfadiheim, Häkchen erst beim gebauten Geschoss. Pfadiheim kostet mehr und braucht die Vereinskasse, in die alle einzahlen; Vereinskiste auf dem Lagerplatz und am Gartentor. Baumenü nach Ort (E-125) | Betroffene Tests bestanden (`test_homes`, `test_free_homes`, `test_home_data`, `test_guilds`) |
+| 2026-12-28 | Endloses Land: Jedes Abenteuer würfelt seine eigene Zahl, 62 km in jede Richtung, Dörfer unregelmässig, alle über Strassen verbunden, Werkbank in jedem Dorf (E-126). Strassenbelag ohne Lücken, auch in der Ferne. Wegzeiger: höchstens drei, ruhige Zahl, «!» nur in der Nähe | Betroffene Tests bestanden, Strassen im Bild geprüft; Verbindung in 9 Ländern nachgerechnet |

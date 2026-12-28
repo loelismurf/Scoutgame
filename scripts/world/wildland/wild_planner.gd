@@ -1,11 +1,13 @@
-# Plant das offene Land rund ums Tannental: Dörfer, Strassen und Seen (WildlandData).
+# Plant das offene Land rund ums Tannental: Dörfer, Strassen, Bahnlinie und Seen (WildlandData).
 #
 # Das Land ist in Felder geteilt (cell_size). Pro Feld wird – immer gleich, aus «seed» und Feldnummer – überlegt:
-#   1. Dorf: Von mehreren Stellen im Feld gewinnt die flachste. Der Boden wird dort eben gemacht (TerrainPad).
-#   2. Strassen: Jedes Dorf hat eine Strasse zum Dorf im Osten und zu dem im Süden; so entsteht ein Netz. Dazu
-#      kommen die Anschlüsse ans Tannental (gates). Strassen weichen Steigungen etwas aus.
+#   1. Dorf: Ob es eines gibt, hängt von der Gegend ab (region_noise). Von mehreren Stellen im Feld gewinnt die flachste. Der Boden wird
+#      dort eben gemacht (TerrainPad). Liegen zwei Dörfer zu nahe beieinander, bleibt eines weg.
+#   2. Strassen: Zwei Dörfer sind verbunden, wenn kein drittes näher bei beiden liegt (_links_of). So kommt man auf Strassen in jedes Dorf,
+#      obwohl niemand das ganze Netz kennen muss. Dazu kommen die Anschlüsse ans Tannental (gates). Strassen weichen Steigungen aus.
 #   3. See: an einer tiefen Stelle, weg von Dorf und Strassen.
-# Gerechnet wird erst, wenn jemand danach fragt, und nur einmal. Mehrere Threads dürfen gleichzeitig fragen.
+# Gerechnet wird erst, wenn jemand danach fragt, und nur einmal. Darum darf das Land beinahe endlos sein.
+# Mehrere Threads dürfen gleichzeitig fragen.
 class_name WildPlanner
 extends RefCounted
 
@@ -26,14 +28,27 @@ const LAKE_TRIES: int = 24
 const LAKE_SLOPE: float = 10.0
 ## Eine Strasse bekommt etwa alle … Meter einen Stützpunkt.
 const ROAD_STEP: float = 55.0
-## So viele Felder weit muss man schauen, um alles zu finden, was an einer Stelle liegen kann.
+## So viele Felder weit muss man schauen, um alle Dörfer und Seen zu finden, die an einer Stelle liegen können.
 const REACH: int = 2
+## So viele Felder weit reicht eine Strasse höchstens, und so weit muss man nach Strassen schauen.
+const LINK_REACH: int = 4
+const ROAD_REACH: int = LINK_REACH + 1
+## Die Bahnlinie besteht aus Stücken dieser Länge (Damm und zwei Schienen).
+const RAIL_PIECE: float = 256.0
+const RAIL_WIDTH: float = 5.0
+const RAIL_GAUGE: float = 1.5
+## Namen wiederholen sich erst weit weg: Innerhalb eines Blocks von so vielen Feldern ist jeder einmalig, andere Blöcke haben Vorsilben.
+const NAME_BLOCK: int = 13
+const NAME_PREFIXES: Array[String] = ["", "Unter", "Hinter", "Alt", "Neu", "Vorder", "Gross", "Klein", "Hoch"]
 
 var config: WildlandData
 var data: WorldData
 
 var _lock: Mutex = Mutex.new()  # derselbe Thread darf ihn mehrmals nehmen
+var _sites: Dictionary[Vector2i, SettlementPlan] = {}  # wo ein Dorf Platz hätte, bevor die Nachbarn mitreden
 var _villages: Dictionary[Vector2i, SettlementPlan] = {}
+var _links: Dictionary[Vector2i, Array] = {}
+var _rails: Dictionary[int, Array] = {}
 var _laid_out: Dictionary[Vector2i, bool] = {}
 var _roads: Dictionary[Vector2i, Array] = {}
 var _gate_roads: Array[TerrainPath] = []
@@ -41,9 +56,10 @@ var _gates_ready: bool = false
 var _lakes: Dictionary[Vector2i, TerrainHill] = {}
 
 
-func _init(world: WorldData) -> void:
+## key: welches Land (null = das aus den Einstellungen).
+func _init(world: WorldData, key: LandKey = null) -> void:
 	data = world
-	config = world.wildland
+	config = world.wildland.for_land(key) if key != null else world.wildland
 
 
 ## Die grossen Hügel des offenen Landes: im Tannental 0, dahinter weich ansteigend, entlang der Bahn flach.
@@ -70,10 +86,29 @@ func cell_of(x: float, z: float) -> Vector2i:
 func village_in(cell: Vector2i) -> SettlementPlan:
 	_lock.lock()
 	if not _villages.has(cell):
-		_villages[cell] = _plan_village(cell)
+		_villages[cell] = _site_in(cell) if _may_stay(cell) else null
 	var plan: SettlementPlan = _villages[cell]
 	_lock.unlock()
 	return plan
+
+
+func _site_in(cell: Vector2i) -> SettlementPlan:
+	if not _sites.has(cell):
+		_sites[cell] = _plan_village(cell)
+	return _sites[cell]
+
+
+# Hat das Dorf genug Abstand? Bei zweien, die sich zu nahe kommen, bleibt das mit dem höheren Rang.
+func _may_stay(cell: Vector2i) -> bool:
+	var plan: SettlementPlan = _site_in(cell)
+	if plan == null:
+		return false
+	for x: int in range(-1, 2):
+		for z: int in range(-1, 2):
+			var other: SettlementPlan = _site_in(cell + Vector2i(x, z)) if x != 0 or z != 0 else null
+			if other != null and other.rank > plan.rank and other.center.distance_to(plan.center) < config.village_distance:
+				return false
+	return true
 
 
 ## Das fertig geplante Dorf in diesem Feld: mit Bauplätzen, Nachbarn und Dorfeingängen.
@@ -105,7 +140,7 @@ func settlement_by_id(id: String) -> SettlementPlan:
 	return settlement_in(Vector2i(int(parts[1]), int(parts[2])))
 
 
-## Strassen, die in diesem Feld beginnen (nach Osten und nach Süden).
+## Strassen, die in diesem Feld beginnen. Die anderen Strassen eines Dorfes beginnen bei seinen Nachbarn.
 func roads_from(cell: Vector2i) -> Array:
 	_lock.lock()
 	if not _roads.has(cell):
@@ -147,16 +182,51 @@ func features_in(rect: Rect2) -> Dictionary:
 		if plan != null and _touches(rect, plan.center, plan.radius + PAD_FALLOFF):
 			pads.append(_pad_of(plan))
 			pads.append(_stable_pad_of(settlement_in(cell)))
-		for road: TerrainPath in roads_from(cell):
-			if _bounds(road.points).grow(road.width).intersects(rect):
-				paths.append(road)
 		var lake: TerrainHill = lake_in(cell)
 		if lake != null and _touches(rect, lake.center, lake.radius):
 			lakes.append(lake)
-	for road: TerrainPath in gate_roads():
+	for road: TerrainPath in _roads_near(rect):
 		if _bounds(road.points).grow(road.width).intersects(rect):
 			paths.append(road)
+	paths.append_array(_rails_in(rect))
 	return {"pads": pads, "paths": paths, "lakes": lakes}
+
+
+# Alle Strassen, die in diese Fläche hineinreichen könnten.
+func _roads_near(rect: Rect2) -> Array[TerrainPath]:
+	var result: Array[TerrainPath] = []
+	for cell: Vector2i in _cells_around(rect, ROAD_REACH):
+		result.append_array(roads_from(cell))
+	result.append_array(gate_roads())
+	return result
+
+
+# Die Bahnlinie ausserhalb des Tannentals (dort liegt sie in WorldData), in Stücken.
+func _rails_in(rect: Rect2) -> Array[TerrainPath]:
+	var result: Array[TerrainPath] = []
+	if rect.position.y > config.rail_z + RAIL_WIDTH or rect.end.y < config.rail_z - RAIL_WIDTH:
+		return result
+	for piece: int in range(floori(rect.position.x / RAIL_PIECE), floori(rect.end.x / RAIL_PIECE) + 1):
+		if absf((piece + 0.5) * RAIL_PIECE) < data.size * 0.5:
+			continue
+		_lock.lock()
+		if not _rails.has(piece):
+			_rails[piece] = [_rail(piece, 0.0, RAIL_WIDTH, config.road_swatch, 0.1),
+				_rail(piece, -RAIL_GAUGE * 0.5, 0.12, &"eisen", 0.2), _rail(piece, RAIL_GAUGE * 0.5, 0.12, &"eisen", 0.2)]
+		result.append_array(_rails[piece])
+		_lock.unlock()
+	return result
+
+
+func _rail(piece: int, offset: float, width: float, swatch: StringName, lift: float) -> TerrainPath:
+	var path := TerrainPath.new()
+	path.name = "Bahn %d" % piece
+	path.points = [Vector2(piece * RAIL_PIECE, config.rail_z + offset), Vector2((piece + 1) * RAIL_PIECE, config.rail_z + offset)]
+	path.width = width
+	path.swatch = swatch
+	path.lift = lift
+	path.flattens_ground = width > 1.0
+	return path
 
 
 # --------------------------------------------------------------------------------------------
@@ -165,7 +235,7 @@ func features_in(rect: Rect2) -> Dictionary:
 
 func _plan_village(cell: Vector2i) -> SettlementPlan:
 	var rng: RandomNumberGenerator = _rng(cell, 1)
-	if rng.randf() > config.village_chance:
+	if rng.randf() > _chance_at(cell):
 		return null
 	var is_big: bool = rng.randf() < config.plaza_share
 	var radius: float = 47.0 if is_big else 34.0
@@ -174,7 +244,7 @@ func _plan_village(cell: Vector2i) -> SettlementPlan:
 	var best_height: float = 0.0
 	for attempt: int in SITE_TRIES:
 		var spot: Vector2 = Vector2(cell) * config.cell_size \
-			+ Vector2(rng.randf_range(-0.27, 0.27), rng.randf_range(-0.27, 0.27)) * config.cell_size
+			+ Vector2(rng.randf_range(-config.village_jitter, config.village_jitter), rng.randf_range(-config.village_jitter, config.village_jitter)) * config.cell_size
 		if not _is_open_country(spot, radius):
 			continue
 		var low: float = INF
@@ -202,7 +272,16 @@ func _plan_village(cell: Vector2i) -> SettlementPlan:
 		plan.kind = SettlementPlan.Kind.ALP
 	plan.founded_day = 0 if rng.randf() < config.founded_share else rng.randi_range(1, config.last_founding_day)
 	plan.name = _name_of(cell)
+	plan.rank = rng.randf()
 	return plan
+
+
+# So wahrscheinlich ist ein Dorf in dieser Gegend: von einsam bis dicht besiedelt.
+func _chance_at(cell: Vector2i) -> float:
+	if config.region_noise == null:
+		return config.village_chance
+	var place: Vector2 = Vector2(cell) * config.cell_size
+	return lerpf(config.lonely_chance, config.village_chance, smoothstep(-0.3, 0.3, config.region_noise.get_noise_2d(place.x, place.y)))
 
 
 # Weit genug vom Tannental, von der Bahn und vom Rand der Welt.
@@ -214,20 +293,26 @@ func _is_open_country(spot: Vector2, radius: float) -> bool:
 		and absf(spot.y - config.rail_z) > radius + 30.0
 
 
-# Jeder Name kommt nur einmal vor: Die Felder werden durchgezählt und über alle Wortpaare verteilt.
+# Namen kommen im weiten Umkreis nur einmal vor: Die Felder eines Blocks werden durchgezählt und über alle Wortpaare verteilt, die
+# Blöcke ringsum haben je eine eigene Vorsilbe («Hinternusswil»).
 func _name_of(cell: Vector2i) -> String:
 	var starts: int = config.name_starts.size()
 	var ends: int = config.name_ends.size()
 	if starts == 0 or ends == 0:
 		return "Dorf %d/%d" % [cell.x, cell.y]
-	var side: int = 2 * ceili(data.half_extent() / config.cell_size) + 1
-	var number: int = (cell.y + side / 2) * side + cell.x + side / 2
+	var counted: Vector2i = cell + Vector2i.ONE * (NAME_BLOCK / 2)
+	var inside := Vector2i(posmod(counted.x, NAME_BLOCK), posmod(counted.y, NAME_BLOCK))
+	var block: Vector2i = (counted - inside) / NAME_BLOCK
+	var number: int = inside.y * NAME_BLOCK + inside.x
 	var total: int = starts * ends
 	var step: int = 37  # teilerfremd zu «total»: So kommen alle Paare einmal dran, in gemischter Reihenfolge
 	while _common_divisor(step, total) > 1:
 		step += 2
-	var pick: int = posmod(number * step + config.seed, total)
-	return config.name_starts[pick % starts] + config.name_ends[pick / starts]
+	var shift: int = hash(block) if block != Vector2i.ZERO else 0
+	var pick: int = posmod(number * step + config.seed + shift, total)
+	var name: String = config.name_starts[pick % starts] + config.name_ends[pick / starts]
+	var prefix: String = NAME_PREFIXES[posmod(block.y, 3) * 3 + posmod(block.x, 3)]
+	return prefix + name.to_lower() if not prefix.is_empty() else name
 
 
 static func _common_divisor(a: int, b: int) -> int:
@@ -364,13 +449,77 @@ func _plan_roads(cell: Vector2i) -> Array:
 	var here: SettlementPlan = village_in(cell)
 	if here == null:
 		return roads
-	for step: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN]:
-		var other: SettlementPlan = village_in(cell + step)
-		if other == null:  # Lücke im Raster: schräg weiter, damit kein Dorf abgeschnitten ist
-			other = village_in(cell + Vector2i.ONE) if step == Vector2i.RIGHT else village_in(cell + Vector2i(-1, 1))
-		if other != null and not _crosses_core(here.center, other.center):
-			roads.append(_road("%s–%s" % [here.name, other.name], here.center, other.center, step.x))
+	if config.grid_roads:
+		for step: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN]:
+			var other: SettlementPlan = _grid_neighbour(cell, step)
+			if other != null:
+				roads.append(_road("%s–%s" % [here.name, other.name], here.center, other.center, step.x))
+	for other: SettlementPlan in _links_of(cell):
+		if (cell.y < other.cell.y or (cell.y == other.cell.y and cell.x < other.cell.x)) \
+				and not (config.grid_roads and _is_grid_linked(cell, other.cell)):  # jede Strasse nur einmal
+			roads.append(_road("%s–%s" % [here.name, other.name], here.center, other.center, 20))
 	return roads
+
+
+# Mit wem ist das Dorf in diesem Feld direkt verbunden? Mit jedem anderen, zu dem kein drittes Dorf näher liegt als die beiden
+# zueinander («relative Nachbarschaft»). Dieses Netz enthält immer den kürzesten Baum über alle Dörfer, hängt also zusammen, und
+# seine Strassen kreuzen sich nicht. Strassen quer durchs Tannental gibt es nicht; dort verbinden die Tore (gates).
+func _links_of(cell: Vector2i) -> Array:
+	if _links.has(cell):
+		return _links[cell]
+	var here: SettlementPlan = village_in(cell)
+	var others: Array[SettlementPlan] = []
+	for x: int in range(-LINK_REACH, LINK_REACH + 1):
+		for z: int in range(-LINK_REACH, LINK_REACH + 1):
+			var other: SettlementPlan = village_in(cell + Vector2i(x, z)) if x != 0 or z != 0 else null
+			if other != null and not _crosses_core(here.center, other.center):
+				others.append(other)
+	others.sort_custom(func(a: SettlementPlan, b: SettlementPlan) -> bool:
+		return a.center.distance_squared_to(here.center) < b.center.distance_squared_to(here.center))
+	var result: Array[SettlementPlan] = []
+	for index: int in others.size():
+		var other: SettlementPlan = others[index]
+		var far: float = other.center.distance_squared_to(here.center)
+		var is_direct: bool = true
+		for nearer: int in index:
+			if others[nearer].center.distance_squared_to(other.center) < far and not _crosses_core(others[nearer].center, other.center):
+				is_direct = false
+				break
+		if is_direct:
+			result.append(other)
+	_links[cell] = result
+	return result
+
+
+# Alte Spielstände (WildlandData.grid_roads): die Strasse nach Osten oder Süden, bei einer Lücke im Raster schräg weiter.
+func _grid_neighbour(cell: Vector2i, step: Vector2i) -> SettlementPlan:
+	var here: SettlementPlan = village_in(cell)
+	var other: SettlementPlan = village_in(cell + step)
+	if other == null:
+		other = village_in(cell + Vector2i.ONE) if step == Vector2i.RIGHT else village_in(cell + Vector2i(-1, 1))
+	return other if here != null and other != null and not _crosses_core(here.center, other.center) else null
+
+
+# Kommt man auf den Strassen des Rasters schon von a nach b? Gesucht wird nur in der Umgebung.
+func _is_grid_linked(a: Vector2i, b: Vector2i) -> bool:
+	var open: Array[Vector2i] = [a]
+	var seen: Dictionary[Vector2i, bool] = {a: true}
+	while not open.is_empty():
+		var cell: Vector2i = open.pop_back()
+		if cell == b:
+			return true
+		for x: int in range(-1, 2):
+			for z: int in range(-1, 2):
+				var next: Vector2i = cell + Vector2i(x, z)
+				if seen.has(next) or maxi(absi(next.x - a.x), absi(next.y - a.y)) > LINK_REACH:
+					continue
+				for pair: Array in [[cell, next], [next, cell]]:
+					for step: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN]:
+						var goal: SettlementPlan = _grid_neighbour(pair[0], step)
+						if goal != null and goal.cell == pair[1] and not seen.has(next):
+							seen[next] = true
+							open.append(next)
+	return false
 
 
 # Eine Strasse mit Stützpunkten, die seitlich ausweichen, wo es dadurch flacher wird.
@@ -418,6 +567,8 @@ static func _rounded(points: PackedVector2Array) -> PackedVector2Array:
 
 func _crosses_core(from: Vector2, to: Vector2) -> bool:
 	var core: float = data.size * 0.5 + 30.0
+	if minf(from.x, to.x) > core or maxf(from.x, to.x) < -core or minf(from.y, to.y) > core or maxf(from.y, to.y) < -core:
+		return false  # beide auf derselben Seite
 	for step: int in 9:
 		var point: Vector2 = from.lerp(to, step / 8.0)
 		if maxf(absf(point.x), absf(point.y)) < core:
@@ -426,16 +577,8 @@ func _crosses_core(from: Vector2, to: Vector2) -> bool:
 
 
 func _roads_at(plan: SettlementPlan) -> Array[TerrainPath]:
-	var result: Array[TerrainPath] = []
-	for x: int in range(-1, 2):
-		for z: int in range(-1, 2):
-			for road: TerrainPath in roads_from(plan.cell + Vector2i(x, z)):
-				if road.points[0].distance_to(plan.center) < 1.0 or road.points[road.points.size() - 1].distance_to(plan.center) < 1.0:
-					result.append(road)
-	for road: TerrainPath in gate_roads():
-		if road.points[road.points.size() - 1].distance_to(plan.center) < 1.0:
-			result.append(road)
-	return result
+	return _roads_near(Rect2(plan.center, Vector2.ZERO)).filter(func(road: TerrainPath) -> bool:
+		return road.points[0].distance_to(plan.center) < 1.0 or road.points[road.points.size() - 1].distance_to(plan.center) < 1.0)
 
 
 func _village_at(point: Vector2) -> SettlementPlan:
@@ -451,8 +594,8 @@ func _village_at(point: Vector2) -> SettlementPlan:
 func _village_near(point: Vector2) -> SettlementPlan:
 	var best: SettlementPlan = null
 	var cell: Vector2i = cell_of(point.x, point.y)
-	for x: int in range(-2, 3):
-		for z: int in range(-2, 3):
+	for x: int in range(-LINK_REACH, LINK_REACH + 1):
+		for z: int in range(-LINK_REACH, LINK_REACH + 1):
 			var plan: SettlementPlan = village_in(cell + Vector2i(x, z))
 			if plan == null or _crosses_core(point + point.sign() * 40.0, plan.center):
 				continue
@@ -510,11 +653,8 @@ func _is_away_from_people(spot: Vector2, radius: float) -> bool:
 		var plan: SettlementPlan = village_in(cell)
 		if plan != null and plan.center.distance_to(spot) < plan.radius + PAD_FALLOFF + radius:
 			return false
-		for road: TerrainPath in roads_from(cell):
-			if _distance_to_line(road.points, spot) < radius + 12.0:
-				return false
-	for road: TerrainPath in gate_roads():
-		if _distance_to_line(road.points, spot) < radius + 12.0:
+	for road: TerrainPath in _roads_near(Rect2(spot, Vector2.ZERO)):
+		if _bounds(road.points).grow(radius + 12.0).has_point(spot) and _distance_to_line(road.points, spot) < radius + 12.0:
 			return false
 	return true
 
