@@ -35,7 +35,9 @@ das letzte Bit dasselbe ergeben, sonst stehen Bäume bei Mitspielern an verschie
 Werte aus `data/` (Hügel, Wege, Abstände, Dichten …) darf man frei ändern. Der Kern bekommt sie bei jedem Aufruf.
 
 Worauf es ankommt: GDScript rechnet mit `double`, aber `Vector2`, `Vector3`, `Rect2` und `PackedFloat32Array` speichern `float`. In
-`land.cpp` steht darum genau der Typ, den GDScript an dieser Stelle hat. Zufall, Rauschen und Winkelfunktionen rechnet Godot selbst.
+`land.cpp` steht darum genau der Typ, den GDScript an dieser Stelle hat. Zufall und Winkelfunktionen rechnet Godot selbst, das Rauschen nahe der
+Mitte der Welt auch. Weiter draussen (`LandNoise.EXACT_FROM`) rechnet `exact_noise` mit 64 Bit. Das ist ein Nachbau aus FastNoiseLite
+([Lizenz](LICENSE-FastNoiseLite.txt)) und steht ebenfalls zweimal da, hier und in `scripts/world/terrain/land_noise.gd`.
 
 ## Bauen
 

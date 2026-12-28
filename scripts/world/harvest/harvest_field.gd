@@ -122,8 +122,8 @@ func progress_of(spot_id: String) -> float:
 func work_position(spot_id: String, from: Vector3) -> Vector3:
 	var spot: HarvestSpot = get_spot(spot_id)
 	if phase_of(spot_id) != Phase.FALLEN:
-		return spot.transform.origin
-	return Geometry3D.get_closest_point_to_segment(from, spot.transform.origin,
+		return spot.place()
+	return Geometry3D.get_closest_point_to_segment(from, spot.place(),
 		_trunk_end(spot, spot.data.trunk_share))
 
 
@@ -135,7 +135,7 @@ func spots_near(point: Vector3, radius: float) -> Array[HarvestSpot]:
 	for x: int in range(from.x, to.x + 1):
 		for z: int in range(from.y, to.y + 1):
 			for spot: HarvestSpot in _cells.get(Vector2i(x, z), []):
-				if _flat(spot.transform.origin - point).length() <= radius:
+				if _flat(spot.place() - point).length() <= radius:
 					result.append(spot)
 	return result
 
@@ -187,13 +187,13 @@ func _finish_step(spot_id: String, from: Vector3) -> void:
 	var leaves_trunk: bool = spot.data.fallen_step != null and current_step(spot_id) == spot.data.first_step \
 		and roundi(spot.data.fallen_step.amount * _work_factor(spot_id)) > 0
 	# Der Baum fällt von der Person weg.
-	var away: Vector3 = _flat(spot.transform.origin - from)
+	var away: Vector3 = _flat(spot.place() - from)
 	_set_state(spot_id, {
 		"phase": Phase.FALLEN if leaves_trunk else Phase.GONE,
 		"stage": stage,
 		"time_left": spot.data.regrow_seconds,
 		"yaw": atan2(away.x, away.z),
-		"position": spot.transform.origin,
+		"position": WorldPosition.of(spot.place()),
 	})
 
 
@@ -203,12 +203,13 @@ func _grow(spot_id: String) -> void:
 	if data == null:  # Schicht gibt es in dieser Version nicht mehr
 		_set_state(spot_id, {})
 		return
-	if _is_built_over(state.position):
+	var place: Vector3 = (state.position as WorldPosition).scene()
+	if _is_built_over(place):
 		state.phase = Phase.CLEARED
 		state.time_left = RETRY_SECONDS
 		_set_state(spot_id, state)
 		return
-	if _is_player_at(state.position):
+	if _is_player_at(place):
 		_states[spot_id].time_left = RETRY_SECONDS
 		return
 	var next_stage: int = state.stage + 1 if state.phase == Phase.STANDING else 0
@@ -228,9 +229,9 @@ func _on_building_spawned(instance: Node3D, building: BuildingData) -> void:
 		return
 	var radius: float = Vector2(building.footprint.x, building.footprint.z).length() * 0.5 + BUILDING_MARGIN
 	for spot: HarvestSpot in spots_near(instance.global_position, radius):
-		if _covers(instance, building, spot.transform.origin):
+		if _covers(instance, building, spot.place()):
 			_set_state(spot.id, {"phase": Phase.CLEARED, "stage": 0, "time_left": spot.data.regrow_seconds,
-				"yaw": 0.0, "position": spot.transform.origin})
+				"yaw": 0.0, "position": WorldPosition.of(spot.place())})
 
 
 func _is_built_over(point: Vector3) -> bool:
@@ -269,7 +270,7 @@ func pack_state(spot_id: String) -> Array:
 	if not _states.has(spot_id):
 		return []
 	var state: Dictionary = _states[spot_id]
-	var point: Vector3 = state.position
+	var point: WorldPosition = state.position
 	return [state.phase, state.stage, snappedf(state.time_left, 0.1), snappedf(state.yaw, 0.01),
 		snappedf(point.x, 0.01), snappedf(point.y, 0.01), snappedf(point.z, 0.01)]
 
@@ -305,7 +306,7 @@ func apply_state(spot_id: String, packed: Array, animate: bool = true) -> void:
 		"stage": clampi(int(packed[1]), 0, maxi(data.growth.size() - 1, 0)),
 		"time_left": float(packed[2]),
 		"yaw": float(packed[3]),
-		"position": Vector3(packed[4], packed[5], packed[6]),
+		"position": WorldPosition.new(packed[4], packed[5], packed[6]),
 	}, animate)
 
 
@@ -349,7 +350,7 @@ func show_hit(spot_id: String, progress: float) -> void:
 # Das Bäumchen biegt sich von der eigenen Figur weg, wenn sie daran arbeitet, sonst irgendwohin.
 func _sway_axis(spot: HarvestSpot) -> Vector3:
 	var player := get_tree().get_first_node_in_group(Player.LOCAL_GROUP) as Player
-	var away: Vector3 = _flat(spot.transform.origin - player.global_position) if player != null else Vector3.ZERO
+	var away: Vector3 = _flat(spot.place() - player.global_position) if player != null else Vector3.ZERO
 	if away.length() < 0.1 or away.length() > REACH * 1.5:
 		return Vector3.RIGHT.rotated(Vector3.UP, randf() * TAU)
 	return Vector3.UP.cross(away.normalized())
@@ -374,10 +375,11 @@ func _show(spot_id: String, before: Phase) -> void:
 	spot.set_solid(false)
 	spot.draw(0.0)
 	if before == Phase.STANDING and phase != Phase.CLEARED and not spot.data.finish_sound.is_empty():
-		Sounds.play_at(spot.data.finish_sound, spot.transform.origin + Vector3.UP, linear_to_db(maxf(_scale_of(spot_id), 0.1)))
+		Sounds.play_at(spot.data.finish_sound, spot.place() + Vector3.UP, linear_to_db(maxf(_scale_of(spot_id), 0.1)))
 	if phase == Phase.CLEARED:
 		return
 	var visual: Node3D = Node3D.new()
+	visual.position = Vector3(spot.corner.x, 0.0, spot.corner.y)  # wie der Node der Zone
 	add_child(visual)
 	_visuals[spot_id] = visual
 	var size: float = spot.transform.basis.get_scale().x * _scale_of(spot_id)
@@ -385,7 +387,7 @@ func _show(spot_id: String, before: Phase) -> void:
 		var stump: Node3D = spot.data.stump_scene.instantiate()
 		stump.scale = Vector3.ONE * size
 		visual.add_child(stump)
-		stump.global_position = spot.transform.origin
+		stump.position = spot.transform.origin
 	if phase == Phase.FALLEN:
 		_add_trunk(spot, visual, size, before == Phase.STANDING)
 
@@ -397,9 +399,9 @@ func _add_trunk(spot: HarvestSpot, visual: Node3D, size: float, falls: bool) -> 
 	for shape: Node in trunk.find_children("*", "CollisionShape3D", true, false):
 		(shape as CollisionShape3D).disabled = true
 	visual.add_child(trunk)
-	trunk.global_position = spot.transform.origin
+	trunk.position = spot.transform.origin
 	var upright: Basis = spot.transform.basis.orthonormalized()
-	var direction: Vector3 = (_trunk_end(spot, 1.0) - spot.transform.origin).normalized()
+	var direction: Vector3 = (_trunk_end(spot, 1.0) - spot.place()).normalized()
 	var axis: Vector3 = Vector3.UP.cross(direction).normalized()
 	var angle: float = Vector3.UP.angle_to(direction)
 	var tilt_to := func(t: float) -> void:
@@ -427,7 +429,7 @@ func _burst_fall(spot: HarvestSpot) -> void:
 func _burst_hit(spot: HarvestSpot, phase: Phase) -> void:
 	if spot.data.hit_effect.is_empty():
 		return
-	var foot: Vector3 = spot.transform.origin
+	var foot: Vector3 = spot.place()
 	if phase == Phase.STANDING and spot.data.height > 0.0:
 		EffectLayer.burst_at(self, spot.data.hit_effect, foot + Vector3.UP * minf(spot.data.height * 0.4, 4.0), 1.5)
 		EffectLayer.burst_at(self, EffectLayer.DUST, foot + Vector3.UP * 0.8, 0.35)
@@ -548,7 +550,7 @@ func _on_zone_loaded(zone: Vector2i) -> void:
 	_zone_spots[zone] = streamer.harvest_spots_of(zone)
 	for spot: HarvestSpot in _zone_spots[zone]:
 		_spots[spot.id] = spot
-		var cell: Vector2i = _cell_of(spot.transform.origin)
+		var cell: Vector2i = _cell_of(spot.place())
 		if not _cells.has(cell):
 			_cells[cell] = []
 		_cells[cell].append(spot)
@@ -560,7 +562,7 @@ func _on_zone_unloaded(zone: Vector2i) -> void:
 	for spot: HarvestSpot in _zone_spots.get(zone, []):
 		_clear_visual(spot.id)
 		_spots.erase(spot.id)
-		var cell: Vector2i = _cell_of(spot.transform.origin)
+		var cell: Vector2i = _cell_of(spot.place())
 		_cells[cell].erase(spot)
 		if _cells[cell].is_empty():
 			_cells.erase(cell)
@@ -599,13 +601,14 @@ func _work_factor(spot_id: String) -> float:
 # Punkt auf dem Boden unter dem liegenden Baum, «share» der Baumhöhe vom Strunk entfernt.
 func _trunk_end(spot: HarvestSpot, share: float) -> Vector3:
 	var length: float = spot.data.height * spot.transform.basis.get_scale().y * _scale_of(spot.id) * share
-	var end: Vector3 = spot.transform.origin \
+	var end: Vector3 = spot.place() \
 		+ Vector3(sin(_states[spot.id].yaw), 0.0, cos(_states[spot.id].yaw)) * length
 	return streamer.ground_position(end, 0.15)
 
 
+# Felder sind ab der Mitte der Welt durchgezählt; sie bleiben gleich, wenn die Szene mit der Figur mitrückt.
 func _cell_of(point: Vector3) -> Vector2i:
-	return Vector2i(floori(point.x / CELL_SIZE), floori(point.z / CELL_SIZE))
+	return Vector2i(floori((point.x + WorldPosition.origin.x) / CELL_SIZE), floori((point.z + WorldPosition.origin.y) / CELL_SIZE))
 
 
 func _flat(vector: Vector3) -> Vector3:

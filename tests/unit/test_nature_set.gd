@@ -80,7 +80,7 @@ func test_plant_blocks_know_all_small_plants() -> void:
 # Kleine Sammelstellen (keeps_free) bleiben auffindbar: Farn, Gras und Unterholz weichen aus, auch mit gescannter Natur.
 func test_undergrowth_leaves_small_gather_spots_free() -> void:
 	var data: WorldData = load("res://data/world/tannental.tres")
-	var zone: Vector2i = data.zone_of(Vector3(-180, 0, -10))
+	var zone: Vector2i = data.zone_of(-180, -10)
 	var layers: Array[ScatterLayer] = data.scatter_layers + _set.extra_layers
 	var scatter: Dictionary = ZoneBuilder.build(TerrainSampler.new(data), zone, true, 1.0, 16.0, _set.extra_layers).scatter
 	var spots: Array[Vector3] = []

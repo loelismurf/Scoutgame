@@ -1,7 +1,7 @@
 // Verbindung zwischen Godot und land.cpp: meldet die Klasse «ScoutCore» an und wandelt die Listen um.
 //
 // Benutzt nur die C-Schnittstelle von Godot (gdextension_interface.h, ausgegeben mit «godot --dump-gdextension-interface»), kein
-// godot-cpp: Es gibt nur vier Funktionen, und so braucht es zum Bauen nichts ausser einem C++-Compiler (native/build.ps1).
+// godot-cpp: Es gibt nur fünf Funktionen, und so braucht es zum Bauen nichts ausser einem C++-Compiler (native/build.ps1).
 // Aufgerufen wird alles aus scripts/world/terrain/native_core.gd. Die Funktionen sind statisch und merken sich nichts, darum dürfen
 // mehrere Hintergrund-Threads sie gleichzeitig aufrufen.
 #include "gdextension_interface.h"
@@ -13,7 +13,7 @@ namespace {
 
 // Ändert sich die Reihenfolge der Zahlen (NativeCore.describe, Layer), wird diese Zahl hier und in native_core.gd erhöht. Eine alte
 // Bibliothek mit neuen Skripten fällt so auf, und das Spiel rechnet mit GDScript.
-const int64_t FORMAT = 1;
+const int64_t FORMAT = 2;
 const char *CLASS_NAME = "ScoutCore";
 
 // --- Funktionen aus Godot --------------------------------------------------------------------
@@ -34,7 +34,7 @@ GDExtensionInterfacePackedVector3ArrayOperatorIndexConst read_vectors;
 GDExtensionInterfacePackedVector3ArrayOperatorIndex write_vectors;
 GDExtensionInterfacePackedColorArrayOperatorIndex write_colors;
 
-GDExtensionVariantFromTypeConstructorFunc variant_from_vector3i, variant_from_int;
+GDExtensionVariantFromTypeConstructorFunc variant_from_vector3i, variant_from_int, variant_from_float;
 GDExtensionTypeFromVariantConstructorFunc int_from_variant, float_from_variant, object_from_variant;
 GDExtensionPtrUtilityFunction util_cos, util_acos, util_atan, util_hash;
 GDExtensionMethodBindPtr noise_get, rng_set_seed, rng_randf, rng_randi_range, rng_randf_range;
@@ -109,6 +109,7 @@ void fetch_functions() {
 	auto method = (GDExtensionInterfaceClassdbGetMethodBind)get_proc("classdb_get_method_bind");
 	variant_from_vector3i = checked(from(GDEXTENSION_VARIANT_TYPE_VECTOR3I));
 	variant_from_int = checked(from(GDEXTENSION_VARIANT_TYPE_INT));
+	variant_from_float = checked(from(GDEXTENSION_VARIANT_TYPE_FLOAT));
 	int_from_variant = checked(to(GDEXTENSION_VARIANT_TYPE_INT));
 	float_from_variant = checked(to(GDEXTENSION_VARIANT_TYPE_FLOAT));
 	object_from_variant = checked(to(GDEXTENSION_VARIANT_TYPE_OBJECT));
@@ -306,6 +307,16 @@ void find_spots(Arguments &in, GDExtensionVariantPtr result) {
 	found.give(result);
 }
 
+void exact_noise(Arguments &in, GDExtensionVariantPtr result) {
+	List numbers(doubles_type, in.raw());
+	const double *at = read_doubles(numbers.data, 0);
+	NoiseNumbers noise = {(int64_t)at[0], at[1], (int)at[2], at[3], at[4], at[5]};
+	double x = in.number();
+	double z = in.number();
+	double value = ::exact_noise(ENGINE, noise, x, z);
+	variant_from_float(result, &value);
+}
+
 void pick(Arguments &in, GDExtensionVariantPtr result) {
 	List list(floats_type, in.raw());
 	List map(bytes_type, in.raw());
@@ -345,6 +356,8 @@ const GDExtensionVariantType WHOLE = GDEXTENSION_VARIANT_TYPE_INT, NUMBER = GDEX
 
 const Method METHODS[] = {
 	{"format", format, WHOLE, 0, {}},
+	// Zahlen eines Rauschens (LandNoise.numbers), Stelle in der Welt (x, z)
+	{"exact_noise", exact_noise, NUMBER, 3, {DOUBLES, NUMBER, NUMBER}},
 	// Zahlen der Landschaft, vier Rauschen, Raster (x, z, Punkte pro Seite, Abstand)
 	{"height_grid", height_grid, FLOATS, 9, {DOUBLES, OBJECT, OBJECT, OBJECT, OBJECT, NUMBER, NUMBER, WHOLE, NUMBER}},
 	// … und die Höhen

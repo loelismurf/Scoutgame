@@ -216,12 +216,13 @@ func _register_lot() -> bool:
 		return true
 	var lot := TerrainLot.new()
 	lot.id = object_id()
+	lot.origin = WorldPosition.origin
 	lot.rect = rect()
 	lot.height = global_position.y
 	lot.falloff = GameData.home_config.falloff
 	var points: PackedVector2Array = []
 	for point: Array in get_project().get("path", []):
-		points.append(Vector2(point[0], point[1]))
+		points.append(WorldPosition.flat_from_list(point))
 	if points.size() > 1:
 		lot.path = HomeRules.make_path(points)
 	var known: TerrainLot = streamer.sampler.lots.get(lot.id) if streamer.sampler != null else null

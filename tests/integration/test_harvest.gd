@@ -58,12 +58,12 @@ func _go_to_next(seed_prefix: String) -> HarvestSpot:
 	var best: HarvestSpot = null
 	for spot: HarvestSpot in _field.spots_near(_player.global_position, 120.0):
 		if spot.id.begins_with(seed_prefix) and (best == null
-				or spot.transform.origin.distance_to(_player.global_position)
-				< best.transform.origin.distance_to(_player.global_position)):
+				or spot.place().distance_to(_player.global_position)
+				< best.place().distance_to(_player.global_position)):
 			best = spot
 	assert_not_null(best, "es gibt ein Objekt der Schicht %s" % seed_prefix)
 	_player.restore_transform((_main.get_node("World") as GameWorld).ground_position(
-		best.transform.origin + Vector3(0, 0, 1.0), 0.1), 0.0)
+		best.place() + Vector3(0, 0, 1.0), 0.1), 0.0)
 	await wait_physics_frames(4)
 	return best
 
@@ -157,7 +157,7 @@ func test_bigger_trees_give_more_and_take_longer() -> void:
 	Server.get_state(PLAYER_ID).inventory.add("beil", 1)
 	assert_gt(_hits_needed(big), _hits_needed(small), "länger zum Fällen")
 	for tree: HarvestSpot in [small, big]:
-		_player.restore_transform(tree.transform.origin + Vector3(0, 0.1, 1.0), 0.0)
+		_player.restore_transform(tree.place() + Vector3(0, 0.1, 1.0), 0.0)
 		_fell(tree)
 	assert_gt(_field.current_amount(big.id), _field.current_amount(small.id), "mehr Holz")
 
@@ -201,7 +201,7 @@ func test_saplings_are_broken_by_hand() -> void:
 	_field.advance(tree.data.growth_seconds)
 	assert_eq(_field.stage_of(tree.id), 1)
 	assert_false(_field.current_step(tree.id).needs_tool)
-	_player.restore_transform(tree.transform.origin + Vector3(0, 0.1, 1.0), 0.0)
+	_player.restore_transform(tree.place() + Vector3(0, 0.1, 1.0), 0.0)
 	var before: int = _count("holz")
 	_hit(tree, _field.current_step(tree.id).hits_by_hand)
 	assert_eq(_field.phase_of(tree.id), HarvestField.Phase.GONE)
@@ -322,7 +322,7 @@ func test_nothing_grows_through_buildings() -> void:
 	var tree: HarvestSpot = await _go_to_next(TREE_SEED)
 	_fell(tree)
 	var bench: Node3D = Server.restore_building({"object_id": Uuid.v4(), "building_id": "sitzbank",
-		"position": [tree.transform.origin.x, tree.transform.origin.y, tree.transform.origin.z]})
+		"position": [tree.place().x, tree.place().y, tree.place().z]})
 	_field.advance(tree.data.regrow_seconds)
 	assert_eq(_field.phase_of(tree.id), HarvestField.Phase.CLEARED, "unter der Bank wächst nichts")
 	Server.forget_building(bench.get_meta(&"object_id"))

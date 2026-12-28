@@ -6,8 +6,13 @@
 #   2. Strassen: Zwei Dörfer sind verbunden, wenn kein drittes näher bei beiden liegt (_links_of). So kommt man auf Strassen in jedes Dorf,
 #      obwohl niemand das ganze Netz kennen muss. Dazu kommen die Anschlüsse ans Tannental (gates). Strassen weichen Steigungen aus.
 #   3. See: an einer tiefen Stelle, weg von Dorf und Strassen.
-# Gerechnet wird erst, wenn jemand danach fragt, und nur einmal. Darum darf das Land beinahe endlos sein.
+# Gerechnet wird erst, wenn jemand danach fragt, und nur einmal. Darum hat das Land keinen Rand.
 # Mehrere Threads dürfen gleichzeitig fragen.
+#
+# Stellen: Innen zählt alles ab der Mitte eines Feldes (_step, _offset), damit die Zahlen auch eine Million Kilometer weit draussen klein und
+# genau bleiben. Wer von aussen fragt, sagt mit «origin», ab welcher Stelle der Welt seine Flächen und die Antworten zählen (wie
+# TerrainSampler.origin). hills_at, base_height und cell_of nehmen Stellen ab der Mitte der Welt; das geht, weil einzelne Zahlen in GDScript
+# 64 Bit haben, Vector2 aber nur 32.
 class_name WildPlanner
 extends RefCounted
 
@@ -43,7 +48,16 @@ const NAME_PREFIXES: Array[String] = ["", "Unter", "Hinter", "Alt", "Neu", "Vord
 
 var config: WildlandData
 var data: WorldData
+var hill_noise: LandNoise = null
 
+# Eine Strasse. Ihre Punkte zählen ab der Mitte des Feldes, in dem sie beginnt.
+class Road:
+	var cell: Vector2i
+	var path: TerrainPath
+	var bounds: Rect2
+
+var _ground_noise: LandNoise = null
+var _region_noise: LandNoise = null
 var _lock: Mutex = Mutex.new()  # derselbe Thread darf ihn mehrmals nehmen
 var _sites: Dictionary[Vector2i, SettlementPlan] = {}  # wo ein Dorf Platz hätte, bevor die Nachbarn mitreden
 var _villages: Dictionary[Vector2i, SettlementPlan] = {}
@@ -51,7 +65,7 @@ var _links: Dictionary[Vector2i, Array] = {}
 var _rails: Dictionary[int, Array] = {}
 var _laid_out: Dictionary[Vector2i, bool] = {}
 var _roads: Dictionary[Vector2i, Array] = {}
-var _gate_roads: Array[TerrainPath] = []
+var _gate_roads: Array[Road] = []
 var _gates_ready: bool = false
 var _lakes: Dictionary[Vector2i, TerrainHill] = {}
 
@@ -60,30 +74,58 @@ var _lakes: Dictionary[Vector2i, TerrainHill] = {}
 func _init(world: WorldData, key: LandKey = null) -> void:
 	data = world
 	config = world.wildland.for_land(key) if key != null else world.wildland
+	hill_noise = LandNoise.from(config.hill_noise)
+	_region_noise = LandNoise.from(config.region_noise)
+	_ground_noise = LandNoise.from(data.noise)
 
 
 ## Die grossen Hügel des offenen Landes: im Tannental 0, dahinter weich ansteigend, entlang der Bahn flach.
 func hills_at(x: float, z: float) -> float:
 	var out: float = maxf(absf(x), absf(z)) - data.size * 0.5
-	if out <= 0.0 or config.hill_noise == null:
+	if out <= 0.0 or hill_noise == null:
 		return 0.0
 	var amount: float = smoothstep(0.0, config.blend_width, out)
 	amount *= smoothstep(config.rail_flat_width, config.rail_flat_width + config.rail_blend_width, absf(z - config.rail_z))
-	return config.hill_noise.get_noise_2d(x, z) * config.hill_amplitude * amount
+	return hill_noise.at(x, z) * config.hill_amplitude * amount
 
 
 ## Höhe des Landes ohne Dörfer, Strassen und Seen. Danach sucht der Planer gute Plätze.
 func base_height(x: float, z: float) -> float:
-	var height: float = TerrainSampler.shape_height(data, x, z, data.hills) + hills_at(x, z)
-	return height + data.noise.get_noise_2d(x, z) * data.noise_amplitude if data.noise != null else height
+	var height: float = data.base_height + TerrainSampler.ramp_height(data, x, z) + TerrainSampler.hill_height(data.hills, x, z) + hills_at(x, z)
+	return height + _ground_noise.at(x, z) * data.noise_amplitude if _ground_noise != null else height
+
+
+# Dasselbe an einer Stelle ab der Mitte eines Feldes.
+func _base_height_in(cell: Vector2i, spot: Vector2) -> float:
+	return base_height(cell.x * config.cell_size + spot.x, cell.y * config.cell_size + spot.y)
 
 
 func cell_of(x: float, z: float) -> Vector2i:
 	return Vector2i(roundi(x / config.cell_size), roundi(z / config.cell_size))
 
 
+# So weit liegt die Mitte des Feldes vom Nullpunkt «origin» weg.
+func _offset(cell: Vector2i, origin: Vector2) -> Vector2:
+	return Vector2(cell.x * config.cell_size - origin.x, cell.y * config.cell_size - origin.y)
+
+
+# Von der Mitte des einen Feldes zur Mitte des anderen.
+func _step(from: Vector2i, to: Vector2i) -> Vector2:
+	return Vector2(to - from) * config.cell_size
+
+
+# Ungefähre Stelle in der Welt. Nur für Vergleiche mit dem Tannental: Weit draussen ist sie ungenau, aber dort geht es klar aus.
+func _in_world(cell: Vector2i, spot: Vector2) -> Vector2:
+	return _offset(cell, Vector2.ZERO) + spot
+
+
 ## Das Dorf in diesem Feld, ohne Häuser und Nachbarn (null = keines).
-func village_in(cell: Vector2i) -> SettlementPlan:
+func village_in(cell: Vector2i, origin: Vector2 = Vector2.ZERO) -> SettlementPlan:
+	var plan: SettlementPlan = _village(cell)
+	return plan.moved(_offset(cell, origin)) if plan != null else null
+
+
+func _village(cell: Vector2i) -> SettlementPlan:
 	_lock.lock()
 	if not _villages.has(cell):
 		_villages[cell] = _site_in(cell) if _may_stay(cell) else null
@@ -106,15 +148,20 @@ func _may_stay(cell: Vector2i) -> bool:
 	for x: int in range(-1, 2):
 		for z: int in range(-1, 2):
 			var other: SettlementPlan = _site_in(cell + Vector2i(x, z)) if x != 0 or z != 0 else null
-			if other != null and other.rank > plan.rank and other.center.distance_to(plan.center) < config.village_distance:
+			if other != null and other.rank > plan.rank and (other.center + _step(cell, other.cell)).distance_to(plan.center) < config.village_distance:
 				return false
 	return true
 
 
 ## Das fertig geplante Dorf in diesem Feld: mit Bauplätzen, Nachbarn und Dorfeingängen.
-func settlement_in(cell: Vector2i) -> SettlementPlan:
+func settlement_in(cell: Vector2i, origin: Vector2 = Vector2.ZERO) -> SettlementPlan:
+	var plan: SettlementPlan = _settlement(cell)
+	return plan.moved(_offset(cell, origin)) if plan != null else null
+
+
+func _settlement(cell: Vector2i) -> SettlementPlan:
 	_lock.lock()
-	var plan: SettlementPlan = village_in(cell)
+	var plan: SettlementPlan = _village(cell)
 	if plan != null and not _laid_out.has(cell):
 		_laid_out[cell] = true
 		_lay_out(plan)
@@ -123,25 +170,23 @@ func settlement_in(cell: Vector2i) -> SettlementPlan:
 
 
 ## Alle Dörfer, deren Mitte in dieser Fläche liegt.
-func settlements_in(rect: Rect2) -> Array[SettlementPlan]:
+func settlements_in(rect: Rect2, origin: Vector2 = Vector2.ZERO) -> Array[SettlementPlan]:
 	var result: Array[SettlementPlan] = []
-	for cell: Vector2i in _cells_around(rect, 1):
-		var plan: SettlementPlan = village_in(cell)
-		if plan != null and rect.has_point(plan.center):
-			result.append(settlement_in(cell))
+	for cell: Vector2i in _cells_around(rect, origin, 1):
+		var plan: SettlementPlan = _village(cell)
+		if plan != null and rect.has_point(plan.center + _offset(cell, origin)):
+			result.append(settlement_in(cell, origin))
 	return result
 
 
 ## Dorf zu einem Schlüssel wie «dorf_3_-2» (null = gibt es nicht).
-func settlement_by_id(id: String) -> SettlementPlan:
-	var parts: PackedStringArray = id.split("_")
-	if parts.size() != 3 or parts[0] != "dorf" or not parts[1].is_valid_int() or not parts[2].is_valid_int():
-		return null
-	return settlement_in(Vector2i(int(parts[1]), int(parts[2])))
+func settlement_by_id(id: String, origin: Vector2 = Vector2.ZERO) -> SettlementPlan:
+	var cell: Vector2i = SettlementPlan.cell_of(id)
+	return settlement_in(cell, origin) if cell != SettlementPlan.NO_CELL else null
 
 
-## Strassen, die in diesem Feld beginnen. Die anderen Strassen eines Dorfes beginnen bei seinen Nachbarn.
-func roads_from(cell: Vector2i) -> Array:
+# Strassen, die in diesem Feld beginnen. Die anderen Strassen eines Dorfes beginnen bei seinen Nachbarn.
+func _roads_from(cell: Vector2i) -> Array:
 	_lock.lock()
 	if not _roads.has(cell):
 		_roads[cell] = _plan_roads(cell)
@@ -150,20 +195,30 @@ func roads_from(cell: Vector2i) -> Array:
 	return roads
 
 
-## Strassen von den Toren des Tannentals zum nächsten Dorf.
-func gate_roads() -> Array[TerrainPath]:
+# Strassen von den Toren des Tannentals zum nächsten Dorf.
+func _roads_from_gates() -> Array[Road]:
 	_lock.lock()
 	if not _gates_ready:
 		_gates_ready = true
 		for index: int in config.gates.size():
-			var goal: SettlementPlan = _village_near(config.gates[index])
+			var gate: Vector2 = config.gates[index]
+			var goal: SettlementPlan = _village_near(gate)
 			if goal != null:
-				_gate_roads.append(_road("Strasse nach %s" % goal.name, config.gates[index], goal.center, index + 1000))
+				var cell: Vector2i = cell_of(gate.x, gate.y)
+				_gate_roads.append(_road("Strasse nach %s" % goal.name, cell, gate - _offset(cell, Vector2.ZERO), goal, index + 1000))
 	_lock.unlock()
 	return _gate_roads
 
 
-func lake_in(cell: Vector2i) -> TerrainHill:
+## Die Strassen vom Tannental ins offene Land, gemessen ab der Mitte der Welt.
+func gate_roads() -> Array[TerrainPath]:
+	var result: Array[TerrainPath] = []
+	for road: Road in _roads_from_gates():
+		result.append(_moved_path(road.path, _offset(road.cell, Vector2.ZERO), {}))
+	return result
+
+
+func _lake(cell: Vector2i) -> TerrainHill:
 	_lock.lock()
 	if not _lakes.has(cell):
 		_lakes[cell] = _plan_lake(cell)
@@ -172,56 +227,76 @@ func lake_in(cell: Vector2i) -> TerrainHill:
 	return lake
 
 
-## Alles, was die Fläche berührt: {"pads": …, "paths": …, "lakes": …}.
-func features_in(rect: Rect2) -> Dictionary:
+## Alles, was die Fläche berührt: {"pads": …, "paths": …, "lakes": …}, gemessen ab «origin».
+## moved: Speicher des Fragenden (einer pro Nullpunkt). So bekommt er für dieselbe Strasse immer dasselbe Objekt.
+func features_in(rect: Rect2, origin: Vector2 = Vector2.ZERO, moved: Dictionary[Resource, Resource] = {}) -> Dictionary:
 	var pads: Array[TerrainPad] = []
 	var paths: Array[TerrainPath] = []
 	var lakes: Array[TerrainHill] = []
-	for cell: Vector2i in _cells_around(rect, REACH):
-		var plan: SettlementPlan = village_in(cell)
-		if plan != null and _touches(rect, plan.center, plan.radius + PAD_FALLOFF):
-			pads.append(_pad_of(plan))
-			pads.append(_stable_pad_of(settlement_in(cell)))
-		var lake: TerrainHill = lake_in(cell)
-		if lake != null and _touches(rect, lake.center, lake.radius):
-			lakes.append(lake)
-	for road: TerrainPath in _roads_near(rect):
-		if _bounds(road.points).grow(road.width).intersects(rect):
-			paths.append(road)
-	paths.append_array(_rails_in(rect))
+	_lock.lock()
+	for cell: Vector2i in _cells_around(rect, origin, REACH):
+		var by: Vector2 = _offset(cell, origin)
+		var plan: SettlementPlan = _village(cell)
+		if plan != null and _touches(rect, plan.center + by, plan.radius + PAD_FALLOFF):
+			pads.append(_pad_of(plan, by))
+			pads.append(_stable_pad_of(_settlement(cell), by))
+		var lake: TerrainHill = _lake(cell)
+		if lake != null and _touches(rect, lake.center + by, lake.radius):
+			if not moved.has(lake):
+				moved[lake] = lake.duplicate()
+				(moved[lake] as TerrainHill).center = lake.center + by
+			lakes.append(moved[lake])
+	for road: Road in _roads_near(rect, origin):
+		var by: Vector2 = _offset(road.cell, origin)
+		if Rect2(road.bounds.position + by, road.bounds.size).intersects(rect):
+			paths.append(_moved_path(road.path, by, moved))
+	for piece: int in _rail_pieces_in(rect, origin):
+		for rail: TerrainPath in _rails_of(piece):
+			paths.append(_moved_path(rail, Vector2(piece * RAIL_PIECE - origin.x, -origin.y), moved))
+	_lock.unlock()
 	return {"pads": pads, "paths": paths, "lakes": lakes}
 
 
+static func _moved_path(path: TerrainPath, by: Vector2, moved: Dictionary[Resource, Resource]) -> TerrainPath:
+	if not moved.has(path):
+		var copy: TerrainPath = path.duplicate()
+		copy.points = Transform2D(0.0, by) * path.points
+		moved[path] = copy
+	return moved[path]
+
+
 # Alle Strassen, die in diese Fläche hineinreichen könnten.
-func _roads_near(rect: Rect2) -> Array[TerrainPath]:
-	var result: Array[TerrainPath] = []
-	for cell: Vector2i in _cells_around(rect, ROAD_REACH):
-		result.append_array(roads_from(cell))
-	result.append_array(gate_roads())
+func _roads_near(rect: Rect2, origin: Vector2) -> Array[Road]:
+	var result: Array[Road] = []
+	for cell: Vector2i in _cells_around(rect, origin, ROAD_REACH):
+		result.append_array(_roads_from(cell))
+	result.append_array(_roads_from_gates())
 	return result
 
 
-# Die Bahnlinie ausserhalb des Tannentals (dort liegt sie in WorldData), in Stücken.
-func _rails_in(rect: Rect2) -> Array[TerrainPath]:
-	var result: Array[TerrainPath] = []
-	if rect.position.y > config.rail_z + RAIL_WIDTH or rect.end.y < config.rail_z - RAIL_WIDTH:
+# Die Bahnlinie ausserhalb des Tannentals (dort liegt sie in WorldData), in Stücken: Welche berühren diese Fläche?
+func _rail_pieces_in(rect: Rect2, origin: Vector2) -> Array[int]:
+	var result: Array[int] = []
+	if rect.position.y + origin.y > config.rail_z + RAIL_WIDTH or rect.end.y + origin.y < config.rail_z - RAIL_WIDTH:
 		return result
-	for piece: int in range(floori(rect.position.x / RAIL_PIECE), floori(rect.end.x / RAIL_PIECE) + 1):
-		if absf((piece + 0.5) * RAIL_PIECE) < data.size * 0.5:
-			continue
-		_lock.lock()
-		if not _rails.has(piece):
-			_rails[piece] = [_rail(piece, 0.0, RAIL_WIDTH, config.road_swatch, 0.1),
-				_rail(piece, -RAIL_GAUGE * 0.5, 0.12, &"eisen", 0.2), _rail(piece, RAIL_GAUGE * 0.5, 0.12, &"eisen", 0.2)]
-		result.append_array(_rails[piece])
-		_lock.unlock()
+	for piece: int in range(floori((rect.position.x + origin.x) / RAIL_PIECE), floori((rect.end.x + origin.x) / RAIL_PIECE) + 1):
+		if absf((piece + 0.5) * RAIL_PIECE) >= data.size * 0.5:
+			result.append(piece)
 	return result
+
+
+# Damm und zwei Schienen, gemessen ab dem Anfang des Stücks.
+func _rails_of(piece: int) -> Array:
+	if not _rails.has(piece):
+		_rails[piece] = [_rail(piece, 0.0, RAIL_WIDTH, config.road_swatch, 0.1),
+			_rail(piece, -RAIL_GAUGE * 0.5, 0.12, &"eisen", 0.2), _rail(piece, RAIL_GAUGE * 0.5, 0.12, &"eisen", 0.2)]
+	return _rails[piece]
 
 
 func _rail(piece: int, offset: float, width: float, swatch: StringName, lift: float) -> TerrainPath:
 	var path := TerrainPath.new()
 	path.name = "Bahn %d" % piece
-	path.points = [Vector2(piece * RAIL_PIECE, config.rail_z + offset), Vector2((piece + 1) * RAIL_PIECE, config.rail_z + offset)]
+	path.points = [Vector2(0.0, config.rail_z + offset), Vector2(RAIL_PIECE, config.rail_z + offset)]
 	path.width = width
 	path.swatch = swatch
 	path.lift = lift
@@ -243,16 +318,16 @@ func _plan_village(cell: Vector2i) -> SettlementPlan:
 	var best_range: float = 15.0  # steiler als so viele Meter Unterschied: kein Dorf
 	var best_height: float = 0.0
 	for attempt: int in SITE_TRIES:
-		var spot: Vector2 = Vector2(cell) * config.cell_size \
-			+ Vector2(rng.randf_range(-config.village_jitter, config.village_jitter), rng.randf_range(-config.village_jitter, config.village_jitter)) * config.cell_size
-		if not _is_open_country(spot, radius):
+		var spot: Vector2 = Vector2(rng.randf_range(-config.village_jitter, config.village_jitter),
+			rng.randf_range(-config.village_jitter, config.village_jitter)) * config.cell_size
+		if not _is_open_country(cell, spot, radius):
 			continue
 		var low: float = INF
 		var high: float = -INF
 		var sum: float = 0.0
 		for index: int in 9:
 			var probe: Vector2 = spot if index == 8 else spot + Vector2.from_angle(index * TAU / 8.0) * radius
-			var height: float = base_height(probe.x, probe.y)
+			var height: float = _base_height_in(cell, probe)
 			low = minf(low, height)
 			high = maxf(high, height)
 			sum += height
@@ -278,19 +353,17 @@ func _plan_village(cell: Vector2i) -> SettlementPlan:
 
 # So wahrscheinlich ist ein Dorf in dieser Gegend: von einsam bis dicht besiedelt.
 func _chance_at(cell: Vector2i) -> float:
-	if config.region_noise == null:
+	if _region_noise == null:
 		return config.village_chance
-	var place: Vector2 = Vector2(cell) * config.cell_size
-	return lerpf(config.lonely_chance, config.village_chance, smoothstep(-0.3, 0.3, config.region_noise.get_noise_2d(place.x, place.y)))
+	var region: float = _region_noise.at(cell.x * config.cell_size, cell.y * config.cell_size)
+	return lerpf(config.lonely_chance, config.village_chance, smoothstep(-0.3, 0.3, region))
 
 
-# Weit genug vom Tannental, von der Bahn und vom Rand der Welt.
-func _is_open_country(spot: Vector2, radius: float) -> bool:
-	var core: float = data.size * 0.5
-	var out: float = maxf(absf(spot.x), absf(spot.y))
-	return out > core + config.core_distance + radius * 0.5 \
-		and out < data.half_extent() - radius - 60.0 \
-		and absf(spot.y - config.rail_z) > radius + 30.0
+# Weit genug vom Tannental und von der Bahn.
+func _is_open_country(cell: Vector2i, spot: Vector2, radius: float) -> bool:
+	var place: Vector2 = _in_world(cell, spot)
+	return maxf(absf(place.x), absf(place.y)) > data.size * 0.5 + config.core_distance + radius * 0.5 \
+		and absf(place.y - config.rail_z) > radius + 30.0
 
 
 # Namen kommen im weiten Umkreis nur einmal vor: Die Felder eines Blocks werden durchgezählt und über alle Wortpaare verteilt, die
@@ -323,10 +396,10 @@ static func _common_divisor(a: int, b: int) -> int:
 	return a
 
 
-static func _pad_of(plan: SettlementPlan) -> TerrainPad:
+static func _pad_of(plan: SettlementPlan, by: Vector2) -> TerrainPad:
 	var pad := TerrainPad.new()
 	pad.name = plan.name
-	pad.center = plan.center
+	pad.center = plan.center + by
 	pad.radius = plan.radius
 	pad.height = plan.height
 	pad.falloff = PAD_FALLOFF
@@ -336,10 +409,10 @@ static func _pad_of(plan: SettlementPlan) -> TerrainPad:
 	return pad
 
 
-static func _stable_pad_of(plan: SettlementPlan) -> TerrainPad:
+static func _stable_pad_of(plan: SettlementPlan, by: Vector2) -> TerrainPad:
 	var pad := TerrainPad.new()
 	pad.name = "Stall " + plan.name
-	pad.center = plan.stable_place
+	pad.center = plan.stable_place + by
 	pad.radius = STABLE_RADIUS
 	pad.height = plan.height
 	pad.falloff = STABLE_FALLOFF
@@ -371,13 +444,19 @@ func _place_stable(plan: SettlementPlan, roads: Array[TerrainPath]) -> void:
 # Verteilt die Häuser in Ringen um die Mitte, Tür zum Platz, mit Abstand zu Strassen und Nachbarhäusern.
 func _lay_out(plan: SettlementPlan) -> void:
 	var rng: RandomNumberGenerator = _rng(plan.cell, 2)
-	var roads: Array[TerrainPath] = _roads_at(plan)
-	for road: TerrainPath in roads:
-		var from_center: bool = road.points[0].distance_to(plan.center) < 1.0
-		var other: SettlementPlan = _village_at(road.points[road.points.size() - 1] if from_center else road.points[0])
+	var roads: Array[TerrainPath] = []
+	for road: Road in _roads_near(Rect2(plan.center, Vector2.ZERO), _offset(plan.cell, Vector2.ZERO)):
+		var points: PackedVector2Array = Transform2D(0.0, _step(plan.cell, road.cell)) * road.path.points
+		var is_start: bool = points[0].distance_to(plan.center) < 1.0
+		if not is_start and points[points.size() - 1].distance_to(plan.center) >= 1.0:
+			continue
+		var path: TerrainPath = road.path.duplicate()
+		path.points = points
+		roads.append(path)
+		var other: SettlementPlan = _village_at(plan.cell, points[points.size() - 1] if is_start else points[0])
 		if other != null:
-			plan.neighbours[other.name] = other.center
-		var next: Vector2 = road.points[1] if from_center else road.points[road.points.size() - 2]
+			plan.neighbours[other.name] = other.center + _step(plan.cell, other.cell)
+		var next: Vector2 = points[1] if is_start else points[points.size() - 2]
 		plan.entrances.append(plan.center + (next - plan.center).normalized() * plan.radius)
 	var is_big: bool = plan.radius > 40.0
 	var wanted: int = rng.randi_range(config.village_houses.x, config.village_houses.y) if is_big \
@@ -445,19 +524,19 @@ func _is_lot_free(plan: SettlementPlan, place: Vector2, house: VillageHouse, roa
 # --------------------------------------------------------------------------------------------
 
 func _plan_roads(cell: Vector2i) -> Array:
-	var roads: Array[TerrainPath] = []
-	var here: SettlementPlan = village_in(cell)
+	var roads: Array[Road] = []
+	var here: SettlementPlan = _village(cell)
 	if here == null:
 		return roads
 	if config.grid_roads:
 		for step: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN]:
 			var other: SettlementPlan = _grid_neighbour(cell, step)
 			if other != null:
-				roads.append(_road("%s–%s" % [here.name, other.name], here.center, other.center, step.x))
+				roads.append(_road("%s–%s" % [here.name, other.name], cell, here.center, other, step.x))
 	for other: SettlementPlan in _links_of(cell):
 		if (cell.y < other.cell.y or (cell.y == other.cell.y and cell.x < other.cell.x)) \
 				and not (config.grid_roads and _is_grid_linked(cell, other.cell)):  # jede Strasse nur einmal
-			roads.append(_road("%s–%s" % [here.name, other.name], here.center, other.center, 20))
+			roads.append(_road("%s–%s" % [here.name, other.name], cell, here.center, other, 20))
 	return roads
 
 
@@ -467,22 +546,24 @@ func _plan_roads(cell: Vector2i) -> Array:
 func _links_of(cell: Vector2i) -> Array:
 	if _links.has(cell):
 		return _links[cell]
-	var here: SettlementPlan = village_in(cell)
+	var here: SettlementPlan = _village(cell)
 	var others: Array[SettlementPlan] = []
+	var places: Dictionary[SettlementPlan, Vector2] = {here: here.center}  # alle ab der Mitte dieses Feldes
 	for x: int in range(-LINK_REACH, LINK_REACH + 1):
 		for z: int in range(-LINK_REACH, LINK_REACH + 1):
-			var other: SettlementPlan = village_in(cell + Vector2i(x, z)) if x != 0 or z != 0 else null
-			if other != null and not _crosses_core(here.center, other.center):
+			var other: SettlementPlan = _village(cell + Vector2i(x, z)) if x != 0 or z != 0 else null
+			if other != null and not _is_core_between(here, other):
 				others.append(other)
+				places[other] = other.center + _step(cell, other.cell)
 	others.sort_custom(func(a: SettlementPlan, b: SettlementPlan) -> bool:
-		return a.center.distance_squared_to(here.center) < b.center.distance_squared_to(here.center))
+		return places[a].distance_squared_to(here.center) < places[b].distance_squared_to(here.center))
 	var result: Array[SettlementPlan] = []
 	for index: int in others.size():
 		var other: SettlementPlan = others[index]
-		var far: float = other.center.distance_squared_to(here.center)
+		var far: float = places[other].distance_squared_to(here.center)
 		var is_direct: bool = true
 		for nearer: int in index:
-			if others[nearer].center.distance_squared_to(other.center) < far and not _crosses_core(others[nearer].center, other.center):
+			if places[others[nearer]].distance_squared_to(places[other]) < far and not _is_core_between(others[nearer], other):
 				is_direct = false
 				break
 		if is_direct:
@@ -493,11 +574,11 @@ func _links_of(cell: Vector2i) -> Array:
 
 # Alte Spielstände (WildlandData.grid_roads): die Strasse nach Osten oder Süden, bei einer Lücke im Raster schräg weiter.
 func _grid_neighbour(cell: Vector2i, step: Vector2i) -> SettlementPlan:
-	var here: SettlementPlan = village_in(cell)
-	var other: SettlementPlan = village_in(cell + step)
+	var here: SettlementPlan = _village(cell)
+	var other: SettlementPlan = _village(cell + step)
 	if other == null:
-		other = village_in(cell + Vector2i.ONE) if step == Vector2i.RIGHT else village_in(cell + Vector2i(-1, 1))
-	return other if here != null and other != null and not _crosses_core(here.center, other.center) else null
+		other = _village(cell + Vector2i.ONE) if step == Vector2i.RIGHT else _village(cell + Vector2i(-1, 1))
+	return other if here != null and other != null and not _is_core_between(here, other) else null
 
 
 # Kommt man auf den Strassen des Rasters schon von a nach b? Gesucht wird nur in der Umgebung.
@@ -522,14 +603,15 @@ func _is_grid_linked(a: Vector2i, b: Vector2i) -> bool:
 	return false
 
 
-# Eine Strasse mit Stützpunkten, die seitlich ausweichen, wo es dadurch flacher wird.
-func _road(road_name: String, from: Vector2, to: Vector2, number: int) -> TerrainPath:
-	var rng: RandomNumberGenerator = _rng(cell_of(from.x, from.y) * 100 + cell_of(to.x, to.y), 10 + number)
+# Eine Strasse mit Stützpunkten, die seitlich ausweichen, wo es dadurch flacher wird. from: Anfang, ab der Mitte des Feldes «cell».
+func _road(road_name: String, cell: Vector2i, from: Vector2, goal: SettlementPlan, number: int) -> Road:
+	var to: Vector2 = goal.center + _step(cell, goal.cell)
+	var rng: RandomNumberGenerator = _rng(cell * 100 + goal.cell, 10 + number)
 	var side: Vector2 = (to - from).normalized().orthogonal()
 	var pieces: int = maxi(3, roundi(from.distance_to(to) / ROAD_STEP))
 	var points: PackedVector2Array = [from]
 	var last_offset: float = 0.0
-	var last_height: float = base_height(from.x, from.y)
+	var last_height: float = _base_height_in(cell, from)
 	for index: int in range(1, pieces):
 		var along: float = float(index) / pieces
 		var room: float = config.road_wander * sin(along * PI)  # an beiden Enden kein Ausweichen
@@ -538,20 +620,24 @@ func _road(road_name: String, from: Vector2, to: Vector2, number: int) -> Terrai
 		for option: int in 5:
 			var offset: float = (option - 2) * 0.5 * room + rng.randf_range(-5.0, 5.0)
 			var spot: Vector2 = from.lerp(to, along) + side * offset
-			var height: float = base_height(spot.x, spot.y)
+			var height: float = _base_height_in(cell, spot)
 			var cost: float = absf(height - last_height) + absf(offset - last_offset) * 0.12
 			if cost < best_cost:
 				best_cost = cost
 				best = spot
 		last_offset = (best - from.lerp(to, along)).dot(side)
-		last_height = base_height(best.x, best.y)
+		last_height = _base_height_in(cell, best)
 		points.append(best)
 	points.append(to)
-	var road := TerrainPath.new()
-	road.name = road_name
-	road.points = _rounded(points)
-	road.width = config.road_width
-	road.swatch = config.road_swatch
+	var path := TerrainPath.new()
+	path.name = road_name
+	path.points = _rounded(points)
+	path.width = config.road_width
+	path.swatch = config.road_swatch
+	var road := Road.new()
+	road.cell = cell
+	road.path = path
+	road.bounds = _bounds(path.points).grow(path.width)
 	return road
 
 
@@ -565,6 +651,11 @@ static func _rounded(points: PackedVector2Array) -> PackedVector2Array:
 	return result
 
 
+func _is_core_between(a: SettlementPlan, b: SettlementPlan) -> bool:
+	return _crosses_core(_in_world(a.cell, a.center), _in_world(b.cell, b.center))
+
+
+# from, to: ab der Mitte der Welt
 func _crosses_core(from: Vector2, to: Vector2) -> bool:
 	var core: float = data.size * 0.5 + 30.0
 	if minf(from.x, to.x) > core or maxf(from.x, to.x) < -core or minf(from.y, to.y) > core or maxf(from.y, to.y) < -core:
@@ -576,31 +667,31 @@ func _crosses_core(from: Vector2, to: Vector2) -> bool:
 	return false
 
 
-func _roads_at(plan: SettlementPlan) -> Array[TerrainPath]:
-	return _roads_near(Rect2(plan.center, Vector2.ZERO)).filter(func(road: TerrainPath) -> bool:
-		return road.points[0].distance_to(plan.center) < 1.0 or road.points[road.points.size() - 1].distance_to(plan.center) < 1.0)
-
-
-func _village_at(point: Vector2) -> SettlementPlan:
-	var cell: Vector2i = cell_of(point.x, point.y)
+# Das Dorf, dessen Mitte genau hier liegt. point: ab der Mitte des Feldes «cell».
+func _village_at(cell: Vector2i, point: Vector2) -> SettlementPlan:
+	var there: Vector2i = cell + cell_of(point.x, point.y)
 	for x: int in range(-1, 2):
 		for z: int in range(-1, 2):
-			var plan: SettlementPlan = village_in(cell + Vector2i(x, z))
-			if plan != null and plan.center.distance_to(point) < 1.0:
+			var plan: SettlementPlan = _village(there + Vector2i(x, z))
+			if plan != null and (plan.center + _step(cell, plan.cell)).distance_to(point) < 1.0:
 				return plan
 	return null
 
 
+# Das nächste Dorf bei einem Tor des Tannentals (point: ab der Mitte der Welt).
 func _village_near(point: Vector2) -> SettlementPlan:
 	var best: SettlementPlan = null
+	var nearest: float = INF
 	var cell: Vector2i = cell_of(point.x, point.y)
 	for x: int in range(-LINK_REACH, LINK_REACH + 1):
 		for z: int in range(-LINK_REACH, LINK_REACH + 1):
-			var plan: SettlementPlan = village_in(cell + Vector2i(x, z))
-			if plan == null or _crosses_core(point + point.sign() * 40.0, plan.center):
+			var plan: SettlementPlan = _village(cell + Vector2i(x, z))
+			if plan == null or _crosses_core(point + point.sign() * 40.0, _in_world(plan.cell, plan.center)):
 				continue
-			if best == null or plan.center.distance_to(point) < best.center.distance_to(point):
+			var away: float = _in_world(plan.cell, plan.center).distance_to(point)
+			if away < nearest:
 				best = plan
+				nearest = away
 	return best
 
 
@@ -617,19 +708,19 @@ func _plan_lake(cell: Vector2i) -> TerrainHill:
 	var best_middle: float = INF
 	var best_rim: float = 0.0
 	for attempt: int in LAKE_TRIES:
-		var spot: Vector2 = (Vector2(cell) + Vector2(rng.randf_range(-0.3, 0.3), rng.randf_range(-0.3, 0.3))) * config.cell_size
-		if not _is_open_country(spot, radius) or not _is_away_from_people(spot, radius):
+		var spot: Vector2 = Vector2(rng.randf_range(-0.3, 0.3), rng.randf_range(-0.3, 0.3)) * config.cell_size
+		if not _is_open_country(cell, spot, radius) or not _is_away_from_people(cell, spot, radius):
 			continue
 		var low: float = INF
 		var high: float = -INF
 		for index: int in 24:
 			var probe: Vector2 = spot + Vector2.from_angle(index * TAU / 24.0) * radius
-			var height: float = base_height(probe.x, probe.y)
+			var height: float = _base_height_in(cell, probe)
 			low = minf(low, height)
 			high = maxf(high, height)
 		if high - low > LAKE_SLOPE or high > data.snow_height - 25.0:
 			continue
-		var middle: float = base_height(spot.x, spot.y)
+		var middle: float = _base_height_in(cell, spot)
 		if middle < best_middle:
 			best = spot
 			best_middle = middle
@@ -648,13 +739,15 @@ func _plan_lake(cell: Vector2i) -> TerrainHill:
 	return lake
 
 
-func _is_away_from_people(spot: Vector2, radius: float) -> bool:
-	for cell: Vector2i in _cells_around(Rect2(spot, Vector2.ZERO), 1):
-		var plan: SettlementPlan = village_in(cell)
-		if plan != null and plan.center.distance_to(spot) < plan.radius + PAD_FALLOFF + radius:
-			return false
-	for road: TerrainPath in _roads_near(Rect2(spot, Vector2.ZERO)):
-		if _bounds(road.points).grow(radius + 12.0).has_point(spot) and _distance_to_line(road.points, spot) < radius + 12.0:
+func _is_away_from_people(cell: Vector2i, spot: Vector2, radius: float) -> bool:
+	for x: int in range(-1, 2):
+		for z: int in range(-1, 2):
+			var plan: SettlementPlan = _village(cell + Vector2i(x, z))
+			if plan != null and (plan.center + _step(cell, plan.cell)).distance_to(spot) < plan.radius + PAD_FALLOFF + radius:
+				return false
+	for road: Road in _roads_near(Rect2(spot, Vector2.ZERO), _offset(cell, Vector2.ZERO)):
+		var here: Vector2 = spot - _step(cell, road.cell)
+		if road.bounds.grow(radius + 12.0).has_point(here) and _distance_to_line(road.path.points, here) < radius + 12.0:
 			return false
 	return true
 
@@ -663,9 +756,9 @@ func _is_away_from_people(spot: Vector2, radius: float) -> bool:
 # Hilfen
 # --------------------------------------------------------------------------------------------
 
-func _cells_around(rect: Rect2, margin: int) -> Array[Vector2i]:
-	var first: Vector2i = cell_of(rect.position.x, rect.position.y) - Vector2i.ONE * margin
-	var last: Vector2i = cell_of(rect.end.x, rect.end.y) + Vector2i.ONE * margin
+func _cells_around(rect: Rect2, origin: Vector2, margin: int) -> Array[Vector2i]:
+	var first: Vector2i = cell_of(rect.position.x + origin.x, rect.position.y + origin.y) - Vector2i.ONE * margin
+	var last: Vector2i = cell_of(rect.end.x + origin.x, rect.end.y + origin.y) + Vector2i.ONE * margin
 	var result: Array[Vector2i] = []
 	for z: int in range(first.y, last.y + 1):
 		for x: int in range(first.x, last.x + 1):

@@ -31,8 +31,8 @@ func set_zone(zone: Vector2i, result: Dictionary) -> void:
 func remove_zone(zone: Vector2i) -> void:
 	if not _results.has(zone):
 		return
-	for block: Vector2i in _results[zone].plants:
-		_free_block(block)
+	for place: Vector2i in _results[zone].plants:
+		_free_block(_first_block(zone) + place)
 	_results.erase(zone)
 	_last_check = Vector2.INF
 
@@ -41,6 +41,11 @@ func remove_zone(zone: Vector2i) -> void:
 func clear() -> void:
 	for block: Vector2i in _blocks.keys():
 		_free_block(block)
+	_last_check = Vector2.INF
+
+
+## Beim nächsten Bild neu schauen, welche Blöcke nah genug sind.
+func look_again() -> void:
 	_last_check = Vector2.INF
 
 
@@ -64,36 +69,49 @@ func _check_blocks(here: Vector2) -> void:
 	var sight: float = streamer.small_plant_sight()
 	var middle := Vector2(size, size) * 0.5
 	for block: Vector2i in _blocks.keys():
-		if here.distance_to(Vector2(block) * size + middle) > sight + size + MARGIN:
+		if here.distance_to(_corner_of(block) + middle) > sight + size + MARGIN:
 			_free_block(block)
 	_missing.clear()
 	var distances: Dictionary[Vector2i, float] = {}
-	var first := Vector2i(((here - Vector2.ONE * sight) / size).floor())
-	var last := Vector2i(((here + Vector2.ONE * sight) / size).floor())
-	for x: int in range(first.x, last.x + 1):
-		for z: int in range(first.y, last.y + 1):
+	var there := Vector3(here.x, 0.0, here.y)
+	var x_world: float = WorldPosition.of(there).x
+	var z_world: float = WorldPosition.of(there).z
+	for x: int in range(floori((x_world - sight) / size), floori((x_world + sight) / size) + 1):
+		for z: int in range(floori((z_world - sight) / size), floori((z_world + sight) / size) + 1):
 			var block := Vector2i(x, z)
-			var away: float = here.distance_to(Vector2(block) * size + middle)
+			var away: float = here.distance_to(_corner_of(block) + middle)
 			if away <= sight + size and not _blocks.has(block) and not _keys_of(block).is_empty():
 				distances[block] = away
 				_missing.append(block)
 	_missing.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return distances[a] > distances[b])
 
 
+# Blöcke sind ab der Mitte der Welt durchgezählt; darum behalten sie ihre Nummer, wenn die Szene mit der Figur mitrückt.
 func _zone_of(block: Vector2i) -> Vector2i:
-	var middle: Vector2 = (Vector2(block) + Vector2(0.5, 0.5)) * streamer.plant_block
-	return streamer.world_data.zone_of(Vector3(middle.x, 0.0, middle.y))
+	return streamer.world_data.zone_of((block.x + 0.5) * streamer.plant_block, (block.y + 0.5) * streamer.plant_block)
+
+
+# Nummer des ersten Blocks einer Zone.
+func _first_block(zone: Vector2i) -> Vector2i:
+	return Vector2i((streamer.world_data.zone_rect(zone).position / streamer.plant_block).round())
+
+
+# Ecke eines Blocks in der Szene.
+func _corner_of(block: Vector2i) -> Vector2:
+	return Vector2(block.x * streamer.plant_block - WorldPosition.origin.x, block.y * streamer.plant_block - WorldPosition.origin.y)
 
 
 # Schlüssel in result.scatter, die zu diesem Block gehören.
 func _keys_of(block: Vector2i) -> PackedStringArray:
-	var result: Dictionary = _results.get(_zone_of(block), {})
-	return result.plants.get(block, PackedStringArray()) if not result.is_empty() else PackedStringArray()
+	var zone: Vector2i = _zone_of(block)
+	var result: Dictionary = _results.get(zone, {})
+	return result.plants.get(block - _first_block(zone), PackedStringArray()) if not result.is_empty() else PackedStringArray()
 
 
 func _start_block(block: Vector2i) -> void:
 	var root := Node3D.new()
 	root.physics_interpolation_mode = WorldStreamer.STILL
+	root.position = streamer.corner_of(_zone_of(block))
 	add_child(root)
 	_blocks[block] = root
 	_started[block] = _keys_of(block).duplicate()

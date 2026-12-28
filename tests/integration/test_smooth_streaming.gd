@@ -112,5 +112,5 @@ func _near_groups(zone: Node3D) -> Array[Node]:
 
 
 func _zone_node(place: Vector3) -> Node3D:
-	var zone: Vector2i = _streamer.world_data.zone_of(place)
+	var zone: Vector2i = _streamer.zone_at(place)
 	return _streamer.get_node("Zone_%d_%d" % [zone.x, zone.y])

@@ -8,8 +8,10 @@ var id: String = ""
 var data: HarvestData
 ## Szene des Objekts (für den gefällten Baum als eigenes Objekt).
 var scene: PackedScene
-## Standort in der Welt mit Drehung und voller Grösse.
+## Standort ab der Ecke der Zone, mit Drehung und voller Grösse.
 var transform: Transform3D
+## Ecke der Zone (x, z), gemessen ab der Mitte der Welt.
+var corner: Vector2
 ## Stamm-Kollision oder null. Sie entsteht erst, wenn jemand in die Nähe kommt (ZoneCollision).
 var shape: CollisionShape3D
 
@@ -20,6 +22,11 @@ var _is_changed: bool = false
 
 # Hier wird das Objekt gezeichnet: Einträge [MultiMesh, Nummer darin, Mittelpunkt des Blocks].
 var _drawings: Array[Array] = []
+
+
+## Wo das Objekt gerade in der Szene steht.
+func place() -> Vector3:
+	return transform.origin + Vector3(corner.x - WorldPosition.origin.x, 0.0, corner.y - WorldPosition.origin.y)
 
 
 func add_drawing(multimesh: MultiMesh, index: int, center: Vector3) -> void:

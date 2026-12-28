@@ -19,9 +19,10 @@ func _cover_at(images: Dictionary, zone: Vector2i, x: float, z: float) -> Color:
 
 
 func _images(zone: Vector2i) -> Dictionary:
-	var rect: Rect2 = _data.zone_rect(zone)
-	var heights: PackedFloat32Array = ZoneBuilder._height_grid(_sampler, rect, _data.grid_step)
-	return CoverMap.build(_sampler, {"rect": rect, "terrain": ZoneBuilder._terrain(_sampler, rect, _data.grid_step, heights)})
+	var here: TerrainSampler = _sampler.for_zone(zone)  # eine Zone zählt ab ihrer Ecke
+	var rect := Rect2(Vector2.ZERO, Vector2.ONE * _data.zone_size)
+	var heights: PackedFloat32Array = ZoneBuilder._height_grid(here, rect, _data.grid_step)
+	return CoverMap.build(_sampler, {"zone": zone, "rect": rect, "terrain": ZoneBuilder._terrain(here, rect, _data.grid_step, heights)})
 
 
 func test_meadow_is_at_least_twenty_times_denser() -> void:

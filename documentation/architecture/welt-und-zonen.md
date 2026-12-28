@@ -31,7 +31,7 @@ Positionen in Metern (x/z). Die Figur startet am Wegkreuz (0/8).
 
 ## Offenes Land und Dörfer
 
-**Das Land ist praktisch endlos (E-126).** Es reicht 62 km in jede Richtung und entsteht erst dort, wo jemand hinkommt. Pro Quadratkilometer
+**Das Land ist endlos (E-126, E-133).** Es hat keinen Rand und entsteht erst dort, wo jemand hinkommt. Pro Quadratkilometer
 gibt es rund drei Dörfer, unregelmässig verteilt: dichte Gegenden und einsame.
 
 | Art | Wo | Was steht da |
@@ -91,7 +91,6 @@ Nach Kapitel 6 wird er dünner (`thins_after_quest`, `thin_share`). Gelände: `t
 | Ich möchte … | Wert in `wildland.tres` |
 |---|---|
 | ein bestimmtes Land | in `world.json` des Spielstands `land.seed` (vor dem ersten Haus im offenen Land) |
-| ein grösseres Land | `zones` (Zonen rund ums Tannental, heute 240). Sehr weit draussen zittern Figuren (Rechengenauigkeit) |
 | mehr Dörfer | `village_chance` und `lonely_chance` (0–1), `cell_size` kleiner |
 | Dörfer regelmässiger oder wilder verteilt | `village_jitter`, `village_distance` |
 | grössere Dörfer | `village_houses`, `hamlet_houses` |
@@ -157,13 +156,32 @@ Seit E-079 kommen direkt vor der Kamera kurzes Gras, feine Steinchen, Nadeln und
    - Prüfen, ob es beim Rennen flüssig bleibt: `godot --path . res://tests/run_probe.tscn -- --grafik=ultra --tempo=12`
    - Entladen, wenn eine Zone mehr als `load_distance` + 64 m entfernt ist.
    - Auf dem Server (auch Solo) zählen alle Spieler – Bauen und Sammeln funktionieren überall.
-   - Immer da: die grobe **Fernlandschaft** (32-m-Raster, auch 3 Zonen über den Rand hinaus mit Bergen)
-     und die Seen.
+   - Immer da: die grobe **Fernlandschaft** (32-m-Raster) und die Seen.
+
+### Genaue Stellen in der endlosen Welt
+
+Godot speichert Orte (`Vector3`) mit 32 Bit pro Zahl. Je weiter weg von der Mitte, desto gröber werden die Schritte: nach 60 km 4 mm, nach
+1650 km 12 cm. Figuren zittern dann. Darum gibt es zwei Arten von Stellen (E-133):
+
+| Art | Typ | Wofür |
+|---|---|---|
+| in der **Szene** | `Vector3` | alles, was Godot zeichnet und bewegt, und Abstände zwischen Dingen in der Nähe |
+| in der **Welt** | `WorldPosition` (dreimal 64 Bit) | was die Zeit überdauert oder den Rechner verlässt: Spielstand, Netzwerk, Karte, Orte aus `data/` |
+
+- `WorldPosition.origin` sagt, welche Stelle der Welt im Nullpunkt der Szene liegt (immer ein Vielfaches von 4096 m). Umgerechnet wird nur mit
+  `WorldPosition.of(punkt)` und `stelle.scene()`.
+- Der **Geländerechner** (`TerrainSampler`) zählt ab seinem eigenen Nullpunkt (`origin`). Eine Zone rechnet immer ab ihrer Ecke
+  (`sampler.for_zone(zone)`), und ihr Node steht an dieser Ecke. So ist der Boden überall gleich fein.
+- Der **Dorfplaner** merkt sich Dörfer, Strassen und Seen ab der Mitte ihres Feldes. Wer fragt, gibt mit, ab welchem Nullpunkt er zählt.
+- Das **Rauschen** der Hügel kommt nahe der Mitte von Godot und weiter draussen aus `LandNoise`, einem Nachbau mit 64 Bit.
+
+Geprüft bis eine Million Kilometer weit draussen (`test_world_terrain.gd`, `test_native_core.gd`, `test_wild_planner.gd`). Genau bleibt es bis rund vier
+Millionen Kilometer.
 
 ### Gelände rechnen
 
 Höhe an einem Punkt = Grundhöhe + Anstiege (`TerrainRamp`) + Hügel/Mulden (`TerrainHill`) − Bachrinnen +
-Rauschen (`FastNoiseLite`, neben Wegen geglättet), danach **ebene Flächen** (`TerrainPad`) weich
+Rauschen (`LandNoise`, neben Wegen geglättet), danach **ebene Flächen** (`TerrainPad`) weich
 eingeblendet. Ebene Flächen sind exakt flach – darauf stehen Häuser und der Start.
 
 Der Boden ist ein Raster mit 2 m Abstand, jedes Feld zwei Dreiecke. Jeder Rasterpunkt hat eine **weiche

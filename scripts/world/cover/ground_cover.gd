@@ -50,7 +50,8 @@ const PATCHES_PER_TASK: int = 24
 
 # Karten und Materialien einer Zone.
 class ZoneCover:
-	var corner: Vector2 = Vector2.ZERO
+	## Hierunter stehen alle Flecken der Zone; steht an ihrer Ecke.
+	var root: Node3D = null
 	var materials: Array[ShaderMaterial] = []
 	var task: int = -1
 	var images: Dictionary = {}
@@ -162,6 +163,15 @@ func is_busy() -> bool:
 	return _is_dirty or not _waiting.is_empty() or not _missing.is_empty() or not _jobs.is_empty() or _zones.values().any(func(zone: ZoneCover) -> bool: return zone.task >= 0)
 
 
+## Die Szene ist gerückt (WorldPosition.origin): Der Shader rechnet mit Stellen der Szene.
+func follow_origin() -> void:
+	for zone: Vector2i in _zones:
+		for material: ShaderMaterial in _zones[zone].materials:
+			material.set_shader_parameter(&"zone_origin", streamer.zone_area(zone).position)
+	_blocker_timer = 0.0
+	_is_dirty = true
+
+
 ## Alles wegräumen; im nächsten Bild entsteht es neu.
 func clear() -> void:
 	for patch: Patch in _patches.values():
@@ -208,7 +218,9 @@ func _on_zone_unloaded(zone: Vector2i) -> void:
 		return
 	if _zones[zone].task >= 0:
 		_old_tasks.append(_zones[zone].task)  # nicht warten, das hielte das Bild an
+	var root: Node3D = _zones[zone].root
 	_zones.erase(zone)
+	root.queue_free()
 	for key: Vector3i in _patches.keys():
 		if _zone_of(key) == zone:
 			_free_patch(_patches[key])
@@ -221,7 +233,10 @@ func _request_zone(zone: Vector2i) -> void:
 	if result.is_empty():
 		return
 	var cover := ZoneCover.new()
-	cover.corner = (result.rect as Rect2).position
+	cover.root = Node3D.new()
+	cover.root.physics_interpolation_mode = WorldStreamer.STILL
+	cover.root.position = streamer.corner_of(zone)
+	add_child(cover.root)
 	_zones[zone] = cover
 	var sampler: TerrainSampler = streamer.sampler
 	cover.task = WorkerThreadPool.add_task(_build_images.bind(cover, sampler, result), false, "Bodenbewuchs")
@@ -257,7 +272,7 @@ static func _find_peaks(cover: ZoneCover, picture: Image) -> void:
 
 ## So stark wächst diese Sorte an der besten Stelle des Felds (0 = gar nicht). Wo nichts wächst, muss man gar nicht erst rechnen.
 func _growth_in(layer: CoverLayer, key: Vector3i, zone: Vector2i) -> float:
-	var spot := Vector2i((_corner_of(key) - streamer.world_data.zone_rect(zone).position) / TILE_SIZE)
+	var spot := Vector2i((_corner_of(key) - streamer.zone_area(zone).position) / TILE_SIZE)
 	var side: int = _zones[zone].tiles_per_side
 	if spot.x < 0 or spot.y < 0 or spot.x >= side or spot.y >= side:
 		return 1.0
@@ -300,7 +315,7 @@ func _make_materials(zone: Vector2i, cover: ZoneCover) -> void:
 		material.set_shader_parameter(&"detail_texture", DETAIL)
 		material.set_shader_parameter(&"height_map", height_map)
 		material.set_shader_parameter(&"cover_map", cover_map)
-		material.set_shader_parameter(&"zone_origin", data.zone_rect(zone).position)
+		material.set_shader_parameter(&"zone_origin", streamer.zone_area(zone).position)
 		material.set_shader_parameter(&"zone_size", data.zone_size)
 		material.set_shader_parameter(&"likes", Vector3(layer.in_meadow, layer.in_forest, layer.on_stones))
 		material.set_shader_parameter(&"patchiness", layer.patchiness)
@@ -331,14 +346,15 @@ func _patch_size(index: int) -> float:
 	return TILE_SIZE if distance * _layers[index].reach > SMALL_PATCH_REACH else TILE_SIZE * 0.5
 
 
-## Nordwestliche Ecke (x, z) eines Flecks.
+## Nordwestliche Ecke (x, z) eines Flecks in der Szene. Flecken sind ab der Mitte der Welt durchgezählt.
 func _corner_of(key: Vector3i) -> Vector2:
-	return Vector2(key.x, key.y) * _patch_size(key.z)
+	var size: float = _patch_size(key.z)
+	return Vector2(key.x * size - WorldPosition.origin.x, key.y * size - WorldPosition.origin.y)
 
 
 func _zone_of(key: Vector3i) -> Vector2i:
-	var middle: Vector2 = _corner_of(key) + Vector2.ONE * _patch_size(key.z) * 0.5
-	return streamer.world_data.zone_of(Vector3(middle.x, 0.0, middle.y))
+	var size: float = _patch_size(key.z)
+	return streamer.world_data.zone_of((key.x + 0.5) * size, (key.y + 0.5) * size)
 
 
 # Welche Flecken sind nah genug? Zu weit entfernte verschwinden, alle anderen kommen in die Warteschlange.
@@ -348,11 +364,11 @@ func _check_patches(here: Vector2) -> void:
 		var size: float = _patch_size(index)
 		# Etwas Vorrat, denn bis zur nächsten Prüfung läuft die Kamera CHECK_STEP Meter weit.
 		var reach: float = minf(distance * _layers[index].reach + CHECK_STEP * 1.5, distance)
-		var first := Vector2i(((here - Vector2.ONE * reach) / size).floor())
-		var last := Vector2i(((here + Vector2.ONE * reach) / size).floor())
-		for x: int in range(first.x, last.x + 1):
-			for z: int in range(first.y, last.y + 1):
-				var corner := Vector2(x, z) * size
+		var x_world: float = here.x + WorldPosition.origin.x
+		var z_world: float = here.y + WorldPosition.origin.y
+		for x: int in range(floori((x_world - reach) / size), floori((x_world + reach) / size) + 1):
+			for z: int in range(floori((z_world - reach) / size), floori((z_world + reach) / size) + 1):
+				var corner: Vector2 = _corner_of(Vector3i(x, z, index))
 				var away: float = here.clamp(corner, corner + Vector2.ONE * size).distance_to(here)
 				if away < reach:
 					_wanted[Vector3i(x, z, index)] = away
@@ -380,8 +396,6 @@ func _update_patches(end: int) -> void:
 # Gibt es hier etwas zu rechnen? Die Karten der Zone müssen da sein, und die Sorte muss dort überhaupt wachsen.
 func _can_grow(key: Vector3i) -> bool:
 	var zone: Vector2i = _zone_of(key)
-	if not streamer.world_data.zone_rect(zone).has_point(_corner_of(key) + Vector2.ONE * _patch_size(key.z) * 0.5):
-		return false  # ausserhalb der Welt
 	if not _zones.has(zone):
 		_request_zone(zone)
 		return false
@@ -405,10 +419,10 @@ func _start_job() -> void:
 		while level < GROWTH_LEVELS.size() - 1 and GROWTH_LEVELS[level] < growth:
 			level += 1
 		var parts: int = roundi(TILE_SIZE / _patch_size(key.z))
-		var tile_corner: Vector2 = Vector2(floori(float(key.x) / parts), floori(float(key.y) / parts)) * TILE_SIZE
+		var tile := Vector2i(floori(float(key.x) / parts), floori(float(key.y) / parts))
 		job.keys.append(key)
 		job.zones.append(_zones[zone])
-		job.corners.append((tile_corner - _zones[zone].corner) * CoverMap.PIXELS_PER_METER)
+		job.corners.append(_place_in_zone(tile, zone) * CoverMap.PIXELS_PER_METER)
 		job.levels.append(level)
 		job.parts.append(Vector2i(parts, posmod(key.y, parts) * parts + posmod(key.x, parts)))
 		_picking[key] = true
@@ -544,15 +558,23 @@ func _show(key: Vector3i) -> void:
 	patch.node.visible = count > 0
 
 
+# Abstand der Ecke eines Felds (TILE_SIZE) von der Ecke seiner Zone.
+func _place_in_zone(tile: Vector2i, zone: Vector2i) -> Vector2:
+	var corner: Vector2 = streamer.world_data.zone_rect(zone).position
+	return Vector2(tile.x * TILE_SIZE - corner.x, tile.y * TILE_SIZE - corner.y)
+
+
 func _add_node(key: Vector3i) -> MultiMeshInstance3D:
 	var node := MultiMeshInstance3D.new()
 	node.physics_interpolation_mode = WorldStreamer.STILL
-	node.material_override = _zones[_zone_of(key)].materials[key.z]
+	var cover: ZoneCover = _zones[_zone_of(key)]
+	node.material_override = cover.materials[key.z]
 	var parts: int = roundi(TILE_SIZE / _patch_size(key.z))
-	node.position = Vector3(floori(float(key.x) / parts), 0.0, floori(float(key.y) / parts)) * TILE_SIZE
+	var place: Vector2 = _place_in_zone(Vector2i(floori(float(key.x) / parts), floori(float(key.y) / parts)), _zone_of(key))
+	node.position = Vector3(place.x, 0.0, place.y)
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-	add_child(node)
+	cover.root.add_child(node)
 	return node
 
 
@@ -560,7 +582,8 @@ func _add_node(key: Vector3i) -> MultiMeshInstance3D:
 func _make_multimesh(key: Vector3i, patch: Patch) -> MultiMesh:
 	var zone: ZoneCover = _zones[_zone_of(key)]
 	var size: float = _patch_size(key.z)
-	var corner: Vector2 = _corner_of(key) - Vector2(patch.node.position.x, patch.node.position.z)
+	var parts: int = roundi(TILE_SIZE / size)
+	var corner: Vector2 = Vector2(posmod(key.x, parts), posmod(key.y, parts)) * size
 	var mesh := MultiMesh.new()
 	mesh.transform_format = MultiMesh.TRANSFORM_3D
 	mesh.use_custom_data = true

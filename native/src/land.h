@@ -100,7 +100,23 @@ struct Layer {
 	explicit Layer(const double *numbers);
 };
 
-// Raster einer Zone: Ecke, Punkte pro Seite, Abstand der Punkte.
+// Ein Rauschen (LandNoise): «source» ist das Objekt von Godot (nullptr = gibt es nicht), der Rest sind die Zahlen von LandNoise.numbers.
+struct NoiseNumbers {
+	int64_t seed;
+	double frequency;
+	int octaves;
+	double gain, lacunarity, bounding;
+};
+
+struct Noise {
+	void *source = nullptr;
+	NoiseNumbers numbers = {};
+};
+
+// LandNoise.exact: rechnet mit 64 Bit und stimmt darum in jeder Entfernung.
+double exact_noise(const Engine &engine, const NoiseNumbers &noise, double x, double z);
+
+// Raster einer Zone (ab dem Bezugspunkt, TerrainSampler.origin): Ecke, Punkte pro Seite, Abstand der Punkte.
 struct Grid {
 	double x, z;
 	int count;
@@ -130,8 +146,10 @@ private:
 	};
 
 	const Tile &tile_at(double x, double z) const;
+	double noise(const Noise &noise, double world_x, double world_z) const;  // LandNoise.at
 	double height(const Tile &tile, double x, double z) const;
-	double shape_height(const Tile &tile, double x, double z) const;
+	double ramp_height(double x, double z) const;
+	double hill_height(const Tile &tile, double x, double z) const;
 	double wild_hills(double x, double z) const;
 	double edge_noise(double x, double z) const;
 	bool is_wild(double x, double z) const;
@@ -145,7 +163,8 @@ private:
 	bool may_grow(const Layer &layer, const Tile &tile, double x, double z) const;
 
 	const Engine &engine;
-	void *ground_noise, *relief_noise, *hill_noise, *forest_noise;
+	Noise ground_noise, relief_noise, hill_noise, forest_noise;
+	double origin_x, origin_z;  // Bezugspunkt: x und z überall sonst zählen ab hier
 	double core, base_height, noise_amplitude, relief_amplitude;
 	bool has_planner, has_wild, has_forest;
 	double hill_amplitude, blend_width, rail_z, rail_flat_width, rail_blend_width, forest_threshold;

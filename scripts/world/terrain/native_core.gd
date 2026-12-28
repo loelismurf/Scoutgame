@@ -8,7 +8,7 @@
 class_name NativeCore
 extends RefCounted
 
-const FORMAT: int = 1  # wie in native/src/godot_bridge.cpp
+const FORMAT: int = 2  # wie in native/src/godot_bridge.cpp
 const LIBRARY: StringName = &"ScoutCore"
 
 ## Zum Vergleichen (Tests): false = alles mit GDScript rechnen.
@@ -24,7 +24,12 @@ static func _find_library() -> bool:
 	return ClassDB.class_exists(LIBRARY) and ClassDB.class_call_static(LIBRARY, &"format") == FORMAT
 
 
-## Die Landschaft in und um «rect» als Zahlen, so weit auch die Nachbarpunkte am Rand sie brauchen (margin). Leer = GDScript rechnet.
+## Wie LandNoise.exact.
+static func exact_noise(noise: LandNoise, x: float, z: float) -> float:
+	return ClassDB.class_call_static(LIBRARY, &"exact_noise", noise.numbers, x, z)
+
+
+## Die Landschaft in und um «rect» (ab sampler.origin) als Zahlen, so weit auch die Nachbarpunkte am Rand sie brauchen (margin). Leer = GDScript rechnet.
 static func describe(sampler: TerrainSampler, rect: Rect2, margin: float) -> PackedFloat64Array:
 	if not is_ready():
 		return PackedFloat64Array()
@@ -32,10 +37,13 @@ static func describe(sampler: TerrainSampler, rect: Rect2, margin: float) -> Pac
 	var planner: WildPlanner = sampler.planner
 	var wild: WildlandData = planner.config if planner != null else WildlandData.new()
 	var forest: ScatterLayer = sampler._forest
-	var numbers: PackedFloat64Array = [
+	var numbers: PackedFloat64Array = [sampler.origin.x, sampler.origin.y]
+	for noise: LandNoise in _noises(sampler):
+		numbers.append_array(noise.numbers if noise != null else PackedFloat64Array([0, 0, 0, 0, 0, 0]))
+	numbers.append_array([
 		data.size * 0.5, data.base_height, data.noise_amplitude, data.relief_amplitude,
 		planner != null, wild.hill_amplitude, wild.blend_width, wild.rail_z, wild.rail_flat_width, wild.rail_blend_width,
-		sampler._wild != null, wild.forest_threshold, forest != null]
+		sampler._wild != null, wild.forest_threshold, forest != null])
 	_add_rect(numbers, forest.area if forest != null else Rect2())
 	numbers.append_array([
 		forest.noise_threshold if forest != null else 0.0, data.ground_layers.size(),
@@ -96,14 +104,14 @@ static func _add_points(numbers: PackedFloat64Array, points: PackedVector2Array)
 
 ## Wie ZoneBuilder._height_grid. land: Ergebnis von describe().
 static func height_grid(land: PackedFloat64Array, sampler: TerrainSampler, rect: Rect2, step: float) -> PackedFloat32Array:
-	var noises: Array[Noise] = _noises(sampler)
+	var noises: Array[Noise] = _sources(sampler)
 	return ClassDB.class_call_static(LIBRARY, &"height_grid", land, noises[0], noises[1], noises[2], noises[3],
 		rect.position.x, rect.position.y, _points(rect, step), step)
 
 
 ## Wie ZoneBuilder._ground_look.
 static func ground_look(land: PackedFloat64Array, sampler: TerrainSampler, rect: Rect2, step: float, heights: PackedFloat32Array) -> Array:
-	var noises: Array[Noise] = _noises(sampler)
+	var noises: Array[Noise] = _sources(sampler)
 	return ClassDB.class_call_static(LIBRARY, &"ground_look", land, noises[0], noises[1], noises[2], noises[3],
 		rect.position.x, rect.position.y, _points(rect, step), step, heights)
 
@@ -122,7 +130,7 @@ static func find_spots(land: PackedFloat64Array, sampler: TerrainSampler, layer:
 		layer.on_meadows != ScatterLayer.OnMeadows.ALSO, layer.on_meadows == ScatterLayer.OnMeadows.ONLY,
 		asks_wild_forest, wants_wild_forest,
 		layer.avoids_pads, layer.grows_in_snow, layer.grows_in_lake(), layer.floats, layer.is_decoration()])
-	var noises: Array[Noise] = _noises(sampler)
+	var noises: Array[Noise] = _sources(sampler)
 	return ClassDB.class_call_static(LIBRARY, &"find_spots", land, noises[0], noises[1], noises[2], noises[3],
 		rect.position.x, rect.position.y, _points(rect, step), step, heights, numbers, free_spots, RandomNumberGenerator.new())
 
@@ -136,7 +144,14 @@ static func _points(rect: Rect2, step: float) -> int:
 	return roundi(rect.size.x / step) + 1
 
 
-# Boden, Buckel, Hügel und Wald im offenen Land. Das Rauschen selbst rechnet auch der Kern mit Godot.
-static func _noises(sampler: TerrainSampler) -> Array[Noise]:
-	var wild: WildlandData = sampler.planner.config if sampler.planner != null else null
-	return [sampler.data.noise, sampler.data.relief_noise, wild.hill_noise if wild != null else null, wild.forest_noise if wild != null else null]
+# Boden, Buckel, Hügel und Wald im offenen Land.
+static func _noises(sampler: TerrainSampler) -> Array[LandNoise]:
+	return [sampler.ground_noise, sampler.relief_noise, sampler.planner.hill_noise if sampler.planner != null else null, sampler.forest_noise]
+
+
+# Nahe der Mitte der Welt rechnet auch der Kern mit Godots eigenem Rauschen (LandNoise.at).
+static func _sources(sampler: TerrainSampler) -> Array[Noise]:
+	var result: Array[Noise] = []
+	for noise: LandNoise in _noises(sampler):
+		result.append(noise.source if noise != null else null)
+	return result

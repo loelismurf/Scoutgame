@@ -13,12 +13,17 @@ const TEXT_LIFT: float = 0.021
 
 ## Name des Ziels → Ort in der Welt (x, z). Die Reihenfolge bestimmt, welcher Pfeil oben sitzt.
 @export var destinations: Dictionary[String, Vector2] = {}
+## Dasselbe als Weg von hier aus. Dörfer im offenen Land setzen es selbst, sonst entsteht es aus destinations.
+var ways: Dictionary[String, Vector2] = {}
 
 
 func _ready() -> void:
-	var index: int = 0
+	var here := Vector2(global_position.x, global_position.z)
 	for place: String in destinations:
-		_add_arm(place, destinations[place], TOP - index * SPACING)
+		ways[place] = WorldPosition.flat_scene_of(destinations[place]) - here
+	var index: int = 0
+	for place: String in ways:
+		_add_arm(place, ways[place], TOP - index * SPACING)
 		index += 1
 
 
@@ -28,13 +33,12 @@ static func yaw_towards(from: Vector2, to: Vector2) -> float:
 	return atan2(-way.y, way.x)
 
 
-func _add_arm(place: String, target: Vector2, height: float) -> void:
-	var here := Vector2(global_position.x, global_position.z)
+func _add_arm(place: String, way: Vector2, height: float) -> void:
 	var arm: Node3D = ARM.instantiate()
 	add_child(arm)
 	arm.position.y = height
-	arm.global_rotation = Vector3(0.0, yaw_towards(here, target), 0.0)
-	var meters: int = roundi(here.distance_to(target) / 10.0) * 10
+	arm.global_rotation = Vector3(0.0, yaw_towards(Vector2.ZERO, way), 0.0)
+	var meters: int = roundi(way.length() / 10.0) * 10
 	for side: float in [-1.0, 1.0]:
 		var label := Label3D.new()
 		label.text = "%s  %d m" % [place, meters]

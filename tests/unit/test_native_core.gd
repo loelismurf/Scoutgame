@@ -3,8 +3,9 @@
 extends GutTest
 
 const HINT: String = "native/build.ps1 laufen lassen und das Projekt einmal im Editor öffnen"
-## Dorf, Wald mit Grundstück, Schlucht, See, Ecke der Welt, offenes Land mit und ohne Dorf.
-const ZONES: Array[Vector2i] = [Vector2i(2, 2), Vector2i(1, 2), Vector2i(2, 1), Vector2i(3, 0), Vector2i(-2, 5), Vector2i(4, 1)]
+## Dorf, Wald mit Grundstück, Schlucht, See, Ecke der Welt, offenes Land mit und ohne Dorf, 100 km und eine Million km weit draussen.
+const ZONES: Array[Vector2i] = [Vector2i(2, 2), Vector2i(1, 2), Vector2i(2, 1), Vector2i(3, 0), Vector2i(-2, 5), Vector2i(4, 1),
+	Vector2i(-390, 120), Vector2i(3_906_000, -3_906_000)]
 
 var _data: WorldData
 var _sampler: TerrainSampler

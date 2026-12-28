@@ -2,6 +2,10 @@
 #
 # Reine Rechnung ohne Szene und ohne Physik: funktioniert in Hintergrund-Threads (Zonen laden), auf einem
 # Server ohne Grafik und im Test. Gleiche Daten → überall exakt gleiche Höhen.
+#
+# Alle Stellen (x, z), die hinein- oder herauskommen, zählen ab «origin», nicht ab der Mitte der Welt: In der Szene ist das der
+# Nullpunkt der Szene (WorldPosition.origin), für eine Zone ihre Ecke (for_zone). So bleiben die Zahlen klein und genau, egal wie
+# weit draussen. Nur drei Dinge kennen die echte Stelle in der Welt: das Rauschen, der Rand des Tannentals und der WildPlanner.
 class_name TerrainSampler
 extends RefCounted
 
@@ -73,7 +77,12 @@ class NearestPath:
 
 
 var data: WorldData
-## Punkte (x, z, Radius), an denen nichts gestreut wird (Sammelstellen, Figuren …). Vor dem Laden setzen.
+## Diese Stelle der Welt ist hier der Nullpunkt. Immer ein Vielfaches der Zonengrösse, darum auch mit 32 Bit genau.
+var origin: Vector2 = Vector2.ZERO
+var ground_noise: LandNoise = null
+var relief_noise: LandNoise = null
+var forest_noise: LandNoise = null
+## Punkte (x, z, Radius) ab der Mitte der Welt, an denen nichts gestreut wird (Sammelstellen, Figuren …). Vor dem Laden setzen.
 var keep_clear: Array[Vector3] = []:
 	set(value):
 		keep_clear = value
@@ -88,6 +97,10 @@ var planner: WildPlanner = null
 var _paths: Array[Line] = []
 var _gorges: Array[Gorge] = []
 var _wild_paths: Dictionary[TerrainPath, Line] = {}
+# Wege, Plätze und Seen, umgerechnet auf «origin»: Original → Kopie. Jede entsteht nur einmal. Die aus dem offenen Land (_moved_wild)
+# legt der WildPlanner an.
+var _moved: Dictionary[Resource, Resource] = {}
+var _moved_wild: Dictionary[Resource, Resource] = {}
 # Nummern der Bodenschichten (−1 = gibt es nicht).
 var _ground: int = -1
 var _forest_floor: int = -1
@@ -102,8 +115,11 @@ var _tiles: Dictionary[Vector2i, Tile] = {}
 var _lock: Mutex = Mutex.new()
 
 
-func _init(world: WorldData, wild_planner: WildPlanner = null) -> void:
+func _init(world: WorldData, wild_planner: WildPlanner = null, start: Vector2 = Vector2.ZERO) -> void:
 	data = world
+	origin = start
+	ground_noise = LandNoise.from(data.noise)
+	relief_noise = LandNoise.from(data.relief_noise)
 	_core = data.size * 0.5
 	_ground = data.ground_layer_index(data.ground_swatch)
 	_forest_floor = data.ground_layer_index(data.forest_floor_swatch)
@@ -118,17 +134,28 @@ func _init(world: WorldData, wild_planner: WildPlanner = null) -> void:
 	for layer: ScatterLayer in data.scatter_layers:
 		if layer.name == data.forest_layer_name:
 			_forest = layer
-	if data.wildland != null and data.wildland.zones > 0:
+	if data.wildland != null:
 		planner = wild_planner if wild_planner != null else WildPlanner.new(data)
 		_wild = planner.config
+		forest_noise = LandNoise.from(_wild.forest_noise)
 
 
 ## Eigene Kopie für einen Hintergrund-Thread: gleiche Ergebnisse, aber die Threads warten nicht aufeinander.
 func for_thread() -> TerrainSampler:
-	var copy := TerrainSampler.new(data, planner)
+	return copy_at(origin)
+
+
+## Kopie mit einem anderen Nullpunkt.
+func copy_at(start: Vector2) -> TerrainSampler:
+	var copy := TerrainSampler.new(data, planner, start)
 	copy.keep_clear = keep_clear
 	copy.lots = lots.duplicate()
 	return copy
+
+
+## Kopie, in der alle Stellen ab der Ecke dieser Zone zählen.
+func for_zone(zone: Vector2i) -> TerrainSampler:
+	return copy_at(data.zone_rect(zone).position)
 
 
 ## Neuer Stand der Grundstücke.
@@ -136,7 +163,6 @@ func set_lots(value: Dictionary[String, TerrainLot]) -> void:
 	lots = value
 	_lock.lock()
 	_tiles.clear()
-	_wild_paths.clear()
 	_lock.unlock()
 
 
@@ -144,8 +170,9 @@ func set_lots(value: Dictionary[String, TerrainLot]) -> void:
 func lots_in(rect: Rect2) -> Array[TerrainLot]:
 	var result: Array[TerrainLot] = []
 	for lot: TerrainLot in lots.values():
-		if lot.area().intersects(rect):
-			result.append(lot)
+		var here: TerrainLot = lot.seen_from(origin)
+		if here.area().intersects(rect):
+			result.append(here)
 	return result
 
 
@@ -160,13 +187,14 @@ func lot_at(x: float, z: float) -> TerrainLot:
 ## Alle Wege, Strassen und Bäche, die diese Fläche berühren.
 func paths_in(rect: Rect2) -> Array[TerrainPath]:
 	var result: Array[TerrainPath] = []
+	var in_world: Rect2 = _in_world(rect)
 	for index: int in _paths.size():
-		if _paths[index].bounds.intersects(rect):
-			result.append(data.paths[index])
-	if planner != null and not _core_rect().encloses(rect):
-		for path: TerrainPath in planner.features_in(rect).paths:
+		if _paths[index].bounds.intersects(in_world):
+			result.append(_here(data.paths[index]))
+	if planner != null and not _core_rect().encloses(in_world):
+		for path: TerrainPath in planner.features_in(rect, origin, _moved_wild).paths:
 			result.append(path)
-	for lot: TerrainLot in lots.values():
+	for lot: TerrainLot in lots_in(rect):
 		if lot.path != null and WildPlanner._bounds(lot.path.points).grow(lot.path.width).intersects(rect):
 			result.append(lot.path)
 	return result
@@ -175,11 +203,12 @@ func paths_in(rect: Rect2) -> Array[TerrainPath]:
 ## Alle Seen, die diese Fläche berühren.
 func lakes_in(rect: Rect2) -> Array[TerrainHill]:
 	var result: Array[TerrainHill] = []
+	var in_world: Rect2 = _in_world(rect)
 	for hill: TerrainHill in data.hills:
-		if hill.has_water and WildPlanner._touches(rect, hill.center, hill.radius):
-			result.append(hill)
-	if planner != null and not _core_rect().encloses(rect):
-		for lake: TerrainHill in planner.features_in(rect).lakes:
+		if hill.has_water and WildPlanner._touches(in_world, hill.center, hill.radius):
+			result.append(_here(hill))
+	if planner != null and not _core_rect().encloses(in_world):
+		for lake: TerrainHill in planner.features_in(rect, origin, _moved_wild).lakes:
 			result.append(lake)
 	return result
 
@@ -187,22 +216,50 @@ func lakes_in(rect: Rect2) -> Array[TerrainHill]:
 ## Alle ebenen Flächen (Plätze, Häuser, Dörfer), die diese Fläche berühren.
 func pads_in(rect: Rect2) -> Array[TerrainPad]:
 	var result: Array[TerrainPad] = []
+	var in_world: Rect2 = _in_world(rect)
 	for pad: TerrainPad in data.pads:
-		if WildPlanner._touches(rect, pad.center, pad.radius):
-			result.append(pad)
-	if planner != null and not _core_rect().encloses(rect):
-		for pad: TerrainPad in planner.features_in(rect).pads:
+		if WildPlanner._touches(in_world, pad.center, pad.radius):
+			result.append(_here(pad))
+	if planner != null and not _core_rect().encloses(in_world):
+		for pad: TerrainPad in planner.features_in(rect, origin, _moved_wild).pads:
 			result.append(pad)
 	return result
 
 
+## Alle Dörfer im offenen Land, deren Mitte in dieser Fläche liegt.
+func settlements_in(rect: Rect2) -> Array[SettlementPlan]:
+	return planner.settlements_in(rect, origin) if planner != null else [] as Array[SettlementPlan]
+
+
 ## Liegt der Punkt im offenen Land ausserhalb des Tannentals?
 func is_wild(x: float, z: float) -> bool:
-	return maxf(absf(x), absf(z)) >= _core
+	return maxf(absf(x + origin.x), absf(z + origin.y)) >= _core
 
 
 func _core_rect() -> Rect2:
 	return Rect2(-_core, -_core, _core * 2.0, _core * 2.0)
+
+
+# Eine Fläche ab der Mitte der Welt. Weit draussen ist das ungenau, aber dort liegt nichts mehr aus dem Tannental.
+func _in_world(rect: Rect2) -> Rect2:
+	return Rect2(rect.position + origin, rect.size)
+
+
+# Ein Weg, Platz, Hügel oder eine Wiese aus den Weltdaten, ab «origin» gemessen.
+func _here(source: Resource) -> Resource:
+	if origin == Vector2.ZERO:
+		return source
+	_lock.lock()
+	if not _moved.has(source):
+		var copy: Resource = source.duplicate()
+		if copy is TerrainPath:
+			copy.points = Transform2D(0.0, -origin) * (source as TerrainPath).points
+		else:
+			copy.center = source.center - origin
+		_moved[source] = copy
+	var result: Resource = _moved[source]
+	_lock.unlock()
+	return result
 
 
 ## In welchem Feld liegt der Punkt? Wer viele Punkte der Reihe nach rechnet, holt sich das Feld nur, wenn es wechselt (tile_for).
@@ -231,41 +288,56 @@ func tile_for(key: Vector2i) -> Tile:
 func _build_tile(key: Vector2i) -> Tile:
 	var tile := Tile.new()
 	var rect: Rect2 = Rect2(Vector2(key) * TILE_SIZE, Vector2.ONE * TILE_SIZE).grow(TILE_MARGIN)
-	for path: Line in _paths:
-		if path.bounds.intersects(rect):
-			tile.paths.append(path)
+	var in_world: Rect2 = _in_world(rect)
+	for index: int in _paths.size():
+		if _paths[index].bounds.intersects(in_world):
+			tile.paths.append(_paths[index] if origin == Vector2.ZERO else _line_of(_here(data.paths[index])))
 	for gorge: Gorge in _gorges:
-		if gorge.bounds.intersects(rect):
-			tile.gorges.append(gorge)
+		if gorge.bounds.intersects(in_world):
+			tile.gorges.append(_gorge_here(gorge))
 	for hill: TerrainHill in data.hills:
-		if WildPlanner._touches(rect, hill.center, hill.radius):
-			tile.hills.append(hill)
+		if WildPlanner._touches(in_world, hill.center, hill.radius):
+			tile.hills.append(_here(hill))
 	for pad: TerrainPad in data.pads:
-		if WildPlanner._touches(rect, pad.center, pad.radius + pad.falloff):
-			tile.pads.append(pad)
+		if WildPlanner._touches(in_world, pad.center, pad.radius + pad.falloff):
+			tile.pads.append(_here(pad))
 	for meadow: TerrainMeadow in data.meadows:
-		if WildPlanner._touches(rect, meadow.center, meadow.extent.length() * 1.5):
-			tile.meadows.append(meadow)
+		if WildPlanner._touches(in_world, meadow.center, meadow.extent.length() * 1.5):
+			tile.meadows.append(_here(meadow))
 	for spot: Vector3 in keep_clear:
-		if WildPlanner._touches(rect, Vector2(spot.x, spot.y), spot.z):
-			tile.keep_clear.append(spot)
-	if planner != null and not _core_rect().encloses(rect):
-		var features: Dictionary = planner.features_in(rect)
+		if WildPlanner._touches(in_world, Vector2(spot.x, spot.y), spot.z):
+			tile.keep_clear.append(spot - Vector3(origin.x, origin.y, 0.0))
+	if planner != null and not _core_rect().encloses(in_world):
+		var features: Dictionary = planner.features_in(rect, origin, _moved_wild)
 		tile.pads.append_array(features.pads)
 		tile.hills.append_array(features.lakes)
 		for path: TerrainPath in features.paths:
-			_lock.lock()
-			if not _wild_paths.has(path):
-				_wild_paths[path] = _prepare_path(path)
-			tile.paths.append(_wild_paths[path])
-			_lock.unlock()
-	for lot: TerrainLot in lots.values():
-		if not lot.area().intersects(rect):
-			continue
+			tile.paths.append(_line_of(path))
+	for lot: TerrainLot in lots_in(rect):
 		tile.lots.append(lot)
 		if lot.path != null:
 			tile.paths.append(_prepare_path(lot.path))
 	return tile
+
+
+# Ein Weg, fertig zum Rechnen. Er wird nur einmal vorbereitet.
+func _line_of(path: TerrainPath) -> Line:
+	_lock.lock()
+	if not _wild_paths.has(path):
+		_wild_paths[path] = _prepare_path(path)
+	var line: Line = _wild_paths[path]
+	_lock.unlock()
+	return line
+
+
+func _gorge_here(gorge: Gorge) -> Gorge:
+	if origin == Vector2.ZERO:
+		return gorge
+	var copy := Gorge.new()
+	copy.source = gorge.source
+	copy.points = Transform2D(0.0, -origin) * gorge.points
+	copy.bounds = Rect2(gorge.bounds.position - origin, gorge.bounds.size)
+	return copy
 
 
 ## Steht hier ein Spielobjekt, um das herum nichts wachsen soll?
@@ -277,6 +349,14 @@ func is_kept_clear_in(tile: Tile, x: float, z: float) -> bool:
 		if lot.distance_to(x, z) < LOT_CLEARANCE:
 			return true
 	return false
+
+
+## Alle Punkte (x, z, Radius), an denen Spielobjekte Platz brauchen, ab «origin» gemessen.
+func free_spots() -> Array[Vector3]:
+	var result: Array[Vector3] = []
+	for spot: Vector3 in keep_clear:
+		result.append(spot - Vector3(origin.x, origin.y, 0.0))
+	return result
 
 
 ## Bleiben hier Fussspuren? Erdwege, Waldboden, Ufer und Schnee; nicht Gras, Kies, Pflaster und Fels.
@@ -296,9 +376,11 @@ func height_at(x: float, z: float) -> float:
 
 ## Wie height_at, wenn das Feld schon bekannt ist. Dieselbe Rechnung steht für ganze Zonen in native/src/land.cpp (Land::height).
 func height_in(tile: Tile, x: float, z: float) -> float:
-	var height: float = shape_height(data, x, z, tile.hills)
+	var world_x: float = x + origin.x
+	var world_z: float = z + origin.y
+	var height: float = data.base_height + ramp_height(data, world_x, world_z) + hill_height(tile.hills, x, z)
 	if planner != null:
-		height += planner.hills_at(x, z)
+		height += planner.hills_at(world_x, world_z)
 	var calm: float = 0.0
 	for path: Line in tile.paths:
 		if not path.bounds.has_point(Vector2(x, z)):
@@ -317,10 +399,10 @@ func height_in(tile: Tile, x: float, z: float) -> float:
 		calm = maxf(calm, 1.0 - smoothstep(source.rim_half_width + GORGE_EDGE, source.rim_half_width + GORGE_CALM_DISTANCE, nearest.x))
 		height -= lerpf(source.depth_start, source.depth_end, nearest.y) \
 			* (1.0 - smoothstep(source.floor_half_width, source.rim_half_width, nearest.x))
-	if data.noise != null:
-		height += data.noise.get_noise_2d(x, z) * data.noise_amplitude * (1.0 - calm)
-	if data.relief_noise != null:
-		height += data.relief_noise.get_noise_2d(x, z) * data.relief_amplitude * (1.0 - calm)
+	if ground_noise != null:
+		height += ground_noise.at(world_x, world_z) * data.noise_amplitude * (1.0 - calm)
+	if relief_noise != null:
+		height += relief_noise.at(world_x, world_z) * data.relief_amplitude * (1.0 - calm)
 	for pad: TerrainPad in tile.pads:
 		var to_pad: float = Vector2(x, z).distance_to(pad.center)
 		var weight: float = 1.0 - smoothstep(pad.radius, pad.radius + pad.falloff, to_pad)
@@ -438,15 +520,15 @@ func lake_level_in(tile: Tile, x: float, z: float) -> float:
 
 ## Unregelmässiger Rand von Wäldern und Wiesen: Wert zwischen −1 und 1.
 func edge_noise(x: float, z: float) -> float:
-	if data.noise == null:
+	if ground_noise == null:
 		return 0.0
-	return data.noise.get_noise_2d(x * 1.7 + 5000.0, z * 1.7 - 3000.0)
+	return ground_noise.at((x + origin.x) * 1.7 + 5000.0, (z + origin.y) * 1.7 - 3000.0)
 
 
 func is_forest(x: float, z: float) -> bool:
 	if _wild != null and is_wild(x, z):
 		return wild_forest(x, z) > 0.0
-	return _forest != null and _forest.area.has_point(Vector2(x, z)) \
+	return _forest != null and _forest.area.has_point(Vector2(x, z) + origin) \
 		and edge_noise(x, z) > _forest.noise_threshold and not is_meadow(x, z)
 
 
@@ -456,12 +538,14 @@ func wild_forest(x: float, z: float) -> float:
 
 
 func wild_forest_in(tile: Tile, x: float, z: float) -> float:
-	if _wild == null or _wild.forest_noise == null:
+	if forest_noise == null:
 		return -1.0
-	var value: float = _wild.forest_noise.get_noise_2d(x, z) + edge_noise(x, z) * 0.3 - _wild.forest_threshold
-	var near: float = 1.0 - smoothstep(0.0, 130.0, maxf(absf(x), absf(z)) - _core)
+	var world_x: float = x + origin.x
+	var world_z: float = z + origin.y
+	var value: float = forest_noise.at(world_x, world_z) + edge_noise(x, z) * 0.3 - _wild.forest_threshold
+	var near: float = 1.0 - smoothstep(0.0, 130.0, maxf(absf(world_x), absf(world_z)) - _core)
 	if near > 0.0:
-		var wooded: bool = x < -_core or (z < -_core * 0.4)
+		var wooded: bool = world_x < -_core or (world_z < -_core * 0.4)
 		value = lerpf(value, 0.35 if wooded else -0.35, near)
 	for pad: TerrainPad in tile.pads:  # Dörfer stehen auf Lichtungen
 		var to_center: float = pad.center.distance_to(Vector2(x, z))
@@ -493,7 +577,7 @@ func is_tree_free(x: float, z: float) -> bool:
 	if _wild != null and is_wild(x, z):
 		return wild_forest(x, z) < -0.02
 	for layer: ScatterLayer in data.scatter_layers:
-		if layer.collision_radius <= 0.0 or not layer.area.has_point(Vector2(x, z)):
+		if layer.collision_radius <= 0.0 or not layer.area.has_point(Vector2(x, z) + origin):
 			continue
 		if layer.on_meadows == ScatterLayer.OnMeadows.NEVER and is_meadow(x, z):
 			continue
@@ -541,7 +625,7 @@ func forest_amount(x: float, z: float) -> float:
 func _forest_amount_in(tile: Tile, x: float, z: float) -> float:
 	if _wild != null and is_wild(x, z):
 		return smoothstep(-0.05, 0.05, wild_forest_in(tile, x, z))
-	if _forest == null or not _forest.area.has_point(Vector2(x, z)):
+	if _forest == null or not _forest.area.has_point(Vector2(x, z) + origin):
 		return 0.0
 	var edge: float = edge_noise(x, z)
 	return smoothstep(_forest.noise_threshold - 0.08, _forest.noise_threshold + 0.08, edge) * (1.0 - meadow_amount_in(tile, x, z, edge))
@@ -573,13 +657,19 @@ func _paint(weights: PackedFloat32Array, index: int, amount: float) -> void:
 	weights[index] += amount
 
 
-## Höhe nur aus Grundform, Anstiegen und Hügeln (ohne Rauschen, Wege und ebene Flächen).
-static func shape_height(world: WorldData, x: float, z: float, hills: Array[TerrainHill]) -> float:
-	var height: float = world.base_height
-	var point: Vector2 = Vector2(x, z)
+## Die grossen Anstiege des Tannentals; (x, z) ab der Mitte der Welt.
+static func ramp_height(world: WorldData, x: float, z: float) -> float:
+	var height: float = 0.0
 	for ramp: TerrainRamp in world.ramps:
-		var along: float = point.dot(ramp.direction.normalized())
-		height += ramp.height * smoothstep(ramp.start, ramp.end, along)
+		var direction: Vector2 = ramp.direction.normalized()
+		height += ramp.height * smoothstep(ramp.start, ramp.end, x * direction.x + z * direction.y)
+	return height
+
+
+## Hügel und Seebecken an diesem Punkt.
+static func hill_height(hills: Array[TerrainHill], x: float, z: float) -> float:
+	var height: float = 0.0
+	var point: Vector2 = Vector2(x, z)
 	for hill: TerrainHill in hills:
 		var distance: float = point.distance_to(hill.center)
 		if distance < hill.radius:

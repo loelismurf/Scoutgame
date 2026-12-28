@@ -85,11 +85,13 @@ func test_player_stuck_in_ground_comes_up() -> void:
 	assert_gt(_player.global_position.y, spot.y - 0.3, "wieder oben")
 
 
-func test_world_edge_stops_the_player() -> void:
-	var edge: Vector3 = _world.ground_position(Vector3(2600, 0, 0), 0.5)
-	_player.restore_transform(edge, 0.0)
+func test_there_is_no_edge() -> void:
+	var before: Vector3 = _player.global_position
+	_player.restore_transform(_world.ground_position(Vector3(70_000, 0, 0), 0.5), 0.0)
 	await wait_physics_frames(3)
-	assert_lt(_player.global_position.x, _streamer.world_data.half_extent(), "unsichtbare Grenze am Rand")
+	assert_gt(WorldPosition.of(_player.global_position).x, 69_900.0, "früher war nach 62 km Schluss")
+	_player.restore_transform(before, 0.0)
+	await wait_physics_frames(3)
 
 
 ## height_at liest bei geladenen Zonen die fertigen Dreiecke. Das muss überall dieselbe Höhe geben wie das Rechnen aus dem Gelände.

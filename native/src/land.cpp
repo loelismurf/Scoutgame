@@ -116,6 +116,11 @@ struct Reader {
 		at += 4;
 		return result;
 	}
+	NoiseNumbers noise() {
+		NoiseNumbers result = {(int64_t)at[0], at[1], (int)at[2], at[3], at[4], at[5]};
+		at += 6;
+		return result;
+	}
 	std::vector<Vec2> points() {
 		std::vector<Vec2> result(whole());
 		for (Vec2 &point : result) {
@@ -144,7 +149,97 @@ double grid_height(const Grid &grid, const float *heights, double x, double z) {
 	return h11 + (h01 - h11) * (1.0 - u) + (h10 - h11) * (1.0 - v);
 }
 
+// --- Genaues Rauschen (land_noise.gd): Nachbau von OpenSimplex2S aus FastNoiseLite, MIT-Lizenz ---
+
+const double EXACT_FROM = 8192.0;
+const int64_t PRIME_X = 501125321, PRIME_Y = 1136930381;
+const double SQRT3 = 1.7320508075688772;
+const double SKEW = 0.5 * (SQRT3 - 1.0);
+const double G2 = (3.0 - SQRT3) / 6.0;
+const double MIDDLE = 1.0 - 2.0 * G2;
+const double STRETCH = 2.0 * MIDDLE * (1.0 / G2 - 2.0);
+const double LOUDNESS = 18.24196194486065;
+
+struct Directions {
+	double at[256];
+
+	explicit Directions(const Engine &engine) {
+		const double rest[] = {67.5, 22.5, -22.5, -67.5, -112.5, -157.5, 157.5, 112.5};
+		for (int i = 0; i < 128; i++) {
+			double angle = i < 120 ? 82.5 - i % 24 * 15.0 : rest[i - 120];
+			at[i * 2] = engine.cos(angle * (PI / 180.0));
+			at[i * 2 + 1] = engine.cos((90.0 - angle) * (PI / 180.0));
+		}
+	}
+};
+
+double noise_slope(const double *directions, int64_t seed, int64_t i, int64_t j, double x, double y) {
+	uint32_t mixed = (uint32_t)(seed ^ i ^ j) * 0x27d4eb2du;
+	uint32_t index = (mixed ^ (mixed >> 15)) & 254u;
+	return x * directions[index] + y * directions[index + 1];
+}
+
+double noise_corner(const double *directions, int64_t seed, int64_t i, int64_t j, double x, double y) {
+	double reach = 2.0 / 3.0 - x * x - y * y;
+	return reach > 0.0 ? (reach * reach) * (reach * reach) * noise_slope(directions, seed, i, j, x, y) : 0.0;
+}
+
+// LandNoise._simplex
+double simplex(const double *directions, int64_t seed, double x, double y) {
+	double column = std::floor(x), row = std::floor(y);
+	double xi = x - column, yi = y - row;
+	int64_t i = (int64_t)column * PRIME_X, j = (int64_t)row * PRIME_Y;
+	double t = (xi + yi) * G2;
+	double x0 = xi - t, y0 = yi - t;
+	double a0 = 2.0 / 3.0 - x0 * x0 - y0 * y0;
+	double value = (a0 * a0) * (a0 * a0) * noise_slope(directions, seed, i, j, x0, y0);
+	double a1 = STRETCH * t + (-2.0 * MIDDLE * MIDDLE + a0);
+	value += (a1 * a1) * (a1 * a1) * noise_slope(directions, seed, i + PRIME_X, j + PRIME_Y, x0 - MIDDLE, y0 - MIDDLE);
+	double across = xi - yi;
+	if (t > G2) {
+		if (xi + across > 1.0) {
+			value += noise_corner(directions, seed, i + PRIME_X * 2, j + PRIME_Y, x0 + (3.0 * G2 - 2.0), y0 + (3.0 * G2 - 1.0));
+		} else {
+			value += noise_corner(directions, seed, i, j + PRIME_Y, x0 + G2, y0 + (G2 - 1.0));
+		}
+		if (yi - across > 1.0) {
+			value += noise_corner(directions, seed, i + PRIME_X, j + PRIME_Y * 2, x0 + (3.0 * G2 - 1.0), y0 + (3.0 * G2 - 2.0));
+		} else {
+			value += noise_corner(directions, seed, i + PRIME_X, j, x0 + (G2 - 1.0), y0 + G2);
+		}
+	} else {
+		if (xi + across < 0.0) {
+			value += noise_corner(directions, seed, i - PRIME_X, j, x0 + (1.0 - G2), y0 - G2);
+		} else {
+			value += noise_corner(directions, seed, i + PRIME_X, j, x0 + (G2 - 1.0), y0 + G2);
+		}
+		if (yi < across) {
+			value += noise_corner(directions, seed, i, j - PRIME_Y, x0 - G2, y0 - (G2 - 1.0));
+		} else {
+			value += noise_corner(directions, seed, i, j + PRIME_Y, x0 + G2, y0 + (G2 - 1.0));
+		}
+	}
+	return value * LOUDNESS;
+}
+
 }  // namespace
+
+double exact_noise(const Engine &engine, const NoiseNumbers &noise, double x, double z) {
+	static const Directions directions(engine);
+	x *= noise.frequency;
+	z *= noise.frequency;
+	double skew = (x + z) * SKEW;
+	x += skew;
+	z += skew;
+	double sum = 0.0, part = noise.bounding;
+	for (int octave = 0; octave < noise.octaves; octave++) {
+		sum += simplex(directions.at, noise.seed + octave, x, z) * part;
+		x *= noise.lacunarity;
+		z *= noise.lacunarity;
+		part *= noise.gain;
+	}
+	return sum;
+}
 
 bool Rect::has(Vec2 point) const {
 	return point.x >= x && point.y >= y && point.x < x + width && point.y < y + height;
@@ -187,11 +282,14 @@ Layer::Layer(const double *numbers) {
 }
 
 Land::Land(const Engine &engine_functions, const double *numbers, void *const noises[4]) : engine(engine_functions) {
-	ground_noise = noises[0];
-	relief_noise = noises[1];
-	hill_noise = noises[2];
-	forest_noise = noises[3];
 	Reader in = {numbers};
+	origin_x = in.number();
+	origin_z = in.number();
+	Noise *all[] = {&ground_noise, &relief_noise, &hill_noise, &forest_noise};
+	for (int i = 0; i < 4; i++) {
+		all[i]->source = noises[i];
+		all[i]->numbers = in.noise();
+	}
 	core = in.number();
 	base_height = in.number();
 	noise_amplitude = in.number();
@@ -294,14 +392,23 @@ const Tile &Land::tile_at(double x, double z) const {
 	return tiles[(size_t)row * tiles_x + column];
 }
 
+// LandNoise.at: nahe der Mitte rechnet Godot, weiter draussen genau.
+double Land::noise(const Noise &noise, double world_x, double world_z) const {
+	if (std::fabs(world_x) < EXACT_FROM && std::fabs(world_z) < EXACT_FROM) {
+		return engine.noise(noise.source, world_x, world_z);
+	}
+	return exact_noise(engine, noise.numbers, world_x, world_z);
+}
+
 // --- Höhe -----------------------------------------------------------------------------------
 
 // TerrainSampler.height_in
 double Land::height(const Tile &tile, double x, double z) const {
 	Vec2 here = vec(x, z);
-	double height = shape_height(tile, x, z);
+	double world_x = x + origin_x, world_z = z + origin_z;
+	double height = base_height + ramp_height(world_x, world_z) + hill_height(tile, x, z);
 	if (has_planner) {
-		height += wild_hills(x, z);
+		height += wild_hills(world_x, world_z);
 	}
 	double calm = 0.0;
 	for (const Path &path : tile.paths) {
@@ -325,11 +432,11 @@ double Land::height(const Tile &tile, double x, double z) const {
 		calm = std::max(calm, 1.0 - smoothstep(gorge.rim + GORGE_EDGE, gorge.rim + GORGE_CALM_DISTANCE, nearest.x));
 		height -= lerpf(gorge.depth_start, gorge.depth_end, nearest.y) * (1.0 - smoothstep(gorge.floor, gorge.rim, nearest.x));
 	}
-	if (ground_noise) {
-		height += engine.noise(ground_noise, x, z) * noise_amplitude * (1.0 - calm);
+	if (ground_noise.source) {
+		height += noise(ground_noise, world_x, world_z) * noise_amplitude * (1.0 - calm);
 	}
-	if (relief_noise) {
-		height += engine.noise(relief_noise, x, z) * relief_amplitude * (1.0 - calm);
+	if (relief_noise.source) {
+		height += noise(relief_noise, world_x, world_z) * relief_amplitude * (1.0 - calm);
 	}
 	for (const Pad &pad : tile.pads) {
 		double weight = 1.0 - smoothstep(pad.radius, pad.radius + pad.falloff, distance(here, pad.center));
@@ -341,13 +448,19 @@ double Land::height(const Tile &tile, double x, double z) const {
 	return height;
 }
 
-double Land::shape_height(const Tile &tile, double x, double z) const {
-	double height = base_height;
-	Vec2 point = vec(x, z);
+// TerrainSampler.ramp_height; (x, z) ab der Mitte der Welt
+double Land::ramp_height(double x, double z) const {
+	double height = 0.0;
 	for (const Ramp &ramp : ramps) {
-		double along = point.x * ramp.direction.x + point.y * ramp.direction.y;
-		height += ramp.height * smoothstep(ramp.start, ramp.end, along);
+		height += ramp.height * smoothstep(ramp.start, ramp.end, x * ramp.direction.x + z * ramp.direction.y);
 	}
+	return height;
+}
+
+// TerrainSampler.hill_height
+double Land::hill_height(const Tile &tile, double x, double z) const {
+	double height = 0.0;
+	Vec2 point = vec(x, z);
 	for (const Hill &hill : tile.hills) {
 		double away = distance(point, hill.center);
 		if (away < hill.radius) {
@@ -361,15 +474,15 @@ double Land::shape_height(const Tile &tile, double x, double z) const {
 	return height;
 }
 
-// WildPlanner.hills_at
+// WildPlanner.hills_at; (x, z) ab der Mitte der Welt
 double Land::wild_hills(double x, double z) const {
 	double out = std::max(std::fabs(x), std::fabs(z)) - core;
-	if (out <= 0.0 || !hill_noise) {
+	if (out <= 0.0 || !hill_noise.source) {
 		return 0.0;
 	}
 	double amount = smoothstep(0.0, blend_width, out);
 	amount *= smoothstep(rail_flat_width, rail_flat_width + rail_blend_width, std::fabs(z - rail_z));
-	return engine.noise(hill_noise, x, z) * hill_amplitude * amount;
+	return noise(hill_noise, x, z) * hill_amplitude * amount;
 }
 
 void Land::height_grid(const Grid &grid, float *heights) const {
@@ -385,21 +498,22 @@ void Land::height_grid(const Grid &grid, float *heights) const {
 // --- Bodenschichten --------------------------------------------------------------------------
 
 double Land::edge_noise(double x, double z) const {
-	return ground_noise ? engine.noise(ground_noise, x * 1.7 + 5000.0, z * 1.7 - 3000.0) : 0.0;
+	return ground_noise.source ? noise(ground_noise, (x + origin_x) * 1.7 + 5000.0, (z + origin_z) * 1.7 - 3000.0) : 0.0;
 }
 
 bool Land::is_wild(double x, double z) const {
-	return std::max(std::fabs(x), std::fabs(z)) >= core;
+	return std::max(std::fabs(x + origin_x), std::fabs(z + origin_z)) >= core;
 }
 
 double Land::wild_forest(const Tile &tile, double x, double z) const {
-	if (!has_wild || !forest_noise) {
+	if (!has_wild || !forest_noise.source) {
 		return -1.0;
 	}
-	double value = engine.noise(forest_noise, x, z) + edge_noise(x, z) * 0.3 - forest_threshold;
-	double near = 1.0 - smoothstep(0.0, 130.0, std::max(std::fabs(x), std::fabs(z)) - core);
+	double world_x = x + origin_x, world_z = z + origin_z;
+	double value = noise(forest_noise, world_x, world_z) + edge_noise(x, z) * 0.3 - forest_threshold;
+	double near = 1.0 - smoothstep(0.0, 130.0, std::max(std::fabs(world_x), std::fabs(world_z)) - core);
 	if (near > 0.0) {
-		bool wooded = x < -core || z < -core * 0.4;
+		bool wooded = world_x < -core || world_z < -core * 0.4;
 		value = lerpf(value, wooded ? 0.35 : -0.35, near);
 	}
 	Vec2 here = vec(x, z);
@@ -429,7 +543,7 @@ double Land::forest_amount(const Tile &tile, double x, double z) const {
 	if (has_wild && is_wild(x, z)) {
 		return smoothstep(-0.05, 0.05, wild_forest(tile, x, z));
 	}
-	if (!has_forest || !forest_area.has(vec(x, z))) {
+	if (!has_forest || !forest_area.has(vec(x + origin_x, z + origin_z))) {
 		return 0.0;
 	}
 	double edge = edge_noise(x, z);
@@ -575,13 +689,15 @@ bool Land::may_grow(const Layer &layer, const Tile &tile, double x, double z) co
 void Land::find_spots(const Grid &grid, const float *heights, const Layer &layer, const float *free_spots, int64_t free_count,
 		void *rng, std::vector<double> &spots) const {
 	double half = grid.step * 0.5;
-	double end_x = layer.area.x + layer.area.width, end_z = layer.area.y + layer.area.height;
-	int last_x = (int)std::ceil(end_x / layer.spacing), last_z = (int)std::ceil(end_z / layer.spacing);
-	for (int cell_z = (int)std::floor(layer.area.y / layer.spacing); cell_z < last_z; cell_z++) {
-		for (int cell_x = (int)std::floor(layer.area.x / layer.spacing); cell_x < last_x; cell_x++) {
-			engine.seed_from_cell(rng, layer.seed, cell_x, cell_z);
-			double x = (cell_x + engine.randf(rng)) * layer.spacing;
-			double z = (cell_z + engine.randf(rng)) * layer.spacing;
+	// Die Zellen zählen ab der Mitte der Welt, damit der Bewuchs über Zonengrenzen hinweg zusammenpasst.
+	double from_x = layer.area.x + origin_x, from_z = layer.area.y + origin_z;
+	double end_x = from_x + layer.area.width, end_z = from_z + layer.area.height;
+	int64_t last_x = (int64_t)std::ceil(end_x / layer.spacing), last_z = (int64_t)std::ceil(end_z / layer.spacing);
+	for (int64_t cell_z = (int64_t)std::floor(from_z / layer.spacing); cell_z < last_z; cell_z++) {
+		for (int64_t cell_x = (int64_t)std::floor(from_x / layer.spacing); cell_x < last_x; cell_x++) {
+			engine.seed_from_cell(rng, layer.seed, (int32_t)cell_x, (int32_t)cell_z);
+			double x = (cell_x + engine.randf(rng)) * layer.spacing - origin_x;
+			double z = (cell_z + engine.randf(rng)) * layer.spacing - origin_z;
 			if (engine.randf(rng) >= layer.density || !layer.area.has(vec(x, z))) {
 				continue;
 			}

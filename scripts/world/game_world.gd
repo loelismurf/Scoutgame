@@ -19,8 +19,6 @@ const PATH_LIFT_REACH: float = 0.3
 const SNAP_GROUP: StringName = &"snap_to_ground"
 ## So viel Platz bleibt um ein Spielobjekt frei von Bäumen und Büschen.
 const KEEP_CLEAR_RADIUS: float = 3.0
-## Abstand der unsichtbaren Grenze vom Rand der Welt.
-const WORLD_EDGE_MARGIN: float = 2.0
 ## Figuren, die tiefer als so im Boden stecken, werden nach oben geholt …
 const STUCK_TOLERANCE: float = 0.3
 ## … aber nur bis zu dieser Tiefe; darunter greift die Rücksetzung der Figur (fall_reset_height).
@@ -105,7 +103,7 @@ func path_lift_at(position: Vector3) -> float:
 ## Entdeckung zu einem Dorf im offenen Land, z. B. «dorf_3_-2» (null = gibt es nicht).
 func village_discovery(id: String) -> DiscoveryData:
 	var planner: WildPlanner = streamer.sampler.planner if streamer.sampler != null else null
-	var plan: SettlementPlan = planner.settlement_by_id(id) if planner != null else null
+	var plan: SettlementPlan = planner.settlement_by_id(id, WorldPosition.origin) if planner != null else null
 	return Settlement.discovery_of(plan, planner.config) if plan != null else null
 
 
@@ -131,15 +129,10 @@ static func of(node: Node) -> GameWorld:
 	return node.get_tree().get_first_node_in_group(GROUP) as GameWorld if node.is_inside_tree() else null
 
 
-## Hält eine Figur in der begehbaren Welt:
-## - am Rand der Welt eine unsichtbare Grenze (dahinter liegt nur die Fernlandschaft ohne Boden),
-## - steckt sie bis UNSTUCK_DEPTH Meter im Boden (Sprung an einen Ort, alter Spielstand), kommt sie nach oben.
-##   Noch tiefer gilt sie als aus der Welt gefallen – dann setzt die Figur sich selbst zurück.
+## Sorgt dafür, dass eine Figur immer Boden unter den Füssen hat. Steckt sie bis UNSTUCK_DEPTH Meter darin (Sprung an einen Ort, alter
+## Spielstand), kommt sie nach oben. Noch tiefer gilt sie als aus der Welt gefallen – dann setzt die Figur sich selbst zurück.
 func _keep_inside(character: Node3D) -> void:
-	var limit: float = streamer.world_data.half_extent() - WORLD_EDGE_MARGIN
 	var position: Vector3 = character.global_position
-	position.x = clampf(position.x, -limit, limit)
-	position.z = clampf(position.z, -limit, limit)
 	position = _hold_in_tutorial(character, position)
 	streamer.ensure_loaded_at(position)  # Boden sofort da – auch nach einem Sprung an einen fernen Ort
 	var ground: float = _ground_below(position)

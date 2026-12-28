@@ -8,9 +8,6 @@ class_name WildlandData
 extends Resource
 
 @export var seed: int = 4711
-## So viele Zonen reicht das offene Land auf jeder Seite über das Tannental hinaus. 240 sind rund 62 km in jede Richtung; das Land
-## entsteht erst, wenn jemand hinkommt. Viel weiter draussen würden Figuren zittern (Rechengenauigkeit der Engine).
-@export_range(0, 400) var zones: int = 240
 
 @export_group("Gelände")
 ## Grosse Hügel und Täler (langsames Rauschen) und ihre Höhe.

@@ -111,9 +111,6 @@ func _find_view(world: GameWorld) -> Vector2:
 
 func _is_walkable(world: GameWorld, spot: Vector2) -> bool:
 	var sampler: TerrainSampler = world.streamer.sampler
-	var limit: float = world.streamer.world_data.half_extent() - 20.0
-	if maxf(absf(spot.x), absf(spot.y)) > limit:
-		return false
 	var clearance: Array = sampler.path_clearance(spot.x, spot.y)
 	return clearance[0] > 2.0 and sampler.gorge_clearance(spot.x, spot.y) > 4.0 and sampler.pad_clearance(spot.x, spot.y) > 2.0 \
 		and not sampler.is_under_lake(spot.x, spot.y, sampler.height_at(spot.x, spot.y), 0.4) \

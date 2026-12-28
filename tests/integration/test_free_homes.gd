@@ -54,7 +54,7 @@ func _go(x: float, z: float) -> void:
 
 func _clear_trees(place: Vector3, reach: float) -> void:
 	for tree: HarvestSpot in Server.harvest_field().spots_near(place, reach):
-		Server.harvest_field()._set_state(tree.id, {"phase": HarvestField.Phase.CLEARED, "stage": 0, "time_left": 600.0, "yaw": 0.0, "position": tree.transform.origin})
+		Server.harvest_field()._set_state(tree.id, {"phase": HarvestField.Phase.CLEARED, "stage": 0, "time_left": 600.0, "yaw": 0.0, "position": WorldPosition.of(tree.place())})
 	await wait_physics_frames(3)
 
 
@@ -159,7 +159,6 @@ func test_reasons_where_it_does_not_work() -> void:
 	assert_ne(_site_at(_home, 0, 0).problem, "", "nicht auf dem Weg beim Pfadiheim")
 	var eule: Node3D = _main.get_node("World/Interactables/Eule")
 	assert_ne(_site_at(_home, eule.global_position.x, eule.global_position.z).problem, "")
-	assert_string_contains(_site_at(_home, _world.streamer.world_data.half_extent() - 5.0, 0).problem, "Welt")
 	var routes: int = 0
 	for npc: Node in get_tree().get_nodes_in_group(Npc.GROUP):
 		for route: PackedVector2Array in (npc as Npc).daily_routes():

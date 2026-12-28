@@ -54,8 +54,8 @@ verwendet, nie feste Tasten (wichtig für spätere Touch-Steuerung, siehe Techni
    - *Sprungpuffer*: Wer kurz vor der Landung drückt, springt trotzdem.
 6. Fällt die Figur tiefer als `fall_reset_height` unter das Gelände, kommt sie zum Startpunkt zurück.
 
-Steigungen bis 45° sind begehbar (Godot-Standard `floor_max_angle`). Am Rand der Welt hält eine
-unsichtbare Grenze die Figur auf; steckt sie im Boden fest (z. B. nach einem Sprung an einen Ort), holt die
+Steigungen bis 45° sind begehbar (Godot-Standard `floor_max_angle`). Einen Rand hat
+die Welt nicht. Steckt die Figur im Boden fest (z. B. nach einem Sprung an einen Ort), holt die
 Welt sie nach oben (`scripts/world/game_world.gd`).
 
 ## Gehen, Traben, Rennen

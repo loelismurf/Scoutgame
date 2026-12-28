@@ -120,7 +120,7 @@ func test_mushrooms_and_herbs_grow_in_the_landscape() -> void:
 		if spots.is_empty():
 			continue
 		var spot: HarvestSpot = spots[0]
-		_player.restore_transform(world.ground_position(spot.transform.origin + Vector3(0, 0, 0.8), 0.1), 0.0)
+		_player.restore_transform(world.ground_position(spot.place() + Vector3(0, 0, 0.8), 0.1), 0.0)
 		await wait_physics_frames(3)
 		if entry[2] == "pilze":
 			assert_false(Server.request_harvest(PLAYER_ID, spot.id).ok, "Pilze erst ab Naturkenntnisse Stufe 3")
@@ -130,7 +130,7 @@ func test_mushrooms_and_herbs_grow_in_the_landscape() -> void:
 		assert_true(Server.request_harvest(PLAYER_ID, spot.id).ok)
 		assert_eq(_inventory.count(entry[2]), 2, "ein Griff genügt")
 		assert_eq(field.phase_of(spot.id), HarvestField.Phase.GONE)
-		_player.restore_transform(world.ground_position(spot.transform.origin + Vector3(0, 0, 5), 0.1), 0.0)
+		_player.restore_transform(world.ground_position(spot.place() + Vector3(0, 0, 5), 0.1), 0.0)
 		field.advance(spot.data.regrow_seconds)
 		assert_eq(field.phase_of(spot.id), HarvestField.Phase.STANDING, "wächst nach")
 		await wait_seconds(1.0)

@@ -60,7 +60,7 @@ func _visit(target: Vector3) -> void:
 func _zone_count(positions: Array[Vector3]) -> int:
 	var zones: Dictionary = {}
 	for position: Vector3 in positions:
-		zones[_world.streamer.world_data.zone_of(position)] = true
+		zones[_world.streamer.zone_at(position)] = true
 	return zones.size()
 
 

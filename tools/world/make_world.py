@@ -411,7 +411,7 @@ def world_tres():
     def arr(script, ids):
         return 'Array[ExtResource("%s")]([%s])' % (script, ', '.join('SubResource("%s")' % i for i in ids))
     body = ('[resource]\nscript = ExtResource("1_world")\nsize = %s\nzone_size = %s\nwildland = ExtResource("11_wildland")\ngrid_step = 2.0\nfar_grid_step = 32.0\n'
-            'far_ring_zones = 3\nzone_scene_pattern = "res://scenes/world/tannental/zone_{x}_{z}.tscn"\n'
+            'zone_scene_pattern = "res://scenes/world/tannental/zone_{x}_{z}.tscn"\n'
             'bare_areas = Array[Rect2]([%s])\n'
             'noise = SubResource("Noise_ground")\nnoise_amplitude = 3.0\nrelief_noise = SubResource("Noise_relief")\nrelief_amplitude = 0.25\nramps = %s\nhills = %s\npads = %s\npaths = %s\ngorges = %s\nmeadows = %s\n'
             'terrain_material = ExtResource("7_terrain")\nwater_material = ExtResource("8_water")\n'

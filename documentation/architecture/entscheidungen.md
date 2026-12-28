@@ -1644,7 +1644,7 @@ Vorlage für neue Einträge:
   entstehen. Dörfer liegen eher zufällig, haben aber immer eine Strasse.
 - **Eigene Zahl pro Abenteuer** ([Welt und Zonen](welt-und-zonen.md)): gewürfelt beim ersten Start, gespeichert in `world.json`, vom Server an alle geschickt.
   Das Tannental bleibt für alle gleich, denn dort spielt die Geschichte.
-- **62 km in jede Richtung** statt 2 km. Wirklich unendlich geht nicht: Weiter draussen reicht die Rechengenauigkeit der Engine nicht mehr für ruhige Figuren.
+- **62 km in jede Richtung** statt 2 km (seit E-133 ohne Rand). Wirklich unendlich geht nicht: Weiter draussen reicht die Rechengenauigkeit der Engine nicht mehr für ruhige Figuren.
 - **Strassennetz:** relative Nachbarschaft statt «nach Osten und Süden». Das Netz enthält immer den kürzesten Baum über alle Dörfer, darum kann keines
   abgeschnitten sein. Geprüft wird das für mehrere Länder.
 - **Lücken im Belag** waren der häufigste Grund, warum Strassen unterbrochen aussahen (rund 700 Stellen allein beim Tannental): Der Boden ragte durch die
@@ -1736,3 +1736,18 @@ Vorlage für neue Einträge:
 - **Umgebaut wird im Schwarzbild:** Solange ein Gespräch offen ist, wartet die Szene, und die Figuren bleiben.
 - Alternativen: Szene als fertiges Video (gross, eigene Figur fehlt); Instanz hoch über dem Tal (Wald und Himmel müssten nachgebaut werden).
 - Folgen: Die Aufgabe `main_1_4` hat zehn statt zwei Ziele. Alte Spielstände stehen beim Ziel «Geh zum Lager» und spielen die Szene nach.
+
+## E-133: Die Welt hat keinen Rand mehr, die Szene wandert mit der Figur
+
+- Datum: 2026-12-28
+- Entscheid (Entwickler): Wer will, soll 40 Stunden in eine Richtung gehen können, und dort muss alles gleich gut aussehen wie zu Hause. Das ersetzt die 62 km
+  aus E-126.
+- **Warum es einen Rand gab:** Godot speichert Orte mit 32 Bit. Nach 1650 km (40 Stunden im Galopp) sind die kleinsten Schritte 12 cm, die Figur zittert.
+- **Zwei Arten von Stellen** ([Welt und Zonen](welt-und-zonen.md#genaue-stellen-in-der-endlosen-welt)): in der Szene mit 32 Bit nahe bei der Figur, in der Welt mit
+  64 Bit (`WorldPosition`). Ist die Figur weit gegangen, rückt die ganze Szene um ein Vielfaches von 4096 m zurück.
+- **Die Landschaft rechnet ab der Ecke jeder Zone.** Das Rauschen von Godot nimmt nur 32 Bit. Weiter als 8 km von der Mitte rechnet darum ein eigener Nachbau.
+- **Bestehende Abenteuer** behalten ihr Land. Rund ums Tannental weicht es um höchstens einen halben Millimeter ab, 50 km weit draussen können einzelne
+  Häuser und Strassen anders liegen (dort war die alte Rechnung selbst schon ungenau).
+- Alternativen: Godot mit 64 Bit selbst bauen (eigene Engine pflegen, langsamer, Grafikkarten rechnen trotzdem mit 32 Bit); alle Positionen im Spiel mit 64 Bit
+  (Physik, Zeichnen und Animation von Godot nehmen sie nicht an); die Welt hinter dem Rand wiederholen (man fände dieselben Dörfer wieder).
+- Folgen: Wer eine Position speichert, verschickt oder aus `data/` liest, muss umrechnen.

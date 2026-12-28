@@ -14,10 +14,9 @@ func before_all() -> void:
 
 func test_world_has_four_by_four_zones() -> void:
 	assert_eq(_data.zone_count(), 4)
-	assert_eq(_data.zone_of(Vector3(-500, 0, -500)), Vector2i(0, 0))
-	assert_eq(_data.zone_of(Vector3(0, 0, 0)), Vector2i(2, 2))
-	assert_eq(_data.zone_of(Vector3(999_999, 0, -999_999)), Vector2i(243, -240), "ausserhalb: auf den Rand des offenen Landes begrenzt")
-	assert_gt(_data.half_extent(), 60_000.0, "so weit läuft niemand, die Welt ist praktisch endlos")
+	assert_eq(_data.zone_of(-500, -500), Vector2i(0, 0))
+	assert_eq(_data.zone_of(0, 0), Vector2i(2, 2))
+	assert_eq(_data.zone_of(1.0e9, -1.0e9), Vector2i(3_906_252, -3_906_248), "auch eine Million Kilometer weit draussen")
 	assert_eq(_data.zone_rect(Vector2i(2, 2)), Rect2(0, 0, 256, 256))
 
 
@@ -119,8 +118,9 @@ func test_gorge_is_deep_at_the_waterfall_and_ends_flat() -> void:
 func test_surface_height_matches_terrain_triangles() -> void:
 	var result: Dictionary = ZoneBuilder.build(_sampler, Vector2i(2, 1), false, 1.0)
 	var vertices: PackedVector3Array = result.terrain.vertices
+	var start: Vector2 = _data.zone_rect(result.zone).position  # eine Zone zählt ab ihrer Ecke
 	for i: int in range(0, vertices.size(), 997):
-		var corner: Vector3 = vertices[i]
+		var corner: Vector3 = vertices[i] + Vector3(start.x, 0.0, start.y)
 		# Fernansicht: grobes Raster, aber die Ecken liegen auf derselben Höhenfunktion.
 		assert_almost_eq(corner.y, _sampler.height_at(corner.x, corner.z), 0.001)
 
@@ -141,13 +141,14 @@ func test_lake_plants_grow_at_the_right_depth() -> void:
 	var found: Dictionary[String, int] = {}
 	for zone_z: int in [1, 2]:
 		var scatter: Dictionary = ZoneBuilder.build(_sampler, Vector2i(2, zone_z), true, 1.0).scatter
+		var start: Vector2 = _data.zone_rect(Vector2i(2, zone_z)).position
 		for key: String in scatter:
 			var layer: ScatterLayer = _data.scatter_layers[int(key.get_slice(":", 0))]
 			if not layer.grows_in_lake():
 				continue
 			found[layer.name] = found.get(layer.name, 0) + (scatter[key] as Array).size()
 			for transform: Transform3D in scatter[key]:
-				var spot: Vector3 = transform.origin
+				var spot: Vector3 = transform.origin + Vector3(start.x, 0.0, start.y)
 				assert_lt(Vector2(spot.x, spot.z).distance_to(lake.center), lake.radius, "%s am See" % layer.name)
 				if layer.floats:
 					assert_almost_eq(spot.y, lake.water_level, 0.001, "%s schwimmt" % layer.name)
@@ -160,17 +161,20 @@ func test_lake_plants_grow_at_the_right_depth() -> void:
 
 func test_no_trees_on_paths_or_pads() -> void:
 	var result: Dictionary = ZoneBuilder.build(_sampler, Vector2i(2, 1), true, 1.0)
+	var here: TerrainSampler = _sampler.for_zone(result.zone)
+	assert_gt(result.colliders.size(), 10)
 	for trunk: Vector4 in result.colliders:
-		assert_gt(_sampler.pad_clearance(trunk.x, trunk.z), 0.0, "Baum nicht auf ebener Fläche")
-		assert_gt(_sampler.path_clearance(trunk.x, trunk.z)[0], 0.0, "Baum nicht auf dem Weg")
+		assert_gt(here.pad_clearance(trunk.x, trunk.z), 0.0, "Baum nicht auf ebener Fläche")
+		assert_gt(here.path_clearance(trunk.x, trunk.z)[0], 0.0, "Baum nicht auf dem Weg")
 
 
 func test_keep_clear_spots_stay_free() -> void:
 	var sampler: TerrainSampler = TerrainSampler.new(_data)
 	sampler.keep_clear = [Vector3(-100, -300, 40.0)]
 	var result: Dictionary = ZoneBuilder.build(sampler, Vector2i(1, 0), true, 1.0)
+	var start: Vector2 = _data.zone_rect(result.zone).position
 	for trunk: Vector4 in result.colliders:
-		assert_gt(Vector2(trunk.x, trunk.z).distance_to(Vector2(-100, -300)), 40.0)
+		assert_gt((Vector2(trunk.x, trunk.z) + start).distance_to(Vector2(-100, -300)), 40.0)
 
 
 func test_world_data_values_are_sensible() -> void:
@@ -214,9 +218,8 @@ func test_ground_weights_add_up_and_follow_the_landscape() -> void:
 func test_terrain_normals_are_smooth_across_zone_borders() -> void:
 	var left: Dictionary = ZoneBuilder.build(_sampler, Vector2i(1, 1), false, 1.0).terrain
 	var right: Dictionary = ZoneBuilder.build(_sampler, Vector2i(2, 1), false, 1.0).terrain
-	var border_x: float = _data.zone_rect(Vector2i(2, 1)).position.x
-	var left_normals: Dictionary = _normals_at_x(left, border_x)
-	var right_normals: Dictionary = _normals_at_x(right, border_x)
+	var left_normals: Dictionary = _normals_at_x(left, _data.zone_size)  # jede Zone zählt ab ihrer eigenen Ecke
+	var right_normals: Dictionary = _normals_at_x(right, 0.0)
 	assert_gt(left_normals.size(), 3)
 	for z: float in left_normals:
 		assert_true((left_normals[z] as Vector3).is_equal_approx(right_normals[z]), "gleiche Normale am Rand z=%s" % z)
@@ -230,10 +233,11 @@ func test_path_edges_match_the_ground_below() -> void:
 	var vertices: PackedVector3Array = ground.vertices
 	var colors: PackedColorArray = ground.colors
 	var path_layer: int = _data.ground_layer_index(&"weg")
+	var here: TerrainSampler = _sampler.for_zone(result.zone)
 	var edge_checked: int = 0
 	for i: int in range(0, vertices.size(), 37):
 		var vertex: Vector3 = vertices[i]
-		var look: Dictionary = ZoneBuilder.surface_look(_sampler, vertex.x, vertex.z)
+		var look: Dictionary = ZoneBuilder.surface_look(here, vertex.x, vertex.z)
 		var below: Color = ZoneBuilder._weights_color(look.weights, 0)
 		var is_path_center: bool = path_layer < 4 and is_equal_approx(colors[i][path_layer], 1.0) \
 			or path_layer >= 4 and is_equal_approx((ground.custom0 as PackedFloat32Array)[i * 4 + path_layer - 4], 1.0)
@@ -267,11 +271,26 @@ func test_no_grass_grows_through_the_roads() -> void:
 		assert_eq(gaps, 0, road.name)
 
 
+## Auch eine Million Kilometer weit draussen passen zwei Zonen ohne Spalt aneinander, und nichts ist grob gerundet.
+func test_zones_fit_together_a_million_kilometres_away() -> void:
+	var far := Vector2i(3_906_000, -3_906_000)
+	var side: float = _data.zone_size
+	var left: Dictionary = ZoneBuilder.build(_sampler, far, true, 0.0)
+	var right: Dictionary = ZoneBuilder.build(_sampler, far + Vector2i.RIGHT, true, 0.0)
+	var heights: Dictionary[float, bool] = {}
+	for step: int in int(side / _data.grid_step) + 1:
+		var z: float = step * _data.grid_step
+		var here: float = ZoneBuilder.grid_height(left.terrain.vertices, left.rect, _data.grid_step, side, z)
+		assert_almost_eq(ZoneBuilder.grid_height(right.terrain.vertices, right.rect, _data.grid_step, 0.0, z), here, 0.001, "Naht bei z=%s" % z)
+		heights[here] = true
+	assert_gt(heights.size(), 60, "der Boden verläuft fein, nicht in Stufen")
+
+
 ## In der Ferne sind die Strassen Teil des groben Bodens, sonst hörten sie am Rand der geladenen Zonen auf.
 func test_far_landscape_shows_the_roads() -> void:
 	var road: TerrainPath = _sampler.planner.gate_roads()[0]
 	var middle: Vector2 = road.points[road.points.size() / 2]
-	var zone: Vector2i = _data.zone_of(Vector3(middle.x, 0, middle.y))
+	var zone: Vector2i = _data.zone_of(middle.x, middle.y)
 	var terrain: Dictionary = ZoneBuilder.build(_sampler, zone, false, 0.0).terrain
 	var plain: int = int(pow(_data.zone_size / _data.far_grid_step + 1.0, 2.0))
 	assert_gt((terrain.vertices as PackedVector3Array).size(), plain, "Bodenpunkte und dazu die Strasse")

@@ -14,8 +14,6 @@ extends Resource
 @export var grid_step: float = 4.0
 ## Abstand der Geländepunkte in der Fernansicht (immer geladen).
 @export var far_grid_step: float = 32.0
-## So viele Zonen ragt die Fernlandschaft (Berge am Horizont) über die Welt hinaus.
-@export var far_ring_zones: int = 3
 ## Pfad der Zonen-Szenen mit Gebäuden; {x} und {z} werden durch die Zonennummer ersetzt.
 @export var zone_scene_pattern: String = "res://scenes/world/tannental/zone_{x}_{z}.tscn"
 
@@ -84,31 +82,19 @@ func zone_count() -> int:
 	return int(round(size / zone_size))
 
 
-## So viele Zonen kommen auf jeder Seite als offenes Land dazu. Sie haben Nummern unter 0 und ab zone_count().
-func wild_zones() -> int:
-	return wildland.zones if wildland != null else 0
-
-
-## So weit reicht die ganze Welt vom Mittelpunkt nach allen Seiten (Meter).
-func half_extent() -> float:
-	return size * 0.5 + wild_zones() * zone_size
-
-
 ## Nummer einer Bodenschicht (−1, wenn es sie nicht gibt).
 func ground_layer_index(layer_name: StringName) -> int:
 	return ground_layers.find(layer_name)
 
 
-## Zone (Spalte x, Zeile z) für einen Punkt; ausserhalb der Welt wird auf den Rand begrenzt.
-func zone_of(position: Vector3) -> Vector2i:
-	var first: int = -wild_zones()
-	var last: int = zone_count() + wild_zones() - 1
+## Zone (Spalte x, Zeile z) für eine Stelle ab der Mitte der Welt. Einzelne Zahlen statt Vector3: Sie sind überall genau.
+func zone_of(x: float, z: float) -> Vector2i:
 	var half: float = size * 0.5
-	return Vector2i(clampi(int(floor((position.x + half) / zone_size)), first, last),
-		clampi(int(floor((position.z + half) / zone_size)), first, last))
+	return Vector2i(floori((x + half) / zone_size), floori((z + half) / zone_size))
 
 
-## Fläche einer Zone (x, z, Breite, Tiefe) – auch für Zonen ausserhalb der Welt (Fernlandschaft).
+## Fläche einer Zone (x, z, Breite, Tiefe) ab der Mitte der Welt. Die Ecke ist ein Vielfaches der Zonengrösse und darum bis über vier
+## Millionen Kilometer genau.
 func zone_rect(zone: Vector2i) -> Rect2:
 	var half: float = size * 0.5
 	return Rect2(zone.x * zone_size - half, zone.y * zone_size - half, zone_size, zone_size)

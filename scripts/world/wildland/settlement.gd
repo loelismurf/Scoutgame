@@ -125,9 +125,9 @@ func grow(day: int) -> bool:
 func _may_build(index: int) -> bool:
 	if index < _houses_at_load:
 		return true
-	var place: Vector2 = plan.lots[index].place
+	var place: Vector2 = plan.lots[index].place - plan.center
 	for node: Node in get_tree().get_nodes_in_group(Player.LOCAL_GROUP):
-		var human: Vector3 = (node as Node3D).global_position
+		var human: Vector3 = (node as Node3D).global_position - global_position
 		if Vector2(human.x, human.z).distance_to(place) < LOT_FREE_DISTANCE:
 			return false
 	return true
@@ -297,7 +297,8 @@ static func wanted_item(settlement: SettlementPlan, wildland: WildlandData) -> I
 ## Das Dorf an dieser Stelle (null = keines geladen).
 static func at(tree: SceneTree, point: Vector3) -> Settlement:
 	for village: Settlement in tree.get_nodes_in_group(GROUP):
-		if Vector2(point.x, point.z).distance_to(village.plan.center) <= village.plan.radius:
+		var way: Vector3 = point - village.global_position
+		if Vector2(way.x, way.z).length() <= village.plan.radius:
 			return village
 	return null
 
@@ -380,8 +381,10 @@ func _add_signs() -> void:
 	if not plan.neighbours.is_empty():
 		var trail_sign: TrailSign = (load(TRAIL_SIGN_SCENE) as PackedScene).instantiate()
 		trail_sign.name = "Wegweiser"
-		trail_sign.destinations = plan.neighbours.duplicate()
-		trail_sign.position = _local(_beside_roads(_stroll_radius() + 1.0, 4.4))
+		var place: Vector2 = _beside_roads(_stroll_radius() + 1.0, 4.4)
+		for neighbour: String in plan.neighbours:
+			trail_sign.ways[neighbour] = plan.neighbours[neighbour] - plan.center - place
+		trail_sign.position = _local(place)
 		add_child(trail_sign)
 
 

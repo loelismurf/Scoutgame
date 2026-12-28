@@ -72,8 +72,6 @@ static func check_ground(context: Node3D, building: BuildingData, placement: Tra
 	var rules: GameRules = GameData.rules
 	var sampler: TerrainSampler = world.streamer.sampler
 	var origin: Vector3 = placement.origin
-	if maxf(absf(origin.x), absf(origin.z)) > world.streamer.world_data.half_extent() - building.footprint.length():
-		return "Hier ist die Welt zu Ende."
 	if absf(origin.y - sampler.height_at(origin.x, origin.z)) > HEIGHT_TOLERANCE:
 		return "Das muss auf dem Boden stehen."
 	var low: float = INF
@@ -96,7 +94,7 @@ static func check_ground(context: Node3D, building: BuildingData, placement: Tra
 	if high - low > _allowed_difference(building):
 		return "Hier ist es zu steil."
 	var on_plot: bool = zone_for(context.get_tree(), building, placement) != null  # der Abteilungsplatz ist selbst so ein Punkt
-	for spot: Vector3 in sampler.keep_clear:
+	for spot: Vector3 in sampler.free_spots():
 		if not on_plot and _distance_to(building, placement, Vector2(spot.x, spot.y)) < minf(spot.z, rules.object_gap):
 			return "Hier braucht es Platz für die Leute."
 	return _check_village(sampler, footprint_rect(building, placement))
@@ -166,9 +164,7 @@ static func _distance_to(building: BuildingData, placement: Transform3D, point: 
 
 # Dörfer im offenen Land: Mitte und geplante Häuser bleiben frei, auch wenn sie noch nicht gebaut sind.
 static func _check_village(sampler: TerrainSampler, rect: Rect2) -> String:
-	if sampler.planner == null:
-		return ""
-	for plan: SettlementPlan in sampler.planner.settlements_in(rect.grow(80.0)):
+	for plan: SettlementPlan in sampler.settlements_in(rect.grow(80.0)):
 		if plan.center.clamp(rect.position, rect.end).distance_to(plan.center) < GameData.rules.village_center_gap:
 			return "Zu nah an der Dorfmitte."
 		if plan.stable_place.clamp(rect.position, rect.end).distance_to(plan.stable_place) < WildPlanner.STABLE_RADIUS:
@@ -253,7 +249,7 @@ static func _check_trees(tree: SceneTree, building: BuildingData, placement: Tra
 		return ""
 	var trees: int = 0
 	for spot: HarvestSpot in field.spots_near(placement.origin, building.footprint.length() * 0.5 + 1.0):
-		var place := Vector2(spot.transform.origin.x, spot.transform.origin.z)
+		var place := Vector2(spot.place().x, spot.place().z)
 		if spot.data.id.begins_with("baum") and field.phase_of(spot.id) == HarvestField.Phase.STANDING \
 				and _distance_to(building, placement, place) < 0.5:
 			trees += 1

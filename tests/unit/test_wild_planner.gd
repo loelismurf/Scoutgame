@@ -93,15 +93,16 @@ func test_roads_reach_every_village() -> void:
 		var links: Dictionary[Vector2i, Array] = {}
 		for x: int in range(-10, 11):
 			for z: int in range(-10, 11):
-				for road: TerrainPath in planner.roads_from(Vector2i(x, z)):
-					var from: Vector2i = planner._village_at(road.points[0]).cell
-					var to: Vector2i = planner._village_at(road.points[-1]).cell
+				for road: WildPlanner.Road in planner._roads_from(Vector2i(x, z)):
+					var from: Vector2i = planner._village_at(road.cell, road.path.points[0]).cell
+					var to: Vector2i = planner._village_at(road.cell, road.path.points[-1]).cell
 					links.get_or_add(from, []).append(to)
 					links.get_or_add(to, []).append(from)
 		var open: Array[Vector2i] = []
-		for road: TerrainPath in planner.gate_roads():
-			assert_true(_data.wildland.gates.has(road.points[0]), "beginnt genau am Rand")
-			open.append(planner._village_at(road.points[-1]).cell)
+		for road: WildPlanner.Road in planner._roads_from_gates():
+			var start: Vector2 = planner._in_world(road.cell, road.path.points[0])
+			assert_true(Array(_data.wildland.gates).any(func(gate: Vector2) -> bool: return gate.distance_to(start) < 0.001), "beginnt genau am Rand")
+			open.append(planner._village_at(road.cell, road.path.points[-1]).cell)
 		var reached: Dictionary[Vector2i, bool] = {}
 		while not open.is_empty():
 			var cell: Vector2i = open.pop_back()
@@ -119,9 +120,28 @@ func test_neighbours_know_each_other() -> void:
 	for village: SettlementPlan in _villages:
 		assert_gt(village.neighbours.size() + village.entrances.size(), 0, "%s hat eine Strasse" % village.name)
 		for neighbour: String in village.neighbours:
-			var other: SettlementPlan = _planner._village_at(village.neighbours[neighbour])
+			var place: Vector2 = village.neighbours[neighbour]
+			var other: SettlementPlan = _planner._village_at(village.cell, place - _planner._in_world(village.cell, Vector2.ZERO))
 			assert_eq(other.name, neighbour)
 			assert_true(_planner.settlement_in(other.cell).neighbours.has(village.name), "%s und %s" % [village.name, neighbour])
+
+
+## Weit draussen sieht ein Dorf von seiner eigenen Ecke aus genauso fein aus wie nahe beim Tannental.
+func test_villages_are_exact_a_million_kilometres_away() -> void:
+	var origin := Vector2(4096.0 * 244_141, -4096.0 * 244_141)  # rund eine Million Kilometer nach Osten und nach Norden
+	var villages: Array[SettlementPlan] = _planner.settlements_in(Rect2(-1500, -1500, 3000, 3000), origin)
+	assert_gt(villages.size(), 8)
+	for village: SettlementPlan in villages:
+		assert_lt(village.center.length(), 2600.0, "gemessen ab dem gewünschten Nullpunkt")
+		assert_ne(village.lots[0].place, village.lots[0].place.round(), "keine groben Schritte")
+		var again: SettlementPlan = WildPlanner.new(_data).settlement_by_id(village.id(), origin)
+		assert_eq([again.name, again.center, again.height], [village.name, village.center, village.height])
+	var step := Vector2(4096.0, 0.0)
+	var moved: Array[SettlementPlan] = _planner.settlements_in(Rect2(-1500 - step.x, -1500, 3000, 3000), origin + step)
+	assert_eq(moved.map(func(plan: SettlementPlan) -> String: return plan.id()), villages.map(func(plan: SettlementPlan) -> String: return plan.id()),
+		"von einem anderen Nullpunkt aus stehen dieselben Dörfer da")
+	for index: int in villages.size():
+		assert_lt((moved[index].center + step).distance_to(villages[index].center), 0.001)
 
 
 ## Jedes Abenteuer hat sein eigenes Land, und es hört nicht auf.

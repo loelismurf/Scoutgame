@@ -5,6 +5,9 @@
 # Der Boden ist ein Raster mit «grid_step» Metern Abstand; jedes Rasterfeld besteht aus zwei Dreiecken
 # (Diagonale von oben rechts nach unten links). surface_height() liefert genau die Höhe dieser Dreiecke.
 #
+# Alle Stellen im Ergebnis zählen ab der Ecke der Zone, nicht ab der Mitte der Welt: So sind sie überall gleich genau. Der Node der Zone
+# steht an der Ecke (WorldStreamer).
+#
 # Jeder Rasterpunkt bekommt eine weiche Normale (aus den Nachbarhöhen, auch über Zonengrenzen hinweg) und
 # die Anteile der Bodenschichten (TerrainSampler.ground_weights). Für den Boden-Shader werden die Anteile
 # der Schichten 0–3 als Vertex-Farbe (colors) und 4–7 als CUSTOM0 (custom0) mitgegeben.
@@ -46,7 +49,9 @@ const FREE_SQUARE: float = 8.0
 static func build(sampler: TerrainSampler, zone: Vector2i, detailed: bool, vegetation_density: float,
 		plant_block: float = CHUNK_SIZE, extra_layers: Array[ScatterLayer] = []) -> Dictionary:
 	var data: WorldData = sampler.data
-	var rect: Rect2 = data.zone_rect(zone)
+	if sampler.origin != data.zone_rect(zone).position:
+		sampler = sampler.for_zone(zone)
+	var rect := Rect2(0.0, 0.0, data.zone_size, data.zone_size)
 	var step: float = data.grid_step if detailed else data.far_grid_step
 	var land: PackedFloat64Array = NativeCore.describe(sampler, rect, step)  # leer = GDScript rechnet
 	var heights: PackedFloat32Array = _height_grid(sampler, rect, step, land)
@@ -590,7 +595,7 @@ static func _scatter(sampler: TerrainSampler, rect: Rect2, vegetation_density: f
 		plant_block: float, extra_layers: Array[ScatterLayer], land: PackedFloat64Array = []) -> Dictionary:
 	var data: WorldData = sampler.data
 	var instances: Dictionary = {}  # "Schicht:Szene:BlockX:BlockZ" → Array[Transform3D]
-	var plants: Dictionary[Vector2i, PackedStringArray] = {}  # Block in der Welt → Schlüssel der kleinen Pflanzen darin
+	var plants: Dictionary[Vector2i, PackedStringArray] = {}  # Block in der Zone → Schlüssel der kleinen Pflanzen darin
 	var spot_ids: Dictionary = {}  # wie «instances», nur abbaubare Schichten: feste Kennung pro Objekt
 	var colliders: Array[Vector4] = []  # x, y, z, Radius
 	var collider_ids: PackedStringArray = []  # Kennung zu jedem Stamm (leer = nicht abbaubar)
@@ -605,7 +610,7 @@ static func _scatter(sampler: TerrainSampler, rect: Rect2, vegetation_density: f
 		if layer.scenes.is_empty() or (layer.grows_in_lake() and not has_lake) \
 				or (in_wild and layer.in_wildland == ScatterLayer.InWildland.NO):
 			continue
-		var area: Rect2 = rect if in_wild else layer.area.intersection(rect)
+		var area: Rect2 = rect if in_wild else Rect2(layer.area.position - sampler.origin, layer.area.size).intersection(rect)
 		if area.size.x <= 0.0 or area.size.y <= 0.0:
 			continue
 		var is_small: bool = layer.is_small_plant()
@@ -622,10 +627,10 @@ static func _scatter(sampler: TerrainSampler, rect: Rect2, vegetation_density: f
 				var new_key: String = _group_key(layer_index, group)
 				instances[new_key] = lists[group]
 				if is_small:
-					var world_block: Vector2i = Vector2i((rect.position / block).round()) + Vector2i(group.y, group.z)
-					if not plants.has(world_block):
-						plants[world_block] = PackedStringArray()
-					plants[world_block].append(new_key)
+					var place_in_zone := Vector2i(group.y, group.z)
+					if not plants.has(place_in_zone):
+						plants[place_in_zone] = PackedStringArray()
+					plants[place_in_zone].append(new_key)
 			lists[group].append(Transform3D(Basis(Vector3.UP, spots[at + 6]).scaled(Vector3.ONE * size), place))
 			var spot_id: String = ""
 			if layer.harvest != null:
@@ -675,11 +680,14 @@ static func _find_spots(sampler: TerrainSampler, layer: ScatterLayer, area: Rect
 	var nearest := TerrainSampler.NearestPath.new()
 	var tile: TerrainSampler.Tile = null
 	var tile_place: Vector2i = Vector2i.MAX
-	for cell_z: int in range(int(floor(area.position.y / spacing)), int(ceil(area.end.y / spacing))):
-		for cell_x: int in range(int(floor(area.position.x / spacing)), int(ceil(area.end.x / spacing))):
+	# Die Zellen zählen ab der Mitte der Welt, damit der Bewuchs über Zonengrenzen hinweg zusammenpasst.
+	var from_x: float = area.position.x + sampler.origin.x
+	var from_z: float = area.position.y + sampler.origin.y
+	for cell_z: int in range(floori(from_z / spacing), ceili((from_z + area.size.y) / spacing)):
+		for cell_x: int in range(floori(from_x / spacing), ceili((from_x + area.size.x) / spacing)):
 			rng.seed = hash(Vector3i(layer.seed, cell_x, cell_z))
-			var x: float = (cell_x + rng.randf()) * spacing
-			var z: float = (cell_z + rng.randf()) * spacing
+			var x: float = (cell_x + rng.randf()) * spacing - sampler.origin.x
+			var z: float = (cell_z + rng.randf()) * spacing - sampler.origin.y
 			if rng.randf() >= density or not area.has_point(Vector2(x, z)):
 				continue
 			var scene_index: int = rng.randi_range(0, last_scene)

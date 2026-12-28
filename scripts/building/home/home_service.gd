@@ -83,7 +83,7 @@ func request_stake(player_id: int, data: HomePlotData, placement: Transform3D) -
 	project["cells"] = data.cells
 	project["name"] = sign_text
 	project["village"] = site.village.id() if site.village != null else ""
-	project["path"] = Array(site.path).map(func(point: Vector2) -> Array: return [point.x, point.y])
+	project["path"] = Array(site.path).map(WorldPosition.flat_to_list)
 	if old != null:
 		old.move_to(placement)
 		old.set_project(project)

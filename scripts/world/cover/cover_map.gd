@@ -11,8 +11,9 @@ const PIXELS_PER_METER: float = 2.0
 const TRODDEN: float = 2.5
 
 
-## zone_result: Ergebnis von ZoneBuilder.build. Ergebnis: {"heights": Image, "cover": Image}
+## zone_result: Ergebnis von ZoneBuilder.build; der Nullpunkt von «sampler» wird auf die Ecke dieser Zone gelegt. Ergebnis: {"heights": Image, "cover": Image}
 static func build(sampler: TerrainSampler, zone_result: Dictionary) -> Dictionary:
+	sampler = sampler.for_zone(zone_result.zone)
 	var rect: Rect2 = zone_result.rect
 	var vertices: PackedVector3Array = zone_result.terrain.vertices
 	var count: int = int(round(sqrt(vertices.size())))
@@ -29,15 +30,15 @@ static func build(sampler: TerrainSampler, zone_result: Dictionary) -> Dictionar
 		if pad.paved_radius > 0.0:
 			_clear_disc(cover, rect, pad.center, pad.paved_radius)
 	for area: Rect2 in sampler.data.bare_areas:
-		if area.intersects(rect):
-			_clear_house(cover, rect, area.get_center(), area.size * 0.5, 0.0)
+		var here := Rect2(area.position - sampler.origin, area.size)
+		if here.intersects(rect):
+			_clear_house(cover, rect, here.get_center(), here.size * 0.5, 0.0)
 	for lot: TerrainLot in sampler.lots_in(rect):
 		_clear_house(cover, rect, lot.rect.get_center(), lot.rect.size * 0.5, 0.0)
-	if sampler.planner != null:
-		for plan: SettlementPlan in sampler.planner.settlements_in(rect.grow(60.0)):
-			_clear_house(cover, rect, plan.stable_place - Vector2(0.0, 5.4).rotated(-plan.stable_yaw), Vector2(5.2, 2.7), plan.stable_yaw)
-			for lot: SettlementPlan.Lot in plan.lots:
-				_clear_house(cover, rect, lot.place, sampler.data.wildland.houses[lot.house].half_size, lot.yaw)
+	for plan: SettlementPlan in sampler.settlements_in(rect.grow(60.0)):
+		_clear_house(cover, rect, plan.stable_place - Vector2(0.0, 5.4).rotated(-plan.stable_yaw), Vector2(5.2, 2.7), plan.stable_yaw)
+		for lot: SettlementPlan.Lot in plan.lots:
+			_clear_house(cover, rect, lot.place, sampler.data.wildland.houses[lot.house].half_size, lot.yaw)
 	return {"heights": Image.create_from_data(count, count, false, Image.FORMAT_RF, heights.to_byte_array()), "cover": cover}
 
 

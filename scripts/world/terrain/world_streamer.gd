@@ -11,6 +11,10 @@
 #   gerechnet und dann ausgetauscht; Dorf, Leute und Häuser bleiben dabei stehen.
 # - Auf dem Server (auch Solo) zählen alle Spieler, damit Bauregeln überall die Umgebung kennen.
 # Spielobjekte (Figuren, Sammelstellen …) sind NICHT Teil der Zonen – sie bleiben immer geladen.
+#
+# Stellen: Wer von aussen fragt (height_at, zone_at …), meint Punkte der Szene. Der Node jeder Zone steht an ihrer Ecke, und alles darin zählt
+# ab dort. Rückt die Szene der Figur nach (WorldPosition), verschiebt GameWorld die ganze Welt; hier ändert sich nur der Geländerechner
+# (follow_origin).
 class_name WorldStreamer
 extends Node3D
 
@@ -121,7 +125,35 @@ func prepare() -> void:
 
 
 func _new_sampler() -> TerrainSampler:
-	return TerrainSampler.new(world_data, WildPlanner.new(world_data, land) if world_data.wildland != null else null)
+	return TerrainSampler.new(world_data, WildPlanner.new(world_data, land) if world_data.wildland != null else null, WorldPosition.origin)
+
+
+## Die Szene ist gerückt: ab jetzt zählen alle Stellen ab dem neuen Nullpunkt (WorldPosition.origin).
+func follow_origin() -> void:
+	if sampler == null:
+		return
+	sampler = sampler.copy_at(WorldPosition.origin)
+	_path_surface = PathSurface.new(sampler)
+	_frames_to_scan = 0
+	if _plants != null:
+		_plants.look_again()
+
+
+## Zone an diesem Punkt der Szene.
+func zone_at(position: Vector3) -> Vector2i:
+	return world_data.zone_of(position.x + WorldPosition.origin.x, position.z + WorldPosition.origin.y)
+
+
+## Fläche einer Zone in der Szene.
+func zone_area(zone: Vector2i) -> Rect2:
+	var rect: Rect2 = world_data.zone_rect(zone)
+	return Rect2(rect.position - WorldPosition.origin, rect.size)
+
+
+## Hier steht der Node einer Zone: an ihrer Ecke, gemessen ab der Mitte der Welt.
+func corner_of(zone: Vector2i) -> Vector3:
+	var corner: Vector2 = world_data.zone_rect(zone).position
+	return Vector3(corner.x, 0.0, corner.y)
 
 
 ## Wechselt das Land ums Tannental (beim Laden eines Spielstands, beim Beitreten). Alles, was schon steht, entsteht neu.
@@ -245,11 +277,11 @@ func shows_scans() -> bool:
 ## Ecken ihrer Dreiecke, statt das Gelände neu zu rechnen (E-123). Das Ergebnis ist dasselbe.
 func height_at(x: float, z: float) -> float:
 	prepare()
-	var zone: Vector2i = world_data.zone_of(Vector3(x, 0.0, z))
+	var zone: Vector2i = zone_at(Vector3(x, 0.0, z))
 	if _grounds.has(zone) and not _outdated.has(zone):
 		var ground: Dictionary = _grounds[zone]
-		if (ground.rect as Rect2).has_point(Vector2(x, z)):
-			return ZoneBuilder.grid_height(ground.terrain.vertices, ground.rect, world_data.grid_step, x, z)
+		var corner: Vector2 = zone_area(zone).position
+		return ZoneBuilder.grid_height(ground.terrain.vertices, ground.rect, world_data.grid_step, x - corner.x, z - corner.y)
 	return ZoneBuilder.surface_height(sampler, x, z)
 
 
@@ -275,17 +307,17 @@ func _change_lots(id: String, lot: TerrainLot) -> void:
 	var lots: Dictionary[String, TerrainLot] = sampler.lots.duplicate()
 	var areas: Array[Rect2] = []
 	if lots.has(id):
-		areas.append(lots[id].area())
+		areas.append(lots[id].seen_from(WorldPosition.origin).area())
 		lots.erase(id)
 	if lot != null:
-		areas.append(lot.area())
+		areas.append(lot.seen_from(WorldPosition.origin).area())
 		lots[id] = lot
 	sampler.set_lots(lots)
 	_path_surface = PathSurface.new(sampler)
 	_frames_to_scan = 0
 	for zone: Vector2i in _zones:
 		for area: Rect2 in areas:
-			if area.intersects(world_data.zone_rect(zone)):
+			if area.intersects(zone_area(zone)):
 				_outdated[zone] = true
 
 
@@ -300,12 +332,12 @@ func ground_position(position: Vector3, lift: float = 0.0) -> Vector3:
 
 
 func is_loaded_at(position: Vector3) -> bool:
-	return _zones.has(world_data.zone_of(position))
+	return _zones.has(zone_at(position))
 
 
 ## Anteil der Zonen bis «distance» Meter um die Spieler, die schon stehen (0–1).
 func loaded_share(distance: float) -> float:
-	var wanted: Array[Vector2i] = _zones_near(_focus_positions(), minf(distance, load_distance), 0)
+	var wanted: Array[Vector2i] = _zones_near(_focus_positions(), minf(distance, load_distance))
 	if not _started or wanted.is_empty():
 		return 0.0
 	return float(wanted.filter(_is_complete).size()) / wanted.size()
@@ -330,14 +362,14 @@ func harvest_spots_of(zone: Vector2i) -> Array:
 	return _harvest_spots.get(zone, [])
 
 
-## Boden einer geladenen Zone als Zahlen: {"rect": Rect2, "terrain": Dictionary} (leer = nicht geladen).
+## Boden einer geladenen Zone als Zahlen, ab ihrer Ecke: {"zone", "rect": Rect2, "terrain": Dictionary} (leer = nicht geladen).
 func zone_result(zone: Vector2i) -> Dictionary:
 	return _grounds.get(zone, {})
 
 
 ## Lädt die Zone an dieser Stelle sofort (z. B. nach einem Sprung an einen anderen Ort).
 func ensure_loaded_at(position: Vector3) -> void:
-	var zone: Vector2i = world_data.zone_of(position)
+	var zone: Vector2i = zone_at(position)
 	if not _zones.has(zone):
 		_frames_to_scan = 0
 		if not _built.is_empty() and _built.zone == zone:
@@ -393,7 +425,7 @@ func _update() -> void:
 	for zone: Vector2i in _outdated:
 		if not _tasks.has(zone):
 			_start_task(zone)
-	for zone: Vector2i in _zones_near(focus, load_distance, 0):
+	for zone: Vector2i in _zones_near(focus, load_distance):
 		if _tasks.size() >= (ZONE_TASKS if is_hurrying else ZONE_TASKS_PLAYING):
 			break
 		if not _zones.has(zone) and not _tasks.has(zone) and _built.get("zone") != zone:
@@ -401,22 +433,20 @@ func _update() -> void:
 	for zone: Vector2i in _zones.keys():
 		if _distance_to_zone(focus, zone) > load_distance + UNLOAD_MARGIN:
 			_unload_zone(zone)
-	_wanted_collisions = _zones_near(focus, minf(COLLISION_DISTANCE, load_distance), 0).filter(
+	_wanted_collisions = _zones_near(focus, minf(COLLISION_DISTANCE, load_distance)).filter(
 		func(zone: Vector2i) -> bool: return _collisions.has(zone) and not _collisions[zone].is_complete())
 	_order_near_trees(focus)
 	_update_far_landscape(focus)
 
 
-# Zonen, die näher als «reach» bei einem der Punkte liegen – die nächsten zuerst. margin: Zonen über den Weltrand hinaus.
-func _zones_near(focus: Array[Vector3], reach: float, margin: int) -> Array[Vector2i]:
-	var first: int = -world_data.wild_zones() - margin
-	var last: int = world_data.zone_count() + world_data.wild_zones() - 1 + margin
+# Zonen, die näher als «reach» bei einem der Punkte liegen – die nächsten zuerst.
+func _zones_near(focus: Array[Vector3], reach: float) -> Array[Vector2i]:
 	var steps: int = ceili(reach / world_data.zone_size)
 	var distances: Dictionary[Vector2i, float] = {}
 	for position: Vector3 in focus:
-		var middle: Vector2i = world_data.zone_of(position)
-		for x: int in range(maxi(middle.x - steps, first), mini(middle.x + steps, last) + 1):
-			for z: int in range(maxi(middle.y - steps, first), mini(middle.y + steps, last) + 1):
+		var middle: Vector2i = zone_at(position)
+		for x: int in range(middle.x - steps, middle.x + steps + 1):
+			for z: int in range(middle.y - steps, middle.y + steps + 1):
 				var zone: Vector2i = Vector2i(x, z)
 				if not distances.has(zone):
 					var distance: float = _distance_to_zone(focus, zone)
@@ -442,7 +472,7 @@ func _focus_positions() -> Array[Vector3]:
 
 
 func _distance_to_zone(focus: Array[Vector3], zone: Vector2i) -> float:
-	var rect: Rect2 = world_data.zone_rect(zone)
+	var rect: Rect2 = zone_area(zone)
 	var best: float = INF
 	for position: Vector3 in focus:
 		var point: Vector2 = Vector2(position.x, position.z)
@@ -453,7 +483,7 @@ func _distance_to_zone(focus: Array[Vector3], zone: Vector2i) -> float:
 
 func _cache_key(zone: Vector2i) -> String:
 	var lots: PackedStringArray = []
-	for lot: TerrainLot in sampler.lots_in(world_data.zone_rect(zone)):
+	for lot: TerrainLot in sampler.lots_in(zone_area(zone)):
 		lots.append(lot.fingerprint())
 	lots.sort()
 	return "%s|%s|%d|%d|%.2f|%d|%s|%s" % [world_data.resource_path, land.text(), zone.x, zone.y, vegetation_density, int(plant_block), _scanned_nature, ";".join(lots)]
@@ -468,7 +498,7 @@ func _start_task(zone: Vector2i) -> void:
 	var density: float = vegetation_density
 	var block: float = plant_block
 	var extra: Array[ScatterLayer] = _extra_layers()
-	var copy: TerrainSampler = sampler.for_thread() if cached.is_empty() else null
+	var copy: TerrainSampler = sampler.for_zone(zone) if cached.is_empty() else null
 	_tasks[zone] = WorkerThreadPool.add_task(func() -> void:
 		var result: Dictionary = cached
 		if result.is_empty():
@@ -560,7 +590,7 @@ func _finish_zone(zone: Vector2i, ready_zone: Dictionary, built_node: Node3D = n
 		_add_landscape(zone, ready_zone.landscape)
 		add_child(node)
 	_plants.set_zone(zone, result)
-	_grounds[zone] = {"rect": result.rect, "terrain": result.terrain}
+	_grounds[zone] = {"zone": zone, "rect": result.rect, "terrain": result.terrain}
 	if _far_tiles.has(zone):
 		_far_tiles[zone].visible = false
 	zone_loaded.emit(zone)
@@ -592,18 +622,21 @@ func _zone_scene_path(zone: Vector2i) -> String:
 func _create_zone_node(zone: Vector2i) -> Node3D:
 	var root: Node3D = Node3D.new()
 	root.name = "Zone_%d_%d" % [zone.x, zone.y]
+	root.position = corner_of(zone)
 	var scene_path: String = _zone_scene_path(zone)
 	if ResourceLoader.exists(scene_path):
 		var scene: PackedScene = ResourceLoader.load_threaded_get(scene_path) as PackedScene \
 			if ResourceLoader.load_threaded_get_status(scene_path) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE \
 			else load(scene_path) as PackedScene
 		if scene != null:
-			var places: Node = scene.instantiate()
+			var places: Node3D = scene.instantiate()
+			places.position = -root.position  # von Hand gesetzte Orte zählen ab der Mitte der Welt
 			if _scanned_nature:
 				NatureSet.main().show_placed(places, true)
 			root.add_child(places)
-	if sampler.planner != null and sampler.is_wild(world_data.zone_rect(zone).get_center().x, world_data.zone_rect(zone).get_center().y):
-		for plan: SettlementPlan in sampler.planner.settlements_in(world_data.zone_rect(zone)):
+	if sampler.planner != null:
+		var rect: Rect2 = world_data.zone_rect(zone)
+		for plan: SettlementPlan in sampler.planner.settlements_in(Rect2(Vector2.ZERO, rect.size), rect.position):
 			root.add_child(Settlement.create(plan, sampler.planner.config))
 	return root
 
@@ -679,10 +712,10 @@ func _order_near_trees(focus: Array[Vector3]) -> void:
 			_waiting_near.append_array(_near_trees[zone])
 			_near_trees.erase(zone)
 	if _waiting_near.size() > 1:  # die nächsten zuerst; sie stehen am Schluss der Liste
-		_waiting_near = _waiting_near.filter(func(order: Dictionary) -> bool: return is_instance_valid(order.far))
+		_waiting_near = _waiting_near.filter(func(order: Dictionary) -> bool: return is_instance_valid(order.far) and (order.far as Node3D).is_inside_tree())
 		var distances: Dictionary = {}
 		for order: Dictionary in _waiting_near:
-			var place: Vector3 = order.far.position  # Zonen stehen im Ursprung, darum ist das der Ort in der Welt
+			var place: Vector3 = (order.far as Node3D).global_position
 			distances[order.far] = focus.map(func(position: Vector3) -> float: return position.distance_squared_to(place)).min()
 		_waiting_near.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return distances[a.far] > distances[b.far])
 
@@ -728,6 +761,7 @@ func _is_near_enough_to_collide(zone: Vector2i) -> bool:
 # Gibt die abbaubaren Objekte (HarvestSpot) zurück.
 func _add_scatter(parts_out: Array[Node3D], near_out: Array[Dictionary], result: Dictionary) -> Array[HarvestSpot]:
 	var spots: Array[HarvestSpot] = []
+	var corner: Vector2 = world_data.zone_rect(result.zone).position
 	var scatter: Dictionary = result.scatter
 	for key: String in scatter:
 		var parts: PackedStringArray = key.split(":")
@@ -744,6 +778,7 @@ func _add_scatter(parts_out: Array[Node3D], near_out: Array[Dictionary], result:
 			spot.data = layer.harvest
 			spot.scene = _layer_scenes[int(parts[0])][int(parts[1])]
 			spot.transform = transforms[i]
+			spot.corner = corner
 			spots.append(spot)
 		if parts_out.is_empty() or parts_out.back().get_child_count() >= DRAWINGS_PER_PART:
 			parts_out.append(Node3D.new())
@@ -946,11 +981,12 @@ func _update_far_landscape(focus: Array[Vector3]) -> void:
 	_add_next_lake(focus)
 	if _far_tasks.size() >= FAR_TASKS or not _tasks.is_empty():
 		return
-	for zone: Vector2i in _zones_near(focus, far_distance, world_data.far_ring_zones):
+	for zone: Vector2i in _zones_near(focus, far_distance):
 		if _far_tiles.has(zone) or _far_tasks.has(zone):
 			continue
+		var copy: TerrainSampler = sampler.for_zone(zone)
 		_far_tasks[zone] = WorkerThreadPool.add_task(func() -> void:
-			var result: Dictionary = ZoneBuilder.build(sampler.for_thread(), zone, false, 0.0)
+			var result: Dictionary = ZoneBuilder.build(copy, zone, false, 0.0)
 			_results_lock.lock()
 			_far_results[zone] = result
 			_results_lock.unlock(), false, "Fernlandschaft %s" % zone)
@@ -960,7 +996,7 @@ func _update_far_landscape(focus: Array[Vector3]) -> void:
 
 func _add_far_tile(zone: Vector2i, result: Dictionary) -> void:
 	var tile: MeshInstance3D = _mesh_node("Far_%d_%d" % [zone.x, zone.y], _array_mesh(result.terrain), world_data.terrain_material)
-	tile.position.y = -FAR_TERRAIN_DROP
+	tile.position = corner_of(zone) + Vector3.DOWN * FAR_TERRAIN_DROP
 	tile.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	tile.visible = not _zones.has(zone)
 	add_child(tile)
@@ -970,24 +1006,29 @@ func _add_far_tile(zone: Vector2i, result: Dictionary) -> void:
 # Seen warten nicht auf die Landschaft: der nächste zuerst, damit niemand vor einem trockenen Seebecken steht.
 # Höchstens einer pro Aufruf, sonst stockt das Bild.
 func _add_next_lake(focus: Array[Vector3]) -> void:
-	for zone: Vector2i in _zones_near(focus, far_distance, world_data.far_ring_zones):
+	for zone: Vector2i in _zones_near(focus, far_distance):
 		if _far_lakes.has(zone):
 			continue
 		var lakes: Array[Node3D] = []
-		var rect: Rect2 = world_data.zone_rect(zone)
+		var rect: Rect2 = zone_area(zone)
 		for hill: TerrainHill in sampler.lakes_in(rect):
 			if rect.has_point(hill.center):
-				lakes.append(_add_lake(hill))
+				lakes.append(_add_lake(hill, zone, hill.center - rect.position))
 		_far_lakes[zone] = lakes
 		if not lakes.is_empty():
 			return
 
 
-func _add_lake(hill: TerrainHill) -> Node3D:
-	var lake: MeshInstance3D = _mesh_node("Lake_" + hill.name, _lake_mesh(hill.radius), world_data.water_material)
-	lake.position = Vector3(hill.center.x, hill.water_level, hill.center.y)
-	add_child(lake)
-	return lake
+# place: Mitte des Sees ab der Ecke der Zone
+func _add_lake(hill: TerrainHill, zone: Vector2i, place: Vector2) -> Node3D:
+	var root := Node3D.new()
+	root.name = "Lake_" + hill.name
+	root.position = corner_of(zone)
+	var lake: MeshInstance3D = _mesh_node("Water", _lake_mesh(hill.radius), world_data.water_material)
+	lake.position = Vector3(place.x, hill.water_level, place.y)
+	root.add_child(lake)
+	add_child(root)
+	return root
 
 
 # Runde Wasserfläche aus Ringen, fein genug für die Dünung. Farbe 0 sagt dem Shader «See, keine Strömung».

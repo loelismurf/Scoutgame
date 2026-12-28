@@ -73,7 +73,7 @@ func _find_site(plan: SettlementPlan, data: HomePlotData, moving: HomePlot = nul
 			if not site.path.is_empty() and (problem.is_empty() or problem.begins_with("Zuerst roden")):
 				await _go(Vector3(spot.x, 0, spot.y))
 				for tree: HarvestSpot in Server.harvest_field().spots_near(placement.origin, data.side()):
-					Server.harvest_field()._set_state(tree.id, {"phase": HarvestField.Phase.CLEARED, "stage": 0, "time_left": 600.0, "yaw": 0.0, "position": tree.transform.origin})
+					Server.harvest_field()._set_state(tree.id, {"phase": HarvestField.Phase.CLEARED, "stage": 0, "time_left": 600.0, "yaw": 0.0, "position": WorldPosition.of(tree.place())})
 				await wait_physics_frames(3)
 				site = HomeRules.check_site(get_tree(), data, placement, moving)
 				if site.problem.is_empty() and not site.path.is_empty():

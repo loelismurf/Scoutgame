@@ -1,5 +1,8 @@
 # Der Plan eines Dorfes im offenen Land: Name, Lage, Häuser und wann sie entstehen. Reine Daten, gerechnet vom
 # WildPlanner; die sichtbaren Häuser stellt Settlement auf.
+#
+# Alle Stellen (center, lots, stable_place, neighbours, entrances) zählen ab dem Nullpunkt, nach dem gefragt wurde
+# (WildPlanner.settlements_in). Der WildPlanner selbst merkt sich jedes Dorf ab der Mitte seines Feldes.
 class_name SettlementPlan
 extends RefCounted
 
@@ -35,6 +38,31 @@ var stable_yaw: float = 0.0
 var neighbours: Dictionary[String, Vector2] = {}
 ## Hier kommen die Strassen ins Dorf (Punkte am Dorfrand).
 var entrances: PackedVector2Array = []
+
+
+## Dasselbe Dorf, von einem anderen Nullpunkt aus gemessen: alle Stellen um «by» verschoben.
+func moved(by: Vector2) -> SettlementPlan:
+	var copy := SettlementPlan.new()
+	copy.cell = cell
+	copy.name = name
+	copy.kind = kind
+	copy.center = center + by
+	copy.height = height
+	copy.radius = radius
+	copy.rank = rank
+	copy.founded_day = founded_day
+	for lot: Lot in lots:
+		var other := Lot.new()
+		other.house = lot.house
+		other.place = lot.place + by
+		other.yaw = lot.yaw
+		copy.lots.append(other)
+	copy.stable_place = stable_place + by
+	copy.stable_yaw = stable_yaw
+	for other_name: String in neighbours:
+		copy.neighbours[other_name] = neighbours[other_name] + by
+	copy.entrances = Transform2D(0.0, by) * entrances
+	return copy
 
 
 ## Eindeutiger Schlüssel, z. B. «dorf_3_-2» (Entdeckungen, Knotennamen).
