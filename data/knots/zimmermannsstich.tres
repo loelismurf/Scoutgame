@@ -6,10 +6,11 @@
 [sub_resource type="Resource" id="rope_0"]
 script = ExtResource("2_rope")
 path = PackedVector3Array(165, 49, 0, 114, 49, 0, 103, 49, 0, 95, 47, -1, 55, 47, -1, 46, 54, 0, 54, 61, 1, 75, 62, 1, 92, 62, 1, 104, 62, 1, 112, 57, 1.5, 115, 49, 1.5, 111, 40, 0.5, 105, 41, -0.5, 103, 49, -1, 101, 55, 1.7, 98, 62, 2, 94, 66.5, 1.5, 90, 62, 0.1, 86, 57.5, 1.2, 82, 62, 2, 78, 66.5, 1.5, 74, 62, 0.1, 70, 57.5, 1.2, 66, 62, 2, 62, 69, 1.5, 59, 76, 1.5)
-tight_path = PackedVector3Array(167.77, 50.75, 0, 106.35, 50.75, 0, 100.3, 50.75, 0, 95, 49.25, -1, 55, 49.25, -1, 48.8, 54.5, 0, 54, 59.75, 1, 75, 60.5, 1, 92, 60.5, 1, 100.85, 60.5, 1, 105.25, 56.75, 1.5, 106.9, 50.75, 1.5, 104.7, 44, 0.5, 101.4, 44.75, -0.5, 100.3, 50.75, -1, 99.2, 55.25, 1.7, 97.55, 60.5, 2, 94, 63.88, 1.5, 90, 60.5, 0.1, 86, 57.12, 1.2, 82, 60.5, 2, 78, 63.88, 1.5, 74, 60.5, 0.1, 70, 57.12, 1.2, 66, 60.5, 2, 62, 65.75, 1.5, 59, 71, 1.5)
+tight_paths = Array[PackedVector3Array]([PackedVector3Array(167.77, 50.75, 0, 106.35, 50.75, 0, 100.3, 50.75, 0, 95, 49.25, -1, 55, 49.25, -1, 48.8, 54.5, 0, 54, 59.75, 1, 75, 60.5, 1, 92, 60.5, 1, 100.85, 60.5, 1, 105.25, 56.75, 1.5, 106.9, 50.75, 1.5, 104.7, 44, 0.5, 101.4, 44.75, -0.5, 100.3, 50.75, -1, 99.2, 55.25, 1.7, 97.55, 60.5, 2, 94, 63.88, 1.5, 90, 60.5, 0.1, 86, 57.12, 1.2, 82, 60.5, 2, 78, 63.88, 1.5, 74, 60.5, 0.1, 70, 57.12, 1.2, 66, 60.5, 2, 62, 65.75, 1.5, 59, 71, 1.5)])
 start_reach = 1
 color = Color(0.27, 0.56, 0.8, 1)
 width = 3.4
+is_metal = false
 
 [resource]
 script = ExtResource("1_knot")
@@ -22,13 +23,16 @@ prop = 1
 prop_width = 44.0
 prop_x = 75.0
 is_lashing = false
-tighten_step = -1
+prop_center = Vector2(75, 50)
 ropes = Array[ExtResource("2_rope")]([SubResource("rope_0")])
 points = PackedVector2Array(86, 57.5, 111, 40, 75, 91, 59, 76, 75, 62)
 point_labels = Array[String](["darunter zurück", "über das lange Seil", "anziehen", "weiter eindrehen", "um den Stamm"])
 order = PackedInt32Array(4, 1, 0, 3, 2)
 step_ropes = PackedInt32Array(0, 0, 0, 0, -1)
 step_reaches = PackedInt32Array(7, 12, 19, 26, 0)
+step_layouts = PackedInt32Array(0, 0, 0, 0, 1)
+step_groups = PackedInt32Array(0, 1, 2, 3, 4)
+step_shown_from = PackedInt32Array(0, 0, 0, 0, 4)
 step_texts = Array[String](["Führ das Seil hinten um den Stamm und vorne zurück.", "Leg das Ende über das lange Seil.", "Geh unter dem langen Seil zurück und dreh das Ende um sein eigenes Seil.", "Dreh weiter, immer dem Stamm entlang. In echt machst du mindestens sieben Windungen.", "Zieh am langen Seil. Der Stamm klemmt die Windungen fest."])
 reward_xp = 30
 reward_skills = Array[String](["handwerk", "baukunst"])

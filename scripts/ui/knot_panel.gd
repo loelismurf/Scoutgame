@@ -123,8 +123,8 @@ func _select(knot: KnotData) -> void:
 
 
 func _current_step_text() -> String:
-	var done: int = _board.sequence.size()
-	return _knot.step_texts[done] if done < _knot.step_texts.size() else ""
+	var step: int = _knot.next_step(_board.sequence)
+	return _knot.step_texts[step] if step >= 0 else ""
 
 
 func _update_step() -> void:

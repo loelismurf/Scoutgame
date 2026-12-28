@@ -7,12 +7,12 @@ extends Resource
 
 ## Was auf dem Brett liegt, um das der Knoten geknüpft wird.
 ## POLE = senkrecht, TWO_POLES = rechtwinklig gekreuzt, PARALLEL und THREE = nebeneinander, CROSSED = schief gekreuzt,
-## RAIL = waagrecht.
-enum Prop { NONE, POLE, TWO_POLES, PARALLEL, CROSSED, THREE, RAIL }
+## RAIL = waagrecht, TRUNK = Baumstamm von oben gesehen (Mitte: prop_center, Dicke: prop_width).
+enum Prop { NONE, POLE, TWO_POLES, PARALLEL, CROSSED, THREE, RAIL, TRUNK }
 
 ## Grösse des Bretts in Bretteinheiten.
 const BOARD_SIZE: Vector2 = Vector2(150, 100)
-## Schritt ohne Seilende: Der ganze Knoten wird festgezogen (Wert in «step_ropes»).
+## Schritt ohne Seilende: Der Knoten wird zusammengezogen (Wert in «step_ropes»).
 const TIGHTEN: int = -1
 ## Drehung der beiden schief gekreuzten Stangen (Grad, nach links und rechts).
 const CROSSED_DEGREES: float = 18.0
@@ -33,6 +33,8 @@ const THREE_GAP: float = 24.0
 @export var prop_width: float = 22.0
 ## Mitte der senkrechten Stange (Bretteinheiten von links), nur bei POLE.
 @export var prop_x: float = 75.0
+## Mitte des Baumstamms (Bretteinheiten), nur bei TRUNK.
+@export var prop_center: Vector2 = Vector2(75, 50)
 ## Bund (verbindet Stangen) statt Knoten: steht in der Knotenkunde in einer eigenen Gruppe.
 @export var is_lashing: bool = false
 @export var ropes: Array[KnotRope] = []
@@ -44,8 +46,12 @@ const THREE_GAP: float = 24.0
 @export var order: PackedInt32Array = PackedInt32Array()
 ## Welches Seil jeder Schritt bewegt (Index in «ropes»), TIGHTEN = festziehen.
 @export var step_ropes: PackedInt32Array = PackedInt32Array()
-## Bei diesem Schritt (Nummer ab 0) zieht sich alles zusammen, z. B. beim Würgen eines Bundes. -1 = nur beim Festziehen.
-@export var tighten_step: int = -1
+## Wie fest der Knoten nach jedem Schritt ist: 0 = locker, 1, 2, … = Stufe in KnotRope.tight_paths.
+@export var step_layouts: PackedInt32Array = PackedInt32Array()
+## Schritte mit derselben Nummer darf man in beliebiger Reihenfolge machen (sie bewegen verschiedene Seile).
+@export var step_groups: PackedInt32Array = PackedInt32Array()
+## So viele Schritte müssen gemacht sein, bevor der Punkt dieses Schritts erscheint (0 = von Anfang an da).
+@export var step_shown_from: PackedInt32Array = PackedInt32Array()
 ## Bis zu welchem Punkt seines Wegs das Seil nach dem Schritt reicht.
 @export var step_reaches: PackedInt32Array = PackedInt32Array()
 ## Anleitung zu jedem Schritt (gleich viele wie «order»).
@@ -55,28 +61,51 @@ const THREE_GAP: float = 24.0
 @export var reward_skills: Array[String] = ["handwerk"]
 
 
-## Stimmt die geführte Reihenfolge?
+## Stimmt die geführte Reihenfolge? «sequence» = die gewählten Punkte.
 func is_correct(sequence: PackedInt32Array) -> bool:
-	return sequence == order
+	var done := PackedInt32Array()
+	for point_index: int in sequence:
+		if not is_next(done, point_index):
+			return false
+		done.append(point_index)
+	return done.size() == order.size()
 
 
-## Ist dieser Punkt der richtige als Nächstes (nach «done» richtigen Schritten)?
-func is_next(done: int, point_index: int) -> bool:
-	return done < order.size() and order[done] == point_index
+## Darf dieser Punkt als Nächstes kommen? «done» = die schon gewählten Punkte.
+func is_next(done: PackedInt32Array, point_index: int) -> bool:
+	var step: int = order.find(point_index)
+	return step >= 0 and point_index not in done and done.size() >= step_groups.find(step_groups[step])
 
 
-## Bis wohin ein Seil nach «done» Schritten reicht.
-func reach_after(rope_index: int, done: int) -> int:
+## Der nächste Schritt (Nummer ab 0), -1 = fertig. Sind mehrere möglich, der erste davon.
+func next_step(done: PackedInt32Array) -> int:
+	for step: int in order.size():
+		if order[step] not in done:
+			return step
+	return -1
+
+
+## Bis wohin ein Seil reicht, wenn die Punkte «done» gewählt sind.
+func reach_after(rope_index: int, done: PackedInt32Array) -> int:
 	var reach: int = ropes[rope_index].start_reach
-	for step: int in done:
-		if step_ropes[step] == rope_index:
-			reach = step_reaches[step]
+	for step: int in order.size():
+		if step_ropes[step] == rope_index and order[step] in done:
+			reach = maxi(reach, step_reaches[step])
 	return reach
 
 
-## Ist der Knoten nach «done» Schritten festgezogen?
-func is_tight_after(done: int) -> bool:
-	return TIGHTEN in step_ropes.slice(0, done) or (tighten_step >= 0 and done > tighten_step)
+## Wie fest der Knoten ist, wenn die Punkte «done» gewählt sind (0 = locker).
+func layout_after(done: PackedInt32Array) -> int:
+	var layout: int = 0
+	for step: int in order.size():
+		if order[step] in done:
+			layout = maxi(layout, step_layouts[step])
+	return layout
+
+
+## Ist der Punkt gerade auf dem Brett? Gewählte sind weg, manche erscheinen erst, wenn der Knoten so weit ist.
+func is_point_shown(done: PackedInt32Array, point_index: int) -> bool:
+	return point_index not in done and done.size() >= step_shown_from[order.find(point_index)]
 
 
 ## Die Stangen von hinten nach vorne: Rechteck in Bretteinheiten, Höhe und Drehung um die Brettmitte (Bogenmass).

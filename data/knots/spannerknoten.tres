@@ -5,30 +5,43 @@
 
 [sub_resource type="Resource" id="rope_0"]
 script = ExtResource("2_rope")
-path = PackedVector3Array(-15, 26, 0, 4, 26, 0, 14, 26, 0, 24, 26, 0.4, 34, 26, 0.4, 41, 32, 0, 39, 41, 0, 32, 44, 0, 22, 44, 0, 13, 41, 0, 11, 34, 0.6, 13, 25.5, 1.4, 18, 17, 0, 23.5, 17, -0.6, 25, 26, -1, 24, 35, 0.2, 23, 44, 1.2, 20, 57, 0.3, 22, 68, 0.2, 30, 72, 0.2, 37, 67, 0.2, 37, 56, 0.3, 33, 44, 1.2, 32.5, 35, 0.2, 32, 26, -1, 35, 17, -0.4, 46, 14, 0, 90, 14, 0, 116, 16, 0.4, 128, 18, 1, 141, 32, 0, 128, 52, -1, 110, 58, 0, 84, 59, 0, 52, 59, 0, 37, 59, 1.2, 28, 59, 0, 20, 59, -1, 8, 63, 0, 6, 74, 0, 16, 81, 0, 36, 80, 0, 48, 73, 0, 61, 59, 1.4, 63, 48, 0.5, 57, 45, 0, 51, 59, -1.4, 52, 68.5, 1.2, 57, 77, 0.6, 75, 77, 0.6, 80, 68.5, 1.2, 81, 59, -1.4, 75, 45, 0, 69, 48, 0.5, 71, 59, 1.4, 91, 78, -0.6)
-tight_path = PackedVector3Array(-15, 26.8, 0, 10.16, 26.8, 0, 17.36, 26.8, 0, 24.56, 26.8, 0.4, 31.76, 26.8, 0.4, 36.8, 31.6, 0, 35.36, 38.8, 0, 30.32, 41.2, 0, 23.12, 41.2, 0, 16.64, 38.8, 0, 15.2, 33.2, 0.6, 16.64, 26.4, 1.4, 20.24, 19.6, 0, 24.2, 19.6, -0.6, 25.28, 26.8, -1, 24.56, 34, 0.2, 23.84, 41.2, 1.2, 21.68, 57, 0.3, 23.12, 68, 0.2, 28.88, 72, 0.2, 33.92, 67, 0.2, 33.92, 56, 0.3, 31.04, 41.2, 1.2, 30.68, 34, 0.2, 30.32, 26.8, -1, 32.48, 19.6, -0.4, 40.4, 17.2, 0, 90, 14, 0, 116, 16, 0.4, 128, 18, 1, 141, 32, 0, 128, 52, -1, 110, 58, 0, 84, 59, 0, 52, 59, 0, 37, 59, 1.2, 28, 59, 0, 20, 59, -1, 8, 63, 0, 6, 74, 0, 16, 81, 0, 32, 73, 0, 43.4, 68.1, 0, 52.5, 59, 1.4, 53.9, 51.85, 0.5, 49.7, 49.9, 0, 45.5, 59, -1.4, 46.2, 65.17, 1.2, 49.7, 70.7, 0.6, 62.3, 70.7, 0.6, 65.8, 65.17, 1.2, 66.5, 59, -1.4, 62.3, 49.9, 0, 58.1, 51.85, 0.5, 59.5, 59, 1.4, 73.5, 71.35, -0.6)
+path = PackedVector3Array(-15, 26, 0, 4, 26, 0, 14, 26, 0, 24, 26, 0.4, 34, 26, 0.4, 41, 32, 0, 39, 41, 0, 32, 44, 0, 22, 44, 0, 13, 41, 0, 11, 34, 0.6, 13, 25.5, 1.4, 18, 17, 0, 23.5, 17, -0.6, 25, 26, -1, 24, 35, 0.2, 23, 44, 1.2, 22.5, 53, 0.2, 24, 62, 0.2, 30, 66, 0.2, 36, 62, 0.2, 36, 54, 0.3, 33, 44, 1.2, 32.5, 35, 0.2, 32, 26, -1, 35, 17, -0.4, 47, 13, 0, 90, 14, 0, 118, 16, 0.4, 130, 18, 1, 142, 32, 0, 130, 52, -1, 112, 62, 0, 84, 70, 0, 52, 74, 0, 38, 75, 1.2, 34, 76, 0, 31, 77.5, 0, 27.4, 79.5, -1.2, 23, 85, 0, 28, 92, 0, 50, 92, 0, 62.85, 77.5, 0, 72.35, 71, 1.4, 75.2, 14, 1.4, 75.2, 9.5, 0.4, 70.45, 8, 0, 65.7, 14, -1.4, 64.75, 71, -1.4, 66.46, 75.1, 2, 72.35, 80, 0.6, 85.65, 80, 0.6, 91.54, 75.1, 2, 93.25, 71, -1.4, 92.3, 14, -1.4, 87.55, 8, 0, 82.8, 9.5, 0.4, 82.8, 14, 1.4, 85.65, 71, 1.4, 101.8, 80.5, -0.6)
+tight_paths = Array[PackedVector3Array]([PackedVector3Array(-15, 36, 0, 6, 36, 0, 11, 36, 0, 16, 36, 0.4, 21, 36, 0.4, 24.5, 39, 0, 23.5, 43.5, 0, 20, 45, 0, 15, 45, 0, 10.5, 43.5, 0, 9.5, 40, 0.6, 10.5, 35.75, 1.4, 13, 31.5, 0, 15.75, 31.5, -0.6, 16.5, 36, -1, 16, 40.5, 0.2, 15.5, 45, 1.2, 16.5, 49.5, 0.2, 20, 54.5, 0.2, 27, 56, 0.2, 31, 52.5, 0.2, 27, 48.5, 0.3, 21.5, 45, 1.2, 20.5, 40.5, 0.2, 20.3, 36, -1, 22.5, 32.5, -0.4, 33, 35, 0, 90, 40, 0, 118, 42, 0.4, 130, 43, 1, 139.5, 47, 0, 130, 51.5, -1, 112, 52, 0, 84, 53, 0, 56, 53.5, 0, 46, 53.5, 1.2, 40.5, 53, 0, 38.5, 55, 0, 43.5, 57.5, -1.2, 47, 59, 0, 51, 60.5, 0, 57, 62.5, 0, 62.85, 59.7, 0, 72.35, 53.2, 1.4, 75.2, 38.5, 1.4, 75.2, 34, 0.4, 70.45, 32.5, 0, 65.7, 38.5, -1.4, 64.75, 53.2, -1.4, 66.46, 57.3, 2, 72.35, 62.2, 0.6, 85.65, 62.2, 0.6, 91.54, 57.3, 2, 93.25, 53.2, -1.4, 92.3, 38.5, -1.4, 87.55, 32.5, 0, 82.8, 34, 0.4, 82.8, 38.5, 1.4, 85.65, 53.2, 1.4, 101.8, 62.7, -0.6), PackedVector3Array(-15, 36, 0, 6, 36, 0, 11, 36, 0, 16, 36, 0.4, 21, 36, 0.4, 24.5, 39, 0, 23.5, 43.5, 0, 20, 45, 0, 15, 45, 0, 10.5, 43.5, 0, 9.5, 40, 0.6, 10.5, 35.75, 1.4, 13, 31.5, 0, 15.75, 31.5, -0.6, 16.5, 36, -1, 16, 40.5, 0.2, 15.5, 45, 1.2, 16.5, 49.5, 0.2, 20, 54.5, 0.2, 27, 56, 0.2, 31, 52.5, 0.2, 27, 48.5, 0.3, 21.5, 45, 1.2, 20.5, 40.5, 0.2, 20.3, 36, -1, 22.5, 32.5, -0.4, 33, 36.5, 0, 90, 40, 0, 118, 42, 0.4, 130, 43, 1, 139.5, 47, 0, 130, 51.5, -1, 112, 52, 0, 84, 53, 0, 56, 53.5, 0, 46, 53.5, 1.2, 40.5, 53, 0, 38.5, 55, 0, 43.5, 57.5, -1.2, 47, 59, 0, 49, 59, 0, 51.5, 59.5, 0, 53.5, 56.98, 0, 58.5, 53, 1.4, 60, 38.02, 1.4, 60, 35.32, 0.4, 57.5, 34.42, 0, 55, 38.02, -1.4, 54.5, 53, -1.4, 55.4, 55.54, 2, 58.5, 58.48, 0.6, 65.5, 58.48, 0.6, 68.6, 55.54, 2, 69.5, 53, -1.4, 69, 38.02, -1.4, 66.5, 34.42, 0, 64, 35.32, 0.4, 64, 38.02, 1.4, 65.5, 53, 1.4, 74, 58.78, -0.6)])
 start_reach = 1
 color = Color(0.27, 0.56, 0.8, 1)
 width = 3.0
+is_metal = false
+
+[sub_resource type="Resource" id="rope_1"]
+script = ExtResource("2_rope")
+path = PackedVector3Array(32, 62, 0, 32.77, 62.11, 0, 35.89, 65.22, -1.4, 37.5, 73, 0, 35.89, 80.78, 0, 32, 84, 0, 28.11, 80.78, 0, 26.5, 73, 0, 28.11, 65.22, 1.4, 31.14, 62.14, 0, 31.9, 62, 0)
+tight_paths = Array[PackedVector3Array]([PackedVector3Array(26.5, 54.5, 0, 26.59, 53.8, 0, 30.15, 50.56, -1.4, 39.25, 49.8, 0, 43.78, 51.63, 0, 45.5, 54.5, 0, 43.78, 57.37, 0, 39.25, 59.2, 0, 30.15, 58.44, 1.4, 26.62, 55.28, 1.3, 26.5, 54.59, 1.2), PackedVector3Array(26.5, 54.5, 0, 26.59, 53.8, 0, 30.15, 50.56, -1.4, 39.25, 49.8, 0, 43.78, 51.63, 0, 45.5, 54.5, 0, 43.78, 57.37, 0, 39.25, 59.2, 0, 30.15, 58.44, 1.4, 26.62, 55.28, 1.3, 26.5, 54.59, 1.2)])
+start_reach = 0
+color = Color(0.62, 0.66, 0.7, 1)
+width = 2.4
+is_metal = true
 
 [resource]
 script = ExtResource("1_knot")
 id = "spannerknoten"
-display_name = "Spanner"
+display_name = "Spanner mit Befestigung"
 order_index = 15
 use_text = "Ladungen festbinden, Zeltschnüre und Seile an Bauten abspannen."
 needs = Array[String](["flaschenknoten", "brezelknoten"])
 prop = 1
 prop_width = 14.0
-prop_x = 128.0
+prop_x = 130.0
 is_lashing = false
-tighten_step = 4
-ropes = Array[ExtResource("2_rope")]([SubResource("rope_0")])
-points = PackedVector2Array(36, 80, 20, 59, 110, 58, 32, 26, 18, 17, 91, 78)
-point_labels = Array[String](["zurückziehen und spannen", "durch die Schlaufe", "um den Pfosten", "Bucht durchs Auge", "Auge legen", "abbrezeln"])
-order = PackedInt32Array(4, 3, 2, 1, 0, 5)
-step_ropes = PackedInt32Array(0, 0, 0, 0, 0, 0)
-step_reaches = PackedInt32Array(12, 24, 32, 37, 41, 55)
-step_texts = Array[String](["Beginn mit einem Flaschenknoten im Seil: Leg ein Auge.", "Zieh eine Bucht durch das Auge. Sie ist deine Umlenkrolle.", "Führ das Ende um den Pfosten.", "Steck es durch die Schlaufe des Flaschenknotens.", "Zieh das Ende zurück, bis alles straff ist. Die Schlaufe hilft dir mit doppelter Kraft.", "Halt den Zug und sichere mit einer Brezel, damit sich nichts mehr löst."])
+prop_center = Vector2(75, 50)
+ropes = Array[ExtResource("2_rope")]([SubResource("rope_0"), SubResource("rope_1")])
+points = PackedVector2Array(32, 26, 75, 91, 18, 17, 31.9, 62, 23, 85, 101.8, 62.7, 84, 70, 50, 92)
+point_labels = Array[String](["Bucht durchs Auge", "Brezel festziehen", "Auge legen", "Karabiner einhängen", "durch den Karabiner", "Brezel über beide Seile", "um den Pfosten", "zurückziehen und spannen"])
+order = PackedInt32Array(2, 0, 6, 3, 4, 7, 5, 1)
+step_ropes = PackedInt32Array(0, 0, 0, 1, 0, 0, 0, -1)
+step_reaches = PackedInt32Array(12, 24, 33, 10, 39, 41, 59, 0)
+step_layouts = PackedInt32Array(0, 0, 0, 0, 0, 1, 1, 2)
+step_groups = PackedInt32Array(0, 1, 2, 3, 4, 5, 6, 7)
+step_shown_from = PackedInt32Array(0, 0, 0, 0, 0, 0, 6, 7)
+step_texts = Array[String](["Beginn mit einem Flaschenknoten im Seil: Leg ein Auge.", "Zieh eine Bucht durch das Auge. Das ist die Schlaufe für den Karabiner.", "Führ das Ende um den Pfosten.", "Häng einen Karabiner in die Schlaufe vom Anfang. Er ist deine Umlenkrolle und schont das Seil.", "Steck das Ende durch den Karabiner, nicht durch die Schlaufe.", "Zieh das Ende zurück, bis alles straff ist. Der Karabiner hilft dir mit doppelter Kraft.", "Halt den Zug und sichere mit einer Brezel um beide Seile, die zum Pfosten laufen.", "Zieh die Brezel fest und schieb sie zum Karabiner."])
 reward_xp = 40
 reward_skills = Array[String](["handwerk", "baukunst"])

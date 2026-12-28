@@ -2,6 +2,8 @@
 # Anleitungen von Auge).
 #
 #   & "D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe" --path . -s tests/art/knot_sheet.gd -- --out=C:/Temp/knoten
+#
+# Nur einzelne Knoten: --only=palstek,kreisbund
 extends SceneTree
 
 const CELL: Vector2i = Vector2i(560, 374)
@@ -14,12 +16,15 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var out_dir: String = "user://knoten"
+	var only := PackedStringArray()
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--out="):
 			out_dir = arg.trim_prefix("--out=")
+		if arg.begins_with("--only="):
+			only = arg.trim_prefix("--only=").split(",")
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	for file: String in DirAccess.get_files_at("res://data/knots/"):
-		if file.ends_with(".tres"):
+		if file.ends_with(".tres") and (only.is_empty() or file.get_basename() in only):
 			await _draw_sheet(load("res://data/knots/" + file) as KnotData, out_dir)
 	quit()
 

@@ -37,12 +37,13 @@ var show_hint: bool = false:
 
 var _shake: float = 0.0
 var _hint_time: float = 0.0
-# Wie weit jedes Seil gerade gezeichnet ist (Index auf der glatten Linie) und wie fest der Knoten ist (0–1).
+# Wie weit jedes Seil gerade gezeichnet ist (Index auf der glatten Linie) und wie fest der Knoten ist: 0 = locker,
+# 1 = erste Stufe (KnotRope.tight_paths) … Dazwischen läuft die Bewegung.
 var _shown: PackedFloat32Array = PackedFloat32Array()
-var _tightness: float = 0.0
-var _loose: Array[PackedVector3Array] = []
-var _tight: Array[PackedVector3Array] = []
-var _crossings: Array[Dictionary] = []
+var _layout: float = 0.0
+# Pro Stufe: die glatte Linie jedes Seils und alle Kreuzungen.
+var _smooth: Array = []
+var _crossings: Array = []
 # Für das laufende Bild: Linien in Bildpunkten, z = Höhe.
 var _lines: Array[PackedVector3Array] = []
 var _lengths: Array[PackedFloat32Array] = []  # Länge des Seils bis zu jedem Punkt der Linie
@@ -60,12 +61,14 @@ func start(new_knot: KnotData) -> void:
 	knot = new_knot
 	sequence = PackedInt32Array()
 	show_hint = false
-	_loose.clear()
-	_tight.clear()
-	for rope: KnotRope in knot.ropes:
-		_loose.append(KnotGeometry.smooth(rope.path))
-		_tight.append(KnotGeometry.smooth(rope.path if rope.tight_path.is_empty() else rope.tight_path))
-	_crossings = KnotGeometry.crossings(_loose)
+	_smooth.clear()
+	_crossings.clear()
+	for layout: int in knot.layout_after(knot.order) + 1:
+		var lines: Array[PackedVector3Array] = []
+		for rope: KnotRope in knot.ropes:
+			lines.append(KnotGeometry.smooth(rope.path_at(layout)))
+		_smooth.append(lines)
+		_crossings.append(KnotGeometry.crossings(lines))
 	skip_animation()
 
 
@@ -77,7 +80,7 @@ func is_finished() -> bool:
 func choose_point(point_index: int) -> bool:
 	if knot == null or is_finished():
 		return false
-	if not knot.is_next(sequence.size(), point_index):
+	if not knot.is_next(sequence, point_index):
 		_shake = 0.35
 		mistake.emit()
 		queue_redraw()
@@ -95,8 +98,8 @@ func choose_point(point_index: int) -> bool:
 func skip_animation() -> void:
 	_shown.resize(knot.ropes.size())
 	for index: int in knot.ropes.size():
-		_shown[index] = _target_reach(index, sequence.size())
-	_tightness = 1.0 if knot.is_tight_after(sequence.size()) else 0.0
+		_shown[index] = _target_reach(index, sequence)
+	_layout = knot.layout_after(sequence)
 	queue_redraw()
 
 
@@ -105,13 +108,15 @@ func _process(delta: float) -> void:
 		return
 	var moving: bool = false
 	for index: int in _shown.size():
-		var target: float = _target_reach(index, sequence.size())
+		var target: float = _target_reach(index, sequence)
 		if not is_equal_approx(_shown[index], target):
-			_shown[index] = move_toward(_shown[index], target, ROPE_SPEED * KnotGeometry.SUBDIVISIONS * delta)
+			_shown[index] = target if knot.ropes[index].is_metal \
+				else move_toward(_shown[index], target, ROPE_SPEED * KnotGeometry.SUBDIVISIONS * delta)
 			moving = true
-	# Erst festziehen, wenn die Seile am Ziel sind (auch beim Würgen eines Bundes, KnotData.tighten_step).
-	if not moving and _tightness < 1.0 and knot.is_tight_after(sequence.size()):
-		_tightness = move_toward(_tightness, 1.0, delta / TIGHTEN_SECONDS)
+	# Erst zusammenziehen, wenn die Seile am Ziel sind (KnotData.step_layouts).
+	var target_layout: float = knot.layout_after(sequence)
+	if not moving and _layout < target_layout:
+		_layout = move_toward(_layout, target_layout, delta / TIGHTEN_SECONDS)
 		moving = true
 	if moving or _shake > 0.0 or show_hint:
 		_shake = maxf(_shake - delta, 0.0)
@@ -119,8 +124,13 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
-func _target_reach(rope_index: int, done: int) -> float:
+func _target_reach(rope_index: int, done: PackedInt32Array) -> float:
 	return knot.reach_after(rope_index, done) * KnotGeometry.SUBDIVISIONS
+
+
+# Die gewählten Punkte und dazu der nächste (für den Tipp).
+func _with_next() -> PackedInt32Array:
+	return sequence + PackedInt32Array([knot.order[knot.next_step(sequence)]])
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -131,7 +141,7 @@ func _gui_input(event: InputEvent) -> void:
 		var nearest_distance: float = POINT_RADIUS * 1.6
 		for index: int in knot.points.size():
 			var distance: float = _to_screen(knot.points[index]).distance_to(event.position)
-			if index not in sequence and distance <= nearest_distance:
+			if knot.is_point_shown(sequence, index) and distance <= nearest_distance:
 				nearest = index
 				nearest_distance = distance
 		if nearest >= 0:
@@ -150,6 +160,8 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), BACKGROUND)
 	if knot != null:
 		_update_lines()
+		if knot.prop == KnotData.Prop.TRUNK:
+			_draw_trunk()
 		var lowest: float = -INF
 		for pole: Dictionary in knot.get_poles():
 			if pole.height > lowest:  # gleich hohe Stangen liegen nebeneinander, dazwischen ist kein Seil
@@ -164,13 +176,17 @@ func _draw() -> void:
 func _update_lines() -> void:
 	_lines.clear()
 	_lengths.clear()
-	var tightness: float = smoothstep(0.0, 1.0, _tightness)
-	for index: int in _loose.size():
+	var from_layout: int = mini(floori(_layout), _smooth.size() - 1)
+	var to_layout: int = mini(from_layout + 1, _smooth.size() - 1)
+	var part: float = smoothstep(0.0, 1.0, _layout - from_layout)
+	for index: int in knot.ropes.size():
+		var from: PackedVector3Array = _smooth[from_layout][index]
+		var to: PackedVector3Array = _smooth[to_layout][index]
 		var line := PackedVector3Array()
 		var lengths := PackedFloat32Array()
 		var length: float = 0.0
-		for at: int in _loose[index].size():
-			var point: Vector3 = _loose[index][at].lerp(_tight[index][at], tightness)
+		for at: int in from.size():
+			var point: Vector3 = from[at].lerp(to[at], part)
 			var spot: Vector2 = _to_screen(Vector2(point.x, point.y))
 			if at > 0:
 				length += spot.distance_to(_flat(line[at - 1]))
@@ -203,6 +219,16 @@ func _draw_pole(pole: Dictionary) -> void:
 	draw_set_transform(Vector2.ZERO)
 
 
+# Baumstamm von oben: Rinde, Holz und Jahrringe.
+func _draw_trunk() -> void:
+	var center: Vector2 = _to_screen(knot.prop_center)
+	var radius: float = knot.prop_width * 0.5 * _scale
+	draw_circle(center, radius, WOOD_COLOR.darkened(0.45), true, -1.0, true)
+	draw_circle(center, radius * 0.88, WOOD_COLOR.lightened(0.35), true, -1.0, true)
+	for ring: int in range(1, 5):
+		draw_arc(center + Vector2(ring, -ring) * 0.6, radius * 0.88 * ring / 5.0, 0, TAU, 40, WOOD_COLOR, 1.5, true)
+
+
 # Alle Seilstücke zeichnen, deren Höhe zwischen «from_height» und «to_height» liegt.
 func _draw_ropes(from_height: float, to_height: float) -> void:
 	for index: int in _lines.size():
@@ -215,7 +241,8 @@ func _draw_ropes(from_height: float, to_height: float) -> void:
 			if run_start >= 0 and (not inside or at == last):
 				_draw_strand(index, maxi(run_start - 1, 0), at)
 				run_start = -1
-	for crossing: Dictionary in _crossings:
+	# Beim Zusammenziehen gelten die Kreuzungen der Stufe, die näher liegt.
+	for crossing: Dictionary in _crossings[mini(roundi(_layout), _crossings.size() - 1)]:
 		if crossing.height < from_height or crossing.height >= to_height:
 			continue
 		if crossing.over_at >= _visible_until(crossing.over) or crossing.under_at >= _visible_until(crossing.under):
@@ -227,7 +254,7 @@ func _draw_ropes(from_height: float, to_height: float) -> void:
 func _visible_until(rope_index: int) -> int:
 	var until: float = _shown[rope_index]
 	if show_hint and not is_finished():
-		until = maxf(until, _target_reach(rope_index, sequence.size() + 1))
+		until = maxf(until, _target_reach(rope_index, _with_next()))
 	return mini(int(until), _lines[rope_index].size() - 1)
 
 
@@ -264,6 +291,8 @@ func _draw_strand(rope_index: int, from: int, to: int) -> void:
 	draw_polyline(line, edge, width, true)
 	draw_polyline(line, color, width - 3.0, true)
 	draw_polyline(line, color.lightened(0.25), width * 0.25, true)
+	if rope.is_metal:
+		return
 	for at: int in range(from + 1, to):
 		if floori(_lengths[rope_index][at] / STRAND_GAP) != floori(_lengths[rope_index][at - 1] / STRAND_GAP):
 			var here: Vector2 = _flat(_lines[rope_index][at])
@@ -282,10 +311,10 @@ func _draw_points() -> void:
 	var font: Font = get_theme_default_font()
 	var taken: Array[Rect2] = []
 	for index: int in knot.points.size():
-		if index not in sequence:
+		if knot.is_point_shown(sequence, index):
 			taken.append(Rect2(_to_screen(knot.points[index]), Vector2.ZERO).grow(POINT_RADIUS))
 	for index: int in knot.points.size():
-		if index in sequence:
+		if not knot.is_point_shown(sequence, index):
 			continue
 		var center: Vector2 = _to_screen(knot.points[index])
 		var text: String = tr(knot.point_labels[index])
@@ -296,10 +325,10 @@ func _draw_points() -> void:
 			HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE, TEXT_COLOR)
 	# Die Kreise zuletzt, damit kein Text einen Punkt verdeckt.
 	for index: int in knot.points.size():
-		if index in sequence:
+		if not knot.is_point_shown(sequence, index):
 			continue
 		var color := Color(0.3, 0.22, 0.14)
-		if show_hint and knot.is_next(sequence.size(), index):
+		if show_hint and knot.is_next(sequence, index):
 			color = Color(0.95, 0.5, 0.0).lerp(Color(1, 0.85, 0.2), 0.5 + 0.5 * sin(_hint_time * 8.0))
 		draw_circle(_to_screen(knot.points[index]), POINT_RADIUS, Color(1, 0.98, 0.9, 0.75))
 		draw_arc(_to_screen(knot.points[index]), POINT_RADIUS, 0, TAU, 32, color, 4.0, true)

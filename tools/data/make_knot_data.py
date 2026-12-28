@@ -15,12 +15,13 @@ import random
 import re
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
-PROPS = {"none": 0, "pole": 1, "two_poles": 2, "parallel": 3, "crossed": 4, "three": 5, "rail": 6}
+PROPS = {"none": 0, "pole": 1, "two_poles": 2, "parallel": 3, "crossed": 4, "three": 5, "rail": 6, "trunk": 7}
 BLUE = (0.27, 0.56, 0.80)
 RED = (0.85, 0.33, 0.16)
+STEEL = (0.62, 0.66, 0.70)
 SCARF_RED = (0.78, 0.14, 0.18)
 SCARF_YELLOW = (0.95, 0.76, 0.14)
-TIGHTEN = -1  # Schritt ohne Seilende: festziehen
+TIGHTEN = -1  # Schritt ohne Seilende: zusammenziehen
 TIGHTEN_POINT = (75, 91)
 
 
@@ -45,8 +46,18 @@ def pull(path, center, scale_x, scale_y, radius):
     return result
 
 
-def rope(path, start, color=BLUE, width=4.2, tight=None):
-    return {"path": path, "start": start, "color": color, "width": width, "tight": tight or []}
+def rope(path, start, color=BLUE, width=4.2, tight=None, metal=False):
+    """tight: ein Weg oder eine Liste von Wegen, einer pro Stufe des Zusammenziehens."""
+    stages = [] if not tight else tight if isinstance(tight[0], list) else [tight]
+    assert all(len(stage) == len(path) for stage in stages)
+    return {"path": path, "start": start, "color": color, "width": width, "tight": stages, "metal": metal}
+
+
+def clove(center, scale, mirrored=False, path=None):
+    """Mastwurf an einer senkrechten Stange. center = (Mitte der Stange, Höhe), scale = (quer, hoch).
+    Er beginnt links und endet rechts; mirrored = umgekehrt."""
+    side = -1 if mirrored else 1
+    return [(center[0] + (x - 75) * scale[0] * side, center[1] + (y - 49) * scale[1], z) for x, y, z in path or MASTWURF]
 
 
 # --- Samariterknoten: zwei Schlaufen, die ineinandergreifen. Beide Teile desselben Seils liegen auf derselben Seite.
@@ -197,10 +208,18 @@ def beside(path, distance):
     return result
 
 
-SMALL_ACHTER = [(-15 if x < 0 else 4 + x * 0.8, 50 + (y - 50) * 1.12, z * 1.2) for x, y, z in ACHTER[:-1]]
-ACHTER_OUT = beside(SMALL_ACHTER, 2.4)
-ACHTER_BACK = list(reversed(beside(SMALL_ACHTER, -2.4)))
-DOPPEL_ACHTER = ACHTER_OUT + [(114, 53, 0), (130, 61, 0), (143, 55, 0), (143, 43, 0), (130, 37, 0), (114, 47, 0)] + ACHTER_BACK[:-2] + [(16, 47.6, 0)]
+def doppel_achter(middle, scale, gap):
+    """Der Achter links, rechts die grosse Schlaufe um den Stamm. gap = halber Abstand der beiden Seile."""
+    small = [(-15 if x < 0 else middle + (x - 75) * scale[0], 50 + (y - 50) * scale[1], z * 1.2) for x, y, z in ACHTER[:-1]]
+    right = middle + 43 * scale[0]
+    loop = [(right + (92 - right) * 0.55, 50 + gap + 1.5, 0), (96, 64, 0), (107, 74, 0), (121, 75, 0), (135, 67, 0), (141, 50, 0),
+            (135, 33, 0), (121, 25, 0), (107, 26, 0), (96, 36, 0), (right + (92 - right) * 0.55, 50 - gap - 1.5, 0)]
+    back = list(reversed(beside(small, -gap)))[:-2]
+    return beside(small, gap) + loop + back + [(max(middle - 43 * scale[0] - 12, 6), 50 - gap, 0)]
+
+
+DOPPEL_ACHTER = doppel_achter(47, (0.68, 1.0), 2.1)
+DOPPEL_ACHTER_TIGHT = doppel_achter(56, (0.40, 0.52), 1.6)
 
 # --- Anker: Die Schlaufe liegt um die Stange, beide Enden gehen unter dem Querstück durch.
 ANKER = [(67, 112, 0), (67, 86, 0), (67, 70, -0.2), (67, 58, 0.6), (67, 42, 1), (65, 27, 0), (60, 42, -1), (54, 58, 0), (55, 68, 0.8),
@@ -214,40 +233,75 @@ def anker_tight(path):
 
 # --- Prusik: wie der Anker, aber jede Seite geht zweimal um das dicke Hauptseil.
 HAUPTSEIL = [(x, 40, 0) for x in range(-15, 166, 15)]
-PRUSIK_HALF = [(70, 112, 0), (70, 88, 0), (70, 73, -0.2), (70, 58, 0.6), (70, 40, 1), (68, 25, 0), (64.5, 40, -1), (62, 55, 0), (59.5, 40, 1),
-               (57, 25, 0), (52.5, 40, -1), (48, 58, 0), (50, 71, 0.8), (70, 74, 1.4)]
-PRUSIK = PRUSIK_HALF + [(150 - x, y, z) for x, y, z in reversed(PRUSIK_HALF[1:])]
-PRUSIK[-1] = (80, 94, 0)
+PRUSIK_HEIGHTS = [0, 0, -0.2, 0.6, 1, 0, -1, 0, 1, 0, -1, 0, 0.8, 1.4]
 
 
-def prusik_tight(path):
-    return [(75 + (x - 75) * 0.8, y if y < 45 or y > 92 else 45 + (y - 45) * 0.6 if y <= 75 else 63 + (y - 75) * 1.7, z) for x, y, z in path]
+def prusik(beside_middle, down):
+    """beside_middle = Abstand von der Mitte, down = Höhe auf dem Brett, je für einen Punkt der linken Hälfte."""
+    half = [(75 - x, y, z) for x, y, z in zip(beside_middle, down, PRUSIK_HEIGHTS)]
+    path = half + [(150 - x, y, z) for x, y, z in reversed(half[1:])]
+    path[-1] = (path[-1][0], 94, 0)
+    return path
 
 
-# --- Spanner: Flaschenknoten im Seil, um den Pfosten, durch die Schlaufe zurück, spannen und abbrezeln.
-SPANNER_POLE = 128
-SPANNER = [(-15, 26, 0), (4, 26, 0), (14, 26, 0), (24, 26, 0.4), (34, 26, 0.4), (41, 32, 0), (39, 41, 0), (32, 44, 0), (22, 44, 0),
-           (13, 41, 0), (11, 34, 0.6), (13, 25.5, 1.4), (18, 17, 0), (23.5, 17, -0.6), (25, 26, -1), (24, 35, 0.2), (23, 44, 1.2),
-           (20, 57, 0.3), (22, 68, 0.2), (30, 72, 0.2), (37, 67, 0.2), (37, 56, 0.3), (33, 44, 1.2), (32.5, 35, 0.2), (32, 26, -1),
-           (35, 17, -0.4), (46, 14, 0), (90, 14, 0), (116, 16, 0.4), (128, 18, 1), (141, 32, 0), (128, 52, -1), (110, 58, 0),
-           (84, 59, 0), (52, 59, 0), (37, 59, 1.2), (28, 59, 0), (20, 59, -1), (8, 63, 0), (6, 74, 0), (16, 81, 0), (36, 80, 0)]
-SPANNER_AT = {"flasche": 16, "bucht": 24, "pfosten": 32, "schlaufe": 37, "zurueck": len(SPANNER) - 1}
-SPANNER += [(x, y, z) for x, y, z in half_hitches((46, 59), (1, 1), 1.0)]
-SPANNER_AT["ende"] = len(SPANNER) - 1
+PRUSIK = prusik([5, 5, 5, 5, 5, 7, 10.5, 13, 15.5, 18, 22.5, 27, 25, 5], [112, 88, 73, 58, 40, 25, 40, 55, 40, 25, 40, 58, 71, 74])
+# Festgezogen: Windung an Windung, und das Querstück sitzt direkt am Hauptseil.
+PRUSIK_TIGHT = prusik([1.7, 1.7, 1.7, 1.7, 1.7, 2.6, 3.4, 4.2, 5.1, 6.0, 6.9, 8.6, 7.6, 1.7], [112, 78, 51.6, 47.5, 40, 32.6, 40, 47, 40, 32.6, 40, 47.5, 51.2, 51.8])
+
+# --- Spanner mit Befestigung: Flaschenknoten im Seil, um den Pfosten, durch einen Karabiner in der Schlaufe zurück, spannen und
+# über beide Seile abbrezeln.
+SPANNER_POLE = 130
+SPANNER_EYE = [(-15, 26, 0), (4, 26, 0), (14, 26, 0), (24, 26, 0.4), (34, 26, 0.4), (41, 32, 0), (39, 41, 0), (32, 44, 0), (22, 44, 0),
+               (13, 41, 0), (11, 34, 0.6), (13, 25.5, 1.4), (18, 17, 0), (23.5, 17, -0.6), (25, 26, -1), (24, 35, 0.2), (23, 44, 1.2)]
 
 
-def spanner_tight(path):
-    """Alles rutscht zusammen: der Flaschenknoten wird klein, die halben Schläge sitzen direkt daneben."""
-    result = []
-    for i, (x, y, z) in enumerate(path):
-        if i <= 26:
-            x, y = 26 + (x - 26) * (0.72 if x > 0 else 1), y if y > 44 else 30 + (y - 30) * 0.8
-        elif i > SPANNER_AT["zurueck"]:
-            x, y = 42 + (x - 46) * 0.7, 59 + (y - 59) * 0.65
-        elif i == SPANNER_AT["zurueck"]:
-            x, y = 32, 73
-        result.append((x, y, z))
-    return result
+def both_ropes_brezel(start, low, high, size):
+    """Zwei gegengleiche halbe Schläge um zwei Seile zusammen (oben bei high, unten bei low), von links nach rechts."""
+    def spot(du, side, extra, z):
+        return (start + du * size, (low + extra) if side > 0 else (high - extra), z)
+    first = [spot(3, 1, 6.5, 0), spot(13, 1, 0, 1.4), spot(16, -1, 0, 1.4), spot(16, -1, 4.5, 0.4), spot(11, -1, 6, 0), spot(6, -1, 0, -1.4), spot(5, 1, 0, -1.4),
+             spot(6.8, 1, 4.1, 2.0), spot(13, 1, 9, 0.6)]
+    mirror = 2 * start + 40 * size
+    second = [(mirror - x, y, z) for x, y, z in reversed(first)]
+    second[-1] = (mirror - start + 4 * size, low + 9.5, -0.6)  # das lose Ende schaut unter der Schlaufe hervor
+    return first + second
+
+
+def spanner(stage):
+    """stage 0 = locker, 1 = gespannt, 2 = auch die Brezel sitzt."""
+    if stage == 0:
+        eye = SPANNER_EYE
+        bight = [(22.5, 53, 0.2), (24, 62, 0.2), (30, 66, 0.2), (36, 62, 0.2), (36, 54, 0.3), (33, 44, 1.2), (32.5, 35, 0.2), (32, 26, -1), (35, 17, -0.4)]
+        around = [(47, 13, 0), (90, 14, 0), (118, 16, 0.4), (130, 18, 1), (142, 32, 0), (130, 52, -1), (112, 62, 0), (84, 70, 0)]
+        ring, half = (32, 73), (5.5, 11)
+        through = [(52, 74, 0), (38, 75, 1.2), (34, 76, 0), (31, 77.5, 0), (27.4, 79.5, -1.2), (23, 85, 0), (28, 92, 0), (50, 92, 0)]
+        low, high = 71, 14
+    else:
+        eye = [(x if x < 0 else 17 + (x - 26) * 0.5, 38 + (y - 30) * 0.5, z) for x, y, z in SPANNER_EYE]
+        bight = [(16.5, 49.5, 0.2), (20, 54.5, 0.2), (27, 56, 0.2), (31, 52.5, 0.2), (27, 48.5, 0.3), (21.5, 45, 1.2), (20.5, 40.5, 0.2), (20.3, 36, -1), (22.5, 32.5, -0.4)]
+        around = [(33, 35, 0), (90, 40, 0), (118, 42, 0.4), (130, 43, 1), (139.5, 47, 0), (130, 51.5, -1), (112, 52, 0), (84, 53, 0)]
+        ring, half = (36, 54.5), (9.5, 5)
+        through = [(56, 53.5, 0), (46, 53.5, 1.2), (40.5, 53, 0), (38.5, 55, 0), (43.5, 57.5, -1.2), (47, 59, 0), (51, 60.5, 0), (57, 62.5, 0)]
+        low, high = 53.2, 38.5
+    brezel = both_ropes_brezel(60, low, high, 0.95) if stage < 2 else both_ropes_brezel(52, low - 0.2, high - 0.8, 0.5)
+    if stage == 2:
+        around = [(x, y + (1.5 if x < 60 else 0), z) for x, y, z in around]
+        through[-2:] = [(49, 59, 0), (51.5, 59.5, 0)]
+        brezel = [(x, y if low >= y >= high else low + (y - low) * 0.6 if y > low else high - (high - y) * 0.6, z) for x, y, z in brezel]
+    path = eye + bight + around + through + brezel
+    reaches = {"auge": 12, "bucht": len(eye) + 7, "pfosten": len(eye + bight + around) - 1, "karabiner": len(eye + bight + around) + 5,
+               "zurueck": len(eye + bight + around + through) - 1, "ende": len(path) - 1}
+    # Der Karabiner: ein Ring, der die Schlaufe und das zurückkommende Seil verbindet. Er liegt abwechselnd vorne und hinten.
+    turns = [(-90, 0), (-82, 0), (-45, -1.4), (0, 0), (45, 0), (90, 0), (135, 0), (180, 0), (225, 1.4), (261, 0), (269, 0)]
+    if stage > 0:  # gespannt liegt er waagrecht: links die Schlaufe, rechts das Seil
+        turns = [(180, 0), (188, 0), (232, -1.4), (290, 0), (325, 0), (360, 0), (395, 0), (430, 0), (488, 1.4), (531, 1.3), (539, 1.2)]
+    carabiner = [(ring[0] + half[0] * math.cos(math.radians(turn)), ring[1] + half[1] * math.sin(math.radians(turn)), z) for turn, z in turns]
+    return path, reaches, carabiner
+
+
+SPANNER, SPANNER_AT, KARABINER = spanner(0)
+SPANNER_STAGES = [spanner(1)[0], spanner(2)[0]]
+KARABINER_STAGES = [spanner(1)[2], spanner(2)[2]]
 
 
 # --- Bünde ---------------------------------------------------------------------------------------------------------------
@@ -263,20 +317,23 @@ def frapping(turns):
     """Würgeschläge: zwischen den Stangen im Kreis um die Seile herum."""
     path = []
     for turn in range(turns):
-        out = turn * 3.2
+        out, lift = turn * 3.2, turn * 0.9  # jeder Schlag liegt etwas über dem davor
         right, left, top, bottom = 98.5 + out, 51.5 - out, 26.5 - out, 73.5 + out
-        path += [(right, bottom - 3, 0), (right, 50, 0), (right, top + 3, 0), (right - 4, top, 0), (75, top, 0),
-                 (left + 4, top, 0), (left, top + 3, 0), (left, 50, 0), (left, bottom - 3, 0), (left + 4, bottom, 0), (75, bottom, 0)]
+        path += [(right, bottom - 3, 0)] + [(x, y, lift) for x, y in [(right, 50), (right, top + 3), (right - 4, top), (75, top),
+                                           (left + 4, top), (left, top + 3), (left, 50), (left, bottom - 3), (left + 4, bottom)]] + [(75, bottom, lift * 2)]
     return path
 
 
-def end_on_crossbar():
-    """Brezel: um die Querstange, dann zwei gegengleiche halbe Schläge um das eigene Seil."""
-    return [(104, 82, 0), (124, 83, 0), (138, 78, 0.6), (142, 64, 1.4), (142, 50, 2), (139, 36, 1.2), (135, 34, 0.6), (131, 40, 0), (130, 50, 0), (130, 60, 0)] \
+def end_on_crossbar(tight):
+    """Brezel: um die Querstange, dann zwei gegengleiche halbe Schläge um das eigene Seil. tight = fest an Bund und Stange."""
+    if tight:
+        return [(101, 67, 2.4), (108, 67.5, 0.6), (119, 66, 0.6), (123, 60, 1.4), (123.5, 50, 2), (122, 40, 1.2), (119, 37.6, 0.6), (116.5, 41, 0), (116.5, 50, 0), (116.5, 59, 0)] \
+            + half_hitches((117, 67.6), (-1, -1), 0.3)
+    return [(104, 82, 2.0), (124, 83, 0), (138, 78, 0.6), (142, 64, 1.4), (142, 50, 2), (139, 36, 1.2), (135, 34, 0.6), (131, 40, 0), (130, 50, 0), (130, 60, 0)] \
         + half_hitches((131, 83), (-1, -1), 0.55)
 
 
-def kreisbund():
+def kreisbund(tight=False):
     path = begin_on_upright()
     reaches = {"mastwurf": len(path) - 1}
     for turn in range(4):
@@ -295,12 +352,12 @@ def kreisbund():
     reaches["runden"] = len(path) - 1
     path += frapping(2)
     reaches["wuergen"] = len(path) - 1
-    path += end_on_crossbar()
+    path += end_on_crossbar(tight)
     reaches["ende"] = len(path) - 1
     return path, reaches
 
 
-def kreuzbund():
+def kreuzbund(tight=False):
     """Übers Kreuz: vorne schräg hinauf, oben hinten durch, vorne schräg nach unten, unten hinten durch."""
     path = begin_on_upright()
     reaches = {"mastwurf": len(path) - 1}
@@ -321,114 +378,189 @@ def kreuzbund():
     reaches["runden"] = len(path) - 1
     path += frapping(2)
     reaches["wuergen"] = len(path) - 1
-    path += end_on_crossbar()
+    path += end_on_crossbar(tight)
     reaches["ende"] = len(path) - 1
     return path, reaches
 
 
 # Stangen nebeneinander (Höhe 0): vorne z = 2, hinten z = -2, Würgeschläge noch weiter vorne und hinten (3,5).
-def end_beside(pole_left, pole_right, base_y=18):
-    """Brezel an der rechten Stange, oben im freien Feld daneben."""
-    return [(pole_right + 14, 42, 0), (min(pole_right + 40, 135), 40, 0), (min(pole_right + 51, 145), 30, 0), (min(pole_right + 42, 136), base_y, 0),
-            (pole_right + 10, base_y, 0.5), ((pole_left + pole_right) / 2, base_y, 2), (pole_left - 3.5, base_y - 5, 0),
-            ((pole_left + pole_right) / 2, base_y - 9, -2), (pole_right + 3, base_y - 9, 0)] \
-        + half_hitches((pole_right + 4, base_y), (1, -1), 0.6)
+def beside_end(pole, y, tight):
+    """Brezel an der rechten Stange, oben über den Windungen. pole = (linker, rechter Rand), y = Höhe."""
+    left, right = pole
+    if tight:
+        return [(right + 6, y + 8.5, 0), (right + 12, y + 8, 0), (right + 16, y + 4, 0), (right + 13, y + 0.3, 0), (right + 3, y, 0.5), ((left + right) / 2, y - 0.4, 2),
+                (left - 1.2, y - 2.6, 0), ((left + right) / 2, y - 4.6, -2), (right + 1.5, y - 4.6, 0.6)] + half_hitches((right + 1.5, y), (1, -1), 0.26)
+    return [(right + 14, y + 25, 0), (min(right + 40, 135), y + 23, 0), (min(right + 51, 145), y + 13, 0), (min(right + 42, 136), y, 0), (right + 10, y, 0.5),
+            ((left + right) / 2, y, 2), (left - 3.5, y - 5, 0), ((left + right) / 2, y - 9, -2), (right + 3, y - 9, 0)] \
+        + half_hitches((right + 4, y), (1, -1), 0.6)
 
 
-def parallelbund():
-    path = [(66.5 + (x - 75) * 0.62, 87 + (y - 49) * 0.4, z) for x, y, z in MASTWURF[:-1]]
+def parallelbund(stage):
+    """stage 0 = Windungen locker, 1 = ganz zusammengezogen, 2 = auch die Brezel sitzt."""
+    pitch, first = (5.0, 77) if stage == 0 else (2.5, 71)
+    path = clove((66.5, 87), (0.62, 0.4), path=MASTWURF[:-1]) if stage == 0 else clove((66.5, 78.5), (0.55, 0.26), path=MASTWURF[:-1])
     path[0] = (-15, path[1][1], path[1][2])
-    path.append((84, 80, 2))
+    path.append((84, first + 3 if stage == 0 else first + 1.6, 2))
     reaches = {"mastwurf": len(path) - 1}
-    y = 77
-    for turn in range(6):
-        path += [(95, y, 0), (91, y - 0.8, -1.3), (75, y - 1.6, -2), (59, y - 2.2, -1.3), (55, y - 2.8, 0), (59, y - 3.4, 1.3),
-                 (75, y - 4, 2), (91, y - 4.8, 1.3)]
+    reach = 20 if stage == 0 else 18.2
+    y = first
+    for turn in range(7):
+        rise = pitch / 5.6
+        path += [(75 + reach, y, 0), (75 + reach - 4, y - 0.8 * rise, -1.3), (75, y - 1.6 * rise, -2), (75 - reach + 4, y - 2.2 * rise, -1.3), (75 - reach, y - 2.8 * rise, 0),
+                 (75 - reach + 4, y - 3.4 * rise, 1.3), (75, y - 4 * rise, 2), (75 + reach - 4, y - 4.8 * rise, 1.3)]
         reaches.setdefault("runde", len(path) - 2)
-        y -= 5.6
-    path += [(95, y, 0), (84, y - 4, -2)]
+        y -= pitch
+    path += [(75 + reach, y, 0), (84, y - (4 if stage == 0 else 2.2), -2)]
     reaches["runden"] = len(path) - 1
+    bottom = first + (5 if stage == 0 else 0.6)
     for turn in range(2):
-        x = 73.6 + turn * 3
-        path += [(x, y - 7, 1.5), (x, y + 6, 3.5), (x, 60, 3.5), (x, 79, 3.5), (x + 1.4, 85.5, 0), (x + 1.6, 79, -3.5), (x + 1.6, 60, -3.5), (x + 1.6, y + 6, -3.5)]
+        x = 72.6 + turn * 3.8 if stage == 0 else 73.2 + turn * 2.45
+        path += [(x, y - 7 if stage == 0 else y - 4, 1.5), (x, y + (6 if stage == 0 else 2), 3.5), (x, (y + bottom) / 2, 3.5), (x, bottom, 3.5),
+                 (x + 1, bottom + (4 if stage == 0 else 3.2), 0), (x + 1.2, bottom, -3.5), (x + 1.2, (y + bottom) / 2, -3.5), (x + 1.2, y + (6 if stage == 0 else 2), -3.5)]
     reaches["wuergen"] = len(path) - 1
-    path += [(86, y - 5, -3)] + end_beside(76.5, 91.5, 17)
+    path += [(86, y - (5 if stage == 0 else 4), -3)]
+    path += beside_end((76.5, 91.5), 17 if stage == 0 else y - 12, stage == 2) if stage != 1 else beside_end((76.5, 91.5), y - 25, False)
     reaches["ende"] = len(path) - 1
     return path, reaches
 
 
-# Zwei Stangen in schiefem Winkel: Ein Seil, dessen Mitte als Mastwurf in der Mitte liegt. Beide Hälften arbeiten sich hinaus.
-def schiefer_bund():
+# Zwei Stangen in schiefem Winkel: Die Mitte des Seils liegt links neben dem Kreuz. Nach oben und nach unten macht jede Hälfte dasselbe:
+# ein ganzer Mastwurf um beide Stangen, dann Windungen nach aussen.
+def schiefer_bund(stage):
+    """stage 0 = locker, 1 = Bund zusammengezogen, 2 = auch der Samariter sitzt."""
+    tight = stage > 0
+
     def edge(y):
-        return 9 + abs(y - 50) * 0.33
+        return 6.5 + abs(y - 50) * 0.33
 
-    def half(sign):
-        # Beide Hälften beginnen Kante an Kante, sonst gälte die Mitte als Kreuzung.
-        path = [(75 + 0.1 * sign, 50 - 0.04 * sign, 3), (75 + 6 * sign, 50 - 2.5 * sign, 3), (75 + edge(46) * sign, 50 - 5 * sign, 0), (75, 50 - 6.5 * sign, -2), (75 - edge(43) * sign, 50 - 6 * sign, 0),
-                (75 - 5 * sign, 50 - 3.8 * sign, 1.8), (75 + 5 * sign, 50 - 7.5 * sign, 1.8)]
-        reaches = [len(path) - 1]
-        y = 50 - 9.5 * sign
-        for _ in range(3):
-            path += [(75 + (edge(y) + 1) * sign, y, 0), (75, y - 2 * sign, -2), (75 - (edge(y) + 1) * sign, y - 3.4 * sign, 0), (75, y - 4.8 * sign, 2)]
-            y -= 6 * sign
-        path.append((75 + (edge(y) + 1.5) * sign, y, 0))
-        reaches.append(len(path) - 1)
-        return path, reaches, y
-
-    upper, upper_at, top = half(1)
-    lower, lower_at, bottom = half(-1)
-    # Würgen: das obere Ende geht zweimal hinten hinunter und vorne hinauf, durch die Lücken zwischen den Stangen.
+    middle, tall, pitch = (36.5, 0.36, 4.6) if not tight else (39.5, 0.25, 2.4)
+    around = edge(middle) + (2 if not tight else 1)
+    # Die vordere Stange hat die Höhe 1: Was vorne liegt, muss darüber, was hinten liegt, unter -1.
+    hitch = [(x, hy, z + 1 if z > 0 else z * 1.8) for x, hy, z in clove((75, middle), (around / 18, tall), path=MASTWURF[1:-1])]
+    half = [(75 - around - 4, 49.98, 0), (75 - around - 4, 47, 0)]  # oben und unten berühren sich nicht ganz, sonst gälte es als Kreuzung
+    half += hitch[1:-1]
+    reaches = [len(half) - 1]
+    y = middle - 24 * tall - (3.6 if not tight else 2.2)
+    half.append((75 + around + (3.5 if not tight else 2.4), middle - 6, 0))
+    for _ in range(3):
+        side = edge(y) + (2 if not tight else 1)
+        inside = side - 2.6
+        half += [(75 + side, y + pitch * 0.2, 0), (75 + inside, y + pitch * 0.05, -1.6), (75, y - pitch * 0.12, -2), (75 - inside, y - pitch * 0.28, -1.6), (75 - side, y - pitch * 0.4, 0),
+                 (75 - inside, y - pitch * 0.48, 1.8), (75, y - pitch * 0.62, 2), (75 + inside, y - pitch * 0.75, 1.8)]
+        y -= pitch
+    half.append((75 + edge(y) + 2.5, y, 0))
+    reaches.append(len(half) - 1)
+    upper, lower = list(half), [(x, 100 - py, z) for x, py, z in half]
+    upper_at, lower_at = list(reaches), list(reaches)
+    top, bottom = y, 100 - y
+    # Zusammenziehen: das obere Ende geht zweimal hinten hinunter und vorne hinauf, durch die Lücken zwischen den Stangen.
     for turn in range(2):
-        x = 73.4 + turn * 3.2
-        upper += [(x, top - 3, -3.5), (x, 38, -3.5), (x, 62, -3.5), (x, bottom + 3, -3.4), (x + 1.6, bottom + 6, 0), (x + 1.6, bottom + 1, 3.6), (x + 1.6, 62, 4.2), (x + 1.6, 38, 4.2), (x + 1.6, top - 1, 3.6), (x + 1.8, top - 6, 0)]
+        x = 73 + turn * 3.4 if not tight else 73.2 + turn * 2.3
+        near = 6 if not tight else 3
+        upper += [(x, top - near / 2, -3.5), (x, 38, -3.5), (x, 62, -3.5), (x, bottom + near / 2, -3.4), (x + 1.2, bottom + near, 0), (x + 1.2, bottom + 1, 3.6),
+                  (x + 1.2, 62, 4.2), (x + 1.2, 38, 4.2), (x + 1.2, top - 1, 3.6), (x + 1.4, top - near, 0)]
     upper_at.append(len(upper) - 1)
+
     # Rechts daneben treffen sich beide Enden zu einem Samariter (liegend, klein).
     def lying(points):
-        return [(126 - (y - 45) * 0.72, 50 + (75 - x) * 0.5 * -1, z) for x, y, z in points]
+        if stage < 2:
+            return [(126 - (py - 45) * 0.72, 50 + (px - 75) * 0.5, z) for px, py, z in points]
+        return [(113 - (py - 45) * 0.62, 50 + (px - 75) * 0.42, z) for px, py, z in pull(points, (75, 50), 0.42, 0.42, 80)]
     red, blue = lying(SAMARITER_BLUE[2:]), lying(SAMARITER_RED[2:])
-    upper += [(94, top - 5, 0), (104, 34, 0)] + red
-    lower += [(75, bottom + 1.5, -2), (56, bottom + 5, 0), (75, bottom + 9.5, 2), (98, 76, 0), (106, 66, 0)] + blue
+    if stage < 2:
+        upper += [(94, top - 1, 0), (104, 34, 0)] + red
+        lower += [(98, 76, 0), (106, 66, 0)] + blue
+    else:
+        upper += [(92, top + 2, 0), (101, 38, 0)] + red
+        lower += [(97, 70, 0), (102, 62, 0)] + blue
     return upper, upper_at, lower, lower_at
 
 
-def dreibeinbund():
-    # Stangen bei x = 45–57, 69–81 und 93–105: vorne, hinten, vorne – und versetzt zurück.
-    path = [(51 + (x - 75) * 0.52, 88 + (y - 49) * 0.36, z) for x, y, z in MASTWURF[:-1]]
+# Dreibein: Stangen bei x = 45–57, 69–81 und 93–105. Das Seil läuft abwechselnd vorne und hinten durch.
+WEAVE_X = [41, 51, 63, 75, 87, 99, 109]
+
+
+def dreibeinbund(stage):
+    """stage 0 = locker, 1 = links zusammengezogen, 2 = ganz zusammengezogen, 3 = auch der Mastwurf am Schluss sitzt."""
+    lines, loose, tight, center = 6, 6.4, 2.45, 58
+
+    def line_y(line, x):
+        """Höhe der Linie. Nach dem ersten Zusammenziehen liegen die Seile links schon beieinander, rechts noch nicht."""
+        part = 0 if stage == 0 else 1 if stage > 1 else min(max((87 - x) / 24, 0), 1)
+        return center + ((lines - 1) / 2 - line) * (loose + (tight - loose) * part)
+
+    start = line_y(0, 51)
+    path = clove((51, start + (13 if stage == 0 else 9)), (0.52, 0.36 if stage == 0 else 0.26), path=MASTWURF[:-1])
     path[0] = (-15, path[1][1], path[1][2])
-    path.append((63, 80, 0))
+    path.append((62, start + (3 if stage == 0 else 2), 0))
     reaches = {"mastwurf": len(path) - 1}
-    y = 78
-    for turn in range(3):
-        path += [(75, y, -2), (87, y - 0.5, 0), (99, y - 1, 2), (109, y - 3.5, 0), (99, y - 6, -2), (87, y - 6.5, 0), (75, y - 7, 2)]
-        reaches.setdefault("hin", len(path) - 4)
-        path += [(63, y - 7.5, 0), (51, y - 8, -2)]
-        reaches.setdefault("runde", len(path) - 1)
-        if turn < 2:
-            path += [(41, y - 10, 0), (51, y - 12, 2), (63, y - 12.5, 0)]
-        y -= 13
-    path += [(41, y + 2, 0), (51, y - 1, 2)]
+    for line in range(lines):
+        to_right = line % 2 == 0
+        # Hin: hinter der mittleren, vor der dritten. Zurück genau umgekehrt.
+        for index in range(3, 6) if to_right else range(5, 0, -1):
+            x = WEAVE_X[index]
+            pole = {1: -2, 3: 2, 5: -2}.get(index, 0)  # auf dem Rückweg
+            path.append((x, line_y(line, x), -pole if to_right else pole))
+        if to_right:
+            path.append((WEAVE_X[6] - (0 if stage < 2 else 2), (line_y(line, 109) + line_y(line + 1, 109)) / 2, 0))
+            reaches.setdefault("hin", len(path) - 1)
+        else:
+            reaches.setdefault("runde", len(path) - 1)
+            following = line_y(line + 1, 51)
+            path += [(WEAVE_X[0] + (0 if stage == 0 else 2), (line_y(line, 41) + following) / 2, 0), (51, following, 2)]
+            if line < lines - 1:
+                path.append((63, line_y(line + 1, 63), 0))
     reaches["runden"] = len(path) - 1
-    top = y - 2
-    for turn in range(2):
-        x = 61.2 + turn * 2.6
-        path += [(x, top + 2, 3), (x, 50, 3.5), (x, 79, 3.5), (x + 1, 86, 0), (x + 1.3, 79, -3.5), (x + 1.3, 50, -3.5), (x + 1.3, top + 2, -3)]
-    path += [(75, top - 3, -2)]
-    for turn in range(2):
-        x = 85.2 + turn * 2.6
-        path += [(x, top + 2, 3), (x, 50, 3.5), (x, 79, 3.5), (x + 1, 86, 0), (x + 1.3, 79, -3.5), (x + 1.3, 50, -3.5), (x + 1.3, top + 2, -3)]
-    reaches["wuergen"] = len(path) - 1
-    path += [(99, top - 2, -2)] + end_beside(93, 105, 16)
+
+    def frap(middle, squeezed):
+        top, bottom = line_y(lines, middle), line_y(-1, middle)
+        near = 3 if not squeezed else 1
+        turns = []
+        for turn in range(2):
+            x = middle - 2.6 + turn * 3.8 if not squeezed else middle - 2 + turn * 2.4
+            turns += [(x, top - near, 1.5), (x, top + 4, 3.5), (x, bottom - 4, 3.5), (x + 0.8, bottom + near, 0), (x + 1.2, bottom - 4, -3.5), (x + 1.2, top + 4, -3.5)]
+        return turns, top - near
+
+    left, top_left = frap(63, stage >= 1)
+    path += left
+    reaches["links"] = len(path) - 1
+    right, top_right = frap(87, stage >= 2)
+    path += [(68, top_left - 2, -3), (75, min(top_left, top_right) - 2.5, -3), (81, top_right - 2, -2.5)] + right
+    reaches["rechts"] = len(path) - 1
+    # Mastwurf an der mittleren Stange, direkt über dem Geflecht: Er kommt von rechts und endet links.
+    if stage < 3:
+        end = clove((75, line_y(lines, 75) - 20), (0.56, 0.42), True, MASTWURF[1:])
+        path += [(88.5, top_right - 4, -1)] + end
+    else:
+        end = clove((75, line_y(lines, 75) - 8.5), (0.46, 0.25), True, MASTWURF[1:])
+        path += [(87, top_right - 1.5, -1)] + end
+    path[-1] = (60.5, path[-2][1] - 0.5, 1)
     reaches["ende"] = len(path) - 1
     return path, reaches
 
 
-KREIS, KREIS_AT = kreisbund()
-KREUZ, KREUZ_AT = kreuzbund()
-PARALLEL, PARALLEL_AT = parallelbund()
-SCHIEF_OBEN, SCHIEF_OBEN_AT, SCHIEF_UNTEN, SCHIEF_UNTEN_AT = schiefer_bund()
-DREIBEIN, DREIBEIN_AT = dreibeinbund()
+def crossbar_stages(bund, *squeezing, **near):
+    """Kreis- und Kreuzbund: zuerst zieht sich der Bund zusammen, am Schluss sitzt auch die Brezel."""
+    loose, reaches = bund()
+    done = bund(True)[0]
+    first_end = reaches["wuergen"] + 1
+    return loose, [squeeze(loose, *squeezing, **near), squeeze(done[:first_end], *squeezing, **near) + done[first_end:]], reaches
 
-# Jeder Schritt: (Seil, Wegpunkt am Ende des Schritts, Text am Punkt, Anleitung).
+
+KREIS, KREIS_STAGES, KREIS_AT = crossbar_stages(kreisbund)
+KREUZ, KREUZ_STAGES, KREUZ_AT = crossbar_stages(kreuzbund, 20, 27, 48, 0.7, near=0.94)
+PARALLEL, PARALLEL_AT = parallelbund(0)
+PARALLEL_STAGES = [parallelbund(stage)[0] for stage in (1, 2)]
+SCHIEF_OBEN, SCHIEF_OBEN_AT, SCHIEF_UNTEN, SCHIEF_UNTEN_AT = schiefer_bund(0)
+SCHIEF_OBEN_STAGES = [schiefer_bund(stage)[0] for stage in (1, 2)]
+SCHIEF_UNTEN_STAGES = [schiefer_bund(stage)[2] for stage in (1, 2)]
+DREIBEIN, DREIBEIN_AT = dreibeinbund(0)
+DREIBEIN_STAGES = [dreibeinbund(stage)[0] for stage in (1, 2, 3)]
+
+# Jeder Schritt: (Seil, Wegpunkt am Ende des Schritts, Text am Punkt, Anleitung) und wenn nötig ein Wörterbuch:
+#   "tighten": True   danach zieht sich der Knoten zusammen, eine Stufe weiter (bei TIGHTEN immer)
+#   "shown": n        der Punkt erscheint erst nach n Schritten (bei TIGHTEN erst, wenn er an der Reihe ist)
+#   "with_last": True darf auch vor dem Schritt davor kommen
 KNOTS = [
     {"id": "samariterknoten", "name": "Samariterknoten", "xp": 20, "skills": ["handwerk", "erste_hilfe"],
      "use": "Flacher Knoten für Verbände und Dreieckstücher. Nie zum Verbinden von Seilen, an denen jemand hängt.",
@@ -439,7 +571,7 @@ KNOTS = [
          (1, 5, "rot darüber und darunter", "Leg das rote Ende über das blaue und zieh es darunter durch."),
          (1, 10, "rot nach oben", "Hol das rote Ende vorne wieder herauf. Das ist ein halber Knoten."),
          (0, 16, "blau hinter rot", "Jetzt umgekehrt: Leg das blaue Ende nach links, hinter dem roten durch."),
-         (1, 16, "durch die blaue Schlaufe", "Führ das rote Ende hinter dem blauen durch und vorne aus der blauen Schlaufe heraus."),
+         (1, 16, "durch die blaue Schlaufe", "Führ das rote Ende hinter dem blauen durch und vorne aus der blauen Schlaufe heraus.", {"with_last": True}),
          (TIGHTEN, 0, "festziehen", "Zieh an allen Enden gleichzeitig. Beide Teile jedes Seils liegen flach nebeneinander."),
      ]},
     {"id": "achterknoten", "name": "Achterknoten", "xp": 20, "skills": ["handwerk"],
@@ -515,12 +647,12 @@ KNOTS = [
      "use": "Feste Schlaufe, die sich nicht zuzieht – Rettungsschlinge.",
      "ropes": [rope(PALSTEK, 1, BLUE, 4.0, pull(PALSTEK, (76, 50), 0.52, 0.55, 58))],
      "steps": [
-         (0, 16, "kleines Auge", "Leg ein kleines Auge: Das Seil liegt über sich selbst. Das Auge ist der Teich, das lange Seil der Baum."),
+         (0, 16, "kleines Auge", "Leg ein kleines Auge: Das Seil liegt über sich selbst."),
          (0, 21, "grosse Schlaufe", "Leg die grosse Schlaufe, so gross, wie du sie brauchst."),
-         (0, 26, "von unten durchs Auge", "Der Frosch kommt von unten aus dem Teich."),
-         (0, 28, "um den Baum", "Er hüpft hinten um den Baum."),
-         (0, 32, "zurück ins Auge", "Und er springt von oben zurück in den Teich."),
-         (TIGHTEN, 0, "festziehen", "Zieh fest. Die grosse Schlaufe bleibt gleich gross."),
+         (0, 26, "von unten durchs Auge", "Steck das Ende von unten durch das kleine Auge herauf."),
+         (0, 28, "hinter dem langen Seil durch", "Geh mit dem Ende hinter dem langen Seil durch. Es muss kein Baum da sein: Gemeint ist das Seil selbst."),
+         (0, 32, "zurück ins Auge", "Steck das Ende von oben zurück durch das kleine Auge, neben das erste Stück."),
+         (TIGHTEN, 0, "festziehen", "Zieh fest. Die grosse Schlaufe bleibt gleich gross. Merkspruch: Der Frosch kommt aus dem Teich, hüpft um den Baum und springt zurück in den Teich."),
      ]},
     {"id": "flaschenknoten", "name": "Päckli / Zauber / Flasche", "xp": 20, "skills": ["handwerk"],
      "use": "Päckli und Zeitungsbündel schnüren, Strickleitern knüpfen. Er steckt auch im Spanner.",
@@ -544,13 +676,14 @@ KNOTS = [
          (TIGHTEN, 0, "festziehen", "Zieh fest und schieb beide Schläge zum Ast. Für mehr Halt brezelst du weiter."),
      ]},
     {"id": "doppelter_achter", "name": "Doppelter Achter", "xp": 30, "skills": ["handwerk"],
-     "use": "Feste Schlaufe, die sich leicht wieder lösen lässt. Verbindet auch zwei Seile.",
-     "ropes": [rope(DOPPEL_ACHTER, 1, BLUE, 3.0, pull(DOPPEL_ACHTER, (64, 50), 0.62, 0.6, 62))],
+     "prop": "trunk", "prop_width": 30, "prop_center": (116, 50), "tighten_point": (56, 88),
+     "use": "Feste Schlaufe um einen Stamm oder eine Stange, die sich leicht wieder lösen lässt. Verbindet auch zwei Seile.",
+     "ropes": [rope(DOPPEL_ACHTER, 1, BLUE, 3.0, DOPPEL_ACHTER_TIGHT)],
      "steps": [
          (0, 9, "Schlaufe legen", "Leg eine Schlaufe."),
          (0, 20, "Achter fertig", "Hinten herum und von vorne durch die Schlaufe: ein lockerer Achterknoten."),
-         (0, 24, "grosse Schlaufe", "Leg eine Schlaufe, so gross, wie du sie brauchst."),
-         (0, 36, "dem Seil nach", "Fahr mit dem Ende genau dem Seil nach, zurück in den Achter."),
+         (0, 27, "um den Stamm", "Leg die grosse Schlaufe um den Stamm und komm zum Achter zurück."),
+         (0, 41, "dem Seil nach", "Fahr mit dem Ende genau dem Seil nach, zurück in den Achter."),
          (0, len(DOPPEL_ACHTER) - 1, "bis zum Anfang", "Bleib immer auf derselben Seite, bis das Ende neben dem langen Seil liegt."),
          (TIGHTEN, 0, "festziehen", "Zieh an allen vier Teilen. Überall liegen zwei Seile sauber nebeneinander."),
      ]},
@@ -578,7 +711,7 @@ KNOTS = [
      ]},
     {"id": "prusikknoten", "name": "Prusik", "xp": 35, "skills": ["handwerk"], "tighten_point": (118, 84),
      "use": "Dünnes Seil an einem dicken Hauptseil. Unter Zug hält er, ohne Zug lässt er sich schieben.",
-     "ropes": [rope(PRUSIK, 1, BLUE, 3.0, prusik_tight(PRUSIK)), rope(HAUPTSEIL, len(HAUPTSEIL) - 1, RED, 11.0)],
+     "ropes": [rope(PRUSIK, 1, BLUE, 3.0, PRUSIK_TIGHT), rope(HAUPTSEIL, len(HAUPTSEIL) - 1, RED, 11.0)],
      "steps": [
          (0, 7, "einmal herum", "Führ das dünne Seil vorne über das Hauptseil und hinten hinunter."),
          (0, 11, "zweites Mal herum", "Mach daneben noch eine Windung, wieder in derselben Richtung."),
@@ -587,75 +720,84 @@ KNOTS = [
          (0, 26, "zweite Windung, dann hinaus", "Noch eine Windung nach innen, dann unter dem Querstück durch."),
          (TIGHTEN, 0, "festziehen", "Leg die vier Windungen sauber nebeneinander und zieh an beiden Enden."),
      ]},
-    {"id": "spannerknoten", "name": "Spanner", "xp": 40, "skills": ["handwerk", "baukunst"], "prop": "pole", "prop_width": 14, "prop_x": SPANNER_POLE,
+    {"id": "spannerknoten", "name": "Spanner mit Befestigung", "xp": 40, "skills": ["handwerk", "baukunst"], "prop": "pole", "prop_width": 14, "prop_x": SPANNER_POLE,
      "use": "Ladungen festbinden, Zeltschnüre und Seile an Bauten abspannen.",
-     "ropes": [rope(SPANNER, 1, BLUE, 3.0, spanner_tight(SPANNER))], "tighten_with": "schlaufe",
+     "ropes": [rope(SPANNER, 1, BLUE, 3.0, SPANNER_STAGES), rope(KARABINER, 0, STEEL, 2.4, KARABINER_STAGES, True)],
      "steps": [
-         (0, 12, "Auge legen", "Beginn mit einem Flaschenknoten im Seil: Leg ein Auge."),
-         (0, SPANNER_AT["bucht"], "Bucht durchs Auge", "Zieh eine Bucht durch das Auge. Sie ist deine Umlenkrolle."),
+         (0, SPANNER_AT["auge"], "Auge legen", "Beginn mit einem Flaschenknoten im Seil: Leg ein Auge."),
+         (0, SPANNER_AT["bucht"], "Bucht durchs Auge", "Zieh eine Bucht durch das Auge. Das ist die Schlaufe für den Karabiner."),
          (0, SPANNER_AT["pfosten"], "um den Pfosten", "Führ das Ende um den Pfosten."),
-         (0, SPANNER_AT["schlaufe"], "durch die Schlaufe", "Steck es durch die Schlaufe des Flaschenknotens."),
-         (0, SPANNER_AT["zurueck"], "zurückziehen und spannen", "Zieh das Ende zurück, bis alles straff ist. Die Schlaufe hilft dir mit doppelter Kraft."),
-         (0, SPANNER_AT["ende"], "abbrezeln", "Halt den Zug und sichere mit einer Brezel, damit sich nichts mehr löst."),
+         (1, len(KARABINER) - 1, "Karabiner einhängen", "Häng einen Karabiner in die Schlaufe vom Anfang. Er ist deine Umlenkrolle und schont das Seil."),
+         (0, SPANNER_AT["karabiner"], "durch den Karabiner", "Steck das Ende durch den Karabiner, nicht durch die Schlaufe."),
+         (0, SPANNER_AT["zurueck"], "zurückziehen und spannen", "Zieh das Ende zurück, bis alles straff ist. Der Karabiner hilft dir mit doppelter Kraft.", {"tighten": True}),
+         (0, SPANNER_AT["ende"], "Brezel über beide Seile", "Halt den Zug und sichere mit einer Brezel um beide Seile, die zum Pfosten laufen.", {"shown": 6}),
+         (TIGHTEN, 0, "Brezel festziehen", "Zieh die Brezel fest und schieb sie zum Karabiner."),
      ]},
-    {"id": "kreisbund", "name": "Kreisbund / Gerüstbund", "xp": 40, "skills": ["handwerk", "baukunst"], "lashing": True, "prop": "two_poles", "prop_width": 16,
+    {"id": "kreisbund", "name": "Kreisbund / Gerüstbund", "xp": 40, "skills": ["handwerk", "baukunst"], "lashing": True, "prop": "two_poles", "prop_width": 16, "tighten_point": (118, 24),
      "use": "Zwei Stangen im rechten Winkel verbinden – für Tische, Türme und Tore.",
-     "ropes": [rope(KREIS, 1, BLUE, 2.3, squeeze(KREIS))], "tighten_with": "wuergen",
+     "ropes": [rope(KREIS, 1, BLUE, 2.3, KREIS_STAGES)],
      "steps": [
          (0, KREIS_AT["mastwurf"], "Mastwurf", "Beginn mit einem Mastwurf an der senkrechten Stange, unter der Querstange."),
          (0, KREIS_AT["hinauf"], "vorne hinauf", "Führ das Seil vorne über die Querstange hinauf."),
          (0, KREIS_AT["hinten"], "oben hinten durch", "Geh oben hinter der senkrechten Stange durch."),
          (0, KREIS_AT["hinunter"], "vorne nach unten", "Vorne über die Querstange nach unten."),
          (0, KREIS_AT["runde"], "unten hinten durch", "Unten hinter der senkrechten Stange durch. Das ist eine Runde."),
-         (0, KREIS_AT["runden"], "weitere Runden", "Weiter im Kreis, Seil neben Seil, immer straff. In echt mindestens fünf Runden."),
-         (0, KREIS_AT["wuergen"], "würgen", "Wickle zwischen den Stangen um die Seile herum und zieh kräftig an. Der Bund zieht sich zusammen."),
-         (0, KREIS_AT["ende"], "Brezel zum Schluss", "Schliess mit einer Brezel an der Querstange ab."),
+         (0, KREIS_AT["runden"], "weitere Runden", "Weiter im Kreis, Seil neben Seil, immer straff. In echt mindestens fünf Runden.", {"shown": 5}),
+         (0, KREIS_AT["wuergen"], "zusammenziehen", "Wickle zwischen den Stangen um die Seile herum und zieh kräftig an. Der Bund zieht sich zusammen.", {"tighten": True, "shown": 5}),
+         (0, KREIS_AT["ende"], "Brezel zum Schluss", "Schliess mit einer Brezel an der Querstange ab.", {"shown": 6}),
+         (TIGHTEN, 0, "Brezel festziehen", "Zieh die Brezel richtig fest, bis sie satt an Bund und Stange sitzt."),
      ]},
-    {"id": "kreuzbund", "name": "Kreuzbund", "xp": 40, "skills": ["handwerk", "baukunst"], "lashing": True, "prop": "two_poles", "prop_width": 16,
+    {"id": "kreuzbund", "name": "Kreuzbund", "xp": 40, "skills": ["handwerk", "baukunst"], "lashing": True, "prop": "two_poles", "prop_width": 16, "tighten_point": (118, 24),
      "use": "Stangen verbinden, die sich in irgendeinem Winkel kreuzen – übers Kreuz statt im Kreis.",
-     "ropes": [rope(KREUZ, 1, BLUE, 2.3, squeeze(KREUZ, 20, 27, 48, 0.7, near=0.94))], "tighten_with": "wuergen",
+     "ropes": [rope(KREUZ, 1, BLUE, 2.3, KREUZ_STAGES)],
      "steps": [
          (0, KREUZ_AT["mastwurf"], "Mastwurf", "Beginn mit einem Mastwurf an der senkrechten Stange, unter der Querstange."),
          (0, KREUZ_AT["hinauf"], "schräg hinauf", "Führ das Seil vorne schräg über das Kreuz hinauf."),
          (0, KREUZ_AT["hinten"], "oben hinten durch", "Geh oben hinter der senkrechten Stange durch."),
          (0, KREUZ_AT["hinunter"], "schräg nach unten", "Vorne schräg nach unten. Jetzt liegt ein Kreuz über den Stangen."),
          (0, KREUZ_AT["runde"], "unten hinten durch", "Unten hinter der senkrechten Stange durch. Das ist eine Runde."),
-         (0, KREUZ_AT["runden"], "weitere Runden", "Weiter übers Kreuz, Seil neben Seil, immer straff."),
-         (0, KREUZ_AT["wuergen"], "würgen", "Wickle zwischen den Stangen um die Seile herum und zieh kräftig an. Der Bund zieht sich zusammen."),
-         (0, KREUZ_AT["ende"], "Brezel zum Schluss", "Schliess mit einer Brezel an der Querstange ab."),
+         (0, KREUZ_AT["runden"], "weitere Runden", "Weiter übers Kreuz, Seil neben Seil, immer straff.", {"shown": 5}),
+         (0, KREUZ_AT["wuergen"], "zusammenziehen", "Wickle zwischen den Stangen um die Seile herum und zieh kräftig an. Der Bund zieht sich zusammen.", {"tighten": True, "shown": 5}),
+         (0, KREUZ_AT["ende"], "Brezel zum Schluss", "Schliess mit einer Brezel an der Querstange ab.", {"shown": 6}),
+         (TIGHTEN, 0, "Brezel festziehen", "Zieh die Brezel richtig fest, bis sie satt an Bund und Stange sitzt."),
      ]},
     {"id": "parallelbund", "name": "Parallelbund", "xp": 35, "skills": ["handwerk", "baukunst"], "lashing": True, "prop": "parallel", "prop_width": 15,
      "use": "Zwei Stangen nebeneinander verbinden, um sie zu verlängern oder zu verstärken. Immer zwei Bünde mit viel Abstand.",
-     "ropes": [rope(PARALLEL, 1, BLUE, 2.5, squeeze(PARALLEL, 30, 31, 44, 0.85, "y", 0.85))], "tighten_with": "wuergen",
+     "ropes": [rope(PARALLEL, 1, BLUE, 2.5, PARALLEL_STAGES)], "tighten_point": (125, 80),
      "steps": [
          (0, PARALLEL_AT["mastwurf"], "Mastwurf", "Beginn mit einem Mastwurf an einer Stange."),
          (0, PARALLEL_AT["runde"], "um beide Stangen", "Wickle das Seil um beide Stangen."),
          (0, PARALLEL_AT["runden"], "Seil neben Seil", "Mach mehrere straffe Windungen nebeneinander."),
-         (0, PARALLEL_AT["wuergen"], "würgen", "Wickle zwischen den Stangen um alle Windungen herum und zieh sie zusammen."),
-         (0, PARALLEL_AT["ende"], "Brezel zum Schluss", "Schliess mit einer Brezel an der anderen Stange ab."),
+         (0, PARALLEL_AT["wuergen"], "zusammenziehen", "Wickle zwischen den Stangen um alle Windungen herum und zieh kräftig an, bis Seil an Seil liegt.", {"tighten": True}),
+         (0, PARALLEL_AT["ende"], "Brezel zum Schluss", "Schliess mit einer Brezel an der anderen Stange ab.", {"shown": 4}),
+         (TIGHTEN, 0, "Brezel festziehen", "Zieh die Brezel richtig fest, bis sie satt an der Stange sitzt."),
      ]},
     {"id": "schiefer_parallelbund", "name": "Schiefer Parallelbund", "xp": 40, "skills": ["handwerk", "baukunst"], "lashing": True, "prop": "crossed", "prop_width": 9,
      "use": "Zwei Stangen in einem beliebigen Winkel zusammenbinden.",
-     "ropes": [rope(SCHIEF_OBEN, 1, BLUE, 2.3), rope(SCHIEF_UNTEN, 1, BLUE, 2.3)],
+     "ropes": [rope(SCHIEF_OBEN, 1, BLUE, 2.0, SCHIEF_OBEN_STAGES), rope(SCHIEF_UNTEN, 1, BLUE, 2.0, SCHIEF_UNTEN_STAGES)], "tighten_point": (30, 50),
      "steps": [
-         (0, SCHIEF_OBEN_AT[0], "Mastwurf, obere Hälfte", "Beginn in der Mitte des Seils mit einem Mastwurf genau auf dem Kreuz: zuerst oben herum …"),
-         (1, SCHIEF_UNTEN_AT[0], "Mastwurf, untere Hälfte", "… dann unten herum. Beide Enden liegen unter dem schrägen Stück."),
-         (0, SCHIEF_OBEN_AT[1], "nach oben hinaus", "Arbeite dich mit dem einen Ende nach oben hinaus, um beide Stangen."),
-         (1, SCHIEF_UNTEN_AT[1], "nach unten hinaus", "Dasselbe mit dem anderen Ende nach unten."),
-         (0, SCHIEF_OBEN_AT[2], "würgen", "Wickle zwischen den Stangen straff um den ganzen Bund. In echt dreimal."),
-         (1, len(SCHIEF_UNTEN) - 1, "Samariter beginnen", "Hol das untere Ende daneben und leg es für den Samariter bereit."),
-         (0, len(SCHIEF_OBEN) - 1, "Samariter zum Schluss", "Schliess beide Enden mit einem Samariter."),
+         (0, SCHIEF_OBEN_AT[0], "Mastwurf oben", "Beginn in der Mitte des Seils. Mach mit der einen Hälfte einen ganzen Mastwurf um beide Stangen, oberhalb des Kreuzes."),
+         (1, SCHIEF_UNTEN_AT[0], "Mastwurf unten", "Mach mit der anderen Hälfte dasselbe unterhalb des Kreuzes: nochmals ein ganzer Mastwurf.", {"with_last": True}),
+         (0, SCHIEF_OBEN_AT[1], "nach oben hinaus", "Arbeite dich mit dem oberen Ende nach oben hinaus, um beide Stangen.", {"shown": 2}),
+         (1, SCHIEF_UNTEN_AT[1], "nach unten hinaus", "Dasselbe mit dem unteren Ende nach unten.", {"shown": 2, "with_last": True}),
+         (0, SCHIEF_OBEN_AT[2], "zwischen den Stangen herum", "Wickle zwischen den Stangen um den ganzen Bund. In echt dreimal.", {"shown": 4}),
+         (TIGHTEN, 0, "zusammenziehen", "Zieh an beiden Enden kräftig an, bis Seil an Seil liegt."),
+         (1, len(SCHIEF_UNTEN) - 1, "Samariter beginnen", "Hol das untere Ende daneben und leg es für den Samariter bereit.", {"shown": 6}),
+         (0, len(SCHIEF_OBEN) - 1, "Samariter zum Schluss", "Schliess beide Enden mit einem Samariter.", {"shown": 6}),
+         (TIGHTEN, 0, "Samariter festziehen", "Zieh den Samariter fest, bis er satt am Bund sitzt."),
      ]},
     {"id": "dreibeinbund", "name": "Dreibeinbund", "xp": 45, "skills": ["handwerk", "baukunst"], "lashing": True, "prop": "three", "prop_width": 12,
      "use": "Drei Stangen zu einem Dreibein verbinden: für Kochstellen, Lampen und Blachenzelte.",
-     "ropes": [rope(DREIBEIN, 1, BLUE, 2.4, squeeze(DREIBEIN, 30, 31, 44, 0.85, "y", 0.85))], "tighten_with": "wuergen",
+     "ropes": [rope(DREIBEIN, 1, BLUE, 2.4, DREIBEIN_STAGES)], "tighten_point": (130, 40),
      "steps": [
          (0, DREIBEIN_AT["mastwurf"], "Mastwurf", "Leg drei Stangen nebeneinander. Beginn mit einem Mastwurf an der äusseren."),
          (0, DREIBEIN_AT["hin"], "hinten, dann vorne", "Flecht das Seil hinter der mittleren und vor der dritten Stange durch."),
          (0, DREIBEIN_AT["runde"], "versetzt zurück", "Zurück geht es umgekehrt: hinter der dritten, vor der mittleren, hinter der ersten."),
          (0, DREIBEIN_AT["runden"], "weiter flechten", "Mach mehrere Runden, nicht zu straff, sonst lässt es sich nicht mehr aufstellen."),
-         (0, DREIBEIN_AT["wuergen"], "würgen", "Wickle in beiden Lücken um das Geflecht."),
-         (0, DREIBEIN_AT["ende"], "Brezel zum Schluss", "Schliess mit einer Brezel ab. Stell die Beine auf und verdreh sie: Jetzt steht es."),
+         (0, DREIBEIN_AT["links"], "links zusammenziehen", "Wickle in der ersten Lücke um das Geflecht und zieh an.", {"tighten": True, "shown": 3}),
+         (0, DREIBEIN_AT["rechts"], "rechts zusammenziehen", "Dasselbe in der zweiten Lücke. Jetzt liegt Seil an Seil.", {"tighten": True, "shown": 3}),
+         (0, DREIBEIN_AT["ende"], "Mastwurf in der Mitte", "Schliess mit einem Mastwurf an der mittleren Stange ab.", {"shown": 6}),
+         (TIGHTEN, 0, "festziehen", "Zieh den Mastwurf fest. Stell die Beine auf und verdreh sie: Jetzt steht es."),
      ]},
 ]
 
@@ -696,11 +838,16 @@ def keep_reward(path, knot):
     return xp, skills
 
 
-def tighten_step(knot):
-    """Nummer des Schritts, bei dem sich alles zusammenzieht (z. B. «würgen»), -1 = nur beim Schritt «festziehen»."""
-    labels = {"wuergen": "würgen", "schlaufe": "zurückziehen und spannen"}
-    wanted = labels.get(knot.get("tighten_with"))
-    return next((number for number, step in enumerate(knot["steps"]) if step[2] == wanted), -1)
+def stages(steps):
+    """Pro Schritt: wie fest der Knoten danach ist, zu welcher Gruppe er gehört und ab wann sein Punkt erscheint."""
+    layouts, groups, shown, layout = [], [], [], 0
+    for number, step in enumerate(steps):
+        options = step[4] if len(step) > 4 else {}
+        layout += 1 if step[0] == TIGHTEN or options.get("tighten") else 0
+        layouts.append(layout)
+        groups.append(groups[-1] if options.get("with_last") else number)
+        shown.append(options.get("shown", number if step[0] == TIGHTEN else 0))
+    return layouts, groups, shown
 
 
 def write(index, knot):
@@ -709,9 +856,13 @@ def write(index, knot):
     shuffled = list(range(len(steps)))
     random.shuffle(shuffled)
     points, labels, order = [None] * len(steps), [None] * len(steps), []
+    layouts, groups, shown = stages(steps)
     for number, board_index in enumerate(shuffled):
-        rope_index, reach, label, _ = steps[number]
-        points[board_index] = knot.get("tighten_point", TIGHTEN_POINT) if rope_index == TIGHTEN else knot["ropes"][rope_index]["path"][reach][:2]
+        rope_index, reach, label = steps[number][:3]
+        # Der Punkt liegt dort, wo das Seilende hinkommt, wenn der Knoten so fest ist wie nach dem Schritt davor.
+        before = layouts[number - 1] if number else 0
+        points[board_index] = knot.get("tighten_point", TIGHTEN_POINT) if rope_index == TIGHTEN \
+            else ([knot["ropes"][rope_index]["path"]] + knot["ropes"][rope_index]["tight"])[min(before, len(knot["ropes"][rope_index]["tight"]))][reach][:2]
         labels[board_index] = text(label)
         order.append(board_index)
     path = os.path.join(ROOT, "data", "knots", knot["id"] + ".tres")
@@ -724,17 +875,18 @@ def write(index, knot):
         parts.append('script = ExtResource("2_rope")')
         parts.append("path = PackedVector3Array(%s)" % vectors(item["path"]))
         if item["tight"]:
-            parts.append("tight_path = PackedVector3Array(%s)" % vectors(item["tight"]))
+            parts.append("tight_paths = Array[PackedVector3Array]([%s])" % ", ".join("PackedVector3Array(%s)" % vectors(stage) for stage in item["tight"]))
         parts.append("start_reach = %d" % item["start"])
         parts.append("color = Color(%s, 1)" % numbers(item["color"]))
-        parts.append("width = %s\n" % item["width"])
+        parts.append("width = %s" % item["width"])
+        parts.append("is_metal = %s\n" % ("true" if item["metal"] else "false"))
     parts += [
         "[resource]", 'script = ExtResource("1_knot")', "id = " + text(knot["id"]),
         "display_name = " + text(knot["name"]), "order_index = %d" % (index + 1), "use_text = " + text(knot["use"]),
         "needs = Array[String]([%s])" % ", ".join(text(need) for need in NEEDS.get(knot["id"], [])),
         "prop = %d" % PROPS[knot.get("prop", "none")], "prop_width = %.1f" % knot.get("prop_width", 22),
         "prop_x = %.1f" % knot.get("prop_x", 75), "is_lashing = %s" % ("true" if knot.get("lashing") else "false"),
-        "tighten_step = %d" % tighten_step(knot),
+        "prop_center = Vector2(%s)" % numbers(knot.get("prop_center", (75, 50))),
         'ropes = Array[ExtResource("2_rope")]([%s])' % ", ".join(
             'SubResource("rope_%d")' % number for number in range(len(knot["ropes"]))),
         "points = PackedVector2Array(%s)" % vectors(points),
@@ -742,6 +894,9 @@ def write(index, knot):
         "order = PackedInt32Array(%s)" % numbers(order),
         "step_ropes = PackedInt32Array(%s)" % numbers(step[0] for step in steps),
         "step_reaches = PackedInt32Array(%s)" % numbers(step[1] for step in steps),
+        "step_layouts = PackedInt32Array(%s)" % numbers(layouts),
+        "step_groups = PackedInt32Array(%s)" % numbers(groups),
+        "step_shown_from = PackedInt32Array(%s)" % numbers(shown),
         "step_texts = Array[String]([%s])" % ", ".join(text(step[3]) for step in steps),
         "reward_xp = %s" % xp, "reward_skills = Array[String]([%s])" % skills, ""]
     with open(path, "w", encoding="utf-8", newline="\n") as handle:

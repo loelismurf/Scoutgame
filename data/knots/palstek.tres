@@ -6,10 +6,11 @@
 [sub_resource type="Resource" id="rope_0"]
 script = ExtResource("2_rope")
 path = PackedVector3Array(-15, 50, 0, 30, 50, 0, 45, 50, 1, 59, 50.5, -0.5, 70, 55, -2, 80, 64, -1.5, 89, 75, 0, 99, 76, 0, 106, 64, 1, 107, 50, 1, 106, 36, 1, 98, 24, 0, 87, 26, -0.5, 79, 36.5, -1, 70, 55, -1, 65, 63, -1, 59, 78, -0.5, 65, 91, 0, 85, 94, 0, 122, 90, 0, 141, 68, 0, 136, 44, 0, 122, 36, 0, 106, 36, 0, 86, 36, 0, 70, 36.5, 0, 54, 40, 0, 45, 50, 0, 54, 60, 0, 70, 63.5, 0, 86, 64, 0, 106, 64, 0, 126, 64, 0)
-tight_path = PackedVector3Array(-15, 50, 0, 32.44, 50, 0, 51.67, 50, 1, 65.47, 50.32, -0.5, 72.74, 52.86, -2, 78.38, 58.69, -1.5, 85.75, 69.14, 0, 95.09, 71.86, 0, 100.32, 61.51, 1, 100.33, 50, 1, 100.32, 38.49, 1, 94.09, 28.33, 0, 84.01, 32.12, -0.5, 77.77, 41.7, -1, 72.74, 52.86, -1, 69.18, 58.37, -1, 62.29, 72.92, -0.5, 65.94, 87.73, 0, 84.44, 91.43, 0, 122, 90, 0, 141, 68, 0, 136, 44, 0, 120.28, 36.49, 0, 100.32, 38.49, 0, 82.22, 40.97, 0, 72.41, 41.59, 0, 60.59, 42.81, 0, 51.67, 50, 0, 60.59, 57.19, 0, 72.41, 58.41, 0, 82.22, 59.03, 0, 100.32, 61.51, 0, 125.26, 63.81, 0)
+tight_paths = Array[PackedVector3Array]([PackedVector3Array(-15, 50, 0, 32.44, 50, 0, 51.67, 50, 1, 65.47, 50.32, -0.5, 72.74, 52.86, -2, 78.38, 58.69, -1.5, 85.75, 69.14, 0, 95.09, 71.86, 0, 100.32, 61.51, 1, 100.33, 50, 1, 100.32, 38.49, 1, 94.09, 28.33, 0, 84.01, 32.12, -0.5, 77.77, 41.7, -1, 72.74, 52.86, -1, 69.18, 58.37, -1, 62.29, 72.92, -0.5, 65.94, 87.73, 0, 84.44, 91.43, 0, 122, 90, 0, 141, 68, 0, 136, 44, 0, 120.28, 36.49, 0, 100.32, 38.49, 0, 82.22, 40.97, 0, 72.41, 41.59, 0, 60.59, 42.81, 0, 51.67, 50, 0, 60.59, 57.19, 0, 72.41, 58.41, 0, 82.22, 59.03, 0, 100.32, 61.51, 0, 125.26, 63.81, 0)])
 start_reach = 1
 color = Color(0.27, 0.56, 0.8, 1)
 width = 4.0
+is_metal = false
 
 [resource]
 script = ExtResource("1_knot")
@@ -22,13 +23,16 @@ prop = 0
 prop_width = 22.0
 prop_x = 75.0
 is_lashing = false
-tighten_step = -1
+prop_center = Vector2(75, 50)
 ropes = Array[ExtResource("2_rope")]([SubResource("rope_0")])
 points = PackedVector2Array(54, 40, 54, 60, 59, 78, 126, 64, 22, 82, 136, 44)
-point_labels = Array[String](["von unten durchs Auge", "um den Baum", "kleines Auge", "zurück ins Auge", "festziehen", "grosse Schlaufe"])
+point_labels = Array[String](["von unten durchs Auge", "hinter dem langen Seil durch", "kleines Auge", "zurück ins Auge", "festziehen", "grosse Schlaufe"])
 order = PackedInt32Array(2, 5, 0, 1, 3, 4)
 step_ropes = PackedInt32Array(0, 0, 0, 0, 0, -1)
 step_reaches = PackedInt32Array(16, 21, 26, 28, 32, 0)
-step_texts = Array[String](["Leg ein kleines Auge: Das Seil liegt über sich selbst. Das Auge ist der Teich, das lange Seil der Baum.", "Leg die grosse Schlaufe, so gross, wie du sie brauchst.", "Der Frosch kommt von unten aus dem Teich.", "Er hüpft hinten um den Baum.", "Und er springt von oben zurück in den Teich.", "Zieh fest. Die grosse Schlaufe bleibt gleich gross."])
+step_layouts = PackedInt32Array(0, 0, 0, 0, 0, 1)
+step_groups = PackedInt32Array(0, 1, 2, 3, 4, 5)
+step_shown_from = PackedInt32Array(0, 0, 0, 0, 0, 5)
+step_texts = Array[String](["Leg ein kleines Auge: Das Seil liegt über sich selbst.", "Leg die grosse Schlaufe, so gross, wie du sie brauchst.", "Steck das Ende von unten durch das kleine Auge herauf.", "Geh mit dem Ende hinter dem langen Seil durch. Es muss kein Baum da sein: Gemeint ist das Seil selbst.", "Steck das Ende von oben zurück durch das kleine Auge, neben das erste Stück.", "Zieh fest. Die grosse Schlaufe bleibt gleich gross. Merkspruch: Der Frosch kommt aus dem Teich, hüpft um den Baum und springt zurück in den Teich."])
 reward_xp = 35
 reward_skills = Array[String](["handwerk", "erste_hilfe"])
