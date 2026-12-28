@@ -20,6 +20,8 @@ const SLOT_SPACING: float = 80.0
 
 # Spieler-ID → {"node": Node3D, "slot": int, "return": Vector3, "yaw": float}
 var _by_player: Dictionary = {}
+# Kennung → Instanz, in der sie vorkommt (instance_with)
+var _contents: Dictionary[String, String] = {}
 
 
 func _ready() -> void:
@@ -33,6 +35,18 @@ static func is_instance_position(position: Vector3) -> bool:
 
 func has_instance(instance_id: String) -> bool:
 	return instance_scenes.has(instance_id)
+
+
+## In welcher Instanz steht etwas mit dieser Kennung (Interactable, TaskSpot)? Leer = in keiner. Für die Wegzeiger.
+func instance_with(interaction_id: String) -> String:
+	if _contents.is_empty():
+		for id: String in instance_scenes:
+			var state: SceneState = instance_scenes[id].get_state()
+			for node: int in state.get_node_count():
+				for property: int in state.get_node_property_count(node):
+					if state.get_node_property_name(node, property) == &"interaction_id":
+						_contents[state.get_node_property_value(node, property)] = id
+	return _contents.get(interaction_id, "")
 
 
 ## Instanz eines Spielers (oder null).

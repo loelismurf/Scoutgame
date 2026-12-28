@@ -1,5 +1,5 @@
 # Feuerstelle: Brennt sie nicht, zündet man sie an. Brennt sie, kocht man darauf (Station «feuerstelle»);
-# das Kochfenster hat dafür zusätzlich den Knopf «Feuer löschen».
+# das Kochfenster hat dafür zusätzlich Knöpfe zum Löschen und für die Feuerwache (side_actions).
 #
 # Wartet eine Aufgabe auf genau dieses Feuer (Ziel «minigame» mit «fire:<quest_interaction_id>»), öffnet sich das
 # Feuer-Minispiel (FirePanel). Brennt es schon, geht es dafür aus.
@@ -7,11 +7,13 @@
 # Verwittert (ruined_until_quest): Voller Laub und Moos, bis man das Feuer in dieser Aufgabe zum ersten Mal gemacht hat.
 # Vorher lässt es sich nicht anzünden. Jede Person sieht ihren eigenen Stand.
 #
-# Licht, Flamme und Anzünden kommen von der Laterne (lantern.gd). Ob es brennt, ist reine Darstellung:
-# Der Server prüft beim Kochen nur, ob man neben der Feuerstelle steht.
+# Licht und Flamme kommen von der Laterne (lantern.gd). Ob es brennt und wer aufpasst, weiss der Server (FireWatch, E-130);
+# is_lit ist nur, was diese Person sieht. Beim Kochen prüft der Server, ob man neben der Feuerstelle steht.
 class_name Campfire
 extends "res://scripts/interaction/lantern.gd"
 
+## So viele Figuren stehen höchstens zur Auswahl, wenn man die Wache übergibt.
+const MAX_HELPERS: int = 3
 const OVERGROWN_SCENE: String = "res://assets/models/props/overgrown_fire.glb"
 
 ## Verwittert, bis diese Aufgabe beim Ziel ruined_until_step angekommen ist (leer = nie verwittert).
@@ -28,8 +30,9 @@ var _overgrown: Node3D = null
 func _ready() -> void:
 	super()
 	if not ruined_until_quest.is_empty() or not quest_interaction_id.is_empty():
-		Client.quests_changed.connect(_on_quests_changed)
-		_on_quests_changed()
+		Client.quests_changed.connect(refresh)
+	Client.fires_changed.connect(refresh)
+	refresh()
 
 
 func _on_interactable_interacted(user: Node3D) -> void:
@@ -41,7 +44,9 @@ func _on_interactable_interacted(user: Node3D) -> void:
 	elif is_lit:
 		Events.crafting_requested.emit(_station.station_id, tr("Kochen am Feuer"), self)
 	else:
-		super(user)
+		Client.fire_watch("light", self)
+		if user is Player:
+			SafetyHints.show_once(safety_hint_id)
 
 
 ## Wartet eine eigene Aufgabe darauf, dass man hier Feuer macht?
@@ -56,34 +61,48 @@ func is_needed() -> bool:
 	return false
 
 
-## Ist die Feuerstelle noch verwittert?
-func is_ruined() -> bool:
-	var state: PlayerState = Client.get_state()
+## Ist die Feuerstelle für diese Person noch verwittert?
+func is_ruined(state: PlayerState = Client.get_state()) -> bool:
 	return state != null and not ruined_until_quest.is_empty() \
 		and not StoryPresence.is_reached(state.quest_log, ruined_until_quest, ruined_until_step)
 
 
-## Anzünden nach dem Minispiel (reine Darstellung).
-func light() -> void:
-	is_lit = true
-	_apply_state()
-	SafetyHints.show_once(safety_hint_id)
+## Zusätzliche Knöpfe im Kochfenster (CraftingPanel): [{text, run}].
+func side_actions() -> Array[Dictionary]:
+	var actions: Array[Dictionary] = [{"text": tr("Feuer löschen"), "run": Client.fire_watch.bind("douse", self)}]
+	if Client.fire_at(self).get("keeper", 0) != Client.my_id():
+		return actions
+	for npc: Npc in _helpers():
+		actions.append({"text": tr("Feuerwache an %s übergeben") % npc.data.display_name, "run": Client.fire_watch.bind("npc", self, npc)})
+	var sync := get_tree().get_first_node_in_group(PlayerSync.GROUP) as PlayerSync
+	for peer_id: int in sync.get_avatar_ids() if sync != null else [] as Array[int]:
+		if sync.get_avatar(peer_id).global_position.distance_to(global_position) <= FireWatch.CONFIG.helper_radius:
+			actions.append({"text": tr("%s um die Feuerwache bitten") % sync.name_of(peer_id), "run": Client.fire_watch.bind("ask", self, peer_id)})
+	return actions
 
 
-## Knopf im Kochfenster (siehe CraftingPanel.show_station).
-func side_action_text() -> String:
-	return prompt_when_lit
+## Zeile über den Knöpfen: wer aufpasst.
+func side_info() -> String:
+	var entry: Dictionary = Client.fire_at(self)
+	if entry.get("keeper", 0) == Client.my_id():
+		return tr("Du hast die Feuerwache. Lass das Feuer nicht allein.")
+	return tr("Feuerwache: %s") % entry["name"] if not String(entry.get("name", "")).is_empty() else ""
 
 
-func do_side_action() -> void:
-	is_lit = false
-	_apply_state()
+# Die nächsten Figuren, die aufpassen könnten.
+func _helpers() -> Array[Npc]:
+	var result: Array[Npc] = []
+	for npc: Npc in get_tree().get_nodes_in_group(Npc.GROUP):
+		if FireWatch.can_watch(npc, global_position):
+			result.append(npc)
+	result.sort_custom(func(a: Npc, b: Npc) -> bool:
+		return a.global_position.distance_squared_to(global_position) < b.global_position.distance_squared_to(global_position))
+	return result.slice(0, MAX_HELPERS)
 
 
-# Wer das Feuer für eine Aufgabe machen soll, findet es kalt vor – auch wenn es vorher gebrannt hat.
-func _on_quests_changed() -> void:
-	if is_lit and (is_ruined() or is_needed()):
-		is_lit = false
+## Zeigt, was der Server weiss. Wer das Feuer für eine Aufgabe machen soll, findet es kalt vor – auch wenn es für andere brennt.
+func refresh() -> void:
+	is_lit = not Client.fire_at(self).is_empty() and not is_ruined() and not is_needed()
 	_apply_state()
 
 

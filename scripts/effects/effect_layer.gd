@@ -128,14 +128,14 @@ func _process(delta: float) -> void:
 	if _check_timer <= 0.0:
 		_check_timer = CHECK_SECONDS
 		var in_forest: bool = world.streamer.sampler.is_forest(here.x, here.z) and not StoryInstances.is_instance_position(here)
-		_leaves.emitting = in_forest and clock.is_daytime()
+		_leaves.emitting = in_forest and clock.is_shown_daytime()
 		_leaves.amount_ratio = Graphics.current_profile().effects_amount
 	_leaves.global_position = here + Vector3.UP * LEAVES_HEIGHT
 	_rain_rings(here, delta)
 
 
 func _rain_rings(here: Vector3, delta: float) -> void:
-	var weather: WeatherData = clock.weather()
+	var weather: WeatherData = clock.shown_weather()
 	var rain: float = weather.rain if weather != null else 0.0
 	if rain <= 0.0 or StoryInstances.is_instance_position(here):
 		return

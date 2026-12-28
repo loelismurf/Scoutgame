@@ -36,6 +36,8 @@ const MAX_DELAY: float = 240.0
 @export var pose: StringName = &""
 ## Was die Figur genau hier sagt, statt ihres üblichen Grusses (Szenen der Geschichte).
 @export_multiline var says: String = ""
+## Mitten in einer Szene (z. B. der Taufe): Hier gibt es keine Nebenaufgaben, keinen Laden und kein Mitkommen.
+@export var is_in_scene: bool = false
 ## Freier Platz neben ihr (−Z = Blickrichtung): Wer sie anspricht, setzt sich dorthin. Leer = man bleibt stehen.
 @export var guest_seat: Node3D
 
@@ -85,10 +87,16 @@ func _ready() -> void:
 	_name_label.text = data.display_name
 	_interactable.prompt_text = tr("Mit %s sprechen") % data.display_name
 	_interactable.interacted.connect(_on_interacted)
+	Events.cutscene_toggled.connect(func(is_running: bool) -> void: _name_label.visible = not is_running)
 	_show_model()
 	# Erst wenn die Welt die Figur auf den Boden gesetzt hat, ist ihr Platz bekannt.
 	if use_schedule and data.schedule != null:
 		_remember_home.call_deferred()
+
+
+## Ist das die Figur, die jemanden begleitet (CompanionManager)? Dann geht sie nicht nach ihrem Tagesplan.
+func is_companion() -> bool:
+	return name.begins_with("Companion_")
 
 
 ## Die Figur ist gerade anderswo: als Begleiter unterwegs (&"companion") oder in einer Szene der Geschichte (&"story").
@@ -191,6 +199,12 @@ func current_greeting() -> String:
 	if current_entry != null and not current_entry.say.is_empty():
 		return current_entry.say
 	return data.greeting if says.is_empty() else says
+
+
+## Zeigt eine Geste (FigureMoves, z. B. Klatschen).
+func perform(move: StringName) -> void:
+	if _animator != null:
+		_animator.perform(move)
 
 
 ## Sagt die Figur gerade etwas Eigenes (Tageszeit, Szene) statt ihres üblichen Grusses?

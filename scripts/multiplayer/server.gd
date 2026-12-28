@@ -78,6 +78,12 @@ var boats: BoatService = BoatService.new(self)
 var exploration: ExplorationService = ExplorationService.new(self)
 ## Gespräche: Wer angesprochen wird, bleibt stehen: scripts/npc/talk_service.gd
 var talks: TalkService = TalkService.new(self)
+## Feuerwache: Wer Feuer macht, passt auf oder übergibt die Wache (E-130): scripts/fire/fire_watch.gd
+var fires: FireWatch = FireWatch.new(self)
+## Anfragen von Person zu Person, die zustimmen muss: scripts/coop/ask_service.gd
+var asks: AskService = AskService.new(self)
+## Reisen mit einem Befehl im Chat (E-131): scripts/coop/travel_service.gd
+var travel: TravelService = TravelService.new(self)
 ## Fotografierte Tiere (E-107): scripts/photo/photo_service.gd
 var photos: PhotoService = PhotoService.new(self)
 ## Rückmeldungen (E-108): scripts/feedback/feedback_service.gd
@@ -110,7 +116,9 @@ func _ready() -> void:
 	horse_timer.wait_time = 1.0
 	horse_timer.timeout.connect(func() -> void:
 		horses.tick(horse_timer.wait_time)
-		talks.tick())
+		talks.tick()
+		fires.tick(horse_timer.wait_time)
+		asks.tick(horse_timer.wait_time))
 	add_child(horse_timer)
 	horse_timer.start()
 	var boat_timer := Timer.new()
@@ -164,6 +172,9 @@ func remove_player(player_id: int) -> void:
 	boats.forget(player_id)
 	exploration.forget(player_id)
 	talks.end(player_id)
+	fires.forget(player_id)
+	asks.forget(player_id)
+	travel.forget(player_id)
 	feedback.forget(player_id)
 	activity.forget(player_id)
 	var companions: CompanionManager = companion_manager()
@@ -330,6 +341,9 @@ func reset() -> void:
 	horses.clear()
 	boats.clear()
 	exploration.clear()
+	fires.clear()
+	asks.clear()
+	travel.clear()
 	talks.clear()
 	activity.clear()
 
@@ -427,6 +441,7 @@ func request_talk(player_id: int, npc: Npc) -> TalkResult:
 	var npc_id: String = npc.data.id
 	talks.begin(player_id, npc)
 	count_first(player_id, "talked:" + npc_id, "people_met")
+	var answer: String = _answer_of(state, npc_id)
 	var finished: Array[QuestData] = _process_quest_event(player_id,
 		QuestEvent.new(QuestEvent.NPC_TALKED, npc_id))
 	share_with_group(player_id, QuestEvent.new(QuestEvent.NPC_TALKED, npc_id))
@@ -436,7 +451,8 @@ func request_talk(player_id: int, npc: Npc) -> TalkResult:
 	var result := TalkResult.new()
 	result.npc_id = npc_id
 	result.npc_name = npc.data.display_name
-	result.offers = _get_offers(state, npc_id)
+	if not npc.is_in_scene:
+		result.offers = _get_offers(state, npc_id)
 	var naming: PfadinameObjective = _current_pfadiname_objective(state)
 	result.choose_pfadiname = naming != null and naming.npc_id == npc_id
 	var exam: KnotExamObjective = _current_knot_exam(state)
@@ -444,9 +460,9 @@ func request_talk(player_id: int, npc: Npc) -> TalkResult:
 		_knot_exams[player_id] = exam.knot_ids.pick_random()
 		result.knot_exam = _knot_exams[player_id]
 	var shop: ShopData = GameData.get_shop_of_npc(npc_id)
-	result.shop_id = shop.id if shop != null else ""
+	result.shop_id = shop.id if shop != null and not npc.is_in_scene else ""
 	var companions: CompanionManager = companion_manager()
-	if npc.data.can_accompany and companions != null:
+	if npc.data.can_accompany and companions != null and not npc.is_in_scene:
 		if companions.owner_of(npc_id) == player_id:
 			result.companion = "dismiss"
 		elif companions.owner_of(npc_id) < 0 and companions.companion_of(player_id) == null:
@@ -454,6 +470,8 @@ func request_talk(player_id: int, npc: Npc) -> TalkResult:
 	var reminder: String = _reminder_of(state, npc_id)
 	if not finished.is_empty():
 		result.text = finished[-1].completion_text
+	elif not answer.is_empty():
+		result.text = answer
 	elif not reminder.is_empty():
 		result.text = reminder
 		if not result.offers.is_empty():
@@ -629,6 +647,7 @@ func request_light_fire(player_id: int, fire: Campfire, sequence: PackedInt32Arr
 		return _fail(player_id, "Das ist zu weit weg.")
 	if not GameData.fire_game.is_correct(sequence):
 		return _fail(player_id, "So brennt das Feuer nicht – versuch es nochmals.")
+	fires.light(player_id, fire)
 	_process_quest_event(player_id,
 		QuestEvent.new(QuestEvent.MINIGAME_DONE, FireGameData.PREFIX + fire.quest_interaction_id))
 	return RequestResult.success()
@@ -1199,6 +1218,15 @@ func _current_knot_exam(state: PlayerState) -> KnotExamObjective:
 	return null
 
 
+# Was die Figur sagt, wenn man gerade jetzt mit ihr sprechen sollte und die Aufgabe danach weitergeht (leer = nichts Besonderes).
+func _answer_of(state: PlayerState, npc_id: String) -> String:
+	for quest_id: String in state.quest_log.get_active_ids():
+		var objective := state.quest_log.get_current_objective(quest_id) as TalkObjective
+		if objective != null and objective.npc_id == npc_id and not objective.done_text.is_empty():
+			return tr(objective.done_text)
+	return ""
+
+
 # Was die Figur zu einer laufenden Aufgabe sagt, mit der sie zu tun hat (leer = keine). Hauptaufgaben gehen vor.
 func _reminder_of(state: PlayerState, npc_id: String) -> String:
 	var found: QuestData = null
@@ -1339,7 +1367,7 @@ func _process_quest_event(player_id: int, event: QuestEvent) -> Array[QuestData]
 	return finished
 
 
-# Meldet, was gerade erfüllte Ziele gebracht haben (z. B. «+1 × Lagerbuch» aus der Estrich-Kiste).
+# Meldet, was gerade erfüllte Ziele gebracht haben (z. B. «+1 × Lagerbuch» im Estrich).
 # steps_before: {quest_id: Ziel-Nummer vor dem Ereignis}.
 func _notify_objective_results(player_id: int, steps_before: Dictionary) -> void:
 	var quest_log: QuestLog = get_state(player_id).quest_log
@@ -1348,9 +1376,12 @@ func _notify_objective_results(player_id: int, steps_before: Dictionary) -> void
 		var step_now: int = quest_log.get_step(quest_id) if quest_log.is_active(quest_id) \
 			else quest.objectives.size()
 		for index: int in range(steps_before[quest_id], step_now):
-			var notice: String = quest.objectives[index].get_completion_notice()
+			var objective: QuestObjective = quest.objectives[index]
+			var notice: String = objective.get_completion_notice()
 			if not notice.is_empty():
 				_notify(player_id, notice)
+			if not objective.done_text.is_empty() and not objective is TalkObjective:
+				player_message.emit(player_id, tr(objective.done_title), objective.done_text)
 
 
 func _grant_rewards(player_id: int, quest: QuestData) -> void:

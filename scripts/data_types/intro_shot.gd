@@ -5,6 +5,8 @@ extends Resource
 
 @export_multiline var text: String = ""
 @export_range(1.0, 20.0, 0.5, "suffix:s") var seconds: float = 6.0
+## Geräusch zu Beginn (Namen wie in Sounds, z. B. «owl»). Leer = keines.
+@export var sound: StringName = &""
 @export_group("Kamera")
 @export var from_position: Vector3
 @export var from_target: Vector3

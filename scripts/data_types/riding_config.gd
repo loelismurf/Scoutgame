@@ -116,3 +116,5 @@ extends Resource
 @export var dismount_step: float = 1.1
 ## Wo es nach dem Pfiff ankommt (Meter neben der Figur).
 @export var call_distance: float = 3.0
+## Mit der Erlaubnis eines Stalls darf man die Pferde in diesem Umkreis streicheln.
+@export var petting_reach: float = 150.0

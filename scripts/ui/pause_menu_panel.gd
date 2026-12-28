@@ -33,6 +33,7 @@ const CONTROLS: Array[Array] = [
 	["Benutzen / sprechen", [&"interact"]],
 	["Beil oder Säge wechseln (beim Fällen)", [&"switch_tool"]],
 	["Taschenlampe ein- und ausschalten", [&"toggle_flashlight"]],
+	["Anfrage annehmen / ablehnen", [&"answer_yes", &"answer_no"]],
 	["Rucksack", [&"toggle_inventory"]],
 	["Tagebuch", [&"toggle_journal"]],
 	["Pfadi-Pass", [&"toggle_profile"]],

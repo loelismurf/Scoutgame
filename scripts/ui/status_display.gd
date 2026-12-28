@@ -44,8 +44,8 @@ func _process(_delta: float) -> void:
 	_clock_row.visible = clock != null
 	if clock != null:
 		_clock_label.text = clock.describe()
-		_phase_icon.texture = clock.config.phase_icon(clock.hour())
-		var weather: WeatherData = clock.weather()
+		_phase_icon.texture = clock.config.phase_icon(clock.shown_hour())
+		var weather: WeatherData = clock.shown_weather()
 		_weather_icon.texture = weather.icon if weather != null else null
 
 

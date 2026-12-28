@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/story/kapitel_1.tscn" id="story_1"]
 [ext_resource type="PackedScene" path="res://scenes/story/kapitel_4.tscn" id="story_4"]
 [ext_resource type="PackedScene" path="res://scenes/story/kapitel_5.tscn" id="story_5"]
 [ext_resource type="PackedScene" path="res://scenes/story/kapitel_6.tscn" id="story_6"]
@@ -32,6 +33,7 @@
 [ext_resource type="Resource" path="res://data/items/hebel_ast.tres" id="hebel_ast"]
 [ext_resource type="Script" path="res://scripts/story/story_instances.gd" id="38_instances"]
 [ext_resource type="PackedScene" path="res://scenes/story/falkennest_verwildert.tscn" id="39_verwildert"]
+[ext_resource type="PackedScene" path="res://scenes/story/vreni_estrich.tscn" id="vreni_estrich"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_waymark.tscn" id="40_waymark"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_ladder.tscn" id="41_ladder"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/knot_table.tscn" id="42_knot_table"]
@@ -431,12 +433,16 @@ position = Vector3(13, 0, 79)
 rotation_degrees = Vector3(0, 90, 0)
 data = ExtResource("36_vreni")
 
-[node name="EstrichKiste" parent="Interactables" instance=ExtResource("30_task_chest") groups=["snap_to_ground"]]
-position = Vector3(14.5, 0, 82.5)
-rotation_degrees = Vector3(0, 15, 0)
-interaction_id = "estrich_kiste"
-prompt_text = "Kiste ausräumen"
-label_text = "Estrich-Kiste"
+[node name="VreniTuer" parent="Interactables" instance=ExtResource("37_story_door") groups=["snap_to_ground"]]
+position = Vector3(16.9, 0, 76)
+rotation_degrees = Vector3(0, -90, 0)
+instance_id = "vreni_estrich"
+
+[node name="Planks" parent="Interactables/VreniTuer" index="0"]
+visible = false
+
+[node name="Interactable" parent="Interactables/VreniTuer" index="1"]
+prompt_text = "Hinauf in den Estrich"
 
 [node name="HeimTuer" parent="Interactables" instance=ExtResource("37_story_door") groups=["snap_to_ground"]]
 position = Vector3(0, 0, -21.7)
@@ -1093,6 +1099,8 @@ guest_seat = NodePath("../Platz")
 position = Vector3(-0.5, 0, 0)
 rotation_degrees = Vector3(0, 180, 0)
 
+[node name="Kapitel1" parent="Geschichte" instance=ExtResource("story_1")]
+
 [node name="Kapitel4" parent="Geschichte" instance=ExtResource("story_4")]
 
 [node name="Kapitel5" parent="Geschichte" instance=ExtResource("story_5")]
@@ -1104,7 +1112,8 @@ rotation_degrees = Vector3(0, 180, 0)
 [node name="Instances" type="Node3D" parent="."]
 script = ExtResource("38_instances")
 instance_scenes = Dictionary[String, PackedScene]({
-"falkennest_verwildert": ExtResource("39_verwildert")
+"falkennest_verwildert": ExtResource("39_verwildert"),
+"vreni_estrich": ExtResource("vreni_estrich")
 })
 
 [node name="LindwilDorfplatzLocation" type="Area3D" parent="." groups=["snap_to_ground"]]
@@ -1639,3 +1648,5 @@ appear_distance = 260.0
 [node name="ArrivalPoint" type="Marker3D" parent="." groups=["arrival_point", "snap_to_ground"]]
 position = Vector3(0, 0, 189)
 metadata/ground_offset = 0.15
+
+[editable path="Interactables/VreniTuer"]

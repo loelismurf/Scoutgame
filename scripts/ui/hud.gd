@@ -11,6 +11,8 @@ extends CanvasLayer
 ## Abstand der Meldungen zur Minikarte und, wenn sie ausgeblendet ist, zum unteren Rand (Bildpunkte).
 const NOTIFICATION_GAP: float = 12.0
 const NOTIFICATION_BOTTOM: float = 90.0
+## So weit unter dem oberen Rand steht die Karte mit Anfragen anderer Personen.
+const ASK_TOP: float = 96.0
 
 ## Die Spielerfigur (in scenes/main/main.tscn zugewiesen).
 @export var player: Player
@@ -98,10 +100,22 @@ func _ready() -> void:
 	_chat_box = ChatBox.new()
 	_chat_box.name = "ChatBox"
 	_fps_label.get_parent().add_child(_chat_box)
+	_add_ask_card()
 	_add_key_hints()
 	Graphics.settings_changed.connect(_show_fps_label)
 	_show_fps_label()
 	Events.cutscene_toggled.connect(func(is_running: bool) -> void: visible = not is_running)
+
+
+# Anfragen anderer Personen: oben in der Mitte, unter dem Kompass.
+func _add_ask_card() -> void:
+	var card := AskCard.new()
+	card.name = "AskCard"
+	card.add_theme_stylebox_override("panel", _message_panel.get_theme_stylebox("panel"))
+	_message_panel.get_parent().add_child(card)
+	card.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	card.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	card.offset_top = ASK_TOP
 
 
 ## Die Anleitung öffnen (beim ersten Start, nach der Einleitung).
@@ -561,6 +575,8 @@ func _on_message_requested(title: String, text: String) -> void:
 
 func _on_dialog_requested(talk: TalkResult) -> void:
 	_is_talking = true
+	if message_duration - _message_timer.time_left > 0.5:  # ein älterer Hinweis soll nicht hinter dem Gespräch hängen
+		_message_panel.hide()
 	_dialog_panel.show_talk(talk)
 	open_panel(_dialog_panel)
 

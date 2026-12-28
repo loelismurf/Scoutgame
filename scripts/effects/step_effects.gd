@@ -101,7 +101,7 @@ func _step(here: Vector3, forward: Vector3, speed: float) -> void:
 	_is_left = not _is_left
 	var side: Vector3 = forward.cross(Vector3.UP) * FOOT_SIDE * (-1.0 if _is_left else 1.0)
 	effects.add_track(here + side, forward, BOOT_SIZE, EffectLayer.Track.BOOT_LEFT if _is_left else EffectLayer.Track.BOOT_RIGHT)
-	var weather: WeatherData = effects.clock.weather()
+	var weather: WeatherData = effects.clock.shown_weather()
 	if speed > DUSTY_SPEED and (weather == null or weather.rain <= 0.0) and not sampler.is_forest(here.x, here.z):
 		effects.burst(EffectLayer.DUST, here, 0.55)
 

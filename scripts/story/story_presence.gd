@@ -41,7 +41,7 @@ func _start() -> void:
 
 
 func refresh() -> void:
-	if not is_inside_tree():
+	if not is_inside_tree() or StoryScenes.is_waiting(get_tree()):
 		return
 	var state: PlayerState = Client.get_state()
 	var present: bool = false

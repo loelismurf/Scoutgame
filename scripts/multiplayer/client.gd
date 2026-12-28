@@ -44,6 +44,10 @@ signal horses_changed
 signal horse_world_changed
 ## Kanus auf dem Wasser oder ihre Besatzung haben sich geändert.
 signal boat_world_changed
+## Ein Feuer brennt, ist aus oder hat eine andere Wache.
+signal fires_changed
+## Jemand fragt etwas, oder die Anfrage ist erledigt (get_ask).
+signal ask_changed
 ## Ein Stück der Karte ist aus dem Nebel aufgetaucht.
 signal explored_changed
 
@@ -61,6 +65,8 @@ var _safety_view: Dictionary = {"muted": [], "blocked": []}
 var _horse_view: Dictionary = {"mine": [], "offers": [], "riding": ""}
 var _horse_world: Array = []
 var _boat_world: Array = []
+var _fires: Dictionary = {}
+var _ask: Dictionary = {}
 var _explored: ExploredMap = ExploredMap.new()
 
 
@@ -84,6 +90,8 @@ func _ready() -> void:
 	Server.exploration.revealed.connect(_on_server_revealed)
 	Server.exploration.replaced.connect(push_explored)
 	Server.talks.held_changed.connect(_on_server_npc_held)
+	Server.fires.changed.connect(_on_server_fires_changed)
+	Server.asks.changed.connect(_on_server_ask_changed)
 	Network.connected_to_server.connect(func() -> void: _mirror = null)
 
 
@@ -98,6 +106,8 @@ func reset() -> void:
 	_horse_view = {"mine": [], "offers": [], "riding": ""}
 	_horse_world = []
 	_boat_world = []
+	_fires = {}
+	_ask = {}
 	_explored = ExploredMap.new()
 
 
@@ -228,10 +238,35 @@ func show_knot(knot_id: String, sequence: PackedInt32Array) -> void:
 	_simple_action(&"show_knot", [knot_id, sequence])
 
 
-## Feuer gemacht (FirePanel): die Handgriffe in ihrer Reihenfolge an den Server. Die Flamme brennt sofort.
+## Feuer gemacht (FirePanel): die Handgriffe in ihrer Reihenfolge an den Server.
 func light_fire(fire: Campfire, sequence: PackedInt32Array) -> void:
-	fire.light()
 	_simple_action(&"fire", [_path_of(fire), sequence])
+
+
+## Feuer und Feuerwache (scripts/fire/fire_watch.gd): "light" anzünden · "douse" löschen · "npc" an diese Figur übergeben ·
+## "ask" diesen Mitspieler bitten.
+func fire_watch(what: String, fire: Campfire, helper: Variant = null) -> void:
+	_simple_action(&"fire_watch", [what, _path_of(fire), _path_of(helper) if helper is Node else helper])
+
+
+## Brennt dieses Feuer? {keeper: Spieler oder 0, name}, leer = es ist aus.
+func fire_at(fire: Campfire) -> Dictionary:
+	var burning: Dictionary = Server.fires.world_view() if not is_remote() else _fires
+	return burning.get(String(_path_of(fire)), {})
+
+
+## Offene Anfrage an diese Person: {text, seconds}, leer = keine (scripts/coop/ask_service.gd).
+func get_ask() -> Dictionary:
+	return Server.asks.view_of(Server.LOCAL_PLAYER_ID) if not is_remote() else _ask
+
+
+func answer_ask(is_yes: bool) -> void:
+	_simple_action(&"ask", [is_yes])
+
+
+## Reisen (scripts/coop/travel_service.gd): "home" nach Hause · "village" nach Lindwil · "visit" zu dieser Person.
+func travel(where: String, person: String = "") -> void:
+	_simple_action(&"travel", [where, person])
 
 
 ## Eine Stelle auf der Karte angeklickt (x = Osten, y = Süden).
@@ -701,6 +736,26 @@ func _run_action(player_id: int, action: StringName, args: Array) -> RequestResu
 					or (args[1] as PackedInt32Array).size() > 32:
 				return refused
 			return Server.request_light_fire(player_id, resolve(args[0]) as Campfire, args[1])
+		&"fire_watch":
+			if args.size() != 3 or not args[0] is String or not args[1] is NodePath:
+				return refused
+			var fire := resolve(args[1]) as Campfire
+			match String(args[0]):
+				"light": return Server.fires.request_light(player_id, fire)
+				"douse": return Server.fires.request_douse(player_id, fire)
+				"npc" when args[2] is NodePath: return Server.fires.request_hand_to_npc(player_id, fire, resolve(args[2]) as Npc)
+				"ask" when args[2] is int: return Server.fires.request_ask_player(player_id, fire, args[2])
+			return refused
+		&"ask":
+			return Server.asks.request_answer(player_id, args[0]) if args.size() == 1 and args[0] is bool else refused
+		&"travel":
+			if args.size() != 2 or not args[0] is String or not args[1] is String or (args[1] as String).length() > GameData.chat.max_length:
+				return refused
+			match String(args[0]):
+				"home": return Server.travel.request_home(player_id)
+				"village": return Server.travel.request_village(player_id)
+				"visit": return Server.travel.request_visit(player_id, args[1])
+			return refused
 		&"map_mark":
 			if args.size() != 1 or not args[0] is Vector2 or not (args[0] as Vector2).is_finite():
 				return refused
@@ -920,6 +975,11 @@ func handle_build(peer_id: int, building_id: String, placement: Transform3D,
 
 ## Objekt in der Hauptszene zu einem Pfad, den ein Client geschickt hat (oder null).
 ## Pfade, die aus der Hauptszene hinausführen, gelten nicht.
+func path_of(node: Node) -> NodePath:
+	return _path_of(node)
+
+
+## Knoten zu einem Pfad aus path_of (null = gibt es hier nicht). Fremde Pfade führen nie aus der Spielszene hinaus.
 func resolve(path: NodePath) -> Node:
 	var scene_root: Node = _scene_root()
 	if scene_root == null or path.is_empty() or path.is_absolute() or ".." in String(path):
@@ -1077,6 +1137,25 @@ func _on_server_boat_world_changed() -> void:
 		_receive_boat_world.rpc(Server.boats.world_view())
 
 
+func _on_server_fires_changed() -> void:
+	fires_changed.emit()
+	if Network.is_online() and Network.is_server():
+		_receive_fires.rpc(Server.fires.world_view())
+
+
+func _on_server_ask_changed(player_id: int) -> void:
+	if not is_remote() and player_id == Server.LOCAL_PLAYER_ID:
+		ask_changed.emit()
+	elif _is_remote_peer(player_id) and player_id in multiplayer.get_peers():
+		_receive_ask.rpc_id(player_id, Server.asks.view_of(player_id))
+
+
+## Server: brennende Feuer an einen neuen Mitspieler schicken.
+func push_fires(peer_id: int) -> void:
+	if peer_id in multiplayer.get_peers():
+		_receive_fires.rpc_id(peer_id, Server.fires.world_view())
+
+
 func _on_server_npc_held(npc: Npc, held: bool) -> void:
 	if Network.is_online() and Network.is_server():
 		_receive_npc_held.rpc(_path_of(npc), held)
@@ -1169,6 +1248,18 @@ func _receive_npc_held(npc_path: NodePath, held: bool) -> void:
 	var npc := resolve(npc_path) as Npc  # null = weit weg, hier nicht geladen
 	if npc != null:
 		npc.is_held = held
+
+
+@rpc("authority", "call_remote", "reliable")
+func _receive_fires(burning: Dictionary) -> void:
+	_fires = burning
+	fires_changed.emit()
+
+
+@rpc("authority", "call_remote", "reliable")
+func _receive_ask(ask: Dictionary) -> void:
+	_ask = ask
+	ask_changed.emit()
 
 
 @rpc("authority", "call_remote", "reliable")

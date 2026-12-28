@@ -26,6 +26,11 @@ var paused: bool = false
 ## Nur für Tests und Bildertour: dieses Wetter statt des berechneten.
 var forced_weather: WeatherData = null
 
+## Nur fürs Bild auf diesem Computer: So viele Stunden weiter sieht die Welt aus (Szenen der Geschichte, StoryNight), und dieses
+## Wetter herrscht dort. Alles, was zählt (Tagespläne, Läden, Aufgaben), rechnet mit hour() und weather().
+var scene_offset: float = 0.0
+var scene_weather: WeatherData = null
+
 var _sync_timer: float = 0.0
 var _weathers: Array[WeatherData] = []
 
@@ -55,6 +60,21 @@ func _process(delta: float) -> void:
 ## Spielstunde als Kommazahl (0 … 24), z. B. 13.5 = 13:30.
 func hour() -> float:
 	return fmod(total_minutes, MINUTES_PER_DAY) / 60.0
+
+
+## Spielstunde, wie man sie gerade sieht: für Himmel, Licht, Geräusche und die Anzeige der Uhr.
+func shown_hour() -> float:
+	return fposmod(hour() + scene_offset, 24.0)
+
+
+## Ist es im Bild gerade Tag?
+func is_shown_daytime() -> bool:
+	return shown_hour() >= config.sunrise_hour and shown_hour() < config.sunset_hour
+
+
+## Wetter, wie man es gerade sieht.
+func shown_weather() -> WeatherData:
+	return scene_weather if scene_weather != null else weather()
 
 
 ## Laufende Nummer des Spieltags (0, 1, 2 …).
@@ -111,9 +131,9 @@ func set_time(day_number: int, hour_value: float) -> void:
 
 ## Kurzer Text für die Anzeige, z. B. «Mittwoch 14:05».
 func describe() -> String:
-	var minutes: int = floori(fmod(total_minutes, MINUTES_PER_DAY))
+	var minutes: int = floori(shown_hour() * 60.0)
 	var text: String = tr("%s %02d:%02d") % [weekday_name(), minutes / 60, minutes % 60]
-	var current: WeatherData = weather()
+	var current: WeatherData = shown_weather()
 	return text + ("  ·  " + current.display_name if current != null else "")
 
 

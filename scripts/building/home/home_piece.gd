@@ -19,6 +19,8 @@ const SEEN_FURNITURE: float = 110.0
 
 var element: HomeElementData
 var plot: HomePlot = null
+## false = nur zum Anschauen (Räume der Geschichte, StoryRoom).
+var is_usable: bool = true
 
 var _leaves: Array[MeshInstance3D] = []
 var _is_door_open: bool = false
@@ -74,7 +76,8 @@ func _ready() -> void:
 		if String(child.name).begins_with("Leaf"):
 			_leaves.append(child as MeshInstance3D)
 	_add_light()
-	_add_use()
+	if is_usable:
+		_add_use()
 	set_process(not _leaves.is_empty())
 	refresh()
 	plot = HomePlot.at(get_tree(), global_position)

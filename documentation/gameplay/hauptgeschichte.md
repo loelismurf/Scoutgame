@@ -1,6 +1,6 @@
 # Hauptgeschichte: Kapitel 1–7, Story-Instanz und Pfadiname
 
-Stand: 2026-12-25. Ablauf für Spielende (was, wo, in welcher Reihenfolge) und Stand der Storyline:
+Stand: 2026-12-28. Ablauf für Spielende (was, wo, in welcher Reihenfolge) und Stand der Storyline:
 [Storyline – Ablauf](storyline-ablauf.md). Nach dem letzten Kapitel erzählt der Geschichtenweber endlos weiter:
 [Endlose Geschichte](endlose-geschichte.md). Konzept: `documentation/konzept/02-welt-und-geschichte.md` (3.4) und `05-quests.md` (6.2).
 
@@ -11,7 +11,8 @@ Stand: 2026-12-25. Ablauf für Spielende (was, wo, in welcher Reihenfolge) und S
 | Kapitel | `data/story/kapitel_1.tres` … | Nummer, Titel, Liste der Hauptaufgaben (`quest_ids`), Abschlusstext |
 | Hauptaufgaben | `data/quests/main/main_<kapitel>_<nr>.tres` | Normale Quests mit Kategorie `main` und **`auto_start = true`** |
 | Pfadinamen | `data/story/pfadinamen.tres` | Die Namen, die man in der Taufe wählen darf |
-| Story-Instanz | `scenes/story/falkennest_verwildert.tscn` | Eigene Kopie des Heims für die Kapitel-1-Szene |
+| Story-Instanz | `scenes/story/falkennest_verwildert.tscn`, `vreni_estrich.tscn` | Eigene Kopie des Heims für die Kapitel-1-Szene, Estrich von Tante Vreni |
+| Filmszenen | `data/story/scenes/*.tres` | Kamerafahrten mit Text mitten in einer Aufgabe |
 
 Hauptaufgaben brauchen **keine Auftraggeberin**: Der Server (`Server.start_story`) startet jede
 `auto_start`-Quest, sobald ihre `required_quests` erledigt sind – beim Anmelden, nach dem Laden und nach
@@ -28,7 +29,7 @@ erzeugt (nicht erneut laufen lassen, die Dateien werden jetzt im Editor gepflegt
 
 | Kapitel | Aufgaben | Orte in der Welt |
 |---|---|---|
-| 1 «Das Lagerbuch» | Ankunft bei Tante Vreni, Kiste im Estrich (Lagerbuch), Eule am Heim, verwildertes Heim (Brombeeren, Truhe mit Halstuch), Taufe mit Pfadiname, Feuer in der Feuerschale | `Vreni`, `EstrichKiste` (Lindwil), `HeimTuer`, `Feuerschale` |
+| 1 «Das Lagerbuch» | Ankunft bei Tante Vreni, Lagerbuch in ihrem Estrich, Eule am Heim, verwildertes Heim (Brombeeren, Truhe mit Halstuch), Taufe in der Nacht im Lager, Feuer in der Feuerschale | `Vreni`, `VreniTuer` (Lindwil), `HeimTuer`, `Tauflager`, `Taufkreis`, `Feuerschale` |
 | 2 «Ein Dach über dem Kopf» | Bretter herstellen, Dach flicken (Leiter), Dorf um Hilfe bitten (Imhof, Gisler, Rüegg), Feuerstelle bauen | `HeimLeiter`, Werkbank |
 | 3 «Die Karte spricht» | Drei Wegzeichen im Fuchsenwald mit Karte und Kompass finden, Bauer Zbinden auf der Alp fragen, die alte Brücke in der Schlucht finden | `Wegzeichen1–3` und gleichnamige Orte (`Wegzeichen1Location` …), `AlpSonneneggLocation`, `HofSchweinetrog`, `SchluchtBrueckeLocation`, `BrueckenInschrift` |
 
@@ -56,6 +57,9 @@ Konzept 3.4: Story-Momente, die einen Ort stark verändern, spielen in einer eig
 - **Speichern:** Wer in einer Instanz ist, wird mit dem Platz vor der Tür gespeichert
   (`Server.position_for_save`). Verlässt jemand das Spiel, wird seine Instanz abgebaut.
 - In Instanzen regnet es nicht (`StoryInstances.is_instance_position`).
+- **Räume aus Heim-Bauteilen:** `StoryRoom` (`scripts/story/story_room.gd`) stellt einen Raum aus denselben Teilen auf wie ein Heim. Der Plan liegt in
+  `data/story/rooms/` und kommt aus `tools/data/make_heim_blueprints.py`. So ist der Estrich von Tante Vreni gebaut; das Lagerbuch liegt dort offen am Boden.
+- Liegt ein Ziel in einer Instanz, führt der Wegzeiger zu ihrer Tür (`StoryInstances.instance_with`).
 - Später: Mitglieder einer Spielgruppe teilen dieselbe Instanz (Block D, Gruppenquests).
 
 ## 4. Pfadiname
@@ -66,6 +70,25 @@ Dialogfenster die Namen aus `data/story/pfadinamen.tres` als Knöpfe. Der Server
 echten oder unpassenden Namen ins Spiel. Der Name steht im Pfadi-Pass (Titelzeile) und im Spielstand
 (`PlayerState.pfadiname`).
 
+### Die Taufe im Lager (`main_1_4`, E-132)
+
+| Teil | Datei |
+|---|---|
+| Lager, Fackelweg, Taufkreis, Figuren | `scenes/story/kapitel_1.tscn`, geschrieben von `tools/world/make_story_places.py` |
+| Ziele, Einladung, Worte an den Fackeln | `data/quests/main/main_1_4.tres` |
+| Filmszenen «Nacht» und «Name» | `data/story/scenes/taufe_nacht.tres`, `taufe_name.tres` |
+| Filmszenen abspielen | `scripts/story/story_scenes.gd`, `cutscene.gd` |
+| Nacht im Zeitraffer | `scripts/story/story_night.gd` |
+| Klatschen und Jubeln | `scripts/story/story_cheer.gd` |
+
+- **`StoryScenes`** wartet, bis das Gespräch zu ist, und zeigt dann die Filmszene. Im Schwarzbild am Anfang tauscht `StoryPresence` die Figuren aus. Jede Taste
+  überspringt sie. `{name}` im Text ist der eigene Pfadiname.
+- **`StoryNight`** ändert nur das Bild auf dem eigenen Computer (`WorldClock.shown_hour`). Alles, was zählt, rechnet weiter mit `WorldClock.hour`.
+- Weggehen beendet die Szene: Der Himmel läuft im Zeitraffer weiter bis zur richtigen Stunde, und das Lager ist abgebaut.
+
+Verändern: Texte und Dauer jeder Einstellung in `taufe_*.tres`; Uhrzeit, Umkreis und Tempo der Nacht am Node `Nacht/Himmel`; Plätze in
+`make_story_places.py` (`CAMP`, `CIRCLE`, `TORCHES`), danach das Skript ausführen.
+
 ## 5. Neue Bausteine für Quests
 
 | Baustein | Wo | Wofür |
@@ -75,12 +98,15 @@ echten oder unpassenden Namen ins Spiel. Der Name steht im Pfadi-Pass (Titelzeil
 | `InstanceDoor.required_item` | Tür in eine Instanz | Gegenstand muss im Rucksack sein (Hebel für das Heim), wird nicht verbraucht |
 | `InteractObjective.required_tool` | Ziel «interact» | Werkzeug muss im Rucksack sein; sonst Meldung «Werkzeug benötigt: …» |
 | Ziel `pfadiname` | `scripts/quests/objectives/pfadiname_objective.gd` | Namenswahl |
+| `QuestObjective.reminder` | jedes Ziel | Was beteiligte Figuren sagen, solange das Ziel offen ist |
+| `QuestObjective.done_title` / `done_text` | jedes Ziel | Was man liest, wenn es erfüllt ist. Bei «talk» sagt es die Figur selbst |
+| `Npc.is_in_scene` | Figur in einer Szene | keine Nebenaufgaben, kein Laden, kein Mitkommen |
 | Orts-ID der Instanz | Ziel «go_to» mit `location_id = <instanz_id>` | erfüllt beim Betreten der Instanz |
 
-### Szenen der Geschichte in der Welt (Kapitel 4–7, E-072)
+### Szenen der Geschichte in der Welt (E-072)
 
 Alles, was nur zu einem Teil der Geschichte gehört (Kinder bei der Übung, Geröll, geschmückte Wiese, Gäste am Fest), liegt unter `World/Geschichte` in
-`scenes/story/kapitel_4.tscn` bis `kapitel_7.tscn`. **`StoryPresence`** zeigt es zwischen zwei Punkten der Geschichte (`from_quest`/`from_step` bis
+`scenes/story/kapitel_1.tscn` (Taufe) und `kapitel_4.tscn` bis `kapitel_7.tscn`. **`StoryPresence`** zeigt es zwischen zwei Punkten der Geschichte (`from_quest`/`from_step` bis
 `until_quest`/`until_step`, 99 = erledigt). Jede Person sieht dabei ihren eigenen Stand, andere sehen vielleicht noch das Geröll.
 
 - Figuren, die in einer Szene stehen, fehlen so lange im Dorf (`replaces_npcs`). `Npc.set_away(grund, weg)` sammelt die Gründe: Szene der Geschichte

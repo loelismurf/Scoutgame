@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FireWatchConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/fire_watch_config.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+warn_distance = 14.0
+return_distance = 9.0
+lost_distance = 60.0
+lost_seconds = 60.0
+helper_radius = 14.0
+npc_seconds = 600.0
+seat_distance = 1.8

@@ -58,6 +58,8 @@ enum Fright {
 @export var body_height: float = 0.0
 ## Zahme Tiere: Das ruft es, wenn man es streichelt, z. B. «Muh!» (leer = lässt sich nicht streicheln).
 @export var pet_text: String = ""
+## Streicheln nur, wenn es der eigene Hof oder Stall erlaubt hat (Pferde, siehe HorseManners).
+@export var needs_permission: bool = false
 ## Geräusch, wenn es sich anders bewegt (ID aus data/sounds/, z. B. «cowbell»), und wie oft.
 @export var sound: StringName = &""
 @export_range(0.0, 1.0, 0.05) var sound_chance: float = 0.7

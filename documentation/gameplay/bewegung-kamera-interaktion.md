@@ -31,6 +31,7 @@ Ziel: «Man bewegt sich flüssig durch ein kleines Gelände.»
 | Benutzen | E | X / Quadrat | `interact` |
 | Beil oder Säge wechseln (beim Fällen) | Q | – | `switch_tool` ([Ressourcen abbauen](ressourcen-abbauen.md)) |
 | Taschenlampe ein/aus | L | – | `toggle_flashlight` |
+| Frage beantworten: Ja / Nein | T / U | – | `answer_yes`, `answer_no` ([Fragen](chat-und-moderation.md#befehle)) |
 | Kamera drehen | Maus | rechter Stick | `look_left`, `look_right`, `look_up`, `look_down` |
 | Zoom | Mausrad | Steuerkreuz hoch/runter | `camera_zoom_in`, `camera_zoom_out` |
 | Pausenmenü (gibt die Maus frei) | Esc | – | `release_mouse` |

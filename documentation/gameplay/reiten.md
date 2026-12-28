@@ -47,6 +47,10 @@ Futter, Fell und Hufe nehmen **nur durch gerittene Meter** ab, nie durch Zeit. W
 Füttern kostet 2 Batzen, Putzen und Hufe auskratzen nichts. Unter 15 % Futter oder Hufpflege galoppiert es nicht mehr.
 Pflege und Ausritte schaffen Vertrauen, und Vertrauen gibt mehr Ausdauer. Ein schmutziges Pferd sieht man auch.
 
+**Fremde Pferde streichelt man nicht einfach so.** Wer es bei einem Pferd versucht, das weder einem selbst gehört noch gemietet ist, liest zuerst eine Warnung.
+Erlaubnis gibt es im Fenster des Stalls («Darf ich die Pferde streicheln?»). Sie gilt bis zum Ende des Spieltags für die Pferde in der Nähe.
+Der Hinweis steht in `scripts/horses/horse_manners.gd`. Welche Tiere eine Erlaubnis brauchen, sagt `needs_permission` in `data/animals/*.tres`.
+
 ## 4. Rassen und Sattelkammer
 
 Acht Rassen (`data/horses/`): Freiberger, Haflinger, Islandpferd, Tinker, Connemara-Pony, Araber, Friese und Schweizer Warmblut.
@@ -60,7 +64,7 @@ Satteltaschen ist die eigene Truhe beim Pferd dabei. Kaufen geht nur mit Batzen 
 
 | Datei | Werte |
 |---|---|
-| `data/balancing/riding.tres` | Tempo und Namen der Gangarten, Wendekreis, Sprung, Ausdauer, Verbrauch pro Meter, Miete, Beiträge, Zahl der Pferde pro Stall, Namen, Kamera |
+| `data/balancing/riding.tres` | Tempo und Namen der Gangarten, Wendekreis, Sprung, Ausdauer, Verbrauch pro Meter, Miete, Beiträge, Zahl der Pferde pro Stall, Namen, Kamera, Umkreis der Erlaubnis zum Streicheln (`petting_reach`) |
 | `data/horses/*.tres` | Preis, Fähigkeiten und Aussehen einer Rasse. Neue Rasse = neue Datei |
 | `data/tack/*.tres` | Preis, Platz am Pferd, Wirkung, Farben und Netze. Neue Farbe eines Stücks = Datei kopieren, `id` und Farben ändern |
 

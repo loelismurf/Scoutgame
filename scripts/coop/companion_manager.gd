@@ -186,7 +186,7 @@ func _owner_position(owner: int) -> Vector3:
 
 func _home_of(npc_id: String) -> Npc:
 	for npc: Npc in get_tree().get_nodes_in_group(Npc.GROUP):
-		if npc.data != null and npc.data.id == npc_id and not npc.name.begins_with("Companion_"):
+		if npc.data != null and npc.data.id == npc_id and not npc.is_companion():
 			return npc
 	return null
 
@@ -194,7 +194,7 @@ func _home_of(npc_id: String) -> Npc:
 # Solange die Figur mitgeht, steht sie nirgends sonst – weder im Dorf noch in einer Szene der Geschichte.
 func _set_homes_away(npc_id: String, away: bool) -> void:
 	for npc: Npc in get_tree().get_nodes_in_group(Npc.GROUP):
-		if npc.data != null and npc.data.id == npc_id and not npc.name.begins_with("Companion_"):
+		if npc.data != null and npc.data.id == npc_id and not npc.is_companion():
 			npc.set_away(&"companion", away)
 
 

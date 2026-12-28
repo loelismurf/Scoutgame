@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="StorySceneData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/story_scene_data.gd" id="scene"]
+[ext_resource type="Script" path="res://scripts/data_types/intro_shot.gd" id="shot"]
+
+[sub_resource type="Resource" id="Shot_0"]
+script = ExtResource("shot")
+text = "Nach dem Znacht wird es ruhig im Lager. Die Sonne verschwindet hinter den Tannen, und das Feuer knistert."
+seconds = 8.0
+from_position = Vector3(-62.5, 5.5, -71.5)
+from_target = Vector3(-64, 1.2, -82)
+to_position = Vector3(-67, 3.2, -73.5)
+to_target = Vector3(-64, 1.2, -82)
+
+[sub_resource type="Resource" id="Shot_1"]
+script = ExtResource("shot")
+text = "Dann ruft im Wald eine Eule. Dreimal. Alle stehen auf, und niemand sagt ein Wort."
+seconds = 6.5
+sound = &"owl"
+from_position = Vector3(-69.5, 2.0, -80.0)
+from_target = Vector3(-76, 1.6, -84)
+to_position = Vector3(-72.0, 1.8, -81.6)
+to_target = Vector3(-76, 1.6, -84)
+
+[sub_resource type="Resource" id="Shot_2"]
+script = ExtResource("shot")
+text = "«Geh den Lichtern nach», flüstert Luca. «Du gehst allein. Aber wir sind alle da.»"
+seconds = 6.5
+from_position = Vector3(-59.5, 2.2, -83.5)
+from_target = Vector3(-64, 0.9, -81.5)
+to_position = Vector3(-60, 2.0, -82)
+to_target = Vector3(-64, 1.0, -82)
+ends_at_player = true
+
+[resource]
+script = ExtResource("scene")
+step = 4
+place = Vector3(-64, 0, -82)
+within = 30.0
+shots = Array[ExtResource("shot")]([SubResource("Shot_0"), SubResource("Shot_1"), SubResource("Shot_2")])
+quest_id = "main_1_4"
+fade_seconds = 0.6
+skip_after_seconds = 1.0

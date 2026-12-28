@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Erzeugt die fertigen Baupläne für Heime: data/heim/blueprints/*.json.
+"""Erzeugt die fertigen Baupläne für Heime (data/heim/blueprints/*.json) und Räume der Geschichte (data/story/rooms/*.json).
 
 Ein Bauplan ist eine Liste von Bauteilen [Element, x, y, z, Grad], gemessen von der Mitte des Grundstücks; −z zeigt zum
 Gartentor. Aufruf im Projektordner: python tools/data/make_heim_blueprints.py
@@ -98,8 +98,8 @@ class Plan:
     def lamp(self, name, level, cx, cz, dx=0.0, dz=0.0):
         self.free(name, level, cx, cz, dx, dz, 0, STOREY - 0.16)
 
-    def save(self):
-        out = Path("data/heim/blueprints")
+    def save(self, folder="data/heim/blueprints"):
+        out = Path(folder)
         out.mkdir(parents=True, exist_ok=True)
         rows = ",\n".join("\t\t" + json.dumps(piece, ensure_ascii=False) for piece in self.pieces)
         text = "{\n\t\"name\": %s,\n\t\"text\": %s,\n\t\"cells\": %d,\n\t\"stage\": %d,\n\t\"pieces\": [\n%s\n\t]\n}\n" % (
@@ -327,3 +327,32 @@ p.free("fahnenmast", 0, 10, 2, 0, 0, 0, -LIFT)
 p.free("beet_blumen", 0, 5, 4, 0.0, 0.0, 0, -LIFT)
 p.free("beet_kraeuter", 0, 9, 4, 0.0, 0.0, 0, -LIFT)
 p.save()
+
+# --------------------------------------------------------------------------------------------------------------
+# Räume der Geschichte (scripts/story/story_room.gd)
+# --------------------------------------------------------------------------------------------------------------
+
+# Der Estrich von Tante Vreni: schmal unter den Dachschrägen, eine Treppe hinunter, viel Altes. First in x-Richtung.
+p = Plan("vreni_estrich", "Estrich bei Tante Vreni", "Unter dem Dach liegt, was niemand wegwerfen wollte.", 6, 1)
+xs, zs = list(range(0, 5)), [2, 3]
+p.floor("boden_dielen_grau", 0, xs, zs, [(3, 2), (4, 2)])
+p.shell("natur", 0, xs, zs, {(cx, cz, side): "knie" for cx in xs for cz in zs for side in (N, S, W, E)})
+p.roof("ziegel", "natur", 1, xs, zs, [(1, 2), (3, 3)])
+for cx in (3, 4):  # Treppenloch: unten ist es dunkel
+    p.edge("wand_natur_voll", -2, cx, 2, N)
+    p.edge("wand_natur_voll", -2, cx, 2, S)
+    p.edge("gelaender_staebe_braun", 0, cx, 2, S)
+    p.floor("boden_dielen_grau", -1, [cx], [2])
+p.edge("wand_natur_voll", -2, 4, 2, E)
+p.edge("wand_natur_voll", -2, 3, 2, W)
+p.put("treppe_braun", 2.0, LIFT - STOREY, -1.0, 90)
+p.free("kistenstapel", 0, 0, 2, -0.35, -0.55, 0)
+p.free("reisekoffer", 0, 1, 2, -0.5, -0.6, 12)
+p.free("spinnrad", 0, 0, 3, -0.3, 0.3, 40)
+p.free("schaukelpferd", 0, 2, 3, 0.2, 0.35, 200)
+p.free("zeltsaecke", 0, 3, 3, 0.3, 0.45, 180)
+p.free("leiterwagen", 0, 4, 3, 0.2, 0.35, 90)
+p.free("fass", 0, 1, 3, -0.2, 0.55, 0)
+p.free("teppich_rund_natur", 0, 1, 2, 0.4, 0.8, 0)
+p.lamp("haengelampe_beige", 0, 2, 2, 0.0, 1.0)
+p.save("data/story/rooms")

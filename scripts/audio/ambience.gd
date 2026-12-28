@@ -72,12 +72,12 @@ func listen(here: Vector3) -> void:
 	if is_underwater:
 		_wanted[&"underwater"] = 1.0
 		return
-	var weather: WeatherData = clock.weather()
+	var weather: WeatherData = clock.shown_weather()
 	var rain: float = weather.rain if weather != null else 0.0
 	var height_share: float = clampf(here.y / CONFIG.windy_height, 0.0, 1.0)
 	_wanted[&"wind"] = clampf(lerpf(CONFIG.wind_in_valley, 1.0, height_share) + rain * CONFIG.wind_in_storm, 0.0, 1.0)
 	_wanted[&"rain"] = rain
-	if not clock.is_daytime() and rain <= 0.0:
+	if not clock.is_shown_daytime() and rain <= 0.0:
 		_wanted[&"crickets"] = CONFIG.crickets * (1.0 - height_share)
 	_hear_water(here)
 
@@ -129,12 +129,12 @@ func _call_animals(here: Vector3, delta: float) -> void:
 	if _wanted[&"wind"] <= 0.0 or _wanted[&"rain"] > 0.5:  # in Räumen, unter Wasser oder bei starkem Regen
 		return
 	var in_forest: bool = world.streamer.sampler.is_forest(here.x, here.z)
-	if _bird_timer <= 0.0 and clock.is_daytime():
+	if _bird_timer <= 0.0 and clock.is_shown_daytime():
 		_bird_timer = randf_range(CONFIG.bird_pause.x, CONFIG.bird_pause.y) * (1.0 if in_forest else CONFIG.open_land_pause_factor)
-		if minf(absf(clock.hour() - clock.config.sunrise_hour), absf(clock.hour() - clock.config.sunset_hour)) < 1.5:
+		if minf(absf(clock.shown_hour() - clock.config.sunrise_hour), absf(clock.shown_hour() - clock.config.sunset_hour)) < 1.5:
 			_bird_timer /= CONFIG.dawn_factor
 		Sounds.play_at(_choose(CONFIG.forest_birds if in_forest else CONFIG.open_land_birds), _spot_around(here))
-	if _owl_timer <= 0.0 and in_forest and not clock.is_daytime():
+	if _owl_timer <= 0.0 and in_forest and not clock.is_shown_daytime():
 		_owl_timer = randf_range(CONFIG.owl_pause.x, CONFIG.owl_pause.y)
 		Sounds.play_at(&"owl", _spot_around(here))
 

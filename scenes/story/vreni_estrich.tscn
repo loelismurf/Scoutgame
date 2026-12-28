@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_room.gd" id="1_room"]
+[ext_resource type="PackedScene" path="res://scenes/story/story_exit.tscn" id="2_exit"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_camp_book.tscn" id="3_book"]
+[ext_resource type="PackedScene" path="res://assets/models/props/chest_personal.glb" id="4_chest"]
+
+[sub_resource type="BoxShape3D" id="Shape_chest"]
+size = Vector3(1, 0.54, 0.52)
+
+[node name="VreniEstrich" type="Node3D"]
+editor_description = "Der Estrich über Tante Vrenis Wohnung (Quest main_1_1): Hier liegt das alte Lagerbuch. Der Raum entsteht aus data/story/rooms/vreni_estrich.json."
+
+[node name="Room" type="Node3D" parent="."]
+script = ExtResource("1_room")
+plan = "res://data/story/rooms/vreni_estrich.json"
+
+[node name="Spawn" type="Marker3D" parent="."]
+position = Vector3(-0.6, 0.15, -0.7)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Exit" parent="." instance=ExtResource("2_exit")]
+position = Vector3(0.4, 0.08, -1)
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="Interactable" parent="Exit" index="2"]
+prompt_text = "Die Treppe hinunter"
+
+[node name="Kiste" type="StaticBody3D" parent="."]
+position = Vector3(-4.2, 0.08, 0.1)
+rotation = Vector3(0, 1.75, 0)
+
+[node name="Model" parent="Kiste" instance=ExtResource("4_chest")]
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Kiste"]
+position = Vector3(0, 0.27, 0)
+shape = SubResource("Shape_chest")
+
+[node name="Lagerbuch" parent="." instance=ExtResource("3_book")]
+position = Vector3(-3.45, 0.08, 0.75)
+rotation = Vector3(0, 0.6, 0)
+interaction_id = "estrich_lagerbuch"
+prompt_text = "Altes Buch aufheben"
+
+[node name="WindowLight" type="SpotLight3D" parent="."]
+position = Vector3(-2.6, 3.0, -1.6)
+rotation = Vector3(-1.1, 2.9, 0)
+light_color = Color(1, 0.93, 0.78, 1)
+light_energy = 4.0
+shadow_enabled = true
+spot_range = 6.0
+spot_angle = 32.0
+
+[node name="Dim" type="OmniLight3D" parent="."]
+position = Vector3(-0.5, 1.9, 0.2)
+light_color = Color(1, 0.88, 0.72, 1)
+light_energy = 0.7
+omni_range = 7.0
+
+[editable path="Exit"]

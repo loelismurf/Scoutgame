@@ -3,12 +3,12 @@
 Arbeitsliste zum [Entwicklungsplan](documentation/konzept/09-entwicklungsplan.md). Nach jedem erledigten
 Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar, wo es weitergeht.
 
-**Nächster offener Punkt:** Liste «Fehler und Wünsche aus dem Spieltest» (28.12.2026) weiter unten abarbeiten. Danach prüft der Entwickler von Hand:
-[Prüfplan](documentation/spieltests/pruefplan.md) Teile U bis X (neu X21 bis X28: Grafik, Brunnen, Frisuren, Leute im Dorf, Direct3D 12, Vollbild, Hänger, Laden) und Heime O25 bis O28; Kurse zur Ersten Hilfe fachlich gegenlesen lassen; dann die ganze
+**Nächster offener Punkt:** Die Liste «Fehler und Wünsche aus dem Spieltest» (28.12.2026) ist umgesetzt. Jetzt prüft der Entwickler von Hand:
+[Prüfplan](documentation/spieltests/pruefplan.md) Teile U bis X (neu X29 bis X39: alles aus dieser Liste) und Heime O25 bis O28; Kurse zur Ersten Hilfe fachlich gegenlesen lassen; dann die ganze
 Geschichte (Kapitel 1–7) mit echten Personen spielen, dabei Geräusche anhören, die Knotentafel (E-089, E-095) mit einem echten Seil nachknüpfen,
 Baukosten messen und Mengen der Stufen-Abzeichen (E-075) prüfen.
 **Grafik, gewollt einfacher (E-121):** Streupflanzen und Bäume in «Mittel» und tiefer.
-**Zurückgestellt (Entscheid Entwickler):** Moderation (E-081), Exe und Server-Export, Schnellreise, Schenken und Tauschen.
+**Zurückgestellt (Entscheid Entwickler):** Moderation (E-081), Exe und Server-Export, Schnellreise per Karte (Befehle gibt es, E-131), Schenken und Tauschen.
 **Grafik:** Auftrag 0 (Blender-Werkzeuge, E-040), Auftrag 1 (Stil-Test, 10 Objekte, E-044), Auftrag 2 (Licht und Atmosphäre, E-056) und
 Aufträge 3 (Vegetation, E-045), 4 (Sammelstellen), 5 (Bausätze), 6 (Bauten, E-048), 7 (Orte, E-049 bis E-051), 8 (Requisiten), 9 (Gegenstände), 10 (Leute im Dorf, E-052, und Aussehen der Spielfigur, E-055), 11 (Bewegungen), 12 (Tiere, E-053), 13 (Effekte, E-054) und 14 (2D-Grafik) umgesetzt.
 Damit sind alle Aufträge 0–14 umgesetzt. **Realistische Menschen und Häuser mit Foto-Oberflächen (E-115), Haare und Kleider aus Fotovorlagen (E-116), Figur gestalten und Uniform pro Stufe (E-086), Abzeichen der vier Stufen (E-075), Geräusche (E-071), Angeln, Bogen und Musik, Kleider im Laden (E-073) und die Kapitel 4–7 (E-072, E-074) sind drin.** Bilder:
@@ -300,7 +300,7 @@ Aufgaben, Figuren und Feuer
 - [x] Falkenhügel von vorne begehbar (Weg höchstens 33 statt 54 Grad)
 - [x] Feuerschale: verwittert bis Kapitel 1.5, Weg führt daran vorbei, Wassereimer, keine gelben Rechtecke, Eule setzt sich dazu
 - [x] Laub schwimmt sichtbar im Dorfbrunnen; in den Dörfern im offenen Land nur, wenn es eine Aufgabe dazu gibt
-- [ ] Feuer nicht allein lassen: Warnung, löschen oder Feuerwache übergeben
+- [x] Feuer nicht allein lassen: Warnung, löschen oder Feuerwache übergeben → [Feuerwache](documentation/gameplay/minispiele.md#feuerwache), E-130
 
 Theorie
 - [x] Erste Hilfe: Ampel mit festen Farben, Texte zuordnen; Notruf als Ablauf (Wo, Wer, Was, Wie viele, Warten)
@@ -321,10 +321,10 @@ Werkzeuge, Bewegung, Geschichte
 - [x] Taschenlampe als Gegenstand, Taste L → [Taschenlampe](documentation/gameplay/bewegung-kamera-interaktion.md#taschenlampe), E-129
 - [x] Fällen mit Axt und Säge als Geschicklichkeitsspiel, kleine Bäume von Hand, Holz und Dauer nach Grösse, Werkzeugstufen → [Ressourcen abbauen](documentation/gameplay/ressourcen-abbauen.md), E-128
 - [x] Laufbewegung und Springen natürlicher (E-129)
-- [ ] Taufe als eigene Szene im Lager
-- [ ] Befehle: nach Hause, nach Lindwil, zu Kollegen (mit Zustimmung)
-- [ ] Warnung beim Streicheln fremder Pferde
-- [ ] Lagerbuch liegt im Dachstock von Tante Vreni
+- [x] Taufe als eigene Szene im Nachtlager → [Taufe](documentation/gameplay/hauptgeschichte.md#die-taufe-im-lager-main_1_4-e-132), E-132
+- [x] Befehle: nach Hause, nach Lindwil, zu Kollegen (mit Zustimmung) → [Befehle](documentation/gameplay/chat-und-moderation.md#befehle), E-131
+- [x] Warnung beim Streicheln fremder Pferde, Erlaubnis im Stall → [Pferde](documentation/gameplay/reiten.md#3-pflege)
+- [x] Lagerbuch liegt offen im Dachstock von Tante Vreni, durch ihre Haustür begehbar
 
 ### Ausbau zur Alpha
 - [x] Erster Eindruck: Ladebild, Ankunft am Bahnhof mit Einleitung, Tastenhinweise, Startmenü → [Einstieg](documentation/gameplay/einstieg.md), E-078
@@ -333,7 +333,7 @@ Werkzeuge, Bewegung, Geschichte
 - [x] Persönliche Truhe, Belohnungen gehen bei vollem Rucksack nicht mehr verloren → [Truhe](documentation/gameplay/sammeln-quests-crafting-bauen.md#persönliche-truhe-e-083), E-083
 - [x] Steuerung einstellbar → [Steuerung](documentation/gameplay/bewegung-kamera-interaktion.md), E-084
 - [x] Meldung bei falscher Spielversion → [Netzwerk](documentation/multiplayer/netzwerk.md), E-085
-- [ ] Schnellreise, Schenken und Tauschen (später, Entscheid Entwickler)
+- [ ] Schnellreise per Karte, Schenken und Tauschen (später, Entscheid Entwickler; Reisebefehle im Chat gibt es, E-131)
 - [ ] Moderation (zurückgestellt, E-081)
 - [ ] Exe ohne Godot, Windows und Server (erst auf Ansage des Entwicklers)
 - [x] Abteilungen komplett: alle Rollen, Kleingruppen, Kalender, Abstimmungen, Kasse mit zweiter Zustimmung (E-104, [Abteilungen](documentation/gameplay/abteilungen.md))
@@ -487,3 +487,5 @@ Werkzeuge, Bewegung, Geschichte
 | 2026-12-28 | Endloses Land: Jedes Abenteuer würfelt seine eigene Zahl, 62 km in jede Richtung, Dörfer unregelmässig, alle über Strassen verbunden, Werkbank in jedem Dorf (E-126). Strassenbelag ohne Lücken, auch in der Ferne. Wegzeiger: höchstens drei, ruhige Zahl, «!» nur in der Nähe | Betroffene Tests bestanden, Strassen im Bild geprüft; Verbindung in 9 Ländern nachgerechnet |
 | 2026-12-28 | Karte mit Nebel über allem Unentdeckten (eigene Entdeckungen und die des Vereins), verschieben und zoomen, weitergehen mit offener Karte (E-127) | Betroffene Tests bestanden (neu `test_explored_map`, `test_map_fog`), Karte im Bild geprüft |
 | 2026-12-28 | Bäume fällen nur mit Beil oder Säge, als Geschicklichkeitsspiel (Balken treffen, im Takt ziehen); Bäumchen von Hand; Holz und Dauer nach Grösse; Werkzeuge in drei Stufen (E-128). Laufen, Springen und Landen neu animiert, alle Figuren neu gebaut (E-129). Taschenlampe mit Taste L, auch für Mitspieler sichtbar | Betroffene Tests bestanden (`test_harvest`, neu `test_hand_lamp`), Bewegungen und Licht im Bild geprüft |
+| 2026-12-28 | Feuerwache mit Warnung, Löschen und Übergeben (E-130). Fragen von Person zu Person mit T und U. Reisebefehle `/haus`, `/lindwil`, `/besuch` (E-131). Fremde Pferde nur mit Erlaubnis streicheln. Estrich von Tante Vreni zum Hineingehen, das Lagerbuch liegt dort offen | Neue Tests `test_fire_watch`, `test_travel`; betroffene Tests bestanden, Fenster und Estrich im Bild geprüft |
+| 2026-12-28 | Die Taufe als Nachtszene: Lager im Fuchsenwald, drei Fackeln, Taufbecher, Name am Feuer, zwei Filmszenen, Nacht im Zeitraffer nur im eigenen Bild (E-132) | `test_story` spielt die Szene ganz durch, jeder Schritt im Bild geprüft |

@@ -26,6 +26,7 @@ func _ready() -> void:
 	add_to_group(HomePlot.VISITOR_GROUP)
 	_visual.top_level = true
 	_name_height = _name_label.position.y
+	Events.cutscene_toggled.connect(func(is_running: bool) -> void: _name_label.visible = not is_running)
 	visible = false  # erst zeigen, wenn die erste Position bekannt ist
 
 

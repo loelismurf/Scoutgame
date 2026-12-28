@@ -1696,3 +1696,43 @@ Vorlage für neue Einträge:
 - **Lampe als Eigenschaft eines Gegenstands** (`beam`), Licht am Körper statt an der Hand, Schatten nur bei der eigenen Lampe (Rechenzeit).
 - Alternativen: fertige Bewegungen aus Bewegungsaufnahmen (anderes Skelett, Lizenzen, und jede Figur müsste nachgebessert werden).
 - Folgen: Nach Änderungen an den Bewegungen alle Figuren neu bauen (`make_player`, `make_npcs`, `make_char_scout_teen`).
+
+## E-130: Feuer nicht allein lassen: Feuerwache und Fragen von Person zu Person
+
+- Datum: 2026-12-28
+- Entscheid (Entwickler, nach Spieltest): Wer von seinem Feuer weggeht, wird gewarnt. Man löscht es oder übergibt die Feuerwache einer Figur oder Kollegen,
+  und die bleiben dann wirklich dort.
+- **Der Server führt die Feuerwache** (`Server.fires`): wem das Feuer gehört und wer aufpasst. Er warnt ab 14 m und räumt nach 60 m oder 60 s auf: Jemand aus
+  dem Dorf löscht das Feuer. Eine Strafe gibt es nicht.
+- **Figuren bleiben stehen**, solange sie aufpassen, mit derselben Sperre wie beim Gespräch (`TalkService.keep`). Nach zehn Minuten löschen sie das Feuer.
+- **Mitspieler müssen zustimmen.** Dafür gibt es eine Frage mit Ja und Nein (`Server.asks`, Tasten T und U). Sie ist allgemein und gilt auch für Besuche (E-131).
+- Alternativen: Feuer brennt einfach weiter (falsches Vorbild); Feuer geht beim Weggehen von selbst aus (lehrt nichts); Feuer kann Schaden anrichten (passt
+  nicht zu «kein Verfall bei Abwesenheit»).
+- Folgen: Neue Fragen von Person zu Person benutzen `AskService.open`.
+
+## E-131: Reisebefehle im Chat
+
+- Datum: 2026-12-28
+- Entscheid (Entwickler, nach Spieltest): `/haus`, `/lindwil` und `/besuch Name` bringen einen an einen anderen Ort. Das hebt die Zurückstellung der Schnellreise für
+  diese drei Ziele auf. Eine Schnellreise zu beliebigen Punkten der Karte gibt es weiterhin nicht, sonst verliert die Welt ihre Grösse.
+- **Der Besuch braucht ein Ja** der besuchten Person, sonst könnte man jemanden verfolgen. Blockierte Personen kann man nicht fragen.
+- **Grenzen:** erst nach der ersten Aufgabe, 60 Sekunden Pause, nicht aus einer Szene der Geschichte, nicht mit einem brennenden Feuer ohne Wache.
+- **Befehle gehen nie als Nachricht hinaus** und gehen auch, bevor der freie Chat offen ist.
+- Wer noch kein Haus hat, landet mit `/haus` bei Tante Vreni.
+- Alternativen: Punkte auf der Karte anklicken (vom Entwickler nicht verlangt, macht Pferd und Kanu überflüssig); Kosten in Batzen (bestraft Kinder, die sich
+  verlaufen haben).
+- Folgen: Neue Befehle kommen in `ChatCommands`, die Prüfung immer in einen Dienst des Servers.
+
+## E-132: Die Taufe ist eine Nachtszene im Lager
+
+- Datum: 2026-12-28
+- Entscheid (Entwickler, nach Spieltest): Den Pfadinamen gibt es nicht mehr im Gespräch mit der Eule, sondern in einer eigenen Szene im Lager.
+- **Ablauf:** Einladung, Weg ins Lager im Fuchsenwald, Suppe rühren, am Feuer sitzen, Nacht, drei Fackeln (Mut, Achtsamkeit, Freundschaft), Taufbecher, Name, Jubel,
+  Krawatte. Alles ist freundlich und freiwillig. «Wer etwas nicht will, sagt Stopp» sagt die Eule gleich zu Beginn.
+- **In der offenen Welt statt in einer Story-Instanz:** Der Wald ist schon da, und in einer Spielgruppe kann man zusammen hingehen.
+- **Nacht nur im Bild** (`WorldClock.scene_offset`): Wer in der Szene ist, sieht einen Sonnenuntergang im Zeitraffer. Die Uhr des Servers läuft normal, sonst
+  wäre es für alle Nacht, oder man müsste auf den Abend warten.
+- **Filmszenen als Daten** (`StorySceneData`): dieselbe Technik wie die Einleitung am Bahnhof, neu als `Cutscene` für alle Kapitel.
+- **Umgebaut wird im Schwarzbild:** Solange ein Gespräch offen ist, wartet die Szene, und die Figuren bleiben.
+- Alternativen: Szene als fertiges Video (gross, eigene Figur fehlt); Instanz hoch über dem Tal (Wald und Himmel müssten nachgebaut werden).
+- Folgen: Die Aufgabe `main_1_4` hat zehn statt zwei Ziele. Alte Spielstände stehen beim Ziel «Geh zum Lager» und spielen die Szene nach.

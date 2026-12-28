@@ -365,6 +365,8 @@ func _play(move: StringName, speed_scale: float = 1.0) -> void:
 ## Streicheln: Das Tier bleibt stehen, dreht sich zur Person und ruft. Das ist nur Stimmung (kein Spielstand),
 ## darum läuft es ohne Server und nur bei der Person, die streichelt.
 func pet(user: Node3D) -> void:
+	if data.needs_permission and not HorseManners.check(self):
+		return
 	_human_at = user.global_position
 	state = State.PAUSE
 	_play(CALL)

@@ -14,6 +14,8 @@ const LOST_DISTANCE: float = 8.0
 var _server: Node
 # Spieler → Figur, mit der er gerade spricht.
 var _talks: Dictionary[int, Npc] = {}
+# Figuren, die aus einem anderen Grund hier bleiben (Feuerwache).
+var _kept: Array = []
 
 
 func _init(server: Node) -> void:
@@ -33,7 +35,17 @@ func end(player_id: int) -> void:
 		return
 	var npc: Variant = _talks[player_id]
 	_talks.erase(player_id)
-	if is_instance_valid(npc) and npc not in _talks.values():  # vielleicht spricht noch jemand anders mit ihr
+	if is_instance_valid(npc) and npc not in _talks.values() and npc not in _kept:  # vielleicht spricht noch jemand anders mit ihr
+		_hold(npc, false)
+
+
+## Figur bleibt an ihrem Platz, bis das wieder aufgehoben wird – auch ohne Gespräch (FireWatch).
+func keep(npc: Npc, is_kept: bool) -> void:
+	_kept = _kept.filter(func(other: Variant) -> bool: return is_instance_valid(other) and other != npc)
+	if is_kept:
+		_kept.append(npc)
+		_hold(npc, true)
+	elif npc not in _talks.values():
 		_hold(npc, false)
 
 

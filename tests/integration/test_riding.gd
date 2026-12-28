@@ -98,6 +98,28 @@ func test_stable_stands_in_lindwil_with_horses() -> void:
 	hud.close_panel()
 
 
+func test_strange_horses_are_not_petted_unasked() -> void:
+	HorseManners.forget()
+	assert_true((load("res://data/animals/animal_horse.tres") as AnimalData).needs_permission, "fragt vor dem Streicheln (Animal.pet)")
+	var horse := Node3D.new()
+	_stable.add_sibling(horse)
+	horse.global_position = _stable.global_position + Vector3(20, 0, 0)
+	watch_signals(Events)
+	assert_false(HorseManners.check(horse))
+	assert_signal_emitted_with_parameters(Events, "message_requested", [HorseManners.TITLE, HorseManners.WARNING])
+	var panel: StablePanel = _main.find_children("*", "StablePanel", true, false)[0]
+	panel.open_stable(_stable)
+	panel.refresh()
+	(panel.find_child("AskPetting", true, false) as Button).pressed.emit()
+	assert_null(panel.find_child("AskPetting", true, false), "gefragt")
+	assert_true(HorseManners.check(horse))
+	assert_signal_emit_count(Events, "message_requested", 1, "mit Erlaubnis keine Warnung")
+	horse.position.x += GameData.riding.petting_reach * 2.0
+	assert_false(HorseManners.is_allowed_at(horse), "gilt nur in diesem Dorf")
+	HorseManners.forget()
+	horse.queue_free()
+
+
 func test_mount_ride_and_dismount() -> void:
 	var record: HorseRecord = _own_horse()
 	assert_false(_player.is_riding())

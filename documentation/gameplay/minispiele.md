@@ -58,6 +58,18 @@ Danach prüft der Server Abstand und Reihenfolge (`Client.light_fire` → `Serve
 **Veränderbar** in `data/minigames/feuer.tres`: Handgriffe und Texte (`steps`, `needs` = was vorher erledigt sein muss), `glow_rise`,
 `glow_fall`, `good_glow` (grüner Bereich) und `hold_seconds`. Ein neuer Handgriff braucht für sein Bild eine Zeile in `FireBoard`.
 
+### Feuerwache
+
+Ein Feuer lässt man nie allein (E-130). Wer eines anzündet, ist die Feuerwache.
+
+- Ab 14 m Entfernung kommt die Warnung **«Feuer nicht allein lassen!»**.
+- Am Feuer (E) gibt es dafür drei Knöpfe: **Feuer löschen**, die Wache einer **Figur** in der Nähe geben oder **Mitspielende fragen**.
+- Wer die Wache hat, bleibt da: Eine Figur geht nicht mehr weiter. Mitspielende werden gewarnt, wenn sie weggehen.
+- Geht man trotzdem, löscht nach 60 m oder einer Minute jemand aus dem Dorf das Feuer. Eine Figur löscht es nach zehn Minuten.
+
+Regeln auf dem Server: `scripts/fire/fire_watch.gd` (`Server.fires`). **Veränderbar** in `data/balancing/fire_watch.tres`: alle Entfernungen und Zeiten.
+Test: `tests/integration/test_fire_watch.gd`.
+
 ## 1c. Kurse am Übungsposten
 
 Erste Hilfe, Übermitteln und Draussen sein: [Ausbildung und Kurse](ausbildung-und-kurse.md#kurse-am-übungsposten).

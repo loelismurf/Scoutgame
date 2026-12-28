@@ -41,6 +41,6 @@ func _strike(here: Vector3, speed: float) -> void:
 	var on_top: bool = here.y - effects.world.streamer.height_at(here.x, here.z) > ON_GROUND
 	var hard: bool = on_top or effects.world.streamer.sampler.is_hard_path(here.x, here.z)
 	Sounds.play_at(&"hoof_hard" if hard else &"hoof_soft", here, loudness)
-	var weather: WeatherData = effects.clock.weather() if effects.clock != null else null
+	var weather: WeatherData = effects.clock.shown_weather() if effects.clock != null else null
 	if speed > DUSTY_SPEED and not on_top and (weather == null or weather.rain <= 0.0) and not effects.world.streamer.sampler.is_forest(here.x, here.z):
 		effects.burst(EffectLayer.DUST, here, 0.8)

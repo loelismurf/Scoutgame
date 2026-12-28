@@ -14,6 +14,10 @@
 [ext_resource type="Script" path="res://scripts/horses/horse_world.gd" id="12_horse_world"]
 [ext_resource type="Script" path="res://scripts/boats/boat_world.gd" id="13_boat_world"]
 [ext_resource type="Script" path="res://scripts/photo/photo_mode.gd" id="14_photo"]
+[ext_resource type="Script" path="res://scripts/story/story_scenes.gd" id="15_scenes"]
+[ext_resource type="Script" path="res://scripts/data_types/story_scene_data.gd" id="16_scene_data"]
+[ext_resource type="Resource" path="res://data/story/scenes/taufe_nacht.tres" id="17_night"]
+[ext_resource type="Resource" path="res://data/story/scenes/taufe_name.tres" id="18_name"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("8_main")
@@ -60,6 +64,12 @@ player_sync = NodePath("../PlayerSync")
 [node name="PhotoMode" type="CanvasLayer" parent="." node_paths=PackedStringArray("player")]
 script = ExtResource("14_photo")
 player = NodePath("../Player")
+
+[node name="StoryScenes" type="Node" parent="." node_paths=PackedStringArray("player", "hud")]
+script = ExtResource("15_scenes")
+scenes = Array[ExtResource("16_scene_data")]([ExtResource("17_night"), ExtResource("18_name")])
+player = NodePath("../Player")
+hud = NodePath("../HUD")
 
 [node name="ServerStats" type="Node" parent="."]
 script = ExtResource("11_server_stats")

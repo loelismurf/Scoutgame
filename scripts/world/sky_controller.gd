@@ -94,7 +94,7 @@ func _update_wetness(delta: float) -> void:
 
 
 func _wanted_wetness() -> float:
-	var weather: WeatherData = clock.weather()
+	var weather: WeatherData = clock.shown_weather()
 	return clampf(weather.rain * 1.4, 0.0, 1.0) if weather != null else 0.0
 
 
@@ -107,8 +107,8 @@ func _set_wetness(value: float) -> void:
 
 ## Sofort alles nach Uhrzeit und Wetter einstellen (z. B. nach einem Zeitsprung).
 func update_now() -> void:
-	var hour: float = clock.hour()
-	var weather: WeatherData = clock.weather()
+	var hour: float = clock.shown_hour()
+	var weather: WeatherData = clock.shown_weather()
 	var cloudiness: float = weather.cloudiness if weather != null else 0.0
 	var light_factor: float = weather.light_factor if weather != null else 1.0
 	var profile: GraphicsProfile = Graphics.current_profile()
@@ -194,7 +194,7 @@ func _place_sun(hour: float, light_factor: float) -> void:
 	var sunset: float = clock.config.sunset_hour
 	var elevation: float
 	var progress: float
-	if clock.is_daytime():
+	if clock.is_shown_daytime():
 		progress = (hour - sunrise) / (sunset - sunrise)
 		elevation = sin(progress * PI) * config.max_sun_elevation
 		_sun.light_color = config.sun_color_low.lerp(config.sun_color_noon, clampf(elevation / 25.0, 0.0, 1.0))
@@ -232,7 +232,7 @@ func _dusk_amount(hour: float) -> float:
 
 
 func _update_lightning(delta: float) -> void:
-	var weather: WeatherData = clock.weather()
+	var weather: WeatherData = clock.shown_weather()
 	_flash = maxf(_flash - delta * 12.0, 0.0)
 	if weather == null or not weather.lightning:
 		return

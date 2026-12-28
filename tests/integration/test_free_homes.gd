@@ -58,6 +58,16 @@ func _clear_trees(place: Vector3, reach: float) -> void:
 	await wait_physics_frames(3)
 
 
+# /haus führt zum eigenen Grundstück.
+func _go_home(plot: HomePlot) -> void:
+	Server.get_state(Server.LOCAL_PLAYER_ID).quest_log.load_from_dict({"completed": [TravelService.CONFIG.after_quest]})
+	var before: Transform3D = _player.global_transform
+	assert_true(Server.travel.request_home(Server.LOCAL_PLAYER_ID).ok)
+	assert_lt(_player.global_position.distance_to(plot.gate_position()), 3.0, "/haus führt vor das eigene Gartentor")
+	_player.restore_transform(before.origin, 0.0)
+	await wait_physics_frames(3)
+
+
 # Steckt auf der ersten passenden Stelle in diesem Raster ein Eigenheim ab. wants_path: mit oder ohne Weg.
 func _stake(from: Vector2, step: float, wants_path: bool) -> HomePlot:
 	for index: int in 900:
@@ -131,6 +141,7 @@ func test_home_far_from_any_village_and_road() -> void:
 
 func test_home_in_the_tannental_with_a_path() -> void:
 	var plot: HomePlot = await _stake(Vector2(-440, -440), 29.0, true)
+	await _go_home(plot)
 	assert_not_null(plot)
 	assert_false(_world.streamer.sampler.is_wild(plot.global_position.x, plot.global_position.z))
 	assert_eq(plot.get_project().path.size(), 2, "ein Weg führt zur Strasse")

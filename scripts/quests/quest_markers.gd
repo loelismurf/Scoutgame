@@ -77,7 +77,7 @@ func refresh() -> void:
 			_goals.append(targets)
 	_find_nearest()
 	for npc: Npc in get_tree().get_nodes_in_group(Npc.GROUP):
-		if npc.is_visible_in_tree() and not wanted.has(npc) and _has_offer(npc, state):
+		if npc.is_visible_in_tree() and not npc.is_in_scene and not wanted.has(npc) and _has_offer(npc, state):
 			_add_offer(npc)
 
 
@@ -168,6 +168,8 @@ func find_targets(objective: QuestObjective) -> Array[Node3D]:
 		for interactable: Interactable in tree.get_nodes_in_group(Interactable.GROUP):
 			if interactable.interaction_id == (objective as InteractObjective).interaction_id:
 				result.append(interactable)
+		if result.is_empty():
+			result.append_array(_doors_to((objective as InteractObjective).interaction_id))
 	elif objective is SequenceObjective:
 		result.append_array(_next_in_sequence(objective as SequenceObjective))
 	elif objective is ProjectObjective:
@@ -335,3 +337,14 @@ func _check_time_window() -> void:
 	_time_key = key
 	if not first_time:
 		refresh()
+
+
+# Die Sache liegt hinter einer Tür (Story-Instanz), in der man gerade nicht ist: Der Weg führt zur Tür.
+func _doors_to(interaction_id: String) -> Array[Node3D]:
+	var result: Array[Node3D] = []
+	var instances := get_tree().get_first_node_in_group(StoryInstances.GROUP) as StoryInstances
+	var instance_id: String = instances.instance_with(interaction_id) if instances != null else ""
+	for door: InstanceDoor in get_tree().get_nodes_in_group(InstanceDoor.GROUP) if not instance_id.is_empty() else [] as Array[Node]:
+		if door.instance_id == instance_id:
+			result.append(door)
+	return result

@@ -1111,8 +1111,8 @@ func _tour_effects() -> void:
 	var world := _main.get_node("World") as GameWorld
 	var effects := world.get_node("Effects") as EffectLayer
 	var fire: Node = world.get_node("Interactables/Feuerschale")
-	if not fire.is_lit:
-		fire._on_interactable_interacted(null)
+	fire.is_lit = true  # nur im Bild, ohne Feuerwache
+	fire._apply_state()
 	for hour: float in [13.0, 21.5]:
 		_clock.set_time(0, hour)
 		await get_tree().create_timer(4.0).timeout
@@ -1612,10 +1612,10 @@ func _tour_camp_buildings(state: PlayerState) -> void:
 	(_node("RopeBridgeTannbach") as RopeBridge)._set_built(true)
 	await _photo(Vector3(39.5, 1.7, 17), Vector3(47, 1.6, 12), "l8_haengebruecke")
 	await _photo(Vector3(23, 1.7, -6.5), Vector3(21.5, 1.1, -13), "l9_unterstand")
-	var lid: ChestLid = _node("Interactables/EstrichKiste").get_node("LidMover") as ChestLid
-	lid.open_seconds = 60.0
-	lid.open()
-	await _photo(Vector3(13.6, 1.4, 84.6), Vector3(14.5, 0.4, 82.5), "l10_truhe")
+	var door: InstanceDoor = _node("Interactables/VreniTuer")
+	await _teleport(door.global_position + Vector3(-1.6, 0.1, 0))
+	Server.request_use_door(Server.LOCAL_PLAYER_ID, door)
+	await _save("l10_estrich")
 
 
 # Bild mit eigener Kamera auf Augenhöhe statt der Spielkamera. y zählt ab dem Boden an dieser Stelle.

@@ -21,6 +21,24 @@ Stand: Block D. Konzept: [Spielsysteme – Kommunikation und Sicherheit](../konz
   hören sich nicht mehr, keine Einladungen; eine gemeinsame Gruppe wird verlassen), *Melden …* mit Grund.
   Die Meldung enthält die letzten 50 Nachrichten, die man selbst gesehen hat.
 
+## Befehle
+
+Ein Text, der mit `/` beginnt, ist ein Befehl. Er geht nie als Nachricht hinaus und geht auch, bevor der freie Chat offen ist.
+
+| Befehl | Wirkung |
+|---|---|
+| `/haus` (auch `/heim`, `/home`) | zum eigenen Haus, ohne Haus zu Tante Vreni |
+| `/lindwil` (auch `/lindenwald`, `/dorf`) | auf den Dorfplatz von Lindwil |
+| `/besuch Name` (auch `/zu`, `/tp`) | zu einer Person, wenn sie Ja sagt |
+| `/ja`, `/nein` | eine Frage beantworten, wie mit den Tasten T und U |
+| `/hilfe` | Liste der Befehle |
+
+Reisen geht erst nach der ersten Aufgabe, höchstens einmal pro Minute, nicht aus einer Szene der Geschichte und nicht, solange das eigene Feuer ohne Wache
+brennt. Der Server entscheidet (`scripts/coop/travel_service.gd`, `Server.travel`), die Befehle selbst stehen in `scripts/chat/chat_commands.gd` (E-131).
+
+**Fragen von Person zu Person** (Besuch, Feuerwache) zeigt eine kleine Karte am Bildrand. Wer nicht antwortet, hat nach 30 Sekunden Nein gesagt
+(`scripts/coop/ask_service.gd`, `scripts/ui/ask_card.gd`).
+
 ## Moderation
 
 In der Alpha moderiert der Projektinhaber selbst. Meldungen liegen auf dem Server in `reports/`, das
@@ -37,13 +55,15 @@ stunden)` (0 = aufheben); gespeichert in `moderation.json`. Ein Moderationsfenst
 | Stumm/Blockieren/Melden | `scripts/ui/group_panel.gd`; `PlayerState.muted`, `PlayerState.blocked` |
 | Anfragen | `Client.chat("text"/"quick"/"emote", kanal, inhalt)`, `Client.safety("mute"/"block"/"report", id, wert)` |
 | Speichern | `SaveSession` (Protokoll, Meldungen, moderation.json) |
-| Test | `tests/integration/test_chat.gd` |
+| Test | `tests/integration/test_chat.gd`, `test_travel.gd` |
 
 ## Veränderbare Werte (`data/`)
 
 | Datei | Was |
 |---|---|
 | `data/balancing/chat.tres` | Länge, Spam-Grenzen, Wiederholungszeit, Umkreis, Einstiegs-Quest, Schnellchat-Sätze, Emotes, Meldegründe, Zusammenhang, Aufbewahrung. `emote_moves`: welche Bewegung die Figur zu einem Emote macht |
+| `data/balancing/travel.tres` | Reisebefehle: ab welcher Aufgabe, Pause, Ankunftsorte |
+| `data/balancing/asks.tres` | Fragen: Zeit zum Antworten, Pause bis zur nächsten Frage |
 | `data/moderation/blocked_words.tres` | gesperrte und erlaubte Wörter |
 
 ## Noch nicht drin

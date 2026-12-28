@@ -1,4 +1,5 @@
 # Ein Pferd, das draussen steht und auf jemanden wartet. Wer etwas mit ihm zu tun hat, kann aufsteigen oder es pflegen.
+# Alle anderen können es nur streicheln, und das soll man bei fremden Pferden nicht ungefragt (HorseManners).
 class_name WaitingHorse
 extends Node3D
 
@@ -62,7 +63,6 @@ func _ready() -> void:
 func refresh(entry: Dictionary) -> void:
 	visual.show_horse(entry["look"])
 	_label.text = entry["name"]
-	_interactable.prompt_text = tr("Auf %s aufsteigen") % entry["name"]
 	position = entry["position"]
 	rotation.y = entry["yaw"]
 	refresh_rights()
@@ -70,7 +70,18 @@ func refresh(entry: Dictionary) -> void:
 
 ## Aufsteigen darf nur, wem das Pferd gehört, wer es gemietet hat oder daran beteiligt ist.
 func refresh_rights() -> void:
-	_interactable.enabled = Client.get_horse(horse_id) != null
+	_interactable.prompt_text = tr("Auf %s aufsteigen") % _label.text if _is_mine() else tr("%s streicheln") % _label.text
+
+
+func _is_mine() -> bool:
+	return Client.get_horse(horse_id) != null
+
+
+func _use() -> void:
+	if _is_mine():
+		Client.horse("mount", [horse_id])
+	elif HorseManners.check(self):
+		Sounds.play_at(&"horse_snort", global_position + Vector3.UP * 1.5)
 
 
 func _add_interactable() -> void:
@@ -82,7 +93,7 @@ func _add_interactable() -> void:
 	shape.shape = SphereShape3D.new()
 	(shape.shape as SphereShape3D).radius = REACH
 	_interactable.add_child(shape)
-	_interactable.interacted.connect(func(_user: Node3D) -> void: Client.horse("mount", [horse_id]))
+	_interactable.interacted.connect(func(_user: Node3D) -> void: _use())
 	add_child(_interactable)
 
 

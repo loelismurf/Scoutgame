@@ -93,7 +93,7 @@ Man startet am Bahnhof mit Blick aufs Dorf, nach einer kurzen Einleitung ([Einst
 |---|---|---|
 | 1 | Ins Dorf Lindwil gehen | Dorfplatz Lindwil |
 | 2 | Tante Vreni begrüssen | Haus nordöstlich vom Dorfplatz |
-| 3 | Die alte Kiste im Estrich ausräumen → **Altes Lagerbuch** | Estrichkiste bei Vreni |
+| 3 | In den Estrich steigen und das **alte Lagerbuch** aufheben. Es liegt neben der Kiste am Boden | Haustür von Vreni («Hinauf in den Estrich») |
 | 4 | Vreni das Lagerbuch zeigen | Tante Vreni |
 
 Belohnung: 60 XP, Orientierung, 10 Batzen. Abzeichen «Ankunft» (erste erledigte Aufgabe).
@@ -132,10 +132,18 @@ Belohnung: 80 XP, Natur, Handwerk.
 
 | # | Was tun | Wo |
 |---|---|---|
-| 1 | Mit der Eule sprechen | Eule |
-| 2 | Den eigenen Pfadinamen aus der Liste wählen (z. B. Luchs, Funke, Kompass …; nur einmal möglich) | Eule |
+| 1 | Mit der Eule sprechen: Sie lädt ins Lager ein | Eule, beim Pfadiheim |
+| 2 | Dem Waldweg nach zum Lager gehen (Wimpel und Tafel «Zum Lager») | Fuchsenwald |
+| 3 | Ayla in der Lagerküche helfen und die Suppe umrühren | Lagerküche |
+| 4 | Sich zu Luca ans Feuer setzen → Filmszene: Es wird Nacht, eine Eule ruft | Lagerfeuer |
+| 5–7 | Allein den Lichtern nach: drei Fackeln anzünden (**Mut**, **Achtsamkeit**, **Freundschaft**) | Fackelweg |
+| 8 | Den Taufbecher trinken (Brennnesseltee mit viel zu viel Honig) | Stein im Taufkreis |
+| 9 | Den Pfadinamen aus der Liste wählen (z. B. Luchs, Funke, Kompass …; nur einmal möglich) → Filmszene: Alle rufen ihn | Eule, am Feuer |
+| 10 | Die Krawatte abholen | Eule |
 
-Belohnung: 60 XP, Team, **Pfadi-Krawatte**. Abzeichen «Pfadiname».
+Die Nacht sieht nur, wer in der Szene ist. Wer weggeht, steht wieder im richtigen Tageslicht. Technik: [Hauptgeschichte](hauptgeschichte.md#die-taufe-im-lager-main_1_4-e-132).
+
+Belohnung: 90 XP, Team, **Pfadi-Krawatte**. Abzeichen «Pfadiname».
 Ab hier ist die Nebenaufgabe **Knotenkunde** (Eule) freigeschaltet.
 
 #### 1.5 Feuer im Kamin (`main_1_5`)
@@ -516,7 +524,7 @@ Nichts davon blockiert das Durchspielen. Es sind Unterschiede zum Konzept
 |---|---|---|---|---|
 | 1 | Kapitel 4–7 | 7 Kapitel | ✅ erledigt | Länge und Schwierigkeit im Spieltest messen. |
 | 2 | Wohnort der Eule | Altersheim in Lindwil | sitzt beim Pfadiheim | Konzept anpassen oder bewusst so lassen (einfacher zu spielen). |
-| 3 | Kapitel 1 hat 6 Aufgaben (heute 7) | eigene Aufgabe «Der Weg zum Falkennest» | ✅ erledigt (E-077); nur die Schnellreise fehlt | Schnellreise als eigenes System. |
+| 3 | Kapitel 1 hat 6 Aufgaben (heute 7) | eigene Aufgabe «Der Weg zum Falkennest» | ✅ erledigt (E-077); `/haus` und `/lindwil` statt Schnellreise (E-131) | – |
 | 4 | Klemmende Tür | Hebel aus einem Ast herstellen | ✅ erledigt (E-077) | – |
 | 5 | Feuer anzünden | Minispiel (Steine legen, Wasser bereitstellen) | ✅ erledigt (E-077) | – |
 | 6 | Abzeichen pro Kapitel | Abzeichen «Das Lagerbuch» nach Kapitel 1 | ✅ erledigt, alle sieben Kapitel haben eines (`data/badges/kapitel_*.tres`) | – |

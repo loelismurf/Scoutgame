@@ -65,7 +65,7 @@ Beispiel für alle Hauptmissionen (gesamt ca. 60–75 Minuten):
 | **1.2 Eule** | Mit dem Lagerbuch ins Altersheim → Dialog mit Eule → Eule bittet um ihr altes Halstuch aus dem Heim | 8 Min. | Dialog, Tagebuch |
 | **1.3 Der Weg zum Falkennest** | Karte aus dem Lagerbuch lesen (Kartenansicht) → Wanderweg folgen → Abzweigung anhand einer Landmarke finden | 12 Min. | **Karte lesen**, Landmarken |
 | **1.4 Ein verwildertes Heim** | Tür ist verklemmt: Hebel aus Ast craften → Brombeeren freischneiden → Innen erkunden, Halstuch finden | 12 Min. | Crafting, Werkzeug |
-| **1.5 Die Taufe** | Halstuch zu Eule → Pfadinamen-Zeremonie am Feuer (Name wählen) → erste Krawatte erhalten | 10 Min. | Pfadiname, Belohnung, Charakter |
+| **1.5 Die Taufe** | Halstuch zu Eule → Nachtlager im Fuchsenwald: Suppe, drei Fackeln, Taufbecher → Pfadinamen am Feuer wählen → erste Krawatte erhalten (E-132) | 10 Min. | Pfadiname, Belohnung, Charakter |
 | **1.6 Feuer im Kamin** | Holz schlagen (Baum oder Totholz) → Feuer sicher entfachen (Minispiel: Feuerstelle vorbereiten, Steine, Wasser bereit) | 10 Min. | **Sicherer Umgang mit Feuer** |
 
 **Erfolgserlebnisse im zeitlichen Ablauf** (Spielzeit ab Start; Werte sind Schätzungen und werden im

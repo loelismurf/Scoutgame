@@ -18,6 +18,12 @@ extends Resource
 @export_multiline var reminder: String = ""
 
 
+## Was man liest, sobald dieses Ziel erfüllt ist: ein Hinweis mit Titel und Text (z. B. an den Fackeln der Taufe).
+## Bei «talk» sagt es die Figur selbst, und der Titel bleibt leer. Leer = nichts.
+@export var done_title: String = ""
+@export_multiline var done_text: String = ""
+
+
 ## Wie viel Fortschritt nötig ist (meist 1, bei «Sammle 5 Holz» 5).
 func get_required_amount() -> int:
 	return 1

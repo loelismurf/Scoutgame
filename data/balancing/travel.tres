@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="TravelConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/travel_config.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+after_quest = "main_1_1"
+pause_seconds = 60.0
+visit_distance = 1.4
+gate_distance = 1.5
+village_place = Vector2(0, 106)
+village_yaw = 0.0
+first_home_place = Vector2(13.8, 76)
+first_home_yaw = -90.0

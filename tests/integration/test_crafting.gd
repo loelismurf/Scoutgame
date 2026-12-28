@@ -54,9 +54,8 @@ func _learn(skill_id: String, level: int) -> void:
 func test_fire_is_lit_first_and_then_used_for_cooking() -> void:
 	var fire: Campfire = _main.get_node("World/Interactables/Feuerschale")
 	Server.get_state(Server.LOCAL_PLAYER_ID).quest_log.load_from_dict({"completed": ["main_1_5"]})  # vorher ist sie verwittert
-	fire.is_lit = false
-	fire._apply_state()
 	await _stand_at(fire)
+	assert_false(fire.is_lit)
 	watch_signals(Events)
 	fire._on_interactable_interacted(_player)
 	assert_true(fire.is_lit, "zuerst brennt das Feuer")
@@ -65,7 +64,7 @@ func test_fire_is_lit_first_and_then_used_for_cooking() -> void:
 	assert_signal_emitted(Events, "crafting_requested", "danach kocht man")
 	var panel: CraftingPanel = _main.find_children("*", "CraftingPanel", true, false)[0]
 	assert_true(panel.visible, "das Kochfenster ist offen")
-	(panel.find_child("SideAction", true, false) as Button).pressed.emit()
+	(panel.find_child("SideAction0", true, false) as Button).pressed.emit()
 	assert_false(fire.is_lit, "aus dem Kochfenster lässt sich das Feuer löschen")
 	assert_false(panel.visible)
 

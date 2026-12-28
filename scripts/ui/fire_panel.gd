@@ -85,6 +85,7 @@ func tend(delta: float, is_blowing: bool) -> void:
 		_status.text = "Das Feuer brennt! Lass es nie allein, und lösch es am Schluss ganz."
 		_blow.hide()
 		Client.light_fire(_fire, _done)
+		SafetyHints.show_once(_fire.safety_hint_id)
 
 
 func get_embers() -> FireEmbers:

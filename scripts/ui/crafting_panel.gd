@@ -10,7 +10,7 @@ const FIRE_STATION: String = "feuerstelle"
 
 var _station_id: String = ""
 var _last_recipe: RecipeData = null
-# Was das Fenster geöffnet hat, falls es noch einen eigenen Knopf mitbringt (Campfire: «Feuer löschen»).
+# Was das Fenster geöffnet hat, falls es noch eigene Knöpfe mitbringt (Campfire: «Feuer löschen», Feuerwache).
 var _source: Node = null
 
 
@@ -19,10 +19,13 @@ func _ready() -> void:
 	Client.inventory_changed.connect(func() -> void:
 		if visible:
 			refresh())
+	Client.fires_changed.connect(func() -> void:
+		if visible and _has_side_actions():
+			refresh())
 	Client.request_finished.connect(_on_request_finished)
 
 
-## source: wahlweise ein Knoten mit side_action_text() und do_side_action() für einen zusätzlichen Knopf.
+## source: wahlweise ein Knoten mit side_actions() und side_info() für zusätzliche Knöpfe (siehe Campfire).
 func show_station(station_id: String, station_name: String, source: Node = null) -> void:
 	_station_id = station_id
 	_source = source
@@ -32,18 +35,36 @@ func show_station(station_id: String, station_name: String, source: Node = null)
 
 func refresh() -> void:
 	clear_content()
+	if _has_side_actions():
+		_add_side_actions()
 	var inventory: Inventory = Client.get_state().inventory
 	for recipe: RecipeData in GameData.get_recipes_for_station(_station_id):
 		add_content(_make_recipe_row(recipe, inventory))
 	if _station_id == FIRE_STATION:
 		add_content(_make_music_button(inventory))
-	if is_instance_valid(_source) and _source.has_method(&"do_side_action"):
+
+
+func _has_side_actions() -> bool:
+	return is_instance_valid(_source) and _source.has_method(&"side_actions")
+
+
+# Nach einem Klick schliesst sich das Fenster: Das Feuer ist aus oder jemand anders passt auf.
+func _add_side_actions() -> void:
+	var info: String = _source.call(&"side_info")
+	if not info.is_empty():
+		add_content(make_label(info, 15))
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 8)
+	row.add_theme_constant_override("v_separation", 8)
+	add_content(row)
+	for action: Dictionary in _source.call(&"side_actions"):
 		var button := Button.new()
-		button.name = "SideAction"
-		button.text = _source.call(&"side_action_text")
-		button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		button.pressed.connect(_on_side_action)
-		add_content(button)
+		button.name = "SideAction%d" % row.get_child_count()
+		button.text = action["text"]
+		button.pressed.connect(func() -> void:
+			close_requested.emit()
+			(action["run"] as Callable).call())
+		row.add_child(button)
 
 
 func _make_music_button(inventory: Inventory) -> Button:
@@ -97,12 +118,6 @@ static func make_ingredient_label(amounts: Array[ItemAmount], inventory: Invento
 	if not inventory.has_all(amounts):
 		label.add_theme_color_override("font_color", MISSING_COLOR)
 	return label
-
-
-func _on_side_action() -> void:
-	if is_instance_valid(_source):
-		_source.call(&"do_side_action")
-	close_requested.emit()
 
 
 func _on_craft_pressed(recipe: RecipeData) -> void:

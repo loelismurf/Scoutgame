@@ -1,0 +1,643 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_presence.gd" id="scripts_story_story_presence_gd"]
+[ext_resource type="PackedScene" path="res://assets/models/props/pennant_pole.glb" id="assets_models_props_pennant_pole_glb"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/info_sign.tscn" id="scenes_interactables_info_sign_tscn"]
+[ext_resource type="Script" path="res://scripts/world/quest_location.gd" id="scripts_world_quest_location_gd"]
+[ext_resource type="PackedScene" path="res://assets/models/buildings/camp_gate.glb" id="assets_models_buildings_camp_gate_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/buildings/feuerstelle.glb" id="assets_models_buildings_feuerstelle_glb"]
+[ext_resource type="PackedScene" path="res://scenes/effects/fire.tscn" id="scenes_effects_fire_tscn"]
+[ext_resource type="Script" path="res://scripts/effects/flicker_light.gd" id="scripts_effects_flicker_light_gd"]
+[ext_resource type="PackedScene" path="res://assets/models/props/rest_log.glb" id="assets_models_props_rest_log_glb"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_camp_kitchen.tscn" id="scenes_interactables_task_camp_kitchen_tscn"]
+[ext_resource type="PackedScene" path="res://assets/models/buildings/tent_group.glb" id="assets_models_buildings_tent_group_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/buildings/tent_2p.glb" id="assets_models_buildings_tent_2p_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/buildings/pennant_line.glb" id="assets_models_buildings_pennant_line_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/buildings/woodpile.glb" id="assets_models_buildings_woodpile_glb"]
+[ext_resource type="Resource" path="res://data/npcs/npc_luca.tres" id="data_npcs_npc_luca_tres"]
+[ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="scenes_npc_npc_tscn"]
+[ext_resource type="Resource" path="res://data/npcs/npc_ayla.tres" id="data_npcs_npc_ayla_tres"]
+[ext_resource type="Resource" path="res://data/npcs/npc_mia.tres" id="data_npcs_npc_mia_tres"]
+[ext_resource type="Resource" path="res://data/npcs/npc_jonas.tres" id="data_npcs_npc_jonas_tres"]
+[ext_resource type="Resource" path="res://data/npcs/npc_noa.tres" id="data_npcs_npc_noa_tres"]
+[ext_resource type="PackedScene" path="res://assets/models/kits/kit_stein_pillar.glb" id="assets_models_kits_kit_stein_pillar_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/items/fackel.glb" id="assets_models_items_fackel_glb"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_point.tscn" id="scenes_interactables_task_point_tscn"]
+[ext_resource type="PackedScene" path="res://scenes/effects/flame.tscn" id="scenes_effects_flame_tscn"]
+[ext_resource type="PackedScene" path="res://assets/models/items/laterne_hand.glb" id="assets_models_items_laterne_hand_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/items/kraeutertee.glb" id="assets_models_items_kraeutertee_glb"]
+[ext_resource type="Resource" path="res://data/npcs/npc_eule.tres" id="data_npcs_npc_eule_tres"]
+[ext_resource type="Resource" path="res://data/npcs/npc_vreni.tres" id="data_npcs_npc_vreni_tres"]
+[ext_resource type="Script" path="res://scripts/story/story_cheer.gd" id="scripts_story_story_cheer_gd"]
+[ext_resource type="Script" path="res://scripts/story/story_night.gd" id="scripts_story_story_night_gd"]
+[ext_resource type="Resource" path="res://data/weather/sonnig.tres" id="data_weather_sonnig_tres"]
+
+[sub_resource type="SphereShape3D" id="Reach_0"]
+radius = 11
+
+[node name="Kapitel1" type="Node3D"]
+editor_description = "Orte zu Kapitel 1, Aufgabe «Die Taufe»: Lager im Fuchsenwald, Fackelweg und Taufkreis. Erzeugt von tools/world/make_story_places.py."
+
+[node name="Abzweigung" type="Node3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-60.5, 0, -31)
+script = ExtResource("scripts_story_story_presence_gd")
+from_quest = "main_1_4"
+from_step = 1
+until_quest = "main_1_4"
+lingers_within = 90.0
+metadata/keep_clear_radius = 3
+
+[node name="Wimpel" instance=ExtResource("assets_models_props_pennant_pole_glb") parent="Abzweigung"]
+position = Vector3(0, 0, 0)
+rotation_degrees = Vector3(0, 200, 0)
+scale = Vector3(0.8, 0.8, 0.8)
+
+[node name="Tafel" instance=ExtResource("scenes_interactables_info_sign_tscn") parent="Abzweigung" groups=["snap_to_ground"]]
+position = Vector3(1.6, 0, 0.6)
+title = "Zum Lager"
+message = "Hier hinein! Immer geradeaus zwischen den Tannen durch, bis zum Lagertor. Wer Hunger hat, riecht es schon."
+
+[node name="TauflagerLocation" type="Area3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-64, 0, -82)
+script = ExtResource("scripts_world_quest_location_gd")
+location_id = "tauflager"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TauflagerLocation"]
+shape = SubResource("Reach_0")
+
+[node name="Tauflager" type="Node3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-64, 0, -82)
+script = ExtResource("scripts_story_story_presence_gd")
+from_quest = "main_1_4"
+from_step = 1
+until_quest = "main_1_4"
+lingers_within = 90.0
+metadata/keep_clear_radius = 13
+
+[node name="Lagertor" instance=ExtResource("assets_models_buildings_camp_gate_glb") parent="Tauflager" groups=["snap_to_ground"]]
+position = Vector3(0.6, 0, 11.4)
+
+[node name="Feuerstelle" instance=ExtResource("assets_models_buildings_feuerstelle_glb") parent="Tauflager"]
+position = Vector3(0, 0, 0)
+
+[node name="Feuer" instance=ExtResource("scenes_effects_fire_tscn") parent="Tauflager"]
+position = Vector3(0, 0.12, 0)
+
+[node name="Feuerlicht" type="OmniLight3D" parent="Tauflager"]
+position = Vector3(0, 1.2, 0)
+script = ExtResource("scripts_effects_flicker_light_gd")
+light_color = Color(1, 0.66, 0.34, 1)
+light_energy = 3.4
+omni_range = 13.0
+
+[node name="Sitz0" instance=ExtResource("assets_models_props_rest_log_glb") parent="Tauflager" groups=["snap_to_ground"]]
+position = Vector3(1.909, 0, 1.909)
+rotation_degrees = Vector3(0, 45, 0)
+
+[node name="Sitz1" instance=ExtResource("assets_models_props_rest_log_glb") parent="Tauflager" groups=["snap_to_ground"]]
+position = Vector3(1.909, 0, -1.909)
+rotation_degrees = Vector3(0, 135, 0)
+
+[node name="Sitz2" instance=ExtResource("assets_models_props_rest_log_glb") parent="Tauflager" groups=["snap_to_ground"]]
+position = Vector3(-1.909, 0, -1.909)
+rotation_degrees = Vector3(0, 225, 0)
+
+[node name="Sitz3" instance=ExtResource("assets_models_props_rest_log_glb") parent="Tauflager" groups=["snap_to_ground"]]
+position = Vector3(-1.909, 0, 1.909)
+rotation_degrees = Vector3(0, 315, 0)
+
+[node name="Kueche" instance=ExtResource("scenes_interactables_task_camp_kitchen_tscn") parent="Tauflager" groups=["snap_to_ground"]]
+position = Vector3(6.2, 0, -5.4)
+rotation_degrees = Vector3(0, -48.9, 0)
+interaction_id = "taufe_suppe"
+prompt_text = "Suppe umrühren"
+
+[node name="Gruppenzelt" instance=ExtResource("assets_models_buildings_tent_group_glb") parent="Tauflager" groups=["snap_to_ground"]]
+position = Vector3(-7.4, 0, -5.6)
+rotation_degrees = Vector3(0, 52.9, 0)
+
+[node name="Zelt0" instance=ExtResource("assets_models_buildings_tent_2p_glb") parent="Tauflager" groups=["snap_to_ground"]]
+position = Vector3(8.4, 0, 2.6)
+rotation_degrees = Vector3(0, -107.2, 0)
+
+[node name="Zelt1" instance=ExtResource("assets_models_buildings_tent_2p_glb") parent="Tauflager" groups=["snap_to_ground"]]
+position = Vector3(6.0, 0, 7.6)
+rotation_degrees = Vector3(0, -141.7, 0)
+
+[node name="Zelt2" instance=ExtResource("assets_models_buildings_tent_2p_glb") parent="Tauflager" groups=["snap_to_ground"]]
+position = Vector3(-8.2, 0, 4.4)
+rotation_degrees = Vector3(0, 118.2, 0)
+
+[node name="Zelt3" instance=ExtResource("assets_models_buildings_tent_2p_glb") parent="Tauflager" groups=["snap_to_ground"]]
+position = Vector3(-5.2, 0, 8.4)
+rotation_degrees = Vector3(0, 148.2, 0)
+
+[node name="Wimpelkette" instance=ExtResource("assets_models_buildings_pennant_line_glb") parent="Tauflager" groups=["snap_to_ground"]]
+position = Vector3(-0.6, 0, -8.6)
+
+[node name="Holz" instance=ExtResource("assets_models_buildings_woodpile_glb") parent="Tauflager" groups=["snap_to_ground"]]
+position = Vector3(2.8, 0, -7.0)
+rotation_degrees = Vector3(0, -20, 0)
+
+[node name="LagerLeute" type="Node3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-64, 0, -82)
+script = ExtResource("scripts_story_story_presence_gd")
+from_quest = "main_1_4"
+from_step = 1
+until_quest = "main_1_4"
+until_step = 4
+replaces_npcs = Array[String](["npc_luca", "npc_ayla", "npc_jonas", "npc_mia", "npc_noa"])
+metadata/keep_clear_radius = 3
+
+[node name="Luca" node_paths=PackedStringArray("guest_seat") instance=ExtResource("scenes_npc_npc_tscn") parent="LagerLeute" groups=["snap_to_ground"]]
+position = Vector3(1.556, 0, 2.263)
+rotation_degrees = Vector3(0, -145.5, 0)
+data = ExtResource("data_npcs_npc_luca_tres")
+use_schedule = false
+pose = &"sit_bench"
+says = "Hoi! Schön, dass du da bist. Hilf zuerst Ayla in der Küche, dann halte ich dir hier einen Platz frei."
+is_in_scene = true
+guest_seat = NodePath("../Platz")
+
+[node name="Platz" type="Marker3D" parent="LagerLeute" groups=["snap_to_ground"]]
+position = Vector3(2.263, 0, 1.556)
+rotation_degrees = Vector3(0, 45, 0)
+
+[node name="Ayla" instance=ExtResource("scenes_npc_npc_tscn") parent="LagerLeute" groups=["snap_to_ground"]]
+position = Vector3(4.7, 0, -5.3)
+rotation_degrees = Vector3(0, 93.8, 0)
+data = ExtResource("data_npcs_npc_ayla_tres")
+use_schedule = false
+says = "Rühr du mal, sonst brennt es an! Ich suche noch das Salz. Oder war das der Zucker?"
+is_in_scene = true
+
+[node name="Mia" instance=ExtResource("scenes_npc_npc_tscn") parent="LagerLeute" groups=["snap_to_ground"]]
+position = Vector3(2.263, 0, -1.556)
+rotation_degrees = Vector3(0, -55.5, 0)
+data = ExtResource("data_npcs_npc_mia_tres")
+use_schedule = false
+pose = &"sit_bench"
+says = "Ich darf heute so lange aufbleiben, wie ich will. Fast."
+is_in_scene = true
+
+[node name="Jonas" instance=ExtResource("scenes_npc_npc_tscn") parent="LagerLeute" groups=["snap_to_ground"]]
+position = Vector3(-1.556, 0, -2.263)
+rotation_degrees = Vector3(0, 34.5, 0)
+data = ExtResource("data_npcs_npc_jonas_tres")
+use_schedule = false
+pose = &"sit_bench"
+says = "Ich habe die Zelte abgespannt. Mit meiner Schnur. Sie halten sogar."
+is_in_scene = true
+
+[node name="Noa" instance=ExtResource("scenes_npc_npc_tscn") parent="LagerLeute" groups=["snap_to_ground"]]
+position = Vector3(-1.909, 0, 1.909)
+rotation_degrees = Vector3(0, 135.0, 0)
+data = ExtResource("data_npcs_npc_noa_tres")
+use_schedule = false
+pose = &"sit_bench"
+says = "Pst. Ich weiss, was nachher passiert. Ich sage aber nichts."
+is_in_scene = true
+
+[node name="FackelMut" type="Node3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-76, 0, -84)
+script = ExtResource("scripts_story_story_presence_gd")
+from_quest = "main_1_4"
+from_step = 1
+until_quest = "main_1_4"
+lingers_within = 90.0
+metadata/keep_clear_radius = 3
+
+[node name="Stein" instance=ExtResource("assets_models_kits_kit_stein_pillar_glb") parent="FackelMut"]
+position = Vector3(0, 0, 0)
+scale = Vector3(0.8, 0.8, 0.8)
+
+[node name="Fackel" instance=ExtResource("assets_models_items_fackel_glb") parent="FackelMut"]
+position = Vector3(0, 1.16, 0)
+scale = Vector3(1.9, 1.9, 1.9)
+
+[node name="Anzuenden" instance=ExtResource("scenes_interactables_task_point_tscn") parent="FackelMut" groups=["snap_to_ground"]]
+position = Vector3(0, 0, 0)
+interaction_id = "taufe_mut"
+prompt_text = "Fackel anzünden"
+
+[node name="FlammeMut" type="Node3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-76, 0, -84)
+script = ExtResource("scripts_story_story_presence_gd")
+from_quest = "main_1_4"
+from_step = 5
+until_quest = "main_1_4"
+lingers_within = 90.0
+metadata/keep_clear_radius = 2
+
+[node name="Flamme" instance=ExtResource("scenes_effects_flame_tscn") parent="FlammeMut"]
+position = Vector3(0, 1.74, 0)
+scale = Vector3(0.55, 0.55, 0.55)
+
+[node name="Licht" type="OmniLight3D" parent="FlammeMut"]
+position = Vector3(0, 2.0, 0)
+script = ExtResource("scripts_effects_flicker_light_gd")
+light_color = Color(1, 0.66, 0.34, 1)
+light_energy = 2.6
+omni_range = 9.0
+
+[node name="FackelAchtsamkeit" type="Node3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-84, 0, -95)
+script = ExtResource("scripts_story_story_presence_gd")
+from_quest = "main_1_4"
+from_step = 1
+until_quest = "main_1_4"
+lingers_within = 90.0
+metadata/keep_clear_radius = 3
+
+[node name="Stein" instance=ExtResource("assets_models_kits_kit_stein_pillar_glb") parent="FackelAchtsamkeit"]
+position = Vector3(0, 0, 0)
+rotation_degrees = Vector3(0, 30, 0)
+scale = Vector3(0.8, 0.8, 0.8)
+
+[node name="Fackel" instance=ExtResource("assets_models_items_fackel_glb") parent="FackelAchtsamkeit"]
+position = Vector3(0, 1.16, 0)
+scale = Vector3(1.9, 1.9, 1.9)
+
+[node name="Anzuenden" instance=ExtResource("scenes_interactables_task_point_tscn") parent="FackelAchtsamkeit" groups=["snap_to_ground"]]
+position = Vector3(0, 0, 0)
+interaction_id = "taufe_achtsamkeit"
+prompt_text = "Fackel anzünden"
+
+[node name="FlammeAchtsamkeit" type="Node3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-84, 0, -95)
+script = ExtResource("scripts_story_story_presence_gd")
+from_quest = "main_1_4"
+from_step = 6
+until_quest = "main_1_4"
+lingers_within = 90.0
+metadata/keep_clear_radius = 2
+
+[node name="Flamme" instance=ExtResource("scenes_effects_flame_tscn") parent="FlammeAchtsamkeit"]
+position = Vector3(0, 1.74, 0)
+scale = Vector3(0.55, 0.55, 0.55)
+
+[node name="Licht" type="OmniLight3D" parent="FlammeAchtsamkeit"]
+position = Vector3(0, 2.0, 0)
+script = ExtResource("scripts_effects_flicker_light_gd")
+light_color = Color(1, 0.66, 0.34, 1)
+light_energy = 2.6
+omni_range = 9.0
+
+[node name="FackelFreundschaft" type="Node3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-95, 0, -97)
+script = ExtResource("scripts_story_story_presence_gd")
+from_quest = "main_1_4"
+from_step = 1
+until_quest = "main_1_4"
+lingers_within = 90.0
+metadata/keep_clear_radius = 3
+
+[node name="Stein" instance=ExtResource("assets_models_kits_kit_stein_pillar_glb") parent="FackelFreundschaft"]
+position = Vector3(0, 0, 0)
+rotation_degrees = Vector3(0, 60, 0)
+scale = Vector3(0.8, 0.8, 0.8)
+
+[node name="Fackel" instance=ExtResource("assets_models_items_fackel_glb") parent="FackelFreundschaft"]
+position = Vector3(0, 1.16, 0)
+scale = Vector3(1.9, 1.9, 1.9)
+
+[node name="Anzuenden" instance=ExtResource("scenes_interactables_task_point_tscn") parent="FackelFreundschaft" groups=["snap_to_ground"]]
+position = Vector3(0, 0, 0)
+interaction_id = "taufe_freundschaft"
+prompt_text = "Fackel anzünden"
+
+[node name="FlammeFreundschaft" type="Node3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-95, 0, -97)
+script = ExtResource("scripts_story_story_presence_gd")
+from_quest = "main_1_4"
+from_step = 7
+until_quest = "main_1_4"
+lingers_within = 90.0
+metadata/keep_clear_radius = 2
+
+[node name="Flamme" instance=ExtResource("scenes_effects_flame_tscn") parent="FlammeFreundschaft"]
+position = Vector3(0, 1.74, 0)
+scale = Vector3(0.55, 0.55, 0.55)
+
+[node name="Licht" type="OmniLight3D" parent="FlammeFreundschaft"]
+position = Vector3(0, 2.0, 0)
+script = ExtResource("scripts_effects_flicker_light_gd")
+light_color = Color(1, 0.66, 0.34, 1)
+light_energy = 2.6
+omni_range = 9.0
+
+[node name="BeiMut" type="Node3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-74.9, 0, -84.9)
+script = ExtResource("scripts_story_story_presence_gd")
+from_quest = "main_1_4"
+from_step = 4
+until_quest = "main_1_4"
+until_step = 6
+replaces_npcs = Array[String](["npc_jonas"])
+metadata/keep_clear_radius = 2
+
+[node name="Jonas" instance=ExtResource("scenes_npc_npc_tscn") parent="BeiMut" groups=["snap_to_ground"]]
+position = Vector3(0, 0, 0)
+rotation_degrees = Vector3(0, 50.2, 0)
+data = ExtResource("data_npcs_npc_jonas_tres")
+use_schedule = false
+says = "Meine Schnur hält die Fackel fest. Und falls du zitterst: Das ist die Kälte. Ganz sicher."
+is_in_scene = true
+
+[node name="Laterne" instance=ExtResource("assets_models_items_laterne_hand_glb") parent="BeiMut"]
+position = Vector3(0.5, 0.37, -0.3)
+
+[node name="Laternenlicht" type="OmniLight3D" parent="BeiMut"]
+position = Vector3(0.5, 0.6, 0)
+script = ExtResource("scripts_effects_flicker_light_gd")
+light_color = Color(1, 0.66, 0.34, 1)
+light_energy = 1.1
+omni_range = 5.0
+
+[node name="BeiAchtsamkeit" type="Node3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-82.9, 0, -95.9)
+script = ExtResource("scripts_story_story_presence_gd")
+from_quest = "main_1_4"
+from_step = 4
+until_quest = "main_1_4"
+until_step = 7
+replaces_npcs = Array[String](["npc_ayla"])
+metadata/keep_clear_radius = 2
+
+[node name="Ayla" instance=ExtResource("scenes_npc_npc_tscn") parent="BeiAchtsamkeit" groups=["snap_to_ground"]]
+position = Vector3(0, 0, 0)
+rotation_degrees = Vector3(0, 50.2, 0)
+data = ExtResource("data_npcs_npc_ayla_tres")
+use_schedule = false
+says = "Hörst du den Bach? Und den Wind? Wer still ist, hört den ganzen Wald."
+is_in_scene = true
+
+[node name="Laterne" instance=ExtResource("assets_models_items_laterne_hand_glb") parent="BeiAchtsamkeit"]
+position = Vector3(0.5, 0.37, -0.3)
+
+[node name="Laternenlicht" type="OmniLight3D" parent="BeiAchtsamkeit"]
+position = Vector3(0.5, 0.6, 0)
+script = ExtResource("scripts_effects_flicker_light_gd")
+light_color = Color(1, 0.66, 0.34, 1)
+light_energy = 1.1
+omni_range = 5.0
+
+[node name="BeiFreundschaft" type="Node3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-93.9, 0, -97.9)
+script = ExtResource("scripts_story_story_presence_gd")
+from_quest = "main_1_4"
+from_step = 4
+until_quest = "main_1_4"
+until_step = 9
+replaces_npcs = Array[String](["npc_noa"])
+metadata/keep_clear_radius = 2
+
+[node name="Noa" instance=ExtResource("scenes_npc_npc_tscn") parent="BeiFreundschaft" groups=["snap_to_ground"]]
+position = Vector3(0, 0, 0)
+rotation_degrees = Vector3(0, 50.2, 0)
+data = ExtResource("data_npcs_npc_noa_tres")
+use_schedule = false
+says = "Du hast mich gesehen. Gut so. Heute wollte ich, dass man mich sieht."
+is_in_scene = true
+
+[node name="Laterne" instance=ExtResource("assets_models_items_laterne_hand_glb") parent="BeiFreundschaft"]
+position = Vector3(0.5, 0.37, -0.3)
+
+[node name="Laternenlicht" type="OmniLight3D" parent="BeiFreundschaft"]
+position = Vector3(0.5, 0.6, 0)
+script = ExtResource("scripts_effects_flicker_light_gd")
+light_color = Color(1, 0.66, 0.34, 1)
+light_energy = 1.1
+omni_range = 5.0
+
+[node name="Taufkreis" type="Node3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-104, 0, -104)
+script = ExtResource("scripts_story_story_presence_gd")
+from_quest = "main_1_4"
+from_step = 1
+until_quest = "main_1_4"
+lingers_within = 90.0
+metadata/keep_clear_radius = 10
+
+[node name="Feuerstelle" instance=ExtResource("assets_models_buildings_feuerstelle_glb") parent="Taufkreis"]
+position = Vector3(0, 0, 0)
+scale = Vector3(1.3, 1.3, 1.3)
+
+[node name="Stein" instance=ExtResource("assets_models_kits_kit_stein_pillar_glb") parent="Taufkreis"]
+position = Vector3(2.607, 0, 2.013)
+rotation_degrees = Vector3(0, 20, 0)
+scale = Vector3(0.85, 0.85, 0.85)
+
+[node name="Becher" instance=ExtResource("scenes_interactables_task_point_tscn") parent="Taufkreis" groups=["snap_to_ground"]]
+position = Vector3(2.607, 0, 2.013)
+interaction_id = "taufe_becher"
+prompt_text = "Taufbecher trinken"
+
+[node name="Sitz0" instance=ExtResource("assets_models_props_rest_log_glb") parent="Taufkreis" groups=["snap_to_ground"]]
+position = Vector3(2.3, 0, -3.984)
+rotation_degrees = Vector3(0, 150, 0)
+
+[node name="Sitz1" instance=ExtResource("assets_models_props_rest_log_glb") parent="Taufkreis" groups=["snap_to_ground"]]
+position = Vector3(-2.3, 0, -3.984)
+rotation_degrees = Vector3(0, 210, 0)
+
+[node name="Sitz2" instance=ExtResource("assets_models_props_rest_log_glb") parent="Taufkreis" groups=["snap_to_ground"]]
+position = Vector3(-4.6, 0, -0.0)
+rotation_degrees = Vector3(0, 270, 0)
+
+[node name="Ratsfeuer" type="Node3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-104, 0, -104)
+script = ExtResource("scripts_story_story_presence_gd")
+from_quest = "main_1_4"
+from_step = 4
+until_quest = "main_1_4"
+lingers_within = 90.0
+metadata/keep_clear_radius = 3
+
+[node name="Feuer" instance=ExtResource("scenes_effects_fire_tscn") parent="Ratsfeuer"]
+position = Vector3(0, 0.15, 0)
+scale = Vector3(1.4, 1.4, 1.4)
+
+[node name="Licht" type="OmniLight3D" parent="Ratsfeuer"]
+position = Vector3(0, 1.4, 0)
+script = ExtResource("scripts_effects_flicker_light_gd")
+light_color = Color(1, 0.66, 0.34, 1)
+light_energy = 4.0
+omni_range = 14.0
+
+[node name="Taufbecher" type="Node3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-104, 0, -104)
+script = ExtResource("scripts_story_story_presence_gd")
+from_quest = "main_1_4"
+from_step = 1
+until_quest = "main_1_4"
+until_step = 8
+replaces_npcs = Array[String]([])
+metadata/keep_clear_radius = 2
+
+[node name="Becher" instance=ExtResource("assets_models_items_kraeutertee_glb") parent="Taufbecher"]
+position = Vector3(2.607, 0.94, 2.013)
+rotation_degrees = Vector3(0, 40, 0)
+scale = Vector3(1.5, 1.5, 1.5)
+
+[node name="Runde" type="Node3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-104, 0, -104)
+script = ExtResource("scripts_story_story_presence_gd")
+from_quest = "main_1_4"
+from_step = 4
+until_quest = "main_1_4"
+until_step = 9
+replaces_npcs = Array[String](["npc_eule", "npc_vreni", "npc_luca", "npc_mia"])
+metadata/keep_clear_radius = 3
+
+[node name="Eule" instance=ExtResource("scenes_npc_npc_tscn") parent="Runde" groups=["snap_to_ground"]]
+position = Vector3(1.213, 0, 3.276)
+rotation_degrees = Vector3(0, 88.6, 0)
+data = ExtResource("data_npcs_npc_eule_tres")
+use_schedule = false
+is_in_scene = true
+
+[node name="Vreni" instance=ExtResource("scenes_npc_npc_tscn") parent="Runde" groups=["snap_to_ground"]]
+position = Vector3(2.583, 0, -2.352)
+rotation_degrees = Vector3(0, 17.2, 0)
+data = ExtResource("data_npcs_npc_vreni_tres")
+use_schedule = false
+says = "Ich bringe nur den Kuchen. Und ja, ich habe auch einmal so einen Becher getrunken."
+is_in_scene = true
+
+[node name="Luca" instance=ExtResource("scenes_npc_npc_tscn") parent="Runde" groups=["snap_to_ground"]]
+position = Vector3(-2.499, 0, 2.441)
+rotation_degrees = Vector3(0, 82.4, 0)
+data = ExtResource("data_npcs_npc_luca_tres")
+use_schedule = false
+says = "Du machst das super. Nur noch der Becher!"
+is_in_scene = true
+
+[node name="Mia" instance=ExtResource("scenes_npc_npc_tscn") parent="Runde" groups=["snap_to_ground"]]
+position = Vector3(3.457, 0, -0.506)
+rotation_degrees = Vector3(0, 13.0, 0)
+data = ExtResource("data_npcs_npc_mia_tres")
+use_schedule = false
+says = "Ich bin ganz, ganz still."
+is_in_scene = true
+
+[node name="RundeJonas" type="Node3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-104, 0, -104)
+script = ExtResource("scripts_story_story_presence_gd")
+from_quest = "main_1_4"
+from_step = 6
+until_quest = "main_1_4"
+until_step = 9
+replaces_npcs = Array[String](["npc_jonas"])
+metadata/keep_clear_radius = 3
+
+[node name="Jonas" instance=ExtResource("scenes_npc_npc_tscn") parent="RundeJonas" groups=["snap_to_ground"]]
+position = Vector3(0.826, 0, -3.394)
+rotation_degrees = Vector3(0, 27.5, 0)
+data = ExtResource("data_npcs_npc_jonas_tres")
+use_schedule = false
+says = "Drei Fackeln. Ich habe mitgezählt."
+is_in_scene = true
+
+[node name="RundeAyla" type="Node3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-104, 0, -104)
+script = ExtResource("scripts_story_story_presence_gd")
+from_quest = "main_1_4"
+from_step = 7
+until_quest = "main_1_4"
+until_step = 9
+replaces_npcs = Array[String](["npc_ayla"])
+metadata/keep_clear_radius = 3
+
+[node name="Ayla" instance=ExtResource("scenes_npc_npc_tscn") parent="RundeAyla" groups=["snap_to_ground"]]
+position = Vector3(-3.413, 0, 0.746)
+rotation_degrees = Vector3(0, 71.4, 0)
+data = ExtResource("data_npcs_npc_ayla_tres")
+use_schedule = false
+says = "Der Tee ist von mir. Der Honig ist von Mia. Entschuldigung."
+is_in_scene = true
+
+[node name="Jubel" type="Node3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-104, 0, -104)
+script = ExtResource("scripts_story_story_presence_gd")
+from_quest = "main_1_4"
+from_step = 9
+until_quest = "main_1_4"
+until_step = 99
+replaces_npcs = Array[String](["npc_eule", "npc_noa", "npc_luca", "npc_ayla", "npc_mia", "npc_vreni", "npc_jonas"])
+lingers_within = 60.0
+metadata/keep_clear_radius = 3
+
+[node name="Eule" instance=ExtResource("scenes_npc_npc_tscn") parent="Jubel" groups=["snap_to_ground"]]
+position = Vector3(1.213, 0, 3.276)
+rotation_degrees = Vector3(0, 88.6, 0)
+data = ExtResource("data_npcs_npc_eule_tres")
+use_schedule = false
+is_in_scene = true
+
+[node name="Noa" instance=ExtResource("scenes_npc_npc_tscn") parent="Jubel" groups=["snap_to_ground"]]
+position = Vector3(-0.826, 0, 3.394)
+rotation_degrees = Vector3(0, 90.4, 0)
+data = ExtResource("data_npcs_npc_noa_tres")
+use_schedule = false
+says = "Dein Name klingt gut, wenn man ihn flüstert."
+is_in_scene = true
+
+[node name="Luca" instance=ExtResource("scenes_npc_npc_tscn") parent="Jubel" groups=["snap_to_ground"]]
+position = Vector3(-2.499, 0, 2.441)
+rotation_degrees = Vector3(0, 82.4, 0)
+data = ExtResource("data_npcs_npc_luca_tres")
+use_schedule = false
+says = "Der Name passt. Ich hätte denselben genommen!"
+is_in_scene = true
+
+[node name="Ayla" instance=ExtResource("scenes_npc_npc_tscn") parent="Jubel" groups=["snap_to_ground"]]
+position = Vector3(-3.413, 0, 0.746)
+rotation_degrees = Vector3(0, 71.4, 0)
+data = ExtResource("data_npcs_npc_ayla_tres")
+use_schedule = false
+says = "Es gibt noch Suppe. Für frisch Getaufte zuerst!"
+is_in_scene = true
+
+[node name="Mia" instance=ExtResource("scenes_npc_npc_tscn") parent="Jubel" groups=["snap_to_ground"]]
+position = Vector3(3.457, 0, -0.506)
+rotation_degrees = Vector3(0, 13.0, 0)
+data = ExtResource("data_npcs_npc_mia_tres")
+use_schedule = false
+says = "Ich weiss auch schon, wie ich einmal heisse. Es ist aber geheim."
+is_in_scene = true
+
+[node name="Vreni" instance=ExtResource("scenes_npc_npc_tscn") parent="Jubel" groups=["snap_to_ground"]]
+position = Vector3(2.583, 0, -2.352)
+rotation_degrees = Vector3(0, 17.2, 0)
+data = ExtResource("data_npcs_npc_vreni_tres")
+use_schedule = false
+says = "Das kommt heute noch auf eine Postkarte. In ganz grossen Buchstaben."
+is_in_scene = true
+
+[node name="Jonas" instance=ExtResource("scenes_npc_npc_tscn") parent="Jubel" groups=["snap_to_ground"]]
+position = Vector3(0.826, 0, -3.394)
+rotation_degrees = Vector3(0, 27.5, 0)
+data = ExtResource("data_npcs_npc_jonas_tres")
+use_schedule = false
+says = "Ich habe deinen Namen schon ins Lagerbuch geschrieben. Mit Datum."
+is_in_scene = true
+
+[node name="Applaus" type="Node3D" parent="Jubel"]
+position = Vector3(0, 0, 0)
+script = ExtResource("scripts_story_story_cheer_gd")
+
+[node name="Nacht" type="Node3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-84, 0, -93)
+script = ExtResource("scripts_story_story_presence_gd")
+from_quest = "main_1_4"
+from_step = 4
+until_quest = "main_1_4"
+lingers_within = 90.0
+metadata/keep_clear_radius = 2
+
+[node name="Himmel" type="Node3D" parent="Nacht"]
+position = Vector3(0, 0, 0)
+script = ExtResource("scripts_story_story_night_gd")
+radius = 62.0
+weather = ExtResource("data_weather_sonnig_tres")

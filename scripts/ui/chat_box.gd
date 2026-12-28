@@ -1,6 +1,7 @@
 # Chatfenster unten links: die letzten Nachrichten, Eingabe (Enter), Kanalwahl, Schnellchat und Emotes.
 # Nachrichten in der Umgebung erscheinen zusätzlich als Sprechblase über der Figur.
 # Alles geht als Anfrage an den Server (Client.chat) – gefiltert und verteilt wird dort.
+# Zeilen mit «/» am Anfang sind Befehle (ChatCommands), sie gehen auch vor dem Einstieg und mit «nur Schnellchat».
 # Eigene Einstellungen (Kanäle ausblenden, «nur Schnellchat») liegen in user://settings.cfg, Abschnitt [chat].
 class_name ChatBox
 extends VBoxContainer
@@ -67,10 +68,9 @@ func _set_open(open_now: bool) -> void:
 		return
 	is_open = open_now
 	_input_row.visible = open_now
-	_quick_box.visible = open_now and (quick_only or not _free_chat_allowed())
-	_input.editable = not quick_only and _free_chat_allowed()
-	_input.placeholder_text = tr("Nachricht … (Enter senden, Esc schliessen)") if _input.editable \
-		else tr("Schnellchat – freier Chat nach dem Einstieg") if not quick_only else tr("Nur Schnellchat")
+	_quick_box.visible = open_now and not _can_write()
+	_input.placeholder_text = tr("Nachricht … (Enter senden, /hilfe zeigt Befehle)") if _can_write() \
+		else tr("Nur Schnellchat und Befehle (/hilfe)") if quick_only else tr("Freier Chat erst nach dem Einstieg (/hilfe zeigt Befehle)")
 	Events.menu_toggled.emit(open_now)
 	if open_now:
 		_input.grab_focus.call_deferred()
@@ -150,7 +150,13 @@ func _on_submitted(text: String) -> void:
 	if text.strip_edges().is_empty():
 		close()
 		return
-	Client.chat("text", channel, text)
+	if ChatCommands.is_command(text):
+		for line: String in ChatCommands.run(text):
+			show_info(line)
+	elif _can_write():
+		Client.chat("text", channel, text)
+	else:
+		show_info(tr("Im Moment gehen nur der Schnellchat und Befehle."))
 	close()
 
 
@@ -209,6 +215,11 @@ func _save_settings() -> void:
 
 # --- Nachrichten anzeigen ---------------------------------------------------------------------
 
+## Zeile vom Spiel selbst, nur für diese Person.
+func show_info(text: String) -> void:
+	_on_chat_received({"channel": ChatService.KIND_SYSTEM, "kind": ChatService.KIND_SYSTEM, "text": text})
+
+
 ## Text, wie er im Chat steht (übersetzt Schnellchat und Emotes).
 static func describe(entry: Dictionary) -> String:
 	var name: String = String(entry.get("name", "?"))
@@ -217,6 +228,8 @@ static func describe(entry: Dictionary) -> String:
 			return "%s %s." % [name, TranslationServer.translate(String(GameData.chat.emotes.get(entry["text"], "")))]
 		ChatService.KIND_QUICK:
 			return "%s: %s" % [name, TranslationServer.translate(String(entry["text"]))]
+		ChatService.KIND_SYSTEM:
+			return String(entry["text"])
 	return "%s: %s" % [name, String(entry.get("text", ""))]
 
 
@@ -307,6 +320,10 @@ func _figure_of(player_id: int) -> Node3D:
 		return get_tree().get_first_node_in_group(Player.LOCAL_GROUP) as Node3D
 	var sync: PlayerSync = get_tree().get_first_node_in_group(PlayerSync.GROUP) as PlayerSync
 	return sync.get_avatar(player_id) if sync != null else null
+
+
+func _can_write() -> bool:
+	return not quick_only and _free_chat_allowed()
 
 
 func _free_chat_allowed() -> bool:

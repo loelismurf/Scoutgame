@@ -115,6 +115,20 @@ func _add_tabs() -> void:
 	purse.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	tabs.add_child(purse)
 	tabs.add_child(IconView.create(StatusDisplay.BATZEN_ICON, 26.0))
+	_add_petting_question()
+
+
+# Fremde Pferde streichelt man nicht ungefragt (HorseManners).
+func _add_petting_question() -> void:
+	if HorseManners.is_allowed_at(stable):
+		add_content(make_label(HorseManners.ADVICE, SMALL_TEXT))
+		return
+	var ask: Button = _button("Darf ich die Pferde streicheln?", func() -> void:
+		HorseManners.ask_at(stable)
+		refresh())
+	ask.name = "AskPetting"
+	ask.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	add_content(ask)
 
 
 func _open_page(id: String) -> void:

@@ -19,9 +19,9 @@ npc_id = "npc_vreni"
 
 [sub_resource type="Resource" id="Objective_2"]
 script = ExtResource("5_interact_objective")
-description = "Räum die alte Kiste aus dem Estrich aus"
-reminder = "Da bist du ja endlich! Oben im Estrich steht noch eine alte Kiste. Räum sie doch aus – wer weiss, was da drin liegt."
-interaction_id = "estrich_kiste"
+description = "Steig bei Tante Vreni in den Estrich und schau, was dort herumliegt"
+reminder = "Da bist du ja endlich! Steig doch einmal in den Estrich, durch die Haustür und dann die Treppe hinauf. Bei der alten Kiste liegt noch allerlei herum. Wer weiss, was du dort findest."
+interaction_id = "estrich_lagerbuch"
 grant_item = ExtResource("6_lagerbuch")
 
 [sub_resource type="Resource" id="Objective_3"]
@@ -37,7 +37,7 @@ description = "Du verbringst den Sommer bei Tante Vreni in Lindwil."
 category = "main"
 giver_npc_id = ""
 offer_text = "Willkommen im Tannental! Geh auf der Dorfstrasse ins Dorf; die Minikarte unten rechts hilft dir dabei. Tante Vreni wartet beim Haus nordöstlich vom Dorfplatz."
-completion_text = "Schau mal, was ich im Estrich gefunden habe – das gehörte der Eule. Bring es ihr, sie sitzt fast jeden Tag beim alten Pfadiheim."
+completion_text = "Das alte Lagerbuch! Dass es das noch gibt … Es gehört der Eule. Bring es ihr, sie sitzt fast jeden Tag beim alten Pfadiheim."
 objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2"), SubResource("Objective_3")])
 required_quests = Array[String]([])
 auto_start = true

@@ -9,3 +9,5 @@ extends Resource
 @export_range(1.0, 50.0, 1.0, "suffix:m") var start_radius: float = 6.0
 ## Überblendung zwischen zwei Einstellungen.
 @export_range(0.0, 2.0, 0.1, "suffix:s") var fade_seconds: float = 0.4
+## Erst nach so vielen Sekunden überspringt eine Taste (damit der letzte Tastendruck im Spiel sie nicht gleich wegklickt).
+@export_range(0.0, 3.0, 0.1, "suffix:s") var skip_after_seconds: float = 0.0
