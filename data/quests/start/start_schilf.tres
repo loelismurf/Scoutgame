@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/collect_objective.gd" id="collect"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/deliver_objective.gd" id="deliver"]
+[ext_resource type="Resource" path="res://data/items/schilf.tres" id="i_schilf"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("collect")
+description = "Schneide am Seeufer 4 Schilf"
+reminder = "Mir tropft es ins Bootshaus. Schneidest du mir 4 Schilf fürs Dach? Es wächst im flachen Wasser gleich hier am Ufer."
+item = ExtResource("i_schilf")
+amount = 4
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("deliver")
+description = "Bring das Schilf zum Bootsverleih"
+reminder = "Mir tropft es ins Bootshaus. Schneidest du mir 4 Schilf fürs Dach? Es wächst im flachen Wasser gleich hier am Ufer."
+item = ExtResource("i_schilf")
+amount = 4
+npc_id = "npc_boat_renter"
+
+[resource]
+script = ExtResource("quest")
+id = "start_schilf"
+title = "Schilf fürs Bootshaus"
+description = "Das Dach vom Bootshaus ist undicht."
+summary = "Schneide am Birkensee 4 Schilf für den Bootsverleih."
+category = "side"
+offer_text = "Das Dach vom Bootshaus ist undicht. Mit Schilf aus dem flachen Wasser lässt es sich flicken."
+completion_text = "Damit bleibt mein Bootshaus trocken. Du hast bei mir etwas gut!"
+required_quests = Array[String](["start_milch", "start_wolle", "start_eier", "start_stall", "start_heublumen"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+auto_start = true
+reward_xp = 35
+reward_skills = Array[String](["handwerk", "natur"])
+reward_batzen = 10

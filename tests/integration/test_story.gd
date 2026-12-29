@@ -250,6 +250,11 @@ func test_5_chapter_1_completes() -> void:
 	assert_true(_quests().is_completed("main_1_5"))
 	assert_eq(_state().inventory.count("pfadikrawatte"), 1, "Krawatte: Man gehört dazu")
 	assert_eq(_state().pfadiname, "", "der Pfadiname kommt erst im Lager")
+	assert_true(_quests().is_active("start_aeste"), "jetzt brauchen einen die Leute im Tal")
+	assert_false(_quests().is_active("main_1_6"))
+	var tasks: Array = GameData.get_chapter_of_quest("main_1_5").quest_ids.slice(0, -1)
+	_quests().load_from_dict({"completed": tasks})
+	Server.start_story(PLAYER_ID)
 	assert_true(_quests().is_active("main_1_6"), "zum Schluss der Ausbildung: Knoten und Kurs")
 	assert_false(_quests().is_active("main_2_1"))
 	for minigame: String in ["knot:samariterknoten", "lesson:eh_notfall"]:

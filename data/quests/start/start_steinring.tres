@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/collect_objective.gd" id="collect"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/deliver_objective.gd" id="deliver"]
+[ext_resource type="Resource" path="res://data/items/stein.tres" id="i_stein"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("collect")
+description = "Grab 4 Steine aus"
+reminder = "Um die Feuerschale gehört ein Ring aus Steinen, damit das Gras nicht brennt. Bringst du mir 4? Beim Falkenhügel liegen Steinhaufen, dort kannst du sie ausgraben."
+item = ExtResource("i_stein")
+amount = 4
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("deliver")
+description = "Bring der Eule die Steine"
+reminder = "Um die Feuerschale gehört ein Ring aus Steinen, damit das Gras nicht brennt. Bringst du mir 4? Beim Falkenhügel liegen Steinhaufen, dort kannst du sie ausgraben."
+item = ExtResource("i_stein")
+amount = 4
+npc_id = "npc_eule"
+
+[resource]
+script = ExtResource("quest")
+id = "start_steinring"
+title = "Ein Ring aus Steinen"
+description = "Bevor die Eule dich ziehen lässt, soll das Feuer sicher sein."
+summary = "Bring der Eule 4 Steine für einen Ring um die Feuerschale."
+category = "side"
+offer_text = "Die Eule will einen Ring aus Steinen um die Feuerschale legen, damit das Gras nicht brennt."
+completion_text = "Du hast in diesen Tagen dem ganzen Tal geholfen. Weisst du, wie man so jemanden nennt? Pfadi."
+required_quests = Array[String](["start_milch", "start_wolle", "start_eier", "start_stall", "start_heublumen"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+auto_start = true
+reward_xp = 35
+reward_skills = Array[String](["baukunst", "ueberleben"])
+reward_batzen = 10

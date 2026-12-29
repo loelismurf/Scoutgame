@@ -15,6 +15,7 @@ Stand: 2026-12-25. Entscheide: [E-092](../architecture/entscheidungen.md) bis E-
 |---|---|
 | Anleitung in fünf Karten (nach der Einleitung, später im Pausenmenü) | Ziele, Tasten, was die Pfadi macht |
 | 1.1 bis 1.4 | gehen, Karte lesen, herstellen, sammeln, Feuer machen |
+| **25 Start-Quests** in fünf Runden ([Ablauf](storyline-ablauf.md)) | das Tal und seine Leute kennen, sammeln, herstellen, melken, scheren |
 | **1.5 Bereit fürs Abenteuer** | Samariterknoten an der Knotentafel, ein Kurs am Übungsposten, Abschluss bei der Eule |
 | danach **Hinaus ins Land** (Nebenaufgabe) | ein anderes Dorf besuchen, Vereinstafel lesen, dort einen Kurs machen |
 | danach **Zu Gast in der Fuchsenrüti** (Nebenaufgabe) | ein ganzes Lager erleben, auch ohne Abteilung; am letzten Abend gibt es den Pfadinamen ([Lager](lager.md#8-offene-lager-die-fuchsenrüti-e-145-e-146)) |

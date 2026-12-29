@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/go_to_objective.gd" id="go_to"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("go_to")
+description = "Steig auf den Fuchsenhubel"
+reminder = "Auf dem Fuchsenhubel steht etwas, ich habe es genau gesehen! Er liegt weit im Nordwesten, mitten im Wald. Schaust du nach?"
+location_id = "fuchsenhubel"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("talk")
+description = "Erzähl Noa, was du gesehen hast"
+npc_id = "npc_noa"
+
+[resource]
+script = ExtResource("quest")
+id = "start_steinmann"
+title = "Was steht auf dem Fuchsenhubel?"
+description = "Noa hat von weitem etwas auf dem Fuchsenhubel gesehen."
+summary = "Steig auf den Fuchsenhubel und erzähl Noa, was dort steht."
+category = "side"
+offer_text = "Noa hat von weitem etwas auf dem Fuchsenhubel gesehen und will unbedingt wissen, was es ist."
+completion_text = "Ein Steinmann? So hoch wie du? Da will ich auch einmal hinauf!"
+required_quests = Array[String](["start_milch", "start_wolle", "start_eier", "start_stall", "start_heublumen"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+auto_start = true
+reward_xp = 45
+reward_skills = Array[String](["orientierung", "natur"])
+reward_batzen = 10

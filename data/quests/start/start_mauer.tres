@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/collect_objective.gd" id="collect"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/deliver_objective.gd" id="deliver"]
+[ext_resource type="Resource" path="res://data/items/stein.tres" id="i_stein"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("collect")
+description = "Grab 6 Steine aus"
+reminder = "In meiner Gartenmauer klafft ein Loch. Bringst du mir 6 Steine? Steinhaufen liegen rund um den Falkenhügel, und auf den Wiesen kannst du Feldsteine ausgraben."
+item = ExtResource("i_stein")
+amount = 6
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("deliver")
+description = "Bring Gubler die Steine"
+reminder = "In meiner Gartenmauer klafft ein Loch. Bringst du mir 6 Steine? Steinhaufen liegen rund um den Falkenhügel, und auf den Wiesen kannst du Feldsteine ausgraben."
+item = ExtResource("i_stein")
+amount = 6
+npc_id = "npc_gubler"
+
+[resource]
+script = ExtResource("quest")
+id = "start_mauer"
+title = "Steine für die Gartenmauer"
+description = "Die alte Gartenmauer bröckelt."
+summary = "Bring 6 Steine für die Gartenmauer zu Gubler."
+category = "side"
+offer_text = "Am Dorfrand bröckelt bei Gubler die Gartenmauer. 6 Steine schliessen das Loch."
+completion_text = "Passt wie angegossen. Die hält wieder hundert Jahre."
+required_quests = Array[String](["start_backstube", "start_beeren", "start_brunnen", "start_korb", "start_vogelhaus"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+auto_start = true
+reward_xp = 35
+reward_skills = Array[String](["baukunst"])
+reward_batzen = 8

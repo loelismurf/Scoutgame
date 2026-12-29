@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="interact"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("interact")
+description = "Fisch das Laub aus dem Dorfbrunnen"
+reminder = "Hörst du, wie der Brunnen gurgelt? Er ist voller Laub. Fischst du es heraus? Er steht mitten auf dem Dorfplatz."
+interaction_id = "brunnen_laub"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("talk")
+description = "Sag Frau Imhof Bescheid"
+npc_id = "npc_imhof"
+
+[resource]
+script = ExtResource("quest")
+id = "start_brunnen"
+title = "Laub im Dorfbrunnen"
+description = "Der Abfluss vom Brunnen ist verstopft."
+summary = "Fisch das Laub aus dem Dorfbrunnen und sag Frau Imhof Bescheid."
+category = "side"
+offer_text = "Im Dorfbrunnen schwimmt so viel Laub, dass er bald überläuft."
+completion_text = "Er plätschert wieder! Das ganze Dorf dankt dir."
+required_quests = Array[String](["start_aeste", "start_kochholz", "start_zapfen", "start_seil", "start_bach"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+auto_start = true
+reward_xp = 25
+reward_skills = Array[String](["team"])
+reward_batzen = 5

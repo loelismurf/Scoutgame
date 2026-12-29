@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="interact"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("talk")
+description = "Hol bei Frau Imhof den Korb"
+done_text = "Hier ist der Korb für Herrn Huber: Brot, Käse und die Zeitung. Stell ihn vor seine Tür, das Haus ist nördlich vom Laden."
+npc_id = "npc_imhof"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("interact")
+description = "Stell den Korb vor Herrn Hubers Tür"
+reminder = "Der Korb gehört Herrn Huber. Sein Haus steht nördlich von meinem Laden."
+interaction_id = "huber_tuer"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("talk")
+description = "Sag Frau Imhof, dass alles geklappt hat"
+npc_id = "npc_imhof"
+
+[resource]
+script = ExtResource("quest")
+id = "start_korb"
+title = "Ein Korb für Herrn Huber"
+description = "Herr Huber kann nicht mehr so gut tragen."
+summary = "Hol bei Frau Imhof einen Korb und stell ihn Herrn Huber vor die Tür."
+category = "side"
+offer_text = "Herr Huber kann nicht mehr so gut tragen. Frau Imhof hat ihm den Einkauf schon gerichtet."
+completion_text = "Herr Huber hat gerade angerufen. Er hat sich sehr gefreut!"
+required_quests = Array[String](["start_aeste", "start_kochholz", "start_zapfen", "start_seil", "start_bach"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
+auto_start = true
+reward_xp = 30
+reward_skills = Array[String](["team"])
+reward_batzen = 8

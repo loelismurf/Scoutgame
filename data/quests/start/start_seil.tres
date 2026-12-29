@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/craft_objective.gd" id="craft"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/deliver_objective.gd" id="deliver"]
+[ext_resource type="Resource" path="res://data/items/seil.tres" id="i_seil"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("craft")
+description = "Stell an der Werkbank ein Seil her (Fasern von Brennnesseln beim Wegkreuz)"
+reminder = "Ich will eine Blache spannen, aber mir fehlt ein Seil. Beim Wegkreuz wachsen Brennnesseln. Aus ihren Fasern drehst du an der Werkbank beim Heim ein Seil."
+item = ExtResource("i_seil")
+amount = 1
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("deliver")
+description = "Bring Ayla das Seil"
+reminder = "Hast du ein Seil für mich? Aus den Brennnesseln beim Wegkreuz, an der Werkbank gedreht, hält es am besten."
+item = ExtResource("i_seil")
+amount = 1
+npc_id = "npc_ayla"
+
+[resource]
+script = ExtResource("quest")
+id = "start_seil"
+title = "Ein Seil aus Brennnesseln"
+description = "Aus Brennnesseln wird ein Seil. Wirklich!"
+summary = "Sammle Brennnesseln und dreh daraus an der Werkbank ein Seil für Ayla."
+category = "side"
+offer_text = "Ayla will eine Blache spannen, aber es fehlt ein Seil. Aus den Fasern der Brennnesseln kannst du an der Werkbank eines drehen."
+completion_text = "Das hält ja wirklich! Und das aus Unkraut."
+required_quests = Array[String](["main_1_5"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+auto_start = true
+reward_xp = 35
+reward_skills = Array[String](["handwerk"])
+reward_batzen = 5

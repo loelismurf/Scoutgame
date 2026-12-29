@@ -56,7 +56,7 @@ Entdeckungsorte in der Welt ([Endlose Geschichte](endlose-geschichte.md), E-039)
 
 ```
 Kapitel 1 «Das Lagerbuch»
-  1.1 Ankunft in Lindwil ─► 1.1b Der Weg zum Falkennest ─► 1.2 Die Eule ─► 1.3 Ein verwildertes Heim ─► 1.4 Feuer im Kamin ─► 1.5 Bereit fürs Abenteuer
+  1.1 Ankunft in Lindwil ─► 1.1b Der Weg zum Falkennest ─► 1.2 Die Eule ─► 1.3 Ein verwildertes Heim ─► 1.4 Feuer im Kamin ─► 25 Start-Quests ─► 1.5 Bereit fürs Abenteuer
                                                                             │
 Kapitel 2 «Ein Dach über dem Kopf»                                          ▼
   2.1 Das Dach flicken ─► 2.2 Das Dorf hilft mit
@@ -142,6 +142,23 @@ Bis hierhin ist die Feuerschale **verwittert** (Laub, Moos, Äste) und lässt si
 vorher gebrannt, geht sie für die Aufgabe aus. Sobald das Feuer brennt, sitzt die Eule daneben (`EuleAmFeuer` in `tannental.tscn`, eine
 `StoryPresence`); wer sie anspricht, setzt sich auf den freien Platz (`Npc.guest_seat`). «Feuerholz fürs Falkennest» von Förster Rüegg gibt
 es erst nach dieser Aufgabe.
+
+#### Das Tal braucht dich (25 Start-Quests, `data/quests/start/`)
+
+Bevor die Welt aufgeht, hilft man den Leuten im Tal. Es sind fünf Runden mit je fünf Aufgaben. Innerhalb einer Runde ist die Reihenfolge frei, die nächste
+Runde beginnt, wenn alle fünf erledigt sind (`required_quests`). Zu Beginn steht alles in einer einzigen Meldung.
+
+| Runde | Wo | Aufgaben |
+|---|---|---|
+| 1 | Rund ums Falkennest | Freie Bahn im Fuchsenwald · Holz für den Kochkurs · Zapfen zum Anfeuern · Ein Seil aus Brennnesseln · Ein sauberer Tannbach |
+| 2 | Im Dorf Lindwil | Früh in der Backstube · Kuchen für das ganze Dorf · Laub im Dorfbrunnen · Ein Korb für Herrn Huber · Ein Dach für die Meisen |
+| 3 | Rund ums Dorf | Tee gegen das Halsweh · Ein Paket vom Bahnhof · Steine für die Gartenmauer · Warme Stube in der Linde · Znüni für den Bootssteg |
+| 4 | Auf der Alp Sonnenegg | Milch für die Linde · Wolle für warme Socken · Eier für den Sonntagszopf · Hände aus dem Sack im Stall · Heublumen fürs Kissen |
+| 5 | See, Wald und Aussicht | Der umgefallene Wegweiser · Schilf fürs Bootshaus · Was steht auf dem Fuchsenhubel? · Jonas und die Aussicht · Ein Ring aus Steinen |
+
+Je Aufgabe 25 bis 45 XP und 5 bis 12 Batzen. Jede lässt sich im Tannental erledigen, das prüft `test_tutorial.gd`.
+**Eine Aufgabe dazu oder weg:** Datei in `data/quests/start/` anlegen, in `data/story/kapitel_1.tres` eintragen und in den `required_quests` der nächsten Runde
+(nach der letzten Runde: `main_1_6`) nennen. Spielstände, die schon bei 1.5 oder weiter sind, überspringen diese Aufgaben.
 
 #### 1.5 Bereit fürs Abenteuer (`main_1_6`)
 

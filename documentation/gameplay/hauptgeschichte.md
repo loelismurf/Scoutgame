@@ -29,8 +29,8 @@ erzeugt (nicht erneut laufen lassen, die Dateien werden jetzt im Editor gepflegt
 
 | Kapitel | Aufgaben | Orte in der Welt |
 |---|---|---|
-| 1 «Das Lagerbuch» | Ankunft bei Tante Vreni, Lagerbuch in ihrem Estrich, Eule am Heim, verwildertes Heim (Brombeeren, Truhe mit Halstuch), Feuer in der Feuerschale (Krawatte), Knoten und Kurs. Den Pfadinamen gibt es erst im ersten Lager (E-143) | `Vreni`, `VreniTuer` (Lindwil), `HeimTuer`, `Feuerschale` |
-| 2 «Ein Dach über dem Kopf» | Bretter herstellen, Dach flicken (Leiter), Dorf um Hilfe bitten (Imhof, Gisler, Rüegg), Feuerstelle bauen | `HeimLeiter`, Werkbank |
+| 1 «Das Lagerbuch» | Ankunft bei Tante Vreni, Lagerbuch in ihrem Estrich, Eule am Heim, verwildertes Heim (Brombeeren, Truhe mit Halstuch), Feuer in der Feuerschale (Krawatte), 25 Aufgaben für die Leute im Tal, Knoten und Kurs. Den Pfadinamen gibt es erst im ersten Lager (E-143) | `Vreni`, `VreniTuer` (Lindwil), `HeimTuer`, `Feuerschale` |
+| 2 «Ein Dach über dem Kopf» | Bretter herstellen, Dach flicken (Leiter), Dorf um Hilfe bitten (Imhof, Gisler, Rüegg) | `HeimLeiter`, Werkbank |
 | 3 «Die Karte spricht» | Drei Wegzeichen im Fuchsenwald mit Karte und Kompass finden, Bauer Zbinden auf der Alp fragen, die alte Brücke in der Schlucht finden | `Wegzeichen1–3` und gleichnamige Orte (`Wegzeichen1Location` …), `AlpSonneneggLocation`, `HofSchweinetrog`, `SchluchtBrueckeLocation`, `BrueckenInschrift` |
 
 | 4 «Wölfe am Samstag» | Drei Kinder, erste Übung, Noa suchen, Schlangenbrot am Feuer | Dorfplatz, Falkennest, Fuchsenwald |

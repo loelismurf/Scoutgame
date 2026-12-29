@@ -1979,3 +1979,13 @@ Vorlage für neue Einträge:
 - **Bauaufträge:** `QuestData.needs_own_plot`. Geprüft an einer Stelle (`HomeService.can_accept`) für Server und «!» über den Köpfen. Beim Abstecken beginnt, was darauf gewartet hat.
 - **Feuerstelle:** Aus `main_2_3` wird die Nebenaufgabe `side_feuerstelle`. Sonst hinge die ganze Geschichte an einem Grundstück. Kapitel 2 endet mit 2.2, den Kompass gibt es bei 3.1. `QuestLog.RENAMED` übersetzt alte Spielstände.
 - **Ayla:** `StoryPresence.starts_within`: Jemand kommt erst dazu, wenn man selbst in der Nähe ist. So verschwindet Ayla nicht vor den Augen aus der Lagerküche.
+
+## E-154: 25 Aufgaben für die Leute im Tal, bevor die Welt aufgeht
+
+- Datum: 2026-12-29
+- Anlass (Entwickler, dritte Liste aus dem Spieltest): Die Geschichte soll länger werden, bevor alles aufgeht: Milch und Wolle holen und sicher noch 20 solche Aufgaben im «Lindenwald».
+- **Annahme:** Einen Lindenwald gibt es im Spiel nicht. Gemeint ist die Gegend um Lindwil und den Fuchsenwald, also das Tannental.
+- **Entscheid:** fünf Runden mit je fünf Aufgaben zwischen «Feuer im Kamin» und «Bereit fürs Abenteuer». Innerhalb einer Runde ist die Reihenfolge frei. So hat man Auswahl, ohne dass 25 Aufgaben auf einmal oben links stehen.
+- Eigene Dateien in `data/quests/start/`, keine Wiederverwendung der guten Taten: Die bleiben wiederholbar am Brett. Orte und Arbeitsstellen sind dieselben (`TaskSpot` zeigt sie wieder, sobald eine Aufgabe sie braucht).
+- **Alte Spielstände:** Wer schon bei 1.5 oder weiter ist, bekommt die Aufgaben nicht. Der Server schaut dafür neu über mehrere Aufgaben hinweg (`_story_after`).
+- Beginnen mehrere Aufgaben gleichzeitig, kommt eine Meldung mit einer Liste statt fünf Fenster.

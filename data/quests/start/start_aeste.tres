@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="interact"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("interact")
+description = "Räum die Äste beim Waldrand weg"
+reminder = "Der Wind hat Äste auf den Weg geworfen. Der erste Haufen liegt gleich dort, wo der Weg in den Wald geht."
+interaction_id = "wegpflege_ast_1"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("interact")
+description = "Räum die Äste bei der Wegbiegung weg"
+reminder = "Einer ist weg, sehr gut. Der zweite Haufen liegt ein Stück weiter im Wald, bei der Biegung."
+interaction_id = "wegpflege_ast_2"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("talk")
+description = "Gib Förster Rüegg Bescheid"
+npc_id = "npc_rueegg"
+
+[resource]
+script = ExtResource("quest")
+id = "start_aeste"
+title = "Freie Bahn im Fuchsenwald"
+description = "Der Wind hat Äste auf den Waldweg geworfen."
+summary = "Räum für Förster Rüegg zwei Asthaufen vom Waldweg."
+category = "side"
+offer_text = "Der Wind hat Äste auf den Waldweg geworfen. Räum die ersten beiden Haufen westlich vom Falkennest weg."
+completion_text = "Saubere Arbeit! Jetzt stolpert hier niemand mehr."
+required_quests = Array[String](["main_1_5"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
+auto_start = true
+reward_xp = 30
+reward_skills = Array[String](["natur"])
+reward_batzen = 5

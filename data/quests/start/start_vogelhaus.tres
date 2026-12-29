@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/craft_objective.gd" id="craft"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="interact"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+[ext_resource type="Resource" path="res://data/items/bretter.tres" id="i_bretter"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("craft")
+description = "Stell an einer Werkbank ein Brett her"
+reminder = "Den Meisen regnet es ins Haus! Kannst du ein Brett machen? Das geht an der Werkbank beim Falkennest, du brauchst nur etwas Holz."
+item = ExtResource("i_bretter")
+amount = 1
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("interact")
+description = "Flick das Vogelhaus am Dorfplatz"
+reminder = "Du hast ein Brett? Super! Das Vogelhaus steht gleich dort drüben am Dorfplatz."
+interaction_id = "vogelhaus_dorfplatz"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("talk")
+description = "Zeig Mia das Vogelhaus"
+npc_id = "npc_mia"
+
+[resource]
+script = ExtResource("quest")
+id = "start_vogelhaus"
+title = "Ein Dach für die Meisen"
+description = "Beim Vogelhaus am Dorfplatz fehlt ein Brett."
+summary = "Säg ein Brett zu und flick damit das Vogelhaus am Dorfplatz."
+category = "side"
+offer_text = "Mia hat entdeckt, dass es den Meisen ins Haus regnet. Mit einem Brett lässt sich das flicken."
+completion_text = "Schau, die erste Meise zieht schon wieder ein!"
+required_quests = Array[String](["start_aeste", "start_kochholz", "start_zapfen", "start_seil", "start_bach"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
+auto_start = true
+reward_xp = 35
+reward_skills = Array[String](["handwerk", "natur"])
+reward_batzen = 8

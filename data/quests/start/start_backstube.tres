@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="interact"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("interact")
+description = "Knete den Teig"
+reminder = "Der Teig muss noch geknetet werden, und ich habe nur zwei Hände. Der Tisch steht gleich hinter mir."
+interaction_id = "baeckerei_teig"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("interact")
+description = "Schieb das Brot in den Ofen"
+reminder = "Prächtig geknetet! Jetzt ab damit in den Ofen hinter dem Haus."
+interaction_id = "baeckerei_ofen"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("interact")
+description = "Leg das Brot in den Korb"
+reminder = "Es duftet schon. Leg die Brote in den Korb vor dem Haus."
+interaction_id = "baeckerei_korb"
+
+[sub_resource type="Resource" id="Objective_3"]
+script = ExtResource("talk")
+description = "Melde dich bei Bäcker Gisler"
+npc_id = "npc_gisler"
+
+[resource]
+script = ExtResource("quest")
+id = "start_backstube"
+title = "Früh in der Backstube"
+description = "Bäcker Gisler kommt mit dem Teig nicht nach."
+summary = "Hilf Bäcker Gisler beim Teig, am Ofen und beim Brotkorb."
+category = "side"
+offer_text = "Bäcker Gisler kommt nicht nach. Knete den Teig, schieb das Brot in den Ofen und leg es in den Korb."
+completion_text = "Riechst du das? So muss ein Morgen riechen!"
+required_quests = Array[String](["start_aeste", "start_kochholz", "start_zapfen", "start_seil", "start_bach"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2"), SubResource("Objective_3")])
+auto_start = true
+reward_xp = 35
+reward_skills = Array[String](["handwerk"])
+reward_batzen = 8

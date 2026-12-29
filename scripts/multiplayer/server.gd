@@ -56,6 +56,8 @@ var _last_hits: Dictionary[int, int] = {}
 var _last_villages: Dictionary[int, String] = {}
 # Welchen Knoten eine Figur gerade von wem sehen möchte (KnotExamObjective): Spieler-ID → KnotData.id.
 var _knot_exams: Dictionary[int, String] = {}
+# Aufgabe → alles, was in der Geschichte später kommt (_story_after).
+var _story_order: Dictionary[String, Array] = {}
 ## Lager (Lager-Durchstich): scripts/camp/camp_service.gd
 var camps: CampService = CampService.new(self)
 ## Spielerabteilungen (Block D): scripts/guilds/department_registry.gd
@@ -1151,21 +1153,54 @@ func start_story(player_id: int) -> void:
 	var state: PlayerState = get_state(player_id)
 	if state == null:
 		return
+	var tasks: Array[QuestData] = []
 	for quest: QuestData in GameData.get_all_quests():
-		if quest.auto_start and not _is_story_past(state.quest_log, quest) and HomeService.can_accept(get_tree(), state, quest) and state.quest_log.accept(quest):
-			_notify(player_id, (tr("Neue Hauptaufgabe: %s") if quest.category == "main" else tr("Neue Aufgabe: %s")) % quest.title)
+		if not quest.auto_start or _is_story_past(state.quest_log, quest) or not HomeService.can_accept(get_tree(), state, quest) \
+				or not state.quest_log.accept(quest):
+			continue
+		if quest.category == "main":
+			_notify(player_id, tr("Neue Hauptaufgabe: %s") % quest.title)
 			player_message.emit(player_id, quest.title, quest.offer_text)
-			_process_quest_event(player_id, QuestEvent.new(QuestEvent.INVENTORY_CHANGED))
+		else:
+			tasks.append(quest)
+	_announce_tasks(player_id, tasks)
+	if not tasks.is_empty():
+		_process_quest_event(player_id, QuestEvent.new(QuestEvent.INVENTORY_CHANGED))
 	endless.continue_for(player_id)
 
 
-# Nachträglich eingefügte Hauptaufgaben überspringen, wenn ein alter Spielstand schon weiter ist.
+# Beginnen mehrere Aufgaben gleichzeitig (Start-Quests in Runden), steht alles in einer einzigen Meldung.
+func _announce_tasks(player_id: int, tasks: Array[QuestData]) -> void:
+	if tasks.size() == 1:
+		_notify(player_id, tr("Neue Aufgabe: %s") % tasks[0].title)
+		player_message.emit(player_id, tasks[0].title, tasks[0].offer_text)
+	elif tasks.size() > 1:
+		var lines: PackedStringArray = [tr("Im Tal kann man dich brauchen. Womit du anfängst, entscheidest du:")]
+		for quest: QuestData in tasks:
+			lines.append("• " + tr(quest.summary if not quest.summary.is_empty() else quest.title))
+		player_message.emit(player_id, tr("%d neue Aufgaben") % tasks.size(), "\n".join(lines))
+
+
+# Nachträglich eingefügte Aufgaben überspringen, wenn ein alter Spielstand schon weiter ist: Läuft irgendetwas, das
+# erst danach kommt (auch über mehrere Aufgaben hinweg)?
 func _is_story_past(quest_log: QuestLog, quest: QuestData) -> bool:
-	for later: QuestData in GameData.get_all_quests():
-		if later.auto_start and quest.id in later.required_quests \
-				and (quest_log.is_active(later.id) or quest_log.is_completed(later.id)):
-			return true
-	return false
+	return _story_after(quest.id).any(func(later_id: String) -> bool:
+		return quest_log.is_active(later_id) or quest_log.is_completed(later_id))
+
+
+# Alle Aufgaben, die von selbst beginnen und irgendwann auf diese folgen (einmal ausgerechnet).
+func _story_after(quest_id: String) -> Array:
+	if not _story_order.has(quest_id):
+		var result: Array = []
+		var open: Array[String] = [quest_id]
+		while not open.is_empty():
+			var current: String = open.pop_back()
+			for later: QuestData in GameData.get_all_quests():
+				if later.auto_start and current in later.required_quests and later.id not in result:
+					result.append(later.id)
+					open.append(later.id)
+		_story_order[quest_id] = result
+	return _story_order[quest_id]
 
 
 ## Figur an eine Stelle der Welt versetzen, egal wie weit weg. Der Server bestimmt; Mitspieler werden mitgeteilt.

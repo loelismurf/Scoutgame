@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/collect_objective.gd" id="collect"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/deliver_objective.gd" id="deliver"]
+[ext_resource type="Resource" path="res://data/items/heublumen.tres" id="i_heublumen"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("collect")
+description = "Pflück 4 Heublumen auf der Weide"
+reminder = "Ich fülle Kissen mit Heublumen, dann schläft man wie ein Murmeltier. Pflückst du mir 4 Stück? Sie wachsen auf der Weide rund um den Hof."
+item = ExtResource("i_heublumen")
+amount = 4
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("deliver")
+description = "Bring Bäuerin Zbinden die Heublumen"
+reminder = "Ich fülle Kissen mit Heublumen, dann schläft man wie ein Murmeltier. Pflückst du mir 4 Stück? Sie wachsen auf der Weide rund um den Hof."
+item = ExtResource("i_heublumen")
+amount = 4
+npc_id = "npc_zbinden_mother"
+
+[resource]
+script = ExtResource("quest")
+id = "start_heublumen"
+title = "Heublumen fürs Kissen"
+description = "Ein Kissen voller Heublumen hilft beim Einschlafen."
+summary = "Pflück auf der Weide der Alp 4 Heublumen für Bäuerin Zbinden."
+category = "side"
+offer_text = "Bäuerin Zbinden füllt Kissen mit Heublumen. Auf der Weide rund um den Hof wachsen genug."
+completion_text = "Riech einmal daran, und du schläfst wie ein Murmeltier."
+required_quests = Array[String](["start_kraeuter", "start_paket", "start_mauer", "start_ofenholz", "start_znueni"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+auto_start = true
+reward_xp = 40
+reward_skills = Array[String](["natur"])
+reward_batzen = 12

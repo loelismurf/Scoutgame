@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/collect_objective.gd" id="collect"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/deliver_objective.gd" id="deliver"]
+[ext_resource type="Resource" path="res://data/items/wolle.tres" id="i_wolle"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("collect")
+description = "Schere auf der Alp Sonnenegg die Schafe: 4 Wolle"
+reminder = "Ich stricke Socken für eure Lagernächte, aber die Wolle ist mir ausgegangen. Bringst du mir 4 Wolle? Auf der Alp Sonnenegg warten zwei Schafe beim Gatter aufs Scheren."
+item = ExtResource("i_wolle")
+amount = 4
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("deliver")
+description = "Bring Tante Vreni die Wolle"
+reminder = "Ich stricke Socken für eure Lagernächte, aber die Wolle ist mir ausgegangen. Bringst du mir 4 Wolle? Auf der Alp Sonnenegg warten zwei Schafe beim Gatter aufs Scheren."
+item = ExtResource("i_wolle")
+amount = 4
+npc_id = "npc_vreni"
+
+[resource]
+script = ExtResource("quest")
+id = "start_wolle"
+title = "Wolle für warme Socken"
+description = "Tante Vreni strickt Socken für die Pfadis."
+summary = "Schere auf der Alp Sonnenegg die Schafe und bring Tante Vreni 4 Wolle."
+category = "side"
+offer_text = "Tante Vreni strickt Socken für die Pfadis. Die Wolle dafür trägt noch jemand auf der Alp spazieren."
+completion_text = "Weich wie eine Wolke! Das gibt mindestens drei Paar Socken."
+required_quests = Array[String](["start_kraeuter", "start_paket", "start_mauer", "start_ofenholz", "start_znueni"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+auto_start = true
+reward_xp = 40
+reward_skills = Array[String](["handwerk", "natur"])
+reward_batzen = 12

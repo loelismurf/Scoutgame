@@ -27,8 +27,13 @@ func _quests() -> QuestLog:
 	return Server.get_state(PLAYER_ID).quest_log
 
 
+# Die Aufgaben der Leute im Tal, zwischen dem Feuer und dem Abschluss der Ausbildung (data/quests/start/).
+func _start_tasks() -> Array:
+	return TutorialBorder.CONFIG.get_quest_ids().filter(func(id: String) -> bool: return id.begins_with("start_"))
+
+
 func _finish_training() -> void:
-	_quests().load_from_dict({"completed": ["main_1_1", "main_1_weg", "main_1_2", "main_1_3", "main_1_5"]})
+	_quests().load_from_dict({"completed": ["main_1_1", "main_1_weg", "main_1_2", "main_1_3", "main_1_5"] + _start_tasks()})
 	Server.start_story(PLAYER_ID)
 
 
@@ -60,6 +65,57 @@ func test_who_is_far_away_already_is_not_pulled_back() -> void:
 func test_every_gate_lies_inside_the_border() -> void:
 	for gate: Vector2 in TutorialBorder.CONFIG.gates:
 		assert_lt(maxf(absf(gate.x), absf(gate.y)), TutorialBorder.CONFIG.limit)
+
+
+# Runde für Runde: Erst wenn alle fünf erledigt sind, kommen die nächsten. Die Meldung ist jedes Mal nur eine.
+func test_the_valley_needs_help_before_the_world_opens() -> void:
+	var tasks: Array = _start_tasks()
+	assert_eq(tasks.size(), 25)
+	var messages: Array[String] = []
+	var collect := func(_id: int, title: String, _text: String) -> void: messages.append(title)
+	Server.player_message.connect(collect)
+	var done: Array = ["main_1_1", "main_1_weg", "main_1_2", "main_1_3", "main_1_5"]
+	for round_index: int in 5:
+		messages.clear()
+		_quests().load_from_dict({"completed": done})
+		Server.start_story(PLAYER_ID)
+		var now: Array = tasks.slice(round_index * 5, round_index * 5 + 5)
+		for id: String in tasks:
+			assert_eq(_quests().is_active(id), id in now, "Runde %d: %s" % [round_index + 1, id])
+		assert_eq(messages, ["5 neue Aufgaben"] as Array[String])
+		assert_false(_quests().is_active("main_1_6"), "die Ausbildung ist noch nicht fertig")
+		assert_true(TutorialBorder.CONFIG.holds(_quests()), "das Tal bleibt zu")
+		for id: String in now:
+			var quest: QuestData = GameData.get_quest(id)
+			assert_false(quest.summary.is_empty(), id)
+			for objective: QuestObjective in quest.objectives.slice(0, -1):
+				assert_true(objective is TalkObjective or not objective.reminder.is_empty(), "%s: die Figur sagt, worum es geht" % id)
+		done += now
+	Server.player_message.disconnect(collect)
+	_finish_training()
+	assert_true(_quests().is_active("main_1_6"))
+
+
+# Alles, was die Aufgaben brauchen, steht im Tannental: Man darf es noch nicht verlassen.
+func test_every_start_task_can_be_done_in_the_valley() -> void:
+	var markers: QuestMarkers = get_tree().get_first_node_in_group(QuestMarkers.GROUP)
+	for id: String in _start_tasks():
+		for objective: QuestObjective in GameData.get_quest(id).objectives:
+			if objective is TalkObjective or objective is DeliverObjective or objective is InteractObjective or objective is GoToObjective:
+				var targets: Array[Node3D] = markers.find_targets(objective)
+				assert_gt(targets.size(), 0, "%s: %s" % [id, objective.description])
+				for target: Node3D in targets:
+					assert_lt(maxf(absf(target.global_position.x), absf(target.global_position.z)), TutorialBorder.CONFIG.limit, id)
+			elif objective is CollectObjective:
+				assert_false(ItemSources.hint((objective as CollectObjective).item).is_empty(), "%s: Fundort bekannt" % id)
+
+
+func test_old_saves_skip_the_new_tasks() -> void:
+	for state: Dictionary in [{"completed": ["main_1_5"], "active": {"main_1_6": {"step": 1, "progress": 0}}},
+			{"completed": ["main_1_5", "main_1_6", "main_2_1", "main_2_2"]}]:
+		_quests().load_from_dict(state)
+		Server.start_story(PLAYER_ID)
+		assert_false(_quests().get_active_ids().any(func(id: String) -> bool: return id.begins_with("start_")), "wer weiter ist, muss nicht zurück")
 
 
 func test_training_ends_with_a_knot_a_lesson_and_the_owl() -> void:

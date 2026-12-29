@@ -112,7 +112,9 @@ func _compute_done() -> bool:
 	for entry: Array in _steps_of(interaction_id):
 		var quest_id: String = entry[0]
 		if state.quest_log.is_active(quest_id):
-			done = done or state.quest_log.get_step(quest_id) > int(entry[1])
+			if state.quest_log.get_step(quest_id) <= int(entry[1]):
+				return false  # hier gibt es (bald) etwas zu tun, auch wenn eine andere Aufgabe schon einmal herführte
+			done = true
 		elif state.quest_log.is_completed(quest_id):
 			done = true
 		else:
