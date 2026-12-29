@@ -23,13 +23,13 @@ icon = ExtResource("i_notizbuch")
 [sub_resource type="Resource" id="Page_2"]
 script = ExtResource("2_page")
 title = "Sammeln, herstellen, bauen"
-text = "Holz, Steine und Beeren liegen in der Natur. An der Werkbank wird daraus Werkzeug und Material. Fahr im Rucksack über ein Ding, dann siehst du, woher es kommt.\n\n{key:toggle_inventory}: Rucksack\n{key:toggle_build_menu}: Baumenü"
+text = "Holz, Steine und Beeren liegen in der Natur. An der Werkbank wird daraus Werkzeug und Material. Fahr im Rucksack über ein Ding, dann siehst du, woher es kommt. Gebaut wird auf deinem eigenen Grundstück oder auf dem Platz deiner Abteilung.\n\n{key:toggle_inventory}: Rucksack\n{key:toggle_build_menu}: Baumenü"
 icon = ExtResource("i_holzhammer")
 
 [sub_resource type="Resource" id="Page_3"]
 script = ExtResource("2_page")
 title = "Das macht man in der Pfadi"
-text = "Knoten knüpfen, Feuer machen, Erste Hilfe, Morsen, Karten lesen: Üben kannst du das an der Knotentafel und am Übungsposten. Beide stehen beim Pfadiheim und in jedem Dorf.\n\n{key:toggle_profile}: Pfadi-Pass mit Rang und Abzeichen"
+text = "Knoten knüpfen, Feuer machen, Erste Hilfe, Morsen, Karten lesen: Üben kannst du das an der Knotentafel und am Übungsposten. Beide stehen beim Pfadiheim und in jedem Dorf.\n\n{key:toggle_profile}: Pfadi-Pass mit Rang und Abzeichen. Unterschriften holst du bei den Leuten im Tal."
 icon = ExtResource("i_knoten")
 
 [sub_resource type="Resource" id="Page_4"]

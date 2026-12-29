@@ -3,8 +3,8 @@
 Arbeitsliste zum [Entwicklungsplan](documentation/konzept/09-entwicklungsplan.md). Nach jedem erledigten
 Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar, wo es weitergeht.
 
-**Nächster offener Punkt:** Die Liste «Fehler und Wünsche aus dem Spieltest» (28.12.2026) ist umgesetzt, die Welt ist wirklich endlos (E-133, E-134), Entdecktes bleibt auch nach Updates gleich (E-135), das Pausenmenü ist aufgeräumt (E-136), Etappen-Abzeichen kommen von selbst an den Ärmel (E-137), und Texte in der Welt sind ruhig und nur in der Nähe zu sehen (E-138). Auch die zweite Liste aus dem Spieltest (29.12.2026) ist umgesetzt: Knoten, Übungsposten, Werkzeuge in der Hand, geschorenes Schaf, Herstellungsfenster, Start-Quests (E-139 bis E-142). Der Pfadiname kommt neu erst am letzten Abend des ersten Lagers, und die Leute der Fuchsenrüti machen offene Lager für alle ohne Abteilung (E-143 bis E-146). Jetzt prüft der Entwickler von Hand:
-[Prüfplan](documentation/spieltests/pruefplan.md) Teile U bis X (neu X29 bis X39: alles aus dieser Liste, X40 bis X44: endlose Welt und Landbuch, X45: Texte über Figuren, X46 bis X53: zweite Liste aus dem Spieltest, X54 bis X58: Taufe im Lager, Fuchsenrüti und offene Lager, X59: Rock und Schürze beim Sitzen, X60 bis X66: Figur gestalten, Haare und Krawatteneditor), Uniformen A3, Abzeichen am Ärmel S30 und Heime O25 bis O28; Kurse zur Ersten Hilfe fachlich gegenlesen lassen; dann die ganze
+**Nächster offener Punkt:** Die Liste «Fehler und Wünsche aus dem Spieltest» (28.12.2026) ist umgesetzt, die Welt ist wirklich endlos (E-133, E-134), Entdecktes bleibt auch nach Updates gleich (E-135), das Pausenmenü ist aufgeräumt (E-136), Etappen-Abzeichen kommen von selbst an den Ärmel (E-137), und Texte in der Welt sind ruhig und nur in der Nähe zu sehen (E-138). Auch die zweite Liste aus dem Spieltest (29.12.2026) ist umgesetzt: Knoten, Übungsposten, Werkzeuge in der Hand, geschorenes Schaf, Herstellungsfenster, Start-Quests (E-139 bis E-142). Der Pfadiname kommt neu erst am letzten Abend des ersten Lagers, und die Leute der Fuchsenrüti machen offene Lager für alle ohne Abteilung (E-143 bis E-146). Die dritte Liste (29.12.2026) ist umgesetzt: Karte im Estrich, 25 Start-Quests, Bauen nur auf eigenem Grund, Materiallagerplatz, Unterschriften im Pfadi-Pass, Rondo mit Griffen (E-152 bis E-158). **Als Nächstes liefert der Entwickler die Scans der Lieder und Griffe**, dann werden sie nach [dieser Anleitung](documentation/gameplay/lieder-importieren.md) übernommen (Rechte pro Lied klären). Jetzt prüft der Entwickler von Hand:
+[Prüfplan](documentation/spieltests/pruefplan.md) Teile U bis X (neu X29 bis X39: alles aus dieser Liste, X40 bis X44: endlose Welt und Landbuch, X45: Texte über Figuren, X46 bis X53: zweite Liste aus dem Spieltest, X54 bis X58: Taufe im Lager, Fuchsenrüti und offene Lager, X59: Rock und Schürze beim Sitzen, X60 bis X66: Figur gestalten, Haare und Krawatteneditor, X67 bis X82: dritte Liste aus dem Spieltest), Uniformen A3, Abzeichen am Ärmel S30 und Heime O25 bis O28; Kurse zur Ersten Hilfe fachlich gegenlesen lassen; dann die ganze
 Geschichte (Kapitel 1–7) mit echten Personen spielen, dabei Geräusche anhören, die Knotentafel (E-089, E-095) mit einem echten Seil nachknüpfen,
 Baukosten messen und Mengen der Stufen-Abzeichen (E-075) prüfen.
 **Grafik, gewollt einfacher (E-121):** Streupflanzen und Bäume in «Mittel» und tiefer.
@@ -331,6 +331,17 @@ Werkzeuge, Bewegung, Geschichte
 - [x] Warnung beim Streicheln fremder Pferde, Erlaubnis im Stall → [Pferde](documentation/gameplay/reiten.md#3-pflege)
 - [x] Lagerbuch liegt offen im Dachstock von Tante Vreni, durch ihre Haustür begehbar
 
+### Dritte Liste aus dem Spieltest (Entwickler, 2026-12-29)
+
+- [x] Fünf Fehler: Bank auf dem Falkenhügel, Knotenprüfung bei Eule, junge Tannen, «Stein ausgraben», Beeren für Bäcker Gisler, E-152
+- [x] Geschichte: Karte im Estrich, Knotenkunde nach dem Feuer, Ayla sitzt dazu, Bauaufträge erst mit Grundstück, E-153
+- [x] 25 Start-Quests, bevor die Welt aufgeht → [Einstieg](documentation/gameplay/einstieg.md), E-154
+- [x] Bauen nur auf eigenem Grund, zweites Eigenheim für fünffache Kosten → [Heime](documentation/gameplay/heime.md), E-155
+- [x] Materiallagerplatz zieht mit dem Pfadiheim um → [Abteilungen](documentation/gameplay/abteilungen.md), E-156
+- [x] Pfadi-Pass: Unterschriften bei den Fachleuten, Aufstieg ab der Wolfstufe → [Abzeichen](documentation/gameplay/abzeichen.md), E-157
+- [x] Rondo, Spielen mit Griffen, 90 % gilt als gelernt, Lieder-Import → [Minispiele](documentation/gameplay/minispiele.md), E-158
+- [ ] Echte Lieder und Griffe aus den Scans übernehmen (Scans kommen vom Entwickler) → [Lieder importieren](documentation/gameplay/lieder-importieren.md)
+
 ### Ausbau zur Alpha
 - [x] Erster Eindruck: Ladebild, Ankunft am Bahnhof mit Einleitung, Tastenhinweise, Startmenü → [Einstieg](documentation/gameplay/einstieg.md), E-078
 - [x] Grafik für 2K und 4K: Vektorsymbole, schärfere Icons, Feinstruktur in den Shadern, FSR 2 → [Grafikprofile](documentation/architecture/grafikprofile.md), E-079
@@ -514,4 +525,4 @@ Werkzeuge, Bewegung, Geschichte
 | 2026-12-29 | Dritte Liste, Teil 4: Bauen nur auf eigenem Grund, zweites Eigenheim für fünffache Kosten (E-155) | Neu in `test_free_building`: freies Land gesperrt, eigenes Grundstück, Pfadiheim, zweites Grundstück mit Kosten, Umzug und Aufgeben; Bauen, Lager, Speichern: grün |
 | 2026-12-29 | Dritte Liste, Teil 5: Materiallagerplatz umbenannt, zieht mit dem Pfadiheim um (E-156) | Neu in `test_guilds`: Umzug, alte Bauten, freier Platz; Abteilungen und Heime: grün |
 | 2026-12-29 | Dritte Liste, Teil 6: Pfadi-Pass mit Unterschriften, Stufen mit Aufstieg (E-157) | Neu `test_pass_exam`, `test_stage_badges` erweitert; Pass, Uniform, Netzwerkrechte: grün |
-| 2026-12-29 | Dritte Liste, Teil 7: Rondo, Spielen mit Griffen, Lieder-Import (E-158) | Neu `test_songbook` (9 Tests), Bilder des Fensters und des Fundorts angesehen |
+| 2026-12-29 | Dritte Liste, Teil 7: Rondo, Spielen mit Griffen, Lieder-Import (E-158) | Neu `test_songbook` (9 Tests), Bilder des Fensters und des Fundorts angesehen. Ganze Reihe nach allen sieben Teilen: 912 Tests, Rauchtest, Netzwerk-Test mit zwei Programmen, keine Shader mitten im Spiel |
