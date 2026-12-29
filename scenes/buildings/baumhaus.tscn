@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="22_interactable"]
 [ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="23_palette"]
 [ext_resource type="Script" path="res://scripts/building/ladder.gd" id="24_ladder"]
+[ext_resource type="Script" path="res://scripts/world/world_label.gd" id="world_label"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_reach"]
 radius = 2.2
@@ -78,6 +79,7 @@ swatch = &"holz_hell"
 
 [node name="Names" type="Label3D" parent="Ehrentafel"]
 position = Vector3(0, 0, 0.03)
+script = ExtResource("world_label")
 pixel_size = 0.0018
 double_sided = false
 modulate = Color(0.2, 0.12, 0.06, 1)

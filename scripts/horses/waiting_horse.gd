@@ -14,7 +14,7 @@ var horse_id: String = ""
 var visual: HorseVisual
 
 var _interactable: Interactable
-var _label: Label3D
+var _text: FigureText
 var _time_left: float = 3.0
 
 
@@ -26,16 +26,10 @@ static func create(entry: Dictionary) -> WaitingHorse:
 	horse.add_child(horse.visual)
 	horse.add_child(make_body(horse.visual.breed.size))
 	horse._add_interactable()
-	horse._label = Label3D.new()
-	horse._label.position.y = 2.45 * horse.visual.breed.size
-	horse._label.pixel_size = 0.006
-	horse._label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	horse._label.modulate = Color(1, 0.97, 0.88)
-	horse._label.outline_modulate = Color(0.1, 0.07, 0.04)
-	horse._label.font_size = 40
-	horse._label.outline_size = 10
-	horse._label.visibility_range_end = 25.0
-	horse.add_child(horse._label)
+	horse._text = FigureText.new()
+	horse._text.name = "FigureText"
+	horse._text.position.y = 2.35 * horse.visual.breed.size
+	horse.add_child(horse._text)
 	horse.refresh(entry)
 	return horse
 
@@ -62,7 +56,7 @@ func _ready() -> void:
 
 func refresh(entry: Dictionary) -> void:
 	visual.show_horse(entry["look"])
-	_label.text = entry["name"]
+	_text.title = entry["name"]
 	var place: WorldPosition = WorldPosition.from_list(entry["position"])
 	position = place.scene()  # HorseWorld steht im Nullpunkt der Szene
 	WorldPosition.pin(self, place)
@@ -72,7 +66,7 @@ func refresh(entry: Dictionary) -> void:
 
 ## Aufsteigen darf nur, wem das Pferd gehört, wer es gemietet hat oder daran beteiligt ist.
 func refresh_rights() -> void:
-	_interactable.prompt_text = tr("Auf %s aufsteigen") % _label.text if _is_mine() else tr("%s streicheln") % _label.text
+	_interactable.prompt_text = tr("Auf %s aufsteigen") % _text.title if _is_mine() else tr("%s streicheln") % _text.title
 
 
 func _is_mine() -> bool:

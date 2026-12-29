@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="4_interactable"]
 [ext_resource type="PackedScene" path="res://assets/models/vegetation/rock_small.glb" id="m0"]
 [ext_resource type="PackedScene" path="res://assets/models/items/kekse.glb" id="m1"]
+[ext_resource type="Script" path="res://scripts/world/world_label.gd" id="world_label"]
 
 [sub_resource type="BoxShape3D" id="body"]
 size = Vector3(0.7, 0.35, 0.6)
@@ -23,6 +24,7 @@ position = Vector3(0, 0.3, 0)
 
 [node name="Label" type="Label3D" parent="."]
 position = Vector3(0, 1.7, 0)
+script = ExtResource("world_label")
 pixel_size = 0.004
 billboard = 1
 modulate = Color(1, 0.95, 0.8, 1)

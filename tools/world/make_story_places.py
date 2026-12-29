@@ -198,7 +198,7 @@ s = Scene("kapitel_4", "Orte zu Kapitel 4 «Wölfe am Samstag».")
 task(s, ".", "task_point", "Anschlag", (6.6, 121), "rudel_zettel", "Zettel aufhängen", only_when_needed=True)
 note = s.group("Zettel", (7.72, 121.4), from_quest="main_4_1", from_step=3)
 s.node("Text", note, (0, 0), -90, kind="Label3D", snap=False, lift=1.25,
-       raw='pixel_size = 0.0022\ndouble_sided = false\nmodulate = Color(0.45, 0.1, 0.05, 1)\noutline_size = 0\ntext = "Wolfsrudel!\nSamstag, 14 Uhr,\nbeim Falkennest"\nfont_size = 40')
+       raw="script = " + s.ref("Script", "scripts/world/world_label.gd") + '\npixel_size = 0.0022\ndouble_sided = false\nmodulate = Color(0.45, 0.1, 0.05, 1)\noutline_size = 0\ntext = "Wolfsrudel!\nSamstag, 14 Uhr,\nbeim Falkennest"\nfont_size = 40')
 task(s, ".", "task_point", "Wimpelmast", (6.4, -11.2), "rudel_wimpel", "Wimpel hissen", only_when_needed=True)
 mast = s.group("Rudelwimpel", (6.4, -11.2), from_quest="main_4_2", from_step=3)
 s.node("Mast", mast, (0, 0), 200, scene=PROPS + "pennant_pole.glb", snap=False, scale=0.75)

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="WorldTextConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/world_text_config.gd" id="1_config"]
+
+[resource]
+script = ExtResource("1_config")
+figure_distance = 22.0
+activity_distance = 8.0
+fade_seconds = 0.2
+name_size = 13
+activity_size = 11
+speech_size = 13
+speech_width = 240.0
+offer_size = 28
+sign_reach = 105.0

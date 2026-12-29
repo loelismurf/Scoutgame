@@ -7,7 +7,7 @@ Stand: Block D. Konzept: [Spielsysteme – Kommunikation und Sicherheit](../konz
 
 - **Enter** öffnet den Chat unten links, **Esc** schliesst ihn. Der Knopf links wechselt den Kanal:
   **Umgebung** (wer im Umkreis von 30 m steht), **Gruppe** (Spielgruppe), **Abteilung**. Einen Welt-Chat
-  gibt es nicht. Nachrichten in der Umgebung erscheinen auch als Sprechblase über der Figur.
+  gibt es nicht. Nachrichten in der Umgebung erscheinen auch als Sprechblase über der Figur (bis 22 m).
 - **Schnellchat und Emotes:** fertige Sätze («Hallo!», «Brauchst du Hilfe?», «Folge mir!» …) und Emotes
   (winken, Pfadigruss, Daumen hoch, tanzen). Gehen immer – auch vor dem Einstieg und bei gesperrtem Chat.
 - **Einstieg:** Freier Chat erst nach der Quest «Die Eule» (main_1_2), vorher nur Schnellchat.
@@ -52,7 +52,8 @@ stunden)` (0 = aufheben); gespeichert in `moderation.json`. Ein Moderationsfenst
 |---|---|
 | Regeln, Verteilung, Melden, Sperren (Server) | `scripts/chat/chat_service.gd` → `Server.chat` |
 | Wort- und Datenfilter | `scripts/moderation/text_filter.gd` (`censor`, `contains_personal_data`) |
-| Chatfenster, Sprechblasen | `scripts/ui/chat_box.gd` (im HUD) |
+| Chatfenster | `scripts/ui/chat_box.gd` (im HUD) |
+| Sprechblasen | `scripts/ui/figure_text.gd`, gezeichnet von `figure_text_layer.gd` |
 | Stumm/Blockieren/Melden | `scripts/ui/group_panel.gd`; `PlayerState.muted`, `PlayerState.blocked` |
 | Anfragen | `Client.chat("text"/"quick"/"emote", kanal, inhalt)`, `Client.safety("mute"/"block"/"report", id, wert)` |
 | Speichern | `SaveSession` (Protokoll, Meldungen, moderation.json) |

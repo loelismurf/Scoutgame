@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/interaction/task_spot.gd" id="1_task"]
 [ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="2_palette"]
 [ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="4_interactable"]
+[ext_resource type="Script" path="res://scripts/world/world_label.gd" id="world_label"]
 
 [sub_resource type="CylinderMesh" id="post"]
 top_radius = 0.045
@@ -79,6 +80,7 @@ swatch = &"stoff_rot"
 
 [node name="Label" type="Label3D" parent="."]
 position = Vector3(0, 1.7, 0)
+script = ExtResource("world_label")
 pixel_size = 0.004
 billboard = 1
 modulate = Color(1, 0.95, 0.8, 1)

@@ -278,31 +278,14 @@ func _show_bubble(entry: Dictionary) -> void:
 	var figure: Node3D = _figure_of(int(entry.get("from", -1)))
 	if figure == null:
 		return
-	var bubble: Label3D = figure.get_node_or_null("ChatBubble") as Label3D
-	if bubble == null:
-		bubble = Label3D.new()
-		bubble.name = "ChatBubble"
-		bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		bubble.position = Vector3(0, 2.45, 0)
-		bubble.pixel_size = 0.005
-		bubble.font_size = 32
-		bubble.outline_size = 12
-		bubble.width = 420.0
-		bubble.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		bubble.modulate = Color(1, 1, 0.95)
-		bubble.no_depth_test = false
-		figure.add_child(bubble)
 	var text: String = describe(entry)
+	var words: String = text.substr(text.find(": ") + 2)
 	if String(entry.get("kind")) == ChatService.KIND_EMOTE:
 		_show_emote(figure, String(entry["text"]))
-		bubble.text = "* %s *" % TranslationServer.translate(String(GameData.chat.emotes.get(entry["text"], "")))
-	else:
-		bubble.text = text.substr(text.find(": ") + 2)
-	bubble.show()
-	bubble.set_meta(&"shown_at", _clock)
-	get_tree().create_timer(BUBBLE_SECONDS).timeout.connect(func() -> void:
-		if is_instance_valid(bubble) and _clock - float(bubble.get_meta(&"shown_at", 0.0)) >= BUBBLE_SECONDS - 0.1:
-			bubble.hide())
+		words = "* %s *" % TranslationServer.translate(String(GameData.chat.emotes.get(entry["text"], "")))
+	var above: FigureText = FigureText.of(figure)
+	if above != null:
+		above.say(words, BUBBLE_SECONDS)
 
 
 func _show_emote(figure: Node3D, emote_id: String) -> void:

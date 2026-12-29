@@ -127,10 +127,9 @@ func test_distance_moves_in_calm_steps() -> void:
 	assert_eq(WaypointLayer.distance_text(1840.0), "1.8 km")
 
 
-func test_offers_are_only_visible_nearby() -> void:
+func test_offers_stand_above_their_figures() -> void:
 	var markers: QuestMarkers = _main.get_node("QuestMarkers")
 	markers.refresh()
 	assert_gt(markers.offers().size(), 0)
-	for label: Label3D in markers._offers:
-		assert_false(label.fixed_size, "wird mit der Entfernung kleiner")
-		assert_eq(label.visibility_range_end, CONFIG.offer_distance)
+	for npc: Npc in markers.offers():
+		assert_true(npc.figure_text.has_offer, "das «!» steht beim Namen (wie weit man es sieht: test_figure_texts)")

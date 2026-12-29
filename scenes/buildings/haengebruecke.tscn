@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/buildings/suspension_bridge_anchor.glb" id="anchor"]
 [ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="2_interactable"]
 [ext_resource type="Script" path="res://scripts/world/palette_mesh.gd" id="3_palette"]
+[ext_resource type="Script" path="res://scripts/world/world_label.gd" id="world_label"]
 
 [sub_resource type="SphereShape3D" id="Shape_reach"]
 radius = 2.0
@@ -47,6 +48,7 @@ swatch = &"holz_hell"
 
 [node name="Names" type="Label3D" parent="Ehrentafel"]
 position = Vector3(0, 0, 0.03)
+script = ExtResource("world_label")
 pixel_size = 0.0018
 double_sided = false
 modulate = Color(0.2, 0.12, 0.06, 1)

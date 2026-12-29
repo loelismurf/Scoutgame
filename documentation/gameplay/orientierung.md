@@ -17,7 +17,10 @@ Unten rechts liegt eine runde Minikarte. Mit **N** zeigt sie den Weg zum nächst
   grossen Karte. Unter der Minikarte stehen Name, Entfernung und Richtung.
 - **Wegzeiger zu Aufgaben:** «240 m ▼» in der Farbe der Aufgabe, höchstens drei auf einmal, die Hauptgeschichte zuerst. Die Zahl springt in ruhigen
   Schritten (1, 5 oder 10 m) und liegt auf ganzen Bildpunkten, damit sie beim Rennen scharf bleibt. Unter 8 m verschwindet der Zeiger.
-- **«!» über Leuten** heisst: Hier gibt es eine neue Aufgabe. Man sieht es erst ab rund 30 m, einen Wegzeiger bekommen nur laufende Aufgaben.
+- **«!» über Leuten** heisst: Hier gibt es eine neue Aufgabe. Es steht beim Namen, einen Wegzeiger bekommen nur laufende Aufgaben.
+- **Texte über Figuren** (Name, «!», Sprechblase) sieht man bis 22 m, was jemand gerade tut («backt Brot») bis 8 m, hinter Wänden gar nicht. Zum Vergleich:
+  Vom Bahnhof, wo ein neues Abenteuer beginnt, sind es 20 m bis zu Herrn Gubler.
+- **Schilder und Tafeln** zeigen ihre Schrift nur so weit weg, wie man sie lesen kann: Je grösser die Buchstaben, desto weiter (E-137).
 - Dörfer, in denen man noch nie war, heissen «Unbekanntes Dorf». Steht man in einem Dorf, zeigt der Wegweiser das nächste andere.
 - Die Minikarte zeigt Aufgabenziele mit denselben Regeln wie die grosse Karte. Bei Kompass-Rätseln bleibt das Ziel darum verborgen.
 
@@ -27,11 +30,15 @@ Unten rechts liegt eine runde Minikarte. Mit **N** zeigt sie den Weg zum nächst
 |---|---|
 | `scripts/ui/minimap.gd` | Zeichnet die Minikarte neu, wenn sich die Figur darauf sichtbar bewegt hat, sonst fünfmal pro Sekunde (`REDRAW_SECONDS`); das Kartenbild rechnet ein Hintergrund-Thread |
 | `scripts/ui/waypoint_layer.gd` | Zeichnet die Wegzeiger als 2D-Ebene unter dem HUD |
+| `scripts/ui/figure_text.gd` | Merkt sich, was über einer Figur steht (Node `FigureText` in den Szenen der Figuren) |
+| `scripts/ui/figure_text_layer.gd` | Zeichnet diese Texte als 2D-Ebene, prüft Entfernung und Wände |
+| `scripts/world/world_label.gd` | Schrift auf Schildern und Tafeln (`WorldLabel` statt `Label3D`) mit Sichtweite nach Schriftgrösse |
 | `scripts/quests/quest_markers.gd` | Weiss, welche Aufgabe wohin zeigt (`pointer_targets`) und wer ein «!» trägt (`offers`) |
 | `scripts/map/village_guide.gd` | Sucht das nächste Dorf und zeigt es an |
-| `data/map/minimap.tres` (`MinimapConfig`) | Alle Werte |
+| `data/map/minimap.tres` (`MinimapConfig`) | Werte für Minikarte und Wegzeiger |
+| `data/balancing/world_text.tres` (`WorldTextConfig`) | Werte für Texte über Figuren und auf Schildern |
 
-Beides ist reine Anzeige, der Server weiss nichts davon.
+Alles ist reine Anzeige, der Server weiss nichts davon.
 
 ## Werte ändern (`data/map/minimap.tres`)
 
@@ -43,8 +50,20 @@ Beides ist reine Anzeige, der Server weiss nichts davon.
 | weiter suchen | `search_distance` |
 | mehr oder weniger Wegzeiger | `pointer_limit`, `pointer_hide_distance` |
 | dass die Entfernung öfter wechselt | `pointer_seconds` |
-| «!» von weiter weg sehen | `offer_distance` (in der Welt), `offer_map_distance` (auf der Minikarte) |
+| «!» auf der Minikarte von weiter weg sehen | `offer_map_distance` |
 | dass der Pfeil später umspringt | `switch_margin` |
 | ein Dorf von Hand eintragen | `fixed_villages` |
 
-Test: `tests/integration/test_minimap.gd`.
+## Werte ändern (`data/balancing/world_text.tres`)
+
+| Ich möchte … | Feld |
+|---|---|
+| Namen und «!» von weiter weg sehen | `figure_distance` |
+| von weiter weg sehen, was jemand tut | `activity_distance` |
+| grössere Schrift über Figuren | `name_size`, `activity_size`, `speech_size`, `offer_size` |
+| schmalere Sprechblasen | `speech_width` |
+| Schilder von weiter weg lesen | `sign_reach` (Meter Sichtweite pro Meter Schrifthöhe) |
+
+Neue Schilder: in der Szene ein `Label3D` anlegen und ihm das Skript `world_label.gd` geben, im Code `WorldLabel.new()`.
+
+Tests: `tests/integration/test_minimap.gd`, `tests/integration/test_figure_texts.gd`.

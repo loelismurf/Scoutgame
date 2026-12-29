@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/lessons/lesson_post.gd" id="1_board"]
 [ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="4_interactable"]
 [ext_resource type="PackedScene" path="res://assets/models/props/bulletin_board.glb" id="m_model"]
+[ext_resource type="Script" path="res://scripts/world/world_label.gd" id="world_label"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_board"]
 size = Vector3(1.8, 2.1, 0.3)
@@ -18,6 +19,7 @@ rotation_degrees = Vector3(0, 180, 0)
 
 [node name="Title" type="Label3D" parent="."]
 position = Vector3(0, 1.8, 0.112)
+script = ExtResource("world_label")
 pixel_size = 0.003
 double_sided = false
 modulate = Color(0.16, 0.09, 0.04, 1)

@@ -23,8 +23,7 @@ extends Resource
 @export_range(0.1, 5.0, 0.1, "suffix:s") var pointer_seconds: float = 0.4
 ## Näher als das steht keine Entfernung mehr da, nur noch der Pfeil.
 @export_range(0.0, 50.0, 1.0, "suffix:m") var pointer_hide_distance: float = 8.0
-## Das «!» über Leuten mit einer neuen Aufgabe sieht man nur so weit, auf der Minikarte bis zu «offer_map_distance».
-@export_range(5.0, 200.0, 1.0, "suffix:m") var offer_distance: float = 32.0
+## So weit sieht man auf der Minikarte Leute mit einer neuen Aufgabe («!»). In der Welt gilt figure_distance in world_text.tres.
 @export_range(5.0, 500.0, 5.0, "suffix:m") var offer_map_distance: float = 60.0
 
 @export_group("Nächstes Dorf")

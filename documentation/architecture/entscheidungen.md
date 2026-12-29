@@ -1794,3 +1794,18 @@ Vorlage für neue Einträge:
 - Alternativen: Steuerung unter «Einstellungen» (ein Klick mehr, um eine Taste nachzuschauen); ein Fenster mit Reitern (Umbau von vier Fenstern, die auch das
   Startmenü benutzt).
 - Folgen: Neue Einstellungsfenster kommen in `SettingsPanel`, neue Tasten in `Controls.ACTIONS` oder `ControlsPanel.FIXED`.
+
+## E-137: Texte über Figuren stehen auf dem Bildschirm, Schilder verschwinden, wenn man sie nicht mehr lesen kann
+
+- Datum: 2026-12-29
+- Anlass (Entwickler): In der Ferne standen überall unlesbare weisse Striche, das verwirrt. Lesbare Namen flimmerten. Namen sollen so weit zu sehen sein wie
+  vom Startplatz am Bahnhof bis zu Herrn Gubler (20 m), nicht weiter.
+- **Ursache:** Namen waren Schilder in der Welt (`Label3D`) ohne Sichtgrenze. Die Kantenglättung (TAA, FSR 2) mischt mehrere Bilder, und ohne Mipmaps trifft die
+  Grafikkarte bei kleiner Schrift in jedem Bild andere Punkte.
+- Entscheid: Name, Tätigkeit, «!» und Sprechblase zeichnet `FigureTextLayer` flach auf den Bildschirm, wie schon die Wegzeiger. Eine Sichtweite (22 m) gilt für
+  alles über einer Figur; das «!» hatte vorher eine eigene (32 m). Ob eine Wand davor steht, prüft ein Strahl.
+- Entscheid: Was jemand gerade tut, steht erst ab 8 m da. Bei gleich grosser Schrift überdecken sich die Zeilen einer Gruppe sonst.
+- Entscheid: Schrift an Dingen bleibt in der Welt, aber als `WorldLabel`: mit Mipmaps und einer Sichtweite, die aus der Schriftgrösse folgt.
+- Gemessen (Hoch, 2560 × 1440, Kamera steht still): Die Buchstaben von «Herr Gubler» wechselten vorher pro Bild im Mittel um 13 von 255 Stufen, jetzt um 0,7.
+- Alternativen: nur eine Sichtgrenze für die alten Schilder (flimmern in der Nähe weiter); Kantenglättung ändern (träfe das ganze Bild).
+- Folgen: Kein `Label3D` ohne `WorldLabel` in `scenes/` (prüft `test_figure_texts`). Neues über einer Figur kommt in `FigureText`.

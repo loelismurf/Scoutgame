@@ -1,6 +1,5 @@
 # Quest-Markierungen – damit niemand ratlos herumirrt:
-#   «!» (gelb) über Figuren, die eine neue Quest anbieten. Nur in der Nähe zu sehen (offer_distance), denn wer im Dorf steht, hat
-#       schnell ein Dutzend davon um sich.
+#   «!» (gelb) über Figuren, die eine neue Quest anbieten. Es steht beim Namen und ist wie er nur in der Nähe zu sehen (FigureText).
 #   «▼» (blau) mit Entfernung über dem Ziel des aktuellen Quest-Schritts (Figur, Objekt, Ort, Werkbank oder Lager).
 #       Gibt es davon mehrere (in jedem Dorf eine Werkbank), zeigt er auf das nächste. Höchstens pointer_limit Zeiger auf einmal.
 # Form UND Farbe unterscheiden sich (farbenblind-freundlich, Konzept Kapitel 4 «Barrierefreiheit»).
@@ -31,8 +30,8 @@ const CONFIG: MinimapConfig = preload("res://data/map/minimap.tres")
 ## Höhe der Markierung über dem Ursprung des Ziels.
 @export var marker_height: float = 2.6
 
-# Die «!» hängen direkt an ihren Figuren und verschwinden mit ihnen (z. B. wenn ein Dorf entladen wird).
-var _offers: Array[Label3D] = []
+# Figuren mit einem «!». Wird ein Dorf entladen, gibt es sie nicht mehr – darum vor dem Benutzen prüfen.
+var _offers: Array[Npc] = []
 # Pro laufender Aufgabe alles, was als Ziel zählt (z. B. alle Werkbänke). Gezeigt wird das nächste (_nearest).
 var _goals: Array[Array] = []
 var _nearest: Array[Node3D] = []
@@ -46,7 +45,6 @@ var _time_key: String = ""
 
 
 func _ready() -> void:
-	Events.cutscene_toggled.connect(_on_cutscene_toggled)
 	add_to_group(GROUP)
 	Client.quests_changed.connect(_on_changed)
 	Client.inventory_changed.connect(_on_changed)
@@ -56,9 +54,8 @@ func _ready() -> void:
 
 ## Baut alle Markierungen neu auf (bei jeder Quest- oder Rucksack-Änderung).
 func refresh() -> void:
-	for label: Variant in _offers:
-		if is_instance_valid(label):
-			(label as Label3D).queue_free()
+	for npc: Npc in offers():
+		npc.figure_text.has_offer = false
 	_offers.clear()
 	_goals.clear()
 	_waiting.clear()
@@ -78,7 +75,8 @@ func refresh() -> void:
 	_find_nearest()
 	for npc: Npc in get_tree().get_nodes_in_group(Npc.GROUP):
 		if npc.is_visible_in_tree() and not npc.is_in_scene and not wanted.has(npc) and _has_offer(npc, state):
-			_add_offer(npc)
+			npc.figure_text.has_offer = true
+			_offers.append(npc)
 
 
 # Die Hauptgeschichte zuerst: Sie verliert ihren Zeiger nie an eine Nebenaufgabe.
@@ -150,9 +148,9 @@ func count_markers() -> Vector2i:
 ## Figuren mit einem «!».
 func offers() -> Array[Npc]:
 	var result: Array[Npc] = []
-	for label: Variant in _offers:
-		if is_instance_valid(label):
-			result.append((label as Label3D).get_parent())
+	for npc: Variant in _offers:
+		if is_instance_valid(npc):
+			result.append(npc)
 	return result
 
 
@@ -272,25 +270,6 @@ func _has_offer(npc: Npc, state: PlayerState) -> bool:
 	return false
 
 
-# Ein Schild in der Welt, so gross wie ein Kopf: Es wird mit der Entfernung kleiner und verschwindet dann ganz.
-func _add_offer(npc: Npc) -> void:
-	var label := Label3D.new()
-	label.text = OFFER_TEXT
-	label.modulate = OFFER_COLOR
-	label.outline_modulate = Color(0.1, 0.07, 0.04)
-	label.font_size = 96
-	label.outline_size = 24
-	label.pixel_size = 0.0055 * Accessibility.text_size
-	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.render_priority = 10
-	label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	label.visibility_range_end = CONFIG.offer_distance
-	label.position = Vector3.UP * marker_height
-	label.visible = visible
-	npc.add_child(label)
-	_offers.append(label)
-
-
 ## Punkt über einem Ziel, auf den der Zeiger zeigt.
 func place_above(target: Node3D) -> Vector3:
 	# Interaktionsbereiche sitzen schon etwas über dem Boden – dann reicht weniger Höhe.
@@ -302,14 +281,6 @@ func place_above(target: Node3D) -> Vector3:
 
 func _on_changed() -> void:
 	refresh.call_deferred()
-
-
-# In Filmszenen und auf Fotos stören die «!».
-func _on_cutscene_toggled(is_running: bool) -> void:
-	visible = not is_running
-	for label: Variant in _offers:
-		if is_instance_valid(label):
-			(label as Label3D).visible = visible
 
 
 # Ist die Wartezeit eines Rätsel-Ziels vorbei? Dann Markierung zeigen und einen Tipp melden.

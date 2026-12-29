@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="interactable"]
 [ext_resource type="Script" path="res://scripts/world/animals/animal_stand.gd" id="stand"]
 [ext_resource type="Resource" path="res://data/animals/animal_horse.tres" id="animal"]
+[ext_resource type="Script" path="res://scripts/world/world_label.gd" id="world_label"]
 
 [sub_resource type="BoxShape3D" id="body"]
 size = Vector3(0.6, 1.5, 1.9)
@@ -22,6 +23,7 @@ animal_size = 1.0
 
 [node name="Label" type="Label3D" parent="."]
 position = Vector3(0, 2.3, 0)
+script = ExtResource("world_label")
 pixel_size = 0.004
 billboard = 1
 modulate = Color(1, 0.95, 0.8, 1)

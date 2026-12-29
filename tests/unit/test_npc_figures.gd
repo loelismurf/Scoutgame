@@ -23,7 +23,7 @@ func test_wanderers_have_a_model_for_each_name() -> void:
 func test_figure_faces_the_walking_direction() -> void:
 	var npc: Npc = _npc("npc_luca")
 	assert_almost_eq(npc.get_node("Visual").rotation_degrees.y, 180.0, 0.1, "Modell schaut nach −Z, die Figur geht nach +Z")
-	var tall: float = (npc.get_node("NameLabel") as Label3D).global_position.y
+	var tall: float = npc.figure_text.global_position.y
 	assert_between(tall, 1.7, 2.6, "Name steht knapp über dem Kopf")
 
 

@@ -13,7 +13,6 @@ contour_interval = 10.0
 pointer_limit = 3
 pointer_seconds = 0.4
 pointer_hide_distance = 8.0
-offer_distance = 32.0
 offer_map_distance = 60.0
 search_distance = 2000.0
 arrival_distance = 60.0

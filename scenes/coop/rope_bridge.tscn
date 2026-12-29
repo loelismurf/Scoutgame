@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="3_interactable"]
 [ext_resource type="PackedScene" path="res://assets/models/buildings/suspension_bridge_anchor.glb" id="4_anchor"]
 [ext_resource type="PackedScene" path="res://assets/models/props/rope_coil.glb" id="5_coil"]
+[ext_resource type="Script" path="res://scripts/world/world_label.gd" id="world_label"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_reach"]
 radius = 1.6
@@ -44,6 +45,7 @@ shape = SubResource("SphereShape3D_reach")
 
 [node name="Status" type="Label3D" parent="."]
 position = Vector3(0, 2.6, 0)
+script = ExtResource("world_label")
 billboard = 1
 pixel_size = 0.006
 font_size = 40

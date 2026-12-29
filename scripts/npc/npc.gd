@@ -16,8 +16,8 @@ const GROUP: StringName = &"npcs"
 ## Ab diesem Sprung (Meter in einem Schritt) wird nicht weich überblendet (z. B. Uhr verstellt).
 const TELEPORT_DISTANCE: float = 2.0
 
-## So hoch über dem Kopf steht der Name (Meter).
-const NAME_HEIGHT: float = 0.3
+## So hoch über dem Kopf beginnt die unterste Zeile (Meter).
+const NAME_HEIGHT: float = 0.15
 ## So lange gestikuliert die Figur, wenn man sie anspricht, und so schnell dreht sie sich zu einem hin.
 const TALK_SECONDS: float = 6.0
 const TURN_SPEED: float = 6.0
@@ -76,7 +76,8 @@ var _delay_counted_at: float = 0.0
 # Warum die Figur gerade nicht hier ist (siehe set_away). Leer = sie ist da.
 var _away_reasons: Array[StringName] = []
 
-@onready var _name_label: Label3D = $NameLabel
+## Name, Tätigkeit und «!» über dem Kopf.
+@onready var figure_text: FigureText = $FigureText
 @onready var _visual: Node3D = $Visual
 @onready var _interactable: Interactable = $Interactable
 
@@ -85,10 +86,9 @@ func _ready() -> void:
 	assert(data != null, "Npc %s: Keine NpcData zugewiesen." % name)
 	add_to_group(GROUP)
 	WorldPosition.follow(self)
-	_name_label.text = data.display_name
+	figure_text.title = data.display_name
 	_interactable.prompt_text = tr("Mit %s sprechen") % data.display_name
 	_interactable.interacted.connect(_on_interacted)
-	Events.cutscene_toggled.connect(func(is_running: bool) -> void: _name_label.visible = not is_running)
 	_show_model()
 	# Erst wenn die Welt die Figur auf den Boden gesetzt hat, ist ihr Platz bekannt.
 	if use_schedule and data.schedule != null:
@@ -131,7 +131,7 @@ func _show_model() -> void:
 	_visual.add_child(_animator)
 	var body := model.find_child("Body", true, false) as MeshInstance3D
 	if body != null:
-		_name_label.position.y = body.get_aabb().end.y + NAME_HEIGHT
+		figure_text.position.y = body.get_aabb().end.y + NAME_HEIGHT
 
 
 func _physics_process(delta: float) -> void:
@@ -243,8 +243,7 @@ func follow_schedule() -> void:
 	if entry != current_entry:
 		current_entry = entry
 		_show_rest_move()
-		_name_label.text = data.display_name if entry.activity.is_empty() \
-			else "%s\n%s" % [data.display_name, tr(entry.activity)]
+		figure_text.activity = tr(entry.activity) if not entry.activity.is_empty() else ""
 	_route = [_spot_transform((state["previous"] as NpcScheduleEntry).spot_id).origin]
 	for via_id: String in entry.via:
 		_route.append(_spot_transform(via_id).origin)

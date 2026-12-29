@@ -16,7 +16,7 @@ const TITLE_WIDTH: float = 1.36
 @export var quest_interaction_id: String = ""
 
 # Schrift auf der Tafel – fehlt bei Dingen, die man nur anschaut (z. B. Nähtisch).
-@onready var _title_label: Label3D = get_node_or_null(^"TitleLabel")
+@onready var _title_label: WorldLabel = get_node_or_null(^"TitleLabel")
 @onready var _interactable: Interactable = $Interactable
 
 
@@ -36,3 +36,4 @@ func _fit_title() -> void:
 	var text_width: float = font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, _title_label.font_size).x
 	if text_width * _title_label.pixel_size > TITLE_WIDTH:
 		_title_label.pixel_size = TITLE_WIDTH / text_width
+		_title_label.update_reach()

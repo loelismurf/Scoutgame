@@ -373,7 +373,7 @@ func _add_sign() -> void:
 		_add_box(board, Vector3(0.08, 1.35, 0.08), Vector3(x, 0.67, 0), &"holz_dunkel")
 	_add_box(board, Vector3(1.4, 0.42, 0.05), Vector3(0, 1.1, 0), &"holz_hell")
 	for face: float in [-1.0, 1.0]:
-		var label := Label3D.new()
+		var label := WorldLabel.new()
 		label.font_size = 64
 		label.pixel_size = 0.0026
 		label.outline_size = 0
@@ -383,7 +383,6 @@ func _add_sign() -> void:
 		label.double_sided = false
 		label.position = Vector3(0, 1.1, face * 0.03)
 		label.rotation.y = 0.0 if face > 0.0 else PI
-		label.visibility_range_end = 40.0
 		board.add_child(label)
 		if face < 0.0:
 			_sign_label = label

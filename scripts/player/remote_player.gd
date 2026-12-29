@@ -19,14 +19,13 @@ var _name_height: float = 0.0
 
 @onready var _visual: PlayerVisual = $Visual
 @onready var _animator: FigureAnimator = $Visual/Animator
-@onready var _name_label: Label3D = $Visual/NameLabel
+@onready var _figure_text: FigureText = $Visual/FigureText
 
 
 func _ready() -> void:
 	add_to_group(HomePlot.VISITOR_GROUP)
 	_visual.top_level = true
-	_name_height = _name_label.position.y
-	Events.cutscene_toggled.connect(func(is_running: bool) -> void: _name_label.visible = not is_running)
+	_name_height = _figure_text.position.y
 	visible = false  # erst zeigen, wenn die erste Position bekannt ist
 
 
@@ -36,9 +35,9 @@ func setup(new_peer_id: int, new_name: String, smoothing: float) -> void:
 	_smoothing = smoothing
 	name = "Peer%d" % peer_id
 	if is_node_ready():
-		_name_label.text = new_name
+		_figure_text.title = new_name
 	else:
-		ready.connect(func() -> void: _name_label.text = new_name, CONNECT_ONE_SHOT)
+		ready.connect(func() -> void: _figure_text.title = new_name, CONNECT_ONE_SHOT)
 
 
 func set_target(target_position: Vector3, yaw: float) -> void:
@@ -82,7 +81,7 @@ func set_horse(entry: Dictionary) -> void:
 		rider.leave()
 	if not entry.is_empty():
 		RiderFigure.mount(_visual, entry)
-	_name_label.position.y = _name_height + (HorseVisual.SEAT.y - RiderFigure.HIP_HEIGHT if not entry.is_empty() else 0.0)
+	_figure_text.position.y = _name_height + (HorseVisual.SEAT.y - RiderFigure.HIP_HEIGHT if not entry.is_empty() else 0.0)
 
 
 func has_position() -> bool:

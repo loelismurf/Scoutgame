@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_crumbs.tscn" id="scenes_interactables_task_crumbs_tscn"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_yarn.tscn" id="scenes_interactables_task_yarn_tscn"]
 [ext_resource type="PackedScene" path="res://assets/models/props/fallen_branches.glb" id="assets_models_props_fallen_branches_glb"]
+[ext_resource type="Script" path="res://scripts/world/world_label.gd" id="scripts_world_world_label_gd"]
 
 [node name="Kapitel4" type="Node3D"]
 editor_description = "Orte zu Kapitel 4 «Wölfe am Samstag». Erzeugt von tools/world/make_story_places.py."
@@ -30,6 +31,7 @@ metadata/keep_clear_radius = 3
 [node name="Text" type="Label3D" parent="Zettel"]
 position = Vector3(0, 1.25, 0)
 rotation_degrees = Vector3(0, -90, 0)
+script = ExtResource("scripts_world_world_label_gd")
 pixel_size = 0.0022
 double_sided = false
 modulate = Color(0.45, 0.1, 0.05, 1)

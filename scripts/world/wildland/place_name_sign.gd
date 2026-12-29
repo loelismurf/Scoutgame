@@ -17,7 +17,7 @@ func _ready() -> void:
 	_add_box(Vector3(width, PLATE_HEIGHT, 0.04), Vector3(0, HEIGHT, 0.05), &"eisen")
 	_add_box(Vector3(width - 0.07, PLATE_HEIGHT - 0.07, 0.05), Vector3(0, HEIGHT, 0.05), &"markierung_weiss")
 	for side: float in [-1.0, 1.0]:
-		var label := Label3D.new()
+		var label := WorldLabel.new()
 		label.text = text
 		label.font_size = 80
 		label.pixel_size = PIXEL_SIZE
@@ -26,7 +26,6 @@ func _ready() -> void:
 		label.double_sided = false
 		label.position = Vector3(0, HEIGHT, 0.05 + side * 0.03)
 		label.rotation.y = 0.0 if side > 0.0 else PI
-		label.visibility_range_end = 60.0
 		add_child(label)
 
 

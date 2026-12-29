@@ -87,14 +87,13 @@ func _place_buoys() -> void:
 		cloth.rotation.z = -PI * 0.5
 		cloth.visible = false
 		buoy.add_child(cloth)
-		var number := Label3D.new()
+		var number := WorldLabel.new()
 		number.text = str(index + 1)
 		number.position.y = 2.25
 		number.font_size = 96
 		number.pixel_size = 0.006
 		number.outline_size = 24
 		number.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		number.visibility_range_end = 90.0
 		buoy.add_child(number)
 		_buoys.append(buoy)
 	_mark_next()

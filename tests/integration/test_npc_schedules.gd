@@ -124,7 +124,7 @@ func test_3_a_day_in_lindwil() -> void:
 	var gisler: Npc = _npc("Gisler")
 	_set_time(MONDAY, 6.0)
 	var bakery: Vector3 = gisler.global_position
-	assert_string_contains((gisler.get_node("NameLabel") as Label3D).text, "backt Brot", "Tätigkeit unter dem Namen")
+	assert_string_contains(gisler.figure_text.activity, "backt Brot", "Tätigkeit unter dem Namen")
 	assert_eq((gisler.get_node("Visual/Animator") as FigureAnimator).rest_move, FigureMoves.KNEAD, "knetet dazu Teig")
 	_set_time(MONDAY, 12.03)
 	assert_true(gisler.is_walking, "um 12 Uhr geht er los")
@@ -209,7 +209,7 @@ func test_5_weekend_and_evening() -> void:
 	assert_lt(_flat_distance(_npc("Vreni").global_position, _spot("vreni_heim")), 0.1, "Samstag: Pfadi-Nachmittag im Heim")
 	assert_lt(_flat_distance(_npc("Ayla").global_position, _spot("ayla_feuer")), 0.1)
 	_set_time(SUNDAY, 10.5)
-	assert_string_contains((_npc("Gisler").get_node("NameLabel") as Label3D).text, "Sonntagsspaziergang")
+	assert_string_contains(_npc("Gisler").figure_text.activity, "Sonntagsspaziergang")
 	_clock.force_weather("sonnig")
 	_set_time(MONDAY, 20.5)
 	assert_lt(_flat_distance(_npc("Eule").global_position, _spot("eule_feuer")), 0.1, "abends erzählt die Eule am Feuer")

@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/building/build_zone.gd" id="3_zone"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/camp/flagpole.tscn" id="4_flagpole"]
 [ext_resource type="PackedScene" path="res://scenes/guilds/club_chest.tscn" id="5_chest"]
+[ext_resource type="Script" path="res://scripts/world/world_label.gd" id="world_label"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_corner"]
 size = Vector3(0.14, 0.9, 0.14)
@@ -97,6 +98,7 @@ swatch = &"holz_hell"
 
 [node name="Label" type="Label3D" parent="Sign"]
 position = Vector3(0, 1.15, 0.1)
+script = ExtResource("world_label")
 pixel_size = 0.0025
 double_sided = false
 modulate = Color(0.2, 0.12, 0.06, 1)

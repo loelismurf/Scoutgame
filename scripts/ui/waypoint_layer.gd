@@ -12,6 +12,8 @@ const GROUP: StringName = &"waypoint_layer"
 const CONFIG: MinimapConfig = preload("res://data/map/minimap.tres")
 const EDGE: Color = Color(0.1, 0.07, 0.04)
 const FONT_SIZE: float = 21.0
+## Luft zwischen dem Pfeil und dem Namen einer Figur darunter.
+const NAME_GAP: float = 4.0
 const ARROW: Vector2 = Vector2(9, 12)  # halbe Breite und Höhe
 
 
@@ -23,6 +25,8 @@ class Pointer:
 	var title: String = ""
 	## Angezeigte Entfernung («» = man steht schon davor).
 	var distance: String = ""
+	## Steht über dem Ziel schon ein Text (Name einer Figur)? Dann zeigt der Pfeil von oben auf ihn.
+	var above: FigureText = null
 
 
 var _shown: Array[Pointer] = []
@@ -73,6 +77,7 @@ func _collect() -> Array[Pointer]:
 		for target: Node3D in markers.pointer_targets():
 			var pointer: Pointer = _pointer(markers.place_above(target), QuestMarkers.TARGET_COLOR)
 			pointer.distance = _distance_to(str(target.get_instance_id()), player.global_position.distance_to(target.global_position))
+			pointer.above = FigureText.of(target)
 			result.append(pointer)
 	var guide: VillageGuide = VillageGuide.of(self)
 	if guide != null and guide.village != null and guide.distance() >= 0.0:
@@ -104,6 +109,8 @@ func _draw() -> void:
 		if camera.is_position_behind(pointer.place):
 			continue
 		var tip: Vector2 = camera.unproject_position(pointer.place).round()
+		if is_instance_valid(pointer.above) and pointer.above.opacity > 0.0:
+			tip.y = minf(tip.y, roundf(camera.unproject_position(pointer.above.place()).y - pointer.above.height - NAME_GAP))
 		if get_rect().grow(40.0).has_point(tip):
 			_draw_pointer(tip, pointer)
 

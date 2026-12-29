@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="4_interactable"]
 [ext_resource type="PackedScene" path="res://assets/models/props/sunken_bell.glb" id="m_model"]
 [ext_resource type="PackedScene" path="res://assets/models/props/sunken_bell_bed.glb" id="m_bed"]
+[ext_resource type="Script" path="res://scripts/world/world_label.gd" id="world_label"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_body"]
 size = Vector3(1.1, 0.95, 1.3)
@@ -69,6 +70,7 @@ rotation_degrees = Vector3(0, 180, 0)
 [node name="Carving" type="Label3D" parent="Bell"]
 position = Vector3(0, 0.62, 0.3)
 rotation_degrees = Vector3(-28, 0, 0)
+script = ExtResource("world_label")
 pixel_size = 0.0019
 double_sided = false
 alpha_cut = 1
@@ -139,6 +141,7 @@ draw_pass_1 = SubResource("Quad_silt")
 
 [node name="Label" type="Label3D" parent="."]
 position = Vector3(0, 1.6, 0)
+script = ExtResource("world_label")
 pixel_size = 0.004
 billboard = 1
 modulate = Color(1, 0.95, 0.8, 1)

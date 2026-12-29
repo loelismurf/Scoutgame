@@ -167,7 +167,8 @@ zwei verschiedene Zieltypen und höchstens ein Sammelziel.
 
 ### Orientierung: Markierungen und Tagebuch
 
-- **«!» (gelb)** über einer Figur: Sie hat eine Quest, die du jetzt annehmen kannst.
+- **«!» (gelb)** über einer Figur: Sie hat eine Quest, die du jetzt annehmen kannst. Man sieht es wie den Namen bis 22 m
+  ([Orientierung](orientierung.md)).
 - **«▼» (blau)** über dem Ziel des aktuellen Schritts – Figur, Objekt, Ort, Werkbank oder Lager. Ab 8 m
   Entfernung steht die Distanz darüber; das Zeichen ist auch durch Hindernisse sichtbar.
   Sammelziele haben keine Markierung (die Beschreibung sagt, wo man suchen soll).

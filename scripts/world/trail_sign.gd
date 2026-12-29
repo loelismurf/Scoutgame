@@ -40,7 +40,7 @@ func _add_arm(place: String, way: Vector2, height: float) -> void:
 	arm.global_rotation = Vector3(0.0, yaw_towards(Vector2.ZERO, way), 0.0)
 	var meters: int = roundi(way.length() / 10.0) * 10
 	for side: float in [-1.0, 1.0]:
-		var label := Label3D.new()
+		var label := WorldLabel.new()
 		label.text = "%s  %d m" % [place, meters]
 		label.position = TEXT_CENTER + Vector3(0, 0, side * TEXT_LIFT)
 		label.rotation.y = 0.0 if side > 0.0 else PI
@@ -50,5 +50,4 @@ func _add_arm(place: String, way: Vector2, height: float) -> void:
 		label.modulate = Color(0.1, 0.08, 0.05)
 		label.double_sided = false
 		label.width = 350.0
-		label.visibility_range_end = 30.0
 		arm.add_child(label)
