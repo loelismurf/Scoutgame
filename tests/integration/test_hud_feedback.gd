@@ -82,16 +82,45 @@ func test_escape_while_building_cancels_build() -> void:
 	assert_null(_hud.get_open_panel(), "kein Pausenmenü")
 
 
-func test_pause_menu_lists_controls() -> void:
-	var pause: PauseMenuPanel = _hud.get_node("%PauseMenuPanel")
-	pause.refresh()
-	var texts: PackedStringArray = []
-	for label: Node in pause.find_children("*", "Label", true, false):
-		texts.append((label as Label).text)
-	var all_text: String = " ".join(texts)
-	assert_string_contains(all_text, "Tagebuch")
-	assert_string_contains(all_text, "Tab / I")
-	assert_false(all_text.contains("?"), "jede Aktion hat eine Taste")
+func _press_button(panel: MenuPanel, button_name: String) -> void:
+	(panel.find_child(button_name, true, false) as Button).pressed.emit()
+
+
+func test_settings_are_one_point_in_the_pause_menu() -> void:
+	await _press(&"release_mouse")
+	var pause := _hud.get_open_panel() as PauseMenuPanel
+	_press_button(pause, "SettingsButton")
+	var settings := _hud.get_open_panel() as SettingsPanel
+	assert_not_null(settings, "«Einstellungen» ist offen")
+	var windows: Dictionary[String, Variant] = {
+		"GraphicsButton": GraphicsPanel, "SoundButton": SoundPanel, "AccessibilityButton": AccessibilityPanel,
+	}
+	for button_name: String in windows:
+		_press_button(settings, button_name)
+		var window: MenuPanel = _hud.get_open_panel()
+		assert_true(is_instance_of(window, windows[button_name]), button_name)
+		_press_button(window, "UpButton")
+		assert_eq(_hud.get_open_panel(), settings, "«Zurück» führt in die Einstellungen")
+	_press_button(settings, "UpButton")
+	assert_eq(_hud.get_open_panel(), pause, "«Zurück» führt ins Pausenmenü")
+
+
+func test_controls_are_one_point_in_the_pause_menu() -> void:
+	await _press(&"release_mouse")
+	var pause := _hud.get_open_panel() as PauseMenuPanel
+	assert_eq(pause.find_children("*", "GridContainer", true, false).size(), 0, "keine Tastenliste mehr im Pausenmenü")
+	_press_button(pause, "ControlsButton")
+	var controls: MenuPanel = _hud.get_open_panel()
+	assert_true(controls is ControlsPanel)
+	assert_eq((controls.find_child("toggle_inventory", true, false) as Button).text, "Tab / I")
+	await _press(&"release_mouse")
+	assert_null(_hud.get_open_panel(), "Esc führt direkt ins Spiel")
+
+
+func test_only_sub_windows_have_a_way_back() -> void:
+	for panel: Node in _main.get_node("HUD/Root/Menus").get_children():
+		var is_sub: bool = panel is SettingsPanel or panel is ControlsPanel or panel is GraphicsPanel or panel is SoundPanel or panel is AccessibilityPanel
+		assert_eq((panel.find_child("UpButton", true, false) as Button).visible, is_sub, panel.name)
 
 
 func test_quest_banner_on_completion() -> void:

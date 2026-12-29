@@ -166,10 +166,11 @@ Physik-Ebene und Einstellungen der Area setzt `interactable.gd` automatisch.
 
 Jede Person stellt auf ihrem Computer selbst ein: Mausempfindlichkeit und Drehtempo am Gamepad (20–300 % der Werte oben), Hoch/Runter
 umkehren und alle Tasten. Ist eine Taste schon vergeben, tauschen die beiden Aktionen. Fest bleiben Esc, linke und rechte Maustaste,
-Mausrad und die Gamepad-Knöpfe. Gespeichert wird in `user://settings.cfg`, Abschnitt `[controls]`.
+Mausrad und die Gamepad-Knöpfe. Das Fenster ist zugleich die Übersicht aller Tasten: Die festen stehen unten. Gespeichert wird in `user://settings.cfg`, Abschnitt `[controls]`.
 
 - Code: `scripts/settings/controls.gd` (Autoload `Controls`), Fenster `scripts/ui/controls_panel.gd`.
 - **Neue Aktion umbelegbar machen:** in der Eingabebelegung des Projekts anlegen und in `Controls.ACTIONS` mit Namen eintragen.
+  Soll sie fest bleiben, kommt sie in `ControlsPanel.FIXED`. Fehlt sie an beiden Orten, schlägt `test_controls` an.
 - **Taste in einem Text nennen:** nie «Drück M» schreiben, sondern `{key:toggle_map}`. `InputNames.fill()` setzt die echte Taste ein
   (Meldungen, Gespräche und Aufgabentexte tun das schon).
 

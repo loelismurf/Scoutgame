@@ -1783,3 +1783,14 @@ Vorlage für neue Einträge:
   Server müsste sie beim Laufen dauernd schicken); die Verteilung so ändern, dass eine neue Gegend weniger verschiebt (irgendwo verschiebt sie trotzdem).
 - Folgen: Ändert jemand, WIE gerechnet wird (`WildPlanner`, `LandRegions`, `land.cpp`), hilft das Buch nicht. Dafür braucht es weiterhin eine neue Art in
   `LandKey.layout`, damit alte Abenteuer nach den alten Regeln rechnen. Neue Felder in `LandRegion` brauchen einen Standardwert, der am Land nichts ändert.
+
+## E-136: Pausenmenü aufgeräumt – «Einstellungen» und «Steuerung» sind je ein Punkt
+
+- Datum: 2026-12-29
+- Anlass (Entwickler): Das Menü mit Esc war überladen: vier Knöpfe für Einstellungen und eine Liste mit 29 Zeilen Tasten.
+- Entscheid: «Einstellungen» öffnet ein Fenster mit Grafik, Ton und Bedienungshilfen, wie im Startmenü. «Steuerung» ist ein eigener Punkt, weil man dort
+  mitten im Spiel auch nur eine Taste nachschaut. Das Fenster zeigt alle Tasten und lässt sie ändern; die Liste im Pausenmenü fällt weg.
+- Entscheid: Diese Fenster haben «Zurück» (eine Stufe hoch). Esc und «Schliessen» führen wie überall direkt ins Spiel.
+- Alternativen: Steuerung unter «Einstellungen» (ein Klick mehr, um eine Taste nachzuschauen); ein Fenster mit Reitern (Umbau von vier Fenstern, die auch das
+  Startmenü benutzt).
+- Folgen: Neue Einstellungsfenster kommen in `SettingsPanel`, neue Tasten in `Controls.ACTIONS` oder `ControlsPanel.FIXED`.

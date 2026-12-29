@@ -74,6 +74,23 @@ func test_escape_cancels_and_fixed_keys_are_refused() -> void:
 	assert_false(Controls.is_allowed(click))
 
 
+func test_window_shows_every_key() -> void:
+	for action: StringName in Controls.ACTIONS:
+		assert_ne(_button(action).text, "?", action)
+	var fixed: Array[Node] = _panel.find_child("FixedKeys", true, false).get_children()
+	assert_eq(fixed.size(), ControlsPanel.FIXED.size() * 2)
+	for label: Node in fixed:
+		assert_ne((label as Label).text, "?")
+	# Neue Aktionen dürfen nicht vergessen gehen: Jede steht entweder oben (umbelegbar) oder unten (fest).
+	var shown: Array = Controls.ACTIONS.keys()
+	for row: Array in ControlsPanel.FIXED:
+		shown.append_array(row[1])
+	for action: StringName in InputMap.get_actions():
+		var has_key: bool = InputNames.describe(action) != "?"  # look_left usw. gibt es nur am Gamepad
+		if has_key and ProjectSettings.has_setting("input/" + action) and not action.begins_with("ui_"):
+			assert_has(shown, action, "fehlt im Fenster «Steuerung»")
+
+
 func test_settings_survive_a_restart() -> void:
 	Controls.rebind(&"jump", _key(KEY_Q))
 	Controls.set_mouse_factor(1.5)

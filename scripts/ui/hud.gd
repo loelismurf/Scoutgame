@@ -64,6 +64,7 @@ var _book_panel: BookPanel
 var _chest_panel: ChestPanel
 var _stable_panel: StablePanel
 var _controls_panel: ControlsPanel
+var _settings_panel: SettingsPanel
 var _album_panel: AlbumPanel
 var _accessibility_panel: AccessibilityPanel
 var _feedback_panel: FeedbackPanel
@@ -89,7 +90,6 @@ func _ready() -> void:
 	for panel: MenuPanel in [_inventory_panel, _dialog_panel, _crafting_panel, _build_menu_panel,
 			_journal_panel, _pause_menu_panel, _graphics_panel, _profile_panel, _shop_panel]:
 		panel.close_requested.connect(close_panel)
-	_pause_menu_panel.graphics_requested.connect(open_panel.bind(_graphics_panel))
 	_pause_menu_panel.profile_requested.connect(open_panel.bind(_profile_panel))
 	_dialog_panel.shop_requested.connect(func(shop_id: String) -> void:
 		_shop_panel.show_shop(shop_id)
@@ -324,6 +324,9 @@ func _add_minigame_panels() -> void:
 	_controls_panel = ControlsPanel.new()
 	_controls_panel.name = "ControlsPanel"
 	menus.add_child(_controls_panel)
+	_settings_panel = SettingsPanel.new()
+	_settings_panel.name = "SettingsPanel"
+	menus.add_child(_settings_panel)
 	_album_panel = AlbumPanel.new()
 	_album_panel.name = "AlbumPanel"
 	menus.add_child(_album_panel)
@@ -357,15 +360,17 @@ func _add_minigame_panels() -> void:
 		_stable_panel.open_horse(horse_id)
 		open_panel(_stable_panel))
 	Events.look_requested.connect(open_panel.bind(_look_panel))
-	_pause_menu_panel.controls_requested.connect(open_panel.bind(_controls_panel))
-	_pause_menu_panel.accessibility_requested.connect(open_panel.bind(_accessibility_panel))
+	_connect_submenu(_pause_menu_panel, _pause_menu_panel.controls_requested, _controls_panel)
+	_connect_submenu(_pause_menu_panel, _pause_menu_panel.settings_requested, _settings_panel)
+	_connect_submenu(_settings_panel, _settings_panel.graphics_requested, _graphics_panel)
+	_connect_submenu(_settings_panel, _settings_panel.sound_requested, _sound_panel)
+	_connect_submenu(_settings_panel, _settings_panel.accessibility_requested, _accessibility_panel)
 	_pause_menu_panel.feedback_requested.connect(open_panel.bind(_feedback_panel))
 	_pause_menu_panel.album_requested.connect(open_panel.bind(_album_panel))
-	_pause_menu_panel.sound_requested.connect(open_panel.bind(_sound_panel))
 	_pause_menu_panel.guide_requested.connect(open_panel.bind(_guide_panel))
 	_pause_menu_panel.look_requested.connect(open_panel.bind(_look_panel))
 	for panel: MenuPanel in [_knot_panel, _lesson_panel, _handbook_panel, _guide_panel, _fire_panel, _map_panel, _camp_panel, _guild_panel, _project_panel, _group_panel,
-			_look_panel, _sound_panel, _song_panel, _archery_panel, _home_panel, _book_panel, _chest_panel, _stable_panel, _controls_panel, _album_panel, _accessibility_panel, _feedback_panel]:
+			_look_panel, _sound_panel, _song_panel, _archery_panel, _home_panel, _book_panel, _chest_panel, _stable_panel, _controls_panel, _settings_panel, _album_panel, _accessibility_panel, _feedback_panel]:
 		panel.close_requested.connect(close_panel)
 	Events.songs_requested.connect(func() -> void:
 		_song_panel.take_guitar(player)
@@ -403,6 +408,13 @@ func _add_minigame_panels() -> void:
 	compass.offset_top = 12.0
 	compass.offset_bottom = 66.0
 	_fps_label.get_parent().add_child(compass)
+
+
+# Fenster, das zu einem anderen gehört: «Zurück» führt eine Stufe hoch, Esc und «Schliessen» direkt ins Spiel.
+func _connect_submenu(parent: MenuPanel, request: Signal, panel: MenuPanel) -> void:
+	request.connect(open_panel.bind(panel))
+	panel.show_back_button()
+	panel.back_requested.connect(open_panel.bind(parent))
 
 
 # Die Karte liegt rechts, damit man beim Gehen die Figur sieht.

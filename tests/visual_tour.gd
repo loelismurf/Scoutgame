@@ -559,10 +559,14 @@ func _tour_accessibility() -> void:
 	Accessibility.settings_path = "user://settings_tour.cfg"
 	for size_choice: float in [1.0, 1.5]:
 		Accessibility.set_text_size(size_choice)
-		for panel_name: String in ["AccessibilityPanel", "FeedbackPanel", "GraphicsPanel", "GuildPanel", "AlbumPanel", "MapPanel", "PauseMenuPanel"]:
-			_hud.open_panel(_main.get_node("HUD/Root/Menus/" + panel_name))
+		for panel_name: String in ["AccessibilityPanel", "FeedbackPanel", "GraphicsPanel", "GuildPanel", "AlbumPanel", "MapPanel", "PauseMenuPanel", "SettingsPanel", "ControlsPanel"]:
+			var panel := _hud.find_child(panel_name, true, false) as MenuPanel  # die Karte liegt neben den anderen Fenstern
+			_hud.open_panel(panel)
 			await _frames(10)
 			await _save("bh_%d_%s" % [roundi(size_choice * 100), panel_name])
+			if panel is ControlsPanel:  # ganz unten stehen die festen Tasten
+				panel._frame_scroll.scroll_vertical = 100000
+				await _save("bh_%d_%s_unten" % [roundi(size_choice * 100), panel_name])
 		_hud.close_panel()
 		await _save("bh_%d_spiel" % roundi(size_choice * 100))
 	Accessibility.set_text_size(size_before)

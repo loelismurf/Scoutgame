@@ -1,10 +1,18 @@
 # Fenster «Steuerung»: Maus- und Gamepadtempo, Hoch/Runter umkehren und die Tasten. Gespeichert wird im Autoload Controls.
+# Es ist zugleich die Übersicht aller Tasten, darum stehen unten auch die festen.
 #
 # Umbelegen: Knopf drücken, dann die neue Taste. Esc bricht ab. Ist die Taste vergeben, tauschen die beiden Aktionen.
 class_name ControlsPanel
 extends MenuPanel
 
 const KEY_WIDTH: float = 210.0
+## Feste Tasten: Bezeichnung → Aktionen aus der Eingabebelegung. Alle anderen stehen in Controls.ACTIONS.
+const FIXED: Array[Array] = [
+	["Kamera zoomen", [&"camera_zoom_in", &"camera_zoom_out"]],
+	["Gebäude platzieren", [&"build_confirm"]],
+	["Bauen abbrechen", [&"build_cancel"]],
+	["Menü / Fenster schliessen", [&"release_mouse"]],
+]
 
 # Aktion, die gerade auf ihre neue Taste wartet (leer = keine).
 var _waiting: StringName = &""
@@ -49,6 +57,10 @@ func refresh() -> void:
 		grid.add_child(button)
 		_buttons[action] = button
 	add_content(grid)
+	add_content(make_label("Fest belegt", 18))
+	add_content(_make_fixed_grid())
+	add_content(make_label("Mit der Maus schaust du dich um.", 14))
+	add_content(HSeparator.new())
 	var reset := Button.new()
 	reset.name = "Reset"
 	reset.text = "Alles auf Standard zurücksetzen"
@@ -95,6 +107,23 @@ func _stop_waiting() -> void:
 func _show_keys() -> void:
 	for action: StringName in _buttons:
 		_buttons[action].text = InputNames.describe(action)
+
+
+func _make_fixed_grid() -> GridContainer:
+	var grid := GridContainer.new()
+	grid.name = "FixedKeys"
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 24)
+	for row: Array in FIXED:
+		var label: Label = make_label(row[0], 16)
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grid.add_child(label)
+		var keys: Label = make_label(" / ".join((row[1] as Array).map(InputNames.describe)), 16)
+		keys.autowrap_mode = TextServer.AUTOWRAP_OFF
+		keys.custom_minimum_size = Vector2(KEY_WIDTH, 0)
+		keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		grid.add_child(keys)
+	return grid
 
 
 func _make_slider(slider_name: String, text: String, value: float, apply: Callable) -> Control:

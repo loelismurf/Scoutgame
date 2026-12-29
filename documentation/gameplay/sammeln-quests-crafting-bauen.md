@@ -52,7 +52,8 @@ Netzwerk-Anfragen (RPC) – die Prüfungen bleiben gleich.
 | `scripts/ui/journal_panel.gd` | Tagebuch (J): laufende Quests mit erledigten Schritten, abgeschlossene Quests |
 | `scripts/quests/quest_markers.gd` | Markierungen in der Welt: «!» neue Quest, «▼» mit Entfernung über dem aktuellen Ziel |
 | `scripts/ui/safety_hints.gd` | Sicherheitshinweise beim ersten Feuer / ersten Schnitzen oder Sägen |
-| `scripts/ui/pause_menu_panel.gd` | Pausenmenü (Esc): Weiterspielen, Steuerungsübersicht, Spiel verlassen (ins Startmenü), Beenden |
+| `scripts/ui/pause_menu_panel.gd` | Pausenmenü (Esc): Weiterspielen, Pass, Aussehen, Bücher, Einstellungen, Steuerung, Spiel verlassen (ins Startmenü), Beenden |
+| `scripts/ui/settings_panel.gd` | «Einstellungen» im Pausenmenü: führt zu Grafik, Ton und Bedienungshilfen. Neue Einstellungsfenster kommen hier dazu |
 | `scripts/ui/quest_banner.gd` | Banner «Aufgabe erledigt!» mit Belohnung |
 | `scripts/ui/world_effects.gd`, `floating_text.gd` | Effekte: Gebäude poppt auf, «+2 Holz» schwebt über dem Sammelpunkt |
 | `scripts/utils/input_names.gd` | Lesbare (deutsche) Tastennamen aus der Eingabebelegung |
@@ -182,8 +183,8 @@ zwei verschiedene Zieltypen und höchstens ein Sammelziel.
   `pop_duration`, `pop_start_scale`).
 - Quest abgeschlossen: Banner oben in der Mitte mit Titel und Belohnung (`QuestBanner` im HUD:
   `visible_seconds`).
-- Das Pausenmenü (Esc) zeigt die Steuerung – aus der Eingabebelegung gelesen, stimmt also auch nach
-  einer Umbelegung. Die Welt läuft im Hintergrund weiter (wie später im Mehrspieler-Modus).
+- Das Pausenmenü (Esc) führt mit «Steuerung» zu allen Tasten. Dort kann man sie auch ändern
+  ([Fenster «Steuerung»](bewegung-kamera-interaktion.md#fenster-steuerung-pause-und-startmenü--einstellungen)). Die Welt läuft im Hintergrund weiter (wie später im Mehrspieler-Modus).
 
 ### Sicherheitshinweise
 

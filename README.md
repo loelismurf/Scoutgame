@@ -23,7 +23,7 @@ Spielbar ist die Welt **«Tannental»** (1 × 1 km, Zonen-Streaming): Pfadiheim 
 Hochsitz und Fuchsbau, Lagerwiese, Dorf Lindwil mit Bahnhof, Birkensee und Berge. Dazu Spielerfigur,
 Third-Person-Kamera, benutzbare Objekte, Sammelpunkte, Rucksack, zwei Figuren mit drei Quests, Werkbank
 (5 Rezepte) und Bauen (Sitzbank, Feuerstelle). Sechs Grafikprofile von «Sehr niedrig» bis «Max» (Esc →
-Grafik-Einstellungen). Ziel ist ein realistisches Aussehen; Menschen, Häuser und Natur sind so weit, Tiere und Gegenstände folgen (E-117).
+Einstellungen → Grafik). Ziel ist ein realistisches Aussehen; Menschen, Häuser und Natur sind so weit, Tiere und Gegenstände folgen (E-117).
 Details: [Welt und Zonen](documentation/architecture/welt-und-zonen.md) ·
 [Bewegung, Kamera und Interaktion](documentation/gameplay/bewegung-kamera-interaktion.md) ·
 [Sammeln, Quests, Crafting, Bauen](documentation/gameplay/sammeln-quests-crafting-bauen.md) ·
@@ -76,7 +76,7 @@ Engine-Updates werden nur bewusst und mit eigenem Commit durchgeführt.
 
 **Steuerung:** WASD gehen · Maus Kamera · Mausrad Zoom · Shift rennen · Leertaste springen · E benutzen ·
 Tab Rucksack · J Tagebuch · F1 alle Tasten · F11 Vollbild · B Baumenü (R drehen, Klick bauen, Rechtsklick abbrechen) · X eigenes Gebäude abbauen · Esc schliesst Fenster bzw. öffnet
-das Pausenmenü mit der Steuerungsübersicht. Gamepad wird ebenfalls unterstützt. Details: [Sammeln, Quests, Crafting, Bauen](documentation/gameplay/sammeln-quests-crafting-bauen.md).
+das Pausenmenü; dort stehen unter «Steuerung» alle Tasten, und man kann sie ändern. Gamepad wird ebenfalls unterstützt. Details: [Sammeln, Quests, Crafting, Bauen](documentation/gameplay/sammeln-quests-crafting-bauen.md).
 
 **Zum Ausprobieren:** Beim Förster Rüegg (Waldrand links) beginnt die erste von drei kleinen Quests.
 

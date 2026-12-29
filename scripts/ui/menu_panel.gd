@@ -7,6 +7,8 @@ extends PanelContainer
 
 ## Der Schliessen-Knopf wurde gedrückt.
 signal close_requested
+## Der Knopf «Zurück» wurde gedrückt (nur Fenster, die zu einem anderen gehören, siehe show_back_button).
+signal back_requested
 
 ## So viel Platz bleibt über und unter dem Inhalt für Titel und Rahmen. Ist der Inhalt höher, kann man rollen.
 const SCREEN_MARGIN: float = 130.0
@@ -20,6 +22,7 @@ const SIDE_MARGIN: float = 40.0
 var lets_walk: bool = false
 
 var _title_label: Label
+var _up_button: Button
 var _content: VBoxContainer
 var _frame_scroll: ScrollContainer
 
@@ -39,6 +42,11 @@ func refresh() -> void:
 
 func set_title(text: String) -> void:
 	_title_label.text = text
+
+
+## Zeigt neben «Schliessen» den Knopf «Zurück», für Fenster, die man aus einem anderen heraus öffnet.
+func show_back_button() -> void:
+	_up_button.show()
 
 
 ## Entfernt den bisherigen Inhalt.
@@ -86,6 +94,12 @@ func _build_frame() -> void:
 	_title_label.add_theme_font_size_override("font_size", 24)
 	_title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(_title_label)
+	_up_button = Button.new()
+	_up_button.name = "UpButton"
+	_up_button.text = "Zurück"
+	_up_button.pressed.connect(back_requested.emit)
+	_up_button.hide()
+	header.add_child(_up_button)
 	var close_button := Button.new()
 	close_button.text = "Schliessen"
 	close_button.pressed.connect(close_requested.emit)
