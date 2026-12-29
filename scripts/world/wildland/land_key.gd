@@ -8,14 +8,16 @@ extends RefCounted
 
 ## Abenteuer von vor E-126: Dörfer in einem gleichmässigen Raster. Sie behalten ihr Land, sonst stünden Häuser plötzlich im Wald.
 const LAYOUT_GRID: int = 1
-## Dörfer liegen unregelmässig: dichte Gegenden und leere.
+## Abenteuer von vor E-133: Dörfer liegen unregelmässig, die Gegenden (LandRegion) beginnen erst hinter dem alten Rand der Welt.
 const LAYOUT_FREE: int = 2
+## Dazu kommen die Gegenden: Schon wenige Kilometer vom Tannental sieht das Land anders aus.
+const LAYOUT_REGIONS: int = 3
 
 var seed: int
 var layout: int
 
 
-func _init(land_seed: int = 4711, land_layout: int = LAYOUT_FREE) -> void:
+func _init(land_seed: int = 4711, land_layout: int = LAYOUT_REGIONS) -> void:
 	seed = land_seed
 	layout = land_layout
 

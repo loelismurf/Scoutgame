@@ -53,6 +53,8 @@ const NAME_PREFIXES: Array[String] = ["", "Unter", "Hinter", "Alt", "Neu", "Vord
 var config: WildlandData
 var data: WorldData
 var hill_noise: LandNoise = null
+## Seenland, Hochalpen …: wo welche Gegend liegt und was dort gilt.
+var regions: LandRegions
 
 # Eine Strasse. Ihre Punkte zählen ab der Mitte des Feldes, in dem sie beginnt.
 class Road:
@@ -81,16 +83,19 @@ func _init(world: WorldData, key: LandKey = null) -> void:
 	hill_noise = LandNoise.from(config.hill_noise)
 	_region_noise = LandNoise.from(config.region_noise)
 	_ground_noise = LandNoise.from(data.noise)
+	regions = LandRegions.new(data, config, _region_noise)
 
 
-## Die grossen Hügel des offenen Landes: im Tannental 0, dahinter weich ansteigend, entlang der Bahn flach.
+## Die grossen Hügel des offenen Landes: im Tannental 0, dahinter weich ansteigend, entlang der Bahn flach. Wie hoch, sagt die Gegend.
 func hills_at(x: float, z: float) -> float:
 	var out: float = maxf(absf(x), absf(z)) - data.size * 0.5
 	if out <= 0.0 or hill_noise == null:
 		return 0.0
 	var amount: float = smoothstep(0.0, config.blend_width, out)
-	amount *= smoothstep(config.rail_flat_width, config.rail_flat_width + config.rail_blend_width, absf(z - config.rail_z))
-	return hill_noise.at(x, z) * config.hill_amplitude * amount
+	var from_rail: float = absf(z - config.rail_z)
+	amount *= smoothstep(config.rail_flat_width, config.rail_flat_width + config.rail_blend_width, from_rail)
+	var lift: float = smoothstep(config.rail_flat_width, config.rail_flat_width + config.rail_lift_width, from_rail)
+	return regions.hills(x, z, hill_noise.at(x, z), amount, lift)
 
 
 ## Höhe des Landes ohne Dörfer, Strassen und Seen. Danach sucht der Planer gute Plätze.
@@ -378,10 +383,17 @@ func _plan_village(cell: Vector2i) -> SettlementPlan:
 
 # So wahrscheinlich ist ein Dorf in dieser Gegend: von einsam bis dicht besiedelt.
 func _chance_at(cell: Vector2i) -> float:
+	var region: LandRegion = _region_of(cell)
+	var most: float = region.village_chance if region != null else config.village_chance
+	var least: float = region.lonely_chance if region != null else config.lonely_chance
 	if _region_noise == null:
-		return config.village_chance
-	var region: float = _region_noise.at(cell.x * config.cell_size, cell.y * config.cell_size)
-	return lerpf(config.lonely_chance, config.village_chance, smoothstep(-0.3, 0.3, region))
+		return most
+	return lerpf(least, most, smoothstep(-0.3, 0.3, _region_noise.at(cell.x * config.cell_size, cell.y * config.cell_size)))
+
+
+# In welcher Gegend liegt dieses Feld? null = rund ums Tannental.
+func _region_of(cell: Vector2i) -> LandRegion:
+	return regions.region_at(cell.x * config.cell_size, cell.y * config.cell_size)
 
 
 # Weit genug vom Tannental und von der Bahn.
@@ -394,21 +406,24 @@ func _is_open_country(cell: Vector2i, spot: Vector2, radius: float) -> bool:
 # Namen kommen im weiten Umkreis nur einmal vor: Die Felder eines Blocks werden durchgezählt und über alle Wortpaare verteilt, die
 # Blöcke ringsum haben je eine eigene Vorsilbe («Hinternusswil»).
 func _name_of(cell: Vector2i) -> String:
-	var starts: int = config.name_starts.size()
-	var ends: int = config.name_ends.size()
-	if starts == 0 or ends == 0:
+	if config.name_starts.is_empty() or config.name_ends.is_empty():
 		return "Dorf %d/%d" % [cell.x, cell.y]
 	var counted: Vector2i = cell + Vector2i.ONE * (NAME_BLOCK / 2)
 	var inside := Vector2i(posmod(counted.x, NAME_BLOCK), posmod(counted.y, NAME_BLOCK))
 	var block: Vector2i = (counted - inside) / NAME_BLOCK
 	var number: int = inside.y * NAME_BLOCK + inside.x
+	var is_far: bool = (maxi(absi(block.x), absi(block.y)) - 0.5) * NAME_BLOCK * config.cell_size > config.regions_from
+	var first: PackedStringArray = config.name_starts + config.far_name_starts if is_far else config.name_starts
+	var second: PackedStringArray = config.name_ends + config.far_name_ends if is_far else config.name_ends
+	var starts: int = first.size()
+	var ends: int = second.size()
 	var total: int = starts * ends
 	var step: int = 37  # teilerfremd zu «total»: So kommen alle Paare einmal dran, in gemischter Reihenfolge
 	while _common_divisor(step, total) > 1:
 		step += 2
 	var shift: int = hash(block) if block != Vector2i.ZERO else 0
 	var pick: int = posmod(number * step + config.seed + shift, total)
-	var name: String = config.name_starts[pick % starts] + config.name_ends[pick / starts]
+	var name: String = first[pick % starts] + second[pick / starts]
 	var prefix: String = NAME_PREFIXES[posmod(block.y, 3) * 3 + posmod(block.x, 3)]
 	return prefix + name.to_lower() if not prefix.is_empty() else name
 
@@ -726,9 +741,11 @@ func _village_near(point: Vector2) -> SettlementPlan:
 
 func _plan_lake(cell: Vector2i) -> TerrainHill:
 	var rng: RandomNumberGenerator = _rng(cell, 3)
-	if rng.randf() > config.lake_chance:
+	var region: LandRegion = _region_of(cell)
+	if rng.randf() > (region.lake_chance if region != null else config.lake_chance):
 		return null
-	var radius: float = rng.randf_range(config.lake_radius.x, config.lake_radius.y)
+	var sizes: Vector2 = region.lake_radius if region != null else config.lake_radius
+	var radius: float = rng.randf_range(sizes.x, sizes.y)
 	var best: Vector2 = Vector2.INF
 	var best_middle: float = INF
 	var best_rim: float = 0.0

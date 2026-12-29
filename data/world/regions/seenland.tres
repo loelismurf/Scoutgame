@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="LandRegion" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/land_region.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/tree_birch.tscn" id="t_birch"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/tree_leaf.tscn" id="t_leaf"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/tree_maple.tscn" id="t_maple"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Seenland"
+description = "Flaches Land mit vielen grossen Seen. Mit dem Kanu kommt man hier oft schneller voran als zu Fuss."
+name_starts = PackedStringArray("Blau", "Schilf", "Reiher", "Libellen", "Silber", "Nebel", "Enten", "Perlen")
+name_ends = PackedStringArray("seen", "weiher", "wasser", "ufer")
+hill_amplitude = 12.0
+ground_height = 8.0
+forest_threshold = 0.14
+trees = Array[PackedScene]([ExtResource("t_leaf"), ExtResource("t_birch"), ExtResource("t_maple")])
+village_chance = 0.9
+lonely_chance = 0.5
+lake_chance = 1.0
+lake_radius = Vector2(50, 92)

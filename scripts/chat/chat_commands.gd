@@ -9,6 +9,7 @@ const COMMANDS: Dictionary[StringName, Dictionary] = {
 	&"home": {"words": ["haus", "heim", "home"], "help": "nach Hause"},
 	&"village": {"words": ["lindwil", "lindenwald", "dorf"], "help": "auf den Dorfplatz von Lindwil"},
 	&"visit": {"words": ["besuch", "besuche", "zu", "tp"], "argument": "Name", "help": "zu einem Mitspieler, wenn er zustimmt"},
+	&"back": {"words": ["zurück", "zurueck", "back"], "help": "dorthin, wo du zuletzt heimgereist bist"},
 	&"yes": {"words": ["ja"], "help": "eine Anfrage annehmen"},
 	&"no": {"words": ["nein"], "help": "eine Anfrage ablehnen"},
 	&"help": {"words": ["hilfe", "help", "?"], "help": "diese Liste"},
@@ -33,6 +34,8 @@ static func run(text: String) -> PackedStringArray:
 			if argument.is_empty():
 				return [TranslationServer.translate("Schreib den Namen dazu, zum Beispiel: /besuch Fuchs")]
 			Client.travel("visit", argument)
+		&"back":
+			Client.travel("back")
 		&"yes":
 			Client.answer_ask(true)
 		&"no":

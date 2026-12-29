@@ -13,7 +13,7 @@ namespace {
 
 // Ändert sich die Reihenfolge der Zahlen (NativeCore.describe, Layer), wird diese Zahl hier und in native_core.gd erhöht. Eine alte
 // Bibliothek mit neuen Skripten fällt so auf, und das Spiel rechnet mit GDScript.
-const int64_t FORMAT = 2;
+const int64_t FORMAT = 3;
 const char *CLASS_NAME = "ScoutCore";
 
 // --- Funktionen aus Godot --------------------------------------------------------------------

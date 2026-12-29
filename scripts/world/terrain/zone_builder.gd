@@ -601,6 +601,7 @@ static func _scatter(sampler: TerrainSampler, rect: Rect2, vegetation_density: f
 	var collider_ids: PackedStringArray = []  # Kennung zu jedem Stamm (leer = nicht abbaubar)
 	var has_lake: bool = not sampler.lakes_in(rect).is_empty()
 	var in_wild: bool = sampler.is_wild(rect.get_center().x, rect.get_center().y)
+	var mix: TreeMix = TreeMix.new(sampler, rect) if in_wild and sampler.planner != null else null
 	var layers: Array[ScatterLayer] = data.scatter_layers + extra_layers
 	var free_spots: PackedVector3Array = []  # x, z, Umkreis: Hier wächst keine Zier, sonst fände man die Sammelstelle nicht
 	var order: Array = range(layers.size()).filter(func(index: int) -> bool: return layers[index].keeps_free > 0.0)
@@ -617,6 +618,8 @@ static func _scatter(sampler: TerrainSampler, rect: Rect2, vegetation_density: f
 		var block: float = plant_block if is_small else CHUNK_SIZE
 		var density: float = vegetation_density if layer.follows_vegetation_setting else 1.0
 		var spots: PackedFloat64Array = _find_spots(sampler, layer, area, density, rect, heights, step, in_wild, free_spots, land)
+		if mix != null and (layer.follows_region or not layer.grows_with.is_empty()):
+			spots = _fit_to_region(spots, layer, mix, sampler.planner.config.regions)
 		var lists: Dictionary[Vector3i, Array] = {}  # Szene, Block → die Liste in «instances» (ein Text als Schlüssel wäre langsam)
 		for at: int in range(0, spots.size(), SPOT_NUMBERS):
 			var place := Vector3(spots[at + 2], spots[at + 3], spots[at + 4])
@@ -653,6 +656,50 @@ static func _scatter(sampler: TerrainSampler, rect: Rect2, vegetation_density: f
 		if not extra_layers.is_empty() and not layers[int(key.get_slice(":", 0))].is_small_plant():
 			near_blocks[key] = _near_blocks(instances[key])
 	return {"near_blocks": near_blocks, "scatter": instances, "plants": plants, "centers": centers, "buffers": buffers, "spot_ids": spot_ids, "colliders": colliders, "collider_ids": collider_ids}
+
+
+# Welche Bäume in einer Zone wachsen. Meistens gilt für die ganze Zone dieselbe Gegend, nur an einer Grenze wird für jede Stelle einzeln gefragt.
+class TreeMix:
+	var _regions: LandRegions
+	var _origin: Vector2
+	var _is_same: bool
+	var _trees: Array[PackedScene] = []
+
+	func _init(sampler: TerrainSampler, rect: Rect2) -> void:
+		_regions = sampler.planner.regions
+		_origin = sampler.origin
+		var x: float = rect.position.x + _origin.x
+		var z: float = rect.position.y + _origin.y
+		_is_same = _regions.has_same_trees(x, z, rect.size)
+		if _is_same:
+			_trees = _regions.trees_at(x + rect.size.x * 0.5, z + rect.size.y * 0.5, Vector2.ONE * 0.5)
+
+	## Leer = die Mischung aus dem Tannental.
+	func at(x: float, z: float, chance: Vector2) -> Array[PackedScene]:
+		return _trees if _is_same else _regions.trees_at(x + _origin.x, z + _origin.y, chance)
+
+	func is_like_home() -> bool:
+		return _is_same and _trees.is_empty()
+
+
+# In den Gegenden des offenen Landes wachsen andere Bäume (LandRegion.trees). Die Stellen bleiben, nur die Szene wechselt. Was nur bei
+# bestimmten Bäumen wächst (ScatterLayer.grows_with), fällt sonst weg.
+static func _fit_to_region(spots: PackedFloat64Array, layer: ScatterLayer, mix: TreeMix, regions: Array[LandRegion]) -> PackedFloat64Array:
+	if mix.is_like_home():
+		return spots
+	var scenes: Array[PackedScene] = layer.all_scenes(regions)
+	var kept: PackedFloat64Array = []
+	var rng := RandomNumberGenerator.new()
+	for at: int in range(0, spots.size(), SPOT_NUMBERS):
+		rng.seed = hash(Vector4i(layer.seed, int(spots[at]), int(spots[at + 1]), 1))
+		var trees: Array[PackedScene] = mix.at(spots[at + 2], spots[at + 4], Vector2(rng.randf(), rng.randf()))
+		if not trees.is_empty():
+			if not layer.grows_with.is_empty() and not trees.any(func(tree: PackedScene) -> bool: return layer.grows_with.has(tree)):
+				continue
+			if layer.follows_region:
+				spots[at + 5] = scenes.find(trees[rng.randi_range(0, trees.size() - 1)])
+		kept.append_array(spots.slice(at, at + SPOT_NUMBERS))
+	return kept
 
 
 static func _group_key(layer_index: int, group: Vector3i) -> String:

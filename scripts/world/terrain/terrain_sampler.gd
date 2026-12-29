@@ -547,7 +547,7 @@ func wild_forest_in(tile: Tile, x: float, z: float) -> float:
 		return -1.0
 	var world_x: float = x + origin.x
 	var world_z: float = z + origin.y
-	var value: float = forest_noise.at(world_x, world_z) + edge_noise(x, z) * 0.3 - _wild.forest_threshold
+	var value: float = forest_noise.at(world_x, world_z) + edge_noise(x, z) * 0.3 - planner.regions.forest_threshold(world_x, world_z)
 	var near: float = 1.0 - smoothstep(0.0, 130.0, maxf(absf(world_x), absf(world_z)) - _core)
 	if near > 0.0:
 		var wooded: bool = world_x < -_core or (world_z < -_core * 0.4)
@@ -608,11 +608,15 @@ func paint_ground(weights: PackedFloat32Array, tile: Tile, nearest: NearestPath,
 		slope_degrees: float) -> void:
 	weights.fill(0.0)
 	_paint(weights, _ground, 1.0)
-	_paint(weights, _forest_floor, _forest_amount_in(tile, x, z))
+	var forest: float = _forest_amount_in(tile, x, z)
+	_paint(weights, _forest_floor, forest)
 	var blend_h: float = data.ground_blend_height
 	var blend_a: float = data.ground_blend_angle
-	_paint(weights, _high_ground,
-		smoothstep(data.high_ground_height - blend_h, data.high_ground_height + blend_h, height))
+	var dry: float = smoothstep(data.high_ground_height - blend_h, data.high_ground_height + blend_h, height)
+	var fields: float = planner.regions.golden_fields(x + origin.x, z + origin.y) if planner != null else 0.0
+	if fields > 0.0:
+		dry = maxf(dry, fields * smoothstep(-0.03, 0.03, edge_noise(x, z)) * (1.0 - forest))
+	_paint(weights, _high_ground, dry)
 	_paint(weights, _steep,
 		smoothstep(data.steep_angle - blend_a, data.steep_angle + blend_a, slope_degrees))
 	var snow: float = smoothstep(data.snow_height - blend_h, data.snow_height + blend_h, height)

@@ -125,9 +125,24 @@ func path_lift_at(position: Vector3) -> float:
 	return lift
 
 
+func _planner() -> WildPlanner:
+	return streamer.sampler.planner if streamer.sampler != null else null
+
+
+## Die Gegend an dieser Stelle als Entdeckung, z. B. «Blauweiher» im Seenland (null = rund ums Tannental).
+func region_discovery_at(place: WorldPosition) -> DiscoveryData:
+	return _planner().regions.discovery_at(place.x, place.z) if _planner() != null else null
+
+
+## Entdeckung zu einer Gegend, z. B. «gegend_2_-1» (null = gibt es nicht).
+func region_discovery(id: String) -> DiscoveryData:
+	var cell: Vector2i = LandRegions.cell_of(id)
+	return _planner().regions.discovery_of(cell) if _planner() != null and cell != LandRegions.NO_CELL else null
+
+
 ## Entdeckung zu einem Dorf im offenen Land, z. B. «dorf_3_-2» (null = gibt es nicht).
 func village_discovery(id: String) -> DiscoveryData:
-	var planner: WildPlanner = streamer.sampler.planner if streamer.sampler != null else null
+	var planner: WildPlanner = _planner()
 	var plan: SettlementPlan = planner.settlement_by_id(id, WorldPosition.origin) if planner != null else null
 	return Settlement.discovery_of(plan, planner.config) if plan != null else null
 

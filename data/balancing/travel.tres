@@ -6,6 +6,7 @@
 script = ExtResource("1_script")
 after_quest = "main_1_1"
 pause_seconds = 60.0
+way_back_distance = 800.0
 visit_distance = 1.4
 gate_distance = 1.5
 village_place = Vector2(0, 106)

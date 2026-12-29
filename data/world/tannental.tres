@@ -750,6 +750,7 @@ clearance = 3
 max_slope = 40
 on_meadows = 1
 in_wildland = 1
+follows_region = true
 seed = 11
 harvest = ExtResource("h_baum")
 
@@ -782,6 +783,7 @@ collision_radius = 0.35
 clearance = 5
 max_slope = 30
 in_wildland = 2
+follows_region = true
 seed = 13
 harvest = ExtResource("h_baum")
 
@@ -1206,6 +1208,7 @@ max_slope = 35
 visibility_distance = 120
 on_meadows = 1
 in_wildland = 1
+follows_region = true
 seed = 48
 harvest = ExtResource("h_jungbaum")
 

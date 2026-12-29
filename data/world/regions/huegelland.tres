@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="LandRegion" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/land_region.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Hügelland"
+description = "Sanfte Hügel, Wälder und Wiesen im Wechsel. Hier sieht es fast aus wie zu Hause."
+name_starts = PackedStringArray("Sonnen", "Linden", "Lerchen", "Hasen", "Wiesen", "Morgen", "Kirsch", "Honig")
+name_ends = PackedStringArray("hügel", "halden", "matten", "berge")
+hill_amplitude = 42.0
+ground_height = 22.0
+forest_threshold = 0.02
+village_chance = 0.95
+lonely_chance = 0.35
+lake_chance = 0.6
+lake_radius = Vector2(32, 62)

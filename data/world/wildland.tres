@@ -5,6 +5,14 @@
 [ext_resource type="Script" path="res://scripts/data_types/npc_data.gd" id="3_npc"]
 [ext_resource type="Script" path="res://scripts/data_types/animal_data.gd" id="4_animal"]
 [ext_resource type="Script" path="res://scripts/data_types/item_data.gd" id="5_item"]
+[ext_resource type="Script" path="res://scripts/data_types/land_region.gd" id="6_region"]
+[ext_resource type="Resource" path="res://data/world/regions/huegelland.tres" id="r_huegelland"]
+[ext_resource type="Resource" path="res://data/world/regions/seenland.tres" id="r_seenland"]
+[ext_resource type="Resource" path="res://data/world/regions/hochalpen.tres" id="r_hochalpen"]
+[ext_resource type="Resource" path="res://data/world/regions/tiefer_wald.tres" id="r_tiefer_wald"]
+[ext_resource type="Resource" path="res://data/world/regions/jurahoehen.tres" id="r_jurahoehen"]
+[ext_resource type="Resource" path="res://data/world/regions/kornland.tres" id="r_kornland"]
+[ext_resource type="Resource" path="res://data/world/regions/birkenmoor.tres" id="r_birkenmoor"]
 [ext_resource type="PackedScene" path="res://assets/models/places/lw_house_a.glb" id="m_lw_house_a"]
 [ext_resource type="PackedScene" path="res://assets/models/places/lw_house_b.glb" id="m_lw_house_b"]
 [ext_resource type="PackedScene" path="res://assets/models/places/lw_house_c.glb" id="m_lw_house_c"]
@@ -152,12 +160,15 @@ in_alps = true
 
 [resource]
 script = ExtResource("1_wild")
+regions = Array[ExtResource("6_region")]([ExtResource("r_huegelland"), ExtResource("r_seenland"), ExtResource("r_hochalpen"), ExtResource("r_tiefer_wald"), ExtResource("r_jurahoehen"), ExtResource("r_kornland"), ExtResource("r_birkenmoor")])
 hill_noise = SubResource("Noise_hills")
 forest_noise = SubResource("Noise_forest")
 region_noise = SubResource("Noise_region")
 houses = Array[ExtResource("2_house")]([SubResource("House_lw_house_a"), SubResource("House_lw_house_b"), SubResource("House_lw_house_c"), SubResource("House_lw_house_aunt"), SubResource("House_lw_house_imhof"), SubResource("House_lw_shop"), SubResource("House_lw_bakery"), SubResource("House_lw_inn"), SubResource("House_lw_town_hall"), SubResource("House_alp_barn"), SubResource("House_alp_farmhouse"), SubResource("House_alp_dairy")])
 name_starts = PackedStringArray("Nuss", "Eschen", "Ahorn", "Hasel", "Linden", "Buchen", "Erlen", "Moos", "Stein", "Brunnen", "Hirsch", "Reh", "Dachs", "Amsel", "Specht", "Storchen", "Wiesen", "Sommer", "Winter", "Kirsch", "Kreuz", "Mühle", "Rosen", "Luchs", "Kessel", "Ober")
 name_ends = PackedStringArray("wil", "hof", "matt", "berg", "au", "tal", "dorf", "hausen", "boden", "rüti")
+far_name_starts = PackedStringArray("Bären", "Wolfs", "Fuchs", "Adler", "Falken", "Raben", "Eulen", "Schwalben", "Lerchen", "Finken", "Igel", "Marder", "Biber", "Otter", "Forellen", "Krebs", "Bienen", "Grillen", "Schnecken", "Geissen", "Ross", "Kloster", "Turm", "Glocken", "Kapellen", "Hafer", "Roggen", "Gersten", "Korn", "Flachs", "Hopfen", "Reben", "Apfel", "Birnen", "Zwetschgen", "Quitten", "Holder", "Schlehen", "Wacholder", "Tannen", "Fichten", "Lärchen", "Pappel", "Farn", "Heide", "Nebel", "Sonnen", "Schatten", "Silber", "Kupfer", "Kalk", "Sand", "Lehm", "Felsen")
+far_name_ends = PackedStringArray("bach", "feld", "halden", "egg", "holz", "ried", "wald", "brugg", "furt", "hubel", "grund", "schwand", "büel", "loo", "acker", "garten", "winkel", "zelg", "tobel", "rain", "steg")
 gates = PackedVector2Array(-512, 52, 512, -92, 62, 512, -22, -512)
 villagers = Array[ExtResource("3_npc")]([ExtResource("p_dorf_bauer"), ExtResource("p_dorf_baeuerin"), ExtResource("p_dorf_wanderer"), ExtResource("p_dorf_kind"), ExtResource("p_dorf_nachbar")])
 village_animals = Array[ExtResource("4_animal")]([ExtResource("a_chicken"), ExtResource("a_cow"), ExtResource("a_sheep"), ExtResource("a_pig"), ExtResource("a_horse")])

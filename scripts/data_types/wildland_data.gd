@@ -7,7 +7,23 @@
 class_name WildlandData
 extends Resource
 
+## Bis hierher ging die Welt vor E-133. In älteren Abenteuern beginnen die Gegenden erst dahinter, damit niemandem das Land unter
+## seinem Haus verrutscht.
+const OLD_WORLD_EDGE: float = 62_000.0
+
 @export var seed: int = 4711
+
+@export_group("Gegenden")
+## Arten von Gegenden (data/world/regions/): Seenland, Hochalpen … Wie sie verteilt sind, steht in LandRegions.
+@export var regions: Array[LandRegion] = []
+## So gross ist eine Gegend etwa, von einer Seite zur anderen.
+@export_range(2000.0, 50000.0, 500.0, "suffix:m") var region_size: float = 10_000.0
+## Bis zu dieser Entfernung vom Tannental sieht alles aus wie zu Hause.
+@export_range(1000.0, 100000.0, 500.0, "suffix:m") var regions_from: float = 6000.0
+## Auf diesem Streifen gehen zwei Gegenden ineinander über.
+@export_range(500.0, 5000.0, 100.0, "suffix:m") var region_blend: float = 2400.0
+## Erfahrung, wenn man eine Gegend zum ersten Mal betritt.
+@export_range(0, 200) var region_xp: int = 30
 
 @export_group("Gelände")
 ## Grosse Hügel und Täler (langsames Rauschen) und ihre Höhe.
@@ -19,6 +35,8 @@ extends Resource
 @export var rail_z: float = 212.0
 @export_range(0.0, 200.0, 1.0, "suffix:m") var rail_flat_width: float = 25.0
 @export_range(1.0, 500.0, 1.0, "suffix:m") var rail_blend_width: float = 170.0
+## Hohe Gegenden (LandRegion.ground_height) steigen auf diesem Streifen neben der Bahn an.
+@export_range(50.0, 2000.0, 10.0, "suffix:m") var rail_lift_width: float = 600.0
 
 @export_group("Wald")
 ## Grosse Wälder und offene Flächen: Wald steht, wo das Rauschen über dem Schwellwert liegt.
@@ -50,6 +68,9 @@ extends Resource
 ## Namen: Anfang × Ende, z. B. «Nuss» + «wil».
 @export var name_starts: PackedStringArray = []
 @export var name_ends: PackedStringArray = []
+## Weiter draussen (ab «regions_from») kommen diese dazu. Mehr Wörter = Namen wiederholen sich seltener.
+@export var far_name_starts: PackedStringArray = []
+@export var far_name_ends: PackedStringArray = []
 
 @export_group("Dörfer wachsen")
 ## Anteil der Dörfer, die es schon am ersten Spieltag gibt. Die anderen werden später gegründet.
@@ -103,6 +124,8 @@ func for_land(key: LandKey) -> WildlandData:
 	result.hill_noise = _shifted(hill_noise, key.seed - seed)
 	result.forest_noise = _shifted(forest_noise, key.seed - seed)
 	result.region_noise = _shifted(region_noise, key.seed - seed)
+	if key.layout != LandKey.LAYOUT_REGIONS:
+		result.regions_from = OLD_WORLD_EDGE
 	if key.layout == LandKey.LAYOUT_GRID:
 		result.village_chance = 0.85
 		result.lonely_chance = 0.85

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="LandRegion" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/land_region.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/tree_birch.tscn" id="t_birch"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/tree_leaf.tscn" id="t_leaf"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Birkenmoor"
+description = "Helle Birken, Torf und viele kleine Tümpel. Am Morgen liegt hier gern Nebel."
+name_starts = PackedStringArray("Birken", "Torf", "Kranich", "Irrlicht", "Frosch", "Binsen", "Nebel", "Wollgras")
+name_ends = PackedStringArray("moor", "ried", "moos", "sumpf")
+hill_amplitude = 15.0
+ground_height = 24.0
+golden_fields = 0.35
+forest_threshold = 0.0
+trees = Array[PackedScene]([ExtResource("t_birch"), ExtResource("t_birch"), ExtResource("t_birch"), ExtResource("t_leaf")])
+village_chance = 0.45
+lonely_chance = 0.2
+lake_chance = 0.95
+lake_radius = Vector2(18, 36)

@@ -203,6 +203,29 @@ entfernte Person gröber (halbe Meter). Auf ihrem eigenen Bildschirm bleibt trot
 Geprüft bis eine Million Kilometer weit draussen (`test_world_terrain.gd`, `test_native_core.gd`, `test_wild_planner.gd`). Genau bleibt es bis rund vier
 Millionen Kilometer.
 
+#### Gegenden
+
+Damit es auf einer langen Reise immer wieder Neues gibt, ist die Welt in Gegenden von rund 10 km geteilt (`LandRegions`). Zu Hause, bis 6 km ums
+Tannental, gelten die Grundwerte aus `wildland.tres`. Dahinter liegen sieben Arten, jede in einer eigenen Datei unter `data/world/regions/`:
+
+| Gegend | Was man dort findet |
+|---|---|
+| Hügelland | wie zu Hause |
+| Seenland | flach, viele grosse Seen, Laubbäume |
+| Hochalpen | hohe Gipfel mit Schnee, Lärchen, wenige Alpdörfer |
+| Tiefer Wald | fast nur Tannenwald, Dörfer sind selten |
+| Jurahöhen | hohe Weiden mit einzelnen grossen Bäumen, kaum Seen |
+| Kornland | Ebene mit goldenen Feldern und vielen Dörfern |
+| Birkenmoor | Birken und viele kleine Tümpel |
+
+- **Werte ändern:** In der Datei der Gegend stehen Höhe (`ground_height`), Hügel (`hill_amplitude`), Wald (`forest_threshold`, `trees`), goldene Felder
+  (`golden_fields`), Dörfer und Seen. Grösse und Übergang der Gegenden stehen in `wildland.tres` (`region_size`, `region_blend`, `regions_from`).
+- **Neue Gegend:** Datei kopieren, Werte ändern, in `wildland.tres` bei `regions` anfügen. Vorsicht: Danach liegen in allen Abenteuern die Gegenden anders.
+- **Verteilung:** Ein Ort gehört zum nächsten Mittelpunkt. Je sieben Quadrate nebeneinander sind verschieden, darum kommt man auf etwa 70 km durch jede Art.
+- **Weiche Grenzen:** Die Werte stehen alle 256 m fest und werden dazwischen gemischt. Bäume mischen sich an der Grenze einzeln.
+- **Alte Abenteuer** (vor E-133) haben Gegenden erst hinter dem früheren Rand bei 62 km, sonst läge ein Haus plötzlich am Hang (`LandKey.layout`).
+- Beim ersten Betreten gibt es ein Banner mit dem Eigennamen («Blauweiher») und Erfahrung (`region_xp`). Auf der Karte stehen die Namen in der Übersicht.
+
 ### Gelände rechnen
 
 Höhe an einem Punkt = Grundhöhe + Anstiege (`TerrainRamp`) + Hügel/Mulden (`TerrainHill`) − Bachrinnen +

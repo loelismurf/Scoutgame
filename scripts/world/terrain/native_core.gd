@@ -8,7 +8,7 @@
 class_name NativeCore
 extends RefCounted
 
-const FORMAT: int = 2  # wie in native/src/godot_bridge.cpp
+const FORMAT: int = 3  # wie in native/src/godot_bridge.cpp
 const LIBRARY: StringName = &"ScoutCore"
 
 ## Zum Vergleichen (Tests): false = alles mit GDScript rechnen.
@@ -42,7 +42,7 @@ static func describe(sampler: TerrainSampler, rect: Rect2, margin: float) -> Pac
 		numbers.append_array(noise.numbers if noise != null else PackedFloat64Array([0, 0, 0, 0, 0, 0]))
 	numbers.append_array([
 		data.size * 0.5, data.base_height, data.noise_amplitude, data.relief_amplitude,
-		planner != null, wild.hill_amplitude, wild.blend_width, wild.rail_z, wild.rail_flat_width, wild.rail_blend_width,
+		planner != null, wild.hill_amplitude, wild.blend_width, wild.rail_z, wild.rail_flat_width, wild.rail_blend_width, wild.rail_lift_width,
 		sampler._wild != null, wild.forest_threshold, forest != null])
 	_add_rect(numbers, forest.area if forest != null else Rect2())
 	numbers.append_array([
@@ -53,6 +53,8 @@ static func describe(sampler: TerrainSampler, rect: Rect2, margin: float) -> Pac
 	for ramp: TerrainRamp in data.ramps:
 		var direction: Vector2 = ramp.direction.normalized()
 		numbers.append_array([direction.x, direction.y, ramp.start, ramp.end, ramp.height])
+	numbers.append_array(planner.regions.nodes_around(sampler.origin.x + rect.position.x - margin, sampler.origin.y + rect.position.y - margin,
+		sampler.origin.x + rect.end.x + margin, sampler.origin.y + rect.end.y + margin) if planner != null else PackedFloat64Array([0, 0, 0, 0]))
 	var first: Vector2i = TerrainSampler.tile_key(rect.position.x - margin, rect.position.y - margin)
 	var last: Vector2i = TerrainSampler.tile_key(rect.end.x + margin, rect.end.y + margin)
 	numbers.append_array([first.x, first.y, last.x - first.x + 1, last.y - first.y + 1])

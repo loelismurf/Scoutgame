@@ -1644,7 +1644,7 @@ Vorlage für neue Einträge:
   entstehen. Dörfer liegen eher zufällig, haben aber immer eine Strasse.
 - **Eigene Zahl pro Abenteuer** ([Welt und Zonen](welt-und-zonen.md)): gewürfelt beim ersten Start, gespeichert in `world.json`, vom Server an alle geschickt.
   Das Tannental bleibt für alle gleich, denn dort spielt die Geschichte.
-- **62 km in jede Richtung** statt 2 km (seit E-133 ohne Rand). Wirklich unendlich geht nicht: Weiter draussen reicht die Rechengenauigkeit der Engine nicht mehr für ruhige Figuren.
+- **62 km in jede Richtung** statt 2 km (seit E-133 ohne Rand). Damals der Grund: Weiter draussen reichte die Rechengenauigkeit der Engine nicht mehr für ruhige Figuren.
 - **Strassennetz:** relative Nachbarschaft statt «nach Osten und Süden». Das Netz enthält immer den kürzesten Baum über alle Dörfer, darum kann keines
   abgeschnitten sein. Geprüft wird das für mehrere Länder.
 - **Lücken im Belag** waren der häufigste Grund, warum Strassen unterbrochen aussahen (rund 700 Stellen allein beim Tannental): Der Boden ragte durch die
@@ -1756,3 +1756,17 @@ Vorlage für neue Einträge:
 - Alternativen: Godot mit 64 Bit selbst bauen (eigene Engine pflegen, langsamer, Grafikkarten rechnen trotzdem mit 32 Bit); alle Positionen im Spiel mit 64 Bit
   (Physik, Zeichnen und Animation von Godot nehmen sie nicht an); die Welt hinter dem Rand wiederholen (man fände dieselben Dörfer wieder).
 - Folgen: Wer eine Position speichert, verschickt oder aus `data/` liest, muss umrechnen.
+
+## E-134: Gegenden, mehr Dorfnamen und ein Weg zurück ans Ende der Reise
+
+- Datum: 2026-12-29
+- Entscheid (Entwickler, zusammen mit E-133): Eine endlose Welt lohnt sich nur, wenn unterwegs Neues kommt. Rund alle 10 km beginnt eine andere Gegend
+  ([Welt und Zonen](welt-und-zonen.md#gegenden)).
+- **Sieben Arten statt reiner Zufall:** Jede Gegend hat einen klaren Charakter und einen Namen. Bei zufällig gemischten Werten sähe am Ende alles ähnlich aus.
+- **Alte Abenteuer** behalten ihr Land bis zum früheren Rand bei 62 km.
+- **Dorfnamen:** Ausserhalb der Heimat gibt es 80 Anfänge und 31 Endungen statt 26 und 10. Auf 1300 km geradeaus sind über 85 % der Namen einmalig, vorher waren
+  es 779 verschiedene auf 1650 km.
+- **«/zurück»** bringt einen dorthin, wo man zuletzt mit einem Befehl von weit her abgereist ist. Wer nach zehn Stunden Wanderung kurz heim will, verliert nichts.
+  Abstecher von zu Hause nach Lindwil überschreiben die Stelle nicht.
+- Alternativen: Schnellreise zu jedem entdeckten Dorf (nimmt der Reise den Sinn); grosse Klimazonen wie Wüste oder Dschungel (passt nicht zum Pfadi-Thema).
+- Folgen: Werte für Hügel, Wald, Seen und Dörfer nie direkt aus `WildlandData` lesen, sondern über `LandRegions` für die Stelle fragen.

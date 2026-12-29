@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="LandRegion" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/land_region.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/world/common/tree_pine.tscn" id="t_pine"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/tree_pine_tall.tscn" id="t_tall"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Tiefer Wald"
+description = "Wald, so weit man sieht. Dörfer sind selten – nimm eine Lampe und genug Proviant mit."
+name_starts = PackedStringArray("Finster", "Wolfs", "Eulen", "Moos", "Dachs", "Farn", "Raben", "Pilz")
+name_ends = PackedStringArray("wald", "holz", "tannen", "forst")
+hill_amplitude = 34.0
+ground_height = 24.0
+forest_threshold = -0.42
+trees = Array[PackedScene]([ExtResource("t_pine"), ExtResource("t_tall"), ExtResource("t_pine")])
+village_chance = 0.5
+lonely_chance = 0.15
+lake_chance = 0.35
+lake_radius = Vector2(28, 50)

@@ -264,7 +264,8 @@ func answer_ask(is_yes: bool) -> void:
 	_simple_action(&"ask", [is_yes])
 
 
-## Reisen (scripts/coop/travel_service.gd): "home" nach Hause · "village" nach Lindwil · "visit" zu dieser Person.
+## Reisen (scripts/coop/travel_service.gd): "home" nach Hause · "village" nach Lindwil · "visit" zu dieser Person ·
+## "back" dorthin, wo man zuletzt heimgereist ist.
 func travel(where: String, person: String = "") -> void:
 	_simple_action(&"travel", [where, person])
 
@@ -757,6 +758,7 @@ func _run_action(player_id: int, action: StringName, args: Array) -> RequestResu
 				"home": return Server.travel.request_home(player_id)
 				"village": return Server.travel.request_village(player_id)
 				"visit": return Server.travel.request_visit(player_id, args[1])
+				"back": return Server.travel.request_back(player_id)
 			return refused
 		&"map_mark":
 			var marked: WorldPosition = WorldPosition.from_list(args[0]) if args.size() == 1 else null
@@ -1314,6 +1316,8 @@ func _receive_discovery(discovery_id: String) -> void:
 	var world: GameWorld = get_tree().get_first_node_in_group(GameWorld.GROUP) as GameWorld
 	if discovery == null and world != null:  # ein Dorf im offenen Land steht in keiner Datei
 		discovery = world.village_discovery(discovery_id)
+		if discovery == null:
+			discovery = world.region_discovery(discovery_id)
 	if discovery != null:
 		discovered.emit(discovery)
 

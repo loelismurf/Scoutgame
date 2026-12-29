@@ -71,6 +71,48 @@ func test_not_at_the_start_and_not_with_a_burning_fire() -> void:
 	assert_true(Server.travel.request_village(ME).ok)
 
 
+## Nach einer langen Wanderung kurz heim und wieder zurück an dieselbe Stelle, auch nach dem Speichern.
+func test_back_to_the_end_of_a_long_walk() -> void:
+	var config: TravelConfig = TravelService.CONFIG
+	Server.travel.now_override = 1_000_000
+	assert_false(Server.travel.request_back(ME).ok, "noch nirgends gewesen")
+	var goal := WorldPosition.new(1_250_000.5, 0.0, -30_000.25)
+	_player.restore_at(_world.ground_at(goal, 0.1), 0.0)
+	await wait_physics_frames(3)
+	var steps: Array[String] = ["/haus", "/lindwil"]
+	for step: String in steps:
+		ChatCommands.run(step)
+		await wait_physics_frames(3)
+		Server.travel.now_override += int(config.pause_seconds * 1000.0)
+	assert_lt(WorldPosition.of(_player.global_position).x, 1000.0, "daheim")
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(Server.get_state(ME).to_dict()))
+	Server.get_state(ME).way_back = null
+	Server.get_state(ME).load_from_dict(saved)
+	ChatCommands.run("/zurück")
+	await wait_physics_frames(3)
+	assert_lt(WorldPosition.of(_player.global_position).flat_distance_to(goal), 1.0, "der Abstecher nach Lindwil zählt nicht")
+	assert_lt(_player.global_position.length(), 6000.0, "die Szene ist nachgerückt")
+
+
+## Wer zum ersten Mal in eine neue Gegend kommt, bekommt einmal eine Meldung und Erfahrung.
+func test_a_new_region_is_a_discovery() -> void:
+	var regions: LandRegions = _world.streamer.sampler.planner.regions
+	var middle: WorldPosition = regions.middle_of(Vector2i(3, 2))
+	var found: Array[DiscoveryData] = []
+	var listen: Callable = func(discovery: DiscoveryData) -> void: found.append(discovery)
+	Client.discovered.connect(listen)
+	_player.restore_at(_world.ground_at(middle, 0.1), 0.0)
+	await wait_physics_frames(3)
+	Server.exploration.tick()
+	_player.restore_at(_world.ground_at(middle.moved(Vector3(200, 0, 0)), 0.1), 0.0)
+	await wait_physics_frames(3)
+	Server.exploration.tick()
+	Client.discovered.disconnect(listen)
+	assert_eq(found.map(func(discovery: DiscoveryData) -> String: return discovery.id), ["gegend_3_2"])
+	assert_eq(Server.get_state(ME).progression.get_stat(LandRegions.COUNTER), 1)
+	assert_eq(_world.region_discovery("gegend_3_2").display_name, found[0].display_name, "auch ein Gast bekommt den Namen")
+
+
 func test_a_visit_needs_a_yes() -> void:
 	_sync.server_add_player(GUEST, "Dachs", "")
 	var place: Vector3 = _world.ground_position(Vector3(4, 0, 100), 0.1)

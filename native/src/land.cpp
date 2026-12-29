@@ -20,6 +20,9 @@ const double LOT_CLEARANCE = 1.5;
 const double BASIN_SHARE = 0.62;
 const double SOFT_EDGE = 0.12;
 const double ROUGH_EDGE = 0.3;
+// Wie in LandRegions.
+const double REGION_NODE = 256.0;
+const int REGION_HILLS = 0, REGION_LIFT = 1, REGION_FOREST = 2, REGION_FIELDS = 3, REGION_VALUES = 4;
 
 // Wie die gleichnamigen Funktionen in GDScript.
 double clampf(double value, double low, double high) {
@@ -300,6 +303,7 @@ Land::Land(const Engine &engine_functions, const double *numbers, void *const no
 	rail_z = in.number();
 	rail_flat_width = in.number();
 	rail_blend_width = in.number();
+	rail_lift_width = in.number();
 	has_wild = in.yes();
 	forest_threshold = in.number();
 	has_forest = in.yes();
@@ -323,6 +327,14 @@ Land::Land(const Engine &engine_functions, const double *numbers, void *const no
 		ramp.start = in.number();
 		ramp.end = in.number();
 		ramp.height = in.number();
+	}
+	first_node_x = in.whole();
+	first_node_z = in.whole();
+	nodes_x = in.whole();
+	nodes_z = in.whole();
+	region_nodes.resize((size_t)nodes_x * nodes_z * REGION_VALUES);
+	for (double &value : region_nodes) {
+		value = in.number();
 	}
 	first_tile_x = in.whole();
 	first_tile_z = in.whole();
@@ -474,6 +486,19 @@ double Land::hill_height(const Tile &tile, double x, double z) const {
 	return height;
 }
 
+// LandRegions.hills, forest_threshold und golden_fields: ein Wert der Gegend; (x, z) ab der Mitte der Welt
+double Land::region(double x, double z, int which) const {
+	double column = std::floor(x / REGION_NODE), row = std::floor(z / REGION_NODE);
+	double along = x / REGION_NODE - column, across = z / REGION_NODE - row;
+	int left = std::min(std::max((int)(column - first_node_x), 0), nodes_x - 2);
+	int top = std::min(std::max((int)(row - first_node_z), 0), nodes_z - 2);
+	const double *upper = &region_nodes[((size_t)top * nodes_x + left) * REGION_VALUES + which];
+	const double *lower = upper + (size_t)nodes_x * REGION_VALUES;
+	double above = upper[0] + (upper[REGION_VALUES] - upper[0]) * along;
+	double below = lower[0] + (lower[REGION_VALUES] - lower[0]) * along;
+	return above + (below - above) * across;
+}
+
 // WildPlanner.hills_at; (x, z) ab der Mitte der Welt
 double Land::wild_hills(double x, double z) const {
 	double out = std::max(std::fabs(x), std::fabs(z)) - core;
@@ -481,8 +506,10 @@ double Land::wild_hills(double x, double z) const {
 		return 0.0;
 	}
 	double amount = smoothstep(0.0, blend_width, out);
-	amount *= smoothstep(rail_flat_width, rail_flat_width + rail_blend_width, std::fabs(z - rail_z));
-	return noise(hill_noise, x, z) * hill_amplitude * amount;
+	double from_rail = std::fabs(z - rail_z);
+	amount *= smoothstep(rail_flat_width, rail_flat_width + rail_blend_width, from_rail);
+	double lift = smoothstep(rail_flat_width, rail_flat_width + rail_lift_width, from_rail);
+	return noise(hill_noise, x, z) * region(x, z, REGION_HILLS) * amount + region(x, z, REGION_LIFT) * lift;
 }
 
 void Land::height_grid(const Grid &grid, float *heights) const {
@@ -510,7 +537,7 @@ double Land::wild_forest(const Tile &tile, double x, double z) const {
 		return -1.0;
 	}
 	double world_x = x + origin_x, world_z = z + origin_z;
-	double value = noise(forest_noise, world_x, world_z) + edge_noise(x, z) * 0.3 - forest_threshold;
+	double value = noise(forest_noise, world_x, world_z) + edge_noise(x, z) * 0.3 - region(world_x, world_z, REGION_FOREST);
 	double near = 1.0 - smoothstep(0.0, 130.0, std::max(std::fabs(world_x), std::fabs(world_z)) - core);
 	if (near > 0.0) {
 		bool wooded = world_x < -core || world_z < -core * 0.4;
@@ -593,8 +620,14 @@ void Land::paint(float *weights, int index, double amount) const {
 void Land::paint_ground(float *weights, const Tile &tile, double x, double z, double height, double slope) const {
 	std::memset(weights, 0, sizeof(float) * GROUND_LAYERS);
 	paint(weights, ground, 1.0);
-	paint(weights, forest_floor, forest_amount(tile, x, z));
-	paint(weights, high_ground, smoothstep(high_ground_height - blend_height, high_ground_height + blend_height, height));
+	double forest = forest_amount(tile, x, z);
+	paint(weights, forest_floor, forest);
+	double dry = smoothstep(high_ground_height - blend_height, high_ground_height + blend_height, height);
+	double fields = has_planner ? region(x + origin_x, z + origin_z, REGION_FIELDS) : 0.0;
+	if (fields > 0.0) {
+		dry = std::max(dry, fields * smoothstep(-0.03, 0.03, edge_noise(x, z)) * (1.0 - forest));
+	}
+	paint(weights, high_ground, dry);
 	paint(weights, steep, smoothstep(steep_angle - blend_angle, steep_angle + blend_angle, slope));
 	double white = smoothstep(snow_height - blend_height, snow_height + blend_height, height);
 	if (white > 0.0) {

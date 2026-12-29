@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="LandRegion" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/land_region.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/tree_leaf.tscn" id="t_leaf"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/tree_maple.tscn" id="t_maple"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/tree_pine_tall.tscn" id="t_tall"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Jurahöhen"
+description = "Hohe Weiden mit einzelnen grossen Bäumen und weitem Blick. Hier oben leben viele Kühe und Pferde."
+name_starts = PackedStringArray("Kalk", "Enzian", "Glocken", "Rossen", "Hoch", "Wind", "Ahorn", "Distel")
+name_ends = PackedStringArray("weiden", "höhen", "rücken", "fluh")
+hill_amplitude = 46.0
+ground_height = 46.0
+forest_threshold = 0.2
+trees = Array[PackedScene]([ExtResource("t_maple"), ExtResource("t_leaf"), ExtResource("t_tall")])
+village_chance = 0.75
+lonely_chance = 0.35
+lake_chance = 0.12
+lake_radius = Vector2(26, 44)

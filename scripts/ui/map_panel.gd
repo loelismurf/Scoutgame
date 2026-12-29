@@ -18,6 +18,8 @@ const MAX_SIZE: float = 600.0
 const MIN_SIZE: float = 300.0
 const TARGET_ICON: Texture2D = preload("res://assets/icons/map/ziel.svg")
 const SITE_ICON: Texture2D = preload("res://assets/icons/map/fundort.svg")
+const REGION_FONT_SIZE: int = 24
+const REGION_COLOR := Color(0.3, 0.24, 0.16, 0.75)
 const PLACE_ICON_SIZE: float = 22.0
 const MARK_SIZE: float = 30.0
 const INK_COLOR: Color = Color(0.15, 0.12, 0.1)
@@ -336,6 +338,8 @@ func _draw_map() -> void:
 	_draw_fog()
 	_draw_grid(font)
 	_draw_labels(map, font)
+	if _level() > 0:
+		_draw_regions(font)
 	if map.show_villages or _level() == 0:
 		_draw_villages(font)
 	if map.show_npcs:
@@ -419,6 +423,31 @@ func _draw_labels(map: MapData, font: Font) -> void:
 		_draw_text(font, point - Vector2(width * 0.5, 0), place, 15, INK_COLOR)
 		if map.label_icons.has(place):
 			_draw_mark(map.label_icons[place], point - Vector2(0, 14 + PLACE_ICON_SIZE * 0.5), PLACE_ICON_SIZE)
+
+
+# Namen der Gegenden, in denen man schon war, gross und blass über dem Land.
+func _draw_regions(font: Font) -> void:
+	for mark: Dictionary in region_marks():
+		var point: Vector2 = to_panel(mark["place"])
+		var width: float = font.get_string_size(mark["label"], HORIZONTAL_ALIGNMENT_LEFT, -1, REGION_FONT_SIZE).x
+		_draw_text(font, point - Vector2(width * 0.5, 0), mark["label"], REGION_FONT_SIZE, REGION_COLOR, 6)
+
+
+## Entdeckte Gegenden, deren Mitte im Ausschnitt liegt: je {place (Vector2 in der Szene), label}.
+func region_marks() -> Array[Dictionary]:
+	var marks: Array[Dictionary] = []
+	var world: GameWorld = _world()
+	var state: PlayerState = Client.get_state()
+	if world == null or state == null or world.streamer.sampler.planner == null:
+		return marks
+	var regions: LandRegions = world.streamer.sampler.planner.regions
+	for key: String in state.progression.stats:
+		var cell: Vector2i = LandRegions.cell_of(key.trim_prefix("discovery:"))
+		if cell != LandRegions.NO_CELL:
+			var place: Vector2 = regions.middle_of(cell).flat_scene()
+			if visible_area().has_point(place):
+				marks.append({"place": place, "label": regions.name_of(cell)})
+	return marks
 
 
 # Kreuz an der zuletzt angeklickten Stelle.

@@ -205,8 +205,11 @@ func _bake_layers() -> void:
 	_layers = world_data.scatter_layers + _extra_layers()
 	_layer_stages.clear()
 	_layer_scenes.clear()
+	var regions: Array[LandRegion] = []
+	if world_data.wildland != null:
+		regions = world_data.wildland.regions
 	for layer: ScatterLayer in _layers:
-		var scenes: Array = layer.scenes.map(_shown_scene)
+		var scenes: Array = layer.all_scenes(regions).map(_shown_scene)
 		_layer_scenes.append(scenes)
 		_layer_stages.append(scenes.map(func(scene: PackedScene) -> Array: return MeshBaker.bake(scene)))
 

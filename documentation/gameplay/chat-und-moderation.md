@@ -30,6 +30,7 @@ Ein Text, der mit `/` beginnt, ist ein Befehl. Er geht nie als Nachricht hinaus 
 | `/haus` (auch `/heim`, `/home`) | zum eigenen Haus, ohne Haus zu Tante Vreni |
 | `/lindwil` (auch `/lindenwald`, `/dorf`) | auf den Dorfplatz von Lindwil |
 | `/besuch Name` (auch `/zu`, `/tp`) | zu einer Person, wenn sie Ja sagt |
+| `/zurück` (auch `/zurueck`, `/back`) | dorthin, wo man zuletzt von weit her heimgereist ist |
 | `/ja`, `/nein` | eine Frage beantworten, wie mit den Tasten T und U |
 | `/hilfe` | Liste der Befehle |
 

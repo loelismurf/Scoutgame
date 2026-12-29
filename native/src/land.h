@@ -151,6 +151,7 @@ private:
 	double ramp_height(double x, double z) const;
 	double hill_height(const Tile &tile, double x, double z) const;
 	double wild_hills(double x, double z) const;
+	double region(double x, double z, int which) const;
 	double edge_noise(double x, double z) const;
 	bool is_wild(double x, double z) const;
 	double wild_forest(const Tile &tile, double x, double z) const;
@@ -167,12 +168,14 @@ private:
 	double origin_x, origin_z;  // Bezugspunkt: x und z überall sonst zählen ab hier
 	double core, base_height, noise_amplitude, relief_amplitude;
 	bool has_planner, has_wild, has_forest;
-	double hill_amplitude, blend_width, rail_z, rail_flat_width, rail_blend_width, forest_threshold;
+	double hill_amplitude, blend_width, rail_z, rail_flat_width, rail_blend_width, rail_lift_width, forest_threshold;
 	Rect forest_area;
 	double forest_edge;
 	int layer_count, ground, forest_floor, high_ground, steep, snow, shore;
 	double blend_height, blend_angle, high_ground_height, steep_angle, snow_height;
 	std::vector<Ramp> ramps;
+	int first_node_x, first_node_z, nodes_x, nodes_z;
+	std::vector<double> region_nodes;  // LandRegions.nodes_around: REGION_VALUES Zahlen pro Punkt, Zeile für Zeile
 	int first_tile_x, first_tile_z, tiles_x, tiles_z;
 	std::vector<Tile> tiles;
 };

@@ -27,6 +27,8 @@ var pfadiname: String = ""
 ## Stummgeschaltete und blockierte Spieler (Konto-IDs). Blockieren wirkt in beide Richtungen.
 var muted: Array[String] = []
 var blocked: Array[String] = []
+## Hier war diese Person, bevor sie zuletzt mit einem Befehl von weit her gereist ist (null = nirgends). Für «/zurück».
+var way_back: WorldPosition = null
 ## Was diese Person selbst entdeckt hat (Nebel auf der Karte). Steht wie die Position neben dem Zustand in der Spielerdatei
 ## (SaveSession), damit nicht jede Buchung die ganze Karte mitschreibt.
 var explored: ExploredMap = ExploredMap.new()
@@ -50,7 +52,8 @@ func to_dict() -> Dictionary:
 	return {"inventory": inventory.to_dict(), "chest": chest.to_compact_dict(), "quests": quest_log.to_dict(), "progression": progression.to_dict(),
 		"needs": needs.to_dict(), "deed_board": deed_board.to_dict(),
 		"camp": camp.to_dict(), "story_thread": story_thread.to_dict(), "wardrobe": wardrobe.to_dict(), "tack": tack.duplicate(),
-		"pfadiname": pfadiname, "muted": muted.duplicate(), "blocked": blocked.duplicate()}
+		"pfadiname": pfadiname, "muted": muted.duplicate(), "blocked": blocked.duplicate(),
+		"way_back": way_back.to_list() if way_back != null else []}
 
 
 func load_from_dict(data: Dictionary) -> void:
@@ -66,5 +69,6 @@ func load_from_dict(data: Dictionary) -> void:
 	story_thread.load_from_dict(data.get("story_thread", {}))
 	wardrobe.load_from_dict(data.get("wardrobe"))
 	pfadiname = String(data.get("pfadiname", ""))
+	way_back = WorldPosition.from_list(data.get("way_back"))
 	muted.assign(data.get("muted", []).map(func(value: Variant) -> String: return String(value)))
 	blocked.assign(data.get("blocked", []).map(func(value: Variant) -> String: return String(value)))

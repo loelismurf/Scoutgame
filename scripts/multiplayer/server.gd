@@ -920,6 +920,12 @@ func request_discover(player_id: int, spot: DiscoverySpot) -> RequestResult:
 	if discovery.counter == Settlement.COUNTER and _last_villages.get(player_id, "") != discovery.id:
 		_last_villages[player_id] = discovery.id  # hinaus und wieder hinein ist kein anderes Dorf
 		_process_quest_event(player_id, QuestEvent.new(QuestEvent.VILLAGE_VISITED, discovery.id))
+	return discover(player_id, discovery)
+
+
+## Bucht eine Entdeckung, wenn sie für diese Person neu ist. Der Aufrufer hat geprüft, dass sie wirklich dort ist.
+func discover(player_id: int, discovery: DiscoveryData) -> RequestResult:
+	var state: PlayerState = get_state(player_id)
 	var key: String = "discovery:" + discovery.id
 	if state.progression.get_stat(key) > 0:
 		return RequestResult.failure("Schon entdeckt.")  # still: kein Hinweis bei jedem Vorbeigehen

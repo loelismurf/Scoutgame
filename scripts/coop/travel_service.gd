@@ -1,4 +1,5 @@
-# Reisen mit einem Befehl im Chat (E-131): nach Hause, nach Lindwil oder zu einem Mitspieler, der zustimmt. Zugriff: Server.travel.
+# Reisen mit einem Befehl im Chat (E-131): nach Hause, nach Lindwil, zu einem Mitspieler, der zustimmt, oder
+# zurück an die Stelle, von der man zuletzt heimgereist ist. Zugriff: Server.travel.
 #
 # Reisen kann man nur aus der offenen Welt, nicht mitten in einer Szene der Geschichte, und nicht, solange man die Feuerwache hat.
 # Ein Pferd bleibt stehen, wo es ist, ein Kanu geht zurück an den Steg. Werte und Orte: data/balancing/travel.tres.
@@ -41,6 +42,19 @@ func request_village(player_id: int) -> RequestResult:
 		return refused
 	_go(player_id, WorldPosition.new(CONFIG.village_place.x, 0.0, CONFIG.village_place.y), deg_to_rad(CONFIG.village_yaw))
 	_server._notify(player_id, _tr("Du bist auf dem Dorfplatz von Lindwil."))
+	return RequestResult.success()
+
+
+## Zurück dorthin, wo man zuletzt mit einem Befehl abgereist ist. So geht eine lange Wanderung weiter, wo sie aufgehört hat.
+func request_back(player_id: int) -> RequestResult:
+	var refused: RequestResult = _check(player_id)
+	if refused != null:
+		return refused
+	var place: WorldPosition = _server.get_state(player_id).way_back
+	if place == null:
+		return _server._fail(player_id, _tr("Es gibt noch keinen Ort zum Zurückkehren. Das Spiel merkt ihn sich, wenn du von weit her heimreist."))
+	_go(player_id, place, 0.0)
+	_server._notify(player_id, _tr("Weiter geht's, wo du aufgehört hast."))
 	return RequestResult.success()
 
 
@@ -97,12 +111,24 @@ func _check(player_id: int) -> RequestResult:
 
 func _go(player_id: int, place: WorldPosition, yaw: float, on_ground: bool = true) -> void:
 	_last[player_id] = _now()
+	var from: WorldPosition = WorldPosition.of(_server.get_player_node(player_id).global_position)
+	if from.flat_distance_to(place) >= CONFIG.way_back_distance and not _is_easy_to_reach(player_id, from):
+		_server.get_state(player_id).way_back = from
 	_server.horses.force_dismount(player_id)
 	_server.boats.force_leave(player_id)
 	var world := _server.get_tree().get_first_node_in_group(GameWorld.GROUP) as GameWorld
 	if world != null and on_ground:
 		place = world.ground_at(place, 0.1)
 	_server.teleport_player(player_id, place, yaw)
+
+
+# Kommt man mit «/haus» oder «/lindwil» sowieso wieder hierher? Dann bleibt der Ort der langen Wanderung gemerkt.
+func _is_easy_to_reach(player_id: int, place: WorldPosition) -> bool:
+	var plot: HomePlot = HomeService.plot_of(_server.get_tree(), Permissions.player_owner(_server.get_state(player_id).account_id))
+	if plot != null and plot.world_gate(0.0).flat_distance_to(place) < CONFIG.way_back_distance:
+		return true
+	return [CONFIG.village_place, CONFIG.first_home_place].any(func(stop: Vector2) -> bool:
+		return WorldPosition.new(stop.x, 0.0, stop.y).flat_distance_to(place) < CONFIG.way_back_distance)
 
 
 # Ein freier Platz neben einer Person, sonst genau bei ihr (im Haus stünde man sonst in der Wand).

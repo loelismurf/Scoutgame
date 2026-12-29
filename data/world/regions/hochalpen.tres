@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="LandRegion" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/land_region.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/tree_larch.tscn" id="t_larch"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/tree_pine_tall.tscn" id="t_tall"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Hochalpen"
+description = "Hohe Gipfel, auf denen auch im Sommer Schnee liegt. Hier wohnen nur wenige Leute, und die Wege sind steil."
+name_starts = PackedStringArray("Gemsen", "Adler", "Firn", "Wetter", "Gletscher", "Murmel", "Silber", "Donner")
+name_ends = PackedStringArray("hörner", "alpen", "gipfel", "spitzen")
+hill_amplitude = 92.0
+ground_height = 80.0
+forest_threshold = -0.02
+trees = Array[PackedScene]([ExtResource("t_tall"), ExtResource("t_larch"), ExtResource("t_larch")])
+village_chance = 0.6
+lonely_chance = 0.25
+lake_chance = 0.5
+lake_radius = Vector2(24, 44)

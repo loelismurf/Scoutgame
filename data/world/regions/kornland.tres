@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="LandRegion" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/land_region.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/tree_leaf.tscn" id="t_leaf"]
+[ext_resource type="PackedScene" path="res://scenes/world/nature/tree_maple.tscn" id="t_maple"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Kornland"
+description = "Weite, offene Ebene mit vielen Dörfern. Auf den geraden Strassen kommt man schnell vorwärts."
+name_starts = PackedStringArray("Hafer", "Roggen", "Korn", "Garben", "Mohn", "Ähren", "Mühlen", "Spreuer")
+name_ends = PackedStringArray("felder", "ebene", "land", "zelgen")
+hill_amplitude = 9.0
+ground_height = 14.0
+golden_fields = 1.0
+forest_threshold = 0.4
+trees = Array[PackedScene]([ExtResource("t_leaf"), ExtResource("t_maple")])
+village_chance = 1.0
+lonely_chance = 0.8
+lake_chance = 0.3
+lake_radius = Vector2(30, 55)

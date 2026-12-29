@@ -54,6 +54,10 @@ enum InWildland {
 
 ## Wächst die Schicht auch im offenen Land rund ums Tannental?
 @export var in_wildland: InWildland = InWildland.NO
+## Im offenen Land wachsen statt der eigenen «scenes» die Bäume der Gegend (LandRegion.trees), wenn sie welche nennt.
+@export var follows_region: bool = false
+## Wächst in den Gegenden nur, wo einer dieser Bäume vorkommt, z. B. junge Tannen nicht im Birkenmoor (leer = überall).
+@export var grows_with: Array[PackedScene] = []
 
 @export_group("Am und im See")
 ## Wassertiefe (von, bis), in der die Schicht wächst: (−0.2, 0.7) = Uferstreifen für Schilf. (0, 0) = an Land.
@@ -71,6 +75,17 @@ func is_small_plant() -> bool:
 ## Reine Zier ohne Kollision und Ertrag? Sie darf je nach Grafikprofil fehlen und weicht Sammelstellen aus (keeps_free).
 func is_decoration() -> bool:
 	return collision_radius <= 0.0 and harvest == null
+
+
+## Alle Szenen, die in dieser Schicht vorkommen können: zuerst die eigenen, dann die der Gegenden.
+func all_scenes(regions: Array[LandRegion]) -> Array[PackedScene]:
+	var result: Array[PackedScene] = scenes.duplicate()
+	if follows_region:
+		for region: LandRegion in regions:
+			for tree: PackedScene in region.trees:
+				if not result.has(tree):
+					result.append(tree)
+	return result
 
 
 ## Gehört die Schicht an oder in einen See?
