@@ -1,6 +1,6 @@
 # Bauen: heute und Zielbild
 
-Stand: 2026-12-25. Entscheidung: [E-046](../architecture/entscheidungen.md).
+Stand: 2026-12-29. Entscheidungen: [E-046, E-096 und E-155](../architecture/entscheidungen.md).
 
 - **Teil 1** beschreibt, was im Spiel **ist**.
 - **Teil 2** beschreibt, was **werden soll**: Eigenheim, Vereinsheim und Lager, dazu Dörfer, die von
@@ -15,7 +15,8 @@ Stand: 2026-12-25. Entscheidung: [E-046](../architecture/entscheidungen.md).
 
 ## 1.1 Kurz gesagt
 
-Gebaut wird **überall, wo Platz ist** (E-096). Feste Bauzonen gibt es nicht. Die Vorschau zeigt grün oder rot und sagt, warum es an
+Gebaut wird **nur auf eigenem Grund** (E-155): auf dem eigenen Grundstück und auf dem Gelände der Abteilung, bei der man Mitglied ist.
+Das Grundstück selbst steckt man fast überall im Land ab. Die Vorschau zeigt grün oder rot und sagt, warum es an
 einer Stelle nicht geht. Der Server prüft mit denselben Regeln:
 
 | Nicht erlaubt | Wert zum Verändern (`data/balancing/rules.tres`) |
@@ -27,24 +28,24 @@ einer Stelle nicht geht. Der Server prüft mit denselben Regeln:
 | In der Dorfmitte und wo ein Dorf noch Häuser plant | `village_center_gap` |
 | Auf fremden Grundstücken und Abteilungsplätzen, im Lager von jemand anderem, auf anderen Bauten und Bäumen | – |
 
-- **Wo man darf (E-098):** auf öffentlichem Land, auf dem eigenen Eigenheim-Grundstück, beim Pfadiheim der Abteilung, der man beigetreten ist,
-  und auf deren Platz. Auf dem Grundstück: Taste B, dann «Andere Bauten». Der Bau gehört dann zum Heim, und wer dort bauen darf, darf ihn auch
-  abbauen. Vor einem Umzug räumt man sie weg.
+- **Wo man darf:** auf dem eigenen Eigenheim-Grundstück, beim Pfadiheim der eigenen Abteilung und auf ihrem Platz. Auf dem Grundstück:
+  Taste B, dann «Andere Bauten». Der Bau gehört dann zum Heim, und wer dort bauen darf, darf ihn auch abbauen. Vor einem Umzug räumt man sie weg.
+- **Ausnahmen:** Lagerbauten stehen im eigenen Lager, das Baumhaus an seinem Baumhaus-Baum. Grundstücke und Lager steckt man überall im Land ab
+  ([Heime](heime.md)).
+- **Bestehende Bauten** auf freiem Land bleiben stehen. Man kann sie benutzen und abbauen.
 - **Obergrenze:** 30 Bauten pro Person und 30 pro Abteilung (`max_buildings`). Heime und Lagerbauten zählen nicht.
-- **Für die Abteilung bauen:** Haken im Baumenü, sichtbar für alle Rollen mit `can_build`. Der Bau gehört dann der Abteilung.
 - **Abteilungsplätze:** Die vier Plätze auf der Abteilungswiese bleiben als Fahnenplätze. Was dort steht, gehört immer der Abteilung.
-- **Ausnahmen:** Baumhäuser brauchen einen Baumhaus-Baum. Eigenheim und Pfadiheim steckt man als Grundstück ab, auch überall im Land: [Heime](heime.md).
 
 ## 1.2 Was man bauen kann
 
 | Bau | Kosten | Grundfläche | Wo | Besonderes |
 |---|---|---|---|---|
-| Sitzbank | 6 Holz, 2 Bretter | 1,8 × 0,7 m | überall | sofort fertig |
-| Feuerstelle | 10 Steine, 4 Holz | 1,6 × 1,6 m | überall | sofort fertig, zum Kochen |
+| Sitzbank | 6 Holz, 2 Bretter | 1,8 × 0,7 m | eigener Grund | sofort fertig |
+| Feuerstelle | 10 Steine, 4 Holz | 1,6 × 1,6 m | eigener Grund | sofort fertig, zum Kochen |
 | Nähtisch | 4 Holz, 4 Bretter, 2 Nägel | 1,6 × 0,9 m | Heim | sofort fertig, für Blachen, Decken und Wimpel |
-| Waldhütte | 60 Holz, 20 Bretter, 10 Seile, 6 Steine | 5,4 × 5,4 m | überall | 4 Etappen, Baukunst Stufe 4 |
+| Waldhütte | 60 Holz, 20 Bretter, 10 Seile, 6 Steine | 5,4 × 5,4 m | eigener Grund | 4 Etappen, Baukunst Stufe 4 |
 | Baumhaus | 80 Holz, 40 Bretter, 20 Seile, 10 Nägel | 4,4 × 4,4 m | Baumhaus-Baum | 4 Etappen, Baukunst Stufe 6 |
-| Aussichtsturm | 120 Holz, 60 Bretter, 30 Seile, 20 Steine | 5,2 × 5,2 m | überall | 5 Etappen, Baukunst Stufe 8 |
+| Aussichtsturm | 120 Holz, 60 Bretter, 30 Seile, 20 Steine | 5,2 × 5,2 m | eigener Grund | 5 Etappen, Baukunst Stufe 8 |
 | Lagerplatz | nichts | 22 × 22 m | überall | Hier steht dein Lager, nur während eines Lagers (1.4) |
 | Zweierzelt | 2 Blachen, 4 Zeltpflöcke | 2,1 × 2,4 m | Lager | sofort fertig |
 | Gruppenzelt | 4 Blachen, 8 Zeltpflöcke, 1 Seil | 7 × 7 m | Lager | sofort fertig |
@@ -61,9 +62,9 @@ Umkreis des eigenen Lagerplatzes, solange das Lager läuft (siehe 1.4). «Heim»
 Abteilung oder auf ihrem Platz.
 
 **Das Baumenü richtet sich nach dem Ort (E-125):** Beim Lager stehen die Lagerbauten zuvorderst, beim Heim der Nähtisch (und das Heim-Fenster mit
-allen Möbeln), im Freien gibt es Bauten für überall und die Grundstücke. Regeln: `scripts/building/build_place.gd`.
+allen Möbeln), im Freien nur die Grundstücke und das Baumhaus. Regeln: `scripts/building/build_place.gd`.
 
-Ob ein Bau frei steht, zum Lager oder zum Heim gehört, legt `allowed_in` in `data/buildings/*.tres` fest. Die Hängebrücke steht nicht im Baumenü.
+Ob ein Bau auf jeden eigenen Grund, zum Lager oder zum Heim gehört, legt `allowed_in` in `data/buildings/*.tres` fest. Die Hängebrücke steht nicht im Baumenü.
 
 ## 1.3 Ablauf
 
@@ -143,7 +144,7 @@ Veränderbare Werte: Kosten, Grundfläche und Stufe in `data/buildings/`, `max_b
    ihre Bauten nicht entfernen. Die Quests «Eine Bank vor dem Haus» und «Eine eigene Feuerstelle» brauchen aber
    freien Platz.
 3. **Lagerbauten bleiben stehen:** behoben (E-069, siehe 1.4).
-4. **Abteilungsplätze sind klein:** behoben (E-096), Abteilungen bauen überall.
+4. **Abteilungsplätze sind klein:** behoben, Abteilungen bauen beim Pfadiheim (36 × 36 m).
 5. **Material von Abteilungsbauten** landet beim Abbauen im Rucksack der Abteilungsleitung, nicht im
    Materiallager.
 6. **Freigabe «alle» erlaubt auch das Abbauen:** behoben (E-069). Vorher: `Permissions.can_modify` lässt bei `access = all` jeden

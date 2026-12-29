@@ -968,25 +968,26 @@ func request_craft(player_id: int, recipe_id: String) -> RequestResult:
 	return RequestResult.success()
 
 
-## Ein Gebäude an einer Stelle bauen. for_department = true: Es gehört der eigenen Abteilung statt einem selbst.
+## Ein Gebäude an einer Stelle bauen. Wem es gehört, sagt der Boden darunter. moving: siehe HomeService.request_stake.
 ## place: die genaue Stelle, falls die Anfrage von einem Mitspieler weit weg kommt (sonst die aus placement).
-func request_build(player_id: int, building_id: String, placement: Transform3D, for_department: bool = false,
-		place: WorldPosition = null) -> RequestResult:
+func request_build(player_id: int, building_id: String, placement: Transform3D, place: WorldPosition = null,
+		moving: String = "") -> RequestResult:
 	var state: PlayerState = get_state(player_id)
 	var building: BuildingData = GameData.get_building(building_id)
 	var container: Node3D = get_tree().get_first_node_in_group(BuildRules.CONTAINER_GROUP)
 	if state == null or building == null or container == null or not building.is_for_players():
 		return RequestResult.failure("Bauen ist hier nicht möglich.")
 	if building is HomePlotData:
-		return homes.request_stake(player_id, building as HomePlotData, placement)
+		return homes.request_stake(player_id, building as HomePlotData, placement, moving)
 	if building is HomeElementData:
 		return homes.request_piece(player_id, building as HomeElementData, placement, place)
 	if building.is_camp_site:
 		return camps.ground.request_stake(player_id, building, placement)
 	if not _is_near(player_id, placement.origin, GameData.rules.max_build_distance):
 		return _fail(player_id, "Das ist zu weit weg.")
-	var problem: String = BuildRules.check_placement(container, building, placement, state.account_id)
 	var plot: HomePlot = BuildRules.plot_for(get_tree(), building, placement)
+	var in_camp: bool = plot == null and CampGround.takes(state.camp, building, placement)
+	var problem: String = BuildRules.check_placement(container, building, placement, state.account_id, null, in_camp)
 	if problem.is_empty() and plot == null:
 		problem = CampGround.build_problem(state.camp, building, placement)
 	if not problem.is_empty():
@@ -995,17 +996,16 @@ func request_build(player_id: int, building_id: String, placement: Transform3D, 
 		return _fail(player_id, tr("Dafür brauchst du %s.") % GameData.skill_text(building.required_skill, building.required_level))
 	var owner_text: String = Permissions.player_owner(state.account_id)
 	var approved_for: String = ""  # Abteilung, deren Beschluss diesen Bau erlaubt (DepartmentLife)
-	var in_camp: bool = plot == null and CampGround.takes(state.camp, building, placement)
 	var zone: BuildZone = BuildRules.zone_for(get_tree(), building, placement)
 	if in_camp:
 		owner_text = Permissions.camp_owner(state.account_id)
 	elif plot != null:
 		owner_text = plot.owner_text()  # was auf dem Grundstück steht, gehört zum Heim
-	elif for_department or zone != null:
-		var department: Department = departments.of_account(state.account_id) if zone == null else departments.owner_of_plot(zone.plot_id)
+	elif zone != null:
+		var department: Department = departments.owner_of_plot(zone.plot_id)
 		var role: RoleData = GameData.get_role(department.role_of(state.account_id)) if department != null else null
 		if role == null:
-			return _fail(player_id, tr("Hier baut nur die Abteilung, der dieser Lagerplatz gehört.") if zone != null else tr("Du bist in keiner Abteilung."))
+			return _fail(player_id, "Hier baut nur die Abteilung, der dieser Platz gehört.")
 		if not role.can_build:
 			if not departments.life.may_build(department, building.id):
 				return _fail(player_id, tr("Als %s kannst du für die Abteilung noch nicht bauen – schlag den Bau zur Abstimmung vor.") % role.display_name)

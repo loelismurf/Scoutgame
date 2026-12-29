@@ -1989,3 +1989,13 @@ Vorlage für neue Einträge:
 - Eigene Dateien in `data/quests/start/`, keine Wiederverwendung der guten Taten: Die bleiben wiederholbar am Brett. Orte und Arbeitsstellen sind dieselben (`TaskSpot` zeigt sie wieder, sobald eine Aufgabe sie braucht).
 - **Alte Spielstände:** Wer schon bei 1.5 oder weiter ist, bekommt die Aufgaben nicht. Der Server schaut dafür neu über mehrere Aufgaben hinweg (`_story_after`).
 - Beginnen mehrere Aufgaben gleichzeitig, kommt eine Meldung mit einer Liste statt fünf Fenster.
+
+## E-155: Gebaut wird nur auf eigenem Grund, ein zweites Eigenheim als Ziel
+
+- Datum: 2026-12-29
+- Anlass (Entwickler, dritte Liste aus dem Spieltest): Bauen soll nur auf dem eigenen Grundstück und auf dem Gelände des eigenen Vereins gehen. Wer ein Grundstück auf der höchsten Stufe hat, darf ein zweites abstecken, es kostet anfangs fünfmal so viel.
+- **Entscheid:** Löst E-096 («überall, wo Platz ist») und den Teil «öffentliches Land» von E-098 ab. Die Regel steht an einer Stelle (`BuildRules._check_owners`) und gilt für Vorschau und Server.
+- **Ausnahmen:** Lagerbauten im eigenen Lager, das Baumhaus (es hat feste Bäume und passt auf kein Grundstück), gemeinsame Bauten des Tals. Grundstücke und Lager steckt man weiter überall ab.
+- **Zweites Grundstück:** `max_home_plots` und `next_plot_factor` in `homes.tres`. «Höchste Stufe» heisst: alle Geschosse freigeschaltet. Beim Aufgeben gibt es den Anteil von dem zurück, was bezahlt wurde (`paid` im Grundstück). Ein Umzug nennt das Grundstück, das umziehen soll.
+- Der Haken «Für die Abteilung bauen» ist weg: Wem ein Bau gehört, sagt der Boden darunter.
+- Folgen: Was in alten Spielständen auf freiem Land steht, bleibt stehen und lässt sich abbauen.

@@ -807,3 +807,5 @@ Doku: [Reiten](../gameplay/reiten.md).
 | X73 | Kapitel 2 ohne Grundstück fertig spielen, danach ein Eigenheim abstecken | Kapitel 3 beginnt sofort. Die Feuerstelle kommt erst mit dem Grundstück | [Bauen](../gameplay/bauen.md) | ☐   |           |
 | X74 | Nach dem Feuer mit der Eule die fünf Aufgaben der ersten Runde machen, Tagebuch (J) anschauen | Eine Meldung mit fünf Aufgaben. Die nächste Runde kommt erst, wenn alle fünf erledigt sind | [Ablauf](../gameplay/storyline-ablauf.md) | ☐   |           |
 | X75 | Alle 25 Aufgaben spielen, auf Weg, Dauer und Texte achten | Jede ist im Tannental machbar, jede Figur bittet in eigenen Worten und sagt, wo man suchen kann | [Ablauf](../gameplay/storyline-ablauf.md) | ☐   |           |
+| X76 | Ohne Grundstück B drücken | Das Baumenü zeigt nur Grundstücke und Baumhaus und erklärt, wo man baut | [Bauen](../gameplay/bauen.md) | ☐   |           |
+| X77 | Eigenheim ganz ausbauen, Baumenü im Freien öffnen, zweites Grundstück abstecken, danach `/haus 2` | Kostet fünfmal so viel, das erste bleibt stehen, der Befehl führt zum zweiten | [Heime](../gameplay/heime.md) | ☐   |           |

@@ -2,6 +2,7 @@
 # Belohnung nach eigenem Beitrag (auch für Abwesende), Abbauen, Speichern, Abteilungs-Lagerplatz.
 extends GutTest
 
+const TestPlot = preload("res://tests/integration/helpers/test_plot.gd")
 const MAIN_SCENE: PackedScene = preload("res://scenes/main/main.tscn")
 const OWNER: int = Server.LOCAL_PLAYER_ID
 const HELPER: int = 2
@@ -21,7 +22,9 @@ func before_all() -> void:
 	_main = MAIN_SCENE.instantiate()
 	add_child(_main)
 	_player = _main.get_node("Player")
-	await wait_physics_frames(10)
+	await wait_physics_frames(4)
+	TestPlot.place(get_tree(), "player:acc_owner", Vector3(MEADOW.x, 0, MEADOW.y), 6)
+	await wait_physics_frames(6)
 
 
 func after_all() -> void:

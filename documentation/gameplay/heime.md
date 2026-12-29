@@ -1,6 +1,6 @@
 # Pfadiheime und Eigenheime
 
-Stand: 2026-12-28. Entscheidungen: [E-066, E-097 und E-125](../architecture/entscheidungen.md). Übersicht über alle Bauorte: [Bauen](bauen.md).
+Stand: 2026-12-29. Entscheidungen: [E-066, E-097, E-125 und E-155](../architecture/entscheidungen.md). Übersicht über alle Bauorte: [Bauen](bauen.md).
 
 ## Kurz gesagt
 
@@ -9,6 +9,9 @@ Stand: 2026-12-28. Entscheidungen: [E-066, E-097 und E-125](../architecture/ents
   Ältere Grundstücke behalten ihre Grösse (28 und 16 m) und wachsen beim nächsten Umzug mit.
 - Ein Pfadiheim gibt es **nur mit Abteilung**. Es ist teuer: Alle zahlen in die Vereinskasse ein und bringen Material in die Vereinskiste.
 - Jede Abteilung kann **ein** Pfadiheim haben, jede Person **ein** Eigenheim. Umziehen geht jederzeit, alles kommt mit.
+- **Zweites Eigenheim (E-155):** Wer sein Heim ganz ausgebaut hat (alle vier Geschosse freigeschaltet), darf ein zweites Grundstück abstecken.
+  Es kostet fünfmal so viel Material (`max_home_plots`, `next_plot_factor` in `data/balancing/homes.tres`). Umziehen mit einem bestimmten
+  Grundstück: dort im Heim-Fenster, «Ausbau», «Platz suchen». Im Chat führt `/haus` zum ersten und `/haus 2` zum zweiten.
 - Gebaut wird frei aus **558 Bauelementen** auf bis zu vier Geschossen: Keller, Erdgeschoss, Obergeschoss, Estrich.
 
 Das Falkennest ist das Übungsheim und Treffpunkt für alle ([Ausbildung](ausbildung-und-kurse.md)).
@@ -40,7 +43,7 @@ Wänden umgeben ist (`HomeRooms.has_storey`), nicht schon beim Freischalten.
 
 | | Eigenheim | Pfadiheim |
 |---|---|---|
-| Grundstück | 6 Holz, 2 Seile | 60 Holz, 40 Bretter, 40 Steine, 20 Nägel, 12 Seile und **400 Batzen** aus der Vereinskasse |
+| Grundstück | 6 Holz, 2 Seile (das zweite: 30 Holz, 10 Seile) | 60 Holz, 40 Bretter, 40 Steine, 20 Nägel, 12 Seile und **400 Batzen** aus der Vereinskasse |
 | Jede Ausbaustufe | `stage_costs` | dreimal so viel (`club_stage_factor`) und **150 Batzen** (`club_stage_cash`) |
 | Bauteile | wie im Katalog | gleich |
 

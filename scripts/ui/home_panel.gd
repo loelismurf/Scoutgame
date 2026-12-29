@@ -12,7 +12,7 @@ signal element_chosen(element: HomeElementData)
 signal demolish_chosen
 ## Bänke, Feuerstellen und andere Bauten: das gewöhnliche Baumenü.
 signal objects_chosen
-signal move_chosen(data: HomePlotData)
+signal move_chosen(plot: HomePlot)
 
 const PAGES: Dictionary[String, String] = {"build": "Bauen", "rooms": "Räume", "stage": "Ausbau", "plans": "Baupläne", "store": "Material"}
 const LIST_HEIGHT: float = 380.0
@@ -272,7 +272,7 @@ func _add_stages() -> void:
 	add_content(make_label("Ein Geschoss gilt als gebaut, sobald dort ein Boden ringsum von Wänden umgeben ist.", 14))
 	add_content(make_label(tr("%d von %d Bauteilen") % [plot.pieces.size(), config.max_pieces(plot.data().kind)], 14))
 	_add_offer("Umziehen", "Irgendwohin im Land – alles kommt mit. Geh zuerst zum neuen Platz und öffne dort das Baumenü.",
-		"Platz suchen", true, func() -> void: move_chosen.emit(plot.data()))
+		"Platz suchen", true, func() -> void: move_chosen.emit(plot))
 	if plot.data().kind == HomePlotData.Kind.HOME:
 		_add_offer("Grundstück aufgeben", "Geht nur, wenn nichts mehr darauf steht.", "Aufgeben", plot.pieces.is_empty(), func() -> void:
 			Client.home("leave", plot)

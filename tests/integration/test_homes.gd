@@ -304,7 +304,7 @@ func test_8d_build_menu_depends_on_the_place() -> void:
 	var camp := CampState.new()
 	assert_eq(BuildPlace.at(get_tree(), Server.get_state(ME), _plot.global_position), BuildPlace.Kind.HOME)
 	assert_eq(BuildPlace.at(get_tree(), Server.get_state(ME), _plot.global_position + Vector3(60, 0, 0)), BuildPlace.Kind.OPEN)
-	for row: Array in [[BuildPlace.Kind.OPEN, false, false, true], [BuildPlace.Kind.CAMP, true, false, true], [BuildPlace.Kind.HOME, false, true, true]]:
+	for row: Array in [[BuildPlace.Kind.OPEN, false, false, false], [BuildPlace.Kind.CAMP, true, false, true], [BuildPlace.Kind.HOME, false, true, true]]:
 		assert_eq(BuildPlace.offers(row[0], tent, camp), row[1], "Zelt: Ort %d" % row[0])
 		assert_eq(BuildPlace.offers(row[0], sewing, camp), row[2], "Nähtisch: Ort %d" % row[0])
 		assert_eq(BuildPlace.offers(row[0], bench, camp), row[3], "Bank: Ort %d" % row[0])

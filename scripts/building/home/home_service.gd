@@ -18,12 +18,50 @@ func _init(server: Node) -> void:
 	_server = server
 
 
-## Das Grundstück eines Besitzers (oder null). Jede Abteilung und jeder Spieler hat höchstens eines.
-static func plot_of(tree: SceneTree, owner_text: String) -> HomePlot:
+## Alle Grundstücke eines Besitzers, das älteste zuerst. Eine Abteilung hat höchstens eines.
+static func plots_of(tree: SceneTree, owner_text: String) -> Array[HomePlot]:
+	var result: Array[HomePlot] = []
 	for plot: HomePlot in tree.get_nodes_in_group(HomePlot.GROUP):
-		if plot.owner_text() == owner_text:
-			return plot
-	return null
+		if plot.owner_text() == owner_text and not plot.is_queued_for_deletion():
+			result.append(plot)
+	result.sort_custom(func(a: HomePlot, b: HomePlot) -> bool: return a.number() < b.number())
+	return result
+
+
+## Das (erste) Grundstück eines Besitzers oder null.
+static func plot_of(tree: SceneTree, owner_text: String) -> HomePlot:
+	var plots: Array[HomePlot] = plots_of(tree, owner_text)
+	return plots[0] if not plots.is_empty() else null
+
+
+## Darf dieser Besitzer (noch) ein Grundstück abstecken? Ein zweites Eigenheim gibt es, wenn eines ganz ausgebaut ist.
+static func may_add_plot(tree: SceneTree, kind: HomePlotData.Kind, owner_text: String) -> bool:
+	var plots: Array[HomePlot] = plots_of(tree, owner_text)
+	var config: HomeConfig = GameData.home_config
+	return plots.is_empty() or (kind == HomePlotData.Kind.HOME and plots.size() < config.max_home_plots
+		and plots.any(func(plot: HomePlot) -> bool: return plot.stage() >= config.max_stage()))
+
+
+## Das Grundstück, das beim Abstecken umzieht (null = es entsteht ein neues, oder man muss eines auswählen).
+static func plot_to_move(tree: SceneTree, kind: HomePlotData.Kind, owner_text: String) -> HomePlot:
+	var plots: Array[HomePlot] = plots_of(tree, owner_text)
+	return plots[0] if plots.size() == 1 and not may_add_plot(tree, kind, owner_text) else null
+
+
+## Material fürs nächste Grundstück dieses Besitzers. Jedes weitere ist teurer (HomeConfig.next_plot_factor).
+static func stake_costs(tree: SceneTree, data: HomePlotData, owner_text: String) -> Array[ItemAmount]:
+	return _times(data.costs, _next_factor(tree, owner_text))
+
+
+static func _next_factor(tree: SceneTree, owner_text: String) -> float:
+	return 1.0 if plots_of(tree, owner_text).is_empty() else GameData.home_config.next_plot_factor
+
+
+static func _times(costs: Array[ItemAmount], factor: float) -> Array[ItemAmount]:
+	var result: Dictionary = {}
+	for cost: ItemAmount in costs:
+		result[cost.item.id] = ceili(cost.amount * factor)
+	return amounts(result)
 
 
 ## Kann diese Person die Aufgabe jetzt beginnen? Wie QuestLog.can_accept, dazu das Grundstück (QuestData.needs_own_plot).
@@ -50,8 +88,9 @@ static func may_remove(instance: Node3D, building: BuildingData, account_id: Str
 # Grundstück
 # --------------------------------------------------------------------------------------------
 
-## Grundstück abstecken – oder umziehen, wenn schon eines da ist.
-func request_stake(player_id: int, data: HomePlotData, placement: Transform3D) -> RequestResult:
+## Grundstück abstecken – oder umziehen, wenn schon eines da ist und es kein weiteres gibt.
+## moving: Objekt-ID des Grundstücks, das umziehen soll (Heim-Fenster), leer = siehe plot_to_move.
+func request_stake(player_id: int, data: HomePlotData, placement: Transform3D, moving: String = "") -> RequestResult:
 	var state: PlayerState = _server.get_state(player_id)
 	var container: Node3D = _tree().get_first_node_in_group(BuildRules.CONTAINER_GROUP)
 	if state == null or container == null:
@@ -73,7 +112,15 @@ func request_stake(player_id: int, data: HomePlotData, placement: Transform3D) -
 		return RequestResult.failure("Ungültige Anfrage.")
 	var place: WorldPosition = HomeRules.snap_place(data, WorldPosition.of(placement.origin))
 	placement = Transform3D(Basis(Vector3.UP, turn * PI * 0.5), place.scene())
-	var old: HomePlot = plot_of(_tree(), owner_text)
+	var old: HomePlot = plot_to_move(_tree(), data.kind, owner_text)
+	if not moving.is_empty():
+		var chosen: Array[HomePlot] = plots_of(_tree(), owner_text).filter(func(plot: HomePlot) -> bool: return plot.object_id() == moving)
+		if chosen.is_empty():
+			return RequestResult.failure("Ungültige Anfrage.")
+		old = chosen[0]
+	elif old == null and not may_add_plot(_tree(), data.kind, owner_text):
+		return _fail(player_id, _tr("Du hast schon %d Grundstücke. Umziehen kannst du im Heim-Fenster des Grundstücks.") % plots_of(_tree(), owner_text).size())
+	var factor: float = _next_factor(_tree(), owner_text)
 	if not _is_near_site(player_id, placement.origin):
 		return _fail(player_id, "Das ist zu weit weg.")
 	if old != null and not BuildRules.objects_in(_tree(), old.rect()).is_empty():
@@ -82,12 +129,14 @@ func request_stake(player_id: int, data: HomePlotData, placement: Transform3D) -
 	if not site.problem.is_empty():
 		return _fail(player_id, site.problem)
 	if old == null:
-		var problem: String = _pay(player_id, department, null, data.costs, data.cash_cost, _tr("Grundstück fürs Pfadiheim"))
+		var problem: String = _pay(player_id, department, null, _times(data.costs, factor), data.cash_cost, _tr("Grundstück fürs Pfadiheim"))
 		if not problem.is_empty():
 			return _fail(player_id, problem)
 	placement.origin.y = site.height
 	place.y = site.height
-	var project: Dictionary = old.get_project().duplicate(true) if old != null else {"stage": 1, "rooms": {}, "store": {}}
+	var project: Dictionary = old.get_project().duplicate(true) if old != null else {"stage": 1, "rooms": {}, "store": {},
+		"number": plots_of(_tree(), owner_text).reduce(func(highest: int, plot: HomePlot) -> int: return maxi(highest, plot.number()), 0) + 1,
+		"paid": factor}
 	project["cells"] = data.cells
 	project["name"] = sign_text
 	project["village"] = site.village.id() if site.village != null else ""
@@ -236,7 +285,7 @@ func _give_up_plot(player_id: int, plot: HomePlot) -> RequestResult:
 		return _fail(player_id, "Zuerst alles abbauen, was auf dem Grundstück steht.")
 	if not BuildRules.objects_in(_tree(), plot.rect()).is_empty():
 		return _fail(player_id, OBJECTS_LEFT)
-	var back: Dictionary = _refund(plot.data().costs)
+	var back: Dictionary = _refund(_times(plot.data().costs, float(plot.get_project().get("paid", 1.0))))
 	for item_id: String in plot.get_project().get("store", {}):
 		back[item_id] = int(back.get(item_id, 0)) + int(plot.get_project().store[item_id])
 	var inventory: Inventory = _server.get_state(player_id).inventory

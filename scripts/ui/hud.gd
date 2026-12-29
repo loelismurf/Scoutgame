@@ -347,7 +347,9 @@ func _add_minigame_panels() -> void:
 	_home_panel.demolish_chosen.connect(func() -> void:
 		close_panel()
 		_home_placer().start_demolish())
-	_home_panel.move_chosen.connect(_on_building_chosen)
+	_home_panel.move_chosen.connect(func(plot: HomePlot) -> void:
+		close_panel()
+		_home_placer().start_stake(plot.data(), plot))
 	_home_panel.objects_chosen.connect(func() -> void:
 		close_panel()
 		open_panel(_build_menu_panel))
@@ -636,5 +638,5 @@ func _on_building_chosen(building: BuildingData) -> void:
 	if building is HomePlotData:
 		_home_placer().start_stake(building as HomePlotData)
 		return
-	(player.get_node("BuildPlacer") as BuildPlacer).start(building, _build_menu_panel.for_department)
+	(player.get_node("BuildPlacer") as BuildPlacer).start(building)
 

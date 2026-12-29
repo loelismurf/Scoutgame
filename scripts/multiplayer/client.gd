@@ -196,11 +196,12 @@ func craft(recipe_id: String) -> void:
 		_finish(&"craft", Server.request_craft(Server.LOCAL_PLAYER_ID, recipe_id).ok, recipe_id)
 
 
-func build(building_id: String, placement: Transform3D, for_department: bool = false) -> void:
+## moving: Objekt-ID des Grundstücks, das umziehen soll (leer = nichts zieht um, oder der Server findet es selbst).
+func build(building_id: String, placement: Transform3D, moving: String = "") -> void:
 	if is_remote():
-		_rpc_build.rpc_id(1, building_id, placement.basis, WorldPosition.of(placement.origin).pack(), _own_position(), for_department)
+		_rpc_build.rpc_id(1, building_id, placement.basis, WorldPosition.of(placement.origin).pack(), _own_position(), moving)
 	else:
-		_finish(&"build", Server.request_build(Server.LOCAL_PLAYER_ID, building_id, placement, for_department).ok,
+		_finish(&"build", Server.request_build(Server.LOCAL_PLAYER_ID, building_id, placement, null, moving).ok,
 			building_id)
 
 
@@ -519,8 +520,8 @@ func _rpc_craft(recipe_id: String, reported_position: PackedFloat64Array) -> voi
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _rpc_build(building_id: String, turn: Basis, place: PackedFloat64Array, reported_position: PackedFloat64Array, for_department: bool) -> void:
-	handle_build(_sender(), building_id, turn, WorldPosition.from_list(place), WorldPosition.from_list(reported_position), for_department)
+func _rpc_build(building_id: String, turn: Basis, place: PackedFloat64Array, reported_position: PackedFloat64Array, moving: String) -> void:
+	handle_build(_sender(), building_id, turn, WorldPosition.from_list(place), WorldPosition.from_list(reported_position), moving)
 
 
 ## Kleinere Anfragen (Rasten, Essen, Laden, Brett) teilen sich einen RPC. Der Server prüft die Werte
@@ -764,7 +765,7 @@ func _run_action(player_id: int, action: StringName, args: Array) -> RequestResu
 			if args.size() != 2 or not args[0] is String or not args[1] is String or (args[1] as String).length() > GameData.chat.max_length:
 				return refused
 			match String(args[0]):
-				"home": return Server.travel.request_home(player_id)
+				"home": return Server.travel.request_home(player_id, (args[1] as String).to_int())
 				"village": return Server.travel.request_village(player_id)
 				"visit": return Server.travel.request_visit(player_id, args[1])
 				"back": return Server.travel.request_back(player_id)
@@ -975,11 +976,11 @@ func handle_craft(peer_id: int, recipe_id: String, reported_position: WorldPosit
 
 
 func handle_build(peer_id: int, building_id: String, turn: Basis, place: WorldPosition,
-		reported_position: WorldPosition, for_department: bool = false) -> bool:
+		reported_position: WorldPosition, moving: String = "") -> bool:
 	if not _accept_request(peer_id, reported_position):
 		_answer(peer_id, &"build", false, NodePath())
 		return false
-	var ok: bool = place != null and Server.request_build(peer_id, building_id, Transform3D(turn, place.scene()), for_department, place).ok
+	var ok: bool = place != null and Server.request_build(peer_id, building_id, Transform3D(turn, place.scene()), place, moving).ok
 	_answer(peer_id, &"build", ok, NodePath())
 	return ok
 

@@ -1,5 +1,5 @@
 # Hilfe für Tests: stellt ein kleines, leeres Grundstück in die Welt, ohne Kosten und ohne Prüfung des Bauplatzes.
-# Benutzung: const TestPlot = preload("res://tests/support/test_plot.gd")
+# Benutzung: const TestPlot = preload("res://tests/integration/helpers/test_plot.gd")
 extends RefCounted
 
 

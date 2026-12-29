@@ -12,6 +12,7 @@
 # Mit -- --fps misst die Tour an jedem Aussichtspunkt die Bildrate (ohne VSync, nach dem Nachladen der Welt).
 extends Node
 
+const TestPlot = preload("res://tests/integration/helpers/test_plot.gd")
 const MAIN_SCENE: PackedScene = preload("res://scenes/main/main.tscn")
 
 var _out_dir: String = "user://tour"
@@ -393,6 +394,7 @@ func _tour_projects(state: PlayerState) -> void:
 		state.account_id = "tour"
 	var world: GameWorld = _main.get_node("World")
 	var center: Vector3 = world.ground_position(Vector3(-86, 0, 46))
+	TestPlot.place(get_tree(), "player:" + state.account_id, center, 12)  # gebaut wird nur auf eigenem Grund (E-155)
 	_player.restore_transform(center + Vector3(0, 0.2, -7.5), PI)
 	await _frames(20)
 	var skills: Array[String] = ["baukunst"]

@@ -6,7 +6,7 @@ extends RefCounted
 const SIGN: String = "/"
 ## Befehl → {words: was man tippen kann (das erste steht in der Hilfe), help: Erklärung}
 const COMMANDS: Dictionary[StringName, Dictionary] = {
-	&"home": {"words": ["haus", "heim", "home"], "help": "nach Hause"},
+	&"home": {"words": ["haus", "heim", "home"], "help": "nach Hause («/haus 2»: zum zweiten Grundstück)"},
 	&"village": {"words": ["lindwil", "lindenwald", "dorf"], "help": "auf den Dorfplatz von Lindwil"},
 	&"visit": {"words": ["besuch", "besuche", "zu", "tp"], "argument": "Name", "help": "zu einem Mitspieler, wenn er zustimmt"},
 	&"back": {"words": ["zurück", "zurueck", "back"], "help": "dorthin, wo du zuletzt heimgereist bist"},
@@ -27,7 +27,7 @@ static func run(text: String) -> PackedStringArray:
 	var argument: String = line.substr(word.length()).strip_edges()
 	match _id_of(word):
 		&"home":
-			Client.travel("home")
+			Client.travel("home", argument)
 		&"village":
 			Client.travel("village")
 		&"visit":

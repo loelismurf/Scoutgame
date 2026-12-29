@@ -3,7 +3,7 @@
 # unerlaubte Anfragen ablehnt (zu weit weg, Material fehlt, auf dem Weg).
 extends GutTest
 
-const TestPlot = preload("res://tests/support/test_plot.gd")
+const TestPlot = preload("res://tests/integration/helpers/test_plot.gd")
 const MAIN_SCENE: PackedScene = preload("res://scenes/main/main.tscn")
 const PLAYER_ID: int = Server.LOCAL_PLAYER_ID
 

@@ -137,7 +137,7 @@ func test_camp_buildings_need_the_camp_nearby() -> void:
 	assert_string_contains(CampGround.build_problem(_camp(), tent, _spot(0, 60)), "Zu weit")
 	assert_true((await _build("sitzbank", FREE.x, FREE.y)).ok)
 	assert_eq(_camp().builds.size(), 1, "eine Bank im Lager gehört zum Lager")
-	assert_eq(CampGround.build_problem(_camp(), GameData.get_building("sitzbank"), _spot(0, 60)), "", "anderswo ist es eine gewöhnliche Bank")
+	assert_eq(CampGround.build_problem(_camp(), GameData.get_building("sitzbank"), _spot(0, 60)), "", "anderswo ist es eine gewöhnliche Bank (dann gilt BuildRules: eigener Grund)")
 	assert_false(CampGround.takes(_camp(), GameData.get_building("sitzbank"), _spot(0, 60)))
 
 
@@ -145,7 +145,7 @@ func test_nobody_builds_in_a_foreign_camp() -> void:
 	_start_camp()
 	await _stake()
 	var bench: BuildingData = GameData.get_building("sitzbank")
-	assert_eq(BuildRules.check_placement(_player, bench, _spot(0, 0), _state().account_id), "")
+	assert_eq(BuildRules.check_placement(_player, bench, _spot(0, 0), _state().account_id, null, true), "", "im eigenen Lager braucht es kein Grundstück")
 	assert_string_contains(BuildRules.check_placement(_player, bench, _spot(0, 0), "jemand"), "Lager")
 
 
@@ -155,7 +155,7 @@ func test_every_camp_building_fits_and_comes_back() -> void:
 	for building: BuildingData in GameData.get_all_buildings():
 		if not building.is_for_camp() or building.is_camp_site:
 			continue
-		assert_true((await _build(building.id, FREE.x, FREE.y)).ok, "%s aufstellen: %s" % [building.id, BuildRules.check_placement(_player, building, _spot(FREE.x, FREE.y), _state().account_id)])
+		assert_true((await _build(building.id, FREE.x, FREE.y)).ok, "%s aufstellen: %s" % [building.id, BuildRules.check_placement(_player, building, _spot(FREE.x, FREE.y), _state().account_id, null, true)])
 		assert_eq(_camp().builds.size(), 1)
 		var instance: Node3D = Server.find_building(_camp().builds[0]["id"])
 		assert_true(Client.may_modify(instance))
