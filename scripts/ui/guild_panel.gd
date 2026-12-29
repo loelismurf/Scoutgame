@@ -267,7 +267,9 @@ func _show_overview(department: Department) -> void:
 	var head_row := HBoxContainer.new()
 	head_row.add_child(LogoView.new(department.logo, 96))
 	var plot_text: String = tr(String(cfg.plots.get(department.plot_id, ""))) if not department.plot_id.is_empty() else tr("noch keiner – auf der Abteilungswiese wählen")
-	var about := make_label(tr("%s\nSchwerpunkt: %s · %s · Mitglieder: %d\nLagerplatz: %s · Vereinskasse: %d Batzen\nGegründet von %s") % [
+	if HomeService.plot_of(get_tree(), Permissions.department_owner(department.id)) != null:
+		plot_text = tr("beim Pfadiheim")
+	var about := make_label(tr("%s\nSchwerpunkt: %s · %s · Mitglieder: %d\nMateriallagerplatz: %s · Vereinskasse: %d Batzen\nGegründet von %s") % [
 		department.description, tr(department.focus), tr("offen") if department.open else tr("auf Anfrage"),
 		department.members.size(), plot_text, department.cash, department.founder_name], 15)
 	about.size_flags_horizontal = Control.SIZE_EXPAND_FILL

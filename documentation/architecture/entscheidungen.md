@@ -1999,3 +1999,12 @@ Vorlage für neue Einträge:
 - **Zweites Grundstück:** `max_home_plots` und `next_plot_factor` in `homes.tres`. «Höchste Stufe» heisst: alle Geschosse freigeschaltet. Beim Aufgeben gibt es den Anteil von dem zurück, was bezahlt wurde (`paid` im Grundstück). Ein Umzug nennt das Grundstück, das umziehen soll.
 - Der Haken «Für die Abteilung bauen» ist weg: Wem ein Bau gehört, sagt der Boden darunter.
 - Folgen: Was in alten Spielständen auf freiem Land steht, bleibt stehen und lässt sich abbauen.
+
+## E-156: Der Materiallagerplatz zieht mit dem Pfadiheim um
+
+- Datum: 2026-12-29
+- Anlass (Entwickler, dritte Liste aus dem Spieltest): Der «Lagerplatz» der Abteilung soll «Materiallagerplatz» heissen und nach dem Bau des Vereinsheim-Platzes dorthin verschoben werden.
+- **Entscheid:** Vor dem Pfadiheim wählt die Leitung wie bisher einen Platz auf der Abteilungswiese. Sobald das Pfadiheim abgesteckt ist, gilt nur noch die Vereinskiste an seinem Gartentor, und der Platz auf der Wiese wird frei (`DepartmentRegistry.move_storage_to_home`). Das Material gehört zur Abteilung, nicht zum Ort, und kommt darum ohne Schritt mit.
+- **Bauten auf der Wiese** reisst das Spiel nicht ab: Eine gemeinsam gebaute Waldhütte soll nicht ungefragt verschwinden. Sie bleiben stehen, bis die Abteilung sie abbaut. So lange kann niemand sonst den Platz wählen.
+- Der Lagerplatz eines Lagers (Zelte, Feuerstelle) heisst weiter «Lagerplatz».
+- Folgen: Ältere Spielstände ziehen im Server-Takt von selbst um.

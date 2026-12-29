@@ -10,7 +10,7 @@ extends Resource
 @export var name_max_length: int = 24
 @export var description_max_length: int = 120
 
-@export_group("Lagerplätze")
+@export_group("Materiallagerplätze")
 ## Plätze auf der Abteilungswiese: ID → Anzeigename. Jeder Platz gehört höchstens einer Abteilung.
 ## In der Welt steht dazu ein GuildPlot-Knoten mit derselben ID (scenes/guilds/guild_plot.tscn).
 @export var plots: Dictionary = {}

@@ -809,3 +809,4 @@ Doku: [Reiten](../gameplay/reiten.md).
 | X75 | Alle 25 Aufgaben spielen, auf Weg, Dauer und Texte achten | Jede ist im Tannental machbar, jede Figur bittet in eigenen Worten und sagt, wo man suchen kann | [Ablauf](../gameplay/storyline-ablauf.md) | ☐   |           |
 | X76 | Ohne Grundstück B drücken | Das Baumenü zeigt nur Grundstücke und Baumhaus und erklärt, wo man baut | [Bauen](../gameplay/bauen.md) | ☐   |           |
 | X77 | Eigenheim ganz ausbauen, Baumenü im Freien öffnen, zweites Grundstück abstecken, danach `/haus 2` | Kostet fünfmal so viel, das erste bleibt stehen, der Befehl führt zum zweiten | [Heime](../gameplay/heime.md) | ☐   |           |
+| X78 | Abteilung mit Platz auf der Wiese steckt ein Pfadiheim ab | Meldung «Der Materiallagerplatz ist jetzt beim Pfadiheim», Fahne auf der Wiese weg, Material in der Vereinskiste am Gartentor | [Abteilungen](../gameplay/abteilungen.md) | ☐   |           |

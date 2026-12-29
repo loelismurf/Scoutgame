@@ -157,6 +157,7 @@ func request_stake(player_id: int, data: HomePlotData, placement: Transform3D, m
 			else _tr("Grundstück abgesteckt. Mit [{key:toggle_build_menu}] beginnst du zu bauen."))
 		_server.start_story(player_id)  # Aufgaben, die auf ein eigenes Grundstück warten
 	if department != null:
+		_server.departments.move_storage_to_home(department)
 		var text: String = _tr("Das Pfadiheim steht jetzt in %s.") % site.village.name if site.village != null else _tr("Das Pfadiheim hat einen neuen Platz.")
 		_server.departments.record_home(department.id, text, _server.display_name_of(player_id))
 	return RequestResult.success()

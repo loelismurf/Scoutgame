@@ -183,7 +183,7 @@ func _reach_goal(department: Department, subgroup: Dictionary, goal: SubgroupGoa
 	_write_book(subgroup, _tr("Ziel «%s» erreicht – mit %s.") % [_tr(goal.display_name), ", ".join(names)])
 	var text: String = _tr("%s hat das Ziel «%s» erreicht. %d Batzen für die Vereinskasse!") % [title_of(subgroup), _tr(goal.display_name), goal.cash_reward]
 	_registry._chronicle(department, text, DepartmentRegistry.CHRONICLE_MILESTONE)
-	_tell(department, text)
+	tell(department, text)
 
 
 ## Anwesende Mitglieder der eigenen Kleingruppe (Chat), mit der Person selbst.
@@ -414,7 +414,7 @@ func _open_poll(player_id: int, department: Department, kind: String, topic: Str
 		"by_name": department.member_name(account_id), "ends_at": _registry.now() + _config().vote_days * 86400, "result": RUNNING, "data": data})
 	var text: String = _tr("%s hat eine Abstimmung gestartet: %s") % [department.member_name(account_id), topic]
 	_registry._log(department, text)
-	_tell(department, text)
+	tell(department, text)
 	_registry._changed(department)
 	return RequestResult.success()
 
@@ -437,7 +437,7 @@ func _finish_poll(department: Department, poll: Dictionary) -> void:
 	var answer: String = String(poll["options"][result]) if result < counts.size() else _tr("unentschieden")
 	var text: String = _tr("Abstimmung «%s»: %s.") % [poll["topic"], answer]
 	_registry._log(department, text)
-	_tell(department, text)
+	tell(department, text)
 	if poll["kind"] == POLL_DISSOLVE and result == YES:
 		_dissolve(department)
 
@@ -627,7 +627,7 @@ func tick(department: Department) -> bool:
 			event["reminded"] = true
 			something = true
 			if now <= int(event["at"]):
-				_tell(department, _tr("Gleich in der Abteilung: %s") % event["title"])
+				tell(department, _tr("Gleich in der Abteilung: %s") % event["title"])
 	for poll: Dictionary in department.polls.duplicate():
 		if int(poll["result"]) == RUNNING and now >= int(poll["ends_at"]):
 			_finish_poll(department, poll)
@@ -689,7 +689,7 @@ static func _find(entries: Array, id: String) -> Dictionary:
 
 
 # Kurze Meldung an alle anwesenden Mitglieder.
-func _tell(department: Department, text: String) -> void:
+func tell(department: Department, text: String) -> void:
 	for player_id: int in _server.get_player_ids():
 		if department.has_member(_registry._account(player_id)):
 			_server._notify(player_id, text)

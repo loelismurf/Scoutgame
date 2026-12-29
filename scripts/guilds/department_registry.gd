@@ -127,7 +127,8 @@ func touch(account_id: String) -> void:
 func tick() -> void:
 	for department: Department in _departments.values():
 		var rules_changed: bool = _apply_rules(department)
-		if life.tick(department) or rules_changed:
+		var storage_moved: bool = move_storage_to_home(department)
+		if life.tick(department) or rules_changed or storage_moved:
 			_changed(department)
 
 
@@ -406,7 +407,7 @@ func _apply_settings(department: Department, settings: Dictionary) -> void:
 
 
 # --------------------------------------------------------------------------------------------
-# Materiallager und Lagerplatz
+# Materiallager und Materiallagerplatz
 # --------------------------------------------------------------------------------------------
 
 ## Steht die Person bei einem Materiallager oder bei der Vereinskiste ihrer Abteilung?
@@ -425,7 +426,7 @@ func request_deposit(player_id: int, item_id: String, amount: int) -> RequestRes
 	if department == null:
 		return RequestResult.failure(TranslationServer.translate("Du bist in keiner Abteilung."))
 	if not is_at_storage(player_id, department):
-		return _fail(player_id, TranslationServer.translate("Geh zum Materiallager auf der Abteilungswiese oder zu eurer Vereinskiste."))
+		return _fail(player_id, TranslationServer.translate("Geh zum Materiallager auf der Abteilungswiese oder, wenn ihr ein Pfadiheim habt, zur Vereinskiste am Gartentor."))
 	var item: ItemData = GameData.get_item(item_id)
 	if item == null or amount <= 0 or not state.inventory.has(item_id, amount):
 		return _fail(player_id, TranslationServer.translate("So viel hast du nicht dabei."))
@@ -442,7 +443,7 @@ func request_withdraw(player_id: int, item_id: String, amount: int) -> RequestRe
 	if department == null:
 		return RequestResult.failure(TranslationServer.translate("Du bist in keiner Abteilung."))
 	if not is_at_storage(player_id, department):
-		return _fail(player_id, TranslationServer.translate("Geh zum Materiallager auf der Abteilungswiese oder zu eurer Vereinskiste."))
+		return _fail(player_id, TranslationServer.translate("Geh zum Materiallager auf der Abteilungswiese oder, wenn ihr ein Pfadiheim habt, zur Vereinskiste am Gartentor."))
 	var item: ItemData = GameData.get_item(item_id)
 	if item == null or amount <= 0 or int(department.storage.get(item_id, 0)) < amount:
 		return _fail(player_id, TranslationServer.translate("So viel liegt nicht im Lager."))
@@ -467,18 +468,57 @@ func request_withdraw(player_id: int, item_id: String, amount: int) -> RequestRe
 func request_choose_plot(player_id: int, plot_id: String) -> RequestResult:
 	var department: Department = _own_department(player_id)
 	if department == null or not _can(player_id, department, "can_choose_plot"):
-		return _fail(player_id, TranslationServer.translate("Den Lagerplatz wählt die Leitung."))
+		return _fail(player_id, TranslationServer.translate("Den Materiallagerplatz wählt die Leitung."))
 	if not config().plots.has(plot_id):
 		return RequestResult.failure(TranslationServer.translate("Diesen Platz gibt es nicht."))
+	if home_of(department) != null:
+		return _fail(player_id, TranslationServer.translate("Euer Materiallagerplatz ist beim Pfadiheim."))
 	var owner: Department = owner_of_plot(plot_id)
 	if owner != null and owner != department:
 		return _fail(player_id, TranslationServer.translate("Dieser Platz gehört schon der Abteilung %s.") % owner.name)
+	for building: Node3D in _buildings_on(plot_id):
+		if String(building.get_meta(&"owner", "")) != Permissions.department_owner(department.id):
+			return _fail(player_id, TranslationServer.translate("Auf diesem Platz stehen noch Bauten einer anderen Abteilung."))
 	department.plot_id = plot_id
-	var text: String = TranslationServer.translate("Lagerplatz gewählt: %s.") % tr_plot(plot_id)
+	var text: String = TranslationServer.translate("Materiallagerplatz gewählt: %s.") % tr_plot(plot_id)
 	_log(department, text)
 	_chronicle(department, text, CHRONICLE_PLOT)
 	_changed(department)
 	return RequestResult.success()
+
+
+## Das Pfadiheim einer Abteilung oder null.
+func home_of(department: Department) -> HomePlot:
+	return HomeService.plot_of(_server.get_tree(), Permissions.department_owner(department.id))
+
+
+## Mit dem Pfadiheim zieht der Materiallagerplatz dorthin um: Der Platz auf der Abteilungswiese wird frei. Das Material
+## liegt im Materiallager der Abteilung und kommt darum von selbst mit. Bauten auf der Wiese bleiben stehen, bis man sie abbaut.
+## Gibt true zurück, wenn sich etwas geändert hat. Läuft beim Abstecken und im Server-Takt (für ältere Spielstände).
+func move_storage_to_home(department: Department) -> bool:
+	if department.plot_id.is_empty() or home_of(department) == null:
+		return false
+	var text: String = TranslationServer.translate("Der Materiallagerplatz ist jetzt beim Pfadiheim. %s ist wieder frei.") % tr_plot(department.plot_id)
+	if not _buildings_on(department.plot_id).is_empty():
+		text += " " + TranslationServer.translate("Baut dort eure alten Bauten ab, wenn ihr das Material braucht.")
+	department.plot_id = ""
+	_log(department, text)
+	_chronicle(department, text, CHRONICLE_PLOT)
+	life.tell(department, text)
+	return true
+
+
+# Was auf einem Platz der Abteilungswiese steht.
+func _buildings_on(plot_id: String) -> Array[Node3D]:
+	var result: Array[Node3D] = []
+	var container: Node = _server.get_tree().get_first_node_in_group(BuildRules.CONTAINER_GROUP)
+	for zone: BuildZone in _server.get_tree().get_nodes_in_group(BuildZone.GROUP):
+		if container == null or zone.plot_id != plot_id:
+			continue
+		for building: Node in container.get_children():
+			if building is Node3D and not building.is_queued_for_deletion() and zone.contains_point((building as Node3D).global_position):
+				result.append(building)
+	return result
 
 
 # --------------------------------------------------------------------------------------------

@@ -2,6 +2,7 @@
 # Regeln für inaktive Abteilungen und der Text-/Datenfilter. Alles über Server-Anfragen.
 extends GutTest
 
+const TestPlot = preload("res://tests/integration/helpers/test_plot.gd")
 const MAIN_SCENE: PackedScene = preload("res://scenes/main/main.tscn")
 const LEADER: int = Server.LOCAL_PLAYER_ID
 const DAY: int = 86400
@@ -180,6 +181,39 @@ func test_plot_choice_and_world_sign() -> void:
 	assert_string_contains((plot.get_node("Sign/Label") as Label3D).text, "Pfadi Bergfalken", "Schild zeigt die Abteilung")
 	assert_true((plot.get_node("Mast/Model/FlagTop") as Node3D).visible, "Fahne weht")
 	assert_eq((plot.get_node("Mast/Model/FlagTop") as PaletteMesh).swatch, GameData.logo_parts.swatch_at(0))
+
+
+# E-156: Mit dem Pfadiheim zieht der Materiallagerplatz dorthin um.
+func test_storage_place_moves_to_the_home() -> void:
+	var department: Department = _found()
+	department.storage = {"holz": 7}
+	assert_true(Server.departments.request_choose_plot(LEADER, "platz_reh").ok)
+	var meadow := _main.get_node("World/Interactables/PlotReh") as GuildPlot
+	var bench: Node3D = Server._spawn_building(_main.get_node("World/Buildings"), GameData.get_building("sitzbank"),
+		meadow.get_node("BuildZone").global_transform, Uuid.v4(), Permissions.department_owner(department.id))
+	await _at_storage(LEADER)
+	assert_true(Server.departments.is_at_storage(LEADER, department), "ohne Pfadiheim: Lager auf der Wiese")
+	Server.departments.tick()
+	assert_eq(department.plot_id, "platz_reh", "ohne Pfadiheim bleibt der Platz")
+
+	var home: HomePlot = TestPlot.place(get_tree(), Permissions.department_owner(department.id), Vector3(-86, 0, 46), 8, 1, "grundstueck_pfadiheim")
+	Server.departments.tick()
+	assert_eq(department.plot_id, "", "der Platz auf der Wiese ist frei")
+	assert_eq(department.storage, {"holz": 7}, "das Material ist noch da")
+	assert_false(Server.departments.is_at_storage(LEADER, department), "das Lager auf der Wiese gilt nicht mehr")
+	var chest: ClubChest = home.get_children().filter(func(node: Node) -> bool: return node is ClubChest)[0]
+	_player.global_position = chest.global_position + Vector3(0, 0.1, 1.2)
+	await wait_physics_frames(3)
+	assert_true(Server.departments.is_at_storage(LEADER, department), "dafür die Vereinskiste am Gartentor")
+	assert_false(Server.departments.request_choose_plot(LEADER, "platz_reh").ok, "kein zweiter Platz neben dem Pfadiheim")
+
+	assert_true(is_instance_valid(bench), "alte Bauten bleiben stehen …")
+	assert_true(Server.departments.request_found(3, _settings("Pfadi Seesterne")).ok)
+	assert_false(Server.departments.request_choose_plot(3, "platz_reh").ok, "… und halten den Platz besetzt")
+	Server.forget_building(bench.get_meta(&"object_id"))
+	await wait_physics_frames(2)
+	assert_true(Server.departments.request_choose_plot(3, "platz_reh").ok, "abgeräumt: jetzt ist er frei")
+	Server.forget_building(home.object_id())
 
 
 func test_tie_shows_the_department_pattern() -> void:

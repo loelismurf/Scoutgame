@@ -49,7 +49,7 @@ Wänden umgeben ist (`HomeRooms.has_storey`), nicht schon beim Freischalten.
 
 - **Vereinskasse:** Jedes Mitglied zahlt eigene Batzen ein, bei der Vereinskiste, beim Materiallager oder am Pfadiheim. Jede Einzahlung und jede
   Ausgabe steht im Protokoll.
-- **Vereinskiste:** steht auf dem gewählten Lagerplatz der Abteilung und neben dem Gartentor des Pfadiheims. Was man hineinlegt, liegt im
+- **Vereinskiste:** steht auf dem gewählten Materiallagerplatz der Abteilung, ab dem Abstecken neben dem Gartentor des Pfadiheims (E-156). Was man hineinlegt, liegt im
   Materiallager. Daraus und aus dem Rucksack wird gebaut.
 
 ## Wo es nicht geht
