@@ -39,6 +39,7 @@ static func has_look() -> bool:
 static func set_look(look: CharacterLook) -> void:
 	var profile: Dictionary = load_profile()
 	profile["look"] = look.to_dict()
+	profile["look"].erase("step_badge")  # verdient, nicht gewählt: Das weiss nur der Spielstand
 	_write(profile)
 
 

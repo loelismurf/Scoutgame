@@ -115,6 +115,25 @@ func test_look_window_shows_locked_garments() -> void:
 	panel.free()
 
 
+func test_earned_step_sits_on_the_own_sleeve() -> void:
+	var visual := _player.get_node("Visual") as PlayerVisual
+	var look: CharacterLook = ClientProfile.get_look()
+	look.uniform = "wolf"
+	ClientProfile.set_look(look)
+	Events.look_changed.emit()
+	assert_eq(visual.look.step_badge, "", "Die Uniform allein bringt kein Abzeichen")
+	for task: BadgeTask in GameData.get_badge("wolf_etappe_1").tasks:
+		Server.raise_stat(Server.LOCAL_PLAYER_ID, task.stat, task.amount)
+	assert_eq(visual.look.step_badge, "wolf_etappe_1", "ohne Fenster «Aussehen» und ohne Neustart")
+	var panel := LookPanel.new()
+	_main.get_node("HUD").add_child(panel)
+	panel.refresh()
+	assert_eq(panel.get_look().step_badge, "wolf_etappe_1", "auch in der Vorschau")
+	panel._choose_uniform("rover")
+	assert_eq(panel.get_look().step_badge, "", "Das Abzeichen gehört zur Stufe")
+	panel.free()
+
+
 func test_old_saves_keep_what_they_wear() -> void:
 	var old := PlayerState.new(77, 10)
 	var data: Dictionary = old.to_dict()

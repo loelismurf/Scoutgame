@@ -862,14 +862,14 @@ func request_buy_garment(player_id: int, shop_id: String, garment_id: String) ->
 	return RequestResult.success()
 
 
-## Was die Figur wirklich trägt: das gewünschte Aussehen, beschränkt auf Kleider, die ihr gehören.
+## Was die Figur wirklich trägt: das gewünschte Aussehen mit eigenen Kleidern und dem verdienten Abzeichen.
 func dress(player_id: int, look: CharacterLook) -> CharacterLook:
 	var state: PlayerState = get_state(player_id)
 	if state == null:
 		return look
 	if state.wardrobe.adopt(look):
 		state.progression.changed.emit.call_deferred()
-	return state.wardrobe.fit(look)
+	return state.fit_look(look)
 
 
 ## Im Laden verkaufen. Erlös = ItemData.sell_price × Menge; was ein Dorf sucht, bringt mehr (Settlement).

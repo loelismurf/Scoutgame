@@ -47,6 +47,26 @@ func _init(id: int, backpack_slots: int) -> void:
 	wardrobe = Wardrobe.new()
 
 
+## Abzeichen am Ärmel einer Uniform: die höchste verdiente Etappe ihrer Stufe (BadgeData.id), leer = noch keine.
+func get_step_badge(uniform_id: String) -> String:
+	var uniform: UniformData = GameData.get_uniform(uniform_id)
+	var highest: BadgeData = null
+	for badge_id: String in progression.badges:
+		var badge: BadgeData = GameData.get_badge(badge_id)
+		if badge == null or uniform == null or not badge.is_step() or badge.stage != uniform.stage:
+			continue
+		if highest == null or badge.order > highest.order:
+			highest = badge
+	return highest.id if highest != null else ""
+
+
+## Was die Figur mit diesem Aussehen wirklich trägt: nur eigene Kleider, am Ärmel die höchste verdiente Etappe der Stufe.
+func fit_look(look: CharacterLook) -> CharacterLook:
+	var result: CharacterLook = wardrobe.fit(look)
+	result.step_badge = get_step_badge(look.uniform)
+	return result
+
+
 ## Für den Spielstand und das Journal (ohne Position – die speichert SaveSession separat).
 func to_dict() -> Dictionary:
 	return {"inventory": inventory.to_dict(), "chest": chest.to_compact_dict(), "quests": quest_log.to_dict(), "progression": progression.to_dict(),

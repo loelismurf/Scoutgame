@@ -18,8 +18,8 @@
 #   Tätigkeiten (Beil schwingen, klettern, sitzen): Client → Server (_submit_move) → alle anderen (_show_move).
 #   Taschenlampe ein/aus: Client → Server (_submit_lamp) → alle anderen (_show_lamp); wer dazukommt, erfährt, wessen Lampe brennt.
 #   Aussehen: Client → Server nach dem Beitreten und nach jeder Änderung (_submit_look). Der Server prüft es,
-#   merkt es sich, solange der Spieler da ist, und schickt es allen (_show_look). Gespeichert ist es nur im
-#   Profil des Spielers (ClientProfile).
+#   setzt das verdiente Abzeichen darauf, merkt es sich, solange der Spieler da ist, und schickt es allen (_show_look).
+#   Gespeichert ist es nur im Profil des Spielers (ClientProfile). Verdient jemand eine Etappe, geht es von selbst nochmals hinaus.
 #
 # Der Server schickt einem Client erst etwas, NACHDEM dieser _ask_identity gesendet hat – dann ist dessen
 # Hauptszene sicher geladen (RPCs brauchen auf beiden Seiten denselben Node-Pfad).
@@ -83,6 +83,7 @@ var _send_timer: Timer
 func _ready() -> void:
 	add_to_group(GROUP)
 	Network.ensure_started()
+	Server.badge_earned.connect(_on_badge_earned)
 	if player != null:
 		_spawn_point = WorldPosition.of(player.global_position)
 	var player_config := load(PLAYER_CONFIG_PATH) as PlayerConfig
@@ -103,7 +104,7 @@ func _ready() -> void:
 	if Network.is_server():
 		if Network.has_local_player():
 			_names[multiplayer.get_unique_id()] = NameFilter.clean(Network.player_name, 1)
-			_send_look()
+			_send_look.call_deferred()  # erst wenn SaveSession Kleider und Abzeichen geladen hat
 	elif multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
 		_check_version()
 	else:
@@ -306,6 +307,15 @@ func accept_look(peer_id: int, data: Dictionary) -> bool:
 	_show_look_of(peer_id, look)
 	_broadcast_look(peer_id, look)
 	return true
+
+
+# Nur Server: Eine verdiente Etappe kommt von selbst auf die Uniform, auch auf den Bildschirmen der anderen.
+func _on_badge_earned(player_id: int, badge: BadgeData) -> void:
+	if not badge.is_step() or not _looks.has(player_id):
+		return
+	var look: Dictionary = Server.dress(player_id, CharacterLook.from_dict(_looks[player_id])).to_dict()
+	_show_look_of(player_id, look)
+	_broadcast_look(player_id, look)
 
 
 func _broadcast_look(from_id: int, look: Dictionary) -> void:

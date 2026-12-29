@@ -1795,7 +1795,19 @@ Vorlage für neue Einträge:
   Startmenü benutzt).
 - Folgen: Neue Einstellungsfenster kommen in `SettingsPanel`, neue Tasten in `Controls.ACTIONS` oder `ControlsPanel.FIXED`.
 
-## E-137: Texte über Figuren stehen auf dem Bildschirm, Schilder verschwinden, wenn man sie nicht mehr lesen kann
+## E-137: Etappen-Abzeichen kommen von den Aufgaben, nicht von der Uniform
+
+- Datum: 2026-12-29
+- Entscheid (Entwickler): Die beige Uniform der Piostufe sieht genau gleich aus wie die der Pfadistufe, ohne Rot. Abzeichen wie Stern (Wolf) oder JP, P und OP
+  (Pfadi) gehören nicht zur Uniform. Sie kommen automatisch dazu, wenn die Aufgaben dafür erledigt sind. Das ändert E-086.
+- **Vorher** trug jede Uniform von Anfang an das Abzeichen der 1. Etappe, auch wenn niemand etwas dafür getan hatte.
+- Umsetzung: JP, P und OP sind im Spiel die 1. bis 3. Etappe der Pfadistufe. Am Ärmel sitzt die höchste verdiente Etappe der Stufe, deren Uniform man trägt.
+  Der Server setzt sie, darum lässt sie sich nicht vortäuschen.
+- Alternativen: alle Etappen nebeneinander (am Ärmel ist Platz für eines, und jede Etappe schliesst die vorherige ein); das Abzeichen selbst wählen lassen
+  (ein Schritt mehr, der nichts bringt).
+- Folgen: Die Uniform bleibt frei wählbar. Wer die Stufe wechselt, sieht deren Etappe oder einen leeren Ärmel; verdiente Abzeichen bleiben im Pass.
+
+## E-138: Texte über Figuren stehen auf dem Bildschirm, Schilder verschwinden, wenn man sie nicht mehr lesen kann
 
 - Datum: 2026-12-29
 - Anlass (Entwickler): In der Ferne standen überall unlesbare weisse Striche, das verwirrt. Lesbare Namen flimmerten. Namen sollen so weit zu sehen sein wie

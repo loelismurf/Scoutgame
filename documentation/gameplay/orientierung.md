@@ -20,7 +20,7 @@ Unten rechts liegt eine runde Minikarte. Mit **N** zeigt sie den Weg zum nächst
 - **«!» über Leuten** heisst: Hier gibt es eine neue Aufgabe. Es steht beim Namen, einen Wegzeiger bekommen nur laufende Aufgaben.
 - **Texte über Figuren** (Name, «!», Sprechblase) sieht man bis 22 m, was jemand gerade tut («backt Brot») bis 8 m, hinter Wänden gar nicht. Zum Vergleich:
   Vom Bahnhof, wo ein neues Abenteuer beginnt, sind es 20 m bis zu Herrn Gubler.
-- **Schilder und Tafeln** zeigen ihre Schrift nur so weit weg, wie man sie lesen kann: Je grösser die Buchstaben, desto weiter (E-137).
+- **Schilder und Tafeln** zeigen ihre Schrift nur so weit weg, wie man sie lesen kann: Je grösser die Buchstaben, desto weiter (E-138).
 - Dörfer, in denen man noch nie war, heissen «Unbekanntes Dorf». Steht man in einem Dorf, zeigt der Wegweiser das nächste andere.
 - Die Minikarte zeigt Aufgabenziele mit denselben Regeln wie die grosse Karte. Bei Kompass-Rätseln bleibt das Ziel darum verborgen.
 

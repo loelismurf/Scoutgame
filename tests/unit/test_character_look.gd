@@ -135,13 +135,43 @@ func test_every_stage_has_a_uniform() -> void:
 	var figure: PlayerVisual = _figure()
 	for uniform: UniformData in GameData.get_all_uniforms():
 		stages.append(uniform.stage)
-		assert_not_null(uniform.emblem, uniform.id)
 		assert_false(uniform.display_name.is_empty(), uniform.id)
 		for mesh_name: String in uniform.extra_meshes:
 			assert_not_null(_mesh(figure, mesh_name), "%s: Netz %s" % [uniform.id, mesh_name])
 	for stage: String in BadgeData.STAGES:
 		assert_true(stage in stages, stage)
 	assert_not_null(GameData.get_uniform(GameData.default_look.uniform))
+
+
+func test_scouts_and_beige_pios_wear_the_same_shirt() -> void:
+	var scouts: UniformData = GameData.get_uniform("pfadi")
+	var pios: UniformData = GameData.get_uniform("pio_beige")
+	assert_eq([pios.shirt_color, pios.trim_color, pios.has_pattern, pios.extra_meshes],
+		[scouts.shirt_color, scouts.trim_color, scouts.has_pattern, scouts.extra_meshes])
+
+
+func test_only_an_earned_step_is_on_the_sleeve() -> void:
+	var figure: PlayerVisual = _figure()
+	for uniform: UniformData in GameData.get_all_uniforms():
+		figure.look = CharacterLook.from_dict({"uniform": uniform.id})
+		assert_false(_mesh(figure, "Uniform_Emblem").visible, "%s: die Uniform allein bringt kein Abzeichen" % uniform.id)
+	figure.look = CharacterLook.from_dict({"uniform": "pfadi", "step_badge": "pfadi_etappe_2"})
+	assert_true(_mesh(figure, "Uniform_Emblem").visible)
+	assert_eq((_mesh(figure, "Uniform_Emblem").material_override as StandardMaterial3D).albedo_texture, GameData.get_badge("pfadi_etappe_2").icon)
+	assert_eq(CharacterLook.from_dict({"step_badge": "pfadi_kueche"}).step_badge, "", "nur Etappen")
+	assert_eq(CharacterLook.from_dict({"step_badge": 7}).step_badge, "")
+
+
+func test_sleeve_shows_the_highest_step_of_the_stage() -> void:
+	var state := PlayerState.new(5, 10)
+	assert_eq(state.get_step_badge("wolf"), "", "am Anfang leer")
+	state.progression.badges.assign(["wolf_etappe_2", "wolf_etappe_1", "wolf_feuer", "pio_etappe_1"])
+	assert_eq(state.get_step_badge("wolf"), "wolf_etappe_2")
+	assert_eq(state.get_step_badge("pfadi"), "")
+	assert_eq(state.get_step_badge("pio_beige"), "pio_etappe_1")
+	assert_eq(state.get_step_badge("pio_rot"), "pio_etappe_1", "beide Hemden der Pios")
+	assert_eq(state.fit_look(CharacterLook.from_dict({"uniform": "wolf", "step_badge": "wolf_etappe_3"})).step_badge, "wolf_etappe_2",
+		"gemogelt")
 
 
 func test_uniform_colors_the_scout_shirt() -> void:
@@ -155,8 +185,8 @@ func test_uniform_colors_the_scout_shirt() -> void:
 	assert_eq(_color(other, "pfadihemd_lang", &"pattern_strength"), 0.0)
 	assert_true(_mesh(figure, "Uniform_Cord").visible, "Schulterschnur der Pios")
 	assert_false(_mesh(other, "Uniform_Cord").visible)
-	assert_true(_mesh(other, "Uniform_Emblem").visible)
-	other.look = CharacterLook.from_dict({"uniform": "wolf", "garments": {"oberteil": "tshirt"}})
+	assert_true(_mesh(other, "Uniform_Trim").visible)
+	other.look = CharacterLook.from_dict({"uniform": "wolf", "step_badge": "wolf_etappe_1", "garments": {"oberteil": "tshirt"}})
 	assert_false(_mesh(other, "Uniform_Emblem").visible, "nur am Pfadihemd")
 	assert_false(_mesh(other, "Uniform_Trim").visible)
 
@@ -167,6 +197,9 @@ func test_uniform_and_eyes_survive_saving_and_foreign_values() -> void:
 	assert_eq([again.uniform, again.eyes], ["rover", 3])
 	var foreign: CharacterLook = CharacterLook.from_dict({"uniform": "general", "eyes": 99})
 	assert_eq([foreign.uniform, foreign.eyes], [GameData.default_look.uniform, 0], "fremd oder alt")
+	look.step_badge = "rover_etappe_1"
+	ClientProfile.set_look(look)
+	assert_eq([ClientProfile.get_look().uniform, ClientProfile.get_look().step_badge], ["rover", ""], "Verdientes steht nicht im Profil")
 
 
 func test_choosing_a_uniform_puts_on_the_shirt() -> void:

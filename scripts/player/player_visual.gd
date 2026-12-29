@@ -10,10 +10,10 @@ extends Node3D
 const SKELETON_PATH: NodePath = ^"Model/Rig/Skeleton3D"
 const BODY_PREFIX: String = "Body_"
 const HAIR_PREFIX: String = "Hair_"
-## Teile, die zu jedem Pfadihemd gehören.
+## Teile am Pfadihemd: Den Besatz hat jedes, das Abzeichen am Ärmel nur, wer eine Etappe geschafft hat.
 const UNIFORM_PREFIX: String = "Uniform_"
+const TRIM_MESH: String = "Uniform_Trim"
 const EMBLEM_MESH: String = "Uniform_Emblem"
-const UNIFORM_MESHES: Array[String] = ["Uniform_Trim", EMBLEM_MESH]
 const HEAD_SLOT: StringName = &"kopf"
 const EYES_MESH: String = "Body_Eyes"
 const BROWS_MESH: String = "Body_Brows"
@@ -82,8 +82,10 @@ func _dress() -> void:
 		worn.append_array(garment.get_mesh_names())
 		hidden.append_array(garment.hides)
 		if garment.is_uniform:
-			worn.append_array(UNIFORM_MESHES)
+			worn.append(TRIM_MESH)
 			worn.append_array(_paint_uniform().extra_meshes)
+			if _sew_on_badge():
+				worn.append(EMBLEM_MESH)
 		flat_hair = maxf(flat_hair, garment.flattens_hair)
 		tucked = tucked or garment.tucks_trousers
 	if wears_helmet:
@@ -129,7 +131,7 @@ func _paint_face(options: LookOptions) -> void:
 	_brows.set_shader_parameter(&"brow_field", Vector2(field % BROW_COLUMNS, field / BROW_COLUMNS))
 
 
-# Färbt Hemd, Besatz und Zeichen in den Farben der gewählten Stufe.
+# Färbt Hemd und Besatz in den Farben der gewählten Stufe.
 func _paint_uniform() -> UniformData:
 	var data: UniformData = GameData.get_uniform(look.uniform)
 	if data == null:
@@ -139,8 +141,16 @@ func _paint_uniform() -> UniformData:
 	_shirt.set_shader_parameter(&"pattern_color", data.pattern_color)
 	_shirt.set_shader_parameter(&"pattern_strength", 1.0 if data.has_pattern else 0.0)
 	_trim.albedo_color = data.trim_color
-	_emblem.albedo_texture = data.emblem
 	return data
+
+
+# Setzt das verdiente Abzeichen auf den Ärmel. Gibt false zurück, wenn es keines gibt.
+func _sew_on_badge() -> bool:
+	var badge: BadgeData = GameData.get_badge(look.step_badge)
+	if badge == null:
+		return false
+	_emblem.albedo_texture = badge.icon
+	return true
 
 
 static func _is_uniform_shirt(mesh_name: String) -> bool:

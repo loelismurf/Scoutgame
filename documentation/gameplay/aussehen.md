@@ -14,18 +14,32 @@ mit der Vorschau. Wählbar sind 5 Uniformen, 3 Staturen, 6 Gesichter, 6 Augenfar
 |---|---|---|---|
 | Wolfstufe | türkisblau | dunkelblau | – |
 | Pfadistufe | beige | braun | – |
-| Piostufe, beige | beige | rot | – |
+| Piostufe, beige | beige | braun (gleich wie Pfadistufe) | – |
 | Piostufe, rot | rot | creme | dunkle Passe, Ärmelstreifen, Schulterschnur |
 | Roverstufe | grün | dunkelgrün | – |
 
 - Die Farben gelten für beide Pfadihemden (`is_uniform` in der Kleider-Datei). Besatz heisst: Schulterklappen, Taschenklappen, Bund,
-  Saum und Namensstreifen. Am linken Ärmel sitzt das Zeichen der Stufe.
-- Jede Person wählt frei und kann jederzeit wechseln. Die Wahl schaltet nichts frei und hat nichts mit den Stufen-Abzeichen zu tun.
-- **Farben ändern:** `data/looks/uniforms/*.tres` (`shirt_color`, `trim_color`, `pattern_color`, `emblem`), ohne Code und ohne Blender.
+  Saum und Namensstreifen.
+- Jede Person wählt frei und kann jederzeit wechseln. Die Wahl schaltet nichts frei und bringt kein Abzeichen.
+- **Farben ändern:** `data/looks/uniforms/*.tres` (`shirt_color`, `trim_color`, `pattern_color`), ohne Code und ohne Blender.
 - **Neue Uniform:** eine Datei kopieren, neue `id`, `display_name` und `order` setzen. Sie erscheint von selbst in der Auswahl.
 - **So funktioniert es:** Die Textur zeigt ein beiges Hemd. `player_uniform.gdshader` rechnet aus, wie viel heller oder dunkler jede Stelle
   ist als der Stoff, und wendet das auf die neue Farbe an. Falten und Nähte bleiben dadurch erhalten. Die Maske
   `player_uniform_mask.png` sagt, wo Stoff, Besatz und Muster liegen.
+
+## Abzeichen am Ärmel (E-137)
+
+Der linke Ärmel ist am Anfang leer. Wer alle Aufgaben einer [Etappe](abzeichen.md) erledigt hat, trägt ihr Abzeichen sofort und von selbst.
+
+- Gezeigt wird die **höchste verdiente Etappe der Stufe, deren Uniform man trägt**: mit der Wolfsuniform z. B. der Sternwolf, mit der
+  Pfadiuniform die 1., 2. oder 3. Etappe. Die nächste Etappe ersetzt die vorherige. Ohne Pfadihemd sieht man kein Abzeichen.
+- **So funktioniert es:** `PlayerState.get_step_badge` sucht in den verdienten Abzeichen, `PlayerState.fit_look` setzt das Ergebnis ins Aussehen
+  (`CharacterLook.step_badge`). Das macht der Server, darum kann sich niemand ein Abzeichen selbst anziehen. Verdient jemand eine Etappe, schickt
+  `PlayerSync` das neue Aussehen allen Mitspielern.
+- **Ändern:** Welche Aufgaben es braucht, steht in den Dateien der Etappen, siehe [Werte und Texte ändern](abzeichen.md#werte-und-texte-ändern).
+- Die Vorschau im Startmenü zeigt kein Abzeichen, weil dort noch kein Spielstand offen ist.
+
+![Ohne Etappe, 1. bis 3. Etappe der Pfadistufe, Sternwolf](../grafik/figuren_ergebnis/etappen.jpg)
 
 ## Körper, Gesicht und Oberflächen (E-115)
 
@@ -59,7 +73,7 @@ Zum Testen nochmals zeigen: mit `--profile=neu` starten oder in `user://profile.
 |---|---|
 | `data/looks/options.tres` (`LookOptions`) | Staturen, Gesichter, Hauttöne, Frisuren, Haarfarben, Plätze für Kleider |
 | `data/looks/garments/*.tres` (`GarmentData`) | Ein Kleidungsstück: Platz, Name, Bild, was es verdeckt |
-| `data/looks/uniforms/*.tres` (`UniformData`) | Farben, Zeichen und Zusätze der Stufen |
+| `data/looks/uniforms/*.tres` (`UniformData`) | Farben und Zusätze der Stufen |
 | `data/looks/default_look.tres` (`CharacterLook`) | So sieht eine neue Figur aus |
 | `scripts/data_types/character_look.gd` | Gewähltes Aussehen; `from_dict` prüft fremde und alte Werte |
 | `scripts/player/player_visual.gd` | Zeigt am Modell die passenden Teile und färbt Haut und Haare |
@@ -106,13 +120,13 @@ D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe --path . res://tests/art/
 ```
 
 Die dritte Zeile ist das Fotostudio: Es fotografiert alle Frisuren und Kleider von vorn und hinten (der Ordner muss
-schon bestehen). Mit `--only=uniform_nah,dialog` macht es nur diese Bilder, `--only=nah` zeigt Gesicht, Hände und Füsse von nahem.
+schon bestehen). Mit `--only=uniform_nah,etappen,dialog` macht es nur diese Bilder, `--only=nah` zeigt Gesicht, Hände und Füsse von nahem.
 `--only=leute` fotografiert alle Dorfleute, `--only=bilder` macht die Knopfbilder der Gesichter und Frisuren neu (danach `--import`).
 Die Texturen lassen sich einzeln bauen: `-- hair`, `tiles`, `clothes` oder `icons` am Ende der ersten Zeile.
 
 ## Noch offen
 
-- Verdiente Abzeichen am Hemd kommen später (das Zeichen am Ärmel zeigt nur die Stufe).
+- Spezabzeichen und allgemeine Erfolge sieht man nur im Pfadi-Pass, nicht am Hemd.
 - Die Bilder der Pfadihemden in der Kleiderauswahl und im Laden sind immer beige.
 - Es gibt keine Mimik: Die Gesichter lächeln leicht, blinzeln und sprechen aber nicht.
 - Kapuzen und Kragen: Das Stoffmuster ist am Hals etwas verzogen.

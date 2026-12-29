@@ -14,6 +14,7 @@ Im Pfadi-Pass (Taste **P**) gibt es neben den allgemeinen Erfolgen ein Album pro
 - Jedes Abzeichen hat eine Liste von Aufgaben. Sind alle erfüllt, gibt es das Abzeichen. Ein Klick darauf zeigt die Liste.
 - Eine Aufgabe gehört zu einem **Zähler** auf dem Server, z. B. `crafted_at:feuerstelle` ≥ 5. Dieselbe Tat zählt für alle Stufen.
 - **Wissensaufgaben** sind Fragen mit drei Antworten. Der Server prüft (`Server.request_answer`). Falsch antworten kostet nichts.
+- Eine verdiente Etappe erscheint von selbst [am Ärmel der Uniform](aussehen.md#abzeichen-am-ärmel-e-137) dieser Stufe.
 - Keine Stufe ist gesperrt, und nichts verfällt. Etappen verlangen die Etappe davor und einige Spezabzeichen der Stufe.
 - Zähler, die es vorher nicht gab, beginnen in alten Spielständen bei null (z. B. Strecke, Mahlzeiten, geknüpfte Knoten).
 
