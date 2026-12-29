@@ -242,7 +242,8 @@ Landbuch (`LandBook`, gespeichert in `world.json` unter `land.book`):
 
 - **Eintragen:** Einmal pro Kilometer schaut der Server nach, von welchen Quadraten das Land rund um eine Figur abhängt, und schreibt sie ins Buch
   (`LandBook.remember`). Das ist mehr, als man sieht: Hügel gehen über Grenzen ineinander über, und ob eine Strasse vorbeiführt, hängt von Dörfern ab, die
-  mehrere Kilometer weit weg liegen (`WildPlanner.influence_reach`).
+  mehrere Kilometer weit weg liegen (`WildPlanner.influence_reach`). Eine neue Gegend beginnt darum frühestens etwa 12 km hinter dem Entdeckten, im
+  Mittel rund 20 km.
 - **Nicht eingetragene Quadrate** werden ausgelost (`LandRegions.draw`), und zwar überall gleich. Darum muss der Server während des Spiels nichts nachliefern.
 - **Werte einer Gegend ändern:** Beim nächsten Start kommt die neue Fassung ins Buch und gilt für neue Quadrate. Die alte bleibt, wo jemand war. Fassungen,
   die in keinem Quadrat vorkommen, fallen weg.
@@ -250,7 +251,11 @@ Landbuch (`LandBook`, gespeichert in `world.json` unter `land.book`):
   Preise (`LandBook.NOT_LAND`): Sie gelten überall sofort. Ein ganz neues Feld in `WildlandData` übernimmt ein altes Abenteuer beim nächsten Start.
 - **Beim Entwickeln:** Wer an einer Gegend schraubt und das Ergebnis sehen will, beginnt ein neues Abenteuer. Im bestehenden bleibt Besuchtes, wie es war.
 - **Ältere Abenteuer** bekommen ihr Buch beim ersten Laden: Der Server trägt alles nach, was auf den Karten aller Spielenden und Vereine aufgedeckt ist.
+- **Eine Gegend entfernen** geht auch: Sie kommt nirgends mehr neu vor, bleibt aber, wo sie schon jemand gesehen hat. Die Baummodelle müssen im Spiel bleiben.
 - **Nicht im Buch** stehen das Tannental selbst (`tannental.tres`) und die Modelle. Sie kommen immer aus den Spieldateien.
+
+Geprüft mit dem echten Spiel (`test_new_region.gd`): reisen, speichern, achte Gegend dazu, Alpen und Dorfabstand geändert, neu gestartet. Besuchte Orte
+sind genau gleich, die neue Gegend liegt nur draussen.
 
 ### Gelände rechnen
 
