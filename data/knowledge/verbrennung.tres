@@ -9,3 +9,4 @@ question = "Du hast dir am Topf die Finger leicht verbrannt. Was tust du?"
 answers = Array[String](["Mit lauwarmem fliessendem Wasser kühlen", "Butter darauf streichen", "Eis direkt auf die Haut legen"])
 correct = 0
 explanation = "Butter und Mehl schaden, Eis kann die Haut zusätzlich verletzen."
+examiner = "npc_vreni"

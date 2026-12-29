@@ -9,3 +9,4 @@ question = "Was ist ein Jamboree?"
 answers = Array[String](["Ein besonders schwieriger Knoten", "Ein grosses Treffen von Pfadis aus der ganzen Welt", "Ein Zelt für acht Personen"])
 correct = 1
 explanation = "Das erste World Jamboree fand 1920 in London statt."
+examiner = "npc_eule"

@@ -279,7 +279,12 @@ func mark_map(place: Vector2) -> void:
 	_simple_action(&"map_mark", [WorldPosition.of_flat(place).pack()])
 
 
-## Wissensfrage aus dem Pfadi-Pass beantworten: Nummer der gewählten Antwort.
+## In die nächste Stufe aufsteigen (Knopf im Pfadi-Pass).
+func rise_stage() -> void:
+	_simple_action(&"rise_stage", [])
+
+
+## Wissensfrage bei der Figur beantworten, die sie abnimmt: Nummer der gewählten Antwort.
 func answer(question_id: String, choice: int) -> void:
 	_simple_action(&"answer", [question_id, choice])
 
@@ -773,6 +778,8 @@ func _run_action(player_id: int, action: StringName, args: Array) -> RequestResu
 		&"map_mark":
 			var marked: WorldPosition = WorldPosition.from_list(args[0]) if args.size() == 1 else null
 			return Server.request_mark_map(player_id, Vector2(marked.x, marked.z)) if marked != null else refused
+		&"rise_stage":
+			return Server.request_rise_stage(player_id)
 		&"answer":
 			if args.size() != 2 or not args[0] is String or not args[1] is int:
 				return refused
@@ -943,7 +950,7 @@ func _send_talk(peer_id: int, talk_result: TalkResult) -> void:
 		offer_ids.append(quest.id)
 	if peer_id in multiplayer.get_peers():
 		_receive_talk.rpc_id(peer_id, talk_result.npc_id, talk_result.npc_name, talk_result.text, offer_ids,
-			talk_result.shop_id, talk_result.choose_pfadiname, talk_result.companion, talk_result.knot_exam, talk_result.host_id)
+			talk_result.shop_id, talk_result.choose_pfadiname, talk_result.companion, talk_result.knot_exam, talk_result.host_id, talk_result.signs_pass)
 
 
 func handle_accept_quest(peer_id: int, quest_id: String, reported_position: WorldPosition) -> bool:
@@ -1341,11 +1348,12 @@ func _receive_quest_completed(quest_id: String) -> void:
 
 @rpc("authority", "call_remote", "reliable")
 func _receive_talk(npc_id: String, npc_name: String, text: String, offer_ids: PackedStringArray,
-		shop_id: String, choose_pfadiname: bool, companion: String, knot_exam: String, host_id: String) -> void:
+		shop_id: String, choose_pfadiname: bool, companion: String, knot_exam: String, host_id: String, signs_pass: bool) -> void:
 	var talk_result := TalkResult.new()
 	talk_result.knot_exam = knot_exam if GameData.get_knot(knot_exam) != null else ""
 	talk_result.companion = companion
 	talk_result.host_id = host_id
+	talk_result.signs_pass = signs_pass
 	talk_result.shop_id = shop_id
 	talk_result.choose_pfadiname = choose_pfadiname
 	talk_result.npc_id = npc_id

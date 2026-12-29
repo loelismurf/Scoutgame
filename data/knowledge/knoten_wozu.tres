@@ -9,3 +9,4 @@ question = "Welcher Knoten macht eine feste Schlaufe, die sich nicht zuzieht?"
 answers = Array[String](["Der Palstek", "Der Samariterknoten", "Der Kreuzbund"])
 correct = 0
 explanation = "Der Samariterknoten verbindet zwei gleich dicke Seile, der Kreuzbund zwei Hölzer."
+examiner = "npc_eule"

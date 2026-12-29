@@ -9,3 +9,4 @@ question = "Du siehst ein Rehkitz allein im Gras. Was tust du?"
 answers = Array[String](["Nicht anfassen und leise weggehen", "Es streicheln", "Es mit nach Hause nehmen"])
 correct = 0
 explanation = "Die Mutter ist meist in der Nähe. Riecht das Kitz nach Mensch, nimmt sie es vielleicht nicht mehr an."
+examiner = "npc_rueegg"

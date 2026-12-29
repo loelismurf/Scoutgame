@@ -9,3 +9,4 @@ question = "Woran erkennst du eine Verbrennung zweiten Grades?"
 answers = Array[String](["Die Haut ist nur leicht gerötet", "Man spürt gar nichts und sieht nichts", "Es bilden sich Blasen"])
 correct = 2
 explanation = "Blasen nie öffnen. Grosse oder tiefe Verbrennungen gehören in ärztliche Hände."
+examiner = "npc_vreni"

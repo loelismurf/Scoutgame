@@ -1,5 +1,6 @@
 # Pfadi-Pass (Taste P): Pfadi-Rang mit Titel, Batzen, die zehn Fähigkeiten und das Abzeichen-Album.
-# Liest den eigenen Zustand (Client.get_state().progression). Nur Wissensfragen schickt er an den Server (Client.answer).
+# Liest den eigenen Zustand (Client.get_state().progression). Wissensfragen beantwortet man nicht hier, sondern bei der Figur, die sie
+# abnimmt und unterschreibt (E-157): «Zu wem?» nennt sie und setzt einen Zeiger zu ihr. Hier steigt man auch in die nächste Stufe auf.
 #
 # Reiter: «Übersicht» (Fähigkeiten, Erfolge, Fischbuch) und je einer pro Stufe. Dort stehen zuerst die Etappen,
 # dann die Spezabzeichen nach Beziehung. Ein Klick auf ein Abzeichen zeigt seine Aufgaben mit dem Fortschritt.
@@ -82,6 +83,7 @@ func refresh() -> void:
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(0, LIST_HEIGHT)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_add_stage_line(progression)
 	_add_tabs()
 	add_content(scroll)
 	_scroll = scroll
@@ -96,6 +98,25 @@ func refresh() -> void:
 	else:
 		_fill_overview(list, progression)
 	scroll.set_deferred(&"scroll_vertical", scrolled)
+
+
+# In welcher Stufe man ist, wie viele Abzeichen noch fehlen, und der Knopf zum Aufsteigen.
+func _add_stage_line(progression: Progression) -> void:
+	var row := HBoxContainer.new()
+	var progress: Vector2i = progression.stage_progress(GameData.get_all_badges())
+	var stage_name: String = tr(BadgeData.stage_name(progression.stage))
+	var next: String = progression.next_stage()
+	var text: Label = make_label(tr("Deine Stufe: %s  ·  %d von %d Abzeichen für den Aufstieg") % [stage_name, mini(progress.x, progress.y), progress.y]
+		if not next.is_empty() else tr("Deine Stufe: %s") % stage_name, 16)
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(text)
+	if progression.can_rise(GameData.get_all_badges()):
+		var rise := Button.new()
+		rise.name = "Rise"
+		rise.text = tr("Aufsteigen: %s") % tr(BadgeData.stage_name(next))
+		rise.pressed.connect(Client.rise_stage)
+		row.add_child(rise)
+	add_content(row)
 
 
 func _add_tabs() -> void:
@@ -160,6 +181,8 @@ func _count_earned(badges: Array[BadgeData], progression: Progression) -> int:
 
 # Album einer Stufe: Etappen, dann Spezabzeichen nach Beziehung.
 func _fill_stage(list: VBoxContainer, progression: Progression) -> void:
+	if not progression.is_stage_open(_stage):
+		list.add_child(make_label("Diese Stufe kommt später. Ihre Abzeichen verdienst du, wenn du so weit aufgestiegen bist.", 15))
 	var steps: Array[BadgeData] = _badges_of(_stage, "etappe")
 	list.add_child(make_label("%s (%d/%d)" % [tr(STEP_TITLES[_stage]), _count_earned(steps, progression), steps.size()], 20))
 	_add_stage_album(list, progression, steps)
@@ -236,19 +259,26 @@ func _add_task(list: VBoxContainer, progression: Progression, task: BadgeTask) -
 			count.autowrap_mode = TextServer.AUTOWRAP_OFF
 			row.add_child(count)
 		return
+	if not done and not progression.is_stage_open(GameData.get_badge(_open_badge).stage):
+		return
 	if not done:
 		var ask := Button.new()
-		ask.text = "Frage"
+		ask.text = "Zu wem?"
 		ask.name = "Ask"
 		ask.pressed.connect(func() -> void:
 			_open_question = question_id if _open_question != question_id else ""
+			_guide_to(GameData.get_knowledge(question_id).examiner if not _open_question.is_empty() else "")
 			refresh())
 		row.add_child(ask)
+	else:
+		var signed: Label = make_label(tr("unterschrieben von %s") % _examiner_name(GameData.get_knowledge(question_id)), 13)
+		signed.autowrap_mode = TextServer.AUTOWRAP_OFF
+		row.add_child(signed)
 	if _open_question == question_id:
 		_add_question(list, GameData.get_knowledge(question_id), done)
 
 
-# Die offene Frage unter ihrer Aufgabe; nach der richtigen Antwort steht dort die Erklärung.
+# Unter der Aufgabe: zu wem man damit geht. Nach der richtigen Antwort stehen dort Frage, Antwort und Erklärung.
 func _add_question(list: VBoxContainer, knowledge: KnowledgeData, answered: bool) -> void:
 	var margin := MarginContainer.new()
 	margin.name = "Question"
@@ -257,18 +287,15 @@ func _add_question(list: VBoxContainer, knowledge: KnowledgeData, answered: bool
 	list.add_child(margin)
 	var box := VBoxContainer.new()
 	margin.add_child(box)
-	box.add_child(make_label(knowledge.question, 17))
 	if answered:
+		box.add_child(make_label(knowledge.question, 17))
 		box.add_child(make_label("✓ " + tr(knowledge.answers[knowledge.correct]), 16))
 		box.add_child(make_label(knowledge.explanation, 15))
 		return
-	for index: int in knowledge.answers.size():
-		var button := Button.new()
-		button.text = knowledge.answers[index]
-		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.pressed.connect(Client.answer.bind(knowledge.id, index))
-		box.add_child(button)
+	var examiner: NpcData = PassExam.examiner_of(knowledge)
+	box.add_child(make_label(tr("Geh zu %s, %s. Dort beantwortest du die Frage und bekommst die Unterschrift.") % [
+		_examiner_name(knowledge), tr(examiner.place_text)], 16))
+	box.add_child(make_label("Ein blauer Zeiger führt dich hin.", 14))
 	var page: HandbookPage = GameData.get_handbook_page_for(knowledge.id)
 	if page != null:
 		var read := Button.new()
@@ -278,6 +305,17 @@ func _add_question(list: VBoxContainer, knowledge: KnowledgeData, answered: bool
 		read.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		read.pressed.connect(Events.handbook_requested.emit.bind(page.id))
 		box.add_child(read)
+
+
+func _examiner_name(knowledge: KnowledgeData) -> String:
+	return tr(PassExam.examiner_of(knowledge).display_name)
+
+
+# Zeiger zu dieser Figur setzen (leer = wieder weg).
+func _guide_to(npc_id: String) -> void:
+	var markers := get_tree().get_first_node_in_group(QuestMarkers.GROUP) as QuestMarkers
+	if markers != null:
+		markers.guide_to(npc_id)
 
 
 # Fischbuch: gefangene Arten mit grösstem Fang; die übrigen als Schatten.

@@ -9,3 +9,4 @@ question = "Welcher Planet ist der grösste in unserem Sonnensystem?"
 answers = Array[String](["Mars", "Jupiter", "Die Erde"])
 correct = 1
 explanation = "Mit einem Feldstecher erkennt man sogar seine vier grössten Monde."
+examiner = "npc_ayla"

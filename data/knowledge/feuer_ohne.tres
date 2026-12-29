@@ -9,3 +9,4 @@ question = "Womit bekommst du ohne Zündholz und Feuerzeug Funken?"
 answers = Array[String](["Mit einem Feuerstahl", "Mit zwei nassen Steinen aus dem Bach", "Mit einer Kerze"])
 correct = 0
 explanation = "Die Funken vom Feuerstahl fängt man mit feinem, trockenem Zunder auf."
+examiner = "npc_rueegg"

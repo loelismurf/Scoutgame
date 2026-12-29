@@ -9,3 +9,4 @@ question = "Wie morst man SOS?"
 answers = Array[String](["Dreimal lang, dreimal kurz, dreimal lang", "Dreimal kurz, dreimal lang, dreimal kurz", "Neunmal kurz"])
 correct = 1
 explanation = "Mit Licht, Ton oder Klopfen: Das Muster versteht man auf der ganzen Welt."
+examiner = "npc_station_master"

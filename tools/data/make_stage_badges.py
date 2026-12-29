@@ -91,6 +91,8 @@ def main():
         for entry in rows:
             used |= {part.strip()[1:].partition(" : ")[0] for part in entry[-1].split("|") if part.strip().startswith("?")}
     assert used == set(content.QUESTIONS), "Fragen ohne Aufgabe: %s" % (set(content.QUESTIONS) - used)
+    examiners = {question_id: npc_id for npc_id, ids in content.EXAMINERS.items() for question_id in ids.split()}
+    assert set(examiners) == set(content.QUESTIONS), "Ohne Prüfer: %s" % (set(content.QUESTIONS) ^ set(examiners))
     for question_id, (_task, question, right, wrong_1, wrong_2, explanation) in content.QUESTIONS.items():
         correct = zlib.crc32(question_id.encode()) % 3     # richtige Antwort nicht immer zuoberst
         answers = [wrong_1, wrong_2]
@@ -106,7 +108,8 @@ question = %s
 answers = Array[String]([%s])
 correct = %d
 explanation = %s
-''' % (text(question_id), text(question), ", ".join(text(a) for a in answers), correct, text(explanation)))
+examiner = %s
+''' % (text(question_id), text(question), ", ".join(text(a) for a in answers), correct, text(explanation), text(examiners[question_id])))
     print("%d Abzeichen, %d Wissensfragen" % (count, len(content.QUESTIONS)))
 
 

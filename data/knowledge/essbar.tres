@@ -9,3 +9,4 @@ question = "Mit welcher giftigen Pflanze wird Bärlauch oft verwechselt?"
 answers = Array[String](["Mit der Brennnessel", "Mit dem Gänseblümchen", "Mit dem Maiglöckchen"])
 correct = 2
 explanation = "Bärlauch riecht nach Knoblauch. Haftet der Geruch schon an den Fingern, hilft diese Probe aber nicht mehr."
+examiner = "npc_zbinden_mother"

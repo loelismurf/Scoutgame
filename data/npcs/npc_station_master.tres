@@ -7,5 +7,6 @@
 script = ExtResource("1_npc_data")
 id = "npc_station_master"
 display_name = "Bahnhofvorstand"
+place_text = "am Bahnhof Lindwil"
 greeting = "Der Zug ist pünktlich. Fast immer. Vorsicht an der Perronkante!"
 model = ExtResource("model")

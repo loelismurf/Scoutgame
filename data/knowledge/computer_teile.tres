@@ -9,3 +9,4 @@ question = "Was macht der Prozessor?"
 answers = Array[String](["Er kühlt den Bildschirm", "Er rechnet und führt Programme aus", "Er druckt"])
 correct = 1
 explanation = "Der Arbeitsspeicher merkt sich, was gerade läuft, die Festplatte behält es auch ohne Strom."
+examiner = "npc_gubler"

@@ -9,3 +9,4 @@ question = "Was prüfst du vor jeder Velofahrt?"
 answers = Array[String](["Bremsen, Licht und Reifen", "Nur die Farbe", "Den Preis"])
 correct = 0
 explanation = "Und auf den Kopf gehört ein Helm."
+examiner = "npc_station_master"

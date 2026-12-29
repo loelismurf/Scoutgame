@@ -9,3 +9,4 @@ question = "Euer Lager spielt bei den Piraten. Wie wird aus Fangen ein Piratensp
 answers = Array[String](["Das Spiel verbieten", "Nur die Spieldauer ändern", "Eine Geschichte dazu erfinden: Die Fänger sind die Hafenwache"])
 correct = 2
 explanation = "Eine kleine Geschichte macht aus einem bekannten Spiel ein neues."
+examiner = "npc_luca"

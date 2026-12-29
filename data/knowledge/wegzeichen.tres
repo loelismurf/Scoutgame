@@ -9,3 +9,4 @@ question = "Auf dem Weg liegt ein Kreuz aus zwei Ästen. Was bedeutet das Wegzei
 answers = Array[String](["Diesen Weg nicht gehen", "Hier gibt es Trinkwasser", "Hier ist das Ziel"])
 correct = 0
 explanation = "Pfeile zeigen die Richtung, ein Kreuz sperrt den Weg."
+examiner = "npc_rueegg"

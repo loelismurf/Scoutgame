@@ -9,3 +9,4 @@ question = "Du hörst eine unglaubliche Nachricht. Was tust du vor dem Weitererz
 answers = Array[String](["Sofort allen schicken", "Prüfen, woher sie kommt und ob andere sie bestätigen", "Noch etwas dazuerfinden"])
 correct = 1
 explanation = "Mindestens zwei unabhängige Quellen sind eine gute Regel."
+examiner = "npc_gubler"

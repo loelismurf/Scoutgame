@@ -18,6 +18,10 @@ extends Resource
 @export var skill_xp_step: int = 0
 @export var skill_max_level: int = 0
 
+@export_group("Stufen (Wolf, Pfadi, Pio, Rover)")
+## So viele Abzeichen der eigenen Stufe braucht es für den Aufstieg (1.0 = alle, 0.5 = die Hälfte).
+@export_range(0.0, 1.0, 0.05) var stage_up_share: float = 1.0
+
 @export_group("Wiederholung (Konzept 7.2)")
 ## XP-Faktor für den 1., 2., 3. … Abschluss derselben wiederholbaren Aufgabe in einer Woche (der letzte gilt danach).
 @export var repeat_xp_factors: Array[float] = []

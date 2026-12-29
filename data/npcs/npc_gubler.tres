@@ -7,5 +7,6 @@
 script = ExtResource("1_npc_data")
 id = "npc_gubler"
 display_name = "Herr Gubler"
+place_text = "unten im Dorf Lindwil"
 greeting = "Willkommen in Lindwil. Ein Dorf braucht Gäste – sonst schliesst bald auch der Laden."
 model = ExtResource("model")

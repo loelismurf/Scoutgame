@@ -13,9 +13,15 @@ Im Pfadi-Pass (Taste **P**) gibt es neben den allgemeinen Erfolgen ein Album pro
 
 - Jedes Abzeichen hat eine Liste von Aufgaben. Sind alle erfüllt, gibt es das Abzeichen. Ein Klick darauf zeigt die Liste.
 - Eine Aufgabe gehört zu einem **Zähler** auf dem Server, z. B. `crafted_at:feuerstelle` ≥ 5. Dieselbe Tat zählt für alle Stufen.
-- **Wissensaufgaben** sind Fragen mit drei Antworten. Der Server prüft (`Server.request_answer`). Falsch antworten kostet nichts.
+- **Wissensaufgaben** sind Fragen mit drei Antworten. Beantwortet werden sie nicht im Pass, sondern bei der Figur, die etwas davon versteht
+  (E-157): Förster Rüegg fragt nach Wald und Feuer, Tante Vreni nach Erster Hilfe, der Bahnhofvorstand nach Karte und Morsen. Im Pass steht
+  «Zu wem?»: Name, Ort und ein blauer Zeiger dorthin. Im Gespräch: «Unterschrift für den Pfadi-Pass holen». Falsch antworten kostet nichts.
+- Der Server prüft Antwort, Ort und Stufe (`Server.request_answer`, Regeln in `scripts/progression/pass_exam.gd`).
 - Eine verdiente Etappe erscheint von selbst [am Ärmel der Uniform](aussehen.md#abzeichen-am-ärmel-e-137) dieser Stufe.
-- Keine Stufe ist gesperrt, und nichts verfällt. Etappen verlangen die Etappe davor und einige Spezabzeichen der Stufe.
+- **Stufen (E-157):** Alle beginnen in der **Wolfstufe** und verdienen nur Abzeichen ihrer Stufe. Sind alle verdient, erscheint im Pass der
+  Knopf «Aufsteigen». Zähler laufen immer mit: Was man für die nächste Stufe schon getan hat, zählt nach dem Aufstieg sofort. Nichts verfällt,
+  bereits verdiente Abzeichen höherer Stufen bleiben. Welche Uniform man trägt, ist weiter frei.
+- Etappen verlangen die Etappe davor und einige Spezabzeichen der Stufe.
 - Zähler, die es vorher nicht gab, beginnen in alten Spielständen bei null (z. B. Strecke, Mahlzeiten, geknüpfte Knoten).
 
 Die Aufgaben folgen den Themen der Büchlein, sind aber in eigenen Worten geschrieben und auf das Spiel übertragen. Was es im Tal
@@ -27,6 +33,9 @@ Zwei alte Namen sind ersetzt: «Eskimo» heisst «Schnee», «Troubadour/Freund:
 | Was | Wo |
 |---|---|
 | Aufgaben, Mengen, Fragen, Namen aller Stufen-Abzeichen | `tools/data/stage_badges_content.py`, danach die Skripte unten |
+| Wer welche Frage abnimmt | `EXAMINERS` in `tools/data/stage_badges_content.py` (landet als `examiner` in `data/knowledge/*.tres`) |
+| Wo man die Figur findet (Text im Pass) | `place_text` in `data/npcs/*.tres` |
+| Wie viele Abzeichen es für den Aufstieg braucht | `stage_up_share` in `data/balancing/progression.tres` (1.0 = alle) |
 | Eine einzelne Menge ausprobieren | `data/badges/stufen/<stufe>/*.tres` im Inspektor (das Skript überschreibt es wieder) |
 | Wann Schwimmen, Tauchen, Sterne oder Wetter zählen | `data/balancing/activity.tres` |
 | Farben, Formen, Motive der Bilder | `tools/textures/build_stage_badges.py` |

@@ -9,3 +9,4 @@ question = "Wie entfernst du eine Zecke?"
 answers = Array[String](["Mit Öl beträufeln und warten", "Mit den Fingern zerdrücken", "Mit einer Pinzette nahe an der Haut gerade herausziehen"])
 correct = 2
 explanation = "Stelle desinfizieren, Datum notieren und beobachten. Bei Rötung oder Fieber zur Ärztin."
+examiner = "npc_rueegg"

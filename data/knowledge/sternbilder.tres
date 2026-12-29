@@ -9,3 +9,4 @@ question = "Drei Sterne in einer Reihe bilden einen Gürtel. Welches Winterstern
 answers = Array[String](["Der Schwan", "Der Kleine Bär", "Orion"])
 correct = 2
 explanation = "Orion sieht man in den Winternächten gut im Süden."
+examiner = "npc_ayla"

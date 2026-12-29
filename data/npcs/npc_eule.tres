@@ -9,6 +9,7 @@
 script = ExtResource("1_npc_data")
 id = "npc_eule"
 display_name = "Margrit «Eule» Brunner"
+place_text = "beim Pfadiheim Falkennest"
 greeting = "Ah, ein neues Gesicht im Falkennest! Wie heisst du schon wieder? Egal – Knoten vergesse ich nie."
 model = ExtResource("model")
 held_item = ExtResource("held")

@@ -9,3 +9,4 @@ question = "Woran erkennst du gutes Brennholz?"
 answers = Array[String](["Es ist trocken und bricht mit einem Knacken", "Es ist grün und lässt sich gut biegen", "Es ist schwer und fühlt sich feucht an"])
 correct = 0
 explanation = "Totes, trockenes Holz knackt beim Brechen. Lebende Äste lässt man am Baum."
+examiner = "npc_rueegg"

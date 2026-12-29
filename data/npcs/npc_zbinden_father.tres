@@ -7,5 +7,6 @@
 script = ExtResource("1_npc_data")
 id = "npc_zbinden_father"
 display_name = "Bauer Zbinden"
+place_text = "auf der Sonnenegg im Norden"
 greeting = "Grüezi! Hier oben auf der Sonnenegg gibt es immer etwas zu tun. Hast du kräftige Hände?"
 model = ExtResource("model")

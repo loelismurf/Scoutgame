@@ -8,6 +8,8 @@ extends Resource
 @export var display_name: String = ""
 ## Was die Figur sagt, wenn sie nichts Besonderes zu sagen hat.
 @export_multiline var greeting: String = ""
+## Wo man die Figur findet, z. B. «beim Falkennest» (Pfadi-Pass: «Zu wem?»). Leer = wird nicht genannt.
+@export var place_text: String = ""
 ## Aussehen: Modell aus assets/models/characters/ (tools/blender/characters/make_npcs.py).
 @export var model: PackedScene
 ## Oder ein Aussehen aus dem Baukasten der Spielfigur (Player-NPC, z. B. Zimt). Gilt vor model.

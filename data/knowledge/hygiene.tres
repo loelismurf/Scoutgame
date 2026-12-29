@@ -9,3 +9,4 @@ question = "Wann wäschst du dir im Lager sicher die Hände?"
 answers = Array[String](["Nach dem WC und vor dem Essen", "Nur am Abreisetag", "Nur wenn es regnet"])
 correct = 0
 explanation = "Saubere Hände verhindern die meisten Lagerkrankheiten."
+examiner = "npc_vreni"

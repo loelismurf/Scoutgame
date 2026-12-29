@@ -8,6 +8,7 @@
 script = ExtResource("1_npc_data")
 id = "npc_gisler"
 display_name = "Bäcker Gisler"
+place_text = "in der Bäckerei in Lindwil"
 greeting = "Morgens um fünf ist die Welt noch in Ordnung. Willst du mal mithelfen?"
 model = ExtResource("model")
 schedule = ExtResource("9_schedule")

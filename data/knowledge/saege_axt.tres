@@ -9,3 +9,4 @@ question = "Du willst ein Brett genau auf Mass kürzen. Was nimmst du?"
 answers = Array[String](["Die Axt", "Die Säge", "Den Hammer"])
 correct = 1
 explanation = "Die Säge schneidet genau, die Axt spaltet."
+examiner = "npc_rueegg"

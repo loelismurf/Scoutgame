@@ -30,6 +30,9 @@ const CONFIG: MinimapConfig = preload("res://data/map/minimap.tres")
 ## Höhe der Markierung über dem Ursprung des Ziels.
 @export var marker_height: float = 2.6
 
+## Zu dieser Figur führt ein Zeiger, auch ohne Aufgabe (NpcData.id, siehe guide_to).
+var guided_npc: String = ""
+
 # Figuren mit einem «!». Wird ein Dorf entladen, gibt es sie nicht mehr – darum vor dem Benutzen prüfen.
 var _offers: Array[Npc] = []
 # Pro laufender Aufgabe alles, was als Ziel zählt (z. B. alle Werkbänke). Gezeigt wird das nächste (_nearest).
@@ -49,7 +52,19 @@ func _ready() -> void:
 	Client.quests_changed.connect(_on_changed)
 	Client.inventory_changed.connect(_on_changed)
 	Accessibility.changed.connect(_on_changed)
+	Events.dialog_requested.connect(_on_dialog)
 	refresh.call_deferred()  # erst, wenn die ganze Welt bereit ist
+
+
+## Einen Zeiger zu dieser Figur zeigen («Zu wem?» im Pfadi-Pass), bis man mit ihr spricht. Leer = keinen.
+func guide_to(npc_id: String) -> void:
+	guided_npc = npc_id
+	_find_nearest()
+
+
+func _on_dialog(talk: TalkResult) -> void:
+	if talk.npc_id == guided_npc:
+		guide_to("")
 
 
 ## Baut alle Markierungen neu auf (bei jeder Quest- oder Rucksack-Änderung).
@@ -93,6 +108,9 @@ static func _by_importance(quest_ids: Array[String]) -> Array[String]:
 func _find_nearest() -> void:
 	_nearest_timer = CONFIG.pointer_seconds
 	_nearest.clear()
+	var guided: Node3D = nearest_of(_npcs(guided_npc)) if not guided_npc.is_empty() else null
+	if guided != null:
+		_nearest.append(guided)
 	for goal: Array in _goals:
 		if _nearest.size() >= CONFIG.pointer_limit:
 			return

@@ -9,3 +9,4 @@ question = "Welcher Nadelbaum verliert im Herbst seine Nadeln?"
 answers = Array[String](["Die Fichte", "Die Weisstanne", "Die Lärche"])
 correct = 2
 explanation = "Im Herbst leuchten Lärchen goldgelb."
+examiner = "npc_rueegg"

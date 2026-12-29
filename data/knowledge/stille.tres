@@ -9,3 +9,4 @@ question = "Warum gibt es in der Pfadi auch stille Momente?"
 answers = Array[String](["Weil die Leitung schlafen will", "Als Strafe für Lärm", "Um nachzudenken und Erlebtes wirken zu lassen"])
 correct = 2
 explanation = "Eine Kerze, ein Text oder der Sternenhimmel genügen oft."
+examiner = "npc_eule"

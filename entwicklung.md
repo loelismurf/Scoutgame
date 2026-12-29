@@ -513,3 +513,4 @@ Werkzeuge, Bewegung, Geschichte
 | 2026-12-29 | Dritte Liste, Teil 3: 25 Start-Quests in fünf Runden (E-154), Meldung für mehrere Aufgaben, alte Spielstände überspringen sie | Neu in `test_tutorial.gd`: Runden, alle Ziele liegen im Tal, alte Spielstände; Geschichte und Spieldaten: grün |
 | 2026-12-29 | Dritte Liste, Teil 4: Bauen nur auf eigenem Grund, zweites Eigenheim für fünffache Kosten (E-155) | Neu in `test_free_building`: freies Land gesperrt, eigenes Grundstück, Pfadiheim, zweites Grundstück mit Kosten, Umzug und Aufgeben; Bauen, Lager, Speichern: grün |
 | 2026-12-29 | Dritte Liste, Teil 5: Materiallagerplatz umbenannt, zieht mit dem Pfadiheim um (E-156) | Neu in `test_guilds`: Umzug, alte Bauten, freier Platz; Abteilungen und Heime: grün |
+| 2026-12-29 | Dritte Liste, Teil 6: Pfadi-Pass mit Unterschriften, Stufen mit Aufstieg (E-157) | Neu `test_pass_exam`, `test_stage_badges` erweitert; Pass, Uniform, Netzwerkrechte: grün |

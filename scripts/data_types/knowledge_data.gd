@@ -1,5 +1,6 @@
 # Eine Wissensfrage für die Abzeichen (Pfadiwissen: Feuer, Karte, Erste Hilfe …). Dateien: data/knowledge/*.tres.
-# Beantwortet wird sie im Pfadi-Pass; der Server prüft (Server.request_answer). Man darf beliebig oft raten.
+# Beantwortet wird sie bei der Figur, die etwas davon versteht (examiner). Sie unterschreibt dann im Pfadi-Pass (E-157).
+# Der Server prüft Antwort, Ort und Stufe (Server.request_answer). Man darf beliebig oft raten.
 class_name KnowledgeData
 extends Resource
 
@@ -10,3 +11,5 @@ extends Resource
 @export var correct: int = 0
 ## Erscheint nach der richtigen Antwort.
 @export_multiline var explanation: String = ""
+## Wer die Frage abnimmt und unterschreibt (NpcData.id, z. B. «npc_eule»). Muss jemand sein, der immer im Tal ist.
+@export var examiner: String = ""

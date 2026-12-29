@@ -2008,3 +2008,13 @@ Vorlage für neue Einträge:
 - **Bauten auf der Wiese** reisst das Spiel nicht ab: Eine gemeinsam gebaute Waldhütte soll nicht ungefragt verschwinden. Sie bleiben stehen, bis die Abteilung sie abbaut. So lange kann niemand sonst den Platz wählen.
 - Der Lagerplatz eines Lagers (Zelte, Feuerstelle) heisst weiter «Lagerplatz».
 - Folgen: Ältere Spielstände ziehen im Server-Takt von selbst um.
+
+## E-157: Unterschriften im Pfadi-Pass, alle beginnen in der Wolfstufe
+
+- Datum: 2026-12-29
+- Anlass (Entwickler, dritte Liste aus dem Spieltest): Fragen soll man nicht einfach im Pass beantworten, sondern bei einer Figur, die unterschreibt. Man löst nur die Abzeichen der eigenen Stufe und steigt auf, wenn alles gelöst ist.
+- **Unterschriften:** Jede der 112 Fragen hat eine Fachperson (`KnowledgeData.examiner`), 13 Figuren, die von Anfang an im Tal sind. Der Pass zeigt «Zu wem?» mit Ort und Zeiger, das Gespräch stellt die Fragen nacheinander und zeigt nach der richtigen Antwort die Erklärung.
+- **Stufen:** `Progression.stage`, am Anfang «wolf». Abzeichen höherer Stufen gibt es erst nach dem Aufstieg. Löst den Satz «Keine Stufe ist gesperrt» aus E-075 ab.
+- **«Alles gelöst»** heisst: alle 27 Abzeichen der Wolfstufe (danach je 28). Der Anteil ist ein Wert (`stage_up_share`), falls das im Spieltest zu lang wird.
+- **Zähler laufen immer mit.** Sonst müsste man dieselben Beeren pro Stufe neu pflücken, und nichts soll verfallen.
+- Folgen: Alte Spielstände beginnen in der Wolfstufe, verdiente Abzeichen und beantwortete Fragen bleiben. Die Uniform bleibt frei wählbar (E-137).

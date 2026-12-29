@@ -9,3 +9,4 @@ question = "Was misst man in Lichtjahren?"
 answers = Array[String](["Zeit", "Helligkeit", "Entfernungen"])
 correct = 2
 explanation = "Es ist die Strecke, die das Licht in einem Jahr zurücklegt: rund 9,5 Billionen Kilometer."
+examiner = "npc_ayla"

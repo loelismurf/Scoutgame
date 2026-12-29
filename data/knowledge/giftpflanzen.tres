@@ -9,3 +9,4 @@ question = "Welche Pflanze ist sehr giftig?"
 answers = Array[String](["Die Brennnessel", "Der Löwenzahn", "Die Tollkirsche"])
 correct = 2
 explanation = "Was man nicht sicher kennt, isst man nie."
+examiner = "npc_zbinden_mother"

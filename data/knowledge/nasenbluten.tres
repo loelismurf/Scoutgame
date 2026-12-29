@@ -9,3 +9,4 @@ question = "Jemand hat Nasenbluten. Was hilft?"
 answers = Array[String](["Kopf leicht nach vorne, Nasenflügel zusammendrücken", "Kopf ganz nach hinten legen", "Kräftig schnäuzen"])
 correct = 0
 explanation = "Nach hinten würde das Blut in den Rachen laufen."
+examiner = "npc_vreni"

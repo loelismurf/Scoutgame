@@ -9,3 +9,4 @@ question = "Was schützt im Biwak am besten vor der Kälte von unten?"
 answers = Array[String](["Der nackte Boden", "Eine nasse Blache", "Eine dicke Schicht trockenes Laub oder eine Matte"])
 correct = 2
 explanation = "Über den Boden verliert man in der Nacht am meisten Wärme."
+examiner = "npc_luca"

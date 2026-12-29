@@ -9,3 +9,4 @@ question = "Jemand ist vom Baum gefallen und hat starke Rückenschmerzen. Was gi
 answers = Array[String](["Schnell ins Zelt tragen", "Nicht bewegen und auf die Rettung warten", "Aufstehen und gehen lassen"])
 correct = 1
 explanation = "Bei Verdacht auf eine Rückenverletzung nur bewegen, wenn Lebensgefahr droht."
+examiner = "npc_vreni"

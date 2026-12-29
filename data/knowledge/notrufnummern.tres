@@ -9,3 +9,4 @@ question = "Welche Nummer hat in der Schweiz der Sanitätsnotruf?"
 answers = Array[String](["117", "144", "118"])
 correct = 1
 explanation = "117 ist die Polizei, 118 die Feuerwehr, 1414 die Rega und 112 der europäische Notruf."
+examiner = "npc_station_master"

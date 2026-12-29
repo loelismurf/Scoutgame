@@ -9,3 +9,4 @@ question = "Woran erkennst du den Abdruck eines Rehs?"
 answers = Array[String](["An vier Zehen mit Krallen", "An zwei länglichen Hufhälften", "An drei langen Zehen"])
 correct = 1
 explanation = "Vier Zehen mit Krallen hat zum Beispiel der Fuchs, drei lange Zehen hat ein Vogel."
+examiner = "npc_rueegg"

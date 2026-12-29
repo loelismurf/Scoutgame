@@ -9,3 +9,4 @@ question = "Ein Gewitter kommt, und du bist im Freien. Was ist richtig?"
 answers = Array[String](["Unter den höchsten Baum stehen", "Weg von einzelnen Bäumen, Gipfeln und Wasser", "Schnell noch baden"])
 correct = 1
 explanation = "Am sichersten ist ein Haus oder ein Auto. Sonst in einer Mulde mit geschlossenen Füssen kauern."
+examiner = "npc_boat_renter"

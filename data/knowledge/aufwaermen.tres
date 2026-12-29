@@ -9,3 +9,4 @@ question = "Warum wärmst du dich vor dem Sport auf?"
 answers = Array[String](["Damit man schneller müde wird", "Damit sich Muskeln und Sehnen weniger leicht verletzen", "Damit die Schuhe warm werden"])
 correct = 1
 explanation = "Ein paar Minuten lockeres Laufen und Bewegen genügen."
+examiner = "npc_luca"

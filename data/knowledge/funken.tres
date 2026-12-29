@@ -9,3 +9,4 @@ question = "Was tust du am Funkgerät, bevor du sprichst?"
 answers = Array[String](["Sofort laut hineinrufen", "Das Gerät ausschalten", "Zuhören, ob der Kanal frei ist, dann die Taste drücken"])
 correct = 2
 explanation = "Kurz und deutlich sprechen und am Schluss die Taste loslassen, sonst hört man die Antwort nicht."
+examiner = "npc_station_master"

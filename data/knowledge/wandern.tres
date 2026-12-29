@@ -9,3 +9,4 @@ question = "Was gehört auf jeder Wanderung in den Rucksack?"
 answers = Array[String](["Genug zu trinken und Regenschutz", "Ein Kopfkissen", "Drei Paar Turnschuhe"])
 correct = 0
 explanation = "Dazu kommen Sonnenschutz, etwas zu essen und die Taschenapotheke."
+examiner = "npc_luca"

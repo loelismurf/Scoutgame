@@ -9,3 +9,4 @@ question = "Wen legst du in die Seitenlage?"
 answers = Array[String](["Eine Person mit Verdacht auf einen gebrochenen Zeh", "Jede Person, die müde ist", "Eine bewusstlose Person, die normal atmet"])
 correct = 2
 explanation = "So bleiben die Atemwege frei. Danach alarmieren und die Atmung immer wieder prüfen."
+examiner = "npc_vreni"

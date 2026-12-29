@@ -86,7 +86,7 @@ wird sie genau A6 quer (148 × 105 mm) und passt in die Tasche der Pfadiuniform.
 ## Theorie nachlesen: das Pfadibüchlein
 
 36 Seiten in fünf Kapiteln (Erste Hilfe, Übermitteln, Draussen sein, Handwerk, Pfadi). Man kommt auf drei Wegen hin: im Pausenmenü
-(«Pfadibüchlein»), am Übungsposten und im Pfadipass bei jeder Wissensfrage («Im Pfadibüchlein nachlesen»).
+(«Pfadibüchlein»), am Übungsposten und im Gespräch bei jeder Wissensfrage («Im Pfadibüchlein nachlesen»).
 
 - Jeder Kurs beginnt mit seiner Seite. Beim Üben führt «Theorie nachlesen» jederzeit zurück, bei der Prüfung nicht.
 - Jede der 112 Wissensfragen steht auf genau einer Seite. Fehlt eine, bricht `make_handbook.py` mit einer Meldung ab.

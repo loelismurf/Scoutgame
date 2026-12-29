@@ -466,6 +466,7 @@ func request_talk(player_id: int, npc: Npc) -> TalkResult:
 	result.shop_id = shop.id if shop != null and not npc.is_in_scene else ""
 	var host: CampHostData = GameData.get_camp_host_of_npc(npc_id)
 	result.host_id = host.id if host != null and not npc.is_in_scene else ""
+	result.signs_pass = not npc.is_in_scene
 	var companions: CompanionManager = companion_manager()
 	if npc.data.can_accompany and companions != null and not npc.is_in_scene:
 		if companions.owner_of(npc_id) == player_id:
@@ -686,14 +687,34 @@ func _reach_places_around(player_id: int) -> void:
 			_process_quest_event(player_id, QuestEvent.new(QuestEvent.LOCATION_REACHED, location.location_id))
 
 
-## Eine Wissensfrage (data/knowledge/) beantworten. Falsch geraten kostet nichts, man darf gleich nochmals.
+## Eine Wissensfrage (data/knowledge/) bei der Figur beantworten, die sie abnimmt. Falsch geraten kostet nichts, man darf gleich nochmals.
+## Gefragt wird nur, was zur eigenen Stufe gehört (PassExam).
 func request_answer(player_id: int, question_id: String, choice: int) -> RequestResult:
 	var knowledge: KnowledgeData = GameData.get_knowledge(question_id)
 	if get_state(player_id) == null or knowledge == null or choice < 0 or choice >= knowledge.answers.size():
 		return RequestResult.failure("Diese Frage gibt es nicht.")
+	if not _is_near_npc(player_id, knowledge.examiner):
+		return _fail(player_id, tr("Diese Frage beantwortest du bei %s.") % _npc_name(knowledge.examiner))
+	if not PassExam.open_questions(get_state(player_id).progression).has(knowledge):
+		return _fail(player_id, "Diese Frage brauchst du in deiner Stufe gerade nicht.")
 	if choice != knowledge.correct:
 		return _fail(player_id, "Das stimmt noch nicht – überleg nochmals.")
 	raise_stat(player_id, BadgeTask.KNOWLEDGE_PREFIX + question_id, 1)
+	return RequestResult.success()
+
+
+## In die nächste Stufe aufsteigen (Wolf → Pfadi → Pio → Rover), wenn alle nötigen Abzeichen verdient sind.
+## Zähler laufen immer mit: Was man für die neue Stufe schon getan hat, zählt sofort.
+func request_rise_stage(player_id: int) -> RequestResult:
+	var state: PlayerState = get_state(player_id)
+	if state == null or state.progression.next_stage().is_empty():
+		return RequestResult.failure("Eine höhere Stufe gibt es nicht.")
+	if not state.progression.can_rise(GameData.get_all_badges()):
+		var progress: Vector2i = state.progression.stage_progress(GameData.get_all_badges())
+		return _fail(player_id, tr("Dafür fehlen dir noch %d Abzeichen deiner Stufe.") % (progress.y - progress.x))
+	state.progression.rise()
+	_notify(player_id, tr("Willkommen in der neuen Stufe: %s!") % tr(BadgeData.stage_name(state.progression.stage)))
+	_check_badges(player_id)
 	return RequestResult.success()
 
 

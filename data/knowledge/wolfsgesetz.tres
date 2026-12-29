@@ -9,3 +9,4 @@ question = "Ein neues Kind kommt ins Rudel und kennt niemanden. Was tust du?"
 answers = Array[String](["Ich warte, bis es selbst fragt", "Ich zeige ihm alles und nehme es mit ins Spiel", "Ich lache mit den anderen über seine Mütze"])
 correct = 1
 explanation = "Im Rudel schaut man zueinander. Niemand bleibt allein."
+examiner = "npc_eule"

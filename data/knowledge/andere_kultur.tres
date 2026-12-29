@@ -9,3 +9,4 @@ question = "Jemand in deiner Gruppe isst aus religiösen Gründen etwas nicht. W
 answers = Array[String](["Darüber Witze machen", "Nachfragen und beim Kochen Rücksicht nehmen", "Es trotzdem heimlich hineinmischen"])
 correct = 1
 explanation = "Fragen ist erlaubt. So lernt man voneinander."
+examiner = "npc_innkeeper"

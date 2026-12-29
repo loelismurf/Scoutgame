@@ -9,3 +9,4 @@ question = "Was ist ein Azimut?"
 answers = Array[String](["Der Winkel zwischen Norden und deinem Ziel", "Die Entfernung zum Ziel", "Die Höhe eines Berges"])
 correct = 0
 explanation = "Gemessen wird im Uhrzeigersinn: Osten hat 90 Grad, Süden 180."
+examiner = "npc_luca"
