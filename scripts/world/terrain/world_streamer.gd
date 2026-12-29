@@ -183,6 +183,8 @@ func set_land(key: LandKey) -> void:
 	sampler.keep_clear = before.keep_clear
 	sampler.set_lots(before.lots)
 	_path_surface = PathSurface.new(sampler)
+	if _started:
+		_bake_layers()  # im anderen Land können andere Bäume wachsen
 	_frames_to_scan = 0
 
 
@@ -206,8 +208,8 @@ func _bake_layers() -> void:
 	_layer_stages.clear()
 	_layer_scenes.clear()
 	var regions: Array[LandRegion] = []
-	if world_data.wildland != null:
-		regions = world_data.wildland.regions
+	if sampler.planner != null:
+		regions = sampler.planner.config.regions
 	for layer: ScatterLayer in _layers:
 		var scenes: Array = layer.all_scenes(regions).map(_shown_scene)
 		_layer_scenes.append(scenes)

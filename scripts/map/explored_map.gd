@@ -91,6 +91,11 @@ func is_empty() -> bool:
 	return _chunks.is_empty()
 
 
+## Alle Blöcke (CHUNK_METERS), in denen schon etwas entdeckt ist.
+func known_blocks() -> Array[Vector2i]:
+	return _chunks.keys()
+
+
 ## Zahl der entdeckten Felder.
 func count() -> int:
 	var result: int = 0

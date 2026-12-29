@@ -1770,3 +1770,16 @@ Vorlage für neue Einträge:
   Abstecher von zu Hause nach Lindwil überschreiben die Stelle nicht.
 - Alternativen: Schnellreise zu jedem entdeckten Dorf (nimmt der Reise den Sinn); grosse Klimazonen wie Wüste oder Dschungel (passt nicht zum Pfadi-Thema).
 - Folgen: Werte für Hügel, Wald, Seen und Dörfer nie direkt aus `WildlandData` lesen, sondern über `LandRegions` für die Stelle fragen.
+
+## E-135: Entdecktes Land bleibt für immer gleich (Landbuch)
+
+- Datum: 2026-12-29
+- Entscheid (Entwickler): Alle sehen an derselben Stelle dasselbe Land, und das bleibt so. Kommen später Gegenden dazu, entstehen sie nur dort, wo noch niemand war.
+- **Vorher:** Welche Gegend wo liegt, hing von ihrer Anzahl ab. Eine achte hätte in allen bestehenden Abenteuern alles neu verteilt; ein Haus stünde plötzlich
+  im See. Auch geänderte Werte hätten Besuchtes verschoben.
+- **Der Server führt ein [Landbuch](welt-und-zonen.md#das-landbuch):** Es hält pro Quadrat von 10 km fest, welche Gegend dort liegt, dazu alle Werte, mit
+  denen gerechnet wird.
+- Alternativen: das fertige Gelände speichern wie Minecraft (dort verändern die Spielenden jeden Block, hier nicht; es wäre ein Vielfaches an Daten, und der
+  Server müsste sie beim Laufen dauernd schicken); die Verteilung so ändern, dass eine neue Gegend weniger verschiebt (irgendwo verschiebt sie trotzdem).
+- Folgen: Ändert jemand, WIE gerechnet wird (`WildPlanner`, `LandRegions`, `land.cpp`), hilft das Buch nicht. Dafür braucht es weiterhin eine neue Art in
+  `LandKey.layout`, damit alte Abenteuer nach den alten Regeln rechnen. Neue Felder in `LandRegion` brauchen einen Standardwert, der am Land nichts ändert.

@@ -51,7 +51,7 @@ func _ready() -> void:
 	cover.streamer = streamer
 	add_child(cover)
 	Graphics.register_world(self)  # Sichtweite und Bewuchs stehen fest, bevor die ersten Zonen entstehen
-	streamer.set_land(SaveSession.land_of_save())  # noch vor dem Laden, sonst entstünde das erste Stück Welt doppelt
+	streamer.set_land(SaveSession.land_of_save(streamer.world_data.wildland))  # noch vor dem Laden, sonst entstünde das erste Stück Welt doppelt
 	streamer.prepare()
 	var keep_clear: Array[Vector3] = []
 	for node: Node in get_tree().get_nodes_in_group(SNAP_GROUP):
@@ -105,6 +105,12 @@ func ready_share(distance: float) -> float:
 ## Welches Land rund ums Tannental liegt: aus dem Spielstand oder vom Server.
 func set_land(key: LandKey) -> void:
 	streamer.set_land(key)
+
+
+## Nur auf dem Server: Hier war jemand. Das Land ringsum bleibt ab jetzt für immer so (LandBook).
+func remember_land(place: WorldPosition) -> void:
+	if streamer.land.book != null and _planner() != null:
+		streamer.land.book.remember(place, _planner())
 
 
 ## Punkt auf dem Boden (für Tests, Teleport, Spawn).

@@ -122,6 +122,17 @@ func read_json(relative: String) -> Dictionary:
 	return {}
 
 
+## Dasselbe, aber nur zum Nachschauen: meldet nichts, merkt sich nichts und räumt nichts auf.
+func peek_json(relative: String) -> Dictionary:
+	var copies: Array[String] = _older_copies(relative)
+	copies.push_front(path(relative))
+	for copy: String in copies:
+		var parsed: Variant = _load(copy)
+		if parsed != null:
+			return parsed
+	return {}
+
+
 # Alle Kopien, die es von einer Datei geben kann, neuste zuerst.
 func _older_copies(relative: String) -> Array[String]:
 	var result: Array[String] = [path(relative) + TMP_SUFFIX, path(relative) + PREVIOUS_SUFFIX]

@@ -1,9 +1,12 @@
 # Das offene Land rund um das Tannental: Hügel, Wälder, Seen und Dörfer, die das Spiel selbst erfindet.
 # Datei: data/world/wildland.tres (WorldData.wildland). Gerechnet wird in WildPlanner.
 #
-# Nichts davon ist zufällig im Sinn von «jedes Mal anders»: Der gleiche «seed» ergibt auf jedem Rechner dieselbe
+# Nichts davon ist zufällig im Sinn von «jedes Mal anders»: Der gleiche «seed» und dieselben Werte ergeben auf jedem Rechner dieselbe
 # Landschaft. Darum muss sie weder gespeichert noch an die Mitspieler übertragen werden. Jedes Abenteuer hat seinen eigenen «seed»
 # (LandKey); der hier gilt für Tests und als Ausgangswert.
+#
+# Wer hier etwas ändert, ändert nur neue Abenteuer: Bestehende behalten die Werte, mit denen sie begonnen haben (LandBook). Ausgenommen
+# sind Leute, Tiere, Erfahrung und Preise (LandBook.NOT_LAND). Neue Gegenden kommen auch in bestehende, aber nur, wo noch niemand war.
 class_name WildlandData
 extends Resource
 
@@ -120,10 +123,13 @@ const OLD_WORLD_EDGE: float = 62_000.0
 ## Dieselben Einstellungen für ein bestimmtes Land: anderer «seed», andere Hügel und Wälder.
 func for_land(key: LandKey) -> WildlandData:
 	var result: WildlandData = duplicate()
+	if key.book != null:
+		key.book.apply_to(result)
+	var shift: int = key.seed - result.seed
 	result.seed = key.seed
-	result.hill_noise = _shifted(hill_noise, key.seed - seed)
-	result.forest_noise = _shifted(forest_noise, key.seed - seed)
-	result.region_noise = _shifted(region_noise, key.seed - seed)
+	result.hill_noise = _shifted(result.hill_noise, shift)
+	result.forest_noise = _shifted(result.forest_noise, shift)
+	result.region_noise = _shifted(result.region_noise, shift)
 	if key.layout != LandKey.LAYOUT_REGIONS:
 		result.regions_from = OLD_WORLD_EDGE
 	if key.layout == LandKey.LAYOUT_GRID:

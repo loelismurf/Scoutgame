@@ -186,3 +186,54 @@ func test_the_bridge_of_the_valley_keeps_its_progress() -> void:
 	assert_eq(sites.size(), 1, "nur eine Brücke, auch nach dem Laden")
 	assert_eq(int((sites[0] as BuildProject).get_project()["delivered"]["stein"]), 5, "das Material liegt noch da")
 	assert_eq((sites[0] as BuildProject).get_project()["contributions"].size(), before["contributions"].size())
+
+
+func _saved_world() -> Dictionary:
+	return JSON.parse_string(FileAccess.get_file_as_string(ROOT.path_join("world.json")))
+
+
+func _land() -> LandKey:
+	return (_main.get_node("World") as GameWorld).streamer.land
+
+
+## Das Landbuch: Wo jemand war, steht im Spielstand, welche Gegend dort liegt.
+func test_the_land_is_written_down() -> void:
+	await _start()
+	Server.exploration.tick()
+	var text: String = _land().text()
+	assert_gt(_land().book.squares.size(), 0, "schon am Bahnhof")
+	var planner: WildPlanner = (_main.get_node("World") as GameWorld).streamer.sampler.planner
+	(_main.get_node("World") as GameWorld).remember_land(WorldPosition.new(34_000.0, 0.0, 2000.0))
+	var cell: Vector2i = planner.regions.cell_at(34_000.0, 2000.0)
+	var squares: Dictionary[Vector2i, int] = _land().book.squares.duplicate()
+	assert_true(squares.has(cell))
+	await _stop()
+	var book: Dictionary = _saved_world()["land"]["book"]
+	assert_eq(int(book["squares"]["%d,%d" % [cell.x, cell.y]]), squares[cell])
+	await _start()
+	assert_eq(_land().text(), text, "dasselbe Land")
+	assert_eq(_land().book.squares, squares)
+
+
+## Abenteuer von vor E-135 haben noch kein Landbuch. Es wird aus den aufgedeckten Karten nachgetragen, auch denen der anderen.
+func test_old_adventures_get_a_book_from_their_maps() -> void:
+	await _start()
+	var text: String = _land().text()
+	Server.exploration.reveal(Server.LOCAL_PLAYER_ID, Vector2(34_000, 2000), 100.0)
+	await _stop()
+	var other := ExploredMap.new()
+	other.mark(Vector2(-52_000, 40_000), 100.0)
+	var file := FileAccess.open(ROOT.path_join("players/jemand.json"), FileAccess.WRITE)
+	file.store_string(JSON.stringify({"save_version": SaveStore.SAVE_VERSION, "player_id": "jemand", "state": {}, "explored": other.to_dict()}))
+	file.close()
+	var world: Dictionary = _saved_world()
+	world["land"].erase("book")
+	file = FileAccess.open(ROOT.path_join("world.json"), FileAccess.WRITE)
+	file.store_string(JSON.stringify(world))
+	file.close()
+	await _start()
+	var regions: LandRegions = (_main.get_node("World") as GameWorld).streamer.sampler.planner.regions
+	for place: Vector2 in [Vector2(34_000, 2000), Vector2(-52_000, 40_000)]:
+		assert_true(_land().book.squares.has(regions.cell_at(place.x, place.y)), str(place))
+	assert_eq(_land().text(), text, "das Land bleibt dasselbe")
+	assert_true(_saved_world()["land"].has("book"), "und ist gleich gespeichert")

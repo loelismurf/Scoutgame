@@ -41,8 +41,9 @@ gibt es rund drei Dörfer, unregelmässig verteilt: dichte Gegenden und einsame.
 | Alpdorf | ab 48 m Höhe | Bauernhäuser, Ställe, Käserei, Kühe und Ziegen |
 
 **Jedes Abenteuer hat sein eigenes Land.** Ein neues würfelt eine Zahl (`LandKey.seed`), aus der alles gerechnet wird. Sie steht im Spielstand
-(`world.json`, `land`), und wer einem Server beitritt, bekommt sie von dort. Mehr wird nie gespeichert oder übertragen: Die gleiche Zahl ergibt auf
-jedem Rechner dasselbe Land. Das Tannental in der Mitte ist immer gleich. Spielstände von vor E-126 behalten ihre alten Dörfer (`LandKey.LAYOUT_GRID`).
+(`world.json`, `land`), zusammen mit dem [Landbuch](#das-landbuch): Es hält fest, mit welchen Werten gerechnet wird. Wer einem Server beitritt, bekommt
+beides von dort. Das fertige Gelände wird nie gespeichert oder übertragen: Zahl und Landbuch ergeben auf jedem Rechner dasselbe Land. Das Tannental in
+der Mitte ist immer gleich. Spielstände von vor E-126 behalten ihre alten Dörfer (`LandKey.LAYOUT_GRID`).
 
 **So plant der `WildPlanner`:**
 
@@ -220,11 +221,36 @@ Tannental, gelten die Grundwerte aus `wildland.tres`. Dahinter liegen sieben Art
 
 - **Werte ändern:** In der Datei der Gegend stehen Höhe (`ground_height`), Hügel (`hill_amplitude`), Wald (`forest_threshold`, `trees`), goldene Felder
   (`golden_fields`), Dörfer und Seen. Grösse und Übergang der Gegenden stehen in `wildland.tres` (`region_size`, `region_blend`, `regions_from`).
-- **Neue Gegend:** Datei kopieren, Werte ändern, in `wildland.tres` bei `regions` anfügen. Vorsicht: Danach liegen in allen Abenteuern die Gegenden anders.
+- **Neue Gegend:** Datei kopieren, Werte ändern, in `wildland.tres` bei `regions` anfügen. In bestehenden Abenteuern kommt sie nur dort vor, wo noch
+  niemand war (siehe [Landbuch](#das-landbuch)).
 - **Verteilung:** Ein Ort gehört zum nächsten Mittelpunkt. Je sieben Quadrate nebeneinander sind verschieden, darum kommt man auf etwa 70 km durch jede Art.
 - **Weiche Grenzen:** Die Werte stehen alle 256 m fest und werden dazwischen gemischt. Bäume mischen sich an der Grenze einzeln.
 - **Alte Abenteuer** (vor E-133) haben Gegenden erst hinter dem früheren Rand bei 62 km, sonst läge ein Haus plötzlich am Hang (`LandKey.layout`).
 - Beim ersten Betreten gibt es ein Banner mit dem Eigennamen («Blauweiher») und Erfahrung (`region_xp`). Auf der Karte stehen die Namen in der Übersicht.
+
+#### Das Landbuch
+
+Was jemand gesehen hat, bleibt für immer so, auch wenn das Spiel später neue Gegenden bekommt (E-135). Dafür führt der Server in jedem Abenteuer ein
+Landbuch (`LandBook`, gespeichert in `world.json` unter `land.book`):
+
+| Teil | Inhalt |
+|---|---|
+| `rules` | die allgemeinen Werte aus `wildland.tres` (Dorfabstand, Häuser, Strassen, Namen …), wie sie beim Start des Abenteuers waren |
+| `kinds` | jede Gegend, die in diesem Abenteuer vorkommt, mit allen Werten |
+| `today` | welche davon das Spiel heute kennt; nur diese kommen in neue Quadrate |
+| `squares` | welche Gegend in welchem Quadrat von 10 km liegt, z. B. `"3,-1": 2` |
+
+- **Eintragen:** Einmal pro Kilometer schaut der Server nach, von welchen Quadraten das Land rund um eine Figur abhängt, und schreibt sie ins Buch
+  (`LandBook.remember`). Das ist mehr, als man sieht: Hügel gehen über Grenzen ineinander über, und ob eine Strasse vorbeiführt, hängt von Dörfern ab, die
+  mehrere Kilometer weit weg liegen (`WildPlanner.influence_reach`).
+- **Nicht eingetragene Quadrate** werden ausgelost (`LandRegions.draw`), und zwar überall gleich. Darum muss der Server während des Spiels nichts nachliefern.
+- **Werte einer Gegend ändern:** Beim nächsten Start kommt die neue Fassung ins Buch und gilt für neue Quadrate. Die alte bleibt, wo jemand war. Fassungen,
+  die in keinem Quadrat vorkommen, fallen weg.
+- **Allgemeine Werte ändern:** gilt nur für neue Abenteuer, sonst würden Strassen an der Grenze abreissen. Ausgenommen sind Leute, Tiere, Erfahrung und
+  Preise (`LandBook.NOT_LAND`): Sie gelten überall sofort. Ein ganz neues Feld in `WildlandData` übernimmt ein altes Abenteuer beim nächsten Start.
+- **Beim Entwickeln:** Wer an einer Gegend schraubt und das Ergebnis sehen will, beginnt ein neues Abenteuer. Im bestehenden bleibt Besuchtes, wie es war.
+- **Ältere Abenteuer** bekommen ihr Buch beim ersten Laden: Der Server trägt alles nach, was auf den Karten aller Spielenden und Vereine aufgedeckt ist.
+- **Nicht im Buch** stehen das Tannental selbst (`tannental.tres`) und die Modelle. Sie kommen immer aus den Spieldateien.
 
 ### Gelände rechnen
 

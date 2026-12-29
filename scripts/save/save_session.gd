@@ -153,7 +153,7 @@ func load_game() -> void:
 	var world_raw: Dictionary = _store.read_json("world.json")
 	var game_world: GameWorld = GameWorld.of(self)
 	if game_world != null:
-		game_world.set_land(_land_in(world_raw))
+		game_world.set_land(_land_in(world_raw, game_world.streamer.world_data.wildland))
 	_new_land = null
 	if SaveMigrations.is_too_new(world_raw):
 		_block_too_new()
@@ -245,6 +245,8 @@ func load_game() -> void:
 		player.restore_transform(arrival_point().global_position, arrival_point().global_rotation.y)  # neues Abenteuer
 	_restoring = false
 	_report_recovered()
+	if game_world != null and not world_raw.is_empty() and (not _has_land_book(world_raw) or _store.recovered.has("world.json")):
+		_fill_land_book(game_world)
 	_journal_applied = _save_absent_players(journal)
 	if accounts_changed:
 		_journal_applied = _write_accounts() and _journal_applied
@@ -262,24 +264,47 @@ func load_game() -> void:
 
 ## Welches Land zum Spielstand auf diesem Gerät gehört. Ein neues Abenteuer bekommt ein eigenes, noch nie gesehenes; Spielstände von
 ## vor E-126 behalten das alte. Die Welt fragt beim Aufbauen danach; wer beitritt, bekommt es später vom Server.
-static func land_of_save() -> LandKey:
-	if not enabled or not Network.is_server():
+static func land_of_save(wildland: WildlandData) -> LandKey:
+	if not Network.is_server():
 		return LandKey.new()
+	if not enabled:
+		var land := LandKey.new()
+		land.renew_book(wildland)
+		return land
 	if not has_saved_game():
-		return _land_in({})
+		return _land_in({}, wildland)
 	var json := JSON.new()  # meldet Fehler nicht selbst: Ist die Datei beschädigt, findet load_game eine heile Kopie
 	json.parse(FileAccess.get_file_as_string(choose_root().path_join("world.json")))
-	return _land_in(json.data if json.data is Dictionary else {"land": {}})
+	return _land_in(json.data if json.data is Dictionary else {"land": {}}, wildland)
 
 
-static func _land_in(world: Dictionary) -> LandKey:
+static func _land_in(world: Dictionary, wildland: WildlandData) -> LandKey:
+	var land: LandKey = LandKey.first()
 	if world.has("land"):
-		return LandKey.from_dict(world["land"])
-	if not world.is_empty():
-		return LandKey.first()
-	if _new_land == null:  # Tests (eigener Ordner) brauchen immer dasselbe Land
-		_new_land = LandKey.random() if root_override.is_empty() else LandKey.new()
-	return _new_land
+		land = LandKey.from_dict(world["land"])
+	elif world.is_empty():
+		if _new_land == null:  # Tests (eigener Ordner) brauchen immer dasselbe Land
+			_new_land = LandKey.random() if root_override.is_empty() else LandKey.new()
+		land = _new_land
+	land.renew_book(wildland)
+	return land
+
+
+static func _has_land_book(world: Dictionary) -> bool:
+	return world.get("land") is Dictionary and world["land"].has("book")
+
+
+# Für Abenteuer von vor E-135 (und wenn world.json aus einer älteren Kopie stammt): Alles, was auf irgendeiner Karte schon aufgedeckt
+# ist, kommt nachträglich ins Landbuch.
+func _fill_land_book(world: GameWorld) -> void:
+	var land: LandKey = world.streamer.land
+	if land.book == null or world.streamer.sampler == null:
+		return
+	for relative: String in _store.list_json("players") + _store.list_json("departments"):
+		var explored := ExploredMap.new()
+		explored.load_from_dict(_store.peek_json(relative).get("explored"))
+		for block: Vector2i in explored.known_blocks():
+			land.book.remember_block(block, world.streamer.sampler.planner)
 
 
 ## Hier beginnen neue Spielerinnen und Spieler: am Bahnhof. null, wenn nichts gespeichert wird (Tests) – dann gilt der Startplatz.

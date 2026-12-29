@@ -38,7 +38,7 @@ static func build(sampler: TerrainSampler, zone_result: Dictionary) -> Dictionar
 	for plan: SettlementPlan in sampler.settlements_in(rect.grow(60.0)):
 		_clear_house(cover, rect, plan.stable_place - Vector2(0.0, 5.4).rotated(-plan.stable_yaw), Vector2(5.2, 2.7), plan.stable_yaw)
 		for lot: SettlementPlan.Lot in plan.lots:
-			_clear_house(cover, rect, lot.place, sampler.data.wildland.houses[lot.house].half_size, lot.yaw)
+			_clear_house(cover, rect, lot.place, sampler.planner.config.houses[lot.house].half_size, lot.yaw)
 	return {"heights": Image.create_from_data(count, count, false, Image.FORMAT_RF, heights.to_byte_array()), "cover": cover}
 
 

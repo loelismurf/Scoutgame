@@ -36,13 +36,17 @@ func tick() -> void:
 		if not _cells.has(player_id) or _cells[player_id] != cell:
 			_cells[player_id] = cell
 			reveal(player_id, place, CONFIG.reveal_radius)
-			_discover_region(player_id, figure)
+			_discover_region(player_id, WorldPosition.of(figure.global_position))
 
 
-# Wer zum ersten Mal ins Seenland, in die Hochalpen … kommt, bekommt eine Meldung und Erfahrung.
-func _discover_region(player_id: int, figure: Node3D) -> void:
+# Was jemand gesehen hat, kommt ins Landbuch. Wer zum ersten Mal ins Seenland, in die Hochalpen … kommt, bekommt eine Meldung und
+# Erfahrung.
+func _discover_region(player_id: int, place: WorldPosition) -> void:
 	var world := _server.get_tree().get_first_node_in_group(GameWorld.GROUP) as GameWorld
-	var region: DiscoveryData = world.region_discovery_at(WorldPosition.of(figure.global_position)) if world != null else null
+	if world == null:
+		return
+	world.remember_land(place)
+	var region: DiscoveryData = world.region_discovery_at(place)
 	if region != null and _server.get_state(player_id) != null:
 		_server.discover(player_id, region)
 

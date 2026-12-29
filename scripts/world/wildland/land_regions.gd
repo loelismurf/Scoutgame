@@ -8,6 +8,8 @@
 # bekommt von NativeCore dieselben Punkte (nodes_around).
 #
 # Rund ums Tannental (WildlandData.regions_from) gelten überall die Grundwerte.
+#
+# Welche Gegend in welchem Quadrat liegt, wird ausgelost (draw), ausser es steht schon im Landbuch des Abenteuers (LandBook).
 class_name LandRegions
 extends RefCounted
 
@@ -28,6 +30,8 @@ const WARP: float = 900.0
 const WARP_SPEED: float = 0.6
 ## Bäume zweier Gegenden mischen sich an der Grenze auf diesem Streifen.
 const TREE_BLEND: float = 500.0
+## In diesem Abstand schaut new_cells_around nach, welche Gegenden mitreden.
+const LOOK_STEP: float = 1000.0
 ## So viele Punkte bleiben höchstens im Gedächtnis.
 const KEPT_NODES: int = 20_000
 ## Zähler im Fortschritt: so viele Gegenden hat jemand schon gesehen.
@@ -42,12 +46,22 @@ var _home: PackedFloat64Array
 var _lock: Mutex = Mutex.new()
 var _nodes: Dictionary[Vector2i, PackedFloat64Array] = {}
 var _squares: Dictionary[Vector2i, PackedFloat64Array] = {}
+# Aus dem Landbuch. Kopien: Hier lesen Hintergrund-Threads, während der Server ins Buch schreibt. Was er dabei einträgt, wird hier
+# genau gleich ausgelost.
+var _fixed: Dictionary[Vector2i, int] = {}
+var _today: Array[int] = []
 
 
-func _init(world: WorldData, config: WildlandData, warp: LandNoise) -> void:
+## book: das Landbuch, aus dem auch «config» stammt (null = es gibt keines, alles wird ausgelost).
+func _init(world: WorldData, config: WildlandData, warp: LandNoise, book: LandBook = null) -> void:
 	_world = world
 	_config = config
 	_warp = warp
+	if book != null:
+		_fixed = book.squares.duplicate()
+		_today = book.today.duplicate()
+	else:
+		_today.assign(range(config.regions.size()))
 	_home = [config.hill_amplitude, 0.0, config.forest_threshold, 0.0]
 
 
@@ -142,18 +156,57 @@ func cell_at(x: float, z: float) -> Vector2i:
 
 ## Art der Gegend in diesem Quadrat.
 func region_in(cell: Vector2i) -> LandRegion:
-	var count: int = _config.regions.size()
+	return _config.regions[kind_in(cell)]
+
+
+## Dasselbe als Nummer in WildlandData.regions (und in LandBook.kinds).
+func kind_in(cell: Vector2i) -> int:
+	return _fixed[cell] if _fixed.has(cell) else _today[draw(_config.seed, cell, _today.size())]
+
+
+## Lost aus, die wievielte von «count» Gegenden in ein Quadrat kommt, das noch nicht im Landbuch steht.
+static func draw(land_seed: int, cell: Vector2i, count: int) -> int:
 	# Je count × count Quadrate haben eine eigene Reihenfolge der Arten. Darin sind Nachbarn immer verschieden.
 	var block := Vector2i(floori(cell.x / float(count)), floori(cell.y / float(count)))
 	var order: Array = range(count)
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(Vector4i(_config.seed, block.x, block.y, 71))
+	rng.seed = hash(Vector4i(land_seed, block.x, block.y, 71))
 	for index: int in range(count - 1, 0, -1):
 		var other: int = rng.randi_range(0, index)
 		var kept: int = order[index]
 		order[index] = order[other]
 		order[other] = kept
-	return _config.regions[order[posmod(cell.x + 3 * cell.y, count)]]
+	return order[posmod(cell.x + 3 * cell.y, count)]
+
+
+## Die Quadrate, von denen im Umkreis «reach» um diese Stelle etwas abhängt, ohne die in «known». Für das Landbuch.
+func new_cells_around(x: float, z: float, reach: float, known: Dictionary[Vector2i, int]) -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	if _config.regions.is_empty() or maxf(absf(x), absf(z)) + reach < _config.regions_from:
+		return result
+	var size: float = _config.region_size
+	var far: float = reach + WARP
+	var middles: Dictionary[Vector2i, PackedFloat64Array] = {}
+	for down: int in range(floori((z - far) / size) - 1, floori((z + far) / size) + 2):
+		for right: int in range(floori((x - far) / size) - 1, floori((x + far) / size) + 2):
+			middles[Vector2i(right, down)] = _middle(Vector2i(right, down))
+	if known.has_all(middles.keys()):
+		return result
+	# Zwischen zwei Punkten, an denen nachgeschaut wird, könnte eine Gegend etwas näher sein: darum der Zuschlag.
+	var limit: float = _config.region_blend + LOOK_STEP * 2.0
+	var steps: int = ceili(reach / LOOK_STEP)
+	for down: int in range(-steps, steps + 1):
+		for right: int in range(-steps, steps + 1):
+			var place: PackedFloat64Array = _bent(x + right * LOOK_STEP, z + down * LOOK_STEP)
+			var away: Dictionary[Vector2i, float] = {}
+			var nearest: float = INF
+			for cell: Vector2i in middles:
+				away[cell] = _distance(place, middles[cell])
+				nearest = minf(nearest, away[cell])
+			for cell: Vector2i in middles:
+				if away[cell] - nearest < limit and not known.has(cell) and not result.has(cell):
+					result.append(cell)
+	return result
 
 
 ## Was man entdeckt, wenn man zum ersten Mal in diese Gegend kommt (null = Heimat).
@@ -253,19 +306,27 @@ func _plan_node(x: float, z: float) -> PackedFloat64Array:
 
 # Die neun Quadrate ringsum mit dem Abstand zu ihrem Mittelpunkt: [[Quadrat, Meter], …]
 func _cells_near(x: float, z: float) -> Array[Array]:
-	if _warp != null:
-		var from: Vector2 = Vector2(_warp.at(x * WARP_SPEED + 9000.0, z * WARP_SPEED), _warp.at(x * WARP_SPEED, z * WARP_SPEED - 7000.0)) * WARP
-		x += from.x
-		z += from.y
+	var place: PackedFloat64Array = _bent(x, z)
 	var size: float = _config.region_size
-	var here := Vector2i(floori(x / size), floori(z / size))
+	var here := Vector2i(floori(place[0] / size), floori(place[1] / size))
 	var result: Array[Array] = []
 	for down: int in range(-1, 2):
 		for right: int in range(-1, 2):
 			var cell: Vector2i = here + Vector2i(right, down)
-			var middle: PackedFloat64Array = _middle(cell)
-			result.append([cell, sqrt((x - middle[0]) * (x - middle[0]) + (z - middle[1]) * (z - middle[1]))])
+			result.append([cell, _distance(place, _middle(cell))])
 	return result
+
+
+# Damit die Grenzen in Bögen verlaufen, zählt für den Abstand nicht genau diese Stelle, sondern eine etwas daneben.
+func _bent(x: float, z: float) -> PackedFloat64Array:
+	if _warp == null:
+		return [x, z]
+	var by: Vector2 = Vector2(_warp.at(x * WARP_SPEED + 9000.0, z * WARP_SPEED), _warp.at(x * WARP_SPEED, z * WARP_SPEED - 7000.0)) * WARP
+	return [x + by.x, z + by.y]
+
+
+static func _distance(a: PackedFloat64Array, b: PackedFloat64Array) -> float:
+	return sqrt((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]))
 
 
 func _middle(cell: Vector2i) -> PackedFloat64Array:

@@ -38,6 +38,8 @@ const REACH: int = 2
 ## So viele Felder weit reicht eine Strasse höchstens, und so weit muss man nach Strassen schauen.
 const LINK_REACH: int = 4
 const ROAD_REACH: int = LINK_REACH + 1
+## Weiter als das sieht niemand Häuser und Strassen (Meter). In der Fernlandschaft dahinter gibt es nur Hügel und Seen.
+const SEEN_AROUND: float = 1000.0
 ## Die Bahnlinie besteht aus Stücken dieser Länge (Damm und zwei Schienen).
 const RAIL_PIECE: float = 256.0
 const RAIL_WIDTH: float = 5.0
@@ -83,7 +85,13 @@ func _init(world: WorldData, key: LandKey = null) -> void:
 	hill_noise = LandNoise.from(config.hill_noise)
 	_region_noise = LandNoise.from(config.region_noise)
 	_ground_noise = LandNoise.from(data.noise)
-	regions = LandRegions.new(data, config, _region_noise)
+	regions = LandRegions.new(data, config, _region_noise, key.book if key != null else null)
+
+
+## Aus diesem Umkreis (Meter) kann etwas mitbestimmen, was man an einer Stelle sieht: Ob eine Strasse vorbeiführt, hängt von den
+## Dörfern an ihren beiden Enden ab, und die wieder von ihren Nachbarn.
+func influence_reach() -> float:
+	return SEEN_AROUND + (ROAD_REACH + LINK_REACH + 2) * config.cell_size
 
 
 ## Die grossen Hügel des offenen Landes: im Tannental 0, dahinter weich ansteigend, entlang der Bahn flach. Wie hoch, sagt die Gegend.
