@@ -47,6 +47,11 @@ func is_reached(progression: Progression) -> bool:
 	return tasks_done(progression) == tasks.size()
 
 
+## Ist es eine Etappe? Die höchste verdiente trägt man am Ärmel.
+func is_step() -> bool:
+	return path == "etappe"
+
+
 func tasks_done(progression: Progression) -> int:
 	var done: int = 0
 	for task: BadgeTask in tasks:

@@ -14,6 +14,9 @@ extends Resource
 @export var eyes: int = 0
 ## Uniform der Stufe (UniformData.id). Man sieht sie, wenn die Figur ein Pfadihemd trägt.
 @export var uniform: String = ""
+## Abzeichen am linken Ärmel (BadgeData.id einer Etappe), leer = keines. Das wählt niemand: Es kommt von den erledigten
+## Aufgaben (PlayerState.fit_look) und steht nicht im Profil.
+@export var step_badge: String = ""
 ## Platz → id des Kleidungsstücks. Fehlt ein Platz, ist er leer.
 @export var garments: Dictionary[StringName, String] = {}
 
@@ -23,7 +26,7 @@ func to_dict() -> Dictionary:
 	for slot: StringName in garments:
 		worn[String(slot)] = garments[slot]
 	return {"body": body, "face": face, "skin": skin, "hair": hair, "hair_color": hair_color, "eyes": eyes,
-		"uniform": uniform, "garments": worn}
+		"uniform": uniform, "step_badge": step_badge, "garments": worn}
 
 
 static func from_dict(data: Dictionary) -> CharacterLook:
@@ -38,6 +41,9 @@ static func from_dict(data: Dictionary) -> CharacterLook:
 	look.eyes = _index(data.get("eyes"), options.eye_colors.size(), look.eyes)
 	if data.get("uniform") is String and GameData.get_uniform(data["uniform"]) != null:
 		look.uniform = data["uniform"]
+	var badge: BadgeData = GameData.get_badge(data["step_badge"]) if data.get("step_badge") is String else null
+	if badge != null and badge.is_step():
+		look.step_badge = badge.id
 	if not data.get("garments") is Dictionary:
 		return look
 	var worn: Dictionary = data["garments"]

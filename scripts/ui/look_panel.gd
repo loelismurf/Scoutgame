@@ -21,7 +21,7 @@ const VIEW_BODY := Vector2(0.92, 4.75)
 const VIEW_CHEST := Vector2(1.24, 2.5)
 const VIEW_HEAD := Vector2(1.51, 1.35)
 const VIEW_SECONDS: float = 0.35
-const UNIFORM_SIZE := Vector2(250, 84)
+const UNIFORM_SIZE := Vector2(205, 66)
 
 ## Auch Kleider zeigen, die man noch nicht hat (blass, mit Hinweis, woher man sie bekommt).
 var shows_locked: bool = true
@@ -47,6 +47,7 @@ func refresh() -> void:
 	clear_content()
 	_wardrobe = _find_wardrobe()
 	_look = _wardrobe.fit(ClientProfile.get_look())
+	_show_step_badge()
 	_is_changed = false
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 18)
@@ -166,34 +167,28 @@ func _show_uniforms() -> void:
 		button.add_child(_make_uniform_sign(uniform))
 		_add_choice(uniforms, group, button, uniform.id == _look.uniform, _choose_uniform.bind(uniform.id))
 	_choices.add_child(make_label("Du kannst die Stufe jederzeit wechseln. Sie ändert nur dein Aussehen.", 15))
+	_choices.add_child(make_label("Das Abzeichen am Ärmel kommt im Spiel von selbst dazu, sobald du alle Aufgaben einer Etappe erledigt hast.", 15))
 
 
 func _choose_uniform(uniform_id: String) -> void:
 	_look.uniform = uniform_id
+	_show_step_badge()
 	var worn: GarmentData = GameData.get_garment(_look.garments.get(&"oberteil", ""))
 	if worn == null or not worn.is_uniform:
 		_look.wear(&"oberteil", GameData.default_look.garments[&"oberteil"])
 
 
-# Inhalt eines Knopfs: Zeichen der Stufe, Name und die Farben des Hemds.
+# Die Vorschau zeigt, was die Figur im Spiel am Ärmel trägt. Im Startmenü ist kein Spielstand offen, dort bleibt er leer.
+func _show_step_badge() -> void:
+	_look.step_badge = Client.get_state().get_step_badge(_look.uniform) if _is_in_game() else ""
+
+
+# Inhalt eines Knopfs: Name und die Farben des Hemds.
 func _make_uniform_sign(uniform: UniformData) -> Control:
-	var row := HBoxContainer.new()
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 10)
-	row.add_theme_constant_override("separation", 10)
-	var emblem := TextureRect.new()
-	emblem.texture = uniform.emblem
-	emblem.custom_minimum_size = Vector2(58, 58)
-	emblem.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	emblem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	emblem.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	emblem.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(emblem)
 	var column := VBoxContainer.new()
-	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 10)
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(column)
 	column.add_child(make_label(uniform.display_name, 17))
 	var colors := HBoxContainer.new()
 	colors.add_theme_constant_override("separation", 0)
@@ -208,7 +203,7 @@ func _make_uniform_sign(uniform: UniformData) -> Control:
 		field.custom_minimum_size = Vector2(70 if index == 0 else 30, 16)
 		field.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		colors.add_child(field)
-	return row
+	return column
 
 
 func _show_garments(slot: StringName) -> void:
@@ -239,11 +234,15 @@ func _show_garments(slot: StringName) -> void:
 
 # Im Spiel gilt der Kleiderschrank vom Server. Im Startmenü zeigt das Profil, was zuletzt darin war.
 func _find_wardrobe() -> Wardrobe:
-	if is_inside_tree() and get_tree().get_first_node_in_group(Player.LOCAL_GROUP) != null and Client.get_state() != null:
+	if _is_in_game():
 		return Client.get_state().wardrobe
 	var known := Wardrobe.new()
 	known.load_from_dict({"owned": ClientProfile.get_known_garments()})
 	return known
+
+
+func _is_in_game() -> bool:
+	return is_inside_tree() and get_tree().get_first_node_in_group(Player.LOCAL_GROUP) != null and Client.get_state() != null
 
 
 func _how_to_get(garment: GarmentData) -> String:

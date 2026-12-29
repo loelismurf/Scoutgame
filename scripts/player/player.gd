@@ -517,11 +517,12 @@ func _face_work(delta: float) -> void:
 			_turn_towards(towards.normalized(), delta)
 
 
-# Neues Kleidungsstück oder Spielstand geladen? Der Fortschritt ändert sich oft, der Kleiderschrank fast nie, und _dress liest das Profil
-# von der Festplatte.
+# Neues Kleidungsstück, neue Etappe oder Spielstand geladen? Der Fortschritt ändert sich oft, Kleiderschrank und Ärmelabzeichen
+# fast nie, und _dress liest das Profil von der Festplatte.
 func _dress_if_new() -> void:
 	var state: PlayerState = Client.get_state()
-	if state == null or state.wardrobe.keeps_next_look or state.wardrobe.owned != _dressed_from:
+	if state == null or state.wardrobe.keeps_next_look or state.wardrobe.owned != _dressed_from \
+			or state.get_step_badge(_visual.look.uniform) != _visual.look.step_badge:
 		_dress()
 
 

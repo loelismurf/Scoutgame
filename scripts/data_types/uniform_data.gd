@@ -1,6 +1,7 @@
-# Farben und Zeichen des Pfadihemds einer Stufe. Dateien: data/looks/uniforms/*.tres.
+# Farben des Pfadihemds einer Stufe. Dateien: data/looks/uniforms/*.tres.
 #
 # Reine Darstellung: Jede Person wählt frei und kann jederzeit wechseln, die Wahl schaltet nichts frei.
+# Das Abzeichen am Ärmel gehört nicht dazu, es kommt von den verdienten Etappen (PlayerState.get_step_badge).
 # Gezeigt wird sie auf Kleidern mit «is_uniform» (GarmentData), eingefärbt von assets/materials/player_uniform.gdshader.
 class_name UniformData
 extends Resource
@@ -13,8 +14,6 @@ extends Resource
 @export var stage: String = ""
 ## Reihenfolge in der Auswahl.
 @export var order: int = 0
-## Rundes oder eckiges Zeichen am linken Ärmel.
-@export var emblem: Texture2D
 
 @export_group("Farben")
 @export var shirt_color: Color = Color(0.71, 0.576, 0.398)

@@ -65,13 +65,13 @@ Kapitel 1, Abteilung nach Kapitel 1, Dörfer nach 3.3. Q und R am Schluss.
 | P    | [Lager](#p-lager)                                                                               | 22      |            |          |
 | Q    | [Abteilung](#q-abteilung)                                                                       | 11      |            |          |
 | R    | [Mehrspieler, Gruppe und Chat](#r-mehrspieler-gruppe-und-chat)                                  | 16      |            |          |
-| S    | [Abzeichen und Fortschritt](#s-abzeichen-und-fortschritt)                                       | 29      |            |          |
+| S    | [Abzeichen und Fortschritt](#s-abzeichen-und-fortschritt)                                       | 30      |            |          |
 | T    | [Speichern](#t-speichern)                                                                       | 3       |            |          |
 | U    | [Neu nach Spieltest 1](#u-neu-nach-spieltest-1)                                                 | 14      |            |          |
 | V    | [Frei bauen und lagern](#v-frei-bauen-und-lagern)                                               | 7       |            |          |
 | W    | [Reiten und Ställe](#w-reiten-und-ställe)                                                       | 12      |            |          |
 | X    | [Kanu, Fotos, Bedienungshilfen und Abteilungen](#x-kanu-fotos-bedienungshilfen-und-abteilungen) | 20      |            |          |
-|      | **Total**                                                                                       | **413** |            |          |
+|      | **Total**                                                                                       | **414** |            |          |
 
 ## A. Start, Menüs und Einstellungen
 
@@ -79,7 +79,7 @@ Kapitel 1, Abteilung nach Kapitel 1, Dörfer nach 3.3. Q und R am Schluss.
 | --- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | --- | --------- |
 | A1  | Spiel zum ersten Mal starten                                                                              | Startmenü mit «Abenteuer beginnen», «Gemeinsam spielen», «Einstellungen», «Beenden»         | [Einstieg](../gameplay/einstieg.md#so-funktioniert-es)                                                            | ✅   |           |
 | A2  | «Abenteuer beginnen»: «Gestalte deine Figur» durchgehen (Name und Stufe, Körper, Gesicht, Haare, Kleider) | Fünf Schritte, Vorschau ändert sich sofort, «Zurück» und «Weiter» gehen, «Zufällig» würfelt | [Gestalte deine Figur](../gameplay/aussehen.md#gestalte-deine-figur)                                              | ☐   |           |
-| A3  | Alle 5 Uniformen anwählen                                                                                 | Wolf türkisblau, Pfadi beige, Pio beige und rot, Rover grün                                 | [Uniform](../gameplay/aussehen.md#uniform-der-stufe-e-086)                                                        | ☐   |           |
+| A3  | Alle 5 Uniformen anwählen                                                                                 | Wolf türkisblau, Pfadi und Pio beige gleich, Pio rot, Rover grün; Ärmel ohne Abzeichen      | [Uniform](../gameplay/aussehen.md#uniform-der-stufe-e-086)                                                        | ☐   |           |
 | A4  | «Fertig» drücken                                                                                          | Ladebild mit Balken und Tipps, bis die Landschaft steht                                     | [Einstieg](../gameplay/einstieg.md#so-funktioniert-es)                                                            | ☐   |           |
 | A5  | Einleitung ansehen (zweiter Durchgang: mit einer Taste überspringen)                                      | Drei Kamerafahrten mit je einem Satz, danach steht die Figur am Bahnhof                     | [Einstieg](../gameplay/einstieg.md#so-funktioniert-es)                                                            | ☐   |           |
 | A6  | Tastenhinweise befolgen (gehen, rennen, springen …)                                                       | Immer nur ein Hinweis; er verschwindet, sobald man die Taste benutzt hat                    | [Einstieg](../gameplay/einstieg.md#so-funktioniert-es)                                                            | ☐   |           |
@@ -639,6 +639,7 @@ Mit zwei Fenstern prüfen (siehe Vorbereitung). Freien Chat gibt es erst nach Au
 | S27 | Wissensfrage richtig und falsch beantworten                    | Richtig zählt, falsch kostet nichts                                   | [Stufen](../gameplay/abzeichen.md#wie-es-funktioniert)                 | ☐   |           |
 | S28 | Ein Spezabzeichen fertig machen                                | Abzeichen im Album, Zähler stimmen                                    | [Stufen](../gameplay/abzeichen.md#wie-es-funktioniert)                 | ☐   |           |
 | S29 | Fähigkeit aufsteigen lassen                                    | Meldung nennt die neue Freischaltung                                  | [Freischaltungen](../gameplay/alltagssysteme.md#freischaltungen-e-076) | ☐   |           |
+| S30 | Eine Etappe fertig machen, Pfadihemd der Stufe tragen          | Abzeichen sitzt sofort am linken Ärmel, auch bei Mitspielern          | [Ärmel](../gameplay/aussehen.md#abzeichen-am-ärmel-e-137)              | ☐   |           |
 
 ## T. Speichern
 

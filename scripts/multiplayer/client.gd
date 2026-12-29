@@ -462,10 +462,10 @@ func buy_garment(shop_id: String, garment_id: String) -> void:
 	_simple_action(&"buy_garment", [shop_id, garment_id])
 
 
-## So sieht die eigene Figur aus: das Aussehen aus dem Profil, nur mit eigenen Kleidern.
+## So sieht die eigene Figur aus: das Aussehen aus dem Profil, mit eigenen Kleidern und dem verdienten Abzeichen.
 func wearable_look() -> CharacterLook:
 	if is_remote():
-		return get_state().wardrobe.fit(ClientProfile.get_look())
+		return get_state().fit_look(ClientProfile.get_look())
 	return Server.dress(Server.LOCAL_PLAYER_ID, ClientProfile.get_look())
 
 

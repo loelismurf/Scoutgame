@@ -224,6 +224,18 @@ func test_look_is_checked_and_shown() -> void:
 	assert_false(_sync.accept_look(GUEST, {}), "zu schnell hintereinander")
 
 
+func test_earned_step_appears_on_the_uniform_for_everyone() -> void:
+	_sync.server_add_player(GUEST, "Dachs", "")
+	assert_true(_sync.accept_look(GUEST, {"uniform": "pfadi", "step_badge": "pfadi_etappe_3"}))
+	var figure := _sync.get_avatar(GUEST).get_node("Visual") as PlayerVisual
+	assert_eq(figure.look.step_badge, "", "Ein Abzeichen kann man sich nicht selbst anziehen")
+	for step: String in ["pfadi_etappe_1", "pfadi_etappe_2"]:
+		for task: BadgeTask in GameData.get_badge(step).tasks:
+			Server.raise_stat(GUEST, task.stat, task.amount)
+		assert_eq(figure.look.step_badge, step, "von selbst nach der letzten Aufgabe")
+	assert_eq(_sync._looks[GUEST]["step_badge"], "pfadi_etappe_2", "auch wer später dazukommt, sieht es")
+
+
 func test_new_guests_need_the_invite_code() -> void:
 	_save.open_access([])
 	var access: ServerAccess = _save.get_access()

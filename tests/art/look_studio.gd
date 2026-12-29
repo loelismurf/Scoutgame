@@ -2,7 +2,7 @@
 # und speichert Bilder von vorn und von hinten. Zum Prüfen nach Änderungen an tools/blender/lib/player_*.py.
 #
 #   <godot> --path . res://tests/art/look_studio.tscn -- --out=<Ordner>
-#   … --only=uniform,kopf   nur diese Reihen (haare, uniform, uniform_nah, augen_farbe, gemischt, nah, ein Platz wie kopf
+#   … --only=uniform,kopf   nur diese Reihen (haare, uniform, uniform_nah, etappen, augen_farbe, gemischt, nah, ein Platz wie kopf
 #                          dialog = alle Schritte von «Gestalte deine Figur», leute = alle Dorfleute,
 #                          bilder = Knopfbilder der Gesichter und Frisuren nach assets/icons/looks/, danach --import)
 extends Node3D
@@ -64,6 +64,12 @@ func _photograph_everything() -> void:
 			"garments": _worn({"ruecken": "", "oberteil": "pfadihemd_lang" if uniforms.size() % 2 == 0 else "pfadihemd_kurz"})})
 	await _photograph(uniforms, 0.87, 1.80, "uniform")
 	await _photograph(uniforms, 1.20, 0.62, "uniform_nah")
+	var steps: Array[Dictionary] = [{"uniform": "pfadi"}]          # ohne Etappe bleibt der Ärmel leer
+	for step_badge: String in ["pfadi_etappe_1", "pfadi_etappe_2", "pfadi_etappe_3", "wolf_etappe_2"]:
+		steps.append({"uniform": step_badge.get_slice("_", 0), "step_badge": step_badge})
+	for look: Dictionary in steps:
+		look["garments"] = _worn({"ruecken": "", "oberteil": "pfadihemd_kurz"})
+	await _photograph(steps, 1.27, 0.62, "etappen", [["seite", PI - 1.15]])
 	for index: int in options.eye_colors.size():
 		eyes.append({"eyes": index, "face": index % 6, "hair": "kurz"})
 	await _photograph(eyes, 1.56, 0.26, "augen_farbe")
@@ -236,8 +242,9 @@ func _worn(changes: Dictionary) -> Dictionary:
 	return worn
 
 
-# height: Bildmitte in Metern über Boden, size: Höhe des Ausschnitts pro Figur.
-func _photograph(looks: Array[Dictionary], height: float, size: float, photo_name: String) -> void:
+# height: Bildmitte in Metern über Boden, size: Höhe des Ausschnitts pro Figur, views: Name und Drehung jeder Aufnahme.
+func _photograph(looks: Array[Dictionary], height: float, size: float, photo_name: String,
+		views: Array[Array] = [["vorn", PI - 0.25], ["hinten", -0.7]]) -> void:
 	if not _only.is_empty() and not photo_name in _only:
 		return
 	var figures: Array[PlayerVisual] = []
@@ -252,7 +259,7 @@ func _photograph(looks: Array[Dictionary], height: float, size: float, photo_nam
 		@warning_ignore("integer_division")
 		figure.position = Vector3((index % COLUMNS - (columns - 1) / 2.0) * gap.x, -(index / COLUMNS) * maxf(gap.y, 3.0), 0)
 		figures.append(figure)
-	for view: Array in [["vorn", PI - 0.25], ["hinten", -0.7]]:
+	for view: Array in views:
 		for figure: PlayerVisual in figures:
 			figure.rotation.y = view[1]
 		for row: int in rows:
