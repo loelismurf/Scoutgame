@@ -105,8 +105,10 @@ func test_4_knot_panel_drives_the_board() -> void:
 
 func test_5_knotenkunde_quest() -> void:
 	var quest: QuestData = GameData.get_quest("side_knotenkunde")
-	assert_eq(quest.required_quests, ["main_1_3"] as Array[String])
+	assert_eq(quest.required_quests, ["main_1_5"] as Array[String])
 	_state().quest_log.load_from_dict({"completed": ["main_1_3"]})
+	assert_false(_state().quest_log.can_accept(quest), "zuerst das Feuer mit der Eule")
+	_state().quest_log.load_from_dict({"completed": ["main_1_3", "main_1_5"]})
 	assert_true(_state().quest_log.accept(quest))
 	for knot_id: String in ["samariterknoten", "achterknoten", "mastwurf"]:
 		Server.request_tie_knot(PLAYER_ID, knot_id, GameData.get_knot(knot_id).order)

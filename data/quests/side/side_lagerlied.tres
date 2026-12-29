@@ -8,12 +8,14 @@
 [sub_resource type="Resource" id="Objective_0"]
 script = ExtResource("minigame")
 description = "Spiel am Feuer beim Falkennest «Funken»"
+reminder = "Ich sitze schon da und höre zu. Nimm die Leihgitarre und fang mit «Funken» an."
 minigame_id = "song:funken"
 amount = 1
 
 [sub_resource type="Resource" id="Objective_1"]
 script = ExtResource("minigame")
 description = "Spiel «Am Tannbach»"
+reminder = "Das klingt schon richtig gut! Jetzt noch «Am Tannbach», das passt zum Feuer."
 minigame_id = "song:tannbach"
 amount = 1
 
@@ -29,8 +31,8 @@ title = "Ein Lied fürs Feuer"
 description = "Beim Feuer vor dem Falkennest steht eine Leihgitarre."
 category = "side"
 giver_npc_id = "npc_ayla"
-offer_text = "Ein Lagerfeuer ohne Musik ist nur ein Feuer. Beim Falkennest steht die alte Heimgitarre. Fang mit «Funken» an, das sind nur leere Saiten."
-completion_text = "Ich habe bis zur Küche zugehört. Beim zweiten Lied hat sogar der Wind Pause gemacht."
+offer_text = "Ein Lagerfeuer ohne Musik ist nur ein Feuer. Beim Falkennest steht die alte Heimgitarre. Fang mit «Funken» an, das sind nur leere Saiten. Geh schon vor, ich setze mich zu dir."
+completion_text = "Beim zweiten Lied hat sogar der Wind Pause gemacht. Von dir höre ich gerne mehr!"
 objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
 reward_xp = 50
 reward_skills = Array[String](["kreativitaet"])

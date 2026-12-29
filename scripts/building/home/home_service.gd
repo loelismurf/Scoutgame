@@ -26,6 +26,12 @@ static func plot_of(tree: SceneTree, owner_text: String) -> HomePlot:
 	return null
 
 
+## Kann diese Person die Aufgabe jetzt beginnen? Wie QuestLog.can_accept, dazu das Grundstück (QuestData.needs_own_plot).
+static func can_accept(tree: SceneTree, state: PlayerState, quest: QuestData) -> bool:
+	return state.quest_log.can_accept(quest) \
+		and (not quest.needs_own_plot or plot_of(tree, Permissions.player_owner(state.account_id)) != null)
+
+
 ## Darf dieses Konto auf dem Grundstück bauen? Beim Pfadiheim alle Mitglieder.
 static func may_build(plot: HomePlot, account_id: String) -> bool:
 	return plot != null and Permissions.can_help(plot.owner_text(), Permissions.ACCESS_OWNER, account_id)
@@ -100,6 +106,7 @@ func request_stake(player_id: int, data: HomePlotData, placement: Transform3D) -
 		_server.building_spawned.emit(plot, data)
 		_notify(player_id, _tr("Grundstück in %s abgesteckt. Mit [{key:toggle_build_menu}] beginnst du zu bauen.") % site.village.name if site.village != null
 			else _tr("Grundstück abgesteckt. Mit [{key:toggle_build_menu}] beginnst du zu bauen."))
+		_server.start_story(player_id)  # Aufgaben, die auf ein eigenes Grundstück warten
 	if department != null:
 		var text: String = _tr("Das Pfadiheim steht jetzt in %s.") % site.village.name if site.village != null else _tr("Das Pfadiheim hat einen neuen Platz.")
 		_server.departments.record_home(department.id, text, _server.display_name_of(player_id))

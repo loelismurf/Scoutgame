@@ -27,7 +27,7 @@ Entdeckungsorte in der Welt ([Endlose Geschichte](endlose-geschichte.md), E-039)
 
 **Geprüft wurde:**
 
-- Alle 32 Hauptaufgaben sind sauber verkettet (`required_quests` zeigt immer auf die vorige Aufgabe,
+- Alle 31 Hauptaufgaben sind sauber verkettet (`required_quests` zeigt immer auf die vorige Aufgabe,
   alle mit `auto_start`), die sieben Kapitel-Dateien listen sie vollständig.
 - Jeder Ort, jede Figur, jeder Gegenstand und jede Baute, die eine Aufgabe braucht, existiert in der Welt
   bzw. in `data/` (Vreni, Eule, Imhof, Gisler, Rüegg, Bauer Zbinden; Estrich von Tante Vreni, Heimtür, Leiter, Feuerschale,
@@ -44,7 +44,7 @@ Entdeckungsorte in der Welt ([Endlose Geschichte](endlose-geschichte.md), E-039)
 | Neuerung | In der Geschichte |
 |---|---|
 | Minikarte | 1.1 weist auf sie hin |
-| Baumenü mit Bildern | 2.3 erklärt, wie man die Kosten sieht |
+| Baumenü mit Bildern | «Eine eigene Feuerstelle» erklärt, wie man die Kosten sieht (sobald man ein Grundstück hat) |
 | Bauernhof | 3.4 führt auf die Alp zu Bauer Zbinden; er löst auch endlose Geschichten aus, neues Thema «Die Glocke der Leitkuh» |
 | Schlucht mit Brückenruine | 3.5 führt hin; vorher endete Kapitel 3 mit einem Hinweis auf die Schlucht, obwohl man sie schon besuchen konnte |
 | Offenes Land mit Dörfern, Wegweiser (N) | Aufgabe «Über den Talrand» der Eule nach 3.3 |
@@ -59,7 +59,7 @@ Kapitel 1 «Das Lagerbuch»
   1.1 Ankunft in Lindwil ─► 1.1b Der Weg zum Falkennest ─► 1.2 Die Eule ─► 1.3 Ein verwildertes Heim ─► 1.4 Feuer im Kamin ─► 1.5 Bereit fürs Abenteuer
                                                                             │
 Kapitel 2 «Ein Dach über dem Kopf»                                          ▼
-  2.1 Das Dach flicken ─► 2.2 Das Dorf hilft mit ─► 2.3 Eine Feuerstelle fürs Heim
+  2.1 Das Dach flicken ─► 2.2 Das Dorf hilft mit
                                                                             │
 Kapitel 3 «Die Karte spricht»                                               ▼
   3.1 Die Karte spricht ─► 3.2 Dem Kompass nach ─► 3.3 Das dritte Zeichen
@@ -127,7 +127,6 @@ Belohnung: 60 XP, Team.
 | 3 | Durch den Ausgang hinaus und das Halstuch der Eule bringen | Eule, vor dem Heim |
 
 Belohnung: 80 XP, Natur, Handwerk.
-Ab hier ist die Nebenaufgabe **Knotenkunde** (Eule) freigeschaltet.
 
 #### 1.4 Feuer im Kamin (`main_1_5`)
 
@@ -180,16 +179,10 @@ Belohnung: 90 XP, Baukunst, Handwerk, 20 Batzen.
 
 Belohnung: 90 XP, Team, Organisation, 20 Batzen.
 
-#### 2.3 Eine Feuerstelle fürs Heim (`main_2_3`)
+**Kapitel 2 abgeschlossen:** «Das Heim hat ein Dach und Freunde im Dorf.»
 
-| # | Was tun | Wo |
-|---|---|---|
-| 1 | Eine Feuerstelle bauen (Baumenü mit B; kostet 10 Steine + 4 Holz) | wo du willst, nur nicht auf dem Weg |
-| 2 | Sie der Eule zeigen | Eule |
-
-Belohnung: 90 XP, Baukunst, 25 Batzen, **Kompass** (ab jetzt erscheint der Kompass-Streifen
-oben auf dem Bildschirm).
-**Kapitel 2 abgeschlossen:** «Das Heim hat ein Dach, eine Feuerstelle und Freunde im Dorf.»
+**Eine eigene Feuerstelle (`side_feuerstelle`, Nebenaufgabe):** Früher war das Aufgabe 2.3. Weil man nur noch auf eigenem Grund
+baut, beginnt sie von selbst, sobald man ein Eigenheim-Grundstück abgesteckt hat und Kapitel 2 fertig ist. Lohn: 90 XP, Baukunst, 25 Batzen.
 
 ### Kapitel 3 – Die Karte spricht
 
@@ -201,7 +194,8 @@ oben auf dem Bildschirm).
 | 2 | Das erste Wegzeichen am Waldweg finden (Karte M: Zeichen 1) | Fuchsenwald, beim Hochsitz |
 | 3 | Das Wegzeichen genau anschauen | Wegzeichen 1 |
 
-Belohnung: 100 XP, Orientierung, Natur, 20 Batzen.
+Belohnung: 100 XP, Orientierung, Natur, 20 Batzen, **Kompass** (ab jetzt erscheint der Kompass-Streifen
+oben auf dem Bildschirm).
 
 #### 3.2 Dem Kompass nach (`main_3_2`)
 
@@ -480,8 +474,9 @@ Diese sind keine Hauptaufgaben, werden aber durch sie oder voneinander freigesch
 |---|---|---|
 | Feuerholz fürs Falkennest | Förster Rüegg | sofort |
 | Den Überblick behalten (Aussichtspunkt) | Eule | Feuerholz fürs Falkennest |
-| Eine Bank fürs Falkennest | Eule | Den Überblick behalten |
-| Knotenkunde | Eule | 1.3 Ein verwildertes Heim |
+| Eine Bank vor dem Haus | Eule | Den Überblick behalten, eigenes Grundstück |
+| Eine eigene Feuerstelle | beginnt von selbst | 2.2 Das Dorf hilft mit, eigenes Grundstück |
+| Knotenkunde | Eule | 1.4 Feuer im Kamin |
 | Seilbrücke am Tannbach (Koop, Solo-Variante) | Luca | Knotenkunde |
 | Nachtwanderung zum Birkensee – **nur von 22 bis 6 Uhr** | Eule | Den Überblick behalten |
 | Nebel-Orientierungslauf zum Fuchsenhubel (Kompass 328°) – **nur bei Nebel** | Eule | 3.2 Dem Kompass nach |
@@ -513,7 +508,7 @@ Nichts davon blockiert das Durchspielen. Es sind Unterschiede zum Konzept
 | 4 | Klemmende Tür | Hebel aus einem Ast herstellen | ✅ erledigt (E-077) | – |
 | 5 | Feuer anzünden | Minispiel (Steine legen, Wasser bereitstellen) | ✅ erledigt (E-077) | – |
 | 6 | Abzeichen pro Kapitel | Abzeichen «Das Lagerbuch» nach Kapitel 1 | ✅ erledigt, alle sieben Kapitel haben eines (`data/badges/kapitel_*.tres`) | – |
-| 7 | Erste eigene Baute | Sitzbank als erste Aufgabe von Kapitel 2 | Sitzbank ist Nebenaufgabe, erste Baute ist die Feuerstelle (2.3) | Passt so; Konzept-Zeitplan nachführen. |
+| 7 | Erste eigene Baute | Sitzbank als erste Aufgabe von Kapitel 2 | Feuerstelle und Sitzbank sind Nebenaufgaben und kommen erst mit dem eigenen Grundstück | Passt so; Konzept-Zeitplan nachführen. |
 | 8 | Kompass-Rätsel | Richtung mit dem Kompass finden | ✅ erledigt (Block «Welt füllen»): keine Zielmarkierung bei Wegzeichen 2 und 3, Peilungsmarke auf dem Kompass, Markierung erst nach 180 s als Hilfe | – |
 | 9 | Story-Instanz mit Freunden | Freunde ins verwilderte Heim einladen | jede Person hat ihre eigene Instanz | Im Code als «später» vermerkt (`story_instances.gd`). |
 | 10 | Tests Kapitel 2–3 | – | 3.4 und 3.5 werden durchgespielt, 2.1 bis 3.3 nur auf Verkettung und Orte geprüft | Durchspiel-Test wie für Kapitel 1 ergänzen. |

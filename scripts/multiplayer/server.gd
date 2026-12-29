@@ -526,7 +526,7 @@ func request_accept_quest(player_id: int, quest_id: String) -> RequestResult:
 		return _fail(player_id, tr("Dafür brauchst du %s.") % GameData.skill_text(quest.required_skill, quest.required_level))
 	if not is_quest_available_now(quest):
 		return _fail(player_id, tr("«%s» gibt es nur %s.") % [quest.title, quest.conditions_text()])
-	if not state.quest_log.accept(quest):
+	if not HomeService.can_accept(get_tree(), state, quest) or not state.quest_log.accept(quest):
 		return _fail(player_id, "Diese Aufgabe kannst du jetzt nicht annehmen.")
 	if quest.category == "daily":
 		state.deed_board.take(quest.id)
@@ -1152,7 +1152,7 @@ func start_story(player_id: int) -> void:
 	if state == null:
 		return
 	for quest: QuestData in GameData.get_all_quests():
-		if quest.auto_start and not _is_story_past(state.quest_log, quest) and state.quest_log.can_accept(quest) and state.quest_log.accept(quest):
+		if quest.auto_start and not _is_story_past(state.quest_log, quest) and HomeService.can_accept(get_tree(), state, quest) and state.quest_log.accept(quest):
 			_notify(player_id, (tr("Neue Hauptaufgabe: %s") if quest.category == "main" else tr("Neue Aufgabe: %s")) % quest.title)
 			player_message.emit(player_id, quest.title, quest.offer_text)
 			_process_quest_event(player_id, QuestEvent.new(QuestEvent.INVENTORY_CHANGED))
@@ -1317,7 +1317,7 @@ func _waiting_quest_of(state: PlayerState, npc_id: String) -> QuestData:
 	for quest: QuestData in GameData.get_all_quests():
 		if quest.giver_npc_id == npc_id and quest.category != "daily" and quest.has_time_conditions() \
 				and state.progression.has_skill(quest.required_skill, quest.required_level) \
-				and state.quest_log.can_accept(quest) and not is_quest_available_now(quest):
+				and HomeService.can_accept(get_tree(), state, quest) and not is_quest_available_now(quest):
 			return quest
 	return null
 
@@ -1333,7 +1333,7 @@ func _resting_quest_of(state: PlayerState, npc_id: String) -> QuestData:
 # Eine Quest dieser Figur, für die nur noch die Fähigkeitsstufe fehlt – für den Hinweis.
 func _locked_quest_of(state: PlayerState, npc_id: String) -> QuestData:
 	for quest: QuestData in GameData.get_all_quests():
-		if quest.giver_npc_id == npc_id and state.quest_log.can_accept(quest) \
+		if quest.giver_npc_id == npc_id and HomeService.can_accept(get_tree(), state, quest) \
 				and not state.progression.has_skill(quest.required_skill, quest.required_level):
 			return quest
 	return null
@@ -1457,7 +1457,7 @@ func _grant_rewards(player_id: int, quest: QuestData) -> void:
 func _get_offers(state: PlayerState, npc_id: String) -> Array[QuestData]:
 	var offers: Array[QuestData] = []
 	for quest: QuestData in GameData.get_all_quests():
-		if quest.giver_npc_id != npc_id or quest.category == "daily" or not state.quest_log.can_accept(quest) \
+		if quest.giver_npc_id != npc_id or quest.category == "daily" or not HomeService.can_accept(get_tree(), state, quest) \
 				or not state.progression.has_skill(quest.required_skill, quest.required_level):
 			continue
 		var job: JobData = GameData.get_job_of_quest(quest.id)

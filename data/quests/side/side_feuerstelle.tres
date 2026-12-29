@@ -5,38 +5,31 @@
 [ext_resource type="Script" path="res://scripts/quests/objectives/build_objective.gd" id="3_build_objective"]
 [ext_resource type="Resource" path="res://data/buildings/feuerstelle.tres" id="4_feuerstelle"]
 [ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="5_talk_objective"]
-[ext_resource type="Script" path="res://scripts/data_types/item_amount.gd" id="6_item_amount"]
-[ext_resource type="Resource" path="res://data/items/kompass.tres" id="7_kompass"]
 
 [sub_resource type="Resource" id="Objective_0"]
 script = ExtResource("3_build_objective")
-description = "Bau eine Feuerstelle"
+description = "Bau auf deinem Grundstück eine Feuerstelle"
 building = ExtResource("4_feuerstelle")
 
 [sub_resource type="Resource" id="Objective_1"]
 script = ExtResource("5_talk_objective")
-description = "Zeig sie der Eule"
+description = "Erzähl der Eule davon"
 npc_id = "npc_eule"
-
-[sub_resource type="Resource" id="Reward_0"]
-script = ExtResource("6_item_amount")
-item = ExtResource("7_kompass")
-amount = 1
 
 [resource]
 script = ExtResource("1_quest")
-id = "main_2_3"
-title = "Eine Feuerstelle fürs Heim"
-description = "Zu einem Pfadiheim gehört eine richtige Feuerstelle."
-category = "main"
+id = "side_feuerstelle"
+title = "Eine eigene Feuerstelle"
+description = "Zu einem eigenen Grundstück gehört eine richtige Feuerstelle."
+category = "side"
 giver_npc_id = ""
-offer_text = "Bau eine Feuerstelle aus Steinen, wo es dir gefällt. Nur nicht auf dem Weg. Mit B öffnest du das Baumenü. Fahr über ein Bild oder tippe auf «i», dann siehst du, was es braucht."
-completion_text = "Eine Feuerstelle, ein Dach, Freunde im Dorf – das Falkennest hat wieder ein Zuhause. Hier, nimm meinen alten Kompass – du wirst ihn brauchen."
+offer_text = "Dein eigenes Grundstück! Da fehlt nur noch eine Feuerstelle aus Steinen. Stell dich auf dein Grundstück und öffne mit {key:toggle_build_menu} das Baumenü. Fahr über ein Bild oder tippe auf «i», dann siehst du, was es braucht."
+completion_text = "Eine eigene Feuerstelle! Jetzt hast du ein richtiges Zuhause im Tal. Lad mich einmal zum Schlangenbrot ein, ja?"
 objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
 required_quests = Array[String](["main_2_2"])
 auto_start = true
+needs_own_plot = true
 repeatable = false
 reward_xp = 90
 reward_skills = Array[String](["baukunst"])
 reward_batzen = 25
-reward_items = Array[ExtResource("6_item_amount")]([SubResource("Reward_0")])

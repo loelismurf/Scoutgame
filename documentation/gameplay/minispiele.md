@@ -35,7 +35,7 @@ Woche, wie bei Jobs) und meldet das Quest-Ereignis `minigame_done` mit `knot:<id
 
 **Neuer Zieltyp `minigame`** (`MinigameObjective`): `minigame_id = "knot:mastwurf"` (bestimmter Knoten) oder
 `"knot:*"` (irgendeiner), `amount` = wie oft. Beispiel: Nebenaufgabe «Knotenkunde» der Eule
-(`data/quests/side/side_knotenkunde.tres`, nach «Ein verwildertes Heim»).
+(`data/quests/side/side_knotenkunde.tres`, nach «Feuer im Kamin»).
 
 **Knoten vorführen** (`KnotExamObjective`): Eine Figur will einen von mehreren Knoten sehen. Im Gespräch erscheint der Knopf «Knoten
 zeigen: …», das Knotenfenster öffnet sich ohne Tipps. Wer das Fenster vorher schliesst, hat nichts gezeigt: Die Prüfung bleibt offen. Ein falscher Punkt beendet die Prüfung; dann verlangt der Server zuerst eine
@@ -94,6 +94,9 @@ linker Maustaste verschiebt man, mit dem Mausrad oder Bild hoch / Bild runter zo
 **Nebel (E-127):** Man sieht nur, was man selbst oder jemand aus dem Verein entdeckt hat; rund um jede Figur werden 110 m frei. Ortsnamen, Leute,
 Dörfer und Fundorte im Nebel fehlen auch, dasselbe gilt für die Minikarte. Ziele von Aufgaben stehen immer da. Sucht eine Aufgabe eine Stelle auf der
 Karte, liegt das ganze Tannental offen. Wer einen Verein verlässt, behält die eigenen Entdeckungen.
+
+**Zuerst finden:** Die Karte liegt am Anfang im Estrich von Tante Vreni neben dem Lagerbuch (`main_1_1`). Vorher sagt die Taste nur, wo sie liegen
+könnte. Ab welchem Ziel sie aufgeht, steht in `data/balancing/tutorial.tres` (`map_quest`, `map_step`, `no_map_message`). Die Minikarte geht von Anfang an.
 
 **Gehen mit offener Karte:** Die Karte liegt rechts, die Figur läuft links daneben weiter; auch schwimmen, reiten und paddeln geht. Die rechte Maustaste
 neben der Karte dreht die Kamera. Alle anderen Fenster halten die Figur an (`MenuPanel.lets_walk`).

@@ -1969,3 +1969,13 @@ Vorlage für neue Einträge:
 - **Eigene Worte:** Wer etwas bekommen soll, fragt selbst danach und sagt, wo man es findet (`reminder` im Ziel). Fehlt der Text, bildet der Server einen Satz und nimmt die Fundorte aus `ItemSources`. Andere Beteiligte sprechen diesen Satz nicht.
 - **Knotenprüfung:** Wer das Fenster schliesst, hat nichts gezeigt. Das steht neu als Hinweis da, und die Figur fragt beim nächsten Gespräch wieder. Nach einem falschen Griff sagt sie deutlich, dass sie den Knoten nochmals sehen will (`practice_text`).
 - Folgen: `tools/world/make_world.py` kennt die Schicht nicht. Das Skript ist seit den Gegenden (E-134) veraltet und würde neuere Werte überschreiben, darum nur noch die `.tres` bearbeiten.
+
+## E-153: Die Karte findet man im Estrich, Bauaufträge brauchen ein eigenes Grundstück
+
+- Datum: 2026-12-29
+- Anlass (Entwickler, dritte Liste aus dem Spieltest): Die Karte soll man erst öffnen können, wenn man sie im Estrich gefunden hat. Die Eule bot «Knotenkunde» schon vor dem gemeinsamen Feuer an. «Bau eine Feuerstelle» kam, bevor man ein Grundstück hatte. Wer für Ayla spielt, soll Gesellschaft bekommen.
+- **Karte:** eigener Gegenstand neben dem Lagerbuch, eigenes Ziel in `main_1_1`. Vorher bleibt die Karte zu und das Spiel sagt, wo man suchen kann (`TutorialConfig.map_quest`, `map_step`). Die Minikarte bleibt, sie führt ja ins Dorf. Wer die Aufgabe in einem alten Spielstand schon erledigt hat, hat die Karte.
+- **Knotenkunde** erst nach «Feuer im Kamin».
+- **Bauaufträge:** `QuestData.needs_own_plot`. Geprüft an einer Stelle (`HomeService.can_accept`) für Server und «!» über den Köpfen. Beim Abstecken beginnt, was darauf gewartet hat.
+- **Feuerstelle:** Aus `main_2_3` wird die Nebenaufgabe `side_feuerstelle`. Sonst hinge die ganze Geschichte an einem Grundstück. Kapitel 2 endet mit 2.2, den Kompass gibt es bei 3.1. `QuestLog.RENAMED` übersetzt alte Spielstände.
+- **Ayla:** `StoryPresence.starts_within`: Jemand kommt erst dazu, wenn man selbst in der Nähe ist. So verschwindet Ayla nicht vor den Augen aus der Lagerküche.

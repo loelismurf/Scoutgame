@@ -11,6 +11,7 @@ extends CanvasLayer
 ## Abstand der Meldungen zur Minikarte und, wenn sie ausgeblendet ist, zum unteren Rand (Bildpunkte).
 const NOTIFICATION_GAP: float = 12.0
 const NOTIFICATION_BOTTOM: float = 90.0
+const TUTORIAL: TutorialConfig = preload("res://data/balancing/tutorial.tres")
 ## So weit unter dem oberen Rand steht die Karte mit Anfragen anderer Personen.
 const ASK_TOP: float = 96.0
 
@@ -177,7 +178,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("toggle_profile"):
 		_toggle_panel(_profile_panel)
 	elif event.is_action_pressed("toggle_map"):
-		_toggle_panel(_map_panel)
+		_toggle_map()
 	elif event.is_action_pressed("toggle_minimap"):
 		Graphics.set_show_minimap(not Graphics.show_minimap)
 	elif event.is_action_pressed("toggle_free_look") and (_is_free_look or (_open_panel == null and not player.is_building())):
@@ -480,7 +481,7 @@ func _add_minimap() -> void:
 	var row: float = (_fps_label.get_parent().get_node("ControlsLabel") as Control).size.y
 	minimap.offset_top -= row
 	minimap.offset_bottom -= row
-	minimap.map_requested.connect(func() -> void: open_panel(_map_panel))
+	minimap.map_requested.connect(_toggle_map)
 	Graphics.minimap_toggled.connect(_place_notifications)
 	_place_notifications()
 
@@ -561,6 +562,15 @@ func _toggle_panel(panel: MenuPanel) -> void:
 		close_panel()
 	else:
 		open_panel(panel)
+
+
+# Die Karte liegt am Anfang noch im Estrich (TutorialConfig.map_quest).
+func _toggle_map() -> void:
+	var state: PlayerState = Client.get_state()
+	if state != null and not TUTORIAL.has_map(state.quest_log):
+		Events.system_message.emit(tr(TUTORIAL.no_map_message))
+		return
+	_toggle_panel(_map_panel)
 
 
 func _update_prompt() -> void:

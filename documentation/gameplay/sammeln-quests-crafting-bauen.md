@@ -224,7 +224,7 @@ gefährlich sein kann. Umgesetzt: Feuer anzünden (`feuer`), Schnitzen und Säge
    Feuerschale beim Pfadiheim anzünden → Rüegg berichten. Belohnung: 3 Bretter.
 2. **Der Blick vom Aussichtspunkt** (Eule, nach Quest 1): auf das Plateau steigen → Tafel lesen →
    der Eule erzählen. Belohnung: 2 Seile, 4 Fasern.
-3. **Eine Bank fürs Falkennest** (Eule, nach Quest 2): 2 Bretter an der Werkbank herstellen →
+3. **Eine Bank vor dem Haus** (Eule, nach Quest 2, nur mit eigenem Grundstück: `needs_own_plot`): 2 Bretter an der Werkbank herstellen →
    Sitzbank bauen, wo sie einem gefällt → der Eule zeigen. Belohnung: 2 Zeltpflöcke, 4 Steine.
 
 ## Wie man etwas Neues hinzufügt

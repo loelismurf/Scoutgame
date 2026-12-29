@@ -6,6 +6,9 @@
 class_name QuestLog
 extends RefCounted
 
+## Umbenannte Aufgaben: Wer sie unter dem alten Namen erledigt hat, muss sie nicht nochmals machen.
+const RENAMED: Dictionary[String, String] = {"main_2_3": "side_feuerstelle"}
+
 ## Wird nach jeder Änderung gesendet (für die Anzeige).
 signal changed
 
@@ -38,6 +41,11 @@ func get_completed_ids() -> Array[String]:
 ## Nummer des aktuellen Ziels (0 = erstes Ziel).
 func get_step(quest_id: String) -> int:
 	return _active[quest_id]["step"] if is_active(quest_id) else -1
+
+
+## Ist die Aufgabe bei diesem Ziel angekommen oder schon weiter?
+func has_reached(quest_id: String, step: int) -> bool:
+	return is_completed(quest_id) or (is_active(quest_id) and get_step(quest_id) >= step)
 
 
 ## Fortschritt im aktuellen Ziel (z. B. 3 von 5 Holz).
@@ -153,9 +161,10 @@ func load_from_dict(data: Dictionary) -> void:
 		var saved: Dictionary = active[quest_id]
 		var step: int = clampi(int(saved.get("step", 0)), 0, maxi(quest.objectives.size() - 1, 0))
 		_active[quest_id] = {"step": step, "progress": int(saved.get("progress", 0))}
-	for quest_id: Variant in data.get("completed", []):
-		if GameData.get_quest(String(quest_id)) != null:
-			_completed.append(String(quest_id))
+	for saved_id: Variant in data.get("completed", []):
+		var quest_id: String = RENAMED.get(String(saved_id), String(saved_id))
+		if GameData.get_quest(quest_id) != null:
+			_completed.append(quest_id)
 		else:
 			push_warning("QuestLog: Unbekannte erledigte Quest «%s» übersprungen." % quest_id)
 	changed.emit()

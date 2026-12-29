@@ -1100,6 +1100,29 @@ guest_seat = NodePath("../Platz")
 position = Vector3(-0.5, 0, 0)
 rotation_degrees = Vector3(0, 180, 0)
 
+[node name="AylaAmFeuer" type="Node3D" parent="Geschichte" groups=["snap_to_ground"]]
+editor_description = "Aufgabe side_lagerlied: Wer am Feuer beim Falkennest spielt, bekommt Gesellschaft. Ayla setzt sich auf den Baumstamm neben der Leihgitarre."
+position = Vector3(-7, 0, -10.8)
+rotation_degrees = Vector3(0, 180, 0)
+script = ExtResource("story_presence")
+from_quest = "side_lagerlied"
+until_quest = "side_lagerlied"
+starts_within = 20.0
+lingers_within = 20.0
+replaces_npcs = Array[String](["npc_ayla"])
+
+[node name="Ayla" parent="Geschichte/AylaAmFeuer" node_paths=PackedStringArray("guest_seat") instance=ExtResource("10_npc") groups=["snap_to_ground"]]
+position = Vector3(0.5, 0, 0)
+data = ExtResource("46_ayla")
+use_schedule = false
+pose = &"sit_bench"
+says = "Spiel ruhig weiter, ich höre dir gerne zu."
+guest_seat = NodePath("../Platz")
+
+[node name="Platz" type="Marker3D" parent="Geschichte/AylaAmFeuer"]
+position = Vector3(-0.5, 0, 0)
+rotation_degrees = Vector3(0, 180, 0)
+
 [node name="Kapitel4" parent="Geschichte" instance=ExtResource("story_4")]
 
 [node name="Kapitel5" parent="Geschichte" instance=ExtResource("story_5")]

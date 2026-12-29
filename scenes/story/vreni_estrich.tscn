@@ -3,13 +3,14 @@
 [ext_resource type="Script" path="res://scripts/story/story_room.gd" id="1_room"]
 [ext_resource type="PackedScene" path="res://scenes/story/story_exit.tscn" id="2_exit"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/task_camp_book.tscn" id="3_book"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_old_map.tscn" id="map"]
 [ext_resource type="PackedScene" path="res://assets/models/props/chest_personal.glb" id="4_chest"]
 
 [sub_resource type="BoxShape3D" id="Shape_chest"]
 size = Vector3(1, 0.54, 0.52)
 
 [node name="VreniEstrich" type="Node3D"]
-editor_description = "Der Estrich über Tante Vrenis Wohnung (Quest main_1_1): Hier liegt das alte Lagerbuch. Der Raum entsteht aus data/story/rooms/vreni_estrich.json."
+editor_description = "Der Estrich über Tante Vrenis Wohnung (Quest main_1_1): Hier liegen das alte Lagerbuch und die Talkarte. Der Raum entsteht aus data/story/rooms/vreni_estrich.json."
 
 [node name="Room" type="Node3D" parent="."]
 script = ExtResource("1_room")
@@ -36,6 +37,12 @@ rotation = Vector3(0, 3.14159, 0)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Kiste"]
 position = Vector3(0, 0.27, 0)
 shape = SubResource("Shape_chest")
+
+[node name="Karte" parent="." instance=ExtResource("map")]
+position = Vector3(-3.1, 0.08, 0.35)
+rotation = Vector3(0, -0.5, 0)
+interaction_id = "estrich_karte"
+prompt_text = "Alte Karte aufheben"
 
 [node name="Lagerbuch" parent="." instance=ExtResource("3_book")]
 position = Vector3(-3.45, 0.08, 0.75)

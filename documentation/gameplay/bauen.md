@@ -140,7 +140,7 @@ Veränderbare Werte: Kosten, Grundfläche und Stufe in `data/buildings/`, `max_b
 1. **Keine persönliche Fläche.** Das [Konzept](../konzept/03-spielsysteme.md) sieht eine persönliche Parzelle
    vor, sie fehlt.
 2. **Obergrenze pro Spieler: behoben (E-069).** Vorher: Eine einzelne Person kann die öffentlichen Zonen vollstellen. Andere können
-   ihre Bauten nicht entfernen. Die Quests «Eine Bank fürs Falkennest» und «Eine Feuerstelle fürs Heim» brauchen aber
+   ihre Bauten nicht entfernen. Die Quests «Eine Bank vor dem Haus» und «Eine eigene Feuerstelle» brauchen aber
    freien Platz.
 3. **Lagerbauten bleiben stehen:** behoben (E-069, siehe 1.4).
 4. **Abteilungsplätze sind klein:** behoben (E-096), Abteilungen bauen überall.

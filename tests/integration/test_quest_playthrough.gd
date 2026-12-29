@@ -3,6 +3,7 @@
 # unerlaubte Anfragen ablehnt (zu weit weg, Material fehlt, auf dem Weg).
 extends GutTest
 
+const TestPlot = preload("res://tests/support/test_plot.gd")
 const MAIN_SCENE: PackedScene = preload("res://scenes/main/main.tscn")
 const PLAYER_ID: int = Server.LOCAL_PLAYER_ID
 
@@ -187,6 +188,10 @@ func test_3_aussicht_quest() -> void:
 
 func test_4_sitzbank_quest() -> void:
 	await _talk("Eule")
+	assert_false(Server.request_accept_quest(PLAYER_ID, "side_sitzbank").ok, "wer nirgends bauen darf, bekommt keinen Bauauftrag")
+	assert_false(_quests().is_active("side_feuerstelle"))
+	Server.get_state(PLAYER_ID).account_id = "ich"
+	TestPlot.place(get_tree(), "player:ich", Vector3(16, 0, 12))
 	assert_true(Server.request_accept_quest(PLAYER_ID, "side_sitzbank").ok)
 	for i: int in range(4, 9):
 		await _gather("Totholz%d" % i)
@@ -206,7 +211,8 @@ func test_4_sitzbank_quest() -> void:
 	var on_path := Transform3D(Basis(), spot + Vector3(-7, 0, -2.6))
 	assert_false(Server.request_build(PLAYER_ID, "sitzbank", on_path).ok, "auf dem Weg abgelehnt")
 	var inside := Transform3D(Basis(), spot)
-	assert_true(Server.request_build(PLAYER_ID, "sitzbank", inside).ok)
+	var built: RequestResult = Server.request_build(PLAYER_ID, "sitzbank", inside)
+	assert_true(built.ok, built.message)
 	assert_eq(_node("Buildings").get_children().filter(func(node: Node) -> bool: return node.get_meta(&"building_id") == "sitzbank").size(), 1, "Sitzbank steht in der Welt")
 	assert_eq(_inventory().count("holz"), 1, "6 Holz verbaut")
 	assert_false(Server.request_build(PLAYER_ID, "sitzbank", inside).ok, "Platz ist besetzt / Material fehlt")

@@ -263,7 +263,7 @@ func _process(delta: float) -> void:
 func _has_offer(npc: Npc, state: PlayerState) -> bool:
 	for quest: QuestData in GameData.get_all_quests():
 		if quest.giver_npc_id == npc.data.id and quest.category != "job" \
-				and not (quest.repeatable and state.progression.get_stat("quest:" + quest.id) > 0) and state.quest_log.can_accept(quest) \
+				and not (quest.repeatable and state.progression.get_stat("quest:" + quest.id) > 0) and HomeService.can_accept(get_tree(), state, quest) \
 				and state.progression.has_skill(quest.required_skill, quest.required_level) \
 				and Server.is_quest_available_now(quest):
 			return true

@@ -109,3 +109,26 @@ func test_everyone_asks_for_deliveries_in_the_first_person() -> void:
 			_state().quest_log.load_from_dict({"active": {quest.id: {"step": step, "progress": 0}}})
 			var text: String = Server._reminder_for_quest(_state(), quest, delivery.npc_id)
 			assert_false(text.begins_with("Wir sind noch an"), "%s: %s" % [quest.id, text])
+
+
+func test_ayla_sits_down_when_you_play() -> void:
+	_state().quest_log.load_from_dict({"active": {"side_lagerlied": {"step": 0, "progress": 0}}})
+	var ayla := _main.get_node("World/Interactables/Ayla") as Npc
+	var place := _main.get_node("World/Geschichte/AylaAmFeuer") as StoryPresence
+	await _go_to(ayla.global_position + Vector3(0, 0.1, 2))
+	place.refresh()
+	assert_true(ayla.visible, "von weitem ist sie noch dort, wo sie immer ist")
+	await _go_to((_main.get_node("World/Interactables/Leihgitarre") as Node3D).global_position + Vector3(0, 0.1, 1.2))
+	await wait_until(func() -> bool: return place.visible, 3.0)
+	assert_true(place.visible, "wer zur Gitarre geht, bekommt Gesellschaft")
+	assert_false(ayla.visible, "und sie steht nicht zweimal da")
+	var guest := place.get_node("Ayla") as Npc
+	assert_eq(guest.pose, FigureMoves.SIT_BENCH)
+	var fire: Vector3 = (_main.get_node("World/Interactables/Feuerschale") as Node3D).global_position
+	assert_gt(guest.global_basis.z.dot(guest.global_position.direction_to(fire)), 0.8, "sie schaut ins Feuer")
+
+
+func test_old_saves_keep_the_fire_pit_quest() -> void:
+	_state().quest_log.load_from_dict({"completed": ["main_2_2", "main_2_3"]})
+	assert_true(_state().quest_log.is_completed("side_feuerstelle"), "sie heisst jetzt anders, ist aber erledigt")
+	assert_true(_state().quest_log.can_accept(GameData.get_quest("main_3_1")), "die Geschichte geht ohne Feuerstelle weiter")
