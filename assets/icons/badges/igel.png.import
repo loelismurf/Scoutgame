@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dp6g3mx48j4aj"
 path.bptc="res://.godot/imported/igel.png-364a047bcf693a8d76d29a349065ab96.bptc.ctex"
+path.astc="res://.godot/imported/igel.png-364a047bcf693a8d76d29a349065ab96.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/badges/igel.png"
-dest_files=["res://.godot/imported/igel.png-364a047bcf693a8d76d29a349065ab96.bptc.ctex"]
+dest_files=["res://.godot/imported/igel.png-364a047bcf693a8d76d29a349065ab96.bptc.ctex", "res://.godot/imported/igel.png-364a047bcf693a8d76d29a349065ab96.astc.ctex"]
 
 [params]
 

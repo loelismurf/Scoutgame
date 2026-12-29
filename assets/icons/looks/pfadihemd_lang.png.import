@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://vavo5aib1a13"
 path.bptc="res://.godot/imported/pfadihemd_lang.png-dde9335c8fddf99bcbd1ce3ac3bae3cb.bptc.ctex"
+path.astc="res://.godot/imported/pfadihemd_lang.png-dde9335c8fddf99bcbd1ce3ac3bae3cb.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/looks/pfadihemd_lang.png"
-dest_files=["res://.godot/imported/pfadihemd_lang.png-dde9335c8fddf99bcbd1ce3ac3bae3cb.bptc.ctex"]
+dest_files=["res://.godot/imported/pfadihemd_lang.png-dde9335c8fddf99bcbd1ce3ac3bae3cb.bptc.ctex", "res://.godot/imported/pfadihemd_lang.png-dde9335c8fddf99bcbd1ce3ac3bae3cb.astc.ctex"]
 
 [params]
 

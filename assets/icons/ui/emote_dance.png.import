@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://eer6wqentpni"
 path.bptc="res://.godot/imported/emote_dance.png-a059ee0f74c73b630225cad4d6a2be0c.bptc.ctex"
+path.astc="res://.godot/imported/emote_dance.png-a059ee0f74c73b630225cad4d6a2be0c.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/ui/emote_dance.png"
-dest_files=["res://.godot/imported/emote_dance.png-a059ee0f74c73b630225cad4d6a2be0c.bptc.ctex"]
+dest_files=["res://.godot/imported/emote_dance.png-a059ee0f74c73b630225cad4d6a2be0c.bptc.ctex", "res://.godot/imported/emote_dance.png-a059ee0f74c73b630225cad4d6a2be0c.astc.ctex"]
 
 [params]
 

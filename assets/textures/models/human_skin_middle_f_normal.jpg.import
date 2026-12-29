@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://coq5phm7hqdb8"
 path.bptc="res://.godot/imported/human_skin_middle_f_normal.jpg-cc6167884af56dd5c97b942139e160c2.bptc.ctex"
+path.astc="res://.godot/imported/human_skin_middle_f_normal.jpg-cc6167884af56dd5c97b942139e160c2.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/human_skin_middle_f_normal.jpg"
-dest_files=["res://.godot/imported/human_skin_middle_f_normal.jpg-cc6167884af56dd5c97b942139e160c2.bptc.ctex"]
+dest_files=["res://.godot/imported/human_skin_middle_f_normal.jpg-cc6167884af56dd5c97b942139e160c2.bptc.ctex", "res://.godot/imported/human_skin_middle_f_normal.jpg-cc6167884af56dd5c97b942139e160c2.astc.ctex"]
 
 [params]
 

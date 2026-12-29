@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://hah2ltc7p2jh"
 path.bptc="res://.godot/imported/skill_creativity.png-c5ba1c71f5fae6efb3df548f084af07a.bptc.ctex"
+path.astc="res://.godot/imported/skill_creativity.png-c5ba1c71f5fae6efb3df548f084af07a.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/ui/skill_creativity.png"
-dest_files=["res://.godot/imported/skill_creativity.png-c5ba1c71f5fae6efb3df548f084af07a.bptc.ctex"]
+dest_files=["res://.godot/imported/skill_creativity.png-c5ba1c71f5fae6efb3df548f084af07a.bptc.ctex", "res://.godot/imported/skill_creativity.png-c5ba1c71f5fae6efb3df548f084af07a.astc.ctex"]
 
 [params]
 

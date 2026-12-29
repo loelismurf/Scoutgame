@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bqr647cdebkvl"
 path.bptc="res://.godot/imported/wolf_samariter.png-1f9f72531779d3191ccd488495c77e32.bptc.ctex"
+path.astc="res://.godot/imported/wolf_samariter.png-1f9f72531779d3191ccd488495c77e32.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/wolf_samariter.png"
-dest_files=["res://.godot/imported/wolf_samariter.png-1f9f72531779d3191ccd488495c77e32.bptc.ctex"]
+dest_files=["res://.godot/imported/wolf_samariter.png-1f9f72531779d3191ccd488495c77e32.bptc.ctex", "res://.godot/imported/wolf_samariter.png-1f9f72531779d3191ccd488495c77e32.astc.ctex"]
 
 [params]
 

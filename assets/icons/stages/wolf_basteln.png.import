@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cm3nu26sw56gn"
 path.bptc="res://.godot/imported/wolf_basteln.png-ce26516cddcc8343f7e1e85c738cd509.bptc.ctex"
+path.astc="res://.godot/imported/wolf_basteln.png-ce26516cddcc8343f7e1e85c738cd509.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/wolf_basteln.png"
-dest_files=["res://.godot/imported/wolf_basteln.png-ce26516cddcc8343f7e1e85c738cd509.bptc.ctex"]
+dest_files=["res://.godot/imported/wolf_basteln.png-ce26516cddcc8343f7e1e85c738cd509.bptc.ctex", "res://.godot/imported/wolf_basteln.png-ce26516cddcc8343f7e1e85c738cd509.astc.ctex"]
 
 [params]
 

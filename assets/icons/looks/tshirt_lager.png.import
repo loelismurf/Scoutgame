@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bpr6qv33su52l"
 path.bptc="res://.godot/imported/tshirt_lager.png-f8037bac20d2bea97304a92b957a4e3e.bptc.ctex"
+path.astc="res://.godot/imported/tshirt_lager.png-f8037bac20d2bea97304a92b957a4e3e.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/looks/tshirt_lager.png"
-dest_files=["res://.godot/imported/tshirt_lager.png-f8037bac20d2bea97304a92b957a4e3e.bptc.ctex"]
+dest_files=["res://.godot/imported/tshirt_lager.png-f8037bac20d2bea97304a92b957a4e3e.bptc.ctex", "res://.godot/imported/tshirt_lager.png-f8037bac20d2bea97304a92b957a4e3e.astc.ctex"]
 
 [params]
 

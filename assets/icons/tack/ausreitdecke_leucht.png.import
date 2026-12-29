@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cgw0hyr1y0nbr"
 path.bptc="res://.godot/imported/ausreitdecke_leucht.png-7dcc5d7ef1a3eb73ab9fc4b0218028e5.bptc.ctex"
+path.astc="res://.godot/imported/ausreitdecke_leucht.png-7dcc5d7ef1a3eb73ab9fc4b0218028e5.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/ausreitdecke_leucht.png"
-dest_files=["res://.godot/imported/ausreitdecke_leucht.png-7dcc5d7ef1a3eb73ab9fc4b0218028e5.bptc.ctex"]
+dest_files=["res://.godot/imported/ausreitdecke_leucht.png-7dcc5d7ef1a3eb73ab9fc4b0218028e5.bptc.ctex", "res://.godot/imported/ausreitdecke_leucht.png-7dcc5d7ef1a3eb73ab9fc4b0218028e5.astc.ctex"]
 
 [params]
 

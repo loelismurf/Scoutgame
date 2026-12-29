@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dmpmhusinluic"
 path.bptc="res://.godot/imported/wolf_malen.png-d48edf6e994490b6bd86bd7e5cfadaad.bptc.ctex"
+path.astc="res://.godot/imported/wolf_malen.png-d48edf6e994490b6bd86bd7e5cfadaad.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/wolf_malen.png"
-dest_files=["res://.godot/imported/wolf_malen.png-d48edf6e994490b6bd86bd7e5cfadaad.bptc.ctex"]
+dest_files=["res://.godot/imported/wolf_malen.png-d48edf6e994490b6bd86bd7e5cfadaad.bptc.ctex", "res://.godot/imported/wolf_malen.png-d48edf6e994490b6bd86bd7e5cfadaad.astc.ctex"]
 
 [params]
 

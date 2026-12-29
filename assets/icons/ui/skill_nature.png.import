@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b4mwow4jdjuqj"
 path.bptc="res://.godot/imported/skill_nature.png-9aea339574a2d75111f5c33c33cfd2d4.bptc.ctex"
+path.astc="res://.godot/imported/skill_nature.png-9aea339574a2d75111f5c33c33cfd2d4.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/ui/skill_nature.png"
-dest_files=["res://.godot/imported/skill_nature.png-9aea339574a2d75111f5c33c33cfd2d4.bptc.ctex"]
+dest_files=["res://.godot/imported/skill_nature.png-9aea339574a2d75111f5c33c33cfd2d4.bptc.ctex", "res://.godot/imported/skill_nature.png-9aea339574a2d75111f5c33c33cfd2d4.astc.ctex"]
 
 [params]
 

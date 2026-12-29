@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://i6eo0wg7qi3h"
 path.bptc="res://.godot/imported/feuerstelle.png-6b9d2a07ccfd55eb88347e8d42e62587.bptc.ctex"
+path.astc="res://.godot/imported/feuerstelle.png-6b9d2a07ccfd55eb88347e8d42e62587.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/buildings/feuerstelle.png"
-dest_files=["res://.godot/imported/feuerstelle.png-6b9d2a07ccfd55eb88347e8d42e62587.bptc.ctex"]
+dest_files=["res://.godot/imported/feuerstelle.png-6b9d2a07ccfd55eb88347e8d42e62587.bptc.ctex", "res://.godot/imported/feuerstelle.png-6b9d2a07ccfd55eb88347e8d42e62587.astc.ctex"]
 
 [params]
 

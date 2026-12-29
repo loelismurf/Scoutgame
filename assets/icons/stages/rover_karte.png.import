@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dd6xsfxojim3l"
 path.bptc="res://.godot/imported/rover_karte.png-628d94278ed5c193593c21fae146aee1.bptc.ctex"
+path.astc="res://.godot/imported/rover_karte.png-628d94278ed5c193593c21fae146aee1.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/rover_karte.png"
-dest_files=["res://.godot/imported/rover_karte.png-628d94278ed5c193593c21fae146aee1.bptc.ctex"]
+dest_files=["res://.godot/imported/rover_karte.png-628d94278ed5c193593c21fae146aee1.bptc.ctex", "res://.godot/imported/rover_karte.png-628d94278ed5c193593c21fae146aee1.astc.ctex"]
 
 [params]
 

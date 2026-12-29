@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dxhkehubp183d"
 path.bptc="res://.godot/imported/gathering_atlas.png-6a9bf395d0bbe53074f71ff4e817fb3c.bptc.ctex"
+path.astc="res://.godot/imported/gathering_atlas.png-6a9bf395d0bbe53074f71ff4e817fb3c.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/gathering_atlas.png"
-dest_files=["res://.godot/imported/gathering_atlas.png-6a9bf395d0bbe53074f71ff4e817fb3c.bptc.ctex"]
+dest_files=["res://.godot/imported/gathering_atlas.png-6a9bf395d0bbe53074f71ff4e817fb3c.bptc.ctex", "res://.godot/imported/gathering_atlas.png-6a9bf395d0bbe53074f71ff4e817fb3c.astc.ctex"]
 
 [params]
 

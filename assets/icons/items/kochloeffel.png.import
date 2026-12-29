@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cbhtmaiedayjn"
 path.bptc="res://.godot/imported/kochloeffel.png-34c52548b2d2c903020d90f6272ce619.bptc.ctex"
+path.astc="res://.godot/imported/kochloeffel.png-34c52548b2d2c903020d90f6272ce619.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/kochloeffel.png"
-dest_files=["res://.godot/imported/kochloeffel.png-34c52548b2d2c903020d90f6272ce619.bptc.ctex"]
+dest_files=["res://.godot/imported/kochloeffel.png-34c52548b2d2c903020d90f6272ce619.bptc.ctex", "res://.godot/imported/kochloeffel.png-34c52548b2d2c903020d90f6272ce619.astc.ctex"]
 
 [params]
 

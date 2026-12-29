@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cd524mdane11t"
 path.bptc="res://.godot/imported/fliegendecke.png-63c2d9ccafa57eeb5d356f604a92e109.bptc.ctex"
+path.astc="res://.godot/imported/fliegendecke.png-63c2d9ccafa57eeb5d356f604a92e109.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/fliegendecke.png"
-dest_files=["res://.godot/imported/fliegendecke.png-63c2d9ccafa57eeb5d356f604a92e109.bptc.ctex"]
+dest_files=["res://.godot/imported/fliegendecke.png-63c2d9ccafa57eeb5d356f604a92e109.bptc.ctex", "res://.godot/imported/fliegendecke.png-63c2d9ccafa57eeb5d356f604a92e109.astc.ctex"]
 
 [params]
 

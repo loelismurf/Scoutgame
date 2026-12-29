@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cu137wknypls7"
 path.bptc="res://.godot/imported/adler.png-c109213aabaca6a12e32e8d9716a8b5d.bptc.ctex"
+path.astc="res://.godot/imported/adler.png-c109213aabaca6a12e32e8d9716a8b5d.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/badges/adler.png"
-dest_files=["res://.godot/imported/adler.png-c109213aabaca6a12e32e8d9716a8b5d.bptc.ctex"]
+dest_files=["res://.godot/imported/adler.png-c109213aabaca6a12e32e8d9716a8b5d.bptc.ctex", "res://.godot/imported/adler.png-c109213aabaca6a12e32e8d9716a8b5d.astc.ctex"]
 
 [params]
 

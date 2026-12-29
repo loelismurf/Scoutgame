@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bno72api2wof8"
 path.bptc="res://.godot/imported/signs_albedo.png-334d3a6cfa02d7bfc6606ba67aa451a4.bptc.ctex"
+path.astc="res://.godot/imported/signs_albedo.png-334d3a6cfa02d7bfc6606ba67aa451a4.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/signs_albedo.png"
-dest_files=["res://.godot/imported/signs_albedo.png-334d3a6cfa02d7bfc6606ba67aa451a4.bptc.ctex"]
+dest_files=["res://.godot/imported/signs_albedo.png-334d3a6cfa02d7bfc6606ba67aa451a4.bptc.ctex", "res://.godot/imported/signs_albedo.png-334d3a6cfa02d7bfc6606ba67aa451a4.astc.ctex"]
 
 [params]
 

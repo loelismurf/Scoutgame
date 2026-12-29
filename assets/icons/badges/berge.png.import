@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://btphpdq8532up"
 path.bptc="res://.godot/imported/berge.png-94f18e50b20d183979c28400760a5efb.bptc.ctex"
+path.astc="res://.godot/imported/berge.png-94f18e50b20d183979c28400760a5efb.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/badges/berge.png"
-dest_files=["res://.godot/imported/berge.png-94f18e50b20d183979c28400760a5efb.bptc.ctex"]
+dest_files=["res://.godot/imported/berge.png-94f18e50b20d183979c28400760a5efb.bptc.ctex", "res://.godot/imported/berge.png-94f18e50b20d183979c28400760a5efb.astc.ctex"]
 
 [params]
 

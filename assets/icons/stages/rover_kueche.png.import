@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cubcatq0fdirj"
 path.bptc="res://.godot/imported/rover_kueche.png-6f164739ed585eb580f15f5b2b519dd9.bptc.ctex"
+path.astc="res://.godot/imported/rover_kueche.png-6f164739ed585eb580f15f5b2b519dd9.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/rover_kueche.png"
-dest_files=["res://.godot/imported/rover_kueche.png-6f164739ed585eb580f15f5b2b519dd9.bptc.ctex"]
+dest_files=["res://.godot/imported/rover_kueche.png-6f164739ed585eb580f15f5b2b519dd9.bptc.ctex", "res://.godot/imported/rover_kueche.png-6f164739ed585eb580f15f5b2b519dd9.astc.ctex"]
 
 [params]
 

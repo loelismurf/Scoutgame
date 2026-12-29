@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dwx7keq07ynir"
 path.bptc="res://.godot/imported/wolf_umweltschutz.png-174875cd1371c1dabfc4713c9535eb43.bptc.ctex"
+path.astc="res://.godot/imported/wolf_umweltschutz.png-174875cd1371c1dabfc4713c9535eb43.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/wolf_umweltschutz.png"
-dest_files=["res://.godot/imported/wolf_umweltschutz.png-174875cd1371c1dabfc4713c9535eb43.bptc.ctex"]
+dest_files=["res://.godot/imported/wolf_umweltschutz.png-174875cd1371c1dabfc4713c9535eb43.bptc.ctex", "res://.godot/imported/wolf_umweltschutz.png-174875cd1371c1dabfc4713c9535eb43.astc.ctex"]
 
 [params]
 

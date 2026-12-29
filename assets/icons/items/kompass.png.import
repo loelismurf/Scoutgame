@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dggbc0xrx21ht"
 path.bptc="res://.godot/imported/kompass.png-9f062f44e7279f9ced98154650628253.bptc.ctex"
+path.astc="res://.godot/imported/kompass.png-9f062f44e7279f9ced98154650628253.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/kompass.png"
-dest_files=["res://.godot/imported/kompass.png-9f062f44e7279f9ced98154650628253.bptc.ctex"]
+dest_files=["res://.godot/imported/kompass.png-9f062f44e7279f9ced98154650628253.bptc.ctex", "res://.godot/imported/kompass.png-9f062f44e7279f9ced98154650628253.astc.ctex"]
 
 [params]
 

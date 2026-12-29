@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cj3rbdeun6tdi"
 path.bptc="res://.godot/imported/pio_musik.png-5b5d14041020511f8336de2336f0b96f.bptc.ctex"
+path.astc="res://.godot/imported/pio_musik.png-5b5d14041020511f8336de2336f0b96f.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/pio_musik.png"
-dest_files=["res://.godot/imported/pio_musik.png-5b5d14041020511f8336de2336f0b96f.bptc.ctex"]
+dest_files=["res://.godot/imported/pio_musik.png-5b5d14041020511f8336de2336f0b96f.bptc.ctex", "res://.godot/imported/pio_musik.png-5b5d14041020511f8336de2336f0b96f.astc.ctex"]
 
 [params]
 

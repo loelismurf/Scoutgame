@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ck3ncncqxjqrg"
 path.bptc="res://.godot/imported/log_peeled_normal.jpg-8aafe11c23bf12345de054c7b2c9856e.bptc.ctex"
+path.astc="res://.godot/imported/log_peeled_normal.jpg-8aafe11c23bf12345de054c7b2c9856e.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/log_peeled_normal.jpg"
-dest_files=["res://.godot/imported/log_peeled_normal.jpg-8aafe11c23bf12345de054c7b2c9856e.bptc.ctex"]
+dest_files=["res://.godot/imported/log_peeled_normal.jpg-8aafe11c23bf12345de054c7b2c9856e.bptc.ctex", "res://.godot/imported/log_peeled_normal.jpg-8aafe11c23bf12345de054c7b2c9856e.astc.ctex"]
 
 [params]
 

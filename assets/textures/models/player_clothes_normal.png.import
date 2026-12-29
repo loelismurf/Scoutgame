@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://0b2npu6jrard"
 path.bptc="res://.godot/imported/player_clothes_normal.png-04da1ee91cb7972fa3e03a50c19bd5f6.bptc.ctex"
+path.astc="res://.godot/imported/player_clothes_normal.png-04da1ee91cb7972fa3e03a50c19bd5f6.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/player_clothes_normal.png"
-dest_files=["res://.godot/imported/player_clothes_normal.png-04da1ee91cb7972fa3e03a50c19bd5f6.bptc.ctex"]
+dest_files=["res://.godot/imported/player_clothes_normal.png-04da1ee91cb7972fa3e03a50c19bd5f6.bptc.ctex", "res://.godot/imported/player_clothes_normal.png-04da1ee91cb7972fa3e03a50c19bd5f6.astc.ctex"]
 
 [params]
 

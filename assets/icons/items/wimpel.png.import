@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://eihplbukv8ht"
 path.bptc="res://.godot/imported/wimpel.png-96cce469d38aee2ecfb3511870cc3699.bptc.ctex"
+path.astc="res://.godot/imported/wimpel.png-96cce469d38aee2ecfb3511870cc3699.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/wimpel.png"
-dest_files=["res://.godot/imported/wimpel.png-96cce469d38aee2ecfb3511870cc3699.bptc.ctex"]
+dest_files=["res://.godot/imported/wimpel.png-96cce469d38aee2ecfb3511870cc3699.bptc.ctex", "res://.godot/imported/wimpel.png-96cce469d38aee2ecfb3511870cc3699.astc.ctex"]
 
 [params]
 

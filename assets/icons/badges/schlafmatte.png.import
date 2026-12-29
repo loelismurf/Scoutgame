@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bi5id2wsktl4c"
 path.bptc="res://.godot/imported/schlafmatte.png-ceca9b7f9ec42c86359089c4f654fb79.bptc.ctex"
+path.astc="res://.godot/imported/schlafmatte.png-ceca9b7f9ec42c86359089c4f654fb79.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/badges/schlafmatte.png"
-dest_files=["res://.godot/imported/schlafmatte.png-ceca9b7f9ec42c86359089c4f654fb79.bptc.ctex"]
+dest_files=["res://.godot/imported/schlafmatte.png-ceca9b7f9ec42c86359089c4f654fb79.bptc.ctex", "res://.godot/imported/schlafmatte.png-ceca9b7f9ec42c86359089c4f654fb79.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ba8ph5f0lmqoi"
 path.bptc="res://.godot/imported/rover_musik.png-b450ea8a7354a66e2dfa0b97110d2329.bptc.ctex"
+path.astc="res://.godot/imported/rover_musik.png-b450ea8a7354a66e2dfa0b97110d2329.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/rover_musik.png"
-dest_files=["res://.godot/imported/rover_musik.png-b450ea8a7354a66e2dfa0b97110d2329.bptc.ctex"]
+dest_files=["res://.godot/imported/rover_musik.png-b450ea8a7354a66e2dfa0b97110d2329.bptc.ctex", "res://.godot/imported/rover_musik.png-b450ea8a7354a66e2dfa0b97110d2329.astc.ctex"]
 
 [params]
 

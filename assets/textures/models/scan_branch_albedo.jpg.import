@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bjwd1ckl4fnu7"
 path.bptc="res://.godot/imported/scan_branch_albedo.jpg-2cc02eb794ea3b680050b7e3df4059be.bptc.ctex"
+path.astc="res://.godot/imported/scan_branch_albedo.jpg-2cc02eb794ea3b680050b7e3df4059be.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/scan_branch_albedo.jpg"
-dest_files=["res://.godot/imported/scan_branch_albedo.jpg-2cc02eb794ea3b680050b7e3df4059be.bptc.ctex"]
+dest_files=["res://.godot/imported/scan_branch_albedo.jpg-2cc02eb794ea3b680050b7e3df4059be.bptc.ctex", "res://.godot/imported/scan_branch_albedo.jpg-2cc02eb794ea3b680050b7e3df4059be.astc.ctex"]
 
 [params]
 

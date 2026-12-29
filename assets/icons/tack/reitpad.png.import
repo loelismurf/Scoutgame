@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://mb2pkd74a288"
 path.bptc="res://.godot/imported/reitpad.png-aca3759b73f8ad972ece4048dc0502f0.bptc.ctex"
+path.astc="res://.godot/imported/reitpad.png-aca3759b73f8ad972ece4048dc0502f0.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/reitpad.png"
-dest_files=["res://.godot/imported/reitpad.png-aca3759b73f8ad972ece4048dc0502f0.bptc.ctex"]
+dest_files=["res://.godot/imported/reitpad.png-aca3759b73f8ad972ece4048dc0502f0.bptc.ctex", "res://.godot/imported/reitpad.png-aca3759b73f8ad972ece4048dc0502f0.astc.ctex"]
 
 [params]
 

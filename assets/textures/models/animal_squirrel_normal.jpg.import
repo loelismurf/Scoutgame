@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b16fj6yjavp0"
 path.bptc="res://.godot/imported/animal_squirrel_normal.jpg-a849770fb5516453b6ba3d7a7aa1c978.bptc.ctex"
+path.astc="res://.godot/imported/animal_squirrel_normal.jpg-a849770fb5516453b6ba3d7a7aa1c978.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/animal_squirrel_normal.jpg"
-dest_files=["res://.godot/imported/animal_squirrel_normal.jpg-a849770fb5516453b6ba3d7a7aa1c978.bptc.ctex"]
+dest_files=["res://.godot/imported/animal_squirrel_normal.jpg-a849770fb5516453b6ba3d7a7aa1c978.bptc.ctex", "res://.godot/imported/animal_squirrel_normal.jpg-a849770fb5516453b6ba3d7a7aa1c978.astc.ctex"]
 
 [params]
 

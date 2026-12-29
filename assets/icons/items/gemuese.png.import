@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b2f2cpg8hw47q"
 path.bptc="res://.godot/imported/gemuese.png-97de180600e495e2fb2874c2aef9645c.bptc.ctex"
+path.astc="res://.godot/imported/gemuese.png-97de180600e495e2fb2874c2aef9645c.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/gemuese.png"
-dest_files=["res://.godot/imported/gemuese.png-97de180600e495e2fb2874c2aef9645c.bptc.ctex"]
+dest_files=["res://.godot/imported/gemuese.png-97de180600e495e2fb2874c2aef9645c.bptc.ctex", "res://.godot/imported/gemuese.png-97de180600e495e2fb2874c2aef9645c.astc.ctex"]
 
 [params]
 

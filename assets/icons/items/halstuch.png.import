@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dh5psbc3ffjcg"
 path.bptc="res://.godot/imported/halstuch.png-8daee5679ab9623b3e27b72bd403d43d.bptc.ctex"
+path.astc="res://.godot/imported/halstuch.png-8daee5679ab9623b3e27b72bd403d43d.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/halstuch.png"
-dest_files=["res://.godot/imported/halstuch.png-8daee5679ab9623b3e27b72bd403d43d.bptc.ctex"]
+dest_files=["res://.godot/imported/halstuch.png-8daee5679ab9623b3e27b72bd403d43d.bptc.ctex", "res://.godot/imported/halstuch.png-8daee5679ab9623b3e27b72bd403d43d.astc.ctex"]
 
 [params]
 

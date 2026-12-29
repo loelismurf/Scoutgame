@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ddc6lu637qpt2"
 path.bptc="res://.godot/imported/hair_pferdeschwanz.png-e20386503b604756ebff81dca440cc2e.bptc.ctex"
+path.astc="res://.godot/imported/hair_pferdeschwanz.png-e20386503b604756ebff81dca440cc2e.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/looks/hair_pferdeschwanz.png"
-dest_files=["res://.godot/imported/hair_pferdeschwanz.png-e20386503b604756ebff81dca440cc2e.bptc.ctex"]
+dest_files=["res://.godot/imported/hair_pferdeschwanz.png-e20386503b604756ebff81dca440cc2e.bptc.ctex", "res://.godot/imported/hair_pferdeschwanz.png-e20386503b604756ebff81dca440cc2e.astc.ctex"]
 
 [params]
 

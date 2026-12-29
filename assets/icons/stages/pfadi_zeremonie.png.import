@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dt3h262sihwvx"
 path.bptc="res://.godot/imported/pfadi_zeremonie.png-50a80116bd918392361250424784624b.bptc.ctex"
+path.astc="res://.godot/imported/pfadi_zeremonie.png-50a80116bd918392361250424784624b.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/pfadi_zeremonie.png"
-dest_files=["res://.godot/imported/pfadi_zeremonie.png-50a80116bd918392361250424784624b.bptc.ctex"]
+dest_files=["res://.godot/imported/pfadi_zeremonie.png-50a80116bd918392361250424784624b.bptc.ctex", "res://.godot/imported/pfadi_zeremonie.png-50a80116bd918392361250424784624b.astc.ctex"]
 
 [params]
 

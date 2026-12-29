@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c1ym7lpc2kq41"
 path.bptc="res://.godot/imported/animal_marmot_normal.jpg-d7399286447d9532bd29d5c36e222c5f.bptc.ctex"
+path.astc="res://.godot/imported/animal_marmot_normal.jpg-d7399286447d9532bd29d5c36e222c5f.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/animal_marmot_normal.jpg"
-dest_files=["res://.godot/imported/animal_marmot_normal.jpg-d7399286447d9532bd29d5c36e222c5f.bptc.ctex"]
+dest_files=["res://.godot/imported/animal_marmot_normal.jpg-d7399286447d9532bd29d5c36e222c5f.bptc.ctex", "res://.godot/imported/animal_marmot_normal.jpg-d7399286447d9532bd29d5c36e222c5f.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://clr8flkah4frc"
 path.bptc="res://.godot/imported/sonnenbrille.png-d0d3f19655dc4e9f53b1965bbc678ece.bptc.ctex"
+path.astc="res://.godot/imported/sonnenbrille.png-d0d3f19655dc4e9f53b1965bbc678ece.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/looks/sonnenbrille.png"
-dest_files=["res://.godot/imported/sonnenbrille.png-d0d3f19655dc4e9f53b1965bbc678ece.bptc.ctex"]
+dest_files=["res://.godot/imported/sonnenbrille.png-d0d3f19655dc4e9f53b1965bbc678ece.bptc.ctex", "res://.godot/imported/sonnenbrille.png-d0d3f19655dc4e9f53b1965bbc678ece.astc.ctex"]
 
 [params]
 

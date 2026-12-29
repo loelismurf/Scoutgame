@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://xecv3ixq76nw"
 path.bptc="res://.godot/imported/wood_end_orm.jpg-45a4a966abb77be8b97c5317f57e2232.bptc.ctex"
+path.astc="res://.godot/imported/wood_end_orm.jpg-45a4a966abb77be8b97c5317f57e2232.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/wood_end_orm.jpg"
-dest_files=["res://.godot/imported/wood_end_orm.jpg-45a4a966abb77be8b97c5317f57e2232.bptc.ctex"]
+dest_files=["res://.godot/imported/wood_end_orm.jpg-45a4a966abb77be8b97c5317f57e2232.bptc.ctex", "res://.godot/imported/wood_end_orm.jpg-45a4a966abb77be8b97c5317f57e2232.astc.ctex"]
 
 [params]
 

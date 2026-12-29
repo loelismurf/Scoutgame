@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://1o3d1hns76m"
 path.bptc="res://.godot/imported/regenjacke.png-085e20f137bf63544e21c621e8eff8fe.bptc.ctex"
+path.astc="res://.godot/imported/regenjacke.png-085e20f137bf63544e21c621e8eff8fe.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/looks/regenjacke.png"
-dest_files=["res://.godot/imported/regenjacke.png-085e20f137bf63544e21c621e8eff8fe.bptc.ctex"]
+dest_files=["res://.godot/imported/regenjacke.png-085e20f137bf63544e21c621e8eff8fe.bptc.ctex", "res://.godot/imported/regenjacke.png-085e20f137bf63544e21c621e8eff8fe.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://e1b6mnifqx4p"
 path.bptc="res://.godot/imported/winterdecke.png-742bd7e3a5e2cb344f403688f9e190c1.bptc.ctex"
+path.astc="res://.godot/imported/winterdecke.png-742bd7e3a5e2cb344f403688f9e190c1.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/winterdecke.png"
-dest_files=["res://.godot/imported/winterdecke.png-742bd7e3a5e2cb344f403688f9e190c1.bptc.ctex"]
+dest_files=["res://.godot/imported/winterdecke.png-742bd7e3a5e2cb344f403688f9e190c1.bptc.ctex", "res://.godot/imported/winterdecke.png-742bd7e3a5e2cb344f403688f9e190c1.astc.ctex"]
 
 [params]
 

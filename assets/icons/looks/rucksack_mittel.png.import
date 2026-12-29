@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b8dmcofahi63e"
 path.bptc="res://.godot/imported/rucksack_mittel.png-539ce95218d2d28271f25d90c0534c4b.bptc.ctex"
+path.astc="res://.godot/imported/rucksack_mittel.png-539ce95218d2d28271f25d90c0534c4b.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/looks/rucksack_mittel.png"
-dest_files=["res://.godot/imported/rucksack_mittel.png-539ce95218d2d28271f25d90c0534c4b.bptc.ctex"]
+dest_files=["res://.godot/imported/rucksack_mittel.png-539ce95218d2d28271f25d90c0534c4b.bptc.ctex", "res://.godot/imported/rucksack_mittel.png-539ce95218d2d28271f25d90c0534c4b.astc.ctex"]
 
 [params]
 

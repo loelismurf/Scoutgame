@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dkc71o5s2lmgc"
 path.bptc="res://.godot/imported/waldhuette.png-44a72b5063e7ec8f32953130c087901e.bptc.ctex"
+path.astc="res://.godot/imported/waldhuette.png-44a72b5063e7ec8f32953130c087901e.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/buildings/waldhuette.png"
-dest_files=["res://.godot/imported/waldhuette.png-44a72b5063e7ec8f32953130c087901e.bptc.ctex"]
+dest_files=["res://.godot/imported/waldhuette.png-44a72b5063e7ec8f32953130c087901e.bptc.ctex", "res://.godot/imported/waldhuette.png-44a72b5063e7ec8f32953130c087901e.astc.ctex"]
 
 [params]
 

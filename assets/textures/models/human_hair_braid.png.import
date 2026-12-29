@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://d1e8kt55oi4wm"
 path.bptc="res://.godot/imported/human_hair_braid.png-fbd4181aaef8660155e53bc4a8e9b514.bptc.ctex"
+path.astc="res://.godot/imported/human_hair_braid.png-fbd4181aaef8660155e53bc4a8e9b514.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/human_hair_braid.png"
-dest_files=["res://.godot/imported/human_hair_braid.png-fbd4181aaef8660155e53bc4a8e9b514.bptc.ctex"]
+dest_files=["res://.godot/imported/human_hair_braid.png-fbd4181aaef8660155e53bc4a8e9b514.bptc.ctex", "res://.godot/imported/human_hair_braid.png-fbd4181aaef8660155e53bc4a8e9b514.astc.ctex"]
 
 [params]
 

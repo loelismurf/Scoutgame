@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cn2mawarvdjal"
 path.bptc="res://.godot/imported/pio_zeremonie.png-633181be95b720deb535b2a7fc55a4cb.bptc.ctex"
+path.astc="res://.godot/imported/pio_zeremonie.png-633181be95b720deb535b2a7fc55a4cb.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/pio_zeremonie.png"
-dest_files=["res://.godot/imported/pio_zeremonie.png-633181be95b720deb535b2a7fc55a4cb.bptc.ctex"]
+dest_files=["res://.godot/imported/pio_zeremonie.png-633181be95b720deb535b2a7fc55a4cb.bptc.ctex", "res://.godot/imported/pio_zeremonie.png-633181be95b720deb535b2a7fc55a4cb.astc.ctex"]
 
 [params]
 

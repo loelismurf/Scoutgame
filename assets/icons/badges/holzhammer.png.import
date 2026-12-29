@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dhtobncym4g62"
 path.bptc="res://.godot/imported/holzhammer.png-66771f7948ec9490e02c82a17e4c52df.bptc.ctex"
+path.astc="res://.godot/imported/holzhammer.png-66771f7948ec9490e02c82a17e4c52df.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/badges/holzhammer.png"
-dest_files=["res://.godot/imported/holzhammer.png-66771f7948ec9490e02c82a17e4c52df.bptc.ctex"]
+dest_files=["res://.godot/imported/holzhammer.png-66771f7948ec9490e02c82a17e4c52df.bptc.ctex", "res://.godot/imported/holzhammer.png-66771f7948ec9490e02c82a17e4c52df.astc.ctex"]
 
 [params]
 

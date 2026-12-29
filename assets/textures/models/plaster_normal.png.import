@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c8p1a17jhupf3"
 path.bptc="res://.godot/imported/plaster_normal.png-9ae59cb82169b62100ee62e536c530c6.bptc.ctex"
+path.astc="res://.godot/imported/plaster_normal.png-9ae59cb82169b62100ee62e536c530c6.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/plaster_normal.png"
-dest_files=["res://.godot/imported/plaster_normal.png-9ae59cb82169b62100ee62e536c530c6.bptc.ctex"]
+dest_files=["res://.godot/imported/plaster_normal.png-9ae59cb82169b62100ee62e536c530c6.bptc.ctex", "res://.godot/imported/plaster_normal.png-9ae59cb82169b62100ee62e536c530c6.astc.ctex"]
 
 [params]
 

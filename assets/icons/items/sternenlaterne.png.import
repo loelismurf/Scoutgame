@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cv6nhonf83kor"
 path.bptc="res://.godot/imported/sternenlaterne.png-0d2f5a5e5b5b75f919a64126cf664c65.bptc.ctex"
+path.astc="res://.godot/imported/sternenlaterne.png-0d2f5a5e5b5b75f919a64126cf664c65.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/sternenlaterne.png"
-dest_files=["res://.godot/imported/sternenlaterne.png-0d2f5a5e5b5b75f919a64126cf664c65.bptc.ctex"]
+dest_files=["res://.godot/imported/sternenlaterne.png-0d2f5a5e5b5b75f919a64126cf664c65.bptc.ctex", "res://.godot/imported/sternenlaterne.png-0d2f5a5e5b5b75f919a64126cf664c65.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b7bmglk2800xq"
 path.bptc="res://.godot/imported/araber.png-73573e6d7bce2fdfcca1f34830b03bc0.bptc.ctex"
+path.astc="res://.godot/imported/araber.png-73573e6d7bce2fdfcca1f34830b03bc0.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/horses/araber.png"
-dest_files=["res://.godot/imported/araber.png-73573e6d7bce2fdfcca1f34830b03bc0.bptc.ctex"]
+dest_files=["res://.godot/imported/araber.png-73573e6d7bce2fdfcca1f34830b03bc0.bptc.ctex", "res://.godot/imported/araber.png-73573e6d7bce2fdfcca1f34830b03bc0.astc.ctex"]
 
 [params]
 

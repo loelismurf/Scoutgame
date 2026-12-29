@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cykgj5e8d3kux"
 path.bptc="res://.godot/imported/log_peeled_orm.jpg-2a24675dcb11cf47681999dbea61046a.bptc.ctex"
+path.astc="res://.godot/imported/log_peeled_orm.jpg-2a24675dcb11cf47681999dbea61046a.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/log_peeled_orm.jpg"
-dest_files=["res://.godot/imported/log_peeled_orm.jpg-2a24675dcb11cf47681999dbea61046a.bptc.ctex"]
+dest_files=["res://.godot/imported/log_peeled_orm.jpg-2a24675dcb11cf47681999dbea61046a.bptc.ctex", "res://.godot/imported/log_peeled_orm.jpg-2a24675dcb11cf47681999dbea61046a.astc.ctex"]
 
 [params]
 

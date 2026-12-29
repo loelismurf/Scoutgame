@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://d3ervoj88bpy8"
 path.bptc="res://.godot/imported/stein.png-081401905cc0e83b2ca967db58e9a918.bptc.ctex"
+path.astc="res://.godot/imported/stein.png-081401905cc0e83b2ca967db58e9a918.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/stein.png"
-dest_files=["res://.godot/imported/stein.png-081401905cc0e83b2ca967db58e9a918.bptc.ctex"]
+dest_files=["res://.godot/imported/stein.png-081401905cc0e83b2ca967db58e9a918.bptc.ctex", "res://.godot/imported/stein.png-081401905cc0e83b2ca967db58e9a918.astc.ctex"]
 
 [params]
 

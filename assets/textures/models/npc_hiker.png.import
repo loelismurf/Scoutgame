@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://csbu6l55ey80h"
 path.bptc="res://.godot/imported/npc_hiker.png-28c139ecbe97f85fe92eb98e937dbdac.bptc.ctex"
+path.astc="res://.godot/imported/npc_hiker.png-28c139ecbe97f85fe92eb98e937dbdac.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/npc_hiker.png"
-dest_files=["res://.godot/imported/npc_hiker.png-28c139ecbe97f85fe92eb98e937dbdac.bptc.ctex"]
+dest_files=["res://.godot/imported/npc_hiker.png-28c139ecbe97f85fe92eb98e937dbdac.bptc.ctex", "res://.godot/imported/npc_hiker.png-28c139ecbe97f85fe92eb98e937dbdac.astc.ctex"]
 
 [params]
 

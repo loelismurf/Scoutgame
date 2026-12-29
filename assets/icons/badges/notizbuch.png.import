@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bhvc4dp7u5uou"
 path.bptc="res://.godot/imported/notizbuch.png-a7f385041dc4a5308ea54cb241737d3e.bptc.ctex"
+path.astc="res://.godot/imported/notizbuch.png-a7f385041dc4a5308ea54cb241737d3e.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/badges/notizbuch.png"
-dest_files=["res://.godot/imported/notizbuch.png-a7f385041dc4a5308ea54cb241737d3e.bptc.ctex"]
+dest_files=["res://.godot/imported/notizbuch.png-a7f385041dc4a5308ea54cb241737d3e.bptc.ctex", "res://.godot/imported/notizbuch.png-a7f385041dc4a5308ea54cb241737d3e.astc.ctex"]
 
 [params]
 

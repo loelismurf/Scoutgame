@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dixwaymdqdaik"
 path.bptc="res://.godot/imported/pfadikrawatte.png-6f20340851391e3bbb5447bcb4f8de88.bptc.ctex"
+path.astc="res://.godot/imported/pfadikrawatte.png-6f20340851391e3bbb5447bcb4f8de88.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/pfadikrawatte.png"
-dest_files=["res://.godot/imported/pfadikrawatte.png-6f20340851391e3bbb5447bcb4f8de88.bptc.ctex"]
+dest_files=["res://.godot/imported/pfadikrawatte.png-6f20340851391e3bbb5447bcb4f8de88.bptc.ctex", "res://.godot/imported/pfadikrawatte.png-6f20340851391e3bbb5447bcb4f8de88.astc.ctex"]
 
 [params]
 

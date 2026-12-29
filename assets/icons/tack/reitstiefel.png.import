@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b8twll1ajbk30"
 path.bptc="res://.godot/imported/reitstiefel.png-0d26f2c8ef9e547d269fa73e342a03a2.bptc.ctex"
+path.astc="res://.godot/imported/reitstiefel.png-0d26f2c8ef9e547d269fa73e342a03a2.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/reitstiefel.png"
-dest_files=["res://.godot/imported/reitstiefel.png-0d26f2c8ef9e547d269fa73e342a03a2.bptc.ctex"]
+dest_files=["res://.godot/imported/reitstiefel.png-0d26f2c8ef9e547d269fa73e342a03a2.bptc.ctex", "res://.godot/imported/reitstiefel.png-0d26f2c8ef9e547d269fa73e342a03a2.astc.ctex"]
 
 [params]
 

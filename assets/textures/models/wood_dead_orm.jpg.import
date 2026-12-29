@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bc8a6rg7jt4jp"
 path.bptc="res://.godot/imported/wood_dead_orm.jpg-9277b0c9b2eb397032c0902eb2b60370.bptc.ctex"
+path.astc="res://.godot/imported/wood_dead_orm.jpg-9277b0c9b2eb397032c0902eb2b60370.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/wood_dead_orm.jpg"
-dest_files=["res://.godot/imported/wood_dead_orm.jpg-9277b0c9b2eb397032c0902eb2b60370.bptc.ctex"]
+dest_files=["res://.godot/imported/wood_dead_orm.jpg-9277b0c9b2eb397032c0902eb2b60370.bptc.ctex", "res://.godot/imported/wood_dead_orm.jpg-9277b0c9b2eb397032c0902eb2b60370.astc.ctex"]
 
 [params]
 

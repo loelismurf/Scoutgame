@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cbj6xvtq6icqd"
 path.bptc="res://.godot/imported/skill_orientation.png-70d58ed9ea69022a148b5b4555dc9b38.bptc.ctex"
+path.astc="res://.godot/imported/skill_orientation.png-70d58ed9ea69022a148b5b4555dc9b38.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/ui/skill_orientation.png"
-dest_files=["res://.godot/imported/skill_orientation.png-70d58ed9ea69022a148b5b4555dc9b38.bptc.ctex"]
+dest_files=["res://.godot/imported/skill_orientation.png-70d58ed9ea69022a148b5b4555dc9b38.bptc.ctex", "res://.godot/imported/skill_orientation.png-70d58ed9ea69022a148b5b4555dc9b38.astc.ctex"]
 
 [params]
 

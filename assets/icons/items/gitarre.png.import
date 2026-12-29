@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b38owdfyjs24t"
 path.bptc="res://.godot/imported/gitarre.png-7564541f6d1682ddeba89b02a4696b09.bptc.ctex"
+path.astc="res://.godot/imported/gitarre.png-7564541f6d1682ddeba89b02a4696b09.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/gitarre.png"
-dest_files=["res://.godot/imported/gitarre.png-7564541f6d1682ddeba89b02a4696b09.bptc.ctex"]
+dest_files=["res://.godot/imported/gitarre.png-7564541f6d1682ddeba89b02a4696b09.bptc.ctex", "res://.godot/imported/gitarre.png-7564541f6d1682ddeba89b02a4696b09.astc.ctex"]
 
 [params]
 

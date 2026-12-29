@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c760w8e5k77sm"
 path.bptc="res://.godot/imported/schwamm.png-fb0b176b55b402ac6e31961a9d501e6a.bptc.ctex"
+path.astc="res://.godot/imported/schwamm.png-fb0b176b55b402ac6e31961a9d501e6a.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/schwamm.png"
-dest_files=["res://.godot/imported/schwamm.png-fb0b176b55b402ac6e31961a9d501e6a.bptc.ctex"]
+dest_files=["res://.godot/imported/schwamm.png-fb0b176b55b402ac6e31961a9d501e6a.bptc.ctex", "res://.godot/imported/schwamm.png-fb0b176b55b402ac6e31961a9d501e6a.astc.ctex"]
 
 [params]
 

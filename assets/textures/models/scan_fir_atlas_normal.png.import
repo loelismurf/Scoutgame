@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://t68aywr4578n"
 path.bptc="res://.godot/imported/scan_fir_atlas_normal.png-110c0e4a979fb171a57c13a6d26be3f7.bptc.ctex"
+path.astc="res://.godot/imported/scan_fir_atlas_normal.png-110c0e4a979fb171a57c13a6d26be3f7.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/scan_fir_atlas_normal.png"
-dest_files=["res://.godot/imported/scan_fir_atlas_normal.png-110c0e4a979fb171a57c13a6d26be3f7.bptc.ctex"]
+dest_files=["res://.godot/imported/scan_fir_atlas_normal.png-110c0e4a979fb171a57c13a6d26be3f7.bptc.ctex", "res://.godot/imported/scan_fir_atlas_normal.png-110c0e4a979fb171a57c13a6d26be3f7.astc.ctex"]
 
 [params]
 

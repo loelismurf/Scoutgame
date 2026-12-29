@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c5uo7est1unb4"
 path.bptc="res://.godot/imported/halstuch_eule.png-a3a8e28b9a618b8f36e939c1192e3cb0.bptc.ctex"
+path.astc="res://.godot/imported/halstuch_eule.png-a3a8e28b9a618b8f36e939c1192e3cb0.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/halstuch_eule.png"
-dest_files=["res://.godot/imported/halstuch_eule.png-a3a8e28b9a618b8f36e939c1192e3cb0.bptc.ctex"]
+dest_files=["res://.godot/imported/halstuch_eule.png-a3a8e28b9a618b8f36e939c1192e3cb0.bptc.ctex", "res://.godot/imported/halstuch_eule.png-a3a8e28b9a618b8f36e939c1192e3cb0.astc.ctex"]
 
 [params]
 

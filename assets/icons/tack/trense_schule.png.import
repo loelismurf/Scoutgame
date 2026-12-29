@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://d4hsxpybdqkks"
 path.bptc="res://.godot/imported/trense_schule.png-0029c6194a4c4b6e53de8a333592462f.bptc.ctex"
+path.astc="res://.godot/imported/trense_schule.png-0029c6194a4c4b6e53de8a333592462f.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/trense_schule.png"
-dest_files=["res://.godot/imported/trense_schule.png-0029c6194a4c4b6e53de8a333592462f.bptc.ctex"]
+dest_files=["res://.godot/imported/trense_schule.png-0029c6194a4c4b6e53de8a333592462f.bptc.ctex", "res://.godot/imported/trense_schule.png-0029c6194a4c4b6e53de8a333592462f.astc.ctex"]
 
 [params]
 

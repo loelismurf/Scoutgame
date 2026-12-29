@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://lt11ox5u8g6k"
 path.bptc="res://.godot/imported/skill_teamwork.png-8f49747a8d46e8923aa3f2b22760e3fb.bptc.ctex"
+path.astc="res://.godot/imported/skill_teamwork.png-8f49747a8d46e8923aa3f2b22760e3fb.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/ui/skill_teamwork.png"
-dest_files=["res://.godot/imported/skill_teamwork.png-8f49747a8d46e8923aa3f2b22760e3fb.bptc.ctex"]
+dest_files=["res://.godot/imported/skill_teamwork.png-8f49747a8d46e8923aa3f2b22760e3fb.bptc.ctex", "res://.godot/imported/skill_teamwork.png-8f49747a8d46e8923aa3f2b22760e3fb.astc.ctex"]
 
 [params]
 

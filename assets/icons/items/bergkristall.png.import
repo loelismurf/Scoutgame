@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dp8bdvq11bp0u"
 path.bptc="res://.godot/imported/bergkristall.png-7ea3a259377eb3d328e519be80c85c6c.bptc.ctex"
+path.astc="res://.godot/imported/bergkristall.png-7ea3a259377eb3d328e519be80c85c6c.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/bergkristall.png"
-dest_files=["res://.godot/imported/bergkristall.png-7ea3a259377eb3d328e519be80c85c6c.bptc.ctex"]
+dest_files=["res://.godot/imported/bergkristall.png-7ea3a259377eb3d328e519be80c85c6c.bptc.ctex", "res://.godot/imported/bergkristall.png-7ea3a259377eb3d328e519be80c85c6c.astc.ctex"]
 
 [params]
 

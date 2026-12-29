@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dytmh6bx5hjxp"
 path.bptc="res://.godot/imported/tshirt.png-a97d113a21a7daacde55bf26a433dca2.bptc.ctex"
+path.astc="res://.godot/imported/tshirt.png-a97d113a21a7daacde55bf26a433dca2.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/looks/tshirt.png"
-dest_files=["res://.godot/imported/tshirt.png-a97d113a21a7daacde55bf26a433dca2.bptc.ctex"]
+dest_files=["res://.godot/imported/tshirt.png-a97d113a21a7daacde55bf26a433dca2.bptc.ctex", "res://.godot/imported/tshirt.png-a97d113a21a7daacde55bf26a433dca2.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://x6035s0mqsko"
 path.bptc="res://.godot/imported/knoten.png-06c2b1d5bbe72a81412d0b1dac64d1aa.bptc.ctex"
+path.astc="res://.godot/imported/knoten.png-06c2b1d5bbe72a81412d0b1dac64d1aa.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/badges/knoten.png"
-dest_files=["res://.godot/imported/knoten.png-06c2b1d5bbe72a81412d0b1dac64d1aa.bptc.ctex"]
+dest_files=["res://.godot/imported/knoten.png-06c2b1d5bbe72a81412d0b1dac64d1aa.bptc.ctex", "res://.godot/imported/knoten.png-06c2b1d5bbe72a81412d0b1dac64d1aa.astc.ctex"]
 
 [params]
 

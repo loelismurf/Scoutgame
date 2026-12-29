@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://4on7asxyj23n"
 path.bptc="res://.godot/imported/face_3.png-91221ad9dbac1b83655f4467d9779499.bptc.ctex"
+path.astc="res://.godot/imported/face_3.png-91221ad9dbac1b83655f4467d9779499.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/looks/face_3.png"
-dest_files=["res://.godot/imported/face_3.png-91221ad9dbac1b83655f4467d9779499.bptc.ctex"]
+dest_files=["res://.godot/imported/face_3.png-91221ad9dbac1b83655f4467d9779499.bptc.ctex", "res://.godot/imported/face_3.png-91221ad9dbac1b83655f4467d9779499.astc.ctex"]
 
 [params]
 

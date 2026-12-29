@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ccwtsncal0grv"
 path.bptc="res://.godot/imported/rover_etappe_1.png-632ae7df82048a452cab437c68668879.bptc.ctex"
+path.astc="res://.godot/imported/rover_etappe_1.png-632ae7df82048a452cab437c68668879.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/rover_etappe_1.png"
-dest_files=["res://.godot/imported/rover_etappe_1.png-632ae7df82048a452cab437c68668879.bptc.ctex"]
+dest_files=["res://.godot/imported/rover_etappe_1.png-632ae7df82048a452cab437c68668879.bptc.ctex", "res://.godot/imported/rover_etappe_1.png-632ae7df82048a452cab437c68668879.astc.ctex"]
 
 [params]
 

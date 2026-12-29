@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://jfnitnvpjpd1"
 path.bptc="res://.godot/imported/malkasten.png-d29eec41e1ceef546ce03f023583035f.bptc.ctex"
+path.astc="res://.godot/imported/malkasten.png-d29eec41e1ceef546ce03f023583035f.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/badges/malkasten.png"
-dest_files=["res://.godot/imported/malkasten.png-d29eec41e1ceef546ce03f023583035f.bptc.ctex"]
+dest_files=["res://.godot/imported/malkasten.png-d29eec41e1ceef546ce03f023583035f.bptc.ctex", "res://.godot/imported/malkasten.png-d29eec41e1ceef546ce03f023583035f.astc.ctex"]
 
 [params]
 

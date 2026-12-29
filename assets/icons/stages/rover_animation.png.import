@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://rxuqce46b1ly"
 path.bptc="res://.godot/imported/rover_animation.png-026371973206a2eb70ce0357d3c8a0e6.bptc.ctex"
+path.astc="res://.godot/imported/rover_animation.png-026371973206a2eb70ce0357d3c8a0e6.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/rover_animation.png"
-dest_files=["res://.godot/imported/rover_animation.png-026371973206a2eb70ce0357d3c8a0e6.bptc.ctex"]
+dest_files=["res://.godot/imported/rover_animation.png-026371973206a2eb70ce0357d3c8a0e6.bptc.ctex", "res://.godot/imported/rover_animation.png-026371973206a2eb70ce0357d3c8a0e6.astc.ctex"]
 
 [params]
 

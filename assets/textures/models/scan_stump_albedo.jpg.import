@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://op3yj51j6gou"
 path.bptc="res://.godot/imported/scan_stump_albedo.jpg-5cbfd37752f9e958b06e2484a882ee0a.bptc.ctex"
+path.astc="res://.godot/imported/scan_stump_albedo.jpg-5cbfd37752f9e958b06e2484a882ee0a.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/scan_stump_albedo.jpg"
-dest_files=["res://.godot/imported/scan_stump_albedo.jpg-5cbfd37752f9e958b06e2484a882ee0a.bptc.ctex"]
+dest_files=["res://.godot/imported/scan_stump_albedo.jpg-5cbfd37752f9e958b06e2484a882ee0a.bptc.ctex", "res://.godot/imported/scan_stump_albedo.jpg-5cbfd37752f9e958b06e2484a882ee0a.astc.ctex"]
 
 [params]
 

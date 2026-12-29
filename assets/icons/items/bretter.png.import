@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cgovb33it0twn"
 path.bptc="res://.godot/imported/bretter.png-62edfd9c9d47789cb6140bf4f6d3d1c9.bptc.ctex"
+path.astc="res://.godot/imported/bretter.png-62edfd9c9d47789cb6140bf4f6d3d1c9.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/bretter.png"
-dest_files=["res://.godot/imported/bretter.png-62edfd9c9d47789cb6140bf4f6d3d1c9.bptc.ctex"]
+dest_files=["res://.godot/imported/bretter.png-62edfd9c9d47789cb6140bf4f6d3d1c9.bptc.ctex", "res://.godot/imported/bretter.png-62edfd9c9d47789cb6140bf4f6d3d1c9.astc.ctex"]
 
 [params]
 

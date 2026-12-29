@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bo53s7oxnr5a3"
 path.bptc="res://.godot/imported/velo.png-50009b47579f23b63acfe6152a99a90e.bptc.ctex"
+path.astc="res://.godot/imported/velo.png-50009b47579f23b63acfe6152a99a90e.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/badges/velo.png"
-dest_files=["res://.godot/imported/velo.png-50009b47579f23b63acfe6152a99a90e.bptc.ctex"]
+dest_files=["res://.godot/imported/velo.png-50009b47579f23b63acfe6152a99a90e.bptc.ctex", "res://.godot/imported/velo.png-50009b47579f23b63acfe6152a99a90e.astc.ctex"]
 
 [params]
 

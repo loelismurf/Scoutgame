@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cj1yin7nin8ep"
 path.bptc="res://.godot/imported/skill_cooking.png-371bdd42b6f9c5e2126955e001388a76.bptc.ctex"
+path.astc="res://.godot/imported/skill_cooking.png-371bdd42b6f9c5e2126955e001388a76.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/ui/skill_cooking.png"
-dest_files=["res://.godot/imported/skill_cooking.png-371bdd42b6f9c5e2126955e001388a76.bptc.ctex"]
+dest_files=["res://.godot/imported/skill_cooking.png-371bdd42b6f9c5e2126955e001388a76.bptc.ctex", "res://.godot/imported/skill_cooking.png-371bdd42b6f9c5e2126955e001388a76.astc.ctex"]
 
 [params]
 

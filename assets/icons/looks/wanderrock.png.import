@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c4sjsp4s358hd"
 path.bptc="res://.godot/imported/wanderrock.png-cdf8600281d6814bd2021bb63ebf6b69.bptc.ctex"
+path.astc="res://.godot/imported/wanderrock.png-cdf8600281d6814bd2021bb63ebf6b69.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/looks/wanderrock.png"
-dest_files=["res://.godot/imported/wanderrock.png-cdf8600281d6814bd2021bb63ebf6b69.bptc.ctex"]
+dest_files=["res://.godot/imported/wanderrock.png-cdf8600281d6814bd2021bb63ebf6b69.bptc.ctex", "res://.godot/imported/wanderrock.png-cdf8600281d6814bd2021bb63ebf6b69.astc.ctex"]
 
 [params]
 

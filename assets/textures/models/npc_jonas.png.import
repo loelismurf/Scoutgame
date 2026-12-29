@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://drysriyqdmo5d"
 path.bptc="res://.godot/imported/npc_jonas.png-a261177e51832e793863671aa30fd5a1.bptc.ctex"
+path.astc="res://.godot/imported/npc_jonas.png-a261177e51832e793863671aa30fd5a1.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/npc_jonas.png"
-dest_files=["res://.godot/imported/npc_jonas.png-a261177e51832e793863671aa30fd5a1.bptc.ctex"]
+dest_files=["res://.godot/imported/npc_jonas.png-a261177e51832e793863671aa30fd5a1.bptc.ctex", "res://.godot/imported/npc_jonas.png-a261177e51832e793863671aa30fd5a1.astc.ctex"]
 
 [params]
 

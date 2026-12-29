@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cic1kuq8nab75"
 path.bptc="res://.godot/imported/edelweiss.png-56d45cf69ac8215de022cd9491e365e0.bptc.ctex"
+path.astc="res://.godot/imported/edelweiss.png-56d45cf69ac8215de022cd9491e365e0.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/badges/edelweiss.png"
-dest_files=["res://.godot/imported/edelweiss.png-56d45cf69ac8215de022cd9491e365e0.bptc.ctex"]
+dest_files=["res://.godot/imported/edelweiss.png-56d45cf69ac8215de022cd9491e365e0.bptc.ctex", "res://.godot/imported/edelweiss.png-56d45cf69ac8215de022cd9491e365e0.astc.ctex"]
 
 [params]
 

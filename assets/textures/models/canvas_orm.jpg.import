@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bxbpbavr2ahpy"
 path.bptc="res://.godot/imported/canvas_orm.jpg-26ec0aab7c36477b4fc3c86485c7db68.bptc.ctex"
+path.astc="res://.godot/imported/canvas_orm.jpg-26ec0aab7c36477b4fc3c86485c7db68.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/canvas_orm.jpg"
-dest_files=["res://.godot/imported/canvas_orm.jpg-26ec0aab7c36477b4fc3c86485c7db68.bptc.ctex"]
+dest_files=["res://.godot/imported/canvas_orm.jpg-26ec0aab7c36477b4fc3c86485c7db68.bptc.ctex", "res://.godot/imported/canvas_orm.jpg-26ec0aab7c36477b4fc3c86485c7db68.astc.ctex"]
 
 [params]
 

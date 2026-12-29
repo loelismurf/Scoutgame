@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b3a8wwfep3sbj"
 path.bptc="res://.godot/imported/pfadi_wasser.png-12f041c746730d4e0c120d9684644caa.bptc.ctex"
+path.astc="res://.godot/imported/pfadi_wasser.png-12f041c746730d4e0c120d9684644caa.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/pfadi_wasser.png"
-dest_files=["res://.godot/imported/pfadi_wasser.png-12f041c746730d4e0c120d9684644caa.bptc.ctex"]
+dest_files=["res://.godot/imported/pfadi_wasser.png-12f041c746730d4e0c120d9684644caa.bptc.ctex", "res://.godot/imported/pfadi_wasser.png-12f041c746730d4e0c120d9684644caa.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b3pln8ou1eodi"
 path.bptc="res://.godot/imported/taschenmesser.png-86ff8ce117de587161702399694cb615.bptc.ctex"
+path.astc="res://.godot/imported/taschenmesser.png-86ff8ce117de587161702399694cb615.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/taschenmesser.png"
-dest_files=["res://.godot/imported/taschenmesser.png-86ff8ce117de587161702399694cb615.bptc.ctex"]
+dest_files=["res://.godot/imported/taschenmesser.png-86ff8ce117de587161702399694cb615.bptc.ctex", "res://.godot/imported/taschenmesser.png-86ff8ce117de587161702399694cb615.astc.ctex"]
 
 [params]
 

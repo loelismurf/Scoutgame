@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cxaow0bkfyn8k"
 path.bptc="res://.godot/imported/straw_orm.jpg-7a47186bc9d4c00e521cd6fdea421472.bptc.ctex"
+path.astc="res://.godot/imported/straw_orm.jpg-7a47186bc9d4c00e521cd6fdea421472.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/straw_orm.jpg"
-dest_files=["res://.godot/imported/straw_orm.jpg-7a47186bc9d4c00e521cd6fdea421472.bptc.ctex"]
+dest_files=["res://.godot/imported/straw_orm.jpg-7a47186bc9d4c00e521cd6fdea421472.bptc.ctex", "res://.godot/imported/straw_orm.jpg-7a47186bc9d4c00e521cd6fdea421472.astc.ctex"]
 
 [params]
 

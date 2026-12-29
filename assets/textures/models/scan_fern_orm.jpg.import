@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dkjpjaejxwgyo"
 path.bptc="res://.godot/imported/scan_fern_orm.jpg-0f9b296b538e1c2d32e7e2a4956798fe.bptc.ctex"
+path.astc="res://.godot/imported/scan_fern_orm.jpg-0f9b296b538e1c2d32e7e2a4956798fe.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/scan_fern_orm.jpg"
-dest_files=["res://.godot/imported/scan_fern_orm.jpg-0f9b296b538e1c2d32e7e2a4956798fe.bptc.ctex"]
+dest_files=["res://.godot/imported/scan_fern_orm.jpg-0f9b296b538e1c2d32e7e2a4956798fe.bptc.ctex", "res://.godot/imported/scan_fern_orm.jpg-0f9b296b538e1c2d32e7e2a4956798fe.astc.ctex"]
 
 [params]
 

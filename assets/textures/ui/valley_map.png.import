@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ngl816emixpf"
 path.bptc="res://.godot/imported/valley_map.png-aa7858bac9deac1c8819cda57e1baa8c.bptc.ctex"
+path.astc="res://.godot/imported/valley_map.png-aa7858bac9deac1c8819cda57e1baa8c.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/ui/valley_map.png"
-dest_files=["res://.godot/imported/valley_map.png-aa7858bac9deac1c8819cda57e1baa8c.bptc.ctex"]
+dest_files=["res://.godot/imported/valley_map.png-aa7858bac9deac1c8819cda57e1baa8c.bptc.ctex", "res://.godot/imported/valley_map.png-aa7858bac9deac1c8819cda57e1baa8c.astc.ctex"]
 
 [params]
 

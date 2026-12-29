@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b5f6a05ccpfl8"
 path.bptc="res://.godot/imported/pio_umwelt.png-3b742a71de931b577b27759d3452fcc3.bptc.ctex"
+path.astc="res://.godot/imported/pio_umwelt.png-3b742a71de931b577b27759d3452fcc3.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/pio_umwelt.png"
-dest_files=["res://.godot/imported/pio_umwelt.png-3b742a71de931b577b27759d3452fcc3.bptc.ctex"]
+dest_files=["res://.godot/imported/pio_umwelt.png-3b742a71de931b577b27759d3452fcc3.bptc.ctex", "res://.godot/imported/pio_umwelt.png-3b742a71de931b577b27759d3452fcc3.astc.ctex"]
 
 [params]
 

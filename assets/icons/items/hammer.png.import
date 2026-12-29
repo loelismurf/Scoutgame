@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dnu8ewyhb3pmx"
 path.bptc="res://.godot/imported/hammer.png-ec1fc720d50c2e8bfcc082a83cef669e.bptc.ctex"
+path.astc="res://.godot/imported/hammer.png-ec1fc720d50c2e8bfcc082a83cef669e.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/hammer.png"
-dest_files=["res://.godot/imported/hammer.png-ec1fc720d50c2e8bfcc082a83cef669e.bptc.ctex"]
+dest_files=["res://.godot/imported/hammer.png-ec1fc720d50c2e8bfcc082a83cef669e.bptc.ctex", "res://.godot/imported/hammer.png-ec1fc720d50c2e8bfcc082a83cef669e.astc.ctex"]
 
 [params]
 

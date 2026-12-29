@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bq1kga70tk67e"
 path.bptc="res://.godot/imported/leather_orm.jpg-cf1b30fad2cab4f6fa9deebca70d9245.bptc.ctex"
+path.astc="res://.godot/imported/leather_orm.jpg-cf1b30fad2cab4f6fa9deebca70d9245.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/leather_orm.jpg"
-dest_files=["res://.godot/imported/leather_orm.jpg-cf1b30fad2cab4f6fa9deebca70d9245.bptc.ctex"]
+dest_files=["res://.godot/imported/leather_orm.jpg-cf1b30fad2cab4f6fa9deebca70d9245.bptc.ctex", "res://.godot/imported/leather_orm.jpg-cf1b30fad2cab4f6fa9deebca70d9245.astc.ctex"]
 
 [params]
 

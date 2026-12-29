@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bosj1upl303cq"
 path.bptc="res://.godot/imported/sitzbank.png-c263e86b5a6f9de60a74266c9732e3d1.bptc.ctex"
+path.astc="res://.godot/imported/sitzbank.png-c263e86b5a6f9de60a74266c9732e3d1.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/buildings/sitzbank.png"
-dest_files=["res://.godot/imported/sitzbank.png-c263e86b5a6f9de60a74266c9732e3d1.bptc.ctex"]
+dest_files=["res://.godot/imported/sitzbank.png-c263e86b5a6f9de60a74266c9732e3d1.bptc.ctex", "res://.godot/imported/sitzbank.png-c263e86b5a6f9de60a74266c9732e3d1.astc.ctex"]
 
 [params]
 

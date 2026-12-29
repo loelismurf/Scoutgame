@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cxi3784pafrc0"
 path.bptc="res://.godot/imported/naegel.png-647b7ae01bed0477d0196609b464699d.bptc.ctex"
+path.astc="res://.godot/imported/naegel.png-647b7ae01bed0477d0196609b464699d.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/naegel.png"
-dest_files=["res://.godot/imported/naegel.png-647b7ae01bed0477d0196609b464699d.bptc.ctex"]
+dest_files=["res://.godot/imported/naegel.png-647b7ae01bed0477d0196609b464699d.bptc.ctex", "res://.godot/imported/naegel.png-647b7ae01bed0477d0196609b464699d.astc.ctex"]
 
 [params]
 

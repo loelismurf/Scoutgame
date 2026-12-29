@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ckfg3krs0ijgg"
 path.bptc="res://.godot/imported/animal_dog_blaess.png-561168e793ef02478ec8edbb05b4519f.bptc.ctex"
+path.astc="res://.godot/imported/animal_dog_blaess.png-561168e793ef02478ec8edbb05b4519f.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/animal_dog_blaess.png"
-dest_files=["res://.godot/imported/animal_dog_blaess.png-561168e793ef02478ec8edbb05b4519f.bptc.ctex"]
+dest_files=["res://.godot/imported/animal_dog_blaess.png-561168e793ef02478ec8edbb05b4519f.bptc.ctex", "res://.godot/imported/animal_dog_blaess.png-561168e793ef02478ec8edbb05b4519f.astc.ctex"]
 
 [params]
 

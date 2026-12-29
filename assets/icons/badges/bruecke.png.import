@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cwsfaxx0xs4x8"
 path.bptc="res://.godot/imported/bruecke.png-69db61edc53f4467f18747bce2310a10.bptc.ctex"
+path.astc="res://.godot/imported/bruecke.png-69db61edc53f4467f18747bce2310a10.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/badges/bruecke.png"
-dest_files=["res://.godot/imported/bruecke.png-69db61edc53f4467f18747bce2310a10.bptc.ctex"]
+dest_files=["res://.godot/imported/bruecke.png-69db61edc53f4467f18747bce2310a10.bptc.ctex", "res://.godot/imported/bruecke.png-69db61edc53f4467f18747bce2310a10.astc.ctex"]
 
 [params]
 

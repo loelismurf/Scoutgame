@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dpqxhu83fpndv"
 path.bptc="res://.godot/imported/regendecke.png-333e233edf2eb1a0d59dd9cc7ab12974.bptc.ctex"
+path.astc="res://.godot/imported/regendecke.png-333e233edf2eb1a0d59dd9cc7ab12974.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/regendecke.png"
-dest_files=["res://.godot/imported/regendecke.png-333e233edf2eb1a0d59dd9cc7ab12974.bptc.ctex"]
+dest_files=["res://.godot/imported/regendecke.png-333e233edf2eb1a0d59dd9cc7ab12974.bptc.ctex", "res://.godot/imported/regendecke.png-333e233edf2eb1a0d59dd9cc7ab12974.astc.ctex"]
 
 [params]
 

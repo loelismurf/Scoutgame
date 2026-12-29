@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dlc5uf46pc67a"
 path.bptc="res://.godot/imported/pio_karte.png-fc05692423755bd44487ed09bfe9c9de.bptc.ctex"
+path.astc="res://.godot/imported/pio_karte.png-fc05692423755bd44487ed09bfe9c9de.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/pio_karte.png"
-dest_files=["res://.godot/imported/pio_karte.png-fc05692423755bd44487ed09bfe9c9de.bptc.ctex"]
+dest_files=["res://.godot/imported/pio_karte.png-fc05692423755bd44487ed09bfe9c9de.bptc.ctex", "res://.godot/imported/pio_karte.png-fc05692423755bd44487ed09bfe9c9de.astc.ctex"]
 
 [params]
 

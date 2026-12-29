@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://1mxb6os83uhc"
 path.bptc="res://.godot/imported/kamera.png-e87a2947ce32b865481b3236dbeb38e8.bptc.ctex"
+path.astc="res://.godot/imported/kamera.png-e87a2947ce32b865481b3236dbeb38e8.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/kamera.png"
-dest_files=["res://.godot/imported/kamera.png-e87a2947ce32b865481b3236dbeb38e8.bptc.ctex"]
+dest_files=["res://.godot/imported/kamera.png-e87a2947ce32b865481b3236dbeb38e8.bptc.ctex", "res://.godot/imported/kamera.png-e87a2947ce32b865481b3236dbeb38e8.astc.ctex"]
 
 [params]
 

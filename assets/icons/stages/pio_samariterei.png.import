@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c5pfl6bva2ypi"
 path.bptc="res://.godot/imported/pio_samariterei.png-7a2533c24c29ed917196ccf1b2a2e419.bptc.ctex"
+path.astc="res://.godot/imported/pio_samariterei.png-7a2533c24c29ed917196ccf1b2a2e419.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/pio_samariterei.png"
-dest_files=["res://.godot/imported/pio_samariterei.png-7a2533c24c29ed917196ccf1b2a2e419.bptc.ctex"]
+dest_files=["res://.godot/imported/pio_samariterei.png-7a2533c24c29ed917196ccf1b2a2e419.bptc.ctex", "res://.godot/imported/pio_samariterei.png-7a2533c24c29ed917196ccf1b2a2e419.astc.ctex"]
 
 [params]
 

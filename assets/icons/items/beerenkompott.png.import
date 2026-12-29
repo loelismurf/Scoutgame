@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cxna4vk0ayfya"
 path.bptc="res://.godot/imported/beerenkompott.png-eb6f363d0c7b9dbbbabf77535ce100d3.bptc.ctex"
+path.astc="res://.godot/imported/beerenkompott.png-eb6f363d0c7b9dbbbabf77535ce100d3.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/beerenkompott.png"
-dest_files=["res://.godot/imported/beerenkompott.png-eb6f363d0c7b9dbbbabf77535ce100d3.bptc.ctex"]
+dest_files=["res://.godot/imported/beerenkompott.png-eb6f363d0c7b9dbbbabf77535ce100d3.bptc.ctex", "res://.godot/imported/beerenkompott.png-eb6f363d0c7b9dbbbabf77535ce100d3.astc.ctex"]
 
 [params]
 

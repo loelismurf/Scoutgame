@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://oo75bl1mqhvl"
 path.bptc="res://.godot/imported/schweissmesser.png-45115925c8799c3cabb9898747036e10.bptc.ctex"
+path.astc="res://.godot/imported/schweissmesser.png-45115925c8799c3cabb9898747036e10.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/schweissmesser.png"
-dest_files=["res://.godot/imported/schweissmesser.png-45115925c8799c3cabb9898747036e10.bptc.ctex"]
+dest_files=["res://.godot/imported/schweissmesser.png-45115925c8799c3cabb9898747036e10.bptc.ctex", "res://.godot/imported/schweissmesser.png-45115925c8799c3cabb9898747036e10.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://xf887rn3x68m"
 path.bptc="res://.godot/imported/steinmaennchen.png-32e2a8e950a5863b5b9af9e771ebaf30.bptc.ctex"
+path.astc="res://.godot/imported/steinmaennchen.png-32e2a8e950a5863b5b9af9e771ebaf30.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/badges/steinmaennchen.png"
-dest_files=["res://.godot/imported/steinmaennchen.png-32e2a8e950a5863b5b9af9e771ebaf30.bptc.ctex"]
+dest_files=["res://.godot/imported/steinmaennchen.png-32e2a8e950a5863b5b9af9e771ebaf30.bptc.ctex", "res://.godot/imported/steinmaennchen.png-32e2a8e950a5863b5b9af9e771ebaf30.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bi8xoqxrj0kbt"
 path.bptc="res://.godot/imported/rock_normal.jpg-d9bb198e94e043a72ebbd3fadd144fb6.bptc.ctex"
+path.astc="res://.godot/imported/rock_normal.jpg-d9bb198e94e043a72ebbd3fadd144fb6.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/rock_normal.jpg"
-dest_files=["res://.godot/imported/rock_normal.jpg-d9bb198e94e043a72ebbd3fadd144fb6.bptc.ctex"]
+dest_files=["res://.godot/imported/rock_normal.jpg-d9bb198e94e043a72ebbd3fadd144fb6.bptc.ctex", "res://.godot/imported/rock_normal.jpg-d9bb198e94e043a72ebbd3fadd144fb6.astc.ctex"]
 
 [params]
 

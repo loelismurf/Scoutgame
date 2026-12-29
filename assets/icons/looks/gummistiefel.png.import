@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://d1mydynjr6q1o"
 path.bptc="res://.godot/imported/gummistiefel.png-d6652698870374adede5ea3ec331459d.bptc.ctex"
+path.astc="res://.godot/imported/gummistiefel.png-d6652698870374adede5ea3ec331459d.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/looks/gummistiefel.png"
-dest_files=["res://.godot/imported/gummistiefel.png-d6652698870374adede5ea3ec331459d.bptc.ctex"]
+dest_files=["res://.godot/imported/gummistiefel.png-d6652698870374adede5ea3ec331459d.bptc.ctex", "res://.godot/imported/gummistiefel.png-d6652698870374adede5ea3ec331459d.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ce1hq8syof5uj"
 path.bptc="res://.godot/imported/cliff_orm.jpg-3db4e7374709c7ecf74a6c7e57ece41c.bptc.ctex"
+path.astc="res://.godot/imported/cliff_orm.jpg-3db4e7374709c7ecf74a6c7e57ece41c.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/cliff_orm.jpg"
-dest_files=["res://.godot/imported/cliff_orm.jpg-3db4e7374709c7ecf74a6c7e57ece41c.bptc.ctex"]
+dest_files=["res://.godot/imported/cliff_orm.jpg-3db4e7374709c7ecf74a6c7e57ece41c.bptc.ctex", "res://.godot/imported/cliff_orm.jpg-3db4e7374709c7ecf74a6c7e57ece41c.astc.ctex"]
 
 [params]
 

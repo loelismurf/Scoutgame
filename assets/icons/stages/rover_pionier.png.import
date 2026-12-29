@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bpeymgk6pcoup"
 path.bptc="res://.godot/imported/rover_pionier.png-c57140f209e8289fc7d04aaca8c47f0f.bptc.ctex"
+path.astc="res://.godot/imported/rover_pionier.png-c57140f209e8289fc7d04aaca8c47f0f.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/rover_pionier.png"
-dest_files=["res://.godot/imported/rover_pionier.png-c57140f209e8289fc7d04aaca8c47f0f.bptc.ctex"]
+dest_files=["res://.godot/imported/rover_pionier.png-c57140f209e8289fc7d04aaca8c47f0f.bptc.ctex", "res://.godot/imported/rover_pionier.png-c57140f209e8289fc7d04aaca8c47f0f.astc.ctex"]
 
 [params]
 

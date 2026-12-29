@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cp4hdolrhmbfc"
 path.bptc="res://.godot/imported/grundstueck_eigenheim.png-55138d927eb0c92d3f538292e7ac79ef.bptc.ctex"
+path.astc="res://.godot/imported/grundstueck_eigenheim.png-55138d927eb0c92d3f538292e7ac79ef.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/buildings/grundstueck_eigenheim.png"
-dest_files=["res://.godot/imported/grundstueck_eigenheim.png-55138d927eb0c92d3f538292e7ac79ef.bptc.ctex"]
+dest_files=["res://.godot/imported/grundstueck_eigenheim.png-55138d927eb0c92d3f538292e7ac79ef.bptc.ctex", "res://.godot/imported/grundstueck_eigenheim.png-55138d927eb0c92d3f538292e7ac79ef.astc.ctex"]
 
 [params]
 

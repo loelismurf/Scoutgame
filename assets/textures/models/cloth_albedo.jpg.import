@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bn07i382ddqu8"
 path.bptc="res://.godot/imported/cloth_albedo.jpg-a958ccba6d5c2a02cf7673575173d42c.bptc.ctex"
+path.astc="res://.godot/imported/cloth_albedo.jpg-a958ccba6d5c2a02cf7673575173d42c.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/cloth_albedo.jpg"
-dest_files=["res://.godot/imported/cloth_albedo.jpg-a958ccba6d5c2a02cf7673575173d42c.bptc.ctex"]
+dest_files=["res://.godot/imported/cloth_albedo.jpg-a958ccba6d5c2a02cf7673575173d42c.bptc.ctex", "res://.godot/imported/cloth_albedo.jpg-a958ccba6d5c2a02cf7673575173d42c.astc.ctex"]
 
 [params]
 

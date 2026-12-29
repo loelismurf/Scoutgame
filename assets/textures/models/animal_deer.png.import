@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ib662shd8fs5"
 path.bptc="res://.godot/imported/animal_deer.png-0d30fe206f9f795b5ca41c69fbb9adba.bptc.ctex"
+path.astc="res://.godot/imported/animal_deer.png-0d30fe206f9f795b5ca41c69fbb9adba.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/animal_deer.png"
-dest_files=["res://.godot/imported/animal_deer.png-0d30fe206f9f795b5ca41c69fbb9adba.bptc.ctex"]
+dest_files=["res://.godot/imported/animal_deer.png-0d30fe206f9f795b5ca41c69fbb9adba.bptc.ctex", "res://.godot/imported/animal_deer.png-0d30fe206f9f795b5ca41c69fbb9adba.astc.ctex"]
 
 [params]
 

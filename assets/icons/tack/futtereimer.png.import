@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cp4p8yrg2p14y"
 path.bptc="res://.godot/imported/futtereimer.png-410d53ddae9f26699bcdbafc08ed94dc.bptc.ctex"
+path.astc="res://.godot/imported/futtereimer.png-410d53ddae9f26699bcdbafc08ed94dc.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/futtereimer.png"
-dest_files=["res://.godot/imported/futtereimer.png-410d53ddae9f26699bcdbafc08ed94dc.bptc.ctex"]
+dest_files=["res://.godot/imported/futtereimer.png-410d53ddae9f26699bcdbafc08ed94dc.bptc.ctex", "res://.godot/imported/futtereimer.png-410d53ddae9f26699bcdbafc08ed94dc.astc.ctex"]
 
 [params]
 

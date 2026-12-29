@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cxy4s6gnplgpq"
 path.bptc="res://.godot/imported/trainerhose.png-dfc8faacaf8de3b721ac45b9b9dbb725.bptc.ctex"
+path.astc="res://.godot/imported/trainerhose.png-dfc8faacaf8de3b721ac45b9b9dbb725.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/looks/trainerhose.png"
-dest_files=["res://.godot/imported/trainerhose.png-dfc8faacaf8de3b721ac45b9b9dbb725.bptc.ctex"]
+dest_files=["res://.godot/imported/trainerhose.png-dfc8faacaf8de3b721ac45b9b9dbb725.bptc.ctex", "res://.godot/imported/trainerhose.png-dfc8faacaf8de3b721ac45b9b9dbb725.astc.ctex"]
 
 [params]
 

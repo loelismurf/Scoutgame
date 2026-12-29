@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://m0ct7winpjbr"
 path.bptc="res://.godot/imported/char_scout_teen.png-8f4fa8b8f0a6dd7844e82ac51f63fe35.bptc.ctex"
+path.astc="res://.godot/imported/char_scout_teen.png-8f4fa8b8f0a6dd7844e82ac51f63fe35.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/char_scout_teen.png"
-dest_files=["res://.godot/imported/char_scout_teen.png-8f4fa8b8f0a6dd7844e82ac51f63fe35.bptc.ctex"]
+dest_files=["res://.godot/imported/char_scout_teen.png-8f4fa8b8f0a6dd7844e82ac51f63fe35.bptc.ctex", "res://.godot/imported/char_scout_teen.png-8f4fa8b8f0a6dd7844e82ac51f63fe35.astc.ctex"]
 
 [params]
 

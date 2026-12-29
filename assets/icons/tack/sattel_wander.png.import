@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bww3doatmve1a"
 path.bptc="res://.godot/imported/sattel_wander.png-2c8aba40cbe8ff953198dd07d70ce44b.bptc.ctex"
+path.astc="res://.godot/imported/sattel_wander.png-2c8aba40cbe8ff953198dd07d70ce44b.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/sattel_wander.png"
-dest_files=["res://.godot/imported/sattel_wander.png-2c8aba40cbe8ff953198dd07d70ce44b.bptc.ctex"]
+dest_files=["res://.godot/imported/sattel_wander.png-2c8aba40cbe8ff953198dd07d70ce44b.bptc.ctex", "res://.godot/imported/sattel_wander.png-2c8aba40cbe8ff953198dd07d70ce44b.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bf1a8u14mqo31"
 path.bptc="res://.godot/imported/human_wear_longsleeve_normal.jpg-c85cf1a107c81b589115429ddd6ebcf0.bptc.ctex"
+path.astc="res://.godot/imported/human_wear_longsleeve_normal.jpg-c85cf1a107c81b589115429ddd6ebcf0.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/human_wear_longsleeve_normal.jpg"
-dest_files=["res://.godot/imported/human_wear_longsleeve_normal.jpg-c85cf1a107c81b589115429ddd6ebcf0.bptc.ctex"]
+dest_files=["res://.godot/imported/human_wear_longsleeve_normal.jpg-c85cf1a107c81b589115429ddd6ebcf0.bptc.ctex", "res://.godot/imported/human_wear_longsleeve_normal.jpg-c85cf1a107c81b589115429ddd6ebcf0.astc.ctex"]
 
 [params]
 

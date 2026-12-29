@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c6u7w4spjw25x"
 path.bptc="res://.godot/imported/sonnenhut.png-5399d1b7477886d71fdaecf0ce78e4f8.bptc.ctex"
+path.astc="res://.godot/imported/sonnenhut.png-5399d1b7477886d71fdaecf0ce78e4f8.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/looks/sonnenhut.png"
-dest_files=["res://.godot/imported/sonnenhut.png-5399d1b7477886d71fdaecf0ce78e4f8.bptc.ctex"]
+dest_files=["res://.godot/imported/sonnenhut.png-5399d1b7477886d71fdaecf0ce78e4f8.bptc.ctex", "res://.godot/imported/sonnenhut.png-5399d1b7477886d71fdaecf0ce78e4f8.astc.ctex"]
 
 [params]
 

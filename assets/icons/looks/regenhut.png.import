@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c1t4x0tkfnc52"
 path.bptc="res://.godot/imported/regenhut.png-17ca9ab62540734f7dbad7900b83a23a.bptc.ctex"
+path.astc="res://.godot/imported/regenhut.png-17ca9ab62540734f7dbad7900b83a23a.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/looks/regenhut.png"
-dest_files=["res://.godot/imported/regenhut.png-17ca9ab62540734f7dbad7900b83a23a.bptc.ctex"]
+dest_files=["res://.godot/imported/regenhut.png-17ca9ab62540734f7dbad7900b83a23a.bptc.ctex", "res://.godot/imported/regenhut.png-17ca9ab62540734f7dbad7900b83a23a.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://sxfvqmcycvxf"
 path.bptc="res://.godot/imported/friese.png-072d30bc1583e09e138746c05284cc67.bptc.ctex"
+path.astc="res://.godot/imported/friese.png-072d30bc1583e09e138746c05284cc67.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/horses/friese.png"
-dest_files=["res://.godot/imported/friese.png-072d30bc1583e09e138746c05284cc67.bptc.ctex"]
+dest_files=["res://.godot/imported/friese.png-072d30bc1583e09e138746c05284cc67.bptc.ctex", "res://.godot/imported/friese.png-072d30bc1583e09e138746c05284cc67.astc.ctex"]
 
 [params]
 

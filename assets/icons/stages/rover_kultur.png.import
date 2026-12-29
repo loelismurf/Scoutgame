@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://674v1yln7y6g"
 path.bptc="res://.godot/imported/rover_kultur.png-27991fcd7ea08524e6d4da27141decfa.bptc.ctex"
+path.astc="res://.godot/imported/rover_kultur.png-27991fcd7ea08524e6d4da27141decfa.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/rover_kultur.png"
-dest_files=["res://.godot/imported/rover_kultur.png-27991fcd7ea08524e6d4da27141decfa.bptc.ctex"]
+dest_files=["res://.godot/imported/rover_kultur.png-27991fcd7ea08524e6d4da27141decfa.bptc.ctex", "res://.godot/imported/rover_kultur.png-27991fcd7ea08524e6d4da27141decfa.astc.ctex"]
 
 [params]
 

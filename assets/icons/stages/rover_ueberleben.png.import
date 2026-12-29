@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://chkitebfie1oo"
 path.bptc="res://.godot/imported/rover_ueberleben.png-ccee65d427c49ecc37e7ac1a54339971.bptc.ctex"
+path.astc="res://.godot/imported/rover_ueberleben.png-ccee65d427c49ecc37e7ac1a54339971.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/rover_ueberleben.png"
-dest_files=["res://.godot/imported/rover_ueberleben.png-ccee65d427c49ecc37e7ac1a54339971.bptc.ctex"]
+dest_files=["res://.godot/imported/rover_ueberleben.png-ccee65d427c49ecc37e7ac1a54339971.bptc.ctex", "res://.godot/imported/rover_ueberleben.png-ccee65d427c49ecc37e7ac1a54339971.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://brhqjn6tset1y"
 path.bptc="res://.godot/imported/animal_cow.png-50e7312d531cb4f022499ff4bf77509e.bptc.ctex"
+path.astc="res://.godot/imported/animal_cow.png-50e7312d531cb4f022499ff4bf77509e.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/animal_cow.png"
-dest_files=["res://.godot/imported/animal_cow.png-50e7312d531cb4f022499ff4bf77509e.bptc.ctex"]
+dest_files=["res://.godot/imported/animal_cow.png-50e7312d531cb4f022499ff4bf77509e.bptc.ctex", "res://.godot/imported/animal_cow.png-50e7312d531cb4f022499ff4bf77509e.astc.ctex"]
 
 [params]
 

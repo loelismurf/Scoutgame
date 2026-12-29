@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dakbje5ly4t01"
 path.bptc="res://.godot/imported/taschenlampe.png-61a3be83e6a73ab14627effe0d3629ea.bptc.ctex"
+path.astc="res://.godot/imported/taschenlampe.png-61a3be83e6a73ab14627effe0d3629ea.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/taschenlampe.png"
-dest_files=["res://.godot/imported/taschenlampe.png-61a3be83e6a73ab14627effe0d3629ea.bptc.ctex"]
+dest_files=["res://.godot/imported/taschenlampe.png-61a3be83e6a73ab14627effe0d3629ea.bptc.ctex", "res://.godot/imported/taschenlampe.png-61a3be83e6a73ab14627effe0d3629ea.astc.ctex"]
 
 [params]
 

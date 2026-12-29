@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://clr23q5bprfa7"
 path.bptc="res://.godot/imported/wall_pictures.jpg-267e4f1ee3481d2e93a907971d2ec04e.bptc.ctex"
+path.astc="res://.godot/imported/wall_pictures.jpg-267e4f1ee3481d2e93a907971d2ec04e.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/wall_pictures.jpg"
-dest_files=["res://.godot/imported/wall_pictures.jpg-267e4f1ee3481d2e93a907971d2ec04e.bptc.ctex"]
+dest_files=["res://.godot/imported/wall_pictures.jpg-267e4f1ee3481d2e93a907971d2ec04e.bptc.ctex", "res://.godot/imported/wall_pictures.jpg-267e4f1ee3481d2e93a907971d2ec04e.astc.ctex"]
 
 [params]
 

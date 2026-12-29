@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cpdkdr6fgqcnw"
 path.bptc="res://.godot/imported/wolf_uebermittler.png-75cc2b86ab7956d38b933d77bd70018c.bptc.ctex"
+path.astc="res://.godot/imported/wolf_uebermittler.png-75cc2b86ab7956d38b933d77bd70018c.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/wolf_uebermittler.png"
-dest_files=["res://.godot/imported/wolf_uebermittler.png-75cc2b86ab7956d38b933d77bd70018c.bptc.ctex"]
+dest_files=["res://.godot/imported/wolf_uebermittler.png-75cc2b86ab7956d38b933d77bd70018c.bptc.ctex", "res://.godot/imported/wolf_uebermittler.png-75cc2b86ab7956d38b933d77bd70018c.astc.ctex"]
 
 [params]
 

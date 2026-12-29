@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://tab3yaw8hd5r"
 path.bptc="res://.godot/imported/smooth_orm.jpg-7955aae3df799b9db0a8479e06a7f4f5.bptc.ctex"
+path.astc="res://.godot/imported/smooth_orm.jpg-7955aae3df799b9db0a8479e06a7f4f5.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/smooth_orm.jpg"
-dest_files=["res://.godot/imported/smooth_orm.jpg-7955aae3df799b9db0a8479e06a7f4f5.bptc.ctex"]
+dest_files=["res://.godot/imported/smooth_orm.jpg-7955aae3df799b9db0a8479e06a7f4f5.bptc.ctex", "res://.godot/imported/smooth_orm.jpg-7955aae3df799b9db0a8479e06a7f4f5.astc.ctex"]
 
 [params]
 

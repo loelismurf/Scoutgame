@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://fgoev2o3xx1w"
 path.bptc="res://.godot/imported/metal_albedo.jpg-16b060b3c47160478f6daa2c9fbf081f.bptc.ctex"
+path.astc="res://.godot/imported/metal_albedo.jpg-16b060b3c47160478f6daa2c9fbf081f.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/metal_albedo.jpg"
-dest_files=["res://.godot/imported/metal_albedo.jpg-16b060b3c47160478f6daa2c9fbf081f.bptc.ctex"]
+dest_files=["res://.godot/imported/metal_albedo.jpg-16b060b3c47160478f6daa2c9fbf081f.bptc.ctex", "res://.godot/imported/metal_albedo.jpg-16b060b3c47160478f6daa2c9fbf081f.astc.ctex"]
 
 [params]
 

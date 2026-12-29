@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://3n6wnlcf1e2q"
 path.bptc="res://.godot/imported/sattel_schule.png-493e069a8b2d99122c3378e7b184574d.bptc.ctex"
+path.astc="res://.godot/imported/sattel_schule.png-493e069a8b2d99122c3378e7b184574d.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/sattel_schule.png"
-dest_files=["res://.godot/imported/sattel_schule.png-493e069a8b2d99122c3378e7b184574d.bptc.ctex"]
+dest_files=["res://.godot/imported/sattel_schule.png-493e069a8b2d99122c3378e7b184574d.bptc.ctex", "res://.godot/imported/sattel_schule.png-493e069a8b2d99122c3378e7b184574d.astc.ctex"]
 
 [params]
 

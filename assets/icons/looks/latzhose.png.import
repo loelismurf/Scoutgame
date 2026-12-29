@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dpbaybeljimow"
 path.bptc="res://.godot/imported/latzhose.png-70160c41414c00bbf8c441910401a005.bptc.ctex"
+path.astc="res://.godot/imported/latzhose.png-70160c41414c00bbf8c441910401a005.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/looks/latzhose.png"
-dest_files=["res://.godot/imported/latzhose.png-70160c41414c00bbf8c441910401a005.bptc.ctex"]
+dest_files=["res://.godot/imported/latzhose.png-70160c41414c00bbf8c441910401a005.bptc.ctex", "res://.godot/imported/latzhose.png-70160c41414c00bbf8c441910401a005.astc.ctex"]
 
 [params]
 

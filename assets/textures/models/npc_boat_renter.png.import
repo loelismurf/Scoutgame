@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dkx3da8xf0rt8"
 path.bptc="res://.godot/imported/npc_boat_renter.png-4350caefa49ac60bafccf8ed02f70585.bptc.ctex"
+path.astc="res://.godot/imported/npc_boat_renter.png-4350caefa49ac60bafccf8ed02f70585.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/npc_boat_renter.png"
-dest_files=["res://.godot/imported/npc_boat_renter.png-4350caefa49ac60bafccf8ed02f70585.bptc.ctex"]
+dest_files=["res://.godot/imported/npc_boat_renter.png-4350caefa49ac60bafccf8ed02f70585.bptc.ctex", "res://.godot/imported/npc_boat_renter.png-4350caefa49ac60bafccf8ed02f70585.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b0y7at1d53s05"
 path.bptc="res://.godot/imported/coin_batzen.png-b7a1ed4e0d02a2e71a1ca9bcb5142b06.bptc.ctex"
+path.astc="res://.godot/imported/coin_batzen.png-b7a1ed4e0d02a2e71a1ca9bcb5142b06.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/ui/coin_batzen.png"
-dest_files=["res://.godot/imported/coin_batzen.png-b7a1ed4e0d02a2e71a1ca9bcb5142b06.bptc.ctex"]
+dest_files=["res://.godot/imported/coin_batzen.png-b7a1ed4e0d02a2e71a1ca9bcb5142b06.bptc.ctex", "res://.godot/imported/coin_batzen.png-b7a1ed4e0d02a2e71a1ca9bcb5142b06.astc.ctex"]
 
 [params]
 

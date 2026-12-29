@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bu82ut1vidck0"
 path.bptc="res://.godot/imported/wanderhose_lang.png-ba2472191fe2776ac192205165ca3904.bptc.ctex"
+path.astc="res://.godot/imported/wanderhose_lang.png-ba2472191fe2776ac192205165ca3904.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/looks/wanderhose_lang.png"
-dest_files=["res://.godot/imported/wanderhose_lang.png-ba2472191fe2776ac192205165ca3904.bptc.ctex"]
+dest_files=["res://.godot/imported/wanderhose_lang.png-ba2472191fe2776ac192205165ca3904.bptc.ctex", "res://.godot/imported/wanderhose_lang.png-ba2472191fe2776ac192205165ca3904.astc.ctex"]
 
 [params]
 

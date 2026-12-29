@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dyrtbeae0626p"
 path.bptc="res://.godot/imported/reh.png-4b52b4c3488967151e8c321ccc798c51.bptc.ctex"
+path.astc="res://.godot/imported/reh.png-4b52b4c3488967151e8c321ccc798c51.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/badges/reh.png"
-dest_files=["res://.godot/imported/reh.png-4b52b4c3488967151e8c321ccc798c51.bptc.ctex"]
+dest_files=["res://.godot/imported/reh.png-4b52b4c3488967151e8c321ccc798c51.bptc.ctex", "res://.godot/imported/reh.png-4b52b4c3488967151e8c321ccc798c51.astc.ctex"]
 
 [params]
 

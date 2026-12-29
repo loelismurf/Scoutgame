@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://boqjpnj0t6l4y"
 path.bptc="res://.godot/imported/sattel_spring.png-f2b16bcb6eba5667f4ada54d28dbcbf7.bptc.ctex"
+path.astc="res://.godot/imported/sattel_spring.png-f2b16bcb6eba5667f4ada54d28dbcbf7.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/sattel_spring.png"
-dest_files=["res://.godot/imported/sattel_spring.png-f2b16bcb6eba5667f4ada54d28dbcbf7.bptc.ctex"]
+dest_files=["res://.godot/imported/sattel_spring.png-f2b16bcb6eba5667f4ada54d28dbcbf7.bptc.ctex", "res://.godot/imported/sattel_spring.png-f2b16bcb6eba5667f4ada54d28dbcbf7.astc.ctex"]
 
 [params]
 

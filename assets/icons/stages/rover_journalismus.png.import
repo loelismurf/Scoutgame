@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c3i1bbgon30th"
 path.bptc="res://.godot/imported/rover_journalismus.png-494df0a2baed27c42ccff14a4d3dcf80.bptc.ctex"
+path.astc="res://.godot/imported/rover_journalismus.png-494df0a2baed27c42ccff14a4d3dcf80.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/rover_journalismus.png"
-dest_files=["res://.godot/imported/rover_journalismus.png-494df0a2baed27c42ccff14a4d3dcf80.bptc.ctex"]
+dest_files=["res://.godot/imported/rover_journalismus.png-494df0a2baed27c42ccff14a4d3dcf80.bptc.ctex", "res://.godot/imported/rover_journalismus.png-494df0a2baed27c42ccff14a4d3dcf80.astc.ctex"]
 
 [params]
 

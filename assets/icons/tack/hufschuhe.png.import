@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c8utlx5arvuy0"
 path.bptc="res://.godot/imported/hufschuhe.png-dade478ecb0179a31cd2b36866ff3839.bptc.ctex"
+path.astc="res://.godot/imported/hufschuhe.png-dade478ecb0179a31cd2b36866ff3839.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/hufschuhe.png"
-dest_files=["res://.godot/imported/hufschuhe.png-dade478ecb0179a31cd2b36866ff3839.bptc.ctex"]
+dest_files=["res://.godot/imported/hufschuhe.png-dade478ecb0179a31cd2b36866ff3839.bptc.ctex", "res://.godot/imported/hufschuhe.png-dade478ecb0179a31cd2b36866ff3839.astc.ctex"]
 
 [params]
 

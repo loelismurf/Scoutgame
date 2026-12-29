@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dk4tpsnk7yufn"
 path.bptc="res://.godot/imported/bark_beech_albedo.jpg-06c2dc1a02702c4c76007c79238c1010.bptc.ctex"
+path.astc="res://.godot/imported/bark_beech_albedo.jpg-06c2dc1a02702c4c76007c79238c1010.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/bark_beech_albedo.jpg"
-dest_files=["res://.godot/imported/bark_beech_albedo.jpg-06c2dc1a02702c4c76007c79238c1010.bptc.ctex"]
+dest_files=["res://.godot/imported/bark_beech_albedo.jpg-06c2dc1a02702c4c76007c79238c1010.bptc.ctex", "res://.godot/imported/bark_beech_albedo.jpg-06c2dc1a02702c4c76007c79238c1010.astc.ctex"]
 
 [params]
 

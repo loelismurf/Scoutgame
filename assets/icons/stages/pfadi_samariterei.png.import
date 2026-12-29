@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://crpa71vsd2vuq"
 path.bptc="res://.godot/imported/pfadi_samariterei.png-204e2fca05520c73169c977f5126ed5c.bptc.ctex"
+path.astc="res://.godot/imported/pfadi_samariterei.png-204e2fca05520c73169c977f5126ed5c.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/pfadi_samariterei.png"
-dest_files=["res://.godot/imported/pfadi_samariterei.png-204e2fca05520c73169c977f5126ed5c.bptc.ctex"]
+dest_files=["res://.godot/imported/pfadi_samariterei.png-204e2fca05520c73169c977f5126ed5c.bptc.ctex", "res://.godot/imported/pfadi_samariterei.png-204e2fca05520c73169c977f5126ed5c.astc.ctex"]
 
 [params]
 

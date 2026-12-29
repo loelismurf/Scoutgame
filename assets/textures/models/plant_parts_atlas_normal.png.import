@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b1nhuir784yhu"
 path.bptc="res://.godot/imported/plant_parts_atlas_normal.png-0368d80738dc8d7cd3a18c511b08a1fe.bptc.ctex"
+path.astc="res://.godot/imported/plant_parts_atlas_normal.png-0368d80738dc8d7cd3a18c511b08a1fe.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/plant_parts_atlas_normal.png"
-dest_files=["res://.godot/imported/plant_parts_atlas_normal.png-0368d80738dc8d7cd3a18c511b08a1fe.bptc.ctex"]
+dest_files=["res://.godot/imported/plant_parts_atlas_normal.png-0368d80738dc8d7cd3a18c511b08a1fe.bptc.ctex", "res://.godot/imported/plant_parts_atlas_normal.png-0368d80738dc8d7cd3a18c511b08a1fe.astc.ctex"]
 
 [params]
 

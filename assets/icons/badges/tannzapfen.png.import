@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://d2yvhfv63ncnm"
 path.bptc="res://.godot/imported/tannzapfen.png-b9045603a189a1b15ceeb12abf6dc28f.bptc.ctex"
+path.astc="res://.godot/imported/tannzapfen.png-b9045603a189a1b15ceeb12abf6dc28f.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/badges/tannzapfen.png"
-dest_files=["res://.godot/imported/tannzapfen.png-b9045603a189a1b15ceeb12abf6dc28f.bptc.ctex"]
+dest_files=["res://.godot/imported/tannzapfen.png-b9045603a189a1b15ceeb12abf6dc28f.bptc.ctex", "res://.godot/imported/tannzapfen.png-b9045603a189a1b15ceeb12abf6dc28f.astc.ctex"]
 
 [params]
 

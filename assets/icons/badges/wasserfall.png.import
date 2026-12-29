@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dunlp8gokfjc5"
 path.bptc="res://.godot/imported/wasserfall.png-70b238e18cdcefb1edb47fdda7f64192.bptc.ctex"
+path.astc="res://.godot/imported/wasserfall.png-70b238e18cdcefb1edb47fdda7f64192.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/badges/wasserfall.png"
-dest_files=["res://.godot/imported/wasserfall.png-70b238e18cdcefb1edb47fdda7f64192.bptc.ctex"]
+dest_files=["res://.godot/imported/wasserfall.png-70b238e18cdcefb1edb47fdda7f64192.bptc.ctex", "res://.godot/imported/wasserfall.png-70b238e18cdcefb1edb47fdda7f64192.astc.ctex"]
 
 [params]
 

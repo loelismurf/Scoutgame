@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://djwgplchwmjw8"
 path.bptc="res://.godot/imported/pfadi_kultur.png-789e9a14057b9d6a1e2944ad29d83015.bptc.ctex"
+path.astc="res://.godot/imported/pfadi_kultur.png-789e9a14057b9d6a1e2944ad29d83015.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/pfadi_kultur.png"
-dest_files=["res://.godot/imported/pfadi_kultur.png-789e9a14057b9d6a1e2944ad29d83015.bptc.ctex"]
+dest_files=["res://.godot/imported/pfadi_kultur.png-789e9a14057b9d6a1e2944ad29d83015.bptc.ctex", "res://.godot/imported/pfadi_kultur.png-789e9a14057b9d6a1e2944ad29d83015.astc.ctex"]
 
 [params]
 

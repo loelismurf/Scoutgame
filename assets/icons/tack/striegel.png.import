@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dng1kicd2ce3m"
 path.bptc="res://.godot/imported/striegel.png-2d27636bfd913551e7744864adbc832a.bptc.ctex"
+path.astc="res://.godot/imported/striegel.png-2d27636bfd913551e7744864adbc832a.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/striegel.png"
-dest_files=["res://.godot/imported/striegel.png-2d27636bfd913551e7744864adbc832a.bptc.ctex"]
+dest_files=["res://.godot/imported/striegel.png-2d27636bfd913551e7744864adbc832a.bptc.ctex", "res://.godot/imported/striegel.png-2d27636bfd913551e7744864adbc832a.astc.ctex"]
 
 [params]
 

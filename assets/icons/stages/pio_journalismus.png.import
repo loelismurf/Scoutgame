@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://1v0jwqw8rw5o"
 path.bptc="res://.godot/imported/pio_journalismus.png-50f591ce88d8e84cb7796d808b8d2dd6.bptc.ctex"
+path.astc="res://.godot/imported/pio_journalismus.png-50f591ce88d8e84cb7796d808b8d2dd6.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/pio_journalismus.png"
-dest_files=["res://.godot/imported/pio_journalismus.png-50f591ce88d8e84cb7796d808b8d2dd6.bptc.ctex"]
+dest_files=["res://.godot/imported/pio_journalismus.png-50f591ce88d8e84cb7796d808b8d2dd6.bptc.ctex", "res://.godot/imported/pio_journalismus.png-50f591ce88d8e84cb7796d808b8d2dd6.astc.ctex"]
 
 [params]
 

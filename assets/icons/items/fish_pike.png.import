@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b1sw5cltqdb14"
 path.bptc="res://.godot/imported/fish_pike.png-6490df397f8a157d2b25d1aa6b77accf.bptc.ctex"
+path.astc="res://.godot/imported/fish_pike.png-6490df397f8a157d2b25d1aa6b77accf.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/fish_pike.png"
-dest_files=["res://.godot/imported/fish_pike.png-6490df397f8a157d2b25d1aa6b77accf.bptc.ctex"]
+dest_files=["res://.godot/imported/fish_pike.png-6490df397f8a157d2b25d1aa6b77accf.bptc.ctex", "res://.godot/imported/fish_pike.png-6490df397f8a157d2b25d1aa6b77accf.astc.ctex"]
 
 [params]
 

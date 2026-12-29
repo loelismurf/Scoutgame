@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cbgc1f0h7khc6"
 path.bptc="res://.godot/imported/npc_luca.png-429f37009d70d55b0b53662d912d0e64.bptc.ctex"
+path.astc="res://.godot/imported/npc_luca.png-429f37009d70d55b0b53662d912d0e64.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/npc_luca.png"
-dest_files=["res://.godot/imported/npc_luca.png-429f37009d70d55b0b53662d912d0e64.bptc.ctex"]
+dest_files=["res://.godot/imported/npc_luca.png-429f37009d70d55b0b53662d912d0e64.bptc.ctex", "res://.godot/imported/npc_luca.png-429f37009d70d55b0b53662d912d0e64.astc.ctex"]
 
 [params]
 

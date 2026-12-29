@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cykvkklv8bldl"
 path.bptc="res://.godot/imported/fish_trout.png-9d179559a95138a3e204ca54310895ea.bptc.ctex"
+path.astc="res://.godot/imported/fish_trout.png-9d179559a95138a3e204ca54310895ea.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/fish_trout.png"
-dest_files=["res://.godot/imported/fish_trout.png-9d179559a95138a3e204ca54310895ea.bptc.ctex"]
+dest_files=["res://.godot/imported/fish_trout.png-9d179559a95138a3e204ca54310895ea.bptc.ctex", "res://.godot/imported/fish_trout.png-9d179559a95138a3e204ca54310895ea.astc.ctex"]
 
 [params]
 

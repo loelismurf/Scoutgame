@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://55f8rmmcejxi"
 path.bptc="res://.godot/imported/wolf_etappe_1.png-3b0f6827499a315b668d74610e307c2e.bptc.ctex"
+path.astc="res://.godot/imported/wolf_etappe_1.png-3b0f6827499a315b668d74610e307c2e.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/wolf_etappe_1.png"
-dest_files=["res://.godot/imported/wolf_etappe_1.png-3b0f6827499a315b668d74610e307c2e.bptc.ctex"]
+dest_files=["res://.godot/imported/wolf_etappe_1.png-3b0f6827499a315b668d74610e307c2e.bptc.ctex", "res://.godot/imported/wolf_etappe_1.png-3b0f6827499a315b668d74610e307c2e.astc.ctex"]
 
 [params]
 

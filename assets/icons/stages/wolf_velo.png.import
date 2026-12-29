@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://d1shdvciu0jx"
 path.bptc="res://.godot/imported/wolf_velo.png-7b20fd583d2b34b24cba8d1260e392cc.bptc.ctex"
+path.astc="res://.godot/imported/wolf_velo.png-7b20fd583d2b34b24cba8d1260e392cc.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/wolf_velo.png"
-dest_files=["res://.godot/imported/wolf_velo.png-7b20fd583d2b34b24cba8d1260e392cc.bptc.ctex"]
+dest_files=["res://.godot/imported/wolf_velo.png-7b20fd583d2b34b24cba8d1260e392cc.bptc.ctex", "res://.godot/imported/wolf_velo.png-7b20fd583d2b34b24cba8d1260e392cc.astc.ctex"]
 
 [params]
 

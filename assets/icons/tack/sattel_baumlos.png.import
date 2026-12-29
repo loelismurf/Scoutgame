@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dr10gardy4x0i"
 path.bptc="res://.godot/imported/sattel_baumlos.png-26e728e22db8f398f04ca77ebb298f3e.bptc.ctex"
+path.astc="res://.godot/imported/sattel_baumlos.png-26e728e22db8f398f04ca77ebb298f3e.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/sattel_baumlos.png"
-dest_files=["res://.godot/imported/sattel_baumlos.png-26e728e22db8f398f04ca77ebb298f3e.bptc.ctex"]
+dest_files=["res://.godot/imported/sattel_baumlos.png-26e728e22db8f398f04ca77ebb298f3e.bptc.ctex", "res://.godot/imported/sattel_baumlos.png-26e728e22db8f398f04ca77ebb298f3e.astc.ctex"]
 
 [params]
 

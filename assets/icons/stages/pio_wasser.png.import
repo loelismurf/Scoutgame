@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bnsdyglfuo0xl"
 path.bptc="res://.godot/imported/pio_wasser.png-c1127bd76ac4eaa97c0854e0df34f398.bptc.ctex"
+path.astc="res://.godot/imported/pio_wasser.png-c1127bd76ac4eaa97c0854e0df34f398.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/pio_wasser.png"
-dest_files=["res://.godot/imported/pio_wasser.png-c1127bd76ac4eaa97c0854e0df34f398.bptc.ctex"]
+dest_files=["res://.godot/imported/pio_wasser.png-c1127bd76ac4eaa97c0854e0df34f398.bptc.ctex", "res://.godot/imported/pio_wasser.png-c1127bd76ac4eaa97c0854e0df34f398.astc.ctex"]
 
 [params]
 

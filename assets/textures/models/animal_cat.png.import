@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dt1n5pmpqp6a2"
 path.bptc="res://.godot/imported/animal_cat.png-4d8c9c5b8813f15a4f1a89a720eb1475.bptc.ctex"
+path.astc="res://.godot/imported/animal_cat.png-4d8c9c5b8813f15a4f1a89a720eb1475.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/animal_cat.png"
-dest_files=["res://.godot/imported/animal_cat.png-4d8c9c5b8813f15a4f1a89a720eb1475.bptc.ctex"]
+dest_files=["res://.godot/imported/animal_cat.png-4d8c9c5b8813f15a4f1a89a720eb1475.bptc.ctex", "res://.godot/imported/animal_cat.png-4d8c9c5b8813f15a4f1a89a720eb1475.astc.ctex"]
 
 [params]
 

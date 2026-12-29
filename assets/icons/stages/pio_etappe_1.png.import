@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c8o33hb8war14"
 path.bptc="res://.godot/imported/pio_etappe_1.png-1c4d114278bf8ecb0b1fd936941d22b0.bptc.ctex"
+path.astc="res://.godot/imported/pio_etappe_1.png-1c4d114278bf8ecb0b1fd936941d22b0.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/pio_etappe_1.png"
-dest_files=["res://.godot/imported/pio_etappe_1.png-1c4d114278bf8ecb0b1fd936941d22b0.bptc.ctex"]
+dest_files=["res://.godot/imported/pio_etappe_1.png-1c4d114278bf8ecb0b1fd936941d22b0.bptc.ctex", "res://.godot/imported/pio_etappe_1.png-1c4d114278bf8ecb0b1fd936941d22b0.astc.ctex"]
 
 [params]
 

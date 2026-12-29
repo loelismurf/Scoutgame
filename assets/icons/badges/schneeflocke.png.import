@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b65ycuo1ndnuw"
 path.bptc="res://.godot/imported/schneeflocke.png-f1ec450c8b4e1023b5fe7ffa8e3379cb.bptc.ctex"
+path.astc="res://.godot/imported/schneeflocke.png-f1ec450c8b4e1023b5fe7ffa8e3379cb.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/badges/schneeflocke.png"
-dest_files=["res://.godot/imported/schneeflocke.png-f1ec450c8b4e1023b5fe7ffa8e3379cb.bptc.ctex"]
+dest_files=["res://.godot/imported/schneeflocke.png-f1ec450c8b4e1023b5fe7ffa8e3379cb.bptc.ctex", "res://.godot/imported/schneeflocke.png-f1ec450c8b4e1023b5fe7ffa8e3379cb.astc.ctex"]
 
 [params]
 

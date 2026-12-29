@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://kmiobx4xsmk2"
 path.bptc="res://.godot/imported/daytime_noon.png-5c38b815c76b43516e4e79305f063a14.bptc.ctex"
+path.astc="res://.godot/imported/daytime_noon.png-5c38b815c76b43516e4e79305f063a14.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/ui/daytime_noon.png"
-dest_files=["res://.godot/imported/daytime_noon.png-5c38b815c76b43516e4e79305f063a14.bptc.ctex"]
+dest_files=["res://.godot/imported/daytime_noon.png-5c38b815c76b43516e4e79305f063a14.bptc.ctex", "res://.godot/imported/daytime_noon.png-5c38b815c76b43516e4e79305f063a14.astc.ctex"]
 
 [params]
 

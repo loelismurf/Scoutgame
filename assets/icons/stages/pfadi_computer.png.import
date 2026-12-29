@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c3ar3fa8mrejs"
 path.bptc="res://.godot/imported/pfadi_computer.png-0cc1055ab7eb00b067abc2f2e1864858.bptc.ctex"
+path.astc="res://.godot/imported/pfadi_computer.png-0cc1055ab7eb00b067abc2f2e1864858.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/pfadi_computer.png"
-dest_files=["res://.godot/imported/pfadi_computer.png-0cc1055ab7eb00b067abc2f2e1864858.bptc.ctex"]
+dest_files=["res://.godot/imported/pfadi_computer.png-0cc1055ab7eb00b067abc2f2e1864858.bptc.ctex", "res://.godot/imported/pfadi_computer.png-0cc1055ab7eb00b067abc2f2e1864858.astc.ctex"]
 
 [params]
 

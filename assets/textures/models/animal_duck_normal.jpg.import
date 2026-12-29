@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cpg23ev3rqnts"
 path.bptc="res://.godot/imported/animal_duck_normal.jpg-ac4ad1671b94c87cadc310a248979254.bptc.ctex"
+path.astc="res://.godot/imported/animal_duck_normal.jpg-ac4ad1671b94c87cadc310a248979254.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/animal_duck_normal.jpg"
-dest_files=["res://.godot/imported/animal_duck_normal.jpg-ac4ad1671b94c87cadc310a248979254.bptc.ctex"]
+dest_files=["res://.godot/imported/animal_duck_normal.jpg-ac4ad1671b94c87cadc310a248979254.bptc.ctex", "res://.godot/imported/animal_duck_normal.jpg-ac4ad1671b94c87cadc310a248979254.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://v48nsc3nibii"
 path.bptc="res://.godot/imported/heunetz.png-082d3c6b66c495d91e0b304dd0778174.bptc.ctex"
+path.astc="res://.godot/imported/heunetz.png-082d3c6b66c495d91e0b304dd0778174.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/heunetz.png"
-dest_files=["res://.godot/imported/heunetz.png-082d3c6b66c495d91e0b304dd0778174.bptc.ctex"]
+dest_files=["res://.godot/imported/heunetz.png-082d3c6b66c495d91e0b304dd0778174.bptc.ctex", "res://.godot/imported/heunetz.png-082d3c6b66c495d91e0b304dd0778174.astc.ctex"]
 
 [params]
 

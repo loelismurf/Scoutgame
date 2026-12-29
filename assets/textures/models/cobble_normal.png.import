@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bcdga05axr2f2"
 path.bptc="res://.godot/imported/cobble_normal.png-ad57862caa75d3c3f0d8c4785e4ffc53.bptc.ctex"
+path.astc="res://.godot/imported/cobble_normal.png-ad57862caa75d3c3f0d8c4785e4ffc53.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/cobble_normal.png"
-dest_files=["res://.godot/imported/cobble_normal.png-ad57862caa75d3c3f0d8c4785e4ffc53.bptc.ctex"]
+dest_files=["res://.godot/imported/cobble_normal.png-ad57862caa75d3c3f0d8c4785e4ffc53.bptc.ctex", "res://.godot/imported/cobble_normal.png-ad57862caa75d3c3f0d8c4785e4ffc53.astc.ctex"]
 
 [params]
 

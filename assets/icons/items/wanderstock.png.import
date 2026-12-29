@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://hnny6gw66baq"
 path.bptc="res://.godot/imported/wanderstock.png-7776711cdf5c9d83b99b9f93c0db01a4.bptc.ctex"
+path.astc="res://.godot/imported/wanderstock.png-7776711cdf5c9d83b99b9f93c0db01a4.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/wanderstock.png"
-dest_files=["res://.godot/imported/wanderstock.png-7776711cdf5c9d83b99b9f93c0db01a4.bptc.ctex"]
+dest_files=["res://.godot/imported/wanderstock.png-7776711cdf5c9d83b99b9f93c0db01a4.bptc.ctex", "res://.godot/imported/wanderstock.png-7776711cdf5c9d83b99b9f93c0db01a4.astc.ctex"]
 
 [params]
 

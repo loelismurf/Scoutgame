@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bgn07ds5162j2"
 path.bptc="res://.godot/imported/haengebruecke.png-edc7ea5e7a7890b037097118749f3e42.bptc.ctex"
+path.astc="res://.godot/imported/haengebruecke.png-edc7ea5e7a7890b037097118749f3e42.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/buildings/haengebruecke.png"
-dest_files=["res://.godot/imported/haengebruecke.png-edc7ea5e7a7890b037097118749f3e42.bptc.ctex"]
+dest_files=["res://.godot/imported/haengebruecke.png-edc7ea5e7a7890b037097118749f3e42.bptc.ctex", "res://.godot/imported/haengebruecke.png-edc7ea5e7a7890b037097118749f3e42.astc.ctex"]
 
 [params]
 

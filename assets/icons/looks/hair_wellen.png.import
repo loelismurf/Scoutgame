@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cmjjtwe0scfqq"
 path.bptc="res://.godot/imported/hair_wellen.png-08ab30c998894815a57b5e353a32fd5a.bptc.ctex"
+path.astc="res://.godot/imported/hair_wellen.png-08ab30c998894815a57b5e353a32fd5a.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/looks/hair_wellen.png"
-dest_files=["res://.godot/imported/hair_wellen.png-08ab30c998894815a57b5e353a32fd5a.bptc.ctex"]
+dest_files=["res://.godot/imported/hair_wellen.png-08ab30c998894815a57b5e353a32fd5a.bptc.ctex", "res://.godot/imported/hair_wellen.png-08ab30c998894815a57b5e353a32fd5a.astc.ctex"]
 
 [params]
 

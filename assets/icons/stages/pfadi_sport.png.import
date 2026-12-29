@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://6d2vy263t2e6"
 path.bptc="res://.godot/imported/pfadi_sport.png-6714aab5c5464354c4d3a5d27e146e0f.bptc.ctex"
+path.astc="res://.godot/imported/pfadi_sport.png-6714aab5c5464354c4d3a5d27e146e0f.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/pfadi_sport.png"
-dest_files=["res://.godot/imported/pfadi_sport.png-6714aab5c5464354c4d3a5d27e146e0f.bptc.ctex"]
+dest_files=["res://.godot/imported/pfadi_sport.png-6714aab5c5464354c4d3a5d27e146e0f.bptc.ctex", "res://.godot/imported/pfadi_sport.png-6714aab5c5464354c4d3a5d27e146e0f.astc.ctex"]
 
 [params]
 

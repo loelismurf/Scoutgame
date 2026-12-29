@@ -4,15 +4,16 @@ importer="2d_array_texture"
 type="CompressedTexture2DArray"
 uid="uid://dhjci2ngcyuyf"
 path.bptc="res://.godot/imported/terrain_albedo_height.webp-e3476eef95b59d6ce330bbf3ebda7c5a.bptc.ctexarray"
+path.astc="res://.godot/imported/terrain_albedo_height.webp-e3476eef95b59d6ce330bbf3ebda7c5a.astc.ctexarray"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/terrain/terrain_albedo_height.webp"
-dest_files=["res://.godot/imported/terrain_albedo_height.webp-e3476eef95b59d6ce330bbf3ebda7c5a.bptc.ctexarray"]
+dest_files=["res://.godot/imported/terrain_albedo_height.webp-e3476eef95b59d6ce330bbf3ebda7c5a.bptc.ctexarray", "res://.godot/imported/terrain_albedo_height.webp-e3476eef95b59d6ce330bbf3ebda7c5a.astc.ctexarray"]
 
 [params]
 

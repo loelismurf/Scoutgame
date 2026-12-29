@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://d0gn1wmaemuai"
 path.bptc="res://.godot/imported/npc_villager.png-d11b486fc50cf72b58d969a5bde02e77.bptc.ctex"
+path.astc="res://.godot/imported/npc_villager.png-d11b486fc50cf72b58d969a5bde02e77.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/npc_villager.png"
-dest_files=["res://.godot/imported/npc_villager.png-d11b486fc50cf72b58d969a5bde02e77.bptc.ctex"]
+dest_files=["res://.godot/imported/npc_villager.png-d11b486fc50cf72b58d969a5bde02e77.bptc.ctex", "res://.godot/imported/npc_villager.png-d11b486fc50cf72b58d969a5bde02e77.astc.ctex"]
 
 [params]
 

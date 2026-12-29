@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://d1k42s6sdww5d"
 path.bptc="res://.godot/imported/emote_wave.png-1ac42ef5f0723d118239460454c11b29.bptc.ctex"
+path.astc="res://.godot/imported/emote_wave.png-1ac42ef5f0723d118239460454c11b29.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/ui/emote_wave.png"
-dest_files=["res://.godot/imported/emote_wave.png-1ac42ef5f0723d118239460454c11b29.bptc.ctex"]
+dest_files=["res://.godot/imported/emote_wave.png-1ac42ef5f0723d118239460454c11b29.bptc.ctex", "res://.godot/imported/emote_wave.png-1ac42ef5f0723d118239460454c11b29.astc.ctex"]
 
 [params]
 

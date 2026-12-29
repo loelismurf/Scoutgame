@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://4jgrrdmouced"
 path.bptc="res://.godot/imported/emote_scout_salute.png-a850ed260f9140016693d3ead5486e84.bptc.ctex"
+path.astc="res://.godot/imported/emote_scout_salute.png-a850ed260f9140016693d3ead5486e84.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/ui/emote_scout_salute.png"
-dest_files=["res://.godot/imported/emote_scout_salute.png-a850ed260f9140016693d3ead5486e84.bptc.ctex"]
+dest_files=["res://.godot/imported/emote_scout_salute.png-a850ed260f9140016693d3ead5486e84.bptc.ctex", "res://.godot/imported/emote_scout_salute.png-a850ed260f9140016693d3ead5486e84.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b3o4hhskosiln"
 path.bptc="res://.godot/imported/npc_zbinden_kid.png-f5cbaf73bf6655b315444f05a1dcffa7.bptc.ctex"
+path.astc="res://.godot/imported/npc_zbinden_kid.png-f5cbaf73bf6655b315444f05a1dcffa7.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/npc_zbinden_kid.png"
-dest_files=["res://.godot/imported/npc_zbinden_kid.png-f5cbaf73bf6655b315444f05a1dcffa7.bptc.ctex"]
+dest_files=["res://.godot/imported/npc_zbinden_kid.png-f5cbaf73bf6655b315444f05a1dcffa7.bptc.ctex", "res://.godot/imported/npc_zbinden_kid.png-f5cbaf73bf6655b315444f05a1dcffa7.astc.ctex"]
 
 [params]
 

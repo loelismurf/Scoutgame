@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dd0aijnhdbq2v"
 path.bptc="res://.godot/imported/liste.png-ad615da2638018621461c4d8dd734ad2.bptc.ctex"
+path.astc="res://.godot/imported/liste.png-ad615da2638018621461c4d8dd734ad2.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/badges/liste.png"
-dest_files=["res://.godot/imported/liste.png-ad615da2638018621461c4d8dd734ad2.bptc.ctex"]
+dest_files=["res://.godot/imported/liste.png-ad615da2638018621461c4d8dd734ad2.bptc.ctex", "res://.godot/imported/liste.png-ad615da2638018621461c4d8dd734ad2.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://6vhuvwrjk5u5"
 path.bptc="res://.godot/imported/lagertor.png-6682e20e3c9cc6edba5a1ac73f8d8c6f.bptc.ctex"
+path.astc="res://.godot/imported/lagertor.png-6682e20e3c9cc6edba5a1ac73f8d8c6f.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/buildings/lagertor.png"
-dest_files=["res://.godot/imported/lagertor.png-6682e20e3c9cc6edba5a1ac73f8d8c6f.bptc.ctex"]
+dest_files=["res://.godot/imported/lagertor.png-6682e20e3c9cc6edba5a1ac73f8d8c6f.bptc.ctex", "res://.godot/imported/lagertor.png-6682e20e3c9cc6edba5a1ac73f8d8c6f.astc.ctex"]
 
 [params]
 

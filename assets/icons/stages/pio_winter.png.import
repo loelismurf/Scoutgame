@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://csme2nrhvpidr"
 path.bptc="res://.godot/imported/pio_winter.png-e9a356243f9c648674fdbb0ceb987ffe.bptc.ctex"
+path.astc="res://.godot/imported/pio_winter.png-e9a356243f9c648674fdbb0ceb987ffe.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/pio_winter.png"
-dest_files=["res://.godot/imported/pio_winter.png-e9a356243f9c648674fdbb0ceb987ffe.bptc.ctex"]
+dest_files=["res://.godot/imported/pio_winter.png-e9a356243f9c648674fdbb0ceb987ffe.bptc.ctex", "res://.godot/imported/pio_winter.png-e9a356243f9c648674fdbb0ceb987ffe.astc.ctex"]
 
 [params]
 

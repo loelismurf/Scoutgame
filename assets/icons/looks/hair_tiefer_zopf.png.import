@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cm1mqk7kjp4u5"
 path.bptc="res://.godot/imported/hair_tiefer_zopf.png-6a2e109736daa25f616909e3d74753c8.bptc.ctex"
+path.astc="res://.godot/imported/hair_tiefer_zopf.png-6a2e109736daa25f616909e3d74753c8.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/looks/hair_tiefer_zopf.png"
-dest_files=["res://.godot/imported/hair_tiefer_zopf.png-6a2e109736daa25f616909e3d74753c8.bptc.ctex"]
+dest_files=["res://.godot/imported/hair_tiefer_zopf.png-6a2e109736daa25f616909e3d74753c8.bptc.ctex", "res://.godot/imported/hair_tiefer_zopf.png-6a2e109736daa25f616909e3d74753c8.astc.ctex"]
 
 [params]
 

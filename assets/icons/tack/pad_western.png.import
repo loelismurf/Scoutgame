@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cakxnad5t8xo3"
 path.bptc="res://.godot/imported/pad_western.png-bf9519f44067d7fc2c5197cb0429127c.bptc.ctex"
+path.astc="res://.godot/imported/pad_western.png-bf9519f44067d7fc2c5197cb0429127c.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/pad_western.png"
-dest_files=["res://.godot/imported/pad_western.png-bf9519f44067d7fc2c5197cb0429127c.bptc.ctex"]
+dest_files=["res://.godot/imported/pad_western.png-bf9519f44067d7fc2c5197cb0429127c.bptc.ctex", "res://.godot/imported/pad_western.png-bf9519f44067d7fc2c5197cb0429127c.astc.ctex"]
 
 [params]
 

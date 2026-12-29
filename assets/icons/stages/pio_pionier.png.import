@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://38ksxa48m1c2"
 path.bptc="res://.godot/imported/pio_pionier.png-778f891c43e3f9f299d7607630eba3ca.bptc.ctex"
+path.astc="res://.godot/imported/pio_pionier.png-778f891c43e3f9f299d7607630eba3ca.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/pio_pionier.png"
-dest_files=["res://.godot/imported/pio_pionier.png-778f891c43e3f9f299d7607630eba3ca.bptc.ctex"]
+dest_files=["res://.godot/imported/pio_pionier.png-778f891c43e3f9f299d7607630eba3ca.bptc.ctex", "res://.godot/imported/pio_pionier.png-778f891c43e3f9f299d7607630eba3ca.astc.ctex"]
 
 [params]
 

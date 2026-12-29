@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bxh1hktaijnfm"
 path.bptc="res://.godot/imported/pio_kunst.png-d981824d8884e1600e663489ee89dfa2.bptc.ctex"
+path.astc="res://.godot/imported/pio_kunst.png-d981824d8884e1600e663489ee89dfa2.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/pio_kunst.png"
-dest_files=["res://.godot/imported/pio_kunst.png-d981824d8884e1600e663489ee89dfa2.bptc.ctex"]
+dest_files=["res://.godot/imported/pio_kunst.png-d981824d8884e1600e663489ee89dfa2.bptc.ctex", "res://.godot/imported/pio_kunst.png-d981824d8884e1600e663489ee89dfa2.astc.ctex"]
 
 [params]
 

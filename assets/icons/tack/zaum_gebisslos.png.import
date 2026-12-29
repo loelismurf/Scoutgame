@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bylxhblrj3oj1"
 path.bptc="res://.godot/imported/zaum_gebisslos.png-a3e6c623e233bf6c8dc51611b7c547b9.bptc.ctex"
+path.astc="res://.godot/imported/zaum_gebisslos.png-a3e6c623e233bf6c8dc51611b7c547b9.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/zaum_gebisslos.png"
-dest_files=["res://.godot/imported/zaum_gebisslos.png-a3e6c623e233bf6c8dc51611b7c547b9.bptc.ctex"]
+dest_files=["res://.godot/imported/zaum_gebisslos.png-a3e6c623e233bf6c8dc51611b7c547b9.bptc.ctex", "res://.godot/imported/zaum_gebisslos.png-a3e6c623e233bf6c8dc51611b7c547b9.astc.ctex"]
 
 [params]
 

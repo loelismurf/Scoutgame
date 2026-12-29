@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c2j7dvdvhd70j"
 path.bptc="res://.godot/imported/heidelbeeren.png-e8179aef330b6cf5993dce17086ded6a.bptc.ctex"
+path.astc="res://.godot/imported/heidelbeeren.png-e8179aef330b6cf5993dce17086ded6a.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/badges/heidelbeeren.png"
-dest_files=["res://.godot/imported/heidelbeeren.png-e8179aef330b6cf5993dce17086ded6a.bptc.ctex"]
+dest_files=["res://.godot/imported/heidelbeeren.png-e8179aef330b6cf5993dce17086ded6a.bptc.ctex", "res://.godot/imported/heidelbeeren.png-e8179aef330b6cf5993dce17086ded6a.astc.ctex"]
 
 [params]
 

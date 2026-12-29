@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dshiok0hhxxfq"
 path.bptc="res://.godot/imported/rover_uebermittlung.png-20e7e6169a5b17ab3823f71e562aa3d0.bptc.ctex"
+path.astc="res://.godot/imported/rover_uebermittlung.png-20e7e6169a5b17ab3823f71e562aa3d0.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/rover_uebermittlung.png"
-dest_files=["res://.godot/imported/rover_uebermittlung.png-20e7e6169a5b17ab3823f71e562aa3d0.bptc.ctex"]
+dest_files=["res://.godot/imported/rover_uebermittlung.png-20e7e6169a5b17ab3823f71e562aa3d0.bptc.ctex", "res://.godot/imported/rover_uebermittlung.png-20e7e6169a5b17ab3823f71e562aa3d0.astc.ctex"]
 
 [params]
 

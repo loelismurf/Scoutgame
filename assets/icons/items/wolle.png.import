@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://r46noy8rparw"
 path.bptc="res://.godot/imported/wolle.png-4401545bd236850401a8c82424a760cf.bptc.ctex"
+path.astc="res://.godot/imported/wolle.png-4401545bd236850401a8c82424a760cf.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/wolle.png"
-dest_files=["res://.godot/imported/wolle.png-4401545bd236850401a8c82424a760cf.bptc.ctex"]
+dest_files=["res://.godot/imported/wolle.png-4401545bd236850401a8c82424a760cf.bptc.ctex", "res://.godot/imported/wolle.png-4401545bd236850401a8c82424a760cf.astc.ctex"]
 
 [params]
 

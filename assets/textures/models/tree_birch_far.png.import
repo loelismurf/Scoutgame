@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ci5ghu0cypobk"
 path.bptc="res://.godot/imported/tree_birch_far.png-4c45a5f48a8fff6e1c08e099a567f62e.bptc.ctex"
+path.astc="res://.godot/imported/tree_birch_far.png-4c45a5f48a8fff6e1c08e099a567f62e.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/tree_birch_far.png"
-dest_files=["res://.godot/imported/tree_birch_far.png-4c45a5f48a8fff6e1c08e099a567f62e.bptc.ctex"]
+dest_files=["res://.godot/imported/tree_birch_far.png-4c45a5f48a8fff6e1c08e099a567f62e.bptc.ctex", "res://.godot/imported/tree_birch_far.png-4c45a5f48a8fff6e1c08e099a567f62e.astc.ctex"]
 
 [params]
 

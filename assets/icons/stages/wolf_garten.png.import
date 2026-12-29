@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bfxnq4mlv841m"
 path.bptc="res://.godot/imported/wolf_garten.png-bff94f808227e23d8804d79d75e9cc07.bptc.ctex"
+path.astc="res://.godot/imported/wolf_garten.png-bff94f808227e23d8804d79d75e9cc07.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/wolf_garten.png"
-dest_files=["res://.godot/imported/wolf_garten.png-bff94f808227e23d8804d79d75e9cc07.bptc.ctex"]
+dest_files=["res://.godot/imported/wolf_garten.png-bff94f808227e23d8804d79d75e9cc07.bptc.ctex", "res://.godot/imported/wolf_garten.png-bff94f808227e23d8804d79d75e9cc07.astc.ctex"]
 
 [params]
 

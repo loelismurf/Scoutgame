@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bcghcestxr6s"
 path.bptc="res://.godot/imported/schilfmatte.png-c1e52c7921b05fda784740fdc622e51c.bptc.ctex"
+path.astc="res://.godot/imported/schilfmatte.png-c1e52c7921b05fda784740fdc622e51c.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/schilfmatte.png"
-dest_files=["res://.godot/imported/schilfmatte.png-c1e52c7921b05fda784740fdc622e51c.bptc.ctex"]
+dest_files=["res://.godot/imported/schilfmatte.png-c1e52c7921b05fda784740fdc622e51c.bptc.ctex", "res://.godot/imported/schilfmatte.png-c1e52c7921b05fda784740fdc622e51c.astc.ctex"]
 
 [params]
 

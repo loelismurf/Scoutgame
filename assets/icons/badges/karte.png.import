@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ru6utdd1wn3v"
 path.bptc="res://.godot/imported/karte.png-1c563d01ba08b36c262650fcf39a483c.bptc.ctex"
+path.astc="res://.godot/imported/karte.png-1c563d01ba08b36c262650fcf39a483c.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/badges/karte.png"
-dest_files=["res://.godot/imported/karte.png-1c563d01ba08b36c262650fcf39a483c.bptc.ctex"]
+dest_files=["res://.godot/imported/karte.png-1c563d01ba08b36c262650fcf39a483c.bptc.ctex", "res://.godot/imported/karte.png-1c563d01ba08b36c262650fcf39a483c.astc.ctex"]
 
 [params]
 
