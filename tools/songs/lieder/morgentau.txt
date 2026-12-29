@@ -1,0 +1,13 @@
+{id: morgentau}
+{title: Morgentau}
+{description: Für alle, die vor dem Wecker wach sind.}
+{book: grundlieder}
+{order: 3}
+{tempo: 96}
+{pattern: S - S S}
+{xp: 15}
+{source: Für dieses Spiel geschrieben}
+{rights: eigenes Werk}
+{melody: G3 H3 D4 H3 G4:2 D4:2 C4 A3 D4 A3 H3:2 G3:2 G3 H3 D4 E4 D4:2 H3:2 A3 H3 A3 D3 G3:3}
+[G] [G] [D7] [G]
+[Em] [G] [D] [G]

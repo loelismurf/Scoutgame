@@ -299,9 +299,9 @@ func archery(hits: PackedVector2Array) -> void:
 	_simple_action(&"archery", [hits])
 
 
-## Ein Lied gespielt: so viele Töne getroffen.
-func song(song_id: String, hit_count: int) -> void:
-	_simple_action(&"song", [song_id, hit_count])
+## Ein Lied gespielt: so viele Töne getroffen. with_chords = mit Griffen aus dem Rondo.
+func song(song_id: String, hit_count: int, with_chords: bool = false) -> void:
+	_simple_action(&"song", [song_id, hit_count, with_chords])
 
 
 ## Lager planen und starten (Lagerplanungs-Tafel): action = select, block, suggest, start, cancel,
@@ -792,9 +792,9 @@ func _run_action(player_id: int, action: StringName, args: Array) -> RequestResu
 				return refused
 			return Server.leisure.request_archery(player_id, args[0])
 		&"song":
-			if args.size() != 2 or not args[0] is String or not args[1] is int:
+			if args.size() != 3 or not args[0] is String or not args[1] is int or not args[2] is bool:
 				return refused
-			return Server.leisure.request_song(player_id, args[0], args[1])
+			return Server.leisure.request_song(player_id, args[0], args[1], args[2])
 		&"camp":
 			if args.size() != 2 or not args[0] is String or not args[1] is Array:
 				return refused

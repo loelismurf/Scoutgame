@@ -32,6 +32,7 @@ const HANDBOOK_DIR: String = "res://data/handbook/"
 const KNOTS_DIR: String = "res://data/knots/"
 const FISH_DIR: String = "res://data/fish/"
 const SONGS_DIR: String = "res://data/songs/"
+const CHORDS_DIR: String = "res://data/chords/"
 const LEISURE_PATH: String = "res://data/balancing/leisure.tres"
 const FIRE_GAME_PATH: String = "res://data/minigames/feuer.tres"
 const DISCOVERIES_DIR: String = "res://data/discoveries/"
@@ -141,6 +142,7 @@ var _handbook: Dictionary = {}
 var _discoveries: Dictionary = {}
 var _fish: Dictionary = {}
 var _songs: Dictionary = {}
+var _chords: Dictionary = {}
 var _camp_types: Dictionary = {}
 var _camp_templates: Dictionary = {}
 var _camp_duties: Dictionary = {}
@@ -211,6 +213,7 @@ func reload() -> void:
 	_discoveries = _load_by_id(DISCOVERIES_DIR)
 	_fish = _load_by_id(FISH_DIR)
 	_songs = _load_by_id(SONGS_DIR)
+	_chords = _load_by_id(CHORDS_DIR)
 	leisure = load(LEISURE_PATH) as LeisureConfig
 	_load_camps()
 	_chapters.clear()
@@ -306,6 +309,17 @@ func get_all_songs() -> Array[SongData]:
 	var result: Array[SongData] = []
 	result.assign(_songs.values())
 	result.sort_custom(func(a: SongData, b: SongData) -> bool: return a.order < b.order)
+	return result
+
+
+func get_chord(id: String) -> ChordData:
+	return _chords.get(id) as ChordData
+
+
+func get_all_chords() -> Array[ChordData]:
+	var result: Array[ChordData] = []
+	result.assign(_chords.values())
+	result.sort_custom(func(a: ChordData, b: ChordData) -> bool: return a.order < b.order)
 	return result
 
 

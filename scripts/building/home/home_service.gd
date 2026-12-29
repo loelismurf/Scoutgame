@@ -64,9 +64,11 @@ static func _times(costs: Array[ItemAmount], factor: float) -> Array[ItemAmount]
 	return amounts(result)
 
 
-## Kann diese Person die Aufgabe jetzt beginnen? Wie QuestLog.can_accept, dazu das Grundstück (QuestData.needs_own_plot).
+## Kann diese Person die Aufgabe jetzt beginnen? Wie QuestLog.can_accept, dazu das Grundstück (QuestData.needs_own_plot)
+## und der Gegenstand, den man erst freispielt (needs_item).
 static func can_accept(tree: SceneTree, state: PlayerState, quest: QuestData) -> bool:
 	return state.quest_log.can_accept(quest) \
+		and (quest.needs_item == null or state.progression.is_unlocked(quest.needs_item)) \
 		and (not quest.needs_own_plot or plot_of(tree, Permissions.player_owner(state.account_id)) != null)
 
 

@@ -83,6 +83,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/landmarks/gumpe_steine.tscn" id="lm_gumpe_steine"]
 [ext_resource type="PackedScene" path="res://scenes/world/landmarks/rastbank.tscn" id="lm_rastbank"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/camp/shelter.tscn" id="b_shelter"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_rondo.tscn" id="task_rondo"]
 [ext_resource type="PackedScene" path="res://scenes/world/landmarks/steinmann.tscn" id="lm_steinmann"]
 [ext_resource type="PackedScene" path="res://scenes/world/landmarks/wegweiser.tscn" id="lm_wegweiser"]
 [ext_resource type="PackedScene" path="res://scenes/world/places/fuchsenrueti.tscn" id="fuchsenrueti"]
@@ -726,6 +727,9 @@ shape = SubResource("BoxShape3D_lookout_area")
 position = Vector3(29, 0, -13.4)
 rotation_degrees = Vector3(0, 170, 0)
 metadata/keep_clear_radius = 4.0
+
+[node name="Rondo" parent="UnterstandFalkenhuegel" instance=ExtResource("task_rondo")]
+position = Vector3(0.82, 0.48, 0.43)
 
 [node name="Nature" type="Node3D" parent="."]
 editor_description = "Einzelne grosse Naturobjekte, von Hand gesetzt (sie halten den Wald um sich frei)."

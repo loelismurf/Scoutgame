@@ -187,25 +187,59 @@ func request_archery(player_id: int, hits: PackedVector2Array) -> RequestResult:
 
 # ---------------------------------------------------------------------------------------------- Musik
 
-## hit_count: so viele Töne wurden getroffen.
-func request_song(player_id: int, song_id: String, hit_count: int) -> RequestResult:
+## hit_count: so viele Töne wurden getroffen. with_chords = fortgeschrittener Modus mit Griffen, dafür braucht es das Rondo.
+func request_song(player_id: int, song_id: String, hit_count: int, with_chords: bool = false) -> RequestResult:
 	var state: PlayerState = _server.get_state(player_id)
 	var song: SongData = GameData.get_song(song_id)
-	if state == null or song == null or hit_count < 0 or hit_count > song.notes.size():
+	var total: int = 0 if song == null else (song.strokes.size() if with_chords else song.notes.size())
+	if state == null or total == 0 or hit_count < 0 or hit_count > total:
 		return RequestResult.failure("Dieses Lied gibt es nicht.")
 	if not may_play_music(state, _server._is_near_group(player_id, SongSpot.GROUP), _server._is_near_station(player_id, "feuerstelle")):
 		return _server._fail(player_id, "Musik machst du an einem Feuer, mit deiner Gitarre.")
-	var share: int = roundi(100.0 * hit_count / song.notes.size())
+	if (with_chords or song.in_songbook) and not has_songbook(state):
+		return _server._fail(player_id, "Dafür brauchst du dein Rondo.")
+	var share: int = roundi(100.0 * hit_count / total)
 	if share < config().song_done_from * 100.0:
 		return _server._fail(player_id, "Das war noch etwas holprig – versuch es nochmals.")
-	var first_time: bool = state.progression.get_stat("song:" + song_id) == 0
-	_server.raise_stat(player_id, "song:" + song_id, share)
+	var key: String = stat_key(song_id, with_chords)
+	var first_time: bool = state.progression.get_stat(key) == 0
+	_server.raise_stat(player_id, key, share)
 	_server.count_stat(player_id, "songs_played")
-	if first_time:
-		_server.count_stat(player_id, "songs_learned")
-	_server.grant_xp(player_id, state.progression.repeat_xp("song:" + song_id, song.reward_xp, ServerTime.week_index(), first_time), MUSIC_SKILLS)
+	_count_learned(player_id, state)
+	var xp: int = roundi(song.reward_xp * (config().advanced_xp_factor if with_chords else 1.0))
+	_server.grant_xp(player_id, state.progression.repeat_xp(key, xp, ServerTime.week_index(), first_time), MUSIC_SKILLS)
 	_server._process_quest_event(player_id, QuestEvent.new(QuestEvent.MINIGAME_DONE, "song:" + song_id))
+	if with_chords:
+		_server._process_quest_event(player_id, QuestEvent.new(QuestEvent.MINIGAME_DONE, "chords:" + song_id))
 	return RequestResult.success()
+
+
+## Unter diesem Zähler steht das beste Ergebnis in Prozent.
+static func stat_key(song_id: String, with_chords: bool) -> String:
+	return ("chords:" if with_chords else "song:") + song_id
+
+
+static func has_songbook(state: PlayerState) -> bool:
+	return state.inventory.count(GameData.leisure.songbook.id) > 0
+
+
+## Kann man das Lied (ab song_learned_from), egal in welchem Modus?
+static func is_learned(progression: Progression, song_id: String) -> bool:
+	var best: int = maxi(progression.get_stat(stat_key(song_id, false)), progression.get_stat(stat_key(song_id, true)))
+	return best >= roundi(GameData.leisure.song_learned_from * 100.0)
+
+
+# Gezählt wird immer neu statt eins dazu: So zählt jedes Lied genau einmal, auch mit älteren Spielständen.
+func _count_learned(player_id: int, state: PlayerState) -> void:
+	var songbook: ItemData = config().songbook
+	var had_unlocked: bool = state.progression.is_unlocked(songbook)
+	var learned: int = 0
+	for song: SongData in GameData.get_all_songs():
+		if is_learned(state.progression, song.id):
+			learned += 1
+	_server.raise_stat(player_id, "songs_learned", learned)
+	if not had_unlocked and state.progression.is_unlocked(songbook):
+		_server._notify(player_id, tr("Du kannst alle Grundlieder! Jetzt bist du bereit für das Rondo. Frag Ayla danach."))
 
 
 ## Am Platz mit der Leihgitarre immer, an jedem anderen Feuer mit der eigenen.

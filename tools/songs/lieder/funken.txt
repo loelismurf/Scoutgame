@@ -1,0 +1,12 @@
+{id: funken}
+{title: Funken}
+{description: Vier leere Saiten, zum Warmwerden.}
+{book: grundlieder}
+{order: 1}
+{tempo: 72}
+{pattern: S - S -}
+{xp: 12}
+{source: Für dieses Spiel geschrieben}
+{rights: eigenes Werk}
+{melody: G2 D3 A3 E4 A3 D3 G2:2 G2 D3 A3 E4 E4 A3 G2:2}
+[G] [D] [G] [Em:2] [G:2]

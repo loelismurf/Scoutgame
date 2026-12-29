@@ -2018,3 +2018,14 @@ Vorlage für neue Einträge:
 - **«Alles gelöst»** heisst: alle 27 Abzeichen der Wolfstufe (danach je 28). Der Anteil ist ein Wert (`stage_up_share`), falls das im Spieltest zu lang wird.
 - **Zähler laufen immer mit.** Sonst müsste man dieselben Beeren pro Stufe neu pflücken, und nichts soll verfallen.
 - Folgen: Alte Spielstände beginnen in der Wolfstufe, verdiente Abzeichen und beantwortete Fragen bleiben. Die Uniform bleibt frei wählbar (E-137).
+
+## E-158: Rondo, Spielen mit Griffen und Lieder-Import
+
+- Datum: 2026-12-29
+- Anlass (Entwickler, dritte Liste aus dem Spieltest): Das Rondo soll man finden oder kaufen, sobald man die Lieder kann. Dann spielt man wie auf einer echten Gitarre. Lieder und Griffe kommen später als Scans.
+- **Zwei Modi:** Der bisherige bleibt unverändert als «Einfach». «Mit Griffen» hat sechs Saiten, wählbare Griffe, Zupfen und Anschlagen.
+- **90 % gilt als gelernt**, 60 % bleibt «gelungen» für Aufgaben. Sonst würde die Hauptgeschichte (Lied im Kapitel 7) plötzlich viel schwerer. `songs_learned` wird jetzt immer neu gezählt statt hochgezählt.
+- **Freischalten über Daten:** `ItemData.needs_stat` und `QuestData.needs_item`, geprüft auf dem Server. Damit lassen sich später auch andere Gegenstände freispielen.
+- **Quelle der Lieder sind Textdateien** (`tools/songs/`), angelehnt an ChordPro, das viele Liederprogramme kennen. Das Werkzeug prüft Griffe rechnerisch und schreibt nur, wenn alles stimmt. Es ersetzt `tools/data/make_song_data.py`; die fünf Melodien sind unverändert übernommen.
+- **Rechte:** Ohne `source` und `rights` kein Import. Scans bleiben ausserhalb des Repositorys.
+- Folgen: Vier neue Saitenklänge (gerechnet). Neue Lieder brauchen keinen Code.

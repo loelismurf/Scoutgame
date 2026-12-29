@@ -1,0 +1,42 @@
+# Gitarrengriffe: Name, dann ein Zeichen pro Saite von der tiefen E- zur hohen e-Saite.
+# x = klingt nicht, 0 = leere Saite, 1–9 = Bund. Ab dem 10. Bund mit Kommas schreiben: x,10,12,12,11,10
+# Schweizer Schreibweise: H ist der Ton unter C, B liegt einen Halbton tiefer. Die Reihenfolge hier ist auch die Reihenfolge im Spiel.
+# Das Import-Werkzeug rechnet nach, ob alle Töne zum Griff gehören, und meldet Tippfehler.
+G       320003
+C       x32010
+D       xx0232
+Em      022000
+Am      x02210
+E       022100
+A       x02220
+Dm      xx0231
+F       133211
+H7      x21202
+D7      xx0212
+G7      320001
+A7      x02020
+E7      020100
+C7      x32310
+Hm      x24432
+H       x24442
+B       x13331
+Bm      x13321
+F#m     244222
+F#      244322
+C#m     x46654
+C#      x46664
+G#m     466444
+Gm      355333
+Cm      x35543
+Fm      133111
+Eb      xx1343
+Ab      466544
+Em7     022030
+Am7     x02010
+Dm7     xx0211
+Cmaj7   x32000
+Fmaj7   xx3210
+Dsus4   xx0233
+Asus4   x02230
+Esus4   022200
+Gsus4   330013

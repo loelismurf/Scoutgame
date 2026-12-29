@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="interact"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/minigame_objective.gd" id="minigame"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+[ext_resource type="Resource" path="res://data/items/rondo.tres" id="rondo"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("interact")
+description = "Such das Rondo im Unterstand auf dem Falkenhügel"
+reminder = "Der Unterstand steht oben auf dem Falkenhügel, bei der Aussicht. Auf der Bank müsste das Rondo noch liegen."
+interaction_id = "rondo_finden"
+grant_item = ExtResource("rondo")
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("minigame")
+description = "Spiel am Feuer ein Lied mit Griffen"
+reminder = "Setz dich mit dem Rondo ans Feuer und stell oben auf «Mit Griffen» um. «Funken» braucht nur drei Griffe."
+minigame_id = "chords:*"
+amount = 1
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("talk")
+description = "Erzähl Ayla davon"
+npc_id = "npc_ayla"
+
+[resource]
+script = ExtResource("quest")
+id = "side_rondo"
+title = "Das vergessene Rondo"
+description = "Ayla hat ihr Liederbuch beim letzten Singen im Unterstand auf dem Falkenhügel liegen lassen."
+category = "side"
+giver_npc_id = "npc_ayla"
+offer_text = "Du kannst ja alle unsere Lieder auswendig! Dann ist es Zeit für das Rondo, da stehen die richtigen Griffe drin. Meines habe ich beim letzten Singen im Unterstand auf dem Falkenhügel vergessen. Wenn du es holst, gehört es dir."
+completion_text = "Das tut in den Fingern weh, nicht? Nach einer Woche spürst du nichts mehr. Und es klingt jetzt schon nach Lagerfeuer!"
+required_quests = Array[String](["side_lagerlied"])
+needs_item = ExtResource("rondo")
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
+reward_xp = 60
+reward_skills = Array[String](["kreativitaet"])
+reward_batzen = 20

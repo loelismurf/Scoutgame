@@ -37,8 +37,13 @@ func refresh() -> void:
 		buy_grid.add_child(ItemIcon.with_label(item, ICON_SIZE, _cell(item.display_name, item.description)))
 		buy_grid.add_child(_cell(tr("%d Batzen") % item.buy_price, ""))
 		var button := Button.new()
+		button.name = "Buy_" + item.id
 		button.text = "Kaufen"
-		button.disabled = state.progression.batzen < item.buy_price
+		var is_unlocked: bool = state.progression.is_unlocked(item)
+		button.disabled = state.progression.batzen < item.buy_price or not is_unlocked
+		if not is_unlocked:
+			button.text = "Noch nicht"
+			button.tooltip_text = item.needs_text
 		button.pressed.connect(Client.buy.bind(_shop.id, item.id, 1))
 		buy_grid.add_child(button)
 	add_content(buy_grid)

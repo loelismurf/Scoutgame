@@ -856,6 +856,8 @@ func request_buy(player_id: int, shop_id: String, item_id: String, amount: int) 
 		return RequestResult.failure("Das gibt es hier nicht.")
 	if not _is_near_npc(player_id, shop.npc_id):
 		return _fail(player_id, "Du musst im Laden sein.")
+	if not state.progression.is_unlocked(item):
+		return _fail(player_id, tr(item.needs_text))
 	var price: int = item.buy_price * amount
 	if state.progression.batzen < price:
 		return _fail(player_id, tr("Dafür reichen deine Batzen nicht (%d nötig).") % price)

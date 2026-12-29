@@ -27,9 +27,9 @@ func before_all() -> void:
 
 func _all_story_quests() -> Array:
 	# Knotenkunde: test_minigames.gd, Seilbrücke: test_coop.gd, Glocke: test_diving.gd, Hof: test_farm.gd, Talrand: test_villages.gd,
-	# Freizeit: test_leisure.gd, Fuchsenrüti: test_open_camps.gd
+	# Freizeit: test_leisure.gd, Rondo: test_songbook.gd, Fuchsenrüti: test_open_camps.gd
 	var ids: Array = ["side_knotenkunde", "side_seilbruecke", "side_seeglocke", "side_stallhilfe", "side_ferkel", "side_wolle", "side_nero",
-		"scout_talrand", "side_erster_fang", "side_ruhige_hand", "side_lagerlied", "side_rudelsamstag",
+		"scout_talrand", "side_erster_fang", "side_ruhige_hand", "side_lagerlied", "side_rondo", "side_rudelsamstag",
 		"side_fuchsenrueti"]
 	for chapter: StoryChapterData in GameData.get_story_chapters():
 		ids.append_array(chapter.quest_ids)

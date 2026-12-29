@@ -6,7 +6,7 @@
 # Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
 # Mit -- --grafik=ultra (oder hoch, sehr_niedrig …) gilt dieses Grafikprofil; die echten Einstellungen
 # bleiben unberührt (eigene Datei user://tour/settings.cfg).
-# Mit -- --nur=abteilungen (oder leistung, hilfen, foto, sammeln, see, bauen, koop, gelaende, natur, dorf, heim, bauheim, wegmarken, orte, lager, truhe, figuren, bewegungen, tiere, effekte, fenster, licht, geschichte, entdeckungen, kompass, knoten, tagesplan, abbauen, spieltest, ausbildung, anzeige, wege, frei, reiten, ultra) nur diesen
+# Mit -- --nur=abteilungen (oder leistung, musik, hilfen, foto, sammeln, see, bauen, koop, gelaende, natur, dorf, heim, bauheim, wegmarken, orte, lager, truhe, figuren, bewegungen, tiere, effekte, fenster, licht, geschichte, entdeckungen, kompass, knoten, tagesplan, abbauen, spieltest, ausbildung, anzeige, wege, frei, reiten, ultra) nur diesen
 # Teil (schneller beim Prüfen einzelner Fenster).
 # Mit -- --groesse=1920x1080 ist das Bild genau so gross, auch wenn der Bildschirm kleiner ist (für vergleichbare Bildraten).
 # Mit -- --fps misst die Tour an jedem Aussichtspunkt die Bildrate (ohne VSync, nach dem Nachladen der Welt).
@@ -66,6 +66,10 @@ func _run() -> void:
 	await _frames(30)
 	if _only == "abteilungen":
 		await _tour_guilds(state)
+		get_tree().quit()
+		return
+	if _only == "musik":
+		await _tour_music(state)
 		get_tree().quit()
 		return
 	if _only == "leistung":
@@ -1781,6 +1785,33 @@ func _tour_harvest() -> void:
 		await get_tree().create_timer(0.6).timeout
 		await _save("abbauen_5_groesse_%d" % (size + 1))
 		field.advance(tree.data.growth_seconds)
+
+
+# Musik am Feuer: einfacher Modus, mit Griffen, der Pass mit «Zu wem?» und das vergessene Rondo im Unterstand.
+func _tour_music(state: PlayerState) -> void:
+	state.quest_log.load_from_dict({"active": {"side_rondo": {"step": 0, "progress": 0}}})
+	Client.quests_changed.emit()
+	var book := _node("UnterstandFalkenhuegel/Rondo")
+	await _teleport(book.global_position + book.global_basis * Vector3(0, 0, -2.0))
+	await _save("musik_rondo_unterstand")
+	await _teleport(_node("Interactables/Leihgitarre").global_position + Vector3(0, 0.2, 1.4))
+	Events.songs_requested.emit()
+	await _save("musik_einfach")
+	state.progression.stats["songs_learned"] = 5
+	state.inventory.add("rondo", 1)
+	var panel := _hud.find_child("SongPanel", true, false) as SongPanel
+	panel.set_mode(true)
+	panel.start(GameData.get_song("sternenlager"))
+	panel.hold_chord(0)
+	panel.play.time = 0.2
+	await _save("musik_griffe_zupfen")
+	panel.start(GameData.get_song("morgentau"))
+	panel.play.time = 3.2
+	await _save("musik_griffe_schlagen")
+	_hud.close_panel()
+	(_hud.get_node("%ProfilePanel") as ProfilePanel).show_stage("wolf")
+	_hud.open_panel(_hud.get_node("%ProfilePanel"))
+	await _save("pass_wolfstufe")
 
 
 func _shot_at(path: String, offset: Vector3, file_name: String) -> void:

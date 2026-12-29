@@ -170,6 +170,11 @@ func lower_stat(key: String, value: int) -> void:
 		changed.emit()
 
 
+## Ist dieser Gegenstand schon zu haben (ItemData.needs_stat)?
+func is_unlocked(item: ItemData) -> bool:
+	return item.needs_stat.is_empty() or get_stat(item.needs_stat) >= item.needs_stat_amount
+
+
 func get_stat(key: String) -> int:
 	return stats.get(key, 0)
 

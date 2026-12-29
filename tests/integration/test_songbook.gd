@@ -1,0 +1,192 @@
+# Das Rondo (E-158): Lieder ab 90 % gelernt, danach das Buch finden oder kaufen und mit Griffen spielen.
+extends GutTest
+
+const MAIN: PackedScene = preload("res://scenes/main/main.tscn")
+const ID: int = Server.LOCAL_PLAYER_ID
+
+var _main: Node
+var _player: Player
+
+
+func before_all() -> void:
+	SaveSession.enabled = false
+	Server.reset()
+	_main = MAIN.instantiate()
+	add_child(_main)
+	await wait_physics_frames(5)
+	_player = _main.get_node("Player") as Player
+
+
+func after_all() -> void:
+	SaveSession.enabled = true
+	remove_child(_main)
+	_main.free()
+	Server.reset()
+
+
+func before_each() -> void:
+	_state().progression.stats.clear()
+	_state().inventory.remove("rondo", _state().inventory.count("rondo"))
+
+
+func _state() -> PlayerState:
+	return Server.get_state(ID)
+
+
+func _go_to(place: Vector3) -> void:
+	_player.restore_transform(place, 0.0)
+	await wait_physics_frames(3)
+
+
+func _go_to_fire() -> void:
+	await _go_to((_main.get_node("World/Interactables/Leihgitarre") as Node3D).global_position + Vector3(0, 0.1, 1.2))
+
+
+# Spielt ein Grundlied einfach und trifft diesen Anteil.
+func _play(song: SongData, share: float) -> RequestResult:
+	return Server.leisure.request_song(ID, song.id, ceili(song.notes.size() * share))
+
+
+func _learn_all() -> void:
+	for song: SongData in GameData.get_all_songs():
+		if not song.in_songbook:
+			assert_true(_play(song, 1.0).ok, song.id)
+
+
+func test_chords_are_complete() -> void:
+	assert_gt(GameData.get_all_chords().size(), 30)
+	for chord: ChordData in GameData.get_all_chords():
+		assert_eq(chord.frets.size(), GuitarPlay.STRING_COUNT, chord.id)
+		assert_false(chord.chord_name.is_empty(), chord.id)
+
+
+func test_every_song_with_chords_can_be_played_to_the_end() -> void:
+	for song: SongData in GameData.get_all_songs():
+		assert_false(song.source.is_empty() or song.rights.is_empty(), "%s: Quelle und Rechte" % song.id)
+		assert_eq(song.chord_ids.size(), song.chord_beats.size(), song.id)
+		assert_eq(song.lyrics.size(), song.lyric_beats.size(), song.id)
+		assert_between(song.used_chords().size(), 0 if song.strokes.is_empty() else 1, SongPanel.CHORD_KEYS.size(), "%s: ein Griff je Taste" % song.id)
+		var play := GuitarPlay.new(song, GameData.leisure)
+		for index: int in play.event_count():
+			var chord: ChordData = GameData.get_chord(play.chord_of(index))
+			assert_not_null(chord, "%s: Griff %s" % [song.id, play.chord_of(index)])
+			play.time = play.seconds_of(index)
+			var string: int = int(song.strokes[index].y)
+			assert_eq(play.strum(chord.id) if play.is_strum(index) else play.pluck(string, chord.id), index, song.id)
+			assert_false(not play.is_strum(index) and chord.is_muted(string), "%s: gezupfte Saite klingt" % song.id)
+		assert_eq(play.hit_count(), song.strokes.size(), song.id)
+
+
+func test_wrong_chord_or_string_does_not_count() -> void:
+	var play := GuitarPlay.new(GameData.get_song("tannbach"), GameData.leisure)
+	play.time = 0.0
+	assert_eq(play.pluck(0, "c"), -1, "falscher Griff")
+	assert_true(play.was_wrong_chord)
+	assert_eq(play.pluck(1, "g"), -1, "falsche Saite")
+	assert_false(play.was_wrong_chord)
+	assert_eq(play.strum("g"), -1, "zupfen, nicht anschlagen")
+	assert_eq(play.pluck(0, "g"), 0)
+
+
+func test_a_song_is_learned_from_ninety_percent() -> void:
+	await _go_to_fire()
+	var song: SongData = GameData.get_song("sternenlager")
+	assert_true(_play(song, 0.7).ok, "gelungen, zählt für Aufgaben")
+	assert_eq(_state().progression.get_stat("songs_played"), 1)
+	assert_eq(_state().progression.get_stat("songs_learned"), 0, "aber noch nicht gelernt")
+	_play(song, 0.95)
+	_play(song, 1.0)
+	assert_eq(_state().progression.get_stat("songs_learned"), 1, "zählt nur einmal")
+
+
+func test_songbook_is_sold_once_the_songs_are_learned() -> void:
+	var rondo: ItemData = GameData.leisure.songbook
+	_state().progression.batzen = 500
+	var imhof := (_main.get_node("World/Interactables/Imhof") as Node3D).global_position + Vector3(0, 0.1, 1.4)
+	await _go_to(imhof)
+	assert_false(Server.request_buy(ID, "dorfladen", rondo.id, 1).ok, "erst die Grundlieder")
+	var ayla_quest: QuestData = GameData.get_quest("side_rondo")
+	_state().quest_log.load_from_dict({"completed": ayla_quest.required_quests})
+	assert_false(HomeService.can_accept(get_tree(), _state(), ayla_quest))
+	await _go_to_fire()
+	_learn_all()
+	assert_eq(_state().progression.get_stat("songs_learned"), rondo.needs_stat_amount, "die Grundlieder reichen genau")
+	assert_true(HomeService.can_accept(get_tree(), _state(), ayla_quest), "Ayla erzählt vom vergessenen Rondo")
+	await _go_to(imhof)
+	assert_true(Server.request_buy(ID, "dorfladen", rondo.id, 1).ok)
+	assert_true(LeisureService.has_songbook(_state()))
+
+
+func test_forgotten_songbook_lies_in_the_shelter() -> void:
+	var book := _main.get_node("World/UnterstandFalkenhuegel/Rondo") as TaskSpot
+	assert_false(book.visible, "ohne Aufgabe liegt dort nichts")
+	_state().quest_log.load_from_dict({"active": {"side_rondo": {"step": 0, "progress": 0}}})
+	Client.quests_changed.emit()
+	assert_true(book.visible)
+	await _go_to(book.global_position + book.global_basis * Vector3(0, -0.3, -1.2))
+	var spot := book.get_node("Interactable") as Interactable
+	assert_eq((_player.find_children("*", "Interactor", true, false)[0] as Interactor).current_target, spot, "das Buch, nicht die Bank")
+	spot.interact(_player)
+	await wait_physics_frames(2)
+	assert_true(LeisureService.has_songbook(_state()), "jetzt gehört es mir")
+	assert_eq(_state().quest_log.get_step("side_rondo"), 1)
+
+
+func test_playing_with_chords_needs_the_songbook() -> void:
+	await _go_to_fire()
+	var song: SongData = GameData.get_song("funken")
+	_state().quest_log.load_from_dict({"active": {"side_rondo": {"step": 1, "progress": 0}}})
+	assert_false(Server.leisure.request_song(ID, song.id, song.strokes.size(), true).ok, "ohne Rondo")
+	_state().inventory.add("rondo", 1)
+	assert_true(Server.leisure.request_song(ID, song.id, song.strokes.size(), true).ok)
+	assert_eq(_state().progression.get_stat("chords:funken"), 100)
+	assert_eq(_state().progression.get_stat("song:funken"), 0, "der einfache Modus zählt für sich")
+	assert_eq(_state().quest_log.get_step("side_rondo"), 2)
+
+
+func test_panel_plays_a_whole_song_with_chords() -> void:
+	await _go_to_fire()
+	Events.songs_requested.emit()
+	await wait_process_frames(2)
+	var panel := _main.find_child("SongPanel", true, false) as SongPanel
+	assert_true(panel.visible)
+	panel.set_mode(true)
+	assert_false(panel.with_chords, "ohne Rondo bleibt es einfach")
+	_state().inventory.add("rondo", 1)
+	panel.set_mode(true)
+	assert_true(panel.with_chords)
+	panel.start(GameData.get_song("funken"))
+	var play := panel.play as GuitarPlay
+	var chords: Array[String] = play.song.used_chords()
+	for index: int in play.event_count():
+		play.time = play.seconds_of(index)
+		var key := InputEventKey.new()
+		key.pressed = true
+		key.physical_keycode = SongPanel.CHORD_KEYS[chords.find(play.chord_of(index))]
+		panel._input(key)
+		key.physical_keycode = KEY_SPACE
+		panel._input(key)
+	assert_eq(play.share(), 1.0, "mit Tasten gespielt")
+	play.time += 5.0
+	await wait_process_frames(3)
+	assert_null(panel.play, "fertig")
+	assert_eq(_state().progression.get_stat("chords:funken"), 100)
+	(_main.find_child("HUD", true, false) as Hud).close_panel()
+
+
+func test_brushing_over_the_strings_strums() -> void:
+	var board: GuitarBoard = add_child_autofree(GuitarBoard.new())
+	board.size = Vector2(620, 230)
+	watch_signals(board)
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = Vector2(300, 220)
+	board._gui_input(press)
+	assert_signal_emitted_with_parameters(board, "string_plucked", [0])
+	var move := InputEventMouseMotion.new()
+	move.button_mask = MOUSE_BUTTON_MASK_LEFT
+	move.position = Vector2(300, 40)
+	board._gui_input(move)
+	assert_signal_emit_count(board, "string_plucked", 6, "alle sechs klingen, auch wenn die Maus springt")
+	assert_signal_emit_count(board, "strings_brushed", 1)
