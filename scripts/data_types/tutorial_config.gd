@@ -22,7 +22,12 @@ extends Resource
 func holds(quest_log: QuestLog) -> bool:
 	if quest_log.is_completed(end_quest):
 		return false
+	return get_quest_ids().any(func(quest_id: String) -> bool: return quest_log.is_active(quest_id))
+
+
+## Die Start-Quests: alles, was man der Reihe nach zuerst macht. Das Tagebuch zeigt sie als Liste.
+func get_quest_ids() -> Array[String]:
 	for chapter: StoryChapterData in GameData.get_story_chapters():
 		if chapter.id == chapter_id:
-			return chapter.quest_ids.any(func(quest_id: String) -> bool: return quest_log.is_active(quest_id))
-	return false
+			return chapter.quest_ids
+	return []

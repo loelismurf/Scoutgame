@@ -43,7 +43,7 @@ amount = 1
 [sub_resource type="Resource" id="task_7"]
 script = ExtResource("2_task")
 text = "Die eigene Taufe erleben"
-stat = "quest:main_1_4"
+stat = "pfadiname"
 amount = 1
 
 [sub_resource type="Resource" id="task_8"]

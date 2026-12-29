@@ -11,12 +11,14 @@ const SPLASH: StringName = &"splash"
 const LEAVES: StringName = &"leaves"
 const SPARKS: StringName = &"sparks"
 const BUBBLES: StringName = &"bubbles"
+const SPLINTERS: StringName = &"splinters"
 const BURSTS: Dictionary[StringName, PackedScene] = {
 	DUST: preload("res://scenes/effects/dust_puff.tscn"),
 	SPLASH: preload("res://scenes/effects/splash.tscn"),
 	LEAVES: preload("res://scenes/effects/leaf_burst.tscn"),
 	SPARKS: preload("res://scenes/effects/stone_sparks.tscn"),
 	BUBBLES: preload("res://scenes/effects/bubbles.tscn"),
+	SPLINTERS: preload("res://scenes/effects/splinters.tscn"),
 }
 const FALLING_LEAVES: PackedScene = preload("res://scenes/effects/falling_leaves.tscn")
 const TRACK_MATERIAL: ShaderMaterial = preload("res://assets/materials/effects/tracks.tres")

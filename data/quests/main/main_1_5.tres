@@ -6,6 +6,8 @@
 [ext_resource type="Resource" path="res://data/items/holz.tres" id="4_holz"]
 [ext_resource type="Script" path="res://scripts/quests/objectives/minigame_objective.gd" id="5_minigame_objective"]
 [ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="6_talk_objective"]
+[ext_resource type="Script" path="res://scripts/data_types/item_amount.gd" id="7_item_amount"]
+[ext_resource type="Resource" path="res://data/items/pfadikrawatte.tres" id="8_pfadikrawatte"]
 
 [sub_resource type="Resource" id="Objective_0"]
 script = ExtResource("3_collect_objective")
@@ -25,19 +27,28 @@ script = ExtResource("6_talk_objective")
 description = "Setz dich zur Eule ans Feuer"
 npc_id = "npc_eule"
 
+[sub_resource type="Resource" id="Reward_0"]
+script = ExtResource("7_item_amount")
+item = ExtResource("8_pfadikrawatte")
+amount = 1
+
 [resource]
 script = ExtResource("1_quest")
 id = "main_1_5"
 title = "Feuer im Kamin"
 description = "Ein Heim ohne Feuer ist kein Heim."
+summary = "Hole Holz, mach Feuer und setz dich zur Eule."
 category = "main"
 giver_npc_id = ""
-offer_text = "Zum Abschluss machen wir ein Feuer in der Feuerschale. Aber nur mit trockenem Holz – und Wasser steht bereit!"
-completion_text = "So ein Feuer hat das Falkennest lange nicht mehr gesehen. Ab jetzt ist es das Übungsheim für alle, die neu zur Pfadi kommen."
+offer_text = "Die Eule hat ihr Halstuch wieder. Jetzt macht ihr zusammen ein Feuer in der Feuerschale. Aber nur mit trockenem Holz – und Wasser steht bereit!"
+completion_text = "So ein Feuer hat das Falkennest lange nicht mehr gesehen. Ab jetzt ist es das Übungsheim für alle, die neu zur Pfadi kommen.
+
+Und diese Krawatte gehört jetzt dir. Willkommen in der Abteilung Falkennest! Einen Pfadinamen bekommst du auch noch. Aber nicht hier zwischen Tür und Angel: Getauft wird im Lager, im Wald, in der Nacht."
 objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
-required_quests = Array[String](["main_1_4"])
+required_quests = Array[String](["main_1_3"])
 auto_start = true
 repeatable = false
 reward_xp = 80
 reward_skills = Array[String](["ueberleben"])
 reward_batzen = 15
+reward_items = Array[ExtResource("7_item_amount")]([SubResource("Reward_0")])

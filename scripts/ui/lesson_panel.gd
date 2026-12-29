@@ -1,7 +1,8 @@
 # Kursfenster am Übungsposten: links die Kurse des Themas, rechts der laufende Schritt.
 # Falsch ist nie schlimm: Man probiert nochmals. Sind alle Schritte gelöst, gehen die Antworten an den Server.
 # Kurse mit Karte (Morsen) haben zwei Modi: Beim Üben steht die Karte neben der Aufgabe, und beim Abspielen und Morsen
-# leuchtet darauf der Weg zum Zeichen. Bei der Prüfung gibt es weder Karte noch Hinweise: Da muss man es wissen oder die
+# leuchtet darauf der Weg zum Zeichen. Nur beim Empfangen bleibt sie zu, bis man die Lösung hat: Dann geht sie auf und spielt
+# das Gehörte nochmals vor. Wer sie vorher selbst öffnet, sieht den Weg schon beim ersten Abspielen. Bei der Prüfung gibt es weder Karte noch Hinweise: Da muss man es wissen oder die
 # Karte ausgedruckt haben.
 # Vor der ersten Aufgabe steht die Theorie (HandbookPage mit der Kennung des Kurses). Beim Üben kann man sie jederzeit
 # nachlesen, bei der Prüfung nicht.
@@ -28,6 +29,8 @@ var _morse_card: MorseCard
 var _toggle: Button
 # Will man die Karte beim Üben sehen? Falsch, sobald man sie selbst ausblendet.
 var _wants_card: bool = true
+# Ist sie nur für die Lösung aufgegangen? Dann geht sie bei der nächsten Aufgabe wieder zu.
+var _card_for_solution: bool = false
 var _task: VBoxContainer
 var _order: PackedStringArray = PackedStringArray()
 
@@ -173,6 +176,8 @@ func _clear_task() -> void:
 
 
 func _show_step(remark: String = "") -> void:
+	if _card_for_solution:
+		show_sheet(false)
 	_clear_task()
 	_add_mode_row()
 	var step: LessonStep = current_step()
@@ -187,7 +192,9 @@ func _show_step(remark: String = "") -> void:
 		_task.add_child(wrong)
 	_add_signs(step)
 	if not step.received.is_empty() or (step.kind == LessonStep.Kind.MORSE and not exam):
-		_add_playback(step.morse_code())
+		var playback: MorsePlayback = _add_playback(step.morse_code())
+		if playback != null and step.received.is_empty():
+			playback.started.connect(_open_card)  # beim Senden macht sie es vor; beim Empfangen würde sie die Lösung verraten
 	if step.kind == LessonStep.Kind.MORSE:
 		_open_card()
 	match step.kind:
@@ -216,9 +223,15 @@ func _show_solved(step: LessonStep) -> void:
 	var code: String = step.morse_code()
 	if not exam and not code.is_empty():
 		_add_signs(step)
-		if step.shown.is_empty():
-			_add_playback(code)
+		var playback: MorsePlayback = _add_playback(code) if step.shown.is_empty() else null
+		# Richtig empfangen: Jetzt darf man es sehen. Die Karte geht auf, und das Zeichen kommt nochmals, mit dem Weg darauf.
+		var replays: bool = playback != null and not step.received.is_empty()
+		if replays and not _card.visible:
+			show_sheet(true)
+			_card_for_solution = true
 		_show_path(code.get_slice(" ", code.get_slice_count(" ") - 1), false, true)
+		if replays and is_visible_in_tree():
+			playback.start()
 	if current_step() != null:
 		_add_button(tr("Weiter"), _show_step).grab_focus()
 	else:
@@ -235,8 +248,8 @@ func _show_solved(step: LessonStep) -> void:
 
 # Kurse mit Karte: oben zwischen Üben und Prüfung wählen (beginnt neu). Die Karte gibt es nur beim Üben.
 func _add_mode_row() -> void:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
+	var row := HFlowContainer.new()  # neben der Karte ist es schmal: Dann rutscht der letzte Knopf auf die nächste Zeile
+	row.add_theme_constant_override("h_separation", 8)
 	_task.add_child(row)
 	if not exam and theory() != null:
 		var read := Button.new()
@@ -267,15 +280,15 @@ func _update_toggle() -> void:
 		_toggle.text = (tr("%s ausblenden") if _card.visible else tr("%s zeigen")) % tr(PrintSheet.title(_lesson.sheet))
 
 
-# Vorspielen. Beim Üben geht dazu die Karte auf und zeigt den Weg zu jedem Zeichen.
-func _add_playback(code: String) -> void:
+# Vorspielen. Ist die Karte offen, zeigt sie den Weg zu jedem Zeichen. null = in diesem Kurs gibt es nichts zu hören.
+func _add_playback(code: String) -> MorsePlayback:
 	if code.is_empty() or _lesson.sheet.is_empty():
-		return
+		return null
 	var playback := MorsePlayback.new()
 	playback.code = code
-	playback.started.connect(_open_card)
 	playback.progressed.connect(_show_path)
 	_task.add_child(playback)
+	return playback
 
 
 # Übersetzen: Punkte und Striche zum Anklicken, die Karte zeigt den Weg dazu. Bei Flaggen klickt man die Figuren an.
@@ -306,6 +319,7 @@ func _show_path(path: String, is_lit: bool, is_done: bool) -> void:
 
 ## Die Karte zum Kurs neben der Aufgabe zeigen oder wegnehmen. Solange sie da ist, macht die Kursliste Platz.
 func show_sheet(open: bool) -> void:
+	_card_for_solution = false
 	open = open and not exam and not _lesson.sheet.is_empty()
 	if open and not _card.visible:
 		_fill_card()

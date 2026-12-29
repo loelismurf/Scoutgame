@@ -252,7 +252,7 @@ func _run() -> void:
 	Events.crafting_requested.emit("werkbank", "Werkbank", null)
 	await _save("05_werkbank")
 	var crafting: CraftingPanel = _main.get_node("HUD/Root/Menus/CraftingPanel")
-	crafting._on_craft_pressed(GameData.get_recipe("zeltpflock"))
+	crafting._start(GameData.get_recipe("zeltpflock"))
 	await _save("10_sicherheitshinweis")
 	_hud.close_panel()
 
@@ -1757,11 +1757,11 @@ func _tour_harvest() -> void:
 	await _frames(60)
 	var tree: HarvestSpot = null
 	for spot: HarvestSpot in field.spots_near(_player.global_position, 40.0):
-		if spot.data.id == "baum" and (tree == null or spot.transform.origin.distance_to(_player.global_position)
-				< tree.transform.origin.distance_to(_player.global_position)):
+		if spot.data.id == "baum" and (tree == null or spot.place().distance_to(_player.global_position)
+				< tree.place().distance_to(_player.global_position)):
 			tree = spot
 	var beside: Vector3 = (_main.get_node("World") as GameWorld).ground_position(
-		tree.transform.origin + Vector3(0, 0, 1.2), 0.1)
+		tree.place() + Vector3(0, 0, 1.2), 0.1)
 	_player.restore_transform(beside, 0.0)
 	await _save("abbauen_1_baum")
 	field.hit(tree.id, 1, beside)

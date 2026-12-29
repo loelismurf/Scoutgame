@@ -26,9 +26,10 @@ func before_all() -> void:
 
 func _all_story_quests() -> Array:
 	# Knotenkunde: test_minigames.gd, Seilbrücke: test_coop.gd, Glocke: test_diving.gd, Hof: test_farm.gd, Talrand: test_villages.gd,
-	# Freizeit: test_leisure.gd
+	# Freizeit: test_leisure.gd, Fuchsenrüti: test_open_camps.gd
 	var ids: Array = ["side_knotenkunde", "side_seilbruecke", "side_seeglocke", "side_stallhilfe", "side_ferkel", "side_wolle", "side_nero",
-		"scout_talrand", "side_erster_fang", "side_ruhige_hand", "side_lagerlied", "side_rudelsamstag"]
+		"scout_talrand", "side_erster_fang", "side_ruhige_hand", "side_lagerlied", "side_rudelsamstag",
+		"side_fuchsenrueti"]
 	for chapter: StoryChapterData in GameData.get_story_chapters():
 		ids.append_array(chapter.quest_ids)
 	return ids
@@ -76,6 +77,32 @@ func _journal_text() -> String:
 	for label: Node in journal.find_children("*", "Label", true, false):
 		texts.append((label as Label).text)
 	return "\n".join(texts)
+
+
+# Am Anfang steht zuoberst, was man alles zuerst machen muss; allgemeine Quests haben ihren eigenen Abschnitt.
+func test_journal_separates_start_quests_from_general_ones() -> void:
+	var quest_log: QuestLog = Server.get_state(PLAYER_ID).quest_log
+	var before: Dictionary = quest_log.to_dict()
+	var start: Array[String] = JournalPanel.TUTORIAL.get_quest_ids()
+	assert_gt(start.size(), 4)
+	for quest_id: String in start:
+		assert_false(GameData.get_quest(quest_id).summary.is_empty(), "%s sagt, was zu tun ist" % quest_id)
+	quest_log.load_from_dict({"active": {start[1]: {}, "side_feuerholz": {}}, "completed": [start[0]]})
+	var text: String = _journal_text()
+	assert_string_contains(text, "Start-Quests (1 von %d)" % start.size())
+	assert_string_contains(text, "✓  1. " + GameData.get_quest(start[0]).title)
+	assert_string_contains(text, "2. " + GameData.get_quest(start[1]).title)
+	assert_string_contains(text, "○  3. %s – %s" % [GameData.get_quest(start[2]).title, GameData.get_quest(start[2]).summary])
+	assert_gt(text.find(GameData.get_quest("side_feuerholz").title), text.find("Allgemeine Quests"), "die Nebenquest steht bei den allgemeinen")
+	assert_false(text.contains("Erledigt"), "erledigte Start-Quests stehen nur oben")
+	assert_false(text.contains("Hauptgeschichte"), "die Hauptgeschichte beginnt mit den Start-Quests")
+	quest_log.load_from_dict({"active": {}, "completed": start})
+	quest_log.accept(GameData.get_quest("main_2_1"))
+	text = _journal_text()
+	assert_false(text.contains("Start-Quests"), "nach der Ausbildung ist der Abschnitt weg")
+	assert_gt(text.find("Allgemeine Quests"), text.find("Hauptgeschichte"))
+	assert_string_contains(text, "✓  " + GameData.get_quest(start[0]).title)
+	quest_log.load_from_dict(before)
 
 
 func _gather(point_name: String) -> RequestResult:

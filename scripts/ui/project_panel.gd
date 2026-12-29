@@ -64,7 +64,7 @@ func _show_stage(building: BuildingData, project: Dictionary, stage: BuildStageD
 			inventory.count(cost.item.id)], 15)
 		label.add_theme_color_override("font_color", DONE if still == 0 else OPEN)
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		grid.add_child(label)
+		grid.add_child(ItemIcon.with_label(cost.item, TilePanel.MATERIAL_ICON_SIZE, label))
 		for amount: int in [1, still]:
 			var button := Button.new()
 			button.text = tr("Bringen %d") % amount

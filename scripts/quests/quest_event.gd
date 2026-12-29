@@ -14,6 +14,8 @@ const PFADINAME_CHOSEN: StringName = &"pfadiname_chosen"
 const VILLAGE_VISITED: StringName = &"village_visited"
 ## Im eigenen Lager wurde abgebaut; amount = wie viele Lagerbauten noch stehen.
 const CAMP_BUILDS_CHANGED: StringName = &"camp_builds_changed"
+## Ein Lager abgeschlossen, eigenes oder offenes; target_id = Kennung der Lagervorlage.
+const CAMP_FINISHED: StringName = &"camp_finished"
 ## Minispiel geschafft; target_id z. B. «knot:mastwurf».
 const MINIGAME_DONE: StringName = &"minigame_done"
 ## Einer Figur einen Knoten gezeigt; target_id = KnotData.id, amount = 1 (hält) oder 0 (falscher Griff).

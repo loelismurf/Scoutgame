@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CampHostData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/camp_host_data.gd" id="1_host"]
+
+[resource]
+script = ExtResource("1_host")
+id = "fuchsenrueti"
+display_name = "Fuchsenrüti"
+leader_npc = "npc_zimt"
+participants = Array[String](["Zimt", "Moos", "Pixel", "Kiwi", "Tinte", "Lio"])
+required_quest = "main_1_6"
+only_without_department = true
+site_building = "lagerplatz_fuchsenrueti"
+site_place = Vector3(-172, 62, -90)
+baptism_building = "taufplatz_fuchsenrueti"
+baptism_place = Vector3(-217, 62, 90)
+closing_quest = "offen_abschluss"
+completion_xp = 120
+completion_batzen = 15
+completion_skills = Array[String](["team", "natur"])
+welcome = "Unsere Lager sind für alle, die keine Abteilung haben. Du musst nichts planen und nichts mitbringen: Zelte, Essen und Programm sind da. Such dir eines aus!"
+too_early = "Mach zuerst die Ausbildung beim Pfadiheim Falkennest fertig. Danach bist du bei uns herzlich willkommen!"
+has_department = "Du gehörst schon zu einer Abteilung. Plant dort euer eigenes Lager, die Tafel dafür steht beim Pfadiheim. Unsere Plätze sind für Leute, die noch keine haben. Auf einen Tee darfst du immer bleiben!"

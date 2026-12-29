@@ -34,6 +34,7 @@ script = ExtResource("1_quest")
 id = "main_1_1"
 title = "Ankunft in Lindwil"
 description = "Du verbringst den Sommer bei Tante Vreni in Lindwil."
+summary = "Geh ins Dorf, begrüsse Tante Vreni und schau in ihrem Estrich nach."
 category = "main"
 giver_npc_id = ""
 offer_text = "Willkommen im Tannental! Geh auf der Dorfstrasse ins Dorf; die Minikarte unten rechts hilft dir dabei. Tante Vreni wartet beim Haus nordöstlich vom Dorfplatz."

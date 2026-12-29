@@ -1,8 +1,23 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://assets/models/vegetation/tree_beech_old.glb" id="model"]
+[ext_resource type="Script" path="res://scripts/interaction/kept_tree.gd" id="kept"]
+
+[sub_resource type="SphereShape3D" id="reach"]
+radius = 1.9
 
 [node name="TreeBeechOld" type="Node3D"]
 editor_description = "Uralte Buche 20 m mit Kerbe im Stamm (Quest-Hinweis). Die Kerbe schaut nach −Z. Modell: tools/blender/vegetation/make_tree_beech_old.py"
 
 [node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Kept" type="Area3D" parent="."]
+position = Vector3(0, 1.1, 0)
+script = ExtResource("kept")
+title = "Alte Buche"
+message = "Diese Buche steht hier seit über zweihundert Jahren und ist geschützt. Sie wird nicht gefällt."
+prompt_text = "Baum ansehen"
+user_move = &""
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Kept"]
+shape = SubResource("reach")

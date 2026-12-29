@@ -86,6 +86,8 @@ static func check_ground(context: Node3D, building: BuildingData, placement: Tra
 			return "Zu nah an der Schlucht."
 		if sampler.is_paved(point.x, point.y):
 			return "Auf dem Platz baut man nicht."
+		if sampler.is_reserved(point.x, point.y):
+			return "Dieser Platz gehört schon anderen Pfadis."
 		var clearance: Array = sampler.path_clearance(point.x, point.y)
 		if clearance[1] and clearance[0] < rules.water_gap:
 			return "Hier ist es zu nass."

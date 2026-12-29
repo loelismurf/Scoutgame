@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="Handwork" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/handwork.gd" id="1_handwork"]
+
+[resource]
+script = ExtResource("1_handwork")
+id = "aufheben"
+move = &"pick_up"
+used_at = Array[String](["wegpflege_ast_*", "abfall_bach_*", "steinschlag_*", "steinmann_*", "camp_feuerholz", "camp_aufraeumen", "camp_materialzelt", "fest_holz"])

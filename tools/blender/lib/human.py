@@ -718,6 +718,88 @@ def refit(obj: bpy.types.Object, main: Fitting, sturdy: Fitting | None = None, g
     return obj
 
 
+# So liegt Stoff auf gebeugten Beinen (Meter): Abstand vorn, Abstand seitlich und hinten, Mulde zwischen den Schenkeln …
+LAP_FRONT, LAP_SIDE, LAP_SAG = 0.017, 0.024, 0.016
+# … und so weit unter dem Kniegelenk knickt er über das Knie nach unten, mit dieser Rundung.
+KNEE_REACH, KNEE_ROUND = 0.015, 0.045
+# So viel schärfer als im Schnitt teilt sich der Stoff vorn auf die beiden Beine auf.
+LEG_SPLIT = 1.6
+
+
+def _follow_thighs(points: np.ndarray, weights: np.ndarray, skin: np.ndarray, arms: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Der Stoff dreht überall mindestens so weit mit den Oberschenkeln mit wie die Haut darunter, sonst stösst der Schenkel durch.
+    Ergibt die neuen Gewichte und wie stark sich jeder Punkt mit dem linken und dem rechten Bein verformt (Ärmel und Latz: gar nicht)."""
+    columns = [BONES.index(side + "UpperLeg") for side in ("Left", "Right")]
+    own = weights[:, columns].sum(1)
+    leg_skin = share(*(side + bone for side in ("Left", "Right") for bone in ("UpperLeg", "LowerLeg", "Foot")))
+    bare = np.nonzero(arms < 0.2)[0]
+    sleeves = weights[:, [i for i, bone in enumerate(BONES) if "Arm" in bone or "Shoulder" in bone]].sum(1) > 0.01
+    wanted = own.copy()
+    for index in np.nonzero(~sleeves)[0]:
+        point = points[index]
+        away = np.linalg.norm(skin[bare] - point, axis=1)
+        near = np.argpartition(away, 12)[:12]
+        wanted[index] = max(own[index], np.average(leg_skin[bare[near]], weights=1 / (away[near] + 0.004)))
+    left = np.where(own > 0.05, weights[:, columns[0]] / np.maximum(own, 1e-6), np.clip(0.5 - points[:, 0] / 0.18, 0, 1))
+    left = np.clip(0.5 + (left - 0.5) * LEG_SPLIT, 0, 1)
+    legs = np.stack([left, 1 - left], axis=1)
+    result = weights * ((1 - wanted) / np.maximum(1 - own, 1e-6))[:, None]
+    result[:, columns] = wanted[:, None] * legs
+    return result / result.sum(1, keepdims=True), legs * np.clip(wanted / 0.1, 0, 1)[:, None]
+
+
+def add_lap_shapes(obj: bpy.types.Object, fitting: Fitting, extra: float = 0.0) -> None:
+    """Rock und Schürze: Formen für gebeugte Beine, je Seite einzeln (scripts/player/cloth_drape.gd stellt sie ein).
+    lap_left, lap_right      Der Stoff liegt am Oberschenkel an, statt als Glocke abzustehen.
+    knee_left, knee_right    Was über das Knie hinausreicht, hängt vor dem Schienbein herunter.
+    extra: zusätzlicher Abstand, wenn darunter eine Hose sitzt."""
+    keys = obj.data.shape_keys
+    base = coordinates(keys.key_blocks["Basis"].data if keys else obj.data.vertices)
+    weights, skin = read_weights(obj), fitting.body.points["body"]
+    hip, knee = (float(fitting.body.joints[name][2]) for name in ("LeftUpperLeg_head", "LeftLowerLeg_head"))
+    arms = share(*(side + bone for side in ("Left", "Right") for bone in ("UpperArm", "LowerArm", "Hand")))
+    weights, legs = _follow_thighs(base, weights, skin, arms)
+    set_weights(obj, weights)
+    turns = np.linspace(-np.pi, np.pi, 72, endpoint=False)
+    rays = np.stack([np.sin(turns), np.cos(turns)], axis=1)       # 0 = vorn (+Y)
+    edges = np.concatenate([CORNERS[:, [i, (i + 1) % 4]] for i in range(4)])
+    starts, ends = (skin[edges[(arms[edges] < 0.2).all(1)]][:, i] for i in (0, 1))
+    lap = base.copy()
+    for index, point in enumerate(base):
+        level = max(point[2], knee - 0.02)
+        cut = (starts[:, 2] - level) * (ends[:, 2] - level) < 0                             # Schnitt durch den Körper auf dieser Höhe
+        if not cut.any():
+            continue
+        part = (level - starts[cut, 2]) / (ends[cut, 2] - starts[cut, 2])
+        ring = (starts[cut] + (ends[cut] - starts[cut]) * part[:, None])[:, :2]
+        middle = np.array([0.0, (ring[:, 1].min() + ring[:, 1].max()) / 2])
+        away = point[:2] - middle
+        radius, turn = float(np.linalg.norm(away)), float(np.arctan2(away[0], away[1]))
+        facing = np.cos(turn - turns)
+        seen = facing > 0.05
+        body = float((((ring - middle) @ rays.T).max(0)[seen] / facing[seen]).min())      # Umriss um beide Beine zusammen
+        front = max(float(np.cos(turn)), 0.0) ** 2
+        lies = body + extra + LAP_SIDE + (LAP_FRONT - LAP_SIDE) * front
+        if radius < lies:                                         # ist er schon enger, rückt er erst unterhalb der Hüfte ab
+            lies = radius + (lies - radius) * float(np.clip((hip - level) / 0.05, 0, 1))
+        lap[index, :2] = middle + away * lies / radius
+        if abs(turn) < 1.2 and level < fitting.crotch:                                  # zwischen den Schenkeln sinkt er ein
+            lap[index, 1] -= LAP_SAG * np.exp(-(point[0] / 0.035) ** 2) * min((fitting.crotch - level) / 0.08, 1)
+    fold = lap.copy()
+    past = np.maximum(knee - KNEE_REACH - lap[:, 2], 0)
+    bend = np.minimum(past / KNEE_ROUND, np.pi / 2)
+    fold[:, 2] = np.where(past > 0, knee - KNEE_REACH - KNEE_ROUND * np.sin(bend), lap[:, 2])
+    fold[:, 1] -= KNEE_ROUND * (1 - np.cos(bend)) + np.maximum(past - KNEE_ROUND * np.pi / 2, 0)
+    if not keys:
+        obj.shape_key_add(name="Basis", from_mix=False)
+    for name, moved in (("lap", lap - base), ("knee", fold - lap)):
+        if np.abs(moved).max() < 0.002:
+            continue
+        for column, side in enumerate(("left", "right")):
+            points = base + moved * legs[:, column, None]
+            obj.shape_key_add(name=f"{name}_{side}", from_mix=False).data.foreach_set("co", points.astype(np.float32).ravel())
+
+
 def thin_out(obj: bpy.types.Object, triangles: int) -> None:
     """Vereinfacht ein Teil auf etwa so viele Dreiecke (für Dorfleute, die man selten von ganz nah sieht)."""
     obj.data.calc_loop_triangles()

@@ -27,7 +27,12 @@ script = ExtResource("interactable")
 shape = SubResource("reach")
 
 [node name="Tier" type="Node3D" parent="."]
-position = Vector3(0, 0, -0.7)
+position = Vector3(0, 0, -0.66)
 rotation_degrees = Vector3(0, 90, 0)
 script = ExtResource("stand")
 data = ExtResource("animal")
+loses_wool = true
+
+[node name="WorkPlace" type="Marker3D" parent="."]
+editor_description = "Hier steht die Figur beim Scheren neben dem Schaf. −Z = Blickrichtung. Fehlt der Knoten, arbeitet die Figur, wo sie steht."
+position = Vector3(0, 0, 0)

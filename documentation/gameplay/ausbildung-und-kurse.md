@@ -14,9 +14,10 @@ Stand: 2026-12-25. Entscheide: [E-092](../architecture/entscheidungen.md) bis E-
 | Schritt | Was man lernt |
 |---|---|
 | Anleitung in fünf Karten (nach der Einleitung, später im Pausenmenü) | Ziele, Tasten, was die Pfadi macht |
-| 1.1 bis 1.5 | gehen, Karte lesen, herstellen, sammeln, Feuer machen |
-| **1.6 Bereit fürs Abenteuer** | Samariterknoten an der Knotentafel, ein Kurs am Übungsposten, Abschluss bei der Eule |
+| 1.1 bis 1.4 | gehen, Karte lesen, herstellen, sammeln, Feuer machen |
+| **1.5 Bereit fürs Abenteuer** | Samariterknoten an der Knotentafel, ein Kurs am Übungsposten, Abschluss bei der Eule |
 | danach **Hinaus ins Land** (Nebenaufgabe) | ein anderes Dorf besuchen, Vereinstafel lesen, dort einen Kurs machen |
+| danach **Zu Gast in der Fuchsenrüti** (Nebenaufgabe) | ein ganzes Lager erleben, auch ohne Abteilung; am letzten Abend gibt es den Pfadinamen ([Lager](lager.md#8-offene-lager-die-fuchsenrüti-e-145-e-146)) |
 
 Die Grenze liegt 500 m von der Mitte. Sie gilt nur, solange eine Aufgabe von Kapitel 1 läuft. Alte Spielstände, die weiter sind oder
 weit draussen stehen, betrifft sie nicht. Beim Mehrspieler gilt sie für jede Person einzeln, und der Server prüft sie mit.
@@ -70,7 +71,7 @@ Doppelring das fertige Zeichen. Nach der richtigen Antwort bleibt er stehen.
 |---|---|
 | Selber morsen | von allein, schon während man die Taste drückt: zuerst die Linie für Punkt, nach 0,24 s die für Strich. Die Karte geht dazu auf |
 | Übersetzen (Zeichen stehen da) | man klickt Punkte und Striche selbst an, bei Flaggen die Figuren |
-| Empfangen (Zeichen sieht man nicht) | «Abspielen» mit Lampe und Ton; beim Selbermorsen macht der Knopf es vor |
+| Empfangen (Zeichen sieht man nicht) | «Abspielen» mit Lampe und Ton. Die Karte bleibt zu, sonst verriete sie die Lösung; wer sie selbst öffnet, sieht den Weg leuchten. Nach der richtigen Antwort geht sie auf und spielt das Zeichen nochmals ab. Beim Selbermorsen macht der Knopf es vor |
 
 Wer die Karte selbst ausblendet, bei dem bleibt sie zu. Die Morsetaste piepst beim Drücken.
 

@@ -65,8 +65,9 @@ Beispiel für alle Hauptmissionen (gesamt ca. 60–75 Minuten):
 | **1.2 Eule** | Mit dem Lagerbuch ins Altersheim → Dialog mit Eule → Eule bittet um ihr altes Halstuch aus dem Heim | 8 Min. | Dialog, Tagebuch |
 | **1.3 Der Weg zum Falkennest** | Karte aus dem Lagerbuch lesen (Kartenansicht) → Wanderweg folgen → Abzweigung anhand einer Landmarke finden | 12 Min. | **Karte lesen**, Landmarken |
 | **1.4 Ein verwildertes Heim** | Tür ist verklemmt: Hebel aus Ast craften → Brombeeren freischneiden → Innen erkunden, Halstuch finden | 12 Min. | Crafting, Werkzeug |
-| **1.5 Die Taufe** | Halstuch zu Eule → Nachtlager im Fuchsenwald: Suppe, drei Fackeln, Taufbecher → Pfadinamen am Feuer wählen → erste Krawatte erhalten (E-132) | 10 Min. | Pfadiname, Belohnung, Charakter |
-| **1.6 Feuer im Kamin** | Holz schlagen (Baum oder Totholz) → Feuer sicher entfachen (Minispiel: Feuerstelle vorbereiten, Steine, Wasser bereit) | 10 Min. | **Sicherer Umgang mit Feuer** |
+| **1.5 Feuer im Kamin** | Holz schlagen (Baum oder Totholz) → Feuer sicher entfachen (Minispiel: Feuerstelle vorbereiten, Steine, Wasser bereit) | 10 Min. | **Sicherer Umgang mit Feuer** |
+
+Der Pfadiname gehört nicht mehr zum Einstieg (E-143). Man bekommt ihn am letzten Abend des ersten Lagers: Feuer, drei Fackeln, Taufbecher, Name (E-144).
 
 **Erfolgserlebnisse im zeitlichen Ablauf** (Spielzeit ab Start; Werte sind Schätzungen und werden im
 Spielspass-Test gemessen):
@@ -79,9 +80,9 @@ Spielspass-Test gemessen):
 | ca. 30 Min. | Pfadi-Rang 2 und Orientierung Stufe 2 | XP aus 1.1–1.3 inkl. Entdeckerbonus (ca. 180 XP) |
 | ca. 30 Min. | Falkennest gefunden, Schnellreise zum Heim freigeschaltet | Abschluss 1.3 |
 | ca. 40 Min. | Erstes selbst hergestelltes Werkzeug | Quest 1.4 |
-| ca. 50 Min. | Pfadiname und erste Krawatte | Quest 1.5 |
-| ca. 60 Min. | Eigenes Feuer, Abzeichen «Das Lagerbuch» (Kapitel 1 abgeschlossen) | Quest 1.6 |
-| ca. 75 Min. | Erste eigene Baute (Sitzbank vor dem Heim) | Kapitel 2, erste Quest |
+| ca. 50 Min. | Eigenes Feuer und erste Krawatte, Abzeichen «Das Lagerbuch» (Kapitel 1 abgeschlossen) | Quest 1.5 |
+| ca. 65 Min. | Erste eigene Baute (Sitzbank vor dem Heim) | Kapitel 2, erste Quest |
+| ab ca. 90 Min. | Pfadiname | letzter Abend des ersten Lagers |
 
 Wenn der Test zeigt, dass ein Abschnitt länger dauert, wird die Quest gekürzt oder ein Erfolgserlebnis
 vorgezogen – nicht die Liste geschönt.

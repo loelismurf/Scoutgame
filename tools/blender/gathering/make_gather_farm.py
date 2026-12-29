@@ -26,6 +26,7 @@ from prop_shapes import NONE, STRAW, at  # noqa: E402
 AREA: str = "gathering"
 EGG: ms.Color = hs.paint(0.90, 0.74, 0.58)
 MILK: ms.Color = hs.paint(0.97, 0.95, 0.90)
+SEAT_X: float = 0.12                       # hier sitzt man beim Melken
 FLEECE: ms.Color = hs.paint(0.93, 0.89, 0.80)
 
 
@@ -89,32 +90,41 @@ def nest() -> None:
     full.build("Full", smooth_angle=75.0)
 
 
-def milking() -> None:
-    """Melkschemel und Eimer: leer, bis jemand gemolken hat."""
+def milking(stand: float = 0.0) -> None:
+    """Melkschemel, davor unter dem Euter der Eimer: leer, bis jemand gemolken hat. Die Figur sitzt auf dem Schemel
+    (Knoten «WorkPlace» in scenes/world/common/gather_kuh.tscn). stand: Höhe des Podests, auf dem die Ziege steht."""
     rng = random.Random(32)
     base, full, done = ms.Part(), ms.Part(), ms.Part()
-    stool = at(0.34, 0.05, 0)
+    stool = at(SEAT_X, -0.02, 0)
     pp.lathe(base, stool, [(0.001, 0.27), (0.150, 0.27), (0.158, 0.285), (0.158, 0.305), (0.150, 0.318), (0.001, 0.318)], "planks", 14, 0.5, WARM.color)
     for k in range(3):
         turn = k * math.tau / 3 + 0.4
         cs.log(base, stool @ Vector((math.cos(turn) * 0.15, math.sin(turn) * 0.15, 0.0)), stool @ Vector((math.cos(turn) * 0.09, math.sin(turn) * 0.09, 0.28)), 0.018, rng, 6)
+    radius, tall = (0.120, 0.19) if stand else (0.155, 0.27)
+    bucket = at(SEAT_X, 0.58, stand)
+    if stand:
+        for k in range(4):                  # Podest aus vier Brettern auf zwei Kanthölzern
+            hs.box(base, (1.30, 0.098, 0.03), at(-0.05, 0.45 + 0.102 * k, stand - 0.015), WARM, rng)
+        for x in (-0.55, 0.0, 0.45):
+            hs.box(base, (0.07, 0.36, stand - 0.03), at(x, 0.60, (stand - 0.03) / 2), WARM, rng)
     for part in (full, done):
-        tub(part, at(-0.12, 0, 0), 0.155, 0.27)
-    pp.disc(done, at(-0.12, 0, 0.225), 0.128, "tinted", 14, 0.4, MILK)
+        tub(part, bucket, radius, tall)
+    pp.disc(done, bucket @ at(0, 0, tall * 0.83), radius * 0.83, "tinted", 14, 0.4, MILK)
     base.build("Base")
     full.build("Full")
     done.build("Depleted")
 
 
 def shearing() -> None:
-    """Korb und Schafschere auf einem Brett."""
+    """Korb für die Wolle, daneben ein Brett mit Ölkännchen und Ersatzkamm. Die Schermaschine hat die Figur in der Hand."""
     rng = random.Random(33)
     base, full, done = ms.Part(), ms.Part(), ms.Part()
-    hs.box(base, (0.34, 0.24, 0.05), at(0.42, 0.02, 0.025), WARM, rng)
-    for sign in (-1, 1):                    # Bügelschere: zwei Klingen, hinten ein Federbogen
-        pp.shape(base, at(0.42, 0.02, 0.056) @ Matrix.Rotation(sign * 0.09, 4, "Z"), [(sign * 0.004, 0.10), (sign * 0.026, -0.01), (0.0, -0.02)], 0.004, "planks", hs.paint(0.72, 0.74, 0.76))
-    hs.pipe(base, [Vector((0.42 + x, 0.02 + y, 0.060)) for x, y in ((-0.012, -0.01), (-0.024, -0.05), (-0.020, -0.085), (0.0, -0.10), (0.020, -0.085), (0.024, -0.05), (0.012, -0.01))], 0.005, "eisen", 5)
-    spot = Vector((-0.12, 0, 0))
+    hs.box(base, (0.34, 0.24, 0.05), at(0.68, 0.12, 0.025), WARM, rng)
+    can = at(0.62, 0.12, 0.05)
+    pp.lathe(base, can, [(0.001, 0), (0.036, 0), (0.038, 0.006), (0.038, 0.060), (0.012, 0.092), (0.006, 0.098), (0.003, 0.150), (0.001, 0.151)], "tinted", 14, 0.3, hs.paint(0.24, 0.38, 0.17))
+    pp.shape(base, at(0.76, 0.12, 0.052) @ Matrix.Rotation(0.5, 4, "Z") @ Matrix.Rotation(-math.pi / 2, 4, "X"),
+             [(-0.042, 0.0), (0.042, 0.0), (0.042, 0.03)] + [(0.042 - 0.007 * k, 0.03 + 0.03 * (k % 2)) for k in range(1, 12)] + [(-0.042, 0.03)], 0.004, "tinted", hs.paint(0.74, 0.75, 0.77))
+    spot = Vector((-0.66, 0.10, 0))
     levels = 5
     for part in (full, done):
         ms.tube(part, [spot + Vector((0, 0, 0.26 * k / levels)) for k in range(levels + 1)], [0.24 * (0.74 + 0.26 * k / levels) for k in range(levels + 1)], 16, "rope", tile=0.25, repeat=10,
@@ -127,7 +137,7 @@ def shearing() -> None:
     done.build("Depleted", smooth_angle=80.0)
 
 
-for name, make in (("gather_nest", nest), ("gather_milking", milking), ("gather_shearing", shearing)):
+for name, make in (("gather_nest", nest), ("gather_milking", milking), ("gather_milking_goat", lambda: milking(0.20)), ("gather_shearing", shearing)):
     mx.new_scene()
     make()
     mx.export_model(name, AREA)

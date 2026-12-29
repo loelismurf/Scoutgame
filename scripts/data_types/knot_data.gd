@@ -17,7 +17,7 @@ const TIGHTEN: int = -1
 ## Drehung der beiden schief gekreuzten Stangen (Grad, nach links und rechts).
 const CROSSED_DEGREES: float = 18.0
 ## Abstand der Stangenmitten bei PARALLEL und THREE.
-const PARALLEL_GAP: float = 17.0
+const PARALLEL_GAP: float = 23.0
 const THREE_GAP: float = 24.0
 
 @export var id: String = ""
@@ -48,7 +48,8 @@ const THREE_GAP: float = 24.0
 @export var step_ropes: PackedInt32Array = PackedInt32Array()
 ## Wie fest der Knoten nach jedem Schritt ist: 0 = locker, 1, 2, … = Stufe in KnotRope.tight_paths.
 @export var step_layouts: PackedInt32Array = PackedInt32Array()
-## Schritte mit derselben Nummer darf man in beliebiger Reihenfolge machen (sie bewegen verschiedene Seile).
+## Schritte mit derselben Nummer darf man in beliebiger Reihenfolge machen. Nur jedes Seil für sich geht der Reihe nach:
+## Beim Spierenstich darf also Rot oder Blau zuerst kommen, aber niemand steckt das Ende durch eine Schlaufe, die es noch nicht gibt.
 @export var step_groups: PackedInt32Array = PackedInt32Array()
 ## So viele Schritte müssen gemacht sein, bevor der Punkt dieses Schritts erscheint (0 = von Anfang an da).
 @export var step_shown_from: PackedInt32Array = PackedInt32Array()
@@ -74,15 +75,35 @@ func is_correct(sequence: PackedInt32Array) -> bool:
 ## Darf dieser Punkt als Nächstes kommen? «done» = die schon gewählten Punkte.
 func is_next(done: PackedInt32Array, point_index: int) -> bool:
 	var step: int = order.find(point_index)
-	return step >= 0 and point_index not in done and done.size() >= step_groups.find(step_groups[step])
+	return step >= 0 and _can_do(done, step)
 
 
-## Der nächste Schritt (Nummer ab 0), -1 = fertig. Sind mehrere möglich, der erste davon.
+## Der nächste Schritt (Nummer ab 0), -1 = fertig. Sind mehrere möglich, geht es mit dem Seil weiter, das in dieser Gruppe
+## schon angefangen ist, sonst mit dem ersten.
 func next_step(done: PackedInt32Array) -> int:
+	var first: int = -1
 	for step: int in order.size():
-		if order[step] not in done:
+		if not _can_do(done, step):
+			continue
+		if not done.is_empty() and _is_same_part(step, order.find(done[-1])):
 			return step
-	return -1
+		if first < 0:
+			first = step
+	return first
+
+
+# Alle früheren Gruppen fertig, und in der eigenen Gruppe alle früheren Schritte desselben Seils?
+func _can_do(done: PackedInt32Array, step: int) -> bool:
+	if order[step] in done:
+		return false
+	for earlier: int in step:
+		if order[earlier] not in done and (step_groups[earlier] != step_groups[step] or _is_same_part(earlier, step)):
+			return false
+	return true
+
+
+func _is_same_part(a: int, b: int) -> bool:
+	return step_groups[a] == step_groups[b] and step_ropes[a] == step_ropes[b]
 
 
 ## Bis wohin ein Seil reicht, wenn die Punkte «done» gewählt sind.

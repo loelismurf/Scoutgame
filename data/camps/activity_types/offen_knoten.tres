@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="CampActivityType" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/camp_activity_type.gd" id="type"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/minigame_objective.gd" id="knot"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("knot")
+description = "Knüpf zwei Knoten an der Knotentafel"
+minigame_id = "knot:*"
+amount = 2
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("talk")
+description = "Zeig Pixel deine Knoten"
+npc_id = "npc_pixel"
+
+[resource]
+script = ExtResource("type")
+id = "offen_knoten"
+display_name = "Knoten"
+description = "Pixel baut alles mit Seil und Geduld. Das Seil bekommst du, die Geduld musst du selbst mitbringen."
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+reward_xp = 50
+reward_skills = Array[String](["handwerk"])

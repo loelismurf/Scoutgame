@@ -29,6 +29,14 @@ extends Resource
 @export var build_reach: float = 40.0
 ## So viele Lagerbauten darf ein Lager haben.
 @export var max_builds: int = 14
+## --- Die Taufe am letzten Abend (E-144) ---
+## Diese Aufgabe kommt nach dem letzten Programmpunkt, wenn jemand noch keinen Pfadinamen hat.
+@export var baptism_quest: String = "camp_taufe"
+## Bauplan des Taufplatzes für Lager mit der Falkennest (offene Lager: CampHostData.baptism_building).
+@export var baptism_building: String = "taufplatz"
+## So weit vom Lager entfernt liegt er. Zu diesem Abstand passen die Fackeln in den Szenen (make_story_places.py).
+@export var baptism_distance: float = 45.0
+
 ## Bei wem das Lagermaterial wartet, das nach dem Abbau nicht in den Rucksack passt.
 @export var depot_npc: String = "npc_luca"
 ## Wer von der NPC-Abteilung Falkennest im Lager dabei ist (für die Lagerchronik).

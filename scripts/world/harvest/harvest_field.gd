@@ -31,6 +31,13 @@ const RETRY_SECONDS: float = 60.0
 const BUILDING_MARGIN: float = 0.6
 const PLAYER_MARGIN: float = 1.2
 const FALL_SECONDS: float = 1.1
+## Abbrechen von Hand (HarvestStep.snapped_stump): So viel vom Schwung bleibt nach einem Griff als Biegung zurück,
+## so lange kippt das gebrochene Stück um, liegt da und wird weggeräumt.
+const BEND_KEPT: float = 0.6
+const SNAP_SECONDS: float = 0.42
+const SNAP_LIES_SECONDS: float = 1.1
+const SNAP_CLEAR_SECONDS: float = 0.35
+const SNAP_SOUND: StringName = &"wood_snap"
 const GAIN_TEXT_COLOR: Color = Color(1.0, 0.95, 0.6)
 
 @export var streamer: WorldStreamer
@@ -46,6 +53,8 @@ var _data_by_seed: Dictionary[int, HarvestData] = {}
 # Kennung → Knoten für liegenden Stamm und Strunk
 var _visuals: Dictionary[String, Node3D] = {}
 var _tweens: Dictionary[String, Tween] = {}
+# Kennung → Biegung eines angebrochenen Bäumchens: Achse mal Winkel (Bogenmass)
+var _bends: Dictionary[String, Vector3] = {}
 # Unsichtbares «Benutzen»-Objekt, das zum nächsten Baum oder Stein vor der eigenen Figur springt.
 var _cursor: Interactable
 var _cursor_spot_id: String = ""
@@ -99,8 +108,7 @@ func current_step(spot_id: String) -> HarvestStep:
 		return null
 	match phase_of(spot_id):
 		Phase.STANDING:
-			var own_step: HarvestStep = _growth_of(spot_id).own_step if not spot.data.growth.is_empty() else null
-			return own_step if own_step != null else spot.data.first_step
+			return _standing_step(spot_id)
 		Phase.FALLEN:
 			return spot.data.fallen_step
 	return null
@@ -341,10 +349,27 @@ func show_hit(spot_id: String, progress: float) -> void:
 			trunk.position = rest + Vector3.UP * 0.06 * sin(t * PI), 0.0, 1.0, 0.16)
 		return
 	var scale: float = _scale_of(spot_id)
+	var step: HarvestStep = current_step(spot_id)
+	if step.snapped_stump != null:
+		_bend(spot, scale, step, progress, tween)
+		return
 	var axis: Vector3 = _sway_axis(spot)
-	var sway: float = deg_to_rad(current_step(spot_id).sway)
+	var sway: float = deg_to_rad(step.sway)
 	tween.tween_method(func(t: float) -> void:
 		spot.draw(scale, Basis(axis, sway * sin(t * TAU) * (1.0 - t))), 0.0, 1.0, 0.3 + sway)
+
+
+# Das Bäumchen wird umgebogen, federt nach und bleibt schief: mit jedem Griff etwas mehr, bis es bricht.
+func _bend(spot: HarvestSpot, scale: float, step: HarvestStep, progress: float, tween: Tween) -> void:
+	var before: Vector3 = _bends.get(spot.id, Vector3.ZERO)
+	var axis: Vector3 = before.normalized() if before != Vector3.ZERO else _sway_axis(spot)
+	var pushed: float = deg_to_rad(step.sway)
+	var kept: float = pushed * BEND_KEPT * progress
+	_bends[spot.id] = axis * kept
+	tween.tween_method(func(angle: float) -> void: spot.draw(scale, Basis(axis, angle)), before.length(), pushed, 0.12) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_method(func(t: float) -> void:
+		spot.draw(scale, Basis(axis, kept + (pushed - kept) * cos(t * TAU * 1.5) * pow(1.0 - t, 2.0))), 0.0, 1.0, 0.7)
 
 
 # Das Bäumchen biegt sich von der eigenen Figur weg, wenn sie daran arbeitet, sonst irgendwohin.
@@ -359,6 +384,8 @@ func _sway_axis(spot: HarvestSpot) -> Vector3:
 # Aussehen und Kollision an den Zustand anpassen. «before»: vorheriger Zustand (für die Animation).
 func _show(spot_id: String, before: Phase) -> void:
 	_clear_visual(spot_id)
+	var bend: Vector3 = _bends.get(spot_id, Vector3.ZERO)
+	_bends.erase(spot_id)
 	var spot: HarvestSpot = get_spot(spot_id)
 	if spot == null:
 		return
@@ -375,7 +402,8 @@ func _show(spot_id: String, before: Phase) -> void:
 	spot.set_solid(false)
 	spot.draw(0.0)
 	if before == Phase.STANDING and phase != Phase.CLEARED and not spot.data.finish_sound.is_empty():
-		Sounds.play_at(spot.data.finish_sound, spot.place() + Vector3.UP, linear_to_db(maxf(_scale_of(spot_id), 0.1)))
+		var sound: StringName = SNAP_SOUND if _standing_step(spot_id).snapped_stump != null else spot.data.finish_sound
+		Sounds.play_at(sound, spot.place() + Vector3.UP, linear_to_db(maxf(_scale_of(spot_id), 0.1)))
 	if phase == Phase.CLEARED:
 		return
 	var visual: Node3D = Node3D.new()
@@ -383,6 +411,10 @@ func _show(spot_id: String, before: Phase) -> void:
 	add_child(visual)
 	_visuals[spot_id] = visual
 	var size: float = spot.transform.basis.get_scale().x * _scale_of(spot_id)
+	var broken: HarvestStep = _standing_step(spot_id)
+	if phase == Phase.GONE and broken.snapped_stump != null:
+		_add_snapped(spot, visual, size, broken, bend, before == Phase.STANDING)
+		return
 	if spot.data.stump_scene != null:
 		var stump: Node3D = spot.data.stump_scene.instantiate()
 		stump.scale = Vector3.ONE * size
@@ -392,13 +424,56 @@ func _show(spot_id: String, before: Phase) -> void:
 		_add_trunk(spot, visual, size, before == Phase.STANDING)
 
 
-func _add_trunk(spot: HarvestSpot, visual: Node3D, size: float, falls: bool) -> void:
+# Von Hand abgebrochen: Der zersplitterte Stummel bleibt, das Stück darüber knickt in Biegerichtung um und liegt kurz da,
+# dann wird das Holz aufgehoben.
+func _add_snapped(spot: HarvestSpot, visual: Node3D, size: float, step: HarvestStep, bend: Vector3, falls: bool) -> void:
+	var yaw: float = _states[spot.id].yaw
+	var stub: Node3D = step.snapped_stump.instantiate()
+	stub.name = "Stub"
+	stub.scale = Vector3.ONE * size
+	visual.add_child(stub)
+	stub.position = spot.transform.origin
+	stub.rotation.y = yaw  # die langen Splitter (+Z im Modell) stehen auf der Seite, auf die es kippt
+	if not falls:
+		return
+	var top: Node3D = _loose_copy(spot, visual)
+	var hinge: Vector3 = spot.transform.origin + Vector3.UP * step.snap_height * size
+	top.position = hinge
+	var fall_axis: Vector3 = Vector3.UP.cross(Vector3(sin(yaw), 0.0, cos(yaw)))
+	var upright: Basis = spot.transform.basis.orthonormalized()
+	var length: float = maxf(_real_height(spot), 1.0)
+	var end: Vector3 = streamer.ground_position(visual.global_position + hinge + Vector3(sin(yaw), 0.0, cos(yaw)) * length, 0.1)
+	var angle: float = Vector3.UP.angle_to(end - visual.global_position - hinge)
+	var tilt_to := func(turned: float) -> void:
+		top.global_basis = (Basis(fall_axis, turned) * upright).scaled(Vector3.ONE * size)
+	tilt_to.call(bend.length())
+	var foot: Vector3 = visual.global_position + hinge
+	EffectLayer.burst_at(self, EffectLayer.SPLINTERS, foot, 1.0)
+	EffectLayer.burst_at(self, spot.data.hit_effect, foot + Vector3.UP * length * 0.5, 1.2)
+	var tween: Tween = _new_tween(spot.id)
+	tween.tween_method(tilt_to, bend.length(), angle, SNAP_SECONDS).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_callback(func() -> void:
+		EffectLayer.burst_at(self, EffectLayer.DUST, foot.lerp(end, 0.6), 0.7)
+		EffectLayer.burst_at(self, spot.data.hit_effect, foot.lerp(end, 0.8), 1.0))
+	tween.tween_method(tilt_to, angle, angle * 0.95, 0.09)
+	tween.tween_method(tilt_to, angle * 0.95, angle, 0.09)
+	tween.tween_interval(SNAP_LIES_SECONDS)
+	tween.tween_property(top, "scale", Vector3.ONE * 0.01, SNAP_CLEAR_SECONDS).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tween.tween_callback(top.queue_free)
+
+
+# Der Baum als eigenes Objekt, zum Umfallen. Manche Baumszenen haben eine Kollision; sie soll niemanden einsperren.
+func _loose_copy(spot: HarvestSpot, visual: Node3D) -> Node3D:
 	var trunk: Node3D = spot.scene.instantiate()
 	trunk.name = "Trunk"
-	# Manche Baumszenen haben eine eigene Kollision; der liegende Stamm soll niemanden einsperren.
 	for shape: Node in trunk.find_children("*", "CollisionShape3D", true, false):
 		(shape as CollisionShape3D).disabled = true
 	visual.add_child(trunk)
+	return trunk
+
+
+func _add_trunk(spot: HarvestSpot, visual: Node3D, size: float, falls: bool) -> void:
+	var trunk: Node3D = _loose_copy(spot, visual)
 	trunk.position = spot.transform.origin
 	var upright: Basis = spot.transform.basis.orthonormalized()
 	var direction: Vector3 = (_trunk_end(spot, 1.0) - spot.place()).normalized()
@@ -431,7 +506,9 @@ func _burst_hit(spot: HarvestSpot, phase: Phase) -> void:
 		return
 	var foot: Vector3 = spot.place()
 	if phase == Phase.STANDING and spot.data.height > 0.0:
-		EffectLayer.burst_at(self, spot.data.hit_effect, foot + Vector3.UP * minf(spot.data.height * 0.4, 4.0), 1.5)
+		# Splitter fliegen dort, wo die Klinge trifft, Blätter lösen sich in der Krone.
+		var high: float = 0.9 if spot.data.hit_effect == EffectLayer.SPLINTERS else minf(_real_height(spot) * 0.4, 4.0)
+		EffectLayer.burst_at(self, spot.data.hit_effect, foot + Vector3.UP * high, 1.5)
 		EffectLayer.burst_at(self, EffectLayer.DUST, foot + Vector3.UP * 0.8, 0.35)
 	elif phase == Phase.FALLEN:
 		EffectLayer.burst_at(self, EffectLayer.DUST, _trunk_end(spot, 0.3), 0.5)
@@ -580,6 +657,12 @@ func _growth_of(spot_id: String) -> GrowthStage:
 	return data.growth[stage_of(spot_id)] if not data.growth.is_empty() else null
 
 
+# Was an diesem Objekt zu tun ist oder war, solange es steht: Bäumchen abbrechen, Baum fällen …
+func _standing_step(spot_id: String) -> HarvestStep:
+	var growth: GrowthStage = _growth_of(spot_id)
+	return growth.own_step if growth != null and growth.own_step != null else _data_of(spot_id).first_step
+
+
 func _yield_factor(spot_id: String) -> float:
 	var growth: GrowthStage = _growth_of(spot_id)
 	return growth.yield_factor if growth != null else 1.0
@@ -599,11 +682,15 @@ func _work_factor(spot_id: String) -> float:
 	return _yield_factor(spot_id) * pow(spot.transform.basis.get_scale().y, spot.data.size_power)
 
 
+# So hoch ist dieser Baum gerade (Meter).
+func _real_height(spot: HarvestSpot) -> float:
+	return spot.data.height * spot.transform.basis.get_scale().y * _scale_of(spot.id)
+
+
 # Punkt auf dem Boden unter dem liegenden Baum, «share» der Baumhöhe vom Strunk entfernt.
 func _trunk_end(spot: HarvestSpot, share: float) -> Vector3:
-	var length: float = spot.data.height * spot.transform.basis.get_scale().y * _scale_of(spot.id) * share
 	var end: Vector3 = spot.place() \
-		+ Vector3(sin(_states[spot.id].yaw), 0.0, cos(_states[spot.id].yaw)) * length
+		+ Vector3(sin(_states[spot.id].yaw), 0.0, cos(_states[spot.id].yaw)) * _real_height(spot) * share
 	return streamer.ground_position(end, 0.15)
 
 

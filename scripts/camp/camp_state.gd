@@ -36,6 +36,8 @@ var budget: Dictionary = {}
 
 ## Lagerplatz: {id, x, y, z, turn}, frei gewählt. Leer = noch keiner gesetzt (CampGround).
 var place: Dictionary = {}
+## Taufplatz, wenn am letzten Abend getauft wird (CampBaptism): wie place. Leer = keiner.
+var baptism_place: Dictionary = {}
 ## Eigene Lagerbauten, gemessen ab der Mitte des Lagerplatzes: {id, building, x, y, z, turn}
 var builds: Array[Dictionary] = []
 ## Lagerkiste: Material aus dem Abbau, das nicht in den Rucksack passte (Gegenstand-ID → Menge).
@@ -63,6 +65,18 @@ func template() -> CampTemplate:
 		known = CampTemplate.from_dict(template_data, GameData.camp_mapping)
 		GameData.register_camp_template(known)
 	return known
+
+
+## Der Gastgeber, wenn das ein offenes Lager ist (E-146), sonst null.
+func host() -> CampHostData:
+	var current: CampTemplate = template()
+	return GameData.get_camp_host(current.host_id) if current != null else null
+
+
+## Die Aufgabe, mit der dieses Lager zu Ende geht.
+func teardown_quest() -> String:
+	var its_host: CampHostData = host()
+	return its_host.closing_quest if its_host != null else GameData.camp_rules.teardown_quest
 
 
 ## Vorlagen, die dieser Spieler an der Tafel wählen kann: ausgelieferte, exportierte und seine eCamp-Lager.
@@ -127,6 +141,16 @@ func start_planning(template: CampTemplate) -> void:
 	contribution = GameData.camp_rules.contribution_default
 	budget = {}
 	place = {}
+	changed.emit()
+
+
+## Bei einem offenen Lager mitmachen: Das Programm steht fest, Ämtli und Beitrag gibt es nicht, und es geht sofort los.
+func join(template: CampTemplate) -> void:
+	start_planning(template)
+	duties.clear()
+	contribution = 0
+	program = template.suggested_program.duplicate(true)
+	phase = RUNNING
 	changed.emit()
 
 
@@ -206,6 +230,11 @@ func set_place(new_place: Dictionary) -> void:
 	changed.emit()
 
 
+func set_baptism_place(new_place: Dictionary) -> void:
+	baptism_place = new_place
+	changed.emit()
+
+
 func add_build(build: Dictionary) -> void:
 	builds.append(build)
 	changed.emit()
@@ -262,6 +291,7 @@ func _clear_plan() -> void:
 	contribution = 0
 	budget = {}
 	place = {}
+	baptism_place = {}
 	builds.clear()
 
 
@@ -269,7 +299,7 @@ func to_dict() -> Dictionary:
 	return {"template_id": template_id, "phase": phase, "program": program.duplicate(true),
 		"block_index": block_index, "chronicle": chronicle.duplicate(true), "template_data": template_data.duplicate(true),
 		"duties": duties.duplicate(), "duties_done": duties_done.duplicate(), "contribution": contribution, "budget": budget.duplicate(true),
-		"place": place.duplicate(), "builds": builds.duplicate(true), "depot": depot.duplicate(),
+		"place": place.duplicate(), "baptism_place": baptism_place.duplicate(), "builds": builds.duplicate(true), "depot": depot.duplicate(),
 		"ecamp": {"camp_id": ecamp_camp_id, "template_id": ecamp_template_id, "online": ecamp_online,
 			"offers": ecamp_offers.duplicate(true)}}
 
@@ -298,12 +328,8 @@ func load_from_dict(data: Dictionary) -> void:
 		duties_done.append(String(duty_id))
 	contribution = int(data.get("contribution", 0))
 	budget = data.get("budget", {}) if data.get("budget") is Dictionary else {}
-	place = {}
-	var saved_place: Dictionary = data.get("place", {}) if data.get("place") is Dictionary else {}
-	if not saved_place.is_empty():
-		place = {"id": String(saved_place.get("id", ""))}
-		for key: String in ["x", "y", "z", "turn"]:
-			place[key] = float(saved_place.get(key, 0.0))
+	place = _read_place(data.get("place"))
+	baptism_place = _read_place(data.get("baptism_place"))
 	builds.clear()
 	for build: Variant in data.get("builds", []):
 		if build is Dictionary:
@@ -348,3 +374,13 @@ func _leave_old_field() -> void:
 func _register_offers() -> void:
 	for offer: Dictionary in ecamp_offers:
 		GameData.register_camp_template(CampTemplate.from_dict(offer, GameData.camp_mapping))
+
+
+# Eine gespeicherte Stelle {id, x, y, z, turn} (leer = keine).
+static func _read_place(saved: Variant) -> Dictionary:
+	if not saved is Dictionary or (saved as Dictionary).is_empty():
+		return {}
+	var result: Dictionary = {"id": String(saved.get("id", ""))}
+	for key: String in ["x", "y", "z", "turn"]:
+		result[key] = float(saved.get(key, 0.0))
+	return result

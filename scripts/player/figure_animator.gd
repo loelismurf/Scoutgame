@@ -30,6 +30,8 @@ const IN_FLIGHT: Array[StringName] = [JUMP, LEAP, LAND]
 const FALLS_FROM: float = 0.55
 ## Schneller als bei diesem Verhältnis von Fallen zu Laufen geht es keinen Hang hinunter: Dann fällt die Figur.
 const FALL_STEEPNESS: float = 0.8
+## Mitspieler haben keine Physik: Höchstens so viele Meter über dem Boden stehen sie noch darauf (Hang, Treppe).
+const GROUND_REACH: float = 0.35
 ## Ist die Figur in der Luft um so viel (m/s) langsamer gefallen als im freien Fall, steht sie wieder auf etwas.
 const LANDING_JOLT: float = 2.0
 ## Überblendung beim Abspringen und Landen in Sekunden.
@@ -56,8 +58,8 @@ const MAX_DIVE_PITCH: float = 0.75
 const DIVE_PITCH_SPEED: float = 4.0
 ## Züge pro Sekunde ergeben sich aus dem Tempo: So weit kommt die Figur mit einem Zug.
 const STROKE: Dictionary[StringName, float] = {FigureMoves.SWIM: 3.4, FigureMoves.DIVE: 4.6}
-## Bricht nicht ab, wenn sich die Figur dabei bewegt.
-const KEEPS_MOVING: Array[StringName] = [FigureMoves.CLIMB]
+## Bricht nicht ab, wenn sich die Figur dabei bewegt: beim Klettern, und wenn sie an den Melkschemel oder zum Schaf rückt.
+const KEEPS_MOVING: Array[StringName] = [FigureMoves.CLIMB, FigureMoves.MILK, FigureMoves.SHEAR]
 ## Weiter als so viele Meter pro Schritt: Die Figur wurde versetzt (Laden, Zurücksetzen), nicht bewegt.
 const TELEPORT_DISTANCE: float = 2.0
 ## So schnell folgt das gemessene Tempo dem echten (gleicht ruckelnde Netzwerk-Positionen aus).
@@ -79,7 +81,7 @@ const WATCHED_SPACE: AABB = AABB(Vector3(-5.0, -1.0, -5.0), Vector3(10.0, 6.0, 1
 @export var jog_from: float = 2.2
 ## Ab diesem Tempo (m/s) rennt die Figur.
 @export var run_from: float = 5.2
-## Ab diesem senkrechten Tempo (m/s) springt oder fällt sie; das gilt dann bis zur Landung. Höher als beim Bergauf- und Treppengehen.
+## Ab diesem senkrechten Tempo (m/s) springt oder fällt sie, wenn sie keinen Boden unter den Füssen hat; das gilt dann bis zur Landung.
 @export var jump_from: float = 3.0
 ## Erst wenn sie so viel langsamer ist, wechselt sie zurück (sonst zappelt sie an der Grenze hin und her).
 @export var gait_margin: float = 0.3
@@ -398,7 +400,7 @@ func update_animation(velocity: Vector3) -> void:
 			_play(_action, action_speed)
 			return
 		stop_action()
-	if not _is_airborne and (velocity.y > jump_from or velocity.y < -maxf(jump_from, speed * FALL_STEEPNESS)):
+	if not _is_airborne and (velocity.y > jump_from or velocity.y < -maxf(jump_from, speed * FALL_STEEPNESS)) and not _has_ground():
 		_take_off(velocity)
 	if _is_airborne:
 		return
@@ -409,6 +411,15 @@ func update_animation(velocity: Vector3) -> void:
 		var gait: StringName = gait_for(speed)
 		_steps.step_length = stride_of(gait) * 0.5
 		_play(gait, speed * _player.get_animation(gait).length / stride_of(gait))
+
+
+# Trägt sie etwas? Wer einen steilen Hang hinaufrennt, steigt so schnell wie bei einem Sprung, bleibt aber am Boden.
+# Die eigene Figur weiss es aus der Physik, bei Mitspielern zählt die Höhe über dem Gelände.
+func _has_ground() -> bool:
+	if _figure.get_parent() is Player:
+		return (_figure.get_parent() as Player).is_on_floor()
+	var world: GameWorld = GameWorld.of(self)
+	return world != null and _figure.global_position.y - world.ground_position(_figure.global_position).y < GROUND_REACH
 
 
 func _swim(speed: float) -> void:

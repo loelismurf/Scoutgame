@@ -47,9 +47,10 @@ Netzwerk-Anfragen (RPC) – die Prüfungen bleiben gleich.
 | `scripts/building/build_zone.gd` | Bereich, in dem gebaut werden darf |
 | `scripts/building/build_rules.gd` | «Darf hier gebaut werden?» – gleiche Prüfung für Vorschau und Server |
 | `scripts/building/build_placer.gd` | Bauvorschau (grün/rot), Drehen, Bestätigen |
-| `scripts/ui/*_panel.gd` | Fenster: Rucksack, Dialog, Werkbank, Baumenü (alle erben von `MenuPanel`) |
+| `scripts/ui/*_panel.gd` | Fenster: Rucksack, Dialog, Laden … (alle erben von `MenuPanel`) |
+| `scripts/ui/tile_panel.gd` | Grundform von Baumenü (`build_menu_panel.gd`) und Herstellen (`crafting_panel.gd`): Bilder mit Angaben darunter |
 | `scripts/ui/quest_tracker.gd`, `notification_feed.gd` | Quest-Anzeige oben links, Meldungen rechts |
-| `scripts/ui/journal_panel.gd` | Tagebuch (J): laufende Quests mit erledigten Schritten, abgeschlossene Quests |
+| `scripts/ui/journal_panel.gd` | Tagebuch (J): «Zuerst: Start-Quests» (bis die Ausbildung fertig ist), Hauptgeschichte, allgemeine Quests, Erledigtes |
 | `scripts/quests/quest_markers.gd` | Markierungen in der Welt: «!» neue Quest, «▼» mit Entfernung über dem aktuellen Ziel |
 | `scripts/ui/safety_hints.gd` | Sicherheitshinweise beim ersten Feuer / ersten Schnitzen oder Sägen |
 | `scripts/ui/pause_menu_panel.gd` | Pausenmenü (Esc): Weiterspielen, Pass, Aussehen, Bücher, Einstellungen, Steuerung, Spiel verlassen (ins Startmenü), Beenden |
@@ -102,11 +103,13 @@ Alle Dateien sind Godot-Ressourcen (`.tres`) und lassen sich im Inspektor bearbe
 | `data/items/` | Gegenstände | `display_name`, `max_stack`, `color` (Platzhalter fürs Symbol), Preise |
 | `data/gathering/` | Was ein Sammelpunkt gibt | `item`, `amount`, `respawn_seconds` (Standard 300 = 5 Min.), `hits_by_hand`, `hits_with_tool`, `tools` |
 | `data/harvest/` | Bäume und Steine der Landschaft | Schläge, Ertrag, Wachstum → [Ressourcen abbauen](ressourcen-abbauen.md) |
+| `data/handwork/` | Bewegung und Werkzeug bei Arbeitsstellen, beim Herstellen und bei der Pferdepflege | `move`, `tool`, `seconds`, `used_at` |
+| `data/work_tools/` | Werkzeuge, die am Ort bereitliegen (nie im Rucksack) | `model` |
 | `data/recipes/` | Werkbank-Rezepte | `ingredients`, `result`, `station_id`, `required_skill`, `required_level` |
 | `data/buildings/` | Baupläne | `costs`, `scene`, `footprint` (Grösse der Grundfläche für die Platzprüfung) |
 | `data/npcs/` | Figuren | `display_name`, `greeting`, `model`, `held_item` |
 | `data/safety_hints/` | Sicherheitshinweise (Konzept 6) | `title`, `text`; Rezepte verweisen mit `safety_hint_id`, die Feuerstelle ebenso |
-| `data/quests/<kategorie>/` | Quests | Ziele, Belohnung, `required_quests`, Texte; «Nur zu bestimmten Zeiten»: `only_weekdays`, `only_from_hour`/`only_to_hour`, `only_weathers` ([Alltagssysteme 6](alltagssysteme.md#quests-nur-zu-bestimmten-zeiten)) |
+| `data/quests/<kategorie>/` | Quests | Ziele, Belohnung, `required_quests`, Texte (`summary`: ein Satz für die Start-Quests im Tagebuch); «Nur zu bestimmten Zeiten»: `only_weekdays`, `only_from_hour`/`only_to_hour`, `only_weathers` ([Alltagssysteme 6](alltagssysteme.md#quests-nur-zu-bestimmten-zeiten)) |
 | `data/balancing/rules.tres` | Allgemeine Regeln | `backpack_slots` (30), `max_use_distance` (3.5 m), `max_station_distance`, `max_build_distance` (10 m), `dismantle_refund_ratio` (1.0 = alles zurück) |
 | `data/balancing/camera.tres` | Kamera | neu: `build_shoulder_offset` (1.2 m) |
 
@@ -174,6 +177,27 @@ zwei verschiedene Zieltypen und höchstens ein Sammelziel.
   Sammelziele haben keine Markierung (die Beschreibung sagt, wo man suchen soll).
 - Form und Farbe unterscheiden sich, damit auch farbenblinde Spielerinnen und Spieler sie auseinanderhalten.
 - Einstellbar im Inspektor des Nodes `QuestMarkers` (`scenes/main/main.tscn`): `marker_height`, `show_distance_from`.
+
+### Arbeiten mit Werkzeug (E-139)
+
+Bei jeder Arbeit hält die Figur, was dazu passt. Was im Rucksack ist (Beil, Pickel, Säge), hat Vorrang. Sonst nimmt sie das Werkzeug, das bereitliegt:
+
+| Arbeit | Bewegung | Werkzeug | Eingetragen in |
+|---|---|---|---|
+| Schaf scheren | `shear` | Schermaschine | `data/gathering/schaf_scheren.tres` |
+| Kuh und Ziege melken | `milk` | beide Hände, auf dem Schemel | `data/gathering/*_melken.tres` |
+| Schilf und Heublumen schneiden | `cut` | Sichel | `data/harvest/` |
+| Pilze schneiden, Harz abkratzen | `cut` | Taschenmesser | `data/harvest/` |
+| Kräuter, Nesseln, Brombeerranken | `cut` | Gartenschere | `data/harvest/`, `data/gathering/`, `data/handwork/schneiden.tres` |
+| Bergkristall, Reparaturen, Werkbank | `hammer` | Hammer | `data/harvest/`, `data/handwork/haemmern.tres` |
+| Ausmisten und heuen / Laub rechen | `fork` / `sweep` | Heugabel / Rechen | `data/handwork/gabeln.tres`, `rechen.tres` |
+| Pferde putzen | `brush` | Bürste | `data/handwork/striegeln.tres` |
+| Kochen am Feuer | `stir` | Kochlöffel | `data/handwork/ruehren.tres` |
+| Teig kneten, nähen | `knead` | Hände | `data/handwork/kneten.tres` |
+
+**Neue Arbeitsstelle:** ihre `interaction_id` bei der passenden Tätigkeit unter `used_at` eintragen. **Neues Werkzeug:** Datei in `data/work_tools/` mit
+einem Modell, dessen Griff im Ursprung liegt und das nach +Y zeigt. **Fester Arbeitsplatz:** Knoten `WorkPlace` (`Marker3D`, −Z = Blickrichtung) in der Szene
+des Sammelpunkts. Beides prüft `tests/integration/test_handwork.gd`.
 
 ### Rückmeldung (damit sich Sammeln und Bauen gut anfühlen)
 

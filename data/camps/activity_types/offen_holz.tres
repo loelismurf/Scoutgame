@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="CampActivityType" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/camp_activity_type.gd" id="type"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="interact"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("interact")
+description = "Leg Feuerholz bei der Kochstelle bereit"
+interaction_id = "camp_feuerholz"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("talk")
+description = "Sag Lio, worauf es beim Stapeln ankommt"
+npc_id = "npc_lio"
+
+[resource]
+script = ExtResource("type")
+id = "offen_holz"
+display_name = "Holz holen"
+description = "Lio möchte wissen, wie man einen Holzstapel baut, der nicht umfällt. Zeig es!"
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+reward_xp = 50
+reward_skills = Array[String](["ueberleben", "team"])

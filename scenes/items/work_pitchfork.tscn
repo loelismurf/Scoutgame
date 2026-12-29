@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/props/pitchfork.glb" id="model"]
+
+[node name="WorkPitchfork" type="Node3D"]
+editor_description = "Heugabel in der Hand: Griff im Ursprung, die Zinken zeigen nach oben (+Y), also weg von der Faust (tools/blender/lib/figure_crafts.py: POLE)."
+
+[node name="Model" parent="." instance=ExtResource("model")]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 0, 1.38, 0)

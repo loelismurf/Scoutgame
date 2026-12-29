@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/camp/camp_site.tscn" id="base"]
+[ext_resource type="Script" path="res://scripts/camp/open_camp_site.gd" id="site"]
+[ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="npc"]
+[ext_resource type="Resource" path="res://data/npcs/npc_zimt.tres" id="zimt"]
+[ext_resource type="Resource" path="res://data/npcs/npc_moos.tres" id="moos"]
+[ext_resource type="Resource" path="res://data/npcs/npc_pixel.tres" id="pixel"]
+[ext_resource type="Resource" path="res://data/npcs/npc_kiwi.tres" id="kiwi"]
+[ext_resource type="Resource" path="res://data/npcs/npc_tinte.tres" id="tinte"]
+[ext_resource type="Resource" path="res://data/npcs/npc_lio.tres" id="lio"]
+
+[node name="CampSite" instance=ExtResource("base")]
+editor_description = "Lagerplatz der offenen Lager: derselbe Platz wie bei eigenen Lagern, aber mit den Leuten der Fuchsenrüti."
+script = ExtResource("site")
+
+[node name="Leitung" parent="." index="32"]
+data = ExtResource("zimt")
+
+[node name="Hilfe" parent="." index="33"]
+position = Vector3(-8, 0, 0.6)
+rotation_degrees = Vector3(0, 90, 0)
+data = ExtResource("moos")
+
+[node name="Pixel" parent="." instance=ExtResource("npc")]
+position = Vector3(-7, 0, -5.4)
+rotation_degrees = Vector3(0, 35, 0)
+data = ExtResource("pixel")
+use_schedule = false
+
+[node name="Kiwi" parent="." instance=ExtResource("npc")]
+position = Vector3(7.2, 0, -4)
+rotation_degrees = Vector3(0, -140, 0)
+data = ExtResource("kiwi")
+use_schedule = false
+
+[node name="Tinte" parent="." instance=ExtResource("npc")]
+position = Vector3(-2.3, 0, -0.6)
+rotation_degrees = Vector3(0, 90, 0)
+data = ExtResource("tinte")
+use_schedule = false
+pose = &"sit_ground"
+
+[node name="Lio" parent="." instance=ExtResource("npc")]
+position = Vector3(-7.8, 0, 6.2)
+rotation_degrees = Vector3(0, 270, 0)
+data = ExtResource("lio")
+use_schedule = false

@@ -17,6 +17,8 @@ const SIDE_MARGIN: float = 40.0
 
 ## Breite des Fensters.
 @export var panel_width: float = 560.0
+## So viel höher als sonst ist der Rahmen (z. B. die gemalte Seite des Tagebuchs). Um so viel wird der Inhalt niedriger.
+var frame_extra: float = 0.0
 
 ## Kann man weitergehen, während dieses Fenster offen ist? (Karte)
 var lets_walk: bool = false
@@ -120,7 +122,7 @@ func _build_frame() -> void:
 # Das Fenster ist so hoch wie sein Inhalt, aber nie höher als der Bildschirm.
 func _fit_height() -> void:
 	var screen: Vector2 = get_viewport_rect().size
-	_frame_scroll.custom_minimum_size.y = minf(_content.get_combined_minimum_size().y, screen.y - SCREEN_MARGIN)
+	_frame_scroll.custom_minimum_size.y = minf(_content.get_combined_minimum_size().y, screen.y - SCREEN_MARGIN - frame_extra)
 	# Mit grosser Schrift kann ein Fenster breiter sein als der Bildschirm: Dann rollt man auch seitwärts.
 	var wide: float = minf(panel_width, screen.x - SIDE_MARGIN)
 	custom_minimum_size.x = wide

@@ -28,7 +28,8 @@ labels = Dictionary[String, Vector2]({
 "Grauhorn": Vector2(-260, -360),
 "Falkenstock": Vector2(200, -360),
 "Aussicht": Vector2(66, 2),
-"Abteilungswiese": Vector2(-78, 60),
+"Abteilungswiese": Vector2(-50, 72),
+"Fuchsenrüti": Vector2(-122, 88),
 "Badeplatz": Vector2(166, 160),
 "Alp Sonnenegg": Vector2(-62, -330),
 "Tannbachschlucht": Vector2(68, -300)
@@ -44,5 +45,6 @@ label_icons = Dictionary[String, Texture2D]({
 "Falkenstock": ExtResource("berg"),
 "Aussicht": ExtResource("aussicht"),
 "Abteilungswiese": ExtResource("lager"),
+"Fuchsenrüti": ExtResource("feuer"),
 "Tannbachschlucht": ExtResource("wasser")
 })

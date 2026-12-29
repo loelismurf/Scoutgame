@@ -9,6 +9,7 @@ Stand: Block D. Konzept: [Vereinssystem 5.2–5.5](../konzept/04-vereinssystem.m
 - **Gründen** (nach der Ausbildung, Kapitel 1): Name, Logo aus Bausteinen (Form, Muster, Symbol, 3 Farben),
   2 Krawattenfarben, Schwerpunkt, offen/auf Anfrage, kurze Beschreibung aus Textbausteinen oder eigenem
   Text. Kein Bild-Upload.
+- **Ohne Abteilung** macht man bei den [offenen Lagern der Fuchsenrüti](lager.md#8-offene-lager-die-fuchsenrüti-e-145-e-146) mit.
 - **Beitreten** über das Verzeichnis: offene Abteilungen direkt, sonst als Anfrage an die Leitung. Jede Person
   ist in genau einer Abteilung; austreten geht jederzeit, eingelagertes Material bleibt bei der Abteilung.
 - **Rollen:** Abteilungsleitung, Stufenleitung, Gruppenleitung, Materialverantwortung, Mitglied. Rollen geben

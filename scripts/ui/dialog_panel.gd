@@ -57,6 +57,11 @@ func refresh() -> void:
 		shop_button.text = "Laden ansehen"
 		shop_button.pressed.connect(func() -> void: shop_requested.emit(_talk.shop_id))
 		add_content(shop_button)
+	if not _talk.host_id.is_empty():
+		var camps := Button.new()
+		camps.text = "Offene Lager ansehen"
+		camps.pressed.connect(func() -> void: Events.open_camps_requested.emit(_talk.host_id))
+		add_content(camps)
 	var bye := Button.new()
 	bye.text = "Tschüss!"
 	bye.pressed.connect(close_requested.emit)

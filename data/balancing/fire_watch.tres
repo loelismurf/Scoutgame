@@ -10,4 +10,5 @@ lost_distance = 60.0
 lost_seconds = 60.0
 helper_radius = 14.0
 npc_seconds = 600.0
+tended_radius = 5.0
 seat_distance = 1.8

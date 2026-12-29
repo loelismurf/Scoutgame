@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/effects/dust.tres" id="dust"]
+[ext_resource type="Script" path="res://scripts/effects/effect_particles.gd" id="script"]
+
+[sub_resource type="Gradient" id="Ramp_Splinters"]
+offsets = PackedFloat32Array(0, 0.75, 1)
+colors = PackedColorArray(1, 0.84, 0.58, 1, 0.86, 0.66, 0.42, 1, 0.8, 0.6, 0.38, 0)
+
+[sub_resource type="GradientTexture1D" id="RampTexture_Splinters"]
+gradient = SubResource("Ramp_Splinters")
+
+[sub_resource type="ParticleProcessMaterial" id="Process_Splinters"]
+emission_shape = 1
+emission_sphere_radius = 0.07
+angle_min = -180
+angle_max = 180
+angular_velocity_min = -420
+angular_velocity_max = 420
+direction = Vector3(0, 1, 0)
+spread = 75
+initial_velocity_min = 1.2
+initial_velocity_max = 3.0
+gravity = Vector3(0, -8, 0)
+scale_min = 0.5
+scale_max = 1.2
+color_ramp = SubResource("RampTexture_Splinters")
+
+[sub_resource type="QuadMesh" id="Quad_Splinters"]
+material = ExtResource("dust")
+size = Vector2(0.028, 0.15)
+
+[node name="Splinters" type="GPUParticles3D"]
+editor_description = "Helle Holzsplitter, wenn ein Bäumchen bricht."
+cast_shadow = 0
+amount = 22
+lifetime = 0.8
+emitting = false
+one_shot = true
+explosiveness = 0.98
+randomness = 0.3
+script = ExtResource("script")
+visibility_aabb = AABB(-2, -1, -2, 4, 3, 4)
+process_material = SubResource("Process_Splinters")
+draw_pass_1 = SubResource("Quad_Splinters")

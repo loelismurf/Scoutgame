@@ -82,6 +82,6 @@ func test_trail_sign_points_to_its_places() -> void:
 	assert_almost_eq(TrailSign.yaw_towards(Vector2.ZERO, Vector2(0, -10)), PI / 2, 0.001, "Norden")
 	var sign_node: TrailSign = _main.get_node("World/Wegmarken/WegweiserWegkreuz") as TrailSign
 	var arm: Node3D = sign_node.get_child(-1) as Node3D
-	var way: Vector3 = Vector3(-150, 0, -55) - sign_node.global_position
+	var way: Vector3 = Vector3(-122, 0, 60) - sign_node.global_position
 	way.y = 0.0
-	assert_gt(arm.global_basis.x.dot(way.normalized()), 0.99, "der unterste Pfeil zeigt zum Fuchsenwald")
+	assert_gt(arm.global_basis.x.dot(way.normalized()), 0.99, "der unterste Pfeil zeigt zur Fuchsenrüti")

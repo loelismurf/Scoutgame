@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/data_types/item_data.gd" id="3_item"]
 [ext_resource type="Script" path="res://scripts/data_types/growth_stage.gd" id="4_growth"]
 [ext_resource type="PackedScene" path="res://scenes/world/common/felled_stump.tscn" id="5_stump"]
+[ext_resource type="PackedScene" path="res://assets/models/vegetation/tree_stub_snapped.glb" id="6_stub"]
 [ext_resource type="Resource" path="res://data/items/holz.tres" id="i_holz"]
 [ext_resource type="Resource" path="res://data/items/beil.tres" id="i_beil"]
 [ext_resource type="Resource" path="res://data/items/saege.tres" id="i_saege"]
@@ -46,7 +47,8 @@ amount = 1
 hits_by_hand = 3
 hand_move = &"break_tree"
 is_standing = true
-sway = 32.0
+sway = 34.0
+snapped_stump = ExtResource("6_stub")
 
 [sub_resource type="Resource" id="Growth_1"]
 script = ExtResource("4_growth")

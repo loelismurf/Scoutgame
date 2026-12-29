@@ -8,7 +8,7 @@ const BONES: Array[String] = ["Hips", "Head", "LeftHand", "RightHand", "RightLow
 
 func test_every_figure_has_skeleton_and_moves() -> void:
 	for data: NpcData in GameData.get_all_npcs():
-		assert_not_null(data.model, "%s hat ein Modell" % data.id)
+		assert_true(data.model != null or data.look != null, "%s hat ein Modell oder sieht aus wie eine Spielfigur" % data.id)
 		if data.model != null:
 			_check_model(data.model, data.id)
 

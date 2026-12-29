@@ -4,6 +4,8 @@
 # bleibt dann dort stehen) oder an einen Mitspieler, der zustimmen muss (AskService). Bleibt es allein, löscht es nach einer Weile
 # jemand anders. Eine Strafe gibt es nicht. Werte: data/balancing/fire_watch.tres.
 #
+# Dorffeuer (Campfire.tended_by): Eine Figur des Dorfes macht es selbst an, wenn sie daran sitzt, und löscht es, wenn sie geht (E-145).
+#
 # Feuer werden über ihren Pfad in der Szene unterschieden und stehen in keinem Spielstand: Nach dem Neustart sind alle aus.
 class_name FireWatch
 extends RefCounted
@@ -70,6 +72,8 @@ func request_douse(player_id: int, fire: Campfire) -> RequestResult:
 		return refused
 	var entry: Dictionary = _fires[_path(fire)]
 	var keeper: int = entry["keeper"]
+	if entry.get("tended", false) and _npc_of(entry) != null:
+		return _server._fail(player_id, _tr("%s passt auf dieses Feuer auf.") % _npc_of(entry).data.display_name)
 	if keeper != 0 and keeper != player_id and _distance(keeper, entry["place"]) <= CONFIG.warn_distance:
 		return _server._fail(player_id, _tr("%s passt auf dieses Feuer auf.") % _server.display_name_of(keeper))
 	_put_out(_path(fire))
@@ -125,11 +129,12 @@ func _hand_to_player(player_id: int, path: String, target_id: int) -> void:
 
 ## Schaut bei jedem Feuer nach, ob noch jemand da ist (Server, jede Sekunde).
 func tick(delta: float) -> void:
+	_tend_village_fires()
 	for path: String in _fires.keys():
 		var entry: Dictionary = _fires[path]
 		if entry["keeper"] != 0:
 			_watch_player(path, entry, delta)
-		else:
+		elif not entry.get("tended", false):
 			_watch_npc(path, entry, delta)
 
 
@@ -151,6 +156,31 @@ func _watch_player(path: String, entry: Dictionary, delta: float) -> void:
 	if distance > CONFIG.lost_distance or entry["away"] > CONFIG.lost_seconds:
 		_put_out(path)
 		_server._notify(keeper, _tr("Dein Feuer war allein. Zum Glück hat es jemand gelöscht."))
+
+
+# Dorffeuer brennen, solange die Figur daran sitzt, die es hütet. Hat es jemand anders angezündet, bleibt es dessen Feuer.
+func _tend_village_fires() -> void:
+	for fire: Campfire in _server.get_tree().get_nodes_in_group(Campfire.GROUP):
+		if fire.tended_by.is_empty():
+			continue
+		var npc: Npc = _tender_at(fire)
+		var entry: Dictionary = _fires.get(_path(fire), {})
+		if npc != null and entry.is_empty():
+			_fires[_path(fire)] = {"place": WorldPosition.of(fire.global_position), "keeper": 0, "npc": npc, "giver": 0, "seconds": 0.0,
+				"away": 0.0, "warned": false, "tended": true}
+			changed.emit()
+		elif npc == null and entry.get("tended", false):
+			_fires.erase(_path(fire))
+			changed.emit()
+
+
+# Die Figur, die dieses Feuer hütet, wenn sie gerade daran sitzt (sonst null).
+func _tender_at(fire: Campfire) -> Npc:
+	for npc: Npc in _server.get_tree().get_nodes_in_group(Npc.GROUP):
+		if npc.data.id == fire.tended_by and not npc.is_in_scene and not npc.is_walking and npc.is_visible_in_tree() \
+				and npc.global_position.distance_to(fire.global_position) <= CONFIG.tended_radius:
+			return npc
+	return null
 
 
 func _watch_npc(path: String, entry: Dictionary, delta: float) -> void:

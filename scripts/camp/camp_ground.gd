@@ -29,8 +29,13 @@ static func is_camp_owner(owner_text: String) -> bool:
 
 ## Lage des Lagerplatzes in der Szene (gespeichert ist die Stelle in der Welt).
 static func transform_of(camp: CampState) -> Transform3D:
-	return Transform3D(Basis(Vector3.UP, float(camp.place.get("turn", 0.0))),
-		WorldPosition.new(camp.place.get("x", 0.0), camp.place.get("y", 0.0), camp.place.get("z", 0.0)).scene())
+	return transform_at(camp.place)
+
+
+## Lage einer gemerkten Stelle {x, y, z, turn} in der Szene.
+static func transform_at(place: Dictionary) -> Transform3D:
+	return Transform3D(Basis(Vector3.UP, float(place.get("turn", 0.0))),
+		WorldPosition.new(place.get("x", 0.0), place.get("y", 0.0), place.get("z", 0.0)).scene())
 
 
 ## Wird das ein Lagerbau (gehört zum Lager und wird am Schluss abgebaut)?
@@ -42,6 +47,8 @@ static func takes(camp: CampState, building: BuildingData, placement: Transform3
 static func build_problem(camp: CampState, building: BuildingData, placement: Transform3D) -> String:
 	if building.is_camp_site:
 		return _stake_problem(camp)
+	if building.is_for_camp() and not building.is_free() and camp.host() != null:
+		return "In diesem Lager ist schon alles aufgestellt."
 	if takes(camp, building, placement):
 		return "Dein Lager ist voll." if camp.builds.size() >= GameData.camp_rules.max_builds else ""
 	if building.is_free() or not building.is_for_camp():
@@ -58,13 +65,15 @@ static func build_problem(camp: CampState, building: BuildingData, placement: Tr
 static func _stake_problem(camp: CampState) -> String:
 	if camp.phase != CampState.RUNNING:
 		return "Einen Lagerplatz brauchst du erst, wenn dein Lager läuft."
+	if camp.host() != null:
+		return "Dieses Lager hat seinen Platz schon."
 	return "" if camp.builds.is_empty() else "Bau zuerst deine Lagerbauten ab, dann kannst du umziehen."
 
 
-## Nah genug am Lagerplatz, um Lagerbauten aufzustellen?
+## Nah genug am Lagerplatz, um Lagerbauten aufzustellen? In einem offenen Lager stellt man selbst nichts auf.
 static func is_in_reach(camp: CampState, position: Vector3) -> bool:
 	var way: Vector3 = position - transform_of(camp).origin
-	return camp.has_place() and Vector2(way.x, way.z).length() <= GameData.camp_rules.build_reach
+	return camp.has_place() and camp.host() == null and Vector2(way.x, way.z).length() <= GameData.camp_rules.build_reach
 
 
 # --------------------------------------------------------------------------------------------
@@ -94,6 +103,7 @@ func request_stake(player_id: int, building: BuildingData, placement: Transform3
 	var event := QuestEvent.new(QuestEvent.BUILDING_BUILT, building.id)
 	event.in_camp = true
 	_server._process_quest_event(player_id, event)
+	_server.camps.baptism.move(player_id)
 	return RequestResult.success()
 
 
@@ -102,6 +112,9 @@ func settle(player_id: int) -> void:
 	var state: PlayerState = _server.get_state(player_id)
 	if state == null or not state.camp.has_place() or not state.camp.phase in [CampState.RUNNING, CampState.TEARDOWN] \
 			or _server.find_building(String(state.camp.place["id"])) != null:
+		return
+	if state.camp.host() != null:
+		_put_up_site(state)
 		return
 	var wanted: Transform3D = transform_of(state.camp)
 	var spot: Transform3D = _free_site_near(wanted)
@@ -113,6 +126,13 @@ func settle(player_id: int) -> void:
 		if not _put_up(state, build):
 			_pack_into_depot(state.camp, build)
 	hand_out(player_id)
+
+
+## Ein offenes Lager beginnt: Der Platz steht immer an derselben Stelle.
+func open(player_id: int) -> void:
+	var state: PlayerState = _server.get_state(player_id)
+	state.camp.set_place(_place_at(_on_ground(CampHostData.placed(state.camp.host().site_place)), Uuid.v4()))
+	_put_up_site(state)
 
 
 ## Das Lager ist vorbei oder die Person geht: alles aus der Welt nehmen. Was stand, bleibt im Lagerzustand.
@@ -176,8 +196,8 @@ func _container() -> Node3D:
 	return _server.get_tree().get_first_node_in_group(BuildRules.CONTAINER_GROUP) as Node3D
 
 
-func _site_plan() -> BuildingData:
-	return GameData.get_building(GameData.camp_rules.site_building)
+func _site_plan(host: CampHostData = null) -> BuildingData:
+	return GameData.get_building(host.site_building if host != null else GameData.camp_rules.site_building)
 
 
 func _place_at(spot: Transform3D, id: String) -> Dictionary:
@@ -191,7 +211,7 @@ func _on_ground(spot: Transform3D) -> Transform3D:
 
 
 func _put_up_site(state: PlayerState) -> void:
-	_spawn(state, String(state.camp.place["id"]), _site_plan().id, transform_of(state.camp))
+	_spawn(state, String(state.camp.place["id"]), _site_plan(state.camp.host()).id, transform_of(state.camp))
 
 
 # Stellt einen Lagerbau wieder auf. false = dort steht inzwischen etwas anderes.

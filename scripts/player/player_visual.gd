@@ -2,7 +2,8 @@
 # gewählten Aussehen gehören, und färbt Haut, Augen, Haare und Uniform.
 #
 # Im Modell liegen alle Kleider und Frisuren als eigene Netze am selben Skelett. Blend Shapes darin:
-# sturdy (Statur), face_1 … (Gesicht), under_hat (Haare unter dem Hut), in_boots (Hosenbeine im Stiefel).
+# sturdy (Statur), face_1 … (Gesicht), under_hat (Haare unter dem Hut), in_boots (Hosenbeine im Stiefel),
+# lap_… und knee_… (Rock und Schürze auf gebeugten Beinen, ClothDrape).
 # Siehe tools/blender/characters/make_player.py.
 class_name PlayerVisual
 extends Node3D
@@ -49,6 +50,7 @@ var _hair: Dictionary[MeshInstance3D, Array] = {}
 var _shirt: ShaderMaterial = SHIRT_MATERIAL.duplicate() as ShaderMaterial
 var _trim: StandardMaterial3D = TRIM_MATERIAL.duplicate() as StandardMaterial3D
 var _emblem: StandardMaterial3D = EMBLEM_MATERIAL.duplicate() as StandardMaterial3D
+var _drape: ClothDrape = null  # erst da, wenn die Figur Rock oder Schürze trägt
 
 
 func _ready() -> void:
@@ -99,12 +101,25 @@ func _dress() -> void:
 		if mesh_name.begins_with(BODY_PREFIX):
 			for face: int in options.face_skins.size():
 				_set_shape(mesh, FACE_SHAPE % (face + 1), 1.0 if face == look.face else 0.0)
+	_drape_cloths()
 	var hair_color: Color = options.hair_colors[look.hair_color]
 	_dye_hair(hair_color)
 	_brows.set_shader_parameter(&"hair_color", hair_color)
 	_skin.set_shader_parameter(&"skin_color", options.skin_colors[look.skin])
 	_eyes.set_shader_parameter(&"eye_color", options.eye_colors[look.eyes])
 	_paint_face(options)
+
+
+# Rock und Schürze legen sich auf die Beine, sobald sich diese beugen.
+func _drape_cloths() -> void:
+	var cloths: Array[MeshInstance3D] = _get_meshes().filter(func(mesh: MeshInstance3D) -> bool:
+		return mesh.visible and ClothDrape.is_needed_for(mesh))
+	if _drape == null and not cloths.is_empty():
+		_drape = ClothDrape.new(get_node(SKELETON_PATH) as Skeleton3D)
+		_drape.name = "ClothDrape"
+		add_child(_drape)
+	if _drape != null:
+		_drape.set_cloths(cloths)
 
 
 func _dye_hair(color: Color) -> void:

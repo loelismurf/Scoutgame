@@ -404,22 +404,37 @@ func _place(day: int, slot: int) -> void:
 
 func _show_running(state: PlayerState) -> void:
 	var template: CampTemplate = state.camp.template()
-	var rules: CampRules = GameData.camp_rules
 	if template == null:
 		return
 	set_title(tr("%s – «%s»") % [template.title, template.motto])
-	add_content(make_label("Das Lager läuft. Den Platz wählst du im Baumenü, die Programmpunkte stehen im Tagebuch (J).", 16))
+	var host: CampHostData = state.camp.host()
+	add_content(make_label("Das Lager läuft. Den Platz wählst du im Baumenü, die Programmpunkte stehen im Tagebuch (J)." if host == null
+		else tr("Das Lager läuft auf dem Lagerplatz beim Dorf %s. Die Programmpunkte stehen im Tagebuch (J).") % host.display_name, 16))
 	_add_tabs(RUNNING_TABS)
 	if _tab == TAB_CALENDAR:
 		var calendar := CampCalendar.new()
 		calendar.show_program(template, state.camp, state.camp.block_index)
 		add_content(calendar)
 	else:
-		var sorted: Array[Dictionary] = state.camp.sorted_program()
-		for index: int in sorted.size():
-			var block: Dictionary = sorted[index]
-			var mark: String = "✓" if index < state.camp.block_index else ("▶" if index == state.camp.block_index else "·")
-			add_content(make_label(tr("%s  Tag %d, %s: %s") % [mark, block["day"], rules.slot_names[block["slot"]],
-				template.get_activity(block["activity"]).get("title", "")], 16))
-	if state.camp.phase == CampState.TEARDOWN:
-		add_content(make_label("▶  Abbau: Zelte abbauen, Platz aufräumen, verabschieden.", 16))
+		for line: String in progress_lines(state):
+			add_content(make_label(line, 16))
+
+
+## Das laufende Lager Zeile für Zeile: ✓ geschafft, ▶ jetzt, · kommt noch (auch für OpenCampPanel).
+static func progress_lines(state: PlayerState) -> Array[String]:
+	var lines: Array[String] = []
+	var camp: CampState = state.camp
+	var sorted: Array[Dictionary] = camp.sorted_program()
+	for index: int in sorted.size():
+		lines.append(block_line("✓" if index < camp.block_index else ("▶" if index == camp.block_index else "·"), camp.template(), sorted[index]))
+	var is_last_evening: bool = camp.phase == CampState.RUNNING and camp.block_index >= sorted.size()
+	if state.pfadiname.is_empty() or is_last_evening:  # mehr verrät das Programm nicht (Taufe, E-144)
+		lines.append("%s  %s" % ["▶" if is_last_evening else "·", TranslationServer.translate("Letzter Abend: Lagerfeuer")])
+	if camp.phase == CampState.TEARDOWN:
+		lines.append(TranslationServer.translate("▶  Abbau: Zelte abbauen, Platz aufräumen, verabschieden."))
+	return lines
+
+
+static func block_line(mark: String, template: CampTemplate, block: Dictionary) -> String:
+	return TranslationServer.translate("%s  Tag %d, %s: %s") % [mark, block["day"], TranslationServer.translate(GameData.camp_rules.slot_names[block["slot"]]),
+		template.get_activity(block["activity"]).get("title", "")]

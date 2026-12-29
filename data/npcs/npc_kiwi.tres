@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="NpcData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/npc_data.gd" id="1_npc_data"]
+[ext_resource type="Script" path="res://scripts/data_types/character_look.gd" id="2_look"]
+[ext_resource type="Resource" path="res://data/npc_schedules/npc_kiwi.tres" id="3_schedule"]
+
+[sub_resource type="Resource" id="Look"]
+script = ExtResource("2_look")
+body = 1
+face = 3
+skin = 2
+hair = "wuschel"
+hair_color = 6
+eyes = 4
+uniform = "pfadi"
+garments = Dictionary[StringName, String]({
+&"oberteil": "tshirt",
+&"unterteil": "trainerhose",
+&"schuhe": "turnschuhe",
+&"kopf": "stirnband",
+&"handgelenk": "armband_geflochten"
+})
+
+[resource]
+script = ExtResource("1_npc_data")
+id = "npc_kiwi"
+display_name = "Kiwi"
+greeting = "Ich bin Kiwi! Wer zuerst beim Weg ist? Gut, war nur eine Frage."
+look = SubResource("Look")
+schedule = ExtResource("3_schedule")
+can_accompany = true
+accompany_text = "Ein Abenteuer? Los, ich bin schon unterwegs!"
+dismiss_text = "Das hat Spass gemacht. Ich laufe nach Hause, wörtlich!"

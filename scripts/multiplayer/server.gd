@@ -164,7 +164,7 @@ func remove_player(player_id: int) -> void:
 	var instances: StoryInstances = _instances()
 	if instances != null:
 		instances.close_for(player_id)
-	camps.ground.leave(player_id)
+	camps.leave(player_id)
 	groups.forget(player_id)
 	chat.forget(player_id)
 	leisure.forget(player_id)
@@ -462,6 +462,8 @@ func request_talk(player_id: int, npc: Npc) -> TalkResult:
 		result.knot_exam = _knot_exams[player_id]
 	var shop: ShopData = GameData.get_shop_of_npc(npc_id)
 	result.shop_id = shop.id if shop != null and not npc.is_in_scene else ""
+	var host: CampHostData = GameData.get_camp_host_of_npc(npc_id)
+	result.host_id = host.id if host != null and not npc.is_in_scene else ""
 	var companions: CompanionManager = companion_manager()
 	if npc.data.can_accompany and companions != null and not npc.is_in_scene:
 		if companions.owner_of(npc_id) == player_id:
@@ -971,7 +973,7 @@ func request_build(player_id: int, building_id: String, placement: Transform3D, 
 	var state: PlayerState = get_state(player_id)
 	var building: BuildingData = GameData.get_building(building_id)
 	var container: Node3D = get_tree().get_first_node_in_group(BuildRules.CONTAINER_GROUP)
-	if state == null or building == null or container == null or building.community:
+	if state == null or building == null or container == null or not building.is_for_players():
 		return RequestResult.failure("Bauen ist hier nicht möglich.")
 	if building is HomePlotData:
 		return homes.request_stake(player_id, building as HomePlotData, placement)
@@ -1052,6 +1054,8 @@ func request_dismantle(player_id: int, instance: Node3D) -> RequestResult:
 		return homes.request_dismantle(player_id, instance)
 	if instance is CampSite:
 		return _fail(player_id, "Der Lagerplatz wird am Schluss des Lagers geräumt.")
+	if building.server_only:
+		return _fail(player_id, "Das kann man nicht abbauen.")
 	if not _is_near(player_id, instance.global_position, GameData.rules.max_build_distance):
 		return _fail(player_id, "Das ist zu weit weg.")
 	var owner_text: String = String(instance.get_meta(&"owner", Permissions.OWNER_WORLD))

@@ -29,6 +29,10 @@ signal dialog_requested(talk: TalkResult)
 ## source: wahlweise ein Knoten mit eigenem Zusatzknopf (Campfire: «Feuer löschen»), sonst null.
 signal crafting_requested(station_id: String, station_name: String, source: Node)
 
+## Etwas wurde in einem Fenster von Hand gemacht (Pferd putzen …): Die eigene Figur soll es zeigen (GameData.get_handwork).
+@warning_ignore("unused_signal")
+signal handwork_shown(place: String)
+
 ## Eine Knotentafel wurde benutzt – das Knotenfenster soll sich öffnen.
 @warning_ignore("unused_signal")
 signal knots_requested
@@ -60,6 +64,10 @@ signal songs_requested
 ## Eine Lagerplanungs-Tafel wurde benutzt – das Lagerfenster soll sich öffnen.
 @warning_ignore("unused_signal")
 signal camp_requested
+
+## Die offenen Lager eines Gastgebers ansehen (Lagertafel im Dorf, Gespräch). host_id: CampHostData.id
+@warning_ignore("unused_signal")
+signal open_camps_requested(host_id: String)
 
 ## Das Abteilungsfenster soll sich öffnen (Tafel, Materiallager). page: "" = Übersicht, "storage" = Lager.
 @warning_ignore("unused_signal")

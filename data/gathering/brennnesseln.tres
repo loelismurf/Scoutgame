@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/data_types/gather_source_data.gd" id="1_gather_source_data"]
 [ext_resource type="Resource" path="res://data/items/fasern.tres" id="2_fasern"]
+[ext_resource type="Resource" path="res://data/work_tools/gartenschere_hand.tres" id="work_gartenschere_hand"]
 
 [resource]
 script = ExtResource("1_gather_source_data")
@@ -11,4 +12,5 @@ prompt_text = "Fasern sammeln"
 item = ExtResource("2_fasern")
 amount = 2
 respawn_seconds = 300.0
-hand_move = &"pick_up"
+hand_move = &"cut"
+hand_tool = ExtResource("work_gartenschere_hand")

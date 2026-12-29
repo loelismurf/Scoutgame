@@ -9,7 +9,7 @@ OBJECTIVES = {
     "talk": ("talk_objective", "npc_id"), "goto": ("go_to_objective", "location_id"), "interact": ("interact_objective", "interaction_id"),
     "collect": ("collect_objective", "item"), "deliver": ("deliver_objective", "item"), "craft": ("craft_objective", "item"),
     "build": ("build_objective", "building"), "minigame": ("minigame_objective", "minigame_id"),
-    "visit_village": ("visit_village_objective", "amount"),
+    "visit_village": ("visit_village_objective", "amount"), "camp": ("camp_objective", ""),
     "project": ("project_objective", "building"), "sequence": ("sequence_objective", "interaction_ids"),
 }
 
@@ -27,7 +27,7 @@ def write_quest(category: str, quest_id: str, title: str, objectives: list, *, d
             folder = "items" if field == "item" else "buildings"
             externals["r_" + target] = ("Resource", f"data/{folder}/{target}.tres")
             value = f'ExtResource("r_{target}")'
-        lines = [f'[sub_resource type="Resource" id="Objective_{number}"]', f'script = ExtResource("{kind}")', f'description = "{text}"', f"{field} = {value}"]
+        lines = [f'[sub_resource type="Resource" id="Objective_{number}"]', f'script = ExtResource("{kind}")', f'description = "{text}"', *([f"{field} = {value}"] if field else [])]
         if kind == "deliver":
             lines.append(f'npc_id = "{rest.pop(0)}"')
         if rest:

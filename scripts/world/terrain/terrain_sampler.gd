@@ -476,6 +476,14 @@ func pad_clearance(x: float, z: float) -> float:
 	return best
 
 
+## Gehört der Punkt zu einem Ort, an dem niemand etwas Eigenes baut (TerrainPad.reserved)?
+func is_reserved(x: float, z: float) -> bool:
+	for pad: TerrainPad in _tile(x, z).pads:
+		if pad.reserved and pad.center.distance_to(Vector2(x, z)) < pad.radius:
+			return true
+	return false
+
+
 ## Liegt der Punkt auf dem Pflaster eines Platzes?
 func is_paved(x: float, z: float) -> bool:
 	return paved_pad_at(x, z) != null

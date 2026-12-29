@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="Handwork" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/handwork.gd" id="1_handwork"]
+[ext_resource type="Resource" path="res://data/work_tools/kochloeffel_hand.tres" id="tool"]
+
+[resource]
+script = ExtResource("1_handwork")
+id = "ruehren"
+move = &"stir"
+tool = ExtResource("tool")
+seconds = 2.4
+used_at = Array[String](["camp_kochstelle", "craft:feuerstelle"])

@@ -123,7 +123,7 @@ STATS = {
     "rudel": ("quest:side_rudelsamstag", "Einen Samstag mit dem Wolfsrudel leiten"),
     "erste_uebung": ("quest:main_4_3", "Mit dem Rudel die erste Übung durchführen"),
     "feuer_kamin": ("quest:main_1_5", "Im Heim ein Feuer anzünden"),
-    "taufe": ("quest:main_1_4", "Die eigene Taufe erleben"),
+    "taufe": ("pfadiname", "Die eigene Taufe erleben"),
     "einweihung": ("quest:main_5_4", "Bei der Einweihung der Brücke dabei sein"),
     "sternenlager": ("quest:main_7_5", "Das Sternenlager mitfeiern"),
     "festwiese": ("quest:main_7_3", "Die Festwiese für das Sternenlager vorbereiten"),

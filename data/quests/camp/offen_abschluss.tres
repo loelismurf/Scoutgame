@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="interact"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("interact")
+description = "Hilf mit, die Zelte abzubauen"
+interaction_id = "camp_zelte"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("interact")
+description = "Räum den Lagerplatz auf"
+interaction_id = "camp_aufraeumen"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("talk")
+description = "Verabschiede dich von Zimt"
+npc_id = "npc_zimt"
+
+[resource]
+script = ExtResource("quest")
+id = "offen_abschluss"
+title = "Bis zum nächsten Lager"
+description = "Das Programm ist fertig. Jetzt gehört der Platz wieder dem Wald."
+category = "camp"
+offer_text = "Erst die Zelte, dann der Abfall, dann das Tschüsssagen. Das Letzte dauert immer am längsten."
+completion_text = "Schön, dass du dabei warst! Tinte schreibt dich ins Lagerbuch. Komm wieder, wann du willst."
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
+repeatable = true
+reward_xp = 40
+reward_skills = Array[String](["natur", "team"])

@@ -15,7 +15,8 @@ das Brett wackeln.
 Seil auf diesem Weg bis zum nächsten Punkt wachsen. Wo sich zwei Seile kreuzen, liegt das mit der grösseren Höhe vorne; Stangen
 haben ebenfalls eine Höhe, das Seil läuft davor oder dahinter durch. Beim Festziehen gleitet der Weg in `tight_paths` über. Grössere
 Knoten ziehen sich in mehreren Stufen fest (ein Weg pro Stufe); der Knopf dafür erscheint erst, wenn der Knoten so weit ist.
-`tests/unit/test_knot_shapes.gd` prüft entlang jedes Seils, ob jede Kreuzung zum echten Knoten passt.
+`tests/unit/test_knot_shapes.gd` prüft entlang jedes Seils, ob jede Kreuzung zum echten Knoten passt. Beim Spierenstich ist egal, mit welchem Seil
+man beginnt; danach führt man das angefangene Seil fertig.
 
 | Knoten | Brett | Wofür |
 |---|---|---|
@@ -34,7 +35,7 @@ Woche, wie bei Jobs) und meldet das Quest-Ereignis `minigame_done` mit `knot:<id
 
 **Neuer Zieltyp `minigame`** (`MinigameObjective`): `minigame_id = "knot:mastwurf"` (bestimmter Knoten) oder
 `"knot:*"` (irgendeiner), `amount` = wie oft. Beispiel: Nebenaufgabe «Knotenkunde» der Eule
-(`data/quests/side/side_knotenkunde.tres`, nach der Taufe).
+(`data/quests/side/side_knotenkunde.tres`, nach «Ein verwildertes Heim»).
 
 **Knoten vorführen** (`KnotExamObjective`): Eine Figur will einen von mehreren Knoten sehen. Im Gespräch erscheint der Knopf «Knoten
 zeigen: …», das Knotenfenster öffnet sich ohne Tipps. Ein falscher Punkt beendet die Prüfung; dann verlangt der Server zuerst eine
@@ -69,6 +70,9 @@ Ein Feuer lässt man nie allein (E-130). Wer eines anzündet, ist die Feuerwache
 
 Regeln auf dem Server: `scripts/fire/fire_watch.gd` (`Server.fires`). **Veränderbar** in `data/balancing/fire_watch.tres`: alle Entfernungen und Zeiten.
 Test: `tests/integration/test_fire_watch.gd`.
+
+**Dorffeuer** (`Campfire.tended_by`): In der Fuchsenrüti sitzt Moos am Mittag und am Abend am Feuer: Dann brennt es, und beim Gehen löscht Moos es wieder.
+Solange Moos dort sitzt, kann es niemand anders löschen. Umkreis: `tended_radius` in `data/balancing/fire_watch.tres`.
 
 ## 1c. Kurse am Übungsposten
 

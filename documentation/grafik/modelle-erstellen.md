@@ -52,6 +52,7 @@ Prüfung: GUT-Tests (Budgets, Pivot, Material) und Schaukasten tests/art/model_s
 | `tools/blender/lib/scarf_knot.py` | Freundschaftsknoten am Halstuch, für Spielfigur und Leute (E-090) |
 | `tools/blender/lib/figure_moves.py` | Fortbewegung aller Figuren (stehen, gehen, rennen, springen), auch gebückt für Ältere |
 | `tools/blender/lib/figure_actions.py`, `body_pose.py` | Tätigkeiten und Gesten; `BodyPose` beugt Arme und Beine so, dass Hand oder Fuss an einem Ort ist |
+| `tools/blender/lib/figure_crafts.py` | Arbeiten mit Werkzeug: melken, scheren, schneiden, rechen, misten, bürsten (E-139) |
 | `tools/textures/build_natural_surfaces.py` | Holz, Rinde, Stein, Stoff, Seil, Metall und Leder als natürliche Oberflächen (E-118). Nur einzelne: ` -- rubble rope` anhängen |
 | `tools/textures/build_model_textures.py` | Laub-Atlas aus den Konzeptbildern und gemeinsame Helfer (laden, speichern, weichzeichnen) |
 | `tools/textures/build_human_details.py` | Haarsträhnen sowie Poren, Lippenrillen und Falten der Gesichter (E-118) |
@@ -483,7 +484,8 @@ Jede Figur kann dieselben 27 Bewegungen: vier zum Gehen und 23 Tätigkeiten und 
 | Wo eine Bewegung ausgelöst wird | Datei und Feld |
 |---|---|
 | Werkzeug (Beil, Pickel, Säge) | `data/items/*.tres`: `work_move` |
-| Sammeln von Hand | `data/gathering/*.tres`, Schritte in `data/harvest/`: `hand_move` |
+| Sammeln von Hand oder mit bereitliegendem Werkzeug | `data/gathering/*.tres`, Schritte in `data/harvest/`: `hand_move`, `hand_tool` |
+| Arbeitsstellen, Herstellen, Pferdepflege | `data/handwork/*.tres`: `move`, `tool`, `used_at` |
 | Dorfleute laut Tagesplan | `data/npc_schedules/*.tres`: `move` (z. B. `knead`, `sit_ground`) |
 | Emotes | `data/balancing/chat.tres`: `emote_moves` |
 | Benutzen von Objekten | Szene: `Interactable.user_move` |
@@ -501,6 +503,7 @@ Bogenschiessen, Paddeln, Ballspiele, Instrumente, Tragen, Schlafen. Sie kommen z
 `player_kit.py` (Schnitt-Körper für Kleider und Haare), `player_clothes.py` und `player_hair.py`; `human.py` zieht sie dem
 realistischen Körper aus `tools/blender/humans/` an (E-115). Texturen: `tools/textures/build_player_textures.py` (Kleider, Haare), `build_human_skins.py` (Haut, Augen).
 Die Hauttextur speichert nur Helligkeit und Abweichung vom Hautton, darum passt jedes Gesicht zu jeder Hautfarbe.
+Stücke, die frei hängen (Rock, Schürze), stehen in `HANGING` in `make_player.py`: Sie bekommen mit `add_lap_shapes` Formen für gebeugte Beine.
 Bedienung und eigene Kleider: [Aussehen der Spielfigur](../gameplay/aussehen.md).
 
 ### Tiere

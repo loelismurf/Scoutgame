@@ -34,11 +34,13 @@ static func make_preview(scene: PackedScene) -> Node3D:
 	return preview
 
 
-## Gehört dieser Knoten zu einem Lager, das nicht das eigene ist?
+## Gehört dieser Knoten zu einem Lager oder Taufplatz, der nicht der eigene ist?
 static func is_foreign(node: Node) -> bool:
 	while node != null:
 		if node is CampSite:
 			return not (node as CampSite).is_mine()
+		if node is BaptismSite:
+			return not (node as BaptismSite).is_mine()
 		node = node.get_parent()
 	return false
 
@@ -117,9 +119,9 @@ func _is_walkable(world: GameWorld, spot: Vector2) -> bool:
 		and sampler.slope_degrees_at(spot.x, spot.y) < MAX_SLOPE
 
 
-# Sind die Zelte der Falkennest schon abgebaut (Schritt «Zelte abbauen» der Abbau-Aufgabe)?
+# Sind die Zelte schon abgebaut (Schritt «Zelte abbauen» der Abbau-Aufgabe)?
 func _tents_are_down() -> bool:
-	var teardown: QuestData = GameData.get_quest(GameData.camp_rules.teardown_quest)
+	var teardown: QuestData = GameData.get_quest(Client.get_state().camp.teardown_quest())
 	var step: int = Client.get_state().quest_log.get_step(teardown.id)
 	for index: int in step:
 		var objective := teardown.objectives[index] as InteractObjective
@@ -148,7 +150,7 @@ func _update() -> void:
 		_send_doubles_away(mine)
 
 
-# Solange das eigene Lager steht, sind Luca und Ayla dort und nicht an ihrem gewohnten Platz.
+# Solange das eigene Lager steht, sind Luca und Ayla (oder die Leute des Gastgebers) dort und nicht an ihrem gewohnten Platz.
 func _send_doubles_away(away: bool) -> void:
 	var here: Array[String] = []
 	for npc: Node in find_children("*", "Npc", true, false):

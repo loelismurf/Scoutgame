@@ -7,6 +7,14 @@ extends Control
 ## Eine Figur mit Flaggen wurde angeklickt (Stelle im Morsezeichen, nur wenn «clickable»).
 signal sign_clicked(index: int)
 
+const HEIGHT: float = 190.0
+## So viel Platz braucht ein Wort des ICAO-Alphabets samt Buchstabe. Ist das Bild schmal, gibt es weniger Spalten.
+const ICAO_CELL := Vector2(124, 29)
+const ICAO_MAX_COLUMNS: int = 5
+## So breit ist eine Zeichnung mindestens, und so viel braucht eine Figur mit Flaggen (mehrere bis MAX_MIN_WIDTH).
+const MIN_WIDTH: float = 190.0
+const FIGURE_WIDTH: float = 160.0
+const MAX_MIN_WIDTH: float = 480.0
 const INK: Color = Color(0.25, 0.17, 0.1)
 const PAPER: Color = Color(0.93, 0.87, 0.74)
 const RED: Color = Color(0.82, 0.16, 0.14)
@@ -27,6 +35,7 @@ var picture: String = "":
 	set(value):
 		picture = value
 		visible = not value.is_empty()
+		_fit()
 		queue_redraw()
 
 
@@ -40,7 +49,29 @@ var _marked: Array[int] = []
 
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(0, 190)
+	_fit()
+	resized.connect(_fit)
+
+
+# Zeichnungen passen sich der Breite an, die sie bekommen. Ohne Mindestbreite schiebt sie das Pfadibüchlein zusammen.
+# Die ICAO-Tabelle braucht drei Spalten; je weniger nebeneinander Platz haben, desto höher wird sie.
+func _fit() -> void:
+	match picture.get_slice(":", 0):
+		"icao":
+			custom_minimum_size = Vector2(ICAO_CELL.x * 3, icao_rows() * ICAO_CELL.y + 20)
+		"semaphor", "flagge":
+			custom_minimum_size = Vector2(clampf(picture.get_slice(":", 1).length() * FIGURE_WIDTH, MIN_WIDTH, MAX_MIN_WIDTH), HEIGHT)
+		_:
+			custom_minimum_size = Vector2(MIN_WIDTH, HEIGHT)
+
+
+## Zeilen und Spalten der ICAO-Tabelle bei der jetzigen Breite.
+func icao_columns() -> int:
+	return clampi(int(size.x / ICAO_CELL.x), 1, ICAO_MAX_COLUMNS)
+
+
+func icao_rows() -> int:
+	return ceili(float(ICAO.size()) / icao_columns())
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -124,12 +155,14 @@ func _flag_slots(signs: String) -> Dictionary[int, Rect2]:
 	return result
 
 
-# Alle 26 Wörter in fünf Spalten, von oben nach unten.
+# Alle 26 Wörter in Spalten, von oben nach unten.
 func _draw_icao() -> void:
 	var font: Font = get_theme_default_font()
-	var column: float = size.x / 5.0
+	var rows: int = icao_rows()
+	var column: float = size.x / icao_columns()
 	for index: int in ICAO.size():
-		var at := Vector2((index / 6) * column + 16, (index % 6) * 29 + 30)
+		@warning_ignore("integer_division")
+		var at := Vector2((index / rows) * column + 16, (index % rows) * ICAO_CELL.y + 30)
 		draw_string(font, at, ICAO[index][0], HORIZONTAL_ALIGNMENT_LEFT, -1, 19, RED)
 		draw_string(font, at + Vector2(24, 0), ICAO[index], HORIZONTAL_ALIGNMENT_LEFT, -1, 17, INK)
 

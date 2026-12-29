@@ -19,6 +19,11 @@
 [ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="18_npc"]
 [ext_resource type="Resource" path="res://data/npcs/npc_luca.tres" id="19_luca"]
 [ext_resource type="Resource" path="res://data/npcs/npc_ayla.tres" id="20_ayla"]
+[ext_resource type="PackedScene" path="res://assets/models/buildings/feuerstelle.glb" id="21_fireplace"]
+[ext_resource type="PackedScene" path="res://scenes/effects/fire.tscn" id="22_fire"]
+[ext_resource type="Script" path="res://scripts/effects/flicker_light.gd" id="23_flicker"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/rest_log.tscn" id="24_log"]
+[ext_resource type="PackedScene" path="res://assets/models/props/rest_log.glb" id="25_log_model"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_area"]
 size = Vector3(10, 4, 10)
@@ -140,13 +145,56 @@ shape = SubResource("BoxShape3D_area")
 position = Vector3(-8.5, 0, -7)
 rotation_degrees = Vector3(0, 35, 0)
 
-[node name="Luca" parent="." instance=ExtResource("18_npc")]
-position = Vector3(3, 0, 0.5)
-rotation_degrees = Vector3(0, 180, 0)
+[node name="Lagerfeuer" type="Node3D" parent="."]
+position = Vector3(0.6, 0, -0.6)
+
+[node name="Feuerstelle" parent="Lagerfeuer" instance=ExtResource("21_fireplace")]
+
+[node name="Feuer" parent="Lagerfeuer" instance=ExtResource("22_fire")]
+position = Vector3(0, 0.12, 0)
+
+[node name="Licht" type="OmniLight3D" parent="Lagerfeuer"]
+position = Vector3(0, 1.2, 0)
+script = ExtResource("23_flicker")
+light_color = Color(1, 0.66, 0.34, 1)
+light_energy = 3.0
+omni_range = 12.0
+
+[node name="Baumstamm" parent="." instance=ExtResource("25_log_model")]
+position = Vector3(2.51, 0, 1.31)
+rotation_degrees = Vector3(0, 45, 0)
+
+[node name="PlatzBeiLeitung" type="Marker3D" parent="."]
+position = Vector3(2.86, 0, 0.96)
+rotation_degrees = Vector3(0, 45, 0)
+
+[node name="Sitz1" parent="." instance=ExtResource("24_log")]
+position = Vector3(2.51, 0, -2.51)
+rotation_degrees = Vector3(0, -45, 0)
+message_without_fire = ""
+interaction_id = "camp_lagerfeuer"
+
+[node name="Sitz2" parent="." instance=ExtResource("24_log")]
+position = Vector3(-1.31, 0, -2.51)
+rotation_degrees = Vector3(0, 45, 0)
+message_without_fire = ""
+interaction_id = "camp_lagerfeuer"
+
+[node name="Sitz3" parent="." instance=ExtResource("24_log")]
+position = Vector3(-1.31, 0, 1.31)
+rotation_degrees = Vector3(0, 135, 0)
+message_without_fire = ""
+interaction_id = "camp_lagerfeuer"
+
+[node name="Leitung" parent="." node_paths=PackedStringArray("guest_seat") instance=ExtResource("18_npc")]
+position = Vector3(2.16, 0, 1.66)
+rotation_degrees = Vector3(0, 225, 0)
 data = ExtResource("19_luca")
 use_schedule = false
+pose = &"sit_bench"
+guest_seat = NodePath("../PlatzBeiLeitung")
 
-[node name="Ayla" parent="." instance=ExtResource("18_npc")]
+[node name="Hilfe" parent="." instance=ExtResource("18_npc")]
 position = Vector3(-3, 0, -3)
 rotation_degrees = Vector3(0, 180, 0)
 data = ExtResource("20_ayla")

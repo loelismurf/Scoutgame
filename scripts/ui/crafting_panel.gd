@@ -1,10 +1,9 @@
-# Herstellungsfenster einer Werkstation: listet alle Rezepte mit Zutaten (vorhanden/benötigt).
-# «Herstellen» schickt eine Anfrage an den Server; der prüft und meldet das Ergebnis.
+# Herstellungsfenster einer Werkstation (Werkbank, Nähtisch, Feuerstelle, Backofen): alle Rezepte als kleine Bilder wie im
+# Baumenü. Wie die Bilder und das Feld darunter funktionieren, steht in TilePanel. Ein Klick aufs Bild stellt es her: Das ist
+# eine Anfrage an den Server, der prüft und das Ergebnis meldet.
 class_name CraftingPanel
-extends MenuPanel
+extends TilePanel
 
-const MISSING_COLOR := Color(0.75, 0.15, 0.1)
-const ICON_SIZE: float = 48.0
 ## An einem Feuer kann man auch Musik machen.
 const FIRE_STATION: String = "feuerstelle"
 
@@ -16,9 +15,8 @@ var _source: Node = null
 
 func _ready() -> void:
 	super()
-	Client.inventory_changed.connect(func() -> void:
-		if visible:
-			refresh())
+	Client.inventory_changed.connect(_update_if_visible)
+	Client.progression_changed.connect(_update_if_visible)
 	Client.fires_changed.connect(func() -> void:
 		if visible and _has_side_actions():
 			refresh())
@@ -37,11 +35,60 @@ func refresh() -> void:
 	clear_content()
 	if _has_side_actions():
 		_add_side_actions()
-	var inventory: Inventory = Client.get_state().inventory
-	for recipe: RecipeData in GameData.get_recipes_for_station(_station_id):
-		add_content(_make_recipe_row(recipe, inventory))
+	add_tiles(GameData.get_recipes_for_station(_station_id))
 	if _station_id == FIRE_STATION:
-		add_content(_make_music_button(inventory))
+		add_content(_make_music_button(Client.get_state().inventory))
+
+
+## Reichen Zutaten und Können? Der Server prüft es beim Herstellen noch einmal.
+func can_start(entry: Resource) -> bool:
+	var recipe := entry as RecipeData
+	var state: PlayerState = Client.get_state()
+	return state.progression.has_skill(recipe.required_skill, recipe.required_level) and state.inventory.has_all(recipe.ingredients)
+
+
+func _hint() -> String:
+	return "Fahr mit der Maus über ein Bild oder tippe auf «i»: Dann siehst du, was es braucht. Ein Klick aufs Bild stellt es her."
+
+
+func _picture_of(entry: Resource) -> Control:
+	return ItemIcon.create((entry as RecipeData).result.item, ICON_SIZE)
+
+
+# Was entsteht, nicht wie man es macht: «Angelrute» statt «Angelrute machen», «4 × Bretter».
+func _title_of(entry: Resource) -> String:
+	var result: ItemAmount = (entry as RecipeData).result
+	return result.item.display_name if result.amount == 1 else result.describe()
+
+
+func _fill_info(entry: Resource) -> void:
+	var recipe := entry as RecipeData
+	var inventory: Inventory = Client.get_state().inventory
+	var item: ItemData = recipe.result.item
+	_info.add_child(make_label(recipe.display_name, 19))
+	if not item.description.is_empty():
+		_info.add_child(make_label(item.description, 14))
+	_info.add_child(make_label(tr("Ergibt %s (hast %d)") % [recipe.result.describe(), inventory.count(item.id)], 14))
+	var needed: Dictionary = amounts_by_id(recipe.ingredients)
+	var owned: Dictionary = {}
+	for item_id: String in needed:
+		owned[item_id] = inventory.count(item_id)
+	_info.add_child(make_materials(needed, owned))
+	_add_skill(recipe.required_skill, recipe.required_level)
+	# Woher bekommt man, was noch fehlt?
+	for ingredient: ItemAmount in recipe.ingredients:
+		if inventory.count(ingredient.item.id) < ingredient.amount:
+			_info.add_child(make_label("%s: %s" % [tr(ingredient.item.display_name), " / ".join(ItemSources.lines_of(ingredient.item))], 13))
+
+
+func _start(entry: Resource) -> void:
+	_last_recipe = entry as RecipeData
+	Client.craft(_last_recipe.id)
+
+
+func _update_if_visible() -> void:
+	if visible and _info != null:
+		update_tiles()
 
 
 func _has_side_actions() -> bool:
@@ -76,53 +123,6 @@ func _make_music_button(inventory: Inventory) -> Button:
 	button.tooltip_text = "Dafür brauchst du eine Gitarre. Es gibt sie im Dorfladen." if button.disabled else ""
 	button.pressed.connect(Events.songs_requested.emit)
 	return button
-
-
-func _make_recipe_row(recipe: RecipeData, inventory: Inventory) -> Control:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	row.add_child(ItemIcon.create(recipe.result.item, ICON_SIZE))
-	var texts := VBoxContainer.new()
-	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(texts)
-	texts.add_child(make_label(tr("%s  →  %s") % [recipe.display_name, recipe.result.describe()], 18))
-	texts.add_child(make_ingredient_label(recipe.ingredients, inventory, self))
-	var unlocked: bool = Client.get_state().progression.has_skill(recipe.required_skill, recipe.required_level)
-	if not unlocked:
-		var need: Label = make_label(tr("Braucht %s (du: %d)") % [GameData.skill_text(recipe.required_skill, recipe.required_level),
-			Client.get_state().progression.skill_level(recipe.required_skill)], 14)
-		need.add_theme_color_override("font_color", MISSING_COLOR)
-		texts.add_child(need)
-	var button := Button.new()
-	button.text = "Herstellen"
-	button.disabled = not unlocked or not inventory.has_all(recipe.ingredients)
-	button.pressed.connect(_on_craft_pressed.bind(recipe))
-	row.add_child(button)
-	return row
-
-
-## Zeile wie «2 × Holz (5) · 1 × Seil (0)». Fehlt etwas, wird die Zeile rot.
-## Statisch, damit auch das Baumenü sie benutzen kann.
-static func make_ingredient_label(amounts: Array[ItemAmount], inventory: Inventory, panel: MenuPanel) -> Label:
-	var parts: PackedStringArray = []
-	for entry: ItemAmount in amounts:
-		parts.append(TranslationServer.translate("%s (hast %d)") % [entry.describe(), inventory.count(entry.item.id)])
-	var label: Label = panel.make_label("Braucht: " + " · ".join(parts), 14)
-	# Woher bekommt man die Zutaten? Für jede, die noch fehlt, eine Zeile.
-	var sources: PackedStringArray = []
-	for entry: ItemAmount in amounts:
-		if inventory.count(entry.item.id) < entry.amount:
-			sources.append("%s: %s" % [TranslationServer.translate(entry.item.display_name), " / ".join(ItemSources.lines_of(entry.item))])
-	label.tooltip_text = "\n".join(sources)
-	label.mouse_filter = Control.MOUSE_FILTER_PASS
-	if not inventory.has_all(amounts):
-		label.add_theme_color_override("font_color", MISSING_COLOR)
-	return label
-
-
-func _on_craft_pressed(recipe: RecipeData) -> void:
-	_last_recipe = recipe
-	Client.craft(recipe.id)
 
 
 # Antwort des Servers (im Solo-Spiel sofort, im Netzwerk etwas später).

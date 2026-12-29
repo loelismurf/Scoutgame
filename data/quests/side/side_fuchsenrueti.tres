@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/go_to_objective.gd" id="goto"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/camp_objective.gd" id="camp"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("goto")
+description = "Folge dem Weg in den Fuchsenwald bis zur Fuchsenrüti"
+location_id = "fuchsenrueti"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("talk")
+description = "Sprich mit Zimt"
+npc_id = "npc_zimt"
+reminder = "Da bist du ja! Unsere Lager stehen an der Tafel. Such dir eines aus, dann geht es los."
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("camp")
+description = "Erlebe ein ganzes Lager (ein eigenes zählt auch)"
+
+[resource]
+script = ExtResource("quest")
+id = "side_fuchsenrueti"
+title = "Zu Gast in der Fuchsenrüti"
+description = "Im Fuchsenwald wohnen ein paar Pfadis, die Lager für alle machen, die keine Abteilung haben."
+category = "side"
+offer_text = "Im Fuchsenwald, gleich hinter den Bauparzellen, wohnen ein paar Pfadis ohne Abteilung. Sie machen Lager für alle, die auch keine haben. Geh einmal vorbei!"
+completion_text = "Dein Lagerbuch hat jetzt eine erste Seite. In der Fuchsenrüti bist du immer willkommen. Und wenn du einmal selbst ein Lager leiten willst: Gründe eine Abteilung oder such dir eine."
+required_quests = Array[String](["main_1_6"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
+auto_start = true
+reward_xp = 80
+reward_skills = Array[String](["team"])
+reward_batzen = 15
+summary = "Besuch die Fuchsenrüti und mach bei einem Lager mit."

@@ -1,0 +1,69 @@
+{
+  "id": "fuchsennacht",
+  "title": "Fuchsennacht",
+  "motto": "Auf leisen Pfoten",
+  "location": "Lagerplatz Fuchsenrüti",
+  "host": "fuchsenrueti",
+  "periods": [
+    {
+      "description": "Lager",
+      "days": 2
+    }
+  ],
+  "categories": [
+    {
+      "short": "LS",
+      "name": "Lagersport"
+    },
+    {
+      "short": "LA",
+      "name": "Lageraktivität"
+    },
+    {
+      "short": "LP",
+      "name": "Lagerprogramm"
+    },
+    {
+      "short": "ES",
+      "name": "Essen"
+    }
+  ],
+  "activities": [
+    {
+      "id": "spiel",
+      "title": "Fuchsjagd mit Kiwi",
+      "category": "LS",
+      "activityType": "offen_spiel"
+    },
+    {
+      "id": "kochen",
+      "title": "Znacht aus der Glut",
+      "category": "ES",
+      "activityType": "offen_kochen"
+    },
+    {
+      "id": "nacht",
+      "title": "Nachtwanderung mit Tinte",
+      "category": "LA",
+      "activityType": "offen_nacht"
+    }
+  ],
+  "scheduleEntries": [
+    {
+      "activity": "spiel",
+      "day": 1,
+      "slot": 1
+    },
+    {
+      "activity": "kochen",
+      "day": 1,
+      "slot": 2
+    },
+    {
+      "activity": "nacht",
+      "day": 2,
+      "slot": 2
+    }
+  ],
+  "materialItems": []
+}

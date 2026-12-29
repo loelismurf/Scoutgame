@@ -4,13 +4,15 @@
 [ext_resource type="Script" path="res://scripts/data_types/harvest_step.gd" id="2_step"]
 [ext_resource type="Resource" path="res://data/items/bergkristall.tres" id="i_item"]
 [ext_resource type="PackedScene" path="res://scenes/world/nature/bergkristall_leer.tscn" id="picked"]
+[ext_resource type="Resource" path="res://data/work_tools/hammer_hand.tres" id="work_hammer_hand"]
 
 [sub_resource type="Resource" id="Pick"]
 script = ExtResource("2_step")
 prompt_text = "Bergkristall lösen"
 item = ExtResource("i_item")
 amount = 1
-hand_move = &"gather"
+hand_move = &"hammer"
+hand_tool = ExtResource("work_hammer_hand")
 
 [resource]
 script = ExtResource("1_harvest")

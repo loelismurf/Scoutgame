@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BuildingData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/building_data.gd" id="1_building_data"]
+[ext_resource type="PackedScene" path="res://scenes/camp/taufplatz_fuchsenrueti.tscn" id="scene"]
+
+[resource]
+script = ExtResource("1_building_data")
+id = "taufplatz_fuchsenrueti"
+display_name = "Taufplatz Fuchsenrüti"
+description = "Fackelweg und Ratsfeuer für die offenen Lager der Fuchsenrüti. Der Server stellt ihn am letzten Abend auf, wenn jemand getauft wird."
+scene = ExtResource("scene")
+footprint = Vector3(12, 3, 12)
+allowed_in = 0
+server_only = true

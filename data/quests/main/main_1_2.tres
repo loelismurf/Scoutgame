@@ -30,6 +30,7 @@ script = ExtResource("1_quest")
 id = "main_1_2"
 title = "Die Eule"
 description = "Margrit «Eule» Brunner war die letzte Leiterin der Abteilung Falkennest."
+summary = "Bring der Eule das Lagerbuch und öffne mit einem Hebel die klemmende Tür."
 category = "main"
 giver_npc_id = ""
 offer_text = "Im Lagerbuch steht ein Name: Margrit «Eule» Brunner. Bring ihr das Buch zum alten Pfadiheim am Waldrand. Drinnen liegt noch ihr Halstuch, doch die Tür klemmt seit Jahren. Mit blossen Händen geht da nichts, mit einem langen Hebel schon."

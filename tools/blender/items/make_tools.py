@@ -1,5 +1,6 @@
 # Werkzeuge und Dinge in der Hand (Auftrag 9): Beil und Pickel aus Holz und Stein (ohne Konzeptbild), Hammer, Säge,
 # Gartenschere, Taschenmesser, Hebel-Ast, Zeltpflock, Wanderstock, Kochlöffel, Taschenlampe, Fackel, Laterne.
+# Bereitliegende Werkzeuge (data/work_tools/): Schermaschine, Sichel, offenes Messer, Striegel.
 #
 # Ausführen: python tools/blender/build_models.py make_tools --import     (einzeln: Umgebungsvariable ITEMS=beil,pickel)
 
@@ -185,7 +186,62 @@ def laterne_hand() -> None:
     item.save()
 
 
-ALL = (beil, pickel, hammer, saege, gartenschere, taschenmesser, hebel_ast, zeltpflock, wanderstock, kochloeffel, taschenlampe, fackel, laterne_hand)
+def schermaschine() -> None:
+    """Akku-Schermaschine: griffiges Gehäuse, vorne der breite Kamm. Der Kamm liegt mit der Seite +Y in der Wolle."""
+    item = Item("schermaschine")
+    part = item.part
+    across = Vector((1, 0, 0))
+    gear.limb(part, [Vector((0, 0, z)) for z in (-0.145, -0.125, -0.098)], [(0.023, 0.023), (0.027, 0.026), (0.026, 0.025)], across, DARK, "smooth", 14)
+    gear.limb(part, gear.smooth_line([(0, 0, -0.100), (0, 0, -0.055), (0, -0.002, 0.0), (0, 0, 0.055), (0, 0.006, 0.098)], 1),
+              [(0.026, 0.025), (0.029, 0.027), (0.029, 0.027), (0.028, 0.026), (0.030, 0.026), (0.033, 0.024), (0.034, 0.018), (0.034, 0.014)], across, GREEN, "smooth", 16)
+    gear.limb(part, [Vector((0, 0.008, 0.092)), Vector((0, 0.013, 0.112)), Vector((0, 0.017, 0.128))], [(0.033, 0.012), (0.038, 0.007), (0.040, 0.004)], across, STEEL, "metal", 14)
+    gear.plate(part, at(0, 0.014, 0), [(-0.041, 0.112), (0.041, 0.112), (0.043, 0.136), (-0.043, 0.136)], 0.006, 0.001, scaled_steel(0.92), "metal")
+    for k in range(12):                     # Kamm
+        x = -0.0385 + 0.007 * k
+        it.rod(part, [(x, 0.017, 0.128), (x, 0.019, 0.150), (x * 1.02, 0.018, 0.172)], 0.0021, scaled_steel(1.08), 5)
+    it.blob(part, (0, -0.027, 0.030), (0.0085, 0.006, 0.016), RED, 8, 5)
+    item.save()
+
+
+def scaled_steel(factor: float) -> ms.Color:
+    return tuple(min(value * factor, 1.0) for value in STEEL)
+
+
+def sichel() -> None:
+    """Handsichel: Die Innenseite des Bogens (+Y) ist geschliffen."""
+    item = Item("sichel")
+    it.stick(item.part, [(0, 0, -0.085), (0, 0.002, -0.03), (0, 0, 0.03), (0, 0, 0.065)], [0.0170, 0.0150, 0.0160, 0.0130], RAW_WOOD)
+    outer = [(0.004, 0.058), (-0.034, 0.120), (-0.046, 0.200), (-0.020, 0.275), (0.045, 0.325), (0.120, 0.330), (0.185, 0.290), (0.215, 0.245)]
+    inner = [(0.170, 0.278), (0.115, 0.296), (0.055, 0.288), (0.008, 0.248), (-0.012, 0.195), (-0.004, 0.130), (0.018, 0.068)]
+    gear.plate(item.part, SIDE_ON, gear.rounded((outer + inner)[::-1], 1), 0.0042, 0.0020, scaled_steel(0.95), "metal")
+    it.turned(item.part, [(0.0165, 0.052), (0.0175, 0.056), (0.0165, 0.070), (0.0, 0.072)], scaled_steel(0.7), 12)
+    item.save()
+
+
+def messer() -> None:
+    """Das Taschenmesser mit offener Klinge."""
+    item = Item("messer")
+    half = 0.0115
+    capsule = [(math.cos(a) * half, math.sin(a) * half + math.copysign(0.040, math.sin(a)) - 0.012) for a in ((k + 0.5) / 24 * math.tau for k in range(24))]
+    for side in (-1, 1):
+        gear.plate(item.part, at(side * 0.0055, 0, 0) @ SIDE_ON, capsule, 0.0070, 0.0024, RED, "smooth", 0.0026)
+    gear.plate(item.part, SIDE_ON, [(x * 0.95, z * 0.99) for x, z in capsule], 0.0052, 0.0004, scaled_steel(0.9), "metal")
+    blade = [(-0.0072, 0.034), (0.0080, 0.034), (0.0092, 0.060), (0.0070, 0.088), (-0.0010, 0.112), (-0.0068, 0.120), (-0.0078, 0.090)]
+    gear.plate(item.part, SIDE_ON, gear.rounded(blade, 1), 0.0026, 0.0022, scaled_steel(1.1), "metal", 0.0011)
+    item.save()
+
+
+def striegel() -> None:
+    """Bürste fürs Fell: Holzrücken in der Hand, die Borsten schauen nach +Y."""
+    item = Item("striegel")
+    oval = [(math.cos(k / 28 * math.tau) * 0.036, math.sin(k / 28 * math.tau) * 0.066) for k in range(28)]
+    gear.plate(item.part, at(0, 0.020, 0), oval, 0.016, 0.004, hs.paint(0.62, 0.40, 0.22), "smooth")
+    gear.plate(item.part, at(0, 0.039, 0), [(x * 0.88, z * 0.92) for x, z in oval], 0.024, 0.004, hs.paint(0.24, 0.17, 0.11), "smooth")
+    item.save()
+
+
+ALL = (beil, pickel, hammer, saege, gartenschere, taschenmesser, hebel_ast, zeltpflock, wanderstock, kochloeffel, taschenlampe, fackel, laterne_hand,
+       schermaschine, sichel, messer, striegel)
 wanted = [name for name in os.environ.get("ITEMS", "").split(",") if name]
 for make in ALL:
     if not wanted or make.__name__ in wanted:

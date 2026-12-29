@@ -54,12 +54,26 @@ func _look() -> void:
 
 
 func _is_near(scene: StorySceneData) -> bool:
-	var away: Vector3 = player.global_position - WorldPosition.scene_of(scene.place)
+	var anchor: Node3D = _anchor_of(scene)
+	if anchor == null and not scene.anchor.is_empty():
+		return false
+	var away: Vector3 = player.global_position - Cutscene.scene_point(scene.place, anchor)
 	return Vector2(away.x, away.z).length() <= scene.within
+
+
+# Das eigene Ding, von dem aus die Szene gemessen ist (null = Punkte der Welt).
+func _anchor_of(scene: StorySceneData) -> Node3D:
+	if scene.anchor.is_empty():
+		return null
+	for node: Node in get_tree().get_nodes_in_group(scene.anchor):
+		if not CampSite.is_foreign(node):
+			return node as Node3D
+	return null
 
 
 func _play() -> void:
 	var cutscene := Cutscene.new()
+	cutscene.anchor = _anchor_of(_waiting)
 	cutscene.name = "StoryScene"
 	cutscene.data = _waiting
 	cutscene.player = player

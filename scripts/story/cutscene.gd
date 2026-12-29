@@ -14,6 +14,8 @@ const DEFAULT_FOV: float = 60.0
 ## Was erzählt wird: Einstellungen mit je einem Satz.
 var data: IntroData
 var player: Player
+## Von hier aus sind die Kamerapunkte gemessen (StorySceneData.anchor). null = Punkte der Welt.
+var anchor: Node3D = null
 var _camera: Camera3D
 var _text: Label
 var _cover: ColorRect
@@ -102,10 +104,15 @@ func _place_camera(shot: IntroShot, share: float) -> void:
 	_camera.global_transform = start.interpolate_with(end, weight)
 
 
+## Ein Punkt der Szene (x, z) in der geladenen Welt; seine Höhe zählt ab dem Boden.
+static func scene_point(point: Vector3, from: Node3D) -> Vector3:
+	return from.global_transform * Vector3(point.x, 0, point.z) if from != null else WorldPosition.scene_of(point)
+
+
 func _view(position: Vector3, target: Vector3) -> Transform3D:
 	var world: GameWorld = get_tree().get_first_node_in_group(GameWorld.GROUP) as GameWorld
-	var eye: Vector3 = world.ground_position(WorldPosition.scene_of(position), position.y)
-	return Transform3D(Basis.IDENTITY, eye).looking_at(world.ground_position(WorldPosition.scene_of(target), target.y))
+	var eye: Vector3 = world.ground_position(scene_point(position, anchor), position.y)
+	return Transform3D(Basis.IDENTITY, eye).looking_at(world.ground_position(scene_point(target, anchor), target.y))
 
 
 func _player_camera() -> Camera3D:

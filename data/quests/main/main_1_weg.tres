@@ -28,6 +28,7 @@ script = ExtResource("1_quest")
 id = "main_1_weg"
 title = "Der Weg zum Falkennest"
 description = "Im Lagerbuch klebt eine alte Karte des Tals."
+summary = "Öffne die Karte und folge dem Wegweiser zum Falkenhügel."
 category = "main"
 giver_npc_id = ""
 offer_text = "Im Lagerbuch klebt eine alte Karte. Ein Wegkreuz ist eingekreist, daneben steht: «Hier treffen sich D4, E4, D5 und E5. Dann dem Wegweiser zum Falkenhügel nach.» Die Buchstaben stehen oben auf der Karte, die Zahlen links."

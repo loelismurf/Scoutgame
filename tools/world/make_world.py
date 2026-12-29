@@ -144,6 +144,9 @@ pads = [  # name, x, z, radius, height, falloff
     ('Spiegelsee Badeplatz', MIRROR_SWIM[0], MIRROR_SWIM[2], 6, MIRROR_SWIM[1], 6),
     ('Hohenfels', RUIN[0], RUIN[2], 11, RUIN[1], 9),
 ]
+# Dorf der Pfadileute, ihr Lagerplatz und ihr Ratskreis (make_story_places.py): Hier baut niemand etwas Eigenes. Die Lage der
+# zwei Plätze steht auch in data/camps/hosts/fuchsenrueti.tres.
+reserved_pads = [('Fuchsenrueti', -122, 60, 20, 0.6, 8), ('Fuchsenlager', -172, 62, 15, 0.3, 12), ('Fuchsenkreis', -217, 62, 10, 0.7, 12)]
 # Lichtungen und Weiden im Wald: Name, Mitte (x, z), halbe Breite und halbe Länge
 meadows = [
     ('Alpweide', -66, -312, 62, 50),
@@ -200,6 +203,8 @@ path('Weg Reitstall', [(-44, 114), (-46.6, 125)], 2.5, 'kies')
 path('Weg Bauparzellen', [(-28, 46), (-66, 46), (-74, 46)], 2.5)
 path('Zugang Altersheim', [(0, 158), (-9, 158)], 2.5, 'kies')
 path('Zugang Hotel', [(0, 172), (11.5, 172)], 2.5, 'kies')
+path('Weg Fuchsenrueti', [(-66, 46), (-70, 60), (-84, 65), (-98, 61), (-114, 60)], 2.2)
+path('Weg Fuchsenlager', [(-130, 60), (-142, 61), (-160, 62)], 2.0)
 
 # Häuser als fertige Modelle (assets/models/places): Name, Modell, x und z der Türseite (Mitte der Vorderwand),
 # Blickrichtung der Tür, halbe Breite, halbe Tiefe, Höhe
@@ -228,6 +233,7 @@ def house_center(entry):
 
 for entry in model_houses:
     pads.append(('Haus ' + entry[0], *house_center(entry), math.hypot(entry[5], entry[6]) + 2.0, entry[7], 8))
+pads += reserved_pads
 
 # Grundflächen ohne Gras (x, z, halbe Breite, halbe Tiefe): alle Häuser oben und diese hier
 bare_areas = [house_center(entry) + ((entry[5], entry[6]) if entry[4] in 'ns' else (entry[6], entry[5])) for entry in model_houses]
@@ -313,7 +319,7 @@ KEEPS_FREE = {'Tannzapfen': 1.3}
 # Abbaubare Schichten → Datei in data/harvest/ (E-047)
 harvest = {'Fuchsenwald': 'baum', 'Bergwald': 'baum', 'Feldgehoelze': 'baum', 'Birkenried': 'baum', 'Dorfbaeume': 'baum',
            'Feldsteine': 'feldstein', 'Waldpilze': 'waldpilze', 'Wiesenkraeuter': 'wiesenkraeuter',
-           'Schilfbuendel': 'schilf', 'Tannzapfen': 'tannzapfen', 'Heublumen': 'heublumen', 'Bergkristalle': 'bergkristall', 'Harzstuempfe': 'harz', 'Jungbaeume': 'jungbaum'}
+           'Schilfbuendel': 'schilf', 'Tannzapfen': 'tannzapfen', 'Heublumen': 'heublumen', 'Bergkristalle': 'bergkristall', 'Harzstuempfe': 'harz', 'Jungbaeume': 'jungbaum', 'Totholz': 'duerrbaum'}
 
 
 def world_tres():
@@ -357,7 +363,8 @@ def world_tres():
         subs.append('[sub_resource type="Resource" id="%s"]\nscript = ExtResource("4_pad")\nname = "%s"\ncenter = %s\n'
                     'radius = %s\nheight = %s\nfalloff = %s\n' % (pid, name, v2(x, z), f(r), f(h), f(fall))
                     + ('paved_radius = %s\n' % f(PAVED[name]) if name in PAVED else '')
-                    + ('paved_lift = %s\n' % f(PAVED_LIFT[name]) if name in PAVED_LIFT else ''))
+                    + ('paved_lift = %s\n' % f(PAVED_LIFT[name]) if name in PAVED_LIFT else '')
+                    + ('reserved = true\n' if any(name == pad[0] for pad in reserved_pads) else ''))
         refs['pads'].append(pid)
     for i, (name, pts, w, sw, water, depth, lift, flat) in enumerate(paths):
         pid = 'Path_%d' % i
@@ -534,7 +541,7 @@ plaza = Placer('Dorfplatz', 0, VILLAGE_Y, 115, 0)
 plaza.part(PLACES + 'lw_plaza.glb', (0, 0, 0), node='Pflaster')
 plaza.part('res://scenes/world/places/village_fountain.tscn', (-8, 0, 0), FACING['e'], node='Brunnen')
 for i, (tx, tz) in enumerate([(-12, -12), (-12, 12), (12, -14), (12, 14)]):
-    plaza.part(NATURE + 'tree_leaf.tscn', (tx, 0, tz), node='Platzbaum%d' % i,
+    plaza.part(NATURE + 'tree_leaf_kept.tscn', (tx, 0, tz), node='Platzbaum%d' % i,
                extra_basis=basis((0, math.degrees(i * 0.9), 0), (0.7, 0.7, 0.7)))   # im Dorf kleiner als im Wald
 for i in range(4):
     plaza.part(KIT + 'kit_stein/kit_stein_wall_2m.tscn', (-16, 0, -3 + 2 * i), math.pi / 2, node='Mauer%d' % i)

@@ -31,6 +31,8 @@ const AT_HOME: int = 4
 
 ## Bau des ganzen Tals: steht an einem festen Ort (CommunitySite) und nicht im Baumenü.
 @export var community: bool = false
+## Stellt nur der Server auf, z. B. den Taufplatz eines Lagers: nicht im Baumenü.
+@export var server_only: bool = false
 @export_group("Bauprojekt")
 ## Etappen: Ist die Liste nicht leer, entsteht beim Platzieren eine Baustelle (gemeinsames Bauen).
 ## Die Szene braucht dann das Skript BuildProject (scripts/building/build_project.gd).
@@ -43,6 +45,11 @@ const AT_HOME: int = 4
 ## Stellt ein neues Exemplar her (Grundstücke und Bauelemente haben keine eigene Szene).
 func create_instance() -> Node3D:
 	return scene.instantiate()
+
+
+## Kann man das selbst aufstellen (Baumenü)?
+func is_for_players() -> bool:
+	return not community and not server_only
 
 
 ## Darf man das überall aufstellen, auch ohne Lager?

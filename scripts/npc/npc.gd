@@ -27,6 +27,9 @@ const STOP_SECONDS: float = 0.35
 const CATCH_UP: float = 0.5
 ## Mehr Rückstand (Spielminuten) holt sie nicht zu Fuss auf, z. B. wenn die Uhr verstellt wurde.
 const MAX_DELAY: float = 240.0
+const PLAYER_VISUAL: String = "res://scenes/player/player_visual.tscn"
+## Höhe der Schrift über Figuren aus dem Baukasten (alle sind gleich gross).
+const PLAYER_NAME_HEIGHT: float = 1.95
 
 @export var data: NpcData
 ## Folgt dem Tagesplan. Begleiter-Figuren (CompanionManager) schalten das aus.
@@ -116,6 +119,9 @@ func set_away(reason: StringName, away: bool) -> void:
 
 # Das Modell schaut nach −Z, eine Figur geht nach +Z: Darum ist «Visual» in der Szene umgedreht.
 func _show_model() -> void:
+	if data.look != null:
+		_show_player_model()
+		return
 	if data.model == null:
 		push_warning("Npc %s: Kein Modell zugewiesen." % data.id)
 		return
@@ -132,6 +138,19 @@ func _show_model() -> void:
 	var body := model.find_child("Body", true, false) as MeshInstance3D
 	if body != null:
 		figure_text.position.y = body.get_aabb().end.y + NAME_HEIGHT
+
+
+# Player-NPCs: dieselbe Figur wie bei Mitspielerinnen und Mitspielern, mit Kleidern aus dem Baukasten.
+func _show_player_model() -> void:
+	var figure := (load(PLAYER_VISUAL) as PackedScene).instantiate() as PlayerVisual
+	figure.look = data.look
+	_animator = figure.get_node(^"Animator") as FigureAnimator
+	_animator.carried = data.held_item
+	if not pose.is_empty():
+		_animator.rest_move = pose
+	_visual.add_child(figure)
+	figure_text.position.y = PLAYER_NAME_HEIGHT
+	add_to_group(HomePlot.VISITOR_GROUP)  # Haustüren gehen für sie auf
 
 
 func _physics_process(delta: float) -> void:

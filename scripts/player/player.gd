@@ -27,6 +27,8 @@ const CLIMB_BREAK_DISTANCE: float = 1.0
 ## Klettern und Sitzen dauern beliebig lang: So viele Sekunden werden jeweils angesagt und rechtzeitig verlängert.
 const HOLD_SECONDS: float = 1.0
 const HOLD_RENEW_BEFORE: float = 0.3
+## So nahe muss die Figur nach der Arbeit wieder an ihrem alten Platz sein, bis sie frei steht (Meter).
+const WORK_PLACE_REACHED: float = 0.08
 
 ## Kennung beim Server. Solo und Host: immer 1 (Server.LOCAL_PLAYER_ID).
 @export var player_id: int = 1
@@ -57,6 +59,8 @@ var _climb_position: Vector3
 var _is_sitting: bool = false
 var _stand_up_position: Vector3
 var _seat: Transform3D
+# Ein fester Arbeitsplatz (Melkschemel, neben dem Schaf): Die Figur rückt hin und geht nach der Arbeit von selbst zurück.
+var _is_at_work: bool = false
 # Zeit bis zum nächsten Schlag bei Arbeiten, die man mit gedrückter Taste wiederholt (Baum fällen …).
 var _repeat_timer: float = 0.0
 # Kleiderschrank, nach dem die Figur zuletzt angezogen wurde.
@@ -99,6 +103,7 @@ func _ready() -> void:
 	if Network.is_server():
 		Server.register_player(player_id, self)
 	Client.request_finished.connect(_on_request_finished)
+	Events.handwork_shown.connect(show_handwork)
 	Client.quests_changed.connect(_carry_for_story)
 	Client.inventory_changed.connect(_check_lamp)
 	_carry_for_story()
@@ -408,9 +413,17 @@ func sit_on(seat: Transform3D) -> void:
 	if _is_sitting or is_climbing():
 		return
 	_is_sitting = true
+	_is_at_work = false
 	_stand_up_position = global_position
 	_seat = seat
 	velocity = Vector3.ZERO
+
+
+# An einen Arbeitsplatz rücken; er gilt, bis die Bewegung vorbei ist. Wer schon dort ist, bleibt.
+func _work_at(place: Transform3D) -> void:
+	sit_on(place)
+	_is_at_work = true
+	_seat = place
 
 
 func is_sitting() -> bool:
@@ -422,9 +435,15 @@ func _sit(delta: float) -> void:
 	if wants_to_walk():
 		stand_up()
 		return
-	global_position = global_position.lerp(_seat.origin, 1.0 - exp(-config.turn_speed * delta))
+	var is_done: bool = _is_at_work and not _animator.is_performing()
+	var target: Vector3 = _stand_up_position if is_done else _seat.origin
+	global_position = global_position.lerp(target, 1.0 - exp(-config.turn_speed * delta))
 	_turn_towards(-_seat.basis.z, delta)
-	if not _animator.is_performing(FigureMoves.PLAY_GUITAR):
+	if is_done:
+		_strike = Callable()
+		if global_position.distance_to(target) < WORK_PLACE_REACHED:
+			stand_up()
+	elif not _is_at_work and not _animator.is_performing(FigureMoves.PLAY_GUITAR):
 		keep_performing(FigureMoves.SIT_BENCH)
 
 
@@ -432,6 +451,8 @@ func stand_up() -> void:
 	if not _is_sitting:
 		return
 	_is_sitting = false
+	_is_at_work = false
+	_strike = Callable()
 	_jump_buffer_timer = 0.0
 	global_position = _stand_up_position
 	_animator.stop_action()
@@ -445,14 +466,15 @@ func perform(move: StringName, tool: ItemData = null, seconds: float = 0.0) -> v
 
 ## Wie perform, aber nur hier (z. B. Emotes: Die Chat-Nachricht erreicht die anderen ohnehin).
 func show_move(move: StringName, tool: ItemData = null, seconds: float = 0.0) -> void:
-	if not is_riding() and not is_boating() and (not _is_sitting or move in FigureMoves.SITTING):
+	if not is_riding() and not is_boating() and (not _is_sitting or _is_at_work or move in FigureMoves.SITTING):
 		_animator.perform(move, tool, seconds)
 
 
-## Ein Schlag oder Griff bei der Arbeit: mit dem passenden Werkzeug aus dem Rucksack, sonst von Hand. Mit Beil und Säge beginnt
-## das Treffspiel (WorkGame). place: Dorthin schaut die Figur. on_strike(quality, tool_id): Das passiert, wenn der Schlag sitzt.
-## is_open(): Gibt es diese Arbeit noch?
-func work_on(step: HarvestStep, place: Vector3, on_strike: Callable, is_open: Callable) -> void:
+## Ein Schlag oder Griff bei der Arbeit: mit dem passenden Werkzeug aus dem Rucksack, sonst mit dem, das bereitliegt
+## (HarvestStep.hand_tool), sonst von Hand. Mit Beil und Säge beginnt das Treffspiel (WorkGame). place: Dorthin schaut die Figur.
+## on_strike(quality, tool_id): Das passiert, wenn der Schlag sitzt. is_open(): Gibt es diese Arbeit noch?
+## stand: fester Arbeitsplatz, an den die Figur dafür rückt (−Z = Blickrichtung, z. B. der Melkschemel); null = wo sie steht.
+func work_on(step: HarvestStep, place: Vector3, on_strike: Callable, is_open: Callable, stand: Node3D = null) -> void:
 	var state: PlayerState = Client.get_state()
 	var tool: ItemData = step.pick_tool(state.inventory, work_game.favourite()) if state != null else null
 	var tool_id: String = tool.id if tool != null else ""
@@ -469,9 +491,13 @@ func work_on(step: HarvestStep, place: Vector3, on_strike: Callable, is_open: Ca
 	var move: StringName = step.hand_move
 	if not by_hand:
 		move = tool.standing_move if step.is_standing and not tool.standing_move.is_empty() else tool.work_move
-	perform(move, tool, seconds)
+	if stand != null and not _animator.is_swimming():
+		_work_at(stand.global_transform)
+	perform(move, step.hand_tool if tool == null else tool, seconds)
 	_work_place = place
-	if step.is_hard_work() and _animator.is_performing(move) and FigureMoves.IMPACTS.has(move):
+	# Wer im Vorbeilaufen etwas pflückt, hat es sofort: Weitergehen bräche die Bewegung sonst vor dem Griff ab.
+	var waits: bool = step.is_hard_work() or (step.hand_tool != null and not _animator.is_moving())
+	if waits and _animator.is_performing(move) and FigureMoves.IMPACTS.has(move):
 		_strike = func() -> void: on_strike.call(1.0, tool_id)
 	else:
 		on_strike.call(1.0, tool_id)
@@ -572,7 +598,18 @@ func show_catch(item: ItemData) -> void:
 	HandItem.also_give(_animator.model, item, HandItem.LEFT)
 
 
-func _on_request_finished(action: StringName, ok: bool, _target: Variant) -> void:
+## Zeigen, wie man hier arbeitet (data/handwork/), auch den Mitspielern. Gibt es dafür nichts Besonderes, passiert nichts.
+func show_handwork(place: String) -> void:
+	var work: Handwork = GameData.get_handwork(place)
+	if work != null:
+		perform(work.move, work.tool, work.seconds)
+
+
+func _on_request_finished(action: StringName, ok: bool, target: Variant) -> void:
+	if action == &"craft" and ok:
+		var recipe: RecipeData = GameData.get_recipe(str(target))
+		if recipe != null:
+			show_handwork("craft:" + recipe.station_id)
 	if action == &"build" and ok:
 		var state: PlayerState = Client.get_state()
 		var has_tool: bool = config.build_tool != null and state != null and state.inventory.count(config.build_tool.id) > 0
@@ -610,8 +647,16 @@ func _use_target() -> void:
 		if _repeat_timer > 0.0:
 			return
 		_repeat_timer = target.repeat_seconds
-	if not target.user_move.is_empty():
-		perform(target.user_move)
+	var work: Handwork = GameData.get_handwork(target.interaction_id)
+	if work == null:
+		if not target.user_move.is_empty():
+			perform(target.user_move)
+	else:
+		perform(work.move, work.tool, work.seconds)
+		if work.tool != null and _animator.is_performing(work.move) and not _animator.is_moving():
+			_work_place = target.global_position
+			_strike = target.interact.bind(self)  # erst wenn das Werkzeug trifft
+			return
 	_interactor.try_interact()
 
 
@@ -720,6 +765,7 @@ func _move_horizontally(delta: float) -> void:
 		speed = _swimmer.horizontal_speed(sprinting)
 	else:
 		speed *= _swimmer.wading_factor(_water_depth())
+		speed *= uphill_factor(direction)
 	speed *= _energy_speed_factor()
 	var target_velocity: Vector3 = direction * speed
 
@@ -737,6 +783,15 @@ func _move_horizontally(delta: float) -> void:
 
 	if direction.length_squared() > 0.0001:
 		_turn_towards(direction, delta)
+
+
+## Bergauf geht es langsamer: 1 = flach oder bergab, am steilsten Hang PlayerConfig.uphill_speed_factor.
+func uphill_factor(direction: Vector3) -> float:
+	if not is_on_floor() or direction.length_squared() < 0.0001:
+		return 1.0
+	var normal: Vector3 = get_floor_normal()
+	var rise: float = rad_to_deg(atan(-direction.normalized().dot(Vector3(normal.x, 0.0, normal.z)) / maxf(normal.y, 0.01)))
+	return lerpf(1.0, config.uphill_speed_factor, smoothstep(config.uphill_from_degrees, config.uphill_full_degrees, rise))
 
 
 func _turn_towards(direction: Vector3, delta: float) -> void:

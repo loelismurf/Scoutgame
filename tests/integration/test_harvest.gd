@@ -366,3 +366,37 @@ func test_state_survives_zone_reload() -> void:
 	assert_ne(_field.get_spot(tree_id), tree, "Zone wurde neu geladen")
 	assert_eq(_field.phase_of(tree_id), HarvestField.Phase.FALLEN)
 	assert_true(_field.get_spot(tree_id).shape.disabled)
+
+
+func test_sapling_snaps_and_leaves_a_splintered_stub() -> void:
+	var sapling: HarvestSpot = await _go_to_next(SAPLING_SEED)
+	var step: HarvestStep = _field.current_step(sapling.id)
+	_hit(sapling, 1)
+	assert_true(_field._bends.has(sapling.id), "nach dem ersten Griff bleibt es schief")
+	_hit(sapling, _hits_needed(sapling) - 1)
+	assert_eq(_field.phase_of(sapling.id), HarvestField.Phase.GONE)
+	var visual: Node3D = _field._visuals[sapling.id]
+	assert_not_null(visual.get_node_or_null("Stub"), "der Stummel bleibt")
+	assert_eq(visual.get_node("Stub").scene_file_path, step.snapped_stump.resource_path)
+	var top := visual.get_node("Trunk") as Node3D
+	assert_gt(top.global_basis.y.normalized().y, 0.5, "das Stück darüber steht zuerst noch")
+	await wait_seconds(0.8)
+	assert_lt(top.global_basis.y.normalized().y, 0.35, "und knickt dann um")
+	await wait_seconds(1.6)
+	assert_null(visual.get_node_or_null("Trunk"), "danach ist es aufgeräumt")
+
+
+func test_dead_trees_can_be_felled() -> void:
+	for layer: ScatterLayer in _field.streamer.world_data.scatter_layers:
+		for scene: PackedScene in layer.scenes:
+			if scene.resource_path.get_file().begins_with("tree_") and not scene.resource_path.contains("stump"):
+				assert_not_null(layer.harvest, "%s (%s) lässt sich fällen" % [layer.name, scene.resource_path.get_file()])
+
+
+func test_kept_trees_say_why() -> void:
+	watch_signals(Events)
+	for path: String in ["Nature/AlteBuche", "Nature/BaumhausBaum1"]:
+		var kept := _main.get_node("World/%s/Kept" % path) as KeptTree
+		kept.interact(_player)
+		assert_signal_emitted_with_parameters(Events, "message_requested", [kept.title, kept.message])
+		assert_false(kept.message.is_empty())

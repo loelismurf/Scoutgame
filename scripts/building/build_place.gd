@@ -24,10 +24,10 @@ static func at(tree: SceneTree, state: PlayerState, position: Vector3) -> Kind:
 
 ## Gehört dieser Bau an diesem Ort ins Baumenü?
 static func offers(kind: Kind, building: BuildingData, camp: CampState) -> bool:
-	if building.community:
+	if not building.is_for_players():
 		return false
 	if building.is_camp_site:
-		return camp.phase == CampState.RUNNING and kind != Kind.HOME
+		return camp.phase == CampState.RUNNING and camp.host() == null and kind != Kind.HOME
 	if building is HomePlotData:
 		return kind == Kind.OPEN
 	return building.is_free() or (kind == Kind.CAMP and building.is_for_camp()) or (kind == Kind.HOME and building.is_for_home())

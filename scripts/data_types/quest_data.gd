@@ -12,6 +12,8 @@ extends Resource
 @export var title: String = ""
 ## Kurzbeschreibung im Tagebuch.
 @export_multiline var description: String = ""
+## Was zu tun ist, in einem Satz. Steht im Tagebuch in der Liste der Start-Quests, schon bevor die Quest beginnt.
+@export var summary: String = ""
 ## main, side, scout, daily, community, job, leader
 @export_enum("main", "side", "scout", "daily", "community", "job", "leader") var category: String = "side"
 ## ID der Figur, die die Quest vergibt (NpcData.id).

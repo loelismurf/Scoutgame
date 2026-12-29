@@ -116,7 +116,7 @@ Werte: `data/buildings/*.tres` (`costs`, `allowed_in`), `data/camps/camp_rules.t
 | Platz einer Abteilung (Quader, `size`, `plot_id`) | `scripts/building/build_zone.gd` |
 | Regeln für Vorschau und Server | `scripts/building/build_rules.gd` |
 | Vorschau | `scripts/building/build_placer.gd` |
-| Baumenü (Kacheln mit Bild) | `scripts/ui/build_menu_panel.gd` |
+| Baumenü (Kacheln mit Bild) | `scripts/ui/build_menu_panel.gd`, Grundform `tile_panel.gd` (E-141) |
 | Bilder der Bauten | `assets/icons/buildings/<id>.png`, Feld `icon` im Bauplan |
 | Bauen und Abbauen (Server) | `scripts/multiplayer/server.gd` → `request_build`, `request_dismantle` |
 | Rechte | `scripts/save/permissions.gd` |

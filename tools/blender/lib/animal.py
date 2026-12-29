@@ -54,7 +54,7 @@ class Animal:
     feathering: float = 0.34                    # Abstand der Federn (Anteil ihrer Länge)
     triangles: int = 9000
     texture: int = 2048
-    wool: int | None = None
+    wool: int | None = None                     # Nummer des Schlauchs mit Locken (Rumpf); der nächste ist der Hals
     spikes: Callable | None = None
     wing: Wing | None = None
     belly: float = 0.0                          # y des Bauchs (für das Liegen)
@@ -165,7 +165,18 @@ class Builder:
         mesh.uv_layers.active = layer
         obj = bpy.data.objects.new("Body", mesh)
         bpy.context.scene.collection.objects.link(obj)
+        if self.animal.wool is not None:
+            self._add_shorn_shape(obj, skin, dyed.hair * dyed.soft / 2.0)
         return obj
+
+    def _add_shorn_shape(self, obj: bpy.types.Object, skin: Skin, hair: np.ndarray) -> None:
+        """Form «Shorn»: frisch geschoren. animal_stand.gd blendet sie ein. Wo das Haar kurz ist, ändert sich nichts."""
+        is_apart = np.isin(skin.tube_of, [i for i, tube in enumerate(self.animal.tubes) if tube.is_apart])
+        amount = np.clip((hair - 0.25) / 0.20, 0.0, 1.0) * (skin.tube_of >= 0) * ~is_apart
+        bare = body.bare_points(skin, self.animal.tubes, self.animal.wool, amount)
+        obj.shape_key_add(name="Basis", from_mix=False)
+        shape = obj.shape_key_add(name="Shorn", from_mix=False)
+        shape.data.foreach_set("co", np.array([self.place(*p) for p in bare], dtype=np.float32).ravel())
 
     def _ways_on_texture(self, skin: Skin, uvs: np.ndarray, ways: np.ndarray) -> np.ndarray:
         corners = skin.points[skin.triangles]
@@ -370,4 +381,4 @@ def make_uvs(skin: Skin, eyes: list[tuple[int, np.ndarray]]) -> np.ndarray:
 def make(name: str, animal: Animal) -> None:
     mx.new_scene()
     Builder(name, animal).build()
-    mx.export_model(name, "animals")
+    mx.export_model(name, "animals", has_shape_keys=animal.wool is not None)

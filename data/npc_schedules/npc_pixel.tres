@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="NpcSchedule" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/npc_schedule.gd" id="1_schedule"]
+[ext_resource type="Script" path="res://scripts/data_types/npc_schedule_entry.gd" id="2_entry"]
+
+[sub_resource type="Resource" id="Entry_0"]
+script = ExtResource("2_entry")
+from_hour = 0.0
+spot_id = "fr_haus_blau"
+activity = "schläft"
+say = "Zzz … Kreuzbund … zzz …"
+
+[sub_resource type="Resource" id="Entry_1"]
+script = ExtResource("2_entry")
+from_hour = 7.5
+via = Array[String](["fr_tuer_blau", "fr_mitte_nord", "fr_mitte_west"])
+activity = "baut am vierten Haus"
+say = "Halt einmal diesen Balken. Nein, den anderen. Ach, geht schon."
+move = &"hammer"
+
+[sub_resource type="Resource" id="Entry_2"]
+script = ExtResource("2_entry")
+from_hour = 12.0
+spot_id = "fr_feuer_3"
+via = Array[String](["fr_mitte_west"])
+activity = "isst Zmittag"
+say = "Ich habe drei Stunden lang eine Türe eingesetzt. Sie geht auf der falschen Seite auf."
+move = &"sit_bench"
+
+[sub_resource type="Resource" id="Entry_3"]
+script = ExtResource("2_entry")
+from_hour = 13.0
+via = Array[String](["fr_mitte_west"])
+activity = "baut am vierten Haus"
+say = "Wer Knoten kann, kann bauen. Der Rest ist Geduld."
+move = &"hammer"
+
+[sub_resource type="Resource" id="Entry_4"]
+script = ExtResource("2_entry")
+from_hour = 18.5
+spot_id = "fr_feuer_3"
+via = Array[String](["fr_mitte_west"])
+activity = "sitzt am Feuer"
+say = "Morgen kommt das Dach drauf. Das sage ich seit einer Woche."
+move = &"sit_bench"
+
+[sub_resource type="Resource" id="Entry_5"]
+script = ExtResource("2_entry")
+from_hour = 18.5
+spot_id = "fr_haus_blau"
+via = Array[String](["fr_mitte_west", "fr_mitte_nord", "fr_tuer_blau"])
+activity = "wartet den Regen ab"
+say = "Und das Dach fehlt immer noch."
+only_weathers = Array[String](["regen", "gewitter"])
+
+[sub_resource type="Resource" id="Entry_6"]
+script = ExtResource("2_entry")
+from_hour = 22.0
+spot_id = "fr_haus_blau"
+via = Array[String](["fr_mitte_west", "fr_mitte_nord", "fr_tuer_blau"])
+activity = "schläft"
+say = "Zzz … Kreuzbund … zzz …"
+
+[resource]
+script = ExtResource("1_schedule")
+entries = Array[ExtResource("2_entry")]([SubResource("Entry_0"), SubResource("Entry_1"), SubResource("Entry_2"), SubResource("Entry_3"), SubResource("Entry_4"), SubResource("Entry_5"), SubResource("Entry_6")])

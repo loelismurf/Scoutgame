@@ -28,7 +28,7 @@ func _quests() -> QuestLog:
 
 
 func _finish_training() -> void:
-	_quests().load_from_dict({"completed": ["main_1_1", "main_1_weg", "main_1_2", "main_1_3", "main_1_4", "main_1_5"]})
+	_quests().load_from_dict({"completed": ["main_1_1", "main_1_weg", "main_1_2", "main_1_3", "main_1_5"]})
 	Server.start_story(PLAYER_ID)
 
 
@@ -203,9 +203,12 @@ func test_morse_is_played_and_lights_up_the_way() -> void:
 	panel.hide()
 	assert_false(playback.is_playing(), "Fenster zu: Ton aus")
 	playback.start()
-	assert_true(panel._card.visible, "beim Üben geht die Karte auf")
 	assert_true(playback.is_lit)
-	assert_eq(panel._morse_card.path, "-")
+	assert_false(panel._card.visible, "beim Empfangen bleibt die Karte zu, sonst wäre die Lösung verraten")
+	panel._toggle.pressed.emit()
+	playback.start()
+	assert_true(panel._card.visible, "ausser man öffnet sie selbst")
+	assert_eq(panel._morse_card.path, "-", "dann leuchtet der Weg mit")
 	for index: int in 40:
 		playback._process(0.1)
 	assert_false(playback.is_playing())
@@ -218,6 +221,60 @@ func test_morse_is_played_and_lights_up_the_way() -> void:
 	panel.give_answer(panel.current_step().right_answer())
 	panel._show_step()
 	assert_null(_playback(panel), "in der Prüfung wird nichts vorgemacht, was man senden soll")
+
+
+# Beim Empfangen zeigt erst die Lösung den Weg: Karte auf, nochmals abspielen. Bei der nächsten Aufgabe ist sie wieder zu.
+func test_received_signs_are_played_again_with_the_card_once_solved() -> void:
+	var panel: LessonPanel = _main.get_node("HUD/Root/Menus/LessonPanel")
+	panel._wants_card = true
+	panel.show_sheet(false)
+	panel.show()
+	for lesson_id: String in ["ue_morsen_empfangen", "ue_morsen_zahlen"]:
+		panel.start(GameData.get_lesson(lesson_id))
+		panel._show_step()
+		while panel.current_step() != null:
+			var step: LessonStep = panel.current_step()
+			var is_received: bool = not step.received.is_empty()
+			if is_received:
+				assert_false(panel._card.visible, "%s: zuerst nur hören" % lesson_id)
+			panel.give_answer(step.right_answer())
+			if is_received:
+				assert_true(panel._card.visible, "mit der Lösung geht die Karte auf")
+				assert_true(_playback(panel).is_playing(), "und es wird nochmals abgespielt")
+				assert_eq(panel._morse_card.path, step.received.left(1), "der Weg leuchtet mit")
+			if panel.current_step() != null:
+				panel._show_step()
+				panel.show_sheet(panel._card.visible and panel.current_step().received.is_empty())
+	panel.start(GameData.get_lesson("ue_morsen_empfangen"), true)
+	panel.give_answer(panel.current_step().right_answer())
+	assert_false(panel._card.visible, "in der Prüfung nie")
+	panel.hide()
+
+
+# Die ICAO-Tabelle braucht Platz: Jedes Wort steht in seiner Spalte, auch im schmalen Pfadibüchlein.
+func test_icao_table_never_overlaps() -> void:
+	var picture := LessonPicture.new()
+	picture.picture = "icao:"
+	add_child_autofree(picture)
+	var font: Font = picture.get_theme_default_font()
+	for width: float in [0.0, 420.0, 640.0, 900.0]:
+		picture.size = Vector2(width, 0)
+		await wait_process_frames(2)
+		var column: float = picture.size.x / picture.icao_columns()
+		assert_gte(picture.icao_columns(), 3)
+		assert_gte(picture.icao_columns() * picture.icao_rows(), LessonPicture.ICAO.size(), "alle 26 haben Platz")
+		assert_gte(picture.size.y, picture.icao_rows() * LessonPicture.ICAO_CELL.y)
+		for word: String in LessonPicture.ICAO:
+			assert_lt(24.0 + font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x, column, "%s bei Breite %.0f" % [word, width])
+	var book: HandbookPanel = _main.get_node("HUD/Root/Menus/HandbookPanel")
+	book.show()
+	book._page = GameData.get_handbook_page("ue_icao")
+	book.refresh()
+	await wait_process_frames(3)
+	var found: Array[Node] = book.find_children("*", "LessonPicture", true, false)
+	assert_eq(found.size(), 1)
+	assert_gt((found[0] as Control).size.x, 500.0, "im Pfadibüchlein hat sie die ganze Breite")
+	book.hide()
 
 
 func _playback(panel: LessonPanel) -> MorsePlayback:

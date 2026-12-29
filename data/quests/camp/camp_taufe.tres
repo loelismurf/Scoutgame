@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/pfadiname_objective.gd" id="pfadiname"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="interact"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("interact")
+description = "Setz dich zu den anderen ans Lagerfeuer"
+interaction_id = "camp_lagerfeuer"
+done_title = "Am Lagerfeuer"
+done_text = "Es gibt Suppe mit Gemüse und ein paar Tannennadeln, wie es sich gehört. Alle reden durcheinander. Dann wird es still, und jemand rückt näher.
+
+«Wer im Lager war, bekommt einen Pfadinamen. Heute bist du dran. Und merk dir: Wer etwas nicht will, sagt Stopp. Das gilt in jedem Lager.»"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("interact")
+description = "Geh den Lichtern nach und zünd die erste Fackel an"
+interaction_id = "taufe_mut"
+reminder = "Drei Fackeln stehen am Weg. Zünd eine nach der anderen an, dann komm zum Feuer."
+done_title = "Die Fackel des Mutes"
+done_text = "Mut heisst nicht, dass du keine Angst hast. Mut heisst, dass du trotzdem einen Schritt machst. Oder dass du Stopp sagst, wenn es dir zu viel wird."
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("interact")
+description = "Zünd die zweite Fackel an"
+interaction_id = "taufe_achtsamkeit"
+reminder = "Drei Fackeln stehen am Weg. Zünd eine nach der anderen an, dann komm zum Feuer."
+done_title = "Die Fackel der Achtsamkeit"
+done_text = "Schau, wer neben dir müde ist. Schau, wohin du trittst. Und lass den Wald so zurück, wie du ihn gerne antriffst."
+
+[sub_resource type="Resource" id="Objective_3"]
+script = ExtResource("interact")
+description = "Zünd die dritte Fackel an"
+interaction_id = "taufe_freundschaft"
+reminder = "Drei Fackeln stehen am Weg. Zünd eine nach der anderen an, dann komm zum Feuer."
+done_title = "Die Fackel der Freundschaft"
+done_text = "Eine Flamme wird nicht kleiner, wenn sie eine andere anzündet. Mit der Freundschaft ist es genau gleich."
+
+[sub_resource type="Resource" id="Objective_4"]
+script = ExtResource("interact")
+description = "Trink im Taufkreis den Becher auf dem Stein"
+interaction_id = "taufe_becher"
+reminder = "Der Becher auf dem Stein ist für dich. Keine Angst, es ist nur Tee."
+done_title = "Der Taufbecher"
+done_text = "Brennnesseln, Thymian und viel zu viel Honig. Dir wird warm bis in die Zehen. Die Runde nickt, und die Eule tritt einen Schritt vor."
+
+[sub_resource type="Resource" id="Objective_5"]
+script = ExtResource("pfadiname")
+description = "Tritt vor die Eule und wähle deinen Pfadinamen"
+npc_id = "npc_eule"
+reminder = "Ein ganzes Lager lang habe ich gut zugehört, was man über dich erzählt. Du hast Mut gezeigt, gut hingeschaut und Freunde gefunden.
+
+Jetzt sag es uns, hier am Feuer: Welcher Name ruft dich?"
+
+[sub_resource type="Resource" id="Objective_6"]
+script = ExtResource("talk")
+description = "Die Eule will dir gratulieren"
+npc_id = "npc_eule"
+reminder = "Komm her und lass dir gratulieren!"
+
+[resource]
+script = ExtResource("quest")
+id = "camp_taufe"
+title = "Der letzte Abend"
+description = "Das Programm ist fertig. Trotzdem hat heute noch niemand gute Nacht gesagt."
+summary = "Setz dich ans Lagerfeuer und schau, was die anderen vorhaben."
+category = "camp"
+offer_text = "Das Programm ist fertig. Eigentlich. Aber die anderen setzen sich ans Lagerfeuer und halten dir einen Platz frei. Irgendetwas haben sie vor."
+completion_text = "Diesen Namen nimmt dir niemand mehr!\n\nBleib noch am Feuer, solange du magst. Morgen wird aufgeräumt."
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2"), SubResource("Objective_3"), SubResource("Objective_4"), SubResource("Objective_5"), SubResource("Objective_6")])
+reward_xp = 90
+reward_skills = Array[String](["team"])

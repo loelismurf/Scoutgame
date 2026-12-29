@@ -25,6 +25,7 @@ var search: String = ""
 var _list: VBoxContainer
 var _preview: HomePreview
 var _preview_text: Label
+var _preview_costs: VBoxContainer
 
 
 func _init() -> void:
@@ -156,6 +157,8 @@ func _add_catalog() -> void:
 	side.add_child(_preview)
 	_preview_text = make_label("", 14)
 	side.add_child(_preview_text)
+	_preview_costs = VBoxContainer.new()
+	side.add_child(_preview_costs)
 	_fill_list()
 
 
@@ -193,7 +196,13 @@ static func matching(text: String, in_category: int, kind: HomePlotData.Kind = H
 
 func _show_element(element: HomeElementData) -> void:
 	_preview.show_element(element)
-	_preview_text.text = "%s\n%s\n%s" % [tr(element.display_name), tr(element.description), _cost_text(element.costs)]
+	_preview_text.text = "%s\n%s" % [tr(element.display_name), tr(element.description)]
+	for child: Node in _preview_costs.get_children():
+		child.queue_free()
+	var owned: Dictionary = {}
+	for cost: ItemAmount in element.costs:
+		owned[cost.item.id] = _owned(cost.item.id)
+	_preview_costs.add_child(TilePanel.make_materials(TilePanel.amounts_by_id(element.costs), owned))
 
 
 func _scroll(parent: Control, width: float) -> VBoxContainer:

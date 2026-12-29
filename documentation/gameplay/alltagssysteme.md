@@ -237,6 +237,7 @@ Zehn Figuren gehen nach einem Tagesplan durchs Tal. Unter dem Namen steht, was s
 | Tante Vreni | 07 im Garten · 15 plaudert am Brunnen · 17:30 daheim | **Samstag: Pfadi-Nachmittag** im Heim |
 | Luca | tagsüber beim Heim · 20 am Feuer · 22 schläft | **Freitag: Volleyball am Birkensee** |
 | Ayla | tagsüber beim Heim · 20 singt am Feuer · 22 schläft | **Samstag: Pfadi-Nachmittag** am Feuer |
+| Zimt, Moos, Pixel, Kiwi, Tinte, Lio | in der [Fuchsenrüti](lager.md#8-offene-lager-die-fuchsenrüti-e-145-e-146): Lagertafel, Küche, Rohbau, Runden, Lagerbuch, Holz · 12 und 18:30 am Feuer | Regen: abends in den Häusern |
 | Mia, Jonas, Noa | auf dem Dorfplatz | **Samstag ab 13:15: Wolfsrudel** beim Falkennest (nach Kapitel 4 mit eigener Aufgabe) |
 
 **So funktioniert es**

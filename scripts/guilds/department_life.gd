@@ -346,7 +346,7 @@ func request_build_poll(player_id: int, building_id: String) -> RequestResult:
 
 
 static func can_propose(building: BuildingData) -> bool:
-	return building != null and (building.is_free() or building.is_for_home()) and not building.community and not building.is_camp_site \
+	return building != null and (building.is_free() or building.is_for_home()) and building.is_for_players() and not building.is_camp_site \
 		and not building is HomePlotData and not building is HomeElementData
 
 

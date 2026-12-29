@@ -6,10 +6,8 @@
 # Wie auf einem neuen PC (ohne Zwischenspeicher): vorher APPDATA auf einen leeren Ordner setzen.
 extends Node
 
-const PLACES: Array[Vector3] = [Vector3(4, 1.6, 100), Vector3(150, 3, 98), Vector3(-118, 1.7, -45), Vector3(16, 1.7, 2)]
-
-## Taufkreis im Fuchsenwald: Feuer, Fackeln und viele Lichter in der Nacht.
-const CIRCLE := Vector3(-100, 0, -101)
+## Dorfplatz Lindwil, Alp, Fuchsenwald, Pfadiheim, Fuchsenrüti
+const PLACES: Array[Vector3] = [Vector3(4, 1.6, 100), Vector3(150, 3, 98), Vector3(-118, 1.7, -45), Vector3(16, 1.7, 2), Vector3(-110, 1.7, 60)]
 
 var _counted: Dictionary[String, int] = {}
 var _longest: int = 0
@@ -65,9 +63,17 @@ func _run() -> void:
 	player.toggle_lamp()
 	await _frames(120)
 	_report("Taschenlampe")
-	Client.get_state().quest_log.load_from_dict({"active": {"main_1_4": {"step": 5, "progress": 0}}})
+	# Taufplatz eines offenen Lagers: Feuer, Fackeln und viele Lichter in der Nacht
+	var state: PlayerState = Client.get_state()
+	state.camp.join(GameData.get_camp_template("schnupperlager"))
+	Server.camps.ground.open(Server.LOCAL_PLAYER_ID)
+	player.restore_transform(world.ground_position(Vector3(-160, 0, 62), 0.2), 0.0)
+	await _frames(150)
+	_report("Lagerplatz")
+	Server.camps.baptism.start(Server.LOCAL_PLAYER_ID)
+	state.quest_log.load_from_dict({"active": {"camp_taufe": {"step": 4, "progress": 0}}})
 	Client.quests_changed.emit()
-	player.restore_transform(world.ground_position(CIRCLE, 0.2), 0.0)
+	player.restore_transform(world.ground_position(Vector3(-211, 0, 62), 0.2), 0.0)
 	await _frames(150)
 	_report("Taufkreis")
 	tree.quit()

@@ -243,5 +243,6 @@ Schlangenbrot-Abendessen), aus denen man lernt.
 ### Solo-Lager
 Solo-Spieler können am **Lager der NPC-Abteilung Falkennest** teilnehmen (vorgefertigte Planung als
 eCamp-Vorlage, NPC-Teilnehmende mit eigenen Persönlichkeiten) oder ein eigenes Lager mit
-NPC-Teilnehmenden planen.
+NPC-Teilnehmenden planen. Wer nichts planen will und keine Abteilung hat, macht bei den **offenen Lagern der Fuchsenrüti** mit (E-146):
+Ein Dorf aus NPCs, die wie Spielende wirken, stellt Platz, Essen und Programm.
 Belohnung (XP, Abzeichen) entspricht einem Gruppenlager ohne Teamwork-Bonus.

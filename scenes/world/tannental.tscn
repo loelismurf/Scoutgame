@@ -1,6 +1,5 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/story/kapitel_1.tscn" id="story_1"]
 [ext_resource type="PackedScene" path="res://scenes/story/kapitel_4.tscn" id="story_4"]
 [ext_resource type="PackedScene" path="res://scenes/story/kapitel_5.tscn" id="story_5"]
 [ext_resource type="PackedScene" path="res://scenes/story/kapitel_6.tscn" id="story_6"]
@@ -86,6 +85,7 @@
 [ext_resource type="PackedScene" path="res://scenes/buildings/camp/shelter.tscn" id="b_shelter"]
 [ext_resource type="PackedScene" path="res://scenes/world/landmarks/steinmann.tscn" id="lm_steinmann"]
 [ext_resource type="PackedScene" path="res://scenes/world/landmarks/wegweiser.tscn" id="lm_wegweiser"]
+[ext_resource type="PackedScene" path="res://scenes/world/places/fuchsenrueti.tscn" id="fuchsenrueti"]
 [ext_resource type="PackedScene" path="res://assets/models/places/cairn_b.glb" id="lm_cairn_b"]
 [ext_resource type="PackedScene" path="res://assets/models/places/cairn_c.glb" id="lm_cairn_c"]
 [ext_resource type="PackedScene" path="res://assets/models/places/wayside_cross.glb" id="lm_wayside_cross"]
@@ -1100,8 +1100,6 @@ guest_seat = NodePath("../Platz")
 position = Vector3(-0.5, 0, 0)
 rotation_degrees = Vector3(0, 180, 0)
 
-[node name="Kapitel1" parent="Geschichte" instance=ExtResource("story_1")]
-
 [node name="Kapitel4" parent="Geschichte" instance=ExtResource("story_4")]
 
 [node name="Kapitel5" parent="Geschichte" instance=ExtResource("story_5")]
@@ -1366,6 +1364,8 @@ only_weekdays = Array[int]([2])
 [node name="Marktstand" parent="Markt" instance=ExtResource("lm_marktstand") groups=["snap_to_ground"]]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6, 0, 110)
 
+[node name="Fuchsenrueti" parent="." instance=ExtResource("fuchsenrueti")]
+
 [node name="Wegmarken" type="Node3D" parent="."]
 editor_description = "Wegweiser, Steinmänner und Wegkreuz. Weitere: Knoten kopieren, verschieben; die Höhe passt sich dem Boden an."
 
@@ -1375,7 +1375,8 @@ destinations = Dictionary[String, Vector2]({
 "Falkennest": Vector2(0, -22),
 "Lindwil": Vector2(0, 115),
 "Falkenhügel": Vector2(26, -8),
-"Fuchsenwald": Vector2(-150, -55)
+"Fuchsenwald": Vector2(-150, -55),
+"Fuchsenrüti": Vector2(-122, 60)
 })
 
 [node name="WegweiserLindwil" parent="Wegmarken" instance=ExtResource("lm_wegweiser") groups=["snap_to_ground"]]

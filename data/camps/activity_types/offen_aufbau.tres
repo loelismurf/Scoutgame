@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="CampActivityType" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/camp_activity_type.gd" id="type"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="interact"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("interact")
+description = "Ordne das Materialzelt"
+interaction_id = "camp_materialzelt"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("interact")
+description = "Prüf die Sanitätskiste"
+interaction_id = "camp_sanikiste"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("talk")
+description = "Melde Pixel, dass alles bereit ist"
+npc_id = "npc_pixel"
+
+[resource]
+script = ExtResource("type")
+id = "offen_aufbau"
+display_name = "Einrichten"
+description = "Alles ist da, aber nichts am richtigen Ort. Pixel hat eine Liste gemacht. Eine lange."
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
+reward_xp = 50
+reward_skills = Array[String](["organisation", "team"])

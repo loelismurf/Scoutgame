@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="NpcSchedule" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/npc_schedule.gd" id="1_schedule"]
+[ext_resource type="Script" path="res://scripts/data_types/npc_schedule_entry.gd" id="2_entry"]
+
+[sub_resource type="Resource" id="Entry_0"]
+script = ExtResource("2_entry")
+from_hour = 0.0
+activity = "zählt Sterne"
+say = "Nachts ist der Wald am ehrlichsten. Hör einmal hin."
+move = &"look_out"
+
+[sub_resource type="Resource" id="Entry_1"]
+script = ExtResource("2_entry")
+from_hour = 2.0
+spot_id = "fr_haus_gruen"
+via = Array[String](["fr_mitte_sued", "fr_tuer_gruen"])
+activity = "schläft"
+say = "Ich schlafe nicht. Ich denke mit geschlossenen Augen."
+
+[sub_resource type="Resource" id="Entry_2"]
+script = ExtResource("2_entry")
+from_hour = 9.0
+spot_id = "fr_bank"
+via = Array[String](["fr_tuer_gruen"])
+activity = "schreibt am Lagerbuch"
+say = "«Tag drei: Kiwi hat die Fahne gefunden. Sie war in Kiwis Rucksack.» So etwas schreibe ich auf."
+move = &"sit_bench"
+
+[sub_resource type="Resource" id="Entry_3"]
+script = ExtResource("2_entry")
+from_hour = 12.0
+spot_id = "fr_feuer_5"
+via = Array[String](["fr_mitte_sued"])
+activity = "isst Zmittag"
+say = "Ich schreibe über alles. Sogar über die Magronen."
+move = &"sit_bench"
+
+[sub_resource type="Resource" id="Entry_4"]
+script = ExtResource("2_entry")
+from_hour = 13.0
+spot_id = "fr_bank"
+via = Array[String](["fr_mitte_sued"])
+activity = "schreibt am Lagerbuch"
+say = "Wer in einem Lager dabei war, steht in diesem Buch. Für immer."
+move = &"sit_bench"
+
+[sub_resource type="Resource" id="Entry_5"]
+script = ExtResource("2_entry")
+from_hour = 18.5
+spot_id = "fr_feuer_5"
+via = Array[String](["fr_mitte_sued"])
+activity = "sitzt am Feuer"
+say = "Wenn das Feuer kleiner wird, werden die Geschichten grösser."
+move = &"sit_bench"
+
+[sub_resource type="Resource" id="Entry_6"]
+script = ExtResource("2_entry")
+from_hour = 18.5
+spot_id = "fr_haus_gruen"
+via = Array[String](["fr_tuer_gruen"])
+activity = "wartet den Regen ab"
+say = "Regen auf dem Dach ist das beste Schreibwetter."
+only_weathers = Array[String](["regen", "gewitter"])
+
+[sub_resource type="Resource" id="Entry_7"]
+script = ExtResource("2_entry")
+from_hour = 22.0
+via = Array[String](["fr_mitte_sued"])
+activity = "zählt Sterne"
+say = "Nachts ist der Wald am ehrlichsten. Hör einmal hin."
+move = &"look_out"
+
+[sub_resource type="Resource" id="Entry_8"]
+script = ExtResource("2_entry")
+from_hour = 22.0
+spot_id = "fr_haus_gruen"
+via = Array[String](["fr_tuer_gruen"])
+activity = "schläft"
+say = "Ich schlafe nicht. Ich denke mit geschlossenen Augen."
+only_weathers = Array[String](["regen", "gewitter"])
+
+[resource]
+script = ExtResource("1_schedule")
+entries = Array[ExtResource("2_entry")]([SubResource("Entry_0"), SubResource("Entry_1"), SubResource("Entry_2"), SubResource("Entry_3"), SubResource("Entry_4"), SubResource("Entry_5"), SubResource("Entry_6"), SubResource("Entry_7"), SubResource("Entry_8")])

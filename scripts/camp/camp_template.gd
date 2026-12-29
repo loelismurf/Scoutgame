@@ -7,7 +7,7 @@
 #
 # Felder (Auszug): id, title, motto, location, periods[{days}], categories[{short, name}],
 # activities[{id, title, category, activityType?}], scheduleEntries[{activity, day, slot}] (Vorschlag),
-# materialItems[{activity, article, quantity, gameItemId}], source, ecampCampId.
+# materialItems[{activity, article, quantity, gameItemId}], source, ecampCampId, host (offenes Lager eines Gastgebers, E-146).
 class_name CampTemplate
 extends RefCounted
 
@@ -32,6 +32,8 @@ var material_items: Array[Dictionary] = []
 var source: String = SOURCE_DATA
 ## Bei source = «ecamp»: ID des Lagers im Lagerplaner.
 var ecamp_camp_id: String = ""
+## Offenes Lager: der Gastgeber (CampHostData.id). Leer = ein Lager, das man selbst plant.
+var host_id: String = ""
 
 
 ## Liest eine Vorlage aus einer JSON-Datei. Gibt null zurück (mit Fehlermeldung), wenn etwas fehlt.
@@ -52,6 +54,7 @@ static func from_dict(data: Dictionary, mapping: CampCategoryMapping) -> CampTem
 	template.location = String(data.get("location", ""))
 	template.source = String(data.get("source", SOURCE_DATA))
 	template.ecamp_camp_id = String(data.get("ecampCampId", ""))
+	template.host_id = String(data.get("host", ""))
 	var total_days: int = 0
 	for period: Dictionary in data.get("periods", []):
 		total_days += maxi(int(period.get("days", 1)), 1)
@@ -90,7 +93,7 @@ func to_dict() -> Dictionary:
 		items.append({"activity": item["activity"], "article": item["article"], "quantity": item["quantity"],
 			"gameItemId": item["item_id"]})
 	return {"id": id, "title": title, "motto": motto, "location": location, "source": source,
-		"ecampCampId": ecamp_camp_id, "periods": [{"description": "Lager", "days": days}],
+		"ecampCampId": ecamp_camp_id, "host": host_id, "periods": [{"description": "Lager", "days": days}],
 		"categories": category_list, "activities": activity_list, "scheduleEntries": entries, "materialItems": items}
 
 

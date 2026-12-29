@@ -7,6 +7,8 @@
 extends Node
 
 const ITEMS_DIR: String = "res://data/items/"
+const WORK_TOOLS_DIR: String = "res://data/work_tools/"
+const HANDWORK_DIR: String = "res://data/handwork/"
 const RECIPES_DIR: String = "res://data/recipes/"
 const BUILDINGS_DIR: String = "res://data/buildings/"
 const NPCS_DIR: String = "res://data/npcs/"
@@ -36,6 +38,7 @@ const DISCOVERIES_DIR: String = "res://data/discoveries/"
 const CAMP_TEMPLATES_DIR: String = "res://data/camps/templates/"
 const CAMP_TYPES_DIR: String = "res://data/camps/activity_types/"
 const CAMP_DUTIES_DIR: String = "res://data/camps/duties/"
+const CAMP_HOSTS_DIR: String = "res://data/camps/hosts/"
 const CAMP_MAPPING_PATH: String = "res://data/camps/category_mapping.tres"
 const CAMP_RULES_PATH: String = "res://data/camps/camp_rules.tres"
 ## Selbst exportierte Lagervorlagen (Block E) – im Benutzerordner, damit sie offline spielbar sind.
@@ -111,6 +114,9 @@ var blocked_words: WordList
 
 # Je ein Wörterbuch ID → Ressource.
 var _items: Dictionary = {}
+# Werkzeuge, die am Arbeitsplatz bereitliegen: Man hält sie nur in der Hand, sie kommen nie in den Rucksack.
+var _work_tools: Dictionary = {}
+var _handwork: Dictionary = {}
 var _recipes: Dictionary = {}
 var _buildings: Dictionary = {}
 var _npcs: Dictionary = {}
@@ -135,6 +141,7 @@ var _songs: Dictionary = {}
 var _camp_types: Dictionary = {}
 var _camp_templates: Dictionary = {}
 var _camp_duties: Dictionary = {}
+var _camp_hosts: Dictionary = {}
 var _roles: Dictionary = {}
 var _goals: Dictionary = {}
 var _breeds: Dictionary = {}
@@ -177,6 +184,8 @@ func reload() -> void:
 	_garments = _load_by_id(GARMENTS_DIR)
 	_uniforms = _load_by_id(UNIFORMS_DIR)
 	_items = _load_by_id(ITEMS_DIR)
+	_work_tools = _load_by_id(WORK_TOOLS_DIR)
+	_handwork = _load_by_id(HANDWORK_DIR)
 	homes = HomeCatalog.new(get_item)
 	_recipes = _load_by_id(RECIPES_DIR)
 	_buildings = _load_by_id(BUILDINGS_DIR)
@@ -211,6 +220,28 @@ func reload() -> void:
 
 func get_item(id: String) -> ItemData:
 	return _items.get(id) as ItemData
+
+
+## Werkzeug, das am Arbeitsplatz bereitliegt (data/work_tools/), z. B. die Schermaschine.
+func get_work_tool(id: String) -> ItemData:
+	return _work_tools.get(id) as ItemData
+
+
+## Wie man hier arbeitet (data/handwork/): Bewegung und Werkzeug. place: Kennung der Arbeitsstelle, «craft:<Station>» oder
+## «horse:<was>». null = keine besondere Tätigkeit.
+func get_handwork(place: String) -> Handwork:
+	if place.is_empty():
+		return null
+	for work: Handwork in _handwork.values():
+		if work.fits(place):
+			return work
+	return null
+
+
+func get_all_handwork() -> Array[Handwork]:
+	var result: Array[Handwork] = []
+	result.assign(_handwork.values())
+	return result
 
 
 func get_recipe(id: String) -> RecipeData:
@@ -356,11 +387,33 @@ func get_all_camp_templates() -> Array:
 	return _camp_templates.values()
 
 
-## Vorlagen, die alle wählen dürfen: ausgelieferte und exportierte (ohne Lager anderer aus eCamp).
+## Vorlagen, die alle wählen dürfen: ausgelieferte und exportierte (ohne Lager anderer aus eCamp und ohne offene Lager).
 func get_offline_camp_templates() -> Array[CampTemplate]:
 	var result: Array[CampTemplate] = []
 	for template: CampTemplate in _camp_templates.values():
-		if template.source != CampTemplate.SOURCE_ECAMP:
+		if template.source != CampTemplate.SOURCE_ECAMP and template.host_id.is_empty():
+			result.append(template)
+	return result
+
+
+## Gastgeber offener Lager (data/camps/hosts/) oder null.
+func get_camp_host(id: String) -> CampHostData:
+	return _camp_hosts.get(id) as CampHostData
+
+
+## Der Gastgeber, dessen Lager diese Figur leitet (oder null).
+func get_camp_host_of_npc(npc_id: String) -> CampHostData:
+	for host: CampHostData in _camp_hosts.values():
+		if host.leader_npc == npc_id:
+			return host
+	return null
+
+
+## Die offenen Lager eines Gastgebers, in der Reihenfolge der Dateinamen.
+func get_open_camps(host_id: String) -> Array[CampTemplate]:
+	var result: Array[CampTemplate] = []
+	for template: CampTemplate in _camp_templates.values():
+		if template.host_id == host_id and not host_id.is_empty():
 			result.append(template)
 	return result
 
@@ -387,6 +440,7 @@ func get_camp_duties() -> Array[CampDutyData]:
 func _load_camps() -> void:
 	_camp_types = _load_by_id(CAMP_TYPES_DIR)
 	_camp_duties = _load_by_id(CAMP_DUTIES_DIR)
+	_camp_hosts = _load_by_id(CAMP_HOSTS_DIR)
 	_camp_templates.clear()
 	camp_mapping = load(CAMP_MAPPING_PATH) as CampCategoryMapping
 	for dir_path: String in [CAMP_TEMPLATES_DIR, CAMP_EXPORTS_DIR]:

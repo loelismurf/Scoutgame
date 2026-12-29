@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="NpcData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/npc_data.gd" id="1_npc_data"]
+[ext_resource type="Script" path="res://scripts/data_types/character_look.gd" id="2_look"]
+[ext_resource type="Resource" path="res://data/npc_schedules/npc_pixel.tres" id="3_schedule"]
+
+[sub_resource type="Resource" id="Look"]
+script = ExtResource("2_look")
+body = 0
+face = 6
+skin = 5
+hair = "dutt"
+hair_color = 0
+eyes = 1
+uniform = "pfadi"
+garments = Dictionary[StringName, String]({
+&"oberteil": "tshirt_lager",
+&"unterteil": "latzhose",
+&"schuhe": "wanderschuhe",
+&"augen": "brille"
+})
+
+[resource]
+script = ExtResource("1_npc_data")
+id = "npc_pixel"
+display_name = "Pixel"
+greeting = "Pixel. Ich baue hier das vierte Haus. Das dritte war eigentlich ein Schrank, aber jetzt wohnt jemand darin."
+look = SubResource("Look")
+schedule = ExtResource("3_schedule")

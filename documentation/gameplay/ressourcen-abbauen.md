@@ -15,7 +15,8 @@ wechselt mit [Q]; das Spiel merkt sich die Wahl.
 Dann fällt der Baum von dir weg um. Der Stamm bleibt liegen und wird auf dieselbe Art zerlegt, das gibt den grössten Teil des Holzes.
 Übrig bleibt ein Strunk, dort wächst ein neuer Baum. Weggehen oder 8 Sekunden nichts tun legt das Werkzeug weg, der Fortschritt bleibt.
 
-**Bäumchen:** [E] gedrückt halten. Die Figur biegt das Stämmchen und bricht es ab. Bäumchen stehen verstreut in den Wäldern, und auch
+**Bäumchen:** [E] gedrückt halten. Mit jedem Ruck biegt sich das Stämmchen weiter, beim letzten bricht es auf Kniehöhe und kippt weg. Ein
+gesplitterter Stummel bleibt. Bäumchen stehen verstreut in den Wäldern, und auch
 ein nachgewachsener Baum lässt sich in den ersten beiden Grössen von Hand holen.
 
 **Stein:** [E] gedrückt halten, bis er zerfällt. Nach 10 Minuten ist er wieder da.
@@ -24,6 +25,7 @@ ein nachgewachsener Baum lässt sich in den ersten beiden Grössen von Hand hole
 |---|---|---|---|---|
 | Baum fällen | 1 Holz × Grösse | geht nicht | 6 × Grösse (Beil oder Säge) | siehe unten |
 | Stamm zerlegen | 4 Holz × Grösse | geht nicht | 5 × Grösse (Beil oder Säge) | – |
+| Dürren Baum fällen, dann zerlegen | 1 + 3 Holz × Grösse | geht nicht | 5 + 4 × Grösse (Beil oder Säge) | nach 40 Min. |
 | Bäumchen abbrechen | 1 Holz | 3 | – | nach 15 Min. |
 | Feldstein abklopfen | 2 Steine | 12 | 6 (Pickel) | nach 10 Min. |
 | Totholz zerlegen (Sammelstelle) | 2 Holz | 6 | 3 | nach 5 Min. |
@@ -55,6 +57,9 @@ Beeren und Brennnesseln pflückt man weiterhin mit einem Griff.
 | ab 15 Min. | 3: 70 % | rund zwei Drittel |
 | ab 20 Min. | 4: ausgewachsen | voll |
 
+**Bäume, die stehen bleiben:** Einzelne von Hand gesetzte Bäume (z. B. der Ahorn mit dem Baumhaus) lassen sich nicht fällen. [E] sagt, warum
+(`scripts/interaction/kept_tree.gd`, Feld `message` in der Szene).
+
 Unter Gebäuden und Figuren wächst nichts nach. Das Spiel versucht es jede Minute wieder.
 
 ## Werte ändern
@@ -62,6 +67,7 @@ Unter Gebäuden und Figuren wächst nichts nach. Das Spiel versucht es jede Minu
 | Was | Wo |
 |---|---|
 | Ertrag, Schläge, Werkzeug, Zeiten, Wachstumsgrössen | `data/harvest/baum.tres`, `jungbaum.tres`, `feldstein.tres` |
+| Wie weit sich ein Bäumchen biegt, wo es bricht, was stehen bleibt | `sway`, `snap_height`, `snapped_stump` im Arbeitsschritt von `jungbaum.tres` |
 | Wie stark die Grösse zählt | `size_power` in `data/harvest/baum.tres` (0 = gar nicht) |
 | Treffbalken und Sägerhythmus | `data/balancing/work_game.tres` |
 | Leichter machen (Tempo, breiteres Feld) | `work_speed`, `work_width` in `data/balancing/accessibility.tres`, Schalter in den [Bedienungshilfen](bedienungshilfen.md) |

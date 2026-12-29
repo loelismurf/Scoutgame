@@ -92,6 +92,8 @@ static func add_page_to(box: VBoxContainer, page: HandbookPage, panel: MenuPanel
 			var column := VBoxContainer.new()
 			var picture := LessonPicture.new()
 			picture.picture = page.pictures[index]
+			if page.pictures.size() == 1:
+				column.size_flags_horizontal = Control.SIZE_EXPAND_FILL  # ein einzelnes Bild (Tabelle, Gitter) bekommt die ganze Breite
 			column.add_child(picture)
 			column.add_child(panel.make_label(page.captions[index], 15))
 			pictures.add_child(column)

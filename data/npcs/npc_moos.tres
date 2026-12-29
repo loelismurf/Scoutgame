@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="NpcData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/npc_data.gd" id="1_npc_data"]
+[ext_resource type="Script" path="res://scripts/data_types/character_look.gd" id="2_look"]
+[ext_resource type="Resource" path="res://data/npc_schedules/npc_moos.tres" id="3_schedule"]
+
+[sub_resource type="Resource" id="Look"]
+script = ExtResource("2_look")
+body = 2
+face = 4
+skin = 1
+hair = "kurz"
+hair_color = 3
+eyes = 3
+uniform = "pfadi"
+garments = Dictionary[StringName, String]({
+&"oberteil": "baeckerschuerze",
+&"unterteil": "jeans",
+&"schuhe": "turnschuhe",
+&"kopf": "wollmuetze"
+})
+
+[resource]
+script = ExtResource("1_npc_data")
+id = "npc_moos"
+display_name = "Moos"
+greeting = "Ich bin Moos. Wenn es irgendwo nach Zwiebeln riecht, bin ich nicht weit."
+look = SubResource("Look")
+schedule = ExtResource("3_schedule")

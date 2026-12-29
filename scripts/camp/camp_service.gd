@@ -1,6 +1,8 @@
 # Lager auf dem Server (Lager-Durchstich, Konzept 10.8): die 7 Schritte
 #   1. Lager auswählen   2. Programm festlegen   3. Material vorbereiten   4. Lager starten
 #   5. Aktivität durchführen (Block → Mission)   6. Lager abschliessen   7. Fortschritt speichern
+# Wer noch keinen Pfadinamen hat, wird zwischen Schritt 5 und 6 getauft (CampBaptism, E-144).
+# Offene Lager (E-146) beginnen bei Schritt 5: Ein Gastgeber hat alles vorbereitet, man macht nur mit (request_join).
 # Alle Anfragen kommen über Server.camps (Client → handle_action → hier). Geplant wird an der
 # Lagerplanungs-Tafel (CampBoard); wo das Lager steht, wählt man danach frei (CampGround, CampSite).
 # Block E: Ist der Lagerplaner (eCamp, Server.ecamp) erreichbar, bietet die Tafel auch die eigenen
@@ -12,6 +14,8 @@ extends RefCounted
 
 ## Lagerplatz und Lagerbauten
 var ground: CampGround
+## Die Taufe am letzten Abend
+var baptism: CampBaptism
 
 var _server: Node
 
@@ -19,6 +23,7 @@ var _server: Node
 func _init(server: Node) -> void:
 	_server = server
 	ground = CampGround.new(server)
+	baptism = CampBaptism.new(server, ground)
 
 
 func _state(player_id: int) -> PlayerState:
@@ -30,7 +35,7 @@ func _state(player_id: int) -> PlayerState:
 func request_select(player_id: int, template_id: String) -> RequestResult:
 	var state: PlayerState = _state(player_id)
 	var template: CampTemplate = GameData.get_camp_template(template_id)
-	if state == null or template == null:
+	if state == null or template == null or not template.host_id.is_empty():
 		return RequestResult.failure("Diese Lagervorlage gibt es nicht.")
 	if template.source == CampTemplate.SOURCE_ECAMP and not state.camp.has_offer(template_id):
 		return RequestResult.failure("Dieses Lager gehört nicht zu deinem Lagerplaner.")
@@ -193,6 +198,66 @@ func _start_duties(player_id: int) -> void:
 			_server._notify(player_id, tr(duty.npc_message) % assignee)
 
 
+# --- Offene Lager (E-146) ---------------------------------------------------------------------
+
+## Warum man bei den Lagern dieses Gastgebers gerade nicht mitmachen kann (leer = man kann). Gilt für Server und Fenster.
+static func join_problem(state: PlayerState, host: CampHostData, has_department: bool) -> String:
+	if state.camp.is_active():
+		return "Du hast schon ein Lager. Schliess es zuerst ab."
+	if not host.required_quest.is_empty() and not state.quest_log.is_completed(host.required_quest):
+		return host.too_early
+	if host.only_without_department and has_department:
+		return host.has_department
+	return ""
+
+
+## Bei einem offenen Lager mitmachen. Es beginnt sofort.
+func request_join(player_id: int, template_id: String) -> RequestResult:
+	var state: PlayerState = _state(player_id)
+	var template: CampTemplate = GameData.get_camp_template(template_id)
+	var host: CampHostData = GameData.get_camp_host(template.host_id) if template != null else null
+	if state == null or host == null:
+		return RequestResult.failure("Dieses Lager gibt es nicht.")
+	if not _is_at_host(player_id, host):
+		return _server._fail(player_id, "Anmelden kannst du dich an der Lagertafel im Dorf.")
+	var problem: String = join_problem(state, host, _server.departments.of_account(state.account_id) != null)
+	if not problem.is_empty():
+		return _server._fail(player_id, problem)
+	state.camp.join(template)
+	ground.open(player_id)
+	_server.player_message.emit(player_id, template.title,
+		tr("Motto: «%s». Die anderen sind schon auf dem Lagerplatz und warten auf dich. Erster Programmpunkt: %s.") % [
+			template.motto, _block_title(template, state.camp.current_block())])
+	_start_current_block(player_id)
+	return RequestResult.success()
+
+
+## Ein offenes Lager vorzeitig verlassen. Das geht jederzeit und kostet nichts; mitmachen darf man wieder.
+func request_quit(player_id: int) -> RequestResult:
+	var state: PlayerState = _state(player_id)
+	if state == null or state.camp.host() == null:
+		return RequestResult.failure("Du bist gerade in keinem offenen Lager.")
+	leave(player_id)
+	for block: Dictionary in state.camp.program:
+		state.quest_log.drop(state.camp.template().mission_id(block["activity"]))
+	state.quest_log.drop(GameData.camp_rules.baptism_quest)
+	state.quest_log.drop(state.camp.teardown_quest())
+	_server._notify(player_id, "Du bist nach Hause gegangen. Beim nächsten Lager bist du wieder willkommen.")
+	state.camp.cancel()
+	return RequestResult.success()
+
+
+# An der Lagertafel des Gastgebers oder bei der Person, die seine Lager leitet?
+func _is_at_host(player_id: int, host: CampHostData) -> bool:
+	for board: CampBoard in _server.get_tree().get_nodes_in_group(CampBoard.HOST_GROUP):
+		if board.host_id == host.id and _server._is_near(player_id, board.global_position, GameData.rules.max_use_distance):
+			return true
+	for npc: Npc in _server.get_tree().get_nodes_in_group(Npc.GROUP):
+		if npc.data.id == host.leader_npc and _server._is_near(player_id, npc.global_position, GameData.rules.max_use_distance):
+			return true
+	return false
+
+
 # --- 5. Aktivität durchführen -----------------------------------------------------------------
 
 ## Vom Server aufgerufen, wenn eine Quest erledigt ist: nächster Block, Abbau oder Abschluss.
@@ -213,20 +278,35 @@ func on_quest_completed(player_id: int, quest: QuestData) -> void:
 	var template: CampTemplate = state.camp.template()
 	if template == null:
 		return
-	if state.camp.phase == CampState.RUNNING and quest.id == template.mission_id(
+	if state.camp.phase == CampState.RUNNING and quest.id == GameData.camp_rules.baptism_quest:
+		_end_program(player_id, "Was für eine Nacht! Jetzt wird abgebaut.")
+	elif state.camp.phase == CampState.RUNNING and quest.id == template.mission_id(
 			state.camp.current_block().get("activity", "")):
 		state.camp.advance_block()
-		if state.camp.current_block().is_empty():
-			state.camp.set_phase(CampState.TEARDOWN)
-			_start_teardown(player_id)
-			_server._notify(player_id, "Letzter Programmpunkt geschafft – jetzt wird abgebaut.")
-		else:
+		if not state.camp.current_block().is_empty():
 			_start_current_block(player_id)
-	elif state.camp.phase == CampState.TEARDOWN and quest.id == GameData.camp_rules.teardown_quest:
+		elif baptism.is_due(state):
+			baptism.start(player_id)
+		else:
+			_end_program(player_id, "Letzter Programmpunkt geschafft – jetzt wird abgebaut.")
+	elif state.camp.phase == CampState.TEARDOWN and quest.id == state.camp.teardown_quest():
 		if state.camp.builds.is_empty():
 			_finish(player_id, template)
 		else:
 			_start_teardown(player_id)  # es steht noch etwas: Ein Lager endet erst, wenn alles abgebaut ist
+
+
+# Das Programm ist vorbei: Jetzt kommt der Abbau.
+func _end_program(player_id: int, message: String) -> void:
+	_state(player_id).camp.set_phase(CampState.TEARDOWN)
+	_start_teardown(player_id)
+	_server._notify(player_id, message)
+
+
+## Die Person geht: Was von ihrem Lager in der Welt steht, wird eingepackt. Der Lagerzustand bleibt.
+func leave(player_id: int) -> void:
+	ground.leave(player_id)
+	baptism.leave(player_id)
 
 
 ## Nach dem Laden: Läuft ein Lager, muss seine Mission im Tagebuch stehen (Schritt 7).
@@ -239,8 +319,14 @@ func resume(player_id: int) -> void:
 		_accept(player_id, GameData.camp_rules.site_quest)
 		return
 	ground.settle(player_id)
+	baptism.settle(player_id)
 	if state.camp.phase == CampState.RUNNING and template != null:
-		_start_current_block(player_id)
+		if not state.camp.current_block().is_empty():
+			_start_current_block(player_id)
+		elif baptism.is_due(state):
+			baptism.start(player_id)
+		else:
+			_end_program(player_id, "Letzter Programmpunkt geschafft – jetzt wird abgebaut.")
 		# Eigene Ämtli wieder eintragen, falls sie fehlen (schon erledigte bleiben erledigt).
 		for duty_id: String in state.camp.own_duties():
 			var duty: CampDutyData = GameData.get_camp_duty(duty_id)
@@ -252,7 +338,7 @@ func resume(player_id: int) -> void:
 
 # Abbau: Die Aufgabe weiss gleich, wie viele Lagerbauten noch stehen.
 func _start_teardown(player_id: int) -> void:
-	_accept(player_id, GameData.camp_rules.teardown_quest)
+	_accept(player_id, _state(player_id).camp.teardown_quest())
 	ground.report(player_id)
 
 
@@ -304,10 +390,11 @@ func request_ecamp(player_id: int, action: String) -> RequestResult:
 func _finish(player_id: int, template: CampTemplate) -> void:
 	var state: PlayerState = _state(player_id)
 	var rules: CampRules = GameData.camp_rules
+	var host: CampHostData = state.camp.host()
 	var titles: Array[String] = []
 	for block: Dictionary in state.camp.sorted_program():
 		titles.append(_block_title(template, block))
-	ground.leave(player_id)
+	leave(player_id)
 	# Nicht erledigte Ämtli fallen weg (keine Strafe) – das Lager ist vorbei.
 	for duty_id: String in state.camp.own_duties():
 		var duty: CampDutyData = GameData.get_camp_duty(duty_id)
@@ -322,16 +409,24 @@ func _finish(player_id: int, template: CampTemplate) -> void:
 				_server.display_name_of(player_id) if assignee == CampState.ME else assignee,
 				" ✓" if duty.id in state.camp.duties_done else ""])
 	var clock: WorldClock = _server.get_tree().get_first_node_in_group(WorldClock.GROUP) as WorldClock
-	state.camp.finish({"template": template.id, "title": template.title, "motto": template.motto,
+	var entry: Dictionary = {"template": template.id, "title": template.title, "motto": template.motto,
 		"game_day": clock.day() if clock != null else 0, "activities": titles,
-		"participants": rules.npc_participants.duplicate(), "duties": duty_names, "surplus": balance})
-	_settle_budget(player_id, template, balance)
-	if not state.account_id.is_empty():
-		_server.departments.record_camp(state.account_id, template.title, template.motto)
-	_server.grant_xp(player_id, rules.completion_xp, rules.completion_skills)
-	_server.grant_batzen(player_id, rules.completion_batzen)
+		"participants": (host.participants if host != null else rules.npc_participants).duplicate(), "duties": duty_names}
+	if host == null:
+		entry["surplus"] = balance
+	state.camp.finish(entry)
+	if host != null:  # offenes Lager: keine Lagerkasse, und es gehört zu keiner Abteilung
+		_server.grant_xp(player_id, host.completion_xp, host.completion_skills)
+		_server.grant_batzen(player_id, host.completion_batzen)
+	else:
+		_settle_budget(player_id, template, balance)
+		if not state.account_id.is_empty():
+			_server.departments.record_camp(state.account_id, template.title, template.motto)
+		_server.grant_xp(player_id, rules.completion_xp, rules.completion_skills)
+		_server.grant_batzen(player_id, rules.completion_batzen)
 	_server.count_stat(player_id, "camps_done")
 	_server.count_stat(player_id, "camp:" + template.id)
+	_server._process_quest_event(player_id, QuestEvent.new(QuestEvent.CAMP_FINISHED, template.id))
 	_server._notify(player_id, tr("Lager abgeschlossen: %s") % template.title)
 	_server.player_message.emit(player_id, "Lager abgeschlossen",
 		tr("Das %s ist vorbei. Es steht jetzt in deiner Lagerchronik (Lagerplanungs-Tafel).") % template.title)

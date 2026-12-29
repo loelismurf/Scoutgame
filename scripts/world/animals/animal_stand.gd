@@ -14,6 +14,18 @@ const BLEND_SECONDS: float = 0.4
 ## Was es tut und wie oft (Gewicht). Leer = wie die frei laufenden Tiere dieser Art.
 @export var pastimes: Dictionary[StringName, float] = {&"idle": 2.0, &"eat": 2.0}
 
+## Trägt es Wolle, die man hier scheren kann (Schaf)? Dann ist sie nach dem Scheren weg und wächst wieder nach
+## (GatherPoint.share_left, Dauer: respawn_seconds in data/gathering/).
+@export var loses_wool: bool = false
+
+## So schnell folgt das Aussehen der Wolle (pro Sekunde).
+const WOOL_SPEED: float = 1.6
+## Frisch geschoren (1) bis volle Wolle (0): als Zahl im Shader (kurze Haare) und als Form im Modell (schmaler, ohne Locken).
+const SHORN: StringName = &"shorn"
+const SHORN_SHAPE: StringName = &"Shorn"
+
+var _wool: float = -1.0
+var _meshes: Array[MeshInstance3D] = []
 var _player: AnimationPlayer
 var _time_left: float = 0.0
 
@@ -26,6 +38,8 @@ func _ready() -> void:
 	_player = model.get_node("AnimationPlayer") as AnimationPlayer
 	for mesh: Node in model.find_children("*", "GeometryInstance3D", true, false):
 		(mesh as GeometryInstance3D).visibility_range_end = Animal.MODEL_VIEW_DISTANCE
+		if mesh is MeshInstance3D:
+			_meshes.append(mesh as MeshInstance3D)
 	if data.body_radius > 0.0:
 		add_child(Animal.make_body(data, animal_size))
 	var notifier := VisibleOnScreenEnabler3D.new()
@@ -40,9 +54,33 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if loses_wool:
+		_show_wool(delta)
 	_time_left -= delta
 	if _time_left <= 0.0:
 		_next_pastime()
+
+
+## So viel Wolle trägt es gerade sichtbar (0–1).
+func get_wool() -> float:
+	return maxf(_wool, 0.0)
+
+
+func _show_wool(delta: float) -> void:
+	var point := get_parent() as GatherPoint
+	if point == null:
+		return
+	var wool: float = point.share_left()
+	if _wool >= 0.0:
+		wool = move_toward(_wool, wool, WOOL_SPEED * delta)
+	if is_equal_approx(wool, _wool):
+		return
+	_wool = wool
+	for mesh: MeshInstance3D in _meshes:
+		mesh.set_instance_shader_parameter(SHORN, 1.0 - wool)
+		var shape: int = mesh.find_blend_shape_by_name(SHORN_SHAPE)
+		if shape >= 0:
+			mesh.set_blend_shape_value(shape, 1.0 - wool)
 
 
 ## Kurz rufen (wenn man es gemolken, geputzt oder erwischt hat).

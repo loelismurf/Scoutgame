@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="CampActivityType" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/camp_activity_type.gd" id="type"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/go_to_objective.gd" id="goto"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="interact"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("goto")
+description = "Finde das Versteck in der Umgebung (Karte!)"
+location_id = "camp_posten_wald"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("interact")
+description = "Hol das Zeichen"
+interaction_id = "camp_posten"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("interact")
+description = "Bring es zur Lagerfahne"
+interaction_id = "camp_fahne"
+
+[sub_resource type="Resource" id="Objective_3"]
+script = ExtResource("talk")
+description = "Zeig Kiwi, dass du es geschafft hast"
+npc_id = "npc_kiwi"
+
+[resource]
+script = ExtResource("type")
+id = "offen_spiel"
+display_name = "Geländespiel"
+description = "Kiwi hat ein Zeichen im Wald versteckt. Der schlaue Fuchs findet es und bringt es zur Lagerfahne."
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2"), SubResource("Objective_3")])
+reward_xp = 60
+reward_skills = Array[String](["orientierung", "team"])

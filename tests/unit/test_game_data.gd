@@ -69,6 +69,9 @@ func test_recipes_and_buildings_are_complete() -> void:
 		for ingredient: ItemAmount in recipe.ingredients:
 			assert_not_null(ingredient.item, "%s: Zutat hat Gegenstand" % recipe.id)
 	for building: BuildingData in GameData.get_all_buildings():
+		if building.server_only:  # steht nicht im Baumenü
+			assert_not_null(building.scene, "%s: hat eine Szene" % building.id)
+			continue
 		assert_not_null(building.icon, "%s: hat ein Bild fürs Baumenü" % building.id)
 		if not building is HomePlotData:  # Grundstücke entstehen ohne Szene (HomePlot)
 			assert_not_null(building.scene, "%s: hat eine Szene" % building.id)

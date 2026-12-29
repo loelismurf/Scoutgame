@@ -22,6 +22,14 @@ extends Resource
 ## Wie schnell sich die Figur in Laufrichtung dreht. Höher = schneller.
 @export_range(0.0, 50.0, 0.5) var turn_speed: float = 0.0
 
+@export_group("Bergauf")
+## Ab dieser Steigung in Laufrichtung wird die Figur langsamer.
+@export_range(0.0, 60.0, 1.0, "suffix:°") var uphill_from_degrees: float = 60.0
+## Ab dieser Steigung ist sie am langsamsten.
+@export_range(1.0, 60.0, 1.0, "suffix:°") var uphill_full_degrees: float = 60.0
+## Tempo am steilsten Hang, verglichen mit dem flachen Boden (1 = gleich schnell).
+@export_range(0.1, 1.0, 0.05) var uphill_speed_factor: float = 1.0
+
 @export_group("Klettern")
 ## Tempo auf Leitern. Unter 3 m/s bleiben, sonst sieht das Klettern wie ein Sprung aus.
 @export_range(0.0, 3.0, 0.1, "suffix:m/s") var climb_speed: float = 0.0

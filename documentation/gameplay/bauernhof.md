@@ -12,6 +12,9 @@ Entscheid: E-063. Wie sich Tiere bewegen, steht in [Tiere](tiere.md).
 | Ziege melken | 1 Milch | 3 | 4 min |
 | Schaf scheren (2 ×) | 2 Wolle | 5 | 7 min |
 
+Zum Melken setzt sich die Figur auf den Schemel, zum Scheren stellt sie sich mit der Schermaschine neben das Schaf. Danach geht sie von selbst zurück an ihren
+Platz. Das geschorene Schaf ist schmal und ohne Locken; die Wolle wächst in den 7 Minuten sichtbar nach (E-139).
+
 Milch gibt Energie. Milch, Eier und Wolle braucht man auch in [Rezepten](sammeln-quests-crafting-bauen.md) an Feuerstelle, Backofen und Nähtisch. Weitere Stellen (Misthaufen, Heu, Schweinetrog, Pferd Nero) gehören zu den Aufgaben.
 
 | Aufgabe | Bei wem | Ablauf | Voraussetzung |

@@ -17,3 +17,5 @@ var choose_pfadiname: bool = false
 var knot_exam: String = ""
 ## NPC-Begleiter: «come» = Knopf «Komm mit!», «dismiss» = Knopf «Danke, du kannst zurück», sonst leer.
 var companion: String = ""
+## Leitet die Figur offene Lager? Dann der Gastgeber (das Dialogfenster zeigt «Offene Lager ansehen»).
+var host_id: String = ""

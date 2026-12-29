@@ -10,6 +10,8 @@ extends Resource
 @export_multiline var greeting: String = ""
 ## Aussehen: Modell aus assets/models/characters/ (tools/blender/characters/make_npcs.py).
 @export var model: PackedScene
+## Oder ein Aussehen aus dem Baukasten der Spielfigur (Player-NPC, z. B. Zimt). Gilt vor model.
+@export var look: CharacterLook
 ## Was die Figur ständig in der rechten Hand hält, z. B. einen Wanderstock.
 @export var held_item: ItemData
 ## Kann als Begleiter mitkommen (Koop-Missionen solo, Konzept Balancing 6) – z. B. Luca und Ayla.

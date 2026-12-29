@@ -29,7 +29,7 @@ erzeugt (nicht erneut laufen lassen, die Dateien werden jetzt im Editor gepflegt
 
 | Kapitel | Aufgaben | Orte in der Welt |
 |---|---|---|
-| 1 «Das Lagerbuch» | Ankunft bei Tante Vreni, Lagerbuch in ihrem Estrich, Eule am Heim, verwildertes Heim (Brombeeren, Truhe mit Halstuch), Taufe in der Nacht im Lager, Feuer in der Feuerschale | `Vreni`, `VreniTuer` (Lindwil), `HeimTuer`, `Tauflager`, `Taufkreis`, `Feuerschale` |
+| 1 «Das Lagerbuch» | Ankunft bei Tante Vreni, Lagerbuch in ihrem Estrich, Eule am Heim, verwildertes Heim (Brombeeren, Truhe mit Halstuch), Feuer in der Feuerschale (Krawatte), Knoten und Kurs. Den Pfadinamen gibt es erst im ersten Lager (E-143) | `Vreni`, `VreniTuer` (Lindwil), `HeimTuer`, `Feuerschale` |
 | 2 «Ein Dach über dem Kopf» | Bretter herstellen, Dach flicken (Leiter), Dorf um Hilfe bitten (Imhof, Gisler, Rüegg), Feuerstelle bauen | `HeimLeiter`, Werkbank |
 | 3 «Die Karte spricht» | Drei Wegzeichen im Fuchsenwald mit Karte und Kompass finden, Bauer Zbinden auf der Alp fragen, die alte Brücke in der Schlucht finden | `Wegzeichen1–3` und gleichnamige Orte (`Wegzeichen1Location` …), `AlpSonneneggLocation`, `HofSchweinetrog`, `SchluchtBrueckeLocation`, `BrueckenInschrift` |
 
@@ -70,12 +70,16 @@ Dialogfenster die Namen aus `data/story/pfadinamen.tres` als Knöpfe. Der Server
 echten oder unpassenden Namen ins Spiel. Der Name steht im Pfadi-Pass (Titelzeile) und im Spielstand
 (`PlayerState.pfadiname`).
 
-### Die Taufe im Lager (`main_1_4`, E-132)
+### Die Taufe am letzten Lagerabend (`camp_taufe`, E-132, E-143, E-144)
+
+Der Pfadiname gehört nicht mehr zum Start. Man bekommt ihn am letzten Abend des ersten Lagers, egal ob eigenes oder offenes Lager. Ablauf und
+Regeln: [Lager, Abschnitt 7](lager.md#7-die-taufe-am-letzten-abend-e-144).
 
 | Teil | Datei |
 |---|---|
-| Lager, Fackelweg, Taufkreis, Figuren | `scenes/story/kapitel_1.tscn`, geschrieben von `tools/world/make_story_places.py` |
-| Ziele, Einladung, Worte an den Fackeln | `data/quests/main/main_1_4.tres` |
+| Fackelweg, Taufkreis, Figuren | `scenes/camp/taufplatz.tscn` (Falkennest) und `taufplatz_fuchsenrueti.tscn`, geschrieben von `tools/world/make_story_places.py` |
+| Wann und wo der Platz entsteht | `scripts/camp/camp_baptism.gd` |
+| Ziele, Worte an den Fackeln | `data/quests/camp/camp_taufe.tres` |
 | Filmszenen «Nacht» und «Name» | `data/story/scenes/taufe_nacht.tres`, `taufe_name.tres` |
 | Filmszenen abspielen | `scripts/story/story_scenes.gd`, `cutscene.gd` |
 | Nacht im Zeitraffer | `scripts/story/story_night.gd` |
@@ -84,10 +88,10 @@ echten oder unpassenden Namen ins Spiel. Der Name steht im Pfadi-Pass (Titelzeil
 - **`StoryScenes`** wartet, bis das Gespräch zu ist, und zeigt dann die Filmszene. Im Schwarzbild am Anfang tauscht `StoryPresence` die Figuren aus. Jede Taste
   überspringt sie. `{name}` im Text ist der eigene Pfadiname.
 - **`StoryNight`** ändert nur das Bild auf dem eigenen Computer (`WorldClock.shown_hour`). Alles, was zählt, rechnet weiter mit `WorldClock.hour`.
-- Weggehen beendet die Szene: Der Himmel läuft im Zeitraffer weiter bis zur richtigen Stunde, und das Lager ist abgebaut.
+- Weggehen beendet die Nacht: Der Himmel läuft im Zeitraffer weiter bis zur richtigen Stunde. Der Taufplatz bleibt, bis das Lager abgebaut ist.
 
-Verändern: Texte und Dauer jeder Einstellung in `taufe_*.tres`; Uhrzeit, Umkreis und Tempo der Nacht am Node `Nacht/Himmel`; Plätze in
-`make_story_places.py` (`CAMP`, `CIRCLE`, `TORCHES`), danach das Skript ausführen.
+Verändern: Texte und Dauer jeder Einstellung in `taufe_*.tres`; Uhrzeit, Umkreis und Tempo der Nacht am Node `Nacht/Himmel`; Plätze der Figuren und
+Fackeln in `make_story_places.py`, danach das Skript ausführen.
 
 ## 5. Neue Bausteine für Quests
 
@@ -106,7 +110,7 @@ Verändern: Texte und Dauer jeder Einstellung in `taufe_*.tres`; Uhrzeit, Umkrei
 ### Szenen der Geschichte in der Welt (E-072)
 
 Alles, was nur zu einem Teil der Geschichte gehört (Kinder bei der Übung, Geröll, geschmückte Wiese, Gäste am Fest), liegt unter `World/Geschichte` in
-`scenes/story/kapitel_1.tscn` (Taufe) und `kapitel_4.tscn` bis `kapitel_7.tscn`. **`StoryPresence`** zeigt es zwischen zwei Punkten der Geschichte (`from_quest`/`from_step` bis
+`scenes/story/kapitel_4.tscn` bis `kapitel_7.tscn`. **`StoryPresence`** zeigt es zwischen zwei Punkten der Geschichte (`from_quest`/`from_step` bis
 `until_quest`/`until_step`, 99 = erledigt). Jede Person sieht dabei ihren eigenen Stand, andere sehen vielleicht noch das Geröll.
 
 - Figuren, die in einer Szene stehen, fehlen so lange im Dorf (`replaces_npcs`). `Npc.set_away(grund, weg)` sammelt die Gründe: Szene der Geschichte

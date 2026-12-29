@@ -4,13 +4,15 @@
 [ext_resource type="Script" path="res://scripts/data_types/harvest_step.gd" id="2_step"]
 [ext_resource type="Resource" path="res://data/items/schilf.tres" id="i_item"]
 [ext_resource type="PackedScene" path="res://scenes/world/nature/schilf_leer.tscn" id="picked"]
+[ext_resource type="Resource" path="res://data/work_tools/sichel.tres" id="work_sichel"]
 
 [sub_resource type="Resource" id="Pick"]
 script = ExtResource("2_step")
 prompt_text = "Schilf schneiden"
 item = ExtResource("i_item")
 amount = 2
-hand_move = &"gather"
+hand_move = &"cut"
+hand_tool = ExtResource("work_sichel")
 
 [resource]
 script = ExtResource("1_harvest")

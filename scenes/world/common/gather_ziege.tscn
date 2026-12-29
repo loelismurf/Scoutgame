@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://assets/models/gathering/gather_milking.glb" id="model"]
+[ext_resource type="PackedScene" path="res://assets/models/gathering/gather_milking_goat.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/world/gather_point.gd" id="script"]
 [ext_resource type="Resource" path="res://data/gathering/ziege_melken.tres" id="source"]
 [ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="interactable"]
@@ -27,7 +27,11 @@ script = ExtResource("interactable")
 shape = SubResource("reach")
 
 [node name="Tier" type="Node3D" parent="."]
-position = Vector3(-0.1, 0, -0.55)
+position = Vector3(-0.02, 0.2, -0.6)
 rotation_degrees = Vector3(0, 90, 0)
 script = ExtResource("stand")
 data = ExtResource("animal")
+
+[node name="WorkPlace" type="Marker3D" parent="."]
+editor_description = "Hier sitzt die Figur beim Melken auf dem Schemel; die Ziege steht auf einem Podest. −Z = Blickrichtung. Fehlt der Knoten, arbeitet die Figur, wo sie steht."
+position = Vector3(0.12, 0, 0)

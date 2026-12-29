@@ -4,13 +4,15 @@
 [ext_resource type="Script" path="res://scripts/data_types/harvest_step.gd" id="2_step"]
 [ext_resource type="Resource" path="res://data/items/kraeuter.tres" id="i_kraeuter"]
 [ext_resource type="PackedScene" path="res://scenes/world/nature/wiesenkraeuter_leer.tscn" id="picked"]
+[ext_resource type="Resource" path="res://data/work_tools/gartenschere_hand.tres" id="work_gartenschere_hand"]
 
 [sub_resource type="Resource" id="Pick"]
 script = ExtResource("2_step")
 prompt_text = "Kräuter pflücken"
 item = ExtResource("i_kraeuter")
 amount = 2
-hand_move = &"gather"
+hand_move = &"cut"
+hand_tool = ExtResource("work_gartenschere_hand")
 safety_hint_id = "kraeuter"
 
 [resource]

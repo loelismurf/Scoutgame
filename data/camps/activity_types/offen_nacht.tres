@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="CampActivityType" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/camp_activity_type.gd" id="type"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/go_to_objective.gd" id="goto"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("goto")
+description = "Wandere zur Aussicht in der Nähe des Lagers"
+location_id = "camp_aussicht"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("talk")
+description = "Erzähl Tinte, was du gesehen hast"
+npc_id = "npc_tinte"
+
+[resource]
+script = ExtResource("type")
+id = "offen_nacht"
+display_name = "Nachtwanderung"
+description = "Tinte kennt eine Stelle, von der man über den ganzen Wald sieht. Geh leise, dann bist du nicht allein dort."
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+reward_xp = 60
+reward_skills = Array[String](["natur", "orientierung"])

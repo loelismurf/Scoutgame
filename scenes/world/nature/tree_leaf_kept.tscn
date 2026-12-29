@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/world/nature/tree_leaf.tscn" id="tree"]
+[ext_resource type="Script" path="res://scripts/interaction/kept_tree.gd" id="kept"]
+
+[sub_resource type="SphereShape3D" id="reach"]
+radius = 1.6
+
+[node name="TreeLeafKept" type="Node3D"]
+editor_description = "Baum auf dem Dorfplatz: Er gehört dem Dorf und wird nicht gefällt (KeptTree erklärt es)."
+
+[node name="Tree" parent="." instance=ExtResource("tree")]
+
+[node name="Kept" type="Area3D" parent="."]
+position = Vector3(0, 1.1, 0)
+script = ExtResource("kept")
+title = "Baum auf dem Dorfplatz"
+message = "Dieser Baum gehört dem Dorf und spendet im Sommer Schatten. Er wird nicht gefällt. Holz findest du im Fuchsenwald."
+prompt_text = "Baum ansehen"
+user_move = &""
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Kept"]
+shape = SubResource("reach")

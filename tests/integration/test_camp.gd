@@ -16,6 +16,7 @@ func before_all() -> void:
 	_main = MAIN_SCENE.instantiate()
 	add_child(_main)
 	_player = _main.get_node("Player")
+	_state().pfadiname = "Kompass"  # sonst käme noch die Taufe (test_camp_baptism.gd)
 	await wait_physics_frames(10)
 
 
@@ -126,7 +127,7 @@ func test_3_and_4_material_and_start() -> void:
 
 func test_5_do_activities() -> void:
 	assert_true((await _use(_camp_node("Kochstelle"))).ok)
-	await _talk("Ayla")
+	await _talk("Hilfe")
 	assert_true(_state().quest_log.is_completed("camp_%s_zmittag" % TEMPLATE) \
 		or _camp().block_index == 1, "Zmittag geschafft")
 	assert_eq(_camp().block_index, 1)
@@ -161,7 +162,7 @@ func test_6_finish_camp() -> void:
 	var knot: KnotData = GameData.get_knot("samariterknoten")
 	assert_true(Server.request_tie_knot(PLAYER_ID, knot.id, knot.order).ok)
 	assert_true(Server.request_tie_knot(PLAYER_ID, knot.id, knot.order).ok)
-	await _talk("Luca")
+	await _talk("Leitung")
 	assert_eq(_camp().phase, CampState.TEARDOWN, "alle Blöcke geschafft → Abbau")
 	assert_has(_camp().duties_done, "material", "Ämtli erledigt")
 	assert_false(_state().quest_log.is_active("aemtli_material"))
@@ -169,7 +170,7 @@ func test_6_finish_camp() -> void:
 	var batzen: int = _state().progression.batzen
 	assert_true((await _use(_camp_node("Zelte"))).ok)
 	assert_true((await _use(_camp_node("Aufraeumen"))).ok)
-	await _talk("Luca")
+	await _talk("Leitung")
 	assert_eq(_camp().phase, "", "Lager abgeschlossen")
 	assert_eq(_camp().chronicle.size(), 1, "Eintrag in der Lagerchronik")
 	assert_eq(_camp().chronicle[0]["activities"].size(), 3)

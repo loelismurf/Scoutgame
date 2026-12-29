@@ -20,6 +20,7 @@ func before_each() -> void:
 	add_child(_main)
 	_player = _main.get_node("Player")
 	_state().account_id = "aaaaaaaa-0000-4000-8000-000000000001"
+	_state().pfadiname = "Kompass"  # sonst käme noch die Taufe (test_camp_baptism.gd)
 	await wait_physics_frames(6)
 
 
@@ -110,7 +111,7 @@ func test_camp_stands_anywhere_in_the_open_land() -> void:
 			continue
 		found += 1
 		var site: CampSite = get_tree().get_nodes_in_group(CampSite.GROUP).filter(func(node: Node) -> bool: return not node.is_queued_for_deletion())[0]
-		for part: String in ["Kochstelle", "Fahne", "Luca", "Posten", "PostenLocation", "AussichtLocation"]:
+		for part: String in ["Kochstelle", "Fahne", "Leitung", "Posten", "PostenLocation", "AussichtLocation"]:
 			var node: Node3D = site.get_node(part)
 			assert_almost_eq(node.global_position.y, _world().ground_position(node.global_position).y, 0.05, "%s steht auf dem Boden" % part)
 		assert_gt(site.get_node("Posten").global_position.distance_to(site.global_position), 30.0, "Posten in der Umgebung")

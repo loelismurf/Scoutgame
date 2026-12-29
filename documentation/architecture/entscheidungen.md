@@ -1821,3 +1821,93 @@ Vorlage für neue Einträge:
 - Gemessen (Hoch, 2560 × 1440, Kamera steht still): Die Buchstaben von «Herr Gubler» wechselten vorher pro Bild im Mittel um 13 von 255 Stufen, jetzt um 0,7.
 - Alternativen: nur eine Sichtgrenze für die alten Schilder (flimmern in der Nähe weiter); Kantenglättung ändern (träfe das ganze Bild).
 - Folgen: Kein `Label3D` ohne `WorldLabel` in `scenes/` (prüft `test_figure_texts`). Neues über einer Figur kommt in `FigureText`.
+
+## E-139: Bei der Arbeit hält die Figur das passende Werkzeug, und das geschorene Schaf hat keine Wolle mehr
+
+- Datum: 2026-12-29
+- Anlass (Entwickler): Beim Melken, Scheren und bei allen anderen Handlungen sollen wirklich Werkzeuge bewegt werden. Das Schaf soll nach dem Scheren ohne
+  Wolle dastehen, und sie soll nachwachsen.
+- Entscheid: Werkzeuge, die am Ort bereitliegen (Schermaschine, Sichel, Heugabel, Rechen …), sind eigene Dateien in `data/work_tools/`. Man hält sie nur in der
+  Hand, sie kommen nie in den Rucksack. Der Server zeigt sie auch bei Mitspielern an, ohne dass sie jemand besitzt; einen Vorteil bringen sie nicht.
+- Entscheid: Welche Arbeitsstelle, Werkstation oder Pferdepflege welche Bewegung und welches Werkzeug hat, steht an **einem** Ort: `data/handwork/`. Beim Sammeln
+  steht es wie bisher im Arbeitsschritt (`hand_move`, neu `hand_tool`).
+- Entscheid: Melkschemel und Platz neben dem Schaf sind feste Arbeitsplätze (Knoten `WorkPlace`). Die Figur rückt hin und danach von selbst zurück. Losgehen bricht ab.
+- Entscheid: Mit Werkzeug zählt die Arbeit, wenn es trifft. Wer im Vorbeilaufen etwas pflückt, bekommt es weiterhin sofort.
+- Entscheid: Die geschorene Form steckt im Schafmodell (`Shorn`): dieselben Ecken, schmaler und ohne Locken. Ein Wert zwischen 0 und 1 blendet sie ein, so wächst
+  die Wolle während der Nachwachszeit sichtbar nach.
+- Alternativen: die Haut nur im Shader nach innen schieben (die Locken blieben als Beulen sichtbar); ein zweites Modell (kein Nachwachsen, doppelte Daten).
+- Folgen: Bei Mitspielern verschwindet die Wolle erst am Ende des Scherens, nicht Schlag für Schlag. Die Zwischenstände schickt der Server nicht.
+
+## E-140: Bäumchen brechen wirklich, und jeder Baum lässt sich fällen oder sagt, warum nicht
+
+- Datum: 2026-12-29
+- Anlass (Entwickler): Das Abbrechen sah nicht nach Abbrechen aus, und manche Bäume liessen sich weder fällen noch abbrechen.
+- **Ursache:** Dürre Bäume waren reine Kulisse. Dazu kamen drei von Hand gesetzte Bäume (Buche, Ahorn beim Baumhaus, junger Ahorn), die niemand als Ausnahme erkennt.
+- Entscheid: Das Bäumchen biegt sich mit jedem Ruck weiter, knackt und bricht beim letzten auf Kniehöhe. Der obere Teil kippt weg, Splitter fliegen, ein
+  gesplitterter Stummel bleibt. Werte im Arbeitsschritt (`sway`, `snap_height`, `snapped_stump`).
+- Entscheid: Dürre Bäume geben 1 + 3 Holz (`data/harvest/duerrbaum.tres`). Bäume, die stehen bleiben müssen, erklären es beim Benutzen (`KeptTree`).
+
+## E-141: Alle Herstellungsfenster sehen aus wie das Baumenü
+
+- Datum: 2026-12-29
+- Anlass (Entwickler): Werkbank und ähnliche Fenster sollen so übersichtlich sein wie das Baumenü (B).
+- Entscheid: Bilder, Feld darunter, «i»-Knopf und Bedienung stehen in einer gemeinsamen Grundform (`TilePanel`). Baumenü und `CraftingPanel` (Werkbank, Nähtisch,
+  Feuerstelle, Backofen) sagen nur noch, was auf den Bildern ist und was ein Klick macht.
+- Entscheid: Ein Klick stellt sofort her, wie beim Bauen. Die Angaben bleiben dabei stehen, so kann man mehrmals hintereinander klicken. Fehlt etwas, zeigt der
+  Klick, was fehlt und woher man es bekommt.
+- Entscheid: Der Katalog fürs Eigenheim behält Liste und 3D-Vorschau. Für die Bauteile gibt es keine Bilder, und Suchen geht in der Liste schneller. Das Material
+  steht dort und bei der Baustelle jetzt auch mit Bild da.
+
+## E-142: Das Tagebuch trennt Start-Quests, Hauptgeschichte und allgemeine Quests
+
+- Datum: 2026-12-29
+- Anlass (Entwickler): Man sah nicht, was man am Anfang alles machen muss.
+- Entscheid: Bis die Ausbildung fertig ist, steht zuoberst «Zuerst: Start-Quests» mit allen sieben Schritten, einem Satz dazu (`QuestData.summary`) und dem Stand.
+  Danach fällt der Abschnitt weg. Welche Quests dazugehören, sagt weiterhin `data/balancing/tutorial.tres`.
+- Dazu aus derselben Liste: Beim Spierenstich ist egal, mit welchem Seil man beginnt; Bünde liegen eng an; die Stangen beim Parallelbund stehen weiter auseinander.
+  Beim Morseempfang geht die Karte erst mit der Lösung auf und spielt das Zeichen dann nochmals ab. Bergauf wird die Figur langsamer und bleibt am Boden.
+
+## E-143: Der Pfadiname gehört nicht mehr zum Start
+
+- Datum: 2026-12-29
+- Entscheid (Entwickler): Den Pfadinamen gibt es erst später im Spiel, nicht mehr in den Start-Quests.
+- `main_1_4` («Die Taufe») ist weg. Kapitel 1 geht von «Ein verwildertes Heim» direkt zum Feuer, dort gibt es jetzt die Krawatte. Es bleiben sechs Start-Quests.
+- Am Schluss der Ausbildung sagt die Eule, was noch fehlt und wo man es bekommt. So bleibt der Name ein Ziel, auf das man sich freuen kann.
+- Alte Spielstände: Wer schon einen Namen hat, behält ihn. Wer mitten in der alten Taufe steht, macht beim Feuer weiter.
+- Folgen: Bis zur Taufe heisst man im Spiel wie im Profil. Keine Aufgabe setzt den Pfadinamen voraus.
+
+## E-144: Getauft wird am letzten Abend des ersten Lagers
+
+- Datum: 2026-12-29
+- Anlass (Entwickler): prüfen, wie die Taufe gut in die Lager passt.
+- **Entscheid:** Nach dem letzten Programmpunkt, vor dem Abbau. Dann kennt man die Leute, das Feuer brennt sowieso, und das Lager bekommt einen Höhepunkt. Es
+  gilt für eigene und offene Lager. Wer schon einen Namen hat, merkt nichts davon.
+- Die Szene bleibt, wie sie war (E-132): Nacht nur im Bild, drei Fackeln, Becher, Name aus der Liste, Jubel. Einladung, Weg und Suppe fallen weg, das macht jetzt
+  das Lager selbst.
+- **Der Ort kommt zum Lager:** Lager stehen überall im Land, darum stellt der Server den Taufplatz in der Nähe auf und sucht dafür eine ebene, freie Stelle.
+- Alternativen: Taufe als eigener Programmpunkt zum Einplanen (dann ist die Überraschung weg, und man kann sie vergessen); Taufe am ersten Abend (man kennt noch
+  niemanden); fester Taufplatz im Fuchsenwald (von einem Lager weit draussen nicht erreichbar).
+
+## E-145: Die Fuchsenrüti – ein Dorf von Leuten, die wie Spielende wirken
+
+- Datum: 2026-12-29
+- Entscheid (Entwickler): Ein paar Figuren, die wie Spielerinnen und Spieler sind, bewohnen ein eigenes Dorf.
+- **Wie Spielende:** Zimt, Moos, Pixel, Kiwi, Tinte und Lio benutzen das Modell, die Kleider und die Frisuren der Spielfigur (`NpcData.look`). Ihre Häuser bestehen aus denselben
+  Bauteilen wie ein Heim, eines ist noch im Rohbau. Jede Figur hat einen Tagesplan.
+- **Trotzdem erkennbar Figuren:** Sie heissen anders als alle wählbaren Pfadinamen, schreiben nicht im Chat und geben sich nirgends als echte Personen aus.
+- **Ort:** im Fuchsenwald gleich hinter der Abteilungswiese, gut 130 m vom Wegkreuz. Auf Dorf-, Lager- und Taufplatz ist Bauen gesperrt (`TerrainPad.reserved`).
+- Dazu: Das Dorffeuer macht Moos selbst an und aus (`Campfire.tended_by`). Sonst sässen am Abend alle um eine kalte Feuerstelle.
+- Alternativen: Figuren, die frei bauen und selbst entscheiden (viel Aufwand, kaum prüfbar); ein Dorf aus dem Weltgenerator (jedes Abenteuer hätte ein anderes).
+
+## E-146: Offene Lager für alle ohne Abteilung
+
+- Datum: 2026-12-29
+- Entscheid (Entwickler): Die Leute der Fuchsenrüti veranstalten eigene Lager für Spielende ohne Verein.
+- **Mitmachen statt planen:** Drei Lager stehen zur Auswahl und beginnen sofort. Material, Budget und Ämtli fallen weg. Wer selbst planen will, macht das weiterhin an der
+  Lagertafel beim Pfadiheim.
+- **Keine Termine:** Alle Lager sind immer offen, man kann sie wiederholen und jederzeit ohne Verlust verlassen. Ein Kalender mit verpassbaren Terminen widerspräche der Regel
+  «keine Streaks, kein Verfall».
+- **Nur ohne eigene Abteilung** (`only_without_department`): Wer eine hat, soll dort zusammen ein Lager machen. Die Taufe gibt es dort genauso.
+- **Dieselbe Technik wie eigene Lager** (`CampState`, Vorlagen im eCamp-Format, Taufe, Chronik). Neu ist nur der Gastgeber (`CampHostData`): Orte, Leitung, Bedingungen, Belohnung.
+- **Pro Person ein eigenes Lager am selben Platz:** Jede ist an einer anderen Stelle im Programm. Ein gemeinsames Programm für mehrere wäre eine eigene Aufgabe.
+- Belohnung etwas kleiner als beim selbst geplanten Lager, damit sich Planen lohnt.

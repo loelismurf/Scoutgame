@@ -197,6 +197,12 @@ func test_moves_of_guests_are_checked() -> void:
 	assert_false(_sync.accept_move(GUEST, FigureMoves.WAVE, "", 0.0), "zu schnell hintereinander")
 
 
+func test_tools_lying_ready_are_shown_without_owning_them() -> void:
+	_sync.server_add_player(GUEST, "Dachs", "")
+	assert_true(_sync.accept_move(GUEST, FigureMoves.SHEAR, "schermaschine", 1.0))
+	assert_not_null(_sync.get_avatar(GUEST).find_child("HeldRightHand", true, false), "die anderen sehen die Schermaschine")
+
+
 func test_only_owned_lamps_shine() -> void:
 	assert_false(_sync.accept_lamp(GUEST, "taschenlampe"), "unbekannter Spieler")
 	_sync.server_add_player(GUEST, "Dachs", "")

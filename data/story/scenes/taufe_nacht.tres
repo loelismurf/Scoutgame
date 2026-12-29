@@ -7,37 +7,38 @@
 script = ExtResource("shot")
 text = "Nach dem Znacht wird es ruhig im Lager. Die Sonne verschwindet hinter den Tannen, und das Feuer knistert."
 seconds = 8.0
-from_position = Vector3(-62.5, 5.5, -71.5)
-from_target = Vector3(-64, 1.2, -82)
-to_position = Vector3(-67, 3.2, -73.5)
-to_target = Vector3(-64, 1.2, -82)
+from_position = Vector3(1.5, 6, 57)
+from_target = Vector3(0, 1, 45)
+to_position = Vector3(-3, 4.5, 55)
+to_target = Vector3(0, 1, 45)
 
 [sub_resource type="Resource" id="Shot_1"]
 script = ExtResource("shot")
 text = "Dann ruft im Wald eine Eule. Dreimal. Alle stehen auf, und niemand sagt ein Wort."
 seconds = 6.5
 sound = &"owl"
-from_position = Vector3(-69.5, 2.0, -80.0)
-from_target = Vector3(-76, 1.6, -84)
-to_position = Vector3(-72.0, 1.8, -81.6)
-to_target = Vector3(-76, 1.6, -84)
+from_position = Vector3(0.6, 2, 35.6)
+from_target = Vector3(2.5, 1.6, 28)
+to_position = Vector3(1.3, 1.8, 32.7)
+to_target = Vector3(2.5, 1.6, 28)
 
 [sub_resource type="Resource" id="Shot_2"]
 script = ExtResource("shot")
-text = "«Geh den Lichtern nach», flüstert Luca. «Du gehst allein. Aber wir sind alle da.»"
+text = "«Geh den Lichtern nach», flüstert jemand neben dir. «Du gehst allein. Aber wir sind alle da.»"
 seconds = 6.5
-from_position = Vector3(-59.5, 2.2, -83.5)
-from_target = Vector3(-64, 0.9, -81.5)
-to_position = Vector3(-60, 2.0, -82)
-to_target = Vector3(-64, 1.0, -82)
+from_position = Vector3(4.5, 2.6, 43)
+from_target = Vector3(0, 0.9, 45.5)
+to_position = Vector3(4, 2.4, 44)
+to_target = Vector3(0, 1, 45)
 ends_at_player = true
 
 [resource]
 script = ExtResource("scene")
-step = 4
-place = Vector3(-64, 0, -82)
+step = 1
+anchor = &"baptism_sites"
+place = Vector3(0, 0, 45)
 within = 30.0
 shots = Array[ExtResource("shot")]([SubResource("Shot_0"), SubResource("Shot_1"), SubResource("Shot_2")])
-quest_id = "main_1_4"
+quest_id = "camp_taufe"
 fade_seconds = 0.6
 skip_after_seconds = 1.0

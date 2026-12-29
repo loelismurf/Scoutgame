@@ -56,7 +56,7 @@ Entdeckungsorte in der Welt ([Endlose Geschichte](endlose-geschichte.md), E-039)
 
 ```
 Kapitel 1 «Das Lagerbuch»
-  1.1 Ankunft in Lindwil ─► 1.1b Der Weg zum Falkennest ─► 1.2 Die Eule ─► 1.3 Ein verwildertes Heim ─► 1.4 Die Taufe ─► 1.5 Feuer im Kamin ─► 1.6 Bereit fürs Abenteuer
+  1.1 Ankunft in Lindwil ─► 1.1b Der Weg zum Falkennest ─► 1.2 Die Eule ─► 1.3 Ein verwildertes Heim ─► 1.4 Feuer im Kamin ─► 1.5 Bereit fürs Abenteuer
                                                                             │
 Kapitel 2 «Ein Dach über dem Kopf»                                          ▼
   2.1 Das Dach flicken ─► 2.2 Das Dorf hilft mit ─► 2.3 Eine Feuerstelle fürs Heim
@@ -127,26 +127,9 @@ Belohnung: 60 XP, Team.
 | 3 | Durch den Ausgang hinaus und das Halstuch der Eule bringen | Eule, vor dem Heim |
 
 Belohnung: 80 XP, Natur, Handwerk.
-
-#### 1.4 Die Taufe (`main_1_4`)
-
-| # | Was tun | Wo |
-|---|---|---|
-| 1 | Mit der Eule sprechen: Sie lädt ins Lager ein | Eule, beim Pfadiheim |
-| 2 | Dem Waldweg nach zum Lager gehen (Wimpel und Tafel «Zum Lager») | Fuchsenwald |
-| 3 | Ayla in der Lagerküche helfen und die Suppe umrühren | Lagerküche |
-| 4 | Sich zu Luca ans Feuer setzen → Filmszene: Es wird Nacht, eine Eule ruft | Lagerfeuer |
-| 5–7 | Allein den Lichtern nach: drei Fackeln anzünden (**Mut**, **Achtsamkeit**, **Freundschaft**) | Fackelweg |
-| 8 | Den Taufbecher trinken (Brennnesseltee mit viel zu viel Honig) | Stein im Taufkreis |
-| 9 | Den Pfadinamen aus der Liste wählen (z. B. Luchs, Funke, Kompass …; nur einmal möglich) → Filmszene: Alle rufen ihn | Eule, am Feuer |
-| 10 | Die Krawatte abholen | Eule |
-
-Die Nacht sieht nur, wer in der Szene ist. Wer weggeht, steht wieder im richtigen Tageslicht. Technik: [Hauptgeschichte](hauptgeschichte.md#die-taufe-im-lager-main_1_4-e-132).
-
-Belohnung: 90 XP, Team, **Pfadi-Krawatte**. Abzeichen «Pfadiname».
 Ab hier ist die Nebenaufgabe **Knotenkunde** (Eule) freigeschaltet.
 
-#### 1.5 Feuer im Kamin (`main_1_5`)
+#### 1.4 Feuer im Kamin (`main_1_5`)
 
 | # | Was tun | Wo |
 |---|---|---|
@@ -154,14 +137,14 @@ Ab hier ist die Nebenaufgabe **Knotenkunde** (Eule) freigeschaltet.
 | 2 | **Feuer-Minispiel:** Platz räumen, Steine, Wasser, Zunder, Ästchen, Holz, anzünden, Glut anblasen ([Minispiele](minispiele.md)) | Feuerschale vor dem Heim |
 | 3 | Sich zur Eule ans Feuer setzen (mit ihr sprechen) | Eule, sitzt auf dem Baumstamm am Feuer |
 
-Belohnung: 80 XP, Überleben, 15 Batzen.
+Belohnung: 80 XP, Überleben, 15 Batzen, **Pfadi-Krawatte**.
 
 Bis hierhin ist die Feuerschale **verwittert** (Laub, Moos, Äste) und lässt sich nicht anzünden (`Campfire.ruined_until_quest`). Hat sie
 vorher gebrannt, geht sie für die Aufgabe aus. Sobald das Feuer brennt, sitzt die Eule daneben (`EuleAmFeuer` in `tannental.tscn`, eine
 `StoryPresence`); wer sie anspricht, setzt sich auf den freien Platz (`Npc.guest_seat`). «Feuerholz fürs Falkennest» von Förster Rüegg gibt
 es erst nach dieser Aufgabe.
 
-#### 1.6 Bereit fürs Abenteuer (`main_1_6`)
+#### 1.5 Bereit fürs Abenteuer (`main_1_6`)
 
 | # | Was tun | Wo |
 |---|---|---|
@@ -170,7 +153,8 @@ es erst nach dieser Aufgabe.
 | 3 | Den Abschluss holen | Eule |
 
 Belohnung: 80 XP, Team und Handwerk, 20 Batzen. Bis hier bleibt man im Tannental, jetzt sind die Strassen offen.
-**Kapitel 1 abgeschlossen:** «Du hast einen Pfadinamen und deine Ausbildung geschafft. Die Strassen aus dem Tal sind offen!»
+**Kapitel 1 abgeschlossen:** «Du gehörst zum Falkennest und hast deine Ausbildung geschafft. Die Strassen aus dem Tal sind offen!»
+Die Eule verrät, was noch fehlt: ein **Pfadiname**. Den gibt es am letzten Abend des ersten Lagers ([Taufe](lager.md#7-die-taufe-am-letzten-abend-e-144)).
 Ab hier darf man eine **eigene Abteilung gründen** (`data/balancing/guilds.tres`: `found_after_chapter = 1`).
 
 ### Kapitel 2 – Ein Dach über dem Kopf
@@ -497,7 +481,7 @@ Diese sind keine Hauptaufgaben, werden aber durch sie oder voneinander freigesch
 | Feuerholz fürs Falkennest | Förster Rüegg | sofort |
 | Den Überblick behalten (Aussichtspunkt) | Eule | Feuerholz fürs Falkennest |
 | Eine Bank fürs Falkennest | Eule | Den Überblick behalten |
-| Knotenkunde | Eule | 1.4 Die Taufe |
+| Knotenkunde | Eule | 1.3 Ein verwildertes Heim |
 | Seilbrücke am Tannbach (Koop, Solo-Variante) | Luca | Knotenkunde |
 | Nachtwanderung zum Birkensee – **nur von 22 bis 6 Uhr** | Eule | Den Überblick behalten |
 | Nebel-Orientierungslauf zum Fuchsenhubel (Kompass 328°) – **nur bei Nebel** | Eule | 3.2 Dem Kompass nach |
@@ -509,7 +493,8 @@ Diese sind keine Hauptaufgaben, werden aber durch sie oder voneinander freigesch
 | Aufgaben auf der Alp ([Bauernhof](bauernhof.md)) | Familie Zbinden | sofort |
 | Markttag in Lindwil (wiederholbar) – **nur am Mittwoch** | Frau Imhof | sofort |
 | Samstag beim Rudel (wiederholbar) – **nur am Samstag von 14 bis 18 Uhr** | Mia | Kapitel 4 |
-| Hinaus ins Land (anderes Dorf, Vereinstafel, Kurs) | beginnt von selbst | 1.6 Bereit fürs Abenteuer |
+| Hinaus ins Land (anderes Dorf, Vereinstafel, Kurs) | beginnt von selbst | 1.5 Bereit fürs Abenteuer |
+| Zu Gast in der Fuchsenrüti (hingehen, Zimt kennenlernen, ein ganzes Lager erleben; ein eigenes zählt auch) | beginnt von selbst | 1.5 Bereit fürs Abenteuer |
 | Kurse und Höck im Dorf (wiederholbar) | Leute in den Dörfern | sofort |
 | Abteilung gründen | Abteilungsfenster | Kapitel 1 |
 

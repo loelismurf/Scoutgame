@@ -14,3 +14,5 @@ extends Resource
 @export_range(0.0, 100.0, 0.5, "suffix:m") var paved_radius: float = 0.0
 ## So viel liegt das Pflaster über dem Boden. Es hat keine Kollision; Figuren und Tiere werden so weit angehoben.
 @export_range(0.0, 0.5, 0.01, "suffix:m") var paved_lift: float = 0.0
+## Gehört schon jemandem (Dorf, Lagerplatz eines Gastgebers): Hier baut niemand etwas Eigenes.
+@export var reserved: bool = false

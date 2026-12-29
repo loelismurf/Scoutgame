@@ -83,7 +83,13 @@ Zum Testen nochmals zeigen: mit `--profile=neu` starten oder in `user://profile.
 **So funktioniert es:** `player.glb` enthält alle Kleider und Frisuren als eigene Netze am selben Skelett. `PlayerVisual`
 schaltet nur die getragenen sichtbar. Lange Ärmel und Hosen blenden Arme und Beine aus, damit keine Haut durch den Stoff
 schaut. Verformungen (Blend Shapes) passen die Teile an: `sturdy` (Statur), `face_1` bis `face_10` (Gesicht), `under_hat` (Haare liegen unter dem Hut
-flach) und `in_boots` (Hosenbeine stecken im Stiefel).
+flach), `in_boots` (Hosenbeine stecken im Stiefel), dazu `lap_left`/`lap_right` und `knee_left`/`knee_right` für Rock und Schürze.
+
+**Rock und Schürze** fallen im Stehen als Glocke. Beugt sich ein Bein (sitzen, knien, reiten, paddeln, rennen), legt sich der Stoff
+auf dieser Seite an den Oberschenkel, und was über das Knie reicht, hängt davor herunter. `ClothDrape` (`scripts/player/cloth_drape.gd`) liest dazu
+nach jeder Bewegung die Haltung der Beine; darum gilt es auch für neue Bewegungen. Ab welcher Beugung das geschieht, steht dort in
+`LAP_FROM` und `LAP_FULL`; Abstand zum Bein und Rundung am Knie stehen in `tools/blender/lib/human.py` (`LAP_FRONT`, `LAP_SIDE`, `KNEE_REACH`,
+`KNEE_ROUND`, danach `python tools/blender/build_models.py player --import`).
 
 **Speichern und Mehrspieler (E-055):** Das Aussehen liegt im Profil dieses Rechners (`user://profile.json`), nicht im
 Spielstand. Beim Beitreten und nach jeder Änderung geht es an den Server. Er prüft es und schickt es allen weiter.

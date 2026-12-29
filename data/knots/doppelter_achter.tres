@@ -6,7 +6,7 @@
 [sub_resource type="Resource" id="rope_0"]
 script = ExtResource("2_rope")
 path = PackedVector3Array(-15, 52.1, 0, 17.57, 52.09, 1.2, 29.1, 55.9, 0, 39.54, 62.62, -1.2, 50.71, 73.82, 0, 63.98, 75.99, 0, 74.69, 66, 0.6, 78.34, 50, 1.2, 74.65, 33.93, 0.6, 62.16, 24.96, 0, 49.99, 38.87, -1.2, 39.11, 59.87, 1.2, 29.39, 71.99, 0, 23.03, 66.05, -0.6, 19.86, 50, -1.2, 23.03, 33.95, -0.6, 30.21, 28.09, 0, 39.74, 32.77, 0.6, 50.54, 41.71, 1.2, 62.53, 48.94, 0, 75.77, 52.05, -1.2, 84.91, 53.6, 0, 96, 64, 0, 107, 74, 0, 121, 75, 0, 135, 67, 0, 141, 50, 0, 135, 33, 0, 121, 25, 0, 107, 26, 0, 96, 36, 0, 84.91, 46.4, 0, 76.71, 47.95, -1.2, 64.11, 45.06, 0, 52.98, 38.29, 1.2, 42.02, 29.23, 0.6, 29.79, 23.91, 0, 19.29, 32.05, -0.6, 15.66, 50, -1.2, 19.29, 67.95, -0.6, 30.61, 76.01, 0, 42.65, 62.13, 1.2, 53.53, 41.13, -1.2, 63.12, 29.04, 0, 71.03, 36.07, 0.6, 74.14, 50, 1.2, 70.99, 64, 0.6, 62.66, 72.01, 0, 52.81, 70.18, 0, 42.22, 59.38, -1.2, 30.9, 52.1, 0, 6, 47.9, 0)
-tight_paths = Array[PackedVector3Array]([PackedVector3Array(-15, 51.6, 0, 38.75, 51.6, 1.2, 45.38, 53.55, 0, 51.46, 57.01, -1.2, 58.07, 62.86, 0, 66.05, 64.02, 0, 72.57, 58.63, 0.6, 74.8, 50, 1.2, 72.53, 41.31, 0.6, 64.87, 36.47, 0, 57.5, 43.86, -1.2, 51.1, 54.78, 1.2, 45.58, 60.93, 0, 42.19, 58.04, -0.6, 40.4, 50, -1.2, 42.19, 41.96, -0.6, 46.14, 39.11, 0, 51.61, 41.51, 0.6, 57.95, 46.15, 1.2, 65.06, 49.94, 0, 72.88, 51.57, -1.2, 83.54, 53.1, 0, 96, 64, 0, 107, 74, 0, 121, 75, 0, 135, 67, 0, 141, 50, 0, 135, 33, 0, 121, 25, 0, 107, 26, 0, 96, 36, 0, 83.54, 46.9, 0, 73.52, 48.43, -1.2, 66.14, 46.94, 0, 59.65, 43.45, 1.2, 53.19, 38.73, 0.6, 45.86, 35.93, 0, 39.41, 40.36, -0.6, 37.2, 50, -1.2, 39.41, 59.64, -0.6, 46.42, 64.03, 0, 53.7, 56.66, 1.2, 60.1, 45.74, -1.2, 65.53, 39.61, 0, 69.87, 43.09, 0.6, 71.6, 50, 1.2, 69.83, 56.97, 0.6, 65.15, 60.94, 0, 59.53, 60.02, 0, 53.34, 54.43, -1.2, 46.62, 50.61, 0, 26.8, 48.4, 0)])
+tight_paths = Array[PackedVector3Array]([PackedVector3Array(-15, 51.6, 0, 53.76, 51.6, 1.2, 60.38, 53.55, 0, 66.46, 57.01, -1.2, 73.07, 62.86, 0, 81.05, 64.02, 0, 87.57, 58.63, 0.6, 89.8, 50, 1.2, 87.53, 41.31, 0.6, 79.87, 36.47, 0, 72.5, 43.86, -1.2, 66.1, 54.78, 1.2, 60.58, 60.93, 0, 57.19, 58.04, -0.6, 55.4, 50, -1.2, 57.19, 41.96, -0.6, 61.14, 39.11, 0, 66.61, 41.51, 0.6, 72.95, 46.15, 1.2, 80.06, 49.94, 0, 87.88, 51.57, -1.2, 90.29, 53.1, 0, 106.18, 63.51, 0, 113.68, 66.54, 0, 122.26, 65.48, 0, 129.84, 59.34, 0, 132.7, 50, 0, 129.84, 40.66, 0, 122.26, 34.52, 0, 113.68, 33.46, 0, 106.18, 36.49, 0, 90.29, 46.9, 0, 88.52, 48.43, -1.2, 81.14, 46.94, 0, 74.65, 43.45, 1.2, 68.19, 38.73, 0.6, 60.86, 35.93, 0, 54.41, 40.36, -0.6, 52.2, 50, -1.2, 54.41, 59.64, -0.6, 61.42, 64.03, 0, 68.7, 56.66, 1.2, 75.1, 45.74, -1.2, 80.53, 39.61, 0, 84.87, 43.09, 0.6, 86.6, 50, 1.2, 84.83, 56.97, 0.6, 80.15, 60.94, 0, 74.53, 60.02, 0, 68.34, 54.43, -1.2, 61.62, 50.61, 0, 41.8, 48.4, 0)])
 start_reach = 1
 color = Color(0.27, 0.56, 0.8, 1)
 width = 3.0
@@ -25,14 +25,14 @@ prop_x = 75.0
 is_lashing = false
 prop_center = Vector2(116, 50)
 ropes = Array[ExtResource("2_rope")]([SubResource("rope_0")])
-points = PackedVector2Array(62.16, 24.96, 75.77, 52.05, 6, 47.9, 135, 33, 42.65, 62.13, 56, 88)
-point_labels = Array[String](["Schlaufe legen", "Achter fertig", "bis zum Anfang", "um den Stamm", "dem Seil nach", "festziehen"])
-order = PackedInt32Array(0, 1, 3, 4, 2, 5)
+points = PackedVector2Array(62.16, 24.96, 75.77, 52.05, 56, 88, 6, 47.9, 135, 33, 42.65, 62.13)
+point_labels = Array[String](["Schlaufe legen", "Achter fertig", "festziehen", "bis zum Anfang", "um den Stamm", "dem Seil nach"])
+order = PackedInt32Array(0, 1, 4, 5, 3, 2)
 step_ropes = PackedInt32Array(0, 0, 0, 0, 0, -1)
 step_reaches = PackedInt32Array(9, 20, 27, 41, 51, 0)
 step_layouts = PackedInt32Array(0, 0, 0, 0, 0, 1)
 step_groups = PackedInt32Array(0, 1, 2, 3, 4, 5)
 step_shown_from = PackedInt32Array(0, 0, 0, 0, 0, 5)
-step_texts = Array[String](["Leg eine Schlaufe.", "Hinten herum und von vorne durch die Schlaufe: ein lockerer Achterknoten.", "Leg die grosse Schlaufe um den Stamm und komm zum Achter zurück.", "Fahr mit dem Ende genau dem Seil nach, zurück in den Achter.", "Bleib immer auf derselben Seite, bis das Ende neben dem langen Seil liegt.", "Zieh an allen vier Teilen. Überall liegen zwei Seile sauber nebeneinander."])
+step_texts = Array[String](["Leg eine Schlaufe.", "Hinten herum und von vorne durch die Schlaufe: ein lockerer Achterknoten.", "Leg die grosse Schlaufe um den Stamm und komm zum Achter zurück.", "Fahr mit dem Ende genau dem Seil nach, zurück in den Achter.", "Bleib immer auf derselben Seite, bis das Ende neben dem langen Seil liegt.", "Zieh an allen vier Teilen. Die Schlaufe legt sich eng um den Stamm, und überall liegen zwei Seile sauber nebeneinander."])
 reward_xp = 30
 reward_skills = Array[String](["handwerk"])

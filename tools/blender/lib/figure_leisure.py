@@ -58,14 +58,17 @@ def axe_ready(p: BodyPose, t: float) -> None:
 
 
 def break_tree(p: BodyPose, t: float) -> None:
-    """Bäumchen von Hand abbrechen: weit oben fassen, mit dem ganzen Gewicht umbiegen, nachgeben."""
-    bend = smooth((t - 0.22) / 0.40) if t < 0.70 else 1 - smooth((t - 0.70) / 0.30)
-    p.hips(0, -0.06 + 0.12 * bend, -0.06 - 0.16 * bend)
-    p.lean(10 + 34 * bend)
-    p.turn("Head", 2 + 8 * bend)
-    plant(p, 0.06, 0.17)
+    """Bäumchen von Hand abbrechen: weit oben fassen, sich mit dem ganzen Gewicht darauf werfen, unten federt es nach."""
+    bend = smooth((t - 0.30) / 0.32) if t < 0.74 else 1 - smooth((t - 0.74) / 0.26)
+    reach = smooth(t / 0.22) * (1 - bend)                                   # vor dem Drücken strecken sich die Arme nach oben
+    jolt = 0.05 * math.sin((t - 0.62) / 0.12 * math.pi) if 0.62 < t < 0.74 else 0.0
+    p.hips(0, -0.07 + 0.20 * bend, -0.04 - 0.24 * bend - jolt)
+    p.lean(6 + 42 * bend - 4 * reach)
+    p.turn("Head", 4 * reach + 12 * bend)
+    plant(p, 0.07, 0.18)
     for side, sign in SIDES.items():
-        p.hand(side, (0.05 * sign, 0.36 + 0.16 * bend, 1.36 - 0.10 * sign - 0.62 * bend), (0.9 * sign, -0.5, -0.5), (35 - 40 * bend, 0, 0))
+        at = (0.05 * sign, 0.36 + 0.24 * bend, 1.40 + 0.06 * reach - 0.10 * sign - 0.86 * bend - jolt)
+        p.hand(side, at, (0.9 * sign, -0.5, -0.5 + 0.8 * bend), (35 - 62 * bend, 0, 0))
 
 
 # ------------------------------------------------------------------------------------------------ Angeln

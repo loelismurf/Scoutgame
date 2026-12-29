@@ -14,6 +14,7 @@ radius = 1.2
 script = ExtResource("1_rest")
 title = "Rast am Feuer"
 message = "Du setzt dich auf den Baumstamm und wärmst dich am Feuer."
+message_without_fire = "Du setzt dich auf den Baumstamm und ruhst dich aus. Das Feuer brennt noch nicht – wärmen kannst du dich erst, wenn jemand eines macht."
 
 [node name="Model" parent="." instance=ExtResource("m_model")]
 rotation_degrees = Vector3(0, 180, 0)

@@ -31,6 +31,7 @@ script = ExtResource("1_quest")
 id = "main_1_3"
 title = "Ein verwildertes Heim"
 description = "Drinnen ist seit Jahren niemand mehr gewesen."
+summary = "Schneide die Ranken zurück und öffne die alte Truhe."
 category = "main"
 giver_npc_id = ""
 offer_text = "Staub, Spinnweben und Brombeerranken, die durchs Fenster gewachsen sind. Irgendwo hier muss das Halstuch sein."

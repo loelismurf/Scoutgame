@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/item_data.gd" id="1_item"]
+[ext_resource type="PackedScene" path="res://assets/models/items/kochloeffel.glb" id="model"]
+
+[resource]
+script = ExtResource("1_item")
+id = "kochloeffel_hand"
+display_name = "Kochlöffel"
+description = "Rührt um, was über dem Feuer hängt."
+model = ExtResource("model")
+category = "tool"

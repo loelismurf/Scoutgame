@@ -4,13 +4,15 @@
 [ext_resource type="Script" path="res://scripts/data_types/harvest_step.gd" id="2_step"]
 [ext_resource type="Resource" path="res://data/items/harz.tres" id="i_item"]
 [ext_resource type="PackedScene" path="res://scenes/world/nature/harz_leer.tscn" id="picked"]
+[ext_resource type="Resource" path="res://data/work_tools/messer.tres" id="work_messer"]
 
 [sub_resource type="Resource" id="Pick"]
 script = ExtResource("2_step")
 prompt_text = "Harz abschaben"
 item = ExtResource("i_item")
 amount = 2
-hand_move = &"gather"
+hand_move = &"cut"
+hand_tool = ExtResource("work_messer")
 
 [resource]
 script = ExtResource("1_harvest")

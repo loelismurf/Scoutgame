@@ -116,6 +116,38 @@ func test_figure_wears_what_the_look_says() -> void:
 		assert_eq(mesh.get_blend_shape_value(mesh.find_blend_shape_by_name(shape[1])), 1.0, "%s: %s" % shape)
 
 
+# Rock und Schürze stehen beim Sitzen nicht als steife Glocke ab, und im Stehen fallen sie wie gewohnt.
+func test_skirt_and_apron_lie_on_bent_legs() -> void:
+	for worn: Array in [["unterteil", "wanderrock"], ["oberteil", "baeckerschuerze"]]:
+		var figure: PlayerVisual = _figure()
+		figure.look = CharacterLook.from_dict({"garments": {worn[0]: worn[1]}})
+		var animator := figure.get_node("Animator") as FigureAnimator
+		animator.set_physics_process(false)
+		var player := figure.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+		for pose: Array in [["idle", 0.0], ["sit_bench", 1.0], ["sit_ground", 1.0], ["idle", 0.0]]:
+			player.play(pose[0], 0.0)
+			player.advance(0.1)
+			await wait_process_frames(3)
+			for shape: StringName in ClothDrape.LAP_SHAPES:
+				var cloth: MeshInstance3D = _mesh(figure, worn[1])
+				assert_almost_eq(cloth.get_blend_shape_value(cloth.find_blend_shape_by_name(shape)), pose[1], 0.05, "%s: %s bei %s" % [worn[1], shape, pose[0]])
+
+
+# In voller Fahrt ist nur ein Bein vorn: Jede Seite des Stoffs folgt ihrem eigenen Bein.
+func test_each_side_of_the_skirt_follows_its_leg() -> void:
+	var figure: PlayerVisual = _figure()
+	figure.look = CharacterLook.from_dict({"garments": {"unterteil": "wanderrock"}})
+	(figure.get_node("Animator") as FigureAnimator).set_physics_process(false)
+	var player := figure.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+	player.play("run", 0.0)
+	player.advance(0.17)
+	player.pause()
+	await wait_process_frames(3)
+	var skirt: MeshInstance3D = _mesh(figure, "wanderrock")
+	var sides: Array = ClothDrape.LAP_SHAPES.map(func(shape: StringName) -> float: return skirt.get_blend_shape_value(skirt.find_blend_shape_by_name(shape)))
+	assert_gt(absf(sides[0] - sides[1]), 0.5, "Ein Bein ist vorn, das andere hinten: %s" % str(sides))
+
+
 func test_figures_have_their_own_colors() -> void:
 	var first: PlayerVisual = _figure()
 	var second: PlayerVisual = _figure()

@@ -87,16 +87,23 @@ func test_soup_is_cooked_at_the_fire_only() -> void:
 
 func test_locked_recipe_shows_what_is_missing() -> void:
 	_fill("gemuesesuppe")
+	var hud := _main.get_node("HUD") as Hud
 	var panel: CraftingPanel = _main.find_children("*", "CraftingPanel", true, false)[0]
-	var recipe: RecipeData = GameData.get_recipe("gemuesesuppe")
+	await _stand_at(_main.get_node("World/Interactables/Feuerschale"))
+	Events.crafting_requested.emit("feuerstelle", "Feuerstelle", null)
+	var tile := panel.find_child("gemuesesuppe", true, false) as Button
+	assert_not_null(tile, "ein Bild pro Rezept, wie im Baumenü")
 	for level: int in [1, 2]:
 		_learn("kochen", level)
-		var row: Control = panel._make_recipe_row(recipe, _inventory)
-		var texts: Array = row.find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text)
-		var button: Button = row.find_children("*", "Button", true, false)[0]
-		assert_eq(button.disabled, level == 1)
-		assert_eq("Braucht Kochen Stufe 2 (du: 1)" in texts, level == 1)
-		row.free()
+		tile.mouse_entered.emit()
+		assert_eq(panel.shown_entry(), GameData.get_recipe("gemuesesuppe"), "Maus darüber: Bedarf sichtbar")
+		var texts: Array = panel._info.find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text)
+		assert_true("Braucht Kochen Stufe 2 (du: %d)" % level in texts)
+		tile.pressed.emit()
+		assert_eq(_inventory.count("gemuesesuppe"), level - 1, "ein Klick stellt es her, sobald das Können reicht")
+	assert_eq(panel.shown_entry(), GameData.get_recipe("gemuesesuppe"), "die Angaben bleiben nach dem Herstellen stehen")
+	assert_eq(panel._tiles[GameData.get_recipe("gemuesesuppe")].modulate, TilePanel.LOCKED_TINT, "jetzt fehlen die Zutaten")
+	hud.close_panel()
 
 
 func test_wool_becomes_yarn_and_a_blanket_at_the_sewing_table() -> void:

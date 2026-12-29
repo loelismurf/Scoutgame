@@ -111,14 +111,14 @@ Abteilungsleiterin. Darin: Fotos, Lagerlieder, Knotenskizzen – und eine handge
 rätselhaften Markierungen.
 
 Eule lebt noch, inzwischen hochbetagt, im Altersheim von Lindwil. Sie wird zur **Mentorin**: Sie erzählt
-Geschichten, gibt Hinweise und vergibt in einer kleinen Zeremonie den **Pfadinamen** des Spielers
+Geschichten, gibt Hinweise und vergibt am letzten Abend des ersten Lagers den **Pfadinamen** des Spielers
 (aus einer Liste wählbar oder aus Eigenschaften vorgeschlagen, z. B. «Luchs», «Funke», «Kompass»).
 
 ### Die Hauptgeschichte in Kapiteln
 
 | Kapitel | Titel | Inhalt | Ergebnis in der Welt |
 |---|---|---|---|
-| 1 | **Das Lagerbuch** | Ankommen, Eule kennenlernen, das Heim finden und betreten, Pfadiname | Heim ist wieder offen (erster Raum benutzbar) |
+| 1 | **Das Lagerbuch** | Ankommen, Eule kennenlernen, das Heim finden und betreten, Feuer, Krawatte | Heim ist wieder offen (erster Raum benutzbar) |
 | 2 | **Ein Dach über dem Kopf** | Heim notdürftig reparieren, erste Bauten, Dorf um Hilfe bitten | Heim hat Dach, Feuerstelle, Werkbank |
 | 3 | **Die Karte spricht** | Markierungen im Lagerbuch entschlüsseln: Kompass, Koordinaten, Landmarken | Drei «Wegzeichen» im Fuchsenwald gefunden, sie führen über die Alp zur Brückenruine |
 | 4 | **Wölfe am Samstag** | NPC-Kinder aus dem Dorf wollen Pfadi machen – erste Leitungsaufgabe | NPC-Wolfsrudel trifft sich jeden Samstag |

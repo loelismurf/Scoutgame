@@ -26,7 +26,7 @@ extends Resource
 @export var growth: Array[GrowthStage] = []
 
 @export_group("Aussehen")
-## Was bei einem Schlag wegfliegt (EffectLayer: leaves, sparks, dust; leer = nichts).
+## Was bei einem Schlag wegfliegt (EffectLayer: leaves, splinters, sparks, dust; leer = nichts).
 @export var hit_effect: StringName = &""
 ## Geräusch beim letzten Schlag (ID aus data/sounds/): Der Baum fällt, der Stein zerbricht. Leer = keins.
 @export var finish_sound: StringName = &""

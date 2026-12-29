@@ -108,6 +108,68 @@ def tree_fall(rng):
     return out
 
 
+def wood_creak(rng):
+    """Ein Stämmchen biegt sich: knarrende Fasern, immer dichter, dazu rauscht die kleine Krone."""
+    out = np.zeros(int(0.75 * RATE))
+    at = 0.0
+    while at < 0.5:
+        put(out, modes([(rng.uniform(260, 520), 0.7, 0.010), (rng.uniform(700, 1100), 0.3, 0.005)], 0.06), at, 0.35 + at)
+        at += rng.uniform(0.018, 0.075) * (1.1 - at)
+    put(out, band(noise(rng, 0.6), 1500, 7500) * swell(0.6, 1.4), 0.05, 0.35)
+    return out
+
+
+def wood_snap(rng):
+    """Das Stämmchen bricht: ein trockener Knall, danach reissen einzelne Fasern, zuletzt raschelt es am Boden."""
+    out = np.zeros(int(1.3 * RATE))
+    for at, gain in ((0.0, 1.0), (rng.uniform(0.03, 0.05), 0.8), (rng.uniform(0.09, 0.13), 0.45)):
+        put(out, band(noise(rng, 0.12), 600, 9000) * decay(0.12, 0.008, 0.0005), at, 1.7 * gain)
+        base = rng.uniform(240, 330)
+        put(out, modes([(base, 1, 0.024), (base * 2.7, 0.5, 0.012), (base * 5.1, 0.3, 0.006)], 0.2), at, gain)
+    for _ in range(12):
+        put(out, band(noise(rng, 0.03), 1300, 8000) * decay(0.03, 0.004, 0.0004), rng.uniform(0.08, 0.5), rng.uniform(0.1, 0.45))
+    put(out, band(noise(rng, 0.6), 900, 6500) * decay(0.6, 0.11, 0.02), 0.52, 0.5)
+    put(out, band(noise(rng, 0.3), 70, 320) * decay(0.3, 0.05, 0.005), 0.52, 0.9)
+    return out
+
+
+def clipper(rng):
+    """Schermaschine: Der Motor surrt, in der Wolle klingt er tiefer und rauer."""
+    seconds = 1.05
+    share = times(seconds) / seconds
+    load = np.sin(np.pi * np.clip(share / 0.7, 0, 1))
+    phase = np.cumsum(rng.uniform(112, 118) - 9 * load) / RATE * 2 * np.pi
+    hum = np.sign(np.sin(phase)) * 0.35 + 0.4 * np.sin(2 * phase) + 0.25 * np.sin(5 * phase)
+    teeth = band(noise(rng, seconds), 1800, 8500) * (0.45 + 0.55 * np.abs(np.sin(phase))) * (0.35 + 0.65 * load)
+    return (0.55 * band(hum, 90, 2600) + 0.8 * teeth) * np.minimum(1, 14 * np.minimum(share, 1 - share))
+
+
+def snip(rng):
+    """Klinge durch Halme: ein kurzer Zug, das Metall klingt leise nach."""
+    out = np.zeros(int(0.4 * RATE))
+    put(out, band(noise(rng, 0.16), 2200, 10000) * swell(0.16, 1.2), 0, 0.9)
+    for _ in range(7):
+        put(out, band(noise(rng, 0.02), 1500, 7000) * decay(0.02, 0.003, 0.0004), rng.uniform(0.02, 0.15), rng.uniform(0.3, 0.9))
+    put(out, modes([(rng.uniform(3300, 3900), 0.25, 0.03), (5200, 0.12, 0.02)], 0.2), 0.12, 0.6)
+    return out
+
+
+def milk_squirt(rng):
+    """Zwei Strahlen Milch in den Eimer, für jede Hand einer."""
+    out = np.zeros(int(0.8 * RATE))
+    for at in (0.0, 0.40):
+        put(out, band(noise(rng, 0.2), 1400, 6500) * swell(0.2, 0.8), at, 0.8)
+        put(out, modes([(rng.uniform(420, 520), 0.5, 0.03), (rng.uniform(900, 1100), 0.3, 0.02)], 0.2), at + 0.02, 0.5)
+        for _ in range(4):
+            put(out, drop(rng, rng.uniform(500, 1200)), at + rng.uniform(0.08, 0.25), rng.uniform(0.1, 0.3))
+    return out
+
+
+def brush_stroke(rng):
+    """Bürste oder Rechen: ein langer, weicher Strich."""
+    return band(noise(rng, 0.55), 900, 5200) * swell(0.55, 1.1)
+
+
 def stone_hit(rng):
     base = rng.uniform(1500, 2100)
     out = np.zeros(int(0.4 * RATE))
@@ -453,6 +515,8 @@ SOUNDS = {
     'step_grass': (step_grass, 5, 0.5), 'step_gravel': (step_gravel, 5, 0.55), 'step_wood': (step_wood, 4, 0.6), 'step_water': (step_water, 4, 0.6),
     'hoof_soft': (hoof_soft, 5, 0.75), 'hoof_hard': (hoof_hard, 5, 0.6), 'horse_snort': (horse_snort, 3, 0.6),
     'chop_wood': (chop_wood, 5, 0.9), 'tree_fall': (tree_fall, 2, 0.95), 'stone_hit': (stone_hit, 5, 0.8), 'stone_break': (stone_break, 2, 0.85),
+    'wood_creak': (wood_creak, 3, 0.6), 'wood_snap': (wood_snap, 3, 0.9),
+    'clipper': (clipper, 3, 0.45), 'snip': (snip, 4, 0.5), 'milk_squirt': (milk_squirt, 3, 0.5), 'brush_stroke': (brush_stroke, 3, 0.4),
     'saw': (saw_stroke, 4, 0.6), 'hammer': (hammer_hit, 4, 0.8), 'rustle': (rustle, 4, 0.55), 'pick_up': (pick_up, 3, 0.5),
     'craft_done': (craft_done, 1, 0.7), 'coins': (coins, 3, 0.5), 'eat': (eat, 2, 0.5), 'door': (door, 1, 0.7),
     'splash': (splash, 3, 0.8), 'swim': (swim_stroke, 4, 0.5), 'bubbles': (bubbles, 3, 0.5),

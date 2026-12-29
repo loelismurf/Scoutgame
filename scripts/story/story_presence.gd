@@ -40,6 +40,20 @@ func _start() -> void:
 	refresh()
 
 
+# Der Taufplatz verschwindet nach dem Lager ganz: Die Doppel kommen zurück.
+func _exit_tree() -> void:
+	_shown = false
+	for npc: Npc in _known_villagers():
+		if npc.is_inside_tree():
+			npc.set_away(&"story", _is_replaced(npc.data.id))
+
+
+# Ohne die, die es nicht mehr gibt (z. B. Luca auf einem Lagerplatz, der umgezogen ist).
+func _known_villagers() -> Array[Npc]:
+	_villagers.assign(_villagers.filter(func(npc: Variant) -> bool: return is_instance_valid(npc)))
+	return _villagers
+
+
 func refresh() -> void:
 	if not is_inside_tree() or StoryScenes.is_waiting(get_tree()):
 		return
@@ -52,7 +66,7 @@ func refresh() -> void:
 	var changed: bool = present != _shown
 	_shown = present
 	_show(self, present)
-	for npc: Npc in _villagers:
+	for npc: Npc in _known_villagers():
 		npc.set_away(&"story", _is_replaced(npc.data.id))
 	if changed:  # «!» nur über Figuren, die man sieht
 		get_tree().call_group_flags(SceneTree.GROUP_CALL_DEFERRED | SceneTree.GROUP_CALL_UNIQUE, QuestMarkers.GROUP, &"refresh")

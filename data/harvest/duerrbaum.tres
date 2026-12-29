@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="HarvestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/harvest_data.gd" id="1_harvest"]
+[ext_resource type="Script" path="res://scripts/data_types/harvest_step.gd" id="2_step"]
+[ext_resource type="Script" path="res://scripts/data_types/item_data.gd" id="3_item"]
+[ext_resource type="PackedScene" path="res://scenes/world/common/felled_stump.tscn" id="5_stump"]
+[ext_resource type="Resource" path="res://data/items/holz.tres" id="i_holz"]
+[ext_resource type="Resource" path="res://data/items/beil.tres" id="i_beil"]
+[ext_resource type="Resource" path="res://data/items/saege.tres" id="i_saege"]
+
+[sub_resource type="Resource" id="Fell"]
+script = ExtResource("2_step")
+prompt_text = "Dürren Baum fällen"
+item = ExtResource("i_holz")
+amount = 1
+tools = Array[ExtResource("3_item")]([ExtResource("i_beil"), ExtResource("i_saege")])
+needs_tool = true
+hits_by_hand = 16
+hits_with_tool = 5
+is_standing = true
+
+[sub_resource type="Resource" id="Saw"]
+script = ExtResource("2_step")
+prompt_text = "Stamm zerlegen"
+item = ExtResource("i_holz")
+amount = 3
+tools = Array[ExtResource("3_item")]([ExtResource("i_beil"), ExtResource("i_saege")])
+needs_tool = true
+hits_by_hand = 12
+hits_with_tool = 4
+
+[resource]
+script = ExtResource("1_harvest")
+id = "duerrbaum"
+find_text = "Dürre, graue Tannen ohne Nadeln fällen und zerlegen"
+first_step = SubResource("Fell")
+fallen_step = SubResource("Saw")
+regrow_seconds = 2400.0
+stump_scene = ExtResource("5_stump")
+hit_effect = &"splinters"
+finish_sound = &"tree_fall"
+trunk_share = 0.55
+size_power = 2.0
+height = 11.5

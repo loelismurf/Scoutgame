@@ -117,11 +117,11 @@ XP = Basis-XP × Wiederholungsfaktor × (1 + Entdeckerbonus) × (1 + min(Summe d
 **Erste 30 Minuten (Ziel: mindestens 5 Erfolgserlebnisse):** Lagerbuch gefunden, Abzeichen «Ankunft»,
 Aussichtspunkt entdeckt, Pfadi-Rang 2 und Orientierung 2, Schnellreise zum Falkennest.
 
-**Erste 75 Minuten:** zusätzlich erstes Werkzeug, Pfadiname und Krawatte, eigenes Feuer, Kapitel 1
+**Erste 75 Minuten:** zusätzlich erstes Werkzeug, Krawatte, eigenes Feuer, Kapitel 1
 abgeschlossen, erste eigene Sitzbank. Der genaue Ablauf steht im
 [Quest-Kapitel, Abschnitt 6.2](05-quest-system.md#62-a--hauptmissionen).
 
-**Erste 5 Stunden:** Story-Kapitel 1–2, eine eigene kleine Baute, 3–4 Minispiele kennengelernt,
+**Erste 5 Stunden:** Story-Kapitel 1–2, das erste Lager mit Taufe (Pfadiname), eine eigene kleine Baute, 3–4 Minispiele kennengelernt,
 Abteilung gefunden oder der NPC-Abteilung beigetreten, erstes Wochenendlager.
 
 **Fortgeschrittene (50+ Std.):** Meisterprüfungen je Fähigkeit (anspruchsvolle Herausforderungen, z. B.

@@ -1,0 +1,80 @@
+{
+  "id": "werklager",
+  "title": "Werklager",
+  "motto": "Was hält, das hält",
+  "location": "Lagerplatz Fuchsenrüti",
+  "host": "fuchsenrueti",
+  "periods": [
+    {
+      "description": "Lager",
+      "days": 2
+    }
+  ],
+  "categories": [
+    {
+      "short": "LS",
+      "name": "Lagersport"
+    },
+    {
+      "short": "LA",
+      "name": "Lageraktivität"
+    },
+    {
+      "short": "LP",
+      "name": "Lagerprogramm"
+    },
+    {
+      "short": "ES",
+      "name": "Essen"
+    }
+  ],
+  "activities": [
+    {
+      "id": "aufbau",
+      "title": "Lagerplatz einrichten",
+      "category": "LP",
+      "activityType": "offen_aufbau"
+    },
+    {
+      "id": "knoten",
+      "title": "Knoten mit Pixel",
+      "category": "LP",
+      "activityType": "offen_knoten"
+    },
+    {
+      "id": "holz",
+      "title": "Holz für alle",
+      "category": "LA",
+      "activityType": "offen_holz"
+    },
+    {
+      "id": "kochen",
+      "title": "Kochen mit Moos",
+      "category": "ES",
+      "activityType": "offen_kochen"
+    }
+  ],
+  "scheduleEntries": [
+    {
+      "activity": "aufbau",
+      "day": 1,
+      "slot": 0
+    },
+    {
+      "activity": "knoten",
+      "day": 1,
+      "slot": 1
+    },
+    {
+      "activity": "holz",
+      "day": 2,
+      "slot": 0
+    },
+    {
+      "activity": "kochen",
+      "day": 2,
+      "slot": 1
+    }
+  ],
+  "materialItems": []
+}

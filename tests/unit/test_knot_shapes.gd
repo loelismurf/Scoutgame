@@ -134,6 +134,58 @@ func test_swapped_steps_are_right_too() -> void:
 	assert_false(knot.is_correct(PackedInt32Array([-1, 99])), "Unsinn vom Client")
 
 
+# Beim Spierenstich ist es egal, mit welchem Seil man anfängt oder ob man abwechselt.
+func test_fisherman_knot_may_start_with_either_rope() -> void:
+	var knot: KnotData = GameData.get_knot("spierenstich")
+	var steps: Array = [[], []]
+	for step: int in knot.order.size():
+		if knot.step_ropes[step] != KnotData.TIGHTEN:
+			steps[knot.step_ropes[step]].append(knot.order[step])
+	var tighten := PackedInt32Array([knot.order[-1]])
+	assert_eq(steps[0].size(), steps[1].size(), "beide Seile machen dasselbe")
+	assert_true(knot.is_correct(PackedInt32Array(steps[0] + steps[1]) + tighten), "Blau zuerst")
+	assert_true(knot.is_correct(PackedInt32Array(steps[1] + steps[0]) + tighten), "Rot zuerst")
+	var mixed: Array = []
+	for index: int in steps[0].size():
+		mixed.append_array([steps[1][index], steps[0][index]])
+	assert_true(knot.is_correct(PackedInt32Array(mixed) + tighten), "abwechselnd")
+	assert_false(knot.is_next(PackedInt32Array(), steps[1][1]), "aber jedes Seil der Reihe nach")
+	assert_false(knot.is_next(PackedInt32Array(steps[1]), tighten[0]), "und festziehen erst am Schluss")
+	assert_eq(knot.order[knot.next_step(PackedInt32Array([steps[1][0]]))], steps[1][1], "wer mit Rot beginnt, bekommt den Tipp zu Rot")
+
+
+func test_double_figure_eight_lies_around_the_trunk() -> void:
+	var knot: KnotData = GameData.get_knot("doppelter_achter")
+	var near: int = 0
+	for point: Vector3 in _lines(knot, 1)[0]:
+		var gap: float = Vector2(point.x, point.y).distance_to(knot.prop_center) - (knot.prop_width + knot.ropes[0].width) * 0.5
+		assert_gt(gap, -0.5, "nicht im Stamm")
+		if gap < 1.0:
+			near += 1
+	assert_gt(near, 6 * KnotGeometry.SUBDIVISIONS, "rundum am Stamm")
+
+
+# Zusammengezogen liegt bei Kreuz- und Kreisbund alles nahe an den Stangen.
+func test_square_lashings_are_tight() -> void:
+	for id: String in ["kreuzbund", "kreisbund"]:
+		var knot: KnotData = GameData.get_knot(id)
+		var first: int = knot.step_reaches[0]
+		var last: int = knot.step_reaches[6]
+		var loose: float = _farthest(knot, 0, first, last)
+		var tight: float = _farthest(knot, 1, first, last)
+		assert_lt(tight, loose * 0.85, "%s zieht sich sichtbar zusammen" % id)
+		assert_lt(tight, knot.prop_width * 0.5 + knot.ropes[0].width * 7.0, "%s: Seil neben Seil, ohne Luft" % id)
+
+
+func test_clove_hitch_of_the_parallel_lashing_stays_off_the_second_pole() -> void:
+	var knot: KnotData = GameData.get_knot("parallelbund")
+	var second: Rect2 = knot.get_poles()[1].rect
+	for layout: int in 3:
+		var line: PackedVector3Array = _lines(knot, layout)[0]
+		for index: int in (knot.step_reaches[0] - 2) * KnotGeometry.SUBDIVISIONS:
+			assert_lt(line[index].x + knot.ropes[0].width * 0.5, second.position.x, "Stufe %d, Punkt %d" % [layout, index])
+
+
 func test_points_can_be_clicked_apart() -> void:
 	for knot: KnotData in GameData.get_all_knots():
 		for a: int in knot.points.size():
@@ -152,6 +204,15 @@ func _lines(knot: KnotData, layout: int) -> Array[PackedVector3Array]:
 	for rope: KnotRope in knot.ropes:
 		lines.append(KnotGeometry.smooth(rope.path_at(layout)))
 	return lines
+
+
+# Grösster Abstand von der Brettmitte (nach rechts oder links) zwischen zwei Wegpunkten.
+func _farthest(knot: KnotData, layout: int, from: int, to: int) -> float:
+	var line: PackedVector3Array = _lines(knot, layout)[0]
+	var result: float = 0.0
+	for index: int in range(from * KnotGeometry.SUBDIVISIONS, to * KnotGeometry.SUBDIVISIONS):
+		result = maxf(result, absf(line[index].x - KnotData.BOARD_SIZE.x * 0.5))
+	return result
 
 
 # Wie weit jedes Seil in dieser Stufe höchstens reicht (Index auf der glatten Linie).

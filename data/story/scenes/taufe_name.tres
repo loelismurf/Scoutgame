@@ -8,36 +8,37 @@ script = ExtResource("shot")
 text = "«{name}!», ruft die Eule in die Nacht."
 seconds = 5.0
 sound = &"owl"
-from_position = Vector3(-96.4, 2.0, -102.42)
-from_target = Vector3(-102.68, 1.3, -101.47)
-to_position = Vector3(-98.09, 1.8, -101.2)
-to_target = Vector3(-102.64, 1.4, -101.19)
+from_position = Vector3(3.39, 2.0, 6.97)
+from_target = Vector3(-1.19, 1.3, 2.59)
+to_position = Vector3(1.39, 1.8, 6.38)
+to_target = Vector3(-1.39, 1.4, 2.79)
 
 [sub_resource type="Resource" id="Shot_1"]
 script = ExtResource("shot")
 text = "«{name}! {name}! {name}!», ruft die ganze Runde. Und der Wald ruft es zurück."
 seconds = 6.5
-from_position = Vector3(-99.51, 3.0, -96.75)
-from_target = Vector3(-103.53, 1.0, -103.63)
-to_position = Vector3(-96.57, 2.6, -101.54)
-to_target = Vector3(-103.53, 1.0, -103.63)
+from_position = Vector3(-2.99, 3.0, 7.97)
+from_target = Vector3(-0.01, 1.0, 0.6)
+to_position = Vector3(2.59, 2.6, 7.37)
+to_target = Vector3(-0.01, 1.0, 0.6)
 
 [sub_resource type="Resource" id="Shot_2"]
 script = ExtResource("shot")
-text = "Ab heute kennt dich das Falkennest unter diesem Namen. Den nimmt dir niemand mehr."
+text = "Ab heute kennt man dich in jedem Lager unter diesem Namen. Den nimmt dir niemand mehr."
 seconds = 6.5
-from_position = Vector3(-94.14, 3.2, -102.07)
-from_target = Vector3(-103.61, 0.9, -103.69)
-to_position = Vector3(-97.28, 2.2, -98.81)
-to_target = Vector3(-104.0, 1.0, -104.0)
+from_position = Vector3(4.49, 3.2, 8.97)
+from_target = Vector3(-0.01, 0.9, 0.5)
+to_position = Vector3(0.0, 2.2, 8.47)
+to_target = Vector3(0.0, 1.0, 0.0)
 ends_at_player = true
 
 [resource]
 script = ExtResource("scene")
-step = 9
-place = Vector3(-104, 0, -104)
+step = 6
+anchor = &"baptism_sites"
+place = Vector3(0, 0, 0)
 within = 25.0
 shots = Array[ExtResource("shot")]([SubResource("Shot_0"), SubResource("Shot_1"), SubResource("Shot_2")])
-quest_id = "main_1_4"
+quest_id = "camp_taufe"
 fade_seconds = 0.6
 skip_after_seconds = 1.0

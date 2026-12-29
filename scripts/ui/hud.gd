@@ -52,6 +52,7 @@ var _guide_panel: GuidePanel
 var _fire_panel: FirePanel
 var _map_panel: MapPanel
 var _camp_panel: CampPanel
+var _open_camp_panel: OpenCampPanel
 var _guild_panel: GuildPanel
 var _project_panel: ProjectPanel
 var _group_panel: GroupPanel
@@ -293,6 +294,9 @@ func _add_minigame_panels() -> void:
 	_camp_panel = CampPanel.new()
 	_camp_panel.name = "CampPanel"
 	menus.add_child(_camp_panel)
+	_open_camp_panel = OpenCampPanel.new()
+	_open_camp_panel.name = "OpenCampPanel"
+	menus.add_child(_open_camp_panel)
 	_guild_panel = GuildPanel.new()
 	_guild_panel.name = "GuildPanel"
 	menus.add_child(_guild_panel)
@@ -369,7 +373,7 @@ func _add_minigame_panels() -> void:
 	_pause_menu_panel.album_requested.connect(open_panel.bind(_album_panel))
 	_pause_menu_panel.guide_requested.connect(open_panel.bind(_guide_panel))
 	_pause_menu_panel.look_requested.connect(open_panel.bind(_look_panel))
-	for panel: MenuPanel in [_knot_panel, _lesson_panel, _handbook_panel, _guide_panel, _fire_panel, _map_panel, _camp_panel, _guild_panel, _project_panel, _group_panel,
+	for panel: MenuPanel in [_knot_panel, _lesson_panel, _handbook_panel, _guide_panel, _fire_panel, _map_panel, _camp_panel, _open_camp_panel, _guild_panel, _project_panel, _group_panel,
 			_look_panel, _sound_panel, _song_panel, _archery_panel, _home_panel, _book_panel, _chest_panel, _stable_panel, _controls_panel, _settings_panel, _album_panel, _accessibility_panel, _feedback_panel]:
 		panel.close_requested.connect(close_panel)
 	Events.songs_requested.connect(func() -> void:
@@ -394,6 +398,9 @@ func _add_minigame_panels() -> void:
 		_knot_panel.start_exam(knot_id)
 		open_panel(_knot_panel))
 	Events.camp_requested.connect(open_panel.bind(_camp_panel))
+	Events.open_camps_requested.connect(func(host_id: String) -> void:
+		_open_camp_panel.open_host(host_id)
+		open_panel(_open_camp_panel))
 	Events.project_requested.connect(func(project_site: Node3D) -> void:
 		_project_panel.open_site(project_site as BuildProject)
 		open_panel(_project_panel))

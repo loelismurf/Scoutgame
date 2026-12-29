@@ -13,5 +13,7 @@ extends Resource
 @export_range(2.0, 50.0, 1.0, "suffix:m") var helper_radius: float = 14.0
 ## So lange passt eine Figur auf, dann löscht sie das Feuer und geht weiter.
 @export_range(10.0, 3600.0, 10.0, "suffix:s") var npc_seconds: float = 600.0
+## So nahe am Feuer sitzt eine Figur, die es für ihr Dorf hütet (Campfire.tended_by).
+@export_range(1.0, 10.0, 0.5, "suffix:m") var tended_radius: float = 5.0
 ## So weit vom Feuer bleibt ein Begleiter stehen.
 @export_range(0.5, 5.0, 0.1, "suffix:m") var seat_distance: float = 1.8

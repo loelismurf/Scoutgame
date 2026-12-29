@@ -1,0 +1,432 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/buildings/feuerstelle.tscn" id="scenes_buildings_feuerstelle_tscn"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/rest_log.tscn" id="scenes_interactables_rest_log_tscn"]
+[ext_resource type="PackedScene" path="res://assets/models/props/rest_log.glb" id="assets_models_props_rest_log_glb"]
+[ext_resource type="Script" path="res://scripts/world/npc_spot.gd" id="scripts_world_npc_spot_gd"]
+[ext_resource type="Script" path="res://scripts/story/story_room.gd" id="scripts_story_story_room_gd"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/camp/tent_2p.tscn" id="scenes_buildings_camp_tent_2p_tscn"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/info_sign.tscn" id="scenes_interactables_info_sign_tscn"]
+[ext_resource type="PackedScene" path="res://scenes/camp/camp_board.tscn" id="scenes_camp_camp_board_tscn"]
+[ext_resource type="PackedScene" path="res://scenes/guilds/guild_board.tscn" id="scenes_guilds_guild_board_tscn"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/lesson_post.tscn" id="scenes_interactables_lesson_post_tscn"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/knot_table.tscn" id="scenes_interactables_knot_table_tscn"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/camp/flagpole.tscn" id="scenes_buildings_camp_flagpole_tscn"]
+[ext_resource type="PackedScene" path="res://assets/models/props/lantern_post.glb" id="assets_models_props_lantern_post_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/props/mailbox.glb" id="assets_models_props_mailbox_glb"]
+[ext_resource type="PackedScene" path="res://scenes/world/landmarks/wegweiser.tscn" id="scenes_world_landmarks_wegweiser_tscn"]
+[ext_resource type="PackedScene" path="res://assets/models/buildings/camp_kitchen.glb" id="assets_models_buildings_camp_kitchen_glb"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/camp/picnic_table.tscn" id="scenes_buildings_camp_picnic_table_tscn"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/workbench.tscn" id="scenes_interactables_workbench_tscn"]
+[ext_resource type="PackedScene" path="res://assets/models/props/sawhorse.glb" id="assets_models_props_sawhorse_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/props/wheelbarrow.glb" id="assets_models_props_wheelbarrow_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/buildings/woodpile.glb" id="assets_models_buildings_woodpile_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/props/barrel.glb" id="assets_models_props_barrel_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/props/crate.glb" id="assets_models_props_crate_glb"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/camp/pennant_line.tscn" id="scenes_buildings_camp_pennant_line_tscn"]
+[ext_resource type="Resource" path="res://data/npcs/npc_zimt.tres" id="data_npcs_npc_zimt_tres"]
+[ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="scenes_npc_npc_tscn"]
+[ext_resource type="Resource" path="res://data/npcs/npc_moos.tres" id="data_npcs_npc_moos_tres"]
+[ext_resource type="Resource" path="res://data/npcs/npc_pixel.tres" id="data_npcs_npc_pixel_tres"]
+[ext_resource type="Resource" path="res://data/npcs/npc_kiwi.tres" id="data_npcs_npc_kiwi_tres"]
+[ext_resource type="Resource" path="res://data/npcs/npc_tinte.tres" id="data_npcs_npc_tinte_tres"]
+[ext_resource type="Resource" path="res://data/npcs/npc_lio.tres" id="data_npcs_npc_lio_tres"]
+[ext_resource type="Script" path="res://scripts/world/quest_location.gd" id="scripts_world_quest_location_gd"]
+
+[sub_resource type="SphereShape3D" id="Reach_0"]
+radius = 17
+
+[node name="Fuchsenrueti" type="Node3D"]
+editor_description = "Die Fuchsenrüti, das Dorf der Pfadileute. Erzeugt von tools/world/make_story_places.py."
+
+[node name="Feuerstelle" instance=ExtResource("scenes_buildings_feuerstelle_tscn") parent="." groups=["snap_to_ground"]]
+position = Vector3(-122, 0, 60)
+quest_interaction_id = "feuer_fuchsenrueti"
+tended_by = "npc_moos"
+
+[node name="Sitz0" instance=ExtResource("scenes_interactables_rest_log_tscn") parent="." groups=["snap_to_ground"]]
+position = Vector3(-119.0, 0, 60.0)
+rotation_degrees = Vector3(0, 270, 0)
+
+[node name="Sitz1" instance=ExtResource("scenes_interactables_rest_log_tscn") parent="." groups=["snap_to_ground"]]
+position = Vector3(-121.073, 0, 62.853)
+rotation_degrees = Vector3(0, 198, 0)
+
+[node name="Baumstamm2" instance=ExtResource("assets_models_props_rest_log_glb") parent="." groups=["snap_to_ground"]]
+position = Vector3(-121.073, 0, 57.147)
+rotation_degrees = Vector3(0, 162, 0)
+
+[node name="OrtFeuer1" type="Marker3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-120.597, 0, 57.301)
+rotation_degrees = Vector3(0, 342, 0)
+script = ExtResource("scripts_world_npc_spot_gd")
+spot_id = "fr_feuer_1"
+
+[node name="OrtFeuer2" type="Marker3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-121.548, 0, 56.992)
+rotation_degrees = Vector3(0, 342, 0)
+script = ExtResource("scripts_world_npc_spot_gd")
+spot_id = "fr_feuer_2"
+
+[node name="Baumstamm3" instance=ExtResource("assets_models_props_rest_log_glb") parent="." groups=["snap_to_ground"]]
+position = Vector3(-124.427, 0, 58.237)
+rotation_degrees = Vector3(0, 234, 0)
+
+[node name="OrtFeuer3" type="Marker3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-124.133, 0, 57.832)
+rotation_degrees = Vector3(0, 414, 0)
+script = ExtResource("scripts_world_npc_spot_gd")
+spot_id = "fr_feuer_3"
+
+[node name="OrtFeuer4" type="Marker3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-124.721, 0, 58.641)
+rotation_degrees = Vector3(0, 414, 0)
+script = ExtResource("scripts_world_npc_spot_gd")
+spot_id = "fr_feuer_4"
+
+[node name="Baumstamm4" instance=ExtResource("assets_models_props_rest_log_glb") parent="." groups=["snap_to_ground"]]
+position = Vector3(-124.427, 0, 61.763)
+rotation_degrees = Vector3(0, 306, 0)
+
+[node name="OrtFeuer5" type="Marker3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-124.721, 0, 61.359)
+rotation_degrees = Vector3(0, 486, 0)
+script = ExtResource("scripts_world_npc_spot_gd")
+spot_id = "fr_feuer_5"
+
+[node name="OrtFeuer6" type="Marker3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-124.133, 0, 62.168)
+rotation_degrees = Vector3(0, 486, 0)
+script = ExtResource("scripts_world_npc_spot_gd")
+spot_id = "fr_feuer_6"
+
+[node name="HausRot" type="Node3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-115.25, 0, 48.309)
+rotation_degrees = Vector3(0, 150, 0)
+script = ExtResource("scripts_story_story_room_gd")
+plan = "res://data/heim/blueprints/huette.json"
+seen_to = 190.0
+swaps = Dictionary[String, String]({
+"natur": "rot",
+"schindel": "ziegel"
+})
+metadata/keep_clear_radius = 6.0
+
+[node name="OrtTuerRot" type="Marker3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-116.084, 0, 51.753)
+rotation_degrees = Vector3(0, 330, 0)
+script = ExtResource("scripts_world_npc_spot_gd")
+spot_id = "fr_tuer_rot"
+
+[node name="OrtHausRot" type="Marker3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-114.58, 0, 48.349)
+rotation_degrees = Vector3(0, 330, 0)
+script = ExtResource("scripts_world_npc_spot_gd")
+spot_id = "fr_haus_rot"
+
+[node name="OrtHausRot2" type="Marker3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-116.936, 0, 48.028)
+rotation_degrees = Vector3(0, 330, 0)
+script = ExtResource("scripts_world_npc_spot_gd")
+spot_id = "fr_haus_rot_2"
+
+[node name="HausBlau" type="Node3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-128.75, 0, 48.309)
+rotation_degrees = Vector3(0, 210, 0)
+script = ExtResource("scripts_story_story_room_gd")
+plan = "res://data/heim/blueprints/huette.json"
+seen_to = 190.0
+swaps = Dictionary[String, String]({
+"natur": "blau",
+"schindel": "schiefer",
+"rot": "blau"
+})
+metadata/keep_clear_radius = 6.0
+
+[node name="OrtTuerBlau" type="Marker3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-126.184, 0, 50.753)
+rotation_degrees = Vector3(0, 390, 0)
+script = ExtResource("scripts_world_npc_spot_gd")
+spot_id = "fr_tuer_blau"
+
+[node name="OrtHausBlau" type="Marker3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-128.38, 0, 47.749)
+rotation_degrees = Vector3(0, 390, 0)
+script = ExtResource("scripts_world_npc_spot_gd")
+spot_id = "fr_haus_blau"
+
+[node name="OrtHausBlau2" type="Marker3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-129.836, 0, 49.628)
+rotation_degrees = Vector3(0, 390, 0)
+script = ExtResource("scripts_world_npc_spot_gd")
+spot_id = "fr_haus_blau_2"
+
+[node name="HausGruen" type="Node3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-115.25, 0, 71.691)
+rotation_degrees = Vector3(0, 30, 0)
+script = ExtResource("scripts_story_story_room_gd")
+plan = "res://data/heim/blueprints/huette.json"
+seen_to = 190.0
+swaps = Dictionary[String, String]({
+"natur": "gruen",
+"schindel": "moos"
+})
+metadata/keep_clear_radius = 6.0
+
+[node name="OrtTuerGruen" type="Marker3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-117.816, 0, 69.247)
+rotation_degrees = Vector3(0, 210, 0)
+script = ExtResource("scripts_world_npc_spot_gd")
+spot_id = "fr_tuer_gruen"
+
+[node name="OrtHausGruen" type="Marker3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-115.62, 0, 72.251)
+rotation_degrees = Vector3(0, 210, 0)
+script = ExtResource("scripts_world_npc_spot_gd")
+spot_id = "fr_haus_gruen"
+
+[node name="OrtHausGruen2" type="Marker3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-114.164, 0, 70.372)
+rotation_degrees = Vector3(0, 210, 0)
+script = ExtResource("scripts_world_npc_spot_gd")
+spot_id = "fr_haus_gruen_2"
+
+[node name="HausRohbau" type="Node3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-128.75, 0, 71.691)
+rotation_degrees = Vector3(0, 330, 0)
+script = ExtResource("scripts_story_story_room_gd")
+plan = "res://data/heim/blueprints/huette.json"
+seen_to = 190.0
+swaps = Dictionary[String, String]({
+"natur": "hell"
+})
+piece_limit = 16
+metadata/keep_clear_radius = 6.0
+
+[node name="Zelt" instance=ExtResource("scenes_buildings_camp_tent_2p_tscn") parent="." groups=["snap_to_ground"]]
+position = Vector3(-121.5, 0, 75.5)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="OrtZelt" type="Marker3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-123.7, 0, 73.4)
+rotation_degrees = Vector3(0, 180, 0)
+script = ExtResource("scripts_world_npc_spot_gd")
+spot_id = "fr_zelt"
+
+[node name="Dorftafel" instance=ExtResource("scenes_interactables_info_sign_tscn") parent="." groups=["snap_to_ground"]]
+position = Vector3(-104.5, 0, 57.2)
+rotation_degrees = Vector3(0, 90, 0)
+title = "Fuchsenrüti"
+message = "Hier wohnen Zimt, Moos, Pixel, Kiwi, Tinte und Lio. Die Häuser haben sie selbst gebaut. Sie gehören zu keiner Abteilung und machen Lager für alle, die auch keine haben. Setz dich ans Feuer, du bist willkommen!"
+
+[node name="Lagertafel" instance=ExtResource("scenes_camp_camp_board_tscn") parent="." groups=["snap_to_ground"]]
+position = Vector3(-110.5, 0, 56.4)
+host_id = "fuchsenrueti"
+
+[node name="Vereinstafel" instance=ExtResource("scenes_guilds_guild_board_tscn") parent="." groups=["snap_to_ground"]]
+position = Vector3(-113.4, 0, 55.6)
+rotation_degrees = Vector3(0, 20, 0)
+
+[node name="Uebungsposten" instance=ExtResource("scenes_interactables_lesson_post_tscn") parent="." groups=["snap_to_ground"]]
+position = Vector3(-111.5, 0, 64.2)
+rotation_degrees = Vector3(0, 190, 0)
+topic = "draussen"
+
+[node name="Knotentafel" instance=ExtResource("scenes_interactables_knot_table_tscn") parent="." groups=["snap_to_ground"]]
+position = Vector3(-108, 0, 64.6)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Fahnenmast" instance=ExtResource("scenes_buildings_camp_flagpole_tscn") parent="." groups=["snap_to_ground"]]
+position = Vector3(-116.4, 0, 54.6)
+
+[node name="Laterne" instance=ExtResource("assets_models_props_lantern_post_glb") parent="." groups=["snap_to_ground"]]
+position = Vector3(-106.5, 0, 62.4)
+
+[node name="Briefkasten" instance=ExtResource("assets_models_props_mailbox_glb") parent="." groups=["snap_to_ground"]]
+position = Vector3(-105, 0, 62.6)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Wegweiser" instance=ExtResource("scenes_world_landmarks_wegweiser_tscn") parent="." groups=["snap_to_ground"]]
+position = Vector3(-64.2, 0, 49.2)
+destinations = Dictionary[String, Vector2]({
+"Fuchsenrüti": Vector2(-122, 60),
+"Falkennest": Vector2(0, -22),
+"Lindwil": Vector2(0, 115)
+})
+
+[node name="Kueche" instance=ExtResource("assets_models_buildings_camp_kitchen_glb") parent="." groups=["snap_to_ground"]]
+position = Vector3(-122, 0, 51.4)
+metadata/keep_clear_radius = 4.0
+
+[node name="Tisch1" instance=ExtResource("scenes_buildings_camp_picnic_table_tscn") parent="." groups=["snap_to_ground"]]
+position = Vector3(-126.6, 0, 52.8)
+rotation_degrees = Vector3(0, 20, 0)
+
+[node name="Tisch2" instance=ExtResource("scenes_buildings_camp_picnic_table_tscn") parent="." groups=["snap_to_ground"]]
+position = Vector3(-117.6, 0, 67.4)
+rotation_degrees = Vector3(0, 75, 0)
+
+[node name="Werkbank" instance=ExtResource("scenes_interactables_workbench_tscn") parent="." groups=["snap_to_ground"]]
+position = Vector3(-131.4, 0, 66.4)
+rotation_degrees = Vector3(0, 100, 0)
+
+[node name="Saegebock" instance=ExtResource("assets_models_props_sawhorse_glb") parent="." groups=["snap_to_ground"]]
+position = Vector3(-132.4, 0, 69.6)
+rotation_degrees = Vector3(0, 30, 0)
+
+[node name="Schubkarre" instance=ExtResource("assets_models_props_wheelbarrow_glb") parent="." groups=["snap_to_ground"]]
+position = Vector3(-123.6, 0, 69.8)
+rotation_degrees = Vector3(0, 60, 0)
+
+[node name="Holzstapel" instance=ExtResource("assets_models_buildings_woodpile_glb") parent="." groups=["snap_to_ground"]]
+position = Vector3(-136.5, 0, 56)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Fass" instance=ExtResource("assets_models_props_barrel_glb") parent="." groups=["snap_to_ground"]]
+position = Vector3(-134, 0, 52.4)
+
+[node name="Kiste" instance=ExtResource("assets_models_props_crate_glb") parent="." groups=["snap_to_ground"]]
+position = Vector3(-124.6, 0, 50.4)
+rotation_degrees = Vector3(0, 15, 0)
+
+[node name="Bank" instance=ExtResource("assets_models_props_rest_log_glb") parent="." groups=["snap_to_ground"]]
+position = Vector3(-114.622, 0, 67.98)
+rotation_degrees = Vector3(0, 30, 0)
+
+[node name="Wimpel" instance=ExtResource("scenes_buildings_camp_pennant_line_tscn") parent="." groups=["snap_to_ground"]]
+position = Vector3(-139.5, 0, 60)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="OrtBank" type="Marker3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-114.622, 0, 67.98)
+rotation_degrees = Vector3(0, 210, 0)
+script = ExtResource("scripts_world_npc_spot_gd")
+spot_id = "fr_bank"
+
+[node name="OrtHolz" type="Marker3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-134.4, 0, 56.4)
+rotation_degrees = Vector3(0, 270, 0)
+script = ExtResource("scripts_world_npc_spot_gd")
+spot_id = "fr_holz"
+
+[node name="OrtHolzLio" type="Marker3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-134.6, 0, 55)
+rotation_degrees = Vector3(0, 270, 0)
+script = ExtResource("scripts_world_npc_spot_gd")
+spot_id = "fr_holz_lio"
+
+[node name="OrtPixelHilfe" type="Marker3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-125.2, 0, 69.4)
+rotation_degrees = Vector3(0, 310, 0)
+script = ExtResource("scripts_world_npc_spot_gd")
+spot_id = "fr_pixel_hilfe"
+
+[node name="OrtLager" type="Marker3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-153, 0, 63.4)
+rotation_degrees = Vector3(0, 270, 0)
+script = ExtResource("scripts_world_npc_spot_gd")
+spot_id = "fr_lager"
+
+[node name="OrtMitteOst" type="Marker3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-116.6, 0, 61.4)
+script = ExtResource("scripts_world_npc_spot_gd")
+spot_id = "fr_mitte_ost"
+
+[node name="OrtMitteWest" type="Marker3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-127.4, 0, 60)
+script = ExtResource("scripts_world_npc_spot_gd")
+spot_id = "fr_mitte_west"
+
+[node name="OrtMitteNord" type="Marker3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-120.4, 0, 54.4)
+script = ExtResource("scripts_world_npc_spot_gd")
+spot_id = "fr_mitte_nord"
+
+[node name="OrtMitteSued" type="Marker3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-119.6, 0, 65.8)
+script = ExtResource("scripts_world_npc_spot_gd")
+spot_id = "fr_mitte_sued"
+
+[node name="OrtWegWest" type="Marker3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-141, 0, 61)
+script = ExtResource("scripts_world_npc_spot_gd")
+spot_id = "fr_weg_west"
+
+[node name="OrtWegOst" type="Marker3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-98, 0, 61)
+script = ExtResource("scripts_world_npc_spot_gd")
+spot_id = "fr_weg_ost"
+
+[node name="OrtWegKurve" type="Marker3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-84, 0, 65)
+script = ExtResource("scripts_world_npc_spot_gd")
+spot_id = "fr_weg_kurve"
+
+[node name="OrtWegende" type="Marker3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-68, 0, 52)
+script = ExtResource("scripts_world_npc_spot_gd")
+spot_id = "fr_wegende"
+
+[node name="Zimt" instance=ExtResource("scenes_npc_npc_tscn") parent="." groups=["snap_to_ground"]]
+position = Vector3(-112.4, 0, 58.4)
+rotation_degrees = Vector3(0, 56.3, 0)
+data = ExtResource("data_npcs_npc_zimt_tres")
+
+[node name="Moos" instance=ExtResource("scenes_npc_npc_tscn") parent="." groups=["snap_to_ground"]]
+position = Vector3(-122, 0, 52.4)
+rotation_degrees = Vector3(0, 180.0, 0)
+data = ExtResource("data_npcs_npc_moos_tres")
+
+[node name="Pixel" instance=ExtResource("scenes_npc_npc_tscn") parent="." groups=["snap_to_ground"]]
+position = Vector3(-128.2, 0, 69)
+rotation_degrees = Vector3(0, -21.8, 0)
+data = ExtResource("data_npcs_npc_pixel_tres")
+
+[node name="Kiwi" instance=ExtResource("scenes_npc_npc_tscn") parent="." groups=["snap_to_ground"]]
+position = Vector3(-131.4, 0, 59.2)
+rotation_degrees = Vector3(0, 85.1, 0)
+data = ExtResource("data_npcs_npc_kiwi_tres")
+
+[node name="Tinte" instance=ExtResource("scenes_npc_npc_tscn") parent="." groups=["snap_to_ground"]]
+position = Vector3(-136, 0, 65)
+rotation_degrees = Vector3(0, -56.3, 0)
+data = ExtResource("data_npcs_npc_tinte_tres")
+
+[node name="Lio" instance=ExtResource("scenes_npc_npc_tscn") parent="." groups=["snap_to_ground"]]
+position = Vector3(-109, 0, 62.2)
+rotation_degrees = Vector3(0, 107.4, 0)
+data = ExtResource("data_npcs_npc_lio_tres")
+
+[node name="Lagerplatz" type="Marker3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-172, 0, 62)
+metadata/keep_clear_radius = 14.0
+
+[node name="Lagerschild" instance=ExtResource("scenes_interactables_info_sign_tscn") parent="." groups=["snap_to_ground"]]
+position = Vector3(-157.5, 0, 59)
+rotation_degrees = Vector3(0, 90, 0)
+title = "Lagerplatz"
+message = "Hier stehen die Zelte, wenn die Fuchsenrüti ein Lager macht. Was gerade läuft, steht an der Lagertafel im Dorf."
+
+[node name="Ratskreis" type="Marker3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-217, 0, 62)
+metadata/keep_clear_radius = 9.0
+
+[node name="Lichtung0" type="Marker3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-189, 0, 59.5)
+metadata/keep_clear_radius = 4.0
+
+[node name="Lichtung1" type="Marker3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-198, 0, 64.5)
+metadata/keep_clear_radius = 4.0
+
+[node name="Lichtung2" type="Marker3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-207, 0, 60.5)
+metadata/keep_clear_radius = 4.0
+
+[node name="FuchsenruetiLocation" type="Area3D" parent="." groups=["snap_to_ground"]]
+position = Vector3(-122, 0, 60)
+script = ExtResource("scripts_world_quest_location_gd")
+location_id = "fuchsenrueti"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="FuchsenruetiLocation"]
+shape = SubResource("Reach_0")

@@ -7,6 +7,7 @@
 #   face_1 …       Gesicht (Kopf, Augen, Brauen)
 #   under_hat      Haare liegen flach an, damit sie nicht durch den Hut stechen
 #   in_boots       Hosenbeine verschwinden in den Gummistiefeln
+#   lap_left …     Rock und Schürze liegen auf dem gebeugten Bein (knee_left …: und hängen über das Knie)
 #
 # Ausführen: python tools/blender/build_models.py player --import
 
@@ -28,7 +29,8 @@ from player_kit import PlayerKit  # noqa: E402
 
 HEIGHT: float = 1.70
 SHIRT: str = "pfadihemd_lang"                    # darauf kleben Schulterklappen, Zeichen und Schnur
-HANGING = ("wanderrock", "baeckerschuerze")      # Rock und Schürze folgen nicht einzelnen Beinen
+# Rock und Schürze folgen nicht einzelnen Beinen, liegen beim Sitzen aber darauf. Wert: Platz für die Hose darunter (Meter)
+HANGING: dict[str, float] = {"wanderrock": 0.0, "baeckerschuerze": 0.030}
 # Abstand zur Haut in Metern, damit Schichten übereinander passen
 GAPS: dict[str, float] = {"tops": 0.007, "bottoms": 0.005, "shoes": 0.004, "hats": 0.009, "gear": 0.013, "scarf": 0.015, "small": 0.003,
                           "hair": 0.003}
@@ -152,6 +154,8 @@ def build() -> None:
             fits[0].is_hair = group == "hair"
             hm.refit(obj, fits[0], None if is_head else fits[1], GAPS[group], piece.name in HANGING,
                      group in ("tops", "bottoms", "shoes", "scarf") and piece.name not in HANGING, kind_of(group, piece.name))
+            if piece.name in HANGING:
+                hm.add_lap_shapes(obj, fits[0], HANGING[piece.name])
             if piece.name == "Neckerchief":
                 obj["swatch"] = "halstuch"                     # Godot macht daraus ein PaletteMesh (tools/import/model_import.gd)
             objects.append(obj)

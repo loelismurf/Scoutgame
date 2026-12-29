@@ -12,6 +12,8 @@
 class_name Campfire
 extends "res://scripts/interaction/lantern.gd"
 
+## Alle Feuerstellen, z. B. für den Baumstamm daneben (RestSpot).
+const GROUP: StringName = &"campfires"
 ## So viele Figuren stehen höchstens zur Auswahl, wenn man die Wache übergibt.
 const MAX_HELPERS: int = 3
 const OVERGROWN_SCENE: String = "res://assets/models/props/overgrown_fire.glb"
@@ -21,6 +23,9 @@ const OVERGROWN_SCENE: String = "res://assets/models/props/overgrown_fire.glb"
 ## Nummer des Ziels nach dem Feuermachen (0 = erstes Ziel).
 @export var ruined_until_step: int = 0
 
+## Feuer eines Dorfes: Diese Figur (NpcData.id) zündet es an, wenn sie laut Tagesplan daran sitzt, und löscht es, wenn sie geht.
+@export var tended_by: String = ""
+
 var _overgrown: Node3D = null
 
 @onready var _station: CraftingStation = $Station
@@ -29,6 +34,7 @@ var _overgrown: Node3D = null
 
 func _ready() -> void:
 	super()
+	add_to_group(GROUP)
 	if not ruined_until_quest.is_empty() or not quest_interaction_id.is_empty():
 		Client.quests_changed.connect(refresh)
 	Client.fires_changed.connect(refresh)
@@ -69,6 +75,8 @@ func is_ruined(state: PlayerState = Client.get_state()) -> bool:
 
 ## Zusätzliche Knöpfe im Kochfenster (CraftingPanel): [{text, run}].
 func side_actions() -> Array[Dictionary]:
+	if not tended_by.is_empty() and Client.fire_at(self).get("keeper", 0) == 0:
+		return []  # das Dorf passt selbst auf
 	var actions: Array[Dictionary] = [{"text": tr("Feuer löschen"), "run": Client.fire_watch.bind("douse", self)}]
 	if Client.fire_at(self).get("keeper", 0) != Client.my_id():
 		return actions

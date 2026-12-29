@@ -9,7 +9,7 @@ write_quest("main", "main_1_6", "Bereit fürs Abenteuer", [
     ("talk", "Hol dir bei der Eule den Abschluss der Ausbildung", "npc_eule"),
 ], description="Zwei Dinge fehlen dir noch, dann stehen dir alle Wege offen.",
     offer="Du hast gesucht, gebaut und Feuer gemacht. Jetzt noch ein Knoten und ein Kurs, dann ist deine Ausbildung fertig. Die Knotentafel und der Übungsposten stehen gleich neben dem Heim.",
-    completion="Das wars, du bist bereit! Die Strassen aus dem Tal sind offen. In jedem Dorf gibt es Pfadis, und überall ist Platz für ein eigenes Heim. Mein Falkennest bleibt der Treffpunkt für alle.",
+    completion="Das wars, du bist bereit! Die Strassen aus dem Tal sind offen. In jedem Dorf gibt es Pfadis, und überall ist Platz für ein eigenes Heim. Mein Falkennest bleibt der Treffpunkt für alle.\n\nDas Wichtigste fehlt dir noch: ein Pfadiname. Den bekommst du am Feuer, wenn du in einem Lager dabei warst.",
     required=["main_1_5"], xp=80, skills=["team", "handwerk"], batzen=20, auto_start=True)
 
 write_quest("side", "side_erste_reise", "Hinaus ins Land", [
@@ -37,3 +37,20 @@ for quest_id, title, giver, objectives, description, offer, completion, skills i
 ]:
     write_quest("side", quest_id, title, objectives, description=description, giver=giver, offer=offer, completion=completion,
                 xp=40, skills=skills, batzen=15, repeatable=True)
+
+# Offene Lager der Fuchsenrüti (E-146): die Einladung dorthin und der Abschluss jedes offenen Lagers
+write_quest("side", "side_fuchsenrueti", "Zu Gast in der Fuchsenrüti", [
+    ("goto", "Folge dem Weg in den Fuchsenwald bis zur Fuchsenrüti", "fuchsenrueti"),
+    ("talk", "Sprich mit Zimt", "npc_zimt", {"reminder": '"Da bist du ja! Unsere Lager stehen an der Tafel. Such dir eines aus, dann geht es los."'}),
+    ("camp", "Erlebe ein ganzes Lager (ein eigenes zählt auch)", ""),
+], description="Im Fuchsenwald wohnen ein paar Pfadis, die Lager für alle machen, die keine Abteilung haben.",
+    offer="Im Fuchsenwald, gleich hinter den Bauparzellen, wohnen ein paar Pfadis ohne Abteilung. Sie machen Lager für alle, die auch keine haben. Geh einmal vorbei!",
+    completion="Dein Lagerbuch hat jetzt eine erste Seite. In der Fuchsenrüti bist du immer willkommen. Und wenn du einmal selbst ein Lager leiten willst: Gründe eine Abteilung oder such dir eine.",
+    required=["main_1_6"], xp=80, skills=["team"], batzen=15, auto_start=True,
+    extra={"summary": '"Besuch die Fuchsenrüti und mach bei einem Lager mit."'})
+write_quest("camp", "offen_abschluss", "Bis zum nächsten Lager", [
+    ("interact", "Hilf mit, die Zelte abzubauen", "camp_zelte"),
+    ("interact", "Räum den Lagerplatz auf", "camp_aufraeumen"),
+    ("talk", "Verabschiede dich von Zimt", "npc_zimt"),
+], description="Das Programm ist fertig. Jetzt gehört der Platz wieder dem Wald.", offer="Erst die Zelte, dann der Abfall, dann das Tschüsssagen. Das Letzte dauert immer am längsten.",
+    completion="Schön, dass du dabei warst! Tinte schreibt dich ins Lagerbuch. Komm wieder, wann du willst.", repeatable=True, xp=40, skills=["natur", "team"])

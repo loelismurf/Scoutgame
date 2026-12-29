@@ -36,6 +36,10 @@ var _respawn_timer: SceneTreeTimer = null
 @onready var _interactable: Interactable = $Interactable
 
 
+# Fester Arbeitsplatz, z. B. der Melkschemel (kann fehlen): Dorthin rückt die Figur, −Z = Blickrichtung.
+@onready var _work_place := get_node_or_null("WorkPlace") as Node3D
+
+
 ## Farbe des schwebenden Textes «+2 Holz».
 const GAIN_TEXT_COLOR: Color = Color(1.0, 0.95, 0.6)
 
@@ -90,6 +94,13 @@ func get_respawn_seconds_left() -> float:
 	return _respawn_timer.time_left
 
 
+## Wie viel ist da (0–1)? Nimmt bei der Arbeit ab und wächst danach langsam nach, z. B. die Wolle des Schafs.
+func share_left() -> float:
+	if _available:
+		return clampf(1.0 - _progress, 0.0, 1.0)
+	return clampf(1.0 - get_respawn_seconds_left() / maxf(source.respawn_seconds, 0.01), 0.0, 1.0)
+
+
 ## Sofort wieder voll (Spieltest-Werkzeug, später evtl. Spielleitung).
 func respawn_now() -> void:
 	_deplete_count += 1  # laufenden Timer ungültig machen
@@ -103,7 +114,7 @@ func _on_respawn_timer(deplete_number: int) -> void:
 
 func _on_interacted(user: Node3D) -> void:
 	if user is Player:
-		(user as Player).work_on(source, global_position, _strike, is_available)
+		(user as Player).work_on(source, global_position, _strike, is_available, _work_place)
 
 
 # Der eigene Schlag oder Griff sitzt: beim Server melden.

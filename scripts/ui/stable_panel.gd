@@ -196,6 +196,7 @@ func _add_care(record: HorseRecord, data: Dictionary) -> void:
 		var button: Button = _button(CARE[key] if key != "food" else tr("Füttern (%d Batzen)") % GameData.riding.feed_price,
 			Client.horse.bind("care", [record.id, key]))
 		button.name = "Care_" + key
+		button.pressed.connect(func() -> void: Events.handwork_shown.emit("horse:" + key))
 		button.disabled = float(record.get(key)) >= 0.995 or data["is_ridden"]
 		grid.add_child(button)
 	if record.max_gait() < HorseRecord.RENNGALOPP:

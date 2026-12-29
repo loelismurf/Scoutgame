@@ -12,4 +12,4 @@ item = ExtResource("2_item")
 amount = 2
 respawn_seconds = 300.0
 hits_by_hand = 5
-hand_move = &"gather"
+hand_move = &"milk"

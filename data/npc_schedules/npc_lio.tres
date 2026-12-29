@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="NpcSchedule" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/npc_schedule.gd" id="1_schedule"]
+[ext_resource type="Script" path="res://scripts/data_types/npc_schedule_entry.gd" id="2_entry"]
+
+[sub_resource type="Resource" id="Entry_0"]
+script = ExtResource("2_entry")
+from_hour = 0.0
+spot_id = "fr_zelt"
+activity = "schläft"
+say = "Im Zelt hört man jeden Igel. Jeden."
+move = &"doze"
+
+[sub_resource type="Resource" id="Entry_1"]
+script = ExtResource("2_entry")
+from_hour = 7.0
+via = Array[String](["fr_mitte_sued", "fr_mitte_ost"])
+activity = "schaut sich um"
+say = "Alle hier waren einmal neu. Das sagt Zimt, und ich glaube es fast."
+
+[sub_resource type="Resource" id="Entry_2"]
+script = ExtResource("2_entry")
+from_hour = 10.0
+spot_id = "fr_holz_lio"
+via = Array[String](["fr_mitte_ost", "fr_mitte_west"])
+activity = "stapelt Holz"
+say = "Moos sagt, ein Holzstapel verrät, wer ihn gebaut hat. Meiner ist ein bisschen schief."
+move = &"gather"
+
+[sub_resource type="Resource" id="Entry_3"]
+script = ExtResource("2_entry")
+from_hour = 12.0
+spot_id = "fr_feuer_6"
+via = Array[String](["fr_mitte_west"])
+activity = "isst Zmittag"
+say = "Ich habe noch nie so viele Magronen gesehen."
+move = &"sit_bench"
+
+[sub_resource type="Resource" id="Entry_4"]
+script = ExtResource("2_entry")
+from_hour = 13.0
+via = Array[String](["fr_mitte_ost"])
+activity = "übt Knoten"
+say = "Der Samariter geht schon. Beim Achter verliere ich immer das Ende."
+
+[sub_resource type="Resource" id="Entry_5"]
+script = ExtResource("2_entry")
+from_hour = 18.5
+spot_id = "fr_feuer_6"
+via = Array[String](["fr_mitte_ost"])
+activity = "sitzt am Feuer"
+say = "Vielleicht bekomme ich beim nächsten Lager auch einen Namen. Pssst."
+move = &"sit_bench"
+
+[sub_resource type="Resource" id="Entry_6"]
+script = ExtResource("2_entry")
+from_hour = 18.5
+spot_id = "fr_zelt"
+via = Array[String](["fr_mitte_ost", "fr_mitte_sued"])
+activity = "wartet den Regen ab"
+say = "Das Zelt ist dicht! Fast."
+move = &"sit_ground"
+only_weathers = Array[String](["regen", "gewitter"])
+
+[sub_resource type="Resource" id="Entry_7"]
+script = ExtResource("2_entry")
+from_hour = 22.0
+spot_id = "fr_zelt"
+via = Array[String](["fr_mitte_sued"])
+activity = "schläft"
+say = "Im Zelt hört man jeden Igel. Jeden."
+move = &"doze"
+
+[resource]
+script = ExtResource("1_schedule")
+entries = Array[ExtResource("2_entry")]([SubResource("Entry_0"), SubResource("Entry_1"), SubResource("Entry_2"), SubResource("Entry_3"), SubResource("Entry_4"), SubResource("Entry_5"), SubResource("Entry_6"), SubResource("Entry_7")])

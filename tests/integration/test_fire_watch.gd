@@ -138,3 +138,12 @@ func test_asks_run_out_and_the_card_answers() -> void:
 	Server.asks.tick(AskService.CONFIG.answer_seconds)
 	assert_false(card.visible, "ohne Antwort verfällt die Anfrage")
 	assert_eq(answers.size(), 1)
+
+
+# Der Baumstamm daneben wärmt nur, wenn es wirklich brennt.
+func test_resting_warms_only_at_a_burning_fire() -> void:
+	var log_seat := _main.get_node("World/Interactables/RestLogFeuer") as RestSpot
+	assert_false(log_seat.has_fire())
+	assert_eq(log_seat.current_message(), log_seat.message_without_fire, "kalte Feuerstelle: keine Wärme")
+	_light()
+	assert_eq(log_seat.current_message(), log_seat.message, "jetzt wärmt sie")

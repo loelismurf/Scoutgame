@@ -156,6 +156,20 @@ def build_skin(tubes: list[Tube], triangle_count: int, wool: int | None = None) 
     return skin
 
 
+def bare_points(skin: Skin, tubes: list[Tube], wool: int, amount: np.ndarray, size: float = 0.84) -> np.ndarray:
+    """Die Haut unter der Wolle: dieselben Ecken, aber ohne Locken und auf schmalerem Rumpf und Hals (Form «Shorn»).
+    amount: 0 = bleibt, wo es ist (Kopf, Beine), 1 = ganz geschoren."""
+    slim = [Tube(np.hstack([tube.rows[:, :3], tube.rows[:, 3:] * (size if i in (wool, wool + 1) else 1.0)]), tube.bones, tube.mirrored, tube.faces_front)
+            for i, tube in enumerate(tubes)]
+    under = _melt([part for part in all_tubes(slim) if not tubes[part[0]].is_apart], 10 ** 7, None)
+    tree = BVHTree.FromPolygons([tuple(p) for p in under.points], [tuple(int(v) for v in t) for t in under.triangles])
+    result = skin.points.copy()
+    for i in np.flatnonzero(amount > 0.0):
+        spot = tree.find_nearest(tuple(skin.points[i]))[0]
+        result[i] += (np.array(spot) - skin.points[i]) * amount[i]
+    return result
+
+
 def _melt(parts: list, triangle_count: int, wool: int | None) -> Skin:
     work = bmesh.new()
     for index, rows, _bones, _borders in parts:

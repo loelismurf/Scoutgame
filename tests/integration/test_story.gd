@@ -1,4 +1,4 @@
-# Hauptgeschichte im echten Spiel: Kapitel 1 mit Story-Instanz und Pfadiname, Kapitelabschluss,
+# Hauptgeschichte im echten Spiel: Kapitel 1 mit Story-Instanz, Kapitelabschluss,
 # Kapitel 2 und 3 als Kette (Kapitel 4 bis 7: test_story_late.gd). Alles über die Server-Anfragen, wie es Welt-Objekte und Fenster auch tun.
 extends GutTest
 
@@ -186,80 +186,13 @@ func test_3_story_instance() -> void:
 	assert_false(Server.request_use_door(PLAYER_ID, door).ok, "ohne Hauptaufgabe bleibt das Heim normal")
 
 
-func test_4_pfadiname() -> void:
+func test_4_the_scarf_leads_to_the_fire() -> void:
 	await _talk("Eule")
 	assert_true(_quests().is_completed("main_1_3"), "Halstuch abgegeben")
 	assert_eq(_state().inventory.count("halstuch_eule"), 0)
+	assert_true(_quests().is_active("main_1_5"), "gleich weiter mit dem Feuer")
 	var talk: TalkResult = await _talk("Eule")
-	assert_false(talk.choose_pfadiname, "einen Pfadinamen gibt es nicht einfach so …")
-	assert_string_contains(talk.text, "Fuchsenwald", "… sondern im Lager")
-	var places: Node3D = _main.get_node("World/Geschichte/Kapitel1")
-	assert_true(places.get_node("Tauflager").visible, "das Lager steht")
-	_reach("Geschichte/Kapitel1/TauflagerLocation")
-	await wait_physics_frames(6)
-	assert_true((await _use(places.get_node("Tauflager/Kueche"))).ok, "Suppe umrühren")
-	var clock: WorldClock = get_tree().get_first_node_in_group(WorldClock.GROUP)
-	clock.set_time(2, 14.0)
-	var luca: Npc = places.get_node("LagerLeute/Luca")
-	await _go_to(luca)
-	var hud: Hud = _main.get_node("HUD")
-	(luca.get_node("Interactable") as Interactable).interact(_player)
-	await wait_process_frames(3)
-	assert_not_null(hud.get_open_panel(), "Luca spricht")
-	assert_true(_player.is_sitting(), "man sitzt neben Luca am Feuer")
-	assert_null(_main.get_node_or_null("StoryScene"), "das Gespräch darf man fertig lesen")
-	assert_true(luca.is_visible_in_tree(), "Luca ist noch da")
-	hud.close_panel()
-	await wait_process_frames(3)
-	var film := _main.get_node("StoryScene") as Cutscene
-	assert_false(luca.is_visible_in_tree(), "im Schwarzbild wird umgebaut")
-	assert_false(hud.visible)
-	film.finish()
-	var night: StoryNight = places.get_node("Nacht/Himmel")
-	night.hours_per_second = 1000.0
-	await wait_process_frames(3)
-	assert_almost_eq(clock.shown_hour(), night.hour, 0.05, "in der Szene ist es Nacht")
-	assert_almost_eq(clock.hour(), 14.0, 0.2, "die Uhr der Welt läuft normal weiter")
-	_player.stand_up()
-	assert_false((await _use(places.get_node("Taufkreis/Becher"))).ok, "zuerst die Fackeln")
-	watch_signals(Events)
-	for word: String in ["Mut", "Achtsamkeit", "Freundschaft"]:
-		assert_false(places.get_node("Flamme" + word).visible)
-		assert_true((await _use(places.get_node("Fackel" + word + "/Anzuenden"))).ok, word)
-		assert_true(places.get_node("Flamme" + word).visible, "die Fackel brennt")
-	assert_signal_emit_count(Events, "message_requested", 3, "zu jeder Fackel ein Gedanke")
-	assert_true((await _use(places.get_node("Taufkreis/Becher"))).ok)
-	var eule: Npc = places.get_node("Runde/Eule")
-	await _go_to(eule)
-	talk = Server.request_talk(PLAYER_ID, eule)
-	assert_true(talk.choose_pfadiname, "die Eule bietet die Namenswahl an")
-	assert_true(talk.offers.is_empty(), "keine Nebenaufgaben mitten in der Taufe")
-	assert_false(Server.request_choose_pfadiname(PLAYER_ID, "Superman").ok, "nur Namen aus der Liste")
-	assert_true(Server.request_choose_pfadiname(PLAYER_ID, "Kompass").ok)
-	await wait_process_frames(3)
-	film = _main.get_node("StoryScene") as Cutscene
-	assert_eq((film.get("_text") as Label).text, "«Kompass!», ruft die Eule in die Nacht.")
-	film.finish()
-	await wait_process_frames(2)
-	assert_true(places.get_node("Jubel").visible, "alle jubeln")
-	assert_false(_quests().is_completed("main_1_4"))
-	eule = places.get_node("Jubel/Eule")
-	await _go_to(eule)
-	Server.request_talk(PLAYER_ID, eule)
-	assert_eq(_state().pfadiname, "Kompass")
-	assert_true(_quests().is_completed("main_1_4"))
-	assert_eq(_state().inventory.count("pfadikrawatte"), 1, "Krawatte als Belohnung")
-	assert_true(_state().progression.has_badge("pfadiname"), "Abzeichen «Pfadiname»")
-	assert_false(Server.request_choose_pfadiname(PLAYER_ID, "Luchs").ok, "nur einmal")
-	assert_true(places.get_node("Tauflager").visible, "das Lager bleibt, solange man da ist")
-	_player.global_position = _node("Eule").global_position + Vector3(0, 0.3, 2)
-	get_tree().call_group(StoryPresence.GROUP, &"refresh")
-	await wait_process_frames(4)
-	assert_false(places.get_node("Tauflager").visible, "danach ist es abgebaut")
-	assert_eq(clock.scene_offset, 0.0, "und es ist wieder so hell wie überall")
-	var restored := PlayerState.new(99, 10)
-	restored.load_from_dict(_state().to_dict())
-	assert_eq(restored.pfadiname, "Kompass", "Pfadiname wird gespeichert")
+	assert_false(talk.choose_pfadiname, "den Pfadinamen gibt es erst im Lager (test_camp_baptism.gd)")
 
 
 func test_5_chapter_1_completes() -> void:
@@ -307,6 +240,8 @@ func test_5_chapter_1_completes() -> void:
 	_player.stand_up()
 	(_main.get_node("HUD") as Hud).close_panel()
 	assert_true(_quests().is_completed("main_1_5"))
+	assert_eq(_state().inventory.count("pfadikrawatte"), 1, "Krawatte: Man gehört dazu")
+	assert_eq(_state().pfadiname, "", "der Pfadiname kommt erst im Lager")
 	assert_true(_quests().is_active("main_1_6"), "zum Schluss der Ausbildung: Knoten und Kurs")
 	assert_false(_quests().is_active("main_2_1"))
 	for minigame: String in ["knot:samariterknoten", "lesson:eh_notfall"]:
@@ -322,6 +257,9 @@ func test_5b_old_saves_skip_the_new_quest() -> void:
 	_quests().load_from_dict({"active": {"main_1_2": {"step": 1, "progress": 0}}, "completed": ["main_1_1"]})
 	Server.start_story(PLAYER_ID)
 	assert_false(_quests().is_active("main_1_weg"), "wer schon bei der Eule ist, muss nicht zurück")
+	_quests().load_from_dict({"active": {"main_1_4": {"step": 5, "progress": 0}}, "completed": ["main_1_1", "main_1_weg", "main_1_2", "main_1_3"]})
+	Server.start_story(PLAYER_ID)
+	assert_true(_quests().is_active("main_1_5"), "wer mitten in der früheren Taufe war, macht beim Feuer weiter")
 	_quests().load_from_dict({"completed": ["main_1_1"]})
 	Server.start_story(PLAYER_ID)
 	assert_true(_quests().is_active("main_1_weg"))
@@ -342,7 +280,7 @@ func test_6_later_chapters_chain() -> void:
 
 
 func test_7_signs_lead_to_the_farm_and_the_bridge() -> void:
-	_quests().load_from_dict({"completed": ["main_1_1", "main_1_2", "main_1_3", "main_1_4", "main_1_5", "main_2_1", "main_2_2",
+	_quests().load_from_dict({"completed": ["main_1_1", "main_1_2", "main_1_3", "main_1_5", "main_2_1", "main_2_2",
 		"main_2_3", "main_3_1", "main_3_2", "main_3_3"]})
 	Server.start_story(PLAYER_ID)
 	assert_true(_quests().is_active("main_3_4"), "Nach dem dritten Zeichen geht es zur Alp")

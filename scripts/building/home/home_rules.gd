@@ -143,6 +143,8 @@ static func _check_ground(sampler: TerrainSampler, site: Site, rect: Rect2, othe
 				return "Zu nah an der Schlucht."
 			if sampler.is_paved(x, z):
 				return "Auf dem Platz baut man nicht."
+			if sampler.is_reserved(x, z):
+				return "Dieser Platz gehört schon anderen Pfadis."
 			low = minf(low, height)
 			high = maxf(high, height)
 			sum += height

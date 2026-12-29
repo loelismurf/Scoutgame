@@ -233,7 +233,7 @@ func accept_move(peer_id: int, move: StringName, tool_id: String, seconds: float
 		return false
 	entry["moved_at"] = _now()
 	var state: PlayerState = Server.get_state(peer_id)
-	if not tool_id.is_empty() and (state == null or state.inventory.count(tool_id) <= 0):
+	if not tool_id.is_empty() and GameData.get_work_tool(tool_id) == null and (state == null or state.inventory.count(tool_id) <= 0):
 		tool_id = ""  # Werkzeug, das nicht im Rucksack ist
 	var length: float = clampf(seconds, 0.0, MAX_MOVE_SECONDS)
 	_show_move_of(peer_id, move, tool_id, length)
@@ -341,7 +341,8 @@ func _broadcast_move(from_id: int, move: StringName, tool_id: String, seconds: f
 func _show_move_of(peer_id: int, move: StringName, tool_id: String, seconds: float) -> void:
 	var avatar: RemotePlayer = _avatars.get(peer_id)
 	if avatar != null and FigureMoves.is_known(move):
-		avatar.show_move(move, GameData.get_item(tool_id) if not tool_id.is_empty() else null, seconds)
+		var tool: ItemData = GameData.get_work_tool(tool_id)
+		avatar.show_move(move, tool if tool != null else GameData.get_item(tool_id), seconds)
 
 
 func _broadcast_transforms() -> void:

@@ -208,18 +208,29 @@ def beside(path, distance):
     return result
 
 
-def doppel_achter(middle, scale, gap):
+TRUNK, TRUNK_WIDTH = (116, 50), 30
+
+
+def around_trunk(distance):
+    """Neun Punkte eng um den Stamm, von unten links rechts herum nach oben links. distance = Seil bis Stammmitte."""
+    return [(TRUNK[0] + distance * math.cos(math.radians(angle)), TRUNK[1] + distance * math.sin(math.radians(angle)), 0)
+            for angle in (126, 98, 68, 34, 0, -34, -68, -98, -126)]
+
+
+def doppel_achter(middle, scale, gap, around=None):
     """Der Achter links, rechts die grosse Schlaufe um den Stamm. gap = halber Abstand der beiden Seile."""
     small = [(-15 if x < 0 else middle + (x - 75) * scale[0], 50 + (y - 50) * scale[1], z * 1.2) for x, y, z in ACHTER[:-1]]
     right = middle + 43 * scale[0]
-    loop = [(right + (92 - right) * 0.55, 50 + gap + 1.5, 0), (96, 64, 0), (107, 74, 0), (121, 75, 0), (135, 67, 0), (141, 50, 0),
-            (135, 33, 0), (121, 25, 0), (107, 26, 0), (96, 36, 0), (right + (92 - right) * 0.55, 50 - gap - 1.5, 0)]
+    around = around or [(96, 64, 0), (107, 74, 0), (121, 75, 0), (135, 67, 0), (141, 50, 0), (135, 33, 0), (121, 25, 0), (107, 26, 0), (96, 36, 0)]
+    beside_knot = right + (92 - right) * 0.55
+    loop = [(beside_knot, 50 + gap + 1.5, 0)] + around + [(beside_knot, 50 - gap - 1.5, 0)]
     back = list(reversed(beside(small, -gap)))[:-2]
     return beside(small, gap) + loop + back + [(max(middle - 43 * scale[0] - 12, 6), 50 - gap, 0)]
 
 
 DOPPEL_ACHTER = doppel_achter(47, (0.68, 1.0), 2.1)
-DOPPEL_ACHTER_TIGHT = doppel_achter(56, (0.40, 0.52), 1.6)
+# Festgezogen: Der Achter rutscht zum Stamm, und die Schlaufe liegt rundum an (halber Stamm + halbes Seil).
+DOPPEL_ACHTER_TIGHT = doppel_achter(71, (0.40, 0.52), 1.6, around_trunk(TRUNK_WIDTH / 2 + 1.7))
 
 # --- Anker: Die Schlaufe liegt um die Stange, beide Enden gehen unter dem Querstück durch.
 ANKER = [(67, 112, 0), (67, 86, 0), (67, 70, -0.2), (67, 58, 0.6), (67, 42, 1), (65, 27, 0), (60, 42, -1), (54, 58, 0), (55, 68, 0.8),
@@ -306,79 +317,90 @@ KARABINER_STAGES = [spanner(1)[2], spanner(2)[2]]
 
 # --- Bünde ---------------------------------------------------------------------------------------------------------------
 # Stangen über Kreuz: senkrecht Höhe -1, quer Höhe +1. Vorne über beide heisst z = 2, hinten durch z = -2.
-def begin_on_upright():
-    """Mastwurf unten an der senkrechten Stange."""
-    path = [(75 + (x - 75) * 0.85, 86.5 + (y - 49) * 0.4, z * 0.6 - 1) for x, y, z in MASTWURF[:-1]]
+# stage: 0 = locker, 1 = der Bund ist zusammengezogen, 2 = auch die Brezel sitzt.
+# Zusammengezogen liegt alles an: Stangen reichen 8 von der Mitte weg, das Seil ist 2,3 dick, also liegt es bei 9,2 am Holz an.
+def begin_on_upright(tight_at=None):
+    """Mastwurf unten an der senkrechten Stange. tight_at = Höhe auf dem Brett, wenn er eng am Bund sitzt."""
+    wide, high, y_middle = (0.52, 0.24, tight_at) if tight_at else (0.85, 0.4, 86.5)
+    path = [(75 + (x - 75) * wide, y_middle + (y - 49) * high, z * 0.6 - 1) for x, y, z in MASTWURF[:-1]]
     path[0] = (-15, path[1][1], path[1][2])
-    return path + [(92, 80, 0.5)]
+    return path + [(87.5, y_middle - 4.5, 0.5) if tight_at else (92, 80, 0.5)]
 
 
-def frapping(turns):
-    """Würgeschläge: zwischen den Stangen im Kreis um die Seile herum."""
+def frapping(turns, reach=23.5, gap=3.2):
+    """Würgeschläge: zwischen den Stangen im Kreis um die Seile herum. reach = Abstand von der Mitte, gap = zum nächsten."""
     path = []
     for turn in range(turns):
-        out, lift = turn * 3.2, turn * 0.9  # jeder Schlag liegt etwas über dem davor
-        right, left, top, bottom = 98.5 + out, 51.5 - out, 26.5 - out, 73.5 + out
-        path += [(right, bottom - 3, 0)] + [(x, y, lift) for x, y in [(right, 50), (right, top + 3), (right - 4, top), (75, top),
-                                           (left + 4, top), (left, top + 3), (left, 50), (left, bottom - 3), (left + 4, bottom)]] + [(75, bottom, lift * 2)]
+        out, lift = reach + turn * gap, turn * 0.9  # jeder Schlag liegt etwas über dem davor
+        right, left, top, bottom = 75 + out, 75 - out, 50 - out, 50 + out
+        path += [(right - 0.6, bottom - 4, 0)] + [(x, y, lift) for x, y in [(right, 50), (right - 0.6, top + 4), (right - 4, top + 0.6), (75, top),
+                                           (left + 4, top + 0.6), (left + 0.6, top + 4), (left, 50), (left + 0.6, bottom - 4), (left + 4, bottom - 0.6)]] + [(75, bottom, lift * 2)]
     return path
 
 
-def end_on_crossbar(tight):
-    """Brezel: um die Querstange, dann zwei gegengleiche halbe Schläge um das eigene Seil. tight = fest an Bund und Stange."""
+def end_on_crossbar(tight, aside=0):
+    """Brezel: um die Querstange, dann zwei gegengleiche halbe Schläge um das eigene Seil. tight = fest an Bund und Stange,
+    aside = so viel näher beim Bund."""
     if tight:
-        return [(101, 67, 2.4), (108, 67.5, 0.6), (119, 66, 0.6), (123, 60, 1.4), (123.5, 50, 2), (122, 40, 1.2), (119, 37.6, 0.6), (116.5, 41, 0), (116.5, 50, 0), (116.5, 59, 0)] \
-            + half_hitches((117, 67.6), (-1, -1), 0.3)
+        return [(x - aside, y, z) for x, y, z in
+                [(101, 67, 2.4), (108, 67.5, 0.6), (117.5, 66.5, 0.6), (120.8, 60, 1.4), (121, 50, 2), (120.2, 41.5, 1.2), (118.6, 39.8, 0.6), (117.3, 42, 0), (117.2, 50, 0), (117, 59, 0)]
+                + half_hitches((117, 67.6), (-1, -1), 0.3)]
     return [(104, 82, 2.0), (124, 83, 0), (138, 78, 0.6), (142, 64, 1.4), (142, 50, 2), (139, 36, 1.2), (135, 34, 0.6), (131, 40, 0), (130, 50, 0), (130, 60, 0)] \
         + half_hitches((131, 83), (-1, -1), 0.55)
 
 
-def kreisbund(tight=False):
-    path = begin_on_upright()
+def kreisbund(stage=0):
+    tight = stage > 0
+    path = begin_on_upright(82 if tight else None)
     reaches = {"mastwurf": len(path) - 1}
     for turn in range(4):
-        out = turn * 2.9
-        right, left, top, bottom = 86.5 + out, 63.5 - out, 39 - out, 61 + out
+        out = 10 + turn * 2.35 if tight else 11.5 + turn * 2.9
+        right, left, top, bottom = 75 + out, 75 - out, 50.5 - out, 49.5 + out
         # Das Seil vom Mastwurf herauf liegt vor den unteren Windungen.
-        path += [(right, bottom, 0.5 if turn == 0 else 0), (right, 57, 2), (right, 43, 2), (right, top + 1, 0)]
+        path += [(right, bottom, 0.5 if turn == 0 else 0), (right, 58, 2), (right, 42, 2), (right, top + 1, 0)]
         reaches.setdefault("hinauf", len(path) - 1)
-        path += [(84, top, -2), (66, top, -2), (left, top + 1, 0)]
+        path += [(84, top, -2 - turn * 0.5), (66, top, -2 - turn * 0.5), (left, top + 1, 0)]
         reaches.setdefault("hinten", len(path) - 1)
-        path += [(left, 43, 2), (left, 57, 2), (left, bottom, 0)]
+        path += [(left, 42, 2), (left, 58, 2), (left, bottom, 0)]
         reaches.setdefault("hinunter", len(path) - 1)
-        path += [(66, bottom + 1, -2), (84, bottom + 1, -2)]
+        path += [(66, bottom + 1, -2 - turn * 0.5), (84, bottom + 1, -2 - turn * 0.5)]
         reaches.setdefault("runde", len(path) - 1)
-    path.append((95.5, 71, -1))
+    path.append((92.5, 67.5, -1) if tight else (95.5, 71, -1))
     reaches["runden"] = len(path) - 1
-    path += frapping(2)
+    path += frapping(2, 19.4, 2.35) if tight else frapping(2)
     reaches["wuergen"] = len(path) - 1
-    path += end_on_crossbar(tight)
+    path += end_on_crossbar(stage == 2, 5)
     reaches["ende"] = len(path) - 1
     return path, reaches
 
 
-def kreuzbund(tight=False):
+def kreuzbund(stage=0):
     """Übers Kreuz: vorne schräg hinauf, oben hinten durch, vorne schräg nach unten, unten hinten durch."""
-    path = begin_on_upright()
+    tight = stage > 0
+    path = begin_on_upright(77 if tight else None)
     reaches = {"mastwurf": len(path) - 1}
     height = 1.8
     for turn in range(3):
-        aside, out = (turn - 1) * 3.4, turn * 2.6
-        path += [(89 + out * 0.4, 64 - aside, height), (75 + aside * 0.7, 50 - aside * 0.7, height), (61 - out * 0.4, 36 - aside, height)]
+        # aside = Seil neben Seil auf der Schräge, wide und high = Ecke des Kreuzes, back = hinten durch (Abstände von der Mitte).
+        aside = (turn - 1) * (1.7 if tight else 2.6)
+        wide, high, back = (10.3, 10.6, 12 + turn * 0.6) if tight else (13.5, 14, 17 + turn * 2.6)
+        near, far = aside * 0.5, aside * 1.5  # aussen am Kreuz liegen die Seile mehr übereinander als nebeneinander
+        behind = 8.8 if tight else 10
+        path += [(75 + wide + near, 50 + high - far, height), (75 + aside, 50 - aside, height), (75 - wide + near, 50 - high - far, height)]
         reaches.setdefault("hinauf", len(path) - 1)
-        path += [(65, 33 - out, -2 - turn), (85, 33 - out, -2 - turn)]
+        path += [(75 - behind, 50 - back, -2 - turn), (75 + behind, 50 - back, -2 - turn)]
         reaches.setdefault("hinten", len(path) - 1)
         height += 0.5
-        path += [(89 + out * 0.4, 36 + aside, height), (75 + aside * 0.7, 50 + aside * 0.7, height), (61 - out * 0.4, 64 + aside, height)]
+        path += [(75 + wide + near, 50 - high + far, height), (75 + aside, 50 + aside, height), (75 - wide + near, 50 + high + far, height)]
         reaches.setdefault("hinunter", len(path) - 1)
         height += 0.5
-        path += [(65, 67 + out, -2.5 - turn), (85, 67 + out, -2.5 - turn)]
+        path += [(75 - behind, 50 + back, -2.5 - turn), (75 + behind, 50 + back, -2.5 - turn)]
         reaches.setdefault("runde", len(path) - 1)
-    path.append((95.5, 72, -0.6))
+    path.append((88.5, 63.5, -0.6) if tight else (95.5, 72, -0.6))
     reaches["runden"] = len(path) - 1
-    path += frapping(2)
+    path += frapping(2, 14.2, 2.35) if tight else frapping(2)
     reaches["wuergen"] = len(path) - 1
-    path += end_on_crossbar(tight)
+    path += end_on_crossbar(stage == 2, 11)
     reaches["ende"] = len(path) - 1
     return path, reaches
 
@@ -395,14 +417,18 @@ def beside_end(pole, y, tight):
         + half_hitches((right + 4, y), (1, -1), 0.6)
 
 
+PARALLEL_GAP = 23  # wie KnotData.PARALLEL_GAP; die Stangen sind 15 dick, dazwischen hat das Seil Platz
+
+
 def parallelbund(stage):
     """stage 0 = Windungen locker, 1 = ganz zusammengezogen, 2 = auch die Brezel sitzt."""
     pitch, first = (5.0, 77) if stage == 0 else (2.5, 71)
-    path = clove((66.5, 87), (0.62, 0.4), path=MASTWURF[:-1]) if stage == 0 else clove((66.5, 78.5), (0.55, 0.26), path=MASTWURF[:-1])
+    left = 75 - PARALLEL_GAP / 2  # Mitte der linken Stange; der Mastwurf hat rechts von ihr Platz, ohne die andere zu berühren
+    path = clove((left, 87), (0.53, 0.4), path=MASTWURF[:-1]) if stage == 0 else clove((left, 78.5), (0.51, 0.26), path=MASTWURF[:-1])
     path[0] = (-15, path[1][1], path[1][2])
-    path.append((84, first + 3 if stage == 0 else first + 1.6, 2))
+    path.append((86, first + 3 if stage == 0 else first + 1.6, 2))
     reaches = {"mastwurf": len(path) - 1}
-    reach = 20 if stage == 0 else 18.2
+    reach = PARALLEL_GAP / 2 + (11.5 if stage == 0 else 9.4)
     y = first
     for turn in range(7):
         rise = pitch / 5.6
@@ -419,7 +445,8 @@ def parallelbund(stage):
                  (x + 1, bottom + (4 if stage == 0 else 3.2), 0), (x + 1.2, bottom, -3.5), (x + 1.2, (y + bottom) / 2, -3.5), (x + 1.2, y + (6 if stage == 0 else 2), -3.5)]
     reaches["wuergen"] = len(path) - 1
     path += [(86, y - (5 if stage == 0 else 4), -3)]
-    path += beside_end((76.5, 91.5), 17 if stage == 0 else y - 12, stage == 2) if stage != 1 else beside_end((76.5, 91.5), y - 25, False)
+    right_pole = (75 + PARALLEL_GAP / 2 - 7.5, 75 + PARALLEL_GAP / 2 + 7.5)
+    path += beside_end(right_pole, 17 if stage == 0 else y - 12, stage == 2) if stage != 1 else beside_end(right_pole, y - 25, False)
     reaches["ende"] = len(path) - 1
     return path, reaches
 
@@ -539,16 +566,10 @@ def dreibeinbund(stage):
     return path, reaches
 
 
-def crossbar_stages(bund, *squeezing, **near):
-    """Kreis- und Kreuzbund: zuerst zieht sich der Bund zusammen, am Schluss sitzt auch die Brezel."""
-    loose, reaches = bund()
-    done = bund(True)[0]
-    first_end = reaches["wuergen"] + 1
-    return loose, [squeeze(loose, *squeezing, **near), squeeze(done[:first_end], *squeezing, **near) + done[first_end:]], reaches
-
-
-KREIS, KREIS_STAGES, KREIS_AT = crossbar_stages(kreisbund)
-KREUZ, KREUZ_STAGES, KREUZ_AT = crossbar_stages(kreuzbund, 20, 27, 48, 0.7, near=0.94)
+KREIS, KREIS_AT = kreisbund()
+KREIS_STAGES = [kreisbund(stage)[0] for stage in (1, 2)]
+KREUZ, KREUZ_AT = kreuzbund()
+KREUZ_STAGES = [kreuzbund(stage)[0] for stage in (1, 2)]
 PARALLEL, PARALLEL_AT = parallelbund(0)
 PARALLEL_STAGES = [parallelbund(stage)[0] for stage in (1, 2)]
 SCHIEF_OBEN, SCHIEF_OBEN_AT, SCHIEF_UNTEN, SCHIEF_UNTEN_AT = schiefer_bund(0)
@@ -560,7 +581,7 @@ DREIBEIN_STAGES = [dreibeinbund(stage)[0] for stage in (1, 2, 3)]
 # Jeder Schritt: (Seil, Wegpunkt am Ende des Schritts, Text am Punkt, Anleitung) und wenn nötig ein Wörterbuch:
 #   "tighten": True   danach zieht sich der Knoten zusammen, eine Stufe weiter (bei TIGHTEN immer)
 #   "shown": n        der Punkt erscheint erst nach n Schritten (bei TIGHTEN erst, wenn er an der Reihe ist)
-#   "with_last": True darf auch vor dem Schritt davor kommen
+#   "with_last": True darf auch vor dem Schritt davor kommen (Schritte desselben Seils bleiben in ihrer Reihenfolge)
 KNOTS = [
     {"id": "samariterknoten", "name": "Samariterknoten", "xp": 20, "skills": ["handwerk", "erste_hilfe"],
      "use": "Flacher Knoten für Verbände und Dreieckstücher. Nie zum Verbinden von Seilen, an denen jemand hängt.",
@@ -611,13 +632,14 @@ KNOTS = [
     {"id": "spierenstich", "name": "Spierenstich / Fischer", "xp": 25, "skills": ["handwerk"],
      "use": "Zwei Seile verbinden, auch rutschige.",
      "ropes": [rope(SPIEREN_BLUE, 1, BLUE, 3.8, push_together(SPIEREN_BLUE)),
-               rope(SPIEREN_RED, 2, RED, 3.8, turn_half(push_together(SPIEREN_BLUE)))],
+               rope(SPIEREN_RED, 1, RED, 3.8, turn_half(push_together(SPIEREN_BLUE)))],
      "steps": [
          (0, 4, "neben das rote Seil", "Leg das blaue Ende neben das rote Seil."),
-         (0, 12, "um beide Seile", "Führ es vorne hinunter und hinten um beide Seile wieder herauf."),
-         (0, 17, "durch die blaue Schlaufe", "Steck es von vorne durch die eigene Schlaufe. Das ist ein Überhandknoten um das rote Seil."),
-         (1, 12, "rot um beide Seile", "Mach mit dem roten Ende dasselbe um das blaue Seil: vorne herum und hinten zurück."),
-         (1, 17, "durch die rote Schlaufe", "Steck auch das rote Ende durch die eigene Schlaufe."),
+         (0, 12, "blau um beide Seile", "Führ das blaue Ende vorne hinunter und hinten um beide Seile wieder herauf.", {"with_last": True}),
+         (0, 17, "durch die blaue Schlaufe", "Steck das blaue Ende von vorne durch die eigene Schlaufe. Das ist ein Überhandknoten um das rote Seil.", {"with_last": True}),
+         (1, 4, "neben das blaue Seil", "Leg das rote Ende neben das blaue Seil.", {"with_last": True}),
+         (1, 12, "rot um beide Seile", "Führ das rote Ende vorne hinauf und hinten um beide Seile wieder herunter.", {"with_last": True}),
+         (1, 17, "durch die rote Schlaufe", "Steck auch das rote Ende von vorne durch die eigene Schlaufe.", {"with_last": True}),
          (TIGHTEN, 0, "zusammenziehen", "Zieh an den langen Seilen, bis die beiden Knoten zusammenrutschen."),
      ]},
     {"id": "weberknoten", "name": "Weberknoten", "xp": 25, "skills": ["handwerk"],
@@ -676,7 +698,7 @@ KNOTS = [
          (TIGHTEN, 0, "festziehen", "Zieh fest und schieb beide Schläge zum Ast. Für mehr Halt brezelst du weiter."),
      ]},
     {"id": "doppelter_achter", "name": "Doppelter Achter", "xp": 30, "skills": ["handwerk"],
-     "prop": "trunk", "prop_width": 30, "prop_center": (116, 50), "tighten_point": (56, 88),
+     "prop": "trunk", "prop_width": TRUNK_WIDTH, "prop_center": TRUNK, "tighten_point": (56, 88),
      "use": "Feste Schlaufe um einen Stamm oder eine Stange, die sich leicht wieder lösen lässt. Verbindet auch zwei Seile.",
      "ropes": [rope(DOPPEL_ACHTER, 1, BLUE, 3.0, DOPPEL_ACHTER_TIGHT)],
      "steps": [
@@ -685,7 +707,7 @@ KNOTS = [
          (0, 27, "um den Stamm", "Leg die grosse Schlaufe um den Stamm und komm zum Achter zurück."),
          (0, 41, "dem Seil nach", "Fahr mit dem Ende genau dem Seil nach, zurück in den Achter."),
          (0, len(DOPPEL_ACHTER) - 1, "bis zum Anfang", "Bleib immer auf derselben Seite, bis das Ende neben dem langen Seil liegt."),
-         (TIGHTEN, 0, "festziehen", "Zieh an allen vier Teilen. Überall liegen zwei Seile sauber nebeneinander."),
+         (TIGHTEN, 0, "festziehen", "Zieh an allen vier Teilen. Die Schlaufe legt sich eng um den Stamm, und überall liegen zwei Seile sauber nebeneinander."),
      ]},
     {"id": "fuhrmannsknoten", "name": "Fuhrmann", "xp": 30, "skills": ["handwerk"],
      "use": "Seile spannen und Lasten festzurren.",
@@ -904,7 +926,7 @@ def write(index, knot):
 
 
 if __name__ == "__main__":
-    random.seed(20)
     for knot_index, knot_item in enumerate(KNOTS):
+        random.seed(knot_item["id"])  # je Knoten: Wer einen ändert, mischt die Punkte der anderen nicht um
         write(knot_index, knot_item)
     print("%d Knoten geschrieben" % len(KNOTS))

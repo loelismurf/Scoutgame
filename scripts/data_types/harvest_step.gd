@@ -22,6 +22,12 @@ extends Resource
 @export var is_standing: bool = false
 ## So weit neigt es sich bei einem Schlag (Grad).
 @export_range(0.0, 60.0, 0.5, "suffix:°") var sway: float = 2.0
+## Nur beim Abbrechen von Hand: Dieser zersplitterte Stummel bleibt stehen, und das Bäumchen knickt darüber um. Leer = es verschwindet.
+@export var snapped_stump: PackedScene
+## So hoch über dem Boden bricht es (bei Baumgrösse 1, wie das Modell des Stummels).
+@export_range(0.1, 5.0, 0.05, "suffix:m") var snap_height: float = 1.15
+## Werkzeug, das am Platz bereitliegt: Die Figur nimmt es dafür in die Hand, im Rucksack braucht sie es nicht (data/work_tools/).
+@export var hand_tool: ItemData
 ## Optional: Sicherheitshinweis beim ersten Mal (ID aus data/safety_hints/, z. B. «pilze»).
 @export var safety_hint_id: String = ""
 ## Fähigkeit und Stufe, die es dafür braucht (Konzept 8.2, SkillData.id). Leer = von Anfang an möglich.

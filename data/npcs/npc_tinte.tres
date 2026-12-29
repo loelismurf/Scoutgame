@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="NpcData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/npc_data.gd" id="1_npc_data"]
+[ext_resource type="Script" path="res://scripts/data_types/character_look.gd" id="2_look"]
+[ext_resource type="Resource" path="res://data/npc_schedules/npc_tinte.tres" id="3_schedule"]
+
+[sub_resource type="Resource" id="Look"]
+script = ExtResource("2_look")
+body = 0
+face = 5
+skin = 0
+hair = "bob"
+hair_color = 9
+eyes = 5
+uniform = "pfadi"
+garments = Dictionary[StringName, String]({
+&"oberteil": "pulli_strick",
+&"unterteil": "wanderrock",
+&"schuhe": "wanderschuhe",
+&"ruecken": "rucksack_klein"
+})
+
+[resource]
+script = ExtResource("1_npc_data")
+id = "npc_tinte"
+display_name = "Tinte"
+greeting = "Tinte. Ich schreibe auf, was in unseren Lagern passiert. Dich habe ich auch schon notiert."
+look = SubResource("Look")
+schedule = ExtResource("3_schedule")

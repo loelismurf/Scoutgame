@@ -73,19 +73,13 @@ main("main_1_3", "Ein verwildertes Heim", "Drinnen ist seit Jahren niemand mehr 
       ("interact", "Öffne die alte Truhe", {"interaction_id": "heim_truhe", "grant_item": "halstuch_eule"}),
       ("deliver", "Bring das Halstuch der Eule", {"item": "halstuch_eule", "amount": 1, "npc_id": "npc_eule"})],
      80, ["natur", "handwerk"], 0, ["main_1_2"])
-main("main_1_4", "Die Taufe", "Wer zur Abteilung gehört, bekommt einen Pfadinamen.",
-     "Die Eule will dir einen Pfadinamen geben – so, wie es früher am Lagerfeuer Brauch war.",
-     "Willkommen in der Abteilung Falkennest! Diese Krawatte gehört jetzt dir.",
-     [("talk", "Sprich mit der Eule am Pfadiheim", {"npc_id": "npc_eule"}),
-      ("pfadiname", "Wähle deinen Pfadinamen", {"npc_id": "npc_eule"})],
-     60, ["team"], 0, ["main_1_3"], rewards=[("pfadikrawatte", 1)])
 main("main_1_5", "Feuer im Kamin", "Ein Heim ohne Feuer ist kein Heim.",
      "Zum Abschluss machen wir ein Feuer in der Feuerschale. Aber nur mit trockenem Holz – und Wasser steht bereit!",
      "So ein Feuer hat das Falkennest lange nicht mehr gesehen. Das Lagerbuch ist wieder aufgeschlagen.",
      [("collect", "Hole 4 Holz im Wald", {"item": "holz", "amount": 4}),
       ("interact", "Zünde das Feuer in der Feuerschale an", {"interaction_id": "feuerschale_falkennest"}),
       ("talk", "Setz dich zur Eule ans Feuer", {"npc_id": "npc_eule"})],
-     80, ["ueberleben"], 15, ["main_1_4"])
+     80, ["ueberleben"], 15, ["main_1_3"], rewards=[("pfadikrawatte", 1)])
 
 main("main_2_1", "Das Dach flicken", "Durch das Dach des Heims regnet es herein.",
      "Ins Heim regnet es herein. Stell an der Werkbank Bretter her und flick das Dach – die Leiter steht schon da.",
@@ -131,9 +125,9 @@ main("main_3_3", "Das dritte Zeichen", "Das letzte Zeichen liegt am Weg zu den B
      120, ["orientierung", "natur"], 30, ["main_3_2"])
 
 for number, title, summary, quest_ids, done in [
-    (1, "Das Lagerbuch", "Ankommen, die Eule kennenlernen, das Heim finden und den Pfadinamen erhalten.",
-     ["main_1_1", "main_1_2", "main_1_3", "main_1_4", "main_1_5"],
-     "Das Falkennest ist wieder offen. Und du hast jetzt einen Pfadinamen."),
+    (1, "Das Lagerbuch", "Ankommen, die Eule kennenlernen, das Heim finden und Feuer machen.",
+     ["main_1_1", "main_1_2", "main_1_3", "main_1_5"],
+     "Das Falkennest ist wieder offen, und du gehörst dazu."),
     (2, "Ein Dach über dem Kopf", "Das Heim notdürftig reparieren, erste Bauten, das Dorf um Hilfe bitten.",
      ["main_2_1", "main_2_2", "main_2_3"],
      "Das Heim hat ein Dach, eine Feuerstelle und Freunde im Dorf."),

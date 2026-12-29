@@ -52,6 +52,8 @@ signal ask_changed
 signal explored_changed
 
 # Nur als Client: Kopie des eigenen Zustands, wie der Server ihn zuletzt geschickt hat.
+# Zuletzt gewünschtes Rezept: Die Antwort des Servers nennt es nicht.
+var _asked_recipe: String = ""
 var _mirror: PlayerState = null
 # Nur auf dem Server: Mitspieler, deren Zustand am Ende des Bildes an ihren Client geht.
 var _dirty_peers: Dictionary = {}
@@ -187,6 +189,7 @@ func interact(interactable: Interactable) -> void:
 
 
 func craft(recipe_id: String) -> void:
+	_asked_recipe = recipe_id
 	if is_remote():
 		_rpc_craft.rpc_id(1, recipe_id, _own_position())
 	else:
@@ -296,7 +299,8 @@ func song(song_id: String, hit_count: int) -> void:
 
 
 ## Lager planen und starten (Lagerplanungs-Tafel): action = select, block, suggest, start, cancel,
-## ecamp («refresh» / «save»: Lagerplaner), duty (Ämtli, Person), contribution (Lagerbeitrag).
+## ecamp («refresh» / «save»: Lagerplaner), duty (Ämtli, Person), contribution (Lagerbeitrag),
+## join (offenes Lager: Vorlage) und quit (es verlassen).
 func camp(action: String, args: Array = []) -> void:
 	_simple_action(&"camp", [action, args])
 
@@ -569,6 +573,11 @@ func _run_camp_action(player_id: int, action: String, args: Array) -> RequestRes
 			return Server.camps.request_start(player_id)
 		"cancel":
 			return Server.camps.request_cancel(player_id)
+		"join":
+			if args.size() == 1 and args[0] is String:
+				return Server.camps.request_join(player_id, args[0])
+		"quit":
+			return Server.camps.request_quit(player_id)
 		"ecamp":
 			if args.size() == 1 and args[0] is String:
 				return Server.camps.request_ecamp(player_id, args[0])
@@ -933,7 +942,7 @@ func _send_talk(peer_id: int, talk_result: TalkResult) -> void:
 		offer_ids.append(quest.id)
 	if peer_id in multiplayer.get_peers():
 		_receive_talk.rpc_id(peer_id, talk_result.npc_id, talk_result.npc_name, talk_result.text, offer_ids,
-			talk_result.shop_id, talk_result.choose_pfadiname, talk_result.companion, talk_result.knot_exam)
+			talk_result.shop_id, talk_result.choose_pfadiname, talk_result.companion, talk_result.knot_exam, talk_result.host_id)
 
 
 func handle_accept_quest(peer_id: int, quest_id: String, reported_position: WorldPosition) -> bool:
@@ -1331,10 +1340,11 @@ func _receive_quest_completed(quest_id: String) -> void:
 
 @rpc("authority", "call_remote", "reliable")
 func _receive_talk(npc_id: String, npc_name: String, text: String, offer_ids: PackedStringArray,
-		shop_id: String, choose_pfadiname: bool, companion: String, knot_exam: String) -> void:
+		shop_id: String, choose_pfadiname: bool, companion: String, knot_exam: String, host_id: String) -> void:
 	var talk_result := TalkResult.new()
 	talk_result.knot_exam = knot_exam if GameData.get_knot(knot_exam) != null else ""
 	talk_result.companion = companion
+	talk_result.host_id = host_id
 	talk_result.shop_id = shop_id
 	talk_result.choose_pfadiname = choose_pfadiname
 	talk_result.npc_id = npc_id
@@ -1350,7 +1360,7 @@ func _receive_talk(npc_id: String, npc_name: String, text: String, offer_ids: Pa
 @rpc("authority", "call_remote", "reliable")
 func _receive_result(action: StringName, ok: bool, target_path: NodePath) -> void:
 	var target: Variant = resolve(target_path) if not target_path.is_empty() else null
-	_finish(action, ok, target)
+	_finish(action, ok, _asked_recipe if action == &"craft" else target)
 
 
 # --------------------------------------------------------------------------------------------

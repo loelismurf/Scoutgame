@@ -11,7 +11,7 @@ const THURSDAY: int = 3
 const SATURDAY: int = 5
 const SUNDAY: int = 6
 ## Mehr als so viele Meter pro Spielminute = Sprung (gehen: 1.3 m/s × 2 s = 2.6 m).
-const MAX_STEP_PER_MINUTE: float = 4.0
+const MAX_STEP_PER_MINUTE: float = 4.0  # bei normalem Gehtempo (NpcSchedule.walk_speed 1.3)
 
 var _main: Node
 var _player: Player
@@ -263,13 +263,18 @@ func test_8_nobody_ever_jumps() -> void:
 			_clock.set_time(minute / 1440, (minute % 1440) / 60.0)
 			for npc: Npc in npcs:
 				npc.follow_schedule()
-				if last.has(npc) and _flat_distance(npc.global_position, last[npc]) > MAX_STEP_PER_MINUTE \
+				if last.has(npc) and _flat_distance(npc.global_position, last[npc]) > _max_step(npc) \
 						and jumps.size() < 10:
 					jumps.append("%s %s %02d:%02d (%.0f m)" % [npc.data.id, _clock.weekday_name(),
 						(minute % 1440) / 60, minute % 60, _flat_distance(npc.global_position, last[npc])])
 				last[npc] = npc.global_position
 		assert_eq(jumps, [] as Array[String], "keine Sprünge%s" % (" (Regen)" if rainy else ""))
 	_clock.forced_weather = null
+
+
+# Kiwi rennt: Wer schneller geht, darf in einer Minute auch weiter kommen.
+func _max_step(npc: Npc) -> float:
+	return MAX_STEP_PER_MINUTE * maxf(npc.data.schedule.walk_speed / NpcSchedule.new().walk_speed, 1.0)
 
 
 func test_9_figures_stand_on_top_of_paths() -> void:

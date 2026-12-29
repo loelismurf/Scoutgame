@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="NpcSchedule" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/npc_schedule.gd" id="1_schedule"]
+[ext_resource type="Script" path="res://scripts/data_types/npc_schedule_entry.gd" id="2_entry"]
+
+[sub_resource type="Resource" id="Entry_0"]
+script = ExtResource("2_entry")
+from_hour = 0.0
+spot_id = "fr_haus_blau_2"
+activity = "schläft"
+say = "Fünf Minuten noch. Dann renne ich wieder."
+
+[sub_resource type="Resource" id="Entry_1"]
+script = ExtResource("2_entry")
+from_hour = 7.0
+spot_id = "fr_wegende"
+via = Array[String](["fr_tuer_blau", "fr_mitte_nord", "fr_mitte_ost", "fr_weg_ost", "fr_weg_kurve"])
+activity = "macht die Morgenrunde"
+say = "Einmal zum Waldrand und zurück, jeden Morgen. Kommst du mit?"
+
+[sub_resource type="Resource" id="Entry_2"]
+script = ExtResource("2_entry")
+from_hour = 8.0
+via = Array[String](["fr_weg_kurve", "fr_weg_ost", "fr_mitte_ost", "fr_mitte_west"])
+activity = "denkt sich ein Spiel aus"
+say = "Alle verstecken sich, und ich bin der Fuchs. Oder umgekehrt. Ich bin noch am Überlegen."
+
+[sub_resource type="Resource" id="Entry_3"]
+script = ExtResource("2_entry")
+from_hour = 12.0
+spot_id = "fr_feuer_4"
+via = Array[String](["fr_mitte_west"])
+activity = "isst Zmittag"
+say = "Wer zuerst fertig ist, hat verloren. Moos hat die Regel erfunden."
+move = &"sit_bench"
+
+[sub_resource type="Resource" id="Entry_4"]
+script = ExtResource("2_entry")
+from_hour = 13.0
+spot_id = "fr_lager"
+via = Array[String](["fr_mitte_west", "fr_weg_west"])
+activity = "steckt ein Spielfeld ab"
+say = "Dort drüben ist unser Lagerplatz. Ich verstecke schon einmal die Posten."
+move = &"look_out"
+
+[sub_resource type="Resource" id="Entry_5"]
+script = ExtResource("2_entry")
+from_hour = 17.0
+spot_id = "fr_wegende"
+via = Array[String](["fr_weg_west", "fr_mitte_west", "fr_mitte_ost", "fr_weg_ost", "fr_weg_kurve"])
+activity = "macht die Abendrunde"
+say = "Die zweite Runde ist immer die schönere."
+
+[sub_resource type="Resource" id="Entry_6"]
+script = ExtResource("2_entry")
+from_hour = 18.5
+spot_id = "fr_feuer_4"
+via = Array[String](["fr_weg_kurve", "fr_weg_ost", "fr_mitte_ost"])
+activity = "sitzt am Feuer"
+say = "Kennst du das Spiel mit den leisen Füchsen? Man muss nur sehr leise sein. Darum gewinne ich nie."
+move = &"sit_bench"
+
+[sub_resource type="Resource" id="Entry_7"]
+script = ExtResource("2_entry")
+from_hour = 18.5
+spot_id = "fr_haus_blau_2"
+via = Array[String](["fr_weg_kurve", "fr_weg_ost", "fr_mitte_ost", "fr_mitte_nord", "fr_tuer_blau"])
+activity = "wartet den Regen ab"
+say = "Drinnen rennen darf ich nicht mehr. Seit der Sache mit der Lampe."
+only_weathers = Array[String](["regen", "gewitter"])
+
+[sub_resource type="Resource" id="Entry_8"]
+script = ExtResource("2_entry")
+from_hour = 22.0
+spot_id = "fr_haus_blau_2"
+via = Array[String](["fr_mitte_nord", "fr_tuer_blau"])
+activity = "schläft"
+say = "Fünf Minuten noch. Dann renne ich wieder."
+
+[resource]
+script = ExtResource("1_schedule")
+entries = Array[ExtResource("2_entry")]([SubResource("Entry_0"), SubResource("Entry_1"), SubResource("Entry_2"), SubResource("Entry_3"), SubResource("Entry_4"), SubResource("Entry_5"), SubResource("Entry_6"), SubResource("Entry_7"), SubResource("Entry_8")])
+walk_speed = 2.6
