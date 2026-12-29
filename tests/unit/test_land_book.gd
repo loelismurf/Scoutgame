@@ -61,6 +61,27 @@ func test_the_book_gives_the_same_land_as_the_files() -> void:
 		assert_eq(_saved(key).text(), key.text())
 
 
+## Wer beitritt, hat vielleicht andere Dateien: mehr Gegenden, andere Hügel, andere Dörfer. Es gilt das Buch des Servers.
+func test_a_computer_with_other_files_sees_the_land_of_the_server() -> void:
+	var server: LandKey = _new_land(815)
+	var other: WorldData = _data.duplicate()
+	other.wildland = _data.wildland.duplicate()
+	other.wildland.regions = _data.wildland.regions.slice(3)
+	other.wildland.regions[0] = other.wildland.regions[0].duplicate()
+	other.wildland.regions[0].ground_height = 150.0
+	other.wildland.cell_size = 700.0
+	other.wildland.houses = _data.wildland.houses.slice(4)
+	other.wildland.hill_noise = _data.wildland.hill_noise.duplicate()
+	other.wildland.hill_noise.frequency *= 2.0
+	var sent: Dictionary = bytes_to_var(var_to_bytes(server.to_dict()))
+	gut.p("Landbuch auf der Leitung: %d Bytes" % var_to_bytes(server.to_dict()).size())
+	var here := WildPlanner.new(other, LandKey.from_dict(sent))
+	for place: Vector2 in PLACES:
+		var expected: Array = _look(WildPlanner.new(_data, server), place)
+		assert_true(_look(here, place) == expected, "%s: gleich wie auf dem Server" % place)
+		assert_false(_look(WildPlanner.new(other, LandKey.new(815)), place) == expected, "%s: ohne Buch wäre es anders" % place)
+
+
 ## Auch in Abenteuern von vor E-133 und E-126.
 func test_old_layouts_keep_their_rules() -> void:
 	for layout: int in [LandKey.LAYOUT_GRID, LandKey.LAYOUT_FREE]:

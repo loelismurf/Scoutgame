@@ -1,5 +1,6 @@
 # Der «Probe-Spieler» (siehe client_probe.gd). Ablauf:
-#   1. warten, bis der Server Rucksack und Welt geschickt hat
+#   0. vor dem Beitreten: an den eigenen Landschaftsdateien drehen (nur im Speicher), als hätte dieser Rechner einen anderen Stand
+#   1. warten, bis der Server Rucksack und Welt geschickt hat; das Land muss trotzdem genau das des Servers sein (Landbuch)
 #   2. zum nächsten vollen Brennnessel-Busch «laufen» (in kleinen, plausiblen Schritten)
 #   3. sammeln → Server muss zustimmen, Fasern landen im Rucksack (Kopie vom Server)
 #   4. den nächsten Stein der Landschaft abklopfen → Server zählt die Schläge, der Stein verschwindet auch hier
@@ -20,11 +21,39 @@ var _state_received: bool = false
 var _point: GatherPoint = null
 var _fibers_before: int = 0
 var _rock: HarvestSpot = null
+var _own_world: WorldData = null  # die geänderten Dateien; solange sie jemand festhält, bekommt sie auch das Spiel
+var _real_world: WorldData = null  # so, wie sie wirklich sind und wie sie auch der Server hat
 
 
 func _ready() -> void:
 	Client.inventory_changed.connect(func() -> void: _state_received = true)
 	Client.request_finished.connect(_on_request_finished)
+
+
+## Andere Gegenden, andere Dörfer: So sähe das Land hier ohne den Server aus.
+func change_own_land() -> void:
+	_own_world = load(GameVersion.WORLD)
+	_real_world = _own_world.duplicate()
+	_real_world.wildland = _own_world.wildland.duplicate()
+	_own_world.wildland.regions = _own_world.wildland.regions.slice(3)
+	_own_world.wildland.cell_size = 700.0
+
+
+func _check_land(world: GameWorld) -> void:
+	var land := LandKey.new(world.streamer.land.seed, world.streamer.land.layout)
+	var on_server := WildPlanner.new(_real_world, land)
+	var from_own_files := WildPlanner.new(_own_world, land)
+	var here: WildPlanner = world.streamer.sampler.planner
+	var differs: bool = false
+	for step: int in 60:
+		var x: float = 500.0 + step * 900.0
+		if here.base_height(x, x * 0.5) != on_server.base_height(x, x * 0.5):
+			print("PROBE: FEHLER – Das Land ist bei %d m anders als auf dem Server." % x)
+			return
+		differs = differs or from_own_files.base_height(x, x * 0.5) != on_server.base_height(x, x * 0.5)
+	var village: Vector2i = Vector2i(3, 3)
+	if differs and here.config.cell_size == on_server.config.cell_size and (here.village_in(village) == null) == (on_server.village_in(village) == null):
+		print("PROBE: Land wie auf dem Server.")
 
 
 func _physics_process(delta: float) -> void:
@@ -43,6 +72,7 @@ func _physics_process(delta: float) -> void:
 				# Neue Gäste kommen am Bahnhof an. Die Probe beginnt vor dem Pfadiheim, dort ist alles in der Nähe
 				# (der Server erlaubt den Sprung an diesen Platz immer, siehe PlayerSync.accept_position).
 				var world := get_tree().get_first_node_in_group(GameWorld.GROUP) as GameWorld
+				_check_land(world)
 				player.restore_transform(world.ground_position(Vector3(0.0, 0.0, 8.0), 0.1), 0.0)
 				_point = _find_full_nettle(player.global_position)
 				_fibers_before = Client.get_state().inventory.count("fasern")

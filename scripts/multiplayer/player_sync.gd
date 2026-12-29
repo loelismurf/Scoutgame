@@ -458,7 +458,7 @@ func server_add_player(peer_id: int, wanted_name: String, access_key: String, in
 	avatar.set_target(start_position.scene(), start_yaw)
 	if peer_id in multiplayer.get_peers():
 		var world: GameWorld = GameWorld.of(self)
-		var land: Dictionary = world.streamer.land.to_dict() if world != null else {}
+		var land: Dictionary = world.streamer.land.to_dict() if world != null else {}  # mit dem Landbuch
 		_welcome.rpc_id(peer_id, _names, start_position.pack(), start_yaw, account["access_key"], land)
 		for other_id: int in _joined:
 			if other_id != peer_id:
@@ -533,8 +533,13 @@ func _show_identity(public_key: String, signature: PackedByteArray) -> void:
 @rpc("authority", "call_remote", "reliable")
 func _welcome(names: Dictionary, start_position: PackedFloat64Array, start_yaw: float, access_key: String, land: Dictionary) -> void:
 	_welcomed = true
+	var server_land: LandKey = LandKey.from_dict(land)
+	var problem: String = GameVersion.land_problem(server_land)
+	if not problem.is_empty():
+		Network.drop.call_deferred(problem)
+		return
 	if GameWorld.of(self) != null:
-		GameWorld.of(self).set_land(LandKey.from_dict(land))  # zuerst das Land, dann der Platz darin
+		GameWorld.of(self).set_land(server_land)  # zuerst das Land, dann der Platz darin
 	if not access_key.is_empty():
 		ClientProfile.set_access_key(_server_id, Network.server_address, access_key)
 	if player != null:

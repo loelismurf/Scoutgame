@@ -5,6 +5,9 @@
 # jemand eine Netzwerk-Funktion, einen Gegenstand oder eine Aufgabe hinzufügt. So fällt auch auf, wenn zwei Leute dieselbe
 # Version haben, aber nur einer davon den neusten Stand geholt hat. Reine Zahlen (Preise, Tempo) zählen nicht: Es gilt
 # ohnehin, was der Server sagt.
+#
+# Anders beim Tannental: Boden, Wege und Bäume rechnet jeder Rechner selbst. Darum zählt dort jeder Wert, sonst stünden Figuren in der
+# Luft. Die Werte des offenen Landes zählen nicht, die schickt der Server beim Beitreten mit (LandBook).
 class_name GameVersion
 extends RefCounted
 
@@ -14,6 +17,7 @@ const NETWORK_SCRIPTS: Array[String] = [
 	"res://scripts/multiplayer/player_sync.gd", "res://scripts/multiplayer/world_sync.gd", "res://scripts/story/story_instances.gd",
 	"res://scripts/world/world_clock.gd",
 ]
+const WORLD: String = "res://data/world/tannental.tres"
 ## Länger ist keine echte Versionsangabe.
 const MAX_BYTES: int = 512
 
@@ -66,6 +70,15 @@ static func problem(server: Dictionary) -> String:
 	return ""
 
 
+## Dasselbe für das Land, das der Server geschickt hat: "" = hier gibt es alle Modelle, die darin vorkommen.
+static func land_problem(land: LandKey) -> String:
+	var missing: PackedStringArray = land.book.missing_models() if land.book != null else PackedStringArray()
+	if missing.is_empty():
+		return ""
+	print("GameVersion: Diese Modelle fehlen hier: %s" % ", ".join(missing))
+	return TranslationServer.translate("In der Welt dieses Servers gibt es Bäume oder Häuser, die dein Spiel nicht kennt. Bring es auf den neusten Stand.")
+
+
 # «0.10.0» ist neuer als «0.9.0»: Teil für Teil als Zahl vergleichen.
 static func _compare(mine: String, theirs: String) -> int:
 	var left: PackedStringArray = mine.split(".")
@@ -102,5 +115,12 @@ static func _fingerprint() -> String:
 		# Lagermissionen und erfundene Aufgaben entstehen erst beim Spielen.
 		if quest.category != "camp" and not quest.generated:
 			parts.append("quest:%s:%d" % [quest.id, quest.objectives.size()])
+	parts.append(land_print(load(WORLD)))
 	parts.sort()
 	return "\n".join(parts).sha256_text().left(16)
+
+
+## Prüfsumme über alles, was jeder Rechner in der Landschaft nach seinen eigenen Dateien rechnet.
+static func land_print(world: WorldData) -> String:
+	var values: Array = [LandValues.read(world, [&"wildland"]), LandBook.values_outside(world.wildland) if world.wildland != null else {}]
+	return "land:" + JSON.stringify(values).sha256_text()

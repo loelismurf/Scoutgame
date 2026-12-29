@@ -78,6 +78,8 @@ die Kennungen der Spieldaten. Passt etwas nicht, trennt der Client und sagt, wer
 (ältere Fassung), kommt die Meldung nach `version_wait_seconds` (`data/balancing/network.tres`). Die Version steht in den Projekteinstellungen
 (`application/config/version`) und wird von Hand erhöht, der Stand ändert sich von selbst. Ein neues Skript mit `@rpc` gehört in
 `GameVersion.NETWORK_SCRIPTS`; ein Test meldet, wenn es fehlt. Fassungen von vor dieser Prüfung zeigen selbst keine Meldung.
+Zum Stand gehören auch alle Werte des Tannentals (`tannental.tres`: Boden, Wege, Bäume) und was in den Dörfern lebt (E-135): Das rechnet jeder Rechner
+selbst, und mit anderen Werten stünden Figuren in der Luft.
 
 **Welcher Server ist das?** Danach stellt der Client eine zufällige Frage (`_ask_identity`), der Server unterschreibt sie mit seinem
 Ausweis (`ServerIdentity`, Datei `server.json` im Speicherordner). Der Client merkt sich den Zugangsschlüssel unter der Kennung des
@@ -90,8 +92,13 @@ Programme schaltet und alles weiterreicht, fällt nicht auf. Fassungen von vor E
 
 **Beitreten:** Der Client sendet `_hello(Name, Zugangsschlüssel, Einladungscode)`. Pro Verbindung gilt nur ein Versuch. Der Server prüft den Namen, gibt dem neuen Spieler einen
 freien Platz im Kreis um den Startpunkt, legt eine `RemotePlayer`-Figur an, antwortet mit `_welcome`
-(wer ist schon da, wo stehst du) und meldet allen anderen `_player_joined`. Vorher schickt der Server einem
+(wer ist schon da, wo stehst du, welches Land) und meldet allen anderen `_player_joined`. Vorher schickt der Server einem
 Client nichts – so ist dessen Hauptszene sicher geladen (RPCs brauchen auf beiden Seiten denselben Node).
+
+**Welches Land?** (E-135) Mit `_welcome` kommt die Zahl des Landes und das [Landbuch](../architecture/welt-und-zonen.md#das-landbuch), zusammen rund
+16 kB. Der Client rechnet mit diesen Werten, nicht mit seinen eigenen Dateien. Alle sehen darum an derselben Stelle dasselbe Land, auch wenn jemand schon
+eine neue Gegend hat. Danach muss der Server nichts mehr nachliefern. Kommt im Landbuch ein Modell vor, das es hier nicht gibt, trennt der Client mit
+einer Meldung (`GameVersion.land_problem`).
 
 **Bewegung:** Jeder bewegt die eigene Figur selbst (fühlt sich sofort flüssig an). 15-mal pro Sekunde
 meldet der Client seine Position. Der Server prüft mit `MovementCheck`, ob die Strecke in der Zeit zu

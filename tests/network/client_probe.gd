@@ -30,5 +30,7 @@ func _ready() -> void:
 		print("PROBE: %s" % error_text)
 		get_tree().quit(1)
 		return
-	get_tree().root.add_child.call_deferred(RUNNER_SCRIPT.new())
+	var runner: Node = RUNNER_SCRIPT.new()
+	runner.change_own_land()
+	get_tree().root.add_child.call_deferred(runner)
 	get_tree().change_scene_to_file.call_deferred(MAIN_SCENE)

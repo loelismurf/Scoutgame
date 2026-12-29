@@ -69,6 +69,7 @@ $checks = [ordered]@{
 	"Aussehen des Hosts"       = $clientText -match "Aussehen von «Fuchs» erhalten"
 	"Rucksack vom Server"      = $clientText -match "Client: Zustand vom Server erhalten"
 	"Welt vom Server"          = $clientText -match "WorldSync: Welt vom Server erhalten"
+	"Land vom Server"          = $clientText -match "PROBE: Land wie auf dem Server"
 	"Ehrlich gesammelt"        = $clientText -match "PROBE: Ehrlich gesammelt – Fasern (\d+) → (?!\1\.)\d+"
 	"Stein abgeklopft"         = $clientText -match "PROBE: Stein abgeklopft – Steine: 2"
 	"Schummeln abgewiesen"     = $clientText -match "PROBE: Schummeln abgewiesen"

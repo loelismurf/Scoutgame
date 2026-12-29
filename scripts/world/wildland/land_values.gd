@@ -1,7 +1,8 @@
 # Macht aus einer Datei unter data/world/ eine einfache Liste (Name → Zahl, Text, Liste) und umgekehrt.
 #
-# So kann das Landbuch (LandBook) die Werte einer Gegend im Spielstand aufbewahren und der Server sie verschicken. Von Modellen steht nur
-# der Pfad in der Liste, alles andere mit seinen Werten. Neue @export-Felder kommen von selbst dazu.
+# So kann das Landbuch (LandBook) die Werte einer Gegend im Spielstand aufbewahren, der Server sie verschicken und GameVersion merken,
+# ob zwei Spiele dieselbe Landschaft haben. Von Modellen steht nur der Pfad in der Liste, von Spieldaten (Gegenstände, Leute, Tiere) nur
+# die Kennung, Materialien fehlen. Alles andere steht mit seinen Werten da. Neue @export-Felder kommen von selbst dazu.
 class_name LandValues
 extends RefCounted
 
@@ -59,12 +60,16 @@ static func _to_plain(value: Variant) -> Variant:
 			return [value.x, value.y]
 		TYPE_VECTOR3:
 			return [value.x, value.y, value.z]
+		TYPE_RECT2:
+			return [value.position.x, value.position.y, value.size.x, value.size.y]
 		TYPE_ARRAY, TYPE_PACKED_STRING_ARRAY, TYPE_PACKED_VECTOR2_ARRAY:
 			return Array(value).map(_to_plain)
 		TYPE_OBJECT:
 			if value is PackedScene:
 				return (value as PackedScene).resource_path
-			return _plain_values(value) if value is Resource else null
+			if value is Material or not value is Resource:
+				return null
+			return String(value.id) if "id" in value else _plain_values(value)
 	return value
 
 

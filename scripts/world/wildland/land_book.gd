@@ -88,6 +88,15 @@ func remember_block(block: Vector2i, planner: WildPlanner) -> void:
 		squares[square] = planner.regions.kind_in(square)
 
 
+## Was im offenen Land nicht im Buch steht (NOT_LAND). Damit rechnet jeder Rechner nach seinen eigenen Dateien.
+static func values_outside(wildland: WildlandData) -> Dictionary:
+	var values: Dictionary = LandValues.read(wildland, [&"regions"])
+	for name: String in values.keys():
+		if not NOT_LAND.has(StringName(name)):
+			values.erase(name)
+	return values
+
+
 ## Modelle, die es in diesem Spiel nicht gibt (leer = alle da). Dann hat der Server einen anderen Stand.
 func missing_models() -> PackedStringArray:
 	var result: PackedStringArray = []

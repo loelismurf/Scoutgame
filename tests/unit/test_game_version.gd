@@ -51,3 +51,37 @@ func _collect(folder: String, found: Array[String]) -> void:
 			found.append(path)
 	for child: String in DirAccess.get_directories_at(folder):
 		_collect(folder.path_join(child), found)
+
+
+## Boden und Bäume im Tannental rechnet jeder Rechner selbst: Schon eine geänderte Zahl fällt auf. Das offene Land schickt der Server.
+func test_another_valley_is_noticed() -> void:
+	var started: int = Time.get_ticks_usec()
+	var world: WorldData = load(GameVersion.WORLD)
+	var before: String = GameVersion.land_print(world)
+	gut.p("Prüfsumme der Landschaft: %.1f ms" % ((Time.get_ticks_usec() - started) / 1000.0))
+	assert_eq(GameVersion.land_print(world), before)
+	var other: WorldData = world.duplicate()
+	other.noise_amplitude += 0.5
+	assert_ne(GameVersion.land_print(other), before, "anderer Boden")
+	other = world.duplicate()
+	other.scatter_layers = world.scatter_layers.duplicate()
+	other.scatter_layers[0] = other.scatter_layers[0].duplicate()
+	other.scatter_layers[0].spacing += 1.0
+	assert_ne(GameVersion.land_print(other), before, "andere Bäume")
+	other = world.duplicate()
+	other.wildland = world.wildland.duplicate()
+	other.wildland.herd_size = Vector2i(9, 9)
+	assert_ne(GameVersion.land_print(other), before, "andere Herden")
+	other.wildland = world.wildland.duplicate()
+	other.wildland.regions = world.wildland.regions.slice(2)
+	other.wildland.village_distance = 350.0
+	assert_eq(GameVersion.land_print(other), before, "das steht im Landbuch und kommt vom Server")
+
+
+func test_land_with_unknown_models_is_refused() -> void:
+	var land := LandKey.new()
+	assert_eq(GameVersion.land_problem(land), "")
+	land.renew_book((load(GameVersion.WORLD) as WorldData).wildland)
+	assert_eq(GameVersion.land_problem(land), "")
+	land.book.kinds[1]["trees"] = ["res://scenes/world/nature/tree_palm.tscn"]
+	assert_string_contains(GameVersion.land_problem(land), "neusten Stand")
