@@ -1,6 +1,6 @@
 # Plan: Touch-Steuerung (Stand 2026-12-29)
 
-**Status: angenommen (E-147), Schritt T1 ist gebaut** → [Touch-Steuerung](touch-steuerung.md). Als Nächstes die Bildrate auf einem echten Gerät messen; erst danach T2 bis T6.
+**Status: angenommen (E-147), Schritt T1 ist gebaut** → [Touch-Steuerung](touch-steuerung.md). Als Nächstes die Bildrate auf einem echten Gerät messen ([Anleitung](../tutorials/android-app.md)); erst danach T2 bis T6.
 
 Ziel: Das ganze Spiel lässt sich auf Handy und Tablet im Querformat mit den Fingern spielen. Am PC ändert sich nichts.
 
