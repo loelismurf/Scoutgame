@@ -5,6 +5,7 @@
 #   … --only=uniform,kopf   nur diese Reihen (haare, uniform, uniform_nah, etappen, augen_farbe, gemischt, nah, ein Platz wie kopf
 #                          dialog = alle Schritte von «Gestalte deine Figur», leute = alle Dorfleute,
 #                          schritt = alle Hosen und Röcke nah von vorn, hinten und in Bewegung,
+#                          rock = alle Röcke im Wind, beim Gehen, Rennen, Anhalten und Sitzen,
 #                          krawatte = Krawatteneditor und Vorlagen an der Figur,
 #                          bilder = Knopfbilder nach assets/icons/looks/ (Gesichter, Frisuren, ICON_GARMENTS), danach --import)
 #   … --only=frisur --hair=tolle,iro   diese Frisuren gross, von vorn, von der Seite und von hinten
@@ -54,6 +55,7 @@ func _ready() -> void:
 	await _photograph_everything()
 	await _photograph_close()
 	await _photograph_dialog()
+	await _photograph_skirts()
 	await _photograph_ties()
 	await _photograph_people()
 	await _photograph_icons()
@@ -161,6 +163,50 @@ func _photograph_dialog() -> void:
 		if step < creator._get_steps().size() - 1:
 			(creator.find_child("NextButton", true, false) as Button).pressed.emit()
 	layer.queue_free()
+
+
+# Röcke in Bewegung: Die Figuren gehen wirklich los, die Kamera geht mit. Je Bild ein Tempo (m/s), von schräg vorn und von hinten.
+func _photograph_skirts() -> void:
+	if not "rock" in _only:
+		return
+	var figures: Array[PlayerVisual] = []
+	for garment: GarmentData in GameData.get_garments_for(&"unterteil"):
+		if not "rock" in garment.id:
+			continue
+		var figure := FIGURE.instantiate() as PlayerVisual
+		figure.look = CharacterLook.from_dict({"garments": _worn({"ruecken": "", "hals": "", "oberteil": "tshirt", "unterteil": garment.id}), "hair": "kurz"})
+		add_child(figure)
+		figures.append(figure)
+	for view: Array in [["vorn", PI - 0.6], ["seite", PI / 2.0], ["hinten", 0.5]]:
+		for figure: PlayerVisual in figures:
+			figure.rotation.y = view[1]
+			figure.position = Vector3((figures.find(figure) - (figures.size() - 1) / 2.0) * 0.95, 0, 0)
+		var middle := Vector3.ZERO
+		for pace: Array in [["stehen", 0.0, 60], ["gehen", 1.5, 100], ["gehen_2", 1.5, 16], ["rennen", 5.0, 70], ["rennen_2", 5.0, 7],
+				["rennen_3", 5.0, 7], ["anhalten", 0.0, 9]]:
+			var moving: Vector3 = -figures[0].global_basis.z * pace[1]
+			for frame: int in pace[2]:
+				var by: Vector3 = moving * get_process_delta_time()
+				middle += by
+				for figure: PlayerVisual in figures:
+					figure.position += by
+				_camera.position = middle + Vector3(0, 0.62, 5.6 * maxf(1.0, 1.75 * get_viewport().get_visible_rect().size.aspect() ** -1))
+				await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png("%s/rock_%s_%s.png" % [_folder, view[0], pace[0]])
+		for pose: String in ["sit_bench", "sit_ground"]:
+			for figure: PlayerVisual in figures:
+				(figure.get_node("Animator") as FigureAnimator).set_physics_process(false)
+				var player := figure.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+				player.play(pose, 0.0)
+			for _frame: int in 40:
+				await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png("%s/rock_%s_%s.png" % [_folder, view[0], pose])
+		for figure: PlayerVisual in figures:
+			(figure.get_node("Animator") as FigureAnimator).set_physics_process(true)
+	for figure: PlayerVisual in figures:
+		figure.queue_free()
 
 
 # Krawatteneditor mit zwei Mustern, dann sechs Vorlagen an der Figur.

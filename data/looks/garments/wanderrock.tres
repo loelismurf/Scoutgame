@@ -9,6 +9,7 @@ id = "wanderrock"
 display_name = "Wanderrock"
 icon = ExtResource("2_icon")
 slot = &"unterteil"
+mesh_names = Array[String](["wanderrock", "Skirt_Shorts"])
 order = 14
 dye = "cloth"
 dye_tone = 0.131

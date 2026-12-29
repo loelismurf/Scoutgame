@@ -129,6 +129,37 @@ class Body:
                     self.mesh("Lashes", "lashes", whole["lashes"], BROWS, (1, 1, 1, 0.0), (lash_column, lash_row), shapes.get("lashes"))])]
 
 
+def skirt_shorts(body: Body, sturdy: np.ndarray, material: str, field: tuple[float, float]) -> bpy.types.Object:
+    """Kurze dunkle Radlerhose, die unter jedem Rock sitzt. Die Haut der Beine beginnt erst darunter (Body_Legs), ohne die Hose wäre
+    der Rock innen leer. sturdy: Punkte der kräftigen Statur. field: weisses Feld der Kleider-Textur."""
+    points = body.points["body"]
+    hip, knee = (float(body.joints[name][2]) for name in ("LeftUpperLeg_head", "LeftLowerLeg_head"))
+    corners = points[CORNERS]
+    arms = share(*(side + bone for side in ("Left", "Right") for bone in ("Shoulder", "UpperArm", "LowerArm", "Hand")))
+    faces = np.nonzero((corners[..., 2].max(1) < hip + 0.10) & (corners[..., 2].min(1) > knee + 0.095) & (arms[CORNERS].max(1) < 0.05))[0]
+    near = np.concatenate([CORNERS[faces][:, [i, (i + 1) % 4]] for i in range(4)])
+    near = np.concatenate([near, near[:, ::-1]])
+
+    def cloth(skin: np.ndarray) -> np.ndarray:
+        result = skin.copy()
+        for _ in range(12):                                    # der Stoff liegt glatt an und spannt über Vertiefungen
+            total, count = np.zeros_like(skin), np.zeros(len(skin))
+            np.add.at(total, near[:, 0], result[near[:, 1]])
+            np.add.at(count, near[:, 0], 1)
+            used = count > 0
+            result[used] = result[used] * 0.5 + total[used] / count[used, None] * 0.5
+        out = normals(skin)
+        return result + out * np.maximum(0.004 - ((result - skin) * out).sum(1), 0)[:, None]
+
+    basis = cloth(points)
+    body.points["body"] = basis
+    obj = body.mesh("Skirt_Shorts", "body", faces, material, (0.012, 0.013, 0.016, 1.0), None, {"sturdy": cloth(sturdy)})
+    body.points["body"] = points
+    layer = obj.data.uv_layers[0].data
+    layer.foreach_set("uv", np.tile(np.array(field, dtype=np.float32), len(layer)))
+    return obj
+
+
 def normals(points: np.ndarray) -> np.ndarray:
     """Weiche Normalen je Punkt des Körpers."""
     a, b, c, d = (points[CORNERS[:, i]] for i in range(4))
@@ -792,6 +823,25 @@ def add_sway(obj: bpy.types.Object, waist: float) -> None:
         around = np.where(np.ptp(around) > 0.5, np.where(around < 0.5, around + 1, around), around)      # Naht bei 0/1
         for loop, u, vertex in zip(polygon.loop_indices, around, polygon.vertices):
             layer.data[loop].uv = (float(u), 1 - float(hang[vertex]))          # glTF dreht v um
+
+
+def hang_free(obj: bpy.types.Object) -> None:
+    """Rock: Der Stoff hängt nur noch an der Hüfte. Wie stark er den Oberschenkeln folgen soll, kommt als dritte UV (u) ins Modell,
+    dazu v = 1 für das Futter (die Innenseite). Im Spiel legt ihn player_clothes.gdshader über die Beine (Werte von ClothDrape),
+    vorn über das vordere, hinten über das hintere."""
+    weights = read_weights(obj)
+    columns = [BONES.index(side + "UpperLeg") for side in ("Left", "Right")]
+    share_of_legs = weights[:, columns].sum(1)
+    weights[:, columns] = 0
+    weights[:, BONES.index("Hips")] += share_of_legs
+    set_weights(obj, weights)
+    layer = obj.data.uv_layers.new(name="Legs")
+    vertices = np.array([loop.vertex_index for loop in obj.data.loops])
+    points = coordinates(obj.data.vertices)
+    out = np.array([vertex.normal[:2] for vertex in obj.data.vertices])
+    lining = (out * (points[:, :2] - (points[:, :2].min(0) + points[:, :2].max(0)) / 2)).sum(1) < 0
+    # Der Export dreht v um (1 − v), darum hier umgekehrt.
+    layer.data.foreach_set("uv", np.stack([share_of_legs[vertices], 1.0 - lining[vertices]], axis=1).astype(np.float32).ravel())
 
 
 # So viel breiter oder schmaler sind Schultern und oberer Rumpf bei der Form «broad» (Meter je Seite). Arme rücken als Ganzes mit.

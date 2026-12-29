@@ -29,6 +29,8 @@ const TRIM_MATERIAL: StandardMaterial3D = preload("res://assets/materials/models
 const CLOTHES_MATERIAL: ShaderMaterial = preload("res://assets/materials/models/player_clothes.tres")
 const LENS_MATERIAL: ShaderMaterial = preload("res://assets/materials/models/player_lens.tres")
 const TIE_MATERIAL: ShaderMaterial = preload("res://assets/materials/models/player_scarf.tres")
+## Kurze Hose, die jeder Rock mitbringt.
+const SKIRT_SHORTS: String = "Skirt_Shorts"
 const TIE_MESH: String = "Neckerchief"
 const BELT_SLOT: StringName = &"guertel"
 ## Farbfeld der Krawatte, solange die Person in keiner Abteilung ist.
@@ -154,6 +156,8 @@ func _dye_garments() -> void:
 			continue
 		var chosen: Color = look.color_of(slot)
 		for mesh_name: String in garment.get_mesh_names():
+			if mesh_name == SKIRT_SHORTS:
+				continue  # die Radlerhose unter dem Rock bleibt dunkel
 			var mesh := get_node(SKELETON_PATH).get_node(mesh_name) as MeshInstance3D
 			if garment.dye == "cloth":
 				var cloth: ShaderMaterial = _own_material(mesh, CLOTHES_MATERIAL)
@@ -169,12 +173,17 @@ func _sway_skirts() -> void:
 	for mesh: MeshInstance3D in _get_meshes():
 		if mesh.visible and ClothSway.is_needed_for(mesh):
 			skirts.append(_own_material(mesh, CLOTHES_MATERIAL))
+			var shorts := get_node(SKELETON_PATH).get_node(SKIRT_SHORTS) as MeshInstance3D
+			_own_material(shorts, CLOTHES_MATERIAL).set_shader_parameter(&"drawn_behind", ClothSway.CONFIG.shorts_behind)
+			mesh.extra_cull_margin = 0.6  # der Stoff reicht im Schritt weiter, als sein Netz an der Hüfte vermuten lässt
 	if _sway == null and not skirts.is_empty():
 		_sway = ClothSway.new(self)
 		_sway.name = "ClothSway"
 		add_child(_sway)
 	if _sway != null:
 		_sway.set_materials(skirts)
+	if _drape != null:
+		_drape.set_skirts(skirts)
 
 
 func _own_material(mesh: MeshInstance3D, source: ShaderMaterial) -> ShaderMaterial:

@@ -74,6 +74,12 @@ Kleidern und Geschlechtsmerkmale gibt es im Modell nicht. Werte: `gender_names` 
 - **Gürtel** mit Lilie oder Kleeblatt, beide selbst gezeichnet. Unter langen Jacken und der Schürze sieht man sie nicht (`covers_belt`).
 - **Röcke bewegen sich:** `ClothSway` (`scripts/player/cloth_sway.gd`) lässt den Saum im Wind schwingen, beim Losgehen zurückbleiben und beim Anhalten
   nachschwingen. Wind, Trägheit und grösster Ausschlag stehen in `data/balancing/cloth_sway.tres`.
+- **Röcke liegen auf den Beinen:** Der Stoff hängt im Modell nur an der Hüfte (`hang_free` in `human.py`). `ClothDrape` meldet dem Shader, wo die Beine
+  sind. `player_clothes.gdshader` legt den Stoff vorn über das vordere, hinten über das hintere Bein und schiebt ihn heraus, wo ein Bein durchkäme.
+  Wie dick die Beine dafür gelten, steht als `leg_thickness` in `cloth_sway.tres`.
+- **Unter jedem Rock** sitzt eine kurze dunkle Radlerhose (`Skirt_Shorts`). Sie gehört zum Rock und lässt sich nicht ausziehen.
+  Das Spiel zeichnet sie etwas weiter hinten (`shorts_behind` in `cloth_sway.tres`), damit sie nie durch den Rock sticht.
+- **Ansehen:** `--only=rock` im Studio zeigt alle Röcke im Stehen, Gehen, Rennen, Anhalten und Sitzen.
 
 ![Frisuren und Kleider](../grafik/figuren_ergebnis/frisuren_und_kleider.jpg)
 

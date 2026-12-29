@@ -13,3 +13,5 @@ flutter = 0.004
 flutter_from_sway = 0.1
 spin_flare = 0.01
 fall_flare = 0.012
+leg_thickness = PackedFloat32Array(0.105, 0.1, 0.065)
+shorts_behind = 0.08

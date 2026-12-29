@@ -1927,6 +1927,9 @@ Vorlage für neue Einträge:
 - Anlass (Entwickler): Im Schritt stand ein Stück Stoff heraus, der Rock wirkte wie Karton, es gab zu wenig Hosen.
 - **Ursache Schritt:** Hüfte und Beine waren getrennte Netze, die sich überlappten. Jetzt gehen die Beine ohne Naht aus der Hüfte hervor, und der Stoff fällt vorn gerade.
 - **Rock:** Er fällt von der Hüfte gerade herunter. Eine einzige gefederte Bewegung pro Figur (`ClothSway`), der Shader verformt damit den Saum.
+- **Rock und Beine:** Zuerst folgte jede Stoffhälfte fest ihrem Bein. Beim Gehen gab das vorn eine Stufe, hinten eine Spitze, und Beine kamen durch. Neu hängt
+  der Stoff an der Hüfte, und der Shader legt ihn in jedem Bild neu über beide Beine (`ClothDrape`, `player_clothes.gdshader`).
+- **Radlerhose unter dem Rock:** Die Haut der Beine beginnt erst am halben Oberschenkel, der Rock war innen leer. Die Hose füllt das und hält die Regel «immer angezogen».
 - Alternative: echte Stoffsimulation (`SoftBody3D`). Verworfen: teuer bei vielen Figuren, der Stoff geht leicht durch die Beine, das Ergebnis ist nicht prüfbar.
 - **Farben:** Hosen, Röcke und Gläser sind pro Figur färbbar. Gespeichert wird die Nummer der Farbe, nicht ein freier Farbwert. So kann der Server sie prüfen.
 - Neu: 7 Hosen, 3 Röcke, 5 Brillen, 2 Gürtel, alle gratis. Lilie und Kleeblatt sind eigene Zeichnungen, keine Zeichen eines Verbands.

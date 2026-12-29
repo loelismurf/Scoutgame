@@ -18,3 +18,7 @@ extends Resource
 ## So weit geht der Saum beim schnellen Drehen und beim Fallen auf.
 @export_range(0.0, 0.05, 0.001) var spin_flare: float = 0.010
 @export_range(0.0, 0.05, 0.001) var fall_flare: float = 0.012
+## So dick rechnet der Stoff das Bein (Halbmesser an Hüfte, Knie und Fuss). Kleiner = Haut kann durchschauen, grösser = Rock steht ab.
+@export var leg_thickness: PackedFloat32Array = [0.105, 0.100, 0.065]
+## So viel weiter hinten wird die kurze Hose unter dem Rock gezeichnet. Kleiner = sie kann durch den Rock stechen.
+@export_range(0.0, 0.2, 0.01) var shorts_behind: float = 0.08

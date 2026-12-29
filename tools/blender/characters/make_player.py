@@ -27,7 +27,7 @@ import people  # noqa: E402
 import player_clothes as clothes  # noqa: E402
 import player_hair as hair  # noqa: E402
 from mathutils import Vector  # noqa: E402
-from player_kit import SCARF, PlayerKit  # noqa: E402
+from player_kit import CLOTHES, SCARF, WHITE_CELL, PlayerKit  # noqa: E402
 
 HEIGHT: float = 1.70
 SHIRT: str = "pfadihemd_lang"                    # darauf kleben Schulterklappen, Zeichen und Schnur
@@ -159,6 +159,7 @@ def build() -> None:
         ("Body_Arms", hm.ARMS), ("Body_Hands", hm.HANDS), ("Body_Legs", hm.LEGS), ("Body_Feet", hm.FEET))]
     hs.shade(objects)                                          # Schatten um Nase, Ohren und Lider; mit Kleidern kommt der Rest vom Spiel
     objects += main.face_parts(1, shapes=faces)
+    objects.append(hm.skirt_shorts(main, strong, CLOTHES, WHITE_CELL))
 
     groups = [("tops", clothes.tops(kit)), ("shoes", clothes.shoes(kit)), ("hats", clothes.hats(kit)),
               ("gear", clothes.backpacks(kit)), ("scarf", clothes.neckerchief(kit, SCARF)),
@@ -182,6 +183,7 @@ def build() -> None:
                 hm.add_lap_shapes(obj, fits[0], HANGING[piece.name])
             if piece.name in SKIRTS:
                 hm.add_sway(obj, float(main.joints["LeftUpperLeg_head"][2]) + 0.03)
+                hm.hang_free(obj)
             if group == "hair":
                 obj = locks_with_strands(piece, obj, fits[0], main, shirt)
             objects.append(obj)
