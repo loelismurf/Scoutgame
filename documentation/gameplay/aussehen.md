@@ -1,8 +1,8 @@
 # Aussehen der Spielfigur
 
 Beim ersten Start führt «Gestalte deine Figur» durch die Wahl. Später öffnet «Aussehen» im Startmenü und im Pausenmenü das Fenster
-mit der Vorschau. Wählbar sind 5 Uniformen, 3 Staturen, 6 Gesichter, 6 Augenfarben, 7 Hauttöne, 11 Frisuren in 10 Farben und
-35 Kleidungsstücke auf 9 Plätzen. Alles ist kosmetisch, Kleider geben keinen Vorteil.
+mit der Vorschau. Wählbar sind 5 Uniformen, 3 Geschlechter, 3 Staturen, 10 Gesichter, 6 Augenfarben, 7 Hauttöne, 32 Frisuren in
+10 Farben und 52 Kleidungsstücke auf 10 Plätzen. Alles ist kosmetisch, Kleider geben keinen Vorteil.
 
 ![Aussehen](../grafik/figuren_ergebnis/aussehen.jpg)
 
@@ -48,7 +48,7 @@ Der linke Ärmel ist am Anfang leer. Wer alle Aufgaben einer [Etappe](abzeichen.
 | Körper, Gesichter | realistische Menschen, Alter, Statur und Gesichtsform | `tools/blender/humans/people.py` (`PLAYER`, `FACES`), dann `build_bodies.py` |
 | Haut | Poren, Falten, durchscheinendes Licht | `human_skin.gdshader`, Werte in `models/human_skin.tres` |
 | Augen, Brauen, Wimpern | feuchtes Auge mit Iris, Brauenhaare in der Haarfarbe | `human_eyes.gdshader`, `human_brows.gdshader` |
-| Haare | 7 Frisuren aus Fotovorlagen (E-116); Locken, Zöpfe und Dutt aus Strähnen (E-113) | `PHOTO_HAIR` in `make_player.py`, `human_hair.gdshader`; `player_hair.py`, `player_hair.gdshader` |
+| Haare | 8 Frisuren aus Fotovorlagen (E-116), 24 aus Strähnen (E-113); darüber liegen bei allen einzelne Haare (E-151) | `PHOTO_HAIR` in `make_player.py`, `human_hair.gdshader`; `player_hair.py`, `player_hair.gdshader`; einzelne Haare: `human_strands.py`, `human_strands.gdshader` |
 | Kleider | Webmuster, Maschen, Falten, Knöpfe, Kragen, gerolltes Halstuch mit Freundschaftsknoten (E-090) | `player_clothes.py`, `scarf_knot.py`, `player_clothes.gdshader` |
 
 **So funktioniert es:** Kleider und Strähnen-Frisuren sind weiterhin für einen einfachen Schnitt-Körper gezeichnet (`player_kit.py`). `human.py` misst an
@@ -59,9 +59,37 @@ jedes Gesicht zu jeder Hautfarbe.
 **Gesichter:** `options.tres` hat pro Gesicht drei Angaben: `face_icons` (Bild), `face_skins` (Haut) und `face_brows` (Brauen). Die Form ist die
 Verformung `face_1` bis `face_10` im Modell. Gespeicherte Aussehen behalten ihre Nummer, das Gesicht dazu ist aber neu.
 
+## Geschlecht und Körper (E-147)
+
+Wählbar sind Männlich, Weiblich und Divers. Die Wahl ändert nur die Schulterbreite ein wenig. Kleider, Frisuren und Gesichter stehen allen offen.
+Die Figur ist etwa 15 Jahre alt und **immer angezogen**: Oberteil und Hose oder Rock lassen sich wechseln, aber nie ausziehen. Nackte Haut unter den
+Kleidern und Geschlechtsmerkmale gibt es im Modell nicht. Werte: `gender_names` und `gender_builds` in `options.tres`, Form `broad` im Modell.
+
+## Hosen, Röcke, Gürtel und Brillen (E-148)
+
+- **14 Hosen und Röcke**, jede in 15 Stofffarben oder so, wie sie gemalt ist. Die Farben stehen in `cloth_colors` (`options.tres`). Falten und Nähte bleiben
+  beim Färben erhalten: Der Shader rechnet mit der mittleren Helligkeit des Stoffs (`dye_tone`, gemessen mit `tools/looks/measure_dye_tones.gd`).
+- **7 Brillen** mit 11 Glasfarben (`lens_colors`). Das Glas färbt, was dahinter liegt. Mindestens 22 % des Lichts kommen durch (`clearest` in
+  `player_lens.gdshader`), darum sieht man die Augen immer.
+- **Gürtel** mit Lilie oder Kleeblatt, beide selbst gezeichnet. Unter langen Jacken und der Schürze sieht man sie nicht (`covers_belt`).
+- **Röcke bewegen sich:** `ClothSway` (`scripts/player/cloth_sway.gd`) lässt den Saum im Wind schwingen, beim Losgehen zurückbleiben und beim Anhalten
+  nachschwingen. Wind, Trägheit und grösster Ausschlag stehen in `data/balancing/cloth_sway.tres`.
+
+![Frisuren und Kleider](../grafik/figuren_ergebnis/frisuren_und_kleider.jpg)
+
+## Pfadikrawatte und ihr Name (E-149)
+
+Beim Gestalten der Figur trägt man immer eine Pfadikrawatte und wählt, wie man dazu sagt: **Team Foulard, Team Krawatte oder Team Schleifchen**. Danach
+steht dieses Wort überall im Spiel, mit dem passenden Artikel. Die Wahl gilt für diesen Rechner und lässt sich unter «Aussehen → Hals» ändern.
+
+- **So funktioniert es:** `TieWords` legt für alle Texte mit dem Wort eine eigene Übersetzung über die normale. Die drei Fassungen stehen in
+  `localization/tie_words.json`. `extract_texts.py` schreibt sie nach den Regeln in `tools/i18n/tie_rules.json`.
+- **Neuer Text mit «Krawatte»:** `python tools/i18n/extract_texts.py` ausführen. Stimmt ein Artikel nicht, eine Regel ergänzen. Ein Test meldet vergessene Texte.
+- Das Muster gestaltet die Abteilung im [Krawatteneditor](abteilungen.md#krawatteneditor-e-150).
+
 ## Gestalte deine Figur
 
-Fünf Schritte: Name und Stufe, Körper, Gesicht, Haare, Kleider. Der Dialog kommt, wenn im Profil noch kein Aussehen steht, also auch
+Sechs Schritte: Name und Stufe, Um den Hals, Körper, Gesicht, Haare, Kleider. Der Dialog kommt, wenn im Profil noch kein Aussehen steht, also auch
 einmal bei bestehenden Spielständen ohne eigenes Aussehen. «Zufällig» würfelt Körper, Gesicht und Haare aus. Gespeichert wird erst mit
 «Fertig», «Schliessen» bricht ab. Beim Start über die Kommandozeile (`--solo`, `--join=…`) kommt der Dialog nicht.
 
@@ -77,12 +105,14 @@ Zum Testen nochmals zeigen: mit `--profile=neu` starten oder in `user://profile.
 | `data/looks/default_look.tres` (`CharacterLook`) | So sieht eine neue Figur aus |
 | `scripts/data_types/character_look.gd` | Gewähltes Aussehen; `from_dict` prüft fremde und alte Werte |
 | `scripts/player/player_visual.gd` | Zeigt am Modell die passenden Teile und färbt Haut und Haare |
+| `scripts/player/cloth_sway.gd` | Schwung der Röcke, Werte in `data/balancing/cloth_sway.tres` |
+| `scripts/ui/tie_words.gd` | Foulard, Krawatte oder Schleifchen in allen Texten |
 | `scripts/ui/look_panel.gd` | Fenster «Aussehen» |
 | `scripts/ui/character_creator.gd` | «Gestalte deine Figur», baut auf dem Fenster «Aussehen» auf |
 
 **So funktioniert es:** `player.glb` enthält alle Kleider und Frisuren als eigene Netze am selben Skelett. `PlayerVisual`
 schaltet nur die getragenen sichtbar. Lange Ärmel und Hosen blenden Arme und Beine aus, damit keine Haut durch den Stoff
-schaut. Verformungen (Blend Shapes) passen die Teile an: `sturdy` (Statur), `face_1` bis `face_10` (Gesicht), `under_hat` (Haare liegen unter dem Hut
+schaut. Verformungen (Blend Shapes) passen die Teile an: `sturdy` (Statur), `broad` (Schultern), `face_1` bis `face_10` (Gesicht), `under_hat` (Haare liegen unter dem Hut
 flach), `in_boots` (Hosenbeine stecken im Stiefel), dazu `lap_left`/`lap_right` und `knee_left`/`knee_right` für Rock und Schürze.
 
 **Rock und Schürze** fallen im Stehen als Glocke. Beugt sich ein Bein (sitzen, knien, reiten, paddeln, rennen), legt sich der Stoff
@@ -96,7 +126,7 @@ Spielstand. Beim Beitreten und nach jeder Änderung geht es an den Server. Er pr
 
 ## Kleiderschrank und Laden (E-073)
 
-14 Stücke gehören allen von Anfang an, auch die ganze Pfadikleidung. 18 kauft man für 60 bis 300 Batzen, 3 gibt es als Belohnung:
+31 Stücke gehören allen von Anfang an, auch die ganze Pfadikleidung und alle Stücke aus E-148. 18 kauft man für 60 bis 300 Batzen, 3 gibt es als Belohnung:
 
 | Stück | Woher |
 |---|---|
@@ -127,7 +157,8 @@ D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe --path . res://tests/art/
 
 Die dritte Zeile ist das Fotostudio: Es fotografiert alle Frisuren und Kleider von vorn und hinten (der Ordner muss
 schon bestehen). Mit `--only=uniform_nah,etappen,dialog` macht es nur diese Bilder, `--only=nah` zeigt Gesicht, Hände und Füsse von nahem.
-`--only=leute` fotografiert alle Dorfleute, `--only=bilder` macht die Knopfbilder der Gesichter und Frisuren neu (danach `--import`).
+`--only=leute` fotografiert alle Dorfleute, `--only=krawatte` den Krawatteneditor, `--only=schritt` Hosen und Röcke von nahem, `--only=frisur --hair=tolle,iro`
+einzelne Frisuren. `--only=bilder` macht die Knopfbilder von Gesichtern, Frisuren und den Kleidern in `ICON_GARMENTS` neu (danach `--import`).
 Die Texturen lassen sich einzeln bauen: `-- hair`, `tiles`, `clothes` oder `icons` am Ende der ersten Zeile.
 
 ## Noch offen

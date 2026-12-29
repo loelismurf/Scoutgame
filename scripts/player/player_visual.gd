@@ -2,7 +2,7 @@
 # gewählten Aussehen gehören, und färbt Haut, Augen, Haare und Uniform.
 #
 # Im Modell liegen alle Kleider und Frisuren als eigene Netze am selben Skelett. Blend Shapes darin:
-# sturdy (Statur), face_1 … (Gesicht), under_hat (Haare unter dem Hut), in_boots (Hosenbeine im Stiefel),
+# sturdy (Statur), broad (Schultern nach der Geschlechtswahl), face_1 … (Gesicht), under_hat (Haare unter dem Hut), in_boots (Hosenbeine im Stiefel),
 # lap_… und knee_… (Rock und Schürze auf gebeugten Beinen, ClothDrape).
 # Siehe tools/blender/characters/make_player.py.
 class_name PlayerVisual
@@ -26,6 +26,13 @@ const EYES_MATERIAL: ShaderMaterial = preload("res://assets/materials/models/hum
 const BROWS_MATERIAL: ShaderMaterial = preload("res://assets/materials/models/human_brows.tres")
 const SHIRT_MATERIAL: ShaderMaterial = preload("res://assets/materials/models/player_uniform.tres")
 const TRIM_MATERIAL: StandardMaterial3D = preload("res://assets/materials/models/player_uniform_trim.tres")
+const CLOTHES_MATERIAL: ShaderMaterial = preload("res://assets/materials/models/player_clothes.tres")
+const LENS_MATERIAL: ShaderMaterial = preload("res://assets/materials/models/player_lens.tres")
+const TIE_MATERIAL: ShaderMaterial = preload("res://assets/materials/models/player_scarf.tres")
+const TIE_MESH: String = "Neckerchief"
+const BELT_SLOT: StringName = &"guertel"
+## Farbfeld der Krawatte, solange die Person in keiner Abteilung ist.
+const PLAIN_TIE_SWATCH: StringName = &"halstuch"
 const EMBLEM_MATERIAL: StandardMaterial3D = preload("res://assets/materials/models/player_uniform_emblem.tres")
 
 ## Aussehen dieser Figur. Neu setzen, um es zu ändern.
@@ -42,6 +49,16 @@ var wears_helmet: bool = false:
 		if is_node_ready() and look != null:
 			_dress()
 
+## Muster der Krawatte (TiePattern). Leer = einfarbig, wie ohne Abteilung. Setzt NeckerchiefPainter.
+var tie_pattern: Dictionary = {}:
+	set(value):
+		tie_pattern = value
+		_tie.set_shader_parameter(&"tie_texture", TiePattern.texture_of(value if not value.is_empty() else get_plain_tie()))
+
+var _tie: ShaderMaterial = TIE_MATERIAL.duplicate() as ShaderMaterial
+## Färbbare Kleider und Röcke → eigenes Material dieser Figur. Es entsteht erst beim Tragen.
+var _cloths: Dictionary[MeshInstance3D, ShaderMaterial] = {}
+var _sway: ClothSway = null  # erst da, wenn die Figur einen Rock trägt
 var _skin: ShaderMaterial = SKIN_MATERIAL.duplicate() as ShaderMaterial
 var _eyes: ShaderMaterial = EYES_MATERIAL.duplicate() as ShaderMaterial
 var _brows: ShaderMaterial = BROWS_MATERIAL.duplicate() as ShaderMaterial
@@ -65,6 +82,9 @@ func _ready() -> void:
 			mesh.material_override = _emblem if mesh.name == EMBLEM_MESH else _trim
 		elif _is_uniform_shirt(mesh.name):
 			mesh.material_override = _shirt
+		elif mesh.name == TIE_MESH:
+			mesh.material_override = _tie
+	tie_pattern = tie_pattern
 	if look == null:
 		look = GameData.default_look
 	else:
@@ -77,9 +97,10 @@ func _dress() -> void:
 	var hidden: Array[String] = []
 	var flat_hair: float = 0.0
 	var tucked: bool = false
+	var hides_belt: bool = look.hides_belt()
 	for garment_id: String in look.garments.values():
 		var garment: GarmentData = GameData.get_garment(garment_id)
-		if garment == null or (wears_helmet and garment.slot == HEAD_SLOT):
+		if garment == null or (wears_helmet and garment.slot == HEAD_SLOT) or (garment.slot == BELT_SLOT and hides_belt):
 			continue
 		worn.append_array(garment.get_mesh_names())
 		hidden.append_array(garment.hides)
@@ -96,12 +117,15 @@ func _dress() -> void:
 		var mesh_name: String = mesh.name
 		mesh.visible = not mesh_name in hidden if mesh_name.begins_with(BODY_PREFIX) else mesh_name in worn
 		_set_shape(mesh, &"sturdy", options.body_shapes[look.body])
+		_set_shape(mesh, &"broad", options.gender_builds[look.gender])
 		_set_shape(mesh, &"under_hat", flat_hair)
 		_set_shape(mesh, &"in_boots", 1.0 if tucked else 0.0)
 		if mesh_name.begins_with(BODY_PREFIX):
 			for face: int in options.face_skins.size():
 				_set_shape(mesh, FACE_SHAPE % (face + 1), 1.0 if face == look.face else 0.0)
 	_drape_cloths()
+	_dye_garments()
+	_sway_skirts()
 	var hair_color: Color = options.hair_colors[look.hair_color]
 	_dye_hair(hair_color)
 	_brows.set_shader_parameter(&"hair_color", hair_color)
@@ -120,6 +144,49 @@ func _drape_cloths() -> void:
 		add_child(_drape)
 	if _drape != null:
 		_drape.set_cloths(cloths)
+
+
+# Gewählte Farben auf Hosen, Röcken und Brillengläsern.
+func _dye_garments() -> void:
+	for slot: StringName in look.garments:
+		var garment: GarmentData = GameData.get_garment(look.garments[slot])
+		if garment == null or garment.dye.is_empty():
+			continue
+		var chosen: Color = look.color_of(slot)
+		for mesh_name: String in garment.get_mesh_names():
+			var mesh := get_node(SKELETON_PATH).get_node(mesh_name) as MeshInstance3D
+			if garment.dye == "cloth":
+				var cloth: ShaderMaterial = _own_material(mesh, CLOTHES_MATERIAL)
+				cloth.set_shader_parameter(&"dye_color", chosen)
+				cloth.set_shader_parameter(&"dye_tone", garment.dye_tone)
+			elif mesh.mesh.surface_get_material(0) == LENS_MATERIAL:  # der Rahmen der Brille behält seine Farbe
+				_own_material(mesh, LENS_MATERIAL).set_shader_parameter(&"lens_color", chosen if chosen.a > 0.0 else garment.lens_color)
+
+
+# Röcke schwingen im Wind und beim Gehen.
+func _sway_skirts() -> void:
+	var skirts: Array[ShaderMaterial] = []
+	for mesh: MeshInstance3D in _get_meshes():
+		if mesh.visible and ClothSway.is_needed_for(mesh):
+			skirts.append(_own_material(mesh, CLOTHES_MATERIAL))
+	if _sway == null and not skirts.is_empty():
+		_sway = ClothSway.new(self)
+		_sway.name = "ClothSway"
+		add_child(_sway)
+	if _sway != null:
+		_sway.set_materials(skirts)
+
+
+func _own_material(mesh: MeshInstance3D, source: ShaderMaterial) -> ShaderMaterial:
+	if not _cloths.has(mesh):
+		_cloths[mesh] = source.duplicate() as ShaderMaterial
+		mesh.material_override = _cloths[mesh]
+	return _cloths[mesh]
+
+
+## Krawatte ohne Abteilung.
+static func get_plain_tie() -> Dictionary:
+	return TiePattern.plain(ArtPalette.main().color_of(PLAIN_TIE_SWATCH))
 
 
 func _dye_hair(color: Color) -> void:

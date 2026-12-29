@@ -454,6 +454,20 @@ class Fitting:
             p += move
         return p
 
+    def smooth_crotch(self, p: np.ndarray) -> np.ndarray:
+        """Hosen: Vorn in der Mitte fällt der Stoff vom Bauch gerade zum Schritt, ohne Zipfel."""
+        p, size = p.copy(), self.tall / 1.70
+        beside, above = np.abs(p[:, 0]) / size, (p[:, 2] - self.crotch) / size
+        front = p[:, 1] > np.median(p[:, 1])
+        belly = p[front & (beside < 0.006) & (above > 0.050) & (above < 0.080), 1]
+        if len(belly) == 0:
+            return p
+        limit = belly.min() - 0.10 * np.clip(0.045 - above, 0, 1) * size + 0.030 * size * np.clip(beside / 0.05, 0, 1) ** 2
+        for index in np.nonzero(front & (beside < 0.05) & (above > -0.03) & (above < 0.06) & (p[:, 1] > limit))[0]:
+            skin = self.trees[""][0].ray_cast(Vector((p[index, 0], p[index, 1] + 0.05, p[index, 2])), Vector((0, -1, 0)), 0.15)[0]
+            p[index, 1] = limit[index] if skin is None else max(limit[index], min(skin.y + 0.004, p[index, 1]))
+        return p
+
     def lay_shoulders(self, p: np.ndarray, edges: np.ndarray, gap: np.ndarray, weights: np.ndarray) -> np.ndarray:
         """Rumpf und Ärmel sind zwei Netze. An der Schulter liegen beide glatt auf dem Körper, der Ärmel knapp aussen:
         So entsteht eine Naht, statt dass sich die Netze durchdringen."""
@@ -680,28 +694,16 @@ def refit(obj: bpy.types.Object, main: Fitting, sturdy: Fitting | None = None, g
         base = main.tuck_under_collar(main.lay_shoulders(base, edges, gaps, own), edges, own)
     if kind == "sandals":
         base = np.where((flat[:, 2] < 0.024)[:, None], flat, main.pull_in(base, 0.009, regions))
-    if kind == "trousers":                                    # Saum der Hüfte und Ansatz der Beine liegen eng übereinander
-        hem = np.abs(old["Basis"][:, 2] - main.old.crotch) < 0.02
-        middle = (np.abs(old["Basis"][:, 0]) < 0.075) & (old["Basis"][:, 2] < main.old.crotch + 0.012) & (own[:, BONES.index("Hips")] > 0.02)
-        middle = (middle & (old["Basis"][:, 2] > main.old.crotch - 0.045))[:, None]     # Schritt: gerade hängen lassen
-        base = np.where(hem[:, None], main.pull_in(base, gap + 0.003, regions), base)
-        base = np.where(middle, flat, base)
-        # … aber gleich weit vor dem Körper wie der Stoff darüber, sonst läge er als dunkle Mulde im Schatten.
-        above = np.nonzero(~middle[:, 0] & (own[:, BONES.index("Hips")] > 0.8) & (old["Basis"][:, 2] < main.old.crotch + 0.07))[0]
-        if len(above):
-            for index in np.nonzero(middle[:, 0])[0]:
-                point = old["Basis"][index]
-                same_side = above[(old["Basis"][above, 1] > 0) == (point[1] > 0)]
-                if len(same_side):
-                    near = same_side[np.linalg.norm((old["Basis"][same_side] - point) * (1, 1, 0.3), axis=1).argmin()]
-                    outward = 1 if point[1] > 0 else -1
-                    base[index, 1] = outward * max(outward * base[index, 1], outward * base[near, 1] - 0.004)
+    if kind == "trousers":
+        base = main.smooth_crotch(base)
     shapes = {}
     for name, points in old.items():
         if name in ("under_hat", "in_boots"):
             shapes[name] = main.push_out(main.fit(points, own, hangs), edges, np.full(len(points), min(gap, 0.002)), regions, 1)
     if sturdy is not None:
         shapes["sturdy"] = sturdy.push_out(sturdy.fit(old["Basis"], own, hangs), edges, gaps, regions)
+        if kind == "trousers":
+            shapes["sturdy"] = sturdy.smooth_crotch(shapes["sturdy"])
         if kind == "top":
             shapes["sturdy"] = sturdy.tuck_under_collar(sturdy.lay_shoulders(shapes["sturdy"], edges, gaps, own), edges, own)
     if mesh.shape_keys:
@@ -746,6 +748,79 @@ def _follow_thighs(points: np.ndarray, weights: np.ndarray, skin: np.ndarray, ar
     result = weights * ((1 - wanted) / np.maximum(1 - own, 1e-6))[:, None]
     result[:, columns] = wanted[:, None] * legs
     return result / result.sum(1, keepdims=True), legs * np.clip(wanted / 0.1, 0, 1)[:, None]
+
+
+def hang_from_hips(obj: bpy.types.Object, hips: float) -> None:
+    """Rock: Der Stoff fällt vom Bauch und vom Gesäss gerade herunter und wird gleichmässig weiter. Ohne das folgte er dem Umriss der
+    Beine: vorn eine Beule, hinten ein Zickzack. hips: Höhe der Hüfte (Meter). Gilt auch für die Formen (kräftige Statur)."""
+    mesh = obj.data
+    points = coordinates(mesh.vertices)
+    levels = np.unique(np.round(points[points[:, 2] < hips + 0.01, 2], 3))
+    heights = levels[np.concatenate([[True], np.diff(levels) > 0.004])]      # eine Höhe je Reihe des Netzes
+    near = np.abs(points[:, 2:3] - heights[None, :]).argmin(1)
+    count = np.bincount(near, minlength=len(heights))
+    heights = heights[count > 60]                             # nur ganze Ringe
+    near = np.abs(points[:, 2:3] - heights[None, :]).argmin(1)
+    whole = points[:, 2] < hips + 0.01
+    below = np.clip((hips - points[:, 2]) / 0.03, 0, 1)       # weicher Übergang an der Hüfte
+    for data in ([key.data for key in mesh.shape_keys.key_blocks] if mesh.shape_keys else []) + [mesh.vertices]:
+        moved = coordinates(data)
+        rings = [moved[whole & (near == i)] for i in range(len(heights))]
+        middle = np.array([(ring[:, 1].max() + ring[:, 1].min()) / 2 for ring in rings])
+        for axis, centre in ((0, np.zeros(len(heights))), (1, middle)):
+            half = np.array([np.ptp(ring[:, axis]) / 2 for ring in rings])
+            even = np.polyval(np.polyfit(heights, half, 2), heights)
+            size = np.interp(points[:, 2], heights, np.maximum(even, half[-1]) / half)
+            own = np.interp(points[:, 2], heights, centre)
+            wanted = (own if axis == 0 else middle[-1]) + (moved[:, axis] - own) * size
+            moved[:, axis] += (wanted - moved[:, axis]) * below
+        data.foreach_set("co", moved.astype(np.float32).ravel())
+
+
+def add_sway(obj: bpy.types.Object, waist: float) -> None:
+    """Rock: Zweite UV für das Schwingen im Spiel (ClothSway, player_clothes.gdshader): u = Richtung vom Körper weg (0 = vorn, dann
+    über die rechte Seite), v = wie frei der Stoff hängt (0 = Bund, 1 = Saum). waist: ab dieser Höhe hängt er frei (Meter)."""
+    mesh = obj.data
+    points = coordinates(mesh.vertices)
+    hem = points[:, 2].min()
+    hang = np.clip((waist - points[:, 2]) / (waist - hem), 0, 1)
+    middle = points[:, :2].mean(0)
+    turn = np.arctan2(points[:, 0], points[:, 1] - middle[1]) / math.tau % 1.0
+    layer = mesh.uv_layers.new(name="Sway")
+    for polygon in mesh.polygons:
+        around = turn[list(polygon.vertices)]
+        around = np.where(np.ptp(around) > 0.5, np.where(around < 0.5, around + 1, around), around)      # Naht bei 0/1
+        for loop, u, vertex in zip(polygon.loop_indices, around, polygon.vertices):
+            layer.data[loop].uv = (float(u), 1 - float(hang[vertex]))          # glTF dreht v um
+
+
+# So viel breiter oder schmaler sind Schultern und oberer Rumpf bei der Form «broad» (Meter je Seite). Arme rücken als Ganzes mit.
+BROAD: float = 0.013
+
+
+def add_build_shape(obj: bpy.types.Object, body: Body) -> None:
+    """Form «broad»: etwas breitere Schultern. Das Spiel stellt sie nach der Geschlechtswahl ein, auch ins Minus = schmaler
+    (LookOptions.gender_builds). Haut, Kleider und Gepäck verschieben sich nach derselben Regel, darum bleibt alles übereinander."""
+    points = coordinates(obj.data.vertices)
+    joint, hips = body.joints["LeftUpperArm_head"], body.joints["LeftUpperLeg_head"]
+    side, z = np.abs(points[:, 0]), points[:, 2]
+
+    def soft(value: np.ndarray) -> np.ndarray:
+        value = np.clip(value, 0, 1)
+        return value * value * (3 - 2 * value)
+
+    chest = soft((z - hips[2] - 0.08) / (joint[2] - 0.10 - hips[2] - 0.08))                      # von der Taille bis zur Achsel
+    neck = soft((joint[2] + 0.10 - z) / 0.09)
+    trunk = soft(side / 0.15) * chest * neck
+    reach = abs(joint[0]) + np.maximum(joint[2] - z, 0) * math.tan(math.radians(ARM_ANGLE))       # Achse des Arms auf dieser Höhe
+    arm = soft((side - (reach - 0.085)) / 0.04) * (z > hips[2] - 0.35)
+    move = np.sign(points[:, 0]) * np.maximum(trunk, arm * neck) * BROAD
+    if np.abs(move).max() < 0.0005:
+        return
+    if obj.data.shape_keys is None:
+        obj.shape_key_add(name="Basis", from_mix=False)
+    points[:, 0] += move
+    obj.shape_key_add(name="broad", from_mix=False).data.foreach_set("co", points.astype(np.float32).ravel())
 
 
 def add_lap_shapes(obj: bpy.types.Object, fitting: Fitting, extra: float = 0.0) -> None:
@@ -941,6 +1016,51 @@ def lay_over(obj: bpy.types.Object, under: list[bpy.types.Object], gap: float, r
             size, around = np.linalg.norm(move, axis=1), np.linalg.norm(total / degree, axis=1)
             move = np.where((around > size)[:, None], total / degree, move)
         p += move
+    obj.data.vertices.foreach_set("co", p.astype(np.float32).ravel())
+    obj.data.update()
+
+
+def lay_hair(obj: bpy.types.Object, under: list[bpy.types.Object], gap: float, below: float, cell: float = 0.014, rounds: int = 3) -> None:
+    """Hebt lange Haare über die Kleider. Benachbarte Strähnen werden gemeinsam gehoben, damit die Lagen übereinander bleiben:
+    Die Verschiebung wird dazu in Würfeln (Kantenlänge «cell») gesammelt und geglättet. below: nur was tiefer liegt als diese Höhe."""
+    tree = tree_of(under)
+    p = coordinates(obj.data.vertices)
+    chosen = np.flatnonzero(p[:, 2] < below)
+    if len(chosen) == 0:
+        return
+    for _ in range(rounds):
+        q = p[chosen]
+        move = np.zeros_like(q)
+        for index, point in enumerate(q):
+            place, normal, _, _ = tree.find_nearest(Vector(point), 0.16)
+            if place is not None:
+                away = (Vector(point) - place).dot(normal)
+                if away < gap:
+                    move[index] = np.array(normal) * (gap - away)
+        low = q.min(0) - 2 * cell
+        size = np.ceil((q.max(0) - low) / cell).astype(int) + 3
+        place = np.round((q - low) / cell).astype(int)
+        field = np.zeros((*size, 3))
+        order = np.argsort(np.linalg.norm(move, axis=1))      # die grösste Verschiebung im Würfel gewinnt
+        field[tuple(place[order].T)] = move[order]
+        for axis in range(3):                                 # auf die Nachbarwürfel ausdehnen …
+            for step in (-1, 1):
+                other = np.roll(field, step, axis)
+                field = np.where((np.linalg.norm(other, axis=-1) > np.linalg.norm(field, axis=-1))[..., None], other, field)
+        for axis in range(3):                                 # … und glätten
+            field = (np.roll(field, 1, axis) + field + np.roll(field, -1, axis)) / 3
+        spot = (q - low) / cell
+        base = np.floor(spot).astype(int)
+        part = spot - base
+        smooth = np.zeros_like(q)
+        for corner in np.ndindex(2, 2, 2):
+            share_of = np.prod(np.where(corner, part, 1 - part), axis=1)
+            smooth += field[tuple((base + corner).T)] * share_of[:, None]
+        p[chosen] += smooth * np.clip((below - q[:, 2]) / 0.03, 0, 1)[:, None]
+    for index in chosen:                                      # was trotzdem noch im Stoff steckt, einzeln
+        place, normal, _, _ = tree.find_nearest(Vector(p[index]), 0.16)
+        if place is not None and (Vector(p[index]) - place).dot(normal) < 0.003:
+            p[index] = np.array(place + normal * 0.0035)
     obj.data.vertices.foreach_set("co", p.astype(np.float32).ravel())
     obj.data.update()
 

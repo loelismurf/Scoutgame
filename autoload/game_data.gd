@@ -62,6 +62,7 @@ const PHOTO_PATH: String = "res://data/balancing/photo.tres"
 const BOATS_PATH: String = "res://data/balancing/boats.tres"
 const ROLES_DIR: String = "res://data/guilds/roles/"
 const GOALS_DIR: String = "res://data/guilds/goals/"
+const TIE_TEMPLATES_PATH: String = "res://data/guilds/tie_templates.json"
 const LOGO_PARTS_PATH: String = "res://data/guilds/logo_parts.tres"
 const GARMENTS_DIR: String = "res://data/looks/garments/"
 const UNIFORMS_DIR: String = "res://data/looks/uniforms/"
@@ -106,6 +107,8 @@ var photo: PhotoConfig
 ## Rückmeldungen: Arten und Grenzen
 var feedback: FeedbackConfig
 var logo_parts: LogoParts
+## Vorlagen für den Krawatteneditor: Muster (TiePattern) mit «name» und «group».
+var tie_templates: Array[Dictionary] = []
 ## Aussehen der Spielfigur: Auswahl und Standard (Kleider: get_all_garments)
 var look_options: LookOptions
 var default_look: CharacterLook
@@ -170,6 +173,7 @@ func reload() -> void:
 	groups = load(GROUPS_PATH) as GroupConfig
 	chat = load(CHAT_PATH) as ChatConfig
 	logo_parts = load(LOGO_PARTS_PATH) as LogoParts
+	_load_tie_templates()
 	blocked_words = load(BLOCKED_WORDS_PATH) as WordList
 	look_options = load(LOOK_OPTIONS_PATH) as LookOptions
 	default_look = load(DEFAULT_LOOK_PATH) as CharacterLook
@@ -437,6 +441,15 @@ func get_camp_duties() -> Array[CampDutyData]:
 
 # Lagervorlagen (JSON, eCamp-Format) lesen: ausgeliefert (data/camps/templates/) und selbst exportiert
 # (user://camp_templates/). Lager aus eCamp kommen zur Laufzeit über register_camp_template() dazu.
+func _load_tie_templates() -> void:
+	tie_templates.clear()
+	for template: Variant in JSON.parse_string(FileAccess.get_file_as_string(TIE_TEMPLATES_PATH)):
+		if TiePattern.checked(template).is_empty():
+			push_error("GameData: Krawattenvorlage unbrauchbar: %s" % str(template).left(80))
+			continue
+		tie_templates.append(template)
+
+
 func _load_camps() -> void:
 	_camp_types = _load_by_id(CAMP_TYPES_DIR)
 	_camp_duties = _load_by_id(CAMP_DUTIES_DIR)

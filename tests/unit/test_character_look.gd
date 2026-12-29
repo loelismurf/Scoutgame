@@ -82,6 +82,10 @@ func test_options_are_complete() -> void:
 	assert_eq(options.hair_names.size(), options.hair_ids.size())
 	assert_eq(options.hair_icons.size(), options.hair_ids.size())
 	assert_eq(options.slot_names.size(), options.slots.size())
+	assert_eq(options.gender_names, ["Männlich", "Weiblich", "Divers"] as Array[String])
+	assert_eq(options.gender_builds.size(), options.gender_names.size())
+	assert_eq(options.cloth_colors[0].a, 0.0, "erste Farbe = wie gemalt")
+	assert_eq(options.lens_colors[0].a, 0.0, "erste Farbe = Glas der Brille")
 	assert_eq(CharacterLook.from_dict(GameData.default_look.to_dict()).to_dict(), GameData.default_look.to_dict(),
 		"Standard-Aussehen ist gültig")
 
@@ -266,3 +270,81 @@ func test_window_saves_when_it_closes() -> void:
 	panel.show()
 	panel.hide()
 	assert_signal_emit_count(Events, "look_changed", 1, "ohne Änderung keine Meldung")
+
+
+# Jede Wahl trägt immer Oberteil und Hose oder Rock, egal was in den Daten steht.
+func test_figure_is_always_dressed() -> void:
+	var figure: PlayerVisual = _figure()
+	for gender: int in GameData.look_options.gender_names.size():
+		figure.look = CharacterLook.from_dict({"gender": gender, "garments": {"oberteil": "", "unterteil": ""}})
+		for slot: StringName in [&"oberteil", &"unterteil"]:
+			assert_true(_mesh(figure, figure.look.garments[slot]).visible, "Geschlecht %d: %s" % [gender, slot])
+
+
+func test_gender_changes_only_the_shoulders() -> void:
+	var figure: PlayerVisual = _figure()
+	var builds: Array[float] = GameData.look_options.gender_builds
+	for gender: int in builds.size():
+		figure.look = CharacterLook.from_dict({"gender": gender, "garments": {"oberteil": "tshirt"}})
+		var shirt: MeshInstance3D = _mesh(figure, "tshirt")
+		assert_eq(shirt.get_blend_shape_value(shirt.find_blend_shape_by_name("broad")), builds[gender])
+	assert_eq(CharacterLook.from_dict({"gender": 1}).to_dict()["gender"], 1)
+	assert_eq(CharacterLook.from_dict({"gender": 7}).gender, GameData.default_look.gender, "fremder Wert")
+	assert_eq(CharacterLook.from_dict({}).gender, GameData.default_look.gender, "Profil von früher")
+
+
+func test_trousers_skirts_and_lenses_can_be_dyed() -> void:
+	var options: LookOptions = GameData.look_options
+	for garment: GarmentData in GameData.get_garments_for(&"unterteil"):
+		assert_eq(garment.dye, "cloth", garment.id)
+	for garment: GarmentData in GameData.get_garments_for(&"augen"):
+		assert_eq(garment.dye, "lens", garment.id)
+	var first: PlayerVisual = _figure()
+	var second: PlayerVisual = _figure()
+	var worn: Dictionary = {"unterteil": "chino", "augen": "brille_pilot"}
+	first.look = CharacterLook.from_dict({"garments": worn, "colors": {"unterteil": 3, "augen": 4}})
+	second.look = CharacterLook.from_dict({"garments": worn})
+	assert_eq(_color(first, "chino", &"dye_color"), options.cloth_colors[3])
+	assert_eq((_color(second, "chino", &"dye_color") as Color).a, 0.0, "die andere Figur bleibt ungefärbt")
+	assert_eq(_color(first, "brille_pilot_glas", &"lens_color"), options.lens_colors[4])
+	assert_eq(_color(second, "brille_pilot_glas", &"lens_color"), GameData.get_garment("brille_pilot").lens_color)
+	assert_eq(CharacterLook.from_dict(JSON.parse_string(JSON.stringify(first.look.to_dict()))).colors, first.look.colors)
+	var foreign: CharacterLook = CharacterLook.from_dict({"garments": worn, "colors": {"unterteil": 99, "augen": "rot", "schuhe": 1}})
+	assert_true(foreign.colors.is_empty(), "fremde Farben fallen weg: %s" % str(foreign.colors))
+
+
+# Auch das dunkelste Glas lässt Licht durch.
+func test_lenses_stay_see_through() -> void:
+	assert_gt(float(PlayerVisual.LENS_MATERIAL.shader.get_code().get_slice("clearest : hint_range(0.0, 1.0) = ", 1).to_float()), 0.15)
+	for color: Color in GameData.look_options.lens_colors:
+		assert_lt(color.a, 1.0)
+
+
+func test_belt_hides_under_long_tops() -> void:
+	var figure: PlayerVisual = _figure()
+	for garment: GarmentData in GameData.get_garments_for(&"oberteil"):
+		figure.look = CharacterLook.from_dict({"garments": {"oberteil": garment.id, "unterteil": "jeans", "guertel": "guertel_lilie"}})
+		assert_eq(_mesh(figure, "guertel_lilie").visible, not garment.covers_belt, garment.id)
+
+
+func test_skirt_swings_and_comes_to_rest() -> void:
+	var figure: PlayerVisual = _figure()
+	figure.look = CharacterLook.from_dict({"garments": {"unterteil": "jeans"}})
+	assert_null(figure.get_node_or_null("ClothSway"), "Hosen schwingen nicht")
+	figure.look = CharacterLook.from_dict({"garments": {"unterteil": "faltenrock"}})
+	var sway := figure.get_node("ClothSway") as ClothSway
+	sway.set_process(false)
+	for _step: int in 40:
+		figure.position.z -= 0.1                     # 6 m/s nach −Z
+		sway.step(1.0 / 60.0)
+	assert_gt(sway.get_sway().z, 0.02, "beim Rennen bleibt der Saum zurück")
+	assert_lt(sway.get_sway().length(), ClothSway.CONFIG.most * 1.6, "aber nicht beliebig weit")
+	var swings: Array[float] = []
+	for _step: int in 300:
+		sway.step(1.0 / 60.0)
+		swings.append(sway.get_sway().z)
+	assert_lt(swings.min(), swings[-1], "schwingt nach dem Anhalten durch")
+	assert_almost_eq(sway.get_sway().length(), 0.03, 0.03, "danach bewegt ihn nur noch der Wind")
+	assert_eq(_color(figure, "faltenrock", &"sway"), figure.global_basis.inverse() * sway.get_sway())
+	for garment_id: String in ["wanderrock", "faltenrock", "jeansrock", "langer_rock"]:
+		assert_true(ClothSway.is_needed_for(_mesh(figure, garment_id)), garment_id)

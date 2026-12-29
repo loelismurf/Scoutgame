@@ -19,14 +19,20 @@ const START_TURN: float = PI - 0.35
 ## Kamera der Vorschau je Ausschnitt: Höhe und Abstand in Metern.
 const VIEW_BODY := Vector2(0.92, 4.75)
 const VIEW_CHEST := Vector2(1.24, 2.5)
+const VIEW_HIPS := Vector2(0.92, 2.3)
 const VIEW_HEAD := Vector2(1.51, 1.35)
 const VIEW_SECONDS: float = 0.35
+## Ausschnitt je Platz, sonst die ganze Figur.
+const SLOT_VIEWS: Dictionary[StringName, Vector2] = {&"kopf": VIEW_HEAD, &"augen": VIEW_HEAD, &"hals": VIEW_CHEST, &"guertel": VIEW_HIPS}
 const UNIFORM_SIZE := Vector2(205, 66)
 
 ## Auch Kleider zeigen, die man noch nicht hat (blass, mit Hinweis, woher man sie bekommt).
 var shows_locked: bool = true
 ## Grösse der Vorschau.
 var preview_size := Vector2i(250, 470)
+
+## Die Krawatte lässt sich hier nicht ausziehen.
+var always_wears_tie: bool = false
 
 var _look: CharacterLook
 var _figure: PlayerVisual
@@ -120,6 +126,13 @@ func _clear_choices() -> void:
 func _show_body() -> void:
 	_focus(VIEW_BODY)
 	var options: LookOptions = GameData.look_options
+	var genders: HFlowContainer = _add_group("Geschlecht")
+	var gender_group := ButtonGroup.new()
+	for index: int in options.gender_names.size():
+		var button := Button.new()
+		button.text = options.gender_names[index]
+		_add_choice(genders, gender_group, button, index == _look.gender, func() -> void: _look.gender = index)
+	_choices.add_child(make_label("Das ändert nur die Schultern ein wenig. Kleider, Frisuren und Gesichter stehen allen offen.", 15))
 	var shapes: HFlowContainer = _add_group("Statur")
 	var group := ButtonGroup.new()
 	for index: int in options.body_names.size():
@@ -207,29 +220,67 @@ func _make_uniform_sign(uniform: UniformData) -> Control:
 
 
 func _show_garments(slot: StringName) -> void:
-	_focus(VIEW_HEAD if slot in [&"kopf", &"augen"] else VIEW_BODY)
+	_focus(SLOT_VIEWS.get(slot, VIEW_BODY))
+	if slot == &"hals":
+		_add_tie_words()
 	var options: LookOptions = GameData.look_options
 	var garments: HFlowContainer = _add_group(options.slot_names[options.slots.find(slot)])
 	var group := ButtonGroup.new()
 	var worn: String = _look.garments.get(slot, "")
-	if not slot in options.required_slots:
+	var dyes := VBoxContainer.new()  # Farben des gewählten Stücks, darunter
+	if not slot in options.required_slots and not (always_wears_tie and slot == &"hals"):
 		var nothing := Button.new()
 		nothing.text = "Nichts"
 		nothing.custom_minimum_size = Vector2(PICTURE_SIZE, PICTURE_SIZE)
-		_add_choice(garments, group, nothing, worn.is_empty(), _look.wear.bind(slot, ""))
+		_add_choice(garments, group, nothing, worn.is_empty(), _wear.bind(slot, "", dyes))
 	var has_locked: bool = false
 	for garment: GarmentData in GameData.get_garments_for(slot):
 		if not shows_locked and not _wardrobe.has(garment.id):
 			continue
 		var button: Button = _make_picture(garment.icon, garment.display_name)
-		_add_choice(garments, group, button, worn == garment.id, _look.wear.bind(slot, garment.id))
+		_add_choice(garments, group, button, worn == garment.id, _wear.bind(slot, garment.id, dyes))
 		if not _wardrobe.has(garment.id):
 			has_locked = true
 			button.disabled = true
 			button.modulate = LOCKED_TINT
 			button.tooltip_text = "%s\n%s" % [tr(garment.display_name), _how_to_get(garment)]
+	_choices.add_child(dyes)
+	_show_dyes(slot, dyes)
 	if has_locked:
 		_choices.add_child(make_label("Blasse Stücke hast du noch nicht. Fahr darüber, um zu sehen, woher du sie bekommst.", 15))
+
+
+func _wear(slot: StringName, garment_id: String, dyes: VBoxContainer) -> void:
+	_look.wear(slot, garment_id)
+	_show_dyes(slot, dyes)
+
+
+# Farben für Hosen, Röcke und Brillengläser. Die Wahl bleibt, wenn man auf demselben Platz etwas anderes anzieht.
+func _show_dyes(slot: StringName, dyes: VBoxContainer) -> void:
+	for child: Node in dyes.get_children():
+		dyes.remove_child(child)
+		child.queue_free()
+	var garment: GarmentData = GameData.get_garment(_look.garments.get(slot, ""))
+	if garment == null:
+		return
+	if slot == PlayerVisual.BELT_SLOT and _look.hides_belt():
+		dyes.add_child(make_label("Unter dem, was du gerade trägst, sieht man den Gürtel nicht.", 15))
+	var choose := func(index: int) -> void: _look.colors[slot] = index
+	match garment.dye:
+		"cloth": _add_swatches("Stofffarbe", GameData.look_options.cloth_colors, _look.colors.get(slot, 0), choose, dyes, "So wie genäht")
+		"lens": _add_swatches("Glasfarbe", GameData.look_options.lens_colors, _look.colors.get(slot, 0), choose, dyes, "Passend zur Brille")
+
+
+# «Team Foulard, Krawatte oder Schleifchen»: So heisst die Pfadikrawatte danach im ganzen Spiel (TieWords).
+func _add_tie_words() -> void:
+	var words: HFlowContainer = _add_group("Wie sagst du dazu?")
+	var group := ButtonGroup.new()
+	for word: String in TieWords.WORDS:
+		var button := Button.new()
+		button.name = "TieWord_" + word
+		button.text = TieWords.team_name(word)
+		_add_choice(words, group, button, word == TieWords.get_word(), TieWords.choose.bind(word))
+	_choices.add_child(make_label("So heisst sie danach im ganzen Spiel. Du kannst das jederzeit ändern.", 15))
 
 
 # Im Spiel gilt der Kleiderschrank vom Server. Im Startmenü zeigt das Profil, was zuletzt darin war.
@@ -255,17 +306,18 @@ func _how_to_get(garment: GarmentData) -> String:
 	return tr("%d Batzen – %s") % [garment.price, ", ".join(shops)]
 
 
-func _add_group(title: String) -> HFlowContainer:
-	_choices.add_child(make_label(title))
+func _add_group(title: String, parent: Control = _choices) -> HFlowContainer:
+	parent.add_child(make_label(title))
 	var flow := HFlowContainer.new()
 	flow.add_theme_constant_override("h_separation", 8)
 	flow.add_theme_constant_override("v_separation", 8)
-	_choices.add_child(flow)
+	parent.add_child(flow)
 	return flow
 
 
-func _add_swatches(title: String, colors: Array[Color], chosen: int, choose: Callable) -> void:
-	var flow: HFlowContainer = _add_group(title)
+func _add_swatches(title: String, colors: Array[Color], chosen: int, choose: Callable,
+		parent: Control = _choices, auto_hint: String = "Passend zum Gesicht") -> void:
+	var flow: HFlowContainer = _add_group(title, parent)
 	var group := ButtonGroup.new()
 	for index: int in colors.size():
 		var button := Button.new()
@@ -280,7 +332,7 @@ func _add_swatches(title: String, colors: Array[Color], chosen: int, choose: Cal
 		if colors[index].a == 0.0:  # durchsichtig = keine eigene Farbe
 			button.theme_type_variation = &""
 			button.text = "Auto"
-			button.tooltip_text = "Passend zum Gesicht"
+			button.tooltip_text = auto_hint
 		_add_choice(flow, group, button, index == chosen, choose.bind(index))
 
 
@@ -324,9 +376,11 @@ func _make_preview() -> Control:
 	viewport.msaa_3d = Viewport.MSAA_4X
 	viewport.mesh_lod_threshold = 0.0  # volles Modell, sonst schaut die Haut durch Haare und Kragen
 	container.add_child(viewport)
-	_add_light(viewport)
+	add_light(viewport)
 	_figure = FIGURE.instantiate() as PlayerVisual
 	_figure.look = _look
+	if _is_in_game():
+		_figure.tie_pattern = NeckerchiefPainter.own_pattern()
 	_figure.rotation.y = START_TURN
 	viewport.add_child(_figure)
 	_camera = Camera3D.new()
@@ -356,7 +410,8 @@ func _focus(view: Vector2) -> void:
 	tween.tween_property(_camera, ^"position", target, VIEW_SECONDS)
 
 
-func _add_light(viewport: SubViewport) -> void:
+## Licht für eine Vorschau (auch TieEditor).
+static func add_light(viewport: SubViewport) -> void:
 	var world := WorldEnvironment.new()
 	world.environment = Environment.new()
 	world.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR

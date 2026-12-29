@@ -12,8 +12,10 @@ var name: String = ""
 var description: String = ""
 ## {shape, pattern, symbol, colors: [3 × Farbindex]}
 var logo: Dictionary = {"shape": 0, "pattern": 0, "symbol": 0, "colors": [0, 1, 2]}
-## Krawattenfarben: 2 Farbindizes aus LogoParts.colors
+## Fahne auf dem Lagerplatz: 2 Farbindizes aus LogoParts.colors (Name von früher, als sie auch für die Krawatte galten)
 var tie_colors: Array = [0, 1]
+## Höchstens zwei Krawattenmuster (TiePattern): «members» für alle, «leaders» für Leitende. Leer = Leitende tragen dieselbe.
+var ties: Dictionary = {"members": {}, "leaders": {}}
 var focus: String = ""
 ## Offen (direkt beitreten) oder auf Anfrage
 var open: bool = true
@@ -94,6 +96,33 @@ func leaders() -> Array[String]:
 	return result
 
 
+## Krawattenmuster dieses Mitglieds.
+func tie_of(account_id: String) -> Dictionary:
+	var role: RoleData = GameData.get_role(role_of(account_id))
+	if role != null and role.is_leader and not (ties["leaders"] as Dictionary).is_empty():
+		return ties["leaders"]
+	return ties["members"]
+
+
+## Muster aus den zwei Farben der Fahne: So sehen die Krawatten von Abteilungen aus, die noch keine gestaltet haben.
+static func ties_from_colors(colors: Array) -> Dictionary:
+	var pattern: Dictionary = TiePattern.plain(GameData.logo_parts.color_at(colors[0]))
+	pattern["stripes"].append({"color": GameData.logo_parts.color_at(colors[1]).to_html(false), "width": 2})
+	return {"members": pattern, "leaders": {}}
+
+
+## Prüft beide Muster von aussen. Ergibt {} wenn etwas nicht stimmt.
+static func checked_ties(data: Variant) -> Dictionary:
+	if not data is Dictionary:
+		return {}
+	var members: Dictionary = TiePattern.checked((data as Dictionary).get("members"))
+	var wanted: Variant = (data as Dictionary).get("leaders", {})
+	var leaders: Dictionary = TiePattern.checked(wanted)
+	if members.is_empty() or (leaders.is_empty() and wanted != {}):
+		return {}
+	return {"members": members, "leaders": leaders}
+
+
 func head() -> String:
 	for account_id: String in members:
 		if role_of(account_id) == ROLE_LEADER:
@@ -134,7 +163,7 @@ func add_log(now: int, text: String, max_entries: int) -> void:
 
 func to_dict() -> Dictionary:
 	return {"id": id, "name": name, "description": description, "logo": logo.duplicate(true),
-		"tie_colors": tie_colors.duplicate(), "focus": focus, "open": open, "founded_at": founded_at,
+		"tie_colors": tie_colors.duplicate(), "ties": ties.duplicate(true), "focus": focus, "open": open, "founded_at": founded_at,
 		"founder_name": founder_name, "members": members.duplicate(true), "join_requests": join_requests.duplicate(true),
 		"storage": storage.duplicate(), "withdrawals": withdrawals.duplicate(true), "plot_id": plot_id,
 		"election": election.duplicate(true), "log": log.duplicate(true), "chronicle": chronicle.duplicate(true),
@@ -151,6 +180,9 @@ static func from_dict(data: Dictionary) -> Department:
 	department.description = String(data.get("description", ""))
 	department.logo = data.get("logo", department.logo)
 	department.tie_colors = data.get("tie_colors", department.tie_colors)
+	department.ties = checked_ties(data.get("ties"))
+	if department.ties.is_empty():
+		department.ties = ties_from_colors(department.tie_colors)
 	department.focus = String(data.get("focus", ""))
 	department.open = bool(data.get("open", true))
 	department.founded_at = int(data.get("founded_at", 0))

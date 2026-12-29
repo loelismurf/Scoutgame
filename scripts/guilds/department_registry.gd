@@ -84,7 +84,7 @@ func public_view() -> Dictionary:
 	for player_id: int in _server.get_player_ids():
 		var department: Department = of_account(_account(player_id))
 		if department != null:
-			ties[player_id] = department.tie_colors.duplicate()
+			ties[player_id] = department.tie_of(_account(player_id)).duplicate(true)
 	return {"directory": listing, "plots": plots, "ties": ties}
 
 
@@ -183,7 +183,8 @@ func _make_head(department: Department, account_id: String, text: String) -> voi
 # Gründen und Beitreten
 # --------------------------------------------------------------------------------------------
 
-## settings: {name, description, logo {shape, pattern, symbol, colors}, tie_colors, focus, open}
+## settings: {name, description, logo {shape, pattern, symbol, colors}, tie_colors (Fahne), ties {members, leaders}, focus, open}
+## Ohne «ties» entstehen die Krawatten aus den Farben der Fahne.
 func request_found(player_id: int, settings: Dictionary) -> RequestResult:
 	var state: PlayerState = _server.get_state(player_id)
 	if state == null or state.account_id.is_empty():
@@ -351,7 +352,7 @@ func request_update_settings(player_id: int, seen_version: int, settings: Dictio
 	if seen_version != department.version:
 		return _fail(player_id, TranslationServer.translate("Die Abteilung wurde inzwischen geändert – bitte prüfen."))
 	var merged: Dictionary = {"description": department.description, "logo": department.logo,
-		"tie_colors": department.tie_colors, "focus": department.focus, "open": department.open}
+		"tie_colors": department.tie_colors, "ties": department.ties, "focus": department.focus, "open": department.open}
 	merged.merge(settings, true)
 	var problem: String = _settings_problem(merged)
 	if not problem.is_empty():
@@ -378,10 +379,12 @@ func _settings_problem(settings: Dictionary) -> String:
 	var colors: Variant = logo.get("colors", [])
 	var ties: Variant = settings.get("tie_colors", [])
 	if not colors is Array or colors.size() != 3 or not ties is Array or ties.size() != 2:
-		return TranslationServer.translate("Bitte 3 Logofarben und 2 Krawattenfarben wählen.")
+		return TranslationServer.translate("Bitte 3 Logofarben und 2 Farben für die Fahne wählen.")
 	for index: Variant in colors + ties:
 		if not _index_ok(index, parts.colors.size()):
 			return TranslationServer.translate("Diese Farbe gibt es nicht.")
+	if settings.has("ties") and Department.checked_ties(settings["ties"]).is_empty():
+		return TranslationServer.translate("Das Muster der Krawatte ist unvollständig.")
 	if not String(settings.get("focus", "")) in parts.focuses:
 		return TranslationServer.translate("Bitte einen Schwerpunkt wählen.")
 	return ""
@@ -397,6 +400,7 @@ func _apply_settings(department: Department, settings: Dictionary) -> void:
 	department.logo = {"shape": int(logo["shape"]), "pattern": int(logo["pattern"]), "symbol": int(logo["symbol"]),
 		"colors": (logo["colors"] as Array).map(func(value: Variant) -> int: return int(value))}
 	department.tie_colors = (settings["tie_colors"] as Array).map(func(value: Variant) -> int: return int(value))
+	department.ties = Department.checked_ties(settings["ties"]) if settings.has("ties") else Department.ties_from_colors(department.tie_colors)
 	department.focus = String(settings["focus"])
 	department.open = bool(settings.get("open", true))
 

@@ -1,0 +1,137 @@
+{
+ "Bring das Halstuch der Eule": {
+  "foulard": "Bring das Foulard der Eule",
+  "krawatte": "Bring die Krawatte der Eule",
+  "schleifchen": "Bring das Schleifchen der Eule"
+ },
+ "Das Muster der Krawatte ist unvollständig.": {
+  "foulard": "Das Muster des Foulards ist unvollständig.",
+  "krawatte": "Das Muster der Krawatte ist unvollständig.",
+  "schleifchen": "Das Muster des Schleifchens ist unvollständig."
+ },
+ "Deine erste Krawatte – das Halstuch der Abteilung Falkennest.": {
+  "foulard": "Dein erstes Foulard, in den Farben der Abteilung Falkennest.",
+  "krawatte": "Deine erste Krawatte, in den Farben der Abteilung Falkennest.",
+  "schleifchen": "Dein erstes Schleifchen, in den Farben der Abteilung Falkennest."
+ },
+ "Die Eule hat ihr Halstuch wieder. Jetzt macht ihr zusammen ein Feuer in der Feuerschale. Aber nur mit trockenem Holz – und Wasser steht bereit!": {
+  "foulard": "Die Eule hat ihr Foulard wieder. Jetzt macht ihr zusammen ein Feuer in der Feuerschale. Aber nur mit trockenem Holz – und Wasser steht bereit!",
+  "krawatte": "Die Eule hat ihre Krawatte wieder. Jetzt macht ihr zusammen ein Feuer in der Feuerschale. Aber nur mit trockenem Holz – und Wasser steht bereit!",
+  "schleifchen": "Die Eule hat ihr Schleifchen wieder. Jetzt macht ihr zusammen ein Feuer in der Feuerschale. Aber nur mit trockenem Holz – und Wasser steht bereit!"
+ },
+ "Die Pfadikrawatte binden, ganz ohne Ring.": {
+  "foulard": "Das Pfadifoulard binden, ganz ohne Ring.",
+  "krawatte": "Die Pfadikrawatte binden, ganz ohne Ring.",
+  "schleifchen": "Das Pfadischleifchen binden, ganz ohne Ring."
+ },
+ "Die Ranken sind weg. In der alten Truhe im Heim muss mein Halstuch liegen.": {
+  "foulard": "Die Ranken sind weg. In der alten Truhe im Heim muss mein Foulard liegen.",
+  "krawatte": "Die Ranken sind weg. In der alten Truhe im Heim muss meine Krawatte liegen.",
+  "schleifchen": "Die Ranken sind weg. In der alten Truhe im Heim muss mein Schleifchen liegen."
+ },
+ "Die Zeitkapsel ist vollständig: Briefe, Fotos und ein Halstuchknoten. Die alte Abteilung grüsst die neue – also dich.": {
+  "foulard": "Die Zeitkapsel ist vollständig: Briefe, Fotos und ein Foulardknoten. Die alte Abteilung grüsst die neue – also dich.",
+  "krawatte": "Die Zeitkapsel ist vollständig: Briefe, Fotos und ein Krawattenknoten. Die alte Abteilung grüsst die neue – also dich.",
+  "schleifchen": "Die Zeitkapsel ist vollständig: Briefe, Fotos und ein Schleifchenknoten. Die alte Abteilung grüsst die neue – also dich."
+ },
+ "Ein verblichenes rot-weisses Halstuch. Es riecht nach Lagerfeuer.": {
+  "foulard": "Ein verblichenes rot-weisses Foulard. Es riecht nach Lagerfeuer.",
+  "krawatte": "Eine verblichene rot-weisse Krawatte. Sie riecht nach Lagerfeuer.",
+  "schleifchen": "Ein verblichenes rot-weisses Schleifchen. Es riecht nach Lagerfeuer."
+ },
+ "Eules Halstuch": {
+  "foulard": "Eules Foulard",
+  "krawatte": "Eules Krawatte",
+  "schleifchen": "Eules Schleifchen"
+ },
+ "Herr Gubler schaut das Foto lange an: ein Bub mit schiefer Krawatte trägt die Laterne über den Grat. «Das bin ja ich …» Er faltet den Plan zusammen. «Parkieren kann man auch beim Bahnhof. Wann ist das Fest?»": {
+  "foulard": "Herr Gubler schaut das Foto lange an: ein Bub mit schiefem Foulard trägt die Laterne über den Grat. «Das bin ja ich …» Er faltet den Plan zusammen. «Parkieren kann man auch beim Bahnhof. Wann ist das Fest?»",
+  "krawatte": "Herr Gubler schaut das Foto lange an: ein Bub mit schiefer Krawatte trägt die Laterne über den Grat. «Das bin ja ich …» Er faltet den Plan zusammen. «Parkieren kann man auch beim Bahnhof. Wann ist das Fest?»",
+  "schleifchen": "Herr Gubler schaut das Foto lange an: ein Bub mit schiefem Schleifchen trägt die Laterne über den Grat. «Das bin ja ich …» Er faltet den Plan zusammen. «Parkieren kann man auch beim Bahnhof. Wann ist das Fest?»"
+ },
+ "Im Lagerbuch steht ein Name: Margrit «Eule» Brunner. Bring ihr das Buch zum alten Pfadiheim am Waldrand. Drinnen liegt noch ihr Halstuch, doch die Tür klemmt seit Jahren. Mit blossen Händen geht da nichts, mit einem langen Hebel schon.": {
+  "foulard": "Im Lagerbuch steht ein Name: Margrit «Eule» Brunner. Bring ihr das Buch zum alten Pfadiheim am Waldrand. Drinnen liegt noch ihr Foulard, doch die Tür klemmt seit Jahren. Mit blossen Händen geht da nichts, mit einem langen Hebel schon.",
+  "krawatte": "Im Lagerbuch steht ein Name: Margrit «Eule» Brunner. Bring ihr das Buch zum alten Pfadiheim am Waldrand. Drinnen liegt noch ihre Krawatte, doch die Tür klemmt seit Jahren. Mit blossen Händen geht da nichts, mit einem langen Hebel schon.",
+  "schleifchen": "Im Lagerbuch steht ein Name: Margrit «Eule» Brunner. Bring ihr das Buch zum alten Pfadiheim am Waldrand. Drinnen liegt noch ihr Schleifchen, doch die Tür klemmt seit Jahren. Mit blossen Händen geht da nichts, mit einem langen Hebel schon."
+ },
+ "In den Farben einer Krawatte.": {
+  "foulard": "In den Farben eines Foulards.",
+  "krawatte": "In den Farben einer Krawatte.",
+  "schleifchen": "In den Farben eines Schleifchens."
+ },
+ "Jacken, Hut und Krawatten.": {
+  "foulard": "Jacken, Hut und Foulards.",
+  "krawatte": "Jacken, Hut und Krawatten.",
+  "schleifchen": "Jacken, Hut und Schleifchen."
+ },
+ "Kostüme, Krawatten und Zelte flicken.": {
+  "foulard": "Kostüme, Foulards und Zelte flicken.",
+  "krawatte": "Kostüme, Krawatten und Zelte flicken.",
+  "schleifchen": "Kostüme, Schleifchen und Zelte flicken."
+ },
+ "Krawatte": {
+  "foulard": "Foulard",
+  "krawatte": "Krawatte",
+  "schleifchen": "Schleifchen"
+ },
+ "Krawatte gestalten": {
+  "foulard": "Foulard gestalten",
+  "krawatte": "Krawatte gestalten",
+  "schleifchen": "Schleifchen gestalten"
+ },
+ "Krawattenleiste": {
+  "foulard": "Foulardleiste",
+  "krawatte": "Krawattenleiste",
+  "schleifchen": "Schleifchenleiste"
+ },
+ "Mein Halstuch … nach all den Jahren. Danke dir!": {
+  "foulard": "Mein Foulard … nach all den Jahren. Danke dir!",
+  "krawatte": "Meine Krawatte … nach all den Jahren. Danke dir!",
+  "schleifchen": "Mein Schleifchen … nach all den Jahren. Danke dir!"
+ },
+ "Mein altes Lagerbuch! Mein Halstuch liegt noch im Heim, aber die Tür klemmt. Stell dir an der Werkbank hinter mir einen Hebel her: 2 Holz genügen, Totholz liegt am Waldrand.": {
+  "foulard": "Mein altes Lagerbuch! Mein Foulard liegt noch im Heim, aber die Tür klemmt. Stell dir an der Werkbank hinter mir einen Hebel her: 2 Holz genügen, Totholz liegt am Waldrand.",
+  "krawatte": "Mein altes Lagerbuch! Meine Krawatte liegt noch im Heim, aber die Tür klemmt. Stell dir an der Werkbank hinter mir einen Hebel her: 2 Holz genügen, Totholz liegt am Waldrand.",
+  "schleifchen": "Mein altes Lagerbuch! Mein Schleifchen liegt noch im Heim, aber die Tür klemmt. Stell dir an der Werkbank hinter mir einen Hebel her: 2 Holz genügen, Totholz liegt am Waldrand."
+ },
+ "Mit einem Halstuch": {
+  "foulard": "Mit einem Foulard",
+  "krawatte": "Mit einer Krawatte",
+  "schleifchen": "Mit einem Schleifchen"
+ },
+ "Pfadi-Krawatte": {
+  "foulard": "Pfadi-Foulard",
+  "krawatte": "Pfadi-Krawatte",
+  "schleifchen": "Pfadi-Schleifchen"
+ },
+ "Pfadikrawatten aus allen Ecken des Landes.": {
+  "foulard": "Pfadifoulards aus allen Ecken des Landes.",
+  "krawatte": "Pfadikrawatten aus allen Ecken des Landes.",
+  "schleifchen": "Pfadischleifchen aus allen Ecken des Landes."
+ },
+ "Sitzt die Krawatte?": {
+  "foulard": "Sitzt das Foulard?",
+  "krawatte": "Sitzt die Krawatte?",
+  "schleifchen": "Sitzt das Schleifchen?"
+ },
+ "So ein Feuer hat das Falkennest lange nicht mehr gesehen. Ab jetzt ist es das Übungsheim für alle, die neu zur Pfadi kommen.\n\nUnd diese Krawatte gehört jetzt dir. Willkommen in der Abteilung Falkennest! Einen Pfadinamen bekommst du auch noch. Aber nicht hier zwischen Tür und Angel: Getauft wird im Lager, im Wald, in der Nacht.": {
+  "foulard": "So ein Feuer hat das Falkennest lange nicht mehr gesehen. Ab jetzt ist es das Übungsheim für alle, die neu zur Pfadi kommen.\n\nUnd dieses Foulard gehört jetzt dir. Willkommen in der Abteilung Falkennest! Einen Pfadinamen bekommst du auch noch. Aber nicht hier zwischen Tür und Angel: Getauft wird im Lager, im Wald, in der Nacht.",
+  "krawatte": "So ein Feuer hat das Falkennest lange nicht mehr gesehen. Ab jetzt ist es das Übungsheim für alle, die neu zur Pfadi kommen.\n\nUnd diese Krawatte gehört jetzt dir. Willkommen in der Abteilung Falkennest! Einen Pfadinamen bekommst du auch noch. Aber nicht hier zwischen Tür und Angel: Getauft wird im Lager, im Wald, in der Nacht.",
+  "schleifchen": "So ein Feuer hat das Falkennest lange nicht mehr gesehen. Ab jetzt ist es das Übungsheim für alle, die neu zur Pfadi kommen.\n\nUnd dieses Schleifchen gehört jetzt dir. Willkommen in der Abteilung Falkennest! Einen Pfadinamen bekommst du auch noch. Aber nicht hier zwischen Tür und Angel: Getauft wird im Lager, im Wald, in der Nacht."
+ },
+ "Staub, Spinnweben und Brombeerranken, die durchs Fenster gewachsen sind. Irgendwo hier muss das Halstuch sein.": {
+  "foulard": "Staub, Spinnweben und Brombeerranken, die durchs Fenster gewachsen sind. Irgendwo hier muss das Foulard sein.",
+  "krawatte": "Staub, Spinnweben und Brombeerranken, die durchs Fenster gewachsen sind. Irgendwo hier muss die Krawatte sein.",
+  "schleifchen": "Staub, Spinnweben und Brombeerranken, die durchs Fenster gewachsen sind. Irgendwo hier muss das Schleifchen sein."
+ },
+ "Warum tragen Pfadis Hemd und Krawatte?": {
+  "foulard": "Warum tragen Pfadis Hemd und Foulard?",
+  "krawatte": "Warum tragen Pfadis Hemd und Krawatte?",
+  "schleifchen": "Warum tragen Pfadis Hemd und Schleifchen?"
+ },
+ "[b]Wie es begann:[/b] 1907 führte Robert Baden-Powell mit rund zwanzig Jungen das erste Pfadilager durch, auf der Insel Brownsea in England. Heute gibt es Pfadis in über 170 Ländern.\n\n[b]Jamboree[/b] heisst das grosse Treffen von Pfadis aus der ganzen Welt. Das erste fand 1920 in London statt.\n\n[b]Die Stufen:[/b] Biber, Wolf, Pfadi, Pio, Rover. Die Biber gibt es nicht überall.\n\n[b]Der Gruss:[/b] Drei Finger sind gestreckt, der Daumen liegt über dem kleinen Finger. Die Stärkeren schützen die Schwächeren. Die Hand gibt man sich mit [b]links,[/b] der Seite des Herzens.\n\n[b]Hemd und Krawatte[/b] zeigen, dass alle dazugehören und gleich viel zählen, egal wer sich was leisten kann.": {
+  "foulard": "[b]Wie es begann:[/b] 1907 führte Robert Baden-Powell mit rund zwanzig Jungen das erste Pfadilager durch, auf der Insel Brownsea in England. Heute gibt es Pfadis in über 170 Ländern.\n\n[b]Jamboree[/b] heisst das grosse Treffen von Pfadis aus der ganzen Welt. Das erste fand 1920 in London statt.\n\n[b]Die Stufen:[/b] Biber, Wolf, Pfadi, Pio, Rover. Die Biber gibt es nicht überall.\n\n[b]Der Gruss:[/b] Drei Finger sind gestreckt, der Daumen liegt über dem kleinen Finger. Die Stärkeren schützen die Schwächeren. Die Hand gibt man sich mit [b]links,[/b] der Seite des Herzens.\n\n[b]Hemd und Foulard[/b] zeigen, dass alle dazugehören und gleich viel zählen, egal wer sich was leisten kann.",
+  "krawatte": "[b]Wie es begann:[/b] 1907 führte Robert Baden-Powell mit rund zwanzig Jungen das erste Pfadilager durch, auf der Insel Brownsea in England. Heute gibt es Pfadis in über 170 Ländern.\n\n[b]Jamboree[/b] heisst das grosse Treffen von Pfadis aus der ganzen Welt. Das erste fand 1920 in London statt.\n\n[b]Die Stufen:[/b] Biber, Wolf, Pfadi, Pio, Rover. Die Biber gibt es nicht überall.\n\n[b]Der Gruss:[/b] Drei Finger sind gestreckt, der Daumen liegt über dem kleinen Finger. Die Stärkeren schützen die Schwächeren. Die Hand gibt man sich mit [b]links,[/b] der Seite des Herzens.\n\n[b]Hemd und Krawatte[/b] zeigen, dass alle dazugehören und gleich viel zählen, egal wer sich was leisten kann.",
+  "schleifchen": "[b]Wie es begann:[/b] 1907 führte Robert Baden-Powell mit rund zwanzig Jungen das erste Pfadilager durch, auf der Insel Brownsea in England. Heute gibt es Pfadis in über 170 Ländern.\n\n[b]Jamboree[/b] heisst das grosse Treffen von Pfadis aus der ganzen Welt. Das erste fand 1920 in London statt.\n\n[b]Die Stufen:[/b] Biber, Wolf, Pfadi, Pio, Rover. Die Biber gibt es nicht überall.\n\n[b]Der Gruss:[/b] Drei Finger sind gestreckt, der Daumen liegt über dem kleinen Finger. Die Stärkeren schützen die Schwächeren. Die Hand gibt man sich mit [b]links,[/b] der Seite des Herzens.\n\n[b]Hemd und Schleifchen[/b] zeigen, dass alle dazugehören und gleich viel zählen, egal wer sich was leisten kann."
+ }
+}

@@ -62,12 +62,11 @@ def spline(points: list, count: int) -> np.ndarray:
     """Weiche Kurve durch die Punkte (Catmull-Rom)."""
     p = np.array(points, dtype=float)
     p = np.concatenate([[2 * p[0] - p[1]], p, [2 * p[-1] - p[-2]]])
-    result = []
-    for s in np.linspace(0, len(points) - 1 - 1e-6, count):
-        i, t = int(s), s - int(s)
-        a, b, c, d = p[i:i + 4]
-        result.append(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
-    return np.array(result)
+    s = np.linspace(0, len(points) - 1 - 1e-6, count)
+    i = s.astype(int)
+    t = (s - i)[:, None]
+    a, b, c, d = p[i], p[i + 1], p[i + 2], p[i + 3]
+    return 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3)
 
 
 def mesh_of(field: Field, low, high, step: float, triangles: int) -> tuple[np.ndarray, np.ndarray]:

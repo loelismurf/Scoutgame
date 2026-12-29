@@ -182,14 +182,37 @@ func test_plot_choice_and_world_sign() -> void:
 	assert_eq((plot.get_node("Mast/Model/FlagTop") as PaletteMesh).swatch, GameData.logo_parts.swatch_at(0))
 
 
-func test_neckerchief_in_department_colors() -> void:
-	var cloth := _player.get_node(NeckerchiefPainter.NODE_PATH) as PaletteMesh
-	_found()
+func test_tie_shows_the_department_pattern() -> void:
+	var visual := _player.get_node("Visual") as PlayerVisual
+	Client.department_changed.emit()                      # die Abteilung des vorigen Tests ist weg
+	assert_eq(visual.tie_pattern, {}, "ohne Abteilung: Standard")
+	var department: Department = _found()
 	await wait_process_frames(2)
-	assert_eq(cloth.swatch, GameData.logo_parts.swatch_at(0), "Krawatte in Abteilungsfarbe")
+	assert_eq(visual.tie_pattern, Department.ties_from_colors(department.tie_colors)["members"], "ohne eigenes Muster: Farben der Fahne")
 	Server.departments.request_leave(LEADER)
 	await wait_process_frames(2)
-	assert_eq(cloth.swatch, NeckerchiefPainter.DEFAULT_SWATCH, "ohne Abteilung: Standard")
+	assert_eq(visual.tie_pattern, {}, "ausgetreten: wieder Standard")
+
+
+func test_leaders_can_wear_their_own_tie() -> void:
+	var members: Dictionary = TiePattern.plain(Color.RED)
+	var leaders: Dictionary = TiePattern.plain(Color.BLUE)
+	var settings: Dictionary = _settings("Pfadi Bergfalken")
+	settings["ties"] = {"members": members, "leaders": leaders}
+	assert_true(Server.departments.request_found(LEADER, settings).ok)
+	var department: Department = Server.departments.of_account("acc_leader")
+	Server.departments.request_join(2, department.id)
+	assert_eq(department.tie_of("acc_leader"), leaders)
+	assert_eq(department.tie_of("acc_2"), members)
+	settings["ties"] = {"members": members, "leaders": {}}
+	assert_true(Server.departments.request_update_settings(LEADER, department.version, settings).ok)
+	assert_eq(department.tie_of("acc_leader"), members, "nur ein Muster: alle tragen dasselbe")
+	assert_eq(Department.from_dict(JSON.parse_string(JSON.stringify(department.to_dict()))).ties, department.ties, "übersteht Speichern und Laden")
+	for wrong: Variant in [{}, "rot", {"members": {}}, {"members": members, "leaders": {"layout": 99}}]:
+		settings["ties"] = wrong
+		assert_false(Server.departments.request_update_settings(LEADER, department.version, settings).ok, "abgelehnt: %s" % str(wrong))
+	settings["ties"] = {"members": leaders, "leaders": {}}
+	assert_false(Server.departments.request_update_settings(2, department.version, settings).ok, "Mitglieder gestalten keine Krawatte")
 
 
 func test_inactive_leader_election() -> void:

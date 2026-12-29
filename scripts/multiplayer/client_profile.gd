@@ -31,6 +31,17 @@ static func get_look() -> CharacterLook:
 	return CharacterLook.from_dict(saved if saved is Dictionary else {})
 
 
+## Wort für die Pfadikrawatte (TieWords.WORDS), leer = noch nicht gewählt.
+static func get_tie_word() -> String:
+	return String(load_profile().get("tie_word", ""))
+
+
+static func set_tie_word(word: String) -> void:
+	var profile: Dictionary = load_profile()
+	profile["tie_word"] = word
+	_write(profile)
+
+
 ## Hat diese Person ihre Figur schon einmal gestaltet? Sonst zeigt das Startmenü den CharacterCreator.
 static func has_look() -> bool:
 	return load_profile().get("look") is Dictionary

@@ -24,9 +24,32 @@
 [ext_resource type="Texture2D" path="res://assets/icons/looks/hair_seitenzopf.png" id="hair_seitenzopf"]
 [ext_resource type="Texture2D" path="res://assets/icons/looks/hair_zwei_zoepfe.png" id="hair_zwei_zoepfe"]
 [ext_resource type="Texture2D" path="res://assets/icons/looks/hair_dutt.png" id="hair_dutt"]
+[ext_resource type="Texture2D" path="res://assets/icons/looks/hair_stoppeln.png" id="hair_stoppeln"]
+[ext_resource type="Texture2D" path="res://assets/icons/looks/hair_undercut.png" id="hair_undercut"]
+[ext_resource type="Texture2D" path="res://assets/icons/looks/hair_iro.png" id="hair_iro"]
+[ext_resource type="Texture2D" path="res://assets/icons/looks/hair_tolle.png" id="hair_tolle"]
+[ext_resource type="Texture2D" path="res://assets/icons/looks/hair_nach_hinten.png" id="hair_nach_hinten"]
+[ext_resource type="Texture2D" path="res://assets/icons/looks/hair_mittelscheitel.png" id="hair_mittelscheitel"]
+[ext_resource type="Texture2D" path="res://assets/icons/looks/hair_pilzkopf.png" id="hair_pilzkopf"]
+[ext_resource type="Texture2D" path="res://assets/icons/looks/hair_schulterlang.png" id="hair_schulterlang"]
+[ext_resource type="Texture2D" path="res://assets/icons/looks/hair_lang_glatt.png" id="hair_lang_glatt"]
+[ext_resource type="Texture2D" path="res://assets/icons/looks/hair_lange_locken.png" id="hair_lange_locken"]
+[ext_resource type="Texture2D" path="res://assets/icons/looks/hair_afro.png" id="hair_afro"]
+[ext_resource type="Texture2D" path="res://assets/icons/looks/hair_krause.png" id="hair_krause"]
+[ext_resource type="Texture2D" path="res://assets/icons/looks/hair_halboffen.png" id="hair_halboffen"]
+[ext_resource type="Texture2D" path="res://assets/icons/looks/hair_zwei_schwaenze.png" id="hair_zwei_schwaenze"]
+[ext_resource type="Texture2D" path="res://assets/icons/looks/hair_zwei_duttli.png" id="hair_zwei_duttli"]
+[ext_resource type="Texture2D" path="res://assets/icons/looks/hair_tiefer_dutt.png" id="hair_tiefer_dutt"]
+[ext_resource type="Texture2D" path="res://assets/icons/looks/hair_hochknoten.png" id="hair_hochknoten"]
+[ext_resource type="Texture2D" path="res://assets/icons/looks/hair_bauernzopf.png" id="hair_bauernzopf"]
+[ext_resource type="Texture2D" path="res://assets/icons/looks/hair_zopfkrone.png" id="hair_zopfkrone"]
+[ext_resource type="Texture2D" path="res://assets/icons/looks/hair_cornrows.png" id="hair_cornrows"]
+[ext_resource type="Texture2D" path="res://assets/icons/looks/hair_dreadlocks.png" id="hair_dreadlocks"]
 
 [resource]
 script = ExtResource("1_script")
+gender_names = Array[String](["Männlich", "Weiblich", "Divers"])
+gender_builds = Array[float]([1.0, -1.0, 0.0])
 body_names = Array[String](["Schmal", "Mittel", "Kräftig"])
 body_shapes = Array[float]([0.0, 0.5, 1.0])
 face_icons = Array[Texture2D]([ExtResource("face_1"), ExtResource("face_2"), ExtResource("face_3"), ExtResource("face_4"), ExtResource("face_5"), ExtResource("face_6"), ExtResource("face_7"), ExtResource("face_8"), ExtResource("face_9"), ExtResource("face_10")])
@@ -34,10 +57,12 @@ face_skins = Array[ShaderMaterial]([ExtResource("skin_m"), ExtResource("skin_f")
 face_brows = Array[int]([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
 skin_colors = Array[Color]([Color(0.937, 0.733, 0.573, 1), Color(0.884, 0.648, 0.466, 1), Color(0.803, 0.569, 0.386, 1), Color(0.68, 0.467, 0.301, 1), Color(0.534, 0.362, 0.239, 1), Color(0.395, 0.263, 0.178, 1), Color(0.27, 0.174, 0.123, 1)])
 eye_colors = Array[Color]([Color(1, 1, 1, 0), Color(0.33, 0.17, 0.08, 1), Color(0.55, 0.34, 0.13, 1), Color(0.36, 0.43, 0.16, 1), Color(0.18, 0.47, 0.27, 1), Color(0.24, 0.5, 0.72, 1), Color(0.45, 0.53, 0.58, 1)])
-hair_ids = Array[String](["wuschel", "kurz", "gescheitelt", "locken", "wellen", "bob", "pferdeschwanz", "tiefer_zopf", "seitenzopf", "zwei_zoepfe", "dutt"])
-hair_names = Array[String](["Wuschelkopf", "Kurz", "Gescheitelt", "Locken", "Lange Haare", "Pagenschnitt", "Pferdeschwanz", "Tiefer Pferdeschwanz", "Seitenzopf", "Zwei Zöpfe", "Dutt"])
-hair_icons = Array[Texture2D]([ExtResource("hair_wuschel"), ExtResource("hair_kurz"), ExtResource("hair_gescheitelt"), ExtResource("hair_locken"), ExtResource("hair_wellen"), ExtResource("hair_bob"), ExtResource("hair_pferdeschwanz"), ExtResource("hair_tiefer_zopf"), ExtResource("hair_seitenzopf"), ExtResource("hair_zwei_zoepfe"), ExtResource("hair_dutt")])
+hair_ids = Array[String](["wuschel", "kurz", "gescheitelt", "locken", "wellen", "bob", "pferdeschwanz", "tiefer_zopf", "seitenzopf", "zwei_zoepfe", "dutt", "stoppeln", "undercut", "iro", "tolle", "nach_hinten", "mittelscheitel", "pilzkopf", "schulterlang", "lang_glatt", "lange_locken", "afro", "krause", "halboffen", "zwei_schwaenze", "zwei_duttli", "tiefer_dutt", "hochknoten", "bauernzopf", "zopfkrone", "cornrows", "dreadlocks"])
+hair_names = Array[String](["Wuschelkopf", "Kurz", "Gescheitelt", "Locken", "Lange Haare", "Pagenschnitt", "Pferdeschwanz", "Tiefer Pferdeschwanz", "Seitenzopf", "Zwei Zöpfe", "Dutt", "Stoppeln", "Undercut", "Irokese", "Tolle", "Nach hinten gekämmt", "Mittelscheitel", "Pilzkopf", "Schulterlang", "Lang und glatt", "Lange Locken", "Afro", "Kurze Krause", "Halb offen", "Zwei Schwänzchen", "Zwei Duttli", "Tiefer Dutt", "Hochknoten", "Bauernzopf", "Zopfkrone", "Cornrows", "Dreadlocks"])
+hair_icons = Array[Texture2D]([ExtResource("hair_wuschel"), ExtResource("hair_kurz"), ExtResource("hair_gescheitelt"), ExtResource("hair_locken"), ExtResource("hair_wellen"), ExtResource("hair_bob"), ExtResource("hair_pferdeschwanz"), ExtResource("hair_tiefer_zopf"), ExtResource("hair_seitenzopf"), ExtResource("hair_zwei_zoepfe"), ExtResource("hair_dutt"), ExtResource("hair_stoppeln"), ExtResource("hair_undercut"), ExtResource("hair_iro"), ExtResource("hair_tolle"), ExtResource("hair_nach_hinten"), ExtResource("hair_mittelscheitel"), ExtResource("hair_pilzkopf"), ExtResource("hair_schulterlang"), ExtResource("hair_lang_glatt"), ExtResource("hair_lange_locken"), ExtResource("hair_afro"), ExtResource("hair_krause"), ExtResource("hair_halboffen"), ExtResource("hair_zwei_schwaenze"), ExtResource("hair_zwei_duttli"), ExtResource("hair_tiefer_dutt"), ExtResource("hair_hochknoten"), ExtResource("hair_bauernzopf"), ExtResource("hair_zopfkrone"), ExtResource("hair_cornrows"), ExtResource("hair_dreadlocks")])
 hair_colors = Array[Color]([Color(0.165, 0.122, 0.106, 1), Color(0.29, 0.188, 0.133, 1), Color(0.427, 0.271, 0.149, 1), Color(0.576, 0.376, 0.184, 1), Color(0.78, 0.604, 0.333, 1), Color(0.878, 0.757, 0.518, 1), Color(0.643, 0.282, 0.122, 1), Color(0.42, 0.42, 0.431, 1), Color(0.541, 0.184, 0.235, 1), Color(0.184, 0.365, 0.451, 1)])
-slots = Array[StringName]([&"oberteil", &"unterteil", &"schuhe", &"kopf", &"ruecken", &"hals", &"brust", &"augen", &"handgelenk"])
-slot_names = Array[String](["Oberteil", "Unterteil", "Schuhe", "Kopf", "Rücken", "Hals", "Brust", "Augen", "Handgelenk"])
-required_slots = Array[StringName]([&"oberteil", &"unterteil", &"schuhe"])
+cloth_colors = Array[Color]([Color(1, 1, 1, 0), Color(0.09, 0.09, 0.1, 1), Color(0.33, 0.34, 0.36, 1), Color(0.8, 0.78, 0.74, 1), Color(0.62, 0.52, 0.36, 1), Color(0.34, 0.22, 0.13, 1), Color(0.1, 0.15, 0.3, 1), Color(0.22, 0.38, 0.6, 1), Color(0.12, 0.42, 0.45, 1), Color(0.17, 0.3, 0.17, 1), Color(0.4, 0.44, 0.22, 1), Color(0.55, 0.12, 0.12, 1), Color(0.78, 0.36, 0.12, 1), Color(0.82, 0.62, 0.16, 1), Color(0.42, 0.22, 0.45, 1), Color(0.8, 0.46, 0.55, 1)])
+lens_colors = Array[Color]([Color(1, 1, 1, 0), Color(0.85, 0.92, 0.95, 0.12), Color(0.05, 0.05, 0.05, 0.7), Color(0.28, 0.16, 0.07, 0.6), Color(0.13, 0.24, 0.13, 0.6), Color(0.12, 0.3, 0.62, 0.52), Color(0.1, 0.52, 0.56, 0.48), Color(0.88, 0.7, 0.12, 0.45), Color(0.92, 0.42, 0.1, 0.5), Color(0.78, 0.12, 0.14, 0.48), Color(0.86, 0.38, 0.58, 0.45), Color(0.46, 0.24, 0.66, 0.5)])
+slots = Array[StringName]([&"oberteil", &"unterteil", &"guertel", &"schuhe", &"kopf", &"ruecken", &"hals", &"brust", &"augen", &"handgelenk"])
+slot_names = Array[String](["Oberteil", "Unterteil", "Gürtel", "Schuhe", "Kopf", "Rücken", "Hals", "Brust", "Augen", "Handgelenk"])
+required_slots = Array[StringName]([&"oberteil", &"unterteil", &"guertel", &"schuhe"])

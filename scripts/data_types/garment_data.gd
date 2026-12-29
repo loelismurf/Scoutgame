@@ -23,6 +23,17 @@ extends Resource
 @export_range(0.0, 1.0) var flattens_hair: float = 0.0
 ## Stiefel: Lange Hosen stecken im Schaft.
 @export var tucks_trousers: bool = false
+## Fällt über den Hosenbund: Ein Gürtel darunter wird nicht gezeichnet.
+@export var covers_belt: bool = false
+
+@export_group("Farbe wählen")
+## Was sich umfärben lässt: leer = nichts, «cloth» = Stoff (LookOptions.cloth_colors), «lens» = Brillenglas (lens_colors).
+@export var dye: String = ""
+## Stoff: mittlere Helligkeit, wie er gemalt ist (gemessen mit tools/looks/measure_dye_tones.gd). So bleiben Falten beim Färben erhalten.
+@export_range(0.01, 1.0) var dye_tone: float = 0.2
+## Glas ohne gewählte Farbe.
+@export var lens_color: Color = Color(0.85, 0.92, 0.95, 0.12)
+@export_group("")
 
 @export_group("Kaufen")
 ## Preis in Batzen. Welcher Laden es führt, steht in ShopData.garments_for_sale. 0 = nicht zu kaufen.

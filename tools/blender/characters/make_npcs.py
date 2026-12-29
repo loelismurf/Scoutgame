@@ -220,11 +220,11 @@ def make(name: str, outfit: Outfit, wardrobe: Wardrobe) -> None:
     if hat is not None:
         hm.under_hat(hair, hat)
         objects.append(hat)
-    for extra in outfit.extras:
+    for extra in [part for name in outfit.extras for part in ((name, name + "_glas") if name == "brille" else (name,))]:
         obj = from_kit(extra)
         if extra == "fernglas":
             obj = hm.hang_binoculars(obj, body, garments)
-        elif extra != "brille":
+        elif not extra.startswith("brille"):
             hm.lay_over(obj, garments, 0.004, spread=0.03)
         objects.append(obj)
     skin, soft = objects[0], [*garments]

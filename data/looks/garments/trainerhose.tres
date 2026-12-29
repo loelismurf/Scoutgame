@@ -12,3 +12,5 @@ slot = &"unterteil"
 order = 13
 hides = Array[String](["Body_Legs"])
 price = 90
+dye = "cloth"
+dye_tone = 0.108

@@ -60,6 +60,7 @@ func _start_program() -> void:
 	if profile.is_valid_identifier():
 		ClientProfile.path_override = "user://profile_%s.json" % profile
 	Network.player_name = ClientProfile.get_player_name()
+	TieWords.apply()
 	var problem: String = _start_from_command_line(OS.get_cmdline_user_args())
 	if problem == "":
 		return  # Szenenwechsel läuft

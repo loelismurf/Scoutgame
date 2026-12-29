@@ -27,6 +27,7 @@ from mathutils.kdtree import KDTree
 from person import Face, Look, Person
 
 SKIN, HAIR, CLOTHES = "player_skin", "player_hair", "player_clothes"
+LENS, SCARF = "player_lens", "player_scarf"               # Brillengläser und Krawatte: Farbe und Muster setzt das Spiel
 TRIM, EMBLEM = "player_uniform_trim", "player_uniform_emblem"      # Farbe und Bild setzt das Spiel je Stufe
 CELLS: dict[str, dict] = json.loads((mx.REPO_ROOT / "tools/blender/characters/player_cells.json").read_text(encoding="utf-8"))
 ATLAS: tuple[int, int] = ps.CLOTHES_ATLAS
@@ -215,7 +216,9 @@ class PlayerKit(Person):
     def torso(self, y: float, ease: float = 0.0) -> np.ndarray:
         """Ring um den Rumpf in Zeile y (29 Ecken, 0 = rechts im Bild, 7 = vorn), «ease» Pixel Luft."""
         grid = self.torso_grid
-        ring = np.array([[np.interp(y, self.torso_ys, grid[:, k, c]) for c in range(3)] for k in range(grid.shape[1])])
+        row = float(np.interp(y, self.torso_ys, np.arange(len(grid))))
+        low = min(int(row), len(grid) - 2)
+        ring = grid[low] * (1 - row + low) + grid[low + 1] * (row - low)
         ring[:, 1] = y
         away = ring * np.array([1.0, 0.0, 1.0])
         return ring + away / np.maximum(np.linalg.norm(away, axis=1, keepdims=True), 1e-6) * ease

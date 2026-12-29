@@ -1,5 +1,5 @@
 # Abteilungsfenster (Taste G, Abteilungstafel, Materiallager).
-#   ohne Abteilung → Verzeichnis (beitreten) und Gründen (Name, Logo-Editor, Krawattenfarben, Beschreibung)
+#   ohne Abteilung → Verzeichnis (beitreten) und Gründen (Name, Logo-Editor, Fahne, Krawatteneditor, Beschreibung)
 #   mit Abteilung  → Übersicht, Mitglieder (Anfragen, Rollen), Lager, Protokoll, Einstellungen
 # Alles geht als Anfrage an den Server (Client.guild); das Fenster zeigt nur den Zustand.
 class_name GuildPanel
@@ -26,6 +26,8 @@ var page: String = ""
 var draft: Dictionary = {}
 ## Seiten Kleingruppen, Kalender und Abstimmungen
 var _life: GuildLifePages
+## Der Krawatteneditor ist offen (statt Gründen oder Einstellungen).
+var _edits_tie: bool = false
 
 
 func _ready() -> void:
@@ -39,19 +41,20 @@ func _ready() -> void:
 
 
 func _refresh_if_visible() -> void:
-	if visible:
+	if visible and not _edits_tie:  # beim Malen würde ein Neuaufbau den Pinsel aus der Hand nehmen
 		refresh()
 
 
 ## Seite wählen (Tafel → Übersicht, Materiallager → Lager). Auch für Tests.
 func show_page(new_page: String) -> void:
 	page = new_page
+	_edits_tie = false
 	refresh()
 
 
 func reset_draft() -> void:
 	draft = {"name": "", "description": "", "logo": {"shape": 0, "pattern": 1, "symbol": 0, "colors": [2, 4, 3]},
-		"tie_colors": [2, 4], "focus": GameData.logo_parts.focuses[0], "open": true}
+		"tie_colors": [2, 4], "ties": Department.ties_from_colors([2, 4]), "focus": GameData.logo_parts.focuses[0], "open": true}
 
 
 func refresh() -> void:
@@ -119,10 +122,13 @@ func _show_editor(founding: bool) -> void:
 	var department: Department = Client.get_department()
 	if not founding and department != null and draft.get("_from", "") != department.id:
 		draft = {"_from": department.id, "description": department.description, "logo": department.logo.duplicate(true),
-			"tie_colors": department.tie_colors.duplicate(), "focus": department.focus, "open": department.open}
+			"tie_colors": department.tie_colors.duplicate(), "ties": department.ties.duplicate(true), "focus": department.focus, "open": department.open}
 	var state: PlayerState = Client.get_state()
 	if founding and state != null and state.progression.get_stat("story_chapter") < GameData.guilds.found_after_chapter:
 		add_content(make_label(tr("Eine Abteilung gründen kannst du nach Kapitel %d der Geschichte. Beitreten geht schon jetzt.") % GameData.guilds.found_after_chapter, 17))
+		return
+	if _edits_tie:
+		_show_tie_editor()
 		return
 	var parts: LogoParts = GameData.logo_parts
 	var columns := HBoxContainer.new()
@@ -131,6 +137,19 @@ func _show_editor(founding: bool) -> void:
 	var logo_view := LogoView.new(draft["logo"], 140)
 	preview.add_child(logo_view)
 	preview.add_child(make_label("Krawatte", 15))
+	var tie_views := HBoxContainer.new()
+	for pattern: Dictionary in [draft["ties"]["members"], draft["ties"]["leaders"]]:
+		if not pattern.is_empty():
+			tie_views.add_child(TieView.new(pattern, 68.0 if not (draft["ties"]["leaders"] as Dictionary).is_empty() else 140.0))
+	preview.add_child(tie_views)
+	var design := Button.new()
+	design.name = "DesignTie"
+	design.text = "Krawatte gestalten"
+	design.pressed.connect(func() -> void:
+		_edits_tie = true
+		refresh())
+	preview.add_child(design)
+	preview.add_child(make_label("Fahne", 15))
 	var tie_row := HBoxContainer.new()
 	for slot: int in 2:
 		tie_row.add_child(_color_button(draft["tie_colors"], slot))
@@ -170,10 +189,6 @@ func _show_editor(founding: bool) -> void:
 	open_box.text = "Offen (ohne Anfrage beitreten)"
 	open_box.button_pressed = draft["open"]
 	open_box.toggled.connect(func(on: bool) -> void: draft["open"] = on)
-	open_box.add_theme_color_override("font_color", Color(0.2, 0.12, 0.06))
-	open_box.add_theme_color_override("font_pressed_color", Color(0.2, 0.12, 0.06))
-	open_box.add_theme_color_override("font_hover_color", Color(0.35, 0.22, 0.1))
-	open_box.add_theme_color_override("font_hover_pressed_color", Color(0.35, 0.22, 0.1))
 	color_row.add_child(open_box)
 	form.add_child(color_row)
 	var description := LineEdit.new()
@@ -207,6 +222,14 @@ func _show_editor(founding: bool) -> void:
 			Client.guild("settings", [department.version, settings]))
 	add_content(submit)
 	add_content(make_label("Kein Bild-Upload: Logos entstehen nur aus diesen Bausteinen. Namen und Texte prüft der Server (keine persönlichen Daten).", 13))
+
+
+func _show_tie_editor() -> void:
+	var editor := TieEditor.new(draft["ties"])
+	editor.closed.connect(func() -> void:
+		_edits_tie = false
+		refresh())
+	add_content(editor)
 
 
 func _cycle_button(pattern: String, options: Array, target: Dictionary, key: String) -> Button:

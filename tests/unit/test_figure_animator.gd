@@ -69,9 +69,13 @@ func test_loops_and_skeleton() -> void:
 
 
 func test_neckerchief_is_paintable() -> void:
-	var cloth := _visual.get_node(NeckerchiefPainter.CLOTH_PATH) as PaletteMesh
-	assert_not_null(cloth, "Halstuch ist ein PaletteMesh")
-	assert_eq(cloth.swatch, NeckerchiefPainter.DEFAULT_SWATCH)
+	var cloth := _visual.get_node(PlayerVisual.SKELETON_PATH).get_node(PlayerVisual.TIE_MESH) as MeshInstance3D
+	var texture := func() -> Texture2D: return (cloth.material_override as ShaderMaterial).get_shader_parameter(&"tie_texture")
+	assert_eq(texture.call(), TiePattern.texture_of(PlayerVisual.get_plain_tie()), "am Anfang einfarbig")
+	var pattern: Dictionary = TiePattern.plain(Color.BLUE)
+	(_visual as PlayerVisual).tie_pattern = pattern
+	assert_eq(texture.call(), TiePattern.texture_of(pattern))
+	(_visual as PlayerVisual).tie_pattern = {}
 
 
 func test_action_with_tool_until_time_is_up() -> void:

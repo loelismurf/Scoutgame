@@ -13,7 +13,7 @@ import player_sculpt as sculpt
 import player_shape as ps
 import scarf_knot
 from house_shapes import paint
-from player_kit import CELLS, CLOTHES, EMBLEM, TRIM, WHITE_CELL, WRIST_FREE, Piece, PlayerKit, Zone, cell, denser
+from player_kit import CELLS, CLOTHES, LENS, SCARF, EMBLEM, TRIM, WHITE_CELL, WRIST_FREE, Piece, PlayerKit, Zone, cell, denser
 
 INSIDE: ms.Color = (0.16, 0.16, 0.16)
 STRAP = paint(0.24, 0.25, 0.25)
@@ -470,41 +470,229 @@ class Bottom:
     outer: tuple[float, float] = (0.485, 0.43)
     end: float = 777.0
     legs: tuple[tuple[float, float], ...] = ((479, 42), (566, 35), (620, 31), (700, 28), (777, 25))   # halbe Breite in Zeile y
+    picture: str = ""                                # Bildausschnitt eines anderen Stücks (leer = eigener)
+    picture_end: float = 777.0                       # Zeile, bei der das Bild aufhört
+    pockets: bool = False                            # aufgesetzte Taschen am Oberschenkel
+    cord: bool = False                               # Kordel am Bund
 
 
+LONG: dict = {"picture": "wanderhose_lang"}
+DENIM: dict = {"picture": "jeans", "crotch": 0.265, "inner": (0.004, 0.105), "outer": (0.485, 0.455)}
+SHORTS: dict = {"picture": "wanderhose_kurz", "crotch": 0.52, "inner": (0.004, 0.05), "outer": (0.48, 0.485), "picture_end": 575}
 BOTTOMS: dict[str, Bottom] = {
     "wanderhose_lang": Bottom(),
     "jeans": Bottom(crotch=0.265, inner=(0.004, 0.105), outer=(0.485, 0.455), legs=((479, 42), (566, 35), (620, 31), (700, 29), (777, 28))),
     "trainerhose": Bottom(crotch=0.30, inner=(0.004, 0.11), outer=(0.485, 0.46), end=774,
                           legs=((479, 42), (566, 36), (620, 32), (700, 28), (748, 29), (760, 24), (774, 23))),
-    "wanderhose_kurz": Bottom(crotch=0.52, inner=(0.004, 0.05), outer=(0.48, 0.485), end=575, legs=((479, 42), (575, 41))),
+    "wanderhose_kurz": Bottom(crotch=0.52, inner=(0.004, 0.05), outer=(0.48, 0.485), end=575, picture_end=575, legs=((479, 42), (575, 41))),
     "latzhose": Bottom(waist=0.295, crotch=0.485, inner=(0.004, 0.105), outer=(0.485, 0.47),
                        legs=((479, 43), (566, 38), (620, 34), (700, 31), (777, 29))),
+    # Umfärbbare Schnitte: Sie benutzen das Bild eines anderen Stücks, die Farbe kommt im Spiel dazu (GarmentData.dye).
+    "cargohose": Bottom(**LONG, pockets=True, legs=((479, 44), (566, 40), (620, 37), (700, 34), (777, 31))),
+    "chino": Bottom(**LONG, legs=((479, 41), (566, 32), (620, 28), (700, 24), (777, 21))),
+    "leggings": Bottom(picture="trainerhose", crotch=0.30, outer=(0.485, 0.46), end=765,
+                       legs=((479, 36), (566, 29), (620, 25), (700, 19), (765, 15))),
+    "schlaghose": Bottom(**DENIM, legs=((479, 41), (566, 32), (620, 29), (700, 34), (777, 43))),
+    "dreiviertelhose": Bottom(**LONG, end=690, legs=((479, 42), (566, 36), (620, 33), (690, 31))),
+    "sportshorts": Bottom(**SHORTS, end=545, cord=True, legs=((479, 43), (545, 45))),
+    "badeshorts": Bottom(**SHORTS, end=572, cord=True, legs=((479, 43), (572, 46))),
 }
 WAIST_Y: float = 396.0
+CROTCH_CLEAR: float = 0.014                          # so weit bleibt der Schritt über der Lücke zwischen den Beinen der Vorlage (sonst heller Fleck)
+CROTCH_ROWS: float = 58.0                            # über so viele Bildzeilen werden aus der Hüfte zwei runde Beine
 
 
 def bottoms(kit: PlayerKit) -> list[Piece]:
     pieces = []
     for name, spec in BOTTOMS.items():
         piece = Piece(kit, name, CLOTHES)
-        _hips(kit, piece, name, spec)
+        edge = _hips(kit, piece, name, spec)
         for side in (-1, 1):
-            _trouser_leg(kit, piece, name, spec, side)
+            _trouser_leg(kit, piece, name, spec, side, edge)
         if name == "latzhose":
             _bib(kit, piece)
+        if spec.cord:
+            _cord(kit, piece)
         pieces.append(piece)
-    skirt = Piece(kit, "wanderrock", CLOTHES).zone(_skirt_zone(kit, 585))
-    ys = np.concatenate([[WAIST_Y], np.linspace(410, 590, 13)])
-    points = np.array([kit.torso(y, -2) if y < 412 else _skirt_ring(kit, y, 0, 0.58) for y in ys])
-    across, _ = _across(28)
-    v = np.interp(ys, [WAIST_Y, 590], [0.012, 0.985])
+    return pieces + [_skirt(kit, name, spec) for name, spec in SKIRTS.items()]
+
+
+def _hips(kit: PlayerKit, piece: Piece, name: str, spec: Bottom) -> np.ndarray:
+    """Hose vom Bund bis zum Schritt. Ergibt die unterste Reihe: Dort gehen die Beine ohne Naht weiter."""
+    split = float(kit.sheet.split)
+    ys = np.linspace(WAIST_Y, split, 9)
+    wide = [9.0, 9.0, 3.0] if name == "latzhose" else [-2.5, -2.5, 0.0]      # die Latzhose sitzt über dem Hemd
+    points = np.array([kit.torso(y, float(np.interp(y, [WAIST_Y, 422, 462], wide))) for y in ys])
+    points = denser(denser(points, 0), 1, closed=True)
+    ys = points[:, 0, 1]
+    across, _ = _across(points.shape[1] - 1)
+    v = np.interp(ys, [WAIST_Y, split], [spec.waist, spec.crotch - CROTCH_CLEAR])
+    waist_half = 0.40 if name == "latzhose" or spec.picture_end < 600 else 0.30
+    x = 0.5 + np.interp(v, [spec.waist, spec.crotch], [waist_half, spec.outer[0]])[:, None] * across[None, :]
+    piece.zone(kit.torso_zone())
+    _wrap(spec.picture or name, x, x, v, piece, points, caps=(True, False), finer=False)
+    return points[-1]
+
+
+def _leg_below_crotch(kit: PlayerKit, side: int, split: float) -> Zone:
+    """Wie leg_zone, aber am Schritt noch genau wie der Rumpf: Sonst passen Hüfte und Beine dort nicht aufeinander und es bleibt ein Loch."""
+    leg, torso = kit.leg_zone(side), kit.torso_zone()
+
+    def shift(p: np.ndarray) -> np.ndarray:
+        t = float(np.clip((p[1] - split - 8) / (CROTCH_ROWS - 8), 0, 1))
+        t = t * t * (3 - 2 * t)
+        return torso.shift(p) * (1 - t) + leg.shift(p) * t
+    return Zone(leg.weights, shift)
+
+
+def _trouser_leg(kit: PlayerKit, piece: Piece, name: str, spec: Bottom, side: int, edge: np.ndarray) -> None:
+    """Ein Hosenbein. Es beginnt genau an der Kante der Hüfte (edge) und einem Steg, der zwischen den Beinen von hinten nach vorn
+    führt und beiden Beinen gehört. Darunter wird der Querschnitt nach und nach rund. So gibt es im Schritt keinen Saum."""
+    split = float(kit.sheet.split)
+    quarter = (len(edge) - 1) // 4                           # Ecke 0 = rechts im Bild, quarter = vorn, 3 · quarter = hinten
+    order = [quarter - i for i in range(2 * quarter + 1)] if side > 0 else [quarter + i for i in range(2 * quarter + 1)]
+    outside = edge[:-1][np.array(order) % (len(edge) - 1)]   # von vorn über die Aussenseite nach hinten
+    inside = 12                                              # Abschnitte auf der Innenseite, von hinten nach vorn
+    share = np.linspace(0, 1, inside + 1)[1:, None]
+    bridge = outside[-1] + (outside[0] - outside[-1]) * share
+    bridge[:, 1] += 7 * np.sin(share[:, 0] * math.pi)
+    first = np.concatenate([outside, bridge])                # geschlossener Ring: Die letzte Ecke ist wieder die erste
+    turn = np.radians(np.concatenate([np.linspace(90, -90, len(outside)), np.linspace(-90, -270, inside + 1)[1:]]))      # 0 = aussen
+    low = np.linspace(split + CROTCH_ROWS, spec.end, max(int((spec.end - split - CROTCH_ROWS) / 7), 3))
+    ys = np.concatenate([np.linspace(split, split + CROTCH_ROWS, 9)[:-1], low])
+    marks = np.array(spec.legs)
+    half = np.interp(ys, marks[:, 0], marks[:, 1])
+    deep = np.interp(ys, [445, 485, 566, 620, 700, 777], [38, 47, 42, 34, 31, 28]) + np.interp(ys, [566, 700], [0, 1.0]) * (half - 27).clip(0) * 0.6
+    if name == "leggings":
+        deep = np.minimum(deep, half * 1.12)
+    soft = np.clip((ys - split) / CROTCH_ROWS, 0, 1)
+    soft = soft * soft * (3 - 2 * soft)
+
+    def ring(y: float, wide: float, thick: float) -> np.ndarray:
+        c, s, power = np.cos(turn), np.sin(turn), 2 / 2.15
+        return np.stack([side * (kit.leg_center(y) + np.sign(c) * np.abs(c) ** power * wide), np.full_like(c, y),
+                         kit.leg_depth(y) + np.sign(s) * np.abs(s) ** power * thick], axis=1)
+
+    points = []
+    for y, wide, thick, t in zip(ys, half, deep, soft):
+        started = first + np.array([0.0, y - split, 0.0]) * np.where(first[:, 1:2] > split, 1 - t, 1.0)
+        points.append(started * (1 - t) + ring(y, wide, thick) * t)
+    points = np.array(points)
+    if spec.end > 600 and name != "leggings":                # Stauchfalten in der Kniekehle und über dem Schuh
+        behind = np.clip(-np.sin(turn), 0, 1)
+        for i, y in enumerate(ys):
+            fold = 1.1 * math.exp(-((y - 604) / 26) ** 2) * math.sin(y * 0.33) * (0.3 + 0.7 * behind)
+            fold = fold + 1.2 * math.exp(-((y - 742) / 24) ** 2) * np.sin(y * 0.40 + 1.2 * np.sin(turn))
+            points[i, :, 0] += side * np.cos(turn) * fold
+            points[i, :, 2] += np.sin(turn) * fold
+
+    # Bild: f läuft vorn wie hinten von der Innenseite (0) zur Aussenseite (1).
+    v = np.interp(ys, [split, split + CROTCH_ROWS, spec.picture_end],
+                  [spec.crotch - CROTCH_CLEAR, np.interp(split + CROTCH_ROWS, [split, spec.picture_end], [spec.crotch, 0.985]), 0.985])
+    t = np.clip((ys - split) / (spec.picture_end - split), 0, 1)
+    if spec.picture_end > 600:                               # im Bild weitet sich der Zwischenraum bis zum Knie
+        near = np.interp(t, [0, 0.45, 1], [spec.inner[0], spec.inner[1] * 0.75, spec.inner[1]])
+    else:
+        near = np.interp(t, [0, 1], spec.inner)
+    near, far = near + 0.012, np.interp(t, [0, 1], spec.outer) - 0.008 * soft
+    middle = len(outside) // 2                               # Ecke ganz aussen
+    below = len(outside) - 1 + inside // 2                   # Ecke ganz innen
+    count = len(turn)
+    at_split = np.concatenate([np.linspace(0, 1, middle + 1), np.linspace(1, 0, middle + 1)[1:], np.zeros(inside)])
+    round_leg = np.abs(np.degrees(turn))                     # 0 = aussen, 180 = innen
+    round_leg = 1 - np.minimum(round_leg, 360 - round_leg) / 180
+    f = at_split[None, :] * (1 - soft[:, None]) + round_leg[None, :] * soft[:, None]
+    away = near[:, None] + f * (far - near)[:, None]
+    rows = np.repeat(v[:, None], count, axis=1)
+    picture = spec.picture or name
+    piece.zone(_leg_below_crotch(kit, side, split))
+    looks = {"f": cell(picture, "f", 0.5 + side * away, rows),
+             "b": cell(picture, "b" if "b" in CELLS[picture] else "f", 0.5 - side * away, rows)}
+    for start, stop, view in ((0, middle, "f"), (middle, below, "b"), (below, count - 1, "f")):
+        piece.grid(points[:, start:stop + 1], looks[view][:, start:stop + 1], flip=side > 0)
+    inner_ring = np.array([points[-1], ring(spec.end - 14, half[-1] * 0.84, deep[-1] * 0.84)])
+    piece.grid(inner_ring, np.full((2, count, 2), WHITE_CELL), INSIDE, flip=side > 0)
+    if spec.pockets:
+        _thigh_pocket(kit, piece, picture, spec, side)
+
+
+def _thigh_pocket(kit: PlayerKit, piece: Piece, picture: str, spec: Bottom, side: int) -> None:
+    """Aufgesetzte Tasche mit Klappe aussen am Oberschenkel."""
+    marks = np.array(spec.legs)
+    for top, bottom, reach, lift in ((552.0, 612.0, 40.0, 4.5), (546.0, 566.0, 43.0, 6.5)):
+        ys = np.concatenate([[top], np.linspace(top, bottom, 6), [bottom]])
+        turns = np.radians(np.concatenate([[reach], np.linspace(reach, -reach, 9), [-reach]]))
+        rows = []
+        for i, y in enumerate(ys):
+            wide = float(np.interp(y, marks[:, 0], marks[:, 1]))
+            deep = float(np.interp(y, [485, 566, 620, 700], [47, 42, 34, 31])) + max(wide - 27, 0) * 0.3
+            row = []
+            for k, a in enumerate(turns):
+                out = -0.6 if i in (0, len(ys) - 1) or k in (0, len(turns) - 1) else lift
+                row.append((side * (kit.leg_center(y) + math.cos(a) * (wide + out)), y, kit.leg_depth(y) + math.sin(a) * (deep + out)))
+            rows.append(row)
+        u = np.linspace(0.30, 0.42, len(turns))[None, :].repeat(len(ys), axis=0)
+        look = np.linspace(0.62, 0.70, len(ys))[:, None].repeat(len(turns), axis=1)
+        piece.grid(np.array(rows), cell(picture, "f", 0.5 + side * u, look), flip=side > 0)
+
+
+def _cord(kit: PlayerKit, piece: Piece) -> None:
+    """Kordel am Bund: zwei Enden, die vorn herunterhängen."""
+    kit.name = CLOTHES
+    piece.zone(kit.torso_zone())
+    part = ms.Part()
+    for lean in (-1, 1):
+        path = [kit.surface(y, math.radians(90 - lean * a), 2.5) for y, a in ((421, 3), (432, 5), (446, 7), (460, 6))]
+        kit.tube(part, path, [1.7, 1.7, 1.7, 2.2], paint(0.90, 0.90, 0.88), 6)
+    piece.absorb(part)
+
+
+@dataclass
+class Skirt:
+    """Rock. end: Zeile des Saums; flare: so viel weiter wird er; folds: Anzahl Falten; depth: Tiefe der Falten am Saum (Pixel)."""
+    end: float = 590.0
+    flare: float = 0.50
+    folds: int = 11
+    depth: float = 5.0
+    sharp: float = 0.0                               # 0 = weiche Wellen, 1 = gebügelte Falten
+
+
+SKIRTS: dict[str, Skirt] = {
+    "wanderrock": Skirt(depth=6.5), "faltenrock": Skirt(end=560, flare=0.55, folds=20, depth=8.0, sharp=0.75),
+    "jeansrock": Skirt(end=560, flare=0.36, folds=7, depth=2.2), "langer_rock": Skirt(end=705, flare=0.62, folds=13, depth=10.0)}
+
+
+def _skirt(kit: PlayerKit, name: str, spec: Skirt) -> Piece:
+    """Der Stoff liegt an der Hüfte an und fällt darunter in Falten. Die Bewegung kommt im Spiel dazu (add_sway in human.py)."""
+    piece = Piece(kit, name, CLOTHES).zone(_skirt_zone(kit, spec.end))
+    columns = 28 * 6
+    turns = np.linspace(0, math.tau, columns + 1)
+    ys = np.concatenate([[WAIST_Y], np.linspace(410, spec.end, max(int((spec.end - 410) / 9), 8))])
+    wander = 0.35 * np.sin(turns * 3 + 1.0) + 0.25 * np.sin(turns * 5)      # Falten sind nie ganz gleichmässig
+    wave = np.cos(turns * spec.folds + wander * (1 - spec.sharp))
+    if spec.sharp > 0:
+        saw = 2 * ((turns * spec.folds / math.tau) % 1.0) - 1                # gebügelt: eine Kante, dann flach
+        wave = wave * (1 - spec.sharp) + saw * spec.sharp
+    rows, shades = [], []
+    for y in ys:
+        coarse = kit.torso(y, -2) if y < 412 else _skirt_ring(kit, y, 0, spec.flare)
+        ring = np.stack([np.interp(np.arange(columns + 1) / 6, np.arange(29), coarse[:, c]) for c in range(3)], axis=1)
+        away = ring * np.array([1.0, 0.0, 1.0])
+        away /= np.linalg.norm(away, axis=1, keepdims=True)
+        fall = float(np.clip((y - 412) / (spec.end - 412), 0, 1))
+        rows.append(ring + away * (wave * spec.depth * fall ** 0.8 + spec.depth * 0.5 * fall)[:, None])
+        shades.append(1 - 0.16 * fall ** 0.6 * np.clip(-wave, 0, 1))         # in der Tiefe der Falte ist es dunkler
+    points, shades = np.array(rows), np.array(shades)[..., None]
+    across, _ = _across(columns)
+    v = np.interp(ys, [WAIST_Y, spec.end], [0.012, 0.985])
     x = 0.5 + np.interp(v, [0, 1], [0.335, 0.485])[:, None] * across[None, :]
-    _wrap("wanderrock", x, x, v, skirt, points, caps=(True, False))
-    inner = np.array([points[-1], points[-1] * np.array([0.93, 1, 0.93]) - np.array([0, 40, 0])])
-    skirt.grid(inner, np.full((2, 29, 2), WHITE_CELL), INSIDE, caps=(False, True))
-    pieces.append(skirt)
-    return pieces
+    _wrap("wanderrock", x, x, v, piece, points, shades, caps=(True, False), finer=False)
+    half = columns // 2                              # Innenseite: derselbe Stoff von hinten, etwas dunkler
+    lining = points[1:] - points[1:] * np.array([1, 0, 1]) * 0.012
+    for part, view in ((slice(0, half + 1), "f"), (slice(half, None), "b")):
+        look = cell("wanderrock", view if view in CELLS["wanderrock"] else "f", x[1:, part], np.repeat(v[1:, None], half + 1, axis=1))
+        piece.grid(lining[:, part], look, (0.62, 0.62, 0.62), flip=True)
+    return piece
 
 
 def tuck_into_boots(kit: PlayerKit):
@@ -518,57 +706,6 @@ def tuck_into_boots(kit: PlayerKit):
         close = 1 - 0.34 * amount
         return np.array([x + (p[0] - x) * close, min(p[1], 760), z + (p[2] - z) * close])
     return shift
-
-
-def _hips(kit: PlayerKit, piece: Piece, name: str, spec: Bottom) -> None:
-    split = float(kit.sheet.split)
-    ys = np.linspace(WAIST_Y, split + 5, 9)
-    wide = [9.0, 9.0, 3.0] if name == "latzhose" else [-2.5, -2.5, 0.0]      # die Latzhose sitzt über dem Hemd
-    points = np.array([kit.torso(y, float(np.interp(y, [WAIST_Y, 422, 462], wide))) for y in ys])
-    # Schritt: Der Saum hängt in der Mitte tiefer, sonst sieht man zwischen den Beinen hindurch.
-    sag = 14 * np.clip(1 - np.abs(points[..., 0]) / 34, 0, 1)
-    points[..., 1] += sag * np.clip((ys - split + 22) / 27, 0, 1)[:, None]
-    across, _ = _across(28)
-    v = np.interp(ys, [WAIST_Y, split], [spec.waist, spec.crotch])
-    waist_half = 0.30 if name != "latzhose" else 0.40
-    x = 0.5 + np.interp(v, [spec.waist, spec.crotch], [waist_half if spec.end > 600 else 0.40, spec.outer[0]])[:, None] * across[None, :]
-    piece.zone(kit.torso_zone())
-    # Im Bild beginnt am Schritt der dunkle Spalt zwischen den Beinen: In der Mitte bleibt der Ausschnitt darüber.
-    seen = v[:, None] - (0.055 if spec.end > 600 else 0.09) * sag / 14 * np.clip((ys - split + 40) / 45, 0, 1)[:, None]
-    _wrap(name, x, x, seen, piece, points, caps=(True, False))      # unten offen: Ein Boden sähe wie ein dunkler Fleck aus
-
-
-def _trouser_leg(kit: PlayerKit, piece: Piece, name: str, spec: Bottom, side: int) -> None:
-    split = float(kit.sheet.split)
-    ys = np.concatenate([[split - 34, split - 12], np.linspace(split + 6, spec.end, 9 if spec.end < 600 else 24)])
-    marks = np.array(spec.legs)
-    half = np.interp(ys, marks[:, 0], marks[:, 1]) - np.interp(ys, [split - 34, split + 6], [9, 0])
-    deep = np.interp(ys, [445, 485, 566, 620, 700, 777], [38, 47, 42, 34, 31, 28]) + np.interp(ys, [566, 700], [0, 1.0]) * (half - 27).clip(0) * 0.6
-    points = np.array([kit.leg_ring(side, y, h, d) for y, h, d in zip(ys, half, deep)])
-    v = np.interp(ys, [split, spec.end], [spec.crotch, 0.985])
-    t = np.clip((ys - split) / (spec.end - split), 0, 1)
-    if spec.end > 600:                                       # im Bild weitet sich der Zwischenraum bis zum Knie
-        inner = np.interp(t, [0, 0.45, 1], [spec.inner[0], spec.inner[1] * 0.75, spec.inner[1]])
-    else:
-        inner = np.interp(t, [0, 1], spec.inner)
-    outer = np.interp(t, [0, 1], spec.outer)
-    inner, outer = inner + 0.012, outer - 0.008
-    across, _ = _across(16)
-    middle, wide = (inner + outer) / 2, (outer - inner) / 2
-    x_front = 0.5 + side * middle[:, None] + wide[:, None] * across[None, :]
-    x_back = 0.5 - side * middle[:, None] + wide[:, None] * across[None, :]
-    piece.zone(kit.leg_zone(side))
-    if spec.end > 600:                                       # Stauchfalten in der Kniekehle und über dem Schuh
-        angles = np.linspace(0, math.tau, 17)
-        back = np.clip(-np.sin(angles), 0, 1)
-        for i, y in enumerate(ys):
-            fold = 1.1 * math.exp(-((y - 604) / 26) ** 2) * math.sin(y * 0.33) * (0.3 + 0.7 * back)
-            fold = fold + 1.2 * math.exp(-((y - 742) / 24) ** 2) * np.sin(y * 0.40 + 1.2 * np.sin(angles))
-            points[i, :, 0] += np.cos(angles) * fold
-            points[i, :, 2] += np.sin(angles) * fold
-    _wrap(name, x_front, x_back, v, piece, points)
-    inner_ring = np.array([points[-1], kit.leg_ring(side, spec.end - 14, half[-1] * 0.84, deep[-1] * 0.84)])
-    piece.grid(inner_ring, np.full((2, 17, 2), WHITE_CELL), INSIDE)
 
 
 def _skirt_ring(kit: PlayerKit, y: float, ease: float, flare: float) -> np.ndarray:
@@ -852,7 +989,16 @@ def backpacks(kit: PlayerKit) -> list[Piece]:
 
 def neckerchief(kit: PlayerKit, material: str) -> list[Piece]:
     """Gerolltes Halstuch mit Wickelfalten, Freundschaftsknoten (scarf_knot.py), zwei Zipfeln und Dreieck im Rücken.
-    Das Tuch färbt die Abteilung (NeckerchiefPainter)."""
+    Das Tuch färbt die Abteilung (NeckerchiefPainter). Die UV zeigen auf das ausgebreitete, dreieckige Tuch (scripts/guilds/tie_pattern.gd):
+    Die Rolle zeigt die Streifen der Kante als Spirale, die Zipfel sind die beiden Enden, das Dreieck im Rücken ist die Spitze."""
+
+    def on_cloth(x: np.ndarray, y: np.ndarray) -> np.ndarray:
+        """x: −1 bis 1 entlang der langen Kante, y: 0 bis 1 zur Spitze. Knapp innerhalb der Kante bleiben."""
+        x, y = np.broadcast_arrays(np.asarray(x, dtype=float), np.asarray(y, dtype=float))
+        if material != SCARF:                                    # Dorfleute: einfarbig
+            return np.zeros((*x.shape, 2))
+        return np.stack([(x + 1) / 2, 1 - np.clip(y, 0.004, 0.996)], axis=-1)
+
     cloth = Piece(kit, "Neckerchief", material).zone(kit.torso_zone())
     top, drop, count, sides = float(kit.torso_ys[0]) + 12, 34.0, 73, 14
     turns = math.pi / 2 + np.linspace(0, math.tau, count)
@@ -873,12 +1019,16 @@ def neckerchief(kit: PlayerKit, material: str) -> list[Piece]:
             row.append(middle[k] + (out * math.cos(b) + up * math.sin(b)) * size)
         rows.append(row)
     rows = np.array(rows)
-    cloth.grid(rows, np.zeros((*rows.shape[:2], 2)), flip=_points_inward(kit, rows))
+    place, around = np.linspace(-0.70, 0.70, count)[:, None], np.linspace(0, 1, sides + 1)[None, :]
+    lap = np.abs(((around + np.linspace(0, 7, count)[:, None]) % 1.0) * 2 - 1)      # 0 = Kante des Tuchs, 1 = eine Lage weiter innen
+    cloth.grid(rows, on_cloth(place, 1 - np.abs(place) - lap * 0.42), flip=_points_inward(kit, rows))
 
     knot = kit.surface(top + drop + 6, math.pi / 2, 11.0)
-    for rows, shade in scarf_knot.strands(middle - knot, 6, 20, 0.45):
+    for end, (rows, shade) in zip((-1, 1), scarf_knot.strands(middle - knot, 6, 20, 0.45)):
         rows = rows + knot
-        cloth.grid(rows, np.zeros((*rows.shape[:2], 2)), shade, caps=(True, True), flip=_points_inward(kit, rows))
+        x = end * np.linspace(0.72, 0.84, rows.shape[0])[:, None]
+        wide = np.abs(np.linspace(-1, 1, rows.shape[1]))[None, :]
+        cloth.grid(rows, on_cloth(x, (1 - np.abs(x)) * (1 - wide)), shade, caps=(True, True), flip=_points_inward(kit, rows))
     for lean in (-1, 1):                                        # Zipfel: aussen Saum, dazwischen Längsfalten
         rows = []
         for down in np.linspace(0, 82, 16):
@@ -895,7 +1045,9 @@ def neckerchief(kit: PlayerKit, material: str) -> list[Piece]:
                 row.append((x0 + c * wide, y + 1.5 * math.sin(c * 3), base + (d * (deep + hem) + fold if d >= 0 else d * 1.0)))
             rows.append(row)
         rows = np.array(rows)
-        cloth.grid(rows, np.zeros((*rows.shape[:2], 2)), caps=(True, True))
+        x = lean * np.linspace(0.84, 0.995, len(rows))[:, None]
+        half = (1 + lean * np.cos(np.linspace(0, math.tau, rows.shape[1])))[None, :] / 2      # aussen die Kante mit den Streifen
+        cloth.grid(rows, on_cloth(x, (1 - np.abs(x)) * half), caps=(True, True))
 
     for lift, inside in ((0.0, False), (-1.6, True)):            # Dreieck auf dem Rücken mit Faltenwurf
         rows = []
@@ -907,7 +1059,8 @@ def neckerchief(kit: PlayerKit, material: str) -> list[Piece]:
                 row.append(kit.surface(top + 2 + r * 17, math.pi * 1.5 + u * spread, 11.5 + lift + wave))
             rows.append(row)
         rows = np.array(rows)
-        cloth.grid(rows, np.zeros((*rows.shape[:2], 2)), flip=inside)
+        y = np.linspace(0.22, 1.0, len(rows))[:, None]
+        cloth.grid(rows, on_cloth(-(1 - y) * np.linspace(-1, 1, rows.shape[1])[None, :], y), flip=inside)
     return [cloth]
 
 
@@ -924,31 +1077,125 @@ def accessories(kit: PlayerKit) -> list[Piece]:
     kit.extra_lift = 4.0
     binoculars.absorb(gear.binoculars(300)(kit)[0][0])
     kit.extra_lift = 0.0
-    return [_glasses(kit, "brille", paint(0.26, 0.15, 0.10), False), _glasses(kit, "sonnenbrille", paint(0.10, 0.10, 0.11), True),
-            _watch(kit), _bracelet(kit), binoculars]
+    return [*(piece for name, spec in GLASSES.items() for piece in _glasses(kit, name, spec)), _watch(kit), _bracelet(kit), binoculars]
 
 
-def _glasses(kit: PlayerKit, name: str, color: ms.Color, dark: bool) -> Piece:
-    piece = Piece(kit, name, CLOTHES).zone(kit.head_zone())
-    part = ms.Part()
-    front, eye = 55.0, ps.EYE_Y + 1
+@dataclass
+class Glasses:
+    """Brille. half: halbe Breite und Höhe eines Glases; corner: 1 = rund, 0.3 = eckig; lift: äussere obere Ecke höher (Katzenauge);
+    drop: unten aussen länger (Pilotenbrille); rim: Dicke des Rands."""
+    color: ms.Color
+    half: tuple[float, float] = (13.0, 9.5)
+    corner: float = 0.6
+    lift: float = 0.0
+    drop: float = 0.0
+    rim: float = 1.35
+    middle: float = 18.5
+    bridges: int = 1
+
+
+GLASSES: dict[str, Glasses] = {
+    "brille": Glasses(paint(0.26, 0.15, 0.10)), "sonnenbrille": Glasses(paint(0.10, 0.10, 0.11)),
+    "brille_rund": Glasses(paint(0.62, 0.50, 0.26), (11.8, 11.8), 1.0, rim=0.95), "brille_eckig": Glasses(paint(0.07, 0.07, 0.08), (14.2, 9.6), 0.34, rim=1.75),
+    "brille_pilot": Glasses(paint(0.70, 0.71, 0.73), (13.8, 11.0), 0.72, drop=3.6, rim=0.85, bridges=2),
+    "brille_katzenauge": Glasses(paint(0.45, 0.10, 0.14), (13.6, 9.0), 0.62, lift=5.2, rim=1.55),
+    "brille_sport": Glasses(paint(0.85, 0.32, 0.08), (17.0, 8.6), 0.55, lift=2.0, rim=1.2, middle=18.0)}
+
+
+def _glasses(kit: PlayerKit, name: str, spec: Glasses) -> list[Piece]:
+    """Gestell und Gläser als zwei Netze: Die Gläser sind durchsichtig und bekommen ihre Farbe im Spiel (player_lens.gdshader)."""
+    frame, glass = Piece(kit, name, CLOTHES).zone(kit.head_zone()), Piece(kit, name + "_glas", LENS).zone(kit.head_zone())
+    part, panes = ms.Part(), ms.Part()
+    front, eye, (wide, high) = 55.0, ps.EYE_Y + 1, spec.half
     for side in (-1, 1):
         rim = []
-        for k in range(21):
-            a = k / 20 * math.tau
-            c, s = math.cos(a), math.sin(a)
-            x = side * 18.5 + math.copysign(abs(c) ** 0.6, c) * 13.0
-            rim.append((x, eye - math.copysign(abs(s) ** 0.6, s) * 9.5, front - 0.011 * x * x))
-        kit.tube(part, rim, [1.35] * 21, color, 6)
-        if dark:
-            middle = (side * 18.5, eye, front - 3.5)
-            for k in range(20):
-                part.face([kit.point(*p) for p in (middle, rim[k], rim[k + 1])], [WHITE_CELL] * 3, CLOTHES, (0.012, 0.013, 0.016))
-        kit.tube(part, [(side * 32, eye - 3, front - 11), (side * 42, eye - 3, 26), (side * 45.5, eye - 2, -2), (side * 45, eye + 8, -14)],
-                 [1.35] * 4, color, 6)
-    kit.tube(part, [(-5.5, eye - 2, front), (0, eye - 4, front + 2.5), (5.5, eye - 2, front)], [1.35] * 3, color, 6)
-    piece.absorb(part)
-    return piece
+        for k in range(33):
+            a = k / 32 * math.tau
+            c, s = math.cos(a), math.sin(a)                  # c > 0 = aussen, s > 0 = oben
+            u, v = math.copysign(abs(c) ** spec.corner, c), math.copysign(abs(s) ** spec.corner, s)
+            x = side * (spec.middle + u * wide)
+            y = eye - v * high - spec.lift * max(u, 0) ** 2 * max(v + 0.3, 0) + spec.drop * max(-v, 0) * (0.65 + 0.35 * u)
+            rim.append((x, y, front - 0.011 * x * x))
+        kit.tube(part, rim, [spec.rim] * 33, spec.color, 6)
+        middle = (side * spec.middle, eye + spec.drop * 0.3, front - 0.011 * spec.middle ** 2 + 1.6)      # leicht gewölbt
+        for k in range(32):
+            corners = [kit.point(*p) for p in (middle, rim[k], rim[k + 1])]
+            looks = [(0.5, 0.5), *((0.5 + 0.5 * math.cos(j / 32 * math.tau), 0.5 + 0.5 * math.sin(j / 32 * math.tau)) for j in (k, k + 1))]
+            if side < 0:
+                corners, looks = corners[::-1], looks[::-1]
+            panes.face(corners, looks, LENS, ms.WHITE)
+        outer = spec.middle + wide + 0.5
+        high_at = eye - 3 - spec.lift
+        kit.tube(part, [(side * outer, high_at, front - 0.011 * outer ** 2), (side * 42, eye - 3 - spec.lift * 0.4, 26), (side * 45.5, eye - 2, -2),
+                        (side * 45, eye + 8, -14)], [max(spec.rim, 1.1)] * 4, spec.color, 6)
+    inner = spec.middle - wide
+    for number in range(spec.bridges):
+        y = eye - 2 - number * 5.5
+        kit.tube(part, [(-inner, y, front), (0, y - 2, front + 2.5), (inner, y, front)], [spec.rim] * 3, spec.color, 6)
+    frame.absorb(part)
+    glass.absorb(panes)
+    return [frame, glass]
+
+
+# ------------------------------------------------------------------------------------------ Gürtel
+
+def _lily() -> list[list[Point]]:
+    """Umriss einer einfachen Lilie (−1 bis 1, y nach oben): eigene Zeichnung, kein Zeichen eines Verbands."""
+    middle = [(0, 1.0), (0.15, 0.72), (0.24, 0.45), (0.20, 0.15), (0.10, -0.12), (-0.10, -0.12), (-0.20, 0.15), (-0.24, 0.45), (-0.15, 0.72)]
+    leaf = [(0.16, -0.12), (0.28, 0.12), (0.40, 0.40), (0.58, 0.55), (0.78, 0.50), (0.86, 0.30), (0.78, 0.12), (0.66, 0.10), (0.66, 0.26), (0.56, 0.28),
+            (0.46, 0.08), (0.40, -0.12)]
+    band = [(-0.48, -0.18), (0.48, -0.18), (0.48, -0.32), (-0.48, -0.32)]
+    foot = [(-0.12, -0.38), (0.12, -0.38), (0.10, -0.70), (0, -0.95), (-0.10, -0.70)]
+    toe = [(0.18, -0.38), (0.34, -0.38), (0.52, -0.66), (0.40, -0.76), (0.26, -0.62)]
+    return [middle, leaf, [(-x, y) for x, y in leaf][::-1], band, foot, toe, [(-x, y) for x, y in toe][::-1]]
+
+
+def _clover() -> list[list[Point]]:
+    """Dreiblättriges Kleeblatt mit herzförmigen Blättern und Stiel."""
+    shapes = []
+    for turn in (90, 210, 330):
+        a = math.radians(turn)
+        heart = [(0, 0), (0.16, 0.24), (0.34, 0.46), (0.36, 0.66), (0.24, 0.80), (0.08, 0.80), (0, 0.70), (-0.08, 0.80), (-0.24, 0.80), (-0.36, 0.66), (-0.34, 0.46), (-0.16, 0.24)]
+        shapes.append([(y * math.cos(a) + x * math.sin(a), y * math.sin(a) - x * math.cos(a) + 0.12) for x, y in heart][::-1])
+    return shapes + [[(-0.05, 0.05), (0.05, 0.05), (0.16, -0.50), (0.26, -0.86), (0.12, -0.90), (0.03, -0.55)]]
+
+
+BELTS: dict[str, tuple[ms.Color, list[list[Point]]]] = {
+    "guertel_lilie": (paint(0.36, 0.22, 0.13), _lily()), "guertel_kleeblatt": (paint(0.20, 0.13, 0.09), _clover())}
+BELT_Y: float = 413.0                                # deckt den Saum des Hemds: So sieht es aus, als stecke es in der Hose
+
+
+def belts(kit: PlayerKit) -> list[Piece]:
+    pieces = []
+    brass, dark = paint(0.78, 0.62, 0.30), paint(0.30, 0.22, 0.12)
+    for name, (leather, emblem) in BELTS.items():
+        piece = Piece(kit, name, CLOTHES).zone(kit.torso_zone())
+        rows = []
+        for y, lift in ((-7.6, 4.5), (-7.6, 7.2), (-6.2, 8.2), (6.2, 8.2), (7.6, 7.2), (7.6, 4.5)):
+            rows.append(denser(kit.torso(BELT_Y, lift + 1.5)[None], 1, closed=True)[0] + np.array([0, y, 0]))
+        rows = np.array(rows)
+        piece.grid(rows, np.full((*rows.shape[:2], 2), WHITE_CELL), leather)
+        front = float(kit.torso(BELT_Y, 10.5)[7, 2])
+
+        def place(x: float, y: float, out: float) -> tuple[float, float, float]:
+            return x, BELT_Y - y, front + out - 0.006 * x * x
+
+        def plate(outline: list[Point], size: float, back: float, face: float, color: ms.Color) -> None:
+            part = ms.Part()
+            ring = [(x * size, y * size) for x, y in outline]
+            part.face([kit.point(*place(x, y, face)) for x, y in reversed(ring)], [WHITE_CELL] * len(ring), CLOTHES, color)
+            for (x0, y0), (x1, y1) in zip(ring, ring[1:] + ring[:1]):
+                part.face([kit.point(*place(*p)) for p in ((x0, y0, face), (x1, y1, face), (x1, y1, back), (x0, y0, back))], [WHITE_CELL] * 4,
+                          CLOTHES, tuple(c * 0.8 for c in color))
+            piece.absorb(part)
+
+        round_plate = [(math.cos(a), math.sin(a)) for a in np.linspace(0, math.tau, 28, endpoint=False)]
+        plate(round_plate, 13.0, -2.0, 1.6, brass)
+        plate(round_plate, 11.2, 1.2, 1.9, dark)
+        for outline in emblem:
+            plate(outline, 9.4, 1.6, 3.0, brass)
+        pieces.append(piece)
+    return pieces
 
 
 def _band(kit: PlayerKit, piece: Piece, side: int, s: tuple[float, float], radius: float, uvs) -> None:

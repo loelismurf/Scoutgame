@@ -1,5 +1,5 @@
-# Figur gestalten: führt neue Spielerinnen und Spieler in fünf Schritten zu ihrer Figur
-# (Name und Uniform → Körper → Gesicht → Haare → Kleider), bevor das erste Abenteuer beginnt.
+# Figur gestalten: führt neue Spielerinnen und Spieler in sechs Schritten zu ihrer Figur
+# (Name und Uniform → Krawatte → Körper → Gesicht → Haare → Kleider), bevor das erste Abenteuer beginnt.
 #
 # Das Startmenü zeigt das Fenster, solange das Profil noch kein Aussehen kennt (ClientProfile.has_look). Vorschau und
 # Auswahl kommen vom Fenster «Aussehen» (LookPanel). Gespeichert wird erst mit «Fertig»; «Schliessen» bricht ab.
@@ -23,6 +23,7 @@ var _next_button: Button
 func _ready() -> void:
 	preview_size = Vector2i(320, 520)
 	shows_locked = false
+	always_wears_tie = true
 	super()
 	custom_minimum_size.x = 960.0
 	set_title("Gestalte deine Figur")
@@ -31,6 +32,9 @@ func _ready() -> void:
 func refresh() -> void:
 	_step = 0
 	super()
+	if not _look.garments.has(&"hals"):  # zur Uniform gehört die Krawatte, von Anfang an
+		_look.wear(&"hals", GameData.default_look.garments[&"hals"])
+		_figure.look = _look
 
 
 ## Aktueller Schritt, ab 0 (für Tests).
@@ -42,6 +46,7 @@ func get_step() -> int:
 func _get_steps() -> Array[Array]:
 	return [
 		[tr("Name und Stufe"), _show_uniforms],
+		[tr("Um den Hals"), _show_garments.bind(&"hals")],
 		[tr("Körper"), _show_body],
 		[tr("Gesicht"), _show_faces],
 		[tr("Haare"), _show_hair],
@@ -102,7 +107,7 @@ func _show_step(index: int) -> void:
 # Alle Plätze untereinander, aber nur Stücke, die schon im Schrank sind. Den Rest gibt es im Spiel zu entdecken.
 func _show_clothes() -> void:
 	for slot: StringName in GameData.look_options.slots:
-		if GameData.get_garments_for(slot).any(func(garment: GarmentData) -> bool: return _wardrobe.has(garment.id)):
+		if slot != &"hals" and GameData.get_garments_for(slot).any(func(garment: GarmentData) -> bool: return _wardrobe.has(garment.id)):
 			_show_garments(slot)
 	_focus(VIEW_BODY)
 	_choices.add_child(make_label("Weitere Kleider findest du in den Läden und als Belohnung.", 15))

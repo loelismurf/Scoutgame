@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_script")
+gender = 2
 body = 0
 face = 1
 skin = 2
