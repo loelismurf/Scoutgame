@@ -1,0 +1,62 @@
+# Touch-Steuerung
+
+Stand: Schritt T1 (gehen, umsehen, benutzen, springen). Was noch kommt: [Plan](touch-steuerung-plan.md). Entscheid: [E-147](../architecture/entscheidungen.md).
+
+## Bedienung
+
+| Finger | Wirkung |
+|---|---|
+| Daumen links | Stick: Er erscheint dort, wo der Daumen aufsetzt. Kleiner Ausschlag = langsam, über den Ring hinaus = rennen |
+| Wischen auf freier Fläche | Kamera drehen |
+| Zwei Finger auf freier Fläche | Zoom |
+| **Benutzen** | wie E: sprechen, öffnen, arbeiten (halten), absteigen, Bogen und Angel. Blass, wenn nichts in der Nähe ist |
+| **Springen** | wie Leertaste, im Wasser auftauchen |
+| **Menü** | wie Esc: Pausenmenü, bricht auch das Bauen ab |
+| Minikarte antippen | grosse Karte |
+
+Die Minikarte liegt mit Touch **oben rechts**, kleiner und ohne die Knöpfe am Rand. Darunter stehen Uhrzeit, Energie und Batzen. So bleibt unten alles frei.
+
+**Fehlt noch:** Rucksack, Tagebuch und Bauen direkt öffnen, Abtauchen, Gangart beim Reiten, Aufstellen und Drehen beim Bauen, Fotografieren, Zoom in der Karte.
+Viele Texte nennen noch Tasten.
+
+## Am PC ausprobieren
+
+```powershell
+& "D:\Programme\Godot\Godot_v4.8-stable_win64.exe" --path . -- --touch
+```
+
+Dann gilt die Maus als Finger, immer nur einer. Auf einem Laptop mit Touchscreen braucht es das nicht: Der erste Finger blendet die Knöpfe ein, eine Taste
+oder ein Mausklick blendet sie wieder aus.
+
+## So funktioniert es
+
+1. `InputMode` (Autoload) merkt, ob Finger oder Tasten benutzt werden, und meldet jeden Wechsel mit `changed`.
+2. `TouchControls` zeigt dann Stick und Knöpfe. Hinter einem Fenster und in der Einleitung sind sie weg.
+3. Stick und Knöpfe drücken **gewöhnliche Aktionen** der Eingabebelegung (`move_forward`, `jump`, `interact` …). Figur, Pferd und Kanu wissen nichts von Touch.
+4. Hinter den Knöpfen liegt die `LookArea`. Sie dreht die Kamera und fängt die unechten Mausklicks ab, die Godot aus jedem Finger macht. Ohne sie
+   würde jedes Umsehen ein Gebäude aufstellen.
+5. Verschwindet ein Knopf, während man ihn hält, lässt er die Aktion los. Sonst ginge die Figur nach dem Schliessen eines Fensters allein weiter.
+
+| Teil | Datei |
+|---|---|
+| Finger oder Tasten? | `scripts/settings/input_mode.gd` |
+| Ebene mit allen Knöpfen, Anordnung | `scripts/ui/touch/touch_controls.gd` (Node `TouchControls` in `scenes/main/main.tscn`) |
+| Knopf, Stick, Wischfläche | `scripts/ui/touch/touch_button.gd`, `touch_stick.gd`, `look_area.gd` |
+| Minikarte und Anzeigen umstellen | `scripts/ui/hud.gd` (`_place_corner`, `_place_minimap`) |
+| Test | `tests/integration/test_touch.gd`, Bilder: `tests/visual_tour.tscn -- --nur=touch --groesse=1560x720` |
+
+**Neuer Knopf:** in `TouchControls._ready` eine Zeile `_add_button(&"aktion", tr("Text"), Grösse)`, in `_arrange` seinen Platz setzen.
+
+## Veränderbar in `data/balancing/touch.tres`
+
+| Wert | Start | Wirkung |
+|---|---|---|
+| `stick_size`, `stick_tip_size` | 200 / 90 | Ring und Knopf des Sticks |
+| `stick_area` | 0,36 × 0,62 | Feld unten links, in dem der Stick erscheinen kann (Anteil des Bildschirms) |
+| `run_from` / `run_until` | 1,35 / 1,15 | Ab hier rennt die Figur, darunter geht sie wieder (1 = Rand des Rings) |
+| `look_degrees_per_px` | 0,22° | Drehtempo beim Wischen |
+| `zoom_px_per_meter` | 70 | Kleiner = schnellerer Zoom |
+| `interact_size`, `jump_size`, `menu_size` | 132 / 112 / 84 | Grösse der Knöpfe; unter 84 trifft man sie auf dem Handy schlecht |
+| `margin`, `gap`, `corner_margin` | 28 / 18 / 12 | Abstände |
+| `button_color`, `pressed_color`, `edge_color`, `idle_alpha` | – | Farben und Durchsichtigkeit |
+| `minimap_scale` | 0,75 | Grösse der Minikarte im Vergleich zum PC |

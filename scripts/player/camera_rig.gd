@@ -1,4 +1,4 @@
-# Third-Person-Kamera: folgt der Figur, wird mit Maus oder rechtem Gamepad-Stick gedreht.
+# Third-Person-Kamera: folgt der Figur, wird mit Maus, rechtem Gamepad-Stick oder Finger (LookArea) gedreht.
 #
 # Aufbau (siehe scenes/player/player.tscn):
 #   CameraRig (dieses Skript)  – folgt der Figur, dreht sich um die Hochachse (links/rechts)
@@ -66,6 +66,7 @@ func _ready() -> void:
 	Events.free_look_changed.connect(_on_free_look_changed)
 	Events.map_toggled.connect(_on_map_toggled)
 	Events.cutscene_toggled.connect(func(is_running: bool) -> void: _menu_open = is_running)
+	InputMode.changed.connect(_on_input_mode_changed)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -84,7 +85,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("release_mouse"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif event is InputEventMouseButton and event.is_pressed() and not mouse_captured and not _free_look:
+	elif event is InputEventMouseButton and event.is_pressed() and not mouse_captured and not _free_look and not InputMode.is_touch:
 		# Klick ins Spielfenster fängt die Maus wieder ein.
 		_capture_mouse()
 		get_viewport().set_input_as_handled()
@@ -139,6 +140,18 @@ func get_move_direction(input_vector: Vector2) -> Vector3:
 	return yaw_only * Vector3(input_vector.x, 0.0, input_vector.y)
 
 
+## Dreht die Kamera um so viele Grad nach rechts und unten (Touch).
+func turn(degrees: Vector2) -> void:
+	if not _menu_open:
+		_rotate_by(Vector2(deg_to_rad(degrees.x), deg_to_rad(degrees.y)))
+
+
+## Rückt die Kamera so viele Meter weiter weg, negativ näher heran (Touch).
+func zoom(meters: float) -> void:
+	if not _menu_open:
+		_change_distance(meters)
+
+
 func _on_menu_toggled(is_open: bool) -> void:
 	_menu_open = is_open
 	if is_open or _free_look:
@@ -180,7 +193,18 @@ func look_past_figure(is_active: bool) -> void:
 	_shoulder_target = config.build_shoulder_offset if is_active else 0.0
 
 
+# Wer von den Fingern zur Maus wechselt, bekommt sie wieder eingefangen – ausser ein Fenster braucht den Zeiger.
+func _on_input_mode_changed() -> void:
+	if InputMode.is_touch:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif not _menu_open and not _free_look:
+		_capture_mouse()
+
+
 func _capture_mouse() -> void:
+	if InputMode.is_touch:  # Finger brauchen keinen gefangenen Zeiger, und Knöpfe reagieren sonst nicht
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		return
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_skip_next_mouse_motion = true
 

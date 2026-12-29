@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="TouchConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/touch_config.gd" id="1_config"]
+
+[resource]
+script = ExtResource("1_config")
+stick_size = 200.0
+stick_tip_size = 90.0
+stick_area = Vector2(0.36, 0.62)
+stick_deadzone = 0.12
+run_from = 1.35
+run_until = 1.15
+look_degrees_per_px = 0.22
+zoom_px_per_meter = 70.0
+interact_size = 132.0
+jump_size = 112.0
+menu_size = 84.0
+margin = 28.0
+gap = 18.0
+button_color = Color(0.08, 0.1, 0.08, 0.5)
+pressed_color = Color(0.29, 0.42, 0.22, 0.85)
+edge_color = Color(1, 0.97, 0.88, 0.55)
+idle_alpha = 0.45
+minimap_scale = 0.75
+corner_margin = 12.0

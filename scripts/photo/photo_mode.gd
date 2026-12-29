@@ -62,6 +62,9 @@ func _make_label(preset: Control.LayoutPreset, top: float, bottom: float) -> Lab
 func start() -> void:
 	if is_active or player == null or player.is_building():
 		return
+	if InputMode.is_touch:  # Auslöser und «Fertig» gibt es für die Finger erst mit Schritt T4 (touch-steuerung.md)
+		Events.system_message.emit(tr("Fotografieren geht mit den Fingern noch nicht."))
+		return
 	is_active = true
 	_before = get_viewport().get_camera_3d()
 	_camera = Camera3D.new()

@@ -64,7 +64,7 @@ var max_fps: int = FIRST_FPS_LIMIT
 var vsync: bool = true
 ## Bildrate oben rechts anzeigen?
 var show_fps: bool = false
-## Minikarte unten rechts anzeigen?
+## Minikarte anzeigen?
 var show_minimap: bool = true
 ## Gewünschter Grafiktreiber (DRIVERS). Welcher gerade läuft, sagt running_driver().
 var driver: String = PROJECT_DRIVER

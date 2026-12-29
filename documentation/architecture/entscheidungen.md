@@ -1911,3 +1911,15 @@ Vorlage für neue Einträge:
 - **Dieselbe Technik wie eigene Lager** (`CampState`, Vorlagen im eCamp-Format, Taufe, Chronik). Neu ist nur der Gastgeber (`CampHostData`): Orte, Leitung, Bedingungen, Belohnung.
 - **Pro Person ein eigenes Lager am selben Platz:** Jede ist an einer anderen Stelle im Programm. Ein gemeinsames Programm für mehrere wäre eine eigene Aufgabe.
 - Belohnung etwas kleiner als beim selbst geplanten Lager, damit sich Planen lohnt.
+
+## E-147: Touch-Steuerung drückt dieselben Aktionen wie Tasten
+
+- Datum: 2026-12-29
+- Entscheid (Entwickler): Handy und Tablet, Grössen nach dem Handy; rennen mit dem Stick über den Ring hinaus; «zuerst auswählen, dann herstellen» nur mit Touch;
+  nach dem ersten Schritt auf einem echten Gerät die Bildrate messen. Die Minikarte liegt mit Touch oben rechts, damit unten beide Daumen Platz haben.
+- **Keine eigene Steuerung für jedes System:** Stick und Knöpfe schicken `InputEventAction`. Figur, Pferd, Kanu und Angeln bleiben unverändert.
+- **Godots eigener `VirtualJoystick`** statt eines Plugins.
+- **Unechte Mausklicks bleiben an** (`emulate_mouse_from_touch`), damit alle Fenster mit dem Finger gehen. In der Welt hält sie die Wischfläche (`LookArea`) auf.
+- **Umschalten von selbst:** Finger zeigt die Knöpfe, Taste, Mausklick oder Gamepad blendet sie aus. Am PC ändert sich sonst nichts.
+- Alternativen: Plugin für den Stick (unnötig); feste Knöpfe für jede Aktion (zu viele auf einem Handy); die Minikarte unten lassen (liegt unter dem Daumen).
+- Folgen: Schritte T2 bis T6 im [Plan](../gameplay/touch-steuerung-plan.md). Android war erst für Phase 5+ vorgesehen (E-033 gilt weiter: eigene, vereinfachte Grafik).
