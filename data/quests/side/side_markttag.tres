@@ -9,12 +9,14 @@
 [sub_resource type="Resource" id="Objective_0"]
 script = ExtResource("3_collect_objective")
 description = "Sammle 5 Beeren für den Marktstand"
+reminder = "Am Mittwoch verkaufe ich Waldbeeren am Stand. Bringst du mir 5 Beeren? Die Sträucher stehen am Waldrand beim Falkennest."
 item = ExtResource("4_beeren")
 amount = 5
 
 [sub_resource type="Resource" id="Objective_1"]
 script = ExtResource("5_deliver_objective")
 description = "Bring die Beeren zu Frau Imhof"
+reminder = "Am Mittwoch verkaufe ich Waldbeeren am Stand. Bringst du mir 5 Beeren? Die Sträucher stehen am Waldrand beim Falkennest."
 item = ExtResource("4_beeren")
 amount = 5
 npc_id = "npc_imhof"

@@ -9,12 +9,14 @@
 [sub_resource type="Resource" id="Objective_0"]
 script = ExtResource("collect")
 description = "Sammle 2 Eier in den Hühnernestern"
+reminder = "Für den Zopf brauche ich 2 frische Eier. Bringst du mir welche? Die Hühnernester sind auf der Alp Sonnenegg, neben dem Stall."
 item = ExtResource("i_ei")
 amount = 2
 
 [sub_resource type="Resource" id="Objective_1"]
 script = ExtResource("deliver")
 description = "Bring die Eier zu Bäcker Gisler"
+reminder = "Für den Zopf brauche ich 2 frische Eier. Bringst du mir welche? Die Hühnernester sind auf der Alp Sonnenegg, neben dem Stall."
 item = ExtResource("i_ei")
 amount = 2
 npc_id = "npc_gisler"

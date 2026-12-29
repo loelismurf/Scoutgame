@@ -12,6 +12,7 @@
 [sub_resource type="Resource" id="Objective_0"]
 script = ExtResource("deliver")
 description = "Back Schlangenbrot am Feuer und bring Mia drei Stück"
+reminder = "Wir haben Hunger wie Wölfe! Bäckst du uns drei Schlangenbrote? Das geht an jeder Feuerstelle, mit Mehl und Milch."
 item = ExtResource("r_schlangenbrot")
 npc_id = "npc_mia"
 amount = 3

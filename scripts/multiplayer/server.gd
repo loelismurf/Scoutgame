@@ -1240,23 +1240,48 @@ func _answer_of(state: PlayerState, npc_id: String) -> String:
 	return ""
 
 
-# Was die Figur zu einer laufenden Aufgabe sagt, mit der sie zu tun hat (leer = keine). Hauptaufgaben gehen vor.
+# Was die Figur zu laufenden Aufgaben sagt, mit denen sie zu tun hat (leer = keine). Hauptaufgaben gehen vor; sonst spricht sie
+# höchstens zwei Aufgaben auf einmal an.
 func _reminder_of(state: PlayerState, npc_id: String) -> String:
-	var found: QuestData = null
+	var involved: Array[QuestData] = []
 	for quest_id: String in state.quest_log.get_active_ids():
 		var quest: QuestData = GameData.get_quest(quest_id)
-		if (found == null or (quest.category == "main" and found.category != "main")) and quest.involves(npc_id):
-			found = quest
-	if found == null:
-		return ""
-	var objective: QuestObjective = state.quest_log.get_current_objective(found.id)
+		if quest.involves(npc_id):
+			involved.append(quest)
+	var main: Array[QuestData] = involved.filter(func(quest: QuestData) -> bool: return quest.category == "main")
+	var texts: PackedStringArray = []
+	for quest: QuestData in (main if not main.is_empty() else involved).slice(0, 1 if not main.is_empty() else 2):
+		texts.append(_reminder_for_quest(state, quest, npc_id))
+	return "\n\n".join(texts)
+
+
+func _reminder_for_quest(state: PlayerState, quest: QuestData, npc_id: String) -> String:
+	var objective: QuestObjective = state.quest_log.get_current_objective(quest.id)
+	var delivery: DeliverObjective = _next_delivery(quest, state.quest_log.get_step(quest.id))
+	var is_for_me: bool = delivery != null and delivery.npc_id == npc_id
+	if objective is KnotExamObjective and objective.involves(npc_id) and (objective as KnotExamObjective).needs_practice(state) \
+			and not (objective as KnotExamObjective).practice_text.is_empty():
+		return tr((objective as KnotExamObjective).practice_text)
 	var status: String = objective.get_status(state)
-	if not objective.reminder.is_empty() and status.is_empty():
+	# Eigene Worte spricht nur, wer gemeint ist: «Bringst du mir …» passt nicht zu jemandem, der bloss auch beteiligt ist.
+	if not objective.reminder.is_empty() and status.is_empty() and (delivery == null or is_for_me):
 		return tr(objective.reminder)
+	if is_for_me:
+		var question: String = tr("Hast du schon %d × %s für mich?") % [delivery.amount, tr(delivery.item.display_name)]
+		return question + ItemSources.hint(delivery.item)
 	if status.is_empty() and objective.get_required_amount() > 1:
-		status = "%d/%d" % [state.quest_log.get_progress(found.id), objective.get_required_amount()]
-	return tr("Wir sind noch an «%s». Als Nächstes: %s%s.") % [tr(found.title), tr(objective.description),
+		status = "%d/%d" % [state.quest_log.get_progress(quest.id), objective.get_required_amount()]
+	return tr("Wir sind noch an «%s». Als Nächstes: %s%s.") % [tr(quest.title), tr(objective.description),
 		" (%s)" % status if not status.is_empty() else ""]
+
+
+# Etwas abgeben: Ist das gerade dran, oder kommt es gleich nach dem Sammeln? (null = weder noch)
+func _next_delivery(quest: QuestData, step: int) -> DeliverObjective:
+	var objective: QuestObjective = quest.objectives[step]
+	if objective is DeliverObjective:
+		return objective
+	var next := quest.objectives[step + 1] as DeliverObjective if step + 1 < quest.objectives.size() else null
+	return next if objective is CollectObjective and next != null and next.item == (objective as CollectObjective).item else null
 
 
 # Letzte Hauptaufgabe eines Kapitels erledigt → Kapitel abgeschlossen (Zähler, Abzeichen, Text).

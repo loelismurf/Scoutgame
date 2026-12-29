@@ -24,6 +24,7 @@ npc_id = "npc_imhof"
 [sub_resource type="Resource" id="Objective_3"]
 script = ExtResource("deliver")
 description = "Bring Bäcker Gisler Kräuter für das Festbrot"
+reminder = "Fürs Festbrot brauche ich 3 Kräuter. Bringst du mir welche? Sie wachsen auf den Wiesen rund ums Dorf."
 item = ExtResource("r_kraeuter")
 npc_id = "npc_gisler"
 amount = 3

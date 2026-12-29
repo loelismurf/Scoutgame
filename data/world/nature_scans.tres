@@ -2,9 +2,6 @@
 
 [ext_resource type="Script" path="res://scripts/data_types/nature_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data_types/scatter_layer.gd" id="2_layer"]
-[ext_resource type="PackedScene" path="res://assets/models/scans/scan_sapling.glb" id="s_sapling"]
-[ext_resource type="PackedScene" path="res://scenes/world/common/tree_pine.tscn" id="t_pine"]
-[ext_resource type="PackedScene" path="res://scenes/world/nature/tree_pine_tall.tscn" id="t_pine_tall"]
 [ext_resource type="PackedScene" path="res://assets/models/scans/scan_fern.glb" id="s_fern"]
 [ext_resource type="PackedScene" path="res://assets/models/scans/scan_grass.glb" id="s_grass"]
 [ext_resource type="PackedScene" path="res://assets/models/scans/scan_rock_small.glb" id="s_rock_small"]
@@ -29,25 +26,6 @@ grows_in_snow = false
 on_meadows = 1
 in_wildland = 1
 seed = 64
-
-[sub_resource type="Resource" id="Layer_sapling"]
-script = ExtResource("2_layer")
-name = "Jungwuchs"
-scenes = Array[PackedScene]([ExtResource("s_sapling")])
-area = Rect2(-512, -512, 500, 1024)
-spacing = 7.0
-noise_threshold = -0.3
-min_scale = 0.45
-max_scale = 1.35
-clearance = 1.5
-max_slope = 38.0
-follows_vegetation_setting = true
-visibility_distance = 170.0
-grows_in_snow = false
-on_meadows = 1
-in_wildland = 1
-grows_with = Array[PackedScene]([ExtResource("t_pine"), ExtResource("t_pine_tall")])
-seed = 61
 
 [sub_resource type="Resource" id="Layer_fern"]
 script = ExtResource("2_layer")
@@ -109,10 +87,11 @@ models = Dictionary[String, String]({
 "tree_maple": "scan_tree_maple",
 "tree_pine": "scan_tree_pine",
 "tree_pine_tall": "scan_tree_pine_tall",
+"tree_sapling": "scan_sapling",
 "tree_stump": "scan_stump",
 "tree_stump_broken": "scan_stump",
 "tree_stump_fungus": "scan_stump_old",
 "tree_treehouse": "scan_tree_treehouse",
 "water_lily": "grown_water_lily"
 })
-extra_layers = Array[ExtResource("2_layer")]([SubResource("Layer_sapling"), SubResource("Layer_fern"), SubResource("Layer_stones"), SubResource("Layer_branches")])
+extra_layers = Array[ExtResource("2_layer")]([SubResource("Layer_fern"), SubResource("Layer_stones"), SubResource("Layer_branches")])

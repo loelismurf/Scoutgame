@@ -1,6 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://assets/models/buildings/shelter.glb" id="1_model"]
+[ext_resource type="Script" path="res://scripts/building/rest_spot.gd" id="2_rest"]
+[ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="3_interactable"]
 
 [sub_resource type="BoxShape3D" id="Shape_0"]
 size = Vector3(2.95, 1.8, 0.2)
@@ -19,6 +21,9 @@ radius = 0.1
 [sub_resource type="BoxShape3D" id="Shape_4"]
 size = Vector3(3.1, 0.1, 2.55)
 
+[sub_resource type="SphereShape3D" id="Shape_reach"]
+radius = 1.0
+
 [node name="Shelter" type="StaticBody3D"]
 editor_description = "Unterstand mit Bank, 3 × 2 m, offen nach −Z. Modell: tools/blender/buildings/make_rest_place.py"
 
@@ -28,9 +33,27 @@ editor_description = "Unterstand mit Bank, 3 × 2 m, offen nach −Z. Modell: to
 position = Vector3(0, 0.9, 0.8)
 shape = SubResource("Shape_0")
 
-[node name="Bench" type="CollisionShape3D" parent="."]
-position = Vector3(0, 0.24, 0.43)
+[node name="Bench" type="StaticBody3D" parent="."]
+editor_description = "Die Bank zum Hinsetzen, Blick nach draussen (−Z)"
+position = Vector3(0, 0, 0.43)
+rotation_degrees = Vector3(0, 180, 0)
+script = ExtResource("2_rest")
+half_width = 0.7
+title = "Unterstand"
+message = "Du setzt dich ins Trockene und schaust ins Tal."
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Bench"]
+position = Vector3(0, 0.24, 0)
 shape = SubResource("Shape_1")
+
+[node name="Interactable" type="Area3D" parent="Bench"]
+position = Vector3(0, 0.6, 0.4)
+script = ExtResource("3_interactable")
+user_move = &""
+prompt_text = "Hinsetzen"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Bench/Interactable"]
+shape = SubResource("Shape_reach")
 
 [node name="Post0" type="CollisionShape3D" parent="."]
 position = Vector3(-1.35, 1.15, -0.85)
@@ -44,3 +67,5 @@ shape = SubResource("Shape_3")
 position = Vector3(0, 2.2, -0.05)
 rotation_degrees = Vector3(-20, 0, 0)
 shape = SubResource("Shape_4")
+
+[connection signal="interacted" from="Bench/Interactable" to="Bench" method="_on_interactable_interacted"]

@@ -9,12 +9,14 @@
 [sub_resource type="Resource" id="Objective_0"]
 script = ExtResource("3_collect_objective")
 description = "Hole 4 Holz im Wald"
+reminder = "Mein Holz ist bald aufgebraucht. Bringst du mir 4 Stück für die Feuerschale? Totholz liegt am Waldrand."
 item = ExtResource("4_holz")
 amount = 4
 
 [sub_resource type="Resource" id="Objective_1"]
 script = ExtResource("5_deliver_objective")
 description = "Bring das Holz der Eule"
+reminder = "Mein Holz ist bald aufgebraucht. Bringst du mir 4 Stück für die Feuerschale? Totholz liegt am Waldrand."
 item = ExtResource("4_holz")
 amount = 4
 npc_id = "npc_eule"

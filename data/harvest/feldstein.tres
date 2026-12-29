@@ -8,7 +8,7 @@
 
 [sub_resource type="Resource" id="Knock"]
 script = ExtResource("2_step")
-prompt_text = "Stein abklopfen"
+prompt_text = "Stein ausgraben"
 item = ExtResource("i_stein")
 amount = 2
 tools = Array[ExtResource("3_item")]([ExtResource("i_pickel")])

@@ -1,4 +1,4 @@
-# Ressourcen abbauen (E-047, E-128): Baum fällen → Stamm zerlegen → vier Wachstumsgrössen, Steine abklopfen, Bäumchen von Hand.
+# Ressourcen abbauen (E-047, E-128): Baum fällen → Stamm zerlegen → vier Wachstumsgrössen, Steine ausgraben, Bäumchen von Hand.
 # Alles läuft über Server.request_harvest – genau so, wie es die Spielerfigur tut.
 extends GutTest
 

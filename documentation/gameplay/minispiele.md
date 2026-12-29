@@ -38,7 +38,7 @@ Woche, wie bei Jobs) und meldet das Quest-Ereignis `minigame_done` mit `knot:<id
 (`data/quests/side/side_knotenkunde.tres`, nach «Ein verwildertes Heim»).
 
 **Knoten vorführen** (`KnotExamObjective`): Eine Figur will einen von mehreren Knoten sehen. Im Gespräch erscheint der Knopf «Knoten
-zeigen: …», das Knotenfenster öffnet sich ohne Tipps. Ein falscher Punkt beendet die Prüfung; dann verlangt der Server zuerst eine
+zeigen: …», das Knotenfenster öffnet sich ohne Tipps. Wer das Fenster vorher schliesst, hat nichts gezeigt: Die Prüfung bleibt offen. Ein falscher Punkt beendet die Prüfung; dann verlangt der Server zuerst eine
 Übung an der Knotentafel (`Client.show_knot` → `Server.request_show_knot`). Beispiel: letzter Schritt von «Knotenkunde».
 
 **Zum Ausdrucken** (`KnotPrint`): «Diesen Knoten drucken» und «Alle drucken» schreiben eine Seite mit Bild und Text zu jedem Schritt

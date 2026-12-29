@@ -1960,3 +1960,12 @@ Vorlage für neue Einträge:
 - Folgen: `player.glb` wächst von 31 auf rund 67 MB, fast alles davon Haare. Punktgewichte und Eckenfarben sind dafür schon verkleinert (`glb_pack.py`).
 - Das Budget der ganzen Datei steigt von 500'000 auf 1'050'000 Dreiecke, weil sie alle Kleider und Frisuren enthält. Gezeichnet wird nur, was man trägt:
   Dort gelten weiter 90'000 und höchstens 135'000 (`dressed_figure`, `dressed_figure_most`).
+
+## E-152: Alles, was wie ein Baum aussieht, kann man abbauen; Figuren bitten in eigenen Worten
+
+- Datum: 2026-12-29
+- Anlass (Entwickler, dritte Liste aus dem Spieltest): Im Profil Ultra standen kleine Tannen, die man nicht abbrechen konnte. Bäcker Gisler sprach über sich selbst wie über jemand anderen.
+- **Junge Tannen:** Sie waren Zier aus `nature_scans.tres`, die es nur in Ultra gab. Neu sind sie eine gewöhnliche Schicht («Jungwuchs» in `tannental.tres`) mit Ertrag (`data/harvest/jungtanne.tres`), in jedem Profil am gleichen Ort. Ein Test verlangt das für jedes Baummodell. Bäume, die zum Dorf gehören, bleiben geschützt und sagen es.
+- **Eigene Worte:** Wer etwas bekommen soll, fragt selbst danach und sagt, wo man es findet (`reminder` im Ziel). Fehlt der Text, bildet der Server einen Satz und nimmt die Fundorte aus `ItemSources`. Andere Beteiligte sprechen diesen Satz nicht.
+- **Knotenprüfung:** Wer das Fenster schliesst, hat nichts gezeigt. Das steht neu als Hinweis da, und die Figur fragt beim nächsten Gespräch wieder. Nach einem falschen Griff sagt sie deutlich, dass sie den Knoten nochmals sehen will (`practice_text`).
+- Folgen: `tools/world/make_world.py` kennt die Schicht nicht. Das Skript ist seit den Gegenden (E-134) veraltet und würde neuere Werte überschreiben, darum nur noch die `.tres` bearbeiten.

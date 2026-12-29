@@ -11,6 +11,8 @@ const MUST_PRACTISE: int = -1
 @export var npc_id: String = ""
 ## Aus diesen Knoten wählt die Figur einen aus (KnotData.id).
 @export var knot_ids: Array[String] = []
+## Was die Figur sagt, wenn der Knoten nicht gehalten hat und man zuerst üben muss.
+@export_multiline var practice_text: String = ""
 
 
 func update_progress(progress: int, event: QuestEvent, _inventory: Inventory) -> int:

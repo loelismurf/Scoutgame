@@ -27,6 +27,7 @@ amount = 2
 [sub_resource type="Resource" id="Objective_3"]
 script = ExtResource("deliver")
 description = "Bring die Milch zu Bäuerin Zbinden"
+reminder = "Hast du die 2 Milch? Melken kannst du die Kuh beim Trog, gleich neben dem Stall."
 item = ExtResource("i_milch")
 amount = 2
 npc_id = "npc_zbinden_mother"

@@ -9,12 +9,14 @@
 [sub_resource type="Resource" id="Objective_0"]
 script = ExtResource("collect")
 description = "Melk auf der Alp Sonnenegg: 2 Milch"
+reminder = "Mir ist die Milch ausgegangen! Holst du mir 2 Milch? Auf der Alp Sonnenegg, ganz im Norden vom Tal, darfst du selbst melken."
 item = ExtResource("i_milch")
 amount = 2
 
 [sub_resource type="Resource" id="Objective_1"]
 script = ExtResource("deliver")
 description = "Bring die Milch zum Wirt Zur Linde"
+reminder = "Mir ist die Milch ausgegangen! Holst du mir 2 Milch? Auf der Alp Sonnenegg, ganz im Norden vom Tal, darfst du selbst melken."
 item = ExtResource("i_milch")
 amount = 2
 npc_id = "npc_innkeeper"
