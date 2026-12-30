@@ -157,7 +157,9 @@ func _show_values() -> void:
 	for index: int in _profile_button.item_count:
 		if _profile_button.get_item_metadata(index) == profile.id:
 			_profile_button.select(index)
-	_description.text = tr("%s\nRenderer: %s") % [tr(profile.description) + ("\n" + tr("Mit eigenen Änderungen.") if Graphics.is_customized() else ""), RENDERER_NAMES.get(profile.renderer, profile.renderer)]
+	# Handys haben ihren eigenen Renderer, egal was im Profil steht.
+	var renderer: String = tr("Mobile (für Handy und Tablet)") if OS.has_feature("mobile") else tr(RENDERER_NAMES[profile.renderer])
+	_description.text = tr("%s\nRenderer: %s") % [tr(profile.description) + ("\n" + tr("Mit eigenen Änderungen.") if Graphics.is_customized() else ""), renderer]
 	_restart_hint.text = "Dieses Profil braucht einen anderen Renderer – er wird nach einem Neustart des Spiels aktiv." \
 		if Graphics.needs_restart() else ""
 	_restart_hint.visible = Graphics.needs_restart()

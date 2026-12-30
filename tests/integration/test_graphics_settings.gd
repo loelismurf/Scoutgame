@@ -21,6 +21,7 @@ func after_each() -> void:
 		_main.free()
 		_main = null
 	SaveSession.enabled = true
+	Graphics.shows_phone_profiles = false
 	_remove_test_files()
 	Graphics.settings_path = Graphics.SETTINGS_PATH
 	Graphics.renderer_override_path = Graphics.RENDERER_OVERRIDE_PATH
@@ -55,6 +56,38 @@ func test_profile_suggests_its_resolution() -> void:
 	Graphics.set_profile("sehr_niedrig")
 	assert_almost_eq(Graphics.resolution_scale, Graphics.find_profile("sehr_niedrig").resolution_scale, 0.001)
 	assert_almost_eq(get_tree().root.scaling_3d_scale, Graphics.resolution_scale, 0.001)
+
+
+## «Handy» bringt 30 Bilder pro Sekunde mit. Wer selbst etwas wählt, behält seine Wahl.
+func test_phone_profile_brings_its_frame_limit() -> void:
+	Graphics.shows_phone_profiles = true
+	Graphics.set_profile("mittel")
+	assert_eq(Graphics.max_fps, Graphics.FIRST_FPS_LIMIT, "Mittel schlägt nichts vor")
+	Graphics.set_profile("handy")
+	assert_eq(Graphics.max_fps, 30)
+	assert_almost_eq(Graphics.resolution_scale, 0.7, 0.001)
+	Graphics.load_settings()
+	assert_eq(Graphics.current_profile().id, "handy", "gespeichert")
+	assert_eq(Graphics.max_fps, 30)
+	Graphics.set_profile("mittel")
+	assert_eq(Graphics.max_fps, Graphics.FIRST_FPS_LIMIT, "der Vorschlag geht mit dem Profil")
+	Graphics.set_profile("handy")
+	Graphics.set_max_fps(40)
+	Graphics.load_settings()
+	assert_eq(Graphics.max_fps, 40, "selbst gewählt")
+	Graphics.set_profile("mittel")
+	assert_eq(Graphics.max_fps, 40, "bleibt auch beim Wechsel")
+
+
+## Am PC mit «--touch» gewählt und danach normal gestartet: Das Profil fehlt, also gelten die Vorgaben des Startprofils.
+func test_missing_profile_does_not_leave_its_values_behind() -> void:
+	Graphics.shows_phone_profiles = true
+	Graphics.set_profile("handy")
+	Graphics.shows_phone_profiles = false
+	Graphics.load_settings()
+	assert_ne(Graphics.current_profile().id, "handy")
+	assert_almost_eq(Graphics.resolution_scale, Graphics.current_profile().resolution_scale, 0.001)
+	assert_eq(Graphics.max_fps, Graphics.FIRST_FPS_LIMIT)
 
 
 func test_big_screens_are_filled_up_with_fsr() -> void:

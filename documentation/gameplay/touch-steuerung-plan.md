@@ -1,6 +1,6 @@
 # Plan: Touch-Steuerung (Stand 2026-12-29)
 
-**Status: angenommen (E-159), Schritt T1 ist gebaut** → [Touch-Steuerung](touch-steuerung.md). Auf einem Samsung S23 läuft es, aber an der Leistungsgrenze ([Messungen](../tutorials/android-app.md#messungen)). Als Nächstes ein sparsameres Grafikprofil fürs Handy; erst danach T2 bis T6.
+**Status: angenommen (E-159), Schritt T1 ist gebaut** → [Touch-Steuerung](touch-steuerung.md). Auf einem Samsung S23 läuft es, aber an der Leistungsgrenze ([Messungen](../tutorials/android-app.md#messungen)). Darum gibt es das Profil [«Handy»](../architecture/grafikprofile.md#profil-handy-e-160) mit 30 Bildern pro Sekunde (E-160). Als Nächstes dieses auf dem S23 messen; erst danach T2 bis T6.
 
 Ziel: Das ganze Spiel lässt sich auf Handy und Tablet im Querformat mit den Fingern spielen. Am PC ändert sich nichts.
 
