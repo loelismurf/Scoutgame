@@ -19,11 +19,14 @@ const LAYER: int = 0
 const POPUP_LAYER: int = 2
 ## So oft wird geprüft, ob es Lampe, Pferd und Gebäude zum Abbauen gibt. Das muss nicht bei jedem Bild sein.
 const CHECK_SECONDS: float = 0.2
-## Die Zusatzknöpfe und ihre Plätze um «Springen» herum: 0 = darüber, 1 = links daneben, 2 = schräg links darüber.
-## Zwei Knöpfe dürfen denselben Platz haben, wenn sie nie gleichzeitig vorkommen.
-const EXTRA_PLACES: Dictionary[StringName, int] = {
-	&"call_horse": 0, &"sprint": 0, &"switch_tool": 0, &"dismantle": 1, &"dive": 1, &"toggle_flashlight": 2,
+## Alle Aktionen mit einem Knopf und ihr Platz unter dem rechten Daumen (make_places): 4 = der grosse in der Ecke,
+## 3 = links davon, 0 = über 3, 1 = links neben 3, 2 = über 1. Zwei Knöpfe dürfen denselben Platz haben, wenn sie nie
+## gleichzeitig vorkommen.
+const PLACES: Dictionary[StringName, int] = {
+	&"interact": 4, &"jump": 3, &"call_horse": 0, &"sprint": 0, &"switch_tool": 0, &"dismantle": 1, &"dive": 1, &"toggle_flashlight": 2,
+	&"build_confirm": 4, &"build_rotate": 3, &"build_cancel": 0, &"build_level_down": 1, &"build_level_up": 2,
 }
+const BIG_PLACE: int = 4
 
 @export var player: Player
 ## Sagt, ob es gerade etwas zu benutzen gibt.
@@ -31,10 +34,8 @@ const EXTRA_PLACES: Dictionary[StringName, int] = {
 
 var _root: Control
 var _stick: TouchStick
-var _interact: TouchButton
-var _jump: TouchButton
 var _menu: TouchButton
-var _extras: Dictionary[StringName, TouchButton] = {}
+var _buttons: Dictionary[StringName, TouchButton] = {}
 var _popup: TouchMenu
 var _is_menu_open: bool = false
 var _is_cutscene: bool = false
@@ -56,16 +57,15 @@ func _ready() -> void:
 	var look := LookArea.new()
 	look.name = "LookArea"
 	look.config = CONFIG
-	look.camera_rig = player.get_camera_rig()
+	look.turned.connect(player.get_camera_rig().turn)
+	look.pinched.connect(func(pixels: float) -> void: player.get_camera_rig().zoom(pixels / CONFIG.zoom_px_per_meter))
 	_root.add_child(look)
 	_stick = TouchStick.new()
 	_stick.name = "Stick"
 	_stick.config = CONFIG
 	_root.add_child(_stick)
-	_interact = _add_button(&"interact", tr("Benutzen"), CONFIG.interact_size)
-	_jump = _add_button(&"jump", tr("Springen"), CONFIG.jump_size)
-	for action: StringName in EXTRA_PLACES:
-		_extras[action] = _add_button(action, "", CONFIG.extra_size)
+	for action: StringName in PLACES:
+		_buttons[action] = _add_button(action, "", CONFIG.extra_size)
 	_menu = _add_button(&"", tr("Menü"), CONFIG.menu_size)
 	_menu.name = "Menu"
 	_menu.pressed.connect(_open_menu)
@@ -104,7 +104,7 @@ func _process(delta: float) -> void:
 	_stick.can_run = not player.is_riding() and not player.is_boating()
 	var is_useful: bool = interactor.current_target != null or player.is_riding() or player.is_boating() \
 		or player.fishing.is_active() or player.work_game.is_active()
-	_interact.modulate.a = 1.0 if is_useful else CONFIG.idle_alpha
+	_buttons[&"interact"].modulate.a = 1.0 if is_useful else CONFIG.idle_alpha
 	_update_buttons()
 
 
@@ -122,6 +122,8 @@ func _wanted_buttons() -> Dictionary[StringName, String]:
 	var wanted: Dictionary[StringName, String] = {}
 	if _is_map_open:
 		return wanted
+	if player.is_building():
+		return _wanted_for_building()
 	if player.fishing.is_active():
 		wanted[&"interact"] = tr("Anhauen") if player.fishing.phase == Fishing.Phase.BITE else tr("Einholen")
 		return wanted
@@ -153,13 +155,29 @@ func _wanted_buttons() -> Dictionary[StringName, String]:
 	return wanted
 
 
+func _wanted_for_building() -> Dictionary[StringName, String]:
+	var wanted: Dictionary[StringName, String] = {
+		&"build_confirm": tr("Aufstellen"), &"build_rotate": tr("Drehen"), &"build_cancel": tr("Fertig")}
+	var home_placer := player.get_node("HomePlacer") as HomePlacer
+	match home_placer.mode():
+		HomePlacer.Mode.STAKE:
+			wanted[&"build_confirm"] = tr("Abstecken")
+		HomePlacer.Mode.DEMOLISH:
+			wanted[&"build_confirm"] = tr("Abbauen")
+			wanted.erase(&"build_rotate")
+		HomePlacer.Mode.PIECE when home_placer.uses_levels():
+			wanted[&"build_level_up"] = tr("Geschoss höher")
+			wanted[&"build_level_down"] = tr("Geschoss tiefer")
+	return wanted
+
+
 func _update_buttons() -> void:
 	var wanted: Dictionary[StringName, String] = _wanted_buttons()
-	for button: TouchButton in [_interact, _jump] + _extras.values():
+	for button: TouchButton in _buttons.values():
 		button.visible = wanted.has(button.action)
 		if button.visible:
 			button.set_label(wanted[button.action])
-	_menu.visible = not _is_map_open
+	_menu.visible = not _is_map_open and not player.is_building()  # beim Bauen gibt es dafür «Fertig»
 
 
 # Verlässt man die App, kommt das Loslassen der Finger nicht mehr an: Kurz ausblenden lässt alles los.
@@ -170,12 +188,8 @@ func _notification(what: int) -> void:
 		_update_visibility()
 
 
-# Beim Bauen bricht «Menü» wie Esc das Bauen ab.
 func _open_menu() -> void:
-	if player.is_building():
-		TouchButton.tap(&"release_mouse")
-	else:
-		_popup.show()
+	_popup.show()
 
 
 func _add_button(action: StringName, label: String, diameter: float) -> TouchButton:
@@ -195,16 +209,23 @@ func _arrange() -> void:
 	var area: Rect2 = safe_area(_root)
 	_stick.size = _root.size * CONFIG.stick_area
 	_stick.position = Vector2(area.position.x, _root.size.y - _stick.size.y)
-	_interact.position = area.end - Vector2.ONE * (CONFIG.margin + CONFIG.interact_size)
-	_jump.position = Vector2(_interact.position.x - CONFIG.gap - CONFIG.jump_size, area.end.y - CONFIG.margin - CONFIG.jump_size)
-	var over_jump: Vector2 = _jump.position + Vector2((CONFIG.jump_size - CONFIG.extra_size) / 2.0, -CONFIG.gap - CONFIG.extra_size)
-	var beside_jump := Vector2(_jump.position.x - CONFIG.gap - CONFIG.extra_size, area.end.y - CONFIG.margin - CONFIG.extra_size)
-	var places: Array[Vector2] = [over_jump, beside_jump, Vector2(beside_jump.x, beside_jump.y - CONFIG.gap - CONFIG.extra_size)]
-	for action: StringName in _extras:
-		_extras[action].position = places[EXTRA_PLACES[action]]
+	var places: Array[Rect2] = make_places(area)
+	for action: StringName in _buttons:
+		_buttons[action].place(places[PLACES[action]])
 	# Oben rechts liegt die Minikarte (Hud), der Menü-Knopf links daneben.
 	_menu.position = Vector2(area.end.x - CONFIG.corner_margin - Minimap.CONFIG.size * CONFIG.minimap_scale - CONFIG.gap - CONFIG.menu_size,
 		area.position.y + CONFIG.corner_margin)
+
+
+## Plätze der runden Knöpfe unten rechts, siehe PLACES.
+static func make_places(area: Rect2) -> Array[Rect2]:
+	var bottom: float = area.end.y - CONFIG.margin
+	var big := Rect2(area.end.x - CONFIG.margin - CONFIG.interact_size, bottom - CONFIG.interact_size, CONFIG.interact_size, CONFIG.interact_size)
+	var jump := Rect2(big.position.x - CONFIG.gap - CONFIG.jump_size, bottom - CONFIG.jump_size, CONFIG.jump_size, CONFIG.jump_size)
+	var extra: Vector2 = Vector2.ONE * CONFIG.extra_size
+	var over := Rect2(Vector2(jump.get_center().x - extra.x / 2.0, jump.position.y - CONFIG.gap - extra.y), extra)
+	var beside := Rect2(Vector2(jump.position.x - CONFIG.gap - extra.x, bottom - extra.y), extra)
+	return [over, beside, Rect2(beside.position - Vector2(0.0, CONFIG.gap + extra.y), extra), jump, big]
 
 
 ## Der Teil des Bildschirms ohne Kamera-Loch und runde Ecken, in Bildpunkten der Oberfläche. Am PC der ganze Bildschirm.

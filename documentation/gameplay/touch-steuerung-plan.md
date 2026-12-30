@@ -129,7 +129,7 @@ Jeder Schritt ist einzeln spielbar und bekommt Test, Commit und Erklärung.
 | T1 ✓ | **Gehen und umsehen:** Ebene, Stick, Wischfläche, Benutzen, Springen, Menü, automatisches Umschalten, Minikarte oben rechts | Man kommt vom Bahnhof ins Dorf und spricht mit jemandem; Umsehen baut nichts und macht kein Foto | mittel |
 | T2 ✓ | **Menü und Platz:** Menü-Knopf klappt alle Fenster auf, Ja / Nein, Zurück-Taste, Chat und Hinweise ziehen um | Jedes Fenster geht auf und zu, nichts liegt unter den Daumen | mittel |
 | T3 ✓ | **Situationen:** Wasser, Reiten, Kanu, Angeln, Beil und Säge, Lampe | Jede Zeile aus Abschnitt 3 ausser Bauen und Foto geht ohne Tastatur | mittel |
-| T4 | **Bauen und Foto:** Bauvorschau, Heim, Fotomodus, Auswählen vor dem Herstellen | Ein Zelt und ein Heim-Bauteil stehen, ein Foto liegt im Album, kein Tipp verbraucht ungewollt Material | gross |
+| T4 ✓ | **Bauen und Foto:** Bauvorschau, Heim, Fotomodus, Auswählen vor dem Herstellen | Ein Zelt und ein Heim-Bauteil stehen, ein Foto liegt im Album, kein Tipp verbraucht ungewollt Material | gross |
 | T5 | **Karte und Minispiele:** Zwei-Finger-Zoom, Bogen, Grössen bei Knoten und Musik, Bildschirmtastatur | Alle Minispiele lassen sich abschliessen | mittel |
 | T6 | **Texte und Einstellungen:** Knopfnamen, feste Texte, Anleitung, Fenster «Steuerung», Übersetzungen | Mit Touch steht nirgends mehr eine Taste oder «Mausrad» | mittel |
 | T7 | **Auf echten Geräten prüfen** (braucht den Android-Export) | Kapitel 1 auf Handy und Tablet durchgespielt | offen |

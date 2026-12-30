@@ -116,8 +116,15 @@ func change_level(step: int) -> void:
 	level = clampi(level + step, HomeGrid.CELLAR if config.has_cellar(stage) else 0, config.top_level(stage))
 
 
+## Wird das Teil in einem bestimmten Geschoss gebaut (Boden, Wand, Treppe, Dach)?
+func uses_levels() -> bool:
+	return _mode == Mode.PIECE and _element.is_structure()
+
+
 ## Text für die Hinweiszeile unten im Bild.
 func prompt() -> String:
+	if InputMode.is_touch:
+		return _touch_prompt()
 	match _mode:
 		Mode.STAKE:
 			var text: String = tr("Klick: Grundstück abstecken  ·  %s: Gartentor drehen  ·  Rechtsklick/Esc: fertig") % InputNames.first_key("build_rotate")
@@ -133,6 +140,21 @@ func prompt() -> String:
 			text += tr("  ·  Rechtsklick/Esc: fertig")
 			return text if _problem.is_empty() else "%s\n%s" % [tr(_problem), text]
 	return ""
+
+
+# Ohne Tasten: Was zu tun ist, steht auf den Knöpfen (TouchControls).
+func _touch_prompt() -> String:
+	var text: String = ""
+	match _mode:
+		Mode.STAKE:
+			text = tr("Schau dorthin, wo dein Grundstück stehen soll.")
+		Mode.DEMOLISH:
+			text = tr(_target.element.display_name) if _target != null else tr("Schau auf ein Bauteil")
+		Mode.PIECE:
+			text = tr(_element.display_name)
+			if uses_levels():
+				text += "\n" + tr(HomeGrid.LEVEL_NAMES[level])
+	return text if _problem.is_empty() or _mode == Mode.DEMOLISH else "%s\n%s" % [text, tr(_problem)]
 
 
 func _start(new_mode: Mode) -> void:

@@ -1,6 +1,6 @@
 # Touch-Steuerung
 
-Stand: Schritt T3 (gehen, umsehen, Menü, Fenster, Chat, Knöpfe je Situation). Was noch kommt: [Plan](touch-steuerung-plan.md). Entscheid: [E-159](../architecture/entscheidungen.md).
+Stand: Schritt T4 (gehen, umsehen, Menü, Fenster, Chat, Knöpfe je Situation, Bauen, Fotografieren). Was noch kommt: [Plan](touch-steuerung-plan.md). Entscheid: [E-159](../architecture/entscheidungen.md).
 
 ## Bedienung
 
@@ -12,7 +12,7 @@ Stand: Schritt T3 (gehen, umsehen, Menü, Fenster, Chat, Knöpfe je Situation). 
 | **Benutzen** | wie E: sprechen, öffnen, arbeiten (halten), absteigen, Bogen und Angel. Blass, wenn nichts in der Nähe ist |
 | **Springen** | wie Leertaste, im Wasser auftauchen |
 | Zusatzknöpfe | nur da, wenn sie etwas bewirken, siehe unten |
-| **Menü** | klappt grosse Knöpfe auf: Rucksack, Tagebuch, Karte, Bauen, Abteilung, Spielgruppe, Chat, Fotografieren, Nächstes Dorf, Pfadi-Pass, Pause. Bricht beim Bauen ab |
+| **Menü** | klappt grosse Knöpfe auf: Rucksack, Tagebuch, Karte, Bauen, Abteilung, Spielgruppe, Chat, Fotografieren, Nächstes Dorf, Pfadi-Pass, Pause. |
 | Zurück-Taste (Android) | wie Esc: schliesst, was offen ist, sonst Pausenmenü. Das Spiel beendet sie nicht |
 | Wischen in einem Fenster | rollt, auch über Knöpfen |
 | Minikarte antippen | grosse Karte |
@@ -25,6 +25,11 @@ Stand: Schritt T3 (gehen, umsehen, Menü, Fenster, Chat, Knöpfe je Situation). 
 | Im Kanu | Aussteigen |
 | Angeln | ein grosser Knopf: Einholen, beim Biss Anhauen |
 | Beil und Säge | ein grosser Knopf: Schlagen oder Drücken; Werkzeug wechseln |
+| Bauen und Heim | Aufstellen (Abstecken, Abbauen), Drehen, Fertig; bei Boden, Wand, Treppe und Dach Geschoss höher und tiefer |
+| Fotomodus | Foto, Figur zeigen oder verstecken, Höher, Tiefer, Fertig; Stick bewegt die Kamera, zwei Finger zoomen |
+
+**Herstellen und Bauen:** Der erste Tipp auf ein Bild wählt aus und zeigt, was es braucht. Erst der Knopf «Herstellen» oder «Bauen» darunter legt los. Im
+Heim-Fenster heisst er «Aufstellen». Am PC genügt weiterhin ein Klick aufs Bild, weil dort schon das Darüberfahren alles zeigt.
 
 Die Minikarte liegt mit Touch **oben rechts**, kleiner und ohne die Knöpfe am Rand. Darunter stehen Uhrzeit, Energie und Batzen. So bleibt unten alles frei.
 
@@ -32,7 +37,7 @@ Die Minikarte liegt mit Touch **oben rechts**, kleiner und ohne die Knöpfe am R
 **Anfragen** haben grosse Knöpfe «Ja» und «Nein». **Knöpfe in Fenstern** sind höher als am PC. **Kleine Bildschirme** (bis 90 mm hoch) beginnen mit
 Schriftgrösse 130 %, solange niemand unter *Bedienungshilfen* etwas anderes wählt.
 
-**Fehlt noch:** Aufstellen und Drehen beim Bauen, Fotografieren, Zoom in der Karte.
+**Fehlt noch:** Zoom in der Karte, Bogenschiessen ohne verdeckte Scheibe, Fenster über der Bildschirmtastatur, Einstellungen für Touch.
 Viele Texte nennen noch Tasten.
 
 ## Am PC ausprobieren
@@ -59,11 +64,13 @@ oder ein Mausklick blendet sie wieder aus.
 | Ebene mit allen Knöpfen, Anordnung | `scripts/ui/touch/touch_controls.gd` (Node `TouchControls` in `scenes/main/main.tscn`) |
 | Aufgeklapptes Menü | `scripts/ui/touch/touch_menu.gd`; neuer Eintrag = eine Zeile in `ENTRIES` |
 | Rollen in Fenstern | `scripts/ui/touch/touch_scroll.gd` |
+| Knöpfe des Fotomodus | `scripts/ui/touch/photo_touch.gd` |
+| Zuerst wählen, dann herstellen | `scripts/ui/tile_panel.gd` (`_choose`, `_add_start_button`), `scripts/ui/home_panel.gd` |
 | Knopf, Stick, Wischfläche | `scripts/ui/touch/touch_button.gd`, `touch_stick.gd`, `look_area.gd` |
 | Minikarte und Anzeigen umstellen | `scripts/ui/hud.gd` (`_place_corner`, `_place_minimap`) |
 | Test | `tests/integration/test_touch.gd`, Bilder: `tests/visual_tour.tscn -- --nur=touch --groesse=1560x720` |
 
-**Neuer Knopf:** in `TouchControls` die Aktion mit einem Platz in `EXTRA_PLACES` eintragen und in `_wanted_buttons()` sagen, wann er da ist und was darauf steht.
+**Neuer Knopf:** in `TouchControls` die Aktion mit einem Platz in `PLACES` eintragen und in `_wanted_buttons()` sagen, wann er da ist und was darauf steht.
 
 ## Veränderbar in `data/balancing/touch.tres`
 

@@ -593,6 +593,7 @@ func _tour_touch_play(state: PlayerState) -> void:
 	Accessibility.settings_path = "user://settings_tour.cfg"
 	InputMode.set_touch(true)
 	Accessibility.set_text_size(1.3)
+	InputMode._is_forced = true  # Tasten, die jemand währenddessen drückt, schalten nicht zurück
 	state.account_id = "tour"
 	for item_id: String in ["taschenlampe", "angelrute"]:
 		state.inventory.add(item_id, 1)
@@ -620,6 +621,39 @@ func _tour_touch_play(state: PlayerState) -> void:
 	Server.horses.request_mount(Server.LOCAL_PLAYER_ID, record.id)
 	await _frames(20)
 	await _save("lage_reiten")
+	Server.horses.request_dismount(Server.LOCAL_PLAYER_ID)
+	await _teleport(Vector3(0, 0.1, 8))
+	for item: String in ["holz", "stein", "bretter", "schnur"]:
+		state.inventory.add(item, 12)
+	var crafting := _hud.find_child("CraftingPanel", true, false) as CraftingPanel
+	crafting.show_station("werkbank", "Werkbank")
+	_hud.open_panel(crafting)
+	crafting._choose(GameData.get_recipes_for_station("werkbank").filter(crafting.can_start)[0])
+	await _frames(5)
+	await _save("lage_herstellen")
+	var menu := _hud.find_child("BuildMenuPanel", true, false) as BuildMenuPanel
+	_hud.open_panel(menu)
+	menu._choose(GameData.get_building("feuerstelle"))
+	await _frames(5)
+	await _save("lage_baumenue")
+	_hud.close_panel()
+	(_player.get_node("BuildPlacer") as BuildPlacer).start(GameData.get_building("sitzbank"))
+	await _frames(10)
+	await _save("lage_bauen")
+	(_player.get_node("BuildPlacer") as BuildPlacer).cancel()
+	var home_placer := _player.get_node("HomePlacer") as HomePlacer
+	for element: HomeElementData in GameData.homes.all_elements():
+		if element.is_structure():
+			home_placer.start_piece(element)
+			break
+	await _frames(10)
+	await _save("lage_heim")
+	home_placer.stop()
+	var photo: PhotoMode = _main.get_node("PhotoMode")
+	photo.start()
+	await _frames(10)
+	await _save("lage_foto")
+	photo.stop()
 	Accessibility.set_text_size(1.0)
 	InputMode.set_touch(false)
 

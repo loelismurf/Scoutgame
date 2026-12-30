@@ -646,6 +646,10 @@ func _update_prompt() -> void:
 		if _home_placer().is_active():
 			_prompt_label.text = _home_placer().prompt()
 			return
+		if InputMode.is_touch:  # was zu tun ist, steht auf den Knöpfen
+			var placer := player.get_node("BuildPlacer") as BuildPlacer
+			_prompt_label.text = tr(placer.get_building().display_name if placer.problem().is_empty() else placer.problem())
+			return
 		_prompt_label.text = tr("Klick: bauen  ·  %s: drehen  ·  Rechtsklick/Esc: abbrechen") % InputNames.first_key("build_rotate")
 		var hint: String = (player.get_node("BuildPlacer") as BuildPlacer).problem()
 		if not hint.is_empty():  # warum es hier nicht geht

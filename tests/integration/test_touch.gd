@@ -322,6 +322,120 @@ func test_fishing_and_working_leave_one_big_button() -> void:
 	_touch._update_buttons()
 
 
+func test_building_with_fingers() -> void:
+	var placer := _player.get_node("BuildPlacer") as BuildPlacer
+	placer.start(GameData.get_building("sitzbank"))
+	await wait_physics_frames(3)
+	assert_eq(_shown(), ["BuildCancel", "BuildConfirm", "BuildRotate"] as Array[String])
+	_assert_free_places("beim Bauen")
+	var turned: float = placer._rotation_deg
+	await _tap(_center("BuildRotate"))
+	assert_eq(placer._rotation_deg, turned + BuildPlacer.ROTATION_STEP_DEG)
+	watch_signals(Client)
+	placer._valid = true
+	placer.set_physics_process(false)
+	await _tap(_center("BuildConfirm"))
+	assert_signal_emitted(Client, "request_finished", "Aufstellen fragt den Server")
+	placer.set_physics_process(true)
+	if placer.is_active():
+		await _tap(_center("BuildCancel"))
+	assert_false(_player.is_building(), "fertig")
+	assert_true(_shown().has("Interact"))
+
+
+func test_home_pieces_have_storey_buttons() -> void:
+	var placer := _player.get_node("HomePlacer") as HomePlacer
+	var structure: HomeElementData = null
+	var furniture: HomeElementData = null
+	for element: HomeElementData in GameData.homes.all_elements():
+		if element.is_structure():
+			structure = element
+		else:
+			furniture = element
+	placer.start_piece(structure)
+	_touch._update_buttons()
+	assert_eq(_shown(), ["BuildCancel", "BuildConfirm", "BuildLevelDown", "BuildLevelUp", "BuildRotate"] as Array[String])
+	_assert_free_places("im Heim")
+	placer.start_piece(furniture)
+	_touch._update_buttons()
+	assert_false(_shown().has("BuildLevelUp"), "Möbel stehen, wo man hinschaut")
+	placer.start_demolish()
+	_touch._update_buttons()
+	assert_eq(_shown(), ["BuildCancel", "BuildConfirm"] as Array[String])
+	assert_eq(_button("BuildConfirm").text, tr("Abbauen"))
+	await _tap(_center("BuildCancel"))
+	assert_false(placer.is_active())
+
+
+func test_photographing_with_fingers() -> void:
+	PhotoAlbum.folder = "user://photos_touch_test/"
+	var mode: PhotoMode = _main.get_node("PhotoMode")
+	await _choose(&"toggle_photo")
+	assert_true(mode.is_active)
+	assert_false(_root.visible, "die gewöhnlichen Knöpfe sind weg")
+	var buttons: Dictionary[StringName, TouchButton] = mode._touch._buttons
+	for action: StringName in buttons:
+		assert_true(buttons[action].is_visible_in_tree() and Rect2(Vector2.ZERO, _root.size).encloses(buttons[action].get_global_rect()), action)
+	var yaw: float = mode._yaw
+	await _touch_at(0, _free_place(), true)
+	await _drag(0, _free_place() + Vector2(50, 0), Vector2(50, 0))
+	assert_lt(mode._yaw, yaw, "wischen dreht")
+	var fov: float = mode._camera.fov
+	await _touch_at(1, _free_place() + Vector2(150, 0), true)
+	await _drag(1, _free_place() + Vector2(290, 0), Vector2(140, 0))
+	assert_lt(mode._camera.fov, fov, "zwei Finger auseinander: näher")
+	for finger: int in 2:
+		await _touch_at(finger, _free_place(), false)
+	var height: float = mode._camera.global_position.y
+	await _touch_at(0, buttons[&"jump"].get_global_rect().get_center(), true)
+	await wait_process_frames(20)
+	await _touch_at(0, buttons[&"jump"].get_global_rect().get_center(), false)
+	assert_gt(mode._camera.global_position.y, height, "höher")
+	await _tap(buttons[&"interact"].get_global_rect().get_center())
+	assert_false(_player.get_visual().visible, "Figur versteckt")
+	await _tap(buttons[&"release_mouse"].get_global_rect().get_center())
+	assert_false(mode.is_active, "fertig")
+	assert_true(_root.visible)
+	PhotoAlbum.folder = PhotoAlbum.FOLDER
+
+
+## Mit dem Finger gibt es kein Darüberfahren: zuerst auswählen, dann herstellen.
+func test_first_choose_then_craft() -> void:
+	var inventory: Inventory = Server.get_state(Server.LOCAL_PLAYER_ID).inventory
+	var panel: CraftingPanel = _main.find_children("*", "CraftingPanel", true, false)[0]
+	var recipe: RecipeData = GameData.get_recipes_for_station("werkbank").filter(func(one: RecipeData) -> bool: return one.required_skill.is_empty())[0]
+	panel.show_station("werkbank", "Werkbank")
+	_hud.open_panel(panel)
+	await wait_process_frames(2)
+	watch_signals(Client)
+	panel._choose(recipe)
+	assert_null(panel.find_child("StartButton", true, false), "ohne Material gibt es keinen Knopf")
+	assert_eq(panel.shown_entry(), recipe, "aber die Angaben")
+	for ingredient: ItemAmount in recipe.ingredients:
+		inventory.add(ingredient.item.id, ingredient.amount)
+	panel.update_tiles()
+	(panel.find_child(recipe.id, true, false) as Button).pressed.emit()
+	assert_signal_not_emitted(Client, "request_finished", "der erste Tipp stellt noch nichts her")
+	(panel.find_child("StartButton", true, false) as Button).pressed.emit()
+	await wait_process_frames(2)
+	# Der Server lehnt ab, weil die Figur nicht an der Werkbank steht. Hier zählt, dass der Knopf fragt.
+	assert_signal_emitted(Client, "request_finished")
+	assert_eq(get_signal_parameters(Client, "request_finished")[0], &"craft")
+	for ingredient: ItemAmount in recipe.ingredients:
+		inventory.remove(ingredient.item.id, ingredient.amount)
+
+
+## Viele Knöpfe verschwinden, sobald man sie drückt («Fertig», «Absteigen»). Beim nächsten Mal müssen sie wieder gehen.
+func test_button_works_again_after_vanishing_under_the_finger() -> void:
+	var placer := _player.get_node("BuildPlacer") as BuildPlacer
+	for round_number: int in 3:
+		placer.start(GameData.get_building("sitzbank"))
+		await wait_process_frames(3)
+		await _tap(_center("BuildCancel"))
+		assert_false(placer.is_active(), "Runde %d" % round_number)
+		placer.cancel()
+
+
 func test_long_words_fit_into_the_buttons() -> void:
 	var button: TouchButton = _button("Dive")
 	button.set_label("Donaudampfschiff ahoi")

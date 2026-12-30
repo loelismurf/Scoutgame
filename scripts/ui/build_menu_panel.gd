@@ -23,7 +23,13 @@ func refresh() -> void:
 	add_tiles(_sorted_buildings())
 
 
+func _start_text() -> String:
+	return "Bauen"
+
+
 func _hint() -> String:
+	if InputMode.is_touch:
+		return "Tippe auf ein Bild: Dann siehst du, was der Bau braucht."
 	return "Fahr mit der Maus über ein Bild oder tippe auf «i»: Dann siehst du, was der Bau braucht."
 
 
@@ -45,7 +51,8 @@ func _fill_info(entry: Resource) -> void:
 		_info.add_child(make_label(tr("Du hast schon %d Grundstücke, mehr gibt es nicht. Umziehen kannst du im Heim-Fenster des Grundstücks.") \
 			% GameData.home_config.max_home_plots, 14))
 	elif building is HomePlotData and _moves_plot(building as HomePlotData):
-		_info.add_child(make_label("Dein Grundstück steht schon. Ein Klick aufs Bild zieht damit um – das kostet nichts.", 14))
+		_info.add_child(make_label("Dein Grundstück steht schon. Mit «Bauen» ziehst du damit um – das kostet nichts." if InputMode.is_touch
+			else "Dein Grundstück steht schon. Ein Klick aufs Bild zieht damit um – das kostet nichts.", 14))
 		if (building as HomePlotData).kind == HomePlotData.Kind.HOME:
 			_info.add_child(make_label("Ein zweites Grundstück gibt es, sobald dieses Heim ganz ausgebaut ist (Heim-Fenster, Ausbau).", 14))
 	else:
