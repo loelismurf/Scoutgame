@@ -230,6 +230,71 @@ func test_panel_plays_a_whole_song_with_chords() -> void:
 	(_main.find_child("HUD", true, false) as Hud).close_panel()
 
 
+# Musik gibt es nur für richtige Anschläge (E-162). «guitar_g» kommt nur in der Melodie vor, «guitar_buzz» nur bei Fehlern.
+func test_only_correct_playing_makes_music() -> void:
+	await _go_to_fire()
+	_state().inventory.add("rondo", 1)
+	ClientProfile.set_owns_rondo(true)
+	Events.songs_requested.emit()
+	await wait_process_frames(2)
+	var panel := _main.find_child("SongPanel", true, false) as SongPanel
+	panel.set_mode(true)
+	panel.set_process(false)  # die Zeit stellt der Test
+	var heard: Array[StringName] = []
+	var listen := func(id: StringName) -> void: heard.append(id)
+	Sounds.played.connect(listen)
+	var chords: Array[String] = GameData.get_song("eine_seefahrt").used_chords()
+
+	panel.start(GameData.get_song("eine_seefahrt"))
+	panel.play.time = 0.05
+	panel._accompany()
+	assert_false(&"guitar_g" in heard, "nichts gedrückt: der Ton wartet")
+	panel.play.time = 0.3
+	panel._accompany()
+	assert_eq(heard, [] as Array[StringName], "verpasst: Stille")
+
+	panel.start(GameData.get_song("eine_seefahrt"))
+	panel.play.time = 0.05
+	panel.hold_chord(chords.find("e"))
+	panel.strum()
+	panel._accompany()
+	assert_true(&"guitar_buzz" in heard, "falscher Griff schnarrt")
+	assert_false(&"guitar_g" in heard, "und bringt keine Melodie")
+	await wait_seconds(0.3)
+
+	heard.clear()
+	panel.hold_chord(chords.find("a"))
+	panel.strum()
+	panel._accompany()
+	assert_true(&"guitar_g" in heard, "richtig: Jetzt klingt die Melodie")
+	assert_false(&"guitar_buzz" in heard)
+	panel.play.time = panel.play.seconds_of(1)
+	panel.pluck(5)
+	assert_true(&"guitar_buzz" in heard, "falsche Saite schnarrt")
+	panel._stop_song()
+	heard.clear()
+	panel.pluck(5)
+	assert_false(&"guitar_buzz" in heard, "ohne Lied spielt man frei")
+	Sounds.played.disconnect(listen)
+	panel.set_process(true)
+	(_main.find_child("HUD", true, false) as Hud).close_panel()
+
+
+# Mit der Maus streichen heisst: erst einzelne Saiten, dann der Anschlag. Das darf im richtigen Griff nicht schnarren.
+func test_brushing_in_the_right_chord_is_not_wrong() -> void:
+	var play := GuitarPlay.new(GameData.get_song("eine_seefahrt"), GameData.leisure)
+	play.time = 0.05
+	assert_eq(play.pluck(0, "a"), -1)
+	assert_false(play.sounds_wrong(0, "a"))
+	assert_true(play.sounds_wrong(0, "e"), "anderer Griff")
+	play.strum("a")
+	assert_false(play.sounds_wrong(5, "a"), "die letzten Saiten nach dem gezählten Anschlag")
+	play.time = play.seconds_of(1)
+	assert_true(play.sounds_wrong(5, "a"), "hier wird gezupft")
+	play.time = -1.0
+	assert_false(play.sounds_wrong(5, "e"), "vor dem Lied spielt man frei")
+
+
 func test_brushing_over_the_strings_strums() -> void:
 	var board: GuitarBoard = add_child_autofree(GuitarBoard.new())
 	board.size = Vector2(620, 230)
