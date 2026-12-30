@@ -1,6 +1,6 @@
 # Touch-Steuerung
 
-Stand: Schritt T2 (gehen, umsehen, Menü, Fenster, Chat). Was noch kommt: [Plan](touch-steuerung-plan.md). Entscheid: [E-159](../architecture/entscheidungen.md).
+Stand: Schritt T3 (gehen, umsehen, Menü, Fenster, Chat, Knöpfe je Situation). Was noch kommt: [Plan](touch-steuerung-plan.md). Entscheid: [E-159](../architecture/entscheidungen.md).
 
 ## Bedienung
 
@@ -11,10 +11,20 @@ Stand: Schritt T2 (gehen, umsehen, Menü, Fenster, Chat). Was noch kommt: [Plan]
 | Zwei Finger auf freier Fläche | Zoom |
 | **Benutzen** | wie E: sprechen, öffnen, arbeiten (halten), absteigen, Bogen und Angel. Blass, wenn nichts in der Nähe ist |
 | **Springen** | wie Leertaste, im Wasser auftauchen |
+| Zusatzknöpfe | nur da, wenn sie etwas bewirken, siehe unten |
 | **Menü** | klappt grosse Knöpfe auf: Rucksack, Tagebuch, Karte, Bauen, Abteilung, Spielgruppe, Chat, Fotografieren, Nächstes Dorf, Pfadi-Pass, Pause. Bricht beim Bauen ab |
 | Zurück-Taste (Android) | wie Esc: schliesst, was offen ist, sonst Pausenmenü. Das Spiel beendet sie nicht |
 | Wischen in einem Fenster | rollt, auch über Knöpfen |
 | Minikarte antippen | grosse Karte |
+
+| Situation | Knöpfe |
+|---|---|
+| Zu Fuss | Benutzen, Springen; dazu Lampe (wenn im Rucksack), Pferd rufen (wenn man eines hat), Abbauen (vor einem eigenen Bau) |
+| Im Wasser | Benutzen, Springen oder Auftauchen, Abtauchen (halten) |
+| Auf dem Pferd | Absteigen, Springen, Schneller, Langsamer |
+| Im Kanu | Aussteigen |
+| Angeln | ein grosser Knopf: Einholen, beim Biss Anhauen |
+| Beil und Säge | ein grosser Knopf: Schlagen oder Drücken; Werkzeug wechseln |
 
 Die Minikarte liegt mit Touch **oben rechts**, kleiner und ohne die Knöpfe am Rand. Darunter stehen Uhrzeit, Energie und Batzen. So bleibt unten alles frei.
 
@@ -22,7 +32,7 @@ Die Minikarte liegt mit Touch **oben rechts**, kleiner und ohne die Knöpfe am R
 **Anfragen** haben grosse Knöpfe «Ja» und «Nein». **Knöpfe in Fenstern** sind höher als am PC. **Kleine Bildschirme** (bis 90 mm hoch) beginnen mit
 Schriftgrösse 130 %, solange niemand unter *Bedienungshilfen* etwas anderes wählt.
 
-**Fehlt noch:** Abtauchen, Gangart beim Reiten, Aufstellen und Drehen beim Bauen, Fotografieren, Zoom in der Karte.
+**Fehlt noch:** Aufstellen und Drehen beim Bauen, Fotografieren, Zoom in der Karte.
 Viele Texte nennen noch Tasten.
 
 ## Am PC ausprobieren
@@ -53,7 +63,7 @@ oder ein Mausklick blendet sie wieder aus.
 | Minikarte und Anzeigen umstellen | `scripts/ui/hud.gd` (`_place_corner`, `_place_minimap`) |
 | Test | `tests/integration/test_touch.gd`, Bilder: `tests/visual_tour.tscn -- --nur=touch --groesse=1560x720` |
 
-**Neuer Knopf:** in `TouchControls._ready` eine Zeile `_add_button(&"aktion", tr("Text"), Grösse)`, in `_arrange` seinen Platz setzen.
+**Neuer Knopf:** in `TouchControls` die Aktion mit einem Platz in `EXTRA_PLACES` eintragen und in `_wanted_buttons()` sagen, wann er da ist und was darauf steht.
 
 ## Veränderbar in `data/balancing/touch.tres`
 
@@ -64,7 +74,7 @@ oder ein Mausklick blendet sie wieder aus.
 | `run_from` / `run_until` | 1,35 / 1,15 | Ab hier rennt die Figur, darunter geht sie wieder (1 = Rand des Rings) |
 | `look_degrees_per_px` | 0,22° | Drehtempo beim Wischen |
 | `zoom_px_per_meter` | 70 | Kleiner = schnellerer Zoom |
-| `interact_size`, `jump_size`, `menu_size` | 132 / 112 / 84 | Grösse der Knöpfe; unter 84 trifft man sie auf dem Handy schlecht |
+| `interact_size`, `jump_size`, `extra_size`, `menu_size` | 132 / 112 / 96 / 84 | Grösse der Knöpfe; unter 84 trifft man sie auf dem Handy schlecht |
 | `margin`, `gap`, `corner_margin` | 28 / 18 / 12 | Abstände |
 | `button_color`, `pressed_color`, `edge_color`, `idle_alpha` | – | Farben und Durchsichtigkeit |
 | `menu_entry_size`, `menu_gap` | 178 × 84 / 12 | Knöpfe im aufgeklappten Menü |

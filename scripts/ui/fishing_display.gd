@@ -54,11 +54,13 @@ func _on_phase_changed(phase: Fishing.Phase) -> void:
 	var key: String = InputNames.first_key("interact")
 	match phase:
 		Fishing.Phase.CASTING, Fishing.Phase.WAITING:
-			_label.text = tr("Warte, bis der Schwimmer untergeht …   [%s] einholen") % key
+			_label.text = tr("Warte, bis der Schwimmer untergeht …") if InputMode.is_touch \
+				else tr("Warte, bis der Schwimmer untergeht …   [%s] einholen") % key
 		Fishing.Phase.BITE:
-			_label.text = tr("Biss!   [%s]") % key
+			_label.text = tr("Biss!") if InputMode.is_touch else tr("Biss!   [%s]") % key
 		Fishing.Phase.FIGHT:
-			_label.text = tr("[%s] halten: einholen  ·  loslassen: Schnur geben") % key
+			_label.text = tr("Halten: einholen  ·  loslassen: Schnur geben") if InputMode.is_touch \
+				else tr("[%s] halten: einholen  ·  loslassen: Schnur geben") % key
 		Fishing.Phase.SHOW:
 			_label.text = _describe(fishing.last_catch)
 

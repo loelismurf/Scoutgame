@@ -238,6 +238,97 @@ func test_open_map_leaves_only_the_stick() -> void:
 	assert_true(_button("Interact").is_visible_in_tree())
 
 
+# ---------------------------------------------------------------------------------------------- Knöpfe je Situation
+
+func _shown() -> Array[String]:
+	var names: Array[String] = []
+	for button: Node in _root.get_children():
+		if button is TouchButton and (button as TouchButton).is_visible_in_tree():
+			names.append(String(button.name))
+	names.sort()
+	return names
+
+
+## Alle sichtbaren Knöpfe liegen ganz auf dem Bildschirm und nicht aufeinander.
+func _assert_free_places(situation: String) -> void:
+	var shown: Array[String] = _shown()
+	for index: int in shown.size():
+		var rect: Rect2 = _button(shown[index]).get_global_rect()
+		assert_true(Rect2(Vector2.ZERO, _root.size).encloses(rect), "%s: %s ist ganz zu sehen" % [situation, shown[index]])
+		assert_false(rect.intersects(_stick.get_global_rect()), "%s: %s liegt nicht auf dem Stick" % [situation, shown[index]])
+		for other: int in range(index + 1, shown.size()):
+			assert_false(rect.intersects(_button(shown[other]).get_global_rect()), "%s: %s und %s" % [situation, shown[index], shown[other]])
+
+
+func test_on_foot_only_useful_buttons() -> void:
+	assert_eq(_shown(), ["Interact", "Jump", "Menu"] as Array[String])
+	Server.get_state(Server.LOCAL_PLAYER_ID).inventory.add("taschenlampe", 1)
+	await wait_seconds(0.4)
+	assert_eq(_shown(), ["Interact", "Jump", "Menu", "ToggleFlashlight"] as Array[String], "mit Lampe kommt ihr Knopf dazu")
+	_assert_free_places("zu Fuss")
+	await _tap(_center("ToggleFlashlight"))
+	assert_true(_player.has_light(), "und schaltet sie ein")
+	Server.get_state(Server.LOCAL_PLAYER_ID).inventory.remove("taschenlampe", 1)
+	Client.inventory_changed.emit()
+	await wait_seconds(0.4)
+	assert_false(_shown().has("ToggleFlashlight"))
+
+
+func test_diving_with_fingers() -> void:
+	var land: Transform3D = _player.global_transform
+	var world: GameWorld = _main.get_node("World")
+	var place := Vector3(210, 0, 95)  # Mitte des Birkensees
+	place.y = world.streamer.sampler.lake_level_at(place.x, place.z) - _player.config.float_depth
+	_player.restore_transform(place, 0.0)
+	await wait_physics_frames(10)
+	assert_eq(_shown(), ["Dive", "Interact", "Jump", "Menu"] as Array[String])
+	_assert_free_places("im Wasser")
+	await _touch_at(0, _center("Dive"), true)
+	await wait_physics_frames(60)
+	assert_true(_player.is_diving(), "halten taucht ab")
+	assert_eq(_button("Jump").text, tr("Auftauchen"))
+	await _touch_at(0, _center("Dive"), false)
+	assert_false(Input.is_action_pressed(&"dive"))
+	_player.get_swimmer().breath = _player.config.breath_seconds
+	_player.restore_transform(land.origin, 0.0)
+	await wait_physics_frames(10)
+
+
+func test_riding_with_fingers() -> void:
+	var record := HorseRecord.new()
+	_player._riding = RidingControl.new(_player, RiderFigure.new(), record)
+	_touch.set_process(false)  # nur die Auswahl prüfen; echtes Reiten: test_riding.gd
+	_player.set_physics_process(false)
+	_touch._update_buttons()
+	assert_eq(_shown(), ["Dive", "Interact", "Jump", "Menu", "Sprint"] as Array[String])
+	assert_eq([_button("Sprint").text, _button("Dive").text, _button("Interact").text], [tr("Schneller"), tr("Langsamer"), tr("Absteigen")])
+	_assert_free_places("auf dem Pferd")
+	_player._riding.figure.free()
+	_player._riding = null
+	_player.set_physics_process(true)
+	_touch.set_process(true)
+
+
+func test_fishing_and_working_leave_one_big_button() -> void:
+	_player.fishing.phase = Fishing.Phase.BITE
+	_touch._update_buttons()
+	assert_eq(_shown(), ["Interact", "Menu"] as Array[String])
+	assert_eq(_button("Interact").text, tr("Anhauen"))
+	_player.fishing.phase = Fishing.Phase.OFF
+	_player.work_game.phase = WorkGame.Phase.SAW
+	_touch._update_buttons()
+	assert_eq(_shown(), ["Interact", "Menu"] as Array[String])
+	_player.work_game.phase = WorkGame.Phase.OFF
+	_touch._update_buttons()
+
+
+func test_long_words_fit_into_the_buttons() -> void:
+	var button: TouchButton = _button("Dive")
+	button.set_label("Donaudampfschiff ahoi")
+	assert_eq(button.size.x, TouchControls.CONFIG.extra_size, "der Knopf bleibt gleich gross")
+	assert_lt(button.get_theme_font_size("font_size"), TouchButton.FONT_SIZE, "die Schrift wird kleiner")
+
+
 # ---------------------------------------------------------------------------------------------- Menü, Fenster, Chat
 
 func _tap(place: Vector2) -> void:

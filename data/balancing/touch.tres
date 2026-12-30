@@ -14,6 +14,7 @@ look_degrees_per_px = 0.22
 zoom_px_per_meter = 70.0
 interact_size = 132.0
 jump_size = 112.0
+extra_size = 96.0
 menu_size = 84.0
 margin = 28.0
 gap = 18.0

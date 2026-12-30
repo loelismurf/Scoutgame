@@ -18,6 +18,7 @@ const STATUS_TOP: float = 12.0
 const FPS_ROW: float = 28.0
 ## Halbe Breite des Hinweises unten in der Mitte («Tafel lesen»). Mit Touch schmaler: Daneben liegt «Springen». Lange Texte machen ihn breiter.
 const PROMPT_HALF: float = 220.0
+const FEED_WIDTH_TOUCH: float = 290.0
 const PROMPT_HALF_TOUCH: float = 130.0
 
 ## Die Spielerfigur (in scenes/main/main.tscn zugewiesen).
@@ -278,10 +279,7 @@ func _add_status_display() -> void:
 	riding.name = "RidingDisplay"
 	riding.player = player
 	riding.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	riding.offset_left = -250.0
-	riding.offset_right = 250.0
-	riding.offset_top = -112.0
-	riding.offset_bottom = -20.0
+	riding.offset_bottom = -20.0  # Breite und Höhe setzt die Anzeige selbst
 	_fps_label.get_parent().add_child(riding)
 	var boat := BoatDisplay.new()
 	boat.name = "BoatDisplay"
@@ -542,9 +540,10 @@ func _place_notifications() -> void:
 	var feed: Control = _fps_label.get_parent().get_node("NotificationFeed")
 	var is_map_open: bool = _open_panel == _map_panel
 	if InputMode.is_touch and not is_map_open:
-		feed.offset_bottom = -TouchControls.CONFIG.interact_size - TouchControls.CONFIG.margin * 2.0
-		feed.offset_right = _minimap.offset_right
-		feed.offset_left = feed.offset_right - 400.0
+		var touch: TouchConfig = TouchControls.CONFIG
+		feed.offset_bottom = -touch.margin - touch.jump_size - touch.extra_size - touch.gap * 2.0
+		feed.offset_right = _status_display.offset_right - _status_display.size.x - NOTIFICATION_GAP
+		feed.offset_left = feed.offset_right - FEED_WIDTH_TOUCH  # schmal, damit die Bildmitte frei bleibt
 		return
 	feed.offset_bottom = _minimap.offset_top - NOTIFICATION_GAP if Graphics.show_minimap and not is_map_open else -NOTIFICATION_BOTTOM
 	var aside: float = _map_panel.size.x + NOTIFICATION_GAP if is_map_open else 0.0

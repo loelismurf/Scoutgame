@@ -6,7 +6,7 @@
 # Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
 # Mit -- --grafik=ultra (oder hoch, sehr_niedrig …) gilt dieses Grafikprofil; die echten Einstellungen
 # bleiben unberührt (eigene Datei user://tour/settings.cfg).
-# Mit -- --nur=abteilungen (oder leistung, hilfen, foto, sammeln, see, bauen, koop, gelaende, natur, dorf, heim, bauheim, wegmarken, orte, lager, truhe, figuren, bewegungen, tiere, effekte, fenster, licht, geschichte, entdeckungen, kompass, knoten, tagesplan, abbauen, spieltest, ausbildung, anzeige, wege, frei, reiten, ultra, touch) nur diesen
+# Mit -- --nur=abteilungen (oder leistung, hilfen, foto, sammeln, see, bauen, koop, gelaende, natur, dorf, heim, bauheim, wegmarken, orte, lager, truhe, figuren, bewegungen, tiere, effekte, fenster, licht, geschichte, entdeckungen, kompass, knoten, tagesplan, abbauen, spieltest, ausbildung, anzeige, wege, frei, reiten, ultra, touch, touchlagen) nur diesen
 # Teil (schneller beim Prüfen einzelner Fenster).
 # Mit -- --groesse=1920x1080 ist das Bild genau so gross, auch wenn der Bildschirm kleiner ist (für vergleichbare Bildraten).
 # Mit -- --fps misst die Tour an jedem Aussichtspunkt die Bildrate (ohne VSync, nach dem Nachladen der Welt).
@@ -77,6 +77,10 @@ func _run() -> void:
 		return
 	if _only == "touch":
 		await _tour_touch()
+		get_tree().quit()
+		return
+	if _only == "touchlagen":
+		await _tour_touch_play(state)
 		get_tree().quit()
 		return
 	if _only == "foto":
@@ -576,6 +580,42 @@ func _tour_touch() -> void:
 	Accessibility.set_text_size(1.0)
 	InputMode.set_touch(false)
 	await _save("touch_aus")
+
+
+# Touch-Knöpfe je Situation: Wasser, Pferd, Kanu, Angeln, Beil (130 % Schrift wie auf dem Handy).
+func _tour_touch_play(state: PlayerState) -> void:
+	Accessibility.settings_path = "user://settings_tour.cfg"
+	InputMode.set_touch(true)
+	Accessibility.set_text_size(1.3)
+	state.account_id = "tour"
+	for item_id: String in ["taschenlampe", "angelrute"]:
+		state.inventory.add(item_id, 1)
+	state.progression.batzen = 5000
+	var world: GameWorld = _main.get_node("World")
+	await _teleport(Vector3(210, world.streamer.sampler.lake_level_at(210, 95) - _player.config.float_depth, 95))
+	await _save("lage_wasser")
+	_player.fishing.phase = Fishing.Phase.FIGHT
+	_player.fishing.fight = FishFight.new(Accessibility.leisure(), 0.3)
+	_player.fishing.phase_changed.emit(Fishing.Phase.FIGHT)
+	await _save("lage_angeln")
+	_player.fishing.stop()
+	Client.boat("rent", ["spiegelsee"])
+	var dock: BoatDock = _node("Interactables/KanuSpiegelsee")
+	await _teleport(dock.global_position)
+	Client.boat("rent", ["spiegelsee"])
+	await _frames(20)
+	await _save("lage_kanu")
+	Client.boat("leave")
+	var stable: Node3D = _node("Interactables/Reitstall")
+	await _teleport(stable.global_position + stable.global_basis * Vector3(3.4, 0.2, 4.0))
+	Server.horses.request_buy(Server.LOCAL_PLAYER_ID, "lindwil/sale/0")
+	await _save("lage_pferd_rufen")
+	var record: HorseRecord = Server.horses.records_of(state.account_id)[0]
+	Server.horses.request_mount(Server.LOCAL_PLAYER_ID, record.id)
+	await _frames(20)
+	await _save("lage_reiten")
+	Accessibility.set_text_size(1.0)
+	InputMode.set_touch(false)
 
 
 # Aufgeklapptes Menü, Chat, Anfrage und die wichtigsten Fenster.

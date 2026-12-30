@@ -12,6 +12,11 @@ const BACK_COLOR: Color = Color(0.09, 0.07, 0.05, 0.62)
 const PADDING: float = 14.0
 const TITLE_SIZE: int = 18
 const KEY_SIZE: int = 14
+## Halbe Breite und Höhe. Mit Touch schmaler, weil links und rechts die Daumen liegen, und ohne die Zeile mit den Tasten.
+const HALF_WIDTH: float = 250.0
+const HALF_WIDTH_TOUCH: float = 165.0
+const HEIGHT: float = 92.0
+const HEIGHT_TOUCH: float = 70.0
 
 ## Die Figur, deren Ritt gezeigt wird.
 var player: Player
@@ -30,6 +35,9 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	visible = player != null and player.is_riding()
 	if visible:
+		offset_right = HALF_WIDTH_TOUCH if InputMode.is_touch else HALF_WIDTH
+		offset_left = -offset_right
+		offset_top = offset_bottom - (HEIGHT_TOUCH if InputMode.is_touch else HEIGHT)
 		queue_redraw()
 
 
@@ -49,6 +57,8 @@ func _draw() -> void:
 		draw_rect(box, STEP_COLOR if is_active else WANTED_COLOR if index <= riding.wanted_gait else EMPTY_COLOR)
 	draw_rect(Rect2(PADDING, 50.0, width, 7.0), EMPTY_COLOR)
 	draw_rect(Rect2(PADDING, 50.0, width * riding.stamina, 7.0), TIRED_COLOR if riding.is_exhausted else STAMINA_COLOR)
+	if InputMode.is_touch:  # die Knöpfe sagen es selbst
+		return
 	var keys: String = tr("[%s] schneller · [%s] langsamer · [%s] springen · [%s] absteigen") % [InputNames.first_key("sprint"),
 		InputNames.first_key("dive"), InputNames.first_key("jump"), InputNames.first_key("interact")]
 	draw_string(font, Vector2(PADDING, 78.0), keys, HORIZONTAL_ALIGNMENT_CENTER, width, KEY_SIZE, Color(1, 1, 1, 0.85))

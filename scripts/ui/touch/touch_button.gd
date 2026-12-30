@@ -6,6 +6,11 @@ extends Button
 ## Diese Aktion drückt der Knopf. Leer = keine; dann zählt nur das Signal «pressed».
 var action: StringName
 
+const FONT_SIZE: int = 19
+const SMALLEST_FONT: int = 12
+## So viel der Breite darf die Schrift füllen; der Knopf ist rund.
+const TEXT_SHARE: float = 0.84
+
 var _is_down: bool = false
 
 
@@ -14,10 +19,10 @@ static func create(for_action: StringName, label: String, diameter: float, confi
 	if not for_action.is_empty():
 		button.name = String(for_action).to_pascal_case()
 	button.action = for_action
-	button.text = label
+	button.clip_text = true  # sonst wächst der Knopf mit dem Text
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD
 	button.size = Vector2.ONE * diameter
 	button.focus_mode = Control.FOCUS_NONE  # sonst drückt «Springen» am Gamepad den zuletzt berührten Knopf
-	button.add_theme_font_size_override("font_size", 19)
 	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
 		var style := StyleBoxFlat.new()
 		style.bg_color = config.pressed_color if state.ends_with("pressed") else config.button_color
@@ -28,7 +33,21 @@ static func create(for_action: StringName, label: String, diameter: float, confi
 		button.add_theme_stylebox_override(state, style)
 	for color: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color"]:
 		button.add_theme_color_override(color, Color(1.0, 0.97, 0.9))
+	button.set_label(label)
 	return button
+
+
+## Setzt die Beschriftung und verkleinert die Schrift, bis das längste Wort in den Knopf passt.
+func set_label(label: String) -> void:
+	if text == label and not label.is_empty():
+		return
+	text = label
+	var font: Font = get_theme_font("font")
+	var font_size: int = FONT_SIZE
+	for word: String in label.split(" "):
+		while font_size > SMALLEST_FONT and font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > size.x * TEXT_SHARE:
+			font_size -= 1
+	add_theme_font_size_override("font_size", font_size)
 
 
 ## Schickt eine Aktion ins Spiel, als hätte jemand die Taste gedrückt oder losgelassen.

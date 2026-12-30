@@ -37,4 +37,6 @@ func _process(_delta: float) -> void:
 		text = tr("Nächste Boje: %d von %d · %d:%02d") % [control.next_buoy % count + 1, count, floori(seconds / 60.0), seconds % 60]
 	if not control.is_driver:
 		text = tr("Du paddelst vorne mit. Zu zweit seid ihr schneller.") + "\n" + text
-	_label.text = text + "\n" + tr("[%s] aussteigen, beim Steg gibst du das Kanu zurück") % InputNames.first_key("interact")
+	var hint: String = tr("Beim Steg gibst du das Kanu zurück.") if InputMode.is_touch \
+		else tr("[%s] aussteigen, beim Steg gibst du das Kanu zurück") % InputNames.first_key("interact")
+	_label.text = text + "\n" + hint

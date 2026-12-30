@@ -25,6 +25,8 @@ extends Resource
 @export_group("Knöpfe")
 @export_range(60.0, 250.0, 2.0, "suffix:px") var interact_size: float = 132.0
 @export_range(60.0, 250.0, 2.0, "suffix:px") var jump_size: float = 112.0
+## Zusatzknöpfe: Abtauchen, Lampe, Pferd rufen, schneller und langsamer reiten …
+@export_range(60.0, 250.0, 2.0, "suffix:px") var extra_size: float = 96.0
 @export_range(60.0, 250.0, 2.0, "suffix:px") var menu_size: float = 84.0
 ## Abstand der Knöpfe zum Rand und untereinander.
 @export_range(0.0, 100.0, 2.0, "suffix:px") var margin: float = 28.0

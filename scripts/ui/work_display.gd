@@ -46,7 +46,10 @@ func _process(_delta: float) -> void:
 	if not visible:
 		return
 	if work.phase == WorkGame.Phase.SAW:
-		_label.text = tr("Ziehen: [%s] leicht drücken") % _key() if work.is_pulling else tr("Stossen: [%s] loslassen") % _key()
+		if InputMode.is_touch:
+			_label.text = tr("Ziehen: leicht drücken") if work.is_pulling else tr("Stossen: loslassen")
+		else:
+			_label.text = tr("Ziehen: [%s] leicht drücken") % _key() if work.is_pulling else tr("Stossen: [%s] loslassen") % _key()
 	_bar.queue_redraw()
 
 
@@ -55,7 +58,7 @@ func _refresh() -> void:
 	if not visible:
 		return
 	if work.phase != WorkGame.Phase.SAW:
-		_label.text = tr("[%s] im grünen Feld: zuschlagen") % _key()
+		_label.text = tr("Im grünen Feld zuschlagen") if InputMode.is_touch else tr("[%s] im grünen Feld: zuschlagen") % _key()
 	var is_saw: bool = work.phase == WorkGame.Phase.SAW
 	match work.result:
 		WorkGame.Result.NONE:
@@ -69,7 +72,7 @@ func _refresh() -> void:
 	_result.text = tr(_result.text)
 	_result.modulate = [MARK_COLOR, MISS_COLOR.lightened(0.45), EDGE_COLOR.lightened(0.3), GOOD_COLOR.lightened(0.45)][work.result]
 	var other: ItemData = work.other_tool()
-	if other != null:
+	if other != null and not InputMode.is_touch:  # mit Touch gibt es dafür einen Knopf
 		_label.text += tr("   ·   [%s] %s nehmen") % [InputNames.first_key("switch_tool"), tr(other.display_name)] if not is_saw else ""
 
 
