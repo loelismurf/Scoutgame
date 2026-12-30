@@ -300,8 +300,9 @@ func archery(hits: PackedVector2Array) -> void:
 
 
 ## Ein Lied gespielt: so viele Töne getroffen. with_chords = mit Griffen aus dem Rondo.
+## Die Antwort aus dem Profil, ob man das gedruckte Rondo besitzt, geht jedes Mal mit. Der Server speichert sie nicht.
 func song(song_id: String, hit_count: int, with_chords: bool = false) -> void:
-	_simple_action(&"song", [song_id, hit_count, with_chords])
+	_simple_action(&"song", [song_id, hit_count, with_chords, ClientProfile.owns_rondo()])
 
 
 ## Lager planen und starten (Lagerplanungs-Tafel): action = select, block, suggest, start, cancel,
@@ -792,9 +793,9 @@ func _run_action(player_id: int, action: StringName, args: Array) -> RequestResu
 				return refused
 			return Server.leisure.request_archery(player_id, args[0])
 		&"song":
-			if args.size() != 3 or not args[0] is String or not args[1] is int or not args[2] is bool:
+			if args.size() != 4 or not args[0] is String or not args[1] is int or not args[2] is bool or not args[3] is bool:
 				return refused
-			return Server.leisure.request_song(player_id, args[0], args[1], args[2])
+			return Server.leisure.request_song(player_id, args[0], args[1], args[2], args[3])
 		&"camp":
 			if args.size() != 2 or not args[0] is String or not args[1] is Array:
 				return refused

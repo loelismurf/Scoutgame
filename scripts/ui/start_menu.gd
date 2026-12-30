@@ -39,6 +39,7 @@ var _creator: CharacterCreator = null
 var _sound_panel: SoundPanel = null
 var _controls_panel: ControlsPanel = null
 var _accessibility_panel: AccessibilityPanel = null
+var _songbook_panel: SongbookPanel = null
 
 
 func _ready() -> void:
@@ -252,6 +253,7 @@ func _build_settings_page(page: VBoxContainer) -> void:
 	page.add_child(_make_button("Ton", _on_sound_pressed))
 	page.add_child(_make_button("Steuerung", _on_controls_pressed))
 	page.add_child(_make_button("Bedienungshilfen", _on_accessibility_pressed))
+	page.add_child(_make_button("Liederbuch Rondo", _on_songbook_pressed))
 	page.add_child(_make_button("Zurück", show_page.bind(PAGE_START)))
 
 
@@ -292,7 +294,7 @@ func _remember_name() -> void:
 # Wer noch keine Figur hat, gestaltet zuerst eine. Danach geht es mit «action» weiter.
 func _with_character(action: Callable) -> void:
 	if ClientProfile.has_look():
-		action.call()
+		_with_songbook_answer(action)
 		return
 	if _creator == null:
 		_creator = CharacterCreator.new()
@@ -307,6 +309,17 @@ func _with_character(action: Callable) -> void:
 	_creator.start_name = _name_edit.text
 	_creator.refresh()
 	_creator.show()
+
+
+# Wer seine Figur gestaltet hat, bevor es die Frage nach dem gedruckten Rondo gab, beantwortet sie hier einmal (E-161).
+func _with_songbook_answer(action: Callable) -> void:
+	if ClientProfile.has_rondo_answer():
+		action.call()
+		return
+	_on_songbook_pressed()
+	_songbook_panel.answered.connect(func() -> void:
+		_songbook_panel.hide()
+		action.call(), CONNECT_ONE_SHOT)
 
 
 func _on_solo_pressed() -> void:
@@ -367,6 +380,18 @@ func _on_accessibility_pressed() -> void:
 		_add_window(_accessibility_panel)
 	_accessibility_panel.refresh()
 	_accessibility_panel.show()
+
+
+func _on_songbook_pressed() -> void:
+	if _songbook_panel == null:
+		_songbook_panel = SongbookPanel.new()
+		_songbook_panel.name = "SongbookPanel"
+		_add_window(_songbook_panel)
+	# Eine frühere Frage, die ohne Antwort geschlossen wurde, darf nicht nachträglich ein Spiel starten.
+	for connection: Dictionary in _songbook_panel.answered.get_connections():
+		_songbook_panel.answered.disconnect(connection["callable"])
+	_songbook_panel.refresh()
+	_songbook_panel.show()
 
 
 func _on_look_pressed() -> void:

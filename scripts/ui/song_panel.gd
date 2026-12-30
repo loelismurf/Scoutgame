@@ -113,6 +113,8 @@ func set_mode(use_chords: bool) -> void:
 
 
 func start(song: SongData) -> void:
+	if song.needs_printed_book and not ClientProfile.owns_rondo():
+		return
 	_melody_next = 0
 	if with_chords:
 		var guitar_play := GuitarPlay.new(song, Accessibility.leisure())
@@ -301,6 +303,8 @@ func _fill_list() -> void:
 		child.queue_free()
 	var state: PlayerState = Client.get_state()
 	_fill_modes(state)
+	var owns_book: bool = ClientProfile.owns_rondo()
+	var locked: int = 0
 	for song: SongData in GameData.get_all_songs():
 		if (song.strokes if with_chords else song.notes).is_empty() or song.in_songbook and not _has_songbook():
 			continue
@@ -312,7 +316,15 @@ func _fill_list() -> void:
 		button.text = ("✓ " if is_learned else "") + tr(song.display_name) + ("  (%d %%)" % best if best > 0 else "")
 		button.focus_mode = Control.FOCUS_NONE  # sonst löst die Leertaste das Lied neu aus
 		button.pressed.connect(start.bind(song))
+		if song.needs_printed_book and not owns_book:
+			button.disabled = true
+			button.tooltip_text = "Nur mit dem gedruckten Rondo"
+			locked += 1
 		_list.add_child(button)
+	if locked > 0:
+		var note: Label = make_label("Graue Lieder gibt es nur für Leute, die das Rondo als gedrucktes Buch besitzen. Gehört es dir? Sag es in den Einstellungen bei «Liederbuch Rondo».", 14)
+		note.name = "BookNote"
+		_list.add_child(note)
 
 
 # Die zwei Knöpfe oben und daneben, was noch fehlt.

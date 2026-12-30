@@ -21,6 +21,8 @@ const STRUM: int = -1
 ## true = steht nur im Rondo; false = Grundlied, das alle von Anfang an spielen können.
 @export var in_songbook: bool = false
 @export var page: int = 0
+## true = nur für Leute, die das gedruckte Rondo besitzen (Antwort im Profil, E-161).
+@export var needs_printed_book: bool = false
 ## Mit Griffen: x = Schlag, y = Saite (0 = tiefe E-Saite … 5 = hohe e-Saite) oder STRUM.
 @export var strokes: PackedVector2Array = PackedVector2Array()
 ## Griffe (ChordData.id) und der Schlag, ab dem sie gelten.

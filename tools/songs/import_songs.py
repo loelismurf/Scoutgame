@@ -27,7 +27,9 @@ KINDS = {"": (0, 4, 7), "m": (0, 3, 7), "7": (0, 4, 7, 10), "m7": (0, 3, 7, 10),
 GUITAR = [40, 45, 50, 55, 59, 64]
 SIMPLE = [43, 50, 57, 64]
 BOOKS = {"grundlieder": False, "rondo": True}
-KNOWN = {"id", "title", "description", "book", "page", "order", "tempo", "beats", "pattern", "xp", "source", "rights", "melody", "names"}
+# Wer darf das Lied spielen? «buch» = nur Leute, die das gedruckte Rondo besitzen (Frage im Profil, E-161).
+LICENSES = {"frei": False, "buch": True}
+KNOWN = {"id", "title", "description", "book", "page", "order", "tempo", "beats", "pattern", "xp", "source", "rights", "license", "melody", "names"}
 STRUM = -1
 
 
@@ -152,6 +154,13 @@ def read_song(path: Path, chords: dict) -> dict:
         raise SongError("id und Dateiname müssen gleich sein (kleine Buchstaben, Ziffern, _)")
     if head.get("book", "rondo") not in BOOKS:
         raise SongError("book ist grundlieder oder rondo")
+    in_songbook = BOOKS[head.get("book", "rondo")]
+    if in_songbook and "license" not in head:  # bewusst Pflicht: So bleibt kein geschütztes Lied aus Versehen offen
+        raise SongError("{license: …} fehlt: buch (nur mit gedrucktem Rondo) oder frei")
+    if head.get("license", "frei") not in LICENSES:
+        raise SongError("license ist buch oder frei")
+    if not in_songbook and LICENSES[head.get("license", "frei")]:
+        raise SongError("Grundlieder braucht die Geschichte, sie müssen für alle frei sein")
     beats = int(head.get("beats", 4))
     pattern = head.get("pattern", "S " * beats).split()
     if not pattern or any(sign not in ("S", "B", "-", "1", "2", "3", "4", "5", "6") for sign in pattern):
@@ -210,6 +219,8 @@ def song_text(song: dict) -> str:
     lines.append(f'reward_xp = {int(head.get("xp", 20))}')
     if in_songbook:
         lines += ["in_songbook = true", f"page = {page}"]
+        if LICENSES[head["license"]]:
+            lines.append("needs_printed_book = true")
     if song["strokes"]:
         lines += ["strokes = PackedVector2Array(%s)" % ", ".join("%g, %d" % stroke for stroke in song["strokes"]),
                   "chord_ids = PackedStringArray(%s)" % ", ".join(f'"{entry[1]}"' for entry in song["chords"]),
@@ -242,6 +253,8 @@ def main() -> int:
     for song in songs:
         head = song["head"]
         print(f'{head["title"]}: {len(song["notes"])} Töne, {len(song["strokes"])} Anschläge, {len({entry[1] for entry in song["chords"]})} Griffe')
+        if LICENSES[head.get("license", "frei")]:
+            print("  nur mit gedrucktem Rondo")
         if head["rights"].lower() in ("offen", "unbekannt"):
             print("  HINWEIS Rechte noch offen: vor einer Veröffentlichung klären")
     if only_check:

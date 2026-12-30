@@ -161,6 +161,10 @@ Ab 60 % Treffern ist ein Lied **gelungen** und zählt für Aufgaben, ab 90 % ist
 gelernt hat, bekommt das **Rondo**: im Dorfladen für 60 Batzen oder über Aylas Aufgabe «Das vergessene Rondo» im Unterstand auf dem Falkenhügel.
 Erst mit dem Rondo spielt man mit Griffen, und erst dann sieht man die Lieder, die nur im Rondo stehen.
 
+**Gedrucktes Buch (E-161):** Beim Gestalten der Figur sagt man, ob man das «Rondo» als gedrucktes Buch besitzt. Lieder mit `license: buch` sind nur
+mit «Ja» spielbar, sonst stehen sie grau in der Liste. Die Antwort liegt im Profil dieses Computers und lässt sich in den Einstellungen
+bei «Liederbuch Rondo» ändern. Das Spiel kann sie nicht überprüfen. Die Grundlieder und die Geschichte brauchen das Buch nie.
+
 Alle bisherigen Melodien und Texte sind für dieses Spiel geschrieben. Weitere Lieder und Griffe: [Lieder importieren](lieder-importieren.md).
 
 Code: `scripts/leisure/song_play.gd` (Treffer), `guitar_play.gd` (dazu Griffe), `leisure_service.gd` (Server), `scripts/ui/song_panel.gd`,

@@ -187,17 +187,55 @@ func test_first_start_creates_a_character() -> void:
 	creator._name_edit.text = " Fuchs "
 	(creator.find_child("Uniform_wolf", true, false) as Button).pressed.emit()
 	(creator.find_child("RandomButton", true, false) as Button).pressed.emit()
+	var next := creator.find_child("NextButton", true, false) as Button
 	for step: int in 6:
 		assert_eq(creator.get_step(), step)
-		(creator.find_child("NextButton", true, false) as Button).pressed.emit()
+		assert_false(next.disabled)
+		next.pressed.emit()
+	assert_true(next.disabled, "ohne Antwort zum Rondo geht es nicht weiter")
+	(creator.find_child("YesButton", true, false) as Button).pressed.emit()
+	assert_false(next.disabled)
+	assert_false(ClientProfile.has_rondo_answer(), "gespeichert wird erst mit «Fertig»")
+	next.pressed.emit()
 	assert_eq(starts.size(), 1, "danach geht es einmal weiter")
 	assert_false(creator.visible)
 	assert_eq(ClientProfile.get_look().uniform, "wolf")
 	assert_eq(ClientProfile.get_player_name(), "Fuchs")
+	assert_true(ClientProfile.owns_rondo())
 	assert_eq(menu._name_edit.text, "Fuchs")
 	menu._with_character(action)
 	assert_eq(starts.size(), 2, "beim nächsten Mal ohne Dialog")
 	assert_false(creator.visible)
+
+
+func test_older_profiles_are_asked_for_the_songbook_once() -> void:
+	ClientProfile.set_look(GameData.default_look)
+	var menu := MENU_SCENE.instantiate() as StartMenu
+	add_child_autofree(menu)
+	await wait_process_frames(2)
+	var starts: Array[int] = []
+	var action := func() -> void: starts.append(1)
+	menu._with_character(action)
+	var panel := menu.find_child("SongbookPanel", true, false) as SongbookPanel
+	assert_true(panel.is_visible_in_tree())
+	panel.close_requested.emit()
+	assert_eq(starts.size(), 0, "ohne Antwort beginnt nichts")
+	menu._on_songbook_pressed()
+	(panel.find_child("YesButton", true, false) as Button).pressed.emit()
+	assert_true(ClientProfile.owns_rondo())
+	assert_eq(starts.size(), 0, "in den Einstellungen antworten startet kein Spiel")
+	(panel.find_child("NoButton", true, false) as Button).pressed.emit()
+	assert_false(ClientProfile.owns_rondo(), "die Antwort lässt sich ändern")
+	panel.hide()
+	menu._with_character(action)
+	assert_eq(starts.size(), 1, "beantwortet: keine Frage mehr")
+
+	ClientProfile.delete()
+	ClientProfile.set_look(GameData.default_look)
+	menu._with_character(action)
+	(panel.find_child("NoButton", true, false) as Button).pressed.emit()
+	assert_eq(starts.size(), 2, "nach der Antwort geht es weiter")
+	assert_false(panel.visible)
 
 
 func test_start_menu_offers_to_continue() -> void:
