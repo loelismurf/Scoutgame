@@ -16,3 +16,5 @@ extends Resource
 @export_range(1.0, 30.0, 0.5, "suffix:s") var tip_seconds: float = 6.0
 ## Tipps unter dem Balken, in zufälliger Reihenfolge.
 @export_multiline var tips: Array[String] = []
+## Dazu diese, wenn man mit Tastatur spielt. {key:toggle_key_help} nennt die Taste.
+@export_multiline var key_tips: Array[String] = []

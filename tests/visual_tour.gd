@@ -6,7 +6,7 @@
 # Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
 # Mit -- --grafik=ultra (oder hoch, sehr_niedrig …) gilt dieses Grafikprofil; die echten Einstellungen
 # bleiben unberührt (eigene Datei user://tour/settings.cfg).
-# Mit -- --nur=abteilungen (oder leistung, musik, hilfen, foto, sammeln, see, bauen, koop, gelaende, natur, dorf, heim, bauheim, wegmarken, orte, lager, truhe, figuren, bewegungen, tiere, effekte, fenster, licht, geschichte, entdeckungen, kompass, knoten, tagesplan, abbauen, spieltest, ausbildung, anzeige, wege, frei, reiten, ultra, touch) nur diesen
+# Mit -- --nur=abteilungen (oder leistung, musik, hilfen, foto, sammeln, see, bauen, koop, gelaende, natur, dorf, heim, bauheim, wegmarken, orte, lager, truhe, figuren, bewegungen, tiere, effekte, fenster, licht, geschichte, entdeckungen, kompass, knoten, tagesplan, abbauen, spieltest, ausbildung, anzeige, wege, frei, reiten, ultra, touch, touchlagen, touchspiele, touchtexte) nur diesen
 # Teil (schneller beim Prüfen einzelner Fenster).
 # Mit -- --groesse=1920x1080 ist das Bild genau so gross, auch wenn der Bildschirm kleiner ist (für vergleichbare Bildraten).
 # Mit -- --fps misst die Tour an jedem Aussichtspunkt die Bildrate (ohne VSync, nach dem Nachladen der Welt).
@@ -82,6 +82,18 @@ func _run() -> void:
 		return
 	if _only == "touch":
 		await _tour_touch()
+		get_tree().quit()
+		return
+	if _only == "touchspiele":
+		await _tour_touch_games(state)
+		get_tree().quit()
+		return
+	if _only == "touchtexte":
+		await _tour_touch_texts()
+		get_tree().quit()
+		return
+	if _only == "touchlagen":
+		await _tour_touch_play(state)
 		get_tree().quit()
 		return
 	if _only == "foto":
@@ -578,9 +590,169 @@ func _tour_touch() -> void:
 		_hud.open_panel(_hud.find_child("MapPanel", true, false) as MenuPanel)
 		await _save("touch_%d_karte" % percent)
 		_hud.close_panel()
+		await _tour_touch_windows(percent)
 	Accessibility.set_text_size(1.0)
 	InputMode.set_touch(false)
 	await _save("touch_aus")
+
+
+# Touch-Knöpfe je Situation: Wasser, Pferd, Kanu, Angeln, Beil (130 % Schrift wie auf dem Handy).
+func _tour_touch_play(state: PlayerState) -> void:
+	Accessibility.settings_path = "user://settings_tour.cfg"
+	InputMode.set_touch(true)
+	Accessibility.set_text_size(1.3)
+	InputMode._is_forced = true  # Tasten, die jemand währenddessen drückt, schalten nicht zurück
+	state.account_id = "tour"
+	for item_id: String in ["taschenlampe", "angelrute"]:
+		state.inventory.add(item_id, 1)
+	state.progression.batzen = 5000
+	var world: GameWorld = _main.get_node("World")
+	await _teleport(Vector3(210, world.streamer.sampler.lake_level_at(210, 95) - _player.config.float_depth, 95))
+	await _save("lage_wasser")
+	_player.fishing.phase = Fishing.Phase.FIGHT
+	_player.fishing.fight = FishFight.new(Accessibility.leisure(), 0.3)
+	_player.fishing.phase_changed.emit(Fishing.Phase.FIGHT)
+	await _save("lage_angeln")
+	_player.fishing.stop()
+	Client.boat("rent", ["spiegelsee"])
+	var dock: BoatDock = _node("Interactables/KanuSpiegelsee")
+	await _teleport(dock.global_position)
+	Client.boat("rent", ["spiegelsee"])
+	await _frames(20)
+	await _save("lage_kanu")
+	Client.boat("leave")
+	var stable: Node3D = _node("Interactables/Reitstall")
+	await _teleport(stable.global_position + stable.global_basis * Vector3(3.4, 0.2, 4.0))
+	Server.horses.request_buy(Server.LOCAL_PLAYER_ID, "lindwil/sale/0")
+	await _save("lage_pferd_rufen")
+	var record: HorseRecord = Server.horses.records_of(state.account_id)[0]
+	Server.horses.request_mount(Server.LOCAL_PLAYER_ID, record.id)
+	await _frames(20)
+	await _save("lage_reiten")
+	Server.horses.request_dismount(Server.LOCAL_PLAYER_ID)
+	await _teleport(Vector3(0, 0.1, 8))
+	for item: String in ["holz", "stein", "bretter", "schnur"]:
+		state.inventory.add(item, 12)
+	var crafting := _hud.find_child("CraftingPanel", true, false) as CraftingPanel
+	crafting.show_station("werkbank", "Werkbank")
+	_hud.open_panel(crafting)
+	crafting._choose(GameData.get_recipes_for_station("werkbank").filter(crafting.can_start)[0])
+	await _frames(5)
+	await _save("lage_herstellen")
+	var menu := _hud.find_child("BuildMenuPanel", true, false) as BuildMenuPanel
+	_hud.open_panel(menu)
+	menu._choose(GameData.get_building("feuerstelle"))
+	await _frames(5)
+	await _save("lage_baumenue")
+	_hud.close_panel()
+	(_player.get_node("BuildPlacer") as BuildPlacer).start(GameData.get_building("sitzbank"))
+	await _frames(10)
+	await _save("lage_bauen")
+	(_player.get_node("BuildPlacer") as BuildPlacer).cancel()
+	var home_placer := _player.get_node("HomePlacer") as HomePlacer
+	for element: HomeElementData in GameData.homes.all_elements():
+		if element.is_structure():
+			home_placer.start_piece(element)
+			break
+	await _frames(10)
+	await _save("lage_heim")
+	home_placer.stop()
+	var photo: PhotoMode = _main.get_node("PhotoMode")
+	photo.start()
+	await _frames(10)
+	await _save("lage_foto")
+	photo.stop()
+	Accessibility.set_text_size(1.0)
+	InputMode.set_touch(false)
+
+
+# Hinweise, Fenster «Steuerung» und vertauschte Seiten auf dem Handy.
+func _tour_touch_texts() -> void:
+	Accessibility.settings_path = "user://settings_tour.cfg"
+	InputMode.settings.path = "user://settings_tour.cfg"
+	InputMode.settings.reset()
+	InputMode.set_touch(true)
+	InputMode._is_forced = true
+	Accessibility.set_text_size(1.3)
+	(_hud.get_node("Root/KeyHints") as KeyHints)._known = []
+	(_hud.get_node("Root/KeyHints") as KeyHints).set_process(true)
+	await _frames(10)
+	await _save("text_hinweis")
+	InputMode.settings.set_swapped(true)
+	InputMode.settings.set_button_scale(1.3)
+	await _save("text_getauscht_gross")
+	_hud.open_panel(_hud.find_child("MapPanel", true, false) as MenuPanel)
+	await _frames(30)
+	await _save("text_getauscht_karte")
+	_hud.open_panel(_hud.find_child("ControlsPanel", true, false) as MenuPanel)
+	await _save("text_steuerung")
+	InputMode.settings.reset()
+	_hud.open_guide()
+	(_hud.get_open_panel() as GuidePanel).show_page(1)
+	await _save("text_anleitung")
+	_hud.close_panel()
+	Accessibility.set_text_size(1.0)
+	await _frames(5)
+	await _save("text_hinweis_100")
+
+
+# Karte und Minispiele auf dem Handy.
+func _tour_touch_games(state: PlayerState) -> void:
+	Accessibility.settings_path = "user://settings_tour.cfg"
+	InputMode.set_touch(true)
+	InputMode._is_forced = true
+	Accessibility.set_text_size(1.3)
+	_hud.open_panel(_hud.find_child("MapPanel", true, false) as MenuPanel)
+	await _frames(40)
+	await _save("spiel_karte")
+	Events.archery_requested.emit(_main.find_children("*", "ArcheryRange", true, false)[0])
+	await _frames(20)
+	await _save("spiel_bogen")
+	await _teleport(_node("Interactables/Leihgitarre").global_position + Vector3(0, 0.2, 1.4))
+	state.progression.stats["songs_learned"] = 5
+	state.inventory.add("rondo", 1)
+	Events.songs_requested.emit()
+	await _save("spiel_lieder")
+	var panel := _hud.find_child("SongPanel", true, false) as SongPanel
+	panel.start(GameData.get_all_songs().filter(func(song: SongData) -> bool: return not song.notes.is_empty())[0])
+	await _save("spiel_einfach")
+	panel.set_mode(true)
+	await _save("spiel_griffe_frei")
+	panel.start(GameData.get_song("sternenlager"))
+	panel.hold_chord(0)
+	await _save("spiel_griffe")
+	ClientProfile.path_override = "user://profile_tour.json"  # das echte Profil bleibt, wie es ist
+	ClientProfile.set_owns_rondo(true)
+	panel.start(GameData.get_song("eine_seefahrt"))  # langes Lied aus dem Buch, nur mit Griffen
+	panel.hold_chord(0)
+	await _save("spiel_griffe_buch")
+	var knots := _hud.find_child("KnotPanel", true, false) as KnotPanel
+	_hud.open_panel(knots)
+	await _save("spiel_knoten_liste")
+	var lesson := _hud.find_child("LessonPanel", true, false) as LessonPanel
+	_hud.open_panel(lesson)
+	lesson.start(GameData.get_lesson("ue_morsen"))
+	await _save("spiel_morsen")
+	_hud.close_panel()
+
+
+# Aufgeklapptes Menü, Chat, Anfrage und die wichtigsten Fenster.
+func _tour_touch_windows(percent: int) -> void:
+	var popup := _main.get_node("TouchControls/Above/Popup") as TouchMenu
+	popup.show()
+	await _save("touch_%d_menue" % percent)
+	popup.hide()
+	var chat: ChatBox = _hud.get_chat_box()
+	for line: String in ["Fuchs: Hallo zäme!", "Dachs: Wer kommt mit zum See?", "Fuchs: Ich hole noch Holz."]:
+		chat.show_info(line)
+	await _save("touch_%d_chat_zu" % percent)
+	chat.open()
+	await _save("touch_%d_chat_offen" % percent)
+	chat.close()
+	for panel_name: String in ["InventoryPanel", "JournalPanel", "BuildMenuPanel", "GuildPanel", "PauseMenuPanel", "ControlsPanel", "GuidePanel"]:
+		_hud.open_panel(_hud.find_child(panel_name, true, false) as MenuPanel)
+		await _save("touch_%d_%s" % [percent, panel_name])
+	_hud.close_panel()
 
 
 # Bedienungshilfen und Rückmeldung (E-108): Fenster in normaler und grösster Schrift

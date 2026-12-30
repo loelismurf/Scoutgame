@@ -2,6 +2,7 @@
 # Nachrichten in der Umgebung erscheinen zusätzlich als Sprechblase über der Figur.
 # Alles geht als Anfrage an den Server (Client.chat) – gefiltert und verteilt wird dort.
 # Zeilen mit «/» am Anfang sind Befehle (ChatCommands), sie gehen auch vor dem Einstieg und mit «nur Schnellchat».
+# Mit Touch stehen die letzten Zeilen oben links, und das Eingabefeld liegt zuoberst: Unten sind der Stick und die Bildschirmtastatur.
 # Eigene Einstellungen (Kanäle ausblenden, «nur Schnellchat») liegen in user://settings.cfg, Abschnitt [chat].
 class_name ChatBox
 extends VBoxContainer
@@ -29,19 +30,13 @@ var _channel_button: Button
 var _input: LineEdit
 var _quick_box: HFlowContainer
 var _settings_menu: MenuButton
+var _close_button: Button
 # Label → Zeitpunkt (s), zu dem es eingeblendet wurde; dazu Absender/Text für Wiederholungen
 var _line_info: Dictionary = {}
 var _clock: float = 0.0
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	offset_left = 16.0
-	offset_right = 560.0
-	offset_top = -330.0
-	offset_bottom = -48.0
-	grow_vertical = Control.GROW_DIRECTION_BEGIN
-	alignment = BoxContainer.ALIGNMENT_END
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_load_settings()
 	_lines = VBoxContainer.new()
@@ -51,8 +46,34 @@ func _ready() -> void:
 	add_child(_lines)
 	_build_quick_box()
 	_build_input_row()
+	place(0.0)
 	_set_open(false)
 	Client.chat_received.connect(_on_chat_received)
+
+
+## Platz auf dem Bildschirm. top: So weit unten beginnen mit Touch die Zeilen, solange der Chat zu ist (unter den Aufgaben).
+func place(top: float) -> void:
+	var is_touch: bool = InputMode.is_touch
+	var config: TouchConfig = InputMode.TOUCH_CONFIG
+	set_anchors_preset(Control.PRESET_TOP_LEFT if is_touch else Control.PRESET_BOTTOM_LEFT)
+	grow_vertical = Control.GROW_DIRECTION_END if is_touch else Control.GROW_DIRECTION_BEGIN
+	alignment = BoxContainer.ALIGNMENT_BEGIN if is_touch else BoxContainer.ALIGNMENT_END
+	_close_button.visible = is_touch
+	z_index = -1 if is_touch and not is_open else 0  # hinter den Fenstern
+	move_child(_input_row, 0 if is_touch else -1)
+	move_child(_lines, -1 if is_touch else 0)
+	if not is_touch:
+		offset_left = 16.0
+		offset_right = 560.0
+		offset_top = -330.0
+		offset_bottom = -48.0
+		return
+	var free: Rect2 = TouchControls.safe_area(get_parent() as Control)
+	offset_left = free.position.x + 16.0
+	offset_top = free.position.y + 12.0 if is_open else top
+	offset_right = free.end.x - 16.0 if is_open else offset_left + 420.0
+	offset_bottom = maxf(free.size.y * config.above_keyboard, offset_top) if is_open else offset_top
+	size.y = 0.0 if not is_open else size.y  # schrumpft auf die sichtbaren Zeilen
 
 
 func open() -> void:
@@ -73,7 +94,8 @@ func _set_open(open_now: bool) -> void:
 		else tr("Nur Schnellchat und Befehle (/hilfe)") if quick_only else tr("Freier Chat erst nach dem Einstieg (/hilfe zeigt Befehle)")
 	Events.menu_toggled.emit(open_now)
 	if open_now:
-		_input.grab_focus.call_deferred()
+		if _can_write() or not InputMode.is_touch:  # sonst verdeckt die Bildschirmtastatur den Schnellchat
+			_input.grab_focus.call_deferred()
 		_refresh_visibility()
 	else:
 		_input.release_focus()
@@ -88,7 +110,9 @@ func _process(delta: float) -> void:
 
 # Zeilen blenden nach einer Weile aus – ausser das Chatfenster ist offen.
 func _refresh_visibility() -> void:
+	var first_shown: int = _lines.get_child_count() - InputMode.TOUCH_CONFIG.chat_lines if InputMode.is_touch and not is_open else 0
 	for label: Label in _lines.get_children():
+		label.visible = label.get_index() >= first_shown
 		var age: float = _clock - float(_line_info.get(label, {}).get("time", 0.0))
 		label.modulate.a = 1.0 if is_open else clampf((LINE_SECONDS - age) / 3.0, 0.0, 1.0)
 
@@ -115,6 +139,10 @@ func _build_input_row() -> void:
 	_settings_menu.about_to_popup.connect(_fill_settings_menu)
 	_settings_menu.get_popup().id_pressed.connect(_on_setting_pressed)
 	_input_row.add_child(_settings_menu)
+	_close_button = Button.new()  # am PC schliesst Esc
+	_close_button.text = "Schliessen"
+	_close_button.pressed.connect(close)
+	_input_row.add_child(_close_button)
 	add_child(_input_row)
 	_update_channel_button()
 

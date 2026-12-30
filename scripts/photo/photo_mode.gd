@@ -21,6 +21,7 @@ var _overlay: Control
 var _hint: Label
 var _news: Label
 var _flash: ColorRect
+var _touch: PhotoTouch
 var _is_busy: bool = false
 
 
@@ -34,6 +35,13 @@ func _ready() -> void:
 	add_child(_overlay)
 	_hint = _make_label(Control.PRESET_BOTTOM_WIDE, -64.0, -14.0)
 	_news = _make_label(Control.PRESET_TOP_WIDE, 24.0, 64.0)
+	_touch = PhotoTouch.new()
+	_touch.hide()
+	_overlay.add_child(_touch)
+	_touch.turned.connect(func(degrees: Vector2) -> void:
+		_turn(degrees * deg_to_rad(1.0) * _camera.fov / GameData.photo.max_fov))
+	_touch.pinched.connect(func(pixels: float) -> void: _zoom(pixels / TouchControls.CONFIG.zoom_px_per_meter * GameData.photo.fov_step))
+	InputMode.changed.connect(_update_controls)
 	_flash = ColorRect.new()
 	_flash.color = Color(1, 1, 1, 0)
 	_flash.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -62,9 +70,6 @@ func _make_label(preset: Control.LayoutPreset, top: float, bottom: float) -> Lab
 func start() -> void:
 	if is_active or player == null or player.is_building():
 		return
-	if InputMode.is_touch:  # Auslöser und «Fertig» gibt es für die Finger erst mit Schritt T4 (touch-steuerung.md)
-		Events.system_message.emit(tr("Fotografieren geht mit den Fingern noch nicht."))
-		return
 	is_active = true
 	_before = get_viewport().get_camera_3d()
 	_camera = Camera3D.new()
@@ -78,11 +83,20 @@ func start() -> void:
 	_camera.make_current()
 	Events.cutscene_toggled.emit(true)
 	player.set_interaction(false)
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_news.text = ""
+	_update_controls()
+	visible = true
+
+
+# Mit Touch zeigen Knöpfe, was geht; sonst eine Zeile mit den Tasten.
+func _update_controls() -> void:
+	if not is_active:
+		return
+	_touch.visible = InputMode.is_touch
+	_hint.visible = not InputMode.is_touch
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if InputMode.is_touch else Input.MOUSE_MODE_CAPTURED
 	_hint.text = tr("Klick: Foto  ·  Mausrad: Zoom  ·  %s: bewegen  ·  %s / %s: höher, tiefer  ·  %s: Figur zeigen oder verstecken  ·  Esc: fertig") % [
 		InputNames.walk_keys(), InputNames.first_key("jump"), InputNames.first_key("dive"), InputNames.first_key("interact")]
-	visible = true
 
 
 func stop() -> void:
@@ -90,6 +104,7 @@ func stop() -> void:
 		return
 	is_active = false
 	visible = false
+	_touch.hide()  # lässt Stick und Knöpfe los
 	player.get_visual().visible = true
 	if is_instance_valid(_before):
 		_before.make_current()
@@ -101,6 +116,8 @@ func stop() -> void:
 func _input(event: InputEvent) -> void:
 	if not is_active:
 		return
+	if InputMode.is_touch and (event is InputEventScreenTouch or event is InputEventScreenDrag or event is InputEventMouse):
+		return  # Finger gehören den Knöpfen (PhotoTouch); sie schicken Aktionen, die hier wieder ankommen
 	if event is InputEventMouseMotion:
 		var turn: float = deg_to_rad(player.get_camera_rig().config.mouse_sensitivity * Controls.mouse_factor) * _camera.fov / GameData.photo.max_fov
 		_turn((event as InputEventMouseMotion).relative * turn)
@@ -162,11 +179,11 @@ func take_photo() -> void:
 		return
 	_is_busy = true
 	var animals: Array[String] = PhotoSubjects.find(_camera)
-	_overlay.visible = false
+	_overlay.modulate.a = 0.0  # nicht ausblenden: Sonst liesse der Stick los, während der Daumen darauf liegt
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
 	var image: Image = get_viewport().get_texture().get_image()
-	_overlay.visible = true
+	_overlay.modulate.a = 1.0
 	_is_busy = false
 	var clock: WorldClock = get_tree().get_first_node_in_group(WorldClock.GROUP) as WorldClock
 	var caption: Dictionary = {"place": place_name(player.global_position), "day": clock.day() + 1 if clock != null else 1,

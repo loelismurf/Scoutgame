@@ -38,7 +38,7 @@ func refresh() -> void:
 	for setup: TestSetup in TestWorld.get_setups():
 		var button: Button = _make_button(setup.display_name, run.bind(setup))
 		button.name = "Setup_" + setup.id
-		button.tooltip_text = setup.hint
+		button.tooltip_text = InputNames.fill(setup.hint)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.custom_minimum_size.y = 44.0
 		setups.add_child(button)

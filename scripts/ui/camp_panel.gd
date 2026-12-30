@@ -165,7 +165,7 @@ func _show_planning(state: PlayerState) -> void:
 
 func _show_program_grid(state: PlayerState, template: CampTemplate) -> void:
 	var rules: CampRules = GameData.camp_rules
-	add_content(make_label("1. Aktivität wählen, 2. in einen Block klicken. Klick auf einen vollen Block leert ihn.", 15))
+	add_content(make_label("1. Aktivität wählen, 2. Block wählen. Ein voller Block wird dabei geleert.", 15))
 	var activities := HFlowContainer.new()
 	for activity: Dictionary in template.activities:
 		var button := Button.new()

@@ -1,6 +1,6 @@
 # Plan: Touch-Steuerung (Stand 2026-12-29)
 
-**Status: angenommen (E-159), Schritt T1 ist gebaut** → [Touch-Steuerung](touch-steuerung.md). Auf einem Samsung S23 läuft es, aber an der Leistungsgrenze ([Messungen](../tutorials/android-app.md#messungen)). Darum gibt es das Profil [«Handy»](../architecture/grafikprofile.md#profil-handy-e-160) mit 30 Bildern pro Sekunde (E-160). Als Nächstes dieses auf dem S23 messen; erst danach T2 bis T6.
+**Status: angenommen (E-159), Schritte T1 bis T6 sind gebaut** → [Touch-Steuerung](touch-steuerung.md). Auf einem Samsung S23 läuft es, aber an der Leistungsgrenze ([Messungen](../tutorials/android-app.md#messungen)). Darum gibt es das Profil [«Handy»](../architecture/grafikprofile.md#profil-handy-e-160) mit 30 Bildern pro Sekunde (E-160). Offen ist T7: dieses Profil auf dem S23 messen und Kapitel 1 mit den Fingern durchspielen.
 
 Ziel: Das ganze Spiel lässt sich auf Handy und Tablet im Querformat mit den Fingern spielen. Am PC ändert sich nichts.
 
@@ -127,11 +127,11 @@ Jeder Schritt ist einzeln spielbar und bekommt Test, Commit und Erklärung.
 | Nr. | Schritt | Fertig, wenn | Aufwand |
 |---|---|---|---|
 | T1 ✓ | **Gehen und umsehen:** Ebene, Stick, Wischfläche, Benutzen, Springen, Menü, automatisches Umschalten, Minikarte oben rechts | Man kommt vom Bahnhof ins Dorf und spricht mit jemandem; Umsehen baut nichts und macht kein Foto | mittel |
-| T2 | **Menü und Platz:** Menü-Knopf klappt alle Fenster auf, Ja / Nein, Zurück-Taste, Chat und Hinweise ziehen um | Jedes Fenster geht auf und zu, nichts liegt unter den Daumen | mittel |
-| T3 | **Situationen:** Wasser, Reiten, Kanu, Angeln, Beil und Säge, Lampe | Jede Zeile aus Abschnitt 3 ausser Bauen und Foto geht ohne Tastatur | mittel |
-| T4 | **Bauen und Foto:** Bauvorschau, Heim, Fotomodus, Auswählen vor dem Herstellen | Ein Zelt und ein Heim-Bauteil stehen, ein Foto liegt im Album, kein Tipp verbraucht ungewollt Material | gross |
-| T5 | **Karte und Minispiele:** Zwei-Finger-Zoom, Bogen, Grössen bei Knoten und Musik, Bildschirmtastatur | Alle Minispiele lassen sich abschliessen | mittel |
-| T6 | **Texte und Einstellungen:** Knopfnamen, feste Texte, Anleitung, Fenster «Steuerung», Übersetzungen | Mit Touch steht nirgends mehr eine Taste oder «Mausrad» | mittel |
+| T2 ✓ | **Menü und Platz:** Menü-Knopf klappt alle Fenster auf, Ja / Nein, Zurück-Taste, Chat und Hinweise ziehen um | Jedes Fenster geht auf und zu, nichts liegt unter den Daumen | mittel |
+| T3 ✓ | **Situationen:** Wasser, Reiten, Kanu, Angeln, Beil und Säge, Lampe | Jede Zeile aus Abschnitt 3 ausser Bauen und Foto geht ohne Tastatur | mittel |
+| T4 ✓ | **Bauen und Foto:** Bauvorschau, Heim, Fotomodus, Auswählen vor dem Herstellen | Ein Zelt und ein Heim-Bauteil stehen, ein Foto liegt im Album, kein Tipp verbraucht ungewollt Material | gross |
+| T5 ✓ | **Karte und Minispiele:** Zwei-Finger-Zoom, Bogen, Grössen bei Knoten und Musik, Bildschirmtastatur | Alle Minispiele lassen sich abschliessen | mittel |
+| T6 ✓ | **Texte und Einstellungen:** Knopfnamen, feste Texte, Anleitung, Fenster «Steuerung», Übersetzungen | Mit Touch steht nirgends mehr eine Taste oder «Mausrad» | mittel |
 | T7 | **Auf echten Geräten prüfen** (braucht den Android-Export) | Kapitel 1 auf Handy und Tablet durchgespielt | offen |
 
 T1 zuerst: Dort zeigt sich, ob sich die Steuerung gut anfühlt. Erst danach lohnt sich der Rest.

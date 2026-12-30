@@ -8,12 +8,16 @@
 class_name KnotPanel
 extends MenuPanel
 
+## Ab diesem Knopf der Zeile geht es ums Drucken.
+const PRINT_BUTTONS_FROM: int = 2
+
 var _board: KnotBoard
 var _step_label: Label
 var _list: VBoxContainer
 var _summary: Label
 var _knot: KnotData
 var _left: VBoxContainer
+var _right: VBoxContainer
 var _buttons: HBoxContainer
 var _exam: bool = false
 # Hat man in dieser Prüfung schon etwas gezeigt (richtig oder falsch)?
@@ -38,7 +42,8 @@ func _ready() -> void:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.add_child(_list)
 	_left.add_child(scroll)
-	var right := VBoxContainer.new()
+	_right = VBoxContainer.new()
+	var right: VBoxContainer = _right
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(right)
 	_step_label = make_label("", 18)
@@ -88,6 +93,7 @@ func refresh() -> void:
 	set_title("Zeig, was du kannst" if _exam else "Knotentafel")
 	_left.visible = not _exam
 	_buttons.visible = not _exam
+	_arrange()
 	if _exam:
 		return
 	_fill_list()
@@ -98,6 +104,17 @@ func refresh() -> void:
 				_select(knot)
 				return
 		_select(knots[0])
+
+
+# Mit Touch ist das Brett so hoch wie das Fenster: Die Knöpfe stehen darum links unter der Liste, und Drucken fällt weg.
+func _arrange() -> void:
+	var home: VBoxContainer = _left if InputMode.is_touch else _right
+	if _buttons.get_parent() != home:
+		_buttons.reparent(home, false)
+	for index: int in _buttons.get_child_count():
+		(_buttons.get_child(index) as Control).visible = not InputMode.is_touch or index < PRINT_BUTTONS_FROM
+	_step_label.custom_minimum_size.y = 52.0 if InputMode.is_touch else 80.0
+	_board.custom_minimum_size.x = 420.0 if InputMode.is_touch else 560.0
 
 
 ## Den gerade gezeigten Knoten (für Tests).
@@ -165,6 +182,8 @@ func _update_step() -> void:
 	if _exam:
 		_step_label.text = tr("%s: Schritt %d von %d. Ein falscher Griff, und du übst zuerst nochmals an der Knotentafel.") % [
 			tr(_knot.display_name), mini(done + 1, _knot.order.size()), _knot.order.size()]
+	elif done == 0 and InputMode.is_touch:  # ohne Zweck des Knotens, sonst passt das Brett nicht ins Bild
+		_step_label.text = "%s\n%s" % [tr(_knot.display_name), tr(_current_step_text())]
 	elif done == 0:
 		_step_label.text = tr("%s – %s\n%s") % [_knot.display_name, _knot.use_text, _current_step_text()]
 	elif not _board.is_finished():

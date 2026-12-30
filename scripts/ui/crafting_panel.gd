@@ -47,7 +47,13 @@ func can_start(entry: Resource) -> bool:
 	return state.progression.has_skill(recipe.required_skill, recipe.required_level) and state.inventory.has_all(recipe.ingredients)
 
 
+func _start_text() -> String:
+	return "Herstellen"
+
+
 func _hint() -> String:
+	if InputMode.is_touch:
+		return "Tippe auf ein Bild: Dann siehst du, was es braucht, und kannst es herstellen."
 	return "Fahr mit der Maus über ein Bild oder tippe auf «i»: Dann siehst du, was es braucht. Ein Klick aufs Bild stellt es her."
 
 

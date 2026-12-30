@@ -142,7 +142,7 @@ func _build() -> void:
 	var skip: Label = _make_label(15, Control.PRESET_TOP_WIDE, HORIZONTAL_ALIGNMENT_RIGHT, root)
 	skip.offset_bottom = BAR_HEIGHT
 	skip.offset_right = -24.0
-	skip.text = "Beliebige Taste: überspringen"
+	skip.text = tr("Antippen: überspringen") if InputMode.is_touch else tr("Beliebige Taste: überspringen")
 
 
 func _make_label(font_size: int, preset: Control.LayoutPreset, alignment: HorizontalAlignment, root: Control) -> Label:

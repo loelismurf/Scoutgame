@@ -6,7 +6,7 @@
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2_step")
 kind = 2
-prompt = "Am anderen Ufer blinkt es. Klick die Zeichen der Reihe nach an: Welches Wort ist es? M hat zwei Striche, O hat drei."
+prompt = "Am anderen Ufer blinkt es. Wähl die Zeichen der Reihe nach an: Welches Wort ist es? M hat zwei Striche, O hat drei."
 exam_prompt = "Am anderen Ufer blinkt es. Welches Wort ist es?"
 answer = "MOMO"
 shown = "-- --- -- ---"
@@ -32,7 +32,7 @@ explanation = "Stark! Mit etwas Übung schaffst du es ohne Zettel."
 [sub_resource type="Resource" id="step_4"]
 script = ExtResource("2_step")
 kind = 2
-prompt = "Klick die Zeichen an und schau auf die Morsekarte: Bei einem Punkt folgst du der gestrichelten Linie, bei einem Strich der ausgezogenen. Welcher Buchstabe ist es?"
+prompt = "Wähl die Zeichen an und schau auf die Morsekarte: Bei einem Punkt folgst du der gestrichelten Linie, bei einem Strich der ausgezogenen. Welcher Buchstabe ist es?"
 exam_prompt = "Welcher Buchstabe ist es?"
 answer = "C"
 shown = "-.-."

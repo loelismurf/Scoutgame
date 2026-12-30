@@ -157,10 +157,11 @@ func _show_progress(share: float) -> void:
 func _next_tip() -> void:
 	_tip_timer = CONFIG.tip_seconds
 	if _tips.is_empty():
-		_tips = CONFIG.tips.duplicate()
+		_tips = CONFIG.tips if InputMode.is_touch else CONFIG.tips + CONFIG.key_tips
+		_tips = _tips.duplicate()
 		_tips.shuffle()
 	if not _tips.is_empty():
-		_tip.text = _tips.pop_back()
+		_tip.text = InputNames.fill(tr(_tips.pop_back()))
 
 
 func _build() -> void:

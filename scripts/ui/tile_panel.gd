@@ -2,6 +2,8 @@
 # Mit der Maus darüber (oder mit den Pfeiltasten darauf) zeigt das Feld darunter, was es braucht. Für Touch hat jedes Bild
 # ein kleines «i»: Antippen hält die Angaben fest. Ein Klick auf das Bild legt los, wenn alles da ist; sonst zeigt er, was fehlt.
 #
+# Mit Touch gibt es kein Darüberfahren: Dort wählt der erste Tipp aus, und ein Knopf im Feld («Herstellen», «Bauen») legt los.
+#
 # Eine Unterklasse ruft in refresh() add_tiles() auf und sagt mit den überschreibbaren Funktionen, was auf den Bildern ist,
 # was im Feld steht und was ein Klick macht. Ein Eintrag ist eine Resource mit id und display_name (BuildingData, RecipeData).
 class_name TilePanel
@@ -55,6 +57,11 @@ func _start(_entry: Resource) -> void:
 	pass
 
 
+# Mit Touch: was auf dem Knopf im Feld steht (überschreiben).
+func _start_text() -> String:
+	return "Los"
+
+
 # So bedient man das Fenster. Steht im Feld, solange nichts gewählt ist (überschreiben).
 func _hint() -> String:
 	return ""
@@ -98,12 +105,27 @@ func show_info(entry: Resource) -> void:
 		_info.add_child(make_label(_hint(), 15))
 	else:
 		_fill_info(entry)
+		if InputMode.is_touch and can_start(entry):
+			_add_start_button(entry)
 
 
 ## Hält die Angaben fest, bis etwas anderes gezeigt wird («i» auf dem Bild).
 func pin_info(entry: Resource) -> void:
 	_pinned = entry
 	show_info(entry)
+
+
+# Gleich unter dem Namen, damit er ohne Rollen zu sehen ist.
+func _add_start_button(entry: Resource) -> void:
+	var button := Button.new()
+	button.name = "StartButton"
+	button.text = _start_text()
+	button.focus_mode = Control.FOCUS_NONE
+	button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	button.custom_minimum_size.x = InputMode.TOUCH_CONFIG.menu_entry_size.x
+	button.pressed.connect(_start.bind(entry), CONNECT_DEFERRED)  # danach baut sich das Feld neu auf und der Knopf ist weg
+	_info.add_child(button)
+	_info.move_child(button, mini(1, _info.get_child_count() - 1))
 
 
 ## Der Eintrag, dessen Angaben gerade zu sehen sind (null = keiner).
@@ -117,9 +139,9 @@ func _make_tile(entry: Resource) -> Control:
 	tile.theme_type_variation = &"PictureButton"
 	tile.custom_minimum_size = TILE_SIZE
 	tile.pressed.connect(_choose.bind(entry))
-	tile.mouse_entered.connect(show_info.bind(entry))
+	tile.mouse_entered.connect(_hover.bind(entry))
 	tile.focus_entered.connect(show_info.bind(entry))
-	tile.mouse_exited.connect(func() -> void: show_info(_pinned))
+	tile.mouse_exited.connect(func() -> void: _hover(_pinned))
 
 	var column := VBoxContainer.new()
 	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 5)
@@ -148,17 +170,28 @@ func _make_tile(entry: Resource) -> Control:
 	info_button.size = Vector2.ONE * INFO_BUTTON_SIZE
 	info_button.position = Vector2(TILE_SIZE.x - INFO_BUTTON_SIZE + 4.0, -4.0)
 	info_button.pressed.connect(pin_info.bind(entry))
-	info_button.mouse_entered.connect(show_info.bind(entry))
+	info_button.mouse_entered.connect(_hover.bind(entry))
+	info_button.visible = not InputMode.is_touch  # dort zeigt schon der erste Tipp aufs Bild alles
 	tile.add_child(info_button)
 	return tile
 
 
-# Geht es noch nicht, zeigt der Klick, was fehlt.
+# Nur für die Maus. Ein Finger «fährt» beim Antippen auch über die Bilder und würde den Knopf im Feld unter sich austauschen.
+func _hover(entry: Resource) -> void:
+	if not InputMode.is_touch:
+		show_info(entry)
+
+
+# Geht es noch nicht, zeigt der Klick, was fehlt. Mit Touch wählt er immer zuerst nur aus.
 func _choose(entry: Resource) -> void:
-	if can_start(entry):
+	if can_start(entry) and not InputMode.is_touch:
 		_start(entry)
-	else:
-		pin_info(entry)
+		return
+	pin_info(entry)
+	if InputMode.is_touch:
+		await get_tree().process_frame  # erst dann hat das Feld seine Grösse
+		if is_visible_in_tree():
+			_frame_scroll.ensure_control_visible(_info.get_parent() as Control)
 
 
 # --------------------------------------------------------------------------------------------

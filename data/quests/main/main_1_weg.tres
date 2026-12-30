@@ -7,7 +7,7 @@
 
 [sub_resource type="Resource" id="Objective_0"]
 script = ExtResource("3_map_objective")
-description = "Öffne die Karte und klick auf das Wegkreuz: dort, wo sich die Felder D4, E4, D5 und E5 berühren"
+description = "Öffne die Karte und zeig auf das Wegkreuz: dort, wo sich die Felder D4, E4, D5 und E5 berühren"
 mark_id = "wegkreuz_falkennest"
 map_position = Vector2(0, 2)
 tolerance = 35.0

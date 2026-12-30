@@ -61,7 +61,10 @@ func _add_lamp_button(state: PlayerState) -> void:
 	if player == null or not has_lamp:
 		return
 	var button := Button.new()
-	button.text = tr("Taschenlampe ausschalten (%s)" if player.has_light() else "Taschenlampe einschalten (%s)") % InputNames.first_key("toggle_flashlight")
+	if InputMode.is_touch:
+		button.text = tr("Taschenlampe ausschalten") if player.has_light() else tr("Taschenlampe einschalten")
+	else:
+		button.text = tr("Taschenlampe ausschalten (%s)" if player.has_light() else "Taschenlampe einschalten (%s)") % InputNames.first_key("toggle_flashlight")
 	button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	button.pressed.connect(func() -> void:
 		player.toggle_lamp()

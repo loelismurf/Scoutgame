@@ -32,6 +32,7 @@ func _ready() -> void:
 	column.add_child(_time)
 	Client.ask_changed.connect(_refresh)
 	Controls.changed.connect(_refresh)
+	InputMode.changed.connect(_refresh)
 	_refresh()
 
 
@@ -49,8 +50,10 @@ func _refresh() -> void:
 	if not visible:
 		return
 	_text.text = ask["text"]
-	_yes.text = tr("Ja [%s]") % InputNames.first_key(YES_ACTION)
-	_no.text = tr("Nein [%s]") % InputNames.first_key(NO_ACTION)
+	_yes.text = tr("Ja") if InputMode.is_touch else tr("Ja [%s]") % InputNames.first_key(YES_ACTION)
+	_no.text = tr("Nein") if InputMode.is_touch else tr("Nein [%s]") % InputNames.first_key(NO_ACTION)
+	for button: Button in [_yes, _no]:
+		button.custom_minimum_size = InputMode.TOUCH_CONFIG.menu_entry_size if InputMode.is_touch else Vector2.ZERO
 	_time.max_value = AskService.CONFIG.answer_seconds
 	_time.value = ask["seconds"]
 

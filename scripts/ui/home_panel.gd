@@ -16,6 +16,9 @@ signal move_chosen(plot: HomePlot)
 
 const PAGES: Dictionary[String, String] = {"build": "Bauen", "rooms": "Räume", "stage": "Ausbau", "plans": "Baupläne", "store": "Material"}
 const LIST_HEIGHT: float = 380.0
+## Mit Touch bleibt weniger Platz: höhere Knöpfe, grössere Schrift. So viel braucht alles ausser der Liste.
+const REST_HEIGHT_TOUCH: float = 290.0
+const PREVIEW_HEIGHT_TOUCH: float = 130.0
 
 var plot: HomePlot = null
 var page: String = "build"
@@ -24,6 +27,7 @@ var search: String = ""
 
 var _list: VBoxContainer
 var _preview: HomePreview
+var _shown_element: HomeElementData
 var _preview_text: Label
 var _preview_costs: VBoxContainer
 
@@ -155,6 +159,13 @@ func _add_catalog() -> void:
 	_preview = HomePreview.new()
 	_preview.custom_minimum_size = Vector2(230, 230)
 	side.add_child(_preview)
+	if InputMode.is_touch:  # der erste Tipp in der Liste zeigt das Teil, dieser Knopf nimmt es
+		_preview.custom_minimum_size.y = PREVIEW_HEIGHT_TOUCH
+		var take := Button.new()
+		take.name = "TakeButton"
+		take.text = "Aufstellen"
+		take.pressed.connect(func() -> void: element_chosen.emit(_shown_element))
+		side.add_child(take)
 	_preview_text = make_label("", 14)
 	side.add_child(_preview_text)
 	_preview_costs = VBoxContainer.new()
@@ -171,9 +182,12 @@ func _fill_list() -> void:
 		button.text = element.display_name
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.modulate.a = 1.0 if _has_all(element.costs) else 0.55
-		button.mouse_entered.connect(_show_element.bind(element))
-		button.focus_entered.connect(_show_element.bind(element))
-		button.pressed.connect(element_chosen.emit.bind(element))
+		if InputMode.is_touch:
+			button.pressed.connect(_show_element.bind(element))
+		else:
+			button.mouse_entered.connect(_show_element.bind(element))
+			button.focus_entered.connect(_show_element.bind(element))
+			button.pressed.connect(element_chosen.emit.bind(element))
 		_list.add_child(button)
 	if found.is_empty():
 		_list.add_child(make_label("Dazu gibt es nichts.", 16))
@@ -195,6 +209,7 @@ static func matching(text: String, in_category: int, kind: HomePlotData.Kind = H
 
 
 func _show_element(element: HomeElementData) -> void:
+	_shown_element = element
 	_preview.show_element(element)
 	_preview_text.text = "%s\n%s" % [tr(element.display_name), tr(element.description)]
 	for child: Node in _preview_costs.get_children():
@@ -207,7 +222,8 @@ func _show_element(element: HomeElementData) -> void:
 
 func _scroll(parent: Control, width: float) -> VBoxContainer:
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(width, LIST_HEIGHT)
+	var height: float = clampf(get_viewport_rect().size.y - REST_HEIGHT_TOUCH, 200.0, LIST_HEIGHT) if InputMode.is_touch else LIST_HEIGHT
+	scroll.custom_minimum_size = Vector2(width, height)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	if width <= 0.0:
 		scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL

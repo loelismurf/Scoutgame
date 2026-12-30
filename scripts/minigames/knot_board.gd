@@ -20,6 +20,8 @@ const FRAME: Color = Color(0.55, 0.4, 0.25)
 const WOOD_COLOR: Color = Color(0.58, 0.42, 0.27)
 const TEXT_COLOR: Color = Color(0.25, 0.17, 0.1)
 const POINT_RADIUS: float = 13.0
+## So weit neben einem Punkt zählt ein Klick noch (Radien). Mit Touch gilt TouchConfig.knot_reach.
+const MOUSE_REACH: float = 1.6
 ## Abstand der schrägen Litzen auf dem Seil in Bildpunkten.
 const STRAND_GAP: float = 9.0
 const LABEL_SIZE: int = 15
@@ -140,8 +142,9 @@ func _gui_input(event: InputEvent) -> void:
 	if knot == null:
 		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		var reach: float = InputMode.TOUCH_CONFIG.knot_reach if InputMode.is_touch else MOUSE_REACH
 		var nearest: int = -1
-		var nearest_distance: float = POINT_RADIUS * 1.6
+		var nearest_distance: float = POINT_RADIUS * reach
 		for index: int in knot.points.size():
 			var distance: float = _to_screen(knot.points[index]).distance_to(event.position)
 			if knot.is_point_shown(sequence, index) and distance <= nearest_distance:

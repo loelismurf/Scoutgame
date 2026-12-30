@@ -5,8 +5,12 @@
 class_name LookArea
 extends Control
 
+## Ein Finger wischt: so viele Grad soll sich die Kamera drehen.
+signal turned(degrees: Vector2)
+## Zwei Finger: so viele Bildpunkte näher zusammen (positiv) oder weiter auseinander (negativ).
+signal pinched(pixels: float)
+
 var config: TouchConfig
-var camera_rig: CameraRig
 
 # Finger auf der Fläche: Nummer → Ort.
 var _fingers: Dictionary[int, Vector2] = {}
@@ -34,9 +38,9 @@ func _drag(drag: InputEventScreenDrag) -> void:
 	var before: float = _spread()
 	_fingers[drag.index] = drag.position
 	if _fingers.size() == 1:
-		camera_rig.turn(drag.relative * config.look_degrees_per_px)
+		turned.emit(drag.relative * config.look_degrees_per_px * InputMode.settings.look_factor)
 	else:
-		camera_rig.zoom((before - _spread()) / config.zoom_px_per_meter)
+		pinched.emit(before - _spread())
 
 
 # Abstand der ersten beiden Finger.

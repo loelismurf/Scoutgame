@@ -526,7 +526,7 @@ func _days_text(days: Array) -> String:
 func _scroll_column(parent: Control, width: float) -> VBoxContainer:
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.custom_minimum_size = Vector2(width, minf(LIST_HEIGHT, get_viewport_rect().size.y - SCREEN_MARGIN - 110.0))
+	scroll.custom_minimum_size = Vector2(width, minf(LIST_HEIGHT, get_viewport_rect().size.y - screen_margin() - 110.0))
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL if width <= 0.0 else Control.SIZE_FILL
 	parent.add_child(scroll)
 	var column := VBoxContainer.new()

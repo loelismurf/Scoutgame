@@ -26,7 +26,7 @@ func _ready() -> void:
 			continue
 		var button := Button.new()
 		button.text = "•" if code[index] == "." else "—"
-		button.custom_minimum_size = Vector2(36, 40)
+		button.custom_minimum_size = InputMode.TOUCH_CONFIG.morse_sign_size if InputMode.is_touch else Vector2(36, 40)
 		button.add_theme_font_size_override("font_size", 22)
 		if clickable:
 			button.pressed.connect(pick.bind(index))

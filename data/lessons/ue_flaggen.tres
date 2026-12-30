@@ -30,7 +30,7 @@ explanation = "Zwei Flaggen = Strich (lang). Nimm die Flaggen nach jedem Zeichen
 [sub_resource type="Resource" id="step_4"]
 script = ExtResource("2_step")
 kind = 2
-prompt = "Welchen Buchstaben siehst du? Klick die Figuren an, dann zeigt die Morsekarte den Weg."
+prompt = "Welchen Buchstaben siehst du? Wähl die Figuren an, dann zeigt die Morsekarte den Weg."
 exam_prompt = "Welchen Buchstaben siehst du?"
 answer = "A"
 shown = ".-"

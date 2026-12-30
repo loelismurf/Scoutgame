@@ -7,6 +7,10 @@ extends VBoxContainer
 ## So lange bleibt das Banner voll sichtbar.
 @export_range(0.5, 15.0, 0.5, "suffix:s") var visible_seconds: float = 3.5
 
+## Mit Touch: weiter oben und schmaler, damit rechts darunter die kurzen Meldungen Platz haben (halbe Breite, Abstand oben).
+const HALF_WIDTH_TOUCH: float = 230.0
+const TOP_TOUCH: float = 92.0
+
 var _heading: Label
 var _title: Label
 var _rewards: Label
@@ -22,6 +26,19 @@ func _ready() -> void:
 	modulate.a = 0.0
 	Client.quest_completed.connect(show_quest)
 	Client.discovered.connect(show_discovery)
+	_place(offset_right, offset_top)
+	InputMode.changed.connect(_place.bind(offset_right, offset_top))
+
+
+# Die Werte für den PC stehen in hud.tscn.
+func _place(half_width: float, top: float) -> void:
+	var height: float = offset_bottom - offset_top
+	offset_right = HALF_WIDTH_TOUCH if InputMode.is_touch else half_width
+	offset_left = -offset_right
+	offset_top = TOP_TOUCH if InputMode.is_touch else top
+	offset_bottom = offset_top + height
+	for label: Label in [_title, _rewards]:
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if InputMode.is_touch else TextServer.AUTOWRAP_OFF
 
 
 ## Zeigt das Banner für eine Quest (auch für Tests und die Bildertour).

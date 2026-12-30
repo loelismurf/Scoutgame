@@ -1,4 +1,4 @@
-# Tastenhinweise für den Anfang: immer nur einer, unten links, und nur, bis man es einmal gemacht hat.
+# Tastenhinweise für den Anfang: immer nur einer, unten links (mit Touch oben), und nur, bis man es einmal gemacht hat.
 # Was man schon kennt, merkt sich dieser Computer (ClientProfile). Alle Tasten auf einmal zeigt F1 (hud.gd).
 # Hinweise und Reihenfolge: data/balancing/key_hints.tres.
 class_name KeyHints
@@ -9,6 +9,7 @@ const CONFIG: KeyHintConfig = preload("res://data/balancing/key_hints.tres")
 var player: Player
 var _label: Label
 var _known: Array[String] = []
+var _is_window_open: bool = false
 var _current: KeyHintData = null
 var _shown_seconds: float = 0.0
 var _practiced: float = 0.0
@@ -23,6 +24,9 @@ func _ready() -> void:
 	_label.add_theme_font_size_override("font_size", 18)
 	_label.add_theme_color_override("font_color", Color(1.0, 0.97, 0.9))
 	add_child(_label)
+	for toggled: Signal in [Events.menu_toggled, Events.map_toggled]:
+		toggled.connect(func(is_open: bool) -> void: _is_window_open = is_open)
+	InputMode.changed.connect(func() -> void: _current = null)  # der Hinweis kommt mit den passenden Worten nochmals
 
 
 ## Beginnt mit den Hinweisen, die man noch nicht kennt.
@@ -36,9 +40,9 @@ func current_id() -> String:
 
 
 func _process(delta: float) -> void:
-	visible = _current != null and not InputMode.is_touch
-	if InputMode.is_touch:  # Tasten gibt es dort keine, und unten links liegt der Stick
-		return
+	visible = _current != null and not (InputMode.is_touch and _is_window_open)
+	if InputMode.is_touch and _is_window_open:
+		return  # dort läge er über dem Fenster
 	if _current == null:
 		_pause -= delta
 		if _pause <= 0.0:
@@ -46,7 +50,8 @@ func _process(delta: float) -> void:
 		return
 	_shown_seconds += delta
 	for action: StringName in _current.actions:
-		if Input.is_action_pressed(action):
+		# Knöpfe im Touch-Menü drücken und lösen im selben Augenblick, das sieht nur is_action_just_pressed.
+		if Input.is_action_pressed(action) or Input.is_action_just_pressed(action):
 			_practiced += delta
 			if _practiced >= _current.practice_seconds:
 				_finish()
@@ -61,14 +66,14 @@ func _show_next() -> void:
 			_current = hint
 			_shown_seconds = 0.0
 			_practiced = 0.0
-			_label.text = tr(hint.text) % _keys(hint)
+			_label.text = InputNames.fill(tr(hint.touch_text)) if InputMode.is_touch else tr(hint.text) % _keys(hint)
 			show()
 			return
 
 
 func _fits(hint: KeyHintData) -> bool:
 	var state: PlayerState = Client.get_state()
-	if state == null:
+	if state == null or InputMode.is_touch and hint.touch_text.is_empty():
 		return false
 	if not hint.needs_quest.is_empty() and not hint.needs_quest in state.quest_log.get_active_ids():
 		return false

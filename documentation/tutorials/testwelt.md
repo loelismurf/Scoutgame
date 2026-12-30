@@ -49,7 +49,7 @@ Aussehen und Einstellungen gehören zum Computer, nicht zum Spielstand: Was man 
 
 1. In `data/testing/setups/` eine Datei kopieren, z. B. `gitarre.tres` → `knoten.tres`.
 2. Im Godot-Editor die Felder anpassen: `id` (gleich wie der Dateiname), `display_name`, `hint`, `items`, `anchor` (Objekt in der Welt), `offset`,
-   `yaw_degrees` und `use_path` (das Interactable, das die Figur gleich benutzt).
+   `yaw_degrees` und `use_path` (das Interactable, das die Figur gleich benutzt). Tasten im `hint` als `{key:…}` schreiben, z. B. `{key:toggle_build_menu}`.
 
 Der Knopf erscheint von selbst. Werte für den Start (Batzen, Stufe, Menge pro Klick) stehen in `data/testing/test_world.tres`.
 

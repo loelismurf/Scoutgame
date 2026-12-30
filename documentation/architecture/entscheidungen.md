@@ -2074,6 +2074,19 @@ Vorlage für neue Einträge:
 - **Falsch** (Griff, Saite oder Moment): Die Saiten klingen leicht verstimmt (`wrong_detune` in den Freizeit-Werten), dazu ein kurzes Schnarren (`guitar_buzz`). Nur den falschen Griff sauber klingen zu lassen reicht nicht, denn ohne Melodie klingt jeder Griff für sich schön.
 - Ohne Lied, vor dem ersten und nach dem letzten Ton spielt man frei und sauber. Der Modus «Einfach» bleibt, wie er ist.
 
+## E-163: Touch-Steuerung – Texte, Einstellungen und Bedienung der Minispiele
+
+- Datum: 2026-12-30
+- Entscheid: Schritte T2 bis T6 des [Plans](../gameplay/touch-steuerung-plan.md) sind gebaut.
+- **Ein Text für beide Steuerungen:** `{key:…}` nennt mit Touch den Knopf. Texte in `data/` sind so formuliert, dass sie für Maus und Finger stimmen. Nur im Code gibt es einzelne eigene Fassungen.
+- **Antippen statt Darüberfahren** (`TouchTips`): Ein Ding mit Erklärung zeigt sie beim Tippen; Knöpfe tun weiterhin, was darauf steht.
+- **Bogen mit Wischen statt Zeigen:** Der Finger verdeckt sonst die Scheibe.
+- **Oberfläche rückt über die Bildschirmtastatur** (`KeyboardShift`), statt jedes Fenster einzeln umzubauen.
+- **Eigene Einstellungen:** Grösse, Deckkraft, Tempo, Seiten. Auf dem Handy lässt sich Touch nicht ausschalten, sonst wäre das Spiel nicht mehr bedienbar.
+- **Kein Touch-Knopf vergessen:** Ein Test verlangt für jede Aktion einen Knopf oder eine Begründung.
+- Alternativen: eigene Touch-Fassung jedes Textes (doppelte Pflege); Knöpfe frei verschieben (viel Aufwand, zuerst sehen, ob es jemand braucht).
+- Folgen: Bildschirmtastatur, Daumenreichweite und Wärme sind nur auf einem Gerät prüfbar (T7).
+
 ## E-164: Testwelt zum direkten Ausprobieren
 
 - Datum: 2026-12-30

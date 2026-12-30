@@ -15,7 +15,9 @@ const STRIKE_X: float = 0.17
 const TOP: float = 34.0
 ## Links davon stehen Saite und Bund.
 const NAMES_WIDTH: float = 58.0
+const MOUSE: int = -1
 const RING_SECONDS: float = 0.6
+const HEIGHT: float = 230.0
 const NOTE_RADIUS: float = 10.0
 const STRUM_COLOR: Color = Color(0.9, 0.72, 0.28)
 const PLUCK_COLOR: Color = Color(0.5, 0.7, 0.36)
@@ -28,11 +30,12 @@ var strum_strings: int = 4
 
 var _ringing: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 var _brushed: Dictionary[int, bool] = {}
-var _last_lane: int = -1
+# Finger (oder MOUSE) → Saite, auf der er zuletzt war.
+var _lanes: Dictionary[int, int] = {}
 
 
 func _init() -> void:
-	custom_minimum_size = Vector2(620, 230)
+	custom_minimum_size = Vector2(620, HEIGHT)
 
 
 func ring(index: int) -> void:
@@ -47,17 +50,33 @@ func _process(delta: float) -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
+	if InputMode.is_touch:  # Finger statt unechter Mausklicks: So zupft auch der zweite Daumen
+		if event is InputEventScreenTouch:
+			_press((event as InputEventScreenTouch).index, event.is_pressed(), (event as InputEventScreenTouch).position.y)
+		elif event is InputEventScreenDrag:
+			_brush((event as InputEventScreenDrag).index, (event as InputEventScreenDrag).position.y)
+		accept_event()
+		return
 	var click := event as InputEventMouseButton
 	if click != null and click.button_index == MOUSE_BUTTON_LEFT:
-		_brushed.clear()
-		_last_lane = -1
-		if click.pressed:
-			_brush_to(string_at(click.position.y))
+		_press(MOUSE, click.pressed, click.position.y)
 		accept_event()
 	var motion := event as InputEventMouseMotion
-	if motion != null and motion.button_mask & MOUSE_BUTTON_MASK_LEFT and _last_lane >= 0:
-		_brush_to(string_at(motion.position.y))
+	if motion != null and motion.button_mask & MOUSE_BUTTON_MASK_LEFT and _lanes.has(MOUSE):
+		_brush(MOUSE, motion.position.y)
 		accept_event()
+
+
+func _press(finger: int, is_down: bool, y: float) -> void:
+	_brushed.clear()
+	_lanes.erase(finger)
+	if is_down:
+		_brush_to(finger, string_at(y))
+
+
+func _brush(finger: int, y: float) -> void:
+	if _lanes.has(finger):
+		_brush_to(finger, string_at(y))
 
 
 func string_at(y: float) -> int:
@@ -66,15 +85,16 @@ func string_at(y: float) -> int:
 
 
 # Alle Saiten zwischen der letzten und dieser klingen lassen: Bei schnellem Streichen überspringt die Maus welche.
-func _brush_to(lane: int) -> void:
-	if lane == _last_lane:
+func _brush_to(finger: int, lane: int) -> void:
+	var last: int = _lanes.get(finger, -1)
+	if lane == last:
 		return
-	var step: int = 1 if lane > _last_lane else -1
-	var from: int = lane if _last_lane < 0 else _last_lane + step
+	var step: int = 1 if lane > last else -1
+	var from: int = lane if last < 0 else last + step
 	for index: int in range(from, lane + step, step):
 		string_plucked.emit(index)
 		_brushed[index] = true
-	_last_lane = lane
+	_lanes[finger] = lane
 	if _brushed.size() >= strum_strings:
 		_brushed.clear()
 		strings_brushed.emit()
