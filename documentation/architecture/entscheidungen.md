@@ -2066,10 +2066,18 @@ Vorlage für neue Einträge:
 - Offen: Die Sperre ersetzt keine Erlaubnis der Rechteinhaber, denn die Lieder stecken in jeder Kopie des Spiels. Vor einer Veröffentlichung mit Verlag und SUISA klären.
 - Alternativen: Code aus dem Buch eintippen (gibt es im Rondo nicht); geschützte Lieder gar nicht mitliefern, sondern jede Person importiert sie selbst (bleibt möglich, falls die Erlaubnis fehlt).
 
+## E-162: Mit Griffen klingt nur, was man richtig spielt
+
+- Datum: 2026-12-30
+- Entscheid (Entwickler): Musik soll nur klingen, wenn man richtig drückt. Falsch gespielt soll es falsch klingen, wie auf einer echten Gitarre.
+- Die Melodie lief bisher immer mit. Neu gehört jeder Melodieton zu einem Anschlag und klingt nur, wenn dieser getroffen ist.
+- **Falsch** (Griff, Saite oder Moment): Die Saiten klingen leicht verstimmt (`wrong_detune` in den Freizeit-Werten), dazu ein kurzes Schnarren (`guitar_buzz`). Nur den falschen Griff sauber klingen zu lassen reicht nicht, denn ohne Melodie klingt jeder Griff für sich schön.
+- Ohne Lied, vor dem ersten und nach dem letzten Ton spielt man frei und sauber. Der Modus «Einfach» bleibt, wie er ist.
+
 ## E-163: Touch-Steuerung – Texte, Einstellungen und Bedienung der Minispiele
 
 - Datum: 2026-12-30
-- Entscheid: Schritte T2 bis T6 des [Plans](../gameplay/touch-steuerung-plan.md) sind gebaut. E-162 ist in einem anderen Zweig vergeben.
+- Entscheid: Schritte T2 bis T6 des [Plans](../gameplay/touch-steuerung-plan.md) sind gebaut.
 - **Ein Text für beide Steuerungen:** `{key:…}` nennt mit Touch den Knopf. Texte in `data/` sind so formuliert, dass sie für Maus und Finger stimmen. Nur im Code gibt es einzelne eigene Fassungen.
 - **Antippen statt Darüberfahren** (`TouchTips`): Ein Ding mit Erklärung zeigt sie beim Tippen; Knöpfe tun weiterhin, was darauf steht.
 - **Bogen mit Wischen statt Zeigen:** Der Finger verdeckt sonst die Scheibe.

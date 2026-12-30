@@ -342,6 +342,17 @@ def guitar(pitch):
     return play
 
 
+def guitar_buzz(rng):
+    """Vergriffen: Die Saite schlägt gegen den Bund, schnarrt und ist gleich wieder still."""
+    seconds = 0.5
+    string = pluck(130.0, seconds, rng, 0.6, 0.985)
+    rattle = 0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 65.0 * times(seconds)))
+    metal = band(noise(rng, seconds), 1200, 5200) * rattle[:int(seconds * RATE)] * decay(seconds, 0.05, 0.002)
+    size = min(len(string), len(metal))
+    clipped = np.clip(string[:size] * 3.0, -0.6, 0.6)
+    return (clipped + 0.45 * metal[:size]) * decay(seconds, 0.09)[:size]
+
+
 def bell(pitch, seconds):
     """Weicher, warmer Glockenton (Glockenspiel) für Melodien."""
     return modes([(pitch, 1, seconds * 0.22), (pitch * 2, 0.35, seconds * 0.14), (pitch * 3.01, 0.16, seconds * 0.07)], seconds)
@@ -525,6 +536,7 @@ SOUNDS = {
     'guitar_g': (guitar(98.0), 1, 0.8), 'guitar_d': (guitar(146.8), 1, 0.8), 'guitar_a': (guitar(220.0), 1, 0.8), 'guitar_e': (guitar(329.6), 1, 0.8),
     # Mit Griffen: sechs Saiten wie auf einer echten Gitarre; d und e hat schon der einfache Modus.
     'guitar_low_e': (guitar(82.4), 1, 0.8), 'guitar_low_a': (guitar(110.0), 1, 0.8), 'guitar_mid_g': (guitar(196.0), 1, 0.8), 'guitar_mid_h': (guitar(246.9), 1, 0.8),
+    'guitar_buzz': (guitar_buzz, 3, 0.7),
     'ui_click': (ui_click, 1, 0.4), 'ui_open': (ui_open, 1, 0.35), 'ui_close': (ui_close, 1, 0.3), 'ui_refused': (ui_refused, 1, 0.5), 'notice': (notice, 1, 0.4), 'camera': (camera, 1, 0.45),
     'quest_new': (melody([(G, 0, 0.8), (C2, 1, 1)], 0.16), 1, 0.6),
     'quest_done': (melody([(C, 0, 0.8), (E, 1, 0.8), (G, 2, 0.9), (C2, 3, 1)], 0.13, 1.4), 1, 0.7),

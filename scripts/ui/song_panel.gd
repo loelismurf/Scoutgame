@@ -13,6 +13,8 @@ const STRING_SOUNDS: Array[StringName] = [&"guitar_g", &"guitar_d", &"guitar_a",
 const CHORD_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8]
 const PLUCK_KEYS: Array[Key] = [KEY_Q, KEY_W, KEY_E, KEY_R, KEY_T, KEY_Y]
 const GUITAR_SOUNDS: Array[StringName] = [&"guitar_low_e", &"guitar_low_a", &"guitar_d", &"guitar_mid_g", &"guitar_mid_h", &"guitar_e"]
+## Schnarrende Saite, wenn man sich vergreift.
+const BUZZ_SOUND: StringName = &"guitar_buzz"
 ## Bank am Feuer: so weit sucht die Figur einen Sitzplatz.
 const SEAT_DISTANCE: float = 5.0
 
@@ -163,29 +165,37 @@ func hold_chord(index: int) -> void:
 
 ## Mit Griffen: eine Saite zupfen (0 = tiefe E-Saite).
 func pluck(string_index: int) -> void:
-	_sound_string(string_index)
 	var guitar_play := play as GuitarPlay
+	var is_wrong: bool = false
 	if guitar_play != null:
-		guitar_play.pluck(string_index, _held_id())
+		is_wrong = guitar_play.pluck(string_index, _held_id()) < 0 and guitar_play.sounds_wrong(string_index, _held_id())
 		_tell_wrong_chord(guitar_play)
+	_sound_string(string_index, is_wrong)
+	if is_wrong:
+		Sounds.play(BUZZ_SOUND)
 
 
 ## Mit Griffen: alle Saiten anschlagen, von tief nach hoch.
 func strum() -> void:
-	_count_strum()
+	var is_wrong: bool = _count_strum()
 	for index: int in GuitarPlay.STRING_COUNT:
 		var delay: float = index * GameData.leisure.strum_spread
 		if delay <= 0.0:
-			_sound_string(index)
+			_sound_string(index, is_wrong)
 		else:
-			get_tree().create_timer(delay).timeout.connect(_sound_string.bind(index))
+			get_tree().create_timer(delay).timeout.connect(_sound_string.bind(index, is_wrong))
 
 
-func _count_strum() -> void:
+# Zählt den Anschlag und sagt, ob er falsch klingt. Beim Streichen mit der Maus klingen die Saiten schon vorher, dann schnarrt es nur dazu.
+func _count_strum() -> bool:
 	var guitar_play := play as GuitarPlay
-	if guitar_play != null:
-		guitar_play.strum(_held_id())
-		_tell_wrong_chord(guitar_play)
+	if guitar_play == null:
+		return false
+	var is_wrong: bool = guitar_play.strum(_held_id()) < 0 and guitar_play.sounds_wrong(SongData.STRUM, _held_id())
+	_tell_wrong_chord(guitar_play)
+	if is_wrong:
+		Sounds.play(BUZZ_SOUND)
+	return is_wrong
 
 
 func _tell_wrong_chord(guitar_play: GuitarPlay) -> void:
@@ -197,12 +207,14 @@ func _held_id() -> String:
 	return _guitar.held.id if _guitar.held != null else ""
 
 
-func _sound_string(index: int) -> void:
+# Falsch gespielt klingt die Saite verstimmt, wie wenn der Finger neben dem Bund liegt.
+func _sound_string(index: int, is_wrong: bool = false) -> void:
 	var fret: int = _guitar.held.frets[index] if _guitar.held != null else 0
 	if fret < 0:
 		return  # Diese Saite klingt bei dem Griff nicht mit.
 	_guitar.ring(index)
-	Sounds.play(GUITAR_SOUNDS[index], 0.0, pow(2.0, fret / 12.0))
+	var off_key: float = GameData.leisure.wrong_detune * randf_range(0.5, 1.0) * (1.0 if randf() < 0.5 else -1.0) if is_wrong else 0.0
+	Sounds.play(GUITAR_SOUNDS[index], 0.0, pow(2.0, (fret + off_key) / 12.0))
 
 
 func _input(event: InputEvent) -> void:
@@ -276,17 +288,24 @@ func _process(delta: float) -> void:
 		_finish()
 
 
-# Mit Griffen: Die Melodie spielt leise mit, Text und nächster Griff wandern mit.
+# Mit Griffen: Die Melodie klingt nur, wenn man den Anschlag dazu trifft; daneben bleibt sie bis zum nächsten stumm.
+# Text und nächster Griff wandern immer mit.
 func _accompany() -> void:
 	var song: SongData = play.song
+	var guitar_play := play as GuitarPlay
 	while _melody_next < song.notes.size() and song.seconds_of(_melody_next) <= play.time:
 		var note: Vector3 = song.notes[_melody_next]
-		Sounds.play(STRING_SOUNDS[int(note.y)], GameData.leisure.melody_db, pow(2.0, note.z / 12.0))
+		var stroke: int = guitar_play.stroke_at(note.x)
+		var is_hit: bool = stroke < 0 or play.results[stroke] != SongPlay.Hit.NONE
+		if not is_hit and not play.is_missed(stroke):
+			break  # Der Anschlag kann noch kommen, so lange wartet der Ton.
 		_melody_next += 1
+		if is_hit:
+			Sounds.play(STRING_SOUNDS[int(note.y)], GameData.leisure.melody_db, pow(2.0, note.z / 12.0))
 	var line: int = maxi(song.lyric_at(play.time * song.tempo / 60.0), 0)
 	_lyrics.text = "\n".join(song.lyrics.slice(line, line + 2))
-	var next: int = (play as GuitarPlay).next_open()
-	var due: String = (play as GuitarPlay).chord_of(next) if next >= 0 else ""
+	var next: int = guitar_play.next_open()
+	var due: String = guitar_play.chord_of(next) if next >= 0 else ""
 	for button: ChordButton in _chords.get_children():
 		button.is_due = button.chord.id == due
 
@@ -338,7 +357,7 @@ func _fill_list() -> void:
 	var owns_book: bool = ClientProfile.owns_rondo()
 	var locked: int = 0
 	for song: SongData in GameData.get_all_songs():
-		if (song.strokes if with_chords else song.notes).is_empty() or song.in_songbook and not _has_songbook():
+		if not song.is_playable(with_chords) or song.in_songbook and not _has_songbook():
 			continue
 		var best: int = state.progression.get_stat(LeisureService.stat_key(song.id, with_chords)) if state != null else 0
 		var is_learned: bool = best >= roundi(GameData.leisure.song_learned_from * 100.0)

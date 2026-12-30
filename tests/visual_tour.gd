@@ -721,6 +721,11 @@ func _tour_touch_games(state: PlayerState) -> void:
 	panel.start(GameData.get_song("sternenlager"))
 	panel.hold_chord(0)
 	await _save("spiel_griffe")
+	ClientProfile.path_override = "user://profile_tour.json"  # das echte Profil bleibt, wie es ist
+	ClientProfile.set_owns_rondo(true)
+	panel.start(GameData.get_song("eine_seefahrt"))  # langes Lied aus dem Buch, nur mit Griffen
+	panel.hold_chord(0)
+	await _save("spiel_griffe_buch")
 	var knots := _hud.find_child("KnotPanel", true, false) as KnotPanel
 	_hud.open_panel(knots)
 	await _save("spiel_knoten_liste")
