@@ -29,6 +29,7 @@ func _start(tree: SceneTree) -> void:
 	ClientProfile.delete()
 	ClientProfile.set_look(GameData.default_look)
 	ClientProfile.set_player_name("Fuchs")
+	ClientProfile.set_owns_rondo(false)  # sonst fragt das Startmenü zuerst danach
 	tree.change_scene_to_file(MENU_SCENE)
 	await _run()
 	ClientProfile.delete()

@@ -2056,6 +2056,16 @@ Vorlage für neue Einträge:
 - Alternativen: «Niedrig» nehmen (volle Auflösung, 60 Bilder); «Mittel» senken (trifft auch PCs).
 - Folgen: auf dem S23 nachmessen, dann Schritt T2 der Touch-Steuerung.
 
+## E-161: Frage nach dem gedruckten Rondo im Profil
+
+- Datum: 2026-12-30
+- Entscheid (Entwickler): Beim Erstellen des Profils muss man angeben, ob man das Liederbuch «Rondo» als gedrucktes Buch besitzt. Der Entwickler bezeichnet die Lieder, die es nur damit gibt.
+- **Pflichtfrage als letzter Schritt** beim Gestalten der Figur. Ältere Profile werden beim nächsten Start einmal gefragt. Ohne Antwort (z. B. Start mit `--solo`) gilt «Nein».
+- **Selbstauskunft:** Das Spiel kann den Besitz nicht prüfen. Die Antwort steht nur im Profil dieses Computers und geht mit jedem gespielten Lied an den Server, der sie prüft, aber nicht speichert.
+- **`license` ist Pflicht für Lieder im Rondo** (`buch` oder `frei`), damit kein geschütztes Lied aus Versehen offen bleibt. Grundlieder sind immer frei, weil die Geschichte sie braucht.
+- Offen: Die Sperre ersetzt keine Erlaubnis der Rechteinhaber, denn die Lieder stecken in jeder Kopie des Spiels. Vor einer Veröffentlichung mit Verlag und SUISA klären.
+- Alternativen: Code aus dem Buch eintippen (gibt es im Rondo nicht); geschützte Lieder gar nicht mitliefern, sondern jede Person importiert sie selbst (bleibt möglich, falls die Erlaubnis fehlt).
+
 ## E-162: Testwelt zum direkten Ausprobieren
 
 - Datum: 2026-12-30

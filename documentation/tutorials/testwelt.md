@@ -22,6 +22,9 @@ Den Knopf und das Argument gibt es nur im Editor und in Test-Exporten, nicht im 
 - Kapitel 1 gilt als erledigt: keine Einleitung, Karte und Reisebefehle gehen, die Strassen aus dem Tal sind offen. Kapitel 2 läuft.
 - Alle Fähigkeiten sind auf der höchsten Stufe, und es hat genug Batzen.
 
+Nicht offen sind Lieder, die es nur mit dem gedruckten Rondo gibt (E-161), zum Beispiel «Eine Seefahrt». Dafür zählt auch hier die Antwort im Profil:
+Einstellungen → «Liederbuch Rondo».
+
 ## Das Testfenster (F10)
 
 Es öffnet sich nach dem Laden von selbst, später mit **F10** oder über das Pausenmenü.

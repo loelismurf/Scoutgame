@@ -20,7 +20,14 @@ python tools/songs/import_songs.py --check
 python tools/songs/import_songs.py
 ```
 
-5. Im Spiel ans Feuer sitzen und spielen. Das Lied steht im Rondo.
+5. Anhören und ausprobieren im **Liederstudio**. Es öffnet das Spiel direkt am Feuer, «Vorspielen» spielt das Lied fehlerlos vor.
+   Gespeichert wird dabei nichts. Als Name gilt die `id` des Lieds:
+
+```powershell
+& "D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe" --path . res://tests/song_studio.tscn -- --lied=eine_seefahrt
+```
+
+6. Im Spiel ans Feuer sitzen und spielen. Das Lied steht im Rondo.
 
 ## So sieht eine Liederdatei aus
 
@@ -50,6 +57,8 @@ python tools/songs/import_songs.py
 | `pattern` | Muster für einen Takt: `S` alle Saiten, `B` Bass-Saite des Griffs, `1`–`6` eine Saite (1 = hohe e-Saite), `-` Pause |
 | `melody` | Töne für den einfachen Modus: `G3` ein Schlag, `H3:2` zwei Schläge, `-` Pause; Umfang G2 bis E5. Ohne Melodie gibt es das Lied nur mit Griffen |
 | `names` | `englisch`, wenn im Buch B statt H steht |
+| `license` | Pflicht für Lieder im Rondo: `buch` = nur wer im Profil sagt, dass ihm das gedruckte Rondo gehört; `frei` = alle. Grundlieder sind immer frei |
+| `modes` | `beide` (ohne Angabe) oder `griffe` = das Lied gibt es nur bei «Mit Griffen», die Melodie spielt dort leise mit |
 | `source`, `rights` | Quelle und warum wir das Lied verwenden dürfen. Ohne diese zwei Angaben schreibt das Werkzeug nichts |
 | `xp` | Erfahrung (ohne Angabe 20) |
 
@@ -64,5 +73,11 @@ python tools/songs/import_songs.py
 
 Viele Lieder in einem gedruckten Liederbuch sind geschützt: Text, Melodie und oft auch der Satz. Fürs eigene Üben ist das kein Problem, für ein
 Spiel, das andere herunterladen, braucht es eine Erlaubnis der Verlage oder der SUISA. Frei sind Lieder, deren Urheberinnen und Urheber
-seit mehr als 70 Jahren tot sind, und eigene Lieder. Steht bei `rights` «offen», erinnert das Werkzeug bei jedem Lauf daran.
+seit mehr als 70 Jahren tot sind, und eigene Lieder.
+
+`license: buch` sperrt ein Lied für alle, die das gedruckte Rondo nicht besitzen. Das ersetzt die Erlaubnis nicht: Das Lied steckt trotzdem in
+jeder Kopie des Spiels, und wer ein Buch kauft, erwirbt damit kein Recht, dass andere die Lieder darin weitergeben. Vor einer Veröffentlichung beim Verlag des Rondos
+und bei der SUISA nachfragen, ob diese Lösung genügt.
+
+Steht bei `rights` «offen», erinnert das Werkzeug bei jedem Lauf daran.
 Auch «Rondo» als Name des Buchs gehört auf diese Liste, falls es ein gedrucktes Buch dieses Namens gibt.

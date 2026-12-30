@@ -125,7 +125,7 @@ func test_controls_are_one_point_in_the_pause_menu() -> void:
 
 func test_only_sub_windows_have_a_way_back() -> void:
 	for panel: Node in _main.get_node("HUD/Root/Menus").get_children():
-		var is_sub: bool = panel is SettingsPanel or panel is ControlsPanel or panel is GraphicsPanel or panel is SoundPanel or panel is AccessibilityPanel
+		var is_sub: bool = panel is SettingsPanel or panel is ControlsPanel or panel is GraphicsPanel or panel is SoundPanel or panel is AccessibilityPanel or panel is SongbookPanel
 		assert_eq((panel.find_child("UpButton", true, false) as Button).visible, is_sub, panel.name)
 
 

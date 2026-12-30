@@ -1,5 +1,5 @@
 # Was dieser Rechner sich als Spieler merkt (Konzept 9.7 «Accounts in der Alpha»):
-# den Spielernamen, das Aussehen der Figur und pro Server den Zugangsschlüssel, den der Server beim ersten
+# den Spielernamen, das Aussehen der Figur, ob man das gedruckte Rondo besitzt, und pro Server den Zugangsschlüssel, den der Server beim ersten
 # Beitreten vergibt («server_keys»: Kennung des Servers → Schlüssel; ältere Einträge: Adresse → Schlüssel).
 # Keine E-Mail, kein Passwort, kein echter Name. Datei: user://profile.json
 class_name ClientProfile
@@ -51,6 +51,22 @@ static func set_look(look: CharacterLook) -> void:
 	var profile: Dictionary = load_profile()
 	profile["look"] = look.to_dict()
 	profile["look"].erase("step_badge")  # verdient, nicht gewählt: Das weiss nur der Spielstand
+	_write(profile)
+
+
+## Hat diese Person schon gesagt, ob sie das Liederbuch «Rondo» als gedrucktes Buch besitzt (E-161)?
+static func has_rondo_answer() -> bool:
+	return load_profile().get("owns_rondo") is bool
+
+
+## Gehört dieser Person das gedruckte Rondo? Ohne Antwort: nein.
+static func owns_rondo() -> bool:
+	return has_rondo_answer() and bool(load_profile()["owns_rondo"])
+
+
+static func set_owns_rondo(owns_book: bool) -> void:
+	var profile: Dictionary = load_profile()
+	profile["owns_rondo"] = owns_book
 	_write(profile)
 
 

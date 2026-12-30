@@ -1,4 +1,4 @@
-# Fenster «Einstellungen» im Pausenmenü: führt zu Grafik, Ton und Bedienungshilfen.
+# Fenster «Einstellungen» im Pausenmenü: führt zu Grafik, Ton, Bedienungshilfen und Liederbuch.
 # Neue Einstellungsfenster kommen hier dazu, nicht ins Pausenmenü. Die Tasten haben dort einen eigenen Punkt «Steuerung».
 class_name SettingsPanel
 extends MenuPanel
@@ -9,6 +9,8 @@ signal graphics_requested
 signal sound_requested
 ## «Bedienungshilfen» wurde gedrückt.
 signal accessibility_requested
+## «Liederbuch Rondo» wurde gedrückt.
+signal songbook_requested
 
 
 func _ready() -> void:
@@ -33,3 +35,8 @@ func refresh() -> void:
 	help.text = "Bedienungshilfen (Schriftgrösse, entspannte Minispiele)"
 	help.pressed.connect(accessibility_requested.emit)
 	add_content(help)
+	var songbook := Button.new()
+	songbook.name = "SongbookButton"
+	songbook.text = "Liederbuch Rondo"
+	songbook.pressed.connect(songbook_requested.emit)
+	add_content(songbook)

@@ -188,16 +188,19 @@ func request_archery(player_id: int, hits: PackedVector2Array) -> RequestResult:
 # ---------------------------------------------------------------------------------------------- Musik
 
 ## hit_count: so viele Töne wurden getroffen. with_chords = fortgeschrittener Modus mit Griffen, dafür braucht es das Rondo.
-func request_song(player_id: int, song_id: String, hit_count: int, with_chords: bool = false) -> RequestResult:
+## owns_printed_book: Antwort aus dem Profil. Manche Lieder dürfen nur Leute spielen, denen das gedruckte Rondo gehört (E-161).
+func request_song(player_id: int, song_id: String, hit_count: int, with_chords: bool = false, owns_printed_book: bool = false) -> RequestResult:
 	var state: PlayerState = _server.get_state(player_id)
 	var song: SongData = GameData.get_song(song_id)
 	var total: int = 0 if song == null else (song.strokes.size() if with_chords else song.notes.size())
-	if state == null or total == 0 or hit_count < 0 or hit_count > total:
+	if state == null or total == 0 or not song.is_playable(with_chords) or hit_count < 0 or hit_count > total:
 		return RequestResult.failure("Dieses Lied gibt es nicht.")
 	if not may_play_music(state, _server._is_near_group(player_id, SongSpot.GROUP), _server._is_near_station(player_id, "feuerstelle")):
 		return _server._fail(player_id, "Musik machst du an einem Feuer, mit deiner Gitarre.")
 	if (with_chords or song.in_songbook) and not has_songbook(state):
 		return _server._fail(player_id, "Dafür brauchst du dein Rondo.")
+	if song.needs_printed_book and not owns_printed_book:
+		return _server._fail(player_id, "Dieses Lied gibt es nur für Leute, die das Rondo als gedrucktes Buch besitzen.")
 	var share: int = roundi(100.0 * hit_count / total)
 	if share < config().song_done_from * 100.0:
 		return _server._fail(player_id, "Das war noch etwas holprig – versuch es nochmals.")

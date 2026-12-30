@@ -65,6 +65,7 @@ var _project_panel: ProjectPanel
 var _group_panel: GroupPanel
 var _look_panel: LookPanel
 var _sound_panel: SoundPanel
+var _songbook_panel: SongbookPanel
 var _archery_panel: ArcheryPanel
 var _song_panel: SongPanel
 var _home_panel: HomePanel
@@ -365,6 +366,9 @@ func _add_minigame_panels() -> void:
 	_sound_panel = SoundPanel.new()
 	_sound_panel.name = "SoundPanel"
 	menus.add_child(_sound_panel)
+	_songbook_panel = SongbookPanel.new()
+	_songbook_panel.name = "SongbookPanel"
+	menus.add_child(_songbook_panel)
 	_add_bottom_panels()
 	_home_panel = HomePanel.new()
 	_home_panel.name = "HomePanel"
@@ -424,12 +428,13 @@ func _add_minigame_panels() -> void:
 	_connect_submenu(_settings_panel, _settings_panel.graphics_requested, _graphics_panel)
 	_connect_submenu(_settings_panel, _settings_panel.sound_requested, _sound_panel)
 	_connect_submenu(_settings_panel, _settings_panel.accessibility_requested, _accessibility_panel)
+	_connect_submenu(_settings_panel, _settings_panel.songbook_requested, _songbook_panel)
 	_pause_menu_panel.feedback_requested.connect(open_panel.bind(_feedback_panel))
 	_pause_menu_panel.album_requested.connect(open_panel.bind(_album_panel))
 	_pause_menu_panel.guide_requested.connect(open_panel.bind(_guide_panel))
 	_pause_menu_panel.look_requested.connect(open_panel.bind(_look_panel))
 	for panel: MenuPanel in [_knot_panel, _lesson_panel, _handbook_panel, _guide_panel, _fire_panel, _map_panel, _camp_panel, _open_camp_panel, _guild_panel, _project_panel, _group_panel,
-			_look_panel, _sound_panel, _song_panel, _archery_panel, _home_panel, _book_panel, _chest_panel, _stable_panel, _controls_panel, _settings_panel, _album_panel, _accessibility_panel, _feedback_panel]:
+			_look_panel, _sound_panel, _song_panel, _archery_panel, _home_panel, _book_panel, _chest_panel, _stable_panel, _controls_panel, _settings_panel, _album_panel, _accessibility_panel, _songbook_panel, _feedback_panel]:
 		panel.close_requested.connect(close_panel)
 	Events.songs_requested.connect(func() -> void:
 		_song_panel.take_guitar(player)

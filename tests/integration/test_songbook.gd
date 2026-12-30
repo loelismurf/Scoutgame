@@ -3,6 +3,7 @@ extends GutTest
 
 const MAIN: PackedScene = preload("res://scenes/main/main.tscn")
 const ID: int = Server.LOCAL_PLAYER_ID
+const PROFILE: String = "user://test_songbook_profile.json"
 
 var _main: Node
 var _player: Player
@@ -10,6 +11,7 @@ var _player: Player
 
 func before_all() -> void:
 	SaveSession.enabled = false
+	ClientProfile.path_override = PROFILE
 	Server.reset()
 	_main = MAIN.instantiate()
 	add_child(_main)
@@ -19,6 +21,8 @@ func before_all() -> void:
 
 func after_all() -> void:
 	SaveSession.enabled = true
+	ClientProfile.delete()
+	ClientProfile.path_override = ""
 	remove_child(_main)
 	_main.free()
 	Server.reset()
@@ -142,6 +146,58 @@ func test_playing_with_chords_needs_the_songbook() -> void:
 	assert_eq(_state().progression.get_stat("chords:funken"), 100)
 	assert_eq(_state().progression.get_stat("song:funken"), 0, "der einfache Modus zählt für sich")
 	assert_eq(_state().quest_log.get_step("side_rondo"), 2)
+
+
+# Für die Prüfung bekommt ein eigenes Lied kurz die Sperre, die später die Lieder aus dem Buch haben (E-161).
+func test_some_songs_need_the_printed_book() -> void:
+	await _go_to_fire()
+	_state().inventory.add("rondo", 1)
+	var song: SongData = GameData.get_song("funken")
+	var panel := _main.find_child("SongPanel", true, false) as SongPanel
+	song.needs_printed_book = true
+	ClientProfile.set_owns_rondo(false)
+	Events.songs_requested.emit()
+	await wait_process_frames(2)
+	assert_true((panel.find_child("Song_funken", true, false) as Button).disabled)
+	assert_false((panel.find_child("Song_tannbach", true, false) as Button).disabled, "die anderen bleiben offen")
+	assert_not_null(panel.find_child("BookNote", true, false))
+	panel.start(song)
+	assert_null(panel.play)
+	Client.song(song.id, song.notes.size())
+	assert_eq(_state().progression.get_stat("song:funken"), 0, "auch der Server sagt nein")
+	assert_false(Server.leisure.request_song(ID, song.id, song.strokes.size(), true).ok, "das Rondo im Spiel ersetzt das Buch nicht")
+
+	ClientProfile.set_owns_rondo(true)
+	panel.refresh()
+	assert_false((panel.find_child("Song_funken", true, false) as Button).disabled)
+	assert_null(panel.find_child("BookNote", true, false))
+	Client.song(song.id, song.notes.size())
+	assert_eq(_state().progression.get_stat("song:funken"), 100)
+	song.needs_printed_book = false
+	(_main.find_child("HUD", true, false) as Hud).close_panel()
+
+
+func test_some_songs_are_only_for_chords() -> void:
+	await _go_to_fire()
+	_state().inventory.add("rondo", 1)
+	ClientProfile.set_owns_rondo(true)
+	var song: SongData = GameData.get_song("eine_seefahrt")
+	assert_false(song.notes.is_empty(), "die Melodie spielt leise mit")
+	Events.songs_requested.emit()
+	await wait_process_frames(2)
+	var panel := _main.find_child("SongPanel", true, false) as SongPanel
+	panel.set_mode(false)
+	assert_null(panel.find_child("Song_eine_seefahrt", true, false), "bei «Einfach» gibt es das Lied nicht")
+	assert_false(Server.leisure.request_song(ID, song.id, song.notes.size(), false, true).ok)
+	panel.set_mode(true)
+	assert_not_null(panel.find_child("Song_eine_seefahrt", true, false))
+	assert_true(Server.leisure.request_song(ID, song.id, song.strokes.size(), true, true).ok)
+	(_main.find_child("HUD", true, false) as Hud).close_panel()
+
+
+func test_basic_songs_never_need_the_printed_book() -> void:
+	for song: SongData in GameData.get_all_songs():
+		assert_false(song.needs_printed_book and not song.in_songbook, "%s: Die Geschichte braucht die Grundlieder" % song.id)
 
 
 func test_panel_plays_a_whole_song_with_chords() -> void:

@@ -1,8 +1,9 @@
-# Figur gestalten: führt neue Spielerinnen und Spieler in sechs Schritten zu ihrer Figur
-# (Name und Uniform → Krawatte → Körper → Gesicht → Haare → Kleider), bevor das erste Abenteuer beginnt.
+# Figur gestalten: führt neue Spielerinnen und Spieler in sieben Schritten zu ihrer Figur
+# (Name und Uniform → Krawatte → Körper → Gesicht → Haare → Kleider → Liederbuch), bevor das erste Abenteuer beginnt.
 #
 # Das Startmenü zeigt das Fenster, solange das Profil noch kein Aussehen kennt (ClientProfile.has_look). Vorschau und
 # Auswahl kommen vom Fenster «Aussehen» (LookPanel). Gespeichert wird erst mit «Fertig»; «Schliessen» bricht ab.
+# Die Frage nach dem Liederbuch muss man beantworten, vorher bleibt «Fertig» gesperrt (E-161).
 class_name CharacterCreator
 extends LookPanel
 
@@ -15,6 +16,7 @@ var start_name: String = ""
 var _name_edit: LineEdit
 var _name_box: VBoxContainer
 var _step: int = 0
+var _songbook_answer: SongbookQuestion.Answer = SongbookQuestion.Answer.NONE
 var _step_label: Label
 var _back_button: Button
 var _next_button: Button
@@ -31,6 +33,7 @@ func _ready() -> void:
 
 func refresh() -> void:
 	_step = 0
+	_songbook_answer = SongbookQuestion.saved_answer()
 	super()
 	if not _look.garments.has(&"hals"):  # zur Uniform gehört die Krawatte, von Anfang an
 		_look.wear(&"hals", GameData.default_look.garments[&"hals"])
@@ -51,6 +54,7 @@ func _get_steps() -> Array[Array]:
 		[tr("Gesicht"), _show_faces],
 		[tr("Haare"), _show_hair],
 		[tr("Kleider"), _show_clothes],
+		[tr("Liederbuch"), _show_songbook],
 	]
 
 
@@ -102,6 +106,7 @@ func _show_step(index: int) -> void:
 		_next_button.text = "Fertig"
 	_clear_choices()
 	(steps[_step][1] as Callable).call()
+	_update_next_button()
 
 
 # Alle Plätze untereinander, aber nur Stücke, die schon im Schrank sind. Den Rest gibt es im Spiel zu entdecken.
@@ -111,6 +116,20 @@ func _show_clothes() -> void:
 			_show_garments(slot)
 	_focus(VIEW_BODY)
 	_choices.add_child(make_label("Weitere Kleider findest du in den Läden und als Belohnung.", 15))
+
+
+func _show_songbook() -> void:
+	_focus(VIEW_BODY)
+	var question := SongbookQuestion.new(_songbook_answer)
+	question.answered.connect(func(answer: SongbookQuestion.Answer) -> void:
+		_songbook_answer = answer
+		_update_next_button())
+	_choices.add_child(question)
+
+
+# Ohne Antwort zum Liederbuch geht es nicht weiter.
+func _update_next_button() -> void:
+	_next_button.disabled = _step == _get_steps().size() - 1 and _songbook_answer == SongbookQuestion.Answer.NONE
 
 
 func _randomize_look() -> void:
@@ -132,6 +151,7 @@ func _on_next_pressed() -> void:
 	var player_name: String = _name_edit.text.strip_edges()
 	ClientProfile.set_look(_look)
 	ClientProfile.set_player_name(player_name)
+	ClientProfile.set_owns_rondo(_songbook_answer == SongbookQuestion.Answer.YES)
 	Events.look_changed.emit()
 	hide()
 	finished.emit(player_name)

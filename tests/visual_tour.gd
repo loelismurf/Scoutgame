@@ -1832,6 +1832,10 @@ func _tour_music(state: PlayerState) -> void:
 	panel.start(GameData.get_song("morgentau"))
 	panel.play.time = 3.2
 	await _save("musik_griffe_schlagen")
+	GameData.get_song("sternenlager").needs_printed_book = true  # so sehen Lieder aus, die das gedruckte Buch brauchen
+	panel.refresh()
+	await _save("musik_lied_gesperrt")
+	GameData.get_song("sternenlager").needs_printed_book = false
 	_hud.close_panel()
 	(_hud.get_node("%ProfilePanel") as ProfilePanel).show_stage("wolf")
 	_hud.open_panel(_hud.get_node("%ProfilePanel"))
