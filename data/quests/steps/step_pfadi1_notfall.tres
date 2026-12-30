@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/minigame_objective.gd" id="minigame"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/signature_objective.gd" id="sign"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("minigame")
+description = "Mach am Übungsposten den Kurs zum Notfall"
+minigame_id = "lesson:eh_notfall"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("sign")
+description = "Hol dir drei Unterschriften: Unfall, Alarmieren, Verbrennung"
+question_ids = Array[String](["unfall", "alarmieren", "verbrennung"])
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("talk")
+description = "Besprich es mit Luca"
+npc_id = "npc_luca"
+
+[resource]
+script = ExtResource("quest")
+id = "step_pfadi1_notfall"
+title = "Wenn etwas passiert"
+description = "Im Notfall zählt, dass jemand weiss, was zuerst kommt."
+category = "scout"
+giver_npc_id = "npc_luca"
+offer_text = "Letztes Jahr ist im Lager jemand vom Baum gefallen. Alles ging gut aus, weil zwei von uns ruhig geblieben sind. Mach den Notfallkurs und hol dir die Unterschriften: Unfall, Alarmieren, Verbrennung."
+completion_text = "Schauen, denken, handeln. Mit dir gehe ich überall hin."
+required_quests = Array[String](["main_1_6"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
+reward_xp = 60
+reward_skills = Array[String](["erste_hilfe"])
+reward_batzen = 15
+step_badge = "pfadi_etappe_1"

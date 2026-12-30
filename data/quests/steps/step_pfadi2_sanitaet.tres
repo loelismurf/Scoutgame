@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/minigame_objective.gd" id="minigame"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/signature_objective.gd" id="sign"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("minigame")
+description = "Mach am Übungsposten den Kurs zu Wunden"
+minigame_id = "lesson:eh_wunden"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("minigame")
+description = "Mach am Übungsposten den Kurs zur Bewusstlosigkeit"
+minigame_id = "lesson:eh_bewusstlos"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("sign")
+description = "Hol dir drei Unterschriften: Druckverband, Wunde, Seitenlage"
+question_ids = Array[String](["druckverband", "wunde", "seitenlage"])
+
+[sub_resource type="Resource" id="Objective_3"]
+script = ExtResource("talk")
+description = "Hol dir bei Luca die Sanitasche ab"
+npc_id = "npc_luca"
+
+[resource]
+script = ExtResource("quest")
+id = "step_pfadi2_sanitaet"
+title = "Sanität im Einsatz"
+description = "Ein Verband muss halten, auch wenn es schnell gehen muss."
+category = "scout"
+giver_npc_id = "npc_luca"
+offer_text = "Im nächsten Lager brauchen wir jemanden für die Sanität. Mach die Kurse zu Wunden und zur Bewusstlosigkeit. Vreni fragt dich nachher nach Druckverband, Wunden und Seitenlage."
+completion_text = "Du bekommst die Sanitasche. Hoffentlich bleibt sie zu."
+required_quests = Array[String](["main_1_6"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2"), SubResource("Objective_3")])
+reward_xp = 70
+reward_skills = Array[String](["erste_hilfe"])
+reward_batzen = 20
+step_badge = "pfadi_etappe_2"

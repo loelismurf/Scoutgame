@@ -55,7 +55,7 @@ func is_step() -> bool:
 func tasks_done(progression: Progression) -> int:
 	var done: int = 0
 	for task: BadgeTask in tasks:
-		if progression.get_stat(task.stat) >= task.amount:
+		if task.is_done(progression):
 			done += 1
 	return done
 

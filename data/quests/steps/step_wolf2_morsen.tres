@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/minigame_objective.gd" id="minigame"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/signature_objective.gd" id="sign"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("minigame")
+description = "Mach am Übungsposten den Morsekurs"
+minigame_id = "lesson:ue_morsen"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("sign")
+description = "Hol dir die Unterschrift fürs Morsen"
+question_ids = Array[String](["morsen"])
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("minigame")
+description = "Stimm an einem Feuer ein Lied an"
+minigame_id = "song:*"
+
+[sub_resource type="Resource" id="Objective_3"]
+script = ExtResource("talk")
+description = "Erzähl Ayla davon"
+npc_id = "npc_ayla"
+
+[resource]
+script = ExtResource("quest")
+id = "step_wolf2_morsen"
+title = "Kurz, lang, kurz"
+description = "Mit Licht und Ton kann man weiter reden als mit der Stimme."
+category = "scout"
+giver_npc_id = "npc_ayla"
+offer_text = "In der Nacht schicke ich dem Rudel manchmal Lichtzeichen. Lern am Übungsposten morsen und hol dir beim Stationsvorstand die Unterschrift. Und weil wir gerade dabei sind: Ein Lied am Feuer ist auch eine Botschaft."
+completion_text = "Kurz, kurz, kurz: verstanden! Heute Abend blinke ich zurück."
+required_quests = Array[String](["main_1_6"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2"), SubResource("Objective_3")])
+reward_xp = 50
+reward_skills = Array[String](["team", "kreativitaet"])
+reward_batzen = 10
+step_badge = "wolf_etappe_2"

@@ -28,6 +28,8 @@ extends Resource
 @export var needs_own_plot: bool = false
 ## Erst, wenn dieser Gegenstand zu haben ist (ItemData.needs_stat), z. B. das Rondo.
 @export var needs_item: ItemData
+## Gehört zu dieser Etappe (BadgeData.id, z. B. «wolf_etappe_2»): erst anzunehmen, wenn die Etappe davor verdient ist (E-167).
+@export var step_badge: String = ""
 ## Fähigkeit und Stufe, die es zum Annehmen braucht (Konzept 8.2, SkillData.id). Leer = keine; Hauptaufgaben nie.
 @export var required_skill: String = ""
 @export_range(1, 10) var required_level: int = 1

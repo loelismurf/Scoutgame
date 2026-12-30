@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/collect_objective.gd" id="collect"]
+[ext_resource type="Resource" path="res://data/items/beeren.tres" id="r_beeren"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/craft_objective.gd" id="craft"]
+[ext_resource type="Resource" path="res://data/items/beerenkompott.tres" id="r_beerenkompott"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/signature_objective.gd" id="sign"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/deliver_objective.gd" id="deliver"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("collect")
+description = "Sammle 4 Beeren"
+item = ExtResource("r_beeren")
+amount = 4
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("craft")
+description = "Koch über einem Feuer ein Beerenkompott"
+item = ExtResource("r_beerenkompott")
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("sign")
+description = "Hol dir die Unterschrift zu den Lebensmitteln"
+question_ids = Array[String](["lebensmittel"])
+
+[sub_resource type="Resource" id="Objective_3"]
+script = ExtResource("deliver")
+description = "Bring Ayla das Kompott"
+item = ExtResource("r_beerenkompott")
+npc_id = "npc_ayla"
+amount = 1
+
+[resource]
+script = ExtResource("quest")
+id = "step_wolf3_beeren"
+title = "Aus Wald und Wiese"
+description = "Was im Tal wächst, schmeckt am besten."
+category = "scout"
+giver_npc_id = "npc_ayla"
+offer_text = "Heute gibt es Dessert! Sammle Beeren und koch daraus ein Kompott. Den Apfel dazu bekommst du im Dorfladen. Und erzähl mir, was man mit Lebensmitteln im Lager alles falsch machen kann."
+completion_text = "Das Rudel hat den Topf ausgeleckt. Mehr Lob gibt es nicht."
+required_quests = Array[String](["main_1_6"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2"), SubResource("Objective_3")])
+reward_xp = 60
+reward_skills = Array[String](["kochen", "natur"])
+reward_batzen = 15
+step_badge = "wolf_etappe_3"

@@ -19,10 +19,12 @@ write_quest("side", "side_ruhige_hand", "Ruhige Hand", [
     completion="36 Punkte! Das schaffe ich nur an guten Tagen. Zeigst du es mir beim nächsten Mal?",
     xp=50, skills=("ueberleben",), batzen=10)
 write_quest("side", "side_lagerlied", "Ein Lied fürs Feuer", [
-    ("minigame", "Spiel am Feuer beim Falkennest «Funken»", "song:funken", 1),
-    ("minigame", "Spiel «Am Tannbach»", "song:tannbach", 1),
+    ("minigame", "Spiel am Feuer beim Falkennest «Funken»", "song:funken", 1,
+        {"reminder": '"Ich sitze schon da und höre zu. Nimm die Leihgitarre und fang mit «Funken» an."'}),
+    ("minigame", "Spiel «Am Tannbach»", "song:tannbach", 1,
+        {"reminder": '"Das klingt schon richtig gut! Jetzt noch «Am Tannbach», das passt zum Feuer."'}),
     ("talk", "Frag Ayla, wie es geklungen hat", "npc_ayla")],
     description="Beim Feuer vor dem Falkennest steht eine Leihgitarre.", giver="npc_ayla",
-    offer="Ein Lagerfeuer ohne Musik ist nur ein Feuer. Beim Falkennest steht die alte Heimgitarre. Fang mit «Funken» an, das sind nur leere Saiten.",
-    completion="Ich habe bis zur Küche zugehört. Beim zweiten Lied hat sogar der Wind Pause gemacht.",
+    offer="Ein Lagerfeuer ohne Musik ist nur ein Feuer. Beim Falkennest steht die alte Heimgitarre. Fang mit «Funken» an, das sind nur leere Saiten. Geh schon vor, ich setze mich zu dir.",
+    completion="Beim zweiten Lied hat sogar der Wind Pause gemacht. Von dir höre ich gerne mehr!",
     xp=50, skills=("kreativitaet",), batzen=10)

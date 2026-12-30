@@ -105,6 +105,7 @@ script = ExtResource("2_task")
 text = "Mit dem Kompass ans Ziel kommen"
 stat = "quest:main_3_2"
 amount = 1
+also = Array[String](["quest:step_pfadi3_kompass"])
 
 [sub_resource type="Resource" id="task_18"]
 script = ExtResource("2_task")
@@ -120,9 +121,10 @@ amount = 1
 
 [sub_resource type="Resource" id="task_20"]
 script = ExtResource("2_task")
-text = "Einen Weg ohne Hilfe finden: Orientierungslauf im Nebel"
+text = "Einen Weg ohne Hilfe finden: Orientierungslauf nur mit dem Kompass"
 stat = "quest:scout_nebellauf"
 amount = 1
+also = Array[String](["quest:step_pfadi3_lauf"])
 
 [sub_resource type="Resource" id="task_21"]
 script = ExtResource("2_task")
@@ -168,9 +170,10 @@ amount = 1
 
 [sub_resource type="Resource" id="task_28"]
 script = ExtResource("2_task")
-text = "Jüngeren etwas beibringen: einen Samstag mit dem Rudel leiten"
+text = "Jüngeren etwas beibringen: einen Nachmittag mit dem Rudel leiten"
 stat = "quest:side_rudelsamstag"
 amount = 1
+also = Array[String](["quest:step_pfadi3_rudel"])
 
 [sub_resource type="Resource" id="task_29"]
 script = ExtResource("2_task")

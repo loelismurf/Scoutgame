@@ -240,10 +240,38 @@ func _fill_badge(list: VBoxContainer, progression: Progression, badge: BadgeData
 	list.add_child(HSeparator.new())
 	for task: BadgeTask in badge.tasks:
 		_add_task(list, progression, task)
+	_add_step_quests(list, progression, badge)
+
+
+# Quests, die auf diese Etappe vorbereiten (QuestData.step_badge): wo es sie gibt und was schon erledigt ist.
+func _add_step_quests(list: VBoxContainer, progression: Progression, badge: BadgeData) -> void:
+	var quests: Array = GameData.get_all_quests().filter(func(quest: QuestData) -> bool: return quest.step_badge == badge.id)
+	if quests.is_empty():
+		return
+	list.add_child(HSeparator.new())
+	list.add_child(make_label("Quests zu dieser Etappe", 20))
+	var log: QuestLog = Client.get_state().quest_log
+	var is_open: bool = progression.is_step_open(badge)
+	list.add_child(make_label("Freiwillig und unabhängig von der Hauptgeschichte. Was du dabei tust, zählt auch für die Aufgaben oben." if is_open
+		else "Diese Quests gibt es, sobald du die Etappe davor hast.", 14))
+	for quest: QuestData in quests:
+		var done: bool = log.is_completed(quest.id)
+		var row := HBoxContainer.new()
+		row.name = "Quest_" + quest.id
+		var text: Label = make_label("%s %s" % ["✓" if done else "→" if log.is_active(quest.id) else "○", tr(quest.title)], 16)
+		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		text.add_theme_color_override("font_color", EARNED_COLOR if done or log.is_active(quest.id) else MISSING_COLOR)
+		row.add_child(text)
+		if is_open and not done and not log.is_active(quest.id):
+			var ask := Button.new()
+			ask.text = tr("bei %s") % tr(GameData.get_npc(quest.giver_npc_id).display_name)
+			ask.pressed.connect(_guide_to.bind(quest.giver_npc_id))
+			row.add_child(ask)
+		list.add_child(row)
 
 
 func _add_task(list: VBoxContainer, progression: Progression, task: BadgeTask) -> void:
-	var value: int = mini(progression.get_stat(task.stat), task.amount)
+	var value: int = mini(task.count(progression), task.amount)
 	var done: bool = value >= task.amount
 	var row := HBoxContainer.new()
 	row.name = "Task_" + task.stat.validate_node_name()

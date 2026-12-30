@@ -33,6 +33,7 @@ script = ExtResource("2_task")
 text = "Für das Rudel spielen"
 stat = "quest:side_rudelsamstag"
 amount = 1
+also = Array[String](["quest:step_pfadi3_rudel"])
 
 [resource]
 script = ExtResource("1_script")

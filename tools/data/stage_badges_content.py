@@ -6,7 +6,8 @@
 #   «holz 10 : Eigener Text»  dasselbe mit eigenem Text
 #   «?sos»                    Wissensfrage aus QUESTIONS
 
-# Kürzel: (Zähler, Standardtext)
+# Kürzel: (Zähler, Standardtext[, Zähler, die auch zählen]). Das Dritte ist für Aufgaben aus der Geschichte: Eine Etappen-Quest
+# (make_step_quests.py) erfüllt sie auch, damit keine Etappe auf die Hauptgeschichte warten muss (E-167).
 STATS = {
     "holz": ("gathered:holz", "Holz sammeln"),
     "stein": ("gathered:stein", "Steine sammeln"),
@@ -115,12 +116,12 @@ STATS = {
     "einkauf": ("quest:gt_einkauf_huber", "Für Herrn Huber einkaufen"),
     "post": ("quest:dorf_post", "Post in ein Nachbardorf bringen"),
     "dorffest": ("quest:dorf_wimpel", "Wimpel für ein Dorffest liefern"),
-    "karte_1": ("quest:main_3_1", "Mit der Karte das erste Wegzeichen finden"),
-    "kompass": ("quest:main_3_2", "Mit dem Kompass ans Ziel kommen"),
+    "karte_1": ("quest:main_3_1", "Mit der Karte ein Ziel im Tal finden", "quest:step_wolf3_karte"),
+    "kompass": ("quest:main_3_2", "Mit dem Kompass ans Ziel kommen", "quest:step_pfadi3_kompass"),
     "nachtwanderung": ("quest:scout_nachtwanderung", "Eine Nachtwanderung machen"),
-    "nebellauf": ("quest:scout_nebellauf", "Den Orientierungslauf im Nebel schaffen"),
+    "nebellauf": ("quest:scout_nebellauf", "Einen Orientierungslauf nur mit dem Kompass schaffen", "quest:step_pfadi3_lauf"),
     "talrand": ("quest:scout_talrand", "Über den Talrand hinaus wandern"),
-    "rudel": ("quest:side_rudelsamstag", "Einen Samstag mit dem Wolfsrudel leiten"),
+    "rudel": ("quest:side_rudelsamstag", "Einen Nachmittag mit dem Wolfsrudel leiten", "quest:step_pfadi3_rudel"),
     "erste_uebung": ("quest:main_4_3", "Mit dem Rudel die erste Übung durchführen"),
     "feuer_kamin": ("quest:main_1_5", "Im Heim ein Feuer anzünden"),
     "taufe": ("pfadiname", "Die eigene Taufe erleben"),
@@ -320,8 +321,8 @@ STEPS = {
         ("3. Etappe: Verantwortung übernehmen", "Selbst Verantwortung tragen und anderen etwas beibringen.",
          "nach_pfadi_2 | ?feuer_ohne | ?feuer_loeschen | ?knoten_wozu | knoten_neu 12 : Zwölf verschiedene Knoten und Bünde können | ?morsearten | seilbruecke 2 | ?seilkunde | ?lagerplatz | ?werkzeugpflege"
          " | ?essbar | sammeln 200 : Aus der Natur sammeln, was die Küche und der Bau brauchen | ?lebensmittel | ?verbrennungsgrade | ?transport | ?ueberwachen | kompass | ?einschneiden | ?azimut"
-         " | nebellauf : Einen Weg ohne Hilfe finden: Orientierungslauf im Nebel | ?kroki | ?spiel_anpassen | tee 3 | ?naturgefahren | ?wetterregeln | ?polarstern | ?sternbilder"
-         " | rudel : Jüngeren etwas beibringen: einen Samstag mit dem Rudel leiten | ?stille | ?gesetz_sinn | gute_tat 10 : Anderen eine Freude machen: gute Taten | planen 2 : Lager selbst planen | basteln 20 : Eigene Werkideen umsetzen | spez_pfadi 5"),
+         " | nebellauf : Einen Weg ohne Hilfe finden: Orientierungslauf nur mit dem Kompass | ?kroki | ?spiel_anpassen | tee 3 | ?naturgefahren | ?wetterregeln | ?polarstern | ?sternbilder"
+         " | rudel : Jüngeren etwas beibringen: einen Nachmittag mit dem Rudel leiten | ?stille | ?gesetz_sinn | gute_tat 10 : Anderen eine Freude machen: gute Taten | planen 2 : Lager selbst planen | basteln 20 : Eigene Werkideen umsetzen | spez_pfadi 5"),
     ],
     "pio": [
         ("Aufbruch", "Neu in der Piostufe: als Equipe eigene Ideen finden.",

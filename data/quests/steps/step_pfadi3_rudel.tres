@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/minigame_objective.gd" id="minigame"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/go_to_objective.gd" id="goto"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("talk")
+description = "Hol Mia im Dorf ab"
+npc_id = "npc_mia"
+done_text = "Du leitest heute? Super! Zeigst du uns einen Knoten? Und dann auf den Hügel, wer zuerst oben ist!"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("minigame")
+description = "Zeig dem Rudel an der Knotentafel einen Knoten"
+minigame_id = "knot:*"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("goto")
+description = "Geh mit dem Rudel auf den Aussichtspunkt"
+location_id = "aussichtspunkt"
+
+[sub_resource type="Resource" id="Objective_3"]
+script = ExtResource("talk")
+description = "Bring Mia nach Hause"
+npc_id = "npc_mia"
+done_text = "Schon fertig? Das war der beste Nachmittag! Sag Luca, du sollst wiederkommen."
+
+[sub_resource type="Resource" id="Objective_4"]
+script = ExtResource("talk")
+description = "Berichte Luca"
+npc_id = "npc_luca"
+
+[resource]
+script = ExtResource("quest")
+id = "step_pfadi3_rudel"
+title = "Ein Nachmittag fürs Rudel"
+description = "Wer viel kann, gibt es weiter."
+category = "scout"
+giver_npc_id = "npc_luca"
+offer_text = "Ayla braucht heute frei. Übernimmst du das Rudel? Hol Mia ab, zeig den Kleinen einen Knoten und geh mit ihnen auf den Aussichtspunkt. Du bist verantwortlich, dass alle wieder heimkommen."
+completion_text = "Alle da, alle zufrieden, und Mia redet nur noch von dir. Du kannst leiten."
+required_quests = Array[String](["main_1_6"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2"), SubResource("Objective_3"), SubResource("Objective_4")])
+reward_xp = 90
+reward_skills = Array[String](["team", "organisation"])
+reward_batzen = 25
+step_badge = "pfadi_etappe_3"

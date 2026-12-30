@@ -1,12 +1,15 @@
 # Spielgruppen-Fenster (Taste K): wer ist in der Gruppe, Mitspielende in der Nähe einladen, Einladung
-# annehmen, Gruppe verlassen, die eigene NPC-Begleitung – und Stummschalten, Blockieren, Melden. Alles geht als Anfrage an den Server
+# annehmen, Gruppe verlassen, schenken und tauschen, die eigene NPC-Begleitung – und Stummschalten, Blockieren, Melden. Alles geht als Anfrage an den Server
 # (Client.group, Client.companion); das Fenster zeigt nur den Stand.
 class_name GroupPanel
 extends MenuPanel
 
+## «Schenken» gedrückt: Das HUD öffnet das Fenster dazu (TradePanel).
+signal gift_requested(player_id: int, player_name: String)
+
 
 func _ready() -> void:
-	panel_width = 780.0
+	panel_width = 900.0
 	super._ready()
 	set_title("Spielgruppe")
 	for changed: Signal in [Client.group_changed, Client.safety_changed]:
@@ -69,6 +72,9 @@ func _show_nearby(members: Array) -> void:
 		row.add_child(label)
 		if not peer_id in in_group and not blocked:
 			row.add_child(_button(tr("Einladen"), Client.group.bind("invite", [peer_id])))
+		if not blocked:
+			row.add_child(_button(tr("Schenken"), gift_requested.emit.bind(peer_id, sync.name_of(peer_id))))
+			row.add_child(_button(tr("Tauschen"), Client.trade.bind("invite", [peer_id])))
 		row.add_child(_button(tr("Laut") if muted else tr("Stumm"), Client.safety.bind("mute", peer_id, not muted)))
 		row.add_child(_button(tr("Freigeben") if blocked else tr("Blockieren"), Client.safety.bind("block", peer_id, not blocked)))
 		var report := MenuButton.new()
@@ -80,7 +86,7 @@ func _show_nearby(members: Array) -> void:
 			Client.safety("report", peer_id, GameData.chat.report_reasons[index]))
 		row.add_child(report)
 		add_content(row)
-	add_content(make_label(tr("Stumm: Chat und Emotes ausblenden. Blockieren: ihr seht und hört euch nicht mehr und könnt euch nicht einladen."), 13))
+	add_content(make_label(tr("Stumm: Chat und Emotes ausblenden. Blockieren: ihr seht und hört euch nicht mehr und könnt euch weder einladen noch etwas schenken."), 13))
 
 
 func _button(text: String, action: Callable) -> Button:

@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/minigame_objective.gd" id="minigame"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/knot_exam_objective.gd" id="knot_exam"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("minigame")
+description = "Knüpf an der Knotentafel den Achterknoten"
+minigame_id = "knot:achterknoten"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("minigame")
+description = "Knüpf an der Knotentafel den Palstek"
+minigame_id = "knot:palstek"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("knot_exam")
+description = "Zeig Luca den Knoten, den er sehen will"
+npc_id = "npc_luca"
+knot_ids = Array[String](["mastwurf", "achterknoten", "palstek"])
+practice_text = "Der hat sich gelöst. Üb ihn nochmals an der Knotentafel, dann zeigst du ihn mir wieder."
+
+[resource]
+script = ExtResource("quest")
+id = "step_pfadi2_knoten"
+title = "Knoten, an denen man hängt"
+description = "Bei der Seilbrücke muss jeder Knoten halten."
+category = "scout"
+giver_npc_id = "npc_luca"
+offer_text = "Für eine Seilbrücke reichen drei Knoten: Mastwurf, Achterknoten und Palstek. An ihnen hängt am Schluss ein Mensch. Üb die zwei neuen an der Knotentafel und zeig mir dann einen davon."
+completion_text = "Daran würde ich mich hängen. Das ist das grösste Lob, das ich habe."
+required_quests = Array[String](["main_1_6"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
+reward_xp = 70
+reward_skills = Array[String](["handwerk"])
+reward_batzen = 20
+step_badge = "pfadi_etappe_2"

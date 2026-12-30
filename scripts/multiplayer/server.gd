@@ -84,6 +84,8 @@ var talks: TalkService = TalkService.new(self)
 var fires: FireWatch = FireWatch.new(self)
 ## Anfragen von Person zu Person, die zustimmen muss: scripts/coop/ask_service.gd
 var asks: AskService = AskService.new(self)
+## Schenken und Tauschen zwischen zwei Personen (E-166): scripts/coop/trade_service.gd
+var trades: TradeService = TradeService.new(self)
 ## Reisen mit einem Befehl im Chat (E-131): scripts/coop/travel_service.gd
 var travel: TravelService = TravelService.new(self)
 ## Fotografierte Tiere (E-107): scripts/photo/photo_service.gd
@@ -120,7 +122,8 @@ func _ready() -> void:
 		horses.tick(horse_timer.wait_time)
 		talks.tick()
 		fires.tick(horse_timer.wait_time)
-		asks.tick(horse_timer.wait_time))
+		asks.tick(horse_timer.wait_time)
+		trades.tick())
 	add_child(horse_timer)
 	horse_timer.start()
 	var boat_timer := Timer.new()
@@ -176,6 +179,7 @@ func remove_player(player_id: int) -> void:
 	talks.end(player_id)
 	fires.forget(player_id)
 	asks.forget(player_id)
+	trades.forget(player_id)
 	travel.forget(player_id)
 	feedback.forget(player_id)
 	activity.forget(player_id)
@@ -346,6 +350,7 @@ func reset() -> void:
 	exploration.clear()
 	fires.clear()
 	asks.clear()
+	trades.clear()
 	travel.clear()
 	talks.clear()
 	activity.clear()
@@ -700,6 +705,7 @@ func request_answer(player_id: int, question_id: String, choice: int) -> Request
 	if choice != knowledge.correct:
 		return _fail(player_id, "Das stimmt noch nicht – überleg nochmals.")
 	raise_stat(player_id, BadgeTask.KNOWLEDGE_PREFIX + question_id, 1)
+	_process_quest_event(player_id, QuestEvent.new(QuestEvent.INVENTORY_CHANGED))  # Unterschriften-Ziele (SignatureObjective)
 	return RequestResult.success()
 
 
@@ -1142,6 +1148,7 @@ func count_stat(player_id: int, key: String, amount: int = 1) -> void:
 	state.progression.add_stat(key, amount)
 	departments.life.record_stats(player_id, {key: amount})
 	_check_badges(player_id)
+	_tell_quests(player_id, {key: amount})
 
 
 ## Mehrere Zähler auf einmal erhöhen: {Zähler: Menge}.
@@ -1152,6 +1159,14 @@ func count_stats(player_id: int, amounts: Dictionary) -> void:
 	state.progression.add_stats(amounts)
 	departments.life.record_stats(player_id, amounts)
 	_check_badges(player_id)
+	_tell_quests(player_id, amounts)
+
+
+# Zählt eine laufende Aufgabe mit (CountObjective)?
+func _tell_quests(player_id: int, amounts: Dictionary) -> void:
+	for key: String in amounts:
+		if get_state(player_id).quest_log.waits_for(key):
+			_process_quest_event(player_id, QuestEvent.new(QuestEvent.COUNTED, key, int(amounts[key])))
 
 
 ## Etwas zum ersten Mal erlebt: merkt sich «key» und erhöht dann «counter» (z. B. «talked:npc_eule» → «people_met»).
@@ -1441,6 +1456,7 @@ func _check_badges(player_id: int) -> void:
 # Gibt die dadurch abgeschlossenen Quests zurück.
 func _process_quest_event(player_id: int, event: QuestEvent) -> Array[QuestData]:
 	var state: PlayerState = get_state(player_id)
+	event.progression = state.progression
 	var finished: Array[QuestData] = []
 	var steps_before: Dictionary = {}
 	for quest_id: String in state.quest_log.get_active_ids():

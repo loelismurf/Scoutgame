@@ -22,6 +22,8 @@ const MINIGAME_DONE: StringName = &"minigame_done"
 const KNOT_SHOWN: StringName = &"knot_shown"
 ## Die gesuchte Stelle auf der Karte angeklickt; target_id = MapObjective.mark_id.
 const MAP_MARKED: StringName = &"map_marked"
+## Ein Zähler im Pfadi-Pass ist gestiegen; target_id = Name des Zählers, amount = um wie viel (CountObjective).
+const COUNTED: StringName = &"counted"
 
 ## Art des Ereignisses (eine der Konstanten oben).
 var type: StringName
@@ -33,6 +35,8 @@ var amount: int
 var in_camp: bool = false
 ## Von einem Gruppenmitglied geteilt: zählt nur für Gruppenquests (QuestData.group_mode ≠ «solo»).
 var group_only: bool = false
+## Zähler des Spielers, für Ziele, die schon Erreichtes gelten lassen (SignatureObjective). Der Server setzt sie.
+var progression: Progression = null
 
 
 func _init(event_type: StringName, event_target_id: String = "", event_amount: int = 1) -> void:

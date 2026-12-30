@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/minigame_objective.gd" id="minigame"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/signature_objective.gd" id="sign"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("minigame")
+description = "Mach am Übungsposten den Kurs zur Geheimschrift"
+minigame_id = "lesson:ue_geheimschrift"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("sign")
+description = "Hol dir zwei Unterschriften: Geheimschrift und SOS"
+question_ids = Array[String](["geheimschrift", "sos"])
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("talk")
+description = "Sag Ayla Bescheid"
+npc_id = "npc_ayla"
+
+[resource]
+script = ExtResource("quest")
+id = "step_wolf1_botschaft"
+title = "Zettel ohne Worte"
+description = "Ein Rudel braucht Botschaften, die nur das Rudel lesen kann."
+category = "scout"
+giver_npc_id = "npc_ayla"
+offer_text = "Beim Geländespiel hat das andere Rudel unsere Zettel gelesen. Lern am Übungsposten eine Geheimschrift. Die Eule fragt dich danach aus, und der Stationsvorstand weiss alles über SOS."
+completion_text = "Das liest uns keiner mehr mit. Der nächste Zettel ist für dich!"
+required_quests = Array[String](["main_1_6"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
+reward_xp = 40
+reward_skills = Array[String](["team"])
+reward_batzen = 10
+step_badge = "wolf_etappe_1"

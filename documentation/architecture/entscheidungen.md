@@ -176,7 +176,7 @@ Vorlage für neue Einträge:
 - Alternativen: Buchungen als Einzelschritte (kleiner, aber beim erneuten Anwenden fehleranfällig –
   jeder Schritt bräuchte eigene Wiederhol-Logik); Speichern erst nach dem Test.
 - Folgen: Das erneute Anwenden ist automatisch «genau einmal» (ein Zustand doppelt angewendet bleibt derselbe).
-  Ein Tausch zwischen zwei Spielern steht später in EINER Buchung mit beiden Zuständen. Bauprojekte mit
+  Ein Tausch zwischen zwei Spielern steht in EINER Buchung mit beiden Zuständen (E-166). Bauprojekte mit
   Beiträgen (Block D) brauchen zusätzlich Beitrags-Buchungen, damit sich Projekte neu berechnen lassen
   (Persistenzmodell 5).
 
@@ -2108,3 +2108,26 @@ Vorlage für neue Einträge:
 - **Schwierigkeit unverändert:** Takt, Treffer und Erfahrung bleiben gleich, es ist nur eine Anzeige.
 - Mit grosser Schrift macht das Fenster während eines Lieds Platz wie auf dem Handy, sonst wären die Griffbilder nicht mehr zu sehen.
 - Alternativen: Erklärfenster vor dem ersten Lied (vergisst man beim Spielen); Lied wartet auf den richtigen Griff (wäre ein eigener Übungsmodus).
+
+## E-166: Schenken und Tauschen
+
+- Datum: 2026-12-30
+- Wunsch (Entwickler): Schenken und Tauschen, bisher zurückgestellt.
+- **Beide sagen Ja:** Ein Geschenk kommt erst nach der Zusage an, ein Tausch erst, wenn beide dieselbe Fassung bestätigt haben. Jede Änderung löscht beide Zusagen.
+- **Keine Batzen, kein Markt** (Konzept 8.6): Das verhindert Betrug und Echtgeldhandel. Dinge der Geschichte, Krawatte und Rondo sind persönlich (`ItemData.is_personal`).
+- **Nichts wird zurückgelegt:** Der Rucksack bleibt bis zum Abschluss unberührt, geprüft wird am Schluss in einem Schritt. So kann bei einem Abbruch nichts verloren gehen.
+- **Erfahrung nur fürs erste Geschenk an jede Person**, sonst würde man Holz im Kreis herumreichen.
+- Alternativen: Dinge auf den Boden legen (jeder könnte sie nehmen, müsste gespeichert werden); Tauschkiste im Dorf (wäre ein Markt).
+- Folgen: Man muss nahe beieinander stehen und beide online sein. Details: [Schenken und Tauschen](../gameplay/schenken-und-tauschen.md).
+
+## E-167: Quests zu den Etappen, unabhängig von der Hauptgeschichte
+
+- Datum: 2026-12-30
+- Anlass (Entwickler): prüfen, ob es für Jungwolf, Sternwolf, Zweisternwolf und für die drei Etappen der Pfadistufe eigene Quests gibt. Es gab keine, nur Zähler und Fragen.
+  Vier Aufgaben (Karte, Kompass, Orientierungslauf, Rudel) liessen sich nur mit der Hauptgeschichte erfüllen.
+- **Je vier Quests pro Etappe** (24), Wolfstufe bei Ayla, Pfadistufe bei Luca. Sie brauchen nur die fertige Ausbildung und die Etappe davor (`QuestData.step_badge`).
+- **Freiwillig:** Das Abzeichen verlangt keine Quest, aber was man dabei tut, zählt für seine Aufgaben. Wer ein Abzeichen schon hat, verliert nichts.
+- **Zwei Wege für dieselbe Aufgabe** (`BadgeTask.also`): Die vier Aufgaben aus der Geschichte erfüllt auch eine Etappen-Quest.
+- **Zwei neue Zieltypen:** «signature» (Unterschriften holen, schon Vorhandenes zählt) und «count» (etwas mehrmals tun, gezählt ab jetzt).
+- Alternativen: Quests von selbst beginnen lassen (zu viele auf einmal im Tagebuch); neue Pflichtaufgaben im Abzeichen (würde angefangene Etappen erschweren).
+- Folgen: Ein Test spielt alle 24 durch und prüft, dass keine Etappe auf die Geschichte wartet. Details: [Abzeichen](../gameplay/abzeichen.md#quests-zu-den-etappen-e-167).

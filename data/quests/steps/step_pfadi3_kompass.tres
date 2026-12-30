@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/collect_objective.gd" id="collect"]
+[ext_resource type="Resource" path="res://data/items/kompass.tres" id="r_kompass"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/signature_objective.gd" id="sign"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/go_to_objective.gd" id="goto"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("collect")
+description = "Nimm einen Kompass mit"
+item = ExtResource("r_kompass")
+amount = 1
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("sign")
+description = "Hol dir zwei Unterschriften: Azimut und Einschneiden"
+question_ids = Array[String](["azimut", "einschneiden"])
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("goto")
+description = "Geh mit dem Kompass vom Falkennest in Richtung 121°"
+location_id = "birkensee_steg"
+compass_bearing = 121
+marker_delay_seconds = 240.0
+
+[sub_resource type="Resource" id="Objective_3"]
+script = ExtResource("talk")
+description = "Sag Luca, wo du gelandet bist"
+npc_id = "npc_luca"
+
+[resource]
+script = ExtResource("quest")
+id = "step_pfadi3_kompass"
+title = "Nur der Nadel nach"
+description = "Mit dem Kompass findet man ein Ziel, das man nicht sieht."
+category = "scout"
+giver_npc_id = "npc_luca"
+offer_text = "Karte weg, Kompass raus! Hast du keinen, gibt es ihn im Dorfladen. Zuerst erklärst du mir Azimut und Einschneiden. Dann gehst du von hier in Richtung 121 Grad, bis du nicht mehr weiterkannst, ohne nass zu werden."
+completion_text = "Trocken geblieben und richtig angekommen. Die Nadel lügt nie, höchstens neben einem Sackmesser."
+required_quests = Array[String](["main_1_6"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2"), SubResource("Objective_3")])
+reward_xp = 90
+reward_skills = Array[String](["orientierung"])
+reward_batzen = 25
+step_badge = "pfadi_etappe_3"

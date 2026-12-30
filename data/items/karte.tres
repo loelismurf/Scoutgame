@@ -14,3 +14,4 @@ model = ExtResource("model")
 color = Color(0.86, 0.78, 0.58, 1)
 max_stack = 1
 category = "decoration"
+is_personal = true

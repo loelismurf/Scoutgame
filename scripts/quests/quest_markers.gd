@@ -180,6 +180,9 @@ func find_targets(objective: QuestObjective) -> Array[Node3D]:
 	var tree: SceneTree = get_tree()
 	if objective is TalkObjective or objective is DeliverObjective:
 		result.append_array(_npcs(objective.get("npc_id")))
+	elif objective is SignatureObjective:
+		for npc_id: String in (objective as SignatureObjective).open_examiners(Client.get_state().progression):
+			result.append_array(_npcs(npc_id))
 	elif objective is InteractObjective:
 		for interactable: Interactable in tree.get_nodes_in_group(Interactable.GROUP):
 			if interactable.interaction_id == (objective as InteractObjective).interaction_id:

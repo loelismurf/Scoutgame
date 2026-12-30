@@ -176,7 +176,8 @@ geht sofort als `buildings_changed` ins Journal (neuer Stand ersetzt den alten b
 über das Journal); Protokolle älter als `log_days` (data/balancing/chat.tres) löscht der Server beim Start.
 Spielgruppen, Begleitungen und die Übungs-Seilbrücke werden bewusst nicht gespeichert.
 
-**Noch nicht umgesetzt:** Tausch.
+**Schenken und Tauschen** (E-166): Beide Rucksäcke ändern sich im selben Bild und stehen darum in derselben Journal-Buchung
+([Regeln](../gameplay/schenken-und-tauschen.md)). Ein laufender Tausch wird bewusst nicht gespeichert.
 
 ## 9. Sichere Daten auf dem Server
 

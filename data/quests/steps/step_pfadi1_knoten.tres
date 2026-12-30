@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/minigame_objective.gd" id="minigame"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/craft_objective.gd" id="craft"]
+[ext_resource type="Resource" path="res://data/items/seil.tres" id="r_seil"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/knot_exam_objective.gd" id="knot_exam"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("minigame")
+description = "Knüpf an der Knotentafel den Mastwurf"
+minigame_id = "knot:mastwurf"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("craft")
+description = "Stell an der Werkbank ein Seil her"
+item = ExtResource("r_seil")
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("knot_exam")
+description = "Zeig Luca den Knoten, den er sehen will"
+npc_id = "npc_luca"
+knot_ids = Array[String](["samariterknoten", "weberknoten", "mastwurf"])
+practice_text = "Der hat sich gelöst. Üb ihn nochmals an der Knotentafel, dann zeigst du ihn mir wieder."
+
+[resource]
+script = ExtResource("quest")
+id = "step_pfadi1_knoten"
+title = "Der Mastwurf sitzt"
+description = "Mit dem Mastwurf beginnt jeder Lagerbau."
+category = "scout"
+giver_npc_id = "npc_luca"
+offer_text = "Ohne Mastwurf steht kein Lagertor. Knüpf ihn an der Knotentafel, mach mir ein Seil und zeig mir dann, was du kannst. Ich nehme aber irgendeinen Knoten dran!"
+completion_text = "Sitzt. Beim nächsten Lagerbau stehst du neben mir."
+required_quests = Array[String](["main_1_6"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
+reward_xp = 60
+reward_skills = Array[String](["handwerk"])
+reward_batzen = 15
+step_badge = "pfadi_etappe_1"

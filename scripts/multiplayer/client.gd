@@ -48,6 +48,8 @@ signal boat_world_changed
 signal fires_changed
 ## Jemand fragt etwas, oder die Anfrage ist erledigt (get_ask).
 signal ask_changed
+## Ein Tausch hat begonnen, sich geändert oder ist zu Ende (get_trade).
+signal trade_changed
 ## Ein Stück der Karte ist aus dem Nebel aufgetaucht.
 signal explored_changed
 
@@ -69,6 +71,7 @@ var _horse_world: Array = []
 var _boat_world: Array = []
 var _fires: Dictionary = {}
 var _ask: Dictionary = {}
+var _trade: Dictionary = {}
 var _explored: ExploredMap = ExploredMap.new()
 
 
@@ -94,6 +97,7 @@ func _ready() -> void:
 	Server.talks.held_changed.connect(_on_server_npc_held)
 	Server.fires.changed.connect(_on_server_fires_changed)
 	Server.asks.changed.connect(_on_server_ask_changed)
+	Server.trades.changed.connect(_on_server_trade_changed)
 	Network.connected_to_server.connect(func() -> void: _mirror = null)
 
 
@@ -110,6 +114,7 @@ func reset() -> void:
 	_boat_world = []
 	_fires = {}
 	_ask = {}
+	_trade = {}
 	_explored = ExploredMap.new()
 
 
@@ -266,6 +271,18 @@ func get_ask() -> Dictionary:
 
 func answer_ask(is_yes: bool) -> void:
 	_simple_action(&"ask", [is_yes])
+
+
+## Laufender Tausch: {partner, partner_name, mine, theirs, i_confirmed, they_confirmed, revision}, leer = keiner
+## (scripts/coop/trade_service.gd).
+func get_trade() -> Dictionary:
+	return Server.trades.view_for(Server.LOCAL_PLAYER_ID) if not is_remote() else _trade
+
+
+## Schenken und Tauschen: trade("gift", [Spieler, "holz", 5]) · trade("invite", [Spieler]) · trade("offer", ["holz", 5]) ·
+## trade("confirm", [revision]) · trade("cancel").
+func trade(action: String, args: Array = []) -> void:
+	_simple_action(&"trade", [action, args])
 
 
 ## Reisen (scripts/coop/travel_service.gd): "home" nach Hause · "village" nach Lindwil · "visit" zu dieser Person ·
@@ -690,6 +707,21 @@ func _run_horse_action(player_id: int, action: String, args: Array) -> RequestRe
 	return refused
 
 
+func _run_trade_action(player_id: int, action: String, args: Array) -> RequestResult:
+	match action:
+		"gift" when args.size() == 3 and args[0] is int and args[1] is String and args[2] is int:
+			return Server.trades.request_gift(player_id, args[0], args[1], args[2])
+		"invite" when args.size() == 1 and args[0] is int:
+			return Server.trades.request_invite(player_id, args[0])
+		"offer" when args.size() == 2 and args[0] is String and args[1] is int:
+			return Server.trades.request_offer(player_id, args[0], args[1])
+		"confirm" when args.size() == 1 and args[0] is int:
+			return Server.trades.request_confirm(player_id, args[0])
+		"cancel" when args.is_empty():
+			return Server.trades.request_cancel(player_id)
+	return RequestResult.failure("Ungültige Anfrage.")
+
+
 func _run_action(player_id: int, action: StringName, args: Array) -> RequestResult:
 	var refused := RequestResult.failure("Ungültige Anfrage.")
 	match action:
@@ -767,6 +799,10 @@ func _run_action(player_id: int, action: StringName, args: Array) -> RequestResu
 			return refused
 		&"ask":
 			return Server.asks.request_answer(player_id, args[0]) if args.size() == 1 and args[0] is bool else refused
+		&"trade":
+			if args.size() != 2 or not args[0] is String or not args[1] is Array:
+				return refused
+			return _run_trade_action(player_id, args[0], args[1])
 		&"travel":
 			if args.size() != 2 or not args[0] is String or not args[1] is String or (args[1] as String).length() > GameData.chat.max_length:
 				return refused
@@ -1170,6 +1206,13 @@ func _on_server_ask_changed(player_id: int) -> void:
 		_receive_ask.rpc_id(player_id, Server.asks.view_of(player_id))
 
 
+func _on_server_trade_changed(player_id: int) -> void:
+	if not is_remote() and player_id == Server.LOCAL_PLAYER_ID:
+		trade_changed.emit()
+	elif _is_remote_peer(player_id) and player_id in multiplayer.get_peers():
+		_receive_trade.rpc_id(player_id, Server.trades.view_for(player_id))
+
+
 ## Server: brennende Feuer an einen neuen Mitspieler schicken.
 func push_fires(peer_id: int) -> void:
 	if peer_id in multiplayer.get_peers():
@@ -1280,6 +1323,12 @@ func _receive_fires(burning: Dictionary) -> void:
 func _receive_ask(ask: Dictionary) -> void:
 	_ask = ask
 	ask_changed.emit()
+
+
+@rpc("authority", "call_remote", "reliable")
+func _receive_trade(view: Dictionary) -> void:
+	_trade = view
+	trade_changed.emit()
 
 
 @rpc("authority", "call_remote", "reliable")

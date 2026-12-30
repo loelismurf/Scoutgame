@@ -4,13 +4,16 @@
 from quest_writer import write_quest
 
 write_quest("main", "main_1_6", "Bereit fürs Abenteuer", [
-    ("minigame", "Knüpf an der Knotentafel den Samariterknoten", "knot:samariterknoten"),
-    ("minigame", "Mach einen Kurs am Übungsposten", "lesson:*"),
+    ("minigame", "Knüpf an der Knotentafel den Samariterknoten", "knot:samariterknoten",
+        {"reminder": '"Ein Knoten fehlt dir noch: der Samariter. Die Knotentafel steht gleich dort vorne."'}),
+    ("minigame", "Mach einen Kurs am Übungsposten", "lesson:*",
+        {"reminder": '"Der Knoten sitzt. Jetzt noch ein Kurs am Übungsposten, dann hast du alles beisammen."'}),
     ("talk", "Hol dir bei der Eule den Abschluss der Ausbildung", "npc_eule"),
 ], description="Zwei Dinge fehlen dir noch, dann stehen dir alle Wege offen.",
-    offer="Du hast gesucht, gebaut und Feuer gemacht. Jetzt noch ein Knoten und ein Kurs, dann ist deine Ausbildung fertig. Die Knotentafel und der Übungsposten stehen gleich neben dem Heim.",
+    offer="Du hast gesucht, Feuer gemacht und dem ganzen Tal geholfen. Jetzt noch ein Knoten und ein Kurs, dann ist deine Ausbildung fertig. Die Knotentafel und der Übungsposten stehen gleich neben dem Heim.",
     completion="Das wars, du bist bereit! Die Strassen aus dem Tal sind offen. In jedem Dorf gibt es Pfadis, und überall ist Platz für ein eigenes Heim. Mein Falkennest bleibt der Treffpunkt für alle.\n\nDas Wichtigste fehlt dir noch: ein Pfadiname. Den bekommst du am Feuer, wenn du in einem Lager dabei warst.",
-    required=["main_1_5"], xp=80, skills=["team", "handwerk"], batzen=20, auto_start=True)
+    required=["start_wegweiser", "start_schilf", "start_steinmann", "start_tafel", "start_steinring"], xp=80, skills=["team", "handwerk"], batzen=20,
+    auto_start=True, extra={"summary": '"Knüpf den Samariterknoten und mach einen Kurs am Übungsposten."'})
 
 write_quest("side", "side_erste_reise", "Hinaus ins Land", [
     ("visit_village", "Geh in ein anderes Dorf", 1),

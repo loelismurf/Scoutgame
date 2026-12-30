@@ -19,3 +19,4 @@ sell_price = 20
 needs_stat = "songs_learned"
 needs_stat_amount = 5
 needs_text = "Zuerst die fünf Grundlieder: Spiel jedes am Feuer zu 90 %, dann gibt es das Rondo."
+is_personal = true

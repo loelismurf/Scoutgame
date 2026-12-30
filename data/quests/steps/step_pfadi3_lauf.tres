@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/collect_objective.gd" id="collect"]
+[ext_resource type="Resource" path="res://data/items/kompass.tres" id="r_kompass"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/go_to_objective.gd" id="goto"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("collect")
+description = "Nimm einen Kompass mit"
+item = ExtResource("r_kompass")
+amount = 1
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("goto")
+description = "Posten 1: vom Falkennest in Richtung 329°"
+location_id = "fuchsenhubel"
+compass_bearing = 329
+marker_delay_seconds = 300.0
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("goto")
+description = "Posten 2: vom Fuchsenhubel in Richtung 55°"
+location_id = "alp_sonnenegg"
+compass_bearing = 55
+marker_delay_seconds = 240.0
+
+[sub_resource type="Resource" id="Objective_3"]
+script = ExtResource("talk")
+description = "Zurück ans Ziel, zu Luca"
+npc_id = "npc_luca"
+
+[resource]
+script = ExtResource("quest")
+id = "step_pfadi3_lauf"
+title = "Drei Posten, keine Karte"
+description = "Ein Orientierungslauf, bei dem nur der Kompass hilft."
+category = "scout"
+giver_npc_id = "npc_luca"
+offer_text = "Ich habe einen Lauf gesteckt. Erster Posten: vom Falkennest 329 Grad, der Steinmann auf dem Fuchsenhubel. Zweiter Posten: von dort 55 Grad, hinauf zur Alp. Auf der Karte ist nichts eingezeichnet, erst wenn du lange suchst."
+completion_text = "Alle Posten gefunden! Nächstes Mal steckst du den Lauf, und ich suche."
+required_quests = Array[String](["main_1_6"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2"), SubResource("Objective_3")])
+reward_xp = 90
+reward_skills = Array[String](["orientierung", "ueberleben"])
+reward_batzen = 25
+step_badge = "pfadi_etappe_3"

@@ -11,11 +11,13 @@ OBJECTIVES = {
     "build": ("build_objective", "building"), "minigame": ("minigame_objective", "minigame_id"),
     "visit_village": ("visit_village_objective", "amount"), "camp": ("camp_objective", ""),
     "project": ("project_objective", "building"), "sequence": ("sequence_objective", "interaction_ids"),
+    "sign": ("signature_objective", "question_ids"), "count": ("count_objective", "counter"),
+    "knot_exam": ("knot_exam_objective", "npc_id"), "map": ("map_objective", "mark_id"),
 }
 
 
 def write_quest(category: str, quest_id: str, title: str, objectives: list, *, description="", giver="", offer="", completion="",
-                required=(), xp=0, skills=(), batzen=0, items=(), garments=(), auto_start=False, repeatable=False, carried="", extra=None) -> None:
+                required=(), xp=0, skills=(), batzen=0, items=(), garments=(), auto_start=False, repeatable=False, carried="", extra=None, folder="") -> None:
     externals = {"quest": ("Script", "scripts/data_types/quest_data.gd"), "objective": ("Script", "scripts/quests/quest_objective.gd")}
     subs, refs, rewards = [], [], []
     for number, (kind, text, target, *rest) in enumerate(objectives):
@@ -24,8 +26,8 @@ def write_quest(category: str, quest_id: str, title: str, objectives: list, *, d
         externals[kind] = ("Script", f"scripts/quests/objectives/{script}.gd")
         value = f'"{target}"' if isinstance(target, str) else str(target) if isinstance(target, int) else "Array[String]([" + ", ".join(f'"{t}"' for t in target) + "])"
         if field in ("item", "building"):
-            folder = "items" if field == "item" else "buildings"
-            externals["r_" + target] = ("Resource", f"data/{folder}/{target}.tres")
+            source = "items" if field == "item" else "buildings"
+            externals["r_" + target] = ("Resource", f"data/{source}/{target}.tres")
             value = f'ExtResource("r_{target}")'
         lines = [f'[sub_resource type="Resource" id="Objective_{number}"]', f'script = ExtResource("{kind}")', f'description = "{text}"', *([f"{field} = {value}"] if field else [])]
         if kind == "deliver":
@@ -70,5 +72,5 @@ def write_quest(category: str, quest_id: str, title: str, objectives: list, *, d
     main += [f"{key} = {value}" for key, value in (extra or {}).items()]
     head = "\n".join(f'[ext_resource type="{kind}" path="res://{path}" id="{key}"]' for key, (kind, path) in externals.items())
     text = f'[gd_resource type="Resource" script_class="QuestData" format=3]\n\n{head}\n\n' + "\n\n".join(subs) + "\n\n" + "\n".join(main) + "\n"
-    with open(os.path.join(ROOT, category, quest_id + ".tres"), "w", encoding="utf-8", newline="\n") as file:
+    with open(os.path.join(ROOT, folder or category, quest_id + ".tres"), "w", encoding="utf-8", newline="\n") as file:
         file.write(text)

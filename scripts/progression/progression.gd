@@ -188,6 +188,12 @@ func is_stage_open(stage_id: String) -> bool:
 	return BadgeData.STAGES.find(stage_id) <= BadgeData.STAGES.find(stage)
 
 
+## Ist diese Etappe an der Reihe? Ihre Stufe ist offen und die Etappe davor verdient (Aufgabe «badge:…»).
+func is_step_open(step: BadgeData) -> bool:
+	return is_stage_open(step.stage) and step.tasks.all(func(task: BadgeTask) -> bool:
+		return not task.stat.begins_with("badge:") or task.is_done(self))
+
+
 ## Die nächste Stufe (leer = man ist in der höchsten).
 func next_stage() -> String:
 	var index: int = BadgeData.STAGES.find(stage) + 1

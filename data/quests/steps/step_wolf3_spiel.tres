@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/signature_objective.gd" id="sign"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/count_objective.gd" id="count"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("sign")
+description = "Hol dir zwei Unterschriften: Fairplay und Spiel anpassen"
+question_ids = Array[String](["fairplay", "spiel_anpassen"])
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("talk")
+description = "Erklär Mia dein Spiel"
+npc_id = "npc_mia"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("count")
+description = "Mach es mit fünf Gesten vor"
+counter = "emotes_sent"
+amount = 5
+
+[sub_resource type="Resource" id="Objective_3"]
+script = ExtResource("talk")
+description = "Sag Ayla, wie es war"
+npc_id = "npc_ayla"
+
+[resource]
+script = ExtResource("quest")
+id = "step_wolf3_spiel"
+title = "Du erklärst, alle spielen"
+description = "Ein gutes Spiel braucht jemanden, der es gut erklärt."
+category = "scout"
+giver_npc_id = "npc_ayla"
+offer_text = "Heute darfst du das Spiel aussuchen. Luca weiss, wie man fair spielt und wie aus Fangen ein Piratenspiel wird. Dann geh zu Mia ins Dorf und mach es ihr vor, mit Händen und Füssen."
+completion_text = "Mia erzählt schon allen davon. Nächstes Mal bin ich die Piratin!"
+required_quests = Array[String](["main_1_6"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2"), SubResource("Objective_3")])
+reward_xp = 60
+reward_skills = Array[String](["team", "organisation"])
+reward_batzen = 15
+step_badge = "wolf_etappe_3"

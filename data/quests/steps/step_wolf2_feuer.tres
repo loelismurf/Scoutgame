@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/collect_objective.gd" id="collect"]
+[ext_resource type="Resource" path="res://data/items/holz.tres" id="r_holz"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/minigame_objective.gd" id="minigame"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/signature_objective.gd" id="sign"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/deliver_objective.gd" id="deliver"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("collect")
+description = "Sammle 10 Holz"
+item = ExtResource("r_holz")
+amount = 10
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("minigame")
+description = "Mach Feuer in der Feuerschale beim Falkennest"
+minigame_id = "fire:feuerschale_falkennest"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("sign")
+description = "Hol dir zwei Unterschriften: Brennholz und Feuerarten"
+question_ids = Array[String](["brennholz", "feuer_arten"])
+
+[sub_resource type="Resource" id="Objective_3"]
+script = ExtResource("deliver")
+description = "Bring Ayla das Holz"
+item = ExtResource("r_holz")
+npc_id = "npc_ayla"
+amount = 10
+
+[resource]
+script = ExtResource("quest")
+id = "step_wolf2_feuer"
+title = "Welches Holz, welches Feuer"
+description = "Gutes Feuer beginnt beim Holz."
+category = "scout"
+giver_npc_id = "npc_ayla"
+offer_text = "Nasses Holz raucht nur. Bring mir zehn Stück gutes Brennholz, dann zeig mir ein Feuer in der Feuerschale. Förster Rüegg fragt dich nach dem Holz und ich nach den Feuerarten."
+completion_text = "Kein Rauch, schöne Flammen. So koche ich gern!"
+required_quests = Array[String](["main_1_6"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2"), SubResource("Objective_3")])
+reward_xp = 50
+reward_skills = Array[String](["ueberleben"])
+reward_batzen = 10
+step_badge = "wolf_etappe_2"

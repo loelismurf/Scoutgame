@@ -49,6 +49,8 @@ extends Resource
 @export var needs_text: String = ""
 ## Verkaufspreis in Batzen. 0 = nicht verkaufbar.
 @export_range(0, 100000) var sell_price: int = 0
+## Gehört nur dir (Dinge der Geschichte, Krawatte): Man kann es weder verschenken noch tauschen (TradeService).
+@export var is_personal: bool = false
 ## material, food, tool, clothing, decoration
 @export_enum("material", "food", "tool", "clothing", "decoration") var category: String = "material"
 ## Nur Essen: so viel Energie gibt es beim Essen (0 = nicht essbar).

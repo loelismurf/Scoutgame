@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/craft_objective.gd" id="craft"]
+[ext_resource type="Resource" path="res://data/items/wanderstock.tres" id="r_wanderstock"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/count_objective.gd" id="count"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("craft")
+description = "Schnitz an der Werkbank einen Wanderstock"
+item = ExtResource("r_wanderstock")
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("count")
+description = "Geh damit einen Kilometer zu Fuss"
+counter = "walked_m"
+amount = 1000
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("talk")
+description = "Zeig Ayla deinen Stock"
+npc_id = "npc_ayla"
+
+[resource]
+script = ExtResource("quest")
+id = "step_wolf2_stock"
+title = "Ein Stock für lange Wege"
+description = "Ein Sternwolf ist gut zu Fuss, am liebsten mit eigenem Stock."
+category = "scout"
+giver_npc_id = "npc_ayla"
+offer_text = "Meinen Wanderstock habe ich geschnitzt, als ich so weit war wie du. Mach dir an der Werkbank auch einen und lauf ihn gleich ein: einen ganzen Kilometer!"
+completion_text = "Der liegt gut in der Hand. Jetzt noch ein paar Kerben, für jede Wanderung eine."
+required_quests = Array[String](["main_1_6"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
+reward_xp = 50
+reward_skills = Array[String](["handwerk", "orientierung"])
+reward_batzen = 10
+step_badge = "wolf_etappe_2"

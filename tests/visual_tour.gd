@@ -6,7 +6,7 @@
 # Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
 # Mit -- --grafik=ultra (oder hoch, sehr_niedrig …) gilt dieses Grafikprofil; die echten Einstellungen
 # bleiben unberührt (eigene Datei user://tour/settings.cfg).
-# Mit -- --nur=abteilungen (oder leistung, musik, hilfen, foto, sammeln, see, bauen, koop, gelaende, natur, dorf, heim, bauheim, wegmarken, orte, lager, truhe, figuren, bewegungen, tiere, effekte, fenster, licht, geschichte, entdeckungen, kompass, knoten, tagesplan, abbauen, spieltest, ausbildung, anzeige, wege, frei, reiten, ultra, touch, touchlagen, touchspiele, touchtexte) nur diesen
+# Mit -- --nur=abteilungen (oder leistung, musik, tauschen, hilfen, foto, sammeln, see, bauen, koop, gelaende, natur, dorf, heim, bauheim, wegmarken, orte, lager, truhe, figuren, bewegungen, tiere, effekte, fenster, licht, geschichte, entdeckungen, kompass, knoten, tagesplan, abbauen, spieltest, ausbildung, anzeige, wege, frei, reiten, ultra, touch, touchlagen, touchspiele, touchtexte) nur diesen
 # Teil (schneller beim Prüfen einzelner Fenster).
 # Mit -- --groesse=1920x1080 ist das Bild genau so gross, auch wenn der Bildschirm kleiner ist (für vergleichbare Bildraten).
 # Mit -- --fps misst die Tour an jedem Aussichtspunkt die Bildrate (ohne VSync, nach dem Nachladen der Welt).
@@ -134,6 +134,10 @@ func _run() -> void:
 		return
 	if _only == "truhe":
 		await _tour_chest(state)
+		get_tree().quit()
+		return
+	if _only == "tauschen":
+		await _tour_trade(state)
 		get_tree().quit()
 		return
 	if _only == "geschichte":
@@ -1404,6 +1408,44 @@ func _tour_chest(state: PlayerState) -> void:
 	await _save("t5_fenster_steuerung")
 	_hud.open_panel(_main.get_node("HUD/Root/Menus/PauseMenuPanel") as MenuPanel)
 	await _save("t6_pause")
+
+
+# Schenken und Tauschen mit einem Gast (E-166) und die Quests zu den Etappen im Pfadi-Pass und im Tagebuch (E-167).
+func _tour_trade(state: PlayerState) -> void:
+	const GUEST: int = 77
+	for item_id: String in ["holz", "seil", "bretter", "kompass", "beeren", "brot", "wimpel", "pfadikrawatte"]:
+		state.inventory.add(item_id, 1 if item_id in ["kompass", "pfadikrawatte"] else 12)
+	await _teleport(Vector3(3, 0.2, 8))
+	var sync: PlayerSync = _main.get_node("PlayerSync")
+	sync.server_add_player(GUEST, "Dachs", "")
+	sync.server_teleport(GUEST, WorldPosition.of(_player.global_position + Vector3(1.5, 0, 0)), 0.0)
+	await _frames(10)
+	Server.get_state(GUEST).inventory.add("stoff", 5)
+	Server.get_state(GUEST).inventory.add("pilze", 9)
+	_hud.open_panel(_main.get_node("HUD/Root/Menus/GroupPanel") as MenuPanel)
+	await _save("h1_gruppe_in_der_naehe")
+	(_main.get_node("HUD/Root/Menus/GroupPanel") as GroupPanel).gift_requested.emit(GUEST, "Dachs")
+	await _save("h2_schenken")
+	_hud.close_panel()
+	Server.trades.request_invite(Server.LOCAL_PLAYER_ID, GUEST)
+	Server.asks.request_answer(GUEST, true)
+	Server.trades.request_offer(GUEST, "stoff", 3)
+	Server.trades.request_offer(Server.LOCAL_PLAYER_ID, "seil", 2)
+	Server.trades.request_offer(Server.LOCAL_PLAYER_ID, "beeren", 6)
+	Server.trades.request_confirm(GUEST, Server.trades.view_for(GUEST)["revision"])
+	await _save("h3_tauschen")
+	_hud.close_panel()
+	state.quest_log.load_from_dict({"completed": ["main_1_6", "step_wolf1_knoten"], "active": {"step_wolf1_botschaft": {"step": 1, "progress": 1}}})
+	state.progression.raise_stat("wissen:sos", 1)
+	var pass_panel := _main.get_node("HUD/Root/Menus/ProfilePanel") as ProfilePanel
+	_hud.open_panel(pass_panel)
+	pass_panel.show_stage("wolf")
+	pass_panel.show_badge("wolf_etappe_1")
+	await _frames(5)
+	pass_panel._scroll.scroll_vertical = 100000
+	await _save("h4_pass_etappen_quests")
+	_hud.open_panel(_main.get_node("HUD/Root/Menus/JournalPanel") as MenuPanel)
+	await _save("h5_tagebuch")
 
 
 # Fenster mit gemalten Bildern (Grafik-Auftrag 14) und die Schilder an den Häusern.

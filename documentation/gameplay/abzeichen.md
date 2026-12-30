@@ -28,6 +28,25 @@ Die Aufgaben folgen den Themen der Büchlein, sind aber in eigenen Worten geschr
 nicht gibt, hat einen Ersatz: Velo → Strecke zu Fuss und Wissen, Computer → Lager planen, Fotografie → Motive entdecken und Tiere im [Fotomodus](fotografieren.md) aufnehmen.
 Zwei alte Namen sind ersetzt: «Eskimo» heisst «Schnee», «Troubadour/Freund:in Gottes» heisst «Troubadour».
 
+## Quests zu den Etappen (E-167)
+
+Zu jeder Etappe der Wolf- und Pfadistufe gibt es vier Quests. Sie hängen nicht an der Hauptgeschichte: Es braucht nur die fertige Ausbildung
+(«Bereit fürs Abenteuer») und die Etappe davor. Im Pass stehen sie unter den Aufgaben der Etappe, im Tagebuch unter «Für deine Etappe».
+
+| Etappe | Bei | Quests |
+|---|---|---|
+| Jungwolf | Ayla | Zwei Knoten fürs Rudel · Pflaster und Notruf · Zettel ohne Worte · Znüni am Feuer |
+| Sternwolf | Ayla | Ein Stock für lange Wege · Welches Holz, welches Feuer · Was wächst denn da? · Kurz, lang, kurz |
+| Zweisternwolf | Ayla | Karte lesen wie die Grossen · Aus Wald und Wiese · Du erklärst, alle spielen · Kleine Freuden |
+| 1. Etappe | Luca | Tee über dem eigenen Feuer · Der Mastwurf sitzt · Wenn etwas passiert · Zwei Kilometer und ein Steg |
+| 2. Etappe | Luca | Höhenkurven lügen nicht · Kochen für die Gruppe · Sanität im Einsatz · Knoten, an denen man hängt |
+| 3. Etappe | Luca | Nur der Nadel nach · Drei Posten, keine Karte · Ein Nachmittag fürs Rudel · Auf dich kann man zählen |
+
+- Die Quests sind freiwillig. Was man dabei tut, zählt für die Aufgaben der Etappe.
+- Vier Aufgaben gehen auf zwei Wegen, mit der Hauptgeschichte oder mit einer dieser Quests: Karte, Kompass, Orientierungslauf und Nachmittag mit dem Rudel
+  (`BadgeTask.also`, in `stage_badges_content.py` das dritte Feld in `STATS`).
+- Neue oder geänderte Quests: `tools/data/make_step_quests.py`. Unterschriften («sign») gehen nur für Fragen aus derselben Etappe, sonst stellt sie niemand.
+
 ## Werte und Texte ändern
 
 | Was | Wo |
@@ -42,6 +61,7 @@ Zwei alte Namen sind ersetzt: «Eskimo» heisst «Schnee», «Troubadour/Freund:
 
 ```
 python tools/data/make_stage_badges.py            # Abzeichen und Fragen schreiben
+python tools/data/make_step_quests.py             # Quests zu den Etappen schreiben
 python tools/textures/build_stage_badges.py       # Bilder zeichnen (braucht Pillow)
 python tools/i18n/extract_texts.py                # Übersetzungstabelle nachführen
 ```
@@ -59,7 +79,7 @@ Danach das Projekt einmal in Godot öffnen, damit neue Bilder importiert werden.
 | `songs_learned`, `songs_played`, `fish_caught`, `fish_species`, `archery_rounds`, `archery_best` | Freizeit |
 | `quests_completed`, `quest:<id>`, `good_deeds`, `jobs_done`, `job:<id>`, `story_chapter`, `stories_completed` | Aufgaben und Geschichte |
 | `camps_planned`, `camps_done`, `coop_missions` | Lager, Seilbrücke |
-| `people_met`, `emotes_sent`, `emotes_used`, `emote:<id>` | Leute und Gesten |
+| `people_met`, `people_gifted`, `emotes_sent`, `emotes_used`, `emote:<id>` | Leute, Beschenkte und Gesten |
 | `discoveries`, `villages`, `location:<ort>`, `discovery:<id>` | Orte |
 | `rests`, `meals`, `sold` | Rast, Essen, Verkauf |
 | `walked_m`, `swum_m`, `snow_m`, `dived_s`, `stars_min`, `rain_min`, `fire_night_min`, `weathers_seen`, `animals_seen` | Unterwegs (`scripts/progression/activity_tracker.gd`) |
@@ -72,4 +92,5 @@ Geschrieben wird alle 15 Sekunden; wer dazwischen das Spiel verlässt, verliert 
 ## Tests
 
 `tests/unit/test_stage_badges.gd` prüft auch, dass es zu jeder Aufgabe im Spiel etwas gibt und die Menge erreichbar ist.
+`tests/integration/test_step_quests.gd` spielt alle Quests zu den Etappen durch und prüft, dass keine Etappe auf die Geschichte wartet.
 `tests/integration/test_activity_tracker.gd` prüft die Zähler von unterwegs in der echten Welt.

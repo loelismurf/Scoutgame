@@ -75,7 +75,8 @@ chapter("Wölfe am Samstag", "Drei Kinder aus dem Dorf wollen Pfadi machen – u
      "«Das war das beste Versteck der Welt», sagt Noa, noch mit Laub im Haar. Ihr macht eine Regel ab: Niemand geht allein in den Wald, und wer sich versteckt, hört auf den Pfiff.",
      110, ("orientierung", "natur"), 20, {}),
     ("Samstag ist Pfaditag", [
-        ("deliver", "Back Schlangenbrot am Feuer und bring Mia drei Stück", "schlangenbrot", "npc_mia", 3),
+        ("deliver", "Back Schlangenbrot am Feuer und bring Mia drei Stück", "schlangenbrot", "npc_mia", 3,
+         {"reminder": '"Wir haben Hunger wie Wölfe! Bäckst du uns drei Schlangenbrote? Das geht an jeder Feuerstelle, mit Mehl und Milch."'}),
         ("talk", "Frag Noa, wie es war", "npc_noa"),
         ("talk", "Schau, ob es Jonas geschmeckt hat", "npc_jonas"),
         ("interact", "Schreib im Dorf am Anschlagbrett den nächsten Termin dazu", "rudel_zettel")],
@@ -98,7 +99,8 @@ chapter("Über die Schlucht", "Die alte Hängebrücke soll wieder stehen – geb
     ("Das Dorf packt an", [
         ("talk", "Hol Bauer Zbinden auf der Alp dazu", "npc_zbinden_father"),
         ("talk", "Frag Frau Imhof nach Nägeln", "npc_imhof"),
-        ("deliver", "Bring Rüegg drei Seile zum Prüfen", "seil", "npc_rueegg", 3)],
+        ("deliver", "Bring Rüegg drei Seile zum Prüfen", "seil", "npc_rueegg", 3,
+         {"reminder": '"An einem Seil hängt später ein Mensch, darum schaue ich genau hin. Bring mir drei Seile zum Prüfen. Aus Brennnesselfasern drehst du sie an der Werkbank."'})],
      "Allein baut niemand eine Brücke.",
      "Bauer Zbinden war damals beim Bau dabei. Und in Frau Imhofs Laden steht seit Jahren eine Kiste Nägel, die niemand kauft.",
      "«Die Seile halten.» Rüegg klopft auf einen Stapel Holz. «Zbinden hat Balken geschickt, Imhof die Nägel, und die Bretter sind von mir. Nimm mit, so viel du tragen kannst.»",
@@ -152,7 +154,7 @@ chapter("Der vergessene Pfad", "Der alte Weg ins Nebeltal ist verschüttet, und 
         ("talk", "Erzähl der Eule, was du gefunden hast", "npc_eule")],
      "«Wo der Bach entspringt, geh los. Unter den Ästen wird es still. Über dir kreist einer, der alles sieht. Und wer ihm nachschaut, findet das Licht.»",
      "Im Hof stehen vier Steine mit Zeichen. Die Inschrift erzählt von einem Weg, und jeder Satz passt zu einem Stein.",
-     "Die Eule hält die Laterne lange fest. «Damit ist an jedem Sternenlager jemand aus dem Rudel über den Grat gegangen, von hier drüben bis zur Lagerwiese. Und das ganze Tal hat gewartet, bis man das Licht sah.» Sie schaut dich an. «Was meinst du?»",
+     "Die Eule hält die Laterne lange fest. «Damit ist an jedem Sternenlager jemand aus dem Rudel über den Grat gegangen, von dort drüben bis zur Lagerwiese. Und das ganze Tal hat gewartet, bis man das Licht sah.» Sie schaut dich an. «Was meinst du?»",
      160, ("orientierung", "ueberleben"), 40, {}))
 
 chapter("Das Sternenlager", "Nach dreissig Jahren feiert das Tannental wieder zusammen – wenn aus der Lagerwiese kein Parkplatz wird.",
@@ -169,7 +171,8 @@ chapter("Das Sternenlager", "Nach dreissig Jahren feiert das Tannental wieder zu
         ("talk", "Lad auf der Alp Frau Zbinden ein", "npc_zbinden_mother"),
         ("talk", "Lad Rüegg ein", "npc_rueegg"),
         ("talk", "Lad Frau Imhof ein", "npc_imhof"),
-        ("deliver", "Bring Bäcker Gisler Kräuter für das Festbrot", "kraeuter", "npc_gisler", 3)],
+        ("deliver", "Bring Bäcker Gisler Kräuter für das Festbrot", "kraeuter", "npc_gisler", 3,
+         {"reminder": '"Fürs Festbrot brauche ich 3 Kräuter. Bringst du mir welche? Sie wachsen auf den Wiesen rund ums Dorf."'})],
      "Ein Talfest ohne Tal ist nur ein Fest.",
      "Sag es allen weiter: Das Sternenlager findet wieder statt! Und Gisler backt, wenn du ihm Kräuter bringst.",
      "«Sternenlager!», ruft Gisler durch die ganze Backstube. «Ich mache den grossen Zopf. Den ganz grossen.»",

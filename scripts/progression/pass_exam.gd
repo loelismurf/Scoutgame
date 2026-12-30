@@ -12,7 +12,7 @@ static func open_questions(progression: Progression, npc_id: String = "") -> Arr
 			continue
 		for task: BadgeTask in badge.tasks:
 			var knowledge: KnowledgeData = GameData.get_knowledge(task.question_id()) if not task.question_id().is_empty() else null
-			if knowledge != null and progression.get_stat(task.stat) < task.amount and not result.has(knowledge) \
+			if knowledge != null and not task.is_done(progression) and not result.has(knowledge) \
 					and (npc_id.is_empty() or knowledge.examiner == npc_id):
 				result.append(knowledge)
 	return result

@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/map_objective.gd" id="map"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/go_to_objective.gd" id="goto"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="interact"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("map")
+description = "Such den Aussichtspunkt auf der Karte und klick ihn an"
+mark_id = "wolf_aussicht"
+map_position = Vector2(26, -11)
+tolerance = 22.0
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("goto")
+description = "Geh hin"
+location_id = "aussichtspunkt"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("interact")
+description = "Lies die Tafel dort oben"
+interaction_id = "aussichtstafel"
+
+[sub_resource type="Resource" id="Objective_3"]
+script = ExtResource("talk")
+description = "Erzähl Ayla, was du gesehen hast"
+npc_id = "npc_ayla"
+
+[resource]
+script = ExtResource("quest")
+id = "step_wolf3_karte"
+title = "Karte lesen wie die Grossen"
+description = "Wer Karten lesen kann, führt das Rudel an."
+category = "scout"
+giver_npc_id = "npc_ayla"
+offer_text = "Du bist schon fast ein Pfadi. Dann findest du auch das hier: Such auf der Karte ({key:toggle_map}) den Hügel gleich östlich vom Falkennest, von dem man das ganze Tal sieht, und klick ihn an. Danach gehst du hin."
+completion_text = "Zuerst auf dem Papier, dann mit den Füssen. Genau so geht das!"
+required_quests = Array[String](["main_1_6"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2"), SubResource("Objective_3")])
+reward_xp = 60
+reward_skills = Array[String](["orientierung"])
+reward_batzen = 15
+step_badge = "wolf_etappe_3"

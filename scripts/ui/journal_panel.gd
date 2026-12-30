@@ -55,14 +55,19 @@ func refresh() -> void:
 		start_ids = TUTORIAL.get_quest_ids()
 		_add_start_quests(start_ids, quest_log)
 	var story: Array[QuestData] = []
+	var steps: Array[QuestData] = []
 	var general: Array[QuestData] = []
 	for quest_id: String in quest_log.get_active_ids():
 		if quest_id not in start_ids:
 			var quest: QuestData = GameData.get_quest(quest_id)
-			(story if quest.category == "main" else general).append(quest)
+			(story if quest.category == "main" else general if quest.step_badge.is_empty() else steps).append(quest)
 	if not story.is_empty():
 		_add_heading("Hauptgeschichte", "So geht die Geschichte weiter.")
 		for quest: QuestData in story:
+			_add_active_quest(quest, quest_log)
+	if not steps.is_empty():
+		_add_heading("Für deine Etappe", "Freiwillig. Was du dabei tust, zählt für die Aufgaben im Pfadi-Pass.")
+		for quest: QuestData in steps:
 			_add_active_quest(quest, quest_log)
 	_add_heading("Allgemeine Quests", "Freiwillig und in beliebiger Reihenfolge.")
 	for quest: QuestData in general:

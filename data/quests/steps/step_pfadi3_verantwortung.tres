@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/signature_objective.gd" id="sign"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/count_objective.gd" id="count"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("sign")
+description = "Hol dir drei Unterschriften: Transport, Überwachen, Sinn des Gesetzes"
+question_ids = Array[String](["transport", "ueberwachen", "gesetz_sinn"])
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("count")
+description = "Erledige drei gute Taten vom Brett"
+counter = "good_deeds"
+amount = 3
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("talk")
+description = "Sprich mit Luca"
+npc_id = "npc_luca"
+
+[resource]
+script = ExtResource("quest")
+id = "step_pfadi3_verantwortung"
+title = "Auf dich kann man zählen"
+description = "Verantwortung heisst: da sein, wenn es darauf ankommt."
+category = "scout"
+giver_npc_id = "npc_luca"
+offer_text = "Zur dritten Etappe gehört, dass andere sich auf dich verlassen können. Vreni erklärt dir, wie man jemanden transportiert und überwacht. Die Eule fragt nach dem Sinn des Pfadigesetzes. Und dann: drei gute Taten, ohne dass es jemand merkt."
+completion_text = "Gemerkt habe ich es natürlich doch. Danke. Auf dich kann man zählen."
+required_quests = Array[String](["main_1_6"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
+reward_xp = 90
+reward_skills = Array[String](["erste_hilfe", "team"])
+reward_batzen = 25
+step_badge = "pfadi_etappe_3"

@@ -1,121 +1,12 @@
 # Kapitel 4 bis 7 der Hauptgeschichte im echten Spiel: Wolfsrudel, Hängebrücke des Tals, Rätsel in der Ruine Hohenfels
 # und das Sternenlager. Jede Aufgabe wird über die Server-Anfragen gespielt; die Orte müssen also in der Welt stehen.
-extends GutTest
+extends QuestPlayTest
 
-const MAIN_SCENE: PackedScene = preload("res://scenes/main/main.tscn")
-const PLAYER_ID: int = Server.LOCAL_PLAYER_ID
 const RIDDLE: Array[String] = ["stein_wasser", "stein_tanne", "stein_adler", "stein_sonne"]
-
-var _main: Node
-var _player: Player
-
-
-func before_all() -> void:
-	SaveSession.enabled = false
-	Server.reset()
-	_main = MAIN_SCENE.instantiate()
-	add_child(_main)
-	_player = _main.get_node("Player")
-	await wait_physics_frames(10)
-	_state().account_id = "test-konto"  # Mitbauen braucht ein Konto (sonst vergibt es SaveSession)
-
-
-func after_all() -> void:
-	SaveSession.enabled = true
-	remove_child(_main)
-	_main.free()
-	Server.reset()
-
-
-func _state() -> PlayerState:
-	return Server.get_state(PLAYER_ID)
-
-
-func _quests() -> QuestLog:
-	return _state().quest_log
-
-
-func _stand_at(place: Vector3) -> void:
-	_player.global_position = place
-	_player.velocity = Vector3.ZERO
-	_player.reset_physics_interpolation()
-	await wait_physics_frames(3)
-
-
-# Alles, was ein sichtbares Ziel dieser Art ist (genau wie die Markierung im Spiel).
-func _target(objective: QuestObjective) -> Node3D:
-	var found: Array[Node3D] = (_main.get_node("QuestMarkers") as QuestMarkers).find_targets(objective)
-	return found[0] if not found.is_empty() else null
-
-
-func _press(interaction_id: String) -> RequestResult:
-	for spot: Interactable in get_tree().get_nodes_in_group(Interactable.GROUP):
-		if spot.interaction_id == interaction_id and spot.is_visible_in_tree():
-			await _stand_at(spot.global_position + Vector3(0.6, 0.2, 0.6))
-			return Server.request_interact(PLAYER_ID, spot)
-	return RequestResult.failure("«%s» ist nicht zu sehen" % interaction_id)
-
-
-# Spielt eine Aufgabe zu Ende. Gibt false zurück, wenn es bei einem Ziel nicht weitergeht.
-func _play(quest_id: String) -> bool:
-	assert_true(_quests().is_active(quest_id), "%s beginnt von selbst" % quest_id)
-	var quest: QuestData = GameData.get_quest(quest_id)
-	while _quests().is_active(quest_id):
-		var step: int = _quests().get_step(quest_id)
-		await _reach(quest.objectives[step])
-		if _quests().is_active(quest_id) and _quests().get_step(quest_id) == step:
-			fail_test("%s: Bei Ziel %d geht es nicht weiter (%s)" % [quest_id, step, quest.objectives[step].description])
-			return false
-	return true
-
-
-func _reach(objective: QuestObjective) -> void:
-	if objective is TalkObjective or objective is DeliverObjective:
-		if objective is DeliverObjective:
-			_give((objective as DeliverObjective).item.id, (objective as DeliverObjective).amount)
-		var npc := _target(objective) as Npc
-		assert_not_null(npc, objective.description)
-		if npc != null:
-			await _stand_at(npc.global_position + Vector3(0.9, 0.1, 0.6))
-			Server.request_talk(PLAYER_ID, npc)
-	elif objective is InteractObjective:
-		var result: RequestResult = await _press((objective as InteractObjective).interaction_id)
-		assert_true(result.ok, result.message)
-	elif objective is GoToObjective:
-		var place: Node3D = _target(objective)
-		assert_not_null(place, objective.description)
-		if place != null:
-			await _stand_at(place.global_position + Vector3(30, 6, 0))
-			await _stand_at(place.global_position + Vector3(0, 0.3, 0))
-			await wait_physics_frames(6)
-	elif objective is CollectObjective:
-		_give((objective as CollectObjective).item.id, (objective as CollectObjective).amount)
-	elif objective is MinigameObjective:
-		var id: String = (objective as MinigameObjective).minigame_id.replace("*", "samariter")
-		Server._process_quest_event(PLAYER_ID, QuestEvent.new(QuestEvent.MINIGAME_DONE, id))
-	else:
-		fail_test("Dieses Ziel spielt der Test selbst: %s" % objective.description)
-	await wait_physics_frames(2)
-
-
-func _give(item_id: String, amount: int) -> void:
-	_state().inventory.add(item_id, amount)
-	Server._process_quest_event(PLAYER_ID, QuestEvent.new(QuestEvent.INVENTORY_CHANGED))
 
 
 func _group(path: String) -> StoryPresence:
 	return _main.get_node("World/Geschichte/" + path) as StoryPresence
-
-
-func _start_after(quest_id: String) -> void:
-	var done: Array[String] = []
-	for chapter: StoryChapterData in GameData.get_story_chapters():
-		for id: String in chapter.quest_ids:
-			done.append(id)
-			if id == quest_id:
-				_quests().load_from_dict({"completed": done})
-				Server.start_story(PLAYER_ID)
-				return
 
 
 func test_1_wolf_pack() -> void:

@@ -60,9 +60,10 @@ amount = 1
 
 [sub_resource type="Resource" id="task_10"]
 script = ExtResource("2_task")
-text = "Mit der Karte das erste Wegzeichen finden"
+text = "Mit der Karte ein Ziel im Tal finden"
 stat = "quest:main_3_1"
 amount = 1
+also = Array[String](["quest:step_wolf3_karte"])
 
 [sub_resource type="Resource" id="task_11"]
 script = ExtResource("2_task")

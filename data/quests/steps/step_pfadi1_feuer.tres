@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/signature_objective.gd" id="sign"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/minigame_objective.gd" id="minigame"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/craft_objective.gd" id="craft"]
+[ext_resource type="Resource" path="res://data/items/kraeutertee.tres" id="r_kraeutertee"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/deliver_objective.gd" id="deliver"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("sign")
+description = "Hol dir die Unterschrift zu den Feuerregeln"
+question_ids = Array[String](["feuer_regeln"])
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("minigame")
+description = "Mach Feuer in der Feuerschale beim Falkennest"
+minigame_id = "fire:feuerschale_falkennest"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("craft")
+description = "Koch über einem Feuer einen Kräutertee"
+item = ExtResource("r_kraeutertee")
+
+[sub_resource type="Resource" id="Objective_3"]
+script = ExtResource("deliver")
+description = "Bring Luca den Tee"
+item = ExtResource("r_kraeutertee")
+npc_id = "npc_luca"
+amount = 1
+
+[resource]
+script = ExtResource("quest")
+id = "step_pfadi1_feuer"
+title = "Tee über dem eigenen Feuer"
+description = "Ein eigenes Feuer, ein eigener Topf: So beginnt die Pfadistufe."
+category = "scout"
+giver_npc_id = "npc_luca"
+offer_text = "Willkommen bei den Pfadis! Hier macht niemand das Feuer für dich. Frag Förster Rüegg, worauf man achten muss, dann feuerst du selbst ein und kochst einen Tee. Für zwei, bitte."
+completion_text = "Schmeckt nach Rauch, also perfekt. Schön, dass du da bist."
+required_quests = Array[String](["main_1_6"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2"), SubResource("Objective_3")])
+reward_xp = 60
+reward_skills = Array[String](["ueberleben", "kochen"])
+reward_batzen = 15
+step_badge = "pfadi_etappe_1"

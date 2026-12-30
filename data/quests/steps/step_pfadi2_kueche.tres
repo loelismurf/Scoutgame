@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/collect_objective.gd" id="collect"]
+[ext_resource type="Resource" path="res://data/items/holz.tres" id="r_holz"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/minigame_objective.gd" id="minigame"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/count_objective.gd" id="count"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("collect")
+description = "Hol 8 Holz"
+item = ExtResource("r_holz")
+amount = 8
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("minigame")
+description = "Mach Feuer in der Feuerschale beim Falkennest"
+minigame_id = "fire:feuerschale_falkennest"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("count")
+description = "Koch drei Mal etwas über einem Feuer"
+counter = "crafted_at:feuerstelle"
+amount = 3
+
+[sub_resource type="Resource" id="Objective_3"]
+script = ExtResource("talk")
+description = "Ruf Luca zum Essen"
+npc_id = "npc_luca"
+
+[resource]
+script = ExtResource("quest")
+id = "step_pfadi2_kueche"
+title = "Kochen für die Gruppe"
+description = "Hungrige Pfadis sind keine geduldigen Pfadis."
+category = "scout"
+giver_npc_id = "npc_luca"
+offer_text = "Unsere Gruppe hat Hunger, und Ayla ist mit dem Rudel unterwegs. Hol Holz, mach Feuer und koch drei Mal etwas. Was, ist mir egal, Hauptsache warm."
+completion_text = "Alle satt, sogar ich. Du darfst wieder kochen!"
+required_quests = Array[String](["main_1_6"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2"), SubResource("Objective_3")])
+reward_xp = 70
+reward_skills = Array[String](["kochen", "organisation"])
+reward_batzen = 20
+step_badge = "pfadi_etappe_2"

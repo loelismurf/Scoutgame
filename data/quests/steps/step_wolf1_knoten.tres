@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/minigame_objective.gd" id="minigame"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/knot_exam_objective.gd" id="knot_exam"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("minigame")
+description = "Knüpf an der Knotentafel den Weberknoten"
+minigame_id = "knot:weberknoten"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("knot_exam")
+description = "Zeig Ayla einen der beiden Knoten"
+npc_id = "npc_ayla"
+knot_ids = Array[String](["samariterknoten", "weberknoten"])
+practice_text = "Der hat sich gelöst. Üb ihn nochmals an der Knotentafel, dann zeigst du ihn mir wieder."
+
+[resource]
+script = ExtResource("quest")
+id = "step_wolf1_knoten"
+title = "Zwei Knoten fürs Rudel"
+description = "Wer ins Rudel kommt, lernt zuerst zwei Knoten."
+category = "scout"
+giver_npc_id = "npc_ayla"
+offer_text = "Jeder Jungwolf kann zwei Knoten: den Samariterknoten und den Weberknoten. Den einen kennst du schon. Üb den anderen an der Knotentafel und zeig mir dann, was hängen geblieben ist."
+completion_text = "Der hält! Mit diesen zwei kommst du durch die halbe Wolfszeit."
+required_quests = Array[String](["main_1_6"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+reward_xp = 40
+reward_skills = Array[String](["handwerk"])
+reward_batzen = 10
+step_badge = "wolf_etappe_1"

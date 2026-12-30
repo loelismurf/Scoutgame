@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/signature_objective.gd" id="sign"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/count_objective.gd" id="count"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/go_to_objective.gd" id="goto"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("sign")
+description = "Hol dir die Unterschrift zum Wandern"
+question_ids = Array[String](["wandern"])
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("count")
+description = "Geh zwei Kilometer zu Fuss"
+counter = "walked_m"
+amount = 2000
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("goto")
+description = "Geh zum Steg am Birkensee"
+location_id = "birkensee_steg"
+
+[sub_resource type="Resource" id="Objective_3"]
+script = ExtResource("talk")
+description = "Melde dich bei Luca zurück"
+npc_id = "npc_luca"
+
+[resource]
+script = ExtResource("quest")
+id = "step_pfadi1_wanderung"
+title = "Zwei Kilometer und ein Steg"
+description = "Die erste Wanderung mit der Pfadistufe."
+category = "scout"
+giver_npc_id = "npc_luca"
+offer_text = "Pfadis gehen zu Fuss. Zuerst erzählst du mir, was in den Rucksack gehört, dann läufst du zwei Kilometer. Das Ziel ist der Steg am Birkensee. Wer mag, hält die Füsse ins Wasser."
+completion_text = "Keine Blasen? Dann hast du richtig gepackt."
+required_quests = Array[String](["main_1_6"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2"), SubResource("Objective_3")])
+reward_xp = 60
+reward_skills = Array[String](["orientierung"])
+reward_batzen = 15
+step_badge = "pfadi_etappe_1"

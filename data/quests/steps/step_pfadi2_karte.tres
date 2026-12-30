@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/signature_objective.gd" id="sign"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/map_objective.gd" id="map"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/go_to_objective.gd" id="goto"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("sign")
+description = "Hol dir drei Unterschriften: Massstab, Höhenkurven, Koordinaten"
+question_ids = Array[String](["massstab", "hoehenkurven", "koordinaten"])
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("map")
+description = "Such die Alp Sonnenegg auf der Karte und klick sie an"
+mark_id = "pfadi_alp"
+map_position = Vector2(-61.5, -312)
+tolerance = 35.0
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("goto")
+description = "Geh hinauf zur Alp Sonnenegg"
+location_id = "alp_sonnenegg"
+
+[sub_resource type="Resource" id="Objective_3"]
+script = ExtResource("talk")
+description = "Melde dich bei Luca zurück"
+npc_id = "npc_luca"
+
+[resource]
+script = ExtResource("quest")
+id = "step_pfadi2_karte"
+title = "Höhenkurven lügen nicht"
+description = "Eine gute Karte zeigt auch, wie steil es wird."
+category = "scout"
+giver_npc_id = "npc_luca"
+offer_text = "Heute planst du. Der Stationsvorstand erklärt dir Massstab, Höhenkurven und Koordinaten. Dann suchst du auf der Karte ({key:toggle_map}) die Alp Sonnenegg, ganz im Norden vom Tal, und gehst hinauf."
+completion_text = "Zuerst die Karte, dann der Berg. So kommt man an, wo man hinwill."
+required_quests = Array[String](["main_1_6"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2"), SubResource("Objective_3")])
+reward_xp = 70
+reward_skills = Array[String](["orientierung"])
+reward_batzen = 20
+step_badge = "pfadi_etappe_2"

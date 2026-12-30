@@ -30,17 +30,17 @@ def write(path, value):
 
 
 def parse_tasks(row):
-    """«holz 10 | ?sos | kochen 3 : Eigener Text» → [(Text, Zähler, Menge)]"""
+    """«holz 10 | ?sos | kochen 3 : Eigener Text» → [(Text, Zähler, Menge, Zähler, die auch zählen)]"""
     tasks = []
     for part in (piece.strip() for piece in row.split("|")):
         if part.startswith("?"):
             question_id, _, own_text = part[1:].partition(" : ")
-            tasks.append((own_text.strip() or content.QUESTIONS[question_id][0], "wissen:" + question_id, 1))
+            tasks.append((own_text.strip() or content.QUESTIONS[question_id][0], "wissen:" + question_id, 1, ()))
             continue
         head, _, own_text = part.partition(" : ")
         key, _, amount = head.strip().partition(" ")
-        stat, standard = content.STATS[key]
-        tasks.append((own_text.strip() or standard, stat, int(amount or 1)))
+        stat, standard, *also = content.STATS[key]
+        tasks.append((own_text.strip() or standard, stat, int(amount or 1), also))
     stats = [task[1] for task in tasks]
     assert len(set(stats)) == len(stats), "Zähler doppelt: %s" % row
     return tasks
@@ -48,9 +48,10 @@ def parse_tasks(row):
 
 def badge(badge_id, name, description, stage, path, relation, order, tasks):
     subs, refs = [], []
-    for index, (task_text, stat, amount) in enumerate(tasks, 1):
+    for index, (task_text, stat, amount, also) in enumerate(tasks, 1):
         subs.append('[sub_resource type="Resource" id="task_%d"]\nscript = ExtResource("2_task")\ntext = %s\nstat = %s\namount = %d\n'
-                    % (index, text(task_text), text(stat), amount))
+                    % (index, text(task_text), text(stat), amount)
+                    + ("also = Array[String]([%s])\n" % ", ".join(text(key) for key in also) if also else ""))
         refs.append('SubResource("task_%d")' % index)
     write(BADGES / stage / (badge_id + ".tres"), '''[gd_resource type="Resource" script_class="BadgeData" format=3]
 

@@ -24,9 +24,10 @@ amount = 4
 
 [sub_resource type="Resource" id="task_4"]
 script = ExtResource("2_task")
-text = "Einen Samstag mit dem Wolfsrudel leiten"
+text = "Einen Nachmittag mit dem Wolfsrudel leiten"
 stat = "quest:side_rudelsamstag"
 amount = 5
+also = Array[String](["quest:step_pfadi3_rudel"])
 
 [sub_resource type="Resource" id="task_5"]
 script = ExtResource("2_task")

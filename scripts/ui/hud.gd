@@ -75,6 +75,7 @@ var _song_panel: SongPanel
 var _home_panel: HomePanel
 var _book_panel: BookPanel
 var _chest_panel: ChestPanel
+var _trade_panel: TradePanel
 var _stable_panel: StablePanel
 var _controls_panel: ControlsPanel
 var _settings_panel: SettingsPanel
@@ -412,6 +413,9 @@ func _add_minigame_panels() -> void:
 	_chest_panel = ChestPanel.new()
 	_chest_panel.name = "ChestPanel"
 	menus.add_child(_chest_panel)
+	_trade_panel = TradePanel.new()
+	_trade_panel.name = "TradePanel"
+	menus.add_child(_trade_panel)
 	_stable_panel = StablePanel.new()
 	_stable_panel.name = "StablePanel"
 	menus.add_child(_stable_panel)
@@ -449,6 +453,10 @@ func _add_minigame_panels() -> void:
 		_book_panel.show_book(book_id)
 		open_panel(_book_panel))
 	Events.chest_requested.connect(open_panel.bind(_chest_panel))
+	Client.trade_changed.connect(_on_trade_changed)
+	_group_panel.gift_requested.connect(func(player_id: int, player_name: String) -> void:
+		_trade_panel.open_gift(player_id, player_name)
+		open_panel(_trade_panel))
 	Events.stable_requested.connect(func(stable: Node3D) -> void:
 		_stable_panel.open_stable(stable as HorseStable)
 		open_panel(_stable_panel))
@@ -467,7 +475,7 @@ func _add_minigame_panels() -> void:
 	_pause_menu_panel.guide_requested.connect(open_panel.bind(_guide_panel))
 	_pause_menu_panel.look_requested.connect(open_panel.bind(_look_panel))
 	for panel: MenuPanel in [_knot_panel, _lesson_panel, _handbook_panel, _guide_panel, _fire_panel, _map_panel, _camp_panel, _open_camp_panel, _guild_panel, _project_panel, _group_panel,
-			_look_panel, _sound_panel, _song_panel, _archery_panel, _home_panel, _book_panel, _chest_panel, _stable_panel, _controls_panel, _settings_panel, _album_panel, _accessibility_panel, _songbook_panel, _feedback_panel]:
+			_look_panel, _sound_panel, _song_panel, _archery_panel, _home_panel, _book_panel, _chest_panel, _trade_panel, _stable_panel, _controls_panel, _settings_panel, _album_panel, _accessibility_panel, _songbook_panel, _feedback_panel]:
 		panel.close_requested.connect(close_panel)
 	Events.songs_requested.connect(func() -> void:
 		_song_panel.take_guitar(player)
@@ -647,6 +655,19 @@ func open_panel(panel: MenuPanel) -> void:
 	panel.refresh()
 	panel.show()
 	_tell_open(panel, true)
+
+
+# Ein Tausch geht bei beiden von selbst auf und wieder zu.
+func _on_trade_changed() -> void:
+	var is_trading: bool = not Client.get_trade().is_empty()
+	if is_trading and _open_panel != _trade_panel:
+		_trade_panel.open_trade()
+		open_panel(_trade_panel)
+	elif is_trading:
+		_trade_panel.open_trade()
+		_trade_panel.refresh()
+	elif _open_panel == _trade_panel:
+		close_panel()
 
 
 func close_panel() -> void:

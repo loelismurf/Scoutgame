@@ -78,6 +78,13 @@ func can_accept(quest: QuestData) -> bool:
 	return true
 
 
+## Wartet gerade eine laufende Quest auf diesen Zähler (CountObjective)?
+func waits_for(counter: String) -> bool:
+	return _active.keys().any(func(quest_id: String) -> bool:
+		var objective := get_current_objective(quest_id) as CountObjective
+		return objective != null and objective.counter == counter)
+
+
 func accept(quest: QuestData) -> bool:
 	if not can_accept(quest):
 		return false
@@ -134,6 +141,7 @@ func _advance(quest_id: String, event: QuestEvent, inventory: Inventory) -> bool
 		# Das nächste Ziel nur mit einem neutralen Ereignis prüfen: Ein Gespräch soll nicht gleich
 		# zwei «Sprich mit …»-Ziele erfüllen, ein schon voller Rucksack aber ein Sammelziel schon.
 		current_event = QuestEvent.new(QuestEvent.INVENTORY_CHANGED)
+		current_event.progression = event.progression
 	return true
 
 

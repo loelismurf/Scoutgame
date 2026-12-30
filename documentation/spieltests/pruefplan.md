@@ -661,7 +661,7 @@ Das fehlt noch oder ist bewusst so. Bitte nicht als ❌ notieren.
 | Tiere im Mehrspieler                                                | Stehen bei jeder Person an einem anderen Ort              |
 | Begleiter                                                           | Gehen gerade auf das Ziel zu, ohne Hindernisse zu umgehen |
 | Spielgruppe, Begleitung, Seilbrücke                                 | Sind nach einem Neustart weg                              |
-| Schnellreise per Karte, Schenken und Tauschen, Hintergrundmusik     | Noch nicht im Spiel                                       |
+| Schnellreise per Karte, Hintergrundmusik                            | Noch nicht im Spiel                                       |
 
 ## Gefundene Fehler
 
@@ -825,3 +825,7 @@ Doku: [Reiten](../gameplay/reiten.md).
 | X91 | Pausenmenü → Steuerung: Knöpfe grösser, blasser, Seiten tauschen, danach zurücksetzen; Spiel neu starten | Wirkt sofort und bleibt nach dem Neustart; nichts überdeckt sich | [Touch-Steuerung](../gameplay/touch-steuerung.md) | ☐   |           |
 | X92 | Startmenü «Testwelt», im Testfenster der Reihe nach jeden Knopf oben anklicken, dazwischen F10; dann «Spiel verlassen» und «Weiterspielen» | Jeder Knopf führt an den richtigen Ort und es geht sofort los; das echte Spiel ist genau wie vorher | [Testwelt](../tutorials/testwelt.md) | ☐   |           |
 | X93 | Testwelt «Gitarre», «Mit Griffen», «Sternenlager» spielen und nur auf die Anzeige achten; danach mit einem Gamepad | Man weiss ohne Erklärung, was zu drücken ist; die Tasten heissen wie auf der eigenen Tastatur; mit dem Gamepad stehen dessen Knöpfe da | [Minispiele](../gameplay/minispiele.md) | ☐   |           |
+| X94 | Zu zweit: K, «Schenken», 5 Holz; einmal Nein, einmal Ja sagen lassen. Danach «Tauschen», beide legen etwas hin, eine Person ändert nach dem «Einverstanden» noch etwas | Ohne Ja bleibt alles; nach der Änderung müssen beide nochmals zustimmen; am Schluss stimmen beide Rucksäcke; Krawatte und Batzen kann man nicht geben | [Schenken und Tauschen](../gameplay/schenken-und-tauschen.md) | ☐   |           |
+| X95 | Während eines Tauschs weggehen, das Fenster schliessen oder das Spiel verlassen | Der Tausch ist bei beiden zu Ende, niemand hat etwas verloren | [Schenken und Tauschen](../gameplay/schenken-und-tauschen.md) | ☐   |           |
+| X96 | Nach der Ausbildung (1.6) Ayla ansprechen und die vier Quests zum Jungwolf machen, ohne die Geschichte weiterzuspielen | Alle gehen fertig; im Pass stehen sie unter der Etappe, im Tagebuch unter «Für deine Etappe»; Texte und Wege passen | [Quests zu den Etappen](../gameplay/abzeichen.md#quests-zu-den-etappen-e-167) | ☐   |           |
+| X97 | «Drei Posten, keine Karte» bei Luca (3. Etappe) nur mit dem Kompass laufen | Die Richtungen stimmen, der Weg ist zu schaffen, nach einigen Minuten erscheint die Markierung | [Quests zu den Etappen](../gameplay/abzeichen.md#quests-zu-den-etappen-e-167) | ☐   |           |

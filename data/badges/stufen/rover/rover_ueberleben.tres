@@ -42,9 +42,10 @@ amount = 20
 
 [sub_resource type="Resource" id="task_7"]
 script = ExtResource("2_task")
-text = "Den Orientierungslauf im Nebel schaffen"
+text = "Einen Orientierungslauf nur mit dem Kompass schaffen"
 stat = "quest:scout_nebellauf"
 amount = 1
+also = Array[String](["quest:step_pfadi3_lauf"])
 
 [resource]
 script = ExtResource("1_script")
