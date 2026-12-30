@@ -57,6 +57,9 @@ var tie_pattern: Dictionary = {}:
 		tie_pattern = value
 		_tie.set_shader_parameter(&"tie_texture", TiePattern.texture_of(value if not value.is_empty() else get_plain_tie()))
 
+# Alle Teile des Modells. Was die Figur nicht trägt, hat kein Netz (mesh = null): Sonst hielte die Grafikkarte für jede Person
+# alle Kleider und Frisuren bereit, rund 18 MB statt 1 MB.
+var _models: Dictionary[MeshInstance3D, Mesh] = {}
 var _tie: ShaderMaterial = TIE_MATERIAL.duplicate() as ShaderMaterial
 ## Färbbare Kleider und Röcke → eigenes Material dieser Figur. Es entsteht erst beim Tragen.
 var _cloths: Dictionary[MeshInstance3D, ShaderMaterial] = {}
@@ -74,6 +77,7 @@ var _drape: ClothDrape = null  # erst da, wenn die Figur Rock oder Schürze trä
 
 func _ready() -> void:
 	for mesh: MeshInstance3D in _get_meshes():
+		_models[mesh] = mesh.mesh
 		if mesh.name == EYES_MESH:
 			mesh.material_override = _eyes
 		elif mesh.name == BROWS_MESH:
@@ -118,6 +122,11 @@ func _dress() -> void:
 	for mesh: MeshInstance3D in _get_meshes():
 		var mesh_name: String = mesh.name
 		mesh.visible = not mesh_name in hidden if mesh_name.begins_with(BODY_PREFIX) else mesh_name in worn
+		var model: Mesh = _models[mesh] if mesh.visible else null
+		if mesh.mesh != model:
+			mesh.mesh = model
+		if model == null:
+			continue
 		_set_shape(mesh, &"sturdy", options.body_shapes[look.body])
 		_set_shape(mesh, &"broad", options.gender_builds[look.gender])
 		_set_shape(mesh, &"under_hat", flat_hair)
@@ -193,6 +202,11 @@ func _own_material(mesh: MeshInstance3D, source: ShaderMaterial) -> ShaderMateri
 	return _cloths[mesh]
 
 
+## Netz eines Teils, auch wenn die Figur es gerade nicht trägt (null = gibt es nicht).
+func get_model(part: String) -> Mesh:
+	return _models.get(get_node(SKELETON_PATH).get_node_or_null(part))
+
+
 ## Krawatte ohne Abteilung.
 static func get_plain_tie() -> Dictionary:
 	return TiePattern.plain(ArtPalette.main().color_of(PLAIN_TIE_SWATCH))
@@ -205,11 +219,11 @@ func _dye_hair(color: Color) -> void:
 		if not _hair.has(mesh):
 			_hair[mesh] = []
 			for surface: int in mesh.mesh.get_surface_count():
-				var own := mesh.mesh.surface_get_material(surface).duplicate() as ShaderMaterial
-				mesh.set_surface_override_material(surface, own)
-				_hair[mesh].append(own)
-		for material: ShaderMaterial in _hair[mesh]:
-			material.set_shader_parameter(&"hair_color", color)
+				_hair[mesh].append(mesh.mesh.surface_get_material(surface).duplicate())
+		for surface: int in mesh.mesh.get_surface_count():
+			var own: ShaderMaterial = _hair[mesh][surface]
+			mesh.set_surface_override_material(surface, own)
+			own.set_shader_parameter(&"hair_color", color)
 
 
 # Hautbild und Brauen des gewählten Gesichts. Die Form setzt _dress über die Blend Shapes.

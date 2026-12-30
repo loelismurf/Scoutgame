@@ -227,6 +227,7 @@ func _show_garments(slot: StringName) -> void:
 	var garments: HFlowContainer = _add_group(options.slot_names[options.slots.find(slot)])
 	var group := ButtonGroup.new()
 	var worn: String = _look.garments.get(slot, "")
+	var uniform: UniformData = GameData.get_uniform(_look.uniform)
 	var dyes := VBoxContainer.new()  # Farben des gewählten Stücks, darunter
 	if not slot in options.required_slots and not (always_wears_tie and slot == &"hals"):
 		var nothing := Button.new()
@@ -237,7 +238,7 @@ func _show_garments(slot: StringName) -> void:
 	for garment: GarmentData in GameData.get_garments_for(slot):
 		if not shows_locked and not _wardrobe.has(garment.id):
 			continue
-		var button: Button = _make_picture(garment.icon, garment.display_name)
+		var button: Button = _make_picture(uniform.icon_of(garment) if uniform != null else garment.icon, garment.display_name)
 		_add_choice(garments, group, button, worn == garment.id, _wear.bind(slot, garment.id, dyes))
 		if not _wardrobe.has(garment.id):
 			has_locked = true

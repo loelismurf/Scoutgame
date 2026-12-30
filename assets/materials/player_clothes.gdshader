@@ -122,7 +122,7 @@ void vertex() {
 			vec3 push = vec3(0.0);
 			for (int i = 0; i < 6; i += 3) {
 				push += out_of_leg(VERTEX + push, leg_points[i], leg_points[i + 1], away, lining * 0.012);
-				push += out_of_leg(VERTEX + push, leg_points[i + 1], leg_points[i + 2], away_shin, lining * 0.012) * (1.0 - over_knees);
+				push += out_of_leg(VERTEX + push, leg_points[i + 1], leg_points[i + 2], away_shin, lining * 0.012);
 			}
 			VERTEX += push * smoothstep(0.05, 0.25, hang);
 		}

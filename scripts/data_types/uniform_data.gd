@@ -26,3 +26,10 @@ extends Resource
 @export_group("Zusätze")
 ## Weitere Netze im Modell, die nur diese Uniform trägt, z. B. Uniform_Cord (Schulterschnur).
 @export var extra_meshes: Array[String] = []
+## Bilder der Pfadihemden in diesen Farben, id des Kleidungsstücks → Bild. Fehlt eines, gilt das beige (GarmentData.icon).
+@export var shirt_icons: Dictionary[String, Texture2D] = {}
+
+
+## Bild eines Kleidungsstücks, wenn man diese Uniform gewählt hat.
+func icon_of(garment: GarmentData) -> Texture2D:
+	return shirt_icons.get(garment.id, garment.icon)

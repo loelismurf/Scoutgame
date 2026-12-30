@@ -1,6 +1,8 @@
 [gd_resource type="Resource" script_class="UniformData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data_types/uniform_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/looks/pfadihemd_kurz_pio_rot.png" id="icon_kurz"]
+[ext_resource type="Texture2D" path="res://assets/icons/looks/pfadihemd_lang_pio_rot.png" id="icon_lang"]
 
 [resource]
 script = ExtResource("1_script")
@@ -14,3 +16,7 @@ trim_color = Color(0.9, 0.81, 0.65, 1)
 has_pattern = true
 pattern_color = Color(0.3, 0.06, 0.07, 1)
 extra_meshes = Array[String](["Uniform_Cord"])
+shirt_icons = Dictionary[String, Texture2D]({
+"pfadihemd_kurz": ExtResource("icon_kurz"),
+"pfadihemd_lang": ExtResource("icon_lang")
+})

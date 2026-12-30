@@ -753,10 +753,10 @@ def refit(obj: bpy.types.Object, main: Fitting, sturdy: Fitting | None = None, g
 
 # So liegt Stoff auf gebeugten Beinen (Meter): Abstand vorn, Abstand seitlich und hinten, Mulde zwischen den Schenkeln …
 LAP_FRONT, LAP_SIDE, LAP_SAG = 0.017, 0.024, 0.016
-# … und so weit unter dem Kniegelenk knickt er über das Knie nach unten, mit dieser Rundung.
-KNEE_REACH, KNEE_ROUND = 0.015, 0.045
 # So viel schärfer als im Schnitt teilt sich der Stoff vorn auf die beiden Beine auf.
 LEG_SPLIT = 1.6
+# So weit steht die Kniescheibe vor dem Gelenk. Bei gespreizten Beinen zeigt sie zur Seite, darum gilt der Bogen auch dort.
+KNEECAP = 0.055
 
 
 def _follow_thighs(points: np.ndarray, weights: np.ndarray, skin: np.ndarray, arms: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -876,7 +876,8 @@ def add_build_shape(obj: bpy.types.Object, body: Body) -> None:
 def add_lap_shapes(obj: bpy.types.Object, fitting: Fitting, extra: float = 0.0) -> None:
     """Rock und Schürze: Formen für gebeugte Beine, je Seite einzeln (scripts/player/cloth_drape.gd stellt sie ein).
     lap_left, lap_right      Der Stoff liegt am Oberschenkel an, statt als Glocke abzustehen.
-    knee_left, knee_right    Was über das Knie hinausreicht, hängt vor dem Schienbein herunter.
+    knee_left, knee_right    Was über das Knie hinausreicht, hängt rund um das Schienbein herunter: vorn vor der Kniescheibe, hinten
+                             hinter der Wade. Der Stoff knickt darum um das Kniegelenk wie ein Rohr, nicht flach wie ein Blatt.
     extra: zusätzlicher Abstand, wenn darunter eine Hose sitzt."""
     keys = obj.data.shape_keys
     base = coordinates(keys.key_blocks["Basis"].data if keys else obj.data.vertices)
@@ -911,10 +912,13 @@ def add_lap_shapes(obj: bpy.types.Object, fitting: Fitting, extra: float = 0.0) 
         if abs(turn) < 1.2 and level < fitting.crotch:                                  # zwischen den Schenkeln sinkt er ein
             lap[index, 1] -= LAP_SAG * np.exp(-(point[0] / 0.035) ** 2) * min((fitting.crotch - level) / 0.08, 1)
     fold = lap.copy()
-    past = np.maximum(knee - KNEE_REACH - lap[:, 2], 0)
-    bend = np.minimum(past / KNEE_ROUND, np.pi / 2)
-    fold[:, 2] = np.where(past > 0, knee - KNEE_REACH - KNEE_ROUND * np.sin(bend), lap[:, 2])
-    fold[:, 1] -= KNEE_ROUND * (1 - np.cos(bend)) + np.maximum(past - KNEE_ROUND * np.pi / 2, 0)
+    ahead = lap[:, 1] - float(fitting.body.joints["LeftLowerLeg_head"][1])               # so weit vor oder hinter dem Gelenk
+    round_knee = np.maximum(ahead, np.maximum(KNEECAP + np.minimum(ahead, 0.0), 0.0))   # vorn und seitlich ein Bogen um die Kniescheibe
+    corner = knee + np.maximum(-ahead - KNEECAP, 0.0)                                   # hinten eine Ecke in der Kniekehle
+    past = np.maximum(corner - lap[:, 2], 0)
+    bend = np.minimum(past / np.maximum(round_knee, 0.001), np.pi / 2)
+    fold[:, 2] = np.where(past > 0, corner - round_knee * np.sin(bend), lap[:, 2])
+    fold[:, 1] -= round_knee * (1 - np.cos(bend)) + np.maximum(past - round_knee * np.pi / 2, 0)
     if not keys:
         obj.shape_key_add(name="Basis", from_mix=False)
     for name, moved in (("lap", lap - base), ("knee", fold - lap)):

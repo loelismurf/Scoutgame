@@ -79,7 +79,8 @@ Kleidern und Geschlechtsmerkmale gibt es im Modell nicht. Werte: `gender_names` 
   Wie dick die Beine dafür gelten, steht als `leg_thickness` in `cloth_sway.tres`.
 - **Unter jedem Rock** sitzt eine kurze dunkle Radlerhose (`Skirt_Shorts`). Sie gehört zum Rock und lässt sich nicht ausziehen.
   Das Spiel zeichnet sie etwas weiter hinten (`shorts_behind` in `cloth_sway.tres`), damit sie nie durch den Rock sticht.
-- **Ansehen:** `--only=rock` im Studio zeigt alle Röcke im Stehen, Gehen, Rennen, Anhalten und Sitzen.
+- **Ansehen:** `--only=rock` im Studio zeigt alle Röcke im Stehen, Gehen, Rennen, Anhalten, Sitzen, Knien und Reiten (`rock,sitzen` nur die letzten
+  drei, `rock,kraeftig` mit kräftiger Statur), `--only=kragen` Hals und Schultern aller Oberteile.
 
 ![Frisuren und Kleider](../grafik/figuren_ergebnis/frisuren_und_kleider.jpg)
 
@@ -118,15 +119,15 @@ Der letzte Schritt fragt nach dem gedruckten Liederbuch «Rondo» (E-161). Ohne 
 | `scripts/ui/character_creator.gd` | «Gestalte deine Figur», baut auf dem Fenster «Aussehen» auf |
 
 **So funktioniert es:** `player.glb` enthält alle Kleider und Frisuren als eigene Netze am selben Skelett. `PlayerVisual`
-schaltet nur die getragenen sichtbar. Lange Ärmel und Hosen blenden Arme und Beine aus, damit keine Haut durch den Stoff
+schaltet nur die getragenen sichtbar und gibt die übrigen ab (`mesh = null`): Sonst belegte jede Person 18 statt 2 MB auf der Grafikkarte. Lange Ärmel und Hosen blenden Arme und Beine aus, damit keine Haut durch den Stoff
 schaut. Verformungen (Blend Shapes) passen die Teile an: `sturdy` (Statur), `broad` (Schultern), `face_1` bis `face_10` (Gesicht), `under_hat` (Haare liegen unter dem Hut
 flach), `in_boots` (Hosenbeine stecken im Stiefel), dazu `lap_left`/`lap_right` und `knee_left`/`knee_right` für Rock und Schürze.
 
 **Rock und Schürze** fallen im Stehen als Glocke. Beugt sich ein Bein (sitzen, knien, reiten, paddeln, rennen), legt sich der Stoff
-auf dieser Seite an den Oberschenkel, und was über das Knie reicht, hängt davor herunter. `ClothDrape` (`scripts/player/cloth_drape.gd`) liest dazu
+auf dieser Seite an den Oberschenkel, und was über das Knie reicht, hängt rund um das Schienbein herunter: vorn vor der Kniescheibe, hinten hinter der Wade. `ClothDrape` (`scripts/player/cloth_drape.gd`) liest dazu
 nach jeder Bewegung die Haltung der Beine; darum gilt es auch für neue Bewegungen. Ab welcher Beugung das geschieht, steht dort in
-`LAP_FROM` und `LAP_FULL`; Abstand zum Bein und Rundung am Knie stehen in `tools/blender/lib/human.py` (`LAP_FRONT`, `LAP_SIDE`, `KNEE_REACH`,
-`KNEE_ROUND`, danach `python tools/blender/build_models.py player --import`).
+`LAP_FROM` und `LAP_FULL`; Abstand zum Bein und Rundung am Knie stehen in `tools/blender/lib/human.py` (`LAP_FRONT`, `LAP_SIDE`,
+`KNEECAP`, danach `python tools/blender/build_models.py player --import`).
 
 **Speichern und Mehrspieler (E-055):** Das Aussehen liegt im Profil dieses Rechners (`user://profile.json`), nicht im
 Spielstand. Beim Beitreten und nach jeder Änderung geht es an den Server. Er prüft es und schickt es allen weiter.
@@ -165,12 +166,12 @@ D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe --path . res://tests/art/
 Die dritte Zeile ist das Fotostudio: Es fotografiert alle Frisuren und Kleider von vorn und hinten (der Ordner muss
 schon bestehen). Mit `--only=uniform_nah,etappen,dialog` macht es nur diese Bilder, `--only=nah` zeigt Gesicht, Hände und Füsse von nahem.
 `--only=leute` fotografiert alle Dorfleute, `--only=krawatte` den Krawatteneditor, `--only=schritt` Hosen und Röcke von nahem, `--only=frisur --hair=tolle,iro`
-einzelne Frisuren. `--only=bilder` macht die Knopfbilder von Gesichtern, Frisuren und den Kleidern in `ICON_GARMENTS` neu (danach `--import`).
+einzelne Frisuren. `--only=bilder` macht die Knopfbilder von Gesichtern, Frisuren, Pfadihemden und den Kleidern in `ICON_GARMENTS` neu, `--only=hemden` nur die
+Pfadihemden in den Farben der Stufen (`shirt_icons` in `data/looks/uniforms/`). Danach `--import`.
 Die Texturen lassen sich einzeln bauen: `-- hair`, `tiles`, `clothes` oder `icons` am Ende der ersten Zeile.
 
 ## Noch offen
 
 - Spezabzeichen und allgemeine Erfolge sieht man nur im Pfadi-Pass, nicht am Hemd.
-- Die Bilder der Pfadihemden in der Kleiderauswahl und im Laden sind immer beige.
+- Bei weit gespreizten Beinen (Melken, Reiten) schaut im langen Rock die Kniescheibe ein wenig durch den Stoff.
 - Es gibt keine Mimik: Die Gesichter lächeln leicht, blinzeln und sprechen aber nicht.
-- Kapuzen und Kragen: Das Stoffmuster ist am Hals etwas verzogen.

@@ -46,7 +46,7 @@ func test_dressed_figure_stays_within_triangle_budget() -> void:
 	var heaviest: Dictionary = {"hair": "", "garments": {}}
 	var most: int = 0
 	for hair_id: String in options.hair_ids:
-		var count: int = _triangles(_mesh(figure, PlayerVisual.HAIR_PREFIX + hair_id))
+		var count: int = _triangles(figure.get_model(PlayerVisual.HAIR_PREFIX + hair_id))
 		if count > most:
 			most = count
 			heaviest["hair"] = hair_id
@@ -55,7 +55,7 @@ func test_dressed_figure_stays_within_triangle_budget() -> void:
 		for garment: GarmentData in GameData.get_garments_for(slot):
 			var count: int = 0
 			for mesh_name: String in garment.get_mesh_names():
-				count += _triangles(_mesh(figure, mesh_name))
+				count += _triangles(figure.get_model(mesh_name))
 			if count > most:
 				most = count
 				heaviest["garments"][String(slot)] = garment.id
@@ -67,13 +67,13 @@ func _visible_triangles(figure: PlayerVisual) -> int:
 	var total: int = 0
 	for child: Node in figure.get_node(PlayerVisual.SKELETON_PATH).get_children():
 		if child is MeshInstance3D and (child as MeshInstance3D).visible:
-			total += _triangles(child as MeshInstance3D)
+			total += _triangles((child as MeshInstance3D).mesh)
 	return total
 
 
-func _triangles(mesh: MeshInstance3D) -> int:
+func _triangles(mesh: Mesh) -> int:
 	@warning_ignore("integer_division")
-	return mesh.mesh.get_faces().size() / 3
+	return mesh.get_faces().size() / 3
 
 
 func test_options_are_complete() -> void:
@@ -378,4 +378,30 @@ func test_skirt_swings_and_comes_to_rest() -> void:
 	assert_almost_eq(sway.get_sway().length(), 0.03, 0.03, "danach bewegt ihn nur noch der Wind")
 	assert_eq(_color(figure, "faltenrock", &"sway"), figure.global_basis.inverse() * sway.get_sway())
 	for garment_id: String in ["wanderrock", "faltenrock", "jeansrock", "langer_rock"]:
+		figure.look = CharacterLook.from_dict({"garments": {"unterteil": garment_id}})
 		assert_true(ClothSway.is_needed_for(_mesh(figure, garment_id)), garment_id)
+
+
+# Kleider und Frisuren, die niemand trägt, belegen keinen Speicher. Beim Umziehen sind sie wieder da, samt Haarfarbe.
+func test_figure_only_keeps_what_it_wears() -> void:
+	var figure: PlayerVisual = _figure()
+	figure.look = CharacterLook.from_dict({"hair": "bob", "hair_color": 3, "garments": {"unterteil": "jeans"}})
+	assert_null(_mesh(figure, "Hair_iro").mesh)
+	assert_null(_mesh(figure, "faltenrock").mesh)
+	assert_not_null(_mesh(figure, "jeans").mesh)
+	figure.look = CharacterLook.from_dict({"hair": "iro", "hair_color": 3, "garments": {"unterteil": "faltenrock"}})
+	assert_null(_mesh(figure, "Hair_bob").mesh)
+	figure.look = CharacterLook.from_dict({"hair": "bob", "hair_color": 5, "garments": {"unterteil": "jeans"}})
+	var hair: MeshInstance3D = _mesh(figure, "Hair_bob")
+	assert_eq(hair.mesh, figure.get_model("Hair_bob"))
+	var own := hair.get_surface_override_material(0) as ShaderMaterial
+	assert_eq(own.get_shader_parameter(&"hair_color"), GameData.look_options.hair_colors[5], "eigene Haarfarbe auch nach dem Wechsel")
+
+
+# Jede Uniform zeigt ihre Hemden in der eigenen Farbe.
+func test_shirt_pictures_match_the_stage() -> void:
+	for uniform: UniformData in GameData.get_all_uniforms():
+		for garment_id: String in ["pfadihemd_kurz", "pfadihemd_lang"]:
+			var garment: GarmentData = GameData.get_garment(garment_id)
+			var is_beige: bool = uniform.shirt_color.is_equal_approx(GameData.get_uniform("pfadi").shirt_color)
+			assert_eq(uniform.icon_of(garment) == garment.icon, is_beige, "%s: %s" % [uniform.id, garment_id])

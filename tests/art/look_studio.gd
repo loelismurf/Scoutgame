@@ -5,9 +5,11 @@
 #   … --only=uniform,kopf   nur diese Reihen (haare, uniform, uniform_nah, etappen, augen_farbe, gemischt, nah, ein Platz wie kopf
 #                          dialog = alle Schritte von «Gestalte deine Figur», leute = alle Dorfleute,
 #                          schritt = alle Hosen und Röcke nah von vorn, hinten und in Bewegung,
-#                          rock = alle Röcke im Wind, beim Gehen, Rennen, Anhalten und Sitzen,
+#                          rock = alle Röcke im Wind, beim Gehen, Rennen, Anhalten, Sitzen, Knien und Reiten
+#                                 (rock,kraeftig = dasselbe mit kräftiger Statur, rock,sitzen = nur Sitzen, Knien und Reiten),
 #                          krawatte = Krawatteneditor und Vorlagen an der Figur,
-#                          bilder = Knopfbilder nach assets/icons/looks/ (Gesichter, Frisuren, ICON_GARMENTS), danach --import)
+#                          bilder = Knopfbilder nach assets/icons/looks/ (Gesichter, Frisuren, ICON_GARMENTS, Pfadihemden), danach --import,
+#                          hemden = davon nur die Pfadihemden der Stufen, kragen = Hals und Schultern aller Oberteile)
 #   … --only=frisur --hair=tolle,iro   diese Frisuren gross, von vorn, von der Seite und von hinten
 extends Node3D
 
@@ -78,6 +80,11 @@ func _photograph_everything() -> void:
 	for garment: GarmentData in GameData.get_garments_for(&"unterteil"):
 		bottoms.append({"garments": _worn({"ruecken": "", "hals": "", "oberteil": "tshirt", "unterteil": garment.id}), "hair": "kurz"})
 	await _photograph(bottoms, 0.80, 0.62, "schritt", [["vorn", PI], ["seite", PI / 2.0 + 0.4], ["hinten", 0.3]])
+	if "kragen" in _only:
+		var tops: Array[Dictionary] = []
+		for garment: GarmentData in GameData.get_garments_for(&"oberteil"):
+			tops.append({"garments": _worn({"ruecken": "", "hals": "", "oberteil": garment.id}), "hair": "stoppeln", "uniform": "wolf"})
+		await _photograph(tops, 1.42, 0.40, "kragen", [["vorn", PI - 0.3], ["seite", PI / 2.0], ["hinten", 0.3]])
 	var uniforms: Array[Dictionary] = []
 	var eyes: Array[Dictionary] = []
 	for uniform: UniformData in GameData.get_all_uniforms():
@@ -170,11 +177,13 @@ func _photograph_skirts() -> void:
 	if not "rock" in _only:
 		return
 	var figures: Array[PlayerVisual] = []
+	var riders: Array[RiderPose] = []
 	for garment: GarmentData in GameData.get_garments_for(&"unterteil"):
 		if not "rock" in garment.id:
 			continue
 		var figure := FIGURE.instantiate() as PlayerVisual
-		figure.look = CharacterLook.from_dict({"garments": _worn({"ruecken": "", "hals": "", "oberteil": "tshirt", "unterteil": garment.id}), "hair": "kurz"})
+		figure.look = CharacterLook.from_dict({"garments": _worn({"ruecken": "", "hals": "", "oberteil": "tshirt", "unterteil": garment.id}), "hair": "kurz",
+			"body": 2 if "kraeftig" in _only else 1})
 		add_child(figure)
 		figures.append(figure)
 	for view: Array in [["vorn", PI - 0.6], ["seite", PI / 2.0], ["hinten", 0.5]]:
@@ -184,6 +193,8 @@ func _photograph_skirts() -> void:
 		var middle := Vector3.ZERO
 		for pace: Array in [["stehen", 0.0, 60], ["gehen", 1.5, 100], ["gehen_2", 1.5, 16], ["rennen", 5.0, 70], ["rennen_2", 5.0, 7],
 				["rennen_3", 5.0, 7], ["anhalten", 0.0, 9]]:
+			if "sitzen" in _only and pace[0] != "stehen":
+				continue
 			var moving: Vector3 = -figures[0].global_basis.z * pace[1]
 			for frame: int in pace[2]:
 				var by: Vector3 = moving * get_process_delta_time()
@@ -194,16 +205,27 @@ func _photograph_skirts() -> void:
 				await get_tree().process_frame
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_png("%s/rock_%s_%s.png" % [_folder, view[0], pace[0]])
-		for pose: String in ["sit_bench", "sit_ground"]:
+		for pose: String in ["sit_bench", "sit_ground", "gather", "brush", "milk", "ride"]:
 			for figure: PlayerVisual in figures:
 				(figure.get_node("Animator") as FigureAnimator).set_physics_process(false)
 				var player := figure.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
-				player.play(pose, 0.0)
+				figure.wears_helmet = pose == "ride"
+				if pose == "ride":  # wie im Sattel (RiderPose)
+					var legs := RiderPose.new()
+					legs.feet = [Vector3(-0.34, 0.42, -0.22), Vector3(0.34, 0.42, -0.22)]
+					legs.hands = [Vector3(-0.09, 1.02, -0.36), Vector3(0.09, 1.02, -0.36)]
+					figure.get_node(PlayerVisual.SKELETON_PATH).add_child(legs)
+					riders.append(legs)
+				player.play("idle" if pose == "ride" else pose, 0.0)
 			for _frame: int in 40:
 				await get_tree().process_frame
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_png("%s/rock_%s_%s.png" % [_folder, view[0], pose])
+		for legs: RiderPose in riders:
+			legs.free()
+		riders.clear()
 		for figure: PlayerVisual in figures:
+			figure.wears_helmet = false
 			(figure.get_node("Animator") as FigureAnimator).set_physics_process(true)
 	for figure: PlayerVisual in figures:
 		figure.queue_free()
@@ -279,7 +301,7 @@ func _photograph_people() -> void:
 
 # Bilder für die Knöpfe im Fenster «Aussehen»: So zeigt der Knopf genau das, was die Figur nachher trägt.
 func _photograph_icons() -> void:
-	if not "bilder" in _only:
+	if not "bilder" in _only and not "hemden" in _only:
 		return
 	var options: LookOptions = GameData.look_options
 	var room := SubViewport.new()
@@ -305,28 +327,39 @@ func _photograph_icons() -> void:
 	camera.fov = 14.0
 	room.add_child(camera)
 	var plain: Dictionary = _worn({"ruecken": "", "hals": "", "kopf": "", "oberteil": "tshirt"})
-	for index: int in options.face_icons.size():
+	for index: int in options.face_icons.size() if "bilder" in _only else 0:
 		var look := {"face": index, "skin": index % 5, "hair": options.hair_ids[ICON_HAIR[index]], "hair_color": index % 7, "garments": plain}
 		await _save_icon(room, camera, look, Vector3(0, 1.555, 0), 0.30, PI - 0.2, options.face_icons[index].resource_path)
-	for index: int in options.hair_ids.size():
+	for index: int in options.hair_ids.size() if "bilder" in _only else 0:
 		var look := {"face": 1, "skin": 1, "hair": options.hair_ids[index], "hair_color": 2, "garments": plain}
 		await _save_icon(room, camera, look, Vector3(0, 1.52, 0), 0.42, PI - 0.75, options.hair_icons[index].resource_path)
-	for garment_id: String in ICON_GARMENTS:
+	for garment_id: String in ICON_GARMENTS if "bilder" in _only else [] as Array[String]:
 		var garment: GarmentData = GameData.get_garment(garment_id)
 		await _save_garment_icon(room, camera, garment)
+	for uniform: UniformData in GameData.get_all_uniforms():
+		for garment_id: String in uniform.shirt_icons:
+			await _save_garment_icon(room, camera, GameData.get_garment(garment_id), uniform)
 	room.free()
 
 
 # Ein Kleidungsstück allein, wie auf einem Ständer: Alles andere an der Figur ist unsichtbar.
-func _save_garment_icon(room: SubViewport, camera: Camera3D, garment: GarmentData) -> void:
+# uniform: Pfadihemd in den Farben dieser Stufe, samt Besatz.
+func _save_garment_icon(room: SubViewport, camera: Camera3D, garment: GarmentData, uniform: UniformData = null) -> void:
 	var box := AABB()
 	var look := {"garments": _worn({String(garment.slot): garment.id})}
+	var shown: Array[String] = [garment.id]
+	var path: String = garment.icon.resource_path
+	if uniform != null:
+		look["uniform"] = uniform.id
+		shown.append(PlayerVisual.TRIM_MESH)
+		shown.append_array(uniform.extra_meshes)
+		path = uniform.shirt_icons[garment.id].resource_path
 	var figure := FIGURE.instantiate() as PlayerVisual
 	figure.look = CharacterLook.from_dict(look)
 	room.add_child(figure)
 	for part: Node in figure.find_children("*", "MeshInstance3D", true, false):
 		var mesh := part as MeshInstance3D
-		if String(mesh.name).trim_suffix("_glas") == garment.id:
+		if mesh.mesh != null and String(mesh.name).trim_suffix("_glas") == garment.id:
 			box = mesh.get_aabb() if box.size == Vector3.ZERO else box.merge(mesh.get_aabb())
 	figure.free()
 	var middle: Vector3 = box.get_center()
@@ -334,17 +367,18 @@ func _save_garment_icon(room: SubViewport, camera: Camera3D, garment: GarmentDat
 	if garment.slot == &"guertel":                      # nur die Schnalle, sonst erkennt man sie nicht
 		middle.z = 0.0
 		size = 0.16
-	await _save_icon(room, camera, look, Vector3(middle.x, middle.y, 0), size, PI, garment.icon.resource_path, garment.id)
+	await _save_icon(room, camera, look, Vector3(middle.x, middle.y, 0), size, PI, path, shown, uniform != null)
 
 
+# only: nur diese Teile zeigen. fill: Das Bild auf den Umriss zuschneiden.
 func _save_icon(room: SubViewport, camera: Camera3D, look: Dictionary, middle: Vector3, size: float, turn: float, path: String,
-		only: String = "") -> void:
+		only: Array[String] = [], fill: bool = false) -> void:
 	var figure := FIGURE.instantiate() as PlayerVisual
 	figure.look = CharacterLook.from_dict(look)
 	figure.rotation.y = turn
 	room.add_child(figure)
 	for part: Node in figure.find_children("*", "MeshInstance3D", true, false):
-		if only != "" and String(part.name).trim_suffix("_glas") != only:
+		if not only.is_empty() and not String(part.name).trim_suffix("_glas") in only:
 			(part as MeshInstance3D).transparency = 1.0
 			(part as MeshInstance3D).layers = 0
 	camera.position = middle + Vector3(0, 0, size / 2.0 / tan(deg_to_rad(camera.fov / 2.0)))
@@ -353,6 +387,13 @@ func _save_icon(room: SubViewport, camera: Camera3D, look: Dictionary, middle: V
 	await RenderingServer.frame_post_draw
 	var picture: Image = room.get_texture().get_image()
 	picture.convert(Image.FORMAT_RGBA8)
+	if fill:
+		var used: Rect2i = picture.get_used_rect()
+		var side: int = roundi(maxi(used.size.x, used.size.y) * 1.06)
+		var square := Image.create_empty(side, side, false, Image.FORMAT_RGBA8)
+		@warning_ignore("integer_division")
+		square.blit_rect(picture, used, (Vector2i(side, side) - used.size) / 2)
+		picture = square
 	picture.resize(ICON_SIZE, ICON_SIZE, Image.INTERPOLATE_LANCZOS)
 	picture.save_png(ProjectSettings.globalize_path(path))
 	figure.free()
