@@ -163,7 +163,7 @@ Erst mit dem Rondo spielt man mit Griffen, und erst dann sieht man die Lieder, d
 
 **Gedrucktes Buch (E-161):** Beim Gestalten der Figur sagt man, ob man das «Rondo» als gedrucktes Buch besitzt. Lieder mit `license: buch` sind nur
 mit «Ja» spielbar, sonst stehen sie grau in der Liste. Die Antwort liegt im Profil dieses Computers und lässt sich in den Einstellungen
-bei «Liederbuch Rondo» ändern. Das Spiel kann sie nicht überprüfen. Die Grundlieder und die Geschichte brauchen das Buch nie.
+bei «Liederbuch Rondo» ändern. Einzelne Lieder gibt es nur bei «Mit Griffen» (`modes: griffe`, zuerst «Eine Seefahrt»). Das Spiel kann sie nicht überprüfen. Die Grundlieder und die Geschichte brauchen das Buch nie.
 
 Alle bisherigen Melodien und Texte sind für dieses Spiel geschrieben. Weitere Lieder und Griffe: [Lieder importieren](lieder-importieren.md).
 

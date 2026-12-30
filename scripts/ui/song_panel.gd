@@ -306,7 +306,7 @@ func _fill_list() -> void:
 	var owns_book: bool = ClientProfile.owns_rondo()
 	var locked: int = 0
 	for song: SongData in GameData.get_all_songs():
-		if (song.strokes if with_chords else song.notes).is_empty() or song.in_songbook and not _has_songbook():
+		if not song.is_playable(with_chords) or song.in_songbook and not _has_songbook():
 			continue
 		var best: int = state.progression.get_stat(LeisureService.stat_key(song.id, with_chords)) if state != null else 0
 		var is_learned: bool = best >= roundi(GameData.leisure.song_learned_from * 100.0)

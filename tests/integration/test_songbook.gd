@@ -177,6 +177,24 @@ func test_some_songs_need_the_printed_book() -> void:
 	(_main.find_child("HUD", true, false) as Hud).close_panel()
 
 
+func test_some_songs_are_only_for_chords() -> void:
+	await _go_to_fire()
+	_state().inventory.add("rondo", 1)
+	ClientProfile.set_owns_rondo(true)
+	var song: SongData = GameData.get_song("eine_seefahrt")
+	assert_false(song.notes.is_empty(), "die Melodie spielt leise mit")
+	Events.songs_requested.emit()
+	await wait_process_frames(2)
+	var panel := _main.find_child("SongPanel", true, false) as SongPanel
+	panel.set_mode(false)
+	assert_null(panel.find_child("Song_eine_seefahrt", true, false), "bei «Einfach» gibt es das Lied nicht")
+	assert_false(Server.leisure.request_song(ID, song.id, song.notes.size(), false, true).ok)
+	panel.set_mode(true)
+	assert_not_null(panel.find_child("Song_eine_seefahrt", true, false))
+	assert_true(Server.leisure.request_song(ID, song.id, song.strokes.size(), true, true).ok)
+	(_main.find_child("HUD", true, false) as Hud).close_panel()
+
+
 func test_basic_songs_never_need_the_printed_book() -> void:
 	for song: SongData in GameData.get_all_songs():
 		assert_false(song.needs_printed_book and not song.in_songbook, "%s: Die Geschichte braucht die Grundlieder" % song.id)

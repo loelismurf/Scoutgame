@@ -1,0 +1,75 @@
+# Aus den Seiten 10 und 11. Melodie eine Oktave tiefer als gedruckt, so wie eine Gitarre klingt.
+# Jede Strophe beginnt mit einem Auftakt («Eine» = ein Schlag), darum steht beim Muster der Bass an zweiter Stelle.
+# Eine Strophe dauert 48 Schläge: 16 Strophe, 16 Refrain mit Klammer 1, 16 Refrain mit Klammer 2 und einem Schlag Pause zum Atmen.
+# Zwei Stellen gehen im Druck nicht auf und sind hier an den 2/4-Takt angepasst: Der lange Ton bei «Holerie» dauert drei Schläge wie
+# der bei «Holero», und die Pause in Klammer 1 fällt weg, weil dort schon der Auftakt der Wiederholung steht.
+# Tempo und Anschlag stehen nicht im Buch, sie sind geschätzt.
+{id: eine_seefahrt}
+{title: Eine Seefahrt}
+{description: Ein Seemannslied zum Mitsingen.}
+{book: rondo}
+{page: 10}
+{license: buch}
+{modes: griffe}
+{tempo: 100}
+{beats: 2}
+{pattern: S B}
+{source: Liederbuch Rondo, Seiten 10 und 11}
+{rights: offen}
+{melody: Cis3:0.5 D3:0.5 E3:0.5 E3:0.5 Cis3:0.5 D3:0.5 E3:0.5 E3:0.5 Cis3:0.5 D3:0.5 E3:0.5 E3:0.5 A3:0.5 H3:0.5 Cis4 H3:0.5 A3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Fis3:0.5 Gis3:0.5 A3:0.5 A3:0.5 Gis3:0.5 Fis3:0.5 E3 Cis3:0.75 D3:0.25 E3:3 A3:0.75 H3:0.25 Cis4:3 H3:0.5 A3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Fis3:0.5 Gis3:0.5 A3:0.5 A3:0.5 Gis3:0.5 Fis3:0.5 E3 Cis3:0.75 D3:0.25 E3:3 A3:0.75 H3:0.25 Cis4:3 H3:0.5 A3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Fis3:0.5 Gis3:0.5 A3:2 - Cis3:0.5 D3:0.5 E3:0.5 E3:0.5 Cis3:0.5 D3:0.5 E3:0.5 E3:0.5 Cis3:0.5 D3:0.5 E3:0.5 E3:0.5 A3:0.5 H3:0.5 Cis4 H3:0.5 A3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Fis3:0.5 Gis3:0.5 A3:0.5 A3:0.5 Gis3:0.5 Fis3:0.5 E3 Cis3:0.75 D3:0.25 E3:3 A3:0.75 H3:0.25 Cis4:3 H3:0.5 A3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Fis3:0.5 Gis3:0.5 A3:0.5 A3:0.5 Gis3:0.5 Fis3:0.5 E3 Cis3:0.75 D3:0.25 E3:3 A3:0.75 H3:0.25 Cis4:3 H3:0.5 A3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Fis3:0.5 Gis3:0.5 A3:2 - Cis3:0.5 D3:0.5 E3:0.5 E3:0.5 Cis3:0.5 D3:0.5 E3:0.5 E3:0.5 Cis3:0.5 D3:0.5 E3:0.5 E3:0.5 A3:0.5 H3:0.5 Cis4 H3:0.5 A3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Fis3:0.5 Gis3:0.5 A3:0.5 A3:0.5 Gis3:0.5 Fis3:0.5 E3 Cis3:0.75 D3:0.25 E3:3 A3:0.75 H3:0.25 Cis4:3 H3:0.5 A3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Fis3:0.5 Gis3:0.5 A3:0.5 A3:0.5 Gis3:0.5 Fis3:0.5 E3 Cis3:0.75 D3:0.25 E3:3 A3:0.75 H3:0.25 Cis4:3 H3:0.5 A3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Fis3:0.5 Gis3:0.5 A3:2 - Cis3:0.5 D3:0.5 E3:0.5 E3:0.5 Cis3:0.5 D3:0.5 E3:0.5 E3:0.5 Cis3:0.5 D3:0.5 E3:0.5 E3:0.5 A3:0.5 H3:0.5 Cis4 H3:0.5 A3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Fis3:0.5 Gis3:0.5 A3:0.5 A3:0.5 Gis3:0.5 Fis3:0.5 E3 Cis3:0.75 D3:0.25 E3:3 A3:0.75 H3:0.25 Cis4:3 H3:0.5 A3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Fis3:0.5 Gis3:0.5 A3:0.5 A3:0.5 Gis3:0.5 Fis3:0.5 E3 Cis3:0.75 D3:0.25 E3:3 A3:0.75 H3:0.25 Cis4:3 H3:0.5 A3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Fis3:0.5 Gis3:0.5 A3:2 - Cis3:0.5 D3:0.5 E3:0.5 E3:0.5 Cis3:0.5 D3:0.5 E3:0.5 E3:0.5 Cis3:0.5 D3:0.5 E3:0.5 E3:0.5 A3:0.5 H3:0.5 Cis4 H3:0.5 A3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Fis3:0.5 Gis3:0.5 A3:0.5 A3:0.5 Gis3:0.5 Fis3:0.5 E3 Cis3:0.75 D3:0.25 E3:3 A3:0.75 H3:0.25 Cis4:3 H3:0.5 A3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Fis3:0.5 Gis3:0.5 A3:0.5 A3:0.5 Gis3:0.5 Fis3:0.5 E3 Cis3:0.75 D3:0.25 E3:3 A3:0.75 H3:0.25 Cis4:3 H3:0.5 A3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Fis3:0.5 Gis3:0.5 A3:2 - Cis3:0.5 D3:0.5 E3:0.5 E3:0.5 Cis3:0.5 D3:0.5 E3:0.5 E3:0.5 Cis3:0.5 D3:0.5 E3:0.5 E3:0.5 A3:0.5 H3:0.5 Cis4 H3:0.5 A3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Fis3:0.5 Gis3:0.5 A3:0.5 A3:0.5 Gis3:0.5 Fis3:0.5 E3 Cis3:0.75 D3:0.25 E3:3 A3:0.75 H3:0.25 Cis4:3 H3:0.5 A3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Fis3:0.5 Gis3:0.5 A3:0.5 A3:0.5 Gis3:0.5 Fis3:0.5 E3 Cis3:0.75 D3:0.25 E3:3 A3:0.75 H3:0.25 Cis4:3 H3:0.5 A3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Fis3:0.5 Gis3:0.5 A3:2 - Cis3:0.5 D3:0.5 E3:0.5 E3:0.5 Cis3:0.5 D3:0.5 E3:0.5 E3:0.5 Cis3:0.5 D3:0.5 E3:0.5 E3:0.5 A3:0.5 H3:0.5 Cis4 H3:0.5 A3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Fis3:0.5 Gis3:0.5 A3:0.5 A3:0.5 Gis3:0.5 Fis3:0.5 E3 Cis3:0.75 D3:0.25 E3:3 A3:0.75 H3:0.25 Cis4:3 H3:0.5 A3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Fis3:0.5 Gis3:0.5 A3:0.5 A3:0.5 Gis3:0.5 Fis3:0.5 E3 Cis3:0.75 D3:0.25 E3:3 A3:0.75 H3:0.25 Cis4:3 H3:0.5 A3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Gis3:0.5 Fis3:0.5 Gis3:0.5 A3:2 -}
+[A:4]Eine Seefahrt die ist lustig,
+[A:4]eine Seefahrt die ist schön,
+[A:1]denn da [E:3]kann man viele Leute
+[E:1]übers [A:3]Reling kotzen sehn.
+[A:4]Holerie, [A:4]Holero,
+[A:1]Holeria-ia [E:4]ia-ia holeria-ia [A:3]o.
+[A:4]Holerie, [A:4]Holero,
+[A:1]Holeria-ia [E:4]ia-ia holeria-ia [A:3]o.
+[A:4]Mit der Fleischbank schwer beladen,
+[A:4]schwankt der Moses über Deck,
+[A:1]doch das [E:3]Fleisch ist voller Maden,
+[E:1]läuft von [A:3]ganz alleine weg.
+[A:4]Holerie, [A:4]Holero,
+[A:1]Holeria-ia [E:4]ia-ia holeria-ia [A:3]o.
+[A:4]Holerie, [A:4]Holero,
+[A:1]Holeria-ia [E:4]ia-ia holeria-ia [A:3]o.
+[A:4]Und der Koch in der Kombüse
+[A:4]ist 'ne dicke fette Sau,
+[A:1]mit den [E:3]Händen im Gemüse
+[E:1]und den [A:3]Füssen im Kakau.
+[A:4]Holerie, [A:4]Holero,
+[A:1]Holeria-ia [E:4]ia-ia holeria-ia [A:3]o.
+[A:4]Holerie, [A:4]Holero,
+[A:1]Holeria-ia [E:4]ia-ia holeria-ia [A:3]o.
+[A:4]In des Schiffes tiefen Gründen
+[A:4]zwischen Kohlen ganz versteckt,
+[A:1]schläft ganz [E:3]wohlgemut der Heizer,
+[E:1]bis der [A:3]Maschinist ihn weckt.
+[A:4]Holerie, [A:4]Holero,
+[A:1]Holeria-ia [E:4]ia-ia holeria-ia [A:3]o.
+[A:4]Holerie, [A:4]Holero,
+[A:1]Holeria-ia [E:4]ia-ia holeria-ia [A:3]o.
+[A:4]Steh mal auf du dickes Luder,
+[A:4]steh mal auf du fettes Schwein,
+[A:1]nicht mal [E:3]Kohlen kannst du trimmen
+[E:1]aber [A:3]Heizer willst du sein.
+[A:4]Holerie, [A:4]Holero,
+[A:1]Holeria-ia [E:4]ia-ia holeria-ia [A:3]o.
+[A:4]Holerie, [A:4]Holero,
+[A:1]Holeria-ia [E:4]ia-ia holeria-ia [A:3]o.
+[A:4]Und er haut ihm auf die Fresse,
+[A:4]dass es nur so widerhallt,
+[A:1]dass er [E:3]eine Stubenfliege
+[E:1]für 'nen [A:3]Doppeldecker hält.
+[A:4]Holerie, [A:4]Holero,
+[A:1]Holeria-ia [E:4]ia-ia holeria-ia [A:3]o.
+[A:4]Holerie, [A:4]Holero,
+[A:1]Holeria-ia [E:4]ia-ia holeria-ia [A:3]o.
+[A:4]Und die kleinen, kleinen Möven,
+[A:4]sie erfüllen ihren Zweck,
+[A:1]denn sie [E:3]scheissen mit Vergnügen
+[E:1]auf das [A:3]frischgewaschne Deck.
+[A:4]Holerie, [A:4]Holero,
+[A:1]Holeria-ia [E:4]ia-ia holeria-ia [A:3]o.
+[A:4]Holerie, [A:4]Holero,
+[A:1]Holeria-ia [E:4]ia-ia holeria-ia [A:3]o.

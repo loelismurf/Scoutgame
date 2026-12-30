@@ -23,6 +23,8 @@ const STRUM: int = -1
 @export var page: int = 0
 ## true = nur für Leute, die das gedruckte Rondo besitzen (Antwort im Profil, E-161).
 @export var needs_printed_book: bool = false
+## true = nur bei «Mit Griffen» wählbar; notes spielt dort als leise Melodie mit.
+@export var chords_only: bool = false
 ## Mit Griffen: x = Schlag, y = Saite (0 = tiefe E-Saite … 5 = hohe e-Saite) oder STRUM.
 @export var strokes: PackedVector2Array = PackedVector2Array()
 ## Griffe (ChordData.id) und der Schlag, ab dem sie gelten.
@@ -34,6 +36,11 @@ const STRUM: int = -1
 ## Woher das Lied kommt und warum wir es verwenden dürfen.
 @export var source: String = ""
 @export var rights: String = ""
+
+
+## Kann man das Lied in diesem Modus spielen?
+func is_playable(with_chords: bool) -> bool:
+	return not strokes.is_empty() if with_chords else not notes.is_empty() and not chords_only
 
 
 ## Zeitpunkt eines Tons in Sekunden ab dem ersten Schlag.

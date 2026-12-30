@@ -193,7 +193,7 @@ func request_song(player_id: int, song_id: String, hit_count: int, with_chords: 
 	var state: PlayerState = _server.get_state(player_id)
 	var song: SongData = GameData.get_song(song_id)
 	var total: int = 0 if song == null else (song.strokes.size() if with_chords else song.notes.size())
-	if state == null or total == 0 or hit_count < 0 or hit_count > total:
+	if state == null or total == 0 or not song.is_playable(with_chords) or hit_count < 0 or hit_count > total:
 		return RequestResult.failure("Dieses Lied gibt es nicht.")
 	if not may_play_music(state, _server._is_near_group(player_id, SongSpot.GROUP), _server._is_near_station(player_id, "feuerstelle")):
 		return _server._fail(player_id, "Musik machst du an einem Feuer, mit deiner Gitarre.")
