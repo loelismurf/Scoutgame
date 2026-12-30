@@ -2045,3 +2045,13 @@ Vorlage für neue Einträge:
 - Alternativen: Plugin für den Stick (unnötig); feste Knöpfe für jede Aktion (zu viele auf einem Handy); die Minikarte unten lassen (liegt unter dem Daumen).
 - Folgen: Schritte T2 bis T6 im [Plan](../gameplay/touch-steuerung-plan.md). Android war erst für Phase 5+ vorgesehen (E-033 gilt weiter: eigene, vereinfachte Grafik).
 - Gemessen am 2026-12-30 auf einem Samsung S23 («Mittel»): läuft, aber GPU 100 % und CPU 90 %, das Handy wird sehr warm. Es braucht ein eigenes, sparsameres Profil fürs Handy, bevor T2 bis T6 kommen.
+
+## E-160: Eigenes Grafikprofil «Handy» mit 30 Bildern pro Sekunde
+
+- Datum: 2026-12-30
+- Entscheid (Entwickler): eigenes Profil, 30 Bilder pro Sekunde als Vorgabe. Grund ist die Messung auf dem Samsung S23 mit «Mittel» (E-159).
+- **30 statt 60:** Halb so viele Bilder heisst rund halb so viel Arbeit, also weniger Wärme und Akku. Das Ziel von 60 (E-101) gilt weiter am PC; am Handy bleibt 60 wählbar.
+- **Die Bildrate gehört neu zum Profil** (`fps_limit`), überschreibt aber nie eine selbst gewählte.
+- **Nur auf Handy und Tablet** (`mobile_only`), am PC mit `-- --touch`. Auf Android ist es der erste Start, auch auf Geräten ohne Vulkan (vorher «Mittel» oder «Niedrig»).
+- Alternativen: «Niedrig» nehmen (volle Auflösung, 60 Bilder); «Mittel» senken (trifft auch PCs).
+- Folgen: auf dem S23 nachmessen, dann Schritt T2 der Touch-Steuerung.

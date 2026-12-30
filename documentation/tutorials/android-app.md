@@ -48,13 +48,13 @@ Ohne Kabel: die APK auf das Handy kopieren und dort antippen. Android fragt, ob 
 
 1. **Menü → Einstellungen → Grafik:** Bildrate anzeigen einschalten.
 2. An drei Orten je eine Minute gehen, rennen und umsehen: am Bahnhof, mitten im Dorf und im Wald.
-3. Für «Mittel», «Niedrig» und «Sehr niedrig» aufschreiben: tiefste und übliche Bildrate, Ladezeit, ob das Handy heiss wird, und das Modell.
+3. Für «Handy» und «Mittel» aufschreiben: tiefste und übliche Bildrate, Ladezeit, ob das Handy heiss wird, und das Modell.
 4. Nach zehn Minuten nochmals hinschauen: Warme Handys werden langsamer.
 
 | Übliche Bildrate | Bedeutung |
 |---|---|
-| 60 | Ziel erreicht, weiter mit Schritt T2 |
-| 30 bis 60 | Spielbar; zuerst ein Profil fürs Handy einstellen |
+| ruhig 30 mit «Handy», Gerät höchstens lauwarm | Ziel erreicht, weiter mit Schritt T2 |
+| 30, aber das Gerät wird heiss | `data/graphics/handy.tres` weiter vereinfachen |
 | unter 30 | Zuerst die Grafik vereinfachen (E-033), sonst lohnen sich T2 bis T6 nicht |
 
 Diese Debug-APK ist etwas langsamer als eine fertige App.
@@ -71,7 +71,9 @@ Diese Debug-APK ist etwas langsamer als eine fertige App.
 |---|---|---|---|
 | 2026-12-30 | Samsung S23 | Mittel | Läuft. GPU 100 %, CPU 90 %, wird sehr warm, erhöhter Akkuverbrauch. Bildrate nicht notiert |
 
-«Mittel» ist damit fürs Handy zu schwer. Das S23 war 2023 ein Spitzengerät, einfachere Handys schaffen noch weniger. Nötig ist ein eigenes, sparsameres Profil (E-033).
+«Mittel» ist damit fürs Handy zu schwer. Das S23 war 2023 ein Spitzengerät, einfachere Handys schaffen noch weniger. Darum gibt es das sparsamere Profil [«Handy»](../architecture/grafikprofile.md#profil-handy-e-160) mit 30 Bildern pro Sekunde. Es ist noch auf keinem Handy gemessen.
+
+**Nach einem Update:** Das Spiel merkt sich das alte Profil. Auf einem Handy, das schon auf «Mittel» stand, einmal *Menü → Einstellungen → Grafik → Handy* wählen.
 
 ## Bekannt
 

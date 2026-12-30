@@ -39,9 +39,9 @@ const PROJECT_DRIVER: String = VULKAN
 const SECTION: String = "graphics"
 ## Abschnitt der einzeln geänderten Werte.
 const CUSTOM_SECTION: String = "graphics_custom"
-## Erster Start: dieses Profil auf Forward+ (PC bzw. Android), das dritte auf dem Compatibility-Renderer.
+## Erster Start: am PC «Hoch», mit dem Compatibility-Renderer «Niedrig», auf Handy und Tablet immer «Handy».
 const FIRST_START_PROFILE: String = "hoch"
-const FIRST_START_PROFILE_MOBILE: String = "mittel"
+const FIRST_START_PROFILE_MOBILE: String = "handy"
 const FIRST_START_PROFILE_COMPATIBILITY: String = "niedrig"
 ## Nachschärfen beim Auffüllen: 0 = stark, 2 = kaum.
 const FSR_SHARPNESS: float = 0.3
@@ -53,6 +53,12 @@ const SMOOTH_EDGES: String = "#define SMOOTH_EDGES\n"
 const FPS_CHOICES: Array[int] = [30, 40, 60, 75, 90, 120, 144, 165, 240, 0]
 ## Ab Werk 60: gleichmässige Bilder statt schwankender Bildrate, dazu weniger Lärm und Strom.
 const FIRST_FPS_LIMIT: int = 60
+
+## Profile fürs Handy anbieten? Am PC nur zum Ausprobieren (Start mit «-- --touch»).
+var shows_phone_profiles: bool = OS.has_feature("mobile") or InputMode.TOUCH_ARGUMENT in OS.get_cmdline_user_args():
+	set(value):
+		shows_phone_profiles = value
+		_profiles.clear()
 
 ## Für Tests: andere Dateien, damit die echten Einstellungen unberührt bleiben.
 var settings_path: String = SETTINGS_PATH
@@ -103,15 +109,16 @@ func profiles() -> Array[GraphicsProfile]:
 		for file: String in ResourceLoader.list_directory(PROFILES_DIR):
 			if file.ends_with(".tres"):
 				var profile := load(PROFILES_DIR + file) as GraphicsProfile
-				if is_offered(profile, OS.has_feature("mobile")):
+				if is_offered(profile, OS.has_feature("mobile"), shows_phone_profiles):
 					_profiles.append(profile)
 		_profiles.sort_custom(func(a: GraphicsProfile, b: GraphicsProfile) -> bool: return a.order < b.order)
 	return _profiles
 
 
-## Gibt es dieses Profil auf diesem Gerät? «Hoch», «Ultra» und «Max» zeigen die gescannte Natur und fehlen auf Android.
-static func is_offered(profile: GraphicsProfile, is_mobile: bool) -> bool:
-	return not (is_mobile and profile.desktop_only)
+## Gibt es dieses Profil auf diesem Gerät? «Hoch», «Ultra» und «Max» zeigen die gescannte Natur und fehlen auf Android,
+## «Handy» fehlt auf dem PC.
+static func is_offered(profile: GraphicsProfile, is_mobile: bool, with_phone_profiles: bool = is_mobile) -> bool:
+	return not (is_mobile and profile.desktop_only) and (with_phone_profiles or not profile.mobile_only)
 
 
 func find_profile(profile_id: String) -> GraphicsProfile:
@@ -212,24 +219,25 @@ func needs_restart() -> bool:
 
 ## Profil beim ersten Start, oder wenn es das gespeicherte hier nicht gibt.
 static func first_start_profile(renderer: String, is_mobile: bool) -> String:
-	if renderer == GraphicsProfile.COMPATIBILITY:
-		return FIRST_START_PROFILE_COMPATIBILITY
-	return FIRST_START_PROFILE_MOBILE if is_mobile else FIRST_START_PROFILE
+	if is_mobile:
+		return FIRST_START_PROFILE_MOBILE
+	return FIRST_START_PROFILE_COMPATIBILITY if renderer == GraphicsProfile.COMPATIBILITY else FIRST_START_PROFILE
 
 
 ## Liest die Einstellungen (ohne Datei: Profil passend zum laufenden Renderer) und wendet sie an.
 func load_settings() -> void:
 	var file: ConfigFile = ConfigFile.new()
-	var has_file: bool = file.load(settings_path) == OK
+	file.load(settings_path)  # fehlt sie, gelten überall die Vorgaben
 	var fallback: String = first_start_profile(running_renderer(), OS.has_feature("mobile"))
 	var wanted: String = String(file.get_value(SECTION, "profile", fallback))
 	_custom.clear()
 	if file.has_section(CUSTOM_SECTION):
 		for property: String in file.get_section_keys(CUSTOM_SECTION):
 			_store_custom(property, file.get_value(CUSTOM_SECTION, property))
-	_build_profile(wanted if find_profile(wanted) != null else fallback)
+	var is_known: bool = find_profile(wanted) != null
+	_build_profile(wanted if is_known else fallback)
 	resolution_scale = clampf(float(file.get_value(SECTION, "resolution_scale", _profile.resolution_scale)), 0.5, 1.0)
-	max_fps = maxi(int(file.get_value(SECTION, "fps_limit", FIRST_FPS_LIMIT)), 0)
+	max_fps = maxi(int(file.get_value(SECTION, "fps_limit", _suggested_fps(_profile))), 0)
 	vsync = bool(file.get_value(SECTION, "vsync", true))
 	show_fps = bool(file.get_value(SECTION, "show_fps", false))
 	show_minimap = bool(file.get_value(SECTION, "show_minimap", true))
@@ -238,8 +246,9 @@ func load_settings() -> void:
 	driver = String(file.get_value(SECTION, "driver", PROJECT_DRIVER))
 	if not driver in DRIVERS:
 		driver = PROJECT_DRIVER
-	if not has_file:
+	if not is_known:  # Auflösung und Bildrate gehörten zum fehlenden Profil
 		resolution_scale = _profile.resolution_scale
+		max_fps = _suggested_fps(_profile)
 	apply()
 
 
@@ -263,16 +272,23 @@ func save_settings() -> void:
 	_write_renderer_override()
 
 
-## Profil wählen. Verwirft einzeln geänderte Werte und übernimmt die vorgeschlagene Auflösung; speichert und wendet sofort an.
+## Profil wählen. Verwirft einzeln geänderte Werte und übernimmt die vorgeschlagene Auflösung und Bildrate; speichert und wendet sofort an.
 func set_profile(profile_id: String) -> void:
 	var profile: GraphicsProfile = find_profile(profile_id)
 	if profile == null:
 		push_warning("Graphics: Profil «%s» gibt es nicht." % profile_id)
 		return
+	# Eine selbst gewählte Bildrate bleibt. Der Vorschlag des alten Profils (30 beim Handy) geht mit ihm.
+	if profile.fps_limit > 0 or (_profile.fps_limit > 0 and max_fps == _profile.fps_limit):
+		max_fps = _suggested_fps(profile)
 	_custom.clear()
 	_build_profile(profile_id)
 	resolution_scale = profile.resolution_scale
 	_changed()
+
+
+static func _suggested_fps(profile: GraphicsProfile) -> int:
+	return profile.fps_limit if profile.fps_limit > 0 else FIRST_FPS_LIMIT
 
 
 func set_resolution_scale(value: float) -> void:

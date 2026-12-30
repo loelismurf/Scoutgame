@@ -12,10 +12,12 @@ const COMPATIBILITY: String = "gl_compatibility"
 @export var id: String = ""
 @export var display_name: String = ""
 @export_multiline var description: String = ""
-## Reihenfolge in der Auswahl (0 = niedrigstes Profil).
+## Reihenfolge in der Auswahl (0 = niedrigstes Profil, -1 steht zuoberst).
 @export var order: int = 0
 ## Nur auf dem PC wählbar, nicht auf Handy und Tablet (Android).
 @export var desktop_only: bool = false
+## Nur auf Handy und Tablet wählbar. Am PC zum Ausprobieren: Spiel mit «-- --touch» starten.
+@export var mobile_only: bool = false
 ## Renderer: forward_plus oder gl_compatibility. Ein Wechsel wirkt erst nach einem Neustart.
 @export_enum("forward_plus", "gl_compatibility") var renderer: String = FORWARD_PLUS
 
@@ -126,6 +128,8 @@ const COMPATIBILITY: String = "gl_compatibility"
 @export var taa: bool = false
 ## Vorgeschlagene Render-Auflösung (1.0 = volle Auflösung). Der Spieler kann sie selbst ändern.
 @export_range(0.5, 1.0, 0.05) var resolution_scale: float = 1.0
+## Vorgeschlagene Bildrate. 0 = kein Vorschlag, die Wahl des Spielers bleibt. Er kann sie immer selbst ändern.
+@export_range(0, 240) var fps_limit: int = 0
 ## Höchstens so viele Bildzeilen rechnet die Grafikkarte für die 3D-Welt; grössere Bildschirme (2K, 4K) füllt FSR scharf auf.
 ## Fenster, Schrift und Symbole haben immer die volle Auflösung. 0 = keine Grenze. Der Spieler kann die Grenze ausschalten.
 @export_range(0, 4320, 90, "suffix:px") var sharp_lines: int = 0

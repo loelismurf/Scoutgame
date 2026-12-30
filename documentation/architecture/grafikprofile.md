@@ -7,6 +7,7 @@ Technik: [E-023](entscheidungen.md).
 
 | Profil | Renderer | Sichtweite | Bewuchs | Kleinkram am Boden | Schatten | Effekte | Kantenglättung |
 |---|---|---|---|---|---|---|---|
+| **Handy** (nur Handy und Tablet, dort Standard) | Mobile | 280 m | 45 % | bis 30 m | 1 Stufe, 45 m | – | FXAA (Auflösung 70 %, 30 Bilder pro Sekunde) |
 | **Sehr niedrig** | Compatibility | 200 m | 30 % | bis 22 m | aus | – | – (Auflösung 75 %) |
 | **Niedrig** | Compatibility | 300 m | 50 % | bis 38 m | 1 Stufe, 60 m | – | MSAA 2× |
 | **Mittel** | Forward+ | 450 m | 75 % | bis 55 m | 2 Stufen, 100 m | Umgebungsverdeckung, Leuchten | FXAA |
@@ -17,6 +18,27 @@ Technik: [E-023](entscheidungen.md).
 **Schöne Grafik** gibt es ab «Hoch», «Mittel» und tiefer sind vereinfacht (E-113). «Hoch», «Ultra» und «Max» fehlen auf Android (`desktop_only`).
 «Ultra» ist für Karten wie die RTX 3060 gedacht, «Max» etwa ab RTX 4070. Was die drei zusätzlich zeigen:
 [Umgebung ab Hoch](../grafik/ultra-umgebung.md).
+
+### Profil «Handy» (E-160)
+
+«Mittel» brachte ein Samsung S23 an die Grenze (GPU 100 %, CPU 90 %, sehr warm). «Handy» zeichnet weniger und halb so oft:
+
+- **30 Bilder pro Sekunde:** `fps_limit` im Profil. Wer selbst eine Bildrate wählt, behält sie. Wechselt man weg, gilt wieder 60.
+- **70 % Auflösung für die 3D-Welt:** Schrift und Knöpfe bleiben scharf. FSR gibt es im Mobile-Renderer nicht, das Bild wird einfach vergrössert.
+- **Am PC ansehen:** Spiel mit `-- --touch` starten und im Fenster «Grafik» wählen. Ohne `--touch` fehlt das Profil (`mobile_only`).
+- **Werte ändern:** `data/graphics/handy.tres`. Am meisten bringen `resolution_scale`, `view_distance`, `shadow_distance` und `cover_distance`.
+
+Am PC verglichen (2026-12-30, RTX 3060 mit Mobile-Renderer, 2340 × 1080, ohne Grenze, am Rand von Lindwil stehend). Nebenbei lief ein anderes Programm mit
+Grafiklast, darum zählt nur das Verhältnis:
+
+| Pro Bild | Mittel | Handy |
+|---|---|---|
+| Zeit der Grafikkarte | 8,4 ms | 3,9 ms |
+| Zeichnen auf dem Prozessor | 3,7 ms | 1,9 ms |
+| Zeichenaufrufe | 1656 | 1058 |
+
+Auf einem Handy ist «Handy» noch nicht gemessen. Selbst messen:
+`godot --path . --rendering-method mobile --resolution 2340x1080 res://tests/run_probe.tscn -- --touch --grafik=handy --sekunden=12 --grenze=0`
 
 ### Genauigkeit der Menschen (E-115)
 
@@ -85,7 +107,7 @@ Zonen mit Bäumen und Häusern geladen werden. Gras und Blumen haben zusätzlich
 stehend / mit 25 m/s durch die Welt): Sehr niedrig 704 / 740 Bilder pro Sekunde, Niedrig 453 / 485, Hoch 161 / 156, Ultra 76 / 69.
 «Mittel» ist nicht gemessen. Aktuelle Werte für Hoch und Ultra: [Umgebung im Profil Ultra](../grafik/ultra-umgebung.md#bildrate).
 
-**Erster Start:** «Hoch», auf Android «Mittel» – oder «Niedrig», wenn Godot nur den Compatibility-Renderer starten konnte.
+**Erster Start:** «Hoch», auf Handy und Tablet «Handy». Am PC «Niedrig», wenn Godot nur den Compatibility-Renderer starten konnte.
 
 ## Alles einzeln einstellbar (E-101)
 
@@ -99,7 +121,7 @@ eigenen Werte ebenfalls weg.
 
 ## Bildratengrenze (E-101)
 
-Voreingestellt sind höchstens 60 Bilder pro Sekunde, zur Wahl stehen 30 bis 240 oder unbegrenzt. Mit V-Sync passt `Graphics.engine_limit()` die
+Voreingestellt sind höchstens 60 Bilder pro Sekunde (Profil «Handy»: 30), zur Wahl stehen 30 bis 240 oder unbegrenzt. Mit V-Sync passt `Graphics.engine_limit()` die
 Zahl an den Bildschirm an, weil sonst manche Bilder doppelt so lange stehen wie andere:
 
 | Bildschirm | 60 Hz | 75 Hz | 100 Hz | 120 Hz | 144 Hz | 165 Hz | 240 Hz |

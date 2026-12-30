@@ -61,8 +61,26 @@ func test_scanned_profiles_are_only_offered_on_pcs() -> void:
 func test_first_start_profiles_exist() -> void:
 	assert_not_null(Graphics.find_profile(Graphics.FIRST_START_PROFILE))
 	assert_not_null(Graphics.find_profile(Graphics.FIRST_START_PROFILE_COMPATIBILITY))
-	var on_phone: String = Graphics.first_start_profile(GraphicsProfile.FORWARD_PLUS, true)
-	assert_true(Graphics.is_offered(Graphics.find_profile(on_phone), true), "auf Android gibt es das Startprofil")
+	for renderer: String in ["mobile", GraphicsProfile.COMPATIBILITY]:
+		assert_eq(Graphics.first_start_profile(renderer, true), "handy", renderer)
+
+
+## «Handy» gibt es nur auf Handy und Tablet, und es braucht überall höchstens so viel wie «Mittel».
+func test_phone_profile_is_lighter_than_medium() -> void:
+	var phone: GraphicsProfile = load("res://data/graphics/handy.tres")
+	var medium: GraphicsProfile = Graphics.find_profile("mittel")
+	assert_true(Graphics.is_offered(phone, true), "auf Android")
+	assert_false(Graphics.is_offered(phone, false), "am PC")
+	assert_true(Graphics.is_offered(phone, false, true), "am PC mit --touch")
+	assert_eq(phone.fps_limit, 30)
+	assert_true(phone.fps_limit in Graphics.FPS_CHOICES, "im Fenster wählbar")
+	for value: StringName in [&"view_distance", &"vegetation_density", &"cover_distance", &"shadow_distance", &"shadow_splits",
+			&"shadow_atlas_size", &"figure_detail", &"effects_amount", &"resolution_scale"]:
+		assert_lt(float(phone.get(value)), float(medium.get(value)), value)
+	assert_false(phone.scanned_nature or phone.ssao or phone.glow or phone.volumetric_fog, "keine teuren Effekte")
+	for option: GraphicsOption in GraphicsOptionList.main().options:
+		if option.is_slider():
+			assert_between(float(phone.get(option.property)), option.lowest, option.highest, option.property)
 
 
 func test_project_renderer_constant_matches_project_file() -> void:
@@ -78,8 +96,8 @@ func test_project_renderer_constant_matches_project_file() -> void:
 
 ## Das Fenster «Grafik» zeigt jeden Wert des Profils; neue Werte brauchen einen Eintrag in graphics_options.tres.
 func test_every_profile_value_can_be_changed() -> void:
-	# earth_tint gehört zur gescannten Natur, resolution_scale hat einen eigenen Regler.
-	var fixed: Array[String] = ["id", "display_name", "description", "order", "desktop_only", "earth_tint", "resolution_scale"]
+	# earth_tint gehört zur gescannten Natur, resolution_scale und fps_limit haben eigene Regler.
+	var fixed: Array[String] = ["id", "display_name", "description", "order", "desktop_only", "mobile_only", "earth_tint", "resolution_scale", "fps_limit"]
 	for entry: Dictionary in (GraphicsProfile as Script).get_script_property_list():
 		if entry.usage & PROPERTY_USAGE_STORAGE and entry.name not in fixed:
 			assert_not_null(GraphicsOptionList.main().find(entry.name), "%s fehlt in graphics_options.tres" % entry.name)
