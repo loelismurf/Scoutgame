@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bokh42y5o7ycm"
 path.bptc="res://.godot/imported/tinker.png-b72b7b4909a6c314aa47932540ef447c.bptc.ctex"
+path.astc="res://.godot/imported/tinker.png-b72b7b4909a6c314aa47932540ef447c.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/horses/tinker.png"
-dest_files=["res://.godot/imported/tinker.png-b72b7b4909a6c314aa47932540ef447c.bptc.ctex"]
+dest_files=["res://.godot/imported/tinker.png-b72b7b4909a6c314aa47932540ef447c.bptc.ctex", "res://.godot/imported/tinker.png-b72b7b4909a6c314aa47932540ef447c.astc.ctex"]
 
 [params]
 

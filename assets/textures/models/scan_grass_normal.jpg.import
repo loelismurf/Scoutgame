@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ca4sue6yete72"
 path.bptc="res://.godot/imported/scan_grass_normal.jpg-e9bc6bccb056a7c93290b75ba5424f65.bptc.ctex"
+path.astc="res://.godot/imported/scan_grass_normal.jpg-e9bc6bccb056a7c93290b75ba5424f65.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/scan_grass_normal.jpg"
-dest_files=["res://.godot/imported/scan_grass_normal.jpg-e9bc6bccb056a7c93290b75ba5424f65.bptc.ctex"]
+dest_files=["res://.godot/imported/scan_grass_normal.jpg-e9bc6bccb056a7c93290b75ba5424f65.bptc.ctex", "res://.godot/imported/scan_grass_normal.jpg-e9bc6bccb056a7c93290b75ba5424f65.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b72h72wpkjvgo"
 path.bptc="res://.godot/imported/angelrute.png-fafabe8ea1b6e1bd1cc37b640ffde085.bptc.ctex"
+path.astc="res://.godot/imported/angelrute.png-fafabe8ea1b6e1bd1cc37b640ffde085.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/angelrute.png"
-dest_files=["res://.godot/imported/angelrute.png-fafabe8ea1b6e1bd1cc37b640ffde085.bptc.ctex"]
+dest_files=["res://.godot/imported/angelrute.png-fafabe8ea1b6e1bd1cc37b640ffde085.bptc.ctex", "res://.godot/imported/angelrute.png-fafabe8ea1b6e1bd1cc37b640ffde085.astc.ctex"]
 
 [params]
 

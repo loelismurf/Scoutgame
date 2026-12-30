@@ -152,6 +152,37 @@ func test_each_side_of_the_skirt_follows_its_leg() -> void:
 	assert_gt(absf(sides[0] - sides[1]), 0.5, "Ein Bein ist vorn, das andere hinten: %s" % str(sides))
 
 
+# Röcke hängen an der Hüfte. Der Shader bekommt die Haltung der Beine und legt den Stoff vorn auf das vordere Bein.
+func test_skirts_get_the_pose_of_the_legs() -> void:
+	var figure: PlayerVisual = _figure()
+	(figure.get_node("Animator") as FigureAnimator).set_physics_process(false)
+	var player := figure.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+	var skeleton := figure.get_node(PlayerVisual.SKELETON_PATH) as Skeleton3D
+	for garment: GarmentData in GameData.get_garments_for(&"unterteil"):
+		if not PlayerVisual.SKIRT_SHORTS in garment.get_mesh_names():
+			assert_false("rock" in garment.id, "Unter %s gehört die kurze Hose" % garment.id)
+			continue
+		figure.look = CharacterLook.from_dict({"garments": {"unterteil": garment.id}, "colors": {"unterteil": 5}})
+		assert_true(_mesh(figure, PlayerVisual.SKIRT_SHORTS).visible, garment.id)
+		var seen: Array[float] = []
+		for moment: float in [0.05, 0.17, 0.29, 0.41]:
+			player.play("run", 0.0)
+			player.seek(moment, true)
+			player.pause()
+			await wait_process_frames(2)
+			var skirt := _mesh(figure, garment.id).material_override as ShaderMaterial
+			var ahead: float = skirt.get_shader_parameter(&"left_ahead")
+			var left: Vector3 = skeleton.get_bone_global_pose(skeleton.find_bone("LeftLowerLeg")).origin
+			var right: Vector3 = skeleton.get_bone_global_pose(skeleton.find_bone("RightLowerLeg")).origin
+			if absf(left.z - right.z) > 0.15:
+				assert_eq(signf(ahead), signf(right.z - left.z), "%s bei %.2f s: das vordere Bein" % [garment.id, moment])
+			assert_eq((skirt.get_shader_parameter(&"leg_points") as PackedVector4Array).size(), 6)
+			seen.append(ahead)
+		assert_gt(seen.max() - seen.min(), 0.5, garment.id + ": beide Beine sind einmal vorn")
+	figure.look = CharacterLook.from_dict({"garments": {"unterteil": "jeans"}})
+	assert_false(_mesh(figure, PlayerVisual.SKIRT_SHORTS).visible, "unter Hosen braucht es sie nicht")
+
+
 func test_figures_have_their_own_colors() -> void:
 	var first: PlayerVisual = _figure()
 	var second: PlayerVisual = _figure()

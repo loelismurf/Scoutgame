@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cmxj6hmuivips"
 path.bptc="res://.godot/imported/mundharmonika.png-5a7c9790717fba9dc947aeea5f722485.bptc.ctex"
+path.astc="res://.godot/imported/mundharmonika.png-5a7c9790717fba9dc947aeea5f722485.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/mundharmonika.png"
-dest_files=["res://.godot/imported/mundharmonika.png-5a7c9790717fba9dc947aeea5f722485.bptc.ctex"]
+dest_files=["res://.godot/imported/mundharmonika.png-5a7c9790717fba9dc947aeea5f722485.bptc.ctex", "res://.godot/imported/mundharmonika.png-5a7c9790717fba9dc947aeea5f722485.astc.ctex"]
 
 [params]
 

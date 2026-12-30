@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://da2c3lmkh2tey"
 path.bptc="res://.godot/imported/beeren.png-33b5ce8542ebfd0dfda432c636086350.bptc.ctex"
+path.astc="res://.godot/imported/beeren.png-33b5ce8542ebfd0dfda432c636086350.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/beeren.png"
-dest_files=["res://.godot/imported/beeren.png-33b5ce8542ebfd0dfda432c636086350.bptc.ctex"]
+dest_files=["res://.godot/imported/beeren.png-33b5ce8542ebfd0dfda432c636086350.bptc.ctex", "res://.godot/imported/beeren.png-33b5ce8542ebfd0dfda432c636086350.astc.ctex"]
 
 [params]
 

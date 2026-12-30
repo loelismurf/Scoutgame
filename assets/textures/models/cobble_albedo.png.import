@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://vgnygetkuat"
 path.bptc="res://.godot/imported/cobble_albedo.png-f61e51b363eda93ac5e751e894e48a21.bptc.ctex"
+path.astc="res://.godot/imported/cobble_albedo.png-f61e51b363eda93ac5e751e894e48a21.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/cobble_albedo.png"
-dest_files=["res://.godot/imported/cobble_albedo.png-f61e51b363eda93ac5e751e894e48a21.bptc.ctex"]
+dest_files=["res://.godot/imported/cobble_albedo.png-f61e51b363eda93ac5e751e894e48a21.bptc.ctex", "res://.godot/imported/cobble_albedo.png-f61e51b363eda93ac5e751e894e48a21.astc.ctex"]
 
 [params]
 

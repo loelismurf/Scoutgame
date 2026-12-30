@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://gn8qbgqth3dl"
 path.bptc="res://.godot/imported/hebel_ast.png-3d1e338143e1d46f619a3d3fb9565f8a.bptc.ctex"
+path.astc="res://.godot/imported/hebel_ast.png-3d1e338143e1d46f619a3d3fb9565f8a.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/hebel_ast.png"
-dest_files=["res://.godot/imported/hebel_ast.png-3d1e338143e1d46f619a3d3fb9565f8a.bptc.ctex"]
+dest_files=["res://.godot/imported/hebel_ast.png-3d1e338143e1d46f619a3d3fb9565f8a.bptc.ctex", "res://.godot/imported/hebel_ast.png-3d1e338143e1d46f619a3d3fb9565f8a.astc.ctex"]
 
 [params]
 

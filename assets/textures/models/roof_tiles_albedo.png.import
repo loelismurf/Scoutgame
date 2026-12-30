@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://d12t4jtdi5yvx"
 path.bptc="res://.godot/imported/roof_tiles_albedo.png-c5e6ea25065a74be011f7ee1108ae198.bptc.ctex"
+path.astc="res://.godot/imported/roof_tiles_albedo.png-c5e6ea25065a74be011f7ee1108ae198.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/roof_tiles_albedo.png"
-dest_files=["res://.godot/imported/roof_tiles_albedo.png-c5e6ea25065a74be011f7ee1108ae198.bptc.ctex"]
+dest_files=["res://.godot/imported/roof_tiles_albedo.png-c5e6ea25065a74be011f7ee1108ae198.bptc.ctex", "res://.godot/imported/roof_tiles_albedo.png-c5e6ea25065a74be011f7ee1108ae198.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bl33gwoi1jfu4"
 path.bptc="res://.godot/imported/slate_orm.png-0e58837fcc22683155edd1a0e256a4cf.bptc.ctex"
+path.astc="res://.godot/imported/slate_orm.png-0e58837fcc22683155edd1a0e256a4cf.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/slate_orm.png"
-dest_files=["res://.godot/imported/slate_orm.png-0e58837fcc22683155edd1a0e256a4cf.bptc.ctex"]
+dest_files=["res://.godot/imported/slate_orm.png-0e58837fcc22683155edd1a0e256a4cf.bptc.ctex", "res://.godot/imported/slate_orm.png-0e58837fcc22683155edd1a0e256a4cf.astc.ctex"]
 
 [params]
 

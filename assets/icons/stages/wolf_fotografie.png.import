@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dsdvx65eod2ar"
 path.bptc="res://.godot/imported/wolf_fotografie.png-e3955666da638e311aaa95a8c523d116.bptc.ctex"
+path.astc="res://.godot/imported/wolf_fotografie.png-e3955666da638e311aaa95a8c523d116.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/wolf_fotografie.png"
-dest_files=["res://.godot/imported/wolf_fotografie.png-e3955666da638e311aaa95a8c523d116.bptc.ctex"]
+dest_files=["res://.godot/imported/wolf_fotografie.png-e3955666da638e311aaa95a8c523d116.bptc.ctex", "res://.godot/imported/wolf_fotografie.png-e3955666da638e311aaa95a8c523d116.astc.ctex"]
 
 [params]
 

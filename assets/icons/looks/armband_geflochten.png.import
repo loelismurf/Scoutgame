@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b881kipasfh3i"
 path.bptc="res://.godot/imported/armband_geflochten.png-9512e43eefb6568c0da51c2a1a602a7d.bptc.ctex"
+path.astc="res://.godot/imported/armband_geflochten.png-9512e43eefb6568c0da51c2a1a602a7d.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/looks/armband_geflochten.png"
-dest_files=["res://.godot/imported/armband_geflochten.png-9512e43eefb6568c0da51c2a1a602a7d.bptc.ctex"]
+dest_files=["res://.godot/imported/armband_geflochten.png-9512e43eefb6568c0da51c2a1a602a7d.bptc.ctex", "res://.godot/imported/armband_geflochten.png-9512e43eefb6568c0da51c2a1a602a7d.astc.ctex"]
 
 [params]
 

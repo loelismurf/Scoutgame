@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bfqvd21uewhq2"
 path.bptc="res://.godot/imported/pfadi_astronomie.png-cda0dcaa69eaa8d58c7ad789a05182cf.bptc.ctex"
+path.astc="res://.godot/imported/pfadi_astronomie.png-cda0dcaa69eaa8d58c7ad789a05182cf.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/pfadi_astronomie.png"
-dest_files=["res://.godot/imported/pfadi_astronomie.png-cda0dcaa69eaa8d58c7ad789a05182cf.bptc.ctex"]
+dest_files=["res://.godot/imported/pfadi_astronomie.png-cda0dcaa69eaa8d58c7ad789a05182cf.bptc.ctex", "res://.godot/imported/pfadi_astronomie.png-cda0dcaa69eaa8d58c7ad789a05182cf.astc.ctex"]
 
 [params]
 

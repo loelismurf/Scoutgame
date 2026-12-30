@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bjvwy38kwrirl"
 path.bptc="res://.godot/imported/wolf_lagerleben.png-83959bc3afb58dab6cef889b8acaf15f.bptc.ctex"
+path.astc="res://.godot/imported/wolf_lagerleben.png-83959bc3afb58dab6cef889b8acaf15f.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/wolf_lagerleben.png"
-dest_files=["res://.godot/imported/wolf_lagerleben.png-83959bc3afb58dab6cef889b8acaf15f.bptc.ctex"]
+dest_files=["res://.godot/imported/wolf_lagerleben.png-83959bc3afb58dab6cef889b8acaf15f.bptc.ctex", "res://.godot/imported/wolf_lagerleben.png-83959bc3afb58dab6cef889b8acaf15f.astc.ctex"]
 
 [params]
 

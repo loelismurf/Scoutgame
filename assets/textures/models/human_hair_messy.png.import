@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://5kkcpevordnn"
 path.bptc="res://.godot/imported/human_hair_messy.png-964472a75813d26c9b090d7078ce4f9b.bptc.ctex"
+path.astc="res://.godot/imported/human_hair_messy.png-964472a75813d26c9b090d7078ce4f9b.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/human_hair_messy.png"
-dest_files=["res://.godot/imported/human_hair_messy.png-964472a75813d26c9b090d7078ce4f9b.bptc.ctex"]
+dest_files=["res://.godot/imported/human_hair_messy.png-964472a75813d26c9b090d7078ce4f9b.bptc.ctex", "res://.godot/imported/human_hair_messy.png-964472a75813d26c9b090d7078ce4f9b.astc.ctex"]
 
 [params]
 

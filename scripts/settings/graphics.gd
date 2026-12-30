@@ -64,7 +64,7 @@ var max_fps: int = FIRST_FPS_LIMIT
 var vsync: bool = true
 ## Bildrate oben rechts anzeigen?
 var show_fps: bool = false
-## Minikarte unten rechts anzeigen?
+## Minikarte anzeigen?
 var show_minimap: bool = true
 ## Gewünschter Grafiktreiber (DRIVERS). Welcher gerade läuft, sagt running_driver().
 var driver: String = PROJECT_DRIVER
@@ -205,8 +205,9 @@ func driver_was_refused() -> bool:
 
 
 ## Das gewählte Profil braucht einen anderen Renderer als den laufenden → Neustart nötig.
+## Handys haben ihren eigenen (rendering_method.mobile). Den wechselt kein Profil, also hilft dort auch kein Neustart.
 func needs_restart() -> bool:
-	return _profile != null and _profile.renderer != running_renderer()
+	return not OS.has_feature("mobile") and _profile != null and _profile.renderer != running_renderer()
 
 
 ## Profil beim ersten Start, oder wenn es das gespeicherte hier nicht gibt.

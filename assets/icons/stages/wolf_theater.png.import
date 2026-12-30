@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bbeagmx63undr"
 path.bptc="res://.godot/imported/wolf_theater.png-acfc55179073035f925777b52e3f015c.bptc.ctex"
+path.astc="res://.godot/imported/wolf_theater.png-acfc55179073035f925777b52e3f015c.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/wolf_theater.png"
-dest_files=["res://.godot/imported/wolf_theater.png-acfc55179073035f925777b52e3f015c.bptc.ctex"]
+dest_files=["res://.godot/imported/wolf_theater.png-acfc55179073035f925777b52e3f015c.bptc.ctex", "res://.godot/imported/wolf_theater.png-acfc55179073035f925777b52e3f015c.astc.ctex"]
 
 [params]
 

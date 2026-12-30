@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://doqlopdorbccp"
 path.bptc="res://.godot/imported/npc_mia.png-85bf55b2de0492631411495859c4a549.bptc.ctex"
+path.astc="res://.godot/imported/npc_mia.png-85bf55b2de0492631411495859c4a549.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/npc_mia.png"
-dest_files=["res://.godot/imported/npc_mia.png-85bf55b2de0492631411495859c4a549.bptc.ctex"]
+dest_files=["res://.godot/imported/npc_mia.png-85bf55b2de0492631411495859c4a549.bptc.ctex", "res://.godot/imported/npc_mia.png-85bf55b2de0492631411495859c4a549.astc.ctex"]
 
 [params]
 

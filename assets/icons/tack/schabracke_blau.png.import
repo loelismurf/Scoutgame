@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://xrhvcwmj2jw2"
 path.bptc="res://.godot/imported/schabracke_blau.png-616192a6d9fbe2804aa5a5a2a561dac5.bptc.ctex"
+path.astc="res://.godot/imported/schabracke_blau.png-616192a6d9fbe2804aa5a5a2a561dac5.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/schabracke_blau.png"
-dest_files=["res://.godot/imported/schabracke_blau.png-616192a6d9fbe2804aa5a5a2a561dac5.bptc.ctex"]
+dest_files=["res://.godot/imported/schabracke_blau.png-616192a6d9fbe2804aa5a5a2a561dac5.bptc.ctex", "res://.godot/imported/schabracke_blau.png-616192a6d9fbe2804aa5a5a2a561dac5.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bjm5l1y7kc7xn"
 path.bptc="res://.godot/imported/putzkasten.png-c13e532d5c268e6ec140e664bd199ce2.bptc.ctex"
+path.astc="res://.godot/imported/putzkasten.png-c13e532d5c268e6ec140e664bd199ce2.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/putzkasten.png"
-dest_files=["res://.godot/imported/putzkasten.png-c13e532d5c268e6ec140e664bd199ce2.bptc.ctex"]
+dest_files=["res://.godot/imported/putzkasten.png-c13e532d5c268e6ec140e664bd199ce2.bptc.ctex", "res://.godot/imported/putzkasten.png-c13e532d5c268e6ec140e664bd199ce2.astc.ctex"]
 
 [params]
 

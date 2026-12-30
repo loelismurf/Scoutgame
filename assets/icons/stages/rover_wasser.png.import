@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bkip1rcultfvq"
 path.bptc="res://.godot/imported/rover_wasser.png-cffa73755a506153fc0f3e89c91c2bee.bptc.ctex"
+path.astc="res://.godot/imported/rover_wasser.png-cffa73755a506153fc0f3e89c91c2bee.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/rover_wasser.png"
-dest_files=["res://.godot/imported/rover_wasser.png-cffa73755a506153fc0f3e89c91c2bee.bptc.ctex"]
+dest_files=["res://.godot/imported/rover_wasser.png-cffa73755a506153fc0f3e89c91c2bee.bptc.ctex", "res://.godot/imported/rover_wasser.png-cffa73755a506153fc0f3e89c91c2bee.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bmxvx2v1ppwu"
 path.bptc="res://.godot/imported/pio_uebermittlung.png-1d10c4c962b144156c35f58cee0a612d.bptc.ctex"
+path.astc="res://.godot/imported/pio_uebermittlung.png-1d10c4c962b144156c35f58cee0a612d.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/pio_uebermittlung.png"
-dest_files=["res://.godot/imported/pio_uebermittlung.png-1d10c4c962b144156c35f58cee0a612d.bptc.ctex"]
+dest_files=["res://.godot/imported/pio_uebermittlung.png-1d10c4c962b144156c35f58cee0a612d.bptc.ctex", "res://.godot/imported/pio_uebermittlung.png-1d10c4c962b144156c35f58cee0a612d.astc.ctex"]
 
 [params]
 

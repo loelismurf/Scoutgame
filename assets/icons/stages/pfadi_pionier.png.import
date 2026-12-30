@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://wkagmwc66bb1"
 path.bptc="res://.godot/imported/pfadi_pionier.png-5c7845c5d7fb366fd837af305b90b4dd.bptc.ctex"
+path.astc="res://.godot/imported/pfadi_pionier.png-5c7845c5d7fb366fd837af305b90b4dd.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/pfadi_pionier.png"
-dest_files=["res://.godot/imported/pfadi_pionier.png-5c7845c5d7fb366fd837af305b90b4dd.bptc.ctex"]
+dest_files=["res://.godot/imported/pfadi_pionier.png-5c7845c5d7fb366fd837af305b90b4dd.bptc.ctex", "res://.godot/imported/pfadi_pionier.png-5c7845c5d7fb366fd837af305b90b4dd.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://boo7y3t0g3gnn"
 path.bptc="res://.godot/imported/harz.png-5dd99df3e6f04503d110a0cf3ebf43d6.bptc.ctex"
+path.astc="res://.godot/imported/harz.png-5dd99df3e6f04503d110a0cf3ebf43d6.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/harz.png"
-dest_files=["res://.godot/imported/harz.png-5dd99df3e6f04503d110a0cf3ebf43d6.bptc.ctex"]
+dest_files=["res://.godot/imported/harz.png-5dd99df3e6f04503d110a0cf3ebf43d6.bptc.ctex", "res://.godot/imported/harz.png-5dd99df3e6f04503d110a0cf3ebf43d6.astc.ctex"]
 
 [params]
 

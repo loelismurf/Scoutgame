@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b1pa2c5b1givn"
 path.bptc="res://.godot/imported/reithelm.png-13822df6f394ad0dd52f10302180ecbe.bptc.ctex"
+path.astc="res://.godot/imported/reithelm.png-13822df6f394ad0dd52f10302180ecbe.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/reithelm.png"
-dest_files=["res://.godot/imported/reithelm.png-13822df6f394ad0dd52f10302180ecbe.bptc.ctex"]
+dest_files=["res://.godot/imported/reithelm.png-13822df6f394ad0dd52f10302180ecbe.bptc.ctex", "res://.godot/imported/reithelm.png-13822df6f394ad0dd52f10302180ecbe.astc.ctex"]
 
 [params]
 

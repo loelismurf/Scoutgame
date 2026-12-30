@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://nwx800mgbg3p"
 path.bptc="res://.godot/imported/wolf_schnee.png-b2b8789dfdcee3288df0dc8eb37ab5fc.bptc.ctex"
+path.astc="res://.godot/imported/wolf_schnee.png-b2b8789dfdcee3288df0dc8eb37ab5fc.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/wolf_schnee.png"
-dest_files=["res://.godot/imported/wolf_schnee.png-b2b8789dfdcee3288df0dc8eb37ab5fc.bptc.ctex"]
+dest_files=["res://.godot/imported/wolf_schnee.png-b2b8789dfdcee3288df0dc8eb37ab5fc.bptc.ctex", "res://.godot/imported/wolf_schnee.png-b2b8789dfdcee3288df0dc8eb37ab5fc.astc.ctex"]
 
 [params]
 

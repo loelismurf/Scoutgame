@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cf7rireircwrg"
 path.bptc="res://.godot/imported/sanitaetstasche.png-94a3bfbb4182495e33174866e98d8cc2.bptc.ctex"
+path.astc="res://.godot/imported/sanitaetstasche.png-94a3bfbb4182495e33174866e98d8cc2.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/badges/sanitaetstasche.png"
-dest_files=["res://.godot/imported/sanitaetstasche.png-94a3bfbb4182495e33174866e98d8cc2.bptc.ctex"]
+dest_files=["res://.godot/imported/sanitaetstasche.png-94a3bfbb4182495e33174866e98d8cc2.bptc.ctex", "res://.godot/imported/sanitaetstasche.png-94a3bfbb4182495e33174866e98d8cc2.astc.ctex"]
 
 [params]
 

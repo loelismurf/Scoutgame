@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://celg7ttw1rfvu"
 path.bptc="res://.godot/imported/wolf_unterhaltung.png-d62a7698225271d9e9be646432962a67.bptc.ctex"
+path.astc="res://.godot/imported/wolf_unterhaltung.png-d62a7698225271d9e9be646432962a67.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/wolf_unterhaltung.png"
-dest_files=["res://.godot/imported/wolf_unterhaltung.png-d62a7698225271d9e9be646432962a67.bptc.ctex"]
+dest_files=["res://.godot/imported/wolf_unterhaltung.png-d62a7698225271d9e9be646432962a67.bptc.ctex", "res://.godot/imported/wolf_unterhaltung.png-d62a7698225271d9e9be646432962a67.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://welq4hlf7j3c"
 path.bptc="res://.godot/imported/player_faces.png-4a29ff6f151ae7ee88085f81e3a04052.bptc.ctex"
+path.astc="res://.godot/imported/player_faces.png-4a29ff6f151ae7ee88085f81e3a04052.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/player_faces.png"
-dest_files=["res://.godot/imported/player_faces.png-4a29ff6f151ae7ee88085f81e3a04052.bptc.ctex"]
+dest_files=["res://.godot/imported/player_faces.png-4a29ff6f151ae7ee88085f81e3a04052.bptc.ctex", "res://.godot/imported/player_faces.png-4a29ff6f151ae7ee88085f81e3a04052.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dkuok0yki05t8"
 path.bptc="res://.godot/imported/micro_detail.png-0de6c0e53277768eb62637e369711710.bptc.ctex"
+path.astc="res://.godot/imported/micro_detail.png-0de6c0e53277768eb62637e369711710.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/micro_detail.png"
-dest_files=["res://.godot/imported/micro_detail.png-0de6c0e53277768eb62637e369711710.bptc.ctex"]
+dest_files=["res://.godot/imported/micro_detail.png-0de6c0e53277768eb62637e369711710.bptc.ctex", "res://.godot/imported/micro_detail.png-0de6c0e53277768eb62637e369711710.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cc2fx4r0bxeo1"
 path.bptc="res://.godot/imported/sicherheitsweste.png-d73a9db19717deb88df6b844cbb5e4ef.bptc.ctex"
+path.astc="res://.godot/imported/sicherheitsweste.png-d73a9db19717deb88df6b844cbb5e4ef.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/sicherheitsweste.png"
-dest_files=["res://.godot/imported/sicherheitsweste.png-d73a9db19717deb88df6b844cbb5e4ef.bptc.ctex"]
+dest_files=["res://.godot/imported/sicherheitsweste.png-d73a9db19717deb88df6b844cbb5e4ef.bptc.ctex", "res://.godot/imported/sicherheitsweste.png-d73a9db19717deb88df6b844cbb5e4ef.astc.ctex"]
 
 [params]
 

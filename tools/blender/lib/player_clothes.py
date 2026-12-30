@@ -658,8 +658,8 @@ class Skirt:
 
 
 SKIRTS: dict[str, Skirt] = {
-    "wanderrock": Skirt(depth=6.5), "faltenrock": Skirt(end=560, flare=0.55, folds=20, depth=8.0, sharp=0.75),
-    "jeansrock": Skirt(end=560, flare=0.36, folds=7, depth=2.2), "langer_rock": Skirt(end=705, flare=0.62, folds=13, depth=10.0)}
+    "wanderrock": Skirt(depth=5.0), "faltenrock": Skirt(end=560, flare=0.55, folds=20, depth=4.5, sharp=0.6),
+    "jeansrock": Skirt(end=560, flare=0.36, folds=7, depth=2.2), "langer_rock": Skirt(end=705, flare=0.62, folds=13, depth=6.0)}
 
 
 def _skirt(kit: PlayerKit, name: str, spec: Skirt) -> Piece:

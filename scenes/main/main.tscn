@@ -18,6 +18,7 @@
 [ext_resource type="Script" path="res://scripts/data_types/story_scene_data.gd" id="16_scene_data"]
 [ext_resource type="Resource" path="res://data/story/scenes/taufe_nacht.tres" id="17_night"]
 [ext_resource type="Resource" path="res://data/story/scenes/taufe_name.tres" id="18_name"]
+[ext_resource type="Script" path="res://scripts/ui/touch/touch_controls.gd" id="19_touch"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("8_main")
@@ -64,6 +65,11 @@ player_sync = NodePath("../PlayerSync")
 [node name="PhotoMode" type="CanvasLayer" parent="." node_paths=PackedStringArray("player")]
 script = ExtResource("14_photo")
 player = NodePath("../Player")
+
+[node name="TouchControls" type="CanvasLayer" parent="." node_paths=PackedStringArray("player", "interactor")]
+script = ExtResource("19_touch")
+player = NodePath("../Player")
+interactor = NodePath("../Player/Interactor")
 
 [node name="StoryScenes" type="Node" parent="." node_paths=PackedStringArray("player", "hud")]
 script = ExtResource("15_scenes")

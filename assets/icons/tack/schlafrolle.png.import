@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cc3f8qd4v4bdg"
 path.bptc="res://.godot/imported/schlafrolle.png-3284312337720df603d336a6e1cb04db.bptc.ctex"
+path.astc="res://.godot/imported/schlafrolle.png-3284312337720df603d336a6e1cb04db.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/schlafrolle.png"
-dest_files=["res://.godot/imported/schlafrolle.png-3284312337720df603d336a6e1cb04db.bptc.ctex"]
+dest_files=["res://.godot/imported/schlafrolle.png-3284312337720df603d336a6e1cb04db.bptc.ctex", "res://.godot/imported/schlafrolle.png-3284312337720df603d336a6e1cb04db.astc.ctex"]
 
 [params]
 

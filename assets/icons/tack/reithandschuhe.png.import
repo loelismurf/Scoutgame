@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bkfgp88n3gv1s"
 path.bptc="res://.godot/imported/reithandschuhe.png-44bed9b705880520a11e1f57ce4cea97.bptc.ctex"
+path.astc="res://.godot/imported/reithandschuhe.png-44bed9b705880520a11e1f57ce4cea97.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/reithandschuhe.png"
-dest_files=["res://.godot/imported/reithandschuhe.png-44bed9b705880520a11e1f57ce4cea97.bptc.ctex"]
+dest_files=["res://.godot/imported/reithandschuhe.png-44bed9b705880520a11e1f57ce4cea97.bptc.ctex", "res://.godot/imported/reithandschuhe.png-44bed9b705880520a11e1f57ce4cea97.astc.ctex"]
 
 [params]
 

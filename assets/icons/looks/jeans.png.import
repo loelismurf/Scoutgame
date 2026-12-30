@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://s4onxv06vy0a"
 path.bptc="res://.godot/imported/jeans.png-c97aa990aedd901319c1ba4b1f591209.bptc.ctex"
+path.astc="res://.godot/imported/jeans.png-c97aa990aedd901319c1ba4b1f591209.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/looks/jeans.png"
-dest_files=["res://.godot/imported/jeans.png-c97aa990aedd901319c1ba4b1f591209.bptc.ctex"]
+dest_files=["res://.godot/imported/jeans.png-c97aa990aedd901319c1ba4b1f591209.bptc.ctex", "res://.godot/imported/jeans.png-c97aa990aedd901319c1ba4b1f591209.astc.ctex"]
 
 [params]
 

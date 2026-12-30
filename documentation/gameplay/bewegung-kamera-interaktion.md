@@ -37,7 +37,7 @@ Ziel: «Man bewegt sich flüssig durch ein kleines Gelände.»
 | Pausenmenü (gibt die Maus frei) | Esc | – | `release_mouse` |
 
 Tasten ändern: *Projekt → Projekteinstellungen → Eingabezuordnung*. Im Code werden nur die Aktionsnamen
-verwendet, nie feste Tasten (wichtig für spätere Touch-Steuerung, siehe Technik-Kapitel 9.8).
+verwendet, nie feste Tasten. Davon lebt die [Touch-Steuerung](touch-steuerung.md): Ihre Knöpfe drücken dieselben Aktionen.
 
 ## Wie die Bewegung funktioniert
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://u0cb2wit2v28"
 path.bptc="res://.godot/imported/gamaschen_hinten.png-0ac10e486beef238175570fe3e4918cf.bptc.ctex"
+path.astc="res://.godot/imported/gamaschen_hinten.png-0ac10e486beef238175570fe3e4918cf.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/gamaschen_hinten.png"
-dest_files=["res://.godot/imported/gamaschen_hinten.png-0ac10e486beef238175570fe3e4918cf.bptc.ctex"]
+dest_files=["res://.godot/imported/gamaschen_hinten.png-0ac10e486beef238175570fe3e4918cf.bptc.ctex", "res://.godot/imported/gamaschen_hinten.png-0ac10e486beef238175570fe3e4918cf.astc.ctex"]
 
 [params]
 

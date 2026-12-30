@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bdpriay28js53"
 path.bptc="res://.godot/imported/tree_leaf_far.png-763fe8a24c213ab42dee1c24c4e0a2e0.bptc.ctex"
+path.astc="res://.godot/imported/tree_leaf_far.png-763fe8a24c213ab42dee1c24c4e0a2e0.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/tree_leaf_far.png"
-dest_files=["res://.godot/imported/tree_leaf_far.png-763fe8a24c213ab42dee1c24c4e0a2e0.bptc.ctex"]
+dest_files=["res://.godot/imported/tree_leaf_far.png-763fe8a24c213ab42dee1c24c4e0a2e0.bptc.ctex", "res://.godot/imported/tree_leaf_far.png-763fe8a24c213ab42dee1c24c4e0a2e0.astc.ctex"]
 
 [params]
 

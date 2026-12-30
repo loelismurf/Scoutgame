@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://df6rbtdwb1hef"
 path.bptc="res://.godot/imported/skill_firstaid.png-f891f2fa29cc8abb465b7277214a4e31.bptc.ctex"
+path.astc="res://.godot/imported/skill_firstaid.png-f891f2fa29cc8abb465b7277214a4e31.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/ui/skill_firstaid.png"
-dest_files=["res://.godot/imported/skill_firstaid.png-f891f2fa29cc8abb465b7277214a4e31.bptc.ctex"]
+dest_files=["res://.godot/imported/skill_firstaid.png-f891f2fa29cc8abb465b7277214a4e31.bptc.ctex", "res://.godot/imported/skill_firstaid.png-f891f2fa29cc8abb465b7277214a4e31.astc.ctex"]
 
 [params]
 

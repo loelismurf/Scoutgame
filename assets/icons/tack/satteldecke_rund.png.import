@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c7b0vf0n7lfc4"
 path.bptc="res://.godot/imported/satteldecke_rund.png-91fcecae1c59144873e45f9d5ee1f566.bptc.ctex"
+path.astc="res://.godot/imported/satteldecke_rund.png-91fcecae1c59144873e45f9d5ee1f566.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/satteldecke_rund.png"
-dest_files=["res://.godot/imported/satteldecke_rund.png-91fcecae1c59144873e45f9d5ee1f566.bptc.ctex"]
+dest_files=["res://.godot/imported/satteldecke_rund.png-91fcecae1c59144873e45f9d5ee1f566.bptc.ctex", "res://.godot/imported/satteldecke_rund.png-91fcecae1c59144873e45f9d5ee1f566.astc.ctex"]
 
 [params]
 

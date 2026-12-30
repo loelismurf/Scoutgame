@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bg0vftp0y5450"
 path.bptc="res://.godot/imported/tasse.png-472402c10a351928f961d2319b8a4fbe.bptc.ctex"
+path.astc="res://.godot/imported/tasse.png-472402c10a351928f961d2319b8a4fbe.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/badges/tasse.png"
-dest_files=["res://.godot/imported/tasse.png-472402c10a351928f961d2319b8a4fbe.bptc.ctex"]
+dest_files=["res://.godot/imported/tasse.png-472402c10a351928f961d2319b8a4fbe.bptc.ctex", "res://.godot/imported/tasse.png-472402c10a351928f961d2319b8a4fbe.astc.ctex"]
 
 [params]
 

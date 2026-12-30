@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b4kql81tel5jm"
 path.bptc="res://.godot/imported/smooth_normal.jpg-a8bcd1ff058587e240b4f0c0d3061fa3.bptc.ctex"
+path.astc="res://.godot/imported/smooth_normal.jpg-a8bcd1ff058587e240b4f0c0d3061fa3.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/smooth_normal.jpg"
-dest_files=["res://.godot/imported/smooth_normal.jpg-a8bcd1ff058587e240b4f0c0d3061fa3.bptc.ctex"]
+dest_files=["res://.godot/imported/smooth_normal.jpg-a8bcd1ff058587e240b4f0c0d3061fa3.bptc.ctex", "res://.godot/imported/smooth_normal.jpg-a8bcd1ff058587e240b4f0c0d3061fa3.astc.ctex"]
 
 [params]
 

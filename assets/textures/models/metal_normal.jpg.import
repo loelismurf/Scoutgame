@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cnvvianw5cipj"
 path.bptc="res://.godot/imported/metal_normal.jpg-0fc1433dabbfe12f7d6f98d6fce4cb77.bptc.ctex"
+path.astc="res://.godot/imported/metal_normal.jpg-0fc1433dabbfe12f7d6f98d6fce4cb77.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/metal_normal.jpg"
-dest_files=["res://.godot/imported/metal_normal.jpg-0fc1433dabbfe12f7d6f98d6fce4cb77.bptc.ctex"]
+dest_files=["res://.godot/imported/metal_normal.jpg-0fc1433dabbfe12f7d6f98d6fce4cb77.bptc.ctex", "res://.godot/imported/metal_normal.jpg-0fc1433dabbfe12f7d6f98d6fce4cb77.astc.ctex"]
 
 [params]
 

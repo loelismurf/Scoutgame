@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b5osw2kfmt66u"
 path.bptc="res://.godot/imported/smooth_albedo.jpg-bca25d4c2312136dba13ce72bdff8520.bptc.ctex"
+path.astc="res://.godot/imported/smooth_albedo.jpg-bca25d4c2312136dba13ce72bdff8520.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/smooth_albedo.jpg"
-dest_files=["res://.godot/imported/smooth_albedo.jpg-bca25d4c2312136dba13ce72bdff8520.bptc.ctex"]
+dest_files=["res://.godot/imported/smooth_albedo.jpg-bca25d4c2312136dba13ce72bdff8520.bptc.ctex", "res://.godot/imported/smooth_albedo.jpg-bca25d4c2312136dba13ce72bdff8520.astc.ctex"]
 
 [params]
 

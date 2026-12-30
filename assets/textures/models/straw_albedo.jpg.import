@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://d13kgort5tklo"
 path.bptc="res://.godot/imported/straw_albedo.jpg-adcb17b3958871b3e64a5f21c6675420.bptc.ctex"
+path.astc="res://.godot/imported/straw_albedo.jpg-adcb17b3958871b3e64a5f21c6675420.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/straw_albedo.jpg"
-dest_files=["res://.godot/imported/straw_albedo.jpg-adcb17b3958871b3e64a5f21c6675420.bptc.ctex"]
+dest_files=["res://.godot/imported/straw_albedo.jpg-adcb17b3958871b3e64a5f21c6675420.bptc.ctex", "res://.godot/imported/straw_albedo.jpg-adcb17b3958871b3e64a5f21c6675420.astc.ctex"]
 
 [params]
 

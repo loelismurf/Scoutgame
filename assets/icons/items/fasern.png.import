@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bmg28ir8qpaf"
 path.bptc="res://.godot/imported/fasern.png-f7ff5ee1bf66391a2584371fd7d0f680.bptc.ctex"
+path.astc="res://.godot/imported/fasern.png-f7ff5ee1bf66391a2584371fd7d0f680.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/fasern.png"
-dest_files=["res://.godot/imported/fasern.png-f7ff5ee1bf66391a2584371fd7d0f680.bptc.ctex"]
+dest_files=["res://.godot/imported/fasern.png-f7ff5ee1bf66391a2584371fd7d0f680.bptc.ctex", "res://.godot/imported/fasern.png-f7ff5ee1bf66391a2584371fd7d0f680.astc.ctex"]
 
 [params]
 

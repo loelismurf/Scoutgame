@@ -125,7 +125,7 @@ func refresh() -> void:
 	_show_fps_box.toggled.connect(Graphics.set_show_fps)
 	add_content(_show_fps_box)
 	_show_minimap_box = CheckBox.new()
-	_show_minimap_box.text = "Minikarte unten rechts anzeigen"
+	_show_minimap_box.text = "Minikarte anzeigen"
 	_show_minimap_box.toggled.connect(Graphics.set_show_minimap)
 	add_content(_show_minimap_box)
 	add_content(HSeparator.new())

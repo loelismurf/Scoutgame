@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bhsxxjk4ojbl6"
 path.bptc="res://.godot/imported/pfadi_velo.png-f4819f88a22a9a64ca55de1f51a7fb87.bptc.ctex"
+path.astc="res://.godot/imported/pfadi_velo.png-f4819f88a22a9a64ca55de1f51a7fb87.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/pfadi_velo.png"
-dest_files=["res://.godot/imported/pfadi_velo.png-f4819f88a22a9a64ca55de1f51a7fb87.bptc.ctex"]
+dest_files=["res://.godot/imported/pfadi_velo.png-f4819f88a22a9a64ca55de1f51a7fb87.bptc.ctex", "res://.godot/imported/pfadi_velo.png-f4819f88a22a9a64ca55de1f51a7fb87.astc.ctex"]
 
 [params]
 

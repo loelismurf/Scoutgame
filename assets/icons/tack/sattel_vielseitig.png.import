@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://d0a0y3racoq0q"
 path.bptc="res://.godot/imported/sattel_vielseitig.png-a26f9e974f91089c533ee8a6a4780003.bptc.ctex"
+path.astc="res://.godot/imported/sattel_vielseitig.png-a26f9e974f91089c533ee8a6a4780003.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/sattel_vielseitig.png"
-dest_files=["res://.godot/imported/sattel_vielseitig.png-a26f9e974f91089c533ee8a6a4780003.bptc.ctex"]
+dest_files=["res://.godot/imported/sattel_vielseitig.png-a26f9e974f91089c533ee8a6a4780003.bptc.ctex", "res://.godot/imported/sattel_vielseitig.png-a26f9e974f91089c533ee8a6a4780003.astc.ctex"]
 
 [params]
 

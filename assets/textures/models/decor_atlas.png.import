@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dykxav5hinh20"
 path.bptc="res://.godot/imported/decor_atlas.png-b9f6fce023db344bc6d8e3a714c0f99c.bptc.ctex"
+path.astc="res://.godot/imported/decor_atlas.png-b9f6fce023db344bc6d8e3a714c0f99c.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/decor_atlas.png"
-dest_files=["res://.godot/imported/decor_atlas.png-b9f6fce023db344bc6d8e3a714c0f99c.bptc.ctex"]
+dest_files=["res://.godot/imported/decor_atlas.png-b9f6fce023db344bc6d8e3a714c0f99c.bptc.ctex", "res://.godot/imported/decor_atlas.png-b9f6fce023db344bc6d8e3a714c0f99c.astc.ctex"]
 
 [params]
 

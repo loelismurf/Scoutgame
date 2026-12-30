@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bvdrh7paa2mcg"
 path.bptc="res://.godot/imported/signs_normal.png-1bdb52fca61b62b03e9840230d52bbd1.bptc.ctex"
+path.astc="res://.godot/imported/signs_normal.png-1bdb52fca61b62b03e9840230d52bbd1.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/signs_normal.png"
-dest_files=["res://.godot/imported/signs_normal.png-1bdb52fca61b62b03e9840230d52bbd1.bptc.ctex"]
+dest_files=["res://.godot/imported/signs_normal.png-1bdb52fca61b62b03e9840230d52bbd1.bptc.ctex", "res://.godot/imported/signs_normal.png-1bdb52fca61b62b03e9840230d52bbd1.astc.ctex"]
 
 [params]
 

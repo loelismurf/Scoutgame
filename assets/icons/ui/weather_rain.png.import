@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://crstjknpvmm6a"
 path.bptc="res://.godot/imported/weather_rain.png-9e4b68a6110973463da4f93f81016d33.bptc.ctex"
+path.astc="res://.godot/imported/weather_rain.png-9e4b68a6110973463da4f93f81016d33.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/ui/weather_rain.png"
-dest_files=["res://.godot/imported/weather_rain.png-9e4b68a6110973463da4f93f81016d33.bptc.ctex"]
+dest_files=["res://.godot/imported/weather_rain.png-9e4b68a6110973463da4f93f81016d33.bptc.ctex", "res://.godot/imported/weather_rain.png-9e4b68a6110973463da4f93f81016d33.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cxjfymr46c1m"
 path.bptc="res://.godot/imported/kardaetsche.png-838e76ad2bda9b197a64d06d0585b2e9.bptc.ctex"
+path.astc="res://.godot/imported/kardaetsche.png-838e76ad2bda9b197a64d06d0585b2e9.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/kardaetsche.png"
-dest_files=["res://.godot/imported/kardaetsche.png-838e76ad2bda9b197a64d06d0585b2e9.bptc.ctex"]
+dest_files=["res://.godot/imported/kardaetsche.png-838e76ad2bda9b197a64d06d0585b2e9.bptc.ctex", "res://.godot/imported/kardaetsche.png-838e76ad2bda9b197a64d06d0585b2e9.astc.ctex"]
 
 [params]
 

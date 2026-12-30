@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://db5dbodao6val"
 path.bptc="res://.godot/imported/wood_dead_normal.jpg-f60fd2364fbf14b0e8121f1c631e3f83.bptc.ctex"
+path.astc="res://.godot/imported/wood_dead_normal.jpg-f60fd2364fbf14b0e8121f1c631e3f83.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/wood_dead_normal.jpg"
-dest_files=["res://.godot/imported/wood_dead_normal.jpg-f60fd2364fbf14b0e8121f1c631e3f83.bptc.ctex"]
+dest_files=["res://.godot/imported/wood_dead_normal.jpg-f60fd2364fbf14b0e8121f1c631e3f83.bptc.ctex", "res://.godot/imported/wood_dead_normal.jpg-f60fd2364fbf14b0e8121f1c631e3f83.astc.ctex"]
 
 [params]
 

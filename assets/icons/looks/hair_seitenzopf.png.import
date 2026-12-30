@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dvbvk2srxlfs7"
 path.bptc="res://.godot/imported/hair_seitenzopf.png-8f1424a91dc30f71873ba8298abeb1d5.bptc.ctex"
+path.astc="res://.godot/imported/hair_seitenzopf.png-8f1424a91dc30f71873ba8298abeb1d5.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/looks/hair_seitenzopf.png"
-dest_files=["res://.godot/imported/hair_seitenzopf.png-8f1424a91dc30f71873ba8298abeb1d5.bptc.ctex"]
+dest_files=["res://.godot/imported/hair_seitenzopf.png-8f1424a91dc30f71873ba8298abeb1d5.bptc.ctex", "res://.godot/imported/hair_seitenzopf.png-8f1424a91dc30f71873ba8298abeb1d5.astc.ctex"]
 
 [params]
 

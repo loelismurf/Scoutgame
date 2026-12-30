@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cjlivqhr8ai7h"
 path.bptc="res://.godot/imported/vordertaschen.png-b19c64ece29d1960db78ae5289e540ab.bptc.ctex"
+path.astc="res://.godot/imported/vordertaschen.png-b19c64ece29d1960db78ae5289e540ab.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/vordertaschen.png"
-dest_files=["res://.godot/imported/vordertaschen.png-b19c64ece29d1960db78ae5289e540ab.bptc.ctex"]
+dest_files=["res://.godot/imported/vordertaschen.png-b19c64ece29d1960db78ae5289e540ab.bptc.ctex", "res://.godot/imported/vordertaschen.png-b19c64ece29d1960db78ae5289e540ab.astc.ctex"]
 
 [params]
 

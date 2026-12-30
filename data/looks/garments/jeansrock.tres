@@ -9,6 +9,7 @@ id = "jeansrock"
 display_name = "Jeansrock"
 icon = ExtResource("2_icon")
 slot = &"unterteil"
+mesh_names = Array[String](["jeansrock", "Skirt_Shorts"])
 order = 48
 dye = "cloth"
 dye_tone = 0.148

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dbrvg3044ll1w"
 path.bptc="res://.godot/imported/tree_treehouse_far.png-abbb6ae2e53d261b9ff2b09c3c091ab4.bptc.ctex"
+path.astc="res://.godot/imported/tree_treehouse_far.png-abbb6ae2e53d261b9ff2b09c3c091ab4.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/tree_treehouse_far.png"
-dest_files=["res://.godot/imported/tree_treehouse_far.png-abbb6ae2e53d261b9ff2b09c3c091ab4.bptc.ctex"]
+dest_files=["res://.godot/imported/tree_treehouse_far.png-abbb6ae2e53d261b9ff2b09c3c091ab4.bptc.ctex", "res://.godot/imported/tree_treehouse_far.png-abbb6ae2e53d261b9ff2b09c3c091ab4.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://vovov0ovf8x4"
 path.bptc="res://.godot/imported/wolf_entdecken.png-b52a7e426b72456c5f8f06f2fc42bca4.bptc.ctex"
+path.astc="res://.godot/imported/wolf_entdecken.png-b52a7e426b72456c5f8f06f2fc42bca4.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/wolf_entdecken.png"
-dest_files=["res://.godot/imported/wolf_entdecken.png-b52a7e426b72456c5f8f06f2fc42bca4.bptc.ctex"]
+dest_files=["res://.godot/imported/wolf_entdecken.png-b52a7e426b72456c5f8f06f2fc42bca4.bptc.ctex", "res://.godot/imported/wolf_entdecken.png-b52a7e426b72456c5f8f06f2fc42bca4.astc.ctex"]
 
 [params]
 

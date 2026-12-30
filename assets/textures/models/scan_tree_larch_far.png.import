@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c3qgudecaoeor"
 path.bptc="res://.godot/imported/scan_tree_larch_far.png-88e51f512c84d80577b250d35b522288.bptc.ctex"
+path.astc="res://.godot/imported/scan_tree_larch_far.png-88e51f512c84d80577b250d35b522288.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/scan_tree_larch_far.png"
-dest_files=["res://.godot/imported/scan_tree_larch_far.png-88e51f512c84d80577b250d35b522288.bptc.ctex"]
+dest_files=["res://.godot/imported/scan_tree_larch_far.png-88e51f512c84d80577b250d35b522288.bptc.ctex", "res://.godot/imported/scan_tree_larch_far.png-88e51f512c84d80577b250d35b522288.astc.ctex"]
 
 [params]
 

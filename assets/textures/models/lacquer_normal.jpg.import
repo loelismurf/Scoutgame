@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://d0ea0m2kutwns"
 path.bptc="res://.godot/imported/lacquer_normal.jpg-9a5baf61f06f5454d0feac0009da647b.bptc.ctex"
+path.astc="res://.godot/imported/lacquer_normal.jpg-9a5baf61f06f5454d0feac0009da647b.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/lacquer_normal.jpg"
-dest_files=["res://.godot/imported/lacquer_normal.jpg-9a5baf61f06f5454d0feac0009da647b.bptc.ctex"]
+dest_files=["res://.godot/imported/lacquer_normal.jpg-9a5baf61f06f5454d0feac0009da647b.bptc.ctex", "res://.godot/imported/lacquer_normal.jpg-9a5baf61f06f5454d0feac0009da647b.astc.ctex"]
 
 [params]
 

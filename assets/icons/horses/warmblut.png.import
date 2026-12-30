@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://lo5qnnkbxauc"
 path.bptc="res://.godot/imported/warmblut.png-b0b2f93ddb194b779f08bb5ee0060fa6.bptc.ctex"
+path.astc="res://.godot/imported/warmblut.png-b0b2f93ddb194b779f08bb5ee0060fa6.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/horses/warmblut.png"
-dest_files=["res://.godot/imported/warmblut.png-b0b2f93ddb194b779f08bb5ee0060fa6.bptc.ctex"]
+dest_files=["res://.godot/imported/warmblut.png-b0b2f93ddb194b779f08bb5ee0060fa6.bptc.ctex", "res://.godot/imported/warmblut.png-b0b2f93ddb194b779f08bb5ee0060fa6.astc.ctex"]
 
 [params]
 

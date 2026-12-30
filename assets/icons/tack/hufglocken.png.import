@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://efbx2udx6at7"
 path.bptc="res://.godot/imported/hufglocken.png-2a97582c392c1a8971783491b9751f95.bptc.ctex"
+path.astc="res://.godot/imported/hufglocken.png-2a97582c392c1a8971783491b9751f95.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/hufglocken.png"
-dest_files=["res://.godot/imported/hufglocken.png-2a97582c392c1a8971783491b9751f95.bptc.ctex"]
+dest_files=["res://.godot/imported/hufglocken.png-2a97582c392c1a8971783491b9751f95.bptc.ctex", "res://.godot/imported/hufglocken.png-2a97582c392c1a8971783491b9751f95.astc.ctex"]
 
 [params]
 

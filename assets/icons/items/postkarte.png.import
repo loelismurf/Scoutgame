@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c4ld4x3u5qubd"
 path.bptc="res://.godot/imported/postkarte.png-4862e8eadc7fd84d0d6adfccaa5b8233.bptc.ctex"
+path.astc="res://.godot/imported/postkarte.png-4862e8eadc7fd84d0d6adfccaa5b8233.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/postkarte.png"
-dest_files=["res://.godot/imported/postkarte.png-4862e8eadc7fd84d0d6adfccaa5b8233.bptc.ctex"]
+dest_files=["res://.godot/imported/postkarte.png-4862e8eadc7fd84d0d6adfccaa5b8233.bptc.ctex", "res://.godot/imported/postkarte.png-4862e8eadc7fd84d0d6adfccaa5b8233.astc.ctex"]
 
 [params]
 

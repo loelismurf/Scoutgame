@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://sqwf3wueaqqj"
 path.bptc="res://.godot/imported/human_skin_young_f.jpg-df82218ce9083378141a9bad02a89146.bptc.ctex"
+path.astc="res://.godot/imported/human_skin_young_f.jpg-df82218ce9083378141a9bad02a89146.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/human_skin_young_f.jpg"
-dest_files=["res://.godot/imported/human_skin_young_f.jpg-df82218ce9083378141a9bad02a89146.bptc.ctex"]
+dest_files=["res://.godot/imported/human_skin_young_f.jpg-df82218ce9083378141a9bad02a89146.bptc.ctex", "res://.godot/imported/human_skin_young_f.jpg-df82218ce9083378141a9bad02a89146.astc.ctex"]
 
 [params]
 

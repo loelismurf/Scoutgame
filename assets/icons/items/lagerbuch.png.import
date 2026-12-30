@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://clfd7wrdna253"
 path.bptc="res://.godot/imported/lagerbuch.png-2f7eb99cafa563e80089d397262b2aa6.bptc.ctex"
+path.astc="res://.godot/imported/lagerbuch.png-2f7eb99cafa563e80089d397262b2aa6.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/lagerbuch.png"
-dest_files=["res://.godot/imported/lagerbuch.png-2f7eb99cafa563e80089d397262b2aa6.bptc.ctex"]
+dest_files=["res://.godot/imported/lagerbuch.png-2f7eb99cafa563e80089d397262b2aa6.bptc.ctex", "res://.godot/imported/lagerbuch.png-2f7eb99cafa563e80089d397262b2aa6.astc.ctex"]
 
 [params]
 

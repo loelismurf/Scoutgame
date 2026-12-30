@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b4snna84j5p65"
 path.bptc="res://.godot/imported/stoff.png-daebda61538657823087595fa362588a.bptc.ctex"
+path.astc="res://.godot/imported/stoff.png-daebda61538657823087595fa362588a.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/stoff.png"
-dest_files=["res://.godot/imported/stoff.png-daebda61538657823087595fa362588a.bptc.ctex"]
+dest_files=["res://.godot/imported/stoff.png-daebda61538657823087595fa362588a.bptc.ctex", "res://.godot/imported/stoff.png-daebda61538657823087595fa362588a.astc.ctex"]
 
 [params]
 

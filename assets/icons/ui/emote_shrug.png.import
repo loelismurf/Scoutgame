@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://uth0j3gh2glp"
 path.bptc="res://.godot/imported/emote_shrug.png-86264e47f29695eb1519864b4d347fbf.bptc.ctex"
+path.astc="res://.godot/imported/emote_shrug.png-86264e47f29695eb1519864b4d347fbf.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/ui/emote_shrug.png"
-dest_files=["res://.godot/imported/emote_shrug.png-86264e47f29695eb1519864b4d347fbf.bptc.ctex"]
+dest_files=["res://.godot/imported/emote_shrug.png-86264e47f29695eb1519864b4d347fbf.bptc.ctex", "res://.godot/imported/emote_shrug.png-86264e47f29695eb1519864b4d347fbf.astc.ctex"]
 
 [params]
 

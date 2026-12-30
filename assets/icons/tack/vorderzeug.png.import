@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://do32awomcmdr1"
 path.bptc="res://.godot/imported/vorderzeug.png-58c695f413cda74cc17f8b705387fcfa.bptc.ctex"
+path.astc="res://.godot/imported/vorderzeug.png-58c695f413cda74cc17f8b705387fcfa.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/vorderzeug.png"
-dest_files=["res://.godot/imported/vorderzeug.png-58c695f413cda74cc17f8b705387fcfa.bptc.ctex"]
+dest_files=["res://.godot/imported/vorderzeug.png-58c695f413cda74cc17f8b705387fcfa.bptc.ctex", "res://.godot/imported/vorderzeug.png-58c695f413cda74cc17f8b705387fcfa.astc.ctex"]
 
 [params]
 

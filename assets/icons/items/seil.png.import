@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://k8ebul5qj282"
 path.bptc="res://.godot/imported/seil.png-ab1ec920522ffd79f6f38b2794f890d5.bptc.ctex"
+path.astc="res://.godot/imported/seil.png-ab1ec920522ffd79f6f38b2794f890d5.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/seil.png"
-dest_files=["res://.godot/imported/seil.png-ab1ec920522ffd79f6f38b2794f890d5.bptc.ctex"]
+dest_files=["res://.godot/imported/seil.png-ab1ec920522ffd79f6f38b2794f890d5.bptc.ctex", "res://.godot/imported/seil.png-ab1ec920522ffd79f6f38b2794f890d5.astc.ctex"]
 
 [params]
 

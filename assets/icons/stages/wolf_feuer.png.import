@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://nlc3smveiv3t"
 path.bptc="res://.godot/imported/wolf_feuer.png-dc0fbed524b250b6f2367777a5ae11f6.bptc.ctex"
+path.astc="res://.godot/imported/wolf_feuer.png-dc0fbed524b250b6f2367777a5ae11f6.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/wolf_feuer.png"
-dest_files=["res://.godot/imported/wolf_feuer.png-dc0fbed524b250b6f2367777a5ae11f6.bptc.ctex"]
+dest_files=["res://.godot/imported/wolf_feuer.png-dc0fbed524b250b6f2367777a5ae11f6.bptc.ctex", "res://.godot/imported/wolf_feuer.png-dc0fbed524b250b6f2367777a5ae11f6.astc.ctex"]
 
 [params]
 

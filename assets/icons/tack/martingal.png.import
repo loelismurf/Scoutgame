@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ch1nnomnpxd08"
 path.bptc="res://.godot/imported/martingal.png-a3e359e5caf1a56665cf69575e770f9d.bptc.ctex"
+path.astc="res://.godot/imported/martingal.png-a3e359e5caf1a56665cf69575e770f9d.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/martingal.png"
-dest_files=["res://.godot/imported/martingal.png-a3e359e5caf1a56665cf69575e770f9d.bptc.ctex"]
+dest_files=["res://.godot/imported/martingal.png-a3e359e5caf1a56665cf69575e770f9d.bptc.ctex", "res://.godot/imported/martingal.png-a3e359e5caf1a56665cf69575e770f9d.astc.ctex"]
 
 [params]
 

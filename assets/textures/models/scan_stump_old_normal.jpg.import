@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b6gt3dauuo38b"
 path.bptc="res://.godot/imported/scan_stump_old_normal.jpg-2072c16b1bd44228f32056fd47cec3a1.bptc.ctex"
+path.astc="res://.godot/imported/scan_stump_old_normal.jpg-2072c16b1bd44228f32056fd47cec3a1.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/scan_stump_old_normal.jpg"
-dest_files=["res://.godot/imported/scan_stump_old_normal.jpg-2072c16b1bd44228f32056fd47cec3a1.bptc.ctex"]
+dest_files=["res://.godot/imported/scan_stump_old_normal.jpg-2072c16b1bd44228f32056fd47cec3a1.bptc.ctex", "res://.godot/imported/scan_stump_old_normal.jpg-2072c16b1bd44228f32056fd47cec3a1.astc.ctex"]
 
 [params]
 

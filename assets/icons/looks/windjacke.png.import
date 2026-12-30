@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://smt3msmkgnwd"
 path.bptc="res://.godot/imported/windjacke.png-fb4d3164922ef471ff71b83a551874dd.bptc.ctex"
+path.astc="res://.godot/imported/windjacke.png-fb4d3164922ef471ff71b83a551874dd.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/looks/windjacke.png"
-dest_files=["res://.godot/imported/windjacke.png-fb4d3164922ef471ff71b83a551874dd.bptc.ctex"]
+dest_files=["res://.godot/imported/windjacke.png-fb4d3164922ef471ff71b83a551874dd.bptc.ctex", "res://.godot/imported/windjacke.png-fb4d3164922ef471ff71b83a551874dd.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://lmucwlersur3"
 path.bptc="res://.godot/imported/planks_dark_normal.png-9a68a7b7df5eba147b72a9f1703e08e5.bptc.ctex"
+path.astc="res://.godot/imported/planks_dark_normal.png-9a68a7b7df5eba147b72a9f1703e08e5.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/planks_dark_normal.png"
-dest_files=["res://.godot/imported/planks_dark_normal.png-9a68a7b7df5eba147b72a9f1703e08e5.bptc.ctex"]
+dest_files=["res://.godot/imported/planks_dark_normal.png-9a68a7b7df5eba147b72a9f1703e08e5.bptc.ctex", "res://.godot/imported/planks_dark_normal.png-9a68a7b7df5eba147b72a9f1703e08e5.astc.ctex"]
 
 [params]
 

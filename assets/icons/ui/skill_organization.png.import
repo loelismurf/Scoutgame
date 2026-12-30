@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://33gvny4mfxst"
 path.bptc="res://.godot/imported/skill_organization.png-9ed77eca426ee0564b212b380ca11793.bptc.ctex"
+path.astc="res://.godot/imported/skill_organization.png-9ed77eca426ee0564b212b380ca11793.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/ui/skill_organization.png"
-dest_files=["res://.godot/imported/skill_organization.png-9ed77eca426ee0564b212b380ca11793.bptc.ctex"]
+dest_files=["res://.godot/imported/skill_organization.png-9ed77eca426ee0564b212b380ca11793.bptc.ctex", "res://.godot/imported/skill_organization.png-9ed77eca426ee0564b212b380ca11793.astc.ctex"]
 
 [params]
 

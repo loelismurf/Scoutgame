@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://duoajq65uii44"
 path.bptc="res://.godot/imported/roof_tiles_normal.png-a0fb526a34b69d044b02e5ff44cb370c.bptc.ctex"
+path.astc="res://.godot/imported/roof_tiles_normal.png-a0fb526a34b69d044b02e5ff44cb370c.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/roof_tiles_normal.png"
-dest_files=["res://.godot/imported/roof_tiles_normal.png-a0fb526a34b69d044b02e5ff44cb370c.bptc.ctex"]
+dest_files=["res://.godot/imported/roof_tiles_normal.png-a0fb526a34b69d044b02e5ff44cb370c.bptc.ctex", "res://.godot/imported/roof_tiles_normal.png-a0fb526a34b69d044b02e5ff44cb370c.astc.ctex"]
 
 [params]
 

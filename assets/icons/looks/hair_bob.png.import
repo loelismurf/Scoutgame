@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://blagpyv4aoe6"
 path.bptc="res://.godot/imported/hair_bob.png-94441251a1a2afa76596d11b77600b6f.bptc.ctex"
+path.astc="res://.godot/imported/hair_bob.png-94441251a1a2afa76596d11b77600b6f.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/looks/hair_bob.png"
-dest_files=["res://.godot/imported/hair_bob.png-94441251a1a2afa76596d11b77600b6f.bptc.ctex"]
+dest_files=["res://.godot/imported/hair_bob.png-94441251a1a2afa76596d11b77600b6f.bptc.ctex", "res://.godot/imported/hair_bob.png-94441251a1a2afa76596d11b77600b6f.astc.ctex"]
 
 [params]
 

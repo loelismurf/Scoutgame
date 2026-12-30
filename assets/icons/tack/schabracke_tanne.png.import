@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bk406371mtmqo"
 path.bptc="res://.godot/imported/schabracke_tanne.png-eb4831a0e0ae86543bc5886f9ac07a1d.bptc.ctex"
+path.astc="res://.godot/imported/schabracke_tanne.png-eb4831a0e0ae86543bc5886f9ac07a1d.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/schabracke_tanne.png"
-dest_files=["res://.godot/imported/schabracke_tanne.png-eb4831a0e0ae86543bc5886f9ac07a1d.bptc.ctex"]
+dest_files=["res://.godot/imported/schabracke_tanne.png-eb4831a0e0ae86543bc5886f9ac07a1d.bptc.ctex", "res://.godot/imported/schabracke_tanne.png-eb4831a0e0ae86543bc5886f9ac07a1d.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cksa5fy48w1kb"
 path.bptc="res://.godot/imported/wood_end_albedo.jpg-6d6fe27e9bf5704015228af9ea503406.bptc.ctex"
+path.astc="res://.godot/imported/wood_end_albedo.jpg-6d6fe27e9bf5704015228af9ea503406.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/wood_end_albedo.jpg"
-dest_files=["res://.godot/imported/wood_end_albedo.jpg-6d6fe27e9bf5704015228af9ea503406.bptc.ctex"]
+dest_files=["res://.godot/imported/wood_end_albedo.jpg-6d6fe27e9bf5704015228af9ea503406.bptc.ctex", "res://.godot/imported/wood_end_albedo.jpg-6d6fe27e9bf5704015228af9ea503406.astc.ctex"]
 
 [params]
 

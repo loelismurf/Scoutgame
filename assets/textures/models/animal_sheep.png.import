@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c8gqrf70qdtcj"
 path.bptc="res://.godot/imported/animal_sheep.png-8c5c151edccfebe87eb33a39b0c4e411.bptc.ctex"
+path.astc="res://.godot/imported/animal_sheep.png-8c5c151edccfebe87eb33a39b0c4e411.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/animal_sheep.png"
-dest_files=["res://.godot/imported/animal_sheep.png-8c5c151edccfebe87eb33a39b0c4e411.bptc.ctex"]
+dest_files=["res://.godot/imported/animal_sheep.png-8c5c151edccfebe87eb33a39b0c4e411.bptc.ctex", "res://.godot/imported/animal_sheep.png-8c5c151edccfebe87eb33a39b0c4e411.astc.ctex"]
 
 [params]
 

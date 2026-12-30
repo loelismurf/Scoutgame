@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dpftqqkasgpbj"
 path.bptc="res://.godot/imported/eichel.png-1ba42c5b64f97c5c45f1b660a0f71feb.bptc.ctex"
+path.astc="res://.godot/imported/eichel.png-1ba42c5b64f97c5c45f1b660a0f71feb.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/badges/eichel.png"
-dest_files=["res://.godot/imported/eichel.png-1ba42c5b64f97c5c45f1b660a0f71feb.bptc.ctex"]
+dest_files=["res://.godot/imported/eichel.png-1ba42c5b64f97c5c45f1b660a0f71feb.bptc.ctex", "res://.godot/imported/eichel.png-1ba42c5b64f97c5c45f1b660a0f71feb.astc.ctex"]
 
 [params]
 

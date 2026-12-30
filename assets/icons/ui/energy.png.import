@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://by8cggi2qfuia"
 path.bptc="res://.godot/imported/energy.png-5816bf491e7766006d803ea57d90f7ff.bptc.ctex"
+path.astc="res://.godot/imported/energy.png-5816bf491e7766006d803ea57d90f7ff.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/ui/energy.png"
-dest_files=["res://.godot/imported/energy.png-5816bf491e7766006d803ea57d90f7ff.bptc.ctex"]
+dest_files=["res://.godot/imported/energy.png-5816bf491e7766006d803ea57d90f7ff.bptc.ctex", "res://.godot/imported/energy.png-5816bf491e7766006d803ea57d90f7ff.astc.ctex"]
 
 [params]
 

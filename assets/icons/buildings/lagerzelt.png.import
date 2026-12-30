@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://uj1xq7nsl4xa"
 path.bptc="res://.godot/imported/lagerzelt.png-d074151bc954d0ee0902631c9f35004e.bptc.ctex"
+path.astc="res://.godot/imported/lagerzelt.png-d074151bc954d0ee0902631c9f35004e.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/buildings/lagerzelt.png"
-dest_files=["res://.godot/imported/lagerzelt.png-d074151bc954d0ee0902631c9f35004e.bptc.ctex"]
+dest_files=["res://.godot/imported/lagerzelt.png-d074151bc954d0ee0902631c9f35004e.bptc.ctex", "res://.godot/imported/lagerzelt.png-d074151bc954d0ee0902631c9f35004e.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bc73c7wqtdt0x"
 path.bptc="res://.godot/imported/pio_astronomie.png-2c1a09bc285c8b75e071fbe421779d90.bptc.ctex"
+path.astc="res://.godot/imported/pio_astronomie.png-2c1a09bc285c8b75e071fbe421779d90.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/pio_astronomie.png"
-dest_files=["res://.godot/imported/pio_astronomie.png-2c1a09bc285c8b75e071fbe421779d90.bptc.ctex"]
+dest_files=["res://.godot/imported/pio_astronomie.png-2c1a09bc285c8b75e071fbe421779d90.bptc.ctex", "res://.godot/imported/pio_astronomie.png-2c1a09bc285c8b75e071fbe421779d90.astc.ctex"]
 
 [params]
 

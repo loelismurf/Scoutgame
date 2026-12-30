@@ -14,6 +14,12 @@ const NOTIFICATION_BOTTOM: float = 90.0
 const TUTORIAL: TutorialConfig = preload("res://data/balancing/tutorial.tres")
 ## So weit unter dem oberen Rand steht die Karte mit Anfragen anderer Personen.
 const ASK_TOP: float = 96.0
+## Bildrate, Uhrzeit und Energie oben rechts: Abstand zum Rand und Höhe der Zeile mit der Bildrate.
+const STATUS_TOP: float = 12.0
+const FPS_ROW: float = 28.0
+## Halbe Breite des Hinweises unten in der Mitte («Tafel lesen»). Mit Touch schmaler: Daneben liegt «Springen». Lange Texte machen ihn breiter.
+const PROMPT_HALF: float = 220.0
+const PROMPT_HALF_TOUCH: float = 130.0
 
 ## Die Spielerfigur (in scenes/main/main.tscn zugewiesen).
 @export var player: Player
@@ -104,8 +110,11 @@ func _ready() -> void:
 	_fps_label.get_parent().add_child(_chat_box)
 	_add_ask_card()
 	_add_key_hints()
-	Graphics.settings_changed.connect(_show_fps_label)
-	_show_fps_label()
+	Graphics.settings_changed.connect(_place_corner)
+	Graphics.minimap_toggled.connect(_place_corner)
+	InputMode.changed.connect(_place_corner)
+	_message_panel.get_parent().resized.connect(_place_corner)
+	_place_corner()
 	Events.cutscene_toggled.connect(func(is_running: bool) -> void: visible = not is_running)
 
 
@@ -130,10 +139,29 @@ func start_key_hints() -> void:
 	_key_hints.start()
 
 
-# Bildrate nur auf Wunsch (Fenster «Grafik»); Uhrzeit und Energie rücken sonst nach oben.
-func _show_fps_label() -> void:
+# Bildrate (nur auf Wunsch, Fenster «Grafik»), Uhrzeit und Energie stehen oben rechts. Mit Touch liegt die Minikarte darüber,
+# damit unten beide Daumen Platz haben (E-159).
+func _place_corner() -> void:
+	_place_minimap()
+	_prompt_label.offset_right = PROMPT_HALF_TOUCH if InputMode.is_touch else PROMPT_HALF
+	_prompt_label.offset_left = -_prompt_label.offset_right
+	var top: float = STATUS_TOP
+	if InputMode.is_touch and Graphics.show_minimap:
+		top += _minimap.offset_top + _minimap.size.y * _minimap.scale.y
+	var side: float = _minimap.offset_right if InputMode.is_touch else -16.0
 	_fps_label.visible = Graphics.show_fps
-	_status_display.offset_top = 40.0 if Graphics.show_fps else 12.0
+	_place_right(_fps_label, top, 120.0, side)
+	_place_right(_status_display, top + FPS_ROW if Graphics.show_fps else top, 184.0, side)
+	_place_notifications()
+
+
+# Setzt eine Anzeige an den rechten Rand, ohne ihre Höhe zu ändern.
+func _place_right(display: Control, top: float, width: float, side: float) -> void:
+	var height: float = display.offset_bottom - display.offset_top
+	display.offset_top = top
+	display.offset_bottom = top + height
+	display.offset_right = side
+	display.offset_left = side - width
 
 
 # Hinweise unten links. F1 blendet stattdessen die Zeile mit allen Tasten ein.
@@ -462,7 +490,7 @@ func _add_bottom_panels() -> void:
 		bottom.add_child(panel)
 
 
-# Minikarte unten rechts und der Wegweiser zum nächsten Dorf (Taste N).
+# Minikarte und der Wegweiser zum nächsten Dorf (Taste N).
 func _add_minimap() -> void:
 	_village_guide = VillageGuide.new()
 	_village_guide.name = "VillageGuide"
@@ -478,20 +506,34 @@ func _add_minimap() -> void:
 	_minimap = minimap
 	minimap.name = "Minimap"
 	_fps_label.get_parent().add_child(minimap)
-	minimap.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_KEEP_SIZE, 14)
-	# Über der Tastenzeile, damit sich die Texte in schmalen Fenstern nicht überdecken.
-	var row: float = (_fps_label.get_parent().get_node("ControlsLabel") as Control).size.y
-	minimap.offset_top -= row
-	minimap.offset_bottom -= row
 	minimap.map_requested.connect(_toggle_map)
-	Graphics.minimap_toggled.connect(_place_notifications)
-	_place_notifications()
 
 
-# Kurze Meldungen und Tipps stehen immer über der Minikarte.
+# Am PC unten rechts, mit Touch kleiner oben rechts: Unten liegen dort die Knöpfe (TouchControls).
+func _place_minimap() -> void:
+	var root: Control = _minimap.get_parent()
+	if InputMode.is_touch:
+		var touch: TouchConfig = TouchControls.CONFIG
+		var free: Rect2 = TouchControls.safe_area(root)
+		_minimap.set_compact(touch.minimap_scale)
+		_minimap.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_KEEP_SIZE)
+		_minimap.position += Vector2(free.end.x - root.size.x - touch.corner_margin, free.position.y + touch.corner_margin)
+		return
+	_minimap.set_compact(1.0)
+	_minimap.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_KEEP_SIZE, 14)
+	# Über der Tastenzeile, damit sich die Texte in schmalen Fenstern nicht überdecken.
+	_minimap.position.y -= _controls_label.size.y
+
+
+# Kurze Meldungen und Tipps stehen immer über der Minikarte, mit Touch über den Knöpfen.
 func _place_notifications() -> void:
 	var feed: Control = _fps_label.get_parent().get_node("NotificationFeed")
 	var is_map_open: bool = _open_panel == _map_panel
+	if InputMode.is_touch and not is_map_open:
+		feed.offset_bottom = -TouchControls.CONFIG.interact_size - TouchControls.CONFIG.margin * 2.0
+		feed.offset_right = _minimap.offset_right
+		feed.offset_left = feed.offset_right - 400.0
+		return
 	feed.offset_bottom = _minimap.offset_top - NOTIFICATION_GAP if Graphics.show_minimap and not is_map_open else -NOTIFICATION_BOTTOM
 	var aside: float = _map_panel.size.x + NOTIFICATION_GAP if is_map_open else 0.0
 	feed.offset_right = -16.0 - aside
@@ -592,7 +634,9 @@ func _update_prompt() -> void:
 		return
 	var target: Interactable = interactor.current_target if interactor != null else null
 	_prompt_label.visible = target != null and _open_panel == null
-	if target != null:
+	if target != null and InputMode.is_touch:
+		_prompt_label.text = target.prompt_text  # Der Knopf «Benutzen» liegt unter dem Daumen, eine Taste gibt es nicht.
+	elif target != null:
 		_prompt_label.text = tr("[%s]  %s") % [_interact_key_name, target.prompt_text]
 		if target.get_parent() is WaitingHorse:
 			_prompt_label.text += tr("   ·   [%s]  Pflegen und satteln") % InputNames.first_key("call_horse")

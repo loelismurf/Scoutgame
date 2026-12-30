@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dbdnp6r1p73fg"
 path.bptc="res://.godot/imported/murmeltier.png-9e177a7f79c83e5b5f86dbc2855087ee.bptc.ctex"
+path.astc="res://.godot/imported/murmeltier.png-9e177a7f79c83e5b5f86dbc2855087ee.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/badges/murmeltier.png"
-dest_files=["res://.godot/imported/murmeltier.png-9e177a7f79c83e5b5f86dbc2855087ee.bptc.ctex"]
+dest_files=["res://.godot/imported/murmeltier.png-9e177a7f79c83e5b5f86dbc2855087ee.bptc.ctex", "res://.godot/imported/murmeltier.png-9e177a7f79c83e5b5f86dbc2855087ee.astc.ctex"]
 
 [params]
 

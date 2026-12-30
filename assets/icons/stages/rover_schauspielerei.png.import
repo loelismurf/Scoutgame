@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bmjl8s6wda5ke"
 path.bptc="res://.godot/imported/rover_schauspielerei.png-50b3536cf5b8f99d6bbbce58128ef38f.bptc.ctex"
+path.astc="res://.godot/imported/rover_schauspielerei.png-50b3536cf5b8f99d6bbbce58128ef38f.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/rover_schauspielerei.png"
-dest_files=["res://.godot/imported/rover_schauspielerei.png-50b3536cf5b8f99d6bbbce58128ef38f.bptc.ctex"]
+dest_files=["res://.godot/imported/rover_schauspielerei.png-50b3536cf5b8f99d6bbbce58128ef38f.bptc.ctex", "res://.godot/imported/rover_schauspielerei.png-50b3536cf5b8f99d6bbbce58128ef38f.astc.ctex"]
 
 [params]
 

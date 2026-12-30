@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://d4m2aa4lfg13v"
 path.bptc="res://.godot/imported/rover_samariterei.png-2f7e7b179d20912809735e85d86605c5.bptc.ctex"
+path.astc="res://.godot/imported/rover_samariterei.png-2f7e7b179d20912809735e85d86605c5.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/rover_samariterei.png"
-dest_files=["res://.godot/imported/rover_samariterei.png-2f7e7b179d20912809735e85d86605c5.bptc.ctex"]
+dest_files=["res://.godot/imported/rover_samariterei.png-2f7e7b179d20912809735e85d86605c5.bptc.ctex", "res://.godot/imported/rover_samariterei.png-2f7e7b179d20912809735e85d86605c5.astc.ctex"]
 
 [params]
 

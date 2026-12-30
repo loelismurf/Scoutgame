@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://csvyk1r8psruo"
 path.bptc="res://.godot/imported/wolf_tierfreund.png-276809d77fa684ec1adef939f012bdad.bptc.ctex"
+path.astc="res://.godot/imported/wolf_tierfreund.png-276809d77fa684ec1adef939f012bdad.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/wolf_tierfreund.png"
-dest_files=["res://.godot/imported/wolf_tierfreund.png-276809d77fa684ec1adef939f012bdad.bptc.ctex"]
+dest_files=["res://.godot/imported/wolf_tierfreund.png-276809d77fa684ec1adef939f012bdad.bptc.ctex", "res://.godot/imported/wolf_tierfreund.png-276809d77fa684ec1adef939f012bdad.astc.ctex"]
 
 [params]
 

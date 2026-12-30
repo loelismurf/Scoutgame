@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c4ayr8s2s3lgj"
 path.bptc="res://.godot/imported/shingles_orm.jpg-37fd2e470995b15ad2ecb712f967c686.bptc.ctex"
+path.astc="res://.godot/imported/shingles_orm.jpg-37fd2e470995b15ad2ecb712f967c686.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/shingles_orm.jpg"
-dest_files=["res://.godot/imported/shingles_orm.jpg-37fd2e470995b15ad2ecb712f967c686.bptc.ctex"]
+dest_files=["res://.godot/imported/shingles_orm.jpg-37fd2e470995b15ad2ecb712f967c686.bptc.ctex", "res://.godot/imported/shingles_orm.jpg-37fd2e470995b15ad2ecb712f967c686.astc.ctex"]
 
 [params]
 

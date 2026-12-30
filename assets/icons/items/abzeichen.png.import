@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://op3xi87wyx01"
 path.bptc="res://.godot/imported/abzeichen.png-79393e8c217ff7147451bfd790063fb5.bptc.ctex"
+path.astc="res://.godot/imported/abzeichen.png-79393e8c217ff7147451bfd790063fb5.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/abzeichen.png"
-dest_files=["res://.godot/imported/abzeichen.png-79393e8c217ff7147451bfd790063fb5.bptc.ctex"]
+dest_files=["res://.godot/imported/abzeichen.png-79393e8c217ff7147451bfd790063fb5.bptc.ctex", "res://.godot/imported/abzeichen.png-79393e8c217ff7147451bfd790063fb5.astc.ctex"]
 
 [params]
 

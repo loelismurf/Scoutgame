@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c7whskxfxxo6h"
 path.bptc="res://.godot/imported/tree_pine_far.png-71d3326a9c3aadbef9473366f8a809e6.bptc.ctex"
+path.astc="res://.godot/imported/tree_pine_far.png-71d3326a9c3aadbef9473366f8a809e6.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/tree_pine_far.png"
-dest_files=["res://.godot/imported/tree_pine_far.png-71d3326a9c3aadbef9473366f8a809e6.bptc.ctex"]
+dest_files=["res://.godot/imported/tree_pine_far.png-71d3326a9c3aadbef9473366f8a809e6.bptc.ctex", "res://.godot/imported/tree_pine_far.png-71d3326a9c3aadbef9473366f8a809e6.astc.ctex"]
 
 [params]
 

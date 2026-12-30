@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://pjgik8b4madu"
 path.bptc="res://.godot/imported/rotkehlchen.png-febc7e9fed80d93bb4b1b21d2148eed3.bptc.ctex"
+path.astc="res://.godot/imported/rotkehlchen.png-febc7e9fed80d93bb4b1b21d2148eed3.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/badges/rotkehlchen.png"
-dest_files=["res://.godot/imported/rotkehlchen.png-febc7e9fed80d93bb4b1b21d2148eed3.bptc.ctex"]
+dest_files=["res://.godot/imported/rotkehlchen.png-febc7e9fed80d93bb4b1b21d2148eed3.bptc.ctex", "res://.godot/imported/rotkehlchen.png-febc7e9fed80d93bb4b1b21d2148eed3.astc.ctex"]
 
 [params]
 

@@ -6,7 +6,7 @@
 # Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
 # Mit -- --grafik=ultra (oder hoch, sehr_niedrig …) gilt dieses Grafikprofil; die echten Einstellungen
 # bleiben unberührt (eigene Datei user://tour/settings.cfg).
-# Mit -- --nur=abteilungen (oder leistung, musik, hilfen, foto, sammeln, see, bauen, koop, gelaende, natur, dorf, heim, bauheim, wegmarken, orte, lager, truhe, figuren, bewegungen, tiere, effekte, fenster, licht, geschichte, entdeckungen, kompass, knoten, tagesplan, abbauen, spieltest, ausbildung, anzeige, wege, frei, reiten, ultra) nur diesen
+# Mit -- --nur=abteilungen (oder leistung, musik, hilfen, foto, sammeln, see, bauen, koop, gelaende, natur, dorf, heim, bauheim, wegmarken, orte, lager, truhe, figuren, bewegungen, tiere, effekte, fenster, licht, geschichte, entdeckungen, kompass, knoten, tagesplan, abbauen, spieltest, ausbildung, anzeige, wege, frei, reiten, ultra, touch) nur diesen
 # Teil (schneller beim Prüfen einzelner Fenster).
 # Mit -- --groesse=1920x1080 ist das Bild genau so gross, auch wenn der Bildschirm kleiner ist (für vergleichbare Bildraten).
 # Mit -- --fps misst die Tour an jedem Aussichtspunkt die Bildrate (ohne VSync, nach dem Nachladen der Welt).
@@ -78,6 +78,10 @@ func _run() -> void:
 		return
 	if _only == "hilfen":
 		await _tour_accessibility()
+		get_tree().quit()
+		return
+	if _only == "touch":
+		await _tour_touch()
 		get_tree().quit()
 		return
 	if _only == "foto":
@@ -557,6 +561,26 @@ func _tour_guilds(state: PlayerState) -> void:
 	_hud.close_panel()
 	await _view(Vector3(-46, 0, 52), Vector3(-0.5, 0, -1), "39_abteilungswiese")
 	Server.departments.request_leave(Server.LOCAL_PLAYER_ID)
+
+
+# Touch-Steuerung (E-159): am Wegkreuz, vor einer Tafel und mit offener Karte. Handyformat: --groesse=1560x720.
+func _tour_touch() -> void:
+	Accessibility.settings_path = "user://settings_tour.cfg"
+	InputMode.set_touch(true)
+	for size_choice: float in [1.0, 1.3]:
+		Accessibility.set_text_size(size_choice)
+		var percent: int = roundi(size_choice * 100)
+		await _teleport(Vector3(0, 0.1, 8))
+		await _save("touch_%d_gehen" % percent)
+		await _teleport(_node("Interactables/KnotTableHeim").global_position + Vector3(0, 0.1, 1.6))
+		Client.notified.emit("+2 Holz")
+		await _save("touch_%d_benutzen" % percent)
+		_hud.open_panel(_hud.find_child("MapPanel", true, false) as MenuPanel)
+		await _save("touch_%d_karte" % percent)
+		_hud.close_panel()
+	Accessibility.set_text_size(1.0)
+	InputMode.set_touch(false)
+	await _save("touch_aus")
 
 
 # Bedienungshilfen und Rückmeldung (E-108): Fenster in normaler und grösster Schrift

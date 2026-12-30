@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cibci57or2n4u"
 path.bptc="res://.godot/imported/baumhaus.png-23afe49d2f65c4cb48517ea7fa7a0335.bptc.ctex"
+path.astc="res://.godot/imported/baumhaus.png-23afe49d2f65c4cb48517ea7fa7a0335.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/buildings/baumhaus.png"
-dest_files=["res://.godot/imported/baumhaus.png-23afe49d2f65c4cb48517ea7fa7a0335.bptc.ctex"]
+dest_files=["res://.godot/imported/baumhaus.png-23afe49d2f65c4cb48517ea7fa7a0335.bptc.ctex", "res://.godot/imported/baumhaus.png-23afe49d2f65c4cb48517ea7fa7a0335.astc.ctex"]
 
 [params]
 

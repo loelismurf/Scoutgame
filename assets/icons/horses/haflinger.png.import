@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dmooy6l2eip60"
 path.bptc="res://.godot/imported/haflinger.png-754ab27a10f57f18439223ffa948d82e.bptc.ctex"
+path.astc="res://.godot/imported/haflinger.png-754ab27a10f57f18439223ffa948d82e.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/horses/haflinger.png"
-dest_files=["res://.godot/imported/haflinger.png-754ab27a10f57f18439223ffa948d82e.bptc.ctex"]
+dest_files=["res://.godot/imported/haflinger.png-754ab27a10f57f18439223ffa948d82e.bptc.ctex", "res://.godot/imported/haflinger.png-754ab27a10f57f18439223ffa948d82e.astc.ctex"]
 
 [params]
 

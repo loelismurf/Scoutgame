@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://uc5tt1djxmk3"
 path.bptc="res://.godot/imported/pfadi_journalismus.png-3ca44f7afa93e57c51467af1d1a7cb5f.bptc.ctex"
+path.astc="res://.godot/imported/pfadi_journalismus.png-3ca44f7afa93e57c51467af1d1a7cb5f.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/pfadi_journalismus.png"
-dest_files=["res://.godot/imported/pfadi_journalismus.png-3ca44f7afa93e57c51467af1d1a7cb5f.bptc.ctex"]
+dest_files=["res://.godot/imported/pfadi_journalismus.png-3ca44f7afa93e57c51467af1d1a7cb5f.bptc.ctex", "res://.godot/imported/pfadi_journalismus.png-3ca44f7afa93e57c51467af1d1a7cb5f.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dbsb82pq6gmyo"
 path.bptc="res://.godot/imported/hufkratzer.png-f4cde270207cbc9f005fbab19852b00b.bptc.ctex"
+path.astc="res://.godot/imported/hufkratzer.png-f4cde270207cbc9f005fbab19852b00b.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/hufkratzer.png"
-dest_files=["res://.godot/imported/hufkratzer.png-f4cde270207cbc9f005fbab19852b00b.bptc.ctex"]
+dest_files=["res://.godot/imported/hufkratzer.png-f4cde270207cbc9f005fbab19852b00b.bptc.ctex", "res://.godot/imported/hufkratzer.png-f4cde270207cbc9f005fbab19852b00b.astc.ctex"]
 
 [params]
 

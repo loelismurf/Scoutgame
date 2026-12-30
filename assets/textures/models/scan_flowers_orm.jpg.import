@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://lyecc0g1gsqj"
 path.bptc="res://.godot/imported/scan_flowers_orm.jpg-9fe6369e7f555468a39090736ba50d00.bptc.ctex"
+path.astc="res://.godot/imported/scan_flowers_orm.jpg-9fe6369e7f555468a39090736ba50d00.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/scan_flowers_orm.jpg"
-dest_files=["res://.godot/imported/scan_flowers_orm.jpg-9fe6369e7f555468a39090736ba50d00.bptc.ctex"]
+dest_files=["res://.godot/imported/scan_flowers_orm.jpg-9fe6369e7f555468a39090736ba50d00.bptc.ctex", "res://.godot/imported/scan_flowers_orm.jpg-9fe6369e7f555468a39090736ba50d00.astc.ctex"]
 
 [params]
 

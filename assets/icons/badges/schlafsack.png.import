@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://clciejm1ebagi"
 path.bptc="res://.godot/imported/schlafsack.png-6f1bd080a4988539028c16dd4ff2b60b.bptc.ctex"
+path.astc="res://.godot/imported/schlafsack.png-6f1bd080a4988539028c16dd4ff2b60b.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/badges/schlafsack.png"
-dest_files=["res://.godot/imported/schlafsack.png-6f1bd080a4988539028c16dd4ff2b60b.bptc.ctex"]
+dest_files=["res://.godot/imported/schlafsack.png-6f1bd080a4988539028c16dd4ff2b60b.bptc.ctex", "res://.godot/imported/schlafsack.png-6f1bd080a4988539028c16dd4ff2b60b.astc.ctex"]
 
 [params]
 

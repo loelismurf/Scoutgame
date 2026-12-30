@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cryx2ep41nhee"
 path.bptc="res://.godot/imported/scan_branch_normal.jpg-246acf5abf40fa1c0b1f9ff827eaad65.bptc.ctex"
+path.astc="res://.godot/imported/scan_branch_normal.jpg-246acf5abf40fa1c0b1f9ff827eaad65.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/scan_branch_normal.jpg"
-dest_files=["res://.godot/imported/scan_branch_normal.jpg-246acf5abf40fa1c0b1f9ff827eaad65.bptc.ctex"]
+dest_files=["res://.godot/imported/scan_branch_normal.jpg-246acf5abf40fa1c0b1f9ff827eaad65.bptc.ctex", "res://.godot/imported/scan_branch_normal.jpg-246acf5abf40fa1c0b1f9ff827eaad65.astc.ctex"]
 
 [params]
 

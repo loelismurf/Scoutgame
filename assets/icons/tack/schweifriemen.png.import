@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://x3eiy7k1shhu"
 path.bptc="res://.godot/imported/schweifriemen.png-b7b94908d49aaf4874029faba8a9d998.bptc.ctex"
+path.astc="res://.godot/imported/schweifriemen.png-b7b94908d49aaf4874029faba8a9d998.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/schweifriemen.png"
-dest_files=["res://.godot/imported/schweifriemen.png-b7b94908d49aaf4874029faba8a9d998.bptc.ctex"]
+dest_files=["res://.godot/imported/schweifriemen.png-b7b94908d49aaf4874029faba8a9d998.bptc.ctex", "res://.godot/imported/schweifriemen.png-b7b94908d49aaf4874029faba8a9d998.astc.ctex"]
 
 [params]
 

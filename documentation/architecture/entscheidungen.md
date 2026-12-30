@@ -1927,6 +1927,9 @@ Vorlage für neue Einträge:
 - Anlass (Entwickler): Im Schritt stand ein Stück Stoff heraus, der Rock wirkte wie Karton, es gab zu wenig Hosen.
 - **Ursache Schritt:** Hüfte und Beine waren getrennte Netze, die sich überlappten. Jetzt gehen die Beine ohne Naht aus der Hüfte hervor, und der Stoff fällt vorn gerade.
 - **Rock:** Er fällt von der Hüfte gerade herunter. Eine einzige gefederte Bewegung pro Figur (`ClothSway`), der Shader verformt damit den Saum.
+- **Rock und Beine:** Zuerst folgte jede Stoffhälfte fest ihrem Bein. Beim Gehen gab das vorn eine Stufe, hinten eine Spitze, und Beine kamen durch. Neu hängt
+  der Stoff an der Hüfte, und der Shader legt ihn in jedem Bild neu über beide Beine (`ClothDrape`, `player_clothes.gdshader`).
+- **Radlerhose unter dem Rock:** Die Haut der Beine beginnt erst am halben Oberschenkel, der Rock war innen leer. Die Hose füllt das und hält die Regel «immer angezogen».
 - Alternative: echte Stoffsimulation (`SoftBody3D`). Verworfen: teuer bei vielen Figuren, der Stoff geht leicht durch die Beine, das Ergebnis ist nicht prüfbar.
 - **Farben:** Hosen, Röcke und Gläser sind pro Figur färbbar. Gespeichert wird die Nummer der Farbe, nicht ein freier Farbwert. So kann der Server sie prüfen.
 - Neu: 7 Hosen, 3 Röcke, 5 Brillen, 2 Gürtel, alle gratis. Lilie und Kleeblatt sind eigene Zeichnungen, keine Zeichen eines Verbands.
@@ -2029,3 +2032,16 @@ Vorlage für neue Einträge:
 - **Quelle der Lieder sind Textdateien** (`tools/songs/`), angelehnt an ChordPro, das viele Liederprogramme kennen. Das Werkzeug prüft Griffe rechnerisch und schreibt nur, wenn alles stimmt. Es ersetzt `tools/data/make_song_data.py`; die fünf Melodien sind unverändert übernommen.
 - **Rechte:** Ohne `source` und `rights` kein Import. Scans bleiben ausserhalb des Repositorys.
 - Folgen: Vier neue Saitenklänge (gerechnet). Neue Lieder brauchen keinen Code.
+
+## E-159: Touch-Steuerung drückt dieselben Aktionen wie Tasten
+
+- Datum: 2026-12-29
+- Entscheid (Entwickler): Handy und Tablet, Grössen nach dem Handy; rennen mit dem Stick über den Ring hinaus; «zuerst auswählen, dann herstellen» nur mit Touch;
+  nach dem ersten Schritt auf einem echten Gerät die Bildrate messen. Die Minikarte liegt mit Touch oben rechts, damit unten beide Daumen Platz haben.
+- **Keine eigene Steuerung für jedes System:** Stick und Knöpfe schicken `InputEventAction`. Figur, Pferd, Kanu und Angeln bleiben unverändert.
+- **Godots eigener `VirtualJoystick`** statt eines Plugins.
+- **Unechte Mausklicks bleiben an** (`emulate_mouse_from_touch`), damit alle Fenster mit dem Finger gehen. In der Welt hält sie die Wischfläche (`LookArea`) auf.
+- **Umschalten von selbst:** Finger zeigt die Knöpfe, Taste, Mausklick oder Gamepad blendet sie aus. Am PC ändert sich sonst nichts.
+- Alternativen: Plugin für den Stick (unnötig); feste Knöpfe für jede Aktion (zu viele auf einem Handy); die Minikarte unten lassen (liegt unter dem Daumen).
+- Folgen: Schritte T2 bis T6 im [Plan](../gameplay/touch-steuerung-plan.md). Android war erst für Phase 5+ vorgesehen (E-033 gilt weiter: eigene, vereinfachte Grafik).
+- Gemessen am 2026-12-30 auf einem Samsung S23 («Mittel»): läuft, aber GPU 100 % und CPU 90 %, das Handy wird sehr warm. Es braucht ein eigenes, sparsameres Profil fürs Handy, bevor T2 bis T6 kommen.

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://chruk167kelsg"
 path.bptc="res://.godot/imported/pfadi_karte.png-0722ee0d98d320748a86938b210b66c7.bptc.ctex"
+path.astc="res://.godot/imported/pfadi_karte.png-0722ee0d98d320748a86938b210b66c7.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/pfadi_karte.png"
-dest_files=["res://.godot/imported/pfadi_karte.png-0722ee0d98d320748a86938b210b66c7.bptc.ctex"]
+dest_files=["res://.godot/imported/pfadi_karte.png-0722ee0d98d320748a86938b210b66c7.bptc.ctex", "res://.godot/imported/pfadi_karte.png-0722ee0d98d320748a86938b210b66c7.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ypppaxoinnhw"
 path.bptc="res://.godot/imported/forelle.png-29584275425374f9743b89edf6a8bd9a.bptc.ctex"
+path.astc="res://.godot/imported/forelle.png-29584275425374f9743b89edf6a8bd9a.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/badges/forelle.png"
-dest_files=["res://.godot/imported/forelle.png-29584275425374f9743b89edf6a8bd9a.bptc.ctex"]
+dest_files=["res://.godot/imported/forelle.png-29584275425374f9743b89edf6a8bd9a.bptc.ctex", "res://.godot/imported/forelle.png-29584275425374f9743b89edf6a8bd9a.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b0rvu4cs80d5v"
 path.bptc="res://.godot/imported/hair_zwei_zoepfe.png-ba4539d88957940ac53bfe23db4d6bc8.bptc.ctex"
+path.astc="res://.godot/imported/hair_zwei_zoepfe.png-ba4539d88957940ac53bfe23db4d6bc8.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/looks/hair_zwei_zoepfe.png"
-dest_files=["res://.godot/imported/hair_zwei_zoepfe.png-ba4539d88957940ac53bfe23db4d6bc8.bptc.ctex"]
+dest_files=["res://.godot/imported/hair_zwei_zoepfe.png-ba4539d88957940ac53bfe23db4d6bc8.bptc.ctex", "res://.godot/imported/hair_zwei_zoepfe.png-ba4539d88957940ac53bfe23db4d6bc8.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dremga4lfwu8s"
 path.bptc="res://.godot/imported/pfadi_winter.png-063bc6544cadfa9fb7bbb6f831e37dad.bptc.ctex"
+path.astc="res://.godot/imported/pfadi_winter.png-063bc6544cadfa9fb7bbb6f831e37dad.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/pfadi_winter.png"
-dest_files=["res://.godot/imported/pfadi_winter.png-063bc6544cadfa9fb7bbb6f831e37dad.bptc.ctex"]
+dest_files=["res://.godot/imported/pfadi_winter.png-063bc6544cadfa9fb7bbb6f831e37dad.bptc.ctex", "res://.godot/imported/pfadi_winter.png-063bc6544cadfa9fb7bbb6f831e37dad.astc.ctex"]
 
 [params]
 

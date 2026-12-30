@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dbka20i67dexx"
 path.bptc="res://.godot/imported/pio_sport.png-15190a256e1fa06a461dd1bd1debd976.bptc.ctex"
+path.astc="res://.godot/imported/pio_sport.png-15190a256e1fa06a461dd1bd1debd976.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/pio_sport.png"
-dest_files=["res://.godot/imported/pio_sport.png-15190a256e1fa06a461dd1bd1debd976.bptc.ctex"]
+dest_files=["res://.godot/imported/pio_sport.png-15190a256e1fa06a461dd1bd1debd976.bptc.ctex", "res://.godot/imported/pio_sport.png-15190a256e1fa06a461dd1bd1debd976.astc.ctex"]
 
 [params]
 

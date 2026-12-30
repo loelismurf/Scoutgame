@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://3i4322qm3cb2"
 path.bptc="res://.godot/imported/pilze.png-50faef73624103bb840ac3458ebbb077.bptc.ctex"
+path.astc="res://.godot/imported/pilze.png-50faef73624103bb840ac3458ebbb077.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/pilze.png"
-dest_files=["res://.godot/imported/pilze.png-50faef73624103bb840ac3458ebbb077.bptc.ctex"]
+dest_files=["res://.godot/imported/pilze.png-50faef73624103bb840ac3458ebbb077.bptc.ctex", "res://.godot/imported/pilze.png-50faef73624103bb840ac3458ebbb077.astc.ctex"]
 
 [params]
 

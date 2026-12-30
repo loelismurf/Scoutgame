@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://de4j2lwwvpdqe"
 path.bptc="res://.godot/imported/bandagen.png-903643bbe65c9562d4e33a95bf5254ed.bptc.ctex"
+path.astc="res://.godot/imported/bandagen.png-903643bbe65c9562d4e33a95bf5254ed.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/bandagen.png"
-dest_files=["res://.godot/imported/bandagen.png-903643bbe65c9562d4e33a95bf5254ed.bptc.ctex"]
+dest_files=["res://.godot/imported/bandagen.png-903643bbe65c9562d4e33a95bf5254ed.bptc.ctex", "res://.godot/imported/bandagen.png-903643bbe65c9562d4e33a95bf5254ed.astc.ctex"]
 
 [params]
 

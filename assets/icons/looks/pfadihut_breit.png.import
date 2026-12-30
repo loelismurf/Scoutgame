@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://d18eqet4k5xcw"
 path.bptc="res://.godot/imported/pfadihut_breit.png-bbae1d672c86a210ef6470cccbb71160.bptc.ctex"
+path.astc="res://.godot/imported/pfadihut_breit.png-bbae1d672c86a210ef6470cccbb71160.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/looks/pfadihut_breit.png"
-dest_files=["res://.godot/imported/pfadihut_breit.png-bbae1d672c86a210ef6470cccbb71160.bptc.ctex"]
+dest_files=["res://.godot/imported/pfadihut_breit.png-bbae1d672c86a210ef6470cccbb71160.bptc.ctex", "res://.godot/imported/pfadihut_breit.png-bbae1d672c86a210ef6470cccbb71160.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c4srhdaubi26d"
 path.bptc="res://.godot/imported/feldstecher.png-d00f5ebe37158212923f9e4be5f9a2fd.bptc.ctex"
+path.astc="res://.godot/imported/feldstecher.png-d00f5ebe37158212923f9e4be5f9a2fd.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/badges/feldstecher.png"
-dest_files=["res://.godot/imported/feldstecher.png-d00f5ebe37158212923f9e4be5f9a2fd.bptc.ctex"]
+dest_files=["res://.godot/imported/feldstecher.png-d00f5ebe37158212923f9e4be5f9a2fd.bptc.ctex", "res://.godot/imported/feldstecher.png-d00f5ebe37158212923f9e4be5f9a2fd.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bbi2bs8k7qmki"
 path.bptc="res://.godot/imported/wolf_schwimmen.png-0f3a926822b424b18bb07a1210fa25c5.bptc.ctex"
+path.astc="res://.godot/imported/wolf_schwimmen.png-0f3a926822b424b18bb07a1210fa25c5.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/wolf_schwimmen.png"
-dest_files=["res://.godot/imported/wolf_schwimmen.png-0f3a926822b424b18bb07a1210fa25c5.bptc.ctex"]
+dest_files=["res://.godot/imported/wolf_schwimmen.png-0f3a926822b424b18bb07a1210fa25c5.bptc.ctex", "res://.godot/imported/wolf_schwimmen.png-0f3a926822b424b18bb07a1210fa25c5.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dehs10inflnr"
 path.bptc="res://.godot/imported/hair_kurz.png-b0cb0acc2636e74d5fb2b59c7325a3b6.bptc.ctex"
+path.astc="res://.godot/imported/hair_kurz.png-b0cb0acc2636e74d5fb2b59c7325a3b6.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/looks/hair_kurz.png"
-dest_files=["res://.godot/imported/hair_kurz.png-b0cb0acc2636e74d5fb2b59c7325a3b6.bptc.ctex"]
+dest_files=["res://.godot/imported/hair_kurz.png-b0cb0acc2636e74d5fb2b59c7325a3b6.bptc.ctex", "res://.godot/imported/hair_kurz.png-b0cb0acc2636e74d5fb2b59c7325a3b6.astc.ctex"]
 
 [params]
 

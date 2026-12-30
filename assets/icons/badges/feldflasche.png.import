@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bdqq4rwg5l008"
 path.bptc="res://.godot/imported/feldflasche.png-c5c42ea072df7831a6435c0e8eb766b3.bptc.ctex"
+path.astc="res://.godot/imported/feldflasche.png-c5c42ea072df7831a6435c0e8eb766b3.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/badges/feldflasche.png"
-dest_files=["res://.godot/imported/feldflasche.png-c5c42ea072df7831a6435c0e8eb766b3.bptc.ctex"]
+dest_files=["res://.godot/imported/feldflasche.png-c5c42ea072df7831a6435c0e8eb766b3.bptc.ctex", "res://.godot/imported/feldflasche.png-c5c42ea072df7831a6435c0e8eb766b3.astc.ctex"]
 
 [params]
 

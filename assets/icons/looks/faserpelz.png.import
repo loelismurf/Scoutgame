@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bt2re43trurj2"
 path.bptc="res://.godot/imported/faserpelz.png-a9e7d759f4beda89970c15ba7e658630.bptc.ctex"
+path.astc="res://.godot/imported/faserpelz.png-a9e7d759f4beda89970c15ba7e658630.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/looks/faserpelz.png"
-dest_files=["res://.godot/imported/faserpelz.png-a9e7d759f4beda89970c15ba7e658630.bptc.ctex"]
+dest_files=["res://.godot/imported/faserpelz.png-a9e7d759f4beda89970c15ba7e658630.bptc.ctex", "res://.godot/imported/faserpelz.png-a9e7d759f4beda89970c15ba7e658630.astc.ctex"]
 
 [params]
 

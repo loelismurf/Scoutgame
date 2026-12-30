@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cw8dwwte2lrom"
 path.bptc="res://.godot/imported/emote_thumbs_up.png-ca7450f93b0f0e858e4d11124b3ca5ce.bptc.ctex"
+path.astc="res://.godot/imported/emote_thumbs_up.png-ca7450f93b0f0e858e4d11124b3ca5ce.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/ui/emote_thumbs_up.png"
-dest_files=["res://.godot/imported/emote_thumbs_up.png-ca7450f93b0f0e858e4d11124b3ca5ce.bptc.ctex"]
+dest_files=["res://.godot/imported/emote_thumbs_up.png-ca7450f93b0f0e858e4d11124b3ca5ce.bptc.ctex", "res://.godot/imported/emote_thumbs_up.png-ca7450f93b0f0e858e4d11124b3ca5ce.astc.ctex"]
 
 [params]
 

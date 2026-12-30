@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://d3l7kv3v405ob"
 path.bptc="res://.godot/imported/animal_chicken.png-acb78ff79a99c76c51c7652c3b59a686.bptc.ctex"
+path.astc="res://.godot/imported/animal_chicken.png-acb78ff79a99c76c51c7652c3b59a686.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/animal_chicken.png"
-dest_files=["res://.godot/imported/animal_chicken.png-acb78ff79a99c76c51c7652c3b59a686.bptc.ctex"]
+dest_files=["res://.godot/imported/animal_chicken.png-acb78ff79a99c76c51c7652c3b59a686.bptc.ctex", "res://.godot/imported/animal_chicken.png-acb78ff79a99c76c51c7652c3b59a686.astc.ctex"]
 
 [params]
 

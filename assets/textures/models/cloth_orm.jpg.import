@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ckdscb60r57rj"
 path.bptc="res://.godot/imported/cloth_orm.jpg-b438d5dec9af7e71a85b5dfdc986fba0.bptc.ctex"
+path.astc="res://.godot/imported/cloth_orm.jpg-b438d5dec9af7e71a85b5dfdc986fba0.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/cloth_orm.jpg"
-dest_files=["res://.godot/imported/cloth_orm.jpg-b438d5dec9af7e71a85b5dfdc986fba0.bptc.ctex"]
+dest_files=["res://.godot/imported/cloth_orm.jpg-b438d5dec9af7e71a85b5dfdc986fba0.bptc.ctex", "res://.godot/imported/cloth_orm.jpg-b438d5dec9af7e71a85b5dfdc986fba0.astc.ctex"]
 
 [params]
 

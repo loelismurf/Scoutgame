@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dicvahllkihvv"
 path.bptc="res://.godot/imported/npc_ayla.png-58b79bd83287b4c09b3f0c081bd51be8.bptc.ctex"
+path.astc="res://.godot/imported/npc_ayla.png-58b79bd83287b4c09b3f0c081bd51be8.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/npc_ayla.png"
-dest_files=["res://.godot/imported/npc_ayla.png-58b79bd83287b4c09b3f0c081bd51be8.bptc.ctex"]
+dest_files=["res://.godot/imported/npc_ayla.png-58b79bd83287b4c09b3f0c081bd51be8.bptc.ctex", "res://.godot/imported/npc_ayla.png-58b79bd83287b4c09b3f0c081bd51be8.astc.ctex"]
 
 [params]
 

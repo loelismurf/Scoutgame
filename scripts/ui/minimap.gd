@@ -1,4 +1,4 @@
-# Minikarte unten rechts: rund, Norden ist immer oben, der Pfeil in der Mitte zeigt die Blickrichtung.
+# Minikarte unten rechts, mit Touch oben rechts (Hud): rund, Norden ist immer oben, der Pfeil in der Mitte zeigt die Blickrichtung.
 # Zoomen mit Bild hoch / Bild runter oder den Knöpfen + und −. Taste N oder der Dorf-Knopf zeigt das nächste Dorf
 # (VillageGuide). Taste H blendet sie aus und ein. Ist der Mauszeiger frei (Umsehen mit V), öffnet ein Klick die grosse
 # Karte, und das Mausrad zoomt. Aufgabenziele und das nächste Dorf stehen als Pfeil am Rand, solange sie ausserhalb liegen.
@@ -77,6 +77,15 @@ func _ready() -> void:
 	Events.menu_toggled.connect(func(is_open: bool) -> void: _menu_open = is_open)
 	Events.map_toggled.connect(func(is_open: bool) -> void: _menu_open = is_open)
 	Events.build_mode_changed.connect(func(is_active: bool) -> void: _is_building = is_active)
+
+
+## Verkleinert die Karte von der rechten oberen Ecke aus (Touch). Die kleinen Knöpfe am Rand trifft ein Finger dann nicht mehr,
+## darum fehlen sie; Antippen öffnet die grosse Karte. 1 = normale Grösse mit Knöpfen.
+func set_compact(factor: float) -> void:
+	pivot_offset = Vector2(size.x, 0.0)
+	scale = Vector2.ONE * factor
+	for button: Button in find_children("*", "Button", false, false):
+		button.visible = is_equal_approx(factor, 1.0)
 
 
 # Die Szene rückt nach (WorldPosition.follow): Das Bild bleibt, nur seine Lage ändert sich.

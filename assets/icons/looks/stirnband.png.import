@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://caegxrf2cipfc"
 path.bptc="res://.godot/imported/stirnband.png-1ba6bba625c95727c74b1da40bbbcd3e.bptc.ctex"
+path.astc="res://.godot/imported/stirnband.png-1ba6bba625c95727c74b1da40bbbcd3e.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/looks/stirnband.png"
-dest_files=["res://.godot/imported/stirnband.png-1ba6bba625c95727c74b1da40bbbcd3e.bptc.ctex"]
+dest_files=["res://.godot/imported/stirnband.png-1ba6bba625c95727c74b1da40bbbcd3e.bptc.ctex", "res://.godot/imported/stirnband.png-1ba6bba625c95727c74b1da40bbbcd3e.astc.ctex"]
 
 [params]
 

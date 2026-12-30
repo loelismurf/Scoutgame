@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dxaqucxym3asx"
 path.bptc="res://.godot/imported/biene.png-92a44228a9e7c4a98631454947952743.bptc.ctex"
+path.astc="res://.godot/imported/biene.png-92a44228a9e7c4a98631454947952743.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/badges/biene.png"
-dest_files=["res://.godot/imported/biene.png-92a44228a9e7c4a98631454947952743.bptc.ctex"]
+dest_files=["res://.godot/imported/biene.png-92a44228a9e7c4a98631454947952743.bptc.ctex", "res://.godot/imported/biene.png-92a44228a9e7c4a98631454947952743.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://7wqataie1unc"
 path.bptc="res://.godot/imported/kekse.png-a34627dee442df5b4735338e003a65dd.bptc.ctex"
+path.astc="res://.godot/imported/kekse.png-a34627dee442df5b4735338e003a65dd.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/kekse.png"
-dest_files=["res://.godot/imported/kekse.png-a34627dee442df5b4735338e003a65dd.bptc.ctex"]
+dest_files=["res://.godot/imported/kekse.png-a34627dee442df5b4735338e003a65dd.bptc.ctex", "res://.godot/imported/kekse.png-a34627dee442df5b4735338e003a65dd.astc.ctex"]
 
 [params]
 

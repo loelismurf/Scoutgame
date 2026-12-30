@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cwctn13v7aniy"
 path.bptc="res://.godot/imported/npc_zbinden_father.png-f44e2c0c513eabaa600d37989d2ff764.bptc.ctex"
+path.astc="res://.godot/imported/npc_zbinden_father.png-f44e2c0c513eabaa600d37989d2ff764.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/npc_zbinden_father.png"
-dest_files=["res://.godot/imported/npc_zbinden_father.png-f44e2c0c513eabaa600d37989d2ff764.bptc.ctex"]
+dest_files=["res://.godot/imported/npc_zbinden_father.png-f44e2c0c513eabaa600d37989d2ff764.bptc.ctex", "res://.godot/imported/npc_zbinden_father.png-f44e2c0c513eabaa600d37989d2ff764.astc.ctex"]
 
 [params]
 

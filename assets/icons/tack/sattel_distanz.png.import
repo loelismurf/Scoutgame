@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b3mp1r1akf3g5"
 path.bptc="res://.godot/imported/sattel_distanz.png-76af8b7d66c536b260b78bbc4c649c5f.bptc.ctex"
+path.astc="res://.godot/imported/sattel_distanz.png-76af8b7d66c536b260b78bbc4c649c5f.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/sattel_distanz.png"
-dest_files=["res://.godot/imported/sattel_distanz.png-76af8b7d66c536b260b78bbc4c649c5f.bptc.ctex"]
+dest_files=["res://.godot/imported/sattel_distanz.png-76af8b7d66c536b260b78bbc4c649c5f.bptc.ctex", "res://.godot/imported/sattel_distanz.png-76af8b7d66c536b260b78bbc4c649c5f.astc.ctex"]
 
 [params]
 

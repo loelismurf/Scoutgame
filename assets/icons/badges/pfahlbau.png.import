@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bqcin88j7nqtv"
 path.bptc="res://.godot/imported/pfahlbau.png-a23fbc9089c8ea2f794c0851ac8ea2be.bptc.ctex"
+path.astc="res://.godot/imported/pfahlbau.png-a23fbc9089c8ea2f794c0851ac8ea2be.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/badges/pfahlbau.png"
-dest_files=["res://.godot/imported/pfahlbau.png-a23fbc9089c8ea2f794c0851ac8ea2be.bptc.ctex"]
+dest_files=["res://.godot/imported/pfahlbau.png-a23fbc9089c8ea2f794c0851ac8ea2be.bptc.ctex", "res://.godot/imported/pfahlbau.png-a23fbc9089c8ea2f794c0851ac8ea2be.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bqv073bgv87k6"
 path.bptc="res://.godot/imported/beil.png-74e4da8528af06770d9c7bcd728f0cb1.bptc.ctex"
+path.astc="res://.godot/imported/beil.png-74e4da8528af06770d9c7bcd728f0cb1.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/beil.png"
-dest_files=["res://.godot/imported/beil.png-74e4da8528af06770d9c7bcd728f0cb1.bptc.ctex"]
+dest_files=["res://.godot/imported/beil.png-74e4da8528af06770d9c7bcd728f0cb1.bptc.ctex", "res://.godot/imported/beil.png-74e4da8528af06770d9c7bcd728f0cb1.astc.ctex"]
 
 [params]
 

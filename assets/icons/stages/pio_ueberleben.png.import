@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ym5xl526hlab"
 path.bptc="res://.godot/imported/pio_ueberleben.png-42e3e36bb3bd99942eabc8f7259b439f.bptc.ctex"
+path.astc="res://.godot/imported/pio_ueberleben.png-42e3e36bb3bd99942eabc8f7259b439f.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/pio_ueberleben.png"
-dest_files=["res://.godot/imported/pio_ueberleben.png-42e3e36bb3bd99942eabc8f7259b439f.bptc.ctex"]
+dest_files=["res://.godot/imported/pio_ueberleben.png-42e3e36bb3bd99942eabc8f7259b439f.bptc.ctex", "res://.godot/imported/pio_ueberleben.png-42e3e36bb3bd99942eabc8f7259b439f.astc.ctex"]
 
 [params]
 

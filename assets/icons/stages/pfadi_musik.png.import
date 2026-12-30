@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://5rd5fy4yq7rv"
 path.bptc="res://.godot/imported/pfadi_musik.png-a165a84d9a7f2bf8cef773d5ae2c6cec.bptc.ctex"
+path.astc="res://.godot/imported/pfadi_musik.png-a165a84d9a7f2bf8cef773d5ae2c6cec.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/pfadi_musik.png"
-dest_files=["res://.godot/imported/pfadi_musik.png-a165a84d9a7f2bf8cef773d5ae2c6cec.bptc.ctex"]
+dest_files=["res://.godot/imported/pfadi_musik.png-a165a84d9a7f2bf8cef773d5ae2c6cec.bptc.ctex", "res://.godot/imported/pfadi_musik.png-a165a84d9a7f2bf8cef773d5ae2c6cec.astc.ctex"]
 
 [params]
 

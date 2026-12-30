@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dx6ufu0xxpn5v"
 path.bptc="res://.godot/imported/kraeuter.png-5bbb6d12ae1a1b5ed8b01b032c79f038.bptc.ctex"
+path.astc="res://.godot/imported/kraeuter.png-5bbb6d12ae1a1b5ed8b01b032c79f038.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/kraeuter.png"
-dest_files=["res://.godot/imported/kraeuter.png-5bbb6d12ae1a1b5ed8b01b032c79f038.bptc.ctex"]
+dest_files=["res://.godot/imported/kraeuter.png-5bbb6d12ae1a1b5ed8b01b032c79f038.bptc.ctex", "res://.godot/imported/kraeuter.png-5bbb6d12ae1a1b5ed8b01b032c79f038.astc.ctex"]
 
 [params]
 

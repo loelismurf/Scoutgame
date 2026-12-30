@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://34myh7770u5r"
 path.bptc="res://.godot/imported/pfadi_ueberleben.png-acd5db49419125ebe078a11989b9628d.bptc.ctex"
+path.astc="res://.godot/imported/pfadi_ueberleben.png-acd5db49419125ebe078a11989b9628d.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/pfadi_ueberleben.png"
-dest_files=["res://.godot/imported/pfadi_ueberleben.png-acd5db49419125ebe078a11989b9628d.bptc.ctex"]
+dest_files=["res://.godot/imported/pfadi_ueberleben.png-acd5db49419125ebe078a11989b9628d.bptc.ctex", "res://.godot/imported/pfadi_ueberleben.png-acd5db49419125ebe078a11989b9628d.astc.ctex"]
 
 [params]
 

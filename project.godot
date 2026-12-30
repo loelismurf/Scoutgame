@@ -28,6 +28,7 @@ Client="*res://scripts/multiplayer/client.gd"
 Graphics="*res://scripts/settings/graphics.gd"
 Controls="*res://scripts/settings/controls.gd"
 Accessibility="*res://scripts/settings/accessibility.gd"
+InputMode="*res://scripts/settings/input_mode.gd"
 Sounds="*res://scripts/audio/sounds.gd"
 
 [display]
@@ -1159,6 +1160,7 @@ common/physics_interpolation=true
 
 [rendering]
 
+textures/vram_compression/import_etc2_astc=true
 textures/default_filters/anisotropic_filtering_level=4
 
 [shader_globals]

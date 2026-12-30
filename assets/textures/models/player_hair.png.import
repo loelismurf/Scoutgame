@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dfk5kwnxw1hj3"
 path.bptc="res://.godot/imported/player_hair.png-fe6aa2a05d59998b658c8dff094eac53.bptc.ctex"
+path.astc="res://.godot/imported/player_hair.png-fe6aa2a05d59998b658c8dff094eac53.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/player_hair.png"
-dest_files=["res://.godot/imported/player_hair.png-fe6aa2a05d59998b658c8dff094eac53.bptc.ctex"]
+dest_files=["res://.godot/imported/player_hair.png-fe6aa2a05d59998b658c8dff094eac53.bptc.ctex", "res://.godot/imported/player_hair.png-fe6aa2a05d59998b658c8dff094eac53.astc.ctex"]
 
 [params]
 

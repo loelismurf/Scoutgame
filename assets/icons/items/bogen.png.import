@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c7tq7dy0a3a6l"
 path.bptc="res://.godot/imported/bogen.png-e78d1d181fb5f35f54cb8b23e531e34e.bptc.ctex"
+path.astc="res://.godot/imported/bogen.png-e78d1d181fb5f35f54cb8b23e531e34e.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/bogen.png"
-dest_files=["res://.godot/imported/bogen.png-e78d1d181fb5f35f54cb8b23e531e34e.bptc.ctex"]
+dest_files=["res://.godot/imported/bogen.png-e78d1d181fb5f35f54cb8b23e531e34e.bptc.ctex", "res://.godot/imported/bogen.png-e78d1d181fb5f35f54cb8b23e531e34e.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bnoukxuseixdh"
 path.bptc="res://.godot/imported/feder.png-95d074e2b6b49ad5afa62b37f13e3b7f.bptc.ctex"
+path.astc="res://.godot/imported/feder.png-95d074e2b6b49ad5afa62b37f13e3b7f.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/badges/feder.png"
-dest_files=["res://.godot/imported/feder.png-95d074e2b6b49ad5afa62b37f13e3b7f.bptc.ctex"]
+dest_files=["res://.godot/imported/feder.png-95d074e2b6b49ad5afa62b37f13e3b7f.bptc.ctex", "res://.godot/imported/feder.png-95d074e2b6b49ad5afa62b37f13e3b7f.astc.ctex"]
 
 [params]
 

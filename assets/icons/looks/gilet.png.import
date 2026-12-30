@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c2ivmxcrpks1r"
 path.bptc="res://.godot/imported/gilet.png-3bb44f00df26fefb0135733274271682.bptc.ctex"
+path.astc="res://.godot/imported/gilet.png-3bb44f00df26fefb0135733274271682.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/looks/gilet.png"
-dest_files=["res://.godot/imported/gilet.png-3bb44f00df26fefb0135733274271682.bptc.ctex"]
+dest_files=["res://.godot/imported/gilet.png-3bb44f00df26fefb0135733274271682.bptc.ctex", "res://.godot/imported/gilet.png-3bb44f00df26fefb0135733274271682.astc.ctex"]
 
 [params]
 

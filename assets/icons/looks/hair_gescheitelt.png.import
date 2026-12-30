@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dupbt5r83fet7"
 path.bptc="res://.godot/imported/hair_gescheitelt.png-8c8eb0e29b8d2a72717a30cb21584baa.bptc.ctex"
+path.astc="res://.godot/imported/hair_gescheitelt.png-8c8eb0e29b8d2a72717a30cb21584baa.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/looks/hair_gescheitelt.png"
-dest_files=["res://.godot/imported/hair_gescheitelt.png-8c8eb0e29b8d2a72717a30cb21584baa.bptc.ctex"]
+dest_files=["res://.godot/imported/hair_gescheitelt.png-8c8eb0e29b8d2a72717a30cb21584baa.bptc.ctex", "res://.godot/imported/hair_gescheitelt.png-8c8eb0e29b8d2a72717a30cb21584baa.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://4g74en6kefia"
 path.bptc="res://.godot/imported/human_hair_side.png-b9e6c898a48aec47ef8a8b7505a41323.bptc.ctex"
+path.astc="res://.godot/imported/human_hair_side.png-b9e6c898a48aec47ef8a8b7505a41323.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/human_hair_side.png"
-dest_files=["res://.godot/imported/human_hair_side.png-b9e6c898a48aec47ef8a8b7505a41323.bptc.ctex"]
+dest_files=["res://.godot/imported/human_hair_side.png-b9e6c898a48aec47ef8a8b7505a41323.bptc.ctex", "res://.godot/imported/human_hair_side.png-b9e6c898a48aec47ef8a8b7505a41323.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://30l4kjsvdibu"
 path.bptc="res://.godot/imported/scan_tree_beech_old_far.png-2d8f61b16bc4c3806a41810d64e8beed.bptc.ctex"
+path.astc="res://.godot/imported/scan_tree_beech_old_far.png-2d8f61b16bc4c3806a41810d64e8beed.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/scan_tree_beech_old_far.png"
-dest_files=["res://.godot/imported/scan_tree_beech_old_far.png-2d8f61b16bc4c3806a41810d64e8beed.bptc.ctex"]
+dest_files=["res://.godot/imported/scan_tree_beech_old_far.png-2d8f61b16bc4c3806a41810d64e8beed.bptc.ctex", "res://.godot/imported/scan_tree_beech_old_far.png-2d8f61b16bc4c3806a41810d64e8beed.astc.ctex"]
 
 [params]
 

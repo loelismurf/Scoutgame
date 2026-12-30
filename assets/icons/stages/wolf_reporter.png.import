@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b5vaa6n88ekhh"
 path.bptc="res://.godot/imported/wolf_reporter.png-5a8b94d4cd52d2021daa7baa14ca6cb8.bptc.ctex"
+path.astc="res://.godot/imported/wolf_reporter.png-5a8b94d4cd52d2021daa7baa14ca6cb8.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/wolf_reporter.png"
-dest_files=["res://.godot/imported/wolf_reporter.png-5a8b94d4cd52d2021daa7baa14ca6cb8.bptc.ctex"]
+dest_files=["res://.godot/imported/wolf_reporter.png-5a8b94d4cd52d2021daa7baa14ca6cb8.bptc.ctex", "res://.godot/imported/wolf_reporter.png-5a8b94d4cd52d2021daa7baa14ca6cb8.astc.ctex"]
 
 [params]
 

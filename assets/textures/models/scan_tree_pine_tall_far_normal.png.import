@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dry7wnm4dm2od"
 path.bptc="res://.godot/imported/scan_tree_pine_tall_far_normal.png-4bef881f1ffb00a8e36ecab9cfcfd608.bptc.ctex"
+path.astc="res://.godot/imported/scan_tree_pine_tall_far_normal.png-4bef881f1ffb00a8e36ecab9cfcfd608.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/scan_tree_pine_tall_far_normal.png"
-dest_files=["res://.godot/imported/scan_tree_pine_tall_far_normal.png-4bef881f1ffb00a8e36ecab9cfcfd608.bptc.ctex"]
+dest_files=["res://.godot/imported/scan_tree_pine_tall_far_normal.png-4bef881f1ffb00a8e36ecab9cfcfd608.bptc.ctex", "res://.godot/imported/scan_tree_pine_tall_far_normal.png-4bef881f1ffb00a8e36ecab9cfcfd608.astc.ctex"]
 
 [params]
 

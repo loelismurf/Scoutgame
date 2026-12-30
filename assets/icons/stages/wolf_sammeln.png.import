@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bbhkm3soghlu0"
 path.bptc="res://.godot/imported/wolf_sammeln.png-4c11d45432bcd6547948b9826b9d4b85.bptc.ctex"
+path.astc="res://.godot/imported/wolf_sammeln.png-4c11d45432bcd6547948b9826b9d4b85.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/wolf_sammeln.png"
-dest_files=["res://.godot/imported/wolf_sammeln.png-4c11d45432bcd6547948b9826b9d4b85.bptc.ctex"]
+dest_files=["res://.godot/imported/wolf_sammeln.png-4c11d45432bcd6547948b9826b9d4b85.bptc.ctex", "res://.godot/imported/wolf_sammeln.png-4c11d45432bcd6547948b9826b9d4b85.astc.ctex"]
 
 [params]
 

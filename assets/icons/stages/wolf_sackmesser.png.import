@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://0vdkqichvs6e"
 path.bptc="res://.godot/imported/wolf_sackmesser.png-91707973e45dae2ba231c80406835738.bptc.ctex"
+path.astc="res://.godot/imported/wolf_sackmesser.png-91707973e45dae2ba231c80406835738.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/wolf_sackmesser.png"
-dest_files=["res://.godot/imported/wolf_sackmesser.png-91707973e45dae2ba231c80406835738.bptc.ctex"]
+dest_files=["res://.godot/imported/wolf_sackmesser.png-91707973e45dae2ba231c80406835738.bptc.ctex", "res://.godot/imported/wolf_sackmesser.png-91707973e45dae2ba231c80406835738.astc.ctex"]
 
 [params]
 

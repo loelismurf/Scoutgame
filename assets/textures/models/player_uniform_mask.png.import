@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c4lvwg6cqxxir"
 path.bptc="res://.godot/imported/player_uniform_mask.png-3e6d575ad8090575873f297351a6aad9.bptc.ctex"
+path.astc="res://.godot/imported/player_uniform_mask.png-3e6d575ad8090575873f297351a6aad9.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/player_uniform_mask.png"
-dest_files=["res://.godot/imported/player_uniform_mask.png-3e6d575ad8090575873f297351a6aad9.bptc.ctex"]
+dest_files=["res://.godot/imported/player_uniform_mask.png-3e6d575ad8090575873f297351a6aad9.bptc.ctex", "res://.godot/imported/player_uniform_mask.png-3e6d575ad8090575873f297351a6aad9.astc.ctex"]
 
 [params]
 

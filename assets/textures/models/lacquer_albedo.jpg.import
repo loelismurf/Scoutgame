@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bke44bs7s31ed"
 path.bptc="res://.godot/imported/lacquer_albedo.jpg-60c969c8e0092cbd4ae8445025fcf71b.bptc.ctex"
+path.astc="res://.godot/imported/lacquer_albedo.jpg-60c969c8e0092cbd4ae8445025fcf71b.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/lacquer_albedo.jpg"
-dest_files=["res://.godot/imported/lacquer_albedo.jpg-60c969c8e0092cbd4ae8445025fcf71b.bptc.ctex"]
+dest_files=["res://.godot/imported/lacquer_albedo.jpg-60c969c8e0092cbd4ae8445025fcf71b.bptc.ctex", "res://.godot/imported/lacquer_albedo.jpg-60c969c8e0092cbd4ae8445025fcf71b.astc.ctex"]
 
 [params]
 

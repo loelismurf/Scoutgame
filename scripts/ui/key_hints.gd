@@ -36,6 +36,9 @@ func current_id() -> String:
 
 
 func _process(delta: float) -> void:
+	visible = _current != null and not InputMode.is_touch
+	if InputMode.is_touch:  # Tasten gibt es dort keine, und unten links liegt der Stick
+		return
 	if _current == null:
 		_pause -= delta
 		if _pause <= 0.0:

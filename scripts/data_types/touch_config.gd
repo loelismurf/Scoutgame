@@ -1,0 +1,42 @@
+# Einstellungen der Touch-Steuerung. Datei: data/balancing/touch.tres.
+# Grössen in Bildpunkten bei 720 Punkten Bildhöhe. Auf einem 6-Zoll-Handy sind das rund 11 Punkte pro Millimeter.
+class_name TouchConfig
+extends Resource
+
+@export_group("Stick")
+## Durchmesser des Rings und des Knopfs darin.
+@export_range(100.0, 400.0, 5.0, "suffix:px") var stick_size: float = 200.0
+@export_range(40.0, 200.0, 5.0, "suffix:px") var stick_tip_size: float = 90.0
+## Der Stick erscheint dort, wo der Daumen aufsetzt. So gross ist dieses Feld unten links (Anteil des Bildschirms).
+@export var stick_area: Vector2 = Vector2(0.36, 0.62)
+## Kleinere Ausschläge zählen nicht (Anteil des Rings).
+@export_range(0.0, 0.5, 0.01) var stick_deadzone: float = 0.12
+## So weit muss der Daumen von der Mitte weg sein, damit die Figur rennt (1 = Rand des Rings).
+@export_range(0.5, 3.0, 0.05) var run_from: float = 1.35
+## Darunter geht sie wieder. Etwas kleiner als run_from, damit es an der Grenze nicht hin und her springt.
+@export_range(0.5, 3.0, 0.05) var run_until: float = 1.15
+
+@export_group("Kamera")
+## Drehung pro Bildpunkt, den der Finger wischt.
+@export_range(0.02, 1.0, 0.01, "suffix:°") var look_degrees_per_px: float = 0.22
+## So viele Bildpunkte müssen sich zwei Finger nähern oder entfernen, damit die Kamera einen Meter weiter oder näher ist.
+@export_range(10.0, 300.0, 5.0, "suffix:px") var zoom_px_per_meter: float = 70.0
+
+@export_group("Knöpfe")
+@export_range(60.0, 250.0, 2.0, "suffix:px") var interact_size: float = 132.0
+@export_range(60.0, 250.0, 2.0, "suffix:px") var jump_size: float = 112.0
+@export_range(60.0, 250.0, 2.0, "suffix:px") var menu_size: float = 84.0
+## Abstand der Knöpfe zum Rand und untereinander.
+@export_range(0.0, 100.0, 2.0, "suffix:px") var margin: float = 28.0
+@export_range(0.0, 100.0, 2.0, "suffix:px") var gap: float = 18.0
+@export var button_color: Color = Color(0.08, 0.1, 0.08, 0.5)
+@export var pressed_color: Color = Color(0.29, 0.42, 0.22, 0.85)
+@export var edge_color: Color = Color(1.0, 0.97, 0.88, 0.55)
+## So blass ist «Benutzen», wenn gerade nichts in der Nähe ist.
+@export_range(0.1, 1.0, 0.05) var idle_alpha: float = 0.45
+
+@export_group("Anzeigen")
+## Grösse der Minikarte oben rechts, verglichen mit der Minikarte am PC.
+@export_range(0.4, 1.5, 0.05) var minimap_scale: float = 0.75
+## Abstand von Minikarte und Menü-Knopf zur Ecke.
+@export_range(0.0, 100.0, 2.0, "suffix:px") var corner_margin: float = 12.0

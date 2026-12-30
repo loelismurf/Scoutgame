@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bjx87atgubg3r"
 path.bptc="res://.godot/imported/ausreitdecke.png-26da1b0155ec148ff06522cb6ffd3f4f.bptc.ctex"
+path.astc="res://.godot/imported/ausreitdecke.png-26da1b0155ec148ff06522cb6ffd3f4f.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/ausreitdecke.png"
-dest_files=["res://.godot/imported/ausreitdecke.png-26da1b0155ec148ff06522cb6ffd3f4f.bptc.ctex"]
+dest_files=["res://.godot/imported/ausreitdecke.png-26da1b0155ec148ff06522cb6ffd3f4f.bptc.ctex", "res://.godot/imported/ausreitdecke.png-26da1b0155ec148ff06522cb6ffd3f4f.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bivh6bkryu3tp"
 path.bptc="res://.godot/imported/regenwolke.png-eb967b4476b8ca82768b8edfed6435b9.bptc.ctex"
+path.astc="res://.godot/imported/regenwolke.png-eb967b4476b8ca82768b8edfed6435b9.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/badges/regenwolke.png"
-dest_files=["res://.godot/imported/regenwolke.png-eb967b4476b8ca82768b8edfed6435b9.bptc.ctex"]
+dest_files=["res://.godot/imported/regenwolke.png-eb967b4476b8ca82768b8edfed6435b9.bptc.ctex", "res://.godot/imported/regenwolke.png-eb967b4476b8ca82768b8edfed6435b9.astc.ctex"]
 
 [params]
 

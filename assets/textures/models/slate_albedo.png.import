@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://d16l1gdiggifh"
 path.bptc="res://.godot/imported/slate_albedo.png-5b7ab7bd111cb85151926661fa7636de.bptc.ctex"
+path.astc="res://.godot/imported/slate_albedo.png-5b7ab7bd111cb85151926661fa7636de.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/slate_albedo.png"
-dest_files=["res://.godot/imported/slate_albedo.png-5b7ab7bd111cb85151926661fa7636de.bptc.ctex"]
+dest_files=["res://.godot/imported/slate_albedo.png-5b7ab7bd111cb85151926661fa7636de.bptc.ctex", "res://.godot/imported/slate_albedo.png-5b7ab7bd111cb85151926661fa7636de.astc.ctex"]
 
 [params]
 

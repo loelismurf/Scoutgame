@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ck4sw78rn41k8"
 path.bptc="res://.godot/imported/satteltaschen.png-b2c8dd8c87760dbd22bc56ea3027fbd9.bptc.ctex"
+path.astc="res://.godot/imported/satteltaschen.png-b2c8dd8c87760dbd22bc56ea3027fbd9.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/satteltaschen.png"
-dest_files=["res://.godot/imported/satteltaschen.png-b2c8dd8c87760dbd22bc56ea3027fbd9.bptc.ctex"]
+dest_files=["res://.godot/imported/satteltaschen.png-b2c8dd8c87760dbd22bc56ea3027fbd9.bptc.ctex", "res://.godot/imported/satteltaschen.png-b2c8dd8c87760dbd22bc56ea3027fbd9.astc.ctex"]
 
 [params]
 

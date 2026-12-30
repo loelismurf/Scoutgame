@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://n5po0wstxpv1"
 path.bptc="res://.godot/imported/kochtopf.png-76409ddfb5e3f96b7689be5c9a316a20.bptc.ctex"
+path.astc="res://.godot/imported/kochtopf.png-76409ddfb5e3f96b7689be5c9a316a20.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/kochtopf.png"
-dest_files=["res://.godot/imported/kochtopf.png-76409ddfb5e3f96b7689be5c9a316a20.bptc.ctex"]
+dest_files=["res://.godot/imported/kochtopf.png-76409ddfb5e3f96b7689be5c9a316a20.bptc.ctex", "res://.godot/imported/kochtopf.png-76409ddfb5e3f96b7689be5c9a316a20.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dx1nwjgoeb5fj"
 path.bptc="res://.godot/imported/schmetterling.png-aa397e3f3035348b41dfd3fef2d3052f.bptc.ctex"
+path.astc="res://.godot/imported/schmetterling.png-aa397e3f3035348b41dfd3fef2d3052f.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/badges/schmetterling.png"
-dest_files=["res://.godot/imported/schmetterling.png-aa397e3f3035348b41dfd3fef2d3052f.bptc.ctex"]
+dest_files=["res://.godot/imported/schmetterling.png-aa397e3f3035348b41dfd3fef2d3052f.bptc.ctex", "res://.godot/imported/schmetterling.png-aa397e3f3035348b41dfd3fef2d3052f.astc.ctex"]
 
 [params]
 

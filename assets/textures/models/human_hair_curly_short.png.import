@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cwtnidn8wik1f"
 path.bptc="res://.godot/imported/human_hair_curly_short.png-ec645225b1469a1f4ed65cc5fe615cde.bptc.ctex"
+path.astc="res://.godot/imported/human_hair_curly_short.png-ec645225b1469a1f4ed65cc5fe615cde.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/human_hair_curly_short.png"
-dest_files=["res://.godot/imported/human_hair_curly_short.png-ec645225b1469a1f4ed65cc5fe615cde.bptc.ctex"]
+dest_files=["res://.godot/imported/human_hair_curly_short.png-ec645225b1469a1f4ed65cc5fe615cde.bptc.ctex", "res://.godot/imported/human_hair_curly_short.png-ec645225b1469a1f4ed65cc5fe615cde.astc.ctex"]
 
 [params]
 

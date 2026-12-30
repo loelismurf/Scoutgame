@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b8vq5q5moxixm"
 path.bptc="res://.godot/imported/animal_hedgehog.png-e4f56b5ae4b68acf358a62e59598831a.bptc.ctex"
+path.astc="res://.godot/imported/animal_hedgehog.png-e4f56b5ae4b68acf358a62e59598831a.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/animal_hedgehog.png"
-dest_files=["res://.godot/imported/animal_hedgehog.png-e4f56b5ae4b68acf358a62e59598831a.bptc.ctex"]
+dest_files=["res://.godot/imported/animal_hedgehog.png-e4f56b5ae4b68acf358a62e59598831a.bptc.ctex", "res://.godot/imported/animal_hedgehog.png-e4f56b5ae4b68acf358a62e59598831a.astc.ctex"]
 
 [params]
 

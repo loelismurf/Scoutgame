@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bvjgjt8o3gltp"
 path.bptc="res://.godot/imported/pfadi_etappe_3.png-4a286772c3ebead31c3991a2231c4c77.bptc.ctex"
+path.astc="res://.godot/imported/pfadi_etappe_3.png-4a286772c3ebead31c3991a2231c4c77.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/pfadi_etappe_3.png"
-dest_files=["res://.godot/imported/pfadi_etappe_3.png-4a286772c3ebead31c3991a2231c4c77.bptc.ctex"]
+dest_files=["res://.godot/imported/pfadi_etappe_3.png-4a286772c3ebead31c3991a2231c4c77.bptc.ctex", "res://.godot/imported/pfadi_etappe_3.png-4a286772c3ebead31c3991a2231c4c77.astc.ctex"]
 
 [params]
 

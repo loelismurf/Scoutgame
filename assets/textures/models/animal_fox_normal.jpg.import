@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dchcbllex0f5t"
 path.bptc="res://.godot/imported/animal_fox_normal.jpg-f1cf14a9347ee5844911279f3c74318f.bptc.ctex"
+path.astc="res://.godot/imported/animal_fox_normal.jpg-f1cf14a9347ee5844911279f3c74318f.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/animal_fox_normal.jpg"
-dest_files=["res://.godot/imported/animal_fox_normal.jpg-f1cf14a9347ee5844911279f3c74318f.bptc.ctex"]
+dest_files=["res://.godot/imported/animal_fox_normal.jpg-f1cf14a9347ee5844911279f3c74318f.bptc.ctex", "res://.godot/imported/animal_fox_normal.jpg-f1cf14a9347ee5844911279f3c74318f.astc.ctex"]
 
 [params]
 

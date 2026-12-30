@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://7n3crclmkpdn"
 path.bptc="res://.godot/imported/aussichtsturm.png-b13dfb4d4c5a142bee799d20d967a104.bptc.ctex"
+path.astc="res://.godot/imported/aussichtsturm.png-b13dfb4d4c5a142bee799d20d967a104.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/buildings/aussichtsturm.png"
-dest_files=["res://.godot/imported/aussichtsturm.png-b13dfb4d4c5a142bee799d20d967a104.bptc.ctex"]
+dest_files=["res://.godot/imported/aussichtsturm.png-b13dfb4d4c5a142bee799d20d967a104.bptc.ctex", "res://.godot/imported/aussichtsturm.png-b13dfb4d4c5a142bee799d20d967a104.astc.ctex"]
 
 [params]
 

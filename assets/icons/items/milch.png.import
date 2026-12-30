@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://v47834jk6u6l"
 path.bptc="res://.godot/imported/milch.png-45cbb388bda7439baaa240d0126f5ea3.bptc.ctex"
+path.astc="res://.godot/imported/milch.png-45cbb388bda7439baaa240d0126f5ea3.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/milch.png"
-dest_files=["res://.godot/imported/milch.png-45cbb388bda7439baaa240d0126f5ea3.bptc.ctex"]
+dest_files=["res://.godot/imported/milch.png-45cbb388bda7439baaa240d0126f5ea3.bptc.ctex", "res://.godot/imported/milch.png-45cbb388bda7439baaa240d0126f5ea3.astc.ctex"]
 
 [params]
 

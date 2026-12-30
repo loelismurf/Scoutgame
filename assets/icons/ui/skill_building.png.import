@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ccsidb65osw6q"
 path.bptc="res://.godot/imported/skill_building.png-0abfbc3216286ea54e0727559869c858.bptc.ctex"
+path.astc="res://.godot/imported/skill_building.png-0abfbc3216286ea54e0727559869c858.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/ui/skill_building.png"
-dest_files=["res://.godot/imported/skill_building.png-0abfbc3216286ea54e0727559869c858.bptc.ctex"]
+dest_files=["res://.godot/imported/skill_building.png-0abfbc3216286ea54e0727559869c858.bptc.ctex", "res://.godot/imported/skill_building.png-0abfbc3216286ea54e0727559869c858.astc.ctex"]
 
 [params]
 

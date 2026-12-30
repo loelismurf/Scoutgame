@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dedu6j3sqich8"
 path.bptc="res://.godot/imported/chaps.png-f8dc270a703e3ab1a30d828e4cfe66cd.bptc.ctex"
+path.astc="res://.godot/imported/chaps.png-f8dc270a703e3ab1a30d828e4cfe66cd.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/chaps.png"
-dest_files=["res://.godot/imported/chaps.png-f8dc270a703e3ab1a30d828e4cfe66cd.bptc.ctex"]
+dest_files=["res://.godot/imported/chaps.png-f8dc270a703e3ab1a30d828e4cfe66cd.bptc.ctex", "res://.godot/imported/chaps.png-f8dc270a703e3ab1a30d828e4cfe66cd.astc.ctex"]
 
 [params]
 

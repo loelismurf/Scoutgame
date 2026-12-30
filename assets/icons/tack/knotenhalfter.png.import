@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://u21v3qg1t020"
 path.bptc="res://.godot/imported/knotenhalfter.png-88fe2cb3a8c6645e1af38c7a0926a8e6.bptc.ctex"
+path.astc="res://.godot/imported/knotenhalfter.png-88fe2cb3a8c6645e1af38c7a0926a8e6.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/knotenhalfter.png"
-dest_files=["res://.godot/imported/knotenhalfter.png-88fe2cb3a8c6645e1af38c7a0926a8e6.bptc.ctex"]
+dest_files=["res://.godot/imported/knotenhalfter.png-88fe2cb3a8c6645e1af38c7a0926a8e6.bptc.ctex", "res://.godot/imported/knotenhalfter.png-88fe2cb3a8c6645e1af38c7a0926a8e6.astc.ctex"]
 
 [params]
 

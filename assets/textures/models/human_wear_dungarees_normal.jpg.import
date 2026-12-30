@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://e4eylcxbqluh"
 path.bptc="res://.godot/imported/human_wear_dungarees_normal.jpg-b6e163c566f74b99b104a5d7c67e360a.bptc.ctex"
+path.astc="res://.godot/imported/human_wear_dungarees_normal.jpg-b6e163c566f74b99b104a5d7c67e360a.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/human_wear_dungarees_normal.jpg"
-dest_files=["res://.godot/imported/human_wear_dungarees_normal.jpg-b6e163c566f74b99b104a5d7c67e360a.bptc.ctex"]
+dest_files=["res://.godot/imported/human_wear_dungarees_normal.jpg-b6e163c566f74b99b104a5d7c67e360a.bptc.ctex", "res://.godot/imported/human_wear_dungarees_normal.jpg-b6e163c566f74b99b104a5d7c67e360a.astc.ctex"]
 
 [params]
 

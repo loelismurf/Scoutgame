@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cc2qhx5wfb65q"
 path.bptc="res://.godot/imported/bark_fir_orm.jpg-67bc5b79dba85fa05791b5e95012960b.bptc.ctex"
+path.astc="res://.godot/imported/bark_fir_orm.jpg-67bc5b79dba85fa05791b5e95012960b.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/bark_fir_orm.jpg"
-dest_files=["res://.godot/imported/bark_fir_orm.jpg-67bc5b79dba85fa05791b5e95012960b.bptc.ctex"]
+dest_files=["res://.godot/imported/bark_fir_orm.jpg-67bc5b79dba85fa05791b5e95012960b.bptc.ctex", "res://.godot/imported/bark_fir_orm.jpg-67bc5b79dba85fa05791b5e95012960b.astc.ctex"]
 
 [params]
 

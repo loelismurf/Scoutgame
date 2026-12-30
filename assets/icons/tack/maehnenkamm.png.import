@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c3157rwfu6ec1"
 path.bptc="res://.godot/imported/maehnenkamm.png-067b94c6d0f578d6fabc5959aba6a521.bptc.ctex"
+path.astc="res://.godot/imported/maehnenkamm.png-067b94c6d0f578d6fabc5959aba6a521.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/maehnenkamm.png"
-dest_files=["res://.godot/imported/maehnenkamm.png-067b94c6d0f578d6fabc5959aba6a521.bptc.ctex"]
+dest_files=["res://.godot/imported/maehnenkamm.png-067b94c6d0f578d6fabc5959aba6a521.bptc.ctex", "res://.godot/imported/maehnenkamm.png-067b94c6d0f578d6fabc5959aba6a521.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://d0ccj3thdwyqh"
 path.bptc="res://.godot/imported/skill_craft.png-148df2281e69def4882a4bc5117eb58a.bptc.ctex"
+path.astc="res://.godot/imported/skill_craft.png-148df2281e69def4882a4bc5117eb58a.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/ui/skill_craft.png"
-dest_files=["res://.godot/imported/skill_craft.png-148df2281e69def4882a4bc5117eb58a.bptc.ctex"]
+dest_files=["res://.godot/imported/skill_craft.png-148df2281e69def4882a4bc5117eb58a.bptc.ctex", "res://.godot/imported/skill_craft.png-148df2281e69def4882a4bc5117eb58a.astc.ctex"]
 
 [params]
 

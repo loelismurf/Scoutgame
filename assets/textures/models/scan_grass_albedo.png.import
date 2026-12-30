@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b1u0p3ky1qd1y"
 path.bptc="res://.godot/imported/scan_grass_albedo.png-8f01185810369869e7db59e6b470878e.bptc.ctex"
+path.astc="res://.godot/imported/scan_grass_albedo.png-8f01185810369869e7db59e6b470878e.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/models/scan_grass_albedo.png"
-dest_files=["res://.godot/imported/scan_grass_albedo.png-8f01185810369869e7db59e6b470878e.bptc.ctex"]
+dest_files=["res://.godot/imported/scan_grass_albedo.png-8f01185810369869e7db59e6b470878e.bptc.ctex", "res://.godot/imported/scan_grass_albedo.png-8f01185810369869e7db59e6b470878e.astc.ctex"]
 
 [params]
 

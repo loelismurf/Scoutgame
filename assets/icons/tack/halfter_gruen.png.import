@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bgtq2rqoif6d3"
 path.bptc="res://.godot/imported/halfter_gruen.png-9392d180ee9dfb8ece42263b706b4c63.bptc.ctex"
+path.astc="res://.godot/imported/halfter_gruen.png-9392d180ee9dfb8ece42263b706b4c63.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/tack/halfter_gruen.png"
-dest_files=["res://.godot/imported/halfter_gruen.png-9392d180ee9dfb8ece42263b706b4c63.bptc.ctex"]
+dest_files=["res://.godot/imported/halfter_gruen.png-9392d180ee9dfb8ece42263b706b4c63.bptc.ctex", "res://.godot/imported/halfter_gruen.png-9392d180ee9dfb8ece42263b706b4c63.astc.ctex"]
 
 [params]
 

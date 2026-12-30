@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://0u2rqlcby5iv"
 path.bptc="res://.godot/imported/brot.png-1529cae297d05a00c30a8feea66eec10.bptc.ctex"
+path.astc="res://.godot/imported/brot.png-1529cae297d05a00c30a8feea66eec10.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/brot.png"
-dest_files=["res://.godot/imported/brot.png-1529cae297d05a00c30a8feea66eec10.bptc.ctex"]
+dest_files=["res://.godot/imported/brot.png-1529cae297d05a00c30a8feea66eec10.bptc.ctex", "res://.godot/imported/brot.png-1529cae297d05a00c30a8feea66eec10.astc.ctex"]
 
 [params]
 

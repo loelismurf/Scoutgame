@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ceh73eedou2pw"
 path.bptc="res://.godot/imported/hair_wuschel.png-5fac4befc7a531c4033f480af6b87ecb.bptc.ctex"
+path.astc="res://.godot/imported/hair_wuschel.png-5fac4befc7a531c4033f480af6b87ecb.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/looks/hair_wuschel.png"
-dest_files=["res://.godot/imported/hair_wuschel.png-5fac4befc7a531c4033f480af6b87ecb.bptc.ctex"]
+dest_files=["res://.godot/imported/hair_wuschel.png-5fac4befc7a531c4033f480af6b87ecb.bptc.ctex", "res://.godot/imported/hair_wuschel.png-5fac4befc7a531c4033f480af6b87ecb.astc.ctex"]
 
 [params]
 

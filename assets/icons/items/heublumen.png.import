@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b5bs0p4fnpops"
 path.bptc="res://.godot/imported/heublumen.png-c313dad09169620099a37a33846d9066.bptc.ctex"
+path.astc="res://.godot/imported/heublumen.png-c313dad09169620099a37a33846d9066.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/items/heublumen.png"
-dest_files=["res://.godot/imported/heublumen.png-c313dad09169620099a37a33846d9066.bptc.ctex"]
+dest_files=["res://.godot/imported/heublumen.png-c313dad09169620099a37a33846d9066.bptc.ctex", "res://.godot/imported/heublumen.png-c313dad09169620099a37a33846d9066.astc.ctex"]
 
 [params]
 

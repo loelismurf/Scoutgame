@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dy210n0uomsi0"
 path.bptc="res://.godot/imported/logbook_page_01.png-cfd1fed123084d7c025a69d8dc0904af.bptc.ctex"
+path.astc="res://.godot/imported/logbook_page_01.png-cfd1fed123084d7c025a69d8dc0904af.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/ui/logbook_page_01.png"
-dest_files=["res://.godot/imported/logbook_page_01.png-cfd1fed123084d7c025a69d8dc0904af.bptc.ctex"]
+dest_files=["res://.godot/imported/logbook_page_01.png-cfd1fed123084d7c025a69d8dc0904af.bptc.ctex", "res://.godot/imported/logbook_page_01.png-cfd1fed123084d7c025a69d8dc0904af.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c6gdqsrpvyink"
 path.bptc="res://.godot/imported/pfadi_uebermittlung.png-11cc70420e08cc0b8d6c2d3fe49ade49.bptc.ctex"
+path.astc="res://.godot/imported/pfadi_uebermittlung.png-11cc70420e08cc0b8d6c2d3fe49ade49.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/icons/stages/pfadi_uebermittlung.png"
-dest_files=["res://.godot/imported/pfadi_uebermittlung.png-11cc70420e08cc0b8d6c2d3fe49ade49.bptc.ctex"]
+dest_files=["res://.godot/imported/pfadi_uebermittlung.png-11cc70420e08cc0b8d6c2d3fe49ade49.bptc.ctex", "res://.godot/imported/pfadi_uebermittlung.png-11cc70420e08cc0b8d6c2d3fe49ade49.astc.ctex"]
 
 [params]
 
