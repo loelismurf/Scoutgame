@@ -3,7 +3,7 @@
 class_name TouchButton
 extends Button
 
-## Diese Aktion drückt der Knopf.
+## Diese Aktion drückt der Knopf. Leer = keine; dann zählt nur das Signal «pressed».
 var action: StringName
 
 var _is_down: bool = false
@@ -11,7 +11,8 @@ var _is_down: bool = false
 
 static func create(for_action: StringName, label: String, diameter: float, config: TouchConfig) -> TouchButton:
 	var button := TouchButton.new()
-	button.name = String(for_action).to_pascal_case()
+	if not for_action.is_empty():
+		button.name = String(for_action).to_pascal_case()
 	button.action = for_action
 	button.text = label
 	button.size = Vector2.ONE * diameter
@@ -39,6 +40,12 @@ static func send(for_action: StringName, is_pressed_now: bool) -> void:
 	Input.parse_input_event(event)
 
 
+## Aktion kurz drücken und gleich wieder loslassen.
+static func tap(for_action: StringName) -> void:
+	send(for_action, true)
+	send(for_action, false)
+
+
 func _ready() -> void:
 	button_down.connect(_set_down.bind(true))
 	button_up.connect(_set_down.bind(false))
@@ -53,4 +60,5 @@ func _set_down(is_down_now: bool) -> void:
 	if _is_down == is_down_now:
 		return
 	_is_down = is_down_now
-	send(action, is_down_now)
+	if not action.is_empty():
+		send(action, is_down_now)

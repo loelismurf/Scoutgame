@@ -12,6 +12,8 @@ const CONFIG: TouchConfig = preload("res://data/balancing/touch.tres")
 const THEME: Theme = preload("res://assets/ui/game_theme.tres")
 ## Unter dem HUD (Ebene 1).
 const LAYER: int = 0
+## Das aufgeklappte Menü liegt darüber.
+const POPUP_LAYER: int = 2
 
 @export var player: Player
 ## Sagt, ob es gerade etwas zu benutzen gibt.
@@ -22,6 +24,7 @@ var _stick: TouchStick
 var _interact: TouchButton
 var _jump: TouchButton
 var _menu: TouchButton
+var _popup: TouchMenu
 var _is_menu_open: bool = false
 var _is_cutscene: bool = false
 
@@ -45,7 +48,18 @@ func _ready() -> void:
 	_root.add_child(_stick)
 	_interact = _add_button(&"interact", tr("Benutzen"), CONFIG.interact_size)
 	_jump = _add_button(&"jump", tr("Springen"), CONFIG.jump_size)
-	_menu = _add_button(&"release_mouse", tr("Menü"), CONFIG.menu_size)
+	_menu = _add_button(&"", tr("Menü"), CONFIG.menu_size)
+	_menu.name = "Menu"
+	_menu.pressed.connect(_open_menu)
+	_popup = TouchMenu.new()
+	_popup.name = "Popup"
+	_popup.config = CONFIG
+	_popup.theme = THEME
+	var above := CanvasLayer.new()
+	above.name = "Above"
+	above.layer = POPUP_LAYER
+	add_child(above)
+	above.add_child(_popup)
 	_root.resized.connect(_arrange)
 	InputMode.changed.connect(_update_visibility)
 	Events.menu_toggled.connect(func(is_open: bool) -> void:
@@ -71,6 +85,22 @@ func _process(_delta: float) -> void:
 	_interact.modulate.a = 1.0 if is_useful else CONFIG.idle_alpha
 
 
+# Verlässt man die App, kommt das Loslassen der Finger nicht mehr an: Kurz ausblenden lässt alles los.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and _root != null:
+		_root.hide()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN and _root != null:
+		_update_visibility()
+
+
+# Beim Bauen bricht «Menü» wie Esc das Bauen ab.
+func _open_menu() -> void:
+	if player.is_building():
+		TouchButton.tap(&"release_mouse")
+	else:
+		_popup.show()
+
+
 func _add_button(action: StringName, label: String, diameter: float) -> TouchButton:
 	var button: TouchButton = TouchButton.create(action, label, diameter, CONFIG)
 	_root.add_child(button)
@@ -80,6 +110,8 @@ func _add_button(action: StringName, label: String, diameter: float) -> TouchBut
 # Die ganze Ebene auszublenden genügt nicht: Erst am unsichtbaren Wurzelknoten lassen Stick und Knöpfe alles los.
 func _update_visibility() -> void:
 	_root.visible = InputMode.is_touch and not _is_menu_open and not _is_cutscene
+	if not _root.visible:
+		_popup.hide()
 
 
 func _arrange() -> void:

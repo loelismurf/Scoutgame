@@ -3,6 +3,8 @@
 # Wer den Bildschirm berührt, bekommt die Touch-Knöpfe (TouchControls); eine Taste, ein Mausklick oder das Gamepad blendet sie aus.
 # Auf Handy und Tablet beginnt das Spiel mit Touch.
 #
+# Auf Android wirkt die Zurück-Taste wie Esc (project.godot: quit_on_go_back = false, sonst beendet sie das Spiel).
+#
 # Am PC ausprobieren: Spiel mit «-- --touch» starten. Dann gilt die Maus als Finger, und die Knöpfe bleiben da.
 extends Node
 
@@ -12,10 +14,17 @@ signal changed
 const TOUCH_ARGUMENT: String = "--touch"
 ## So weit muss ein Gamepad-Stick ausschlagen, damit er zählt (ein alter Stick steht nie ganz still).
 const STICK_THRESHOLD: float = 0.5
+const TOUCH_CONFIG: TouchConfig = preload("res://data/balancing/touch.tres")
+const THEME: Theme = preload("res://assets/ui/game_theme.tres")
+const BUTTON_STATES: Array[StringName] = [&"normal", &"hover", &"pressed", &"disabled"]
+## Tasten am Handy selbst. Sie heissen nicht, dass jemand mit einer Tastatur spielt.
+const PHONE_KEYS: Array[Key] = [KEY_BACK, KEY_VOLUMEUP, KEY_VOLUMEDOWN, KEY_VOLUMEMUTE]
 
 var is_touch: bool = false
 
 var _is_forced: bool = false
+# Rand über und unter der Schrift in den Knöpfen am PC.
+var _button_margin: float = THEME.get_stylebox(&"normal", &"Button").content_margin_top
 
 
 func _ready() -> void:
@@ -29,7 +38,26 @@ func set_touch(enabled: bool) -> void:
 	if is_touch == enabled:
 		return
 	is_touch = enabled
+	_fit_buttons()
+	if is_touch:
+		get_tree().node_added.connect(TouchScroll.prepare)
+	else:
+		get_tree().node_added.disconnect(TouchScroll.prepare)
 	changed.emit()
+
+
+# Knöpfe in allen Fenstern: mit Touch höher, damit der Finger sie trifft.
+func _fit_buttons() -> void:
+	var margin: float = TOUCH_CONFIG.window_button_margin if is_touch else _button_margin
+	for state: StringName in BUTTON_STATES:
+		var style: StyleBox = THEME.get_stylebox(state, &"Button")
+		style.content_margin_top = margin
+		style.content_margin_bottom = margin
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		TouchButton.tap(&"release_mouse")
 
 
 # _input kommt vor den Knöpfen und vor der Welt: Schon die erste Berührung landet richtig.
@@ -52,7 +80,7 @@ func _is_key_or_pad(event: InputEvent) -> bool:
 	if event is InputEventJoypadMotion:
 		return absf((event as InputEventJoypadMotion).axis_value) > STICK_THRESHOLD
 	if event is InputEventKey:
-		return event.is_pressed() and not _is_typing()
+		return event.is_pressed() and not (event as InputEventKey).keycode in PHONE_KEYS and not _is_typing()
 	return (event is InputEventMouseButton or event is InputEventJoypadButton) and event.is_pressed()
 
 

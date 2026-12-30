@@ -79,4 +79,4 @@ Diese Debug-APK ist etwas langsamer als eine fertige App.
 
 - Auf dem Handy läuft Godots «Mobile»-Renderer. Umgebungsverdeckung und räumlicher Nebel fehlen dort, ein Profil kann den Renderer nicht wechseln.
 - Den C++-Rechenkern gibt es nur für Windows, darum lädt die Welt langsamer ([native](../../native/README.md)).
-- Die **Zurück-Taste beendet das Spiel**, das ändert erst Schritt T2 der [Touch-Steuerung](../gameplay/touch-steuerung-plan.md).
+- Noch nicht alles geht mit den Fingern: [Touch-Steuerung](../gameplay/touch-steuerung.md).

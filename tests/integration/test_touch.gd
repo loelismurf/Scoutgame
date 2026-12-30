@@ -238,10 +238,136 @@ func test_open_map_leaves_only_the_stick() -> void:
 	assert_true(_button("Interact").is_visible_in_tree())
 
 
-func test_menu_button_opens_the_pause_menu() -> void:
-	await _touch_at(0, _center("ReleaseMouse"), true)
-	await _touch_at(0, _center("ReleaseMouse"), false)
-	assert_true((_hud.find_child("PauseMenuPanel", true, false) as MenuPanel).visible)
+# ---------------------------------------------------------------------------------------------- Menü, Fenster, Chat
+
+func _tap(place: Vector2) -> void:
+	await _touch_at(0, place, true)
+	await _touch_at(0, place, false)
+	await wait_process_frames(2)
+
+
+func _popup() -> TouchMenu:
+	return _touch.get_node("Above/Popup") as TouchMenu
+
+
+## Tippt auf «Menü» und dann auf einen Eintrag.
+func _choose(action: StringName) -> void:
+	await _tap(_center("Menu"))
+	assert_true(_popup().visible, "das Menü klappt auf")
+	var entry := _popup().find_child(String(action).to_pascal_case(), true, false) as Button
+	assert_true(Rect2(Vector2.ZERO, _root.size).encloses(entry.get_global_rect()), "%s ist ganz zu sehen" % action)
+	await _tap(entry.get_global_rect().get_center())
+	assert_false(_popup().visible, "danach ist es wieder zu")
+
+
+func test_menu_opens_every_window() -> void:
+	var windows: Dictionary[StringName, String] = {
+		&"toggle_inventory": "InventoryPanel", &"toggle_journal": "JournalPanel", &"toggle_map": "MapPanel", &"toggle_build_menu": "BuildMenuPanel",
+		&"toggle_guild": "GuildPanel", &"toggle_group": "GroupPanel", &"toggle_profile": "ProfilePanel", &"release_mouse": "PauseMenuPanel"}
+	for action: StringName in windows:
+		await _choose(action)
+		assert_not_null(_hud.get_open_panel(), windows[action])
+		if _hud.get_open_panel() != null:
+			assert_eq(String(_hud.get_open_panel().name), windows[action])
+		_hud.close_panel()
+		await wait_process_frames(2)
+
+
+func test_tapping_beside_the_menu_closes_it() -> void:
+	await _tap(_center("Menu"))
+	await _tap(Vector2(20, SCREEN.y - 20))
+	assert_false(_popup().visible)
+	assert_null(_hud.get_open_panel())
+
+
+## Die Zurück-Taste von Android schliesst, was offen ist, und beendet nicht das Spiel.
+func test_back_key_works_like_escape() -> void:
+	assert_false(ProjectSettings.get_setting("application/config/quit_on_go_back"))
+	await _tap(_center("Menu"))
+	InputMode.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	await wait_process_frames(3)
+	assert_false(_popup().visible, "zuerst klappt das Menü zu")
+	assert_null(_hud.get_open_panel())
+	InputMode.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	await wait_process_frames(3)
+	assert_true((_hud.find_child("PauseMenuPanel", true, false) as MenuPanel).visible, "dann kommt das Pausenmenü")
+	InputMode.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	await wait_process_frames(3)
+	assert_null(_hud.get_open_panel(), "und geht wieder zu")
+	assert_true(InputMode.is_touch)
+
+
+func test_chat_stays_above_the_keyboard() -> void:
+	var chat: ChatBox = _hud.get_chat_box()
+	for number: int in 5:
+		chat.show_info("Zeile %d" % number)
+	await wait_process_frames(3)
+	var shown: Array[Node] = chat._lines.get_children().filter(func(line: Label) -> bool: return line.visible)
+	assert_eq(shown.size(), InputMode.TOUCH_CONFIG.chat_lines, "zu: nur die letzten Zeilen")
+	assert_eq((shown[-1] as Label).text.right(7), "Zeile 4")
+	assert_gte(chat.get_global_rect().position.y, _hud._quest_tracker.get_global_rect().position.y + _hud._quest_tracker.get_combined_minimum_size().y, "unter den Aufgaben")
+	await _choose(&"chat_open")
+	assert_true(chat.is_open)
+	assert_false(_root.visible, "beim Schreiben sind die Knöpfe weg")
+	assert_lt(chat._input_row.get_global_rect().end.y, SCREEN.y * InputMode.TOUCH_CONFIG.above_keyboard, "das Eingabefeld bleibt über der Tastatur")
+	await _tap(chat._close_button.get_global_rect().get_center())
+	assert_false(chat.is_open)
+	assert_true(_root.visible)
+	InputMode.set_touch(false)
+	await wait_process_frames(2)
+	assert_gt(chat.get_global_rect().end.y, SCREEN.y * 0.8, "am PC wieder unten links")
+	assert_eq(chat._input_row.get_index(), chat.get_child_count() - 1, "und die Eingabe zuunterst")
+
+
+## Das Pausenmenü besteht fast nur aus Knöpfen. Wischen über einen Knopf muss trotzdem rollen und darf ihn nicht drücken.
+func test_swiping_over_buttons_scrolls_the_window() -> void:
+	Input.emulate_touch_from_mouse = true  # nur so glaubt Godot am PC, es gebe einen Touchscreen
+	Accessibility.settings_path = TEST_SETTINGS
+	Accessibility.set_text_size(1.3)
+	var pause := _hud.find_child("PauseMenuPanel", true, false) as MenuPanel
+	_hud.open_panel(pause)
+	await wait_process_frames(3)
+	var button := pause._content.get_child(2) as Button
+	watch_signals(button)
+	# Künstliche Finger zählen in Bildpunkten des Fensters, nicht der vergrösserten Oberfläche.
+	var start: Vector2 = button.get_global_rect().get_center() * 1.3
+	await _touch_at(0, start, true)
+	for step: int in 5:
+		await _drag(0, start - Vector2(0, 20 * (step + 1)), Vector2(0, -20))
+	await _touch_at(0, start - Vector2(0, 100), false)
+	assert_gt(pause._frame_scroll.scroll_vertical, 30, "das Fenster rollt")
+	assert_signal_not_emitted(button, "pressed")
+	assert_eq(_hud.get_open_panel(), pause)
+	await wait_seconds(1.0)  # ausrollen lassen
+	button = pause._content.get_child(5) as Button
+	watch_signals(button)
+	await _tap(button.get_global_rect().get_center() * 1.3)
+	assert_signal_emitted(button, "pressed", "Antippen drückt ihn weiterhin")
+	Accessibility.set_text_size(1.0)
+	Accessibility.settings_path = Accessibility.SETTINGS_PATH
+	Input.emulate_touch_from_mouse = false
+
+
+func test_buttons_in_windows_are_higher() -> void:
+	var style: StyleBox = InputMode.THEME.get_stylebox(&"normal", &"Button")
+	assert_eq(style.content_margin_top, InputMode.TOUCH_CONFIG.window_button_margin)
+	InputMode.set_touch(false)
+	assert_eq(style.content_margin_top, 6.0, "am PC wie immer")
+
+
+func test_leaving_the_app_lets_everything_go() -> void:
+	await _touch_at(0, _stick_center(), true)
+	await _drag(0, _stick_center() + Vector2(0, -150), Vector2(0, -150))
+	_touch.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	assert_eq(_walk_vector(), Vector2.ZERO)
+	_touch.notification(NOTIFICATION_APPLICATION_FOCUS_IN)
+	assert_true(_root.visible)
+
+
+func test_small_screens_start_with_bigger_text() -> void:
+	assert_eq(Accessibility.first_text_size(0.0), 1.0, "PC")
+	assert_eq(Accessibility.first_text_size(65.0), 1.3, "Handy")
+	assert_eq(Accessibility.first_text_size(150.0), 1.0, "Tablet")
 
 
 # ---------------------------------------------------------------------------------------------- Anzeigen
@@ -252,7 +378,7 @@ func test_minimap_moves_to_the_top_right() -> void:
 	assert_lt(map_rect.end.y, SCREEN.y * 0.4, "oben")
 	assert_gt(map_rect.position.x, SCREEN.x * 0.7, "rechts")
 	assert_lte(map_rect.end.x, float(SCREEN.x), "ganz auf dem Bildschirm")
-	for node_name: String in ["Interact", "Jump", "ReleaseMouse"]:
+	for node_name: String in ["Interact", "Jump", "Menu"]:
 		var rect: Rect2 = _button(node_name).get_global_rect()
 		assert_false(rect.intersects(map_rect), "%s liegt nicht auf der Minikarte" % node_name)
 		assert_true(Rect2(Vector2.ZERO, SCREEN).encloses(rect), "%s ist ganz zu sehen" % node_name)

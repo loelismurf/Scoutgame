@@ -572,9 +572,29 @@ func _tour_touch() -> void:
 		_hud.open_panel(_hud.find_child("MapPanel", true, false) as MenuPanel)
 		await _save("touch_%d_karte" % percent)
 		_hud.close_panel()
+		await _tour_touch_windows(percent)
 	Accessibility.set_text_size(1.0)
 	InputMode.set_touch(false)
 	await _save("touch_aus")
+
+
+# Aufgeklapptes Menü, Chat, Anfrage und die wichtigsten Fenster.
+func _tour_touch_windows(percent: int) -> void:
+	var popup := _main.get_node("TouchControls/Above/Popup") as TouchMenu
+	popup.show()
+	await _save("touch_%d_menue" % percent)
+	popup.hide()
+	var chat: ChatBox = _hud.get_chat_box()
+	for line: String in ["Fuchs: Hallo zäme!", "Dachs: Wer kommt mit zum See?", "Fuchs: Ich hole noch Holz."]:
+		chat.show_info(line)
+	await _save("touch_%d_chat_zu" % percent)
+	chat.open()
+	await _save("touch_%d_chat_offen" % percent)
+	chat.close()
+	for panel_name: String in ["InventoryPanel", "JournalPanel", "BuildMenuPanel", "GuildPanel", "PauseMenuPanel", "ControlsPanel", "GuidePanel"]:
+		_hud.open_panel(_hud.find_child(panel_name, true, false) as MenuPanel)
+		await _save("touch_%d_%s" % [percent, panel_name])
+	_hud.close_panel()
 
 
 # Bedienungshilfen und Rückmeldung (E-108): Fenster in normaler und grösster Schrift

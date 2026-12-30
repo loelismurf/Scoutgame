@@ -35,6 +35,22 @@ extends Resource
 ## So blass ist «Benutzen», wenn gerade nichts in der Nähe ist.
 @export_range(0.1, 1.0, 0.05) var idle_alpha: float = 0.45
 
+@export_group("Menü und Fenster")
+## Grösse eines Knopfs im aufgeklappten Menü und Abstand dazwischen.
+@export var menu_entry_size: Vector2 = Vector2(178.0, 84.0)
+@export_range(0.0, 60.0, 2.0, "suffix:px") var menu_gap: float = 12.0
+## Knöpfe in Fenstern sind mit Touch höher: So viel Platz bleibt über und unter der Schrift (am PC 6).
+@export_range(0.0, 40.0, 1.0, "suffix:px") var window_button_margin: float = 14.0
+## So weit muss ein Finger wischen, bis ein Fenster rollt. Darunter gilt es als Tippen.
+@export_range(0.0, 60.0, 1.0, "suffix:px") var scroll_deadzone: float = 14.0
+## So viele Chatzeilen stehen oben links, solange der Chat zu ist.
+@export_range(0, 8) var chat_lines: int = 3
+## So viel vom Bildschirm bleibt über der Bildschirmtastatur sicher frei (Anteil der Höhe).
+@export_range(0.2, 0.8, 0.05) var above_keyboard: float = 0.45
+## Handys sind klein: Bis zu dieser Höhe des Bildschirms (quer gehalten) beginnt das Spiel mit grösserer Schrift.
+@export_range(40.0, 200.0, 5.0, "suffix:mm") var small_screen_mm: float = 90.0
+@export_range(1.0, 1.5, 0.05) var small_screen_text: float = 1.3
+
 @export_group("Anzeigen")
 ## Grösse der Minikarte oben rechts, verglichen mit der Minikarte am PC.
 @export_range(0.4, 1.5, 0.05) var minimap_scale: float = 0.75

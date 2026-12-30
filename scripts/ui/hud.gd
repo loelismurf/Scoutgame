@@ -34,6 +34,7 @@ const PROMPT_HALF_TOUCH: float = 130.0
 @onready var _message_timer: Timer = %MessageTimer
 @onready var _fps_label: Label = %FpsLabel
 @onready var _controls_label: Label = $Root/ControlsLabel
+@onready var _quest_tracker: QuestTracker = $Root/QuestTracker
 @onready var _inventory_panel: InventoryPanel = %InventoryPanel
 @onready var _dialog_panel: DialogPanel = %DialogPanel
 @onready var _crafting_panel: CraftingPanel = %CraftingPanel
@@ -111,9 +112,14 @@ func _ready() -> void:
 	_add_key_hints()
 	Graphics.settings_changed.connect(_place_corner)
 	Graphics.minimap_toggled.connect(_place_corner)
-	InputMode.changed.connect(_place_corner)
+	InputMode.changed.connect(func() -> void:
+		if InputMode.is_touch:  # Fenster, die schon da sind; neue bereitet InputMode vor
+			TouchScroll.prepare_all(self)
+		_place_corner())
 	_message_panel.get_parent().resized.connect(_place_corner)
 	_place_corner()
+	_quest_tracker.minimum_size_changed.connect(_place_chat)
+	Events.menu_toggled.connect(func(_is_open: bool) -> void: _place_chat())
 	Events.cutscene_toggled.connect(func(is_running: bool) -> void: visible = not is_running)
 
 
@@ -152,6 +158,15 @@ func _place_corner() -> void:
 	_place_right(_fps_label, top, 120.0, side)
 	_place_right(_status_display, top + FPS_ROW if Graphics.show_fps else top, 184.0, side)
 	_place_notifications()
+	_place_chat()
+
+
+# Mit Touch stehen die letzten Chatzeilen unter den Aufgaben. Ist der Chat offen, liegt er über ihnen, und sie machen Platz.
+func _place_chat() -> void:
+	var free: Rect2 = TouchControls.safe_area(_quest_tracker.get_parent() as Control)
+	_quest_tracker.offset_left = free.position.x + 16.0  # neben dem Kamera-Loch
+	_quest_tracker.visible = not (InputMode.is_touch and _chat_box.is_open)
+	_chat_box.place(_quest_tracker.offset_top + _quest_tracker.get_combined_minimum_size().y + 12.0)
 
 
 # Setzt eine Anzeige an den rechten Rand, ohne ihre Höhe zu ändern.

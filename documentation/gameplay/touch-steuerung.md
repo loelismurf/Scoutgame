@@ -1,6 +1,6 @@
 # Touch-Steuerung
 
-Stand: Schritt T1 (gehen, umsehen, benutzen, springen). Was noch kommt: [Plan](touch-steuerung-plan.md). Entscheid: [E-159](../architecture/entscheidungen.md).
+Stand: Schritt T2 (gehen, umsehen, Menü, Fenster, Chat). Was noch kommt: [Plan](touch-steuerung-plan.md). Entscheid: [E-159](../architecture/entscheidungen.md).
 
 ## Bedienung
 
@@ -11,12 +11,18 @@ Stand: Schritt T1 (gehen, umsehen, benutzen, springen). Was noch kommt: [Plan](t
 | Zwei Finger auf freier Fläche | Zoom |
 | **Benutzen** | wie E: sprechen, öffnen, arbeiten (halten), absteigen, Bogen und Angel. Blass, wenn nichts in der Nähe ist |
 | **Springen** | wie Leertaste, im Wasser auftauchen |
-| **Menü** | wie Esc: Pausenmenü, bricht auch das Bauen ab |
+| **Menü** | klappt grosse Knöpfe auf: Rucksack, Tagebuch, Karte, Bauen, Abteilung, Spielgruppe, Chat, Fotografieren, Nächstes Dorf, Pfadi-Pass, Pause. Bricht beim Bauen ab |
+| Zurück-Taste (Android) | wie Esc: schliesst, was offen ist, sonst Pausenmenü. Das Spiel beendet sie nicht |
+| Wischen in einem Fenster | rollt, auch über Knöpfen |
 | Minikarte antippen | grosse Karte |
 
 Die Minikarte liegt mit Touch **oben rechts**, kleiner und ohne die Knöpfe am Rand. Darunter stehen Uhrzeit, Energie und Batzen. So bleibt unten alles frei.
 
-**Fehlt noch:** Rucksack, Tagebuch und Bauen direkt öffnen, Abtauchen, Gangart beim Reiten, Aufstellen und Drehen beim Bauen, Fotografieren, Zoom in der Karte.
+**Chat:** Zu sieht man die letzten drei Zeilen oben links unter den Aufgaben. Offen liegt das Eingabefeld zuoberst, damit die Bildschirmtastatur es nicht verdeckt.
+**Anfragen** haben grosse Knöpfe «Ja» und «Nein». **Knöpfe in Fenstern** sind höher als am PC. **Kleine Bildschirme** (bis 90 mm hoch) beginnen mit
+Schriftgrösse 130 %, solange niemand unter *Bedienungshilfen* etwas anderes wählt.
+
+**Fehlt noch:** Abtauchen, Gangart beim Reiten, Aufstellen und Drehen beim Bauen, Fotografieren, Zoom in der Karte.
 Viele Texte nennen noch Tasten.
 
 ## Am PC ausprobieren
@@ -41,6 +47,8 @@ oder ein Mausklick blendet sie wieder aus.
 |---|---|
 | Finger oder Tasten? | `scripts/settings/input_mode.gd` |
 | Ebene mit allen Knöpfen, Anordnung | `scripts/ui/touch/touch_controls.gd` (Node `TouchControls` in `scenes/main/main.tscn`) |
+| Aufgeklapptes Menü | `scripts/ui/touch/touch_menu.gd`; neuer Eintrag = eine Zeile in `ENTRIES` |
+| Rollen in Fenstern | `scripts/ui/touch/touch_scroll.gd` |
 | Knopf, Stick, Wischfläche | `scripts/ui/touch/touch_button.gd`, `touch_stick.gd`, `look_area.gd` |
 | Minikarte und Anzeigen umstellen | `scripts/ui/hud.gd` (`_place_corner`, `_place_minimap`) |
 | Test | `tests/integration/test_touch.gd`, Bilder: `tests/visual_tour.tscn -- --nur=touch --groesse=1560x720` |
@@ -59,4 +67,9 @@ oder ein Mausklick blendet sie wieder aus.
 | `interact_size`, `jump_size`, `menu_size` | 132 / 112 / 84 | Grösse der Knöpfe; unter 84 trifft man sie auf dem Handy schlecht |
 | `margin`, `gap`, `corner_margin` | 28 / 18 / 12 | Abstände |
 | `button_color`, `pressed_color`, `edge_color`, `idle_alpha` | – | Farben und Durchsichtigkeit |
+| `menu_entry_size`, `menu_gap` | 178 × 84 / 12 | Knöpfe im aufgeklappten Menü |
+| `window_button_margin` | 14 | Höhe der Knöpfe in Fenstern (am PC 6) |
+| `scroll_deadzone` | 14 | So weit wischen, bis ein Fenster rollt |
+| `chat_lines`, `above_keyboard` | 3 / 0,45 | Chatzeilen, wenn er zu ist; Anteil des Bildschirms über der Tastatur |
+| `small_screen_mm`, `small_screen_text` | 90 / 1,3 | Ab hier abwärts grössere Schrift beim ersten Start |
 | `minimap_scale` | 0,75 | Grösse der Minikarte im Vergleich zum PC |

@@ -115,10 +115,24 @@ func song_speed() -> float:
 func load_settings() -> void:
 	var file := ConfigFile.new()
 	file.load(settings_path)
-	text_size = clampf(float(file.get_value(SECTION, "text_size", 1.0)), CONFIG.text_sizes[0], CONFIG.text_sizes[-1])
+	text_size = clampf(float(file.get_value(SECTION, "text_size", first_text_size(_screen_height_mm()))), CONFIG.text_sizes[0], CONFIG.text_sizes[-1])
 	relaxed = bool(file.get_value(SECTION, "relaxed", false))
 	toggle_holds = bool(file.get_value(SECTION, "toggle_holds", false))
 	_show()
+
+
+## Schriftgrösse, solange niemand eine gewählt hat: auf kleinen Bildschirmen grösser. 0 mm = kein Handy oder unbekannt.
+static func first_text_size(screen_height_mm: float) -> float:
+	var touch: TouchConfig = InputMode.TOUCH_CONFIG
+	return touch.small_screen_text if screen_height_mm > 0.0 and screen_height_mm <= touch.small_screen_mm else 1.0
+
+
+# Höhe des quer gehaltenen Bildschirms. Nur auf Handy und Tablet, am PC sitzt man weiter weg.
+func _screen_height_mm() -> float:
+	if not OS.has_feature("mobile"):
+		return 0.0
+	var pixels: Vector2i = DisplayServer.screen_get_size()
+	return mini(pixels.x, pixels.y) / float(maxi(DisplayServer.screen_get_dpi(), 1)) * 25.4
 
 
 func _apply() -> void:
