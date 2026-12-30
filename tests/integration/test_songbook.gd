@@ -31,6 +31,9 @@ func after_all() -> void:
 func before_each() -> void:
 	_state().progression.stats.clear()
 	_state().inventory.remove("rondo", _state().inventory.count("rondo"))
+	# Im Zeitraffer gespielte Lieder belegen sonst alle Stimmen, und der nächste Test hört nichts.
+	for voice: AudioStreamPlayer in Sounds._flat_players:
+		voice.stop()
 
 
 func _state() -> PlayerState:
@@ -228,6 +231,103 @@ func test_panel_plays_a_whole_song_with_chords() -> void:
 	assert_null(panel.play, "fertig")
 	assert_eq(_state().progression.get_stat("chords:funken"), 100)
 	(_main.find_child("HUD", true, false) as Hud).close_panel()
+
+
+# Die Bedienung steht während des Spielens da: welcher Griff, welche Saite, mit welcher Taste (E-165).
+func test_guide_shows_what_to_press() -> void:
+	await _go_to_fire()
+	_state().inventory.add("rondo", 1)
+	Events.songs_requested.emit()
+	await wait_process_frames(2)
+	var panel := _main.find_child("SongPanel", true, false) as SongPanel
+	panel.set_mode(true)
+	panel.set_process(false)  # die Zeit stellt der Test
+	var guide: GuitarGuide = panel._guide
+	assert_true(guide.is_visible_in_tree())
+	assert_true(guide._invitation.visible, "ohne Lied: eine Einladung statt eines Handgriffs")
+	assert_eq(_legend_keys(guide), ["1", "8", "Q", "W", "E", "R", "T", panel._key_name(KEY_Y), "Leertaste"])
+
+	var song: SongData = GameData.get_song("sternenlager")
+	panel.start(song)
+	assert_true(_legend_keys(guide).has(str(song.used_chords().size())), "die Übersicht nennt nur die Griffe dieses Lieds")
+	var play := panel.play as GuitarPlay
+	for index: int in play.event_count():
+		play.time = play.seconds_of(index) - 0.4
+		panel.hold_chord(-1 if index == 0 else 0)
+		panel._accompany()
+		var chord_id: String = play.chord_of(index)
+		var is_held: bool = panel._held_id() == chord_id
+		assert_true(guide._chord_label.text.ends_with(GameData.get_chord(chord_id).chord_name), "Griff bei %d" % index)
+		assert_eq(guide._chord_cap.visible, not is_held, "die Taste steht nur da, solange der Griff noch fehlt")
+		assert_eq(guide._chord_cap.text, panel._guitar.chord_keys[chord_id])
+		# Wer genau das drückt, was dasteht, trifft.
+		_press(panel, SongPanel.CHORD_KEYS[int(guide._chord_cap.text) - 1])
+		play.time = play.seconds_of(index)
+		panel._accompany()
+		assert_true(guide._stroke_cap.is_lit, "jetzt leuchtet die Taste")
+		_press(panel, _key_called(panel, guide._stroke_cap.text))
+		assert_ne(play.results[index], SongPlay.Hit.NONE, "Anschlag %d" % index)
+	assert_eq(play.share(), 1.0)
+	panel._stop_song()
+	assert_true(guide._invitation.visible)
+	panel.set_process(true)
+	(_main.find_child("HUD", true, false) as Hud).close_panel()
+
+
+func test_guide_shows_the_buttons_of_the_gamepad() -> void:
+	await _go_to_fire()
+	_state().inventory.add("rondo", 1)
+	Events.songs_requested.emit()
+	await wait_process_frames(2)
+	var panel := _main.find_child("SongPanel", true, false) as SongPanel
+	panel.set_mode(true)
+	panel.set_process(false)
+	panel.start(GameData.get_song("sternenlager"))
+	_push_pad(panel, JOY_BUTTON_RIGHT_SHOULDER)
+	assert_eq(_legend_keys(panel._guide), ["LB", "RB", "X", "A"])
+	assert_false((panel._chords.get_child(0) as ChordButton).shows_key, "keine Ziffern auf den Griffen")
+	var play := panel.play as GuitarPlay
+	for index: int in play.event_count():
+		play.time = play.seconds_of(index)
+		panel._accompany()
+		var steps: int = 0
+		while panel._guide._chord_cap.visible and steps < 8:
+			_push_pad(panel, JOY_BUTTON_RIGHT_SHOULDER if panel._guide._chord_cap.text == "RB" else JOY_BUTTON_LEFT_SHOULDER)
+			panel._accompany()
+			steps += 1
+		assert_lte(steps, panel._chords.get_child_count() / 2, "der kürzere Weg zum Griff")
+		_push_pad(panel, JOY_BUTTON_A if panel._guide._stroke_cap.text == "A" else JOY_BUTTON_X)
+	assert_eq(play.share(), 1.0, "nur nach der Anzeige gespielt")
+	panel._stop_song()
+	_press(panel, KEY_1)
+	assert_true("Leertaste" in _legend_keys(panel._guide), "eine Taste gedrückt: wieder die Tastatur")
+	panel.set_process(true)
+	(_main.find_child("HUD", true, false) as Hud).close_panel()
+
+
+func _legend_keys(guide: GuitarGuide) -> Array:
+	return guide._legend.find_children("*", "KeyCap", true, false).map(func(cap: KeyCap) -> String: return cap.text)
+
+
+func _key_called(panel: SongPanel, key_name: String) -> Key:
+	for key: Key in SongPanel.PLUCK_KEYS:
+		if panel._key_name(key) == key_name:
+			return key
+	return KEY_SPACE
+
+
+func _press(panel: SongPanel, key: Key) -> void:
+	var event := InputEventKey.new()
+	event.pressed = true
+	event.physical_keycode = key
+	panel._input(event)
+
+
+func _push_pad(panel: SongPanel, button: JoyButton) -> void:
+	var event := InputEventJoypadButton.new()
+	event.pressed = true
+	event.button_index = button
+	panel._input(event)
 
 
 # Musik gibt es nur für richtige Anschläge (E-162). «guitar_g» kommt nur in der Melodie vor, «guitar_buzz» nur bei Fehlern.

@@ -655,6 +655,7 @@ func test_song_window_makes_room_while_playing() -> void:
 	panel._make_room()
 	assert_eq(panel._chords.get_parent(), panel._left_hand, "Griffe links")
 	assert_false(panel._list.visible or panel._modes.visible)
+	assert_true(panel._guide.visible and not panel._status.visible, "der nächste Handgriff statt des Hinweises")
 	panel._stop_song()
 	assert_eq(panel._chords.get_parent(), panel._right_hand)
 	assert_eq(panel._chords.get_index(), panel._status.get_index() - 1, "wieder zwischen Saiten und Hinweis")

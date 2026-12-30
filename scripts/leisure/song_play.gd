@@ -64,6 +64,11 @@ func mark_hit(index: int) -> void:
 	results[index] = Hit.PERFECT if absf(seconds_of(index) - time) <= _config.perfect_window else Hit.GOOD
 
 
+## Ist gerade der richtige Moment für diesen Ton?
+func is_now(index: int) -> bool:
+	return absf(seconds_of(index) - time) <= _config.hit_window
+
+
 ## Ist dieser Ton vorbei, ohne dass er getroffen wurde?
 func is_missed(index: int) -> bool:
 	return results[index] == Hit.NONE and time > seconds_of(index) + _config.hit_window

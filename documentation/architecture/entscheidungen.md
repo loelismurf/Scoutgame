@@ -2096,3 +2096,15 @@ Vorlage für neue Einträge:
 - **Vorbereitungen sind Daten** (`data/testing/setups/`): Eine neue braucht keinen Code.
 - Alternativen: Chat-Befehle wie `/gib gitarre` (müssten auf Servern gesperrt werden und verändern den echten Spielstand); ein fertiger Spielstand zum Laden (veraltet mit jeder Änderung).
 - Folgen: Speichern und Laden kann man in der Testwelt nicht prüfen. Anleitung: [Testwelt](../tutorials/testwelt.md).
+
+## E-165: Mit Griffen steht die Bedienung immer da
+
+- Datum: 2026-12-30
+- Anlass (Entwickler): Mit Griffen ist die Gitarre zu schwer zu bedienen, die Bedienung soll angezeigt werden. Bisher standen die Tasten nur unten im Hinweis,
+  und sobald ein Lied begann, stand dort der Liedtitel.
+- **Drei Orte, eine Darstellung** (`KeyCap`): Übersicht aller Tasten, der nächste Handgriff als Satz («Griff G [1] dann [Q] zupfen») und die Taste direkt auf
+  Saiten, Kreisen, Balken und Griffen. Die Taste leuchtet, sobald man sie drücken soll.
+- **Passt sich an:** Tastatur (Namen der eigenen Tastatur), Gamepad (nach dem ersten Knopfdruck) oder Finger. Mit Touch steht nur der nächste Handgriff da.
+- **Schwierigkeit unverändert:** Takt, Treffer und Erfahrung bleiben gleich, es ist nur eine Anzeige.
+- Mit grosser Schrift macht das Fenster während eines Lieds Platz wie auf dem Handy, sonst wären die Griffbilder nicht mehr zu sehen.
+- Alternativen: Erklärfenster vor dem ersten Lied (vergisst man beim Spielen); Lied wartet auf den richtigen Griff (wäre ein eigener Übungsmodus).

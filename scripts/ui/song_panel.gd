@@ -2,6 +2,7 @@
 #   Einfach      vier Saiten, Tasten 1–4 im richtigen Moment.
 #   Mit Griffen  wie auf einer echten Gitarre, mit dem Rondo: links den Griff wählen (Tasten 1–8), rechts zupfen
 #                (sechs Tasten oder Maus) oder alle Saiten anschlagen (Leertaste oder mit der Maus darüberstreichen).
+#                Welche Taste was tut und was als Nächstes kommt, steht immer da (GuitarGuide, dazu die Tasten im Bild).
 # Der Server prüft, ob Gitarre, Feuer und Rondo da sind, und gibt die Erfahrung (LeisureService.request_song).
 class_name SongPanel
 extends MenuPanel
@@ -17,6 +18,8 @@ const GUITAR_SOUNDS: Array[StringName] = [&"guitar_low_e", &"guitar_low_a", &"gu
 const BUZZ_SOUND: StringName = &"guitar_buzz"
 ## Bank am Feuer: so weit sucht die Figur einen Sitzplatz.
 const SEAT_DISTANCE: float = 5.0
+## Ist der Bildschirm niedriger (grosse Schrift), macht das Fenster mit Griffen während eines Lieds Platz wie auf dem Handy.
+const ROOMY_HEIGHT: float = 700.0
 
 var play: SongPlay = null
 ## Fortgeschrittener Modus?
@@ -25,17 +28,20 @@ var with_chords: bool = false
 var _player: Player
 var _board: SongBoard
 var _guitar: GuitarBoard
+var _guide: GuitarGuide
 var _chords: HFlowContainer
 var _lyrics: Label
 var _list: VBoxContainer
 var _modes: HBoxContainer
-# Mit Touch liegen die Griffe während eines Lieds links und die Saiten rechts, für jeden Daumen eine Seite.
+# Mit Touch oder grosser Schrift liegen die Griffe während eines Lieds links und die Saiten rechts, für jeden Daumen eine Seite.
 var _left_hand: VBoxContainer
 var _right_hand: VBoxContainer
 var _status: Label
 var _simple_button: Button
 var _chords_button: Button
 var _hint: Label
+# Zuletzt mit dem Gamepad gespielt? Dann zeigt die Anleitung dessen Knöpfe.
+var _uses_pad: bool = false
 # Bis zu diesem Ton hat die Melodie schon mitgespielt.
 var _melody_next: int = 0
 
@@ -75,6 +81,8 @@ func _ready() -> void:
 	_lyrics.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # Liedtexte bleiben in ihrer Sprache
 	_lyrics.custom_minimum_size = Vector2(0, 52)
 	right.add_child(_lyrics)
+	_guide = GuitarGuide.new()
+	right.add_child(_guide)
 	_guitar = GuitarBoard.new()
 	_guitar.strum_strings = GameData.leisure.strum_strings
 	_guitar.string_plucked.connect(pluck)
@@ -88,6 +96,7 @@ func _ready() -> void:
 	visibility_changed.connect(func() -> void:
 		if not is_visible_in_tree():
 			_put_guitar_away())
+	InputMode.changed.connect(_show_controls)
 	Client.progression_changed.connect(func() -> void:
 		if visible:
 			_fill_list())
@@ -122,7 +131,7 @@ func set_mode(use_chords: bool) -> void:
 		_status.text = tr("Griff antippen, dann eine Saite zupfen oder über alle streichen.") if with_chords \
 			else tr("Wähle ein Lied. Tippe auf die Saite, wenn der Ton im Kreis ist.")
 	elif with_chords:
-		_status.text = tr("Griff wählen: Tasten 1 bis 8. Zupfen: %s. Alle Saiten: Leertaste, oder mit der Maus darüberstreichen.") % _pluck_key_names()
+		_status.text = tr("Mit der Maus: Griff und Saite anklicken, oder über die Saiten streichen.")
 	else:
 		_status.text = tr("Wähle ein Lied. Schlag die Saite mit den Tasten 1 bis 4 an, wenn der Ton im Kreis ist.")
 
@@ -218,10 +227,19 @@ func _sound_string(index: int, is_wrong: bool = false) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	_note_device(event)
 	if not is_visible_in_tree() or not event.is_pressed() or event.is_echo():
 		return
 	if _press_chord_mode(event) if with_chords else _press_simple_mode(event):
 		get_viewport().set_input_as_handled()
+
+
+# Tastatur oder Gamepad? Danach richtet sich, welche Tasten die Anleitung zeigt.
+func _note_device(event: InputEvent) -> void:
+	var is_pad: bool = event is InputEventJoypadButton
+	if is_pad != _uses_pad and (is_pad or event is InputEventKey):
+		_uses_pad = is_pad
+		_show_controls()
 
 
 func _press_simple_mode(event: InputEvent) -> bool:
@@ -308,6 +326,77 @@ func _accompany() -> void:
 	var due: String = guitar_play.chord_of(next) if next >= 0 else ""
 	for button: ChordButton in _chords.get_children():
 		button.is_due = button.chord.id == due
+	_show_next_step(guitar_play, next)
+
+
+# Der nächste Handgriff in Worten und Tasten: welcher Griff, dann welche Saite oder alle.
+func _show_next_step(guitar_play: GuitarPlay, next: int) -> void:
+	if next < 0:
+		_guide.show_text("")
+		return
+	var chord_id: String = guitar_play.chord_of(next)
+	var is_strum: bool = guitar_play.is_strum(next)
+	var string_index: int = int(play.song.strokes[next].y)
+	var chord_key: String = ""
+	var stroke_key: String = ""
+	var stroke: String = tr("alle Saiten") if is_strum else tr("zupfen")
+	match _device():
+		GuitarGuide.Device.KEYS:
+			chord_key = _guitar.chord_keys.get(chord_id, "")
+			stroke_key = _strum_key_name() if is_strum else _key_name(PLUCK_KEYS[string_index])
+		GuitarGuide.Device.PAD:
+			chord_key = _pad_key_to(chord_id)
+			stroke_key = GuitarGuide.PAD_STRUM if is_strum else GuitarGuide.PAD_PLUCK
+		GuitarGuide.Device.TOUCH:
+			stroke = tr("über alle Saiten streichen") if is_strum else tr("Saite %s antippen") % GuitarBoard.STRING_NAMES[string_index]
+	_guide.show_step(GameData.get_chord(chord_id).chord_name, chord_key, _held_id() == chord_id, stroke_key, stroke, guitar_play.is_now(next))
+
+
+# Mit welcher Schultertaste kommt man schneller zu diesem Griff? (siehe _step_chord)
+func _pad_key_to(chord_id: String) -> String:
+	var current: int = -1
+	var wanted: int = 0
+	for button: ChordButton in _chords.get_children():
+		if button.button_pressed:
+			current = button.get_index()
+		if button.chord.id == chord_id:
+			wanted = button.get_index()
+	var steps: int = posmod(wanted - current, maxi(_chords.get_child_count(), 1))
+	return GuitarGuide.PAD_NEXT if current < 0 or steps * 2 <= _chords.get_child_count() else GuitarGuide.PAD_PREVIOUS
+
+
+func _device() -> GuitarGuide.Device:
+	if InputMode.is_touch:
+		return GuitarGuide.Device.TOUCH
+	return GuitarGuide.Device.PAD if _uses_pad else GuitarGuide.Device.KEYS
+
+
+# Schreibt die Tasten an: in die Anleitung und auf die Saiten. Nötig, wenn die Griffe oder das Eingabegerät wechseln.
+func _show_controls() -> void:
+	var pluck_names: PackedStringArray = []
+	var chord_names: PackedStringArray = []
+	_guitar.chord_keys.clear()
+	var device: GuitarGuide.Device = _device()
+	for button: ChordButton in _chords.get_children():
+		button.shows_key = device == GuitarGuide.Device.KEYS
+	if device == GuitarGuide.Device.KEYS:
+		for key: Key in PLUCK_KEYS:
+			pluck_names.append(_key_name(key))
+		for button: ChordButton in _chords.get_children():
+			if not button.key_name.is_empty():
+				chord_names.append(button.key_name)
+				_guitar.chord_keys[button.chord.id] = button.key_name
+		_guitar.show_keys(pluck_names, _strum_key_name(), true)
+	elif device == GuitarGuide.Device.PAD:
+		pluck_names.resize(PLUCK_KEYS.size())
+		pluck_names.fill(GuitarGuide.PAD_PLUCK)
+		_guitar.show_keys(pluck_names, GuitarGuide.PAD_STRUM, false)
+	else:
+		_guitar.show_keys(pluck_names, "", false)
+	_guide.show_legend(device, chord_names, pluck_names, _strum_key_name())
+	if play == null:
+		_guide.show_text(tr("Wähle ein Lied, oder spiel einfach frei."))
+	_make_room()
 
 
 func _finish() -> void:
@@ -328,19 +417,24 @@ func _stop_song() -> void:
 	play = null
 	_board.play = null
 	_guitar.play = null
-	_make_room()
+	_show_controls()
 
 
-# Auf dem Handy ist zu wenig Platz für alles: Während eines Lieds verschwinden Liste und Auswahl, und die Saiten werden hoch.
+# Auf dem Handy und mit grosser Schrift ist zu wenig Platz für alles: Während eines Lieds verschwinden Liste und Auswahl.
+# Mit Touch werden die Saiten dafür hoch.
 func _make_room() -> void:
 	var config: TouchConfig = InputMode.TOUCH_CONFIG
-	var is_playing: bool = InputMode.is_touch and play != null
+	var is_small: bool = InputMode.is_touch or with_chords and get_viewport_rect().size.y < ROOMY_HEIGHT
+	var is_playing: bool = is_small and play != null
 	_modes.visible = not is_playing
 	_list.visible = not is_playing
 	_left_hand.visible = is_playing and with_chords
-	_lyrics.visible = with_chords and (is_playing or not InputMode.is_touch)
+	_lyrics.visible = with_chords and (is_playing or not is_small)
+	# Auf dem Handy steht der nächste Handgriff anstelle des Hinweises unten, sonst reicht die Höhe nicht.
+	_guide.visible = with_chords and (is_playing or not InputMode.is_touch)
+	_status.visible = not (is_playing and with_chords and InputMode.is_touch)
 	_board.custom_minimum_size.y = config.song_board_height if InputMode.is_touch else SongBoard.HEIGHT
-	_guitar.custom_minimum_size.y = config.guitar_board_height if is_playing else GuitarBoard.HEIGHT
+	_guitar.custom_minimum_size.y = config.guitar_board_height if is_playing and InputMode.is_touch else GuitarBoard.HEIGHT
 	var home: VBoxContainer = _left_hand if is_playing and with_chords else _right_hand
 	if _chords.get_parent() != home:
 		_chords.reparent(home, false)
@@ -422,16 +516,18 @@ func _show_chords(chord_ids: Array[String]) -> void:
 		var button := ChordButton.new(GameData.get_chord(chord_ids[index]), key_name)
 		button.pressed.connect(hold_chord.bind(index))
 		_chords.add_child(button)
+	_show_controls()
 
 
-# Was auf den sechs Zupftasten steht (auf einer Schweizer Tastatur Q W E R T Z).
-func _pluck_key_names() -> String:
-	var names: PackedStringArray = []
-	for key: Key in PLUCK_KEYS:
-		var event := InputEventKey.new()
-		event.physical_keycode = key
-		names.append(InputNames.describe_event(event))
-	return " ".join(names)
+func _strum_key_name() -> String:
+	return _key_name(KEY_SPACE)
+
+
+# Was auf dieser Taste steht. Die sechs Zupftasten heissen auf einer Schweizer Tastatur Q W E R T Z.
+func _key_name(key: Key) -> String:
+	var event := InputEventKey.new()
+	event.physical_keycode = key
+	return InputNames.describe_event(event)
 
 
 func _put_guitar_away() -> void:

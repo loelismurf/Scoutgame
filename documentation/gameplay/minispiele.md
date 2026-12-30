@@ -155,6 +155,9 @@ Mit einer **Gitarre** (Dorfladen Imhof, 120 Batzen) an jedem Feuer oder an der L
 - **Mit Griffen** (E-158): wie auf einer echten Gitarre. Links den Griff wählen (Tasten 1–8 oder anklicken), rechts zupfen (Q W E R T Z, von der
   tiefen zur hohen Saite, oder die Saite anklicken) oder alle Saiten anschlagen (Leertaste, oder mit der Maus über die Saiten streichen). Ein Anschlag zählt nur,
   wenn Griff, Saite und Zeitpunkt stimmen. Der nächste Griff ist orange umrandet, der Liedtext läuft mit.
+  **Die Bedienung steht immer da (E-165):** Über den Saiten alle Tasten und darunter der nächste Handgriff, z. B. «Griff G [1] dann [Q] zupfen».
+  Stimmt der Griff, steht ein grünes Häkchen davor; die zweite Taste leuchtet, sobald man sie drücken soll. Auch auf Saiten, Kreisen, Balken und Griffen
+  steht die Taste. Mit dem Gamepad erscheinen dessen Knöpfe, mit Touch steht in Worten, was zu tun ist.
   **Musik gibt es nur, wenn man richtig spielt:** Zu jedem getroffenen Anschlag klingt ein Stück Melodie, sonst bleibt sie stumm. Falscher Griff, falsche Saite
   oder falscher Moment klingen verstimmt und schnarren.
   Ohne Lied kann man frei spielen. Gamepad: Schultertasten wechseln den Griff, A schlägt an, X zupft die Saite, die dran ist.
@@ -171,7 +174,7 @@ Einzelne Lieder gibt es nur bei «Mit Griffen» (`modes: griffe`, zuerst «Eine 
 Alle bisherigen Melodien und Texte sind für dieses Spiel geschrieben. Weitere Lieder und Griffe: [Lieder importieren](lieder-importieren.md).
 
 Code: `scripts/leisure/song_play.gd` (Treffer), `guitar_play.gd` (dazu Griffe), `leisure_service.gd` (Server), `scripts/ui/song_panel.gd`,
-`guitar_board.gd`, `chord_button.gd`. Test: `tests/integration/test_songbook.gd`.
+`guitar_board.gd`, `chord_button.gd`, `guitar_guide.gd` (Anzeige der Bedienung), `key_cap.gd` (gezeichnete Taste). Test: `tests/integration/test_songbook.gd`.
 
 ## 7. Was man in `data/` verändern kann
 

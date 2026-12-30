@@ -1997,6 +1997,7 @@ func _tour_music(state: PlayerState) -> void:
 	state.inventory.add("rondo", 1)
 	var panel := _hud.find_child("SongPanel", true, false) as SongPanel
 	panel.set_mode(true)
+	await _save("musik_griffe_frei")
 	panel.start(GameData.get_song("sternenlager"))
 	panel.hold_chord(0)
 	panel.play.time = 0.2
@@ -2004,6 +2005,15 @@ func _tour_music(state: PlayerState) -> void:
 	panel.start(GameData.get_song("morgentau"))
 	panel.play.time = 3.2
 	await _save("musik_griffe_schlagen")
+	panel._note_device(InputEventJoypadButton.new())
+	await _save("musik_griffe_gamepad")
+	panel._note_device(InputEventKey.new())
+	var text_size: float = Accessibility.text_size
+	Accessibility.settings_path = "user://settings_tour.cfg"
+	Accessibility.set_text_size(1.3)
+	panel.start(GameData.get_song("sternenlager"))
+	await _save("musik_griffe_grosse_schrift")
+	Accessibility.set_text_size(text_size)
 	GameData.get_song("sternenlager").needs_printed_book = true  # so sehen Lieder aus, die das gedruckte Buch brauchen
 	panel.refresh()
 	await _save("musik_lied_gesperrt")

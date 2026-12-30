@@ -39,7 +39,7 @@ Schriftgrösse 130 %, solange niemand unter *Bedienungshilfen* etwas anderes wä
 
 **Karte:** ein Finger verschiebt, zwei zoomen (die Stelle unter den Fingern bleibt liegen), dazu Knöpfe + und −. Die Knöpfe stehen links neben der Karte.
 **Bogen:** Irgendwo wischen verschiebt das Visier, «Spannen» halten und loslassen schiesst. So verdeckt kein Finger die Scheibe.
-**Musik:** Jeder Finger zählt. Während eines Lieds mit Griffen liegen die Griffe links und die Saiten rechts; Liste und Auswahl verschwinden so lange.
+**Musik:** Jeder Finger zählt. Während eines Lieds mit Griffen liegen die Griffe links und die Saiten rechts; Liste und Auswahl verschwinden so lange. Über den Saiten steht der nächste Handgriff.
 **Knoten und Morsen:** Punkte und Zeichen sind leichter zu treffen. Drucken gibt es mit Touch nicht.
 **Bildschirmtastatur:** Verdeckt sie ein Textfeld, rückt die ganze Oberfläche hoch.
 
