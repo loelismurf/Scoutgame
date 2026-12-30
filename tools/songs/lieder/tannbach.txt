@@ -1,0 +1,13 @@
+{id: tannbach}
+{title: Am Tannbach}
+{description: Ruhig wie das Wasser unter dem Steg.}
+{book: grundlieder}
+{order: 2}
+{tempo: 84}
+{pattern: B 3 2 3}
+{xp: 14}
+{source: Für dieses Spiel geschrieben}
+{rights: eigenes Werk}
+{melody: D3 G3 A3 H3:2 A3 G3 D3:2 G3 A3 H3 D4:2 H3 A3 G3:2 E3 G3 A3 H3 A3 G3 E3 D3:3}
+[G] [Em] [G] [D]
+[C] [D] [G]

@@ -9,3 +9,4 @@ question = "Du möchtest ein Bild von einem Freund veröffentlichen. Was tust du
 answers = Array[String](["Vorher fragen", "Sofort hochladen", "Seinen vollen Namen dazuschreiben"])
 correct = 0
 explanation = "Alle haben ein Recht am eigenen Bild."
+examiner = "npc_gubler"

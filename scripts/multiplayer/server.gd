@@ -56,6 +56,8 @@ var _last_hits: Dictionary[int, int] = {}
 var _last_villages: Dictionary[int, String] = {}
 # Welchen Knoten eine Figur gerade von wem sehen möchte (KnotExamObjective): Spieler-ID → KnotData.id.
 var _knot_exams: Dictionary[int, String] = {}
+# Aufgabe → alles, was in der Geschichte später kommt (_story_after).
+var _story_order: Dictionary[String, Array] = {}
 ## Lager (Lager-Durchstich): scripts/camp/camp_service.gd
 var camps: CampService = CampService.new(self)
 ## Spielerabteilungen (Block D): scripts/guilds/department_registry.gd
@@ -464,6 +466,7 @@ func request_talk(player_id: int, npc: Npc) -> TalkResult:
 	result.shop_id = shop.id if shop != null and not npc.is_in_scene else ""
 	var host: CampHostData = GameData.get_camp_host_of_npc(npc_id)
 	result.host_id = host.id if host != null and not npc.is_in_scene else ""
+	result.signs_pass = not npc.is_in_scene
 	var companions: CompanionManager = companion_manager()
 	if npc.data.can_accompany and companions != null and not npc.is_in_scene:
 		if companions.owner_of(npc_id) == player_id:
@@ -526,7 +529,7 @@ func request_accept_quest(player_id: int, quest_id: String) -> RequestResult:
 		return _fail(player_id, tr("Dafür brauchst du %s.") % GameData.skill_text(quest.required_skill, quest.required_level))
 	if not is_quest_available_now(quest):
 		return _fail(player_id, tr("«%s» gibt es nur %s.") % [quest.title, quest.conditions_text()])
-	if not state.quest_log.accept(quest):
+	if not HomeService.can_accept(get_tree(), state, quest) or not state.quest_log.accept(quest):
 		return _fail(player_id, "Diese Aufgabe kannst du jetzt nicht annehmen.")
 	if quest.category == "daily":
 		state.deed_board.take(quest.id)
@@ -684,14 +687,34 @@ func _reach_places_around(player_id: int) -> void:
 			_process_quest_event(player_id, QuestEvent.new(QuestEvent.LOCATION_REACHED, location.location_id))
 
 
-## Eine Wissensfrage (data/knowledge/) beantworten. Falsch geraten kostet nichts, man darf gleich nochmals.
+## Eine Wissensfrage (data/knowledge/) bei der Figur beantworten, die sie abnimmt. Falsch geraten kostet nichts, man darf gleich nochmals.
+## Gefragt wird nur, was zur eigenen Stufe gehört (PassExam).
 func request_answer(player_id: int, question_id: String, choice: int) -> RequestResult:
 	var knowledge: KnowledgeData = GameData.get_knowledge(question_id)
 	if get_state(player_id) == null or knowledge == null or choice < 0 or choice >= knowledge.answers.size():
 		return RequestResult.failure("Diese Frage gibt es nicht.")
+	if not _is_near_npc(player_id, knowledge.examiner):
+		return _fail(player_id, tr("Diese Frage beantwortest du bei %s.") % _npc_name(knowledge.examiner))
+	if not PassExam.open_questions(get_state(player_id).progression).has(knowledge):
+		return _fail(player_id, "Diese Frage brauchst du in deiner Stufe gerade nicht.")
 	if choice != knowledge.correct:
 		return _fail(player_id, "Das stimmt noch nicht – überleg nochmals.")
 	raise_stat(player_id, BadgeTask.KNOWLEDGE_PREFIX + question_id, 1)
+	return RequestResult.success()
+
+
+## In die nächste Stufe aufsteigen (Wolf → Pfadi → Pio → Rover), wenn alle nötigen Abzeichen verdient sind.
+## Zähler laufen immer mit: Was man für die neue Stufe schon getan hat, zählt sofort.
+func request_rise_stage(player_id: int) -> RequestResult:
+	var state: PlayerState = get_state(player_id)
+	if state == null or state.progression.next_stage().is_empty():
+		return RequestResult.failure("Eine höhere Stufe gibt es nicht.")
+	if not state.progression.can_rise(GameData.get_all_badges()):
+		var progress: Vector2i = state.progression.stage_progress(GameData.get_all_badges())
+		return _fail(player_id, tr("Dafür fehlen dir noch %d Abzeichen deiner Stufe.") % (progress.y - progress.x))
+	state.progression.rise()
+	_notify(player_id, tr("Willkommen in der neuen Stufe: %s!") % tr(BadgeData.stage_name(state.progression.stage)))
+	_check_badges(player_id)
 	return RequestResult.success()
 
 
@@ -833,6 +856,8 @@ func request_buy(player_id: int, shop_id: String, item_id: String, amount: int) 
 		return RequestResult.failure("Das gibt es hier nicht.")
 	if not _is_near_npc(player_id, shop.npc_id):
 		return _fail(player_id, "Du musst im Laden sein.")
+	if not state.progression.is_unlocked(item):
+		return _fail(player_id, tr(item.needs_text))
 	var price: int = item.buy_price * amount
 	if state.progression.batzen < price:
 		return _fail(player_id, tr("Dafür reichen deine Batzen nicht (%d nötig).") % price)
@@ -966,25 +991,26 @@ func request_craft(player_id: int, recipe_id: String) -> RequestResult:
 	return RequestResult.success()
 
 
-## Ein Gebäude an einer Stelle bauen. for_department = true: Es gehört der eigenen Abteilung statt einem selbst.
+## Ein Gebäude an einer Stelle bauen. Wem es gehört, sagt der Boden darunter. moving: siehe HomeService.request_stake.
 ## place: die genaue Stelle, falls die Anfrage von einem Mitspieler weit weg kommt (sonst die aus placement).
-func request_build(player_id: int, building_id: String, placement: Transform3D, for_department: bool = false,
-		place: WorldPosition = null) -> RequestResult:
+func request_build(player_id: int, building_id: String, placement: Transform3D, place: WorldPosition = null,
+		moving: String = "") -> RequestResult:
 	var state: PlayerState = get_state(player_id)
 	var building: BuildingData = GameData.get_building(building_id)
 	var container: Node3D = get_tree().get_first_node_in_group(BuildRules.CONTAINER_GROUP)
 	if state == null or building == null or container == null or not building.is_for_players():
 		return RequestResult.failure("Bauen ist hier nicht möglich.")
 	if building is HomePlotData:
-		return homes.request_stake(player_id, building as HomePlotData, placement)
+		return homes.request_stake(player_id, building as HomePlotData, placement, moving)
 	if building is HomeElementData:
 		return homes.request_piece(player_id, building as HomeElementData, placement, place)
 	if building.is_camp_site:
 		return camps.ground.request_stake(player_id, building, placement)
 	if not _is_near(player_id, placement.origin, GameData.rules.max_build_distance):
 		return _fail(player_id, "Das ist zu weit weg.")
-	var problem: String = BuildRules.check_placement(container, building, placement, state.account_id)
 	var plot: HomePlot = BuildRules.plot_for(get_tree(), building, placement)
+	var in_camp: bool = plot == null and CampGround.takes(state.camp, building, placement)
+	var problem: String = BuildRules.check_placement(container, building, placement, state.account_id, null, in_camp)
 	if problem.is_empty() and plot == null:
 		problem = CampGround.build_problem(state.camp, building, placement)
 	if not problem.is_empty():
@@ -993,17 +1019,16 @@ func request_build(player_id: int, building_id: String, placement: Transform3D, 
 		return _fail(player_id, tr("Dafür brauchst du %s.") % GameData.skill_text(building.required_skill, building.required_level))
 	var owner_text: String = Permissions.player_owner(state.account_id)
 	var approved_for: String = ""  # Abteilung, deren Beschluss diesen Bau erlaubt (DepartmentLife)
-	var in_camp: bool = plot == null and CampGround.takes(state.camp, building, placement)
 	var zone: BuildZone = BuildRules.zone_for(get_tree(), building, placement)
 	if in_camp:
 		owner_text = Permissions.camp_owner(state.account_id)
 	elif plot != null:
 		owner_text = plot.owner_text()  # was auf dem Grundstück steht, gehört zum Heim
-	elif for_department or zone != null:
-		var department: Department = departments.of_account(state.account_id) if zone == null else departments.owner_of_plot(zone.plot_id)
+	elif zone != null:
+		var department: Department = departments.owner_of_plot(zone.plot_id)
 		var role: RoleData = GameData.get_role(department.role_of(state.account_id)) if department != null else null
 		if role == null:
-			return _fail(player_id, tr("Hier baut nur die Abteilung, der dieser Lagerplatz gehört.") if zone != null else tr("Du bist in keiner Abteilung."))
+			return _fail(player_id, "Hier baut nur die Abteilung, der dieser Platz gehört.")
 		if not role.can_build:
 			if not departments.life.may_build(department, building.id):
 				return _fail(player_id, tr("Als %s kannst du für die Abteilung noch nicht bauen – schlag den Bau zur Abstimmung vor.") % role.display_name)
@@ -1151,21 +1176,54 @@ func start_story(player_id: int) -> void:
 	var state: PlayerState = get_state(player_id)
 	if state == null:
 		return
+	var tasks: Array[QuestData] = []
 	for quest: QuestData in GameData.get_all_quests():
-		if quest.auto_start and not _is_story_past(state.quest_log, quest) and state.quest_log.can_accept(quest) and state.quest_log.accept(quest):
-			_notify(player_id, (tr("Neue Hauptaufgabe: %s") if quest.category == "main" else tr("Neue Aufgabe: %s")) % quest.title)
+		if not quest.auto_start or _is_story_past(state.quest_log, quest) or not HomeService.can_accept(get_tree(), state, quest) \
+				or not state.quest_log.accept(quest):
+			continue
+		if quest.category == "main":
+			_notify(player_id, tr("Neue Hauptaufgabe: %s") % quest.title)
 			player_message.emit(player_id, quest.title, quest.offer_text)
-			_process_quest_event(player_id, QuestEvent.new(QuestEvent.INVENTORY_CHANGED))
+		else:
+			tasks.append(quest)
+	_announce_tasks(player_id, tasks)
+	if not tasks.is_empty():
+		_process_quest_event(player_id, QuestEvent.new(QuestEvent.INVENTORY_CHANGED))
 	endless.continue_for(player_id)
 
 
-# Nachträglich eingefügte Hauptaufgaben überspringen, wenn ein alter Spielstand schon weiter ist.
+# Beginnen mehrere Aufgaben gleichzeitig (Start-Quests in Runden), steht alles in einer einzigen Meldung.
+func _announce_tasks(player_id: int, tasks: Array[QuestData]) -> void:
+	if tasks.size() == 1:
+		_notify(player_id, tr("Neue Aufgabe: %s") % tasks[0].title)
+		player_message.emit(player_id, tasks[0].title, tasks[0].offer_text)
+	elif tasks.size() > 1:
+		var lines: PackedStringArray = [tr("Im Tal kann man dich brauchen. Womit du anfängst, entscheidest du:")]
+		for quest: QuestData in tasks:
+			lines.append("• " + tr(quest.summary if not quest.summary.is_empty() else quest.title))
+		player_message.emit(player_id, tr("%d neue Aufgaben") % tasks.size(), "\n".join(lines))
+
+
+# Nachträglich eingefügte Aufgaben überspringen, wenn ein alter Spielstand schon weiter ist: Läuft irgendetwas, das
+# erst danach kommt (auch über mehrere Aufgaben hinweg)?
 func _is_story_past(quest_log: QuestLog, quest: QuestData) -> bool:
-	for later: QuestData in GameData.get_all_quests():
-		if later.auto_start and quest.id in later.required_quests \
-				and (quest_log.is_active(later.id) or quest_log.is_completed(later.id)):
-			return true
-	return false
+	return _story_after(quest.id).any(func(later_id: String) -> bool:
+		return quest_log.is_active(later_id) or quest_log.is_completed(later_id))
+
+
+# Alle Aufgaben, die von selbst beginnen und irgendwann auf diese folgen (einmal ausgerechnet).
+func _story_after(quest_id: String) -> Array:
+	if not _story_order.has(quest_id):
+		var result: Array = []
+		var open: Array[String] = [quest_id]
+		while not open.is_empty():
+			var current: String = open.pop_back()
+			for later: QuestData in GameData.get_all_quests():
+				if later.auto_start and current in later.required_quests and later.id not in result:
+					result.append(later.id)
+					open.append(later.id)
+		_story_order[quest_id] = result
+	return _story_order[quest_id]
 
 
 ## Figur an eine Stelle der Welt versetzen, egal wie weit weg. Der Server bestimmt; Mitspieler werden mitgeteilt.
@@ -1240,23 +1298,48 @@ func _answer_of(state: PlayerState, npc_id: String) -> String:
 	return ""
 
 
-# Was die Figur zu einer laufenden Aufgabe sagt, mit der sie zu tun hat (leer = keine). Hauptaufgaben gehen vor.
+# Was die Figur zu laufenden Aufgaben sagt, mit denen sie zu tun hat (leer = keine). Hauptaufgaben gehen vor; sonst spricht sie
+# höchstens zwei Aufgaben auf einmal an.
 func _reminder_of(state: PlayerState, npc_id: String) -> String:
-	var found: QuestData = null
+	var involved: Array[QuestData] = []
 	for quest_id: String in state.quest_log.get_active_ids():
 		var quest: QuestData = GameData.get_quest(quest_id)
-		if (found == null or (quest.category == "main" and found.category != "main")) and quest.involves(npc_id):
-			found = quest
-	if found == null:
-		return ""
-	var objective: QuestObjective = state.quest_log.get_current_objective(found.id)
+		if quest.involves(npc_id):
+			involved.append(quest)
+	var main: Array[QuestData] = involved.filter(func(quest: QuestData) -> bool: return quest.category == "main")
+	var texts: PackedStringArray = []
+	for quest: QuestData in (main if not main.is_empty() else involved).slice(0, 1 if not main.is_empty() else 2):
+		texts.append(_reminder_for_quest(state, quest, npc_id))
+	return "\n\n".join(texts)
+
+
+func _reminder_for_quest(state: PlayerState, quest: QuestData, npc_id: String) -> String:
+	var objective: QuestObjective = state.quest_log.get_current_objective(quest.id)
+	var delivery: DeliverObjective = _next_delivery(quest, state.quest_log.get_step(quest.id))
+	var is_for_me: bool = delivery != null and delivery.npc_id == npc_id
+	if objective is KnotExamObjective and objective.involves(npc_id) and (objective as KnotExamObjective).needs_practice(state) \
+			and not (objective as KnotExamObjective).practice_text.is_empty():
+		return tr((objective as KnotExamObjective).practice_text)
 	var status: String = objective.get_status(state)
-	if not objective.reminder.is_empty() and status.is_empty():
+	# Eigene Worte spricht nur, wer gemeint ist: «Bringst du mir …» passt nicht zu jemandem, der bloss auch beteiligt ist.
+	if not objective.reminder.is_empty() and status.is_empty() and (delivery == null or is_for_me):
 		return tr(objective.reminder)
+	if is_for_me:
+		var question: String = tr("Hast du schon %d × %s für mich?") % [delivery.amount, tr(delivery.item.display_name)]
+		return question + ItemSources.hint(delivery.item)
 	if status.is_empty() and objective.get_required_amount() > 1:
-		status = "%d/%d" % [state.quest_log.get_progress(found.id), objective.get_required_amount()]
-	return tr("Wir sind noch an «%s». Als Nächstes: %s%s.") % [tr(found.title), tr(objective.description),
+		status = "%d/%d" % [state.quest_log.get_progress(quest.id), objective.get_required_amount()]
+	return tr("Wir sind noch an «%s». Als Nächstes: %s%s.") % [tr(quest.title), tr(objective.description),
 		" (%s)" % status if not status.is_empty() else ""]
+
+
+# Etwas abgeben: Ist das gerade dran, oder kommt es gleich nach dem Sammeln? (null = weder noch)
+func _next_delivery(quest: QuestData, step: int) -> DeliverObjective:
+	var objective: QuestObjective = quest.objectives[step]
+	if objective is DeliverObjective:
+		return objective
+	var next := quest.objectives[step + 1] as DeliverObjective if step + 1 < quest.objectives.size() else null
+	return next if objective is CollectObjective and next != null and next.item == (objective as CollectObjective).item else null
 
 
 # Letzte Hauptaufgabe eines Kapitels erledigt → Kapitel abgeschlossen (Zähler, Abzeichen, Text).
@@ -1292,7 +1375,7 @@ func _waiting_quest_of(state: PlayerState, npc_id: String) -> QuestData:
 	for quest: QuestData in GameData.get_all_quests():
 		if quest.giver_npc_id == npc_id and quest.category != "daily" and quest.has_time_conditions() \
 				and state.progression.has_skill(quest.required_skill, quest.required_level) \
-				and state.quest_log.can_accept(quest) and not is_quest_available_now(quest):
+				and HomeService.can_accept(get_tree(), state, quest) and not is_quest_available_now(quest):
 			return quest
 	return null
 
@@ -1308,7 +1391,7 @@ func _resting_quest_of(state: PlayerState, npc_id: String) -> QuestData:
 # Eine Quest dieser Figur, für die nur noch die Fähigkeitsstufe fehlt – für den Hinweis.
 func _locked_quest_of(state: PlayerState, npc_id: String) -> QuestData:
 	for quest: QuestData in GameData.get_all_quests():
-		if quest.giver_npc_id == npc_id and state.quest_log.can_accept(quest) \
+		if quest.giver_npc_id == npc_id and HomeService.can_accept(get_tree(), state, quest) \
 				and not state.progression.has_skill(quest.required_skill, quest.required_level):
 			return quest
 	return null
@@ -1432,7 +1515,7 @@ func _grant_rewards(player_id: int, quest: QuestData) -> void:
 func _get_offers(state: PlayerState, npc_id: String) -> Array[QuestData]:
 	var offers: Array[QuestData] = []
 	for quest: QuestData in GameData.get_all_quests():
-		if quest.giver_npc_id != npc_id or quest.category == "daily" or not state.quest_log.can_accept(quest) \
+		if quest.giver_npc_id != npc_id or quest.category == "daily" or not HomeService.can_accept(get_tree(), state, quest) \
 				or not state.progression.has_skill(quest.required_skill, quest.required_level):
 			continue
 		var job: JobData = GameData.get_job_of_quest(quest.id)

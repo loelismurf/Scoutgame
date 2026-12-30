@@ -8,7 +8,7 @@
 script = ExtResource("1_item")
 id = "lagerbuch"
 display_name = "Altes Lagerbuch"
-description = "Das Lagerbuch der Abteilung Falkennest: Fotos, Lieder, Knotenskizzen und eine Karte mit rätselhaften Zeichen."
+description = "Das Lagerbuch der Abteilung Falkennest: Fotos, Lieder, Knotenskizzen und drei rätselhafte Zeichen."
 icon = ExtResource("icon")
 model = ExtResource("model")
 color = Color(0.45, 0.3, 0.18, 1)

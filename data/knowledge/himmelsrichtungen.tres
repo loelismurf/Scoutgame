@@ -9,3 +9,4 @@ question = "Du schaust nach Norden. Wo ist Osten?"
 answers = Array[String](["Links von dir", "Rechts von dir", "Hinter dir"])
 correct = 1
 explanation = "Auf der Karte ist Norden oben, Osten rechts, Süden unten und Westen links."
+examiner = "npc_station_master"

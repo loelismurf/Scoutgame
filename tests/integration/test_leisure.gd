@@ -145,7 +145,7 @@ func test_archery_panel_shoots_a_round() -> void:
 
 
 func test_songs_are_playable() -> void:
-	assert_eq(GameData.get_all_songs().size(), 5)
+	assert_eq(GameData.get_all_songs().filter(func(song: SongData) -> bool: return not song.in_songbook).size(), 5, "Grundlieder")
 	for song: SongData in GameData.get_all_songs():
 		var last: float = -1.0
 		for note: Vector3 in song.notes:

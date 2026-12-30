@@ -9,3 +9,4 @@ question = "Ihr brecht euer Lager ab. Wie sieht der Platz danach aus?"
 answers = Array[String](["Der Abfall liegt ordentlich in einer Ecke", "Mindestens so sauber wie vorher", "Die Feuerstelle glüht noch für die Nächsten"])
 correct = 1
 explanation = "Die Welt ein wenig besser zurücklassen, als man sie angetroffen hat."
+examiner = "npc_rueegg"

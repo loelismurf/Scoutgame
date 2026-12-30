@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/go_to_objective.gd" id="go_to"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("talk")
+description = "Hol bei Bäcker Gisler das Znüni"
+done_text = "Hier, noch warm! Das ist für den Bootsverleih am Birkensee. Geh vom Dorf aus nach Osten, immer der Strasse nach."
+npc_id = "npc_gisler"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("go_to")
+description = "Geh zum Bootssteg am Birkensee"
+reminder = "Das Znüni muss an den Birkensee, zum Bootssteg östlich vom Dorf. Beeil dich, solange es warm ist!"
+location_id = "birkensee_steg"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("talk")
+description = "Übergib das Znüni beim Bootsverleih"
+npc_id = "npc_boat_renter"
+
+[resource]
+script = ExtResource("quest")
+id = "start_znueni"
+title = "Znüni für den Bootssteg"
+description = "Am Bootsverleih hat heute noch niemand etwas gegessen."
+summary = "Hol bei Bäcker Gisler das Znüni und bring es an den Birkensee."
+category = "side"
+offer_text = "Bäcker Gisler hat ein Znüni für den Bootsverleih am Birkensee gerichtet."
+completion_text = "Ein Gipfeli mit Seeblick! Richte Gisler einen Gruss aus."
+required_quests = Array[String](["start_backstube", "start_beeren", "start_brunnen", "start_korb", "start_vogelhaus"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
+auto_start = true
+reward_xp = 35
+reward_skills = Array[String](["orientierung"])
+reward_batzen = 8

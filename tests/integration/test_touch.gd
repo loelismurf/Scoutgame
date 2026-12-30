@@ -352,6 +352,9 @@ func _choose(action: StringName) -> void:
 
 
 func test_menu_opens_every_window() -> void:
+	var quest_log: QuestLog = Server.get_state(Server.LOCAL_PLAYER_ID).quest_log
+	var quests_before: Dictionary = quest_log.to_dict()
+	quest_log.load_from_dict({"completed": [Hud.TUTORIAL.map_quest]})  # ohne sie gibt es noch keine Karte
 	var windows: Dictionary[StringName, String] = {
 		&"toggle_inventory": "InventoryPanel", &"toggle_journal": "JournalPanel", &"toggle_map": "MapPanel", &"toggle_build_menu": "BuildMenuPanel",
 		&"toggle_guild": "GuildPanel", &"toggle_group": "GroupPanel", &"toggle_profile": "ProfilePanel", &"release_mouse": "PauseMenuPanel"}
@@ -362,6 +365,7 @@ func test_menu_opens_every_window() -> void:
 			assert_eq(String(_hud.get_open_panel().name), windows[action])
 		_hud.close_panel()
 		await wait_process_frames(2)
+	quest_log.load_from_dict(quests_before)
 
 
 func test_tapping_beside_the_menu_closes_it() -> void:

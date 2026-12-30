@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/collect_objective.gd" id="collect"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/deliver_objective.gd" id="deliver"]
+[ext_resource type="Resource" path="res://data/items/tannzapfen.tres" id="i_tannzapfen"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("collect")
+description = "Sammle 6 Tannzapfen"
+reminder = "Zum Anfeuern gibt es nichts Besseres als trockene Tannzapfen. Bringst du mir 6 Stück? Sie liegen unter den Tannen im Fuchsenwald, gleich hinter mir."
+item = ExtResource("i_tannzapfen")
+amount = 6
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("deliver")
+description = "Bring der Eule die Tannzapfen"
+reminder = "Zum Anfeuern gibt es nichts Besseres als trockene Tannzapfen. Bringst du mir 6 Stück? Sie liegen unter den Tannen im Fuchsenwald, gleich hinter mir."
+item = ExtResource("i_tannzapfen")
+amount = 6
+npc_id = "npc_eule"
+
+[resource]
+script = ExtResource("quest")
+id = "start_zapfen"
+title = "Zapfen zum Anfeuern"
+description = "Trockene Tannzapfen brennen besser als jedes Papier."
+summary = "Sammle im Fuchsenwald 6 Tannzapfen für die Eule."
+category = "side"
+offer_text = "Trockene Tannzapfen brennen besser als jedes Papier. Die Eule hätte gern 6 Stück als Vorrat."
+completion_text = "Schön trocken! Damit bringst du jedes Feuer in Gang, sogar nach dem Regen."
+required_quests = Array[String](["main_1_5"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+auto_start = true
+reward_xp = 30
+reward_skills = Array[String](["natur", "ueberleben"])
+reward_batzen = 5

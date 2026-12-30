@@ -9,3 +9,4 @@ question = "Wie beugst du einem Sonnenstich vor?"
 answers = Array[String](["Möglichst wenig trinken", "Kopf bedecken, viel trinken, über Mittag in den Schatten", "Eine Winterjacke anziehen"])
 correct = 1
 explanation = "Kopfweh und Übelkeit nach viel Sonne: sofort in den Schatten und den Kopf kühlen."
+examiner = "npc_vreni"

@@ -9,3 +9,4 @@ question = "Welche Farbe entsteht aus Blau und Gelb?"
 answers = Array[String](["Violett", "Grün", "Orange"])
 correct = 1
 explanation = "Rot und Gelb geben Orange, Rot und Blau Violett."
+examiner = "npc_imhof"

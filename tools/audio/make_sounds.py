@@ -523,6 +523,8 @@ SOUNDS = {
     'line_cast': (line_cast, 2, 0.6), 'float_plop': (float_plop, 2, 0.6), 'fish_bite': (fish_bite, 1, 0.8), 'reel': (reel_turn, 2, 0.5),
     'bow_draw': (bow_draw, 1, 0.5), 'bow_release': (bow_release, 2, 0.8), 'arrow_hit': (arrow_hit, 3, 0.8),
     'guitar_g': (guitar(98.0), 1, 0.8), 'guitar_d': (guitar(146.8), 1, 0.8), 'guitar_a': (guitar(220.0), 1, 0.8), 'guitar_e': (guitar(329.6), 1, 0.8),
+    # Mit Griffen: sechs Saiten wie auf einer echten Gitarre; d und e hat schon der einfache Modus.
+    'guitar_low_e': (guitar(82.4), 1, 0.8), 'guitar_low_a': (guitar(110.0), 1, 0.8), 'guitar_mid_g': (guitar(196.0), 1, 0.8), 'guitar_mid_h': (guitar(246.9), 1, 0.8),
     'ui_click': (ui_click, 1, 0.4), 'ui_open': (ui_open, 1, 0.35), 'ui_close': (ui_close, 1, 0.3), 'ui_refused': (ui_refused, 1, 0.5), 'notice': (notice, 1, 0.4), 'camera': (camera, 1, 0.45),
     'quest_new': (melody([(G, 0, 0.8), (C2, 1, 1)], 0.16), 1, 0.6),
     'quest_done': (melody([(C, 0, 0.8), (E, 1, 0.8), (G, 2, 0.9), (C2, 3, 1)], 0.13, 1.4), 1, 0.7),

@@ -1,6 +1,7 @@
 # Tests für Pausenmenü, Quest-Banner und Anzeige-Effekte in der echten Hauptszene.
 extends GutTest
 
+const TestPlot = preload("res://tests/integration/helpers/test_plot.gd")
 const MAIN_SCENE: PackedScene = preload("res://scenes/main/main.tscn")
 
 var _main: Node
@@ -54,6 +55,11 @@ func test_build_menu_shows_needs_on_hover_and_info_button() -> void:
 	await _press(&"toggle_build_menu")
 	var menu := _hud.get_open_panel() as BuildMenuPanel
 	assert_not_null(menu, "Baumenü ist offen")
+	assert_null(menu.find_child("feuerstelle", true, false), "im Freien keine Bauten für eigenen Grund")
+	_hud.close_panel()
+	Server.get_state(Server.LOCAL_PLAYER_ID).account_id = "ich"
+	TestPlot.place(get_tree(), "player:ich", _player.global_position)
+	_hud.open_panel(menu)
 	var tile := menu.find_child("feuerstelle", true, false) as Button
 	assert_not_null(tile, "ein Bild pro Bauplan")
 	assert_null(menu.shown_building())
@@ -119,7 +125,7 @@ func test_controls_are_one_point_in_the_pause_menu() -> void:
 
 func test_only_sub_windows_have_a_way_back() -> void:
 	for panel: Node in _main.get_node("HUD/Root/Menus").get_children():
-		var is_sub: bool = panel is SettingsPanel or panel is ControlsPanel or panel is GraphicsPanel or panel is SoundPanel or panel is AccessibilityPanel
+		var is_sub: bool = panel is SettingsPanel or panel is ControlsPanel or panel is GraphicsPanel or panel is SoundPanel or panel is AccessibilityPanel or panel is SongbookPanel
 		assert_eq((panel.find_child("UpButton", true, false) as Button).visible, is_sub, panel.name)
 
 
@@ -133,6 +139,8 @@ func test_quest_banner_on_completion() -> void:
 
 func test_building_pops_to_full_size() -> void:
 	var spot: Vector3 = (_main.get_node("World") as GameWorld).ground_position(Vector3(16, 0, 12))
+	Server.get_state(Server.LOCAL_PLAYER_ID).account_id = "ich"
+	TestPlot.place(get_tree(), "player:ich", spot)
 	_player.global_position = spot + Vector3(0, 0.1, 3)
 	Server.get_state(Server.LOCAL_PLAYER_ID).inventory.add("holz", 6)
 	Server.get_state(Server.LOCAL_PLAYER_ID).inventory.add("bretter", 2)

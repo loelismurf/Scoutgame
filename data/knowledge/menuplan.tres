@@ -9,3 +9,4 @@ question = "Was gehört zu einem ausgewogenen Lagermenü?"
 answers = Array[String](["Nur Süsses", "Jeden Tag dasselbe", "Gemüse, etwas Sättigendes und Eiweiss"])
 correct = 2
 explanation = "Zuerst nach Allergien fragen, dann die Mengen berechnen."
+examiner = "npc_ayla"

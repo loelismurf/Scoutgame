@@ -100,6 +100,7 @@ einmal bei bestehenden Spielständen ohne eigenes Aussehen. «Zufällig» würfe
 «Fertig», «Schliessen» bricht ab. Beim Start über die Kommandozeile (`--solo`, `--join=…`) kommt der Dialog nicht.
 
 Zum Testen nochmals zeigen: mit `--profile=neu` starten oder in `user://profile.json` den Eintrag `look` löschen.
+Der letzte Schritt fragt nach dem gedruckten Liederbuch «Rondo» (E-161). Ohne Antwort bleibt «Fertig» gesperrt; wer schon eine Figur hat, wird beim nächsten Start einmal gefragt.
 
 ## Aufbau
 

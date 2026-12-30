@@ -13,5 +13,6 @@ skill_xp_base = 60
 skill_xp_step = 40
 skill_max_level = 10
 start_batzen = 20
+stage_up_share = 1.0
 repeat_xp_factors = Array[float]([1.0, 1.0, 0.75, 0.5])
 discovery_bonus = 0.5

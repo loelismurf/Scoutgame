@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="interact"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("interact")
+description = "Lies die Tafel auf dem Falkenhügel"
+reminder = "Ich habe gewettet, dass man vom Falkenhügel den Bahnhof sieht. Oben steht eine Tafel. Liest du sie für mich?"
+interaction_id = "aussichtstafel"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("talk")
+description = "Sag Jonas, was auf der Tafel steht"
+npc_id = "npc_jonas"
+
+[resource]
+script = ExtResource("quest")
+id = "start_tafel"
+title = "Jonas und die Aussicht"
+description = "Jonas hat gewettet, dass man vom Falkenhügel den Bahnhof sieht."
+summary = "Lies die Tafel auf dem Falkenhügel und sag Jonas, ob er recht hat."
+category = "side"
+offer_text = "Jonas hat gewettet, dass man vom Falkenhügel bis zum Bahnhof sieht. Auf der Tafel oben steht es."
+completion_text = "Ha! Ich habe es doch gewusst. Wette gewonnen!"
+required_quests = Array[String](["start_milch", "start_wolle", "start_eier", "start_stall", "start_heublumen"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+auto_start = true
+reward_xp = 30
+reward_skills = Array[String](["orientierung"])
+reward_batzen = 8

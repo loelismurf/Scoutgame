@@ -9,3 +9,4 @@ question = "Jemand Unbekanntes fragt im Chat nach deiner Adresse. Was tust du?"
 answers = Array[String](["Nichts verraten und es einer erwachsenen Person sagen", "Die Adresse schicken", "Nach seiner Adresse fragen und dann tauschen"])
 correct = 0
 explanation = "Auch im Spiel gilt: keine echten Namen, Adressen oder Telefonnummern."
+examiner = "npc_gubler"

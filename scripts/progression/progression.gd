@@ -14,6 +14,8 @@ var batzen: int = 0
 var skill_xp: Dictionary[String, int] = {}
 ## Zähler (siehe BadgeData), z. B. «good_deeds» → 3.
 var stats: Dictionary[String, int] = {}
+## Stufe, in der man gerade ist (BadgeData.STAGES). Alle beginnen in der Wolfstufe; Abzeichen höherer Stufen gibt es noch nicht.
+var stage: String = BadgeData.STAGES[0]
 ## IDs der verdienten Abzeichen, in der Reihenfolge des Verdienens.
 var badges: Array[String] = []
 ## Wiederholungen in der laufenden Woche: Aufgabe → Anzahl (Konzept 7.2). Neue Woche = neu zählen.
@@ -168,12 +170,46 @@ func lower_stat(key: String, value: int) -> void:
 		changed.emit()
 
 
+## Ist dieser Gegenstand schon zu haben (ItemData.needs_stat)?
+func is_unlocked(item: ItemData) -> bool:
+	return item.needs_stat.is_empty() or get_stat(item.needs_stat) >= item.needs_stat_amount
+
+
 func get_stat(key: String) -> int:
 	return stats.get(key, 0)
 
 
 func has_badge(badge_id: String) -> bool:
 	return badge_id in badges
+
+
+## Kann man Abzeichen dieser Stufe schon verdienen? Allgemeine Erfolge («») immer.
+func is_stage_open(stage_id: String) -> bool:
+	return BadgeData.STAGES.find(stage_id) <= BadgeData.STAGES.find(stage)
+
+
+## Die nächste Stufe (leer = man ist in der höchsten).
+func next_stage() -> String:
+	var index: int = BadgeData.STAGES.find(stage) + 1
+	return BadgeData.STAGES[index] if index < BadgeData.STAGES.size() else ""
+
+
+## Abzeichen der eigenen Stufe: (verdient, für den Aufstieg nötig).
+func stage_progress(all_badges: Array) -> Vector2i:
+	var own: Array = all_badges.filter(func(badge: BadgeData) -> bool: return badge.stage == stage)
+	var earned: int = own.filter(func(badge: BadgeData) -> bool: return has_badge(badge.id)).size()
+	return Vector2i(earned, ceili(own.size() * config.stage_up_share))
+
+
+func can_rise(all_badges: Array) -> bool:
+	var progress: Vector2i = stage_progress(all_badges)
+	return not next_stage().is_empty() and progress.x >= progress.y
+
+
+## In die nächste Stufe aufsteigen (die Bedingung prüft der Server mit can_rise).
+func rise() -> void:
+	stage = next_stage()
+	changed.emit()
 
 
 ## Prüft alle Abzeichen und vergibt die neu verdienten. Gibt sie zurück (für Meldungen).
@@ -183,7 +219,7 @@ func award_badges(all_badges: Array) -> Array[BadgeData]:
 	while found:  # Ein Abzeichen kann das nächste auslösen: Etappen zählen Spezabzeichen.
 		found = false
 		for badge: BadgeData in all_badges:
-			if has_badge(badge.id) or not badge.is_reached(self):
+			if has_badge(badge.id) or not is_stage_open(badge.stage) or not badge.is_reached(self):
 				continue
 			badges.append(badge.id)
 			earned.append(badge)
@@ -203,7 +239,7 @@ func award_badges(all_badges: Array) -> Array[BadgeData]:
 
 func to_dict() -> Dictionary:
 	return {"xp": xp_total, "batzen": batzen, "skills": skill_xp.duplicate(), "stats": stats.duplicate(),
-		"badges": badges.duplicate(), "week": week_index, "week_counts": week_counts.duplicate()}
+		"badges": badges.duplicate(), "stage": stage, "week": week_index, "week_counts": week_counts.duplicate()}
 
 
 func load_from_dict(data: Dictionary) -> void:
@@ -215,6 +251,9 @@ func load_from_dict(data: Dictionary) -> void:
 	stats.clear()
 	for key: Variant in data.get("stats", {}):
 		stats[String(key)] = int(data.stats[key])
+	stage = String(data.get("stage", BadgeData.STAGES[0]))
+	if stage not in BadgeData.STAGES:
+		stage = BadgeData.STAGES[0]
 	badges.clear()
 	for badge_id: Variant in data.get("badges", []):
 		badges.append(String(badge_id))

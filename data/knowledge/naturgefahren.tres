@@ -9,3 +9,4 @@ question = "Wo schlägst du bei Regen dein Nachtlager sicher nicht auf?"
 answers = Array[String](["Auf einer flachen Wiese", "Neben dem Pfadiheim", "Direkt im Bachbett"])
 correct = 2
 explanation = "Bäche können sehr schnell anschwellen, auch wenn es weit oben regnet."
+examiner = "npc_rueegg"

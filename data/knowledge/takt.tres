@@ -9,3 +9,4 @@ question = "Auf welchen Schlag zählst du im Viervierteltakt am stärksten?"
 answers = Array[String](["Auf die Eins", "Auf die Drei", "Auf keinen"])
 correct = 0
 explanation = "Klatsch beim nächsten Lied mit, dann spürst du es."
+examiner = "npc_ayla"

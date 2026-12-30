@@ -58,6 +58,7 @@ func test_figure_stands_still_while_looking_around() -> void:
 
 
 func test_click_on_minimap_opens_the_map_and_ends_looking_around() -> void:
+	Server.get_state(Server.LOCAL_PLAYER_ID).quest_log.load_from_dict({"completed": ["main_1_1"]})  # die Karte ist gefunden
 	await _press(&"toggle_free_look")
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT

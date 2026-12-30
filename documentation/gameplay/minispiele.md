@@ -35,10 +35,10 @@ Woche, wie bei Jobs) und meldet das Quest-Ereignis `minigame_done` mit `knot:<id
 
 **Neuer Zieltyp `minigame`** (`MinigameObjective`): `minigame_id = "knot:mastwurf"` (bestimmter Knoten) oder
 `"knot:*"` (irgendeiner), `amount` = wie oft. Beispiel: Nebenaufgabe «Knotenkunde» der Eule
-(`data/quests/side/side_knotenkunde.tres`, nach «Ein verwildertes Heim»).
+(`data/quests/side/side_knotenkunde.tres`, nach «Feuer im Kamin»).
 
 **Knoten vorführen** (`KnotExamObjective`): Eine Figur will einen von mehreren Knoten sehen. Im Gespräch erscheint der Knopf «Knoten
-zeigen: …», das Knotenfenster öffnet sich ohne Tipps. Ein falscher Punkt beendet die Prüfung; dann verlangt der Server zuerst eine
+zeigen: …», das Knotenfenster öffnet sich ohne Tipps. Wer das Fenster vorher schliesst, hat nichts gezeigt: Die Prüfung bleibt offen. Ein falscher Punkt beendet die Prüfung; dann verlangt der Server zuerst eine
 Übung an der Knotentafel (`Client.show_knot` → `Server.request_show_knot`). Beispiel: letzter Schritt von «Knotenkunde».
 
 **Zum Ausdrucken** (`KnotPrint`): «Diesen Knoten drucken» und «Alle drucken» schreiben eine Seite mit Bild und Text zu jedem Schritt
@@ -95,6 +95,9 @@ linker Maustaste verschiebt man, mit dem Mausrad oder Bild hoch / Bild runter zo
 Dörfer und Fundorte im Nebel fehlen auch, dasselbe gilt für die Minikarte. Ziele von Aufgaben stehen immer da. Sucht eine Aufgabe eine Stelle auf der
 Karte, liegt das ganze Tannental offen. Wer einen Verein verlässt, behält die eigenen Entdeckungen.
 
+**Zuerst finden:** Die Karte liegt am Anfang im Estrich von Tante Vreni neben dem Lagerbuch (`main_1_1`). Vorher sagt die Taste nur, wo sie liegen
+könnte. Ab welchem Ziel sie aufgeht, steht in `data/balancing/tutorial.tres` (`map_quest`, `map_step`, `no_map_message`). Die Minikarte geht von Anfang an.
+
 **Gehen mit offener Karte:** Die Karte liegt rechts, die Figur läuft links daneben weiter; auch schwimmen, reiten und paddeln geht. Die rechte Maustaste
 neben der Karte dreht die Kamera. Alle anderen Fenster halten die Figur an (`MenuPanel.lets_walk`).
 
@@ -146,13 +149,34 @@ kaum gespannter Bogen schiesst zu tief. Der Server zählt die Punkte aus den Tre
 
 ## 6. Musik am Feuer
 
-Mit einer **Gitarre** oder an der Leihgitarre beim Feuer eines von fünf Liedern wählen und die Töne im Takt treffen (vier Tasten). Ab 60 %
-Treffern ist das Lied gelungen. Aufgabe «Ein Lied fürs Feuer». Alle Melodien und Texte sind für dieses Spiel geschrieben, es sind keine bekannten Pfadilieder (Rechte!).
+Mit einer **Gitarre** (Dorfladen Imhof, 120 Batzen) an jedem Feuer oder an der Leihgitarre beim Falkennest. Es gibt zwei Arten zu spielen:
+
+- **Einfach:** eines der Grundlieder wählen und die Töne im Takt treffen (vier Tasten).
+- **Mit Griffen** (E-158): wie auf einer echten Gitarre. Links den Griff wählen (Tasten 1–8 oder anklicken), rechts zupfen (Q W E R T Z, von der
+  tiefen zur hohen Saite, oder die Saite anklicken) oder alle Saiten anschlagen (Leertaste, oder mit der Maus über die Saiten streichen). Ein Anschlag zählt nur,
+  wenn Griff, Saite und Zeitpunkt stimmen. Der nächste Griff ist orange umrandet, der Liedtext läuft mit, die Melodie spielt leise mit.
+  Ohne Lied kann man frei spielen. Gamepad: Schultertasten wechseln den Griff, A schlägt an, X zupft die Saite, die dran ist.
+
+Ab 60 % Treffern ist ein Lied **gelungen** und zählt für Aufgaben, ab 90 % ist es **gelernt** (Häkchen in der Liste, Abzeichen). Wer alle fünf Grundlieder
+gelernt hat, bekommt das **Rondo**: im Dorfladen für 60 Batzen oder über Aylas Aufgabe «Das vergessene Rondo» im Unterstand auf dem Falkenhügel.
+Erst mit dem Rondo spielt man mit Griffen, und erst dann sieht man die Lieder, die nur im Rondo stehen.
+
+**Gedrucktes Buch (E-161):** Beim Gestalten der Figur sagt man, ob man das «Rondo» als gedrucktes Buch besitzt. Lieder mit `license: buch` sind nur
+mit «Ja» spielbar, sonst stehen sie grau in der Liste. Die Antwort liegt im Profil dieses Computers und lässt sich in den Einstellungen
+bei «Liederbuch Rondo» ändern. Das Spiel kann sie nicht überprüfen. Die Grundlieder und die Geschichte brauchen das Buch nie.
+
+Alle bisherigen Melodien und Texte sind für dieses Spiel geschrieben. Weitere Lieder und Griffe: [Lieder importieren](lieder-importieren.md).
+
+Code: `scripts/leisure/song_play.gd` (Treffer), `guitar_play.gd` (dazu Griffe), `leisure_service.gd` (Server), `scripts/ui/song_panel.gd`,
+`guitar_board.gd`, `chord_button.gd`. Test: `tests/integration/test_songbook.gd`.
 
 ## 7. Was man in `data/` verändern kann
 
 - Angeln, Bogen, Musik: `data/balancing/leisure.tres` (Wartezeit bis zum Biss, Zeit zum Anschlagen, Spannung, Ringe und Punkte, Zittern,
-  Genauigkeit im Takt). Alle Werte sind im Inspector erklärt. Fische: `data/fish/`, Lieder: `data/songs/`.
+  Genauigkeit im Takt). Alle Werte sind im Inspector erklärt. Fische: `data/fish/`.
+- Lieder: `tools/songs/` und dann der Import. Ab wann ein Lied gelungen oder gelernt ist (`song_done_from`, `song_learned_from`), Erfahrung mit Griffen
+  (`advanced_xp_factor`), Lautstärke der Melodie (`melody_db`): `data/balancing/leisure.tres`. Wann es das Rondo gibt und was es kostet
+  (`needs_stat_amount`, `buy_price`): `data/items/rondo.tres`.
 
 - Knoten: XP (`reward_xp`) und Fähigkeiten (`reward_skills`) direkt in `data/knots/*.tres`. Wege der Seile, Schritte und Texte stehen
   in `tools/data/make_knot_data.py`; das Skript darf jederzeit erneut laufen und behält XP und Fähigkeiten. Danach

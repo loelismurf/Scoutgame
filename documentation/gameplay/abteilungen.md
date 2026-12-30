@@ -5,7 +5,7 @@ Stand: Block D. Konzept: [Vereinssystem 5.2–5.5](../konzept/04-vereinssystem.m
 ## Im Spiel
 
 - **Abteilungswiese** westlich der Hauptstrasse (Weg bei z = 44): Abteilungstafel, Materiallager und vier
-  Lagerplätze (Fuchs, Dachs, Reh, Luchs). Eine Vereinstafel steht in jedem Dorf (E-093). Das Fenster geht auch überall mit **G** auf.
+  Materiallagerplätze (Fuchs, Dachs, Reh, Luchs). Eine Vereinstafel steht in jedem Dorf (E-093). Das Fenster geht auch überall mit **G** auf.
 - **Gründen** (nach der Ausbildung, Kapitel 1): Name, Logo aus Bausteinen (Form, Muster, Symbol, 3 Farben),
   2 Farben für die Fahne, [Krawatte](#krawatteneditor-e-150), Schwerpunkt, offen/auf Anfrage, kurze Beschreibung aus Textbausteinen oder eigenem
   Text. Kein Bild-Upload.
@@ -14,11 +14,14 @@ Stand: Block D. Konzept: [Vereinssystem 5.2–5.5](../konzept/04-vereinssystem.m
   ist in genau einer Abteilung; austreten geht jederzeit, eingelagertes Material bleibt bei der Abteilung.
 - **Rollen:** Abteilungsleitung, Stufenleitung, Gruppenleitung, Materialverantwortung, Mitglied. Rollen geben
   Werkzeuge, keine Spielvorteile. Die Abteilungsleitung wird gewählt, nicht vergeben.
+- **Umzug zum Pfadiheim (E-156):** Sobald das Pfadiheim abgesteckt ist, ist der Materiallagerplatz dort: Die Vereinskiste am Gartentor ersetzt
+  das Materiallager auf der Wiese, der Platz auf der Wiese wird frei. Das Material kommt mit. Bauten auf der Wiese bleiben stehen, bis man sie
+  abbaut; so lange kann keine andere Abteilung den Platz wählen. Ältere Spielstände ziehen von selbst um.
 - **Materiallager:** einlagern darf jedes Mitglied; entnehmen bis zum Tageslimit, Materialverantwortliche
   unbegrenzt. Jede Entnahme steht im Protokoll.
-- **Vereinskiste:** Zugang zum gleichen Lager auf dem eigenen Lagerplatz und neben dem Gartentor des Pfadiheims (`club_chest.gd`). Nur Mitglieder
+- **Vereinskiste:** Zugang zum gleichen Lager auf dem eigenen Materiallagerplatz und neben dem Gartentor des Pfadiheims (`club_chest.gd`). Nur Mitglieder
   können sie öffnen.
-- **Lagerplatz:** Abteilungs- oder Stufenleitung wählt ihn am Schild des Platzes. Danach weht dort der Wimpel
+- **Materiallagerplatz:** Abteilungs- oder Stufenleitung wählt ihn am Schild des Platzes. Danach weht dort der Wimpel
   in den Farben der Fahne, und das Schild zeigt den Namen.
 - **Krawatten:** Alle Mitglieder tragen die Krawatte der Abteilung, auf Wunsch mit eigenem Muster für die Leitenden.
 - **Protokoll und Chronik:** Beitritte, Rollen, Entnahmen und Entfernungen sieht jedes Mitglied. Die
@@ -26,7 +29,7 @@ Stand: Block D. Konzept: [Vereinssystem 5.2–5.5](../konzept/04-vereinssystem.m
 
   | Symbol | Eintrag | Wann |
   |---|---|---|
-  | ★ | Gründung, Lagerplatz | beim Gründen, beim Wählen des Platzes |
+  | ★ | Gründung, Materiallagerplatz | beim Gründen, beim Wählen des Platzes |
   | ⚑ | neue Abteilungsleitung | nach einer Wahl |
   | ⛺ | Lager mit Titel, Motto, Lagerleitung | ein Mitglied schliesst ein Lager ab |
   | ⌂ | fertiger Bau mit allen Helfenden | Bau auf dem Abteilungsplatz oder für die Abteilung freigegeben |
@@ -73,7 +76,7 @@ Stand: Block D. Konzept: [Vereinssystem 5.2–5.5](../konzept/04-vereinssystem.m
 | Abteilungsleitung inaktiv | Aktive Stufen-/Gruppenleitungen starten eine Wahl (3 Tage) und stimmen ab. Die bisherige Leitung wird normales Mitglied |
 | Alle Leitenden inaktiv | Jedes aktive Mitglied, das seit 14 Tagen dabei ist, kann die Wahl starten; alle aktiven Mitglieder stimmen ab. Gleichstand: längere Mitgliedschaft |
 | Nur noch ein aktives Mitglied | Es wird automatisch Abteilungsleitung |
-| Alle 90 Tage inaktiv | Die Abteilung **ruht**: nicht im Verzeichnis, keine Beitritte. Gebäude, Material und Lagerplatz bleiben. Sobald sich ein Mitglied einloggt, ist sie wieder aktiv |
+| Alle 90 Tage inaktiv | Die Abteilung **ruht**: nicht im Verzeichnis, keine Beitritte. Gebäude, Material und Materiallagerplatz bleiben. Sobald sich ein Mitglied einloggt, ist sie wieder aktiv |
 | Zwei Änderungen gleichzeitig | Rollen und Einstellungen tragen die Versionsnummer mit; ist sie veraltet, lehnt der Server ab |
 
 Wer nicht abstimmt, wird nicht gezählt. Eine Wahl endet, wenn alle abgestimmt haben oder die Frist vorbei ist.
@@ -124,7 +127,7 @@ ein zweites für die Leitenden (Rollen mit `is_leader`). Daneben dreht sich eine
 | `data/guilds/logo_parts.tres` | Formen, Muster, Symbole, Farben (Feldnamen der Palette), Textbausteine, Schwerpunkte |
 | `data/moderation/blocked_words.tres` | Gesperrte Wörter und harmlose Ausnahmen (z. B. «marsch») |
 
-Ein neuer Lagerplatz: Eintrag in `plots` von `guilds.tres` und ein `GuildPlot` mit derselben `plot_id` in
+Ein neuer Materiallagerplatz: Eintrag in `plots` von `guilds.tres` und ein `GuildPlot` mit derselben `plot_id` in
 `scenes/world/tannental.tscn` (Ordner `Interactables`).
 
 ## Pfadiheim der Abteilung

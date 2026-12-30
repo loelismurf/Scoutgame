@@ -105,8 +105,10 @@ func test_4_knot_panel_drives_the_board() -> void:
 
 func test_5_knotenkunde_quest() -> void:
 	var quest: QuestData = GameData.get_quest("side_knotenkunde")
-	assert_eq(quest.required_quests, ["main_1_3"] as Array[String])
+	assert_eq(quest.required_quests, ["main_1_5"] as Array[String])
 	_state().quest_log.load_from_dict({"completed": ["main_1_3"]})
+	assert_false(_state().quest_log.can_accept(quest), "zuerst das Feuer mit der Eule")
+	_state().quest_log.load_from_dict({"completed": ["main_1_3", "main_1_5"]})
 	assert_true(_state().quest_log.accept(quest))
 	for knot_id: String in ["samariterknoten", "achterknoten", "mastwurf"]:
 		Server.request_tie_knot(PLAYER_ID, knot_id, GameData.get_knot(knot_id).order)
@@ -130,6 +132,21 @@ func test_5b_show_the_eule_a_knot() -> void:
 	await wait_process_frames(2)
 	assert_true(panel.visible)
 	assert_false(panel._buttons.visible, "kein Tipp in der Prüfung")
+	# Fenster zu, ohne etwas zu zeigen: nichts geschafft, und die Eule fragt wieder danach.
+	watch_signals(Events)
+	for close: Callable in [(_main.get_node("HUD") as Hud).close_panel, panel.close_requested.emit]:
+		Events.knot_exam_requested.emit(knot.id)
+		panel.get_board().choose_point(knot.order[0])
+		close.call()
+		assert_false(panel.visible)
+		assert_signal_emitted(Events, "system_message", "man erfährt, dass die Prüfung noch offen ist")
+		assert_eq(_state().quest_log.get_step("side_knotenkunde"), 3, "nicht bestanden")
+		assert_eq(_state().quest_log.get_progress("side_knotenkunde"), 0)
+		talk = Server.request_talk(PLAYER_ID, eule)
+		assert_false(talk.knot_exam.is_empty(), "die Eule verlangt die Prüfung weiterhin")
+		knot = GameData.get_knot(talk.knot_exam)
+	Events.knot_exam_requested.emit(knot.id)
+	await wait_process_frames(2)
 	panel.get_board().choose_point(knot.order[-1])
 	assert_false(panel.visible, "ein falscher Griff beendet die Prüfung")
 	assert_eq(_state().quest_log.get_progress("side_knotenkunde"), KnotExamObjective.MUST_PRACTISE)
@@ -137,6 +154,7 @@ func test_5b_show_the_eule_a_knot() -> void:
 	talk = Server.request_talk(PLAYER_ID, eule)
 	assert_eq(talk.knot_exam, "", "zuerst üben")
 	assert_string_contains(talk.text, "Knotentafel")
+	assert_string_contains(talk.text, "nochmals sehen", "in eigenen Worten: die Prüfung ist nicht geschafft")
 	await _go_to(_main.get_node("World/Interactables/KnotTableHeim"))
 	Server.request_tie_knot(PLAYER_ID, knot.id, knot.order)
 	assert_eq(_state().quest_log.get_progress("side_knotenkunde"), 0, "geübt")

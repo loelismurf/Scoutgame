@@ -9,3 +9,4 @@ question = "Was geschieht beim Recycling?"
 answers = Array[String](["Abfall wird vergraben", "Alles wird verbrannt", "Aus altem Material entsteht neues"])
 correct = 2
 explanation = "Glas, Alu, Papier und PET gehören darum getrennt."
+examiner = "npc_imhof"

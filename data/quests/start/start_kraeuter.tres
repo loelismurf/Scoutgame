@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/collect_objective.gd" id="collect"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/deliver_objective.gd" id="deliver"]
+[ext_resource type="Resource" path="res://data/items/kraeuter.tres" id="i_kraeuter"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("collect")
+description = "Sammle 4 Kräuter"
+reminder = "Mein Hals kratzt … Pflückst du mir 4 Kräuter für einen Tee? Sie wachsen auf den Wiesen östlich vom Dorf, zwischen den Blumen."
+item = ExtResource("i_kraeuter")
+amount = 4
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("deliver")
+description = "Bring Tante Vreni die Kräuter"
+reminder = "Mein Hals kratzt … Pflückst du mir 4 Kräuter für einen Tee? Sie wachsen auf den Wiesen östlich vom Dorf, zwischen den Blumen."
+item = ExtResource("i_kraeuter")
+amount = 4
+npc_id = "npc_vreni"
+
+[resource]
+script = ExtResource("quest")
+id = "start_kraeuter"
+title = "Tee gegen das Halsweh"
+description = "Tante Vreni hat Halsweh und kocht Kräutertee."
+summary = "Sammle auf der Wiese 4 Kräuter für Tante Vreni."
+category = "side"
+offer_text = "Tante Vreni hat Halsweh. Mit frischen Kräutern von der Wiese kocht sie sich einen Tee."
+completion_text = "Wie das duftet! Morgen kann ich sicher wieder singen."
+required_quests = Array[String](["start_backstube", "start_beeren", "start_brunnen", "start_korb", "start_vogelhaus"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+auto_start = true
+reward_xp = 30
+reward_skills = Array[String](["natur"])
+reward_batzen = 8

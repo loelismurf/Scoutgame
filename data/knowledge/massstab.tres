@@ -9,3 +9,4 @@ question = "Auf der Karte 1:25'000 misst du 4 cm. Wie weit ist das in Wirklichke
 answers = Array[String](["4 Kilometer", "250 Meter", "1 Kilometer"])
 correct = 2
 explanation = "1 cm entspricht 250 m, 4 cm sind also 1000 m."
+examiner = "npc_station_master"

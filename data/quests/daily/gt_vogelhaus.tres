@@ -9,6 +9,7 @@
 [sub_resource type="Resource" id="Objective_0"]
 script = ExtResource("3_deliver_objective")
 description = "Bring Frau Imhof 1 Brett"
+reminder = "Am Vogelhaus fehlt ein Brett. Hast du eines für mich? An der Werkbank beim Falkennest sägst du es aus 2 Holz."
 item = ExtResource("4_bretter")
 amount = 1
 npc_id = "npc_imhof"

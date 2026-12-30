@@ -9,3 +9,4 @@ question = "Wie findest du ein kleines Loch im Veloschlauch?"
 answers = Array[String](["Aufpumpen und ins Wasser halten: Dort steigen Blasen auf", "Den Schlauch in die Sonne legen", "Den Schlauch zerschneiden"])
 correct = 0
 explanation = "Dann trocknen, aufrauen, Leim auftragen und den Flicken anpressen."
+examiner = "npc_station_master"

@@ -9,3 +9,4 @@ question = "Du peilst zwei bekannte Gipfel an und zeichnest die Linien auf die K
 answers = Array[String](["Meinen eigenen Standort", "Die Höhe der Gipfel", "Die Uhrzeit"])
 correct = 0
 explanation = "Das ist Rückwärtseinschneiden: Wo sich die Linien kreuzen, stehst du."
+examiner = "npc_luca"

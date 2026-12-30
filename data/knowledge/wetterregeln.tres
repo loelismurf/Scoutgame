@@ -9,3 +9,4 @@ question = "Was sagt die Regel über das Abendrot?"
 answers = Array[String](["Abendrot bringt sicher Schnee", "Abendrot heisst Sturm in der Nacht", "Abendrot, Gutwetterbot"])
 correct = 2
 explanation = "Die Regel stimmt oft, weil unser Wetter meist aus Westen kommt. Sicher ist sie nicht."
+examiner = "npc_boat_renter"

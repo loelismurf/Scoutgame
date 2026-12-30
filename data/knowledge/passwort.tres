@@ -9,3 +9,4 @@ question = "Welches Passwort ist am sichersten?"
 answers = Array[String](["Ein langer Satz, den nur ich kenne", "123456", "Mein Geburtsdatum"])
 correct = 0
 explanation = "Und für jeden Dienst ein eigenes."
+examiner = "npc_gubler"

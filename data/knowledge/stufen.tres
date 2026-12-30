@@ -9,3 +9,4 @@ question = "Welche Stufe kommt nach der Pfadistufe?"
 answers = Array[String](["Die Wolfstufe", "Die Roverstufe", "Die Piostufe"])
 correct = 2
 explanation = "Die Reihenfolge ist Wolf, Pfadi, Pio, Rover. Vor den Wölfen gibt es vielerorts noch die Biber."
+examiner = "npc_eule"

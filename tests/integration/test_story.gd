@@ -96,6 +96,14 @@ func test_2_chapter_1_arrival() -> void:
 	assert_true((await _use(attic.get_node("Lagerbuch"))).ok)
 	assert_eq(_state().inventory.count("lagerbuch"), 1, "das Lagerbuch lag neben der Kiste")
 	assert_has(notices, "+1 × Altes Lagerbuch", "man sieht, was man gefunden hat")
+	var hud := _main.get_node("HUD") as Hud
+	hud._toggle_map()
+	assert_null(hud.get_open_panel(), "ohne Karte lässt sich nichts aufklappen")
+	assert_true((await _use(attic.get_node("Karte"))).ok)
+	assert_eq(_state().inventory.count("karte"), 1, "die Karte lag neben dem Buch")
+	hud._toggle_map()
+	assert_true(hud.get_open_panel() is MapPanel, "jetzt geht die Karte auf")
+	hud.close_panel()
 	await _go_to(attic.get_node("Exit"))
 	assert_true(Server.request_use_door(PLAYER_ID, attic.get_node("Exit")).ok)
 	await wait_physics_frames(4)
@@ -242,6 +250,11 @@ func test_5_chapter_1_completes() -> void:
 	assert_true(_quests().is_completed("main_1_5"))
 	assert_eq(_state().inventory.count("pfadikrawatte"), 1, "Krawatte: Man gehört dazu")
 	assert_eq(_state().pfadiname, "", "der Pfadiname kommt erst im Lager")
+	assert_true(_quests().is_active("start_aeste"), "jetzt brauchen einen die Leute im Tal")
+	assert_false(_quests().is_active("main_1_6"))
+	var tasks: Array = GameData.get_chapter_of_quest("main_1_5").quest_ids.slice(0, -1)
+	_quests().load_from_dict({"completed": tasks})
+	Server.start_story(PLAYER_ID)
 	assert_true(_quests().is_active("main_1_6"), "zum Schluss der Ausbildung: Knoten und Kurs")
 	assert_false(_quests().is_active("main_2_1"))
 	for minigame: String in ["knot:samariterknoten", "lesson:eh_notfall"]:
@@ -268,7 +281,7 @@ func test_5b_old_saves_skip_the_new_quest() -> void:
 
 
 func test_6_later_chapters_chain() -> void:
-	for quest_id: String in ["main_2_1", "main_2_2", "main_2_3", "main_3_1", "main_3_2", "main_3_3", "main_3_4"]:
+	for quest_id: String in ["main_2_1", "main_2_2", "main_3_1", "main_3_2", "main_3_3", "main_3_4"]:
 		var quest: QuestData = GameData.get_quest(quest_id)
 		assert_true(quest.auto_start, quest_id)
 		assert_eq(quest.giver_npc_id, "", "%s: keine Auftraggeberin nötig" % quest_id)
@@ -281,7 +294,7 @@ func test_6_later_chapters_chain() -> void:
 
 func test_7_signs_lead_to_the_farm_and_the_bridge() -> void:
 	_quests().load_from_dict({"completed": ["main_1_1", "main_1_2", "main_1_3", "main_1_5", "main_2_1", "main_2_2",
-		"main_2_3", "main_3_1", "main_3_2", "main_3_3"]})
+		"main_3_1", "main_3_2", "main_3_3"]})
 	Server.start_story(PLAYER_ID)
 	assert_true(_quests().is_active("main_3_4"), "Nach dem dritten Zeichen geht es zur Alp")
 	await _reach("AlpSonneneggLocation")

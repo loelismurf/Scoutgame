@@ -7,7 +7,7 @@
 
 [sub_resource type="Resource" id="Objective_0"]
 script = ExtResource("3_map_objective")
-description = "Öffne die Karte (M) und klick auf das Wegkreuz: dort, wo sich die Felder D4, E4, D5 und E5 berühren"
+description = "Öffne die Karte und klick auf das Wegkreuz: dort, wo sich die Felder D4, E4, D5 und E5 berühren"
 mark_id = "wegkreuz_falkennest"
 map_position = Vector2(0, 2)
 tolerance = 35.0
@@ -27,11 +27,11 @@ location_id = "aussichtspunkt"
 script = ExtResource("1_quest")
 id = "main_1_weg"
 title = "Der Weg zum Falkennest"
-description = "Im Lagerbuch klebt eine alte Karte des Tals."
+description = "Auf der alten Karte aus dem Estrich ist etwas eingekreist."
 summary = "Öffne die Karte und folge dem Wegweiser zum Falkenhügel."
 category = "main"
 giver_npc_id = ""
-offer_text = "Im Lagerbuch klebt eine alte Karte. Ein Wegkreuz ist eingekreist, daneben steht: «Hier treffen sich D4, E4, D5 und E5. Dann dem Wegweiser zum Falkenhügel nach.» Die Buchstaben stehen oben auf der Karte, die Zahlen links."
+offer_text = "Falte die alte Karte mit {key:toggle_map} auf. Ein Wegkreuz ist eingekreist, daneben steht: «Hier treffen sich D4, E4, D5 und E5. Dann dem Wegweiser zum Falkenhügel nach.» Die Buchstaben stehen oben auf der Karte, die Zahlen links."
 completion_text = "Von hier oben siehst du über das ganze Tal. Und gleich im Westen steht es: das alte Pfadiheim Falkennest!"
 objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
 required_quests = Array[String](["main_1_1"])

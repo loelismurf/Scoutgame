@@ -9,3 +9,4 @@ question = "Was braucht eine Pflanze zum Leben?"
 answers = Array[String](["Nur Erde", "Nur Wärme", "Licht, Wasser, Luft und Nährstoffe"])
 correct = 2
 explanation = "Auch Tiere und Menschen brauchen Wasser, Luft und Nahrung."
+examiner = "npc_gisler"

@@ -9,3 +9,4 @@ question = "Wann sind Erdbeeren in der Schweiz auf dem Feld reif?"
 answers = Array[String](["Etwa von Mai bis Juli", "Im Januar", "Im November"])
 correct = 0
 explanation = "Was gerade Saison hat, braucht weniger Transport und weniger Energie."
+examiner = "npc_gisler"

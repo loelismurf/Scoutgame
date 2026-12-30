@@ -1,4 +1,4 @@
-# Ressourcen abbauen: Bäume fällen und Steine abklopfen
+# Ressourcen abbauen: Bäume fällen und Steine ausgraben
 
 Stand: 2026-12-28, Entscheide [E-047](../architecture/entscheidungen.md) und E-128. Grosse Bäume brauchen Beil oder Säge und etwas
 Geschick, kleine bricht man von Hand ab. Je grösser der Baum, desto länger dauert es und desto mehr Holz gibt es.
@@ -16,7 +16,7 @@ Dann fällt der Baum von dir weg um. Der Stamm bleibt liegen und wird auf diesel
 Übrig bleibt ein Strunk, dort wächst ein neuer Baum. Weggehen oder 8 Sekunden nichts tun legt das Werkzeug weg, der Fortschritt bleibt.
 
 **Bäumchen:** [E] gedrückt halten. Mit jedem Ruck biegt sich das Stämmchen weiter, beim letzten bricht es auf Kniehöhe und kippt weg. Ein
-gesplitterter Stummel bleibt. Bäumchen stehen verstreut in den Wäldern, und auch
+gesplitterter Stummel bleibt. Das gilt auch für die jungen Tannen (Schicht «Jungwuchs»), in jedem Grafikprofil (E-152). Bäumchen stehen verstreut in den Wäldern, und auch
 ein nachgewachsener Baum lässt sich in den ersten beiden Grössen von Hand holen.
 
 **Stein:** [E] gedrückt halten, bis er zerfällt. Nach 10 Minuten ist er wieder da.
@@ -27,9 +27,9 @@ ein nachgewachsener Baum lässt sich in den ersten beiden Grössen von Hand hole
 | Stamm zerlegen | 4 Holz × Grösse | geht nicht | 5 × Grösse (Beil oder Säge) | – |
 | Dürren Baum fällen, dann zerlegen | 1 + 3 Holz × Grösse | geht nicht | 5 + 4 × Grösse (Beil oder Säge) | nach 40 Min. |
 | Bäumchen abbrechen | 1 Holz | 3 | – | nach 15 Min. |
-| Feldstein abklopfen | 2 Steine | 12 | 6 (Pickel) | nach 10 Min. |
+| Feldstein ausgraben | 2 Steine | 12 | 6 (Pickel) | nach 10 Min. |
 | Totholz zerlegen (Sammelstelle) | 2 Holz | 6 | 3 | nach 5 Min. |
-| Steinhaufen abklopfen (Sammelstelle) | 2 Steine | 8 | 4 | nach 5 Min. |
+| Steinhaufen ausgraben (Sammelstelle) | 2 Steine | 8 | 4 | nach 5 Min. |
 
 «Grösse» ist die Grösse des Baums im Quadrat (`size_power`): Ein Baum, der 1,2-mal so hoch ist wie üblich, braucht 1,44-mal so viele
 Schläge und gibt 1,44-mal so viel Holz. Mindestens ein Holz gibt es immer.
@@ -66,7 +66,7 @@ Unter Gebäuden und Figuren wächst nichts nach. Das Spiel versucht es jede Minu
 
 | Was | Wo |
 |---|---|
-| Ertrag, Schläge, Werkzeug, Zeiten, Wachstumsgrössen | `data/harvest/baum.tres`, `jungbaum.tres`, `feldstein.tres` |
+| Ertrag, Schläge, Werkzeug, Zeiten, Wachstumsgrössen | `data/harvest/baum.tres`, `jungbaum.tres`, `jungtanne.tres`, `feldstein.tres` |
 | Wie weit sich ein Bäumchen biegt, wo es bricht, was stehen bleibt | `sway`, `snap_height`, `snapped_stump` im Arbeitsschritt von `jungbaum.tres` |
 | Wie stark die Grösse zählt | `size_power` in `data/harvest/baum.tres` (0 = gar nicht) |
 | Treffbalken und Sägerhythmus | `data/balancing/work_game.tres` |
@@ -117,5 +117,5 @@ braucht keinen Speicherplatz. **Achtung:** Wer in `tannental.tres` den `seed` od
 ## Tests
 
 `tests/integration/test_harvest.gd` (Fällen, Zerlegen, Grösse, Werkzeugstufen, Treffspiel, Bäumchen, Wachsen, Speichern, Schummeln), `test_game_data.gd` (Daten
-vollständig), `tests/network/two_instances.ps1` (Stein über das Netz abklopfen). Ansehen: Bildertour mit
+vollständig), `tests/network/two_instances.ps1` (Stein über das Netz ausgraben). Ansehen: Bildertour mit
 `-- --nur=abbauen`. Im Spieltest-Modus lässt F9 alles sofort nachwachsen.

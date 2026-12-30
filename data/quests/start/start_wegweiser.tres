@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="interact"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("interact")
+description = "Richte den Wegweiser am Wanderweg Nord auf"
+reminder = "Der Wegweiser am Wanderweg Nord ist umgefallen. Folg dem Weg hinter dem Heim nach Norden, dann siehst du ihn im Gras."
+interaction_id = "wegweiser_nord"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("talk")
+description = "Gib Förster Rüegg Bescheid"
+npc_id = "npc_rueegg"
+
+[resource]
+script = ExtResource("quest")
+id = "start_wegweiser"
+title = "Der umgefallene Wegweiser"
+description = "Am Wanderweg Nord liegt ein Wegweiser im Gras."
+summary = "Richte am Wanderweg Nord den Wegweiser auf."
+category = "side"
+offer_text = "Am Wanderweg Nord liegt ein Wegweiser im Gras. Wer ihn so sieht, läuft in die falsche Richtung."
+completion_text = "Steht wie eine Eins! Heute verirrt sich niemand mehr."
+required_quests = Array[String](["start_milch", "start_wolle", "start_eier", "start_stall", "start_heublumen"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+auto_start = true
+reward_xp = 30
+reward_skills = Array[String](["orientierung"])
+reward_batzen = 8

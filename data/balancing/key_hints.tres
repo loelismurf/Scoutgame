@@ -87,7 +87,7 @@ text = "%s: Baumenü öffnen"
 actions = Array[StringName]([&"toggle_build_menu"])
 practice_seconds = 0.0
 max_seconds = 40.0
-needs_quest = "main_2_3"
+needs_quest = "side_feuerstelle"
 
 [sub_resource type="Resource" id="Hint_lamp"]
 script = ExtResource("2_hint")

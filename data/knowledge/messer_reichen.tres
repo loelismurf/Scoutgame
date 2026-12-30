@@ -9,3 +9,4 @@ question = "Wie gibst du ein Sackmesser weiter?"
 answers = Array[String](["Zugeklappt", "Offen, mit der Klinge voraus", "Ich werfe es"])
 correct = 0
 explanation = "Und wer es bekommt, sagt danke: So weiss man, dass es sicher in der Hand liegt."
+examiner = "npc_rueegg"

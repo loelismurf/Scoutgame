@@ -6,6 +6,10 @@ extends Resource
 @export var chapter_id: String = "kapitel_1"
 ## Ist diese Aufgabe erledigt, geht die Welt auf.
 @export var end_quest: String = "main_1_6"
+## Ab diesem Ziel dieser Aufgabe hat man die Karte gefunden; vorher lässt sie sich nicht öffnen (Hinweis: no_map_message).
+@export var map_quest: String = "main_1_1"
+@export var map_step: int = 4
+@export var no_map_message: String = ""
 ## So weit von der Mitte darf man in der Ausbildung gehen (Meter in x und z). Das Tannental reicht bis 512.
 @export_range(100.0, 512.0, 1.0, "suffix:m") var limit: float = 500.0
 ## Wer weiter draussen steht als limit + reach, wird nicht zurückgeholt (alte Spielstände).
@@ -23,6 +27,11 @@ func holds(quest_log: QuestLog) -> bool:
 	if quest_log.is_completed(end_quest):
 		return false
 	return get_quest_ids().any(func(quest_id: String) -> bool: return quest_log.is_active(quest_id))
+
+
+## Hat diese Person die Karte schon gefunden?
+func has_map(quest_log: QuestLog) -> bool:
+	return quest_log.has_reached(map_quest, map_step)
 
 
 ## Die Start-Quests: alles, was man der Reihe nach zuerst macht. Das Tagebuch zeigt sie als Liste.

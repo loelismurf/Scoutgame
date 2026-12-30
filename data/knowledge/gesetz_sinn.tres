@@ -9,3 +9,4 @@ question = "Wozu gibt es das Pfadigesetz?"
 answers = Array[String](["Als gemeinsame Haltung, an der wir uns orientieren", "Als Liste von Strafen", "Als Regeln für Wettkämpfe"])
 correct = 0
 explanation = "Es sagt nicht, was verboten ist, sondern was wir gemeinsam anstreben."
+examiner = "npc_eule"

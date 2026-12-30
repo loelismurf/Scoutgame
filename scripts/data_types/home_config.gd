@@ -22,6 +22,12 @@ extends Resource
 @export var path_swatch: StringName = &"weg"
 @export var path_max_length: float = 70.0
 
+@export_group("Zweites Grundstück")
+## So viele Eigenheim-Grundstücke darf eine Person höchstens haben. Jedes weitere gibt es erst, wenn eines ganz ausgebaut ist.
+@export_range(1, 5) var max_home_plots: int = 2
+## So viel Mal mehr Material kostet es, ein weiteres abzustecken.
+@export_range(1.0, 20.0, 0.5) var next_plot_factor: float = 5.0
+
 @export_group("Bauen")
 ## So weit reicht der Arm beim Bauen (Meter).
 @export var build_reach: float = 14.0

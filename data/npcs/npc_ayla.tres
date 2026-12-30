@@ -8,6 +8,7 @@
 script = ExtResource("1_npc_data")
 id = "npc_ayla"
 display_name = "Ayla"
+place_text = "in der Lagerküche beim Falkennest"
 greeting = "Ayla, freut mich! Ich koche im Lager – und ich kenne jeden Stern über dem Tannental."
 model = ExtResource("model")
 can_accompany = true

@@ -9,9 +9,6 @@ signal building_chosen(building: BuildingData)
 # Wo die Figur steht: Danach richtet sich, was es zu bauen gibt.
 var _place: BuildPlace.Kind = BuildPlace.Kind.OPEN
 
-## Haken «Für die Abteilung bauen»: Der nächste Bau gehört der Abteilung.
-var for_department: bool = false
-
 
 func _ready() -> void:
 	super()
@@ -23,7 +20,6 @@ func refresh() -> void:
 	var figure := get_tree().get_first_node_in_group(Player.LOCAL_GROUP) as Player
 	_place = BuildPlace.at(get_tree(), Client.get_state(), figure.global_position) if figure != null else BuildPlace.Kind.OPEN
 	add_content(make_label(BuildPlace.hint(_place), 14))
-	_add_department_choice()
 	add_tiles(_sorted_buildings())
 
 
@@ -45,11 +41,18 @@ func _fill_info(entry: Resource) -> void:
 	_info.add_child(make_label(building.description, 14))
 	if building.is_project():
 		_info.add_child(make_label(tr("Baustelle in %d Etappen – das Material bringt ihr nach und nach:") % building.stages.size(), 14))
-	if building is HomePlotData and _has_plot(building as HomePlotData):
+	if building is HomePlotData and _has_all_plots(building as HomePlotData):
+		_info.add_child(make_label(tr("Du hast schon %d Grundstücke, mehr gibt es nicht. Umziehen kannst du im Heim-Fenster des Grundstücks.") \
+			% GameData.home_config.max_home_plots, 14))
+	elif building is HomePlotData and _moves_plot(building as HomePlotData):
 		_info.add_child(make_label("Dein Grundstück steht schon. Ein Klick aufs Bild zieht damit um – das kostet nichts.", 14))
+		if (building as HomePlotData).kind == HomePlotData.Kind.HOME:
+			_info.add_child(make_label("Ein zweites Grundstück gibt es, sobald dieses Heim ganz ausgebaut ist (Heim-Fenster, Ausbau).", 14))
 	else:
 		var needed: Dictionary = _needed_material(building)
 		var reason: String = _club_problem(building)
+		if building is HomePlotData and HomeService.plot_of(get_tree(), _plot_owner(building as HomePlotData)) != null:
+			_info.add_child(make_label("Dein Eigenheim ist ganz ausgebaut: Du darfst ein zweites Grundstück abstecken. Es kostet mehr als das erste.", 14))
 		if not reason.is_empty():
 			_add_missing(reason)
 		_info.add_child(make_materials(needed, _owned_material(needed, building), not building.is_project()))
@@ -68,9 +71,11 @@ func shown_building() -> BuildingData:
 ## Reicht alles, um diesen Bau zu beginnen? Der Server prüft es beim Bauen noch einmal.
 func can_start(entry: Resource) -> bool:
 	var building := entry as BuildingData
-	if building is HomePlotData and _has_plot(building as HomePlotData):
+	if building is HomePlotData and _has_all_plots(building as HomePlotData):
+		return false
+	if building is HomePlotData and _moves_plot(building as HomePlotData):
 		return true
-	return _has_skill(building) and _club_problem(building).is_empty() and building.costs.all(func(cost: ItemAmount) -> bool:
+	return _has_skill(building) and _club_problem(building).is_empty() and _costs_of(building).all(func(cost: ItemAmount) -> bool:
 		return _owned(cost.item.id, building) >= cost.amount)
 
 
@@ -86,30 +91,28 @@ func _sorted_buildings() -> Array:
 	return buildings
 
 
-# Nur wer für seine Abteilung bauen darf, sieht den Haken.
-func _add_department_choice() -> void:
+# Zieht man mit diesem Bild um (kostenlos), statt ein neues Grundstück abzustecken?
+func _moves_plot(data: HomePlotData) -> bool:
+	return HomeService.plot_to_move(get_tree(), data.kind, _plot_owner(data)) != null
+
+
+# Hat man schon alle Grundstücke, die es gibt? Dann zieht man im Heim-Fenster des einzelnen Grundstücks um.
+func _has_all_plots(data: HomePlotData) -> bool:
+	return not _moves_plot(data) and not HomeService.may_add_plot(get_tree(), data.kind, _plot_owner(data))
+
+
+func _plot_owner(data: HomePlotData) -> String:
+	if data.kind == HomePlotData.Kind.HOME:
+		return Permissions.player_owner(Client.get_state().account_id)
 	var department: Department = Client.get_department()
-	var role: RoleData = GameData.get_role(department.role_of(Client.get_state().account_id)) if department != null else null
-	if role == null or not role.can_build and department.approved_builds.is_empty():
-		for_department = false
-		return
-	var choice := CheckBox.new()
-	choice.name = "ForDepartment"
-	choice.text = tr("Für «%s» bauen (gehört dann der Abteilung)") % department.name
-	choice.button_pressed = for_department
-	choice.toggled.connect(func(on: bool) -> void: for_department = on)
-	add_content(choice)
+	return Permissions.department_owner(department.id) if department != null else "-"
 
 
-# Steht schon ein Grundstück dieser Art? Dann zieht man damit um (kostenlos).
-func _has_plot(data: HomePlotData) -> bool:
-	var owner_text: String = Permissions.player_owner(Client.get_state().account_id)
-	if data.kind == HomePlotData.Kind.CLUB:
-		var department: Department = Client.get_department()
-		if department == null:
-			return false
-		owner_text = Permissions.department_owner(department.id)
-	return HomeService.plot_of(get_tree(), owner_text) != null
+# Kosten zum Beginnen: beim Grundstück hängen sie davon ab, das wievielte es ist.
+func _costs_of(building: BuildingData) -> Array[ItemAmount]:
+	if building is HomePlotData:
+		return HomeService.stake_costs(get_tree(), building as HomePlotData, _plot_owner(building as HomePlotData))
+	return building.costs
 
 
 # Was dem Pfadiheim noch im Weg steht: keine Abteilung, falsche Rolle oder zu wenig in der Vereinskasse.
@@ -146,7 +149,7 @@ func _needed_material(building: BuildingData) -> Dictionary:
 	if building.is_project():
 		return building.total_stage_costs()
 	var needed: Dictionary = {}
-	for cost: ItemAmount in building.costs:
+	for cost: ItemAmount in _costs_of(building):
 		needed[cost.item.id] = cost.amount
 	return needed
 

@@ -92,7 +92,7 @@ Abzeichen können am Hemd/Pulli angeordnet werden (max. 12 sichtbar).
 |---|---|---|---|
 | Holz | Bäume fällen, Totholz, Sägerei-Abfälle | 6 / Min. (heute rund 10 von Hand, 17 mit Beil, E-047) | Feuer, Bau, Bretter |
 | Bretter | Sägerei oder Werkbank (2 Holz → 1 Brett) | – | Bau, Möbel |
-| Stein | Steine abklopfen, Bachbett, Geröllhalde | 5 / Min. (heute rund 8–11, E-047) | Fundamente, Feuerstellen |
+| Stein | Steine ausgraben, Bachbett, Geröllhalde | 5 / Min. (heute rund 8–11, E-047) | Fundamente, Feuerstellen |
 | Fasern | Brennnesseln, Bast | 4 / Min. | Seil |
 | Seil | Werkbank (3 Fasern) oder Laden | – | Knoten, Bau, Zelte |
 | Stoff | Laden, Schafwolle (Alp) | – | Zelte, Kleidung, Wimpel |

@@ -272,6 +272,23 @@ QUESTIONS = {
     "budget": ("Ein Budget machen", "Was ist ein Budget?", "Ein Plan für Einnahmen und Ausgaben", "Eine Tasche für Münzen", "Eine Rechnung vom Laden", "Eine kleine Reserve für Unvorhergesehenes gehört immer dazu."),
 }
 
+# Wer nimmt welche Frage ab und unterschreibt sie im Pfadi-Pass? Nur Figuren, die immer im Tal sind (E-157).
+EXAMINERS = {
+    "npc_rueegg": "feuer_regeln brennholz feuer_ohne werkzeug messer_reichen werkzeugpflege saege_axt baeume waldknigge spuren geschuetzt keine_spuren zecke naturgefahren wegzeichen",
+    "npc_eule": "wolfsgesetz pfadigesetz gesetz_sinn versprechen uniform gruss_sinn linke_hand geschichte jamboree weltpfadi stufen stille knoten_wozu seilkunde erziehung_ohne_druck rueckblick geheimschrift",
+    "npc_luca": "fairplay spiel_erklaeren spiel_anpassen konflikt leiten projekt_planen aufwaermen zeltplatz lagerplatz biwak kompass_teile azimut einschneiden kroki wandern",
+    "npc_ayla": "feuer_arten feuer_loeschen grosser_wagen kassiopeia polarstern sternbilder planeten lichtjahr lebensmittel menuplan takt",
+    "npc_vreni": "hygiene wunde nasenbluten verbrennung verbrennungsgrade druckverband seitenlage sonnenstich sanikasten transport ueberwachen",
+    "npc_imhof": "recycling budget farben perspektive foto_licht",
+    "npc_gisler": "saison lebewesen energie",
+    "npc_gubler": "daten passwort computer_teile foto_recht w_fragen quellen",
+    "npc_innkeeper": "theater andere_kultur religionen",
+    "npc_station_master": "himmelsrichtungen kartenzeichen massstab hoehenkurven koordinaten marschzeit sos morsen morsearten funken notrufnummern unfall alarmieren velo_sicher velo_flicken",
+    "npc_boat_renter": "baderegeln eis gewitter wolken wetterregeln wetterkarte wetter_ausruestung",
+    "npc_zbinden_father": "alpines_notsignal lawinen",
+    "npc_zbinden_mother": "giftpflanzen essbar",
+}
+
 # Stufe: [(Name, Beschreibung, Aufgaben)]
 STEPS = {
     "wolf": [

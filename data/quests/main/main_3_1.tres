@@ -5,6 +5,8 @@
 [ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="3_talk_objective"]
 [ext_resource type="Script" path="res://scripts/quests/objectives/go_to_objective.gd" id="4_go_to_objective"]
 [ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="5_interact_objective"]
+[ext_resource type="Script" path="res://scripts/data_types/item_amount.gd" id="6_item_amount"]
+[ext_resource type="Resource" path="res://data/items/kompass.tres" id="7_kompass"]
 
 [sub_resource type="Resource" id="Objective_0"]
 script = ExtResource("3_talk_objective")
@@ -21,19 +23,25 @@ script = ExtResource("5_interact_objective")
 description = "Schau dir das Wegzeichen genau an"
 interaction_id = "wegzeichen_1"
 
+[sub_resource type="Resource" id="Reward_0"]
+script = ExtResource("6_item_amount")
+item = ExtResource("7_kompass")
+amount = 1
+
 [resource]
 script = ExtResource("1_quest")
 id = "main_3_1"
 title = "Die Karte spricht"
-description = "Im Lagerbuch ist eine Karte mit drei rätselhaften Zeichen."
+description = "Im Lagerbuch stehen drei rätselhafte Zeichen. Zusammen mit der Karte ergeben sie einen Sinn."
 category = "main"
 giver_npc_id = ""
-offer_text = "Die Eule zeigt dir die Karte im Lagerbuch: drei Wegzeichen im Fuchsenwald. Öffne die Karte mit {key:toggle_map}."
-completion_text = "Das erste Zeichen! Ein Pfeil und eine Zahl …"
+offer_text = "Die Eule vergleicht das Lagerbuch mit deiner Karte: drei Wegzeichen im Fuchsenwald. Öffne die Karte mit {key:toggle_map}."
+completion_text = "Das erste Zeichen! Ein Pfeil und eine Zahl … Zum Glück hat dir die Eule ihren alten Kompass mitgegeben."
 objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
-required_quests = Array[String](["main_2_3"])
+required_quests = Array[String](["main_2_2"])
 auto_start = true
 repeatable = false
 reward_xp = 100
 reward_skills = Array[String](["orientierung", "natur"])
 reward_batzen = 20
+reward_items = Array[ExtResource("6_item_amount")]([SubResource("Reward_0")])

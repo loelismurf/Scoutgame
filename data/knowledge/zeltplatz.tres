@@ -9,3 +9,4 @@ question = "Wo steht dein Zelt gut?"
 answers = Array[String](["Auf einer flachen, leicht erhöhten Stelle", "In einer Mulde", "Unter einem morschen Baum"])
 correct = 0
 explanation = "In Mulden sammelt sich das Wasser, und von alten Bäumen können Äste fallen."
+examiner = "npc_luca"

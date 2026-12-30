@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/interaction/task_spot.gd" id="1_task"]
+[ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="2_interactable"]
+[ext_resource type="PackedScene" path="res://assets/models/items/karte.glb" id="3_model"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_reach"]
+radius = 1.0
+
+[sub_resource type="BoxShape3D" id="Shape_1"]
+size = Vector3(0.3, 0.05, 0.3)
+
+[node name="TaskOldMap" type="StaticBody3D"]
+editor_description = "Die alte Talkarte, wie sie irgendwo liegt. Nach dem Aufheben ist sie weg."
+script = ExtResource("1_task")
+clears_away = true
+
+[node name="Model" parent="." instance=ExtResource("3_model")]
+position = Vector3(0, 0.03, 0)
+rotation_degrees = Vector3(-90, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.03, 0)
+shape = SubResource("Shape_1")
+
+[node name="Interactable" type="Area3D" parent="."]
+position = Vector3(0, 0.6, 0)
+script = ExtResource("2_interactable")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
+shape = SubResource("SphereShape3D_reach")

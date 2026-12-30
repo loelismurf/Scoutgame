@@ -9,3 +9,4 @@ question = "Was bedeutet eine dünne blaue Linie auf der Wanderkarte?"
 answers = Array[String](["Eine Seilbahn", "Ein Bach", "Eine Landesgrenze"])
 correct = 1
 explanation = "Wasser ist auf Karten blau, Wald grün."
+examiner = "npc_station_master"

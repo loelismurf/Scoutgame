@@ -9,3 +9,4 @@ question = "Wie viele Finger streckst du beim Pfadigruss?"
 answers = Array[String](["Drei", "Zwei", "Fünf"])
 correct = 0
 explanation = "Der Daumen liegt über dem kleinen Finger: Die Stärkeren schützen die Schwächeren."
+examiner = "npc_eule"

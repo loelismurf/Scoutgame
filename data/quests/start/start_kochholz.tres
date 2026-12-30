@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/collect_objective.gd" id="collect"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/deliver_objective.gd" id="deliver"]
+[ext_resource type="Resource" path="res://data/items/holz.tres" id="i_holz"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("collect")
+description = "Sammle 5 Holz"
+reminder = "Ich möchte morgen über dem Feuer kochen, aber mir fehlt Holz. Bringst du mir 5 Stück? Totholz liegt überall am Waldrand gleich hinter dem Heim."
+item = ExtResource("i_holz")
+amount = 5
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("deliver")
+description = "Bring Luca das Holz"
+reminder = "Ich möchte morgen über dem Feuer kochen, aber mir fehlt Holz. Bringst du mir 5 Stück? Totholz liegt überall am Waldrand gleich hinter dem Heim."
+item = ExtResource("i_holz")
+amount = 5
+npc_id = "npc_luca"
+
+[resource]
+script = ExtResource("quest")
+id = "start_kochholz"
+title = "Holz für den Kochkurs"
+description = "Luca übt mit den Neuen das Kochen über dem Feuer."
+summary = "Bring Luca 5 Holz für den Kochkurs."
+category = "side"
+offer_text = "Luca möchte morgen über dem Feuer kochen. Dafür braucht es 5 Holz."
+completion_text = "Das gibt eine schöne Glut. Danke dir!"
+required_quests = Array[String](["main_1_5"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+auto_start = true
+reward_xp = 30
+reward_skills = Array[String](["ueberleben"])
+reward_batzen = 5

@@ -19,12 +19,12 @@ amount = 2
 
 [sub_resource type="Resource" id="Resource_2"]
 script = ExtResource("6_build_objective")
-description = "Baue eine Sitzbank, wo sie dir gefällt"
+description = "Baue auf deinem Grundstück eine Sitzbank"
 building = ExtResource("5_sitzbank")
 
 [sub_resource type="Resource" id="Resource_3"]
 script = ExtResource("7_talk_objective")
-description = "Zeig der Eule die neue Bank"
+description = "Erzähl der Eule von der neuen Bank"
 npc_id = "npc_eule"
 
 [sub_resource type="Resource" id="Resource_4"]
@@ -40,12 +40,13 @@ amount = 4
 [resource]
 script = ExtResource("1_quest_data")
 id = "side_sitzbank"
-title = "Eine Bank fürs Falkennest"
-description = "Am Falkennest fehlt ein Platz zum Ausruhen."
+title = "Eine Bank vor dem Haus"
+description = "Auf deinem Grundstück fehlt ein Platz zum Ausruhen."
 category = "side"
 giver_npc_id = "npc_eule"
-offer_text = "Wer arbeitet, soll sich auch setzen können. Stell an der Werkbank Bretter her und bau eine Sitzbank an einem Platz, der dir gefällt."
-completion_text = "Wunderbar! Das Falkennest wird langsam wieder ein Zuhause."
+offer_text = "Wer arbeitet, soll sich auch setzen können. Stell an der Werkbank Bretter her und bau auf deinem Grundstück eine Sitzbank."
+completion_text = "Wunderbar! So wird aus einem Stück Land ein Zuhause."
+needs_own_plot = true
 required_quests = Array[String](["scout_aussicht"])
 objectives = Array[ExtResource("2_quest_objective")]([SubResource("Resource_1"), SubResource("Resource_2"), SubResource("Resource_3")])
 reward_items = Array[ExtResource("8_item_amount")]([SubResource("Resource_4"), SubResource("Resource_5")])

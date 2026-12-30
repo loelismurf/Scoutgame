@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/collect_objective.gd" id="collect"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/deliver_objective.gd" id="deliver"]
+[ext_resource type="Resource" path="res://data/items/beeren.tres" id="i_beeren"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("collect")
+description = "Pflück 6 Beeren"
+reminder = "Hättest du mir 6 Beeren für den Kuchen? Die Sträucher stehen am Waldrand gleich beim alten Pfadiheim. Einer steht hinter dem Heim, einer am Waldweg."
+item = ExtResource("i_beeren")
+amount = 6
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("deliver")
+description = "Bring Bäcker Gisler die Beeren"
+reminder = "Hättest du mir 6 Beeren für den Kuchen? Die Sträucher stehen am Waldrand gleich beim alten Pfadiheim. Einer steht hinter dem Heim, einer am Waldweg."
+item = ExtResource("i_beeren")
+amount = 6
+npc_id = "npc_gisler"
+
+[resource]
+script = ExtResource("quest")
+id = "start_beeren"
+title = "Kuchen für das ganze Dorf"
+description = "Bäcker Gisler will Beerenkuchen backen."
+summary = "Pflück 6 Beeren für Bäcker Gisler."
+category = "side"
+offer_text = "Bäcker Gisler will Beerenkuchen backen, doch es fehlen die Beeren."
+completion_text = "So saftig! Das erste Stück gehört dir, sobald der Kuchen kalt ist."
+required_quests = Array[String](["start_aeste", "start_kochholz", "start_zapfen", "start_seil", "start_bach"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+auto_start = true
+reward_xp = 30
+reward_skills = Array[String](["natur"])
+reward_batzen = 8

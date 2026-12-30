@@ -36,7 +36,7 @@ TEXT_FIELDS = ["display_name", "description", "reminder", "greeting", "title", "
                # Ladebild (data/balancing/loading.tres)
                "tips",
                # Wissensfragen (data/knowledge/)
-               "question", "answers", "explanation",
+               "question", "answers", "explanation", "place_text", "needs_text",
                # Kurse am Übungsposten (data/lessons/) und Tafel an der Grenze des Übungsgeländes
                "prompt", "exam_prompt", "options", "intro", "sign_text",
                # Einzelne Grafik-Einstellungen (data/balancing/graphics_options.tres)

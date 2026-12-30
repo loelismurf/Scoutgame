@@ -22,12 +22,14 @@ func _init(server: Node) -> void:
 
 
 ## Nach Hause: vor das eigene Gartentor. Wer noch kein Haus hat, wohnt bei Tante Vreni.
-func request_home(player_id: int) -> RequestResult:
+## number: welches Grundstück, wenn man zwei hat (0 = das erste).
+func request_home(player_id: int, number: int = 0) -> RequestResult:
 	var refused: RequestResult = _check(player_id)
 	if refused != null:
 		return refused
-	var plot: HomePlot = HomeService.plot_of(_server.get_tree(), Permissions.player_owner(_server.get_state(player_id).account_id))
-	if plot != null:
+	var plots: Array[HomePlot] = HomeService.plots_of(_server.get_tree(), Permissions.player_owner(_server.get_state(player_id).account_id))
+	if not plots.is_empty():
+		var plot: HomePlot = plots[clampi(number - 1, 0, plots.size() - 1)]
 		_go(player_id, plot.world_gate(-CONFIG.gate_distance), plot.global_rotation.y + PI)
 		_server._notify(player_id, _tr("Willkommen zu Hause!"))
 	else:
@@ -124,9 +126,9 @@ func _go(player_id: int, place: WorldPosition, yaw: float, on_ground: bool = tru
 
 # Kommt man mit «/haus» oder «/lindwil» sowieso wieder hierher? Dann bleibt der Ort der langen Wanderung gemerkt.
 func _is_easy_to_reach(player_id: int, place: WorldPosition) -> bool:
-	var plot: HomePlot = HomeService.plot_of(_server.get_tree(), Permissions.player_owner(_server.get_state(player_id).account_id))
-	if plot != null and plot.world_gate(0.0).flat_distance_to(place) < CONFIG.way_back_distance:
-		return true
+	for plot: HomePlot in HomeService.plots_of(_server.get_tree(), Permissions.player_owner(_server.get_state(player_id).account_id)):
+		if plot.world_gate(0.0).flat_distance_to(place) < CONFIG.way_back_distance:
+			return true
 	return [CONFIG.village_place, CONFIG.first_home_place].any(func(stop: Vector2) -> bool:
 		return WorldPosition.new(stop.x, 0.0, stop.y).flat_distance_to(place) < CONFIG.way_back_distance)
 

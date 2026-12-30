@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="HarvestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/harvest_data.gd" id="1_harvest"]
+[ext_resource type="Script" path="res://scripts/data_types/harvest_step.gd" id="2_step"]
+[ext_resource type="Resource" path="res://data/items/holz.tres" id="i_holz"]
+[ext_resource type="PackedScene" path="res://scenes/world/common/sapling_stub.tscn" id="6_stub"]
+
+[sub_resource type="Resource" id="Break"]
+script = ExtResource("2_step")
+prompt_text = "Bäumchen abbrechen"
+item = ExtResource("i_holz")
+amount = 1
+hits_by_hand = 3
+hand_move = &"break_tree"
+is_standing = true
+sway = 34.0
+snap_height = 0.25
+snapped_stump = ExtResource("6_stub")
+
+[resource]
+script = ExtResource("1_harvest")
+id = "jungtanne"
+find_text = "Junge Bäumchen im Wald, von Hand abbrechen"
+first_step = SubResource("Break")
+regrow_seconds = 900.0
+hit_effect = &"leaves"
+finish_sound = &"wood_snap"
+height = 2.0

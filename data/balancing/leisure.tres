@@ -4,9 +4,11 @@
 [ext_resource type="Resource" path="res://data/items/angelrute.tres" id="rod"]
 [ext_resource type="Resource" path="res://data/items/bogen.tres" id="bow"]
 [ext_resource type="Resource" path="res://data/items/gitarre.tres" id="guitar"]
+[ext_resource type="Resource" path="res://data/items/rondo.tres" id="songbook"]
 
 [resource]
 script = ExtResource("1_config")
 rod = ExtResource("rod")
 bow = ExtResource("bow")
 guitar = ExtResource("guitar")
+songbook = ExtResource("songbook")

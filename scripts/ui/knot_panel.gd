@@ -3,7 +3,8 @@
 # nächste Stück Seil blass voraus. Drucken: eine Anleitung mit einem Bild pro Schritt (KnotPrint).
 #
 # Prüfung (start_exam): Eine Figur möchte einen Knoten sehen. Dann gibt es nur das Brett, keinen Tipp, und nach dem
-# ersten falschen Griff ist Schluss (Client.show_knot, KnotExamObjective).
+# ersten falschen Griff ist Schluss (Client.show_knot, KnotExamObjective). Wer das Fenster vorher schliesst, hat nichts gezeigt:
+# Die Prüfung bleibt offen, und die Figur fragt beim nächsten Gespräch wieder danach.
 class_name KnotPanel
 extends MenuPanel
 
@@ -15,6 +16,8 @@ var _knot: KnotData
 var _left: VBoxContainer
 var _buttons: HBoxContainer
 var _exam: bool = false
+# Hat man in dieser Prüfung schon etwas gezeigt (richtig oder falsch)?
+var _exam_answered: bool = false
 
 
 func _ready() -> void:
@@ -53,6 +56,7 @@ func _ready() -> void:
 	_board.step_done.connect(func(_done: int) -> void: _update_step())
 	_board.mistake.connect(_on_mistake)
 	_board.finished.connect(_on_finished)
+	visibility_changed.connect(_on_visibility_changed)
 	# Geschlossen bleibt die Liste, wie sie ist: Neu füllen kostet Zeit und würde bei jeder Entdeckung ruckeln (E-122). Beim Öffnen macht es refresh().
 	Client.progression_changed.connect(func() -> void:
 		if visible:
@@ -69,6 +73,7 @@ func _add_button(text: String, action: Callable) -> void:
 ## Prüfung: diesen Knoten ohne Tipp knüpfen. Danach das Fenster öffnen.
 func start_exam(knot_id: String) -> void:
 	_exam = true
+	_exam_answered = false
 	_select(GameData.get_knot(knot_id))
 
 
@@ -166,10 +171,20 @@ func _update_step() -> void:
 		_step_label.text = tr("Schritt %d/%d: %s") % [done + 1, _knot.order.size(), _current_step_text()]
 
 
+# Geschlossen, ohne den Knoten zu zeigen: Das zählt nicht als bestanden, und man soll es auch wissen.
+func _on_visibility_changed() -> void:
+	if visible or not _exam:
+		return
+	if not _exam_answered:
+		Events.system_message.emit(tr("Du hast den Knoten noch nicht gezeigt. Sprich nochmals mit der Figur, wenn du bereit bist."))
+	end_exam()
+
+
 func _on_mistake() -> void:
 	if not _exam:
 		_step_label.text = tr("Hm, so hält das nicht.") + " " + tr(_current_step_text())
 		return
+	_exam_answered = true
 	Client.show_knot(_knot.id, _board.sequence)  # unfertig, der Server sagt, was jetzt zu tun ist
 	close_requested.emit()
 
@@ -177,6 +192,7 @@ func _on_mistake() -> void:
 func _on_finished(sequence: PackedInt32Array) -> void:
 	_step_label.text = tr("Geschafft! %s: Das hält.") % tr(_knot.display_name)
 	if _exam:
+		_exam_answered = true
 		Client.show_knot(_knot.id, sequence)
 	else:
 		Client.tie_knot(_knot.id, sequence)

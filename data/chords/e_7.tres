@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ChordData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/chord_data.gd" id="1_chord"]
+
+[resource]
+script = ExtResource("1_chord")
+id = "e_7"
+chord_name = "E7"
+order = 14
+frets = PackedInt32Array(0, 2, 0, 1, 0, 0)

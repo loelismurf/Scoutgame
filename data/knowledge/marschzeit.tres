@@ -9,3 +9,4 @@ question = "Deine Wanderung ist flach und 8 km lang. Wie lange braucht die Grupp
 answers = Array[String](["30 Minuten", "2 Stunden", "8 Stunden"])
 correct = 1
 explanation = "Man rechnet rund 4 km pro Stunde. 100 Höhenmeter aufwärts zählen wie 1 km zusätzlich."
+examiner = "npc_station_master"

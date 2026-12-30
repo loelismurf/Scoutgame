@@ -7,6 +7,11 @@ extends MenuPanel
 signal shop_requested(shop_id: String)
 
 var _talk: TalkResult
+# Holt man sich gerade Unterschriften für den Pfadi-Pass? Dann zeigt das Fenster Frage um Frage.
+var _in_exam: bool = false
+# Eben richtig beantwortet: Die Erklärung bleibt stehen, bis man weitergeht.
+var _answered: KnowledgeData = null
+var _asked: KnowledgeData = null
 
 
 func _ready() -> void:
@@ -16,6 +21,8 @@ func _ready() -> void:
 
 func show_talk(talk: TalkResult) -> void:
 	_talk = talk
+	_in_exam = false
+	_answered = null
 	refresh()
 
 
@@ -24,6 +31,9 @@ func refresh() -> void:
 	if _talk == null:
 		return
 	set_title(_talk.npc_name)
+	if _in_exam:
+		_fill_exam()
+		return
 	add_content(make_label(InputNames.fill(_talk.text)))
 	for quest: QuestData in _talk.offers:
 		var button := Button.new()
@@ -52,6 +62,15 @@ func refresh() -> void:
 			Client.companion("dismiss")
 			close_requested.emit())
 		add_content(dismiss)
+	var open: int = PassExam.open_questions(Client.get_state().progression, _talk.npc_id).size() if _talk.signs_pass else 0
+	if open > 0:
+		var sign_pass := Button.new()
+		sign_pass.name = "SignPass"
+		sign_pass.text = tr("Unterschrift für den Pfadi-Pass holen (%d offen)") % open
+		sign_pass.pressed.connect(func() -> void:
+			_in_exam = true
+			refresh())
+		add_content(sign_pass)
 	if not _talk.shop_id.is_empty():
 		var shop_button := Button.new()
 		shop_button.text = "Laden ansehen"
@@ -66,6 +85,37 @@ func refresh() -> void:
 	bye.text = "Tschüss!"
 	bye.pressed.connect(close_requested.emit)
 	add_content(bye)
+
+
+# Pfadi-Pass: Die Figur stellt eine Frage nach der anderen und unterschreibt, was stimmt. Der Server prüft (Server.request_answer).
+func _fill_exam() -> void:
+	if _answered != null:
+		add_content(make_label("✓ " + tr(_answered.answers[_answered.correct]), 18))
+		add_content(make_label(_answered.explanation))
+		add_content(make_label(tr("%s unterschreibt in deinem Pfadi-Pass.") % tr(_talk.npc_name), 15))
+	var open: Array[KnowledgeData] = PassExam.open_questions(Client.get_state().progression, _talk.npc_id)
+	if _answered != null and not open.is_empty():
+		_add_exam_button(tr("Nächste Frage (%d offen)") % open.size(), func() -> void:
+			_answered = null
+			refresh())
+	elif not open.is_empty():
+		_asked = open[0]
+		add_content(make_label(_asked.question, 19))
+		for index: int in _asked.answers.size():
+			_add_exam_button(tr(_asked.answers[index]), Client.answer.bind(_asked.id, index)).name = "Answer%d" % index
+		var page: HandbookPage = GameData.get_handbook_page_for(_asked.id)
+		if page != null:
+			_add_exam_button(tr("Im Pfadibüchlein nachlesen: %s") % tr(page.title), Events.handbook_requested.emit.bind(page.id)).flat = true
+	_add_exam_button(tr("Danke, das reicht für heute."), close_requested.emit)
+
+
+func _add_exam_button(text: String, action: Callable) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	button.pressed.connect(action)
+	add_content(button)
+	return button
 
 
 # Taufe: alle erlaubten Pfadinamen als Knöpfe (Liste in data/story/pfadinamen.tres).
@@ -94,3 +144,6 @@ func _on_accept_pressed(quest_id: String) -> void:
 func _on_request_finished(action: StringName, ok: bool, _target: Variant) -> void:
 	if action == &"accept_quest" and ok and visible:
 		close_requested.emit()
+	elif action == &"answer" and ok and _in_exam:
+		_answered = _asked
+		refresh()

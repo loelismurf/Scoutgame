@@ -9,3 +9,4 @@ question = "Wie sieht das Sternbild Kassiopeia aus?"
 answers = Array[String](["Wie ein Kreis", "Wie ein Pfeil", "Wie ein W"])
 correct = 2
 explanation = "Je nach Jahreszeit steht das W auf dem Kopf und wird zum M."
+examiner = "npc_ayla"

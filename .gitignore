@@ -53,3 +53,6 @@ $RECYCLE.BIN/
 
 ### Spielserver-Dienste (Docker): Geheimnisse nur lokal
 /server/.env
+
+### Gescannte Liederbuchseiten (geschützte Werke, bleiben auf dem eigenen Computer; documentation/gameplay/lieder-importieren.md)
+/tools/songs/scans/

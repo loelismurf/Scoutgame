@@ -2,6 +2,7 @@
 # «Fertig, wenn» aus entwicklung.md: Spiel abschiessen, neu starten → nichts verloren ausser Bewegung.
 extends GutTest
 
+const TestPlot = preload("res://tests/integration/helpers/test_plot.gd")
 const MAIN_SCENE: PackedScene = preload("res://scenes/main/main.tscn")
 const ROOT: String = "user://test_saves/save_load"
 
@@ -50,10 +51,10 @@ func _inventory() -> Inventory:
 	return Server.get_state(Server.LOCAL_PLAYER_ID).inventory
 
 
-# Was die Spielerin gebaut hat (ohne die Bauten des ganzen Tals, z. B. die Hängebrücke).
+# Was die Spielerin gebaut hat (ohne ihr Grundstück und die Bauten des ganzen Tals, z. B. die Hängebrücke).
 func _buildings() -> Array[Node]:
 	return _main.get_node("World/Buildings").get_children().filter(func(node: Node) -> bool:
-		return node.get_meta(&"owner") != Permissions.OWNER_WORLD)
+		return node.get_meta(&"owner") != Permissions.OWNER_WORLD and not node is HomePlot)
 
 
 func _gather(point_name: String) -> void:
@@ -69,6 +70,7 @@ func _gather(point_name: String) -> void:
 
 func _build_bench() -> void:
 	var spot: Vector3 = (_main.get_node("World") as GameWorld).ground_position(Vector3(16, 0, 12))
+	TestPlot.place(get_tree(), "player:" + _session().get_local_account_id(), spot)
 	_inventory().add("holz", 6)
 	_inventory().add("bretter", 2)
 	_player().restore_transform(spot + Vector3(0, 0.1, 3), 0.0)

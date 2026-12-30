@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="interact"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("interact")
+description = "Heb den Abfall bei der Seilbrücke auf"
+reminder = "Am Tannbach liegt schon wieder Abfall. Fang bei der Seilbrücke an, gleich östlich von hier."
+interaction_id = "abfall_bach_1"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("interact")
+description = "Heb den Abfall weiter oben am Bach auf"
+reminder = "Eins ist weg. Weiter oben am Bach liegt noch mehr."
+interaction_id = "abfall_bach_2"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("talk")
+description = "Sag Ayla, dass der Bach sauber ist"
+npc_id = "npc_ayla"
+
+[resource]
+script = ExtResource("quest")
+id = "start_bach"
+title = "Ein sauberer Tannbach"
+description = "Am Tannbach liegt Abfall im Gras."
+summary = "Heb am Tannbach den Abfall auf und sag Ayla Bescheid."
+category = "side"
+offer_text = "Am Tannbach haben Ausflügler ihren Abfall liegen lassen. Ayla wäre froh, wenn du ihn aufhebst."
+completion_text = "Danke! Jetzt freuen sich auch die Forellen wieder."
+required_quests = Array[String](["main_1_5"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
+auto_start = true
+reward_xp = 30
+reward_skills = Array[String](["natur"])
+reward_batzen = 5

@@ -99,7 +99,7 @@ func test_withdraw_takes_what_fits() -> void:
 
 func test_quest_reward_lands_in_the_chest() -> void:
 	_fill_backpack()
-	Server._grant_rewards(ME, GameData.get_quest("main_2_3"))
+	Server._grant_rewards(ME, GameData.get_quest("main_3_1"))
 	assert_eq(_state.inventory.count("kompass"), 0)
 	assert_eq(_state.chest.count("kompass"), 1)
 

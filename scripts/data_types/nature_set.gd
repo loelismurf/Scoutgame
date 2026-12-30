@@ -10,8 +10,9 @@ const MODEL_FOLDER: String = "res://assets/models/scans/"
 ## Dateiname der Szene ohne Endung (z. B. «tree_pine») → Dateiname in assets/models/scans/ ohne Endung.
 @export var models: Dictionary[String, String] = {}
 
-## Zusätzliches Unterholz, das es nur mit den Scans gibt: junge Tannen, dichter Farn, Steine. Ohne Kollision und ohne
-## Abbauen, damit die Welt für alle Spieler gleich begehbar bleibt.
+## Zusätzliches Unterholz, das es nur mit den Scans gibt: dichter Farn, Waldsteine, Fallholz. Ohne Kollision und ohne
+## Abbauen, damit die Welt für alle Spieler gleich begehbar bleibt. Junge Bäume gehören nicht hierher: Die will man abbrechen
+## (Schichten «Jungbaeume» und «Jungwuchs» in data/world/tannental.tres).
 @export var extra_layers: Array[ScatterLayer] = []
 
 

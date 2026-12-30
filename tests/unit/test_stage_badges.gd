@@ -90,6 +90,9 @@ func test_questions_are_complete() -> void:
 		assert_eq(knowledge.answers.size(), 3, file)
 		assert_between(knowledge.correct, 0, 2, file)
 		assert_ne(knowledge.explanation, "", file)
+		var examiner: NpcData = GameData.get_npc(knowledge.examiner)
+		assert_not_null(examiner, "%s: Wer unterschreibt?" % file)
+		assert_ne(examiner.place_text, "", "%s: Wo findet man %s?" % [file, knowledge.examiner])
 
 
 func test_badge_needs_all_tasks() -> void:
@@ -109,22 +112,53 @@ func test_spez_badges_lead_to_the_step() -> void:
 			if not task.stat.begins_with("spez:") and not task.stat.begins_with("badge:"):
 				progression.raise_stat(task.stat, task.amount)
 	var earned: Array[BadgeData] = progression.award_badges(GameData.get_all_badges())
+	for stage: String in BadgeData.STAGES.slice(1):
+		assert_true(progression.can_rise(GameData.get_all_badges()), "bereit für %s" % stage)
+		progression.rise()
+		assert_eq(progression.stage, stage)
+		earned.append_array(progression.award_badges(GameData.get_all_badges()))
 	for badge: BadgeData in _stage_badges():
 		assert_has(earned, badge, "%s in einem Durchgang verdient" % badge.id)
 	assert_eq(progression.get_stat("spez:rover"), 25)
 	assert_true(progression.award_badges(GameData.get_all_badges()).is_empty(), "nichts doppelt")
 
 
-func test_answer_is_checked_by_the_server() -> void:
-	var knowledge: KnowledgeData = GameData.get_knowledge("sos")
+# E-157: Man beginnt als Wölfli und verdient nur Abzeichen der eigenen Stufe.
+func test_badges_only_in_the_own_stage() -> void:
 	var progression: Progression = Server.get_state(PLAYER).progression
-	assert_false(Server.request_answer(PLAYER, "sos", (knowledge.correct + 1) % 3).ok)
-	assert_eq(progression.get_stat("wissen:sos"), 0)
-	assert_false(Server.request_answer(PLAYER, "sos", 9).ok)
-	assert_false(Server.request_answer(PLAYER, "gibt_es_nicht", 0).ok)
-	assert_true(Server.request_answer(PLAYER, "sos", knowledge.correct).ok)
-	assert_true(Server.request_answer(PLAYER, "sos", knowledge.correct).ok)
-	assert_eq(progression.get_stat("wissen:sos"), 1)
+	assert_eq(progression.stage, "wolf", "alle beginnen in der Wolfstufe")
+	for task: BadgeTask in GameData.get_badge("pfadi_umwelt").tasks:
+		Server.raise_stat(PLAYER, task.stat, task.amount)
+	assert_false(progression.has_badge("pfadi_umwelt"), "als Wölfli noch nicht")
+	assert_false(Server.request_rise_stage(PLAYER).ok, "zu früh")
+	assert_eq(progression.stage, "wolf")
+	for badge: BadgeData in _stage_badges():
+		if badge.stage == "wolf" and badge.id != "wolf_feuer":
+			progression.badges.append(badge.id)
+	assert_false(Server.request_rise_stage(PLAYER).ok, "eines fehlt noch")
+	progression.badges.append("wolf_feuer")
+	assert_true(Server.request_rise_stage(PLAYER).ok)
+	assert_eq(progression.stage, "pfadi")
+	assert_true(progression.has_badge("pfadi_umwelt"), "was schon getan ist, zählt nach dem Aufstieg sofort")
+	var copy := Progression.new(GameData.progression)
+	copy.load_from_dict(JSON.parse_string(JSON.stringify(progression.to_dict())))
+	assert_eq(copy.stage, "pfadi", "übersteht das Speichern")
+	copy.load_from_dict({"badges": ["pio_kueche"]})
+	assert_eq(copy.stage, "wolf", "alter Spielstand")
+	assert_true(copy.has_badge("pio_kueche"), "Verdientes bleibt")
+	progression.stage = "rover"
+	assert_false(Server.request_rise_stage(PLAYER).ok, "höher geht es nicht")
+
+
+func test_open_questions_follow_the_stage() -> void:
+	var progression := Progression.new(GameData.progression)
+	var all: Array[KnowledgeData] = PassExam.open_questions(progression)
+	assert_gt(all.size(), 40)
+	assert_does_not_have(all, GameData.get_knowledge("azimut"), "kommt erst später dran")
+	var of_eule: Array[KnowledgeData] = PassExam.open_questions(progression, "npc_eule")
+	assert_has(of_eule, GameData.get_knowledge("wolfsgesetz"))
+	progression.raise_stat("wissen:wolfsgesetz", 1)
+	assert_eq(PassExam.open_questions(progression, "npc_eule").size(), of_eule.size() - 1)
 
 
 func test_first_time_counts_once() -> void:
@@ -160,5 +194,7 @@ func test_pass_shows_tasks_and_questions() -> void:
 		assert_eq(panel.find_children("Open", "Button", true, false).size(), _of(stage, "etappe") + _of(stage, "spez"), stage)
 	panel.show_badge("pfadi_samariterei")
 	assert_eq(panel.find_children("Task_*", "", true, false).size(), GameData.get_badge("pfadi_samariterei").tasks.size())
+	assert_true(panel.find_children("Ask", "Button", true, false).is_empty(), "spätere Stufe: noch nichts zu holen")
+	panel.show_badge("wolf_samariter")
 	(panel.find_children("Ask", "Button", true, false).front() as Button).pressed.emit()
 	assert_eq(panel.find_children("Question", "", true, false).size(), 1)

@@ -9,3 +9,4 @@ question = "Du merkst, dass du beim Fangen berührt wurdest, aber niemand hat es
 answers = Array[String](["Es von selbst sagen", "Weiterspielen und schweigen", "Behaupten, das Spiel sei zu Ende"])
 correct = 0
 explanation = "Ein Spiel macht nur Spass, wenn sich alle aufeinander verlassen können."
+examiner = "npc_luca"

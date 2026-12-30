@@ -25,6 +25,8 @@ var level: int = 0
 var _mode: Mode = Mode.OFF
 var _element: HomeElementData = null
 var _plot_data: HomePlotData = null
+# Dieses Grundstück soll umziehen (null = plot_to_move entscheidet).
+var _moving: HomePlot = null
 var _turns: int = 0
 ## Hat die Person das Gartentor selbst gedreht? Dann bleibt es so, auch ohne Weg.
 var _is_gate_chosen: bool = false
@@ -65,10 +67,11 @@ func problem() -> String:
 	return _problem
 
 
-## Ein Grundstück abstecken (oder umziehen).
-func start_stake(data: HomePlotData) -> void:
+## Ein Grundstück abstecken (oder umziehen). moving: Dieses soll umziehen (Heim-Fenster).
+func start_stake(data: HomePlotData, moving: HomePlot = null) -> void:
 	_start(Mode.STAKE)
 	_plot_data = data
+	_moving = moving
 	_is_gate_chosen = false
 	_problem = "…"
 	_ghost = _make_site_ghost(data)
@@ -173,7 +176,7 @@ func confirm() -> void:
 	match _mode:
 		Mode.STAKE:
 			if _problem.is_empty():
-				Client.build(_plot_data.id, _placement)
+				Client.build(_plot_data.id, _placement, _moving.object_id() if is_instance_valid(_moving) else "")
 		Mode.PIECE:
 			if _problem.is_empty() and _ghost.visible:
 				Client.build(_element.id, _placement)
@@ -243,11 +246,13 @@ func _update_site() -> void:
 
 # Das Grundstück, das hier umziehen würde (null = es gibt noch keines).
 func _own_plot() -> HomePlot:
+	if is_instance_valid(_moving):
+		return _moving
 	var owner_text: String = Permissions.player_owner(Client.get_state().account_id)
 	if _plot_data.kind == HomePlotData.Kind.CLUB:
 		var department: Department = Client.get_department()
 		owner_text = Permissions.department_owner(department.id) if department != null else "-"
-	return HomeService.plot_of(get_tree(), owner_text)
+	return HomeService.plot_to_move(get_tree(), _plot_data.kind, owner_text)
 
 
 static func _make_site_ghost(data: HomePlotData) -> Node3D:

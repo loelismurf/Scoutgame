@@ -9,3 +9,4 @@ question = "Wie erklärst du ein neues Spiel am besten?"
 answers = Array[String](["Alle Regeln zehn Minuten lang vorlesen", "Kurz erklären, einmal vormachen, Fragen beantworten", "Sofort anfangen und nachher erklären"])
 correct = 1
 explanation = "Kurz und mit Beispiel verstehen es alle am schnellsten."
+examiner = "npc_luca"

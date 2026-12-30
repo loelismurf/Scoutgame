@@ -1,9 +1,10 @@
 # Regeln «Darf hier gebaut werden?». Benutzt vom Server (verbindliche Prüfung) und von der
 # Bauvorschau (grün/rot) – beide prüfen also genau dasselbe.
 #
-# Es gibt keine festen Bauzonen (Entscheid E-096): Gebaut wird überall, wo das Gelände passt und niemand gestört wird.
-# Nicht gebaut wird auf Wegen und Plätzen, im Wasser, am Steilhang, in der Dorfmitte, wo das Dorf Häuser plant und in
-# fremden Lagern. Private Flächen (E-098): nur das eigene Eigenheim sowie Pfadiheim und Platz der eigenen Abteilung. Rund um Figuren, Tafeln und Sammelstellen bleibt etwas Platz.
+# Gebaut wird nur auf eigenem Grund (Entscheid E-155): auf dem eigenen Eigenheim-Grundstück, beim Pfadiheim und auf dem
+# Materiallagerplatz der eigenen Abteilung. Ausnahmen: Lagerbauten im eigenen Lager, Baumhäuser an ihrem Baum. Grundstücke und Lager
+# steckt man überall ab, wo das Gelände passt und niemand gestört wird: nicht auf Wegen und Plätzen, im Wasser, am Steilhang,
+# in der Dorfmitte, wo das Dorf Häuser plant oder in fremden Lagern. Rund um Figuren, Tafeln und Sammelstellen bleibt etwas Platz.
 class_name BuildRules
 extends RefCounted
 
@@ -22,6 +23,7 @@ const CAMP_PROBE_STEP: float = 2.5
 ## So viele Treffer schaut die Platzprüfung an (der Boden selbst zählt mit).
 const MAX_HITS: int = 32
 const PROBLEM_BLOCKED: String = "Hier ist kein Platz."
+const PROBLEM_NOT_YOURS: String = "Gebaut wird auf deinem Grundstück oder auf dem Platz deiner Abteilung. Ein Grundstück steckst du im Baumenü ab."
 
 
 ## Das Gebäude, zu dem ein Node gehört (z. B. die Sitzfläche einer Bank), oder null.
@@ -36,14 +38,15 @@ static func find_building(node: Node) -> Node3D:
 
 
 ## Gibt "" zurück, wenn gebaut werden darf, sonst den Grund auf Deutsch.
-## account_id: wer baut (im eigenen Lager darf man). moving: dieser Bau zieht um, sein alter Platz zählt nicht als belegt.
+## account_id: wer baut. moving: dieser Bau zieht um, sein alter Platz zählt nicht als belegt.
+## in_camp: ein Lagerbau im eigenen Lager (CampGround.takes), dafür braucht es kein Grundstück.
 static func check_placement(context: Node3D, building: BuildingData, placement: Transform3D, account_id: String = "",
-		moving: Node3D = null) -> String:
+		moving: Node3D = null, in_camp: bool = false) -> String:
 	if not building.anchor.is_empty():
 		return _check_anchor(context.get_tree(), building, placement)
 	var problem: String = check_ground(context, building, placement)
 	if problem.is_empty():
-		problem = _check_owners(context.get_tree(), building, placement, account_id, moving)
+		problem = _check_owners(context.get_tree(), building, placement, account_id, moving, in_camp)
 	if problem.is_empty() and building.is_camp_site:
 		problem = _check_trees(context.get_tree(), building, placement)
 	if problem.is_empty() and _is_blocked(context.get_world_3d(), building, placement, moving):
@@ -197,12 +200,10 @@ static func objects_in(tree: SceneTree, area: Rect2) -> Array[Node3D]:
 	return result
 
 
-# Wem gehört die Fläche? Öffentliches Land ist frei, Grundstücke und Abteilungsplätze nur für die eigenen Leute.
-static func _check_owners(tree: SceneTree, building: BuildingData, placement: Transform3D, account_id: String, moving: Node3D) -> String:
+# Wem gehört die Fläche? Gebaut wird nur auf Grundstücken und Abteilungsplätzen der eigenen Leute.
+static func _check_owners(tree: SceneTree, building: BuildingData, placement: Transform3D, account_id: String, moving: Node3D,
+		in_camp: bool = false) -> String:
 	var rect: Rect2 = footprint_rect(building, placement)
-	if building.is_for_home() and not building.is_free() and plot_for(tree, building, placement) == null \
-			and zone_for(tree, building, placement) == null:
-		return "Das baust du auf deinem Grundstück oder auf dem Platz deiner Abteilung."
 	for plot: HomePlot in tree.get_nodes_in_group(HomePlot.GROUP):
 		if plot.rect().grow(0.01).encloses(rect):
 			var problem: String = _check_plot(plot, building, placement, account_id)
@@ -216,13 +217,16 @@ static func _check_owners(tree: SceneTree, building: BuildingData, placement: Tr
 	var own: Department = Server.departments.of_account(account_id) if not account_id.is_empty() else null
 	for zone: BuildZone in tree.get_nodes_in_group(BuildZone.GROUP):
 		if (own == null or own.plot_id != zone.plot_id) and _touches_zone(zone, building, placement):
-			return "Hier baut nur die Abteilung, der dieser Lagerplatz gehört."
+			return "Hier baut nur die Abteilung, der dieser Platz gehört."
 	for site: CampSite in tree.get_nodes_in_group(CampSite.GROUP):
 		if site == moving or String(site.get_meta(&"owner", "")) == Permissions.camp_owner(account_id):
 			continue
 		var plan: BuildingData = GameData.get_building(String(site.get_meta(&"building_id", "")))
 		if plan != null and footprint_rect(plan, site.global_transform).intersects(rect):
 			return "Hier steht das Lager von jemand anderem."
+	var needs_ground: bool = building.is_for_players() and not building.is_camp_site and not in_camp
+	if needs_ground and plot_for(tree, building, placement) == null and zone_for(tree, building, placement) == null:
+		return PROBLEM_NOT_YOURS
 	return ""
 
 

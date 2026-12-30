@@ -1,6 +1,7 @@
 # Baumhaus, Aussichtsturm und Leiter: Bauplatz am Baumhaus-Baum, Etappen mit Kosten, Begehen und Klettern.
 extends GutTest
 
+const TestPlot = preload("res://tests/integration/helpers/test_plot.gd")
 const MAIN_SCENE: PackedScene = preload("res://scenes/main/main.tscn")
 const PLAYER_ID: int = Server.LOCAL_PLAYER_ID
 ## Der Weg auf den Turm: Treppen links und rechts im Wechsel, von der Eingangsseite (-Z) aus gesehen.
@@ -151,6 +152,8 @@ func test_climb_up_and_down_the_ladder() -> void:
 
 
 func test_tower_can_be_climbed_to_the_platform() -> void:
+	TestPlot.place(get_tree(), "player:acc_builder", Vector3(-86, 0, 46), 6)
+	await wait_physics_frames(4)
 	var center: Vector3 = (_main.get_node("World") as GameWorld).ground_position(Vector3(-86, 0, 46))
 	await _stand_at(center + Vector3(-0.93, 0, -4))
 	assert_true(Server.request_build(PLAYER_ID, "aussichtsturm", Transform3D(Basis(), center)).ok)

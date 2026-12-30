@@ -9,3 +9,4 @@ question = "Was zeigt die Magnetnadel des Kompasses?"
 answers = Array[String](["Den kürzesten Weg nach Hause", "Die Richtung nach magnetisch Nord", "Die Höhe über Meer"])
 correct = 1
 explanation = "Metall und Magnete in der Nähe lenken die Nadel ab."
+examiner = "npc_luca"

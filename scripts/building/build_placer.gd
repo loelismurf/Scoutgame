@@ -28,7 +28,6 @@ var _rotation_deg: float = 0.0
 var _placement := Transform3D()
 var _valid: bool = false
 var _problem: String = ""
-var _for_department: bool = false
 var _valid_material: StandardMaterial3D = _make_ghost_material(Color(0.3, 0.9, 0.4, 0.6))
 var _invalid_material: StandardMaterial3D = _make_ghost_material(Color(0.95, 0.25, 0.2, 0.6))
 
@@ -51,11 +50,10 @@ func get_building() -> BuildingData:
 	return _building
 
 
-## Startet die Vorschau für ein Gebäude. for_department = true: Der Bau gehört der Abteilung.
-func start(building: BuildingData, for_department: bool = false) -> void:
+## Startet die Vorschau für ein Gebäude.
+func start(building: BuildingData) -> void:
 	cancel()
 	_building = building
-	_for_department = for_department
 	_rotation_deg = 0.0
 	_ghost = CampSite.make_preview(building.scene) if building.is_camp_site else building.scene.instantiate()
 	_ghost.process_mode = Node.PROCESS_MODE_DISABLED  # Vorschau tut nichts, sie zeigt nur
@@ -103,7 +101,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _try_build() -> void:
 	if not _valid:
 		return
-	Client.build(_building.id, _placement, _for_department)
+	Client.build(_building.id, _placement)
 
 
 # Antwort des Servers: gebaut → Vorschau beenden. Abgelehnt → Vorschau bleibt (Meldung kommt vom Server).
@@ -135,7 +133,8 @@ func _update_placement() -> void:
 	if found.is_empty() and global_position.distance_to(point) > reach:
 		found = "Das ist zu weit weg."
 	if found.is_empty():
-		found = BuildRules.check_placement(self, _building, _placement, Client.get_state().account_id, _moving_site(camp))
+		found = BuildRules.check_placement(self, _building, _placement, Client.get_state().account_id, _moving_site(camp),
+			not is_on_plot and CampGround.takes(camp, _building, _placement))
 	_judge(found)
 
 

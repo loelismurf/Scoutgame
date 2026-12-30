@@ -9,3 +9,4 @@ question = "Was gehört in die Taschenapotheke?"
 answers = Array[String](["Hammer, Nägel, Schnur", "Pflaster, Verband, Desinfektionsmittel, Pinzette", "Salz, Pfeffer, Zucker"])
 correct = 1
 explanation = "Dazu Handschuhe und eine Rettungsdecke. Medikamente gibt nur die Leitung in Absprache mit den Eltern."
+examiner = "npc_vreni"

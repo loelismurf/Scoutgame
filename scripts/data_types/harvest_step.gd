@@ -1,4 +1,4 @@
-# Ein Arbeitsschritt beim Abbauen: «Baum fällen», «Stamm zerlegen», «Stein abklopfen».
+# Ein Arbeitsschritt beim Abbauen: «Baum fällen», «Stamm zerlegen», «Stein ausgraben».
 # Man schlägt mehrmals zu; erst der letzte Schlag gibt das Material. Mit passendem Werkzeug im Rucksack braucht es weniger
 # Schläge, mit einer besseren Ausführung noch weniger (ItemData.work_power). Einen grossen Baum fällt man nur mit Werkzeug (needs_tool).
 class_name HarvestStep

@@ -8,6 +8,7 @@
 script = ExtResource("1_npc_data")
 id = "npc_rueegg"
 display_name = "Förster Rüegg"
+place_text = "am Waldrand beim Falkennest"
 greeting = "Grüezi! Brauchst du Holz, dann fäll ruhig einen Baum. Lass den Strunk stehen, dort wächst ein neuer nach."
 model = ExtResource("model")
 schedule = ExtResource("9_schedule")

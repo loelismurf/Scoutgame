@@ -9,3 +9,4 @@ question = "Zwei in deiner Gruppe streiten. Was hilft zuerst?"
 answers = Array[String](["Beide nacheinander erzählen lassen und zuhören", "Sofort bestimmen, wer schuld ist", "Den Streit vor allen nachspielen"])
 correct = 0
 explanation = "Wer sich gehört fühlt, findet eher eine Lösung."
+examiner = "npc_luca"

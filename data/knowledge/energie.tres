@@ -9,3 +9,4 @@ question = "Welche Energie ist erneuerbar?"
 answers = Array[String](["Erdöl", "Wasserkraft", "Erdgas"])
 correct = 1
 explanation = "Auch Sonne und Wind erneuern sich von selbst."
+examiner = "npc_gisler"

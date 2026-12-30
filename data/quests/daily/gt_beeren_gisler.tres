@@ -9,12 +9,14 @@
 [sub_resource type="Resource" id="Objective_0"]
 script = ExtResource("3_collect_objective")
 description = "Sammle 3 Beeren"
+reminder = "Ich will Beerenkuchen backen, aber mir fehlen 3 Beeren. Pflückst du mir welche? Die Sträucher stehen am Waldrand beim Falkennest."
 item = ExtResource("4_beeren")
 amount = 3
 
 [sub_resource type="Resource" id="Objective_1"]
 script = ExtResource("5_deliver_objective")
 description = "Bring die Beeren zu Bäcker Gisler"
+reminder = "Ich will Beerenkuchen backen, aber mir fehlen 3 Beeren. Pflückst du mir welche? Die Sträucher stehen am Waldrand beim Falkennest."
 item = ExtResource("4_beeren")
 amount = 3
 npc_id = "npc_gisler"

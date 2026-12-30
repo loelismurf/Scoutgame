@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/collect_objective.gd" id="collect"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/deliver_objective.gd" id="deliver"]
+[ext_resource type="Resource" path="res://data/items/holz.tres" id="i_holz"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("collect")
+description = "Sammle 6 Holz"
+reminder = "Heute Abend kommen Gäste, und mein Holzkorb ist leer. Bringst du mir 6 Holz? Im Wald beim Falkennest liegt genug am Boden."
+item = ExtResource("i_holz")
+amount = 6
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("deliver")
+description = "Bring das Holz ins Gasthaus Zur Linde"
+reminder = "Heute Abend kommen Gäste, und mein Holzkorb ist leer. Bringst du mir 6 Holz? Im Wald beim Falkennest liegt genug am Boden."
+item = ExtResource("i_holz")
+amount = 6
+npc_id = "npc_innkeeper"
+
+[resource]
+script = ExtResource("quest")
+id = "start_ofenholz"
+title = "Warme Stube in der Linde"
+description = "Im Gasthaus Zur Linde ist der Holzkorb leer."
+summary = "Füll den Holzkorb im Gasthaus: 6 Holz."
+category = "side"
+offer_text = "Im Gasthaus Zur Linde ist der Holzkorb leer, und am Abend kommen Gäste."
+completion_text = "Der Kachelofen brummt schon. Heute friert hier niemand!"
+required_quests = Array[String](["start_backstube", "start_beeren", "start_brunnen", "start_korb", "start_vogelhaus"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+auto_start = true
+reward_xp = 30
+reward_skills = Array[String](["ueberleben"])
+reward_batzen = 8

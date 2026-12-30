@@ -2,14 +2,14 @@
 # nachwächst. Dateien in data/harvest/; eine ScatterLayer verweist im Feld «harvest» darauf.
 #
 # Ablauf Baum:  fällen → liegt am Boden → zerlegen → Strunk → kleiner Baum → 4 Grössen → ausgewachsen
-# Ablauf Stein: abklopfen → weg → nach einer Weile wieder da
+# Ablauf Stein: ausgraben → weg → nach einer Weile wieder da
 class_name HarvestData
 extends Resource
 
 @export var id: String = ""
 ## Wo man das findet, für die Anzeige beim Gegenstand (ItemSources), z. B. «Totholz am Boden im Wald».
 @export var find_text: String = ""
-## Erster Schritt: Baum fällen, Stein abklopfen.
+## Erster Schritt: Baum fällen, Stein ausgraben.
 @export var first_step: HarvestStep
 ## Zweiter Schritt am gefallenen Stamm. Leer = es bleibt nichts liegen (Steine).
 @export var fallen_step: HarvestStep

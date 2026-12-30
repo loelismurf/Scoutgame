@@ -1964,6 +1964,75 @@ Vorlage für neue Einträge:
 - Das Budget der ganzen Datei steigt von 500'000 auf 1'050'000 Dreiecke, weil sie alle Kleider und Frisuren enthält. Gezeichnet wird nur, was man trägt:
   Dort gelten weiter 90'000 und höchstens 135'000 (`dressed_figure`, `dressed_figure_most`).
 
+## E-152: Alles, was wie ein Baum aussieht, kann man abbauen; Figuren bitten in eigenen Worten
+
+- Datum: 2026-12-29
+- Anlass (Entwickler, dritte Liste aus dem Spieltest): Im Profil Ultra standen kleine Tannen, die man nicht abbrechen konnte. Bäcker Gisler sprach über sich selbst wie über jemand anderen.
+- **Junge Tannen:** Sie waren Zier aus `nature_scans.tres`, die es nur in Ultra gab. Neu sind sie eine gewöhnliche Schicht («Jungwuchs» in `tannental.tres`) mit Ertrag (`data/harvest/jungtanne.tres`), in jedem Profil am gleichen Ort. Ein Test verlangt das für jedes Baummodell. Bäume, die zum Dorf gehören, bleiben geschützt und sagen es.
+- **Eigene Worte:** Wer etwas bekommen soll, fragt selbst danach und sagt, wo man es findet (`reminder` im Ziel). Fehlt der Text, bildet der Server einen Satz und nimmt die Fundorte aus `ItemSources`. Andere Beteiligte sprechen diesen Satz nicht.
+- **Knotenprüfung:** Wer das Fenster schliesst, hat nichts gezeigt. Das steht neu als Hinweis da, und die Figur fragt beim nächsten Gespräch wieder. Nach einem falschen Griff sagt sie deutlich, dass sie den Knoten nochmals sehen will (`practice_text`).
+- Folgen: `tools/world/make_world.py` kennt die Schicht nicht. Das Skript ist seit den Gegenden (E-134) veraltet und würde neuere Werte überschreiben, darum nur noch die `.tres` bearbeiten.
+
+## E-153: Die Karte findet man im Estrich, Bauaufträge brauchen ein eigenes Grundstück
+
+- Datum: 2026-12-29
+- Anlass (Entwickler, dritte Liste aus dem Spieltest): Die Karte soll man erst öffnen können, wenn man sie im Estrich gefunden hat. Die Eule bot «Knotenkunde» schon vor dem gemeinsamen Feuer an. «Bau eine Feuerstelle» kam, bevor man ein Grundstück hatte. Wer für Ayla spielt, soll Gesellschaft bekommen.
+- **Karte:** eigener Gegenstand neben dem Lagerbuch, eigenes Ziel in `main_1_1`. Vorher bleibt die Karte zu und das Spiel sagt, wo man suchen kann (`TutorialConfig.map_quest`, `map_step`). Die Minikarte bleibt, sie führt ja ins Dorf. Wer die Aufgabe in einem alten Spielstand schon erledigt hat, hat die Karte.
+- **Knotenkunde** erst nach «Feuer im Kamin».
+- **Bauaufträge:** `QuestData.needs_own_plot`. Geprüft an einer Stelle (`HomeService.can_accept`) für Server und «!» über den Köpfen. Beim Abstecken beginnt, was darauf gewartet hat.
+- **Feuerstelle:** Aus `main_2_3` wird die Nebenaufgabe `side_feuerstelle`. Sonst hinge die ganze Geschichte an einem Grundstück. Kapitel 2 endet mit 2.2, den Kompass gibt es bei 3.1. `QuestLog.RENAMED` übersetzt alte Spielstände.
+- **Ayla:** `StoryPresence.starts_within`: Jemand kommt erst dazu, wenn man selbst in der Nähe ist. So verschwindet Ayla nicht vor den Augen aus der Lagerküche.
+
+## E-154: 25 Aufgaben für die Leute im Tal, bevor die Welt aufgeht
+
+- Datum: 2026-12-29
+- Anlass (Entwickler, dritte Liste aus dem Spieltest): Die Geschichte soll länger werden, bevor alles aufgeht: Milch und Wolle holen und sicher noch 20 solche Aufgaben im «Lindenwald».
+- **Annahme:** Einen Lindenwald gibt es im Spiel nicht. Gemeint ist die Gegend um Lindwil und den Fuchsenwald, also das Tannental.
+- **Entscheid:** fünf Runden mit je fünf Aufgaben zwischen «Feuer im Kamin» und «Bereit fürs Abenteuer». Innerhalb einer Runde ist die Reihenfolge frei. So hat man Auswahl, ohne dass 25 Aufgaben auf einmal oben links stehen.
+- Eigene Dateien in `data/quests/start/`, keine Wiederverwendung der guten Taten: Die bleiben wiederholbar am Brett. Orte und Arbeitsstellen sind dieselben (`TaskSpot` zeigt sie wieder, sobald eine Aufgabe sie braucht).
+- **Alte Spielstände:** Wer schon bei 1.5 oder weiter ist, bekommt die Aufgaben nicht. Der Server schaut dafür neu über mehrere Aufgaben hinweg (`_story_after`).
+- Beginnen mehrere Aufgaben gleichzeitig, kommt eine Meldung mit einer Liste statt fünf Fenster.
+
+## E-155: Gebaut wird nur auf eigenem Grund, ein zweites Eigenheim als Ziel
+
+- Datum: 2026-12-29
+- Anlass (Entwickler, dritte Liste aus dem Spieltest): Bauen soll nur auf dem eigenen Grundstück und auf dem Gelände des eigenen Vereins gehen. Wer ein Grundstück auf der höchsten Stufe hat, darf ein zweites abstecken, es kostet anfangs fünfmal so viel.
+- **Entscheid:** Löst E-096 («überall, wo Platz ist») und den Teil «öffentliches Land» von E-098 ab. Die Regel steht an einer Stelle (`BuildRules._check_owners`) und gilt für Vorschau und Server.
+- **Ausnahmen:** Lagerbauten im eigenen Lager, das Baumhaus (es hat feste Bäume und passt auf kein Grundstück), gemeinsame Bauten des Tals. Grundstücke und Lager steckt man weiter überall ab.
+- **Zweites Grundstück:** `max_home_plots` und `next_plot_factor` in `homes.tres`. «Höchste Stufe» heisst: alle Geschosse freigeschaltet. Beim Aufgeben gibt es den Anteil von dem zurück, was bezahlt wurde (`paid` im Grundstück). Ein Umzug nennt das Grundstück, das umziehen soll.
+- Der Haken «Für die Abteilung bauen» ist weg: Wem ein Bau gehört, sagt der Boden darunter.
+- Folgen: Was in alten Spielständen auf freiem Land steht, bleibt stehen und lässt sich abbauen.
+
+## E-156: Der Materiallagerplatz zieht mit dem Pfadiheim um
+
+- Datum: 2026-12-29
+- Anlass (Entwickler, dritte Liste aus dem Spieltest): Der «Lagerplatz» der Abteilung soll «Materiallagerplatz» heissen und nach dem Bau des Vereinsheim-Platzes dorthin verschoben werden.
+- **Entscheid:** Vor dem Pfadiheim wählt die Leitung wie bisher einen Platz auf der Abteilungswiese. Sobald das Pfadiheim abgesteckt ist, gilt nur noch die Vereinskiste an seinem Gartentor, und der Platz auf der Wiese wird frei (`DepartmentRegistry.move_storage_to_home`). Das Material gehört zur Abteilung, nicht zum Ort, und kommt darum ohne Schritt mit.
+- **Bauten auf der Wiese** reisst das Spiel nicht ab: Eine gemeinsam gebaute Waldhütte soll nicht ungefragt verschwinden. Sie bleiben stehen, bis die Abteilung sie abbaut. So lange kann niemand sonst den Platz wählen.
+- Der Lagerplatz eines Lagers (Zelte, Feuerstelle) heisst weiter «Lagerplatz».
+- Folgen: Ältere Spielstände ziehen im Server-Takt von selbst um.
+
+## E-157: Unterschriften im Pfadi-Pass, alle beginnen in der Wolfstufe
+
+- Datum: 2026-12-29
+- Anlass (Entwickler, dritte Liste aus dem Spieltest): Fragen soll man nicht einfach im Pass beantworten, sondern bei einer Figur, die unterschreibt. Man löst nur die Abzeichen der eigenen Stufe und steigt auf, wenn alles gelöst ist.
+- **Unterschriften:** Jede der 112 Fragen hat eine Fachperson (`KnowledgeData.examiner`), 13 Figuren, die von Anfang an im Tal sind. Der Pass zeigt «Zu wem?» mit Ort und Zeiger, das Gespräch stellt die Fragen nacheinander und zeigt nach der richtigen Antwort die Erklärung.
+- **Stufen:** `Progression.stage`, am Anfang «wolf». Abzeichen höherer Stufen gibt es erst nach dem Aufstieg. Löst den Satz «Keine Stufe ist gesperrt» aus E-075 ab.
+- **«Alles gelöst»** heisst: alle 27 Abzeichen der Wolfstufe (danach je 28). Der Anteil ist ein Wert (`stage_up_share`), falls das im Spieltest zu lang wird.
+- **Zähler laufen immer mit.** Sonst müsste man dieselben Beeren pro Stufe neu pflücken, und nichts soll verfallen.
+- Folgen: Alte Spielstände beginnen in der Wolfstufe, verdiente Abzeichen und beantwortete Fragen bleiben. Die Uniform bleibt frei wählbar (E-137).
+
+## E-158: Rondo, Spielen mit Griffen und Lieder-Import
+
+- Datum: 2026-12-29
+- Anlass (Entwickler, dritte Liste aus dem Spieltest): Das Rondo soll man finden oder kaufen, sobald man die Lieder kann. Dann spielt man wie auf einer echten Gitarre. Lieder und Griffe kommen später als Scans.
+- **Zwei Modi:** Der bisherige bleibt unverändert als «Einfach». «Mit Griffen» hat sechs Saiten, wählbare Griffe, Zupfen und Anschlagen.
+- **90 % gilt als gelernt**, 60 % bleibt «gelungen» für Aufgaben. Sonst würde die Hauptgeschichte (Lied im Kapitel 7) plötzlich viel schwerer. `songs_learned` wird jetzt immer neu gezählt statt hochgezählt.
+- **Freischalten über Daten:** `ItemData.needs_stat` und `QuestData.needs_item`, geprüft auf dem Server. Damit lassen sich später auch andere Gegenstände freispielen.
+- **Quelle der Lieder sind Textdateien** (`tools/songs/`), angelehnt an ChordPro, das viele Liederprogramme kennen. Das Werkzeug prüft Griffe rechnerisch und schreibt nur, wenn alles stimmt. Es ersetzt `tools/data/make_song_data.py`; die fünf Melodien sind unverändert übernommen.
+- **Rechte:** Ohne `source` und `rights` kein Import. Scans bleiben ausserhalb des Repositorys.
+- Folgen: Vier neue Saitenklänge (gerechnet). Neue Lieder brauchen keinen Code.
+
 ## E-159: Touch-Steuerung drückt dieselben Aktionen wie Tasten
 
 - Datum: 2026-12-29
@@ -1986,3 +2055,13 @@ Vorlage für neue Einträge:
 - **Nur auf Handy und Tablet** (`mobile_only`), am PC mit `-- --touch`. Auf Android ist es der erste Start, auch auf Geräten ohne Vulkan (vorher «Mittel» oder «Niedrig»).
 - Alternativen: «Niedrig» nehmen (volle Auflösung, 60 Bilder); «Mittel» senken (trifft auch PCs).
 - Folgen: auf dem S23 nachmessen, dann Schritt T2 der Touch-Steuerung.
+
+## E-161: Frage nach dem gedruckten Rondo im Profil
+
+- Datum: 2026-12-30
+- Entscheid (Entwickler): Beim Erstellen des Profils muss man angeben, ob man das Liederbuch «Rondo» als gedrucktes Buch besitzt. Der Entwickler bezeichnet die Lieder, die es nur damit gibt.
+- **Pflichtfrage als letzter Schritt** beim Gestalten der Figur. Ältere Profile werden beim nächsten Start einmal gefragt. Ohne Antwort (z. B. Start mit `--solo`) gilt «Nein».
+- **Selbstauskunft:** Das Spiel kann den Besitz nicht prüfen. Die Antwort steht nur im Profil dieses Computers und geht mit jedem gespielten Lied an den Server, der sie prüft, aber nicht speichert.
+- **`license` ist Pflicht für Lieder im Rondo** (`buch` oder `frei`), damit kein geschütztes Lied aus Versehen offen bleibt. Grundlieder sind immer frei, weil die Geschichte sie braucht.
+- Offen: Die Sperre ersetzt keine Erlaubnis der Rechteinhaber, denn die Lieder stecken in jeder Kopie des Spiels. Vor einer Veröffentlichung mit Verlag und SUISA klären.
+- Alternativen: Code aus dem Buch eintippen (gibt es im Rondo nicht); geschützte Lieder gar nicht mitliefern, sondern jede Person importiert sie selbst (bleibt möglich, falls die Erlaubnis fehlt).

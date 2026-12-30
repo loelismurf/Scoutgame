@@ -1,4 +1,4 @@
-# Ein Lagerplatz auf der Abteilungswiese. Die Leitung einer Abteilung wählt ihn hier aus; danach weht
+# Ein Materiallagerplatz auf der Abteilungswiese, bis die Abteilung ein Pfadiheim hat. Die Leitung wählt ihn hier aus; danach weht
 # am Mast die Fahne in den Krawattenfarben der Abteilung, und das Schild zeigt ihren Namen.
 # Ob die Wahl gilt (Rolle, Platz frei), entscheidet der Server (DepartmentRegistry.request_choose_plot).
 class_name GuildPlot
@@ -33,10 +33,10 @@ func refresh() -> void:
 	_chest.set_present(not owner.is_empty())
 	if owner.is_empty():
 		_sign_label.text = tr("%s\nfrei") % plot_name
-		_interactable.prompt_text = tr("Als Lagerplatz wählen")
+		_interactable.prompt_text = tr("Als Materiallagerplatz wählen")
 		return
 	_sign_label.text = "%s\n%s" % [plot_name, owner.get("name", "")]
-	_interactable.prompt_text = tr("Lagerplatz von %s") % owner.get("name", "")
+	_interactable.prompt_text = tr("Materiallagerplatz von %s") % owner.get("name", "")
 	var ties: Array = owner.get("tie_colors", [0, 1])
 	_flag_top.swatch = GameData.logo_parts.swatch_at(ties[0] if ties.size() > 0 else 0)
 	_flag_bottom.swatch = GameData.logo_parts.swatch_at(ties[1] if ties.size() > 1 else 0)

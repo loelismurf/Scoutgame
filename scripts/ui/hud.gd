@@ -11,6 +11,7 @@ extends CanvasLayer
 ## Abstand der Meldungen zur Minikarte und, wenn sie ausgeblendet ist, zum unteren Rand (Bildpunkte).
 const NOTIFICATION_GAP: float = 12.0
 const NOTIFICATION_BOTTOM: float = 90.0
+const TUTORIAL: TutorialConfig = preload("res://data/balancing/tutorial.tres")
 ## So weit unter dem oberen Rand steht die Karte mit Anfragen anderer Personen.
 const ASK_TOP: float = 96.0
 ## Bildrate, Uhrzeit und Energie oben rechts: Abstand zum Rand und Höhe der Zeile mit der Bildrate.
@@ -66,6 +67,7 @@ var _project_panel: ProjectPanel
 var _group_panel: GroupPanel
 var _look_panel: LookPanel
 var _sound_panel: SoundPanel
+var _songbook_panel: SongbookPanel
 var _archery_panel: ArcheryPanel
 var _song_panel: SongPanel
 var _home_panel: HomePanel
@@ -221,7 +223,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("toggle_profile"):
 		_toggle_panel(_profile_panel)
 	elif event.is_action_pressed("toggle_map"):
-		_toggle_panel(_map_panel)
+		_toggle_map()
 	elif event.is_action_pressed("toggle_minimap"):
 		Graphics.set_show_minimap(not Graphics.show_minimap)
 	elif event.is_action_pressed("toggle_free_look") and (_is_free_look or (_open_panel == null and not player.is_building())):
@@ -353,6 +355,9 @@ func _add_minigame_panels() -> void:
 	_sound_panel = SoundPanel.new()
 	_sound_panel.name = "SoundPanel"
 	menus.add_child(_sound_panel)
+	_songbook_panel = SongbookPanel.new()
+	_songbook_panel.name = "SongbookPanel"
+	menus.add_child(_songbook_panel)
 	_add_bottom_panels()
 	_home_panel = HomePanel.new()
 	_home_panel.name = "HomePanel"
@@ -387,7 +392,9 @@ func _add_minigame_panels() -> void:
 	_home_panel.demolish_chosen.connect(func() -> void:
 		close_panel()
 		_home_placer().start_demolish())
-	_home_panel.move_chosen.connect(_on_building_chosen)
+	_home_panel.move_chosen.connect(func(plot: HomePlot) -> void:
+		close_panel()
+		_home_placer().start_stake(plot.data(), plot))
 	_home_panel.objects_chosen.connect(func() -> void:
 		close_panel()
 		open_panel(_build_menu_panel))
@@ -410,12 +417,13 @@ func _add_minigame_panels() -> void:
 	_connect_submenu(_settings_panel, _settings_panel.graphics_requested, _graphics_panel)
 	_connect_submenu(_settings_panel, _settings_panel.sound_requested, _sound_panel)
 	_connect_submenu(_settings_panel, _settings_panel.accessibility_requested, _accessibility_panel)
+	_connect_submenu(_settings_panel, _settings_panel.songbook_requested, _songbook_panel)
 	_pause_menu_panel.feedback_requested.connect(open_panel.bind(_feedback_panel))
 	_pause_menu_panel.album_requested.connect(open_panel.bind(_album_panel))
 	_pause_menu_panel.guide_requested.connect(open_panel.bind(_guide_panel))
 	_pause_menu_panel.look_requested.connect(open_panel.bind(_look_panel))
 	for panel: MenuPanel in [_knot_panel, _lesson_panel, _handbook_panel, _guide_panel, _fire_panel, _map_panel, _camp_panel, _open_camp_panel, _guild_panel, _project_panel, _group_panel,
-			_look_panel, _sound_panel, _song_panel, _archery_panel, _home_panel, _book_panel, _chest_panel, _stable_panel, _controls_panel, _settings_panel, _album_panel, _accessibility_panel, _feedback_panel]:
+			_look_panel, _sound_panel, _song_panel, _archery_panel, _home_panel, _book_panel, _chest_panel, _stable_panel, _controls_panel, _settings_panel, _album_panel, _accessibility_panel, _songbook_panel, _feedback_panel]:
 		panel.close_requested.connect(close_panel)
 	Events.songs_requested.connect(func() -> void:
 		_song_panel.take_guitar(player)
@@ -516,7 +524,7 @@ func _add_minimap() -> void:
 	_minimap = minimap
 	minimap.name = "Minimap"
 	_fps_label.get_parent().add_child(minimap)
-	minimap.map_requested.connect(func() -> void: open_panel(_map_panel))
+	minimap.map_requested.connect(_toggle_map)
 
 
 # Am PC unten rechts, mit Touch kleiner oben rechts: Unten liegen dort die Knöpfe (TouchControls).
@@ -619,6 +627,15 @@ func _toggle_panel(panel: MenuPanel) -> void:
 		open_panel(panel)
 
 
+# Die Karte liegt am Anfang noch im Estrich (TutorialConfig.map_quest).
+func _toggle_map() -> void:
+	var state: PlayerState = Client.get_state()
+	if state != null and not TUTORIAL.has_map(state.quest_log):
+		Events.system_message.emit(tr(TUTORIAL.no_map_message))
+		return
+	_toggle_panel(_map_panel)
+
+
 func _update_prompt() -> void:
 	if _is_free_look:
 		_prompt_label.visible = true
@@ -684,5 +701,5 @@ func _on_building_chosen(building: BuildingData) -> void:
 	if building is HomePlotData:
 		_home_placer().start_stake(building as HomePlotData)
 		return
-	(player.get_node("BuildPlacer") as BuildPlacer).start(building, _build_menu_panel.for_department)
+	(player.get_node("BuildPlacer") as BuildPlacer).start(building)
 

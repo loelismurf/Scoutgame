@@ -46,8 +46,22 @@ extends Resource
 ## So genau muss man treffen: gut und noch gezählt (Sekunden daneben).
 @export_range(0.02, 0.5, 0.01, "suffix:s") var hit_window: float = 0.17
 @export_range(0.02, 0.5, 0.01, "suffix:s") var perfect_window: float = 0.07
-## Anteil getroffener Töne, ab dem ein Lied gelungen ist.
+## Anteil getroffener Töne, ab dem ein Lied gelungen ist (zählt für Aufgaben).
 @export_range(0.1, 1.0, 0.05) var song_done_from: float = 0.6
+## Anteil getroffener Töne, ab dem man ein Lied kann (zählt als gelernt, z. B. für das Rondo und Abzeichen).
+@export_range(0.1, 1.0, 0.05) var song_learned_from: float = 0.9
+## Dieses Liederbuch braucht es, um mit Griffen zu spielen. Wann es zu haben ist, steht beim Gegenstand (needs_stat).
+@export var songbook: ItemData
+## Mit Griffen gibt es so viel mal mehr Erfahrung.
+@export_range(1.0, 5.0, 0.1) var advanced_xp_factor: float = 1.5
+## Beim Anschlagen aller Saiten klingen sie so kurz nacheinander.
+@export_range(0.0, 0.2, 0.005, "suffix:s") var strum_spread: float = 0.02
+## Mit der Maus über so viele Saiten streichen gilt als Anschlag aller Saiten.
+@export_range(2, 6) var strum_strings: int = 4
+## So viele Griffe liegen beim freien Spielen bereit (die ersten aus tools/songs/griffe.txt).
+@export_range(1, 8) var free_chords: int = 8
+## So viel leiser spielt die Melodie mit, wenn man die Griffe spielt.
+@export_range(-40.0, 0.0, 1.0, "suffix:dB") var melody_db: float = -9.0
 
 
 func points_for(offset: Vector2) -> int:

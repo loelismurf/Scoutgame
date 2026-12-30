@@ -23,9 +23,9 @@ const AT_HOME: int = 4
 ## Hinweis, wenn kein solcher Platz in der Nähe ist, z. B. «Ein Baumhaus braucht einen Baumhaus-Baum.».
 @export var anchor_hint: String = ""
 
-## Wofür das ist: überall im Land (bleibt stehen), als Lagerbau (nur beim eigenen Lager, wird am Schluss abgebaut) und/oder
+## Wofür das ist: auf eigenem Grund (bleibt stehen), als Lagerbau (nur beim eigenen Lager, wird am Schluss abgebaut) und/oder
 ## auf dem eigenen Grundstück oder dem Platz der eigenen Abteilung.
-@export_flags("Überall", "Im Lager", "Beim Heim") var allowed_in: int = IN_THE_OPEN
+@export_flags("Auf eigenem Grund", "Im Lager", "Beim Heim") var allowed_in: int = IN_THE_OPEN
 ## Das ist der Lagerplatz selbst (CampSite).
 @export var is_camp_site: bool = false
 

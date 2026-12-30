@@ -1,5 +1,5 @@
 # Quest-Tagebuch (Taste J). Von oben nach unten:
-# – «Zuerst: Start-Quests»: was man am Anfang der Reihe nach macht (die Ausbildung, TutorialConfig), als nummerierte Liste.
+# – «Zuerst: Start-Quests»: was man am Anfang macht, teils mehrere gleichzeitig (die Ausbildung, TutorialConfig), als nummerierte Liste.
 #   Auch was noch kommt, steht schon da (QuestData.summary). Ist alles erledigt, verschwindet der Abschnitt.
 # – «Hauptgeschichte» und «Allgemeine Quests»: was gerade läuft, mit erledigten Schritten und dem aktuellen Ziel.
 # – die erlebten Geschichten der endlosen Geschichte und die abgeschlossenen Quests.
@@ -93,7 +93,7 @@ func _add_heading(title: String, hint: String) -> void:
 # Alles, was man zuerst machen muss: erledigt ✓, jetzt dran (mit allen Schritten) und was danach kommt.
 func _add_start_quests(quest_ids: Array[String], quest_log: QuestLog) -> void:
 	var done: int = quest_ids.filter(quest_log.is_completed).size()
-	_add_heading(tr("Zuerst: Start-Quests (%d von %d)") % [done, quest_ids.size()], "Mach diese der Reihe nach. Danach steht dir das ganze Tal offen.")
+	_add_heading(tr("Zuerst: Start-Quests (%d von %d)") % [done, quest_ids.size()], "Von oben nach unten. Was gleichzeitig läuft, machst du in beliebiger Reihenfolge. Danach steht dir die ganze Welt offen.")
 	for index: int in quest_ids.size():
 		var quest: QuestData = GameData.get_quest(quest_ids[index])
 		var title: String = "%d. %s" % [index + 1, tr(quest.title)]

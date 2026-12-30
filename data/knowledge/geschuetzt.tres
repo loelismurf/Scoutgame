@@ -9,3 +9,4 @@ question = "Du findest eine geschützte Blume. Was tust du?"
 answers = Array[String](["Einen kleinen Strauss pflücken", "Anschauen, vielleicht fotografieren, stehen lassen", "Sie ausgraben und im Garten einpflanzen"])
 correct = 1
 explanation = "Geschützte Pflanzen darf man weder pflücken noch ausgraben."
+examiner = "npc_rueegg"

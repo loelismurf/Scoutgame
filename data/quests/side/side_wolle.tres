@@ -9,12 +9,14 @@
 [sub_resource type="Resource" id="Objective_0"]
 script = ExtResource("collect")
 description = "Schere die Schafe: 4 Wolle"
+reminder = "Ich stricke Decken für eure Lagernächte. Dafür fehlen mir noch 4 Wolle. Die Schafe beim Gatter auf der Alp Sonnenegg sind dick genug zum Scheren."
 item = ExtResource("i_wolle")
 amount = 4
 
 [sub_resource type="Resource" id="Objective_1"]
 script = ExtResource("deliver")
 description = "Bring die Wolle zu Vreni in Lindwil"
+reminder = "Ich stricke Decken für eure Lagernächte. Dafür fehlen mir noch 4 Wolle. Die Schafe beim Gatter auf der Alp Sonnenegg sind dick genug zum Scheren."
 item = ExtResource("i_wolle")
 amount = 4
 npc_id = "npc_vreni"

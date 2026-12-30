@@ -9,3 +9,4 @@ question = "Welche der folgenden ist eine Weltreligion?"
 answers = Array[String](["Die Astronomie", "Der Föhn", "Der Buddhismus"])
 correct = 2
 explanation = "Zu den grossen Religionen zählen Christentum, Islam, Hinduismus, Buddhismus und Judentum."
+examiner = "npc_innkeeper"

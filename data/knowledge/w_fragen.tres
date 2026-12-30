@@ -9,3 +9,4 @@ question = "Welche Fragen beantwortet eine gute Meldung?"
 answers = Array[String](["Nur warum", "Wie viele Wörter sie hat", "Wer, was, wo, wann, wie und warum"])
 correct = 2
 explanation = "Das Wichtigste steht zuerst."
+examiner = "npc_gubler"

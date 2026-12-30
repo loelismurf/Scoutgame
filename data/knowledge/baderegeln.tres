@@ -9,3 +9,4 @@ question = "Welche Baderegel ist richtig?"
 answers = Array[String](["Mit vollem Bauch sofort losschwimmen", "Nie überhitzt ins Wasser springen und nie allein weit hinausschwimmen", "In trübe Gewässer einen Kopfsprung machen"])
 correct = 1
 explanation = "Unbekanntes Gewässer kann Hindernisse verbergen."
+examiner = "npc_boat_renter"

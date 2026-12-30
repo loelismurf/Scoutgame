@@ -9,3 +9,4 @@ question = "Wo steht die Sonne, damit dein Porträt gut beleuchtet ist?"
 answers = Array[String](["Direkt hinter der Person", "Schräg hinter dir", "Es muss dunkel sein"])
 correct = 1
 explanation = "Gegen die Sonne wird das Gesicht dunkel. Als Scherenschnitt kann das aber schön sein."
+examiner = "npc_imhof"

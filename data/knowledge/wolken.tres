@@ -9,3 +9,4 @@ question = "Eine Wolke türmt sich hoch auf und sieht oben aus wie ein Amboss. W
 answers = Array[String](["Tagelang schönes Wetter", "Nebel am Morgen", "Ein Gewitter"])
 correct = 2
 explanation = "Das ist ein Kumulonimbus."
+examiner = "npc_boat_renter"

@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="interact"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("interact")
+description = "Miste den Stall aus"
+reminder = "Der Mist muss raus, bevor die Kühe heimkommen. Der Haufen liegt gleich beim Stall."
+interaction_id = "farm_misten"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("interact")
+description = "Leg frisches Heu bereit"
+reminder = "Das ging ja flott. Jetzt noch frisches Heu, es liegt neben dem Stall."
+interaction_id = "farm_heu"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("talk")
+description = "Sag Bauer Zbinden Bescheid"
+npc_id = "npc_zbinden_father"
+
+[resource]
+script = ExtResource("quest")
+id = "start_stall"
+title = "Hände aus dem Sack im Stall"
+description = "Auf der Alp gibt es immer etwas zu tun."
+summary = "Miste auf der Alp Sonnenegg den Stall und leg frisches Heu bereit."
+category = "side"
+offer_text = "Auf der Alp Sonnenegg fehlen Hände: Der Stall will gemistet sein, und die Tiere brauchen Heu."
+completion_text = "Du packst an, das gefällt mir! Komm wieder, wann immer du magst."
+required_quests = Array[String](["start_kraeuter", "start_paket", "start_mauer", "start_ofenholz", "start_znueni"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
+auto_start = true
+reward_xp = 40
+reward_skills = Array[String](["natur", "handwerk"])
+reward_batzen = 12

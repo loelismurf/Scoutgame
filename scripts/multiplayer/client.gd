@@ -196,11 +196,12 @@ func craft(recipe_id: String) -> void:
 		_finish(&"craft", Server.request_craft(Server.LOCAL_PLAYER_ID, recipe_id).ok, recipe_id)
 
 
-func build(building_id: String, placement: Transform3D, for_department: bool = false) -> void:
+## moving: Objekt-ID des Grundstücks, das umziehen soll (leer = nichts zieht um, oder der Server findet es selbst).
+func build(building_id: String, placement: Transform3D, moving: String = "") -> void:
 	if is_remote():
-		_rpc_build.rpc_id(1, building_id, placement.basis, WorldPosition.of(placement.origin).pack(), _own_position(), for_department)
+		_rpc_build.rpc_id(1, building_id, placement.basis, WorldPosition.of(placement.origin).pack(), _own_position(), moving)
 	else:
-		_finish(&"build", Server.request_build(Server.LOCAL_PLAYER_ID, building_id, placement, for_department).ok,
+		_finish(&"build", Server.request_build(Server.LOCAL_PLAYER_ID, building_id, placement, null, moving).ok,
 			building_id)
 
 
@@ -278,7 +279,12 @@ func mark_map(place: Vector2) -> void:
 	_simple_action(&"map_mark", [WorldPosition.of_flat(place).pack()])
 
 
-## Wissensfrage aus dem Pfadi-Pass beantworten: Nummer der gewählten Antwort.
+## In die nächste Stufe aufsteigen (Knopf im Pfadi-Pass).
+func rise_stage() -> void:
+	_simple_action(&"rise_stage", [])
+
+
+## Wissensfrage bei der Figur beantworten, die sie abnimmt: Nummer der gewählten Antwort.
 func answer(question_id: String, choice: int) -> void:
 	_simple_action(&"answer", [question_id, choice])
 
@@ -293,9 +299,10 @@ func archery(hits: PackedVector2Array) -> void:
 	_simple_action(&"archery", [hits])
 
 
-## Ein Lied gespielt: so viele Töne getroffen.
-func song(song_id: String, hit_count: int) -> void:
-	_simple_action(&"song", [song_id, hit_count])
+## Ein Lied gespielt: so viele Töne getroffen. with_chords = mit Griffen aus dem Rondo.
+## Die Antwort aus dem Profil, ob man das gedruckte Rondo besitzt, geht jedes Mal mit. Der Server speichert sie nicht.
+func song(song_id: String, hit_count: int, with_chords: bool = false) -> void:
+	_simple_action(&"song", [song_id, hit_count, with_chords, ClientProfile.owns_rondo()])
 
 
 ## Lager planen und starten (Lagerplanungs-Tafel): action = select, block, suggest, start, cancel,
@@ -519,8 +526,8 @@ func _rpc_craft(recipe_id: String, reported_position: PackedFloat64Array) -> voi
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _rpc_build(building_id: String, turn: Basis, place: PackedFloat64Array, reported_position: PackedFloat64Array, for_department: bool) -> void:
-	handle_build(_sender(), building_id, turn, WorldPosition.from_list(place), WorldPosition.from_list(reported_position), for_department)
+func _rpc_build(building_id: String, turn: Basis, place: PackedFloat64Array, reported_position: PackedFloat64Array, moving: String) -> void:
+	handle_build(_sender(), building_id, turn, WorldPosition.from_list(place), WorldPosition.from_list(reported_position), moving)
 
 
 ## Kleinere Anfragen (Rasten, Essen, Laden, Brett) teilen sich einen RPC. Der Server prüft die Werte
@@ -764,7 +771,7 @@ func _run_action(player_id: int, action: StringName, args: Array) -> RequestResu
 			if args.size() != 2 or not args[0] is String or not args[1] is String or (args[1] as String).length() > GameData.chat.max_length:
 				return refused
 			match String(args[0]):
-				"home": return Server.travel.request_home(player_id)
+				"home": return Server.travel.request_home(player_id, (args[1] as String).to_int())
 				"village": return Server.travel.request_village(player_id)
 				"visit": return Server.travel.request_visit(player_id, args[1])
 				"back": return Server.travel.request_back(player_id)
@@ -772,6 +779,8 @@ func _run_action(player_id: int, action: StringName, args: Array) -> RequestResu
 		&"map_mark":
 			var marked: WorldPosition = WorldPosition.from_list(args[0]) if args.size() == 1 else null
 			return Server.request_mark_map(player_id, Vector2(marked.x, marked.z)) if marked != null else refused
+		&"rise_stage":
+			return Server.request_rise_stage(player_id)
 		&"answer":
 			if args.size() != 2 or not args[0] is String or not args[1] is int:
 				return refused
@@ -784,9 +793,9 @@ func _run_action(player_id: int, action: StringName, args: Array) -> RequestResu
 				return refused
 			return Server.leisure.request_archery(player_id, args[0])
 		&"song":
-			if args.size() != 2 or not args[0] is String or not args[1] is int:
+			if args.size() != 4 or not args[0] is String or not args[1] is int or not args[2] is bool or not args[3] is bool:
 				return refused
-			return Server.leisure.request_song(player_id, args[0], args[1])
+			return Server.leisure.request_song(player_id, args[0], args[1], args[2], args[3])
 		&"camp":
 			if args.size() != 2 or not args[0] is String or not args[1] is Array:
 				return refused
@@ -942,7 +951,7 @@ func _send_talk(peer_id: int, talk_result: TalkResult) -> void:
 		offer_ids.append(quest.id)
 	if peer_id in multiplayer.get_peers():
 		_receive_talk.rpc_id(peer_id, talk_result.npc_id, talk_result.npc_name, talk_result.text, offer_ids,
-			talk_result.shop_id, talk_result.choose_pfadiname, talk_result.companion, talk_result.knot_exam, talk_result.host_id)
+			talk_result.shop_id, talk_result.choose_pfadiname, talk_result.companion, talk_result.knot_exam, talk_result.host_id, talk_result.signs_pass)
 
 
 func handle_accept_quest(peer_id: int, quest_id: String, reported_position: WorldPosition) -> bool:
@@ -975,11 +984,11 @@ func handle_craft(peer_id: int, recipe_id: String, reported_position: WorldPosit
 
 
 func handle_build(peer_id: int, building_id: String, turn: Basis, place: WorldPosition,
-		reported_position: WorldPosition, for_department: bool = false) -> bool:
+		reported_position: WorldPosition, moving: String = "") -> bool:
 	if not _accept_request(peer_id, reported_position):
 		_answer(peer_id, &"build", false, NodePath())
 		return false
-	var ok: bool = place != null and Server.request_build(peer_id, building_id, Transform3D(turn, place.scene()), for_department, place).ok
+	var ok: bool = place != null and Server.request_build(peer_id, building_id, Transform3D(turn, place.scene()), place, moving).ok
 	_answer(peer_id, &"build", ok, NodePath())
 	return ok
 
@@ -1340,11 +1349,12 @@ func _receive_quest_completed(quest_id: String) -> void:
 
 @rpc("authority", "call_remote", "reliable")
 func _receive_talk(npc_id: String, npc_name: String, text: String, offer_ids: PackedStringArray,
-		shop_id: String, choose_pfadiname: bool, companion: String, knot_exam: String, host_id: String) -> void:
+		shop_id: String, choose_pfadiname: bool, companion: String, knot_exam: String, host_id: String, signs_pass: bool) -> void:
 	var talk_result := TalkResult.new()
 	talk_result.knot_exam = knot_exam if GameData.get_knot(knot_exam) != null else ""
 	talk_result.companion = companion
 	talk_result.host_id = host_id
+	talk_result.signs_pass = signs_pass
 	talk_result.shop_id = shop_id
 	talk_result.choose_pfadiname = choose_pfadiname
 	talk_result.npc_id = npc_id

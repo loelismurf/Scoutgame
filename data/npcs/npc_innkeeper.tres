@@ -7,5 +7,6 @@
 script = ExtResource("1_npc_data")
 id = "npc_innkeeper"
 display_name = "Wirt Zur Linde"
+place_text = "im Gasthaus Zur Linde in Lindwil"
 greeting = "Bei mir gibt es Rösti, Most und Neuigkeiten. Die Neuigkeiten sind gratis."
 model = ExtResource("model")

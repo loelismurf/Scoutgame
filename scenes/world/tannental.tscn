@@ -83,6 +83,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/landmarks/gumpe_steine.tscn" id="lm_gumpe_steine"]
 [ext_resource type="PackedScene" path="res://scenes/world/landmarks/rastbank.tscn" id="lm_rastbank"]
 [ext_resource type="PackedScene" path="res://scenes/buildings/camp/shelter.tscn" id="b_shelter"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/task_rondo.tscn" id="task_rondo"]
 [ext_resource type="PackedScene" path="res://scenes/world/landmarks/steinmann.tscn" id="lm_steinmann"]
 [ext_resource type="PackedScene" path="res://scenes/world/landmarks/wegweiser.tscn" id="lm_wegweiser"]
 [ext_resource type="PackedScene" path="res://scenes/world/places/fuchsenrueti.tscn" id="fuchsenrueti"]
@@ -727,6 +728,9 @@ position = Vector3(29, 0, -13.4)
 rotation_degrees = Vector3(0, 170, 0)
 metadata/keep_clear_radius = 4.0
 
+[node name="Rondo" parent="UnterstandFalkenhuegel" instance=ExtResource("task_rondo")]
+position = Vector3(0.82, 0.48, 0.43)
+
 [node name="Nature" type="Node3D" parent="."]
 editor_description = "Einzelne grosse Naturobjekte, von Hand gesetzt (sie halten den Wald um sich frei)."
 
@@ -1097,6 +1101,29 @@ says = "Schön warm, gell? So sassen wir früher jeden Samstag hier."
 guest_seat = NodePath("../Platz")
 
 [node name="Platz" type="Marker3D" parent="Geschichte/EuleAmFeuer"]
+position = Vector3(-0.5, 0, 0)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="AylaAmFeuer" type="Node3D" parent="Geschichte" groups=["snap_to_ground"]]
+editor_description = "Aufgabe side_lagerlied: Wer am Feuer beim Falkennest spielt, bekommt Gesellschaft. Ayla setzt sich auf den Baumstamm neben der Leihgitarre."
+position = Vector3(-7, 0, -10.8)
+rotation_degrees = Vector3(0, 180, 0)
+script = ExtResource("story_presence")
+from_quest = "side_lagerlied"
+until_quest = "side_lagerlied"
+starts_within = 20.0
+lingers_within = 20.0
+replaces_npcs = Array[String](["npc_ayla"])
+
+[node name="Ayla" parent="Geschichte/AylaAmFeuer" node_paths=PackedStringArray("guest_seat") instance=ExtResource("10_npc") groups=["snap_to_ground"]]
+position = Vector3(0.5, 0, 0)
+data = ExtResource("46_ayla")
+use_schedule = false
+pose = &"sit_bench"
+says = "Spiel ruhig weiter, ich höre dir gerne zu."
+guest_seat = NodePath("../Platz")
+
+[node name="Platz" type="Marker3D" parent="Geschichte/AylaAmFeuer"]
 position = Vector3(-0.5, 0, 0)
 rotation_degrees = Vector3(0, 180, 0)
 

@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/collect_objective.gd" id="collect"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/deliver_objective.gd" id="deliver"]
+[ext_resource type="Resource" path="res://data/items/ei.tres" id="i_ei"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("collect")
+description = "Sammle auf der Alp Sonnenegg 4 Eier"
+reminder = "Für den Sonntagszopf fehlen mir 4 Eier. Auf der Alp Sonnenegg haben die Hühner drei Nester neben dem Stall. Schau dort einmal hinein!"
+item = ExtResource("i_ei")
+amount = 4
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("deliver")
+description = "Bring Bäcker Gisler die Eier"
+reminder = "Für den Sonntagszopf fehlen mir 4 Eier. Auf der Alp Sonnenegg haben die Hühner drei Nester neben dem Stall. Schau dort einmal hinein!"
+item = ExtResource("i_ei")
+amount = 4
+npc_id = "npc_gisler"
+
+[resource]
+script = ExtResource("quest")
+id = "start_eier"
+title = "Eier für den Sonntagszopf"
+description = "Ohne Eier gibt es keinen Zopf."
+summary = "Sammle auf der Alp Sonnenegg 4 Eier für Bäcker Gisler."
+category = "side"
+offer_text = "Bäcker Gisler will Zopf backen. Die Hühner auf der Alp Sonnenegg legen die besten Eier."
+completion_text = "Kein einziges zerbrochen! Am Sonntag bekommst du ein Stück Zopf."
+required_quests = Array[String](["start_kraeuter", "start_paket", "start_mauer", "start_ofenholz", "start_znueni"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1")])
+auto_start = true
+reward_xp = 40
+reward_skills = Array[String](["natur"])
+reward_batzen = 12

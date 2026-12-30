@@ -7,5 +7,6 @@
 script = ExtResource("1_npc_data")
 id = "npc_boat_renter"
 display_name = "Bootsverleiher"
+place_text = "am See, beim Bootsverleih"
 greeting = "Bei Sonne sind alle Boote draussen. Schwimmweste nicht vergessen – auch wenn du gut schwimmst."
 model = ExtResource("model")

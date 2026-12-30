@@ -9,3 +9,4 @@ question = "Mit welcher Hand begrüssen sich Pfadis?"
 answers = Array[String](["Mit der rechten", "Mit beiden gleichzeitig", "Mit der linken"])
 correct = 2
 explanation = "Die linke Hand liegt auf der Seite des Herzens. Sie gilt als Zeichen von Vertrauen."
+examiner = "npc_eule"

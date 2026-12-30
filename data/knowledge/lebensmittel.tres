@@ -9,3 +9,4 @@ question = "Wie lagerst du im Lager Milch und Käse?"
 answers = Array[String](["In der Sonne", "Kühl, im Schatten und gut verschlossen", "Offen neben dem Abfall"])
 correct = 1
 explanation = "Auch vor Tieren sollten Vorräte geschützt sein."
+examiner = "npc_ayla"

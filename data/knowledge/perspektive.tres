@@ -9,3 +9,4 @@ question = "Wie zeichnest du einen Berg, der weit weg ist?"
 answers = Array[String](["Grösser und dunkler", "Kleiner und blasser als das, was nah ist", "Gleich gross wie den Baum daneben"])
 correct = 1
 explanation = "So entsteht auf dem flachen Papier Tiefe."
+examiner = "npc_imhof"

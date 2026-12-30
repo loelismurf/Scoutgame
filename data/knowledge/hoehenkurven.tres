@@ -9,3 +9,4 @@ question = "Die Höhenkurven liegen auf der Karte ganz eng beieinander. Was heis
 answers = Array[String](["Dort ist es flach", "Dort liegt ein See", "Dort ist es steil"])
 correct = 2
 explanation = "Zwischen zwei Kurven liegt immer der gleiche Höhenunterschied, die Äquidistanz."
+examiner = "npc_station_master"

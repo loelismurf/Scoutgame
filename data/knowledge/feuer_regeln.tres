@@ -9,3 +9,4 @@ question = "Es ist seit Wochen trocken und es windet stark. Was machst du mit de
 answers = Array[String](["Ein besonders grosses Feuer machen, damit es nicht ausgeht", "Kein Feuer machen und das Feuerverbot prüfen", "Das Feuer direkt am Waldrand machen"])
 correct = 1
 explanation = "Bei Trockenheit und Wind fliegen Funken weit. Ob Feuer erlaubt ist, sagt dir der Kanton."
+examiner = "npc_rueegg"

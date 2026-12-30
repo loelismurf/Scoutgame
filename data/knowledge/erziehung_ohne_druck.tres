@@ -9,3 +9,4 @@ question = "Ein Wölfli schafft den Knoten nicht. Was hilft?"
 answers = Array[String](["Vor allen ausschimpfen", "Zusammen nochmals langsam probieren und den kleinen Fortschritt loben", "Den Knoten selbst machen und nichts sagen"])
 correct = 1
 explanation = "Lernen soll Spass machen. Jede und jeder hat ein eigenes Tempo."
+examiner = "npc_eule"

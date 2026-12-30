@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/vegetation/tree_pine.glb" id="model"]
+
+[node name="TreeSapling" type="Node3D"]
+editor_description = "Junge Tanne, rund 2,4 m: die Tanne, stark verkleinert. In Ultra steht dafür scan_sapling (data/world/nature_scans.tres)."
+
+[node name="Model" parent="." instance=ExtResource("model")]
+transform = Transform3D(0.175, 0, 0, 0, 0.175, 0, 0, 0, 0.175, 0, 0, 0)

@@ -3,7 +3,8 @@
 #   - zeichnet seinen Rasen selbst, Feld für Feld – wo ein Kellerboden liegt, ist ein Loch mit Erdwänden,
 #   - kennt alle Bauteile (HomePiece), die darauf stehen, und welche Plätze sie belegen (HomeGrid).
 # Der Stand liegt als Meta «project» am Knoten (vom Server gesetzt, gespeichert, an Clients geschickt):
-#   {stage: Ausbaustufe, cells: Kantenlänge in Feldern, name: Schild, village: Dorf-ID oder "", path: [[x, z], …] oder leer, rooms: {Raum-ID: true}}
+#   {stage: Ausbaustufe, cells: Kantenlänge in Feldern, name: Schild, village: Dorf-ID oder "", path: [[x, z], …] oder leer, rooms: {Raum-ID: true},
+#    number: das wievielte des Besitzers, paid: so viel Mal der Grundpreis wurde bezahlt}
 # Die Drehung des Knotens sagt nur, wo das Gartentor ist (−Z). Das Raster liegt immer gleich.
 class_name HomePlot
 extends Node3D
@@ -108,6 +109,11 @@ func get_project() -> Dictionary:
 
 func stage() -> int:
 	return maxi(int(get_project().get("stage", 1)), 1)
+
+
+## Das wievielte Grundstück dieses Besitzers ist das? (für die Reihenfolge, z. B. «/haus 2»)
+func number() -> int:
+	return int(get_project().get("number", 1))
 
 
 ## Fläche in der Welt (x, z).

@@ -9,3 +9,4 @@ question = "Woraus besteht das Morsealphabet?"
 answers = Array[String](["Aus Farben", "Aus kurzen und langen Zeichen", "Aus Zahlen von 1 bis 26"])
 correct = 1
 explanation = "Ein E ist ein einziges kurzes Zeichen, ein T ein einziges langes."
+examiner = "npc_station_master"

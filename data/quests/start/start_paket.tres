@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/quest_data.gd" id="quest"]
+[ext_resource type="Script" path="res://scripts/quests/quest_objective.gd" id="objective"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/talk_objective.gd" id="talk"]
+[ext_resource type="Script" path="res://scripts/quests/objectives/interact_objective.gd" id="interact"]
+
+[sub_resource type="Resource" id="Objective_0"]
+script = ExtResource("talk")
+description = "Frag am Bahnhof nach dem Paket"
+done_text = "Das hier ist für Herrn Huber. Leichter, als es aussieht! Stell es ihm vor die Tür, nördlich vom Dorfplatz."
+npc_id = "npc_station_master"
+
+[sub_resource type="Resource" id="Objective_1"]
+script = ExtResource("interact")
+description = "Stell das Paket vor Herrn Hubers Tür"
+reminder = "Das Paket muss zu Herrn Huber. Sein Haus steht nördlich vom Dorfplatz."
+interaction_id = "huber_tuer"
+
+[sub_resource type="Resource" id="Objective_2"]
+script = ExtResource("talk")
+description = "Melde am Bahnhof, dass das Paket angekommen ist"
+npc_id = "npc_station_master"
+
+[resource]
+script = ExtResource("quest")
+id = "start_paket"
+title = "Ein Paket vom Bahnhof"
+description = "Mit dem Morgenzug ist ein Paket gekommen."
+summary = "Hol am Bahnhof ein Paket und bring es zu Herrn Hubers Tür."
+category = "side"
+offer_text = "Mit dem Morgenzug ist ein Paket für Herrn Huber gekommen. Am Bahnhof weiss man mehr."
+completion_text = "Zugestellt? Auf die Minute, wie bei der Bahn!"
+required_quests = Array[String](["start_backstube", "start_beeren", "start_brunnen", "start_korb", "start_vogelhaus"])
+objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2")])
+auto_start = true
+reward_xp = 35
+reward_skills = Array[String](["orientierung"])
+reward_batzen = 8

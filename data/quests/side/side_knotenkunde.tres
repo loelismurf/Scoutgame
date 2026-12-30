@@ -28,6 +28,7 @@ description = "Zeig der Eule deine Knoten"
 reminder = "Zeig mal, was du gelernt hast! Ich wünsche mir einen Knoten, und du knüpfst ihn – ohne Tipp."
 npc_id = "npc_eule"
 knot_ids = Array[String](["samariterknoten", "achterknoten", "mastwurf"])
+practice_text = "Vorhin hat dein Knoten noch nicht gehalten. Üb ihn an der Knotentafel gleich hier beim Heim und komm wieder. Ich will ihn nochmals sehen, erst dann ist die Aufgabe geschafft."
 
 [sub_resource type="Resource" id="Reward_0"]
 script = ExtResource("5_item_amount")
@@ -44,7 +45,7 @@ giver_npc_id = "npc_eule"
 offer_text = "Ein Pfadi ohne Knoten ist wie ein Zelt ohne Heringe! An der Knotentafel beim Heim kannst du üben. Fang mit dem Samariterknoten an."
 completion_text = "Samariterknoten, Achterknoten, Mastwurf – damit kannst du schon fast alles bauen. Hier, ein Seil zum Üben."
 objectives = Array[ExtResource("2_objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2"), SubResource("Objective_3")])
-required_quests = Array[String](["main_1_3"])
+required_quests = Array[String](["main_1_5"])
 auto_start = false
 repeatable = false
 reward_xp = 60

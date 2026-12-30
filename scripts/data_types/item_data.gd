@@ -42,6 +42,11 @@ extends Resource
 @export_range(1, 9999) var max_stack: int = 99
 ## Kaufpreis in Batzen. 0 = nicht käuflich.
 @export_range(0, 100000) var buy_price: int = 0
+## Erst zu haben (Laden, Aufgabe mit needs_item), wenn dieser Zähler (Progression.get_stat) so hoch ist. Leer = immer.
+@export var needs_stat: String = ""
+@export_range(0, 1000) var needs_stat_amount: int = 0
+## Was der Laden sagt, solange es das noch nicht gibt.
+@export var needs_text: String = ""
 ## Verkaufspreis in Batzen. 0 = nicht verkaufbar.
 @export_range(0, 100000) var sell_price: int = 0
 ## material, food, tool, clothing, decoration

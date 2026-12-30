@@ -101,7 +101,7 @@ func stage_of(spot_id: String) -> int:
 	return maxi(_data_of(spot_id).growth.size() - 1, 0)
 
 
-## Was hier gerade zu tun ist (fällen, zerlegen, abklopfen) oder null.
+## Was hier gerade zu tun ist (fällen, zerlegen, ausgraben) oder null.
 func current_step(spot_id: String) -> HarvestStep:
 	var spot: HarvestSpot = get_spot(spot_id)
 	if spot == null:

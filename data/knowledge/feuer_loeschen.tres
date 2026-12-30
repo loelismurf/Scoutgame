@@ -9,3 +9,4 @@ question = "Wann ist ein Lagerfeuer wirklich gelöscht?"
 answers = Array[String](["Wenn man keine Flammen mehr sieht", "Wenn Asche und Glut nass und kalt sind", "Wenn Laub darüber liegt"])
 correct = 1
 explanation = "Glut kann stundenlang weiterglimmen. Wasser darauf, umrühren und mit dem Handrücken in der Nähe die Wärme prüfen."
+examiner = "npc_ayla"

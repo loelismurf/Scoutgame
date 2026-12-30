@@ -235,6 +235,7 @@ func test_earned_step_appears_on_the_uniform_for_everyone() -> void:
 	assert_true(_sync.accept_look(GUEST, {"uniform": "pfadi", "step_badge": "pfadi_etappe_3"}))
 	var figure := _sync.get_avatar(GUEST).get_node("Visual") as PlayerVisual
 	assert_eq(figure.look.step_badge, "", "Ein Abzeichen kann man sich nicht selbst anziehen")
+	Server.get_state(GUEST).progression.stage = "pfadi"  # als Wölfli gäbe es diese Abzeichen noch nicht (E-157)
 	for step: String in ["pfadi_etappe_1", "pfadi_etappe_2"]:
 		for task: BadgeTask in GameData.get_badge(step).tasks:
 			Server.raise_stat(GUEST, task.stat, task.amount)

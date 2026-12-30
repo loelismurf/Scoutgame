@@ -9,3 +9,4 @@ question = "Jeder Buchstabe ist um eins im Alphabet nach hinten verschoben. Was 
 answers = Array[String](["PFADI", "WOLFI", "LAGER"])
 correct = 0
 explanation = "Q wird zu P, G zu F und so weiter. Solche Schriften benutzte schon Caesar."
+examiner = "npc_eule"

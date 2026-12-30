@@ -9,3 +9,4 @@ question = "Was ist ein Wegkroki?"
 answers = Array[String](["Ein Gebäck für unterwegs", "Eine einfache Skizze des Weges mit den wichtigsten Punkten", "Ein Messgerät für Höhen"])
 correct = 1
 explanation = "Auf ein Kroki gehören Norden, Abzweigungen und auffällige Dinge am Weg."
+examiner = "npc_luca"

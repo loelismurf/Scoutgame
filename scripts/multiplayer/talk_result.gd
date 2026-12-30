@@ -15,6 +15,8 @@ var shop_id: String = ""
 var choose_pfadiname: bool = false
 ## Diesen Knoten soll man der Figur zeigen (KnotData.id, siehe KnotExamObjective). Leer = keinen.
 var knot_exam: String = ""
+## Unterschreibt die Figur jetzt im Pfadi-Pass? Welche Fragen offen sind, rechnet das Dialogfenster selbst aus (PassExam).
+var signs_pass: bool = false
 ## NPC-Begleiter: «come» = Knopf «Komm mit!», «dismiss» = Knopf «Danke, du kannst zurück», sonst leer.
 var companion: String = ""
 ## Leitet die Figur offene Lager? Dann der Gastgeber (das Dialogfenster zeigt «Offene Lager ansehen»).

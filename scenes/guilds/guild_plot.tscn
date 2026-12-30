@@ -109,7 +109,7 @@ font_size = 40
 [node name="Interactable" type="Area3D" parent="Sign"]
 position = Vector3(0, 1, 0.6)
 script = ExtResource("2_interactable")
-prompt_text = "Als Lagerplatz wählen"
+prompt_text = "Als Materiallagerplatz wählen"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Sign/Interactable"]
 shape = SubResource("SphereShape3D_reach")

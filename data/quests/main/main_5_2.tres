@@ -23,6 +23,7 @@ npc_id = "npc_imhof"
 [sub_resource type="Resource" id="Objective_2"]
 script = ExtResource("deliver")
 description = "Bring Rüegg drei Seile zum Prüfen"
+reminder = "An einem Seil hängt später ein Mensch, darum schaue ich genau hin. Bring mir drei Seile zum Prüfen. Aus Brennnesselfasern drehst du sie an der Werkbank."
 item = ExtResource("r_seil")
 npc_id = "npc_rueegg"
 amount = 3

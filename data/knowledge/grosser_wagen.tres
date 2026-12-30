@@ -9,3 +9,4 @@ question = "Aus wie vielen hellen Sternen besteht der Grosse Wagen?"
 answers = Array[String](["Aus sieben", "Aus drei", "Aus zwanzig"])
 correct = 0
 explanation = "Vier Sterne bilden den Kasten, drei die Deichsel."
+examiner = "npc_ayla"

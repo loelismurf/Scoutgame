@@ -9,3 +9,4 @@ question = "Worauf achtest du, bis die Rettung da ist?"
 answers = Array[String](["Ob ihre Schuhe sauber sind", "Ob die Person wach ist und normal atmet", "Ob sie lacht"])
 correct = 1
 explanation = "Bei der Person bleiben, mit ihr reden, sie warm halten."
+examiner = "npc_vreni"
