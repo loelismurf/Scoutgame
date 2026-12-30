@@ -15,13 +15,17 @@ import re
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", ".."))
 CSV_PATH = os.path.join(ROOT, "localization", "texte.csv")
+# Foulard, Krawatte oder Schleifchen: Regeln von Hand, Ergebnis für scripts/ui/tie_words.gd
+TIE_RULES = os.path.join(ROOT, "tools", "i18n", "tie_rules.json")
+TIE_WORDS_PATH = os.path.join(ROOT, "localization", "tie_words.json")
+TIE_WORDS = ["foulard", "krawatte", "schleifchen"]
 LANGUAGES = ["de", "en", "fr", "it"]
 
 # Felder in .tscn/.tres, die angezeigt werden
 TEXT_FIELDS = ["display_name", "description", "reminder", "greeting", "title", "offer_text", "completion_text", "done_title", "done_text", "use_text", "find_text",
                "summary", "text", "captions", "targets", "message", "message_without_fire", "prompt_text", "label_text", "closed_text", "placeholder_text",
                "tooltip_text", "level_names", "rank_titles", "step_texts", "point_labels",
-               "weekday_names", "slot_names", "body_names", "hair_names", "name_hint", "shapes", "patterns", "symbols", "focuses",
+               "weekday_names", "slot_names", "body_names", "gender_names", "hair_names", "name_hint", "shapes", "patterns", "symbols", "focuses",
                "description_snippets", "activity", "say", "says", "pet_text", "work_text", "anchor_hint",
                "gait_names", "fact", "subgroup_terms", "event_titles",
                # Endlose Geschichte (data/story/endless/)
@@ -179,6 +183,51 @@ def from_heim():
     return found
 
 
+def from_ties():
+    """Krawatteneditor: Aufteilungen und Symbole (tie_pattern.gd), Namen und Gruppen der Vorlagen."""
+    found = []
+    with open(os.path.join(ROOT, "scripts", "guilds", "tie_pattern.gd"), encoding="utf-8") as handle:
+        for names in re.findall(r"^const (?:LAYOUTS|SYMBOLS): Array\[String\] = \[(.*)\]$", handle.read(), re.MULTILINE):
+            found += [(value, "!scripts/guilds/tie_pattern.gd") for value in _string_values(names)]
+    with open(os.path.join(ROOT, "data", "guilds", "tie_templates.json"), encoding="utf-8") as handle:
+        for template in json.load(handle):
+            found += [(template[key], "!data/guilds/tie_templates.json") for key in ("name", "group")]
+    return found
+
+
+def write_tie_words(texts):
+    """Jeder Text über die Pfadikrawatte in drei Fassungen. Bricht ab, wenn eine Regel fehlt: Sonst stünde im Spiel ein anderes Wort."""
+    with open(TIE_RULES, encoding="utf-8") as handle:
+        rules = json.load(handle)
+    word = re.compile(r"krawatte|halst[uü]ch|foulard|schleifchen", re.IGNORECASE)
+    result, wrong = {}, []
+    for text in sorted(texts):
+        if text in rules["behalten"] or not word.search(text):
+            continue
+        pieces = [[text, None]]                                # [Stück, Fassungen]; fertige Stücke fasst keine weitere Regel an
+        for rule in rules["regeln"]:
+            new = []
+            for piece, done in pieces:
+                if done is not None:
+                    new.append([piece, done])
+                    continue
+                for index, rest in enumerate(piece.split(rule[0])):
+                    if index:
+                        new.append([rule[0], rule[1:]])
+                    new.append([rest, None])
+            pieces = new
+        versions = ["".join(piece if done is None else done[n] for piece, done in pieces) for n in range(3)]
+        if any(done is None and word.search(piece) for piece, done in pieces):
+            wrong.append(text)
+        result[text] = dict(zip(TIE_WORDS, versions))
+    if wrong:
+        raise SystemExit("Regel fehlt in %s für:\n  %s" % (os.path.relpath(TIE_RULES, ROOT), "\n  ".join(wrong)))
+    with open(TIE_WORDS_PATH, "w", encoding="utf-8", newline="\n") as handle:
+        json.dump(result, handle, ensure_ascii=False, indent=1)
+        handle.write("\n")
+    print("%d Texte über die Krawatte in drei Fassungen" % len(result))
+
+
 def is_text(value):
     if not value.strip() or not re.search(r"[A-Za-zÄÖÜäöü]", value):
         return False
@@ -193,7 +242,7 @@ def is_text(value):
 
 def main():
     texts = {}
-    for value, source in from_code() + from_resources() + from_camp_templates() + from_heim():
+    for value, source in from_code() + from_resources() + from_camp_templates() + from_heim() + from_ties():
         forced = source.startswith("!")
         if forced and value.strip() or is_text(value):
             texts.setdefault(value, source.lstrip("!"))
@@ -213,6 +262,7 @@ def main():
             writer.writerow([key] + values)
     print("%d Texte in %s (%d neu, %d entfernt)" % (len(texts), os.path.relpath(CSV_PATH, ROOT),
                                                    len(set(texts) - set(old)), len(set(old) - set(texts))))
+    write_tie_words(texts)
     update_project(old)
 
 

@@ -557,7 +557,7 @@ func _tour_guilds(state: PlayerState) -> void:
 	Server.departments.request_leave(Server.LOCAL_PLAYER_ID)
 
 
-# Touch-Steuerung (E-147): am Wegkreuz, vor einer Tafel und mit offener Karte. Handyformat: --groesse=1560x720.
+# Touch-Steuerung (E-159): am Wegkreuz, vor einer Tafel und mit offener Karte. Handyformat: --groesse=1560x720.
 func _tour_touch() -> void:
 	Accessibility.settings_path = "user://settings_tour.cfg"
 	InputMode.set_touch(true)

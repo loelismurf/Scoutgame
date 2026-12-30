@@ -12,7 +12,8 @@ uniform vec3 hair_color : source_color = vec3(0.36, 0.21, 0.11);
 uniform float fray : hint_range(0.0, 1.0) = 0.85;
 /** Unterschied zwischen einzelnen Haaren: heller und dunkler als die Haarfarbe. */
 uniform float mixture : hint_range(0.0, 1.0) = 0.45;
-uniform float shine : hint_range(0.0, 1.0) = 0.07;
+/** Nur schwach: Den Glanz machen die einzelnen Haare darüber (human_strands.gdshader), sonst schimmert der Haaransatz grau. */
+uniform float shine : hint_range(0.0, 1.0) = 0.015;
 
 void fragment() {
 	float light = texture(strand_texture, UV).r;
@@ -33,6 +34,5 @@ void fragment() {
 	NORMAL_MAP_DEPTH = 0.7;
 	ROUGHNESS = mix(0.88, 0.70, light);
 	SPECULAR = shine;
-	ANISOTROPY = -0.5;
 	BACKLIGHT = hair_color * 0.22 * (0.3 + 0.7 * COLOR.g);
 }

@@ -1912,7 +1912,59 @@ Vorlage für neue Einträge:
 - **Pro Person ein eigenes Lager am selben Platz:** Jede ist an einer anderen Stelle im Programm. Ein gemeinsames Programm für mehrere wäre eine eigene Aufgabe.
 - Belohnung etwas kleiner als beim selbst geplanten Lager, damit sich Planen lohnt.
 
-## E-147: Touch-Steuerung drückt dieselben Aktionen wie Tasten
+## E-147: Geschlechtswahl ohne Geschlechtsmerkmale, die Figur ist immer angezogen
+
+- Datum: 2026-12-29
+- Wunsch (Entwickler): Körper von Frauen und Männern richtig modellieren, dabei jugendfrei bleiben. Dazu eine Wahl Männlich, Weiblich, Divers.
+- **Entscheid:** Die Wahl gibt es, sie ändert aber nur die Schulterbreite. Brüste und Genitalien werden nicht modelliert, auch nicht unter den Kleidern.
+- **Grund:** Die Spielfigur ist etwa 15 Jahre alt und das Spiel ab 12. Oberteil und Hose oder Rock sind Pflichtplätze, man sähe die Formen also nie. In den
+  Spieldateien wären sie trotzdem.
+- Kleider, Frisuren und Gesichter hängen nicht am Geschlecht. Alte Profile stehen auf «Divers» und sehen gleich aus wie vorher.
+
+## E-148: Hosen aus einem Stück, Röcke mit Schwung, Farben zum Wählen
+
+- Datum: 2026-12-29
+- Anlass (Entwickler): Im Schritt stand ein Stück Stoff heraus, der Rock wirkte wie Karton, es gab zu wenig Hosen.
+- **Ursache Schritt:** Hüfte und Beine waren getrennte Netze, die sich überlappten. Jetzt gehen die Beine ohne Naht aus der Hüfte hervor, und der Stoff fällt vorn gerade.
+- **Rock:** Er fällt von der Hüfte gerade herunter. Eine einzige gefederte Bewegung pro Figur (`ClothSway`), der Shader verformt damit den Saum.
+- **Rock und Beine:** Zuerst folgte jede Stoffhälfte fest ihrem Bein. Beim Gehen gab das vorn eine Stufe, hinten eine Spitze, und Beine kamen durch. Neu hängt
+  der Stoff an der Hüfte, und der Shader legt ihn in jedem Bild neu über beide Beine (`ClothDrape`, `player_clothes.gdshader`).
+- **Radlerhose unter dem Rock:** Die Haut der Beine beginnt erst am halben Oberschenkel, der Rock war innen leer. Die Hose füllt das und hält die Regel «immer angezogen».
+- Alternative: echte Stoffsimulation (`SoftBody3D`). Verworfen: teuer bei vielen Figuren, der Stoff geht leicht durch die Beine, das Ergebnis ist nicht prüfbar.
+- **Farben:** Hosen, Röcke und Gläser sind pro Figur färbbar. Gespeichert wird die Nummer der Farbe, nicht ein freier Farbwert. So kann der Server sie prüfen.
+- Neu: 7 Hosen, 3 Röcke, 5 Brillen, 2 Gürtel, alle gratis. Lilie und Kleeblatt sind eigene Zeichnungen, keine Zeichen eines Verbands.
+
+## E-149: Foulard, Krawatte oder Schleifchen
+
+- Datum: 2026-12-29
+- Entscheid (Entwickler): Beim Gestalten der Figur trägt man immer eine Pfadikrawatte und wählt sein Wort dafür. Es gilt danach im ganzen Spiel.
+- **Umsetzung als Übersetzung:** Alle Texte gehen schon durch `tr()`. Die gewählte Fassung liegt als eigene Übersetzung darüber, die Fenster müssen davon nichts wissen.
+- Artikel und Endungen kommen aus Regeln (`tie_rules.json`), nicht aus blossem Ersetzen: «die Krawatte», «das Foulard».
+- Alternative: ein Platzhalter in jedem Text. Verworfen: Texte wären schwer lesbar, und jeder neue Text bräuchte daran einen Gedanken.
+- Nur auf dem eigenen Rechner: Mitspielende sehen ihr eigenes Wort.
+
+## E-150: Krawatteneditor mit höchstens zwei Mustern, keine Übernahme von pfadikrawatten.ch
+
+- Datum: 2026-12-29
+- Entscheid (Entwickler): Jede Abteilung gestaltet ihre Krawatte frei. Höchstens zwei Muster: eines für alle oder je eines für Teilnehmende und Leitende.
+- **Muster statt Bild:** Aufteilung, Farben, Streifen, Symbol und 512 Malfelder. Der Server prüft jeden Wert, Bilder kann man nicht hochladen (wie beim Logo).
+- **pfadikrawatten.ch:** Der Entwickler wollte die echten Krawatten von dort übernehmen. Das Impressum der Seite verbietet die Verwendung ohne Genehmigung. Darum sind
+  keine Muster von dort im Spiel. Ausgeliefert werden eigene Entwürfe in den Farben der 26 Kantone.
+- **Wenn die Erlaubnis da ist:** Muster in `data/guilds/tie_templates.json` eintragen und die Quelle in `THIRD_PARTY_LICENSES.md` nennen.
+- Folgen: Die zwei bisherigen «Krawattenfarben» gelten nur noch für die Fahne auf dem Lagerplatz.
+
+## E-151: Einzelne Haare auf allen Frisuren, 21 neue Frisuren
+
+- Datum: 2026-12-29
+- Anlass (Entwickler): Lange Haare wirkten durchsichtig, alle Haare zu glatt, und es brauchte mehr Auswahl.
+- **Ursache Durchsicht:** Der weiche Rand (wechselndes Raster) reichte über fast die ganze Strähne. Jetzt ist er schmal, das Innere ist dicht.
+- **Entscheid:** Auf jeder Frisur liegen schmale Flächen mit einzelnen Haaren, die den Strähnen folgen. Unter dem Grafikprofil «Hoch» und ab 14 m fallen sie weg.
+- Lange Haare liegen auf Schultern und Rücken auf und drehen dort nicht mit dem Kopf mit.
+- Folgen: `player.glb` wächst von 31 auf rund 67 MB, fast alles davon Haare. Punktgewichte und Eckenfarben sind dafür schon verkleinert (`glb_pack.py`).
+- Das Budget der ganzen Datei steigt von 500'000 auf 1'050'000 Dreiecke, weil sie alle Kleider und Frisuren enthält. Gezeichnet wird nur, was man trägt:
+  Dort gelten weiter 90'000 und höchstens 135'000 (`dressed_figure`, `dressed_figure_most`).
+
+## E-159: Touch-Steuerung drückt dieselben Aktionen wie Tasten
 
 - Datum: 2026-12-29
 - Entscheid (Entwickler): Handy und Tablet, Grössen nach dem Handy; rennen mit dem Stick über den Ring hinaus; «zuerst auswählen, dann herstellen» nur mit Touch;
@@ -1923,3 +1975,4 @@ Vorlage für neue Einträge:
 - **Umschalten von selbst:** Finger zeigt die Knöpfe, Taste, Mausklick oder Gamepad blendet sie aus. Am PC ändert sich sonst nichts.
 - Alternativen: Plugin für den Stick (unnötig); feste Knöpfe für jede Aktion (zu viele auf einem Handy); die Minikarte unten lassen (liegt unter dem Daumen).
 - Folgen: Schritte T2 bis T6 im [Plan](../gameplay/touch-steuerung-plan.md). Android war erst für Phase 5+ vorgesehen (E-033 gilt weiter: eigene, vereinfachte Grafik).
+- Gemessen am 2026-12-30 auf einem Samsung S23 («Mittel»): läuft, aber GPU 100 % und CPU 90 %, das Handy wird sehr warm. Es braucht ein eigenes, sparsameres Profil fürs Handy, bevor T2 bis T6 kommen.

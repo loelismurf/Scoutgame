@@ -34,7 +34,7 @@ void fragment() {
 	if (figure_detail >= 0.75) {
 		// Weicher Rand: Das Raster wechselt in jedem Bild, die Kantenglättung über mehrere Bilder (FSR 2) mittelt es.
 		float grain = fract(52.9829189 * fract(dot(FRAGCOORD.xy + 5.588238 * floor(mod(TIME * 60.0, 32.0)), vec2(0.06711056, 0.00583715))));
-		limit = mix(0.10, 0.62, grain);
+		limit = mix(0.30, 0.38, grain);               // schmales Band, sonst wirkt das Haar durchsichtig
 	}
 	ALPHA = step(limit, cover);
 	ALPHA_SCISSOR_THRESHOLD = 0.5;

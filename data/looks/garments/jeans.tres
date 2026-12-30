@@ -11,3 +11,5 @@ icon = ExtResource("2_icon")
 slot = &"unterteil"
 order = 12
 hides = Array[String](["Body_Legs"])
+dye = "cloth"
+dye_tone = 0.145

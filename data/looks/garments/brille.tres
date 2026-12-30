@@ -10,3 +10,6 @@ display_name = "Brille"
 icon = ExtResource("2_icon")
 slot = &"augen"
 order = 31
+mesh_names = Array[String](["brille", "brille_glas"])
+dye = "lens"
+lens_color = Color(0.85, 0.92, 0.95, 0.12)

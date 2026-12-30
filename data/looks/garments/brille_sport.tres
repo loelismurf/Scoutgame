@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="GarmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/garment_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/looks/brille_sport.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = "brille_sport"
+display_name = "Sportbrille"
+icon = ExtResource("2_icon")
+slot = &"augen"
+order = 54
+mesh_names = Array[String](["brille_sport", "brille_sport_glas"])
+dye = "lens"
+lens_color = Color(0.9, 0.45, 0.1, 0.5)

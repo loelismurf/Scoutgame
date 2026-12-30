@@ -12,3 +12,4 @@ slot = &"oberteil"
 order = 4
 hides = Array[String](["Body_Arms"])
 price = 120
+covers_belt = true

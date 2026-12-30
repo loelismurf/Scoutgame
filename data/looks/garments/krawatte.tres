@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_script")
 id = "krawatte"
-display_name = "Krawatte (Halstuch)"
+display_name = "Krawatte"
 icon = ExtResource("2_icon")
 slot = &"hals"
 order = 29

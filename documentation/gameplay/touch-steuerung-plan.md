@@ -1,6 +1,6 @@
 # Plan: Touch-Steuerung (Stand 2026-12-29)
 
-**Status: angenommen (E-147), Schritt T1 ist gebaut** → [Touch-Steuerung](touch-steuerung.md). Als Nächstes die Bildrate auf einem echten Gerät messen ([Anleitung](../tutorials/android-app.md)); erst danach T2 bis T6.
+**Status: angenommen (E-159), Schritt T1 ist gebaut** → [Touch-Steuerung](touch-steuerung.md). Auf einem Samsung S23 läuft es, aber an der Leistungsgrenze ([Messungen](../tutorials/android-app.md#messungen)). Als Nächstes ein sparsameres Grafikprofil fürs Handy; erst danach T2 bis T6.
 
 Ziel: Das ganze Spiel lässt sich auf Handy und Tablet im Querformat mit den Fingern spielen. Am PC ändert sich nichts.
 
@@ -155,7 +155,7 @@ T1 zuerst: Dort zeigt sich, ob sich die Steuerung gut anfühlt. Erst danach lohn
 
 ## 10. Entscheide des Entwicklers (2026-12-29)
 
-Alle vier wie empfohlen, dazu die Minikarte oben rechts: [E-147](../architecture/entscheidungen.md).
+Alle vier wie empfohlen, dazu die Minikarte oben rechts: [E-159](../architecture/entscheidungen.md).
 
 | Frage | Entscheid | Verworfen |
 |---|---|---|

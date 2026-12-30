@@ -1,0 +1,30 @@
+{
+  "hinweis": "Die Pfadikrawatte heisst im Spiel so, wie es die Person gewählt hat: Foulard, Krawatte oder Schleifchen. extract_texts.py wendet diese Regeln der Reihe nach auf jeden Text an, in dem eines der Wörter vorkommt, und schreibt localization/tie_words.json. Regel: [Stelle im Text, Foulard, Krawatte, Schleifchen]. Lange Stellen zuerst. behalten = Texte, in denen das Wort etwas anderes meint.",
+  "behalten": [
+    "Foulardknoten / Pfadiknopf",
+    "Zieh langsam an allen vier Teilen. Vorne entsteht ein geflochtenes Viereck: der Foulardknoten, auch Pfadiknopf oder Freundschaftsknoten genannt.",
+    "Team Foulard", "Team Krawatte", "Team Schleifchen"
+  ],
+  "regeln": [
+    ["Deine erste Krawatte – das Halstuch der Abteilung Falkennest.", "Dein erstes Foulard, in den Farben der Abteilung Falkennest.", "Deine erste Krawatte, in den Farben der Abteilung Falkennest.", "Dein erstes Schleifchen, in den Farben der Abteilung Falkennest."],
+    ["Ein verblichenes rot-weisses Halstuch. Es riecht", "Ein verblichenes rot-weisses Foulard. Es riecht", "Eine verblichene rot-weisse Krawatte. Sie riecht", "Ein verblichenes rot-weisses Schleifchen. Es riecht"],
+    ["ein Halstuchknoten", "ein Foulardknoten", "ein Krawattenknoten", "ein Schleifchenknoten"],
+    ["Mit einem Halstuch", "Mit einem Foulard", "Mit einer Krawatte", "Mit einem Schleifchen"],
+    ["Die Pfadikrawatte", "Das Pfadifoulard", "Die Pfadikrawatte", "Das Pfadischleifchen"],
+    ["Pfadikrawatten", "Pfadifoulards", "Pfadikrawatten", "Pfadischleifchen"],
+    ["Pfadi-Krawatte", "Pfadi-Foulard", "Pfadi-Krawatte", "Pfadi-Schleifchen"],
+    ["Krawattenleiste", "Foulardleiste", "Krawattenleiste", "Schleifchenleiste"],
+    ["diese Krawatte gehört", "dieses Foulard gehört", "diese Krawatte gehört", "dieses Schleifchen gehört"],
+    ["mit schiefer Krawatte", "mit schiefem Foulard", "mit schiefer Krawatte", "mit schiefem Schleifchen"],
+    ["einer Krawatte", "eines Foulards", "einer Krawatte", "eines Schleifchens"],
+    ["der Krawatte", "des Foulards", "der Krawatte", "des Schleifchens"],
+    ["die Krawatte", "das Foulard", "die Krawatte", "das Schleifchen"],
+    ["Mein Halstuch", "Mein Foulard", "Meine Krawatte", "Mein Schleifchen"],
+    ["mein Halstuch", "mein Foulard", "meine Krawatte", "mein Schleifchen"],
+    ["ihr Halstuch", "ihr Foulard", "ihre Krawatte", "ihr Schleifchen"],
+    ["das Halstuch", "das Foulard", "die Krawatte", "das Schleifchen"],
+    ["Eules Halstuch", "Eules Foulard", "Eules Krawatte", "Eules Schleifchen"],
+    ["Krawatten", "Foulards", "Krawatten", "Schleifchen"],
+    ["Krawatte", "Foulard", "Krawatte", "Schleifchen"]
+  ]
+}

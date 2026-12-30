@@ -6,6 +6,8 @@
 class_name CharacterLook
 extends Resource
 
+## Nummer in LookOptions.gender_names (Männlich, Weiblich, Divers).
+@export var gender: int = 2
 @export var body: int = 0
 @export var face: int = 0
 @export var skin: int = 0
@@ -19,19 +21,25 @@ extends Resource
 @export var step_badge: String = ""
 ## Platz → id des Kleidungsstücks. Fehlt ein Platz, ist er leer.
 @export var garments: Dictionary[StringName, String] = {}
+## Platz → gewählte Farbe des Stücks (Nummer in LookOptions.colors_for). Fehlt ein Platz, ist das Stück so, wie es gemalt ist.
+@export var colors: Dictionary[StringName, int] = {}
 
 
 func to_dict() -> Dictionary:
 	var worn: Dictionary = {}
 	for slot: StringName in garments:
 		worn[String(slot)] = garments[slot]
-	return {"body": body, "face": face, "skin": skin, "hair": hair, "hair_color": hair_color, "eyes": eyes,
-		"uniform": uniform, "step_badge": step_badge, "garments": worn}
+	var dyed: Dictionary = {}
+	for slot: StringName in colors:
+		dyed[String(slot)] = colors[slot]
+	return {"gender": gender, "body": body, "face": face, "skin": skin, "hair": hair, "hair_color": hair_color, "eyes": eyes,
+		"uniform": uniform, "step_badge": step_badge, "garments": worn, "colors": dyed}
 
 
 static func from_dict(data: Dictionary) -> CharacterLook:
 	var options: LookOptions = GameData.look_options
 	var look: CharacterLook = GameData.default_look.duplicate(true) as CharacterLook
+	look.gender = _index(data.get("gender"), options.gender_names.size(), look.gender)
 	look.body = _index(data.get("body"), options.body_shapes.size(), look.body)
 	look.face = _index(data.get("face"), options.face_icons.size(), look.face)
 	look.skin = _index(data.get("skin"), options.skin_colors.size(), look.skin)
@@ -54,6 +62,12 @@ static func from_dict(data: Dictionary) -> CharacterLook:
 			look.garments[slot] = garment.id
 		elif not slot in options.required_slots:
 			look.garments.erase(slot)
+	var dyed: Variant = data.get("colors")
+	for slot: StringName in look.garments:
+		var count: int = options.colors_for(GameData.get_garment(look.garments[slot])).size()
+		var color: int = _index((dyed as Dictionary).get(String(slot)), count, 0) if dyed is Dictionary else 0
+		if color > 0:
+			look.colors[slot] = color
 	return look
 
 
@@ -63,6 +77,21 @@ func wear(slot: StringName, garment_id: String) -> void:
 		garments[slot] = garment_id
 	elif not slot in GameData.look_options.required_slots:
 		garments.erase(slot)
+
+
+## Fällt etwas über den Hosenbund? Dann sieht man den Gürtel nicht.
+func hides_belt() -> bool:
+	return garments.values().any(func(garment_id: String) -> bool:
+		var garment: GarmentData = GameData.get_garment(garment_id)
+		return garment != null and garment.covers_belt)
+
+
+## Gewählte Farbe des Stücks auf diesem Platz. Durchsichtig = keine gewählt oder nicht färbbar.
+func color_of(slot: StringName) -> Color:
+	var garment: GarmentData = GameData.get_garment(garments.get(slot, ""))
+	var choices: Array[Color] = GameData.look_options.colors_for(garment) if garment != null else [] as Array[Color]
+	var index: int = colors.get(slot, 0)
+	return choices[index] if index > 0 and index < choices.size() else Color.TRANSPARENT
 
 
 # Zahlen kommen aus JSON als Kommazahl.

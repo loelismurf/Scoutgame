@@ -65,6 +65,14 @@ Diese Debug-APK ist etwas langsamer als eine fertige App.
 & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" logcat -s godot
 ```
 
+## Messungen
+
+| Datum | Gerät | Profil | Ergebnis |
+|---|---|---|---|
+| 2026-12-30 | Samsung S23 | Mittel | Läuft. GPU 100 %, CPU 90 %, wird sehr warm, erhöhter Akkuverbrauch. Bildrate nicht notiert |
+
+«Mittel» ist damit fürs Handy zu schwer. Das S23 war 2023 ein Spitzengerät, einfachere Handys schaffen noch weniger. Nötig ist ein eigenes, sparsameres Profil (E-033).
+
 ## Bekannt
 
 - Auf dem Handy läuft Godots «Mobile»-Renderer. Umgebungsverdeckung und räumlicher Nebel fehlen dort, ein Profil kann den Renderer nicht wechseln.

@@ -1,4 +1,4 @@
-# Touch-Steuerung (E-147): Stick, Wischen und Knöpfe mit künstlichen Fingern.
+# Touch-Steuerung (E-159): Stick, Wischen und Knöpfe mit künstlichen Fingern.
 extends GutTest
 
 const MAIN_SCENE: PackedScene = preload("res://scenes/main/main.tscn")

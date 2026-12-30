@@ -187,7 +187,7 @@ func test_first_start_creates_a_character() -> void:
 	creator._name_edit.text = " Fuchs "
 	(creator.find_child("Uniform_wolf", true, false) as Button).pressed.emit()
 	(creator.find_child("RandomButton", true, false) as Button).pressed.emit()
-	for step: int in 5:
+	for step: int in 6:
 		assert_eq(creator.get_step(), step)
 		(creator.find_child("NextButton", true, false) as Button).pressed.emit()
 	assert_eq(starts.size(), 1, "danach geht es einmal weiter")

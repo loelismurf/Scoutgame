@@ -3,6 +3,10 @@
 class_name LookOptions
 extends Resource
 
+## Geschlecht: Name und Schulterbreite (1 = etwas breiter, −1 = etwas schmaler, 0 = dazwischen). Mehr ändert die Wahl nicht:
+## Alle Kleider, Frisuren und Gesichter stehen allen offen (Entscheidung E-147).
+@export var gender_names: Array[String] = []
+@export var gender_builds: Array[float] = []
 ## Statur: Name und Stärke (0 = schmal, 1 = kräftig).
 @export var body_names: Array[String] = []
 @export var body_shapes: Array[float] = []
@@ -19,8 +23,21 @@ extends Resource
 @export var hair_names: Array[String] = []
 @export var hair_icons: Array[Texture2D] = []
 @export var hair_colors: Array[Color] = []
+## Farben für Hosen und Röcke. Die erste ist durchsichtig (Deckkraft 0) = so, wie der Stoff gemalt ist.
+@export var cloth_colors: Array[Color] = []
+## Farben für Brillengläser. Die erste ist durchsichtig = das Glas, das zur Brille gehört. Deckkraft = wie stark sie färben;
+## player_lens.gdshader lässt die Augen immer durchscheinen.
+@export var lens_colors: Array[Color] = []
 ## Plätze für Kleider, wie sie im Fenster «Aussehen» stehen.
 @export var slots: Array[StringName] = []
 @export var slot_names: Array[String] = []
 ## Plätze, die nie leer sind.
 @export var required_slots: Array[StringName] = []
+
+
+## Farben, die für ein Kleidungsstück zur Wahl stehen (leer = nicht färbbar).
+func colors_for(garment: GarmentData) -> Array[Color]:
+	match garment.dye:
+		"cloth": return cloth_colors
+		"lens": return lens_colors
+	return []

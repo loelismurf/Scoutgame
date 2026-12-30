@@ -7,7 +7,7 @@ Stand: Block D. Konzept: [Vereinssystem 5.2–5.5](../konzept/04-vereinssystem.m
 - **Abteilungswiese** westlich der Hauptstrasse (Weg bei z = 44): Abteilungstafel, Materiallager und vier
   Lagerplätze (Fuchs, Dachs, Reh, Luchs). Eine Vereinstafel steht in jedem Dorf (E-093). Das Fenster geht auch überall mit **G** auf.
 - **Gründen** (nach der Ausbildung, Kapitel 1): Name, Logo aus Bausteinen (Form, Muster, Symbol, 3 Farben),
-  2 Krawattenfarben, Schwerpunkt, offen/auf Anfrage, kurze Beschreibung aus Textbausteinen oder eigenem
+  2 Farben für die Fahne, [Krawatte](#krawatteneditor-e-150), Schwerpunkt, offen/auf Anfrage, kurze Beschreibung aus Textbausteinen oder eigenem
   Text. Kein Bild-Upload.
 - **Ohne Abteilung** macht man bei den [offenen Lagern der Fuchsenrüti](lager.md#8-offene-lager-die-fuchsenrüti-e-145-e-146) mit.
 - **Beitreten** über das Verzeichnis: offene Abteilungen direkt, sonst als Anfrage an die Leitung. Jede Person
@@ -19,8 +19,8 @@ Stand: Block D. Konzept: [Vereinssystem 5.2–5.5](../konzept/04-vereinssystem.m
 - **Vereinskiste:** Zugang zum gleichen Lager auf dem eigenen Lagerplatz und neben dem Gartentor des Pfadiheims (`club_chest.gd`). Nur Mitglieder
   können sie öffnen.
 - **Lagerplatz:** Abteilungs- oder Stufenleitung wählt ihn am Schild des Platzes. Danach weht dort der Wimpel
-  in den Krawattenfarben, und das Schild zeigt den Namen.
-- **Krawatten:** Alle Mitglieder tragen das Halstuch in der ersten Krawattenfarbe der Abteilung.
+  in den Farben der Fahne, und das Schild zeigt den Namen.
+- **Krawatten:** Alle Mitglieder tragen die Krawatte der Abteilung, auf Wunsch mit eigenem Muster für die Leitenden.
 - **Protokoll und Chronik:** Beitritte, Rollen, Entnahmen und Entfernungen sieht jedes Mitglied. Die
   **Abteilungschronik** (Block E) schreibt sich selbst, neueste Erinnerung zuerst:
 
@@ -87,7 +87,8 @@ Wer nicht abstimmt, wird nicht gezählt. Eine Wahl endet, wenn alle abgestimmt h
 | Kleingruppen, Kalender, Abstimmungen, Kasse | `scripts/guilds/department_life.gd` → `Server.departments.life`, Seiten: `scripts/ui/guild_life_pages.gd` |
 | Text- und Datenfilter | `scripts/moderation/text_filter.gd` (auch für den Chat) |
 | Fenster | `scripts/ui/guild_panel.gd`, Logo: `scripts/ui/logo_view.gd` |
-| Welt | `scenes/guilds/guild_plot.tscn`, `department_storage.tscn`, `guild_board.tscn`; Krawatten: `scripts/guilds/neckerchief_painter.gd` |
+| Welt | `scenes/guilds/guild_plot.tscn`, `department_storage.tscn`, `guild_board.tscn`; Krawatten an den Figuren: `scripts/guilds/neckerchief_painter.gd` |
+| Krawattenmuster prüfen und zeichnen | `scripts/guilds/tie_pattern.gd`, Editor: `scripts/ui/tie_editor.gd`, Vorlagen: `data/guilds/tie_templates.json` |
 | Anfragen vom Client | `Client.guild("found" / "join" / "answer" / "leave" / "remove" / "role" / "settings" / "deposit" / "donate" / "withdraw" / "plot" / "election" / "vote", […])` |
 | Speichern | `departments/<id>.json` (alle 60 s) und jede Änderung sofort im Journal |
 | Chronik-Einträge | `DepartmentRegistry.record_camp` (aus `CampService`), `record_building` (aus `ProjectService`), Meilensteine beim Beitritt |
@@ -95,7 +96,22 @@ Wer nicht abstimmt, wird nicht gezählt. Eine Wahl endet, wenn alle abgestimmt h
 | Test | `tests/integration/test_department_life.gd`, `tests/integration/test_guilds.gd` (Chronik: `test_chronicle_writes_itself`), Bau: `tests/integration/test_projects.gd` |
 
 Clients bekommen ihre eigene Abteilung ganz, von allen anderen nur das Öffentliche (Verzeichnis, Lagerplätze,
-Krawattenfarben der Anwesenden) – kein Protokoll, kein Lager.
+Krawattenmuster der Anwesenden) – kein Protokoll, kein Lager.
+
+## Krawatteneditor (E-150)
+
+Beim Gründen und unter «Einstellungen» öffnet «Krawatte gestalten» den Editor. Eine Abteilung hat **höchstens zwei Muster**: eines für alle, auf Wunsch
+ein zweites für die Leitenden (Rollen mit `is_leader`). Daneben dreht sich eine Figur, die das Muster trägt.
+
+- **Gestalten:** 6 Aufteilungen, 2 Grundfarben, bis zu 4 Streifen am Rand, 6 Symbole und freies Malen auf 32 × 16 Feldern (auf Wunsch gespiegelt).
+- **Vorlagen:** 6 freie Muster und je eines in den Farben der 26 Kantone. Die Kantonsmuster sind eigene Entwürfe, keine echten Krawatten.
+- **Echte Krawatten ergänzen:** Muster in `data/guilds/tie_templates.json` eintragen, ohne Code. Ein Eintrag hat `name`, `group` (Überschrift), `layout`, `colors`,
+  `stripes`, `symbol`, `symbol_color` und `cells`; die Bedeutung steht oben in `tie_pattern.gd`. Die Muster von pfadikrawatten.ch brauchen vorher eine
+  [Erlaubnis](../architecture/entscheidungen.md#e-150-krawatteneditor-mit-höchstens-zwei-mustern-keine-übernahme-von-pfadikrawattench).
+- **So funktioniert es:** Das Muster ist ein kleines Dictionary ohne Text und Bild. Der Server prüft es (`Department.checked_ties`) und schickt jeder Figur das ihre.
+  Erst der Client zeichnet daraus das Bild. Abteilungen von früher bekommen ein Muster aus ihren zwei Farben.
+
+![Krawatteneditor](../grafik/figuren_ergebnis/krawatteneditor.jpg)
 
 ## Veränderbare Werte (`data/`)
 

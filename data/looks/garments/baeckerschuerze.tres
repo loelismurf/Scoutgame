@@ -11,3 +11,4 @@ icon = ExtResource("2_icon")
 slot = &"oberteil"
 order = 9
 unlock_hint = "Belohnung für eine Schicht in der Bäckerei"
+covers_belt = true

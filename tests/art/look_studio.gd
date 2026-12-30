@@ -4,7 +4,11 @@
 #   <godot> --path . res://tests/art/look_studio.tscn -- --out=<Ordner>
 #   … --only=uniform,kopf   nur diese Reihen (haare, uniform, uniform_nah, etappen, augen_farbe, gemischt, nah, ein Platz wie kopf
 #                          dialog = alle Schritte von «Gestalte deine Figur», leute = alle Dorfleute,
-#                          bilder = Knopfbilder der Gesichter und Frisuren nach assets/icons/looks/, danach --import)
+#                          schritt = alle Hosen und Röcke nah von vorn, hinten und in Bewegung,
+#                          rock = alle Röcke im Wind, beim Gehen, Rennen, Anhalten und Sitzen,
+#                          krawatte = Krawatteneditor und Vorlagen an der Figur,
+#                          bilder = Knopfbilder nach assets/icons/looks/ (Gesichter, Frisuren, ICON_GARMENTS), danach --import)
+#   … --only=frisur --hair=tolle,iro   diese Frisuren gross, von vorn, von der Seite und von hinten
 extends Node3D
 
 const FIGURE: PackedScene = preload("res://scenes/player/player_visual.tscn")
@@ -12,10 +16,14 @@ const COLUMNS: int = 6
 const ICON_SIZE: int = 192
 ## Frisur (Nummer in options.tres) auf dem Bild jedes Gesichts.
 const ICON_HAIR: Array[int] = [1, 6, 2, 7, 0, 10, 3, 5, 1, 9]
+## Kleider, deren Knopfbild hier fotografiert wird (die übrigen Bilder sind gemalt).
+const ICON_GARMENTS: Array[String] = ["chino", "cargohose", "leggings", "schlaghose", "dreiviertelhose", "sportshorts", "badeshorts", "faltenrock",
+	"jeansrock", "langer_rock", "brille_rund", "brille_eckig", "brille_pilot", "brille_katzenauge", "brille_sport", "guertel_lilie", "guertel_kleeblatt"]
 const PEOPLE_FOLDER: String = "res://assets/models/characters/"
 
 var _folder: String = "user://"
 var _only: PackedStringArray = []
+var _hair: PackedStringArray = []
 var _camera := Camera3D.new()
 
 
@@ -25,6 +33,8 @@ func _ready() -> void:
 			_folder = argument.trim_prefix("--out=")
 		elif argument.begins_with("--only="):
 			_only = argument.trim_prefix("--only=").split(",")
+		elif argument.begins_with("--hair="):
+			_hair = argument.trim_prefix("--hair=").split(",")
 	var environment := WorldEnvironment.new()
 	environment.environment = Environment.new()
 	environment.environment.background_mode = Environment.BG_COLOR
@@ -45,6 +55,8 @@ func _ready() -> void:
 	await _photograph_everything()
 	await _photograph_close()
 	await _photograph_dialog()
+	await _photograph_skirts()
+	await _photograph_ties()
 	await _photograph_people()
 	await _photograph_icons()
 	get_tree().quit()
@@ -57,6 +69,15 @@ func _photograph_everything() -> void:
 		hair.append({"hair": options.hair_ids[index], "face": index % options.face_skins.size(), "skin": index % 7, "hair_color": index % 10,
 			"garments": _worn({"ruecken": "", "hals": "", "oberteil": "tshirt"})})
 	await _photograph(hair, 1.50, 0.42, "haare")
+	var chosen: Array[Dictionary] = []
+	for hair_id: String in _hair:
+		chosen.append({"hair": hair_id, "face": 1, "skin": 1, "hair_color": 2 + chosen.size() % 3, "garments": _worn({"ruecken": "", "hals": "", "oberteil": "tshirt"})})
+	if not chosen.is_empty():
+		await _photograph(chosen, 1.47, 0.42, "frisur", [["vorn", PI - 0.35], ["seite", PI / 2.0], ["hinten", -0.5]])
+	var bottoms: Array[Dictionary] = []
+	for garment: GarmentData in GameData.get_garments_for(&"unterteil"):
+		bottoms.append({"garments": _worn({"ruecken": "", "hals": "", "oberteil": "tshirt", "unterteil": garment.id}), "hair": "kurz"})
+	await _photograph(bottoms, 0.80, 0.62, "schritt", [["vorn", PI], ["seite", PI / 2.0 + 0.4], ["hinten", 0.3]])
 	var uniforms: Array[Dictionary] = []
 	var eyes: Array[Dictionary] = []
 	for uniform: UniformData in GameData.get_all_uniforms():
@@ -133,15 +154,95 @@ func _photograph_dialog() -> void:
 	layer.add_child(creator)
 	creator.refresh()
 	creator.show()
-	for step: int in 5:
+	for step: int in creator._get_steps().size():
 		await get_tree().create_timer(0.8).timeout
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("%s/dialog_%d.png" % [_folder, step + 1])
 		if step == 0:
 			(creator.find_child("Uniform_pio_rot", true, false) as Button).pressed.emit()
-		if step < 4:
+		if step < creator._get_steps().size() - 1:
 			(creator.find_child("NextButton", true, false) as Button).pressed.emit()
 	layer.queue_free()
+
+
+# Röcke in Bewegung: Die Figuren gehen wirklich los, die Kamera geht mit. Je Bild ein Tempo (m/s), von schräg vorn und von hinten.
+func _photograph_skirts() -> void:
+	if not "rock" in _only:
+		return
+	var figures: Array[PlayerVisual] = []
+	for garment: GarmentData in GameData.get_garments_for(&"unterteil"):
+		if not "rock" in garment.id:
+			continue
+		var figure := FIGURE.instantiate() as PlayerVisual
+		figure.look = CharacterLook.from_dict({"garments": _worn({"ruecken": "", "hals": "", "oberteil": "tshirt", "unterteil": garment.id}), "hair": "kurz"})
+		add_child(figure)
+		figures.append(figure)
+	for view: Array in [["vorn", PI - 0.6], ["seite", PI / 2.0], ["hinten", 0.5]]:
+		for figure: PlayerVisual in figures:
+			figure.rotation.y = view[1]
+			figure.position = Vector3((figures.find(figure) - (figures.size() - 1) / 2.0) * 0.95, 0, 0)
+		var middle := Vector3.ZERO
+		for pace: Array in [["stehen", 0.0, 60], ["gehen", 1.5, 100], ["gehen_2", 1.5, 16], ["rennen", 5.0, 70], ["rennen_2", 5.0, 7],
+				["rennen_3", 5.0, 7], ["anhalten", 0.0, 9]]:
+			var moving: Vector3 = -figures[0].global_basis.z * pace[1]
+			for frame: int in pace[2]:
+				var by: Vector3 = moving * get_process_delta_time()
+				middle += by
+				for figure: PlayerVisual in figures:
+					figure.position += by
+				_camera.position = middle + Vector3(0, 0.62, 5.6 * maxf(1.0, 1.75 * get_viewport().get_visible_rect().size.aspect() ** -1))
+				await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png("%s/rock_%s_%s.png" % [_folder, view[0], pace[0]])
+		for pose: String in ["sit_bench", "sit_ground"]:
+			for figure: PlayerVisual in figures:
+				(figure.get_node("Animator") as FigureAnimator).set_physics_process(false)
+				var player := figure.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+				player.play(pose, 0.0)
+			for _frame: int in 40:
+				await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png("%s/rock_%s_%s.png" % [_folder, view[0], pose])
+		for figure: PlayerVisual in figures:
+			(figure.get_node("Animator") as FigureAnimator).set_physics_process(true)
+	for figure: PlayerVisual in figures:
+		figure.queue_free()
+
+
+# Krawatteneditor mit zwei Mustern, dann sechs Vorlagen an der Figur.
+func _photograph_ties() -> void:
+	if not _only.is_empty() and not "krawatte" in _only:
+		return
+	var layer := CenterContainer.new()
+	layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.theme = load(StartMenu.GAME_THEME) as Theme
+	add_child(layer)
+	var window := PanelContainer.new()
+	layer.add_child(window)
+	var editor := TieEditor.new({"members": TiePattern.checked(GameData.tie_templates[2]), "leaders": {}})
+	editor.custom_minimum_size.x = 820
+	window.add_child(editor)
+	await _save("krawatte_editor")
+	editor.set_own_for_leaders(true)
+	editor.use_template(GameData.tie_templates[-1])
+	await _save("krawatte_editor_leitende")
+	layer.free()
+	var figures: Array[PlayerVisual] = []
+	for index: int in COLUMNS:
+		var figure := FIGURE.instantiate() as PlayerVisual
+		figure.look = CharacterLook.from_dict({"gender": index % 3, "face": index, "garments": _worn({"ruecken": ""})})
+		add_child(figure)
+		figure.tie_pattern = TiePattern.checked(GameData.tie_templates[index * 5])
+		figure.position.x = (index - (COLUMNS - 1) / 2.0) * 0.5
+		figures.append(figure)
+	for view: Array in [["vorn", PI], ["hinten", 0.0]]:
+		for figure: PlayerVisual in figures:
+			figure.rotation.y = view[1]
+		_camera.position = Vector3(0, 1.30, 3.0 / 1.777 / 2.0 / tan(deg_to_rad(11.0)))
+		for _round: int in 4:
+			await _save("krawatte_%s" % view[0])
+	for figure: PlayerVisual in figures:
+		figure.free()
 
 
 # Alle Dorfleute: je fünf von vorn und von hinten, dazu das Gesicht.
@@ -210,14 +311,42 @@ func _photograph_icons() -> void:
 	for index: int in options.hair_ids.size():
 		var look := {"face": 1, "skin": 1, "hair": options.hair_ids[index], "hair_color": 2, "garments": plain}
 		await _save_icon(room, camera, look, Vector3(0, 1.52, 0), 0.42, PI - 0.75, options.hair_icons[index].resource_path)
+	for garment_id: String in ICON_GARMENTS:
+		var garment: GarmentData = GameData.get_garment(garment_id)
+		await _save_garment_icon(room, camera, garment)
 	room.free()
 
 
-func _save_icon(room: SubViewport, camera: Camera3D, look: Dictionary, middle: Vector3, size: float, turn: float, path: String) -> void:
+# Ein Kleidungsstück allein, wie auf einem Ständer: Alles andere an der Figur ist unsichtbar.
+func _save_garment_icon(room: SubViewport, camera: Camera3D, garment: GarmentData) -> void:
+	var box := AABB()
+	var look := {"garments": _worn({String(garment.slot): garment.id})}
+	var figure := FIGURE.instantiate() as PlayerVisual
+	figure.look = CharacterLook.from_dict(look)
+	room.add_child(figure)
+	for part: Node in figure.find_children("*", "MeshInstance3D", true, false):
+		var mesh := part as MeshInstance3D
+		if String(mesh.name).trim_suffix("_glas") == garment.id:
+			box = mesh.get_aabb() if box.size == Vector3.ZERO else box.merge(mesh.get_aabb())
+	figure.free()
+	var middle: Vector3 = box.get_center()
+	var size: float = maxf(box.size.x, box.size.y) * 1.12
+	if garment.slot == &"guertel":                      # nur die Schnalle, sonst erkennt man sie nicht
+		middle.z = 0.0
+		size = 0.16
+	await _save_icon(room, camera, look, Vector3(middle.x, middle.y, 0), size, PI, garment.icon.resource_path, garment.id)
+
+
+func _save_icon(room: SubViewport, camera: Camera3D, look: Dictionary, middle: Vector3, size: float, turn: float, path: String,
+		only: String = "") -> void:
 	var figure := FIGURE.instantiate() as PlayerVisual
 	figure.look = CharacterLook.from_dict(look)
 	figure.rotation.y = turn
 	room.add_child(figure)
+	for part: Node in figure.find_children("*", "MeshInstance3D", true, false):
+		if only != "" and String(part.name).trim_suffix("_glas") != only:
+			(part as MeshInstance3D).transparency = 1.0
+			(part as MeshInstance3D).layers = 0
 	camera.position = middle + Vector3(0, 0, size / 2.0 / tan(deg_to_rad(camera.fov / 2.0)))
 	for _frame: int in 8:
 		await get_tree().process_frame
@@ -265,7 +394,7 @@ func _photograph(looks: Array[Dictionary], height: float, size: float, photo_nam
 		for row: int in rows:
 			var wide: float = maxf(gap.x * columns / 1.777, size)
 			_camera.position = Vector3(0, height - row * maxf(gap.y, 3.0), wide / 2.0 / tan(deg_to_rad(11.0)))
-			for _frame: int in 12:
+			for _frame: int in 40:                      # bis die Kantenglättung die vorige Ansicht vergessen hat
 				await get_tree().process_frame
 			await RenderingServer.frame_post_draw
 			var suffix: String = "" if rows == 1 else str(row + 1)

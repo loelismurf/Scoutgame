@@ -1,6 +1,6 @@
 # Touch-Steuerung
 
-Stand: Schritt T1 (gehen, umsehen, benutzen, springen). Was noch kommt: [Plan](touch-steuerung-plan.md). Entscheid: [E-147](../architecture/entscheidungen.md).
+Stand: Schritt T1 (gehen, umsehen, benutzen, springen). Was noch kommt: [Plan](touch-steuerung-plan.md). Entscheid: [E-159](../architecture/entscheidungen.md).
 
 ## Bedienung
 

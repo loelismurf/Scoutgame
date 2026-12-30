@@ -432,7 +432,7 @@ func get_department() -> Department:
 	return Department.from_dict(_department_data) if not _department_data.is_empty() else null
 
 
-## Öffentliches über alle Abteilungen: {directory: [Kurzinfo], plots: {Platz: Kurzinfo}, ties: {Spieler: Farben}}
+## Öffentliches über alle Abteilungen: {directory: [Kurzinfo], plots: {Platz: Kurzinfo}, ties: {Spieler: Krawattenmuster}}
 func get_department_public() -> Dictionary:
 	return Server.departments.public_view() if not is_remote() else _department_public
 

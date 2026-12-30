@@ -139,7 +139,7 @@ func start_key_hints() -> void:
 
 
 # Bildrate (nur auf Wunsch, Fenster «Grafik»), Uhrzeit und Energie stehen oben rechts. Mit Touch liegt die Minikarte darüber,
-# damit unten beide Daumen Platz haben (E-147).
+# damit unten beide Daumen Platz haben (E-159).
 func _place_corner() -> void:
 	_place_minimap()
 	_prompt_label.offset_right = PROMPT_HALF_TOUCH if InputMode.is_touch else PROMPT_HALF

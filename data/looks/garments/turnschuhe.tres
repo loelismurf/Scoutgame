@@ -10,4 +10,3 @@ display_name = "Turnschuhe"
 icon = ExtResource("2_icon")
 slot = &"schuhe"
 order = 17
-hides = Array[String](["Body_Feet"])

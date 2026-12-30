@@ -42,7 +42,7 @@ void fragment() {
 	if (figure_detail >= 0.75) {
 		// Weicher Rand wie in human_hair: Das Raster wechselt in jedem Bild, die Kantenglättung mittelt es.
 		float grain = fract(52.9829189 * fract(dot(FRAGCOORD.xy + 5.588238 * floor(mod(TIME * 60.0, 32.0)), vec2(0.06711056, 0.00583715))));
-		limit = mix(0.04, 0.92, grain);
+		limit = mix(0.34, 0.42, grain);               // schmales Band: Mit einem breiten wirken lange Haare durchsichtig und flimmern
 	}
 	ALPHA = step(limit, cover);
 	ALPHA_SCISSOR_THRESHOLD = 0.5;

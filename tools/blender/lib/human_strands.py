@@ -265,6 +265,41 @@ def over_hair(obj: bpy.types.Object, style: str, body: hm.Body, color: tuple[flo
     return cards.build("Hair_Strands")
 
 
+def along_locks(paths: list[tuple[np.ndarray, float, float, float]], name: str, body: hm.Body, curly: bool = False) -> bpy.types.Object | None:
+    """Einzelne Haare auf den Strähnen einer Frisur aus player_hair.py. paths: Pfad am Körper (Meter), Breite und Dicke der Strähne
+    (Meter) und Helligkeit. Jede Strähne bekommt einige Karten nebeneinander, die ihr folgen und an der Spitze auslaufen."""
+    if not paths:
+        return None
+    cards = Cards(len(name) * 53 + 11)
+    rng = cards.rng
+    head = body.points["body"][hm.share("Head") > 0.95]
+    middle = (head.min(0) + head.max(0)) / 2
+    for path, wide, thick, shade in paths:
+        long = float(np.linalg.norm(np.diff(path, axis=0), axis=1).sum())
+        if long < 0.012:
+            continue
+        steps = int(np.clip(round(long / 0.022), 3, 11))
+        t = np.linspace(0, 1, steps + 1)
+        line = np.stack([np.interp(t, np.linspace(0, 1, len(path)), path[:, c]) for c in range(3)], axis=1)
+        centre = np.broadcast_to(middle, line.shape).copy()
+        centre[:, 2] = np.minimum(line[:, 2], middle[2])
+        out = line - centre
+        along = np.gradient(line, axis=0)
+        along /= np.maximum(np.linalg.norm(along, axis=1, keepdims=True), 1e-9)
+        out -= along * (out * along).sum(1, keepdims=True)
+        out /= np.maximum(np.linalg.norm(out, axis=1, keepdims=True), 1e-9)
+        side = np.cross(along, out)
+        count = int(np.clip(round(wide / 0.0055), 2, 6))
+        for n in range(count):
+            place = ((n + 0.5) / count * 2 - 1) * 0.55 * wide + rng.normal(0, 0.10) * wide
+            spread = place * (0.8 + 0.55 * t) + rng.normal(0, 0.12) * wide * t ** 2
+            high = thick * rng.uniform(0.55, 0.95) + 0.0012 + rng.uniform(0, 0.0035) * t ** 1.5
+            row = CURLS if curly else FINE if rng.random() < 0.3 else DENSE
+            cards.add(list(line + side * spread[:, None] + out * np.broadcast_to(high, t.shape)[:, None]), list(out), wide * rng.uniform(0.42, 0.70), row,
+                      np.full(3, min(shade, 1.0) * rng.uniform(0.70, 1.0)))
+    return cards.build("Hair_Strands") if cards.points else None
+
+
 def _hairline(cards: Cards, hairdo: Hairdo, body: hm.Body, tone: np.ndarray, look: Style, scale: float) -> None:
     """Feine Haare, die am Rand der Frisur aus der Haut wachsen und in sie hineinlaufen."""
     rng, skin = cards.rng, body.points["body"]
