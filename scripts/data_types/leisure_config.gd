@@ -60,8 +60,10 @@ extends Resource
 @export_range(2, 6) var strum_strings: int = 4
 ## So viele Griffe liegen beim freien Spielen bereit (die ersten aus tools/songs/griffe.txt).
 @export_range(1, 8) var free_chords: int = 8
-## So viel leiser spielt die Melodie mit, wenn man die Griffe spielt.
+## So viel leiser spielt die Melodie mit, wenn man die Griffe spielt. Sie klingt nur zu getroffenen Anschlägen.
 @export_range(-40.0, 0.0, 1.0, "suffix:dB") var melody_db: float = -9.0
+## So stark verstimmt klingt eine falsch gespielte Saite (Halbtöne).
+@export_range(0.0, 2.0, 0.05) var wrong_detune: float = 0.7
 
 
 func points_for(offset: Vector2) -> int:

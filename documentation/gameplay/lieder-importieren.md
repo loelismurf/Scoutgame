@@ -58,7 +58,7 @@ python tools/songs/import_songs.py
 | `melody` | Töne für den einfachen Modus: `G3` ein Schlag, `H3:2` zwei Schläge, `-` Pause; Umfang G2 bis E5. Ohne Melodie gibt es das Lied nur mit Griffen |
 | `names` | `englisch`, wenn im Buch B statt H steht |
 | `license` | Pflicht für Lieder im Rondo: `buch` = nur wer im Profil sagt, dass ihm das gedruckte Rondo gehört; `frei` = alle. Grundlieder sind immer frei |
-| `modes` | `beide` (ohne Angabe) oder `griffe` = das Lied gibt es nur bei «Mit Griffen», die Melodie spielt dort leise mit |
+| `modes` | `beide` (ohne Angabe) oder `griffe` = das Lied gibt es nur bei «Mit Griffen», die Melodie klingt dort leise zu jedem getroffenen Anschlag |
 | `source`, `rights` | Quelle und warum wir das Lied verwenden dürfen. Ohne diese zwei Angaben schreibt das Werkzeug nichts |
 | `xp` | Erfahrung (ohne Angabe 20) |
 

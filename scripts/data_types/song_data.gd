@@ -23,7 +23,7 @@ const STRUM: int = -1
 @export var page: int = 0
 ## true = nur für Leute, die das gedruckte Rondo besitzen (Antwort im Profil, E-161).
 @export var needs_printed_book: bool = false
-## true = nur bei «Mit Griffen» wählbar; notes spielt dort als leise Melodie mit.
+## true = nur bei «Mit Griffen» wählbar; notes klingt dort als leise Melodie zu getroffenen Anschlägen.
 @export var chords_only: bool = false
 ## Mit Griffen: x = Schlag, y = Saite (0 = tiefe E-Saite … 5 = hohe e-Saite) oder STRUM.
 @export var strokes: PackedVector2Array = PackedVector2Array()

@@ -44,6 +44,28 @@ func next_open() -> int:
 	return -1
 
 
+## Hätte ein Anschlag jetzt falsch geklungen? Gefragt wird nach einem Versuch ohne Treffer, also nach pluck() oder strum() mit −1.
+## Eine einzelne Saite im richtigen Griff ist noch kein Fehler, wenn gerade ein Anschlag über alle Saiten dran ist: So beginnt das
+## Streichen mit der Maus. Vor dem ersten und nach dem letzten Ton spielt man frei.
+func sounds_wrong(string_index: int, chord_id: String) -> bool:
+	if time < seconds_of(0) - _config.hit_window or time > seconds_of(event_count() - 1) + _config.hit_window:
+		return false
+	if string_index == SongData.STRUM:
+		return true
+	for index: int in event_count():
+		if is_strum(index) and absf(seconds_of(index) - time) <= _config.hit_window and chord_of(index) == chord_id:
+			return false
+	return true
+
+
+## Der Anschlag, zu dem ein Melodieton auf diesem Schlag gehört (−1 = noch vor dem ersten).
+func stroke_at(beat: float) -> int:
+	for index: int in range(event_count() - 1, -1, -1):
+		if song.strokes[index].x <= beat + 0.001:
+			return index
+	return -1
+
+
 func _play(wanted: int, chord_id: String) -> int:
 	was_wrong_chord = false
 	var index: int = find_open(wanted)

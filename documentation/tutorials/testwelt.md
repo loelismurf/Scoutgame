@@ -1,6 +1,6 @@
 # Testwelt: etwas direkt ausprobieren
 
-Die Testwelt (E-162) ist ein Spiel, in dem alles offen ist. So testet man zum Beispiel die Gitarre mit Griffen, ohne vorher fünf Lieder zu 90 % zu spielen
+Die Testwelt (E-164) ist ein Spiel, in dem alles offen ist. So testet man zum Beispiel die Gitarre mit Griffen, ohne vorher fünf Lieder zu 90 % zu spielen
 und das Rondo zu suchen. **Der echte Spielstand bleibt unberührt:** In der Testwelt wird nichts gespeichert, jeder Start beginnt frisch.
 
 ## Starten

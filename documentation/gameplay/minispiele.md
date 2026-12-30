@@ -154,7 +154,9 @@ Mit einer **Gitarre** (Dorfladen Imhof, 120 Batzen) an jedem Feuer oder an der L
 - **Einfach:** eines der Grundlieder wählen und die Töne im Takt treffen (vier Tasten).
 - **Mit Griffen** (E-158): wie auf einer echten Gitarre. Links den Griff wählen (Tasten 1–8 oder anklicken), rechts zupfen (Q W E R T Z, von der
   tiefen zur hohen Saite, oder die Saite anklicken) oder alle Saiten anschlagen (Leertaste, oder mit der Maus über die Saiten streichen). Ein Anschlag zählt nur,
-  wenn Griff, Saite und Zeitpunkt stimmen. Der nächste Griff ist orange umrandet, der Liedtext läuft mit, die Melodie spielt leise mit.
+  wenn Griff, Saite und Zeitpunkt stimmen. Der nächste Griff ist orange umrandet, der Liedtext läuft mit.
+  **Musik gibt es nur, wenn man richtig spielt:** Zu jedem getroffenen Anschlag klingt ein Stück Melodie, sonst bleibt sie stumm. Falscher Griff, falsche Saite
+  oder falscher Moment klingen verstimmt und schnarren.
   Ohne Lied kann man frei spielen. Gamepad: Schultertasten wechseln den Griff, A schlägt an, X zupft die Saite, die dran ist.
 
 Ab 60 % Treffern ist ein Lied **gelungen** und zählt für Aufgaben, ab 90 % ist es **gelernt** (Häkchen in der Liste, Abzeichen). Wer alle fünf Grundlieder
@@ -163,7 +165,8 @@ Erst mit dem Rondo spielt man mit Griffen, und erst dann sieht man die Lieder, d
 
 **Gedrucktes Buch (E-161):** Beim Gestalten der Figur sagt man, ob man das «Rondo» als gedrucktes Buch besitzt. Lieder mit `license: buch` sind nur
 mit «Ja» spielbar, sonst stehen sie grau in der Liste. Die Antwort liegt im Profil dieses Computers und lässt sich in den Einstellungen
-bei «Liederbuch Rondo» ändern. Einzelne Lieder gibt es nur bei «Mit Griffen» (`modes: griffe`, zuerst «Eine Seefahrt»). Das Spiel kann sie nicht überprüfen. Die Grundlieder und die Geschichte brauchen das Buch nie.
+bei «Liederbuch Rondo» ändern. Das Spiel kann sie nicht überprüfen. Die Grundlieder und die Geschichte brauchen das Buch nie.
+Einzelne Lieder gibt es nur bei «Mit Griffen» (`modes: griffe`, zuerst «Eine Seefahrt»).
 
 Alle bisherigen Melodien und Texte sind für dieses Spiel geschrieben. Weitere Lieder und Griffe: [Lieder importieren](lieder-importieren.md).
 
