@@ -34,7 +34,7 @@ TEXT_FIELDS = ["display_name", "description", "reminder", "greeting", "title", "
                "wanderer_names", "wanderer_greetings", "reference_phrase",
                "stage_names",
                # Ladebild (data/balancing/loading.tres)
-               "tips",
+               "tips", "key_tips", "touch_text",
                # Wissensfragen (data/knowledge/)
                "question", "answers", "explanation", "place_text", "needs_text",
                # Kurse am Übungsposten (data/lessons/) und Tafel an der Grenze des Übungsgeländes

@@ -103,7 +103,6 @@ func _ready() -> void:
 	_canvas.draw.connect(_draw_map)
 	_frame.add_child(_canvas)
 	_status = make_label("Die Karte wird gezeichnet …", 15)
-	_status.tooltip_text = "Weitergehen geht auch mit offener Karte. Rechte Maustaste neben der Karte halten: umsehen."
 	_status.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_content(_status)
 	_content.minimum_size_changed.connect(_fit_map)
@@ -241,6 +240,8 @@ func refresh() -> void:
 func _arrange_buttons() -> void:
 	for button: Button in _zoom_buttons:
 		button.visible = InputMode.is_touch
+	_status.tooltip_text = tr("Weitergehen geht auch mit offener Karte.") if InputMode.is_touch \
+		else tr("Weitergehen geht auch mit offener Karte. Rechte Maustaste neben der Karte halten: umsehen.")
 	var home: Control = _map_row if InputMode.is_touch else _content
 	if _row.get_parent() != home:
 		_row.reparent(home, false)

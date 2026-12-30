@@ -6,7 +6,7 @@
 # Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
 # Mit -- --grafik=ultra (oder hoch, sehr_niedrig …) gilt dieses Grafikprofil; die echten Einstellungen
 # bleiben unberührt (eigene Datei user://tour/settings.cfg).
-# Mit -- --nur=abteilungen (oder leistung, musik, hilfen, foto, sammeln, see, bauen, koop, gelaende, natur, dorf, heim, bauheim, wegmarken, orte, lager, truhe, figuren, bewegungen, tiere, effekte, fenster, licht, geschichte, entdeckungen, kompass, knoten, tagesplan, abbauen, spieltest, ausbildung, anzeige, wege, frei, reiten, ultra, touch, touchlagen, touchspiele) nur diesen
+# Mit -- --nur=abteilungen (oder leistung, musik, hilfen, foto, sammeln, see, bauen, koop, gelaende, natur, dorf, heim, bauheim, wegmarken, orte, lager, truhe, figuren, bewegungen, tiere, effekte, fenster, licht, geschichte, entdeckungen, kompass, knoten, tagesplan, abbauen, spieltest, ausbildung, anzeige, wege, frei, reiten, ultra, touch, touchlagen, touchspiele, touchtexte) nur diesen
 # Teil (schneller beim Prüfen einzelner Fenster).
 # Mit -- --groesse=1920x1080 ist das Bild genau so gross, auch wenn der Bildschirm kleiner ist (für vergleichbare Bildraten).
 # Mit -- --fps misst die Tour an jedem Aussichtspunkt die Bildrate (ohne VSync, nach dem Nachladen der Welt).
@@ -86,6 +86,10 @@ func _run() -> void:
 		return
 	if _only == "touchspiele":
 		await _tour_touch_games(state)
+		get_tree().quit()
+		return
+	if _only == "touchtexte":
+		await _tour_touch_texts()
 		get_tree().quit()
 		return
 	if _only == "touchlagen":
@@ -660,6 +664,36 @@ func _tour_touch_play(state: PlayerState) -> void:
 	photo.stop()
 	Accessibility.set_text_size(1.0)
 	InputMode.set_touch(false)
+
+
+# Hinweise, Fenster «Steuerung» und vertauschte Seiten auf dem Handy.
+func _tour_touch_texts() -> void:
+	Accessibility.settings_path = "user://settings_tour.cfg"
+	InputMode.settings.path = "user://settings_tour.cfg"
+	InputMode.settings.reset()
+	InputMode.set_touch(true)
+	InputMode._is_forced = true
+	Accessibility.set_text_size(1.3)
+	(_hud.get_node("Root/KeyHints") as KeyHints)._known = []
+	(_hud.get_node("Root/KeyHints") as KeyHints).set_process(true)
+	await _frames(10)
+	await _save("text_hinweis")
+	InputMode.settings.set_swapped(true)
+	InputMode.settings.set_button_scale(1.3)
+	await _save("text_getauscht_gross")
+	_hud.open_panel(_hud.find_child("MapPanel", true, false) as MenuPanel)
+	await _frames(30)
+	await _save("text_getauscht_karte")
+	_hud.open_panel(_hud.find_child("ControlsPanel", true, false) as MenuPanel)
+	await _save("text_steuerung")
+	InputMode.settings.reset()
+	_hud.open_guide()
+	(_hud.get_open_panel() as GuidePanel).show_page(1)
+	await _save("text_anleitung")
+	_hud.close_panel()
+	Accessibility.set_text_size(1.0)
+	await _frames(5)
+	await _save("text_hinweis_100")
 
 
 # Karte und Minispiele auf dem Handy.

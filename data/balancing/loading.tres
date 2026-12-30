@@ -10,4 +10,5 @@ warm_folders = Array[String](["res://scenes/effects/"])
 max_warm_seconds = 60.0
 fade_seconds = 0.6
 tip_seconds = 6.0
-tips = Array[String](["Gelbe Ausrufezeichen zeigen, wer eine Aufgabe für dich hat.", "Du verpasst nichts: Das Tal wartet, bis du wieder Zeit hast.", "Im Tagebuch steht immer, was du als Nächstes tun kannst.", "Mittwoch ist Markttag auf dem Dorfplatz.", "Wer müde ist, setzt sich auf eine Bank oder ans Feuer.", "Nach dem Regen lohnt sich ein Blick in den Wald.", "Mit F1 siehst du alle Tasten."])
+tips = Array[String](["Gelbe Ausrufezeichen zeigen, wer eine Aufgabe für dich hat.", "Du verpasst nichts: Das Tal wartet, bis du wieder Zeit hast.", "Im Tagebuch steht immer, was du als Nächstes tun kannst.", "Mittwoch ist Markttag auf dem Dorfplatz.", "Wer müde ist, setzt sich auf eine Bank oder ans Feuer.", "Nach dem Regen lohnt sich ein Blick in den Wald."])
+key_tips = Array[String](["Mit {key:toggle_key_help} siehst du alle Tasten."])

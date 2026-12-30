@@ -23,7 +23,7 @@ icon = ExtResource("i_notizbuch")
 [sub_resource type="Resource" id="Page_2"]
 script = ExtResource("2_page")
 title = "Sammeln, herstellen, bauen"
-text = "Holz, Steine und Beeren liegen in der Natur. An der Werkbank wird daraus Werkzeug und Material. Fahr im Rucksack über ein Ding, dann siehst du, woher es kommt. Gebaut wird auf deinem eigenen Grundstück oder auf dem Platz deiner Abteilung.\n\n{key:toggle_inventory}: Rucksack\n{key:toggle_build_menu}: Baumenü"
+text = "Holz, Steine und Beeren liegen in der Natur. An der Werkbank wird daraus Werkzeug und Material. Im Rucksack siehst du zu jedem Ding, woher es kommt. Gebaut wird auf deinem eigenen Grundstück oder auf dem Platz deiner Abteilung.\n\n{key:toggle_inventory}: Rucksack\n{key:toggle_build_menu}: Baumenü"
 icon = ExtResource("i_holzhammer")
 
 [sub_resource type="Resource" id="Page_3"]

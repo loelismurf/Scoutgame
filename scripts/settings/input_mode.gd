@@ -5,6 +5,8 @@
 #
 # Auf Android wirkt die Zurück-Taste wie Esc (project.godot: quit_on_go_back = false, sonst beendet sie das Spiel).
 #
+# Im Fenster «Steuerung» lässt sich Touch auch fest ein- oder ausschalten (TouchSettings).
+#
 # Am PC ausprobieren: Spiel mit «-- --touch» starten. Dann gilt die Maus als Finger, und die Knöpfe bleiben da.
 extends Node
 
@@ -26,17 +28,30 @@ var _is_forced: bool = false
 # Rand über und unter der Schrift in den Knöpfen am PC.
 var _button_margin: float = THEME.get_stylebox(&"normal", &"Button").content_margin_top
 
-
+## Eigene Einstellungen: ein oder aus, Grösse, Deckkraft, Tempo, Seiten.
+var settings: TouchSettings = TouchSettings.new()
 ## Rückt die Oberfläche hoch, wenn die Bildschirmtastatur ein Textfeld verdeckt.
 var keyboard_shift: KeyboardShift = KeyboardShift.new()
+## Zeigt beim Antippen, was am PC beim Darüberfahren erscheint.
+var tips: TouchTips = TouchTips.new()
 
 
 func _ready() -> void:
+	settings.load_settings()
+	settings.changed.connect(_apply_mode)
 	add_child(keyboard_shift)
+	add_child(tips)
 	if TOUCH_ARGUMENT in OS.get_cmdline_user_args():
 		_is_forced = true
 		Input.emulate_touch_from_mouse = true
 	set_touch(_is_forced or OS.has_feature("mobile"))
+	_apply_mode()
+
+
+# Fest ein- oder ausgeschaltet? Bei AUTO bleibt es, wie es ist, bis zur nächsten Berührung oder Taste.
+func _apply_mode() -> void:
+	if not _is_forced and settings.mode != TouchSettings.Mode.AUTO:
+		set_touch(settings.mode == TouchSettings.Mode.ON)
 
 
 func set_touch(enabled: bool) -> void:
@@ -67,7 +82,7 @@ func _notification(what: int) -> void:
 
 # _input kommt vor den Knöpfen und vor der Welt: Schon die erste Berührung landet richtig.
 func _input(event: InputEvent) -> void:
-	if _is_forced:
+	if _is_forced or settings.mode != TouchSettings.Mode.AUTO:
 		return
 	if _is_finger(event):
 		set_touch(true)

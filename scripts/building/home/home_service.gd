@@ -155,8 +155,8 @@ func request_stake(player_id: int, data: HomePlotData, placement: Transform3D, m
 		var plot: HomePlot = _server._spawn_building(container, data, placement, Uuid.v4(), owner_text, place)
 		plot.set_project(project)
 		_server.building_spawned.emit(plot, data)
-		_notify(player_id, _tr("Grundstück in %s abgesteckt. Mit [{key:toggle_build_menu}] beginnst du zu bauen.") % site.village.name if site.village != null
-			else _tr("Grundstück abgesteckt. Mit [{key:toggle_build_menu}] beginnst du zu bauen."))
+		_notify(player_id, _tr("Grundstück in %s abgesteckt. Mit {key:toggle_build_menu} beginnst du zu bauen.") % site.village.name if site.village != null
+			else _tr("Grundstück abgesteckt. Mit {key:toggle_build_menu} beginnst du zu bauen."))
 		_server.start_story(player_id)  # Aufgaben, die auf ein eigenes Grundstück warten
 	if department != null:
 		_server.departments.move_storage_to_home(department)

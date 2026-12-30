@@ -33,7 +33,8 @@ func _init(shown_chord: ChordData, key_name: String) -> void:
 func _draw() -> void:
 	var font: Font = get_theme_default_font()
 	draw_string(font, Vector2(8, 24), chord.chord_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, INK)
-	draw_string(font, Vector2(size.x - 18, 22), _key_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(INK, 0.6))
+	if not InputMode.is_touch:
+		draw_string(font, Vector2(size.x - 18, 22), _key_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(INK, 0.6))
 	var left: float = 14.0
 	var gap := Vector2((size.x - 2.0 * left) / 5.0, (size.y - PICTURE_TOP - 12.0) / FRETS_SHOWN)
 	# Griffe weit oben am Hals: Das Bild beginnt beim tiefsten gegriffenen Bund.

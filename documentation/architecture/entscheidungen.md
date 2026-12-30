@@ -2065,3 +2065,16 @@ Vorlage für neue Einträge:
 - **`license` ist Pflicht für Lieder im Rondo** (`buch` oder `frei`), damit kein geschütztes Lied aus Versehen offen bleibt. Grundlieder sind immer frei, weil die Geschichte sie braucht.
 - Offen: Die Sperre ersetzt keine Erlaubnis der Rechteinhaber, denn die Lieder stecken in jeder Kopie des Spiels. Vor einer Veröffentlichung mit Verlag und SUISA klären.
 - Alternativen: Code aus dem Buch eintippen (gibt es im Rondo nicht); geschützte Lieder gar nicht mitliefern, sondern jede Person importiert sie selbst (bleibt möglich, falls die Erlaubnis fehlt).
+
+## E-163: Touch-Steuerung – Texte, Einstellungen und Bedienung der Minispiele
+
+- Datum: 2026-12-30
+- Entscheid: Schritte T2 bis T6 des [Plans](../gameplay/touch-steuerung-plan.md) sind gebaut. E-162 ist in einem anderen Zweig vergeben.
+- **Ein Text für beide Steuerungen:** `{key:…}` nennt mit Touch den Knopf. Texte in `data/` sind so formuliert, dass sie für Maus und Finger stimmen. Nur im Code gibt es einzelne eigene Fassungen.
+- **Antippen statt Darüberfahren** (`TouchTips`): Ein Ding mit Erklärung zeigt sie beim Tippen; Knöpfe tun weiterhin, was darauf steht.
+- **Bogen mit Wischen statt Zeigen:** Der Finger verdeckt sonst die Scheibe.
+- **Oberfläche rückt über die Bildschirmtastatur** (`KeyboardShift`), statt jedes Fenster einzeln umzubauen.
+- **Eigene Einstellungen:** Grösse, Deckkraft, Tempo, Seiten. Auf dem Handy lässt sich Touch nicht ausschalten, sonst wäre das Spiel nicht mehr bedienbar.
+- **Kein Touch-Knopf vergessen:** Ein Test verlangt für jede Aktion einen Knopf oder eine Begründung.
+- Alternativen: eigene Touch-Fassung jedes Textes (doppelte Pflege); Knöpfe frei verschieben (viel Aufwand, zuerst sehen, ob es jemand braucht).
+- Folgen: Bildschirmtastatur, Daumenreichweite und Wärme sind nur auf einem Gerät prüfbar (T7).

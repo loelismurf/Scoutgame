@@ -1,6 +1,6 @@
 # Touch-Steuerung
 
-Stand: Schritt T5 (alles ausser den Texten und Einstellungen). Was noch kommt: [Plan](touch-steuerung-plan.md). Entscheid: [E-159](../architecture/entscheidungen.md).
+Stand: Schritt T6, fertig gebaut. Offen ist T7: auf echten Geräten spielen ([Plan](touch-steuerung-plan.md)). Entscheide: [E-159 und E-163](../architecture/entscheidungen.md).
 
 ## Bedienung
 
@@ -43,8 +43,22 @@ Schriftgrösse 130 %, solange niemand unter *Bedienungshilfen* etwas anderes wä
 **Knoten und Morsen:** Punkte und Zeichen sind leichter zu treffen. Drucken gibt es mit Touch nicht.
 **Bildschirmtastatur:** Verdeckt sie ein Textfeld, rückt die ganze Oberfläche hoch.
 
-**Fehlt noch:** Einstellungen für Touch.
-Viele Texte nennen noch Tasten.
+**Texte** nennen mit Touch die Knöpfe statt der Tasten: «Benutzen» statt E, «Menü → Karte» statt M. Hinweise für Neue stehen oben in der Mitte.
+**Erklärungen:** Was am PC beim Darüberfahren erscheint (z. B. woher ein Ding im Rucksack kommt), zeigt ein Tipp darauf.
+
+## Einstellungen
+
+Pausenmenü → *Steuerung*. Der Teil «Touch» ist nur auf Geräten mit berührbarem Bildschirm da; solange man mit den Fingern spielt, fehlen dort Maus und Tasten.
+
+| Einstellung | Werte | Wirkung |
+|---|---|---|
+| Touch-Knöpfe | Automatisch, Immer ein, Aus | Automatisch: ein Finger zeigt sie, Taste oder Maus blendet sie aus. Auf dem Handy gibt es keine Wahl |
+| Grösse der Knöpfe | 80 bis 130 % | auch Stick und «Menü» |
+| Deckkraft der Knöpfe | 30 bis 100 % | ganz unsichtbar geht nicht |
+| Tempo beim Umsehen | 20 bis 300 % | Drehen der Kamera beim Wischen |
+| Seiten tauschen | ein, aus | Knöpfe links, Stick rechts; die Karte öffnet dann links |
+
+Gespeichert in `user://settings.cfg`, Abschnitt `[touch]`. «Hoch und runter umkehren» gilt auch beim Wischen.
 
 ## Am PC ausprobieren
 
@@ -62,7 +76,9 @@ oder ein Mausklick blendet sie wieder aus.
 3. Stick und Knöpfe drücken **gewöhnliche Aktionen** der Eingabebelegung (`move_forward`, `jump`, `interact` …). Figur, Pferd und Kanu wissen nichts von Touch.
 4. Hinter den Knöpfen liegt die `LookArea`. Sie dreht die Kamera und fängt die unechten Mausklicks ab, die Godot aus jedem Finger macht. Ohne sie
    würde jedes Umsehen ein Gebäude aufstellen.
-5. Verschwindet ein Knopf, während man ihn hält, lässt er die Aktion los. Sonst ginge die Figur nach dem Schliessen eines Fensters allein weiter.
+5. Tasten stehen in Texten als `{key:toggle_map}`. `InputNames` setzt die Taste oder den Knopf ein. **In `data/` darum nie «Klick», «Maus» oder eine Taste
+   direkt schreiben** – ein Test prüft es bei Quests, Anleitung und Tipps.
+6. Verschwindet ein Knopf, während man ihn hält, lässt er die Aktion los. Sonst ginge die Figur nach dem Schliessen eines Fensters allein weiter.
 
 | Teil | Datei |
 |---|---|
@@ -73,11 +89,16 @@ oder ein Mausklick blendet sie wieder aus.
 | Knöpfe des Fotomodus | `scripts/ui/touch/photo_touch.gd` |
 | Zuerst wählen, dann herstellen | `scripts/ui/tile_panel.gd` (`_choose`, `_add_start_button`), `scripts/ui/home_panel.gd` |
 | Oberfläche über die Tastatur rücken | `scripts/ui/touch/keyboard_shift.gd` |
+| Einstellungen | `scripts/settings/touch_settings.gd` (`InputMode.settings`), Fenster: `scripts/ui/controls_panel.gd` |
+| Namen der Knöpfe in Texten | `scripts/utils/input_names.gd` (`TOUCH_NAMES`) |
+| Erklärungen beim Antippen | `scripts/ui/touch/touch_tips.gd` |
+| Hinweise für Neue | `data/balancing/key_hints.tres`, Feld `touch_text` (leer = kommt mit Touch nicht) |
 | Knopf, Stick, Wischfläche | `scripts/ui/touch/touch_button.gd`, `touch_stick.gd`, `look_area.gd` |
 | Minikarte und Anzeigen umstellen | `scripts/ui/hud.gd` (`_place_corner`, `_place_minimap`) |
 | Test | `tests/integration/test_touch.gd`, Bilder: `tests/visual_tour.tscn -- --nur=touch --groesse=1560x720` |
 
 **Neuer Knopf:** in `TouchControls` die Aktion mit einem Platz in `PLACES` eintragen und in `_wanted_buttons()` sagen, wann er da ist und was darauf steht.
+Den Namen für Texte in `InputNames.TOUCH_NAMES` ergänzen. **Neue Aktion ohne Knopf:** im Test unter `WITHOUT_BUTTON` begründen, sonst schlägt er fehl.
 
 ## Veränderbar in `data/balancing/touch.tres`
 

@@ -19,6 +19,7 @@ var _gut_layer: CanvasLayer
 
 
 func before_all() -> void:
+	InputMode.settings.path = TEST_SETTINGS
 	SaveSession.enabled = false
 	_path_before = Graphics.settings_path
 	Graphics.settings_path = TEST_SETTINGS
@@ -42,6 +43,8 @@ func before_all() -> void:
 
 
 func after_all() -> void:
+	InputMode.settings.reset()
+	InputMode.settings.path = TouchSettings.SETTINGS_PATH
 	InputMode.set_touch(false)
 	Graphics.settings_path = _path_before
 	DirAccess.remove_absolute(TEST_SETTINGS)
@@ -692,6 +695,176 @@ func test_holding_and_dragging_never_scrolls() -> void:
 	var button := Button.new()
 	box.add_child(button)
 	assert_eq(button.mouse_filter, Control.MOUSE_FILTER_PASS, "gewöhnliche Knöpfe schon")
+
+
+## Beim Entdecken kommen das grosse Banner und eine kurze Meldung gleichzeitig.
+func test_banner_and_messages_do_not_overlap() -> void:
+	var banner := _hud.find_child("QuestBanner", true, false) as QuestBanner
+	var pc_width: float = 800.0
+	var discovery := DiscoveryData.new()
+	discovery.display_name = "Spiegelsee"
+	discovery.description = "Am Fuss des Grauhorns liegt ein stiller See. Bei Windstille stehen die Berge kopf im Wasser."
+	banner.show_discovery(discovery)
+	Events.system_message.emit("+25 Erfahrung")
+	await wait_process_frames(3)
+	var feed := _hud.get_node("Root/NotificationFeed") as Control
+	var message := feed.get_child(feed.get_child_count() - 1) as Control
+	assert_false(banner.get_global_rect().intersects(message.get_global_rect()))
+	InputMode.set_touch(false)
+	await wait_process_frames(2)
+	assert_almost_eq(banner.size.x, pc_width, 1.0, "am PC wie immer")
+	banner._tween.kill()
+	banner.modulate.a = 0.0
+
+
+# ---------------------------------------------------------------------------------------------- Texte und Einstellungen
+
+## Neue Aktion? Dann hier eintragen, warum sie mit Touch keinen eigenen Knopf braucht – oder einen bauen.
+const WITHOUT_BUTTON: Dictionary[StringName, String] = {
+	&"move_forward": "Stick", &"move_back": "Stick", &"move_left": "Stick", &"move_right": "Stick",
+	&"answer_yes": "Karte mit Ja und Nein", &"answer_no": "Karte mit Ja und Nein",
+	&"toggle_free_look": "wischen", &"toggle_minimap": "Fenster Grafik",
+	&"minimap_zoom_in": "zwei Finger auf der Karte", &"minimap_zoom_out": "zwei Finger auf der Karte",
+	&"toggle_key_help": "keine Tasten", &"toggle_fullscreen": "Fenster Grafik",
+}
+
+
+func test_every_action_can_be_done_by_finger() -> void:
+	for action: StringName in Controls.ACTIONS:
+		var has_button: bool = TouchControls.PLACES.has(action) or TouchMenu.ENTRIES.has(action)
+		assert_ne(has_button, WITHOUT_BUTTON.has(action), "%s: Knopf oder Ausnahme, nicht beides" % action)
+		if has_button and action != &"sprint":  # rennen geht mit dem Stick, der Knopf «Schneller» gehört zum Pferd
+			assert_ne(InputNames.touch_name(action), "", "Texte müssen den Knopf nennen können: %s" % action)
+
+
+func test_texts_name_buttons_instead_of_keys() -> void:
+	assert_eq(InputNames.fill("Öffne sie mit {key:toggle_map}."), "Öffne sie mit «Menü → Karte».")
+	assert_eq(InputNames.first_key(&"interact"), "«Benutzen»")
+	assert_eq(InputNames.key_of(&"interact"), "E")
+	InputMode.set_touch(false)
+	assert_eq(InputNames.fill("Öffne sie mit {key:toggle_map}."), "Öffne sie mit M.")
+
+
+## Texte aus data/ gelten für beide Steuerungen. Tasten gehören als {key:…} hinein, die Maus gar nicht.
+func test_data_texts_do_not_mention_mouse_or_keys() -> void:
+	var words := RegEx.create_from_string("(?i)\\bklick|mausrad|maustaste|mauszeiger|\\bF1\\b|leertaste|taste \\{key")
+	var texts: Array[String] = []
+	for quest: QuestData in GameData._quests.values():
+		texts.append_array([quest.description, quest.summary, quest.offer_text, quest.completion_text])
+		for objective: QuestObjective in quest.objectives:
+			texts.append(objective.description)
+	for page: GuidePage in GuidePanel.DATA.pages:
+		texts.append(page.text)
+	texts.append_array(LoadingScreen.CONFIG.tips)
+	for hint: KeyHintData in KeyHints.CONFIG.hints:
+		texts.append(hint.touch_text)
+	assert_gt(texts.size(), 100)
+	for text: String in texts:
+		assert_null(words.search(text), text)
+
+
+func test_hints_for_beginners_name_the_fingers() -> void:
+	var hints := _hud.get_node("Root/KeyHints") as KeyHints
+	hints._known = []
+	hints._current = null
+	hints._show_next()
+	assert_eq(hints.current_id(), "walk")
+	assert_true(hints._label.text.begins_with("Daumen auf den Ring"))
+	_hud.open_panel(_hud.find_child("ControlsPanel", true, false) as MenuPanel)
+	hints._process(0.1)
+	assert_false(hints.visible, "nicht über einem Fenster")
+	_hud.close_panel()
+	hints._process(0.1)
+	assert_true(hints.visible)
+	hints._known = ["walk", "sprint"] as Array[String]
+	hints._current = null
+	hints._show_next()
+	assert_false(hints.current_id() in ["jump", "help"], "Hinweise ohne Text für Touch fallen weg")
+	hints._known = []
+	hints._current = null
+	hints.set_process(false)
+	hints.hide()
+
+
+func test_settings_change_size_side_and_look() -> void:
+	var settings: TouchSettings = InputMode.settings
+	var big: Rect2 = _button("Interact").get_global_rect()
+	var stick: Rect2 = _stick.get_global_rect()
+	settings.set_swapped(true)
+	await wait_process_frames(2)
+	assert_almost_eq(_button("Interact").get_global_rect().position.x, SCREEN.x - big.end.x, 1.0, "Knöpfe gespiegelt")
+	assert_almost_eq(_stick.get_global_rect().end.x, SCREEN.x - stick.position.x, 1.0, "Stick rechts")
+	_assert_free_places("mit eigenen Einstellungen")
+	settings.set_swapped(false)
+	settings.set_button_scale(1.3)
+	settings.set_opacity(0.0)
+	await wait_process_frames(2)
+	assert_almost_eq(_button("Interact").size.x, big.size.x * 1.3, 1.0)
+	assert_almost_eq(_root.modulate.a, TouchSettings.OPACITY_RANGE.x, 0.01, "nie ganz unsichtbar")
+	_assert_free_places("mit eigenen Einstellungen")
+	settings.set_look_factor(2.0)
+	var yaw: float = _rig.rotation.y
+	await _touch_at(0, _free_place(), true)
+	await _drag(0, _free_place() + Vector2(20, 0), Vector2(20, 0))
+	assert_almost_eq(angle_difference(yaw, _rig.rotation.y), -deg_to_rad(40.0 * TouchControls.CONFIG.look_degrees_per_px), 0.01, "doppelt so schnell")
+	var loaded := TouchSettings.new()
+	loaded.path = TEST_SETTINGS
+	loaded.load_settings()
+	assert_almost_eq(loaded.button_scale, 1.3, 0.01, "gespeichert")
+	settings.reset()
+	await wait_process_frames(2)
+	assert_eq(_button("Interact").get_global_rect(), big)
+
+
+func test_touch_can_be_switched_on_and_off_for_good() -> void:
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_W
+	key.pressed = true
+	InputMode.settings.set_mode(TouchSettings.Mode.ON)
+	InputMode._input(key)
+	assert_true(InputMode.is_touch, "eine Taste blendet nichts aus")
+	InputMode.settings.set_mode(TouchSettings.Mode.OFF)
+	assert_false(InputMode.is_touch)
+	var finger := InputEventScreenTouch.new()
+	finger.pressed = true
+	InputMode._input(finger)
+	assert_false(InputMode.is_touch, "ein Finger blendet nichts ein")
+	InputMode.settings.set_mode(TouchSettings.Mode.AUTO)
+	InputMode._input(finger)
+	assert_true(InputMode.is_touch)
+
+
+func test_controls_window_shows_touch_instead_of_keys() -> void:
+	var panel := _hud.find_child("ControlsPanel", true, false) as ControlsPanel
+	_hud.open_panel(panel)
+	await wait_process_frames(2)
+	assert_not_null(panel.find_child("TouchSwap", true, false))
+	assert_null(panel.find_child("FixedKeys", true, false), "keine Tastenliste")
+	InputMode.set_touch(false)
+	await wait_process_frames(3)
+	assert_not_null(panel.find_child("FixedKeys", true, false), "mit Tastatur schon")
+
+
+## Was am PC beim Darüberfahren erscheint, zeigt mit Touch ein Tipp.
+func test_tapping_shows_the_tooltip() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 50
+	add_child_autofree(layer)
+	var plain := Panel.new()
+	plain.tooltip_text = "Wächst am Waldrand"
+	plain.position = Vector2(300, 200)
+	plain.size = Vector2(100, 100)
+	layer.add_child(plain)
+	var button := Button.new()
+	button.tooltip_text = "Nicht zeigen"
+	button.position = Vector2(500, 200)
+	button.size = Vector2(100, 100)
+	layer.add_child(button)
+	await wait_process_frames(2)
+	await _tap(plain.get_global_rect().get_center())
+	assert_eq(InputMode.tips.shown_text(), "Wächst am Waldrand")
+	await _tap(button.get_global_rect().get_center())
+	assert_eq(InputMode.tips.shown_text(), "", "ein Knopf tut, was darauf steht")
 
 
 # ---------------------------------------------------------------------------------------------- Anzeigen

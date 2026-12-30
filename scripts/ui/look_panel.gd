@@ -247,7 +247,8 @@ func _show_garments(slot: StringName) -> void:
 	_choices.add_child(dyes)
 	_show_dyes(slot, dyes)
 	if has_locked:
-		_choices.add_child(make_label("Blasse Stücke hast du noch nicht. Fahr darüber, um zu sehen, woher du sie bekommst.", 15))
+		_choices.add_child(make_label(tr("Blasse Stücke hast du noch nicht. Tippe darauf, um zu sehen, woher du sie bekommst.") if InputMode.is_touch \
+			else tr("Blasse Stücke hast du noch nicht. Fahr darüber, um zu sehen, woher du sie bekommst."), 15))
 
 
 func _wear(slot: StringName, garment_id: String, dyes: VBoxContainer) -> void:

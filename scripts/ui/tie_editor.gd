@@ -167,7 +167,8 @@ func _make_figure() -> Control:
 	camera.fov = 24.0
 	camera.position = Vector3(0, 1.30, 1.95)
 	viewport.add_child(camera)
-	var hint: Label = _short_label("Male mit der linken Maustaste auf das Tuch, mit der rechten löschst du ein Feld. Die lange Kante liegt um den Hals, die Spitze auf dem Rücken.")
+	var hint: Label = _short_label(tr("Male mit dem Finger auf das Tuch. «Radieren» löscht Felder wieder. Die lange Kante liegt um den Hals, die Spitze auf dem Rücken.") if InputMode.is_touch \
+		else tr("Male mit der linken Maustaste auf das Tuch, mit der rechten löschst du ein Feld. Die lange Kante liegt um den Hals, die Spitze auf dem Rücken."))
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(hint)

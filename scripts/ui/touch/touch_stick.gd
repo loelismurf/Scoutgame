@@ -17,15 +17,22 @@ var _is_running: bool = false
 
 func _ready() -> void:
 	joystick_mode = JOYSTICK_DYNAMIC
-	joystick_size = config.stick_size
-	tip_size = config.stick_tip_size
 	deadzone_ratio = config.stick_deadzone
-	# Ruheplatz in der Mitte des Felds, etwas tiefer: dort liegt der Daumen.
-	initial_offset_ratio = Vector2(0.45, 0.62)
 	action_left = &"move_left"
 	action_right = &"move_right"
 	action_up = &"move_forward"
 	action_down = &"move_back"
+
+
+## Grösse und Feld, in dem der Stick erscheint: unten links, mit vertauschten Seiten unten rechts.
+func arrange(area: Rect2, screen: Vector2) -> void:
+	var is_right: bool = InputMode.settings.is_swapped
+	joystick_size = TouchControls.scaled(config.stick_size)
+	tip_size = TouchControls.scaled(config.stick_tip_size)
+	size = screen * config.stick_area
+	position = Vector2(area.end.x - size.x if is_right else area.position.x, screen.y - size.y)
+	# Ruheplatz in der Mitte des Felds, etwas näher am Rand und tiefer: dort liegt der Daumen.
+	initial_offset_ratio = Vector2(0.55 if is_right else 0.45, 0.62)
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -38,7 +45,7 @@ func _gui_input(event: InputEvent) -> void:
 			_finger = NO_FINGER
 			_set_running(false)
 	elif event is InputEventScreenDrag and (event as InputEventScreenDrag).index == _finger:
-		var reach: float = (event as InputEventScreenDrag).position.distance_to(_start) / (config.stick_size / 2.0)
+		var reach: float = (event as InputEventScreenDrag).position.distance_to(_start) / (joystick_size / 2.0)
 		_set_running(can_run and reach > (config.run_until if _is_running else config.run_from))
 
 

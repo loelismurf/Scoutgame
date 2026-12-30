@@ -20,6 +20,8 @@ const FPS_ROW: float = 28.0
 ## Halbe Breite des Hinweises unten in der Mitte («Tafel lesen»). Mit Touch schmaler: Daneben liegt «Springen». Lange Texte machen ihn breiter.
 const PROMPT_HALF: float = 220.0
 const FEED_WIDTH_TOUCH: float = 290.0
+## Hinweise für Neue mit Touch: unter dem Kompass.
+const HINT_TOP_TOUCH: float = 60.0
 const PROMPT_HALF_TOUCH: float = 130.0
 
 ## Die Spielerfigur (in scenes/main/main.tscn zugewiesen).
@@ -118,7 +120,11 @@ func _ready() -> void:
 	InputMode.changed.connect(func() -> void:
 		if InputMode.is_touch:  # Fenster, die schon da sind; neue bereitet InputMode vor
 			TouchScroll.prepare_all(self)
+			set_free_look(false)
+			_controls_label.hide()
+		_place_key_hints()
 		_place_corner())
+	InputMode.settings.changed.connect(_place_corner)
 	_message_panel.get_parent().resized.connect(_place_corner)
 	_place_corner()
 	_quest_tracker.minimum_size_changed.connect(_place_chat)
@@ -151,6 +157,8 @@ func start_key_hints() -> void:
 # damit unten beide Daumen Platz haben (E-159).
 func _place_corner() -> void:
 	_place_minimap()
+	# Die Karte lässt den Stick frei: rechts, mit vertauschten Seiten links.
+	_map_panel.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN if _is_map_left() else Control.SIZE_SHRINK_END
 	_prompt_label.offset_right = PROMPT_HALF_TOUCH if InputMode.is_touch else PROMPT_HALF
 	_prompt_label.offset_left = -_prompt_label.offset_right
 	var top: float = STATUS_TOP
@@ -189,7 +197,19 @@ func _add_key_hints() -> void:
 	_key_hints.player = player
 	_key_hints.add_theme_stylebox_override("panel", _prompt_label.get_theme_stylebox("normal"))
 	_controls_label.get_parent().add_child(_key_hints)
+	_place_key_hints()
+
+
+# Mit Touch oben in der Mitte: Unten links liegt der Stick.
+func _place_key_hints() -> void:
+	if InputMode.is_touch:
+		_key_hints.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE)
+		_key_hints.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_key_hints.grow_vertical = Control.GROW_DIRECTION_END
+		_key_hints.offset_top = HINT_TOP_TOUCH
+		return
 	_key_hints.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE)
+	_key_hints.grow_horizontal = Control.GROW_DIRECTION_END
 	_key_hints.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_key_hints.offset_left = 16.0
 	_key_hints.offset_top = -46.0  # wächst nach oben, so hoch wie der Text
@@ -480,6 +500,7 @@ func _add_side_panel(panel: MenuPanel) -> void:
 	side.set_anchors_preset(Control.PRESET_FULL_RECT)
 	side.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	side.add_theme_constant_override("margin_right", 12)
+	side.add_theme_constant_override("margin_left", 12)
 	_profile_panel.get_parent().get_parent().add_child(side)
 	panel.size_flags_horizontal = Control.SIZE_SHRINK_END
 	panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -543,29 +564,33 @@ func _place_minimap() -> void:
 	_minimap.position.y -= _controls_label.size.y
 
 
+func _is_map_left() -> bool:
+	return InputMode.is_touch and InputMode.settings.is_swapped
+
+
 # Kurze Meldungen und Tipps stehen immer über der Minikarte, mit Touch über den Knöpfen.
 func _place_notifications() -> void:
 	var feed: Control = _fps_label.get_parent().get_node("NotificationFeed")
 	var is_map_open: bool = _open_panel == _map_panel
 	if InputMode.is_touch and not is_map_open:
 		var touch: TouchConfig = TouchControls.CONFIG
-		feed.offset_bottom = -touch.margin - touch.jump_size - touch.extra_size - touch.gap * 2.0
+		feed.offset_bottom = -touch.margin - TouchControls.scaled(touch.jump_size + touch.extra_size) - touch.gap * 2.0
 		feed.offset_right = _status_display.offset_right - _status_display.size.x - NOTIFICATION_GAP
 		feed.offset_left = feed.offset_right - FEED_WIDTH_TOUCH  # schmal, damit die Bildmitte frei bleibt
 		return
 	feed.offset_bottom = _minimap.offset_top - NOTIFICATION_GAP if Graphics.show_minimap and not is_map_open else -NOTIFICATION_BOTTOM
-	var aside: float = _map_panel.size.x + NOTIFICATION_GAP if is_map_open else 0.0
+	var aside: float = _map_panel.size.x + NOTIFICATION_GAP if is_map_open and not _is_map_left() else 0.0
 	feed.offset_right = -16.0 - aside
 	feed.offset_left = feed.offset_right - 400.0
 
 
 # Zeile mit allen Tasten (F1) und die Taste für «Benutzen» – auch nach einer Umbelegung richtig.
 func _update_key_names() -> void:
-	_interact_key_name = InputNames.first_key("interact")
+	_interact_key_name = InputNames.key_of("interact")
 	var keys: Array[String] = []
 	for action: StringName in [&"sprint", &"jump", &"interact", &"dive", &"toggle_inventory", &"toggle_journal", &"toggle_map",
 			&"next_village", &"toggle_free_look", &"toggle_minimap", &"toggle_build_menu", &"release_mouse", &"toggle_key_help"]:
-		keys.append(InputNames.first_key(action))
+		keys.append(InputNames.key_of(action))
 	_controls_label.text = tr("%s gehen · %s rennen · %s springen · %s benutzen · %s abtauchen · %s Rucksack · %s Tagebuch · %s Karte · %s nächstes Dorf · %s umsehen · %s Minikarte · %s Bauen · %s Menü · %s ausblenden") \
 		% ([InputNames.walk_keys()] + keys)
 

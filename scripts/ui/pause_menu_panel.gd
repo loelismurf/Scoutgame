@@ -60,7 +60,7 @@ func refresh() -> void:
 	add_content(settings)
 	var controls := Button.new()
 	controls.name = "ControlsButton"
-	controls.text = "Steuerung (Tasten und Maus)"
+	controls.text = tr("Steuerung (Knöpfe und Tempo)") if InputMode.is_touch else tr("Steuerung (Tasten und Maus)")
 	controls.pressed.connect(controls_requested.emit)
 	add_content(controls)
 	var feedback := Button.new()

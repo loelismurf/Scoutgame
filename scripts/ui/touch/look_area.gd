@@ -38,7 +38,7 @@ func _drag(drag: InputEventScreenDrag) -> void:
 	var before: float = _spread()
 	_fingers[drag.index] = drag.position
 	if _fingers.size() == 1:
-		turned.emit(drag.relative * config.look_degrees_per_px)
+		turned.emit(drag.relative * config.look_degrees_per_px * InputMode.settings.look_factor)
 	else:
 		pinched.emit(before - _spread())
 

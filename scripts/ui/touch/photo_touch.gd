@@ -35,17 +35,19 @@ func _ready() -> void:
 		add_child(button)
 		_buttons[action] = button
 	resized.connect(_arrange)
+	InputMode.settings.changed.connect(_arrange)
 	_arrange()
 
 
 func _arrange() -> void:
 	var area: Rect2 = TouchControls.safe_area(self)
-	_stick.size = size * CONFIG.stick_area
-	_stick.position = Vector2(area.position.x, size.y - _stick.size.y)
+	_stick.arrange(area, size)
+	modulate.a = InputMode.settings.opacity
 	var places: Array[Rect2] = TouchControls.make_places(area)
 	_buttons[&"build_confirm"].place(places[TouchControls.BIG_PLACE])
 	_buttons[&"interact"].place(places[0])
 	_buttons[&"dive"].place(places[1])
 	_buttons[&"jump"].place(places[2])
 	var corner: float = CONFIG.corner_margin
-	_buttons[&"release_mouse"].place(Rect2(area.end.x - corner - CONFIG.extra_size, area.position.y + corner, CONFIG.extra_size, CONFIG.extra_size))
+	var done: float = TouchControls.scaled(CONFIG.extra_size)
+	_buttons[&"release_mouse"].place(Rect2(area.end.x - corner - done, area.position.y + corner, done, done))

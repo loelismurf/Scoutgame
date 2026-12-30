@@ -79,6 +79,7 @@ func _ready() -> void:
 	add_child(above)
 	above.add_child(_popup)
 	_root.resized.connect(_arrange)
+	InputMode.settings.changed.connect(_arrange)
 	InputMode.changed.connect(_update_visibility)
 	Events.menu_toggled.connect(func(is_open: bool) -> void:
 		_is_menu_open = is_open
@@ -148,6 +149,8 @@ func _wanted_buttons() -> Dictionary[StringName, String]:
 		wanted[&"jump"] = tr("Springen")
 		if _has_horse:
 			wanted[&"call_horse"] = tr("Pferd rufen")
+		if interactor.current_target != null and interactor.current_target.get_parent() is WaitingHorse:
+			wanted[&"call_horse"] = tr("Pflegen")  # vor dem Pferd öffnet dieselbe Aktion das Pflegefenster
 		if _can_dismantle:
 			wanted[&"dismantle"] = tr("Abbauen")
 	if _has_lamp:
@@ -207,25 +210,37 @@ func _update_visibility() -> void:
 
 func _arrange() -> void:
 	var area: Rect2 = safe_area(_root)
-	_stick.size = _root.size * CONFIG.stick_area
-	_stick.position = Vector2(area.position.x, _root.size.y - _stick.size.y)
+	_root.modulate.a = InputMode.settings.opacity
+	_stick.arrange(area, _root.size)
 	var places: Array[Rect2] = make_places(area)
 	for action: StringName in _buttons:
 		_buttons[action].place(places[PLACES[action]])
 	# Oben rechts liegt die Minikarte (Hud), der Menü-Knopf links daneben.
-	_menu.position = Vector2(area.end.x - CONFIG.corner_margin - Minimap.CONFIG.size * CONFIG.minimap_scale - CONFIG.gap - CONFIG.menu_size,
-		area.position.y + CONFIG.corner_margin)
+	var menu: float = scaled(CONFIG.menu_size)
+	_menu.place(Rect2(area.end.x - CONFIG.corner_margin - Minimap.CONFIG.size * CONFIG.minimap_scale - CONFIG.gap - menu,
+		area.position.y + CONFIG.corner_margin, menu, menu))
 
 
-## Plätze der runden Knöpfe unten rechts, siehe PLACES.
+## Grösse eines Knopfs oder des Sticks, wie im Fenster «Steuerung» eingestellt.
+static func scaled(length: float) -> float:
+	return length * InputMode.settings.button_scale
+
+
+## Plätze der runden Knöpfe unten rechts, siehe PLACES. Mit vertauschten Seiten spiegelbildlich unten links.
 static func make_places(area: Rect2) -> Array[Rect2]:
 	var bottom: float = area.end.y - CONFIG.margin
-	var big := Rect2(area.end.x - CONFIG.margin - CONFIG.interact_size, bottom - CONFIG.interact_size, CONFIG.interact_size, CONFIG.interact_size)
-	var jump := Rect2(big.position.x - CONFIG.gap - CONFIG.jump_size, bottom - CONFIG.jump_size, CONFIG.jump_size, CONFIG.jump_size)
-	var extra: Vector2 = Vector2.ONE * CONFIG.extra_size
+	var big_size: float = scaled(CONFIG.interact_size)
+	var jump_size: float = scaled(CONFIG.jump_size)
+	var extra: Vector2 = Vector2.ONE * scaled(CONFIG.extra_size)
+	var big := Rect2(area.end.x - CONFIG.margin - big_size, bottom - big_size, big_size, big_size)
+	var jump := Rect2(big.position.x - CONFIG.gap - jump_size, bottom - jump_size, jump_size, jump_size)
 	var over := Rect2(Vector2(jump.get_center().x - extra.x / 2.0, jump.position.y - CONFIG.gap - extra.y), extra)
 	var beside := Rect2(Vector2(jump.position.x - CONFIG.gap - extra.x, bottom - extra.y), extra)
-	return [over, beside, Rect2(beside.position - Vector2(0.0, CONFIG.gap + extra.y), extra), jump, big]
+	var places: Array[Rect2] = [over, beside, Rect2(beside.position - Vector2(0.0, CONFIG.gap + extra.y), extra), jump, big]
+	if InputMode.settings.is_swapped:
+		for index: int in places.size():
+			places[index].position.x = area.position.x + area.end.x - places[index].end.x
+	return places
 
 
 ## Der Teil des Bildschirms ohne Kamera-Loch und runde Ecken, in Bildpunkten der Oberfläche. Am PC der ganze Bildschirm.

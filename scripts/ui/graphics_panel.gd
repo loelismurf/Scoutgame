@@ -77,7 +77,7 @@ func refresh() -> void:
 
 	add_content(HSeparator.new())
 	_fullscreen_box = CheckBox.new()
-	_fullscreen_box.text = tr("Vollbild (Taste %s)") % InputNames.first_key(&"toggle_fullscreen")
+	_fullscreen_box.text = tr("Vollbild") if InputMode.is_touch else tr("Vollbild (Taste %s)") % InputNames.first_key(&"toggle_fullscreen")
 	_fullscreen_box.toggled.connect(Graphics.set_fullscreen)
 	_fullscreen_box.visible = Graphics.can_choose_fullscreen()
 	add_content(_fullscreen_box)

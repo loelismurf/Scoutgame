@@ -6,6 +6,8 @@ extends Resource
 @export var id: String = ""
 ## Text. «%s» wird durch die Tasten ersetzt.
 @export var text: String = ""
+## Text, solange man mit den Fingern spielt. {key:toggle_map} nennt den Knopf. Leer = der Hinweis kommt mit Touch nicht.
+@export var touch_text: String = ""
 ## Aktionen aus der Eingabebelegung. Der Hinweis ist erledigt, sobald man eine davon benutzt hat …
 @export var actions: Array[StringName] = []
 ## … und zwar so lange.
