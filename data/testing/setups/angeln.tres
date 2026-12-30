@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="TestSetup" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/test_setup.gd" id="1_setup"]
+[ext_resource type="Script" path="res://scripts/data_types/item_amount.gd" id="2_amount"]
+[ext_resource type="Resource" path="res://data/items/angelrute.tres" id="angelrute"]
+
+[sub_resource type="Resource" id="Amount_angelrute"]
+script = ExtResource("2_amount")
+item = ExtResource("angelrute")
+amount = 1
+
+[resource]
+script = ExtResource("1_setup")
+id = "angeln"
+display_name = "Angeln"
+hint = "Am Steg im Birkensee: Benutzen wirft aus. Beim Biss nochmals drücken, dann halten und loslassen."
+order = 20
+items = Array[ExtResource("2_amount")]([SubResource("Amount_angelrute")])
+anchor = NodePath("Discoveries/BirkenseeSteg")
+offset = Vector3(15, 0, 0)
+yaw_degrees = -90.0

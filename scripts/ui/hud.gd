@@ -76,6 +76,8 @@ var _settings_panel: SettingsPanel
 var _album_panel: AlbumPanel
 var _accessibility_panel: AccessibilityPanel
 var _feedback_panel: FeedbackPanel
+# Nur in der Testwelt, sonst null.
+var _test_panel: TestPanel = null
 var _chat_box: ChatBox
 var _village_guide: VillageGuide
 var _key_hints: KeyHints
@@ -110,6 +112,8 @@ func _ready() -> void:
 	_fps_label.get_parent().add_child(_chat_box)
 	_add_ask_card()
 	_add_key_hints()
+	if TestWorld.is_active:
+		_add_test_panel()
 	Graphics.settings_changed.connect(_place_corner)
 	Graphics.minimap_toggled.connect(_place_corner)
 	InputMode.changed.connect(_place_corner)
@@ -132,6 +136,26 @@ func _add_ask_card() -> void:
 ## Die Anleitung öffnen (beim ersten Start, nach der Einleitung).
 func open_guide() -> void:
 	open_panel(_guide_panel)
+
+
+# Testfenster (F10), siehe scripts/debug/test_world.gd.
+func _add_test_panel() -> void:
+	_test_panel = TestPanel.new()
+	_test_panel.name = "TestPanel"
+	_test_panel.player = player
+	_profile_panel.get_parent().add_child(_test_panel)
+	_test_panel.close_requested.connect(close_panel)
+	_test_panel.toggle_requested.connect(_toggle_panel.bind(_test_panel))
+	_pause_menu_panel.tests_requested.connect(open_panel.bind(_test_panel))
+
+
+## Testwelt, gleich nach dem Laden: die gewünschte Vorbereitung («--testwelt=gitarre»), sonst das Testfenster.
+func open_tests() -> void:
+	var setup: TestSetup = TestWorld.get_setup(TestWorld.first_setup_id)
+	if setup != null:
+		_test_panel.run(setup)
+	else:
+		open_panel(_test_panel)
 
 
 ## Ab jetzt Tastenhinweise für Neue zeigen (main.gd, sobald man spielen kann).

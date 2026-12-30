@@ -1,0 +1,112 @@
+[gd_resource type="Resource" script_class="TestSetup" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/test_setup.gd" id="1_setup"]
+[ext_resource type="Script" path="res://scripts/data_types/item_amount.gd" id="2_amount"]
+[ext_resource type="Resource" path="res://data/items/holz.tres" id="holz"]
+[ext_resource type="Resource" path="res://data/items/bretter.tres" id="bretter"]
+[ext_resource type="Resource" path="res://data/items/stein.tres" id="stein"]
+[ext_resource type="Resource" path="res://data/items/naegel.tres" id="naegel"]
+[ext_resource type="Resource" path="res://data/items/seil.tres" id="seil"]
+[ext_resource type="Resource" path="res://data/items/fasern.tres" id="fasern"]
+[ext_resource type="Resource" path="res://data/items/harz.tres" id="harz"]
+[ext_resource type="Resource" path="res://data/items/garn.tres" id="garn"]
+[ext_resource type="Resource" path="res://data/items/tannzapfen.tres" id="tannzapfen"]
+[ext_resource type="Resource" path="res://data/items/bergkristall.tres" id="bergkristall"]
+[ext_resource type="Resource" path="res://data/items/beil.tres" id="beil"]
+[ext_resource type="Resource" path="res://data/items/beil_2.tres" id="beil_2"]
+[ext_resource type="Resource" path="res://data/items/pickel.tres" id="pickel"]
+[ext_resource type="Resource" path="res://data/items/pickel_2.tres" id="pickel_2"]
+[ext_resource type="Resource" path="res://data/items/saege.tres" id="saege"]
+[ext_resource type="Resource" path="res://data/items/saege_2.tres" id="saege_2"]
+
+[sub_resource type="Resource" id="Amount_holz"]
+script = ExtResource("2_amount")
+item = ExtResource("holz")
+amount = 99
+
+[sub_resource type="Resource" id="Amount_bretter"]
+script = ExtResource("2_amount")
+item = ExtResource("bretter")
+amount = 50
+
+[sub_resource type="Resource" id="Amount_stein"]
+script = ExtResource("2_amount")
+item = ExtResource("stein")
+amount = 50
+
+[sub_resource type="Resource" id="Amount_naegel"]
+script = ExtResource("2_amount")
+item = ExtResource("naegel")
+amount = 50
+
+[sub_resource type="Resource" id="Amount_seil"]
+script = ExtResource("2_amount")
+item = ExtResource("seil")
+amount = 20
+
+[sub_resource type="Resource" id="Amount_fasern"]
+script = ExtResource("2_amount")
+item = ExtResource("fasern")
+amount = 50
+
+[sub_resource type="Resource" id="Amount_harz"]
+script = ExtResource("2_amount")
+item = ExtResource("harz")
+amount = 20
+
+[sub_resource type="Resource" id="Amount_garn"]
+script = ExtResource("2_amount")
+item = ExtResource("garn")
+amount = 10
+
+[sub_resource type="Resource" id="Amount_tannzapfen"]
+script = ExtResource("2_amount")
+item = ExtResource("tannzapfen")
+amount = 20
+
+[sub_resource type="Resource" id="Amount_bergkristall"]
+script = ExtResource("2_amount")
+item = ExtResource("bergkristall")
+amount = 10
+
+[sub_resource type="Resource" id="Amount_beil"]
+script = ExtResource("2_amount")
+item = ExtResource("beil")
+amount = 1
+
+[sub_resource type="Resource" id="Amount_beil_2"]
+script = ExtResource("2_amount")
+item = ExtResource("beil_2")
+amount = 1
+
+[sub_resource type="Resource" id="Amount_pickel"]
+script = ExtResource("2_amount")
+item = ExtResource("pickel")
+amount = 1
+
+[sub_resource type="Resource" id="Amount_pickel_2"]
+script = ExtResource("2_amount")
+item = ExtResource("pickel_2")
+amount = 1
+
+[sub_resource type="Resource" id="Amount_saege"]
+script = ExtResource("2_amount")
+item = ExtResource("saege")
+amount = 1
+
+[sub_resource type="Resource" id="Amount_saege_2"]
+script = ExtResource("2_amount")
+item = ExtResource("saege_2")
+amount = 1
+
+[resource]
+script = ExtResource("1_setup")
+id = "werkbank"
+display_name = "Werkbank"
+hint = "Material für alles, was man hier herstellen kann, ist im Rucksack."
+order = 60
+items = Array[ExtResource("2_amount")]([SubResource("Amount_holz"), SubResource("Amount_bretter"), SubResource("Amount_stein"), SubResource("Amount_naegel"), SubResource("Amount_seil"), SubResource("Amount_fasern"), SubResource("Amount_harz"), SubResource("Amount_garn"), SubResource("Amount_tannzapfen"), SubResource("Amount_bergkristall"), SubResource("Amount_beil"), SubResource("Amount_beil_2"), SubResource("Amount_pickel"), SubResource("Amount_pickel_2"), SubResource("Amount_saege"), SubResource("Amount_saege_2")])
+anchor = NodePath("Interactables/Werkbank")
+offset = Vector3(-1.2, 0.1, 0)
+yaw_degrees = -90.0
+use_path = NodePath("Interactable")

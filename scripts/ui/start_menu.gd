@@ -5,6 +5,7 @@
 # Ohne Menü starten (praktisch zum Testen, Werte in data/balancing/network.tres):
 #   -- --solo                     allein spielen
 #   -- --spieltest                Spieltest-Modus (allein, frischer Spielstand, Protokoll)
+#   -- --testwelt[=gitarre]       Testwelt: alles offen, nichts wird gespeichert (TestWorld)
 #   -- --host[=Port]              Spiel öffnen und mitspielen
 #   -- --server[=Port]            nur Server, ohne eigene Figur (geht auch mit --headless)
 #   -- --join=Adresse[:Port]      beitreten, z. B. --join=192.168.1.20
@@ -70,6 +71,7 @@ func _start_program() -> void:
 # Zurück aus einem Spiel: Die Welt ist schon weg, und SaveSession hat gespeichert. Jetzt die Verbindung trennen und den alten
 # Stand vergessen, damit nichts davon ins nächste Spiel gerät.
 func _forget_last_game() -> void:
+	TestWorld.stop()
 	Network.close()
 	Server.reset()
 	Client.reset()
@@ -96,6 +98,9 @@ func _start_from_command_line(arguments: PackedStringArray) -> String:
 	var error_text: String = "-"
 	if "--solo" in arguments or PlaytestSession.COMMAND_LINE_FLAG in arguments:
 		Network.start_solo()
+		error_text = ""
+	elif _has_flag(arguments, TestWorld.COMMAND_LINE_FLAG) and TestWorld.is_available():
+		TestWorld.start(_argument_value(arguments, TestWorld.COMMAND_LINE_FLAG))
 		error_text = ""
 	elif _has_flag(arguments, "--server"):
 		error_text = Network.start_host(_port_value(arguments, "--server", default_port), true)
@@ -216,6 +221,11 @@ func _build_start_page(page: VBoxContainer) -> void:
 	page.add_child(_make_button("Gemeinsam spielen", show_page.bind(PAGE_TOGETHER)))
 	page.add_child(_make_button("Aussehen", _on_look_pressed))
 	page.add_child(_make_button("Einstellungen", show_page.bind(PAGE_SETTINGS)))
+	if TestWorld.is_available():
+		var tests: Button = _make_button("Testwelt", _on_tests_pressed)
+		tests.name = "TestWorldButton"
+		tests.tooltip_text = "Alles offen zum Ausprobieren. Dein Spielstand bleibt, wie er ist."
+		page.add_child(tests)
 	page.add_child(_make_button("Beenden", get_tree().quit))
 
 
@@ -316,6 +326,12 @@ func _on_solo_pressed() -> void:
 func _start_solo() -> void:
 	_remember_name()
 	Network.start_solo()
+	_enter_game()
+
+
+# Nur zum Entwickeln: ohne Namen und ohne eigene Figur gleich hinein.
+func _on_tests_pressed() -> void:
+	TestWorld.start()
 	_enter_game()
 
 

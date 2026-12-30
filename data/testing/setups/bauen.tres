@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="TestSetup" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/test_setup.gd" id="1_setup"]
+[ext_resource type="Script" path="res://scripts/data_types/item_amount.gd" id="2_amount"]
+[ext_resource type="Resource" path="res://data/items/holz.tres" id="holz"]
+[ext_resource type="Resource" path="res://data/items/bretter.tres" id="bretter"]
+[ext_resource type="Resource" path="res://data/items/stein.tres" id="stein"]
+[ext_resource type="Resource" path="res://data/items/naegel.tres" id="naegel"]
+[ext_resource type="Resource" path="res://data/items/stoff.tres" id="stoff"]
+[ext_resource type="Resource" path="res://data/items/farbe.tres" id="farbe"]
+[ext_resource type="Resource" path="res://data/items/seil.tres" id="seil"]
+[ext_resource type="Resource" path="res://data/items/fasern.tres" id="fasern"]
+
+[sub_resource type="Resource" id="Amount_holz"]
+script = ExtResource("2_amount")
+item = ExtResource("holz")
+amount = 297
+
+[sub_resource type="Resource" id="Amount_bretter"]
+script = ExtResource("2_amount")
+item = ExtResource("bretter")
+amount = 297
+
+[sub_resource type="Resource" id="Amount_stein"]
+script = ExtResource("2_amount")
+item = ExtResource("stein")
+amount = 198
+
+[sub_resource type="Resource" id="Amount_naegel"]
+script = ExtResource("2_amount")
+item = ExtResource("naegel")
+amount = 198
+
+[sub_resource type="Resource" id="Amount_stoff"]
+script = ExtResource("2_amount")
+item = ExtResource("stoff")
+amount = 99
+
+[sub_resource type="Resource" id="Amount_farbe"]
+script = ExtResource("2_amount")
+item = ExtResource("farbe")
+amount = 99
+
+[sub_resource type="Resource" id="Amount_seil"]
+script = ExtResource("2_amount")
+item = ExtResource("seil")
+amount = 40
+
+[sub_resource type="Resource" id="Amount_fasern"]
+script = ExtResource("2_amount")
+item = ExtResource("fasern")
+amount = 99
+
+[resource]
+script = ExtResource("1_setup")
+id = "bauen"
+display_name = "Eigenheim bauen"
+hint = "B öffnet das Baumenü. Zuerst «Eigenheim» abstecken, dann auf dem Grundstück nochmals B. Ist der Platz rot, ein paar Schritte weitergehen."
+order = 70
+items = Array[ExtResource("2_amount")]([SubResource("Amount_holz"), SubResource("Amount_bretter"), SubResource("Amount_stein"), SubResource("Amount_naegel"), SubResource("Amount_stoff"), SubResource("Amount_farbe"), SubResource("Amount_seil"), SubResource("Amount_fasern")])
+offset = Vector3(90, 0.1, 15)

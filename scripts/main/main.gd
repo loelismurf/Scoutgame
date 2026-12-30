@@ -18,6 +18,8 @@ func _ready() -> void:
 	# Der Spielserver startet die Docker-Dienste (eCamp + Brücke) selbst – je nach Spielart (E-036).
 	if Network.is_server():
 		Server.ecamp.autostart(Network.mode, OS.get_cmdline_user_args())
+	if TestWorld.is_active:
+		TestWorld.prepare(_player.player_id)
 	if Network.has_local_player():
 		return
 	add_child(ServerWatch.new(SaveSession.choose_root()))
@@ -29,8 +31,12 @@ func _ready() -> void:
 
 
 ## Vom Ladebild aufgerufen, sobald die Welt steht: beim ersten Mal die Einleitung und die Anleitung, sonst gleich losspielen.
+## In der Testwelt geht es direkt ins Testfenster.
 func start_playing() -> void:
-	if ArrivalIntro.should_play(_player):
+	if TestWorld.is_active:
+		Events.cutscene_toggled.emit(false)
+		_hud.open_tests()
+	elif ArrivalIntro.should_play(_player):
 		var intro := ArrivalIntro.new()
 		intro.player = _player
 		intro.finished.connect(_hud.open_guide)

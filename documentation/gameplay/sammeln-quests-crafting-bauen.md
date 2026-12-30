@@ -63,6 +63,7 @@ Netzwerk-Anfragen (RPC) – die Prüfungen bleiben gleich.
 | `tests/integration/test_quest_playthrough.gd` | Spielt alle drei Quests in der echten Spielwelt durch |
 | `tests/visual_tour.tscn` | Bildertour: speichert Bildschirmfotos aller Fenster (braucht Grafik) |
 | `scripts/debug/playtest_session.gd` | Spieltest-Modus (`-- --spieltest`), siehe [Spieltests](../spieltests/README.md) |
+| `scripts/debug/test_world.gd` | Testwelt: alles offen zum Ausprobieren, siehe [Testwelt](../tutorials/testwelt.md) |
 
 ## Steuerung (neu)
 

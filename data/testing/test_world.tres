@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="TestWorldConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/test_world_config.gd" id="1_config"]
+
+[resource]
+script = ExtResource("1_config")
+skips_training = true
+skill_level = 10
+batzen = 5000
+batzen_step = 1000
+item_step = 20

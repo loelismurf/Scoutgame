@@ -1,5 +1,5 @@
 # Prüft «Spiel verlassen» mit echten Szenenwechseln (geht in GUT nicht, dort gehört die Hauptszene dem Test).
-# Ablauf: allein spielen → verlassen → Figur ändern → weiterspielen → verlassen → als Host spielen → Figur im Spiel ändern →
+# Ablauf: allein spielen → verlassen → Testwelt → verlassen → Figur ändern → weiterspielen → verlassen → als Host spielen → Figur im Spiel ändern →
 # verlassen → beitreten versuchen → verlassen. Ergebnis: «VERLASSEN-TEST BESTANDEN» und Exit-Code 0.
 #
 #   godot --headless --path . res://tests/leave_probe.tscn -- --no-ecamp
@@ -46,11 +46,20 @@ func _run() -> void:
 	_check(Server.get_player_ids().is_empty(), "Der Server hat den alten Stand vergessen")
 
 	var menu: StartMenu = await _menu()
+	menu._on_tests_pressed()
+	await _world()
+	_check(Client.get_state().inventory.count("fasern") == 0, "Testwelt: frischer Stand, nicht der echte")
+	Client.get_state().inventory.add("stein", 5)
+	await _leave()
+
+	menu = await _menu()
+	_check(SaveSession.enabled and not TestWorld.is_active, "Nach der Testwelt gilt wieder der echte Spielstand")
 	menu._on_look_pressed()
 	_check(_change_hair(menu._look_panel), "Figur im Startmenü ändern")
 	menu._on_solo_pressed()
 	await _world()
 	_check(Client.get_state().inventory.count("fasern") == fibers, "Weiterspielen: Rucksack ist gespeichert")
+	_check(Client.get_state().inventory.count("stein") == 0, "Aus der Testwelt kommt nichts mit")
 	await _leave()
 
 	menu = await _menu()

@@ -32,6 +32,7 @@ Nach `--` folgen die Optionen des Spiels:
 |---|---|
 | `--solo` | Allein spielen |
 | `--spieltest` | Spieltest-Modus (allein, frischer Spielstand, Protokoll) |
+| `--testwelt[=gitarre]` | [Testwelt](../tutorials/testwelt.md) (allein, alles offen, nichts wird gespeichert) |
 | `--host[=Port]` | Server starten und mitspielen: Andere treten über die IP-Adresse dieses Rechners bei |
 | `--server[=Port]` | Nur Server, ohne eigene Figur – geht auch mit `--headless` |
 | `--join=Adresse[:Port]` | Beitreten |

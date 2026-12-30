@@ -559,7 +559,8 @@ func _dress() -> void:
 		_visual.look = look
 	if Client.get_state() != null:
 		_dressed_from = Client.get_state().wardrobe.owned.duplicate()
-		ClientProfile.remember_garments(_dressed_from)
+		if not TestWorld.is_active:  # das Profil gehört zum echten Spielstand
+			ClientProfile.remember_garments(_dressed_from)
 
 
 ## Schulterblick beim Angeln ein- und ausschalten.

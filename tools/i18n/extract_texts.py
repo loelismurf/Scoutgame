@@ -109,7 +109,7 @@ def from_resources():
     field_pattern = re.compile(r'^(%s) = (.*)$' % "|".join(TEXT_FIELDS), re.MULTILINE)
     for path in sorted(files):
         rel = os.path.relpath(path, ROOT).replace("\\", "/")
-        if rel.startswith("data/art/"):
+        if rel.startswith(("data/art/", "data/testing/")):  # Testwelt: sieht nur, wer entwickelt
             continue
         with open(path, encoding="utf-8") as handle:
             content = handle.read()

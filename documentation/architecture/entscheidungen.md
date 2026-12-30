@@ -2055,3 +2055,13 @@ Vorlage für neue Einträge:
 - **Nur auf Handy und Tablet** (`mobile_only`), am PC mit `-- --touch`. Auf Android ist es der erste Start, auch auf Geräten ohne Vulkan (vorher «Mittel» oder «Niedrig»).
 - Alternativen: «Niedrig» nehmen (volle Auflösung, 60 Bilder); «Mittel» senken (trifft auch PCs).
 - Folgen: auf dem S23 nachmessen, dann Schritt T2 der Touch-Steuerung.
+
+## E-162: Testwelt zum direkten Ausprobieren
+
+- Datum: 2026-12-30
+- Wunsch (Entwickler): einzelne Dinge testen, zum Beispiel die Gitarre, ohne vorher alles freizuspielen.
+- **Eigenes Spiel statt Schummelbefehle im echten:** Die Testwelt speichert nichts (`SaveSession.enabled`), darum kann sie keinen Spielstand verfälschen, und jeder Test beginnt gleich.
+- **Nur im Editor und in Test-Exporten** (`OS.is_debug_build()`) und nur allein. So bleibt der Server im gemeinsamen Spiel die einzige Stelle, die etwas vergibt.
+- **Vorbereitungen sind Daten** (`data/testing/setups/`): Eine neue braucht keinen Code.
+- Alternativen: Chat-Befehle wie `/gib gitarre` (müssten auf Servern gesperrt werden und verändern den echten Spielstand); ein fertiger Spielstand zum Laden (veraltet mit jeder Änderung).
+- Folgen: Speichern und Laden kann man in der Testwelt nicht prüfen. Anleitung: [Testwelt](../tutorials/testwelt.md).

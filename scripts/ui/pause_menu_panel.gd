@@ -19,6 +19,8 @@ signal guide_requested
 signal album_requested
 ## «Rückmeldung» wurde gedrückt.
 signal feedback_requested
+## «Testfenster» wurde gedrückt (nur in der Testwelt).
+signal tests_requested
 
 
 func _ready() -> void:
@@ -32,6 +34,12 @@ func refresh() -> void:
 	resume.text = "Weiterspielen"
 	resume.pressed.connect(close_requested.emit)
 	add_content(resume)
+	if TestWorld.is_active:
+		var tests := Button.new()
+		tests.name = "TestsButton"
+		tests.text = "Testfenster (F10)"
+		tests.pressed.connect(tests_requested.emit)
+		add_content(tests)
 	var profile := Button.new()
 	profile.text = "Pfadi-Pass (Rang, Fähigkeiten, Abzeichen)"
 	profile.pressed.connect(profile_requested.emit)

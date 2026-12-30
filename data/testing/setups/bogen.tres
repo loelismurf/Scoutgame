@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TestSetup" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/test_setup.gd" id="1_setup"]
+[ext_resource type="Script" path="res://scripts/data_types/item_amount.gd" id="2_amount"]
+[ext_resource type="Resource" path="res://data/items/bogen.tres" id="bogen"]
+
+[sub_resource type="Resource" id="Amount_bogen"]
+script = ExtResource("2_amount")
+item = ExtResource("bogen")
+amount = 1
+
+[resource]
+script = ExtResource("1_setup")
+id = "bogen"
+display_name = "Bogenschiessen"
+hint = "Sechs Pfeile auf die Scheibe: zielen, halten zum Spannen, loslassen."
+order = 30
+items = Array[ExtResource("2_amount")]([SubResource("Amount_bogen")])
+anchor = NodePath("Interactables/Schiessstand1")
+offset = Vector3(0.6, 0.1, 0)
+yaw_degrees = 90.0
+use_path = NodePath("Interactable")

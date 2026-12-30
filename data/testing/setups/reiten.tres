@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="TestSetup" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/test_setup.gd" id="1_setup"]
+
+[resource]
+script = ExtResource("1_setup")
+id = "reiten"
+display_name = "Reiten"
+hint = "Pferd kaufen oder mieten, satteln, aufsteigen. Geld ist genug da."
+order = 40
+anchor = NodePath("Interactables/Reitstall/Stallmeister")
+offset = Vector3(0, 0.1, -1.4)
+yaw_degrees = 180.0
+use_path = NodePath("Interactable")

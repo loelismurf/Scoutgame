@@ -74,6 +74,8 @@ Engine-Updates werden nur bewusst und mit eigenem Commit durchgeführt.
 4. Im Editor mit **F5** das Spiel starten. Es erscheint das Startmenü: «Abenteuer beginnen» (später
    «Weiterspielen») oder «Gemeinsam spielen». Die Hauptszene direkt (F6 in `scenes/main/main.tscn`) startet allein.
 
+**Etwas direkt testen** (z. B. die Gitarre), ohne es freizuspielen: im Startmenü «Testwelt», dort F10. Der eigene Spielstand bleibt unberührt. Anleitung: [Testwelt](documentation/tutorials/testwelt.md).
+
 **Steuerung:** WASD gehen · Maus Kamera · Mausrad Zoom · Shift rennen · Leertaste springen · E benutzen ·
 Tab Rucksack · J Tagebuch · F1 alle Tasten · F11 Vollbild · B Baumenü (R drehen, Klick bauen, Rechtsklick abbrechen) · X eigenes Gebäude abbauen · Esc schliesst Fenster bzw. öffnet
 das Pausenmenü; dort stehen unter «Steuerung» alle Tasten, und man kann sie ändern. Gamepad wird ebenfalls unterstützt. Details: [Sammeln, Quests, Crafting, Bauen](documentation/gameplay/sammeln-quests-crafting-bauen.md).
