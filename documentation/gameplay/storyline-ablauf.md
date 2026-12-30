@@ -1,56 +1,16 @@
 # Storyline – Ablauf Schritt für Schritt
 
-Stand: 2026-12-25 (alle sieben Kapitel). Hier steht, **was** man in der Hauptgeschichte **wo** und **in welcher
-Reihenfolge** erledigt, und wie fertig die Geschichte ist.
+Stand: 2026-12-30. **Was** man in der Geschichte **wo** und **in welcher Reihenfolge** erledigt. Technik und Bausteine: [Hauptgeschichte](hauptgeschichte.md),
+Hintergrund: [Konzept 3.4](../konzept/02-welt-und-geschichte.md#34-die-geschichte).
 
-Technik und Bausteine: [Hauptgeschichte](hauptgeschichte.md). Gesamte Geschichte (Kapitel 1–7):
-[Konzept 3.4](../konzept/02-welt-und-geschichte.md#34-die-geschichte).
+## 1. Stand
 
----
+**Alle sieben Kapitel sind spielbar:** 31 Hauptaufgaben und 25 Start-Quests. Die Tests spielen jede davon durch (`test_story.gd`, `test_story_middle.gd`,
+`test_story_late.gd`) und prüfen, dass jeder Ort, jede Figur und jeder Gegenstand vorhanden ist. **Offen:** Von Menschen hat noch niemand die ganze
+Geschichte von Anfang bis Ende gespielt.
 
-## 1. Ist die Storyline fertig?
-
-**Ja: Alle sieben Kapitel sind spielbar.** Noch niemand ausser den Tests hat sie von Anfang bis Ende gespielt, Spieltests mit Personen fehlen.
-
-| Kapitel | Titel | Stand | Geplant für |
-|---|---|---|---|
-| 1 | Das Lagerbuch | ✅ fertig, getestet | Vertical Slice |
-| 2 | Ein Dach über dem Kopf | ✅ fertig, getestet (nur Aufbau, siehe 5.) | Vertical Slice |
-| 3 | Die Karte spricht | ✅ fertig, getestet (nur Aufbau, siehe 5.) | Vertical Slice |
-| 4 | Wölfe am Samstag | ✅ fertig, durchgespielt im Test | Alpha |
-| 5 | Über die Schlucht | ✅ fertig, durchgespielt im Test | Alpha |
-| 6 | Der vergessene Pfad | ✅ fertig, durchgespielt im Test | Ausbau |
-| 7 | Das Sternenlager | ✅ fertig, durchgespielt im Test | Ausbau |
-
-Nach Kapitel 7 erzählt der Geschichtenweber endlos neue Geschichten in je 3 Episoden. Schon ab Kapitel 1 liegen immer 3 neue
-Entdeckungsorte in der Welt ([Endlose Geschichte](endlose-geschichte.md), E-039). Wer Kapitel 3 schon beendet hatte, bekommt Kapitel 4 beim nächsten Laden.
-
-**Geprüft wurde:**
-
-- Alle 31 Hauptaufgaben sind sauber verkettet (`required_quests` zeigt immer auf die vorige Aufgabe,
-  alle mit `auto_start`), die sieben Kapitel-Dateien listen sie vollständig.
-- Jeder Ort, jede Figur, jeder Gegenstand und jede Baute, die eine Aufgabe braucht, existiert in der Welt
-  bzw. in `data/` (Vreni, Eule, Imhof, Gisler, Rüegg, Bauer Zbinden; Estrich von Tante Vreni, Heimtür, Leiter, Feuerschale,
-  Werkbank, Wegzeichen 1–3 mit Ortsbereich, Alp, Schweinetrog, Inschrift an der Brücke; Story-Instanz mit Brombeeren, Truhe, Ausgang).
-- Die Kompass-Rätsel stimmen mit der Welt überein: Wegzeichen 1 → 2 liegt bei **222°** (122 m),
-  Wegzeichen 2 → 3 bei **47°** (309 m). Auch die Minikarte verrät das Ziel nicht.
-- Material reicht: Holz und Steine gibt es überall in der Landschaft ([Ressourcen abbauen](ressourcen-abbauen.md)),
-  dazu 8 Totholz-Stellen (je 2 Holz), 5 Steinhaufen (je 2 Steine), 3 Beerensträucher
-  (je 3 Beeren), alle wachsen nach 5 Minuten nach.
-- Tests: Kapitel 1 bis 3 in `tests/integration/test_story.gd`, Kapitel 4 bis 7 in `test_story_late.gd`.
-
-**Abgleich mit den Neuerungen (2026-12-24):**
-
-| Neuerung | In der Geschichte |
-|---|---|
-| Minikarte | 1.1 weist auf sie hin |
-| Baumenü mit Bildern | «Eine eigene Feuerstelle» erklärt, wie man die Kosten sieht (sobald man ein Grundstück hat) |
-| Bauernhof | 3.4 führt auf die Alp zu Bauer Zbinden; er löst auch endlose Geschichten aus, neues Thema «Die Glocke der Leitkuh» |
-| Schlucht mit Brückenruine | 3.5 führt hin; vorher endete Kapitel 3 mit einem Hinweis auf die Schlucht, obwohl man sie schon besuchen konnte |
-| Offenes Land mit Dörfern, Wegweiser (N) | Aufgabe «Über den Talrand» der Eule nach 3.3 |
-| Tauchen | Nebenaufgabe «Die versunkene Glocke» beim Bootsverleiher |
-
----
+Nach Kapitel 7 erzählt der Geschichtenweber endlos weiter ([Endlose Geschichte](endlose-geschichte.md)). Schon ab Kapitel 1 liegen immer drei neue Orte zum
+Entdecken in der Welt.
 
 ## 2. Übersicht der Reihenfolge
 
@@ -75,8 +35,6 @@ Kapitel 7 «Das Sternenlager»: Fest des ganzen Tals ─► endlose Geschichte
 
 Jede Hauptaufgabe beginnt **von selbst**, sobald die vorige erledigt ist (Fenster mit dem Auftrag).
 Man muss niemanden ansprechen, um sie anzunehmen.
-
----
 
 ## 3. Die Hauptaufgaben im Detail
 
@@ -350,7 +308,7 @@ Wo: Tannbachschlucht
 2. Geh über die Brücke ans andere Ufer
 
 Belohnung: 160 XP, 40 Batzen.
-Material und Etappen: [Gemeinsames Bauen](gemeinsames-bauen.md#bauten-des-ganzen-tals-e-074). Steht die Brücke in dieser Welt schon, geht man direkt hinüber.
+Material und Etappen: [Gemeinsames Bauen](bauen.md#bauten-des-ganzen-tals-e-074). Steht die Brücke in dieser Welt schon, geht man direkt hinüber.
 
 #### 5.4 Die Einweihung (`main_5_4`)
 
@@ -472,24 +430,23 @@ Belohnung: 300 XP, 60 Batzen, **Lager-T-Shirt**.
 
 | Kapitel | Aufgaben | XP | Batzen | Gegenstände |
 |---|---|---|---|---|
-| 1 | 6 | 400 | 25 | Lagerbuch, Halstuch (abgegeben), Pfadi-Krawatte |
-| 2 | 3 | 270 | 65 | Kompass |
-| 3 | 5 | 550 | 120 | 2 Milch |
-| 4 | 5 | 530 | 110 | Armband |
+| 1 | 6 | 420 | 45 | Lagerbuch, Halstuch (abgegeben), Pfadi-Krawatte |
+| 1, Start-Quests | 25 | 850 | 208 | – |
+| 2 | 2 | 180 | 40 | – |
+| 3 | 5 | 550 | 120 | Kompass, 2 Milch |
+| 4 | 5 | 530 | 110 | Guetzli, Armband |
 | 5 | 4 | 510 | 120 | Seil, Material |
 | 6 | 4 | 520 | 115 | – |
 | 7 | 5 | 850 | 190 | Lager-T-Shirt |
-| **Total** | **32** | **3630** | **745** | |
-
----
+| **Total** | **56** | **4410** | **948** | |
 
 ## 4. Nebenaufgaben, die an der Geschichte hängen
 
-Diese sind keine Hauptaufgaben, werden aber durch sie oder voneinander freigeschaltet:
+Keine Hauptaufgaben, aber durch sie oder voneinander freigeschaltet. Die Quests zu den Etappen hängen nicht an der Geschichte: [Abzeichen](abzeichen.md#quests-zu-den-etappen-e-167).
 
 | Nebenaufgabe | Bei wem | Freigeschaltet nach |
 |---|---|---|
-| Feuerholz fürs Falkennest | Förster Rüegg | sofort |
+| Feuerholz fürs Falkennest | Förster Rüegg | 1.4 Feuer im Kamin |
 | Den Überblick behalten (Aussichtspunkt) | Eule | Feuerholz fürs Falkennest |
 | Eine Bank vor dem Haus | Eule | Den Überblick behalten, eigenes Grundstück |
 | Eine eigene Feuerstelle | beginnt von selbst | 2.2 Das Dorf hilft mit, eigenes Grundstück |
@@ -510,22 +467,12 @@ Diese sind keine Hauptaufgaben, werden aber durch sie oder voneinander freigesch
 | Kurse und Höck im Dorf (wiederholbar) | Leute in den Dörfern | sofort |
 | Abteilung gründen | Abteilungsfenster | Kapitel 1 |
 
----
+## 5. Abweichungen vom Konzept
 
-## 5. Abweichungen vom Konzept und offene Punkte
+Nichts davon blockiert das Durchspielen ([Quest-Konzept 6.2](../konzept/05-quest-system.md#62-a--hauptmissionen)).
 
-Nichts davon blockiert das Durchspielen. Es sind Unterschiede zum Konzept
-([Quest-Konzept 6.2](../konzept/05-quest-system.md#62-a--hauptmissionen)), die man bewusst entscheiden sollte.
-
-| # | Thema | Konzept | Umgesetzt | Vorschlag |
-|---|---|---|---|---|
-| 1 | Kapitel 4–7 | 7 Kapitel | ✅ erledigt | Länge und Schwierigkeit im Spieltest messen. |
-| 2 | Wohnort der Eule | Altersheim in Lindwil | sitzt beim Pfadiheim | Konzept anpassen oder bewusst so lassen (einfacher zu spielen). |
-| 3 | Kapitel 1 hat 6 Aufgaben (heute 7) | eigene Aufgabe «Der Weg zum Falkennest» | ✅ erledigt (E-077); `/haus` und `/lindwil` statt Schnellreise (E-131) | – |
-| 4 | Klemmende Tür | Hebel aus einem Ast herstellen | ✅ erledigt (E-077) | – |
-| 5 | Feuer anzünden | Minispiel (Steine legen, Wasser bereitstellen) | ✅ erledigt (E-077) | – |
-| 6 | Abzeichen pro Kapitel | Abzeichen «Das Lagerbuch» nach Kapitel 1 | ✅ erledigt, alle sieben Kapitel haben eines (`data/badges/kapitel_*.tres`) | – |
-| 7 | Erste eigene Baute | Sitzbank als erste Aufgabe von Kapitel 2 | Feuerstelle und Sitzbank sind Nebenaufgaben und kommen erst mit dem eigenen Grundstück | Passt so; Konzept-Zeitplan nachführen. |
-| 8 | Kompass-Rätsel | Richtung mit dem Kompass finden | ✅ erledigt (Block «Welt füllen»): keine Zielmarkierung bei Wegzeichen 2 und 3, Peilungsmarke auf dem Kompass, Markierung erst nach 180 s als Hilfe | – |
-| 9 | Story-Instanz mit Freunden | Freunde ins verwilderte Heim einladen | jede Person hat ihre eigene Instanz | Im Code als «später» vermerkt (`story_instances.gd`). |
-| 10 | Tests Kapitel 2–3 | – | 3.4 und 3.5 werden durchgespielt, 2.1 bis 3.3 nur auf Verkettung und Orte geprüft | Durchspiel-Test wie für Kapitel 1 ergänzen. |
+| Thema | Konzept | Umgesetzt |
+|---|---|---|
+| Wohnort der Eule | Altersheim in Lindwil | sitzt beim Pfadiheim, so findet man sie leichter |
+| Erste eigene Baute | Sitzbank zu Beginn von Kapitel 2 | Feuerstelle und Sitzbank sind Nebenaufgaben, sobald man ein Grundstück hat |
+| Story-Instanz mit Freunden | Freunde ins verwilderte Heim einladen | jede Person hat ihre eigene Instanz; im Code als «später» vermerkt (`story_instances.gd`) |

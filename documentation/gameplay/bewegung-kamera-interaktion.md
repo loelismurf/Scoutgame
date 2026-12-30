@@ -1,6 +1,5 @@
 # Bewegung, Kamera und Interaktion
 
-Stand: Block A, Woche 1 des [Entwicklungsplans](../konzept/09-entwicklungsplan.md).
 Ziel: «Man bewegt sich flüssig durch ein kleines Gelände.»
 
 ## Überblick: Welche Datei macht was?
@@ -118,7 +117,7 @@ Spielerfigur                                  Objekt in der Welt (z. B. Infotafe
 - Der Interactor wählt jedes Physik-Bild das **nächste** Objekt. Objekte **hinter** der Figur zählen doppelt
   so weit entfernt – was man anschaut, gewinnt.
 - Das HUD liest `current_target` und zeigt «[E] Tafel lesen». Die Taste wird aus der Eingabebelegung gelesen.
-- **Für Block B (Multiplayer) wichtig:** Laterne und Tafel ändern keinen Spielstand und dürfen deshalb direkt
+- **Im Mehrspieler-Spiel:** Laterne und Tafel ändern keinen Spielstand und dürfen deshalb direkt
   reagieren. Objekte, die Inventar, Quests usw. verändern, schicken eine *Anfrage* an die Spiellogik
   (siehe Technik-Kapitel 9.6).
 

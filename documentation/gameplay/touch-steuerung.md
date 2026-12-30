@@ -1,6 +1,7 @@
 # Touch-Steuerung
 
-Stand: Schritt T6, fertig gebaut. Offen ist T7: auf echten Geräten spielen ([Plan](touch-steuerung-plan.md)). Entscheide: [E-159 und E-163](../architecture/entscheidungen.md).
+Für Handy und Tablet im Querformat; am PC ändert sich nichts. Fertig gebaut. **Offen:** Kapitel 1 auf einem echten Handy und einem Tablet nur mit den Fingern
+durchspielen und das Profil «Handy» dort messen ([Android-App](../tutorials/android-app.md#messungen)). Entscheide: [E-159 und E-163](../architecture/entscheidungen.md).
 
 ## Bedienung
 
@@ -96,6 +97,11 @@ oder ein Mausklick blendet sie wieder aus.
 | Knopf, Stick, Wischfläche | `scripts/ui/touch/touch_button.gd`, `touch_stick.gd`, `look_area.gd` |
 | Minikarte und Anzeigen umstellen | `scripts/ui/hud.gd` (`_place_corner`, `_place_minimap`) |
 | Test | `tests/integration/test_touch.gd`, Bilder: `tests/visual_tour.tscn -- --nur=touch --groesse=1560x720` |
+
+**In Godot 4.8 gemessen:** Drei Finger gleichzeitig (Stick, Wischen, Knopf) gehen mit gewöhnlichen Knöpfen. `Input.action_press` allein erreicht
+`_unhandled_input` nicht, darum schicken die Knöpfe ein `InputEventAction`. Die unechten Mausklicks bleiben eingeschaltet, denn so funktionieren alle Fenster.
+
+**Masse:** Ein 6,1-Zoll-Handy quer hat bei unseren 720 Punkten etwa 11 Punkte pro Millimeter. Unter 84 Punkten (48 dp) trifft man einen Knopf schlecht.
 
 **Neuer Knopf:** in `TouchControls` die Aktion mit einem Platz in `PLACES` eintragen und in `_wanted_buttons()` sagen, wann er da ist und was darauf steht.
 Den Namen für Texte in `InputNames.TOUCH_NAMES` ergänzen. **Neue Aktion ohne Knopf:** im Test unter `WITHOUT_BUTTON` begründen, sonst schlägt er fehl.

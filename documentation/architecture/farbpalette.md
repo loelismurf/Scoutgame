@@ -1,7 +1,7 @@
 # Farbpalette (automatisch erzeugt)
 
 Nicht von Hand bearbeiten: Quelle ist `data/art/palette.tres`, erzeugt mit `tools/build_palette.gd`.
-Regeln: [Produktionsstandards, Abschnitt 4](produktionsstandards.md#4-material--und-farbpalette).
+Regeln: [Produktionsstandards, Abschnitt 4](produktionsstandards.md#4-materialien-texturen-und-farbpalette).
 
 ![Palettenbild](../../assets/textures/palette_main.png)
 

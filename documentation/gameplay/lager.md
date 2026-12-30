@@ -1,6 +1,6 @@
 # Lager-Durchstich und NPC-Abteilung Falkennest
 
-Stand: Block C, Meilenstein **M5**; Lagerplaner und Kalender aus Block E (Abschnitt 5). Konzept: `documentation/konzept/09-entwicklungsplan.md` (10.8),
+Konzept: `documentation/konzept/09-entwicklungsplan.md` (10.8),
 `04-vereinssystem.md` (Lager, Solo-Lager), Architektur: `documentation/architecture/ecamp-integration.md`.
 
 ## 1. NPC-Abteilung Falkennest
@@ -8,7 +8,7 @@ Stand: Block C, Meilenstein **M5**; Lagerplaner und Kalender aus Block E (Abschn
 Lager gibt es auf zwei Arten: selbst geplant (Abschnitte 2 bis 6) oder als [offenes Lager](#8-offene-lager-die-fuchsenrüti-e-145-e-146), bei dem man nur
 mitmacht. Beide enden mit der [Taufe](#7-die-taufe-am-letzten-abend-e-144), wenn man noch keinen Pfadinamen hat.
 
-Wer keiner Spielerabteilung angehört (gibt es ab Block D), ist automatisch Teil der **NPC-Abteilung
+Wer keiner Spielerabteilung angehört, ist automatisch Teil der **NPC-Abteilung
 Falkennest**: die Eule (Mentorin) sowie **Luca** und **Ayla** (NPC-Jugendliche), im Tannental und im laufenden Lager
 (`data/npcs/npc_luca.tres`, `npc_ayla.tres`). Sie sind im Lager dabei und stehen in der Lagerchronik.
 
@@ -19,7 +19,7 @@ Falkennest**: die Eule (Mentorin) sowie **Luca** und **Ayla** (NPC-Jugendliche),
 | 1. Lager auswählen | Lagerplanungs-Tafel beim Pfadiheim → «Dieses Lager planen» | `CampService.request_select`, Vorlage aus `data/camps/templates/*.json` |
 | 2. Programm festlegen | Raster Lagertag × Block (Morgen, Nachmittag, Abend), Aktivität wählen und setzen; «Vorschlag übernehmen» | `request_set_block`, mindestens 3 Blöcke auf 2 Tage (`camp_rules.tres`) |
 | 3. Material vorbereiten | Materialliste: vorhanden / fehlt, rot und grün | `CampTemplate.material_for`, `CampService.missing_material` |
-| 4. Lager starten | Nur mit vollständigem Material; Lebensmittel gehen in die Lagerküche | `request_start`; `camp_platz`: einen Platz frei wählen, dort stehen dann Zelte, Fahne und Kochstelle (`CampSite`, [Bauen 1.4](bauen.md#14-das-lager-und-das-bauen)) |
+| 4. Lager starten | Nur mit vollständigem Material; Lebensmittel gehen in die Lagerküche | `request_start`; `camp_platz`: einen Platz frei wählen, dort stehen dann Zelte, Fahne und Kochstelle (`CampSite`, [Bauen 1.4](bauen.md#das-lager-und-das-bauen)) |
 | 5. Aktivität durchführen | Jeder Block ist eine Mission im Tagebuch (Kategorie «camp») | Mission aus Aktivitätstyp (`data/camps/activity_types/`) |
 | letzter Abend | Nur ohne Pfadinamen: die Taufe (Abschnitt 7) | `CampBaptism`, Quest `camp_taufe` |
 | 6. Lager abschliessen | Abbau (eigene Lagerbauten, Zelte, Aufräumen, Verabschieden), Belohnung, Lagerabzeichen, Lagerchronik | Quest `camp_abbau`, `CampService._finish` |
@@ -32,7 +32,7 @@ Das Lager zählt in Programmblöcken, nicht in Echtzeit: Es geht nur weiter, wen
 
 `data/camps/templates/wochenendlager_falkennest.json` hat die Felder eines eCamp-Exports: `periods`
 (Lagertage), `categories` (LS, LA, LP, ES), `activities`, `scheduleEntries` (Programmvorschlag) und
-`materialItems` mit `gameItemId` (die vorgeschlagene Spalte im Fork). In Block E liefert der eCamp-Adapter
+`materialItems` mit `gameItemId` (die vorgeschlagene Spalte im Fork). Der eCamp-Adapter liefert
 dieselbe Struktur – nur die Datenquelle wechselt (Entscheidung E-026).
 
 Aus jeder Aktivität wird beim Laden der Daten eine Mission (`camp_<vorlage>_<aktivität>`). Welcher
@@ -42,7 +42,7 @@ Aktivitätstyp gilt, steht in der Aktivität (`activityType`) oder in der Zuordn
 | Aktivitätstyp | Mission |
 |---|---|
 | Geländespiel | Posten in der Umgebung finden (Karte!), Zeichen holen, zur Lagerfahne bringen |
-| Lagerbau | Sitzbank im Lager bauen, Luca zeigen ([Bauen 1.4](bauen.md#14-das-lager-und-das-bauen)) |
+| Lagerbau | Sitzbank im Lager bauen, Luca zeigen ([Bauen 1.4](bauen.md#das-lager-und-das-bauen)) |
 | Zeltbau | Zweierzelt im Lager aufstellen, Ayla zeigen |
 | Kochen | An der Kochstelle kochen, Ayla zum Essen rufen |
 | Knotenkurs | Zwei Knoten an der Knotentafel im Lager, Luca zeigen |
@@ -58,7 +58,7 @@ Aktivitätstyp gilt, steht in der Aktivität (`activityType`) oder in der Zuordn
 - Lagerabzeichen: `data/badges/lager_*.tres` mit Zähler `camp:<vorlage>`.
 - Startdaten einmalig erzeugt mit `tools/data/make_camp_data.py` (nicht erneut laufen lassen).
 
-## 5. Lagerfenster mit Reitern (Block E)
+## 5. Lagerfenster mit Reitern
 
 Während der Planung hat das Lagerfenster fünf Reiter, während des Lagers zwei (Programm, Kalender):
 
@@ -81,7 +81,7 @@ Veränderbar: Uhrzeiten der Blöcke `data/camps/camp_rules.tres` (`slot_hours`),
 Lagertag `data/balancing/ecamp.tres` (`block_duration_hours`, `period_start_date`), Farben je Kategorie
 `data/camps/category_mapping.tres` (`colors`).
 
-## 6. Ämtli, Lagerbudget und eigene Vorlagen (Block E, E-037)
+## 6. Ämtli, Lagerbudget und eigene Vorlagen (E-037)
 
 **Ämtli** (Reiter «Ämtli»): Küche, Feuer, Material und Sanität werden verteilt – an sich selbst oder an Luca,
 Ayla und die Eule. Höchstens 2 Ämtli pro Person, selbst mindestens 1. Eigene Ämtli stehen im Lager als

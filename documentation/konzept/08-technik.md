@@ -274,8 +274,8 @@ Phase 2 jede zweite Woche getestet, ein Gerät nahe der Mindestanforderung vor j
 ### Grundmodell: Ein Code-Weg für Solo und Multiplayer
 - **Solo-Spiel = lokaler Server im selben Programm.** Dieselbe Spiellogik läuft im Solo- wie im
   Multiplayer-Modus. Dadurch gibt es keine zwei Versionen, die auseinanderlaufen.
-- **Dedizierter Server:** Dasselbe Godot-Projekt wird mit `--headless` als Server gestartet (oder als
-  eigener Server-Export mit Feature-Tag `dedicated_server`). Keine zweite Programmiersprache nötig.
+- **Dedizierter Server:** Dasselbe Godot-Projekt, als eigene [Server-exe](../multiplayer/dauerbetrieb.md#server-exe) ohne Grafik (Feature-Tag
+  `dedicated_server`) oder aus dem Projekt mit `--headless`. Keine zweite Programmiersprache nötig.
 - **Transport:** ENet (UDP) über die eingebaute `ENetMultiplayerPeer`.
 
 ### Wer entscheidet was? (Autorität)

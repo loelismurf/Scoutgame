@@ -32,7 +32,7 @@ weit draussen stehen, betrifft sie nicht. Beim Mehrspieler gilt sie für jede Pe
 
 - **Pfadiheime:** so viele, wie Platz haben, im Dorf oder irgendwo im Land ([Heime](heime.md)). Gründen kann man eine Abteilung nach der Ausbildung statt erst nach Kapitel 2.
 - **Aufgaben der Leute im Dorf** (wiederholbar): Kurs in Erster Hilfe, Kurs im Übermitteln, Kurs zu Draussen sein, Höck am Dorffeuer.
-- **Lager:** planen in jedem Dorf mit Lagertafel, aufstellen, wo man will ([Bauen 1.4](bauen.md#14-das-lager-und-das-bauen)).
+- **Lager:** planen in jedem Dorf mit Lagertafel, aufstellen, wo man will ([Bauen 1.4](bauen.md#das-lager-und-das-bauen)).
 
 ## Kurse am Übungsposten
 

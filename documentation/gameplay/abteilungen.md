@@ -1,6 +1,6 @@
 # Spielerabteilungen
 
-Stand: Block D. Konzept: [Vereinssystem 5.2–5.5](../konzept/04-vereinssystem.md). Entscheidung: E-028.
+Konzept: [Vereinssystem 5.2–5.5](../konzept/04-vereinssystem.md). Entscheidung: E-028.
 
 ## Im Spiel
 
@@ -25,7 +25,7 @@ Stand: Block D. Konzept: [Vereinssystem 5.2–5.5](../konzept/04-vereinssystem.m
   in den Farben der Fahne, und das Schild zeigt den Namen.
 - **Krawatten:** Alle Mitglieder tragen die Krawatte der Abteilung, auf Wunsch mit eigenem Muster für die Leitenden.
 - **Protokoll und Chronik:** Beitritte, Rollen, Entnahmen und Entfernungen sieht jedes Mitglied. Die
-  **Abteilungschronik** (Block E) schreibt sich selbst, neueste Erinnerung zuerst:
+  **Abteilungschronik** schreibt sich selbst, neueste Erinnerung zuerst:
 
   | Symbol | Eintrag | Wann |
   |---|---|---|
@@ -36,7 +36,7 @@ Stand: Block D. Konzept: [Vereinssystem 5.2–5.5](../konzept/04-vereinssystem.m
   | ✦ | Meilenstein | 5, 10, 20, 30 Mitglieder (neue Höchstzahl) · 5., 10., 25., 50. Lager |
 - **Vereinskasse:** Jedes Mitglied kann eigene Batzen einzahlen (Seite «Lager» im Abteilungsfenster bei der Kiste, Seite «Material» am Pfadiheim).
   Daraus bezahlt ihr Grundstück und Ausbau des Pfadiheims ([Kosten](heime.md#kosten)). Auch der Überschuss aus dem Lagerbudget eines Mitglieds
-  ([Lager 6](lager.md#6-ämtli-lagerbudget-und-eigene-vorlagen-block-e-e-037)) und die Belohnungen der Gruppenziele kommen hierher.
+  ([Lager 6](lager.md#6-ämtli-lagerbudget-und-eigene-vorlagen-e-037)) und die Belohnungen der Gruppenziele kommen hierher.
   Ausgeben: siehe [Kasse und zweite Zustimmung](#kasse-und-zweite-zustimmung).
 
 ## Kleingruppen, Kalender, Abstimmungen (E-104)

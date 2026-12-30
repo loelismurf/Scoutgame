@@ -137,7 +137,7 @@ Abzeichen können am Hemd/Pulli angeordnet werden (max. 12 sichtbar).
 | Hängebrücke (Gemeinschaft) | Story 5 | ca. 1'200 Einheiten gesamt | ca. 25 Spielerstunden gesamt |
 
 \* inkl. Sammeln, ohne Laufwege zu weit entfernten Orten. Grösste persönliche Baute ≤ 2,5 Std. – das ist die
-Obergrenze gegen Material-Grind. Kosten für Eigenheim und Vereinsheim: [Bauen 2.5](../gameplay/bauen.md#25-kosten-aus-dem-balancing).
+Obergrenze gegen Material-Grind. Kosten für Eigenheim und Vereinsheim: [Heime](../gameplay/heime.md#kosten).
 
 ## 8.6 Wirtschaft (Batzen)
 

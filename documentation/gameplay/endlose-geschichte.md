@@ -1,7 +1,7 @@
 # Endlose Geschichte und Entdeckungsorte
 
 Stand: Ausbau zur Alpha. Entscheidung: [E-039](../architecture/entscheidungen.md). Vorher kommt die
-[Hauptgeschichte](hauptgeschichte.md) aus Dateien (Kapitel 1–3, später 4–7).
+[Hauptgeschichte](hauptgeschichte.md) aus Dateien (Kapitel 1–7).
 
 ## 1. Was die Spielenden erleben
 

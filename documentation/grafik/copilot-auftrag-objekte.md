@@ -5,7 +5,7 @@ zu jedem Objekt die **Bildbeschreibung für Copilot**. Copilot erstellt nur die 
 Texturen, Icons, 2D-Grafik. **Claude Code** macht daraus Modelle, Texturen, Animationen und baut sie ins
 Godot-Projekt ein.
 
-> **Seit E-117 gilt der realistische Stil.** Die vorhandenen Bilder entstanden noch mit den alten Vorgaben. Neue Bilder ohne das alte Stilbild als Referenz erzeugen.
+> **Alle Aufträge 0 bis 14 sind umgesetzt.** Das Dokument bleibt als Katalog der Dateinamen und für neue Objekte. **Seit E-117 gilt der realistische Stil.** Die vorhandenen Bilder entstanden noch mit den alten Vorgaben. Neue Bilder ohne das alte Stilbild als Referenz erzeugen.
 
 Stand: Dezember 2026. Grundlage: Konzept (`documentation/konzept/`), Produktionsstandards, Entscheidungen
 E-117 (Kunststil realistisch), E-020 (Palette), E-021 (gute Grafik als Hauptziel, austauschbar) und

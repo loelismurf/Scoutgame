@@ -1,6 +1,6 @@
 # Chat und Moderation
 
-Stand: Block D. Konzept: [Spielsysteme – Kommunikation und Sicherheit](../konzept/03-spielsysteme.md),
+Konzept: [Spielsysteme – Kommunikation und Sicherheit](../konzept/03-spielsysteme.md),
 [Technik](../konzept/08-technik.md) (Chat: Server filtert, verteilt, protokolliert). Entscheidung: E-031.
 
 ## Im Spiel

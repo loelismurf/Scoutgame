@@ -1,6 +1,6 @@
 # Grafikprofile und Grafik-Einstellungen
 
-Stand Block C. Grundsatz: **gute Grafik zuerst, schwache PCs als Zweitziel** ([E-021](entscheidungen.md)).
+Grundsatz: **gute Grafik zuerst, schwache PCs als Zweitziel** ([E-021](entscheidungen.md)).
 Technik: [E-023](entscheidungen.md).
 
 ## Profile

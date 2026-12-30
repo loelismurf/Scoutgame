@@ -1,7 +1,7 @@
 # Persistenzmodell: IDs, Besitz, Transaktionen, Abstürze, Konflikte
 
 Ergänzt [Kapitel 9.7 des Technik-Kapitels](../konzept/08-technik.md). Gilt für Solo (lokaler Server) und
-Multiplayer gleich. Umsetzung ab Block B (Phase 2), Woche 8.
+Multiplayer gleich. Umsetzung: [Abschnitt 8](#8-umsetzung).
 
 ## 1. Grundprinzip
 
@@ -38,7 +38,7 @@ Jedes gespeicherte Objekt hat ein Feld `owner` und eine Rechte-Einstellung:
 
 Die Rechteprüfung liegt an **einer** Stelle im Code (`scripts/save/permissions.gd`), damit jede Anfrage
 gleich geprüft wird. Umgesetzt (2026-12-19): `player:<id>` mit Freigabe `owner` (Standard) oder `all`;
-`world` dürfen Spieler nie ändern. Erste geprüfte Aktion: Abbauen (`Server.request_dismantle`). Seit Block D:
+`world` dürfen Spieler nie ändern. Erste geprüfte Aktion: Abbauen (`Server.request_dismantle`). Dazu:
 `department:<id>` nach Rollenrecht `can_dismantle`, Freigabe `department` fürs Mithelfen an Bauprojekten.
 
 ## 4. Transaktionen (Tausch, Kauf, Spende)
@@ -131,7 +131,7 @@ Tauschgeschäfte oder Bau-Beiträge.
 
 ---
 
-## 8. Umsetzung (Stand 2026-12-19, Block B Woche 8 vorgezogen)
+## 8. Umsetzung
 
 | Datei | Aufgabe |
 |---|---|
@@ -160,18 +160,18 @@ Im Spieltest-Modus bekommt jede Testperson einen eigenen frischen Ordner unter `
 Beispiel einer Journal-Zeile:
 `{"tx": "…uuid…", "time": "2026-12-19T09:15:04", "players": {"<spieler-id>": {"inventory": {…}, "quests": {…}}}, "buildings_added": []}`
 
-**Mitspieler** (Block B Woche 7): Konten in `accounts.json` (nur SHA-256 des Zugangsschlüssels → Spieler-ID),
+**Mitspieler**: Konten in `accounts.json` (nur SHA-256 des Zugangsschlüssels → Spieler-ID),
 Stand pro Mitspieler in `players/<id>.json`, gespeichert beim Gehen und alle 60 s. Der lokale Spieler
 (Solo/Host) steht in `world.json` (`local_player_id`).
 
-**Abteilungen** (Block D): `departments/<id>.json` beim vollen Speichern, jede Änderung sofort als
+**Abteilungen**: `departments/<id>.json` beim vollen Speichern, jede Änderung sofort als
 `departments` in der Journal-Buchung. Beim Laden gilt: Datei, danach alle Buchungen nach `world.json`.
 Rollen und Einstellungen prüfen die Versionsnummer (`version`) gegen gleichzeitige Änderungen.
 
-**Bauprojekte** (Block D): Der Stand hängt am Gebäude (`project`) und steht in `world.json`; jede Änderung
+**Bauprojekte**: Der Stand hängt am Gebäude (`project`) und steht in `world.json`; jede Änderung
 geht sofort als `buildings_changed` ins Journal (neuer Stand ersetzt den alten beim Laden).
 
-**Chat und Moderation** (Block D): Stummgeschaltete und Blockierte stehen im Spielerstand (`muted`,
+**Chat und Moderation**: Stummgeschaltete und Blockierte stehen im Spielerstand (`muted`,
 `blocked`, Konto-IDs). Chatprotokoll, Meldungen und `moderation.json` schreibt SaveSession direkt (nicht
 über das Journal); Protokolle älter als `log_days` (data/balancing/chat.tres) löscht der Server beim Start.
 Spielgruppen, Begleitungen und die Übungs-Seilbrücke werden bewusst nicht gespeichert.

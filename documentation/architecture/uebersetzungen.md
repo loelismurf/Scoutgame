@@ -1,6 +1,6 @@
 # Übersetzungen (Texte in CSV)
 
-Stand: Block C. Entscheidung: E-027.
+Entscheidung: E-027.
 
 ## Grundsatz
 

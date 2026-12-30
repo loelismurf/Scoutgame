@@ -1,4 +1,4 @@
-# Netzwerk: zusammen spielen (Stand 2026-12-19, Block B Woche 6)
+# Netzwerk: zusammen spielen
 
 ## Wie startet man ein gemeinsames Spiel?
 
@@ -128,14 +128,14 @@ Position prüft), nur das Aussehen gleitet weich hinterher.
 | `speed_tolerance_factor` | 1.6 | Erlaubtes Tempo = Renn-Tempo × Faktor |
 | `distance_tolerance` | 2.0 m | Zusätzliche Strecke pro Meldung (Ruckler, Paketverlust) |
 
-## Stand und Grenzen
+## So läuft eine Anfrage
 
-- **Woche 6 erledigt:** Zwei (bis zwölf) Programme sehen sich gegenseitig, mit Namen.
-- **Woche 7 erledigt:** Fenster und Welt-Objekte fragen über den Autoload `Client` (`scripts/multiplayer/client.gd`).
-  Als Client gehen Anfragen per RPC an den Server (mit Position, die `PlayerSync.accept_position` prüft);
-  der Server antwortet mit Ergebnis und neuem Rucksack/Quest-Stand. `WorldSync` verteilt Gebäude und leere
-  Sammelpunkte. Jeder Mitspieler hat ein Konto: Der Server gibt beim ersten Beitreten einen Zugangsschlüssel
-  (im Profil pro Server gespeichert); in `accounts.json` steht nur dessen SHA-256-Wert. Beim Gehen wird
-  der Stand gespeichert. Derselbe Schlüssel zweimal gleichzeitig wird abgewiesen.
-- **Noch offen:** Laternen an/aus wird nicht geteilt; Rechteprüfung (`permissions.gd`).
-- **Interest Management** (Positionen nur an Spieler in der Nähe) folgt, sobald es mehrere Zonen gibt.
+- Fenster und Welt-Objekte fragen über den Autoload `Client` (`scripts/multiplayer/client.gd`). Als Gast geht die Anfrage per RPC an den Server, mit der Position,
+  die `PlayerSync.accept_position` prüft. Der Server antwortet mit Ergebnis und neuem Stand, `WorldSync` verteilt Gebäude und leere Sammelpunkte.
+- **Konto:** Der Server gibt beim ersten Beitreten einen Zugangsschlüssel (im Profil pro Server gespeichert) und merkt sich nur dessen SHA-256-Wert. Beim Gehen wird
+  gespeichert. Derselbe Schlüssel zweimal gleichzeitig wird abgewiesen.
+
+## Grenzen
+
+- Laternen an und aus werden nicht geteilt.
+- Positionen gehen an alle, nicht nur an Personen in der Nähe. Bei 12 Personen ist das kein Problem ([Lasttest](../spieltests/lasttest.md)).

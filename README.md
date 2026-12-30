@@ -19,18 +19,10 @@ einer Gemeinschaft werden – alleine oder mit anderen.
 | 4 – Alpha (PC) | Stabiler Multiplayer, Persistenz, Abteilungen, Bauen | **in Arbeit** – programmiert bis auf Zurückgestelltes, siehe [entwicklung.md](entwicklung.md) |
 | 5 – Ausbau | Feedback, Performance, neue Gebiete, weitere Plattformen | geplant |
 
-Spielbar ist die Welt **«Tannental»** (1 × 1 km, Zonen-Streaming): Pfadiheim Falkennest, Fuchsenwald mit
-Hochsitz und Fuchsbau, Lagerwiese, Dorf Lindwil mit Bahnhof, Birkensee und Berge. Dazu Spielerfigur,
-Third-Person-Kamera, benutzbare Objekte, Sammelpunkte, Rucksack, zwei Figuren mit drei Quests, Werkbank
-(5 Rezepte) und Bauen (Sitzbank, Feuerstelle). Sechs Grafikprofile von «Sehr niedrig» bis «Max» (Esc →
-Einstellungen → Grafik). Ziel ist ein realistisches Aussehen; Menschen, Häuser und Natur sind so weit, Tiere und Gegenstände folgen (E-117).
-Details: [Welt und Zonen](documentation/architecture/welt-und-zonen.md) ·
-[Bewegung, Kamera und Interaktion](documentation/gameplay/bewegung-kamera-interaktion.md) ·
-[Sammeln, Quests, Crafting, Bauen](documentation/gameplay/sammeln-quests-crafting-bauen.md) ·
-[Alltagssysteme](documentation/gameplay/alltagssysteme.md),
-[Hauptgeschichte](documentation/gameplay/hauptgeschichte.md),
-[Minispiele](documentation/gameplay/minispiele.md),
-[Lager](documentation/gameplay/lager.md).
+Spielbar ist das **Tannental** mit Dorf Lindwil, Pfadiheim Falkennest, See, Alp, Schlucht und Nebeltal, dazu rundherum offenes Land ohne Ende mit vielen Dörfern. Es
+gibt eine Hauptgeschichte in sieben Kapiteln, Quests zu den Etappen der Wolfs- und Pfadistufe, Lager, Abteilungen, Heime zum Selberbauen, Tiere, Reiten, Kanu und
+Minispiele, allein oder zusammen. Es läuft auf dem PC und zum Testen auf dem Handy, das Aussehen ist realistisch (E-117).
+Alle Spielsysteme: [Übersicht der Dokumentation](documentation/README.md).
 
 ## Wo finde ich was?
 
@@ -80,17 +72,9 @@ Engine-Updates werden nur bewusst und mit eigenem Commit durchgeführt.
 Tab Rucksack · J Tagebuch · F1 alle Tasten · F11 Vollbild · B Baumenü (R drehen, Klick bauen, Rechtsklick abbrechen) · X eigenes Gebäude abbauen · Esc schliesst Fenster bzw. öffnet
 das Pausenmenü; dort stehen unter «Steuerung» alle Tasten, und man kann sie ändern. Gamepad wird ebenfalls unterstützt. Details: [Sammeln, Quests, Crafting, Bauen](documentation/gameplay/sammeln-quests-crafting-bauen.md).
 
-**Zum Ausprobieren:** Beim Förster Rüegg (Waldrand links) beginnt die erste von drei kleinen Quests.
-
 **Spielstand:** wird automatisch gespeichert (alle 60 s, beim Beenden und sofort bei jeder Änderung am
 Rucksack, an Quests oder Gebäuden) – in `%APPDATA%\Godot\app_userdata\Scoutgame – Abenteuer im Tannental\server_data\`.
-Neu anfangen: Spiel schliessen, diesen Ordner löschen. Details: [Persistenzmodell](documentation/architecture/persistenz.md#8-umsetzung-stand-2026-12-19-block-b-woche-8-vorgezogen).
-
-**Automatischer Test** (ohne Fenster, im Projektordner):
-```powershell
-& "D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe" --headless --path . res://tests/smoke_test.tscn
-```
-Den Pfad zur Godot-Datei bei Bedarf anpassen. Am Ende muss `ALLE TESTS BESTANDEN` stehen.
+Neu anfangen: Spiel schliessen, diesen Ordner löschen. Details: [Persistenzmodell](documentation/architecture/persistenz.md#8-umsetzung).
 
 **Nach dem Holen neuer Dateien** (Texturen, Modelle, z. B. nach `git pull` oder einem Merge) zuerst einmal
 importieren – sonst melden die Tests «referenced non-existent resource», und der Rechenkern in C++ ([native/](native/README.md))
@@ -99,22 +83,23 @@ bleibt ausgeschaltet. Das Öffnen im Editor tut dasselbe.
 & "D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe" --headless --path . --import
 ```
 
-**Unit-Tests mit GUT** (Spiellogik, Datenprüfung und Durchspiel-Test, Ordner `tests/unit/` und `tests/integration/`):
-```powershell
-& "D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe" --headless --path . -s addons/gut/gut_cmdln.gd
-```
-**Alles auf einmal** (GUT und Rauchtest, mehrere Teile gleichzeitig, eigener Benutzerordner, rund 3 Minuten):
+**Alle Tests** (ohne Fenster, eigener Benutzerordner, rund 3 Minuten). Am Ende muss alles bestanden sein:
 ```powershell
 .\tests\run_all.ps1
 ```
-Im Editor geht es auch über das Panel «GUT» unten. Anleitung: [Tests schreiben](documentation/tutorials/tests-schreiben.md).
+Einzelne Tests und eigene schreiben: [Tests schreiben](documentation/tutorials/tests-schreiben.md).
 
 **Zusammen spielen / Netzwerk testen:** Zwei Fenster auf einem Rechner öffnen (Host und Gast):
 ```powershell
 .\tests\network\two_instances.ps1 -Gui
 ```
-Ohne `-Gui` prüft das Skript automatisch, ob sich beide sehen. Heimnetz, Internet und reiner Server:
-[Netzwerk](documentation/multiplayer/netzwerk.md).
+Ohne `-Gui` prüft das Skript automatisch, ob sich beide sehen. Heimnetz und Internet: [Netzwerk](documentation/multiplayer/netzwerk.md).
+
+**Server ohne Spiel:** Ein eigenes Programm ohne Grafik, das man auf einen anderen Computer kopieren kann. Bauen:
+```powershell
+.\tools\export\build_server.ps1
+```
+Danach liegt alles in `builds\server`. Anleitung: [Der Server](documentation/multiplayer/dauerbetrieb.md).
 
 **Lagerplaner (eCamp):** Ein Host oder reiner Server startet eCamp und die Spiel-Brücke selbst mit Docker
 (`server/docker-compose.yml`, Einstellungen `data/balancing/ecamp.tres`). Einmalig eCamp ausserhalb des

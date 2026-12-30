@@ -14,16 +14,22 @@ Unit-Test. Der Rauchtest wird nur erweitert, wenn ein neues System sichtbar ins 
 
 Im Editor: Unten das Panel **GUT** öffnen → *Run All*.
 
-In PowerShell (im Projektordner):
+In PowerShell (im Projektordner), alles auf einmal:
 
 ```powershell
-& "D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe" --headless --path . -s addons/gut/gut_cmdln.gd
+.\tests\run_all.ps1
 ```
 
-Schneller und ohne Berührung mit dem eigenen Profil: `.\tests\run_all.ps1` startet alle Tests in mehreren Programmen gleichzeitig, jedes mit
-eigenem Benutzerordner. GUT nie von Hand mehrfach gleichzeitig starten: Die Programme schreiben sonst in dasselbe `user://profile.json`.
+**Einzelne Tests:** Zuerst den Benutzerordner umstellen, sonst schreibt der Test in deinen echten Spielstand. Das gilt nur für dieses PowerShell-Fenster:
 
-Welche Ordner durchsucht werden, steht in `.gutconfig.json` (zurzeit `tests/unit/`, Dateien mit `test_` am Anfang).
+```powershell
+$env:APPDATA = "$env:TEMP\scoutgame_test"
+```
+```powershell
+& "D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe" --headless --path . -s addons/gut/gut_cmdln.gd -gtest=res://tests/unit/test_inventory.gd -gexit
+```
+
+GUT nie von Hand mehrfach gleichzeitig starten: Die Programme schreiben sonst in dasselbe `user://profile.json`.
 
 ## Einen neuen Test schreiben
 

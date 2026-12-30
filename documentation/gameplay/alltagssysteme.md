@@ -1,4 +1,4 @@
-# Alltagssysteme (Block C)
+# Alltagssysteme
 
 Wie Fortschritt, Geld, Arbeit, Bedürfnisse, Zeit und Wetter im Spiel umgesetzt sind.
 Konzept: [Kapitel 8](../konzept/07-belohnung-fortschritt-ressourcen.md) und

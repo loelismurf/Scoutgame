@@ -1,7 +1,7 @@
 # Sammeln, Rucksack, Quests, Crafting und Bauen
 
-Stand: Block A, Wochen 2–4 des [Entwicklungsplans](../konzept/09-entwicklungsplan.md).
-Ziel: «Gesammeltes Material wird zu einem benutzbaren Gebäude» – und drei kleine Quests führen durch alles.
+Die Grundlage aller Spielsysteme: wie Gegenstände, Aufgaben, Werkbank und Gebäude zusammenhängen und wo man sie ändert. Wo und was man bauen darf:
+[Bauen](bauen.md).
 
 ## Der Grundgedanke: Anfrage → Prüfung → Ergebnis
 
@@ -17,8 +17,8 @@ Spieler drückt E am Holzstapel
       → nein: Meldung mit dem Grund, z. B. «Kein Platz im Rucksack.»
 ```
 
-Im Solo-Spiel läuft der Server im selben Programm. In Block B (Woche 7) werden aus diesen Funktionen
-Netzwerk-Anfragen (RPC) – die Prüfungen bleiben gleich.
+Im Solo-Spiel läuft der Server im selben Programm, im Mehrspieler-Spiel kommen dieselben Anfragen übers [Netzwerk](../multiplayer/netzwerk.md).
+Die Prüfungen sind dieselben.
 
 | Anfrage | Prüft | Ergebnis |
 |---|---|---|
@@ -65,7 +65,7 @@ Netzwerk-Anfragen (RPC) – die Prüfungen bleiben gleich.
 | `scripts/debug/playtest_session.gd` | Spieltest-Modus (`-- --spieltest`), siehe [Spieltests](../spieltests/README.md) |
 | `scripts/debug/test_world.gd` | Testwelt: alles offen zum Ausprobieren, siehe [Testwelt](../tutorials/testwelt.md) |
 
-## Steuerung (neu)
+## Steuerung
 
 | Aktion | Tastatur/Maus | Gamepad | Eingabebelegung |
 |---|---|---|---|
@@ -88,11 +88,8 @@ Netzwerk-Anfragen (RPC) – die Prüfungen bleiben gleich.
 Solange ein Fenster offen ist, steht die Figur still und die Maus ist frei (Signal `Events.menu_toggled`).
 Im Baumodus rückt die Kamera über die rechte Schulter, damit die Figur die Vorschau nicht verdeckt.
 
-**Abbauen:** Steht die Figur vor einem eigenen Gebäude, zeigt der Hinweis zusätzlich «[X] Abbauen». Das
-Material kommt ganz zurück (`dismantle_refund_ratio` in `rules.tres`, Konzept: Experimentieren wird nicht
-bestraft). Ob man darf, entscheidet der Server mit `scripts/save/permissions.gd`: eigene Gebäude ja, fremde
-nur, wenn der Besitzer sie für alle freigegeben hat (Feld `access` = `all`; ein Menü dafür folgt mit
-Gruppen/Abteilungen), Welt- und Abteilungsbauten nie.
+**Abbauen:** Steht die Figur vor einem eigenen Gebäude, zeigt der Hinweis zusätzlich «[X] Abbauen». Das Material kommt ganz zurück
+(`dismantle_refund_ratio` in `rules.tres`). Wer was abbauen darf: [Bauen](bauen.md#ablauf).
 
 ## Daten – was du ohne Programmieren ändern kannst
 
@@ -101,7 +98,7 @@ Alle Dateien sind Godot-Ressourcen (`.tres`) und lassen sich im Inspektor bearbe
 
 | Ordner | Inhalt | Wichtige Felder |
 |---|---|---|
-| `data/items/` | Gegenstände | `display_name`, `max_stack`, `color` (Platzhalter fürs Symbol), Preise |
+| `data/items/` | Gegenstände | `display_name`, `max_stack`, `icon`, `color`, Preise |
 | `data/gathering/` | Was ein Sammelpunkt gibt | `item`, `amount`, `respawn_seconds` (Standard 300 = 5 Min.), `hits_by_hand`, `hits_with_tool`, `tools` |
 | `data/harvest/` | Bäume und Steine der Landschaft | Schläge, Ertrag, Wachstum → [Ressourcen abbauen](ressourcen-abbauen.md) |
 | `data/handwork/` | Bewegung und Werkzeug bei Arbeitsstellen, beim Herstellen und bei der Pferdepflege | `move`, `tool`, `seconds`, `used_at` |
@@ -112,7 +109,7 @@ Alle Dateien sind Godot-Ressourcen (`.tres`) und lassen sich im Inspektor bearbe
 | `data/safety_hints/` | Sicherheitshinweise (Konzept 6) | `title`, `text`; Rezepte verweisen mit `safety_hint_id`, die Feuerstelle ebenso |
 | `data/quests/<kategorie>/` | Quests | Ziele, Belohnung, `required_quests`, Texte (`summary`: ein Satz für die Start-Quests im Tagebuch); «Nur zu bestimmten Zeiten»: `only_weekdays`, `only_from_hour`/`only_to_hour`, `only_weathers` ([Alltagssysteme 6](alltagssysteme.md#quests-nur-zu-bestimmten-zeiten)) |
 | `data/balancing/rules.tres` | Allgemeine Regeln | `backpack_slots` (30), `max_use_distance` (3.5 m), `max_station_distance`, `max_build_distance` (10 m), `dismantle_refund_ratio` (1.0 = alles zurück) |
-| `data/balancing/camera.tres` | Kamera | neu: `build_shoulder_offset` (1.2 m) |
+| `data/balancing/camera.tres` | Kamera | `build_shoulder_offset` (1.2 m) |
 
 ### Zieltypen für Quests
 
@@ -216,12 +213,11 @@ des Sammelpunkts. Beides prüft `tests/integration/test_handwork.gd`.
 
 Konzept 6 verlangt beim ersten Mal einen kurzen, freundlichen Hinweis, wo eine Tätigkeit im echten Leben
 gefährlich sein kann. Umgesetzt: Feuer anzünden (`feuer`), Schnitzen und Sägen an der Werkbank
-(`werkzeug`). Jeder Hinweis erscheint einmal pro Spielsitzung; gespeichert wird das mit den Einstellungen
-(Block B). Neuer Hinweis: Datei in `data/safety_hints/` anlegen und die ID beim Rezept bzw. Objekt eintragen.
+(`werkzeug`). Jeder Hinweis erscheint einmal pro Spielsitzung. Neuer Hinweis: Datei in `data/safety_hints/` anlegen und die ID beim Rezept bzw. Objekt eintragen.
 
-### Die drei Test-Quests
+### Drei einfache Quests als Beispiel
 
-1. **Feuerholz fürs Falkennest** (Förster Rüegg, Waldrand): 5 Holz schlagen → der Eule bringen →
+1. **Feuerholz fürs Falkennest** (Förster Rüegg, nach «Feuer im Kamin»): 5 Holz schlagen → der Eule bringen →
    Feuerschale beim Pfadiheim anzünden → Rüegg berichten. Belohnung: 3 Bretter.
 2. **Der Blick vom Aussichtspunkt** (Eule, nach Quest 1): auf das Plateau steigen → Tafel lesen →
    der Eule erzählen. Belohnung: 2 Seile, 4 Fasern.
@@ -234,8 +230,6 @@ gefährlich sein kann. Umgesetzt: Feuer anzünden (`feuer`), Schnitzen und Säge
 - **Neues Rezept:** Datei in `data/recipes/` kopieren; Zutaten und Ergebnis zeigen auf Gegenstände.
 - **Neuer Sammelpunkt:** Datei in `data/gathering/` anlegen und eine der Szenen
   `scenes/world/common/gather_*.tscn` in die Welt ziehen (oder eine neue mit anderem Aussehen bauen).
-  Fertige Modelle ohne Sammelpunkt: `gather_mushrooms.glb` und `gather_herbs.glb` in `assets/models/gathering/`. Ihnen
-  fehlen noch Gegenstand, Sammelregel und Verwendung.
 - **Neue Quest:** Eine Quest in `data/quests/` kopieren. Ziele im Inspektor unter `objectives` hinzufügen.
   Für «Benutzen» bekommt das Objekt in der Welt dieselbe `interaction_id` (bei Tafeln und Laternen/Feuern
   heisst das Feld `quest_interaction_id`). Danach die GUT-Tests laufen lassen – sie melden fehlende Figuren
@@ -255,9 +249,3 @@ man selbst sieht ihn. Platz: `chest_slots` in `data/balancing/rules.tres` (200).
 - Code: `scripts/inventory/chest_service.gd` (Server, prüft Menge und Nähe), `scripts/ui/chest_panel.gd` (Fenster).
 - **Weitere Truhe aufstellen:** `scenes/interactables/personal_chest.tscn` in die Welt ziehen, Gruppe `snap_to_ground`.
 - **Belohnung im Code geben:** `inventory.add_or_overflow(…)` statt `add(…)`, dann geht nichts verloren.
-
-## Bekannte Grenzen (bewusst vereinfacht für Block A)
-
-- Sitzbank und Feuerstelle sind sofort fertig. Bauetappen und Mithelfen gibt es bei Bauprojekten
-  ([Gemeinsames Bauen](gemeinsames-bauen.md)). Wo gebaut werden darf und was geplant ist: [Bauen](bauen.md).
-- Symbole der Gegenstände sind Farbflächen; echte Symbole kommen mit dem Kunststil (Block C).

@@ -2043,7 +2043,7 @@ Vorlage für neue Einträge:
 - **Unechte Mausklicks bleiben an** (`emulate_mouse_from_touch`), damit alle Fenster mit dem Finger gehen. In der Welt hält sie die Wischfläche (`LookArea`) auf.
 - **Umschalten von selbst:** Finger zeigt die Knöpfe, Taste, Mausklick oder Gamepad blendet sie aus. Am PC ändert sich sonst nichts.
 - Alternativen: Plugin für den Stick (unnötig); feste Knöpfe für jede Aktion (zu viele auf einem Handy); die Minikarte unten lassen (liegt unter dem Daumen).
-- Folgen: Schritte T2 bis T6 im [Plan](../gameplay/touch-steuerung-plan.md). Android war erst für Phase 5+ vorgesehen (E-033 gilt weiter: eigene, vereinfachte Grafik).
+- Folgen: Schritte T2 bis T6 im [Plan](../gameplay/touch-steuerung.md). Android war erst für Phase 5+ vorgesehen (E-033 gilt weiter: eigene, vereinfachte Grafik).
 - Gemessen am 2026-12-30 auf einem Samsung S23 («Mittel»): läuft, aber GPU 100 % und CPU 90 %, das Handy wird sehr warm. Es braucht ein eigenes, sparsameres Profil fürs Handy, bevor T2 bis T6 kommen.
 
 ## E-160: Eigenes Grafikprofil «Handy» mit 30 Bildern pro Sekunde
@@ -2077,7 +2077,7 @@ Vorlage für neue Einträge:
 ## E-163: Touch-Steuerung – Texte, Einstellungen und Bedienung der Minispiele
 
 - Datum: 2026-12-30
-- Entscheid: Schritte T2 bis T6 des [Plans](../gameplay/touch-steuerung-plan.md) sind gebaut.
+- Entscheid: Schritte T2 bis T6 des [Plans](../gameplay/touch-steuerung.md) sind gebaut.
 - **Ein Text für beide Steuerungen:** `{key:…}` nennt mit Touch den Knopf. Texte in `data/` sind so formuliert, dass sie für Maus und Finger stimmen. Nur im Code gibt es einzelne eigene Fassungen.
 - **Antippen statt Darüberfahren** (`TouchTips`): Ein Ding mit Erklärung zeigt sie beim Tippen; Knöpfe tun weiterhin, was darauf steht.
 - **Bogen mit Wischen statt Zeigen:** Der Finger verdeckt sonst die Scheibe.

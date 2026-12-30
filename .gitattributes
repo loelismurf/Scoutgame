@@ -1,5 +1,7 @@
 # Einheitliche Zeilenenden (Godot verwendet LF)
 * text=auto eol=lf
+# Die Eingabeaufforderung von Windows braucht ihre eigenen Zeilenenden
+*.cmd text eol=crlf
 
 # Binärdateien nie verändern
 *.png binary

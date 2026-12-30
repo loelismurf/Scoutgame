@@ -1,6 +1,6 @@
 # Gruppenquests, Koop-Mission und NPC-Begleiter
 
-Stand: Block D. Konzept: [Balancing 6](../konzept/06-balancing.md) (Regeln für Gruppenquests, Solo-Variante),
+Konzept: [Balancing 6](../konzept/06-balancing.md) (Regeln für Gruppenquests, Solo-Variante),
 [Quest-System](../konzept/05-quest-system.md) (Feld `group`, Seilbrücke). Entscheidung: E-030.
 
 ## Im Spiel

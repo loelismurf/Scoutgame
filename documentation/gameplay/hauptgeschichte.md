@@ -1,8 +1,7 @@
 # Hauptgeschichte: Kapitel 1–7, Story-Instanz und Pfadiname
 
-Stand: 2026-12-28. Ablauf für Spielende (was, wo, in welcher Reihenfolge) und Stand der Storyline:
-[Storyline – Ablauf](storyline-ablauf.md). Nach dem letzten Kapitel erzählt der Geschichtenweber endlos weiter:
-[Endlose Geschichte](endlose-geschichte.md). Konzept: `documentation/konzept/02-welt-und-geschichte.md` (3.4) und `05-quests.md` (6.2).
+Technik der Geschichte. **Was man wo und in welcher Reihenfolge tut**, steht in [Storyline – Ablauf](storyline-ablauf.md). Nach dem letzten Kapitel erzählt der
+Geschichtenweber endlos weiter: [Endlose Geschichte](endlose-geschichte.md).
 
 ## 1. Aufbau
 
@@ -25,20 +24,15 @@ Neue Kapitel: Kapitel-Datei anlegen, Hauptaufgaben mit `auto_start` und `require
 vorige Aufgabe verketten – fertig. Startdaten wurden einmalig mit `tools/data/make_story_data.py`
 erzeugt (nicht erneut laufen lassen, die Dateien werden jetzt im Editor gepflegt).
 
-## 2. Die Kapitel
+## 2. Orte der Geschichte in der Welt
 
-| Kapitel | Aufgaben | Orte in der Welt |
-|---|---|---|
-| 1 «Das Lagerbuch» | Ankunft bei Tante Vreni, Lagerbuch in ihrem Estrich, Eule am Heim, verwildertes Heim (Brombeeren, Truhe mit Halstuch), Feuer in der Feuerschale (Krawatte), 25 Aufgaben für die Leute im Tal, Knoten und Kurs. Den Pfadinamen gibt es erst im ersten Lager (E-143) | `Vreni`, `VreniTuer` (Lindwil), `HeimTuer`, `Feuerschale` |
-| 2 «Ein Dach über dem Kopf» | Bretter herstellen, Dach flicken (Leiter), Dorf um Hilfe bitten (Imhof, Gisler, Rüegg) | `HeimLeiter`, Werkbank |
-| 3 «Die Karte spricht» | Drei Wegzeichen im Fuchsenwald mit Karte und Kompass finden, Bauer Zbinden auf der Alp fragen, die alte Brücke in der Schlucht finden | `Wegzeichen1–3` und gleichnamige Orte (`Wegzeichen1Location` …), `AlpSonneneggLocation`, `HofSchweinetrog`, `SchluchtBrueckeLocation`, `BrueckenInschrift` |
+Kapitel 1 bis 3 liegen fest im Tannental (`tannental.tscn`), Kapitel 4 bis 7 bringen eigene Szenen mit ([Abschnitt 5](#szenen-der-geschichte-in-der-welt-e-072)).
 
-| 4 «Wölfe am Samstag» | Drei Kinder, erste Übung, Noa suchen, Schlangenbrot am Feuer | Dorfplatz, Falkennest, Fuchsenwald |
-| 5 «Über die Schlucht» | Messen, Leute gewinnen, Hängebrücke bauen, Einweihung | Tannbachschlucht, Alp |
-| 6 «Der vergessene Pfad» | Geröll, Steinmännchen, Nebel, Rätsel der vier Steine | Alter Weg, Nebelgrat, Ruine Hohenfels |
-| 7 «Das Sternenlager» | Lagerbuch gegen Parkplatz, Einladungen, Festwiese, Laterne durchs Tal, Fest | Lagerwiese, ganzer Weg |
-
-Belohnungen (XP, Fähigkeiten, Batzen, Gegenstände) stehen wie bei allen Quests in der Quest-Datei.
+| Kapitel | Nodes |
+|---|---|
+| 1 | `Vreni`, `VreniTuer` (Lindwil), `HeimTuer`, `Feuerschale` |
+| 2 | `HeimLeiter`, Werkbank |
+| 3 | `Wegzeichen1–3` und gleichnamige Orte (`Wegzeichen1Location` …), `AlpSonneneggLocation`, `HofSchweinetrog`, `SchluchtBrueckeLocation`, `BrueckenInschrift` |
 
 ## 3. Story-Instanz
 
@@ -60,7 +54,6 @@ Konzept 3.4: Story-Momente, die einen Ort stark verändern, spielen in einer eig
 - **Räume aus Heim-Bauteilen:** `StoryRoom` (`scripts/story/story_room.gd`) stellt einen Raum aus denselben Teilen auf wie ein Heim. Der Plan liegt in
   `data/story/rooms/` und kommt aus `tools/data/make_heim_blueprints.py`. So ist der Estrich von Tante Vreni gebaut; das Lagerbuch liegt dort offen am Boden.
 - Liegt ein Ziel in einer Instanz, führt der Wegzeiger zu ihrer Tür (`StoryInstances.instance_with`).
-- Später: Mitglieder einer Spielgruppe teilen dieselbe Instanz (Block D, Gruppenquests).
 
 ## 4. Pfadiname
 
