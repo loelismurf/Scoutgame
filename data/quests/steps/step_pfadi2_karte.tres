@@ -14,7 +14,7 @@ question_ids = Array[String](["massstab", "hoehenkurven", "koordinaten"])
 
 [sub_resource type="Resource" id="Objective_1"]
 script = ExtResource("map")
-description = "Such die Alp Sonnenegg auf der Karte und klick sie an"
+description = "Such die Alp Sonnenegg auf der Karte und zeig auf sie"
 mark_id = "pfadi_alp"
 map_position = Vector2(-61.5, -312)
 tolerance = 35.0

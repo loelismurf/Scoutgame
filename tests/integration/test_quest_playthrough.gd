@@ -135,19 +135,19 @@ func test_1_gathering_rules() -> void:
 
 
 func test_2_feuerholz_quest() -> void:
-	assert_eq(await _markers(), Vector2i(2, 0), "Rüegg und der Bootsverleiher zeigen «!», noch kein Ziel")
+	assert_eq(await _markers(), Vector2i(3, 0), "Rüegg, der Bootsverleiher und Ayla (Quests zum Jungwolf) zeigen «!», noch kein Ziel")
 	var talk: TalkResult = await _talk("Rueegg")
 	assert_eq(talk.offers.filter(func(quest: QuestData) -> bool: return not quest.repeatable).map(func(quest: QuestData) -> String: return quest.id),
 		["side_feuerholz", "side_tierfotos"], "Rüegg bietet zwei Quests an (dazu die Job-Schicht Wegpflege)")
 	assert_true(Server.request_accept_quest(PLAYER_ID, "side_feuerholz").ok)
-	assert_eq(await _markers(), Vector2i(2, 0), "Sammelziel ohne Markierung; Rüegg hat noch die Foto-Aufgabe")
+	assert_eq(await _markers(), Vector2i(3, 0), "Sammelziel ohne Markierung; Rüegg hat noch die Foto-Aufgabe")
 	assert_string_contains(await _journal_text(), "→  Hole Holz im Wäldchen")
 
 	await _gather("Totholz2")
 	await _gather("Totholz3")
 	assert_eq(_inventory().count("holz"), 6)
 	assert_eq(_quests().get_step("side_feuerholz"), 1, "Sammelziel erfüllt")
-	assert_eq(await _markers(), Vector2i(2, 1), "die Eule ist jetzt das Ziel")
+	assert_eq(await _markers(), Vector2i(3, 1), "die Eule ist jetzt das Ziel")
 
 	await _talk("Eule")
 	assert_eq(_quests().get_step("side_feuerholz"), 2, "Holz abgegeben")
@@ -155,7 +155,7 @@ func test_2_feuerholz_quest() -> void:
 
 	var fire: Node3D = _node("Interactables/Feuerschale")
 	await _go_to(fire)
-	assert_eq(await _markers(), Vector2i(2, 1), "die Feuerschale ist jetzt das Ziel")
+	assert_eq(await _markers(), Vector2i(3, 1), "die Feuerschale ist jetzt das Ziel")
 	(fire.get_node("Interactable") as Interactable).interact(_player)
 	assert_eq(_quests().get_step("side_feuerholz"), 3, "Feuer angezündet")
 	assert_true(SafetyHints.was_shown("feuer"), "Sicherheitshinweis beim ersten Feuer")
@@ -165,7 +165,7 @@ func test_2_feuerholz_quest() -> void:
 	assert_true(_quests().is_completed("side_feuerholz"))
 	assert_eq(_inventory().count("bretter"), 3, "Belohnung erhalten")
 	assert_string_contains(await _journal_text(), "✓  Feuerholz fürs Falkennest")
-	assert_eq(await _markers(), Vector2i(3, 0), "die Eule bietet die nächste Quest an")
+	assert_eq(await _markers(), Vector2i(4, 0), "die Eule bietet die nächste Quest an")
 	assert_string_contains(talk.text, "Gut gemacht")
 
 
@@ -177,7 +177,7 @@ func test_3_aussicht_quest() -> void:
 
 	await _go_to(_node("Interactables/LookoutSign"), Vector3(0, 0.1, 1.4))
 	assert_eq(_quests().get_step("scout_aussicht"), 1, "Aussichtspunkt erreicht")
-	assert_eq(await _markers(), Vector2i(2, 1), "die Tafel ist jetzt das Ziel")
+	assert_eq(await _markers(), Vector2i(3, 1), "die Tafel ist jetzt das Ziel")
 	(_node("Interactables/LookoutSign").get_node("Interactable") as Interactable).interact(_player)
 	assert_eq(_quests().get_step("scout_aussicht"), 2, "Tafel gelesen")
 

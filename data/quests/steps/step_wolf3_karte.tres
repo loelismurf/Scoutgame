@@ -9,7 +9,7 @@
 
 [sub_resource type="Resource" id="Objective_0"]
 script = ExtResource("map")
-description = "Such den Aussichtspunkt auf der Karte und klick ihn an"
+description = "Such den Aussichtspunkt auf der Karte und zeig auf ihn"
 mark_id = "wolf_aussicht"
 map_position = Vector2(26, -11)
 tolerance = 22.0
@@ -36,7 +36,7 @@ title = "Karte lesen wie die Grossen"
 description = "Wer Karten lesen kann, führt das Rudel an."
 category = "scout"
 giver_npc_id = "npc_ayla"
-offer_text = "Du bist schon fast ein Pfadi. Dann findest du auch das hier: Such auf der Karte ({key:toggle_map}) den Hügel gleich östlich vom Falkennest, von dem man das ganze Tal sieht, und klick ihn an. Danach gehst du hin."
+offer_text = "Du bist schon fast ein Pfadi. Dann findest du auch das hier: Such auf der Karte ({key:toggle_map}) den Hügel gleich östlich vom Falkennest, von dem man das ganze Tal sieht, und zeig auf ihn. Danach gehst du hin."
 completion_text = "Zuerst auf dem Papier, dann mit den Füssen. Genau so geht das!"
 required_quests = Array[String](["main_1_6"])
 objectives = Array[ExtResource("objective")]([SubResource("Objective_0"), SubResource("Objective_1"), SubResource("Objective_2"), SubResource("Objective_3")])

@@ -87,9 +87,9 @@ STEPS = {
     ]),
     "wolf_etappe_3": ("npc_ayla", 60, 15, [
         ("karte", "Karte lesen wie die Grossen", "Wer Karten lesen kann, führt das Rudel an.",
-         "Du bist schon fast ein Pfadi. Dann findest du auch das hier: Such auf der Karte ({key:toggle_map}) den Hügel gleich östlich vom Falkennest, von dem man das ganze Tal sieht, und klick ihn an. Danach gehst du hin.",
+         "Du bist schon fast ein Pfadi. Dann findest du auch das hier: Such auf der Karte ({key:toggle_map}) den Hügel gleich östlich vom Falkennest, von dem man das ganze Tal sieht, und zeig auf ihn. Danach gehst du hin.",
          "Zuerst auf dem Papier, dann mit den Füssen. Genau so geht das!", ["orientierung"], [
-             ("map", "Such den Aussichtspunkt auf der Karte und klick ihn an", "wolf_aussicht", {"map_position": "Vector2(26, -11)", "tolerance": "22.0"}),
+             ("map", "Such den Aussichtspunkt auf der Karte und zeig auf ihn", "wolf_aussicht", {"map_position": "Vector2(26, -11)", "tolerance": "22.0"}),
              ("goto", "Geh hin", "aussichtspunkt"),
              ("interact", "Lies die Tafel dort oben", "aussichtstafel"),
              ("talk", "Erzähl Ayla, was du gesehen hast", "npc_ayla"),
@@ -155,7 +155,7 @@ STEPS = {
          "Heute planst du. Der Stationsvorstand erklärt dir Massstab, Höhenkurven und Koordinaten. Dann suchst du auf der Karte ({key:toggle_map}) die Alp Sonnenegg, ganz im Norden vom Tal, und gehst hinauf.",
          "Zuerst die Karte, dann der Berg. So kommt man an, wo man hinwill.", ["orientierung"], [
              ("sign", "Hol dir drei Unterschriften: Massstab, Höhenkurven, Koordinaten", ["massstab", "hoehenkurven", "koordinaten"]),
-             ("map", "Such die Alp Sonnenegg auf der Karte und klick sie an", "pfadi_alp", {"map_position": "Vector2(-61.5, -312)", "tolerance": "35.0"}),
+             ("map", "Such die Alp Sonnenegg auf der Karte und zeig auf sie", "pfadi_alp", {"map_position": "Vector2(-61.5, -312)", "tolerance": "35.0"}),
              ("goto", "Geh hinauf zur Alp Sonnenegg", "alp_sonnenegg"),
              ("talk", "Melde dich bei Luca zurück", "npc_luca"),
          ]),
