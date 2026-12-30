@@ -97,7 +97,7 @@ func test_project_renderer_constant_matches_project_file() -> void:
 ## Das Fenster «Grafik» zeigt jeden Wert des Profils; neue Werte brauchen einen Eintrag in graphics_options.tres.
 func test_every_profile_value_can_be_changed() -> void:
 	# earth_tint gehört zur gescannten Natur, resolution_scale und fps_limit haben eigene Regler.
-	var fixed: Array[String] = ["id", "display_name", "description", "order", "desktop_only", "mobile_only", "earth_tint", "resolution_scale", "fps_limit"]
+	var fixed: Array[String] = ["id", "display_name", "description", "order", "desktop_only", "mobile_only", "server_only", "earth_tint", "resolution_scale", "fps_limit"]
 	for entry: Dictionary in (GraphicsProfile as Script).get_script_property_list():
 		if entry.usage & PROPERTY_USAGE_STORAGE and entry.name not in fixed:
 			assert_not_null(GraphicsOptionList.main().find(entry.name), "%s fehlt in graphics_options.tres" % entry.name)

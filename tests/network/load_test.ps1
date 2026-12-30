@@ -2,6 +2,7 @@
 #
 #   .\tests\network\load_test.ps1                 12 Bots, 60 Sekunden
 #   .\tests\network\load_test.ps1 -Bots 8 -Seconds 120
+#   .\tests\network\load_test.ps1 -ServerExe builds\server\ScoutgameServer.console.exe      dasselbe gegen die Server-exe
 #
 # Die Bots (tests/network/load_bot.gd) laufen herum, sammeln, chatten, winken und laden sich in Gruppen ein.
 # Der Server schreibt alle 5 s eine Zeile «STATS: …» (scripts/debug/server_stats.gd). Geprüft wird:
@@ -13,6 +14,7 @@ param(
 	[int]$Seconds = 60,
 	[double]$MaxAverageMs = 16.0,
 	[string]$Godot = "D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe",
+	[string]$ServerExe = "",
 	[int]$Port = 24691
 )
 
@@ -25,8 +27,10 @@ $common = @("--headless", "--max-fps", "60", "--path", $project)
 $serverLog = Join-Path $temp "server.txt"
 # Sicherheitsnetz: ohne Fenster läuft Godot schneller als 60 Bilder/s; normal beendet das Skript den Server.
 $serverFrames = ($Seconds + 120 + 2 * $Bots) * 300
-$server = Start-Process $Godot -ArgumentList ($common + @("--quit-after", "$serverFrames", "--",
-	"--server=$Port", "--open", "--stats", "--save-dir=user://test_saves/load_host")) `
+$serverProgram = if ($ServerExe) { (Resolve-Path $ServerExe).Path } else { $Godot }
+$serverCommon = if ($ServerExe) { @("--headless") } else { $common }
+$server = Start-Process $serverProgram -ArgumentList ($serverCommon + @("--quit-after", "$serverFrames", "--",
+	"--server=$Port", "--open", "--no-ecamp", "--stats", "--save-dir=user://test_saves/load_host")) `
 	-RedirectStandardOutput $serverLog -RedirectStandardError (Join-Path $temp "server_err.txt") -NoNewWindow -PassThru
 Start-Sleep -Seconds 4
 
@@ -44,13 +48,17 @@ foreach ($bot in $botProcesses) {
 	if (-not $bot.WaitForExit([Math]::Max(0, [int]($deadline - (Get-Date)).TotalMilliseconds))) { taskkill /PID $bot.Id /T /F | Out-Null }
 }
 Start-Sleep -Seconds 6  # letzte STATS-Zeile abwarten
+# Das Konsolenprogramm startet das eigentliche als Unterprogramm; dessen höchster Bedarf an Arbeitsspeicher zählt.
+$inner = Get-CimInstance Win32_Process -Filter "ParentProcessId=$($server.Id)" | Where-Object { $_.Name -notlike "conhost*" } | Select-Object -First 1
+$ram = if ($inner) { (Get-Process -Id $inner.ProcessId).PeakWorkingSet64 / 1MB } else { 0 }
 if (-not $server.HasExited) { taskkill /PID $server.Id /T /F | Out-Null }  # nur den eigenen Testserver
 
 $serverText = Get-Content $serverLog -Raw -Encoding UTF8
 $stats = [regex]::Matches($serverText, "STATS: t=(\d+) spieler=(\d+) spitze_spieler=(\d+) bilder_s=(\d+) rechenzeit_ms=([\d.]+) spitze_ms=([\d.]+) speicher_mb=(\d+)")
-$peakPlayers = 0; $worstAverage = 0.0; $worstPeak = 0.0; $maxMemory = 0; $joinAverage = 0.0; $fullWindows = 0
+$peakPlayers = 0; $worstAverage = 0.0; $worstPeak = 0.0; $joinAverage = 0.0; $fullWindows = 0
 foreach ($line in $stats) {
 	$peakPlayers = [Math]::Max($peakPlayers, [int]$line.Groups[3].Value)
+	if ([int]$line.Groups[2].Value -eq 0) { continue }  # noch niemand da: Der Server lädt gerade die Welt
 	if ([int]$line.Groups[2].Value -lt $Bots) {
 		$joinAverage = [Math]::Max($joinAverage, [double]::Parse($line.Groups[5].Value, [Globalization.CultureInfo]::InvariantCulture))
 		continue
@@ -63,7 +71,6 @@ foreach ($line in $stats) {
 		$worstAverage = [Math]::Max($worstAverage, [double]::Parse($line.Groups[5].Value, [Globalization.CultureInfo]::InvariantCulture))
 		$worstPeak = [Math]::Max($worstPeak, [double]::Parse($line.Groups[6].Value, [Globalization.CultureInfo]::InvariantCulture))
 	}
-	$maxMemory = [Math]::Max($maxMemory, [int]$line.Groups[7].Value)
 }
 
 $finished = 0; $requests = 0; $accepted = 0; $refused = 0; $chat = 0; $scriptErrors = 0; $lost = 0
@@ -80,7 +87,7 @@ for ($i = 1; $i -le $Bots; $i++) {
 }
 $serverErrors = ([regex]::Matches($serverText + (Get-Content (Join-Path $temp "server_err.txt") -Raw -Encoding UTF8), "SCRIPT ERROR")).Count
 
-Write-Output ("Server: Spitze {0} Spieler; Rechenzeit pro Bild mit allen Spielern: Durchschnitt bis {1:N2} ms, Einzelspitze {2:N1} ms; beim Beitreten bis {3:N2} ms; Speicher {4} MB" -f $peakPlayers, $worstAverage, $worstPeak, $joinAverage, $maxMemory)
+Write-Output ("Server: Spitze {0} Spieler; Rechenzeit pro Bild mit allen Spielern: Durchschnitt bis {1:N2} ms, Einzelspitze {2:N1} ms; beim Beitreten bis {3:N2} ms; Arbeitsspeicher höchstens {4:N0} MB" -f $peakPlayers, $worstAverage, $worstPeak, $joinAverage, $ram)
 Write-Output ("Bots: {0}/{1} fertig, {2} Aktionen ({3} angenommen, {4} abgelehnt), {5} Chatnachrichten empfangen" -f $finished, $Bots, $requests, $accepted, $refused, $chat)
 $checks = [ordered]@{
 	"Alle Bots fertig"               = $finished -eq $Bots

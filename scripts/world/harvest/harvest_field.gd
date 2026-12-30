@@ -404,7 +404,7 @@ func _show(spot_id: String, before: Phase) -> void:
 	if before == Phase.STANDING and phase != Phase.CLEARED and not spot.data.finish_sound.is_empty():
 		var sound: StringName = SNAP_SOUND if _standing_step(spot_id).snapped_stump != null else spot.data.finish_sound
 		Sounds.play_at(sound, spot.place() + Vector3.UP, linear_to_db(maxf(_scale_of(spot_id), 0.1)))
-	if phase == Phase.CLEARED:
+	if phase == Phase.CLEARED or LaunchMode.is_pure_server:
 		return
 	var visual: Node3D = Node3D.new()
 	visual.position = Vector3(spot.corner.x, 0.0, spot.corner.y)  # wie der Node der Zone

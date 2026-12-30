@@ -18,6 +18,9 @@ const COMPATIBILITY: String = "gl_compatibility"
 @export var desktop_only: bool = false
 ## Nur auf Handy und Tablet wählbar. Am PC zum Ausprobieren: Spiel mit «-- --touch» starten.
 @export var mobile_only: bool = false
+## Nur für den reinen Server ohne Fenster: Er lädt gerade so viel Land, wie er für die Regeln braucht, und rechnet fps_limit-mal
+## pro Sekunde. Nie wählbar.
+@export var server_only: bool = false
 ## Renderer: forward_plus oder gl_compatibility. Ein Wechsel wirkt erst nach einem Neustart.
 @export_enum("forward_plus", "gl_compatibility") var renderer: String = FORWARD_PLUS
 
@@ -49,6 +52,9 @@ const COMPATIBILITY: String = "gl_compatibility"
 @export_range(0.05, 1.0, 0.05) var figure_detail: float = 1.0
 ## Fell der Tiere in der Nähe: So viele Schichten Haare liegen über der Haut (scripts/world/animals/animal_fur.gd). 0 = aus.
 @export_range(0, 32, 1) var fur_layers: int = 0
+## Bilder auf Modellen und Boden: 0 = voll, 1 = halb so gross (ein Viertel des Speichers), 2 = ein Viertel so gross.
+## Gilt erst nach einem Neustart, denn geladen werden sie ganz am Anfang (autoload/launch_mode.gd).
+@export_range(0, 2, 1) var texture_shrink: int = 0
 
 ## Menge der Partikel (Rauch, Funken, Blätter, Regenringe): 1 = alle.
 @export_range(0.1, 1.0, 0.05) var effects_amount: float = 1.0

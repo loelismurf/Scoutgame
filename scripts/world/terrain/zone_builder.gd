@@ -46,8 +46,9 @@ const FREE_SQUARE: float = 8.0
 
 ## Ganze Zone berechnen. detailed = false: nur grober Boden für die Fernansicht. plant_block: Kantenlänge der Blöcke, in denen
 ## Gras und Farn zusammen gezeichnet werden (GraphicsProfile.plant_block). extra_layers: Unterholz nur fürs Auge (NatureSet).
+## is_drawn = false (reiner Server): nur Höhen, Kollision und Stellen, ohne alles, was zum Zeichnen da ist.
 static func build(sampler: TerrainSampler, zone: Vector2i, detailed: bool, vegetation_density: float,
-		plant_block: float = CHUNK_SIZE, extra_layers: Array[ScatterLayer] = []) -> Dictionary:
+		plant_block: float = CHUNK_SIZE, extra_layers: Array[ScatterLayer] = [], is_drawn: bool = true) -> Dictionary:
 	var data: WorldData = sampler.data
 	if sampler.origin != data.zone_rect(zone).position:
 		sampler = sampler.for_zone(zone)
@@ -59,11 +60,21 @@ static func build(sampler: TerrainSampler, zone: Vector2i, detailed: bool, veget
 		"terrain": _terrain(sampler, rect, step, heights, _lot_cells(sampler, rect, step) if detailed else {}, land)}
 	if detailed:
 		result.collision = _collision_pieces(result.terrain, _lot_cells(sampler, rect, step))
-		result.paths = _paths(sampler, rect)
 		result.merge(_scatter(sampler, rect, vegetation_density, heights, step, plant_block, extra_layers, land))
+		if is_drawn:
+			result.paths = _paths(sampler, rect)
+		else:
+			_forget_looks(result)
 	else:
 		_add_far_roads(result.terrain, sampler, rect, step)
 	return result
+
+
+# Behält nur, was der reine Server braucht: die Höhen (height_at), die Kollision und die Stellen der Bäume.
+static func _forget_looks(result: Dictionary) -> void:
+	result.terrain = {"vertices": result.terrain.vertices}
+	for part: String in ["buffers", "centers", "near_blocks", "plants"]:
+		result.erase(part)
 
 
 # Strassen in der Ferne, damit sie am Rand der geladenen Zonen nicht abbrechen: flache Bänder, die mit dem groben Boden zusammen

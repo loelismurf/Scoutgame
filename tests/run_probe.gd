@@ -93,6 +93,8 @@ func _measure(label: String, seconds: float) -> void:
 	_is_measuring = false
 	if OS.get_cmdline_user_args().has("--bild"):
 		get_viewport().get_texture().get_image().save_png("user://probe/%s.png" % label)
+		await get_tree().process_frame  # Das Speichern des Bildes dauert; es soll nicht als Ruckler der nächsten Messung zählen.
+		await get_tree().process_frame
 	var sorted: PackedFloat32Array = _frames.duplicate()
 	sorted.sort()
 	var count: int = sorted.size()

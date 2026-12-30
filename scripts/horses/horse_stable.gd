@@ -30,6 +30,9 @@ func _ready() -> void:
 	add_to_group(GROUP)
 	_add_sign()
 	_open_talk()
+	if LaunchMode.is_pure_server:
+		set_process(false)
+		return
 	var horses: Array[Dictionary] = HorseStock.visible_horses(stable_id)
 	for index: int in mini(horses.size(), PASTURE.size()):
 		var spot: Vector3 = PASTURE[index]

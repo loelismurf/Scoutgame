@@ -40,6 +40,23 @@ Grafiklast, darum zählt nur das Verhältnis:
 Auf einem Handy ist «Handy» noch nicht gemessen. Selbst messen:
 `godot --path . --rendering-method mobile --resolution 2340x1080 res://tests/run_probe.tscn -- --touch --grafik=handy --sekunden=12 --grenze=0`
 
+### Speicher für Bilder und Figuren (E-169)
+
+Ein Handy teilt den Speicher zwischen Prozessor und Grafik und beendet Spiele, die zu viel brauchen. Zwei Dinge sparen:
+
+- **Kleinere Bilder** (`texture_shrink`): Von Bildern auf Modellen und am Boden fehlt die feinste Stufe. Standard in «Handy» und «Sehr niedrig», in jedem Profil
+  einstellbar («Bilder auf Modellen und Boden»). Knöpfe, Schrift und Symbole bleiben scharf. Gilt nach einem Neustart, weil Godot die Bilder beim Start lädt.
+- **Figuren halten nur, was sie tragen** (alle Profile): Nicht getragene Kleider und Frisuren belegen keinen Grafikspeicher mehr.
+
+| Grafikspeicher | Vorher | Jetzt |
+|---|---|---|
+| Bilder nach dem Start, volle Grösse | 871 MB | 871 MB |
+| Bilder, halbe Grösse («Handy», «Sehr niedrig») | 871 MB | 304 MB |
+| Bilder, ein Viertel | – | 177 MB |
+| Eine Figur (Form, ohne Bilder) | 17,7 MB | 1,7 MB |
+
+Vergleichen, ohne die Einstellung zu ändern: `-- --bilder=0`, `1` oder `2`. Umgesetzt in `autoload/launch_mode.gd` und `scripts/utils/small_texture_loader.gd`.
+
 ### Genauigkeit der Menschen (E-115)
 
 Alle Profile zeigen dieselben Figuren. `figure_detail` sagt, wie genau: Hoch und Ultra 1,0, Mittel 0,7, Niedrig 0,5, Sehr niedrig 0,35.
@@ -111,7 +128,7 @@ stehend / mit 25 m/s durch die Welt): Sehr niedrig 704 / 740 Bilder pro Sekunde,
 
 ## Alles einzeln einstellbar (E-101)
 
-Ein Profil ist nur der Ausgangspunkt. Im Fenster «Grafik» stehen darunter 50 Einstellungen in sechs Gruppen zum Aufklappen. Jede Änderung gilt
+Ein Profil ist nur der Ausgangspunkt. Im Fenster «Grafik» stehen darunter über 50 Einstellungen in sechs Gruppen zum Aufklappen. Jede Änderung gilt
 sofort und wird gespeichert. Geändertes ist farbig, und ein Knopf stellt die Werte des Profils wieder her. Wählt man ein Profil neu, sind die
 eigenen Werte ebenfalls weg.
 
@@ -159,7 +176,7 @@ Ein Shader, der erst beim ersten Zeichnen übersetzt wird, hält das Bild kurz a
 2. Godot bereitet Shader nur für die Kantenglättung vor, die beim Programmstart gilt. Darum schreibt `Graphics` sie in
    `user://graphics_override.cfg`. Wechselt man Profil oder MSAA im laufenden Spiel, kann es bis zum nächsten Start einzelne Stocker geben.
 3. Beim Export der Exe die Option **Shader Baker** (`shader_baker/enabled`) einschalten. Dann liegen die Shader schon übersetzt im Spiel, und auch
-   der erste Start ist schnell. Eine Export-Vorlage gibt es noch nicht. Vorbereitet wird nur der Grafiktreiber aus `project.godot`.
+   der erste Start ist schnell. Eine Export-Vorlage für das Spiel gibt es noch nicht, nur für den [Server](../multiplayer/dauerbetrieb.md#server-exe). Vorbereitet wird nur der Grafiktreiber aus `project.godot`.
 
 Das Ladebild wartet dafür höchstens 60 Sekunden (`max_warm_seconds` in `data/balancing/loading.tres`), meist sind es wenige.
 
@@ -180,7 +197,7 @@ vollständig. Die grösste Bremse beim Rennen war aber die Physik-Interpolation 
 
 | Datei | Aufgabe |
 |---|---|
-| `data/graphics/*.tres` | Die sechs Profile (`GraphicsProfile`) – alle Werte hier ändern |
+| `data/graphics/*.tres` | Die Profile (`GraphicsProfile`) – alle Werte hier ändern; `server.tres` gilt nur für den reinen Server |
 | `scripts/data_types/graphics_profile.gd` | Beschreibung jedes Werts |
 | `scripts/settings/graphics.gd` | Autoload `Graphics`: laden, speichern, anwenden |
 | `scripts/ui/graphics_panel.gd` | Fenster «Grafik» (Startmenü und Pausenmenü) |
@@ -240,7 +257,7 @@ Notfall (z. B. Spiel startet auf einem alten PC nicht): die Datei löschen oder 
 
 ## Prüfen
 
-- `tests/unit/test_graphics_profiles.gd`: sechs Profile, aufsteigend, gescannte Natur nur ab «Hoch», Renderer passend, `project.godot` stimmt.
+- `tests/unit/test_graphics_profiles.gd`: alle Profile, aufsteigend, gescannte Natur nur ab «Hoch», Renderer passend, `project.godot` stimmt.
 - `tests/integration/test_graphics_settings.gd`: speichern/laden, Override-Datei, Wirkung auf die Welt
   (eigene Dateien in `user://test_graphics/`).
 - Bildertour mit Profil (echte Einstellungen bleiben unberührt):

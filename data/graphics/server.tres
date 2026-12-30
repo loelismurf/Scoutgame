@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="GraphicsProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/graphics_profile.gd" id="1_profile"]
+
+[resource]
+script = ExtResource("1_profile")
+id = "server"
+display_name = "Reiner Server"
+order = -2
+server_only = true
+renderer = "gl_compatibility"
+description = "Für den Server ohne Fenster: Boden, Bäume und Häuser rund um jede Person, kein Gras, keine Ferne. fps_limit ist sein Takt: So oft pro Sekunde rechnet er."
+view_distance = 200
+vegetation_density = 0.0
+detail_distance_factor = 0.1
+cover_distance = 0.0
+cover_density = 0.1
+fog_density = 0.006
+effects_amount = 0.0
+mesh_lod_threshold = 8.0
+figure_detail = 0.05
+shadows_enabled = false
+shadow_splits = 1
+shadow_distance = 40
+shadow_atlas_size = 256
+soft_shadow_quality = 0
+msaa = 0
+fxaa = false
+fps_limit = 30

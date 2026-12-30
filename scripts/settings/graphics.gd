@@ -43,6 +43,8 @@ const CUSTOM_SECTION: String = "graphics_custom"
 const FIRST_START_PROFILE: String = "hoch"
 const FIRST_START_PROFILE_MOBILE: String = "handy"
 const FIRST_START_PROFILE_COMPATIBILITY: String = "niedrig"
+## Gilt immer auf dem reinen Server ohne Fenster, egal was in den Einstellungen steht.
+const SERVER_PROFILE_PATH: String = "res://data/graphics/server.tres"
 ## Nachschärfen beim Auffüllen: 0 = stark, 2 = kaum.
 const FSR_SHARPNESS: float = 0.3
 ## Shader für ausgeschnittene Blätter, und die Zeile, die ihnen weiche Ränder gibt (_apply_leaf_edges).
@@ -118,7 +120,7 @@ func profiles() -> Array[GraphicsProfile]:
 ## Gibt es dieses Profil auf diesem Gerät? «Hoch», «Ultra» und «Max» zeigen die gescannte Natur und fehlen auf Android,
 ## «Handy» fehlt auf dem PC.
 static func is_offered(profile: GraphicsProfile, is_mobile: bool, with_phone_profiles: bool = is_mobile) -> bool:
-	return not (is_mobile and profile.desktop_only) and (with_phone_profiles or not profile.mobile_only)
+	return not profile.server_only and not (is_mobile and profile.desktop_only) and (with_phone_profiles or not profile.mobile_only)
 
 
 func find_profile(profile_id: String) -> GraphicsProfile:
@@ -217,6 +219,11 @@ func needs_restart() -> bool:
 	return not OS.has_feature("mobile") and _profile != null and _profile.renderer != running_renderer()
 
 
+## Die Bilder haben eine andere Grösse, als jetzt eingestellt ist (LaunchMode lädt sie ganz am Anfang).
+func textures_need_restart() -> bool:
+	return _profile != null and _profile.texture_shrink != LaunchMode.shrink
+
+
 ## Profil beim ersten Start, oder wenn es das gespeicherte hier nicht gibt.
 static func first_start_profile(renderer: String, is_mobile: bool) -> String:
 	if is_mobile:
@@ -226,6 +233,9 @@ static func first_start_profile(renderer: String, is_mobile: bool) -> String:
 
 ## Liest die Einstellungen (ohne Datei: Profil passend zum laufenden Renderer) und wendet sie an.
 func load_settings() -> void:
+	if LaunchMode.is_pure_server:
+		_use_server_profile()
+		return
 	var file: ConfigFile = ConfigFile.new()
 	file.load(settings_path)  # fehlt sie, gelten überall die Vorgaben
 	var fallback: String = first_start_profile(running_renderer(), OS.has_feature("mobile"))
@@ -252,7 +262,19 @@ func load_settings() -> void:
 	apply()
 
 
+# Der reine Server hat ein eigenes Profil und einen festen Takt. Er liest und ändert die Einstellungen des Spiels nicht, das vielleicht
+# auf demselben Computer läuft.
+func _use_server_profile() -> void:
+	_profile = load(SERVER_PROFILE_PATH) as GraphicsProfile
+	vsync = false
+	max_fps = _profile.fps_limit
+	Engine.physics_ticks_per_second = _profile.fps_limit
+	apply()
+
+
 func save_settings() -> void:
+	if LaunchMode.is_pure_server:
+		return
 	var file: ConfigFile = ConfigFile.new()
 	file.load(settings_path)  # die Lautstärken stehen in derselben Datei
 	file.set_value(SECTION, "profile", _profile.id)
@@ -264,6 +286,7 @@ func save_settings() -> void:
 	file.set_value(SECTION, "use_upscaling", use_upscaling)
 	file.set_value(SECTION, "fullscreen", fullscreen)
 	file.set_value(SECTION, "driver", driver)
+	file.set_value(SECTION, LaunchMode.KEY, _profile.texture_shrink)  # für den nächsten Start
 	if file.has_section(CUSTOM_SECTION):
 		file.erase_section(CUSTOM_SECTION)
 	for property: StringName in _custom:
@@ -511,6 +534,8 @@ func _apply_world() -> void:
 
 # Renderer, Grafiktreiber, Kantenglättung und Vollbild für den nächsten Start. Entsprechen alle project.godot, braucht es keine Datei.
 func _write_renderer_override() -> void:
+	if LaunchMode.is_pure_server:
+		return
 	var msaa: Viewport.MSAA = get_tree().root.msaa_3d
 	if _profile.renderer == PROJECT_RENDERER and msaa == PROJECT_MSAA and driver == PROJECT_DRIVER and not fullscreen:
 		if FileAccess.file_exists(renderer_override_path):

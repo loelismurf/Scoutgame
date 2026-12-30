@@ -17,6 +17,7 @@ fog_density = 0.006
 effects_amount = 0.4
 mesh_lod_threshold = 4.0
 figure_detail = 0.35
+texture_shrink = 1
 shadows_enabled = false
 shadow_splits = 1
 shadow_distance = 40

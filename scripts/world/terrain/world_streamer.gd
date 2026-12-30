@@ -10,6 +10,7 @@
 # - Grundstücke der Spieler (set_lot) ändern den Boden im laufenden Spiel: Die betroffenen Zonen werden im Hintergrund neu
 #   gerechnet und dann ausgetauscht; Dorf, Leute und Häuser bleiben dabei stehen.
 # - Auf dem Server (auch Solo) zählen alle Spieler, damit Bauregeln überall die Umgebung kennen.
+# - Der reine Server zeichnet nichts (is_drawn = false): Dort entstehen nur Kollision, Dörfer und die Stellen der Bäume.
 # Spielobjekte (Figuren, Sammelstellen …) sind NICHT Teil der Zonen – sie bleiben immer geladen.
 #
 # Stellen: Wer von aussen fragt (height_at, zone_at …), meint Punkte der Szene. Der Node jeder Zone steht an ihrer Ecke, und alles darin zählt
@@ -72,6 +73,8 @@ var plant_block: float = ZoneBuilder.CHUNK_SIZE
 var simple_tree_shadows: bool = false
 ## Sichtweite von Gras und Blumen × Faktor (Grafikprofil).
 @export_range(0.1, 3.0, 0.05) var detail_distance_factor: float = 1.0
+## Schaut hier jemand zu? Der reine Server baut kein Bild auf, nur was für die Regeln zählt.
+var is_drawn: bool = not LaunchMode.is_pure_server
 ## So weit herum liegt die grobe Fernlandschaft.
 @export_range(500.0, 4000.0, 50.0, "suffix:m") var far_distance: float = 1500.0
 
@@ -213,6 +216,8 @@ func _bake_layers() -> void:
 	for layer: ScatterLayer in _layers:
 		var scenes: Array = layer.all_scenes(regions).map(_shown_scene)
 		_layer_scenes.append(scenes)
+		if not is_drawn:
+			continue
 		_layer_stages.append(scenes.map(func(scene: PackedScene) -> Array: return MeshBaker.bake(scene)))
 
 
@@ -514,7 +519,7 @@ func _cache_key(zone: Vector2i) -> String:
 	for lot: TerrainLot in sampler.lots_in(zone_area(zone)):
 		lots.append(lot.fingerprint())
 	lots.sort()
-	return "%s|%s|%d|%d|%.2f|%d|%s|%s" % [world_data.resource_path, land.text(), zone.x, zone.y, vegetation_density, int(plant_block), _scanned_nature, ";".join(lots)]
+	return "%s|%s|%d|%d|%.2f|%d|%s|%s|%s" % [world_data.resource_path, land.text(), zone.x, zone.y, vegetation_density, int(plant_block), _scanned_nature, is_drawn, ";".join(lots)]
 
 
 func _start_task(zone: Vector2i) -> void:
@@ -530,7 +535,7 @@ func _start_task(zone: Vector2i) -> void:
 	_tasks[zone] = WorkerThreadPool.add_task(func() -> void:
 		var result: Dictionary = cached
 		if result.is_empty():
-			result = ZoneBuilder.build(copy, zone, true, density, block, extra)
+			result = ZoneBuilder.build(copy, zone, true, density, block, extra, is_drawn)
 			result.key = key
 		var landscape: Dictionary = _create_landscape(result)
 		_results_lock.lock()
@@ -555,7 +560,7 @@ func _take_result_now(zone: Vector2i, must_have: bool = true) -> Dictionary:
 	if ready_zone.is_empty() and must_have:
 		var result: Dictionary = _cache.get(key, {})
 		if result.is_empty():
-			result = ZoneBuilder.build(sampler, zone, true, vegetation_density, plant_block, _extra_layers())
+			result = ZoneBuilder.build(sampler, zone, true, vegetation_density, plant_block, _extra_layers(), is_drawn)
 			result.key = key
 		ready_zone = {"result": result, "landscape": _create_landscape(result)}
 	return ready_zone
@@ -617,7 +622,8 @@ func _finish_zone(zone: Vector2i, ready_zone: Dictionary, built_node: Node3D = n
 		_zones[zone] = node
 		_add_landscape(zone, ready_zone.landscape)
 		add_child(node)
-	_plants.set_zone(zone, result)
+	if is_drawn:
+		_plants.set_zone(zone, result)
 	_grounds[zone] = {"zone": zone, "rect": result.rect, "terrain": result.terrain}
 	if _far_tiles.has(zone):
 		_far_tiles[zone].visible = false
@@ -673,6 +679,8 @@ func _create_zone_node(zone: Vector2i) -> Node3D:
 # Läuft meistens im Hintergrund, darum hier nichts am Szenenbaum und an den Listen des Streamers ändern.
 # Ergebnis: {"nodes": sofort einhängen, "parts": nach und nach, "near_trees": wenn jemand in der Nähe ist, "collision", "spots"}
 func _create_landscape(result: Dictionary) -> Dictionary:
+	if not is_drawn:
+		return _create_bare_landscape(result)
 	var nodes: Array[Node3D] = [_mesh_node("Terrain", _array_mesh(result.terrain), world_data.terrain_material)]
 	var paths: Dictionary = result.paths
 	if not (paths.ground.vertices as PackedVector3Array).is_empty():
@@ -689,6 +697,18 @@ func _create_landscape(result: Dictionary) -> Dictionary:
 	var collision: ZoneCollision = ZoneCollision.create(result, spots)
 	nodes.append(collision)
 	return {"nodes": nodes, "parts": parts, "near_trees": near_trees, "collision": collision, "spots": spots}
+
+
+# Dasselbe für den reinen Server: nichts zum Anschauen, aber dieselben Bäume und Steine zum Anstossen und Abbauen.
+func _create_bare_landscape(result: Dictionary) -> Dictionary:
+	var spots: Array[HarvestSpot] = []
+	for key: String in result.spot_ids:
+		spots.append_array(_create_spots(result, key))
+	var collision: ZoneCollision = ZoneCollision.create(result, spots)
+	var nodes: Array[Node3D] = [collision]
+	var none: Array[Node3D] = []
+	var no_trees: Array[Dictionary] = []
+	return {"nodes": nodes, "parts": none, "near_trees": no_trees, "collision": collision, "spots": spots}
 
 
 func _add_landscape(zone: Vector2i, landscape: Dictionary) -> void:
@@ -789,25 +809,15 @@ func _is_near_enough_to_collide(zone: Vector2i) -> bool:
 # Gibt die abbaubaren Objekte (HarvestSpot) zurück.
 func _add_scatter(parts_out: Array[Node3D], near_out: Array[Dictionary], result: Dictionary) -> Array[HarvestSpot]:
 	var spots: Array[HarvestSpot] = []
-	var corner: Vector2 = world_data.zone_rect(result.zone).position
 	var scatter: Dictionary = result.scatter
 	for key: String in scatter:
 		var parts: PackedStringArray = key.split(":")
 		var layer: ScatterLayer = _layers[int(parts[0])]
 		if layer.is_small_plant():
 			continue
-		var transforms: Array = scatter[key]
 		var center: Vector3 = result.centers[key]
-		var ids: PackedStringArray = result.spot_ids.get(key, PackedStringArray())
 		var first_spot: int = spots.size()
-		for i: int in ids.size():
-			var spot := HarvestSpot.new()
-			spot.id = ids[i]
-			spot.data = layer.harvest
-			spot.scene = _layer_scenes[int(parts[0])][int(parts[1])]
-			spot.transform = transforms[i]
-			spot.corner = corner
-			spots.append(spot)
+		spots.append_array(_create_spots(result, key))
 		if parts_out.is_empty() or parts_out.back().get_child_count() >= DRAWINGS_PER_PART:
 			parts_out.append(Node3D.new())
 			parts_out.back().name = "Bewuchs%d" % parts_out.size()
@@ -817,8 +827,24 @@ func _add_scatter(parts_out: Array[Node3D], near_out: Array[Dictionary], result:
 			_add_split_trees(parts_out.back(), near_out, result, key, spots.slice(first_spot))
 			continue
 		for multimesh: MultiMesh in add_drawings(parts_out.back(), result, key):
-			for i: int in ids.size():  # jede Stufe (nah, Fernbild) zeichnet das Objekt mit
+			for i: int in spots.size() - first_spot:  # jede Stufe (nah, Fernbild) zeichnet das Objekt mit
 				spots[first_spot + i].add_drawing(multimesh, i, center)
+	return spots
+
+
+# Die abbaubaren Objekte eines Streu-Blocks (Schlüssel in result.scatter).
+func _create_spots(result: Dictionary, key: String) -> Array[HarvestSpot]:
+	var spots: Array[HarvestSpot] = []
+	var parts: PackedStringArray = key.split(":")
+	var ids: PackedStringArray = result.spot_ids.get(key, PackedStringArray())
+	for i: int in ids.size():
+		var spot := HarvestSpot.new()
+		spot.id = ids[i]
+		spot.data = _layers[int(parts[0])].harvest
+		spot.scene = _layer_scenes[int(parts[0])][int(parts[1])]
+		spot.transform = result.scatter[key][i]
+		spot.corner = world_data.zone_rect(result.zone).position
+		spots.append(spot)
 	return spots
 
 
@@ -997,6 +1023,8 @@ func _finish_far_task() -> bool:
 
 # Grobe Landschaft in der Ferne: entsteht im Hintergrund, die nächsten Stücke zuerst.
 func _update_far_landscape(focus: Array[Vector3]) -> void:
+	if not is_drawn:
+		return
 	for zone: Vector2i in _far_tiles.keys():
 		if _distance_to_zone(focus, zone) > far_distance + world_data.zone_size:
 			_far_tiles[zone].queue_free()

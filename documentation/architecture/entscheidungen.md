@@ -2131,3 +2131,31 @@ Vorlage für neue Einträge:
 - **Zwei neue Zieltypen:** «signature» (Unterschriften holen, schon Vorhandenes zählt) und «count» (etwas mehrmals tun, gezählt ab jetzt).
 - Alternativen: Quests von selbst beginnen lassen (zu viele auf einmal im Tagebuch); neue Pflichtaufgaben im Abzeichen (würde angefangene Etappen erschweren).
 - Folgen: Ein Test spielt alle 24 durch und prüft, dass keine Etappe auf die Geschichte wartet. Details: [Abzeichen](../gameplay/abzeichen.md#quests-zu-den-etappen-e-167).
+
+## E-168: Server-exe ohne Grafik
+
+- Datum: 2026-12-30
+- Wunsch (Entwickler): Der reine Server soll sehr schnell sein und gar keine Grafik laden; dazu eine eigene exe, die nur den Server startet und mitgeliefert wird.
+- Ausgangslage: Der Server lud die Welt wie das Spiel im Profil «Hoch»: 650 m Umkreis mit Gras, Kleidern und Tieren, 24 700 Nodes, rund 1200 MB.
+- **Zwei Wege, die sich ergänzen:** Der Code baut auf dem reinen Server nur auf, was für die Regeln zählt (`LaunchMode.is_pure_server`), und die exe enthält
+  Bilder und Modelle gar nicht (Export-Vorlage «Server», `strip`). Das Erste hilft auch beim Start aus dem Projekt und in den Tests.
+- **Dieselbe Welt:** Bäume, Höhen und Wände rechnet weiterhin derselbe Code. Weggelassen wird nur, was daraus gezeichnet würde; ein Test vergleicht beides.
+- **30 Rechenschritte pro Sekunde** statt 60: Positionen kommen ohnehin nur 15-mal pro Sekunde an.
+- **Eigener Speicherordner und keine Einstellungen:** Die exe teilt den Benutzerordner mit dem Spiel. Damit sie weder dessen Spielstand noch dessen
+  Grafikeinstellungen verändert, speichert sie in `%APPDATA%\Scoutgame Server` und schreibt nie in `settings.cfg`.
+- Alternativen: ein eigenes Server-Projekt (doppelter Code, die Regeln liefen auseinander); nur die exe ohne Änderung am Code (die Figuren, Animationen und
+  Pflanzen wären trotzdem entstanden, nur ohne Bilder).
+- Folgen: Neues, das nur zum Anschauen da ist, gehört in der Hauptszene in `Main.SCREEN_ONLY` oder fragt `LaunchMode.is_pure_server`. Nach jeder Änderung am Spiel
+  die exe neu bauen. Linux ist nicht geprüft. Messwerte: [Lasttest](../spieltests/lasttest.md), Anleitung: [Der Server](../multiplayer/dauerbetrieb.md#server-exe).
+
+## E-169: Weniger Speicher für Bilder und Figuren
+
+- Datum: 2026-12-30
+- Wunsch (Entwickler): bessere Leistung auf Handy und PC.
+- Gemessen: Die Bildrate ist auf dem PC in Ordnung, der Speicher nicht. Nach dem Start lagen 871 MB Bilder im Grafikspeicher, und jede Figur hielt alle
+  Kleider und Frisuren bereit (18 MB pro Person, bei zwölf Personen und dem Dorf mehrere hundert MB).
+- **Bilder beim Laden verkleinern statt doppelt mitliefern:** Die importierten Bilder enthalten jede Stufe schon. `SmallTextureLoader` lässt die feinste weg. Das
+  braucht keinen Rechenaufwand und keine zweiten Dateien.
+- **Figuren:** Ein Teil bekommt seine Form erst, wenn es getragen wird (`PlayerVisual`).
+- Alternativen: Bilder kleiner importieren (träfe auch «Ultra»); zwei Fassungen im Projekt (doppelt so gross, zwei Stände); Texture-Streaming (kann Godot 4.8 nicht).
+- Folgen: Die Bildgrösse wechselt erst mit einem Neustart. Messwerte: [Grafikprofile](grafikprofile.md#speicher-für-bilder-und-figuren-e-169).

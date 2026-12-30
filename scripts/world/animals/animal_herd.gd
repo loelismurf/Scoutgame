@@ -1,6 +1,7 @@
 # Ein Ort, an dem Tiere einer Art leben (Weide, Waldrand, See). Die Tiere entstehen erst, wenn jemand in die Nähe kommt,
 # und verschwinden wieder, wenn die Spielfigur weit weg ist oder ihre Tageszeit vorbei ist. Der Knoten selbst ist die
-# Mitte, «radius» der Umkreis. Der Zufall ist pro Herde fest (Name des Knotens), damit sie immer gleich anfängt.
+# Mitte, «radius» der Umkreis. Auf dem reinen Server gibt es nur den Ort (er prüft damit Fotos), keine Tiere.
+# Der Zufall ist pro Herde fest (Name des Knotens), damit sie immer gleich anfängt.
 class_name AnimalHerd
 extends Node3D
 
@@ -25,6 +26,7 @@ func _ready() -> void:
 	add_to_group(GROUP)
 	WorldPosition.follow(self)
 	_check_timer = randf() * CHECK_SECONDS
+	set_process(not LaunchMode.is_pure_server)
 
 
 # Die Szene rückt nach (WorldPosition.follow).

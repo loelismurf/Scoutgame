@@ -35,6 +35,20 @@ func test_first_start_picks_a_profile_for_the_running_renderer() -> void:
 	assert_false(FileAccess.file_exists(Graphics.settings_path), "Ohne Änderung wird nichts geschrieben")
 
 
+# Die Grösse der Bilder steht in der Datei, die LaunchMode beim nächsten Start liest, noch bevor es Profile gibt.
+func test_texture_size_is_ready_for_the_next_start() -> void:
+	assert_eq(LaunchMode.SETTINGS_PATH, Graphics.SETTINGS_PATH)
+	assert_eq(LaunchMode.SECTION, Graphics.SECTION)
+	assert_eq(LaunchMode.FIRST_START_MOBILE, (load("res://data/graphics/handy.tres") as GraphicsProfile).texture_shrink)
+	Graphics.set_profile("sehr_niedrig")
+	var file := ConfigFile.new()
+	file.load(Graphics.settings_path)
+	assert_eq(file.get_value(LaunchMode.SECTION, LaunchMode.KEY), 1)
+	assert_true(Graphics.textures_need_restart())
+	Graphics.set_profile("hoch")
+	assert_false(Graphics.textures_need_restart(), "volle Bilder sind schon geladen")
+
+
 func test_choice_is_saved_and_loaded_again() -> void:
 	Graphics.set_profile("mittel")
 	Graphics.set_resolution_scale(0.8)

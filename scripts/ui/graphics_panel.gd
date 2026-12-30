@@ -160,9 +160,12 @@ func _show_values() -> void:
 	# Handys haben ihren eigenen Renderer, egal was im Profil steht.
 	var renderer: String = tr("Mobile (für Handy und Tablet)") if OS.has_feature("mobile") else tr(RENDERER_NAMES[profile.renderer])
 	_description.text = tr("%s\nRenderer: %s") % [tr(profile.description) + ("\n" + tr("Mit eigenen Änderungen.") if Graphics.is_customized() else ""), renderer]
-	_restart_hint.text = "Dieses Profil braucht einen anderen Renderer – er wird nach einem Neustart des Spiels aktiv." \
-		if Graphics.needs_restart() else ""
-	_restart_hint.visible = Graphics.needs_restart()
+	_restart_hint.text = ""
+	if Graphics.needs_restart():
+		_restart_hint.text = "Dieses Profil braucht einen anderen Renderer – er wird nach einem Neustart des Spiels aktiv."
+	elif Graphics.textures_need_restart():
+		_restart_hint.text = "Die neue Grösse der Bilder gilt nach einem Neustart des Spiels."
+	_restart_hint.visible = not _restart_hint.text.is_empty()
 	_show_driver()
 	_scale_slider.set_value_no_signal(Graphics.resolution_scale)
 	_scale_label.text = tr("%d %%") % roundi(Graphics.resolution_scale * 100.0)

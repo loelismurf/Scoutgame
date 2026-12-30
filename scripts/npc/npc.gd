@@ -119,6 +119,8 @@ func set_away(reason: StringName, away: bool) -> void:
 
 # Das Modell schaut nach −Z, eine Figur geht nach +Z: Darum ist «Visual» in der Szene umgedreht.
 func _show_model() -> void:
+	if LaunchMode.is_pure_server:
+		return  # dort zählt nur, wo sie steht
 	if data.look != null:
 		_show_player_model()
 		return

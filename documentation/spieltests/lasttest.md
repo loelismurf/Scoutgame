@@ -12,7 +12,8 @@ Im Projektordner (PowerShell):
 ```
 
 Optionen: `-Bots 8` (Anzahl, Standard 12), `-Seconds 120` (Dauer, Standard 60), `-MaxAverageMs 16`
-(Grenze für die durchschnittliche Rechenzeit pro Bild auf dem Server).
+(Grenze für die durchschnittliche Rechenzeit pro Bild auf dem Server), `-ServerExe builds\server\ScoutgameServer.console.exe`
+(gegen die [Server-exe](../multiplayer/dauerbetrieb.md#server-exe) statt gegen das Projekt).
 
 ## Was passiert
 
@@ -33,51 +34,20 @@ eine Instanz mit oder ohne Host-Figur gleich viele Spieler hat.
 
 ## Ergebnis
 
-**2026-12-20, 12 Bots, 60 Sekunden, ein Rechner (Windows 11, Godot 4.8): BESTANDEN**
+12 Bots, ein Rechner (Windows 11, Godot 4.8), Bots und Server gleichzeitig darauf. Grenze: 16 ms, wenn alle da sind.
 
-| Messwert | Wert |
-|---|---|
-| Gleichzeitige Spieler | 12 |
-| Rechenzeit pro Bild auf dem Server, alle 12 da (Durchschnitt je 5 s) | bis 4,6 ms (Grenze 16 ms) |
-| Einzelspitze danach | 38,9 ms |
-| Während die Bots beitreten (Welt und Rucksack werden verschickt) | bis 23,7 ms im Durchschnitt |
-| Speicher Server | 194 MB |
-| Aktionen der Bots | 264 (203 angenommen, 61 abgelehnt – v. a. freier Chat vor dem Einstieg) |
-| Empfangene Chatnachrichten (alle Bots) | 1748 |
-| Verbindungsabbrüche, Skriptfehler | 0 |
+| Datum | Beitreten bis | Alle da, bis | Speicher | «Server flüssig» |
+|---|---|---|---|---|
+| 2026-12-20 | 23,7 ms | 4,6 ms | 194 MB | ja |
+| 2026-12-26 (viel grössere Welt) | 134 ms | 116 ms, später 9 bis 13 ms | 1256 MB | nein |
+| 2026-12-27 (neuer Weltlader, E-101) | 123 ms | 61 ms, später 9 bis 12 ms | 1235 MB | nein |
+| **2026-12-30, reiner Server ohne Grafik (E-168)** | **14 ms** | **7,5 ms** | **476 MB** | **ja** |
+| **2026-12-30, Server-exe** | **11,5 ms** | **8,6 ms** | **335 MB im Ganzen** | **ja** |
 
-Auffällig: Das Beitreten ist der teuerste Moment. Treten viele gleichzeitig bei, ruckelt der Server kurz;
-im Spiel verteilt sich das. Ein Ansatz für später: Welt-Stand in Teilen schicken.
-
-**2026-12-26, 12 Bots, 45 bis 60 Sekunden, gleicher Rechner, daneben lief ein anderes Spiel: «Server flüssig» NICHT BESTANDEN**
-
-| Messwert | Stand vor E-102 (`main`) | Stand E-109 |
-|---|---|---|
-| Rechenzeit pro Bild, alle 12 da, schlechtester Abschnitt | 88 ms | 90 ms (zweiter Lauf 65 ms) |
-| Rechenzeit in ruhigen Abschnitten | 6 bis 19 ms | 13 bis 26 ms |
-| Leerlauf ohne Spieler, beide Server gleichzeitig | rund 5 ms | rund 5 ms |
-| Speicher Server | 1256 MB | 1282 MB |
-
-Bots, Verbindungen, Chat und Skripte waren in Ordnung. Die Neuerungen E-102 bis E-109 sind kaum die Ursache, `main` liegt ähnlich.
-Der Server braucht heute sechsmal so viel Speicher wie am 2026-12-20 (seither ist die Welt stark gewachsen). Der Grund ist nicht untersucht.
-
-**2026-12-26, Wiederholung ohne das andere Spiel, 12 Bots, 60 Sekunden: «Server flüssig» wieder NICHT BESTANDEN**
-
-| Abschnitt | Gemeldete Rechenzeit (Durchschnitt je 5 s) | Bilder pro Sekunde |
-|---|---|---|
-| Bots treten bei | bis 134 ms | 58 bis 118 |
-| Alle 12 da, erste 15 Sekunden | 118, 116, 50 ms | 58, 68, 131 |
-| Alle 12 da, danach | 9 bis 13 ms | 141 bis 145 |
-| Rund um Sekunde 65 | 41 ms (Spitze 162 ms) | 145 |
-
-Das andere Spiel war also nicht der Grund. Teuer sind das Beitreten und die Sekunden danach. Die Spitze um Sekunde 65 passt zeitlich zum Speichern
-alle 60 Sekunden; belegt ist das nicht.
-
-**2026-12-27, nach dem Zusammenführen mit dem neuen Weltlader (E-101):** gleiches Bild, etwas besser. Beitreten bis 123 ms, danach 61 und 29 ms,
-im ruhigen Betrieb 9 bis 12 ms, Speicher 1235 MB. «Server flüssig» weiterhin nicht bestanden.
-
-**Achtung, Messwert:** `rechenzeit_ms` ist strenger als gedacht. Godot meldet unter `TIME_PROCESS` das **langsamste** Bild der letzten Sekunde, kein
-einzelnes Bild. Der «Durchschnitt» ist also ein Durchschnitt der Spitzen, und die Grenze von 16 ms prüft Ruckler, nicht die mittlere Last.
+- Die 335 MB sind der ganze Arbeitsspeicher des Programms, die Zahlen darüber nur der Teil, den Godot selbst zählt. In einer exe zählt Godot nicht mit.
+- **Ohne die Bots daneben** braucht der Server mit 12 laufenden Personen 2 bis 4 ms, ohne Personen unter 1,5 ms. Der Rest kommt vom ausgelasteten Computer.
+- Seit E-168 rechnet der Server 30-mal pro Sekunde statt 60-mal (nur in der letzten Zeile). Er hätte also bis 33 ms Zeit.
+- `rechenzeit_ms` ist streng: Godot meldet unter `TIME_PROCESS` das **langsamste** Bild der letzten Sekunde. Geprüft werden also Ruckler, nicht die mittlere Last.
 
 ## Grenzen
 
