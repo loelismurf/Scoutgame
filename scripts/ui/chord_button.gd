@@ -21,6 +21,8 @@ var _key_name: String
 func _init(shown_chord: ChordData, key_name: String) -> void:
 	chord = shown_chord
 	toggle_mode = true
+	if InputMode.is_touch:
+		action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS  # der Griff gilt, sobald der Finger liegt
 	focus_mode = Control.FOCUS_NONE  # sonst löst die Leertaste den Knopf aus statt die Saiten
 	custom_minimum_size = Vector2(74, 104)
 	auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED

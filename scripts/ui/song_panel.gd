@@ -26,6 +26,10 @@ var _guitar: GuitarBoard
 var _chords: HFlowContainer
 var _lyrics: Label
 var _list: VBoxContainer
+var _modes: HBoxContainer
+# Mit Touch liegen die Griffe während eines Lieds links und die Saiten rechts, für jeden Daumen eine Seite.
+var _left_hand: VBoxContainer
+var _right_hand: VBoxContainer
 var _status: Label
 var _simple_button: Button
 var _chords_button: Button
@@ -38,7 +42,8 @@ func _ready() -> void:
 	panel_width = 940.0
 	super()
 	set_title("Musik am Feuer")
-	var modes := HBoxContainer.new()
+	_modes = HBoxContainer.new()
+	var modes: HBoxContainer = _modes
 	modes.add_theme_constant_override("separation", 10)
 	add_content(modes)
 	_simple_button = _mode_button("Einfach", false)
@@ -54,7 +59,11 @@ func _ready() -> void:
 	_list = VBoxContainer.new()
 	_list.custom_minimum_size = Vector2(230, 0)
 	row.add_child(_list)
-	var right := VBoxContainer.new()
+	_left_hand = VBoxContainer.new()
+	_left_hand.custom_minimum_size = _list.custom_minimum_size
+	row.add_child(_left_hand)
+	_right_hand = VBoxContainer.new()
+	var right: VBoxContainer = _right_hand
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(right)
 	_board = SongBoard.new()
@@ -103,10 +112,14 @@ func set_mode(use_chords: bool) -> void:
 	_board.visible = not with_chords
 	for part: Control in [_guitar, _chords, _lyrics]:
 		part.visible = with_chords
+	_make_room()
 	_lyrics.text = ""
 	_show_chords(_free_chords())
 	_fill_list()
-	if with_chords:
+	if InputMode.is_touch:
+		_status.text = tr("Griff antippen, dann eine Saite zupfen oder über alle streichen.") if with_chords \
+			else tr("Wähle ein Lied. Tippe auf die Saite, wenn der Ton im Kreis ist.")
+	elif with_chords:
 		_status.text = tr("Griff wählen: Tasten 1 bis 8. Zupfen: %s. Alle Saiten: Leertaste, oder mit der Maus darüberstreichen.") % _pluck_key_names()
 	else:
 		_status.text = tr("Wähle ein Lied. Schlag die Saite mit den Tasten 1 bis 4 an, wenn der Ton im Kreis ist.")
@@ -124,6 +137,7 @@ func start(song: SongData) -> void:
 	else:
 		play = SongPlay.new(song, Accessibility.leisure())
 		_board.play = play
+	_make_room()
 	_status.text = tr(song.display_name) if song.description.is_empty() else tr("%s – %s") % [tr(song.display_name), tr(song.description)]
 
 
@@ -295,6 +309,24 @@ func _stop_song() -> void:
 	play = null
 	_board.play = null
 	_guitar.play = null
+	_make_room()
+
+
+# Auf dem Handy ist zu wenig Platz für alles: Während eines Lieds verschwinden Liste und Auswahl, und die Saiten werden hoch.
+func _make_room() -> void:
+	var config: TouchConfig = InputMode.TOUCH_CONFIG
+	var is_playing: bool = InputMode.is_touch and play != null
+	_modes.visible = not is_playing
+	_list.visible = not is_playing
+	_left_hand.visible = is_playing and with_chords
+	_lyrics.visible = with_chords and (is_playing or not InputMode.is_touch)
+	_board.custom_minimum_size.y = config.song_board_height if InputMode.is_touch else SongBoard.HEIGHT
+	_guitar.custom_minimum_size.y = config.guitar_board_height if is_playing else GuitarBoard.HEIGHT
+	var home: VBoxContainer = _left_hand if is_playing and with_chords else _right_hand
+	if _chords.get_parent() != home:
+		_chords.reparent(home, false)
+	if home == _right_hand:
+		home.move_child(_chords, _status.get_index() - (1 if _chords.get_index() < _status.get_index() else 0))
 
 
 func _fill_list() -> void:

@@ -6,7 +6,7 @@
 # Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
 # Mit -- --grafik=ultra (oder hoch, sehr_niedrig …) gilt dieses Grafikprofil; die echten Einstellungen
 # bleiben unberührt (eigene Datei user://tour/settings.cfg).
-# Mit -- --nur=abteilungen (oder leistung, musik, hilfen, foto, sammeln, see, bauen, koop, gelaende, natur, dorf, heim, bauheim, wegmarken, orte, lager, truhe, figuren, bewegungen, tiere, effekte, fenster, licht, geschichte, entdeckungen, kompass, knoten, tagesplan, abbauen, spieltest, ausbildung, anzeige, wege, frei, reiten, ultra, touch, touchlagen) nur diesen
+# Mit -- --nur=abteilungen (oder leistung, musik, hilfen, foto, sammeln, see, bauen, koop, gelaende, natur, dorf, heim, bauheim, wegmarken, orte, lager, truhe, figuren, bewegungen, tiere, effekte, fenster, licht, geschichte, entdeckungen, kompass, knoten, tagesplan, abbauen, spieltest, ausbildung, anzeige, wege, frei, reiten, ultra, touch, touchlagen, touchspiele) nur diesen
 # Teil (schneller beim Prüfen einzelner Fenster).
 # Mit -- --groesse=1920x1080 ist das Bild genau so gross, auch wenn der Bildschirm kleiner ist (für vergleichbare Bildraten).
 # Mit -- --fps misst die Tour an jedem Aussichtspunkt die Bildrate (ohne VSync, nach dem Nachladen der Welt).
@@ -82,6 +82,10 @@ func _run() -> void:
 		return
 	if _only == "touch":
 		await _tour_touch()
+		get_tree().quit()
+		return
+	if _only == "touchspiele":
+		await _tour_touch_games(state)
 		get_tree().quit()
 		return
 	if _only == "touchlagen":
@@ -656,6 +660,41 @@ func _tour_touch_play(state: PlayerState) -> void:
 	photo.stop()
 	Accessibility.set_text_size(1.0)
 	InputMode.set_touch(false)
+
+
+# Karte und Minispiele auf dem Handy.
+func _tour_touch_games(state: PlayerState) -> void:
+	Accessibility.settings_path = "user://settings_tour.cfg"
+	InputMode.set_touch(true)
+	InputMode._is_forced = true
+	Accessibility.set_text_size(1.3)
+	_hud.open_panel(_hud.find_child("MapPanel", true, false) as MenuPanel)
+	await _frames(40)
+	await _save("spiel_karte")
+	Events.archery_requested.emit(_main.find_children("*", "ArcheryRange", true, false)[0])
+	await _frames(20)
+	await _save("spiel_bogen")
+	await _teleport(_node("Interactables/Leihgitarre").global_position + Vector3(0, 0.2, 1.4))
+	state.progression.stats["songs_learned"] = 5
+	state.inventory.add("rondo", 1)
+	Events.songs_requested.emit()
+	await _save("spiel_lieder")
+	var panel := _hud.find_child("SongPanel", true, false) as SongPanel
+	panel.start(GameData.get_all_songs().filter(func(song: SongData) -> bool: return not song.notes.is_empty())[0])
+	await _save("spiel_einfach")
+	panel.set_mode(true)
+	await _save("spiel_griffe_frei")
+	panel.start(GameData.get_song("sternenlager"))
+	panel.hold_chord(0)
+	await _save("spiel_griffe")
+	var knots := _hud.find_child("KnotPanel", true, false) as KnotPanel
+	_hud.open_panel(knots)
+	await _save("spiel_knoten_liste")
+	var lesson := _hud.find_child("LessonPanel", true, false) as LessonPanel
+	_hud.open_panel(lesson)
+	lesson.start(GameData.get_lesson("ue_morsen"))
+	await _save("spiel_morsen")
+	_hud.close_panel()
 
 
 # Aufgeklapptes Menü, Chat, Anfrage und die wichtigsten Fenster.

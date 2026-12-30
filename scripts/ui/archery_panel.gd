@@ -14,6 +14,9 @@ const PAUSE_SECONDS: float = 0.7
 ## Weiter neben der Mitte zielt man nicht (Meter).
 const AIM_LIMIT: float = 1.1
 const STICK_SPEED: float = 0.7
+const NO_FINGER: int = -1
+const WIDTH: float = 520.0
+const WIDTH_TOUCH: float = 400.0
 const SIGHT_COLOR: Color = Color(1.0, 0.95, 0.4)
 
 var hits: PackedVector2Array = PackedVector2Array()
@@ -29,10 +32,13 @@ var _arrows: Array[Node3D] = []
 var _status: Label
 var _score: Label
 var _again: Button
+# Mit Touch: Der Knopf zum Spannen und der Finger, der zielt.
+var _bow_button: TouchButton
+var _aim_finger: int = NO_FINGER
 
 
 func _ready() -> void:
-	panel_width = 520.0
+	panel_width = WIDTH
 	super()
 	set_title("Bogenschiessen")
 	_status = make_label("", 16)
@@ -43,6 +49,10 @@ func _ready() -> void:
 	_again.text = "Nochmals"
 	_again.pressed.connect(_start_round)
 	add_content(_again)
+	_bow_button = TouchButton.create(&"interact", tr("Spannen"), TouchControls.CONFIG.interact_size, TouchControls.CONFIG)
+	_bow_button.top_level = true  # liegt neben dem Fenster in der Ecke, unter dem rechten Daumen
+	_bow_button.hide()
+	add_child(_bow_button)
 	visibility_changed.connect(func() -> void:
 		if not is_visible_in_tree():
 			_leave())
@@ -50,6 +60,7 @@ func _ready() -> void:
 
 func open_range(archery_range: ArcheryRange, player: Player) -> void:
 	_leave()
+	_place_window()
 	_range = archery_range
 	_player = player
 	_camera = Camera3D.new()
@@ -120,6 +131,8 @@ func _leave() -> void:
 func _input(event: InputEvent) -> void:
 	if _player == null or not is_visible_in_tree() or is_round_over():
 		return
+	if InputMode.is_touch and _aim_with_finger(event):
+		return
 	var is_shot_key: bool = event.is_action("interact")
 	if event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 		is_shot_key = not get_global_rect().has_point((event as InputEventMouseButton).position)
@@ -140,9 +153,39 @@ func _input(event: InputEvent) -> void:
 		shoot(hit)
 
 
+# Der Finger soll die Scheibe nicht verdecken: Er wischt irgendwo, und das Visier wandert mit. Gespannt wird mit dem Knopf, der
+# wie die Taste die Aktion «interact» schickt. Meldet, ob das Ereignis von einem Finger kommt.
+func _aim_with_finger(event: InputEvent) -> bool:
+	if event is InputEventScreenTouch:
+		var touch := event as InputEventScreenTouch
+		if not touch.pressed:
+			_aim_finger = NO_FINGER if touch.index == _aim_finger else _aim_finger
+		elif _aim_finger == NO_FINGER and not get_global_rect().has_point(touch.position) and not _bow_button.get_global_rect().has_point(touch.position):
+			_aim_finger = touch.index
+	elif event is InputEventScreenDrag and (event as InputEventScreenDrag).index == _aim_finger:
+		var way: Vector2 = (event as InputEventScreenDrag).relative * TouchControls.CONFIG.aim_meters_per_px
+		_aim_point = (_aim_point + Vector2(way.x, -way.y)).limit_length(AIM_LIMIT)
+	return event is InputEventScreenTouch or event is InputEventScreenDrag or event is InputEventMouse
+
+
+# Mit Touch klein oben links: Unten in der Mitte verdeckte das Fenster die Scheibe, und unten links wischt der Daumen.
+func _place_window() -> void:
+	panel_width = WIDTH_TOUCH if InputMode.is_touch else WIDTH
+	size_flags_horizontal = Control.SIZE_SHRINK_BEGIN if InputMode.is_touch else Control.SIZE_SHRINK_CENTER
+	size_flags_vertical = Control.SIZE_SHRINK_BEGIN if InputMode.is_touch else Control.SIZE_SHRINK_END
+	_fit_height()
+
+
+func _place_bow_button() -> void:
+	_bow_button.visible = InputMode.is_touch and not is_round_over()
+	if _bow_button.visible:
+		_bow_button.place(TouchControls.make_places(TouchControls.safe_area(get_parent() as Control))[TouchControls.BIG_PLACE])
+
+
 func _process(delta: float) -> void:
 	if _player == null or not is_visible_in_tree():
 		return
+	_place_bow_button()
 	_aim.advance(delta)
 	_pause = maxf(_pause - delta, 0.0)
 	var stick: Vector2 = Input.get_vector("move_left", "move_right", "move_back", "move_forward")
@@ -186,6 +229,8 @@ func _update_text() -> void:
 	var state: PlayerState = Client.get_state()
 	if is_round_over():
 		_status.text = tr("Runde fertig. Deine beste Runde: %d Punkte.") % maxi(state.progression.get_stat("archery_best"), config.points_of_round(hits))
+	elif InputMode.is_touch:
+		_status.text = tr("Pfeil %d von %d. Wische, um zu zielen. Halte «Spannen», bis der Ring klein ist, und lass los.") % [hits.size() + 1, config.arrows]
 	else:
 		_status.text = tr("Pfeil %d von %d. Ziele mit der Maus, halte die linke Maustaste oder [%s], bis der Ring klein ist, und lass los.") \
 			% [hits.size() + 1, config.arrows, InputNames.first_key("interact")]

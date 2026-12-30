@@ -579,6 +579,121 @@ func test_small_screens_start_with_bigger_text() -> void:
 	assert_eq(Accessibility.first_text_size(150.0), 1.0, "Tablet")
 
 
+# ---------------------------------------------------------------------------------------------- Karte und Minispiele
+
+func test_two_fingers_zoom_the_map() -> void:
+	var map := _hud.find_child("MapPanel", true, false) as MapPanel
+	_hud.open_panel(map)
+	map.show_view(MapPanel.View.VALLEY)
+	await wait_process_frames(3)
+	var middle: Vector2 = map._canvas.get_global_rect().get_center()
+	var meters: float = map._meters
+	var place: Vector2 = map.to_world(map._canvas.size * 0.5)
+	await _touch_at(0, middle - Vector2(50, 0), true)
+	await _touch_at(1, middle + Vector2(50, 0), true)
+	await _drag(0, middle - Vector2(100, 0), Vector2(-50, 0))
+	await _drag(1, middle + Vector2(100, 0), Vector2(50, 0))
+	assert_almost_eq(map._meters, meters * 0.5, 1.0, "doppelt so weit auseinander = doppelt so nah")
+	assert_lt(map.to_world(map._canvas.size * 0.5).distance_to(place), 1.0, "die Stelle zwischen den Fingern bleibt liegen")
+	for finger: int in 2:
+		await _touch_at(finger, middle, false)
+	await _tap((map.find_child("ZoomOut", true, false) as Button).get_global_rect().get_center())
+	assert_almost_eq(map._meters, meters * 0.5 * MapPanel.CONFIG.zoom_step, 1.0, "der Knopf − zoomt hinaus")
+	await _touch_at(0, middle, true)
+	await _drag(0, middle + Vector2(60, 0), Vector2(60, 0))
+	assert_lt(map.to_world(map._canvas.size * 0.5).x, place.x, "ein Finger verschiebt")
+
+
+func test_archery_aims_beside_the_target() -> void:
+	Events.archery_requested.emit(_main.find_children("*", "ArcheryRange", true, false)[0])
+	await wait_process_frames(3)
+	var panel: ArcheryPanel = _main.find_children("*", "ArcheryPanel", true, false)[0]
+	var place := Vector2(300, 200)
+	await _touch_at(0, place, true)
+	assert_eq(panel._aim_point, Vector2.ZERO, "aufsetzen verschiebt nichts")
+	await _drag(0, place + Vector2(50, 25), Vector2(50, 25))
+	var step: float = TouchControls.CONFIG.aim_meters_per_px
+	assert_almost_eq(panel._aim_point, Vector2(50, -25) * step, Vector2.ONE * 0.001, "wischen verschiebt das Visier")
+	assert_true(panel.hits.is_empty(), "und schiesst nicht")
+	panel._pause = 0.0
+	var bow: Vector2 = panel._bow_button.get_global_rect().get_center()
+	await _touch_at(1, bow, true)
+	assert_gte(panel._aim.held, 0.0, "der Knopf spannt")
+	await _touch_at(1, bow, false)
+	assert_eq(panel.hits.size(), 1, "loslassen schiesst")
+
+
+func test_two_thumbs_play_the_guitar() -> void:
+	var plucked: Array[int] = []
+	var board := GuitarBoard.new()
+	board.size = Vector2(620, 310)
+	board.position = Vector2(300, 100)
+	board.string_plucked.connect(plucked.append)
+	add_child_autofree(board)
+	_root.hide()
+	await wait_process_frames(2)
+	await _touch_at(0, board.position + Vector2(300, board._string_y(5)), true)
+	await _touch_at(1, board.position + Vector2(400, board._string_y(0)), true)
+	assert_eq(plucked, [5, 0] as Array[int], "jeder Daumen zupft seine Saite, genau einmal")
+	watch_signals(board)
+	await _drag(0, board.position + Vector2(300, board._string_y(1)), Vector2(0, 200))
+	assert_eq(plucked, [5, 0, 4, 3, 2, 1] as Array[int], "wischen streicht über die Saiten")
+	assert_signal_emitted(board, "strings_brushed")
+	for finger: int in 2:
+		await _touch_at(finger, _free_place(), false)
+	_root.show()
+
+
+## Während eines Lieds passen auf dem Handy nur noch Griffe, Text und Saiten ins Fenster.
+func test_song_window_makes_room_while_playing() -> void:
+	var panel := _hud.find_child("SongPanel", true, false) as SongPanel
+	panel.with_chords = true
+	panel.play = SongPlay.new(GameData.get_all_songs()[0], Accessibility.leisure())
+	panel._make_room()
+	assert_eq(panel._chords.get_parent(), panel._left_hand, "Griffe links")
+	assert_false(panel._list.visible or panel._modes.visible)
+	panel._stop_song()
+	assert_eq(panel._chords.get_parent(), panel._right_hand)
+	assert_eq(panel._chords.get_index(), panel._status.get_index() - 1, "wieder zwischen Saiten und Hinweis")
+	assert_true(panel._list.visible and panel._modes.visible)
+	panel.with_chords = false
+
+
+func test_window_moves_above_the_keyboard() -> void:
+	var layer := CanvasLayer.new()
+	var field := LineEdit.new()
+	field.position = Vector2(200, 600)
+	layer.add_child(field)
+	add_child_autofree(layer)
+	field.grab_focus()
+	InputMode.keyboard_shift.fake_height = 350.0
+	await wait_process_frames(3)
+	assert_almost_eq(field.get_global_rect().end.y + layer.offset.y, SCREEN.y - 350.0 - InputMode.TOUCH_CONFIG.keyboard_gap, 1.0, "das Feld steht knapp darüber")
+	field.position.y = 50.0
+	await wait_process_frames(3)
+	assert_eq(layer.offset.y, 0.0, "ein Feld weit oben bleibt, wo es ist")
+	field.position.y = 600.0
+	await wait_process_frames(3)
+	field.release_focus()
+	await wait_process_frames(3)
+	assert_eq(layer.offset.y, 0.0, "Tastatur zu: alles wieder am Platz")
+	InputMode.keyboard_shift.fake_height = KeyboardShift.NO_FAKE
+
+
+## Was man hält oder zieht, darf nicht zum Rollen des Fensters werden.
+func test_holding_and_dragging_never_scrolls() -> void:
+	var scroll := ScrollContainer.new()
+	var box := VBoxContainer.new()
+	scroll.add_child(box)
+	add_child_autofree(scroll)
+	for held: Control in [MorseKey.new(), AssignBoard.Card.new()] as Array[Control]:
+		box.add_child(held)
+		assert_eq(held.mouse_filter, Control.MOUSE_FILTER_STOP)
+	var button := Button.new()
+	box.add_child(button)
+	assert_eq(button.mouse_filter, Control.MOUSE_FILTER_PASS, "gewöhnliche Knöpfe schon")
+
+
 # ---------------------------------------------------------------------------------------------- Anzeigen
 
 func test_minimap_moves_to_the_top_right() -> void:

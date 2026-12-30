@@ -12,6 +12,8 @@ signal back_requested
 
 ## So viel Platz bleibt über und unter dem Inhalt für Titel und Rahmen. Ist der Inhalt höher, kann man rollen.
 const SCREEN_MARGIN: float = 130.0
+## Mit Touch zählt auf dem kleinen Bildschirm jeder Punkt.
+const SCREEN_MARGIN_TOUCH: float = 106.0
 ## So viel Platz bleibt links und rechts zusammen.
 const SIDE_MARGIN: float = 40.0
 
@@ -117,12 +119,18 @@ func _build_frame() -> void:
 	layout.add_child(_frame_scroll)
 	_content.minimum_size_changed.connect(_fit_height)
 	get_viewport().size_changed.connect(_fit_height)
+	InputMode.changed.connect(_fit_height)
+
+
+## So viel Höhe brauchen Titel, Rahmen und Abstand zum Bildschirmrand.
+static func screen_margin() -> float:
+	return SCREEN_MARGIN_TOUCH if InputMode.is_touch else SCREEN_MARGIN
 
 
 # Das Fenster ist so hoch wie sein Inhalt, aber nie höher als der Bildschirm.
 func _fit_height() -> void:
 	var screen: Vector2 = get_viewport_rect().size
-	_frame_scroll.custom_minimum_size.y = minf(_content.get_combined_minimum_size().y, screen.y - SCREEN_MARGIN - frame_extra)
+	_frame_scroll.custom_minimum_size.y = minf(_content.get_combined_minimum_size().y, screen.y - screen_margin() - frame_extra)
 	# Mit grosser Schrift kann ein Fenster breiter sein als der Bildschirm: Dann rollt man auch seitwärts.
 	var wide: float = minf(panel_width, screen.x - SIDE_MARGIN)
 	custom_minimum_size.x = wide

@@ -13,6 +13,7 @@ const WOOD_DARK: Color = Color(0.26, 0.15, 0.08)
 const STRING_COLOR: Color = Color(0.86, 0.80, 0.66)
 const NOTE_COLORS: Array[Color] = [Color(0.86, 0.46, 0.2), Color(0.9, 0.72, 0.28), Color(0.5, 0.7, 0.36), Color(0.42, 0.62, 0.78)]
 const MISSED_COLOR: Color = Color(0.5, 0.42, 0.36, 0.6)
+const HEIGHT: float = 170.0
 const NOTE_RADIUS: float = 13.0
 ## So lange schwingt eine Saite sichtbar nach.
 const RING_SECONDS: float = 0.5
@@ -23,7 +24,7 @@ var _ringing: Array[float] = [0.0, 0.0, 0.0, 0.0]
 
 
 func _init() -> void:
-	custom_minimum_size = Vector2(620, 170)
+	custom_minimum_size = Vector2(620, HEIGHT)
 
 
 func ring(index: int) -> void:
@@ -38,9 +39,17 @@ func _process(delta: float) -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
-		string_pressed.emit(clampi(int((event as InputEventMouseButton).position.y / size.y * STRING_COUNT), 0, STRING_COUNT - 1))
+	if InputMode.is_touch:  # Finger statt unechter Mausklicks: So zählt auch der zweite Daumen
+		if event is InputEventScreenTouch and event.is_pressed():
+			_strike_at((event as InputEventScreenTouch).position.y)
 		accept_event()
+	elif event is InputEventMouseButton and event.pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		_strike_at((event as InputEventMouseButton).position.y)
+		accept_event()
+
+
+func _strike_at(y: float) -> void:
+	string_pressed.emit(clampi(int(y / size.y * STRING_COUNT), 0, STRING_COUNT - 1))
 
 
 func _string_y(index: int) -> float:

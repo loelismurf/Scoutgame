@@ -14,6 +14,8 @@ static func prepare(node: Node) -> void:
 		return
 	if not (node is BaseButton or node is PanelContainer or node is Panel or node is RichTextLabel):
 		return
+	if node is MorseKey or node is ChordButton or node is AssignBoard.Card:
+		return  # hier hält oder zieht der Finger, das darf nicht zum Rollen werden
 	var control := node as Control
 	if control.mouse_filter == Control.MOUSE_FILTER_STOP and _is_in_scroll(control):
 		control.mouse_filter = Control.MOUSE_FILTER_PASS

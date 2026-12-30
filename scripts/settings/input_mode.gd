@@ -27,7 +27,12 @@ var _is_forced: bool = false
 var _button_margin: float = THEME.get_stylebox(&"normal", &"Button").content_margin_top
 
 
+## Rückt die Oberfläche hoch, wenn die Bildschirmtastatur ein Textfeld verdeckt.
+var keyboard_shift: KeyboardShift = KeyboardShift.new()
+
+
 func _ready() -> void:
+	add_child(keyboard_shift)
 	if TOUCH_ARGUMENT in OS.get_cmdline_user_args():
 		_is_forced = true
 		Input.emulate_touch_from_mouse = true

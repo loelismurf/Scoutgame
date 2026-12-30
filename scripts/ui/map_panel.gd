@@ -26,6 +26,9 @@ const INK_COLOR: Color = Color(0.15, 0.12, 0.1)
 const GRID_COLOR: Color = Color(0.2, 0.25, 0.45)
 ## Weiter bewegt = verschoben, sonst war es ein Klick (Bildpunkte).
 const DRAG_START: float = 5.0
+const ZOOM_BUTTON_WIDTH: float = 64.0
+## Breite der Knöpfe links neben der Karte (nur mit Touch).
+const BUTTONS_WIDTH: float = 150.0
 
 var _map_size: float = MAX_SIZE
 var _frame: Control
@@ -50,6 +53,12 @@ var _missing: int = -1
 # Wo die linke Maustaste gedrückt wurde (INF = nicht gedrückt), und ob daraus ein Verschieben wurde.
 var _press: Vector2 = Vector2.INF
 var _is_dragging: bool = false
+# Finger auf der Karte: Nummer → Ort. Zwei Finger zoomen.
+var _fingers: Dictionary[int, Vector2] = {}
+var _zoom_buttons: Array[Button] = []
+# Knöpfe der Ansichten und die Zeile mit der Karte. Mit Touch stehen die Knöpfe links neben der Karte, damit sie höher wird.
+var _row: HFlowContainer
+var _map_row: HBoxContainer
 
 
 func _ready() -> void:
@@ -58,7 +67,8 @@ func _ready() -> void:
 	panel_width = 590.0
 	super._ready()
 	set_title("Karte")
-	var row := HFlowContainer.new()
+	_row = HFlowContainer.new()
+	var row: HFlowContainer = _row
 	row.alignment = FlowContainer.ALIGNMENT_CENTER
 	add_content(row)
 	_add_view_button(row, "Tannental", View.VALLEY)
@@ -67,12 +77,23 @@ func _ready() -> void:
 	_guide_button = _add_button(row, "Nächstes Dorf")
 	_guide_button.tooltip_text = "Nächstes Dorf zeigen"
 	_guide_button.pressed.connect(func() -> void: VillageGuide.of(self).toggle())
+	for step: int in [-1, 1]:  # nur mit Touch zu sehen; mit der Maus zoomt das Mausrad
+		var zoom_button: Button = _add_button(row, "+" if step < 0 else "−")
+		zoom_button.name = "ZoomIn" if step < 0 else "ZoomOut"
+		zoom_button.toggle_mode = false
+		zoom_button.custom_minimum_size.x = ZOOM_BUTTON_WIDTH
+		zoom_button.pressed.connect(change_zoom.bind(step))
+		_zoom_buttons.append(zoom_button)
 	_task_label = make_label("", 16)
 	add_content(_task_label)
 	_frame = Control.new()
 	_frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_frame.custom_minimum_size = Vector2(MAX_SIZE, MAX_SIZE)
-	add_content(_frame)
+	_map_row = HBoxContainer.new()
+	_map_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_map_row.add_theme_constant_override("separation", 12)
+	add_content(_map_row)
+	_map_row.add_child(_frame)
 	_canvas = Control.new()
 	_canvas.name = "Kartenbild"
 	_canvas.clip_contents = true
@@ -99,7 +120,7 @@ func shift_by(by: Vector3) -> void:
 # Macht die Karte so gross, dass sie samt Knöpfen und Texten ohne Rollen ins Fenster passt.
 func _fit_map() -> void:
 	var others: float = _content.get_combined_minimum_size().y - _frame.custom_minimum_size.y
-	_map_size = clampf(floorf(get_viewport_rect().size.y - SCREEN_MARGIN - others), MIN_SIZE, MAX_SIZE)
+	_map_size = clampf(floorf(get_viewport_rect().size.y - screen_margin() - others), MIN_SIZE, MAX_SIZE)
 	_frame.custom_minimum_size = Vector2(_map_size, _map_size)
 	_canvas.queue_redraw()
 
@@ -143,9 +164,13 @@ func show_view(view: View) -> void:
 
 ## Näher (−1) oder weiter (+1); was unter «around» liegt (Punkt auf der Karte), bleibt dort.
 func change_zoom(step: int, around: Vector2 = Vector2.INF) -> void:
+	_zoom_by(pow(CONFIG.zoom_step, step), around)
+
+
+func _zoom_by(factor: float, around: Vector2) -> void:
 	var pivot: Vector2 = Vector2.ONE * _map_size * 0.5 if around == Vector2.INF or _follows else around
 	var place: Vector2 = to_world(pivot)
-	_meters = clampf(_meters * pow(CONFIG.zoom_step, step), CONFIG.closest_meters, CONFIG.widest_meters)
+	_meters = clampf(_meters * factor, CONFIG.closest_meters, CONFIG.widest_meters)
 	_center += place - to_world(pivot)
 	refresh()
 
@@ -196,6 +221,7 @@ func refresh() -> void:
 		var is_away: bool = _player_place() != Vector2.INF and not _valley().has_point(_player_place())
 		show_view(View.NEAR if is_away else View.VALLEY)
 		return
+	_arrange_buttons()
 	var goal: MapObjective = find_map_objective()
 	_task_label.visible = goal != null
 	if goal == null:
@@ -212,13 +238,25 @@ func refresh() -> void:
 	_canvas.queue_redraw()
 
 
+func _arrange_buttons() -> void:
+	for button: Button in _zoom_buttons:
+		button.visible = InputMode.is_touch
+	var home: Control = _map_row if InputMode.is_touch else _content
+	if _row.get_parent() != home:
+		_row.reparent(home, false)
+		home.move_child(_row, 0)
+	_row.custom_minimum_size.x = BUTTONS_WIDTH if InputMode.is_touch else 0.0
+
+
 func _show_status() -> void:
 	if _world() == null:
 		_status.text = "Hier gibt es keine Karte."
 	elif _missing > 0:
 		_status.text = "Die Karte wird gezeichnet …"
 	else:
-		_status.text = tr("Raster %d m · Höhenlinien %d m · ziehen: verschieben · Mausrad: zoomen") % [_grid_spacing(), _map().contour_interval]
+		var text: String = tr("Raster %d m · Höhenlinien %d m · ziehen: verschieben · zwei Finger: zoomen") if InputMode.is_touch \
+			else tr("Raster %d m · Höhenlinien %d m · ziehen: verschieben · Mausrad: zoomen")
+		_status.text = text % [_grid_spacing(), _map().contour_interval]
 
 
 ## Die Aufgabe, die gerade eine Stelle auf der Karte sucht (null = keine).
@@ -231,7 +269,31 @@ func find_map_objective() -> MapObjective:
 	return null
 
 
+# Zwei Finger: Die Karte bleibt unter ihnen liegen, sie wird grösser oder kleiner. Meldet, ob gerade zwei Finger darauf sind.
+func _pinch(event: InputEvent) -> bool:
+	if event is InputEventScreenTouch:
+		var touch := event as InputEventScreenTouch
+		if touch.pressed:
+			_fingers[touch.index] = touch.position
+		else:
+			_fingers.erase(touch.index)
+	elif event is InputEventScreenDrag and _fingers.size() == 2 and _fingers.has((event as InputEventScreenDrag).index):
+		var before: Array[Vector2] = _fingers.values()
+		_fingers[(event as InputEventScreenDrag).index] = (event as InputEventScreenDrag).position
+		var after: Array[Vector2] = _fingers.values()
+		var place: Vector2 = to_world((before[0] + before[1]) * 0.5)  # diese Stelle wandert mit den Fingern
+		_follows = false
+		_view = View.NEAR
+		_zoom_by(before[0].distance_to(before[1]) / maxf(after[0].distance_to(after[1]), 1.0), Vector2.INF)
+		_center += place - to_world((after[0] + after[1]) * 0.5)
+	return _fingers.size() > 1
+
+
 func _on_map_input(event: InputEvent) -> void:
+	if _pinch(event):
+		_press = Vector2.INF  # aus dem Zoomen wird danach weder ein Verschieben noch ein Tippen
+		_canvas.accept_event()
+		return
 	var button := event as InputEventMouseButton
 	var motion := event as InputEventMouseMotion
 	if button != null and button.button_index == MOUSE_BUTTON_LEFT:

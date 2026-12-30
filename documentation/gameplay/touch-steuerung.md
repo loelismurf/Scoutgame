@@ -1,6 +1,6 @@
 # Touch-Steuerung
 
-Stand: Schritt T4 (gehen, umsehen, Menü, Fenster, Chat, Knöpfe je Situation, Bauen, Fotografieren). Was noch kommt: [Plan](touch-steuerung-plan.md). Entscheid: [E-159](../architecture/entscheidungen.md).
+Stand: Schritt T5 (alles ausser den Texten und Einstellungen). Was noch kommt: [Plan](touch-steuerung-plan.md). Entscheid: [E-159](../architecture/entscheidungen.md).
 
 ## Bedienung
 
@@ -37,7 +37,13 @@ Die Minikarte liegt mit Touch **oben rechts**, kleiner und ohne die Knöpfe am R
 **Anfragen** haben grosse Knöpfe «Ja» und «Nein». **Knöpfe in Fenstern** sind höher als am PC. **Kleine Bildschirme** (bis 90 mm hoch) beginnen mit
 Schriftgrösse 130 %, solange niemand unter *Bedienungshilfen* etwas anderes wählt.
 
-**Fehlt noch:** Zoom in der Karte, Bogenschiessen ohne verdeckte Scheibe, Fenster über der Bildschirmtastatur, Einstellungen für Touch.
+**Karte:** ein Finger verschiebt, zwei zoomen (die Stelle unter den Fingern bleibt liegen), dazu Knöpfe + und −. Die Knöpfe stehen links neben der Karte.
+**Bogen:** Irgendwo wischen verschiebt das Visier, «Spannen» halten und loslassen schiesst. So verdeckt kein Finger die Scheibe.
+**Musik:** Jeder Finger zählt. Während eines Lieds mit Griffen liegen die Griffe links und die Saiten rechts; Liste und Auswahl verschwinden so lange.
+**Knoten und Morsen:** Punkte und Zeichen sind leichter zu treffen. Drucken gibt es mit Touch nicht.
+**Bildschirmtastatur:** Verdeckt sie ein Textfeld, rückt die ganze Oberfläche hoch.
+
+**Fehlt noch:** Einstellungen für Touch.
 Viele Texte nennen noch Tasten.
 
 ## Am PC ausprobieren
@@ -66,6 +72,7 @@ oder ein Mausklick blendet sie wieder aus.
 | Rollen in Fenstern | `scripts/ui/touch/touch_scroll.gd` |
 | Knöpfe des Fotomodus | `scripts/ui/touch/photo_touch.gd` |
 | Zuerst wählen, dann herstellen | `scripts/ui/tile_panel.gd` (`_choose`, `_add_start_button`), `scripts/ui/home_panel.gd` |
+| Oberfläche über die Tastatur rücken | `scripts/ui/touch/keyboard_shift.gd` |
 | Knopf, Stick, Wischfläche | `scripts/ui/touch/touch_button.gd`, `touch_stick.gd`, `look_area.gd` |
 | Minikarte und Anzeigen umstellen | `scripts/ui/hud.gd` (`_place_corner`, `_place_minimap`) |
 | Test | `tests/integration/test_touch.gd`, Bilder: `tests/visual_tour.tscn -- --nur=touch --groesse=1560x720` |
@@ -89,4 +96,8 @@ oder ein Mausklick blendet sie wieder aus.
 | `scroll_deadzone` | 14 | So weit wischen, bis ein Fenster rollt |
 | `chat_lines`, `above_keyboard` | 3 / 0,45 | Chatzeilen, wenn er zu ist; Anteil des Bildschirms über der Tastatur |
 | `small_screen_mm`, `small_screen_text` | 90 / 1,3 | Ab hier abwärts grössere Schrift beim ersten Start |
+| `keyboard_gap` | 12 | Abstand zwischen Textfeld und Bildschirmtastatur |
+| `aim_meters_per_px` | 0,004 | Bogen: So weit wandert das Visier pro Bildpunkt; kleiner = genauer |
+| `song_board_height`, `guitar_board_height` | 260 / 310 | Höhe der Saiten |
+| `knot_reach`, `morse_sign_size` | 3 / 54 × 60 | Wie leicht man Knotenpunkte und Morsezeichen trifft |
 | `minimap_scale` | 0,75 | Grösse der Minikarte im Vergleich zum PC |
