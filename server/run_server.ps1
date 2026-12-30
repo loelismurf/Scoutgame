@@ -5,6 +5,7 @@
 #   .\server\run_server.ps1 -SaveDir "D:\scoutgame_server"       eigener Speicherordner
 #   .\server\run_server.ps1 -Open                                ohne Einladungscode
 #
+# Liegt daneben die Server-exe (tools/export/build_server.ps1), startet er sie, sonst das Projekt mit Godot.
 # Beenden: .\server\stop_server.ps1 (mit demselben -SaveDir). Der Server speichert dann und wird nicht neu gestartet.
 # Protokolle: Ordner logs im Speicherordner. Anleitung: documentation/multiplayer/dauerbetrieb.md
 param(
@@ -29,6 +30,9 @@ $SaveDir = (Resolve-Path $SaveDir).Path
 $logs = Join-Path $SaveDir "logs"
 New-Item -ItemType Directory -Force $logs | Out-Null
 $running = Join-Path $SaveDir "running.txt"
+$serverExe = Join-Path $root "ScoutgameServer.console.exe"
+$isExe = Test-Path $serverExe
+if ($isExe) { $Godot = $serverExe }
 
 function Write-Log([string]$Text) {
 	$line = "{0} {1}" -f (Get-Date -Format "yyyy-MM-dd HH:mm:ss"), $Text
@@ -69,7 +73,9 @@ function Backup-Ecamp {
 	finally { $ErrorActionPreference = $before }
 }
 
-$arguments = @("--headless", "--max-fps", "60", "--path", ('"{0}"' -f $root), "--", "--server=$Port", ('"--save-dir={0}"' -f $SaveDir.Replace("\", "/")))
+$arguments = @("--headless")
+if (-not $isExe) { $arguments += @("--path", ('"{0}"' -f $root)) }
+$arguments += @("--", "--server=$Port", ('"--save-dir={0}"' -f $SaveDir.Replace("\", "/")))
 if ($BackupCopy) { $arguments += '"--backup-copy={0}"' -f $BackupCopy.Replace("\", "/") }
 if ($Open) { $arguments += "--open" }
 if ($NoEcamp) { $arguments += "--no-ecamp" }
@@ -84,7 +90,13 @@ try {
 		$null = $process.Handle  # sonst fehlt später der Rückgabewert
 		Write-Log "Server gestartet (Port $Port, Protokoll $log)."
 		$hung = $false
+		$codeShown = $false
 		while (-not $process.WaitForExit(5000)) {
+			if (-not $codeShown) {
+				# Wer den Server von Hand startet, soll den Einladungscode nicht im Protokoll suchen müssen.
+				$code = Get-Content $log -Encoding UTF8 -ErrorAction SilentlyContinue | Where-Object { $_ -like "Einladungscode*" } | Select-Object -First 1
+				if ($code) { Write-Host $code -ForegroundColor Green; $codeShown = $true }
+			}
 			Backup-Ecamp
 			$sign = Get-Item $running -ErrorAction SilentlyContinue  # kann jederzeit verschwinden (Server beendet sich)
 			$lastSign = if ($null -ne $sign) { $sign.LastWriteTime } else { $started }

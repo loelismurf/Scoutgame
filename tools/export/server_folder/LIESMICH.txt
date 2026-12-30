@@ -1,0 +1,17 @@
+﻿Scoutgame-Server
+================
+
+Dieses Programm ist nur der Server. Er hat kein Bild und keine eigene Figur. Spielen kann man damit nicht.
+
+Starten:   Doppelklick auf «Server starten». Das Fenster offen lassen, solange gespielt wird.
+           Nach einigen Sekunden steht dort der Einladungscode für neue Leute.
+Beenden:   Doppelklick auf «Server beenden». Der Server speichert zuerst.
+
+Beitreten: Im Spiel «Gemeinsam spielen» wählen, die Adresse dieses Computers eingeben und «Beitreten».
+           Für Leute ausserhalb deines Heimnetzes muss am Router der UDP-Port 24680 freigegeben sein.
+           Windows fragt beim ersten Start, ob der Server ins Netzwerk darf: für private Netzwerke zulassen.
+
+Spielstände: %APPDATA%\Scoutgame Server (mit täglichen Sicherungen). Der Spielstand des Solo-Spiels bleibt unberührt.
+Zweite Kopie auf einem anderen Gerät:   "Server starten.cmd" -BackupCopy "E:\scoutgame"
+
+Der Server und das Spiel müssen vom selben Stand sein. Sonst sagt das Spiel beim Beitreten, wer den neusten Stand braucht.

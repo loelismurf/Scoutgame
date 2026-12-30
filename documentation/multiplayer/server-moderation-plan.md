@@ -5,7 +5,7 @@
 Entscheide des Entwicklers vom 2026-12-25:
 - **Moderation wird vorerst nicht gebaut.** Filter, Stummschalten, Blockieren und Melden bleiben, wie sie sind.
 - **Keine Altersgruppen** (E-081).
-- **Exe ohne Godot erst auf Ansage.** Der Server-Export gehört dazu und wartet ebenfalls.
+- **Exe des Spiels erst auf Ansage.** Die Server-exe für Windows gibt es seit dem 2026-12-30 (E-168) → [Der Server](dauerbetrieb.md#server-exe).
 
 ## Nächste Schritte
 
@@ -16,7 +16,8 @@ Entscheide des Entwicklers vom 2026-12-25:
 | 2b | **Zutritt** | Prüfung der Spielversion (E-085), Einladungscode und verschlüsselte Verbindung (E-102) → [Netzwerk](netzwerk.md) | erledigt |
 | 3 | **Dauerbetrieb** | Neustart nach Absturz, Kopie der Sicherungen auf ein zweites Gerät, Sicherung der eCamp-Datenbank (E-103) → [Dauerbetrieb](dauerbetrieb.md) | erledigt |
 | – | Moderation, Kontosperren, Privatnachrichten | siehe unten | zurückgestellt |
-| – | Exe und Server-Export | Windows und Linux | auf Ansage |
+| 4 | **Server-exe** | Windows, ohne Grafik (E-168) → [Der Server](dauerbetrieb.md#server-exe) | erledigt |
+| – | Exe des Spiels, Server-exe für Linux | | auf Ansage |
 
 ## Bekannte Lücken
 

@@ -45,7 +45,7 @@ Nach `--` folgen die Optionen des Spiels:
 
 Die Optionen gelten nur beim Programmstart, nicht mehr nach «Spiel verlassen».
 
-Beispiel reiner Server:
+Einen reinen Server startet die [Server-exe](dauerbetrieb.md) oder, aus dem Projekt:
 ```powershell
 & "D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe" --headless --path . -- --server
 ```
@@ -72,7 +72,7 @@ dabei in `user://test_saves/net_host`, nie in den echten Spielstand.
 | `scripts/multiplayer/server_identity.gd` | Ausweis des Servers: feste Kennung, unabhängig von der Adresse |
 | `scripts/multiplayer/server_access.gd` | Einladungscode (Datei `access.json` im Speicherordner) |
 | `scripts/multiplayer/client_profile.gd` | Lokales Profil (Name, Aussehen, Zugangsschlüssel pro Server) |
-| `scripts/main/main.gd` | Reiner Server: eigene Figur und HUD abschalten |
+| `scripts/main/main.gd` | Reiner Server: eigene Figur abschalten, alles für den Bildschirm weglassen |
 
 **Passt die Spielversion?** (E-085) Der Server meldet jedem sofort seine Version und einen Stand: eine Prüfsumme über die Netzwerk-Funktionen und
 die Kennungen der Spieldaten. Passt etwas nicht, trennt der Client und sagt, wer den neusten Stand braucht. Meldet der Server nichts

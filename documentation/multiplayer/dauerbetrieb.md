@@ -1,9 +1,33 @@
-# Server im Dauerbetrieb (E-103)
+# Der Server: eigene exe und Dauerbetrieb (E-103, E-168)
 
-Für einen Rechner, auf dem der Server ohne Aufsicht läuft. Zum Spielen am Abend reicht
+Für einen Rechner, auf dem nur der Server läuft. Wer selbst mitspielt, nimmt
 [`--host`](netzwerk.md#ohne-menü-starten-kommandozeile).
 
-## Starten und beenden
+## Server-exe
+
+Ein eigenes Programm, das nur den Server startet. Es braucht weder Godot noch dieses Projekt und enthält keine Grafik.
+
+```powershell
+.\tools\export\build_server.ps1
+```
+baut in unter einer Minute den Ordner `builds\server` (145 MB, davon 100 MB Godot selbst). Er gehört als Ganzes zusammen und lässt sich so neben
+das Spiel legen oder auf einen anderen Computer kopieren. «Server starten» und «Server beenden» genügen, alles Weitere steht in der `LIESMICH.txt` darin.
+
+- **Gleicher Stand:** Nach jeder Änderung am Spiel auch den Server neu bauen. Sonst sagt das Spiel beim Beitreten, wer den neusten Stand braucht.
+- **Speicherordner:** `%APPDATA%\Scoutgame Server`, auch ohne Angabe. Den Spielstand des Spiels fasst die exe nicht an.
+- **Was fehlt:** Bilder, Modelle und Szenen sind durch leere Platzhalter mit derselben Grösse ersetzt (`export_presets.cfg`, Vorlage «Server»:
+  alles `strip`, ausser Ordnern mit `keep`). Neue Ordner brauchen `keep` nur, wenn Code ihren Inhalt mit festem Typ lädt (`const X: ShaderMaterial`).
+- Beim Bauen meldet Godot `draw_passes` und `texte.csv` als Fehler. Beides ist ohne Folgen.
+
+## Was der reine Server weglässt
+
+Gilt für die exe und für `--headless -- --server` (`LaunchMode.is_pure_server`): kein gezeichneter Boden, kein Gras, keine Tiere, keine Kleider und
+Bewegungen, keine Oberfläche, kein Himmel. Es bleiben Höhen, Wände, Stämme, Personen als Körper und alle Regeln. Welche Teile der Hauptszene
+fehlen, steht in `Main.SCREEN_ONLY`; dass Bäume und Wände dieselben sind wie im Spiel, prüft `tests/integration/test_pure_server.gd`.
+
+Werte in `data/graphics/server.tres`: `view_distance` (so viel Land lädt er um jede Person) und `fps_limit` (so oft pro Sekunde rechnet er, 30).
+
+## Starten und beenden (Projekt oder exe)
 
 ```powershell
 .\server\run_server.ps1 -BackupCopy "E:\scoutgame"
@@ -19,9 +43,9 @@ Für einen Rechner, auf dem der Server ohne Aufsicht läuft. Zum Spielen am Aben
 | `-BackupCopy` | aus | Ordner auf einem **anderen** Gerät (USB-Platte, Netzlaufwerk) |
 | `-Open` | aus | Ohne Einladungscode |
 | `-NoEcamp` | aus | Ohne Lagerplaner |
-| `-Godot` | `D:\Programme\Godot\…` | Pfad zum Programm |
+| `-Godot` | `D:\Programme\Godot\…` | Pfad zum Programm (nur ohne exe) |
 
-Der Einladungscode steht im neusten Protokoll (`logs\server_….txt` im Speicherordner). Strg+C beendet auch, aber ohne letztes
+Der Einladungscode erscheint nach einigen Sekunden im Fenster und steht im neusten Protokoll (`logs\server_….txt` im Speicherordner). Strg+C beendet auch, aber ohne letztes
 Speichern: Position und Nachwachszeiten der letzten Minute gehen verloren, alles andere steht im Journal.
 
 ## Was von selbst passiert
@@ -60,6 +84,8 @@ In der Aufgabenplanung eine Aufgabe «Beim Anmelden» anlegen: Programm `powersh
 
 | Teil | Datei |
 |---|---|
+| Server-exe bauen, Dateien für den Ordner | `tools/export/build_server.ps1`, `tools/export/server_folder/` |
+| Reiner Server ohne Grafik | `autoload/launch_mode.gd`, `scripts/main/main.gd` (`SCREEN_ONLY`), `WorldStreamer.is_drawn` |
 | Neustart, eCamp-Sicherung | `server/run_server.ps1` |
 | Sauber beenden | `server/stop_server.ps1`, `scripts/multiplayer/server_watch.gd` |
 | Zweite Kopie | `scripts/save/backup_mirror.gd` |

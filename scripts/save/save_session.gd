@@ -24,6 +24,8 @@ class_name SaveSession
 extends Node
 
 const DEFAULT_ROOT: String = "user://server_data"
+## Hier speichert die Server-exe, wenn niemand etwas anderes sagt (auf Windows in %APPDATA%). Gleich wie in server/run_server.ps1.
+const SERVER_FOLDER: String = "Scoutgame Server"
 const CONFIG_PATH: String = "res://data/balancing/save.tres"
 const SAVE_DIR_FLAG: String = "--save-dir="
 const ACCOUNTS_FILE: String = "accounts.json"
@@ -843,4 +845,5 @@ static func choose_root() -> String:
 	if PlaytestSession.COMMAND_LINE_FLAG in OS.get_cmdline_user_args():
 		var stamp: String = Time.get_datetime_string_from_system().replace(":", "-").replace("T", "_")
 		return "%s_spieltest/%s" % [DEFAULT_ROOT, stamp]
-	return DEFAULT_ROOT
+	# Die Server-exe teilt sich den Benutzerordner mit dem Spiel, darf dessen Spielstand aber nie anfassen.
+	return OS.get_config_dir().path_join(SERVER_FOLDER) if LaunchMode.is_server_exe() else DEFAULT_ROOT

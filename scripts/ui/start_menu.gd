@@ -7,7 +7,7 @@
 #   -- --spieltest                Spieltest-Modus (allein, frischer Spielstand, Protokoll)
 #   -- --testwelt[=gitarre]       Testwelt: alles offen, nichts wird gespeichert (TestWorld)
 #   -- --host[=Port]              Spiel öffnen und mitspielen
-#   -- --server[=Port]            nur Server, ohne eigene Figur (geht auch mit --headless)
+#   -- --server[=Port]            nur Server, ohne eigene Figur (geht auch mit --headless); die Server-exe macht das von selbst
 #   -- --join=Adresse[:Port]      beitreten, z. B. --join=192.168.1.20
 #   -- --invite=Code              Einladungscode, nur beim ersten Beitreten nötig (Server: --open, --new-invite, siehe ServerAccess)
 #   -- --name=Name                Spielername (sonst der zuletzt im Menü eingegebene)
@@ -103,7 +103,7 @@ func _start_from_command_line(arguments: PackedStringArray) -> String:
 	elif _has_flag(arguments, TestWorld.COMMAND_LINE_FLAG) and TestWorld.is_available():
 		TestWorld.start(_argument_value(arguments, TestWorld.COMMAND_LINE_FLAG))
 		error_text = ""
-	elif _has_flag(arguments, "--server"):
+	elif _has_flag(arguments, "--server") or LaunchMode.is_server_exe():
 		error_text = Network.start_host(_port_value(arguments, "--server", default_port), true)
 	elif _has_flag(arguments, "--host"):
 		error_text = Network.start_host(_port_value(arguments, "--host", default_port))
@@ -114,7 +114,7 @@ func _start_from_command_line(arguments: PackedStringArray) -> String:
 		error_text = Network.start_client(target[0], port)
 	if error_text == "":
 		_enter_game.call_deferred()
-	elif Network.last_error == error_text and _has_flag(arguments, "--server"):
+	elif Network.last_error == error_text and (_has_flag(arguments, "--server") or LaunchMode.is_server_exe()):
 		printerr("FEHLER: %s" % error_text)  # ein Server ohne Fenster kann niemanden fragen
 		get_tree().quit(1)
 	return error_text
