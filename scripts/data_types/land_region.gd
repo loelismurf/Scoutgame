@@ -8,8 +8,8 @@ extends Resource
 ## Ein, zwei Sätze, die beim ersten Betreten erscheinen.
 @export_multiline var description: String = ""
 ## Eigenname: Anfang × Ende, z. B. «Blau» + «weiher».
-@export var name_starts: PackedStringArray = []
-@export var name_ends: PackedStringArray = []
+@export var name_starts: PackedStringArray
+@export var name_ends: PackedStringArray
 
 @export_group("Gelände")
 ## So hoch und tief gehen die Hügel.

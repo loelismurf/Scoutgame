@@ -16,3 +16,4 @@
 *.res binary
 *.scn binary
 *.dll binary
+*.so binary

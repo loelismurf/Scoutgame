@@ -2146,7 +2146,7 @@ Vorlage für neue Einträge:
 - Alternativen: ein eigenes Server-Projekt (doppelter Code, die Regeln liefen auseinander); nur die exe ohne Änderung am Code (die Figuren, Animationen und
   Pflanzen wären trotzdem entstanden, nur ohne Bilder).
 - Folgen: Neues, das nur zum Anschauen da ist, gehört in der Hauptszene in `Main.SCREEN_ONLY` oder fragt `LaunchMode.is_pure_server`. Nach jeder Änderung am Spiel
-  die exe neu bauen. Linux ist nicht geprüft. Messwerte: [Lasttest](../spieltests/lasttest.md), Anleitung: [Der Server](../multiplayer/dauerbetrieb.md#server-exe).
+  die exe neu bauen. Linux: E-170. Messwerte: [Lasttest](../spieltests/lasttest.md), Anleitung: [Der Server](../multiplayer/dauerbetrieb.md#server-exe).
 
 ## E-169: Weniger Speicher für Bilder und Figuren
 
@@ -2159,3 +2159,19 @@ Vorlage für neue Einträge:
 - **Figuren:** Ein Teil bekommt seine Form erst, wenn es getragen wird (`PlayerVisual`).
 - Alternativen: Bilder kleiner importieren (träfe auch «Ultra»); zwei Fassungen im Projekt (doppelt so gross, zwei Stände); Texture-Streaming (kann Godot 4.8 nicht).
 - Folgen: Die Bildgrösse wechselt erst mit einem Neustart. Messwerte: [Grafikprofile](grafikprofile.md#speicher-für-bilder-und-figuren-e-169).
+
+## E-170: Server auf dem NAS als Docker-Paket
+
+- Datum: 2026-12-31
+- Wunsch (Entwickler): Der Server soll auf dem NAS in Docker laufen, mit eCamp und den Serverdateien des Spiels.
+- **Ein fertiger Ordner statt eines Bauplans:** Der PC baut die Abbilder, das NAS lädt sie aus Dateien. So braucht es dort weder Quellcode noch Internet, und es
+  läuft genau das, was geprüft wurde. Es wird nichts in ein öffentliches Verzeichnis geladen.
+- **Der Spielserver startet kein Docker:** Dafür müsste er das ganze NAS steuern dürfen. Stattdessen startet Docker alles, und der Server wartet auf die Brücke.
+- **Eigene Netze:** Von aussen ist nur der Spiel-Port offen. Das Spiel erreicht die Brücke, nur die Brücke erreicht eCamp.
+- **Rechenkern auch für Linux,** sonst rechnet der Server die Landschaft zwei- bis dreimal so langsam.
+- **Gefunden dabei:** Die Server-Exporte (auch die exe aus E-168) verloren Listen, die im Skript mit `= []` vorbelegt waren: Tore des Tannentals, Namen der Dörfer.
+  An einer Stelle lag der Boden 2,5 m tiefer als im Spiel. Behoben; dazu ein Test, ein Vergleichsbefehl (`--land-check`), und vor jedem Bau wird Godots
+  Zwischenspeicher geleert, der geänderte Skripte nicht bemerkt.
+- Alternativen: Quellcode aufs NAS und dort bauen (langsam, braucht Klon und Internet); nur den Spielserver in Docker und eCamp anderswo (zwei Dinge zu betreiben);
+  auch ARM (erst, wenn ein solches NAS da ist).
+- Folgen: Nach jeder Änderung am Spiel `build_docker.ps1 -OnlyGame` und die Datei aufs NAS kopieren. Anleitung: [Server auf dem NAS](../multiplayer/nas.md).

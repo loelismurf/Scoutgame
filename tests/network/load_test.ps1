@@ -3,6 +3,8 @@
 #   .\tests\network\load_test.ps1                 12 Bots, 60 Sekunden
 #   .\tests\network\load_test.ps1 -Bots 8 -Seconds 120
 #   .\tests\network\load_test.ps1 -ServerExe builds\server\ScoutgameServer.console.exe      dasselbe gegen die Server-exe
+#   .\tests\network\load_test.ps1 -Container scoutgame-spiel-1 -Port 24680                  gegen einen laufenden Server in Docker
+#       (in seiner .env muss «SPIEL_OPTIONEN=--open --stats» stehen; die Bots hinterlassen dort Konten, also nur mit einem Testordner)
 #
 # Die Bots (tests/network/load_bot.gd) laufen herum, sammeln, chatten, winken und laden sich in Gruppen ein.
 # Der Server schreibt alle 5 s eine Zeile «STATS: …» (scripts/debug/server_stats.gd). Geprüft wird:
@@ -15,6 +17,7 @@ param(
 	[double]$MaxAverageMs = 16.0,
 	[string]$Godot = "D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe",
 	[string]$ServerExe = "",
+	[string]$Container = "",
 	[int]$Port = 24691
 )
 
@@ -29,10 +32,13 @@ $serverLog = Join-Path $temp "server.txt"
 $serverFrames = ($Seconds + 120 + 2 * $Bots) * 300
 $serverProgram = if ($ServerExe) { (Resolve-Path $ServerExe).Path } else { $Godot }
 $serverCommon = if ($ServerExe) { @("--headless") } else { $common }
-$server = Start-Process $serverProgram -ArgumentList ($serverCommon + @("--quit-after", "$serverFrames", "--",
-	"--server=$Port", "--open", "--no-ecamp", "--stats", "--save-dir=user://test_saves/load_host")) `
-	-RedirectStandardOutput $serverLog -RedirectStandardError (Join-Path $temp "server_err.txt") -NoNewWindow -PassThru
-Start-Sleep -Seconds 4
+$since = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+if (-not $Container) {
+	$server = Start-Process $serverProgram -ArgumentList ($serverCommon + @("--quit-after", "$serverFrames", "--",
+		"--server=$Port", "--open", "--no-ecamp", "--stats", "--save-dir=user://test_saves/load_host")) `
+		-RedirectStandardOutput $serverLog -RedirectStandardError (Join-Path $temp "server_err.txt") -NoNewWindow -PassThru
+	Start-Sleep -Seconds 4
+}
 
 $botProcesses = @()
 for ($i = 1; $i -le $Bots; $i++) {
@@ -48,10 +54,16 @@ foreach ($bot in $botProcesses) {
 	if (-not $bot.WaitForExit([Math]::Max(0, [int]($deadline - (Get-Date)).TotalMilliseconds))) { taskkill /PID $bot.Id /T /F | Out-Null }
 }
 Start-Sleep -Seconds 6  # letzte STATS-Zeile abwarten
-# Das Konsolenprogramm startet das eigentliche als Unterprogramm; dessen höchster Bedarf an Arbeitsspeicher zählt.
-$inner = Get-CimInstance Win32_Process -Filter "ParentProcessId=$($server.Id)" | Where-Object { $_.Name -notlike "conhost*" } | Select-Object -First 1
-$ram = if ($inner) { (Get-Process -Id $inner.ProcessId).PeakWorkingSet64 / 1MB } else { 0 }
-if (-not $server.HasExited) { taskkill /PID $server.Id /T /F | Out-Null }  # nur den eigenen Testserver
+if ($Container) {
+	# Höchster Bedarf des ganzen Containers seit seinem Start, samt zwischengespeicherten Dateien.
+	$ram = [double]((& docker exec $Container cat /sys/fs/cgroup/memory.peak) | Select-Object -First 1) / 1MB
+	cmd /c "docker logs --since $since $Container > `"$serverLog`" 2> `"$(Join-Path $temp "server_err.txt")`""
+} else {
+	# Das Konsolenprogramm startet das eigentliche als Unterprogramm; dessen höchster Bedarf an Arbeitsspeicher zählt.
+	$inner = Get-CimInstance Win32_Process -Filter "ParentProcessId=$($server.Id)" | Where-Object { $_.Name -notlike "conhost*" } | Select-Object -First 1
+	$ram = if ($inner) { (Get-Process -Id $inner.ProcessId).PeakWorkingSet64 / 1MB } else { 0 }
+	if (-not $server.HasExited) { taskkill /PID $server.Id /T /F | Out-Null }  # nur den eigenen Testserver
+}
 
 $serverText = Get-Content $serverLog -Raw -Encoding UTF8
 $stats = [regex]::Matches($serverText, "STATS: t=(\d+) spieler=(\d+) spitze_spieler=(\d+) bilder_s=(\d+) rechenzeit_ms=([\d.]+) spitze_ms=([\d.]+) speicher_mb=(\d+)")

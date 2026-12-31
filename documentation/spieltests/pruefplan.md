@@ -70,8 +70,8 @@ Kapitel 1, Abteilung nach Kapitel 1, Dörfer nach 3.3. Q und R am Schluss.
 | U    | [Neu nach Spieltest 1](#u-neu-nach-spieltest-1)                                                 | 19      |            |          |
 | V    | [Frei bauen und lagern](#v-frei-bauen-und-lagern)                                               | 7       |            |          |
 | W    | [Reiten und Ställe](#w-reiten-und-ställe)                                                       | 12      |            |          |
-| X    | [Kanu, Fotos, Bedienungshilfen und Abteilungen](#x-kanu-fotos-bedienungshilfen-und-abteilungen) | 99      |            |          |
-|      | **Total**                                                                                       | **498** |            |          |
+| X    | [Kanu, Fotos, Bedienungshilfen und Abteilungen](#x-kanu-fotos-bedienungshilfen-und-abteilungen) | 100     |            |          |
+|      | **Total**                                                                                       | **499** |            |          |
 
 ## A. Start, Menüs und Einstellungen
 
@@ -830,3 +830,4 @@ Doku: [Reiten](../gameplay/reiten.md).
 | X97 | «Drei Posten, keine Karte» bei Luca (3. Etappe) nur mit dem Kompass laufen | Die Richtungen stimmen, der Weg ist zu schaffen, nach einigen Minuten erscheint die Markierung | [Quests zu den Etappen](../gameplay/abzeichen.md#quests-zu-den-etappen-e-167) | ☐   |           |
 | X98 | Den Ordner `builds\server` auf einen anderen Computer kopieren, «Server starten» doppelklicken, mit dem Einladungscode beitreten, etwas sammeln, «Server beenden», neu starten | Läuft ohne Godot und ohne Fenster des Spiels; nach dem Neustart ist alles noch da | [Server-exe](../multiplayer/dauerbetrieb.md#server-exe) | ☐   |           |
 | X99 | Einstellungen → Grafik → Technik: «Bilder auf Modellen und Boden» auf «Halbe Grösse», neu starten, vergleichen; danach zurück | Hinweis auf den Neustart erscheint; aus normaler Entfernung sieht es gleich aus; Knöpfe und Schrift bleiben scharf | [Speicher](../architecture/grafikprofile.md#speicher-für-bilder-und-figuren-e-169) | ☐   |           |
+| X100 | Den Ordner `builds\nas` aufs NAS kopieren, nach der `LIESMICH.txt` starten, vom PC und vom Handy beitreten, etwas sammeln, ein Lager «Im Lagerplaner speichern», das NAS neu starten | Einladungscode steht im Protokoll; bei der Lagerplanung steht ●; nach dem Neustart läuft alles von selbst wieder, Spielstand und Lager sind da | [Server auf dem NAS](../multiplayer/nas.md) | ☐   |           |

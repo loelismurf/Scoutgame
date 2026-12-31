@@ -69,11 +69,11 @@ const OLD_WORLD_EDGE: float = 62_000.0
 @export var hamlet_houses: Vector2i = Vector2i(4, 6)
 @export var houses: Array[VillageHouse] = []
 ## Namen: Anfang × Ende, z. B. «Nuss» + «wil».
-@export var name_starts: PackedStringArray = []
-@export var name_ends: PackedStringArray = []
+@export var name_starts: PackedStringArray
+@export var name_ends: PackedStringArray
 ## Weiter draussen (ab «regions_from») kommen diese dazu. Mehr Wörter = Namen wiederholen sich seltener.
-@export var far_name_starts: PackedStringArray = []
-@export var far_name_ends: PackedStringArray = []
+@export var far_name_starts: PackedStringArray
+@export var far_name_ends: PackedStringArray
 
 @export_group("Dörfer wachsen")
 ## Anteil der Dörfer, die es schon am ersten Spieltag gibt. Die anderen werden später gegründet.
@@ -86,7 +86,7 @@ const OLD_WORLD_EDGE: float = 62_000.0
 
 @export_group("Strassen")
 ## Anschluss an die Wege im Tannental: Punkte (x, z) am Rand, von denen eine Strasse zum nächsten Dorf führt.
-@export var gates: PackedVector2Array = []
+@export var gates: PackedVector2Array
 @export_range(1.0, 10.0, 0.1, "suffix:m") var road_width: float = 3.0
 @export var road_swatch: StringName = &"kies"
 ## So weit darf eine Strasse seitlich ausweichen, um Steigungen zu umgehen.

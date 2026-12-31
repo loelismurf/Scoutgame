@@ -1,7 +1,7 @@
 # Der Server: eigene exe und Dauerbetrieb (E-103, E-168)
 
 Für einen Rechner, auf dem nur der Server läuft. Wer selbst mitspielt, nimmt
-[`--host`](netzwerk.md#ohne-menü-starten-kommandozeile).
+[`--host`](netzwerk.md#ohne-menü-starten-kommandozeile). Für ein NAS oder einen Linux-Rechner: [Server auf dem NAS mit Docker](nas.md).
 
 ## Server-exe
 
@@ -17,6 +17,8 @@ das Spiel legen oder auf einen anderen Computer kopieren. «Server starten» und
 - **Speicherordner:** `%APPDATA%\Scoutgame Server`, auch ohne Angabe. Den Spielstand des Spiels fasst die exe nicht an.
 - **Was fehlt:** Bilder, Modelle und Szenen sind durch leere Platzhalter mit derselben Grösse ersetzt (`export_presets.cfg`, Vorlage «Server»:
   alles `strip`, ausser Ordnern mit `keep`). Neue Ordner brauchen `keep` nur, wenn Code ihren Inhalt mit festem Typ lädt (`const X: ShaderMaterial`).
+- **Listen in Datenklassen:** `@export var x: PackedStringArray` ohne `= []` schreiben. Godot lässt solche Felder sonst beim Bauen des Servers weg, und seine Welt
+  wäre eine andere (`tests/unit/test_export_defaults.gd`).
 - Beim Bauen meldet Godot `draw_passes` und `texte.csv` als Fehler. Beides ist ohne Folgen.
 
 ## Was der reine Server weglässt

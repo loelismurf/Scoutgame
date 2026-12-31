@@ -2,6 +2,7 @@
 #
 #   .\native\build.ps1
 #
+# Für Linux (Server auf dem NAS) danach auch native/linux.Dockerfile bauen.
 # Braucht die C++-Werkzeuge von Visual Studio (Arbeitslast «Desktopentwicklung mit C++»). Godot und das Spiel müssen geschlossen
 # sein, sonst ist die alte Datei gesperrt.
 $ErrorActionPreference = "Stop"

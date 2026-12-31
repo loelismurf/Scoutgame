@@ -29,8 +29,8 @@ func after_each() -> void:
 
 
 func test_library_is_there() -> void:
-	if OS.get_name() != "Windows":
-		pass_test("Nur für Windows gebaut, sonst rechnet GDScript")
+	if not (OS.get_name() in ["Windows", "Linux"] and Engine.get_architecture_name() == "x86_64"):
+		pass_test("Nur für Windows und Linux mit 64 Bit (Intel, AMD) gebaut, sonst rechnet GDScript")
 		return
 	assert_true(NativeCore.is_ready(), HINT)
 

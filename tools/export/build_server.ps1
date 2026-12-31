@@ -17,24 +17,16 @@ if (-not $Out) { $Out = Join-Path $root "builds\server" }
 New-Item -ItemType Directory -Force $Out | Out-Null
 $Out = (Resolve-Path $Out).Path
 $exe = Join-Path $Out "ScoutgameServer.exe"
-Remove-Item $exe, (Join-Path $Out "ScoutgameServer.pck") -ErrorAction SilentlyContinue  # sonst fiele ein misslungener Export nicht auf
 
 $started = Get-Date
-$log = Join-Path $env:TEMP "scoutgame_server_export.txt"
 Write-Host "Baue die Server-exe. Das dauert ein paar Minuten …"
-$export = Start-Process $Godot -ArgumentList @("--headless", "--path", ('"{0}"' -f $root), "--export-release", "Server", ('"{0}"' -f $exe)) `
-	-NoNewWindow -PassThru -RedirectStandardOutput $log -RedirectStandardError "$log.err"
-$null = $export.Handle  # sonst fehlt später der Rückgabewert
-$export.WaitForExit()
-if ($export.ExitCode -ne 0 -or -not (Test-Path $exe) -or -not (Test-Path (Join-Path $Out "ScoutgameServer.pck"))) {
-	Get-Content "$log.err" -Tail 20
-	throw "Der Export ist misslungen. Protokoll: $log"
-}
+. (Join-Path $PSScriptRoot "godot_export.ps1")
+Invoke-GodotExport $Godot $root "Server" $exe
 
 # Start- und Stopp-Skript, Dienste für den Lagerplaner. Die Datei .env bleibt hier: Darin stehen Geheimnisse dieses Computers.
 $server = Join-Path $Out "server"
 New-Item -ItemType Directory -Force $server | Out-Null
-Get-ChildItem (Join-Path $root "server") -Force | Where-Object { $_.Name -ne ".env" } | Copy-Item -Destination $server -Recurse -Force
+Get-ChildItem (Join-Path $root "server") -Force | Where-Object { $_.Name -notin ".env", "nas" } | Copy-Item -Destination $server -Recurse -Force
 Copy-Item (Join-Path $PSScriptRoot "server_folder\*") $Out -Force
 Copy-Item (Join-Path $root "THIRD_PARTY_LICENSES.md") $Out -Force
 

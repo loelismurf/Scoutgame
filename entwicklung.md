@@ -8,7 +8,7 @@ Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar
 **Jetzt beim Entwickler:**
 
 1. **Von Hand prüfen:** [Prüfplan](documentation/spieltests/pruefplan.md), zuerst die Teile U bis X, dort vor allem das Neuste: X87 bis X91 (Handy), X92 (Testwelt), X94 und X95
-   (Schenken und Tauschen zu zweit), X96 und X97 (Quests zu den Etappen), X98 (Server-exe auf einem anderen Computer), X99 (kleinere Bilder).
+   (Schenken und Tauschen zu zweit), X96 und X97 (Quests zu den Etappen), X98 (Server-exe auf einem anderen Computer), X99 (kleinere Bilder), X100 (Server auf dem NAS).
 2. **Handy:** Profil «Handy» auf dem S23 messen und Kapitel 1 nur mit den Fingern spielen ([Android-App](documentation/tutorials/android-app.md)).
 3. **Geschichte** Kapitel 1 bis 7 mit echten Personen spielen, dabei Geräusche anhören, Knoten mit einem echten Seil nachknüpfen (E-089), Baukosten und Mengen der
    Stufen-Abzeichen (E-075) beurteilen.
@@ -18,7 +18,7 @@ Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar
 6. **Meilensteine:** Stil-Test M4 (`tests/art/kit_showcase.tscn`), [Test auf schwachem PC](documentation/spieltests/schwacher-pc.md),
    [Test mit 5 Personen](documentation/spieltests/README.md) → Tag `v0.1-prototyp`; Spielspass-Test 2 mit 4 bis 6 neuen Personen → Tag `v0.2-slice`.
 
-**Zurückgestellt (Entscheid Entwickler):** Moderation (E-081), Exe des Spiels (die [Server-exe](documentation/multiplayer/dauerbetrieb.md#server-exe) gibt es), Schnellreise per Karte
+**Zurückgestellt (Entscheid Entwickler):** Moderation (E-081), Exe des Spiels (die [Server-exe](documentation/multiplayer/dauerbetrieb.md#server-exe) und den [Server fürs NAS](documentation/multiplayer/nas.md) gibt es), Schnellreise per Karte
 (Befehle gibt es, E-131).
 **Grafik, gewollt einfacher (E-121):** Streupflanzen und Bäume in «Mittel» und tiefer.
 
@@ -421,3 +421,4 @@ Werkzeuge, Bewegung, Geschichte
 | 2026-12-30 | Reiner Server ohne Grafik (E-168): baut nur auf, was für die Regeln zählt, und rechnet 30-mal pro Sekunde. Bilder auf Handy und im Profil «Sehr niedrig» in halber Grösse (E-169) → [Der Server](documentation/multiplayer/dauerbetrieb.md), [Grafikprofile](documentation/architecture/grafikprofile.md#speicher-für-bilder-und-figuren-e-169) | Lasttest mit 12 Bots erstmals seit dem 20.12. wieder bestanden: Beitreten 14 statt 123 ms, 476 statt 1235 MB. Handy: Bilder 304 statt 871 MB. RTX 3060, Full HD: «Hoch» 152 bis 159, «Ultra» 115 bis 121 Bilder pro Sekunde, kein Ruck über 25 ms |
 | 2026-12-30 | Server-exe für Windows (E-168): `tools/export/build_server.ps1` baut den Ordner `builds\server` mit «Server starten» und «Server beenden» → [Server-exe](documentation/multiplayer/dauerbetrieb.md#server-exe) | Lasttest gegen die exe bestanden (12 Bots, 335 MB im Ganzen); Starten, Speichern, Beenden, Dauerbetrieb, Absturz und Netzwerktest bestanden. Auf einem anderen Computer noch nicht geprüft |
 | 2026-12-30 | Dokumentation vereinfacht: Bauen in einem Dokument statt zwei (der längst gebaute Plan ist weg), Touch-Plan in die Anleitung aufgenommen, Storyline und Hauptgeschichte ohne Doppeltes und mit richtigen Zahlen, diese Arbeitsliste halb so lang (älteres Protokoll eigene Datei), Doku-Übersicht nach Themen, Einstieg im README neu | Alle Links und Sprungmarken in 81 Dokumenten geprüft, keiner kaputt; Rechte und Zahlen mit Code und Daten verglichen |
+| 2026-12-31 | Server auf dem NAS (E-170): `tools/export/build_docker.ps1` baut den Ordner `builds\nas` mit Spielserver für Linux, eCamp, Brücke und Datenbank als Docker-Abbilder. Dabei gefunden und behoben: Die Server-Exporte verloren Listen mit `= []` als Vorbelegung (Tore, Dorfnamen), der Boden lag an einer Stelle 2,5 m tiefer → [Server auf dem NAS](documentation/multiplayer/nas.md) | In Docker geprüft: von null einrichten, eCamp-Vertragstests 5/5, Lasttest mit 12 Bots bestanden, Anhalten, Absturz, Stillstand, Zurückspielen, gleiche Landschaft wie unter Windows. Offen: echtes NAS (X100) |

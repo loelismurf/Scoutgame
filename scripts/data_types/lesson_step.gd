@@ -15,7 +15,7 @@ enum Kind { CHOICE, ORDER, TEXT, MORSE, ASSIGN }
 @export var options: Array[String] = []
 ## ASSIGN: die festen Felder und ihre Farben, z. B. Rot, Gelb, Grün.
 @export var targets: Array[String] = []
-@export var target_colors: PackedColorArray = []
+@export var target_colors: PackedColorArray
 ## TEXT: die Lösung (Gross- und Kleinschreibung egal). MORSE: die Zeichen, Buchstaben mit Abstand («... --- ...»).
 @export var answer: String = ""
 ## Morsezeichen, die man zu dieser Aufgabe empfängt (Knopf «Abspielen» mit Lampe und Ton). Leer = keine.

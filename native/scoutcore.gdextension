@@ -8,3 +8,4 @@ reloadable = false
 [libraries]
 
 windows.x86_64 = "res://native/bin/scoutcore.windows.x86_64.dll"
+linux.x86_64 = "res://native/bin/scoutcore.linux.x86_64.so"

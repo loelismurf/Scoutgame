@@ -4,6 +4,7 @@
 # Nicht im normalen Testlauf (tests/unit, tests/integration), weil Docker nötig ist. Starten:
 #   1. Dienste hochfahren:  docker compose -f server/docker-compose.yml -p scoutgame up -d
 #   2. Tests:               Godot --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests/ecamp/
+# Eine andere Brücke prüfen: vorher SCOUTGAME_BRIDGE_URL und SCOUTGAME_BRIDGE_KEY setzen.
 # Laufen die Dienste nicht, werden die Tests als «ausstehend» (pending) gemeldet, nicht als Fehler.
 extends GutTest
 
@@ -14,16 +15,20 @@ var _ready_to_test: bool = false
 # Zufälliges Testkonto pro Lauf: Tests stören sich nicht gegenseitig und keine echten Daten.
 var _account_key: String = "vertragstest-%d" % randi()
 var _camp_id: String = ""
+var _bridge_url: String = OS.get_environment(EcampLink.BRIDGE_URL_VARIABLE)
+var _bridge_key: String = OS.get_environment(EcampLink.BRIDGE_KEY_VARIABLE)
 
 
 func before_all() -> void:
 	_link = Server.ecamp
-	var env_path: String = _link.stack.stack_dir().path_join(EcampStack.ENV_FILE)
-	if not FileAccess.file_exists(env_path):
-		return
-	var env: Dictionary = EcampStack.parse_env(FileAccess.get_file_as_string(env_path))
-	_link.client.setup("http://%s:%s" % [_link.config.bridge_host, env.get("BRIDGE_PORT", "3180")],
-		env.get("BRIDGE_KEY", ""), _link.config)
+	if _bridge_url.is_empty():
+		var env_path: String = _link.stack.stack_dir().path_join(EcampStack.ENV_FILE)
+		if not FileAccess.file_exists(env_path):
+			return
+		var env: Dictionary = EcampStack.parse_env(FileAccess.get_file_as_string(env_path))
+		_bridge_url = "http://%s:%s" % [_link.config.bridge_host, env.get("BRIDGE_PORT", "3180")]
+		_bridge_key = env.get("BRIDGE_KEY", "")
+	_link.client.setup(_bridge_url, _bridge_key, _link.config)
 	_ready_to_test = await _link.client.health()
 	if _ready_to_test:
 		_link.status = EcampLink.Status.READY
@@ -44,9 +49,7 @@ func test_1_bridge_needs_key() -> void:
 		return
 	var stranger := EcampClient.new()
 	add_child(stranger)
-	stranger.setup("http://%s:%s" % [_link.config.bridge_host,
-		EcampStack.parse_env(FileAccess.get_file_as_string(_link.stack.stack_dir().path_join(".env"))).get("BRIDGE_PORT", "3180")],
-		"falscher-schluessel", _link.config)
+	stranger.setup(_bridge_url, "falscher-schluessel", _link.config)
 	var result: Dictionary = await stranger.call_bridge(HTTPClient.METHOD_GET, "/health")
 	assert_eq(result["status"], 401, "ohne richtigen Schlüssel kein Zugang")
 	var direct: Dictionary = await stranger.call_bridge(HTTPClient.METHOD_GET, "/api/camps")

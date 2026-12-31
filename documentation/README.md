@@ -31,7 +31,7 @@ Die Reihenfolge entspricht dem ursprünglichen Auftrag.
 | `grafik/` | [Copilot-Auftrag: Bilder für alle Spielobjekte](grafik/copilot-auftrag-objekte.md) – Objektliste, Bild-Prompts für Copilot, Übergabe an Claude Code; Bilder ablegen in `grafik/bilder/`. [Modelle mit Blender erstellen](grafik/modelle-erstellen.md) – Blender-Skripte, Export, Import, Prüfung. [Umgebung ab «Hoch»](grafik/ultra-umgebung.md), [Licht](grafik/licht.md), [Effekte](grafik/effekte.md), [2D-Grafik](grafik/2d-grafik.md) | 2 |
 | `tutorials/` | Anleitungen, z. B. [Git-Grundlagen](tutorials/git-grundlagen.md), [Tests schreiben](tutorials/tests-schreiben.md), [Testwelt](tutorials/testwelt.md), [Android-App bauen und messen](tutorials/android-app.md); später: neue Quest/NPC/Gegenstand/Gebäude erstellen | 1 |
 | `gameplay/` | Alle Spielsysteme, siehe [unten](#spielsysteme) | 2 |
-| `multiplayer/` | [Netzwerk](multiplayer/netzwerk.md): zusammen spielen und lokal testen; [Der Server](multiplayer/dauerbetrieb.md): eigene exe und Dauerbetrieb; [Plan für den Server-Betrieb](multiplayer/server-moderation-plan.md) | 2 |
+| `multiplayer/` | [Netzwerk](multiplayer/netzwerk.md): zusammen spielen und lokal testen; [Der Server](multiplayer/dauerbetrieb.md): eigene exe und Dauerbetrieb; [Server auf dem NAS](multiplayer/nas.md): mit eCamp in Docker; [Plan für den Server-Betrieb](multiplayer/server-moderation-plan.md) | 2 |
 | `uebergaben/` | Technische Übergabe am Ende jeder Phase | 2 |
 
 Was wann gebaut wurde: [Arbeitsliste](../entwicklung.md), ältere Einträge im [Protokoll bis 28. Dezember 2026](protokoll-bis-2026-12-28.md).

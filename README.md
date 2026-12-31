@@ -99,7 +99,8 @@ Ohne `-Gui` prüft das Skript automatisch, ob sich beide sehen. Heimnetz und Int
 ```powershell
 .\tools\export\build_server.ps1
 ```
-Danach liegt alles in `builds\server`. Anleitung: [Der Server](documentation/multiplayer/dauerbetrieb.md).
+Danach liegt alles in `builds\server`. Anleitung: [Der Server](documentation/multiplayer/dauerbetrieb.md). Für ein NAS, zusammen mit eCamp in Docker:
+[Server auf dem NAS](documentation/multiplayer/nas.md).
 
 **Lagerplaner (eCamp):** Ein Host oder reiner Server startet eCamp und die Spiel-Brücke selbst mit Docker
 (`server/docker-compose.yml`, Einstellungen `data/balancing/ecamp.tres`). Einmalig eCamp ausserhalb des

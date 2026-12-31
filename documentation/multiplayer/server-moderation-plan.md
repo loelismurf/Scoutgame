@@ -15,7 +15,8 @@ Entscheide des Entwicklers vom 2026-12-25:
 | 3 | **Dauerbetrieb** | Neustart nach Absturz, Kopie der Sicherungen auf ein zweites Gerät, Sicherung der eCamp-Datenbank (E-103) → [Dauerbetrieb](dauerbetrieb.md) | erledigt |
 | – | Moderation, Kontosperren, Privatnachrichten | siehe unten | zurückgestellt |
 | 4 | **Server-exe** | Windows, ohne Grafik (E-168) → [Der Server](dauerbetrieb.md#server-exe) | erledigt |
-| – | Exe des Spiels, Server-exe für Linux | | auf Ansage |
+| 5 | **Server auf dem NAS** | Linux-Server mit eCamp in Docker (E-170) → [Server auf dem NAS](nas.md) | gebaut, auf einem echten NAS noch nicht geprüft |
+| – | Exe des Spiels | | auf Ansage |
 
 ## Bekannte Lücken
 

@@ -23,7 +23,7 @@ enum Shape { GRASS, GRASS_SIMPLE, CLOVER, FLOWER, PEBBLE, TWIG, LEAF, GRASS_SHOR
 @export var color_a: Color = Color(0.35, 0.5, 0.18)
 @export var color_b: Color = Color(0.5, 0.6, 0.24)
 ## Farbe der Blüten (nur Blümchen); jede Pflanze wählt eine.
-@export var petals: PackedColorArray = []
+@export var petals: PackedColorArray
 ## Wächst in ungemähten Wiesen höher (1 = bis doppelt so hoch).
 @export_range(0.0, 2.0, 0.01) var grows_tall: float = 0.0
 ## Ausschlag im Wind und wie stark sie vor Füssen ausweicht (Meter).

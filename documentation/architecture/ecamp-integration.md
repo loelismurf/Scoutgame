@@ -257,6 +257,8 @@ anlegen, die `data/camps/category_mapping.tres` kennt, und neue Lager immer davo
   `data/balancing/ecamp.tres` (wann starten, Zeitlimits, Datum und Blockdauer für eCamp).
 - **eCamp ist nur im Docker-Netz erreichbar** (kein `ports:`). Die Brücke ist nur auf `127.0.0.1` offen und
   verlangt den Schlüssel aus `server/.env` (nicht im Repository; fehlt sie, legt der Spielserver sie an).
+- **Auf dem NAS** läuft auch der Spielserver in Docker. Dort startet er nichts, sondern wartet auf die Brücke im selben Docker-Netz
+  ([Server auf dem NAS](../multiplayer/nas.md)).
 
 | Datei | Aufgabe |
 |---|---|
@@ -307,6 +309,8 @@ docker compose -f server/docker-compose.yml -p scoutgame stop
   eintragen. Fehlt das Image `scoutgame-ecamp-api:devel`, baut Docker es daraus (rund eine Minute).
 - Reiner Server: `Godot --headless --path . -- --server` startet die Dienste mit. Solo mit Lagerplaner:
   `-- --solo --ecamp`. Abschalten: `--no-ecamp`.
+- «password authentication failed» bei `ecamp-setup`: Die `server/.env` ist neuer als die Datenbank, ihr Passwort passt nicht mehr. Die alte `.env` zurückholen, oder,
+  wenn die Lager darin nicht gebraucht werden, mit `docker compose -f server/docker-compose.yml -p scoutgame down -v` neu anfangen (löscht sie).
 - Der Erkundungs-Stack aus Abschnitt 10 (`sg-ecamp3-…`) wird nicht mehr gebraucht.
 
 ### 11.5 API-Vertragstests

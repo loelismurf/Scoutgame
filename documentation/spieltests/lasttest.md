@@ -13,7 +13,8 @@ Im Projektordner (PowerShell):
 
 Optionen: `-Bots 8` (Anzahl, Standard 12), `-Seconds 120` (Dauer, Standard 60), `-MaxAverageMs 16`
 (Grenze für die durchschnittliche Rechenzeit pro Bild auf dem Server), `-ServerExe builds\server\ScoutgameServer.console.exe`
-(gegen die [Server-exe](../multiplayer/dauerbetrieb.md#server-exe) statt gegen das Projekt).
+(gegen die [Server-exe](../multiplayer/dauerbetrieb.md#server-exe) statt gegen das Projekt), `-Container <Name> -Port <Port>` (gegen einen laufenden
+[Server in Docker](../multiplayer/nas.md); nur mit einem Testordner, die Bots hinterlassen Konten).
 
 ## Was passiert
 
@@ -43,6 +44,8 @@ eine Instanz mit oder ohne Host-Figur gleich viele Spieler hat.
 | 2026-12-27 (neuer Weltlader, E-101) | 123 ms | 61 ms, später 9 bis 12 ms | 1235 MB | nein |
 | **2026-12-30, reiner Server ohne Grafik (E-168)** | **14 ms** | **7,5 ms** | **476 MB** | **ja** |
 | **2026-12-30, Server-exe** | **11,5 ms** | **8,6 ms** | **335 MB im Ganzen** | **ja** |
+| **2026-12-31, Linux-Server in Docker** | **12,5 ms** | **5,5 ms** | **255 MB im Ganzen** | **ja** |
+| 2026-12-30, dasselbe, Spielstand auf einem Windows-Ordner | 64 ms | 20 ms | 256 MB im Ganzen | nein |
 
 - Die 335 MB sind der ganze Arbeitsspeicher des Programms, die Zahlen darüber nur der Teil, den Godot selbst zählt. In einer exe zählt Godot nicht mit.
 - **Ohne die Bots daneben** braucht der Server mit 12 laufenden Personen 2 bis 4 ms, ohne Personen unter 1,5 ms. Der Rest kommt vom ausgelasteten Computer.

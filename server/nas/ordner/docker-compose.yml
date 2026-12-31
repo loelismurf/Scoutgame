@@ -1,0 +1,171 @@
+# Scoutgame auf dem NAS: Spielserver und Lagerplaner (eCamp). Anleitung: LIESMICH.txt
+# Einstellungen und Geheimnisse stehen in der Datei .env daneben.
+#
+#   spiel            der Spielserver. Als Einziger von aussen erreichbar (UDP).
+#   camp-bridge      der einzige Weg vom Spiel zu eCamp, nur mit Schlüssel
+#   api, ecamp-db    eCamp und seine Datenbank. Kein Weg nach aussen und kein Weg vom Spiel direkt dorthin.
+#   ecamp-setup      richtet eCamp beim Start ein und beendet sich dann. Das ist richtig so.
+#   ecamp-sicherung  schreibt jeden Tag eine Kopie der eCamp-Datenbank nach «sicherung»
+#
+# Ohne eCamp läuft das Spiel trotzdem, dann mit den fertigen Lagervorlagen.
+
+name: scoutgame
+
+x-ecamp-env: &ecamp-env
+  APP_ENV: prod
+  APP_DEBUG: 0
+  APP_SECRET: ${ECAMP_APP_SECRET:?fehlt in .env}
+  DATABASE_URL: "postgresql://ecamp3:${ECAMP_DB_PASSWORD}@ecamp-db:5432/ecamp3?serverVersion=18&charset=utf8"
+  JWT_PASSPHRASE: ${ECAMP_JWT_PASSPHRASE:?fehlt in .env}
+  COOKIE_PREFIX: scoutgame_
+  API_CACHE_ENABLED: "false"
+  ADDITIONAL_TRUSTED_HOSTS: ".*"
+  SERVER_NAME: ":3001"
+  LOG_LEVEL: warn
+  MAILER_DSN: "null://null"
+
+# Protokolle nicht endlos wachsen lassen.
+x-log: &log
+  driver: json-file
+  options:
+    max-size: "5m"
+    max-file: "3"
+
+services:
+  spiel:
+    image: scoutgame-server:latest
+    pull_policy: never
+    init: true
+    environment:
+      TZ: ${TZ:-Europe/Zurich}
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      SPIEL_OPTIONEN: ${SPIEL_OPTIONEN:-}
+      SCOUTGAME_BRIDGE_URL: http://camp-bridge:8090
+      SCOUTGAME_BRIDGE_KEY: ${BRIDGE_KEY:?fehlt in .env}
+    ports:
+      - "${SPIEL_PORT:-24680}:24680/udp"
+    volumes:
+      - ./spielstand:/spielstand
+    networks: [spiel, bruecke]
+    # So lange darf er beim Anhalten speichern. Ohne das bricht Docker nach 10 Sekunden ab.
+    stop_grace_period: 90s
+    restart: unless-stopped
+    logging: *log
+
+  ecamp-db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: ecamp3
+      POSTGRES_USER: ecamp3
+      POSTGRES_PASSWORD: ${ECAMP_DB_PASSWORD:?fehlt in .env}
+    volumes:
+      - ecamp-db:/var/lib/postgresql
+    networks: [ecamp]
+    # Auf einer langsamen Festplatte dauert das erste Anlegen, darum bis zu 5 Minuten warten.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ecamp3 -d ecamp3"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+    stop_grace_period: 60s
+    restart: unless-stopped
+    logging: *log
+
+  ecamp-setup:
+    image: scoutgame-ecamp:latest
+    pull_policy: never
+    depends_on:
+      ecamp-db:
+        condition: service_healthy
+    environment: *ecamp-env
+    volumes:
+      - ecamp-jwt:/app/config/jwt
+    networks: [ecamp]
+    entrypoint: ["sh", "/scoutgame/setup.sh"]
+    restart: "no"
+    logging: *log
+
+  api:
+    image: scoutgame-ecamp:latest
+    pull_policy: never
+    depends_on:
+      ecamp-setup:
+        condition: service_completed_successfully
+    environment: *ecamp-env
+    volumes:
+      - ecamp-jwt:/app/config/jwt
+    networks: [ecamp]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:2019/metrics > /dev/null"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+    restart: unless-stopped
+    logging: *log
+
+  camp-bridge:
+    image: scoutgame-ecamp:latest
+    pull_policy: never
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      BRIDGE_KEY: ${BRIDGE_KEY:?fehlt in .env}
+      ECAMP_API_URL: http://api:3001
+      ECAMP_COOKIE_PREFIX: scoutgame_
+      DB_DSN: "pgsql:host=ecamp-db;port=5432;dbname=ecamp3"
+      DB_USER: ecamp3
+      DB_PASSWORD: ${ECAMP_DB_PASSWORD}
+    networks: [bruecke, ecamp]
+    entrypoint: ["php", "-S", "0.0.0.0:8090", "/bridge/bridge.php"]
+    healthcheck:
+      test: ["CMD-SHELL", "php -r \"exit(@file_get_contents('http://127.0.0.1:8090/ping') === 'pong' ? 0 : 1);\""]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+    logging: *log
+
+  ecamp-sicherung:
+    image: postgres:18-alpine
+    depends_on:
+      ecamp-setup:
+        condition: service_completed_successfully
+    environment:
+      TZ: ${TZ:-Europe/Zurich}
+      PGPASSWORD: ${ECAMP_DB_PASSWORD}
+    volumes:
+      - ./sicherung:/sicherung
+    networks: [ecamp]
+    init: true
+    # Jede Stunde nachsehen, ob die Kopie von heute schon da ist. Die letzten 7 bleiben.
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        while true; do
+          file="/sicherung/ecamp_$$(date +%F).dump"
+          if [ ! -e "$$file" ]; then
+            if pg_dump -h ecamp-db -U ecamp3 -d ecamp3 -F c -f "$$file.tmp"; then
+              mv "$$file.tmp" "$$file" && echo "Gesichert: $$file"
+              ls -1 /sicherung/ecamp_*.dump | sort -r | tail -n +8 | xargs -r rm --
+            else
+              rm -f "$$file.tmp"; echo "Sicherung misslungen, nächster Versuch in einer Stunde."
+            fi
+          fi
+          sleep 3600
+        done
+    restart: unless-stopped
+    logging: *log
+
+networks:
+  spiel:
+  # internal: kein Weg ins Internet.
+  bruecke:
+    internal: true
+  ecamp:
+    internal: true
+
+volumes:
+  ecamp-db:
+  ecamp-jwt:

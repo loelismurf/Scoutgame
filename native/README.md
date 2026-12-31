@@ -4,7 +4,7 @@ Rechnet die Landschaft mehr als zehnmal so schnell wie GDScript: Höhen, Bodensc
 Boden ([E-124](../documentation/architecture/entscheidungen.md)). Der Rest des Spiels bleibt GDScript.
 
 **Es geht auch ohne.** Fehlt die Bibliothek (anderes System) oder passt sie nicht zu den Skripten, rechnet das Spiel dasselbe mit
-GDScript. Die Welt sieht gleich aus, nur das Laden dauert länger. Zurzeit gibt es sie für Windows (64 Bit). Auf anderen Systemen schreibt
+GDScript. Die Welt sieht gleich aus, nur das Laden dauert länger. Es gibt sie für Windows und Linux (je 64 Bit, Intel und AMD). Auf anderen Systemen schreibt
 Godot beim Start «GDExtension … not found» ins Protokoll; das ist harmlos.
 
 Beim Exportieren legt Godot die Bibliothek neben die Exe. Beide gehören zusammen weitergegeben. In einem frischen Klon kennt Godot den Kern erst,
@@ -17,7 +17,7 @@ wenn man das Projekt einmal im Editor öffnet oder mit `--import` startet.
 | `src/gdextension_interface.h` | Schnittstelle von Godot 4.8, unverändert (MIT) |
 | `scoutcore.gdextension` | Sagt Godot, welche Datei zu welchem System gehört |
 | `bin/` | Die fertige Bibliothek. Sie liegt im Repository, damit niemand bauen muss, der nur spielen will |
-| `build.ps1` | Baut sie neu |
+| `build.ps1`, `linux.Dockerfile` | Bauen sie neu, für Windows und für Linux |
 | `../scripts/world/terrain/native_core.gd` | Ruft den Kern auf und beschreibt ihm die Landschaft |
 
 ## Eine Formel ändern
@@ -45,8 +45,12 @@ Mitte der Welt auch. Weiter draussen (`LandNoise.EXACT_FROM`) rechnet `exact_noi
 .\native\build.ps1
 ```
 
-Braucht die C++-Werkzeuge von Visual Studio (Arbeitslast «Desktopentwicklung mit C++»). Ein weiteres System braucht seinen eigenen Bau und
-eine Zeile in `scoutcore.gdextension`; am Quelltext ist dafür nur das Wort `__declspec(dllexport)` ganz unten in `godot_bridge.cpp` anzupassen.
+Braucht die C++-Werkzeuge von Visual Studio (Arbeitslast «Desktopentwicklung mit C++»). Für Linux (Docker Desktop muss laufen):
+```powershell
+docker build -f native/linux.Dockerfile --output native/bin native
+```
+Immer beide bauen, sonst rechnet der Server auf dem NAS etwas anderes als das Spiel. Ein weiteres System braucht seinen eigenen Bau und eine Zeile in
+`scoutcore.gdextension`. Vergleichen: [`--land-check`](../documentation/multiplayer/nas.md#prüfen-ob-server-und-spiel-dieselbe-welt-rechnen).
 
 **Neue Godot-Version:** Die langen Zahlen in `godot_bridge.cpp` sind Prüfsummen von Godot-Funktionen. Hat Godot eine davon geändert, schaltet
 sich der Kern ab, und der Test `test_library_is_there` meldet es. Neue Zahlen liefert `godot --dump-extension-api`, die neue Schnittstelle

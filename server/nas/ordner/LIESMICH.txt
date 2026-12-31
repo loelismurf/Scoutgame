@@ -1,0 +1,45 @@
+Scoutgame-Server für das NAS
+============================
+
+Dieser Ordner enthält alles: den Spielserver, den Lagerplaner (eCamp) und seine Datenbank. Das NAS lädt nichts aus dem Internet nach.
+
+Was das NAS braucht
+  - Docker mit «docker compose» (Synology: Paket «Container Manager», QNAP: «Container Station»)
+  - einen Intel- oder AMD-Prozessor (64 Bit), rund 1 GB freien Arbeitsspeicher und 3 GB Platz
+
+Einrichten
+  1. Den ganzen Ordner aufs NAS kopieren, zum Beispiel nach /volume1/docker/scoutgame. Die Datei «.env» gehört dazu (Dateien mit Punkt
+     am Anfang sind manchmal versteckt).
+  2. Auf dem NAS in der Konsole (SSH) «id» eingeben und die Zahlen bei uid und gid in der .env als PUID und PGID eintragen.
+  3. In den Ordner wechseln und starten:
+         cd /volume1/docker/scoutgame
+         sudo sh starten.sh
+     Das erste Mal dauert es einige Minuten, weil eCamp seine Datenbank einrichtet. Das Spiel läuft schon vorher.
+  4. Einladungscode anzeigen:
+         sudo docker compose logs spiel | grep Einladungscode
+
+Beitreten
+  Im Spiel «Gemeinsam spielen» wählen und die Adresse des NAS eingeben. Für Leute ausserhalb deines Heimnetzes am Router den
+  UDP-Port 24680 ans NAS weiterleiten. Mehr darf nicht offen sein: eCamp und die Datenbank sind absichtlich nur im Innern erreichbar.
+
+Alltag (immer im Ordner)
+  Läuft alles?         sudo docker compose ps          («ecamp-setup» fehlt hier, das ist richtig: Es richtet nur ein.)
+  Protokoll            sudo docker compose logs -f spiel
+  Anhalten             sudo docker compose stop        (der Server speichert zuerst)
+  Wieder starten       sudo docker compose up -d
+  Nach einem Neustart des NAS startet alles von selbst.
+
+Neue Version
+  Am PC neu bauen (tools/export/build_docker.ps1 -OnlyGame), die Datei abbilder/spiel.tar.gz aufs NAS kopieren, dort wieder
+  «sudo sh starten.sh». Spielstände bleiben. Server und Spiel müssen vom selben Stand sein.
+
+Daten und Sicherungen
+  spielstand/   alles aus dem Spiel, mit täglichen Sicherungen darin
+  sicherung/    jeden Tag eine Kopie der eCamp-Datenbank, die letzten 7
+  .env          Geheimnisse. Aufbewahren und nie weitergeben. Ohne sie kommt eCamp nicht mehr an seine Daten.
+  Diese drei gehören in die Sicherung des NAS.
+
+  Älteren Spielstand zurückholen (zuerst «sudo docker compose stop spiel»):
+         sudo docker compose run --rm spiel --list-backups
+         sudo docker compose run --rm spiel --restore=2026-12-26
+         sudo docker compose up -d

@@ -13,6 +13,7 @@
 #   -- --name=Name                Spielername (sonst der zuletzt im Menü eingegebene)
 #   -- --profile=Name             eigenes Profil (z. B. zwei Clients auf einem Rechner)
 #   -- --list-backups, --restore=JJJJ-MM-TT   Sicherungen zeigen oder zurückspielen (SaveCommands)
+#   -- --land-check               rechnet dieses System dieselbe Landschaft wie ein anderes? (LandCheck)
 class_name StartMenu
 extends Control
 
@@ -55,6 +56,8 @@ func _ready() -> void:
 # Beim Programmstart: Kommandozeile auswerten, sonst das Menü zeigen.
 func _start_program() -> void:
 	var exit_code: int = SaveCommands.run(OS.get_cmdline_user_args())
+	if exit_code == SaveCommands.NOTHING:
+		exit_code = LandCheck.run(OS.get_cmdline_user_args())
 	if exit_code != SaveCommands.NOTHING:
 		get_tree().quit(exit_code)
 		return

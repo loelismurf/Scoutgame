@@ -434,8 +434,14 @@ void deinitialize(void *, GDExtensionInitializationLevel level) {
 
 }  // namespace
 
+#ifdef _WIN32
+#define SCOUTCORE_EXPORT __declspec(dllexport)
+#else
+#define SCOUTCORE_EXPORT __attribute__((visibility("default")))
+#endif
+
 // Hier beginnt Godot (Name steht in scoutcore.gdextension).
-extern "C" __declspec(dllexport) GDExtensionBool scoutcore_init(GDExtensionInterfaceGetProcAddress get_proc_address,
+extern "C" SCOUTCORE_EXPORT GDExtensionBool scoutcore_init(GDExtensionInterfaceGetProcAddress get_proc_address,
 		GDExtensionClassLibraryPtr class_library, GDExtensionInitialization *initialization) {
 	get_proc = get_proc_address;
 	library = class_library;
