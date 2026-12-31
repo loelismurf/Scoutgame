@@ -1,0 +1,227 @@
+{
+ "erzaehler": {
+  "name": "Erzählstimme",
+  "type": "frau",
+  "description": "Female narrator, about 40 years old. Warm, calm alto voice, like someone reading a good adventure story aloud by a campfire. Clear and unhurried."
+ },
+ "npc_ayla": {
+  "name": "Ayla",
+  "type": "jugend_w",
+  "description": "Teenage girl, 16 years old. Bright, friendly, slightly husky voice. Dreamy and curious, relaxed pace."
+ },
+ "npc_luca": {
+  "name": "Luca",
+  "type": "jugend_m",
+  "description": "Teenage boy, 17 years old. Light young tenor voice, open, sporty and encouraging, natural pace."
+ },
+ "npc_eule": {
+  "name": "Margrit «Eule» Brunner",
+  "type": "frau",
+  "description": "Female, about 75 years old, a former scout leader. Warm, slightly cracked elderly woman's voice, higher pitch. Lively, mischievous and affectionate, with a smile in the voice."
+ },
+ "npc_rueegg": {
+  "name": "Förster Rüegg",
+  "type": "mann",
+  "description": "Male, about 60 years old, a forester from the Swiss mountains. Very deep, gravelly bass voice, low pitch. Calm and firm, a little stern but kind at heart."
+ },
+ "npc_vreni": {
+  "name": "Tante Vreni",
+  "type": "frau",
+  "description": "Female, about 80 years old, a caring great-aunt. Soft, round, gentle elderly voice, slow and very warm, motherly."
+ },
+ "npc_imhof": {
+  "name": "Frau Imhof",
+  "type": "frau",
+  "description": "Female, about 62 years old, village shopkeeper. Friendly, chatty, slightly nasal mezzo voice, a bit lonely, happy about every visitor."
+ },
+ "npc_gisler": {
+  "name": "Bäcker Gisler",
+  "type": "mann",
+  "description": "Male, about 50 years old, a baker who got up too early. Hoarse, grumbling baritone, short-tempered on the surface, big heart underneath."
+ },
+ "npc_gubler": {
+  "name": "Herr Gubler",
+  "type": "mann",
+  "description": "Male, about 65 years old, hotel owner. Dry, precise, elegant tenor-baritone, formal and business-like, slightly worried."
+ },
+ "npc_innkeeper": {
+  "name": "Wirt Zur Linde",
+  "type": "mann",
+  "description": "Male, about 45 years old, jovial innkeeper. Full, resonant, loud baritone, laughs easily, hearty and talkative."
+ },
+ "npc_boat_renter": {
+  "name": "Bootsverleiher",
+  "type": "mann",
+  "description": "Male, about 68 years old, weathered boatman at a lake. Rough, breathy low voice, laconic and slow, very relaxed."
+ },
+ "npc_station_master": {
+  "name": "Bahnhofvorstand",
+  "type": "mann",
+  "description": "Male, about 52 years old, railway station master. Crisp, upright baritone, exact articulation, dutiful with dry humour."
+ },
+ "npc_zbinden_father": {
+  "name": "Bauer Zbinden",
+  "type": "mann",
+  "description": "Male, about 40 years old, alpine farmer. Deep, low-pitched, sturdy baritone, relaxed, earthy and friendly."
+ },
+ "npc_zbinden_mother": {
+  "name": "Bäuerin Zbinden",
+  "type": "frau",
+  "description": "Female, about 37 years old, alpine farmer. Clear, strong, practical voice, sunny and calm, medium pitch."
+ },
+ "npc_zbinden_kid": {
+  "name": "Nino Zbinden",
+  "type": "kind",
+  "description": "Little boy, 9 years old. High, excited, slightly breathless child's voice, tells everything at once."
+ },
+ "npc_mia": {
+  "name": "Mia",
+  "type": "kind",
+  "description": "Real eight-year-old girl talking to a friend. Warm, casual, cheeky tone, medium-high voice with a little breath, uneven childlike rhythm, unpolished."
+ },
+ "npc_jonas": {
+  "name": "Jonas",
+  "type": "kind",
+  "description": "Boy, 10 years old. Careful, serious, thoughtful child's voice, a little lower and slower, polite."
+ },
+ "npc_noa": {
+  "name": "Noa",
+  "type": "kind",
+  "description": "Real eight-year-old girl talking to a friend. Warm, casual, cheeky tone, medium-high voice with a little breath, uneven childlike rhythm, unpolished. Second take."
+ },
+ "npc_zimt": {
+  "name": "Zimt",
+  "type": "jugend_w",
+  "description": "Young woman, 20 years old, leads a scout camp. Confident, warm, energetic lower female voice, humorous."
+ },
+ "npc_moos": {
+  "name": "Moos",
+  "type": "jugend_m",
+  "description": "Young man, 18 years old, camp cook. Cosy, slow, slightly deep and mumbling voice, easy-going, dry humour."
+ },
+ "npc_pixel": {
+  "name": "Pixel",
+  "type": "jugend_m",
+  "description": "Teenage boy, 16 years old, a tinkerer. Thin, quick, slightly nasal nerdy voice, deadpan and precise."
+ },
+ "npc_kiwi": {
+  "name": "Kiwi",
+  "type": "jugend_w",
+  "description": "Girl, 9 years old, recorded at home while chatting. Natural, relaxed everyday speech, soft slightly husky voice, medium pitch for a child, not acted, not cartoonish."
+ },
+ "npc_tinte": {
+  "name": "Tinte",
+  "type": "jugend_w",
+  "description": "Teenage girl, 16 years old, writes the camp diary. Cool, calm, low-key velvety voice, observant, slightly ironic."
+ },
+ "npc_lio": {
+  "name": "Lio",
+  "type": "kind",
+  "description": "Boy, 13 years old, new in the group. Uncertain young voice just about to break, friendly and a little shy."
+ },
+ "stallmeister": {
+  "name": "Stallmeister",
+  "type": "mann",
+  "description": "Male, about 48 years old, riding stable master. Smooth, soothing, deep voice as if calming a horse, patient and confident."
+ },
+ "dorf_alpladen": {
+  "name": "Senn",
+  "type": "mann",
+  "description": "Male, about 58 years old, alpine cheese maker. Throaty, weathered, slightly singing voice, friendly hermit."
+ },
+ "dorf_baeuerin": {
+  "name": "Bäuerin",
+  "type": "frau",
+  "description": "Female, about 45 years old, farmer. Lively, bright and rustic voice, welcoming, quick."
+ },
+ "dorf_bauer": {
+  "name": "Bauer",
+  "type": "mann",
+  "description": "Male, about 35 years old, farmer. Dry, light, slightly hoarse baritone, amused, always in a hurry."
+ },
+ "dorf_hofladen": {
+  "name": "Hofbäuerin",
+  "type": "frau",
+  "description": "Female, about 52 years old, runs a farm shop. Deep, rich, friendly alto voice, unhurried."
+ },
+ "dorf_kind": {
+  "name": "Dorfkind",
+  "type": "kind",
+  "description": "Child, 9 years old. Clear, bell-like, curious child's voice, open and direct."
+ },
+ "dorf_markt": {
+  "name": "Marktfahrer",
+  "type": "mann",
+  "description": "Male, about 44 years old, market trader. Bright, projecting, showman-like voice, persuasive and jolly."
+ },
+ "dorf_nachbar": {
+  "name": "Nachbar",
+  "type": "mann",
+  "description": "Male, about 55 years old, neighbour in the village. Mild, soft-spoken, slightly high tenor voice, kind and a bit reserved."
+ },
+ "dorf_wanderer": {
+  "name": "Wanderer",
+  "type": "frau",
+  "description": "Female, about 35 years old, long-distance hiker. Airy, relaxed, slightly rough voice, content and calm."
+ },
+ "wanderin_ursina": {
+  "name": "Wanderin Ursina",
+  "type": "frau",
+  "description": "Female, about 50 years old, hiker. Firm, sporty, clear voice, cheerful."
+ },
+ "hirt_mattia": {
+  "name": "Hirt Mattia",
+  "type": "mann",
+  "description": "Male, about 38 years old, shepherd. Very quiet, slow, deep voice, long pauses, gentle."
+ },
+ "kartografin_flurina": {
+  "name": "Kartografin Flurina",
+  "type": "frau",
+  "description": "Female, about 33 years old, map maker. Precise, clear adult voice of medium-low pitch, slightly fast, quietly enthusiastic about details."
+ },
+ "pilzkenner_beat": {
+  "name": "Pilzkenner Beat",
+  "type": "mann",
+  "description": "Male, about 63 years old, mushroom expert. Creaky, whispering, secretive voice, cunning and amused."
+ },
+ "malerin_seraina": {
+  "name": "Malerin Seraina",
+  "type": "frau",
+  "description": "Female, about 42 years old, painter. Dreamy, melodic, silky voice, slow and poetic."
+ },
+ "rover_gian": {
+  "name": "Rover Gian",
+  "type": "jugend_m",
+  "description": "Young man, 21 years old, scout rover. Relaxed, warm, youthful baritone, casual and cool."
+ },
+ "bergfuehrerin_leonie": {
+  "name": "Bergführerin Leonie",
+  "type": "frau",
+  "description": "Female, about 36 years old, mountain guide. Strong, husky, commanding voice, calm and reassuring."
+ },
+ "imker_reto": {
+  "name": "Imker Reto",
+  "type": "mann",
+  "description": "Male, about 57 years old, beekeeper. Humming, round, very friendly bass-baritone, slow and content."
+ },
+ "fotografin_nadja": {
+  "name": "Fotografin Nadja",
+  "type": "frau",
+  "description": "Female, about 29 years old, photographer. Quick, light, modern city voice, excited and spontaneous."
+ },
+ "botanikerin_corina": {
+  "name": "Botanikerin Corina",
+  "type": "frau",
+  "description": "Female, about 60 years old, botanist. Learned, slightly dry and thin voice, precise and kind."
+ },
+ "alt_pfadi_dachs": {
+  "name": "Alt-Pfadi «Dachs»",
+  "type": "mann",
+  "description": "Male, about 72 years old, former scout. Low, raspy old man's voice, jolly and unhurried, tells old stories."
+ },
+ "sternengucker_luzi": {
+  "name": "Sternengucker Luzi",
+  "type": "jugend_m",
+  "description": "Young man, 23 years old, stargazer. Soft, thoughtful, slightly high voice, fascinated and quiet."
+ }
+}

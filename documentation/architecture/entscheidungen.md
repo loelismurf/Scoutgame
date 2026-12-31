@@ -2175,3 +2175,20 @@ Vorlage für neue Einträge:
 - Alternativen: Quellcode aufs NAS und dort bauen (langsam, braucht Klon und Internet); nur den Spielserver in Docker und eCamp anderswo (zwei Dinge zu betreiben);
   auch ARM (erst, wenn ein solches NAS da ist).
 - Folgen: Nach jeder Änderung am Spiel `build_docker.ps1 -OnlyGame` und die Datei aufs NAS kopieren. Anleitung: [Server auf dem NAS](../multiplayer/nas.md).
+
+## E-171: Gesprochene Dialoge mit künstlichen Stimmen
+
+- Datum: 2026-12-31
+- Wunsch (Entwickler): Die Dialoge sollen vorgelesen werden, jede Figur mit eigener Stimme, vorerst nur Deutsch. Neue Figuren sollen automatisch dazukommen.
+- **Fertige Aufnahmen statt Stimmen des Betriebssystems:** Dort hängt der Klang vom Gerät ab, und es gibt nur wenige Stimmen (auf dem Entwickler-PC vier deutsche, keine
+  italienische).
+- **Sprachmodell auf dem eigenen Computer (Qwen3-TTS, Apache 2.0):** Eine Stimme entsteht aus einer Beschreibung in Worten. So gibt es beliebig viele, keine ahmt eine echte Person
+  nach, und kein Text verlässt den Computer. Im Spiel läuft kein Modell.
+- **Der angezeigte Absatz ist der Schlüssel,** wie bei den Übersetzungen (E-027). Quests, Figuren und Server mussten dafür nicht geändert werden.
+- **Automatisch:** `make_voices.py` findet neue Figuren und Texte selbst, ein Test erinnert daran.
+- **Schweizer Wörter vorgesprochen:** «Grüezi», «Sali», «Merci», «Rösti» und «Zvieri» las das Modell falsch. Der Entwickler hat sie vorgesprochen; das Modell übernimmt daraus nur die
+  Aussprache, und eine Lauterkennung (wav2vec2, Apache 2.0) wählt den besten von vielen Versuchen. Die Aufnahmen bleiben auf dem Computer. Verworfen: Chatterbox VC (wandelt eine Stimme
+  in eine andere um, verändert aber ü und ö); Modelle für Schweizerdeutsch (Lizenz, Zugang oder feste Stimmen passen nicht, und unsere Texte sind Hochdeutsch).
+- Alternativen: Azure (Schweizer Stimmen, aber Konto und Cloud); Piper (klein, aber wenige Stimmen, jede mit eigener Lizenz); Menschen aufnehmen (am schönsten, aber jede
+  Textänderung braucht eine neue Aufnahme; einzelne Dateien lassen sich später ersetzen).
+- Folgen: Wechselnde Teile wie Dorfnamen spricht die Stimme allgemein. Nach neuen Texten braucht es einen Computer mit Nvidia-Grafikkarte. Anleitung: [Stimmen](../gameplay/stimmen.md).

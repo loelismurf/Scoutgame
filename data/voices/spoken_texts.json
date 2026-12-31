@@ -1,0 +1,12 @@
+{
+ "Sali! In %s kommt selten jemand vorbei. Brauchst du Proviant?": "Sali! Hier kommt selten jemand vorbei. Brauchst du Proviant?",
+ "Willkommen in %s! Hast du den Weg gut gefunden?": "Willkommen bei uns! Hast du den Weg gut gefunden?",
+ "Hoi! Ich wohne in %s. Weisst du, wie man einen Kreuzbund macht?": "Hoi! Ich wohne hier. Weisst du, wie man einen Kreuzbund macht?",
+ "Schön, dass wieder einmal jemand nach %s kommt!": "Schön, dass wieder einmal jemand zu uns kommt!",
+ "Ich gehe von Dorf zu Dorf. %s gefällt mir besonders gut.": "Ich gehe von Dorf zu Dorf. Hier gefällt es mir besonders gut.",
+ "«{name}!», ruft die Eule in die Nacht.": "Die Eule ruft deinen Namen in die Nacht.",
+ "«{name}! {name}! {name}!», ruft die ganze Runde. Und der Wald ruft es zurück.": "Dreimal ruft die ganze Runde deinen Namen. Und der Wald ruft ihn zurück.",
+ "{giver} hat eine Nachricht für {wanderer}. Man trifft sich {beim_ort}, {richtung}.": "{giver} hat eine Nachricht, die du überbringen sollst. Man trifft sich an einem Ort im Tal.",
+ "{wanderer} wartet {beim_ort}, {richtung}, und weiss etwas über {fund}. Aber zuerst braucht {wanderer} deine Hilfe.": "{wanderer} wartet an einem Ort im Tal und weiss etwas über den Fund. Aber zuerst braucht {wanderer} deine Hilfe.",
+ "Im Dorf erzählt man sich, dass {wanderer} {beim_ort} etwas gesehen hat. {Ort} liegt {richtung}.": "Im Dorf erzählt man sich, dass {wanderer} an einem Ort im Tal etwas gesehen hat."
+}

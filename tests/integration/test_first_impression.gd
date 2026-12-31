@@ -99,7 +99,7 @@ func test_intro_runs_through_all_shots() -> void:
 	for index: int in ArrivalIntro.DATA.shots.size():
 		assert_eq(intro.current_shot(), index)
 		assert_false(ArrivalIntro.DATA.shots[index].text.is_empty())
-		intro._process(ArrivalIntro.DATA.shots[index].seconds)
+		intro._process(intro.current_seconds())
 	assert_signal_emitted(intro, "finished")
 
 

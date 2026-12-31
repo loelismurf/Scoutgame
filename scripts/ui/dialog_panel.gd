@@ -12,6 +12,8 @@ var _in_exam: bool = false
 # Eben richtig beantwortet: Die Erklärung bleibt stehen, bis man weitergeht.
 var _answered: KnowledgeData = null
 var _asked: KnowledgeData = null
+# Zuletzt gesprochene Frage oder Erklärung (Pfadi-Pass).
+var _spoken: String = ""
 
 
 func _ready() -> void:
@@ -23,6 +25,7 @@ func show_talk(talk: TalkResult) -> void:
 	_talk = talk
 	_in_exam = false
 	_answered = null
+	_spoken = ""
 	refresh()
 
 
@@ -35,6 +38,7 @@ func refresh() -> void:
 		_fill_exam()
 		return
 	add_content(make_label(InputNames.fill(_talk.text)))
+	_add_repeat_button()
 	for quest: QuestData in _talk.offers:
 		var button := Button.new()
 		button.text = tr("Aufgabe annehmen: %s") % quest.title
@@ -92,6 +96,7 @@ func _fill_exam() -> void:
 	if _answered != null:
 		add_content(make_label("✓ " + tr(_answered.answers[_answered.correct]), 18))
 		add_content(make_label(_answered.explanation))
+		_speak(_answered.explanation)
 		add_content(make_label(tr("%s unterschreibt in deinem Pfadi-Pass.") % tr(_talk.npc_name), 15))
 	var open: Array[KnowledgeData] = PassExam.open_questions(Client.get_state().progression, _talk.npc_id)
 	if _answered != null and not open.is_empty():
@@ -101,12 +106,31 @@ func _fill_exam() -> void:
 	elif not open.is_empty():
 		_asked = open[0]
 		add_content(make_label(_asked.question, 19))
+		_speak(_asked.question)
 		for index: int in _asked.answers.size():
 			_add_exam_button(tr(_asked.answers[index]), Client.answer.bind(_asked.id, index)).name = "Answer%d" % index
 		var page: HandbookPage = GameData.get_handbook_page_for(_asked.id)
 		if page != null:
 			_add_exam_button(tr("Im Pfadibüchlein nachlesen: %s") % tr(page.title), Events.handbook_requested.emit.bind(page.id)).flat = true
 	_add_exam_button(tr("Danke, das reicht für heute."), close_requested.emit)
+
+
+# Beim Pfadi-Pass spricht die Figur jede Frage und Erklärung einmal, auch wenn das Fenster neu gefüllt wird.
+func _speak(text: String) -> void:
+	if text != _spoken:
+		_spoken = text
+		Voices.say(_talk.npc_id, _talk.npc_name, text)
+
+
+func _add_repeat_button() -> void:
+	if Voices.clips_for(Voices.voice_of(_talk.npc_id, _talk.npc_name), _talk.text).is_empty() or not Voices.is_audible():
+		return
+	var repeat := Button.new()
+	repeat.name = "Repeat"
+	repeat.text = "Nochmals anhören"
+	repeat.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	repeat.pressed.connect(Voices.repeat)
+	add_content(repeat)
 
 
 func _add_exam_button(text: String, action: Callable) -> Button:

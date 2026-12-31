@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="VoiceConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/voice_config.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+pause_seconds = 0.45
+scene_rest_seconds = 1.0
+full_volume_distance = 6.0
+reach = 30.0
+mouth_height = 1.5
+sample_npc = "npc_eule"

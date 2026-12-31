@@ -33,6 +33,7 @@ Controls="*res://scripts/settings/controls.gd"
 Accessibility="*res://scripts/settings/accessibility.gd"
 InputMode="*res://scripts/settings/input_mode.gd"
 Sounds="*res://scripts/audio/sounds.gd"
+Voices="*res://scripts/audio/voices.gd"
 
 [display]
 

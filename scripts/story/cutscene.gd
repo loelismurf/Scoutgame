@@ -21,6 +21,7 @@ var _text: Label
 var _cover: ColorRect
 var _shot: int = -1
 var _time: float = 0.0
+var _seconds: float = 0.0
 var _is_over: bool = false
 
 
@@ -46,12 +47,12 @@ func _process(delta: float) -> void:
 		return
 	_time += delta
 	var shot: IntroShot = data.shots[_shot]
-	if _time >= shot.seconds:
+	if _time >= _seconds:
 		_next_shot()
 		return
-	_place_camera(shot, _time / shot.seconds)
+	_place_camera(shot, _time / _seconds)
 	# Weiche Blende am Anfang und am Ende jeder Einstellung (die letzte geht ohne Blende ins Spiel über).
-	var edge: float = minf(_time, INF if shot.ends_at_player else shot.seconds - _time)
+	var edge: float = minf(_time, INF if shot.ends_at_player else _seconds - _time)
 	_cover.color.a = 1.0 - clampf(edge / maxf(data.fade_seconds, 0.01), 0.0, 1.0)
 
 
@@ -60,6 +61,7 @@ func finish() -> void:
 	if _is_over:
 		return
 	_is_over = true
+	Voices.stop()
 	_player_camera().make_current()
 	Events.cutscene_toggled.emit(false)
 	finished.emit()
@@ -71,6 +73,11 @@ func current_shot() -> int:
 	return _shot
 
 
+## So lange bleibt die laufende Einstellung stehen (für Tests).
+func current_seconds() -> float:
+	return _seconds
+
+
 func _next_shot() -> void:
 	_shot += 1
 	_time = 0.0
@@ -79,6 +86,9 @@ func _next_shot() -> void:
 		return
 	var shot: IntroShot = data.shots[_shot]
 	_text.text = _fill(shot.text)
+	# Braucht die Erzählstimme länger als geplant, wartet das Bild auf sie.
+	var spoken: float = Voices.narrate(shot.text)
+	_seconds = maxf(shot.seconds, spoken + Voices.CONFIG.scene_rest_seconds) if spoken > 0.0 else shot.seconds
 	if not shot.sound.is_empty():
 		Sounds.play_at(shot.sound, _view(shot.to_target, shot.from_position).origin)
 	_place_camera(shot, 0.0)

@@ -16,7 +16,7 @@ const SOUNDS_DIR: String = "res://data/sounds/"
 const SETTINGS_PATH: String = "user://settings.cfg"
 const SECTION: String = "sound"
 ## Regler: Bus aus default_bus_layout.tres → Lautstärke beim ersten Start (0–1).
-const BUSES: Dictionary[StringName, float] = {&"Master": 0.8, &"Effects": 0.9, &"Ambience": 0.7, &"Music": 0.8, &"Interface": 0.7}
+const BUSES: Dictionary[StringName, float] = {&"Master": 0.8, &"Effects": 0.9, &"Ambience": 0.7, &"Music": 0.8, &"Interface": 0.7, &"Voices": 0.9}
 ## Unter Wasser klingt alles auf diesen Bussen dumpf (Tiefpass als erster Effekt des Busses).
 const MUFFLED_BUSES: Array[StringName] = [&"Effects", &"Ambience"]
 ## So viele Geräusche klingen höchstens gleichzeitig; weitere fallen weg.

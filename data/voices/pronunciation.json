@@ -1,0 +1,51 @@
+{
+ "Grüezi": {
+  "spellings": ["Grützi"],
+  "sounds": "(ɡ|k) (r|ɾ) (y|yː|ʏ|ø|œ|ɪ|uː) (t |d )?(ts|s|z) (z |s |ts )?iː?$",
+  "examples": [
+   {"file": "01.wav", "text": "Grüezi! Schön, dass hier draussen jemand vorbeikommt.", "from": 0.66, "to": 1.24},
+   {"file": "02.wav", "text": "Grüezi! Brauchst du Holz, dann fäll ruhig einen Baum.", "from": 0.6, "to": 1.16},
+   {"file": "03.wav", "text": "Grüezi! Hier oben auf der Sonnenegg gibt es immer etwas zu tun.", "from": 0.1, "to": 0.68},
+   {"file": "04.wav", "text": "Grüezi! Bei uns wächst das Gras fast schneller, als ich mähen kann.", "from": 0.5, "to": 1.08},
+   {"file": "05.wav", "text": "Grüezi im Hofladen. Alles frisch vom Feld.", "from": 0.44, "to": 0.98},
+   {"file": "06.wav", "text": "Grüezi im Reitstall! Hier findest du Pferde und alles für den Sattel.", "from": 0.18, "to": 0.78}
+  ]
+ },
+ "Sali": {
+  "spellings": ["Salli"],
+  "sounds": "(z|s) aː? l iː?$",
+  "examples": [
+   {"file": "07.wav", "text": "Sali! Hier kommt selten jemand vorbei. Brauchst du Proviant?", "from": 0.46, "to": 0.92}
+  ]
+ },
+ "Merci vielmal": {
+  "spellings": ["Merci vielmol", "Merssi vielmoll"],
+  "sounds": "m (ɛ|e|eː) (r|ɾ) s iː? f iː? l m (ɔ|o|oː)( l)?$",
+  "examples": [
+   {"file": "08.wav", "text": "Lauter gute, ich habe jeden angeschaut. Merci vielmal!", "from": 4.02, "to": 4.96}
+  ]
+ },
+ "merci": {
+  "spellings": ["merssi", "merci"],
+  "sounds": "m (ɛ|e|eː) (r|ɾ) s iː?$",
+  "examples": [
+   {"file": "09.wav", "text": "Der Weg ist wieder frei, merci! Hier ist dein Lohn von der Gemeinde.", "from": 2.72, "to": 3.2},
+   {"file": "10.wav", "text": "Alle Tiere sind versorgt, merci! Hier ist dein Lohn.", "from": 2.2, "to": 2.7}
+  ]
+ },
+ "Rösti": {
+  "spellings": ["Röhschti", "Röschti"],
+  "sounds": "(r|ɾ) (ø|œ|øː)( ø)? ʃ (t|d) iː?$",
+  "examples": [
+   {"file": "11.wav", "text": "Bei mir gibt es Rösti, Most und Neuigkeiten.", "from": 1.28, "to": 1.86}
+  ]
+ },
+ "Zvieri": {
+  "spellings": ["Zfieri", "Zvieri"],
+  "sounds": "(ts|t s) f (iː|i)( ə| ɜ| ɐ)? (r|ɾ) iː?$",
+  "examples": [
+   {"file": "12.wav", "text": "Beim Zvieri erzählt Rover Gian die ganze Geschichte.", "from": 0.56, "to": 1.1},
+   {"file": "13.wav", "text": "Zum Abschluss lädt Imker Reto zu einem Zvieri ein. Bring etwas mit!", "from": 3.24, "to": 3.72}
+  ]
+ }
+}

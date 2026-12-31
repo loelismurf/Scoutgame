@@ -9,6 +9,7 @@
 *.webp binary
 *.ogg binary
 *.wav binary
+*.flac binary
 *.glb binary
 *.blend binary
 *.ttf binary

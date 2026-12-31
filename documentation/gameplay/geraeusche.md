@@ -1,7 +1,7 @@
 # Geräusche
 
 Das Spiel hat 56 Geräusche aus 117 Klangdateien: Schritte je nach Boden, Schläge, Wasser, Tiere, Wetter, Fenster und Knöpfe.
-Alle sind mit einem eigenen Skript berechnet, es gibt keine fremden Aufnahmen (E-071).
+Alle sind mit einem eigenen Skript berechnet, es gibt keine fremden Aufnahmen (E-071). Gesprochene Dialoge: [Stimmen](stimmen.md).
 
 ## Schläge im Takt
 

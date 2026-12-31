@@ -1,10 +1,10 @@
-# Fenster «Ton»: Regler für Gesamtlautstärke, Effekte, Umgebung, Musik und Oberfläche.
+# Fenster «Ton»: Regler für Gesamtlautstärke, Stimmen, Effekte, Umgebung, Musik und Oberfläche. Stimmen auf 0 = niemand spricht.
 # Jede Änderung gilt sofort und wird gespeichert (Autoload Sounds, user://settings.cfg).
 class_name SoundPanel
 extends MenuPanel
 
 const ROWS: Dictionary[StringName, String] = {
-	&"Master": "Gesamt", &"Effects": "Schritte und Arbeit", &"Ambience": "Wind, Wasser und Tiere", &"Music": "Musik am Lagerfeuer", &"Interface": "Knöpfe und Meldungen",
+	&"Master": "Gesamt", &"Voices": "Stimmen", &"Effects": "Schritte und Arbeit", &"Ambience": "Wind, Wasser und Tiere", &"Music": "Musik am Lagerfeuer", &"Interface": "Knöpfe und Meldungen",
 }
 ## Dieses Geräusch zeigt beim Loslassen, wie laut es jetzt ist.
 const SAMPLES: Dictionary[StringName, StringName] = {
@@ -50,4 +50,7 @@ func _make_row(bus: StringName) -> Control:
 
 # Vogel und Axt klingen sonst an einem Ort in der Welt; hier spielt sie der Regler ohne Ort.
 func _play_sample(bus: StringName) -> void:
-	Sounds.play(SAMPLES[bus])
+	if bus == Voices.BUS:
+		Voices.play_sample()
+	else:
+		Sounds.play(SAMPLES[bus])

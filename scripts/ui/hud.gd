@@ -679,6 +679,7 @@ func close_panel() -> void:
 	if _is_talking:
 		_is_talking = false
 		Client.end_talk()
+		Voices.end_dialog()
 	_tell_open(closed, false)
 
 
@@ -742,6 +743,7 @@ func _on_message_requested(title: String, text: String) -> void:
 	_message_text.text = InputNames.fill(tr(text))
 	_message_panel.show()
 	_message_timer.start(message_duration)
+	Voices.tell(title, text)
 
 
 func _on_dialog_requested(talk: TalkResult) -> void:
@@ -750,6 +752,7 @@ func _on_dialog_requested(talk: TalkResult) -> void:
 		_message_panel.hide()
 	_dialog_panel.show_talk(talk)
 	open_panel(_dialog_panel)
+	Voices.say(talk.npc_id, talk.npc_name, talk.text)
 
 
 func _on_crafting_requested(station_id: String, station_name: String, source: Node) -> void:

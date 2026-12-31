@@ -1,0 +1,182 @@
+{
+ "alt_pfadi_dachs": {
+  "description": "Male, about 72 years old, former scout. Low, raspy old man's voice, jolly and unhurried, tells old stories.",
+  "text": "Grüezi! Schön, dass hier draussen jemand vorbeikommt. Ah, eine Pfadi! Allzeit bereit, nicht wahr?"
+ },
+ "bergfuehrerin_leonie": {
+  "description": "Female, about 36 years old, mountain guide. Strong, husky, commanding voice, calm and reassuring.",
+  "text": "Grüezi! Schön, dass hier draussen jemand vorbeikommt. Ah, eine Pfadi! Allzeit bereit, nicht wahr?"
+ },
+ "botanikerin_corina": {
+  "description": "Female, about 60 years old, botanist. Learned, slightly dry and thin voice, precise and kind.",
+  "text": "Grüezi! Schön, dass hier draussen jemand vorbeikommt. Ah, eine Pfadi! Allzeit bereit, nicht wahr?"
+ },
+ "dorf_alpladen": {
+  "description": "Male, about 58 years old, alpine cheese maker. Throaty, weathered, slightly singing voice, friendly hermit.",
+  "text": "Hier oben gibt es auch im Sommer Frost. Strickst du uns eine Wolldecke? Scheren darfst du die Schafe auf der Sonnenegg."
+ },
+ "dorf_baeuerin": {
+  "description": "Female, about 45 years old, farmer. Lively, bright and rustic voice, welcoming, quick.",
+  "text": "Heute Abend kommen die Pfadis aus der Umgebung ans Dorffeuer. Kannst du es vorbereiten und den Jüngeren einen Knoten zeigen?"
+ },
+ "dorf_bauer": {
+  "description": "Male, about 35 years old, farmer. Dry, light, slightly hoarse baritone, amused, always in a hurry.",
+  "text": "Grüezi! Bei uns wächst das Gras fast schneller, als ich mähen kann."
+ },
+ "dorf_hofladen": {
+  "description": "Female, about 52 years old, runs a farm shop. Deep, rich, friendly alto voice, unhurried.",
+  "text": "Schau dir unseren Trog an, voller Laub! So läuft das Wasser auf die Strasse. Hast du zwei Hände frei?"
+ },
+ "dorf_kind": {
+  "description": "Child, 9 years old. Clear, bell-like, curious child's voice, open and direct.",
+  "text": "Meine Schwester liest immer meine Zettel! Lernst du etwas mit Morsen oder Geheimschrift und zeigst es mir?"
+ },
+ "dorf_markt": {
+  "description": "Male, about 44 years old, market trader. Bright, projecting, showman-like voice, persuasive and jolly.",
+  "text": "Unser Postauto steht mit einem Platten im Hof. Nimmst du die Briefe mit ins nächste Dorf? Auf Knopfdruck siehst du, wo es liegt."
+ },
+ "dorf_nachbar": {
+  "description": "Male, about 55 years old, neighbour in the village. Mild, soft-spoken, slightly high tenor voice, kind and a bit reserved.",
+  "text": "Letzte Woche ist einer vom Velo gefallen, und alle standen nur da. Machst du am Übungsposten einen Kurs und erzählst uns davon?"
+ },
+ "dorf_wanderer": {
+  "description": "Female, about 35 years old, long-distance hiker. Airy, relaxed, slightly rough voice, content and calm.",
+  "text": "Ich will morgen in die Berge, aber mein Rucksack drückt, und die Wolken gefallen mir nicht. Machst du einen Kurs am Übungsposten und hilfst mir planen?"
+ },
+ "erzaehler": {
+  "description": "Female narrator, about 40 years old. Warm, calm alto voice, like someone reading a good adventure story aloud by a campfire. Clear and unhurried.",
+  "text": "Du schaust, dass die Kochstelle genug Holz hat. Du bist fürs Abwaschen zuständig."
+ },
+ "fotografin_nadja": {
+  "description": "Female, about 29 years old, photographer. Quick, light, modern city voice, excited and spontaneous.",
+  "text": "Grüezi! Schön, dass hier draussen jemand vorbeikommt. Ah, eine Pfadi! Allzeit bereit, nicht wahr?"
+ },
+ "hirt_mattia": {
+  "description": "Male, about 38 years old, shepherd. Very quiet, slow, deep voice, long pauses, gentle.",
+  "text": "Grüezi! Schön, dass hier draussen jemand vorbeikommt. Ah, eine Pfadi! Allzeit bereit, nicht wahr?"
+ },
+ "imker_reto": {
+  "description": "Male, about 57 years old, beekeeper. Humming, round, very friendly bass-baritone, slow and content.",
+  "text": "Grüezi! Schön, dass hier draussen jemand vorbeikommt. Ah, eine Pfadi! Allzeit bereit, nicht wahr?"
+ },
+ "kartografin_flurina": {
+  "description": "Female, about 33 years old, map maker. Precise, clear adult voice of medium-low pitch, slightly fast, quietly enthusiastic about details.",
+  "text": "Grüezi! Schön, dass hier draussen jemand vorbeikommt. Ah, eine Pfadi! Allzeit bereit, nicht wahr?"
+ },
+ "malerin_seraina": {
+  "description": "Female, about 42 years old, painter. Dreamy, melodic, silky voice, slow and poetic.",
+  "text": "Grüezi! Schön, dass hier draussen jemand vorbeikommt. Ah, eine Pfadi! Allzeit bereit, nicht wahr?"
+ },
+ "npc_ayla": {
+  "description": "Teenage girl, 16 years old. Bright, friendly, slightly husky voice. Dreamy and curious, relaxed pace.",
+  "text": "Ayla, freut mich! Ich koche im Lager – und ich kenne jeden Stern über dem Tannental."
+ },
+ "npc_boat_renter": {
+  "description": "Male, about 68 years old, weathered boatman at a lake. Rough, breathy low voice, laconic and slow, very relaxed.",
+  "text": "Bei Sonne sind alle Boote draussen. Schwimmweste nicht vergessen – auch wenn du gut schwimmst."
+ },
+ "npc_eule": {
+  "description": "Female, about 75 years old, a former scout leader. Warm, slightly cracked elderly woman's voice, higher pitch. Lively, mischievous and affectionate, with a smile in the voice.",
+  "text": "Ah, ein neues Gesicht im Falkennest! Wie heisst du schon wieder? Egal – Knoten vergesse ich nie."
+ },
+ "npc_gisler": {
+  "description": "Male, about 50 years old, a baker who got up too early. Hoarse, grumbling baritone, short-tempered on the surface, big heart underneath.",
+  "text": "Morgens um fünf ist die Welt noch in Ordnung. Willst du mal mithelfen?"
+ },
+ "npc_gubler": {
+  "description": "Male, about 65 years old, hotel owner. Dry, precise, elegant tenor-baritone, formal and business-like, slightly worried.",
+  "text": "Willkommen in Lindwil. Ein Dorf braucht Gäste – sonst schliesst bald auch der Laden."
+ },
+ "npc_imhof": {
+  "description": "Female, about 62 years old, village shopkeeper. Friendly, chatty, slightly nasal mezzo voice, a bit lonely, happy about every visitor.",
+  "text": "Grüessech! Im Dorfladen gibt es fast alles – und was es nicht gibt, braucht man nicht."
+ },
+ "npc_innkeeper": {
+  "description": "Male, about 45 years old, jovial innkeeper. Full, resonant, loud baritone, laughs easily, hearty and talkative.",
+  "text": "Bei mir gibt es Rösti, Most und Neuigkeiten. Die Neuigkeiten sind gratis."
+ },
+ "npc_jonas": {
+  "description": "Boy, 10 years old. Careful, serious, thoughtful child's voice, a little lower and slower, polite.",
+  "text": "Hallo. Ich heisse Jonas und habe eine Schnur dabei. Man weiss nie, wann man eine Schnur braucht."
+ },
+ "npc_kiwi": {
+  "description": "Girl, 9 years old, recorded at home while chatting. Natural, relaxed everyday speech, soft slightly husky voice, medium pitch for a child, not acted, not cartoonish.",
+  "text": "Hoi! Ich bin Mia. Wenn ich gross bin, werde ich Pfadi. Oder Pirat. Oder beides."
+ },
+ "npc_lio": {
+  "description": "Boy, 13 years old, new in the group. Uncertain young voice just about to break, friendly and a little shy.",
+  "text": "Hoi, ich bin Lio. Einen Pfadinamen habe ich noch nicht, ich bin erst seit letzter Woche hier. Mein Haus ist im Moment noch ein Zelt."
+ },
+ "npc_luca": {
+  "description": "Teenage boy, 17 years old. Light young tenor voice, open, sporty and encouraging, natural pace.",
+  "text": "Hoi! Ich bin Luca von der Abteilung Falkennest. Wenn du solo unterwegs bist: Du gehörst trotzdem zu uns!"
+ },
+ "npc_mia": {
+  "description": "Real eight-year-old girl talking to a friend. Warm, casual, cheeky tone, medium-high voice with a little breath, uneven childlike rhythm, unpolished.",
+  "text": "Hoi! Ich bin Mia. Wenn ich gross bin, werde ich Pfadi. Oder Pirat. Oder beides."
+ },
+ "npc_moos": {
+  "description": "Young man, 18 years old, camp cook. Cosy, slow, slightly deep and mumbling voice, easy-going, dry humour.",
+  "text": "Ich bin Moos. Wenn es irgendwo nach Zwiebeln riecht, bin ich nicht weit."
+ },
+ "npc_noa": {
+  "description": "Real eight-year-old girl talking to a friend. Warm, casual, cheeky tone, medium-high voice with a little breath, uneven childlike rhythm, unpolished. Second take.",
+  "text": "Hoi! Ich bin Mia. Wenn ich gross bin, werde ich Pfadi. Oder Pirat. Oder beides."
+ },
+ "npc_pixel": {
+  "description": "Teenage boy, 16 years old, a tinkerer. Thin, quick, slightly nasal nerdy voice, deadpan and precise.",
+  "text": "Pixel. Ich baue hier das vierte Haus. Das dritte war eigentlich ein Schrank, aber jetzt wohnt jemand darin."
+ },
+ "npc_rueegg": {
+  "description": "Male, about 60 years old, a forester from the Swiss mountains. Very deep, gravelly bass voice, low pitch. Calm and firm, a little stern but kind at heart.",
+  "text": "Grüezi! Brauchst du Holz, dann fäll ruhig einen Baum. Lass den Strunk stehen, dort wächst ein neuer nach."
+ },
+ "npc_station_master": {
+  "description": "Male, about 52 years old, railway station master. Crisp, upright baritone, exact articulation, dutiful with dry humour.",
+  "text": "Der Zug ist pünktlich. Fast immer. Vorsicht an der Perronkante! Du schaust nach Norden. Wo ist Osten?"
+ },
+ "npc_tinte": {
+  "description": "Teenage girl, 16 years old, writes the camp diary. Cool, calm, low-key velvety voice, observant, slightly ironic.",
+  "text": "Tinte. Ich schreibe auf, was in unseren Lagern passiert. Dich habe ich auch schon notiert."
+ },
+ "npc_vreni": {
+  "description": "Female, about 80 years old, a caring great-aunt. Soft, round, gentle elderly voice, slow and very warm, motherly.",
+  "text": "Da bist du ja! Fühl dich wie zu Hause – und wenn du Hunger hast: Bäcker Gisler hat den besten Zopf im Tal."
+ },
+ "npc_zbinden_father": {
+  "description": "Male, about 40 years old, alpine farmer. Deep, low-pitched, sturdy baritone, relaxed, earthy and friendly.",
+  "text": "Grüezi! Hier oben auf der Sonnenegg gibt es immer etwas zu tun. Hast du kräftige Hände?"
+ },
+ "npc_zbinden_kid": {
+  "description": "Little boy, 9 years old. High, excited, slightly breathless child's voice, tells everything at once.",
+  "text": "Hoi! Unsere Ziege kann Türen öffnen. Ehrlich! Darum haben wir jetzt einen Strick am Gatter."
+ },
+ "npc_zbinden_mother": {
+  "description": "Female, about 37 years old, alpine farmer. Clear, strong, practical voice, sunny and calm, medium pitch.",
+  "text": "Schön, dass du den Weg herauf gefunden hast. Der Käse reift, die Ziegen meckern – alles wie immer."
+ },
+ "npc_zimt": {
+  "description": "Young woman, 20 years old, leads a scout camp. Confident, warm, energetic lower female voice, humorous.",
+  "text": "Hoi! Ich bin Zimt, und das ist die Fuchsenrüti. Wir sind keine Abteilung, nur ein paar Leute mit viel Platz und noch mehr Ideen."
+ },
+ "pilzkenner_beat": {
+  "description": "Male, about 63 years old, mushroom expert. Creaky, whispering, secretive voice, cunning and amused.",
+  "text": "Grüezi! Schön, dass hier draussen jemand vorbeikommt. Ah, eine Pfadi! Allzeit bereit, nicht wahr?"
+ },
+ "rover_gian": {
+  "description": "Young man, 21 years old, scout rover. Relaxed, warm, youthful baritone, casual and cool.",
+  "text": "Grüezi! Schön, dass hier draussen jemand vorbeikommt. Ah, eine Pfadi! Allzeit bereit, nicht wahr?"
+ },
+ "stallmeister": {
+  "description": "Male, about 48 years old, riding stable master. Smooth, soothing, deep voice as if calming a horse, patient and confident.",
+  "text": "Grüezi im Reitstall! Hier findest du Pferde, Reitbeteiligungen und alles für den Sattel."
+ },
+ "sternengucker_luzi": {
+  "description": "Young man, 23 years old, stargazer. Soft, thoughtful, slightly high voice, fascinated and quiet.",
+  "text": "Grüezi! Schön, dass hier draussen jemand vorbeikommt. Ah, eine Pfadi! Allzeit bereit, nicht wahr?"
+ },
+ "wanderin_ursina": {
+  "description": "Female, about 50 years old, hiker. Firm, sporty, clear voice, cheerful.",
+  "text": "Grüezi! Schön, dass hier draussen jemand vorbeikommt. Ah, eine Pfadi! Allzeit bereit, nicht wahr?"
+ }
+}
