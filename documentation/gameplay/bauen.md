@@ -71,7 +71,7 @@ B → Baumenü → Bauplan wählen
       → Material weg, Gebäude steht, wird gespeichert und an alle geschickt
 ```
 
-**Abbauen (X):** Das ganze Material kommt in den Rucksack zurück.
+**Abbauen (X):** Das ganze Material kommt in den Rucksack zurück. Hat nicht alles Platz, bleibt der Bau stehen.
 
 - Eigene Bauten: der Besitzer.
 - Abteilungsbauten: nur die Abteilungsleitung (`can_dismantle`).

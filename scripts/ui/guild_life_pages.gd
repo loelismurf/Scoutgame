@@ -117,7 +117,7 @@ func _add_chest(box: Node, subgroup: Dictionary) -> void:
 	give.add_item(_panel.tr("Etwas hineinlegen …"))
 	var seen: Dictionary = {}
 	for slot: Dictionary in state.inventory.get_slots():
-		if not slot.is_empty() and not seen.has(slot["id"]):
+		if not slot.is_empty() and not seen.has(slot["id"]) and not GuildPanel._is_personal(slot["id"]):
 			seen[slot["id"]] = true
 			give.add_item(_panel.tr("%d × %s") % [state.inventory.count(slot["id"]), _panel.tr(GameData.get_item(slot["id"]).display_name)])
 			give.set_item_metadata(give.item_count - 1, slot["id"])

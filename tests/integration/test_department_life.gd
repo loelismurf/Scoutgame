@@ -124,6 +124,15 @@ func test_group_chest_goes_to_storage_when_dissolved() -> void:
 	assert_eq(int(_department.storage["holz"]), 4, "nichts geht verloren")
 
 
+func test_personal_items_stay_out_of_the_group_chest() -> void:
+	var id: String = _found_group()
+	_others[2].global_position = (_main.get_node("World/Interactables/DepartmentStorage") as Node3D).global_position
+	Server.get_state(2).inventory.add("sternenlaterne", 1)
+	assert_false(_life.request_chest(2, "sternenlaterne", 1).ok)
+	assert_eq(Server.get_state(2).inventory.count("sternenlaterne"), 1, "bleibt im Rucksack")
+	assert_true((_department.subgroups[id]["chest"] as Dictionary).is_empty())
+
+
 func test_calendar() -> void:
 	assert_false(_life.request_event(2, "Singabend", START_TIME - 1).ok, "nicht in der Vergangenheit")
 	assert_false(_life.request_event(2, "ruf 079 123 45 67 an", START_TIME + DAY).ok, "keine persönlichen Daten")

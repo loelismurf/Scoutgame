@@ -18,7 +18,8 @@ Konzept: [Vereinssystem 5.2–5.5](../konzept/04-vereinssystem.md). Entscheidung
   das Materiallager auf der Wiese, der Platz auf der Wiese wird frei. Das Material kommt mit. Bauten auf der Wiese bleiben stehen, bis man sie
   abbaut; so lange kann keine andere Abteilung den Platz wählen. Ältere Spielstände ziehen von selbst um.
 - **Materiallager:** einlagern darf jedes Mitglied; entnehmen bis zum Tageslimit, Materialverantwortliche
-  unbegrenzt. Jede Entnahme steht im Protokoll.
+  unbegrenzt. Jede Entnahme steht im Protokoll. Was nur einer Person gehört (Sternenlaterne, Krawatte …), nehmen Lager und Gruppenkiste nicht an
+  → [Schenken und Tauschen](schenken-und-tauschen.md).
 - **Vereinskiste:** Zugang zum gleichen Lager auf dem eigenen Materiallagerplatz und neben dem Gartentor des Pfadiheims (`club_chest.gd`). Nur Mitglieder
   können sie öffnen.
 - **Materiallagerplatz:** Abteilungs- oder Stufenleitung wählt ihn am Schild des Platzes. Danach weht dort der Wimpel
@@ -80,6 +81,7 @@ Konzept: [Vereinssystem 5.2–5.5](../konzept/04-vereinssystem.md). Entscheidung
 | Zwei Änderungen gleichzeitig | Rollen und Einstellungen tragen die Versionsnummer mit; ist sie veraltet, lehnt der Server ab |
 
 Wer nicht abstimmt, wird nicht gezählt. Eine Wahl endet, wenn alle abgestimmt haben oder die Frist vorbei ist.
+Wer während der Wahl austritt oder entfernt wird, wählt nicht mehr mit; eine schon abgegebene Stimme zählt dann nicht.
 
 ## Technik
 

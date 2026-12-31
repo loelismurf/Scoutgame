@@ -223,6 +223,8 @@ func _deposit(player_id: int, plot: HomePlot, item_id: String) -> RequestResult:
 	var amount: int = inventory.count(item_id)
 	if item == null or amount <= 0:
 		return _fail(player_id, "So viel hast du nicht dabei.")
+	if item.is_personal:
+		return _server.refuse_personal(player_id, item)
 	inventory.remove(item_id, amount)
 	_put_in_store(plot, {item_id: amount})
 	_server.building_changed.emit(plot)

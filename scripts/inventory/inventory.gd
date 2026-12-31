@@ -42,7 +42,7 @@ func get_slots() -> Array[Dictionary]:
 func count(item_id: String) -> int:
 	var total: int = 0
 	for slot: Dictionary in _slots:
-		if slot.get("id", "") == item_id:
+		if slot.get("id") == item_id:  # ohne Ersatzwert: Sonst zählte ein leerer Platz bei der Frage nach «»
 			total += slot["count"] as int
 	return total
 
@@ -152,11 +152,16 @@ func remove(item_id: String, amount: int) -> bool:
 	return true
 
 
-## Passen alle diese Gegenstände (z. B. eine Belohnung) gleichzeitig hinein?
-## Prüft grob pro Art; für die kleinen Mengen im Prototyp ausreichend.
-func can_add_all(amounts: Array[ItemAmount]) -> bool:
+## Passen alle diese Gegenstände (z. B. zurückgegebenes Material) zusammen hinein, nachdem «without» (z. B. Zutaten) weg ist?
+## Probiert es mit einer Kopie aus: Zwei Arten brauchen zwei freie Plätze.
+func can_add_all(amounts: Array[ItemAmount], without: Array[ItemAmount] = []) -> bool:
+	var trial := Inventory.new(get_slot_count())
+	trial.load_from_dict(to_dict())
+	for entry: ItemAmount in without:
+		if not trial.remove(entry.item.id, entry.amount):
+			return false
 	for entry: ItemAmount in amounts:
-		if not can_add(entry.item.id, entry.amount):
+		if not trial.add(entry.item.id, entry.amount):
 			return false
 	return true
 

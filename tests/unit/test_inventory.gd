@@ -42,8 +42,26 @@ func test_add_is_all_or_nothing() -> void:
 	assert_true(_inventory.add("holz", 99))
 
 
+func test_can_add_all_counts_the_places_together() -> void:
+	_inventory.add("stein", 99)
+	_inventory.add("fasern", 99)
+	assert_true(_inventory.can_add_all([_amount("holz", 6)]))
+	assert_false(_inventory.can_add_all([_amount("holz", 6), _amount("bretter", 2)]), "zwei Arten, aber nur ein freier Platz")
+	assert_true(_inventory.can_add_all([_amount("holz", 6), _amount("bretter", 2)], [_amount("stein", 99)]), "die Steine gehen dafür weg")
+	assert_eq(_inventory.get_totals(), {"stein": 99, "fasern": 99} as Dictionary[String, int], "Nachsehen ändert nichts")
+
+
+func _amount(item_id: String, count: int) -> ItemAmount:
+	var entry := ItemAmount.new()
+	entry.item = GameData.get_item(item_id)
+	entry.amount = count
+	return entry
+
+
 func test_unknown_item_is_rejected() -> void:
 	assert_false(_inventory.add("gibt_es_nicht", 1))
+	assert_eq(_inventory.count(""), 0, "leere Plätze zählen nicht")
+	assert_false(_inventory.remove("", 1))
 
 
 func test_zero_or_negative_amount_is_rejected() -> void:

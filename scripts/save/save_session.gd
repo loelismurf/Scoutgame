@@ -658,9 +658,9 @@ func flush_journal() -> void:
 		return
 	var changed_buildings: Array[Dictionary] = []
 	for object_id: String in _changed_buildings:
-		var instance: Node3D = _changed_buildings[object_id]
-		if is_instance_valid(instance) and instance.is_inside_tree():
-			changed_buildings.append(Server.describe_building(instance))
+		# Erst prüfen, dann zuweisen: Während gespeichert wurde, kann der Bau verschwunden sein, und ein gelöschtes Objekt bricht hier ab.
+		if is_instance_valid(_changed_buildings[object_id]) and (_changed_buildings[object_id] as Node3D).is_inside_tree():
+			changed_buildings.append(Server.describe_building(_changed_buildings[object_id]))
 	var departments: Dictionary = {}
 	for department_id: String in _dirty_departments:
 		var department: Department = Server.departments.get_department(department_id)

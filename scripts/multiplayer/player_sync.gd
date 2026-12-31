@@ -177,7 +177,7 @@ func accept_position(peer_id: int, new_position: WorldPosition, yaw: float = NAN
 			_correct_position.rpc_id(peer_id, (entry["position"] as WorldPosition).pack())
 		return false
 	entry["position"] = new_position
-	if not is_nan(yaw):
+	if is_finite(yaw):
 		entry["yaw"] = yaw
 	entry["time"] = now
 	if not entry.get("seen", false):

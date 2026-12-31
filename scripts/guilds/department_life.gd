@@ -40,13 +40,13 @@ func request_found_subgroup(player_id: int, settings: Dictionary) -> RequestResu
 		return _fail(player_id, _tr("Du bist schon in einer Kleingruppe."))
 	if department.subgroups.size() >= _config().max_subgroups:
 		return _fail(player_id, _tr("Mehr als %d Kleingruppen gehen nicht.") % _config().max_subgroups)
-	var name: String = String(settings.get("name", "")).strip_edges()
+	var name: String = str(settings.get("name", "")).strip_edges()
 	var problem: String = TextFilter.name_problem(name, _config().name_min_length, _config().name_max_length)
 	for other: Dictionary in department.subgroups.values():
 		if String(other["name"]).to_lower() == name.to_lower():
 			problem = _tr("Diesen Namen gibt es schon.")
 	var parts: LogoParts = GameData.logo_parts
-	if problem.is_empty() and (not String(settings.get("term", "")) in _config().subgroup_terms
+	if problem.is_empty() and (not str(settings.get("term", "")) in _config().subgroup_terms
 			or not DepartmentRegistry._index_ok(settings.get("symbol"), parts.symbols.size())
 			or not DepartmentRegistry._index_ok(settings.get("color"), parts.colors.size())):
 		problem = _tr("Bitte Art, Symbol und Farbe wählen.")
@@ -134,11 +134,14 @@ func request_chest(player_id: int, item_id: String, amount: int) -> RequestResul
 		return _fail(player_id, _tr("Die Gruppenkiste steht beim Materiallager."))
 	var inventory: Inventory = _server.get_state(player_id).inventory
 	var chest: Dictionary = department.subgroups[subgroup_id]["chest"]
-	if GameData.get_item(item_id) == null or amount == 0:
+	var item: ItemData = GameData.get_item(item_id)
+	if item == null or amount == 0:
 		return RequestResult.failure(_tr("So viel hast du nicht dabei."))
 	if amount > 0:
 		if not inventory.has(item_id, amount):
 			return _fail(player_id, _tr("So viel hast du nicht dabei."))
+		if item.is_personal:
+			return _server.refuse_personal(player_id, item)
 		inventory.remove(item_id, amount)
 	else:
 		if int(chest.get(item_id, 0)) < -amount:

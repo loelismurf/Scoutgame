@@ -101,6 +101,26 @@ func test_saving_in_the_background_loses_nothing() -> void:
 	assert_true(_session().finish_saving(), "läuft nichts, ist nichts zu tun")
 
 
+## Ein Bau ändert sich und verschwindet, während der Thread schreibt: Das Journal läuft danach weiter.
+func test_building_that_vanishes_while_saving_does_not_stop_the_journal() -> void:
+	await _start()
+	var key: String = _session().resolve_account("")["access_key"]
+	_join(key)
+	var building := Node3D.new()
+	building.set_meta(&"object_id", "bau_weg")
+	add_child(building)
+	_session().save_in_background()
+	Server.building_changed.emit(building)
+	building.free()
+	assert_true(_session().finish_saving())
+	await _give_wood(GUEST, 4)
+	await _crash()
+
+	await _start()
+	_join(key)
+	assert_eq(_guest_wood(), 4, "steht im Journal")
+
+
 ## Kommt oder geht jemand, während der Thread schreibt, wartet das Spiel kurz, und beide Stände stimmen.
 func test_joining_and_leaving_while_saving() -> void:
 	await _start()

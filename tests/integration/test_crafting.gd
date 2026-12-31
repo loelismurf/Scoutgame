@@ -115,6 +115,18 @@ func test_wool_becomes_yarn_and_a_blanket_at_the_sewing_table() -> void:
 	assert_eq(_inventory.count("garn"), 1, "zwei gesponnen, eines verstrickt")
 
 
+func test_used_up_ingredients_make_room_for_the_result() -> void:
+	_inventory.add("wolle", 2)
+	while _inventory.add("stein", GameData.get_item("stein").max_stack):
+		pass
+	await _stand_at(_main.get_node("World/Interactables/Naehtisch"))
+	assert_false(Server.request_craft(PLAYER_ID, "garn").ok, "kein Platz: Es bleibt Wolle übrig")
+	assert_eq(_inventory.count("wolle"), 2, "abgelehnt kostet nichts")
+	_inventory.remove("wolle", 1)
+	assert_true(Server.request_craft(PLAYER_ID, "garn").ok, "die letzte Wolle macht ihren Platz frei")
+	assert_eq(_inventory.count("garn"), 2)
+
+
 func test_mushrooms_and_herbs_grow_in_the_landscape() -> void:
 	var world := _main.get_node("World") as GameWorld
 	var field: HarvestField = world.get_node("Harvest")

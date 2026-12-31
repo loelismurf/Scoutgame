@@ -367,10 +367,16 @@ func _show_storage(department: Department) -> void:
 	var backpack: Dictionary = {}
 	var state: PlayerState = Client.get_state()
 	for slot: Dictionary in state.inventory.get_slots():
-		if not slot.is_empty():
+		if not slot.is_empty() and not _is_personal(slot["id"]):
 			backpack[slot["id"]] = state.inventory.count(slot["id"])
 	columns.add_child(_item_column(tr("Im Rucksack"), backpack, "deposit", tr("Einlagern")))
 	add_content(columns)
+
+
+# Dinge, die einer Person gehören, nimmt kein Lager der Abteilung an. Darum stehen sie dort gar nicht zur Wahl.
+static func _is_personal(item_id: String) -> bool:
+	var item: ItemData = GameData.get_item(item_id)
+	return item != null and item.is_personal
 
 
 # Solange es kein Pfadiheim gibt: Was dafür schon beisammen ist.

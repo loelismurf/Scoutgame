@@ -85,6 +85,14 @@ func test_guest_plays_at_home_while_the_host_is_far_away() -> void:
 		"der Sprung zum Host wird nicht geglaubt")
 
 
+# Eine unendliche Blickrichtung (veränderte App) darf weder zu den anderen noch in den Spielstand.
+func test_infinite_yaw_is_ignored() -> void:
+	_sync.server_add_player(GUEST, "Dachs", "")
+	_sync.server_teleport(GUEST, _at(1.8, 9.8), 0.5)
+	assert_true(_sync.accept_position(GUEST, _at(1.8, 9.8), INF))
+	assert_almost_eq(float(_sync._joined[GUEST]["yaw"]), 0.5, 0.001)
+
+
 func test_teleporting_guest_gets_nothing() -> void:
 	_sync.server_add_player(GUEST, "Dachs", "")
 	var at_stones := _ground(19, -17)  # 30 m vom Startplatz, sofort gemeldet

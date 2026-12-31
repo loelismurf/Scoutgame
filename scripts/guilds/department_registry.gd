@@ -194,7 +194,7 @@ func request_found(player_id: int, settings: Dictionary) -> RequestResult:
 		return _fail(player_id, TranslationServer.translate("Eine Abteilung gründen kannst du nach Kapitel %d der Geschichte.") % config().found_after_chapter)
 	if of_account(state.account_id) != null:
 		return _fail(player_id, TranslationServer.translate("Du bist schon in einer Abteilung."))
-	var name: String = String(settings.get("name", "")).strip_edges()
+	var name: String = str(settings.get("name", "")).strip_edges()
 	var problem: String = TextFilter.name_problem(name, config().name_min_length, config().name_max_length)
 	if problem.is_empty() and is_name_taken(name):
 		problem = TranslationServer.translate("Diesen Namen gibt es schon.")
@@ -293,8 +293,7 @@ func request_leave(player_id: int) -> RequestResult:
 	_log(department, TranslationServer.translate("%s ist ausgetreten.") % department.member_name(account_id))
 	department.members.erase(account_id)
 	life.forget_member(department, account_id)
-	department.election.get("voters", []).erase(account_id)
-	_apply_rules(department)
+	_forget_voter(department, account_id)
 	_changed(department)
 	return RequestResult.success()
 
@@ -322,7 +321,15 @@ func remove_member(department: Department, account_id: String, reason: String) -
 	department.members.erase(account_id)
 	department.removals.append(now())
 	life.forget_member(department, account_id)
+	_forget_voter(department, account_id)
 	_changed(department)
+
+
+# Wer nicht mehr dabei ist, wählt auch nicht mehr mit. Haben alle anderen schon abgestimmt, ist die Wahl damit zu Ende.
+func _forget_voter(department: Department, account_id: String) -> void:
+	department.election.get("voters", []).erase(account_id)
+	department.election.get("votes", {}).erase(account_id)
+	_apply_rules(department)
 
 
 # --------------------------------------------------------------------------------------------
@@ -366,7 +373,9 @@ func request_update_settings(player_id: int, seen_version: int, settings: Dictio
 
 func _settings_problem(settings: Dictionary) -> String:
 	var parts: LogoParts = GameData.logo_parts
-	var description: String = String(settings.get("description", ""))
+	if not settings.get("description", "") is String or not settings.get("focus", "") is String or not settings.get("open", true) is bool:
+		return TranslationServer.translate("Ungültige Anfrage.")
+	var description: String = settings.get("description", "")
 	if description.length() > config().description_max_length:
 		return TranslationServer.translate("Die Beschreibung ist zu lang.")
 	var problem: String = TextFilter.text_problem(description)
@@ -430,6 +439,8 @@ func request_deposit(player_id: int, item_id: String, amount: int) -> RequestRes
 	var item: ItemData = GameData.get_item(item_id)
 	if item == null or amount <= 0 or not state.inventory.has(item_id, amount):
 		return _fail(player_id, TranslationServer.translate("So viel hast du nicht dabei."))
+	if item.is_personal:
+		return _server.refuse_personal(player_id, item)
 	state.inventory.remove(item_id, amount)
 	department.storage[item_id] = int(department.storage.get(item_id, 0)) + amount
 	_log(department, TranslationServer.translate("%s lagert %d %s ein.") % [_server.display_name_of(player_id), amount, item.display_name])

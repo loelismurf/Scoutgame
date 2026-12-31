@@ -104,6 +104,32 @@ func test_group_invite_answer_and_leave() -> void:
 	assert_false(Server.groups.is_grouped(ME), "Allein ist keine Gruppe")
 
 
+# Eine alte Einladung darf einen nicht aus der eigenen Gruppe werfen, wenn die andere inzwischen voll ist.
+func test_full_group_does_not_cost_the_own_group() -> void:
+	assert_true(Server.groups.request_invite(ME, FRIEND).ok)
+	assert_true(Server.groups.request_invite(FRIEND, OTHER).ok)
+	assert_true(Server.groups.request_answer(OTHER, true).ok)
+	var others: Array[int] = [ME]
+	for player_id: int in range(20, 20 + GameData.groups.max_size - 1):
+		others.append(player_id)
+	Server.groups._groups[99] = others
+	for player_id: int in others:
+		Server.groups._group_of[player_id] = 99
+	assert_false(Server.groups.request_answer(FRIEND, true).ok, "Die Gruppe ist inzwischen voll")
+	assert_eq(Server.groups.members_of(FRIEND).size(), 2, "Dachs ist noch bei Eule")
+
+
+# Beide laden sich gegenseitig ein: Wer danach noch die zweite Einladung annimmt, bleibt einfach dabei.
+func test_answering_an_invite_from_the_own_group_changes_nothing() -> void:
+	assert_true(Server.groups.request_invite(ME, FRIEND).ok)
+	assert_true(Server.groups.request_invite(FRIEND, ME).ok)
+	assert_true(Server.groups.request_answer(ME, true).ok)
+	watch_signals(Server)
+	assert_true(Server.groups.request_answer(FRIEND, true).ok)
+	assert_signal_not_emitted(Server, "player_notified", "niemand verlässt die Gruppe")
+	assert_eq(Server.groups.members_of(ME).size(), 2)
+
+
 func test_invite_needs_nearby_player() -> void:
 	await _place(OTHER, Vector3(10, 0, 80))
 	assert_false(Server.groups.request_invite(ME, OTHER).ok)

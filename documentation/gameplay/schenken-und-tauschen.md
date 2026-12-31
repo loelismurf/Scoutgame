@@ -12,6 +12,7 @@ Gruppenfenster (Taste K, mit Touch «Menü → Gruppe»), Abschnitt «In der Nä
   Getauscht wird, wenn beide einverstanden sind. **Jede Änderung löscht beide Zusagen.** Fenster zu oder weggehen beendet den Tausch.
 - **Batzen** kann man weder schenken noch tauschen. Es gibt keinen Markt.
 - **Was nur dir gehört**, taucht im Fenster nicht auf: Lagerbuch, alte Karte, Eules Halstuch, Sternenlaterne, Krawatte und Rondo.
+  Auch Materiallager, Gruppenkiste und der Vorrat im Heim nehmen diese Dinge nicht an, sonst könnte sie dort jemand anderes herausnehmen.
 - Hat jemand keinen Platz im Rucksack, passiert nichts, und beide erfahren es.
 - Wer jemandem **zum ersten Mal** etwas schenkt, bekommt etwas Erfahrung in Teamfähigkeit. Pro Person einmal, damit niemand Holz im Kreis
   herumreicht.

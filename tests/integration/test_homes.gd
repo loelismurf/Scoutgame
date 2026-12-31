@@ -292,6 +292,11 @@ func test_8c_club_chest_takes_material_and_batzen() -> void:
 	assert_false(Server.departments.request_donate(ME, -5).ok, "nichts herausnehmen")
 	state.inventory.add("stein", 5)
 	assert_true(Server.departments.request_deposit(ME, "stein", 5).ok, str(_messages.slice(-1)))
+	state.inventory.add("sternenlaterne", 1)
+	assert_false(Server.homes.request_action(ME, "deposit", _plot, "sternenlaterne").ok, "gehört nur dieser Person")
+	assert_eq(state.inventory.count("sternenlaterne"), 1)
+	state.inventory.add("stein", 1)
+	assert_true(Server.homes.request_action(ME, "deposit", _plot, "stein").ok, "Baumaterial geht")
 	await _go(_plot.global_position + Vector3(80, 0, 0))
 	assert_false(Server.departments.request_donate(ME, 1).ok, "nicht aus der Ferne")
 

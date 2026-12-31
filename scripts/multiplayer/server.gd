@@ -189,6 +189,7 @@ func remove_player(player_id: int) -> void:
 	_player_nodes.erase(player_id)
 	_last_hits.erase(player_id)
 	_last_villages.erase(player_id)
+	_knot_exams.erase(player_id)
 	_states.erase(player_id)
 
 
@@ -341,6 +342,7 @@ func reset() -> void:
 	_states.clear()
 	_last_hits.clear()
 	_last_villages.clear()
+	_knot_exams.clear()
 	_player_nodes.clear()
 	departments.clear()
 	groups.clear()
@@ -982,7 +984,7 @@ func request_craft(player_id: int, recipe_id: String) -> RequestResult:
 		return _fail(player_id, tr("Dafür brauchst du %s.") % GameData.skill_text(recipe.required_skill, recipe.required_level))
 	if not state.inventory.has_all(recipe.ingredients):
 		return _fail(player_id, "Dir fehlt Material.")
-	if not state.inventory.can_add(recipe.result.item.id, recipe.result.amount):
+	if not state.inventory.can_add_all([recipe.result], recipe.ingredients):
 		return _fail(player_id, "Dein Rucksack ist voll.")
 	for ingredient: ItemAmount in recipe.ingredients:
 		state.inventory.remove(ingredient.item.id, ingredient.amount)
@@ -1712,3 +1714,8 @@ func _notify(player_id: int, text: String) -> void:
 func _fail(player_id: int, text: String) -> RequestResult:
 	_notify(player_id, text)
 	return RequestResult.failure(text)
+
+
+## Was einer Person gehört (ItemData.is_personal), gibt sie nicht weg: weder als Geschenk noch in ein Lager der Abteilung.
+func refuse_personal(player_id: int, item: ItemData) -> RequestResult:
+	return _fail(player_id, tr("%s gehört zu dir. Das kannst du nicht weggeben.") % tr(item.display_name))

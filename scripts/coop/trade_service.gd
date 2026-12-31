@@ -216,7 +216,7 @@ func _check_item(player_id: int, item_id: String, amount: int) -> RequestResult:
 	if item == null or amount <= 0:
 		return RequestResult.failure(_tr("Das geht nicht."))
 	if item.is_personal:
-		return _server._fail(player_id, _tr("%s gehört zu dir. Das kannst du nicht weggeben.") % _tr(item.display_name))
+		return _server.refuse_personal(player_id, item)
 	if not _server.get_state(player_id).inventory.has(item_id, amount):
 		return _server._fail(player_id, _tr("So viel hast du nicht dabei."))
 	return null

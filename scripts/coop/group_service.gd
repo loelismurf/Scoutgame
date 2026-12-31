@@ -105,11 +105,14 @@ func request_answer(player_id: int, accept: bool) -> RequestResult:
 	if not accept or _server.get_state(inviter) == null:
 		_changed([player_id, inviter])
 		return RequestResult.success()
-	if is_grouped(player_id):
-		_leave(player_id)
+	if inviter in members_of(player_id):  # inzwischen schon zusammen
+		_changed([player_id])
+		return RequestResult.success()
 	if members_of(inviter).size() >= config().max_size:
 		_changed([player_id, inviter])
 		return _server._fail(player_id, TranslationServer.translate("Die Gruppe ist inzwischen voll."))
+	if is_grouped(player_id):  # erst jetzt: Eine volle Gruppe darf einen nicht die eigene kosten
+		_leave(player_id)
 	if not is_grouped(inviter):
 		_groups[_next_group_id] = [inviter]
 		_group_of[inviter] = _next_group_id

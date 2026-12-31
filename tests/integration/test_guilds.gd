@@ -102,6 +102,18 @@ func test_found_rules() -> void:
 	assert_false(Server.departments.request_found(LEADER, _settings("Zweite")).ok, "nur eine Abteilung pro Person")
 
 
+# Eine veränderte App kann alles schicken. Der Server lehnt es ab, statt mittendrin abzubrechen.
+func test_settings_of_the_wrong_type_are_refused() -> void:
+	for wrong: Dictionary in [{"name": 5}, {"name": ["a"]}, {"description": 7}, {"focus": {}}, {"open": []}, {"logo": 1}, {"tie_colors": "a"}]:
+		assert_false(Server.departments.request_found(LEADER, _settings("Pfadi Bergfalken").merged(wrong, true)).ok, str(wrong))
+	var department: Department = _found()
+	for wrong: Dictionary in [{"description": 7}, {"focus": 1}, {"open": []}]:
+		assert_false(Server.departments.request_update_settings(LEADER, department.version, wrong).ok, str(wrong))
+	for wrong: Dictionary in [{"name": 5}, {"term": []}, {"symbol": "x"}]:
+		var settings: Dictionary = {"name": "Adler", "term": "Fähnli", "symbol": 1, "color": 2}
+		assert_false(Server.departments.life.request_found_subgroup(LEADER, settings.merged(wrong, true)).ok, str(wrong))
+
+
 func test_join_open_and_on_request() -> void:
 	var department: Department = _found("Pfadi Wolfsberg", false)
 	assert_true(Server.departments.request_join(2, department.id).ok)
@@ -165,6 +177,17 @@ func test_storage_with_daily_limit() -> void:
 	assert_true(Server.departments.request_withdraw(2, "holz", 1).ok, "neuer Tag, neues Limit")
 	var texts: Array = department.log.map(func(entry: Dictionary) -> String: return entry["text"])
 	assert_true(texts.any(func(text: String) -> bool: return text.contains("entnimmt")), "Entnahmen im Protokoll")
+
+
+# Dinge der Geschichte gehören einer Person: Auch über das Materiallager gibt man sie nicht weiter.
+func test_personal_items_stay_out_of_the_storage() -> void:
+	var department: Department = _found()
+	Server.departments.request_join(2, department.id)
+	Server.get_state(2).inventory.add("sternenlaterne", 1)
+	await _at_storage(2)
+	assert_false(Server.departments.request_deposit(2, "sternenlaterne", 1).ok)
+	assert_eq(Server.get_state(2).inventory.count("sternenlaterne"), 1, "bleibt im Rucksack")
+	assert_true(department.storage.is_empty())
 
 
 func test_plot_choice_and_world_sign() -> void:
@@ -273,6 +296,41 @@ func test_inactive_leader_election() -> void:
 	assert_true(department.has_member("acc_leader"), "bleibt dabei")
 
 
+# Drei aktive Leitende (Biber, Dachs, Eule) wählen, weil Fuchs seit 31 Tagen fehlt.
+func _start_election_of_three() -> Department:
+	var department: Department = _found()
+	for player_id: int in [2, 3, 4]:
+		Server.departments.request_join(player_id, department.id)
+		Server.departments.request_set_role(LEADER, department.version, "acc_%d" % player_id, "stufenleitung")
+	Server.departments.now_override = START_TIME + 20 * DAY
+	for account_id: String in ["acc_2", "acc_3", "acc_4"]:
+		Server.departments.touch(account_id)
+	Server.departments.now_override = START_TIME + 31 * DAY
+	assert_true(Server.departments.request_start_election(2).ok)
+	assert_eq(department.election["voters"], ["acc_2", "acc_3", "acc_4"])
+	return department
+
+
+func test_election_waits_for_everyone_when_a_voter_leaves() -> void:
+	var department: Department = _start_election_of_three()
+	assert_true(Server.departments.request_vote(2, "acc_3").ok)
+	assert_true(Server.departments.request_leave(2).ok)
+	assert_true(Server.departments.request_vote(3, "acc_4").ok)
+	assert_false(department.election.is_empty(), "Eule hat noch nicht abgestimmt")
+	assert_eq(department.election["votes"], {"acc_3": "acc_4"}, "die Stimme von Biber zählt nicht mehr")
+	assert_true(Server.departments.request_vote(4, "acc_4").ok)
+	assert_eq(department.role_of("acc_4"), Department.ROLE_LEADER)
+
+
+func test_election_ends_when_the_last_missing_voter_is_removed() -> void:
+	var department: Department = _start_election_of_three()
+	Server.departments.request_vote(2, "acc_3")
+	Server.departments.request_vote(3, "acc_3")
+	Server.departments.remove_member(department, "acc_4", "Testet nur")
+	assert_true(department.election.is_empty(), "alle, die noch dabei sind, haben abgestimmt")
+	assert_eq(department.role_of("acc_3"), Department.ROLE_LEADER)
+
+
 func test_last_active_member_and_dormancy() -> void:
 	var department: Department = _found()
 	Server.departments.request_join(2, department.id)
@@ -362,4 +420,10 @@ func test_panel_pages() -> void:
 	for page: String in [GuildPanel.PAGE_MEMBERS, GuildPanel.PAGE_STORAGE, GuildPanel.PAGE_LOG, GuildPanel.PAGE_SETTINGS]:
 		panel.show_page(page)
 		assert_eq(panel.page, page, "Seite %s" % page)
+	Server.get_state(LEADER).inventory.add("sternenlaterne", 1)
+	Server.get_state(LEADER).inventory.add("holz", 1)
+	panel.show_page(GuildPanel.PAGE_STORAGE)
+	var texts: String = "\n".join(panel.find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text))
+	assert_string_contains(texts, "1 × Holz")
+	assert_false(texts.contains("Sternenlaterne"), "was einem gehört, steht nicht zum Einlagern da")
 	hud.close_panel()

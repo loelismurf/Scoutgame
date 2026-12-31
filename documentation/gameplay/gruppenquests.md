@@ -7,6 +7,7 @@ Konzept: [Balancing 6](../konzept/06-balancing.md) (Regeln für Gruppenquests, S
 
 - **Spielgruppe (Taste K):** Mitspielende in der Nähe (30 m) einladen; Eingeladene nehmen im selben Fenster
   an oder lehnen ab. Gruppen gelten nur für die Spielsitzung, höchstens 6 Personen; wer geht, ist draussen.
+  Wer schon in einer Gruppe ist und eine andere Einladung annimmt, wechselt; ist die andere Gruppe inzwischen voll, bleibt man in der eigenen.
 - **Gruppenquests:** Hat eine Quest `group_mode` «group_optional» oder «group_needed», zählen Einzelaktionen
   (eine Figur ansprechen, etwas benutzen) für alle Gruppenmitglieder in der Nähe. Beim Abschluss gibt es
   einen **Teamwork-Bonus** auf die XP: 2 Anwesende +10 %, 3 +15 %, ab 4 +20 %. Solo-Quests bleiben,

@@ -153,6 +153,21 @@ func test_dismantled_building_stays_gone_after_crash() -> void:
 	assert_eq(_inventory().count("holz"), 6)
 
 
+# Holz und Bretter brauchen zwei Plätze. Ist nur einer frei, bleibt die Bank stehen, statt dass die Bretter verschwinden.
+func test_dismantling_with_too_little_room_loses_nothing() -> void:
+	await _start()
+	await _build_bench()
+	var stone: ItemData = GameData.get_item("stein")
+	while _inventory().add("stein", stone.max_stack):
+		pass
+	_inventory().remove("stein", stone.max_stack)
+	assert_false(Server.request_dismantle(Server.LOCAL_PLAYER_ID, _buildings()[0]).ok)
+	assert_eq(_buildings().size(), 1, "die Bank steht noch")
+	_inventory().remove("stein", stone.max_stack)
+	assert_true(Server.request_dismantle(Server.LOCAL_PLAYER_ID, _buildings()[0]).ok)
+	assert_eq([_inventory().count("holz"), _inventory().count("bretter")], [6, 2], "alles zurück")
+
+
 func test_newer_save_version_is_not_overwritten() -> void:
 	DirAccess.make_dir_recursive_absolute(ROOT)
 	var file := FileAccess.open(ROOT.path_join("world.json"), FileAccess.WRITE)
