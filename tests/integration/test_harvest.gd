@@ -272,7 +272,7 @@ func test_axe_has_to_hit_the_target() -> void:
 	var work: WorkGame = _player.work_game
 	_press(true)
 	_press(false)
-	await wait_physics_frames(3)
+	await wait_until(func() -> bool: return work.is_active(), 3.0)  # auf langsamen Computern kommt die Taste erst nach einigen Bildern an
 	assert_eq(work.phase, WorkGame.Phase.AIM, "zuerst zielt man")
 	assert_eq(_field.progress_of(tree.id), 0.0, "noch kein Schlag")
 	work.marker = work.target

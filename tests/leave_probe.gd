@@ -75,6 +75,9 @@ func _run() -> void:
 	_check(not Network.is_online(), "Der Server ist geschlossen")
 
 	menu = await _menu()
+	# Am Port hört etwas zu, das nie antwortet. Sonst meldet Linux sofort «niemand da», und das Spiel ist schon zurück im Startmenü.
+	var silent := PacketPeerUDP.new()
+	_check(silent.bind(PORT, "127.0.0.1") == OK, "Der Port ist wieder frei")
 	menu.show_page(StartMenu.PAGE_TOGETHER)
 	menu._address_edit.text = "127.0.0.1"
 	menu._port_spin.value = PORT
@@ -83,6 +86,7 @@ func _run() -> void:
 	_check(Network.mode == Network.Mode.CLIENT, "Nach dem Verlassen anderswo beitreten")
 	await _leave()
 	await _menu()
+	silent.close()
 	_check(Network.mode == Network.Mode.NONE, "Auch als Gast kann man verlassen")
 
 
