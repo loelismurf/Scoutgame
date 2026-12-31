@@ -292,6 +292,9 @@ func _show_overview(department: Department) -> void:
 			Client.guild("leave", [])
 		else:
 			leave.text = tr("Wirklich austreten? (Material bleibt hier)"))
+	if department.members.size() == 1:
+		add_content(make_label(tr("Du bist das letzte Mitglied. Trittst du aus, kann niemand mehr beitreten, und nach %d Tagen wird die Abteilung mit allen Bauten gelöscht.")
+			% cfg.empty_delete_days, 15))
 	add_content(leave)
 
 

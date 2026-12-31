@@ -63,6 +63,8 @@ var _dirty_players: Dictionary = {}
 var _pending_buildings: Array[Dictionary] = []
 var _pending_removed: Array[String] = []
 var _dirty_departments: Dictionary = {}
+# In dieser Sitzung gelöschte Abteilungen (ID → true): Ihre Dateien verschwinden beim nächsten vollen Speichern.
+var _deleted_departments: Dictionary = {}
 var _dirty_horses: Dictionary[String, bool] = {}
 var _changed_buildings: Dictionary = {}
 var _flush_queued: bool = false
@@ -97,6 +99,7 @@ func _ready() -> void:
 	Server.building_spawned.connect(_on_building_spawned)
 	Server.building_removed.connect(_on_building_removed)
 	Server.department_changed.connect(_on_department_changed)
+	Server.departments.deleted.connect(_on_department_deleted)
 	Server.building_changed.connect(_on_building_changed)
 	Server.horses.record_changed.connect(_on_horse_changed)
 	Server.chat.safety_changed.connect(_on_player_changed)
@@ -198,7 +201,9 @@ func load_game() -> void:
 		var department_id: String = file_path.get_file().get_basename()
 		if _store.recovered.has(file_path) or _store.lost.has(file_path):
 			for entry: Dictionary in _entries_for(file_path, department_data):
-				department_data = (entry.get("departments", {}) as Dictionary).get(department_id, department_data)
+				var newer: Variant = (entry.get("departments", {}) as Dictionary).get(department_id)
+				if newer is Dictionary:
+					department_data = newer
 		explored_by_clubs[department_id] = department_data.get("explored")
 		if department_data.has("id"):
 			departments[department_data["id"]] = department_data
@@ -216,6 +221,10 @@ func load_game() -> void:
 		_merge_buildings(buildings, entry.get("buildings_changed", []))  # neuer Stand ersetzt den alten
 		for object_id: Variant in entry.get("buildings_removed", []):
 			buildings.erase(object_id)
+	for department_id: String in departments.keys():
+		if departments[department_id] == null:  # gelöscht, und danach nicht mehr voll gespeichert
+			departments.erase(department_id)
+			_deleted_departments[department_id] = true
 	if not journal.is_empty():
 		_last_transaction_id = String(journal.back()["tx"])
 	else:
@@ -629,6 +638,11 @@ func _on_department_changed(department_id: String) -> void:
 	_queue_flush()
 
 
+func _on_department_deleted(department_id: String) -> void:
+	if not _restoring and _store != null:
+		_deleted_departments[department_id] = true
+
+
 func _on_horse_changed(horse_id: String) -> void:
 	if _restoring or _store == null:
 		return
@@ -666,6 +680,8 @@ func flush_journal() -> void:
 		var department: Department = Server.departments.get_department(department_id)
 		if department != null:
 			departments[department_id] = department.to_dict()
+		elif _deleted_departments.has(department_id):
+			departments[department_id] = null
 	var horses: Dictionary = {}
 	for horse_id: String in _dirty_horses:
 		var horse: HorseRecord = Server.horses.get_record(horse_id)
@@ -705,7 +721,7 @@ func save_game() -> bool:
 		return false
 	finish_saving()
 	flush_journal()
-	return _saved(_write_files(_collect_files(), _config.backup_days, _journal_applied))
+	return _saved(_write_files(_collect_files(), _deleted_files(), _config.backup_days, _journal_applied))
 
 
 ## Speichert alles, während das Spiel weiterläuft.
@@ -715,7 +731,7 @@ func save_in_background() -> void:
 	flush_journal()
 	var files: Dictionary[String, Dictionary] = _collect_files().duplicate(true)  # nichts davon ändert sich mehr unter dem Thread
 	_writer = Thread.new()
-	_writer.start(_write_files.bind(files, _config.backup_days, _journal_applied))
+	_writer.start(_write_files.bind(files, _deleted_files(), _config.backup_days, _journal_applied))
 
 
 ## Wartet auf ein Speichern im Hintergrund. Gibt true zurück, wenn es geklappt hat (oder keines lief).
@@ -740,16 +756,26 @@ func _saved(ok: bool) -> bool:
 
 
 # Läuft auch im Thread, darum nur Dateien und die übergebenen Werte. Reihenfolge: erst die Sicherung des Tages, zuletzt das Journal.
-func _write_files(files: Dictionary[String, Dictionary], backup_days: int, archives_journal: bool) -> bool:
+# Gelöscht wird vor dem Schreiben: Bricht es dazwischen ab, steht die Löschung noch im Journal und gilt beim nächsten Start.
+func _write_files(files: Dictionary[String, Dictionary], deleted: PackedStringArray, backup_days: int, archives_journal: bool) -> bool:
 	_store.mark_running()
 	var now: String = Time.get_datetime_string_from_system(true)
 	_store.make_daily_backup(now.substr(0, 10), backup_days)
+	for relative: String in deleted:
+		_store.delete_file(relative)
 	var ok: bool = true
 	for relative: String in files:
 		ok = _store.write_json(relative, files[relative]) and ok
 	if ok and archives_journal:
 		_store.archive_journal("%s_%d" % [now.replace(":", "-"), Time.get_ticks_msec()])
 	return ok
+
+
+func _deleted_files() -> PackedStringArray:
+	var files := PackedStringArray()
+	for department_id: String in _deleted_departments:
+		files.append("departments/%s.json" % department_id)
+	return files
 
 
 # Der ganze Stand: Datei → Inhalt.

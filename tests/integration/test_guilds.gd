@@ -71,6 +71,43 @@ func _at_storage(player_id: int) -> void:
 		await wait_physics_frames(3)
 
 
+## E-172: Ist 90 Tage lang niemand mehr Mitglied, verschwindet die Abteilung, und Name und Platz sind wieder frei.
+func test_empty_department_is_deleted_after_the_deadline() -> void:
+	var department: Department = _found()
+	assert_true(Server.departments.request_choose_plot(LEADER, "platz_fuchs").ok)
+	Server.departments.tick()
+	assert_eq(department.empty_since, 0, "es gibt Mitglieder")
+	Server.departments.request_leave(LEADER)
+	Server.departments.tick()
+	var left_at: int = Server.departments.now()
+	assert_eq(department.empty_since, left_at)
+	assert_eq(Department.from_dict(department.to_dict()).empty_since, left_at, "wird gespeichert")
+	var deadline: int = GameData.guilds.empty_delete_days * 86400
+	Server.departments.now_override = left_at + deadline - 1
+	Server.departments.tick()
+	assert_not_null(Server.departments.get_department(department.id), "noch nicht")
+	assert_eq(department.empty_since, left_at, "die Frist beginnt nicht neu")
+	Server.departments.now_override = left_at + deadline
+	Server.departments.tick()
+	assert_null(Server.departments.get_department(department.id))
+	assert_true(Server.departments.request_found(2, _settings("Pfadi Bergfalken")).ok, "der Name ist frei")
+	assert_true(Server.departments.request_choose_plot(2, "platz_fuchs").ok, "der Platz ist frei")
+
+
+## Wer nur lange nicht da war, verliert nichts. Eine aufgelöste Abteilung bleibt als Datei liegen.
+func test_only_empty_departments_are_deleted() -> void:
+	var department: Department = _found()
+	Server.departments.now_override = Server.departments.now() + 400 * 86400
+	Server.departments.tick()
+	assert_not_null(Server.departments.get_department(department.id), "ruht nur")
+	department.members.clear()
+	department.dissolved = true
+	Server.departments.tick()
+	Server.departments.now_override += 400 * 86400
+	Server.departments.tick()
+	assert_not_null(Server.departments.get_department(department.id), "aufgelöst")
+
+
 func test_text_filter() -> void:
 	assert_eq(TextFilter.text_problem("Wir gehen auf den Abmarsch!"), "", "«Marsch» ist harmlos")
 	assert_ne(TextFilter.text_problem("Du Idiot"), "", "Schimpfwort")
@@ -417,6 +454,8 @@ func test_panel_pages() -> void:
 	_found()
 	await wait_process_frames(1)
 	assert_eq(panel.page, GuildPanel.PAGE_OVERVIEW, "nach dem Gründen: Übersicht")
+	var shown: String = "\n".join(panel.find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text))
+	assert_string_contains(shown, "Du bist das letzte Mitglied.")
 	for page: String in [GuildPanel.PAGE_MEMBERS, GuildPanel.PAGE_STORAGE, GuildPanel.PAGE_LOG, GuildPanel.PAGE_SETTINGS]:
 		panel.show_page(page)
 		assert_eq(panel.page, page, "Seite %s" % page)

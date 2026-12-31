@@ -179,6 +179,13 @@ func list_json(relative_dir: String) -> PackedStringArray:
 	return result
 
 
+## Löscht eine Datei samt ihren Kopien daneben (gelöschte Abteilung). In den Tagessicherungen bleibt sie, bis diese wegfallen.
+func delete_file(relative: String) -> void:
+	for suffix: String in ["", PREVIOUS_SUFFIX, TMP_SUFFIX]:
+		if FileAccess.file_exists(path(relative) + suffix):
+			DirAccess.remove_absolute(path(relative) + suffix)
+
+
 func has_file(relative: String) -> bool:
 	return FileAccess.file_exists(path(relative)) or FileAccess.file_exists(path(relative) + TMP_SUFFIX)
 

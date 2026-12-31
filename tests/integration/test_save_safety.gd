@@ -121,6 +121,31 @@ func test_building_that_vanishes_while_saving_does_not_stop_the_journal() -> voi
 	assert_eq(_guest_wood(), 4, "steht im Journal")
 
 
+## E-172: Eine gelöschte Abteilung kommt weder nach einem Absturz noch nach einem normalen Neustart zurück. Andere bleiben.
+func test_deleted_department_stays_deleted() -> void:
+	await _start()
+	for id: String in ["leer", "bleibt"]:
+		Server.departments.restore({"id": id, "name": id, "members": {"gast": {"name": "Dachs", "role": "mitglied"}} if id == "bleibt" else {}})
+	assert_true(_session().save_game())
+	assert_true(FileAccess.file_exists(ROOT.path_join("departments/leer.json")))
+	Server.departments.get_department("leer").empty_since = 1
+	Server.departments.tick()
+	assert_null(Server.departments.get_department("leer"))
+	await _crash()
+	assert_true(FileAccess.file_exists(ROOT.path_join("departments/leer.json")), "die Löschung steht erst im Journal")
+
+	await _start()
+	assert_null(Server.departments.get_department("leer"), "nach dem Absturz")
+	assert_not_null(Server.departments.get_department("bleibt"))
+	_stop()
+	for suffix: String in ["", SaveStore.PREVIOUS_SUFFIX, SaveStore.TMP_SUFFIX]:
+		assert_false(FileAccess.file_exists(ROOT.path_join("departments/leer.json" + suffix)), "Datei weg: " + suffix)
+
+	await _start()
+	assert_null(Server.departments.get_department("leer"), "nach dem Neustart")
+	assert_not_null(Server.departments.get_department("bleibt"))
+
+
 ## Kommt oder geht jemand, während der Thread schreibt, wartet das Spiel kurz, und beide Stände stimmen.
 func test_joining_and_leaving_while_saving() -> void:
 	await _start()

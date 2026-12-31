@@ -57,6 +57,8 @@ var spent: Dictionary = {}
 var removals: Array = []
 ## Aufgelöst: niemand ist mehr dabei, der Name ist frei. Die Datei bleibt liegen.
 var dissolved: bool = false
+## Seit wann niemand mehr Mitglied ist (Unix-Sekunden, 0 = es gibt Mitglieder). Nach «empty_delete_days» wird die Abteilung gelöscht.
+var empty_since: int = 0
 var version: int = 0
 ## Was die Mitglieder zusammen entdeckt haben. Nicht in to_dict: Gespeichert und verschickt wird es getrennt (SaveSession, ExplorationService).
 var explored: ExploredMap = ExploredMap.new()
@@ -170,7 +172,7 @@ func to_dict() -> Dictionary:
 		"cash": cash, "stats": stats.duplicate(), "version": version, "subgroups": subgroups.duplicate(true),
 		"events": events.duplicate(true), "polls": polls.duplicate(true), "consents": consents.duplicate(true),
 		"approved_builds": approved_builds.duplicate(), "spent": spent.duplicate(true), "removals": removals.duplicate(),
-		"dissolved": dissolved}
+		"dissolved": dissolved, "empty_since": empty_since}
 
 
 static func from_dict(data: Dictionary) -> Department:
@@ -207,5 +209,6 @@ static func from_dict(data: Dictionary) -> Department:
 	department.spent = data.get("spent", {})
 	department.removals = data.get("removals", [])
 	department.dissolved = bool(data.get("dissolved", false))
+	department.empty_since = int(data.get("empty_since", 0))
 	department.version = int(data.get("version", 0))
 	return department

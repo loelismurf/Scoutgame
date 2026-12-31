@@ -3,12 +3,15 @@
 # Änderung kommt als Anfrage (Client → handle_action → Server.departments.request_*).
 #
 # Zeit: echte Zeit in Sekunden (Unix). «Aktiv» = in den letzten 30 Tagen eingeloggt (guilds.tres).
-# Nichts wird wegen Abwesenheit gelöscht – eine Abteilung ohne aktive Mitglieder ruht nur.
+# Nichts wird wegen Abwesenheit gelöscht – eine Abteilung ohne aktive Mitglieder ruht nur. Erst wenn 90 Tage lang
+# niemand mehr Mitglied ist, löscht sie der Server (E-172).
 class_name DepartmentRegistry
 extends RefCounted
 
 ## Eine Abteilung hat sich geändert (Speichern und Weitergeben an die Clients).
 signal changed(department_id: String)
+## Eine Abteilung gibt es nicht mehr (SaveSession entfernt ihre Datei). Danach folgt «changed».
+signal deleted(department_id: String)
 
 const STORAGE_GROUP: StringName = &"department_storages"
 ## Arten von Chronik-Einträgen (für das Symbol im Abteilungsfenster)
@@ -123,13 +126,36 @@ func touch(account_id: String) -> void:
 	_changed(department)
 
 
-## Regelmässig (Server-Takt): Wahlen auswerten, Regeln für inaktive Leitung anwenden.
+## Regelmässig (Server-Takt): Wahlen auswerten, Regeln für inaktive Leitung anwenden, leere Abteilungen nach der Frist löschen.
 func tick() -> void:
 	for department: Department in _departments.values():
+		var emptiness_changed: bool = _note_emptiness(department)
+		if department.empty_since > 0 and now() - department.empty_since >= config().empty_delete_days * 86400:
+			_delete(department)
+			continue
 		var rules_changed: bool = _apply_rules(department)
 		var storage_moved: bool = move_storage_to_home(department)
-		if life.tick(department) or rules_changed or storage_moved:
+		if life.tick(department) or rules_changed or storage_moved or emptiness_changed:
 			_changed(department)
+
+
+# Merkt sich, seit wann niemand mehr Mitglied ist. Aufgelöste Abteilungen zählen nicht: Sie belegen nichts, und ihre Chronik bleibt liegen.
+# Gibt true zurück, wenn sich etwas geändert hat.
+func _note_emptiness(department: Department) -> bool:
+	var is_empty: bool = department.members.is_empty() and not department.dissolved
+	if is_empty == (department.empty_since > 0):
+		return false
+	department.empty_since = now() if is_empty else 0
+	return true
+
+
+# Löscht die Abteilung samt Pfadiheim und Bauten. Material, Kasse und Chronik gehen mit; Name und Plätze sind wieder frei.
+func _delete(department: Department) -> void:
+	_server.homes.remove_all_of(Permissions.department_owner(department.id))
+	_departments.erase(department.id)
+	print("Abteilung «%s» gelöscht: seit %d Tagen ohne Mitglied." % [department.name, config().empty_delete_days])
+	deleted.emit(department.id)
+	changed.emit(department.id)
 
 
 # Gibt true zurück, wenn sich etwas geändert hat.

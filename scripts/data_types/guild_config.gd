@@ -34,6 +34,8 @@ extends Resource
 @export var inactive_days: int = 30
 ## Alle Mitglieder so lange inaktiv → Abteilung ruht (nichts wird gelöscht).
 @export var dormant_days: int = 90
+## Niemand mehr Mitglied (alle ausgetreten): Nach so vielen Tagen wird die Abteilung mit allen Bauten gelöscht (E-172).
+@export var empty_delete_days: int = 90
 ## Wer eine Leitungswahl starten darf, wenn alle Leitenden inaktiv sind: so lange dabei.
 @export var election_min_membership_days: int = 14
 ## So lange läuft eine Abstimmung.

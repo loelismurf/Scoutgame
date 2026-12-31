@@ -344,7 +344,7 @@ Vorlage für neue Einträge:
   - Eine Abteilung ist ein Server-Objekt (`DepartmentRegistry`), gespeichert als eigene Datei mit Journal.
   - Die Abteilungsleitung wird nie vergeben, nur gewählt (oder automatisch, wenn nur noch eine Person aktiv
     ist). Die Gründung gibt keine Sonderrechte.
-  - Inaktivität löscht nichts: Eine Abteilung ruht nur und wacht beim nächsten Login auf.
+  - Inaktivität löscht nichts: Eine Abteilung ruht nur und wacht beim nächsten Login auf. (Ohne ein einziges Mitglied: E-172.)
   - Lagerplätze sind vorerst vier feste Plätze auf der Abteilungswiese (je einer Abteilung). Eine eigene
     Abteilungs-Instanz mit vielen Plätzen folgt, wenn mehr Abteilungen auf einem Server sind.
   - Logo nur aus Bausteinen; Farben sind Feldnamen der Palette, damit Wimpel und Krawatten zum Grafikstil
@@ -2192,3 +2192,15 @@ Vorlage für neue Einträge:
 - Alternativen: Azure (Schweizer Stimmen, aber Konto und Cloud); Piper (klein, aber wenige Stimmen, jede mit eigener Lizenz); Menschen aufnehmen (am schönsten, aber jede
   Textänderung braucht eine neue Aufnahme; einzelne Dateien lassen sich später ersetzen).
 - Folgen: Wechselnde Teile wie Dorfnamen spricht die Stimme allgemein. Nach neuen Texten braucht es einen Computer mit Nvidia-Grafikkarte. Anleitung: [Stimmen](../gameplay/stimmen.md).
+
+## E-172: Abteilungen ohne Mitglied werden nach 90 Tagen gelöscht
+
+- Datum: 2026-12-31
+- Anlass: Trat das letzte Mitglied aus, blieb die Abteilung leer bestehen. Niemand konnte beitreten, und Name, Materiallagerplatz und Pfadiheim waren für immer belegt.
+- Wunsch (Entwickler): Nach 90 Tagen ohne Mitglied löschen.
+- **Nur ohne Mitglied:** Wer lange nicht spielt, bleibt Mitglied, und die Abteilung ruht wie bisher (E-028). Aufgelöste Abteilungen belegen nichts; ihre Datei bleibt liegen.
+- **Alles geht mit:** Pfadiheim, Bauten, Material, Kasse und Chronik. Blieben die Bauten stehen, könnte sie niemand abbauen, und der Platz wäre weiter besetzt.
+- **Die Frist beginnt mit dem Server-Takt nach dem Austritt** (`Department.empty_since`), bei Abteilungen, die schon vorher leer waren, mit dem ersten Start dieser Version.
+- **Speichern:** Im Journal steht die gelöschte Abteilung als `null`, die Datei verschwindet beim nächsten vollen Speichern. In den Tagessicherungen bleibt sie, bis diese wegfallen.
+- Alternativen: sofort löschen (ein Versehen wäre nicht mehr zu retten); nur Name und Platz freigeben und die Chronik behalten (Daten, die niemand mehr sieht).
+- Folgen: Der Wert steht in `data/balancing/guilds.tres` (`empty_delete_days`). Das letzte Mitglied sieht vor dem Austreten einen Hinweis.

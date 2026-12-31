@@ -138,6 +138,7 @@ Pädagogisch wertvoll, für Pfadis wiedererkennbar und für Nicht-Pfadis überra
 | **Nur noch ein aktives Mitglied** | Es wird nach 30 Tagen Inaktivität der anderen automatisch Abteilungsleitung. Das Vier-Augen-Prinzip wird ersetzt durch eine **Wartefrist von 24 Stunden** mit erneuter Bestätigung (Abriss, grosse Ausgaben). Auflösen ist erst möglich, wenn die anderen Mitglieder 90 Tage inaktiv sind |
 | **Gründerin/Gründer verschwindet dauerhaft** | Die Gründung gibt nach der Gründung **keine Sonderrechte**. Es gelten die normalen Regeln für inaktive Leitungen. Der Name bleibt in der Chronik als «Gründer/in» erhalten |
 | **Alle Mitglieder 90 Tage inaktiv** | Die Abteilung wird **ruhend**: Sie verschwindet aus dem Verzeichnis, nimmt keine neuen Mitglieder auf, Gebäude und Material bleiben vollständig erhalten. Sobald sich ein Mitglied einloggt, ist sie wieder aktiv. **Nichts wird gelöscht** |
+| **90 Tage ohne ein einziges Mitglied** | Sind alle ausgetreten, löscht der Server die Abteilung nach 90 Tagen mit allen Bauten. Name und Plätze werden frei (E-172) |
 | **Zwei Mitglieder beantragen gleichzeitig eine Änderung** | Der Server verarbeitet nacheinander; die zweite Anfrage wird abgelehnt, wenn sich die Abteilung inzwischen geändert hat (Versionsnummer, siehe [Persistenzmodell](../architecture/persistenz.md#6-konflikte-bei-gleichzeitigen-änderungen)). Pro Thema gibt es nur eine offene Abstimmung |
 | **Gesperrtes Konto in einer Leitungsrolle** | Rolle wird sofort entzogen; es gelten die Regeln für eine inaktive Leitung |
 

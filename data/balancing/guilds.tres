@@ -22,6 +22,7 @@ member_milestones = Array[int]([5, 10, 20, 30])
 camp_milestones = Array[int]([5, 10, 25, 50])
 inactive_days = 30
 dormant_days = 90
+empty_delete_days = 90
 election_min_membership_days = 14
 vote_days = 3
 max_subgroups = 6

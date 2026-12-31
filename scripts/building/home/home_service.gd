@@ -310,6 +310,16 @@ func _place(plot: HomePlot, element: HomeElementData, placement: Transform3D, pl
 	_server.building_spawned.emit(piece, element)
 
 
+## Entfernt alles, was diesem Besitzer gehört, ohne Material zurückzugeben (gelöschte Abteilung): Grundstück, Bauteile und andere Bauten.
+func remove_all_of(owner_text: String) -> void:
+	var container: Node = _tree().get_first_node_in_group(BuildRules.CONTAINER_GROUP)
+	if container == null:
+		return
+	for instance: Node in container.get_children():
+		if instance.has_meta(&"object_id") and String(instance.get_meta(&"owner", "")) == owner_text:
+			_remove(instance as Node3D)
+
+
 func _remove(instance: Node3D) -> void:
 	var object_id: String = String(instance.get_meta(&"object_id"))
 	_server.forget_building(object_id)

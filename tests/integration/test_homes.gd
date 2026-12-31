@@ -399,3 +399,25 @@ func test_build_menu_moves_an_existing_plot_for_free() -> void:
 	var placer := _player.get_node("HomePlacer") as HomePlacer
 	assert_eq(placer.mode(), HomePlacer.Mode.STAKE)
 	placer.stop()
+
+
+## E-172: Mit einer gelöschten Abteilung verschwinden Pfadiheim und Bauten, alles andere bleibt.
+## Steht zuletzt: Die anderen Tests brauchen das Pfadiheim.
+func test_last_deleted_department_takes_its_home_along() -> void:
+	var department: Department = Server.departments.get_department("abt1")
+	var others: int = Server.get_buildings_data().filter(func(data: Dictionary) -> bool: return data.owner != "department:abt1").size()
+	assert_gt(_plot.pieces.size(), 0)
+	assert_gt(others, 0, "Eigenheime stehen noch")
+	department.members.clear()
+	Server.departments.now_override = Server.departments.now()
+	Server.departments.tick()
+	assert_not_null(HomeService.plot_of(get_tree(), "department:abt1"), "die Frist läuft erst")
+	Server.departments.now_override += GameData.guilds.empty_delete_days * 86400
+	Server.departments.tick()
+	Server.departments.now_override = -1
+	await wait_physics_frames(3)
+	assert_null(Server.departments.get_department("abt1"))
+	assert_null(HomeService.plot_of(get_tree(), "department:abt1"), "der Platz im Dorf ist frei")
+	var left: Array[Dictionary] = Server.get_buildings_data()
+	assert_eq(left.size(), others, "nur die Bauten der Abteilung sind weg")
+	assert_eq(left.filter(func(data: Dictionary) -> bool: return data.owner == "department:abt1").size(), 0)

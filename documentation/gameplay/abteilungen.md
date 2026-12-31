@@ -78,6 +78,7 @@ Konzept: [Vereinssystem 5.2–5.5](../konzept/04-vereinssystem.md). Entscheidung
 | Alle Leitenden inaktiv | Jedes aktive Mitglied, das seit 14 Tagen dabei ist, kann die Wahl starten; alle aktiven Mitglieder stimmen ab. Gleichstand: längere Mitgliedschaft |
 | Nur noch ein aktives Mitglied | Es wird automatisch Abteilungsleitung |
 | Alle 90 Tage inaktiv | Die Abteilung **ruht**: nicht im Verzeichnis, keine Beitritte. Gebäude, Material und Materiallagerplatz bleiben. Sobald sich ein Mitglied einloggt, ist sie wieder aktiv |
+| Niemand mehr Mitglied (alle ausgetreten) | Die Abteilung bleibt noch 90 Tage gespeichert, niemand kann beitreten. Danach löscht sie der Server mit Pfadiheim, Bauten, Material und Kasse; Name und Plätze sind wieder frei (E-172). Wer als Letzte oder Letzter austritt, sieht vorher einen Hinweis |
 | Zwei Änderungen gleichzeitig | Rollen und Einstellungen tragen die Versionsnummer mit; ist sie veraltet, lehnt der Server ab |
 
 Wer nicht abstimmt, wird nicht gezählt. Eine Wahl endet, wenn alle abgestimmt haben oder die Frist vorbei ist.
