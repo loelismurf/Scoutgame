@@ -3,11 +3,13 @@
 Arbeitsliste zum [Entwicklungsplan](documentation/konzept/09-entwicklungsplan.md). Nach jedem erledigten
 Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar, wo es weitergeht.
 
-**Nächster offener Punkt:** Fangtest und Streiche ausprobieren (Punkt 0). Die Streiche sind schon im richtigen Spiel, der Fangtest nur in der Testwelt. Macht der Fangtest Spass, kommt als Nächstes Ostern (Schritt 1), sonst ändern wir die Idee.
+**Nächster offener Punkt:** Anmeldung am echten Server mit PC und Handy ausprobieren (Punkt 0, E-175), dann Fangtest und Streiche. Die Streiche sind schon im richtigen Spiel, der Fangtest nur in der Testwelt. Macht der Fangtest Spass, kommt als Nächstes Ostern (Schritt 1), sonst ändern wir die Idee.
 
 **Jetzt beim Entwickler:**
 
-0. **Fangtest spielen:** Testwelt → «Fangtest: Kiwi» und «Fangtest: Zöllner» ([Anleitung](documentation/gameplay/fangtest.md), X102), zuerst selbst, dann mit 5 Personen.
+0. **Anmeldung und neue Figur prüfen** ([Prüfplan](documentation/spieltests/pruefplan.md) X104 bis X109): Konto am PC anlegen, am Handy weiterspielen; Leistungstest auf dem S23
+   und auf einem schwächeren PC. Der Server auf dem NAS braucht dafür die neue Version (`tools/export/build_docker.ps1 -OnlyGame`), alte und neue Fassungen passen nicht zusammen.
+   **Fangtest spielen:** Testwelt → «Fangtest: Kiwi» und «Fangtest: Zöllner» ([Anleitung](documentation/gameplay/fangtest.md), X102), zuerst selbst, dann mit 5 Personen.
    Beginnen mindestens 3 von sich aus eine zweite Runde? Ostersonntag ist am 28. März 2027, das Osterfest müsste bis zum 20. März stehen.
    Dann **Streiche spielen:** Testwelt → «Streiche» ([Anleitung](documentation/gameplay/streiche.md), X103).
 1. **Von Hand prüfen:** [Prüfplan](documentation/spieltests/pruefplan.md), zuerst die Teile U bis X, dort vor allem das Neuste: X87 bis X91 (Handy), X92 (Testwelt), X94 und X95
@@ -442,3 +444,4 @@ Reihenfolge aus [Kapitel 13](documentation/konzept/12-action-und-events.md#139-r
 | 2027-01-01 | Konzept für mehr Action: Geländespiele, Wettkämpfe, Einsätze und drei Feste → [Kapitel 13](documentation/konzept/12-action-und-events.md). Alle neun Vorschläge angenommen (E-173) | Nur Text |
 | 2027-01-01 | Schritt 0, der Fangtest in der Testwelt: Kiwi rennt weg, ein Zöllner rennt nach, dazu Puste, Tempogefühl, Trommeln und «Nochmals» → [Fangtest](documentation/gameplay/fangtest.md). Spieltest-Protokoll geht jetzt auch in der Testwelt | GUT 1073/1073, Rauchtest und «Spiel verlassen» bestanden; Bots fangen Kiwi überlegt 8 von 8 Mal und stur nie, am Zöllner kommen sie schleichend 8 von 16 Mal vorbei; Bilder angesehen, Klänge nicht angehört |
 | 2027-01-01 | Streiche: an Haustüren klingeln, Zahnpasta, Tannzapfen, und jemand kommt heraus und rennt einem nach; in der eigenen Gruppe Kuhglocke, Zettel und Schnauz → [Streiche](documentation/gameplay/streiche.md) (E-174). Der Test für den reinen Server startet kein eCamp in Docker mehr | GUT 1091/1091, Rauchtest und «Spiel verlassen» bestanden, Netzwerk-Test mit Streich bestanden; Bilder angesehen, Klänge nicht angehört, nicht mit Menschen gespielt |
+| 2027-01-01 | Testergebnisse des Entwicklers umgesetzt (E-175): Konto mit Passwort pro Server, weiterspielen auf einem zweiten Gerät, Einladungscode nur wenn nötig → [Anmelden](documentation/multiplayer/netzwerk.md#anmelden-mit-konto-e-175); neues Startmenü mit Serverliste; Leistungstest beim ersten Start → [Grafikprofile](documentation/architecture/grafikprofile.md#leistungstest-beim-ersten-start-e-175); Figur: Uniform nach Stufe, Unterschiede erst ab der Pfadistufe, neue Zöpfe und Brillen, Gürtel durch Ösen, Zoom → [Aussehen](documentation/gameplay/aussehen.md). Nebenbei behoben: Haare in «Niedrig» und «Sehr niedrig» waren graue Flächen | GUT 1121/1121, Rauchtest, «Spiel verlassen», Netzwerk-Test (23 Punkte, mit Gerätewechsel), Absturz-Test und Lasttest (12 Bots, 10,6 ms pro Bild) bestanden; Menü auch in der Touch-Ansicht gegen einen echten Server durchgespielt. Nicht geprüft: echtes Handy, schwacher PC, NAS |

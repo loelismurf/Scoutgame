@@ -4,6 +4,7 @@
 // Bilder: tools/textures/build_human_wear.py.
 shader_type spatial;
 render_mode diffuse_burley, cull_disabled;
+#include "res://assets/materials/texture_level.gdshaderinc"
 
 /** Genauigkeit der Menschen (Grafikprofil, setzt Graphics). Ab 0.75 laufen die Haare weich aus. */
 global uniform float figure_detail;
@@ -28,7 +29,7 @@ void fragment() {
 	vec3 tone = COLOR.rgb * hair_color;
 	float light = pow(max(hair.r * hair_gain, 0.02), contrast);
 	// Kleine Bilder der Textur mischen Haar und Luft: von weitem sonst kahl.
-	float level = max(textureQueryLod(hair_texture, UV).y, 0.0);
+	float level = max(TEXTURE_LEVEL(hair_texture, UV), 0.0);
 	float cover = clamp(hair.a * (1.0 + level * 0.22), 0.0, 1.0);
 	float limit = density;
 	if (figure_detail >= 0.75) {

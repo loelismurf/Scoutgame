@@ -13,8 +13,8 @@
 # vorher, in einem Zug. Solange der Thread schreibt, gehören ihm die Dateien: Buchungen warten so lange (flush_journal), und wer selbst
 # lesen oder schreiben will, ruft zuerst finish_saving().
 #
-# Mitspieler (Block B, Woche 7): Beim Beitreten bekommt jeder ein Konto (accounts.json: nur der
-# SHA-256-Wert seines Zugangsschlüssels → Spieler-ID). PlayerSync ruft load_player beim Kommen und
+# Mitspieler: Konten stehen in accounts.json (AccountBook), der Stand jeder Person in players/. Wer sich anmeldet, sieht im Startmenü
+# sein Profil, ohne in der Welt zu sein (read_profile, choose_look). PlayerSync ruft load_player beim Kommen und
 # save_player beim Gehen auf; alle 60 s werden alle Anwesenden gespeichert. Nach einem Absturz bekommen beim
 # nächsten Start auch die Dateien der Mitspieler ihre Buchungen aus dem Journal (_save_absent_players).
 #
@@ -40,14 +40,15 @@ static var enabled: bool = true
 ## Die lokale Spielerfigur (Position wird gespeichert).
 @export var player: Player
 
+## Konten der Mitspieler.
+var accounts: AccountBook = AccountBook.new()
+
 # Land eines neuen Abenteuers, gewürfelt beim ersten Fragen danach (land_of_save) und beim Laden übernommen.
 static var _new_land: LandKey = null
 
 var _store: SaveStore = null
 var _config: SaveConfig
 var _local_account_id: String = ""
-# SHA-256(Zugangsschlüssel) → { "account_id", "created" }. Den Schlüssel selbst kennt nur der Client.
-var _accounts: Dictionary = {}
 # Ausweis des Servers, erst angelegt, wenn er gebraucht wird (nie im Solo-Spiel).
 var _identity: ServerIdentity = null
 # Zweite Kopie auf einem anderen Gerät, null = nicht gewünscht.
@@ -115,6 +116,8 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	if Network.desk.save_session == self:
+		Network.desk.save_session = null
 	# SaveSession ist das letzte Kind der Hauptszene und verlässt den Baum zuerst –
 	# Figur und Welt sind hier noch vorhanden.
 	if _store != null:
@@ -135,8 +138,7 @@ func get_local_account_id() -> String:
 	return _local_account_id
 
 
-## Darf jemand beitreten? Nicht, wenn nichts gespeichert wird: Der Client bekäme einen neuen Zugangsschlüssel und
-## verlöre damit den Weg zu seinem alten Spielstand.
+## Darf jemand beitreten? Nicht, wenn nichts gespeichert wird: Was er hier erlebt, wäre nachher weg.
 func accepts_players() -> bool:
 	return not _saving_blocked
 
@@ -175,12 +177,11 @@ func load_game() -> void:
 	if _local_account_id.is_empty():
 		_local_account_id = Uuid.v4()  # erster Start: neue Spieler-ID (vom Server erzeugt)
 
-	_accounts = accounts_raw.get("accounts", {})
+	accounts.load_from_dict(accounts_raw)
+	accounts.changed.connect(_on_accounts_changed)
 	var accounts_changed: bool = _store.recovered.has(ACCOUNTS_FILE)
 	for entry: Dictionary in _entries_for(ACCOUNTS_FILE, accounts_raw):
-		if entry.has("accounts"):
-			_accounts.merge(entry["accounts"], true)
-			accounts_changed = true
+		accounts_changed = accounts.apply(entry) or accounts_changed
 	var player_data: Dictionary = _read_player(_local_account_id)
 	if player_data.get("too_new", false):
 		_block_too_new()
@@ -267,6 +268,7 @@ func load_game() -> void:
 	if Network.is_online():
 		get_identity()  # jetzt schon: Das Erzeugen dauert einen Moment und soll niemanden beim Spielen stören
 		open_access(OS.get_cmdline_user_args())
+		Network.desk.save_session = self  # ab jetzt kann man sich anmelden
 	if _store.recovered.has(MODERATION_FILE):
 		_on_moderation_changed()
 	# Wiederhergestellten Stand gleich speichern und das abgearbeitete Journal archivieren.
@@ -386,14 +388,19 @@ func _save_absent_players(journal: Array[Dictionary]) -> bool:
 		if saved.get("too_new", false) or saved.get("lost", false):
 			ok = false
 			continue
-		var data: Dictionary = _player_file(account_id, saved["state"], Time.get_datetime_string_from_system(true))
-		if saved.has("position"):
-			data["position"] = (saved["position"] as WorldPosition).to_list()
-			data["rotation_y"] = saved["rotation_y"]
-		if saved.has("explored"):
-			data["explored"] = saved["explored"]
-		ok = _store.write_json("players/%s.json" % account_id, data) and ok
+		ok = _write_absent_player(account_id, saved) and ok
 	return ok
+
+
+# saved: so, wie _read_player es liefert.
+func _write_absent_player(account_id: String, saved: Dictionary) -> bool:
+	var data: Dictionary = _player_file(account_id, saved["state"], Time.get_datetime_string_from_system(true))
+	if saved.has("position"):
+		data["position"] = (saved["position"] as WorldPosition).to_list()
+		data["rotation_y"] = saved["rotation_y"]
+	if saved.has("explored"):
+		data["explored"] = saved["explored"]
+	return _store.write_json(_player_path(account_id), data)
 
 
 func _report_recovered() -> void:
@@ -484,40 +491,62 @@ func save_access() -> void:
 		_store.write_json(ServerAccess.FILE, _access.to_dict())
 
 
-## Darf diese Person herein? Mit Konto immer, sonst nur mit dem Einladungscode.
-func may_enter(access_key: String, invite_code: String) -> bool:
-	var has_account: bool = not access_key.is_empty() and _accounts.has(access_key.sha256_text())
-	return _access == null or has_account or _access.admits(invite_code)
-
-
-## Zugangsschlüssel → Konto. Unbekannter oder leerer Schlüssel: neues Konto mit neuem Schlüssel.
-## Gibt { "account_id", "access_key" } zurück (der Schlüssel geht an den Client zurück).
-func resolve_account(access_key: String) -> Dictionary:
-	if not access_key.is_empty():
-		var known: Dictionary = _accounts.get(access_key.sha256_text(), {})
-		if not known.is_empty():
-			return {"account_id": String(known["account_id"]), "access_key": access_key}
-	var new_key: String = Crypto.new().generate_random_bytes(16).hex_encode()
-	var account_id: String = Uuid.v4()
-	var now: String = Time.get_datetime_string_from_system(true)
-	var account: Dictionary = {"account_id": account_id, "created": now}
-	_accounts[new_key.sha256_text()] = account
-	if _store != null and not _saving_blocked:
-		finish_saving()
-		# Auch ins Journal: Ist accounts.json einmal beschädigt, fehlt das neuste Konto sonst in der Kopie.
-		var entry: Dictionary = {"tx": Uuid.v4(), "time": now, "accounts": {new_key.sha256_text(): account}}
-		_store.append_journal(entry)
-		_last_transaction_id = entry["tx"]
-		_write_accounts()
-	return {"account_id": account_id, "access_key": new_key}
+# Gleich ins Journal und in die Datei: Ist accounts.json einmal beschädigt, fehlt das Neuste sonst in der Kopie.
+func _on_accounts_changed(change: Dictionary) -> void:
+	if _store == null or _saving_blocked:
+		return
+	finish_saving()
+	var entry: Dictionary = {"tx": Uuid.v4(), "time": Time.get_datetime_string_from_system(true)}
+	entry.merge(change)
+	_store.append_journal(entry)
+	_last_transaction_id = entry["tx"]
+	_write_accounts()
 
 
 func _write_accounts() -> bool:
-	return _store.write_json(ACCOUNTS_FILE, {
-		"save_version": SaveStore.SAVE_VERSION,
-		"saved_at": Time.get_datetime_string_from_system(true),
-		"accounts": _accounts,
-	})
+	var data: Dictionary = {"save_version": SaveStore.SAVE_VERSION, "saved_at": Time.get_datetime_string_from_system(true)}
+	data.merge(accounts.to_dict())
+	return _store.write_json(ACCOUNTS_FILE, data)
+
+
+## Stand einer Person fürs Startmenü (PlayerState.to_dict), egal ob sie gerade auf einem anderen Gerät spielt. Leer = noch nie gespielt.
+func read_profile(account_id: String) -> Dictionary:
+	var player_id: int = _find_player(account_id)
+	if player_id != 0:
+		return Server.get_state(player_id).to_dict()
+	if _store == null:
+		return {}
+	finish_saving()
+	return _read_player(account_id).get("state", {})
+
+
+## Neues Aussehen aus dem Startmenü. Die Person ist dann meistens nicht in der Welt, also kommt es direkt in ihre Datei.
+func choose_look(account_id: String, look: CharacterLook) -> void:
+	var player_id: int = _find_player(account_id)
+	if player_id != 0:
+		Server.choose_look(player_id, look)
+		return
+	if _store == null or _saving_blocked:
+		return
+	finish_saving()
+	var saved: Dictionary = _read_player(account_id)
+	if saved.get("too_new", false) or saved.get("lost", false):
+		return
+	if (saved["state"] as Dictionary).is_empty():
+		saved["explored"] = {}  # noch nie gespielt: nichts aufgedeckt (ohne Eintrag gälte das ganze Tal als bekannt, siehe ExplorationService)
+	var state := PlayerState.new(0, GameData.rules.backpack_slots)
+	state.load_from_dict(saved["state"])
+	state.choose_look(look)
+	saved["state"] = state.to_dict()
+	_write_absent_player(account_id, saved)
+
+
+# Nummer der Person mit diesem Konto, wenn sie gerade da ist, sonst 0.
+func _find_player(account_id: String) -> int:
+	for player_id: int in Server.get_player_ids():
+		if Server.get_state(player_id).account_id == account_id:
+			return player_id
+	return 0
 
 
 ## Gespeicherten Stand eines Mitspielers in den Server laden (beim Beitreten).

@@ -11,5 +11,6 @@ icon = ExtResource("2_icon")
 slot = &"unterteil"
 order = 10
 hides = Array[String](["Body_Legs"])
+waistband = "Bund_wanderhose_lang"
 dye = "cloth"
 dye_tone = 0.151

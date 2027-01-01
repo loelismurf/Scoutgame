@@ -6,20 +6,21 @@ Beim Start erscheint das **Startmenü** (`scenes/ui/start_menu.tscn`):
 
 | Knopf | Was passiert |
 |---|---|
-| **Abenteuer beginnen** / **Weiterspielen** | Allein: lokaler Server im selben Programm, niemand kann beitreten |
-| **Gemeinsam spielen** → **Beitreten** | Mit einem Server verbinden: Adresse (z. B. `192.168.1.20`) eingeben. Der Port steht unter «Anderen Port verwenden» |
+| **Gemeinsam spielen** | Deine Server: auswählen oder hinzufügen (Adresse, z. B. `192.168.1.20`; der Port steht unter «Anderen Port verwenden»), dann anmelden. Die Liste bleibt auf dem Gerät |
+| **Sologame (ohne Login)** | Allein: lokaler Server im selben Programm, niemand kann beitreten. Name und Figur stehen nur auf diesem Gerät |
 
 - **Einen Server starten** geht nur über die [Kommandozeile](#ohne-menü-starten-kommandozeile) (E-111): `--server` ohne eigene Figur, `--host`, wenn
   man im selben Programm mitspielen will.
-- **Spiel verlassen** im Pausenmenü (Esc) speichert und führt zurück ins Startmenü. Dort kann man die Figur ändern, allein weiterspielen oder
+- **Spiel verlassen** im Pausenmenü (Esc) speichert und führt zurück ins Startmenü. Dort kann man allein weiterspielen oder
   einem anderen Server beitreten. Verlässt der Host sein Spiel, endet es für alle.
-- Der **Spielname** wird nur auf diesem Rechner gemerkt (`user://profile.json`). Der Server prüft ihn
+- Der **Spielname** gehört zum Konto auf dem Server, und jeden gibt es dort nur einmal. Der Server prüft ihn
   (`NameFilter`): 3–16 Zeichen, nur Buchstaben, Ziffern, Leerzeichen, `-` und `_`, keine langen
-  Ziffernfolgen (Telefonnummern) und kein `@`. Sonst heisst die Figur «Pfadi 42».
+  Ziffernfolgen (Telefonnummern) und kein `@`. Passt er nicht, steht der Grund im Menü.
 - **Im Heimnetz:** Die Adresse des Hosts steht unter Windows in `ipconfig` («IPv4-Adresse»). Beim ersten
   Öffnen fragt die Windows-Firewall – «Private Netzwerke» erlauben.
 - **Über das Internet:** Am Router den UDP-Port (Standard **24680**) zum Host-Rechner weiterleiten.
-- **Einladungscode** (E-102): Wer zum ersten Mal kommt, braucht den Code des Servers. Der Host findet ihn im Pausenmenü (Esc) unter
+- **Einladungscode** (E-102): Wer ein neues Konto anlegt, braucht den Code des Servers. Das Menü fragt erst danach, wenn der Server einen verlangt; ist er
+  offen, kommt keine Frage (E-175). Der Host findet ihn im Pausenmenü (Esc) unter
   «Freunde einladen» und kann ihn dort kopieren, erneuern oder ausschalten. Ein reiner Server schreibt ihn beim Start in die Ausgabe.
   Wer schon ein Konto hat, kommt immer ohne Code herein, auch nach einem neuen Code.
 - **Ohne Aufsicht laufen lassen:** [Dauerbetrieb](dauerbetrieb.md).
@@ -37,11 +38,12 @@ Nach `--` folgen die Optionen des Spiels:
 | `--server[=Port]` | Nur Server, ohne eigene Figur – geht auch mit `--headless` |
 | `--join=Adresse[:Port]` | Beitreten |
 | `--name=Name` | Spielername |
-| `--invite=Code` | Als Gast: Einladungscode, nur beim ersten Beitreten nötig |
+| `--password=…`, `--invite=Code` | Mit `--join` und `--name` zum Testen ohne Menü hinein. Gibt es das Konto noch nicht, entsteht es (mit dem Code, falls nötig). Das Passwort steht dann im Verlauf der Konsole, also nie ein echtes nehmen |
 | `--open`, `--new-invite`, `--invite-code=FUCHS234` | Als Host/Server: dieses Mal ohne Code · neuen Code erzeugen · diesen Code verwenden |
 | `--backup-copy=E:/ordner` | Zweite Kopie der Spielstände auf ein anderes Gerät ([Dauerbetrieb](dauerbetrieb.md)) |
 | `--save-dir=user://ordner` | Anderer Speicherordner (z. B. für einen zweiten Server) |
 | `--list-backups`, `--restore=JJJJ-MM-TT` | Sicherungen zeigen oder zurückspielen, danach endet das Programm ([Anleitung](../architecture/persistenz.md#sicherung-zurückspielen)) |
+| `--list-accounts`, `--reset-password=Name` | Konten zeigen oder ein neues Passwort auswürfeln, danach endet das Programm ([Anleitung](dauerbetrieb.md#jemand-hat-sein-passwort-vergessen)) |
 
 Die Optionen gelten nur beim Programmstart, nicht mehr nach «Spiel verlassen».
 
@@ -71,7 +73,12 @@ dabei in `user://test_saves/net_host`, nie in den echten Spielstand.
 | `scripts/multiplayer/game_version.gd` | Passen Client und Server zusammen? |
 | `scripts/multiplayer/server_identity.gd` | Ausweis des Servers: feste Kennung, unabhängig von der Adresse |
 | `scripts/multiplayer/server_access.gd` | Einladungscode (Datei `access.json` im Speicherordner) |
-| `scripts/multiplayer/client_profile.gd` | Lokales Profil (Name, Aussehen, Zugangsschlüssel pro Server) |
+| `scripts/multiplayer/login_client.gd` (`Network.login`) | Anmeldung auf der Seite des Spiels: verbinden, anmelden, Profil, hinein |
+| `scripts/multiplayer/login_desk.gd` (`Network.desk`) | Anmeldung auf der Seite des Servers: prüft jede Nachricht und antwortet |
+| `scripts/multiplayer/account_book.gd` | Konten: Namen, Passwörter und Geräte, nur als Prüfsummen |
+| `scripts/multiplayer/login_limiter.gd` | Bremst, wer Passwörter durchprobiert |
+| `scripts/ui/server_menu.gd` | Die Seiten hinter «Gemeinsam spielen» |
+| `scripts/multiplayer/client_profile.gd` | Lokales Profil (Serverliste, Zugangsschlüssel pro Server; Name und Aussehen nur fürs Sologame) |
 | `scripts/main/main.gd` | Reiner Server: eigene Figur abschalten, alles für den Bildschirm weglassen |
 
 **Passt die Spielversion?** (E-085) Der Server meldet jedem sofort seine Version und einen Stand: eine Prüfsumme über die Netzwerk-Funktionen und
@@ -82,19 +89,19 @@ die Kennungen der Spieldaten. Passt etwas nicht, trennt der Client und sagt, wer
 Zum Stand gehören auch alle Werte des Tannentals (`tannental.tres`: Boden, Wege, Bäume) und was in den Dörfern lebt (E-135): Das rechnet jeder Rechner
 selbst, und mit anderen Werten stünden Figuren in der Luft.
 
-**Welcher Server ist das?** Danach stellt der Client eine zufällige Frage (`_ask_identity`), der Server unterschreibt sie mit seinem
+**Welcher Server ist das?** Mit der ersten Nachricht stellt der Client eine zufällige Frage, der Server unterschreibt sie mit seinem
 Ausweis (`ServerIdentity`, Datei `server.json` im Speicherordner). Der Client merkt sich den Zugangsschlüssel unter der Kennung des
 Servers, nicht unter seiner Adresse. **Der Server darf also eine neue IP-Adresse, einen neuen Port oder einen neuen Rechner bekommen:**
-Speicherordner mitnehmen, starten, fertig. Kann sich ein Server nicht ausweisen, bricht der Client ab, ohne den Schlüssel zu senden.
+Speicherordner mitnehmen, starten, fertig. Kann sich ein Server nicht ausweisen, bricht der Client ab, ohne Schlüssel oder Passwort zu senden.
 
 **Verschlüsselung:** Die ganze Verbindung läuft über DTLS, mit einem neuen Schlüssel bei jedem Start. Mitlesen im selben WLAN oder unterwegs geht
 nicht mehr. Grenze: Der Client kann das Zertifikat eines Rechners zu Hause nicht amtlich prüfen. Wer sich aktiv zwischen beide
 Programme schaltet und alles weiterreicht, fällt nicht auf. Fassungen von vor E-102 können nicht mehr beitreten und melden, dass der Server nicht antwortet.
 
-**Beitreten:** Der Client sendet `_hello(Name, Zugangsschlüssel, Einladungscode)`. Pro Verbindung gilt nur ein Versuch. Der Server prüft den Namen, gibt dem neuen Spieler einen
+**Beitreten:** Erst nach der [Anmeldung](#anmelden-mit-konto-e-175) und mit geladener Hauptszene ist jemand für den Server ein Mitspieler. Der Server gibt ihm einen
 freien Platz im Kreis um den Startpunkt, legt eine `RemotePlayer`-Figur an, antwortet mit `_welcome`
 (wer ist schon da, wo stehst du, welches Land) und meldet allen anderen `_player_joined`. Vorher schickt der Server einem
-Client nichts – so ist dessen Hauptszene sicher geladen (RPCs brauchen auf beiden Seiten denselben Node).
+Client nichts vom Spiel (RPCs brauchen auf beiden Seiten denselben Node).
 
 **Welches Land?** (E-135) Mit `_welcome` kommt die Zahl des Landes und das [Landbuch](../architecture/welt-und-zonen.md#das-landbuch), zusammen rund
 16 kB. Der Client rechnet mit diesen Werten, nicht mit seinen eigenen Dateien. Alle sehen darum an derselben Stelle dasselbe Land, auch wenn jemand schon
@@ -112,10 +119,37 @@ Position prüft), nur das Aussehen gleitet weich hinterher.
 Übers Netz geht darum nie ein `Vector3` mit einem Ort, sondern immer `WorldPosition.of(ort).pack()` (drei Zahlen mit 64 Bit). Der Empfänger rechnet mit
 `WorldPosition.from_list(zahlen).scene()` in seine eigene Szene um. Richtungen und Abstände bleiben `Vector3`.
 
-**Aussehen:** Nach `_welcome` und nach jeder Änderung sendet der Client sein Aussehen (`_submit_look`). Der Server prüft es
+**Aussehen:** Es liegt im Konto auf dem Server. Nach `_welcome` und nach jeder Änderung im Spiel sendet der Client es (`_submit_look`). Der Server prüft es
 (`accept_look`), merkt es sich bis zum Abschied und schickt es allen (`_show_look`). Wer neu dazukommt, erhält alle bekannten.
 
 **Verbindung weg:** Der Client kehrt ins Startmenü zurück und zeigt den Grund an.
+
+## Anmelden mit Konto (E-175)
+
+Auf einem Server spielt niemand ohne Konto, und niemand kann eine fremde Figur übernehmen. Mit Name und Passwort geht es auf jedem Gerät weiter, zum Beispiel
+am Handy statt am PC. Das Sologame braucht kein Konto.
+
+**So sieht man es:** Gemeinsam spielen → Server wählen → «Anmelden» oder «Neues Konto» → (Einladungscode, nur wenn nötig) → Figur gestalten → Profil mit
+«Spielen», «Aussehen», «Passwort ändern», «Abmelden». Mit «Auf diesem Gerät angemeldet bleiben» steht man beim nächsten Mal gleich im Profil.
+
+- **Ein Konto gilt für einen Server.** Jeder Server hat seine eigenen Konten, es gibt keine Zentrale, die alle kennt.
+- **Auf einem zweiten Gerät «Spielen»** übernimmt die Figur. Das erste Gerät geht ins Startmenü und sagt, warum.
+- **Konten von früher** (Zugangsschlüssel ohne Passwort) gelten weiter: Das Gerät wird erkannt, und das Menü bittet einmal um Name und Passwort. Erst dann geht es hinein.
+- **Passwort vergessen:** [Anleitung für den Betrieb](dauerbetrieb.md#jemand-hat-sein-passwort-vergessen). Eine Adresse fragt das Spiel nicht ab (keine echten Daten).
+
+**So funktioniert es:**
+
+1. Godot kennt vor dem eigentlichen Spiel eine Anmeldephase (`SceneMultiplayer.auth_callback`). Solange sie läuft, nimmt der Server von jemandem nur die
+   Nachrichten von `LoginDesk` an und schickt nichts vom Spiel. Die Liste der Nachrichten steht oben in `login_desk.gd`.
+2. Aus Passwort, Server und Name rechnet das Gerät einen Schlüssel (PBKDF2, 200'000 Runden). Das Passwort selbst verlässt das Gerät nie. Derselbe Schlüssel
+   nützt auf keinem anderen Server.
+3. Er geht verschlüsselt mit dem Ausweis des Servers und einem Prüfwort dieser Verbindung hinaus. Mithören oder nochmals abspielen bringt darum nichts.
+4. Der Server speichert nur eine gesalzene Prüfsumme davon. «Angemeldet bleiben» legt auf dem Gerät einen eigenen Zugangsschlüssel ab; «Passwort ändern»
+   meldet alle anderen Geräte ab.
+5. Mit «Spielen» lädt das Ladebild die Welt. Steht sie, schliesst `PlayerSync` die Anmeldephase ab, und die Figur erscheint bei allen.
+
+**Ausprobieren:** `tests/unit/test_accounts.gd`, `tests/integration/test_login.gd`, mit echten Programmen `tests/network/two_instances.ps1` (falscher Code, zwei Geräte
+mit demselben Konto).
 
 ## Veränderbare Werte (`data/balancing/network.tres`)
 
@@ -127,13 +161,18 @@ Position prüft), nur das Aussehen gleitet weich hinterher.
 | `remote_smoothing` | 14 | Wie direkt fremde Figuren der Meldung folgen (höher = direkter, weniger weich) |
 | `speed_tolerance_factor` | 1.6 | Erlaubtes Tempo = Renn-Tempo × Faktor |
 | `distance_tolerance` | 2.0 m | Zusätzliche Strecke pro Meldung (Ruckler, Paketverlust) |
+| `login_slots` | 5 | So viele dürfen zusätzlich gerade im Menü bei der Anmeldung oder im Profil stehen |
+| `min_password_length` | 8 | Kürzeste erlaubte Passwörter |
+| `login_wait_minutes`, `profile_wait_minutes` | 5, 30 | So lange darf man bei der Anmeldung und im Profil stehen, bis der Server trennt (das Menü verbindet sich von selbst wieder) |
+| `loading_timeout_seconds` | 90 | So lange darf das Laden der Welt dauern |
+| `failed_logins_per_name`, `failed_logins_per_address` | 5, 30 | So viele falsche Versuche sind pro Name und pro Anschluss erlaubt … |
+| `login_pause_seconds` | 60 | … danach ist so lange Pause |
 
 ## So läuft eine Anfrage
 
 - Fenster und Welt-Objekte fragen über den Autoload `Client` (`scripts/multiplayer/client.gd`). Als Gast geht die Anfrage per RPC an den Server, mit der Position,
   die `PlayerSync.accept_position` prüft. Der Server antwortet mit Ergebnis und neuem Stand, `WorldSync` verteilt Gebäude und leere Sammelpunkte.
-- **Konto:** Der Server gibt beim ersten Beitreten einen Zugangsschlüssel (im Profil pro Server gespeichert) und merkt sich nur dessen SHA-256-Wert. Beim Gehen wird
-  gespeichert. Derselbe Schlüssel zweimal gleichzeitig wird abgewiesen.
+- **Konto:** Der Stand gehört zum [Konto](#anmelden-mit-konto-e-175), nicht zum Gerät. Beim Gehen wird gespeichert.
 
 ## Grenzen
 

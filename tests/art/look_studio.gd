@@ -2,7 +2,7 @@
 # und speichert Bilder von vorn und von hinten. Zum Prüfen nach Änderungen an tools/blender/lib/player_*.py.
 #
 #   <godot> --path . res://tests/art/look_studio.tscn -- --out=<Ordner>
-#   … --only=uniform,kopf   nur diese Reihen (haare, uniform, uniform_nah, etappen, augen_farbe, gemischt, nah, ein Platz wie kopf
+#   … --only=uniform,kopf   nur diese Reihen (haare, uniform, uniform_nah, stufen = Geschlecht je Stufe, etappen, augen_farbe, gemischt, nah, ein Platz wie kopf
 #                          dialog = alle Schritte von «Gestalte deine Figur», leute = alle Dorfleute,
 #                          schritt = alle Hosen und Röcke nah von vorn, hinten und in Bewegung,
 #                          rock = alle Röcke im Wind, beim Gehen, Rennen, Anhalten, Sitzen, Knien und Reiten
@@ -92,6 +92,12 @@ func _photograph_everything() -> void:
 			"garments": _worn({"ruecken": "", "oberteil": "pfadihemd_lang" if uniforms.size() % 2 == 0 else "pfadihemd_kurz"})})
 	await _photograph(uniforms, 0.87, 1.80, "uniform")
 	await _photograph(uniforms, 1.20, 0.62, "uniform_nah")
+	for clothes: Array in [["hemd", {}], ["tshirt", {"hals": "", "ruecken": "", "oberteil": "tshirt", "unterteil": "jeans"}]]:
+		var builds: Array[Dictionary] = []  # Männlich, Weiblich, Divers in jeder Stufe
+		for stage: String in ["wolf", "pfadi", "pio_beige", "rover"]:
+			for gender: int in options.gender_names.size():
+				builds.append({"uniform": stage, "gender": gender, "face": gender, "hair": ["kurz", "pferdeschwanz", "bob"][gender], "garments": _worn(clothes[1])})
+		await _photograph(builds, 1.05, 1.15, "stufen", [[clothes[0] + "_vorn", PI - 0.3], [clothes[0] + "_seite", PI / 2.0]])
 	var steps: Array[Dictionary] = [{"uniform": "pfadi"}]          # ohne Etappe bleibt der Ärmel leer
 	for step_badge: String in ["pfadi_etappe_1", "pfadi_etappe_2", "pfadi_etappe_3", "wolf_etappe_2"]:
 		steps.append({"uniform": step_badge.get_slice("_", 0), "step_badge": step_badge})
@@ -165,8 +171,6 @@ func _photograph_dialog() -> void:
 		await get_tree().create_timer(0.8).timeout
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("%s/dialog_%d.png" % [_folder, step + 1])
-		if step == 0:
-			(creator.find_child("Uniform_pio_rot", true, false) as Button).pressed.emit()
 		if step < creator._get_steps().size() - 1:
 			(creator.find_child("NextButton", true, false) as Button).pressed.emit()
 	layer.queue_free()
@@ -378,6 +382,8 @@ func _save_icon(room: SubViewport, camera: Camera3D, look: Dictionary, middle: V
 	figure.rotation.y = turn
 	room.add_child(figure)
 	for part: Node in figure.find_children("*", "MeshInstance3D", true, false):
+		if String(part.name).ends_with("_glas"):  # echtes Glas wird vor leerem Hintergrund schwarz
+			(part as MeshInstance3D).material_override = _icon_glass()
 		if not only.is_empty() and not String(part.name).trim_suffix("_glas") in only:
 			(part as MeshInstance3D).transparency = 1.0
 			(part as MeshInstance3D).layers = 0
@@ -442,3 +448,12 @@ func _photograph(looks: Array[Dictionary], height: float, size: float, photo_nam
 			get_viewport().get_texture().get_image().save_png("%s/%s%s_%s.png" % [_folder, photo_name, suffix, view[0]])
 	for figure: PlayerVisual in figures:
 		figure.queue_free()
+
+
+func _icon_glass() -> StandardMaterial3D:
+	var glass := StandardMaterial3D.new()
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	glass.cull_mode = BaseMaterial3D.CULL_DISABLED
+	glass.albedo_color = Color(0.72, 0.84, 0.92, 0.35)
+	return glass

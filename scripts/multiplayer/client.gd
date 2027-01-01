@@ -516,11 +516,24 @@ func buy_garment(shop_id: String, garment_id: String) -> void:
 	_simple_action(&"buy_garment", [shop_id, garment_id])
 
 
-## So sieht die eigene Figur aus: das Aussehen aus dem Profil, mit eigenen Kleidern und dem verdienten Abzeichen.
+## So sieht die eigene Figur aus: wie gewählt, mit eigenen Kleidern, der Uniform der Stufe und dem verdienten Abzeichen.
+## Ein neuer Spielstand auf diesem Gerät übernimmt beim ersten Mal die Figur, die das Startmenü hat gestalten lassen.
 func wearable_look() -> CharacterLook:
+	var state: PlayerState = get_state()
+	if state == null:
+		return ClientProfile.get_look()
+	if state.look == null and not is_remote():
+		Server.choose_look(Server.LOCAL_PLAYER_ID, ClientProfile.get_look())
+	return state.worn_look()
+
+
+## Neues Aussehen für die eigene Figur. Gespeichert wird es beim Spielstand, als Mitspieler also auf dem Server.
+func choose_look(look: CharacterLook) -> void:
 	if is_remote():
-		return get_state().fit_look(ClientProfile.get_look())
-	return Server.dress(Server.LOCAL_PLAYER_ID, ClientProfile.get_look())
+		get_state().look = look.duplicate(true) as CharacterLook  # sofort zeigen; PlayerSync schickt es dem Server
+	else:
+		Server.choose_look(Server.LOCAL_PLAYER_ID, look)
+	Events.look_changed.emit()
 
 
 func sell(shop_id: String, item_id: String, amount: int) -> void:

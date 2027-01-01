@@ -2,8 +2,8 @@
 # gewählten Aussehen gehören, und färbt Haut, Augen, Haare und Uniform.
 #
 # Im Modell liegen alle Kleider und Frisuren als eigene Netze am selben Skelett. Blend Shapes darin:
-# sturdy (Statur), broad (Schultern nach der Geschlechtswahl), face_1 … (Gesicht), under_hat (Haare unter dem Hut), in_boots (Hosenbeine im Stiefel),
-# lap_… und knee_… (Rock und Schürze auf gebeugten Beinen, ClothDrape).
+# sturdy (Statur), broad und curvy (Umriss nach der Geschlechtswahl, erst ab der Pfadistufe), face_1 … (Gesicht), under_hat (Haare unter
+# dem Hut), in_boots (Hosenbeine im Stiefel), tucked (Hemd in der Hose, wenn man den Bund mit den Ösen sieht), lap_… und knee_… (Rock und Schürze auf gebeugten Beinen, ClothDrape).
 # Siehe tools/blender/characters/make_player.py.
 class_name PlayerVisual
 extends Node3D
@@ -102,11 +102,15 @@ func _dress() -> void:
 	var worn: Array[String] = [HAIR_PREFIX + look.hair]
 	var hidden: Array[String] = []
 	var flat_hair: float = 0.0
-	var tucked: bool = false
-	var hides_belt: bool = look.hides_belt()
+	var in_boots: bool = false
+	var waistband: String = look.visible_waistband()
+	if not waistband.is_empty():
+		worn.append(waistband)
+	var uniform: UniformData = GameData.get_uniform(look.uniform)
+	var growth: float = options.stage_growth.get(uniform.stage, 0.0) if uniform != null else 0.0
 	for garment_id: String in look.garments.values():
 		var garment: GarmentData = GameData.get_garment(garment_id)
-		if garment == null or (wears_helmet and garment.slot == HEAD_SLOT) or (garment.slot == BELT_SLOT and hides_belt):
+		if garment == null or (wears_helmet and garment.slot == HEAD_SLOT) or (garment.slot == BELT_SLOT and waistband.is_empty()):
 			continue
 		worn.append_array(garment.get_mesh_names())
 		hidden.append_array(garment.hides)
@@ -116,7 +120,7 @@ func _dress() -> void:
 			if _sew_on_badge():
 				worn.append(EMBLEM_MESH)
 		flat_hair = maxf(flat_hair, garment.flattens_hair)
-		tucked = tucked or garment.tucks_trousers
+		in_boots = in_boots or garment.tucks_trousers
 	if wears_helmet:
 		flat_hair = 1.0
 	for mesh: MeshInstance3D in _get_meshes():
@@ -128,9 +132,11 @@ func _dress() -> void:
 		if model == null:
 			continue
 		_set_shape(mesh, &"sturdy", options.body_shapes[look.body])
-		_set_shape(mesh, &"broad", options.gender_builds[look.gender])
+		_set_shape(mesh, &"broad", options.gender_builds[look.gender] * growth)
+		_set_shape(mesh, &"curvy", options.gender_curves[look.gender] * growth)
 		_set_shape(mesh, &"under_hat", flat_hair)
-		_set_shape(mesh, &"in_boots", 1.0 if tucked else 0.0)
+		_set_shape(mesh, &"in_boots", 1.0 if in_boots else 0.0)
+		_set_shape(mesh, &"tucked", 0.0 if waistband.is_empty() else 1.0)
 		if mesh_name.begins_with(BODY_PREFIX):
 			for face: int in options.face_skins.size():
 				_set_shape(mesh, FACE_SHAPE % (face + 1), 1.0 if face == look.face else 0.0)
@@ -164,7 +170,11 @@ func _dye_garments() -> void:
 		if garment == null or garment.dye.is_empty():
 			continue
 		var chosen: Color = look.color_of(slot)
-		for mesh_name: String in garment.get_mesh_names():
+		var parts: Array[String] = []
+		parts.assign(garment.get_mesh_names())
+		if not garment.waistband.is_empty() and garment.waistband == look.visible_waistband():
+			parts.append(garment.waistband)
+		for mesh_name: String in parts:
 			if mesh_name == SKIRT_SHORTS:
 				continue  # die Radlerhose unter dem Rock bleibt dunkel
 			var mesh := get_node(SKELETON_PATH).get_node(mesh_name) as MeshInstance3D

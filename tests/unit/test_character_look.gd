@@ -36,6 +36,8 @@ func test_every_choice_exists_in_the_model() -> void:
 			assert_not_null(garment.icon, "Bild für " + garment.id)
 			for mesh_name: String in garment.get_mesh_names() + garment.hides:
 				assert_not_null(_mesh(figure, mesh_name), "%s: Netz %s" % [garment.id, mesh_name])
+			if not garment.waistband.is_empty():
+				assert_not_null(_mesh(figure, garment.waistband), garment.waistband)
 
 
 func test_dressed_figure_stays_within_triangle_budget() -> void:
@@ -88,6 +90,11 @@ func test_options_are_complete() -> void:
 	assert_eq(options.lens_colors[0].a, 0.0, "erste Farbe = Glas der Brille")
 	assert_eq(CharacterLook.from_dict(GameData.default_look.to_dict()).to_dict(), GameData.default_look.to_dict(),
 		"Standard-Aussehen ist gültig")
+	assert_eq(options.gender_curves.size(), options.gender_names.size())
+	for stage: String in BadgeData.STAGES:
+		assert_true(options.stage_growth.has(stage), stage)
+	for slot: StringName in options.required_slots:
+		assert_true(GameData.default_look.garments.has(slot), "nie leer: %s" % slot)
 
 
 func test_foreign_data_falls_back_to_the_default() -> void:
@@ -237,7 +244,7 @@ func test_sleeve_shows_the_highest_step_of_the_stage() -> void:
 	assert_eq(state.get_step_badge("pfadi"), "")
 	assert_eq(state.get_step_badge("pio_beige"), "pio_etappe_1")
 	assert_eq(state.get_step_badge("pio_rot"), "pio_etappe_1", "beide Hemden der Pios")
-	assert_eq(state.fit_look(CharacterLook.from_dict({"uniform": "wolf", "step_badge": "wolf_etappe_3"})).step_badge, "wolf_etappe_2",
+	assert_eq(state.fit_look(CharacterLook.from_dict({"uniform": "pfadi", "step_badge": "wolf_etappe_3"})).step_badge, "wolf_etappe_2",
 		"gemogelt")
 
 
@@ -269,24 +276,110 @@ func test_uniform_and_eyes_survive_saving_and_foreign_values() -> void:
 	assert_eq([ClientProfile.get_look().uniform, ClientProfile.get_look().step_badge], ["rover", ""], "Verdientes steht nicht im Profil")
 
 
-func test_choosing_a_uniform_puts_on_the_shirt() -> void:
-	var look: CharacterLook = CharacterLook.from_dict({"garments": {"oberteil": "tshirt"}})
-	ClientProfile.set_look(look)
+# Eine Person ausserhalb des Spiels, wie sie das Startmenü vom Server bekommt.
+func _person(stage: String, look: Dictionary = {}) -> PlayerState:
+	var person := PlayerState.new(7, 10)
+	person.progression.stage = stage
+	person.look = CharacterLook.from_dict(look)
+	return person
+
+
+func _panel(person: PlayerState) -> LookPanel:
 	var panel := LookPanel.new()
+	panel.person = person
 	add_child_autofree(panel)
 	panel.refresh()
+	return panel
+
+
+func test_uniform_follows_the_stage() -> void:
+	for stage: String in BadgeData.STAGES:
+		var person: PlayerState = _person(stage, {"uniform": "rover", "step_badge": "rover_etappe_1"})
+		var worn: CharacterLook = person.worn_look()
+		assert_eq(GameData.get_uniform(worn.uniform).stage, stage, "gewünscht war Rover")
+		assert_eq(worn.step_badge, "")
+	var pio: PlayerState = _person("pio", {"uniform": "pio_rot"})
+	assert_eq(pio.worn_look().uniform, "pio_rot", "Pios wählen zwischen Beige und Rot")
+	var again := PlayerState.new(8, 10)
+	again.load_from_dict(JSON.parse_string(JSON.stringify(pio.to_dict())))
+	assert_eq(again.worn_look().to_dict(), pio.worn_look().to_dict(), "steht im Spielstand")
+	assert_null(PlayerState.new(9, 10).look, "am Anfang noch nichts gewählt")
+
+
+func test_only_pios_choose_between_uniforms() -> void:
+	var panel: LookPanel = _panel(_person("wolf"))
 	panel._show_uniforms()
-	(panel.find_child("Uniform_rover", true, false) as Button).pressed.emit()
-	assert_eq(panel.get_look().uniform, "rover")
-	assert_eq(panel.get_look().garments[&"oberteil"], "pfadihemd_lang")
+	assert_eq(panel.find_children("Uniform_*", "Button", true, false).size(), 0, "als Wölfli gibt es nichts zu wählen")
+	assert_not_null(panel.find_child("Uniform_wolf", true, false))
+	panel = _panel(_person("pio", {"garments": {"oberteil": "tshirt"}}))
+	panel._show_uniforms()
+	assert_eq(panel.find_children("Uniform_*", "Button", true, false).size(), 2)
+	(panel.find_child("Uniform_pio_rot", true, false) as Button).pressed.emit()
+	assert_eq(panel.get_look().uniform, "pio_rot")
+	assert_eq(panel.get_look().garments[&"oberteil"], "pfadihemd_lang", "sonst sähe man die Wahl nicht")
 
 
-func test_window_saves_when_it_closes() -> void:
-	var panel := LookPanel.new()
-	add_child_autofree(panel)
-	panel.refresh()
+func _wheel(panel: LookPanel, button_index: MouseButton, at: Vector2) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = button_index
+	event.pressed = true
+	event.position = at
+	panel._on_preview_input(event)
+
+
+func _finger(panel: LookPanel, index: int, at: Vector2, pressed: bool) -> void:
+	var event := InputEventScreenTouch.new()
+	event.index = index
+	event.position = at
+	event.pressed = pressed
+	panel._on_preview_input(event)
+
+
+func test_preview_zooms_with_the_wheel_and_two_fingers() -> void:
+	var panel: LookPanel = _panel(_person("wolf"))
 	panel.show()
-	watch_signals(Events)
+	var camera: Camera3D = panel._camera
+	panel._focus(LookPanel.VIEW_BODY)
+	panel._stop_camera()
+	camera.position = Vector3(0, LookPanel.VIEW_BODY.x, LookPanel.VIEW_BODY.y)
+	var head := Vector2(panel.preview_size.x / 2.0, panel.preview_size.y * 0.2)
+	var height := func() -> float: return camera.position.y + (0.5 - head.y / panel.preview_size.y) * panel._visible_height()
+	var before: float = height.call()
+	for _step: int in 6:
+		_wheel(panel, MOUSE_BUTTON_WHEEL_UP, head)
+	assert_lt(camera.position.z, LookPanel.VIEW_BODY.y * 0.5, "näher")
+	assert_almost_eq(height.call(), before, 0.05, "die Stelle unter der Maus bleibt")
+	for _step: int in 40:
+		_wheel(panel, MOUSE_BUTTON_WHEEL_UP, head)
+	assert_almost_eq(camera.position.z, LookPanel.ZOOM_NEAR, 0.001, "nicht durch die Figur hindurch")
+	for _step: int in 60:
+		_wheel(panel, MOUSE_BUTTON_WHEEL_DOWN, head)
+	assert_almost_eq(camera.position.z, LookPanel.ZOOM_FAR, 0.001)
+
+	var turn: float = panel._figure.rotation.y
+	_finger(panel, 0, Vector2(120, 200), true)
+	_finger(panel, 1, Vector2(120, 260), true)
+	var drag := InputEventScreenDrag.new()
+	drag.index = 1
+	drag.position = Vector2(120, 380)
+	panel._on_preview_input(drag)
+	assert_almost_eq(camera.position.z, LookPanel.ZOOM_FAR / 3.0, 0.01, "Finger dreimal so weit auseinander")
+	var mouse := InputEventMouseMotion.new()  # Godot macht aus dem ersten Finger auch eine Maus
+	mouse.button_mask = MOUSE_BUTTON_MASK_LEFT
+	mouse.relative = Vector2(50, 0)
+	panel._on_preview_input(mouse)
+	assert_eq(panel._figure.rotation.y, turn, "beim Zoomen dreht sich nichts")
+	_finger(panel, 0, Vector2.ZERO, false)
+	_finger(panel, 1, Vector2.ZERO, false)
+	panel._on_preview_input(mouse)
+	assert_ne(panel._figure.rotation.y, turn, "mit einem Finger schon")
+
+
+func test_window_reports_when_it_closes() -> void:
+	var person: PlayerState = _person("wolf")
+	var panel: LookPanel = _panel(person)
+	panel.show()
+	watch_signals(panel)
 	for button: Node in panel.find_children("*", "Button", true, false):
 		if (button as Button).text == "Haare":
 			(button as Button).button_pressed = true
@@ -294,13 +387,12 @@ func test_window_saves_when_it_closes() -> void:
 		if (button as Button).tooltip_text == "Dutt":
 			(button as Button).pressed.emit()
 	assert_eq(panel.get_look().hair, "dutt")
-	assert_ne(ClientProfile.get_look().hair, "dutt", "noch nicht gespeichert")
+	assert_signal_not_emitted(panel, "look_chosen", "noch ist das Fenster offen")
 	panel.hide()
-	assert_eq(ClientProfile.get_look().hair, "dutt")
-	assert_signal_emit_count(Events, "look_changed", 1)
+	assert_signal_emit_count(panel, "look_chosen", 1)
 	panel.show()
 	panel.hide()
-	assert_signal_emit_count(Events, "look_changed", 1, "ohne Änderung keine Meldung")
+	assert_signal_emit_count(panel, "look_chosen", 1, "ohne Änderung keine Meldung")
 
 
 # Jede Wahl trägt immer Oberteil und Hose oder Rock, egal was in den Daten steht.
@@ -312,13 +404,24 @@ func test_figure_is_always_dressed() -> void:
 			assert_true(_mesh(figure, figure.look.garments[slot]).visible, "Geschlecht %d: %s" % [gender, slot])
 
 
-func test_gender_changes_only_the_shoulders() -> void:
+# Kinder der Wolfstufe sehen alle gleich aus. Danach wachsen sie Stufe für Stufe, der Stoff darüber immer genau gleich viel.
+func test_gender_shows_only_from_the_second_stage_on() -> void:
 	var figure: PlayerVisual = _figure()
-	var builds: Array[float] = GameData.look_options.gender_builds
-	for gender: int in builds.size():
-		figure.look = CharacterLook.from_dict({"gender": gender, "garments": {"oberteil": "tshirt"}})
-		var shirt: MeshInstance3D = _mesh(figure, "tshirt")
-		assert_eq(shirt.get_blend_shape_value(shirt.find_blend_shape_by_name("broad")), builds[gender])
+	var options: LookOptions = GameData.look_options
+	var last: float = -1.0
+	for uniform: UniformData in [GameData.get_uniform("wolf"), GameData.get_uniform("pfadi"), GameData.get_uniform("pio_rot"), GameData.get_uniform("rover")]:
+		var growth: float = options.stage_growth[uniform.stage]
+		assert_gt(growth, last, uniform.id)
+		last = growth
+		for gender: int in options.gender_names.size():
+			figure.look = CharacterLook.from_dict({"gender": gender, "uniform": uniform.id, "garments": {"oberteil": "tshirt"}})
+			for mesh_name: String in ["tshirt", "wanderhose_lang", "Bund_wanderhose_lang", "guertel_lilie"]:
+				var mesh: MeshInstance3D = _mesh(figure, mesh_name)
+				var broad: int = mesh.find_blend_shape_by_name("broad")
+				if broad >= 0:  # Bund und Gürtel sitzen bei jeder Breite gleich
+					assert_almost_eq(mesh.get_blend_shape_value(broad), options.gender_builds[gender] * growth, 0.001)
+				assert_almost_eq(mesh.get_blend_shape_value(mesh.find_blend_shape_by_name("curvy")), options.gender_curves[gender] * growth, 0.001)
+	assert_eq(options.stage_growth["wolf"], 0.0)
 	assert_eq(CharacterLook.from_dict({"gender": 1}).to_dict()["gender"], 1)
 	assert_eq(CharacterLook.from_dict({"gender": 7}).gender, GameData.default_look.gender, "fremder Wert")
 	assert_eq(CharacterLook.from_dict({}).gender, GameData.default_look.gender, "Profil von früher")
@@ -351,11 +454,26 @@ func test_lenses_stay_see_through() -> void:
 		assert_lt(color.a, 1.0)
 
 
-func test_belt_hides_under_long_tops() -> void:
+# Der Gürtel läuft durch Ösen: Ohne Ösen oder unter einem langen Oberteil sieht man ihn nicht. Sieht man ihn, steckt das Hemd in der Hose.
+func test_belt_needs_loops_and_hides_under_long_tops() -> void:
 	var figure: PlayerVisual = _figure()
 	for garment: GarmentData in GameData.get_garments_for(&"oberteil"):
 		figure.look = CharacterLook.from_dict({"garments": {"oberteil": garment.id, "unterteil": "jeans", "guertel": "guertel_lilie"}})
 		assert_eq(_mesh(figure, "guertel_lilie").visible, not garment.covers_belt, garment.id)
+		assert_eq(_mesh(figure, "Bund_jeans").visible, not garment.covers_belt, garment.id)
+		var top: MeshInstance3D = _mesh(figure, garment.id)
+		if not garment.covers_belt:
+			assert_eq(top.get_blend_shape_value(top.find_blend_shape_by_name("tucked")), 1.0, garment.id)
+	for garment: GarmentData in GameData.get_garments_for(&"unterteil"):
+		figure.look = CharacterLook.from_dict({"garments": {"oberteil": "tshirt", "unterteil": garment.id, "guertel": "guertel_lilie"}, "colors": {"unterteil": 3}})
+		var has_loops: bool = not garment.waistband.is_empty()
+		assert_eq(_mesh(figure, "guertel_lilie").visible, has_loops, garment.id)
+		if has_loops:
+			assert_eq(_color(figure, garment.waistband, &"dye_color"), GameData.look_options.cloth_colors[3], "der Bund hat die Farbe der Hose")
+			assert_eq(_color(figure, garment.waistband, &"dye_tone"), garment.dye_tone)
+		else:
+			var shirt: MeshInstance3D = _mesh(figure, "tshirt")
+			assert_eq(shirt.get_blend_shape_value(shirt.find_blend_shape_by_name("tucked")), 0.0, garment.id)
 
 
 func test_skirt_swings_and_comes_to_rest() -> void:

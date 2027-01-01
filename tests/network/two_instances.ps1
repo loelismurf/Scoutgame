@@ -14,9 +14,9 @@ param(
 # Anführungszeichen: Der Projektpfad kann Leerzeichen enthalten, Start-Process setzt selbst keine.
 $project = '"{0}"' -f (Resolve-Path (Join-Path $PSScriptRoot "..\.."))
 $hostArgs = @("--path", $project, "--", "--host=$Port", "--invite-code=FUCHS234", "--name=Fuchs", "--save-dir=user://test_saves/net_host")
-$clientArgs = @("--path", $project, "--", "--join=127.0.0.1:$Port", "--invite=fuch-s234", "--name=Dachs", "--profile=netztest_gui")
+$clientArgs = @("--path", $project, "--", "--join=127.0.0.1:$Port", "--invite=fuch-s234", "--name=Dachs", "--password=nur fuer den Test", "--profile=netztest_gui")
 $probeArgs = @("--path", $project, "res://tests/network/client_probe.tscn", "--", "--join=127.0.0.1:$Port")
-# Jeder Lauf mit neuem Profil: Der Host hat auch einen neuen Spielstand, also braucht der Client den Code.
+# Der Host hat bei jedem Lauf einen neuen Spielstand, also braucht das neue Konto den Code.
 $invite = @("--invite=fuch-s234", "--probe-profile=lauf")
 
 if ($Gui) {
@@ -35,7 +35,7 @@ $saveDir = (Join-Path $temp ("save_" + (Get-Date -Format "yyyyMMdd_HHmmss"))).Re
 $hostArgs = $hostArgs -replace "^--save-dir=.*", "--save-dir=$saveDir"
 $common = @("--headless", "--max-fps", "60")
 # Der Test braucht keinen Lagerplaner: «--no-ecamp» verhindert, dass der Host Docker-Dienste (neu) startet.
-$hostProcess = Start-Process $Godot -ArgumentList ($common + @("--quit-after", "4200") + $hostArgs + @("--no-ecamp")) `
+$hostProcess = Start-Process $Godot -ArgumentList ($common + @("--quit-after", "4800") + $hostArgs + @("--no-ecamp")) `
 	-RedirectStandardOutput $hostLog -NoNewWindow -PassThru
 Start-Sleep -Seconds 2
 $clientProcess = Start-Process $Godot -ArgumentList ($common + $probeArgs + $invite) `
@@ -46,22 +46,41 @@ $oldProcess = Start-Process $Godot -ArgumentList ($common + $probeArgs + @("--as
 	-RedirectStandardOutput $oldLog -NoNewWindow -PassThru
 # Und jemand mit falschem Einladungscode.
 $strangerLog = Join-Path $temp "stranger.txt"
-$strangerProcess = Start-Process $Godot -ArgumentList ($common + $probeArgs + @("--invite=falsch22", "--probe-profile=fremd")) `
+$strangerProcess = Start-Process $Godot -ArgumentList ($common + $probeArgs + @("--invite=falsch22", "--probe-name=Igel", "--probe-profile=fremd")) `
 	-RedirectStandardOutput $strangerLog -NoNewWindow -PassThru
 $oldProcess.WaitForExit()
 $strangerProcess.WaitForExit()
+# Dieselbe Person auf zwei Geräten (erst jetzt, sonst laden zu viele Programme gleichzeitig): Das zweite meldet sich an, während das erste noch spielt, und übernimmt.
+$deviceLogs = @((Join-Path $temp "device1.txt"), (Join-Path $temp "device2.txt"))
+$deviceArgs = @("--stay", "--invite=fuch-s234", "--probe-name=Hase")
+$device1 = Start-Process $Godot -ArgumentList ($common + $probeArgs + $deviceArgs + @("--probe-profile=geraet1")) `
+	-RedirectStandardOutput $deviceLogs[0] -NoNewWindow -PassThru
+$latest = (Get-Date).AddSeconds(25)
+# [string]: Aus einer noch leeren Datei kommt sonst «nichts», und die Schleife wäre gleich zu Ende.
+while ((Get-Date) -lt $latest -and [string](Get-Content $deviceLogs[0] -Raw -Encoding UTF8) -notmatch "Beigetreten als") { Start-Sleep -Milliseconds 300 }
+Start-Sleep -Seconds 1
+$device2 = Start-Process $Godot -ArgumentList ($common + $probeArgs + $deviceArgs + @("--probe-profile=geraet2")) `
+	-RedirectStandardOutput $deviceLogs[1] -NoNewWindow -PassThru
+$device1.WaitForExit()
+$device2.WaitForExit()
 $clientProcess.WaitForExit()
-$hostProcess.WaitForExit()  # Host beendet sich nach ~70 s selbst (und speichert dabei)
+$hostProcess.WaitForExit()  # Host beendet sich nach ~80 s selbst (und speichert dabei)
 
 $hostText = Get-Content $hostLog -Raw -Encoding UTF8
 $clientText = Get-Content $clientLog -Raw -Encoding UTF8
 $strangerText = Get-Content $strangerLog -Raw -Encoding UTF8
 $oldText = Get-Content $oldLog -Raw -Encoding UTF8
+$device1Text = Get-Content $deviceLogs[0] -Raw -Encoding UTF8
+$device2Text = Get-Content $deviceLogs[1] -Raw -Encoding UTF8
 $checks = [ordered]@{
 	"Alte Version: Meldung"    = $oldText -match "PROBE: Getrennt – Der Server läuft mit Version .+, du hast 0\.0\.1"
 	"Alte Version: kein Konto" = $oldText -notmatch "Beigetreten als"
 	"Falscher Code: Meldung"   = $strangerText -match "PROBE: Getrennt – Dieser Einladungscode stimmt nicht"
 	"Falscher Code: kein Konto" = $strangerText -notmatch "Beigetreten als"
+	"Erstes Gerät ist drin"     = $device1Text -match "Beigetreten als «Hase»"
+	"Zweites Gerät übernimmt"   = $device2Text -match "Beigetreten als «Hase»"
+	"Erstes Gerät: Meldung"    = $device1Text -match "PROBE: Getrennt – Du spielst jetzt auf einem anderen Gerät weiter"
+	"Nur ein Konto dafür"      = ([regex]::Matches($hostText, "Neues Konto «Hase»")).Count -eq 1
 	"Client ist beigetreten"   = $clientText -match "Beigetreten als «Dachs»"
 	"Client sieht den Host"    = $clientText -match "«Dachs» sieht «Fuchs»"
 	"Server sieht den Client"  = $hostText -match "Server sieht «Dachs»"

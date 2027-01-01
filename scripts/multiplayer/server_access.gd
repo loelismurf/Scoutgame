@@ -1,7 +1,7 @@
 # Wer darf neu auf diesen Server? Datei access.json im Speicherordner.
 #
-# Neue Leute brauchen den Einladungscode. Wer schon ein Konto hat, kommt immer herein (Zugangsschlüssel) – der Code
-# darf also jederzeit erneuert werden, ohne jemanden auszusperren.
+# Für ein neues Konto braucht es den Einladungscode, ausser der Server ist offen. Wer schon ein Konto hat, meldet sich einfach an –
+# der Code darf also jederzeit erneuert werden, ohne jemanden auszusperren.
 # Der Code steht lesbar in der Datei, weil der Host ihn im Pausenmenü nachschauen und weitergeben können muss.
 #
 # Kommandozeile (Host und reiner Server):

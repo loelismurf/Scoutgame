@@ -20,7 +20,7 @@ Im Pfadi-Pass (Taste **P**) gibt es neben den allgemeinen Erfolgen ein Album pro
 - Eine verdiente Etappe erscheint von selbst [am Ärmel der Uniform](aussehen.md#abzeichen-am-ärmel-e-137) dieser Stufe.
 - **Stufen (E-157):** Alle beginnen in der **Wolfstufe** und verdienen nur Abzeichen ihrer Stufe. Sind alle verdient, erscheint im Pass der
   Knopf «Aufsteigen». Zähler laufen immer mit: Was man für die nächste Stufe schon getan hat, zählt nach dem Aufstieg sofort. Nichts verfällt,
-  bereits verdiente Abzeichen höherer Stufen bleiben. Welche Uniform man trägt, ist weiter frei.
+  bereits verdiente Abzeichen höherer Stufen bleiben. Mit der neuen Stufe trägt man auch ihre Uniform (E-175).
 - Etappen verlangen die Etappe davor und einige Spezabzeichen der Stufe.
 - Zähler, die es vorher nicht gab, beginnen in alten Spielständen bei null (z. B. Strecke, Mahlzeiten, geknüpfte Knoten).
 

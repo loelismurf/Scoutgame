@@ -50,6 +50,20 @@ Werte in `data/graphics/server.tres`: `view_distance` (so viel Land lädt er um 
 Der Einladungscode erscheint nach einigen Sekunden im Fenster und steht im neusten Protokoll (`logs\server_….txt` im Speicherordner). Strg+C beendet auch, aber ohne letztes
 Speichern: Position und Nachwachszeiten der letzten Minute gehen verloren, alles andere steht im Journal.
 
+## Jemand hat sein Passwort vergessen
+
+Der Server kennt kein Passwort, nur eine Prüfsumme davon. Er kann darum keines nachschauen, aber ein neues auswürfeln. Server zuerst beenden, dann:
+
+```powershell
+& "D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe" --headless --path . -- --save-dir="$env:APPDATA/Scoutgame Server" --list-accounts
+```
+```powershell
+& "D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe" --headless --path . -- --save-dir="$env:APPDATA/Scoutgame Server" --reset-password=Fuchs
+```
+
+Der zweite Befehl zeigt das neue Passwort. Die Person meldet sich damit an und ändert es im Profil. Alle ihre Geräte sind danach abgemeldet.
+Auf dem NAS: siehe `LIESMICH.txt` im [Ordner fürs NAS](nas.md).
+
 ## Was von selbst passiert
 
 - **Absturz:** Neustart nach wenigen Sekunden. Nach 5 Abbrüchen kurz nach dem Start hört das Skript auf, dann ist etwas grundsätzlich

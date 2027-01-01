@@ -1,11 +1,14 @@
 # Fenster «Aussehen»: Statur, Gesicht, Haare, Uniform und Kleider wählen, links dreht sich die Figur als Vorschau.
 #
-# Erreichbar vom Startmenü und vom Pausenmenü. Jede Wahl wirkt sofort auf die Vorschau. Beim Schliessen wird
-# sie im Profil dieses Rechners gespeichert (ClientProfile), und die eigene Figur und die Mitspieler erfahren es
-# (Events.look_changed). Auswahl: data/looks/options.tres, data/looks/uniforms/ und data/looks/garments/.
-# Beim ersten Mal führt CharacterCreator (character_creator.gd) mit denselben Seiten Schritt für Schritt durch die Wahl.
+# Erreichbar vom Pausenmenü und im Startmenü vom Profil eines Servers. Jede Wahl wirkt sofort auf die Vorschau. Beim Schliessen
+# gilt sie: im Spiel für die eigene Figur (Client.choose_look), im Startmenü meldet sie das Signal look_chosen.
+# Die Vorschau lässt sich drehen (ziehen) und zoomen (Mausrad oder zwei Finger).
+# Auswahl: data/looks/options.tres, data/looks/uniforms/ und data/looks/garments/. Beim ersten Mal führt CharacterCreator (character_creator.gd) mit denselben Seiten Schritt für Schritt durch die Wahl.
 class_name LookPanel
 extends MenuPanel
+
+## Das Fenster wurde geschlossen, und die Figur sieht anders aus als vorher.
+signal look_chosen(look: CharacterLook)
 
 const FIGURE: PackedScene = preload("res://scenes/player/player_visual.tscn")
 const PICTURE_SIZE: float = 78.0
@@ -22,6 +25,13 @@ const VIEW_CHEST := Vector2(1.24, 2.5)
 const VIEW_HIPS := Vector2(0.92, 2.3)
 const VIEW_HEAD := Vector2(1.51, 1.35)
 const VIEW_SECONDS: float = 0.35
+const CAMERA_FOV: float = 24.0
+## Zoom: nächster und weitester Abstand der Kamera in Metern, und wie viel ein Schritt am Mausrad ausmacht.
+const ZOOM_NEAR: float = 0.6
+const ZOOM_FAR: float = 5.2
+const ZOOM_STEP: float = 1.15
+## In diesem Bereich (Höhe in Metern) bleibt das Bild, damit man die Figur nicht verliert.
+const VIEW_RANGE := Vector2(-0.12, 1.96)
 ## Ausschnitt je Platz, sonst die ganze Figur.
 const SLOT_VIEWS: Dictionary[StringName, Vector2] = {&"kopf": VIEW_HEAD, &"augen": VIEW_HEAD, &"hals": VIEW_CHEST, &"guertel": VIEW_HIPS}
 const UNIFORM_SIZE := Vector2(205, 66)
@@ -33,13 +43,16 @@ var preview_size := Vector2i(250, 470)
 
 ## Die Krawatte lässt sich hier nicht ausziehen.
 var always_wears_tie: bool = false
+## Im Startmenü: der Stand der Person, deren Figur man gestaltet (Aussehen, Stufe, Kleider). null = der eigene im laufenden Spiel.
+var person: PlayerState = null
 
 var _look: CharacterLook
 var _figure: PlayerVisual
-var _wardrobe: Wardrobe
 var _choices: VBoxContainer
 var _is_changed: bool = false
 var _camera: Camera3D
+var _camera_tween: Tween = null
+var _fingers: Dictionary[int, Vector2] = {}
 
 
 func _ready() -> void:
@@ -51,10 +64,9 @@ func _ready() -> void:
 
 func refresh() -> void:
 	clear_content()
-	_wardrobe = _find_wardrobe()
-	_look = _wardrobe.fit(ClientProfile.get_look())
-	_show_step_badge()
+	_look = _find_look()
 	_is_changed = false
+	_fingers.clear()
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 18)
 	add_content(columns)
@@ -92,6 +104,7 @@ func _add_choice_area(right: VBoxContainer) -> void:
 	_choices.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_choices.add_theme_constant_override("separation", 10)
 	scroll.add_child(_choices)
+
 
 func _add_tabs(tabs: HFlowContainer) -> void:
 	var group := ButtonGroup.new()
@@ -132,7 +145,9 @@ func _show_body() -> void:
 		var button := Button.new()
 		button.text = options.gender_names[index]
 		_add_choice(genders, gender_group, button, index == _look.gender, func() -> void: _look.gender = index)
-	_choices.add_child(make_label("Das ändert nur die Schultern ein wenig. Kleider, Frisuren und Gesichter stehen allen offen.", 15))
+	_choices.add_child(make_label("In der Wolfstufe sehen alle gleich aus. Ab der Pfadistufe wächst deine Figur ein wenig mit." if _growth() == 0.0 \
+		else "Das ändert den Körperbau ein wenig.", 15))
+	_choices.add_child(make_label("Kleider, Frisuren und Gesichter stehen allen offen.", 15))
 	var shapes: HFlowContainer = _add_group("Statur")
 	var group := ButtonGroup.new()
 	for index: int in options.body_names.size():
@@ -166,12 +181,20 @@ func _show_hair() -> void:
 		_add_choice(styles, group, button, hair_id == _look.hair, func() -> void: _look.hair = hair_id)
 
 
-# Farben der Stufe. Wer gerade kein Pfadihemd trägt, bekommt eines, sonst sähe man die Wahl nicht.
+# Die Uniform gehört zur Stufe. Zu wählen gibt es nur etwas, wenn die Stufe mehrere hat (Pios).
 func _show_uniforms() -> void:
 	_focus(VIEW_CHEST)
+	var own: Array[UniformData] = _person().own_uniforms()
 	var uniforms: HFlowContainer = _add_group("Uniform deiner Stufe")
 	var group := ButtonGroup.new()
-	for uniform: UniformData in GameData.get_all_uniforms():
+	for uniform: UniformData in own:
+		if own.size() == 1:
+			var sign_box := PanelContainer.new()
+			sign_box.name = "Uniform_" + uniform.id
+			sign_box.custom_minimum_size = UNIFORM_SIZE
+			sign_box.add_child(_make_uniform_sign(uniform))
+			uniforms.add_child(sign_box)
+			break
 		var button := Button.new()
 		button.name = "Uniform_" + uniform.id
 		button.custom_minimum_size = UNIFORM_SIZE
@@ -179,21 +202,17 @@ func _show_uniforms() -> void:
 		button.tooltip_text = uniform.description
 		button.add_child(_make_uniform_sign(uniform))
 		_add_choice(uniforms, group, button, uniform.id == _look.uniform, _choose_uniform.bind(uniform.id))
-	_choices.add_child(make_label("Du kannst die Stufe jederzeit wechseln. Sie ändert nur dein Aussehen.", 15))
+	_choices.add_child(make_label("Alle beginnen in der Wolfstufe. Steigst du in die nächste Stufe auf, trägst du von selbst ihre Uniform.", 15))
 	_choices.add_child(make_label("Das Abzeichen am Ärmel kommt im Spiel von selbst dazu, sobald du alle Aufgaben einer Etappe erledigt hast.", 15))
 
 
+# Wer gerade kein Pfadihemd trägt, bekommt eines, sonst sähe man die Wahl nicht.
 func _choose_uniform(uniform_id: String) -> void:
 	_look.uniform = uniform_id
-	_show_step_badge()
+	_look.step_badge = _person().get_step_badge(uniform_id)
 	var worn: GarmentData = GameData.get_garment(_look.garments.get(&"oberteil", ""))
 	if worn == null or not worn.is_uniform:
 		_look.wear(&"oberteil", GameData.default_look.garments[&"oberteil"])
-
-
-# Die Vorschau zeigt, was die Figur im Spiel am Ärmel trägt. Im Startmenü ist kein Spielstand offen, dort bleibt er leer.
-func _show_step_badge() -> void:
-	_look.step_badge = Client.get_state().get_step_badge(_look.uniform) if _is_in_game() else ""
 
 
 # Inhalt eines Knopfs: Name und die Farben des Hemds.
@@ -236,11 +255,11 @@ func _show_garments(slot: StringName) -> void:
 		_add_choice(garments, group, nothing, worn.is_empty(), _wear.bind(slot, "", dyes))
 	var has_locked: bool = false
 	for garment: GarmentData in GameData.get_garments_for(slot):
-		if not shows_locked and not _wardrobe.has(garment.id):
+		if not shows_locked and not _person().wardrobe.has(garment.id):
 			continue
 		var button: Button = _make_picture(uniform.icon_of(garment) if uniform != null else garment.icon, garment.display_name)
 		_add_choice(garments, group, button, worn == garment.id, _wear.bind(slot, garment.id, dyes))
-		if not _wardrobe.has(garment.id):
+		if not _person().wardrobe.has(garment.id):
 			has_locked = true
 			button.disabled = true
 			button.modulate = LOCKED_TINT
@@ -266,7 +285,7 @@ func _show_dyes(slot: StringName, dyes: VBoxContainer) -> void:
 	if garment == null:
 		return
 	if slot == PlayerVisual.BELT_SLOT and _look.hides_belt():
-		dyes.add_child(make_label("Unter dem, was du gerade trägst, sieht man den Gürtel nicht.", 15))
+		dyes.add_child(make_label("Zu dem, was du gerade trägst, sieht man den Gürtel nicht. Er braucht eine Hose oder einen Rock mit Ösen, und nichts darf darüberfallen.", 15))
 	var choose := func(index: int) -> void: _look.colors[slot] = index
 	match garment.dye:
 		"cloth": _add_swatches("Stofffarbe", GameData.look_options.cloth_colors, _look.colors.get(slot, 0), choose, dyes, "So wie genäht")
@@ -285,13 +304,17 @@ func _add_tie_words() -> void:
 	_choices.add_child(make_label("So heisst sie danach im ganzen Spiel. Du kannst das jederzeit ändern.", 15))
 
 
-# Im Spiel gilt der Kleiderschrank vom Server. Im Startmenü zeigt das Profil, was zuletzt darin war.
-func _find_wardrobe() -> Wardrobe:
-	if _is_in_game():
-		return Client.get_state().wardrobe
-	var known := Wardrobe.new()
-	known.load_from_dict({"owned": ClientProfile.get_known_garments()})
-	return known
+# Wessen Figur ist das? Kleiderschrank, Stufe und Abzeichen stehen im Stand dieser Person.
+func _person() -> PlayerState:
+	return person if person != null else Client.get_state()
+
+
+func _find_look() -> CharacterLook:
+	return person.worn_look() if person != null else Client.wearable_look()
+
+
+func _growth() -> float:
+	return GameData.look_options.stage_growth.get(_person().progression.stage, 0.0)
 
 
 func _is_in_game() -> bool:
@@ -368,7 +391,9 @@ func _add_choice(parent: Control, group: ButtonGroup, button: Button, is_chosen:
 func _make_preview() -> Control:
 	var box := VBoxContainer.new()
 	var container := SubViewportContainer.new()
+	container.name = "Preview"
 	container.custom_minimum_size = preview_size
+	container.tooltip_text = tr("Ziehen: drehen und verschieben · zwei Finger: zoomen") if InputMode.is_touch else tr("Ziehen: drehen und verschieben · Mausrad: zoomen")
 	container.gui_input.connect(_on_preview_input)
 	box.add_child(container)
 	var viewport := SubViewport.new()
@@ -386,7 +411,7 @@ func _make_preview() -> Control:
 	_figure.rotation.y = START_TURN
 	viewport.add_child(_figure)
 	_camera = Camera3D.new()
-	_camera.fov = 24.0
+	_camera.fov = CAMERA_FOV
 	_camera.position = Vector3(0, VIEW_BODY.x, VIEW_BODY.y)
 	viewport.add_child(_camera)
 
@@ -405,11 +430,41 @@ func _make_preview() -> Control:
 # Bewegt die Kamera der Vorschau weich zu einem Ausschnitt (VIEW_…).
 func _focus(view: Vector2) -> void:
 	var target := Vector3(0, view.x, view.y)
+	_stop_camera()
 	if not _camera.is_inside_tree() or _camera.position.is_equal_approx(target):
 		_camera.position = target
 		return
-	var tween: Tween = _camera.create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	tween.tween_property(_camera, ^"position", target, VIEW_SECONDS)
+	_camera_tween = _camera.create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_camera_tween.tween_property(_camera, ^"position", target, VIEW_SECONDS)
+
+
+func _stop_camera() -> void:
+	if _camera_tween != null:
+		_camera_tween.kill()
+		_camera_tween = null
+
+
+## Vergrössert die Figur (factor > 1) oder verkleinert sie. Die Stelle «at» der Vorschau (Bildpunkte) bleibt dabei am selben Ort.
+func zoom_by(factor: float, at: Vector2) -> void:
+	_stop_camera()
+	var above: float = (0.5 - at.y / preview_size.y) * _visible_height()
+	var before: float = _camera.position.z
+	_camera.position.z = clampf(before / factor, ZOOM_NEAR, ZOOM_FAR)
+	_move_camera(above * (1.0 - _camera.position.z / before))
+
+
+# Verschiebt die Kamera nach oben oder unten, aber nie über die Figur hinaus.
+func _move_camera(up: float) -> void:
+	_stop_camera()
+	var half: float = _visible_height() / 2.0
+	var lowest: float = VIEW_RANGE.x + half
+	var highest: float = VIEW_RANGE.y - half
+	_camera.position.y = clampf(_camera.position.y + up, lowest, highest) if lowest < highest else (lowest + highest) / 2.0
+
+
+# So viele Meter zeigt die Vorschau von oben bis unten.
+func _visible_height() -> float:
+	return 2.0 * _camera.position.z * tan(deg_to_rad(CAMERA_FOV) / 2.0)
 
 
 ## Licht für eine Vorschau (auch TieEditor).
@@ -427,15 +482,44 @@ static func add_light(viewport: SubViewport) -> void:
 
 
 func _on_preview_input(event: InputEvent) -> void:
+	var button := event as InputEventMouseButton
 	var motion := event as InputEventMouseMotion
-	if motion != null and motion.button_mask & MOUSE_BUTTON_MASK_LEFT:
+	if _pinch(event):
+		pass  # aus dem Zoomen wird kein Drehen
+	elif button != null and button.pressed and button.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		zoom_by(ZOOM_STEP if button.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / ZOOM_STEP, button.position)
+	elif event is InputEventMagnifyGesture:  # Touchpad
+		zoom_by((event as InputEventMagnifyGesture).factor, (event as InputEventMagnifyGesture).position)
+	elif motion != null and motion.button_mask & MOUSE_BUTTON_MASK_LEFT:
 		_figure.rotation.y += motion.relative.x * TURN_PER_PIXEL
+		_move_camera(motion.relative.y / preview_size.y * _visible_height())
+	else:
+		return
+	(_camera.get_viewport().get_parent() as Control).accept_event()  # sonst rollt mit dem Mausrad auch das Fenster
 
 
-# Beim Schliessen speichern und melden: So gehen nicht bei jedem Klick Nachrichten an die Mitspieler.
+# Zwei Finger: Die Figur wird grösser oder kleiner und wandert mit ihnen mit. Meldet, ob gerade zwei Finger darauf sind.
+func _pinch(event: InputEvent) -> bool:
+	var touch := event as InputEventScreenTouch
+	var drag := event as InputEventScreenDrag
+	if touch != null and touch.pressed:
+		_fingers[touch.index] = touch.position
+	elif touch != null:
+		_fingers.erase(touch.index)
+	elif drag != null and _fingers.size() == 2 and _fingers.has(drag.index):
+		var before: Array[Vector2] = _fingers.values()
+		_fingers[drag.index] = drag.position
+		var after: Array[Vector2] = _fingers.values()
+		zoom_by(after[0].distance_to(after[1]) / maxf(before[0].distance_to(before[1]), 1.0), (before[0] + before[1]) / 2.0)
+		_move_camera((after[0].y + after[1].y - before[0].y - before[1].y) / 2.0 / preview_size.y * _visible_height())
+	return _fingers.size() > 1
+
+
+# Erst beim Schliessen melden: So gehen nicht bei jedem Klick Nachrichten an die Mitspieler.
 func _on_visibility_changed() -> void:
 	if visible or not _is_changed:
 		return
 	_is_changed = false
-	ClientProfile.set_look(_look)
-	Events.look_changed.emit()
+	if person == null:
+		Client.choose_look(_look)
+	look_chosen.emit(_look)

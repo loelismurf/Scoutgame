@@ -10,5 +10,6 @@ display_name = "Dreiviertelhose"
 icon = ExtResource("2_icon")
 slot = &"unterteil"
 order = 44
+waistband = "Bund_dreiviertelhose"
 dye = "cloth"
 dye_tone = 0.171

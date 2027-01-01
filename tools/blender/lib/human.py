@@ -704,10 +704,11 @@ def coordinates(data) -> np.ndarray:
 
 
 def refit(obj: bpy.types.Object, main: Fitting, sturdy: Fitting | None = None, gap: float = 0.005, hangs: bool = False,
-          skin_weights: bool = False, kind: str = "", start: str = "Basis") -> bpy.types.Object:
+          skin_weights: bool = False, kind: str = "", start: str = "Basis", anchors: np.ndarray | None = None) -> bpy.types.Object:
     """Zieht ein Teil des Baukastens einer Figur an. sturdy: zweiter Körper für die Form «sturdy».
     kind: «trousers», «top» oder «sandals» brauchen eine eigene Behandlung.
-    start: Form des Baukastens, die als Grundform gilt (Dorfleute mit Hut: «under_hat», in Stiefeln: «in_boots»)."""
+    start: Form des Baukastens, die als Grundform gilt (Dorfleute mit Hut: «under_hat», in Stiefeln: «in_boots»).
+    anchors: je Punkt die Stelle auf der Mittellinie eines Zopfs (sonst nan): Nur sie wird übertragen, der Zopf behält seine Dicke."""
     mesh = obj.data
     own = read_weights(obj)
     edges = np.array([tuple(edge.vertices) for edge in mesh.edges])
@@ -720,7 +721,13 @@ def refit(obj: bpy.types.Object, main: Fitting, sturdy: Fitting | None = None, g
     # Was beim Schnitt weiter aussen lag (Weste über dem Hemd), bleibt weiter aussen.
     gaps = gap + np.clip(main.old.lift(old["Basis"], regions) * (0.8 if hangs else 0.55), 0, 0.016)
     flat = main.fit(old["Basis"], own, hangs)
+    if anchors is not None:
+        held = ~np.isnan(anchors[:, 0])
+        flat[held] = main.fit(anchors[held], own[held]) + old["Basis"][held] - anchors[held]
+        gaps[held] = -1.0
     base = main.push_out(flat, edges, gaps, regions)
+    if anchors is not None:
+        base[held] = flat[held]
     if kind == "top":
         base = main.tuck_under_collar(main.lay_shoulders(base, edges, gaps, own), edges, own)
     if kind == "sandals":
@@ -848,29 +855,54 @@ def hang_free(obj: bpy.types.Object) -> None:
 BROAD: float = 0.013
 
 
+# Weiblicher Umriss bei der Form «curvy» (Meter): Stoff an der Brust nach vorn, Taille je Seite nach innen, Hüfte je Seite nach aussen.
+# Bewusst zurückhaltend: Man sieht nur, dass die Kleider anders fallen. Wie viel davon zu sehen ist, hängt von der Stufe ab (LookOptions.stage_growth).
+CURVY_CHEST, CURVY_WAIST, CURVY_HIPS = 0.017, 0.006, 0.006
+
+
 def add_build_shape(obj: bpy.types.Object, body: Body) -> None:
-    """Form «broad»: etwas breitere Schultern. Das Spiel stellt sie nach der Geschlechtswahl ein, auch ins Minus = schmaler
-    (LookOptions.gender_builds). Haut, Kleider und Gepäck verschieben sich nach derselben Regel, darum bleibt alles übereinander."""
+    """Formen nach der Geschlechtswahl. Das Spiel stellt sie ein (PlayerVisual); in der Wolfstufe sind beide 0.
+    broad    etwas breitere Schultern, im Minus schmalere
+    curvy    weiblicher Umriss der Kleider
+    Haut, Kleider und Gepäck verschieben sich nach derselben Regel (nur der Ort zählt), darum bleibt alles übereinander."""
     points = coordinates(obj.data.vertices)
     joint, hips = body.joints["LeftUpperArm_head"], body.joints["LeftUpperLeg_head"]
-    side, z = np.abs(points[:, 0]), points[:, 2]
+    size = body.height / 1.70
+    side, y, z = np.abs(points[:, 0]), points[:, 1], points[:, 2]
 
     def soft(value: np.ndarray) -> np.ndarray:
         value = np.clip(value, 0, 1)
         return value * value * (3 - 2 * value)
+
+    def hill(value: np.ndarray, middle: float, low: float, high: float) -> np.ndarray:
+        """Glocke mit verschieden weiten Seiten."""
+        return np.exp(-((value - middle) / np.where(value < middle, low, high)) ** 2)
 
     chest = soft((z - hips[2] - 0.08) / (joint[2] - 0.10 - hips[2] - 0.08))                      # von der Taille bis zur Achsel
     neck = soft((joint[2] + 0.10 - z) / 0.09)
     trunk = soft(side / 0.15) * chest * neck
     reach = abs(joint[0]) + np.maximum(joint[2] - z, 0) * math.tan(math.radians(ARM_ANGLE))       # Achse des Arms auf dieser Höhe
     arm = soft((side - (reach - 0.085)) / 0.04) * (z > hips[2] - 0.35)
-    move = np.sign(points[:, 0]) * np.maximum(trunk, arm * neck) * BROAD
+    broad = np.zeros_like(points)
+    broad[:, 0] = np.sign(points[:, 0]) * np.maximum(trunk, arm * neck) * BROAD
+    _add_shape(obj, "broad", points, broad)
+
+    curvy, free = np.zeros_like(points), 1 - arm
+    level = joint[2] - 0.105 * size
+    across = np.where(side < 0.070 * size, 0.74 + 0.26 * soft(side / (0.070 * size)), hill(side, 0.070 * size, 1.0, 0.050 * size))      # der Stoff spannt sich über die Mitte
+    ahead = soft((y - 0.045 * size) / (0.07 * size))
+    curvy[:, 1] = across * hill(z, level, 0.052 * size, 0.075 * size) * ahead * CURVY_CHEST * size * free
+    out = np.sign(points[:, 0]) * soft(side / (0.13 * size)) * free
+    curvy[:, 0] = out * (hill(z, hips[2] + 0.005, 0.10 * size, 0.055 * size) * CURVY_HIPS - hill(z, hips[2] + 0.175 * size, 0.060 * size, 0.070 * size) * CURVY_WAIST) * size
+    _add_shape(obj, "curvy", points, curvy)
+
+
+def _add_shape(obj: bpy.types.Object, name: str, points: np.ndarray, move: np.ndarray) -> None:
     if np.abs(move).max() < 0.0005:
         return
     if obj.data.shape_keys is None:
         obj.shape_key_add(name="Basis", from_mix=False)
-    points[:, 0] += move
-    obj.shape_key_add(name="broad", from_mix=False).data.foreach_set("co", points.astype(np.float32).ravel())
+    obj.shape_key_add(name=name, from_mix=False).data.foreach_set("co", (points + move).astype(np.float32).ravel())
 
 
 def add_lap_shapes(obj: bpy.types.Object, fitting: Fitting, extra: float = 0.0) -> None:
@@ -1074,12 +1106,41 @@ def lay_over(obj: bpy.types.Object, under: list[bpy.types.Object], gap: float, r
     obj.data.update()
 
 
-def lay_hair(obj: bpy.types.Object, under: list[bpy.types.Object], gap: float, below: float, cell: float = 0.014, rounds: int = 3) -> None:
+def lay_lines(lines: list[np.ndarray], radii: list[np.ndarray], trees: list[BVHTree], gap: float = 0.002) -> list[np.ndarray]:
+    """Zöpfe liegen auf den Kleidern auf: So weit muss jede Stelle ihrer Mittellinie nach aussen (Meter), damit der Zopf mit seiner
+    ganzen Dicke Platz hat. Nachbarn gehen mit, so bleibt der Zopf ein gleichmässiger Strang."""
+    result = []
+    for line, radius in zip(lines, radii):
+        start = np.clip(np.linspace(0, 1, len(line)) / 0.12, 0, 1)            # der Anfang steckt im Haar
+        moved = line.copy()
+        for _ in range(6):
+            push = np.zeros_like(moved)
+            for index, point in enumerate(moved):
+                for tree in trees:
+                    place, normal, _, _ = tree.find_nearest(Vector(point), 0.12)
+                    if place is not None:
+                        away = (Vector(point) - place).dot(normal)
+                        need = radius[index] + gap - away
+                        if need > np.linalg.norm(push[index]):
+                            push[index] = np.array(normal) * need
+            push *= start[:, None]
+            for _ in range(len(line) // 5):
+                soft = push.copy()
+                soft[1:-1] = (push[:-2] + push[1:-1] * 2 + push[2:]) / 4
+                push = np.where((np.linalg.norm(soft, axis=1) > np.linalg.norm(push, axis=1) * 0.92)[:, None], soft, push)
+            moved += push
+        result.append(moved - line)
+    return result
+
+
+def lay_hair(obj: bpy.types.Object, under: list[bpy.types.Object], gap: float, below: float, cell: float = 0.014, rounds: int = 3,
+             skip: np.ndarray | None = None) -> None:
     """Hebt lange Haare über die Kleider. Benachbarte Strähnen werden gemeinsam gehoben, damit die Lagen übereinander bleiben:
-    Die Verschiebung wird dazu in Würfeln (Kantenlänge «cell») gesammelt und geglättet. below: nur was tiefer liegt als diese Höhe."""
+    Die Verschiebung wird dazu in Würfeln (Kantenlänge «cell») gesammelt und geglättet. below: nur was tiefer liegt als diese Höhe.
+    skip: diese Punkte bleiben (Zöpfe, lay_lines)."""
     tree = tree_of(under)
     p = coordinates(obj.data.vertices)
-    chosen = np.flatnonzero(p[:, 2] < below)
+    chosen = np.flatnonzero((p[:, 2] < below) & (~skip if skip is not None else True))
     if len(chosen) == 0:
         return
     for _ in range(rounds):

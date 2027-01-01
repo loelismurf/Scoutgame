@@ -20,6 +20,8 @@ var camp: CampState
 var story_thread: StoryThread
 ## Kleider, die dieser Person gehören.
 var wardrobe: Wardrobe
+## Gewähltes Aussehen, wie es die Person eingestellt hat. null = noch nie gewählt. Was sie wirklich trägt, sagt worn_look.
+var look: CharacterLook = null
 ## Gekauftes Zubehör fürs Reiten (TackData.id). Gehört der Person, nicht dem Pferd.
 var tack: Array[String] = []
 ## Pfadiname aus der Taufe (Kapitel 1), leer bis dahin.
@@ -62,11 +64,32 @@ func get_step_badge(uniform_id: String) -> String:
 	return highest.id if highest != null else ""
 
 
-## Was die Figur mit diesem Aussehen wirklich trägt: nur eigene Kleider, am Ärmel die höchste verdiente Etappe der Stufe.
-func fit_look(look: CharacterLook) -> CharacterLook:
-	var result: CharacterLook = wardrobe.fit(look)
-	result.step_badge = get_step_badge(look.uniform)
+## Uniformen der eigenen Stufe. Nur in der Piostufe gibt es mehr als eine.
+func own_uniforms() -> Array[UniformData]:
+	return GameData.get_all_uniforms().filter(func(uniform: UniformData) -> bool: return uniform.stage == progression.stage)
+
+
+## Was die Figur mit diesem Aussehen wirklich trägt: die Uniform der eigenen Stufe, nur eigene Kleider, am Ärmel die höchste
+## verdiente Etappe.
+func fit_look(wanted: CharacterLook) -> CharacterLook:
+	var result: CharacterLook = wardrobe.fit(wanted)
+	var uniforms: Array[UniformData] = own_uniforms()
+	if not uniforms.any(func(uniform: UniformData) -> bool: return uniform.id == wanted.uniform):
+		result.uniform = uniforms[0].id
+	result.step_badge = get_step_badge(result.uniform)
 	return result
+
+
+## Neues Aussehen merken. Was sie davon wirklich trägt, sagt worn_look.
+func choose_look(wanted: CharacterLook) -> void:
+	wardrobe.adopt(wanted)
+	look = wanted.duplicate(true) as CharacterLook
+	look.step_badge = ""  # verdient, nicht gewählt
+
+
+## Das trägt die Figur gerade.
+func worn_look() -> CharacterLook:
+	return fit_look(look if look != null else GameData.default_look)
 
 
 ## Für den Spielstand und das Journal (ohne Position – die speichert SaveSession separat).
@@ -74,6 +97,7 @@ func to_dict() -> Dictionary:
 	return {"inventory": inventory.to_dict(), "chest": chest.to_compact_dict(), "quests": quest_log.to_dict(), "progression": progression.to_dict(),
 		"needs": needs.to_dict(), "deed_board": deed_board.to_dict(),
 		"camp": camp.to_dict(), "story_thread": story_thread.to_dict(), "wardrobe": wardrobe.to_dict(), "tack": tack.duplicate(),
+		"look": look.to_dict() if look != null else {},
 		"pfadiname": pfadiname, "muted": muted.duplicate(), "blocked": blocked.duplicate(), "allows_pranks": allows_pranks,
 		"way_back": way_back.to_list() if way_back != null else []}
 
@@ -85,11 +109,12 @@ func load_from_dict(data: Dictionary) -> void:
 	chest.load_from_dict(data.get("chest", {}))
 	inventory.load_from_dict(data.get("inventory", {}))
 	quest_log.load_from_dict(data.get("quests", {}))
-	progression.load_from_dict(data.get("progression", {}))
+	wardrobe.load_from_dict(data.get("wardrobe"))
+	look = CharacterLook.from_dict(data["look"]) if data.get("look") is Dictionary and not data["look"].is_empty() else null
+	progression.load_from_dict(data.get("progression", {}))  # meldet: Kleider und Aussehen stehen da schon
 	needs.load_from_dict(data.get("needs", {}))
 	deed_board.load_from_dict(data.get("deed_board", {}))
 	story_thread.load_from_dict(data.get("story_thread", {}))
-	wardrobe.load_from_dict(data.get("wardrobe"))
 	pfadiname = String(data.get("pfadiname", ""))
 	way_back = WorldPosition.from_list(data.get("way_back"))
 	muted.assign(data.get("muted", []).map(func(value: Variant) -> String: return String(value)))

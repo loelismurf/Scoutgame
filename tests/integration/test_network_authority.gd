@@ -133,9 +133,9 @@ func test_tricky_paths_and_unknown_senders_are_ignored() -> void:
 		"niemand gibt sich als Host aus")
 
 
-func test_guest_is_saved_on_leave_and_restored_with_key() -> void:
-	var account: Dictionary = _save.resolve_account("")
-	assert_true(_sync.server_add_player(GUEST, "Dachs", account["access_key"]))
+func test_guest_is_saved_on_leave_and_restored() -> void:
+	var account_id: String = Uuid.v4()
+	assert_true(_sync.server_add_player(GUEST, "Dachs", account_id))
 	await _walk_to(GUEST, _ground(-9.5, 9.0))
 	Client.handle_gather(GUEST, NodePath("World/GatherPoints/Nesseln5"), _at(-9.5, 9.0))
 	var gathered: int = _guest_count("fasern")
@@ -143,12 +143,12 @@ func test_guest_is_saved_on_leave_and_restored_with_key() -> void:
 
 	_sync.server_remove_player(GUEST)
 	assert_null(Server.get_state(GUEST), "Server vergisst den Gast nach dem Gehen")
-	assert_true(FileAccess.file_exists("%s/players/%s.json" % [ROOT, account["account_id"]]))
+	assert_true(FileAccess.file_exists("%s/players/%s.json" % [ROOT, account_id]))
 
-	# Mit demselben Schlüssel (neue Verbindungsnummer) ist alles wieder da – auch der Ort.
-	assert_true(_sync.server_add_player(GUEST + 1, "Dachs", account["access_key"]))
+	# Mit demselben Konto (neue Verbindungsnummer) ist alles wieder da – auch der Ort.
+	assert_true(_sync.server_add_player(GUEST + 1, "Dachs", account_id))
 	assert_eq(_guest_count("fasern", GUEST + 1), gathered)
-	assert_eq(Server.get_state(GUEST + 1).account_id, account["account_id"])
+	assert_eq(Server.get_state(GUEST + 1).account_id, account_id)
 	assert_almost_eq(Server.get_player_node(GUEST + 1).global_position.x, -9.5, 0.01)
 
 
@@ -158,19 +158,11 @@ func test_new_guest_arrives_at_station_like_everyone() -> void:
 	assert_lt(Server.get_player_node(GUEST).global_position.distance_to(arrival.global_position), 4.0)
 
 
-func test_same_key_twice_is_rejected() -> void:
-	var account: Dictionary = _save.resolve_account("")
-	assert_true(_sync.server_add_player(GUEST, "Dachs", account["access_key"]))
-	assert_false(_sync.server_add_player(GUEST + 1, "Dachs2", account["access_key"]))
+func test_same_account_twice_is_rejected() -> void:
+	var account_id: String = Uuid.v4()
+	assert_true(_sync.server_add_player(GUEST, "Dachs", account_id))
+	assert_false(_sync.server_add_player(GUEST + 1, "Dachs2", account_id))
 	assert_null(Server.get_state(GUEST + 1))
-
-
-func test_unknown_key_gets_a_new_account() -> void:
-	var account: Dictionary = _save.resolve_account("gibt-es-nicht")
-	assert_ne(account["access_key"], "gibt-es-nicht")
-	assert_eq(account["access_key"].length(), 32)
-	var saved: String = FileAccess.get_file_as_string(ROOT + "/accounts.json")
-	assert_false(account["access_key"] in saved, "der Server speichert nur den Hash")
 
 
 func test_guest_may_not_dismantle_others_buildings() -> void:
@@ -242,34 +234,12 @@ func test_earned_step_appears_on_the_uniform_for_everyone() -> void:
 	_sync.server_add_player(GUEST, "Dachs", "")
 	assert_true(_sync.accept_look(GUEST, {"uniform": "pfadi", "step_badge": "pfadi_etappe_3"}))
 	var figure := _sync.get_avatar(GUEST).get_node("Visual") as PlayerVisual
-	assert_eq(figure.look.step_badge, "", "Ein Abzeichen kann man sich nicht selbst anziehen")
+	assert_eq([figure.look.uniform, figure.look.step_badge], ["wolf", ""], "Uniform und Abzeichen kann man sich nicht selbst geben")
 	Server.get_state(GUEST).progression.stage = "pfadi"  # als Wölfli gäbe es diese Abzeichen noch nicht (E-157)
+	Server.get_state(GUEST).progression.changed.emit()
+	assert_eq(figure.look.uniform, "pfadi", "die neue Uniform sehen alle sofort")
 	for step: String in ["pfadi_etappe_1", "pfadi_etappe_2"]:
 		for task: BadgeTask in GameData.get_badge(step).tasks:
 			Server.raise_stat(GUEST, task.stat, task.amount)
 		assert_eq(figure.look.step_badge, step, "von selbst nach der letzten Aufgabe")
 	assert_eq(_sync._looks[GUEST]["step_badge"], "pfadi_etappe_2", "auch wer später dazukommt, sieht es")
-
-
-func test_new_guests_need_the_invite_code() -> void:
-	_save.open_access([])
-	var access: ServerAccess = _save.get_access()
-	assert_false(_sync.server_add_player(GUEST, "Dachs", ""), "ohne Code")
-	assert_false(_sync.server_add_player(GUEST, "Dachs", "", "falsch22"), "falscher Code")
-	assert_null(Server.get_state(GUEST))
-	assert_true(_sync.server_add_player(GUEST, "Dachs", "", access.shown_code()))
-	assert_true(FileAccess.file_exists(ROOT + "/" + ServerAccess.FILE), "der Code übersteht einen Neustart")
-
-
-func test_known_guests_come_back_without_a_code() -> void:
-	var account: Dictionary = _save.resolve_account("")
-	_save.open_access([])
-	_save.get_access().renew()
-	assert_true(_sync.server_add_player(GUEST, "Dachs", account["access_key"]))
-
-
-func test_open_flag_is_only_for_this_run() -> void:
-	_save.open_access(["--open"])
-	assert_true(_sync.server_add_player(GUEST, "Dachs", ""))
-	_save.open_access([])
-	assert_true(_save.get_access().invite_required)

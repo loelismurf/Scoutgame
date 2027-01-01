@@ -20,7 +20,7 @@ Fehlt das Abbild `scoutgame-ecamp-api:devel` auf dem PC, braucht der erste Bau d
 ## Aufs NAS bringen
 
 Ordner kopieren, `PUID` und `PGID` in der `.env` anpassen, `sudo sh starten.sh`. Schritt für Schritt steht es in der `LIESMICH.txt` im Ordner
-([Vorlage](../../server/nas/ordner/LIESMICH.txt)), ebenso Einladungscode, Protokoll, Anhalten, neue Version und Zurückspielen.
+([Vorlage](../../server/nas/ordner/LIESMICH.txt)), ebenso Einladungscode, Protokoll, Anhalten, vergessene Passwörter, neue Version und Zurückspielen.
 
 - **Prozessor:** nur Intel und AMD (64 Bit). Für ein NAS mit ARM-Prozessor fehlt eine eigene Fassung (Godot-Vorlage, Rechenkern, eCamp).
 - **Arbeitsspeicher** (gemessen): Spielserver mit 12 Personen 255 MB, eCamp 155 MB, Datenbank 55 MB, Brücke 55 MB.

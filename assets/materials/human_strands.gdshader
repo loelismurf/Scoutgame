@@ -4,6 +4,7 @@ shader_type spatial;
 render_mode cull_disabled;
 
 #include "res://assets/materials/human_hair_light.gdshaderinc"
+#include "res://assets/materials/texture_level.gdshaderinc"
 
 /** Genauigkeit der Menschen (Grafikprofil, setzt Graphics). Unter 0.75 fehlen die Strähnen: Die Frisur darunter genügt. */
 global uniform float figure_detail;
@@ -34,7 +35,7 @@ void vertex() {
 
 void fragment() {
 	vec4 hair = texture(strand_texture, UV);
-	float level = max(textureQueryLod(strand_texture, UV).y, 0.0);
+	float level = max(TEXTURE_LEVEL(strand_texture, UV), 0.0);
 	float along = fract((1.0 - UV.y) * 4.0);                       // 0 = Wurzel, 1 = Spitze
 	float dense = UV.y > 0.75 ? 0.16 : 0.05;                       // feine Haare bleiben von weitem durchscheinend
 	float cover = clamp(hair.a * (1.0 + level * dense), 0.0, 1.0) * smoothstep(0.0, UV.y > 0.75 ? 0.35 : 0.14, along);

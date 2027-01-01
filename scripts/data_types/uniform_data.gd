@@ -1,6 +1,7 @@
 # Farben des Pfadihemds einer Stufe. Dateien: data/looks/uniforms/*.tres.
 #
-# Reine Darstellung: Jede Person wählt frei und kann jederzeit wechseln, die Wahl schaltet nichts frei.
+# Welche man trägt, bestimmt die eigene Stufe (Progression.stage, E-175). Die Piostufe hat zwei zur Wahl. Der Server achtet darauf
+# (PlayerState.fit_look). Alle beginnen in der Wolfstufe.
 # Das Abzeichen am Ärmel gehört nicht dazu, es kommt von den verdienten Etappen (PlayerState.get_step_badge).
 # Gezeigt wird sie auf Kleidern mit «is_uniform» (GarmentData), eingefärbt von assets/materials/player_uniform.gdshader.
 class_name UniformData

@@ -7,11 +7,11 @@ Technik: [E-023](entscheidungen.md).
 
 | Profil | Renderer | Sichtweite | Bewuchs | Kleinkram am Boden | Schatten | Effekte | Kantenglättung |
 |---|---|---|---|---|---|---|---|
-| **Handy** (nur Handy und Tablet, dort Standard) | Mobile | 280 m | 45 % | bis 30 m | 1 Stufe, 45 m | – | FXAA (Auflösung 70 %, 30 Bilder pro Sekunde) |
+| **Handy** (nur Handy und Tablet) | Mobile | 280 m | 45 % | bis 30 m | 1 Stufe, 45 m | – | FXAA (Auflösung 70 %, 30 Bilder pro Sekunde) |
 | **Sehr niedrig** | Compatibility | 200 m | 30 % | bis 22 m | aus | – | – (Auflösung 75 %) |
 | **Niedrig** | Compatibility | 300 m | 50 % | bis 38 m | 1 Stufe, 60 m | – | MSAA 2× |
 | **Mittel** | Forward+ | 450 m | 75 % | bis 55 m | 2 Stufen, 100 m | Umgebungsverdeckung, Leuchten | FXAA |
-| **Hoch** (Standard) | Forward+ | 650 m | 100 % | bis 70 m | 4 Stufen, 130 m, weich | + gescannte Natur, natürliche Farben, räumliche Wolken, Spiegelungen, Pfützen, Bodenrelief, volumetrischer Nebel | FSR 2 (ab 810 Zeilen) |
+| **Hoch** | Forward+ | 650 m | 100 % | bis 70 m | 4 Stufen, 130 m, weich | + gescannte Natur, natürliche Farben, räumliche Wolken, Spiegelungen, Pfützen, Bodenrelief, volumetrischer Nebel | FSR 2 (ab 810 Zeilen) |
 | **Ultra** | Forward+ | 900 m | 100 % | bis 95 m | 4 Stufen, 160 m, weich, Gras wirft Schatten | + globale Beleuchtung (SDFGI), indirektes Licht, feineres Relief | FSR 2 (ab 810 Zeilen) |
 | **Max** | Forward+ | 1100 m | 100 % | bis 120 m | 4 Stufen, 220 m, sehr weich | alles aus Ultra, dichter, weiter und feiner | FSR 2 (ab 1440 Zeilen) |
 
@@ -124,7 +124,44 @@ Zonen mit Bäumen und Häusern geladen werden. Gras und Blumen haben zusätzlich
 stehend / mit 25 m/s durch die Welt): Sehr niedrig 704 / 740 Bilder pro Sekunde, Niedrig 453 / 485, Hoch 161 / 156, Ultra 76 / 69.
 «Mittel» ist nicht gemessen. Aktuelle Werte für Hoch und Ultra: [Umgebung im Profil Ultra](../grafik/ultra-umgebung.md#bildrate).
 
-**Erster Start:** «Hoch», auf Handy und Tablet «Handy». Am PC «Niedrig», wenn Godot nur den Compatibility-Renderer starten konnte.
+## Leistungstest beim ersten Start (E-175)
+
+Beim allerersten Programmstart misst das Spiel rund fünf Sekunden lang, wie schnell das Gerät ist, und wählt das Profil. Die Wahl steht in den Einstellungen des
+Geräts und gilt darum für das Sologame und alle Server. Wiederholen: Einstellungen → Grafik → «Passendes Profil suchen». Ohne Test («Überspringen», Start mit
+`--solo` oder `--join`) gilt am PC «Hoch», ohne Vulkan «Niedrig», auf Handy und Tablet «Handy».
+
+**So funktioniert es:** `PerformanceTest` zeichnet immer dieselbe Wiese mit Bäumen (`PerformanceScene`, 1920 × 1080, egal wie gross das Fenster ist) und nimmt den mittleren Wert der
+Zeit, die die Grafikkarte pro Bild braucht. Danach löst der Prozessor eine feste Rechenaufgabe. Das schönste Profil, dessen Grenzen beide Zeiten einhalten, gilt. Braucht es
+einen anderen Renderer oder kleinere Bilder, bietet das Fenster den Neustart an.
+
+**Grenzen** (`data/balancing/performance_test.tres`, Forward+). Grösser = das Profil kommt auch auf langsameren Geräten:
+
+| Profil | Grafikkarte höchstens | Prozessor höchstens |
+|---|---|---|
+| Max | 1,9 ms | 3,9 ms |
+| Ultra | 4,1 ms | 5,4 ms |
+| Hoch | 4,8 ms | 6,9 ms |
+| Mittel | 5,8 ms | 9,0 ms |
+| Niedrig | 12 ms | 5,3 ms |
+| Sehr niedrig | alles andere | alles andere |
+
+**Woher die Zahlen kommen:** Gemessen am 2027-01-01 auf der RTX 3060 (Test: 3,5 bis 3,75 ms und 2,7 ms). Ziel sind 60 Bilder pro Sekunde an der engsten Stelle. Beispiel: «Ultra»
+braucht dort 15,6 ms von 16,7 ms, also darf eine Karte 1,07-mal langsamer sein, das ergibt rund 4 ms. Beim Prozessor bleiben 15 % Reserve. «Niedrig» verlangt einen schnelleren Prozessor als
+«Mittel», weil der Compatibility-Renderer jeden Zeichenaufruf einzeln abschickt.
+
+| Am Rand von Lindwil, 1920 × 1080 | Sehr niedrig | Niedrig | Mittel | Hoch | Ultra | Max |
+|---|---|---|---|---|---|---|
+| Grafikkarte pro Bild | 6,4 ms | 9,0 ms | 8,2 ms | 8,8 ms | 11,9 ms | 23,9 ms |
+| Ganzes Bild bei 320 × 180 (fast nur Prozessor) | – | 7,3 ms | 4,3 ms | 5,6 ms | 7,2 ms | – |
+
+**Nur geschätzt** sind die Grenzen für andere Grafikkarten, für den Compatibility-Renderer und für Handys (`mobile_limits`). «Mittel» schlägt der Test auf Handys nie vor, weil das S23
+damit sehr warm wurde. Zum Nachmessen auf einem anderen Gerät (schreibt die Zeiten in die Ausgabe, ändert keine Einstellung):
+
+```powershell
+& "D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe" --path . res://tests/performance_probe.tscn -- --laeufe=3
+```
+
+Wer die Szene oder die Rechenaufgabe ändert, muss alle Grenzen neu messen. Den ersten Start nochmals erleben: in `user://settings.cfg` die Zeile `profile` löschen.
 
 ## Alles einzeln einstellbar (E-101)
 
@@ -201,6 +238,9 @@ vollständig. Die grösste Bremse beim Rennen war aber die Physik-Interpolation 
 | `scripts/data_types/graphics_profile.gd` | Beschreibung jedes Werts |
 | `scripts/settings/graphics.gd` | Autoload `Graphics`: laden, speichern, anwenden |
 | `scripts/ui/graphics_panel.gd` | Fenster «Grafik» (Startmenü und Pausenmenü) |
+| `scripts/ui/performance_test.gd`, `scripts/settings/performance_scene.gd` | Leistungstest und seine Szene |
+| `data/balancing/performance_test.tres` | Grenzen pro Profil, Dauer, Testszene |
+| `assets/materials/texture_level.gdshaderinc` | Ersatz für `textureQueryLod`, das Compatibility nicht kennt (Haare) |
 | `data/balancing/graphics.tres` | Lichtausgleich für den Compatibility-Renderer (unverändert) |
 | `data/balancing/graphics_options.tres` | Alle einzeln einstellbaren Werte mit Erklärung und Grenzen |
 | `scripts/effects/shader_warmup.gd` | Shader hinter dem Ladebild vorbereiten |

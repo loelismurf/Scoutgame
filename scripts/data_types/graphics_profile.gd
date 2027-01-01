@@ -8,6 +8,8 @@ extends Resource
 
 const FORWARD_PLUS: String = "forward_plus"
 const COMPATIBILITY: String = "gl_compatibility"
+## Renderer der Handys. Kein Profil wählt ihn, Godot nimmt ihn dort von selbst.
+const MOBILE: String = "mobile"
 
 @export var id: String = ""
 @export var display_name: String = ""

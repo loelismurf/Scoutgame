@@ -157,7 +157,7 @@ func _make_figure() -> Control:
 	LookPanel.add_light(viewport)
 	var angle: float = _figure.rotation.y if is_instance_valid(_figure) else LookPanel.START_TURN
 	_figure = FIGURE.instantiate() as PlayerVisual
-	var look: CharacterLook = ClientProfile.get_look()
+	var look: CharacterLook = Client.wearable_look()
 	look.wear(&"hals", GameData.default_look.garments[&"hals"])
 	look.wear(&"ruecken", "")
 	_figure.look = look

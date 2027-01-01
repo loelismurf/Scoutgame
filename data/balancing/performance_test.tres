@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="PerformanceConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/performance_config.gd" id="1_config"]
+[ext_resource type="PackedScene" path="res://assets/models/vegetation/tree_pine.glb" id="2_pine"]
+[ext_resource type="PackedScene" path="res://assets/models/vegetation/tree_leaf.glb" id="3_leaf"]
+[ext_resource type="PackedScene" path="res://assets/models/vegetation/tree_birch.glb" id="4_birch"]
+[ext_resource type="PackedScene" path="res://assets/models/vegetation/grass_tuft.glb" id="5_grass"]
+
+[resource]
+script = ExtResource("1_config")
+forward_plus_limits = Dictionary[String, Vector2]({
+"sehr_niedrig": Vector2(100, 100),
+"niedrig": Vector2(12, 5.3),
+"mittel": Vector2(5.8, 9),
+"hoch": Vector2(4.8, 6.9),
+"ultra": Vector2(4.1, 5.4),
+"max": Vector2(1.9, 3.9)
+})
+compatibility_limits = Dictionary[String, Vector2]({
+"sehr_niedrig": Vector2(100, 100),
+"niedrig": Vector2(6.3, 5.3),
+"mittel": Vector2(3, 9),
+"hoch": Vector2(2.5, 6.9),
+"ultra": Vector2(2.1, 5.4),
+"max": Vector2(1, 3.9)
+})
+mobile_limits = Dictionary[String, Vector2]({
+"sehr_niedrig": Vector2(100, 100),
+"handy": Vector2(13, 15)
+})
+measure_seconds = 4.0
+max_warm_seconds = 30.0
+mobile_fps_limit = 30
+picture_size = Vector2i(1920, 1080)
+tree_models = Array[PackedScene]([ExtResource("2_pine"), ExtResource("3_leaf"), ExtResource("4_birch")])
+tree_count = 160
+grass_model = ExtResource("5_grass")
+grass_count = 12000

@@ -1,6 +1,6 @@
 # Aussehen einer Spielfigur: Statur, Gesicht, Hautton, Haare und Kleider (nur Nummern und Schlüssel, keine Bilder).
 #
-# Gespeichert wird es im Profil dieses Rechners (ClientProfile) und beim Beitreten an den Server geschickt.
+# Gespeichert wird es beim Spielstand der Person (PlayerState.look): auf dem Server beim Konto, im Sologame auf diesem Gerät.
 # from_dict prüft alles: Unbekannte Werte aus alten Ständen oder von fremden Programmen werden zum Standard.
 # Standard-Aussehen: data/looks/default_look.tres. Auswahlmöglichkeiten: data/looks/options.tres, data/looks/garments/.
 class_name CharacterLook
@@ -14,10 +14,11 @@ extends Resource
 @export var hair: String = ""
 @export var hair_color: int = 0
 @export var eyes: int = 0
-## Uniform der Stufe (UniformData.id). Man sieht sie, wenn die Figur ein Pfadihemd trägt.
+## Uniform (UniformData.id). Sie gehört zur Stufe der Person, PlayerState.fit_look lässt keine andere zu. Man sieht sie, wenn die
+## Figur ein Pfadihemd trägt. Aus der Stufe folgt auch, wie erwachsen die Figur gebaut ist (LookOptions.stage_growth).
 @export var uniform: String = ""
 ## Abzeichen am linken Ärmel (BadgeData.id einer Etappe), leer = keines. Das wählt niemand: Es kommt von den erledigten
-## Aufgaben (PlayerState.fit_look) und steht nicht im Profil.
+## Aufgaben (PlayerState.fit_look).
 @export var step_badge: String = ""
 ## Platz → id des Kleidungsstücks. Fehlt ein Platz, ist er leer.
 @export var garments: Dictionary[StringName, String] = {}
@@ -79,11 +80,21 @@ func wear(slot: StringName, garment_id: String) -> void:
 		garments.erase(slot)
 
 
-## Fällt etwas über den Hosenbund? Dann sieht man den Gürtel nicht.
-func hides_belt() -> bool:
-	return garments.values().any(func(garment_id: String) -> bool:
+## Netz des Hosenbunds, wenn man ihn sieht. Leer, wenn etwas darüberfällt oder die Hose keine Ösen hat.
+func visible_waistband() -> String:
+	var waistband: String = ""
+	for garment_id: String in garments.values():
 		var garment: GarmentData = GameData.get_garment(garment_id)
-		return garment != null and garment.covers_belt)
+		if garment != null and garment.covers_belt:
+			return ""
+		if garment != null and not garment.waistband.is_empty():
+			waistband = garment.waistband
+	return waistband
+
+
+## Einen Gürtel sieht man nur, wenn er durch Ösen läuft und nichts darüberfällt.
+func hides_belt() -> bool:
+	return visible_waistband().is_empty()
 
 
 ## Gewählte Farbe des Stücks auf diesem Platz. Durchsichtig = keine gewählt oder nicht färbbar.

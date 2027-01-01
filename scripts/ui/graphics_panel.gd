@@ -56,6 +56,12 @@ func refresh() -> void:
 	add_content(_profile_button)
 	_description = make_label("", 15)
 	add_content(_description)
+	if get_tree().get_first_node_in_group(GameWorld.GROUP) == null:  # neben der Welt würde der Test falsch messen
+		var test_button := Button.new()
+		test_button.name = "PerformanceTestButton"
+		test_button.text = "Passendes Profil suchen (Leistungstest)"
+		test_button.pressed.connect(_run_performance_test)
+		add_content(test_button)
 	_restart_hint = make_label("", 15)
 	_restart_hint.add_theme_color_override("font_color", Color(0.6, 0.25, 0.1))
 	add_content(_restart_hint)
@@ -146,6 +152,13 @@ func refresh() -> void:
 func choose_profile(profile_id: String) -> void:
 	Graphics.set_profile(profile_id)
 	_show_values()
+
+
+# Derselbe Test wie beim ersten Programmstart.
+func _run_performance_test() -> void:
+	var test := PerformanceTest.new()
+	test.finished.connect(_show_values)
+	get_tree().root.add_child(test)
 
 
 func _on_profile_selected(index: int) -> void:

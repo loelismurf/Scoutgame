@@ -63,8 +63,8 @@ Engine-Updates werden nur bewusst und mit eigenem Commit durchgeführt.
    git clone <REPOSITORY-URL> Scoutgame
    ```
 3. Godot starten → «Importieren» → die Datei `project.godot` in diesem Ordner auswählen.
-4. Im Editor mit **F5** das Spiel starten. Es erscheint das Startmenü: «Abenteuer beginnen» (später
-   «Weiterspielen») oder «Gemeinsam spielen». Die Hauptszene direkt (F6 in `scenes/main/main.tscn`) startet allein.
+4. Im Editor mit **F5** das Spiel starten. Beim ersten Mal sucht ein kurzer Leistungstest die passende Grafik. Dann erscheint das
+   Startmenü: «Gemeinsam spielen» (mit Konto auf einem Server) oder klein darunter «Sologame (ohne Login)». Die Hauptszene direkt (F6 in `scenes/main/main.tscn`) startet allein.
 
 **Etwas direkt testen** (z. B. die Gitarre), ohne es freizuspielen: im Startmenü «Testwelt», dort F10. Der eigene Spielstand bleibt unberührt. Anleitung: [Testwelt](documentation/tutorials/testwelt.md).
 

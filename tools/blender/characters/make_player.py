@@ -4,7 +4,9 @@
 # Körper und Gesichter: tools/blender/humans/people.py. Kleider entstehen im Baukasten (lib/player_kit.py) und
 # werden dann auf den Körper übertragen (lib/human.py). Einige Frisuren sind Fotovorlagen (PHOTO_HAIR), die übrigen Strähnen (lib/player_hair.py) mit einzelnen Haaren darauf. Formen («Blend Shapes») in den Netzen:
 #   sturdy         kräftige Statur
-#   broad          breitere Schultern (im Minus: schmalere), nach der Geschlechtswahl
+#   broad          breitere Schultern (im Minus: schmalere), nach der Geschlechtswahl, erst ab der Pfadistufe
+#   curvy          weiblicher Umriss der Kleider (Brust, Taille, Hüfte), ebenso
+#   tucked         der Saum des Hemds steckt in der Hose (wenn man den Bund sieht)
 #   face_1 …       Gesicht (Kopf, Augen, Brauen)
 #   under_hat      Haare liegen flach an, damit sie nicht durch den Hut stechen
 #   in_boots       Hosenbeine verschwinden in den Gummistiefeln
@@ -24,9 +26,12 @@ import human_strands as hs  # noqa: E402
 import model_export as mx  # noqa: E402
 import numpy as np  # noqa: E402
 import people  # noqa: E402
+import player_belt as belts  # noqa: E402
 import player_clothes as clothes  # noqa: E402
+import player_glasses as glasses  # noqa: E402
 import player_hair as hair  # noqa: E402
 from mathutils import Vector  # noqa: E402
+from mathutils.kdtree import KDTree  # noqa: E402
 from player_kit import CLOTHES, SCARF, WHITE_CELL, PlayerKit  # noqa: E402
 
 HEIGHT: float = 1.70
@@ -35,14 +40,14 @@ SHIRT: str = "pfadihemd_lang"                    # darauf kleben Schulterklappen
 SKIRTS: tuple[str, ...] = tuple(clothes.SKIRTS)
 HANGING: dict[str, float] = {**{name: 0.0 for name in SKIRTS}, "baeckerschuerze": 0.030}
 # Abstand zur Haut in Metern, damit Schichten übereinander passen
-GAPS: dict[str, float] = {"tops": 0.007, "bottoms": 0.005, "shoes": 0.004, "hats": 0.009, "gear": 0.013, "scarf": 0.015, "small": 0.003, "belt": 0.011,
+GAPS: dict[str, float] = {"tops": 0.007, "bottoms": 0.005, "shoes": 0.004, "hats": 0.009, "gear": 0.013, "scarf": 0.015, "small": 0.003,
                           "hair": 0.003}
 
 SKIN_BELOW_HAIR: float = 0.0015                  # so tief liegt die Haut mindestens unter der Frisur (Meter)
 
 # Frisur der Spielfigur → Fotovorlage in tools/blender/humans/wear/. Die übrigen kommen aus lib/player_hair.py.
 PHOTO_HAIR: dict[str, str] = {"kurz": "short", "gescheitelt": "side", "wuschel": "messy", "bob": "bob", "afro": "afro", "krause": "curly_short",
-                              "pferdeschwanz": "ponytail", "tiefer_zopf": "braid"}
+                              "pferdeschwanz": "ponytail"}
 
 
 def photo_hair(name: str, body: hm.Body, shirt: mx.bpy.types.Object) -> mx.bpy.types.Object:
@@ -50,7 +55,7 @@ def photo_hair(name: str, body: hm.Body, shirt: mx.bpy.types.Object) -> mx.bpy.t
     style = PHOTO_HAIR[name]
     obj = hm.Wear("hair_" + style).build(body, "human_hair_" + style, {-1: (1.0, 1.0, 1.0)})
     obj.name = obj.data.name = "Hair_" + name
-    is_long = style in ("braid", "ponytail")
+    is_long = style == "ponytail"
     if style in ("side", "bob"):
         hm.clear_eyes(obj, body)
     elif is_long:
@@ -61,21 +66,63 @@ def photo_hair(name: str, body: hm.Body, shirt: mx.bpy.types.Object) -> mx.bpy.t
     return obj
 
 
-def locks_with_strands(piece, obj: mx.bpy.types.Object, fitting: hm.Fitting, body: hm.Body, shirt: mx.bpy.types.Object) -> mx.bpy.types.Object:
-    """Frisur aus player_hair.py: über jede Strähne kommen einzelne Haare, danach liegt alles auf den Kleidern auf."""
+def find_bundles(piece, obj: mx.bpy.types.Object) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Zu jedem Punkt des Netzes: in welchem Zopf er steckt (−1 = keinem), die nächste Stelle auf dessen Mittellinie und ihr Ort."""
+    tree = KDTree(len(piece.part.points))
+    for index, point in enumerate(piece.part.points):
+        tree.insert(point, index)
+    tree.balance()
+    points = hm.coordinates(obj.data.vertices)
+    which, spot, anchors = np.full(len(points), -1), np.zeros(len(points), dtype=int), np.full(points.shape, np.nan)
+    source = np.array([tree.find(Vector(point))[1] for point in points])
+    for number, bundle in enumerate(piece.hair_bundles):
+        inside = np.flatnonzero((source >= bundle.points[0]) & (source < bundle.points[1]))
+        line = in_metres(piece.kit, bundle.line)
+        which[inside] = number
+        spot[inside] = np.linalg.norm(points[inside, None] - line[None], axis=2).argmin(1)
+        anchors[inside] = line[spot[inside]]
+    return which, spot, anchors
+
+
+def in_metres(kit: PlayerKit, points: np.ndarray) -> np.ndarray:
+    return np.array([tuple(kit.point(*p)) for p in points])
+
+
+def locks_with_strands(piece, obj: mx.bpy.types.Object, fitting: hm.Fitting, body: hm.Body, shirt: mx.bpy.types.Object,
+                       which: np.ndarray, spot: np.ndarray, with_strands: bool = True) -> mx.bpy.types.Object:
+    """Frisur aus player_hair.py: Zöpfe legen sich auf die Kleider, über jede Strähne kommen einzelne Haare. which, spot: siehe find_bundles."""
     kit, name, paths = piece.kit, obj.name, []
-    head = np.zeros((1, len(hm.BONES)))
-    head[0, hm.BONES.index("Head")] = 1
-    for path, wide, thick, shade in piece.hair_paths:
-        points = fitting.fit(np.array([tuple(kit.point(*p)) for p in path]), np.repeat(head, len(path), axis=0))
-        paths.append((points, wide * kit.scale, thick * kit.scale, shade))
-    strands = hs.along_locks(paths, name, body, name == "Hair_lange_locken")
-    if strands is not None:
-        obj = fg.join(name, [obj, strands])
-    if hm.coordinates(obj.data.vertices)[:, 2].min() < body.joints["Neck_head"][2]:
-        hm.lay_hair(obj, [shirt], 0.008, body.joints["Neck_head"][2] + 0.03)
-    p = hm.coordinates(obj.data.vertices)                     # was auf den Schultern liegt, bleibt dort, wenn der Kopf sich dreht
     neck = body.joints["Neck_head"][2]
+
+    def on_body(points: np.ndarray) -> np.ndarray:
+        head = np.zeros((len(points), len(hm.BONES)))
+        head[:, hm.BONES.index("Head")] = 1
+        return fitting.fit(points, head)
+    old_lines = [in_metres(kit, bundle.line) for bundle in piece.hair_bundles]
+    lines = [on_body(line) for line in old_lines]
+    skin = hm.BVHTree.FromPolygons([Vector(q) for q in body.points["body"]], [tuple(int(i) for i in row if i >= 0) for row in hm.TOPOLOGY["body_faces"]])
+    pushes = hm.lay_lines(lines, [bundle.radius * kit.scale for bundle in piece.hair_bundles], [skin, hm.tree_of([shirt])])
+    p = hm.coordinates(obj.data.vertices)
+    for number, push in enumerate(pushes):
+        p[which == number] += push[spot[which == number]]
+    obj.data.vertices.foreach_set("co", p.astype(np.float32).ravel())
+    if p[:, 2].min() < neck:
+        hm.lay_hair(obj, [shirt], 0.008, neck + 0.03, skip=which >= 0)
+    for index, (path, wide, thick, shade) in enumerate(piece.hair_paths):
+        points = in_metres(kit, path)
+        home = next((n for n, bundle in enumerate(piece.hair_bundles) if bundle.paths[0] <= index < bundle.paths[1]), -1)
+        if home < 0:
+            points = on_body(points)
+        else:
+            near = np.linalg.norm(points[:, None] - old_lines[home][None], axis=2).argmin(1)
+            points += (lines[home] + pushes[home] - old_lines[home])[near]
+        paths.append((points, wide * kit.scale, thick * kit.scale, shade))
+    strands = hs.along_locks(paths, name, body, name == "Hair_lange_locken") if with_strands else None
+    if strands is not None:
+        if hm.coordinates(strands.data.vertices)[:, 2].min() < neck:
+            hm.lay_hair(strands, [shirt], 0.008, neck + 0.03)
+        obj = fg.join(name, [obj, strands])
+    p = hm.coordinates(obj.data.vertices)                     # was auf den Schultern liegt, bleibt dort, wenn der Kopf sich dreht
     chest = np.clip((neck + 0.03 - p[:, 2]) / 0.09, 0, 1) * 0.92
     weights = np.zeros((len(p), len(hm.BONES)))
     weights[:, hm.BONES.index("Head")], weights[:, hm.BONES.index("Chest")] = 1 - chest, chest
@@ -163,7 +210,7 @@ def build() -> None:
 
     groups = [("tops", clothes.tops(kit)), ("shoes", clothes.shoes(kit)), ("hats", clothes.hats(kit)),
               ("gear", clothes.backpacks(kit)), ("scarf", clothes.neckerchief(kit, SCARF)),
-              ("small", clothes.accessories(kit)), ("belt", clothes.belts(kit)), ("bottoms", clothes.bottoms(kit)), ("hair", hair.hair(kit))]
+              ("small", clothes.accessories(kit)), ("bottoms", clothes.bottoms(kit)), ("hair", hair.hair(kit))]
     extra = {"bottoms": {"in_boots": clothes.tuck_into_boots(kit)}}
     for group, pieces in groups:
         for piece in pieces:
@@ -173,10 +220,11 @@ def build() -> None:
             obj = piece.build(workbench, None if piece.name in SKIRTS else extra.get(group))
             if piece.name == SHIRT:
                 flat_shirt, shirt = hm.surface_of(obj), obj
-            is_head = group in ("hats", "hair") or "brille" in piece.name
+            is_head = group in ("hats", "hair")
             fits[0].is_hair = group == "hair"
+            which, spot, anchors = find_bundles(piece, obj) if group == "hair" else (None, None, None)
             hm.refit(obj, fits[0], None if is_head else fits[1], GAPS[group], piece.name in HANGING,
-                     group in ("tops", "bottoms", "shoes", "scarf") and piece.name not in HANGING, kind_of(group, piece.name))
+                     group in ("tops", "bottoms", "shoes", "scarf") and piece.name not in HANGING, kind_of(group, piece.name), anchors=anchors)
             if piece.name in SKIRTS:
                 hm.hang_from_hips(obj, float(main.joints["LeftUpperLeg_head"][2]) - 0.01)
             if piece.name in HANGING:
@@ -185,9 +233,12 @@ def build() -> None:
                 hm.add_sway(obj, float(main.joints["LeftUpperLeg_head"][2]) + 0.03)
                 hm.hang_free(obj)
             if group == "hair":
-                obj = locks_with_strands(piece, obj, fits[0], main, shirt)
+                obj = locks_with_strands(piece, obj, fits[0], main, shirt, which, spot)
             objects.append(obj)
     objects += [hm.follow(piece.build(workbench), flat_shirt, shirt, piece.name != "Uniform_Cord") for piece in clothes.uniform_parts(kit)]
+    for name in glasses.GLASSES:
+        objects += glasses.build(name, main, list(faces["body"].values()))
+    objects += belts.dress({obj.name: obj for obj in objects}, clothes.BELTS, main)
     for obj in objects:
         hm.add_build_shape(obj, main)
     mx.bpy.data.objects.remove(workbench)

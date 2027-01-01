@@ -1,15 +1,19 @@
-# Figur gestalten: führt neue Spielerinnen und Spieler in sieben Schritten zu ihrer Figur
-# (Name und Uniform → Krawatte → Körper → Gesicht → Haare → Kleider → Liederbuch), bevor das erste Abenteuer beginnt.
+# Figur gestalten: führt neue Spielerinnen und Spieler Schritt für Schritt zu ihrer Figur
+# (Name → Krawatte → Körper → Gesicht → Haare → Kleider → Liederbuch), bevor das erste Abenteuer beginnt.
 #
-# Das Startmenü zeigt das Fenster, solange das Profil noch kein Aussehen kennt (ClientProfile.has_look). Vorschau und
-# Auswahl kommen vom Fenster «Aussehen» (LookPanel). Gespeichert wird erst mit «Fertig»; «Schliessen» bricht ab.
+# Das Startmenü zeigt das Fenster vor einem neuen Sologame und nach dem Anlegen eines Kontos auf einem Server. Dort steht der Name
+# schon fest, und der erste Schritt fällt weg (asks_name). Jede neue Figur beginnt in der Wolfstufe; eine Uniform wählt man nicht
+# (E-175). Vorschau und Auswahl kommen vom Fenster «Aussehen» (LookPanel). «Fertig» meldet die Figur mit dem Signal finished, das
+# Startmenü speichert sie; «Schliessen» bricht ab.
 # Die Frage nach dem Liederbuch muss man beantworten, vorher bleibt «Fertig» gesperrt (E-161).
 class_name CharacterCreator
 extends LookPanel
 
-## «Fertig» gedrückt: Aussehen und Name sind gespeichert.
-signal finished(player_name: String)
+## «Fertig» gedrückt. player_name ist leer, wenn das Fenster nicht danach gefragt hat.
+signal finished(player_name: String, look: CharacterLook)
 
+## Fragt zuerst nach dem Namen (Sologame).
+var asks_name: bool = true
 ## Name, der beim Öffnen im Feld steht.
 var start_name: String = ""
 
@@ -32,6 +36,8 @@ func _ready() -> void:
 
 
 func refresh() -> void:
+	if person == null:
+		person = PlayerState.new(Server.LOCAL_PLAYER_ID, GameData.rules.backpack_slots)  # ganz am Anfang: Wolfstufe, Kleider von Anfang an
 	_step = 0
 	_songbook_answer = SongbookQuestion.saved_answer()
 	super()
@@ -47,8 +53,8 @@ func get_step() -> int:
 
 ## Name und Seite jedes Schritts.
 func _get_steps() -> Array[Array]:
-	return [
-		[tr("Name und Stufe"), _show_uniforms],
+	var steps: Array[Array] = [
+		[tr("Name"), _show_start],
 		[tr("Um den Hals"), _show_garments.bind(&"hals")],
 		[tr("Körper"), _show_body],
 		[tr("Gesicht"), _show_faces],
@@ -56,6 +62,13 @@ func _get_steps() -> Array[Array]:
 		[tr("Kleider"), _show_clothes],
 		[tr("Liederbuch"), _show_songbook],
 	]
+	return steps if asks_name else steps.slice(1)
+
+
+func _show_start() -> void:
+	_focus(VIEW_BODY)
+	_choices.add_child(make_label("Dein Abenteuer beginnt in der Wolfstufe. Mit deinen Abzeichen steigst du später zu den Pfadis, Pios und Rovern auf und bekommst jedes Mal die Uniform der neuen Stufe.", 16))
+	_choices.add_child(make_label("In den nächsten Schritten gestaltest du deine Figur. Alles ausser dem Namen kannst du später im Spiel ändern.", 16))
 
 
 func _build_side(right: VBoxContainer) -> void:
@@ -99,7 +112,7 @@ func _show_step(index: int) -> void:
 	var steps: Array[Array] = _get_steps()
 	_step = clampi(index, 0, steps.size() - 1)
 	_step_label.text = tr("Schritt %d von %d: %s") % [_step + 1, steps.size(), steps[_step][0]]
-	_name_box.visible = _step == 0
+	_name_box.visible = asks_name and _step == 0
 	_back_button.disabled = _step == 0
 	_next_button.text = "Weiter"
 	if _step == steps.size() - 1:
@@ -112,7 +125,7 @@ func _show_step(index: int) -> void:
 # Alle Plätze untereinander, aber nur Stücke, die schon im Schrank sind. Den Rest gibt es im Spiel zu entdecken.
 func _show_clothes() -> void:
 	for slot: StringName in GameData.look_options.slots:
-		if slot != &"hals" and GameData.get_garments_for(slot).any(func(garment: GarmentData) -> bool: return _wardrobe.has(garment.id)):
+		if slot != &"hals" and GameData.get_garments_for(slot).any(func(garment: GarmentData) -> bool: return person.wardrobe.has(garment.id)):
 			_show_garments(slot)
 	_focus(VIEW_BODY)
 	_choices.add_child(make_label("Weitere Kleider findest du in den Läden und als Belohnung.", 15))
@@ -148,15 +161,11 @@ func _on_next_pressed() -> void:
 	if _step < _get_steps().size() - 1:
 		_show_step(_step + 1)
 		return
-	var player_name: String = _name_edit.text.strip_edges()
-	ClientProfile.set_look(_look)
-	ClientProfile.set_player_name(player_name)
 	ClientProfile.set_owns_rondo(_songbook_answer == SongbookQuestion.Answer.YES)
-	Events.look_changed.emit()
 	hide()
-	finished.emit(player_name)
+	finished.emit(_name_edit.text.strip_edges() if asks_name else "", _look)
 
 
-# Anders als beim Fenster «Aussehen» speichert das Schliessen nichts.
+# Anders als beim Fenster «Aussehen» gilt beim Schliessen nichts.
 func _on_visibility_changed() -> void:
 	pass

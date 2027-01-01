@@ -156,36 +156,37 @@ func test_start_menu_pages() -> void:
 	var menu := MENU_SCENE.instantiate() as StartMenu
 	add_child_autofree(menu)
 	await wait_process_frames(2)
-	assert_eq((menu.find_child("PlayButton", true, false) as Button).text, "Abenteuer beginnen")
-	assert_false(menu._name_box.is_visible_in_tree(), "neu: Den Namen fragt der Dialog für die Figur")
-	assert_false(menu._address_edit.is_visible_in_tree())
-	menu.show_page(StartMenu.PAGE_TOGETHER)
-	assert_true(menu._address_edit.is_visible_in_tree())
-	assert_false(menu._name_box.is_visible_in_tree())
-	ClientProfile.set_look(GameData.default_look)
-	menu.show_page(StartMenu.PAGE_TOGETHER)
-	assert_true(menu._name_box.is_visible_in_tree(), "mit Figur: Name beim gemeinsamen Spielen")
-	assert_false(menu._port_spin.is_visible_in_tree(), "Port ist eingeklappt")
+	var texts: Array = menu._pages[StartMenu.PAGE_START].find_children("*", "Button", true, false).map(func(button: Button) -> String: return button.text)
+	assert_eq(texts[0], "Gemeinsam spielen", "das Wichtigste zuoberst")
+	assert_eq(texts[-1], "Sologame (ohne Login)", "allein spielen ganz unten")
+	assert_has(texts, "Einstellungen")
+	assert_has(texts, "Beenden")
+	assert_does_not_have(texts, "Aussehen", "gehört zum Profil")
+	(menu.find_child("TogetherButton", true, false) as Button).pressed.emit()
+	assert_true((menu.find_child("AddressEdit", true, false) as LineEdit).is_visible_in_tree(), "noch kein Server gemerkt: gleich einen hinzufügen")
+	assert_false((menu.find_child("PortSpin", true, false) as SpinBox).is_visible_in_tree(), "Port ist eingeklappt")
 	for button: Node in menu.find_children("*", "Button", true, false):
 		assert_false((button as Button).text.contains("für andere"), "Server nur über die Kommandozeile (E-111)")
 
 
-func test_first_start_creates_a_character() -> void:
+func test_first_solo_game_creates_a_character() -> void:
 	var menu := MENU_SCENE.instantiate() as StartMenu
 	add_child_autofree(menu)
 	await wait_process_frames(2)
-	var starts: Array[String] = []
-	var action := func() -> void: starts.append(Network.player_name)
+	var starts: Array[int] = []
+	var action := func() -> void: starts.append(1)
 	menu._with_character(action)
-	var creator := menu.find_child("CharacterCreator", true, false) as CharacterCreator
+	var creator: CharacterCreator = menu._creator
 	assert_true(creator.is_visible_in_tree())
+	assert_false(menu._menu.visible, "das Menü scheint nicht durch das Fenster")
 	assert_eq(starts.size(), 0, "zuerst die Figur")
 	creator.close_requested.emit()
 	assert_false(ClientProfile.has_look(), "Schliessen speichert nichts")
 
 	menu._with_character(action)
+	creator = menu._creator
 	creator._name_edit.text = " Fuchs "
-	(creator.find_child("Uniform_wolf", true, false) as Button).pressed.emit()
+	assert_eq(creator.find_children("Uniform_*", "Button", true, false).size(), 0, "die Uniform wählt man nicht")
 	(creator.find_child("RandomButton", true, false) as Button).pressed.emit()
 	var next := creator.find_child("NextButton", true, false) as Button
 	for step: int in 6:
@@ -202,10 +203,6 @@ func test_first_start_creates_a_character() -> void:
 	assert_eq(ClientProfile.get_look().uniform, "wolf")
 	assert_eq(ClientProfile.get_player_name(), "Fuchs")
 	assert_true(ClientProfile.owns_rondo())
-	assert_eq(menu._name_edit.text, "Fuchs")
-	menu._with_character(action)
-	assert_eq(starts.size(), 2, "beim nächsten Mal ohne Dialog")
-	assert_false(creator.visible)
 
 
 func test_older_profiles_are_asked_for_the_songbook_once() -> void:
@@ -215,7 +212,7 @@ func test_older_profiles_are_asked_for_the_songbook_once() -> void:
 	await wait_process_frames(2)
 	var starts: Array[int] = []
 	var action := func() -> void: starts.append(1)
-	menu._with_character(action)
+	menu._with_songbook_answer(action)
 	var panel := menu.find_child("SongbookPanel", true, false) as SongbookPanel
 	assert_true(panel.is_visible_in_tree())
 	panel.close_requested.emit()
@@ -227,25 +224,29 @@ func test_older_profiles_are_asked_for_the_songbook_once() -> void:
 	(panel.find_child("NoButton", true, false) as Button).pressed.emit()
 	assert_false(ClientProfile.owns_rondo(), "die Antwort lässt sich ändern")
 	panel.hide()
-	menu._with_character(action)
+	menu._with_songbook_answer(action)
 	assert_eq(starts.size(), 1, "beantwortet: keine Frage mehr")
 
 	ClientProfile.delete()
 	ClientProfile.set_look(GameData.default_look)
-	menu._with_character(action)
+	menu._with_songbook_answer(action)
 	(panel.find_child("NoButton", true, false) as Button).pressed.emit()
 	assert_eq(starts.size(), 2, "nach der Antwort geht es weiter")
 	assert_false(panel.visible)
 
 
-func test_start_menu_offers_to_continue() -> void:
+func test_solo_game_simply_continues() -> void:
 	await _open()
 	_main.free()
 	var menu := MENU_SCENE.instantiate() as StartMenu
 	add_child_autofree(menu)
 	await wait_process_frames(2)
-	assert_eq((menu.find_child("PlayButton", true, false) as Button).text, "Weiterspielen")
-	assert_false(menu._name_box.is_visible_in_tree())
+	ClientProfile.set_look(GameData.default_look)
+	ClientProfile.set_owns_rondo(false)
+	var starts: Array[int] = []
+	menu._with_character(func() -> void: starts.append(1))
+	assert_eq(starts.size(), 1, "mit Spielstand ohne Fragen weiter")
+	assert_null(menu._creator)
 
 
 func _remove(path: String) -> void:

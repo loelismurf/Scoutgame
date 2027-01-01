@@ -19,7 +19,8 @@ Einrichten
          sudo docker compose logs spiel | grep Einladungscode
 
 Beitreten
-  Im Spiel «Gemeinsam spielen» wählen und die Adresse des NAS eingeben. Für Leute ausserhalb deines Heimnetzes am Router den
+  Im Spiel «Gemeinsam spielen» wählen und die Adresse des NAS eingeben. Wer zum ersten Mal kommt, wählt «Neues Konto» mit Name und
+  Passwort; den Einladungscode fragt das Spiel dann selbst ab. Für Leute ausserhalb deines Heimnetzes am Router den
   UDP-Port 24680 ans NAS weiterleiten. Mehr darf nicht offen sein: eCamp und die Datenbank sind absichtlich nur im Innern erreichbar.
 
 Alltag (immer im Ordner)
@@ -28,6 +29,12 @@ Alltag (immer im Ordner)
   Anhalten             sudo docker compose stop        (der Server speichert zuerst)
   Wieder starten       sudo docker compose up -d
   Nach einem Neustart des NAS startet alles von selbst.
+
+Passwort vergessen (zuerst «sudo docker compose stop spiel»)
+         sudo docker compose run --rm spiel --list-accounts
+         sudo docker compose run --rm spiel --reset-password=Fuchs
+         sudo docker compose up -d
+  Der Befehl zeigt ein neues Passwort. Die Person meldet sich damit an und ändert es in ihrem Profil.
 
 Neue Version
   Am PC neu bauen (tools/export/build_docker.ps1 -OnlyGame), die Datei abbilder/spiel.tar.gz aufs NAS kopieren, dort wieder

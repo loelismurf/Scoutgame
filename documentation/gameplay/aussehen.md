@@ -1,7 +1,7 @@
 # Aussehen der Spielfigur
 
-Beim ersten Start führt «Gestalte deine Figur» durch die Wahl. Später öffnet «Aussehen» im Startmenü und im Pausenmenü das Fenster
-mit der Vorschau. Wählbar sind 5 Uniformen, 3 Geschlechter, 3 Staturen, 10 Gesichter, 6 Augenfarben, 7 Hauttöne, 32 Frisuren in
+Bei einem neuen Konto und vor dem ersten Sologame führt «Gestalte deine Figur» durch die Wahl. Später öffnet «Aussehen» im Profil des Servers und im
+Pausenmenü das Fenster mit der Vorschau. Wählbar sind 3 Geschlechter, 3 Staturen, 10 Gesichter, 6 Augenfarben, 7 Hauttöne, 32 Frisuren in
 10 Farben und 52 Kleidungsstücke auf 10 Plätzen. Alles ist kosmetisch, Kleider geben keinen Vorteil.
 
 ![Aussehen](../grafik/figuren_ergebnis/aussehen.jpg)
@@ -20,7 +20,8 @@ mit der Vorschau. Wählbar sind 5 Uniformen, 3 Geschlechter, 3 Staturen, 10 Gesi
 
 - Die Farben gelten für beide Pfadihemden (`is_uniform` in der Kleider-Datei). Besatz heisst: Schulterklappen, Taschenklappen, Bund,
   Saum und Namensstreifen.
-- Jede Person wählt frei und kann jederzeit wechseln. Die Wahl schaltet nichts frei und bringt kein Abzeichen.
+- **Die Uniform gehört zur Stufe (E-175).** Alle beginnen in der Wolfstufe. Wer aufsteigt, trägt von selbst die nächste Uniform. Wählen kann man nur, wo eine
+  Stufe zwei hat (Pios). Der Server prüft es (`PlayerState.fit_look`).
 - **Farben ändern:** `data/looks/uniforms/*.tres` (`shirt_color`, `trim_color`, `pattern_color`), ohne Code und ohne Blender.
 - **Neue Uniform:** eine Datei kopieren, neue `id`, `display_name` und `order` setzen. Sie erscheint von selbst in der Auswahl.
 - **So funktioniert es:** Die Textur zeigt ein beiges Hemd. `player_uniform.gdshader` rechnet aus, wie viel heller oder dunkler jede Stelle
@@ -31,13 +32,12 @@ mit der Vorschau. Wählbar sind 5 Uniformen, 3 Geschlechter, 3 Staturen, 10 Gesi
 
 Der linke Ärmel ist am Anfang leer. Wer alle Aufgaben einer [Etappe](abzeichen.md) erledigt hat, trägt ihr Abzeichen sofort und von selbst.
 
-- Gezeigt wird die **höchste verdiente Etappe der Stufe, deren Uniform man trägt**: mit der Wolfsuniform z. B. der Sternwolf, mit der
-  Pfadiuniform die 1., 2. oder 3. Etappe. Die nächste Etappe ersetzt die vorherige. Ohne Pfadihemd sieht man kein Abzeichen.
+- Gezeigt wird die **höchste verdiente Etappe der eigenen Stufe**: als Wolf z. B. der Sternwolf, als Pfadi die 1., 2. oder 3. Etappe. Die nächste Etappe ersetzt die vorherige. Ohne Pfadihemd sieht man kein Abzeichen.
 - **So funktioniert es:** `PlayerState.get_step_badge` sucht in den verdienten Abzeichen, `PlayerState.fit_look` setzt das Ergebnis ins Aussehen
   (`CharacterLook.step_badge`). Das macht der Server, darum kann sich niemand ein Abzeichen selbst anziehen. Verdient jemand eine Etappe, schickt
   `PlayerSync` das neue Aussehen allen Mitspielern.
 - **Ändern:** Welche Aufgaben es braucht, steht in den Dateien der Etappen, siehe [Werte und Texte ändern](abzeichen.md#werte-und-texte-ändern).
-- Die Vorschau im Startmenü zeigt kein Abzeichen, weil dort noch kein Spielstand offen ist.
+- Die Vorschau im Profil eines Servers zeigt das Abzeichen auch. Beim Gestalten einer neuen Figur gibt es noch keines.
 
 ![Ohne Etappe, 1. bis 3. Etappe der Pfadistufe, Sternwolf](../grafik/figuren_ergebnis/etappen.jpg)
 
@@ -59,19 +59,26 @@ jedes Gesicht zu jeder Hautfarbe.
 **Gesichter:** `options.tres` hat pro Gesicht drei Angaben: `face_icons` (Bild), `face_skins` (Haut) und `face_brows` (Brauen). Die Form ist die
 Verformung `face_1` bis `face_10` im Modell. Gespeicherte Aussehen behalten ihre Nummer, das Gesicht dazu ist aber neu.
 
-## Geschlecht und Körper (E-147)
+## Geschlecht und Körper (E-147, E-175)
 
-Wählbar sind Männlich, Weiblich und Divers. Die Wahl ändert nur die Schulterbreite ein wenig. Kleider, Frisuren und Gesichter stehen allen offen.
-Die Figur ist etwa 15 Jahre alt und **immer angezogen**: Oberteil und Hose oder Rock lassen sich wechseln, aber nie ausziehen. Nackte Haut unter den
-Kleidern und Geschlechtsmerkmale gibt es im Modell nicht. Werte: `gender_names` und `gender_builds` in `options.tres`, Form `broad` im Modell.
+Wählbar sind Männlich, Weiblich und Divers. Kleider, Frisuren und Gesichter stehen allen offen.
+
+- **In der Wolfstufe sehen alle gleich aus**, also auch beim Gestalten einer neuen Figur. Ab der Pfadistufe wächst die Figur ein wenig mit: etwas breitere oder
+  schmalere Schultern, bei Weiblich ein angedeuteter Umriss unter dem Hemd.
+- **Nur die Kleider haben diese Form.** Die Figur ist immer angezogen: Oberteil und Hose oder Rock lassen sich wechseln, aber nie ausziehen. Nackte Haut unter den
+  Kleidern und Geschlechtsmerkmale gibt es im Modell nicht.
+- **Werte** in `options.tres`: `stage_growth` (wie viel man je Stufe sieht, 0 bis 1), `gender_builds` (Schultern) und `gender_curves` (Umriss) je Geschlecht.
+  Mit 0 bei `gender_curves` gibt es den Umriss nirgends. Ansehen: `--only=stufen` im Fotostudio.
 
 ## Hosen, Röcke, Gürtel und Brillen (E-148)
 
 - **14 Hosen und Röcke**, jede in 15 Stofffarben oder so, wie sie gemalt ist. Die Farben stehen in `cloth_colors` (`options.tres`). Falten und Nähte bleiben
   beim Färben erhalten: Der Shader rechnet mit der mittleren Helligkeit des Stoffs (`dye_tone`, gemessen mit `tools/looks/measure_dye_tones.gd`).
-- **7 Brillen** mit 11 Glasfarben (`lens_colors`). Das Glas färbt, was dahinter liegt. Mindestens 22 % des Lichts kommen durch (`clearest` in
+- **7 Brillen** mit 11 Glasfarben, seit E-175 mit dünnem Gestell, Nasenpads, Scharnieren und Bügeln, die hinter dem Ohr abbiegen (`player_glasses.py`) (`lens_colors`). Das Glas färbt, was dahinter liegt. Mindestens 22 % des Lichts kommen durch (`clearest` in
   `player_lens.gdshader`), darum sieht man die Augen immer.
-- **Gürtel** mit Lilie oder Kleeblatt, beide selbst gezeichnet. Unter langen Jacken und der Schürze sieht man sie nicht (`covers_belt`).
+- **Gürtel** mit Lilie oder Kleeblatt, beide selbst gezeichnet. Sie laufen durch die Ösen am Hosenbund (E-175): Jede Hose mit Ösen hat im Modell ein eigenes Netz
+  dafür (`waistband` in der Kleider-Datei, gebaut in `player_belt.py`). Ohne `waistband` gibt es keinen Gürtel, zum Beispiel bei der Trainerhose. Unter langen
+  Jacken und der Schürze sieht man ihn nicht (`covers_belt`).
 - **Röcke bewegen sich:** `ClothSway` (`scripts/player/cloth_sway.gd`) lässt den Saum im Wind schwingen, beim Losgehen zurückbleiben und beim Anhalten
   nachschwingen. Wind, Trägheit und grösster Ausschlag stehen in `data/balancing/cloth_sway.tres`.
 - **Röcke liegen auf den Beinen:** Der Stoff hängt im Modell nur an der Hüfte (`hang_free` in `human.py`). `ClothDrape` meldet dem Shader, wo die Beine
@@ -96,9 +103,11 @@ steht dieses Wort überall im Spiel, mit dem passenden Artikel. Die Wahl gilt f�
 
 ## Gestalte deine Figur
 
-Sechs Schritte: Name und Stufe, Um den Hals, Körper, Gesicht, Haare, Kleider. Der Dialog kommt, wenn im Profil noch kein Aussehen steht, also auch
-einmal bei bestehenden Spielständen ohne eigenes Aussehen. «Zufällig» würfelt Körper, Gesicht und Haare aus. Gespeichert wird erst mit
-«Fertig», «Schliessen» bricht ab. Beim Start über die Kommandozeile (`--solo`, `--join=…`) kommt der Dialog nicht.
+Die Schritte: Name, Um den Hals, Körper, Gesicht, Haare, Kleider, Liederbuch. Auf einem Server fällt der Name weg, er steht schon im Konto. Der Dialog kommt nach
+dem Anlegen eines Kontos und vor einem neuen Sologame. «Zufällig» würfelt Körper, Gesicht und Haare aus. Gespeichert wird erst mit
+«Fertig», «Schliessen» bricht ab. Beim Start über die Kommandozeile (`--solo`) kommt der Dialog nicht.
+
+**Zoomen (E-175):** Mausrad oder zwei Finger auf der Vorschau, hier und im Fenster «Aussehen». Ziehen dreht die Figur.
 
 Zum Testen nochmals zeigen: mit `--profile=neu` starten oder in `user://profile.json` den Eintrag `look` löschen.
 Der letzte Schritt fragt nach dem gedruckten Liederbuch «Rondo» (E-161). Ohne Antwort bleibt «Fertig» gesperrt; wer schon eine Figur hat, wird beim nächsten Start einmal gefragt.
@@ -129,8 +138,8 @@ nach jeder Bewegung die Haltung der Beine; darum gilt es auch für neue Bewegung
 `LAP_FROM` und `LAP_FULL`; Abstand zum Bein und Rundung am Knie stehen in `tools/blender/lib/human.py` (`LAP_FRONT`, `LAP_SIDE`,
 `KNEECAP`, danach `python tools/blender/build_models.py player --import`).
 
-**Speichern und Mehrspieler (E-055):** Das Aussehen liegt im Profil dieses Rechners (`user://profile.json`), nicht im
-Spielstand. Beim Beitreten und nach jeder Änderung geht es an den Server. Er prüft es und schickt es allen weiter.
+**Speichern und Mehrspieler (E-175):** Auf einem Server gehört das Aussehen zum [Konto](../multiplayer/netzwerk.md#anmelden-mit-konto-e-175) und ist auf jedem Gerät
+dasselbe. Der Server prüft es und schickt es allen weiter. Das Aussehen im Sologame liegt auf dem Gerät (`user://profile.json`).
 
 ## Kleiderschrank und Laden (E-073)
 

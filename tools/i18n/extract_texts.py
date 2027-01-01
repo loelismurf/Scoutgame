@@ -54,12 +54,12 @@ CODE_PATTERNS = [
     r'\.tooltip_text\s*=\s*"((?:[^"\\]|\\.)*)"',
     r'\.placeholder_text\s*=\s*"((?:[^"\\]|\\.)*)"',
     r'\b_tr\(\s*"((?:[^"\\]|\\.)*)"',
-    r'const NOT_\w+\s*:\s*String\s*=\s*"((?:[^"\\]|\\.)*)"',
+    r'const (?:NOT|WRONG|TAKEN)_\w+\s*:\s*String\s*=\s*"((?:[^"\\]|\\.)*)"',
     r'make_label\(\s*"((?:[^"\\]|\\.)*)"',
     r'_add_(?:group|swatches)\(\s*"((?:[^"\\]|\\.)*)"',
     r'_short_label\(\s*"((?:[^"\\]|\\.)*)"',
     r'set_title\(\s*"((?:[^"\\]|\\.)*)"',
-    r'failure\(\s*"((?:[^"\\]|\\.)*)"',
+    r'(?<!_)failure\(\s*"((?:[^"\\]|\\.)*)"',
     r'_fail\(\s*\w+\s*,\s*"((?:[^"\\]|\\.)*)"',
     r'_notify\(\s*\w+\s*,\s*"((?:[^"\\]|\\.)*)"',
     r'(?:message_requested|system_message)\.emit\(\s*"((?:[^"\\]|\\.)*)"',
@@ -71,6 +71,16 @@ CODE_PATTERNS = [
     r'\[\s*"([^"]+)"\s*,\s*(?:true|false)\s*\]',  # Knopf-Tabellen: ["Aufnehmen", true]
     r'\.text\s*=\s*"[^"]*"\s+if\s+.*\s+else\s+"((?:[^"\\]|\\.)*)"',  # x.text = "A" if … else "B"
     r'\b_switch\(\s*"\w+"\s*,\s*"((?:[^"\\]|\\.)*)"',
+    # Startmenü, Anmeldung und Leistungstest: Bausteine der Seiten, Antworten des Servers mit Grund
+    r'_(?:add_hint|add_label|add_button|add_field|add_password|start_page|do|say|set_busy|show_sign_in)\(\s*"((?:[^"\\]|\\.)*)"',
+    r'_start_page\(\s*"[^"]*"\s+if\s+.*\s+else\s+"((?:[^"\\]|\\.)*)"',
+    r'(?:\bdrop(?:\.call_deferred)?|_make_fixed_label|_reject|\b_fail)\(\s*(?:\w+\s*,\s*)?"((?:[^"\\]|\\.)*)"',
+    r'^\s*return "" if .* else "((?:[^"\\]|\\.)*)"',
+    r'disconnect_reason\s*=\s*"((?:[^"\\]|\\.)*)"',
+    r'_add_button\(\s*"[^"]*"\s+if\s+.*?\s+else\s+"((?:[^"\\]|\\.)*)"',
+    r'_add_field\(\s*"[^"]*"\s*,\s*"((?:[^"\\]|\\.)*)"',
+    r'_(?:no|failure)\(\s*"\w+"\s*,\s*"((?:[^"\\]|\\.)*)"',
+    r'(?:say_goodbye\(\s*\w+\s*,|\bproblem\s*=)\s*"((?:[^"\\ ]|\\.)+ (?:[^"\\]|\\.)*)"',
     r'\b_switch\(\s*"\w+"\s*,\s*"[^"]*"\s*,\s*"((?:[^"\\]|\\.)*)"',
 ]
 SKIP_CODE = ["art_palette.gd", "art_standards.gd", "/debug/"]

@@ -11,8 +11,9 @@ skin = 2
 hair = "wuschel"
 hair_color = 2
 eyes = 0
-uniform = "pfadi"
+uniform = "wolf"
 garments = Dictionary[StringName, String]({
+&"guertel": "guertel_lilie",
 &"hals": "krawatte",
 &"oberteil": "pfadihemd_lang",
 &"ruecken": "rucksack_mittel",

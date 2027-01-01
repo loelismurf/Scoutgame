@@ -39,7 +39,7 @@ const PROJECT_DRIVER: String = VULKAN
 const SECTION: String = "graphics"
 ## Abschnitt der einzeln geänderten Werte.
 const CUSTOM_SECTION: String = "graphics_custom"
-## Erster Start: am PC «Hoch», mit dem Compatibility-Renderer «Niedrig», auf Handy und Tablet immer «Handy».
+## Solange der Leistungstest noch nichts gewählt hat: am PC «Hoch», mit dem Compatibility-Renderer «Niedrig», auf Handy und Tablet immer «Handy».
 const FIRST_START_PROFILE: String = "hoch"
 const FIRST_START_PROFILE_MOBILE: String = "handy"
 const FIRST_START_PROFILE_COMPATIBILITY: String = "niedrig"
@@ -217,6 +217,19 @@ func driver_was_refused() -> bool:
 ## Handys haben ihren eigenen (rendering_method.mobile). Den wechselt kein Profil, also hilft dort auch kein Neustart.
 func needs_restart() -> bool:
 	return not OS.has_feature("mobile") and _profile != null and _profile.renderer != running_renderer()
+
+
+## Das Spiel wollte mit Forward+ starten, aber die Grafikkarte kann es nicht, und Godot hat Compatibility genommen.
+func renderer_was_refused() -> bool:
+	return running_renderer() == GraphicsProfile.COMPATIBILITY \
+		and ProjectSettings.get_setting_with_override(&"rendering/renderer/rendering_method") != GraphicsProfile.COMPATIBILITY
+
+
+## Steht auf diesem Gerät schon ein Profil in den Einstellungen? Wenn nicht, sucht der Leistungstest eines (PerformanceTest).
+func has_chosen_profile() -> bool:
+	var file := ConfigFile.new()
+	file.load(settings_path)
+	return file.has_section_key(SECTION, "profile")
 
 
 ## Die Bilder haben eine andere Grösse, als jetzt eingestellt ist (LaunchMode lädt sie ganz am Anfang).

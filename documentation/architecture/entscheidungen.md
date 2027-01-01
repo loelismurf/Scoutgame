@@ -853,6 +853,7 @@ Vorlage für neue Einträge:
   zwingend genau dieselben.
 
 ## E-055: Aussehen der Spielfigur als Baukasten, gespeichert im Profil
+- Nachtrag: Auf einem Server gehört das Aussehen seit E-175 zum Konto. Im Profil des Rechners steht nur noch die Figur fürs Sologame.
 - Datum: 2026-12-24
 - Status: angenommen
 - Kontext: Alle Spieler sahen gleich aus. Laut Konzept sind Körper, Gesicht, Frisur und Kleidung wählbar und rein kosmetisch.
@@ -1295,6 +1296,7 @@ Vorlage für neue Einträge:
 - Folgen: Vor einem Wechsel immer zuerst einen kleinen Versuch (eine Waldszene, eine Mechanik) in der anderen Engine bauen und messen.
 
 ## E-102: Einladungscode und verschlüsselte Verbindung
+- Nachtrag: Seit E-175 hat jede Person ein Passwort, und nach dem Code fragt das Spiel erst, wenn der Server einen verlangt.
 - Datum: 2026-12-26
 - Entscheid: Neue Leute brauchen einen Einladungscode, wer schon ein Konto hat, nie. Die Verbindung läuft über DTLS.
 - Umsetzung: `ServerAccess` (ein Code pro Server, 8 gut lesbare Zeichen, `access.json`), Prüfung vor dem Anlegen des Kontos, ein Versuch pro
@@ -1805,7 +1807,7 @@ Vorlage für neue Einträge:
   Der Server setzt sie, darum lässt sie sich nicht vortäuschen.
 - Alternativen: alle Etappen nebeneinander (am Ärmel ist Platz für eines, und jede Etappe schliesst die vorherige ein); das Abzeichen selbst wählen lassen
   (ein Schritt mehr, der nichts bringt).
-- Folgen: Die Uniform bleibt frei wählbar. Wer die Stufe wechselt, sieht deren Etappe oder einen leeren Ärmel; verdiente Abzeichen bleiben im Pass.
+- Folgen (Uniform geändert durch E-175, sie folgt jetzt der Stufe): Die Uniform bleibt frei wählbar. Wer die Stufe wechselt, sieht deren Etappe oder einen leeren Ärmel; verdiente Abzeichen bleiben im Pass.
 
 ## E-138: Texte über Figuren stehen auf dem Bildschirm, Schilder verschwinden, wenn man sie nicht mehr lesen kann
 
@@ -1919,6 +1921,7 @@ Vorlage für neue Einträge:
 - **Entscheid:** Die Wahl gibt es, sie ändert aber nur die Schulterbreite. Brüste und Genitalien werden nicht modelliert, auch nicht unter den Kleidern.
 - **Grund:** Die Spielfigur ist etwa 15 Jahre alt und das Spiel ab 12. Oberteil und Hose oder Rock sind Pflichtplätze, man sähe die Formen also nie. In den
   Spieldateien wären sie trotzdem.
+- **Geändert durch E-175:** Ab der Pfadistufe haben die Kleider bei «Weiblich» einen angedeuteten Umriss. Nackte Haut und Geschlechtsmerkmale gibt es weiterhin nicht.
 - Kleider, Frisuren und Gesichter hängen nicht am Geschlecht. Alte Profile stehen auf «Divers» und sehen gleich aus wie vorher.
 
 ## E-148: Hosen aus einem Stück, Röcke mit Schwung, Farben zum Wählen
@@ -2020,7 +2023,7 @@ Vorlage für neue Einträge:
 - **Stufen:** `Progression.stage`, am Anfang «wolf». Abzeichen höherer Stufen gibt es erst nach dem Aufstieg. Löst den Satz «Keine Stufe ist gesperrt» aus E-075 ab.
 - **«Alles gelöst»** heisst: alle 27 Abzeichen der Wolfstufe (danach je 28). Der Anteil ist ein Wert (`stage_up_share`), falls das im Spieltest zu lang wird.
 - **Zähler laufen immer mit.** Sonst müsste man dieselben Beeren pro Stufe neu pflücken, und nichts soll verfallen.
-- Folgen: Alte Spielstände beginnen in der Wolfstufe, verdiente Abzeichen und beantwortete Fragen bleiben. Die Uniform bleibt frei wählbar (E-137).
+- Folgen: Alte Spielstände beginnen in der Wolfstufe, verdiente Abzeichen und beantwortete Fragen bleiben. Die Uniform folgt der Stufe (E-175, vorher frei wählbar).
 
 ## E-158: Rondo, Spielen mit Griffen und Lieder-Import
 
@@ -2239,3 +2242,25 @@ Vorlage für neue Einträge:
 - **Der Server entscheidet alles,** auch wohin der Bewohner rennt und wen er sieht; die anderen Programme zeigen ihn nur. Gespeichert wird nur die Einstellung.
 - Alternativen: Streiche an allen in der Nähe (lädt zum Plagen ein); eigener Zetteltext (bräuchte Moderation, E-081); Batzen als Strafe (widerspricht «niemand verliert etwas»).
 - Folgen: [Streiche](../gameplay/streiche.md), Werte in `data/balancing/pranks.tres`, jeder Streich ist eine Datei in `data/pranks/`.
+
+## E-175: Anmeldung beim Server, Uniform nach Stufe, Leistungstest beim ersten Start
+
+- Datum: 2027-01-01
+- Anlass (Entwickler, Testergebnisse): Niemand soll auf einem Server anonym spielen oder eine fremde Figur übernehmen können, und man will am Handy weiterspielen, wo man am
+  PC aufgehört hat. Dazu Wünsche zu Figur, Menü und Grafik.
+- **Konto pro Server mit Name und Passwort.** Das schränkt die Regel «kein Login-Zwang» ein: Sie gilt weiter fürs Sologame, auf einem Server braucht es ein Konto. Es gibt keine
+  Zentrale und keine E-Mail-Adresse; ein vergessenes Passwort setzt zurück, wer den Server betreibt.
+- **Das Passwort bleibt auf dem Gerät.** Hinaus geht nur ein daraus berechneter Schlüssel, verschlüsselt für genau diesen Server. Der Server speichert davon eine Prüfsumme.
+- **Angemeldet wird vor dem Spiel,** in der Anmeldephase von Godot. Wer nur am Schalter steht, sieht nichts von der Welt und kann dort nichts auslösen.
+- **Ein Konto spielt auf einem Gerät aufs Mal.** Das neue übernimmt, das alte bekommt eine Meldung. Umgekehrt (das neue abweisen) käme man nach einem Funkloch nicht mehr herein.
+- **Alte Konten** bleiben: Das Gerät wird erkannt, einmal wählt man Name und Passwort.
+- **Aussehen gehört zum Konto** (ändert E-055). Im Sologame bleibt es auf dem Gerät.
+- **Einladungscode** erst fragen, wenn der Server einen verlangt (E-102).
+- **Uniform folgt der Stufe** (ändert E-137 und E-157). Neue Figuren sind immer in der Wolfstufe.
+- **Unterschiede zwischen den Geschlechtern erst ab der Pfadistufe** (ändert E-147), und nur als Form der Kleider. Kinder der Wolfstufe sehen alle gleich aus.
+- **Menü:** «Gemeinsam spielen» zuoberst mit gemerkten Servern, das Sologame klein zuunterst.
+- **Leistungstest** beim ersten Programmstart statt fest «Hoch». Gemessen wird eine eigene kleine Szene statt des Namens der Grafikkarte, denn eine Namensliste wäre immer veraltet.
+- Alternativen: zentrales Konto für alle Server (braucht einen Dienst, den jemand betreibt und schützt); Anmeldung mit Google oder Apple (fremder Dienst, echte Daten); nur
+  ein Code zum Übertragen aufs zweite Gerät (schützt den Namen nicht).
+- Folgen: Spiel und Server müssen zusammen erneuert werden, ältere Fassungen kommen nicht mehr herein. [Netzwerk](../multiplayer/netzwerk.md#anmelden-mit-konto-e-175),
+  [Aussehen](../gameplay/aussehen.md), [Leistungstest](grafikprofile.md#leistungstest-beim-ersten-start-e-175).

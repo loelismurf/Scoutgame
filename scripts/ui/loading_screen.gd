@@ -65,8 +65,9 @@ func get_progress() -> float:
 
 func _run() -> void:
 	var tree: SceneTree = get_tree()
-	# Solange die Welt fehlt, kann niemand Netzwerk-Nachrichten annehmen. Sie warten, bis die Szene da ist.
-	tree.multiplayer_poll = false
+	# Solange die Welt fehlt, kann ein Server niemanden hereinlassen: Alles wartet, bis die Szene da ist. Als Client ist man dagegen
+	# schon verbunden und muss sich regelmässig melden.
+	tree.multiplayer_poll = Network.mode == Network.Mode.CLIENT
 	var scene: PackedScene = await _read_scene()
 	for i: int in FRAMES_BEFORE_SWITCH:
 		await tree.process_frame

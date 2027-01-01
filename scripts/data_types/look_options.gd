@@ -3,10 +3,13 @@
 class_name LookOptions
 extends Resource
 
-## Geschlecht: Name und Schulterbreite (1 = etwas breiter, −1 = etwas schmaler, 0 = dazwischen). Mehr ändert die Wahl nicht:
-## Alle Kleider, Frisuren und Gesichter stehen allen offen (Entscheidung E-147).
+## Geschlecht: Name, Schulterbreite (1 = etwas breiter, −1 = etwas schmaler, 0 = dazwischen) und weiblicher Umriss der Kleider
+## (0 = keiner, 1 = ganz). Alle Kleider, Frisuren und Gesichter stehen allen offen (Entscheidungen E-147, E-175).
 @export var gender_names: Array[String] = []
 @export var gender_builds: Array[float] = []
+@export var gender_curves: Array[float] = []
+## Wie viel von diesen Unterschieden man sieht, je Stufe (0 = nichts, 1 = alles). Kinder der Wolfstufe sehen alle gleich aus.
+@export var stage_growth: Dictionary[String, float] = {}
 ## Statur: Name und Stärke (0 = schmal, 1 = kräftig).
 @export var body_names: Array[String] = []
 @export var body_shapes: Array[float] = []

@@ -8,6 +8,7 @@
 import math
 import random
 from collections.abc import Callable
+from dataclasses import dataclass
 
 import numpy as np
 import player_sculpt as sculpt
@@ -22,6 +23,11 @@ HAIRLINE = ([0, 25, 45, 56, 65, 72, 78, 84, 90, 97, 106, 118, 130, 145, 162, 180
 
 def hairline(angle: float) -> float:
     return float(np.interp(abs((angle - 90 + 180) % 360 - 180), *HAIRLINE))
+
+
+def pinned_line(angle: float) -> float:
+    """Haaransatz bei zurückgekämmtem Haar: im Nacken etwas höher, dort ist es zum Zopf hinaufgezogen."""
+    return min(hairline(angle), 1.96)
 
 
 def on_head(point: np.ndarray, lift: float) -> np.ndarray:
@@ -69,27 +75,55 @@ def under_hat(point: np.ndarray) -> np.ndarray:
     return point * (1 - flat) + target * flat if np.linalg.norm(point - target) > 1.0 else point
 
 
+@dataclass
+class Bundle:
+    """Zopf oder Schwanz: hängt als Ganzes an seiner Mittellinie. Beim Anziehen wird nur die Linie auf den Körper übertragen, sonst würde
+    der Zopf flachgedrückt. points, paths: welche Ecken des Netzes und welche Einzelhaare dazugehören (von, bis)."""
+    line: np.ndarray
+    radius: np.ndarray
+    points: tuple[int, int]
+    paths: tuple[int, int]
+
+
 class Strands:
     """Legt Strähnen in ein Netz."""
 
     def __init__(self, piece: Piece, seed: int) -> None:
         self.piece, self.rng = piece, random.Random(seed)
+        self.cap_height, self.cap_line = 3.0, hairline         # Haube, die zuletzt gebaut wurde (cap)
         self.finer, self.most_steps = 2, 20                   # Nebensträhnen je Strähne und höchstens so viele Stufen (Budget)
+        self.bundles: list[Bundle] = []
         self.paths: list[tuple[np.ndarray, float, float, float]] = []      # Pfad, Breite, Dicke, Helligkeit: darauf liegen später einzelne Haare
 
-    def cap(self, lift: float = 3.0, shade: float = 0.72, line: Callable[[float], float] = hairline, fringe: bool = True) -> None:
-        """Dünne Haube auf der Kopfhaut. fringe: feine Härchen am Haaransatz, damit der Rand nicht wie abgeschnitten wirkt."""
+    def cap(self, lift: float = 3.0, shade: float = 0.72, line: Callable[[float], float] = hairline, fringe: bool = True, pinned: bool = False) -> None:
+        """Dünne Haube auf der Kopfhaut. fringe: feine Härchen am Haaransatz, damit der Rand nicht wie abgeschnitten wirkt.
+        pinned: Das Haar ist nach hinten gekämmt; am Haaransatz wachsen die feinen Härchen darum vom Gesicht weg statt darüber."""
+        self.cap_height, self.cap_line = lift, line
         angles = np.linspace(0, 360, 57)
         rows = np.linspace(0, 1, 13)
         points = np.array([[ps.scalp(a, max(t, 0.02) * line(a), lift * (1 - 0.8 * t ** 4)) for a in angles] for t in rows])
         uvs = np.stack(np.broadcast_arrays(angles[None, :] / 360 * 5, -rows[:, None] * 0.8), axis=-1)
         self.piece.grid(points, uvs, np.broadcast_to(np.array([shade, 0.0, 1.0]), (13, 57, 3)), caps=(True, False))
-        for n in range(110 if fringe else 0):
+        for n in range(150 if pinned else 0):
+            a = n / 150 * 360 + self.rng.uniform(-1.5, 1.5)
+            end, back = line(a), self.rng.uniform(-4, 4)
+            self.lock([ps.scalp(a, end * self.rng.uniform(1.00, 1.035), 0.1), ps.scalp(a + back * 0.5, end * 0.95, lift * 0.5), ps.scalp(a + back, end * 0.86, lift + 2.0)],
+                      4.2, 1.0, 0.3, shade * 1.25, 0.10, 3, 0)
+        for n in range(110 if fringe and not pinned else 0):
             a = n / 110 * 360 + self.rng.uniform(-1.5, 1.5)
             end = line(a)
             turn = a + self.rng.uniform(-3, 3)
             self.lock([ps.scalp(a, end * 0.86, lift * 0.7), ps.scalp(turn, end * 0.95, lift * 0.6), ps.scalp(turn, end * self.rng.uniform(1.01, 1.05) + 0.02, 0.5)],
                       5.5, 1.3, 0.05, shade * 1.15, 1.0, 3, 0)
+
+    def cap_at(self, point: np.ndarray) -> float:
+        """So hoch liegt die Haube an dieser Stelle über der Kopfhaut."""
+        _, front, back = ps.head_size(min(point[1], 134.0))
+        half = ps.head_size(min(point[1], 134.0))[0]
+        angle = math.degrees(math.atan2(point[2] / max(front if point[2] > 0 else back, 1e-3), point[0] / max(half, 1e-3)))
+        high = (ps.EQUATOR_Y - point[1]) / ps.SKULL[1]
+        way = math.acos(float(np.clip(high, 0, 1))) / (math.pi / 2) if high > 0 else 1 + (point[1] - ps.EQUATOR_Y) / 50.0
+        return self.cap_height * (1 - 0.8 * min(way / self.cap_line(angle), 1.0) ** 4)
 
     def lock(self, path: list, width: float, thick: float, tip: float = 0.12, shade: float = 1.0, root: float = 0.55,
              least: int = 4, finer: int | None = None, fray: float | None = None,
@@ -106,7 +140,7 @@ class Strands:
             self.paths.append((path, width, thick, shade))
         if finer > 0:
             along = path[-1] - path[0]
-            out = path.mean(axis=0) - (np.array([0, max(float(path[:, 1].mean()), ps.EQUATOR_Y), 0]) if around is None else around)
+            out = path.mean(axis=0) - (np.array([0, max(float(path[:, 1].mean()), ps.EQUATOR_Y), 0]) if around is None else np.atleast_2d(around).mean(axis=0))
             side = np.cross(along, out)
             side /= max(np.linalg.norm(side), 1e-6)
             out /= max(np.linalg.norm(out), 1e-6)
@@ -128,7 +162,9 @@ class Strands:
             path[1:-1] = path[1:-1] * 0.5 + (path[:-2] + path[2:]) * 0.25
         along = np.gradient(path, axis=0)
         along /= np.maximum(np.linalg.norm(along, axis=1, keepdims=True), 1e-6)
-        out = path - (np.stack([np.zeros(steps), np.maximum(path[:, 1], ps.EQUATOR_Y), np.zeros(steps)], axis=1) if around is None else around)
+        out = path - (np.stack([np.zeros(steps), np.maximum(path[:, 1], ps.EQUATOR_Y), np.zeros(steps)], axis=1) if around is None or around.ndim == 2 else around)
+        if around is not None and around.ndim == 2:            # Mitte, die mit der Strähne mitläuft (Schwanz)
+            out = path - np.stack([np.interp(t, np.linspace(0, 1, len(around)), around[:, c]) for c in range(3)], axis=1)
         out -= along * (out * along).sum(axis=1, keepdims=True)
         out /= np.maximum(np.linalg.norm(out, axis=1, keepdims=True), 1e-6)
         side = np.cross(along, out)
@@ -167,37 +203,149 @@ class Strands:
         path = [on_head(start + (end - start) * t, float(np.interp(t, [0, 0.5, 1], lifts))) for t in np.linspace(0, 1, 8)]
         self.lock(path + [np.array(p, dtype=float) for p in fall or []], width, thick, **options)
 
+    def sheet(self, starts: list, bends: list, ends: list, lifts: tuple[float, float, float] = (0.8, 3.6, 4.5), pull: float = 1.6,
+              closed: bool = False, columns: int = 84, rows: int = 15, free: float = 0.78, shade: float = 1.0) -> None:
+        """Glatt gekämmtes Haar als eine geschlossene Fläche: Von jedem Punkt in starts (Scheitel, Haaransatz) läuft es in einem Bogen
+        über bends nach ends (Zopf). So gibt es keine Lücken zwischen Strähnen. lifts: Abstand von der Haube am Anfang, in der Mitte, am Ende.
+        pull: so stark zieht bends den Bogen zu sich. free: Anteil des Wegs, ab dem das Haar den Kopf verlässt."""
+        def along_edge(points: list) -> np.ndarray:
+            edge = np.array([*points, points[0]] if closed else points, dtype=float)
+            return sculpt.spline(edge, columns)
+        first, bend, last = along_edge(starts), along_edge(bends), along_edge(ends)
+        u = np.linspace(0, 1, rows)
+        weights = np.stack([(1 - u) ** 2, 2 * u * (1 - u) * pull, u ** 2], axis=1)
+        weights /= weights.sum(1, keepdims=True)
+        # Feine Rillen wie von einem Kamm: Jede Spalte liegt etwas höher oder tiefer, die Nachbarn gehen halb mit.
+        comb = np.array([self.rng.uniform(-1, 1) for _ in range(columns)])
+        comb = comb * 0.6 + (np.roll(comb, 1) + np.roll(comb, -1)) * 0.2
+        if closed:
+            comb[-1] = comb[0]
+        lift = np.interp(u, [0, 0.45, 1], lifts)
+        groove = np.sin(np.clip(u * 1.15 + 0.06, 0, 1) * math.pi) ** 0.6
+        points = np.zeros((rows, columns, 3))
+        for k in range(columns):
+            for i in range(rows):
+                loose = weights[i, 0] * first[k] + weights[i, 1] * bend[k] + weights[i, 2] * last[k]
+                t = float(np.clip((u[i] - free) / max(1 - free, 1e-6), 0, 1))
+                t = t * t * (3 - 2 * t)
+                skin = on_head(loose, 0)
+                crown = 3.2 * max(1 - math.hypot(skin[0] / 40, skin[2] / 50), 0) * groove[i]      # am Scheitel etwas Fülle, sonst wirkt der Kopf oben flach
+                points[i, k] = on_head(loose, self.cap_at(skin) + lift[i] + crown + comb[k] * 1.1 * groove[i]) * (1 - t) + loose * t
+        middle = points[rows // 2]
+        across = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(middle, axis=0), axis=1))])
+        down = np.cumsum(np.concatenate([np.zeros((1, columns)), np.linalg.norm(np.diff(points, axis=0), axis=2)]), axis=0)
+        uvs = np.stack([np.broadcast_to(across / 45, down.shape), -down / 110], axis=-1)
+        light = shade * (0.94 + 0.16 * comb[None, :] * groove[:, None]) * np.interp(u, [0, 0.12, 0.8, 1], [0.80, 1.0, 1.0, 0.80])[:, None]
+        colors = np.stack([np.clip(light, 0, 1), np.broadcast_to(0.05 + 0.25 * u[:, None], light.shape), np.ones_like(light)], axis=-1)
+        i, turned = rows // 2, 0.0                             # Je nach Kopfhälfte laufen die Spalten links- oder rechtsherum
+        for k in range(columns - 1):
+            turned += float(np.cross(points[i, k + 1] - points[i, k], points[i + 1, k] - points[i, k]) @ (points[i, k] - MIDDLE))
+        self.piece.grid(points, uvs, colors, flip=turned > 0)
+        for k in range(1, columns - 1, 3):                    # darauf einzelne Haare
+            wide = float(np.linalg.norm(points[rows // 2, min(k + 2, columns - 1)] - points[rows // 2, max(k - 2, 0)]))
+            self.paths.append((points[:-1, k], max(wide, 5.0), 1.2, shade * 0.95))
+
     def tail(self, path: list, radius: float, count: int, wave: float = 0.0) -> None:
-        """Bündel loser Strähnen entlang eines Pfads."""
-        path = np.array(path, dtype=float)
+        """Offenes Haarbüschel entlang eines Pfads: innen ein geschlossener, spitz auslaufender Kern, aussen lose Strähnen, die
+        verschieden weit reichen. So ist es am Gummi schmal, in der Mitte voll und läuft unten fein aus."""
+        marks = len(self.piece.part.points), len(self.paths)
+        path = sculpt.spline(np.array(path, dtype=float), max(len(path) * 4, 14))
+        t = np.linspace(0, 1, len(path))
+        along = np.gradient(path, axis=0)
+        along /= np.maximum(np.linalg.norm(along, axis=1, keepdims=True), 1e-6)
+        up = np.cross(along, np.array([0.31, 0.17, 0.93]))
+        up /= np.maximum(np.linalg.norm(up, axis=1, keepdims=True), 1e-6)
+        side = np.cross(along, up)
+        full = np.interp(t, [0, 0.08, 0.30, 0.62, 0.86, 1], [0.45, 0.66, 1.0, 0.86, 0.48, 0.08])
+        turns = np.linspace(0, math.tau, 21)
+        ridge = np.array([self.rng.uniform(-0.12, 0.12) for _ in range(20)])
+        ridge = np.append(ridge, ridge[0])
+        rows = np.array([[p + (u * math.cos(a) + v * math.sin(a)) * radius * 0.78 * size * (1 + r) for a, r in zip(turns, ridge)]
+                         for p, u, v, size in zip(path, up, side, full)])
+        reach = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))])
+        uvs = np.array([[(k / 20 * math.tau * radius / 45, -d / 110) for k in range(21)] for d in reach])
+        shades = np.array([[(0.80 + 1.1 * r, 0.1 + 0.88 * step, 1.0) for r in ridge] for step in t])
+        self.piece.grid(rows, uvs, np.clip(shades, 0, 1), caps=(True, True))
         for n in range(count):
-            a = n / count * math.tau + self.rng.uniform(-0.2, 0.2)
-            reach = radius * (0.35 if n % 3 == 0 else 0.75)
-            points = []
-            for i, p in enumerate(path):
-                t = i / (len(path) - 1)
-                spread = math.sin(min(t * 1.25 + 0.12, 1.0) * math.pi) * reach
-                sway = wave * math.sin(t * 9 + a)
-                points.append(p + (math.cos(a) * spread + sway, self.rng.uniform(-2, 2), math.sin(a) * spread))
-            self.lock(points, radius * 1.15, radius * 0.55)
+            a = n * 2.39996 + self.rng.uniform(-0.2, 0.2)
+            far = radius * (0.50 + 0.34 * ((n * 0.618) % 1))
+            long = self.rng.uniform(0.78, 1.10) if n % 4 else self.rng.uniform(0.55, 0.75)
+            turn = a + self.rng.uniform(-0.5, 0.5) * np.linspace(0, 1, 9)
+            points, core = [], []
+            for step, b in zip(np.linspace(0, 1, 9), turn):
+                spot = step * min(long, 1.0) * (len(path) - 1)
+                i = min(int(spot), len(path) - 2)
+                here = path[i] + (path[i + 1] - path[i]) * (spot - i) + along[-1] * max(long - 1, 0) * step ** 3 * reach[-1]
+                core.append(here)
+                size = float(np.interp(step, [0, 0.10, 0.35, 0.75, 1], [0.45, 0.72, 1.0, 0.85, 0.42])) * far
+                points.append(here + up[i] * math.cos(b) * size + side[i] * math.sin(b) * size + np.array([wave * math.sin(step * 7 + a), 0, 0]) * step)
+            self.lock(points, radius * 0.72, radius * 0.34, tip=0.06, root=0.7, around=np.array(core))
+        self.bundle(path, radius * full, marks)
 
-    def braid(self, path: list, radius: float) -> None:
-        """Geflochtener Zopf: Strähnen, die abwechselnd von links und rechts zur Mitte laufen, unten ein Quast."""
+    def bundle(self, line: np.ndarray, radius: np.ndarray, marks: tuple[int, int]) -> None:
+        """Alles, was seit marks dazugekommen ist, hängt an dieser Mittellinie."""
+        self.bundles.append(Bundle(line, radius, (marks[0], len(self.piece.part.points)), (marks[1], len(self.paths))))
+
+    def braid(self, path: list, radius: float, tuft: float = 2.6, thin: float = 0.74, closed: bool = False) -> None:
+        """Zopf aus drei Strängen, die wirklich übereinander laufen: Jeder Strang pendelt von Seite zu Seite (sin) und taucht dabei zweimal
+        je Runde unter den andern durch (sin 2a). radius: halbe Breite; tuft: Länge des offenen Endes (Vielfaches von radius);
+        thin: so viel schmaler ist der Zopf unten; closed: Ring ohne Ende (Zopfkrone)."""
+        marks = len(self.piece.part.points), len(self.paths)
         path = np.array(path, dtype=float)
+        if closed:
+            path = np.concatenate([path, path[:1]])
+        path = sculpt.spline(path, len(path) * 12)
         length = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))])
-
-        def at(s: float) -> np.ndarray:
-            return np.array([np.interp(s, length, path[:, c]) for c in range(3)])
-        step, end = radius * 0.78, length[-1] - radius * 2.4
-        for n in range(int(end / step)):
-            s, lean = n * step, 1 if n % 2 else -1
-            size = radius * (1 - 0.25 * s / end)
-            for depth in (1, -1):
-                self.lock([at(s) + (lean * size * 0.95, -size * 0.5, 0), at(s + step * 0.6) + (lean * size * 0.75, 0, depth * size * 0.75),
-                           at(s + step * 1.5) + (-lean * size * 0.35, 0, depth * size * 0.55)], size * 1.25, size * 0.62, tip=0.5, root=0.7)
-        tie = at(end)
-        self.ring(tie, radius * 0.62, 4.0)
-        self.tail([tie, at(end + radius), at(length[-1]), at(length[-1]) + (0, radius * 0.8, 0)], radius * 0.62, 6)
+        end = length[-1] if closed else length[-1] - radius * tuft
+        period = radius * 4.3
+        if closed:                                            # ganze Runden, damit die Stränge am Schluss zusammenpassen
+            period = end / max(round(end / period), 1)
+        steps = max(int(end / period * 18), 12)
+        s = np.linspace(0, end, steps + 1)
+        line = np.stack([np.interp(s, length, path[:, c]) for c in range(3)], axis=1)
+        along = np.gradient(line, axis=0)
+        if closed:
+            along[0] = along[-1] = line[1] - line[-2]
+        along /= np.maximum(np.linalg.norm(along, axis=1, keepdims=True), 1e-6)
+        ahead = np.clip((line[:, 1] - 140) / 25, 0, 1) * 0.6   # auf der Brust zeigt der Zopf mehr nach vorn als zur Seite
+        out = line - np.stack([line[:, 0] * ahead, np.maximum(line[:, 1], ps.EQUATOR_Y), np.zeros(len(s))], axis=1)
+        out -= along * (out * along).sum(1, keepdims=True)
+        out /= np.maximum(np.linalg.norm(out, axis=1, keepdims=True), 1e-6)
+        side = np.cross(along, out)
+        size = np.full(len(s), radius) if closed else radius * np.interp(s / end, [0, 0.10, 1], [0.86, 1.0, thin])
+        ring = np.linspace(0, math.tau, 11)
+        for strand in range(3):
+            a = s / period * math.tau + strand * math.tau / 3
+            high = np.sin(2 * a)                               # 1 = oben auf dem Zopf, −1 = unter den andern
+            centre = line + side * (np.sin(a) * size * 0.50)[:, None] + out * (high * size * 0.27)[:, None]
+            way = np.gradient(centre, axis=0)
+            if closed:
+                way[0] = way[-1] = centre[1] - centre[-2]
+            way /= np.maximum(np.linalg.norm(way, axis=1, keepdims=True), 1e-6)
+            flat = np.cross(way, out)
+            flat /= np.maximum(np.linalg.norm(flat, axis=1, keepdims=True), 1e-6)
+            top = np.cross(flat, way)
+            plump = 1 + 0.10 * high                            # wo der Strang oben liegt, ist er voller
+            rows = np.stack([centre + flat * (math.cos(b) * size * 0.50 * plump)[:, None] + top * (math.sin(b) * size * 0.40 * plump)[:, None]
+                             for b in ring], axis=1)
+            reach = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(centre, axis=0), axis=1))])
+            uvs = np.stack([np.broadcast_to(strand * 0.31 + ring / math.tau * 0.62, rows.shape[:2]), np.broadcast_to(-reach[:, None] / 110, rows.shape[:2])], axis=-1)
+            # Hell, wo der Strang aufliegt; dunkel an seinen Rändern und wo er unter den nächsten taucht
+            light = (0.80 + 0.20 * high)[:, None] * (0.72 + 0.34 * np.abs(np.sin(ring)))[None, :] * self.rng.uniform(0.96, 1.05)
+            colors = np.stack([np.clip(light, 0, 1), np.full(light.shape, 0.30), np.ones_like(light)], axis=-1)
+            self.piece.grid(rows, uvs, colors, caps=(not closed, not closed))
+            first = math.ceil((a[0] - 0.3) / math.pi)
+            for turn in range(first, int(a[-1] / math.pi) + 1):      # einzelne Haare auf jedem Stück, das oben liegt
+                shown = (a > turn * math.pi - 0.15) & (a < turn * math.pi + math.pi / 2 + 0.25)
+                if shown.sum() >= 4:
+                    self.paths.append((centre[shown] + out[shown] * size[shown, None] * 0.12, radius * 0.82, radius * 0.30, 0.95))
+        if not closed:
+            self.ring(line[-1], radius * thin * 0.72, 3.0, tuple(along[-1]))
+        self.bundle(line, size * 0.67, marks)
+        if closed:
+            return
+        tie, last = line[-1], path[-1]
+        self.tail([tie, tie + (last - tie) * 0.35, tie + (last - tie) * 0.7, last], radius * thin * 1.05, 10)
 
     def plait(self, path: list, radius: float) -> None:
         """Dünner, eng geflochtener Zopf aus drei verschlungenen Strängen."""
@@ -237,15 +385,6 @@ class Strands:
         uvs = np.array([[(k / 6 * 0.5 + d / 60, -d / 90) for k in range(7)] for d in reach])
         shades = np.array([[(0.78 + 0.26 * (0.5 + 0.5 * math.cos(a)), 0.15, 1.0) for a in turns] for _ in path])
         self.piece.grid(rows, uvs, np.clip(shades * [self.rng.uniform(0.92, 1.05), 1, 1], 0, 1), caps=(True, True))
-
-    def wreath(self, way: float, radius: float) -> None:
-        """Geflochtener Kranz rund um den Kopf."""
-        count = 38
-        for n in range(count):
-            for lean in (-1, 1):
-                a = 360 * (n + (lean + 1) * 0.25) / count
-                self.lock([ps.scalp(a - 4, way + lean * 0.12, radius * 0.5), ps.scalp(a + 3, way + lean * 0.07, radius * 1.05),
-                           ps.scalp(a + 10, way - lean * 0.07, radius * 0.75)], radius * 1.2, radius * 0.6, tip=0.5, root=0.7, finer=3)
 
     def ring(self, middle: np.ndarray, radius: float, tall: float, tilt: tuple[float, float, float] = (0, 1, 0)) -> None:
         """Haargummi, dunkel."""
@@ -425,56 +564,85 @@ def high_ponytail(s: Strands) -> None:
     _loose_front(s)
 
 
-def low_ponytail(s: Strands) -> None:
-    tie = ps.scalp(270, 2.0)
-    _pulled(s, tie)
-    knot = ps.scalp(270, 2.0, 9)
-    s.ring(knot, 9, 4, (0, 0.5, -0.8))
-    s.tail([knot, knot + (0, 8, -13), knot + (0, 28, -20), knot + (0, 56, -20), knot + (0, 84, -14)], 15, 11, 1.5)
+def low_braid(s: Strands) -> None:
+    """Alles Haar straff in den Nacken gekämmt, von dort ein Zopf über den Rücken."""
+    s.cap(3.0, line=pinned_line, pinned=True)
+    start = ps.scalp(270, 1.84, 9)
+    back = [s.piece.kit.torso(float(y), 12.5)[21] * np.array([0.0, 1, 1]) for y in np.linspace(160, 262, 6)]
+    edge = [(1, 0.59, 128, 1.02), (24, 0.61, 131, 1.06), (43, 0.71, 134, 1.11), (57, 0.86, 137, 1.17), (78, 1.02, 141, 1.25), (97, 1.10, 145, 1.34),
+            (112, 1.38, 149, 1.50), (126, 1.72, 154, 1.70), (146, 1.91, 163, 1.80), (179, 1.93, 178, 1.86),
+            (179.5, 1.65, 178.5, 1.68), (179.5, 1.30, 177, 1.45), (179.5, 0.90, 172, 1.26), (179, 0.45, 160, 1.12), (90, 0.03, 145, 1.03), (1, 0.30, 134, 1.00)]
+    for side in (-1, 1):
+        _gather(s, side, edge, start, back[0] - start, 7.5)
+    s.braid([start, ps.scalp(270, 2.05, 11)] + back, 11.0)
     _loose_front(s)
 
 
-def _braid_path(kit: PlayerKit, x: float, low: float) -> list:
-    side = 1 if x > 0 else -1
-    points = [np.array([side * 43.0, 108, -8]), np.array([side * 47.0, 128, 2]), np.array([side * 48.0, 148, 12])]
-    for y in np.linspace(172, low, 6):
-        ring = kit.torso(float(y), 8)
-        k = 7 - side * 7 * (0.62 if y < 190 else 0.44)
-        points.append(np.array([np.interp(k, np.arange(29), ring[:, c]) for c in range(3)]) + (0, 0, 9))
+def _braid_path(kit: PlayerKit, start: np.ndarray, low: float) -> list:
+    """Weg eines Zopfs vom Nacken über die Schulter nach vorn auf die Brust bis zur Zeile «low»."""
+    side = 1 if start[0] > 0 else -1
+    points = [start, start + (side * 4.0, 13, 6), np.array([side * 42.0, 139, -3]), np.array([side * 44.0, 155, 13])]
+    for y in np.linspace(174, low, 5):
+        ring = kit.torso(float(y), 0)
+        x = side * float(np.interp(y, [174, 200, low], [37, 32, 29]))
+        front = ring[0:15]
+        order = np.argsort(front[:, 0])
+        points.append(np.array([x, y, float(np.interp(x, front[order, 0], front[order, 2])) + 13.0]))
     return points
 
 
+def _ring_around(tie: np.ndarray, along: np.ndarray, radius: float, towards: list) -> list:
+    """Punkte rund um den Anfang eines Zopfs, je einer für jede Richtung, aus der das Haar kommt."""
+    along = along / np.linalg.norm(along)
+    result = []
+    for point in towards:
+        away = np.asarray(point, dtype=float) - tie
+        away = away - along * (away @ along)
+        result.append(tie + away / max(np.linalg.norm(away), 1e-6) * radius)
+    return result
+
+
+def _gather(s: Strands, side: int, edge: list, tie: np.ndarray, along: np.ndarray, radius: float, **options) -> None:
+    """Kämmt alles Haar innerhalb einer geschlossenen Linie auf der Kopfhaut zu einem Gummi. edge: je Punkt (Winkel ab vorn, Weg) des
+    Ansatzes und (Winkel, Weg) der Stelle, über die es läuft (vor dem Ohr wachsendes Haar geht oben herum). side: 1 = Bild rechts."""
+    starts = [ps.scalp(90 - side * a, w) for a, w, _, _ in edge]
+    bends = [ps.scalp(90 - side * a, w) for _, _, a, w in edge]
+    s.sheet(starts, bends, _ring_around(tie, along, radius, bends), closed=True, **options)
+
+
+# Halber Kopf vom Scheitel bis zum Haaransatz, für ein Gummi hinter dem Ohr: erst dem Haaransatz entlang nach hinten, dann auf dem Scheitel zurück
+HALF_HEAD: list[tuple[float, float, float, float]] = [
+    (1, 0.59, 98, 0.95), (24, 0.61, 103, 0.98), (43, 0.71, 107, 1.00), (57, 0.86, 111, 1.03), (78, 1.02, 116, 1.07), (97, 1.10, 121, 1.16),
+    (112, 1.38, 126, 1.42), (126, 1.72, 131, 1.66), (146, 1.91, 136, 1.78), (179, 1.93, 146, 1.82),
+    (179.5, 1.65, 148, 1.60), (179.5, 1.30, 145, 1.36), (179.5, 0.90, 138, 1.16), (179, 0.45, 126, 1.00), (90, 0.03, 114, 0.92), (1, 0.30, 103, 0.91)]
+
+
 def side_braid(s: Strands) -> None:
-    s.cap(4.0)
-    part = [ps.scalp(60, 0.60), ps.scalp(45, 0.38), ps.scalp(330, 0.30), ps.scalp(285, 0.50)]
-    tie = np.array([-41.0, 112, -8])
-    for n in range(26):                                       # alles hinüber zum Zopf
-        a = 58 - n * 8.5
-        start = ps.scalp(a, hairline(a) * 0.96)
-        if a < -25:
-            s.drape(start, tie, (2, 8, 8), 15, 5, tip=0.6, root=0.2)
-            continue
-        # Von der rechten Schläfe führt der Weg hinten herum, nicht über das Gesicht.
-        path = [start, ps.scalp(a - 50, 0.95), ps.scalp(300, 1.25), ps.scalp(250, 1.6), ps.scalp(215, 1.85)]
-        way = sculpt.spline(path, 14)
-        s.lock([on_head(p, lift) for p, lift in zip(way, np.linspace(2, 8, 14))] + [tie], 15, 5, tip=0.6, root=0.2)
-    s.parted(part, [(a, 1.0) for a in np.linspace(127, 215, 14)], (5, 13, 8), 17, 6,
-             lambda a, end: [end * np.array([1.05, 1, 1.0]) + (-4, 22, -6), tie + (0, 2, 4)], tip=0.5)
-    s.braid(_braid_path(s.piece.kit, -1, 262), 12.5)
+    s.cap(3.0, line=pinned_line, pinned=True)
+    start = np.array([-33.0, 112, -26])
+    path = _braid_path(s.piece.kit, start, 268)
+    along = path[1] - start
+    # Seitenscheitel rechts im Bild (Winkel 48): Die breite Seite läuft über den Kopf, die schmale hinten herum; beide zum Zopf links im Bild
+    wide_side = [(38, 0.655, -102, 0.94), (14, 0.595, -104, 0.97), (-12, 0.595, -106, 0.99), (-43, 0.71, -108, 1.01), (-57, 0.86, -111, 1.03), (-78, 1.02, -116, 1.07),
+                 (-97, 1.10, -121, 1.16), (-112, 1.38, -126, 1.42), (-126, 1.72, -131, 1.66), (-146, 1.91, -137, 1.78), (-170, 1.93, -143, 1.80),
+                 (-178, 1.55, -147, 1.55), (-182, 1.00, -142, 1.26), (172, 0.34, -134, 1.04), (82, 0.26, -116, 0.95), (48, 0.44, -106, 0.93)]
+    far_side = [(38.5, 0.66, 130, 1.00), (57, 0.86, 134, 1.06), (78, 1.02, 138, 1.16), (97, 1.10, 143, 1.28), (112, 1.38, 150, 1.44), (126, 1.72, 158, 1.62),
+                (146, 1.91, 168, 1.76), (172, 1.93, 184, 1.84), (191, 1.92, 200, 1.84), (184, 1.60, 204, 1.62), (180, 1.05, 194, 1.42), (173, 0.34, 180, 1.18),
+                (82, 0.255, 155, 1.00), (48, 0.43, 136, 0.96)]
+    _gather(s, 1, wide_side, start, along, 7.5)
+    _gather(s, 1, far_side, start, along, 7.0, pull=3.0, lifts=(0.8, 2.6, 3.0), free=0.86)
+    s.braid(path, 10.5)
+    _loose_front(s)
 
 
 def two_braids(s: Strands) -> None:
-    s.cap(4.0)
-    part = [ps.scalp(90, 0.60), ps.scalp(90, 0.25), ps.scalp(270, 0.25), ps.scalp(270, 0.9), ps.scalp(270, 1.8)]
+    s.cap(3.0, line=pinned_line, pinned=True)
     for side in (-1, 1):
-        tie = np.array([side * 41.0, 110, -8])
-        for t in np.linspace(0, 1, 15):
-            start = np.array([np.interp(t * 4, np.arange(5), np.array(part)[:, c]) for c in range(3)])
-            waypoint = ps.scalp(90 - side * (52 + 100 * t), 0.72 + 0.7 * t)
-            path = [on_head(start, 4)] + [on_head(start + (waypoint - start) * u, 8) for u in (0.35, 0.7, 1.0)] \
-                + [on_head(waypoint + (tie - waypoint) * u, 7) for u in (0.4, 0.75, 1.0)]
-            s.lock(path, 15, 5.5, tip=0.6)
-        s.braid(_braid_path(s.piece.kit, side, 238), 10.5)
+        start = np.array([side * 33.0, 112, -26])
+        path = _braid_path(s.piece.kit, start, 246)
+        _gather(s, side, HALF_HEAD, start, path[1] - start, 6.4)
+        s.braid(path, 9.4)
+    _loose_front(s)
 
 
 def bun(s: Strands) -> None:
@@ -604,17 +772,21 @@ def half_up(s: Strands) -> None:
 
 
 def pigtails(s: Strands) -> None:
-    s.cap(4.0)
-    part = [ps.scalp(90, 0.95), ps.scalp(90, 0.4), ps.scalp(270, 0.4), ps.scalp(270, 1.2), ps.scalp(270, 2.0)]
+    s.cap(3.0, line=pinned_line, pinned=True)
     for side in (-1, 1):
-        tie = ps.scalp(90 - side * 106, 0.98, 9)
-        for t in np.linspace(0, 1, 20):
-            start = np.array([np.interp(t * 4, np.arange(5), np.array(part)[:, c]) for c in range(3)])
-            s.drape(start, tie, (3, 9, 9), 14, 5, tip=0.6, root=0.4)
-        for a in np.linspace(90 - side * 52, 90 - side * 84, 6):
-            s.drape(ps.scalp(a, hairline(a) * 0.97), tie, (2, 7, 9), 12, 4.5, tip=0.6, root=0.25)
-        s.ring(tie, 8, 3.5, (side, 0.1, 0))
-        s.tail([tie, tie + (side * 14, 0, -1), tie + (side * 23, 22, -2), tie + (side * 23, 56, 0), tie + (side * 17, 88, 2)], 15, 12, 3.0)
+        tie = ps.scalp(90 - side * 118, 0.98, 13)
+        out = tie - MIDDLE
+        out /= np.linalg.norm(out)
+        edge = [(1, 0.59, 84, 0.86), (24, 0.61, 90, 0.90), (43, 0.71, 94, 0.94), (57, 0.86, 97, 0.98), (78, 1.02, 102, 1.02), (97, 1.11, 110, 1.10),
+                (112, 1.38, 118, 1.22), (126, 1.72, 124, 1.34), (146, 1.91, 132, 1.44), (179, 1.93, 146, 1.52), (179.5, 1.65, 148, 1.38), (179.5, 1.30, 146, 1.18),
+                (179.5, 0.90, 142, 0.98), (179, 0.45, 132, 0.84), (90, 0.03, 112, 0.74), (1, 0.30, 92, 0.78)]
+        _gather(s, side, edge, tie, out, 6.5, free=0.86)
+        s.ring(tie + out * 2, 7.6, 3.2, tuple(out))
+        knot = tie + out * 3
+        drop = [knot, knot + out * 6 + (0, -2, 0), knot + out * 11 + (0, 2, -1), knot + out * 13.5 + (0, 14, -1), knot + out * 14 + (0, 36, 1),
+                knot + out * 12.5 + (0, 60, 4), knot + out * 10 + (0, 83, 8)]
+        s.tail(drop, 13.0, 24, 2.5)
+    _loose_front(s)
 
 
 def _bun(s: Strands, middle: np.ndarray, up: np.ndarray, size: float) -> None:
@@ -668,34 +840,46 @@ def top_knot(s: Strands) -> None:
 
 def french_braid(s: Strands) -> None:
     kit = s.piece.kit
-    s.cap(4.0)
-    spine = [ps.scalp(270, w, 8) for w in (0.05, 0.45, 0.85, 1.25, 1.65, 2.05)]
+    s.cap(3.0, line=pinned_line, pinned=True)
+    spine = [ps.scalp(270, w) for w in np.linspace(0.16, 2.02, 9)]
+    hairs = [(1, 0.59), (24, 0.61), (43, 0.71), (57, 0.86), (78, 1.02), (97, 1.10), (112, 1.38), (126, 1.72), (146, 1.91), (172, 1.93)]
+    goals = np.linspace(0, 1, len(hairs)) ** 1.15            # jedes Haar läuft schräg nach hinten unten in den Zopf
     for side in (-1, 1):
-        for n in range(22):                                   # von der Seite her eingeflochten
-            t = n / 21
-            a = 90 - side * (6 + 160 * t)
-            goal = np.array([np.interp(t * 5, np.arange(6), np.array(spine)[:, c]) for c in range(3)])
-            s.drape(ps.scalp(a, hairline(a) * 0.97), goal, (2, 8, 7), 14, 5, tip=0.6, root=0.25)
+        starts = [ps.scalp(90 - side * a, w) for a, w in hairs]
+        ends = [np.array([np.interp(g * 8, np.arange(9), np.array(spine)[:, c]) for c in range(3)]) + (side * 3.0, 0, 0) for g in goals]
+        bends = []
+        for (a, w), end in zip(hairs, ends):
+            middle = on_head((ps.scalp(90 - side * a, w) + end) / 2, 0)
+            bends.append(on_head(middle + (0, -7 * math.sin(math.radians(min(a, 180))), 0), 0))
+        s.sheet(starts, bends, ends, (0.8, 3.8, 2.5), pull=1.0, free=1.0, columns=72)
+        s.sheet([ps.scalp(90, 0.58), ps.scalp(90, 0.30)], [ps.scalp(90 - side * 30, 0.34), ps.scalp(90 - side * 40, 0.14)], [spine[0] + (side * 3.0, 0, 0)] * 2,
+                (0.8, 3.8, 2.5), pull=1.0, free=1.0, columns=14)
     back = []
-    for y in np.linspace(158, 262, 7):
-        ring = kit.torso(float(y), 9)
+    for y in np.linspace(160, 268, 6):
+        ring = kit.torso(float(y), 12.5)
         back.append(ring[21] * np.array([0.0, 1, 1]))
-    s.braid(spine + back, 12.5)
+    s.braid([ps.scalp(270, w, lift) for w, lift in ((0.10, 4), (0.45, 9), (0.85, 10), (1.25, 10), (1.65, 10), (2.05, 10))] + back, 11.5)
+    _loose_front(s)
 
 
 def braid_crown(s: Strands) -> None:
-    s.cap(4.0)
-    part = [ps.scalp(90, 0.95), ps.scalp(90, 0.4), ps.scalp(270, 0.4), ps.scalp(270, 1.0), ps.scalp(270, 1.6)]
-    for level in range(2):
-        for n in range(40):                                   # vom Scheitel und vom Nacken zum Kranz
-            a = 360 * n / 40 + level * 4
-            if level == 0:
-                back = float(np.clip((1 - math.sin(math.radians(a))) / 2, 0, 1))
-                start = np.array([np.interp(back * 2.4, np.arange(5), np.array(part)[:, c]) for c in range(3)])
-            else:
-                start = ps.scalp(a, hairline(a) * 0.98)
-            s.drape(start, ps.scalp(a, 0.70), (3, 8, 5), 14, 5, tip=0.6, root=0.3)
-    s.wreath(0.70, 10.0)
+    s.cap(3.0, line=pinned_line, pinned=True)
+    turns = np.linspace(0, 360, 25)[:-1]                      # Winkel ab vorn, rund um den Kopf
+
+    def level(a: float) -> float:
+        """Weg, auf dem der Kranz liegt: vorn knapp über der Stirn, hinten tiefer."""
+        return float(np.interp(abs((a + 180) % 360 - 180), [0, 45, 90, 135, 180], [0.44, 0.52, 0.72, 0.90, 0.96]))
+
+    def spot(a: float, w: float, lift: float = 0.0) -> np.ndarray:
+        return ps.scalp(90 - a, w, lift)
+    low = [min(pinned_line(90 - a) * 0.985, 1.12 if abs((a + 180) % 360 - 180) < 100 else 9.0) for a in turns]
+    below = [spot(a, w) for a, w in zip(turns, low)]
+    wreath = [spot(a, level(a)) for a in turns]
+    s.sheet(below, [spot(a + 7, (w + level(a)) / 2) for a, w in zip(turns, low)], wreath, (0.8, 3.6, 2.0), 1.0, True, 132, 12, 1.0)
+    middle = [spot(a, 0.02 + 0.05 * abs(math.sin(math.radians(a)))) for a in turns]
+    s.sheet(middle, [spot(a + 10, level(a) * 0.55) for a in turns], wreath, (2.0, 3.6, 2.0), 1.0, True, 132, 10, 1.0)
+    s.braid([spot(a, level(a), 8.5) for a in turns], 9.0, closed=True)
+    _loose_front(s)
 
 
 def cornrows(s: Strands) -> None:
@@ -723,7 +907,7 @@ def dreadlocks(s: Strands) -> None:
 
 STYLES: dict[str, Callable[[Strands], None]] = {
     "wuschel": tousled, "kurz": short_spikes, "gescheitelt": side_swept, "locken": curls, "wellen": waves, "bob": bob,
-    "pferdeschwanz": high_ponytail, "tiefer_zopf": low_ponytail, "seitenzopf": side_braid, "zwei_zoepfe": two_braids, "dutt": bun,
+    "pferdeschwanz": high_ponytail, "tiefer_zopf": low_braid, "seitenzopf": side_braid, "zwei_zoepfe": two_braids, "dutt": bun,
     "stoppeln": buzz_cut, "undercut": undercut, "iro": mohawk, "tolle": quiff, "nach_hinten": slicked_back, "mittelscheitel": curtains,
     "pilzkopf": bowl_cut, "schulterlang": shoulder_length, "lang_glatt": long_straight, "lange_locken": long_curls, "afro": curls,
     "krause": curls, "halboffen": half_up, "zwei_schwaenze": pigtails, "zwei_duttli": space_buns, "tiefer_dutt": low_bun,
@@ -736,6 +920,6 @@ def hair(kit: PlayerKit) -> list[Piece]:
         piece = Piece(kit, "Hair_" + name, HAIR, 75.0).zone(kit.head_zone())
         strands = Strands(piece, number + 3)
         style(strands)
-        piece.hair_paths = strands.paths
+        piece.hair_paths, piece.hair_bundles = strands.paths, strands.bundles
         pieces.append(piece)
     return pieces

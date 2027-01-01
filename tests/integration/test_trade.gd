@@ -9,14 +9,14 @@ const GUEST: int = 77
 var _main: Node
 var _sync: PlayerSync
 var _trades: TradeService
-var _guest_key: String = ""
+var _guest_account: String = ""
 
 
 func before_each() -> void:
 	SaveStore.delete_recursive(ROOT)
 	SaveSession.root_override = ROOT
 	Server.reset()
-	_guest_key = ""
+	_guest_account = ""
 	await _start()
 
 
@@ -32,9 +32,9 @@ func _start() -> void:
 	_sync = _main.get_node("PlayerSync")
 	_trades = Server.trades
 	await wait_physics_frames(2)
-	if _guest_key.is_empty():
-		_guest_key = (_main.get_node("SaveSession") as SaveSession).resolve_account("")["access_key"]
-	assert_true(_sync.server_add_player(GUEST, "Dachs", _guest_key))
+	if _guest_account.is_empty():
+		_guest_account = Uuid.v4()
+	assert_true(_sync.server_add_player(GUEST, "Dachs", _guest_account))
 	_place_guest(2.0)
 	await wait_physics_frames(2)
 

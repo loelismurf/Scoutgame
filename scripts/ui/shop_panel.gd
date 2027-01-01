@@ -99,10 +99,9 @@ func _add_garments(state: PlayerState) -> void:
 
 
 func _put_on(garment: GarmentData) -> void:
-	var look: CharacterLook = ClientProfile.get_look()
+	var look: CharacterLook = Client.wearable_look()
 	look.wear(garment.slot, garment.id)
-	ClientProfile.set_look(look)
-	Events.look_changed.emit()
+	Client.choose_look(look)
 	refresh()
 
 

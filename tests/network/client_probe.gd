@@ -4,6 +4,8 @@
 extends Node
 
 const MAIN_SCENE: String = "res://scenes/main/main.tscn"
+const STAY_SECONDS: float = 20.0
+const PASSWORD: String = "nur für den Netztest"
 const RUNNER_SCRIPT: GDScript = preload("res://tests/network/client_probe_runner.gd")
 
 
@@ -13,24 +15,46 @@ func _ready() -> void:
 		if argument.begins_with("--join="):
 			target = argument.trim_prefix("--join=").split(":")
 	var profile: String = "user://profile_netztest.json"
+	var invite: String = ""
+	var player_name: String = "Dachs"
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--as-version="):  # falsche Spielversion vortäuschen (two_instances.ps1)
 			GameVersion.version_override = argument.trim_prefix("--as-version=")
 			profile = "user://profile_netztest_version.json"
 		elif argument.begins_with("--invite="):
-			Network.invite_code = argument.trim_prefix("--invite=")
+			invite = argument.trim_prefix("--invite=")
+		elif argument.begins_with("--probe-name="):
+			player_name = argument.trim_prefix("--probe-name=")
 		elif argument.begins_with("--probe-profile="):  # mehrere Proben gleichzeitig
 			profile = "user://profile_netztest_%s.json" % argument.trim_prefix("--probe-profile=")
 	Network.connection_lost.connect(func(reason: String) -> void: print("PROBE: Getrennt – %s" % reason))
 	ClientProfile.path_override = profile  # echtes Profil bleibt unberührt
-	Network.player_name = "Dachs"
-	ClientProfile.set_look(CharacterLook.from_dict({"hair": "dutt"}))
-	var error_text: String = Network.start_client(target[0], int(target[1]))
-	if not error_text.is_empty():
-		print("PROBE: %s" % error_text)
+	var answer: Dictionary = await Network.login.open(target[0], int(target[1]))
+	if answer["ok"]:
+		answer = await Network.login.sign_in_or_register(player_name, PASSWORD, invite)
+	if answer["ok"] and Network.login.person.look == null:
+		answer = await Network.login.send_look(CharacterLook.from_dict({"hair": "dutt"}))
+	if answer["ok"]:
+		answer = await Network.login.enter()
+	if not answer["ok"]:
+		print("PROBE: Getrennt – %s" % answer["text"])
 		get_tree().quit(1)
+		return
+	print("PROBE: Angemeldet als «%s»." % Network.login.player_name)
+	if "--stay" in OS.get_cmdline_user_args():  # nur da sein, bis die Verbindung endet oder die Zeit um ist
+		get_tree().root.add_child.call_deferred(_make_guard())
+		get_tree().change_scene_to_file.call_deferred(MAIN_SCENE)
 		return
 	var runner: Node = RUNNER_SCRIPT.new()
 	runner.change_own_land()
 	get_tree().root.add_child.call_deferred(runner)
 	get_tree().change_scene_to_file.call_deferred(MAIN_SCENE)
+
+
+func _make_guard() -> Timer:
+	var timer := Timer.new()
+	timer.wait_time = STAY_SECONDS
+	timer.autostart = true
+	timer.timeout.connect(get_tree().quit)
+	Network.connection_lost.connect(func(_reason: String) -> void: timer.get_tree().quit())
+	return timer

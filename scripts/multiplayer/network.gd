@@ -6,7 +6,8 @@
 #   CLIENT    – mit einem Host/Server verbunden; entscheidet nichts Wichtiges selbst
 #   DEDICATED – nur Server, ohne eigene Figur (Start mit «-- --server», z. B. headless)
 #
-# Ablauf: Das Startmenü startet die gewünschte Art (start_…) und wechselt dann in die Hauptszene.
+# Ablauf: Das Startmenü startet die gewünschte Art (start_…) und wechselt dann in die Hauptszene. Zu einem Server verbindet es sich
+# schon vorher, um sich anzumelden: «login» ist die Seite des Spiels, «desk» die des Servers.
 # Die Hauptszene merkt nichts davon – nur PlayerSync (scripts/multiplayer/player_sync.gd) tauscht
 # Figuren aus. Lädt die Hauptszene ohne Startmenü (Editor-F6, Tests), gilt automatisch SOLO.
 extends Node
@@ -15,42 +16,46 @@ enum Mode { NONE, SOLO, HOST, CLIENT, DEDICATED }
 
 const CONFIG_PATH: String = "res://data/balancing/network.tres"
 
-## Verbindung zum Server steht (nur als Client).
+## Man ist auf dem Server drin (nur als Client).
 signal connected_to_server
 ## Verbindung fehlgeschlagen oder abgebrochen – mit verständlichem Grund.
 signal connection_lost(reason: String)
-## Der Server hat seine Spielversion gemeldet (nur als Client).
-signal server_version_received
-## Ein anderes Programm hat sich verbunden / getrennt (nur auf dem Server).
+## Ein Mitspieler ist angemeldet und drin / wieder weg (nur auf dem Server). Wer erst am Schalter steht (LoginDesk), zählt nicht.
 signal peer_connected(peer_id: int)
 signal peer_disconnected(peer_id: int)
 
 var config: NetworkConfig
 var mode: Mode = Mode.NONE
-## Gewünschter Spielername (Startmenü oder «--name=…»). Der Server prüft und kürzt ihn.
+## Eigener Spielername: im Sologame und als Host frei gewählt (Startmenü oder «--name=…»), auf einem Server der Name des Kontos.
 var player_name: String = ""
 ## Als Client: «Adresse:Port» des Servers (Anzeige und alte Profile; das Konto hängt an der Kennung, siehe ServerIdentity).
 var server_address: String = ""
-## Als Client: eingegebener Einladungscode (nur beim ersten Beitreten nötig, siehe ServerAccess).
-var invite_code: String = ""
 ## Grund, den der Server vor dem Trennen geschickt hat (z. B. «schon verbunden»).
 var disconnect_reason: String = ""
-## Als Client: Spielversion des Servers (GameVersion), leer, solange er nichts gemeldet hat.
-var server_version: Dictionary = {}
 ## Der letzte Verbindungsfehler als Text (das Startmenü zeigt ihn an).
 var last_error: String = ""
+## Anmeldung bei einem Server (als Client) und der Schalter dafür (auf dem Server).
+var login: LoginClient
+var desk: LoginDesk
 
 
 func _ready() -> void:
 	config = load(CONFIG_PATH) as NetworkConfig
 	assert(config != null, "Network: %s fehlt." % CONFIG_PATH)
 	multiplayer.peer_connected.connect(peer_connected.emit)
-	multiplayer.peer_connected.connect(_send_version)
-	(multiplayer as SceneMultiplayer).peer_packet.connect(_on_packet)
+	# Mit auth_callback beginnt jede Verbindung mit einer Anmeldephase. 0 = Godot wirft niemanden hinaus, das macht LoginDesk.
+	(multiplayer as SceneMultiplayer).auth_callback = _on_login_data
+	(multiplayer as SceneMultiplayer).auth_timeout = 0.0
 	multiplayer.peer_disconnected.connect(peer_disconnected.emit)
 	multiplayer.connected_to_server.connect(connected_to_server.emit)
 	multiplayer.connection_failed.connect(_on_connection_failed)
 	multiplayer.server_disconnected.connect(_on_server_disconnected)
+	login = LoginClient.new()
+	login.name = "Login"
+	add_child(login)
+	desk = LoginDesk.new()
+	desk.name = "Desk"
+	add_child(desk)
 
 
 # --------------------------------------------------------------------------------------------
@@ -60,7 +65,7 @@ func _ready() -> void:
 ## Allein spielen: lokaler Server ohne Netzwerk.
 func start_solo() -> void:
 	if is_online():
-		close()
+		login.close()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	mode = Mode.SOLO
 
@@ -70,7 +75,7 @@ func start_host(port: int, dedicated: bool = false) -> String:
 	close()
 	var peer := ENetMultiplayerPeer.new()
 	# Ein reiner Server hat keine eigene Figur: ein Platz mehr, damit die Instanz gleich gross bleibt.
-	var error: Error = peer.create_server(port, config.max_clients + (1 if dedicated else 0))
+	var error: Error = peer.create_server(port, config.max_clients + (1 if dedicated else 0) + config.login_slots)
 	if error != OK:
 		return _fail(tr("Port %d ist nicht verfügbar (%s).") % [port, error_string(error)])
 	error = peer.host.dtls_server_setup(_server_tls())
@@ -83,7 +88,7 @@ func start_host(port: int, dedicated: bool = false) -> String:
 	return ""
 
 
-## Einem Spiel beitreten. Die Verbindung steht erst, wenn connected_to_server kommt.
+## Zu einem Server verbinden. Weiter geht es mit der Anmeldung, darum ruft das nur LoginClient auf.
 func start_client(address: String, port: int) -> String:
 	close()
 	var peer := ENetMultiplayerPeer.new()
@@ -100,7 +105,6 @@ func start_client(address: String, port: int) -> String:
 	mode = Mode.CLIENT
 	server_address = "%s:%d" % [address, port]
 	disconnect_reason = ""
-	server_version = {}
 	return ""
 
 
@@ -122,6 +126,7 @@ func close() -> void:
 		multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	mode = Mode.NONE
+	desk.clear()
 
 
 # --------------------------------------------------------------------------------------------
@@ -164,19 +169,13 @@ func _fail(text: String) -> String:
 	return text
 
 
-# Der Server meldet jedem, der sich verbindet, seine Version. Absichtlich als einfaches Datenpaket und nicht als RPC:
-# RPCs verstehen sich nur, wenn beide Programme genau dieselben Funktionen haben – also gerade dann nicht, wenn es darauf ankommt.
-func _send_version(peer_id: int) -> void:
-	if mode == Mode.HOST or mode == Mode.DEDICATED:
-		(multiplayer as SceneMultiplayer).send_bytes(GameVersion.to_bytes(GameVersion.own()), peer_id)
-
-
-func _on_packet(peer_id: int, bytes: PackedByteArray) -> void:
-	if mode != Mode.CLIENT or peer_id != 1 or not server_version.is_empty():
-		return
-	server_version = GameVersion.from_bytes(bytes)
-	if not server_version.is_empty():
-		server_version_received.emit()
+# Nachrichten der Anmeldephase. Absichtlich keine RPCs: Die verstehen sich nur, wenn beide Programme genau dieselben Funktionen
+# haben – also gerade dann nicht, wenn zuerst die Version verglichen werden muss.
+func _on_login_data(peer_id: int, bytes: PackedByteArray) -> void:
+	if mode == Mode.CLIENT:
+		login.receive(bytes)
+	else:
+		desk.receive(peer_id, bytes)
 
 
 func _on_connection_failed() -> void:

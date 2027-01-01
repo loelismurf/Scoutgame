@@ -67,7 +67,7 @@ server_data/
 ├── moderation.json             Chatsperren und Verwarnungen (pro Konto)
 ├── reports/<zeit>.json         Meldungen mit Zusammenhang (letzte 50 Nachrichten)
 ├── chat/<datum>.jsonl          Chatprotokoll, nach 30 Tagen gelöscht
-├── accounts.json               Konten: Zugangsschlüssel (nur als Hash) → Spieler-ID
+├── accounts.json               Konten: Name, Passwort und angemeldete Geräte (beides nur als Hash) → Spieler-ID
 ├── server.json                 Ausweis des Servers, geheim (nicht weitergeben)
 ├── journal/current.jsonl       Journal seit dem letzten Speichern (eine Zeile pro Buchung)
 ├── journal/archive/            Abgearbeitete Journale, rund 7 Tage Spielzeit
@@ -160,7 +160,9 @@ Im Spieltest-Modus bekommt jede Testperson einen eigenen frischen Ordner unter `
 Beispiel einer Journal-Zeile:
 `{"tx": "…uuid…", "time": "2026-12-19T09:15:04", "players": {"<spieler-id>": {"inventory": {…}, "quests": {…}}}, "buildings_added": []}`
 
-**Mitspieler**: Konten in `accounts.json` (nur SHA-256 des Zugangsschlüssels → Spieler-ID),
+**Mitspieler**: Konten in `accounts.json` ([Anmeldung](../multiplayer/netzwerk.md#anmelden-mit-konto-e-175)). `logins`: Name → Spieler-ID und gesalzene
+Prüfsumme des Passworts. `accounts`: SHA-256 des Zugangsschlüssels jedes angemeldeten Geräts → Spieler-ID. Jede Änderung geht sofort ins Journal und in die Datei.
+Das Aussehen gehört zum Spielerstand (`look`), nicht mehr zum Gerät.
 Stand pro Mitspieler in `players/<id>.json`, gespeichert beim Gehen und alle 60 s. Der lokale Spieler
 (Solo/Host) steht in `world.json` (`local_player_id`).
 
@@ -230,5 +232,5 @@ Wer den Ordner hat, kann sich als dieser Server ausgeben, also nicht weitergeben
 - Eine kaputte Festplatte: Alle Kopien liegen auf demselben Laufwerk.
 - Einen Stromausfall im selben Augenblick: Die letzten Buchungen können noch im Zwischenspeicher von Windows sein.
 - Einen Wechsel der Adresse, bevor jemand das erste Mal mit dieser Version beigetreten ist: Alte Profile kennen nur die Adresse.
-- Einen verlorenen Zugangsschlüssel: Er liegt nur beim Mitspieler (`profile.json`, ebenfalls mit `.bak`).
+- Ein vergessenes Passwort: Das setzt zurück, wer den Server betreibt ([Anleitung](../multiplayer/dauerbetrieb.md#jemand-hat-sein-passwort-vergessen)).
 

@@ -69,14 +69,12 @@ func test_buying_and_wearing() -> void:
 	assert_true(Server.request_buy_garment(1, "dorfladen", "windjacke").ok)
 	assert_eq(state.progression.batzen, before - GameData.get_garment("windjacke").price)
 	assert_false(Server.request_buy_garment(1, "dorfladen", "windjacke").ok, "kein zweites Mal")
-	assert_eq(ClientProfile.get_known_garments(), ["windjacke"] as Array[String], "das Startmenü kennt den Kauf")
 
-	var look: CharacterLook = ClientProfile.get_look()
+	var look: CharacterLook = Client.wearable_look()
 	look.wear(&"oberteil", "windjacke")
 	look.wear(&"kopf", "wollmuetze")
 	look.wear(&"schuhe", "gummistiefel")
-	ClientProfile.set_look(look)
-	Events.look_changed.emit()
+	Client.choose_look(look)
 	assert_eq(_worn(&"oberteil"), "windjacke")
 	assert_eq(_worn(&"kopf"), "", "nicht gekauft")
 	assert_eq(_worn(&"schuhe"), "wanderschuhe", "nie barfuss")
@@ -117,10 +115,7 @@ func test_look_window_shows_locked_garments() -> void:
 
 func test_earned_step_sits_on_the_own_sleeve() -> void:
 	var visual := _player.get_node("Visual") as PlayerVisual
-	var look: CharacterLook = ClientProfile.get_look()
-	look.uniform = "wolf"
-	ClientProfile.set_look(look)
-	Events.look_changed.emit()
+	assert_eq(visual.look.uniform, "wolf", "alle beginnen in der Wolfstufe")
 	assert_eq(visual.look.step_badge, "", "Die Uniform allein bringt kein Abzeichen")
 	for task: BadgeTask in GameData.get_badge("wolf_etappe_1").tasks:
 		Server.raise_stat(Server.LOCAL_PLAYER_ID, task.stat, task.amount)
@@ -129,9 +124,10 @@ func test_earned_step_sits_on_the_own_sleeve() -> void:
 	_main.get_node("HUD").add_child(panel)
 	panel.refresh()
 	assert_eq(panel.get_look().step_badge, "wolf_etappe_1", "auch in der Vorschau")
-	panel._choose_uniform("rover")
-	assert_eq(panel.get_look().step_badge, "", "Das Abzeichen gehört zur Stufe")
 	panel.free()
+	_state().progression.stage = "pfadi"
+	_state().progression.changed.emit()
+	assert_eq([visual.look.uniform, visual.look.step_badge], ["pfadi", ""], "Nach dem Aufstieg: neue Uniform, der Ärmel ist wieder leer")
 
 
 func test_old_saves_keep_what_they_wear() -> void:

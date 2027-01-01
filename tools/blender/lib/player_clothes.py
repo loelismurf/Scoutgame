@@ -13,7 +13,7 @@ import player_sculpt as sculpt
 import player_shape as ps
 import scarf_knot
 from house_shapes import paint
-from player_kit import CELLS, CLOTHES, LENS, SCARF, EMBLEM, TRIM, WHITE_CELL, WRIST_FREE, Piece, PlayerKit, Zone, cell, denser
+from player_kit import CELLS, CLOTHES, SCARF, EMBLEM, TRIM, WHITE_CELL, WRIST_FREE, Piece, PlayerKit, Zone, cell, denser
 
 INSIDE: ms.Color = (0.16, 0.16, 0.16)
 STRAP = paint(0.24, 0.25, 0.25)
@@ -1077,67 +1077,10 @@ def accessories(kit: PlayerKit) -> list[Piece]:
     kit.extra_lift = 4.0
     binoculars.absorb(gear.binoculars(300)(kit)[0][0])
     kit.extra_lift = 0.0
-    return [*(piece for name, spec in GLASSES.items() for piece in _glasses(kit, name, spec)), _watch(kit), _bracelet(kit), binoculars]
+    return [_watch(kit), _bracelet(kit), binoculars]
 
 
-@dataclass
-class Glasses:
-    """Brille. half: halbe Breite und Höhe eines Glases; corner: 1 = rund, 0.3 = eckig; lift: äussere obere Ecke höher (Katzenauge);
-    drop: unten aussen länger (Pilotenbrille); rim: Dicke des Rands."""
-    color: ms.Color
-    half: tuple[float, float] = (13.0, 9.5)
-    corner: float = 0.6
-    lift: float = 0.0
-    drop: float = 0.0
-    rim: float = 1.35
-    middle: float = 18.5
-    bridges: int = 1
-
-
-GLASSES: dict[str, Glasses] = {
-    "brille": Glasses(paint(0.26, 0.15, 0.10)), "sonnenbrille": Glasses(paint(0.10, 0.10, 0.11)),
-    "brille_rund": Glasses(paint(0.62, 0.50, 0.26), (11.8, 11.8), 1.0, rim=0.95), "brille_eckig": Glasses(paint(0.07, 0.07, 0.08), (14.2, 9.6), 0.34, rim=1.75),
-    "brille_pilot": Glasses(paint(0.70, 0.71, 0.73), (13.8, 11.0), 0.72, drop=3.6, rim=0.85, bridges=2),
-    "brille_katzenauge": Glasses(paint(0.45, 0.10, 0.14), (13.6, 9.0), 0.62, lift=5.2, rim=1.55),
-    "brille_sport": Glasses(paint(0.85, 0.32, 0.08), (17.0, 8.6), 0.55, lift=2.0, rim=1.2, middle=18.0)}
-
-
-def _glasses(kit: PlayerKit, name: str, spec: Glasses) -> list[Piece]:
-    """Gestell und Gläser als zwei Netze: Die Gläser sind durchsichtig und bekommen ihre Farbe im Spiel (player_lens.gdshader)."""
-    frame, glass = Piece(kit, name, CLOTHES).zone(kit.head_zone()), Piece(kit, name + "_glas", LENS).zone(kit.head_zone())
-    part, panes = ms.Part(), ms.Part()
-    front, eye, (wide, high) = 55.0, ps.EYE_Y + 1, spec.half
-    for side in (-1, 1):
-        rim = []
-        for k in range(33):
-            a = k / 32 * math.tau
-            c, s = math.cos(a), math.sin(a)                  # c > 0 = aussen, s > 0 = oben
-            u, v = math.copysign(abs(c) ** spec.corner, c), math.copysign(abs(s) ** spec.corner, s)
-            x = side * (spec.middle + u * wide)
-            y = eye - v * high - spec.lift * max(u, 0) ** 2 * max(v + 0.3, 0) + spec.drop * max(-v, 0) * (0.65 + 0.35 * u)
-            rim.append((x, y, front - 0.011 * x * x))
-        kit.tube(part, rim, [spec.rim] * 33, spec.color, 6)
-        middle = (side * spec.middle, eye + spec.drop * 0.3, front - 0.011 * spec.middle ** 2 + 1.6)      # leicht gewölbt
-        for k in range(32):
-            corners = [kit.point(*p) for p in (middle, rim[k], rim[k + 1])]
-            looks = [(0.5, 0.5), *((0.5 + 0.5 * math.cos(j / 32 * math.tau), 0.5 + 0.5 * math.sin(j / 32 * math.tau)) for j in (k, k + 1))]
-            if side < 0:
-                corners, looks = corners[::-1], looks[::-1]
-            panes.face(corners, looks, LENS, ms.WHITE)
-        outer = spec.middle + wide + 0.5
-        high_at = eye - 3 - spec.lift
-        kit.tube(part, [(side * outer, high_at, front - 0.011 * outer ** 2), (side * 42, eye - 3 - spec.lift * 0.4, 26), (side * 45.5, eye - 2, -2),
-                        (side * 45, eye + 8, -14)], [max(spec.rim, 1.1)] * 4, spec.color, 6)
-    inner = spec.middle - wide
-    for number in range(spec.bridges):
-        y = eye - 2 - number * 5.5
-        kit.tube(part, [(-inner, y, front), (0, y - 2, front + 2.5), (inner, y, front)], [spec.rim] * 3, spec.color, 6)
-    frame.absorb(part)
-    glass.absorb(panes)
-    return [frame, glass]
-
-
-# ------------------------------------------------------------------------------------------ Gürtel
+# ------------------------------------------------------------------------------------------ Zeichen auf den Gürteln (player_belt.py)
 
 def _lily() -> list[list[Point]]:
     """Umriss einer einfachen Lilie (−1 bis 1, y nach oben): eigene Zeichnung, kein Zeichen eines Verbands."""
@@ -1162,40 +1105,6 @@ def _clover() -> list[list[Point]]:
 
 BELTS: dict[str, tuple[ms.Color, list[list[Point]]]] = {
     "guertel_lilie": (paint(0.36, 0.22, 0.13), _lily()), "guertel_kleeblatt": (paint(0.20, 0.13, 0.09), _clover())}
-BELT_Y: float = 413.0                                # deckt den Saum des Hemds: So sieht es aus, als stecke es in der Hose
-
-
-def belts(kit: PlayerKit) -> list[Piece]:
-    pieces = []
-    brass, dark = paint(0.78, 0.62, 0.30), paint(0.30, 0.22, 0.12)
-    for name, (leather, emblem) in BELTS.items():
-        piece = Piece(kit, name, CLOTHES).zone(kit.torso_zone())
-        rows = []
-        for y, lift in ((-7.6, 4.5), (-7.6, 7.2), (-6.2, 8.2), (6.2, 8.2), (7.6, 7.2), (7.6, 4.5)):
-            rows.append(denser(kit.torso(BELT_Y, lift + 1.5)[None], 1, closed=True)[0] + np.array([0, y, 0]))
-        rows = np.array(rows)
-        piece.grid(rows, np.full((*rows.shape[:2], 2), WHITE_CELL), leather)
-        front = float(kit.torso(BELT_Y, 10.5)[7, 2])
-
-        def place(x: float, y: float, out: float) -> tuple[float, float, float]:
-            return x, BELT_Y - y, front + out - 0.006 * x * x
-
-        def plate(outline: list[Point], size: float, back: float, face: float, color: ms.Color) -> None:
-            part = ms.Part()
-            ring = [(x * size, y * size) for x, y in outline]
-            part.face([kit.point(*place(x, y, face)) for x, y in reversed(ring)], [WHITE_CELL] * len(ring), CLOTHES, color)
-            for (x0, y0), (x1, y1) in zip(ring, ring[1:] + ring[:1]):
-                part.face([kit.point(*place(*p)) for p in ((x0, y0, face), (x1, y1, face), (x1, y1, back), (x0, y0, back))], [WHITE_CELL] * 4,
-                          CLOTHES, tuple(c * 0.8 for c in color))
-            piece.absorb(part)
-
-        round_plate = [(math.cos(a), math.sin(a)) for a in np.linspace(0, math.tau, 28, endpoint=False)]
-        plate(round_plate, 13.0, -2.0, 1.6, brass)
-        plate(round_plate, 11.2, 1.2, 1.9, dark)
-        for outline in emblem:
-            plate(outline, 9.4, 1.6, 3.0, brass)
-        pieces.append(piece)
-    return pieces
 
 
 def _band(kit: PlayerKit, piece: Piece, side: int, s: tuple[float, float], radius: float, uvs) -> None:

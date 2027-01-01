@@ -21,7 +21,7 @@ rm -f "$save/.schreibtest"
 
 # Ein Befehl wie --restore: einmal ausführen, ohne Aufsicht.
 case "${1:-}" in
-	--list-backups | --restore=* | --land-check) exec /spiel/ScoutgameServer --headless -- "--save-dir=$save" "$@" ;;
+	--list-backups | --restore=* | --list-accounts | --reset-password=* | --land-check) exec /spiel/ScoutgameServer --headless -- "--save-dir=$save" "$@" ;;
 esac
 
 # SPIEL_OPTIONEN aus der .env, z. B. --open (ohne Einladungscode). Absichtlich ohne Anführungszeichen: mehrere Wörter sind mehrere Optionen.

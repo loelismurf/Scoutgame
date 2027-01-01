@@ -47,8 +47,15 @@ func _session() -> SaveSession:
 	return _main.get_node("SaveSession")
 
 
-func _join(key: String) -> bool:
-	return (_main.get_node("PlayerSync") as PlayerSync).server_add_player(GUEST, "Dachs", key)
+func _join(account_id: String) -> bool:
+	return (_main.get_node("PlayerSync") as PlayerSync).server_add_player(GUEST, "Dachs", account_id)
+
+
+# Ein Konto wie nach «Neues Konto»: mit Namen und einem Gerät, das angemeldet bleibt. Der Zugangsschlüssel ist hier einfach der Name.
+func _new_account(player_name: String) -> String:
+	var account_id: String = _session().accounts.add_login(player_name, player_name.sha256_buffer())
+	_session().accounts.add_device(player_name, account_id)
+	return account_id
 
 
 func _guest_wood() -> int:
@@ -70,7 +77,7 @@ func _damage(relative: String) -> void:
 
 func test_guest_loses_nothing_when_the_server_crashes() -> void:
 	await _start()
-	var key: String = _session().resolve_account("")["access_key"]
+	var key: String = _new_account("Dachs")
 	assert_true(_join(key))
 	await _give_wood(GUEST, 7)
 	await _crash()
@@ -83,7 +90,7 @@ func test_guest_loses_nothing_when_the_server_crashes() -> void:
 ## Alle 60 Sekunden schreibt ein eigener Thread. Was währenddessen passiert, darf nicht mit dem alten Journal im Archiv verschwinden.
 func test_saving_in_the_background_loses_nothing() -> void:
 	await _start()
-	var key: String = _session().resolve_account("")["access_key"]
+	var key: String = _new_account("Dachs")
 	_join(key)
 	Server.get_state(GUEST).inventory.add("holz", 5)
 	Server.inventory_changed.emit(GUEST)
@@ -104,7 +111,7 @@ func test_saving_in_the_background_loses_nothing() -> void:
 ## Ein Bau ändert sich und verschwindet, während der Thread schreibt: Das Journal läuft danach weiter.
 func test_building_that_vanishes_while_saving_does_not_stop_the_journal() -> void:
 	await _start()
-	var key: String = _session().resolve_account("")["access_key"]
+	var key: String = _new_account("Dachs")
 	_join(key)
 	var building := Node3D.new()
 	building.set_meta(&"object_id", "bau_weg")
@@ -149,25 +156,25 @@ func test_deleted_department_stays_deleted() -> void:
 ## Kommt oder geht jemand, während der Thread schreibt, wartet das Spiel kurz, und beide Stände stimmen.
 func test_joining_and_leaving_while_saving() -> void:
 	await _start()
-	var key: String = _session().resolve_account("")["access_key"]
+	var key: String = _new_account("Dachs")
 	_join(key)
 	await _give_wood(GUEST, 3)
 	_session().save_in_background()
-	var other: Dictionary = _session().resolve_account("")
+	var other: String = _new_account("Igel")
 	_session().save_in_background()
 	await _give_wood(GUEST, 1)
 	assert_true(_session().save_player(GUEST))
 	await _crash()
 	await _start()
-	assert_eq(_session().resolve_account(other["access_key"])["account_id"], other["account_id"])
+	assert_eq(_session().accounts.find_device("Igel"), other)
 	_join(key)
 	assert_eq(_guest_wood(), 4)
 
 
 func test_damaged_files_are_rebuilt_without_loss() -> void:
 	await _start()
-	var account: Dictionary = _session().resolve_account("")
-	_join(account["access_key"])
+	var account: String = _new_account("Dachs")
+	_join(account)
 	await _give_wood(GUEST, 3)
 	await _give_wood(Server.LOCAL_PLAYER_ID, 4)
 	assert_true(_session().save_game())
@@ -176,31 +183,33 @@ func test_damaged_files_are_rebuilt_without_loss() -> void:
 	assert_true(_session().save_game(), "die Buchungen liegen jetzt im Archiv")
 	var local_id: String = _session().get_local_account_id()
 	await _crash()
-	for relative: String in ["world.json", "accounts.json", "players/%s.json" % account["account_id"],
+	for relative: String in ["world.json", "accounts.json", "players/%s.json" % account,
 			"players/%s.json" % local_id]:
 		_damage(relative)
 
 	await _start()
 	assert_eq(_session().get_local_account_id(), local_id)
 	assert_eq(Server.get_state(Server.LOCAL_PLAYER_ID).inventory.count("holz"), 5, "ältere Kopie und Archiv zusammen")
-	assert_eq(_session().resolve_account(account["access_key"])["account_id"], account["account_id"], "Konto ist noch bekannt")
-	_join(account["access_key"])
+	assert_eq(_session().accounts.find_device("Dachs"), account, "Konto ist noch bekannt")
+	_join(account)
 	assert_eq(_guest_wood(), 5)
 	assert_push_error_count(4, "je Datei eine Meldung")
 
 
 func test_newest_account_survives_a_damaged_account_file() -> void:
 	await _start()
-	_session().resolve_account("")
-	var newest: Dictionary = _session().resolve_account("")  # steht nicht in der .bak-Kopie
+	_new_account("Dachs")
+	var newest: String = _new_account("Igel")  # steht nicht in der .bak-Kopie
 	await _crash()
 	_damage("accounts.json")
 	await _start()
-	assert_eq(_session().resolve_account(newest["access_key"])["account_id"], newest["account_id"])
+	assert_eq(_session().accounts.find_device("Igel"), newest)
+	assert_eq(_session().accounts.find_login("igel", "Igel".sha256_buffer()), newest)
 	assert_push_error("beschädigt")
 	_stop()
 	await _start()  # die gerettete Datei ist gleich wieder heil geschrieben
-	assert_eq(_session().resolve_account(newest["access_key"])["account_id"], newest["account_id"])
+	assert_eq(_session().accounts.find_device("Igel"), newest)
+	assert_eq(_session().accounts.find_login("igel", "Igel".sha256_buffer()), newest)
 	assert_push_error_count(1)
 
 

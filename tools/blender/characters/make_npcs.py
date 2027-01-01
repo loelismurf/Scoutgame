@@ -21,6 +21,7 @@ import numpy as np  # noqa: E402
 import people  # noqa: E402
 import person_gear as gear  # noqa: E402
 import player_clothes as clothes  # noqa: E402
+import player_glasses as glasses  # noqa: E402
 from house_shapes import paint  # noqa: E402
 from player_kit import CLOTHES, WHITE_CELL, Piece, PlayerKit  # noqa: E402
 
@@ -220,11 +221,14 @@ def make(name: str, outfit: Outfit, wardrobe: Wardrobe) -> None:
     if hat is not None:
         hm.under_hat(hair, hat)
         objects.append(hat)
-    for extra in [part for name in outfit.extras for part in ((name, name + "_glas") if name == "brille" else (name,))]:
+    for extra in outfit.extras:
+        if extra in glasses.GLASSES:
+            objects += glasses.build(extra, body)
+            continue
         obj = from_kit(extra)
         if extra == "fernglas":
             obj = hm.hang_binoculars(obj, body, garments)
-        elif not extra.startswith("brille"):
+        else:
             hm.lay_over(obj, garments, 0.004, spread=0.03)
         objects.append(obj)
     skin, soft = objects[0], [*garments]

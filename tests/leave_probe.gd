@@ -1,6 +1,6 @@
 # Prüft «Spiel verlassen» mit echten Szenenwechseln (geht in GUT nicht, dort gehört die Hauptszene dem Test).
-# Ablauf: allein spielen → verlassen → Testwelt → verlassen → Figur ändern → weiterspielen → verlassen → als Host spielen → Figur im Spiel ändern →
-# verlassen → beitreten versuchen → verlassen. Ergebnis: «VERLASSEN-TEST BESTANDEN» und Exit-Code 0.
+# Ablauf: allein spielen → verlassen → Testwelt → verlassen → weiterspielen → verlassen → als Host spielen → Figur im Spiel ändern →
+# verlassen → zu einem stummen Server verbinden → abbrechen. Ergebnis: «VERLASSEN-TEST BESTANDEN» und Exit-Code 0.
 #
 #   godot --headless --path . res://tests/leave_probe.tscn -- --no-ecamp
 # Ohne --headless läuft es mit Fenster und Ladebild.
@@ -38,7 +38,7 @@ func _start(tree: SceneTree) -> void:
 
 
 func _run() -> void:
-	(await _menu())._on_solo_pressed()
+	(await _menu())._start_solo()
 	await _world()
 	var fibers: int = Client.get_state().inventory.count("fasern") + 3
 	Client.get_state().inventory.add("fasern", 3)
@@ -59,9 +59,7 @@ func _run() -> void:
 
 	menu = await _menu()
 	_check(SaveSession.enabled and not TestWorld.is_active, "Nach der Testwelt gilt wieder der echte Spielstand")
-	menu._on_look_pressed()
-	_check(_change_hair(menu._look_panel), "Figur im Startmenü ändern")
-	menu._on_solo_pressed()
+	menu._on_solo_pressed()  # mit Spielstand und Figur ohne Fragen
 	await _world()
 	_check(Client.get_state().inventory.count("fasern") == fibers, "Weiterspielen: Rucksack ist gespeichert")
 	_check(Client.get_state().inventory.count("stein") == 0, "Aus der Testwelt kommt nichts mit")
@@ -83,30 +81,28 @@ func _run() -> void:
 	var silent := PacketPeerUDP.new()
 	_check(silent.bind(PORT, "127.0.0.1") == OK, "Der Port ist wieder frei")
 	menu.show_page(StartMenu.PAGE_TOGETHER)
-	menu._address_edit.text = "127.0.0.1"
-	menu._port_spin.value = PORT
-	menu._on_join_pressed()
-	await _world(false)  # dort antwortet niemand, das Ladebild würde lange warten
-	_check(Network.mode == Network.Mode.CLIENT, "Nach dem Verlassen anderswo beitreten")
-	await _leave()
-	await _menu()
+	menu._server_menu.open("127.0.0.1", PORT)
+	for i: int in 10:
+		await get_tree().process_frame
+	_check(Network.mode == Network.Mode.CLIENT, "Nach dem Verlassen zu einem Server verbinden")
+	menu._server_menu.show_servers()
 	silent.close()
-	_check(Network.mode == Network.Mode.NONE, "Auch als Gast kann man verlassen")
+	_check(Network.mode == Network.Mode.NONE and not Network.login.is_open(), "Abbrechen beendet den Versuch")
 
 
-# Wählt eine andere Frisur, schliesst das Fenster und schaut nach, ob sie im Profil steht.
+# Wählt eine andere Frisur, schliesst das Fenster und schaut nach, ob sie im Spielstand steht.
 func _change_hair(panel: LookPanel) -> bool:
 	if panel == null or not panel.is_visible_in_tree():
 		return false
 	panel._show_hair()
-	var before: String = ClientProfile.get_look().hair
+	var before: String = Client.wearable_look().hair
 	for button: Node in panel._choices.find_children("*", "Button", true, false):
 		(button as Button).button_pressed = true
 		(button as Button).pressed.emit()
 		if panel.get_look().hair != before:
 			break
 	panel.close_requested.emit()
-	return ClientProfile.get_look().hair != before
+	return Client.wearable_look().hair != before
 
 
 func _leave() -> void:
@@ -121,17 +117,17 @@ func _menu() -> StartMenu:
 	return get_tree().current_scene as StartMenu
 
 
-func _world(waits_for_loading: bool = true) -> void:
+func _world() -> void:
 	await _wait_for(func() -> bool:
 		return get_tree().current_scene != null and get_tree().current_scene.is_in_group(&"main_scene"), "Welt")
-	if waits_for_loading:  # nur mit Fenster gibt es ein Ladebild
-		await _wait_for(func() -> bool: return not get_tree().root.has_node(^"LoadingScreen"), "Ende des Ladebilds")
-		var intro := get_tree().current_scene.get_node_or_null(^"ArrivalIntro") as ArrivalIntro
-		if intro != null:  # Während der Einleitung sind alle Menüs ausgeblendet. Eine Taste überspringt sie.
-			var key := InputEventKey.new()
-			key.keycode = KEY_SPACE
-			key.pressed = true
-			intro._input(key)
+	# Nur mit Fenster gibt es ein Ladebild.
+	await _wait_for(func() -> bool: return not get_tree().root.has_node(^"LoadingScreen"), "Ende des Ladebilds")
+	var intro := get_tree().current_scene.get_node_or_null(^"ArrivalIntro") as ArrivalIntro
+	if intro != null:  # Während der Einleitung sind alle Menüs ausgeblendet. Eine Taste überspringt sie.
+		var key := InputEventKey.new()
+		key.keycode = KEY_SPACE
+		key.pressed = true
+		intro._input(key)
 	for i: int in 30:
 		await get_tree().physics_frame
 

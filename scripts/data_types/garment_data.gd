@@ -23,8 +23,10 @@ extends Resource
 @export_range(0.0, 1.0) var flattens_hair: float = 0.0
 ## Stiefel: Lange Hosen stecken im Schaft.
 @export var tucks_trousers: bool = false
-## Fällt über den Hosenbund: Ein Gürtel darunter wird nicht gezeichnet.
+## Fällt über den Hosenbund: Bund und Gürtel darunter werden nicht gezeichnet.
 @export var covers_belt: bool = false
+## Hosen und Röcke: Netz mit dem Bund und seinen Ösen (tools/blender/lib/player_belt.py). Leer = keine Ösen, also auch kein Gürtel.
+@export var waistband: String = ""
 
 @export_group("Farbe wählen")
 ## Was sich umfärben lässt: leer = nichts, «cloth» = Stoff (LookOptions.cloth_colors), «lens» = Brillenglas (lens_colors).

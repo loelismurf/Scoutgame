@@ -23,8 +23,6 @@ signal quests_changed(player_id: int)
 signal progression_changed(player_id: int)
 ## Energie (Bedürfnisse) oder Gute-Tat-Brett eines Spielers haben sich verändert.
 signal needs_changed(player_id: int)
-## Ein Spieler hat ein Abzeichen verdient (für eine grosse Anzeige).
-signal badge_earned(player_id: int, badge: BadgeData)
 ## Eine kurze Meldung für einen Spieler, z. B. «+2 Holz» oder «Rucksack voll».
 signal player_notified(player_id: int, text: String)
 ## Ein Spieler hat eine Quest abgeschlossen.
@@ -903,14 +901,13 @@ func request_buy_garment(player_id: int, shop_id: String, garment_id: String) ->
 	return RequestResult.success()
 
 
-## Was die Figur wirklich trägt: das gewünschte Aussehen mit eigenen Kleidern und dem verdienten Abzeichen.
-func dress(player_id: int, look: CharacterLook) -> CharacterLook:
+## Neues Aussehen einer Person merken. Was davon gilt (eigene Kleider, Uniform der Stufe), sagt PlayerState.worn_look.
+func choose_look(player_id: int, look: CharacterLook) -> void:
 	var state: PlayerState = get_state(player_id)
 	if state == null:
-		return look
-	if state.wardrobe.adopt(look):
-		state.progression.changed.emit.call_deferred()
-	return state.fit_look(look)
+		return
+	state.choose_look(look)
+	state.progression.changed.emit()  # speichert und zeigt es allen
 
 
 ## Im Laden verkaufen. Erlös = ItemData.sell_price × Menge; was ein Dorf sucht, bringt mehr (Settlement).
@@ -1453,7 +1450,6 @@ func _check_badges(player_id: int) -> void:
 		if badge.stage != "":
 			badge_name = "%s (%s)" % [badge_name, tr(BadgeData.stage_name(badge.stage))]
 		_notify(player_id, tr("Abzeichen verdient: %s") % badge_name)
-		badge_earned.emit(player_id, badge)
 
 
 # --------------------------------------------------------------------------------------------

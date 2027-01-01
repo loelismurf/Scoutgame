@@ -19,10 +19,13 @@ func _ready() -> void:
 		elif argument.begins_with("--seconds="):
 			seconds = float(argument.trim_prefix("--seconds="))
 	ClientProfile.path_override = "user://profile_lastbot_%d.json" % number
-	Network.player_name = "Bot%d" % number
-	var error_text: String = Network.start_client(target[0], int(target[1]))
-	if not error_text.is_empty():
-		print("BOT %d: %s" % [number, error_text])
+	var answer: Dictionary = await Network.login.open(target[0], int(target[1]))
+	if answer["ok"]:
+		answer = await Network.login.sign_in_or_register("Bot%d" % number, "nur für den Lasttest", "")
+	if answer["ok"]:
+		answer = await Network.login.enter()
+	if not answer["ok"]:
+		print("BOT %d: %s" % [number, answer["text"]])
 		get_tree().quit(1)
 		return
 	var runner: Node = RUNNER_SCRIPT.new()

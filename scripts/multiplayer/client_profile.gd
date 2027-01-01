@@ -1,6 +1,6 @@
-# Was dieser Rechner sich als Spieler merkt (Konzept 9.7 «Accounts in der Alpha»):
-# den Spielernamen, das Aussehen der Figur, ob man das gedruckte Rondo besitzt, und pro Server den Zugangsschlüssel, den der Server beim ersten
-# Beitreten vergibt («server_keys»: Kennung des Servers → Schlüssel; ältere Einträge: Adresse → Schlüssel).
+# Was dieses Gerät sich merkt: Name und Aussehen für das Sologame, ob man das gedruckte Rondo besitzt, die Liste der Server und
+# pro Server den Zugangsschlüssel dieses Geräts, wenn man angemeldet bleibt («server_keys»: Kennung des Servers → Schlüssel;
+# ältere Einträge: Adresse → Schlüssel). Auf einem Server gehören Name und Aussehen zum Konto dort (LoginDesk).
 # Keine E-Mail, kein Passwort, kein echter Name. Datei: user://profile.json
 class_name ClientProfile
 extends RefCounted
@@ -25,7 +25,8 @@ static func set_player_name(player_name: String) -> void:
 	_write(profile)
 
 
-## Aussehen der eigenen Figur (geprüft; ohne Eintrag das Standard-Aussehen).
+## Figur für das Sologame, wie das Startmenü sie hat gestalten lassen (geprüft; ohne Eintrag das Standard-Aussehen). Der Spielstand
+## übernimmt sie beim ersten Start (Client.wearable_look), danach steht sie dort. Auf einem Server gehört sie zum Konto.
 static func get_look() -> CharacterLook:
 	var saved: Variant = load_profile().get("look")
 	return CharacterLook.from_dict(saved if saved is Dictionary else {})
@@ -50,7 +51,7 @@ static func has_look() -> bool:
 static func set_look(look: CharacterLook) -> void:
 	var profile: Dictionary = load_profile()
 	profile["look"] = look.to_dict()
-	profile["look"].erase("step_badge")  # verdient, nicht gewählt: Das weiss nur der Spielstand
+	profile["look"].erase("step_badge")  # verdient, nicht gewählt
 	_write(profile)
 
 
@@ -67,23 +68,6 @@ static func owns_rondo() -> bool:
 static func set_owns_rondo(owns_book: bool) -> void:
 	var profile: Dictionary = load_profile()
 	profile["owns_rondo"] = owns_book
-	_write(profile)
-
-
-## Gekaufte Kleider, damit das Startmenü sie zeigen kann. Was wirklich gilt, weiss der Server (Wardrobe).
-static func get_known_garments() -> Array[String]:
-	var result: Array[String] = []
-	for garment_id: Variant in load_profile().get("garments", []):
-		if garment_id is String:
-			result.append(garment_id)
-	return result
-
-
-static func remember_garments(garment_ids: Array[String]) -> void:
-	if garment_ids == get_known_garments():
-		return
-	var profile: Dictionary = load_profile()
-	profile["garments"] = garment_ids
 	_write(profile)
 
 
@@ -123,6 +107,35 @@ static func set_access_key(server_id: String, address: String, key: String) -> v
 	if not server_id.is_empty() and keys.get(address, "") == key:
 		keys.erase(address)
 	profile["server_keys"] = keys
+	_write(profile)
+
+
+## Dieses Gerät meldet sich dort nicht mehr von selbst an.
+static func forget_access_key(server_id: String, address: String) -> void:
+	var profile: Dictionary = load_profile()
+	var keys: Dictionary = profile.get("server_keys", {})
+	var key: String = get_access_key(server_id, address)
+	for entry: String in [server_id, address]:
+		if keys.get(entry, "") == key:
+			keys.erase(entry)
+	profile["server_keys"] = keys
+	_write(profile)
+
+
+## Gemerkte Server, der zuletzt benutzte zuerst: {"label", "address", "port", "id", "player"}. id und player stehen erst nach dem
+## ersten Anmelden da.
+static func get_servers() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for entry: Variant in load_profile().get("servers", []):
+		if entry is Dictionary and entry.get("address") is String and not String(entry["address"]).is_empty():
+			result.append({"label": str(entry.get("label", "")), "address": entry["address"], "port": int(entry.get("port", 0)),
+				"id": str(entry.get("id", "")), "player": str(entry.get("player", ""))})
+	return result
+
+
+static func set_servers(servers: Array[Dictionary]) -> void:
+	var profile: Dictionary = load_profile()
+	profile["servers"] = servers
 	_write(profile)
 
 
