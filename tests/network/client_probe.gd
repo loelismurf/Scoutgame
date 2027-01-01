@@ -5,6 +5,8 @@ extends Node
 
 const MAIN_SCENE: String = "res://scenes/main/main.tscn"
 const STAY_SECONDS: float = 20.0
+## So lange steht das Programm mit «--freeze» still. Ohne die Geduld beim Laden trennt der Server nach rund 6 Sekunden.
+const FREEZE_MSEC: int = 12000
 const PASSWORD: String = "nur für den Netztest"
 const RUNNER_SCRIPT: GDScript = preload("res://tests/network/client_probe_runner.gd")
 
@@ -47,6 +49,10 @@ func _ready() -> void:
 		get_tree().quit(1)
 		return
 	print("PROBE: Angemeldet als «%s»." % Network.login.player_name)
+	if "--freeze" in OS.get_cmdline_user_args():
+		get_tree().root.add_child.call_deferred(FrozenLoadingScreen.new())
+		get_tree().change_scene_to_file.call_deferred(MAIN_SCENE)
+		return
 	if "--stay" in OS.get_cmdline_user_args():  # nur da sein, bis die Verbindung endet oder die Zeit um ist
 		get_tree().root.add_child.call_deferred(_make_guard())
 		get_tree().change_scene_to_file.call_deferred(MAIN_SCENE)
@@ -56,6 +62,24 @@ func _ready() -> void:
 	runner.change_own_land()
 	get_tree().root.add_child.call_deferred(runner)
 	get_tree().change_scene_to_file.call_deferred(MAIN_SCENE)
+
+
+# Ein Ladebild, das gleich nach dem Hereinkommen stillsteht, wie beim allerersten Start auf einem neuen PC (Shader übersetzen).
+class FrozenLoadingScreen extends Node:
+	func _init() -> void:
+		name = "LoadingScreen"  # daran erkennt PlayerSync, dass noch geladen wird
+
+	func _process(_delta: float) -> void:
+		var sync := get_tree().get_first_node_in_group(PlayerSync.GROUP) as PlayerSync
+		if sync == null or not sync.is_welcomed():
+			return
+		print("PROBE: Das Programm steht still.")
+		set_process(false)
+		OS.delay_msec(FREEZE_MSEC)
+		name = "Fertig"
+		await get_tree().create_timer(4.0).timeout
+		print("PROBE: FERTIG")
+		get_tree().quit()
 
 
 func _make_guard() -> Timer:

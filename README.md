@@ -95,6 +95,11 @@ Einzelne Tests und eigene schreiben: [Tests schreiben](documentation/tutorials/t
 ```
 Ohne `-Gui` prüft das Skript automatisch, ob sich beide sehen. Heimnetz und Internet: [Netzwerk](documentation/multiplayer/netzwerk.md).
 
+**Spiel für den PC ohne Godot:** Ein Ordner mit `Scoutgame.exe`, den man weitergeben kann ([Anleitung](documentation/tutorials/pc-version.md)). Bauen:
+```powershell
+.\tools\export\build_game.ps1
+```
+
 **Server ohne Spiel:** Ein eigenes Programm ohne Grafik, das man auf einen anderen Computer kopieren kann. Bauen:
 ```powershell
 .\tools\export\build_server.ps1

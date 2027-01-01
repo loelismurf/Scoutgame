@@ -60,6 +60,10 @@ $deviceLogs = @((Join-Path $temp "device1.txt"), (Join-Path $temp "device2.txt")
 $deviceArgs = @("--stay", "--invite=fuch-s234", "--probe-name=Hase")
 $device1 = Start-Process $Godot -ArgumentList ($common + $probeArgs + $deviceArgs + @("--probe-profile=geraet1")) `
 	-RedirectStandardOutput $deviceLogs[0] -NoNewWindow -PassThru
+# Ein neuer PC, auf dem das Spiel gleich nach dem Hereinkommen 12 s stillsteht: Der Server muss warten, bis er fertig geladen hat.
+$frozenLog = Join-Path $temp "frozen.txt"
+$frozenProcess = Start-Process $Godot -ArgumentList ($common + $probeArgs + @("--freeze", "--invite=fuch-s234", "--probe-name=Schnecke", "--probe-profile=langsam")) `
+	-RedirectStandardOutput $frozenLog -NoNewWindow -PassThru
 $latest = (Get-Date).AddSeconds(25)
 # [string]: Aus einer noch leeren Datei kommt sonst «nichts», und die Schleife wäre gleich zu Ende.
 while ((Get-Date) -lt $latest -and [string](Get-Content $deviceLogs[0] -Raw -Encoding UTF8) -notmatch "Beigetreten als") { Start-Sleep -Milliseconds 300 }
@@ -68,6 +72,7 @@ $device2 = Start-Process $Godot -ArgumentList ($common + $probeArgs + $deviceArg
 	-RedirectStandardOutput $deviceLogs[1] -NoNewWindow -PassThru
 $device1.WaitForExit()
 $device2.WaitForExit()
+$frozenProcess.WaitForExit()
 $clientProcess.WaitForExit()
 $hostProcess.WaitForExit()  # Host beendet sich nach ~80 s selbst (und speichert dabei)
 
@@ -76,6 +81,7 @@ $clientText = Get-Content $clientLog -Raw -Encoding UTF8
 $strangerText = Get-Content $strangerLog -Raw -Encoding UTF8
 $oldText = Get-Content $oldLog -Raw -Encoding UTF8
 $newerText = Get-Content $newerLog -Raw -Encoding UTF8
+$frozenText = Get-Content $frozenLog -Raw -Encoding UTF8
 $device1Text = Get-Content $deviceLogs[0] -Raw -Encoding UTF8
 $device2Text = Get-Content $deviceLogs[1] -Raw -Encoding UTF8
 $checks = [ordered]@{
@@ -91,6 +97,8 @@ $checks = [ordered]@{
 	"Zweites Gerät übernimmt"   = $device2Text -match "Beigetreten als «Hase»"
 	"Erstes Gerät: Meldung"    = $device1Text -match "PROBE: Getrennt – Du spielst jetzt auf einem anderen Gerät weiter"
 	"Nur ein Konto dafür"      = ([regex]::Matches($hostText, "Neues Konto «Hase»")).Count -eq 1
+	"Langes Laden: nicht getrennt" = $frozenText -match "PROBE: Das Programm steht still" -and $frozenText -match "PROBE: FERTIG" -and $frozenText -notmatch "Getrennt"
+	"Langes Laden: Server wartet"  = $hostText -match "Server sieht «Schnecke»"
 	"Client ist beigetreten"   = $clientText -match "Beigetreten als «Dachs»"
 	"Client sieht den Host"    = $clientText -match "«Dachs» sieht «Fuchs»"
 	"Server sieht den Client"  = $hostText -match "Server sieht «Dachs»"

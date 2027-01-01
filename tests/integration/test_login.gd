@@ -238,6 +238,16 @@ func test_full_server() -> void:
 	assert_true(_ask(GUEST, {"do": "enter"})["ok"], "das eigene andere Gerät macht Platz")
 
 
+## Beim Laden darf ein Programm lange stillstehen. Erst seine erste Position beendet das, und zwar einmal.
+func test_loading_ends_with_the_first_position() -> void:
+	_register(GUEST, "Dachs")
+	assert_false(_desk.finish_loading(GUEST), "steht noch am Schalter")
+	assert_true(_enter(GUEST))
+	assert_true(_desk.finish_loading(GUEST))
+	assert_false(_desk.finish_loading(GUEST), "danach ändert sich nichts mehr")
+	assert_false(_desk.finish_loading(99), "wer nie da war, zählt nicht")
+
+
 func test_accounts_survive_a_restart() -> void:
 	_register(GUEST, "Dachs", "geheim", "", "pc")
 	var saved: String = FileAccess.get_file_as_string(ROOT + "/accounts.json")

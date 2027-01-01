@@ -2293,3 +2293,14 @@ Vorlage für neue Einträge:
 - Alternativen: den Spielstand in einem Docker-Volume ablegen (keine Rechteprobleme, aber die Dateien wären versteckt und fehlten leicht in der Sicherung); `PUID` und `PGID`
   zwingend richtig verlangen (so war es, und es scheiterte beim ersten Versuch).
 - Folgen: `PUID` und `PGID` sind freiwillig. Umsetzung: `server/nas/image/start.sh`, Anleitung: [Server auf dem NAS](../multiplayer/nas.md).
+
+## E-178: Der Server wartet, bis ein Spiel fertig geladen hat
+
+- Datum: 2027-01-01
+- Anlass: Beim Prüfen der neuen [PC-Version](../tutorials/pc-version.md) stand das Spiel nach dem ersten Beitritt über 20 Sekunden still. Der Server trennte es nach 6 Sekunden, und im
+  Spiel war davon nichts zu sehen. Die lange Geduld beim Laden endete schon, sobald die Hauptszene stand, also gerade vor dem langen Stillstand.
+- **Entscheid (Entwickler): Die Geduld gilt bis zum Ende des Ladens.** Das Spiel schickt seine Position erst ohne Ladebild, und die erste Position beendet die Geduld auf beiden Seiten.
+- **Keine neue Netzwerk-Funktion.** Sonst kämen ältere Spiele, etwa die App auf dem Handy, nicht mehr auf den neuen Server (E-176).
+- Preis: Stürzt ein Spiel beim Laden ab, steht seine Figur bis zu 90 Sekunden herum.
+- Alternativen: die Geduld immer 90 Sekunden lassen (auch im Spiel stünden Figuren so lange herum); eine eigene Nachricht «geladen» (sperrt ältere Spiele aus).
+- Folgen: Server und Spiel neu bauen, auch die App. Anleitung: [Netzwerk](../multiplayer/netzwerk.md#geduld-beim-laden-e-178).

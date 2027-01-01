@@ -40,6 +40,11 @@ static func enter_world(tree: SceneTree) -> void:
 	tree.root.add_child(LoadingScreen.new())
 
 
+## Steht das Ladebild noch? Ohne Bildschirm (reiner Server, Tests) gibt es keines.
+static func is_open(tree: SceneTree) -> bool:
+	return tree.root.has_node(^"LoadingScreen")
+
+
 func _ready() -> void:
 	name = "LoadingScreen"
 	layer = 100

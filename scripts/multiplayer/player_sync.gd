@@ -7,6 +7,8 @@
 #   Server: LoginDesk.entered(Verbindung, Konto, Name) → RemotePlayer-Figur anlegen, gespeicherten Stand laden. Antwort _welcome
 #           (wer schon da ist, wo du stehst, welches Land), dann Rucksack/Quests (Client) und
 #           Welt (WorldSync). Allen anderen: _player_joined.
+#   Client: Das Ladebild ist weg → erst jetzt schickt er seine Position. An der ersten merkt der Server, dass er fertig geladen hat
+#           (finish_loading). Bis dahin haben beide viel Geduld (loading_timeout_seconds), denn beim Laden steht ein Programm oft still.
 #   Beim Gehen speichert der Server den Stand dieses Spielers und vergisst ihn. Meldet sich dieselbe Person auf einem anderen Gerät
 #   an, geht sie auf dem ersten: So spielt sie dort weiter, wo sie gerade war (LoginDesk.taken_over).
 # Während des Spiels (position_updates_per_second, network.tres):
@@ -64,6 +66,8 @@ var _lamps: Dictionary[int, String] = {}
 # { peer_id: { "position": WorldPosition, "yaw": float, "time": float, "account_id": String } }
 var _joined: Dictionary = {}
 var _welcomed: bool = false
+# Nur Client: Ist das Ladebild weg?
+var _has_loaded: bool = false
 var _spawn_point: WorldPosition = WorldPosition.new()
 var _max_speed: float = 0.0
 var _send_timer: Timer
@@ -204,7 +208,10 @@ func server_teleport(peer_id: int, place: WorldPosition, yaw: float) -> void:
 func _on_send_tick() -> void:
 	if Network.is_server():
 		_broadcast_transforms()
-	elif _welcomed and player != null:
+	elif _welcomed and player != null and not LoadingScreen.is_open(get_tree()):
+		if not _has_loaded:
+			_has_loaded = true
+			Network.login.finish_loading()
 		_submit_transform.rpc_id(1, WorldPosition.of(player.global_position).pack(), player.get_yaw())
 
 
@@ -355,6 +362,7 @@ func _broadcast_transforms() -> void:
 @rpc("any_peer", "call_remote", "unreliable_ordered")
 func _submit_transform(new_position: PackedFloat64Array, yaw: float) -> void:
 	if multiplayer.is_server():
+		Network.desk.finish_loading(multiplayer.get_remote_sender_id())
 		accept_position(multiplayer.get_remote_sender_id(), WorldPosition.from_list(new_position), yaw)
 
 

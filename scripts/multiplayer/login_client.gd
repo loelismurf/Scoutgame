@@ -168,8 +168,12 @@ func enter() -> Dictionary:
 
 func finish_entering() -> void:
 	_is_entering = false
-	_set_patience(0)
 	(multiplayer as SceneMultiplayer).complete_auth(1)
+
+
+## Das Ladebild ist weg (PlayerSync). Bis dahin stand das Programm manchmal lange still, ab jetzt gilt wieder die übliche Geduld.
+func finish_loading() -> void:
+	_set_patience(0)
 
 
 ## Ohne Menü (Kommandozeile und Tests): angemeldet geblieben, sonst anmelden, sonst ein neues Konto.

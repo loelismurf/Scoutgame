@@ -212,8 +212,10 @@ Ein Shader, der erst beim ersten Zeichnen übersetzt wird, hält das Bild kurz a
    `data/balancing/loading.tres`).
 2. Godot bereitet Shader nur für die Kantenglättung vor, die beim Programmstart gilt. Darum schreibt `Graphics` sie in
    `user://graphics_override.cfg`. Wechselt man Profil oder MSAA im laufenden Spiel, kann es bis zum nächsten Start einzelne Stocker geben.
-3. Beim Export der Exe die Option **Shader Baker** (`shader_baker/enabled`) einschalten. Dann liegen die Shader schon übersetzt im Spiel, und auch
-   der erste Start ist schnell. Eine Export-Vorlage für das Spiel gibt es noch nicht, nur für den [Server](../multiplayer/dauerbetrieb.md#server-exe). Vorbereitet wird nur der Grafiktreiber aus `project.godot`.
+3. In der [PC-Version](../tutorials/pc-version.md) ist die Option **Shader Baker** (`shader_baker/enabled`) eingeschaltet: Die meisten Shader liegen schon
+   übersetzt im Spiel, aber nur für den Grafiktreiber aus `project.godot` (Vulkan). 13 übersetzt die exe trotzdem erst beim ersten Start (rund 3 Sekunden);
+   vermutlich gehört das Laub dazu, dessen Shader-Text `Graphics._apply_leaf_edges()` erst im Spiel ändert. Zusätzlich stand das Bild bei zwei von vier ersten Starts
+   23 Sekunden still (RTX 3060), vermutlich weil auch der Grafiktreiber noch nichts gespeichert hatte. Einen Server stört das nicht mehr (E-178).
 
 Das Ladebild wartet dafür höchstens 60 Sekunden (`max_warm_seconds` in `data/balancing/loading.tres`), meist sind es wenige.
 

@@ -168,8 +168,19 @@ am Handy statt am PC. Das Sologame braucht kein Konto.
    meldet alle anderen Geräte ab.
 5. Mit «Spielen» lädt das Ladebild die Welt. Steht sie, schliesst `PlayerSync` die Anmeldephase ab, und die Figur erscheint bei allen.
 
+### Geduld beim Laden (E-178)
+
+Wer im Spiel 5 bis 30 Sekunden nicht antwortet, gilt als weg. Beim Laden steht ein Programm aber oft länger still, am längsten beim allerersten Start auf einem Gerät.
+Darum warten beide Seiten bis zum Ende des Ladens `loading_timeout_seconds` (90 Sekunden):
+
+- Das Spiel schickt seine Position erst, wenn das Ladebild weg ist (`PlayerSync._on_send_tick`).
+- Die erste Position heisst für den Server «fertig geladen» (`LoginDesk.finish_loading`). Ab da gilt wieder der übliche Wert.
+
+Stürzt ein Spiel beim Laden ab, steht seine Figur höchstens 90 Sekunden herum. Wer sich in dieser Zeit neu anmeldet, übernimmt sie.
+Es gibt dafür keine eigene Netzwerk-Funktion: Ältere Fassungen kommen weiterhin auf den Server, nur ohne den Schutz beim Laden.
+
 **Ausprobieren:** `tests/unit/test_accounts.gd`, `tests/integration/test_login.gd`, mit echten Programmen `tests/network/two_instances.ps1` (falscher Code, zwei Geräte
-mit demselben Konto).
+mit demselben Konto, langes Laden).
 
 ## Veränderbare Werte (`data/balancing/network.tres`)
 
@@ -184,7 +195,7 @@ mit demselben Konto).
 | `login_slots` | 5 | So viele dürfen zusätzlich gerade im Menü bei der Anmeldung oder im Profil stehen |
 | `min_password_length` | 8 | Kürzeste erlaubte Passwörter |
 | `login_wait_minutes`, `profile_wait_minutes` | 5, 30 | So lange darf man bei der Anmeldung und im Profil stehen, bis der Server trennt (das Menü verbindet sich von selbst wieder) |
-| `loading_timeout_seconds` | 90 | So lange darf das Laden der Welt dauern |
+| `loading_timeout_seconds` | 90 | So lange darf ein Programm beim Laden der Welt am Stück stillstehen, bis es als weg gilt |
 | `failed_logins_per_name`, `failed_logins_per_address` | 5, 30 | So viele falsche Versuche sind pro Name und pro Anschluss erlaubt … |
 | `login_pause_seconds` | 60 | … danach ist so lange Pause |
 

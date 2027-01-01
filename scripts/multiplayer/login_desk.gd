@@ -39,7 +39,7 @@ var save_session: SaveSession = null:
 		if value != null:
 			_answer_waiting()
 
-# Verbindung → {"challenge", "has_compared", "account_id", "name", "state": State, "until": Sekunden}
+# Verbindung → {"challenge", "has_compared", "account_id", "name", "state": State, "until": Sekunden, "has_loaded"}
 var _guests: Dictionary[int, Dictionary] = {}
 var _waiting: Array[Dictionary] = []
 var _limiter: LoginLimiter
@@ -70,6 +70,17 @@ func forget(peer_id: int) -> void:
 	_guests.erase(peer_id)
 
 
+## Die erste Position dieser Person ist da (PlayerSync): Ihr Ladebild ist weg. Bis dahin darf ihr Programm lange stillstehen, denn beim
+## allerersten Mal übersetzt es Shader. Gibt true zurück, wenn sich damit etwas geändert hat.
+func finish_loading(peer_id: int) -> bool:
+	var guest: Dictionary = _guests.get(peer_id, {})
+	if guest.is_empty() or guest["state"] != State.INSIDE or guest["has_loaded"]:
+		return false
+	guest["has_loaded"] = true
+	_set_patience(peer_id, 0)
+	return true
+
+
 ## Eine Nachricht aus dem Netz (Network).
 func receive(peer_id: int, bytes: PackedByteArray) -> void:
 	if not _guests.has(peer_id):
@@ -92,7 +103,7 @@ func receive(peer_id: int, bytes: PackedByteArray) -> void:
 ## Jemand ist an den Schalter getreten (öffentlich für Tests).
 func arrive(peer_id: int, now: float) -> void:
 	_guests[peer_id] = {"challenge": PackedByteArray(), "has_compared": false, "account_id": "", "name": "", "state": State.WAITING,
-		"until": now + Network.config.login_wait_minutes * 60.0}
+		"until": now + Network.config.login_wait_minutes * 60.0, "has_loaded": false}
 
 
 ## Prüft eine Nachricht und gibt die Antwort zurück: {"to", "ok", …}, bei Nein mit "reason" und "text". Ohne Netz, damit Tests
@@ -316,20 +327,20 @@ func _on_arrived(peer_id: int) -> void:
 	_set_patience(peer_id, int(Network.config.loading_timeout_seconds * 1000.0))
 
 
-# Beide Seiten sind bereit: Ab jetzt ist es ein Mitspieler wie alle anderen.
+# Die Hauptszene steht drüben: Ab jetzt ist es ein Mitspieler. Geladen hat er noch nicht fertig (finish_loading).
 func _on_entered(peer_id: int) -> void:
 	if Network.mode == Network.Mode.CLIENT or not _guests.has(peer_id):
 		return
-	_set_patience(peer_id, 0)
 	var guest: Dictionary = _guests[peer_id]
 	guest["state"] = State.INSIDE
 	entered.emit(peer_id, guest["account_id"], guest["name"])
 
 
 # So lange darf ein Gerät stumm sein. Beim Laden der Welt steht das Programm drüben eine Weile still, im Spiel gilt wieder der
-# übliche Wert von ENet (0).
+# übliche Wert von ENet (0). Ohne Netz (Tests) gibt es nichts einzustellen.
 func _set_patience(peer_id: int, milliseconds: int) -> void:
-	var peer: ENetPacketPeer = (multiplayer.multiplayer_peer as ENetMultiplayerPeer).get_peer(peer_id)
+	var host := multiplayer.multiplayer_peer as ENetMultiplayerPeer
+	var peer: ENetPacketPeer = host.get_peer(peer_id) if host != null else null
 	if peer != null:
 		peer.set_timeout(0, milliseconds, milliseconds)
 
