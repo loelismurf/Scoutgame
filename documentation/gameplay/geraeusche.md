@@ -1,6 +1,7 @@
 # Geräusche
 
-Das Spiel hat 56 Geräusche aus 117 Klangdateien: Schritte je nach Boden, Schläge, Wasser, Tiere, Wetter, Fenster und Knöpfe.
+Das Spiel hat 62 Geräusche aus 129 Klangdateien: Schritte je nach Boden, Schläge, Wasser, Tiere, Wetter, Fenster und Knöpfe,
+dazu Trommeln, Pfeife, Herz und Wind für den [Fangtest](fangtest.md).
 Alle sind mit einem eigenen Skript berechnet, es gibt keine fremden Aufnahmen (E-071). Gesprochene Dialoge: [Stimmen](stimmen.md).
 
 ## Schläge im Takt
@@ -16,6 +17,7 @@ klingt es, die Späne fliegen, und die Anfrage geht an den Server. Der Zeitpunkt
 | Umgebung rund um die Kamera: Wind, Vögel, Grillen, Regen, Bach, See, unter Wasser | `scripts/audio/ambience.gd` |
 | Dauergeräusch an einem Ort (Feuer, Wasserfall) | `scripts/audio/sound_source.gd` |
 | Geräusche zu Ereignissen (Fenster, Kauf, Aufgabe erledigt) | `scripts/audio/sound_reactions.gd` |
+| Trommeln, Wind im Ohr und Herzklopfen in einer Runde | `scripts/rounds/chase_feel.gd` |
 | Klangdateien erzeugen | `tools/audio/make_sounds.py`, Bausteine in `tools/audio/synth.py` |
 | Test | `tests/integration/test_sounds.gd` |
 

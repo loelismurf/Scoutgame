@@ -51,7 +51,11 @@ func _run() -> void:
 	await _world()
 	_check(Client.get_state().inventory.count("fasern") == 0, "Testwelt: frischer Stand, nicht der echte")
 	Client.get_state().inventory.add("stein", 5)
+	var player := get_tree().get_first_node_in_group(Player.LOCAL_GROUP) as Player
+	TestWorld.run(player, TestWorld.get_setup("hase"))
+	_check(ChaseRound.current != null, "Fangtest läuft")
 	await _leave()
+	_check(ChaseRound.current == null, "Fangtest endet mit dem Spiel")
 
 	menu = await _menu()
 	_check(SaveSession.enabled and not TestWorld.is_active, "Nach der Testwelt gilt wieder der echte Spielstand")

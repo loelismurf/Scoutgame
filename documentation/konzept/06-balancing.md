@@ -108,7 +108,8 @@ XP = Basis-XP × Wiederholungsfaktor × (1 + Entdeckerbonus) × (1 + min(Summe d
 | Wochenneustart | Betrifft nur die Wiederholungs-Abschwächung – nie etwas Verlorenes |
 | Energie, Bauten, Tiere, Pflanzen | Verändern sich offline **nicht** |
 | Saisonale Inhalte | Kehren jedes Jahr wieder; verpasste Kosmetik kann später im «Archiv» erworben werden |
-| Events | Mehrere Termine zu verschiedenen Uhrzeiten; Belohnungen auch über Alternativaufgaben erreichbar |
+| Events | Mehrere Termine zu verschiedenen Uhrzeiten; Belohnungen auch über Alternativaufgaben erreichbar. Feste dauern mindestens zwei Wochen und lassen sich nachfeiern |
+| Runden gegen die Zeit oder gegen andere | Nur freiwillig. Wer verliert, bekommt dieselben XP und verliert nie Gegenstände oder Batzen (E-173) |
 | Abteilungsabstimmungen | Fristen mind. 3 Echttage; Inaktive blockieren nicht |
 | Künstliche Wartezeiten | Keine. Crafting und Bauen dauern Sekunden bis Minuten aktiver Arbeit, nie Echtzeit-Stunden |
 

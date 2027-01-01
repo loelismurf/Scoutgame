@@ -41,6 +41,10 @@ const WORK_PLACE_REACHED: float = 0.08
 @onready var fishing: Fishing = $Fishing
 ## Arbeiten mit Beil und Säge
 var work_game: WorkGame
+## Nur in einer Runde (ChaseRound): Rennen braucht Puste. null = man kann ohne Pause rennen.
+var stamina: Stamina = null
+## Vor dem Start einer Runde bleibt die Figur stehen; umsehen kann man sich.
+var waits_for_start: bool = false
 
 # Schwerkraft aus den Projekteinstellungen (Physik → 3D), damit alle Körper gleich fallen.
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
@@ -752,11 +756,13 @@ func _try_jump() -> void:
 func _move_horizontally(delta: float) -> void:
 	# Eingabe als 2D-Vektor: x = links/rechts, y = vor/zurück. Gamepad-Sticks liefern Zwischenwerte.
 	var input_vector: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-	if not _controls_enabled:
+	if not _controls_enabled or waits_for_start:
 		input_vector = Vector2.ZERO
 	var direction: Vector3 = _camera_rig.get_move_direction(input_vector)
 
 	var sprinting: bool = Accessibility.is_held(&"sprint") and _controls_enabled
+	if stamina != null and not _is_swimming:
+		sprinting = stamina.sprint(sprinting and input_vector != Vector2.ZERO, delta)
 	if input_vector == Vector2.ZERO:
 		Accessibility.release(&"sprint")
 	if not _is_swimming:

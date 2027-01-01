@@ -23,3 +23,5 @@ extends Resource
 @export_range(-180.0, 180.0, 1.0, "suffix:°") var yaw_degrees: float = 0.0
 ## Dieses Interactable (Pfad ab anchor) benutzt die Figur gleich selbst, z. B. die Leihgitarre. Leer = nur hingehen.
 @export var use_path: NodePath = ^""
+## Hier beginnt gleich eine Runde (Fangtest). Leer = keine. Dann gilt ihr Startplatz statt anchor und offset.
+@export var round_data: RoundData

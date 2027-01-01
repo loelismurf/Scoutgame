@@ -170,7 +170,7 @@ Freizeitaktivitäten sind wichtige Inhalte, keine Beigabe. Sie sollen auch ohne 
 | **Fotografieren** | Fotomodus, Foto-Album, Tierbeobachtungs-Aufträge | ✔ | Fotowettbewerb | Alpha |
 | **Schwimmen & Kanu** | Freies Schwimmen, Kanu-Rundkurs am See | ✔ | Kanu zu zweit | Alpha |
 | **Fussball / Volleyball** | Einfache Physik, kleine Teams | – | ✔ | Alpha |
-| **Verstecken / Geländespiel** | Spieler-organisierte Runde mit Regeln-Vorlagen | – | ✔ | Alpha |
+| **Geländespiele** | Schmuggler und Zöllner, Fahnenraub, Nachtüberfall ([Kapitel 13](12-action-und-events.md#133-geländespiele)) | ✔ (gegen Figuren) | ✔ | Fangtest, dann Alpha |
 | **Seilpark / Klettergarten** | Parcours mit markierten Kletterstellen | ✔ | Wettlauf | Ausbau |
 | **Eigene Wettbewerbe** | Vorlage: Disziplin wählen, Start/Ziel setzen, Rangliste | – | ✔ | Ausbau |
 
@@ -185,7 +185,9 @@ Freizeitaktivitäten sind wichtige Inhalte, keine Beigabe. Sie sollen auch ohne 
   und kein Spielermarkt in der Alpha – das verhindert Wirtschaftsprobleme, Echtgeldhandel und Betrug.
 - **Gemeinsames Bauen:** Jeder kann an einer Baustelle mithelfen, wenn der Besitzer das erlaubt
   (Einstellung: niemand / Gruppe / Abteilung / alle).
-- **Events:** Abteilungen und Spieler können Termine im Kalender eintragen (Lagerfeuerabend, Turnier).
+- **Events:** Abteilungen und Spieler können Termine im Kalender eintragen (Lagerfeuerabend, Turnier). Dazu kommen die Feste im Jahr
+  (Ostern, 1. August, Winter), siehe [Kapitel 13](12-action-und-events.md#137-die-drei-feste).
+- **Bestenlisten** gibt es nur auf dem eigenen Server, und man kann sie für sich abschalten (E-173).
 
 ### Kommunikation und Sicherheit (Zielgruppe ab 12 Jahren)
 

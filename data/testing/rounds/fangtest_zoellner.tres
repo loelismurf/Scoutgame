@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="RoundData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/round_data.gd" id="1_round"]
+[ext_resource type="Script" path="res://scripts/data_types/npc_data.gd" id="2_npc"]
+[ext_resource type="Script" path="res://scripts/data_types/character_look.gd" id="3_look"]
+
+[sub_resource type="Resource" id="Look"]
+script = ExtResource("3_look")
+body = 2
+face = 5
+skin = 1
+hair = "gescheitelt"
+hair_color = 2
+eyes = 1
+garments = Dictionary[StringName, String]({
+&"oberteil": "regenjacke",
+&"unterteil": "wanderhose_lang",
+&"schuhe": "wanderschuhe",
+&"kopf": "pfadihut_breit"
+})
+
+[sub_resource type="Resource" id="Officer"]
+script = ExtResource("2_npc")
+id = "fangtest_zoellner"
+display_name = "Zöllner"
+look = SubResource("Look")
+
+[resource]
+script = ExtResource("1_round")
+id = "fangtest_zoellner"
+display_name = "Fangtest: Zöllner"
+kind = 1
+goal_text = "Bring das Bündel zum Licht, ohne dass dich der Zöllner erwischt!"
+time_limit = 240.0
+opponent = SubResource("Officer")
+start = Vector2(-88, 56)
+center = Vector2(-22, 34)
+radius = 80.0
+opponent_points = Array[Vector2]([Vector2(-34, 30), Vector2(-4, 54), Vector2(18, 40), Vector2(4, 16)])
+goal = Vector2(40, 12)
+bushes = Array[Vector2]([Vector2(-52, 48), Vector2(-37, 43), Vector2(-22, 40), Vector2(-6, 33), Vector2(9, 27), Vector2(24, 20)])
+bales = Array[Vector2]([Vector2(-12, 46), Vector2(0, 23), Vector2(15, 33), Vector2(30, 27)])

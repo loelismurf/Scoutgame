@@ -80,7 +80,7 @@ Abzeichen können am Hemd/Pulli angeordnet werden (max. 12 sichtbar).
 |---|---|---|
 | **Sitzung** | Wanderziele | Immer 3 offene, frei gewählte Kurzziele («Spiele 2 Minispiele»). Erfüllt → Belohnung → neues Ziel erscheint. **Kein Ablaufdatum.** |
 | **Woche** | Gute-Tat-Zähler | Zählt, aber setzt nichts zurück, was man verliert |
-| **Saison (8 Wochen)** | Jahreszeitenheft | Kostenlos, 30 Stufen mit Kosmetik, Fortschritt durch *jede* Aktivität. Unfertiges bleibt erhalten und läuft in der gleichen Jahreszeit im nächsten Jahr weiter. Vergangene Kosmetik später im Archiv gegen Batzen |
+| **Jahreszeit (echter Kalender, rund 3 Monate)** | Jahreszeitenheft | Kostenlos, 30 Stufen mit Kosmetik, Fortschritt durch *jede* Aktivität. Unfertiges bleibt erhalten und läuft in der gleichen Jahreszeit im nächsten Jahr weiter. Vergangene Kosmetik später im Archiv gegen Batzen |
 | **Monate** | Abzeichen-Album, Fähigkeits-Meisterprüfungen, Sammlungen (Naturbuch ~120 Einträge, 25 Fischarten, Rezeptbuch), Heim- und Hüttengestaltung | |
 | **Langfristig** | Abteilungsphasen, Gemeinschaftsprojekte, Story-Kapitel, neue Gebiete | |
 

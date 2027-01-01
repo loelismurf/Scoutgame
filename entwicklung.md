@@ -3,10 +3,12 @@
 Arbeitsliste zum [Entwicklungsplan](documentation/konzept/09-entwicklungsplan.md). Nach jedem erledigten
 Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar, wo es weitergeht.
 
-**Nächster offener Punkt:** Zu bauen steht nichts mehr auf der Liste. Es fehlt das Prüfen mit Menschen, danach kommt, was dabei auffällt.
+**Nächster offener Punkt:** Fangtest ausprobieren (Punkt 0). Macht er Spass, kommt als Nächstes Ostern (Schritt 1), sonst ändern wir die Idee.
 
 **Jetzt beim Entwickler:**
 
+0. **Fangtest spielen:** Testwelt → «Fangtest: Kiwi» und «Fangtest: Zöllner» ([Anleitung](documentation/gameplay/fangtest.md), X102), zuerst selbst, dann mit 5 Personen.
+   Beginnen mindestens 3 von sich aus eine zweite Runde? Ostersonntag ist am 28. März 2027, das Osterfest müsste bis zum 20. März stehen.
 1. **Von Hand prüfen:** [Prüfplan](documentation/spieltests/pruefplan.md), zuerst die Teile U bis X, dort vor allem das Neuste: X87 bis X91 (Handy), X92 (Testwelt), X94 und X95
    (Schenken und Tauschen zu zweit), X96 und X97 (Quests zu den Etappen), X98 (Server-exe auf einem anderen Computer), X99 (kleinere Bilder), X100 (Server auf dem NAS),
    X101 (Stimmen anhören).
@@ -346,6 +348,14 @@ Werkzeuge, Bewegung, Geschichte
 - [x] Rondo, Spielen mit Griffen, 90 % gilt als gelernt, Lieder-Import → [Minispiele](documentation/gameplay/minispiele.md), E-158
 - [ ] Echte Lieder und Griffe aus den Scans übernehmen (Scans kommen vom Entwickler) → [Lieder importieren](documentation/gameplay/lieder-importieren.md)
 
+### Action und Feste (Wunsch Entwickler, E-173)
+Reihenfolge aus [Kapitel 13](documentation/konzept/12-action-und-events.md#139-reihenfolge). Jeder Schritt wartet, bis der vorige Spass macht.
+- [~] Schritt 0: Fangtest in der Testwelt, Kiwi rennt weg und ein Zöllner rennt nach → [Fangtest](documentation/gameplay/fangtest.md); offen: mit Menschen prüfen
+- [ ] Schritt 1: Ostern mit «Haltet den Hasen!», Eiersuche und Eiertütschen (bis 20. März 2027)
+- [ ] Schritt 2: Geländespiele, Schmugglerspiel zu mehreren (Frühling)
+- [ ] Schritt 3: 1. August (bis 24. Juli 2027)
+- [ ] Schritt 4: Einsätze, Abendspiele, Postenlauf, Wochenpokal (Herbst)
+- [ ] Schritt 5: Winter und Weihnachten (bis 1. Dezember 2027)
 ### Ausbau zur Alpha
 - [x] Erster Eindruck: Ladebild, Ankunft am Bahnhof mit Einleitung, Tastenhinweise, Startmenü → [Einstieg](documentation/gameplay/einstieg.md), E-078
 - [x] Grafik für 2K und 4K: Vektorsymbole, schärfere Icons, Feinstruktur in den Shadern, FSR 2 → [Grafikprofile](documentation/architecture/grafikprofile.md), E-079
@@ -427,3 +437,5 @@ Werkzeuge, Bewegung, Geschichte
 | 2026-12-31 | Schweizer Wörter in den Dialogen: Grüezi, Sali, Merci, Rösti und Zvieri klingen jetzt so, wie der Entwickler sie vorgesprochen hat, in 46 Sätzen und bei neuen Figuren von selbst (`data/voices/pronunciation.json`). Mia, Kiwi und Noa haben natürlichere Stimmen → [Stimmen](documentation/gameplay/stimmen.md#schweizer-wörter) | GUT 1030/1030, Rauchtest und Spiel verlassen bestanden. 16 der 46 Sätze hat der Entwickler angehört und gutgeheissen, alle 46 bestehen die Lautprüfung |
 | 2026-12-31 | Durchsicht von Server und Tests, erstmals alles unter Linux. Behoben: Beim Abbauen mit nur einem freien Platz ging Material verloren; persönliche Dinge liessen sich über Materiallager, Gruppenkiste und Pfadiheim weitergeben (→ [Schenken und Tauschen](documentation/gameplay/schenken-und-tauschen.md)); verschwand ein Bau, während gespeichert wurde, blieb das Journal stehen (das volle Speichern jede Minute lief weiter); eine Leitungswahl endete zu früh oder wartete auf Entfernte; eine Einladung in eine volle Gruppe kostete die eigene; beim Herstellen zählte der Platz der verbrauchten Zutaten nicht; ungültige Blickrichtung und falsche Datentypen einer veränderten App werden abgewiesen | GUT 1042/1042 (neu: 12 Tests; die Fehler vorher mit Tests oder zufälligen Anfragen nachgewiesen), Rauchtest, Spiel verlassen und Netzwerk-Test bestanden, alles ohne Fenster unter Linux. Beil-Test und Verlassen-Probe liefen dort zuerst nicht, das lag an den Tests; beide angepasst, unter Windows noch nicht wieder gelaufen. Zufällige Anfragen an den Server ohne Absturz; Preise: Kaufen, Herstellen und Verkaufen bringt nirgends Gewinn |
 | 2026-12-31 | Abteilungen, in denen 90 Tage lang niemand mehr Mitglied ist, löscht der Server samt Pfadiheim und Bauten; Name und Plätze sind wieder frei (E-172). Hinweis vor dem Austreten für das letzte Mitglied → [Abteilungen](documentation/gameplay/abteilungen.md) | GUT 1046/1046 (neu: 4 Tests, darunter Absturz direkt nach dem Löschen und Neustart), Rauchtest und Spiel verlassen bestanden, unter Linux ohne Fenster. Den Hinweis im Fenster noch nicht als Bild angesehen |
+| 2027-01-01 | Konzept für mehr Action: Geländespiele, Wettkämpfe, Einsätze und drei Feste → [Kapitel 13](documentation/konzept/12-action-und-events.md). Alle neun Vorschläge angenommen (E-173) | Nur Text |
+| 2027-01-01 | Schritt 0, der Fangtest in der Testwelt: Kiwi rennt weg, ein Zöllner rennt nach, dazu Puste, Tempogefühl, Trommeln und «Nochmals» → [Fangtest](documentation/gameplay/fangtest.md). Spieltest-Protokoll geht jetzt auch in der Testwelt | GUT 1073/1073, Rauchtest und «Spiel verlassen» bestanden; Bots fangen Kiwi überlegt 8 von 8 Mal und stur nie, am Zöllner kommen sie schleichend 8 von 16 Mal vorbei; Bilder angesehen, Klänge nicht angehört |

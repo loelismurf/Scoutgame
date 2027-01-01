@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/rounds/chase_figure.gd" id="1_figure"]
+[ext_resource type="PackedScene" path="res://scenes/player/player_visual.tscn" id="2_visual"]
+[ext_resource type="Script" path="res://scripts/ui/figure_text.gd" id="3_text"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.35
+height = 1.7
+
+[node name="ChaseFigure" type="CharacterBody3D"]
+collision_layer = 0
+floor_constant_speed = true
+floor_snap_length = 0.5
+script = ExtResource("1_figure")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.85, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Visual" parent="." instance=ExtResource("2_visual")]
+
+[node name="FigureText" type="Node3D" parent="Visual"]
+position = Vector3(0, 1.95, 0)
+script = ExtResource("3_text")

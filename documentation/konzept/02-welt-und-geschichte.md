@@ -69,7 +69,8 @@ Baumhäuser an Baumhaus-Bäume. Eine Obergrenze pro Person hält die Landschaft 
 - **Wetter:** Sonne, bewölkt, Regen, Gewitter (selten), Nebel, später Schnee. Wetter wird pro Spieltag
   vom Server bestimmt (gewichteter Zufall je Jahreszeit). Einige Quests erscheinen nur bei bestimmtem Wetter
   (Pilze nach Regen, Regenbogenfoto, Nebel-Orientierungslauf).
-- **Jahreszeiten:** In der Alpha fix Spätsommer. Später wechselt die Jahreszeit alle 8 Echtwochen.
+- **Jahreszeiten:** In der Alpha fix Spätsommer. Später folgen sie dem echten Kalender, damit es am 1. August nicht schneit (E-173).
+  Die Feste dazu stehen in [Kapitel 13](12-action-und-events.md#137-die-drei-feste).
 
 ### NPC-Tagesabläufe
 

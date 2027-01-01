@@ -521,6 +521,52 @@ def underwater_loop(rng):
     return out
 
 
+# ------------------------------------------------------------------------------------------------ Geländespiele
+
+def drum(pitch, skin):
+    """Handtrommel: ein tiefer Ton, der beim Anschlag kurz höher ist, und das Klatschen auf dem Fell."""
+    def make(rng):
+        out = np.zeros(int(0.7 * RATE))
+        base = pitch * rng.uniform(0.97, 1.03)
+        put(out, tone(glide(base * 1.7, base, 0.6, 0.25), 0.6) * decay(0.6, 0.085, 0.002), 0, 1.0)
+        put(out, modes([(base * 1.59, 0.35, 0.05), (base * 2.3, 0.18, 0.03)], 0.3), 0)
+        put(out, band(noise(rng, 0.1), 500, 3200) * decay(0.1, 0.008, 0.0008), 0, skin)
+        return out
+    return make
+
+
+def heartbeat(rng):
+    """Zwei dumpfe Schläge kurz nacheinander."""
+    out = np.zeros(int(0.55 * RATE))
+    for at, pitch, gain in ((0.0, 58, 1.0), (0.17, 48, 0.7)):
+        put(out, tone(glide(pitch * 1.5, pitch, 0.25, 0.4), 0.25) * decay(0.25, 0.05, 0.008), at, gain)
+    return out + 0.05 * band(noise(rng, 0.55), 60, 240) * decay(0.55, 0.08, 0.01)
+
+
+def whistle(rng):
+    """Trillerpfeife: zwei nahe Töne, von der Kugel zerhackt."""
+    seconds = 0.75
+    flutter = 0.6 + 0.4 * np.sin(2 * np.pi * rng.uniform(26, 31) * times(seconds))
+    call = tone(glide(2350, 2480, seconds, 0.3), seconds) + 0.7 * tone(glide(2620, 2760, seconds, 0.3), seconds)
+    return (call * flutter + 0.12 * band(noise(rng, seconds), 2000, 7000)) * swell(seconds, 0.35)
+
+
+def band_rip(rng):
+    """Das Bändeli reisst ab."""
+    out = np.zeros(int(0.35 * RATE))
+    for index in range(14):
+        put(out, band(noise(rng, 0.03), 1200, 8500) * decay(0.03, 0.005, 0.0006), index * 0.012 * rng.uniform(0.8, 1.2), rng.uniform(0.4, 1.0))
+    put(out, modes([(310, 1, 0.02), (620, 0.4, 0.012)], 0.15), 0.17, 0.6)
+    return out
+
+
+def rush_loop(rng):
+    """Fahrtwind im Ohr beim Rennen."""
+    seconds = 6.0
+    out = loop_noise(rng, seconds, 220, 1500) * loop_wave(seconds, [(5, 0.2, 0.1), (9, 0.14, 0.4), (17, 0.08, 0.7)], 0.75)
+    return out + 0.18 * loop_noise(rng, seconds, 1800, 6000) * loop_wave(seconds, [(7, 0.3, 0.2), (13, 0.2, 0.5)], 0.6)
+
+
 # Name → (Funktion, Anzahl Varianten, Spitzenpegel)
 SOUNDS = {
     'step_grass': (step_grass, 5, 0.5), 'step_gravel': (step_gravel, 5, 0.55), 'step_wood': (step_wood, 4, 0.6), 'step_water': (step_water, 4, 0.6),
@@ -547,6 +593,8 @@ SOUNDS = {
     'owl': (owl, 1, 0.5), 'cowbell': (cowbell, 4, 0.6), 'thunder': (thunder, 2, 0.95), 'church_bell': (church_bell, 1, 0.8),
     'wind_loop': (wind_loop, 1, 0.6), 'crickets_loop': (crickets_loop, 1, 0.5), 'rain_loop': (rain_loop, 1, 0.6), 'stream_loop': (stream_loop, 1, 0.6),
     'lake_loop': (lake_loop, 1, 0.5), 'waterfall_loop': (waterfall_loop, 1, 0.7), 'fire_loop': (fire_loop, 1, 0.7), 'underwater_loop': (underwater_loop, 1, 0.6),
+    'drum_low': (drum(72, 0.25), 3, 0.9), 'drum_high': (drum(128, 0.5), 3, 0.8), 'heartbeat': (heartbeat, 1, 0.9), 'whistle': (whistle, 2, 0.5),
+    'band_rip': (band_rip, 2, 0.7), 'rush_loop': (rush_loop, 1, 0.6),
 }
 
 

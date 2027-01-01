@@ -21,6 +21,7 @@ Die Reihenfolge entspricht dem ursprünglichen Auftrag.
 | 10 | Entwicklungsplan bis zur PC-Alpha | [konzept/09-entwicklungsplan.md](konzept/09-entwicklungsplan.md) |
 | 11 | Umfang der ersten Version (MVP) | [konzept/10-mvp.md](konzept/10-mvp.md) |
 | 12 | Risiken und Lösungen | [konzept/11-risiken.md](konzept/11-risiken.md) |
+| 13 | Action, Wettkampf und Events | [konzept/12-action-und-events.md](konzept/12-action-und-events.md) |
 
 ## Weitere Ordner
 
@@ -45,7 +46,7 @@ Was wann gebaut wurde: [Arbeitsliste](../entwicklung.md), ältere Einträge im [
 | Pfadi | [Ausbildung und Kurse](gameplay/ausbildung-und-kurse.md), [Abzeichen und Etappen](gameplay/abzeichen.md), [Lager](gameplay/lager.md), [Abteilungen](gameplay/abteilungen.md) |
 | Bauen | [Bauen](gameplay/bauen.md) (wo, was, Bauprojekte), [Heime](gameplay/heime.md) (Eigenheim und Pfadiheim) |
 | Zusammen spielen | [Gruppenquests und Begleiter](gameplay/gruppenquests.md), [Schenken und Tauschen](gameplay/schenken-und-tauschen.md), [Chat](gameplay/chat-und-moderation.md) |
-| Freizeit | [Minispiele](gameplay/minispiele.md), [Lieder importieren](gameplay/lieder-importieren.md), [Reiten](gameplay/reiten.md), [Kanu](gameplay/kanu.md), [Schwimmen und Tauchen](gameplay/schwimmen-und-tauchen.md), [Fotografieren](gameplay/fotografieren.md) |
+| Freizeit | [Minispiele](gameplay/minispiele.md), [Lieder importieren](gameplay/lieder-importieren.md), [Reiten](gameplay/reiten.md), [Kanu](gameplay/kanu.md), [Schwimmen und Tauchen](gameplay/schwimmen-und-tauchen.md), [Fotografieren](gameplay/fotografieren.md), [Fangtest](gameplay/fangtest.md) (nur Testwelt) |
 | Welt | [Tiere](gameplay/tiere.md), [Bauernhof](gameplay/bauernhof.md), [Orientierung](gameplay/orientierung.md), [Geräusche](gameplay/geraeusche.md), [Stimmen](gameplay/stimmen.md) |
 | Figur und Bedienung | [Aussehen](gameplay/aussehen.md), [Touch-Steuerung](gameplay/touch-steuerung.md), [Bedienungshilfen und Rückmeldung](gameplay/bedienungshilfen.md) |
 

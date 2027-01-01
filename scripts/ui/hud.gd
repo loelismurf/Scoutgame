@@ -162,6 +162,27 @@ func _add_test_panel() -> void:
 	_test_panel.close_requested.connect(close_panel)
 	_test_panel.toggle_requested.connect(_toggle_panel.bind(_test_panel))
 	_pause_menu_panel.tests_requested.connect(open_panel.bind(_test_panel))
+	_add_round_display()
+
+
+# Fangtest (E-173): Anzeige während der Runde und das Fenster danach, siehe scripts/debug/chase_test/.
+func _add_round_display() -> void:
+	var display := RoundDisplay.new()
+	display.name = "RoundDisplay"
+	_message_panel.get_parent().add_child(display)
+	display.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var result := RoundPanel.new()
+	result.name = "RoundPanel"
+	_profile_panel.get_parent().add_child(result)
+	display.round_over.connect(open_panel.bind(result))
+	result.close_requested.connect(close_panel)
+	result.again_requested.connect(func() -> void:
+		ChaseRound.current.again()
+		close_panel())
+	# Zu, egal wie (Knopf, Esc, F10): Wer nicht «Nochmals» will, ist fertig.
+	result.hidden.connect(func() -> void:
+		if ChaseRound.current != null and ChaseRound.current.phase == ChaseRound.Phase.OVER:
+			ChaseRound.stop_current())
 
 
 ## Testwelt, gleich nach dem Laden: die gewünschte Vorbereitung («--testwelt=gitarre»), sonst das Testfenster.

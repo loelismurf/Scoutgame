@@ -100,11 +100,12 @@ func _start_from_command_line(arguments: PackedStringArray) -> String:
 		Network.player_name = wanted_name
 	var default_port: int = Network.config.default_port
 	var error_text: String = "-"
-	if "--solo" in arguments or PlaytestSession.COMMAND_LINE_FLAG in arguments:
-		Network.start_solo()
-		error_text = ""
-	elif _has_flag(arguments, TestWorld.COMMAND_LINE_FLAG) and TestWorld.is_available():
+	# Die Testwelt zuerst: Mit «--testwelt=hase --spieltest» gibt es dort ein Protokoll.
+	if _has_flag(arguments, TestWorld.COMMAND_LINE_FLAG) and TestWorld.is_available():
 		TestWorld.start(_argument_value(arguments, TestWorld.COMMAND_LINE_FLAG))
+		error_text = ""
+	elif "--solo" in arguments or PlaytestSession.COMMAND_LINE_FLAG in arguments:
+		Network.start_solo()
 		error_text = ""
 	elif _has_flag(arguments, "--server") or LaunchMode.is_server_exe():
 		error_text = Network.start_host(_port_value(arguments, "--server", default_port), true)

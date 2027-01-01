@@ -93,9 +93,13 @@ static func run(player: Player, setup: TestSetup) -> void:
 		var missing: int = entry.amount - inventory.count(entry.item.id)
 		if missing > 0:
 			inventory.add_or_overflow(entry.item.id, missing)  # was nicht in den Rucksack passt, liegt in der Truhe
+	ChaseRound.stop_current()
 	Server.horses.force_dismount(player.player_id)
 	Server.boats.force_leave(player.player_id)
 	player.stand_up()
+	if setup.round_data != null:
+		ChaseRound.begin(player, setup.round_data)
+		return
 	var world: GameWorld = GameWorld.of(player)
 	Server.teleport_player(player.player_id, place_of(world, setup), deg_to_rad(setup.yaw_degrees))
 	Events.message_requested.emit(setup.display_name, setup.hint)

@@ -60,7 +60,8 @@ z. B. «Knotenpunkt – Ein Scout-Abenteuer im Tannental». Die drei ursprüngli
 
 | Gefühl | Wodurch es entsteht |
 |---|---|
-| **Geborgenheit** | Warme Lichtstimmung, Lagerfeuer, freundliche Dorfbewohner, kein Zeitdruck, kein Scheitern mit Strafe |
+| **Geborgenheit** | Warme Lichtstimmung, Lagerfeuer, freundliche Dorfbewohner, im Alltag kein Zeitdruck, nirgends ein Scheitern mit Strafe |
+| **Kribbeln** | Freiwillige Geländespiele und Wettkämpfe: verfolgen, verstecken, gewinnen und verlieren ([Kapitel 13](12-action-und-events.md), E-173) |
 | **Entdeckerfreude** | Versteckte Orte, alte Karten, Aussichtspunkte, Geheimnisse, die man sich erarbeiten muss |
 | **Kompetenz** | Man lernt echte Dinge (Knoten, Karte lesen, Spuren deuten) durch Anwenden, nicht durch Lesen |
 | **Zugehörigkeit** | Eigene Abteilung, Pfadiname, gemeinsame Erinnerungen, sichtbare Beiträge in der Welt |
@@ -92,8 +93,9 @@ z. B. «Knotenpunkt – Ein Scout-Abenteuer im Tannental». Die drei ursprüngli
 
 ### Was das Spiel bewusst **nicht** ist
 
-- **Kein Kampfspiel.** Es gibt keine Gegner, die man besiegt. Herausforderungen kommen aus Natur, Rätseln,
-  Wetter, Planung und Zusammenarbeit.
+- **Kein Kampfspiel.** Niemand wird verletzt, es gibt keine Waffen gegen Menschen oder Tiere. Herausforderungen kommen aus Natur, Rätseln,
+  Wetter, Planung, Zusammenarbeit und aus Geländespielen: Dort gibt es Gegenspieler, Zeitdruck und Verlieren, aber nur in freiwilligen
+  Runden, und wer verliert, behält alles (E-173).
 - **Kein Lernprogramm.** Gelerntes wird *angewendet* (der richtige Knoten hält die Seilbrücke), nicht abgefragt.
 - **Kein Pflichtspiel.** Keine Login-Serien, keine Inhalte, die man verpasst, kein Verfall bei Abwesenheit.
 - **Kein PBS-Simulator.** Das Spiel ist von der Schweizer Pfadikultur inspiriert, hat aber eine eigene Welt,

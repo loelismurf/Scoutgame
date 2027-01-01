@@ -40,6 +40,8 @@ Es öffnet sich nach dem Laden von selbst, später mit **F10** oder über das Pa
   | Kanu | `kanu` | im gemieteten Kanu auf dem Birkensee |
   | Werkbank | `werkbank` | an der Werkbank mit Material |
   | Eigenheim bauen | `bauen` | auf einer freien Wiese mit Baumaterial |
+  | Fangtest: Kiwi | `hase` | auf der Wiese nördlich von Lindwil, die Runde zählt herunter → [Fangtest](../gameplay/fangtest.md) |
+  | Fangtest: Zöllner | `zoellner` | am Waldrand mit dem Bündel, die Runde zählt herunter |
 
 - **Gegenstände:** Ein Klick legt einen Gegenstand in den Rucksack. Dazu gibt es Batzen, und man kann den Rucksack leeren.
 
@@ -49,7 +51,7 @@ Aussehen und Einstellungen gehören zum Computer, nicht zum Spielstand: Was man 
 
 1. In `data/testing/setups/` eine Datei kopieren, z. B. `gitarre.tres` → `knoten.tres`.
 2. Im Godot-Editor die Felder anpassen: `id` (gleich wie der Dateiname), `display_name`, `hint`, `items`, `anchor` (Objekt in der Welt), `offset`,
-   `yaw_degrees` und `use_path` (das Interactable, das die Figur gleich benutzt). Tasten im `hint` als `{key:…}` schreiben, z. B. `{key:toggle_build_menu}`.
+   `yaw_degrees` und `use_path` (das Interactable, das die Figur gleich benutzt). Mit `round_data` beginnt stattdessen eine Runde des Fangtests. Tasten im `hint` als `{key:…}` schreiben, z. B. `{key:toggle_build_menu}`.
 
 Der Knopf erscheint von selbst. Werte für den Start (Batzen, Stufe, Menge pro Klick) stehen in `data/testing/test_world.tres`.
 

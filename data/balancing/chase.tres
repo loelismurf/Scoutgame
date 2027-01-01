@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="ChaseConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/chase_config.gd" id="1_config"]
+
+[resource]
+script = ExtResource("1_config")
+countdown_seconds = 3.0
+catch_distance = 1.5
+relaxed_speed = 0.88
+sprint_seconds = 8.0
+recover_seconds = 7.0
+needed_share = 0.35
+look_ahead = 5.0
+decisions_per_second = 10.0
+acceleration = 22.0
+max_slope = 40.0
+max_water_depth = 0.6
+stuck_seconds = 0.7
+sidestep_seconds = 0.8
+hare_speed = 7.9
+hare_fresh_seconds = 5.0
+hare_tired_speed = 6.0
+hare_safe_distance = 20.0
+hare_rest_seconds = 4.0
+hare_hears_running = 12.0
+hare_hears_walking = 6.0
+hare_hears_behind = 0.6
+hook_distance = 5.0
+hook_pause = Vector2(1.1, 2.2)
+hook_seconds = 0.45
+hook_degrees = 75.0
+hare_catches = 3
+hare_faster_per_catch = 0.3
+hare_head_start = 2.5
+officer_walk_speed = 2.6
+officer_search_speed = 4.2
+officer_chase_speed = 6.3
+sight_distance = 26.0
+sight_half_angle = 55.0
+notice_seconds = 0.8
+whistle_seconds = 0.7
+hears_running = 26.0
+search_seconds = 5.0
+lose_seconds = 4.0
+finds_hidden_distance = 2.5
+bands = 3
+officer_pause_seconds = 5.0
+guards_bundle_distance = 5.0
+sprint_fov = 9.0
+fov_speed = 4.0
+drum_tempos = Array[float]([0.0, 84.0, 138.0])
+heart_tempo = 96.0
+heart_distance = 18.0

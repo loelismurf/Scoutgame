@@ -38,6 +38,9 @@ Für jede Person das Spiel neu starten: Jede bekommt eine eigene Protokolldatei 
 Spielstand (`server_data_spieltest/`) – der Fortschritt der vorherigen Person ist also nicht dabei.
 Es werden keine persönlichen Daten erfasst; die Datei bleibt auf dem Testrechner.
 
+**Fangtest (E-173):** Mit `-- --testwelt=hase --spieltest` beginnt gleich die Runde mit Kiwi, mit `zoellner` die andere. Das Protokoll nennt jede begonnene Runde.
+Die Frage dazu: Beginnen mindestens 3 von 5 Personen von sich aus eine zweite? → [Fangtest](../gameplay/fangtest.md#mit-testpersonen)
+
 **Taste für die Spielleitung:** **F9** lässt alle Sammelpunkte sofort nachwachsen (nur im Spieltest-Modus).
 
 ### Ablauf pro Person (ca. 35 Minuten)

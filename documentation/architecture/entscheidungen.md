@@ -2204,3 +2204,22 @@ Vorlage für neue Einträge:
 - **Speichern:** Im Journal steht die gelöschte Abteilung als `null`, die Datei verschwindet beim nächsten vollen Speichern. In den Tagessicherungen bleibt sie, bis diese wegfallen.
 - Alternativen: sofort löschen (ein Versehen wäre nicht mehr zu retten); nur Name und Platz freigeben und die Chronik behalten (Daten, die niemand mehr sieht).
 - Folgen: Der Wert steht in `data/balancing/guilds.tres` (`empty_delete_days`). Das letzte Mitglied sieht vor dem Austreten einen Hinweis.
+
+## E-173: Action durch Geländespiele, Wettkämpfe und Feste
+
+- Datum: 2027-01-01
+- Wunsch (Entwickler): Dem Spiel fehlt der Kick. Es soll Wettkampf, Action und wiederkehrende Events geben, aber kein Geballer. Sicher dabei: Ostern, 1. August, Winter und Weihnachten.
+- Entscheid (Entwickler): Alle neun Vorschläge aus [Kapitel 13](../konzept/12-action-und-events.md#1310-die-entscheide) gelten:
+  1. Gegenspieler, Zeitdruck und Verlieren sind erlaubt, aber nur in freiwilligen Runden. Wer verliert, bekommt dieselben XP und behält alles.
+  2. Herzstück ist das Schmugglerspiel mit Bändeli.
+  3. Schneebälle und Wasserballone wirft man nur mit Bändeli, ohne Schaden.
+  4. Rivalen sind die fünf Jugendlichen der Abteilung Dohlenstein.
+  5. Bestenlisten nur auf dem eigenen Server, abschaltbar.
+  6. Die Jahreszeit folgt dem echten Kalender (bisher vorgesehen: Wechsel alle 8 Wochen).
+  7. Feste kann man nachfeiern.
+  8. Feuerwerk ohne Knall.
+  9. Zuerst der Fangtest in der Testwelt, dann Ostern bis zum 20. März 2027.
+- **Ersetzt:** «keine Gegner, kein Zeitdruck» aus Kapitel 2. Im Alltag, in der Geschichte und beim Bauen gilt das weiterhin.
+- **Der Fangtest entscheidet, ob es weitergeht:** Beginnen nicht mindestens 3 von 5 Testpersonen von sich aus eine zweite Runde, ändern wir die Idee, bevor viel gebaut ist.
+- Alternativen: Kämpfe mit Waffen (passt weder zur Pfadi noch zum Alter ab 12); nur Rennen gegen die eigene Zeit (niemand verfolgt einen, der Kick bleibt klein).
+- Folgen: Die Schritte 0 bis 5 stehen in der [Arbeitsliste](../../entwicklung.md). Der Fangtest ist in [Fangtest](../gameplay/fangtest.md) beschrieben.

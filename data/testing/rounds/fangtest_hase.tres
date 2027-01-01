@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="RoundData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/round_data.gd" id="1_round"]
+[ext_resource type="Resource" path="res://data/npcs/npc_kiwi.tres" id="2_kiwi"]
+
+[resource]
+script = ExtResource("1_round")
+id = "fangtest_hase"
+display_name = "Fangtest: Kiwi"
+kind = 0
+goal_text = "Hol Kiwi dreimal ein!"
+time_limit = 180.0
+opponent = ExtResource("2_kiwi")
+start = Vector2(14, 52)
+center = Vector2(18, 30)
+radius = 34.0
+opponent_points = Array[Vector2]([Vector2(18, 30)])

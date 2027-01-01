@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="TestSetup" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/test_setup.gd" id="1_setup"]
+[ext_resource type="Resource" path="res://data/testing/rounds/fangtest_hase.tres" id="2_round"]
+
+[resource]
+script = ExtResource("1_setup")
+id = "hase"
+display_name = "Fangtest: Kiwi"
+hint = "Kiwi rennt weg. Hol Kiwi dreimal ein: anschleichen, Kurve schneiden, Puste sparen."
+order = 80
+round_data = ExtResource("2_round")

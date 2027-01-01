@@ -17,7 +17,15 @@ extends Node3D
 ## Der Node, dem die Kamera folgt (normalerweise die Spielerfigur).
 @export var target: Node3D
 
+## So viele Grad ist der Blick gerade weiter als sonst (Tempogefühl, ChaseFeel).
+var extra_fov: float = 0.0:
+	set(value):
+		extra_fov = value
+		_camera.fov = _usual_fov + value
+
 @onready var _spring_arm: SpringArm3D = $SpringArm3D
+@onready var _camera: Camera3D = $SpringArm3D/Camera3D
+@onready var _usual_fov: float = _camera.fov
 
 # Drehung um die Hochachse (links/rechts) und Neigung (hoch/runter), beide im Bogenmass.
 var _yaw: float = 0.0

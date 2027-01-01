@@ -6,7 +6,7 @@
 # Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
 # Mit -- --grafik=ultra (oder hoch, sehr_niedrig …) gilt dieses Grafikprofil; die echten Einstellungen
 # bleiben unberührt (eigene Datei user://tour/settings.cfg).
-# Mit -- --nur=abteilungen (oder leistung, musik, tauschen, hilfen, foto, sammeln, see, bauen, koop, gelaende, natur, dorf, heim, bauheim, wegmarken, orte, lager, truhe, figuren, bewegungen, tiere, effekte, fenster, licht, geschichte, entdeckungen, kompass, knoten, tagesplan, abbauen, spieltest, ausbildung, anzeige, wege, frei, reiten, ultra, touch, touchlagen, touchspiele, touchtexte) nur diesen
+# Mit -- --nur=abteilungen (oder leistung, fangtest, musik, tauschen, hilfen, foto, sammeln, see, bauen, koop, gelaende, natur, dorf, heim, bauheim, wegmarken, orte, lager, truhe, figuren, bewegungen, tiere, effekte, fenster, licht, geschichte, entdeckungen, kompass, knoten, tagesplan, abbauen, spieltest, ausbildung, anzeige, wege, frei, reiten, ultra, touch, touchlagen, touchspiele, touchtexte) nur diesen
 # Teil (schneller beim Prüfen einzelner Fenster).
 # Mit -- --groesse=1920x1080 ist das Bild genau so gross, auch wenn der Bildschirm kleiner ist (für vergleichbare Bildraten).
 # Mit -- --fps misst die Tour an jedem Aussichtspunkt die Bildrate (ohne VSync, nach dem Nachladen der Welt).
@@ -74,6 +74,10 @@ func _run() -> void:
 		return
 	if _only == "leistung":
 		await _tour_performance()
+		get_tree().quit()
+		return
+	if _only == "fangtest":
+		await _tour_chase()
 		get_tree().quit()
 		return
 	if _only == "hilfen":
@@ -1992,6 +1996,49 @@ func _tour_performance() -> void:
 	await _view(Vector3(-320, 0, -150), Vector3(-1, 0, 0), "leistung_spiegelsee")
 	DirAccess.remove_absolute("user://settings_tour.cfg")
 	DirAccess.remove_absolute("user://graphics_override_tour.cfg")
+
+
+# Fangtest (E-173): das Spielfeld von oben, dann beide Runden beim Start, mitten im Spiel und am Schluss.
+func _tour_chase() -> void:
+	TestWorld.is_active = true
+	(_hud as Hud)._add_test_panel()
+	var world := _main.get_node("World") as GameWorld
+	for id: String in ["hase", "zoellner"]:
+		var setup: TestSetup = TestWorld.get_setup(id)
+		TestWorld.run(_player, setup)
+		var chase: ChaseRound = ChaseRound.current
+		await _frames(90)
+		await _save("fangtest_%s_1_start" % id)
+		var above := Camera3D.new()
+		_main.add_child(above)
+		above.global_position = world.ground_position(chase.place_of(setup.round_data.center)) + Vector3.UP * setup.round_data.radius * 2.1
+		above.rotation.x = -PI * 0.5
+		above.make_current()
+		_hud.visible = false
+		await _save("fangtest_%s_2_von_oben" % id)
+		_hud.visible = true
+		above.queue_free()
+		_player.get_camera_rig().get_node("SpringArm3D/Camera3D").make_current()
+		while chase.phase == ChaseRound.Phase.COUNTDOWN:
+			await _frames(1)
+		Input.action_press(&"move_forward")
+		Input.action_press(&"sprint")
+		await _frames(150)
+		await _save("fangtest_%s_3_rennen" % id)
+		Input.action_release(&"move_forward")
+		Input.action_release(&"sprint")
+		if chase is SmugglerRound:
+			_player.restore_transform(chase.opponent.global_position + chase.opponent.facing() * 9.0 + Vector3.UP * 0.2, _player.get_yaw())
+			await _frames(70)
+			await _save("fangtest_%s_4_gesehen" % id)
+			_player.restore_transform((chase as SmugglerRound)._bush_places[0] + Vector3.UP * 0.1, _player.get_yaw())
+			await _frames(30)
+			await _save("fangtest_%s_5_versteck" % id)
+		chase.finish(true)
+		await _frames(150)
+		await _save("fangtest_%s_6_ergebnis" % id)
+		_hud.close_panel()
+	TestWorld.is_active = false
 
 
 # Ressourcen abbauen: Baum steht, fällt, liegt, Strunk, vier Wachstumsgrössen.
