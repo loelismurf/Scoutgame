@@ -8,8 +8,8 @@ Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar
 **Jetzt beim Entwickler:**
 
 0. **Anmeldung und neue Figur prüfen** ([Prüfplan](documentation/spieltests/pruefplan.md) X104 bis X109): Konto am PC anlegen, am Handy weiterspielen; Leistungstest auf dem S23
-   und auf einem schwächeren PC. Der Server auf dem NAS braucht dafür die neue Version (`tools/export/build_docker.ps1 -OnlyGame`), Fassungen von vor der Anmeldung passen nicht dazu. Die App
-   bei Gelegenheit neu bauen: Ganz sicher ist das erste Laden erst mit der neuen Fassung (E-178).
+   und auf einem schwächeren PC. Der Server auf dem NAS braucht dafür die neue Version (`tools/export/build_docker.ps1 -OnlyGame`), Fassungen von vor der Anmeldung passen nicht dazu. Server,
+   PC-Version und App vom 1. Januar 2027 (abends) passen zusammen und liegen in `builds`.
    **Fangtest spielen:** Testwelt → «Fangtest: Kiwi» und «Fangtest: Zöllner» ([Anleitung](documentation/gameplay/fangtest.md), X102), zuerst selbst, dann mit 5 Personen.
    Beginnen mindestens 3 von sich aus eine zweite Runde? Ostersonntag ist am 28. März 2027, das Osterfest müsste bis zum 20. März stehen.
    Dann **Streiche spielen:** Testwelt → «Streiche» ([Anleitung](documentation/gameplay/streiche.md), X103).
@@ -454,3 +454,4 @@ Reihenfolge aus [Kapitel 13](documentation/konzept/12-action-und-events.md#139-r
 | 2027-01-01 | Anmeldung (E-175) und NAS-Arbeit (E-176, E-177) zusammengeführt: Der Vergleich der Spielstände läuft jetzt in der Anmeldephase, vor Name und Passwort → [Netzwerk](documentation/multiplayer/netzwerk.md) | GUT 1131/1131, Rauchtest und «Spiel verlassen» bestanden, Netzwerk-Test 27/27 (älteres und neueres Spiel, falscher Code, Gerätewechsel) |
 | 2027-01-01 | PC-Version auf Wunsch des Entwicklers: `tools/export/build_game.ps1` baut `builds\pc` mit `Scoutgame.exe`, Shader im Voraus übersetzt → [PC-Version](documentation/tutorials/pc-version.md) | Mit leerem Benutzerordner geprüft: erster Start mit Leistungstest und Menü, Sologame, Beitritt zum Docker-Abbild fürs NAS, gleiche Landschaft in neun Zonen. Dabei gefunden: Beim allerersten Beitritt trennte der Server (nächste Zeile) |
 | 2027-01-01 | Der Server wartet, bis ein Spiel fertig geladen hat (E-178): Die erste Position kommt erst ohne Ladebild und beendet die lange Geduld → [Netzwerk](documentation/multiplayer/netzwerk.md#geduld-beim-laden-e-178) | Vorher mit der exe unter Direct3D 12 nachgestellt: 22 s Stillstand, nach 6 s getrennt. Nachher mit den fertigen Dateien (`builds\nas`, `builds\pc`): 14,5 s Stillstand, Verbindung bleibt. GUT 1132/1132 (neu: 1 Test), Rauchtest und «Spiel verlassen» bestanden, Netzwerk-Test 29/29 (neu: 12 s Stillstand beim Laden). Fällt der Server aus, ist das Spiel nach höchstens 18 s im Startmenü |
+| 2027-01-01 | In `main` zusammengeführt, PC-Version und App daraus neu gebaut (`builds\pc`, `builds\scoutgame.apk`) | PC-Version: Beitritt zum Docker-Abbild fürs NAS. App: Signatur wie bisher, Internet-Berechtigung und neuer Stand geprüft; auf einem Handy noch nicht ausprobiert |
