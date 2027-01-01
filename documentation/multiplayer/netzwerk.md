@@ -74,8 +74,27 @@ dabei in `user://test_saves/net_host`, nie in den echten Spielstand.
 | `scripts/multiplayer/client_profile.gd` | Lokales Profil (Name, Aussehen, Zugangsschlüssel pro Server) |
 | `scripts/main/main.gd` | Reiner Server: eigene Figur abschalten, alles für den Bildschirm weglassen |
 
-**Passt die Spielversion?** (E-085) Der Server meldet jedem sofort seine Version und einen Stand: eine Prüfsumme über die Netzwerk-Funktionen und
-die Kennungen der Spieldaten. Passt etwas nicht, trennt der Client und sagt, wer den neusten Stand braucht. Meldet der Server nichts
+**Passt die Spielversion?** (E-085, E-175) Der Server meldet jedem sofort seine Version und einen Stand: eine Prüfsumme über die Netzwerk-Funktionen und
+die Kennungen der Spieldaten. Ist der Stand gleich, geht es los. Sonst fragt der Client nach den Einzelheiten (`GameVersion.details`) und entscheidet:
+
+| Unterschied | Beitreten? |
+|---|---|
+| Neue Farben, Kleider, Texte, Preise, andere Versionsnummer | ja, in beide Richtungen |
+| Das **Spiel** kennt mehr als der Server (Gegenstände, Rezepte, Bauten, Aufgaben, Figuren) | ja, mit Hinweis. Was der Server nicht kennt, lehnt er ab |
+| Der **Server** kennt mehr als das Spiel, oder eine Aufgabe hat eine andere Zahl von Zielen | nein, mit Meldung, wer den neusten Stand braucht |
+| Das **Spiel** hat ein ganz neues Skript mit Netzwerk-Funktionen (`@rpc`) | ja, mit Hinweis |
+| Eine Netzwerk-Funktion ist in einem bestehenden Skript dazugekommen oder geändert, oder der Boden im Tannental ist anders | nein, mit derselben Meldung |
+
+Wer möglichst lange ohne neuen Server auskommen will, legt neue `@rpc`-Funktionen darum in ein **eigenes Skript**: Godot nummeriert sie je Skript durch, in
+einem bestehenden verschieben sich die folgenden.
+
+**Was genau ist verschieden?** Das steht auf beiden Seiten im Protokoll, sobald jemand mit einem anderen Stand beitreten will (`GameVersion.differences`), zum Beispiel:
+```
+PlayerSync: Mein Spiel: Version 0.1.0, Stand 04c436c460b491fb. Server: Version 0.1.0, Stand 93ab….
+  Netzwerk-Funktionen nur hier (2): client.gd:_receive_prank_world[27], client.gd:_receive_pranks[27]
+  Spieldaten nur beim Server (1): ItemData:angelrute
+```
+Beim Spiel ist das die Ausgabe in Godot oder `user://logs/godot.log`, beim Server die Konsole und auf dem NAS `spielstand/protokoll.txt`. Meldet der Server nichts
 (ältere Fassung), kommt die Meldung nach `version_wait_seconds` (`data/balancing/network.tres`). Die Version steht in den Projekteinstellungen
 (`application/config/version`) und wird von Hand erhöht, der Stand ändert sich von selbst. Ein neues Skript mit `@rpc` gehört in
 `GameVersion.NETWORK_SCRIPTS`; ein Test meldet, wenn es fehlt. Fassungen von vor dieser Prüfung zeigen selbst keine Meldung.

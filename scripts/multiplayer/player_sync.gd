@@ -1,7 +1,8 @@
 # Tauscht Spielerfiguren über das Netzwerk aus (Block B, Woche 6). Hängt in scenes/main/main.tscn.
 #
 # Ablauf beim Beitreten:
-#   Server: meldet seine Spielversion (Network, GameVersion). Passt sie nicht, bricht der Client hier mit einer Meldung ab.
+#   Server: meldet seine Spielversion (Network, GameVersion). Bei einem anderen Stand fragt der Client, was der Server alles kennt.
+#           Passt es nicht zusammen, bricht der Client hier mit einer Meldung ab.
 #   Client: Verbindung steht → _ask_identity(zufällige Frage) an den Server
 #   Server: weist sich aus → _show_identity (ServerIdentity). Der Client weiss jetzt, welcher Server es ist,
 #           auch wenn sich die Adresse geändert hat, und sucht den passenden Zugangsschlüssel.
@@ -361,20 +362,34 @@ func _broadcast_transforms() -> void:
 # Zuerst muss feststehen, dass beide Programme zusammenpassen; sonst wartet man vergeblich auf Antworten.
 func _check_version() -> void:
 	if Network.server_version.is_empty():
-		var timer: Timer = Timer.new()
-		timer.one_shot = true
-		timer.wait_time = Network.config.version_wait_seconds
-		timer.timeout.connect(Network.server_version_received.emit)
-		add_child(timer)
-		timer.start()
-		await Network.server_version_received
-		timer.queue_free()
-	var problem: String = GameVersion.problem(Network.server_version)
+		await _wait_for(Network.server_version_received)
+	if GameVersion.needs_details(Network.server_version):
+		Network.ask_server_details()
+		await _wait_for(Network.server_details_received)
+	if Network.mode != Network.Mode.CLIENT:
+		return  # inzwischen getrennt
+	if not Network.server_version.is_empty():
+		print("PlayerSync: Mein Spiel: %s. Server: %s." % [GameVersion.describe(GameVersion.own()), GameVersion.describe(Network.server_version)])
+	if not Network.server_details.is_empty():
+		Network.log_differences(Network.server_details, "beim Server")
+	var problem: String = GameVersion.problem(Network.server_version, Network.server_details)
 	if problem.is_empty():
 		_send_question()
 	else:
 		print("PlayerSync: %s" % problem)
 		Network.drop.call_deferred(problem)
+
+
+# Wartet auf eine Nachricht des Servers, höchstens version_wait_seconds lang.
+func _wait_for(answer: Signal) -> void:
+	var timer: Timer = Timer.new()
+	timer.one_shot = true
+	timer.wait_time = Network.config.version_wait_seconds
+	timer.timeout.connect(answer.emit)
+	add_child(timer)
+	timer.start()
+	await answer
+	timer.queue_free()
 
 
 func _send_question() -> void:
@@ -564,6 +579,10 @@ func _welcome(names: Dictionary, start_position: PackedFloat64Array, start_yaw: 
 	roster_changed.emit()
 	_send_look()
 	print("PlayerSync: Beigetreten als «%s» – %d Spieler da." % [names.get(own_id, "?"), names.size()])
+	var hint: String = GameVersion.hint(Network.server_version)
+	if not hint.is_empty():
+		print("PlayerSync: %s" % hint)
+		Events.message_requested.emit.call_deferred(tr("Andere Spielversion"), hint)
 
 
 @rpc("authority", "call_remote", "reliable")

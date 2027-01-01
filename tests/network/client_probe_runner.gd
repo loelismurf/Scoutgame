@@ -21,6 +21,8 @@ const DOOR_HOUSE: StringName = &"HausWest"
 const CHEAT_POINT: NodePath = ^"World/GatherPoints/Steine1"
 const CHEAT_POSITION := Vector3(19, 0.1, -17)
 
+## Ein neueres Spiel als der Server: Es verlangt nur etwas, das dieser nicht kennt, und muss danach noch verbunden sein.
+var is_newer: bool = false
 var _phase: String = "warten"
 var _elapsed: float = 0.0
 var _phase_time: float = 0.0
@@ -76,7 +78,10 @@ func _physics_process(delta: float) -> void:
 	var player := get_tree().get_first_node_in_group(Player.LOCAL_GROUP) as Player
 	match _phase:
 		"warten":
-			if _state_received and _phase_time > 1.0 and player != null:
+			if is_newer and _state_received and _phase_time > 1.0:
+				_set_phase("unbekanntes")
+				Client._rpc_craft.rpc_id(1, "erfunden", WorldPosition.of(player.global_position).pack())
+			elif _state_received and _phase_time > 1.0 and player != null:
 				_check_land(get_tree().get_first_node_in_group(GameWorld.GROUP) as GameWorld)
 				_set_phase("zur_tuer")
 		"zum_heim":
@@ -143,6 +148,9 @@ func _physics_process(delta: float) -> void:
 
 
 func _on_request_finished(action: StringName, ok: bool, _target: Variant) -> void:
+	if action == &"craft" and _phase == "unbekanntes":
+		print("PROBE: FEHLER – Unbekanntes wurde angenommen!" if ok else "PROBE: Unbekanntes Rezept abgelehnt.")
+		_finish("PROBE: FERTIG", int(ok))
 	if action != &"gather":
 		return
 	if _phase == "sammeln":

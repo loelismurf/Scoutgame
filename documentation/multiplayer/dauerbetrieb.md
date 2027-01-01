@@ -13,10 +13,11 @@ Ein eigenes Programm, das nur den Server startet. Es braucht weder Godot noch di
 baut in unter einer Minute den Ordner `builds\server` (145 MB, davon 100 MB Godot selbst). Er gehört als Ganzes zusammen und lässt sich so neben
 das Spiel legen oder auf einen anderen Computer kopieren. «Server starten» und «Server beenden» genügen, alles Weitere steht in der `LIESMICH.txt` darin.
 
-- **Gleicher Stand:** Nach jeder Änderung am Spiel auch den Server neu bauen. Sonst sagt das Spiel beim Beitreten, wer den neusten Stand braucht.
+- **Stand:** Ein neueres Spiel kommt auf einen älteren Server, solange nur Neues dazugekommen ist. Sonst sagt es beim Beitreten, wer den neusten Stand braucht
+  ([Regeln](netzwerk.md)). Was neu ist, gibt es erst, wenn auch der Server neu gebaut ist.
 - **Speicherordner:** `%APPDATA%\Scoutgame Server`, auch ohne Angabe. Den Spielstand des Spiels fasst die exe nicht an.
 - **Was fehlt:** Bilder, Modelle und Szenen sind durch leere Platzhalter mit derselben Grösse ersetzt (`export_presets.cfg`, Vorlage «Server»:
-  alles `strip`, ausser Ordnern mit `keep`). Neue Ordner brauchen `keep` nur, wenn Code ihren Inhalt mit festem Typ lädt (`const X: ShaderMaterial`).
+  alles `strip`, ausser Ordnern mit `keep`). Die Sprachaufnahmen und die Bodentexturen fehlen ganz (`exclude_filter`). Neue Ordner brauchen `keep` nur, wenn Code ihren Inhalt mit festem Typ lädt (`const X: ShaderMaterial`).
 - **Listen in Datenklassen:** `@export var x: PackedStringArray` ohne `= []` schreiben. Godot lässt solche Felder sonst beim Bauen des Servers weg, und seine Welt
   wäre eine andere (`tests/unit/test_export_defaults.gd`).
 - Beim Bauen meldet Godot `draw_passes` und `texte.csv` als Fehler. Beides ist ohne Folgen.

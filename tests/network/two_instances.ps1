@@ -40,7 +40,11 @@ $hostProcess = Start-Process $Godot -ArgumentList ($common + @("--quit-after", "
 Start-Sleep -Seconds 2
 $clientProcess = Start-Process $Godot -ArgumentList ($common + $probeArgs + $invite) `
 	-RedirectStandardOutput $clientLog -NoNewWindow -PassThru
-# Gleichzeitig versucht es jemand mit einer alten Spielversion: Er muss sofort eine verständliche Meldung bekommen.
+# Ein neueres Spiel als der Host: Es darf mitspielen, und was der Host nicht kennt, lehnt er ab.
+$newerLog = Join-Path $temp "newer_version.txt"
+$newerProcess = Start-Process $Godot -ArgumentList ($common + $probeArgs + @("--as-newer", "--invite=fuch-s234")) `
+	-RedirectStandardOutput $newerLog -NoNewWindow -PassThru
+# Gleichzeitig versucht es jemand mit einem älteren Spiel, dem etwas fehlt: Er muss sofort eine verständliche Meldung bekommen.
 $oldLog = Join-Path $temp "old_version.txt"
 $oldProcess = Start-Process $Godot -ArgumentList ($common + $probeArgs + @("--as-version=0.0.1")) `
 	-RedirectStandardOutput $oldLog -NoNewWindow -PassThru
@@ -50,6 +54,7 @@ $strangerProcess = Start-Process $Godot -ArgumentList ($common + $probeArgs + @(
 	-RedirectStandardOutput $strangerLog -NoNewWindow -PassThru
 $oldProcess.WaitForExit()
 $strangerProcess.WaitForExit()
+$newerProcess.WaitForExit()
 $clientProcess.WaitForExit()
 $hostProcess.WaitForExit()  # Host beendet sich nach ~70 s selbst (und speichert dabei)
 
@@ -57,9 +62,14 @@ $hostText = Get-Content $hostLog -Raw -Encoding UTF8
 $clientText = Get-Content $clientLog -Raw -Encoding UTF8
 $strangerText = Get-Content $strangerLog -Raw -Encoding UTF8
 $oldText = Get-Content $oldLog -Raw -Encoding UTF8
+$newerText = Get-Content $newerLog -Raw -Encoding UTF8
 $checks = [ordered]@{
 	"Alte Version: Meldung"    = $oldText -match "PROBE: Getrennt – Der Server läuft mit Version .+, du hast 0\.0\.1"
 	"Alte Version: kein Konto" = $oldText -notmatch "Beigetreten als"
+	"Neuere Version: dabei"    = $newerText -match "Beigetreten als" -and $newerText -match "älteren Stand als dein Spiel"
+	"Neuere Version: Unbekanntes abgelehnt" = $newerText -match "PROBE: Unbekanntes Rezept abgelehnt" -and $newerText -match "PROBE: FERTIG"
+	"Protokoll: Unterschiede beim Gast"   = $newerText -match "nur hier \(1\): erfunden\.gd:_neu\[2\]" -and $oldText -match "nur beim Server \(1\): "
+	"Protokoll: Unterschiede beim Server" = $hostText -match "nur beim Gast \(1\): erfunden\.gd:_neu\[2\]" -and $hostText -match "nur hier \(1\): "
 	"Falscher Code: Meldung"   = $strangerText -match "PROBE: Getrennt – Dieser Einladungscode stimmt nicht"
 	"Falscher Code: kein Konto" = $strangerText -notmatch "Beigetreten als"
 	"Client ist beigetreten"   = $clientText -match "Beigetreten als «Dachs»"

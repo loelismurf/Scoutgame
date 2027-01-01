@@ -3,7 +3,8 @@ extends GutTest
 
 
 func after_each() -> void:
-	GameVersion.version_override = ""
+	GameVersion.test_own = {}
+	GameVersion.test_details = {}
 
 
 func _server(version: String, content: String = "") -> Dictionary:
@@ -14,12 +15,123 @@ func test_same_game_fits() -> void:
 	assert_eq(GameVersion.problem(GameVersion.from_bytes(GameVersion.to_bytes(GameVersion.own()))), "")
 
 
+# Dieses Programm gibt sich als Version 0.9.0 mit eigenem Stand aus.
+func _pretend_other_state() -> void:
+	GameVersion.test_own = {"version": "0.9.0", "content": "hier"}
+
+
+# Einzelheiten eines Servers, der more zusätzlich kennt und dem missing fehlt.
+func _server_details(more: Array = [], missing: int = 0) -> Dictionary:
+	var result: Dictionary = GameVersion.details().duplicate(true)
+	result["ids"] = (result["ids"] as Array).slice(missing) + more
+	return result
+
+
+# Eine neue Funktion in einem bestehenden Skript verschiebt die Nummern der folgenden.
+func _without_one_client_function() -> Array:
+	var result: Array = (GameVersion.details()["functions"] as Array).duplicate()
+	for function: String in result:
+		if function.contains("/client.gd:"):
+			result.erase(function)
+			break
+	return result
+
+
 func test_messages_say_who_needs_an_update() -> void:
-	GameVersion.version_override = "0.9.0"
-	assert_string_contains(GameVersion.problem(_server("0.10.0")), "Bring dein Spiel")
-	assert_string_contains(GameVersion.problem(_server("0.8.5")), "Der Server braucht")
+	_pretend_other_state()
+	assert_string_contains(GameVersion.problem(_server("0.10.0", "anders")), "Bring dein Spiel")
+	assert_string_contains(GameVersion.problem(_server("0.8.5", "anders")), "Der Server braucht")
 	assert_string_contains(GameVersion.problem(_server("0.9.0", "anders")), "nicht denselben Stand")
 	assert_string_contains(GameVersion.problem({}), "keine Spielversion")
+
+
+func test_version_number_alone_does_not_matter() -> void:
+	var content: String = GameVersion.own()["content"]
+	GameVersion.test_own = {"version": "0.9.0", "content": content}
+	for version: String in ["0.8.0", "0.10.0"]:
+		assert_eq(GameVersion.problem(_server(version, content)), "", version)
+		assert_false(GameVersion.needs_details(_server(version, content)), version)
+
+
+# Neuer Gegenstand hier, Server noch von gestern: mitspielen, mit Hinweis.
+func test_newer_game_fits_older_server() -> void:
+	_pretend_other_state()
+	var server: Dictionary = _server("0.8.0", "anders")
+	assert_true(GameVersion.needs_details(server))
+	assert_eq(GameVersion.problem(server, _server_details([], 3)), "")
+	assert_string_contains(GameVersion.hint(server), "älteren Stand")
+
+
+func test_older_game_is_told_what_to_do() -> void:
+	_pretend_other_state()
+	var server: Dictionary = _server("0.10.0", "anders")
+	var details: Dictionary = _server_details(["ItemData:erfunden"])
+	assert_eq(GameVersion.unknown_ids(details), ["ItemData:erfunden"] as Array[String])
+	assert_string_contains(GameVersion.problem(server, details), "Bring dein Spiel")
+	assert_eq(GameVersion.problem(server, _server_details()), "", "nur neue Farben, Texte oder Preise")
+	assert_string_contains(GameVersion.hint(server), "neuere Version")
+
+
+func test_other_network_or_ground_never_fits() -> void:
+	_pretend_other_state()
+	var functions: Array = GameVersion.details()["functions"]
+	for change: Dictionary in [{"land": "anders"}, {"network": "anders", "functions": []}, {"network": "anders", "functions": _without_one_client_function()},
+			{"network": "anders", "functions": functions + ["res://scripts/neu.gd:_x[2]"]}]:
+		var details: Dictionary = _server_details()
+		details.merge(change, true)
+		assert_ne(GameVersion.problem(_server("0.8.0", "anders"), details), "", str(change.keys()))
+
+
+# Ein ganz neues Skript hier verschiebt beim älteren Server keine Nummern.
+func test_new_network_script_fits_older_server() -> void:
+	var details: Dictionary = _server_details()
+	_pretend_other_state()
+	GameVersion.test_details = _server_details()
+	GameVersion.test_details["network"] = "neuer"
+	GameVersion.test_details["functions"] = details["functions"] + ["res://scripts/neu.gd:_x[2]"]
+	assert_eq(GameVersion.problem(_server("0.9.0", "anders"), details), "")
+
+
+# Gleiche Nummer, aber einer kennt mehr: Dann ist klar, wer den neusten Stand braucht.
+func test_same_number_still_says_who_is_older() -> void:
+	_pretend_other_state()
+	var server: Dictionary = _server("0.9.0", "anders")
+	assert_string_contains(GameVersion.problem(server, _server_details(["ItemData:neu"])), "Bring dein Spiel")
+	var older: Dictionary = _server_details()
+	older["network"] = "älter"
+	older["functions"] = _without_one_client_function()
+	assert_string_contains(GameVersion.problem(server, older), "Der Server braucht")
+	older["ids"] = older["ids"] + ["ItemData:fremd"]
+	assert_string_contains(GameVersion.problem(server, older), "nicht denselben Stand", "beide haben etwas Eigenes")
+
+
+func test_log_names_what_differs() -> void:
+	assert_eq(GameVersion.differences(GameVersion.details(), "beim Server"), PackedStringArray())
+	var other: Dictionary = _server_details(["ItemData:neu\n=== Start gefälscht"], 30)
+	other.merge({"network": "anders", "land": "anders", "functions": _without_one_client_function()}, true)
+	var lines: PackedStringArray = GameVersion.differences(other, "beim Server")
+	assert_eq(lines.size(), 4)
+	assert_string_starts_with(lines[0], "Netzwerk-Funktionen nur hier (1): client.gd:")
+	assert_string_contains(lines[1], "Tannental")
+	assert_string_starts_with(lines[2], "Spieldaten nur hier (30): ")
+	assert_string_ends_with(lines[2], " … und 10 weitere")
+	assert_eq(lines[3], "Spieldaten nur beim Server (1): ItemData:neu???? Start gef?lscht")
+	other["functions"] = []
+	assert_string_contains(GameVersion.differences(other, "beim Server")[0], "nicht einzeln", "Server vom 1. Januar 2027")
+
+
+func test_same_game_needs_no_hint() -> void:
+	assert_eq(GameVersion.hint(GameVersion.own()), "")
+	assert_eq(GameVersion.hint({}), "")
+
+
+func test_details_survive_the_trip_and_foreign_ones_are_harmless() -> void:
+	var bytes: PackedByteArray = GameVersion.to_bytes(GameVersion.details())
+	assert_lt(bytes.size(), GameVersion.MAX_DETAILS_BYTES / 2, "viel Platz nach oben")
+	assert_eq(GameVersion.details_from_bytes(bytes), GameVersion.details())
+	for text: String in ["kein JSON", "[1]", '{"network": 1, "land": "x", "ids": []}', '{"network": "x", "land": "x", "ids": [1]}',
+			'{"network": "x", "land": "x", "ids": [], "functions": 3}', '{"network": "x", "land": "x", "ids": [], "functions": [3]}']:
+		assert_eq(GameVersion.details_from_bytes(text.to_utf8_buffer()), {}, text)
 
 
 func test_foreign_bytes_are_harmless() -> void:
@@ -29,7 +141,8 @@ func test_foreign_bytes_are_harmless() -> void:
 	var huge := PackedByteArray()
 	huge.resize(GameVersion.MAX_BYTES + 1)
 	assert_eq(GameVersion.from_bytes(huge), {})
-	assert_false(GameVersion.problem(_server("9.9\n[b]ALARM[/b]")).contains("["), "fremder Text wird bereinigt")
+	assert_false(GameVersion.problem(_server("9.9\n[b]ALARM[/b]", "anders")).contains("["), "fremder Text wird bereinigt")
+	assert_false(GameVersion.hint(_server("9.9\n[b]ALARM[/b]", "anders")).contains("["), "auch im Hinweis")
 
 
 # Fehlt hier ein Skript, merkt das Spiel Änderungen an dessen Netzwerk-Funktionen nicht.

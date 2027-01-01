@@ -21,6 +21,8 @@ signal connected_to_server
 signal connection_lost(reason: String)
 ## Der Server hat seine Spielversion gemeldet (nur als Client).
 signal server_version_received
+## Der Server hat die Einzelheiten seines Stands geschickt (nur als Client, nach ask_server_details).
+signal server_details_received
 ## Ein anderes Programm hat sich verbunden / getrennt (nur auf dem Server).
 signal peer_connected(peer_id: int)
 signal peer_disconnected(peer_id: int)
@@ -37,8 +39,15 @@ var invite_code: String = ""
 var disconnect_reason: String = ""
 ## Als Client: Spielversion des Servers (GameVersion), leer, solange er nichts gemeldet hat.
 var server_version: Dictionary = {}
+## Als Client: Einzelheiten dazu (GameVersion.details), leer, solange nicht gefragt wurde oder der Server sie nicht kennt.
+var server_details: Dictionary = {}
 ## Der letzte Verbindungsfehler als Text (das Startmenü zeigt ihn an).
 var last_error: String = ""
+
+# Nur auf dem Server: wem er die Einzelheiten schon geschickt hat (einmal pro Verbindung genügt).
+var _told_details: Dictionary[int, bool] = {}
+# Wer schon gesagt hat, was sein Spiel alles kennt: höchstens einmal pro Verbindung, damit niemand das Protokoll füllt.
+var _heard_details: Dictionary[int, bool] = {}
 
 
 func _ready() -> void:
@@ -48,6 +57,9 @@ func _ready() -> void:
 	multiplayer.peer_connected.connect(_send_version)
 	(multiplayer as SceneMultiplayer).peer_packet.connect(_on_packet)
 	multiplayer.peer_disconnected.connect(peer_disconnected.emit)
+	multiplayer.peer_disconnected.connect(func(peer_id: int) -> void:
+		_told_details.erase(peer_id)
+		_heard_details.erase(peer_id))
 	multiplayer.connected_to_server.connect(connected_to_server.emit)
 	multiplayer.connection_failed.connect(_on_connection_failed)
 	multiplayer.server_disconnected.connect(_on_server_disconnected)
@@ -79,7 +91,7 @@ func start_host(port: int, dedicated: bool = false) -> String:
 		return _fail(tr("Die verschlüsselte Verbindung liess sich nicht einrichten (%s).") % error_string(error))
 	multiplayer.multiplayer_peer = peer
 	mode = Mode.DEDICATED if dedicated else Mode.HOST
-	print("Server läuft auf Port %d (%s)." % [port, mode_name()])
+	print("Server läuft auf Port %d (%s). %s." % [port, mode_name(), GameVersion.describe(GameVersion.own())])
 	return ""
 
 
@@ -101,6 +113,7 @@ func start_client(address: String, port: int) -> String:
 	server_address = "%s:%d" % [address, port]
 	disconnect_reason = ""
 	server_version = {}
+	server_details = {}
 	return ""
 
 
@@ -171,12 +184,41 @@ func _send_version(peer_id: int) -> void:
 		(multiplayer as SceneMultiplayer).send_bytes(GameVersion.to_bytes(GameVersion.own()), peer_id)
 
 
+## Als Client: nach den Einzelheiten des Stands fragen und die eigenen nennen, damit auch im Protokoll des Servers steht, was verschieden
+## ist. Ein Server von früher antwortet nicht darauf.
+func ask_server_details() -> void:
+	(multiplayer as SceneMultiplayer).send_bytes(GameVersion.DETAILS_QUESTION.to_utf8_buffer(), 1)
+	(multiplayer as SceneMultiplayer).send_bytes(GameVersion.to_bytes(GameVersion.details()), 1)
+
+
 func _on_packet(peer_id: int, bytes: PackedByteArray) -> void:
-	if mode != Mode.CLIENT or peer_id != 1 or not server_version.is_empty():
+	if mode == Mode.HOST or mode == Mode.DEDICATED:
+		if bytes == GameVersion.DETAILS_QUESTION.to_utf8_buffer() and not _told_details.has(peer_id):
+			_told_details[peer_id] = true
+			(multiplayer as SceneMultiplayer).send_bytes(GameVersion.to_bytes(GameVersion.details()), peer_id)
+		elif _told_details.has(peer_id) and not _heard_details.has(peer_id):
+			_heard_details[peer_id] = true
+			var details: Dictionary = GameVersion.details_from_bytes(bytes)
+			if not details.is_empty():
+				print("Network: Jemand mit einem anderen Stand möchte beitreten (Verbindung %d)." % peer_id)
+				log_differences(details, "beim Gast")
 		return
-	server_version = GameVersion.from_bytes(bytes)
-	if not server_version.is_empty():
-		server_version_received.emit()
+	if mode != Mode.CLIENT or peer_id != 1:
+		return
+	if server_version.is_empty():
+		server_version = GameVersion.from_bytes(bytes)
+		if not server_version.is_empty():
+			server_version_received.emit()
+	elif server_details.is_empty():
+		server_details = GameVersion.details_from_bytes(bytes)
+		if not server_details.is_empty():
+			server_details_received.emit()
+
+
+## Schreibt ins Protokoll, was beim anderen Programm verschieden ist.
+func log_differences(details: Dictionary, there: String) -> void:
+	for line: String in GameVersion.differences(details, there):
+		print("  %s" % line)
 
 
 func _on_connection_failed() -> void:

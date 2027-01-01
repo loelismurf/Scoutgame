@@ -5,7 +5,7 @@
 #
 # Der ganze Ordner gehört zusammen und lässt sich so weitergeben (z. B. als Ordner «Server» neben dem Spiel). Auf dem anderen Computer
 # braucht es weder Godot noch dieses Projekt. Was weggelassen wird, steht in export_presets.cfg (Vorlage «Server»).
-# Server und Spiel müssen vom selben Stand sein: nach jeder Änderung am Spiel auch den Server neu bauen.
+# Was im Spiel neu ist, gibt es erst, wenn auch der Server neu gebaut ist (documentation/multiplayer/netzwerk.md).
 param(
 	[string]$Out = "",
 	[string]$Godot = "D:\Programme\Godot\Godot_v4.8-stable_win64_console.exe"
