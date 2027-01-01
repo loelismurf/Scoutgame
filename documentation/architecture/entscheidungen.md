@@ -1135,7 +1135,7 @@ Vorlage für neue Einträge:
 - Kontext: Verschiedene Fassungen warteten beim Beitreten vergeblich. Die Versionsnummer allein genügt nicht, solange alle den Stand aus
   Git holen und sie selten erhöht wird.
 - Alternativen: Meldung als RPC (versteht sich gerade bei verschiedenen Fassungen nicht); nur die Versionsnummer vergleichen.
-- Folgen: Host und Mitspieler brauchen denselben Stand. Reine Zahlen in `data/` dürfen abweichen, dort gilt der Server.
+- Folgen: Host und Mitspieler brauchen denselben Stand (gelockert in E-176). Reine Zahlen in `data/` dürfen abweichen, dort gilt der Server.
 
 ## E-086: Uniformfarben pro Stufe und ein Dialog für die eigene Figur
 - Datum: 2026-12-25
@@ -2264,3 +2264,32 @@ Vorlage für neue Einträge:
   ein Code zum Übertragen aufs zweite Gerät (schützt den Namen nicht).
 - Folgen: Spiel und Server müssen zusammen erneuert werden, ältere Fassungen kommen nicht mehr herein. [Netzwerk](../multiplayer/netzwerk.md#anmelden-mit-konto-e-175),
   [Aussehen](../gameplay/aussehen.md), [Leistungstest](grafikprofile.md#leistungstest-beim-ersten-start-e-175).
+
+## E-176: Neueres Spiel auf älterem Server, und ein schlanker Server
+
+- Datum: 2027-01-01
+- Wunsch (Entwickler): Ein neueres Spiel soll auch auf einen älteren Server kommen. Ist der Server neuer, sagt das Spiel es beim Beitreten; nur kleine Erweiterungen wie neue Farben
+  sollen trotzdem gehen. Und der Server soll keine grossen Bild- oder Tondateien enthalten.
+- Bisher (E-085) genügte ein einziger neuer Gegenstand oder eine andere Versionsnummer, und niemand kam mehr hinein.
+- **Entscheid: Der Client vergleicht, was beide kennen.** Kennt er alles, was der Server kennt, darf er mitspielen. Der Server entscheidet ohnehin alles und lehnt Unbekanntes ab.
+  Umgekehrt ginge es schief: Ein Gegenstand im Rucksack, den das Spiel nicht kennt, lässt sich weder zeigen noch benutzen.
+- **Zwei harte Grenzen bleiben:** die Netzwerk-Funktionen (Godot nummeriert sie je Skript durch, eine neue verschiebt dort alle folgenden) und der Boden im Tannental (Figuren
+  stünden in der Luft). Ein ganz neues Skript mit Netzwerk-Funktionen stört den älteren Server nicht.
+- **Beide Seiten schreiben ins Protokoll, was verschieden ist.** Anlass: «Ihr habt beide Version 0.1.0, aber nicht denselben Stand» half beim ersten Beitritt auf dem NAS nicht weiter.
+  Bei gleicher Nummer sagt die Meldung jetzt auch, wer den neueren Stand hat, sofern nur eine Seite mehr kennt.
+- **Erst fragen, wenn der Stand verschieden ist.** Verglichen wird in der Anmeldephase (E-175), vor Name und Passwort. Fassungen von vor der Anmeldung passen nicht mehr dazu,
+  gelockert ist es erst ab da.
+- **Server:** Die Aufnahmen der Dialoge (E-171) und die Bodentexturen gehören nicht hinein. Das Datenpaket schrumpft von 104 auf 24 MB, die Landschaft ist Byte für Byte dieselbe.
+- Alternativen: eine von Hand gepflegte Protokollnummer (wird vergessen); den Server Fehlendes nachliefern lassen (viel Code, Bilder und Modelle müssten mit).
+- Folgen: Neue `@rpc`-Funktionen gehören wenn möglich in ein eigenes Skript. Wer eine bestehende ändert, braucht überall den neusten Stand. Tabelle: [Netzwerk](../multiplayer/netzwerk.md).
+
+## E-177: Der Server auf dem NAS startet auch ohne passende Dateirechte
+
+- Datum: 2027-01-01
+- Anlass: Auf dem NAS (Synology) startete `spiel` endlos neu, weil der Benutzer aus der `.env` nicht in den Ordner `spielstand` schreiben durfte. Zu sehen war nur ein leerer Ordner.
+- **Entscheid: Erst der eingestellte Benutzer, sonst root im Container.** Geprüft wird durch Ausprobieren, denn die Zugriffslisten einer Synology sieht man im Container nicht.
+- Preis: Im Notfall läuft der Server mit mehr Rechten als nötig, aber nur im Container. Vom NAS sieht er dort einzig den Ordner `spielstand`. eCamp läuft ohnehin so.
+- **Das Protokoll liegt zusätzlich im Ordner `spielstand`.** Es übersteht eine neue Version und lässt sich ohne Docker-Befehle öffnen.
+- Alternativen: den Spielstand in einem Docker-Volume ablegen (keine Rechteprobleme, aber die Dateien wären versteckt und fehlten leicht in der Sicherung); `PUID` und `PGID`
+  zwingend richtig verlangen (so war es, und es scheiterte beim ersten Versuch).
+- Folgen: `PUID` und `PGID` sind freiwillig. Umsetzung: `server/nas/image/start.sh`, Anleitung: [Server auf dem NAS](../multiplayer/nas.md).

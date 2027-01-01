@@ -3,6 +3,8 @@
 # Wer sich verbindet, steht zuerst nur am Schalter (Anmeldephase von Godot, SceneMultiplayer.auth_callback). Bis er hineingeht,
 # nimmt der Server von ihm nichts anderes an als diese Nachrichten, und er bekommt auch nichts vom Spiel zu sehen:
 #   hello      Frage → Version, Ausweis (ServerIdentity), Prüfwort
+#   details    nur bei verschiedenem Stand: was das Spiel alles kennt → was der Server alles kennt (GameVersion). Ob es passt, entscheidet
+#              das Spiel; beide schreiben ins Protokoll, was verschieden ist.
 #   sign_in    Name + Passwort → Profil
 #   resume     Zugangsschlüssel dieses Geräts → Profil
 #   register   Name + Passwort (+ Einladungscode) → neues Konto. Wer schon mit einem Konto ohne Namen angemeldet ist, benennt es damit.
@@ -24,7 +26,7 @@ signal taken_over(peer_id: int)
 const CHALLENGE_BYTES: int = 32
 ## So lange wartet der Server, bis er jemanden trennt (damit der Grund ankommt).
 const GOODBYE_SECONDS: float = 0.5
-## Grösser ist keine echte Nachricht.
+## Grösser ist keine echte Nachricht (ausser «details», das geht nur einmal pro Verbindung).
 const MAX_BYTES: int = 8192
 const CHECK_SECONDS: float = 5.0
 const WRONG_LOGIN: String = "Name oder Passwort stimmt nicht."
@@ -37,7 +39,7 @@ var save_session: SaveSession = null:
 		if value != null:
 			_answer_waiting()
 
-# Verbindung → {"challenge", "account_id", "name", "state": State, "until": Sekunden}
+# Verbindung → {"challenge", "has_compared", "account_id", "name", "state": State, "until": Sekunden}
 var _guests: Dictionary[int, Dictionary] = {}
 var _waiting: Array[Dictionary] = []
 var _limiter: LoginLimiter
@@ -70,8 +72,11 @@ func forget(peer_id: int) -> void:
 
 ## Eine Nachricht aus dem Netz (Network).
 func receive(peer_id: int, bytes: PackedByteArray) -> void:
-	var request: Variant = bytes_to_var(bytes) if bytes.size() <= MAX_BYTES else null
-	if not request is Dictionary or not _guests.has(peer_id):
+	if not _guests.has(peer_id):
+		return
+	var limit: int = MAX_BYTES + (0 if _guests[peer_id]["has_compared"] else GameVersion.MAX_DETAILS_BYTES)
+	var request: Variant = bytes_to_var(bytes) if bytes.size() <= limit else null
+	if not request is Dictionary:
 		return
 	if save_session == null:
 		_waiting.append({"peer": peer_id, "request": request})
@@ -86,7 +91,7 @@ func receive(peer_id: int, bytes: PackedByteArray) -> void:
 
 ## Jemand ist an den Schalter getreten (öffentlich für Tests).
 func arrive(peer_id: int, now: float) -> void:
-	_guests[peer_id] = {"challenge": PackedByteArray(), "account_id": "", "name": "", "state": State.WAITING,
+	_guests[peer_id] = {"challenge": PackedByteArray(), "has_compared": false, "account_id": "", "name": "", "state": State.WAITING,
 		"until": now + Network.config.login_wait_minutes * 60.0}
 
 
@@ -104,6 +109,8 @@ func handle(peer_id: int, request: Dictionary, address: String, now: float) -> D
 	match what:
 		"hello":
 			answer = _hello(guest, request)
+		"details" when not guest["has_compared"]:
+			answer = _compare_versions(guest, request)
 		"sign_in":
 			answer = _sign_in(guest, request, address, now)
 		"resume":
@@ -136,6 +143,16 @@ func _hello(guest: Dictionary, request: Dictionary) -> Dictionary:
 		return _no("closed", "Der Server kann gerade nicht speichern. Bitte später noch einmal versuchen.")
 	return {"ok": true, "version": GameVersion.to_bytes(GameVersion.own()), "key": identity.public_key(), "signature": identity.sign_question(question),
 		"challenge": guest["challenge"]}
+
+
+func _compare_versions(guest: Dictionary, request: Dictionary) -> Dictionary:
+	guest["has_compared"] = true
+	var theirs: Variant = request.get("details")
+	var details: Dictionary = GameVersion.details_from_bytes(theirs) if theirs is PackedByteArray else {}
+	if not details.is_empty():
+		print("LoginDesk: Jemand mit einem anderen Stand möchte beitreten.")
+		Network.log_differences(details, "beim Gast")
+	return {"ok": true, "details": GameVersion.to_bytes(GameVersion.details())}
 
 
 func _sign_in(guest: Dictionary, request: Dictionary, address: String, now: float) -> Dictionary:

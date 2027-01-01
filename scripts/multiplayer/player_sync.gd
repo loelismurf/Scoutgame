@@ -491,6 +491,10 @@ func _welcome(names: Dictionary, start_position: PackedFloat64Array, start_yaw: 
 			_spawn_avatar(peer_id, names[peer_id])
 	roster_changed.emit()
 	print("PlayerSync: Beigetreten als «%s» – %d Spieler da." % [names.get(own_id, "?"), names.size()])
+	var hint: String = GameVersion.hint(Network.login.server_version)
+	if not hint.is_empty():
+		print("PlayerSync: %s" % hint)
+		Events.message_requested.emit.call_deferred(tr("Andere Spielversion"), hint)
 
 
 @rpc("authority", "call_remote", "reliable")

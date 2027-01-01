@@ -13,6 +13,8 @@ signal _answered(answer: Dictionary)
 
 ## Kennung des Servers (ServerIdentity), leer = nicht verbunden.
 var server_id: String = ""
+## Version und Stand des Servers (GameVersion), leer = noch nie verbunden.
+var server_version: Dictionary = {}
 ## So heisst man auf diesem Server. Leer, obwohl angemeldet: ein Konto von früher, das noch keinen Namen hat.
 var player_name: String = ""
 ## Der eigene Stand auf dem Server (Stufe, Kleider, Aussehen). null = nicht angemeldet. Bleibt da, wenn die Verbindung abreisst.
@@ -69,7 +71,18 @@ func _connect_to(address: String, port: int) -> Dictionary:
 	if not answer["ok"]:
 		close()
 		return answer
-	var problem: String = GameVersion.problem(GameVersion.from_bytes(_bytes(answer, "version")))
+	server_version = GameVersion.from_bytes(_bytes(answer, "version"))
+	var details: Dictionary = {}
+	if GameVersion.needs_details(server_version):
+		var comparison: Dictionary = await _compare_versions()
+		if not comparison["ok"] and comparison["reason"] in ["connection", "cancelled"]:
+			close()
+			return comparison
+		details = GameVersion.details_from_bytes(_bytes(comparison, "details"))
+		print("LoginClient: Mein Spiel: %s. Server: %s." % [GameVersion.describe(GameVersion.own()), GameVersion.describe(server_version)])
+		if not details.is_empty():
+			Network.log_differences(details, "beim Server")
+	var problem: String = GameVersion.problem(server_version, details)
 	if problem.is_empty():
 		server_id = ServerIdentity.verified_id(str(answer.get("key", "")), _question, _bytes(answer, "signature"))
 		if server_id.is_empty():
@@ -90,6 +103,12 @@ func _connect_to(address: String, port: int) -> Dictionary:
 			return {"ok": true}
 		return answer
 	return {"ok": true}
+
+
+# Der Server hat einen anderen Stand: sich gegenseitig sagen, was man alles kennt.
+func _compare_versions() -> Dictionary:
+	(multiplayer as SceneMultiplayer).send_auth(1, var_to_bytes({"do": "details", "details": GameVersion.to_bytes(GameVersion.details())}))
+	return await _wait_for("details")
 
 
 ## Ist die Verbindung inzwischen abgerissen (Handy weggelegt, Server neu gestartet), stellt das sie wieder her, samt Anmeldung.

@@ -96,6 +96,10 @@ services:
     volumes:
       - ecamp-jwt:/app/config/jwt
     networks: [ecamp]
+    # Ohne das Startskript von eCamp: Im Betrieb setzt es nur Dateirechte mit «setfacl», und daran scheitert der Start auf einem NAS, dessen
+    # Dateisystem das nicht kann («Operation not supported»). Nötig sind diese Rechte nicht, eCamp läuft im Container als root.
+    entrypoint: ["docker-php-entrypoint"]
+    command: ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile"]
     healthcheck:
       test: ["CMD-SHELL", "curl -fs http://localhost:2019/metrics > /dev/null"]
       interval: 10s

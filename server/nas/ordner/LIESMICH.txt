@@ -10,12 +10,14 @@ Was das NAS braucht
 Einrichten
   1. Den ganzen Ordner aufs NAS kopieren, zum Beispiel nach /volume1/docker/scoutgame. Die Datei «.env» gehört dazu (Dateien mit Punkt
      am Anfang sind manchmal versteckt).
-  2. Auf dem NAS in der Konsole (SSH) «id» eingeben und die Zahlen bei uid und gid in der .env als PUID und PGID eintragen.
+  2. Freiwillig: Auf dem NAS in der Konsole (SSH) «id» eingeben und die Zahlen bei uid und gid in der .env als PUID und PGID eintragen
+     (Synology oft 1026 und 100). Dann gehören die Spielstände dir. Der Server startet auch ohne das.
   3. In den Ordner wechseln und starten:
          cd /volume1/docker/scoutgame
          sudo sh starten.sh
-     Das erste Mal dauert es einige Minuten, weil eCamp seine Datenbank einrichtet. Das Spiel läuft schon vorher.
-  4. Einladungscode anzeigen:
+     Das erste Mal dauert es einige Minuten, weil eCamp seine Datenbank einrichtet. Am Schluss steht dort, ob der Spielserver
+     läuft, und der Einladungscode.
+  4. Einladungscode später nochmals anzeigen:
          sudo docker compose logs spiel | grep Einladungscode
 
 Beitreten
@@ -25,7 +27,7 @@ Beitreten
 
 Alltag (immer im Ordner)
   Läuft alles?         sudo docker compose ps          («ecamp-setup» fehlt hier, das ist richtig: Es richtet nur ein.)
-  Protokoll            sudo docker compose logs -f spiel
+  Protokoll            spielstand/protokoll.txt öffnen, oder sudo docker compose logs -f spiel
   Anhalten             sudo docker compose stop        (der Server speichert zuerst)
   Wieder starten       sudo docker compose up -d
   Nach einem Neustart des NAS startet alles von selbst.
@@ -36,9 +38,26 @@ Passwort vergessen (zuerst «sudo docker compose stop spiel»)
          sudo docker compose up -d
   Der Befehl zeigt ein neues Passwort. Die Person meldet sich damit an und ändert es in ihrem Profil.
 
+Wenn etwas nicht startet
+  Zuerst ansehen, was nicht läuft:   sudo docker compose ps -a
+  Dann sein Protokoll lesen:         sudo docker compose logs --tail 40 spiel      (oder api, ecamp-setup, ecamp-db)
+  Was «spiel» meldet, steht auch in spielstand/protokoll.txt, samt Uhrzeit und Code eines Absturzes. Die Datei bleibt auch nach
+  einer neuen Version liegen. Fehlt sie, kam der Server gar nicht bis zum Start: dann das Protokoll mit dem Befehl oben lesen.
+
 Neue Version
   Am PC neu bauen (tools/export/build_docker.ps1 -OnlyGame), die Datei abbilder/spiel.tar.gz aufs NAS kopieren, dort wieder
-  «sudo sh starten.sh». Spielstände bleiben. Server und Spiel müssen vom selben Stand sein.
+  «sudo sh starten.sh». Spielstände bleiben. Nur den Container neu zu starten genügt nicht, das nimmt wieder die alte Fassung.
+  Am Schluss steht in der Zeile «=== Start», wann der laufende Server gebaut wurde.
+  Ein neueres Spiel kommt meist auch auf einen älteren Server; geht es nicht, sagt das Spiel beim Beitreten, wer den neusten Stand
+  braucht. Was genau verschieden ist, steht in spielstand/protokoll.txt.
+
+Alles löschen (nicht rückgängig zu machen, im Ordner ausführen, solange docker-compose.yml und .env noch da sind)
+  Nur «down» lässt absichtlich die Daten stehen. Wirklich alles geht so:
+         sudo docker compose down --volumes --rmi all --remove-orphans      Container, Netze, eCamp-Datenbank und Abbilder
+         sudo rm -rf spielstand sicherung                                   Spielstände und Kopien der eCamp-Datenbank
+  Ist der Ordner schon weg, geht der erste Befehl auch so:
+         sudo docker compose -p scoutgame down --volumes --remove-orphans
+  Danach mit «sudo sh starten.sh» ganz neu anfangen.
 
 Daten und Sicherungen
   spielstand/   alles aus dem Spiel, mit täglichen Sicherungen darin

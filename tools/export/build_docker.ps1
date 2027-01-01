@@ -58,6 +58,9 @@ New-Item -ItemType Directory -Force $program | Out-Null
 . (Join-Path $PSScriptRoot "godot_export.ps1")
 Invoke-GodotExport $Godot $root "Server Linux" (Join-Path $program "ScoutgameServer")
 Copy-Item (Join-Path $root "THIRD_PARTY_LICENSES.md") $program
+# Steht beim Start im Protokoll. So sieht man, ob auf dem NAS schon die neue Fassung läuft. «+» = mit Änderungen, die noch nicht committet sind.
+$commit = (& git -C $root describe --always --dirty=+ --exclude=*) -join ""
+Write-LinuxFile (Join-Path $program "gebaut.txt") ("{0} aus {1}`n" -f (Get-Date -Format "yyyy-MM-dd HH:mm"), $commit)
 Write-LinuxFile (Join-Path $work "spiel\start.sh") (Get-Content (Join-Path $nas "image\start.sh") -Raw -Encoding UTF8)
 Invoke-Docker build -q -t scoutgame-server:latest -f (Join-Path $nas "image\spiel.Dockerfile") (Join-Path $work "spiel")
 Save-Images "spiel" @("scoutgame-server:latest")

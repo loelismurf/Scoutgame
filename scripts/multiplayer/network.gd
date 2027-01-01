@@ -84,7 +84,7 @@ func start_host(port: int, dedicated: bool = false) -> String:
 		return _fail(tr("Die verschlüsselte Verbindung liess sich nicht einrichten (%s).") % error_string(error))
 	multiplayer.multiplayer_peer = peer
 	mode = Mode.DEDICATED if dedicated else Mode.HOST
-	print("Server läuft auf Port %d (%s)." % [port, mode_name()])
+	print("Server läuft auf Port %d (%s). %s." % [port, mode_name(), GameVersion.describe(GameVersion.own())])
 	return ""
 
 
@@ -176,6 +176,12 @@ func _on_login_data(peer_id: int, bytes: PackedByteArray) -> void:
 		login.receive(bytes)
 	else:
 		desk.receive(peer_id, bytes)
+
+
+## Schreibt ins Protokoll, was beim anderen Programm verschieden ist.
+func log_differences(details: Dictionary, there: String) -> void:
+	for line: String in GameVersion.differences(details, there):
+		print("  %s" % line)
 
 
 func _on_connection_failed() -> void:

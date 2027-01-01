@@ -105,6 +105,17 @@ func test_nobody_plays_without_signing_in() -> void:
 	assert_eq(_ask(GUEST, {"do": "hello", "question": ServerIdentity.new_question()}), {}, "nur einmal")
 
 
+## Bei verschiedenem Stand sagen sich beide, was sie kennen (E-176), noch vor Name und Passwort.
+func test_compares_what_both_programs_know_only_once() -> void:
+	var question: Dictionary = {"do": "details", "details": GameVersion.to_bytes(GameVersion.details())}
+	var answer: Dictionary = _ask(GUEST, question)
+	assert_true(answer["ok"])
+	assert_eq(GameVersion.details_from_bytes(answer["details"])["ids"].size(), GameVersion.details()["ids"].size())
+	assert_false(_ask(GUEST, question)["ok"], "einmal pro Verbindung genügt, sonst liesse sich das Protokoll füllen")
+	assert_true(_ask(OTHER, {"do": "details", "details": "Unsinn"})["ok"], "Unsinn stört den Server nicht")
+	assert_true(_register(GUEST, "Dachs")["ok"], "danach geht die Anmeldung normal weiter")
+
+
 func test_wrong_password_and_unknown_name_sound_the_same() -> void:
 	_register(GUEST, "Dachs")
 	var wrong: Dictionary = _sign_in(OTHER, "Dachs", "falsch")
