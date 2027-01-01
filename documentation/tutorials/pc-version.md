@@ -17,7 +17,7 @@ In einer frischen Arbeitskopie das Projekt vorher einmal im Editor öffnen oder 
 
 ## Erster Start auf einem neuen PC
 
-Beim ersten Laden der Welt kann das Spiel einmal über 20 Sekunden stillstehen, mit Direct3D 12 sicher. Danach sind die Shader im Benutzerordner und beim
+Beim ersten Laden der Welt kann das Spiel einmal lange stillstehen, gemessen wurden 14 bis 23 Sekunden. Danach sind die Shader im Benutzerordner und beim
 Grafiktreiber gespeichert, und es geht schnell. Die Verbindung zum Server bleibt dabei bestehen ([So läuft das Laden](../multiplayer/netzwerk.md#geduld-beim-laden-e-178)).
 
 ## Weitergeben
