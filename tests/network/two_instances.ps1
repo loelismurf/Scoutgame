@@ -35,7 +35,7 @@ $saveDir = (Join-Path $temp ("save_" + (Get-Date -Format "yyyyMMdd_HHmmss"))).Re
 $hostArgs = $hostArgs -replace "^--save-dir=.*", "--save-dir=$saveDir"
 $common = @("--headless", "--max-fps", "60")
 # Der Test braucht keinen Lagerplaner: «--no-ecamp» verhindert, dass der Host Docker-Dienste (neu) startet.
-$hostProcess = Start-Process $Godot -ArgumentList ($common + @("--quit-after", "3000") + $hostArgs + @("--no-ecamp")) `
+$hostProcess = Start-Process $Godot -ArgumentList ($common + @("--quit-after", "4200") + $hostArgs + @("--no-ecamp")) `
 	-RedirectStandardOutput $hostLog -NoNewWindow -PassThru
 Start-Sleep -Seconds 2
 $clientProcess = Start-Process $Godot -ArgumentList ($common + $probeArgs + $invite) `
@@ -51,7 +51,7 @@ $strangerProcess = Start-Process $Godot -ArgumentList ($common + $probeArgs + @(
 $oldProcess.WaitForExit()
 $strangerProcess.WaitForExit()
 $clientProcess.WaitForExit()
-$hostProcess.WaitForExit()  # Host beendet sich nach ~30 s selbst (und speichert dabei)
+$hostProcess.WaitForExit()  # Host beendet sich nach ~70 s selbst (und speichert dabei)
 
 $hostText = Get-Content $hostLog -Raw -Encoding UTF8
 $clientText = Get-Content $clientLog -Raw -Encoding UTF8
@@ -72,6 +72,8 @@ $checks = [ordered]@{
 	"Land vom Server"          = $clientText -match "PROBE: Land wie auf dem Server"
 	"Ehrlich gesammelt"        = $clientText -match "PROBE: Ehrlich gesammelt – Fasern (\d+) → (?!\1\.)\d+"
 	"Stein abgeklopft"         = $clientText -match "PROBE: Stein abgeklopft – Steine: 2"
+	"Streich: jemand kommt"    = $clientText -match "PROBE: Jemand kommt heraus – «[^»]+», \d\.\d m"
+	"Streich: erwischt"        = $clientText -match "PROBE: Beim Streich erwischt"
 	"Schummeln abgewiesen"     = $clientText -match "PROBE: Schummeln abgewiesen"
 	"Probe fertig"             = $clientText -match "PROBE: FERTIG"
 	"Server meldet Abschied"   = $hostText -match "Dachs ist gegangen"

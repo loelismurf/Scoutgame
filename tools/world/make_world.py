@@ -516,6 +516,13 @@ def model_top(model, x, z, reach=0.3):
 SIGNS = {'lw_bakery': ('sign_baeckerei', 5.22, 3.6), 'lw_shop': ('sign_laden', 5.05, 3.5), 'lw_inn': ('sign_zur_linde', 5.75, 4.4)}
 
 
+# Wohnhäuser, an deren Tür man Streiche spielen kann (E-174): Modell → Mitte der Haustür, von der Hausmitte nach rechts (+X) gemessen.
+# Die Türen stehen in tools/blender/places/make_village_houses.py und make_alp.py (dort von aussen gesehen, also mit anderem Vorzeichen).
+HOMES = {'lw_house_a': 0.0, 'lw_house_b': 1.4, 'lw_house_c': 0.0, 'lw_house_aunt': 2.0, 'lw_house_imhof': 0.0, 'alp_farmhouse': 0.4}
+DOOR_STEPS = {'lw_house_aunt': 0.2, 'alp_farmhouse': 0.15}      # Höhe der Schwelle, sonst 0.1
+STORY_HOUSES = ['HausNordost']      # bei Tante Vreni hängt an der Tür schon die Geschichte
+
+
 def smoke_from(placer, model, at=(0, 0, 0), yaw=0.0, node='Haus'):
     if model not in CHIMNEYS:
         return
@@ -532,6 +539,8 @@ for entry in model_houses:
     if entry[1] in SIGNS:
         sign, height, front = SIGNS[entry[1]]
         house.part(PROPS + sign + '.glb', (0, height, -front - SIGN_GAP), node='Schild')
+    if entry[1] in HOMES and entry[0] not in STORY_HOUSES:
+        house.part('res://scenes/pranks/prank_door.tscn', (HOMES[entry[1]], 0, -entry[6]), node='Haustuer')
 
 # Pfadiheim: Türseite bei z = −22, das Haus wächst nach hinten (Norden)
 Placer('Pfadiheim', 0, 0.0, -26, FACING['s']).part('res://scenes/world/places/falkennest.tscn', (0, 0, 0), node='Haus')
@@ -721,6 +730,9 @@ def wildland_tres():
             sign, height, front = SIGNS[model]
             ext.append('[ext_resource type="PackedScene" path="%s%s.glb" id="s_%s"]' % (PROPS, sign, model))
             text += 'sign_scene = ExtResource("s_%s")\nsign_position = %s\n' % (model, v3(0, height, -front - SIGN_GAP))
+        if model in HOMES:
+            text += 'is_home = true\n' + ('door_x = %s\n' % f(HOMES[model]) if HOMES[model] else '')
+            text += 'door_step = %s\n' % f(DOOR_STEPS[model]) if model in DOOR_STEPS else ''
         text += ''.join('%s = %s\n' % (key, 'true' if value else 'false') for key, value, usual in
                         (('only_once', once, False), ('in_valley', valley, True), ('in_alps', alps, False)) if value != usual)
         subs.append(text)

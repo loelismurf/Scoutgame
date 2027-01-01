@@ -9,12 +9,17 @@ const GUEST: int = 77
 const ZONE: Vector2i = Vector2i(2, 2)
 
 var _main: Node = null
+# Der echte Server startet eCamp in Docker. Ein Test darf das nicht: Er würde die Container des Entwicklers neu anlegen.
+var _ecamp: EcampConfig = load(EcampLink.CONFIG_PATH)
+var _starts_ecamp: bool = false
 
 
 func before_each() -> void:
 	SaveStore.delete_recursive(ROOT)
 	SaveSession.root_override = ROOT
 	Server.reset()
+	_starts_ecamp = _ecamp.autostart_dedicated
+	_ecamp.autostart_dedicated = false
 	LaunchMode.is_pure_server = true
 	Network.mode = Network.Mode.DEDICATED
 
@@ -24,6 +29,7 @@ func after_each() -> void:
 		remove_child(_main)
 		_main.free()
 		_main = null
+	_ecamp.autostart_dedicated = _starts_ecamp
 	LaunchMode.is_pure_server = false
 	Network.mode = Network.Mode.SOLO
 	Server.reset()
@@ -94,6 +100,28 @@ func test_avatar_is_only_a_body() -> void:
 	assert_true(avatar.has_position())
 	assert_eq(avatar.global_position, Vector3(3.0, 1.0, 4.0))
 	assert_eq(avatar.get_yaw(), 0.5)
+
+
+## Streiche (E-174): Der Server schickt jemanden aus dem Haus und entscheidet, zeigt ihn aber selbst nicht.
+func test_guest_can_ring_and_is_chased() -> void:
+	await _start()
+	var world: GameWorld = _main.get_node("World")
+	var sync: PlayerSync = _main.get_node("PlayerSync")
+	assert_true(sync.server_add_player(GUEST, "Dachs", ""))
+	world.streamer.ensure_loaded_at(Vector3(-48.0, 0.0, 110.0))  # Lindwil
+	await wait_physics_frames(3)
+	var door: PrankDoor = null
+	for other: PrankDoor in get_tree().get_nodes_in_group(PrankDoor.PRANK_DOORS):
+		if other.get_parent().name == "HausWest":
+			door = other
+	assert_not_null(door)
+	sync.get_avatar(GUEST).set_target(world.ground_position(door.step_place(), 0.05), 0.0)
+	await wait_physics_frames(3)
+	assert_true(Server.pranks.request_play(GUEST, door, "klingeln").ok)
+	var bodies: Dictionary = (_main.get_node("PrankWorld") as PrankWorld)._bodies
+	assert_true(await wait_until(func() -> bool: return bodies.size() == 1, 8.0), "jemand kommt heraus")
+	assert_true(await wait_until(func() -> bool: return not Server.pranks.view_for(GUEST)["debt"].is_empty(), 12.0), "und erwischt, wer stehen bleibt")
+	assert_eq((_main.get_node("PrankWorld") as PrankWorld)._figures.size(), 0, "gezeichnet wird nichts")
 
 
 ## Fällen geht wie sonst: Der Server zählt mit und nimmt den Stamm weg, zeichnet aber keinen liegenden Baum.

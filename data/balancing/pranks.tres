@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PrankConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/prank_config.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data_types/npc_data.gd" id="2_npc"]
+[ext_resource type="Resource" path="res://data/npcs/dorf_nachbar.tres" id="dorf_nachbar"]
+[ext_resource type="Resource" path="res://data/prank_residents/nachbarin.tres" id="nachbarin"]
+[ext_resource type="Resource" path="res://data/npcs/dorf_bauer.tres" id="dorf_bauer"]
+[ext_resource type="Resource" path="res://data/prank_residents/hauswart.tres" id="hauswart"]
+[ext_resource type="Resource" path="res://data/npcs/dorf_baeuerin.tres" id="dorf_baeuerin"]
+
+[resource]
+script = ExtResource("1_script")
+residents = Array[ExtResource("2_npc")]([ExtResource("dorf_nachbar"), ExtResource("nachbarin"), ExtResource("dorf_bauer"), ExtResource("hauswart"), ExtResource("dorf_baeuerin")])
+lines_come_out = Array[String](["Ja? Ist da jemand?", "Wer ist da?", "Hallo? … Komisch.", "Ich komme ja schon!"])
+lines_spotted = Array[String](["He, ihr da!", "Halt, stehen bleiben!", "Dich habe ich gesehen!", "Na warte!"])
+lines_caught = Array[String](["Hab ich dich! Das bringst du mir wieder in Ordnung.", "Erwischt! Und jetzt hilfst du mir.", "So, Freundchen. Früher war ich auch so schnell wie du."])
+lines_lost = Array[String](["Puh … diese jungen Beine!", "Weg! Wie vom Erdboden verschluckt.", "Das nächste Mal erwische ich dich!"])
+lines_unseen = Array[String](["Niemand da. Diese Lausbuben!", "Schon wieder ein Streich …", "Hm. War wohl der Wind."])

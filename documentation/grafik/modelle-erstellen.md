@@ -357,6 +357,7 @@ Bildertour mit `--nur=requisiten`.
 | `make_lights.py` | Sturmlaterne, Laternenpfosten, Wandfackel |
 | `make_sports_props.py`, `make_boats.py` | Zielscheibe, Tor, Kletterwand; Kanu, Ruderboot, Paddel |
 | `make_workshops.py`, `make_cosy_props.py` | Sägerei, Holzofen, Teigtisch; Schatztruhe, Abfall, Sessel |
+| `make_pranks.py` | Zahnpasta an der Klinke, Kuhglocke am Rücken, Schnauz (ohne Konzeptbild) |
 | `make_farm_props.py`, `make_lake_finds.py` | Misthaufen, Futtertrog; versunkene Glocke (ohne Konzeptbild) |
 | `make_trail_props.py` | Leiter, Äste, Wegzeichen, Rastholz, Futterkrippe, Gipfelbuch, Grenzstein, Storchennest, Wimpelstange (ohne Konzeptbild, ersetzen die letzten Klötzchen) |
 

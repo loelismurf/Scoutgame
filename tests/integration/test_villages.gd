@@ -109,6 +109,29 @@ func test_every_village_trades_and_pays_more_for_what_it_wants() -> void:
 		assert_true(Server.request_buy(Server.LOCAL_PLAYER_ID, talk.shop_id, "mehl", 1).ok)
 
 
+## Streiche (E-174): In jedem Dorf gibt es eine Haustür, und dahinter wohnt jemand.
+func test_homes_have_a_door_for_pranks() -> void:
+	_clock.set_time(1, 10.0)
+	for kind: SettlementPlan.Kind in [SettlementPlan.Kind.VILLAGE, SettlementPlan.Kind.HAMLET, SettlementPlan.Kind.ALP]:
+		var village: Settlement = await _visit(_find(kind, true))
+		var doors: Array[PrankDoor] = []
+		for door: PrankDoor in get_tree().get_nodes_in_group(PrankDoor.PRANK_DOORS):
+			if village.is_ancestor_of(door):
+				doors.append(door)
+		assert_gt(doors.size(), 0, "%s: eine Haustür" % village.plan.name)
+		if doors.is_empty():
+			continue
+		Server.pranks.clear()
+		await _stand_at(doors[0])
+		assert_true(Server.pranks.request_play(Server.LOCAL_PLAYER_ID, doors[0], "klingeln").ok, "%s: klingeln" % village.plan.name)
+		var world: PrankWorld = _main.get_node("PrankWorld")
+		assert_true(await wait_until(func() -> bool: return world._bodies.size() == 1, 8.0), "%s: jemand kommt heraus" % village.plan.name)
+		var resident: PrankResident = world._bodies.values()[0]
+		await wait_physics_frames(20)
+		assert_true(resident.is_on_floor(), "%s: und steht auf festem Boden" % village.plan.name)
+	Server.pranks.clear()
+
+
 func test_letters_go_to_another_village() -> void:
 	_clock.set_time(1, 10.0)
 	var quests: QuestLog = Server.get_state(Server.LOCAL_PLAYER_ID).quest_log

@@ -42,6 +42,7 @@ Es öffnet sich nach dem Laden von selbst, später mit **F10** oder über das Pa
   | Eigenheim bauen | `bauen` | auf einer freien Wiese mit Baumaterial |
   | Fangtest: Kiwi | `hase` | auf der Wiese nördlich von Lindwil, die Runde zählt herunter → [Fangtest](../gameplay/fangtest.md) |
   | Fangtest: Zöllner | `zoellner` | am Waldrand mit dem Bündel, die Runde zählt herunter |
+  | Streiche | `streiche` | vor einer Haustür in Lindwil mit 24 Tannzapfen → [Streiche](../gameplay/streiche.md) |
 
 - **Gegenstände:** Ein Klick legt einen Gegenstand in den Rucksack. Dazu gibt es Batzen, und man kann den Rucksack leeren.
 

@@ -45,6 +45,7 @@ var shout_left: float = 0.0
 # So schnell ist die eigene Figur gerade (gemessen wie beim Server: an ihren Orten, nicht an ihren Tasten).
 var _player_speed: float = 0.0
 var _last_place: Vector3
+var _feel: ChaseFeel
 
 
 ## Beginnt eine Runde und beendet die vorherige.
@@ -71,10 +72,10 @@ func _ready() -> void:
 	opponent.world = world
 	add_child(opponent)
 	opponent.dress(data.opponent.display_name, data.opponent.look)
-	var feel := ChaseFeel.new()
-	feel.name = "ChaseFeel"
-	feel.chase = self
-	add_child(feel)
+	_feel = ChaseFeel.new()
+	_feel.name = "ChaseFeel"
+	_feel.player = player
+	add_child(_feel)
 	_build()
 	# Ist ein Fenster offen, wartet die Runde (in der Testwelt spielt man allein).
 	Events.menu_toggled.connect(_on_menu_toggled)
@@ -136,6 +137,11 @@ func is_player_running() -> bool:
 ## Mit «Entspannt» sind Gegner langsamer.
 func pace(speed: float) -> float:
 	return speed * (config.relaxed_speed if Accessibility.relaxed else 1.0)
+
+
+func _process(_delta: float) -> void:
+	_feel.tension = tension
+	_feel.is_heart_heard = is_heart_heard()
 
 
 func _physics_process(delta: float) -> void:

@@ -251,6 +251,38 @@ def door(rng):
     return out
 
 
+def doorbell(rng):
+    """Alte Hausglocke am Draht: ein heller, schnell nachschlagender Ton."""
+    out = np.zeros(int(1.6 * RATE))
+    base = rng.uniform(1480, 1560)
+    ring = modes([(base, 1, 0.16), (base * 2.02, 0.45, 0.09), (base * 3.3, 0.22, 0.04)], 1.0)
+    at = 0.0
+    for index in range(9):
+        put(out, ring, at, (0.5 + 0.5 * rng.random()) * 0.88 ** index)
+        at += 0.055 + 0.012 * index + rng.uniform(0, 0.01)
+    return out
+
+
+def toothpaste(rng):
+    """Tube ausdrücken: ein weiches, feuchtes Schmatzen."""
+    out = np.zeros(int(0.7 * RATE))
+    put(out, band(noise(rng, 0.5), 500, 2600) * swell(0.5, 1.4), 0, 0.5)
+    for _ in range(7):
+        put(out, band(noise(rng, 0.05), 700, 3800) * decay(0.05, 0.008, 0.004), rng.uniform(0.05, 0.5), rng.uniform(0.3, 0.9))
+    return out
+
+
+def cone_spill(rng):
+    """Ein Sack Tannzapfen kippt auf eine Steinschwelle: viele trockene, hölzerne Schläge, die ausrollen."""
+    out = np.zeros(int(1.5 * RATE))
+    for index in range(34):
+        base = rng.uniform(380, 900)
+        knock = modes([(base, 1, 0.012), (base * 2.4, 0.5, 0.007), (base * 4.3, 0.25, 0.004)], 0.1)
+        put(out, knock, abs(rng.normal(0.22, 0.2)) + 0.012 * index, rng.uniform(0.2, 1.0) * 0.965 ** index)
+    put(out, band(noise(rng, 0.6), 900, 5200) * swell(0.6, 1.3), 0.02, 0.18)
+    return out
+
+
 # ------------------------------------------------------------------------------------------------ Wasser
 
 def splash(rng):
@@ -595,6 +627,7 @@ SOUNDS = {
     'lake_loop': (lake_loop, 1, 0.5), 'waterfall_loop': (waterfall_loop, 1, 0.7), 'fire_loop': (fire_loop, 1, 0.7), 'underwater_loop': (underwater_loop, 1, 0.6),
     'drum_low': (drum(72, 0.25), 3, 0.9), 'drum_high': (drum(128, 0.5), 3, 0.8), 'heartbeat': (heartbeat, 1, 0.9), 'whistle': (whistle, 2, 0.5),
     'band_rip': (band_rip, 2, 0.7), 'rush_loop': (rush_loop, 1, 0.6),
+    'doorbell': (doorbell, 2, 0.6), 'toothpaste': (toothpaste, 2, 0.5), 'cone_spill': (cone_spill, 2, 0.8),
 }
 
 

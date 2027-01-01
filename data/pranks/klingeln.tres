@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PrankData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/prank_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "klingeln"
+display_name = "Klingeln und wegrennen"
+description = "Der Klassiker, der Glöggliputzer. Geht schnell, aber es kommt auch schnell jemand heraus."
+order = 1
+sound = &"doorbell"
+work_move = &"use"
+answer_seconds = Vector2(2.5, 4)
+make_good_text = "Sich entschuldigen"
+make_good_move = &"wave"
+make_good_seconds = 2.0

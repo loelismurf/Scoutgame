@@ -76,6 +76,8 @@ var chat: ChatService = ChatService.new(self)
 var horses: HorseService = HorseService.new(self)
 ## Kanus: mieten, zu zweit fahren, Rundkurs (E-105): scripts/boats/boat_service.gd
 var boats: BoatService = BoatService.new(self)
+## Streiche an Haustüren und in der Gruppe (E-174): scripts/pranks/prank_service.gd
+var pranks: PrankService = PrankService.new(self)
 ## Entdeckte Teile der Karte (E-127): scripts/map/exploration_service.gd
 var exploration: ExplorationService = ExplorationService.new(self)
 ## Gespräche: Wer angesprochen wird, bleibt stehen: scripts/npc/talk_service.gd
@@ -128,7 +130,9 @@ func _ready() -> void:
 	horse_timer.start()
 	var boat_timer := Timer.new()
 	boat_timer.wait_time = 0.25
-	boat_timer.timeout.connect(func() -> void: boats.tick(boat_timer.wait_time))
+	boat_timer.timeout.connect(func() -> void:
+		boats.tick(boat_timer.wait_time)
+		pranks.tick(boat_timer.wait_time))
 	add_child(boat_timer)
 	boat_timer.start()
 	var map_timer := Timer.new()
@@ -175,6 +179,7 @@ func remove_player(player_id: int) -> void:
 	leisure.forget(player_id)
 	horses.forget(player_id)
 	boats.forget(player_id)
+	pranks.forget(player_id)
 	exploration.forget(player_id)
 	talks.end(player_id)
 	fires.forget(player_id)
@@ -349,6 +354,7 @@ func reset() -> void:
 	chat.clear()
 	horses.clear()
 	boats.clear()
+	pranks.clear()
 	exploration.clear()
 	fires.clear()
 	asks.clear()

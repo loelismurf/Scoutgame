@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PrankData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/prank_data.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/pranks/moustache.tscn" id="prop"]
+
+[resource]
+script = ExtResource("1_script")
+id = "schnauz"
+display_name = "Schnauz ankleben"
+description = "Aus schwarzer Wolle, mit gezwirbelten Enden. Steht allen gut."
+target = 1
+order = 3
+prop = ExtResource("prop")
+bone = &"Head"
+found_text = "In deinem Gesicht klebte ein Schnauz aus schwarzer Wolle."

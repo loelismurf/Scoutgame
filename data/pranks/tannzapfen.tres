@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="PrankData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/prank_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/items/tannzapfen.tres" id="item"]
+[ext_resource type="PackedScene" path="res://scenes/pranks/cone_heap.tscn" id="prop"]
+
+[resource]
+script = ExtResource("1_script")
+id = "tannzapfen"
+display_name = "Tannzapfen vor die Tür"
+description = "Ein ganzer Haufen, direkt auf die Schwelle. Das Ausleeren hört man bis in die Stube."
+order = 3
+item = ExtResource("item")
+item_count = 6
+prop = ExtResource("prop")
+sound = &"cone_spill"
+work_seconds = 2.0
+work_move = &"gather"
+answer_seconds = Vector2(3, 5)
+make_good_text = "Tannzapfen zusammenwischen"
+make_good_move = &"sweep"
+make_good_seconds = 5.0

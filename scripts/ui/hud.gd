@@ -57,6 +57,7 @@ var _open_panel: MenuPanel = null
 # Läuft ein Gespräch? Es endet erst, wenn alle Fenster zu sind (Dialog → Laden → zu).
 var _is_talking: bool = false
 var _knot_panel: KnotPanel
+var _prank_panel: PrankPanel
 var _lesson_panel: LessonPanel
 var _handbook_panel: HandbookPanel
 var _guide_panel: GuidePanel
@@ -385,6 +386,9 @@ func _add_minigame_panels() -> void:
 	_knot_panel = KnotPanel.new()
 	_knot_panel.name = "KnotPanel"
 	menus.add_child(_knot_panel)
+	_prank_panel = PrankPanel.new()
+	_prank_panel.name = "PrankPanel"
+	menus.add_child(_prank_panel)
 	_lesson_panel = LessonPanel.new()
 	_lesson_panel.name = "LessonPanel"
 	menus.add_child(_lesson_panel)
@@ -495,7 +499,7 @@ func _add_minigame_panels() -> void:
 	_pause_menu_panel.album_requested.connect(open_panel.bind(_album_panel))
 	_pause_menu_panel.guide_requested.connect(open_panel.bind(_guide_panel))
 	_pause_menu_panel.look_requested.connect(open_panel.bind(_look_panel))
-	for panel: MenuPanel in [_knot_panel, _lesson_panel, _handbook_panel, _guide_panel, _fire_panel, _map_panel, _camp_panel, _open_camp_panel, _guild_panel, _project_panel, _group_panel,
+	for panel: MenuPanel in [_knot_panel, _prank_panel, _lesson_panel, _handbook_panel, _guide_panel, _fire_panel, _map_panel, _camp_panel, _open_camp_panel, _guild_panel, _project_panel, _group_panel,
 			_look_panel, _sound_panel, _song_panel, _archery_panel, _home_panel, _book_panel, _chest_panel, _trade_panel, _stable_panel, _controls_panel, _settings_panel, _album_panel, _accessibility_panel, _songbook_panel, _feedback_panel]:
 		panel.close_requested.connect(close_panel)
 	Events.songs_requested.connect(func() -> void:
@@ -513,6 +517,10 @@ func _add_minigame_panels() -> void:
 	Events.handbook_requested.connect(func(page_id: String) -> void:
 		_handbook_panel.open_page(page_id)
 		open_panel(_handbook_panel))
+	Events.prank_requested.connect(func(door: PrankDoor) -> void:
+		_prank_panel.open_door(door)
+		open_panel(_prank_panel))
+	_prank_panel.started.connect(func(move: StringName, seconds: float) -> void: player.perform(move, null, seconds))
 	Events.knots_requested.connect(func() -> void:
 		_knot_panel.end_exam()
 		open_panel(_knot_panel))

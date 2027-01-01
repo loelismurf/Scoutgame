@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="TestSetup" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/test_setup.gd" id="1_setup"]
+[ext_resource type="Script" path="res://scripts/data_types/item_amount.gd" id="2_amount"]
+[ext_resource type="Resource" path="res://data/items/tannzapfen.tres" id="tannzapfen"]
+
+[sub_resource type="Resource" id="Amount_tannzapfen"]
+script = ExtResource("2_amount")
+item = ExtResource("tannzapfen")
+amount = 24
+
+[resource]
+script = ExtResource("1_setup")
+id = "streiche"
+display_name = "Streiche"
+hint = "Vor dir ist eine Haustür: Benutzen öffnet die Streiche. Danach wegrennen oder hinter der Hausecke zuschauen. Weitere Türen: in Lindwil an vier Wohnhäusern und in jedem Dorf im offenen Land."
+order = 35
+items = Array[ExtResource("2_amount")]([SubResource("Amount_tannzapfen")])
+offset = Vector3(-48, 0, 112.5)
+yaw_degrees = 0.0

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PrankData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/prank_data.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/pranks/back_bell.tscn" id="prop"]
+
+[resource]
+script = ExtResource("1_script")
+id = "kuhglocke"
+display_name = "Kuhglocke an den Rücken hängen"
+description = "Bimmelt bei jedem Schritt."
+target = 1
+order = 1
+prop = ExtResource("prop")
+sound = &"cowbell"
+bone = &"Chest"
+is_on_back = true
+found_text = "An deinem Rücken hing eine Kuhglocke."

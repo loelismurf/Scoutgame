@@ -2223,3 +2223,19 @@ Vorlage für neue Einträge:
 - **Der Fangtest entscheidet, ob es weitergeht:** Beginnen nicht mindestens 3 von 5 Testpersonen von sich aus eine zweite Runde, ändern wir die Idee, bevor viel gebaut ist.
 - Alternativen: Kämpfe mit Waffen (passt weder zur Pfadi noch zum Alter ab 12); nur Rennen gegen die eigene Zeit (niemand verfolgt einen, der Kick bleibt klein).
 - Folgen: Die Schritte 0 bis 5 stehen in der [Arbeitsliste](../../entwicklung.md). Der Fangtest ist in [Fangtest](../gameplay/fangtest.md) beschrieben.
+
+## E-174: Streiche an Haustüren und in der eigenen Gruppe
+
+- Datum: 2027-01-01
+- Wunsch (Entwickler): Streiche, die man anderen Spielern spielen kann, und vor allem an den Häusern der NPCs.
+- **Harmlos und wieder gut:** Nichts geht kaputt, niemand verliert etwas. Was man anrichtet, putzt man selbst wieder weg, sonst macht es der Bewohner.
+- **Der Kick ist die Mutprobe:** Nach jedem Streich kommt jemand heraus. Wer gleich wegrennt, ist sicher. Wer sich in der Nähe versteckt und unentdeckt bleibt, hat einen
+  Meisterstreich. So wählt man selbst, wie viel man wagt (freiwillig, E-173).
+- **Erwischt ist keine Strafe:** Gleich viele XP wie beim Entwischen. Vor dem nächsten Streich bringt man die Sache in Ordnung (putzen oder sich entschuldigen); nach fünf Minuten
+  ist sie vergessen. XP zählen wie überall bei Wiederholungen immer weniger.
+- **Nur Wohnhäuser.** Läden, Gasthaus, Altersheim und das Haus von Tante Vreni (Tür der Geschichte) haben keine Streich-Tür.
+- **Unter Mitspielenden nur in der eigenen Gruppe:** Einer Gruppe tritt man freiwillig bei, im Gruppenfenster lässt es sich zusätzlich abschalten, und Blockierte können es nie. Ein
+  Streich aufs Mal, danach Ruhe. Die Scherze schränken niemanden ein, fallen von selbst ab, und wer ihn abnimmt, erfährt, von wem er war. Zettel haben nur feste Texte.
+- **Der Server entscheidet alles,** auch wohin der Bewohner rennt und wen er sieht; die anderen Programme zeigen ihn nur. Gespeichert wird nur die Einstellung.
+- Alternativen: Streiche an allen in der Nähe (lädt zum Plagen ein); eigener Zetteltext (bräuchte Moderation, E-081); Batzen als Strafe (widerspricht «niemand verliert etwas»).
+- Folgen: [Streiche](../gameplay/streiche.md), Werte in `data/balancing/pranks.tres`, jeder Streich ist eine Datei in `data/pranks/`.

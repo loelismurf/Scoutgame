@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/props/moustache.glb" id="1_model"]
+
+[node name="Moustache" type="Node3D"]
+editor_description = "Streich «Schnauz ankleben». Modell: tools/blender/props/make_pranks.py"
+
+[node name="Model" parent="." instance=ExtResource("1_model")]

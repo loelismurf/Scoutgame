@@ -61,6 +61,8 @@ const RIDING_PATH: String = "res://data/balancing/riding.tres"
 const FEEDBACK_PATH: String = "res://data/balancing/feedback.tres"
 const PHOTO_PATH: String = "res://data/balancing/photo.tres"
 const BOATS_PATH: String = "res://data/balancing/boats.tres"
+const PRANKS_PATH: String = "res://data/balancing/pranks.tres"
+const PRANKS_DIR: String = "res://data/pranks/"
 const ROLES_DIR: String = "res://data/guilds/roles/"
 const GOALS_DIR: String = "res://data/guilds/goals/"
 const TIE_TEMPLATES_PATH: String = "res://data/guilds/tie_templates.json"
@@ -103,6 +105,7 @@ var chat: ChatConfig
 var riding: RidingConfig
 ## Kanu: Miete, Tempo, Rundkurs
 var boats: BoatConfig
+var pranks: PrankConfig
 ## Fotomodus: Kamera, Tiere erkennen, Album
 var photo: PhotoConfig
 ## Rückmeldungen: Arten und Grenzen
@@ -151,6 +154,7 @@ var _roles: Dictionary = {}
 var _goals: Dictionary = {}
 var _breeds: Dictionary = {}
 var _tack: Dictionary = {}
+var _pranks: Dictionary = {}
 var _garments: Dictionary = {}
 var _uniforms: Dictionary = {}
 
@@ -183,6 +187,8 @@ func reload() -> void:
 	_goals = _load_by_id(GOALS_DIR)
 	riding = load(RIDING_PATH) as RidingConfig
 	boats = load(BOATS_PATH) as BoatConfig
+	pranks = load(PRANKS_PATH) as PrankConfig
+	_pranks = _load_by_id(PRANKS_DIR)
 	photo = load(PHOTO_PATH) as PhotoConfig
 	feedback = load(FEEDBACK_PATH) as FeedbackConfig
 	_breeds = _load_by_id(HORSES_DIR)
@@ -676,6 +682,20 @@ func get_all_breeds() -> Array[HorseBreed]:
 ## Sattel, Zaum, Putzzeug … per ID (data/tack/).
 func get_tack(id: String) -> TackData:
 	return _tack.get(id) as TackData
+
+
+func get_prank(id: String) -> PrankData:
+	return _pranks.get(id) as PrankData
+
+
+## Alle Streiche für Haustüren oder für Mitspielende, in Anzeige-Reihenfolge.
+func get_pranks(target: PrankData.Target) -> Array[PrankData]:
+	var result: Array[PrankData] = []
+	for prank: PrankData in _pranks.values():
+		if prank.target == target:
+			result.append(prank)
+	result.sort_custom(func(a: PrankData, b: PrankData) -> bool: return a.order < b.order)
+	return result
 
 
 ## Alles Zubehör in Anzeige-Reihenfolge; category leer = alles.

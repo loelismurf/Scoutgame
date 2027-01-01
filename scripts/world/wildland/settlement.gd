@@ -27,6 +27,7 @@ const TROUGH_SCENE: String = "res://scenes/world/places/alp_trough.tscn"
 ## So viel Platz braucht der Marktstand rundherum (Meter).
 const FIRE_SCENE: String = "res://scenes/buildings/feuerstelle.tscn"
 const STABLE_SCENE: String = "res://scenes/horses/horse_stable.tscn"
+const PRANK_DOOR_SCENE: String = "res://scenes/pranks/prank_door.tscn"
 const LESSON_SCENE: String = "res://scenes/interactables/lesson_post.tscn"
 ## Der Dorfkern: An dieser Werkbank darf jeder herstellen, auch wer kein eigenes Grundstück hat.
 const WORKBENCH_SCENE: String = "res://scenes/interactables/workbench.tscn"
@@ -334,6 +335,12 @@ func _add_house(lot: SettlementPlan.Lot, index: int) -> void:
 		var sign_board: Node3D = data.sign_scene.instantiate()
 		sign_board.position = data.sign_position
 		house.add_child(sign_board)
+	if data.is_home:
+		var door: PrankDoor = (load(PRANK_DOOR_SCENE) as PackedScene).instantiate()
+		door.name = "Haustuer"
+		door.position = Vector3(data.door_x, 0.0, -data.half_size.y)
+		door.step_height = data.door_step
+		house.add_child(door)
 
 
 # Vor der Gründung: eine Tafel und etwas Bauholz.

@@ -33,6 +33,10 @@ signal crafting_requested(station_id: String, station_name: String, source: Node
 @warning_ignore("unused_signal")
 signal handwork_shown(place: String)
 
+## Jemand steht an einer Haustür und will einen Streich spielen – das Streich-Fenster soll sich öffnen.
+@warning_ignore("unused_signal")
+signal prank_requested(door: PrankDoor)
+
 ## Eine Knotentafel wurde benutzt – das Knotenfenster soll sich öffnen.
 @warning_ignore("unused_signal")
 signal knots_requested

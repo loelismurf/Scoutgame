@@ -46,7 +46,7 @@ Was wann gebaut wurde: [Arbeitsliste](../entwicklung.md), ältere Einträge im [
 | Pfadi | [Ausbildung und Kurse](gameplay/ausbildung-und-kurse.md), [Abzeichen und Etappen](gameplay/abzeichen.md), [Lager](gameplay/lager.md), [Abteilungen](gameplay/abteilungen.md) |
 | Bauen | [Bauen](gameplay/bauen.md) (wo, was, Bauprojekte), [Heime](gameplay/heime.md) (Eigenheim und Pfadiheim) |
 | Zusammen spielen | [Gruppenquests und Begleiter](gameplay/gruppenquests.md), [Schenken und Tauschen](gameplay/schenken-und-tauschen.md), [Chat](gameplay/chat-und-moderation.md) |
-| Freizeit | [Minispiele](gameplay/minispiele.md), [Lieder importieren](gameplay/lieder-importieren.md), [Reiten](gameplay/reiten.md), [Kanu](gameplay/kanu.md), [Schwimmen und Tauchen](gameplay/schwimmen-und-tauchen.md), [Fotografieren](gameplay/fotografieren.md), [Fangtest](gameplay/fangtest.md) (nur Testwelt) |
+| Freizeit | [Minispiele](gameplay/minispiele.md), [Lieder importieren](gameplay/lieder-importieren.md), [Reiten](gameplay/reiten.md), [Kanu](gameplay/kanu.md), [Schwimmen und Tauchen](gameplay/schwimmen-und-tauchen.md), [Fotografieren](gameplay/fotografieren.md), [Streiche](gameplay/streiche.md), [Fangtest](gameplay/fangtest.md) (nur Testwelt) |
 | Welt | [Tiere](gameplay/tiere.md), [Bauernhof](gameplay/bauernhof.md), [Orientierung](gameplay/orientierung.md), [Geräusche](gameplay/geraeusche.md), [Stimmen](gameplay/stimmen.md) |
 | Figur und Bedienung | [Aussehen](gameplay/aussehen.md), [Touch-Steuerung](gameplay/touch-steuerung.md), [Bedienungshilfen und Rückmeldung](gameplay/bedienungshilfen.md) |
 

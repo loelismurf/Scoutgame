@@ -3,6 +3,7 @@
 # Die Runde sagt nur, was sie will: run() mit einem Wunsch pro Richtung, run_to() zu einem Ort, halt(). Den Weg um Hindernisse
 # sucht ChaseSteering, mehrmals pro Sekunde. Kommt sie kaum vom Fleck, geht sie kurz zur Seite und versucht es neu.
 # Aussehen und Bewegungen sind dieselben wie bei Mitspielern. Werte: data/balancing/chase.tres, Gruppe «Laufende Figuren».
+# Der Körper allein (ohne «Visual») geht auch: So rennen die Bewohner bei den Streichen, zu sehen ist dann eine Npc (PrankWorld).
 class_name ChaseFigure
 extends CharacterBody3D
 
@@ -13,6 +14,11 @@ const STUCK_SHARE: float = 0.25
 const TURN_SPEED: float = 12.0
 ## Steckt sie so tief im Boden, wird sie daraufgesetzt.
 const SUNK: float = 0.3
+## Augenhöhe, und so hoch ist der Bauch: Sieht sie eines von beiden, sieht sie jemanden.
+const EYES: float = 1.55
+const BELLY: float = 0.8
+## So nahe merkt sie jemanden auch hinter sich.
+const FEELS_BEHIND: float = 2.0
 
 var config: ChaseConfig
 var world: GameWorld
@@ -28,11 +34,12 @@ var _sidestep_left: float = 0.0
 var _sidestep: Vector3 = Vector3.ZERO
 var _side: float = 1.0
 var _look_yaw: float = 0.0
+var _yaw: float = 0.0
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
-@onready var _visual: PlayerVisual = $Visual
-@onready var _animator: FigureAnimator = $Visual/Animator
-@onready var _figure_text: FigureText = $Visual/FigureText
+@onready var _visual: PlayerVisual = get_node_or_null(^"Visual")
+@onready var _animator: FigureAnimator = get_node_or_null(^"Visual/Animator")
+@onready var _figure_text: FigureText = get_node_or_null(^"Visual/FigureText")
 
 
 ## Name und Aussehen (aus einer NpcData oder eigens für die Runde). Erst aufrufen, wenn die Figur in der Welt ist.
@@ -46,7 +53,7 @@ func place_at(place: Vector3, yaw: float) -> void:
 	global_position = world.ground_position(place, 0.05)
 	velocity = Vector3.ZERO
 	_look_yaw = yaw
-	_visual.rotation.y = yaw
+	_turn(yaw)
 	reset_physics_interpolation()
 
 
@@ -87,7 +94,32 @@ func look_around(angle: float) -> void:
 
 
 func facing() -> Vector3:
-	return -_visual.global_basis.z
+	return Vector3.FORWARD.rotated(Vector3.UP, _yaw)
+
+
+## Blickrichtung als Winkel (0 = nach −Z).
+func get_yaw() -> float:
+	return _yaw
+
+
+## Sieht sie jemanden, der dort steht (Füsse)? So weit, mit diesem halben Blickwinkel, und nur, wenn nichts dazwischen ist.
+func can_see(place: Vector3, reach: float, half_angle: float) -> bool:
+	var way: Vector3 = place - global_position
+	if way.length() > reach:
+		return false
+	if way.length() > FEELS_BEHIND and rad_to_deg(facing().angle_to(way.normalized())) > half_angle:
+		return false
+	for height: float in [EYES, BELLY]:
+		var query := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * EYES, place + Vector3.UP * height, ChaseSteering.WORLD_LAYER)
+		if get_world_3d().direct_space_state.intersect_ray(query).is_empty():
+			return true
+	return false
+
+
+func _turn(yaw: float) -> void:
+	_yaw = yaw
+	if _visual != null:
+		_visual.rotation.y = yaw
 
 
 func say(words: String, seconds: float = 2.0) -> void:
@@ -110,7 +142,7 @@ func _physics_process(delta: float) -> void:
 	_watch_stuck(delta)
 	if _speed > 0.0 and _heading != Vector3.ZERO:
 		_look_yaw = atan2(-_heading.x, -_heading.z)
-	_visual.rotation.y = lerp_angle(_visual.rotation.y, _look_yaw, 1.0 - exp(-TURN_SPEED * delta))
+	_turn(lerp_angle(_yaw, _look_yaw, 1.0 - exp(-TURN_SPEED * delta)))
 
 
 func _decide(delta: float) -> void:

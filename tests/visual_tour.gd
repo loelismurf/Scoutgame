@@ -6,7 +6,7 @@
 # Ohne --out landen die Bilder im Benutzerordner von Godot (user://tour/).
 # Mit -- --grafik=ultra (oder hoch, sehr_niedrig …) gilt dieses Grafikprofil; die echten Einstellungen
 # bleiben unberührt (eigene Datei user://tour/settings.cfg).
-# Mit -- --nur=abteilungen (oder leistung, fangtest, musik, tauschen, hilfen, foto, sammeln, see, bauen, koop, gelaende, natur, dorf, heim, bauheim, wegmarken, orte, lager, truhe, figuren, bewegungen, tiere, effekte, fenster, licht, geschichte, entdeckungen, kompass, knoten, tagesplan, abbauen, spieltest, ausbildung, anzeige, wege, frei, reiten, ultra, touch, touchlagen, touchspiele, touchtexte) nur diesen
+# Mit -- --nur=abteilungen (oder leistung, fangtest, streiche, musik, tauschen, hilfen, foto, sammeln, see, bauen, koop, gelaende, natur, dorf, heim, bauheim, wegmarken, orte, lager, truhe, figuren, bewegungen, tiere, effekte, fenster, licht, geschichte, entdeckungen, kompass, knoten, tagesplan, abbauen, spieltest, ausbildung, anzeige, wege, frei, reiten, ultra, touch, touchlagen, touchspiele, touchtexte) nur diesen
 # Teil (schneller beim Prüfen einzelner Fenster).
 # Mit -- --groesse=1920x1080 ist das Bild genau so gross, auch wenn der Bildschirm kleiner ist (für vergleichbare Bildraten).
 # Mit -- --fps misst die Tour an jedem Aussichtspunkt die Bildrate (ohne VSync, nach dem Nachladen der Welt).
@@ -78,6 +78,10 @@ func _run() -> void:
 		return
 	if _only == "fangtest":
 		await _tour_chase()
+		get_tree().quit()
+		return
+	if _only == "streiche":
+		await _tour_pranks()
 		get_tree().quit()
 		return
 	if _only == "hilfen":
@@ -2039,6 +2043,75 @@ func _tour_chase() -> void:
 		await _save("fangtest_%s_6_ergebnis" % id)
 		_hud.close_panel()
 	TestWorld.is_active = false
+
+
+# Streiche (E-174): alle Haustüren in Lindwil, das Fenster, jemand kommt heraus und rennt, und die Scherze an der eigenen Figur.
+func _tour_pranks() -> void:
+	var camera := Camera3D.new()
+	camera.fov = 50.0
+	_main.add_child(camera)
+	var home: Node3D = null
+	_player.restore_transform(Vector3(-20, -1.5, 112), 0.0)
+	await _frames(60)
+	for house: String in ["HausNordwest", "HausGasse", "HausSued", "HausWest"]:
+		for door: PrankDoor in get_tree().get_nodes_in_group(PrankDoor.PRANK_DOORS):
+			if door.get_parent().name == house:
+				home = door
+		var out: Vector3 = -home.global_basis.z
+		Server.pranks._doors[String(Client.path_of(home))] = {"prank": "zahnpasta" if house != "HausGasse" else "tannzapfen", "culprit": 99, "left": 0.0, "resident": null, "rest": 999.0}
+		Server.pranks.world_changed.emit()
+		_player.restore_transform(home.global_position + out * 9.0 + Vector3.UP * 0.2, 0.0)
+		camera.global_position = home.global_position + out * 3.2 + Vector3.UP * 1.7 + home.global_basis.x * 0.8
+		camera.look_at(home.global_position + Vector3.UP * 1.0)
+		camera.make_current()
+		_hud.visible = false
+		await _frames(40)
+		await _save("streiche_tuer_%s" % house)
+	Server.pranks.clear()
+	_hud.visible = true
+	_player.restore_transform((home as PrankDoor).step_place() + Vector3.UP * 0.1, home.global_rotation.y + PI)
+	_player.get_camera_rig().get_node("SpringArm3D/Camera3D").make_current()
+	await _frames(40)
+	await _save("streiche_1_hinweis")
+	(home as PrankDoor).interact(_player)
+	await _frames(20)
+	await _save("streiche_2_fenster")
+	_hud.close_panel()
+	Server.pranks.request_play(_player.player_id, home as PrankDoor, "klingeln")
+	_player.restore_transform(home.global_position - home.global_basis.z * 9.0 + Vector3.UP * 0.2, home.global_rotation.y + PI)
+	while Client.get_prank_world()["doors"].is_empty() or Server.pranks._doors.values()[0]["resident"] == null:
+		await _frames(1)
+	await _frames(25)
+	await _save("streiche_3_kommt_heraus")
+	var resident: PrankResident = Server.pranks._doors.values()[0]["resident"]
+	while resident.phase < PrankResident.Phase.CHASE:
+		await _frames(1)
+	await _save("streiche_4_gesehen")
+	await _frames(35)
+	await _save("streiche_5_rennt")
+	Server.pranks.clear()
+	# Die Scherze an der eigenen Figur, von hinten und von vorne, mit und ohne Rucksack.
+	_hud.visible = false
+	_player.restore_transform(Vector3(-20, -1.5, 112), 0.0)
+	camera.make_current()
+	camera.fov = 30.0
+	for pack: String in ["", "rucksack_gross"]:
+		var look: CharacterLook = _player.get_visual().look.duplicate(true)
+		if pack.is_empty():
+			look.garments.erase(&"ruecken")
+		else:
+			look.garments[&"ruecken"] = pack
+		_player.get_visual().look = look
+		for prank: PrankData in GameData.get_pranks(PrankData.Target.PLAYER):
+			Server.pranks._worn[_player.player_id] = {"prank": prank.id, "note": 2, "by": 99, "by_name": "Kiwi", "left": 99.0, "told": true}
+			Server.pranks.world_changed.emit()
+			var side: float = 1.0 if prank.is_on_back else -1.0
+			var facing: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, _player.get_yaw())
+			camera.global_position = _player.global_position - facing * side * (2.4 if prank.is_on_back else 1.3) + Vector3(0.5, 1.5 if prank.is_on_back else 1.62, 0.0)
+			camera.look_at(_player.global_position + Vector3.UP * (1.2 if prank.is_on_back else 1.52))
+			await _frames(30)
+			await _save("streiche_figur_%s%s" % [prank.id, "_rucksack" if not pack.is_empty() else ""])
+	Server.pranks.clear()
 
 
 # Ressourcen abbauen: Baum steht, fällt, liegt, Strunk, vier Wachstumsgrössen.

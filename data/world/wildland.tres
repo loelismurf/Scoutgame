@@ -78,28 +78,36 @@ fractal_octaves = 2
 script = ExtResource("2_house")
 scene = ExtResource("m_lw_house_a")
 half_size = Vector2(3.1, 2.8)
+is_home = true
 
 [sub_resource type="Resource" id="House_lw_house_b"]
 script = ExtResource("2_house")
 scene = ExtResource("m_lw_house_b")
 half_size = Vector2(3.1, 2.9)
 chimney = Vector3(1.7, 7.1954, 1)
+is_home = true
+door_x = 1.4
 
 [sub_resource type="Resource" id="House_lw_house_c"]
 script = ExtResource("2_house")
 scene = ExtResource("m_lw_house_c")
 half_size = Vector2(5, 3.1)
+is_home = true
 
 [sub_resource type="Resource" id="House_lw_house_aunt"]
 script = ExtResource("2_house")
 scene = ExtResource("m_lw_house_aunt")
 half_size = Vector2(4, 3.5)
 chimney = Vector3(1.8, 8.0963, 0.7)
+is_home = true
+door_x = 2
+door_step = 0.2
 
 [sub_resource type="Resource" id="House_lw_house_imhof"]
 script = ExtResource("2_house")
 scene = ExtResource("m_lw_house_imhof")
 half_size = Vector2(5.2, 3.3)
+is_home = true
 
 [sub_resource type="Resource" id="House_lw_shop"]
 script = ExtResource("2_house")
@@ -146,6 +154,9 @@ script = ExtResource("2_house")
 scene = ExtResource("m_alp_farmhouse")
 half_size = Vector2(5, 4.4)
 chimney = Vector3(2.6, 8.8444, 1.4)
+is_home = true
+door_x = 0.4
+door_step = 0.15
 in_valley = false
 in_alps = true
 

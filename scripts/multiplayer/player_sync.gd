@@ -481,6 +481,7 @@ func server_add_player(peer_id: int, wanted_name: String, access_key: String, in
 	Client.push_state(peer_id)
 	Client.push_horses(peer_id)
 	Client.push_boats(peer_id)
+	Client.push_pranks(peer_id)
 	Client.push_fires(peer_id)
 	Client.push_explored(peer_id)
 	var clock: WorldClock = get_tree().get_first_node_in_group(WorldClock.GROUP) as WorldClock

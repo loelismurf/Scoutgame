@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="PrankData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/prank_data.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/pranks/toothpaste.tscn" id="prop"]
+
+[resource]
+script = ExtResource("1_script")
+id = "zahnpasta"
+display_name = "Zahnpasta auf die Klinke"
+description = "Lagerklassiker. Du brauchst ein paar Sekunden an der Tür, dafür dauert es länger, bis jemand etwas merkt."
+order = 2
+prop = ExtResource("prop")
+sound = &"toothpaste"
+work_seconds = 3.0
+work_move = &"brush"
+answer_seconds = Vector2(4, 8)
+make_good_text = "Klinke putzen"
+make_good_move = &"brush"
+make_good_seconds = 4.0

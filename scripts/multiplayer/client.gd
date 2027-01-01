@@ -44,6 +44,10 @@ signal horses_changed
 signal horse_world_changed
 ## Kanus auf dem Wasser oder ihre Besatzung haben sich geändert.
 signal boat_world_changed
+## Was von Streichen an Türen und Figuren zu sehen ist, hat sich geändert (get_prank_world).
+signal prank_world_changed
+## Der eigene Stand bei den Streichen hat sich geändert (get_pranks).
+signal pranks_changed
 ## Ein Feuer brennt, ist aus oder hat eine andere Wache.
 signal fires_changed
 ## Jemand fragt etwas, oder die Anfrage ist erledigt (get_ask).
@@ -69,6 +73,8 @@ var _safety_view: Dictionary = {"muted": [], "blocked": []}
 var _horse_view: Dictionary = {"mine": [], "offers": [], "riding": ""}
 var _horse_world: Array = []
 var _boat_world: Array = []
+var _prank_world: Dictionary = {}
+var _prank_view: Dictionary = {}
 var _fires: Dictionary = {}
 var _ask: Dictionary = {}
 var _trade: Dictionary = {}
@@ -92,6 +98,8 @@ func _ready() -> void:
 	Server.horses.changed.connect(_on_server_horses_changed)
 	Server.horses.world_changed.connect(_on_server_horse_world_changed)
 	Server.boats.world_changed.connect(_on_server_boat_world_changed)
+	Server.pranks.world_changed.connect(_on_server_prank_world_changed)
+	Server.pranks.changed.connect(_on_server_pranks_changed)
 	Server.exploration.revealed.connect(_on_server_revealed)
 	Server.exploration.replaced.connect(push_explored)
 	Server.talks.held_changed.connect(_on_server_npc_held)
@@ -112,6 +120,8 @@ func reset() -> void:
 	_horse_view = {"mine": [], "offers": [], "riding": ""}
 	_horse_world = []
 	_boat_world = []
+	_prank_world = {}
+	_prank_view = {}
 	_fires = {}
 	_ask = {}
 	_trade = {}
@@ -374,6 +384,22 @@ func boat(action: String, args: Array = []) -> void:
 ## Alle Kanus auf dem Wasser: [{id, dock, owner, driver, passenger, position, yaw, next}].
 func get_boat_world() -> Array:
 	return Server.boats.world_view() if not is_remote() else _boat_world
+
+
+## Streiche (scripts/pranks/prank_service.gd): prank("play", [Tür (NodePath), Streich-ID]) · prank("make_good", [Tür]) ·
+## prank("friend", [Spieler, Streich-ID]) · prank("take_off") · prank("allow", [true/false]).
+func prank(action: String, args: Array = []) -> void:
+	_simple_action(&"prank", [action, args])
+
+
+## Was alle von den Streichen sehen: {doors, worn} – siehe PrankService.world_view.
+func get_prank_world() -> Dictionary:
+	return Server.pranks.world_view() if not is_remote() else _prank_world
+
+
+## Was einen selbst angeht: {allows, danger, debt, debt_prank, knows} – siehe PrankService.view_for.
+func get_pranks() -> Dictionary:
+	return Server.pranks.view_for(Server.LOCAL_PLAYER_ID) if not is_remote() else _prank_view
 
 
 ## Was man auf der Karte sieht: eigene Entdeckungen und die des Vereins.
@@ -722,6 +748,21 @@ func _run_trade_action(player_id: int, action: String, args: Array) -> RequestRe
 	return RequestResult.failure("Ungültige Anfrage.")
 
 
+func _run_prank_action(player_id: int, action: String, args: Array) -> RequestResult:
+	match action:
+		"play" when args.size() == 2 and args[0] is NodePath and args[1] is String:
+			return Server.pranks.request_play(player_id, resolve(args[0]) as PrankDoor, args[1])
+		"make_good" when args.size() == 1 and args[0] is NodePath:
+			return Server.pranks.request_make_good(player_id, resolve(args[0]) as PrankDoor)
+		"friend" when args.size() == 2 and args[0] is int and args[1] is String:
+			return Server.pranks.request_friend(player_id, args[0], args[1])
+		"take_off" when args.is_empty():
+			return Server.pranks.request_take_off(player_id)
+		"allow" when args.size() == 1 and args[0] is bool:
+			return Server.pranks.request_allow(player_id, args[0])
+	return RequestResult.failure("Ungültige Anfrage.")
+
+
 func _run_action(player_id: int, action: StringName, args: Array) -> RequestResult:
 	var refused := RequestResult.failure("Ungültige Anfrage.")
 	match action:
@@ -741,6 +782,10 @@ func _run_action(player_id: int, action: StringName, args: Array) -> RequestResu
 				"board" when has_id: return Server.boats.request_board(player_id, details[0])
 				"leave" when details.is_empty(): return Server.boats.request_leave(player_id)
 			return refused
+		&"prank":
+			if args.size() != 2 or not args[0] is String or not args[1] is Array:
+				return refused
+			return _run_prank_action(player_id, args[0], args[1])
 		&"horse":
 			if args.size() != 2 or not args[0] is String or not args[1] is Array:
 				return refused
@@ -1224,6 +1269,27 @@ func _on_server_npc_held(npc: Npc, held: bool) -> void:
 		_receive_npc_held.rpc(_path_of(npc), held)
 
 
+func _on_server_prank_world_changed() -> void:
+	prank_world_changed.emit()
+	if Network.is_online() and Network.is_server():
+		_receive_prank_world.rpc(Server.pranks.world_view())
+
+
+func _on_server_pranks_changed(player_ids: Array[int]) -> void:
+	for player_id: int in player_ids:
+		if not is_remote() and player_id == Server.LOCAL_PLAYER_ID:
+			pranks_changed.emit()
+		elif _is_remote_peer(player_id) and player_id in multiplayer.get_peers():
+			_receive_pranks.rpc_id(player_id, Server.pranks.view_for(player_id))
+
+
+## Server: Streiche an einen neuen Mitspieler schicken.
+func push_pranks(peer_id: int) -> void:
+	if peer_id in multiplayer.get_peers():
+		_receive_prank_world.rpc_id(peer_id, Server.pranks.world_view())
+		_receive_pranks.rpc_id(peer_id, Server.pranks.view_for(peer_id))
+
+
 ## Server: Kanus an einen neuen Mitspieler schicken.
 func push_boats(peer_id: int) -> void:
 	if peer_id in multiplayer.get_peers():
@@ -1335,6 +1401,18 @@ func _receive_trade(view: Dictionary) -> void:
 func _receive_boat_world(world: Array) -> void:
 	_boat_world = world
 	boat_world_changed.emit()
+
+
+@rpc("authority", "call_remote", "reliable")
+func _receive_prank_world(world: Dictionary) -> void:
+	_prank_world = world
+	prank_world_changed.emit()
+
+
+@rpc("authority", "call_remote", "reliable")
+func _receive_pranks(view: Dictionary) -> void:
+	_prank_view = view
+	pranks_changed.emit()
 
 
 @rpc("authority", "call_remote", "reliable")

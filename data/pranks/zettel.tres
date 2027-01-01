@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PrankData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data_types/prank_data.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/pranks/back_note.tscn" id="prop"]
+
+[resource]
+script = ExtResource("1_script")
+id = "zettel"
+display_name = "Zettel an den Rücken kleben"
+description = "Was daraufsteht, entscheidet der Zufall."
+target = 1
+order = 2
+prop = ExtResource("prop")
+bone = &"Chest"
+is_on_back = true
+notes = Array[String](["Bitte winken!", "Vorsicht, frisch gestrichen!", "Ich rieche nach Lagerfeuer", "Guetzli bitte hier abgeben", "Heute schon gelacht?", "Hier geht es zum Zvieri", "Ich kann jodeln. Frag mich!", "Bin eigentlich ein Murmeltier"])
+found_text = "An deinem Rücken klebte ein Zettel."

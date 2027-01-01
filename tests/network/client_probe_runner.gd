@@ -1,16 +1,23 @@
 # Der «Probe-Spieler» (siehe client_probe.gd). Ablauf:
 #   0. vor dem Beitreten: an den eigenen Landschaftsdateien drehen (nur im Speicher), als hätte dieser Rechner einen anderen Stand
 #   1. warten, bis der Server Rucksack und Welt geschickt hat; das Land muss trotzdem genau das des Servers sein (Landbuch)
-#   2. zum nächsten vollen Brennnessel-Busch «laufen» (in kleinen, plausiblen Schritten)
-#   3. sammeln → Server muss zustimmen, Fasern landen im Rucksack (Kopie vom Server)
-#   4. den nächsten Stein der Landschaft abklopfen → Server zählt die Schläge, der Stein verschwindet auch hier
-#   5. schummeln: Sammel-Anfrage mit erfundener Position weit weg → Server muss ablehnen
+#   2. vom Bahnhof zu einem Haus in Lindwil laufen, klingeln und stehen bleiben → jemand kommt heraus (auch hier zu sehen) und
+#      erwischt einen (Streiche, E-174)
+#   3. zum nächsten vollen Brennnessel-Busch «laufen» (in kleinen, plausiblen Schritten)
+#   4. sammeln → Server muss zustimmen, Fasern landen im Rucksack (Kopie vom Server)
+#   5. den nächsten Stein der Landschaft abklopfen → Server zählt die Schläge, der Stein verschwindet auch hier
+#   6. schummeln: Sammel-Anfrage mit erfundener Position weit weg → Server muss ablehnen
 # Ausgaben mit «PROBE:» prüft two_instances.ps1.
 extends Node
 
-const TIMEOUT_SECONDS: float = 25.0
+const TIMEOUT_SECONDS: float = 55.0
 ## Meter pro Physikbild beim Laufen (~15 m/s – je Positionsmeldung unter der erlaubten Strecke).
 const STEP: float = 0.25
+## Auf einer langen Strecke muss es ein glaubwürdiges Tempo sein (~6 m/s), sonst setzt der Server einen zurück.
+const LONG_STEP: float = 0.1
+## In der Nähe von «HausWest» in Lindwil; das letzte Stück führt zur Haustür, sobald das Haus geladen ist.
+const DOOR_PLACE := Vector3(-48.0, 0.0, 110.5)
+const DOOR_HOUSE: StringName = &"HausWest"
 const CHEAT_POINT: NodePath = ^"World/GatherPoints/Steine1"
 const CHEAT_POSITION := Vector3(19, 0.1, -17)
 
@@ -60,7 +67,8 @@ func _physics_process(delta: float) -> void:
 	_elapsed += delta
 	_phase_time += delta
 	if _elapsed > TIMEOUT_SECONDS:
-		_finish("PROBE: Zeitüberschreitung in Phase «%s»." % _phase, 1)
+		var here := get_tree().get_first_node_in_group(Player.LOCAL_GROUP) as Player
+		_finish("PROBE: Zeitüberschreitung in Phase «%s» bei %s." % [_phase, here.global_position if here != null else Vector3.ZERO], 1)
 		return
 	if _phase != "warten" and not Client.is_remote():
 		_finish("PROBE: Verbindung verloren in Phase «%s»." % _phase, 1)
@@ -69,10 +77,13 @@ func _physics_process(delta: float) -> void:
 	match _phase:
 		"warten":
 			if _state_received and _phase_time > 1.0 and player != null:
-				# Neue Gäste kommen am Bahnhof an. Die Probe beginnt vor dem Pfadiheim, dort ist alles in der Nähe
+				_check_land(get_tree().get_first_node_in_group(GameWorld.GROUP) as GameWorld)
+				_set_phase("zur_tuer")
+		"zum_heim":
+			if _phase_time > 0.3:
+				# Neue Gäste kommen am Bahnhof an. Brennnesseln und Steine liegen beim Pfadiheim
 				# (der Server erlaubt den Sprung an diesen Platz immer, siehe PlayerSync.accept_position).
 				var world := get_tree().get_first_node_in_group(GameWorld.GROUP) as GameWorld
-				_check_land(world)
 				player.restore_transform(world.ground_position(Vector3(0.0, 0.0, 8.0), 0.1), 0.0)
 				_point = _find_full_nettle(player.global_position)
 				_fibers_before = Client.get_state().inventory.count("fasern")
@@ -107,6 +118,25 @@ func _physics_process(delta: float) -> void:
 			if _phase_time > 0.6:
 				print("PROBE: Stein abgeklopft – Steine: %d." % Client.get_state().inventory.count("stein"))
 				_set_phase("schummeln")
+		"zur_tuer":
+			var world := get_tree().get_first_node_in_group(GameWorld.GROUP) as GameWorld
+			var door: PrankDoor = _find_door()
+			var goal: Vector3 = door.step_place() if door != null else DOOR_PLACE
+			var way: Vector3 = player.global_position.move_toward(Vector3(goal.x, player.global_position.y, goal.z), LONG_STEP)
+			player.restore_transform(world.ground_position(way, 0.1), player.get_yaw())
+			if door != null and player.global_position.distance_to(goal) < 1.0 and _phase_time > 0.3:
+				_set_phase("klingeln")
+				Client.prank("play", [Client.path_of(door), "klingeln"])
+		"klingeln":
+			var pranks := get_tree().get_first_node_in_group(PrankWorld.GROUP) as PrankWorld
+			if pranks._figures.size() == 1:
+				var figure: Npc = pranks._figures.values()[0]
+				print("PROBE: Jemand kommt heraus – «%s», %.1f m weit weg." % [figure.figure_text.speech, figure.global_position.distance_to(player.global_position)])
+				_set_phase("stehen_bleiben")
+		"stehen_bleiben":
+			if not String(Client.get_pranks()["debt"]).is_empty():
+				print("PROBE: Beim Streich erwischt.")
+				_set_phase("zum_heim")
 		"schummeln":
 			_set_phase("schummeln_wartet")
 			Client._rpc_gather.rpc_id(1, CHEAT_POINT, 1.0, "", WorldPosition.of(CHEAT_POSITION).pack())
@@ -126,6 +156,13 @@ func _on_request_finished(action: StringName, ok: bool, _target: Variant) -> voi
 		else:
 			print("PROBE: Schummeln abgewiesen (Stein: %d)." % Client.get_state().inventory.count("stein"))
 			_finish("PROBE: FERTIG", 0)
+
+
+func _find_door() -> PrankDoor:
+	for door: PrankDoor in get_tree().get_nodes_in_group(PrankDoor.PRANK_DOORS):
+		if door.get_parent().name == DOOR_HOUSE:
+			return door
+	return null
 
 
 func _find_rock(from: Vector3) -> HarvestSpot:

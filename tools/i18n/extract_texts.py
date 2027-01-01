@@ -40,7 +40,9 @@ TEXT_FIELDS = ["display_name", "description", "reminder", "greeting", "title", "
                # Kurse am Übungsposten (data/lessons/) und Tafel an der Grenze des Übungsgeländes
                "prompt", "exam_prompt", "options", "intro", "sign_text",
                # Einzelne Grafik-Einstellungen (data/balancing/graphics_options.tres)
-               "group", "label", "hint", "choice_names"]
+               "group", "label", "hint", "choice_names",
+               # Streiche (data/pranks/, data/balancing/pranks.tres)
+               "make_good_text", "found_text", "notes", "lines_come_out", "lines_spotted", "lines_caught", "lines_lost", "lines_unseen"]
 # Muster im Code, deren Text angezeigt wird
 CODE_PATTERNS = [
     r'\b_?tr\(\s*"((?:[^"\\]|\\.)*)"',

@@ -149,19 +149,6 @@ def sawhorse() -> None:
     pp.finish(stage)
 
 
-def bell(part: ms.Part, top: Vector, size: float) -> None:
-    """Kuhglocke an einem Lederriemen; size = Höhe der Glocke."""
-    for side in (-1, 1):
-        pp.leather(part, [top + Vector((0, side * 0.045, 0.02)), top + Vector((0, side * 0.045, -0.12)), top + Vector((0, side * 0.012, -0.20))], 0.045 + size * 0.08, SIDEWAYS)
-    hs.box(part, (0.05 + size * 0.08, 0.008, 0.035), at(top.x, top.y + 0.050, top.z - 0.06), WARM, random.Random(1), "messing")
-    spot = Matrix.Translation(top - UP * 0.21) @ Matrix.Diagonal((1.0, 0.86, 1.0, 1.0))
-    r = size * 0.5
-    bronze = hs.paint(0.62, 0.47, 0.26)
-    pp.lathe(part, spot, [(r * 1.10, -size), (r * 1.14, -size * 0.97), (r * 0.98, -size * 0.84), (r * 0.88, -size * 0.45), (r * 0.72, -size * 0.16), (r * 0.35, -0.01), (0.0, 0.0)], "tinted", 12, 0.6, bronze)
-    pp.lathe(part, spot, [(r * 1.10, -size), (r * 0.8, -size * 0.6)], "@holz_dunkel", 12, flip=True)
-    hs.ball(part, top - UP * (0.21 + size * 1.0), (r * 0.42, r * 0.42, r * 0.42), "eisen", 6, 4)
-
-
 def cowbell_rack() -> None:
     rng = random.Random(92)
     stage = bs.Stage("cowbell_rack")
@@ -178,7 +165,7 @@ def cowbell_rack() -> None:
         cs.bolt(part, (x + side * 0.066, 0, 1.38), (side, 0, 0), 0.02)
     cs.log(part, (-1.12, 0, 1.38), (1.12, 0, 1.38), 0.05, rng, 8)
     for x, size in ((-0.62, 0.34), (-0.16, 0.26), (0.22, 0.21), (0.55, 0.17)):
-        bell(part, Vector((x, 0, 1.40)), size)
+        pp.bell(part, Vector((x, 0, 1.40)), size)
     cs.moss(part, 0.14)
     stage.box((-1.05, -0.40, 0), (-0.86, 0.40, 1.65))
     stage.box((0.86, -0.40, 0), (1.05, 0.40, 1.65))

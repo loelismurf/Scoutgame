@@ -21,7 +21,6 @@ const BALES_STACKED: int = 3
 const BALE_HEIGHT: float = 0.42
 const BALE_TURN: float = 0.2
 const GOAL_RADIUS: float = 2.5
-const EYES: float = 1.55
 ## Am Rand der Sichtweite dauert es so viel länger, bis er sicher ist.
 const SLOWER_FAR_AWAY: float = 4.0
 ## Ab diesem Verdacht kommt er nachschauen.
@@ -30,8 +29,6 @@ const LOOKS_AFTER: float = 0.5
 const FORGETS: float = 0.4
 ## Verschwindet jemand, weiss er noch so lange, wohin.
 const GUESS_SECONDS: float = 0.5
-## So nahe merkt er einen auch hinter seinem Rücken.
-const FEELS_BEHIND: float = 2.0
 
 ## Brennende Laternen (0 bis 2).
 var lanterns: int = 0
@@ -120,7 +117,7 @@ func _think(sees: bool, delta: float) -> void:
 		_unseen = 0.0
 		_whistle_left = config.whistle_seconds
 		opponent.say("Halt! Zoll!")
-		Sounds.play_at(&"whistle", opponent.global_position + Vector3.UP * EYES)
+		Sounds.play_at(&"whistle", opponent.global_position + Vector3.UP * ChaseFigure.EYES)
 	elif suspicion >= LOOKS_AFTER or (is_player_running() and distance_to_opponent() < config.hears_running):
 		if lanterns == 0:
 			opponent.say("Ist da jemand?")
@@ -204,16 +201,7 @@ func sees_player() -> bool:
 	var distance: float = distance_to_opponent()
 	if distance > config.sight_distance or (is_hidden and distance > config.finds_hidden_distance):
 		return false
-	var eyes: Vector3 = opponent.global_position + Vector3.UP * EYES
-	var towards: Vector3 = (player.global_position - opponent.global_position).normalized()
-	if distance > FEELS_BEHIND and rad_to_deg(opponent.facing().angle_to(towards)) > config.sight_half_angle:
-		return false
-	# Kopf oder Bauch genügt.
-	for height: float in [EYES, 0.8]:
-		var query := PhysicsRayQueryParameters3D.create(eyes, player.global_position + Vector3.UP * height, ChaseSteering.WORLD_LAYER)
-		if get_world_3d().direct_space_state.intersect_ray(query).is_empty():
-			return true
-	return false
+	return opponent.can_see(player.global_position, config.sight_distance, config.sight_half_angle)
 
 
 func is_heart_heard() -> bool:

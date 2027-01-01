@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/pranks/prank_resident.gd" id="1_resident"]
+
+[sub_resource type="CapsuleShape3D" id="Body"]
+radius = 0.35
+height = 1.7
+
+[node name="PrankResident" type="CharacterBody3D"]
+collision_layer = 0
+floor_constant_speed = true
+floor_snap_length = 0.5
+script = ExtResource("1_resident")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.85, 0)
+shape = SubResource("Body")

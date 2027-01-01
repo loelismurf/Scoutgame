@@ -14,7 +14,8 @@ extends RefCounted
 ## Alle Skripte mit @rpc-Funktionen (tests/unit/test_game_version.gd prüft, dass keines fehlt).
 const NETWORK_SCRIPTS: Array[String] = [
 	"res://scripts/coop/companion_manager.gd", "res://scripts/coop/rope_bridge.gd", "res://scripts/multiplayer/client.gd",
-	"res://scripts/multiplayer/player_sync.gd", "res://scripts/multiplayer/world_sync.gd", "res://scripts/story/story_instances.gd",
+	"res://scripts/multiplayer/player_sync.gd", "res://scripts/multiplayer/world_sync.gd", "res://scripts/pranks/prank_world.gd",
+	"res://scripts/story/story_instances.gd",
 	"res://scripts/world/world_clock.gd",
 ]
 const WORLD: String = "res://data/world/tannental.tres"

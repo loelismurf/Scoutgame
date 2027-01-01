@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/props/back_bell.glb" id="1_model"]
+
+[node name="BackBell" type="Node3D"]
+editor_description = "Streich «Kuhglocke an den Rücken». Modell: tools/blender/props/make_pranks.py"
+
+[node name="Model" parent="." instance=ExtResource("1_model")]

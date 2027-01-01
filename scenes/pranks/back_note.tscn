@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/world_label.gd" id="1_label"]
+
+[sub_resource type="StandardMaterial3D" id="Paper"]
+albedo_color = Color(0.95, 0.93, 0.84, 1)
+roughness = 0.95
+cull_mode = 2
+
+[sub_resource type="QuadMesh" id="Sheet"]
+material = SubResource("Paper")
+size = Vector2(0.21, 0.15)
+
+[sub_resource type="StandardMaterial3D" id="Tape"]
+albedo_color = Color(0.85, 0.78, 0.5, 1)
+roughness = 0.5
+cull_mode = 2
+
+[sub_resource type="QuadMesh" id="Strip"]
+material = SubResource("Tape")
+size = Vector2(0.07, 0.022)
+
+[node name="BackNote" type="Node3D"]
+editor_description = "Streich «Zettel an den Rücken kleben». Der Text kommt aus data/pranks/zettel.tres (notes)."
+
+[node name="Sheet" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9976, 0.0698, 0, -0.0698, 0.9976, 0, 0, 0, 1, 0, 1.24, 0.118)
+mesh = SubResource("Sheet")
+
+[node name="Tape" type="MeshInstance3D" parent="Sheet"]
+position = Vector3(0, 0.073, 0.002)
+mesh = SubResource("Strip")
+
+[node name="Text" type="Label3D" parent="Sheet"]
+script = ExtResource("1_label")
+position = Vector3(0, -0.004, 0.003)
+pixel_size = 0.0008
+double_sided = false
+shaded = true
+modulate = Color(0.13, 0.13, 0.2, 1)
+outline_size = 0
+font_size = 40
+text = "Bitte winken!"
+width = 240.0
+autowrap_mode = 3

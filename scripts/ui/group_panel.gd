@@ -1,5 +1,5 @@
 # Spielgruppen-Fenster (Taste K): wer ist in der Gruppe, Mitspielende in der Nähe einladen, Einladung
-# annehmen, Gruppe verlassen, schenken und tauschen, die eigene NPC-Begleitung – und Stummschalten, Blockieren, Melden. Alles geht als Anfrage an den Server
+# annehmen, Gruppe verlassen, schenken und tauschen, Streiche (E-174), die eigene NPC-Begleitung – und Stummschalten, Blockieren, Melden. Alles geht als Anfrage an den Server
 # (Client.group, Client.companion); das Fenster zeigt nur den Stand.
 class_name GroupPanel
 extends MenuPanel
@@ -12,7 +12,7 @@ func _ready() -> void:
 	panel_width = 900.0
 	super._ready()
 	set_title("Spielgruppe")
-	for changed: Signal in [Client.group_changed, Client.safety_changed]:
+	for changed: Signal in [Client.group_changed, Client.safety_changed, Client.pranks_changed]:
 		changed.connect(func() -> void:
 			if visible:
 				refresh())
@@ -44,6 +44,7 @@ func refresh() -> void:
 		leave.pressed.connect(Client.group.bind("leave", []))
 		add_content(leave)
 	_show_nearby(members)
+	_show_pranks(not members.is_empty())
 	_show_companion()
 
 
@@ -72,6 +73,8 @@ func _show_nearby(members: Array) -> void:
 		row.add_child(label)
 		if not peer_id in in_group and not blocked:
 			row.add_child(_button(tr("Einladen"), Client.group.bind("invite", [peer_id])))
+		if peer_id in in_group and not blocked:
+			row.add_child(_prank_button(peer_id))
 		if not blocked:
 			row.add_child(_button(tr("Schenken"), gift_requested.emit.bind(peer_id, sync.name_of(peer_id))))
 			row.add_child(_button(tr("Tauschen"), Client.trade.bind("invite", [peer_id])))
@@ -87,6 +90,38 @@ func _show_nearby(members: Array) -> void:
 		row.add_child(report)
 		add_content(row)
 	add_content(make_label(tr("Stumm: Chat und Emotes ausblenden. Blockieren: ihr seht und hört euch nicht mehr und könnt euch weder einladen noch etwas schenken."), 13))
+
+
+# Streich auswählen, den man dieser Person spielt. Ob es klappt, entscheidet der Server (nahe genug, von hinten, erlaubt).
+func _prank_button(peer_id: int) -> MenuButton:
+	var button := MenuButton.new()
+	button.text = tr("Streich …")
+	button.flat = false
+	var pranks: Array[PrankData] = GameData.get_pranks(PrankData.Target.PLAYER)
+	for prank: PrankData in pranks:
+		button.get_popup().add_item(tr(prank.display_name))
+	button.get_popup().index_pressed.connect(func(index: int) -> void:
+		Client.prank("friend", [peer_id, pranks[index].id]))
+	return button
+
+
+# Was an einem selbst hängt, und ob man das überhaupt will.
+func _show_pranks(is_grouped: bool) -> void:
+	var view: Dictionary = Client.get_pranks()
+	if view.get("knows", false):
+		var row := HBoxContainer.new()
+		var label := make_label(tr("Irgendetwas hängt an dir. Da hat dir jemand einen Streich gespielt!"), 16)
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(label)
+		row.add_child(_button(tr("Nachsehen und abnehmen"), Client.prank.bind("take_off", [])))
+		add_content(row)
+	if is_grouped:
+		var allows := CheckButton.new()
+		allows.text = tr("Meine Gruppe darf mir Streiche spielen")
+		allows.button_pressed = view.get("allows", true)
+		allows.toggled.connect(func(is_on: bool) -> void: Client.prank("allow", [is_on]))
+		add_content(allows)
+		add_content(make_label(tr("Streich spielen: Schleich dich von hinten an und wähle in der Liste oben «Streich …»."), 13))
 
 
 func _button(text: String, action: Callable) -> Button:

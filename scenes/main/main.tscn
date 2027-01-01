@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://scripts/debug/server_stats.gd" id="11_server_stats"]
 [ext_resource type="Script" path="res://scripts/horses/horse_world.gd" id="12_horse_world"]
 [ext_resource type="Script" path="res://scripts/boats/boat_world.gd" id="13_boat_world"]
+[ext_resource type="Script" path="res://scripts/pranks/prank_world.gd" id="22_pranks"]
 [ext_resource type="Script" path="res://scripts/photo/photo_mode.gd" id="14_photo"]
 [ext_resource type="Script" path="res://scripts/story/story_scenes.gd" id="15_scenes"]
 [ext_resource type="Script" path="res://scripts/data_types/story_scene_data.gd" id="16_scene_data"]
@@ -59,6 +60,11 @@ player_sync = NodePath("../PlayerSync")
 
 [node name="BoatWorld" type="Node3D" parent="." node_paths=PackedStringArray("player", "player_sync")]
 script = ExtResource("13_boat_world")
+player = NodePath("../Player")
+player_sync = NodePath("../PlayerSync")
+
+[node name="PrankWorld" type="Node3D" parent="." node_paths=PackedStringArray("player", "player_sync")]
+script = ExtResource("22_pranks")
 player = NodePath("../Player")
 player_sync = NodePath("../PlayerSync")
 
