@@ -9,7 +9,7 @@ Schritt wird hier abgehakt (`[x]`) – so ist in jeder neuen Sitzung sofort klar
 
 0. **Anmeldung und neue Figur prüfen** ([Prüfplan](documentation/spieltests/pruefplan.md) X104 bis X109): Konto am PC anlegen, am Handy weiterspielen; Leistungstest auf dem S23
    und auf einem schwächeren PC. Der Server auf dem NAS braucht dafür die neue Version (`tools/export/build_docker.ps1 -OnlyGame`), Fassungen von vor der Anmeldung passen nicht dazu. Die App
-   neu bauen, damit auch sie beim ersten Laden nicht getrennt wird (E-178).
+   bei Gelegenheit neu bauen: Ganz sicher ist das erste Laden erst mit der neuen Fassung (E-178).
    **Fangtest spielen:** Testwelt → «Fangtest: Kiwi» und «Fangtest: Zöllner» ([Anleitung](documentation/gameplay/fangtest.md), X102), zuerst selbst, dann mit 5 Personen.
    Beginnen mindestens 3 von sich aus eine zweite Runde? Ostersonntag ist am 28. März 2027, das Osterfest müsste bis zum 20. März stehen.
    Dann **Streiche spielen:** Testwelt → «Streiche» ([Anleitung](documentation/gameplay/streiche.md), X103).

@@ -2303,4 +2303,4 @@ Vorlage für neue Einträge:
 - **Keine neue Netzwerk-Funktion.** Sonst kämen ältere Spiele, etwa die App auf dem Handy, nicht mehr auf den neuen Server (E-176).
 - Preis: Stürzt ein Spiel beim Laden ab, steht seine Figur bis zu 90 Sekunden herum.
 - Alternativen: die Geduld immer 90 Sekunden lassen (auch im Spiel stünden Figuren so lange herum); eine eigene Nachricht «geladen» (sperrt ältere Spiele aus).
-- Folgen: Server und Spiel neu bauen, auch die App. Anleitung: [Netzwerk](../multiplayer/netzwerk.md#geduld-beim-laden-e-178).
+- Folgen: Der neue Server hilft meistens auch älteren Spielen. Ganz sicher ist es erst, wenn auch Spiel und App neu gebaut sind. Anleitung: [Netzwerk](../multiplayer/netzwerk.md#geduld-beim-laden-e-178).

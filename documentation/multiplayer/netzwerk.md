@@ -177,7 +177,8 @@ Darum warten beide Seiten bis zum Ende des Ladens `loading_timeout_seconds` (90 
 - Die erste Position heisst für den Server «fertig geladen» (`LoginDesk.finish_loading`). Ab da gilt wieder der übliche Wert.
 
 Stürzt ein Spiel beim Laden ab, steht seine Figur höchstens 90 Sekunden herum. Wer sich in dieser Zeit neu anmeldet, übernimmt sie.
-Es gibt dafür keine eigene Netzwerk-Funktion: Ältere Fassungen kommen weiterhin auf den Server, nur ohne den Schutz beim Laden.
+Es gibt dafür keine eigene Netzwerk-Funktion: Ältere Fassungen kommen weiterhin auf den Server. Auch auf sie wartet er bis zur ersten
+Position (geprüft mit 24 Sekunden Stillstand), nur schicken sie diese manchmal schon während des Ladens.
 
 **Ausprobieren:** `tests/unit/test_accounts.gd`, `tests/integration/test_login.gd`, mit echten Programmen `tests/network/two_instances.ps1` (falscher Code, zwei Geräte
 mit demselben Konto, langes Laden).
